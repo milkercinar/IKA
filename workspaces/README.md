@@ -1,0 +1,59 @@
+# Teknik Bölüm Çalışma Alanları
+
+Bu klasör, teknik bölümlerin ve onlar adına çalışan AI araçlarının birbirinin dosyalarına gereksiz yere dokunmadan ilerlemesi için oluşturulmuştur. Klasörler kişilere göre değil, sistemin ana çalışma alanlarına göre ayrılır.
+
+Bu alan nihai ürün klasörlerinin yerine geçmez. Bölüm prototipleri ve kayıtları burada başlar; ortak kullanıma hazır çıktı, açık bir entegrasyon/devir adımıyla gelecekteki ortak `simulation/`, `ros2_ws/`, `ai/` veya `ground_station/` ürün alanına alınır.
+
+## Klasörler
+
+| Klasör | Alan |
+| --- | --- |
+| [rover_core](rover_core/README.md) | Otonomi, ROS2, Gazebo ana entegrasyonu, embedded/hardware; ana sorumlu Oğuzhan |
+| [ai_perception](ai_perception/README.md) | AI/perception; ana sorumlular İlker + Baran |
+| [ground_station](ground_station/README.md) | Ground Station, backend, IoT ve uzak iletişim; ana sorumlu Zeynep |
+| [_shared](_shared/README.md) | Planlı ortak entegrasyon; tek koordinatörle |
+| [_unassigned](_unassigned/README.md) | Henüz insan sorumlusu veya teknik bölümü belirlenmemiş işler |
+
+Sümeyye ve Tuna Çakar Hoca'nın rolleri proje dokümantasyonunda kayıtlıdır; kullanıcı kararı gereği şu anda ayrı `workspaces/` klasörleri yoktur.
+
+## Her Klasördeki Zorunlu Dosyalar
+
+- `README.md`: Alan sınırı ve bağlantılar.
+- `STATUS.md`: Şu an nerede, ne tamamlandı, ne sırada, ne engelliyor?
+- `ACTIVE_TASK.md`: O anda hangi iş, hangi AI/kişi ve hangi dosyalar üzerinde çalışıyor?
+- `WORKLOG.md`: Tarihli ve eklemeli çalışma geçmişi.
+- `HANDOFF.md`: Başka bölümden beklenen veya başka bölüme teslim edilen işler.
+
+## AI İçin Zorunlu Sıra
+
+1. [../AI_AGENT_GUIDE.md](../AI_AGENT_GUIDE.md) dosyasını oku.
+2. Görevin teknik bölümündeki `README.md`, `STATUS.md`, `ACTIVE_TASK.md` ve `HANDOFF.md` dosyalarını oku.
+3. Bütün teknik bölüm alanlarındaki `ACTIVE_TASK.md` dosyalarını çakışma için tara.
+4. Görev kaydını `ACTIVE` yap; insan görev sahibini ve planlanan dosyaları yaz.
+5. Her anlamlı kontrol noktasında mevcut durum ve sonraki adımı güncelle.
+6. Görev sonunda `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` ve proje genelini etkiliyorsa [../PROJECT_STATUS.md](../PROJECT_STATUS.md) dosyasını güncelle.
+7. Aktif görevi gerçek sonuca göre `DONE`, `BLOCKED`, `PAUSED` veya `IDLE` durumuna getir.
+
+Hızlı çakışma taraması:
+
+```bash
+rg -n "^(Status: ACTIVE|- Planlanan dosyalar:|- Ortak bileşen:)" workspaces/*/ACTIVE_TASK.md
+```
+
+## Kayıt İlkeleri
+
+- `İnsan görev sahibi` ve `Çalışan AI/kişi` ayrı alanlardır.
+- Bir AI'nın yaptığı değişiklik, insan ekip üyesi yapmış gibi gösterilmez.
+- Bölümde birden fazla sorumlu varsa işi fiilen üstlenen kişi `Görev sahibi` alanında yazılır.
+- Test çalıştırılmadıysa açıkça yazılır.
+- Belirsiz atama veya teknik karar uydurulmaz; `TBD` kalır.
+- Günlük geçmişi geriye dönük yeniden yazmak yerine yeni kayıt eklenir; maddi hata düzeltilirse düzeltme notu eklenir.
+- Başka bölümün kayıt dosyası sessizce güncellenmez.
+
+## Ortak Dosya Kuralı
+
+`interfaces/`, `docs/10_interfaces_protocols/` ve gelecekteki ortak ürün klasörleri paylaşılan alanlardır. Aynı ortak dosyada aynı anda tek aktif görev sahibi olabilir. Çakışma varsa ikinci bölüm kendi klasöründe öneri hazırlar ve `HANDOFF.md` ile teslim eder.
+
+## Gazebo Kuralı
+
+Workspace yapısı bölüm bazlıdır; eşzamanlı Gazebo/ROS2 oturumlarını ayıran runtime profilleri ise gerektiğinde kişi bazında kalabilir. Ortak `integration` profili yalnızca planlı testte ve `workspaces/_shared/ACTIVE_TASK.md` içinde tek koordinatör yazıldığında kullanılır. Profil değerleri [../docs/08_simulation_gazebo/multi_user_profiles.md](../docs/08_simulation_gazebo/multi_user_profiles.md) içindedir.

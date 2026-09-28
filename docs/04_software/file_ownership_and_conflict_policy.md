@@ -1,0 +1,51 @@
+# File Ownership and Conflict Policy
+
+Amaç, herkesin kendi alanında hızlı ilerlemesini sağlarken ortak interface ve entegrasyon dosyalarında sessiz çakışmaları önlemektir.
+
+## Alan Sahipliği
+
+| Alan | Varsayılan çalışma klasörü | İnsan sorumlu |
+| --- | --- | --- |
+| Otonomi, ROS2, Gazebo ana entegrasyonu, sürücüler | `workspaces/rover_core/` | Oğuzhan |
+| AI/perception çalışmaları | `workspaces/ai_perception/` | İlker + Baran; görev sahibi her işte yazılır |
+| Ground Station, backend, IoT | `workspaces/ground_station/` | Zeynep |
+| Mekanik, CAD, mount, modül mekanik arayüzü | Şimdilik ayrı workspace yok | Sümeyye |
+| Akademik inceleme ve geri bildirim | Şimdilik ayrı workspace yok | Tuna Çakar Hoca |
+| Sahibi netleşmemiş işler | `workspaces/_unassigned/` | TBD |
+| Koordineli uçtan uca entegrasyon | `workspaces/_shared/` | Oturum için atanacak tek koordinatör |
+
+## Paylaşılan Kritik Alanlar
+
+Aşağıdaki alanlar bölüm klasörü değildir ve değişiklikleri koordinasyon gerektirir:
+
+- `interfaces/`
+- `docs/10_interfaces_protocols/`
+- Gelecekteki ortak `simulation/`, `ros2_ws/`, `ground_station/` ve `ai/` ürün klasörleri.
+- Kök proje durumu ve karar dosyaları.
+
+Bu dosyalarda kalıcı değişiklik yapmadan önce bütün `workspaces/*/ACTIVE_TASK.md` dosyaları kontrol edilir. Aynı dosya veya aynı sözleşme başka bir `ACTIVE` görevde listelenmişse ikinci bölüm doğrudan düzenleme yapmaz; kendi alanında öneri hazırlar ve `HANDOFF.md` kaydı açar.
+
+Önerilen hızlı kontrol:
+
+```bash
+rg -n "^(Status: ACTIVE|- Planlanan dosyalar:|- Ortak bileşen:)" workspaces/*/ACTIVE_TASK.md
+```
+
+## Dosya Sınırları
+
+- Bölüm deneyleri yalnızca ilgili teknik bölüm klasöründe tutulur.
+- Ortak dosyaya kopyalanan çıktının hangi bölüm kaynağından geldiği iş günlüğünde belirtilir.
+- Aynı işin iki bağımsız kopyası kalıcı doğru kaynak olarak tutulmaz.
+- Başka bölümün `STATUS.md`, `WORKLOG.md` veya `ACTIVE_TASK.md` dosyası sessizce değiştirilmez; yapılan koordinasyon açıkça yazılır.
+- `sources/` mevcutsa dış referans alanıdır; görev açıkça gerektirmedikçe değiştirilmez.
+
+## Git Kullanılmaya Başlandığında
+
+- Her görev ayrı branch veya worktree üzerinde yürütülmelidir.
+- Branch adı teknik bölümü ve görevi ifade etmelidir; kesin adlandırma standardı repo kurulduğunda kararlaştırılacaktır.
+- Ortak branch üzerinde birden fazla AI'nın doğrudan eşzamanlı değişiklik yapması engellenmelidir.
+- Entegrasyon öncesi ilgili alan testleri ve dokümantasyon kayıtları tamamlanmalıdır.
+
+## Binary ve Üretilen Dosyalar
+
+CAD, mesh, model ağırlığı ve benzeri binary dosyalarda satır bazlı birleştirme mümkün değildir. Bu dosyalarda tek aktif sahip olmalı; kaynak sürüm, dışa aktarılan format ve tarih `WORKLOG.md` içinde kayıtlı olmalıdır. Log, build, rosbag, model ağırlığı ve veri seti çıktıları kaynak kontrolüne alınmadan önce saklama politikası ayrıca kararlaştırılmalıdır.

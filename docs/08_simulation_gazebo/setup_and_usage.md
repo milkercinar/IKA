@@ -1,0 +1,154 @@
+# Gazebo Setup and Usage
+
+Status: Draft; sürüm ve paket adları kesinleşince komutlar sabitlenecek.
+
+Bu rehber, İKA digital twin ortamını kurma, günlük kullanma ve test çıktısını kaydetme akışını tanımlar. Donanım gelene kadar Gazebo, otonomi, AI ve Ground Station için ortak çalışma ortamıdır.
+
+## Kurulumdan Önce Kesinleşmesi Gerekenler
+
+Aşağıdaki uyumluluk matrisi karara bağlanmadan rastgele sürüm kurulumu yapılmamalıdır:
+
+| Karar | Durum |
+| --- | --- |
+| Ubuntu sürümü | TBD |
+| ROS2 dağıtımı | TBD |
+| Gazebo ailesi ve sürümü | TBD |
+| ROS2-Gazebo bridge paketi | TBD |
+| Nav2/SLAM paket sürümleri | TBD |
+| GPU ve görüntü sürücüsü gereksinimleri | TBD |
+| Native, container veya ikili geliştirme yaklaşımı | TBD |
+
+Karar verildiğinde [../../DECISIONS.md](../../DECISIONS.md), bu dosya ve gelecekteki `simulation/README.md` birlikte güncellenmelidir.
+
+## Hedef Simülasyon Yapısı
+
+Kod tabanı başladığında aşağıdaki sorumluluk ayrımı hedeflenir; adlar nihai paket adları değildir:
+
+```text
+simulation/
+  description/       Rover gövdesi, link/joint, sensör mount tanımları
+  meshes/            Onaylı görsel ve çarpışma mesh'leri
+  worlds/            Ortak test dünyaları
+  sensors/           Gazebo sensör plugin ve bridge ayarları
+  bringup/           Tek giriş noktalı launch dosyaları
+  scenarios/         Tekrarlanabilir görev ve hata senaryoları
+  config/            Kişisel ve ortak profil ayarları
+  tests/             Otomatik smoke ve entegrasyon testleri
+```
+
+Kişisel prototipler doğrudan bu ortak alanda başlamaz; önce sorumlu kişinin `workspaces/` alanında geliştirilir ve entegrasyon için teslim edilir.
+
+## İlk Kurulum Akışı
+
+1. Onaylı Ubuntu, ROS2 ve Gazebo sürümlerini kur.
+2. Repo içinde belirtilen bağımlılık kurulum yöntemini uygula; bu yöntem henüz TBD'dir.
+3. ROS2 çalışma alanını oluştur ve bağımlılıkları çöz.
+4. Simülasyon paketlerini build et.
+5. Boş bir dünya ile Gazebo'nun görsel veya headless çalıştığını doğrula.
+6. Rover modelini spawn et; link, joint ve collision uyarılarını incele.
+7. `/clock`, TF ve en az bir simüle sensör akışını doğrula.
+8. Sonucu ilgili kişinin `WORKLOG.md` dosyasına kaydet.
+
+Sürüm kararı tamamlanana kadar aşağıdaki komutlar yalnızca kalıptır; köşeli yer tutucular gerçek değerlerle değiştirilmeden çalıştırılmamalıdır:
+
+```bash
+source /opt/ros/<ROS_DISTRO>/setup.bash
+cd <ROS2_WORKSPACE>
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch <SIMULATION_PACKAGE> <BRINGUP_LAUNCH>.launch.py profile:=<PROFILE>
+```
+
+## Günlük Kullanım Akışı
+
+### 1. Görev ve Profil Seç
+
+- Kendi `ACTIVE_TASK.md` kaydını aç.
+- [multi_user_profiles.md](multi_user_profiles.md) içinden kişisel profilini seç.
+- Ortak dosya veya ortak entegrasyon gerekiyorsa diğer aktif görevleri kontrol et.
+
+### 2. Oturumu İzole Et
+
+Modern Gazebo kullanıldığında kişisel profile ait değerler oturum başında ayarlanır:
+
+```bash
+export ROS_DOMAIN_ID=<PERSONAL_DOMAIN_ID>
+export GZ_PARTITION=<PERSONAL_GZ_PARTITION>
+export IKA_ROVER_ID=<PERSONAL_ROVER_ID>
+```
+
+`IKA_ROVER_ID` proje değişkenidir; launch, gateway ve test config'lerinin bu değeri tek kaynaktan kullanması hedeflenir. Gazebo Classic seçilirse `GZ_PARTITION` yerine kullanılacak master/port izolasyonu sürüm kararıyla ayrıca belgelenmelidir.
+
+### 3. Bileşenleri Sırayla Başlat
+
+Önerilen sıra:
+
+1. Gazebo world ve `/clock`.
+2. Rover description, controller ve sensör plugin'leri.
+3. ROS2-Gazebo bridge.
+4. State estimation, SLAM/localization ve Nav2.
+5. AI/perception node'ları.
+6. Rover Gateway, MQTT ve Ground Station.
+
+Bir launch dosyasının bütün sistemi açması hedeflenebilir; hata ayıklarken katmanlar ayrı açılmalıdır.
+
+### 4. Sağlık Kontrolü Yap
+
+En az şu kontroller uygulanır:
+
+```bash
+ros2 node list
+ros2 topic list
+ros2 topic hz <SENSOR_TOPIC>
+ros2 topic echo <HEALTH_OR_STATUS_TOPIC> --once
+```
+
+Ayrıca:
+
+- `/clock` ilerliyor mu?
+- Simülasyon kullanan node'larda `use_sim_time` açık mı?
+- `map -> odom -> base_link` ve sensör frame'leri kopuksuz mu?
+- Topic adları interface taslağıyla uyumlu mu?
+- Rover entity, namespace ve MQTT rover kimliği kişisel profile ait mi?
+- Ground Station yalnızca hedef profilden veri alıyor mu?
+
+### 5. Senaryoyu Çalıştır
+
+Her senaryo şu bilgileri taşımalıdır:
+
+- Senaryo kimliği ve sürümü.
+- World ve başlangıç pozu.
+- Etkin sensörler.
+- Beklenen görev akışı.
+- Başarı/başarısızlık ölçütleri.
+- Kullanılan config ve mümkünse rastgelelik seed'i.
+- Log, rosbag, ekran kaydı veya test raporu konumu.
+
+### 6. Oturumu Kapat ve Kaydet
+
+- Süreçleri kontrollü kapat.
+- Geçici entity veya retained MQTT mesajı kaldıysa temizlendiğini doğrula.
+- Test sonucunu görev sahibinin `WORKLOG.md` dosyasına yaz.
+- Mevcut seviye ve sonraki adımı `STATUS.md` içinde güncelle.
+- Başka kişiye ihtiyaç varsa `HANDOFF.md` kaydı oluştur.
+
+## Simülasyon Zamanı Kuralları
+
+- Gazebo ile çalışan bütün zaman bağımlı ROS2 node'ları `use_sim_time:=true` kullanmalıdır.
+- Aynı ROS domain'inde iki farklı `/clock` kaynağı çalıştırılmamalıdır.
+- Timeout ve rate testleri simülasyon hız faktörünü hesaba katmalıdır.
+- Kayıtlı veriyi replay ederken clock kaynağı açıkça seçilmelidir.
+
+## Sık Hata Sınıfları
+
+| Belirti | İlk kontrol |
+| --- | --- |
+| Başkasının robotu/topic'leri görünüyor | `ROS_DOMAIN_ID`, namespace ve profile bak |
+| Gazebo entity adı zaten var | Kişisel entity/rover kimliğini doğrula |
+| Node'lar zamanı bekliyor | `/clock` ve `use_sim_time` kontrolü yap |
+| Sensör var ama Nav2/AI görmüyor | Bridge, topic adı, QoS ve frame kontrolü yap |
+| Ground Station verileri karışıyor | MQTT rover kimliği ve retained mesajları kontrol et |
+| TF ağacı kopuk | Frame adları, static transform ve timestamp kontrolü yap |
+| Simülasyon kararsız/yavaş | Gerçek zaman faktörü, sensör rate'i, mesh/collision karmaşıklığı ve GPU kullanımını incele |
+
+Kesin çözüm ve çalıştırılan komutlar iş günlüğüne yazılmalıdır; aynı sorun tekrarlandığında yalnızca sohbet geçmişine bağımlı kalınmamalıdır.
