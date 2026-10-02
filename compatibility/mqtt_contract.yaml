@@ -1,0 +1,53 @@
+contract_version: "1.0.0"
+status: frozen_unless_adr
+namespace: "rover/{rover_id}"
+consumer_rules:
+  reject_unsupported_major_schema: true
+  reject_stale_retained_state: true
+  never_execute_duplicate_message_id: true
+  never_retain_commands: true
+topics:
+  telemetry_pose:
+    path: "rover/{rover_id}/telemetry/pose"
+    qos: 0
+    retain: false
+    schema: interfaces/schemas/telemetry_pose.schema.json
+  telemetry_status:
+    path: "rover/{rover_id}/telemetry/status"
+    qos: 1
+    retain: true
+    stale_after_seconds: 10
+    schema: interfaces/schemas/telemetry_status.schema.json
+  telemetry_battery:
+    path: "rover/{rover_id}/telemetry/battery"
+    qos: 1
+    retain: true
+    stale_after_seconds: 60
+    schema: interfaces/schemas/telemetry_battery.schema.json
+  perception_detections:
+    path: "rover/{rover_id}/perception/detections"
+    qos: 0
+    retain: false
+    schema: interfaces/schemas/perception_detections.schema.json
+  mission_status:
+    path: "rover/{rover_id}/mission/status"
+    qos: 1
+    retain: true
+    stale_after_seconds: 30
+    schema: interfaces/schemas/mission_status.schema.json
+  command_navigate:
+    path: "rover/{rover_id}/command/navigate"
+    qos: 1
+    retain: false
+    schema: interfaces/schemas/command_navigate.schema.json
+  command_stop:
+    path: "rover/{rover_id}/command/stop"
+    qos: 1
+    retain: false
+    schema: interfaces/schemas/command_stop.schema.json
+  command_return_home:
+    path: "rover/{rover_id}/command/return_home"
+    qos: 1
+    retain: false
+    schema: interfaces/schemas/command_return_home.schema.json
+

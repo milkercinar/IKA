@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "6bd8ea8d-82f3-4aa5-981f-0b7e8b1d8cbf",
+  "rover_id": "01",
+  "timestamp": "2026-10-02T12:00:05Z",
+  "data": {
+    "mission_id": "mission-002",
+    "home_reference": "configured_home",
+    "reason": "operator_request"
+  }
+}
+

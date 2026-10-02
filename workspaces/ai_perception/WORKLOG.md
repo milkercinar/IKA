@@ -1,5 +1,19 @@
 # Worklog - AI / Perception
 
+## 2026-10-02 - Exact AI/Perception contract guide added
+
+- İnsan sorumlular: Mustafa İlker Çınar + Baran Azabağaoğlu
+- Çalışan: Mustafa İlker Çınar; user-requested architecture/documentation task
+- Görev: `HOST-ROLE-CONTRACT-002`
+- Yapılanlar: Exact front-camera inputs, optical frame/QoS, `vision_msgs` detection output, Gateway ownership, separate İlker/Baran environment templates, laptop-vs-Jetson boundary and mandatory session record loop documented.
+- Etkilenen dosyalar: AI onboarding, `CONTRACT_USAGE.md`, topic/MQTT registries and detection schema/example.
+- Doğrulama: Detection fixture passed JSON Schema validation; no model/GPU/Jetson/camera test run.
+- Sonuç: DONE (documentation/contract only)
+- Açık risk/TBD: Camera model, classes/dataset and JetPack stack.
+- Sonraki adım: Assign İlker or Baran and open `dataset_v0.1` baseline task.
+- Handoff: None.
+
+
 ## 2026-09-28 - İlker ve Baran alanları birleştirildi
 
 - İnsan sorumlular: İlker + Baran

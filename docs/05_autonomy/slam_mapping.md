@@ -1,26 +1,6 @@
 # SLAM and Mapping
 
-## Amaç
+Input boundary: the single canonical 4D/3D LiDAR, IMU and localization odometry. Output may be `/mapping/map` for a selected 2D stack and/or `/mapping/points` for selected 3D mapping; algorithm and primary output remain TBD.
 
-Rover'ın çevresini haritalaması ve bu haritayı navigation için kullanması.
-
-## Girdiler
-
-- 3D LiDAR.
-- Ek LiDAR sensörleri.
-- IMU.
-- Odometry/encoder.
-- Gazebo simüle sensörleri.
-
-## Çıktılar
-
-- Harita.
-- Odometry/localization bilgisi.
-- Navigation stack için çevre temsili.
-
-## Kararlar
-
-- Kullanılacak SLAM paketi: TBD.
-- 2D mi 3D mü ilk MVP için tercih edilecek: TBD.
-- Harita formatı ve saklama yöntemi: TBD.
+Selection criteria: Humble support, tracked outdoor environment, compute load, map persistence, Nav2 integration and measurable consistency. Gazebo and physical drivers preserve the same point/frame/time contract. Experiments use `EXP_SLAM_###`.
 

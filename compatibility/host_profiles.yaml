@@ -1,0 +1,28 @@
+profile_version: "1.0"
+linux_team_standard:
+  status: frozen_unless_adr
+  operating_system: Ubuntu
+  release: "24.04.4 LTS"
+  architecture: amd64
+  role: docker_and_devcontainer_host
+  project_runtime:
+    container_os: Ubuntu 22.04 Jammy
+    ros_distribution: Humble
+    gazebo: Fortress
+  rules:
+    - Do not treat the Ubuntu 24.04 host as the ROS 2 Humble runtime.
+    - Build and validate project ROS/Gazebo work inside the Jammy containers.
+    - A host-installed ROS distribution must not leak into project builds.
+reference_machine_observed_2026_10_02:
+  model: HP Victus by HP Gaming Laptop 15-fa2xxx
+  memory_gib: 16
+  cpu: 13th Gen Intel Core i7-13620H
+  integrated_gpu: Intel Graphics (RPL-P)
+  discrete_gpu: NVIDIA GeForce RTX 5060 Laptop GPU
+  disk_capacity_tb: 1.0
+  desktop: GNOME 46
+  windowing_system: X11
+  kernel_observed: 7.0.0-31-generic
+  firmware_observed: F.07
+  note: Hardware, firmware and kernel are an observed reference profile, not requirements frozen for every team member.
+

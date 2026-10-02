@@ -1,42 +1,26 @@
 # Vision and Scope
 
-## Vizyon
+## Current Senior Design Scope
 
-İKA, yalnızca tek görev yapan bir araç değil; üzerinde farklı görev paketleri taşıyabilen bir otonom kara robotu platformudur.
+Autonomous tracked rover for hazardous/difficult-area exploration, mapping and AI-assisted situational awareness.
 
-Bu yüzden proje üç seviyede düşünülmelidir:
+Core: physical rover, ROS 2/Gazebo development, SLAM/localization/navigation, GNSS/RTK+IMU+encoder fusion, obstacle avoidance, front-camera detection/segmentation, Ground Station, remote monitoring/mission assignment and systematic experiments.
 
-1. Ana platform: Paletli gövde, güç, motorlar, temel elektronik.
-2. Otonomi ve zeka: ROS2, sensör füzyonu, navigation, AI/perception.
-3. Görev modülleri: Drone Dock, kumsal temizleyici, robot kol, zemin tarama vb.
+Physical rover is primary. A contract-identical simulation demonstration is the procurement/sponsorship contingency.
 
-## İlk Dönem Kapsamı
+## Current Sensor Scope
 
-İlk dönem odağı ana rover platformunun çalışır hale gelmesi olmalıdır:
+One 4D/3D LiDAR, one front RGB camera, IMU, GNSS/RTK and encoder odometry. No 360/multi/top camera architecture.
 
-- Gazebo simülasyonu.
-- ROS2 temel mimari.
-- Sensör entegrasyonu.
-- Haritalama ve localization.
-- Temel navigation.
-- Ground Station fake/Gazebo entegrasyonu.
-- AI pipeline'ın sanal veya kayıtlı veriyle çalışması.
+## Advanced Extension
 
-## İkinci Dönem Kapsamı
+Optional after core acceptance: front RGB + LiDAR calibration, time alignment and colored point cloud/possible semantic enrichment. Not a core success criterion.
 
-Drone Dock ikinci dönem projesi olarak konumlandırılmıştır.
+## Future Vision
 
-Bu dönemde hedef:
+Drone Dock and autonomous drone may be considered in a later period. Beach cleaner, robot arm and mine detector are not current vision or SDP scope. A mine-detection idea may exist only in a private/future-ideas note and must not enter active architecture/tests.
 
-- Rover arkasına çekiyle bağlanan dock.
-- Ayrı enerji/batarya taşıyan yapı.
-- Drone kalkış/görev/dönüş/iniş/şarj akışı.
-- Kara-hava koordinasyonu.
-- Rover ile sürekli iletişim.
+## Brand
 
-## Kapsam Dışı veya Sonraki Faz
-
-- Gerçek tehlikeli nesne/mayın operasyonları: Yalnızca yetkili, uzman ve izinli ortamlarda ele alınabilir. Prototip inert hedefler ve simülasyonla kalmalıdır.
-- Tam ürünleşmiş endüstriyel güvenlik sertifikasyonu.
-- Tüm modüllerin aynı anda bitirilmesi.
+BÖRÜ may be the team brand; İKA remains the technical project/repository identity.
 

@@ -1,8 +1,9 @@
-# 01 - Team
+# 01 - Team and Onboarding
 
-Bu bölüm ekip üyelerini, sorumluluk alanlarını ve açık rolleri tanımlar.
-
-Ana dosya:
-
-- [team.md](team.md)
-- [collaboration_and_progress_protocol.md](collaboration_and_progress_protocol.md)
+- [team.md](team.md): names, roles and ownership.
+- [ONBOARDING_OGUZHAN.md](ONBOARDING_OGUZHAN.md): Rover Core first work.
+- [ONBOARDING_AI_PERCEPTION.md](ONBOARDING_AI_PERCEPTION.md): İlker + Baran first work.
+- [ONBOARDING_ZEYNEP.md](ONBOARDING_ZEYNEP.md): macOS Ground Station first work.
+- [ONBOARDING_MECHANICAL.md](ONBOARDING_MECHANICAL.md): Sümeyye mechanical/core-rover handoff rules.
+- [ONBOARDING_ADVISOR.md](ONBOARDING_ADVISOR.md): advisor review and decision-record rules.
+- [collaboration_and_progress_protocol.md](collaboration_and_progress_protocol.md): task/worklog protocol.

@@ -1,0 +1,12 @@
+# TEMPLATE ONLY. Populate from real calibration; never guess.
+camera_name: camera_front
+image_width: TBD
+image_height: TBD
+distortion_model: TBD
+camera_matrix: TBD
+distortion_coefficients: TBD
+rectification_matrix: TBD
+projection_matrix: TBD
+calibration_date: TBD
+hardware_serial: TBD
+

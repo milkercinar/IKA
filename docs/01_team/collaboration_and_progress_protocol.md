@@ -8,7 +8,7 @@ Proje geneli için:
 
 - Güncel üst seviye durum: [../../PROJECT_STATUS.md](../../PROJECT_STATUS.md)
 - Mimari kararlar: [../../DECISIONS.md](../../DECISIONS.md)
-- Haberleşme sözleşmesi: [../10_interfaces_protocols/rover_communication_interface_v1.md](../10_interfaces_protocols/rover_communication_interface_v1.md)
+- Haberleşme sözleşmesi: [../10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md](../10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md)
 
 Teknik bölüm bazında:
 
@@ -85,4 +85,15 @@ Devir tamamlanınca alıcı bölüm sonucu kendi günlüğüne yazar; gönderen 
 
 ## Tamamlanma Tanımı
 
-Bir görev ancak çıktı oluşturulduğunda, uygun ölçüde doğrulandığında ve teknik bölüm alanındaki kayıtlar güncellendiğinde tamamlanmış kabul edilir.
+Bir görev ancak çıktı oluşturulduğunda, uygun ölçüde doğrulandığında ve teknik bölüm alanındaki kayıtlar güncellendiğinde tamamlanmış kabul edilir. AI sohbeti bu kayıtlar yazılmadan final cevap vermez.
+
+Her kapanış kaydında zorunlu alanlar:
+
+- Değiştirilen/oluşturulan dosyalar.
+- Gerçekte çalıştırılan test/doğrulamalar ve ortamı (host/container, Fake/Gazebo/real).
+- Çalıştırılmayan önemli testler.
+- Açık hata, risk ve `TBD` konuları.
+- Tek ve uygulanabilir sonraki adım.
+- Handoff gerekiyorsa hedef kişi/alan ve kabul ölçütü.
+
+Interface değiştiyse görev, ADR + canonical docs + machine-readable registry + JSON Schema/examples + contract tests birlikte güncellenmeden kapatılamaz.

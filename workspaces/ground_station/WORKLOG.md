@@ -1,5 +1,19 @@
 # Worklog - Ground Station
 
+## 2026-10-02 - Ground Station and Fake Rover parity guide added
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır; user-requested architecture/documentation task
+- Görev: `HOST-ROLE-CONTRACT-002`
+- Yapılanlar: Exact MQTT QoS/retain/schema registry, executable JSON Schemas, Zeynep environment template, macOS workflow, single transport abstraction and ROS-independent separate Fake Rover provider/migration behavior documented.
+- Etkilenen dosyalar: Ground Station onboarding/contract docs, Fake Rover docs/package README, schemas/examples/tests and MQTT registry.
+- Doğrulama: 9 valid examples and 2 negative cases passed; no frontend/backend broker, WebSocket or Gazebo runtime test run.
+- Sonuç: DONE (documentation/contract only)
+- Açık risk/TBD: DB/map/video/broker-auth decisions.
+- Sonraki adım: Open native macOS backend + separate Fake Rover implementation task.
+- Handoff: None.
+
+
 ## 2026-09-28 - Bölüm bazlı yapıya geçirildi
 
 - İnsan sorumlu: Zeynep

@@ -1,0 +1,6 @@
+ARCHIVED ORIGINAL PATH: /home/oguzhanelmas/.profile: line 29: /home/oguzhanelmas/snap/code/259/.local/share/../bin/env: No such file or directory
+STATUS: PRE-ARCHITECTURE-FREEZE REFERENCE; NOT CANONICAL; DO NOT IMPLEMENT FROM THIS COPY.
+
+/home/oguzhanelmas/.profile: line 29: /home/oguzhanelmas/snap/code/259/.local/share/../bin/env: No such file or directory
+fatal: path '/home/oguzhanelmas/.profile: line 29: /home/oguzhanelmas/snap/code/259/.local/share/../bin/env: No such file or directory' does not exist in 'HEAD'
+

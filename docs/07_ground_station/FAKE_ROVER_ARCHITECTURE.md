@@ -1,0 +1,57 @@
+# Fake Rover Architecture
+
+Status: mandatory parity design for Ground Station development.
+
+## Purpose
+
+Fake Rover lets Zeynep build and test on macOS before ROS/Gazebo/physical hardware is available. It emulates the **Rover Gateway boundary**, not ROS sensors and not frontend internals.
+
+```text
+Ground Station UI
+    -> FastAPI/domain layer
+    -> one RoverTransport (MQTT client)
+    -> MQTT broker
+    -> provider: Fake Rover OR Gazebo Rover Gateway OR Physical Rover Gateway
+```
+
+Only the provider process/config changes. Backend routes, domain models, MQTT topics, schema version and UI components remain unchanged.
+
+## Process Boundary
+
+`rover_mock` runs as a separate process/container and separate MQTT client. It subscribes to the three exact command topics and publishes the five exact outward topics in `compatibility/mqtt_contract.yaml`. It must not be imported as an in-memory UI mock or call FastAPI internals.
+
+`ROVER_MODE=fake|gazebo|real` configures the provider/deployment and is published as `runtime_mode` in status. Consumers may display it but must not branch into different schemas or route trees.
+
+## Required Behavior
+
+1. Validate schema version and JSON Schema before executing.
+2. Deduplicate `message_id`; repeated delivery never executes a command twice.
+3. Use UTC RFC 3339 timestamps and the configured `ROVER_ID`.
+4. Never execute retained command messages.
+5. Reject stale retained status according to `mqtt_contract.yaml` on the consumer side.
+6. Emit mission states only: `created`, `accepted`, `running`, `completed`, `failed`, `cancelled`.
+7. `stop` cancels the current simulated mission and transitions to `cancelled`/safe stopped behavior; it is not a physical E-stop.
+8. `return_home` targets a configured home; if no home exists, fail explicitly rather than inventing coordinates.
+9. Invalid or unsupported messages are logged and not executed. If a valid mission ID can be safely recovered, publish `failed` with an error code; otherwise stay silent on command topics.
+10. Simulate disconnect/reconnect, stale telemetry, low battery and perception events without changing schemas.
+
+## Coordinates
+
+Local commands use `local_map`, frame `map`, metres/radians. Global commands use `wgs84`, latitude/longitude degrees and optional altitude. The Fake Rover never silently converts between them.
+
+## Video
+
+Fake video uses a separate WebRTC/RTSP test source or a documented placeholder endpoint. Image/video bytes never enter MQTT.
+
+## Parity Acceptance Matrix
+
+| Check | Fake | Gazebo | Physical |
+| --- | --- | --- | --- |
+| Same MQTT topic paths | required | required | required |
+| Same JSON schemas 1.0.0 | required | required | required |
+| Same mission state enum | required | required | required |
+| Same local/WGS84 meaning | required | required | required |
+| Same dedupe/stale handling | required | Gateway | Gateway |
+| Provider-specific implementation hidden from UI | required | required | required |
+
+Run `interfaces/tests/validate_examples.py` and Ground Station integration tests before switching provider. A provider switch that requires frontend schema changes fails parity.

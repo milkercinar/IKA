@@ -1,12 +1,10 @@
-# Status - Ortak Entegrasyon
+# Status - Shared Integration
 
-Son güncelleme: 2026-09-28
+Son güncelleme: 2026-10-02
 
-- Genel durum: IDLE
-- Koordinatör: None
-- Güncel aşama: Teknik bölüm bazlı çalışma sistemi, Gazebo kullanım rehberi ve donanım öncesi sanal geliştirme planı gerçek `~/İKA` proje klasöründe hazır.
-- Tamamlanan: `rover_core`, `ai_perception`, `ground_station`, `_shared` ve `_unassigned` yapısı; AI kayıt döngüsü; ortak çalışma kuralları; runtime profil rezervasyonları; gerçek proje klasörüne doğrulanmış aktarım; private GitHub repository ve `main` branch kurulumu.
-- Devam eden: Aktif ortak test yok.
-- Sıradaki: İlk uçtan uca fake/Gazebo senaryosu hazır olduğunda koordinatör atamak.
-- Engeller: ROS2/Gazebo sürümü ve ortak launch yapısı TBD.
-- Son doğrulama: GitHub deposu `oguzhanelmas0/IKA` private ve default branch `main`; commit GitHub tarafından `oguzhanelmas0` hesabına bağlandı. Gazebo/ROS2 teknik testi sürüm kararı olmadığı için çalıştırılmadı.
+- Genel durum: READY_FOR_IMPLEMENTATION
+- Tamamlanan: Architecture Freeze v0.1; Ubuntu 24.04.4 host/Jammy-Humble runtime split; exact ROS/TF/QoS/MQTT/schema contracts; fail-fast per-person runtime profiles; role contract guides; ROS-independent Fake Rover parity architecture; Docker/devcontainer skeletons.
+- Devam eden: Kayıtlı shared active task yok.
+- Sıradaki: Humble/Fortress target-container smoke test, then first broker-backed Fake Rover -> Ground Station mission integration.
+- Engeller: Exact hardware, JetPack, SLAM stack, DB/map/video and deployment security choices remain TBD.
+- Son doğrulama: Executable contract tests, five registered runtime tuples, all structured files/active links and base/X11 Compose passed; generic/no-profile startup was rejected as intended. Ten package host scaffold build previously passed. Target Humble container, Gazebo and physical hardware remain untested.

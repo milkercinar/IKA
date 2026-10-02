@@ -1,5 +1,19 @@
 # Worklog - Rover Core
 
+## 2026-10-02 - Host and exact Rover Core contract guide added
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; user-requested architecture/documentation task
+- Görev: `HOST-ROLE-CONTRACT-002`
+- Yapılanlar: Ubuntu 24.04.4 host/Jammy-Humble runtime separation, exact Oğuzhan environment template with fail-fast validation, exact ROS types, package ownership and Rover Core `CONTRACT_USAGE.md`/onboarding documented.
+- Etkilenen dosyalar: Compatibility registries, Rover Core role docs, canonical interfaces and package manifests.
+- Doğrulama: Contract JSON validation passed; no target Humble container, Gazebo or hardware test run.
+- Sonuç: DONE (documentation/contract only)
+- Açık risk/TBD: Hardware models, physical transforms, motor protocol/limits.
+- Sonraki adım: Open target-container build and minimum canonical rover smoke-test task.
+- Handoff: Shared smoke-test handoff is OPEN.
+
+
 ## 2026-09-28 - Bölüm bazlı yapıya geçirildi
 
 - İnsan sorumlu: Oğuzhan

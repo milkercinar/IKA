@@ -1,8 +1,5 @@
 # 10 - Interfaces and Protocols
 
-Bu bölüm projenin en kritik sözleşmelerini tutar. ROS2 topic, MQTT topic, JSON mesajları ve video/telemetri ayrımı burada tanımlanır.
+Canonical single source: [ROVER_COMMUNICATION_INTERFACE_V1.md](ROVER_COMMUNICATION_INTERFACE_V1.md).
 
-Ana dosya:
-
-- [rover_communication_interface_v1.md](rover_communication_interface_v1.md)
-
+Supporting documents: [ROS2_INTERFACE_CONTRACT.md](ROS2_INTERFACE_CONTRACT.md), [TF_FRAME_CONVENTION.md](TF_FRAME_CONVENTION.md), [MESSAGE_SCHEMAS.md](MESSAGE_SCHEMAS.md), machine-readable `compatibility/topic_contract.yaml`, `mqtt_contract.yaml`, and executable `interfaces/schemas/`. The lowercase legacy filename is only a compatibility pointer.

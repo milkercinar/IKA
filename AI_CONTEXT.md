@@ -1,295 +1,127 @@
-# AI Context - İKA Modüler Otonom Rover Platformu
+# AI Context — İKA / BÖRÜ
 
-Bu dosya AI araçları ve benzeri AI araçlarının projeyi klasörü açar açmaz anlaması için tek kaynaklı bağlam dosyasıdır. İnsan-okunur ayrıntılar `docs/` altında tutulur; bu dosya proje hafızasının hızlı indeksidir.
+Bu dosya proje açıldığında okunacak kısa ve authoritative bağlamdır. Ayrıntı için linked canonical belgeler kullanılır.
 
-## 1. Proje Kimliği
+## Kimlik ve Başarı Tanımı
 
-Proje adı: İKA
+- Teknik proje: **İKA**, otonom paletli keşif roverı.
+- İsteğe bağlı takım/marka: **BÖRÜ**. Okul teknik dokümanlarında zorunlu değildir.
+- Amaç: hazardous/difficult area exploration, mapping ve AI-assisted situational awareness.
+- Birincil teslim: fiziksel rover. Donanım/sponsorluk başarısızlığında aynı interface'lerle simulation-based contingency.
+- Canonical demo: Ground Station harita hedefi -> Gateway -> Nav2 -> otonom sürüş/haritalama -> perception observation -> rapor/telemetri.
 
-Önerilen ifade:
+## Freeze v0.1 — ADR Olmadan Değişmez
 
-- Modüler Otonom Keşif ve Görev Roverı
-- Modüler Otonom Rover Platformu
+| Alan | Karar |
+| --- | --- |
+| Linux host | Ubuntu 24.04.4 LTS, amd64 |
+| ROS | ROS 2 Humble |
+| Container OS | Ubuntu 22.04 Jammy |
+| Simulation | Gazebo Fortress |
+| ROS middleware | CycloneDDS |
+| Build | colcon |
+| Languages | Python 3.10, C++17 |
+| Description | URDF/Xacro; tek canonical rover |
+| Dev | Docker + VS Code Dev Containers; Git/GitHub |
+| Rover içi | ROS 2 only |
+| Dış sınır | Rover Gateway: MQTT + WebSocket/API |
+| Private remote | Tailscale for API/Gateway/SSH; not primary raw DDS |
+| Video | WebRTC veya RTSP; MQTT değil; seçim TBD |
 
-Temel amaç: Paletli bir kara platformunu; otonom hareket, haritalama, çevre algılama, görev modülleri ve yer istasyonu bağlantısı olan genişletilebilir bir rover sistemine dönüştürmek.
+Host/container ayrımı zorunludur: Ubuntu 24.04.4 yalnızca geliştirme hostudur; Humble/Fortress build ve testleri Jammy container içinde yapılır. Host ROS Jazzy sonucu target doğrulaması sayılmaz.
 
-Sistem katmanları:
+## Current Core
 
-```text
-Base Platform -> Autonomy Core -> Intelligence Layer -> Mission Modules
-```
+- SLAM/mapping, localization, Nav2, obstacle avoidance, vehicle control.
+- GNSS/RTK + IMU + wheel/track encoder fusion.
+- Tek 4D/3D LiDAR, tek front RGB camera.
+- Detection/segmentation -> Jetson ONNX/TensorRT -> stable ROS 2 detections.
+- Ground Station: map/target, telemetry, camera, mission status, detections, logs/history.
+- Fake -> Gazebo -> real parity.
 
-Genel veri akışı:
+Not current core: Drone Dock (future vision), autonomous drone (future), 360/multi-camera, top camera, beach cleaner, robot arm, mine detector. RGB–LiDAR colored point cloud yalnızca core tamamlandıktan sonra optional advanced extension.
 
-```text
-Sensors -> ROS2/Jetson -> SLAM/localization/navigation -> AI/perception
--> vehicle control -> Rover Gateway -> MQTT/4G -> Ground Station
-```
+## Team
 
-ROS2 rover iç dili, MQTT/API rover dış dünya dili olarak düşünülmektedir. Video için MQTT kullanılmamalı; WebRTC veya RTSP değerlendirilmelidir.
+| Kişi | Rol | Workspace |
+| --- | --- | --- |
+| Oğuzhan Elmas | Captain; Autonomous Robotics + Embedded/Hardware Integration | `workspaces/rover_core/` |
+| Mustafa İlker Çınar | AI / Perception | `workspaces/ai_perception/` |
+| Baran Azabağaoğlu | AI / Perception | `workspaces/ai_perception/` |
+| Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` |
+| Sümeyye | Mechanical Design & Module Integration | docs / coordinated shared work |
+| Tuna Çakar | Advisor | review |
 
-## 2. Ekip ve Roller
+## Canonical Package Boundaries
 
-Çekirdek teknik ekip:
+`rover_description`, `rover_simulation`, `rover_bringup`, `rover_interfaces`, `rover_mock`, `rover_gateway`, `rover_localization`, `rover_navigation`, `rover_perception`, `rover_vehicle`.
 
-- Oğuzhan: Autonomous Robotics + Embedded/Hardware Integration.
-- İlker: AI/Perception.
-- Baran: AI/Perception. Altay ekipten çıktıktan sonra AI tarafına Baran dahil oldu.
-- Zeynep: Ground Station / Backend / IoT / Remote Communication.
-- Sümeyye: Mechanical Design & Module Integration.
-- Tuna Çakar Hoca: Akademik danışman.
+Custom messages are last resort. Prefer `sensor_msgs`, `geometry_msgs`, `nav_msgs`, `vision_msgs`, `std_msgs`; navigation uses Nav2 actions.
 
-Açık veya netleşmesi gereken roller:
+## Canonical Frames and Topics
 
-- Elektrik/elektronik entegrasyon rolü: TBD / Need decision.
-- Operasyon, yarışma, fon, rapor ve sponsor takip rolü: TBD / Need decision.
+REP-103: +X forward, +Y left, +Z up. TF: `map -> odom -> base_link`, sensor children `lidar_link`, `imu_link`, `gnss_link`, `camera_front_link`, `camera_front_optical_frame`.
 
-## 3. Mevcut ve Eksik Donanım
-
-Mevcut olduğu bilinenler:
-
-- Hazır paletli rover kasası.
-- Güçlü motorlar ve motor sürücüleri.
-- Batarya.
-- Jetson Orin Nano.
-- 3D LiDAR.
-- Bazı ek LiDAR sensörleri.
-
-Eksik ana donanımlar:
-
-- GNSS/RTK.
-- RGB kamera.
-- Stereo kamera: opsiyonel veya sonraki aşama.
-- 4G modem.
-- Telemetri altyapısı.
-- NVMe SSD.
-
-Elektrik/elektronik kararları:
-
-- Güç dağıtımı, DC-DC, sigorta, kontaktör, E-stop, EMI, kablolama ve konektör mimarisi TBD.
-- CAN/UART/Ethernet fiziksel altyapı standardı TBD.
-- Modül power/data standardı TBD.
-
-## 4. Yazılım Mimarisi
-
-Rover tarafı:
-
-- ROS2 ana omurga.
-- Jetson Orin Nano üzerinde otonomi, algılama ve gateway süreçleri.
-- Nav2, SLAM/localization, sensor fusion ve motor kontrol entegrasyonu.
-- Gerekirse MCU/encoder katmanı.
-
-Yer istasyonu tarafı:
-
-- React frontend.
-- FastAPI backend.
-- WebSocket ile canlı UI güncellemeleri.
-- MQTT ile rover komut/telemetri akışı.
-- SQLite veya PostgreSQL.
-- MapLibre veya Leaflet + OSM.
-- WebRTC veya RTSP canlı kamera akışı.
-- ROS2 bağlantısı doğrudan değil, gateway üzerinden olmalıdır.
-
-## 5. Ground Station Görevleri
-
-Zeynep Ground Station uygulamasını önce fake data ve Gazebo ile geliştirecek, sonra gerçek donanıma bağlayacak.
-
-Beklenen fonksiyonlar:
-
-- Harita gösterimi.
-- Hedef/waypoint seçme.
-- Görev gönderme.
-- Canlı kamera.
-- Telemetri.
-- Sistem durumu.
-- AI tespitleri.
-- Loglar.
-- Görev geçmişi.
-
-Haritadan hedef seçme akışı:
+Canonical topic registry is `compatibility/topic_contract.yaml`. Key names:
 
 ```text
-UI lat/lon seçer
--> backend mission JSON oluşturur
--> MQTT rover/<id>/command/... topic'ine yollar
--> Jetson Rover Gateway MQTT<->ROS2 bridge görevi ROS2 navigation goal'a çevirir
--> rover telemetriyi MQTT ile geri yollar
--> backend WebSocket ile UI'a aktarır
+/sensors/lidar/points
+/sensors/imu/data
+/sensors/gnss/fix
+/sensors/odometry/wheel
+/sensors/camera/front/image_raw
+/sensors/camera/front/camera_info
+/localization/pose
+/localization/odometry
+/mapping/map
+/mapping/points
+/cmd_vel
+/navigation/status
+/vehicle/status
+/vehicle/battery
+/perception/detections
+/perception/scene_report
 ```
 
-## 6. AI / Perception
+`/mapping/map` versus `/mapping/points` availability depends on selected SLAM stack (TBD); meaning and frame must not silently change.
 
-İlker ve Baran birlikte AI/perception tarafını yürütecek.
+## Gateway Contract
 
-Planlanan kapsam:
+Canonical namespace pattern is `rover/{rover_id}/...` with schema `1.0.0`; production examples use rover ID `01`, while development uses the selected runtime profile:
+Exact MQTT path/QoS/retain/schema mapping is `compatibility/mqtt_contract.yaml`; payload authority is `interfaces/schemas/`.
 
-- Hazır pretrained modellerin kullanımı.
-- YOLO vb. object detection yaklaşımları.
-- Kendi datasetleriyle fine-tuning.
-- Segmentation.
-- Terrain analysis.
-- Anomaly detection.
-- Jetson Orin Nano üzerinde ONNX/TensorRT optimizasyonu.
-- ROS2 çıktıları: örnek olarak `/ai/detections`, `/ai/terrain`, `/ai/events`.
+- telemetry: `pose`, `status`, `battery`
+- perception: `detections`
+- mission: `status`
+- commands: `navigate`, `stop`, `return_home`
 
-Test stratejisi:
+Local coordinates (`map`, x/y/z) and global WGS84 (`latitude/longitude/altitude`) are explicitly labeled and never mixed. UI -> backend JSON -> MQTT -> Gateway -> Nav2 action; status/telemetry reverse the path.
 
-- Gazebo sanal kamera ve sensörleriyle pipeline test.
-- Kayıtlı veriyle offline test.
-- Gerçek kamera ve LiDAR ile entegrasyon.
+## Zeynep / macOS
 
-## 7. Otonomi / Rover Core
+Daily Ground Station work is native macOS: frontend, FastAPI, MQTT, WebSocket, DB, map and Fake Rover. Full Gazebo GUI/local ROS 2 is not required. Shared Ubuntu/Linux runs ROS 2/Gazebo; Tailscale connects Gateway/API to the Mac. Full ROS/build work uses Tailscale + VS Code Remote SSH into that Linux machine/container. ARM64 Humble `ros-base` container is optional lightweight work, not the main Gazebo path.
 
-Oğuzhan ana rover otonomi ve gömülü/donanım entegrasyonunu büyük ölçüde üstlenecek.
+## AI Order and Safety
 
-Kapsam:
+1. Detection/segmentation.
+2. Jetson deployment/optimization.
+3. Stable `/perception/detections` output.
+4. Optional VLM/LLM/agentic layer.
 
-- ROS2 mimarisi.
-- LiDAR entegrasyonu.
-- SLAM.
-- Mapping.
-- Localization.
-- GNSS/RTK + IMU + LiDAR + encoder entegrasyonu.
-- Sensor fusion.
-- Nav2.
-- Path planning.
-- Obstacle avoidance.
-- Waypoint autonomy.
-- Motor/vehicle integration.
-- Gerekirse MCU/encoder entegrasyonu.
-- Gazebo testleri.
-- Saha entegrasyonu.
+`vLLM` is inference-serving infrastructure, not a model. LLM/VLM never drives motors or bypasses Nav2/safety.
 
-## 8. Simülasyon Stratejisi
+## Required Agent Loop
 
-Gazebo ortak simülasyon ve test ortamıdır.
+Read `AGENTS.md`; identify role; read that role’s onboarding and `workspaces/<area>/CONTRACT_USAGE.md`; check `PROJECT_STATUS.md`; obey freeze/contracts; open workspace task; implement/test; update `ACTIVE_TASK.md`, `STATUS.md`, `WORKLOG.md`, needed `HANDOFF.md` and project-level records before ending. Ask for missing hardware model/calibration instead of guessing.
 
-Yaklaşım:
+Canonical docs:
 
-```text
-Fake data -> Gazebo -> recorded/bench test -> gerçek rover
-```
+- `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`
+- `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`
+- `docs/04_software/DEVELOPMENT_ENVIRONMENT.md`
+- `docs/08_simulation_gazebo/GAZEBO_ROVER_SPEC.md`
+- `docs/11_testing/TEST_AND_EXPERIMENT_STANDARD.md`
 
-Temel prensip: Gerçek donanım geldiğinde aynı interface contract korunmalıdır. Ground Station, AI ve rover gateway sahte veriyle başlasa bile gerçek sistemde aynı komut/telemetri ayrımıyla çalışmalıdır.
+## Current TBDs
 
-Donanımlar gelene kadar geliştirme varsayılan olarak sanal ortamda yürütülecektir. Sıralama:
-
-1. Interface sözleşmesi ve fake publisher/client.
-2. Gazebo digital twin ve simüle sensörler.
-3. Kayıtlı veri/rosbag replay ve hata senaryoları.
-4. Masaüstü/bench emülasyonu.
-5. Gerçek sensör ve araç adaptörleri.
-
-Simülasyon ile gerçek donanım arasında değişmesi gereken bölüm sürücü/adaptör katmanıdır; üst katman topic, frame, görev, telemetri ve AI sözleşmeleri korunmalıdır.
-
-Paralel geliştirmede her kişi ayrı ROS domain, Gazebo partition ve rover kimliği kullanır. Ayrıntılar:
-
-- [docs/08_simulation_gazebo/setup_and_usage.md](docs/08_simulation_gazebo/setup_and_usage.md)
-- [docs/08_simulation_gazebo/multi_user_profiles.md](docs/08_simulation_gazebo/multi_user_profiles.md)
-- [docs/08_simulation_gazebo/virtual_development_until_hardware.md](docs/08_simulation_gazebo/virtual_development_until_hardware.md)
-
-## 9. Modüler Vizyon
-
-Ana rover genel amaçlı platformdur. Modüller ön, arka, üst, alt veya yan bölgelere bağlanabilir.
-
-Standart modül interface'i:
-
-- Mekanik bağlantı.
-- Güç hattı.
-- Veri hattı.
-- Yazılım kimliği.
-- Capability bildirimi.
-
-Muhtemel veri hatları:
-
-- CAN.
-- Ethernet.
-- UART.
-
-Kesin teknik değerler TBD.
-
-Ana modüller:
-
-- Drone Dock: 2. dönem projesine atıldı. Rover arkasına çekiyle bağlanan, ayrı enerji/batarya taşıyan dock. Drone otonom kalkış, keşif/haritalama/gözlem, geri dönüş, hassas iniş ve şarj yapar. Rover ile sürekli iletişim kurar.
-- Kumsal Temizleyici: Arkadan çekilen veya bağımsız tahrik destekli olabilir. Kumu ve atıkları toplar, elek ile kumu geri bırakır, atığı hazneye alır.
-- Zemin/Tehlikeli Nesne Tarama: Ön/alt/yan sensörlerle belirli koordinatlarda anomali/hedef tarama. Tehlikeli gerçek kullanım yalnızca yetkili uzmanlık ve izinli ortamda; prototip inert hedefler veya simülasyonla yapılmalıdır.
-- Robot Kol + Numune Toplama: Üste takılan manipülatör ve numune haznesi. Nesneyi alır, kaydeder, konum/görüntü/analizle ilişkilendirir.
-
-Gelecek modüller:
-
-- Yangın müdahale.
-- Çevresel sensör paketi.
-- Termal keşif.
-- Kargo.
-- Tarım.
-
-## 10. Sunum Vizyonu
-
-Önerilen sunum akışı:
-
-1. Genel Proje Vizyonu.
-2. Temel Rover Platformu.
-3. Sistem Mimarisi.
-4. Otonomi/Haritalama.
-5. AI/Algılama.
-6. Yer İstasyonu.
-7. Modüler Görev Sistemleri.
-8. Final Görev Senaryosu.
-9. Yol Haritası.
-
-Yöneticiye anlatılacak ana cümle:
-
-> Tek bir rover, farklı görevler için farklı modüller.
-
-## 11. Kesinleşenler
-
-- ROS2 rover iç dili olacak.
-- Gazebo ortak test/simülasyon ortamı olacak.
-- Ground Station gerçek donanım gelmeden fake data ve Gazebo ile geliştirilecek.
-- İlker + Baran AI/perception tarafında birlikte çalışacak.
-- Zeynep Ground Station tarafını üstlenecek.
-- Oğuzhan otonomi + donanım entegrasyon merkezinde olacak.
-- Sümeyye mekanik entegrasyon ve modül bağlantılarını üstlenecek.
-- Drone Dock ikinci dönem modülü olarak konumlandırıldı.
-
-## 12. TBD / Need Decision
-
-- GNSS/RTK modeli.
-- Kamera modeli.
-- Stereo kameranın ilk fazda olup olmayacağı.
-- 4G modem ve telemetri donanımı.
-- NVMe SSD kapasitesi.
-- E-stop ve güç güvenliği mimarisi.
-- Elektrik/elektronik rolü ekip içinde kimde olacak?
-- Operasyon/yarışma/fon/sponsor takip rolü kimde olacak?
-- MQTT topic isimleri ve mesaj şemalarının son hali.
-- ROS2 topic isimlerinin son hali.
-- Modül fiziksel bağlantı standardı.
-- Modül güç/data standardı.
-- Veritabanı seçimi: SQLite mı PostgreSQL mi?
-- Harita altyapısı: MapLibre mı Leaflet mı?
-- Video altyapısı: WebRTC mi RTSP mi?
-- Ubuntu, ROS2 ve Gazebo sürüm matrisi.
-- Modern Gazebo mu Gazebo Classic mi kullanılacağı.
-- Simülasyon paket adları ve kesin launch komutları.
-
-## 13. Teknik Bölüm Bazlı Çalışma ve Proje Hafızası
-
-Çakışmayı azaltmak ve AI oturumları arasında hafızayı korumak için teknik çalışma alanları [workspaces/README.md](workspaces/README.md) altında bölümlere ayrılmıştır:
-
-- `rover_core`: Oğuzhan.
-- `ai_perception`: İlker + Baran.
-- `ground_station`: Zeynep.
-- `_shared`: Planlı ortak entegrasyon.
-- `_unassigned`: Sahibi veya bölümü henüz belirlenmemiş işler.
-
-Sümeyye ve Tuna Çakar Hoca için şimdilik ayrı workspace yoktur; rolleri ve proje bilgileri `docs/` altında korunur.
-
-Her teknik bölüm alanında şu kayıtlar bulunur:
-
-- `STATUS.md`: Güncel seviye, tamamlananlar, devam edenler, sıradaki iş ve engeller.
-- `ACTIVE_TASK.md`: O anda üzerinde çalışılan iş, planlanan dosyalar ve son kontrol noktası.
-- `WORKLOG.md`: Tarihli, eklemeli çalışma günlüğü; AI ve insan katkısı ayrı yazılır.
-- `HANDOFF.md`: Başka kişiye aktarılacak arayüz, ihtiyaç, karar veya teslim.
-
-AI araçları bu kayıtları görev başında, anlamlı kontrol noktalarında ve görev sonunda güncellemek zorundadır. Bölümde birden fazla kişi varsa gerçek görev sahibi ayrıca yazılır. Ortak dosya değişiklikleri ancak diğer bölüm alanlarındaki aktif görevlerle çakışmadığı doğrulandıktan sonra yapılır.
+LiDAR/camera/GNSS/IMU exact models; motor driver/encoder protocol; JetPack release; camera intrinsics/extrinsics; SLAM stack and 2D/3D primary output; DB/map/video choices; network broker/auth deployment; electrical owner and safety values. Mark TBD—never invent.

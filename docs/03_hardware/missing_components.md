@@ -1,27 +1,15 @@
-# Missing Components
+# Missing / Unfinalized Components
 
-## Ana Eksikler
-
-| Donanım | Öncelik | Not |
+| Hardware | Priority | Status |
 | --- | --- | --- |
-| GNSS/RTK | Yüksek | Localization ve saha görevleri için kritik |
-| RGB kamera | Yüksek | AI/perception için temel görüntü girdisi |
-| 4G modem | Yüksek | Uzak bağlantı ve Ground Station için gerekli |
-| Telemetri altyapısı | Yüksek | MQTT/API dış dünya bağlantısı için gerekli |
-| NVMe SSD | Orta/Yüksek | Log, rosbag, dataset ve model dosyaları için |
-| Stereo kamera | Opsiyonel/Sonraki aşama | Derinlik algısı için faydalı; ilk fazda zorunlu değil |
+| Exact 4D/3D LiDAR model | High | Existing sensor/model confirmation TBD |
+| GNSS/RTK | High | Model TBD |
+| IMU | High | Model/integrated-source TBD |
+| Front RGB camera | High | Model/lens/interface TBD |
+| Encoder interface | High | Model/protocol TBD |
+| Motor driver interface | High | Protocol/limits TBD |
+| Private-network modem/field link | High | Hardware/operator TBD |
+| NVMe storage | Medium/High | Capacity/endurance TBD |
 
-## Satın Alma Önceliği İçin Notlar
-
-Önceliklendirme yapılırken şunlar dikkate alınmalıdır:
-
-- ROS2 driver desteği.
-- Jetson uyumluluğu.
-- Dış mekan dayanımı.
-- Güç tüketimi.
-- Montaj kolaylığı.
-- Yerel tedarik ve teslim süresi.
-- Dokümantasyon kalitesi.
-
-Kesin model seçimi yapılmadan teknik değer yazılmamalıdır.
+No stereo/surround/top camera is required for current scope. Selection considers ROS 2 Humble driver support, Jetson compatibility, timestamps/synchronization, outdoor durability, power, mount, local supply and documentation. Never invent a model or electrical value.
 

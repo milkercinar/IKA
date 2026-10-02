@@ -1,0 +1,22 @@
+# Literature and Paper Workflow
+
+## Research Loop
+
+Question -> search strategy -> related-work matrix -> method comparison -> testable hypothesis -> experiment -> results -> discussion -> limitations -> conclusion.
+
+## Source Record
+
+For every source record full citation, DOI/URL, access date, source type, problem, platform/sensors, dataset/environment, method, metrics, main result, limitation and relevance. Preserve citation keys in a shared bibliography when created. Do not cite a paper that was not read sufficiently to support the claim.
+
+## Review Themes
+
+Tracked rover navigation in difficult terrain; LiDAR SLAM/localization; GNSS/RTK+IMU+odometry fusion; simulation-to-real interface design; edge detection/segmentation on Jetson; rover Ground Station/gateway patterns; optional camera–LiDAR calibration/colorization.
+
+## Paper Evidence
+
+Every table/figure links to experiment ID and immutable artifacts. Report negative results and threats to validity. Separate simulation claims from physical-rover claims. Method changes after seeing results are documented.
+
+## Suggested Structure
+
+Introduction/problem; related work; system/method; experimental design; results; discussion/limitations; conclusion/future work. RGB–LiDAR fusion is an optional advanced study, not required to claim core rover success.
+

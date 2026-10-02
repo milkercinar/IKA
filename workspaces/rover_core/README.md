@@ -15,8 +15,9 @@ Ana alanlar:
 
 - [../../docs/05_autonomy/README.md](../../docs/05_autonomy/README.md)
 - [../../docs/08_simulation_gazebo/README.md](../../docs/08_simulation_gazebo/README.md)
-- [../../docs/10_interfaces_protocols/rover_communication_interface_v1.md](../../docs/10_interfaces_protocols/rover_communication_interface_v1.md)
+- [../../docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md](../../docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md)
+- [CONTRACT_USAGE.md](CONTRACT_USAGE.md)
 
 Gazebo profili: `oguzhan`; ayrıntılar [../../docs/08_simulation_gazebo/multi_user_profiles.md](../../docs/08_simulation_gazebo/multi_user_profiles.md) içindedir.
 
-AI araçları düzenleme öncesi `ACTIVE_TASK.md`, ilerleme sonrası `STATUS.md` ve `WORKLOG.md`, ekipler arası ihtiyaçta `HANDOFF.md` dosyasını günceller.
+AI araçları önce profile/contract registry’lerini doğrular. Görev sonunda `ACTIVE_TASK.md`, `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` ve cross-cutting ise proje/ADR kayıtları zorunlu olarak güncellenir.

@@ -1,5 +1,9 @@
 # Module Standard
 
+## Status
+
+LEGACY/INACTIVE. Future Drone Dock work must review and establish any module interface through an ADR.
+
 ## Ana Prensip
 
 Modüller rover açısından `capability` olarak görülmelidir. Rover, hangi modülün takılı olduğunu ve hangi yetenekleri sağladığını yazılımsal olarak anlayabilmelidir.
@@ -51,4 +55,3 @@ Her modül şu bilgileri bildirmelidir:
 - `sample_collection`
 - `thermal_observation`
 - `cargo_transport`
-

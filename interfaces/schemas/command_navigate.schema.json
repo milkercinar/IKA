@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ika.local/schemas/command_navigate.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_id",
+    "rover_id",
+    "timestamp",
+    "data"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "message_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "rover_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mission_id",
+            "coordinate_system",
+            "frame_id",
+            "target"
+          ],
+          "properties": {
+            "mission_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "coordinate_system": {
+              "const": "local_map"
+            },
+            "frame_id": {
+              "const": "map"
+            },
+            "target": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "x_m",
+                "y_m",
+                "yaw_rad"
+              ],
+              "properties": {
+                "x_m": {
+                  "type": "number"
+                },
+                "y_m": {
+                  "type": "number"
+                },
+                "z_m": {
+                  "type": "number"
+                },
+                "yaw_rad": {
+                  "type": "number",
+                  "minimum": -3.141592654,
+                  "maximum": 3.141592654
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mission_id",
+            "coordinate_system",
+            "target"
+          ],
+          "properties": {
+            "mission_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "coordinate_system": {
+              "const": "wgs84"
+            },
+            "target": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "latitude_deg",
+                "longitude_deg"
+              ],
+              "properties": {
+                "latitude_deg": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "longitude_deg": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "altitude_m": {
+                  "type": "number"
+                },
+                "yaw_rad": {
+                  "type": "number",
+                  "minimum": -3.141592654,
+                  "maximum": 3.141592654
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+

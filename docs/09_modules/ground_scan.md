@@ -1,5 +1,9 @@
 # Zemin / Tehlikeli Nesne Tarama Modülü
 
+## Status
+
+PRIVATE/FUTURE IDEA — NOT CURRENT SDP SCOPE. Not an active module, experiment or deliverable; do not import it into public/current plans.
+
 ## Tanım
 
 Ön, alt veya yan bölgelere takılabilecek sensörlerle belirli koordinatlarda zemin/anomali/hedef tarama yapmayı amaçlayan modüldür.
@@ -24,4 +28,3 @@ dışına çıkılmamalıdır.
 - Tarama yüksekliği: TBD.
 - Veri işleme yöntemi: TBD.
 - Uyarı/event formatı: TBD.
-

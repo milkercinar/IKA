@@ -1,24 +1,16 @@
 # Sensor Layout
 
-Status: Draft
+Status: Current boundary fixed; physical dimensions/transforms TBD.
 
-## Planlanan Sensörler
+## Current Sensors
 
-- 3D LiDAR.
-- Ek LiDAR sensörleri.
-- RGB kamera.
+- One 4D/3D point-cloud LiDAR.
+- One front RGB camera.
 - IMU.
-- GNSS/RTK.
-- Encoder.
-- Opsiyonel stereo kamera.
+- GNSS/RTK antenna/receiver.
+- Wheel/track encoders.
 
-## Yerleşim Prensipleri
+LiDAR should preserve useful field of view; front camera supports perception and optional later LiDAR colorization; GNSS antenna avoids obstruction/interference; IMU alignment/vibration isolation and encoder integrity must be measured.
 
-- 3D LiDAR mümkün olduğunca geniş görüş alacak şekilde konumlandırılmalıdır.
-- Kamera, AI/perception hedeflerine uygun görüş açısı almalıdır.
-- GNSS/RTK anteni metal ve elektronik parazitlerden mümkün olduğunca uzak tutulmalıdır.
-- IMU titreşimden korunmalı ve rover koordinat sistemiyle hizalanmalıdır.
-- Encoder/motor geri bildirimi localization ve kontrol için temiz alınmalıdır.
-
-Kesin yerleşim CAD ve gerçek kasa ölçüleriyle birlikte netleştirilecektir.
+No surround/360/top camera is part of current architecture. Exact mounts and transforms require CAD/hardware measurements and calibration; do not guess.
 

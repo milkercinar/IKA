@@ -1,0 +1,11 @@
+# INTENTIONAL TEMPLATE — DO NOT BUILD YET.
+# Select an NVIDIA L4T/JetPack base only after the exact Jetson board image is finalized.
+# Required compatibility tuple: ARM64 + JetPack + CUDA + cuDNN + TensorRT.
+# Do not derive this deployment image from Dockerfile.ai and do not guess a tag.
+#
+# Example structure after ADR:
+# FROM <approved-nvidia-l4t-base:TBD>
+# install ROS 2 Humble compatible layer/tooling
+# copy only runtime dependencies and versioned model artifacts
+# add healthcheck and non-root runtime
+

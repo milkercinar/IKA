@@ -1,21 +1,8 @@
 # Hazardous Object Policy
 
-Zemin/tehlikeli nesne tarama modülü konuşulurken mayın tarama örneği verilmiştir. Bu alan çok yüksek riskli ve yasal/uzmanlık gerektiren bir alandır.
+Mine detection is not current SDP scope, architecture, roadmap or experiment plan. A historical private/future idea does not authorize implementation.
 
-## Proje Sınırı
+The project does not test with explosives, mines or real hazardous objects. Any future consideration would require authorized institutions, qualified experts, legal approval and a separately reviewed safety plan. Current demonstrations use ordinary non-hazardous obstacles/markers and controlled environments.
 
-Bu proje kapsamında:
-
-- Gerçek patlayıcı, mayın veya tehlikeli nesneyle test yapılmaz.
-- Prototip testleri inert hedeflerle yapılır.
-- Simülasyon tercih edilir.
-- Yetkili kurum, uzman ve güvenli saha olmadan gerçek riskli uygulamaya girilmez.
-
-## Güvenli Alternatifler
-
-- Metal olmayan inert eğitim nesneleri.
-- Görsel marker.
-- Manyetik olmayan dummy hedef.
-- Gazebo simülasyonu.
-- Kontrollü laboratuvar senaryosu.
+Do not market or describe the current rover as an operational mine detector.
 

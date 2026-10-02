@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "57bab469-48ee-4a8e-9240-f3baf0277598",
+  "rover_id": "01",
+  "timestamp": "2026-10-02T12:00:04Z",
+  "data": {
+    "mission_id": "mission-001",
+    "reason": "operator_request"
+  }
+}
+

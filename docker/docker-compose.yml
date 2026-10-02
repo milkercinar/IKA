@@ -1,0 +1,48 @@
+name: ika-dev
+
+x-common: &common
+  working_dir: /workspace/IKA
+  volumes:
+    - ..:/workspace/IKA
+  environment:
+    ROS_DISTRO: "${ROS_DISTRO:-humble}"
+    RMW_IMPLEMENTATION: "${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}"
+    CYCLONEDDS_URI: "${CYCLONEDDS_URI:-file:///workspace/IKA/compatibility/cyclonedds.xml}"
+    ROVER_PROFILE: "${ROVER_PROFILE:?Choose compatibility/env/<person>.env.example as .env}"
+    ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:?Choose compatibility/env/<person>.env.example as .env}"
+    GZ_PARTITION: "${GZ_PARTITION:?Choose compatibility/env/<person>.env.example as .env}"
+    ROVER_ID: "${ROVER_ID:?Choose compatibility/env/<person>.env.example as .env}"
+    ROVER_MODE: "${ROVER_MODE:?Set fake, gazebo or real in .env}"
+    MQTT_HOST: "${MQTT_HOST:-localhost}"
+    MQTT_PORT: "${MQTT_PORT:-1883}"
+    MQTT_USERNAME: "${MQTT_USERNAME:-}"
+    MQTT_PASSWORD: "${MQTT_PASSWORD:-}"
+    API_BIND_HOST: "${API_BIND_HOST:-127.0.0.1}"
+    API_PORT: "${API_PORT:-8000}"
+    VIDEO_TRANSPORT: "${VIDEO_TRANSPORT:-TBD}"
+  tty: true
+  stdin_open: true
+
+services:
+  ros:
+    <<: *common
+    profiles: ["ros"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.ros
+
+  sim:
+    <<: *common
+    profiles: ["sim"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.sim
+    # Add display/GPU/device mappings only in a local override after verifying the host.
+
+  ai:
+    <<: *common
+    profiles: ["ai"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.ai
+    # Add a host-specific GPU runtime only through a local override.

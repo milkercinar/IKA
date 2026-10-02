@@ -2,7 +2,7 @@
 
 Status: IDLE
 
-- Son güncelleme: 2026-09-28
+- Son güncelleme: 2026-10-02
 - Ana sorumlular: İlker + Baran
 - Görev sahibi: None
 - Çalışan AI/kişi: None
@@ -10,7 +10,7 @@ Status: IDLE
 - Amaç: Aktif görev yok.
 - Ortak bileşen: None
 - Planlanan dosyalar: None
-- Mevcut kontrol noktası: Ortak bölüm alanı hazır.
+- Mevcut kontrol noktası: Exact perception contract/onboarding hazır; aktif implementation task yok.
 - Son doğrulama: Not applicable.
-- Sonraki adım: Yeni görev başladığında görev sahibi ve dosya sınırları yazılacak.
+- Sonraki adım: Dataset/baseline görevi başladığında İlker veya Baran ve dosya sınırları yazılacak.
 - Çakışma kontrolü: Aktif görev olmadığı için uygulanmadı.

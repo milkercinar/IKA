@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>rover_navigation</name>
+  <version>0.1.0</version>
+  <description>SLAM/map integration, Nav2 actions and obstacle avoidance.</description>
+  <maintainer email="TBD@example.invalid">İKA Team</maintainer>
+  <license>TBD</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>action_msgs</depend>
+  <depend>nav2_msgs</depend>
+  <depend>nav_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

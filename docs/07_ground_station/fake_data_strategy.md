@@ -1,19 +1,7 @@
 # Fake Data Strategy
 
-## Amaç
+Fake data MUST use the exact Interface v1 MQTT topics, schema 1.0.0, mission states and coordinate semantics—not merely a similar format.
 
-Gerçek rover hazır olmadan Ground Station geliştirmesini başlatmak.
+The authoritative design is [FAKE_ROVER_ARCHITECTURE.md](FAKE_ROVER_ARCHITECTURE.md). The separate `rover_mock` provider accepts commands and publishes canonical pose/status/battery/detections/mission messages. Frontend and backend use the same `RoverTransport` path for Fake, Gazebo and physical modes.
 
-## Fake Data Kaynakları
-
-- Simüle GPS/konum.
-- Simüle batarya.
-- Simüle hız.
-- Simüle görev durumu.
-- Simüle AI detection.
-- Simüle system health.
-
-## Prensip
-
-Fake data formatı, gerçek rover'dan gelecek MQTT/JSON formatına olabildiğince yakın olmalıdır. Böylece gerçek donanıma geçişte UI ve backend yeniden yazılmaz.
-
+Required tests include valid fixtures, invalid schema/version, duplicate command, stale retained state, disconnect/reconnect, stop, return-home-without-home and provider replacement without UI changes.

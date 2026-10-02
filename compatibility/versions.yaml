@@ -1,0 +1,33 @@
+architecture_freeze: "0.1"
+status: frozen_unless_adr
+host:
+  operating_system: ubuntu
+  release: "24.04.4 LTS"
+  architecture: amd64
+  role: docker_devcontainer_host
+platform:
+  container_os: ubuntu
+  container_os_version: "22.04"
+  container_codename: jammy
+  ros_distribution: humble
+  gazebo: fortress
+  rmw: rmw_cyclonedds_cpp
+  build_system: colcon
+  python: "3.10"
+  cpp_standard: "17"
+  robot_description: urdf_xacro
+development:
+  container: docker
+  ide: vscode_dev_containers
+  source_control: git_github
+  host_profile: compatibility/host_profiles.yaml
+architectures:
+  laptop:
+    - amd64
+    - arm64
+  jetson: arm64
+jetson:
+  jetpack: TBD
+  cuda: TBD
+  tensorrt: TBD
+  note: Do not reuse the generic laptop AI image as the Jetson deployment image.

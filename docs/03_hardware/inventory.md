@@ -1,22 +1,18 @@
 # Hardware Inventory
 
-## Mevcut Olduğu Bilinen Donanımlar
+## Known Available
 
-| Donanım | Durum | Not |
+| Hardware | Status | Note |
 | --- | --- | --- |
-| Paletli rover kasası | Mevcut | Hazır platform |
-| Motorlar | Mevcut | Güçlü motorlar, platformla geliyor |
-| Motor sürücüleri | Mevcut | Platformla geliyor |
-| Batarya | Mevcut | Detay kapasite/voltaj TBD |
-| Jetson Orin Nano | Mevcut | Ana compute platformu |
-| 3D LiDAR | Mevcut | Model ve mounting TBD |
-| Ek LiDAR sensörleri | Mevcut | Sayı/model/konum TBD |
+| Tracked rover chassis | Available | Dimensions/mass TBD |
+| Motors and drivers | Available | Exact models/protocol TBD |
+| Battery | Available | Voltage/capacity/condition TBD |
+| Jetson Orin Nano | Available | Board image/JetPack TBD |
+| LiDAR hardware | Available | Project will select/use one 4D/3D unit; exact model TBD |
 
-## Belirlenecek Detaylar
+Additional existing LiDAR devices, if any, are not part of current active sensor architecture unless an ADR changes scope.
 
-- Batarya voltajı ve kapasitesi.
-- Motor sürücü kontrol arayüzü.
-- LiDAR modelleri ve ROS2 driver durumu.
-- Jetson güç gereksinimi.
-- Kablo/konektör standardı.
+## Inventory Data Required
+
+Photos/labels, model/serial, manuals, connector/power, supported ROS 2 driver, dimensions/mass and condition. Do not infer these fields.
 

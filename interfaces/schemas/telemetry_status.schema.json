@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ika.local/schemas/telemetry_status.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_id",
+    "rover_id",
+    "timestamp",
+    "data"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "message_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "rover_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operating_state",
+        "health",
+        "runtime_mode",
+        "fault_codes"
+      ],
+      "properties": {
+        "operating_state": {
+          "enum": [
+            "idle",
+            "manual",
+            "autonomous",
+            "stopped",
+            "fault"
+          ]
+        },
+        "health": {
+          "enum": [
+            "ok",
+            "warning",
+            "error"
+          ]
+        },
+        "runtime_mode": {
+          "enum": [
+            "fake",
+            "gazebo",
+            "real"
+          ]
+        },
+        "fault_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
+

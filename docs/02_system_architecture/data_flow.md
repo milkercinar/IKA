@@ -1,61 +1,28 @@
 # Data Flow
 
-## Genel Akış
+## Command
 
 ```text
-Sensors
--> ROS2/Jetson
--> SLAM/localization/navigation
--> AI/perception
--> vehicle control
--> Rover Gateway
--> MQTT/4G
--> Ground Station
+Ground Station UI -> backend validates v1 JSON
+-> MQTT rover/{rover_id}/command/navigate
+-> Rover Gateway -> Nav2 NavigateToPose action
+-> safe /cmd_vel path -> vehicle adapter
 ```
 
-## Komut Akışı
+`{rover_id}` comes from the selected runtime profile; `01` is the production namespace example, not a development hardcode.
+
+## Telemetry
 
 ```text
-Ground Station UI
--> Backend mission JSON
--> MQTT command topic
--> Rover Gateway
--> ROS2 navigation/action/service
--> Autonomy Core
--> Vehicle Control
+ROS 2 localization/vehicle/perception
+-> Rover Gateway -> MQTT
+-> backend -> WebSocket -> UI
 ```
 
-## Telemetri Akışı
+## Video
 
-```text
-Sensors / ROS2 nodes
--> Rover Gateway
--> MQTT telemetry topics
--> Ground Station backend
--> WebSocket
--> UI
-```
+Front-camera video travels over WebRTC/RTSP, not MQTT. Perception consumes the canonical ROS camera topics.
 
-## AI Event Akışı
+## Network Boundary
 
-```text
-Camera/LiDAR/simulated sensor
--> AI inference node
--> ROS2 /ai/... topic
--> Rover Gateway
--> MQTT ai/event topics
--> Ground Station
--> Map marker / alert / log
-```
-
-## Video Akışı
-
-Video için MQTT kullanılmamalıdır.
-
-Değerlendirilecek seçenekler:
-
-- WebRTC.
-- RTSP.
-
-Kesin seçim: TBD / Need decision.
-
+DDS stays inside rover/dev LAN. Tailscale carries private Gateway/API/SSH access. Fake, Gazebo and Physical sources do not change outward schemas.

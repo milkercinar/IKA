@@ -1,5 +1,76 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-02 - Linux Host Ubuntu 24.04.4 LTS, Humble Runtime Jammy Container
+
+Status: Accepted
+
+Context:
+- Ekip Linux geliştirme makinelerinde Ubuntu 24.04.4 LTS kullanacak.
+- ROS 2 Humble resmi proje runtime standardı Ubuntu 22.04 Jammy container ile korunmalı.
+
+Decision:
+- Linux host standardı Ubuntu 24.04.4 LTS amd64 olacaktır.
+- Docker, VS Code, Git, X11 ve isteğe bağlı NVIDIA GPU erişimi hostta çalışır.
+- ROS 2 Humble, Gazebo Fortress ve CycloneDDS Ubuntu 22.04 Jammy container içinde build/test edilir.
+- Hostta kurulu Jazzy veya başka bir ROS sürümü proje doğrulaması yerine geçmez ve build ortamına karıştırılmaz.
+
+Consequences:
+- Her test kaydı host ile container/runtime sürümlerini ayrı yazar.
+- X11/GPU/device ayarları ortak Compose dosyasına değil yerel override dosyasına yazılır.
+
+## 2026-10-02 - Architecture Freeze v0.1 ve Current SDP Scope
+
+Status: Accepted
+
+Context:
+- Paralel geliştirmede sürüm, isim ve scope ayrışmasını önlemek gerekiyor.
+
+Decision:
+- ROS 2 Humble, Ubuntu 22.04 Jammy container, Gazebo Fortress, CycloneDDS, colcon, Python 3.10 ve C++17 frozen platformdur.
+- Fiziksel paletli rover primary target; simülasyon contingency ve geliştirme yöntemidir.
+- Current sensor seti tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder odometry ve front RGB camera'dır.
+- Çoklu/360 camera aktif mimariden çıkarılmıştır. RGB–LiDAR colorization yalnızca optional end-of-project advanced extension'dır.
+- Drone Dock/autonomous drone future vision'dır. Beach cleaner, robot arm ve mine detector current SDP scope değildir.
+
+Consequences:
+- Değişiklikler ADR gerektirir; canonical docs/config/examples birlikte güncellenir.
+
+## 2026-10-02 - Gateway Remote Boundary ve macOS Stratejisi
+
+Status: Accepted
+
+Context:
+- Zeynep macOS kullanıyor; raw DDS'i uzak ağda taşımak güvenilir/güvenli ana sınır değildir.
+
+Decision:
+- Ground Station rover'a Gateway üzerinden MQTT + API/WebSocket ile bağlanır; video WebRTC/RTSP'dir.
+- Tailscale özel API/Gateway/SSH erişimi sağlar; raw ROS 2/DDS primary transport değildir.
+- Zeynep native macOS'ta UI/backend/Fake Rover geliştirir; full ROS/Gazebo gerektiğinde Remote SSH ile Ubuntu container kullanır.
+
+Consequences:
+- Fake/Gazebo/Real outward contract aynı kalır; macOS'ta Gazebo GUI zorunlu değildir.
+
+## 2026-10-02 - Canonical Interface v1
+
+Status: Accepted
+
+Context:
+- Önceki topic adları draft ve birbiriyle çelişkiliydi.
+
+Decision:
+- `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md` tek doğru kaynaktır.
+- REP-103 ve `map -> odom -> base_link` kullanılır.
+- Topic/frame/MQTT isimleri ADR olmadan değişmez; standard ROS messages tercih edilir, Nav2 action kullanılır.
+- `/cmd_vel` = `geometry_msgs/msg/Twist`, `/navigation/status` = `action_msgs/msg/GoalStatusArray`, `/vehicle/status` = `diagnostic_msgs/msg/DiagnosticArray` olarak v1 içinde sabittir.
+- MQTT QoS/retain/schema eşlemesi `compatibility/mqtt_contract.yaml`; JSON payload authority `interfaces/schemas/` olacaktır.
+- Runtime identity için tek environment değişkeni `ROVER_ID` ve tek profil kaynağı `compatibility/runtime_profiles.yaml` olacaktır.
+
+Consequences:
+- Eski `/ai/*`, `/vehicle/cmd_vel`, `/sensors/imu` ve generic camera adları kullanılmaz.
+- Fake/Gazebo/Physical provider değişimi consumer schema veya UI business logic değişikliği gerektiremez.
+
+
+
 Bu dosya kısa karar kayıtları içindir. Yeni karar eklerken en üste ekleyin.
 
 Format:
@@ -73,7 +144,7 @@ Decision:
 Consequences:
 - Kişisel simülasyon oturumları varsayılan olarak birbirinden izole olur.
 - Ortak entegrasyon testi bilinçli olarak aynı profile geçmeyi gerektirir.
-- Gazebo sürümü kesinleşince partition mekanizması doğrulanmalı; Gazebo Classic seçilirse eşdeğer master/port izolasyonu belgelenmelidir.
+- Architecture Freeze v0.1 ile Gazebo Fortress kesinleşmiştir; aktif partition mekanizması `GZ_PARTITION`dır. Gazebo Classic current architecture değildir.
 
 ## 2026-09-28 - ROS2 İç Dil, MQTT/API Dış Dil
 

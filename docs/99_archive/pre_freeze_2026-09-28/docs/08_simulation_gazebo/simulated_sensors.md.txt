@@ -1,0 +1,29 @@
+ARCHIVED ORIGINAL PATH: docs/08_simulation_gazebo/simulated_sensors.md
+STATUS: PRE-ARCHITECTURE-FREEZE REFERENCE; NOT CANONICAL; DO NOT IMPLEMENT FROM THIS COPY.
+
+/home/oguzhanelmas/.profile: line 29: /home/oguzhanelmas/snap/code/259/.local/share/../bin/env: No such file or directory
+# Simulated Sensors
+
+## İlk Faz Sensörleri
+
+- LiDAR.
+- Kamera.
+- IMU.
+- Odometry.
+
+## Sonraki Faz
+
+- GNSS/RTK simülasyonu.
+- Stereo kamera.
+- Modül sensörleri.
+- Zemin tarama sensörleri.
+
+## Test Edilecekler
+
+- Sensor topic'leri beklenen formatta geliyor mu?
+- TF frame'leri tutarlı mı?
+- Navigation sensör verisini kullanabiliyor mu?
+- AI pipeline sanal kamera görüntüsünü işleyebiliyor mu?
+- Ground Station telemetriyi görebiliyor mu?
+
+

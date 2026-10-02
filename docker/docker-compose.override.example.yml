@@ -1,0 +1,14 @@
+# Copy to docker-compose.override.yml locally; do not commit machine-specific edits.
+services:
+  sim:
+    environment:
+      DISPLAY: ${DISPLAY}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    # Optional after NVIDIA Container Toolkit is installed:
+    # gpus: all
+
+  ai:
+    # Optional after NVIDIA Container Toolkit is installed:
+    # gpus: all
+

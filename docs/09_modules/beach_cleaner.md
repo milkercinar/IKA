@@ -1,5 +1,9 @@
 # Kumsal Temizleyici Modülü
 
+## Status
+
+ARCHIVED FUTURE IDEA — NOT CURRENT SDP SCOPE. Historical context only; do not use it in active architecture, roadmap, interfaces or tests.
+
 ## Tanım
 
 Kumsal temizleyici modül, rover'ın arkasına bağlanarak veya bağımsız tahrik desteğiyle kum içindeki atıkları toplamak için tasarlanır.
@@ -20,4 +24,3 @@ Kumsal temizleyici modül, rover'ın arkasına bağlanarak veya bağımsız tahr
 - Ayrı bataryalı yapı.
 
 Kesin mimari TBD.
-

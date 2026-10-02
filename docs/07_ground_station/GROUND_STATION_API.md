@@ -1,0 +1,35 @@
+# Ground Station API and Remote Contract
+
+Canonical wire contract: [ROVER_COMMUNICATION_INTERFACE_V1.md](../10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md).
+
+## Responsibilities
+
+Frontend presents map, target selection, telemetry, video endpoint, mission state, AI detections, logs/history. FastAPI validates inputs, persists mission/history as selected, publishes MQTT and broadcasts updates with WebSocket. The UI does not talk to ROS 2.
+
+## Target Flow
+
+```text
+map click -> POST mission to backend -> validate coordinate system
+-> MQTT rover/{rover_id}/command/navigate -> Gateway -> Nav2
+-> MQTT mission/status + telemetry -> backend -> WebSocket -> UI
+```
+
+`{rover_id}` is configuration from the selected runtime profile. Production examples may use `01`; application code must not hardcode it.
+
+Recommended REST shape (route names may be frozen when implementation starts): create/cancel mission, read rover snapshot/history, health check. MQTT topic names and JSON fields are already frozen and cannot be renamed through an API decision.
+
+## Local vs Global
+
+The UI explicitly chooses local map or WGS84 mode. Local values are x/y metres in `map`; global values are latitude/longitude degrees. Conversion requires a defined georeference and must not be implicit.
+
+## Fake Rover
+
+`rover_mock` is a separate Gateway-boundary emulator. It publishes the exact MQTT schemas and accepts the same commands as the Gateway. Provider selection changes only configuration/process, never UI/backend schemas. Exact state, dedupe, stale and migration behavior is defined in [FAKE_ROVER_ARCHITECTURE.md](FAKE_ROVER_ARCHITECTURE.md).
+
+## macOS
+
+Daily work runs natively on macOS. Connect to Linux Gazebo Gateway through private Tailscale. Full ROS builds use Remote SSH. Raw DDS is not the remote API.
+
+## Security
+
+No public unauthenticated broker/API, secrets in source, retained motion commands or video bytes in MQTT. Authentication/TLS details remain TBD until deployment is selected.

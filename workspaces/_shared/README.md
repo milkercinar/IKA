@@ -1,5 +1,7 @@
 # Ortak Entegrasyon Alanı
 
+Önce [CONTRACT_USAGE.md](CONTRACT_USAGE.md) okunur.
+
 Bu klasör yalnızca birden fazla alt sistemin aynı senaryoda birlikte doğrulandığı planlı entegrasyon çalışmaları içindir. Günlük kişisel geliştirme burada yapılmaz.
 
 Kurallar:

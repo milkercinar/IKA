@@ -6,7 +6,7 @@ Status: Draft
 
 - Interface değişiklikleri dokümantasyonsuz yapılmamalıdır.
 - Simülasyon ve gerçek donanım ayrımı açık tutulmalıdır.
-- Fake data, Gazebo ve gerçek rover aynı mesaj sözleşmesine mümkün olduğunca uymalıdır.
+- Fake Rover, Gazebo Rover ve Physical Rover aynı outward-facing logical contract'a uymak ZORUNDADIR; yalnızca provider/adapter uygulaması değişebilir.
 - Magic number kullanılmamalı; değerler config dosyalarında tutulmalıdır.
 
 ## ROS2
@@ -28,4 +28,3 @@ Status: Draft
 - Model versiyonu, dataset versiyonu ve inference config kayıt altına alınmalıdır.
 - Jetson optimizasyonları ölçümle doğrulanmalıdır.
 - ROS2 output formatları sabitlenmeden UI entegrasyonu yapılmamalıdır.
-

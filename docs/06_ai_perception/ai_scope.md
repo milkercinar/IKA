@@ -1,25 +1,8 @@
 # AI / Perception Scope
 
-AI/perception sistemi, kamera ve sensör verilerinden sahaya dair anlamlı tespitler üretir.
+Core work is front-camera object detection and/or segmentation, dataset preparation, pretrained fine-tuning, stable ROS 2 detections and Jetson ONNX/TensorRT deployment.
 
-## Kapsam
+Order is fixed: baseline -> target optimization -> stable output -> optional VLM/LLM/agentic layer. Terrain analysis, anomaly work or semantic LiDAR enrichment require a scoped hypothesis and must not displace core.
 
-- Object detection.
-- Segmentation.
-- Terrain analysis.
-- Anomaly detection.
-- Hazır pretrained modeller.
-- Kendi datasetleriyle fine-tuning.
-- Jetson Orin Nano üzerinde inference.
-- ONNX/TensorRT optimizasyonu.
-- ROS2 topic çıktıları.
-
-## Ekip
-
-- İlker.
-- Baran.
-
-## Prensip
-
-AI sistemi önce Gazebo sanal kamera/sensörleri ve kayıtlı verilerle test edilir. Gerçek kamera ve LiDAR geldiğinde output interface korunmalıdır.
+Ilker and Baran share the area; each task names its actual owner. Fake/Gazebo/replay/real inputs preserve the same output contract. See AI_ARCHITECTURE.md and DATASET_STANDARD.md.
 

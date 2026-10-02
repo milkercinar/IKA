@@ -1,0 +1,41 @@
+# Mustafa İlker Çınar + Baran Azabağaoğlu — AI/Perception Onboarding
+
+Shared role: dataset, detection/segmentation, fine-tuning, Jetson deployment and stable perception output. Each task names İlker or Baran as the actual owner.
+
+## Mandatory Read Order
+
+Read root AI/project files, System Architecture, canonical Interface v1, `AI_ARCHITECTURE.md`, `DATASET_STANDARD.md`, experiment standard, all relevant `compatibility/*.yaml`, then `workspaces/ai_perception/CONTRACT_USAGE.md` and workspace records.
+
+## Environment and Profiles
+
+- Linux host baseline: Ubuntu 24.04.4 LTS; generic AI work runs in the Jammy/Humble AI container.
+- İlker profile: domain 42, `ika_ilker`, `ika-dev-ilker`.
+- Baran profile: domain 43, `ika_baran`, `ika-dev-baran`.
+- Laptop RTX results are desktop baselines only; Jetson ARM64/JetPack results are measured separately.
+
+İlker copies `compatibility/env/ilker.env.example`; Baran copies `compatibility/env/baran.env.example` to root `.env`. Each runs `bash compatibility/validate_runtime_env.sh .env` before Compose/Dev Container work. Never accept an automatically selected Oğuzhan or shared integration profile.
+
+## Exact ROS Contract
+
+- Consume `/sensors/camera/front/image_raw` as `sensor_msgs/msg/Image`.
+- Consume `/sensors/camera/front/camera_info` as `sensor_msgs/msg/CameraInfo`.
+- Both use frame `camera_front_optical_frame` and `sensor_stream` QoS.
+- Publish `/perception/detections` as `vision_msgs/msg/Detection2DArray` using `state_reliable` QoS.
+- Gateway—not the perception node—converts detections to `rover/{rover_id}/perception/detections` JSON.
+- Gateway representation includes actual model and dataset versions. `TBD` is allowed only before a model is selected, never in a reported benchmark.
+
+Do not use legacy `/ai/*` topics, publish MQTT directly from the model node, add a second camera name, or create custom detection messages without ADR.
+
+## Delivery Order
+
+1. Define immutable `dataset_v0.1` provenance/classes/splits.
+2. Establish offline pretrained detection/segmentation baseline.
+3. Implement exact ROS adapter and schema-compatible Gateway metadata.
+4. Measure desktop, then finalized Jetson ONNX/TensorRT stack.
+5. Only afterward consider VLM/LLM/agentic behavior or optional RGB–LiDAR fusion.
+
+Agents may call only approved high-level actions; no AI component commands motors or bypasses Nav2/safety. vLLM is serving infrastructure, not a model.
+
+## Mandatory End-of-Task Record
+
+Before ending: update AI `ACTIVE_TASK.md`, `STATUS.md`, append `WORKLOG.md`, and write `HANDOFF.md` when camera/Gateway/UI input is needed. Record task owner, dataset/model/config versions, metrics/tests actually run, artifacts, unresolved TBDs and next step. Cross-cutting contract changes also update ADR, canonical docs, registries, schemas/examples and tests.

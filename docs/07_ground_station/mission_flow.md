@@ -1,34 +1,32 @@
 # Mission Flow
 
-## Haritadan Hedef Seçme Akışı
+## Target Selection
 
 ```text
-UI lat/lon seçer
--> backend mission JSON oluşturur
--> MQTT rover/<id>/command/... topic'ine yollar
--> Jetson Rover Gateway MQTT<->ROS2 bridge görevi ROS2 navigation goal'a çevirir
--> rover telemetriyi ters yönde MQTT ile yollar
--> backend WebSocket ile UI'a verir
+UI explicitly selects local_map x/y or WGS84 latitude/longitude
+-> FastAPI validates command_navigate.schema.json
+-> MQTT rover/{rover_id}/command/navigate
+-> Rover Gateway validates schema/version/message_id
+-> Nav2 NavigateToPose
+-> mission status returns through MQTT and WebSocket
 ```
+
+Local and WGS84 fields are never mixed. Conversion is allowed only when a documented georeference exists.
 
 ## Mission JSON
 
-Örnek dosya:
+- Local example: [mission_navigate.json](../../interfaces/examples/mission_navigate.json)
+- WGS84 example: [mission_navigate_wgs84.json](../../interfaces/examples/mission_navigate_wgs84.json)
+- Schema: [command_navigate.schema.json](../../interfaces/schemas/command_navigate.schema.json)
 
-- [../../interfaces/examples/mission_navigate.json](../../interfaces/examples/mission_navigate.json)
-
-## Görev Durumları
-
-Önerilen durumlar:
+## Canonical v1 Mission States
 
 - `created`
-- `sent`
 - `accepted`
 - `running`
-- `paused`
 - `completed`
 - `failed`
 - `cancelled`
 
-Kesin enum listesi TBD.
+`sent` and `paused` are not v1 mission states. MQTT delivery status is transport state, not mission state. Fake, Gazebo and real providers must emit the same enum.
 

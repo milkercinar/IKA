@@ -1,0 +1,27 @@
+version: "1.0"
+scope: ros2_dds_only
+profiles:
+  sensor_stream:
+    reliability: best_effort
+    durability: volatile
+    history: keep_last
+    depth: 5
+  state_reliable:
+    reliability: reliable
+    durability: volatile
+    history: keep_last
+    depth: 10
+  map_latched:
+    reliability: reliable
+    durability: transient_local
+    history: keep_last
+    depth: 1
+  command:
+    reliability: reliable
+    durability: volatile
+    history: keep_last
+    depth: 10
+notes:
+  - Validate vendor driver QoS during integration.
+  - MQTT QoS and retain rules are defined only in compatibility/mqtt_contract.yaml.
+  - Any exception requires an ADR and interoperability test.

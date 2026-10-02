@@ -1,10 +1,5 @@
 # 04 - Software
 
-Bu bölüm ROS2 mimarisi, repository planı ve yazılım geliştirme prensiplerini içerir.
+Start with [HOST_MACHINE_STANDARD.md](HOST_MACHINE_STANDARD.md), [DEVELOPMENT_ENVIRONMENT.md](DEVELOPMENT_ENVIRONMENT.md) and [DOCKER_AND_DEVCONTAINER.md](DOCKER_AND_DEVCONTAINER.md).
 
-Dosyalar:
-
-- [ros2_architecture.md](ros2_architecture.md)
-- [repository_plan.md](repository_plan.md)
-- [coding_conventions.md](coding_conventions.md)
-- [file_ownership_and_conflict_policy.md](file_ownership_and_conflict_policy.md)
+Also see ROS 2 package boundaries, coding conventions, repository/Git plan and file ownership. Platform decisions are frozen in `compatibility/versions.yaml`.

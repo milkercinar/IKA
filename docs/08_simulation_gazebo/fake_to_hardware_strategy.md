@@ -1,28 +1,13 @@
-# Fake to Hardware Strategy
+# Fake -> Gazebo -> Physical Strategy
 
-## Aşamalar
+Provider implementations change; contracts do not.
 
-### 1. Fake Data
+| Mode | Internal implementation | Required outward boundary |
+| --- | --- | --- |
+| Fake | separate `rover_mock` MQTT client | exact `mqtt_contract.yaml` topics/schemas |
+| Gazebo | Fortress plugins + ROS adapters + `rover_gateway` | same topics/schemas |
+| Physical | hardware drivers + ROS adapters + `rover_gateway` | same topics/schemas |
 
-Ground Station ve backend gerçek rover olmadan geliştirilir.
+All modes use the same mission states, local/WGS84 meanings, dedupe and stale-state handling. ROS topic/type/frame/QoS parity applies between Gazebo and physical drivers; Gateway MQTT parity applies to all three.
 
-### 2. Gazebo
-
-Otonomi, AI ve Ground Station aynı simülasyon ortamına bağlanır.
-
-### 3. Recorded / Bench Test
-
-Kayıtlı sensör verileri veya masaüstü donanım testleri kullanılır.
-
-### 4. Real Rover
-
-Gerçek sensör ve motor kontrol entegrasyonu yapılır.
-
-## Korunacak Interface'ler
-
-- Mission command.
-- Telemetry.
-- AI event.
-- System status.
-- Video stream endpoint.
-
+Provider switch acceptance is defined in `docs/07_ground_station/FAKE_ROVER_ARCHITECTURE.md`: no Ground Station route, domain model, schema or UI business-logic change may be required.

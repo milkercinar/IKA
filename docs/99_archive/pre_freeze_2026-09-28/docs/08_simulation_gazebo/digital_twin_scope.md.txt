@@ -1,0 +1,30 @@
+ARCHIVED ORIGINAL PATH: docs/08_simulation_gazebo/digital_twin_scope.md
+STATUS: PRE-ARCHITECTURE-FREEZE REFERENCE; NOT CANONICAL; DO NOT IMPLEMENT FROM THIS COPY.
+
+/home/oguzhanelmas/.profile: line 29: /home/oguzhanelmas/snap/code/259/.local/share/../bin/env: No such file or directory
+# Digital Twin Scope
+
+## MVP Digital Twin
+
+- Paletli rover modeli.
+- Temel fizik.
+- LiDAR sensörü.
+- IMU.
+- Odometry.
+- Kamera.
+- Basit dış ortam/engel dünyası.
+- Navigation test world.
+
+## Sonraki Aşama
+
+- GNSS simülasyonu.
+- Daha gerçekçi arazi.
+- Modül simülasyonları.
+- Drone Dock senaryosu.
+- Kumsal temizleme senaryosu.
+
+## Sınır
+
+Digital twin başlangıçta tam fiziksel doğruluk hedeflemek zorunda değildir. Öncelik, yazılım interface'lerinin ve görev akışlarının test edilebilmesidir.
+
+

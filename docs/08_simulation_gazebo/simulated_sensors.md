@@ -1,24 +1,14 @@
 # Simulated Sensors
 
-## İlk Faz Sensörleri
+The canonical Fortress rover simulates:
 
-- LiDAR.
-- Kamera.
+- One 4D/3D LiDAR point cloud.
 - IMU.
-- Odometry.
+- GNSS.
+- Wheel/track odometry.
+- One front RGB camera and camera info.
 
-## Sonraki Faz
+All adapters use Interface v1 topic/frame names. Sensor rate, FOV, noise and transforms are versioned simulation assumptions until hardware is selected/measured. No stereo, surround, 360 or top camera is active scope.
 
-- GNSS/RTK simülasyonu.
-- Stereo kamera.
-- Modül sensörleri.
-- Zemin tarama sensörleri.
-
-## Test Edilecekler
-
-- Sensor topic'leri beklenen formatta geliyor mu?
-- TF frame'leri tutarlı mı?
-- Navigation sensör verisini kullanabiliyor mu?
-- AI pipeline sanal kamera görüntüsünü işleyebiliyor mu?
-- Ground Station telemetriyi görebiliyor mu?
+Acceptance: clock/TF valid, streams use expected messages/QoS, Nav2/perception consume them, and Gateway outward contract matches Fake/Physical modes.
 

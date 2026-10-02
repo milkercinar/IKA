@@ -1,25 +1,8 @@
 # Digital Twin Scope
 
-## MVP Digital Twin
+The one canonical Gazebo Fortress rover includes tracked base physics, one 4D/3D LiDAR, IMU, GNSS, wheel/track odometry, one front RGB camera and a repeatable obstacle/navigation world.
 
-- Paletli rover modeli.
-- Temel fizik.
-- LiDAR sensörü.
-- IMU.
-- Odometry.
-- Kamera.
-- Basit dış ortam/engel dünyası.
-- Navigation test world.
+Priority is interface/mission validation, not perfect physics. Physical parameters remain labeled TBD until measured. Personal rover forks and current-scope module simulations are not allowed.
 
-## Sonraki Aşama
-
-- GNSS simülasyonu.
-- Daha gerçekçi arazi.
-- Modül simülasyonları.
-- Drone Dock senaryosu.
-- Kumsal temizleme senaryosu.
-
-## Sınır
-
-Digital twin başlangıçta tam fiziksel doğruluk hedeflemek zorunda değildir. Öncelik, yazılım interface'lerinin ve görev akışlarının test edilebilmesidir.
+Acceptance and package ownership are defined in [GAZEBO_ROVER_SPEC.md](GAZEBO_ROVER_SPEC.md).
 

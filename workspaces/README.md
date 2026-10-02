@@ -19,6 +19,7 @@ Sümeyye ve Tuna Çakar Hoca'nın rolleri proje dokümantasyonunda kayıtlıdır
 ## Her Klasördeki Zorunlu Dosyalar
 
 - `README.md`: Alan sınırı ve bağlantılar.
+- `CONTRACT_USAGE.md`: Bu alanın exact producer/consumer/topic/schema/adapter kuralları.
 - `STATUS.md`: Şu an nerede, ne tamamlandı, ne sırada, ne engelliyor?
 - `ACTIVE_TASK.md`: O anda hangi iş, hangi AI/kişi ve hangi dosyalar üzerinde çalışıyor?
 - `WORKLOG.md`: Tarihli ve eklemeli çalışma geçmişi.
@@ -27,12 +28,13 @@ Sümeyye ve Tuna Çakar Hoca'nın rolleri proje dokümantasyonunda kayıtlıdır
 ## AI İçin Zorunlu Sıra
 
 1. [../AI_AGENT_GUIDE.md](../AI_AGENT_GUIDE.md) dosyasını oku.
-2. Görevin teknik bölümündeki `README.md`, `STATUS.md`, `ACTIVE_TASK.md` ve `HANDOFF.md` dosyalarını oku.
+2. Görevin teknik bölümündeki `README.md`, `CONTRACT_USAGE.md`, `STATUS.md`, `ACTIVE_TASK.md` ve `HANDOFF.md` dosyalarını oku.
 3. Bütün teknik bölüm alanlarındaki `ACTIVE_TASK.md` dosyalarını çakışma için tara.
 4. Görev kaydını `ACTIVE` yap; insan görev sahibini ve planlanan dosyaları yaz.
 5. Her anlamlı kontrol noktasında mevcut durum ve sonraki adımı güncelle.
 6. Görev sonunda `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` ve proje genelini etkiliyorsa [../PROJECT_STATUS.md](../PROJECT_STATUS.md) dosyasını güncelle.
 7. Aktif görevi gerçek sonuca göre `DONE`, `BLOCKED`, `PAUSED` veya `IDLE` durumuna getir.
+8. Değişen dosyalar, çalıştırılan doğrulamalar, unresolved/TBD, exact next step ve handoff alıcısı kaydedilmeden sohbeti bitirme.
 
 Hızlı çakışma taraması:
 

@@ -1,32 +1,31 @@
 {
-  "schema_version": "1.0-draft",
-  "rover_id": "ika-001",
-  "timestamp": "2026-09-28T00:00:00Z",
-  "source": {
-    "sensor": "camera_front",
-    "frame_id": "camera_link",
-    "model_name": "TBD",
-    "model_version": "TBD"
-  },
-  "detections": [
-    {
-      "class_id": null,
-      "class_name": "TBD",
-      "confidence": 0.0,
-      "bbox_xyxy": [0, 0, 0, 0],
-      "track_id": null,
-      "position": {
-        "coordinate_type": "image",
-        "x": null,
-        "y": null,
-        "z": null
-      },
-      "geo_reference": null
-    }
-  ],
-  "event": {
-    "severity": "info",
-    "message": "Draft detection example"
+  "schema_version": "1.0.0",
+  "message_id": "82f9b93c-3378-4146-91e9-d79dff3b9692",
+  "rover_id": "01",
+  "timestamp": "2026-10-02T12:00:02Z",
+  "data": {
+    "source": {
+      "sensor": "camera_front",
+      "frame_id": "camera_front_optical_frame",
+      "model_version": "TBD",
+      "dataset_version": "dataset_v0.1"
+    },
+    "image": {
+      "width_px": 1280,
+      "height_px": 720
+    },
+    "detections": [
+      {
+        "class_id": "person",
+        "confidence": 0.93,
+        "bbox_px": {
+          "center_x": 640,
+          "center_y": 360,
+          "width": 120,
+          "height": 280
+        }
+      }
+    ]
   }
 }
 

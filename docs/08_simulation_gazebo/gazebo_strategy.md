@@ -18,7 +18,7 @@ Fake data -> Gazebo -> recorded/bench test -> gerçek rover
 
 ## Kritik Prensip
 
-Gazebo'da kullanılan interface gerçek rover'da mümkün olduğunca korunmalıdır.
+Gazebo Rover ve Physical Rover aynı canonical ROS 2 topic/frame/type contract'ını sağlamak ZORUNDADIR. Ground Station tarafında Fake/Gazebo/Physical provider'lar aynı MQTT/schema contract'ını verir; yalnız adapter/provider implementation değişir.
 
 ## Çalışma Modeli
 

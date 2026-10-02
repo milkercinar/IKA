@@ -1,57 +1,18 @@
-# Repository Plan
+# Repository and Git Plan
 
-Status: Draft
+Use a monorepo while interfaces and integration are evolving. Canonical product areas are `ros2_ws/`, future `ground_station/` and `ai/`, `interfaces/`, `compatibility/`, `docker/`, `docs/` and `workspaces/`.
 
-Bu klasör şu anda dokümantasyon ve AI context alanıdır. Kod tabanı oluşturulduğunda aşağıdaki yapı değerlendirilebilir.
+## Branches
 
-## Mevcut Teknik Bölüm Alanları
+- `main`: reviewed stable integration.
+- `develop`: integration candidate.
+- `feature/autonomy-*`
+- `feature/ai-*`
+- `feature/ground-station-*`
+- `feature/simulation-*`
 
-Kod tabanı oluşmadan önce ve prototip geliştirme sırasında ekipler `workspaces/rover_core/`, `workspaces/ai_perception/` ve `workspaces/ground_station/` altında ilerler. Bu alanlar bölüm deneyi, not, geçici config, görev durumu ve teslim kayıtları içindir.
+No direct feature development on `main`. Contract changes require ADR, cross-team review and synchronized docs/config/examples/tests. Binary datasets, bags and weights follow a separate storage policy and are not committed casually.
 
-Kararlı ve ortak kullanıma hazır çıktı; ilgili interface gözden geçirildikten sonra aşağıdaki ortak ürün klasörlerine alınır. Bölüm çalışma alanları nihai ürün mimarisinin yerine geçmez; çakışmasız geliştirme ve izlenebilirlik sağlar.
+## Integration Rhythm
 
-## Muhtemel Repo Ayrımı
-
-Tek repo ile başlanabilir:
-
-```text
-ika/
-  ros2_ws/
-  ground_station/
-  simulation/
-  ai/
-  interfaces/
-  docs/
-  workspaces/
-```
-
-Alternatif olarak büyüdükçe ayrılabilir:
-
-- `ika-rover`
-- `ika-ground-station`
-- `ika-simulation`
-- `ika-ai`
-- `ika-docs`
-
-## Karar Kriterleri
-
-Tek repo avantajları:
-
-- Başlangıçta daha kolay koordinasyon.
-- Interface dosyaları tek yerde kalır.
-- Simülasyon ve Ground Station birlikte test edilir.
-
-Ayrı repo avantajları:
-
-- Ekiplerin bağımsız çalışması kolaylaşır.
-- CI/CD ve dağıtım farklılaşabilir.
-
-Kesin karar: TBD / Need decision.
-
-## Entegrasyon Kuralı
-
-- Yeni fikir ve deney önce sorumlu teknik bölümün alanında geliştirilebilir.
-- Ortak klasöre geçecek dosyanın interface'i ve sahibi belirlenir.
-- Aynı ortak dosyada tek aktif görev sahibi bulunur.
-- Entegrasyon sonrası bölüm prototipinin durumu iş günlüğünde belirtilir; sessizce ikinci bir doğru kaynak bırakılmaz.
-- Büyük binary CAD/model dosyaları eşzamanlı düzenlenmez; kaynak dosya sahibi ve dışa aktarılan sürüm kaydedilir.
+Every 1–2 weeks merge a tested slice and run the canonical target-select -> navigate -> map -> detect -> report scenario. A change is not complete until relevant workspace records and experiment/test evidence are updated.

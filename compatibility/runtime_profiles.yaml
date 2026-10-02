@@ -1,0 +1,44 @@
+profile_version: "1.0"
+status: frozen_unless_adr
+environment_variable: ROVER_PROFILE
+identity_variables:
+  - ROS_DOMAIN_ID
+  - GZ_PARTITION
+  - ROVER_ID
+environment_templates:
+  directory: compatibility/env
+  local_target: .env
+  validator: compatibility/validate_runtime_env.sh
+profiles:
+  oguzhan:
+    role: rover_core
+    ros_domain_id: 41
+    gz_partition: ika_oguzhan
+    rover_id: ika-dev-oguzhan
+  ilker:
+    role: ai_perception
+    ros_domain_id: 42
+    gz_partition: ika_ilker
+    rover_id: ika-dev-ilker
+  baran:
+    role: ai_perception
+    ros_domain_id: 43
+    gz_partition: ika_baran
+    rover_id: ika-dev-baran
+  zeynep:
+    role: ground_station
+    ros_domain_id: 44
+    gz_partition: ika_zeynep
+    rover_id: ika-dev-zeynep
+  integration:
+    role: shared_integration
+    ros_domain_id: 49
+    gz_partition: ika_integration
+    rover_id: ika-sim-integration
+rules:
+  - Use ROVER_ID; IKA_ROVER_ID is forbidden.
+  - A developer must explicitly copy their own environment template; there is no default person.
+  - Dev Container and Compose must fail before startup when the identity tuple is missing or invalid.
+  - Personal profiles are not production identities.
+  - The integration profile requires a named coordinator.
+  - ROS domain, Gazebo partition and rover ID must change together.

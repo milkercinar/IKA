@@ -1,12 +1,3 @@
 # 07 - Ground Station
 
-Bu bölüm Zeynep'in Ground Station / Backend / IoT / remote communication alanını tanımlar.
-
-Dosyalar:
-
-- [ground_station_scope.md](ground_station_scope.md)
-- [frontend_backend_stack.md](frontend_backend_stack.md)
-- [mission_flow.md](mission_flow.md)
-- [fake_data_strategy.md](fake_data_strategy.md)
-- [real_hardware_migration.md](real_hardware_migration.md)
-
+Start with [GROUND_STATION_API.md](GROUND_STATION_API.md) and [FAKE_ROVER_ARCHITECTURE.md](FAKE_ROVER_ARCHITECTURE.md). Zeynep develops daily on macOS with the contract-identical Fake Rover, then connects through Tailscale to the Gateway on Ubuntu/Gazebo. Ground Station never requires raw ROS 2/DDS.

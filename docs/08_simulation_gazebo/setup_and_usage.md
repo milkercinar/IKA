@@ -1,24 +1,25 @@
 # Gazebo Setup and Usage
 
-Status: Draft; sürüm ve paket adları kesinleşince komutlar sabitlenecek.
+Status: Platform frozen; package/hardware-specific details may remain TBD.
 
 Bu rehber, İKA digital twin ortamını kurma, günlük kullanma ve test çıktısını kaydetme akışını tanımlar. Donanım gelene kadar Gazebo, otonomi, AI ve Ground Station için ortak çalışma ortamıdır.
 
-## Kurulumdan Önce Kesinleşmesi Gerekenler
+## Frozen Compatibility Matrix
 
-Aşağıdaki uyumluluk matrisi karara bağlanmadan rastgele sürüm kurulumu yapılmamalıdır:
+Aşağıdaki host/runtime matrisi frozen’dır; ADR olmadan değiştirilmez:
 
 | Karar | Durum |
 | --- | --- |
-| Ubuntu sürümü | TBD |
-| ROS2 dağıtımı | TBD |
-| Gazebo ailesi ve sürümü | TBD |
-| ROS2-Gazebo bridge paketi | TBD |
+| Linux host OS | Ubuntu 24.04.4 LTS amd64 |
+| Container OS | Ubuntu 22.04 Jammy |
+| ROS2 dağıtımı | Humble |
+| Gazebo ailesi ve sürümü | Fortress |
+| ROS2-Gazebo bridge paketi | Humble/Fortress compatible ros_gz packages |
 | Nav2/SLAM paket sürümleri | TBD |
 | GPU ve görüntü sürücüsü gereksinimleri | TBD |
-| Native, container veya ikili geliştirme yaklaşımı | TBD |
+| Native, container veya ikili geliştirme yaklaşımı | Docker + VS Code Dev Containers; Ground Station macOS native allowed |
 
-Karar verildiğinde [../../DECISIONS.md](../../DECISIONS.md), bu dosya ve gelecekteki `simulation/README.md` birlikte güncellenmelidir.
+Hostta Docker/VS Code çalışır; bütün Humble/Fortress komutları Jammy container içinde çalışır. Host ROS kurulumu proje runtime’ı değildir.
 
 ## Hedef Simülasyon Yapısı
 
@@ -52,11 +53,11 @@ Kişisel prototipler doğrudan bu ortak alanda başlamaz; önce sorumlu kişinin
 Sürüm kararı tamamlanana kadar aşağıdaki komutlar yalnızca kalıptır; köşeli yer tutucular gerçek değerlerle değiştirilmeden çalıştırılmamalıdır:
 
 ```bash
-source /opt/ros/<ROS_DISTRO>/setup.bash
-cd <ROS2_WORKSPACE>
+source /opt/ros/humble/setup.bash
+cd /workspace/IKA/ros2_ws
 colcon build --symlink-install
 source install/setup.bash
-ros2 launch <SIMULATION_PACKAGE> <BRINGUP_LAUNCH>.launch.py profile:=<PROFILE>
+ros2 launch rover_bringup <TBD_LAUNCH>.launch.py profile:=<PROFILE>
 ```
 
 ## Günlük Kullanım Akışı
@@ -74,10 +75,10 @@ Modern Gazebo kullanıldığında kişisel profile ait değerler oturum başınd
 ```bash
 export ROS_DOMAIN_ID=<PERSONAL_DOMAIN_ID>
 export GZ_PARTITION=<PERSONAL_GZ_PARTITION>
-export IKA_ROVER_ID=<PERSONAL_ROVER_ID>
+export ROVER_ID=<PERSONAL_ROVER_ID>
 ```
 
-`IKA_ROVER_ID` proje değişkenidir; launch, gateway ve test config'lerinin bu değeri tek kaynaktan kullanması hedeflenir. Gazebo Classic seçilirse `GZ_PARTITION` yerine kullanılacak master/port izolasyonu sürüm kararıyla ayrıca belgelenmelidir.
+`ROVER_ID` tek canonical environment değişkenidir; launch, gateway, Fake Rover and tests use it. `IKA_ROVER_ID` kullanılmaz. Fortress için `GZ_PARTITION` zorunludur.
 
 ### 3. Bileşenleri Sırayla Başlat
 
@@ -108,7 +109,7 @@ Ayrıca:
 - `/clock` ilerliyor mu?
 - Simülasyon kullanan node'larda `use_sim_time` açık mı?
 - `map -> odom -> base_link` ve sensör frame'leri kopuksuz mu?
-- Topic adları interface taslağıyla uyumlu mu?
+- Topic adları ve türleri canonical Interface v1 ile birebir uyumlu mu?
 - Rover entity, namespace ve MQTT rover kimliği kişisel profile ait mi?
 - Ground Station yalnızca hedef profilden veri alıyor mu?
 

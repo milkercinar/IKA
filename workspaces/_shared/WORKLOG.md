@@ -1,5 +1,34 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-02 - Host standardı, uygulanabilir contract'lar ve rol hafızası kesinleştirildi
+
+- İnsan sorumlu: Proje koordinasyonu; kullanıcı talebi
+- Çalışan: ekip
+- Görev: `HOST-ROLE-CONTRACT-002`
+- Başlangıç durumu: Architecture Freeze v0.1 vardı; ancak ekran görüntüsündeki Linux host sürümü, bazı ROS mesaj türleri, MQTT QoS/retain kuralları, runtime kimlikleri, yürütülebilir şemalar ve rol bazlı kullanım/hafıza adımları tam deterministik değildi.
+- Yapılanlar: Ubuntu 24.04.4 LTS amd64 ortak Linux host olarak kaydedildi; Humble/Fortress çalışma ortamı Jammy container olarak ayrıldı. Exact ROS/TF/MQTT/runtime registries, JSON Schemas ve doğrulama örnekleri tamamlandı. Zeynep için ayrı Gateway-contract Fake Rover mimarisi; tüm roller için onboarding ve `CONTRACT_USAGE.md`; her görev sonunda zorunlu `ACTIVE_TASK`/`STATUS`/`WORKLOG`/`HANDOFF` güncelleme döngüsü eklendi.
+- Etkilenen dosyalar: Root agent/status belgeleri; `compatibility/`; `interfaces/`; `docker/`; `.devcontainer/`; `docs/01_team/`, `docs/04_software/`, `docs/07_ground_station/`, `docs/10_interfaces_protocols/`; bütün rol workspace kayıtları.
+- Kararlar: Host OS Ubuntu 24.04.4 LTS; target runtime ROS 2 Humble + Ubuntu 22.04 Jammy + Gazebo Fortress + CycloneDDS. `/cmd_vel`, `/navigation/status`, `/vehicle/status` türleri ve MQTT QoS/retain/stale davranışları canonical registry'de sabittir. Fake/Gazebo/Physical outward contract aynı kalır.
+- Doğrulama: Dokuz geçerli JSON örneği ve iki beklenen-hata vakası geçti; beş kayıtlı kişi/entegrasyon environment tuple'ı geçti, genel boş şablon ve profilsiz Compose beklendiği gibi reddedildi; 18 JSON, 12 YAML, 11 XML/package manifesti, 161 aktif Markdown dosyasında 117 yerel bağlantı doğrulandı; base ve X11 Compose yapılandırmaları çözüldü; on ROS paket iskeleti host ROS Jazzy ile derlendi. Host Jazzy sonucu Humble target kabul testi değildir. Target Humble image, Gazebo GUI, broker, Ground Station uygulaması ve fiziksel donanım çalıştırılmadı.
+- Sonuç: DONE
+- Sonraki adım: Oğuzhan Jammy/Humble/Fortress target-container smoke testini; Zeynep native backend + ayrı Fake Rover uygulamasını açacak.
+- Handoff: `workspaces/_shared/HANDOFF.md` içindeki target-container smoke test handoff'u OPEN. Donanım modelleri, JetPack, SLAM, DB/map/video ve deployment security seçimleri TBD.
+
+## 2026-10-02 - Architecture Freeze v0.1 and canonical project contracts
+
+- İnsan sorumlu: Proje koordinasyonu; kullanıcı talebi
+- Çalışan: ekip
+- Görev: `ARCH-FREEZE-001`
+- Başlangıç durumu: Rich documentation existed, but platform versions and interface names were draft; old modules remained active in vision.
+- Yapılanlar: Scope/future separation, Humble/Jammy/Fortress/CycloneDDS freeze, Gateway/Tailscale/macOS boundary, canonical ROS/TF/MQTT/schema docs, Docker/devcontainer and compatibility files, ten ROS package skeletons, dataset/experiment/research/fusion standards and role onboarding.
+- Etkilenen dosyalar: Root AI docs; `docs/`; `compatibility/`; `docker/`; `.devcontainer/`; `config/calibration/`; `interfaces/examples/`; `ros2_ws/`.
+- Kararlar: DECISIONS.md içindeki 2026-10-02 accepted records.
+- Doğrulama: 6 JSON, all YAML, 21 XML/package manifests and 150 active Markdown links parsed; Docker Compose profiles resolved; 57 modified originals preserved in the non-canonical text archive. Ten skeleton packages completed a temporary colcon scaffold build, but the host sourced ROS Jazzy; this does not validate the frozen Humble container. No image, Gazebo or hardware test was run.
+- Sonuç: DONE
+- Sonraki adım: Team review; then role-specific feature branches and first Fake Rover contract test.
+- Handoff: Exact hardware/JetPack/SLAM/video/database/map decisions remain TBD.
+
+
 ## 2026-09-28 - Private GitHub repository kuruldu
 
 - İnsan sorumlu: Oğuzhan

@@ -1,0 +1,29 @@
+standard: ROS_REP_103
+body_axes:
+  x: forward
+  y: left
+  z: up
+tree:
+  map:
+    child: odom
+  odom:
+    child: base_link
+  base_link:
+    children:
+      - lidar_link
+      - imu_link
+      - gnss_link
+      - camera_front_link
+  camera_front_link:
+    child: camera_front_optical_frame
+ownership:
+  map_to_odom: slam_or_localization
+  odom_to_base_link: state_estimator_or_odometry
+  sensor_static_transforms: robot_state_publisher_from_urdf
+physical_transforms: TBD_measure_from_hardware_or_CAD
+forbidden_current_frames:
+  - camera_left_link
+  - camera_right_link
+  - camera_rear_link
+  - camera_top_link
+

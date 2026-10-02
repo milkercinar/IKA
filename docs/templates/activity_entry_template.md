@@ -13,6 +13,8 @@ Bu şablon teknik bölüm alanındaki `WORKLOG.md` kayıtları içindir.
 - Etkilenen dosyalar: <yollar>
 - Kararlar: <yoksa None>
 - Doğrulama: <çalıştırılan test veya çalıştırılmadı>
+- Ortam: <host OS + container/runtime + Fake/Gazebo/real>
+- Açık risk/TBD: <yoksa None>
 - Sonuç: DONE / PARTIAL / BLOCKED
 - Sonraki adım: <tek, açık eylem>
 - Handoff: <kişi/kayıt veya None>

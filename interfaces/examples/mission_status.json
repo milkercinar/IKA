@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "2d894464-620c-478b-a37a-e17e50595be9",
+  "rover_id": "01",
+  "timestamp": "2026-10-02T12:00:03Z",
+  "data": {
+    "mission_id": "mission-001",
+    "state": "running",
+    "progress_percent": 35,
+    "detail": "Navigating to local-map target"
+  }
+}
+

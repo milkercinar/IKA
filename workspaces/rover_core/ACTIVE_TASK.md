@@ -2,7 +2,7 @@
 
 Status: IDLE
 
-- Son güncelleme: 2026-09-28
+- Son güncelleme: 2026-10-02
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: None
 - Çalışan AI/kişi: None
@@ -10,7 +10,7 @@ Status: IDLE
 - Amaç: Aktif görev yok.
 - Ortak bileşen: None
 - Planlanan dosyalar: None
-- Mevcut kontrol noktası: Çalışma alanı hazır.
+- Mevcut kontrol noktası: Contract/onboarding hazır; aktif implementation task yok.
 - Son doğrulama: Not applicable.
-- Sonraki adım: Yeni görev başladığında bu kayıt doldurulacak.
+- Sonraki adım: Humble/Fortress target smoke-test görevi açıldığında bu kayıt doldurulacak.
 - Çakışma kontrolü: Aktif görev olmadığı için uygulanmadı.

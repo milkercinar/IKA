@@ -1,5 +1,7 @@
 # Atanmamış İşler Alanı
 
+Önce [CONTRACT_USAGE.md](CONTRACT_USAGE.md) okunur; owner atanmadan contract değişikliği uygulanmaz.
+
 Bu klasör, insan sorumlusu henüz kesinleşmemiş görevler içindir. Bir AI belirsiz işi tahminle ekip üyesine atamamalıdır.
 
 Şu anda açık rol alanları:

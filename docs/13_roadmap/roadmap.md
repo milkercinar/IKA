@@ -1,49 +1,23 @@
 # Roadmap
 
-## Genel Akış
+## Core Sequence
 
-```text
-Gazebo simülasyonu
--> temel rover entegrasyonu
--> otonom sürüş
--> AI entegrasyonu
--> yer istasyonu
--> saha testleri
--> 1. dönem final sistemi
--> 2. dönem Drone Dock
--> diğer modüller
-```
+1. Freeze contracts/dev environment (v0.1 complete as design).
+2. Fake Rover + Ground Station mission/telemetry contract.
+3. Canonical Fortress rover with LiDAR, IMU, GNSS, odometry and front RGB camera.
+4. Localization/SLAM/map and Nav2 single-target mission.
+5. Detection/segmentation and stable ROS output.
+6. Jetson, vehicle, safety and controlled physical integration.
+7. Repeated end-to-end scenario and measured field results.
+8. Optional RGB–LiDAR colored point cloud only after core acceptance.
 
-## 1. Dönem Hedefi
+Integrate every 1–2 weeks using target selection -> navigate -> map -> observe -> report.
 
-Ana rover platformunu çalışır ve gösterilebilir hale getirmek:
+## Contingency
 
-- Gazebo digital twin.
-- ROS2 temel mimari.
-- Sensor integration.
-- Mapping/localization.
-- Waypoint navigation.
-- Ground Station ile görev gönderme.
-- Temel AI detection pipeline.
-- Saha testine hazır MVP.
+If procurement/sponsorship blocks the physical rover, deliver the same mission on the canonical simulation with documented limitations. Do not fork the contract.
 
-## 2. Dönem Hedefi
+## Future
 
-Drone Dock modülünü geliştirmek:
-
-- Mekanik dock.
-- Ayrı enerji sistemi.
-- Drone görev akışı.
-- Hassas iniş.
-- Rover-drone iletişimi.
-- Kara-hava koordinasyonu.
-
-## Sonraki Modüller
-
-- Kumsal Temizleyici.
-- Zemin/Tehlikeli Nesne Tarama.
-- Robot Kol + Numune Toplama.
-- Yangın müdahale.
-- Çevresel sensör paketi.
-- Termal keşif.
+Drone Dock and autonomous drone are later-period vision. Beach cleaner, robot arm and mine detector are not on the current roadmap.
 

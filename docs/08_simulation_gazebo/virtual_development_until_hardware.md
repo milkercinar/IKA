@@ -44,7 +44,7 @@ Bir aşama tamamen bitmeden sonraki aşamaya prototip başlanabilir; ancak tamam
 ### AI / Perception - İlker ve Baran
 
 - Sanal kamera ve kayıtlı görüntüyle inference pipeline.
-- Detection, segmentation, terrain ve anomaly output taslakları.
+- Detection/segmentation output and stable Interface v1 adapter; other AI tasks are optional after a scoped hypothesis.
 - Dataset/model/config versiyon kaydı.
 - Jetson'a geçmeden önce masaüstü doğrulama; daha sonra ONNX/TensorRT ölçümü.
 - İlker ile Baran arasındaki kesin alt görev paylaşımı `TBD` kalmalı; her işte gerçek görev sahibi `ai_perception/ACTIVE_TASK.md` içinde açıkça belirlenmelidir.
@@ -73,7 +73,7 @@ Bir aşama tamamen bitmeden sonraki aşamaya prototip başlanabilir; ancak tamam
 | Sanal kaynak | Gerçek kaynak | Korunacak sözleşme |
 | --- | --- | --- |
 | Gazebo LiDAR plugin'i | LiDAR driver | Point cloud/scan anlamı, frame, timestamp, QoS kararı |
-| Gazebo kamera | RGB/stereo driver | Görüntü, camera info, frame ve zaman |
+| Gazebo front RGB camera | Physical front RGB driver | Image, camera info, frame and time |
 | Gazebo IMU | IMU driver | Ölçüm eksenleri, frame, covariance politikası |
 | Simüle GNSS | GNSS/RTK driver | Fix/status, koordinat ve zaman anlamı |
 | Simüle odometry/encoder | Encoder/MCU/estimator | Odometry ve transform sorumluluğu |

@@ -1,0 +1,32 @@
+ARCHIVED ORIGINAL PATH: docs/09_modules/ground_scan.md
+STATUS: PRE-ARCHITECTURE-FREEZE REFERENCE; NOT CANONICAL; DO NOT IMPLEMENT FROM THIS COPY.
+
+/home/oguzhanelmas/.profile: line 29: /home/oguzhanelmas/snap/code/259/.local/share/../bin/env: No such file or directory
+# Zemin / Tehlikeli Nesne Tarama Modülü
+
+## Tanım
+
+Ön, alt veya yan bölgelere takılabilecek sensörlerle belirli koordinatlarda zemin/anomali/hedef tarama yapmayı amaçlayan modüldür.
+
+Kullanıcı mayın tarama örneği vermiştir; ancak bu alan güvenlik ve yasal yetki açısından çok hassastır.
+
+## Güvenlik Sınırı
+
+Gerçek tehlikeli nesne veya mayın operasyonları yalnızca yetkili uzmanlar ve izinli test ortamlarında ele alınabilir. Proje prototipinde:
+
+- İnert hedefler.
+- Simülasyon.
+- Güvenli eğitim nesneleri.
+- Yetkili saha prosedürleri.
+
+dışına çıkılmamalıdır.
+
+## Açık Kararlar
+
+- Sensör tipi: TBD.
+- Montaj konumu: TBD.
+- Tarama yüksekliği: TBD.
+- Veri işleme yöntemi: TBD.
+- Uyarı/event formatı: TBD.
+
+

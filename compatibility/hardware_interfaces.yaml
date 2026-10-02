@@ -1,0 +1,24 @@
+version: "0.1"
+status: boundary_frozen_hardware_details_TBD
+compute:
+  target: jetson_orin_nano
+  jetpack: TBD
+sensors:
+  lidar: {count: 1, class: 4D_or_3D_pointcloud_lidar, model: TBD, transport: TBD}
+  camera_front: {count: 1, class: rgb_camera, model: TBD, transport: TBD}
+  imu: {count: 1, model: TBD, transport: TBD}
+  gnss_rtk: {count: 1, model: TBD, transport: TBD}
+  encoders: {class: wheel_or_track_odometry, model: TBD, transport: TBD}
+vehicle:
+  motor_driver_model: TBD
+  command_protocol: TBD
+  watchdog_ms: TBD
+  velocity_limits: TBD
+power:
+  battery: TBD
+  regulated_rails: TBD
+  estop: physical_motor_power_cut_required_design_TBD
+rules:
+  - Never guess pinouts, voltages, current limits, covariance or calibration.
+  - Physical drivers adapt to the canonical ROS 2 interface.
+

@@ -1,13 +1,8 @@
-# 09 - Modules
+# 09 - Future Concepts (Not Current SDP Scope)
 
-Bu bölüm rover'a takılabilir görev modüllerini ve ortak modül standardını tanımlar.
+This folder preserves historical/future concept notes. None of its mechanisms, topics, capabilities or milestones are part of the current architecture.
 
-Dosyalar:
+The only stated future vision is Drone Dock + autonomous drone. Beach cleaner, robot arm and ground/mine detector notes are archived ideas and must not be imported into active scope, roadmap, contracts or acceptance tests. Mine-related concepts must remain private/future-only and subject to strict legal/safety review.
 
-- [module_standard.md](module_standard.md)
-- [drone_dock.md](drone_dock.md)
-- [beach_cleaner.md](beach_cleaner.md)
-- [ground_scan.md](ground_scan.md)
-- [robot_arm_sample.md](robot_arm_sample.md)
-- [future_modules.md](future_modules.md)
+Current architecture is defined by `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`.
 

@@ -1,0 +1,11 @@
+# TEMPLATE ONLY. Transform direction is explicit; populate from measured calibration.
+parent_frame: lidar_link
+child_frame: camera_front_link
+translation_m: TBD
+rotation_xyzw: TBD
+calibration_method: TBD
+calibration_date: TBD
+lidar_serial: TBD
+camera_serial: TBD
+reprojection_error_px: TBD
+

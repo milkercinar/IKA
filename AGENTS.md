@@ -1,51 +1,58 @@
-# AGENTS.md - İKA Proje Talimatları
+# AGENTS.md — İKA AI Çalışma Sözleşmesi
 
-Bu klasör İKA - Modüler Otonom Keşif ve Görev Roverı projesidir.
+Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 
-## Her Görevde Önce Oku
+## Zorunlu Başlangıç
 
-1. `AI_AGENT_GUIDE.md`
-2. `AI_CONTEXT.md`
-3. `PROJECT_STATUS.md`
-4. `workspaces/README.md`
-5. Görevin teknik bölümündeki `STATUS.md`, `ACTIVE_TASK.md` ve `HANDOFF.md`
-6. Görev alanına ait `docs/` belgeleri
+1. `AI_CONTEXT.md` dosyasını oku.
+2. `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md` ve görev alanı belgesini oku.
+3. Kullanıcının kim olduğunu/rolünü belirle; belli değilse sormadan görev uydurma, `_unassigned` kullan.
+4. `PROJECT_STATUS.md` ve tüm `workspaces/*/ACTIVE_TASK.md` dosyalarını kontrol et.
+5. İlgili workspace `ACTIVE_TASK.md` kaydını aç; bitince `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` güncelle.
+6. Rolün `workspaces/<alan>/CONTRACT_USAGE.md` dosyasındaki producer/consumer, adapter ve doğrulama kurallarını uygula.
 
-## Teknik Bölüm Seçimi
+## Frozen Kurallar
 
-- `workspaces/rover_core/`: Otonomi, ROS2, Gazebo ana entegrasyonu ve embedded/hardware; ana sorumlu Oğuzhan.
-- `workspaces/ai_perception/`: AI/perception; ana sorumlular İlker + Baran.
-- `workspaces/ground_station/`: Ground Station, backend, MQTT/WebSocket ve IoT; ana sorumlu Zeynep.
-- `workspaces/_shared/`: Planlı ortak entegrasyon; tek koordinatör zorunlu.
-- `workspaces/_unassigned/`: Sahibi veya teknik bölümü henüz belirlenmemiş işler.
+- Platform: ROS 2 Humble + Ubuntu 22.04 Jammy container + Gazebo Fortress + CycloneDDS.
+- Linux host: Ubuntu 24.04.4 LTS amd64. Host Humble runtime değildir; proje build/test işlemleri Jammy container içinde yapılır.
+- Build/dil: colcon, Python 3.10, C++17. Robot: URDF/Xacro.
+- Bu seçimler ve canonical topic/frame/schema adları yalnızca kabul edilmiş ADR ile değişir.
+- Yeni topic, frame, API route, MQTT topic veya custom message icat etme. İhtiyaç varsa ADR öner ve bütün contract/config/example dosyalarını birlikte güncelle.
+- Fake Rover, Gazebo Rover ve Physical Rover aynı outward-facing logical contract’ı vermek ZORUNDADIR. Kaynak türü yalnızca adapter/config ile değişir.
+- Bilinmeyen donanım modeli, pin, voltaj, covariance, calibration veya performans değeri tahmin edilmez; `TBD` yazılır ve kullanıcıdan ölçüm/model istenir.
 
-Sümeyye ve Tuna Çakar Hoca için şimdilik ayrı workspace yoktur. Rolleri `docs/` içinde kayıtlıdır; kendiliğinden kişi klasörü oluşturma.
+## Sistem Sınırları
 
-## Zorunlu Çalışma Kaydı
+- ROS 2 rover içindedir. Ground Station rover'a doğrudan ROS 2/DDS ile bağlanmaz.
+- Dış sınır Rover Gateway: MQTT komut/telemetri + FastAPI/WebSocket/API. Video WebRTC/RTSP; MQTT değil.
+- Tailscale özel erişim ve Remote SSH içindir; ham DDS'i internet/Tailscale üzerinden ana mimari yapma. ROS 2'yi public internete açma.
+- Agentic/VLM/LLM yalnızca `navigate_to`, `inspect`, `stop`, `return_home`, `capture_image`, `generate_report` gibi high-level action API kullanır. Motorları doğrudan sürmez ve Nav2/safety katmanını atlamaz.
+- Current sensors: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry, tek front RGB camera. Surround/360/top camera aktif mimariye eklenmez.
+- RGB–LiDAR colorization core kabul kriteri değildir; dönem sonu optional advanced çalışmadır.
 
-- Görevin teknik bölümünü ve insan görev sahibini belirle; belli değilse `_unassigned` kullan ve atama uydurma.
-- Düzenlemeden önce bölümün `ACTIVE_TASK.md` dosyasını `ACTIVE` yap; amaç, görev sahibi, çalışan AI/kişi, ortak bileşen ve planlanan dosyaları yaz.
-- Bütün `workspaces/*/ACTIVE_TASK.md` dosyalarını tara. Aynı ortak dosya başka aktif görevdeyse düzenleme yapma; kendi bölümünde öneri hazırla ve `HANDOFF.md` kaydı aç.
-- Her anlamlı kontrol noktasında mevcut durum, doğrulama ve sonraki adımı güncelle.
-- Görev sonunda bölümün `STATUS.md` dosyasını güncelle, `WORKLOG.md` dosyasına tarihli kayıt ekle, gerekiyorsa `HANDOFF.md` yaz ve aktif görevi gerçek sonucuna göre kapat.
-- Bölümde birden fazla sorumlu varsa işi fiilen üstlenen kişiyi `Görev sahibi` alanında yaz.
-- AI tarafından yapılan işi insan ekip üyesi yapmış veya doğrulamış gibi gösterme.
-- Test çalıştırılmadıysa açıkça yaz.
+## Roller
 
-## Mimari ve Simülasyon Kuralları
+- Oğuzhan Elmas: captain; Rover Core, simulation, hardware/embedded integration.
+- Mustafa İlker Çınar ve Baran Azabağaoğlu: AI/Perception.
+- Zeynep Çakır: Ground Station/backend/IoT/remote communication.
+- Sümeyye: mechanical design/module integration; yazılım boundary'lerini tek başına değiştirmez.
+- Tuna Çakar: advisor.
 
-- ROS2 rover iç dili; MQTT/API rover dış dünya dilidir.
-- Video MQTT ile taşınmaz; WebRTC veya RTSP kararı TBD'dir.
-- Donanım gelene kadar varsayılan sıra fake data -> Gazebo -> recorded/bench -> gerçek rover'dır.
-- Fake, Gazebo ve gerçek driver üst katmanda aynı interface sözleşmesini korumalıdır.
-- Workspace yapısı bölüm bazlıdır; paralel Gazebo/ROS2 runtime profilleri gerektiğinde kişi bazında kalabilir.
-- Runtime profilleri `docs/08_simulation_gazebo/multi_user_profiles.md` içindedir.
-- Ortak `integration` profili yalnızca `workspaces/_shared/ACTIVE_TASK.md` içinde tek koordinatör varken kullanılır.
-- Interface değişikliklerinde `docs/10_interfaces_protocols/rover_communication_interface_v1.md` ve `interfaces/examples/` birlikte güncellenir.
+Rol başlangıç dosyaları `docs/01_team/` altındadır. İlker/Baran işlerinde gerçek görev sahibi yazılır.
+Sümeyye ve advisor ayrı workspace kullanmaz; kendi onboarding dosyaları ile `_shared` kayıt döngüsünü uygular.
 
-## Dosya Güvenliği
+## Scope Koruması
 
-- Mevcut kullanıcı değişikliklerini geri alma veya silme.
-- `sources/` mevcutsa dış referans alanıdır; görev açıkça istemedikçe içeriğini değiştirme.
-- Kesinleşmemiş teknik değer, tarih, donanım modeli veya sorumluyu uydurma; `TBD / Need decision` yaz.
-- Tehlikeli nesne/mayın tarafında yalnızca simülasyon, inert hedef ve yetkili güvenli test yaklaşımı kullan.
+- Current SDP: hazardous/difficult-area exploration, mapping, navigation, perception and reporting.
+- Physical tracked rover primary; simulation contingency.
+- Drone Dock/autonomous drone future vision.
+- Beach cleaner, robot arm ve mine detector aktif scope değildir; core mimari, roadmap, test veya contract'a geri ekleme.
+
+## Git, Güvenlik ve Doğrulama
+
+- `main` üzerinde doğrudan feature geliştirme yapma. `develop` ve `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*` kullan.
+- Secrets/tokens/keys hardcode veya commit edilmez. Kişinin `compatibility/env/<kisi>.env.example` dosyası `.env` olarak kopyalanır; başka kişinin runtime tuple'ı kullanılmaz.
+- `sources/` varsa salt okunur referanstır. `docs/99_archive/` sadece tarihsel korumadır; aktif gereksinim veya contract olarak kullanılmaz.
+- Interface değişiminde ADR + canonical docs + `compatibility/` + examples + tests birlikte güncellenir.
+- Her görev bitmeden ilgili `ACTIVE_TASK.md`, `STATUS.md`, `WORKLOG.md` ve gerekiyorsa `HANDOFF.md` güncellenir. Proje genelini etkileyen sonuç ayrıca `PROJECT_STATUS.md`/`DECISIONS.md` içine işlenir; bu kayıtlar olmadan görev tamamlanmış sayılmaz.
+- Çalıştırılmayan test çalıştırılmış gibi gösterilmez. İnsan tarafından doğrulanmayan işi insan yapmış gibi yazma.

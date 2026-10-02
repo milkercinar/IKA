@@ -1,58 +1,18 @@
 # Presentation Outline
 
-Önerilen sunum sırası:
+1. Problem: hazardous/difficult areas and operator risk.
+2. Technical project vs optional BÖRÜ team branding.
+3. Physical tracked rover primary target; simulation contingency.
+4. Architecture Freeze v0.1 and Fake/Gazebo/Real parity.
+5. One LiDAR + IMU + GNSS/RTK + odometry + front RGB sensor architecture.
+6. SLAM/localization/Nav2/vehicle safety.
+7. Detection/segmentation and Jetson deployment.
+8. Ground Station mission, telemetry, video and detections.
+9. Canonical end-to-end reconnaissance scenario.
+10. Experiment metrics and paper/thesis workflow.
+11. Risks, TBD hardware and procurement contingency.
+12. Optional advanced RGB–LiDAR colored cloud.
+13. Future vision: Drone Dock/autonomous drone.
 
-1. Genel Proje Vizyonu.
-2. Temel Rover Platformu.
-3. Sistem Mimarisi.
-4. Otonomi / Haritalama.
-5. AI / Algılama.
-6. Yer İstasyonu.
-7. Modüler Görev Sistemleri.
-8. Final Görev Senaryosu.
-9. Yol Haritası.
-
-## Eklenmesi Önerilen Sayfalar
-
-### Sistem Mimarisi ve Entegrasyon
-
-Tek görselde tüm sistem:
-
-```text
-Sensörler -> Jetson/ROS2 -> Otonomi -> AI -> Araç Kontrolü -> MQTT/4G -> Yer İstasyonu
-```
-
-Gazebo bu mimarinin simülasyon karşılığı olarak gösterilmelidir.
-
-### Modüler Görev Sistemleri ve Gelecek Vizyonu
-
-Rover ortada, etrafında takılabilir modüller:
-
-- Drone Dock.
-- Kumsal Temizleyici.
-- Robot Kol + Numune İstasyonu.
-- Zemin/Tehlikeli Nesne Tarama Modülü.
-
-### Geliştirme Yol Haritası
-
-```text
-Gazebo simülasyonu -> temel rover entegrasyonu -> otonom sürüş
--> AI entegrasyonu -> yer istasyonu -> saha testleri
--> 1. dönem final sistemi -> 2. dönem Drone Dock -> diğer modüller
-```
-
-### Final Görev Senaryosu
-
-Akış:
-
-```text
-Operatör haritadan alan seçer
--> rover otonom gider
--> LiDAR ile haritalar
--> AI çevreyi analiz eder
--> tespitleri koordinatlandırır
--> yer istasyonuna gönderir
--> gerektiğinde modül kullanılır
--> görev raporu oluşur
-```
+Do not present beach cleaner, robot arm, mine detector or a 360-camera rig as current scope.
 

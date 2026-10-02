@@ -1,46 +1,8 @@
-# ROS2 Architecture
+# ROS 2 Architecture
 
-## Ana Prensip
+ROS 2 Humble with CycloneDDS is the rover-internal backbone. Canonical package boundaries are `rover_description`, `rover_simulation`, `rover_bringup`, `rover_interfaces`, `rover_mock`, `rover_gateway`, `rover_localization`, `rover_navigation`, `rover_perception`, `rover_vehicle`.
 
-ROS2 rover içi robotik dildir. Sensörler, otonomi, AI ve kontrol node'ları ROS2 graph üzerinde çalışır.
+Topic/type/frame details are frozen in [ROVER_COMMUNICATION_INTERFACE_V1.md](../10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md) and `compatibility/topic_contract.yaml`.
 
-## Taslak Node Grupları
-
-- Sensor drivers.
-- State estimation.
-- SLAM/mapping.
-- Localization.
-- Navigation/Nav2.
-- Vehicle control.
-- AI/perception.
-- Rover Gateway.
-- Diagnostics.
-
-## Taslak Topic Alanları
-
-Kesin isimler [../10_interfaces_protocols/rover_communication_interface_v1.md](../10_interfaces_protocols/rover_communication_interface_v1.md) içinde tutulmalıdır.
-
-Örnek alanlar:
-
-- `/sensors/...`
-- `/localization/...`
-- `/mapping/...`
-- `/navigation/...`
-- `/vehicle/...`
-- `/ai/...`
-- `/system/...`
-
-## Transform Tree
-
-Kesin frame ağacı TBD.
-
-Beklenen frame'ler:
-
-- `map`
-- `odom`
-- `base_link`
-- `lidar_link`
-- `camera_link`
-- `imu_link`
-- `gnss_link`
+Use topics for streams, services for bounded requests and actions for long goals. Prefer standard messages and Nav2 actions. TF is `map -> odom -> base_link` with the five current sensor frames. Ground Station never depends on raw ROS 2.
 

@@ -1,0 +1,33 @@
+# Ground Station Contract Usage
+
+## Boundary
+
+Ground Station uses MQTT + HTTP/WebSocket only. It never imports ROS messages, discovers DDS participants or knows ROS node names.
+
+## Commands
+
+- `rover/{rover_id}/command/navigate`
+- `rover/{rover_id}/command/stop`
+- `rover/{rover_id}/command/return_home`
+
+## Subscriptions
+
+- `rover/{rover_id}/telemetry/pose`
+- `rover/{rover_id}/telemetry/status`
+- `rover/{rover_id}/telemetry/battery`
+- `rover/{rover_id}/perception/detections`
+- `rover/{rover_id}/mission/status`
+
+`compatibility/mqtt_contract.yaml` is the topic/QoS/retain/schema registry. `interfaces/schemas/` is executable truth and `interfaces/examples/` contains valid fixtures.
+
+## Adapter Rule
+
+Backend exposes one `RoverTransport`/domain model. Source selection is config only: Fake Rover process, Gazebo Gateway or physical Gateway. UI routes, stores, view models and mission logic never branch on source. `runtime_mode` can be displayed but does not choose schemas.
+
+## Fake Rover
+
+The Fake Rover is a separate broker client that implements the rover side of the exact contract. It validates/deduplicates commands and publishes canonical mission/telemetry/detection messages. It does not call frontend internals.
+
+## Memory Update
+
+Every task closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, routes/topics/schemas touched, mode tested, validations/failures, unresolved TBD and one next step.

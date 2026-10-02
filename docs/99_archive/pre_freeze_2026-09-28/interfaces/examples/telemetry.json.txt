@@ -1,0 +1,42 @@
+ARCHIVED ORIGINAL PATH: interfaces/examples/telemetry.json
+STATUS: PRE-ARCHITECTURE-FREEZE REFERENCE; NOT CANONICAL; DO NOT IMPLEMENT FROM THIS COPY.
+
+/home/oguzhanelmas/.profile: line 29: /home/oguzhanelmas/snap/code/259/.local/share/../bin/env: No such file or directory
+{
+  "schema_version": "1.0-draft",
+  "rover_id": "ika-001",
+  "timestamp": "2026-09-28T00:00:00Z",
+  "pose": {
+    "coordinate_type": "wgs84",
+    "latitude": 0.0,
+    "longitude": 0.0,
+    "altitude_m": null,
+    "heading_deg": null,
+    "local_frame": {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "z_m": 0.0,
+      "yaw_deg": 0.0
+    }
+  },
+  "motion": {
+    "linear_speed_mps": 0.0,
+    "angular_speed_radps": 0.0
+  },
+  "battery": {
+    "percent": null,
+    "voltage_v": null,
+    "current_a": null
+  },
+  "mission": {
+    "mission_id": null,
+    "status": "idle"
+  },
+  "system": {
+    "mode": "simulation",
+    "health": "unknown",
+    "errors": []
+  }
+}
+
+

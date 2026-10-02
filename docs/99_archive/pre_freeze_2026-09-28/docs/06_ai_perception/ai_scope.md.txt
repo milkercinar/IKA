@@ -1,0 +1,30 @@
+ARCHIVED ORIGINAL PATH: docs/06_ai_perception/ai_scope.md
+STATUS: PRE-ARCHITECTURE-FREEZE REFERENCE; NOT CANONICAL; DO NOT IMPLEMENT FROM THIS COPY.
+
+/home/oguzhanelmas/.profile: line 29: /home/oguzhanelmas/snap/code/259/.local/share/../bin/env: No such file or directory
+# AI / Perception Scope
+
+AI/perception sistemi, kamera ve sensör verilerinden sahaya dair anlamlı tespitler üretir.
+
+## Kapsam
+
+- Object detection.
+- Segmentation.
+- Terrain analysis.
+- Anomaly detection.
+- Hazır pretrained modeller.
+- Kendi datasetleriyle fine-tuning.
+- Jetson Orin Nano üzerinde inference.
+- ONNX/TensorRT optimizasyonu.
+- ROS2 topic çıktıları.
+
+## Ekip
+
+- İlker.
+- Baran.
+
+## Prensip
+
+AI sistemi önce Gazebo sanal kamera/sensörleri ve kayıtlı verilerle test edilir. Gerçek kamera ve LiDAR geldiğinde output interface korunmalıdır.
+
+

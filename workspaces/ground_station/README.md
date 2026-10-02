@@ -1,21 +1,11 @@
-# Ground Station Çalışma Alanı
+# Ground Station Workspace
 
-Ana sorumlu: Zeynep
+Owner: Zeynep Çakır.
 
-Ana alanlar:
+Daily development runs natively on macOS: frontend, FastAPI, MQTT/WebSocket, database/map and Fake Rover. Full local ROS 2/Gazebo GUI is not required. Gazebo integration uses private Tailscale to the Gateway on Ubuntu; full build access uses VS Code Remote SSH.
 
-- Ground Station frontend ve backend.
-- Harita, waypoint, görev gönderme ve görev geçmişi.
-- MQTT, WebSocket, API ve Rover Gateway dış iletişim sözleşmesi.
-- Telemetri, sistem durumu, AI tespitleri ve log ekranları.
-- Fake data, Gazebo ve gerçek rover geçişi.
-- WebRTC/RTSP video entegrasyonu; kesin seçim TBD.
+Implement map target, mission/status, telemetry, front video endpoint, detections, logs/history against Interface v1. Do not create frontend-only schemas or use raw DDS as the remote architecture. Video is WebRTC/RTSP, not MQTT.
 
-İlgili belgeler:
+Start with `docs/01_team/ONBOARDING_ZEYNEP.md`, [CONTRACT_USAGE.md](CONTRACT_USAGE.md), `docs/07_ground_station/GROUND_STATION_API.md`, `FAKE_ROVER_ARCHITECTURE.md` and canonical Interface v1.
 
-- [../../docs/07_ground_station/README.md](../../docs/07_ground_station/README.md)
-- [../../docs/10_interfaces_protocols/rover_communication_interface_v1.md](../../docs/10_interfaces_protocols/rover_communication_interface_v1.md)
-
-Gazebo profili: `zeynep`; ayrıntılar [../../docs/08_simulation_gazebo/multi_user_profiles.md](../../docs/08_simulation_gazebo/multi_user_profiles.md) içindedir.
-
-Ground Station, kişisel geliştirmede yalnızca `ika-dev-zeynep` verisini; planlı ortak testte `ika-sim-integration` verisini dinlemelidir.
+Every AI session must update `ACTIVE_TASK.md`, `STATUS.md`, append `WORKLOG.md`, and create/update `HANDOFF.md` when another area is needed before it ends.

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "8a048466-85dd-4566-988c-fe37f3485fc6",
+  "rover_id": "01",
+  "timestamp": "2026-10-02T12:00:07Z",
+  "data": {
+    "operating_state": "autonomous",
+    "health": "ok",
+    "runtime_mode": "fake",
+    "fault_codes": []
+  }
+}
+

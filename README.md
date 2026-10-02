@@ -1,63 +1,58 @@
-# İKA - Modüler Otonom Keşif ve Görev Roverı
+# İKA — Otonom Paletli Keşif Roverı
 
-Bu klasör, İKA projesinin insanlar ve AI araçları tarafından hızlıca anlaşılması için düzenlenmiş ana proje bilgi alanıdır.
+İKA, tehlikeli veya erişimi zor alanlarda keşif, haritalama ve AI destekli durumsal farkındalık için geliştirilen okul/Senior Design projesidir. Birincil hedef fiziksel paletli roverdır. ROS 2/Gazebo geliştirme yöntemi zorunludur; donanım/sponsorluk başarısız olursa aynı sözleşmeleri kullanan simülasyon tabanlı gösterim contingency planıdır.
 
-## Proje Özeti
+`BÖRÜ` takım/marka adı olarak kullanılabilir; teknik sistem ve repository adı `İKA`dır. Marka, teknik kapsamı değiştirmez.
 
-İKA, hazır paletli bir kara platformu üzerine kurulan modüler, otonom, keşif ve görev roverı projesidir. Sistem; ROS2 tabanlı otonomi, LiDAR/GNSS/IMU/encoder füzyonu, Gazebo simülasyonu, edge AI algılama ve 4G/telemetri üzerinden yer istasyonu bağlantısını bir araya getirir.
+## Architecture Freeze v0.1
 
-Ana vizyon:
+ADR olmadan değiştirilemez:
 
-```text
-Base Platform -> Autonomy Core -> Intelligence Layer -> Mission Modules
-```
+- Linux host: Ubuntu 24.04.4 LTS amd64.
+- Project runtime: ROS 2 Humble in Ubuntu 22.04 Jammy container; Gazebo Fortress.
+- CycloneDDS, `colcon`, Python 3.10, C++17, URDF/Xacro.
+- Docker + VS Code Dev Containers; Git/GitHub.
+- Rover içinde ROS 2. Dış sınırda Rover Gateway üzerinden MQTT + WebSocket/API.
+- Tailscale yalnızca özel Gateway/API/SSH erişimi içindir; ham DDS birincil uzak bağlantı değildir.
+- Video MQTT ile taşınmaz; WebRTC veya RTSP kullanılır (seçim TBD).
+- Tek canonical Gazebo roverı; Fake/Gazebo/Physical aynı dış mantıksal sözleşmeyi korur.
+- Core sensörler: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry ve tek ön RGB kamera.
+- RGB–LiDAR colorization yalnızca dönem sonu optional advanced extension'dır; 360° kamera sistemi aktif mimaride yoktur.
 
-Rover iç dili ROS2, rover ile dış dünya arasındaki haberleşme dili MQTT/API yaklaşımıdır. Video akışı için MQTT yerine WebRTC veya RTSP düşünülmektedir.
-
-## İlk Okunacak Dosyalar
-
-AI araçları ve yeni ekip üyeleri için önerilen okuma sırası:
+## AI ve Yeni Üye Okuma Sırası
 
 1. [AI_CONTEXT.md](AI_CONTEXT.md)
-2. [PROJECT_STATUS.md](PROJECT_STATUS.md)
-3. [workspaces/README.md](workspaces/README.md)
-4. İlgili teknik bölümün `workspaces/<alan>/STATUS.md` ve `ACTIVE_TASK.md` dosyaları.
-5. [docs/01_team/team.md](docs/01_team/team.md)
-6. [docs/10_interfaces_protocols/rover_communication_interface_v1.md](docs/10_interfaces_protocols/rover_communication_interface_v1.md)
-7. [docs/13_roadmap/roadmap.md](docs/13_roadmap/roadmap.md)
+2. [AGENTS.md](AGENTS.md)
+3. [PROJECT_STATUS.md](PROJECT_STATUS.md)
+4. [SYSTEM_ARCHITECTURE.md](docs/02_system_architecture/SYSTEM_ARCHITECTURE.md)
+5. [ROVER_COMMUNICATION_INTERFACE_V1.md](docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md)
+6. [DEVELOPMENT_ENVIRONMENT.md](docs/04_software/DEVELOPMENT_ENVIRONMENT.md)
+7. Kişinin [rol başlangıç belgesi](docs/01_team/README.md) ve `workspaces/<alan>/` kayıtları.
+8. İlgili `workspaces/<alan>/CONTRACT_USAGE.md` dosyası.
 
-AI coding agents için ayrıca:
-
-- [AI_AGENT_GUIDE.md](AI_AGENT_GUIDE.md)
-- [AI_INSTRUCTIONS_ALT.md](AI_INSTRUCTIONS_ALT.md)
-- [AI_INSTRUCTIONS.md](AI_INSTRUCTIONS.md)
-- [AI_INSTRUCTIONS_IDE.md](AI_INSTRUCTIONS_IDE.md)
-
-## Güncel Aşama
-
-Proje dokümantasyon, simülasyon mimarisi ve arayüz sözleşmeleri oluşturma aşamasındadır.
-
-Öncelikli teknik akış:
+## Ana Ürün Akışı
 
 ```text
-Fake data -> Gazebo -> recorded/bench test -> gerçek rover
+Fake Rover / Gazebo Rover / Physical Rover
+        -> aynı ROS 2 ve Gateway contract'ları
+        -> MQTT + API/WebSocket
+        -> Ground Station
 ```
 
-Gerçek donanım geldiğinde yazılım arayüzleri korunmalı; simülasyonda çalışan görev, telemetri ve algılama akışları mümkün olduğunca aynı mesaj sözleşmeleriyle gerçek sisteme taşınmalıdır.
+Core: otonom navigasyon, SLAM/mapping, localization, GNSS/RTK+IMU+encoder füzyonu, engelden kaçınma, AI detection/segmentation, Ground Station ve uzak görev/izleme.
 
-## Ana Klasörler
+Future vision: Drone Dock ve otonom drone. Beach cleaner, robot arm ve mine detector güncel SDP scope değildir. Güvenlik açısından mayın fikri yalnızca özel gelecek fikri olarak tutulabilir; aktif plan veya deney değildir.
 
-- `docs/`: İnsan-okunur ayrıntılı proje dokümantasyonu.
-- `workspaces/`: Teknik bölüm bazlı çalışma, durum, iş günlüğü ve devir kayıtları.
-- `interfaces/examples/`: Haberleşme ve veri şemaları için örnek JSON dosyaları.
-- `docs/templates/`: Toplantı, deney, karar, test ve görev şablonları.
-- `sources/`: Kullanıldığında dışarıdan gelen referans materyaller için ayrılmış isteğe bağlı alan. Kaynağı ve sahibi bilinmeyen dosyalar görev kapsamı açıkça gerektirmedikçe değiştirilmemelidir.
+## Repo Alanları
 
-## Kritik Prensipler
+- `docs/`: mimari, rol, araştırma ve test belgeleri.
+- `compatibility/`: frozen host/runtime, TF, QoS, topic, MQTT ve hardware contract’ları.
+- `docker/`, `.devcontainer/`: ortak geliştirme ortamı.
+- `ros2_ws/src/`: canonical ROS 2 paket sınırları için iskelet.
+- `interfaces/examples/`: Gateway JSON örnekleri.
+- `interfaces/schemas/` + `interfaces/tests/`: executable Gateway contract and validation.
+- `config/calibration/`: calibration dosya adları ve TBD şablonları.
+- `workspaces/`: alan bazlı görev/durum/devir hafızası.
+- `docs/99_archive/`: pre-freeze içerik koruması; canonical değildir.
 
-- Kesinleşmeyen donanım, tarih, teknik değer ve ekip atamaları `TBD` olarak kalmalıdır.
-- ROS2 topic, MQTT topic ve JSON şemaları değişirse [docs/10_interfaces_protocols/rover_communication_interface_v1.md](docs/10_interfaces_protocols/rover_communication_interface_v1.md) güncellenmelidir.
-- Gazebo, Ground Station ve gerçek rover aynı görev/telemetri mantığına bağlanmalıdır.
-- Modüller rover açısından `capability` olarak görülmelidir.
-- Her AI göreve başlamadan önce sorumlu teknik bölümün `ACTIVE_TASK.md` dosyasını güncellemeli; her anlamlı ilerlemeden sonra `STATUS.md`, `WORKLOG.md` ve gerekiyorsa `HANDOFF.md` kayıtlarını tamamlamalıdır.
-- Ortak bir dosyayı düzenlemeden önce diğer bölümlerin aktif görevlerinde aynı dosyanın sahiplenilmediği kontrol edilmelidir.
+Her kişi `compatibility/env/<kisi>.env.example` dosyasını ignored `.env` olarak kopyalar; genel `.env.example` boş kimliklerle yalnız seçim şablonudur. Gerçek `.env`, anahtar ve tokenlar commit edilmez.

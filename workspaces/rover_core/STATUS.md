@@ -1,14 +1,14 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-09-28
+Son güncelleme: 2026-10-02
 
-- Ana sorumlu: Oğuzhan
-- Genel durum: PLANNING
-- Güncel aşama: Otonomi, Gazebo ve donanım entegrasyonu kapsamı dokümante edildi; teknik uygulama kaydı henüz yok.
-- Tamamlanan: Rover Core çalışma alanı ve sorumluluk sınırları oluşturuldu.
-- Devam eden: Kayıtlı aktif görev yok.
-- Sıradaki: ROS2 + Gazebo sürüm matrisi kesinleştikten sonra minimum rover digital twin ve bringup görevini açmak.
-- Engeller: ROS2/Gazebo sürümü, sensör modelleri ve araç kontrol interface'i TBD.
-- Son doğrulama: Yalnızca doküman yapısı doğrulandı; teknik simülasyon çalıştırılmadı.
+- Ana sorumlu: Oğuzhan Elmas
+- Genel durum: READY_FOR_FIRST_IMPLEMENTATION
+- Güncel aşama: Ubuntu 24.04.4 host/Jammy-Humble runtime ayrımı, exact ROS/TF/QoS/MQTT registries and Rover Core producer/consumer matrix documented.
+- Tamamlanan: Role onboarding, `CONTRACT_USAGE.md`, runtime profiles, exact `/cmd_vel`/navigation/vehicle status types and package boundaries.
+- Devam eden: Kayıtlı Rover Core implementation task yok.
+- Sıradaki: Humble/Fortress target container build and canonical minimum rover spawn/clock/TF/sensor smoke taskını açmak.
+- Engeller: Exact sensor/motor-driver/encoder models, physical transforms and safety limits TBD.
+- Son doğrulama: JSON Schema contract tests passed; Compose/config structure validated later in shared task. Gazebo/physical test not run.
 
-Not: Çalışma alanının Oğuzhan Elmas tarafından oluşturulması, Oğuzhan'ın teknik uygulamayı tamamladığı anlamına gelmez.
+Not: Oğuzhan Elmas documentation/setup work does not mean Oğuzhan completed the technical implementation.

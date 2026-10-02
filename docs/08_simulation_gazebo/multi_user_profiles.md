@@ -68,9 +68,9 @@ Aynı ortak dosya başka bir aktif görevdeyse:
 - `HANDOFF.md` kaydı aç.
 - Mevcut sahibin işi bitirmesini veya açık devir vermesini bekle.
 
-## Gazebo Classic Notu
+## Frozen Gazebo Note
 
-Gazebo ailesi henüz kesinleşmemiştir. Modern Gazebo seçilirse `GZ_PARTITION` kullanılacaktır. Gazebo Classic seçilirse paralel oturumlar için ayrı master URI/port eşlemesi tasarlanmalı ve bu tablo o yöntemle güncellenmelidir. İki yöntem aynı rehberde varsayımsal olarak karıştırılmamalıdır.
+Gazebo Fortress seçilmiştir; `GZ_PARTITION` kullanılır. Gazebo Classic current architecture değildir ve ADR olmadan eklenmez.
 
 ## Güvenli Varsayılan
 

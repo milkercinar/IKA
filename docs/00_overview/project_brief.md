@@ -1,36 +1,10 @@
 # Project Brief
 
-## Kısa Tanım
+İKA is a Senior Design autonomous tracked rover for hazardous or difficult-area reconnaissance, mapping and AI-assisted situational awareness. The primary result is a physical rover; the same interfaces power a Gazebo-based contingency if procurement/sponsorship prevents full hardware completion.
 
-İKA, modüler görev sistemleriyle genişletilebilen, ROS2 tabanlı, paletli, otonom keşif ve görev roverıdır.
+Core subsystems are Rover Core (ROS 2, localization, SLAM, Nav2, vehicle integration), AI/Perception (front-camera detection/segmentation and Jetson deployment), Ground Station (mission/telemetry/video/detections) and Common Platform (contracts, digital twin, Gateway, testing).
 
-Rover; zorlu arazide hareket edebilme, çevresini haritalama, hedef noktaya otonom gidebilme, sensör ve kamera verilerinden AI destekli çıkarımlar üretebilme, yer istasyonu ile uzaktan yönetilebilme ve ileride farklı görev modülleriyle farklı senaryolara uyarlanabilme hedefiyle tasarlanır.
+The frozen development stack is ROS 2 Humble in Ubuntu 22.04 containers, Gazebo Fortress and CycloneDDS. Fake, Gazebo and physical implementations keep the same external logical contract.
 
-## Ana Hedefler
-
-- Otonom hareket.
-- SLAM ve haritalama.
-- Localization.
-- GNSS/RTK + IMU + LiDAR + encoder entegrasyonu.
-- Obstacle avoidance.
-- Waypoint navigation.
-- Görüntü analizi.
-- Local/edge AI.
-- 4G/telemetri ile yer istasyonu bağlantısı.
-- Modüler görev altyapısı.
-
-## Neden Modüler?
-
-Tek bir ana rover gövdesi, farklı görev modülleriyle farklı kullanım alanlarına uyarlanabilir:
-
-- Keşif.
-- Haritalama.
-- Kumsal temizliği.
-- Drone destekli gözlem.
-- Numune toplama.
-- Zemin/anomali tarama.
-
-Ana mesaj:
-
-> Tek bir rover, farklı görevler için farklı modüller.
+BÖRÜ is optional team branding. Drone Dock/autonomous drone is future vision. Other previously discussed task modules are outside current scope.
 
