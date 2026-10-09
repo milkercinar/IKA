@@ -1,5 +1,18 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-09 - GitHub protection verified and first develop -> main promotion
+
+- İnsan sorumlu: Oğuzhan Elmas (repository admin; ayarları web arayüzünden uyguladı)
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `GIT-PROTECTION-007`
+- Yapılanlar: `feature/shared-git-release-workflow` push edildi, CI yeşil geldikten sonra `develop` `60b15c7`ye fast-forward edildi ve aynı commit `main`e fast-forward ile terfi etti. Oğuzhan Elmas'ın `gh api` ile koruma/repo ayarı değiştirmesi izin sisteminde engellendi; ayarları Oğuzhan uyguladı, Oğuzhan Elmas API'den geri okuyup `GIT_WORKFLOW.md` içine doğrulanmış durumu yazdı. Protection handoff'u kapatıldı.
+- Doğrulanan GitHub durumu: `main` PR (0 approval) + strict `validate` + conversation resolution + no force-push/delete; `develop` non-strict `validate` + no force-push/delete; admin enforcement off; default branch `develop`. Collaborators: `milkercinar` (write), `zeynepcakiir` (write); `gfbaran` daveti beklemede.
+- Doğrulama: Schema, repository, ROS contract, team-workflow, profile ve Compose kontrolleri yerelde geçti; `60b15c7` için GitHub Actions `validate` success. CI kapısının bir PR üzerinde gösterimi henüz yapılmadı.
+- Sonuç: DONE.
+- Açık risk/TBD: Kişisel hesap repo'su olduğu için `main` push'u isim bazında kısıtlanamıyor; Ahmet/Sümeyye/advisor GitHub erişimi TBD; "Automatically delete head branches" kapalı.
+- Sonraki adım: Rover Core `feature/simulation-minimal-twin` görevini güncel `develop`tan açar.
+- Handoff: GitHub Branch Protection CLOSED.
+
 ## 2026-10-09 - Shared develop baseline and release-only main workflow
 
 - İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu

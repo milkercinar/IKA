@@ -57,7 +57,7 @@ Her 1–2 haftada canonical hazardous-area reconnaissance senaryosu test edilir:
 - WebRTC vs RTSP; SQLite vs PostgreSQL; MapLibre vs Leaflet.
 - Motor protocol/limits, network security/auth and broker deployment.
 - `rover_vehicle` command/LiDAR freshness interlock implementation and measured timeout/stop acceptance; physical motion remains blocked.
-- GitHub `main`/`develop` branch protection activation/verification requires an authenticated repository-admin session; repo policy, PR template and CI guard are already present.
+- GitHub branch protection is active and API-verified (2026-10-09): `main` needs PR + green `validate`; `develop` needs green `validate`; default branch is `develop`. Baran's collaborator invitation is still pending; Ahmet/Sümeyye/advisor GitHub access is TBD.
 - Gerçek calibration ölçümleri.
 
 Bu değerler gelmeden model/driver/calibration sayıları uydurulmaz.

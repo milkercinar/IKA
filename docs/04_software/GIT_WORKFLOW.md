@@ -65,6 +65,26 @@ Repository administrators should protect `main` with:
 - the `Contract and repository checks / validate` status check required;
 - force pushes and deletions disabled;
 - conversation resolution required;
-- administrator bypass used only for repository recovery.
+- administrator bypass used only for the release promotion below or repository recovery.
 
 `develop` should require the same CI check before merge while still allowing normal integration PRs. Protection settings are external GitHub state; their actual enabled/disabled status must be checked rather than inferred from this document.
+
+### Verified GitHub State (2026-10-09)
+
+Read back through the GitHub API after Oğuzhan applied the settings:
+
+| Setting | `main` | `develop` |
+| --- | --- | --- |
+| Required status check | `validate` (GitHub Actions), branch must be up to date | `validate` (GitHub Actions), up-to-date not required |
+| Pull request required | Yes, 0 approvals | No |
+| Conversation resolution | Required | Not required |
+| Force push / deletion | Blocked | Blocked |
+| Enforce for administrators | No | No |
+
+Repository default branch is `develop`, so new clones and new pull requests start from the integration baseline.
+
+Consequences for daily work:
+
+- `develop` accepts a push only when that exact commit already passed `validate`. Push the feature branch first, wait for green CI, then fast-forward `develop` to the same commit; otherwise open a pull request into `develop`.
+- Release promotion is Oğuzhan's fast-forward push of an already CI-green `develop` commit to `main`, so `main` and `develop` keep the same commit IDs. GitHub reports this as an administrator bypass of the pull-request rule; that bypass is reserved for this promotion and repository recovery. Other members reach `main` only through a pull request.
+- The repository is owned by a personal account, so GitHub cannot restrict `main` pushes to named people; release-only `main` is enforced by the pull-request rule plus this policy.

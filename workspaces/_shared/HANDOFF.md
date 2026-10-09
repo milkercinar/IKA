@@ -2,19 +2,6 @@
 
 ## Açık Entegrasyon Teslimleri
 
-### 2026-10-09 - GitHub Branch Protection
-
-- Status: OPEN
-- Kaynak alan: Shared Git/release workflow
-- Hedef alan: Oğuzhan Elmas; repository administrator
-- Koordinatör: Oğuzhan Elmas
-- Interface/sürüm: `docs/04_software/GIT_WORKFLOW.md`; implementation commit `fed37be`
-- Teslim edilen çıktı: Release-only `main` and shared `origin/develop` policy, PR template and CI guard
-- İstenen eylem: Authenticate to GitHub and enable protection for `main` (PR required, `Contract and repository checks / validate` required, conversation resolution, no force-push/delete); apply required CI to `develop` as supported
-- Doğrulama: Local `gh auth status` reported no authenticated hosts, so external protection state was not read or changed
-- Kabul ölçütü: GitHub settings/API shows the documented protections active and one test PR demonstrates the required CI gate
-- Sonraki adım: Record settings evidence here and close this handoff; do not put a token in the repository
-
 ### 2026-10-02 - Humble/Fortress Target Container Smoke Test
 
 - Status: OPEN
@@ -56,6 +43,16 @@
 - Sonraki adım: Oğuzhan defines H0 requirements and candidate matrix; electrical owner must review power/safety before H3 freeze
 
 ## Kapanan Teslimler
+
+### 2026-10-09 - GitHub Branch Protection
+
+- Status: CLOSED
+- Kaynak alan: Shared Git/release workflow (`GIT-RELEASE-WORKFLOW-006`, commit `fed37be`)
+- Hedef alan: Oğuzhan Elmas; repository administrator
+- Uygulayan: Oğuzhan Elmas, GitHub web arayüzünden. ekibin `gh api` ile ayar değiştirmesi izin sisteminde engellendi; ekip yalnız API'den geri okudu.
+- Doğrulanan durum: `main` — required check `validate` (strict), PR required (0 approvals), conversation resolution, force-push/deletion blocked, admin enforcement off. `develop` — required check `validate` (non-strict), PR not required, force-push/deletion blocked. Default branch `develop`.
+- Kabul ölçütü notu: Ayarlar API'de doğrulandı. CI kapısının bir PR üzerinde gösterilmesi henüz yapılmadı; ilk gerçek ekip PR'ında gözlenip worklog'a yazılacak.
+- Kayıt: `docs/04_software/GIT_WORKFLOW.md` "Verified GitHub State (2026-10-09)"
 
 ### 2026-10-02 - Ubuntu / ROS 2 / Gazebo Version Matrix
 
