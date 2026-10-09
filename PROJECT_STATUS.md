@@ -30,6 +30,8 @@ Architecture Freeze v0.1, ROS contract 1.1.1 ve MQTT schema 1.0.0 dokümante edi
 - Rover Core X11 display/socket path, simulation/control acceptance split and CI-enforced ROS command-authority contract.
 - Global absolute ROS-topic policy; developer isolation through registered ROS domain/Gazebo partition profiles. Humble stale-LiDAR fail-open behavior is explicit and physical motion is gated on future `rover_vehicle` command/LiDAR freshness interlocks.
 - Shared CycloneDDS config explicitly reserves 32 automatic participant indices so the multi-process Nav2 graph and acceptance checker can coexist; raw DDS remains private to rover/development networks.
+- Team Git baseline is `origin/develop`: every completed role/AI task must be merged and pushed there. `main` is release-only and advances from `develop` only after the declared release acceptance passes.
+- Devcontainers advertise GPU as optional; no-GPU hosts remain supported. L1 temporary rover envelope values are centralized in `config/simulation/sandbox_dimensions.yaml` and remain simulation-only.
 
 ## Şimdi Başlatılabilir İlk İşler
 

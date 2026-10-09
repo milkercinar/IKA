@@ -20,6 +20,8 @@ jobs:
         run: python interfaces/tests/validate_repository.py
       - name: Validate ROS command authority contract
         run: python interfaces/tests/validate_ros_contract.py
+      - name: Validate team Git/release and portable-dev workflow
+        run: python interfaces/tests/validate_team_workflow.py
       - name: Validate every registered runtime profile
         shell: bash
         run: |

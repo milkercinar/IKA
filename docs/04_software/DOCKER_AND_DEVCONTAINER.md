@@ -15,13 +15,19 @@
 
 No hardcoded `/dev/video*`, GPU runtime or serial device. The Linux-only Rover Core devcontainer passes the host `DISPLAY` value and mounts `/tmp/.X11-unix`, which is the frozen Ubuntu 24.04.4/X11 GUI path for Gazebo and RViz. GPU and physical devices still require a reviewed local override; they are never assumed in shared files. Copy the matching `compatibility/env/<person>.env.example` to ignored `.env`, then run `bash compatibility/validate_runtime_env.sh .env`. The root `.env.example` and `compatibility/environment.example` deliberately have blank identity fields and are not personal defaults. Compose requires non-empty profile/domain/partition/rover/mode values; Dev Container initialization also rejects a tuple that does not match `compatibility/runtime_profiles.yaml`.
 
-Before reopening the Rover Core container, permit only the current local X11 user if the X server rejects the connection:
+Both Linux devcontainer definitions declare `hostRequirements.gpu="optional"`. This is a portability hint: machines without an NVIDIA GPU still open the CPU-capable environment. Actual local GPU access still requires a compatible driver, NVIDIA Container Toolkit and an untracked Compose/devcontainer override such as the commented `gpus: all` example. Never make the team container fail merely because a member has no discrete GPU.
+
+### First X11/Gazebo use
+
+Before reopening the Rover Core container, check that `DISPLAY` is non-empty and the matching `/tmp/.X11-unix` socket exists. If the X server rejects the connection, permit only the current local user:
 
 ```bash
 xhost +SI:localuser:$(id -un)
 ```
 
 Do not use broad `xhost +`. Revoke the entry with the matching `xhost -SI:localuser:$(id -un)` when it is no longer needed. macOS Ground Station development does not use this X11/Gazebo path.
+
+After **Reopen in Container**, confirm the same `DISPLAY` value and mounted X11 socket before launching Gazebo/RViz. A socket-visible check proves only transport setup; the first real GUI launch must still be recorded in the Rover Core worklog. If GUI forwarding fails, headless simulation remains valid for automated tests but is not evidence that the GUI path works.
 
 Shared images create/use non-root user `ika` (UID/GID build args default 1000) so bind-mounted source/build files do not become root-owned. If a host uses a different UID/GID, pass matching build args in a local override; do not change the team default silently.
 

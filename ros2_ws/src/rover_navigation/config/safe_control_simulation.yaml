@@ -32,6 +32,8 @@ collision_monitor:
     polygons: [SandboxStop]
     SandboxStop:
       type: polygon
+      # Copied from config/simulation/sandbox_dimensions.yaml because this
+      # Nav2 parameter file cannot import the project YAML; CI prevents drift.
       # Generic sandbox envelope only; not accepted CAD/as-built geometry.
       points: [0.50, 0.35, 0.50, -0.35, -0.50, -0.35, -0.50, 0.35]
       action_type: stop

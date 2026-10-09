@@ -21,11 +21,13 @@ Teknik bölüm bazında:
 
 AI veya ekip üyesi düzenleme yapmadan önce:
 
-1. Proje bağlamını ve ilgili alan dokümanlarını okur.
-2. Görevin teknik bölümünü ve insan görev sahibini belirler.
-3. Sorumlu bölümün `ACTIVE_TASK.md` dosyasını `ACTIVE` yapar.
-4. Amaç, kapsam, görev sahibi, planlanan dosyalar, AI aracı ve ilk sonraki adımı yazar.
-5. Diğer bütün `ACTIVE_TASK.md` dosyalarında aynı dosya veya bileşenin sahiplenilmediğini kontrol eder.
+1. Dirty/aktif işi koruyarak `git status` kontrol eder; temiz yeni görevde `bash scripts/sync_develop.sh` ile `origin/develop` baseline'ını yükler.
+2. [GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md), proje bağlamı ve ilgili alan dokümanlarını okur.
+3. Görevin teknik bölümünü ve insan görev sahibini belirler.
+4. Güncel `develop`tan görev feature branch'ini açar.
+5. Sorumlu bölümün `ACTIVE_TASK.md` dosyasını `ACTIVE` yapar.
+6. Amaç, kapsam, görev sahibi, planlanan dosyalar, AI aracı ve ilk sonraki adımı yazar.
+7. Diğer bütün `ACTIVE_TASK.md` dosyalarında aynı dosya veya bileşenin sahiplenilmediğini kontrol eder.
 
 Sorumlu bölüm veya kişi belli değilse görev uydurularak atanmaz; `workspaces/_unassigned/` altında kaydedilir.
 
@@ -52,7 +54,8 @@ Görev bitince:
 4. Proje genelini etkiliyorsa `PROJECT_STATUS.md` dosyasını güncelle.
 5. Karar oluştuysa `DECISIONS.md` içine kaydet.
 6. Interface değiştiyse interface belgesi ve örnek mesajları birlikte güncelle.
-7. `ACTIVE_TASK.md` durumunu `DONE`, `BLOCKED` veya `IDLE` yap.
+7. Feature branch'i review/test sonrası `develop`a entegre et, `origin/develop`a push et ve integrated commit'i kaydet. Ağ/auth yoksa `LOCAL_ONLY_NOT_SHARED` yaz.
+8. `ACTIVE_TASK.md` durumunu gerçek paylaşım durumuna göre `DONE`, `BLOCKED` veya `IDLE` yap.
 
 ## Durum Değerleri
 
@@ -85,7 +88,7 @@ Devir tamamlanınca alıcı bölüm sonucu kendi günlüğüne yazar; gönderen 
 
 ## Tamamlanma Tanımı
 
-Bir görev ancak çıktı oluşturulduğunda, uygun ölçüde doğrulandığında ve teknik bölüm alanındaki kayıtlar güncellendiğinde tamamlanmış kabul edilir. AI sohbeti bu kayıtlar yazılmadan final cevap vermez.
+Bir görev ancak çıktı oluşturulduğunda, uygun ölçüde doğrulandığında, teknik bölüm alanındaki kayıtlar güncellendiğinde ve paylaşılması gereken commit `origin/develop` üzerinde doğrulandığında ekipçe tamamlanmış kabul edilir. AI sohbeti bu kayıtlar yazılmadan final cevap vermez. `main` promotion bu görev kapanışından ayrı, yetkili ve daha güçlü kabul kriterli bir release işlemidir.
 
 Her kapanış kaydında zorunlu alanlar:
 

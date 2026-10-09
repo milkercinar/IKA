@@ -27,6 +27,10 @@ After BOM freeze, Mechanical and Rover Core work in parallel through explicit re
 - Every dimension/mass/inertia identifies datasheet, CAD-estimate, measured or simulation-only source.
 - Beach cleaner, robot arm, mine detector, 360/top camera and Drone Dock are not in the current CAD baseline.
 
+## Git Delivery
+
+For repository-managed CAD metadata, drawings manifests and handoff records, a clean session loads `origin/develop` and opens `feature/mechanical-*`. After review, the handoff commit reaches `origin/develop` so Rover Core and future AI chats use the same revision. Large/native CAD binary storage policy must be agreed before committing files. Mechanical work never pushes directly to `main`.
+
 ## Mandatory End-of-Task Record
 
 Open/update `workspaces/mechanical/ACTIVE_TASK.md`. At completion update `STATUS.md`, append `WORKLOG.md`, and create a `HANDOFF.md` entry with BOM revision, native CAD revision, exports, units, coordinate origin, mass-property source, validation, open issues and exact recipient/next step. Cross-cutting changes update project status/decision records.

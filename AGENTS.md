@@ -4,13 +4,14 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 
 ## Zorunlu Başlangıç
 
-1. `AI_CONTEXT.md` dosyasını oku.
-2. `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md` ve görev alanı belgesini oku.
-3. Kullanıcının kim olduğunu/rolünü belirle; belli değilse sormadan görev uydurma, `_unassigned` kullan.
-4. `PROJECT_STATUS.md` ve tüm `workspaces/*/ACTIVE_TASK.md` dosyalarını kontrol et.
-5. İlgili workspace `ACTIVE_TASK.md` kaydını aç; bitince `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` güncelle.
-6. Rolün `workspaces/<alan>/CONTRACT_USAGE.md` dosyasındaki producer/consumer, adapter ve doğrulama kurallarını uygula.
-7. Hardware/CAD/Gazebo işi ise accepted BOM ve CAD handoff revision'ını kontrol et; candidate veya placeholder'ı gerçek donanım gibi yazma.
+1. Önce `git status` ve tüm aktif görevleri koru. Yeni/temiz bir oturumsa `bash scripts/sync_develop.sh` ile `origin/develop`ı yükle; dirty veya devam eden feature branch'inde körlemesine branch değiştirme.
+2. `AI_CONTEXT.md` ve `docs/04_software/GIT_WORKFLOW.md` dosyalarını oku.
+3. `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md` ve görev alanı belgesini oku.
+4. Kullanıcının kim olduğunu/rolünü belirle; belli değilse sormadan görev uydurma, `_unassigned` kullan.
+5. `PROJECT_STATUS.md` ve tüm `workspaces/*/ACTIVE_TASK.md` dosyalarını kontrol et.
+6. İlgili workspace `ACTIVE_TASK.md` kaydını aç; bitince `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` güncelle.
+7. Rolün `workspaces/<alan>/CONTRACT_USAGE.md` dosyasındaki producer/consumer, adapter ve doğrulama kurallarını uygula.
+8. Hardware/CAD/Gazebo işi ise accepted BOM ve CAD handoff revision'ını kontrol et; candidate veya placeholder'ı gerçek donanım gibi yazma.
 
 ## Frozen Kurallar
 
@@ -56,9 +57,13 @@ Ahmet/Sümeyye `workspaces/mechanical/` kullanır. Advisor ayrı workspace kulla
 
 ## Git, Güvenlik ve Doğrulama
 
-- `main` üzerinde doğrudan feature geliştirme yapma. `develop` ve `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*`, `feature/mechanical-*` kullan. Existing historical direct-main commits are not rewritten; new work adopts the policy.
+- `main` üzerinde doğrudan feature veya günlük entegrasyon geliştirmesi yapma. Her görev güncel `origin/develop`tan açılan `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*`, `feature/mechanical-*` veya `feature/shared-*` branch'inde yürür.
+- Test edilmiş ve kayıtları tamamlanmış görev feature branch'inden `develop`a merge edilir ve `origin/develop`a push edilir. Yalnız local commit veya yalnız remote feature branch diğer AI sohbetlerinin ortak baseline'ı değildir.
+- Her yeni AI sohbeti temiz başlangıçta `scripts/sync_develop.sh` çalıştırır; ağ/auth yoksa işi shared göstermez, `LOCAL_ONLY_NOT_SHARED` ve exact commit/branch kaydı bırakır.
+- `main` yalnız `develop`tan, Oğuzhan veya açık release coordinator onayıyla ve release-scope kabul testleri geçince güncellenir. Çalışmayan/yarım entegrasyon `main`e alınmaz; direct push ve force-push yapılmaz.
 - Secrets/tokens/keys hardcode veya commit edilmez. Kişinin `compatibility/env/<kisi>.env.example` dosyası `.env` olarak kopyalanır; başka kişinin runtime tuple'ı kullanılmaz.
 - `sources/` varsa salt okunur referanstır. `docs/99_archive/` sadece tarihsel korumadır; aktif gereksinim veya contract olarak kullanılmaz.
 - Interface değişiminde ADR + canonical docs + `compatibility/` + examples + tests birlikte güncellenir.
 - Her görev bitmeden ilgili `ACTIVE_TASK.md`, `STATUS.md`, `WORKLOG.md` ve gerekiyorsa `HANDOFF.md` güncellenir. Proje genelini etkileyen sonuç ayrıca `PROJECT_STATUS.md`/`DECISIONS.md` içine işlenir; bu kayıtlar olmadan görev tamamlanmış sayılmaz.
+- Görev ancak gerekli commit `origin/develop` üzerinde doğrulanınca ekipçe paylaşılmış sayılır; worklog integrated commit ID'yi yazar. `main` promotion ayrı bir release işidir.
 - Çalıştırılmayan test çalıştırılmış gibi gösterilmez. İnsan tarafından doğrulanmayan işi insan yapmış gibi yazma.

@@ -1,0 +1,70 @@
+# Git Integration and Release Workflow
+
+Status: Canonical team workflow. Applies to every person and every AI-assisted session.
+
+## Branch Roles
+
+| Branch | Purpose | Allowed content |
+| --- | --- | --- |
+| `feature/<area>-<task>` | One owned task | Work in progress; may temporarily fail |
+| `develop` | Shared integration and the next team baseline | Completed feature work whose relevant checks pass; may still contain integrated work awaiting full release acceptance |
+| `main` | Demonstrable, working release baseline | Only a version promoted from `develop` after the release checklist passes |
+
+No feature work starts directly on `main` or `develop`. Historical commits are not rewritten, but this rule applies to all new work.
+
+## What “Other AI Chats Can See It” Means
+
+A local commit is visible only on that computer. Pushing only a feature branch also does not update the team baseline. Work becomes the common AI/team baseline only after it is merged into `develop` and `origin/develop` is updated.
+
+Every new AI chat/session must begin from a clean worktree and load the remote integration baseline:
+
+```bash
+bash scripts/sync_develop.sh
+```
+
+The script refuses a dirty worktree, fetches `origin`, switches to `develop` and performs only a fast-forward pull. It never deletes branches, commits or files. If a task is already active on a feature branch, do not run the script blindly; inspect `git status`, the relevant `ACTIVE_TASK.md` and the feature branch first.
+
+After syncing, the AI reads `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, this document, the role onboarding and workspace records. Repository files do not appear in another chat magically: that chat must have GitHub access and must fetch/pull `origin/develop`.
+
+## Task Flow
+
+1. Confirm a clean/safely understood worktree and inspect all `workspaces/*/ACTIVE_TASK.md` files.
+2. Synchronize local `develop` with `origin/develop` using `scripts/sync_develop.sh`.
+3. Create a task branch from that exact commit, for example `feature/ground-station-fake-rover`.
+4. Open the role/shared `ACTIVE_TASK.md` record before editing common files.
+5. Implement, test and update status/worklog/handoff documentation.
+6. Fetch `origin` again before integration. Rebase or merge the latest `origin/develop` into the feature branch without rewriting another person's published work.
+7. Run all relevant checks. Commit and push the feature branch for review/backup.
+8. Merge through a pull request into `develop` when possible. If the team deliberately uses a local coordinator merge, the same review/test rules apply.
+9. Push `develop` to `origin/develop` and verify the local and remote commit IDs match.
+10. Record the integrated commit ID and actual tests in the workspace worklog.
+
+An AI must not claim a task is shared or finished while its required commits exist only locally. If network/authentication is unavailable, record `LOCAL_ONLY_NOT_SHARED` in `ACTIVE_TASK.md`/`HANDOFF.md` and give the exact branch/commit that still needs pushing.
+
+## Promotion to main
+
+`main` is not the daily integration branch. Only Oğuzhan or an explicitly named release coordinator promotes `develop` to `main`, normally through a pull request. A promotion requires:
+
+- `develop` is synchronized and the worktree is clean;
+- contract/schema/repository/profile/Compose checks pass;
+- all tests relevant to the release scope pass in the frozen Jammy/Humble environment;
+- Fake/Gazebo/Physical claims match evidence actually collected;
+- open blockers and TBDs are explicit in `PROJECT_STATUS.md`;
+- role/shared worklogs and handoffs identify the candidate commit;
+- no secret, local `.env`, generated build output or unreviewed binary is included.
+
+For rover releases, a static graph test alone is insufficient. The canonical simulation smoke and scenario-level acceptance required by that release must pass. Until the digital twin exists, `main` can contain a documentation/platform release but must not be described as a working rover release.
+
+Direct feature pushes to `main` are prohibited. A failed release candidate remains on `develop`, is fixed through a new feature branch and is never force-promoted.
+
+## GitHub Protection Target
+
+Repository administrators should protect `main` with:
+
+- pull requests required before merge;
+- the `Contract and repository checks / validate` status check required;
+- force pushes and deletions disabled;
+- conversation resolution required;
+- administrator bypass used only for repository recovery.
+
+`develop` should require the same CI check before merge while still allowing normal integration PRs. Protection settings are external GitHub state; their actual enabled/disabled status must be checked rather than inferred from this document.

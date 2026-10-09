@@ -40,6 +40,10 @@ Use mission states exactly: `created`, `accepted`, `running`, `completed`, `fail
 5. Replace Fake Rover with Linux Gazebo Gateway without modifying UI/business schemas.
 6. Record `EXP_GCS_###` results.
 
+## Git Delivery
+
+On a clean macOS/Remote-SSH session run `bash scripts/sync_develop.sh` before opening `feature/ground-station-*`. Fake Rover, backend and UI work is visible to other chats only after review/test, merge to `develop` and push to `origin/develop`. Zeynep's daily work never targets `main`; the release coordinator promotes an accepted full-system version later.
+
 ## Mandatory End-of-Task Record
 
 Before ending: update Ground Station `ACTIVE_TASK.md`, `STATUS.md`, append `WORKLOG.md`, and write `HANDOFF.md` for Gateway/AI needs. Record routes/topics/schemas touched, tests actually run, Fake/Gazebo/real mode, failures/TBDs and exact next step. Contract changes require shared coordination and synchronized ADR/docs/registry/schema/example/tests.

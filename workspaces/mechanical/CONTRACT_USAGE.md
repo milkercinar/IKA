@@ -16,3 +16,5 @@
 - Updated `config/mechanical/cad_handoff.yaml` and a handoff to Rover Core.
 
 Mechanical files never introduce ROS topic/frame aliases, guess missing product dimensions or claim simulated behavior from CAD alone. Rover Core owns Xacro/URDF, plugins/bridges and behavior; Mechanical owns source CAD and production geometry. Cross-boundary issues use `HANDOFF.md`.
+
+Repository-managed task records and revision manifests follow `docs/04_software/GIT_WORKFLOW.md`: start from `origin/develop`, work on `feature/mechanical-*`, then review/merge/push to `origin/develop` and record the integrated commit. Never push normal mechanical work directly to `main`.

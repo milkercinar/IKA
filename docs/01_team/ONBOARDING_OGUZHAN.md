@@ -51,6 +51,10 @@ Fake, Gazebo and physical implementations may replace drivers/adapters only. Top
 
 Do not choose sensor models, calibration, covariance, motor protocol/limits or electrical values without real data. Do not rename topics/frames, publish a second command path, drive motors outside safety, or expose DDS remotely.
 
+## Git Delivery
+
+On a clean new chat run `bash scripts/sync_develop.sh`, then create the Rover Core feature branch from updated `develop`. After tests and memory records, integrate/push the result to `origin/develop` so every teammate/AI can load it. As captain, Oğuzhan may promote `develop` to `main` only as a separate release after the declared integration/acceptance suite passes; normal Rover Core work never goes directly to `main`.
+
 ## Mandatory End-of-Task Record
 
 Before the AI chat ends: update `ACTIVE_TASK.md` checkpoint/result, `STATUS.md`, append `WORKLOG.md`, create/update `HANDOFF.md` for dependencies, and update `PROJECT_STATUS.md`/`DECISIONS.md` when cross-cutting. Record changed files, exact tests, host/container, unresolved TBDs and one concrete next step.

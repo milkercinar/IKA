@@ -44,9 +44,14 @@ rg -n "^(Status: ACTIVE|- Planlanan dosyalar:|- Ortak bileşen:)" workspaces/*/A
 
 - Her görev ayrı branch veya worktree üzerinde yürütülmelidir.
 - Branch adı teknik bölümü ve görevi ifade etmelidir: `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*` veya `feature/mechanical-*`.
-- Yeni feature geliştirmesi doğrudan `main` üzerinde yapılmaz; `develop` üzerinden entegrasyon ve review uygulanır.
+- Yeni görev temiz/güncel `origin/develop`tan açılır; `scripts/sync_develop.sh` dirty worktree'de çalışmayı reddeder.
+- Yeni feature geliştirmesi doğrudan `main` veya `develop` üzerinde yapılmaz. İlgili test ve hafıza kayıtları tamamlanınca feature branch review edilerek `develop`a merge edilir ve `origin/develop`a push edilir.
+- Yalnız yerel commit veya yalnız feature branch push'u ortak baseline değildir. Başka insanların/AI sohbetlerinin işi normal başlangıç akışında görmesi için commit `origin/develop` üzerinde bulunmalıdır.
+- `main` yalnız `develop`tan, atanmış release coordinator tarafından ve release-scope acceptance tamamlanınca güncellenir. Günlük çalışma, yarım entegrasyon, direct feature push ve force-push `main`e gitmez.
 - Ortak branch üzerinde birden fazla AI'nın doğrudan eşzamanlı değişiklik yapması engellenmelidir.
 - Entegrasyon öncesi ilgili alan testleri ve dokümantasyon kayıtları tamamlanmalıdır.
+
+Tam komut, hata ve release kriterleri için [GIT_WORKFLOW.md](GIT_WORKFLOW.md) canonical kaynaktır.
 
 ## Binary ve Üretilen Dosyalar
 

@@ -28,14 +28,16 @@ Tuna Çakar Hoca'nın advisor rolü proje dokümantasyonunda kayıtlıdır ve ay
 
 ## AI İçin Zorunlu Sıra
 
-1. [../AI_AGENT_GUIDE.md](../AI_AGENT_GUIDE.md) dosyasını oku.
-2. Görevin teknik bölümündeki `README.md`, `CONTRACT_USAGE.md`, `STATUS.md`, `ACTIVE_TASK.md` ve `HANDOFF.md` dosyalarını oku.
-3. Bütün teknik bölüm alanlarındaki `ACTIVE_TASK.md` dosyalarını çakışma için tara.
-4. Görev kaydını `ACTIVE` yap; insan görev sahibini ve planlanan dosyaları yaz.
-5. Her anlamlı kontrol noktasında mevcut durum ve sonraki adımı güncelle.
-6. Görev sonunda `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` ve proje genelini etkiliyorsa [../PROJECT_STATUS.md](../PROJECT_STATUS.md) dosyasını güncelle.
-7. Aktif görevi gerçek sonuca göre `DONE`, `BLOCKED`, `PAUSED` veya `IDLE` durumuna getir.
-8. Değişen dosyalar, çalıştırılan doğrulamalar, unresolved/TBD, exact next step ve handoff alıcısı kaydedilmeden sohbeti bitirme.
+1. Dirty/aktif işi koruyarak `git status` kontrol et; temiz yeni görevde `bash scripts/sync_develop.sh` çalıştır.
+2. [../AI_AGENT_GUIDE.md](../AI_AGENT_GUIDE.md) ve [GIT_WORKFLOW.md](../docs/04_software/GIT_WORKFLOW.md) dosyalarını oku.
+3. Görevin teknik bölümündeki `README.md`, `CONTRACT_USAGE.md`, `STATUS.md`, `ACTIVE_TASK.md` ve `HANDOFF.md` dosyalarını oku.
+4. Bütün teknik bölüm alanlarındaki `ACTIVE_TASK.md` dosyalarını çakışma için tara.
+5. Güncel `develop`tan feature branch aç; görev kaydını `ACTIVE` yap ve insan görev sahibi/planlanan dosyaları yaz.
+6. Her anlamlı kontrol noktasında mevcut durum ve sonraki adımı güncelle.
+7. Görev sonunda `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` ve proje genelini etkiliyorsa [../PROJECT_STATUS.md](../PROJECT_STATUS.md) dosyasını güncelle.
+8. Test/review sonrası feature'ı `develop`a entegre et, `origin/develop`a push et ve integrated commit'i kaydet; `main`e dokunma.
+9. Aktif görevi gerçek sonuca göre `DONE`, `BLOCKED`, `PAUSED` veya `IDLE` durumuna getir.
+10. Değişen dosyalar, doğrulamalar, unresolved/TBD, exact next step, handoff alıcısı ve paylaşım durumu kaydedilmeden sohbeti bitirme.
 
 Hızlı çakışma taraması:
 

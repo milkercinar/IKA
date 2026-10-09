@@ -16,7 +16,9 @@ The host and project runtime are deliberately different: Ubuntu 24.04.4 runs Doc
 
 ## Linux Workflow
 
-On Ubuntu 24.04.4 install Docker, VS Code and Dev Containers; clone the repository; copy the matching `compatibility/env/<person>.env.example` to the untracked root `.env`; run `bash compatibility/validate_runtime_env.sh .env`; then choose **Reopen in Container**. The Dev Container refuses a missing/mismatched identity tuple instead of silently selecting Oğuzhan. Root `.devcontainer/devcontainer.json` is the Rover Core simulation environment and maps the Linux X11 display socket for Gazebo/RViz; AI uses its role-specific config. GPU and physical device settings belong in a local override based on `docker/docker-compose.override.example.yml`; do not hardcode them in shared files.
+On Ubuntu 24.04.4 install Docker, VS Code and Dev Containers; clone the repository; run `bash scripts/sync_develop.sh` for a clean new task; copy the matching `compatibility/env/<person>.env.example` to the untracked root `.env`; run `bash compatibility/validate_runtime_env.sh .env`; then choose **Reopen in Container**. The Dev Container refuses a missing/mismatched identity tuple instead of silently selecting Oğuzhan. Root `.devcontainer/devcontainer.json` is the Rover Core simulation environment and maps the Linux X11 display socket for Gazebo/RViz; AI uses its role-specific config. GPU is declared optional and physical device/GPU runtime settings belong in a local override based on `docker/docker-compose.override.example.yml`; do not hardcode them in shared files.
+
+Git integration/release rules are canonical in [GIT_WORKFLOW.md](GIT_WORKFLOW.md): normal completed work must reach `origin/develop`; only an accepted release is promoted from `develop` to `main`.
 
 ## Zeynep / macOS Workflow
 

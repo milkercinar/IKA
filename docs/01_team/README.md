@@ -7,3 +7,5 @@
 - [ONBOARDING_MECHANICAL.md](ONBOARDING_MECHANICAL.md): Ahmet Bağcı-led mechanical team, Sümeyye's team boundary and BOM/CAD/Gazebo handoff rules.
 - [ONBOARDING_ADVISOR.md](ONBOARDING_ADVISOR.md): advisor review and decision-record rules.
 - [collaboration_and_progress_protocol.md](collaboration_and_progress_protocol.md): task/worklog protocol.
+
+Every role and its AI chat also follows [GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md): clean sessions load `origin/develop`, completed work reaches `origin/develop`, and only accepted releases move from `develop` to `main`.

@@ -21,4 +21,4 @@ Work in `rover_perception`; dataset definitions follow `docs/06_ai_perception/DA
 
 ## Memory Update
 
-Every task identifies İlker or Baran, then closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, dataset/model/config/metric evidence, unresolved TBD and one next step.
+Every task identifies İlker or Baran, then closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, dataset/model/config/metric evidence, unresolved TBD and one next step. The feature is not team-shared until tested, merged and pushed to `origin/develop`; record that commit and never target `main` for daily AI work.

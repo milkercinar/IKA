@@ -16,6 +16,8 @@ The project goal is to make every selected rover component represented in simula
 
 L1 may be used for early software learning, but it is not the canonical mechanical twin and must not drive fabrication. The canonical twin reaches L2 only after hardware selection and mechanical handoff.
 
+The single L1 envelope registry is `config/simulation/sandbox_dimensions.yaml`. Values copied into Nav2/Xacro/plugin syntax remain derived consumers and must be validated against that file. When the accepted BOM/CAD revision arrives, the team replaces the sandbox revision through an explicit impact review; it does not silently relabel generic dimensions as CAD or measured data.
+
 ## Component Representation
 
 | Physical component | Geometry/CAD responsibility | Simulation behavior responsibility |

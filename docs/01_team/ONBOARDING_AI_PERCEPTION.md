@@ -37,6 +37,10 @@ Do not use legacy `/ai/*` topics, publish MQTT directly from the model node, add
 
 Agents may call only approved high-level actions; no AI component commands motors or bypasses Nav2/safety. vLLM is serving infrastructure, not a model.
 
+## Git Delivery
+
+Each clean İlker/Baran AI session first runs `bash scripts/sync_develop.sh` and creates its own `feature/ai-*` branch. Name the actual human task owner. After benchmark/contract tests and workspace records, integrate/push to `origin/develop`; a local notebook/commit or remote feature branch alone is not shared baseline. AI work never promotes `main`.
+
 ## Mandatory End-of-Task Record
 
 Before ending: update AI `ACTIVE_TASK.md`, `STATUS.md`, append `WORKLOG.md`, and write `HANDOFF.md` when camera/Gateway/UI input is needed. Record task owner, dataset/model/config versions, metrics/tests actually run, artifacts, unresolved TBDs and next step. Cross-cutting contract changes also update ADR, canonical docs, registries, schemas/examples and tests.

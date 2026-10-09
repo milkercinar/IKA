@@ -1,5 +1,25 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-09 - develop Is the Shared AI Baseline; main Is Release-Only
+
+Status: Accepted
+
+Context:
+- Multiple people and AI chats work from separate local checkouts/sessions. Local commits and remote feature branches are not automatically loaded by another session.
+- The team needs one current integration baseline without turning `main` into a partially working assembly branch.
+
+Decision:
+- Every new task starts from synchronized `origin/develop` and runs on a role/task feature branch.
+- After relevant tests and workspace records pass, the feature is reviewed/merged into `develop` and `origin/develop` is pushed. Only then is the result considered shared with the whole team and future AI chats.
+- New clean sessions run `scripts/sync_develop.sh` before reading/implementing. The script refuses dirty worktrees and uses fast-forward-only pull.
+- `main` receives only an explicitly authorized promotion from `develop` after release-scope integration/acceptance. Direct feature work, partial integrations and force-pushes to `main` are prohibited.
+- GitHub branch protection is required operationally for `main` and recommended for `develop`; the external setting must be verified separately.
+
+Consequences:
+- `develop` may advance ahead of `main` while integration work continues.
+- Each worklog records the `origin/develop` integration commit; local-only work is marked `LOCAL_ONLY_NOT_SHARED`.
+- “Working main” means the claims for that release are backed by recorded tests. It does not imply physical rover readiness while hardware/digital-twin acceptance remains open.
+
 ## 2026-10-09 - Global ROS Topics and Humble Stale-Sensor Safety Boundary
 
 Status: Accepted
