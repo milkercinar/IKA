@@ -1,5 +1,9 @@
 # Field Test Plan
 
+Status: BLOCKED_UNTIL_PHYSICAL_HARDWARE_AND_ELECTRICAL_OWNER
+
+2026-10-07 itibarıyla fiziksel rover donanımı yoktur ve elektrik/elektronik sorumlusu atanmamıştır. Aşağıdaki sıra gelecekteki kabul akışıdır; şu anda yapılmış veya çalıştırılabilir testler değildir.
+
 ## Güvenlik Önceliği
 
 Saha testlerinde düşük hız, açık acil durdurma yöntemi ve güvenli çevre şartları sağlanmalıdır.
@@ -8,7 +12,7 @@ Saha testlerinde düşük hız, açık acil durdurma yöntemi ve güvenli çevre
 
 1. Sabit platform güç testi.
 2. Motor düşük hız bench testi.
-3. Manuel sürüş testi.
+3. Manuel sürüş testi: yetkili teleop kaynağı `/cmd_vel_teleop` -> `twist_mux` -> velocity smoother -> Collision Monitor -> final `/cmd_vel` güvenlik zincirinden geçmelidir.
 4. Sensör veri kaydı.
 5. Localization testi.
 6. Basit waypoint testi.
@@ -24,4 +28,8 @@ Saha testlerinde düşük hız, açık acil durdurma yöntemi ve güvenli çevre
 - Rover çevresi güvenli mi?
 - Operatör ve gözlemci rolleri belli mi?
 - Log kaydı açık mı?
+- Kullanılan exact BOM, CAD ve as-built revizyonları kaydedildi mi?
+- Elektrik/elektronik sorumlusu test planını ve enerji verme kontrol listesini onayladı mı?
+- Manuel ve otonom komutların aynı final safety chain'den geçtiği doğrulandı mı?
 
+Yazılımsal stop fiziksel E-stop'un yerine geçmez. Motor sürücünün private output/protocol adı, exact sürücü seçilene kadar TBD kalır ve public ROS contract'a eklenmez.

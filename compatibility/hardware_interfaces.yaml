@@ -1,7 +1,9 @@
-version: "0.1"
-status: boundary_frozen_hardware_details_TBD
+version: "0.2"
+status: no_physical_hardware_selected_or_available_details_TBD
+inventory_date: "2026-10-07"
 compute:
-  target: jetson_orin_nano
+  target_class: nvidia_jetson_family
+  model: TBD
   jetpack: TBD
 sensors:
   lidar: {count: 1, class: 4D_or_3D_pointcloud_lidar, model: TBD, transport: TBD}
@@ -19,6 +21,8 @@ power:
   regulated_rails: TBD
   estop: physical_motor_power_cut_required_design_TBD
 rules:
+  - Candidate, selected, ordered, received and verified are distinct states.
+  - Exact models are frozen only through config/hardware/bom.yaml and cross-discipline review.
   - Never guess pinouts, voltages, current limits, covariance or calibration.
   - Physical drivers adapt to the canonical ROS 2 interface.
-
+  - Power and safety selections require the future electrical/electronics owner.

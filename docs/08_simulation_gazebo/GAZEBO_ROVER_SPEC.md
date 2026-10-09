@@ -4,13 +4,15 @@ Status: Architecture Freeze v0.1.
 
 There is one digital twin: the `rover_description` Xacro consumed by `rover_simulation` and physical bringup. No personal rover forks become authoritative.
 
+The canonical mechanical twin is derived from the selected BOM and Ahmet Bağcı's reviewed CAD handoff. Before selection, generic models are sandbox-only and must be labeled as such. Fidelity levels and hardware correlation follow [DIGITAL_TWIN_FIDELITY_PLAN.md](DIGITAL_TWIN_FIDELITY_PLAN.md).
+
 ## Platform
 
 ROS 2 Humble on Jammy, Gazebo Fortress, CycloneDDS and ros_gz bridge. Use `use_sim_time=true`; one `/clock` per ROS domain.
 
 ## Required Model
 
-- Tracked base with `base_link`; simplified collision geometry is acceptable.
+- Tracked base with `base_link`; first functional simulation may use a simulation-only skid-steer/diff-drive approximation. Exact tracked-contact physics is added only when required by acceptance evidence.
 - One 4D/3D LiDAR -> `lidar_link`.
 - IMU -> `imu_link`.
 - GNSS -> `gnss_link`.
@@ -18,7 +20,11 @@ ROS 2 Humble on Jammy, Gazebo Fortress, CycloneDDS and ros_gz bridge. Use `use_s
 - One front RGB camera -> `camera_front_link` and optical frame.
 - No surround/360/top camera in current model.
 
-Mass, inertia, track geometry, friction, sensor rates/noise/FOV/resolution and physical sensor transforms are TBD until measured or selected. Simulation assumptions must be labeled as simulation-only parameters.
+Mass, inertia, track geometry, friction, sensor rates/noise/FOV/resolution and physical sensor transforms are TBD until selected, supplied by CAD/datasheet and later measured. Simulation assumptions must identify whether their source is placeholder, datasheet, CAD estimate or measurement.
+
+## CAD and Behavior Import
+
+Mechanical owns native CAD/production drawings. Rover Core owns Xacro/URDF conversion, link/frame origins, simplified collision assets and Gazebo behavior. Each selected part maps to a BOM ID, CAD occurrence, Xacro link or non-geometric component record and a plugin/adapter/fault model where applicable. High-detail visual meshes are never assumed to be stable collision meshes.
 
 ## Required Outputs
 
@@ -26,9 +32,8 @@ The simulator adapter publishes the same names/types/frames as physical drivers,
 
 ## Minimum Acceptance
 
-Model spawns; TF tree is connected; one clock; each core sensor publishes with valid frame/time; velocity path is watchdog-protected; basic obstacle world supports repeatable navigate-and-report scenario.
+Model spawns; TF tree is connected; one clock; each core sensor publishes with valid frame/time; the Nav2/teleop command chain passes through selection/smoothing/collision monitoring before canonical `/cmd_vel`; vehicle watchdog is active; basic obstacle world supports repeatable navigate-and-report scenario. Acceptance records BOM/CAD/simulation revision and fidelity level.
 
 ## Package Ownership
 
 Description/Xacro is centralized in `rover_description`; worlds/plugins in `rover_simulation`; integrated launches in `rover_bringup`. Experimental personal assets remain outside the canonical package until reviewed.
-

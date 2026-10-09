@@ -52,7 +52,10 @@ Future vision: Drone Dock ve otonom drone. Beach cleaner, robot arm ve mine dete
 - `interfaces/examples/`: Gateway JSON örnekleri.
 - `interfaces/schemas/` + `interfaces/tests/`: executable Gateway contract and validation.
 - `config/calibration/`: calibration dosya adları ve TBD şablonları.
+- `config/hardware/`, `config/mechanical/`: exact BOM and revisioned CAD handoff state; currently no hardware selected/available.
 - `workspaces/`: alan bazlı görev/durum/devir hafızası.
 - `docs/99_archive/`: pre-freeze içerik koruması; canonical değildir.
 
 Her kişi `compatibility/env/<kisi>.env.example` dosyasını ignored `.env` olarak kopyalar; genel `.env.example` boş kimliklerle yalnız seçim şablonudur. Gerçek `.env`, anahtar ve tokenlar commit edilmez.
+
+Mechanical Lead Ahmet Bağcı'dır; Sümeyye onun ekibinde çalışır. Canonical physical/digital flow: exact hardware selection/BOM -> Ahmet's CAD/production package -> Oğuzhan's Xacro/Gazebo behavior import -> as-built measurement correlation. CAD appearance alone is not simulated behavior.

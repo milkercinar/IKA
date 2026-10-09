@@ -8,12 +8,39 @@
 - Kaynak alan: Architecture Freeze / development environment
 - Hedef alan: Rover Core; Oğuzhan
 - Koordinatör: Oğuzhan veya açıkça atanacak entegrasyon koordinatörü
-- Interface/sürüm: Architecture Freeze v0.1; Interface/Schema 1.0.0
-- Teslim edilen çıktı: Ubuntu 24.04.4 host + Jammy/Humble/Fortress container files, exact registries and package skeletons
-- İstenen eylem: Copy/validate `compatibility/env/oguzhan.env.example` as `.env`; target container image build; package build; minimum Fortress spawn + `/clock` + TF + canonical sensor-topic smoke test
-- Doğrulama: Host Jazzy scaffold build geçmişte geçti ancak target doğrulaması değildir
-- Kabul ölçütü: Host/container versions recorded; build/spawn/clock/TF/topics pass inside Humble container; result logged under Rover Core and Shared worklogs
-- Sonraki adım: Rover Core opens a feature task and runs the target-container test
+- Interface/sürüm: Architecture Freeze v0.1; ROS contract 1.1.0; MQTT schema 1.0.0
+- Teslim edilen çıktı: Ubuntu 24.04.4 host + Jammy/Humble/Fortress container files, exact registries, package skeletons and target image
+- Tamamlanan kısım: Host Jazzy leak fixed by hard-pinning Compose `ROS_DISTRO=humble`; `ika-dev-sim` built; all ten package skeletons built inside Humble; Fortress 6.18.0 headless empty world passed
+- İstenen eylem: Implement minimum canonical rover launch/model, then verify spawn + `/clock` + exclusive TF ownership + canonical sensor topics using `SIMULATION_SMOKE_TEST.md`
+- Doğrulama: Target image/package/headless server evidence recorded on 2026-10-07; no rover launch exists yet
+- Kabul ölçütü: Canonical model spawn/clock/TF/sensor topics pass inside Humble container and result is logged under Rover Core and Shared worklogs; command authority is a separate handoff below
+- Sonraki adım: Rover Core opens a feature task for minimum kinematic digital twin; this handoff closes only after launch-level acceptance
+
+### 2026-10-07 - Nav2 Command Authority Acceptance
+
+- Status: OPEN
+- Kaynak alan: ROS contract 1.1 / command safety chain
+- Hedef alan: Rover Core; Oğuzhan
+- Koordinatör: Oğuzhan Elmas
+- Interface/sürüm: ROS contract 1.1.0; MQTT schema unchanged at 1.0.0
+- Teslim edilen çıktı: Canonical custom Humble launch, simulation-only control config and runtime publisher checker
+- İstenen eylem: Run the canonical navigation stack with valid map/TF/scan prerequisites; exercise normal and recovery behavior plus authorized teleop
+- Doğrulama: Package build, required launch-argument resolution and live ROS publisher graph passed in target Humble image; graph observed the exact four-stage publishers and one final `/cmd_vel` owner. Normal navigation/recovery/teleop behavior has not run because canonical rover/map/TF/scan launch is not implemented
+- Kabul ölçütü: `check_velocity_authority.py --full-chain` passes; `/cmd_vel` has exactly one publisher (`collision_monitor`); spin/backup cannot bypass the chain
+- Sonraki adım: Complete minimum digital twin prerequisites, then execute `CONTROL_CHAIN_ACCEPTANCE.md`
+
+### 2026-10-07 - Hardware Requirements/BOM -> Mechanical CAD
+
+- Status: BLOCKED_WAITING_INPUT
+- Kaynak alan: Rover Core / hardware selection
+- Hedef alan: Mechanical; Ahmet Bağcı and assigned team
+- Koordinatör: Oğuzhan Elmas
+- Interface/sürüm: Hardware BOM revision TBD; REP-103/frame contract frozen
+- Teslim edilen çıktı: Selection and CAD-handoff process/templates only; no selected parts yet
+- İstenen eylem: Freeze exact BOM after cross-review, hand component evidence to Ahmet, then receive canonical CAD/mesh/production package
+- Doğrulama: Documentation and structured config parse passed; no hardware/CAD/fabrication exists
+- Kabul ölçütü: Exact accepted BOM and per-component input package recorded; Ahmet opens mechanical task and acknowledges revision
+- Sonraki adım: Oğuzhan defines H0 requirements and candidate matrix; electrical owner must review power/safety before H3 freeze
 
 ## Kapanan Teslimler
 

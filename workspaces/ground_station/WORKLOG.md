@@ -1,5 +1,15 @@
 # Worklog - Ground Station
 
+## 2026-10-07 - Hardware-independent Ground Station migration boundary refreshed
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır; cross-cutting documentation task
+- Görev: `MECH-DIGITAL-TWIN-003`
+- Yapılanlar: Zeynep'in Fake Rover'ının ROS sensor taklidi değil Gateway/MQTT contract provider olduğu; aynı `RoverTransport` ve schemas ile Fake -> Gazebo -> Physical geçişi; required local-map pose and gated WGS84; Python Gateway boundary clarified in onboarding/contract/status records.
+- Doğrulama: 9 valid and 2 expected-invalid schemas and repository checks passed. No Zeynep implementation or broker/backend/UI end-to-end test was performed or attributed.
+- Sonuç: DONE for documentation boundary.
+- Sonraki adım: Zeynep opens native macOS backend + separate Fake Rover implementation task without introducing new topic/schema names.
+
 ## 2026-10-02 - Ground Station and Fake Rover parity guide added
 
 - İnsan sorumlu: Zeynep Çakır

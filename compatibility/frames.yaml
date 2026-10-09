@@ -17,13 +17,27 @@ tree:
   camera_front_link:
     child: camera_front_optical_frame
 ownership:
-  map_to_odom: slam_or_localization
-  odom_to_base_link: state_estimator_or_odometry
+  map_to_odom:
+    mapping_and_slam_localization_modes: slam_toolbox
+    outdoor_gnss_global_mode: robot_localization_global_filter
+    rule: exactly_one_mode_specific_publisher_may_be_active
+  odom_to_base_link:
+    all_modes: robot_localization_local_ekf
+    rule: wheel_or_sim_odometry_is_input_not_a_second_tf_publisher
   sensor_static_transforms: robot_state_publisher_from_urdf
+mode_rules:
+  mapping:
+    map_to_odom: slam_toolbox
+    gnss_role: record_telemetry_and_optional_georeference_not_tf_owner
+  slam_localization:
+    map_to_odom: slam_toolbox
+    gnss_role: record_telemetry_and_validation_not_tf_owner
+  outdoor_gnss_global:
+    map_to_odom: robot_localization_global_filter
+    slam_toolbox_tf_publish: false
 physical_transforms: TBD_measure_from_hardware_or_CAD
 forbidden_current_frames:
   - camera_left_link
   - camera_right_link
   - camera_rear_link
   - camera_top_link
-

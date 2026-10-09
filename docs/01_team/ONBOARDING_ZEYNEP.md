@@ -23,6 +23,8 @@ The UI/backend never imports ROS messages and never talks to DDS. It publishes/s
 
 Backend parses the common v1 envelope and validates JSON Schema before use. UI receives one internal view model independent of source. It may display `runtime_mode`, but behavior/routes/components do not branch on fake/gazebo/real.
 
+Local `map` pose is the required v1 continuous state. WGS84 stays disabled until GNSS/RTK hardware, fix-quality thresholds and georeference policy are accepted; keep local/global stores explicit and never interpret one as the other.
+
 ## Fake Rover Rule
 
 Fake Rover is a separate Gateway-boundary emulator. It consumes the exact command topics and publishes the exact telemetry/perception/mission schemas. When integration changes to Gazebo or physical rover, only provider process/config/broker endpoint changes; frontend/backend contract and UI code do not.

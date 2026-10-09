@@ -16,7 +16,7 @@ The host and project runtime are deliberately different: Ubuntu 24.04.4 runs Doc
 
 ## Linux Workflow
 
-On Ubuntu 24.04.4 install Docker, VS Code and Dev Containers; clone the repository; copy the matching `compatibility/env/<person>.env.example` to the untracked root `.env`; run `bash compatibility/validate_runtime_env.sh .env`; then choose **Reopen in Container**. The Dev Container refuses a missing/mismatched identity tuple instead of silently selecting Oğuzhan. The default devcontainer is ROS base. X11/GPU settings belong in a local override based on `docker/docker-compose.override.example.yml`; do not hardcode devices in shared files.
+On Ubuntu 24.04.4 install Docker, VS Code and Dev Containers; clone the repository; copy the matching `compatibility/env/<person>.env.example` to the untracked root `.env`; run `bash compatibility/validate_runtime_env.sh .env`; then choose **Reopen in Container**. The Dev Container refuses a missing/mismatched identity tuple instead of silently selecting Oğuzhan. Root `.devcontainer/devcontainer.json` is the Rover Core simulation environment and maps the Linux X11 display socket for Gazebo/RViz; AI uses its role-specific config. GPU and physical device settings belong in a local override based on `docker/docker-compose.override.example.yml`; do not hardcode them in shared files.
 
 ## Zeynep / macOS Workflow
 
@@ -41,3 +41,7 @@ DDS remains inside rover/dev LAN/container network. Do not expose ROS 2 to publi
 ## Jetson
 
 Laptop AI container and Jetson deployment image are different products. Jetson is ARM64 and must use an NVIDIA base matching the board's finalized JetPack/CUDA/TensorRT. Until that image is known, `Dockerfile.jetson` remains a documented placeholder.
+
+## Last Target Validation
+
+On 2026-10-07 the amd64 `ika-dev-sim` Jammy/Humble image built successfully, all ten ROS package skeletons built inside it, required ROS packages resolved, and Fortress 6.18.0 completed a headless empty-world run. Canonical rover spawn/TF/sensor verification remains pending because those implementations are still skeletons. See `compatibility/versions.yaml` and the shared handoff/status records.

@@ -13,6 +13,9 @@ build/
 # Logs
 *.log
 logs/
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
 
 # Local environment
 .env
@@ -30,3 +33,4 @@ docker/docker-compose.override.yml
 *.db
 *.sqlite
 *.sqlite3
+*.bag.active

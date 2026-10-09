@@ -1,9 +1,32 @@
-# Sümeyye — Mechanical Design & Module Integration Onboarding
+# Ahmet Bağcı Mechanical Team — Onboarding
 
-Read root context/status, System Architecture, Gazebo Rover Spec, `compatibility/frames.yaml`, `hardware_interfaces.yaml`, sensor layout and mechanical integration docs.
+Lead: Ahmet Bağcı. Team member: Sümeyye. Future members are added by the project team and named in each task.
 
-Current responsibility is the core rover: measured chassis geometry/mass, sensor and electronics mounts, cable routes, collision envelope, serviceability and weight distribution. Current mounts cover one LiDAR, one front RGB camera, IMU, GNSS/RTK and encoder/vehicle hardware. Archived modules are not current work.
+## Mandatory Read Order
 
-Mechanical work supplies Oğuzhan with measured transform proposals, units, CAD revision, mass/inertia evidence and mesh export revision. It does not invent or rename TF frames. Physical transforms remain TBD until measured and reviewed; simulation-only values are labeled.
+Read `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, System Architecture, `HARDWARE_SELECTION_AND_BOM.md`, `HARDWARE_TO_CAD_HANDOFF.md`, Gazebo Rover Spec, Digital Twin Fidelity Plan, `compatibility/frames.yaml`, `config/hardware/bom.yaml`, `config/mechanical/cad_handoff.yaml`, then `workspaces/mechanical/` records.
 
-Before work, coordinate through `_shared/ACTIVE_TASK.md` when touching common description/mesh files. At completion append `_shared/WORKLOG.md` or the agreed owner workspace, update relevant status, and create a handoff to Rover Core containing CAD/source revision, measurements, validation, unresolved issues and next step.
+## Boundary and Sequence
+
+No physical project hardware is currently available. Oğuzhan first coordinates candidate review and an accepted exact BOM. Ahmet receives the revisioned datasheet/CAD/keep-out package, leads a manufacturable canonical rover assembly and organizes mechanical fabrication. Sümeyye works under Ahmet on assigned CAD, mount, mesh or production tasks.
+
+After BOM freeze, Mechanical and Rover Core work in parallel through explicit revisions:
+
+1. Ahmet's team produces native CAD, STEP/drawings, mass-property evidence, mounts and production outputs.
+2. Oğuzhan imports reviewed exports into Xacro/URDF and Gazebo, and implements behavior plugins/adapters.
+3. Handoff failures return to the owning team; nobody silently fixes the other team's authoritative source.
+4. As-built measurements later update both CAD and the digital twin.
+
+## Contract Use
+
+- Coordinate convention is REP-103: +X forward, +Y left, +Z up.
+- Mechanical proposes measured mount transforms but does not rename TF frames.
+- One LiDAR, one front RGB camera, IMU, GNSS/RTK and encoder/vehicle hardware are current scope.
+- CAD appearance is not behavior simulation; every component also needs a Rover Core plugin/adapter/fault model.
+- Raw detailed mesh and simplified collision mesh are separate deliverables.
+- Every dimension/mass/inertia identifies datasheet, CAD-estimate, measured or simulation-only source.
+- Beach cleaner, robot arm, mine detector, 360/top camera and Drone Dock are not in the current CAD baseline.
+
+## Mandatory End-of-Task Record
+
+Open/update `workspaces/mechanical/ACTIVE_TASK.md`. At completion update `STATUS.md`, append `WORKLOG.md`, and create a `HANDOFF.md` entry with BOM revision, native CAD revision, exports, units, coordinate origin, mass-property source, validation, open issues and exact recipient/next step. Cross-cutting changes update project status/decision records.

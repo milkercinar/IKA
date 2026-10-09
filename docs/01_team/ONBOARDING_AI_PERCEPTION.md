@@ -12,6 +12,7 @@ Read root AI/project files, System Architecture, canonical Interface v1, `AI_ARC
 - İlker profile: domain 42, `ika_ilker`, `ika-dev-ilker`.
 - Baran profile: domain 43, `ika_baran`, `ika-dev-baran`.
 - Laptop RTX results are desktop baselines only; Jetson ARM64/JetPack results are measured separately.
+- No camera or Jetson hardware is currently selected/available. AI supplies workload, resolution/FOV/interface and benchmark requirements to H0-H2 hardware review; it does not name a product as selected without the BOM decision.
 
 İlker copies `compatibility/env/ilker.env.example`; Baran copies `compatibility/env/baran.env.example` to root `.env`. Each runs `bash compatibility/validate_runtime_env.sh .env` before Compose/Dev Container work. Never accept an automatically selected Oğuzhan or shared integration profile.
 

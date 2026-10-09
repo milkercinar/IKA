@@ -1,0 +1,44 @@
+# SIMULATION-ONLY SANDBOX PARAMETERS.
+# These dimensions, timeouts and priorities are not physical rover measurements,
+# calibration, safety certification or final tuning. Replace only after accepted
+# BOM + CAD/as-built + controlled tests, and record the change through an ADR.
+
+twist_mux:
+  ros__parameters:
+    use_sim_time: true
+    topics:
+      navigation:
+        topic: /cmd_vel_nav
+        timeout: 0.5
+        priority: 10
+      authorized_local_teleop:
+        topic: /cmd_vel_teleop
+        timeout: 0.5
+        priority: 100
+
+collision_monitor:
+  ros__parameters:
+    use_sim_time: true
+    base_frame_id: base_link
+    odom_frame_id: odom
+    cmd_vel_in_topic: /cmd_vel_smoothed
+    cmd_vel_out_topic: /cmd_vel
+    transform_tolerance: 0.2
+    source_timeout: 1.0
+    base_shift_correction: true
+    stop_pub_timeout: 1.0
+    polygons: [SandboxStop]
+    SandboxStop:
+      type: polygon
+      # Generic sandbox envelope only; not accepted CAD/as-built geometry.
+      points: [0.50, 0.35, 0.50, -0.35, -0.50, -0.35, -0.50, 0.35]
+      action_type: stop
+      max_points: 3
+      visualize: true
+      polygon_pub_topic: collision_monitor/sandbox_stop
+      enabled: true
+    observation_sources: [scan]
+    scan:
+      type: scan
+      topic: /sensors/lidar/scan
+      enabled: true

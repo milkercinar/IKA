@@ -1,0 +1,23 @@
+schema_version: "1.0"
+status: awaiting_hardware_selection
+mechanical_lead: Ahmet Bağcı
+mechanical_team:
+  - Sümeyye
+bom_revision: TBD
+cad_revision: TBD
+coordinate_convention: ROS_REP_103_X_forward_Y_left_Z_up
+source_cad:
+  tool: TBD
+  native_file: TBD
+  step_export: TBD
+exports:
+  visual_mesh_revision: TBD
+  collision_mesh_revision: TBD
+  units: meter
+mass_properties:
+  source: TBD
+  total_mass_kg: TBD
+  center_of_mass: TBD
+as_built_revision: TBD
+handoff_owner: Ahmet Bağcı
+receiving_owner: Oğuzhan Elmas

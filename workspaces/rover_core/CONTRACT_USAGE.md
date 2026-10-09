@@ -12,17 +12,21 @@
 | Component | Consumes | Produces / owns |
 | --- | --- | --- |
 | sensor adapter | vendor/plugin data | canonical `/sensors/*` topics and sensor frames |
-| localization | IMU, GNSS, wheel odometry, LiDAR as selected | `/localization/pose`, `/localization/odometry`, assigned TF |
-| mapping | LiDAR/localization | `/mapping/map` and/or `/mapping/points` per selected stack |
-| navigation | map, localization, Nav2 action goal | `/cmd_vel`, `/navigation/status` |
-| vehicle safety | `/cmd_vel`, E-stop/watchdog state | actuator adapter, `/vehicle/status`, `/vehicle/battery` |
+| localization | IMU, GNSS, wheel odometry, LiDAR as selected | `/localization/pose`, `/localization/odometry`; local EKF owns `odom -> base_link` |
+| mapping | `/sensors/lidar/scan`, localization | core `/mapping/map`; SLAM modes own `map -> odom`; optional `/mapping/points` |
+| navigation | map, localization, Nav2 action goal | controller and behavior servers produce only `/cmd_vel_nav`; status adapter produces `/navigation/status` |
+| local teleop | authorized operator input | `/cmd_vel_teleop`; never final `/cmd_vel` |
+| command safety chain | Nav2/teleop candidates | mux -> selected -> smoother -> Collision Monitor -> final `/cmd_vel` |
+| vehicle safety | final `/cmd_vel`, watchdog and hardware E-stop state | private actuator adapter, `/vehicle/status`, `/vehicle/battery` |
 | Gateway ROS side | canonical ROS state/actions | exact MQTT v1 translation |
 
 Fake/Gazebo/physical source selection occurs below these logical interfaces. No environment-specific topic/frame alias is allowed.
 
 ## Validation
 
-Check exact type, frame, QoS, one TF publisher, timestamp, `use_sim_time` in Gazebo, identity tuple and Gateway schema. Run schema test whenever Gateway payloads change.
+Check exact type, frame, QoS, one TF publisher, timestamp, `use_sim_time` in Gazebo, identity tuple and Gateway schema. Start Humble navigation through the project safe launch, not upstream `navigation_launch.py`; runtime acceptance must observe only `collision_monitor` on final `/cmd_vel`. Run schema test whenever Gateway payloads change.
+
+For hardware/digital-twin tasks also check accepted BOM, Ahmet CAD handoff revision, Xacro/simulation revision and evidence source for mass/inertia/sensor parameters. Generic simulation values remain `simulation-only`.
 
 ## Memory Update
 

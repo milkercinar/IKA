@@ -9,7 +9,8 @@ Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 3. Canonical uppercase Interface v1, TF convention and ROS 2 interface contract.
 4. `compatibility/versions.yaml`, `host_profiles.yaml`, `runtime_profiles.yaml`, `frames.yaml`, `topic_contract.yaml`, `qos_profiles.yaml`, `hardware_interfaces.yaml`.
 5. `docs/08_simulation_gazebo/GAZEBO_ROVER_SPEC.md`.
-6. `workspaces/rover_core/README.md`, `CONTRACT_USAGE.md`, `STATUS.md`, `ACTIVE_TASK.md`, `HANDOFF.md`.
+6. `docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md`, `HARDWARE_TO_CAD_HANDOFF.md` and Digital Twin Fidelity Plan.
+7. `workspaces/rover_core/README.md`, `CONTRACT_USAGE.md`, `STATUS.md`, `ACTIVE_TASK.md`, `HANDOFF.md`; for CAD interaction also read `workspaces/mechanical/HANDOFF.md`.
 
 ## Environment
 
@@ -23,13 +24,14 @@ Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 - `rover_description`, `rover_simulation`, `rover_bringup`, `rover_localization`, `rover_navigation`, `rover_vehicle`.
 - ROS side of `rover_gateway`; MQTT/schema changes remain shared-contract work.
 - Physical driver adapters and safe hardware bring-up.
+- Mission/system requirements, hardware candidate evidence and exact BOM coordination before Ahmet's CAD handoff.
 
 ## Contract Use
 
 - Sensor/Gazebo/physical adapters publish the exact topics/types/frames in `compatibility/topic_contract.yaml`.
-- Localization consumes LiDAR/IMU/GNSS/wheel odometry and owns only the transforms assigned in `frames.yaml`.
-- Nav2 owns long-running navigation actions and publishes only canonical `/cmd_vel` (`geometry_msgs/msg/Twist`) into the vehicle safety boundary.
-- Vehicle layer consumes `/cmd_vel`, enforces watchdog/limits/E-stop state, and publishes exact vehicle status/battery messages.
+- Local EKF owns `odom -> base_link`; SLAM Toolbox owns `map -> odom` only in mapping/SLAM-localization modes. Future GNSS-global mode is mutually exclusive.
+- Nav2 `controller_server` and `behavior_server` publish only `/cmd_vel_nav`; authorized teleop publishes `/cmd_vel_teleop`; mux -> smoother -> Collision Monitor alone produces final `/cmd_vel`. Start navigation through `rover_navigation/launch/safe_navigation.launch.py`, never Humble's upstream navigation launch directly.
+- Vehicle layer consumes final `/cmd_vel`, enforces watchdog/selected-hardware limits, and publishes exact vehicle status/battery messages. Physical E-stop remains separate.
 - Gateway translates Nav2/action/status and ROS telemetry to `compatibility/mqtt_contract.yaml`; it does not invent a second schema.
 
 Fake, Gazebo and physical implementations may replace drivers/adapters only. Topic, type, frame, QoS and Gateway semantics remain identical.
@@ -37,11 +39,12 @@ Fake, Gazebo and physical implementations may replace drivers/adapters only. Top
 ## First Implementation Tasks
 
 1. Copy `compatibility/env/oguzhan.env.example` to `.env` and run `bash compatibility/validate_runtime_env.sh .env`.
-2. Build the Humble container; record host and container versions separately.
-3. Create minimal canonical Xacro and connected TF tree with physical transforms marked TBD.
-4. Spawn one Fortress rover; validate `/clock`, TF and every current sensor contract.
-5. Add localization/Nav2/vehicle adapters without aliases.
-6. Run `EXP_SLAM_###` and `EXP_NAV_###` using the canonical scenario.
+2. Check `PROJECT_STATUS.md` and Rover Core `STATUS.md`: the Humble/Fortress sim image and ten package scaffolds passed on 2026-10-07. Rebuild only after relevant Docker/dependency changes; do not repeat work just because a new chat starts.
+3. Write H0 mission/hardware requirements and exact candidate matrix; do not claim any component available.
+4. Use a clearly simulation-only skid-steer sandbox for toolchain/TF/control learning while H1-H3 selection proceeds.
+5. After BOM freeze, hand exact component package to Ahmet; import reviewed CAD revision into canonical Xacro and component behavior adapters.
+6. Validate `/clock`, exclusive TF ownership, 2D SLAM Toolbox map and sensors with the simulation smoke test; validate Nav2/teleop safety separately with `ros2 run rover_navigation check_velocity_authority.py --full-chain` while the canonical stack is running.
+7. Run `EXP_SLAM_###` and `EXP_NAV_###`; correlate later against as-built hardware.
 
 ## Forbidden
 

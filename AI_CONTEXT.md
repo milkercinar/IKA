@@ -9,6 +9,7 @@ Bu dosya proje açıldığında okunacak kısa ve authoritative bağlamdır. Ayr
 - Amaç: hazardous/difficult area exploration, mapping ve AI-assisted situational awareness.
 - Birincil teslim: fiziksel rover. Donanım/sponsorluk başarısızlığında aynı interface'lerle simulation-based contingency.
 - Canonical demo: Ground Station harita hedefi -> Gateway -> Nav2 -> otonom sürüş/haritalama -> perception observation -> rapor/telemetri.
+- Physical state (2026-10-07): no rover hardware is selected, purchased or available. Candidate, ordered, received and verified are distinct states.
 
 ## Freeze v0.1 — ADR Olmadan Değişmez
 
@@ -49,8 +50,20 @@ Not current core: Drone Dock (future vision), autonomous drone (future), 360/mul
 | Mustafa İlker Çınar | AI / Perception | `workspaces/ai_perception/` |
 | Baran Azabağaoğlu | AI / Perception | `workspaces/ai_perception/` |
 | Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` |
-| Sümeyye | Mechanical Design & Module Integration | docs / coordinated shared work |
+| Ahmet Bağcı | Mechanical Lead; CAD, fabrication and as-built ownership | `workspaces/mechanical/` |
+| Sümeyye | Mechanical Design & Module Integration under Ahmet | `workspaces/mechanical/` |
 | Tuna Çakar | Advisor | review |
+
+## Hardware -> CAD -> Digital Twin Workflow
+
+1. Oğuzhan coordinates requirements, exact candidate evidence and cross-team hardware review.
+2. Accepted manufacturer/part-number BOM revision and datasheet/CAD package are handed to Ahmet.
+3. Ahmet leads canonical manufacturable CAD; Sümeyye and future mechanical members work under him.
+4. Oğuzhan imports reviewed CAD exports into Xacro/URDF/Gazebo and adds per-component plugins/adapters/fault models.
+5. Mechanical fabrication and software/simulation proceed in parallel after BOM freeze, exchanging revisioned handoffs.
+6. Received/as-built measurements update BOM, CAD and the digital twin; CAD appearance alone is never claimed as real behavior.
+
+Electrical/electronics owner is currently unassigned and will be recruited. Battery, BMS, fuse, wire, E-stop and power selections cannot be safety-frozen before that review.
 
 ## Canonical Package Boundaries
 
@@ -66,6 +79,7 @@ Canonical topic registry is `compatibility/topic_contract.yaml`. Key names:
 
 ```text
 /sensors/lidar/points
+/sensors/lidar/scan
 /sensors/imu/data
 /sensors/gnss/fix
 /sensors/odometry/wheel
@@ -75,6 +89,10 @@ Canonical topic registry is `compatibility/topic_contract.yaml`. Key names:
 /localization/odometry
 /mapping/map
 /mapping/points
+/cmd_vel_nav
+/cmd_vel_teleop
+/cmd_vel_selected
+/cmd_vel_smoothed
 /cmd_vel
 /navigation/status
 /vehicle/status
@@ -83,7 +101,7 @@ Canonical topic registry is `compatibility/topic_contract.yaml`. Key names:
 /perception/scene_report
 ```
 
-`/mapping/map` versus `/mapping/points` availability depends on selected SLAM stack (TBD); meaning and frame must not silently change.
+Core map is SLAM Toolbox 2D `/mapping/map`; `/mapping/points` is optional 3D output. ROS contract `1.1.0` requires Nav2 `controller_server` and `behavior_server` -> `/cmd_vel_nav`, teleop -> `/cmd_vel_teleop`, then mux -> `/cmd_vel_selected` -> smoother -> `/cmd_vel_smoothed` -> Collision Monitor -> final `/cmd_vel`. Only Collision Monitor publishes final `/cmd_vel`; do not include Humble's upstream navigation launch directly. MQTT payload schemas remain `1.0.0`.
 
 ## Gateway Contract
 
@@ -124,4 +142,4 @@ Canonical docs:
 
 ## Current TBDs
 
-LiDAR/camera/GNSS/IMU exact models; motor driver/encoder protocol; JetPack release; camera intrinsics/extrinsics; SLAM stack and 2D/3D primary output; DB/map/video choices; network broker/auth deployment; electrical owner and safety values. Mark TBD—never invent.
+All physical hardware models and ownership/receipt state; mission size/load/runtime targets; motor driver/encoder protocol; JetPack release; camera intrinsics/extrinsics; scan projection and optional 3D-map stack; DB/map/video choices; network broker/auth deployment; electrical owner and safety values; budget/suppliers/lead times. Mark TBD—never invent.

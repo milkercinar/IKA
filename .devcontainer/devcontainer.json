@@ -1,13 +1,20 @@
 {
-  "name": "İKA ROS 2 Humble",
+  "name": "İKA Rover Core / Humble Fortress",
   "build": {
     "context": "..",
-    "dockerfile": "../docker/Dockerfile.ros"
+    "dockerfile": "../docker/Dockerfile.sim"
   },
   "workspaceFolder": "/workspace/IKA",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/IKA,type=bind",
   "initializeCommand": "bash compatibility/validate_runtime_env.sh .env",
-  "runArgs": ["--env-file", "${localWorkspaceFolder}/.env"],
+  "runArgs": [
+    "--env-file",
+    "${localWorkspaceFolder}/.env",
+    "--env",
+    "DISPLAY=${localEnv:DISPLAY}",
+    "--mount",
+    "type=bind,source=/tmp/.X11-unix,target=/tmp/.X11-unix"
+  ],
   "containerEnv": {
     "ROS_DISTRO": "humble",
     "RMW_IMPLEMENTATION": "rmw_cyclonedds_cpp",
@@ -22,5 +29,5 @@
       ]
     }
   },
-  "remoteUser": "root"
+  "remoteUser": "ika"
 }

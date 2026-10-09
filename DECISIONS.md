@@ -1,5 +1,123 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-07 - Humble Nav2 Command Authority and ROS Contract 1.1
+
+Status: Accepted
+
+Context:
+- Humble's upstream `nav2_bringup/navigation_launch.py` remaps the controller to `/cmd_vel_nav`, but recovery behaviors can publish directly to `/cmd_vel`; its default Velocity Smoother also outputs `/cmd_vel`.
+- This violates the accepted rule that Collision Monitor is the single final `/cmd_vel` publisher, even though normal controller driving appears correct.
+
+Decision:
+- ROS command contract is `1.1.0`; MQTT payload schema remains independently versioned at `1.0.0` because no wire payload changed.
+- Both Nav2 `controller_server` and `behavior_server` publish autonomous candidates only on `/cmd_vel_nav`.
+- The canonical path is `/cmd_vel_nav|/cmd_vel_teleop -> twist_mux -> /cmd_vel_selected -> Velocity Smoother -> /cmd_vel_smoothed -> Collision Monitor -> /cmd_vel`.
+- `rover_navigation/launch/safe_navigation.launch.py` is the canonical Humble launch; upstream navigation launch is not directly included.
+- Runtime acceptance requires exactly one final `/cmd_vel` publisher named `collision_monitor`.
+- Current Collision Monitor geometry/timing is explicitly simulation-only; physical values require accepted CAD/as-built and controlled safety review.
+
+Consequences:
+- Recovery actions cannot bypass mux, smoothing or collision monitoring.
+- Smoke and control-chain acceptance are separate tests; passing spawn/clock/TF/sensors does not prove velocity authority.
+- Physical E-stop and vehicle watchdog remain separate layers and are not certified by this software test.
+
+## 2026-10-07 - No Physical Hardware Baseline and Mechanical Leadership
+
+Status: Accepted
+
+Context:
+- Önceki inventory belgesi şasi, motor, battery, Jetson ve LiDAR'ı yanlış biçimde available gösteriyordu.
+- Kullanıcı fiziksel proje donanımının henüz bulunmadığını ve electrical/electronics owner'ın daha sonra atanacağını bildirdi.
+- Ahmet Bağcı mechanical bölüm lideri olarak atanmış; Sümeyye onun ekibinde çalışacaktır.
+
+Decision:
+- 2026-10-07 baseline'ında seçilmiş, satın alınmış veya elde bulunan fiziksel rover hardware yoktur.
+- Candidate, selected, ordered, received and verified states ayrı tutulur; yalnız exact model ve fiziksel receipt doğrulaması “available” olabilir.
+- Ahmet Bağcı Mechanical Lead ve canonical CAD/fabrication/as-built owner'dır. Sümeyye ve kurulacak mechanical team Ahmet altında çalışır.
+- Mechanical için `workspaces/mechanical/` aktif teknik çalışma alanıdır.
+- Electrical/electronics owner TBD'dir; power and safety selections bu owner review olmadan safety-frozen olamaz.
+
+Consequences:
+- Hardware facts `config/hardware/bom.yaml` ve hardware docs ile izlenir; AI model/değer/ownership uydurmaz.
+- Eski standalone-Sümeyye/no-mechanical-workspace kararı bu rol için superseded olmuştur.
+- Physical integration ve field test, actual hardware ve electrical safety ownership oluşana kadar blocked/TBD kalır.
+
+## 2026-10-07 - Hardware Selection -> CAD -> Gazebo -> As-Built Digital Twin
+
+Status: Accepted
+
+Context:
+- Rover, seçilecek gerçek component envelopes/constraints etrafında tasarlanmalıdır.
+- CAD görünümü sensör, motor, network veya güç davranışını kendi başına simüle etmez.
+- Mekanik üretim ile software/simulation çalışmasının kontrollü paralel ilerlemesi isteniyor.
+
+Decision:
+- Süreç H0 requirements -> H1 candidates -> H2 cross-review -> H3 exact BOM freeze -> H4 Ahmet'e CAD handoff -> H5 receipt verification kapılarıyla yürür.
+- Ahmet'in native CAD'i mechanical source of truth; Oğuzhan'ın `rover_description` Xacro/URDF ve `rover_simulation` plugin/adapter'ları simulation source of truth'tür.
+- Hardware freeze sonrasında Mechanical fabrication ve Rover Core digital-twin work paralel ilerler; revisioned handoff'larda birleşir.
+- Her selected component geometry + behavior representation taşır. Interface parity zorunlu; physical fidelity datasheet/CAD/measurement evidence ile level bazında ifade edilir.
+- Generic skid-steer/diff-drive sandbox allowed but explicitly simulation-only; fabrication veya real-fidelity claim için canonical değildir.
+
+Consequences:
+- BOM, CAD, Xacro, simulation and as-built revisions experiment records içinde izlenir.
+- Component substitution silent yapılamaz; mechanical, electrical, software, calibration, cost and lead-time impact review gerekir.
+- Real hardware geldiğinde measurements modeli correlate eder; simulation safety certification değildir.
+
+## 2026-10-07 - TF Ownership and Core 2D Navigation Map
+
+Status: Accepted
+
+Context:
+- `map -> odom` için SLAM ve GNSS-global filters aynı anda publisher olabilir; TF edge başına tek publisher gerekir.
+- Nav2 core success path için stable 2D occupancy map gerekir; 4D/3D LiDAR raw point cloud korunmalıdır.
+
+Decision:
+- `mapping` and `slam_localization` modes: SLAM Toolbox alone publishes `map -> odom`.
+- All integrated modes: local `robot_localization` EKF alone publishes `odom -> base_link`; wheel/sim odometry is input-only for TF.
+- Future `outdoor_gnss_global` mode: global filter may publish `map -> odom` only with SLAM Toolbox TF disabled.
+- Core mapping is 2D SLAM Toolbox `/mapping/map`; raw `/sensors/lidar/points` remains canonical and `/sensors/lidar/scan` is derived/native core SLAM input. `/mapping/points` is optional 3D output.
+
+Consequences:
+- Launch/smoke tests check exactly one publisher for each TF edge.
+- Exact point-cloud projection parameters remain TBD until LiDAR/mount selection.
+- GNSS can be recorded/telemetried in SLAM mode without becoming a competing TF owner.
+
+## 2026-10-07 - Manual/Autonomous Command and Safety Chain
+
+Status: Accepted
+
+Context:
+- Field bring-up requires manual drive, while direct competing `/cmd_vel` publishers are unsafe.
+- Final software velocity must pass selection, limits and collision checking before vehicle adaptation.
+
+Decision:
+- Nav2 publishes `/cmd_vel_nav`; authorized local teleop publishes `/cmd_vel_teleop`.
+- `twist_mux` alone selects to `/cmd_vel_selected`; Nav2 Velocity Smoother outputs `/cmd_vel_smoothed`; Nav2 Collision Monitor alone outputs final `/cmd_vel`.
+- `rover_vehicle` consumes final `/cmd_vel`, enforces watchdog/selected-hardware limits and calls a private motor/MCU adapter.
+- Physical E-stop is a separate non-ROS power-safety path.
+
+Consequences:
+- Nav2, teleop, agent and Ground Station cannot bypass the chain.
+- Motor-driver output type/protocol remains TBD until exact hardware selection; no invented shared message is added.
+- Collision Monitor is additional software protection, not safety certification or physical E-stop replacement.
+
+## 2026-10-07 - Gateway v1 Language and Pose Policy
+
+Status: Accepted
+
+Context:
+- Gateway language and local-versus-WGS84 publish behavior were ambiguous.
+- Gateway transports bounded mission/state/detection data, not raw point clouds or video.
+
+Decision:
+- Gateway v1 baseline is Python 3.10 `rclpy` + `paho-mqtt` + JSON Schema validation in an `ament_python` package.
+- Continuous pose is `local_map`/`map` whenever localization is active.
+- WGS84 support remains schema-reserved but disabled until GNSS/RTK hardware, fix-quality and georeference policy are accepted. It never silently replaces or mixes with local coordinates.
+
+Consequences:
+- Ground Station can implement local maps now without waiting for GNSS hardware.
+- A later language rewrite must pass parity/contract tests and keeps the wire schema unchanged.
+
 ## 2026-10-02 - Linux Host Ubuntu 24.04.4 LTS, Humble Runtime Jammy Container
 
 Status: Accepted
@@ -92,7 +210,7 @@ Consequences:
 
 ## 2026-09-28 - Workspaces Teknik Bölümlere Göre Ayrılacak
 
-Status: Accepted
+Status: Superseded in part by 2026-10-07 mechanical workspace decision; software-area structure remains accepted.
 
 Context:
 - Kişi başına klasör yaklaşımı, aynı teknik bölümde birlikte çalışan İlker ve Baran için gereksiz ayrım oluşturuyordu.
@@ -102,13 +220,13 @@ Decision:
 - Aktif çalışma klasörleri `rover_core`, `ai_perception` ve `ground_station` olacak.
 - Oğuzhan `rover_core`, İlker + Baran ortak `ai_perception`, Zeynep `ground_station` bölümünde ilerleyecek.
 - `_shared` ve `_unassigned` koordinasyon alanları korunacak.
-- Sümeyye ve Tuna Çakar Hoca için şimdilik ayrı workspace oluşturulmayacak; rolleri kalıcı proje dokümantasyonunda kalacak.
+- Bu kaydın ilk halinde Sümeyye ve Tuna Çakar Hoca için ayrı workspace öngörülmemişti. 2026-10-07 kararıyla Ahmet Bağcı liderliğindeki mekanik alan için `workspaces/mechanical/` açılmış ve Sümeyye bu ekibe bağlanmıştır; advisor ayrı implementation workspace kullanmaz.
 - Gazebo/ROS2 runtime profilleri eşzamanlı oturum izolasyonu için gerektiğinde kişi bazında kalabilir.
 
 Consequences:
 - Teknik alanın durumu tek yerde izlenecek.
 - İlker ve Baran aynı AI günlüğü ve handoff alanını paylaşacak; her görevde gerçek görev sahibi ayrıca yazılacak.
-- Önceki kişi bazlı workspace kararı bu kararla değiştirilmiştir.
+- Önceki kişi bazlı workspace kararı bu kararla değiştirilmiştir; mekanik alanla ilgili kısmı 2026-10-07 kararı tarafından ayrıca değiştirilmiştir.
 
 ## 2026-09-28 - Kişi Bazlı Çalışma Alanları ve Zorunlu AI Günlüğü
 

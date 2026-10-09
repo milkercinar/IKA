@@ -11,10 +11,22 @@ Ground Station mission
 -> MQTT command
 -> Rover Gateway
 -> ROS2 navigation goal
--> Nav2
+-> Nav2 controller or recovery behavior
 -> path planning / control
--> vehicle command
+-> /cmd_vel_nav
+-> twist_mux (Nav2 vs authorized local teleop)
+-> velocity smoother
+-> collision monitor
+-> final /cmd_vel -> rover_vehicle
 ```
+
+Humble integration uses `rover_navigation/launch/safe_navigation.launch.py`
+with an explicit project-owned `params_file`; upstream example dimensions and
+limits are never silently treated as rover tuning.
+The upstream `nav2_bringup/navigation_launch.py` is not used directly because
+its behavior-server and default smoother remaps can bypass the frozen command
+chain. Runtime acceptance checks exact publisher ownership on every command
+stage and exactly one publisher on final `/cmd_vel`.
 
 ## MVP
 
@@ -22,6 +34,7 @@ Ground Station mission
 - Görev iptali.
 - Görev durumu yayınlama.
 - Basit obstacle avoidance.
+- Local manual teleop with priority/lock policy and the same safety chain.
 
 ## Sonraki Aşama
 
@@ -29,4 +42,3 @@ Ground Station mission
 - Alan tarama.
 - Dinamik engel davranışı.
 - Görev yeniden planlama.
-

@@ -13,12 +13,14 @@ Gazebo projenin ortak simülasyon ve test ortamıdır.
 ## Geliştirme Sırası
 
 ```text
-Fake data -> Gazebo -> recorded/bench test -> gerçek rover
+Fake data -> simulation-only sandbox -> BOM/CAD-matched Gazebo -> recorded/bench test -> gerçek rover -> correlated twin
 ```
 
 ## Kritik Prensip
 
 Gazebo Rover ve Physical Rover aynı canonical ROS 2 topic/frame/type contract'ını sağlamak ZORUNDADIR. Ground Station tarafında Fake/Gazebo/Physical provider'lar aynı MQTT/schema contract'ını verir; yalnız adapter/provider implementation değişir.
+
+Exact physical geometry follows Ahmet Bağcı's reviewed CAD handoff after hardware BOM freeze. CAD geometry and behavioral simulation are separate deliverables; each selected component needs an appropriate plugin/adapter/fault model and evidence source. Generic values remain simulation-only.
 
 ## Çalışma Modeli
 

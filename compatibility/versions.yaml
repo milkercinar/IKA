@@ -1,5 +1,9 @@
 architecture_freeze: "0.1"
 status: frozen_unless_adr
+interfaces:
+  ros_contract_version: "1.1.0"
+  mqtt_contract_version: "1.0.0"
+  note: ROS command-authority semantics changed without changing MQTT payload schemas.
 host:
   operating_system: ubuntu
   release: "24.04.4 LTS"
@@ -31,3 +35,19 @@ jetson:
   cuda: TBD
   tensorrt: TBD
   note: Do not reuse the generic laptop AI image as the Jetson deployment image.
+validation:
+  date: "2026-10-09"
+  target_image: ika-dev-sim
+  target_image_build: passed
+  observed_ros_distribution: humble
+  observed_python: "3.10.12"
+  observed_gazebo_sim: "6.18.0 (Fortress major line)"
+  ros_package_scaffold_build: "10 packages passed in target container"
+  rover_navigation_safe_launch_build: passed
+  ros_command_authority_graph_test: passed
+  final_cmd_vel_publishers_observed: [collision_monitor]
+  rover_core_x11_socket_visibility: passed
+  headless_empty_world: passed
+  canonical_rover_spawn_tf_sensor_test: pending
+  full_nav_recovery_teleop_scenario: pending_canonical_map_tf_scan
+  note: Observed patch versions are validation evidence, not a new frozen patch-level pin. Graph authority is not physical safety certification.

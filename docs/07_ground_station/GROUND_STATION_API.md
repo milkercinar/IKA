@@ -22,6 +22,12 @@ Recommended REST shape (route names may be frozen when implementation starts): c
 
 The UI explicitly chooses local map or WGS84 mode. Local values are x/y metres in `map`; global values are latitude/longitude degrees. Conversion requires a defined georeference and must not be implicit.
 
+Gateway v1 continuously publishes `local_map` pose whenever localization is active. WGS84 telemetry/commands are schema-reserved but remain disabled until exact GNSS/RTK hardware, fix-quality thresholds and map georeference policy are accepted. If later enabled, Ground Station keeps separate local/global state keyed by `coordinate_system`; it never treats alternating coordinate systems as the same numeric pose.
+
+## Gateway Implementation Baseline
+
+The rover-side Gateway v1 is Python 3.10 using `rclpy`, `paho-mqtt` and `jsonschema`. It bridges bounded state, mission and detection events only. Point clouds and video do not pass through MQTT. A later language rewrite must pass the same contract/parity tests and does not rename schemas.
+
 ## Fake Rover
 
 `rover_mock` is a separate Gateway-boundary emulator. It publishes the exact MQTT schemas and accepts the same commands as the Gateway. Provider selection changes only configuration/process, never UI/backend schemas. Exact state, dedupe, stale and migration behavior is defined in [FAKE_ROVER_ARCHITECTURE.md](FAKE_ROVER_ARCHITECTURE.md).

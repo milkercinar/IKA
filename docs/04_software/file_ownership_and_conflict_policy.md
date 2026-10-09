@@ -9,7 +9,7 @@ Amaç, herkesin kendi alanında hızlı ilerlemesini sağlarken ortak interface 
 | Otonomi, ROS2, Gazebo ana entegrasyonu, sürücüler | `workspaces/rover_core/` | Oğuzhan |
 | AI/perception çalışmaları | `workspaces/ai_perception/` | İlker + Baran; görev sahibi her işte yazılır |
 | Ground Station, backend, IoT | `workspaces/ground_station/` | Zeynep |
-| Mekanik, CAD, mount, modül mekanik arayüzü | Şimdilik ayrı workspace yok | Sümeyye |
+| Mekanik, CAD, mount, üretim ve as-built kaydı | `workspaces/mechanical/` | Ahmet Bağcı (Mechanical Lead); Sümeyye Ahmet'in ekibinde |
 | Akademik inceleme ve geri bildirim | Şimdilik ayrı workspace yok | Tuna Çakar Hoca |
 | Sahibi netleşmemiş işler | `workspaces/_unassigned/` | TBD |
 | Koordineli uçtan uca entegrasyon | `workspaces/_shared/` | Oturum için atanacak tek koordinatör |
@@ -20,7 +20,8 @@ Aşağıdaki alanlar bölüm klasörü değildir ve değişiklikleri koordinasyo
 
 - `interfaces/`
 - `docs/10_interfaces_protocols/`
-- Gelecekteki ortak `simulation/`, `ros2_ws/`, `ground_station/` ve `ai/` ürün klasörleri.
+- Ortak `ros2_ws/`, `ground_station/` ve `ai/` ürün klasörleri.
+- Kabul edilmiş BOM, canonical CAD handoff, URDF/Xacro ve Gazebo model dosyaları.
 - Kök proje durumu ve karar dosyaları.
 
 Bu dosyalarda kalıcı değişiklik yapmadan önce bütün `workspaces/*/ACTIVE_TASK.md` dosyaları kontrol edilir. Aynı dosya veya aynı sözleşme başka bir `ACTIVE` görevde listelenmişse ikinci bölüm doğrudan düzenleme yapmaz; kendi alanında öneri hazırlar ve `HANDOFF.md` kaydı açar.
@@ -39,13 +40,14 @@ rg -n "^(Status: ACTIVE|- Planlanan dosyalar:|- Ortak bileşen:)" workspaces/*/A
 - Başka bölümün `STATUS.md`, `WORKLOG.md` veya `ACTIVE_TASK.md` dosyası sessizce değiştirilmez; yapılan koordinasyon açıkça yazılır.
 - `sources/` mevcutsa dış referans alanıdır; görev açıkça gerektirmedikçe değiştirilmez.
 
-## Git Kullanılmaya Başlandığında
+## Git Kullanımı
 
 - Her görev ayrı branch veya worktree üzerinde yürütülmelidir.
-- Branch adı teknik bölümü ve görevi ifade etmelidir; kesin adlandırma standardı repo kurulduğunda kararlaştırılacaktır.
+- Branch adı teknik bölümü ve görevi ifade etmelidir: `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*` veya `feature/mechanical-*`.
+- Yeni feature geliştirmesi doğrudan `main` üzerinde yapılmaz; `develop` üzerinden entegrasyon ve review uygulanır.
 - Ortak branch üzerinde birden fazla AI'nın doğrudan eşzamanlı değişiklik yapması engellenmelidir.
 - Entegrasyon öncesi ilgili alan testleri ve dokümantasyon kayıtları tamamlanmalıdır.
 
 ## Binary ve Üretilen Dosyalar
 
-CAD, mesh, model ağırlığı ve benzeri binary dosyalarda satır bazlı birleştirme mümkün değildir. Bu dosyalarda tek aktif sahip olmalı; kaynak sürüm, dışa aktarılan format ve tarih `WORKLOG.md` içinde kayıtlı olmalıdır. Log, build, rosbag, model ağırlığı ve veri seti çıktıları kaynak kontrolüne alınmadan önce saklama politikası ayrıca kararlaştırılmalıdır.
+CAD, mesh, model ağırlığı ve benzeri binary dosyalarda satır bazlı birleştirme mümkün değildir. Canonical mekanik kaynak için tek aktif sahip Ahmet Bağcı veya onun açıkça atadığı ekip üyesidir; kaynak sürüm, dışa aktarılan format, BOM revizyonu ve tarih `workspaces/mechanical/WORKLOG.md` içinde kayıtlı olmalıdır. Oğuzhan'ın ekibi CAD geometrisini doğrudan değiştirmez; simülasyon için gerekli sadeleştirme/mesh dönüşümlerini ayrı türetilmiş dosya olarak ve kaynak revizyonunu belirterek yapar. Log, build, rosbag, model ağırlığı ve veri seti çıktıları kaynak kontrolüne alınmadan önce saklama politikası ayrıca kararlaştırılmalıdır.

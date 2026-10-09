@@ -14,7 +14,7 @@ Bu dosya, ekip üyelerinin aynı ağda, aynı makinede veya aynı MQTT altyapıs
 
 Bu değerler proje içi rezervasyondur. Değişiklik gerekiyorsa tek bir kişi kendi başına değiştirmez; karar kaydı ve bu tablo birlikte güncellenir.
 
-Sümeyye ve Tuna Çakar Hoca'nın varsayılan simülasyon profili yoktur. Yeni profil gerektiğinde domain değeri rastgele seçilmez; karar kaydıyla bu tabloya eklenir.
+Ahmet Bağcı, Sümeyye ve Tuna Çakar Hoca'nın varsayılan simülasyon profili yoktur. Mekanik ekip canonical CAD/BOM ve üretim kayıtlarını `workspaces/mechanical/` altında yönetir; Gazebo import ve davranış doğrulaması Oğuzhan'ın Rover Core alanına açık handoff ile geçer. Bir mekanik ekip üyesinin doğrudan ROS/Gazebo profiline ihtiyacı doğarsa domain değeri rastgele seçilmez; ADR ve bu tablo birlikte güncellenir.
 
 ## İzolasyon Katmanları
 

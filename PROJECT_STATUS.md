@@ -1,10 +1,10 @@
 # Project Status
 
-Son güncelleme: 2026-10-02
+Son güncelleme: 2026-10-09
 
 ## Durum
 
-Architecture Freeze v0.1 ve canonical interface v1 dokümante edildi. Docker/devcontainer, compatibility ve ROS 2 package skeleton'ları oluşturuldu. On iskelet paket host ROS Jazzy altında geçici colcon scaffold build'i geçti; hedef Humble container/Gazebo ve hardware testi henüz çalıştırılmadı.
+Architecture Freeze v0.1, ROS contract 1.1.0 ve MQTT schema 1.0.0 dokümante edildi. 2026-10-09 itibarıyla fiziksel rover donanımı yoktur. Ahmet Bağcı Mechanical Lead, Sümeyye onun mekanik ekibindedir; hardware-selection -> BOM -> CAD -> Gazebo -> as-built correlation süreci tanımlandı. Jammy/Humble/Fortress sim image build, hedef konteynerde 10 paket scaffold build, headless empty-world ve canonical ROS velocity publisher graph testleri geçti; canonical rover spawn/TF/sensor, full navigation/recovery/teleop, CAD ve fiziksel hardware testleri henüz çalıştırılmadı.
 
 ## Frozen / Tamamlanan Tasarım
 
@@ -12,23 +12,30 @@ Architecture Freeze v0.1 ve canonical interface v1 dokümante edildi. Docker/dev
 - Linux host standardı Ubuntu 24.04.4 LTS amd64; Humble runtime Jammy container olarak ayrıldı.
 - Tek rover digital twin ve Fake/Gazebo/Physical contract parity.
 - Rover içi ROS 2; dış sınır Gateway MQTT/API/WebSocket; video WebRTC/RTSP.
-- Canonical TF/topic/MQTT/schema sözleşmeleri.
+- Canonical TF/topic contracts; ROS contract 1.1.0 and independently versioned MQTT payload schema 1.0.0.
 - `/cmd_vel`, navigation status and vehicle status message types exact; MQTT QoS/retain/stale rules machine-readable.
 - Eight executable JSON Schemas, nine valid examples and two negative contract cases validated.
 - Role-specific onboarding + `CONTRACT_USAGE.md` files and mandatory end-of-session memory loop.
 - Separate, ROS-independent Fake Rover provider architecture designed for no-change Gazebo/physical migration.
 - Per-person environment templates and fail-fast runtime tuple validation; no implicit default person/profile.
+- No-hardware baseline, exact BOM selection gates, Ahmet-owned CAD handoff and mechanical workspace.
+- Mode-specific TF ownership, core SLAM Toolbox 2D map and raw 4D/3D point-cloud preservation.
+- Custom Humble launch enforcing Nav2 controller+behaviors/local-teleop -> mux -> smoother -> Collision Monitor -> final `/cmd_vel`; live graph confirms Collision Monitor is the only final publisher.
+- Python/rclpy Gateway v1 baseline with required local-map pose and WGS84 activation gate.
 - Tek LiDAR + IMU + GNSS + odometry + front RGB camera current sensor seti.
 - macOS Ground Station ve Tailscale/Remote SSH entegrasyon yolu.
 - AI safety boundary ve dataset/experiment standardı.
 - RGB–LiDAR fusion optional advanced olarak ayrıldı.
+- `ika-dev-sim` target image build; Humble package resolution; ten-package target colcon scaffold build; Fortress 6.18.0 headless empty-world smoke test.
+- Rover Core X11 display/socket path, simulation/control acceptance split and CI-enforced ROS command-authority contract.
 
 ## Şimdi Başlatılabilir İlk İşler
 
-1. Oğuzhan: `rover_description` Xacro iskeleti, base frames, minimal Fortress spawn ve sensor stubs.
-2. Zeynep: single `RoverTransport` + separate `rover_mock` process with native macOS backend/frontend.
-3. İlker/Baran: dataset v0.1 standardı, offline pretrained detection baseline ve `/perception/detections` adapter tasarımı.
-4. Ortak: first broker-backed end-to-end Fake Rover mission test; schemas are already executable and validated.
+1. Oğuzhan: hardware/mission requirements and candidate matrix; in parallel implement the canonical simulation-only kinematic rover launch, `/clock`, TF and sensor-topic smoke test in the already-built Humble/Fortress image.
+2. Ahmet/Sümeyye: mechanical team formation; wait for accepted exact BOM package, then open canonical CAD architecture task.
+3. Zeynep: single `RoverTransport` + separate `rover_mock` process with native macOS backend/frontend.
+4. İlker/Baran: dataset v0.1 standardı, offline pretrained detection baseline ve `/perception/detections` adapter tasarımı.
+5. Ortak: first broker-backed end-to-end Fake Rover mission test; schemas are executable and validated.
 
 Her kişi başlamadan önce kendi `compatibility/env/<kisi>.env.example` dosyasını `.env` yapıp runtime profile validator'ını çalıştırır.
 
@@ -38,11 +45,13 @@ Her 1–2 haftada canonical hazardous-area reconnaissance senaryosu test edilir:
 
 ## Blockers / TBD
 
-- Exact LiDAR, RGB camera, GNSS/RTK, IMU, motor driver ve encoder modelleri.
+- Mission payload/dimensions/speed/runtime/environment/budget and term dates.
+- All physical hardware selections: chassis, motors/encoders/drivers, battery/power/safety, compute, LiDAR, RGB camera, GNSS/RTK, IMU and network.
+- Electrical/electronics owner and power/E-stop safety design.
 - Jetson board image/JetPack/CUDA/TensorRT matrisi.
-- SLAM stack ve primary 2D/3D map output.
+- Exact point-cloud-to-scan projection and optional 3D mapping stack.
 - WebRTC vs RTSP; SQLite vs PostgreSQL; MapLibre vs Leaflet.
-- Power, E-stop, limits, network security/auth ve broker deployment.
+- Motor protocol/limits, network security/auth and broker deployment.
 - Gerçek calibration ölçümleri.
 
 Bu değerler gelmeden model/driver/calibration sayıları uydurulmaz.

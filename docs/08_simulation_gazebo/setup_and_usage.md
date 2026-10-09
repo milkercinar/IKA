@@ -23,42 +23,44 @@ Hostta Docker/VS Code çalışır; bütün Humble/Fortress komutları Jammy cont
 
 ## Hedef Simülasyon Yapısı
 
-Kod tabanı başladığında aşağıdaki sorumluluk ayrımı hedeflenir; adlar nihai paket adları değildir:
+Canonical sorumluluk ayrımı mevcut ROS 2 package yapısıdır:
 
 ```text
-simulation/
-  description/       Rover gövdesi, link/joint, sensör mount tanımları
-  meshes/            Onaylı görsel ve çarpışma mesh'leri
-  worlds/            Ortak test dünyaları
-  sensors/           Gazebo sensör plugin ve bridge ayarları
-  bringup/           Tek giriş noktalı launch dosyaları
-  scenarios/         Tekrarlanabilir görev ve hata senaryoları
-  config/            Kişisel ve ortak profil ayarları
-  tests/             Otomatik smoke ve entegrasyon testleri
+ros2_ws/src/
+  rover_description/   Xacro/URDF, reviewed visual/collision assets and TF mounts
+  rover_simulation/    Fortress worlds, plugins, bridges, scenarios and sim tests
+  rover_bringup/       Integrated launch and parameter composition
+  rover_localization/  Local/global mode-specific estimation
+  rover_navigation/    SLAM Toolbox, Nav2, teleop/safety command chain
+  rover_vehicle/       Watchdog and sim/physical actuator adapter boundary
 ```
 
-Kişisel prototipler doğrudan bu ortak alanda başlamaz; önce sorumlu kişinin `workspaces/` alanında geliştirilir ve entegrasyon için teslim edilir.
+Mechanical native CAD is not stored as an informal simulation fork. Ahmet's accepted CAD/BOM handoff is imported into the single `rover_description`; behavior stays in `rover_simulation`. Personal experiments do not become authoritative without review.
 
 ## İlk Kurulum Akışı
 
-1. Onaylı Ubuntu, ROS2 ve Gazebo sürümlerini kur.
-2. Repo içinde belirtilen bağımlılık kurulum yöntemini uygula; bu yöntem henüz TBD'dir.
-3. ROS2 çalışma alanını oluştur ve bağımlılıkları çöz.
-4. Simülasyon paketlerini build et.
+1. `compatibility/env/oguzhan.env.example` dosyasını root `.env` olarak kopyala ve validator'ı çalıştır.
+2. Ubuntu 24.04.4 host üzerinde `docker/Dockerfile.sim` / `sim` Compose profile ile Jammy-Humble-Fortress image'ını build et.
+3. Container içinde rosdep/colcon ile ROS 2 çalışma alanı bağımlılıklarını doğrula ve paketleri build et.
+4. Build/test kaydında host ve container sürümlerini ayrı yaz.
 5. Boş bir dünya ile Gazebo'nun görsel veya headless çalıştığını doğrula.
 6. Rover modelini spawn et; link, joint ve collision uyarılarını incele.
 7. `/clock`, TF ve en az bir simüle sensör akışını doğrula.
 8. Sonucu ilgili kişinin `WORKLOG.md` dosyasına kaydet.
 
-Sürüm kararı tamamlanana kadar aşağıdaki komutlar yalnızca kalıptır; köşeli yer tutucular gerçek değerlerle değiştirilmeden çalıştırılmamalıdır:
+Frozen sürümler uygulanır. Canonical Gazebo rover spawn launch hâlâ TBD'dir; bu yüzden aşağıdaki komutta `<TBD_ROVER_LAUNCH>` bilinçli bir yer tutucudur:
 
 ```bash
 source /opt/ros/humble/setup.bash
 cd /workspace/IKA/ros2_ws
 colcon build --symlink-install
 source install/setup.bash
-ros2 launch rover_bringup <TBD_LAUNCH>.launch.py profile:=<PROFILE>
+ros2 launch rover_bringup <TBD_ROVER_LAUNCH>.launch.py profile:=<PROFILE>
 ```
+
+Nav2/control katmanı eklendiğinde Humble'ın upstream navigation launch'ı yerine
+`ros2 launch rover_navigation safe_navigation.launch.py` kullanılır. Gazebo
+spawn/sensor smoke testi ile control-chain acceptance ayrı kaydedilir.
 
 ## Günlük Kullanım Akışı
 

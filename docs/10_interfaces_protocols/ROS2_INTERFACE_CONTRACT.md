@@ -1,5 +1,7 @@
 # ROS 2 Interface Contract
 
+ROS contract version: **1.1.0**. MQTT payload schema version remains **1.0.0**.
+
 The authoritative names and types are in [ROVER_COMMUNICATION_INTERFACE_V1.md](ROVER_COMMUNICATION_INTERFACE_V1.md) and machine-readable [topic_contract.yaml](../../compatibility/topic_contract.yaml).
 
 Rules:
@@ -8,8 +10,15 @@ Rules:
 - Services: bounded request/response such as save-map or fault reset.
 - Actions: navigation and other long-running goals.
 - Nav2 actions are preferred over invented navigation topics.
-- `/cmd_vel` is exactly `geometry_msgs/msg/Twist`; `/navigation/status` is `action_msgs/msg/GoalStatusArray`; `/vehicle/status` is `diagnostic_msgs/msg/DiagnosticArray` in v1.
+- `/cmd_vel_nav`, `/cmd_vel_teleop`, `/cmd_vel_selected`, `/cmd_vel_smoothed` and final `/cmd_vel` are exactly `geometry_msgs/msg/Twist` in Humble v1.
+- Nav2 `controller_server` and `behavior_server` both publish autonomous candidate commands only on `/cmd_vel_nav`; recovery behaviors may not publish final `/cmd_vel`.
+- `twist_mux` is the only `/cmd_vel_selected` publisher; Nav2 Velocity Smoother consumes that topic and alone produces `/cmd_vel_smoothed`; Nav2 Collision Monitor consumes it and is the only software publisher of final `/cmd_vel` consumed by `rover_vehicle`.
+- The canonical Humble path is `rover_navigation/launch/safe_navigation.launch.py`. Direct use of upstream `nav2_bringup/navigation_launch.py` is non-compliant because its default remaps bypass this project chain.
+- Physical E-stop is outside ROS and must not depend on this topic chain.
+- `/navigation/status` is `action_msgs/msg/GoalStatusArray`; `/vehicle/status` is `diagnostic_msgs/msg/DiagnosticArray` in v1.
+- Core navigation mapping is 2D SLAM Toolbox on `/mapping/map`. Raw `/sensors/lidar/points` remains authoritative sensor data; `/sensors/lidar/scan` is the canonical derived/native LaserScan for 2D SLAM. `/mapping/points` is optional 3D mapping.
 - Standard ROS messages are preferred; custom messages require ADR.
 - Gazebo Fortress plugins and physical drivers normalize their sources to the same canonical ROS 2 topics. The Ground Station Fake Rover emulates the MQTT/Gateway boundary and does not require ROS; all three modes still share the outward MQTT/schema contract.
 - Sensor Data QoS is used for high-rate sensor streams; reliable/transient choices must follow [qos_profiles.yaml](../../compatibility/qos_profiles.yaml).
 - No node may publish an alternate alias as a second de facto contract without an ADR and deprecation plan.
+- Gateway v1 is a Python 3.10 `rclpy` + MQTT/JSON-Schema adapter because only bounded state/events cross the boundary; LiDAR/video never traverse it. Reimplementation requires parity tests, not schema changes.

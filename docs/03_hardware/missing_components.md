@@ -2,14 +2,15 @@
 
 | Hardware | Priority | Status |
 | --- | --- | --- |
-| Exact 4D/3D LiDAR model | High | Existing sensor/model confirmation TBD |
+| Tracked chassis / track system | High | Model and geometry TBD |
+| Motors + encoders + motor drivers | High | Model, sizing, protocol and limits TBD |
+| Battery + BMS + DC-DC + E-stop chain | High | Electrical owner/safety review and models TBD |
+| Embedded compute / Jetson | High | Board and JetPack compatibility TBD |
+| Exact 4D/3D LiDAR model | High | Model and procurement TBD |
 | GNSS/RTK | High | Model TBD |
 | IMU | High | Model/integrated-source TBD |
 | Front RGB camera | High | Model/lens/interface TBD |
-| Encoder interface | High | Model/protocol TBD |
-| Motor driver interface | High | Protocol/limits TBD |
 | Private-network modem/field link | High | Hardware/operator TBD |
 | NVMe storage | Medium/High | Capacity/endurance TBD |
 
-No stereo/surround/top camera is required for current scope. Selection considers ROS 2 Humble driver support, Jetson compatibility, timestamps/synchronization, outdoor durability, power, mount, local supply and documentation. Never invent a model or electrical value.
-
+No stereo/surround/top camera is required for current scope. Selection follows [HARDWARE_SELECTION_AND_BOM.md](HARDWARE_SELECTION_AND_BOM.md) and considers ROS 2 Humble driver support, Jetson compatibility, timestamp/synchronization, outdoor durability, power, mount, supply, cost, lead time, CAD availability and documentation. Never invent a model or electrical value.

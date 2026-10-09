@@ -1,5 +1,30 @@
 # Worklog - Rover Core
 
+## 2026-10-09 - Humble Nav2 command authority implemented and graph-tested
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; user-requested audit remediation
+- Görev: `NAV2-SAFETY-CHAIN-004`
+- Başlangıç durumu: Humble upstream navigation launch controller'ı `/cmd_vel_nav` kanalına alıyor, fakat recovery `behavior_server` ve default Velocity Smoother final `/cmd_vel` yolunu bypass edebiliyordu. Root devcontainer X11 taşımıyordu; ROS contract ve MQTT schema tek `1.0.0` etiketiyle karışabiliyor; smoke/control kabulü birleşikti.
+- Yapılanlar: `develop` branch'i açıldı. ROS contract `1.1.0` ve MQTT schema `1.0.0` ayrıldı. Custom `safe_navigation.launch.py`, simulation-only mux/Collision Monitor config, runtime publisher checker ve CI contract validator eklendi. Controller+behavior `/cmd_vel_nav`; mux `/cmd_vel_selected`; smoother `/cmd_vel_smoothed`; Collision Monitor tek final `/cmd_vel` publisher olacak şekilde remap edildi. Nav2 params zorunlu explicit input yapıldı; upstream example değerleri silent default olmaktan çıkarıldı. X11 devcontainer yolu ve ayrı smoke/control belgeleri eklendi; local ignored `.env` Oğuzhan profilinden oluşturuldu.
+- Doğrulama: 9 valid + 2 expected-invalid schema; 19 JSON, 16 YAML, 11 XML; 172 active Markdown/128 links; five runtime profiles; base/X11 Compose; `git diff --check`; target Humble `rover_navigation` build and launch resolution passed. Live ROS graph authority checker four command topics için geçti; `/cmd_vel` publisher count=1, owner=`collision_monitor`. Host `DISPLAY=:1` and `/tmp/.X11-unix/X1` were visible inside `ika-dev-sim`.
+- Sonuç: DONE for command-graph implementation and audit fixes.
+- Açık risk/TBD: Canonical project Nav2 tuning file, rover/map/TF/scan launch, recovery action exercise, teleop behavior, real footprint/limits and physical E-stop/electrical review. Upstream Nav2 params were used only as a labeled graph fixture, not project tuning.
+- Sonraki adım: Implement canonical minimum Gazebo rover smoke prerequisites, then run normal navigate + spin/backup + teleop per `CONTROL_CHAIN_ACCEPTANCE.md`.
+- Handoff: Shared Nav2 Command Authority Acceptance remains OPEN only for full scenario-level acceptance.
+
+## 2026-10-07 - Target Humble baseline and Rover Core boundaries validated
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; user-requested cross-cutting architecture/setup task
+- Görev: `MECH-DIGITAL-TWIN-003`
+- Yapılanlar: Oğuzhan'ın H0-H3 hardware selection ve exact BOM handoff sorumluluğu; Ahmet CAD -> Rover Core Xacro/URDF/Gazebo import sınırı; exclusive TF ownership; core 2D SLAM Toolbox; Nav2/teleop command safety chain; private TBD motor adapter boundary ve physical E-stop separation kaydedildi. Sim Dockerfile target dependencies completed and host Jazzy leak fixed.
+- Doğrulama: `ika-dev-sim` built; Humble/Python 3.10.12/Fortress 6.18.0 and required packages verified; all ten repository package skeletons built in target; Fortress headless empty world passed. No canonical rover spawn/TF/sensor or hardware test exists yet.
+- Sonuç: DONE for architecture/environment baseline; implementation remains pending.
+- Açık risk/TBD: Exact hardware/BOM, physical transforms/limits, electrical review, canonical rover launch and behavior parameters.
+- Sonraki adım: Open separate H0 requirements/candidate-matrix task and minimum kinematic digital-twin launch task.
+- Handoff: Exact BOM -> Mechanical and future CAD -> Rover Core entries are open/blocked in `HANDOFF.md`.
+
 ## 2026-10-02 - Host and exact Rover Core contract guide added
 
 - İnsan sorumlu: Oğuzhan Elmas

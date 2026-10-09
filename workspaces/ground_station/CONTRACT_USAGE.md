@@ -20,6 +20,8 @@ Ground Station uses MQTT + HTTP/WebSocket only. It never imports ROS messages, d
 
 `compatibility/mqtt_contract.yaml` is the topic/QoS/retain/schema registry. `interfaces/schemas/` is executable truth and `interfaces/examples/` contains valid fixtures.
 
+Pose v1 requires continuous `local_map` state. WGS84 is reserved/disabled until GNSS quality and georeference policy are accepted; UI/backend models keep coordinate systems explicit and separate.
+
 ## Adapter Rule
 
 Backend exposes one `RoverTransport`/domain model. Source selection is config only: Fake Rover process, Gazebo Gateway or physical Gateway. UI routes, stores, view models and mission logic never branch on source. `runtime_mode` can be displayed but does not choose schemas.

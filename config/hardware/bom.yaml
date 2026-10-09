@@ -1,0 +1,27 @@
+schema_version: "1.0"
+status: no_physical_hardware_selected_or_available
+status_date: "2026-10-07"
+canonical_revision: TBD
+selection_standard: docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md
+rules:
+  - Exact manufacturer, part number and revision are required before selection_freeze.
+  - Candidate, ordered, received and verified are distinct states.
+  - Power and safety items require electrical_owner review; owner is currently TBD.
+  - Unknown values remain TBD and are never inferred.
+components:
+  tracked_chassis: {state: TBD, model: TBD}
+  motors: {state: TBD, model: TBD}
+  encoders: {state: TBD, model: TBD}
+  motor_drivers: {state: TBD, model: TBD, protocol: TBD}
+  battery: {state: TBD, model: TBD}
+  bms: {state: TBD, model: TBD}
+  emergency_stop: {state: TBD, model: TBD}
+  power_distribution: {state: TBD, model: TBD}
+  dc_dc_conversion: {state: TBD, model: TBD}
+  embedded_compute: {state: TBD, model: TBD, jetpack: TBD}
+  storage: {state: TBD, model: TBD}
+  lidar_4d_3d: {state: TBD, model: TBD}
+  imu: {state: TBD, model: TBD}
+  gnss_rtk: {state: TBD, model: TBD}
+  camera_front_rgb: {state: TBD, model: TBD, lens: TBD}
+  field_network: {state: TBD, model: TBD}

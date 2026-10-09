@@ -6,6 +6,10 @@
 - Tarih:
 - Test eden:
 - Ortam:
+- Git commit / branch / dirty state:
+- Interface/schema version:
+- BOM / CAD / URDF revision (uygunsa):
+- Digital-twin fidelity (uygunsa):
 
 ## Amaç
 
@@ -30,4 +34,3 @@
 ## Karar
 
 Pass / Fail / Needs retest
-

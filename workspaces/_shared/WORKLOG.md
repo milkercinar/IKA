@@ -1,5 +1,29 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-09 - ROS contract 1.1 command authority remediation
+
+- İnsan sorumlu: Oğuzhan Elmas / shared interface coordination
+- Çalışan: Oğuzhan Elmas
+- Görev: `NAV2-SAFETY-CHAIN-004`
+- Yapılanlar: Humble behavior/recovery bypass risk was removed through the canonical project launch; ROS and MQTT versions were separated; CI now rejects command-authority drift; smoke and control acceptance were split; Rover Core X11 devcontainer path was enabled without hardcoding GPU/devices.
+- Doğrulama: Target Humble build and live publisher graph passed; only `collision_monitor` published final `/cmd_vel`. Full map/TF/scan navigation/recovery/teleop scenario remains OPEN and is not claimed.
+- Sonuç: Shared contract/config remediation DONE; scenario handoff OPEN.
+- Sonraki adım: Canonical digital-twin prerequisites, then `CONTROL_CHAIN_ACCEPTANCE.md`.
+
+## 2026-10-07 - No-hardware baseline, mechanical digital-twin flow and audit fixes
+
+- İnsan sorumlu: Proje koordinasyonu; kullanıcı talebi
+- Çalışan: ekip
+- Görev: `MECH-DIGITAL-TWIN-003`
+- Başlangıç durumu: Belgeler fiziksel donanım varmış gibi envanter gösteriyor, Sümeyye'yi bağımsız mekanik sorumlu sayıyor ve bazı TF/control/SLAM/Gateway kararlarını açık bırakıyordu. Sim image hiç build edilmemişti; host `ROS_DISTRO=jazzy` değerinin Compose'a sızabildiği hedef testte görüldü.
+- Yapılanlar: Fiziksel donanımın olmadığı canonical baseline yazıldı; Ahmet Bağcı Mechanical Lead, Sümeyye onun ekibinde kaydedildi; exact hardware requirements/BOM -> revisioned CAD -> URDF/Gazebo behavior -> fabrication/as-built correlation akışı kuruldu. Mechanical workspace/configs, staged digital-twin fidelity, electrical-owner gate, field-test block, role handoffları ve experiment revision fields eklendi. TF ownership, 2D SLAM Toolbox ve Nav2/teleop safety chain donduruldu; Gateway v1 Python/local-pose boundary, non-root devcontainers, CI/repository validator ve git ignore eksikleri giderildi. Compose host ROS leak'i `ROS_DISTRO=humble` hard pin ile düzeltildi.
+- Etkilenen alanlar: Root context/status/decisions; team/hardware/simulation/autonomy/interfaces/testing/safety docs; `compatibility/`; Docker/devcontainers/CI; ROS package manifests/Gateway scaffold; all relevant workspace memory records.
+- Doğrulama: 9 valid + 2 expected-invalid schema cases; 19 JSON, 15 YAML, 11 XML, 170 active Markdown files/126 links; five profiles; ROS/sim/AI Compose; `git diff --check` passed. `ika-dev-sim` built; Humble, Python 3.10.12, Fortress 6.18.0 and required packages were verified; all ten package skeletons built inside target Humble; headless empty world passed.
+- Sonuç: DONE. No human CAD/fabrication/hardware work is claimed.
+- Açık risk/TBD: Canonical rover launch/model, TF/sensors and Gateway end-to-end implementation; exact BOM; electrical owner; CAD/as-built; JetPack; DB/map/video/security decisions.
+- Sonraki adım: Oğuzhan opens H0 hardware-requirements/candidate task and minimum kinematic rover launch task; Ahmet's CAD work starts only after accepted exact BOM handoff.
+- Handoff: Shared container handoff remains OPEN only for canonical spawn/clock/TF/sensor acceptance; BOM-to-Mechanical handoff is BLOCKED_WAITING_INPUT.
+
 ## 2026-10-02 - Host standardı, uygulanabilir contract'lar ve rol hafızası kesinleştirildi
 
 - İnsan sorumlu: Proje koordinasyonu; kullanıcı talebi

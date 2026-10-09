@@ -1,0 +1,32 @@
+name: Contract and repository checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install validation dependencies
+        run: python -m pip install jsonschema PyYAML
+      - name: Validate Gateway examples and negative cases
+        run: python interfaces/tests/validate_examples.py
+      - name: Validate structured files and local links
+        run: python interfaces/tests/validate_repository.py
+      - name: Validate ROS command authority contract
+        run: python interfaces/tests/validate_ros_contract.py
+      - name: Validate every registered runtime profile
+        shell: bash
+        run: |
+          for profile in oguzhan ilker baran zeynep integration; do
+            bash compatibility/validate_runtime_env.sh "compatibility/env/${profile}.env.example"
+          done
+      - name: Resolve base and X11 Compose configurations
+        run: |
+          docker compose --env-file compatibility/env/oguzhan.env.example -f docker/docker-compose.yml config --quiet
+          docker compose --env-file compatibility/env/oguzhan.env.example -f docker/docker-compose.yml -f docker/docker-compose.override.example.yml config --quiet

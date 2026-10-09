@@ -1,5 +1,15 @@
 # Worklog - AI / Perception
 
+## 2026-10-07 - No-camera/no-Jetson hardware gate recorded
+
+- İnsan sorumlular: Mustafa İlker Çınar + Baran Azabağaoğlu
+- Çalışan: Mustafa İlker Çınar; cross-cutting documentation task
+- Görev: `MECH-DIGITAL-TWIN-003`
+- Yapılanlar: No camera or Jetson is selected/available; Jetson Orin Nano assumption removed. AI team supplies workload/FOV/resolution/interface/benchmark requirements to H0-H2; exact board/JetPack and camera enter the BOM only after cross-review and then go to Ahmet's CAD package. Laptop AI and Jetson deployment images remain separate.
+- Doğrulama: Detection schema/repository checks passed; no model, camera, GPU or Jetson test was performed or attributed to İlker/Baran.
+- Sonuç: DONE for documentation boundary.
+- Sonraki adım: Assign actual task owner and produce dataset v0.1/offline baseline plus hardware requirements.
+
 ## 2026-10-02 - Exact AI/Perception contract guide added
 
 - İnsan sorumlular: Mustafa İlker Çınar + Baran Azabağaoğlu

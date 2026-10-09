@@ -1,7 +1,10 @@
 # Rover Communication Interface v1
 
-Status: **Canonical single source of truth — frozen unless ADR changes it.**  
-Schema version: `1.0.0`
+Status: **Canonical single source of truth — frozen unless ADR changes it.**
+
+ROS contract version: `1.1.0`
+
+MQTT payload schema version: `1.0.0`
 
 This document governs Fake Rover, Gazebo Rover and Physical Rover.
 
@@ -21,16 +24,21 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | Topic | Suggested type | Producer -> consumer | Notes |
 | --- | --- | --- | --- |
 | `/sensors/lidar/points` | `sensor_msgs/msg/PointCloud2` | LiDAR adapter -> mapping/navigation | frame `lidar_link` |
+| `/sensors/lidar/scan` | `sensor_msgs/msg/LaserScan` | configured cloud projection/native driver -> SLAM Toolbox | frame `lidar_link`; core 2D SLAM input |
 | `/sensors/imu/data` | `sensor_msgs/msg/Imu` | IMU -> localization | frame `imu_link` |
 | `/sensors/gnss/fix` | `sensor_msgs/msg/NavSatFix` | GNSS -> localization | frame `gnss_link` |
-| `/sensors/odometry/wheel` | `nav_msgs/msg/Odometry` | encoder adapter -> localization | covariance required when known |
+| `/sensors/odometry/wheel` | `nav_msgs/msg/Odometry` | encoder adapter -> localization | `odom`/`base_link`; input only, no competing TF |
 | `/sensors/camera/front/image_raw` | `sensor_msgs/msg/Image` | camera -> perception | front camera only |
 | `/sensors/camera/front/camera_info` | `sensor_msgs/msg/CameraInfo` | camera -> perception | calibrated values, no guesses |
 | `/localization/pose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | estimator -> consumers | frame `map` |
-| `/localization/odometry` | `nav_msgs/msg/Odometry` | estimator -> Nav2 | `odom` -> `base_link` |
-| `/mapping/map` | `nav_msgs/msg/OccupancyGrid` | 2D SLAM -> Nav2/Gateway | active if 2D stack selected |
-| `/mapping/points` | `sensor_msgs/msg/PointCloud2` | 3D mapping -> storage/view | active if 3D stack selected |
-| `/cmd_vel` | `geometry_msgs/msg/Twist` | Nav2 -> vehicle safety | only authorized control path; stamped variant is not v1 |
+| `/localization/odometry` | `nav_msgs/msg/Odometry` | local EKF -> Nav2 | `odom`/`base_link`; local EKF owns TF |
+| `/mapping/map` | `nav_msgs/msg/OccupancyGrid` | SLAM Toolbox -> Nav2/Gateway | core 2D navigation map |
+| `/mapping/points` | `sensor_msgs/msg/PointCloud2` | optional 3D mapper -> storage/view | optional, not Nav2 core success criterion |
+| `/cmd_vel_nav` | `geometry_msgs/msg/Twist` | Nav2 `controller_server` + `behavior_server` -> selector | autonomous candidate command; recovery behaviors use the same protected route |
+| `/cmd_vel_teleop` | `geometry_msgs/msg/Twist` | authorized local teleop -> selector | manual candidate command; not E-stop |
+| `/cmd_vel_selected` | `geometry_msgs/msg/Twist` | `twist_mux` -> velocity smoother | exactly one selected source |
+| `/cmd_vel_smoothed` | `geometry_msgs/msg/Twist` | Nav2 Velocity Smoother -> Collision Monitor | limited/smoothed candidate |
+| `/cmd_vel` | `geometry_msgs/msg/Twist` | Nav2 Collision Monitor -> `rover_vehicle` | final software-safe command; only Collision Monitor publishes |
 | `/navigation/status` | `action_msgs/msg/GoalStatusArray` | navigation status adapter -> Gateway | derived from Nav2 action lifecycle; not a command topic |
 | `/vehicle/status` | `diagnostic_msgs/msg/DiagnosticArray` | vehicle -> Gateway | custom replacement is not v1 |
 | `/vehicle/battery` | `sensor_msgs/msg/BatteryState` | power adapter -> Gateway | TBD until BMS known |
@@ -38,7 +46,9 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | `/perception/scene_report` | custom, optional | advanced intelligence -> Gateway | add only by ADR |
 | `/perception/lidar/colorized_points` | `sensor_msgs/msg/PointCloud2` | optional fusion -> view | advanced, not core |
 
-The selected SLAM stack decides whether one or both mapping outputs exist. Absence is capability metadata, not silent repurposing.
+SLAM Toolbox 2D `/mapping/map` is the core navigation baseline. Optional 3D mapping may additionally publish `/mapping/points`; absence is capability metadata and never repurposes the 2D topic.
+
+Control chain is frozen as `Nav2 controller/behaviors + teleop -> twist_mux -> Velocity Smoother -> Collision Monitor -> /cmd_vel -> rover_vehicle`. Humble's upstream `nav2_bringup/navigation_launch.py` must not be included directly because its default behavior and smoother remaps do not enforce this authority model. The canonical project launch is `rover_navigation/launch/safe_navigation.launch.py`. Runtime acceptance requires exactly one publisher on final `/cmd_vel`, named `collision_monitor`. The motor/MCU-specific output below `rover_vehicle` remains a private adapter detail until exact hardware is selected. Software stop is not the physical E-stop.
 
 ## Services and Actions
 
@@ -114,10 +124,12 @@ UI target -> backend validates/versioned JSON -> MQTT navigate
 
 `stop` cancels the active navigation action and requests the defined safe stop path. It is not a replacement for physical E-stop.
 
+Gateway pose policy for v1: local `coordinate_system=local_map`, `frame_id=map` is the required continuous pose whenever localization is active. WGS84 payloads are optional and disabled until the GNSS/RTK path and quality policy are accepted; when later enabled they remain explicitly labeled and never replace/mix with local state silently.
+
 ## Parity Acceptance
 
 A consumer that switches `ROVER_MODE=fake|gazebo|real` must not need topic/schema renames. Environment-specific adapters may differ. Contract tests must validate examples and negative coordinate-system cases.
 
 ## Change Procedure
 
-Open ADR; state compatibility impact; update this file, `ROS2_INTERFACE_CONTRACT.md`, `TF_FRAME_CONVENTION.md`, `MESSAGE_SCHEMAS.md`, `compatibility/*`, examples, mock and integration tests; bump schema for breaking change.
+Open ADR; state compatibility impact; update this file, `ROS2_INTERFACE_CONTRACT.md`, `TF_FRAME_CONVENTION.md`, `MESSAGE_SCHEMAS.md`, `compatibility/*`, examples, mock and integration tests. Version ROS contracts and MQTT payload schemas independently. Bump MQTT schema only when its payload contract changes; breaking changes require an appropriate major-version decision.

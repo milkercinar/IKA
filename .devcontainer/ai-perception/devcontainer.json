@@ -1,0 +1,22 @@
+{
+  "name": "İKA AI Perception / Humble",
+  "build": {
+    "context": "../..",
+    "dockerfile": "../../docker/Dockerfile.ai"
+  },
+  "workspaceFolder": "/workspace/IKA",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/IKA,type=bind",
+  "initializeCommand": "bash compatibility/validate_runtime_env.sh .env",
+  "runArgs": ["--env-file", "${localWorkspaceFolder}/.env"],
+  "containerEnv": {
+    "ROS_DISTRO": "humble",
+    "RMW_IMPLEMENTATION": "rmw_cyclonedds_cpp",
+    "CYCLONEDDS_URI": "file:///workspace/IKA/compatibility/cyclonedds.xml"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-iot.vscode-ros", "ms-python.python", "ms-vscode.cpptools"]
+    }
+  },
+  "remoteUser": "ika"
+}

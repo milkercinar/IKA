@@ -10,6 +10,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 4. `PROJECT_STATUS.md` ve tüm `workspaces/*/ACTIVE_TASK.md` dosyalarını kontrol et.
 5. İlgili workspace `ACTIVE_TASK.md` kaydını aç; bitince `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` güncelle.
 6. Rolün `workspaces/<alan>/CONTRACT_USAGE.md` dosyasındaki producer/consumer, adapter ve doğrulama kurallarını uygula.
+7. Hardware/CAD/Gazebo işi ise accepted BOM ve CAD handoff revision'ını kontrol et; candidate veya placeholder'ı gerçek donanım gibi yazma.
 
 ## Frozen Kurallar
 
@@ -20,6 +21,8 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Yeni topic, frame, API route, MQTT topic veya custom message icat etme. İhtiyaç varsa ADR öner ve bütün contract/config/example dosyalarını birlikte güncelle.
 - Fake Rover, Gazebo Rover ve Physical Rover aynı outward-facing logical contract’ı vermek ZORUNDADIR. Kaynak türü yalnızca adapter/config ile değişir.
 - Bilinmeyen donanım modeli, pin, voltaj, covariance, calibration veya performans değeri tahmin edilmez; `TBD` yazılır ve kullanıcıdan ölçüm/model istenir.
+- 2026-10-07 itibarıyla fiziksel proje donanımı yoktur. `config/hardware/bom.yaml` seçilmeden/teslim alınmadan hiçbir parçayı available sayma.
+- CAD geometry ile simulated behavior aynı şey değildir. Mechanical source CAD'i; Rover Core Xacro/URDF, plugin/adapter ve behavior modelini owns eder. Revisions are traceable.
 
 ## Sistem Sınırları
 
@@ -35,11 +38,12 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Oğuzhan Elmas: captain; Rover Core, simulation, hardware/embedded integration.
 - Mustafa İlker Çınar ve Baran Azabağaoğlu: AI/Perception.
 - Zeynep Çakır: Ground Station/backend/IoT/remote communication.
-- Sümeyye: mechanical design/module integration; yazılım boundary'lerini tek başına değiştirmez.
+- Ahmet Bağcı: Mechanical Lead; mekanik ekip, canonical CAD, üretim ve as-built revision sahibi.
+- Sümeyye: Ahmet Bağcı'nın mekanik ekibinde design/module integration görevleri.
 - Tuna Çakar: advisor.
 
 Rol başlangıç dosyaları `docs/01_team/` altındadır. İlker/Baran işlerinde gerçek görev sahibi yazılır.
-Sümeyye ve advisor ayrı workspace kullanmaz; kendi onboarding dosyaları ile `_shared` kayıt döngüsünü uygular.
+Ahmet/Sümeyye `workspaces/mechanical/` kullanır. Advisor ayrı workspace kullanmaz ve review kayıtlarını `_shared` üzerinden koordine eder.
 
 ## Scope Koruması
 
@@ -50,7 +54,7 @@ Sümeyye ve advisor ayrı workspace kullanmaz; kendi onboarding dosyaları ile `
 
 ## Git, Güvenlik ve Doğrulama
 
-- `main` üzerinde doğrudan feature geliştirme yapma. `develop` ve `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*` kullan.
+- `main` üzerinde doğrudan feature geliştirme yapma. `develop` ve `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*`, `feature/mechanical-*` kullan. Existing historical direct-main commits are not rewritten; new work adopts the policy.
 - Secrets/tokens/keys hardcode veya commit edilmez. Kişinin `compatibility/env/<kisi>.env.example` dosyası `.env` olarak kopyalanır; başka kişinin runtime tuple'ı kullanılmaz.
 - `sources/` varsa salt okunur referanstır. `docs/99_archive/` sadece tarihsel korumadır; aktif gereksinim veya contract olarak kullanılmaz.
 - Interface değişiminde ADR + canonical docs + `compatibility/` + examples + tests birlikte güncellenir.

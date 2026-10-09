@@ -6,10 +6,15 @@
 Ground Station UI -> backend validates v1 JSON
 -> MQTT rover/{rover_id}/command/navigate
 -> Rover Gateway -> Nav2 NavigateToPose action
--> safe /cmd_vel path -> vehicle adapter
+-> Nav2 controller or recovery behavior -> /cmd_vel_nav
+-> twist_mux (Nav2 or authorized local teleop)
+-> /cmd_vel_selected -> velocity smoother -> /cmd_vel_smoothed
+-> Collision Monitor -> final /cmd_vel -> rover_vehicle adapter
 ```
 
 `{rover_id}` comes from the selected runtime profile; `01` is the production namespace example, not a development hardcode.
+
+Manual teleop enters only through `/cmd_vel_teleop`; it cannot bypass smoothing/collision monitoring/watchdog. Physical E-stop is a separate electrical path.
 
 ## Telemetry
 

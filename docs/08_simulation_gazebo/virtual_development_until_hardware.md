@@ -21,13 +21,14 @@ Topic, frame, mesaj, görev ve telemetri anlamı ortam değişince keyfi olarak 
 | --- | --- | --- |
 | 0. Interface-first | Draft topic, frame, mission, telemetry ve AI sözleşmeleri | Örnek mesajlar parse ediliyor; TBD alanlar açık |
 | 1. Fake data | Telemetri, görev cevabı, AI event ve hata üreteçleri | Ground Station uçtan uca fake akışı gösterebiliyor |
-| 2. Minimum digital twin | Paletli taban, temel fizik, odometry, IMU, LiDAR, kamera | Model spawn oluyor; clock/TF/sensör akışları tutarlı |
-| 3. Otonomi | SLAM/localization, Nav2, obstacle avoidance, waypoint | Tekrarlanabilir dünyada hedefe ulaşma testleri geçiyor |
-| 4. AI/perception | Sanal kamera veya replay girdisi, detection/event çıkışı | Versiyonlu model çıktısı ROS2 ve UI'a ulaşıyor |
-| 5. Gateway + Ground Station | MQTT/WebSocket görev, telemetri, durum, log akışı | UI -> rover sim -> UI senaryosu tamamlanıyor |
-| 6. Hata ve performans | Sensör kaybı, gecikme, bağlantı kesilmesi, düşük hız senaryoları | Sistem güvenli durum ve anlaşılır hata üretiyor |
-| 7. Recorded/bench | Rosbag/replay ve tekil gerçek cihaz masa testi | Gerçek sürücü aynı interface'i sağlıyor |
-| 8. Gerçek rover | Sensör, motor, ağ ve güvenlik entegrasyonu | Kontrollü saha kabul testleri geçiyor |
+| 2. Kinematic sandbox | Simulation-only skid-steer base, odometry and placeholder sensors | Model spawn oluyor; clock/TF/contract flow works; not accepted as CAD-matched twin |
+| 3. Hardware/CAD-matched twin | Selected BOM + Ahmet's CAD + per-component behavior adapters | BOM/CAD/Xacro revisions traceable; geometry and interfaces pass acceptance |
+| 4. Otonomi | SLAM/localization, Nav2, obstacle avoidance, waypoint | Tekrarlanabilir dünyada hedefe ulaşma testleri geçiyor |
+| 5. AI/perception | Sanal kamera veya replay girdisi, detection/event çıkışı | Versiyonlu model çıktısı ROS2 ve UI'a ulaşıyor |
+| 6. Gateway + Ground Station | MQTT/WebSocket görev, telemetri, durum, log akışı | UI -> rover sim -> UI senaryosu tamamlanıyor |
+| 7. Hata ve performans | Sensör kaybı, gecikme, bağlantı kesilmesi, düşük hız senaryoları | Sistem güvenli durum ve anlaşılır hata üretiyor |
+| 8. Recorded/bench | Rosbag/replay ve tekil gerçek cihaz masa testi | Gerçek sürücü aynı interface'i sağlıyor |
+| 9. Gerçek rover | Sensör, motor, ağ ve güvenlik entegrasyonu | Kontrollü saha kabul testleri geçiyor |
 
 Bir aşama tamamen bitmeden sonraki aşamaya prototip başlanabilir; ancak tamamlanma iddiası çıkış ölçütüne dayanmalıdır.
 
@@ -56,9 +57,10 @@ Bir aşama tamamen bitmeden sonraki aşamaya prototip başlanabilir; ancak tamam
 - MQTT/WebSocket bağlantısı ve bağlantı kaybı davranışı.
 - Kişisel rover kimliğiyle Gazebo entegrasyonu; daha sonra ortak entegrasyon profili.
 
-### Mekanik Girdiler - Sümeyye
+### Mekanik Girdiler - Ahmet Bağcı liderliğindeki ekip
 
-- Rover ölçüleri, sensör mount konumları, bağlantı bölgeleri ve ağırlık dağılımı girdileri.
+- Ahmet mekanik liderdir; Sümeyye ve kurulacak ekip onun altında çalışır.
+- Frozen BOM'a göre rover ölçüleri, sensör mount konumları, bağlantı bölgeleri ve ağırlık dağılımı girdileri.
 - Digital twin için sadeleştirilmiş görsel/collision mesh teslimleri.
 - Modül bağlantı hacimleri ve hareket/çarpışma sınırları.
 - CAD kaynak sürümü ile simülasyona aktarılan mesh sürümünün izlenmesi.

@@ -6,6 +6,7 @@ Dosyalar:
 
 - [gazebo_strategy.md](gazebo_strategy.md)
 - [digital_twin_scope.md](digital_twin_scope.md)
+- [DIGITAL_TWIN_FIDELITY_PLAN.md](DIGITAL_TWIN_FIDELITY_PLAN.md): Hardware/BOM/CAD revisions and staged behavior fidelity.
 - [simulated_sensors.md](simulated_sensors.md)
 - [fake_to_hardware_strategy.md](fake_to_hardware_strategy.md)
 - [setup_and_usage.md](setup_and_usage.md): Kurulum kararları, günlük başlatma ve doğrulama akışı.

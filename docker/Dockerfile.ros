@@ -7,13 +7,26 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     python3-colcon-common-extensions \
     python3-jsonschema \
+    python3-paho-mqtt \
     python3-pip \
     python3-rosdep \
     python3-yaml \
     ros-humble-rmw-cyclonedds-cpp \
+    sudo \
     && rm -rf /var/lib/apt/lists/*
+
+ARG USERNAME=ika
+ARG USER_UID=1000
+ARG USER_GID=1000
+RUN groupadd --gid ${USER_GID} ${USERNAME} \
+    && useradd --uid ${USER_UID} --gid ${USER_GID} -m ${USERNAME} \
+    && echo "${USERNAME} ALL=(root) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME} \
+    && chmod 0440 /etc/sudoers.d/${USERNAME} \
+    && mkdir -p /workspace/IKA \
+    && chown -R ${USERNAME}:${USERNAME} /workspace
 
 ENV ROS_DISTRO=humble
 ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 WORKDIR /workspace/IKA
+USER ${USERNAME}
 CMD ["bash"]

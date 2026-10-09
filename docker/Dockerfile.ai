@@ -12,12 +12,24 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-humble-cv-bridge \
     ros-humble-rmw-cyclonedds-cpp \
     ros-humble-vision-msgs \
+    sudo \
     && rm -rf /var/lib/apt/lists/* \
     && python3 -m pip install --no-cache-dir torch torchvision onnx onnxruntime
+
+ARG USERNAME=ika
+ARG USER_UID=1000
+ARG USER_GID=1000
+RUN groupadd --gid ${USER_GID} ${USERNAME} \
+    && useradd --uid ${USER_UID} --gid ${USER_GID} -m ${USERNAME} \
+    && echo "${USERNAME} ALL=(root) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME} \
+    && chmod 0440 /etc/sudoers.d/${USERNAME} \
+    && mkdir -p /workspace/IKA \
+    && chown -R ${USERNAME}:${USERNAME} /workspace
 
 # Install a project-approved PyTorch build separately for host CPU/GPU architecture.
 # This generic laptop image is not the Jetson deployment image.
 ENV ROS_DISTRO=humble
 ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 WORKDIR /workspace/IKA
+USER ${USERNAME}
 CMD ["bash"]

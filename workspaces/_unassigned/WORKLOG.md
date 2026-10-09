@@ -1,5 +1,15 @@
 # Worklog - Atanmamış İşler
 
+## 2026-10-07 - Electrical/electronics owner gate recorded
+
+- İnsan sorumlu: TBD; user states a responsible person will be recruited
+- Çalışan: ekip; project documentation task
+- Görev: `MECH-DIGITAL-TWIN-003`
+- Yapılanlar: Power distribution, battery/BMS, DC-DC, fuse/wire sizing, EMI, cabling, physical E-stop and electrical interface ownership remains unassigned. Power/safety items may be candidates but cannot pass H3 BOM safety freeze or physical energization without this owner.
+- Doğrulama: Documentation and configuration checks passed; no electrical design or physical test was performed.
+- Sonuç: NEEDS_OWNER handoff created.
+- Sonraki adım: Recruit/assign owner and record acceptance before power BOM freeze and fabrication.
+
 ## 2026-09-28 - Atanmamış işler alanı oluşturuldu
 
 - İnsan sorumlu: TBD

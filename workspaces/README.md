@@ -2,7 +2,7 @@
 
 Bu klasör, teknik bölümlerin ve onlar adına çalışan AI araçlarının birbirinin dosyalarına gereksiz yere dokunmadan ilerlemesi için oluşturulmuştur. Klasörler kişilere göre değil, sistemin ana çalışma alanlarına göre ayrılır.
 
-Bu alan nihai ürün klasörlerinin yerine geçmez. Bölüm prototipleri ve kayıtları burada başlar; ortak kullanıma hazır çıktı, açık bir entegrasyon/devir adımıyla gelecekteki ortak `simulation/`, `ros2_ws/`, `ai/` veya `ground_station/` ürün alanına alınır.
+Bu alan nihai ürün klasörlerinin yerine geçmez. Bölüm prototipleri ve kayıtları burada başlar; ortak kullanıma hazır çıktı, açık bir entegrasyon/devir adımıyla mevcut ortak `ros2_ws/`, `ai/` veya `ground_station/` ürün alanına alınır. Gazebo ürünü ayrı bir kök `simulation/` klasörü değil, `ros2_ws/src/rover_simulation` paketidir.
 
 ## Klasörler
 
@@ -11,10 +11,11 @@ Bu alan nihai ürün klasörlerinin yerine geçmez. Bölüm prototipleri ve kay�
 | [rover_core](rover_core/README.md) | Otonomi, ROS2, Gazebo ana entegrasyonu, embedded/hardware; ana sorumlu Oğuzhan |
 | [ai_perception](ai_perception/README.md) | AI/perception; ana sorumlular İlker + Baran |
 | [ground_station](ground_station/README.md) | Ground Station, backend, IoT ve uzak iletişim; ana sorumlu Zeynep |
+| [mechanical](mechanical/README.md) | Hardware packaging, canonical CAD, production/as-built handoff; Mechanical Lead Ahmet Bağcı, team member Sümeyye |
 | [_shared](_shared/README.md) | Planlı ortak entegrasyon; tek koordinatörle |
 | [_unassigned](_unassigned/README.md) | Henüz insan sorumlusu veya teknik bölümü belirlenmemiş işler |
 
-Sümeyye ve Tuna Çakar Hoca'nın rolleri proje dokümantasyonunda kayıtlıdır; kullanıcı kararı gereği şu anda ayrı `workspaces/` klasörleri yoktur.
+Tuna Çakar Hoca'nın advisor rolü proje dokümantasyonunda kayıtlıdır ve ayrı implementation workspace kullanmaz. Ahmet/Sümeyye için mekanik işin bağımsız teknik sınırı nedeniyle `workspaces/mechanical/` aktiftir.
 
 ## Her Klasördeki Zorunlu Dosyalar
 
@@ -54,7 +55,7 @@ rg -n "^(Status: ACTIVE|- Planlanan dosyalar:|- Ortak bileşen:)" workspaces/*/A
 
 ## Ortak Dosya Kuralı
 
-`interfaces/`, `docs/10_interfaces_protocols/` ve gelecekteki ortak ürün klasörleri paylaşılan alanlardır. Aynı ortak dosyada aynı anda tek aktif görev sahibi olabilir. Çakışma varsa ikinci bölüm kendi klasöründe öneri hazırlar ve `HANDOFF.md` ile teslim eder.
+`interfaces/`, `docs/10_interfaces_protocols/`, `compatibility/`, accepted BOM/CAD handoff ve ortak ürün klasörleri paylaşılan alanlardır. Aynı ortak dosyada aynı anda tek aktif görev sahibi olabilir. Çakışma varsa ikinci bölüm kendi klasöründe öneri hazırlar ve `HANDOFF.md` ile teslim eder.
 
 ## Gazebo Kuralı
 

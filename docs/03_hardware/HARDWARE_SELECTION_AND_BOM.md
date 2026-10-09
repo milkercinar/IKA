@@ -1,0 +1,50 @@
+# Hardware Selection and BOM Standard
+
+Status: Active process; no physical project hardware is available as of 2026-10-07.
+
+This document controls how candidate hardware becomes a selected baseline, how that baseline is handed to Mechanical Lead Ahmet Bağcı and how changes propagate to CAD, Gazebo and procurement.
+
+## Selection Gates
+
+1. **H0 — Requirements:** mission, payload, terrain, speed/runtime, compute, sensing, environmental, budget and delivery constraints are written. Unknown numeric targets remain TBD.
+2. **H1 — Candidate evidence:** at least one documented candidate per required subsystem; datasheet, supplier, price/lead time and integration risks recorded.
+3. **H2 — Cross-discipline review:** Oğuzhan reviews ROS/compute/control compatibility; Ahmet reviews dimensions/mass/mount/manufacturability; AI reviews camera/compute needs; electrical owner reviews all power/safety items once appointed.
+4. **H3 — Selection freeze:** exact manufacturer/part number and revision are accepted in `config/hardware/bom.yaml`. “Similar product” is not a frozen selection.
+5. **H4 — CAD handoff:** approved datasheets, native/STEP CAD where licensed, mounting drawing, keep-out/cable/thermal constraints and BOM revision go to Mechanical.
+6. **H5 — Receipt and verification:** ordered hardware is physically received; labels, dimensions, mass, connectors and condition are checked. Differences create a BOM/CAD/digital-twin revision, never a silent substitution.
+
+## Required Baseline Categories
+
+- Tracked chassis/track and suspension architecture.
+- Motors, gearboxes, encoders and motor drivers.
+- Battery, BMS, main isolation, physical E-stop, fusing and DC-DC conversion.
+- Embedded compute, storage and thermal solution.
+- One 4D/3D LiDAR.
+- IMU and GNSS/RTK receiver/antenna/correction path.
+- One front RGB camera and lens.
+- Network/field communication equipment.
+- Enclosures, connectors, cable families and essential safety hardware.
+
+## Required Candidate Fields
+
+For every candidate record: subsystem ID, manufacturer, exact part number/revision, datasheet URL/file, functional requirements, dimensions, mass, voltage/current/power, interface/protocol, connector, environmental rating, ROS 2 Humble/Jetson support, timestamp/sync capability, CAD availability/license, supplier, cost, lead time, alternatives, risks, reviewer and decision status.
+
+Unverified marketing claims are not specifications. Missing fields are `TBD`, not estimates disguised as facts.
+
+## Decision Authority
+
+| Area | Responsible review |
+| --- | --- |
+| System mission, ROS, compute, sensor/control compatibility | Oğuzhan Elmas |
+| Packaging, mount, weight, structure and manufacturability | Ahmet Bağcı |
+| Mechanical execution and module integration support | Sümeyye under Ahmet's mechanical team |
+| Detection/segmentation and camera/Jetson workload | İlker + Baran |
+| Ground link/backend implications | Zeynep |
+| Power distribution, battery, protection, E-stop and wiring | Electrical/electronics owner — currently TBD |
+| Academic/scope review | Tuna Çakar |
+
+Battery, motor-power, BMS, fuse, wire and E-stop selections may be shortlisted but may not be safety-frozen without the electrical/electronics owner. Procurement authority, budget and sponsor process remain project-management TBDs.
+
+## Change Control
+
+The BOM revision is referenced by CAD, Xacro and experiment records. A component substitution requires impact review for geometry/mass/CoG, power/thermal, connector/protocol, driver/topic/frame, simulation plugin/parameters, calibration, cost and lead time. Accepted substitutions update BOM, CAD handoff, digital-twin manifest, affected contracts and worklogs together.

@@ -5,7 +5,9 @@ x-common: &common
   volumes:
     - ..:/workspace/IKA
   environment:
-    ROS_DISTRO: "${ROS_DISTRO:-humble}"
+    # Frozen target value. Never interpolate a host ROS_DISTRO here: an
+    # Ubuntu 24.04/Jazzy host must not redirect the Jammy/Humble entrypoint.
+    ROS_DISTRO: "humble"
     RMW_IMPLEMENTATION: "${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}"
     CYCLONEDDS_URI: "${CYCLONEDDS_URI:-file:///workspace/IKA/compatibility/cyclonedds.xml}"
     ROVER_PROFILE: "${ROVER_PROFILE:?Choose compatibility/env/<person>.env.example as .env}"
