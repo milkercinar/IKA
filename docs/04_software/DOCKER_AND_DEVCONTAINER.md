@@ -4,7 +4,7 @@
 
 - `docker/Dockerfile.ros`: Humble ros-base, CycloneDDS and colcon.
 - `docker/Dockerfile.sim`: desktop ROS, Fortress bridge, RViz/Nav2/SLAM tooling.
-- `docker/Dockerfile.ai`: generic CPU-first AI development and ONNX tooling; host GPU optional.
+- `docker/Dockerfile.ai`: generic CPU-first AI development and ONNX tooling; host GPU optional. Python packages are pinned (`numpy<2`, torch 2.14.1, torchvision 0.29.1, onnx 1.23.2, onnxruntime 1.23.2); `numpy<2` is required because Jammy `python3-opencv` and `ros-humble-cv-bridge` are built against NumPy 1.x. The torch wheel bundles CUDA 13.0, so container GPU use needs a host NVIDIA driver >= 580 plus NVIDIA Container Toolkit and the local `gpus: all` override.
 - `docker/Dockerfile.jetson`: intentionally non-buildable placeholder until JetPack is finalized.
 - `docker/docker-compose.yml`: `ros`, `sim`, `ai` profiles.
 - `.devcontainer/devcontainer.json`: Oğuzhan/Rover Core entry point using the sim image.

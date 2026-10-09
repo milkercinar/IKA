@@ -1,5 +1,21 @@
 # Worklog - AI / Perception
 
+## 2026-10-09 - AI-ENV-001 laptop AI image pinned and GPU-verified
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar with İlker; İlker wrote the pip pin line, Mustafa İlker Çınar fixed the `ppython3` typo, updated comments/docs and ran verification.
+- Görev: `AI-ENV-001` on branch `feature/ai-env-pin`
+- Başlangıç durumu: Unpinned pip install pulled torch 2.14.1 (CUDA 13.0) and NumPy 2.2.6; `import cv2` failed (Jammy OpenCV/cv_bridge built for NumPy 1.x) and `torch.cuda` failed with host driver 535 (CUDA 12.2).
+- Yapılanlar: Host driver upgraded by İlker to `nvidia-driver-595-open` (595.99.02, CUDA 13.2). `Dockerfile.ai` pip line pinned to `numpy<2`, torch 2.14.1, torchvision 0.29.1, onnx 1.23.2, onnxruntime 1.23.2; comment documents driver >= 580 requirement. `DOCKER_AND_DEVCONTAINER.md` updated.
+- Etkilenen dosyalar: `docker/Dockerfile.ai`, `docs/04_software/DOCKER_AND_DEVCONTAINER.md`, AI workspace records.
+- Doğrulama (actually run): Image rebuild exit 0 (3.64 GB). In `ika-dev-ai` via Compose `ai` profile + local `gpus: all` override, profile ilker (domain 42, `ika_ilker`, `ika-dev-ilker`): numpy 1.26.4, cv2 4.5.4, torch 2.14.1+cu130 `cuda.is_available()=True` on RTX 3050 Ti Laptop GPU, 2048x2048 CUDA matmul finite, cv_bridge 1280x720 bgr8 conversion, `vision_msgs/Detection2DArray` import, onnx/onnxruntime 1.23.2 import. `interfaces/tests/validate_repository.py` passed (19 JSON, 17 YAML, 11 XML, 128 links / 172 Markdown).
+- Çalıştırılmayan: `validate_examples.py` (jsonschema not in AI image; schemas unchanged); Baran's machine; AI Dev Container (`.devcontainer/ai-perception`) open-in-VS Code path; Jetson.
+- Sonuç: DONE (laptop environment only; not Jetson evidence)
+- Açık risk/TBD: onnxruntime is CPU-only in this image (no CUDA EP); acceptable for export checks, GPU ORT/TensorRT belongs to the Jetson stack (JetPack TBD). Hosts with driver < 580 get CPU-only torch. 4 GB VRAM limits training batch/model size.
+- Git teslimi: `feature/ai-env-pin`, commit `e057fd3` + merge of `origin/develop` `7a1c16a`; LOCAL_ONLY_NOT_SHARED until pushed and merged into `develop`.
+- Sonraki adım: Push branch and open PR into `develop`; then open `dataset_v0.1` task.
+- Handoff: None (Baran should rebuild `ika-dev-ai` after merge and confirm host driver >= 580 if using GPU).
+
 ## 2026-10-07 - No-camera/no-Jetson hardware gate recorded
 
 - İnsan sorumlular: Mustafa İlker Çınar + Baran Azabağaoğlu
