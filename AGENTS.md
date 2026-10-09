@@ -4,8 +4,8 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 
 ## Zorunlu Başlangıç
 
-1. Önce `git status` ve tüm aktif görevleri koru. Yeni/temiz bir oturumsa `bash scripts/sync_develop.sh` ile `origin/develop`ı yükle; dirty veya devam eden feature branch'inde körlemesine branch değiştirme.
-2. `AI_CONTEXT.md` ve `docs/04_software/GIT_WORKFLOW.md` dosyalarını oku.
+1. Önce `bash scripts/check_dev_setup.sh` çalıştır (salt okunur kurulum/senkron kontrolü); `FAIL` varsa işe başlama ve kullanıcıya `docs/04_software/TEAM_MACHINE_SETUP.md` içindeki ilgili adımı göster. Sonra `git status` ve tüm aktif görevleri koru. Yeni/temiz bir oturumsa `bash scripts/sync_develop.sh` ile `origin/develop`ı yükle; dirty veya devam eden feature branch'inde körlemesine branch değiştirme.
+2. `AI_CONTEXT.md`, `docs/04_software/GIT_WORKFLOW.md` ve `docs/04_software/TEAM_MACHINE_SETUP.md` dosyalarını oku.
 3. `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md` ve görev alanı belgesini oku.
 4. Kullanıcının kim olduğunu/rolünü belirle; belli değilse sormadan görev uydurma, `_unassigned` kullan.
 5. `PROJECT_STATUS.md` ve tüm `workspaces/*/ACTIVE_TASK.md` dosyalarını kontrol et.

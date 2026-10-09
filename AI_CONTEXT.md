@@ -130,7 +130,7 @@ Daily Ground Station work is native macOS: frontend, FastAPI, MQTT, WebSocket, D
 
 ## Required Agent Loop
 
-On a clean new session run `bash scripts/sync_develop.sh` so the checkout matches `origin/develop`; never discard a dirty worktree or an active feature task. Read `AGENTS.md` and `docs/04_software/GIT_WORKFLOW.md`; identify role; read that role’s onboarding and `workspaces/<area>/CONTRACT_USAGE.md`; check `PROJECT_STATUS.md`; obey freeze/contracts; open a feature/workspace task; implement/test; update `ACTIVE_TASK.md`, `STATUS.md`, `WORKLOG.md`, needed `HANDOFF.md` and project-level records. Completed shared work is merged/pushed to `origin/develop` and its commit is recorded. `main` is updated only by an authorized release promotion after release-scope acceptance. Ask for missing hardware model/calibration instead of guessing.
+Start every session with the read-only `bash scripts/check_dev_setup.sh` (fix any `FAIL` per `docs/04_software/TEAM_MACHINE_SETUP.md`). On a clean new session run `bash scripts/sync_develop.sh` so the checkout matches `origin/develop`; never discard a dirty worktree or an active feature task. Read `AGENTS.md` and `docs/04_software/GIT_WORKFLOW.md`; identify role; read that role’s onboarding and `workspaces/<area>/CONTRACT_USAGE.md`; check `PROJECT_STATUS.md`; obey freeze/contracts; open a feature/workspace task; implement/test; update `ACTIVE_TASK.md`, `STATUS.md`, `WORKLOG.md`, needed `HANDOFF.md` and project-level records. Completed shared work is merged/pushed to `origin/develop` and its commit is recorded. `main` is updated only by an authorized release promotion after release-scope acceptance. Ask for missing hardware model/calibration instead of guessing.
 
 Canonical docs:
 
@@ -138,6 +138,7 @@ Canonical docs:
 - `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`
 - `docs/04_software/DEVELOPMENT_ENVIRONMENT.md`
 - `docs/04_software/GIT_WORKFLOW.md`
+- `docs/04_software/TEAM_MACHINE_SETUP.md`
 - `docs/08_simulation_gazebo/GAZEBO_ROVER_SPEC.md`
 - `docs/11_testing/TEST_AND_EXPERIMENT_STANDARD.md`
 

@@ -1,5 +1,17 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-09 - Team machine setup guide and read-only preflight
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `GIT-TEAM-SETUP-008`
+- Yapılanlar: `docs/04_software/TEAM_MACHINE_SETUP.md` (ilk kurulum, mevcut klonun güncellenmesi, oturum başı, PR ile `develop`a teslim, yasaklar, AI kontrol listesi, sık sorunlar) ve salt okunur `scripts/check_dev_setup.sh` (origin, Git kimliği, GitHub erişimi, `develop` takip/güncelliği, branch/worktree, `.env`, `gh`) eklendi. `AGENTS.md`, `AI_CONTEXT.md`, README'ler ve `GIT_WORKFLOW.md` oturum başında preflight'ı zorunlu kıldı. `GIT_WORKFLOW.md` terfi metni fast-forward modeline hizalandı; varsayılan teslim yolu PR, merged branch silme adımı eklendi. `validate_team_workflow.py` preflight'ın salt okunur kalmasını ve dökümanların bağlantılarını denetliyor.
+- Doğrulama: Preflight bu makinede 0 FAIL/0 WARN; kimliksiz, erişimsiz ve `main` üzerinde kirli geçici klonda 3 FAIL (exit 1). shellcheck temiz. Guard negatif testi (preflight'a `git push` eklenmesi) yakalandı. Schema, repository, ROS contract ve team-workflow kontrolleri geçti.
+- Engellenen: Oğuzhan Elmas'ın merged remote feature branch'leri silmesi ve `delete_branch_on_merge` ayarını açması izin sisteminde engellendi; ikisi Oğuzhan'a bırakıldı.
+- Sonuç: DONE.
+- Sonraki adım: Ekip üyeleri kurulum rehberinin Bölüm 1'ini uygular; Rover Core `feature/simulation-minimal-twin` görevini açar.
+- Handoff: None.
+
 ## 2026-10-09 - GitHub protection verified and first develop -> main promotion
 
 - İnsan sorumlu: Oğuzhan Elmas (repository admin; ayarları web arayüzünden uyguladı)

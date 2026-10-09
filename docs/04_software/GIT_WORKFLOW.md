@@ -2,6 +2,8 @@
 
 Status: Canonical team workflow. Applies to every person and every AI-assisted session.
 
+Machine setup, per-session commands, delivery commands and the AI checklist are in [TEAM_MACHINE_SETUP.md](TEAM_MACHINE_SETUP.md). Run the read-only preflight `bash scripts/check_dev_setup.sh` at the start of every session.
+
 ## Branch Roles
 
 | Branch | Purpose | Allowed content |
@@ -16,11 +18,14 @@ No feature work starts directly on `main` or `develop`. Historical commits are n
 
 A local commit is visible only on that computer. Pushing only a feature branch also does not update the team baseline. Work becomes the common AI/team baseline only after it is merged into `develop` and `origin/develop` is updated.
 
-Every new AI chat/session must begin from a clean worktree and load the remote integration baseline:
+Every new AI chat/session must first run the read-only preflight, then begin from a clean worktree and load the remote integration baseline:
 
 ```bash
+bash scripts/check_dev_setup.sh
 bash scripts/sync_develop.sh
 ```
+
+`check_dev_setup.sh` verifies the `origin` remote, Git identity, GitHub reachability, local `develop` tracking/currency, current branch/worktree state, the personal `.env` profile and optional `gh` login. Any `FAIL` blocks the session until fixed.
 
 The script refuses a dirty worktree, fetches `origin`, switches to `develop` and performs only a fast-forward pull. It never deletes branches, commits or files. If a task is already active on a feature branch, do not run the script blindly; inspect `git status`, the relevant `ACTIVE_TASK.md` and the feature branch first.
 
@@ -35,15 +40,16 @@ After syncing, the AI reads `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, t
 5. Implement, test and update status/worklog/handoff documentation.
 6. Fetch `origin` again before integration. Rebase or merge the latest `origin/develop` into the feature branch without rewriting another person's published work.
 7. Run all relevant checks. Commit and push the feature branch for review/backup.
-8. Merge through a pull request into `develop` when possible. If the team deliberately uses a local coordinator merge, the same review/test rules apply.
-9. Push `develop` to `origin/develop` and verify the local and remote commit IDs match.
+8. Open a pull request into `develop` and merge it after `validate` is green; this is the default for every member. Oğuzhan may instead fast-forward `develop` to the already CI-green feature commit.
+9. Verify the integrated commit is on `origin/develop` (`git branch -r --contains <commit>`).
 10. Record the integrated commit ID and actual tests in the workspace worklog.
+11. Delete the merged feature branch locally and on GitHub (`gh pr merge --delete-branch`, or `git push origin --delete <branch>` after a fast-forward integration). Merged branches are not kept as parallel sources of truth.
 
 An AI must not claim a task is shared or finished while its required commits exist only locally. If network/authentication is unavailable, record `LOCAL_ONLY_NOT_SHARED` in `ACTIVE_TASK.md`/`HANDOFF.md` and give the exact branch/commit that still needs pushing.
 
 ## Promotion to main
 
-`main` is not the daily integration branch. Only Oğuzhan or an explicitly named release coordinator promotes `develop` to `main`, normally through a pull request. A promotion requires:
+`main` is not the daily integration branch. Only Oğuzhan or an explicitly named release coordinator promotes `develop` to `main`, by fast-forward pushing an already CI-green `develop` commit so both branches keep the same commit IDs (see Verified GitHub State). A promotion requires:
 
 - `develop` is synchronized and the worktree is clean;
 - contract/schema/repository/profile/Compose checks pass;

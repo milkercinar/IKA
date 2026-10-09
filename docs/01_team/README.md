@@ -8,4 +8,4 @@
 - [ONBOARDING_ADVISOR.md](ONBOARDING_ADVISOR.md): advisor review and decision-record rules.
 - [collaboration_and_progress_protocol.md](collaboration_and_progress_protocol.md): task/worklog protocol.
 
-Every role and its AI chat also follows [GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md): clean sessions load `origin/develop`, completed work reaches `origin/develop`, and only accepted releases move from `develop` to `main`.
+Every role and its AI chat also follows [GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md): clean sessions load `origin/develop`, completed work reaches `origin/develop`, and only accepted releases move from `develop` to `main`. Each member sets up their computer once with [TEAM_MACHINE_SETUP.md](../04_software/TEAM_MACHINE_SETUP.md) and starts every session with `bash scripts/check_dev_setup.sh`.

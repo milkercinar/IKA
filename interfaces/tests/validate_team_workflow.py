@@ -66,6 +66,49 @@ def main() -> None:
     ):
         require(fragment in sync_script, f"safe develop sync guard missing: {fragment}")
 
+    setup_doc = (ROOT / "docs" / "04_software" / "TEAM_MACHINE_SETUP.md").read_text(
+        encoding="utf-8"
+    )
+    # Only executed lines matter; hint messages may name the commands to run.
+    preflight = "\n".join(
+        line
+        for line in (ROOT / "scripts" / "check_dev_setup.sh")
+        .read_text(encoding="utf-8")
+        .splitlines()
+        if not line.strip().startswith(("#", "echo ", "pass ", "warn ", "fail "))
+    )
+    for name, text in {
+        "AGENTS.md": agents,
+        "AI_CONTEXT.md": context,
+        "GIT_WORKFLOW.md": workflow,
+        "TEAM_MACHINE_SETUP.md": setup_doc,
+    }.items():
+        require(
+            "scripts/check_dev_setup.sh" in text,
+            f"{name} must start sessions with the read-only preflight",
+        )
+    for name, text in {"AGENTS.md": agents, "GIT_WORKFLOW.md": workflow}.items():
+        require(
+            "TEAM_MACHINE_SETUP.md" in text,
+            f"{name} must link the team machine setup guide",
+        )
+    for fragment in ("--base develop", "LOCAL_ONLY_NOT_SHARED", "AI Kontrol Listesi"):
+        require(fragment in setup_doc, f"team setup guide missing: {fragment}")
+    for forbidden in (
+        "git push",
+        "git reset",
+        "git switch",
+        "git checkout",
+        "git commit",
+        "git branch -D",
+        "git branch -d",
+        "rm -",
+    ):
+        require(
+            forbidden not in preflight,
+            f"check_dev_setup.sh must stay read-only; found: {forbidden}",
+        )
+
     for relative_path in (
         ".devcontainer/devcontainer.json",
         ".devcontainer/ai-perception/devcontainer.json",
