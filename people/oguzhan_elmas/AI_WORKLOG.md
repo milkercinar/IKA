@@ -1,0 +1,59 @@
+# Oğuzhan Elmas — AI Faaliyet Günlüğü
+
+Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
+
+<!-- AI_WORKLOG_ENTRIES_START -->
+
+## 2026-10-09 11:20 +03 — HARDWARE-STATE-010 — Donanım yok, simülasyondan ilerleme durumunun netleştirilmesi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (başlattı, değişikliklerin büyük kısmı; mesaj limitinde yarıda kaldı) + Oğuzhan Elmas, Opus 5.5 (inceledi, kalan ifadeleri düzeltti, kayıtları kapattı, commit/push/entegrasyon)
+- Kişinin bu görevdeki rolü: owner / project coordinator
+- İstek ve kapsam: İlker'in AI'ı dökümanları okuyunca Oğuzhan'ın bütün donanımları çıkardığını/seçtiğini söylemişti. Gerçek durum: şu an hiç donanım yok, donanım gelene kadar ekip simülasyondan ilerleyecek, donanım gelince Oğuzhan dökümanları kendisi güncelleyecek. Hiçbir AI'ın bunu yanlış anlamaması için dökümanların güncellenmesi istendi.
+- Başlangıç durumu: Belgelerin çoğu "no hardware" diyordu ama "H0 requirements and candidate matrix" gibi sıradaki-iş ifadeleri, Oğuzhan'ın donanım seçimini yaptığı/yapmakta olduğu şeklinde okunabiliyordu.
+- Ayrıntılı yapılanlar: Tek yetkili durum belgesi `docs/03_hardware/CURRENT_HARDWARE_STATE.md` (mod `SIMULATION_ONLY`, yasak yanlış çıkarımlar, `requirement_only`→`verified` durum tanımları, state'i yalnız Oğuzhan'ın açık bildirimiyle değiştirme kuralı, rol bazlı simülasyon davranışı) eklendi. `config/hardware/bom.yaml` ve `compatibility/hardware_interfaces.yaml` her parça için `requirement_only` / `not_present` olarak makine-okunur hale getirildi. AGENTS/AI_CONTEXT/README/AI_INSTRUCTIONS okuma sırası, ADR, PROJECT_STATUS, roadmap, inventory, tüm rol onboarding'leri ve workspace status/handoff'ları "kategoriler envanter değildir; hardware fazı gelecekte ve Oğuzhan açınca başlar" diliyle hizalandı. `validate_hardware_state.py` CI'a eklendi. Oğuzhan Elmas ayrıca `docs/01_team/team.md` donanım sırası cümlesini ve `workspaces/mechanical/ACTIVE_TASK.md` sonraki adımını "gelecekte" olarak düzeltti.
+- Değiştirilen/oluşturulan dosyalar: `docs/03_hardware/CURRENT_HARDWARE_STATE.md` (yeni), `interfaces/tests/validate_hardware_state.py` (yeni), `config/hardware/bom.yaml`, `compatibility/hardware_interfaces.yaml`, `.github/workflows/contracts.yml`, `AGENTS.md`, `AI_AGENT_GUIDE.md`, `AI_CONTEXT.md`, `AI_INSTRUCTIONS.md`, `DECISIONS.md`, `PROJECT_STATUS.md`, `README.md`, `docs/00_overview/`, `docs/01_team/`, `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/03_hardware/`, `docs/08_simulation_gazebo/`, `docs/13_roadmap/roadmap.md`, `people/README.md`, İlker/Baran `PROFILE.md`, ilgili `workspaces/*` CONTRACT_USAGE/STATUS/HANDOFF/ACTIVE_TASK kayıtları.
+- Kararlar ve contract etkisi: Accepted ADR "Simulation-Only Until Oğuzhan Explicitly Records Hardware Arrival". ROS 1.1.1, MQTT 1.0.0, topic/frame/schema değişmedi.
+- Doğrulama: validate_examples (9+2), validate_repository, validate_ros_contract, validate_team_workflow, validate_person_history (8 kişi), validate_hardware_state (16 kategori, 17 AI giriş belgesi), beş runtime profili ve compose yerelde geçti; kalan "donanım var/seçildi" ifadeleri grep ile tarandı. GitHub Actions sonucu teslimde kontrol edildi.
+- Çalıştırılmayanlar: ROS/Gazebo runtime ve fiziksel test yok; görev yalnız dokümantasyon/CI kapsamında.
+- Git teslimi: `feature/shared-simulation-until-hardware`; bu kaydı içeren commit önce feature branch'te CI'dan geçirildi, sonra `origin/develop` ve `main`'e fast-forward edildi (`git log -1 -- people/oguzhan_elmas/AI_WORKLOG.md`).
+- Handoff ve bağımlılıklar: Bütün ekip ve AI'ları önce `CURRENT_HARDWARE_STATE.md` okur. Donanım geldiğinde yalnız Oğuzhan açık bildirimle state paketini (belge, BOM, hardware_interfaces, inventory, status) günceller.
+- Açık riskler ve TBD: Donanım modelleri, geliş tarihleri, elektrik sorumlusu TBD. İlker'in AI'ının daha önce verdiği yanlış özet onun yerel sohbetinde kalmış olabilir; yeni oturumda `sync_develop.sh` ile güncel belgeleri yüklemesi gerekir.
+- Sonraki adım: Rover Core `feature/simulation-minimal-twin` görevini açar (simulation-only rover, clock/TF/sensör smoke test).
+
+## 2026-10-09 11:20 +03 — AI-PERSON-HISTORY-009 — Teslim durumu güncellemesi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas, Opus 5.5 (inceleme ve teslim); implementation Oğuzhan Elmas tarafından yapılmıştı
+- Kişinin bu görevdeki rolü: owner / project coordinator
+- İstek ve kapsam: Hangi AI kullanılırsa kullanılsın her işin gerçek sahibinin kişisel günlüğüne yazılması; "İlker en son ne yaptı?" sorusunun dosyadan cevaplanması. Bu kayıt yalnız önceki PARTIAL kaydın teslim durumunu günceller.
+- Başlangıç durumu: Implementation `137e72f`, kayıt commit'leri `0983a2d`, `5a4bd99` yalnız yerelde (`LOCAL_ONLY_NOT_SHARED`).
+- Ayrıntılı yapılanlar: Oğuzhan Elmas `people/` hiyerarşisini, `registry.yaml`'ı, şablonu, `show_person_history.py`'yi ve CI kuralını inceledi; `show_person_history.py ilker` doğru günlüğü açtı. Değişiklik yapılmadı; HARDWARE-STATE-010 ile aynı teslimde GitHub'a gönderildi.
+- Değiştirilen/oluşturulan dosyalar: Yalnız bu kayıt.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: validate_person_history ve diğer CI kontrolleri yerelde geçti.
+- Çalıştırılmayanlar: Başka bir kişinin AI'ıyla uçtan uca "en son ne yaptı" sorgusu henüz denenmedi.
+- Git teslimi: HARDWARE-STATE-010 kaydıyla aynı; `LOCAL_ONLY_NOT_SHARED` durumu kapandı.
+- Handoff ve bağımlılıklar: Ekip üyeleri yeni oturumda `sync_develop.sh` ile `people/` klasörünü alır.
+- Açık riskler ve TBD: Sümeyye'nin soyadı TBD.
+- Sonraki adım: İlk gerçek ekip görevinde kişisel kaydın otomatik yazıldığını gözlemlemek.
+
+## 2026-10-09 10:35 +03 — AI-PERSON-HISTORY-009 — Kişi bazlı AI faaliyet hafızası
+
+- Kayıt durumu: PARTIAL
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas; AI-assisted repository implementation
+- Kişinin bu görevdeki rolü: owner / project coordinator
+- İstek ve kapsam: Hangi AI ürünü kullanılırsa kullanılsın her işten sonra gerçek insan sahibine ait ayrıntılı ve kolay sorgulanabilir bir kayıt yazılması; İlker, Baran, Zeynep, Ahmet, Sümeyye, Tuna ve Oğuzhan geçmişlerinin birbirine karışmaması; bütün AI giriş belgeleri ve CI tarafından uygulanması.
+- Başlangıç durumu: Teknik alan bazlı `ACTIVE_TASK`/`STATUS`/`WORKLOG` kayıtları vardı; fakat ortak workspace kullanan kişilerin ayrı AI faaliyet hafızası, canonical alias registry'si ve PR enforcement yoktu.
+- Ayrıntılı yapılanlar: Yedi kişi ve `_unassigned` için profile + personal AI worklog hiyerarşisi kuruldu; alias/rol/onboarding/workspace yolları `people/registry.yaml` içinde canonical hale getirildi; newest-first ayrıntılı kayıt şablonu ve `show_person_history.py` sorgu aracı eklendi. AI araçları ve benzeri araçların başlangıç/bitiş döngüleri; bütün rol onboarding'leri; teknik workspace contract'ları; Git/PR/CI akışı bu kişisel kaydı okumaya ve yazmaya bağlandı. Eski teknik faaliyetler kanıtsız biçimde kişilere mal edilmedi.
+- Değiştirilen/oluşturulan dosyalar: `people/` ağacının tamamı; `AGENTS.md`, `AI_CONTEXT.md`, `AI_AGENT_GUIDE.md`, `AI_INSTRUCTIONS.md`, root `README.md`, `DECISIONS.md`, `PROJECT_STATUS.md`; `docs/01_team/`; Git/team setup docs; bütün workspace `CONTRACT_USAGE.md` dosyaları; `.github` workflow/PR template; `interfaces/tests/validate_person_history.py`, `validate_team_workflow.py`; `scripts/show_person_history.py`; shared task/status/worklog.
+- Kararlar ve contract etkisi: Yeni accepted ADR kişi bazlı AI hafızasını zorunlu kıldı. ROS 1.1.1, MQTT 1.0.0, topic/frame/message veya Fake/Gazebo/Physical runtime contract'ı değişmedi.
+- Doğrulama: 9 geçerli + 2 beklenen-hatalı şema; 19 JSON, 18 YAML, 11 XML, 193 aktif Markdown/163 link; ROS contract; 11 rol workflow; 8 kişi hafızası; beş runtime profili; base ve X11 Compose; shell syntax; geçici cache ile Python compile; `git diff --check` geçti. İlker ve Zeynep alias sorguları doğru kişisel günlüğü açtı.
+- Çalıştırılmayanlar: ROS/Gazebo runtime, donanım, web UI ve saha testi çalıştırılmadı; bu iş governance/dokümantasyon/CI kapsamındadır.
+- Git teslimi: `feature/shared-person-ai-history`; implementation commit `137e72f`; ilk kayıt commit'i `0983a2d`; `LOCAL_ONLY_NOT_SHARED`. Private GitHub push'u, bu turda açık kullanıcı onayı olmadığı gerekçesiyle güvenlik katmanı tarafından reddedildi. `main` değiştirilmedi.
+- Handoff ve bağımlılıklar: Bütün ekip üyeleri ve kullandıkları AI araçları `people/README.md` + registry kuralını uygular. Yeni kişi için registry, profile, worklog, team/onboarding ve validator birlikte güncellenir.
+- Açık riskler ve TBD: Sümeyye'nin soyadı TBD. Mevcut geçmişin tamamı kişilere retroaktif atanmadı; yalnız bu standardın kabulünden sonraki doğrulanmış görevler kişisel günlükte yer alır.
+- Sonraki adım: Oğuzhan özel GitHub remote'una feature push'u için açık onay verir; CI sonrası branch `origin/develop`a entegre edilir ve sonra her yeni görev aynı kişi-hafızası döngüsünü uygular.

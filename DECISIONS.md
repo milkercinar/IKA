@@ -1,5 +1,66 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-09 - Simulation-Only Until Oğuzhan Explicitly Records Hardware Arrival
+
+Status: Accepted; clarifies and operationally supersedes any wording that makes hardware selection appear active/completed.
+
+Context:
+- Some documents correctly said no hardware exists but also described candidate/BOM work as the next step. An AI incorrectly summarized this as if Oğuzhan had already produced or selected all hardware.
+- The team will progress in simulation until physical hardware arrives, and Oğuzhan will explicitly update the documents when that happens.
+
+Decision:
+- Current authoritative state is: no canonical exact selection, no order evidence, no received/verified project hardware, and `SIMULATION_ONLY` operating mode.
+- `docs/03_hardware/CURRENT_HARDWARE_STATE.md` is the human-readable truth; `config/hardware/bom.yaml` and `compatibility/hardware_interfaces.yaml` are its machine-readable mirrors.
+- Component names/counts in architecture documents are future logical requirements, not inventory. No AI may claim Oğuzhan selected/listed for purchase/ordered/received hardware from those categories.
+- Until Oğuzhan explicitly confirms arrival and updates the canonical state bundle, Rover Core uses Gazebo, AI uses public/synthetic/Gazebo/replay data, Ground Station uses Fake/Gazebo Gateway, and canonical manufacturing CAD remains gated.
+- Future state transitions distinguish `requirement_only`, `candidate`, `selected`, `ordered`, `received` and `verified`; only the final two mean physical presence.
+
+Consequences:
+- Immediate implementation priorities are simulation/Fake/replay tasks, not hardware inventory or physical-integration claims.
+- When one or more parts arrive, only those exact parts change state; the whole rover is not automatically considered available.
+- CI rejects accidental drift back to a current-hardware-present interpretation until this decision and canonical state are deliberately updated.
+
+## 2026-10-09 - Person-Specific AI Activity Memory Is Mandatory
+
+Status: Accepted
+
+Context:
+- Technical workspace logs show what changed in a subsystem, but shared roles such as İlker + Baran or Ahmet + Sümeyye cannot answer reliably which work was performed for which individual.
+- The team uses multiple AI products and needs the same durable memory behavior regardless of AI tools or another assistant.
+
+Decision:
+- `people/registry.yaml` is the canonical identity/alias-to-person-file registry. Each named person has `people/<person_id>/PROFILE.md` and a newest-first, append-only-by-entry `AI_WORKLOG.md`.
+- Every AI task reads the resolved person's profile/latest history at start and writes a detailed personal entry before completion. Technical `workspaces/<area>/WORKLOG.md` and personal history are both required and share the same task ID.
+- Each entry separates the actual AI/worker from the human owner and records scope, detailed work, exact files, contract impact, tests and unrun tests, Git delivery, handoffs, risks/TBDs and next step.
+- Shared roles do not cause automatic attribution to every member. Multiple logs are updated only for genuine multiple owners; unknown ownership uses `people/_unassigned/`.
+- Pull requests must change at least one personal `AI_WORKLOG.md`; CI validates the registry, profiles, ordering marker and required latest-entry fields.
+- Personal records become shared memory only after reaching `origin/develop`; `main` remains release-only.
+
+Consequences:
+- “İlker en son ne yaptı?” and equivalent questions resolve through the registry and read the first structured entry in that person's log, with workspace/Git evidence available by task ID.
+- Adding a team member requires registry, profile, worklog, team/onboarding reference and validator updates.
+- Existing technical history is preserved; it is not retroactively attributed to people without evidence.
+
+## 2026-10-09 - develop Is the Shared AI Baseline; main Is Release-Only
+
+Status: Accepted
+
+Context:
+- Multiple people and AI chats work from separate local checkouts/sessions. Local commits and remote feature branches are not automatically loaded by another session.
+- The team needs one current integration baseline without turning `main` into a partially working assembly branch.
+
+Decision:
+- Every new task starts from synchronized `origin/develop` and runs on a role/task feature branch.
+- After relevant tests and workspace records pass, the feature is reviewed/merged into `develop` and `origin/develop` is pushed. Only then is the result considered shared with the whole team and future AI chats.
+- New clean sessions run `scripts/sync_develop.sh` before reading/implementing. The script refuses dirty worktrees and uses fast-forward-only pull.
+- `main` receives only an explicitly authorized promotion from `develop` after release-scope integration/acceptance. Direct feature work, partial integrations and force-pushes to `main` are prohibited.
+- GitHub branch protection is required operationally for `main` and recommended for `develop`; the external setting must be verified separately.
+
+Consequences:
+- `develop` may advance ahead of `main` while integration work continues.
+- Each worklog records the `origin/develop` integration commit; local-only work is marked `LOCAL_ONLY_NOT_SHARED`.
+- “Working main” means the claims for that release are backed by recorded tests. It does not imply physical rover readiness while hardware/digital-twin acceptance remains open.
+
 ## 2026-10-09 - Global ROS Topics and Humble Stale-Sensor Safety Boundary
 
 Status: Accepted

@@ -1,0 +1,18 @@
+schema_version: "1.0"
+status: simulation_only
+revision: sandbox_v0.1
+evidence_source: generic_software_sandbox_not_bom_cad_or_measurement
+base_envelope:
+  length_m: 1.0
+  width_m: 0.70
+  height_m: TBD
+  collision_monitor_polygon_xy_m:
+    - [0.50, 0.35]
+    - [0.50, -0.35]
+    - [-0.50, -0.35]
+    - [-0.50, 0.35]
+rules:
+  - This file is the single source for temporary L1 sandbox envelope values.
+  - Consumers that require copied values must be checked by repository validation.
+  - These values must not be used for fabrication, procurement, physical safety or performance claims.
+  - Replace through accepted BOM and mechanical CAD/as-built handoff; record revision impact in ADR and worklogs.

@@ -7,3 +7,6 @@
 - [ONBOARDING_MECHANICAL.md](ONBOARDING_MECHANICAL.md): Ahmet Bağcı-led mechanical team, Sümeyye's team boundary and BOM/CAD/Gazebo handoff rules.
 - [ONBOARDING_ADVISOR.md](ONBOARDING_ADVISOR.md): advisor review and decision-record rules.
 - [collaboration_and_progress_protocol.md](collaboration_and_progress_protocol.md): task/worklog protocol.
+- [../../people/README.md](../../people/README.md): kişi bazlı AI faaliyet hafızası, kimlik çözümleme ve zorunlu kayıt biçimi.
+
+Every role and its AI chat also follows [GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md): clean sessions load `origin/develop`, completed work and the actual owner's `people/<person_id>/AI_WORKLOG.md` entry reach `origin/develop`, and only accepted releases move from `develop` to `main`. Each member sets up their computer once with [TEAM_MACHINE_SETUP.md](../04_software/TEAM_MACHINE_SETUP.md) and starts every session with `bash scripts/check_dev_setup.sh`.

@@ -4,7 +4,7 @@ Son güncelleme: 2026-10-07
 
 - Ana sorumlu: Zeynep Çakır
 - Genel durum: READY_FOR_FIRST_IMPLEMENTATION
-- Güncel aşama: Exact MQTT/QoS/retain/schema boundary, macOS workflow, one-transport adapter rule and hardware-independent Fake/Gazebo/Physical parity architecture documented.
+- Güncel aşama: SIMULATION_ONLY provider period. Exact MQTT/QoS/retain/schema boundary, macOS workflow, one-transport adapter rule and hardware-independent Fake/Gazebo/future-Physical parity architecture documented; no physical rover endpoint exists.
 - Tamamlanan: Role onboarding, `CONTRACT_USAGE.md`, Fake Rover state/migration design, 8 JSON Schemas, 9 valid examples and negative contract tests; Gateway Python baseline and local-map/WGS84 gate clarified.
 - Devam eden: Kayıtlı Ground Station implementation task yok.
 - Sıradaki: Native macOS backend + separate Fake Rover + single `RoverTransport` taskını açmak.

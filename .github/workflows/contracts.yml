@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
@@ -20,6 +22,15 @@ jobs:
         run: python interfaces/tests/validate_repository.py
       - name: Validate ROS command authority contract
         run: python interfaces/tests/validate_ros_contract.py
+      - name: Validate team Git/release and portable-dev workflow
+        run: python interfaces/tests/validate_team_workflow.py
+      - name: Validate personal AI history structure
+        run: python interfaces/tests/validate_person_history.py
+      - name: Validate current simulation-only hardware state
+        run: python interfaces/tests/validate_hardware_state.py
+      - name: Require a personal AI worklog update in every pull request
+        if: github.event_name == 'pull_request'
+        run: python interfaces/tests/validate_person_history.py --require-changed-since "origin/${{ github.base_ref }}"
       - name: Validate every registered runtime profile
         shell: bash
         run: |

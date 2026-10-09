@@ -7,11 +7,11 @@
 - Status: BLOCKED_WAITING_INPUT
 - Gönderen: Oğuzhan / Rover Core hardware-selection process
 - Beklenen alıcı: Ahmet Bağcı / Mechanical
-- İstenen eylem veya karar: H0-H3 gates sonrası exact component/datasheet/CAD/keep-out/thermal/cable package'ını teslim etmek; Ahmet'in canonical CAD taskını açması
+- İstenen eylem veya karar: Current action is wait/continue simulation. In a future Oğuzhan-activated hardware phase, H0-H3 gates sonrası exact component/datasheet/CAD/keep-out/thermal/cable package'ını teslim etmek; Ahmet'in canonical CAD taskını açması.
 - İlgili dosya/interface: `config/hardware/bom.yaml`, `docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md`, `docs/03_hardware/HARDWARE_TO_CAD_HANDOFF.md`
 - Mevcut doğrulama: Process/config exists; no selected hardware or accepted BOM revision
 - Kabul ölçütü: Ahmet exact BOM revision'ı kabul edip `workspaces/mechanical/ACTIVE_TASK.md` kaydını açar
-- Sonraki adım: Oğuzhan mission requirements and candidate matrix taskını açar; power/safety choices wait for electrical owner review
+- Sonraki adım: Canonical simulation-only roverı geliştir. Oğuzhan hardware state'i açıkça değiştirmeden candidate/BOM taskı açma; future power/safety choices electrical owner review bekler.
 
 ### 2026-10-07 - Canonical CAD/As-Built Back to Rover Core
 

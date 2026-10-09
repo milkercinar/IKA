@@ -9,9 +9,9 @@
 - Beklenen alıcı: Ahmet Bağcı and assigned mechanical team
 - İstenen çıktı: Canonical manufacturable rover CAD, mounts, drawings, mesh exports and production plan
 - Gerekli giriş: Accepted BOM revision; datasheets; component CAD/mount/keep-out/cooling/cable constraints; mission packaging requirements
-- Mevcut durum: No hardware selected or available; input package does not yet exist
+- Mevcut durum: Simulation-only period. No hardware selected, ordered, received or available; input package does not exist and Oğuzhan has not activated this future handoff.
 - Kabul ölçütü: Ahmet records accepted input revision and opens a mechanical `ACTIVE_TASK.md` with exact files/outputs
-- Sonraki adım: Oğuzhan coordinates H0-H3 hardware-selection gates
+- Sonraki adım: Continue only explicitly generic/non-fabrication work if assigned; wait for Oğuzhan's future canonical hardware-state change before H0-H3 and CAD handoff.
 
 ## Kapanan Teslimler
 

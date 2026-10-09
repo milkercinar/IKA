@@ -1,0 +1,83 @@
+schema_version: "1.0"
+status: canonical
+log_policy: newest_first_after_marker
+marker: AI_WORKLOG_ENTRIES_START
+required_entry_fields:
+  - record_status
+  - human_owner
+  - performed_by
+  - request_and_scope
+  - detailed_work
+  - changed_files
+  - decisions_and_contract_impact
+  - validation
+  - not_run
+  - git_delivery
+  - handoff_and_dependencies
+  - open_risks_and_tbd
+  - next_step
+people:
+  oguzhan_elmas:
+    display_name: Oğuzhan Elmas
+    aliases: [oguzhan, "oğuzhan", "oguzhan elmas", "oğuzhan elmas"]
+    role: captain_rover_core
+    profile: people/oguzhan_elmas/PROFILE.md
+    ai_worklog: people/oguzhan_elmas/AI_WORKLOG.md
+    technical_workspaces: [workspaces/rover_core, workspaces/_shared]
+    onboarding: docs/01_team/ONBOARDING_OGUZHAN.md
+  mustafa_ilker_cinar:
+    display_name: Mustafa İlker Çınar
+    aliases: [ilker, "mustafa ilker", "mustafa ilker çınar", "mustafa ilker cinar"]
+    role: ai_perception
+    profile: people/mustafa_ilker_cinar/PROFILE.md
+    ai_worklog: people/mustafa_ilker_cinar/AI_WORKLOG.md
+    technical_workspaces: [workspaces/ai_perception]
+    onboarding: docs/01_team/ONBOARDING_AI_PERCEPTION.md
+  baran_azabagaoglu:
+    display_name: Baran Azabağaoğlu
+    aliases: [baran, "baran azabağaoğlu", "baran azabagaoglu"]
+    role: ai_perception
+    profile: people/baran_azabagaoglu/PROFILE.md
+    ai_worklog: people/baran_azabagaoglu/AI_WORKLOG.md
+    technical_workspaces: [workspaces/ai_perception]
+    onboarding: docs/01_team/ONBOARDING_AI_PERCEPTION.md
+  zeynep_cakir:
+    display_name: Zeynep Çakır
+    aliases: [zeynep, "zeynep çakır", "zeynep cakir"]
+    role: ground_station
+    profile: people/zeynep_cakir/PROFILE.md
+    ai_worklog: people/zeynep_cakir/AI_WORKLOG.md
+    technical_workspaces: [workspaces/ground_station]
+    onboarding: docs/01_team/ONBOARDING_ZEYNEP.md
+  ahmet_bagci:
+    display_name: Ahmet Bağcı
+    aliases: [ahmet, "ahmet bağcı", "ahmet bagci"]
+    role: mechanical_lead
+    profile: people/ahmet_bagci/PROFILE.md
+    ai_worklog: people/ahmet_bagci/AI_WORKLOG.md
+    technical_workspaces: [workspaces/mechanical]
+    onboarding: docs/01_team/ONBOARDING_MECHANICAL.md
+  sumeyye:
+    display_name: Sümeyye
+    aliases: ["sümeyye", sumeyye]
+    role: mechanical_team_member
+    profile: people/sumeyye/PROFILE.md
+    ai_worklog: people/sumeyye/AI_WORKLOG.md
+    technical_workspaces: [workspaces/mechanical]
+    onboarding: docs/01_team/ONBOARDING_MECHANICAL.md
+  tuna_cakar:
+    display_name: Tuna Çakar
+    aliases: [tuna, "tuna çakar", "tuna cakar", advisor, danışman]
+    role: advisor
+    profile: people/tuna_cakar/PROFILE.md
+    ai_worklog: people/tuna_cakar/AI_WORKLOG.md
+    technical_workspaces: [workspaces/_shared]
+    onboarding: docs/01_team/ONBOARDING_ADVISOR.md
+  _unassigned:
+    display_name: Unassigned / İnsan sahibi TBD
+    aliases: [unassigned, unknown, tbd]
+    role: unassigned
+    profile: people/_unassigned/PROFILE.md
+    ai_worklog: people/_unassigned/AI_WORKLOG.md
+    technical_workspaces: [workspaces/_unassigned]
+    onboarding: null

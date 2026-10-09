@@ -28,6 +28,7 @@ CONTROL_CONFIG = (
     / "safe_control_simulation.yaml"
 )
 CYCLONEDDS_CONFIG = ROOT / "compatibility" / "cyclonedds.xml"
+SANDBOX_DIMENSIONS = ROOT / "config" / "simulation" / "sandbox_dimensions.yaml"
 
 
 def load_yaml(path: Path):
@@ -44,6 +45,7 @@ def main() -> None:
     mqtt = load_yaml(MQTT_CONTRACT)
     versions = load_yaml(VERSIONS)["interfaces"]
     control = load_yaml(CONTROL_CONFIG)
+    sandbox = load_yaml(SANDBOX_DIMENSIONS)
     launch_text = SAFE_LAUNCH.read_text(encoding="utf-8")
     cyclone_root = ET.parse(CYCLONEDDS_CONFIG).getroot()
     cyclone_ns = {"cdds": "https://cdds.io/config"}
@@ -150,6 +152,21 @@ def main() -> None:
         collision["cmd_vel_in_topic"] == "/cmd_vel_smoothed"
         and collision["cmd_vel_out_topic"] == "/cmd_vel",
         "Collision Monitor input/output contract drift",
+    )
+    sandbox_polygon = [
+        coordinate
+        for point in sandbox["base_envelope"]["collision_monitor_polygon_xy_m"]
+        for coordinate in point
+    ]
+    require(
+        sandbox["status"] == "simulation_only"
+        and sandbox["evidence_source"]
+        == "generic_software_sandbox_not_bom_cad_or_measurement",
+        "sandbox dimensions must remain explicitly non-physical",
+    )
+    require(
+        collision["SandboxStop"]["points"] == sandbox_polygon,
+        "Collision Monitor sandbox polygon drifted from the single dimensions source",
     )
 
     print(

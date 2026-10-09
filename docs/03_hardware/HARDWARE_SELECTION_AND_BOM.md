@@ -1,8 +1,8 @@
 # Hardware Selection and BOM Standard
 
-Status: Active process; no physical project hardware is available as of 2026-10-07.
+Status: Future gated process; no physical project hardware or canonical exact selection exists as of 2026-10-09. Current work mode is simulation-only. Read [CURRENT_HARDWARE_STATE.md](CURRENT_HARDWARE_STATE.md) first.
 
-This document controls how candidate hardware becomes a selected baseline, how that baseline is handed to Mechanical Lead Ahmet Bağcı and how changes propagate to CAD, Gazebo and procurement.
+This document describes the process to use later when hardware selection/procurement becomes active. It is not evidence that Oğuzhan has already listed, selected, ordered or received components. Until Oğuzhan explicitly records a state change, the categories below remain future requirements and the team develops through Fake/Gazebo/replay.
 
 ## Selection Gates
 

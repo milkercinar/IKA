@@ -1,20 +1,22 @@
 # Hardware Inventory
 
-Status date: 2026-10-07.
+Status date: 2026-10-09. Current mode: `SIMULATION_ONLY`.
+
+There is no project-owned/received hardware and no accepted exact BOM. This table lists future requirement categories, not products that Oğuzhan has selected or ordered. Only Oğuzhan's explicit arrival confirmation plus canonical state updates can change this status.
 
 ## Confirmed Project-Owned Hardware
 
 | Hardware | Status | Note |
 | --- | --- | --- |
-| Tracked rover chassis | Not available / not selected | Requirements and candidate comparison pending |
-| Motors, encoders and motor drivers | Not available / not selected | Torque/speed/control/power requirements pending |
-| Battery, BMS and power conversion | Not available / not selected | Electrical owner and safety review required before freeze |
-| Embedded compute / Jetson | Not available / not selected | Exact board and JetPack stack pending |
-| One 4D/3D LiDAR | Not available / not selected | Exact model, ROS support, FOV/range/rate and supplier pending |
-| IMU | Not available / not selected | Integrated versus separate unit pending |
-| GNSS/RTK | Not available / not selected | Receiver/antenna/correction path pending |
-| Front RGB camera | Not available / not selected | Interface, lens/FOV and Jetson compatibility pending |
-| Field network equipment | Not available / not selected | Coverage/operator/security requirements pending |
+| Tracked rover chassis | Not present / requirement only | Future phase; no active selection or receipt claim |
+| Motors, encoders and motor drivers | Not present / requirement only | Future phase; exact requirements/models TBD |
+| Battery, BMS and power conversion | Not present / requirement only | Future electrical owner and safety review required before freeze |
+| Embedded compute / Jetson | Not present / requirement only | Exact future board and JetPack stack TBD |
+| One 4D/3D LiDAR | Not present / requirement only | Exact future model and all physical properties TBD |
+| IMU | Not present / requirement only | Future model/integration TBD |
+| GNSS/RTK | Not present / requirement only | Future receiver/antenna/correction path TBD |
+| Front RGB camera | Not present / requirement only | Future model/interface/lens/FOV TBD |
+| Field network equipment | Not present / requirement only | Future coverage/operator/security choice TBD |
 
 “Candidate”, “ordered” and “available” are different states. A component becomes available only after its exact model and physical possession are confirmed. No AI may infer ownership from an old plan, generic photo or proposed architecture.
 

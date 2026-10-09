@@ -1,6 +1,6 @@
 # Digital Twin Fidelity Plan
 
-Status: Canonical process. Physical hardware is not yet selected or available.
+Status: Canonical process. Current level is L1 simulation-only; no physical hardware or accepted exact BOM exists.
 
 The project goal is to make every selected rover component represented in simulation with the same logical interfaces and a justified behavior model. CAD geometry alone does not simulate a sensor, motor, encoder, battery or network. Each component therefore needs both a **geometry representation** and a **behavior adapter/model**.
 
@@ -14,7 +14,9 @@ The project goal is to make every selected rover component represented in simula
 | L3 Datasheet behavior | Gazebo plugins/adapters use selected device FOV/range/rate/noise/latency/protocol capabilities where support exists | Datasheet-to-parameter trace |
 | L4 Correlated twin | Received/assembled hardware measurements tune model and quantify error | Bench/field experiments and as-built revision |
 
-L1 may be used for early software learning, but it is not the canonical mechanical twin and must not drive fabrication. The canonical twin reaches L2 only after hardware selection and mechanical handoff.
+L1 is the active development baseline until Oğuzhan explicitly records hardware arrival. It is canonical for shared software integration and contract testing, but it is not a mechanical/fabrication twin and must not drive fabrication. The twin reaches L2 only after a future exact BOM selection and mechanical handoff.
+
+The single L1 envelope registry is `config/simulation/sandbox_dimensions.yaml`. Values copied into Nav2/Xacro/plugin syntax remain derived consumers and must be validated against that file. When the accepted BOM/CAD revision arrives, the team replaces the sandbox revision through an explicit impact review; it does not silently relabel generic dimensions as CAD or measured data.
 
 ## Component Representation
 

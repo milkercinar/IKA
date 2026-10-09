@@ -2,6 +2,8 @@
 
 İKA, tehlikeli veya erişimi zor alanlarda keşif, haritalama ve AI destekli durumsal farkındalık için geliştirilen okul/Senior Design projesidir. Birincil hedef fiziksel paletli roverdır. ROS 2/Gazebo geliştirme yöntemi zorunludur; donanım/sponsorluk başarısız olursa aynı sözleşmeleri kullanan simülasyon tabanlı gösterim contingency planıdır.
 
+**Bugünkü fiziksel durum (2026-10-09): Proje donanımı yoktur; exact seçim/sipariş/teslim kanıtı yoktur ve aktif geliştirme modu `SIMULATION_ONLY` — yalnız Fake/Gazebo/replay'dir.** Donanım gelecekte geldiğinde Oğuzhan [canonical hardware state](docs/03_hardware/CURRENT_HARDWARE_STATE.md) ve BOM dosyalarını açıkça güncelleyecektir. Bir donanım kategorisinin dokümanda geçmesi o parçanın seçildiği veya elde bulunduğu anlamına gelmez.
+
 `BÖRÜ` takım/marka adı olarak kullanılabilir; teknik sistem ve repository adı `İKA`dır. Marka, teknik kapsamı değiştirmez.
 
 ## Architecture Freeze v0.1
@@ -23,12 +25,17 @@ ADR olmadan değiştirilemez:
 
 1. [AI_CONTEXT.md](AI_CONTEXT.md)
 2. [AGENTS.md](AGENTS.md)
-3. [PROJECT_STATUS.md](PROJECT_STATUS.md)
-4. [SYSTEM_ARCHITECTURE.md](docs/02_system_architecture/SYSTEM_ARCHITECTURE.md)
-5. [ROVER_COMMUNICATION_INTERFACE_V1.md](docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md)
-6. [DEVELOPMENT_ENVIRONMENT.md](docs/04_software/DEVELOPMENT_ENVIRONMENT.md)
-7. Kişinin [rol başlangıç belgesi](docs/01_team/README.md) ve `workspaces/<alan>/` kayıtları.
-8. İlgili `workspaces/<alan>/CONTRACT_USAGE.md` dosyası.
+3. [CURRENT_HARDWARE_STATE.md](docs/03_hardware/CURRENT_HARDWARE_STATE.md)
+4. [PROJECT_STATUS.md](PROJECT_STATUS.md)
+5. [SYSTEM_ARCHITECTURE.md](docs/02_system_architecture/SYSTEM_ARCHITECTURE.md)
+6. [ROVER_COMMUNICATION_INTERFACE_V1.md](docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md)
+7. [DEVELOPMENT_ENVIRONMENT.md](docs/04_software/DEVELOPMENT_ENVIRONMENT.md)
+8. [GIT_WORKFLOW.md](docs/04_software/GIT_WORKFLOW.md) ve [TEAM_MACHINE_SETUP.md](docs/04_software/TEAM_MACHINE_SETUP.md)
+9. [Kişi bazlı AI hafızası](people/README.md), `people/registry.yaml` ve gerçek sahibin `people/<person_id>/AI_WORKLOG.md` dosyası.
+10. Kişinin [rol başlangıç belgesi](docs/01_team/README.md) ve `workspaces/<alan>/` kayıtları.
+11. İlgili `workspaces/<alan>/CONTRACT_USAGE.md` dosyası.
+
+Her AI/insan oturumu önce salt okunur `bash scripts/check_dev_setup.sh` kontrolünü, temizse ardından `bash scripts/sync_develop.sh` çalıştırarak `origin/develop` baseline'ını yükler. Tamamlanan görevler feature branch -> `develop` -> `origin/develop` akışıyla ekip ve diğer sohbetler için görünür olur. `main` günlük geliştirme branch'i değildir; yalnız kabul testleri geçmiş, gösterilebilir sürüm `develop`tan release olarak alınır.
 
 ## Ana Ürün Akışı
 
@@ -54,6 +61,7 @@ Future vision: Drone Dock ve otonom drone. Beach cleaner, robot arm ve mine dete
 - `config/calibration/`: calibration dosya adları ve TBD şablonları.
 - `config/hardware/`, `config/mechanical/`: exact BOM and revisioned CAD handoff state; currently no hardware selected/available.
 - `workspaces/`: alan bazlı görev/durum/devir hafızası.
+- `people/`: kişi bazlı AI faaliyet profilleri ve newest-first ayrıntılı günlükler; “kim en son ne yaptı?” sorgusunun canonical kaynağı.
 - `docs/99_archive/`: pre-freeze içerik koruması; canonical değildir.
 
 Her kişi `compatibility/env/<kisi>.env.example` dosyasını ignored `.env` olarak kopyalar; genel `.env.example` boş kimliklerle yalnız seçim şablonudur. Gerçek `.env`, anahtar ve tokenlar commit edilmez.

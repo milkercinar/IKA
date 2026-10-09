@@ -3,14 +3,14 @@
 ## Core Sequence
 
 1. Freeze contracts/dev environment (v0.1 complete as design).
-2. Define mission/system requirements and compare exact hardware candidates.
-3. Accept BOM H3; hand exact datasheet/CAD/constraints package to Ahmet.
-4. In parallel: Ahmet's team develops canonical CAD/fabrication; Rover Core develops sim-only sandbox then imports reviewed CAD and component behavior.
-5. Fake Rover + Ground Station mission/telemetry implementation.
-6. CAD-matched Fortress rover with LiDAR, IMU, GNSS, odometry and front RGB camera behavior.
-7. Local EKF + 2D SLAM Toolbox map + Nav2 single-target mission and manual/safety command chain.
-8. Detection/segmentation and stable ROS output.
-9. Electrical-owner-approved power/safety, selected Jetson/vehicle adapters and controlled physical integration.
+2. Build one explicitly generic simulation-only rover with canonical clock/TF/sensor/Gateway contracts.
+3. Fake Rover + Ground Station mission/telemetry implementation.
+4. Simulation-only local EKF + 2D SLAM Toolbox + Nav2 mission and command-safety chain.
+5. Detection/segmentation from public/synthetic/Gazebo/replay data and stable ROS output.
+6. Simulation fault/performance experiments and end-to-end hazardous-area scenario.
+7. Future gate, only when Oğuzhan activates it: define hardware requirements/candidates and accept exact BOM H3.
+8. Hand exact datasheet/CAD/constraints package to Ahmet; develop canonical fabrication CAD and BOM/CAD-matched twin.
+9. Electrical-owner-approved power/safety, received Jetson/vehicle adapters and controlled physical integration.
 10. As-built correlation, repeated end-to-end scenario and measured field results.
 11. Optional RGB–LiDAR colored point cloud only after core acceptance.
 
@@ -18,9 +18,11 @@ Integrate every 1–2 weeks using target selection -> navigate -> map -> observe
 
 ## Parallel Hardware / Mechanical / Simulation Gates
 
+All H0–DT2/P1 rows below are future gates. They are not active/completed hardware work and do not indicate that any part is selected, ordered or present.
+
 | Gate | Required output | Owner/status |
 | --- | --- | --- |
-| H0 requirements | Mission, terrain, payload, runtime, dimensions, budget/term constraints | Oğuzhan coordinates; numeric targets TBD |
+| H0 requirements | Mission, terrain, payload, runtime, dimensions, budget/term constraints | Future: Oğuzhan activates/coordinates; numeric targets TBD |
 | H1-H2 candidates/review | Exact model evidence and cross-discipline assessment | Rover Core + Mechanical + AI/GCS; electrical review TBD |
 | H3 BOM freeze | Accepted manufacturer/part-number revision | Project decision |
 | H4 CAD handoff | Datasheets/CAD/keep-outs delivered to Ahmet | Oğuzhan -> Ahmet |

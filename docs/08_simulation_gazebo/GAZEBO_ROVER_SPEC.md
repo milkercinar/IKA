@@ -4,7 +4,7 @@ Status: Architecture Freeze v0.1.
 
 There is one digital twin: the `rover_description` Xacro consumed by `rover_simulation` and physical bringup. No personal rover forks become authoritative.
 
-The canonical mechanical twin is derived from the selected BOM and Ahmet Bağcı's reviewed CAD handoff. Before selection, generic models are sandbox-only and must be labeled as such. Fidelity levels and hardware correlation follow [DIGITAL_TWIN_FIDELITY_PLAN.md](DIGITAL_TWIN_FIDELITY_PLAN.md).
+There is currently no physical hardware or selected BOM. The one shared rover used now is an L1 **simulation-only integration model** with generic placeholders from the single sandbox registry; it is canonical for software interfaces/tests but not a canonical mechanical/fabrication twin. In the future, after Oğuzhan records exact hardware and Ahmet supplies reviewed CAD, that same shared model is revised toward the mechanical twin. Fidelity levels and hardware correlation follow [DIGITAL_TWIN_FIDELITY_PLAN.md](DIGITAL_TWIN_FIDELITY_PLAN.md).
 
 ## Platform
 
@@ -21,6 +21,8 @@ ROS 2 Humble on Jammy, Gazebo Fortress, CycloneDDS and ros_gz bridge. Use `use_s
 - No surround/360/top camera in current model.
 
 Mass, inertia, track geometry, friction, sensor rates/noise/FOV/resolution and physical sensor transforms are TBD until selected, supplied by CAD/datasheet and later measured. Simulation assumptions must identify whether their source is placeholder, datasheet, CAD estimate or measurement.
+
+Before the BOM/CAD handoff, all shared L1 envelope assumptions come from `config/simulation/sandbox_dimensions.yaml`. Its current 1.0 m × 0.70 m footprint is explicitly generic and simulation-only. Nav2 configuration may copy the polygon only where the consumer cannot import the common YAML; repository validation must detect drift. No personal Xacro, world or safety config may introduce a second temporary dimension source.
 
 ## CAD and Behavior Import
 

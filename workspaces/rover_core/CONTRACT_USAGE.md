@@ -1,5 +1,9 @@
 # Rover Core Contract Usage
 
+## Current Operating Gate
+
+Current mode is `SIMULATION_ONLY`; no selected/ordered/received/verified project hardware exists. All current sensors, vehicle dynamics, limits and transforms are simulation placeholders unless explicitly sourced otherwise. A future requirement list is not inventory. Hardware adapters and physical claims remain inactive until Oğuzhan updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md` and exact evidence.
+
 ## Registries to Load
 
 - Runtime/version: `compatibility/versions.yaml`, `host_profiles.yaml`, `runtime_profiles.yaml`.
@@ -32,4 +36,4 @@ For hardware/digital-twin tasks also check accepted BOM, Ahmet CAD handoff revis
 
 ## Memory Update
 
-Every task closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, and cross-cutting project/ADR updates. Include host/container versions, changed files, tests, unresolved TBD and next step.
+Every task closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, cross-cutting project/ADR updates and a newest-first entry in the actual owner's person log resolved through `people/registry.yaml` (normally `people/oguzhan_elmas/AI_WORKLOG.md`). Include AI tool vs human owner, host/container versions, changed files, tests/not-run tests, unresolved TBD and next step. Follow `docs/04_software/GIT_WORKFLOW.md`: clean start from `origin/develop`, role feature branch, then tested integration/push to `origin/develop`. Record the integrated commit; never send normal work directly to `main`.

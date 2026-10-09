@@ -1,5 +1,68 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-09 - Simulation-only hardware state made authoritative
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas (başlattı, mesaj limitinde yarıda kaldı) + Oğuzhan Elmas, Opus 5.5 (inceleme, kalan düzeltmeler, kayıtlar, teslim)
+- Görev: `HARDWARE-STATE-010`
+- Yapılanlar: İlker'in AI'ının "Oğuzhan bütün donanımları çıkardı" yanlış özeti üzerine `docs/03_hardware/CURRENT_HARDWARE_STATE.md` tek yetkili kaynak yapıldı: bugün donanım yok, mod `SIMULATION_ONLY`, kategoriler envanter değildir, state yalnız Oğuzhan'ın açık bildirimiyle değişir. BOM ve `hardware_interfaces.yaml` makine-okunur `requirement_only`/`not_present` durumuna geçti; ADR, giriş belgeleri, roadmap, inventory, rol onboarding/status/handoff kayıtları hizalandı; `validate_hardware_state.py` CI'a eklendi. Oğuzhan Elmas son taramada `docs/01_team/team.md` ve `workspaces/mechanical/ACTIVE_TASK.md` ifadelerini "gelecekte" olarak düzeltti, Oğuzhan'ın kişisel AI günlüğüne kayıt ekledi.
+- Doğrulama: Schema, repository, ROS contract, team workflow, person history ve hardware state kontrolleri, beş runtime profili ve compose yerelde geçti.
+- Çalıştırılmayanlar: ROS/Gazebo runtime ve fiziksel test (kapsam dışı).
+- Sonuç: DONE. Aynı teslimde `AI-PERSON-HISTORY-009` commit'leri (`137e72f`, `0983a2d`, `5a4bd99`) de GitHub'a gönderildi.
+- Sonraki adım: Rover Core `feature/simulation-minimal-twin`.
+- Handoff: None.
+
+## 2026-10-09 - Person-specific AI activity memory and enforcement
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `AI-PERSON-HISTORY-009`
+- Implementation commit: `137e72f`
+- Yapılanlar: `people/registry.yaml` alias/kimlik kaynağı, yedi kişi ve `_unassigned` için ayrı `PROFILE.md` + newest-first `AI_WORKLOG.md`, zorunlu ayrıntılı entry şablonu ve alias ile son kaydı gösteren CLI oluşturuldu. AGENTS/Oğuzhan Elmas/genel AI rehberleri, tüm rol onboarding'leri, teknik workspace contract'ları, Git akışı, PR şablonu ve takım protokolü kişi kaydını zorunlu tutacak şekilde bağlandı. CI, yapısal bütünlüğü ve her PR'da en az bir gerçek kişi günlüğü değişikliğini kontrol eder.
+- Atıf kuralı: AI işi insan yapmış gibi yazılmaz; `İşi yapan` ve `İnsan sahibi` ayrıdır. İlker/Baran ve Ahmet/Sümeyye günlükleri ortak workspace'e rağmen ayrıdır; yalnız gerçek ortak sahiplikte birden fazla günlük güncellenir. Sahip bilinmiyorsa `_unassigned` kullanılır.
+- Doğrulama: 9 valid + 2 expected-invalid schema; 19 JSON, 18 YAML, 11 XML, 193 active Markdown/163 links; ROS 1.1.1; 11 role Git/workflow; 8 person-history; 5 runtime profile; base + X11 Compose; shell syntax; temp-cache Python compile; diff check geçti. `show_person_history.py ilker` ve `zeynep` doğru dosyaları buldu.
+- Çalıştırılmayanlar: ROS/Gazebo runtime veya fiziksel donanım testi çalıştırılmadı; görev yalnız repository governance/dokümantasyon/CI kapsamındadır.
+- Sonuç: Yerel implementation DONE; `LOCAL_ONLY_NOT_SHARED`. Private GitHub feature push'u açık kullanıcı onayı bulunmadığı gerekçesiyle güvenlik katmanı tarafından reddedildi. Mevcut eski teknik kayıtlar kanıtsız biçimde kişilere geriye dönük atanmadı.
+- Sonraki adım: Oğuzhan exact private-repo push'una açık onay verir; feature CI sonrası `origin/develop`a entegre edilir. Ardından ilk gerçek kişi görevlerinde şablonlu kayıt üretilir.
+- Handoff: Bütün ekip ve kullandıkları AI araçları; canonical başlangıç noktası `people/README.md` + `people/registry.yaml`.
+
+## 2026-10-09 - Team machine setup guide and read-only preflight
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `GIT-TEAM-SETUP-008`
+- Yapılanlar: `docs/04_software/TEAM_MACHINE_SETUP.md` (ilk kurulum, mevcut klonun güncellenmesi, oturum başı, PR ile `develop`a teslim, yasaklar, AI kontrol listesi, sık sorunlar) ve salt okunur `scripts/check_dev_setup.sh` (origin, Git kimliği, GitHub erişimi, `develop` takip/güncelliği, branch/worktree, `.env`, `gh`) eklendi. `AGENTS.md`, `AI_CONTEXT.md`, README'ler ve `GIT_WORKFLOW.md` oturum başında preflight'ı zorunlu kıldı. `GIT_WORKFLOW.md` terfi metni fast-forward modeline hizalandı; varsayılan teslim yolu PR, merged branch silme adımı eklendi. `validate_team_workflow.py` preflight'ın salt okunur kalmasını ve dökümanların bağlantılarını denetliyor.
+- Doğrulama: Preflight bu makinede 0 FAIL/0 WARN; kimliksiz, erişimsiz ve `main` üzerinde kirli geçici klonda 3 FAIL (exit 1). shellcheck temiz. Guard negatif testi (preflight'a `git push` eklenmesi) yakalandı. Schema, repository, ROS contract ve team-workflow kontrolleri geçti.
+- Engellenen: Oğuzhan Elmas'ın merged remote feature branch'leri silmesi ve `delete_branch_on_merge` ayarını açması izin sisteminde engellendi; ikisi Oğuzhan'a bırakıldı.
+- Sonuç: DONE.
+- Sonraki adım: Ekip üyeleri kurulum rehberinin Bölüm 1'ini uygular; Rover Core `feature/simulation-minimal-twin` görevini açar.
+- Handoff: None.
+
+## 2026-10-09 - GitHub protection verified and first develop -> main promotion
+
+- İnsan sorumlu: Oğuzhan Elmas (repository admin; ayarları web arayüzünden uyguladı)
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `GIT-PROTECTION-007`
+- Yapılanlar: `feature/shared-git-release-workflow` push edildi, CI yeşil geldikten sonra `develop` `60b15c7`ye fast-forward edildi ve aynı commit `main`e fast-forward ile terfi etti. Oğuzhan Elmas'ın `gh api` ile koruma/repo ayarı değiştirmesi izin sisteminde engellendi; ayarları Oğuzhan uyguladı, Oğuzhan Elmas API'den geri okuyup `GIT_WORKFLOW.md` içine doğrulanmış durumu yazdı. Protection handoff'u kapatıldı.
+- Doğrulanan GitHub durumu: `main` PR (0 approval) + strict `validate` + conversation resolution + no force-push/delete; `develop` non-strict `validate` + no force-push/delete; admin enforcement off; default branch `develop`. Collaborators: `milkercinar` (write), `zeynepcakiir` (write); `gfbaran` daveti beklemede.
+- Doğrulama: Schema, repository, ROS contract, team-workflow, profile ve Compose kontrolleri yerelde geçti; `60b15c7` için GitHub Actions `validate` success. CI kapısının bir PR üzerinde gösterimi henüz yapılmadı.
+- Sonuç: DONE.
+- Açık risk/TBD: Kişisel hesap repo'su olduğu için `main` push'u isim bazında kısıtlanamıyor; Ahmet/Sümeyye/advisor GitHub erişimi TBD; "Automatically delete head branches" kapalı.
+- Sonraki adım: Rover Core `feature/simulation-minimal-twin` görevini güncel `develop`tan açar.
+- Handoff: GitHub Branch Protection CLOSED.
+
+## 2026-10-09 - Shared develop baseline and release-only main workflow
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `GIT-RELEASE-WORKFLOW-006`
+- Implementation commit: `fed37be`
+- Yapılanlar: `origin/develop` bütün insan/AI sohbetleri için shared integration baseline yapıldı; safe clean-session sync helper, feature -> develop -> remote delivery, local-only failure state and release-only `main` criteria documented. Root AI rules, every named role onboarding and every workspace contract guide synchronized. PR template and CI workflow guard added. Devcontainers advertise optional GPU; X11 first-use procedure clarified. Existing 1.0 × 0.70 m L1 footprint moved to one explicitly simulation-only registry and Collision Monitor drift is CI-checked.
+- Doğrulama: 9 valid + 2 negative examples; 19 JSON, 17 YAML, 11 XML; 174 active Markdown/135 links; ROS 1.1.1 guard; 11 role-doc workflow guard; five profiles; base/X11 Compose; shell/Python/diff checks; sync helper dirty-worktree negative case all passed. No new Gazebo rover or hardware behavior was claimed/tested.
+- Dış durum: `gh auth status` reported no authenticated GitHub host, so branch protection was not changed or claimed enabled. Separate handoff opened.
+- Sonuç: Repository workflow/config/documentation implementation DONE; publish to `origin/develop` is the closing Git step. `main` intentionally remains unchanged.
+- Sonraki adım: Oğuzhan authenticates as repository admin and applies/verifies protection; development teams begin future tasks from `origin/develop`.
+
 ## 2026-10-09 - Global namespace and stale-sensor boundary hardened
 
 - İnsan sorumlu: Oğuzhan Elmas / shared interface coordination

@@ -4,6 +4,8 @@
 
 Ground Station uses MQTT + HTTP/WebSocket only. It never imports ROS messages, discovers DDS participants or knows ROS node names.
 
+Current provider mode is `SIMULATION_ONLY`: Fake Rover and Gazebo Gateway. Physical is only a future adapter slot because no project hardware exists. Oğuzhan must explicitly update `docs/03_hardware/CURRENT_HARDWARE_STATE.md` before any physical-provider claim.
+
 ## Commands
 
 - `rover/{rover_id}/command/navigate`
@@ -32,4 +34,4 @@ The Fake Rover is a separate broker client that implements the rover side of the
 
 ## Memory Update
 
-Every task closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, routes/topics/schemas touched, mode tested, validations/failures, unresolved TBD and one next step.
+Every task closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, and a newest-first `people/zeynep_cakir/AI_WORKLOG.md` entry. Include AI tool vs Zeynep as owner, routes/topics/schemas and files touched, mode tested, validations/not-run tests/failures, unresolved TBD and one next step. After review/test, integrate and push the feature and personal record to `origin/develop` so later macOS/Linux AI sessions load the same Fake/Gazebo/real contract. Daily work never targets `main`.

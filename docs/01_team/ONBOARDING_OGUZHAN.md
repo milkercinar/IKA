@@ -5,12 +5,14 @@ Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 ## Mandatory Read Order
 
 1. Root `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`.
+   Before any hardware statement, read `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.
 2. `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`.
 3. Canonical uppercase Interface v1, TF convention and ROS 2 interface contract.
 4. `compatibility/versions.yaml`, `host_profiles.yaml`, `runtime_profiles.yaml`, `frames.yaml`, `topic_contract.yaml`, `qos_profiles.yaml`, `hardware_interfaces.yaml`.
 5. `docs/08_simulation_gazebo/GAZEBO_ROVER_SPEC.md`.
 6. `docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md`, `HARDWARE_TO_CAD_HANDOFF.md` and Digital Twin Fidelity Plan.
 7. `workspaces/rover_core/README.md`, `CONTRACT_USAGE.md`, `STATUS.md`, `ACTIVE_TASK.md`, `HANDOFF.md`; for CAD interaction also read `workspaces/mechanical/HANDOFF.md`.
+8. `people/registry.yaml`, `people/oguzhan_elmas/PROFILE.md` and the newest entry in `people/oguzhan_elmas/AI_WORKLOG.md`.
 
 ## Environment
 
@@ -24,7 +26,7 @@ Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 - `rover_description`, `rover_simulation`, `rover_bringup`, `rover_localization`, `rover_navigation`, `rover_vehicle`.
 - ROS side of `rover_gateway`; MQTT/schema changes remain shared-contract work.
 - Physical driver adapters and safe hardware bring-up.
-- Mission/system requirements, hardware candidate evidence and exact BOM coordination before Ahmet's CAD handoff.
+- Future mission/system requirements, candidate evidence and exact BOM coordination when Oğuzhan explicitly activates the hardware phase; no such completed selection exists today.
 
 ## Contract Use
 
@@ -41,16 +43,20 @@ Fake, Gazebo and physical implementations may replace drivers/adapters only. Top
 
 1. Copy `compatibility/env/oguzhan.env.example` to `.env` and run `bash compatibility/validate_runtime_env.sh .env`.
 2. Check `PROJECT_STATUS.md` and Rover Core `STATUS.md`: the Humble/Fortress sim image and ten package scaffolds passed on 2026-10-07. Rebuild only after relevant Docker/dependency changes; do not repeat work just because a new chat starts.
-3. Write H0 mission/hardware requirements and exact candidate matrix; do not claim any component available.
-4. Use a clearly simulation-only skid-steer sandbox for toolchain/TF/control learning while H1-H3 selection proceeds.
-5. After BOM freeze, hand exact component package to Ahmet; import reviewed CAD revision into canonical Xacro and component behavior adapters.
-6. Validate `/clock`, exclusive TF ownership, 2D SLAM Toolbox map and sensors with the simulation smoke test; validate Nav2/teleop safety separately with `ros2 run rover_navigation check_velocity_authority.py --full-chain` while the canonical stack is running.
-7. Run `EXP_SLAM_###` and `EXP_NAV_###`; correlate later against as-built hardware.
+3. Build the clearly labeled simulation-only skid-steer rover and canonical `/clock`/TF/sensor topic flow. No physical model/limit/calibration claim is allowed.
+4. Validate 2D SLAM Toolbox, localization, Nav2, obstacle avoidance, Gateway and Fake/Gazebo parity entirely in simulation.
+5. Validate Nav2/teleop safety separately with `ros2 run rover_navigation check_velocity_authority.py --full-chain` while the canonical simulation stack is running.
+6. Run simulation-mode `EXP_SLAM_###` and `EXP_NAV_###`; record `hardware: none`.
+7. Only after Oğuzhan explicitly changes the hardware state, open a separate hardware-selection/receipt task. After future BOM freeze and Ahmet CAD handoff, replace placeholders and later correlate against as-built hardware.
 
 ## Forbidden
 
-Do not choose sensor models, calibration, covariance, motor protocol/limits or electrical values without real data. Do not rename topics/frames, publish a second command path, drive motors outside safety, or expose DDS remotely.
+Do not choose sensor models, calibration, covariance, motor protocol/limits or electrical values without real data. Do not describe hardware as selected/ordered/in transit/received until Oğuzhan changes canonical state. Do not rename topics/frames, publish a second command path, drive motors outside safety, or expose DDS remotely.
+
+## Git Delivery
+
+On a clean new chat run `bash scripts/sync_develop.sh`, then create the Rover Core feature branch from updated `develop`. After tests and memory records, integrate/push the result to `origin/develop` so every teammate/AI can load it. As captain, Oğuzhan may promote `develop` to `main` only as a separate release after the declared integration/acceptance suite passes; normal Rover Core work never goes directly to `main`.
 
 ## Mandatory End-of-Task Record
 
-Before the AI chat ends: update `ACTIVE_TASK.md` checkpoint/result, `STATUS.md`, append `WORKLOG.md`, create/update `HANDOFF.md` for dependencies, and update `PROJECT_STATUS.md`/`DECISIONS.md` when cross-cutting. Record changed files, exact tests, host/container, unresolved TBDs and one concrete next step.
+Before the AI chat ends: update `ACTIVE_TASK.md` checkpoint/result, `STATUS.md`, append `WORKLOG.md`, create/update `HANDOFF.md` for dependencies, and update `PROJECT_STATUS.md`/`DECISIONS.md` when cross-cutting. Then prepend a detailed record to `people/oguzhan_elmas/AI_WORKLOG.md` using the template in `people/_template/`; state the AI tool separately from Oğuzhan as human owner. Record changed files, exact tests, unrun tests, host/container, branch/commit/share state, unresolved TBDs and one concrete next step. This personal entry is mandatory even when the technical workspace log was also updated.

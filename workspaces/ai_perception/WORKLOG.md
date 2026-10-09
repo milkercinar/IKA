@@ -12,7 +12,8 @@
 - Çalıştırılmayan: `validate_examples.py` (jsonschema not in AI image; schemas unchanged); Baran's machine; AI Dev Container (`.devcontainer/ai-perception`) open-in-VS Code path; Jetson.
 - Sonuç: DONE (laptop environment only; not Jetson evidence)
 - Açık risk/TBD: onnxruntime is CPU-only in this image (no CUDA EP); acceptable for export checks, GPU ORT/TensorRT belongs to the Jetson stack (JetPack TBD). Hosts with driver < 580 get CPU-only torch. 4 GB VRAM limits training batch/model size.
-- Sonraki adım: Commit/PR the change; then open `dataset_v0.1` + AI hardware requirements task.
+- Git teslimi: `feature/ai-env-pin`, commit `e057fd3` + merge of `origin/develop` `7a1c16a`; LOCAL_ONLY_NOT_SHARED until pushed and merged into `develop`.
+- Sonraki adım: Push branch and open PR into `develop`; then open `dataset_v0.1` task.
 - Handoff: None (Baran should rebuild `ika-dev-ai` after merge and confirm host driver >= 580 if using GPU).
 
 ## 2026-10-07 - No-camera/no-Jetson hardware gate recorded

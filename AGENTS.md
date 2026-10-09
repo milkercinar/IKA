@@ -4,13 +4,16 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 
 ## Zorunlu Başlangıç
 
-1. `AI_CONTEXT.md` dosyasını oku.
-2. `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md` ve görev alanı belgesini oku.
-3. Kullanıcının kim olduğunu/rolünü belirle; belli değilse sormadan görev uydurma, `_unassigned` kullan.
-4. `PROJECT_STATUS.md` ve tüm `workspaces/*/ACTIVE_TASK.md` dosyalarını kontrol et.
-5. İlgili workspace `ACTIVE_TASK.md` kaydını aç; bitince `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` güncelle.
-6. Rolün `workspaces/<alan>/CONTRACT_USAGE.md` dosyasındaki producer/consumer, adapter ve doğrulama kurallarını uygula.
-7. Hardware/CAD/Gazebo işi ise accepted BOM ve CAD handoff revision'ını kontrol et; candidate veya placeholder'ı gerçek donanım gibi yazma.
+1. Önce `bash scripts/check_dev_setup.sh` çalıştır (salt okunur kurulum/senkron kontrolü); `FAIL` varsa işe başlama ve kullanıcıya `docs/04_software/TEAM_MACHINE_SETUP.md` içindeki ilgili adımı göster. Sonra `git status` ve tüm aktif görevleri koru. Yeni/temiz bir oturumsa `bash scripts/sync_develop.sh` ile `origin/develop`ı yükle; dirty veya devam eden feature branch'inde körlemesine branch değiştirme.
+2. `AI_CONTEXT.md`, `docs/04_software/GIT_WORKFLOW.md` ve `docs/04_software/TEAM_MACHINE_SETUP.md` dosyalarını oku.
+3. `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md` ve görev alanı belgesini oku.
+4. Kullanıcının/görev sahibinin kimliğini `people/registry.yaml` ile belirle; belli değilse kişi uydurma, `people/_unassigned/` ve `workspaces/_unassigned/` kullan.
+5. Gerçek insan sahibinin `people/<person_id>/PROFILE.md` ve `AI_WORKLOG.md` dosyasını oku. “En son ne yaptı?” sorusunda önce newest-first kişisel günlüğü, sonra aynı task ID'li teknik workspace/Git kanıtını kullan.
+6. `PROJECT_STATUS.md` ve tüm `workspaces/*/ACTIVE_TASK.md` dosyalarını kontrol et.
+7. İlgili workspace `ACTIVE_TASK.md` kaydını aç; bitince `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` güncelle.
+8. Rolün `workspaces/<alan>/CONTRACT_USAGE.md` dosyasındaki producer/consumer, adapter ve doğrulama kurallarını uygula.
+9. Hardware/CAD/Gazebo işi ise accepted BOM ve CAD handoff revision'ını kontrol et; candidate veya placeholder'ı gerçek donanım gibi yazma.
+10. Her görevde `docs/03_hardware/CURRENT_HARDWARE_STATE.md` dosyasını current physical truth olarak kabul et. Oğuzhan açıkça “donanım geldi” demeden ve canonical state dosyaları güncellenmeden hiçbir fiziksel parçayı seçilmiş/sipariş edilmiş/yolda/gelmiş/doğrulanmış sayma.
 
 ## Frozen Kurallar
 
@@ -23,7 +26,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Fake Rover, Gazebo Rover ve Physical Rover aynı outward-facing logical contract’ı vermek ZORUNDADIR. Kaynak türü yalnızca adapter/config ile değişir.
 - Bilinmeyen donanım modeli, pin, voltaj, covariance, calibration veya performans değeri tahmin edilmez; `TBD` yazılır ve kullanıcıdan ölçüm/model istenir.
 - Humble Collision Monitor stale sensörü ignore eder; bunu fail-safe sanma. Physical motion, `rover_vehicle` command/LiDAR freshness interlock ve fiziksel E-stop doğrulanana kadar blocked kalır.
-- 2026-10-07 itibarıyla fiziksel proje donanımı yoktur. `config/hardware/bom.yaml` seçilmeden/teslim alınmadan hiçbir parçayı available sayma.
+- 2026-10-09 itibarıyla fiziksel proje donanımı ve canonical exact seçim yoktur; aktif çalışma modu `SIMULATION_ONLY`dır. Donanım kategorilerinin dokümanda listelenmesi envanter değildir. Oğuzhan state'i açıkça güncelleyene kadar yalnız Fake/Gazebo/replay kullan; “Oğuzhan bütün donanımları belirledi”, “sipariş verildi” veya “donanım geliyor” çıkarımı yapma.
 - CAD geometry ile simulated behavior aynı şey değildir. Mechanical source CAD'i; Rover Core Xacro/URDF, plugin/adapter ve behavior modelini owns eder. Revisions are traceable.
 
 ## Sistem Sınırları
@@ -46,6 +49,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 
 Rol başlangıç dosyaları `docs/01_team/` altındadır. İlker/Baran işlerinde gerçek görev sahibi yazılır.
 Ahmet/Sümeyye `workspaces/mechanical/` kullanır. Advisor ayrı workspace kullanmaz ve review kayıtlarını `_shared` üzerinden koordine eder.
+Her insanın AI tarafından yapılan iş geçmişi `people/<person_id>/AI_WORKLOG.md` içinde ayrıdır; ortak workspace kaydı kişisel kaydın yerine geçmez.
 
 ## Scope Koruması
 
@@ -56,9 +60,15 @@ Ahmet/Sümeyye `workspaces/mechanical/` kullanır. Advisor ayrı workspace kulla
 
 ## Git, Güvenlik ve Doğrulama
 
-- `main` üzerinde doğrudan feature geliştirme yapma. `develop` ve `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*`, `feature/mechanical-*` kullan. Existing historical direct-main commits are not rewritten; new work adopts the policy.
+- `main` üzerinde doğrudan feature veya günlük entegrasyon geliştirmesi yapma. Her görev güncel `origin/develop`tan açılan `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*`, `feature/mechanical-*` veya `feature/shared-*` branch'inde yürür.
+- Test edilmiş ve kayıtları tamamlanmış görev feature branch'inden `develop`a merge edilir ve `origin/develop`a push edilir. Yalnız local commit veya yalnız remote feature branch diğer AI sohbetlerinin ortak baseline'ı değildir.
+- Her yeni AI sohbeti temiz başlangıçta `scripts/sync_develop.sh` çalıştırır; ağ/auth yoksa işi shared göstermez, `LOCAL_ONLY_NOT_SHARED` ve exact commit/branch kaydı bırakır.
+- `main` yalnız `develop`tan, Oğuzhan veya açık release coordinator onayıyla ve release-scope kabul testleri geçince güncellenir. Çalışmayan/yarım entegrasyon `main`e alınmaz; direct push ve force-push yapılmaz.
 - Secrets/tokens/keys hardcode veya commit edilmez. Kişinin `compatibility/env/<kisi>.env.example` dosyası `.env` olarak kopyalanır; başka kişinin runtime tuple'ı kullanılmaz.
 - `sources/` varsa salt okunur referanstır. `docs/99_archive/` sadece tarihsel korumadır; aktif gereksinim veya contract olarak kullanılmaz.
 - Interface değişiminde ADR + canonical docs + `compatibility/` + examples + tests birlikte güncellenir.
 - Her görev bitmeden ilgili `ACTIVE_TASK.md`, `STATUS.md`, `WORKLOG.md` ve gerekiyorsa `HANDOFF.md` güncellenir. Proje genelini etkileyen sonuç ayrıca `PROJECT_STATUS.md`/`DECISIONS.md` içine işlenir; bu kayıtlar olmadan görev tamamlanmış sayılmaz.
+- Her görev bitmeden gerçek insan sahibinin `people/<person_id>/AI_WORKLOG.md` dosyasına `people/_template/AI_WORKLOG_ENTRY_TEMPLATE.md` alanlarıyla ayrıntılı newest-first kayıt eklenir. Birden fazla insan sahibi varsa her birinin günlüğü ayrı güncellenir; sahibi bilinmiyorsa `_unassigned` kullanılır.
+- Kişi kaydında `İşi yapan` AI/insan ile `İnsan sahibi` mutlaka ayrılır. AI çalışması insanın kendi uygulaması gibi gösterilmez; çalıştırılmayan testler ve `LOCAL_ONLY_NOT_SHARED` durumu açıkça yazılır.
+- Görev ancak gerekli commit `origin/develop` üzerinde doğrulanınca ekipçe paylaşılmış sayılır; worklog integrated commit ID'yi yazar. `main` promotion ayrı bir release işidir.
 - Çalıştırılmayan test çalıştırılmış gibi gösterilmez. İnsan tarafından doğrulanmayan işi insan yapmış gibi yazma.

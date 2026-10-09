@@ -13,6 +13,9 @@
     "RMW_IMPLEMENTATION": "rmw_cyclonedds_cpp",
     "CYCLONEDDS_URI": "file:///workspace/IKA/compatibility/cyclonedds.xml"
   },
+  "hostRequirements": {
+    "gpu": "optional"
+  },
   "customizations": {
     "vscode": {
       "extensions": ["ms-iot.vscode-ros", "ms-python.python", "ms-vscode.cpptools"]

@@ -9,7 +9,7 @@ Bu dosya proje açıldığında okunacak kısa ve authoritative bağlamdır. Ayr
 - Amaç: hazardous/difficult area exploration, mapping ve AI-assisted situational awareness.
 - Birincil teslim: fiziksel rover. Donanım/sponsorluk başarısızlığında aynı interface'lerle simulation-based contingency.
 - Canonical demo: Ground Station harita hedefi -> Gateway -> Nav2 -> otonom sürüş/haritalama -> perception observation -> rapor/telemetri.
-- Physical state (2026-10-07): no rover hardware is selected, purchased or available. Candidate, ordered, received and verified are distinct states.
+- Physical state (2026-10-09): no rover hardware is selected in the canonical BOM, ordered, received, verified or available. Current operating mode is `SIMULATION_ONLY` until Oğuzhan explicitly confirms arrival and updates [CURRENT_HARDWARE_STATE.md](docs/03_hardware/CURRENT_HARDWARE_STATE.md) plus the BOM. Hardware categories below are future logical requirements, not inventory.
 
 ## Freeze v0.1 — ADR Olmadan Değişmez
 
@@ -44,19 +44,23 @@ Not current core: Drone Dock (future vision), autonomous drone (future), 360/mul
 
 ## Team
 
-| Kişi | Rol | Workspace |
-| --- | --- | --- |
-| Oğuzhan Elmas | Captain; Autonomous Robotics + Embedded/Hardware Integration | `workspaces/rover_core/` |
-| Mustafa İlker Çınar | AI / Perception | `workspaces/ai_perception/` |
-| Baran Azabağaoğlu | AI / Perception | `workspaces/ai_perception/` |
-| Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` |
-| Ahmet Bağcı | Mechanical Lead; CAD, fabrication and as-built ownership | `workspaces/mechanical/` |
-| Sümeyye | Mechanical Design & Module Integration under Ahmet | `workspaces/mechanical/` |
-| Tuna Çakar | Advisor | review |
+| Kişi | Rol | Workspace | Kişisel AI geçmişi |
+| --- | --- | --- | --- |
+| Oğuzhan Elmas | Captain; Autonomous Robotics + Embedded/Hardware Integration | `workspaces/rover_core/` | `people/oguzhan_elmas/AI_WORKLOG.md` |
+| Mustafa İlker Çınar | AI / Perception | `workspaces/ai_perception/` | `people/mustafa_ilker_cinar/AI_WORKLOG.md` |
+| Baran Azabağaoğlu | AI / Perception | `workspaces/ai_perception/` | `people/baran_azabagaoglu/AI_WORKLOG.md` |
+| Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` | `people/zeynep_cakir/AI_WORKLOG.md` |
+| Ahmet Bağcı | Mechanical Lead; CAD, fabrication and as-built ownership | `workspaces/mechanical/` | `people/ahmet_bagci/AI_WORKLOG.md` |
+| Sümeyye | Mechanical Design & Module Integration under Ahmet | `workspaces/mechanical/` | `people/sumeyye/AI_WORKLOG.md` |
+| Tuna Çakar | Advisor | review / `workspaces/_shared/` | `people/tuna_cakar/AI_WORKLOG.md` |
 
-## Hardware -> CAD -> Digital Twin Workflow
+## Current Simulation-Only Mode and Future Hardware Transition
 
-1. Oğuzhan coordinates requirements, exact candidate evidence and cross-team hardware review.
+Today all roles work with Fake Rover, Gazebo, synthetic/public/team data or recorded replay. No AI may infer from a requirements list that Oğuzhan already selected hardware or that a device is purchased/in transit. Exact model, order and arrival dates are all TBD.
+
+The following is a **future transition sequence**, not completed or currently available hardware:
+
+1. When Oğuzhan activates the hardware phase, requirements, candidate evidence and cross-team review are recorded.
 2. Accepted manufacturer/part-number BOM revision and datasheet/CAD package are handed to Ahmet.
 3. Ahmet leads canonical manufacturable CAD; Sümeyye and future mechanical members work under him.
 4. Oğuzhan imports reviewed CAD exports into Xacro/URDF/Gazebo and adds per-component plugins/adapters/fault models.
@@ -130,13 +134,17 @@ Daily Ground Station work is native macOS: frontend, FastAPI, MQTT, WebSocket, D
 
 ## Required Agent Loop
 
-Read `AGENTS.md`; identify role; read that role’s onboarding and `workspaces/<area>/CONTRACT_USAGE.md`; check `PROJECT_STATUS.md`; obey freeze/contracts; open workspace task; implement/test; update `ACTIVE_TASK.md`, `STATUS.md`, `WORKLOG.md`, needed `HANDOFF.md` and project-level records before ending. Ask for missing hardware model/calibration instead of guessing.
+Start every session with the read-only `bash scripts/check_dev_setup.sh` (fix any `FAIL` per `docs/04_software/TEAM_MACHINE_SETUP.md`). On a clean new session run `bash scripts/sync_develop.sh` so the checkout matches `origin/develop`; never discard a dirty worktree or an active feature task. Read `AGENTS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md` and `docs/04_software/GIT_WORKFLOW.md`; resolve the real human owner through `people/registry.yaml`; read that person's `PROFILE.md`/`AI_WORKLOG.md`, role onboarding and `workspaces/<area>/CONTRACT_USAGE.md`; check `PROJECT_STATUS.md`; obey freeze/contracts; open a feature/workspace task; implement/test. Before ending, update technical `ACTIVE_TASK.md`/`STATUS.md`/`WORKLOG.md`/needed `HANDOFF.md` plus the human owner's personal `AI_WORKLOG.md` with detailed evidence. Completed shared work is merged/pushed to `origin/develop` and its commit is recorded. `main` is updated only by an authorized release promotion after release-scope acceptance. Ask for missing hardware model/calibration instead of guessing.
 
 Canonical docs:
 
 - `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`
 - `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`
 - `docs/04_software/DEVELOPMENT_ENVIRONMENT.md`
+- `docs/04_software/GIT_WORKFLOW.md`
+- `docs/04_software/TEAM_MACHINE_SETUP.md`
+- `docs/03_hardware/CURRENT_HARDWARE_STATE.md`
+- `people/README.md` and `people/registry.yaml`
 - `docs/08_simulation_gazebo/GAZEBO_ROVER_SPEC.md`
 - `docs/11_testing/TEST_AND_EXPERIMENT_STANDARD.md`
 
