@@ -1,5 +1,19 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-09 - Person-specific AI activity memory and enforcement
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `AI-PERSON-HISTORY-009`
+- Implementation commit: `137e72f`
+- Yapılanlar: `people/registry.yaml` alias/kimlik kaynağı, yedi kişi ve `_unassigned` için ayrı `PROFILE.md` + newest-first `AI_WORKLOG.md`, zorunlu ayrıntılı entry şablonu ve alias ile son kaydı gösteren CLI oluşturuldu. AGENTS/Oğuzhan Elmas/genel AI rehberleri, tüm rol onboarding'leri, teknik workspace contract'ları, Git akışı, PR şablonu ve takım protokolü kişi kaydını zorunlu tutacak şekilde bağlandı. CI, yapısal bütünlüğü ve her PR'da en az bir gerçek kişi günlüğü değişikliğini kontrol eder.
+- Atıf kuralı: AI işi insan yapmış gibi yazılmaz; `İşi yapan` ve `İnsan sahibi` ayrıdır. İlker/Baran ve Ahmet/Sümeyye günlükleri ortak workspace'e rağmen ayrıdır; yalnız gerçek ortak sahiplikte birden fazla günlük güncellenir. Sahip bilinmiyorsa `_unassigned` kullanılır.
+- Doğrulama: 9 valid + 2 expected-invalid schema; 19 JSON, 18 YAML, 11 XML, 193 active Markdown/163 links; ROS 1.1.1; 11 role Git/workflow; 8 person-history; 5 runtime profile; base + X11 Compose; shell syntax; temp-cache Python compile; diff check geçti. `show_person_history.py ilker` ve `zeynep` doğru dosyaları buldu.
+- Çalıştırılmayanlar: ROS/Gazebo runtime veya fiziksel donanım testi çalıştırılmadı; görev yalnız repository governance/dokümantasyon/CI kapsamındadır.
+- Sonuç: DONE. Mevcut eski teknik kayıtlar kanıtsız biçimde kişilere geriye dönük atanmadı.
+- Sonraki adım: İlk gerçek kişi görevlerinde şablonlu kayıt üretmek ve yeni üye eklenirse registry/profile/log/onboarding/validator setini birlikte güncellemek.
+- Handoff: Bütün ekip ve kullandıkları AI araçları; canonical başlangıç noktası `people/README.md` + `people/registry.yaml`.
+
 ## 2026-10-09 - Team machine setup guide and read-only preflight
 
 - İnsan sorumlu: Oğuzhan Elmas
