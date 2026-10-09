@@ -2,6 +2,8 @@
 
 Bu klasör, teknik alan günlüklerinden ayrı olarak **hangi insan adına hangi AI işinin yapıldığını** kaydeder. Amaç, herhangi bir AI sohbetinin “İlker en son ne yaptı?”, “Zeynep için hangi işler tamamlandı?” veya “Oğuzhan’ın açık AI işi neydi?” sorularına dosyalardan doğrudan ve kanıtlı cevap verebilmesidir.
 
+Global current-state warning: 2026-10-09 itibarıyla proje donanımı yoktur ve çalışma modu `SIMULATION_ONLY`dır. Kişi geçmişindeki plan/rol ifadeleri donanımın seçildiği, sipariş edildiği veya geldiği anlamına gelmez. Her AI önce `docs/03_hardware/CURRENT_HARDWARE_STATE.md` dosyasını kontrol eder; Oğuzhan açıkça state değişikliği kaydetmeden fiziksel durum çıkarımı yapmaz.
+
 ## İki Hafıza Katmanı
 
 - `workspaces/<alan>/`: Teknik alanın ortak durumu, active task, worklog ve handoff kayıtlarıdır.

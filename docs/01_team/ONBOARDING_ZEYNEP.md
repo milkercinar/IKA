@@ -10,6 +10,8 @@ Read root AI/project files, canonical Interface v1 and Message Schemas, `compati
 
 Run frontend, FastAPI, MQTT/WebSocket, database/map and the separate Fake Rover process natively. Local full ROS/Gazebo is not required. Gazebo/physical integration connects through Tailscale to the Gateway on Ubuntu 24.04.4; full ROS work uses Remote SSH into the Jammy/Humble container.
 
+Current provider state is `SIMULATION_ONLY`: Fake/Gazebo only, because no physical rover hardware exists. `Physical Rover` in the transport abstraction is a future provider name, not an available endpoint. Until Oğuzhan updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, Zeynep's AI must not claim that Oğuzhan selected hardware or that a physical Gateway can be tested.
+
 Copy `compatibility/env/zeynep.env.example` to root `.env` and run `bash compatibility/validate_runtime_env.sh .env`. Use `ROVER_ID=ika-dev-zeynep` for personal Fake Rover work; switch to the documented integration/production rover ID only for a coordinated test.
 
 ## Exact Boundary
@@ -37,7 +39,7 @@ Use mission states exactly: `created`, `accepted`, `running`, `completed`, `fail
 2. Run the Fake Rover as a separate process against the same MQTT broker.
 3. Implement map mode explicitly and the mission state machine.
 4. Test invalid messages, duplicates, stale retained state, disconnect/reconnect and stop.
-5. Replace Fake Rover with Linux Gazebo Gateway without modifying UI/business schemas.
+5. Replace Fake Rover with Linux Gazebo Gateway without modifying UI/business schemas. Physical replacement is a later task only after hardware receipt is documented.
 6. Record `EXP_GCS_###` results.
 
 ## Git Delivery

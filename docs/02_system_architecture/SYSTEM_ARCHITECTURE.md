@@ -6,6 +6,8 @@ Status: **Frozen unless an accepted ADR changes it.**
 
 İKA is a Senior Design tracked rover for hazardous/difficult-area exploration, mapping and AI-assisted situational awareness. Physical rover is primary; simulation is the development method and procurement-failure contingency.
 
+Current implementation state is different from the future target: as of 2026-10-09 there is no physical project hardware and no canonical exact BOM selection. All active implementation uses Fake/Gazebo/replay until Oğuzhan explicitly updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md`. The sensor/component boxes below are logical future interfaces, not evidence of inventory.
+
 BÖRÜ may be used as team branding. It is not a technical subsystem or mandatory school-document name.
 
 ## Boundaries
@@ -62,7 +64,7 @@ Core Nav2 map is 2D `/mapping/map`; raw 4D/3D LiDAR remains `/sensors/lidar/poin
 
 ## Physical-to-Digital Lifecycle
 
-No physical hardware is currently selected or available. Exact hardware requirements/candidates are reviewed into a BOM revision; Oğuzhan hands the selected component package to Mechanical Lead Ahmet Bağcı. Ahmet's team, including Sümeyye, owns canonical CAD/fabrication/as-built geometry. Rover Core imports reviewed exports into Xacro/URDF and separately implements Gazebo behavior. Mechanical production and simulation/software proceed in parallel after BOM freeze and reunite through revisioned acceptance; a CAD-looking component is not considered behaviorally simulated without its plugin/adapter/model and evidence source.
+No physical hardware is currently selected, ordered, received, verified or available. The team first develops the logical system in simulation. In the future, when Oğuzhan activates and documents the hardware phase, exact requirements/candidates may be reviewed into a BOM revision and a selected component package may be handed to Mechanical Lead Ahmet Bağcı. Ahmet's team, including Sümeyye, then owns canonical CAD/fabrication/as-built geometry. Rover Core imports reviewed exports into Xacro/URDF and separately implements Gazebo behavior. Mechanical production and simulation/software proceed in parallel only after BOM freeze and reunite through revisioned acceptance; a CAD-looking component is not considered behaviorally simulated without its plugin/adapter/model and evidence source.
 
 ## Current Sensors
 

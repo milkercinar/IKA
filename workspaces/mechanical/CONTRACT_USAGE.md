@@ -1,5 +1,9 @@
 # Mechanical Contract Usage
 
+## Current Operating Gate
+
+Current project mode is `SIMULATION_ONLY`; no accepted exact BOM or physical hardware exists. Canonical fabrication CAD is not active. Any pre-gate concept is generic/non-canonical/not-for-fabrication, and the gate changes only after Oğuzhan updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.
+
 ## Inputs
 
 - Accepted `config/hardware/bom.yaml` revision and exact component datasheets/CAD/mount constraints.

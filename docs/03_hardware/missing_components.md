@@ -1,5 +1,7 @@
 # Missing / Unfinalized Components
 
+This is a future requirements-gap list, not an inventory, shopping list already approved by Oğuzhan, or evidence of procurement. Every item is physically absent. Current implementation proceeds in simulation until Oğuzhan updates the canonical hardware state.
+
 | Hardware | Priority | Status |
 | --- | --- | --- |
 | Tracked chassis / track system | High | Model and geometry TBD |

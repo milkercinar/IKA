@@ -1,5 +1,17 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-09 - Simulation-only hardware state made authoritative
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas (başlattı, mesaj limitinde yarıda kaldı) + Oğuzhan Elmas, Opus 5.5 (inceleme, kalan düzeltmeler, kayıtlar, teslim)
+- Görev: `HARDWARE-STATE-010`
+- Yapılanlar: İlker'in AI'ının "Oğuzhan bütün donanımları çıkardı" yanlış özeti üzerine `docs/03_hardware/CURRENT_HARDWARE_STATE.md` tek yetkili kaynak yapıldı: bugün donanım yok, mod `SIMULATION_ONLY`, kategoriler envanter değildir, state yalnız Oğuzhan'ın açık bildirimiyle değişir. BOM ve `hardware_interfaces.yaml` makine-okunur `requirement_only`/`not_present` durumuna geçti; ADR, giriş belgeleri, roadmap, inventory, rol onboarding/status/handoff kayıtları hizalandı; `validate_hardware_state.py` CI'a eklendi. Oğuzhan Elmas son taramada `docs/01_team/team.md` ve `workspaces/mechanical/ACTIVE_TASK.md` ifadelerini "gelecekte" olarak düzeltti, Oğuzhan'ın kişisel AI günlüğüne kayıt ekledi.
+- Doğrulama: Schema, repository, ROS contract, team workflow, person history ve hardware state kontrolleri, beş runtime profili ve compose yerelde geçti.
+- Çalıştırılmayanlar: ROS/Gazebo runtime ve fiziksel test (kapsam dışı).
+- Sonuç: DONE. Aynı teslimde `AI-PERSON-HISTORY-009` commit'leri (`137e72f`, `0983a2d`, `5a4bd99`) de GitHub'a gönderildi.
+- Sonraki adım: Rover Core `feature/simulation-minimal-twin`.
+- Handoff: None.
+
 ## 2026-10-09 - Person-specific AI activity memory and enforcement
 
 - İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu

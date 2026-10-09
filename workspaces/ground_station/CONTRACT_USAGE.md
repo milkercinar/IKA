@@ -4,6 +4,8 @@
 
 Ground Station uses MQTT + HTTP/WebSocket only. It never imports ROS messages, discovers DDS participants or knows ROS node names.
 
+Current provider mode is `SIMULATION_ONLY`: Fake Rover and Gazebo Gateway. Physical is only a future adapter slot because no project hardware exists. Oğuzhan must explicitly update `docs/03_hardware/CURRENT_HARDWARE_STATE.md` before any physical-provider claim.
+
 ## Commands
 
 - `rover/{rover_id}/command/navigate`

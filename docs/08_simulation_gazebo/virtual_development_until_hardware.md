@@ -6,6 +6,8 @@ Bu plan, fiziksel donanım eksikken sistemin beklemeden geliştirilebilmesini ve
 
 Fake data, Gazebo, kayıtlı veri ve gerçek donanım aynı üst seviye sözleşmelere bağlanır. Değiştirilebilir katman sürücü/adaptör katmanıdır.
 
+Current state is stages 1–7 through Fake/Gazebo/replay only. No physical hardware or accepted exact BOM exists. Hardware/CAD-matched and real-device stages are future gates activated only after Oğuzhan updates the canonical hardware state.
+
 ```text
 Fake publisher ----\
 Gazebo plugin ------> ROS2 interface -> autonomy / AI -> gateway -> MQTT/API -> Ground Station
@@ -22,11 +24,11 @@ Topic, frame, mesaj, görev ve telemetri anlamı ortam değişince keyfi olarak 
 | 0. Interface-first | Draft topic, frame, mission, telemetry ve AI sözleşmeleri | Örnek mesajlar parse ediliyor; TBD alanlar açık |
 | 1. Fake data | Telemetri, görev cevabı, AI event ve hata üreteçleri | Ground Station uçtan uca fake akışı gösterebiliyor |
 | 2. Kinematic sandbox | Simulation-only skid-steer base, odometry and placeholder sensors | Model spawn oluyor; clock/TF/contract flow works; not accepted as CAD-matched twin |
-| 3. Hardware/CAD-matched twin | Selected BOM + Ahmet's CAD + per-component behavior adapters | BOM/CAD/Xacro revisions traceable; geometry and interfaces pass acceptance |
-| 4. Otonomi | SLAM/localization, Nav2, obstacle avoidance, waypoint | Tekrarlanabilir dünyada hedefe ulaşma testleri geçiyor |
-| 5. AI/perception | Sanal kamera veya replay girdisi, detection/event çıkışı | Versiyonlu model çıktısı ROS2 ve UI'a ulaşıyor |
-| 6. Gateway + Ground Station | MQTT/WebSocket görev, telemetri, durum, log akışı | UI -> rover sim -> UI senaryosu tamamlanıyor |
-| 7. Hata ve performans | Sensör kaybı, gecikme, bağlantı kesilmesi, düşük hız senaryoları | Sistem güvenli durum ve anlaşılır hata üretiyor |
+| 3. Otonomi | Simulation-only SLAM/localization, Nav2, obstacle avoidance, waypoint | Tekrarlanabilir dünyada hedefe ulaşma testleri geçiyor |
+| 4. AI/perception | Sanal kamera veya replay girdisi, detection/event çıkışı | Versiyonlu model çıktısı ROS2 ve UI'a ulaşıyor |
+| 5. Gateway + Ground Station | MQTT/WebSocket görev, telemetri, durum, log akışı | UI -> rover sim -> UI senaryosu tamamlanıyor |
+| 6. Hata ve performans | Sensör kaybı, gecikme, bağlantı kesilmesi, düşük hız senaryoları | Sistem güvenli durum ve anlaşılır hata üretiyor |
+| 7. Future hardware/CAD-matched twin | Selected BOM + Ahmet's CAD + per-component behavior adapters | Oğuzhan state update; BOM/CAD/Xacro revisions traceable; geometry and interfaces pass acceptance |
 | 8. Recorded/bench | Rosbag/replay ve tekil gerçek cihaz masa testi | Gerçek sürücü aynı interface'i sağlıyor |
 | 9. Gerçek rover | Sensör, motor, ağ ve güvenlik entegrasyonu | Kontrollü saha kabul testleri geçiyor |
 

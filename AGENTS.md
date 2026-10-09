@@ -13,6 +13,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 7. İlgili workspace `ACTIVE_TASK.md` kaydını aç; bitince `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` güncelle.
 8. Rolün `workspaces/<alan>/CONTRACT_USAGE.md` dosyasındaki producer/consumer, adapter ve doğrulama kurallarını uygula.
 9. Hardware/CAD/Gazebo işi ise accepted BOM ve CAD handoff revision'ını kontrol et; candidate veya placeholder'ı gerçek donanım gibi yazma.
+10. Her görevde `docs/03_hardware/CURRENT_HARDWARE_STATE.md` dosyasını current physical truth olarak kabul et. Oğuzhan açıkça “donanım geldi” demeden ve canonical state dosyaları güncellenmeden hiçbir fiziksel parçayı seçilmiş/sipariş edilmiş/yolda/gelmiş/doğrulanmış sayma.
 
 ## Frozen Kurallar
 
@@ -25,7 +26,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Fake Rover, Gazebo Rover ve Physical Rover aynı outward-facing logical contract’ı vermek ZORUNDADIR. Kaynak türü yalnızca adapter/config ile değişir.
 - Bilinmeyen donanım modeli, pin, voltaj, covariance, calibration veya performans değeri tahmin edilmez; `TBD` yazılır ve kullanıcıdan ölçüm/model istenir.
 - Humble Collision Monitor stale sensörü ignore eder; bunu fail-safe sanma. Physical motion, `rover_vehicle` command/LiDAR freshness interlock ve fiziksel E-stop doğrulanana kadar blocked kalır.
-- 2026-10-07 itibarıyla fiziksel proje donanımı yoktur. `config/hardware/bom.yaml` seçilmeden/teslim alınmadan hiçbir parçayı available sayma.
+- 2026-10-09 itibarıyla fiziksel proje donanımı ve canonical exact seçim yoktur; aktif çalışma modu `SIMULATION_ONLY`dır. Donanım kategorilerinin dokümanda listelenmesi envanter değildir. Oğuzhan state'i açıkça güncelleyene kadar yalnız Fake/Gazebo/replay kullan; “Oğuzhan bütün donanımları belirledi”, “sipariş verildi” veya “donanım geliyor” çıkarımı yapma.
 - CAD geometry ile simulated behavior aynı şey değildir. Mechanical source CAD'i; Rover Core Xacro/URDF, plugin/adapter ve behavior modelini owns eder. Revisions are traceable.
 
 ## Sistem Sınırları

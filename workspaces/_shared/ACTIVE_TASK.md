@@ -1,16 +1,16 @@
 # Aktif Görev - Ortak Entegrasyon
 
-Status: BLOCKED
+Status: DONE
 
 - Son güncelleme: 2026-10-09
 - İnsan sorumlu: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas
-- Görev kimliği: AI-PERSON-HISTORY-009
-- Amaç: Hangi AI kullanılırsa kullanılsın her görevin gerçek insan sahibi için ayrıntılı, kişi-bazlı ve kolay sorgulanabilir faaliyet kaydı üretmesini zorunlu kılmak; teknik workspace hafızasını kişi hafızasıyla tamamlamak.
-- Ortak bileşen: `people/` registry/profile/worklog hierarchy, AI başlangıç-bitiş döngüsü, role onboarding, Git/PR/CI guard.
-- Planlanan dosyalar: `people/`; root AI/agent docs; role onboarding/team docs; Git workflow/PR template; validation scripts/CI; shared task/status/worklog.
-- Mevcut kontrol noktası: Sekiz kayıtlı kimlik (`7 kişi + _unassigned`), ayrı profile/worklog hiyerarşisi, newest-first şablon, alias sorgu aracı, bütün AI/rol/workspace talimatları ve PR zorunluluğu yerelde tamamlandı. Uygulama commit'i `137e72f`, kayıt commit'i `0983a2d`; `LOCAL_ONLY_NOT_SHARED`.
-- Son doğrulama: Kişi yapısı/team workflow/ROS/repository/schema validator'ları, beş runtime profili, base+X11 Compose, shell syntax, Python compile ve `git diff --check` geçti. İlker ve Zeynep alias sorguları doğru kişisel dosyalara çözüldü.
-- Sonraki adım: Oğuzhan özel GitHub remote'una `feature/shared-person-ai-history` push'u için açık onay verir; branch CI yeşil olduktan sonra aynı commit tarihçesi `origin/develop`a entegre edilir.
-- Engel: External private-repository push, bu turda açık kullanıcı onayı olmadığı gerekçesiyle güvenlik katmanı tarafından reddedildi.
+- Çalışan AI/kişi: Oğuzhan Elmas (başlattı; mesaj limitinde yarıda kaldı) + Oğuzhan Elmas, Opus 5.5 (tamamladı ve teslim etti)
+- Görev kimliği: HARDWARE-STATE-010
+- Amaç: Bütün AI sohbetlerinin mevcut fiziksel durumu yanlış yorumlamasını önlemek: şu anda hiçbir proje donanımı yoktur; donanım gelene ve Oğuzhan canonical kayıtları açıkça güncelleyene kadar tüm ekip Fake/Gazebo/replay ile ilerler.
+- Ortak bileşen: Canonical current-hardware state, BOM machine state, root AI rules, role onboarding/status, simulation-first workflow and CI consistency guard.
+- Planlanan dosyalar: `docs/03_hardware/`; `config/hardware/bom.yaml`; `compatibility/hardware_interfaces.yaml`; root AI/status/decision docs; role onboarding/status/workspace records; validator/CI; `people/oguzhan_elmas/AI_WORKLOG.md`.
+- Mevcut kontrol noktası: `CURRENT_HARDWARE_STATE.md` tek yetkili durum belgesi; BOM ve hardware_interfaces her parça için `requirement_only`/`not_present`; ADR kabul edildi; giriş belgeleri ve rol kayıtları hizalandı; `validate_hardware_state.py` CI'da. Son taramada kalan iki ifade (`team.md`, mechanical ACTIVE_TASK) "gelecekte" olarak düzeltildi.
+- Son doğrulama: Schema, repository, ROS contract, team workflow, person history (8 kişi) ve hardware state (16 kategori, 17 AI giriş belgesi) kontrolleri, beş runtime profili ve compose yerelde geçti.
+- Sonraki adım: Rover Core `feature/simulation-minimal-twin` görevini güncel `origin/develop`tan açar.
+- Engel: None.
 - Çakışma kontrolü: Rover Core, AI, Ground Station ve Mechanical görevleri ACTIVE değil.

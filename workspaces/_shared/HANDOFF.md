@@ -29,7 +29,7 @@
 - Kabul ölçütü: `check_velocity_authority.py --full-chain` passes with every publisher in namespace `/`; `/cmd_vel` has exactly one publisher (`collision_monitor`); spin/backup cannot bypass the chain; downstream vehicle gate stops stale command/LiDAR cases
 - Sonraki adım: Complete minimum digital twin and `rover_vehicle` freshness-gate prerequisites, then execute `CONTROL_CHAIN_ACCEPTANCE.md`
 
-### 2026-10-07 - Hardware Requirements/BOM -> Mechanical CAD
+### 2026-10-07 - Future Hardware Requirements/BOM -> Mechanical CAD
 
 - Status: BLOCKED_WAITING_INPUT
 - Kaynak alan: Rover Core / hardware selection
@@ -37,10 +37,10 @@
 - Koordinatör: Oğuzhan Elmas
 - Interface/sürüm: Hardware BOM revision TBD; REP-103/frame contract frozen
 - Teslim edilen çıktı: Selection and CAD-handoff process/templates only; no selected parts yet
-- İstenen eylem: Freeze exact BOM after cross-review, hand component evidence to Ahmet, then receive canonical CAD/mesh/production package
+- İstenen eylem: No action in the current simulation-only period. After Oğuzhan explicitly activates the future hardware phase, freeze exact BOM after cross-review, hand component evidence to Ahmet, then receive canonical CAD/mesh/production package.
 - Doğrulama: Documentation and structured config parse passed; no hardware/CAD/fabrication exists
 - Kabul ölçütü: Exact accepted BOM and per-component input package recorded; Ahmet opens mechanical task and acknowledges revision
-- Sonraki adım: Oğuzhan defines H0 requirements and candidate matrix; electrical owner must review power/safety before H3 freeze
+- Sonraki adım: Continue simulation. Wait for Oğuzhan's explicit hardware-state change; only then open H0/candidate work. Electrical owner must review power/safety before any future H3 freeze.
 
 ## Kapanan Teslimler
 

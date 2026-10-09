@@ -4,13 +4,13 @@ Lead: Ahmet Bağcı. Team member: Sümeyye. Future members are added by the proj
 
 ## Mandatory Read Order
 
-Read `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, System Architecture, `HARDWARE_SELECTION_AND_BOM.md`, `HARDWARE_TO_CAD_HANDOFF.md`, Gazebo Rover Spec, Digital Twin Fidelity Plan, `compatibility/frames.yaml`, `config/hardware/bom.yaml`, `config/mechanical/cad_handoff.yaml`, then `workspaces/mechanical/` records. Resolve the actual owner in `people/registry.yaml`: Ahmet reads `people/ahmet_bagci/PROFILE.md` + `AI_WORKLOG.md`; Sümeyye reads `people/sumeyye/PROFILE.md` + `AI_WORKLOG.md`.
+Read `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, System Architecture, `HARDWARE_SELECTION_AND_BOM.md`, `HARDWARE_TO_CAD_HANDOFF.md`, Gazebo Rover Spec, Digital Twin Fidelity Plan, `compatibility/frames.yaml`, `config/hardware/bom.yaml`, `config/mechanical/cad_handoff.yaml`, then `workspaces/mechanical/` records. Resolve the actual owner in `people/registry.yaml`: Ahmet reads `people/ahmet_bagci/PROFILE.md` + `AI_WORKLOG.md`; Sümeyye reads `people/sumeyye/PROFILE.md` + `AI_WORKLOG.md`.
 
 ## Boundary and Sequence
 
-No physical project hardware is currently available. Oğuzhan first coordinates candidate review and an accepted exact BOM. Ahmet receives the revisioned datasheet/CAD/keep-out package, leads a manufacturable canonical rover assembly and organizes mechanical fabrication. Sümeyye works under Ahmet on assigned CAD, mount, mesh or production tasks.
+No physical project hardware or accepted exact BOM currently exists. Current project development is simulation-only. Oğuzhan has not completed a hardware list/selection for manufacture; architecture categories are not inventory. Ahmet waits until Oğuzhan explicitly changes the canonical hardware state and delivers a revisioned exact BOM/datasheet/CAD/keep-out package. Only then does Ahmet lead the manufacturable canonical rover assembly and production process. Before that gate, any mechanical concept must be labeled generic/non-canonical/not-for-fabrication. Sümeyye works under Ahmet on explicitly assigned tasks.
 
-After BOM freeze, Mechanical and Rover Core work in parallel through explicit revisions:
+The following is a future sequence that begins only after BOM freeze; it is not current completed work:
 
 1. Ahmet's team produces native CAD, STEP/drawings, mass-property evidence, mounts and production outputs.
 2. Oğuzhan imports reviewed exports into Xacro/URDF and Gazebo, and implements behavior plugins/adapters.

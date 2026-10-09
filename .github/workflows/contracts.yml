@@ -26,6 +26,8 @@ jobs:
         run: python interfaces/tests/validate_team_workflow.py
       - name: Validate personal AI history structure
         run: python interfaces/tests/validate_person_history.py
+      - name: Validate current simulation-only hardware state
+        run: python interfaces/tests/validate_hardware_state.py
       - name: Require a personal AI worklog update in every pull request
         if: github.event_name == 'pull_request'
         run: python interfaces/tests/validate_person_history.py --require-changed-since "origin/${{ github.base_ref }}"

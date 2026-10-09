@@ -1,5 +1,25 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-09 - Simulation-Only Until Oğuzhan Explicitly Records Hardware Arrival
+
+Status: Accepted; clarifies and operationally supersedes any wording that makes hardware selection appear active/completed.
+
+Context:
+- Some documents correctly said no hardware exists but also described candidate/BOM work as the next step. An AI incorrectly summarized this as if Oğuzhan had already produced or selected all hardware.
+- The team will progress in simulation until physical hardware arrives, and Oğuzhan will explicitly update the documents when that happens.
+
+Decision:
+- Current authoritative state is: no canonical exact selection, no order evidence, no received/verified project hardware, and `SIMULATION_ONLY` operating mode.
+- `docs/03_hardware/CURRENT_HARDWARE_STATE.md` is the human-readable truth; `config/hardware/bom.yaml` and `compatibility/hardware_interfaces.yaml` are its machine-readable mirrors.
+- Component names/counts in architecture documents are future logical requirements, not inventory. No AI may claim Oğuzhan selected/listed for purchase/ordered/received hardware from those categories.
+- Until Oğuzhan explicitly confirms arrival and updates the canonical state bundle, Rover Core uses Gazebo, AI uses public/synthetic/Gazebo/replay data, Ground Station uses Fake/Gazebo Gateway, and canonical manufacturing CAD remains gated.
+- Future state transitions distinguish `requirement_only`, `candidate`, `selected`, `ordered`, `received` and `verified`; only the final two mean physical presence.
+
+Consequences:
+- Immediate implementation priorities are simulation/Fake/replay tasks, not hardware inventory or physical-integration claims.
+- When one or more parts arrive, only those exact parts change state; the whole rover is not automatically considered available.
+- CI rejects accidental drift back to a current-hardware-present interpretation until this decision and canonical state are deliberately updated.
+
 ## 2026-10-09 - Person-Specific AI Activity Memory Is Mandatory
 
 Status: Accepted

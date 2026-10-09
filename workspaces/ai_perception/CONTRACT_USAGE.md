@@ -1,5 +1,9 @@
 # AI / Perception Contract Usage
 
+## Current Input Reality
+
+Current mode is `SIMULATION_ONLY`. There is no project camera, Jetson, LiDAR or other physical hardware and no accepted exact BOM. The topics below are supplied by Gazebo/replay/test adapters for now. Target hardware classes are future requirements, not Oğuzhan-completed selections or inventory. This state changes only through `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.
+
 ## Inputs
 
 | Topic | Type | Frame | QoS |
@@ -17,7 +21,7 @@ Do not publish legacy `/ai/*`, MQTT from the model node or custom boxes. Model/d
 
 ## Packages and Files
 
-Work in `rover_perception`; dataset definitions follow `docs/06_ai_perception/DATASET_STANDARD.md`. Read topic/QoS/frame registries rather than copying names into new constants. Target deployment uses a JetPack-compatible ARM64 image, not the laptop AI image.
+Work in `rover_perception`; dataset definitions follow `docs/06_ai_perception/DATASET_STANDARD.md`. Read topic/QoS/frame registries rather than copying names into new constants. Future target deployment uses a JetPack-compatible ARM64 image, not the laptop AI image; until a board is received and verified, all results are generic laptop/container or simulation/replay results.
 
 ## Memory Update
 

@@ -4,7 +4,7 @@ Son güncelleme: 2026-10-09
 
 ## Durum
 
-Architecture Freeze v0.1, ROS contract 1.1.1 ve MQTT schema 1.0.0 dokümante edildi. 2026-10-09 itibarıyla fiziksel rover donanımı yoktur. Ahmet Bağcı Mechanical Lead, Sümeyye onun mekanik ekibindedir; hardware-selection -> BOM -> CAD -> Gazebo -> as-built correlation süreci tanımlandı. Jammy/Humble/Fortress sim image build, hedef konteynerde 10 paket scaffold build, headless empty-world ve canonical ROS velocity publisher graph testleri geçti; canonical rover spawn/TF/sensor, full navigation/recovery/teleop, CAD ve fiziksel hardware testleri henüz çalıştırılmadı.
+Architecture Freeze v0.1, ROS contract 1.1.1 ve MQTT schema 1.0.0 dokümante edildi. **2026-10-09 itibarıyla fiziksel rover donanımı, canonical exact donanım seçimi, sipariş veya teslim kaydı yoktur; aktif çalışma modu `SIMULATION_ONLY`dır.** Oğuzhan donanımın geldiğini açıkça bildirip canonical hardware-state/BOM dosyalarını güncelleyene kadar bütün roller Fake/Gazebo/replay ile ilerler. Mimari belgelerdeki component kategorileri envanter değildir. Ahmet Bağcı Mechanical Lead, Sümeyye onun mekanik ekibindedir; gelecekteki hardware-selection -> BOM -> CAD -> Gazebo -> as-built correlation süreci tanımlanmıştır fakat başlamış/tamamlanmış donanım işi olarak yorumlanamaz. Jammy/Humble/Fortress sim image build, hedef konteynerde 10 paket scaffold build, headless empty-world ve canonical ROS velocity publisher graph testleri geçti; canonical rover spawn/TF/sensor, full navigation/recovery/teleop, CAD ve fiziksel hardware testleri henüz çalıştırılmadı.
 
 ## Frozen / Tamamlanan Tasarım
 
@@ -20,6 +20,7 @@ Architecture Freeze v0.1, ROS contract 1.1.1 ve MQTT schema 1.0.0 dokümante edi
 - Separate, ROS-independent Fake Rover provider architecture designed for no-change Gazebo/physical migration.
 - Per-person environment templates and fail-fast runtime tuple validation; no implicit default person/profile.
 - No-hardware baseline, exact BOM selection gates, Ahmet-owned CAD handoff and mechanical workspace.
+- `CURRENT_HARDWARE_STATE.md` authoritative gate: requirements/categories are not inventory; no hardware claim until Oğuzhan explicitly records arrival; current work is Fake/Gazebo/replay only.
 - Mode-specific TF ownership, core SLAM Toolbox 2D map and raw 4D/3D point-cloud preservation.
 - Custom Humble launch enforcing Nav2 controller+behaviors/local-teleop -> mux -> smoother -> Collision Monitor -> final `/cmd_vel`; live graph confirms Collision Monitor is the only final publisher.
 - Python/rclpy Gateway v1 baseline with required local-map pose and WGS84 activation gate.
@@ -36,13 +37,13 @@ Architecture Freeze v0.1, ROS contract 1.1.1 ve MQTT schema 1.0.0 dokümante edi
 
 ## Şimdi Başlatılabilir İlk İşler
 
-1. Oğuzhan: hardware/mission requirements and candidate matrix; in parallel implement the canonical simulation-only kinematic rover launch, `/clock`, TF and sensor-topic smoke test in the already-built Humble/Fortress image.
-2. Ahmet/Sümeyye: mechanical team formation; wait for accepted exact BOM package, then open canonical CAD architecture task.
+1. Oğuzhan: canonical simulation-only kinematic rover launch, `/clock`, TF and sensor-topic smoke test in the already-built Humble/Fortress image; then simulated SLAM/Nav2/Gateway acceptance. Do not open/claim hardware selection until Oğuzhan explicitly activates that future phase.
+2. Ahmet/Sümeyye: mechanical team formation may continue; canonical fabrication CAD waits for Oğuzhan's future explicit hardware-state change and accepted exact BOM package.
 3. Zeynep: single `RoverTransport` + separate `rover_mock` process with native macOS backend/frontend.
 4. İlker/Baran: dataset v0.1 standardı, offline pretrained detection baseline ve `/perception/detections` adapter tasarımı.
 5. Ortak: first broker-backed end-to-end Fake Rover mission test; schemas are executable and validated.
 
-Her kişi başlamadan önce kendi `compatibility/env/<kisi>.env.example` dosyasını `.env` yapıp runtime profile validator'ını çalıştırır.
+Her kişi başlamadan önce kendi `compatibility/env/<kisi>.env.example` dosyasını `.env` yapıp runtime profile validator'ını çalıştırır. Deneylerde hardware alanı şimdilik `none`, mode ise `Fake` veya `Gazebo` olarak yazılır.
 
 ## Entegrasyon Milestone'u
 

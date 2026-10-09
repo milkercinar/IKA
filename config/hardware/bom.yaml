@@ -1,27 +1,35 @@
 schema_version: "1.0"
-status: no_physical_hardware_selected_or_available
-status_date: "2026-10-07"
+status: simulation_only_no_project_hardware
+status_date: "2026-10-09"
+physical_inventory: none_received_or_verified
+canonical_selection: none
+current_operating_mode: simulation_only
+state_change_authority: oguzhan_explicit_confirmation_plus_canonical_document_update
 canonical_revision: TBD
 selection_standard: docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md
+current_state_authority: docs/03_hardware/CURRENT_HARDWARE_STATE.md
 rules:
+  - Requirement categories and target classes are not inventory and do not prove selection, order or receipt.
   - Exact manufacturer, part number and revision are required before selection_freeze.
   - Candidate, ordered, received and verified are distinct states.
+  - Only received or verified means physically present.
+  - Until Oğuzhan explicitly confirms arrival and canonical files are updated, all project work is simulation_only.
   - Power and safety items require electrical_owner review; owner is currently TBD.
   - Unknown values remain TBD and are never inferred.
 components:
-  tracked_chassis: {state: TBD, model: TBD}
-  motors: {state: TBD, model: TBD}
-  encoders: {state: TBD, model: TBD}
-  motor_drivers: {state: TBD, model: TBD, protocol: TBD}
-  battery: {state: TBD, model: TBD}
-  bms: {state: TBD, model: TBD}
-  emergency_stop: {state: TBD, model: TBD}
-  power_distribution: {state: TBD, model: TBD}
-  dc_dc_conversion: {state: TBD, model: TBD}
-  embedded_compute: {state: TBD, model: TBD, jetpack: TBD}
-  storage: {state: TBD, model: TBD}
-  lidar_4d_3d: {state: TBD, model: TBD}
-  imu: {state: TBD, model: TBD}
-  gnss_rtk: {state: TBD, model: TBD}
-  camera_front_rgb: {state: TBD, model: TBD, lens: TBD}
-  field_network: {state: TBD, model: TBD}
+  tracked_chassis: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  motors: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  encoders: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  motor_drivers: {selection_state: requirement_only, physical_state: not_present, model: TBD, protocol: TBD}
+  battery: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  bms: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  emergency_stop: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  power_distribution: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  dc_dc_conversion: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  embedded_compute: {selection_state: requirement_only, physical_state: not_present, model: TBD, jetpack: TBD}
+  storage: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  lidar_4d_3d: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  imu: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  gnss_rtk: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  camera_front_rgb: {selection_state: requirement_only, physical_state: not_present, model: TBD, lens: TBD}
+  field_network: {selection_state: requirement_only, physical_state: not_present, model: TBD}

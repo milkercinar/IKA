@@ -1,6 +1,6 @@
 # Tuna Çakar — Advisor Review Onboarding
 
-Read `PROJECT_STATUS.md`, `DECISIONS.md`, canonical System Architecture/Interface v1, experiment standard, `people/registry.yaml`, `people/tuna_cakar/PROFILE.md`, the newest `people/tuna_cakar/AI_WORKLOG.md` entry and the latest role `STATUS.md`/`HANDOFF.md` files.
+Read `PROJECT_STATUS.md`, `DECISIONS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, canonical System Architecture/Interface v1, experiment standard, `people/registry.yaml`, `people/tuna_cakar/PROFILE.md`, the newest `people/tuna_cakar/AI_WORKLOG.md` entry and the latest role `STATUS.md`/`HANDOFF.md` files. Current evidence mode is simulation-only; advisor summaries must not describe future hardware categories as selected, ordered or physically present.
 
 Advisor feedback should distinguish requirement, recommendation and open question. A recommendation does not silently change frozen scope, versions or contracts; the team records an accepted change through ADR.
 

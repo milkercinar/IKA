@@ -8,11 +8,15 @@ Read root AI/project files, System Architecture, canonical Interface v1, `AI_ARC
 
 ## Environment and Profiles
 
+### Current physical-state gate — read literally
+
+There is currently **no project camera, Jetson, LiDAR or other physical rover hardware**, and no accepted exact BOM. Current mode is `SIMULATION_ONLY`. İlker's/Baran's AI must not say that Oğuzhan has already selected, listed for purchase, ordered or received all hardware. Hardware categories in architecture documents are future interface requirements only. Until Oğuzhan explicitly updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, AI/Perception works only with public/synthetic/team-collected data, Gazebo camera output or recorded replay on generic laptop/container tooling.
+
 - Linux host baseline: Ubuntu 24.04.4 LTS; generic AI work runs in the Jammy/Humble AI container.
 - İlker profile: domain 42, `ika_ilker`, `ika-dev-ilker`.
 - Baran profile: domain 43, `ika_baran`, `ika-dev-baran`.
 - Laptop RTX results are desktop baselines only; Jetson ARM64/JetPack results are measured separately.
-- No camera or Jetson hardware is currently selected/available. AI supplies workload, resolution/FOV/interface and benchmark requirements to H0-H2 hardware review; it does not name a product as selected without the BOM decision.
+- No camera or Jetson hardware is currently selected, ordered, received or available. A future hardware phase may ask AI for workload, resolution/FOV/interface and benchmark requirements, but that phase is not evidence of current inventory and no product may be named as selected without canonical BOM state.
 
 İlker copies `compatibility/env/ilker.env.example`; Baran copies `compatibility/env/baran.env.example` to root `.env`. Each runs `bash compatibility/validate_runtime_env.sh .env` before Compose/Dev Container work. Never accept an automatically selected Oğuzhan or shared integration profile.
 
@@ -32,7 +36,7 @@ Do not use legacy `/ai/*` topics, publish MQTT directly from the model node, add
 1. Define immutable `dataset_v0.1` provenance/classes/splits.
 2. Establish offline pretrained detection/segmentation baseline.
 3. Implement exact ROS adapter and schema-compatible Gateway metadata.
-4. Measure desktop, then finalized Jetson ONNX/TensorRT stack.
+4. Measure desktop now; measure a finalized Jetson ONNX/TensorRT stack only after a real board is received, verified and documented.
 5. Only afterward consider VLM/LLM/agentic behavior or optional RGB–LiDAR fusion.
 
 Agents may call only approved high-level actions; no AI component commands motors or bypasses Nav2/safety. vLLM is serving infrastructure, not a model.

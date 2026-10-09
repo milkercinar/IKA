@@ -1,6 +1,6 @@
 # Digital Twin Scope
 
-The one canonical Gazebo Fortress rover is built from the selected hardware BOM and reviewed mechanical CAD. It includes tracked-base behavior, one 4D/3D LiDAR, IMU, GNSS, wheel/track odometry, one front RGB camera and a repeatable obstacle/navigation world.
+The one canonical Gazebo Fortress rover currently begins as an explicitly generic L1 simulation-only integration model because no hardware/BOM/CAD exists. Its logical interfaces include tracked-base behavior, one simulated 4D/3D LiDAR, IMU, GNSS, wheel/track odometry, one front RGB camera and a repeatable obstacle/navigation world. These simulated devices are not physical inventory. A future revision may become BOM/CAD-matched only after Oğuzhan updates hardware state and reviewed mechanical CAD exists.
 
 Priority is interface/mission validation followed by evidence-based physical correlation, not unsupported claims of perfect physics. Physical parameters remain labeled TBD until selected/measured. A generic skid-steer sandbox may precede hardware selection but is not the canonical mechanical twin. Personal rover forks and current-scope module simulations are not allowed.
 

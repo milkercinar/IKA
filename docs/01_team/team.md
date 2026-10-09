@@ -58,5 +58,5 @@ Her ekip alanı kendi çıktısını üretebilir, fakat arayüzler ortak tutulma
 - Otonomi sistemi gerçek sensör ile simülasyon sensörünü aynı interface ile tüketmeye çalışır.
 - Mekanik ekip frame adlarını değiştirmez; measured mount transforms/CAD revisions Rover Core’a documented handoff ile verilir.
 - Ortak dosya değişiklikleri [../04_software/file_ownership_and_conflict_policy.md](../04_software/file_ownership_and_conflict_policy.md) uyarınca tek aktif sahip ile yürütülmelidir.
-- Hardware sequence is requirements/candidates -> accepted BOM -> Ahmet's CAD -> Rover Core Xacro/Gazebo import -> as-built correlation. Mechanical and simulation/ROS teams then proceed in parallel with revisioned handoffs.
+- Today there is no project hardware and the team works `SIMULATION_ONLY` ([CURRENT_HARDWARE_STATE.md](../03_hardware/CURRENT_HARDWARE_STATE.md)). The **future** hardware sequence, started only when Oğuzhan explicitly activates it, is requirements/candidates -> accepted BOM -> Ahmet's CAD -> Rover Core Xacro/Gazebo import -> as-built correlation. Mechanical and simulation/ROS teams then proceed in parallel with revisioned handoffs.
 - Her görevde `İnsan sahibi` ve `İşi yapan AI/kişi` ayrı kaydedilir. Ortak rolde bile kişisel kayıt yalnız gerçek görev sahibinin günlüğüne yazılır; sahip bilinmiyorsa `_unassigned` kullanılır.

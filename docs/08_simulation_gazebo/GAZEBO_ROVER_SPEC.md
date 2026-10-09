@@ -4,7 +4,7 @@ Status: Architecture Freeze v0.1.
 
 There is one digital twin: the `rover_description` Xacro consumed by `rover_simulation` and physical bringup. No personal rover forks become authoritative.
 
-The canonical mechanical twin is derived from the selected BOM and Ahmet Bağcı's reviewed CAD handoff. Before selection, generic models are sandbox-only and must be labeled as such. Fidelity levels and hardware correlation follow [DIGITAL_TWIN_FIDELITY_PLAN.md](DIGITAL_TWIN_FIDELITY_PLAN.md).
+There is currently no physical hardware or selected BOM. The one shared rover used now is an L1 **simulation-only integration model** with generic placeholders from the single sandbox registry; it is canonical for software interfaces/tests but not a canonical mechanical/fabrication twin. In the future, after Oğuzhan records exact hardware and Ahmet supplies reviewed CAD, that same shared model is revised toward the mechanical twin. Fidelity levels and hardware correlation follow [DIGITAL_TWIN_FIDELITY_PLAN.md](DIGITAL_TWIN_FIDELITY_PLAN.md).
 
 ## Platform
 

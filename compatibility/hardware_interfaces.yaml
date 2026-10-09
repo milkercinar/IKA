@@ -1,8 +1,14 @@
-version: "0.2"
-status: no_physical_hardware_selected_or_available_details_TBD
-inventory_date: "2026-10-07"
+version: "0.3"
+status: simulation_only_no_project_hardware
+inventory_date: "2026-10-09"
+physical_inventory: none_received_or_verified
+canonical_selection: none
+current_operating_mode: simulation_only
+current_state_authority: docs/03_hardware/CURRENT_HARDWARE_STATE.md
+state_change_authority: oguzhan_explicit_confirmation_plus_canonical_document_update
 compute:
   target_class: nvidia_jetson_family
+  target_class_meaning: future_requirement_only_not_selected_or_present
   model: TBD
   jetpack: TBD
 sensors:
@@ -24,7 +30,10 @@ power:
   regulated_rails: TBD
   estop: physical_motor_power_cut_required_design_TBD
 rules:
+  - Listed classes/counts describe the intended logical architecture, not selected, ordered or available inventory.
   - Candidate, selected, ordered, received and verified are distinct states.
+  - Only received or verified means physically present.
+  - Until Oğuzhan explicitly confirms arrival and canonical files are updated, use Fake, Gazebo or recorded replay only.
   - Exact models are frozen only through config/hardware/bom.yaml and cross-discipline review.
   - Never guess pinouts, voltages, current limits, covariance or calibration.
   - Physical drivers adapt to the canonical ROS 2 interface.
