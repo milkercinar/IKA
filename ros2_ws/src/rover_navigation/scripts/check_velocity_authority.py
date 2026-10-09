@@ -21,10 +21,13 @@ EXPECTED_TYPE = "geometry_msgs/msg/Twist"
 def publisher_names(node, topic):
     endpoints = node.get_publishers_info_by_topic(topic)
     names = {endpoint.node_name.lstrip("/") for endpoint in endpoints}
+    non_global_namespaces = sorted(
+        {endpoint.node_namespace for endpoint in endpoints if endpoint.node_namespace != "/"}
+    )
     wrong_types = sorted(
         {endpoint.topic_type for endpoint in endpoints if endpoint.topic_type != EXPECTED_TYPE}
     )
-    return names, wrong_types
+    return names, non_global_namespaces, wrong_types
 
 
 def main():
@@ -48,9 +51,9 @@ def main():
             rclpy.spin_once(node, timeout_sec=0.2)
             all_match = True
             for topic, expected_names in expected.items():
-                names, wrong_types = publisher_names(node, topic)
-                last_observed[topic] = (names, wrong_types)
-                if names != expected_names or wrong_types:
+                names, non_global_namespaces, wrong_types = publisher_names(node, topic)
+                last_observed[topic] = (names, non_global_namespaces, wrong_types)
+                if names != expected_names or non_global_namespaces or wrong_types:
                     all_match = False
             if all_match:
                 for topic, expected_names in expected.items():
@@ -58,10 +61,14 @@ def main():
                 return 0
 
         for topic, expected_names in expected.items():
-            names, wrong_types = last_observed.get(topic, (set(), []))
+            names, non_global_namespaces, wrong_types = last_observed.get(
+                topic, (set(), [], [])
+            )
             print(
                 f"FAIL {topic}: expected={sorted(expected_names)} "
-                f"observed={sorted(names)} wrong_types={wrong_types}",
+                f"observed={sorted(names)} "
+                f"non_global_namespaces={non_global_namespaces} "
+                f"wrong_types={wrong_types}",
                 file=sys.stderr,
             )
         return 1

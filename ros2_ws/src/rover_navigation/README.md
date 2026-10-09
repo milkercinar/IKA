@@ -36,6 +36,24 @@ ros2 run rover_navigation check_velocity_authority.py --full-chain
 Acceptance requires exactly one final `/cmd_vel` publisher named
 `collision_monitor`. A physical E-stop remains independent of ROS.
 
+All canonical topic remaps are global absolute names. This launch intentionally
+has no ROS namespace argument; use the registered `ROS_DOMAIN_ID` and
+`GZ_PARTITION` profiles for developer isolation.
+
+Important Humble boundary: stale Collision Monitor observations are ignored,
+not guaranteed to produce zero velocity. The mandatory downstream
+`rover_vehicle` command/LiDAR freshness interlocks remain pending; do not enable
+physical actuation before they are implemented and accepted.
+
+In an isolated Humble container/domain, reproduce that boundary with:
+
+```bash
+ros2 run rover_navigation demonstrate_humble_stale_scan_fail_open.sh
+```
+
+`PASS` means the expected Humble fail-open behavior was observed; it does not
+mean the rover safety gate passed.
+
 Example syntax (the real project params path remains TBD until the canonical
 digital twin supplies its geometry and limits):
 

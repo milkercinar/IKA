@@ -101,7 +101,7 @@ Canonical topic registry is `compatibility/topic_contract.yaml`. Key names:
 /perception/scene_report
 ```
 
-Core map is SLAM Toolbox 2D `/mapping/map`; `/mapping/points` is optional 3D output. ROS contract `1.1.0` requires Nav2 `controller_server` and `behavior_server` -> `/cmd_vel_nav`, teleop -> `/cmd_vel_teleop`, then mux -> `/cmd_vel_selected` -> smoother -> `/cmd_vel_smoothed` -> Collision Monitor -> final `/cmd_vel`. Only Collision Monitor publishes final `/cmd_vel`; do not include Humble's upstream navigation launch directly. MQTT payload schemas remain `1.0.0`.
+Core map is SLAM Toolbox 2D `/mapping/map`; `/mapping/points` is optional 3D output. ROS contract `1.1.1` requires Nav2 `controller_server` and `behavior_server` -> `/cmd_vel_nav`, teleop -> `/cmd_vel_teleop`, then mux -> `/cmd_vel_selected` -> smoother -> `/cmd_vel_smoothed` -> Collision Monitor -> final `/cmd_vel`. Only Collision Monitor publishes final `/cmd_vel`; do not include Humble's upstream navigation launch directly. Canonical ROS topics are global absolute names and the safe launch has no namespace argument; isolation uses the registered ROS domain/Gazebo partition. Humble Collision Monitor ignores stale sensor input, so physical actuation stays blocked until `rover_vehicle` independently enforces tested command and LiDAR freshness. MQTT payload schemas remain `1.0.0`.
 
 ## Gateway Contract
 

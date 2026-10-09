@@ -30,7 +30,8 @@ Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 
 - Sensor/Gazebo/physical adapters publish the exact topics/types/frames in `compatibility/topic_contract.yaml`.
 - Local EKF owns `odom -> base_link`; SLAM Toolbox owns `map -> odom` only in mapping/SLAM-localization modes. Future GNSS-global mode is mutually exclusive.
-- Nav2 `controller_server` and `behavior_server` publish only `/cmd_vel_nav`; authorized teleop publishes `/cmd_vel_teleop`; mux -> smoother -> Collision Monitor alone produces final `/cmd_vel`. Start navigation through `rover_navigation/launch/safe_navigation.launch.py`, never Humble's upstream navigation launch directly.
+- Nav2 `controller_server` and `behavior_server` publish only `/cmd_vel_nav`; authorized teleop publishes `/cmd_vel_teleop`; mux -> smoother -> Collision Monitor alone produces final `/cmd_vel`. Start navigation through `rover_navigation/launch/safe_navigation.launch.py`, never Humble's upstream navigation launch directly. Do not add a ROS namespace argument: canonical topics are global absolute; isolation uses the registered domain/partition profile.
+- Humble Collision Monitor ignores stale LiDAR input. Before physical movement, implement and verify `rover_vehicle` fail-safe command and `/sensors/lidar/scan` freshness interlocks; exact timeouts remain TBD until measured.
 - Vehicle layer consumes final `/cmd_vel`, enforces watchdog/selected-hardware limits, and publishes exact vehicle status/battery messages. Physical E-stop remains separate.
 - Gateway translates Nav2/action/status and ROS telemetry to `compatibility/mqtt_contract.yaml`; it does not invent a second schema.
 

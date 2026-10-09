@@ -1,5 +1,15 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-09 - Global namespace and stale-sensor boundary hardened
+
+- İnsan sorumlu: Oğuzhan Elmas / shared interface coordination
+- Çalışan: Oğuzhan Elmas
+- Görev: `NAV2-SAFETY-HARDENING-005`
+- Yapılanlar: ROS contract 1.1.1 global absolute topic/no-namespace policy, fail-fast namespace guard, namespace-aware authority check and Humble stale-LiDAR fail-open boundary accepted. Humble's too-small default participant range was replaced by shared, CI-guarded `MaxAutoParticipantIndex=32`. Physical motion gate now explicitly depends on downstream `rover_vehicle` freshness interlocks.
+- Doğrulama: Target Humble build and global graph passed with the common CycloneDDS config; forbidden namespace rejected. Official source and installed binary both showed stale source ignore/nonzero pass-through. Full rover motion/safety acceptance is not claimed.
+- Sonuç: Shared contract hardening DONE; digital-twin/vehicle-gate handoff OPEN.
+- Sonraki adım: Implement prerequisites and execute full control acceptance.
+
 ## 2026-10-09 - ROS contract 1.1 command authority remediation
 
 - İnsan sorumlu: Oğuzhan Elmas / shared interface coordination

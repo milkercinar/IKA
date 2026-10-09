@@ -13,6 +13,7 @@ Saha testlerinde düşük hız, açık acil durdurma yöntemi ve güvenli çevre
 1. Sabit platform güç testi.
 2. Motor düşük hız bench testi.
 3. Manuel sürüş testi: yetkili teleop kaynağı `/cmd_vel_teleop` -> `twist_mux` -> velocity smoother -> Collision Monitor -> final `/cmd_vel` güvenlik zincirinden geçmelidir.
+4. LiDAR kesinti testi: Humble Collision Monitor'a tek başına güvenilmez; `rover_vehicle` freshness interlock nonzero private actuation'ı fail-safe stop durumuna getirmelidir.
 4. Sensör veri kaydı.
 5. Localization testi.
 6. Basit waypoint testi.

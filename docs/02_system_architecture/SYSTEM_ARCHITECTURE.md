@@ -40,7 +40,9 @@ Video follows WebRTC/RTSP separately and never travels in MQTT payloads.
 
 ## Safety and Authority
 
-Navigation goals go through Nav2. Both Nav2 controller and recovery/behavior commands publish only to `/cmd_vel_nav`; authorized local teleop publishes only to `/cmd_vel_teleop`. `twist_mux`, Velocity Smoother and Collision Monitor form the only route to final `/cmd_vel`, whose only publisher is Collision Monitor. The project custom Humble launch enforces the remaps; upstream `nav2_bringup/navigation_launch.py` is not a compliant direct entry point. Vehicle watchdog owns the selected-hardware adapter boundary. Physical E-stop remains independent of ROS. Ground Station and optional agents issue high-level actions only. No LLM/VLM directly writes motor commands or bypasses E-stop/safety/Nav2.
+Navigation goals go through Nav2. Both Nav2 controller and recovery/behavior commands publish only to `/cmd_vel_nav`; authorized local teleop publishes only to `/cmd_vel_teleop`. `twist_mux`, Velocity Smoother and Collision Monitor form the only route to final `/cmd_vel`, whose only publisher is Collision Monitor. The project custom Humble launch enforces the remaps; upstream `nav2_bringup/navigation_launch.py` is not a compliant direct entry point. Canonical topics are global absolute and the launch has no ROS namespace mode; per-developer isolation is at ROS domain/Gazebo partition level.
+
+Humble Collision Monitor ignores stale sensor sources and is not credited as a fail-safe sensor-loss stop. `rover_vehicle` owns independent command- and LiDAR-freshness interlocks at the private actuator boundary. Nonzero physical actuation is blocked until these interlocks, selected-hardware limits and the independent physical E-stop are implemented and tested. Ground Station and optional agents issue high-level actions only. No LLM/VLM directly writes motor commands or bypasses E-stop/safety/Nav2.
 
 ## Localization Modes
 

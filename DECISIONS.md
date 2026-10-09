@@ -1,5 +1,30 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-09 - Global ROS Topics and Humble Stale-Sensor Safety Boundary
+
+Status: Accepted
+
+Context:
+- Canonical topic names are absolute (`/cmd_vel`, `/mapping/map`, `/sensors/...`), while `safe_navigation.launch.py` exposed a `namespace` argument. Non-empty namespaces could silently produce a split graph because absolute remaps remain global.
+- The official Humble `nav2_collision_monitor` source rejects stale observations by ignoring the source; the processing path then starts from `DO_NOTHING` with the requested velocity. Therefore `source_timeout` alone is not a fail-safe stop.
+- Humble's bundled CycloneDDS defaults `Discovery/MaxAutoParticipantIndex` to 9; the canonical multi-process Nav2 graph plus its acceptance checker needs more participant slots on one host.
+
+Decision:
+- ROS contract patch version is `1.1.1`; MQTT payload schema remains `1.0.0` because no external payload changed.
+- Canonical ROS topics remain global absolute names. `safe_navigation.launch.py` has no ROS namespace argument. Developer isolation uses registered `ROS_DOMAIN_ID` and `GZ_PARTITION` tuples.
+- Shared `compatibility/cyclonedds.xml` keeps automatic participant selection and explicitly sets `MaxAutoParticipantIndex=32`. This is runtime capacity, not a new ROS topic namespace or public-network policy.
+- Collision Monitor remains the only final `/cmd_vel` publisher and obstacle filter, but receives no safety credit for stale-sensor stopping on Humble.
+- `rover_vehicle` must independently prevent nonzero private actuation when final command or canonical `/sensors/lidar/scan` freshness is invalid.
+- Physical motion remains blocked until command/LiDAR interlocks, selected-hardware limits and the physical E-stop pass controlled acceptance. Exact timeout values remain TBD and may not be guessed.
+
+Consequences:
+- Graph/publisher tests must also require node namespace `/` and must be described as topology tests, not motion/safety tests.
+- Fake/Gazebo/Physical public topics remain unchanged; the new requirement is below the existing `rover_vehicle` adapter boundary.
+- Full control acceptance adds stale-LiDAR and stale-command tests after the canonical digital twin and vehicle gate exist.
+- Contract validation rejects a CycloneDDS participant range too small for the canonical graph. DDS still remains inside the rover/development LAN.
+- Evidence: official Humble [Source::sourceValid implementation](https://api.nav2.org/nav2-humble/html/source_8cpp_source.html) and [CollisionMonitor processing path](https://api.nav2.org/nav2-humble/html/collision__monitor__node_8cpp_source.html).
+- DDS setting reference: Eclipse Cyclone DDS [configuration schema](https://github.com/eclipse-cyclonedds/cyclonedds/blob/master/etc/cyclonedds.xsd).
+
 ## 2026-10-07 - Humble Nav2 Command Authority and ROS Contract 1.1
 
 Status: Accepted

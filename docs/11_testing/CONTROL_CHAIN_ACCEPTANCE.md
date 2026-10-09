@@ -1,6 +1,6 @@
 # Control Chain Acceptance
 
-Purpose: prove ROS contract `1.1.0` command authority independently of Gazebo
+Purpose: prove ROS contract `1.1.1` command authority independently of Gazebo
 spawn/sensor smoke. This is software acceptance, not physical safety
 certification.
 
@@ -38,12 +38,16 @@ fixture; they are not project navigation tuning or physical acceptance evidence.
    - `/cmd_vel_selected`: `twist_mux`
    - `/cmd_vel_smoothed`: `velocity_smoother`
    - `/cmd_vel`: exactly one publisher, `collision_monitor`
+   - every listed publisher has node namespace `/`; passing `namespace:=...` to the canonical launch must be rejected as an unused argument
 5. Exercise normal navigation and at least `spin`/`backup` recovery behavior;
    neither may create a direct `/cmd_vel` publisher.
 6. Verify authorized teleop enters only `/cmd_vel_teleop`, obeys configured mux
    policy and still passes smoothing/Collision Monitor.
-7. Verify stale input and node-failure behavior records a zero/stop outcome;
-   exact physical limits remain TBD until hardware/electrical review.
+7. Verify Humble Collision Monitor alone can ignore stale scan data; do not record this as fail-safe behavior.
+   In an isolated Humble domain run `ros2 run rover_navigation demonstrate_humble_stale_scan_fail_open.sh`; its expected `PASS` is evidence that the downstream gate is required, not that safety acceptance passed.
+8. Verify the downstream `rover_vehicle` gate rejects nonzero private actuation when either final command or `/sensors/lidar/scan` freshness is invalid. Exact timeout and physical limits remain TBD until hardware/electrical review.
 
 The current `safe_control_simulation.yaml` footprint, timeout and priority values
 are sandbox-only. They cannot be used as physical acceptance evidence.
+The graph-only test proves topology and publisher authority, not navigation,
+obstacle avoidance, recovery motion or stale-sensor stopping behavior.

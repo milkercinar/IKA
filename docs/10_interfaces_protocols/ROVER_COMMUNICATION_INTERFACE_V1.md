@@ -2,7 +2,7 @@
 
 Status: **Canonical single source of truth — frozen unless ADR changes it.**
 
-ROS contract version: `1.1.0`
+ROS contract version: `1.1.1`
 
 MQTT payload schema version: `1.0.0`
 
@@ -18,6 +18,7 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 - Every timestamp is UTC ISO-8601 externally and ROS time internally.
 - Local map and global WGS84 coordinates are explicit and never silently mixed.
 - Video is WebRTC/RTSP, not MQTT.
+- ROS topic names in this contract are global absolute names. The canonical launch does not support an additional ROS namespace; developer isolation uses registered `ROS_DOMAIN_ID` and `GZ_PARTITION` profiles.
 
 ## ROS 2 Topics
 
@@ -48,7 +49,9 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 
 SLAM Toolbox 2D `/mapping/map` is the core navigation baseline. Optional 3D mapping may additionally publish `/mapping/points`; absence is capability metadata and never repurposes the 2D topic.
 
-Control chain is frozen as `Nav2 controller/behaviors + teleop -> twist_mux -> Velocity Smoother -> Collision Monitor -> /cmd_vel -> rover_vehicle`. Humble's upstream `nav2_bringup/navigation_launch.py` must not be included directly because its default behavior and smoother remaps do not enforce this authority model. The canonical project launch is `rover_navigation/launch/safe_navigation.launch.py`. Runtime acceptance requires exactly one publisher on final `/cmd_vel`, named `collision_monitor`. The motor/MCU-specific output below `rover_vehicle` remains a private adapter detail until exact hardware is selected. Software stop is not the physical E-stop.
+Control chain is frozen as `Nav2 controller/behaviors + teleop -> twist_mux -> Velocity Smoother -> Collision Monitor -> /cmd_vel -> rover_vehicle`. Humble's upstream `nav2_bringup/navigation_launch.py` must not be included directly because its default behavior and smoother remaps do not enforce this authority model. The canonical project launch is `rover_navigation/launch/safe_navigation.launch.py`. Runtime acceptance requires exactly one publisher on final `/cmd_vel`, named `collision_monitor`.
+
+Humble Collision Monitor treats stale observation data as invalid and ignores that source; this may leave an empty obstacle set and pass the requested command. Therefore it is an obstacle-filter layer, not the fail-safe sensor-loss owner. Before any physical nonzero actuation, `rover_vehicle` must independently reject/stop on stale final command or stale `/sensors/lidar/scan`. Exact timeouts and driver behavior remain TBD until hardware/electrical review and controlled tests. The physical E-stop remains independent of ROS.
 
 ## Services and Actions
 

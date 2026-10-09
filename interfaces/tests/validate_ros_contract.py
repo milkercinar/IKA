@@ -2,6 +2,7 @@
 """Fail CI when the frozen ROS 1.1 velocity authority chain drifts."""
 
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 import yaml
 
@@ -26,6 +27,7 @@ CONTROL_CONFIG = (
     / "config"
     / "safe_control_simulation.yaml"
 )
+CYCLONEDDS_CONFIG = ROOT / "compatibility" / "cyclonedds.xml"
 
 
 def load_yaml(path: Path):
@@ -43,8 +45,10 @@ def main() -> None:
     versions = load_yaml(VERSIONS)["interfaces"]
     control = load_yaml(CONTROL_CONFIG)
     launch_text = SAFE_LAUNCH.read_text(encoding="utf-8")
+    cyclone_root = ET.parse(CYCLONEDDS_CONFIG).getroot()
+    cyclone_ns = {"cdds": "https://cdds.io/config"}
 
-    require(topics["contract_version"] == "1.1.0", "ROS contract must be 1.1.0")
+    require(topics["contract_version"] == "1.1.1", "ROS contract must be 1.1.1")
     require(
         topics["contract_version"] == versions["ros_contract_version"],
         "versions.yaml ROS contract drift",
@@ -72,6 +76,39 @@ def main() -> None:
         == "rover_navigation/launch/safe_navigation.launch.py",
         "canonical launch registry drift",
     )
+    require(
+        topics["namespace_policy"]
+        == {
+            "canonical_topics": "global_absolute",
+            "launch_namespace_argument": "forbidden",
+            "developer_isolation": "ROS_DOMAIN_ID_and_GZ_PARTITION",
+        },
+        "namespace/isolation policy drift",
+    )
+    require(
+        topics["control_chain"]["humble_collision_monitor_stale_source_policy"]
+        == "ignore_source_fail_open"
+        and topics["control_chain"][
+            "required_downstream_lidar_freshness_interlock_owner"
+        ]
+        == "rover_vehicle",
+        "Humble stale-source safety boundary drift",
+    )
+    participant_index = cyclone_root.find(
+        ".//cdds:Discovery/cdds:ParticipantIndex", cyclone_ns
+    )
+    max_auto_participant_index = cyclone_root.find(
+        ".//cdds:Discovery/cdds:MaxAutoParticipantIndex", cyclone_ns
+    )
+    require(
+        participant_index is not None and participant_index.text == "auto",
+        "CycloneDDS ParticipantIndex must remain auto",
+    )
+    require(
+        max_auto_participant_index is not None
+        and int(max_auto_participant_index.text) >= 16,
+        "CycloneDDS participant range is too small for the multi-process Nav2 graph",
+    )
 
     required_launch_fragments = {
         '("cmd_vel", "/cmd_vel_nav")': 2,
@@ -90,6 +127,17 @@ def main() -> None:
         'DeclareLaunchArgument(\n                "params_file",\n                description=' in launch_text,
         "params_file must stay required; do not add silent example defaults",
     )
+    require(
+        'LaunchConfiguration("namespace")' not in launch_text
+        and 'DeclareLaunchArgument("namespace"' not in launch_text
+        and "namespace=namespace" not in launch_text,
+        "safe launch must not expose unsupported ROS namespace behavior",
+    )
+    require(
+        'context.launch_configurations.get("namespace", "")' in launch_text
+        and "ROS namespace is unsupported" in launch_text,
+        "safe launch must fail fast on silently injected namespace arguments",
+    )
 
     mux_topics = control["twist_mux"]["ros__parameters"]["topics"]
     require(
@@ -104,7 +152,10 @@ def main() -> None:
         "Collision Monitor input/output contract drift",
     )
 
-    print("validated ROS contract 1.1 velocity authority; MQTT schema remains 1.0.0")
+    print(
+        "validated ROS contract 1.1.1 velocity authority, global namespace and "
+        "Humble stale-source boundary; MQTT schema remains 1.0.0"
+    )
 
 
 if __name__ == "__main__":

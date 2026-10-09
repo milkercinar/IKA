@@ -1,6 +1,6 @@
 # ROS 2 Interface Contract
 
-ROS contract version: **1.1.0**. MQTT payload schema version remains **1.0.0**.
+ROS contract version: **1.1.1**. MQTT payload schema version remains **1.0.0**.
 
 The authoritative names and types are in [ROVER_COMMUNICATION_INTERFACE_V1.md](ROVER_COMMUNICATION_INTERFACE_V1.md) and machine-readable [topic_contract.yaml](../../compatibility/topic_contract.yaml).
 
@@ -14,6 +14,8 @@ Rules:
 - Nav2 `controller_server` and `behavior_server` both publish autonomous candidate commands only on `/cmd_vel_nav`; recovery behaviors may not publish final `/cmd_vel`.
 - `twist_mux` is the only `/cmd_vel_selected` publisher; Nav2 Velocity Smoother consumes that topic and alone produces `/cmd_vel_smoothed`; Nav2 Collision Monitor consumes it and is the only software publisher of final `/cmd_vel` consumed by `rover_vehicle`.
 - The canonical Humble path is `rover_navigation/launch/safe_navigation.launch.py`. Direct use of upstream `nav2_bringup/navigation_launch.py` is non-compliant because its default remaps bypass this project chain.
+- Canonical topic names are global absolute names. `safe_navigation.launch.py` intentionally has no `namespace` argument; developer isolation is `ROS_DOMAIN_ID` + `GZ_PARTITION`.
+- In Humble, stale Collision Monitor observation data is ignored rather than guaranteed to stop the rover. `rover_vehicle` must independently gate private actuation on fresh `/cmd_vel` and `/sensors/lidar/scan`; physical motion remains blocked until that behavior is implemented and tested.
 - Physical E-stop is outside ROS and must not depend on this topic chain.
 - `/navigation/status` is `action_msgs/msg/GoalStatusArray`; `/vehicle/status` is `diagnostic_msgs/msg/DiagnosticArray` in v1.
 - Core navigation mapping is 2D SLAM Toolbox on `/mapping/map`. Raw `/sensors/lidar/points` remains authoritative sensor data; `/sensors/lidar/scan` is the canonical derived/native LaserScan for 2D SLAM. `/mapping/points` is optional 3D mapping.

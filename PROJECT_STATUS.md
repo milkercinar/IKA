@@ -4,7 +4,7 @@ Son güncelleme: 2026-10-09
 
 ## Durum
 
-Architecture Freeze v0.1, ROS contract 1.1.0 ve MQTT schema 1.0.0 dokümante edildi. 2026-10-09 itibarıyla fiziksel rover donanımı yoktur. Ahmet Bağcı Mechanical Lead, Sümeyye onun mekanik ekibindedir; hardware-selection -> BOM -> CAD -> Gazebo -> as-built correlation süreci tanımlandı. Jammy/Humble/Fortress sim image build, hedef konteynerde 10 paket scaffold build, headless empty-world ve canonical ROS velocity publisher graph testleri geçti; canonical rover spawn/TF/sensor, full navigation/recovery/teleop, CAD ve fiziksel hardware testleri henüz çalıştırılmadı.
+Architecture Freeze v0.1, ROS contract 1.1.1 ve MQTT schema 1.0.0 dokümante edildi. 2026-10-09 itibarıyla fiziksel rover donanımı yoktur. Ahmet Bağcı Mechanical Lead, Sümeyye onun mekanik ekibindedir; hardware-selection -> BOM -> CAD -> Gazebo -> as-built correlation süreci tanımlandı. Jammy/Humble/Fortress sim image build, hedef konteynerde 10 paket scaffold build, headless empty-world ve canonical ROS velocity publisher graph testleri geçti; canonical rover spawn/TF/sensor, full navigation/recovery/teleop, CAD ve fiziksel hardware testleri henüz çalıştırılmadı.
 
 ## Frozen / Tamamlanan Tasarım
 
@@ -12,7 +12,7 @@ Architecture Freeze v0.1, ROS contract 1.1.0 ve MQTT schema 1.0.0 dokümante edi
 - Linux host standardı Ubuntu 24.04.4 LTS amd64; Humble runtime Jammy container olarak ayrıldı.
 - Tek rover digital twin ve Fake/Gazebo/Physical contract parity.
 - Rover içi ROS 2; dış sınır Gateway MQTT/API/WebSocket; video WebRTC/RTSP.
-- Canonical TF/topic contracts; ROS contract 1.1.0 and independently versioned MQTT payload schema 1.0.0.
+- Canonical TF/topic contracts; ROS contract 1.1.1 and independently versioned MQTT payload schema 1.0.0.
 - `/cmd_vel`, navigation status and vehicle status message types exact; MQTT QoS/retain/stale rules machine-readable.
 - Eight executable JSON Schemas, nine valid examples and two negative contract cases validated.
 - Role-specific onboarding + `CONTRACT_USAGE.md` files and mandatory end-of-session memory loop.
@@ -28,6 +28,8 @@ Architecture Freeze v0.1, ROS contract 1.1.0 ve MQTT schema 1.0.0 dokümante edi
 - RGB–LiDAR fusion optional advanced olarak ayrıldı.
 - `ika-dev-sim` target image build; Humble package resolution; ten-package target colcon scaffold build; Fortress 6.18.0 headless empty-world smoke test.
 - Rover Core X11 display/socket path, simulation/control acceptance split and CI-enforced ROS command-authority contract.
+- Global absolute ROS-topic policy; developer isolation through registered ROS domain/Gazebo partition profiles. Humble stale-LiDAR fail-open behavior is explicit and physical motion is gated on future `rover_vehicle` command/LiDAR freshness interlocks.
+- Shared CycloneDDS config explicitly reserves 32 automatic participant indices so the multi-process Nav2 graph and acceptance checker can coexist; raw DDS remains private to rover/development networks.
 
 ## Şimdi Başlatılabilir İlk İşler
 
@@ -52,6 +54,7 @@ Her 1–2 haftada canonical hazardous-area reconnaissance senaryosu test edilir:
 - Exact point-cloud-to-scan projection and optional 3D mapping stack.
 - WebRTC vs RTSP; SQLite vs PostgreSQL; MapLibre vs Leaflet.
 - Motor protocol/limits, network security/auth and broker deployment.
+- `rover_vehicle` command/LiDAR freshness interlock implementation and measured timeout/stop acceptance; physical motion remains blocked.
 - Gerçek calibration ölçümleri.
 
 Bu değerler gelmeden model/driver/calibration sayıları uydurulmaz.

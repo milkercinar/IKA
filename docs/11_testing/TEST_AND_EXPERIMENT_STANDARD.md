@@ -32,6 +32,7 @@ Simulation smoke and command authority are separate gates:
 2. [Control Chain Acceptance](CONTROL_CHAIN_ACCEPTANCE.md): exact Nav2/teleop -> mux -> smoother -> Collision Monitor ownership, recovery behavior routing and one final `/cmd_vel` publisher.
 
 Passing either gate never implies the other. Neither gate certifies a physical E-stop, hardware limits or field safety.
+The publisher-graph subset proves topology only. Motion behavior, obstacle response, recovery actions and stale-sensor fail-safe stopping require scenario tests with valid map/TF/sensor prerequisites and the downstream `rover_vehicle` gate.
 
 ## Canonical Integration Scenario
 

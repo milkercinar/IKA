@@ -10,17 +10,27 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, SetEnvironmentVariable
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.descriptions import ParameterFile
 from nav2_common.launch import RewrittenYaml
 
 
+def reject_unsupported_namespace(context):
+    """Fail fast instead of silently splitting absolute canonical topics."""
+    namespace_value = context.launch_configurations.get("namespace", "")
+    if namespace_value:
+        raise RuntimeError(
+            "ROS namespace is unsupported: canonical İKA topics are global absolute. "
+            "Use a registered ROS_DOMAIN_ID/GZ_PARTITION profile for isolation."
+        )
+    return []
+
+
 def generate_launch_description():
     rover_navigation_share = get_package_share_directory("rover_navigation")
 
-    namespace = LaunchConfiguration("namespace")
     use_sim_time = LaunchConfiguration("use_sim_time")
     autostart = LaunchConfiguration("autostart")
     params_file = LaunchConfiguration("params_file")
@@ -31,7 +41,7 @@ def generate_launch_description():
     nav2_params = ParameterFile(
         RewrittenYaml(
             source_file=params_file,
-            root_key=namespace,
+            root_key=None,
             param_rewrites={"use_sim_time": use_sim_time, "autostart": autostart},
             convert_types=True,
         ),
@@ -40,7 +50,7 @@ def generate_launch_description():
     control_params = ParameterFile(
         RewrittenYaml(
             source_file=control_params_file,
-            root_key=namespace,
+            root_key=None,
             param_rewrites={"use_sim_time": use_sim_time},
             convert_types=True,
         ),
@@ -55,7 +65,6 @@ def generate_launch_description():
         ("/odom", "/localization/odometry"),
     ]
     common_node_options = {
-        "namespace": namespace,
         "output": "screen",
         "respawn": use_respawn,
         "respawn_delay": 2.0,
@@ -120,7 +129,6 @@ def generate_launch_description():
             package="twist_mux",
             executable="twist_mux",
             name="twist_mux",
-            namespace=namespace,
             output="screen",
             parameters=[control_params],
             remappings=[("/cmd_vel_out", "/cmd_vel_selected")],
@@ -141,7 +149,6 @@ def generate_launch_description():
             package="nav2_collision_monitor",
             executable="collision_monitor",
             name="collision_monitor",
-            namespace=namespace,
             output="screen",
             parameters=[control_params],
             arguments=["--ros-args", "--log-level", log_level],
@@ -150,7 +157,6 @@ def generate_launch_description():
             package="nav2_lifecycle_manager",
             executable="lifecycle_manager",
             name="lifecycle_manager_navigation",
-            namespace=namespace,
             output="screen",
             parameters=[
                 {"use_sim_time": use_sim_time},
@@ -164,7 +170,7 @@ def generate_launch_description():
     return LaunchDescription(
         [
             SetEnvironmentVariable("RCUTILS_LOGGING_BUFFERED_STREAM", "1"),
-            DeclareLaunchArgument("namespace", default_value=""),
+            OpaqueFunction(function=reject_unsupported_namespace),
             DeclareLaunchArgument("use_sim_time", default_value="true"),
             DeclareLaunchArgument("autostart", default_value="true"),
             DeclareLaunchArgument("use_respawn", default_value="false"),

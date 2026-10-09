@@ -7,3 +7,5 @@ Topic/type/frame details are frozen in [ROVER_COMMUNICATION_INTERFACE_V1.md](../
 Use topics for streams, services for bounded requests and actions for long goals. Prefer standard messages and Nav2 actions. TF is `map -> odom -> base_link` with mode-exclusive `map -> odom` ownership and local-EKF `odom -> base_link`. Core map is 2D SLAM Toolbox; raw 4D/3D point cloud remains available.
 
 Velocity authority is `/cmd_vel_nav` or authorized `/cmd_vel_teleop` -> `twist_mux` -> Velocity Smoother -> Collision Monitor -> final `/cmd_vel` -> `rover_vehicle`. Physical E-stop is separate. Ground Station never depends on raw ROS 2.
+
+Canonical ROS topics are global absolute; launch namespace is unsupported and development isolation uses `ROS_DOMAIN_ID`/`GZ_PARTITION`. On Humble, Collision Monitor ignores stale observation sources. The downstream `rover_vehicle` adapter must fail-safe on stale command or LiDAR before physical motion is permitted.

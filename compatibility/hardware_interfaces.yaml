@@ -16,6 +16,9 @@ vehicle:
   command_protocol: TBD
   watchdog_ms: TBD
   velocity_limits: TBD
+  required_command_freshness_interlock: fail_safe_stop_value_TBD
+  required_lidar_freshness_interlock: fail_safe_stop_value_TBD
+  physical_motion_gate: blocked_until_both_interlocks_and_physical_estop_are_validated
 power:
   battery: TBD
   regulated_rails: TBD
@@ -25,4 +28,5 @@ rules:
   - Exact models are frozen only through config/hardware/bom.yaml and cross-discipline review.
   - Never guess pinouts, voltages, current limits, covariance or calibration.
   - Physical drivers adapt to the canonical ROS 2 interface.
+  - ROS 2 Humble Collision Monitor ignores stale sensor input; rover_vehicle must independently block nonzero actuation when command or LiDAR freshness is invalid.
   - Power and safety selections require the future electrical/electronics owner.

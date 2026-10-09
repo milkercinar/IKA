@@ -23,12 +23,12 @@ Bir kişisel oturumda aşağıdaki değerlerin hepsi profile ait olmalıdır:
 - ROS2 keşfi: `ROS_DOMAIN_ID`.
 - Gazebo transport: modern Gazebo için `GZ_PARTITION`.
 - Rover ve entity adı.
-- ROS namespace; kesin biçim TBD.
+- ROS namespace kullanılmaz; canonical topic'ler global absolute kalır. ROS keşif izolasyonu `ROS_DOMAIN_ID` ile sağlanır.
 - MQTT `<rover_id>` alanı.
 - Backend/UI portu gerekiyorsa kişiye özel port; değer aktif görev kaydına yazılır.
 - Log, rosbag ve çıktı dizini.
 
-Yalnızca birini değiştirmek tam izolasyon sağlamaz. Örneğin ROS domain ayrı olsa bile aynı MQTT rover kimliği kullanılırsa Ground Station verileri karıştırabilir.
+Canonical launch'a namespace eklemek bir izolasyon yöntemi değildir ve absolute topic contract'ını bozar. Yalnızca bir kayıtlı profil bileşenini değiştirmek de tam izolasyon sağlamaz. Örneğin ROS domain ayrı olsa bile aynı MQTT rover kimliği kullanılırsa Ground Station verileri karıştırabilir.
 
 ## Kişisel Oturum Kuralı
 

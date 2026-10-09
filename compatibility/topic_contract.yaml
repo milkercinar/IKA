@@ -1,5 +1,9 @@
-contract_version: "1.1.0"
+contract_version: "1.1.1"
 status: frozen_unless_adr
+namespace_policy:
+  canonical_topics: global_absolute
+  launch_namespace_argument: forbidden
+  developer_isolation: ROS_DOMAIN_ID_and_GZ_PARTITION
 topics:
   lidar_points: {name: /sensors/lidar/points, type: sensor_msgs/msg/PointCloud2, frame: lidar_link, qos: sensor_stream}
   lidar_scan_2d: {name: /sensors/lidar/scan, type: sensor_msgs/msg/LaserScan, frame: lidar_link, qos: sensor_stream, producer: configured_pointcloud_projection_or_native_driver, purpose: core_2d_slam}
@@ -38,4 +42,7 @@ control_chain:
   final_cmd_vel_publisher_count: 1
   canonical_launch: rover_navigation/launch/safe_navigation.launch.py
   upstream_nav2_navigation_launch_allowed_directly: false
+  humble_collision_monitor_stale_source_policy: ignore_source_fail_open
+  required_downstream_lidar_freshness_interlock_owner: rover_vehicle
+  physical_motion_gate: blocked_until_command_and_lidar_freshness_interlocks_are_validated
   hardware_estop: separate_non_ros_power_safety_path

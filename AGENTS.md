@@ -19,8 +19,10 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Build/dil: colcon, Python 3.10, C++17. Robot: URDF/Xacro.
 - Bu seçimler ve canonical topic/frame/schema adları yalnızca kabul edilmiş ADR ile değişir.
 - Yeni topic, frame, API route, MQTT topic veya custom message icat etme. İhtiyaç varsa ADR öner ve bütün contract/config/example dosyalarını birlikte güncelle.
+- Canonical ROS topic'leri global absolute adlardır; launch namespace argümanı ekleme. Geliştirici izolasyonu kayıtlı `ROS_DOMAIN_ID` + `GZ_PARTITION` profilleriyle yapılır.
 - Fake Rover, Gazebo Rover ve Physical Rover aynı outward-facing logical contract’ı vermek ZORUNDADIR. Kaynak türü yalnızca adapter/config ile değişir.
 - Bilinmeyen donanım modeli, pin, voltaj, covariance, calibration veya performans değeri tahmin edilmez; `TBD` yazılır ve kullanıcıdan ölçüm/model istenir.
+- Humble Collision Monitor stale sensörü ignore eder; bunu fail-safe sanma. Physical motion, `rover_vehicle` command/LiDAR freshness interlock ve fiziksel E-stop doğrulanana kadar blocked kalır.
 - 2026-10-07 itibarıyla fiziksel proje donanımı yoktur. `config/hardware/bom.yaml` seçilmeden/teslim alınmadan hiçbir parçayı available sayma.
 - CAD geometry ile simulated behavior aynı şey değildir. Mechanical source CAD'i; Rover Core Xacro/URDF, plugin/adapter ve behavior modelini owns eder. Revisions are traceable.
 

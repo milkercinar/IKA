@@ -38,6 +38,8 @@ Full build/ROS access uses Tailscale + VS Code Remote SSH into the Ubuntu machin
 
 DDS remains inside rover/dev LAN/container network. Do not expose ROS 2 to public internet and do not make raw DDS over Tailscale the primary design. Expose only required authenticated Gateway services. Never commit credentials.
 
+The shared `compatibility/cyclonedds.xml` uses automatic participant selection with `MaxAutoParticipantIndex=32`. Humble's bundled CycloneDDS default of 9 is too small for the canonical multi-process Nav2 graph plus acceptance tooling. Keep this common file in every ROS container; do not solve participant exhaustion by changing canonical topic names or adding launch namespaces.
+
 ## Jetson
 
 Laptop AI container and Jetson deployment image are different products. Jetson is ARM64 and must use an NVIDIA base matching the board's finalized JetPack/CUDA/TensorRT. Until that image is known, `Dockerfile.jetson` remains a documented placeholder.

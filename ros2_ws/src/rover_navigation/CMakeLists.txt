@@ -8,7 +8,9 @@ install(
 )
 
 install(
-  PROGRAMS scripts/check_velocity_authority.py
+  PROGRAMS
+    scripts/check_velocity_authority.py
+    scripts/demonstrate_humble_stale_scan_fail_open.sh
   DESTINATION lib/${PROJECT_NAME}
 )
 

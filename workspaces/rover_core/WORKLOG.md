@@ -1,5 +1,17 @@
 # Worklog - Rover Core
 
+## 2026-10-09 - Namespace and Humble stale-sensor safety hardening
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; follow-up audit remediation
+- Görev: `NAV2-SAFETY-HARDENING-005`
+- Başlangıç durumu: Safe launch absolute canonical remapler kullanırken non-empty namespace argümanı sunuyordu. Publisher graph testi topology'yi kanıtlıyor fakat motion behavior'ı kanıtlamıyordu. Humble Collision Monitor stale/no-scan durumda fail-safe stop garantisi vermiyordu.
+- Yapılanlar: Feature branch açıldı; ROS contract `1.1.1` yapıldı. Namespace argümanı kaldırıldı ve ROS CLI tarafından sessizce inject edilirse fail-fast guard eklendi. Authority checker tüm publisher namespace'lerini `/` olarak doğruluyor. Humble stale-source davranışı machine-readable contract, ADR, AI/role/safety/test docs ve vehicle boundary içine işlendi. Tekrar üretilebilir `demonstrate_humble_stale_scan_fail_open.sh` eklendi. Humble CycloneDDS varsayılan 9 participant sınırı kanonik graph için yetersiz bulundu; ortak config `MaxAutoParticipantIndex=32` ve validator guard ile güncellendi. Boş bozuk arşiv directory tree temizlendi.
+- Doğrulama: Static/schema/repository guards geçti; target Humble package build geçti; `namespace:=forbidden` reddedildi; ortak DDS config ile four-stage publisher authority global namespace'te geçti. İzole Humble testinde stale scan `Ignoring the source` verdi ve nonzero `x=0.2`, `z=0.1` final `/cmd_vel` üzerinde aynen gözlendi. Diagnostic script installed package üzerinden geçti.
+- Sonuç: DONE for namespace/contract/diagnostic hardening. Physical safety acceptance is intentionally NOT complete.
+- Açık risk/TBD: `rover_vehicle` command/LiDAR freshness implementation, exact timeouts, canonical map/TF/scan, recovery/teleop motion, physical E-stop/electrical review.
+- Sonraki adım: Minimum digital twin and vehicle safety gate implementation; then `CONTROL_CHAIN_ACCEPTANCE.md`.
+
 ## 2026-10-09 - Humble Nav2 command authority implemented and graph-tested
 
 - İnsan sorumlu: Oğuzhan Elmas

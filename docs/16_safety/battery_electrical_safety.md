@@ -21,5 +21,6 @@ Batarya satın alma, enerji verme, motor bench testi veya saha testi öncesinde:
 4. Fiziksel E-stop'un yalnızca yazılıma bağlı kalmadan traction enerjisini güvenli duruma getirdiği bench üzerinde doğrulanmalıdır.
 5. Ahmet Bağcı'nın CAD'i servis erişimi, havalandırma, kablo bükülme yarıçapı, izolasyon ve batarya sabitlemesini göstermelidir.
 6. Sonuç bir test/deney kimliğiyle ve as-built farklarıyla kaydedilmelidir.
+7. `rover_vehicle` command/LiDAR freshness interlock'ları bench üzerinde nonzero actuation'ı keserek doğrulanmalıdır; Humble Collision Monitor stale sensörü ignore ettiği için bu görev ona bırakılamaz.
 
 Kesin elektrik mimarisi ve değerler TBD'dir; sorumlu ve exact hardware olmadan AI tarafından uydurulamaz.

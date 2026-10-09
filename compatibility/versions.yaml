@@ -1,7 +1,7 @@
 architecture_freeze: "0.1"
 status: frozen_unless_adr
 interfaces:
-  ros_contract_version: "1.1.0"
+  ros_contract_version: "1.1.1"
   mqtt_contract_version: "1.0.0"
   note: ROS command-authority semantics changed without changing MQTT payload schemas.
 host:
@@ -44,10 +44,15 @@ validation:
   observed_gazebo_sim: "6.18.0 (Fortress major line)"
   ros_package_scaffold_build: "10 packages passed in target container"
   rover_navigation_safe_launch_build: passed
-  ros_command_authority_graph_test: passed
+  ros_command_authority_graph_test: passed_global_namespace
+  unsupported_namespace_fail_fast_guard: passed
+  cyclonedds_max_auto_participant_index: 32
+  cyclonedds_multi_process_nav2_graph: passed
+  humble_stale_scan_fail_open_regression: passed_expected_behavior
+  rover_vehicle_command_lidar_freshness_interlock: pending_blocks_physical_motion
   final_cmd_vel_publishers_observed: [collision_monitor]
   rover_core_x11_socket_visibility: passed
   headless_empty_world: passed
   canonical_rover_spawn_tf_sensor_test: pending
   full_nav_recovery_teleop_scenario: pending_canonical_map_tf_scan
-  note: Observed patch versions are validation evidence, not a new frozen patch-level pin. Graph authority is not physical safety certification.
+  note: Observed patch versions are validation evidence, not a new frozen patch-level pin. Graph authority and the expected Humble fail-open regression are not physical safety certification.

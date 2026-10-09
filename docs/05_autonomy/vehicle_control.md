@@ -16,7 +16,18 @@ Authorized teleop ----------> /cmd_vel_teleop --/              -> velocity smoot
                                                                   -> rover_vehicle watchdog/adapter
 ```
 
-Only Collision Monitor publishes final `/cmd_vel`. `rover_vehicle` consumes it, applies watchdog and selected-hardware limits, and sends a private driver/MCU-specific output. A valid command timeout produces safe zero/stop behavior. Physical E-stop independently removes/prevents motor energy and never relies on ROS. The project safe launch owns these remaps; direct upstream Nav2 launch usage is prohibited.
+Only Collision Monitor publishes final `/cmd_vel`. `rover_vehicle` consumes it, applies independent freshness interlocks and selected-hardware limits, then sends a private driver/MCU-specific output. Physical E-stop independently removes/prevents motor energy and never relies on ROS. The project safe launch owns these remaps; direct upstream Nav2 launch usage is prohibited.
+
+### Humble stale-sensor boundary
+
+ROS 2 Humble Collision Monitor's `source_timeout` rejects and ignores stale observation data; it does not guarantee a zero command. With no valid obstacle points, the requested command can pass through. For this reason:
+
+- `rover_vehicle` must block nonzero private actuation when final `/cmd_vel` is stale.
+- `rover_vehicle` must also block nonzero private actuation when canonical `/sensors/lidar/scan` is missing, stale or invalid.
+- Exact timeout values are TBD until sensor rate, transport, compute load and stopping tests are known; no guessed physical value is frozen.
+- Collision Monitor, these software interlocks and the physical E-stop are separate layers; none substitutes for the others.
+
+The Humble behavior is recorded from the official `nav2_collision_monitor` source and must be regression-tested in the selected binary image before physical motion is enabled.
 
 ## Çıktılar
 
@@ -31,5 +42,6 @@ Only Collision Monitor publishes final `/cmd_vel`. `rover_vehicle` consumes it, 
 - MCU gerekip gerekmediği: TBD.
 - Motor komut limitleri: TBD.
 - Mux priority/lock timing and measured watchdog/deceleration values: TBD until controlled tests.
+- Command and LiDAR freshness timeout/stop implementation: required, values TBD; physical actuation blocked until validated.
 
 Simulation initially uses a clearly labeled skid-steer/diff-drive adapter. The physical output message/protocol is not added to the shared contract until exact motor/driver/MCU hardware is selected. Güvenlik limitleri gerçek saha testinden önce electrical owner and controlled bench evidence ile tanımlanmalıdır.

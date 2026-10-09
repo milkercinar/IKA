@@ -6,6 +6,9 @@
     </General>
     <Discovery>
       <ParticipantIndex>auto</ParticipantIndex>
+      <!-- Humble's bundled CycloneDDS defaults this to 9. The canonical Nav2
+           graph plus acceptance tooling uses more than ten OS processes. -->
+      <MaxAutoParticipantIndex>32</MaxAutoParticipantIndex>
     </Discovery>
     <Internal>
       <Watermarks>
@@ -14,4 +17,3 @@
     </Internal>
   </Domain>
 </CycloneDDS>
-

@@ -26,6 +26,8 @@ Fake/Gazebo/physical source selection occurs below these logical interfaces. No 
 
 Check exact type, frame, QoS, one TF publisher, timestamp, `use_sim_time` in Gazebo, identity tuple and Gateway schema. Start Humble navigation through the project safe launch, not upstream `navigation_launch.py`; runtime acceptance must observe only `collision_monitor` on final `/cmd_vel`. Run schema test whenever Gateway payloads change.
 
+Canonical ROS topics are global absolute. Do not add a launch namespace; personal isolation uses the registered domain/partition tuple. Humble Collision Monitor ignores stale observation sources, so `rover_vehicle` must independently refuse nonzero private actuation on stale final command or stale `/sensors/lidar/scan`. Physical motion is blocked until this gate and the physical E-stop are accepted.
+
 For hardware/digital-twin tasks also check accepted BOM, Ahmet CAD handoff revision, Xacro/simulation revision and evidence source for mass/inertia/sensor parameters. Generic simulation values remain `simulation-only`.
 
 ## Memory Update
