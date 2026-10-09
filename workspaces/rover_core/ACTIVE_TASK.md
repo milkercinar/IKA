@@ -6,11 +6,11 @@ Status: DONE
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas; kullanıcı talebiyle
-- Görev kimliği: NAV2-SAFETY-HARDENING-005
-- Amaç: Mutlak canonical topic'lerle uyumsuz launch namespace argümanını kaldırmak; Humble Collision Monitor stale-LiDAR fail-open davranışını açık bir downstream fail-safe kapısına bağlamak; graph testinin sınırını netleştirmek.
-- Ortak bileşen: `rover_navigation`, `rover_vehicle`, ROS contract 1.1.1, control acceptance and safety records.
-- Planlanan dosyalar: Safe launch/checker, compatibility registries, interface/autonomy/safety/testing docs, ADR ve workspace/project kayıtları.
-- Mevcut kontrol noktası: ROS contract 1.1.1, global-topic/no-namespace policy, non-empty namespace fail-fast guard, namespace-aware graph checker and reproducible Humble stale-scan fail-open diagnostic implemented on the feature branch. Shared CycloneDDS participant capacity is explicit and CI-guarded. Empty malformed archive tree removed.
-- Son doğrulama: Repository/contract validation and target Humble build passed; `namespace:=forbidden` was rejected; with `MaxAutoParticipantIndex=32`, all command publishers were observed in namespace `/`; stale LiDAR was ignored and nonzero `x=0.2`, `z=0.1` passed through, confirming the documented downstream-interlock requirement.
-- Sonraki adım: Implement canonical minimum digital twin and `rover_vehicle` command/LiDAR freshness gate; then run motion/recovery/teleop/stale-input acceptance. Physical movement remains blocked meanwhile.
-- Çakışma kontrolü: Diğer teknik workspace görevleri IDLE; önceki shared task DONE. Mevcut kullanıcı değişiklikleri korunacak.
+- Görev kimliği: PLAN-MVP-011
+- Amaç: Oğuzhan'ın Rover Core ve kaptan işlerini sıralı, küçük ve test edilebilir MVP'lere bölmek; hangi AI açılırsa açılsın nerede kalındığını ve sıradaki işi görebilmesi.
+- Ortak bileşen: Kişi hafızası (`people/`), AI başlangıç döngüsü, CI person-history guard.
+- Planlanan dosyalar: `people/oguzhan_elmas/{MVP_PLAN,PROFILE,AI_WORKLOG}.md`, `people/registry.yaml`, `people/README.md`, `scripts/mvp_plan.py`, `scripts/show_person_history.py`, `interfaces/tests/validate_person_history.py`, `AGENTS.md`, `AI_CONTEXT.md`, `docs/01_team/ONBOARDING_OGUZHAN.md`, `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `workspaces/_shared/HANDOFF.md`.
+- Mevcut kontrol noktası: MVP planı (R0–R12, H1 GATED, K1–K5) yazıldı; `Current MVP: R1`. `show_person_history.py oguzhan` o anki MVP'yi, sıradakini, açık kaptan işlerini ve son günlüğü gösteriyor. CI plan tutarlılığını denetliyor.
+- Son doğrulama: Bütün validatörler geçti; plan denetleyicisi beş bozuk senaryoyu (DONE'a işaretçi, tablo/bölüm sapması, aynı hatta iki IN_PROGRESS, bilinmeyen durum, çift işaretçi) yakaladı.
+- Sonraki adım: `R1` — `feature/simulation-r1-description` branch'inde Xacro + TF.
+- Çakışma kontrolü: Diğer workspace görevleri ACTIVE değil.

@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-09 12:10 +03 — PLAN-MVP-011 — İşlerin sıralı MVP'lere bölünmesi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas, Opus 5.5
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Rover dahil Oğuzhan'ın bütün işlerinin sıralı, mantıklı, küçük MVP'lere ayrılması; AI araçları gibi herhangi bir AI'ın nerede kalındığını ve sıradaki işi görebilmesi; çalışma verimliliğinin artması.
+- Başlangıç durumu: Sıradaki işler onboarding, STATUS ve PROJECT_STATUS içinde dağınık maddeler olarak duruyordu; "şu an hangi iş" sorusunun tek bir cevabı yoktu.
+- Ayrıntılı yapılanlar: `MVP_PLAN.md` yazıldı: R0 DONE; R1 Xacro+TF (NEXT, Current MVP), R2 Gazebo spawn/clock, R3 sensör bridge, R4 sürüş + `rover_vehicle`, R5 EKF, R6 SLAM Toolbox + smoke test, R7 freshness interlock, R8 Nav2 + komut zinciri kabulü, R9 Gateway, R10 Ground Station entegrasyonu, R11 perception, R12 hata senaryoları + `sim-v0.1`; H1 donanım fazı GATED; K1 GitHub erişimi (IN_PROGRESS), K2 görev dağıtımı, K3 dönem tarihleri, K4 entegrasyon ritmi, K5 elektrik sorumlusu. Her MVP için hedef/kapsam/kutulu kabul kriteri ve "Son oturum" satırı var. AI oturum kuralları planın başında. `show_person_history.py oguzhan` artık o anki MVP'yi, sıradakini, açık K maddelerini ve son günlüğü gösteriyor; `--plan` tüm planı basıyor. CI planın tutarlılığını denetliyor.
+- Değiştirilen/oluşturulan dosyalar: `people/oguzhan_elmas/MVP_PLAN.md` (yeni), `scripts/mvp_plan.py` (yeni), `scripts/show_person_history.py`, `interfaces/tests/validate_person_history.py`, `people/registry.yaml`, `people/README.md`, `people/oguzhan_elmas/PROFILE.md`, `AGENTS.md`, `AI_CONTEXT.md`, `docs/01_team/ONBOARDING_OGUZHAN.md`, `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `workspaces/_shared/HANDOFF.md`.
+- Kararlar ve contract etkisi: Kişi bazlı MVP planı `registry.yaml` içinde opsiyonel `mvp_plan` alanıyla tanımlandı; plan değişikliği kişinin onayıyla yapılır. ROS/MQTT/topic/frame değişmedi.
+- Doğrulama: validate_examples, validate_repository, validate_ros_contract, validate_team_workflow, validate_person_history, validate_hardware_state geçti; plan denetleyicisi beş bozuk senaryoyu yakaladı; CLI çıktısı doğrulandı.
+- Çalıştırılmayanlar: ROS/Gazebo runtime (kapsam dışı).
+- Git teslimi: `feature/shared-oguzhan-mvp-plan`; feature CI yeşil olduktan sonra `origin/develop` ve `main`e fast-forward (`git log -1 -- people/oguzhan_elmas/MVP_PLAN.md`).
+- Handoff ve bağımlılıklar: Diğer ekip üyeleri isterse aynı yapıyla kendi `MVP_PLAN.md` dosyalarını alabilir (registry'ye `mvp_plan` eklenir). R10 Zeynep'e, R11 İlker/Baran'a bağımlı.
+- Açık riskler ve TBD: Dönem tarihleri olmadığı için MVP'lere hedef hafta verilmedi (K3).
+- Sonraki adım: R1 — `feature/simulation-r1-description` branch'inde Xacro + TF.
+
 ## 2026-10-09 11:20 +03 — HARDWARE-STATE-010 — Donanım yok, simülasyondan ilerleme durumunun netleştirilmesi
 
 - Kayıt durumu: COMPLETED

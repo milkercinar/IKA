@@ -41,6 +41,9 @@ Fake, Gazebo and physical implementations may replace drivers/adapters only. Top
 
 ## First Implementation Tasks
 
+The ordered, testable plan of all of Oğuzhan's work (Rover Core R-MVPs and captain K-items) is [people/oguzhan_elmas/MVP_PLAN.md](../../people/oguzhan_elmas/MVP_PLAN.md). It is authoritative for order and acceptance; the list below is the background summary. Run `python3 scripts/show_person_history.py oguzhan` to see the current MVP.
+
+
 1. Copy `compatibility/env/oguzhan.env.example` to `.env` and run `bash compatibility/validate_runtime_env.sh .env`.
 2. Check `PROJECT_STATUS.md` and Rover Core `STATUS.md`: the Humble/Fortress sim image and ten package scaffolds passed on 2026-10-07. Rebuild only after relevant Docker/dependency changes; do not repeat work just because a new chat starts.
 3. Build the clearly labeled simulation-only skid-steer rover and canonical `/clock`/TF/sensor topic flow. No physical model/limit/calibration claim is allowed.

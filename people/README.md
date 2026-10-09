@@ -24,6 +24,10 @@ Birbirlerinin yerine geçmezler. Bir görev hem teknik workspace kayıtlarını 
 9. Eski kayıtları sessizce silme veya yeniden yazma. Maddi hata varsa yeni bir `CORRECTION` kaydı ekle.
 10. Kişisel günlük değişikliği aynı feature branch/PR içinde `origin/develop`a ulaşır; yalnız yerel kayıt paylaşılmış sayılmaz.
 
+## Kişi MVP Planı
+
+Bir kişinin işleri sıralı MVP'lere bölündüyse plan `people/<person_id>/MVP_PLAN.md` dosyasında durur ve `registry.yaml` içinde `mvp_plan` alanıyla kaydedilir. Planda tek bir `Current MVP:` satırı, durum tablosu ve her MVP için kabul kriterli bir bölüm bulunur. AI oturum başında `python3 scripts/show_person_history.py <kişi>` ile o anki MVP'yi ve son günlük kaydını görür, yalnız o MVP üzerinde çalışır ve oturum sonunda planı günceller. `validate_person_history.py` tablo, bölüm ve işaretçi tutarlılığını CI'da denetler. İlk plan: [Oğuzhan](oguzhan_elmas/MVP_PLAN.md).
+
 ## “En Son Ne Yaptı?” Sorgusu
 
 AI önce `registry.yaml` ile kişiyi bulur, sonra o kişinin `AI_WORKLOG.md` dosyasında işaretin altındaki ilk gerçek `##` kaydını okur. Gerekirse aynı task ID ile teknik workspace `WORKLOG.md` ve Git commit'i çapraz kontrol eder. `NO_ACTIVITY_RECORDED` varsa kişinin kendisine atanmış tamamlanmış AI işi henüz yoktur; ortak alan dokümantasyonu kişiye mal edilmez.

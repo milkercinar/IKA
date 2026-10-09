@@ -8,6 +8,8 @@ import sys
 
 import yaml
 
+from mvp_plan import parse_plan
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "people" / "registry.yaml"
@@ -60,6 +62,11 @@ def main() -> int:
         action="store_true",
         help="print the complete personal worklog instead of the latest entry",
     )
+    parser.add_argument(
+        "--plan",
+        action="store_true",
+        help="print the person's complete MVP plan instead of the worklog",
+    )
     args = parser.parse_args()
 
     registry = yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))
@@ -68,13 +75,44 @@ def main() -> int:
         log_path = ROOT / person["ai_worklog"]
         worklog = log_path.read_text(encoding="utf-8")
         output = worklog if args.all else latest_entry(worklog)
+        plan_path = ROOT / person["mvp_plan"] if person.get("mvp_plan") else None
+        plan_text = plan_path.read_text(encoding="utf-8") if plan_path else None
+        plan = parse_plan(plan_text) if plan_text else None
     except (KeyError, OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
 
     print(f"Person: {person['display_name']} ({person_id})")
+    if args.plan:
+        if not plan_text:
+            print("No MVP plan registered for this person.", file=sys.stderr)
+            return 1
+        print(f"MVP plan: {plan_path.relative_to(ROOT)}")
+        print()
+        print(plan_text)
+        return 0
+
+    if plan:
+        current = plan.mvps[plan.current]
+        print(f"MVP plan: {plan_path.relative_to(ROOT)}")
+        print(f"Current MVP: {current.mvp_id} — {current.title} ({current.status})")
+        upcoming = plan.next_after_current()
+        if upcoming:
+            print(f"Then: {upcoming.mvp_id} — {upcoming.title}")
+        open_side = [
+            f"{mvp.mvp_id} {mvp.title} ({mvp.status})"
+            for mvp in plan.mvps.values()
+            if mvp.mvp_id[0] != current.mvp_id[0]
+            and mvp.status in {"IN_PROGRESS", "NEXT", "BLOCKED"}
+        ]
+        if open_side:
+            print("Open side items: " + "; ".join(open_side))
     print(f"Worklog: {log_path.relative_to(ROOT)}")
     print()
+    if plan and not args.all:
+        print(plan.mvps[plan.current].section.rstrip())
+        print()
+        print("--- Latest worklog entry ---")
     print(output)
     return 0
 

@@ -1,5 +1,17 @@
 # Worklog - Rover Core
 
+## 2026-10-09 - Oğuzhan MVP plan and current-MVP tooling
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `PLAN-MVP-011`
+- Yapılanlar: `people/oguzhan_elmas/MVP_PLAN.md` oluşturuldu: R0 (DONE) temeli; R1–R12 sıralı simülasyon MVP'leri (Xacro/TF, Gazebo spawn/clock, sensör bridge, sürüş + `rover_vehicle`, EKF, SLAM Toolbox + smoke test, freshness interlock, Nav2 + komut zinciri kabulü, Gateway, Ground Station entegrasyonu, perception, `sim-v0.1`); H1 donanım fazı GATED; K1–K5 kaptan işleri. Her MVP hedef, kapsam ve kutulu kabul kriterleri taşıyor. `scripts/mvp_plan.py` ortak ayrıştırıcı; `show_person_history.py` o anki MVP'yi gösteriyor ve `--plan` seçeneği aldı; `validate_person_history.py` registry'de `mvp_plan` olan herkes için tablo/bölüm/işaretçi tutarlılığını denetliyor. AGENTS/AI_CONTEXT/people README/onboarding/STATUS plana bağlandı.
+- Doğrulama: Bütün repository validatörleri geçti; plan denetleyicisi beş negatif senaryoyu yakaladı; CLI çıktısı `Current MVP: R1` gösterdi.
+- Çalıştırılmayanlar: ROS/Gazebo runtime (kapsam dışı).
+- Sonuç: DONE.
+- Sonraki adım: `R1`.
+- Handoff: None.
+
 ## 2026-10-09 - Namespace and Humble stale-sensor safety hardening
 
 - İnsan sorumlu: Oğuzhan Elmas

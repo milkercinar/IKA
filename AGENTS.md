@@ -8,7 +8,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 2. `AI_CONTEXT.md`, `docs/04_software/GIT_WORKFLOW.md` ve `docs/04_software/TEAM_MACHINE_SETUP.md` dosyalarını oku.
 3. `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md` ve görev alanı belgesini oku.
 4. Kullanıcının/görev sahibinin kimliğini `people/registry.yaml` ile belirle; belli değilse kişi uydurma, `people/_unassigned/` ve `workspaces/_unassigned/` kullan.
-5. Gerçek insan sahibinin `people/<person_id>/PROFILE.md` ve `AI_WORKLOG.md` dosyasını oku. “En son ne yaptı?” sorusunda önce newest-first kişisel günlüğü, sonra aynı task ID'li teknik workspace/Git kanıtını kullan.
+5. Gerçek insan sahibinin `people/<person_id>/PROFILE.md` ve `AI_WORKLOG.md` dosyasını oku. Kişinin `MVP_PLAN.md` dosyası varsa (`python3 scripts/show_person_history.py <kişi>` ile gösterilir) `Current MVP` dışında iş başlatma, oturum sonunda MVP durumunu ve **Son oturum** satırını güncelle; plan değişikliği yalnız o kişinin onayıyla yapılır. “En son ne yaptı?” sorusunda önce newest-first kişisel günlüğü, sonra aynı task ID'li teknik workspace/Git kanıtını kullan.
 6. `PROJECT_STATUS.md` ve tüm `workspaces/*/ACTIVE_TASK.md` dosyalarını kontrol et.
 7. İlgili workspace `ACTIVE_TASK.md` kaydını aç; bitince `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` güncelle.
 8. Rolün `workspaces/<alan>/CONTRACT_USAGE.md` dosyasındaki producer/consumer, adapter ve doğrulama kurallarını uygula.

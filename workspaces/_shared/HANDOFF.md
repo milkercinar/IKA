@@ -51,7 +51,7 @@
 - Hedef alan: Oğuzhan Elmas; repository administrator
 - Uygulayan: Oğuzhan Elmas, GitHub web arayüzünden. ekibin `gh api` ile ayar değiştirmesi izin sisteminde engellendi; ekip yalnız API'den geri okudu.
 - Doğrulanan durum: `main` — required check `validate` (strict), PR required (0 approvals), conversation resolution, force-push/deletion blocked, admin enforcement off. `develop` — required check `validate` (non-strict), PR not required, force-push/deletion blocked. Default branch `develop`.
-- Kabul ölçütü notu: Ayarlar API'de doğrulandı. CI kapısının bir PR üzerinde gösterilmesi henüz yapılmadı; ilk gerçek ekip PR'ında gözlenip worklog'a yazılacak.
+- Kabul ölçütü notu: Ayarlar API'de doğrulandı. CI kapısı ilk gerçek ekip PR'ında gösterildi: İlker'in PR #1'i (`feature/ai-env-pin`) `validate` yeşil olarak `develop`a merge edildi (`7a9beeb`, 2026-10-09).
 - Kayıt: `docs/04_software/GIT_WORKFLOW.md` "Verified GitHub State (2026-10-09)"
 
 ### 2026-10-02 - Ubuntu / ROS 2 / Gazebo Version Matrix

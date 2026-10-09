@@ -4,11 +4,14 @@
 import argparse
 from pathlib import Path
 import subprocess
+import sys
 
 import yaml
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from mvp_plan import check_plan, parse_plan  # noqa: E402
 REGISTRY_PATH = ROOT / "people" / "registry.yaml"
 MARKER = "<!-- AI_WORKLOG_ENTRIES_START -->"
 NO_ACTIVITY = "_NO_ACTIVITY_RECORDED:"
@@ -66,6 +69,21 @@ def validate_registry() -> int:
         profile = profile_path.read_text(encoding="utf-8")
         worklog = worklog_path.read_text(encoding="utf-8")
         require(f"Person ID: `{person_id}`" in profile, f"profile ID drift: {person_id}")
+        if person.get("mvp_plan"):
+            plan_path = ROOT / person["mvp_plan"]
+            require(
+                person["mvp_plan"].startswith(f"people/{person_id}/"),
+                f"MVP plan path/person ID mismatch: {person_id}",
+            )
+            require(plan_path.is_file(), f"missing MVP plan for {person_id}")
+            try:
+                check_plan(parse_plan(plan_path.read_text(encoding="utf-8")))
+            except ValueError as error:
+                raise AssertionError(f"{person_id} MVP plan: {error}") from error
+            require(
+                "MVP_PLAN.md" in profile,
+                f"profile must link the MVP plan: {person_id}",
+            )
         require(worklog.count(MARKER) == 1, f"worklog marker drift: {person_id}")
 
         body = worklog.split(MARKER, maxsplit=1)[1].strip()

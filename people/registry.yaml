@@ -23,6 +23,7 @@ people:
     role: captain_rover_core
     profile: people/oguzhan_elmas/PROFILE.md
     ai_worklog: people/oguzhan_elmas/AI_WORKLOG.md
+    mvp_plan: people/oguzhan_elmas/MVP_PLAN.md
     technical_workspaces: [workspaces/rover_core, workspaces/_shared]
     onboarding: docs/01_team/ONBOARDING_OGUZHAN.md
   mustafa_ilker_cinar:
