@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<!--
+  Canonical sensor frames (compatibility/frames.yaml). Mount poses come from
+  sensor_mounts in config/simulation/sandbox_dimensions.yaml and are
+  simulation-only until measured CAD/as-built transforms replace them.
+  Sensor bodies are small visual markers only; sensor plugins arrive in R3.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="mounts" value="${dims['sensor_mounts']}"/>
+  <xacro:property name="chassis_top_z"
+                  value="${dims['tracked_base']['chassis']['ground_clearance_m'] + dims['tracked_base']['chassis']['height_m'] - dims['tracked_base']['base_link_height_above_ground_m']}"/>
+
+  <xacro:macro name="sensor_joint" params="name">
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${' '.join(str(v) for v in mounts[name]['xyz'])}"
+              rpy="${' '.join(str(v) for v in mounts[name]['rpy'])}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- 4D/3D LiDAR on a mast; link origin is the sensor's measurement origin. -->
+  <xacro:property name="mk" value="${vis['sensor_markers']}"/>
+  <xacro:property name="lidar_body_height" value="${mk['lidar']['height']}"/>
+  <xacro:property name="lidar_mast_length"
+                  value="${mounts['lidar_link']['xyz'][2] - lidar_body_height / 2.0 - chassis_top_z}"/>
+  <link name="lidar_link">
+    <visual name="lidar_body">
+      <geometry><cylinder radius="${mk['lidar']['radius']}" length="${lidar_body_height}"/></geometry>
+      <material name="ika_sensor"/>
+    </visual>
+    <xacro:if value="${lidar_mast_length > 0.0}">
+      <visual name="lidar_mast">
+        <origin xyz="0 0 ${-(lidar_body_height + lidar_mast_length) / 2.0}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${mk['lidar']['mast_radius']}" length="${lidar_mast_length}"/></geometry>
+        <material name="ika_body"/>
+      </visual>
+    </xacro:if>
+  </link>
+  <xacro:sensor_joint name="lidar_link"/>
+
+  <link name="imu_link">
+    <visual name="imu_body">
+      <geometry><box size="${' '.join(str(v) for v in mk['imu']['size'])}"/></geometry>
+      <material name="ika_sensor"/>
+    </visual>
+  </link>
+  <xacro:sensor_joint name="imu_link"/>
+
+  <link name="gnss_link">
+    <visual name="gnss_antenna">
+      <geometry><cylinder radius="${mk['gnss']['radius']}" length="${mk['gnss']['height']}"/></geometry>
+      <material name="ika_sensor"/>
+    </visual>
+  </link>
+  <xacro:sensor_joint name="gnss_link"/>
+
+  <!-- Front RGB camera: body frame (REP-103) plus ROS optical frame (+Z forward, +X right, +Y down). -->
+  <link name="camera_front_link">
+    <visual name="camera_body">
+      <geometry><box size="${' '.join(str(v) for v in mk['camera']['size'])}"/></geometry>
+      <material name="ika_sensor"/>
+    </visual>
+  </link>
+  <xacro:sensor_joint name="camera_front_link"/>
+
+  <link name="camera_front_optical_frame"/>
+  <joint name="camera_front_optical_joint" type="fixed">
+    <parent link="camera_front_link"/>
+    <child link="camera_front_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi / 2.0} 0 ${-pi / 2.0}"/>
+  </joint>
+
+</robot>

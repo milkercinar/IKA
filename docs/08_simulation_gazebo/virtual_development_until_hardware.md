@@ -23,7 +23,7 @@ Topic, frame, mesaj, görev ve telemetri anlamı ortam değişince keyfi olarak 
 | --- | --- | --- |
 | 0. Interface-first | Draft topic, frame, mission, telemetry ve AI sözleşmeleri | Örnek mesajlar parse ediliyor; TBD alanlar açık |
 | 1. Fake data | Telemetri, görev cevabı, AI event ve hata üreteçleri | Ground Station uçtan uca fake akışı gösterebiliyor |
-| 2. Kinematic sandbox | Simulation-only skid-steer base, odometry and placeholder sensors | Model spawn oluyor; clock/TF/contract flow works; not accepted as CAD-matched twin |
+| 2. Generic tracked sandbox | Simulation-only tracked base (Fortress TrackedVehicle), odometry and placeholder sensors | Model spawn oluyor; clock/TF/contract flow works; not accepted as CAD-matched twin |
 | 3. Otonomi | Simulation-only SLAM/localization, Nav2, obstacle avoidance, waypoint | Tekrarlanabilir dünyada hedefe ulaşma testleri geçiyor |
 | 4. AI/perception | Sanal kamera veya replay girdisi, detection/event çıkışı | Versiyonlu model çıktısı ROS2 ve UI'a ulaşıyor |
 | 5. Gateway + Ground Station | MQTT/WebSocket görev, telemetri, durum, log akışı | UI -> rover sim -> UI senaryosu tamamlanıyor |

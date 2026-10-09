@@ -44,4 +44,4 @@ The Humble behavior is recorded from the official `nav2_collision_monitor` sourc
 - Mux priority/lock timing and measured watchdog/deceleration values: TBD until controlled tests.
 - Command and LiDAR freshness timeout/stop implementation: required, values TBD; physical actuation blocked until validated.
 
-Simulation initially uses a clearly labeled skid-steer/diff-drive adapter. The physical output message/protocol is not added to the shared contract until exact motor/driver/MCU hardware is selected. Güvenlik limitleri gerçek saha testinden önce electrical owner and controlled bench evidence ile tanımlanmalıdır.
+Simulation uses a clearly labeled adapter onto Gazebo Fortress `TrackedVehicle`/`TrackController` (tracked locomotion, no wheeled approximation). The physical output message/protocol is not added to the shared contract until exact motor/driver/MCU hardware is selected. Güvenlik limitleri gerçek saha testinden önce electrical owner and controlled bench evidence ile tanımlanmalıdır.

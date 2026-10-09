@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<!--
+  Generic simulation-only tracked base: chassis (base_link) plus two rigid track links.
+  Gazebo Fortress drives the tracks through TrackedVehicle/TrackController surface
+  velocity, so there are no rotating joints. Collision shapes stay simple primitives;
+  visuals may be replaced by CAD meshes through config/visual_assets.yaml.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="tb" value="${dims['tracked_base']}"/>
+  <xacro:property name="track" value="${tb['track']}"/>
+  <xacro:property name="chassis" value="${tb['chassis']}"/>
+  <xacro:property name="track_radius" value="${track['height_m'] / 2.0}"/>
+  <xacro:property name="track_straight" value="${track['length_m'] - 2.0 * track_radius}"/>
+  <xacro:property name="chassis_center_z"
+                  value="${chassis['ground_clearance_m'] + chassis['height_m'] / 2.0 - tb['base_link_height_above_ground_m']}"/>
+
+  <!-- Visual: CAD mesh when configured and available, otherwise the children of the <primitive> block. -->
+  <xacro:macro name="cad_or_primitive_visual" params="link material **primitive">
+    <xacro:property name="mesh" value="${vis['meshes'][link]}"/>
+    <xacro:if value="${vis['mode'] == 'cad_mesh' and mesh['uri'] != 'TBD'}">
+      <visual name="${link}_cad_visual">
+        <origin xyz="${' '.join(str(v) for v in mesh['xyz'])}" rpy="${' '.join(str(v) for v in mesh['rpy'])}"/>
+        <geometry>
+          <mesh filename="${mesh['uri']}" scale="${' '.join(str(v) for v in mesh['scale'])}"/>
+        </geometry>
+        <material name="${material}"/>
+      </visual>
+    </xacro:if>
+    <xacro:unless value="${vis['mode'] == 'cad_mesh' and mesh['uri'] != 'TBD'}">
+      <xacro:insert_block name="primitive"/>
+    </xacro:unless>
+  </xacro:macro>
+
+  <!-- Stadium-shaped track: straight box plus two end rollers (axis along y). -->
+  <xacro:macro name="track_shape" params="kind">
+    <xacro:if value="${kind == 'visual'}">
+      <visual name="track_belt">
+        <geometry><box size="${track_straight} ${track['width_m']} ${track['height_m']}"/></geometry>
+        <material name="ika_track"/>
+      </visual>
+      <visual name="track_front_roller">
+        <origin xyz="${track_straight / 2.0} 0 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry><cylinder radius="${track_radius}" length="${track['width_m']}"/></geometry>
+        <material name="ika_track"/>
+      </visual>
+      <visual name="track_rear_roller">
+        <origin xyz="${-track_straight / 2.0} 0 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry><cylinder radius="${track_radius}" length="${track['width_m']}"/></geometry>
+        <material name="ika_track"/>
+      </visual>
+    </xacro:if>
+    <xacro:if value="${kind == 'collision'}">
+      <collision name="track_belt_collision">
+        <geometry><box size="${track_straight} ${track['width_m']} ${track['height_m']}"/></geometry>
+      </collision>
+      <collision name="track_front_roller_collision">
+        <origin xyz="${track_straight / 2.0} 0 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry><cylinder radius="${track_radius}" length="${track['width_m']}"/></geometry>
+      </collision>
+      <collision name="track_rear_roller_collision">
+        <origin xyz="${-track_straight / 2.0} 0 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry><cylinder radius="${track_radius}" length="${track['width_m']}"/></geometry>
+      </collision>
+    </xacro:if>
+  </xacro:macro>
+
+  <link name="base_link">
+    <xacro:cad_or_primitive_visual link="base_link" material="ika_body">
+      <primitive>
+        <visual name="chassis_visual">
+          <origin xyz="0 0 ${chassis_center_z}" rpy="0 0 0"/>
+          <geometry><box size="${chassis['length_m']} ${chassis['width_m']} ${chassis['height_m']}"/></geometry>
+          <material name="ika_body"/>
+        </visual>
+      </primitive>
+    </xacro:cad_or_primitive_visual>
+    <collision name="chassis_collision">
+      <origin xyz="0 0 ${chassis_center_z}" rpy="0 0 0"/>
+      <geometry><box size="${chassis['length_m']} ${chassis['width_m']} ${chassis['height_m']}"/></geometry>
+    </collision>
+    <xacro:box_inertial mass="${chassis['mass_kg']}" x="${chassis['length_m']}"
+                        y="${chassis['width_m']}" z="${chassis['height_m']}">
+      <origin xyz="0 0 ${chassis_center_z}" rpy="0 0 0"/>
+    </xacro:box_inertial>
+  </link>
+
+  <xacro:macro name="track_link" params="side sign">
+    <link name="${side}_track">
+      <xacro:cad_or_primitive_visual link="${side}_track" material="ika_track">
+        <primitive>
+          <xacro:track_shape kind="visual"/>
+        </primitive>
+      </xacro:cad_or_primitive_visual>
+      <xacro:track_shape kind="collision"/>
+      <xacro:box_inertial mass="${track['mass_kg']}" x="${track['length_m']}"
+                          y="${track['width_m']}" z="${track['height_m']}">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:box_inertial>
+    </link>
+    <joint name="${side}_track_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${side}_track"/>
+      <origin xyz="0 ${sign * track['separation_m'] / 2.0} 0" rpy="0 0 0"/>
+    </joint>
+    <!-- Keep each track a separate link in SDF so TrackController can address it. -->
+    <gazebo reference="${side}_track_joint">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:track_link side="left" sign="1"/>
+  <xacro:track_link side="right" sign="-1"/>
+
+</robot>

@@ -1,5 +1,18 @@
 # Worklog - Rover Core
 
+## 2026-10-09 - R1 simulation-only tracked rover description
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `R1-DESCRIPTION-012` (MVP `R1`)
+- Kararlar (Oğuzhan): Palet Fortress `TrackedVehicle`/`TrackController` ile; tekerlekli yaklaşım yok. Görünüş kusursuz olmak zorunda değil; Ahmet'in CAD'i link/frame değişmeden oturtulabilmeli. ADR 2026-10-09 yazıldı.
+- Yapılanlar: `rover_description` Xacro (inertial/tracked_base/sensors), `config/visual_assets.yaml` (primitive/cad_mesh görsel yuvası, kozmetik sensör işaretçileri), `description.launch.py`, `display.launch.py`, RViz config, `test/test_description.py` (14 test). `sandbox_dimensions.yaml` v0.2: tracked base, chassis ve sensör montajları tek kaynak; repo kökünden CMake ile kuruluyor. `frames.yaml`/TF convention/AI_CONTEXT'e yapısal `left_track`/`right_track` eklendi. Skid-steer geçen spec/plan/onboarding/vehicle control metinleri paletli karara çevrildi. `validate_ros_contract.py` ROS'suz geometri ve frame tutarlılığı kontrolü aldı.
+- Doğrulama: Jammy/Humble `ika-dev-sim` içinde 10 paket build; 14/14 test; `check_urdf` ağacı `base_link` → 6 çocuk + optical; `/tf_static` 7 kenar; RViz'de model ve frame'ler Oğuzhan tarafından görsel onaylandı (yazılımsal OpenGL). Geometri validator'ı bozuk palet genişliğini yakaladı.
+- Çalıştırılmayanlar: Gazebo (R2), sensör plugin'leri (R3). GPU'lu render: host NVIDIA sürücü/kütüphane uyuşmazlığı (595.99 vs yüklü modül) nedeniyle `--gpus all` çalışmadı; yeniden başlatma gerekiyor.
+- Sonuç: DONE.
+- Sonraki adım: R2.
+- Handoff: None.
+
 ## 2026-10-09 - Oğuzhan MVP plan and current-MVP tooling
 
 - İnsan sorumlu: Oğuzhan Elmas

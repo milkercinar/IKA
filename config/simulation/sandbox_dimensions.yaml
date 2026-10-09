@@ -1,18 +1,43 @@
-schema_version: "1.0"
+schema_version: "1.1"
 status: simulation_only
-revision: sandbox_v0.1
+revision: sandbox_v0.2_tracked
 evidence_source: generic_software_sandbox_not_bom_cad_or_measurement
+# Every number below is a labeled simulation placeholder for the generic L1
+# tracked rover. None is a measurement, datasheet value or CAD output.
 base_envelope:
   length_m: 1.0
   width_m: 0.70
-  height_m: TBD
+  height_m: 0.55
   collision_monitor_polygon_xy_m:
     - [0.50, 0.35]
     - [0.50, -0.35]
     - [-0.50, -0.35]
     - [-0.50, 0.35]
+tracked_base:
+  # base_link sits at the track centerline height, centered in x/y.
+  base_link_height_above_ground_m: 0.12
+  track:
+    # Stadium shape: straight box + two end rollers. Overall length equals
+    # envelope length; outer edge equals envelope half width.
+    length_m: 1.0
+    height_m: 0.24
+    width_m: 0.15
+    separation_m: 0.55
+    mass_kg: 5.0
+  chassis:
+    length_m: 0.90
+    width_m: 0.38
+    height_m: 0.25
+    ground_clearance_m: 0.10
+    mass_kg: 30.0
+sensor_mounts:
+  # Pose of each sensor link relative to base_link: [x, y, z] metres, [roll, pitch, yaw] radians.
+  lidar_link: {xyz: [0.25, 0.0, 0.38], rpy: [0.0, 0.0, 0.0]}
+  camera_front_link: {xyz: [0.46, 0.0, 0.18], rpy: [0.0, 0.0, 0.0]}
+  imu_link: {xyz: [0.0, 0.0, 0.105], rpy: [0.0, 0.0, 0.0]}
+  gnss_link: {xyz: [-0.30, 0.0, 0.28], rpy: [0.0, 0.0, 0.0]}
 rules:
-  - This file is the single source for temporary L1 sandbox envelope values.
+  - This file is the single source for temporary L1 sandbox envelope, tracked-base and sensor-mount values.
   - Consumers that require copied values must be checked by repository validation.
   - These values must not be used for fabrication, procurement, physical safety or performance claims.
   - Replace through accepted BOM and mechanical CAD/as-built handoff; record revision impact in ADR and worklogs.

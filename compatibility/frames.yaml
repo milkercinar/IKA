@@ -14,6 +14,8 @@ tree:
       - imu_link
       - gnss_link
       - camera_front_link
+      - left_track
+      - right_track
   camera_front_link:
     child: camera_front_optical_frame
 ownership:
@@ -25,6 +27,12 @@ ownership:
     all_modes: robot_localization_local_ekf
     rule: wheel_or_sim_odometry_is_input_not_a_second_tf_publisher
   sensor_static_transforms: robot_state_publisher_from_urdf
+  structural_static_transforms: robot_state_publisher_from_urdf
+structural_frames:
+  # Rigid track links used by Gazebo TrackedVehicle/TrackController (ADR 2026-10-09).
+  # Internal mechanical frames: not sensor frames, not consumed by ROS/Gateway contracts.
+  - left_track
+  - right_track
 mode_rules:
   mapping:
     map_to_odom: slam_toolbox

@@ -46,7 +46,7 @@ The ordered, testable plan of all of Oğuzhan's work (Rover Core R-MVPs and capt
 
 1. Copy `compatibility/env/oguzhan.env.example` to `.env` and run `bash compatibility/validate_runtime_env.sh .env`.
 2. Check `PROJECT_STATUS.md` and Rover Core `STATUS.md`: the Humble/Fortress sim image and ten package scaffolds passed on 2026-10-07. Rebuild only after relevant Docker/dependency changes; do not repeat work just because a new chat starts.
-3. Build the clearly labeled simulation-only skid-steer rover and canonical `/clock`/TF/sensor topic flow. No physical model/limit/calibration claim is allowed.
+3. Build the clearly labeled simulation-only tracked rover (Fortress TrackedVehicle) and canonical `/clock`/TF/sensor topic flow. No physical model/limit/calibration claim is allowed.
 4. Validate 2D SLAM Toolbox, localization, Nav2, obstacle avoidance, Gateway and Fake/Gazebo parity entirely in simulation.
 5. Validate Nav2/teleop safety separately with `ros2 run rover_navigation check_velocity_authority.py --full-chain` while the canonical simulation stack is running.
 6. Run simulation-mode `EXP_SLAM_###` and `EXP_NAV_###`; record `hardware: none`.

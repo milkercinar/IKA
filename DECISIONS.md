@@ -1,5 +1,25 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-09 - Simulation Rover Uses Tracked Locomotion and a CAD-Ready Description
+
+Status: Accepted (Oğuzhan Elmas)
+
+Context:
+- İKA is a tracked rover. Earlier records allowed a skid-steer/diff-drive approximation for the first simulation.
+- Gazebo Fortress provides `TrackedVehicle` and `TrackController`, which drive rigid track links by contact surface velocity.
+- Ahmet Bağcı's future CAD must be placeable onto the same model without renaming links or frames.
+
+Decision:
+- The canonical simulation rover is tracked: `base_link` chassis plus rigid `left_track`/`right_track` links with stadium-shaped collision, driven in Gazebo by `TrackedVehicle`/`TrackController`. No wheeled/skid-steer approximation is used. This supersedes the skid-steer allowance in "Hardware Selection -> CAD -> Gazebo -> As-Built Digital Twin".
+- The tracked model has no rotating joints; all TF from the description is static and `joint_state_publisher` is not required.
+- Every simulation-only dimension, mass and sensor mount comes from `config/simulation/sandbox_dimensions.yaml`. The Xacro contains no copied dimensions.
+- Visual geometry is switchable (`rover_description/config/visual_assets.yaml`: `primitive` or `cad_mesh` with per-link origin/scale); collision always stays simple primitives. Link/frame names and origins do not change when CAD meshes arrive.
+
+Consequences:
+- R2/R4 configure TrackedVehicle/TrackController; track odometry is an input and never publishes TF (EKF owns `odom -> base_link`).
+- Track friction/slip are simulation parameters to be tuned later against measurements; they are not physical claims.
+- A CAD hand-off replaces visual meshes and, after review, sandbox values; tests in `rover_description` verify frames, envelope and mesh switching.
+
 ## 2026-10-09 - Simulation-Only Until Oğuzhan Explicitly Records Hardware Arrival
 
 Status: Accepted; clarifies and operationally supersedes any wording that makes hardware selection appear active/completed.

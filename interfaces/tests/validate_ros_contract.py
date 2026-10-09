@@ -164,6 +164,34 @@ def main() -> None:
         == "generic_software_sandbox_not_bom_cad_or_measurement",
         "sandbox dimensions must remain explicitly non-physical",
     )
+    envelope = sandbox["base_envelope"]
+    tracked = sandbox["tracked_base"]
+    track = tracked["track"]
+    chassis = tracked["chassis"]
+
+    def close(a: float, b: float) -> bool:
+        return abs(a - b) < 1e-9
+
+    require(
+        close(track["length_m"], envelope["length_m"])
+        and close(track["separation_m"] / 2 + track["width_m"] / 2, envelope["width_m"] / 2),
+        "tracked base no longer fills the sandbox envelope",
+    )
+    require(
+        close(tracked["base_link_height_above_ground_m"], track["height_m"] / 2),
+        "base_link must sit at the track centerline height",
+    )
+    require(
+        chassis["width_m"] <= track["separation_m"] - track["width_m"] + 1e-9
+        and chassis["length_m"] <= track["length_m"] + 1e-9,
+        "chassis must fit between the tracks",
+    )
+    frames = load_yaml(ROOT / "compatibility" / "frames.yaml")
+    require(
+        set(sandbox["sensor_mounts"]) | set(frames["structural_frames"])
+        == set(frames["tree"]["base_link"]["children"]),
+        "sensor mounts/structural frames drifted from compatibility/frames.yaml",
+    )
     require(
         collision["SandboxStop"]["points"] == sandbox_polygon,
         "Collision Monitor sandbox polygon drifted from the single dimensions source",

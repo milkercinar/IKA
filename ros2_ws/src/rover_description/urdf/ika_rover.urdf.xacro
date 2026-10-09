@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!--
+  İKA canonical rover description (single digital twin).
+
+  STATUS: simulation_only generic tracked rover (L1). Every dimension, mass and
+  sensor pose comes from config/simulation/sandbox_dimensions.yaml and is a
+  labeled placeholder, not a measurement, datasheet value or CAD output. Link and
+  frame names follow compatibility/frames.yaml and must not change when Ahmet's
+  reviewed CAD replaces the visuals (config/visual_assets.yaml).
+-->
+<robot name="ika_rover" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="dimensions_file" default="$(find rover_description)/config/sandbox_dimensions.yaml"/>
+  <xacro:arg name="visual_file" default="$(find rover_description)/config/visual_assets.yaml"/>
+
+  <xacro:property name="dims" value="${xacro.load_yaml('$(arg dimensions_file)')}"/>
+  <xacro:property name="vis" value="${xacro.load_yaml('$(arg visual_file)')}"/>
+
+  <xacro:if value="${dims['status'] != 'simulation_only'}">
+    ${xacro.fatal('sandbox_dimensions.yaml is no longer simulation_only; update the description through the CAD/BOM handoff process.')}
+  </xacro:if>
+
+  <material name="ika_body"><color rgba="0.45 0.47 0.36 1.0"/></material>
+  <material name="ika_track"><color rgba="0.12 0.12 0.12 1.0"/></material>
+  <material name="ika_sensor"><color rgba="0.10 0.30 0.70 1.0"/></material>
+
+  <xacro:include filename="$(find rover_description)/urdf/inertial.xacro"/>
+  <xacro:include filename="$(find rover_description)/urdf/tracked_base.xacro"/>
+  <xacro:include filename="$(find rover_description)/urdf/sensors.xacro"/>
+
+</robot>

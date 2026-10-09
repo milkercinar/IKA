@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-09 15:10 +03 — R1-DESCRIPTION-012 — MVP R1: paletli rover modeli (Xacro + TF)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas, Opus 5.5 (uygulama ve test); Oğuzhan (tasarım kararları ve RViz görsel onayı)
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: MVP R1 — tek canonical, simulation-only rover modelinin TF ağacı. Oğuzhan'ın kararları: palet Fortress TrackedVehicle ile (tekerlekli yaklaşım yok); görünüş kusursuz olmak zorunda değil, çalışsın; Ahmet'in ileride vereceği çizim link/frame değişmeden oturtulabilsin; ölçüler paletli rovera göre optimize; test planı onaylı.
+- Başlangıç durumu: `rover_description` boş iskeletti; plan ve spec'ler skid-steer yaklaşımına izin veriyordu.
+- Ayrıntılı yapılanlar: Paletli model — `base_link` gövde kutusu, sabit `left_track`/`right_track` (stadyum çarpışma: kayış kutusu + iki makara; `preserveFixedJoint`), `lidar_link` (direk üstünde), `imu_link`, `gnss_link`, `camera_front_link` + standart optical frame. Dönen joint yok, `joint_state_publisher` gerekmedi. Bütün ölçüler `sandbox_dimensions.yaml` (v0.2: zarf 1.0×0.70×0.55 m, palet 1.0×0.15×0.24 m, ayrım 0.55 m, gövde 0.90×0.38×0.25 m, toplam 40 kg; hepsi simulation-only). `visual_assets.yaml` ile görünüş `primitive`/`cad_mesh` arasında değişiyor; çarpışma sabit kalıyor. Launch (description, display/RViz), 14 testlik paket testi, README. ADR "Tracked Locomotion and CAD-Ready Description"; frames sözleşmesine yapısal palet frame'leri; skid-steer metinleri düzeltildi; CI'a ROS'suz geometri/frame kontrolü.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_description/` (urdf/, launch/, rviz/, config/visual_assets.yaml, test/, CMakeLists.txt, package.xml, README.md); `config/simulation/sandbox_dimensions.yaml`; `compatibility/frames.yaml`; `DECISIONS.md`; `AI_CONTEXT.md`; `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md`; `docs/08_simulation_gazebo/{GAZEBO_ROVER_SPEC,DIGITAL_TWIN_FIDELITY_PLAN,virtual_development_until_hardware,digital_twin_scope}.md`; `docs/05_autonomy/vehicle_control.md`; `docs/01_team/ONBOARDING_OGUZHAN.md`; `ros2_ws/src/rover_simulation/README.md`; `interfaces/tests/validate_ros_contract.py`; `people/oguzhan_elmas/MVP_PLAN.md`; `workspaces/rover_core/*`.
+- Kararlar ve contract etkisi: ADR 2026-10-09 (paletli simülasyon, CAD-hazır description). Frame sözleşmesine `left_track`/`right_track` yapısal frame olarak eklendi; topic sözleşmesi (ROS 1.1.1) ve MQTT 1.0.0 değişmedi.
+- Doğrulama: Humble container'da 10 paket build; `rover_description` 14/14 test; `check_urdf` başarılı; `/tf_static` 7 kenar; Oğuzhan RViz'de modeli onayladı; repository validatörleri ve geometri negatif testi geçti.
+- Çalıştırılmayanlar: Gazebo spawn/fizik (R2), sensör plugin'leri (R3). GPU'lu container render: host NVIDIA sürücü/kütüphane uyuşmazlığı nedeniyle denenemedi.
+- Git teslimi: `feature/simulation-r1-description`; CI yeşil olunca `origin/develop`a fast-forward (`git log -1 -- ros2_ws/src/rover_description`). Geliştirme olduğu için `main`e alınmadı; `main` terfisi R12 sürümünde.
+- Handoff ve bağımlılıklar: Ahmet — ileride CAD mesh'leri `visual_assets.yaml` yuvalarına (`base_link`, `left_track`, `right_track`) konacak; README'de adımlar var.
+- Açık riskler ve TBD: Palet sürtünme/kayma değerleri R4'te sim parametresi olarak ayarlanacak; `preserveFixedJoint`'in Fortress'ta palet linklerini ayrı tuttuğu R2'de doğrulanacak. Host'ta NVIDIA için yeniden başlatma gerekli.
+- Sonraki adım: MVP R2 — Gazebo dünyası, spawn ve `/clock`.
+
 ## 2026-10-09 12:10 +03 — PLAN-MVP-011 — İşlerin sıralı MVP'lere bölünmesi
 
 - Kayıt durumu: COMPLETED

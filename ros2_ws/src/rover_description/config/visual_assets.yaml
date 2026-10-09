@@ -1,0 +1,24 @@
+# Visual geometry source for the canonical rover description.
+#
+# mode: primitive  -> boxes/cylinders built from config/simulation/sandbox_dimensions.yaml
+# mode: cad_mesh   -> per-link meshes from Ahmet Bağcı's reviewed CAD export
+#
+# Only VISUAL geometry switches. Collision geometry always stays the simple
+# primitives so the simulation remains stable. Link names and frame origins
+# never change when meshes arrive; each mesh carries its own origin offset so
+# the CAD export can be placed onto the existing frames.
+#
+# A link whose uri is TBD keeps its primitive visual even in cad_mesh mode.
+schema_version: "1.0"
+mode: primitive
+cad_handoff: config/mechanical/cad_handoff.yaml
+# Cosmetic sensor marker sizes (metres). Visual only; not sensor dimensions.
+sensor_markers:
+  lidar: {radius: 0.05, height: 0.07, mast_radius: 0.015}
+  imu: {size: [0.03, 0.03, 0.01]}
+  gnss: {radius: 0.04, height: 0.015}
+  camera: {size: [0.04, 0.10, 0.04]}
+meshes:
+  base_link: {uri: TBD, xyz: [0.0, 0.0, 0.0], rpy: [0.0, 0.0, 0.0], scale: [1.0, 1.0, 1.0]}
+  left_track: {uri: TBD, xyz: [0.0, 0.0, 0.0], rpy: [0.0, 0.0, 0.0], scale: [1.0, 1.0, 1.0]}
+  right_track: {uri: TBD, xyz: [0.0, 0.0, 0.0], rpy: [0.0, 0.0, 0.0], scale: [1.0, 1.0, 1.0]}

@@ -9,7 +9,7 @@ The project goal is to make every selected rover component represented in simula
 | Level | Meaning | Evidence |
 | --- | --- | --- |
 | L0 Contract | Fake data exercises canonical schemas/topics | Contract tests and fixtures |
-| L1 Kinematic sandbox | Generic skid-steer/diff-drive base and placeholder sensors prove launch/TF/control flow | Clearly labeled simulation-only parameters |
+| L1 Generic tracked sandbox | Generic tracked base (Fortress TrackedVehicle/TrackController) and placeholder sensors prove launch/TF/control flow | Clearly labeled simulation-only parameters |
 | L2 CAD matched | Selected BOM and Ahmet's approved CAD revision define geometry, mounts, mass source and collision assets | BOM + CAD handoff revisions |
 | L3 Datasheet behavior | Gazebo plugins/adapters use selected device FOV/range/rate/noise/latency/protocol capabilities where support exists | Datasheet-to-parameter trace |
 | L4 Correlated twin | Received/assembled hardware measurements tune model and quantify error | Bench/field experiments and as-built revision |
@@ -22,7 +22,7 @@ The single L1 envelope registry is `config/simulation/sandbox_dimensions.yaml`. 
 
 | Physical component | Geometry/CAD responsibility | Simulation behavior responsibility |
 | --- | --- | --- |
-| Chassis/tracks/suspension | Mechanical assembly, collision envelopes, mass/CoG | Initial skid-steer/diff-drive approximation; tracked-contact model only if required by measured acceptance |
+| Chassis/tracks/suspension | Mechanical assembly, collision envelopes, mass/CoG | Rigid track links driven by Fortress TrackedVehicle/TrackController surface velocity; friction/slip tuned later against measurements |
 | Motors/gearboxes/drivers | Mount, envelope, mass, cooling, transmission | Command limits, acceleration, saturation, delay, watchdog and odometry adapter; actual values TBD until selected/measured |
 | Encoders | Mount/interface note | Odometry rate/resolution/noise/dropout model |
 | LiDAR | Exact body/mount/FOV keep-out | PointCloud2 rate, FOV, range/noise/dropout and timestamp behavior |

@@ -77,7 +77,7 @@ Custom messages are last resort. Prefer `sensor_msgs`, `geometry_msgs`, `nav_msg
 
 ## Canonical Frames and Topics
 
-REP-103: +X forward, +Y left, +Z up. TF: `map -> odom -> base_link`, sensor children `lidar_link`, `imu_link`, `gnss_link`, `camera_front_link`, `camera_front_optical_frame`.
+REP-103: +X forward, +Y left, +Z up. TF: `map -> odom -> base_link`, sensor children `lidar_link`, `imu_link`, `gnss_link`, `camera_front_link`, `camera_front_optical_frame`. Structural static track links `left_track`, `right_track` exist for the Gazebo tracked base (not sensor frames).
 
 Canonical topic registry is `compatibility/topic_contract.yaml`. Key names:
 

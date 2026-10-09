@@ -12,7 +12,7 @@ ROS 2 Humble on Jammy, Gazebo Fortress, CycloneDDS and ros_gz bridge. Use `use_s
 
 ## Required Model
 
-- Tracked base with `base_link`; first functional simulation may use a simulation-only skid-steer/diff-drive approximation. Exact tracked-contact physics is added only when required by acceptance evidence.
+- Tracked base with `base_link` and rigid `left_track`/`right_track` links (stadium-shaped collision). Locomotion uses Gazebo Fortress `TrackedVehicle` + `TrackController` (track surface velocity); no wheeled/skid-steer approximation (ADR 2026-10-09). Generic sandbox dimensions are simulation-only.
 - One 4D/3D LiDAR -> `lidar_link`.
 - IMU -> `imu_link`.
 - GNSS -> `gnss_link`.

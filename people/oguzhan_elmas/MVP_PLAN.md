@@ -1,6 +1,6 @@
 # Oğuzhan Elmas — MVP Planı
 
-Current MVP: R1
+Current MVP: R2
 Son güncelleme: 2026-10-09
 Çalışma modu: `SIMULATION_ONLY` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -23,10 +23,10 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | ID | MVP | Durum | Bağımlı | Kabul özeti |
 | --- | --- | --- | --- | --- |
 | R0 | Platform, sözleşmeler ve güvenli komut zinciri temeli | DONE | — | Freeze v0.1, Humble/Fortress image, ROS 1.1.1, safe Nav2 launch, publisher graph testi |
-| R1 | Rover tanımı (Xacro + TF) | NEXT | R0 | URDF üretiliyor; `base_link` + 5 sensör frame'i tek ağaçta |
-| R2 | Gazebo dünyası, spawn ve `/clock` | TODO | R1 | Tek rover spawn; tek `/clock` ilerliyor; GUI + headless açılıyor |
+| R1 | Rover tanımı (Xacro + TF) | DONE | R0 | URDF üretiliyor; `base_link` + 5 sensör frame'i tek ağaçta |
+| R2 | Gazebo dünyası, spawn ve `/clock` | NEXT | R1 | Tek rover spawn; tek `/clock` ilerliyor; GUI + headless açılıyor |
 | R3 | Simüle sensörler ve bridge | TODO | R2 | LiDAR/IMU/GNSS/kamera canonical topic, tip ve frame ile yayında |
-| R4 | Sürüş, tekerlek odometrisi ve `rover_vehicle` adapter | TODO | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
+| R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | TODO | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
 | R5 | Lokal EKF (`odom -> base_link`) | TODO | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
 | R6 | LaserScan + SLAM Toolbox haritası | TODO | R5 | `/mapping/map` + `map -> odom`; smoke test tam geçiyor (`EXP_SLAM_001`) |
 | R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
@@ -52,23 +52,25 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R1 — Rover tanımı (Xacro + TF)
 
-- Durum: NEXT
-- Hedef: Tek canonical, açıkça simulation-only rover modelinin TF ağacı.
-- Kapsam: `ros2_ws/src/rover_description/` içinde Xacro: `base_link`, skid-steer tekerlek joint'leri, `lidar_link`, `imu_link`, `gnss_link`, `camera_front_link`, `camera_front_optical_frame`. Gövde ölçüleri `config/simulation/sandbox_dimensions.yaml`'dan; sensör konumları ve kütle/atalet `simulation_only` etiketli tek bir config dosyasında. `robot_state_publisher` launch'ı.
+- Durum: DONE
+- Hedef: Tek canonical, açıkça simulation-only **paletli** rover modelinin TF ağacı.
+- Kararlar (Oğuzhan, 2026-10-09): Palet Fortress `TrackedVehicle` + `TrackController` ile simüle edilecek (tekerlekli yaklaşım yok). Görünüş kusursuz olmak zorunda değil; Ahmet'in ileride vereceği CAD mesh'i link adları/kökenleri değişmeden oturtulabilmeli. Palet sabit link olduğu için dönen joint ve `joint_state_publisher` yok.
+- Kapsam: `ros2_ws/src/rover_description/` içinde Xacro: `base_link` (gövde), `left_track`/`right_track` (sabit, stadyum çarpışma şekli), `lidar_link`, `imu_link`, `gnss_link`, `camera_front_link`, `camera_front_optical_frame`. Bütün ölçü/kütle/montaj değerleri `config/simulation/sandbox_dimensions.yaml`'dan. Görsel geometri primitive veya ileride CAD mesh olarak seçilebilir; çarpışma her zaman sade primitive. `robot_state_publisher` + RViz launch'ı.
 - Kapsam dışı: Gazebo plugin'leri, gerçek ölçü/kalibrasyon iddiası.
 - Kabul kriterleri:
-  - [ ] `xacro` URDF üretiyor ve `check_urdf` hata vermiyor.
-  - [ ] `robot_state_publisher` ile `base_link` altında 5 sensör frame'i ve optical frame tek ağaçta (`ros2 run tf2_tools view_frames`).
-  - [ ] Gövde ölçüleri yalnız `sandbox_dimensions.yaml`'dan geliyor; kopya sayı yok.
-  - [ ] Yasak frame'ler (`camera_left/right/rear/top`) yok.
-  - [ ] Humble container içinde `colcon build` geçiyor.
-- Son oturum: —
+  - [x] `xacro` URDF üretiyor ve `check_urdf` hata vermiyor.
+  - [x] `robot_state_publisher` ile `base_link` altında paletler, 4 sensör frame'i ve optical frame tek ağaçta (`/tf_static` doğrulandı).
+  - [x] Bütün ölçü/kütle/montaj değerleri yalnız `sandbox_dimensions.yaml`'dan geliyor; Xacro'da kopya sayı yok.
+  - [x] Yasak frame'ler (`camera_left/right/rear/top`) yok.
+  - [x] Humble container içinde `colcon build` (10 paket) ve `colcon test` (14 test) geçiyor.
+  - [x] RViz görsel kontrolü Oğuzhan tarafından yapıldı.
+- Son oturum: 2026-10-09 — Paletli model, CAD-mesh yuvası, 14 test, CI geometri kontrolü, ADR ve `left_track`/`right_track` frame sözleşmesi tamamlandı. Sonraki adım: R2 (Gazebo dünyası + spawn + `/clock`). R2'den önce NVIDIA sürücü uyuşmazlığı için bilgisayar yeniden başlatılmalı.
 
 ### R2 — Gazebo dünyası, spawn ve `/clock`
 
-- Durum: TODO
+- Durum: NEXT
 - Hedef: Rover'ın Fortress'ta tek komutla açılması.
-- Kapsam: `rover_simulation/worlds/` içinde birkaç engelli basit test dünyası; `ros_gz_sim` ile spawn; `/clock` bridge; `rover_bringup` sim launch'ı; `use_sim_time:=true`.
+- Kapsam: `rover_simulation/worlds/` içinde birkaç engelli basit test dünyası; `ros_gz_sim` ile spawn; `preserveFixedJoint` ile palet linklerinin SDF'te ayrı kaldığının doğrulanması; `/clock` bridge; `rover_bringup` sim launch'ı; `use_sim_time:=true`.
 - Kabul kriterleri:
   - [ ] Tek launch komutuyla dünya + rover açılıyor (headless ve GUI).
   - [ ] Tek rover entity; adı profilden (`ROVER_ID`) geliyor.
@@ -87,15 +89,15 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] `SIMULATION_SMOKE_TEST.md` 4. ve 5. adımları geçiyor.
 - Son oturum: —
 
-### R4 — Sürüş, tekerlek odometrisi ve `rover_vehicle` adapter
+### R4 — Palet sürüşü, odometri ve `rover_vehicle` adapter
 
 - Durum: TODO
 - Hedef: Final `/cmd_vel`'den rover hareketine giden yol; temel watchdog.
-- Kapsam: Gazebo DiffDrive (kendi TF'i kapalı) → `/sensors/odometry/wheel` (`odom`/`base_link`, TF yayınlamaz). `rover_vehicle` düğümü `/cmd_vel`'i alıp özel sim aktüatör topic'ine verir; komut zaman aşımında sıfır. `/vehicle/status` (DiagnosticArray) ve sim `/vehicle/battery`.
+- Kapsam: Gazebo `TrackedVehicle` + `TrackController` (kendi TF'i köprülenmez) → `/sensors/odometry/wheel` (`odom`/`base_link`, TF yayınlamaz). `rover_vehicle` düğümü `/cmd_vel`'i alıp özel sim aktüatör topic'ine verir; komut zaman aşımında sıfır. `/vehicle/status` (DiagnosticArray) ve sim `/vehicle/battery`.
 - Kabul kriterleri:
   - [ ] Test amaçlı `/cmd_vel` ile rover ileri/dönüş yapıyor.
   - [ ] `/cmd_vel` kesilince rover duruyor (watchdog, sim değeri).
-  - [ ] Tekerlek odometrisi TF yayınlamıyor.
+  - [ ] Palet odometrisi TF yayınlamıyor.
 - Son oturum: —
 
 ### R5 — Lokal EKF (`odom -> base_link`)
