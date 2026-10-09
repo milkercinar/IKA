@@ -14,6 +14,7 @@
 
 - [ ] Relevant automated checks passed; exact commands/results are recorded below.
 - [ ] Workspace `ACTIVE_TASK`, `STATUS`, `WORKLOG` and applicable `HANDOFF` are updated.
+- [ ] Every actual human owner has a detailed newest-first `people/<person_id>/AI_WORKLOG.md` entry with the same task ID.
 - [ ] No secret, local `.env`, generated build output or unrelated user change is included.
 
 Tests and evidence:

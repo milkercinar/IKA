@@ -17,19 +17,27 @@ Teknik bölüm bazında:
 - Tarihçe: `workspaces/<alan>/WORKLOG.md`
 - Başka bölüme/kişiye aktarım: `workspaces/<alan>/HANDOFF.md`
 
+Kişi bazında:
+
+- Kimlik/alias kaynağı: `people/registry.yaml`
+- Sabit rol ve sınır: `people/<person_id>/PROFILE.md`
+- O kişi adına AI tarafından yapılan ayrıntılı işler: `people/<person_id>/AI_WORKLOG.md`
+
+Teknik workspace hafızası ile kişi hafızası farklı soruları cevaplar ve ikisi de zorunludur. Workspace “sistemin bu alanında ne oldu?”, kişi günlüğü “bu insan adına hangi AI işi yapıldı?” sorusunu cevaplar.
+
 ## Görev Başlangıcı
 
 AI veya ekip üyesi düzenleme yapmadan önce:
 
 1. Dirty/aktif işi koruyarak `git status` kontrol eder; temiz yeni görevde `bash scripts/sync_develop.sh` ile `origin/develop` baseline'ını yükler.
 2. [GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md), proje bağlamı ve ilgili alan dokümanlarını okur.
-3. Görevin teknik bölümünü ve insan görev sahibini belirler.
+3. Görevin teknik bölümünü ve insan görev sahibini belirler; `people/registry.yaml` ile kişi ID'sini çözüp o kişinin `PROFILE.md` ve en yeni `AI_WORKLOG.md` kaydını okur.
 4. Güncel `develop`tan görev feature branch'ini açar.
 5. Sorumlu bölümün `ACTIVE_TASK.md` dosyasını `ACTIVE` yapar.
 6. Amaç, kapsam, görev sahibi, planlanan dosyalar, AI aracı ve ilk sonraki adımı yazar.
 7. Diğer bütün `ACTIVE_TASK.md` dosyalarında aynı dosya veya bileşenin sahiplenilmediğini kontrol eder.
 
-Sorumlu bölüm veya kişi belli değilse görev uydurularak atanmaz; `workspaces/_unassigned/` altında kaydedilir.
+Sorumlu bölüm veya kişi belli değilse görev uydurularak atanmaz; `workspaces/_unassigned/` ve `people/_unassigned/` altında kaydedilir.
 
 ## Çalışma Sırasında
 
@@ -54,8 +62,9 @@ Görev bitince:
 4. Proje genelini etkiliyorsa `PROJECT_STATUS.md` dosyasını güncelle.
 5. Karar oluştuysa `DECISIONS.md` içine kaydet.
 6. Interface değiştiyse interface belgesi ve örnek mesajları birlikte güncelle.
-7. Feature branch'i review/test sonrası `develop`a entegre et, `origin/develop`a push et ve integrated commit'i kaydet. Ağ/auth yoksa `LOCAL_ONLY_NOT_SHARED` yaz.
-8. `ACTIVE_TASK.md` durumunu gerçek paylaşım durumuna göre `DONE`, `BLOCKED` veya `IDLE` yap.
+7. `people/<person_id>/AI_WORKLOG.md` dosyasına `AI_WORKLOG_ENTRIES_START` işaretinin hemen altına, `people/_template/AI_WORKLOG_ENTRY_TEMPLATE.md` alanlarını dolduran newest-first kayıt ekle. Birden fazla gerçek sahip varsa her kişiye ayrı kayıt; ortak rol var diye otomatik çoğaltma yoktur.
+8. Feature branch'i review/test sonrası `develop`a entegre et, `origin/develop`a push et ve integrated commit'i hem teknik hem kişisel kayıtta belirt. Ağ/auth yoksa `LOCAL_ONLY_NOT_SHARED` yaz.
+9. `ACTIVE_TASK.md` durumunu gerçek paylaşım durumuna göre `DONE`, `BLOCKED` veya `IDLE` yap.
 
 ## Durum Değerleri
 
@@ -72,6 +81,8 @@ Görev bitince:
 - Planlanan iş tamamlanmış gibi gösterilmez.
 - Test çalıştırılmadıysa `çalıştırılmadı` yazılır.
 - Bilinmeyen kişi, tarih veya teknik değer `TBD` kalır.
+- Kişisel kayıt AI'nın yaptığı işi insan yapmış gibi göstermeyecek şekilde `İnsan sahibi` ile `İşi yapan` alanlarını ayırır.
+- Kişisel günlükler newest-first ve append-only kabul edilir; maddi hata sessizce değiştirilmez, yeni `CORRECTION` kaydı eklenir.
 
 ## Devir Kaydı
 
@@ -88,7 +99,7 @@ Devir tamamlanınca alıcı bölüm sonucu kendi günlüğüne yazar; gönderen 
 
 ## Tamamlanma Tanımı
 
-Bir görev ancak çıktı oluşturulduğunda, uygun ölçüde doğrulandığında, teknik bölüm alanındaki kayıtlar güncellendiğinde ve paylaşılması gereken commit `origin/develop` üzerinde doğrulandığında ekipçe tamamlanmış kabul edilir. AI sohbeti bu kayıtlar yazılmadan final cevap vermez. `main` promotion bu görev kapanışından ayrı, yetkili ve daha güçlü kabul kriterli bir release işlemidir.
+Bir görev ancak çıktı oluşturulduğunda, uygun ölçüde doğrulandığında, teknik bölüm alanındaki kayıtlar ve gerçek insan sahibinin kişisel AI günlüğü güncellendiğinde ve paylaşılması gereken commit `origin/develop` üzerinde doğrulandığında ekipçe tamamlanmış kabul edilir. AI sohbeti bu kayıtlar yazılmadan final cevap vermez. `main` promotion bu görev kapanışından ayrı, yetkili ve daha güçlü kabul kriterli bir release işlemidir.
 
 Her kapanış kaydında zorunlu alanlar:
 

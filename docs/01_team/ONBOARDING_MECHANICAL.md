@@ -4,7 +4,7 @@ Lead: Ahmet Bağcı. Team member: Sümeyye. Future members are added by the proj
 
 ## Mandatory Read Order
 
-Read `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, System Architecture, `HARDWARE_SELECTION_AND_BOM.md`, `HARDWARE_TO_CAD_HANDOFF.md`, Gazebo Rover Spec, Digital Twin Fidelity Plan, `compatibility/frames.yaml`, `config/hardware/bom.yaml`, `config/mechanical/cad_handoff.yaml`, then `workspaces/mechanical/` records.
+Read `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, System Architecture, `HARDWARE_SELECTION_AND_BOM.md`, `HARDWARE_TO_CAD_HANDOFF.md`, Gazebo Rover Spec, Digital Twin Fidelity Plan, `compatibility/frames.yaml`, `config/hardware/bom.yaml`, `config/mechanical/cad_handoff.yaml`, then `workspaces/mechanical/` records. Resolve the actual owner in `people/registry.yaml`: Ahmet reads `people/ahmet_bagci/PROFILE.md` + `AI_WORKLOG.md`; Sümeyye reads `people/sumeyye/PROFILE.md` + `AI_WORKLOG.md`.
 
 ## Boundary and Sequence
 
@@ -33,4 +33,4 @@ For repository-managed CAD metadata, drawings manifests and handoff records, a c
 
 ## Mandatory End-of-Task Record
 
-Open/update `workspaces/mechanical/ACTIVE_TASK.md`. At completion update `STATUS.md`, append `WORKLOG.md`, and create a `HANDOFF.md` entry with BOM revision, native CAD revision, exports, units, coordinate origin, mass-property source, validation, open issues and exact recipient/next step. Cross-cutting changes update project status/decision records.
+Open/update `workspaces/mechanical/ACTIVE_TASK.md`. At completion update `STATUS.md`, append `WORKLOG.md`, and create a `HANDOFF.md` entry with BOM revision, native CAD revision, exports, units, coordinate origin, mass-property source, validation, open issues and exact recipient/next step. Prepend the detailed personal record to `people/ahmet_bagci/AI_WORKLOG.md` or `people/sumeyye/AI_WORKLOG.md` according to the real task owner; update both only for genuine joint ownership. State the AI tool separately, list changed files/artifacts, tests and inspections run/not run, Git delivery and TBDs. Cross-cutting changes update project status/decision records.

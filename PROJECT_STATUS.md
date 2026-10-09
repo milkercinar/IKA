@@ -16,6 +16,7 @@ Architecture Freeze v0.1, ROS contract 1.1.1 ve MQTT schema 1.0.0 dokümante edi
 - `/cmd_vel`, navigation status and vehicle status message types exact; MQTT QoS/retain/stale rules machine-readable.
 - Eight executable JSON Schemas, nine valid examples and two negative contract cases validated.
 - Role-specific onboarding + `CONTRACT_USAGE.md` files and mandatory end-of-session memory loop.
+- Canonical person registry and separate per-person AI activity logs for Oğuzhan, İlker, Baran, Zeynep, Ahmet, Sümeyye and Tuna; all AI tools must read/write the actual owner's newest-first history, and CI requires a personal log change in every PR.
 - Separate, ROS-independent Fake Rover provider architecture designed for no-change Gazebo/physical migration.
 - Per-person environment templates and fail-fast runtime tuple validation; no implicit default person/profile.
 - No-hardware baseline, exact BOM selection gates, Ahmet-owned CAD handoff and mechanical workspace.

@@ -28,8 +28,9 @@ ADR olmadan değiştirilemez:
 5. [ROVER_COMMUNICATION_INTERFACE_V1.md](docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md)
 6. [DEVELOPMENT_ENVIRONMENT.md](docs/04_software/DEVELOPMENT_ENVIRONMENT.md)
 7. [GIT_WORKFLOW.md](docs/04_software/GIT_WORKFLOW.md) ve [TEAM_MACHINE_SETUP.md](docs/04_software/TEAM_MACHINE_SETUP.md)
-8. Kişinin [rol başlangıç belgesi](docs/01_team/README.md) ve `workspaces/<alan>/` kayıtları.
-9. İlgili `workspaces/<alan>/CONTRACT_USAGE.md` dosyası.
+8. [Kişi bazlı AI hafızası](people/README.md), `people/registry.yaml` ve gerçek sahibin `people/<person_id>/AI_WORKLOG.md` dosyası.
+9. Kişinin [rol başlangıç belgesi](docs/01_team/README.md) ve `workspaces/<alan>/` kayıtları.
+10. İlgili `workspaces/<alan>/CONTRACT_USAGE.md` dosyası.
 
 Her AI/insan oturumu önce salt okunur `bash scripts/check_dev_setup.sh` kontrolünü, temizse ardından `bash scripts/sync_develop.sh` çalıştırarak `origin/develop` baseline'ını yükler. Tamamlanan görevler feature branch -> `develop` -> `origin/develop` akışıyla ekip ve diğer sohbetler için görünür olur. `main` günlük geliştirme branch'i değildir; yalnız kabul testleri geçmiş, gösterilebilir sürüm `develop`tan release olarak alınır.
 
@@ -57,6 +58,7 @@ Future vision: Drone Dock ve otonom drone. Beach cleaner, robot arm ve mine dete
 - `config/calibration/`: calibration dosya adları ve TBD şablonları.
 - `config/hardware/`, `config/mechanical/`: exact BOM and revisioned CAD handoff state; currently no hardware selected/available.
 - `workspaces/`: alan bazlı görev/durum/devir hafızası.
+- `people/`: kişi bazlı AI faaliyet profilleri ve newest-first ayrıntılı günlükler; “kim en son ne yaptı?” sorgusunun canonical kaynağı.
 - `docs/99_archive/`: pre-freeze içerik koruması; canonical değildir.
 
 Her kişi `compatibility/env/<kisi>.env.example` dosyasını ignored `.env` olarak kopyalar; genel `.env.example` boş kimliklerle yalnız seçim şablonudur. Gerçek `.env`, anahtar ve tokenlar commit edilmez.

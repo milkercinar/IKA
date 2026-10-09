@@ -44,15 +44,15 @@ Not current core: Drone Dock (future vision), autonomous drone (future), 360/mul
 
 ## Team
 
-| Kişi | Rol | Workspace |
-| --- | --- | --- |
-| Oğuzhan Elmas | Captain; Autonomous Robotics + Embedded/Hardware Integration | `workspaces/rover_core/` |
-| Mustafa İlker Çınar | AI / Perception | `workspaces/ai_perception/` |
-| Baran Azabağaoğlu | AI / Perception | `workspaces/ai_perception/` |
-| Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` |
-| Ahmet Bağcı | Mechanical Lead; CAD, fabrication and as-built ownership | `workspaces/mechanical/` |
-| Sümeyye | Mechanical Design & Module Integration under Ahmet | `workspaces/mechanical/` |
-| Tuna Çakar | Advisor | review |
+| Kişi | Rol | Workspace | Kişisel AI geçmişi |
+| --- | --- | --- | --- |
+| Oğuzhan Elmas | Captain; Autonomous Robotics + Embedded/Hardware Integration | `workspaces/rover_core/` | `people/oguzhan_elmas/AI_WORKLOG.md` |
+| Mustafa İlker Çınar | AI / Perception | `workspaces/ai_perception/` | `people/mustafa_ilker_cinar/AI_WORKLOG.md` |
+| Baran Azabağaoğlu | AI / Perception | `workspaces/ai_perception/` | `people/baran_azabagaoglu/AI_WORKLOG.md` |
+| Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` | `people/zeynep_cakir/AI_WORKLOG.md` |
+| Ahmet Bağcı | Mechanical Lead; CAD, fabrication and as-built ownership | `workspaces/mechanical/` | `people/ahmet_bagci/AI_WORKLOG.md` |
+| Sümeyye | Mechanical Design & Module Integration under Ahmet | `workspaces/mechanical/` | `people/sumeyye/AI_WORKLOG.md` |
+| Tuna Çakar | Advisor | review / `workspaces/_shared/` | `people/tuna_cakar/AI_WORKLOG.md` |
 
 ## Hardware -> CAD -> Digital Twin Workflow
 
@@ -130,7 +130,7 @@ Daily Ground Station work is native macOS: frontend, FastAPI, MQTT, WebSocket, D
 
 ## Required Agent Loop
 
-Start every session with the read-only `bash scripts/check_dev_setup.sh` (fix any `FAIL` per `docs/04_software/TEAM_MACHINE_SETUP.md`). On a clean new session run `bash scripts/sync_develop.sh` so the checkout matches `origin/develop`; never discard a dirty worktree or an active feature task. Read `AGENTS.md` and `docs/04_software/GIT_WORKFLOW.md`; identify role; read that role’s onboarding and `workspaces/<area>/CONTRACT_USAGE.md`; check `PROJECT_STATUS.md`; obey freeze/contracts; open a feature/workspace task; implement/test; update `ACTIVE_TASK.md`, `STATUS.md`, `WORKLOG.md`, needed `HANDOFF.md` and project-level records. Completed shared work is merged/pushed to `origin/develop` and its commit is recorded. `main` is updated only by an authorized release promotion after release-scope acceptance. Ask for missing hardware model/calibration instead of guessing.
+Start every session with the read-only `bash scripts/check_dev_setup.sh` (fix any `FAIL` per `docs/04_software/TEAM_MACHINE_SETUP.md`). On a clean new session run `bash scripts/sync_develop.sh` so the checkout matches `origin/develop`; never discard a dirty worktree or an active feature task. Read `AGENTS.md` and `docs/04_software/GIT_WORKFLOW.md`; resolve the real human owner through `people/registry.yaml`; read that person's `PROFILE.md`/`AI_WORKLOG.md`, role onboarding and `workspaces/<area>/CONTRACT_USAGE.md`; check `PROJECT_STATUS.md`; obey freeze/contracts; open a feature/workspace task; implement/test. Before ending, update technical `ACTIVE_TASK.md`/`STATUS.md`/`WORKLOG.md`/needed `HANDOFF.md` plus the human owner's personal `AI_WORKLOG.md` with detailed evidence. Completed shared work is merged/pushed to `origin/develop` and its commit is recorded. `main` is updated only by an authorized release promotion after release-scope acceptance. Ask for missing hardware model/calibration instead of guessing.
 
 Canonical docs:
 
@@ -139,6 +139,7 @@ Canonical docs:
 - `docs/04_software/DEVELOPMENT_ENVIRONMENT.md`
 - `docs/04_software/GIT_WORKFLOW.md`
 - `docs/04_software/TEAM_MACHINE_SETUP.md`
+- `people/README.md` and `people/registry.yaml`
 - `docs/08_simulation_gazebo/GAZEBO_ROVER_SPEC.md`
 - `docs/11_testing/TEST_AND_EXPERIMENT_STANDARD.md`
 

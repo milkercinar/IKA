@@ -32,4 +32,4 @@ For hardware/digital-twin tasks also check accepted BOM, Ahmet CAD handoff revis
 
 ## Memory Update
 
-Every task closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, and cross-cutting project/ADR updates. Include host/container versions, changed files, tests, unresolved TBD and next step. Follow `docs/04_software/GIT_WORKFLOW.md`: clean start from `origin/develop`, role feature branch, then tested integration/push to `origin/develop`. Record the integrated commit; never send normal work directly to `main`.
+Every task closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, cross-cutting project/ADR updates and a newest-first entry in the actual owner's person log resolved through `people/registry.yaml` (normally `people/oguzhan_elmas/AI_WORKLOG.md`). Include AI tool vs human owner, host/container versions, changed files, tests/not-run tests, unresolved TBD and next step. Follow `docs/04_software/GIT_WORKFLOW.md`: clean start from `origin/develop`, role feature branch, then tested integration/push to `origin/develop`. Record the integrated commit; never send normal work directly to `main`.

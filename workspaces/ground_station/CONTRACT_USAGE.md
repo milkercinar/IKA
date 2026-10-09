@@ -32,4 +32,4 @@ The Fake Rover is a separate broker client that implements the rover side of the
 
 ## Memory Update
 
-Every task closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, routes/topics/schemas touched, mode tested, validations/failures, unresolved TBD and one next step. After review/test, integrate and push the feature to `origin/develop` so later macOS/Linux AI sessions load the same Fake/Gazebo/real contract. Daily work never targets `main`.
+Every task closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, and a newest-first `people/zeynep_cakir/AI_WORKLOG.md` entry. Include AI tool vs Zeynep as owner, routes/topics/schemas and files touched, mode tested, validations/not-run tests/failures, unresolved TBD and one next step. After review/test, integrate and push the feature and personal record to `origin/develop` so later macOS/Linux AI sessions load the same Fake/Gazebo/real contract. Daily work never targets `main`.

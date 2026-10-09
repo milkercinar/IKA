@@ -4,7 +4,7 @@ Shared role: dataset, detection/segmentation, fine-tuning, Jetson deployment and
 
 ## Mandatory Read Order
 
-Read root AI/project files, System Architecture, canonical Interface v1, `AI_ARCHITECTURE.md`, `DATASET_STANDARD.md`, experiment standard, all relevant `compatibility/*.yaml`, then `workspaces/ai_perception/CONTRACT_USAGE.md` and workspace records.
+Read root AI/project files, System Architecture, canonical Interface v1, `AI_ARCHITECTURE.md`, `DATASET_STANDARD.md`, experiment standard, all relevant `compatibility/*.yaml`, then `workspaces/ai_perception/CONTRACT_USAGE.md` and workspace records. Resolve the actual human owner through `people/registry.yaml`: İlker reads `people/mustafa_ilker_cinar/PROFILE.md` + `AI_WORKLOG.md`; Baran reads `people/baran_azabagaoglu/PROFILE.md` + `AI_WORKLOG.md`.
 
 ## Environment and Profiles
 
@@ -43,4 +43,4 @@ Each clean İlker/Baran AI session first runs `bash scripts/sync_develop.sh` and
 
 ## Mandatory End-of-Task Record
 
-Before ending: update AI `ACTIVE_TASK.md`, `STATUS.md`, append `WORKLOG.md`, and write `HANDOFF.md` when camera/Gateway/UI input is needed. Record task owner, dataset/model/config versions, metrics/tests actually run, artifacts, unresolved TBDs and next step. Cross-cutting contract changes also update ADR, canonical docs, registries, schemas/examples and tests.
+Before ending: update AI `ACTIVE_TASK.md`, `STATUS.md`, append `WORKLOG.md`, and write `HANDOFF.md` when camera/Gateway/UI input is needed. Prepend the full task record to the actual owner's personal log: `people/mustafa_ilker_cinar/AI_WORKLOG.md` for İlker or `people/baran_azabagaoglu/AI_WORKLOG.md` for Baran. Do not write to both merely because the role is shared; write both only when both are real task owners, with distinct ownership detail. Record the AI tool separately from the human owner, dataset/model/config versions, changed files, metrics/tests actually run, tests not run, artifacts, Git delivery, unresolved TBDs and next step. Cross-cutting contract changes also update ADR, canonical docs, registries, schemas/examples and tests.

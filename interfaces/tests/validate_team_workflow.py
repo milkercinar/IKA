@@ -21,6 +21,26 @@ ROLE_DOCS = [
     ROOT / "workspaces" / "_unassigned" / "CONTRACT_USAGE.md",
 ]
 
+PERSONAL_DOC_REQUIREMENTS = {
+    ROOT / "docs" / "01_team" / "ONBOARDING_OGUZHAN.md": [
+        "people/oguzhan_elmas/AI_WORKLOG.md"
+    ],
+    ROOT / "docs" / "01_team" / "ONBOARDING_AI_PERCEPTION.md": [
+        "people/mustafa_ilker_cinar/AI_WORKLOG.md",
+        "people/baran_azabagaoglu/AI_WORKLOG.md",
+    ],
+    ROOT / "docs" / "01_team" / "ONBOARDING_ZEYNEP.md": [
+        "people/zeynep_cakir/AI_WORKLOG.md"
+    ],
+    ROOT / "docs" / "01_team" / "ONBOARDING_MECHANICAL.md": [
+        "people/ahmet_bagci/AI_WORKLOG.md",
+        "people/sumeyye/AI_WORKLOG.md",
+    ],
+    ROOT / "docs" / "01_team" / "ONBOARDING_ADVISOR.md": [
+        "people/tuna_cakar/AI_WORKLOG.md"
+    ],
+}
+
 
 def require(condition: bool, message: str) -> None:
     if not condition:
@@ -33,6 +53,8 @@ def main() -> None:
     )
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     context = (ROOT / "AI_CONTEXT.md").read_text(encoding="utf-8")
+    agent_guide = (ROOT / "AI_AGENT_GUIDE.md").read_text(encoding="utf-8")
+    ai_instructions = (ROOT / "AI_INSTRUCTIONS.md").read_text(encoding="utf-8")
     sync_script = (ROOT / "scripts" / "sync_develop.sh").read_text(encoding="utf-8")
 
     for document in ROLE_DOCS:
@@ -41,16 +63,35 @@ def main() -> None:
             "origin/develop" in text and "main" in text,
             f"role Git delivery rule missing: {document.relative_to(ROOT)}",
         )
+        require(
+            "AI_WORKLOG" in text or "person log" in text,
+            f"role personal-history rule missing: {document.relative_to(ROOT)}",
+        )
+
+    for document, required_paths in PERSONAL_DOC_REQUIREMENTS.items():
+        text = document.read_text(encoding="utf-8")
+        for required_path in required_paths:
+            require(
+                required_path in text,
+                f"role must name exact personal log {required_path}: "
+                f"{document.relative_to(ROOT)}",
+            )
 
     for name, text in {
         "AGENTS.md": agents,
         "AI_CONTEXT.md": context,
+        "AI_AGENT_GUIDE.md": agent_guide,
+        "AI_INSTRUCTIONS.md": ai_instructions,
         "GIT_WORKFLOW.md": workflow,
     }.items():
         require("origin/develop" in text, f"{name} must name the shared remote baseline")
         require(
             "scripts/sync_develop.sh" in text,
             f"{name} must direct clean sessions to the safe sync helper",
+        )
+        require(
+            "people/registry.yaml" in text and "AI_WORKLOG.md" in text,
+            f"{name} must require person resolution and personal AI history",
         )
 
     require(

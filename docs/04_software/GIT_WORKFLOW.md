@@ -36,13 +36,13 @@ After syncing, the AI reads `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, t
 1. Confirm a clean/safely understood worktree and inspect all `workspaces/*/ACTIVE_TASK.md` files.
 2. Synchronize local `develop` with `origin/develop` using `scripts/sync_develop.sh`.
 3. Create a task branch from that exact commit, for example `feature/ground-station-fake-rover`.
-4. Open the role/shared `ACTIVE_TASK.md` record before editing common files.
-5. Implement, test and update status/worklog/handoff documentation.
+4. Resolve the actual human owner in `people/registry.yaml`; read their `PROFILE.md`/`AI_WORKLOG.md` and open the role/shared `ACTIVE_TASK.md` before editing common files.
+5. Implement and test. Update technical status/worklog/handoff records and add the detailed newest-first entry to each actual human owner's `people/<person_id>/AI_WORKLOG.md`.
 6. Fetch `origin` again before integration. Rebase or merge the latest `origin/develop` into the feature branch without rewriting another person's published work.
 7. Run all relevant checks. Commit and push the feature branch for review/backup.
 8. Open a pull request into `develop` and merge it after `validate` is green; this is the default for every member. Oğuzhan may instead fast-forward `develop` to the already CI-green feature commit.
 9. Verify the integrated commit is on `origin/develop` (`git branch -r --contains <commit>`).
-10. Record the integrated commit ID and actual tests in the workspace worklog.
+10. Record the integrated commit ID and actual tests in both the technical workspace worklog and the personal AI worklog.
 11. Delete the merged feature branch locally and on GitHub (`gh pr merge --delete-branch`, or `git push origin --delete <branch>` after a fast-forward integration). Merged branches are not kept as parallel sources of truth.
 
 An AI must not claim a task is shared or finished while its required commits exist only locally. If network/authentication is unavailable, record `LOCAL_ONLY_NOT_SHARED` in `ACTIVE_TASK.md`/`HANDOFF.md` and give the exact branch/commit that still needs pushing.

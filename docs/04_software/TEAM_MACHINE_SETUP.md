@@ -136,14 +136,15 @@ Bir AI oturumu, kullanıcıdan istemesini beklemeden şunları yapar ve sonucu k
 2. Çalışma ağacı temizse `bash scripts/sync_develop.sh` çalıştırır ve `develop` commit ID'sini not eder. Kirliyse branch değiştirmez; önce `git status` ve `ACTIVE_TASK.md` ile durumu kullanıcıya sorar.
 3. `main` veya `develop` üzerindeyse düzenlemeden önce `feature/<alan>-<gorev>` açar.
 4. Teslimde Bölüm 3'ü uygular. `gh` oturumu yoksa PR'ı kullanıcıya bırakır ve gereken komutu verir.
-5. Görevi kapatmadan önce şunu doğrular ve worklog'a yazar:
+5. Görevi kapatmadan önce `people/registry.yaml` içindeki gerçek insan sahibinin `people/<person_id>/AI_WORKLOG.md` dosyasına ayrıntılı kayıt ekler. İlker/Baran veya Ahmet/Sümeyye ortak teknik workspace kullansa bile kişi günlüklerini birleştirmez.
+6. Aşağıdakini doğrular ve teknik + kişisel worklog'a yazar:
 
    ```bash
    git fetch origin
    git branch -r --contains <commit>     # origin/develop listede olmalı
    ```
 
-6. Kurallarla çelişen bir istek gelirse (örneğin "main'e push et") Oğuzhan'ın release yetkisini hatırlatır ve uygulamaz.
+7. Kurallarla çelişen bir istek gelirse (örneğin "main'e push et") Oğuzhan'ın release yetkisini hatırlatır ve uygulamaz.
 
 ## 6. Sık Sorunlar
 

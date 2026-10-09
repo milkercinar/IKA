@@ -11,6 +11,7 @@ Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 5. `docs/08_simulation_gazebo/GAZEBO_ROVER_SPEC.md`.
 6. `docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md`, `HARDWARE_TO_CAD_HANDOFF.md` and Digital Twin Fidelity Plan.
 7. `workspaces/rover_core/README.md`, `CONTRACT_USAGE.md`, `STATUS.md`, `ACTIVE_TASK.md`, `HANDOFF.md`; for CAD interaction also read `workspaces/mechanical/HANDOFF.md`.
+8. `people/registry.yaml`, `people/oguzhan_elmas/PROFILE.md` and the newest entry in `people/oguzhan_elmas/AI_WORKLOG.md`.
 
 ## Environment
 
@@ -57,4 +58,4 @@ On a clean new chat run `bash scripts/sync_develop.sh`, then create the Rover Co
 
 ## Mandatory End-of-Task Record
 
-Before the AI chat ends: update `ACTIVE_TASK.md` checkpoint/result, `STATUS.md`, append `WORKLOG.md`, create/update `HANDOFF.md` for dependencies, and update `PROJECT_STATUS.md`/`DECISIONS.md` when cross-cutting. Record changed files, exact tests, host/container, unresolved TBDs and one concrete next step.
+Before the AI chat ends: update `ACTIVE_TASK.md` checkpoint/result, `STATUS.md`, append `WORKLOG.md`, create/update `HANDOFF.md` for dependencies, and update `PROJECT_STATUS.md`/`DECISIONS.md` when cross-cutting. Then prepend a detailed record to `people/oguzhan_elmas/AI_WORKLOG.md` using the template in `people/_template/`; state the AI tool separately from Oğuzhan as human owner. Record changed files, exact tests, unrun tests, host/container, branch/commit/share state, unresolved TBDs and one concrete next step. This personal entry is mandatory even when the technical workspace log was also updated.

@@ -12,7 +12,7 @@
 | Sümeyye | Mechanical Design & Module Integration | Ahmet Bağcı'nın mekanik ekibinde CAD/mount/mesh/production and module-integration work; task ownership is recorded per assignment |
 | Tuna Çakar | Akademik danışman | Teknik/akademik yönlendirme, proje değerlendirmesi, rapor ve sunum geri bildirimi |
 
-Teknik bölüm bazlı güncel durum ve iş günlükleri [../../workspaces/README.md](../../workspaces/README.md) altında tutulur. Bu tablo kişi rollerini tanımlar; güncel ilerleme için ilgili bölümün `STATUS.md` ve `ACTIVE_TASK.md` kayıtları esas alınır.
+Teknik bölüm bazlı güncel durum ve iş günlükleri [../../workspaces/README.md](../../workspaces/README.md) altında tutulur. Kişi adına AI tarafından yapılan tüm işler ise [../../people/README.md](../../people/README.md) kurallarına göre `people/<person_id>/AI_WORKLOG.md` içinde newest-first tutulur. “İlker en son ne yaptı?” gibi kişi soruları önce `people/registry.yaml` ile doğru kişiye çözülür ve kişisel günlükten cevaplanır; gerektiğinde aynı task ID ile teknik workspace kaydı çapraz kontrol edilir. Bu tablo kişi rollerini tanımlar; güncel teknik seviye için ilgili bölümün `STATUS.md` ve `ACTIVE_TASK.md` kayıtları esas alınır.
 
 ## Değişiklik Notu
 
@@ -59,3 +59,4 @@ Her ekip alanı kendi çıktısını üretebilir, fakat arayüzler ortak tutulma
 - Mekanik ekip frame adlarını değiştirmez; measured mount transforms/CAD revisions Rover Core’a documented handoff ile verilir.
 - Ortak dosya değişiklikleri [../04_software/file_ownership_and_conflict_policy.md](../04_software/file_ownership_and_conflict_policy.md) uyarınca tek aktif sahip ile yürütülmelidir.
 - Hardware sequence is requirements/candidates -> accepted BOM -> Ahmet's CAD -> Rover Core Xacro/Gazebo import -> as-built correlation. Mechanical and simulation/ROS teams then proceed in parallel with revisioned handoffs.
+- Her görevde `İnsan sahibi` ve `İşi yapan AI/kişi` ayrı kaydedilir. Ortak rolde bile kişisel kayıt yalnız gerçek görev sahibinin günlüğüne yazılır; sahip bilinmiyorsa `_unassigned` kullanılır.

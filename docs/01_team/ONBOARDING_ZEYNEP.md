@@ -4,7 +4,7 @@ Role: Ground Station, Backend, IoT and Remote Communication.
 
 ## Mandatory Read Order
 
-Read root AI/project files, canonical Interface v1 and Message Schemas, `compatibility/mqtt_contract.yaml`, every `interfaces/schemas/*.json` and valid example, `GROUND_STATION_API.md`, `FAKE_ROVER_ARCHITECTURE.md`, Development Environment, then `workspaces/ground_station/CONTRACT_USAGE.md` and workspace records.
+Read root AI/project files, canonical Interface v1 and Message Schemas, `compatibility/mqtt_contract.yaml`, every `interfaces/schemas/*.json` and valid example, `GROUND_STATION_API.md`, `FAKE_ROVER_ARCHITECTURE.md`, Development Environment, then `workspaces/ground_station/CONTRACT_USAGE.md` and workspace records. Also read `people/registry.yaml`, `people/zeynep_cakir/PROFILE.md` and the newest record in `people/zeynep_cakir/AI_WORKLOG.md`.
 
 ## Daily macOS Path
 
@@ -46,4 +46,4 @@ On a clean macOS/Remote-SSH session run `bash scripts/sync_develop.sh` before op
 
 ## Mandatory End-of-Task Record
 
-Before ending: update Ground Station `ACTIVE_TASK.md`, `STATUS.md`, append `WORKLOG.md`, and write `HANDOFF.md` for Gateway/AI needs. Record routes/topics/schemas touched, tests actually run, Fake/Gazebo/real mode, failures/TBDs and exact next step. Contract changes require shared coordination and synchronized ADR/docs/registry/schema/example/tests.
+Before ending: update Ground Station `ACTIVE_TASK.md`, `STATUS.md`, append `WORKLOG.md`, and write `HANDOFF.md` for Gateway/AI needs. Prepend a detailed record to `people/zeynep_cakir/AI_WORKLOG.md`, explicitly separating the AI tool from Zeynep as human owner. Record routes/topics/schemas and files touched, tests actually run and not run, Fake/Gazebo/real mode, Git branch/commit/share state, failures/TBDs and exact next step. This preserves Fake -> Gazebo -> physical migration history without changing the outward contract. Contract changes require shared coordination and synchronized ADR/docs/registry/schema/example/tests.

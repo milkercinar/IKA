@@ -21,4 +21,4 @@ Work in `rover_perception`; dataset definitions follow `docs/06_ai_perception/DA
 
 ## Memory Update
 
-Every task identifies İlker or Baran, then closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, dataset/model/config/metric evidence, unresolved TBD and one next step. The feature is not team-shared until tested, merged and pushed to `origin/develop`; record that commit and never target `main` for daily AI work.
+Every task identifies İlker or Baran as the actual human owner, then closes with `ACTIVE_TASK`, `STATUS`, appended `WORKLOG`, applicable `HANDOFF`, and a newest-first entry resolved through `people/registry.yaml`: `people/mustafa_ilker_cinar/AI_WORKLOG.md` or `people/baran_azabagaoglu/AI_WORKLOG.md`. Use the logs separately; update both only for real joint ownership. Include AI tool vs owner, dataset/model/config/metric evidence, files, tests/not-run tests, unresolved TBD and one next step. The feature is not team-shared until tested, merged and pushed to `origin/develop`; record that commit and never target `main` for daily AI work.

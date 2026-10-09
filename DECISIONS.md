@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-09 - Person-Specific AI Activity Memory Is Mandatory
+
+Status: Accepted
+
+Context:
+- Technical workspace logs show what changed in a subsystem, but shared roles such as İlker + Baran or Ahmet + Sümeyye cannot answer reliably which work was performed for which individual.
+- The team uses multiple AI products and needs the same durable memory behavior regardless of AI tools or another assistant.
+
+Decision:
+- `people/registry.yaml` is the canonical identity/alias-to-person-file registry. Each named person has `people/<person_id>/PROFILE.md` and a newest-first, append-only-by-entry `AI_WORKLOG.md`.
+- Every AI task reads the resolved person's profile/latest history at start and writes a detailed personal entry before completion. Technical `workspaces/<area>/WORKLOG.md` and personal history are both required and share the same task ID.
+- Each entry separates the actual AI/worker from the human owner and records scope, detailed work, exact files, contract impact, tests and unrun tests, Git delivery, handoffs, risks/TBDs and next step.
+- Shared roles do not cause automatic attribution to every member. Multiple logs are updated only for genuine multiple owners; unknown ownership uses `people/_unassigned/`.
+- Pull requests must change at least one personal `AI_WORKLOG.md`; CI validates the registry, profiles, ordering marker and required latest-entry fields.
+- Personal records become shared memory only after reaching `origin/develop`; `main` remains release-only.
+
+Consequences:
+- “İlker en son ne yaptı?” and equivalent questions resolve through the registry and read the first structured entry in that person's log, with workspace/Git evidence available by task ID.
+- Adding a team member requires registry, profile, worklog, team/onboarding reference and validator updates.
+- Existing technical history is preserved; it is not retroactively attributed to people without evidence.
+
 ## 2026-10-09 - develop Is the Shared AI Baseline; main Is Release-Only
 
 Status: Accepted
