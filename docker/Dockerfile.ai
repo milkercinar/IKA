@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-humble-vision-msgs \
     sudo \
     && rm -rf /var/lib/apt/lists/* \
-    && python3 -m pip install --no-cache-dir torch torchvision onnx onnxruntime
+    && python3 -m pip install --no-cache-dir "numpy<2" torch==2.14.1 torchvision==0.29.1 onnx==1.23.2 onnxruntime==1.23.2
 
 ARG USERNAME=ika
 ARG USER_UID=1000
@@ -26,7 +26,8 @@ RUN groupadd --gid ${USER_GID} ${USERNAME} \
     && mkdir -p /workspace/IKA \
     && chown -R ${USERNAME}:${USERNAME} /workspace
 
-# Install a project-approved PyTorch build separately for host CPU/GPU architecture.
+# numpy<2 keeps Jammy python3-opencv and ros-humble-cv-bridge (built against NumPy 1.x) importable.
+# PyPI torch 2.14.1 ships CUDA 13.0 runtime: GPU use needs a host NVIDIA driver >= 580; older drivers fall back to CPU only.
 # This generic laptop image is not the Jetson deployment image.
 ENV ROS_DISTRO=humble
 ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
