@@ -2,6 +2,19 @@
 
 ## Açık Entegrasyon Teslimleri
 
+### 2026-10-09 - GitHub Branch Protection
+
+- Status: OPEN
+- Kaynak alan: Shared Git/release workflow
+- Hedef alan: Oğuzhan Elmas; repository administrator
+- Koordinatör: Oğuzhan Elmas
+- Interface/sürüm: `docs/04_software/GIT_WORKFLOW.md`; implementation commit `fed37be`
+- Teslim edilen çıktı: Release-only `main` and shared `origin/develop` policy, PR template and CI guard
+- İstenen eylem: Authenticate to GitHub and enable protection for `main` (PR required, `Contract and repository checks / validate` required, conversation resolution, no force-push/delete); apply required CI to `develop` as supported
+- Doğrulama: Local `gh auth status` reported no authenticated hosts, so external protection state was not read or changed
+- Kabul ölçütü: GitHub settings/API shows the documented protections active and one test PR demonstrates the required CI gate
+- Sonraki adım: Record settings evidence here and close this handoff; do not put a token in the repository
+
 ### 2026-10-02 - Humble/Fortress Target Container Smoke Test
 
 - Status: OPEN

@@ -1,5 +1,17 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-09 - Shared develop baseline and release-only main workflow
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `GIT-RELEASE-WORKFLOW-006`
+- Implementation commit: `fed37be`
+- Yapılanlar: `origin/develop` bütün insan/AI sohbetleri için shared integration baseline yapıldı; safe clean-session sync helper, feature -> develop -> remote delivery, local-only failure state and release-only `main` criteria documented. Root AI rules, every named role onboarding and every workspace contract guide synchronized. PR template and CI workflow guard added. Devcontainers advertise optional GPU; X11 first-use procedure clarified. Existing 1.0 × 0.70 m L1 footprint moved to one explicitly simulation-only registry and Collision Monitor drift is CI-checked.
+- Doğrulama: 9 valid + 2 negative examples; 19 JSON, 17 YAML, 11 XML; 174 active Markdown/135 links; ROS 1.1.1 guard; 11 role-doc workflow guard; five profiles; base/X11 Compose; shell/Python/diff checks; sync helper dirty-worktree negative case all passed. No new Gazebo rover or hardware behavior was claimed/tested.
+- Dış durum: `gh auth status` reported no authenticated GitHub host, so branch protection was not changed or claimed enabled. Separate handoff opened.
+- Sonuç: Repository workflow/config/documentation implementation DONE; publish to `origin/develop` is the closing Git step. `main` intentionally remains unchanged.
+- Sonraki adım: Oğuzhan authenticates as repository admin and applies/verifies protection; development teams begin future tasks from `origin/develop`.
+
 ## 2026-10-09 - Global namespace and stale-sensor boundary hardened
 
 - İnsan sorumlu: Oğuzhan Elmas / shared interface coordination

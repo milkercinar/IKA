@@ -48,6 +48,9 @@ validation:
   unsupported_namespace_fail_fast_guard: passed
   cyclonedds_max_auto_participant_index: 32
   cyclonedds_multi_process_nav2_graph: passed
+  team_git_workflow_guard: passed
+  devcontainer_optional_gpu_guard: passed
+  sandbox_dimension_single_source_guard: passed
   humble_stale_scan_fail_open_regression: passed_expected_behavior
   rover_vehicle_command_lidar_freshness_interlock: pending_blocks_physical_motion
   final_cmd_vel_publishers_observed: [collision_monitor]
