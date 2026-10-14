@@ -4,6 +4,8 @@
 import json
 from pathlib import Path
 
+import yaml
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -27,10 +29,11 @@ PERSONAL_DOC_REQUIREMENTS = {
     ],
     ROOT / "docs" / "01_team" / "ONBOARDING_AI_PERCEPTION.md": [
         "people/mustafa_ilker_cinar/AI_WORKLOG.md",
-        "people/baran_azabagaoglu/AI_WORKLOG.md",
+        "people/muhammed_ali_tastan/AI_WORKLOG.md",
     ],
     ROOT / "docs" / "01_team" / "ONBOARDING_ZEYNEP.md": [
-        "people/zeynep_cakir/AI_WORKLOG.md"
+        "people/zeynep_cakir/AI_WORKLOG.md",
+        "people/baran_azabagaoglu/AI_WORKLOG.md",
     ],
     ROOT / "docs" / "01_team" / "ONBOARDING_MECHANICAL.md": [
         "people/ahmet_bagci/AI_WORKLOG.md",
@@ -56,6 +59,35 @@ def main() -> None:
     agent_guide = (ROOT / "AI_AGENT_GUIDE.md").read_text(encoding="utf-8")
     ai_instructions = (ROOT / "AI_INSTRUCTIONS.md").read_text(encoding="utf-8")
     sync_script = (ROOT / "scripts" / "sync_develop.sh").read_text(encoding="utf-8")
+    people = yaml.safe_load(
+        (ROOT / "people" / "registry.yaml").read_text(encoding="utf-8")
+    )["people"]
+    runtime_profiles = yaml.safe_load(
+        (ROOT / "compatibility" / "runtime_profiles.yaml").read_text(encoding="utf-8")
+    )["profiles"]
+
+    expected_role_map = {
+        "mustafa_ilker_cinar": ("ai_perception", "workspaces/ai_perception"),
+        "muhammed_ali_tastan": ("ai_perception", "workspaces/ai_perception"),
+        "zeynep_cakir": ("ground_station", "workspaces/ground_station"),
+        "baran_azabagaoglu": ("ground_station", "workspaces/ground_station"),
+    }
+    for person_id, (role, workspace) in expected_role_map.items():
+        require(person_id in people, f"missing active role owner: {person_id}")
+        require(people[person_id]["role"] == role, f"role drift: {person_id}")
+        require(
+            people[person_id]["technical_workspaces"] == [workspace],
+            f"workspace drift: {person_id}",
+        )
+
+    for profile, role in {
+        "ilker": "ai_perception",
+        "muhammed_ali": "ai_perception",
+        "zeynep": "ground_station",
+        "baran": "ground_station",
+    }.items():
+        require(profile in runtime_profiles, f"missing runtime profile: {profile}")
+        require(runtime_profiles[profile]["role"] == role, f"runtime role drift: {profile}")
 
     for document in ROLE_DOCS:
         text = document.read_text(encoding="utf-8")

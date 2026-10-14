@@ -21,7 +21,7 @@ profiles:
     gz_partition: ika_ilker
     rover_id: ika-dev-ilker
   baran:
-    role: ai_perception
+    role: ground_station
     ros_domain_id: 43
     gz_partition: ika_baran
     rover_id: ika-dev-baran
@@ -30,6 +30,11 @@ profiles:
     ros_domain_id: 44
     gz_partition: ika_zeynep
     rover_id: ika-dev-zeynep
+  muhammed_ali:
+    role: ai_perception
+    ros_domain_id: 45
+    gz_partition: ika_muhammed_ali
+    rover_id: ika-dev-muhammed-ali
   integration:
     role: shared_integration
     ros_domain_id: 49

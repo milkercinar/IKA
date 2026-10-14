@@ -8,8 +8,9 @@ Bu dosya, ekip üyelerinin aynı ağda, aynı makinede veya aynı MQTT altyapıs
 | --- | --- | ---: | --- | --- |
 | `oguzhan` | Otonomi/entegrasyon | 41 | `ika_oguzhan` | `ika-dev-oguzhan` |
 | `ilker` | AI/perception | 42 | `ika_ilker` | `ika-dev-ilker` |
-| `baran` | AI/perception | 43 | `ika_baran` | `ika-dev-baran` |
+| `baran` | Ground Station/IoT | 43 | `ika_baran` | `ika-dev-baran` |
 | `zeynep` | Ground Station/IoT | 44 | `ika_zeynep` | `ika-dev-zeynep` |
+| `muhammed_ali` | AI/perception | 45 | `ika_muhammed_ali` | `ika-dev-muhammed-ali` |
 | `integration` | Planlı ortak test | 49 | `ika_integration` | `ika-sim-integration` |
 
 Bu değerler proje içi rezervasyondur. Değişiklik gerekiyorsa tek bir kişi kendi başına değiştirmez; karar kaydı ve bu tablo birlikte güncellenir.

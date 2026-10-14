@@ -58,8 +58,8 @@ Her fiziksel parça için exact manufacturer/model/revision, quantity, state (`r
 ## Donanım Gelene Kadar Rol Davranışı
 
 - Oğuzhan/Rover Core: simulation-only kinematic rover, TF, sensor topics, SLAM/Nav2, Gateway ve safety software üzerinde çalışır; fiziksel driver/limit/calibration iddiası yapmaz.
-- İlker/Baran: public/synthetic/Gazebo/team imagery ve laptop generic AI ortamıyla dataset/detection/segmentation geliştirir; gerçek kamera veya Jetson benchmark'ı iddia etmez.
-- Zeynep: Fake Rover -> Gazebo Gateway contract parity ile Ground Station geliştirir; Physical Rover provider varmış gibi davranmaz.
+- İlker/Muhammed Ali: public/synthetic/Gazebo/team imagery ve laptop generic AI ortamıyla dataset/detection/segmentation geliştirir; gerçek kamera veya Jetson benchmark'ı iddia etmez.
+- Zeynep/Baran: Fake Rover -> Gazebo Gateway contract parity ile Ground Station geliştirir; Physical Rover provider varmış gibi davranmaz.
 - Ahmet/Sümeyye: exact hardware package gelmeden canonical fabrication CAD'ini başlatmaz; gerekirse yalnız açıkça generic/concept ve üretim için kullanılmayacak çalışma yapar.
 - Bütün roller: ROS/TF/MQTT/API sözleşmelerini korur; ileride fiziksel adapter geldiğinde üst katmanları yeniden yazmaz.
 

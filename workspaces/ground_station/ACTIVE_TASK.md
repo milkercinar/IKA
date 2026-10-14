@@ -2,8 +2,8 @@
 
 Status: IDLE
 
-- Son güncelleme: 2026-10-02
-- Ana sorumlu: Zeynep
+- Son güncelleme: 2026-10-14
+- Ana sorumlular: Zeynep + Baran
 - Görev sahibi: None
 - Çalışan AI/kişi: None
 - Görev kimliği: None
@@ -12,5 +12,5 @@ Status: IDLE
 - Planlanan dosyalar: None
 - Mevcut kontrol noktası: Exact Gateway/Fake Rover contract/onboarding hazır; aktif implementation task yok.
 - Son doğrulama: Not applicable.
-- Sonraki adım: Native backend + Fake Rover görevi başladığında bu kayıt doldurulacak.
+- Sonraki adım: Native/backend + Fake Rover görevi başladığında Zeynep veya Baran gerçek görev sahibi ve dosya sınırlarıyla bu kayıt doldurulacak.
 - Çakışma kontrolü: Aktif görev olmadığı için uygulanmadı.

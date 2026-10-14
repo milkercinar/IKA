@@ -2,8 +2,8 @@
 
 - [team.md](team.md): names, roles and ownership.
 - [ONBOARDING_OGUZHAN.md](ONBOARDING_OGUZHAN.md): Rover Core first work.
-- [ONBOARDING_AI_PERCEPTION.md](ONBOARDING_AI_PERCEPTION.md): İlker + Baran first work.
-- [ONBOARDING_ZEYNEP.md](ONBOARDING_ZEYNEP.md): macOS Ground Station first work.
+- [ONBOARDING_AI_PERCEPTION.md](ONBOARDING_AI_PERCEPTION.md): İlker + Muhammed Ali AI/Perception first work.
+- [ONBOARDING_ZEYNEP.md](ONBOARDING_ZEYNEP.md): Zeynep + Baran Ground Station; macOS/Linux paths.
 - [ONBOARDING_MECHANICAL.md](ONBOARDING_MECHANICAL.md): Ahmet Bağcı-led mechanical team, Sümeyye's team boundary and BOM/CAD/Gazebo handoff rules.
 - [ONBOARDING_ADVISOR.md](ONBOARDING_ADVISOR.md): advisor review and decision-record rules.
 - [collaboration_and_progress_protocol.md](collaboration_and_progress_protocol.md): task/worklog protocol.

@@ -1,5 +1,18 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-14 - Team role reassignment wired through person memory and runtime contracts
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `TEAM-ROLE-REALIGN-011`
+- Yapılanlar: Aktif ekip dağılımı AI/Perception için Mustafa İlker Çınar + Muhammed Ali Taştan, Ground Station için Zeynep Çakır + Baran Azabağaoğlu olarak güncellendi. Muhammed Ali için canonical registry/profile/worklog/runtime/env zinciri oluşturuldu; Baran'ın profil/onboarding/workspace bağı Ground Station'a taşındı. Root AI kuralları, takım belgeleri, iki rol onboarding'i, iki workspace'in sahiplik/contract/status kayıtları, PROJECT_STATUS, ADR, CI/runtime/person validatorları birlikte hizalandı.
+- Tarihçe ve atıf: Baran'ın eski AI/Perception faaliyetleri değiştirilmedi; rol değişikliği 2026-10-14 itibarıyla ileriye dönük uygulanır. Bu repository işi Muhammed Ali veya Baran'ın yaptığı iş olarak yazılmadı; insan sahibi Oğuzhan'dır. Muhammed Ali'nin kişisel günlüğü `_NO_ACTIVITY_RECORDED` ile başlar.
+- Contract etkisi: Frozen platform ve ROS 1.1.1/MQTT 1.0.0 sözleşmeleri değişmedi. Yeni Muhammed Ali runtime tuple'ı mevcut izolasyon kuralına eklendi; Ground Station tek shared contract/provider mimarisini korur.
+- Doğrulama: Repository, ROS, takım workflow, kişi hafızası, hardware-state, altı runtime profili, Compose, shell/Python ve diff kontrolleri bu kaydın kapanışında çalıştırılır.
+- Sonuç: DONE for documentation/governance/runtime identity; uygulama veya fiziksel donanım işi değildir.
+- Sonraki adım: İlker+Muhammed AI baseline; Zeynep+Baran Fake Rover/backend görevini gerçek görev sahibi ve kabul kriterleriyle açar.
+- Handoff: Yeni kişiler GitHub erişimi ve makine kurulumunu tamamlamadan ortak geliştirmeye başlayamaz; Muhammed Ali'nin GitHub kullanıcı adı/erişimi TBD.
+
 ## 2026-10-09 - Simulation-only hardware state made authoritative
 
 - İnsan sorumlu: Oğuzhan Elmas

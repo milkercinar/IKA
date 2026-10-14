@@ -1,5 +1,18 @@
 # Worklog - Ground Station
 
+## 2026-10-14 - Active Ground Station ownership expanded to Zeynep + Baran
+
+- İnsan sorumlu: Oğuzhan Elmas; takım/rol koordinasyonu
+- Çalışan: Oğuzhan Elmas; kullanıcı talebiyle repository bağlamı güncellemesi
+- Görev: `TEAM-ROLE-REALIGN-011`
+- Yapılanlar: Baran Azabağaoğlu Ground Station / Backend / IoT / Remote Communication alanında Zeynep Çakır'ın eş sorumlusu yapıldı. İki kişi aynı Gateway/MQTT/API contract'ı, aynı `RoverTransport` sınırı ve aynı Fake -> Gazebo -> future Physical provider parity kuralını kullanacak şekilde onboarding, workspace, takım tablosu, runtime ve validator kayıtları bağlandı. Zeynep macOS/native günlük akışını, Baran Linux/container akışını kullanabilir; uygulama contract'ı işletim sistemine göre değişmez.
+- Kişisel kayıt politikası: Ortak workspace iki kişiye otomatik faaliyet atfetmez. Görevi fiilen yürüten Zeynep ise yalnız Zeynep'in, Baran ise yalnız Baran'ın; gerçekten ortak iş ise ikisinin kişisel günlükleri kanıtla güncellenir.
+- Contract etkisi: ROS 1.1.1, MQTT 1.0.0, topic/frame/schema adları ve Fake/Gazebo/Physical parity değişmedi. Baran yeni isim veya paralel Fake Rover contract'ı oluşturmayacaktır.
+- Doğrulama: Kişi registry, onboarding/workspace sahipliği ve Baran Ground Station rol eşleşmesi validatorlarla kontrol edildi; broker, backend, UI, WebSocket veya rover runtime testi yapılmadı.
+- Sonuç: DONE; aktif sahipler Zeynep + Baran.
+- Sonraki adım: İki kişi görev sahibini belirleyip native backend + ayrı Fake Rover provider işini feature branch'te açar.
+- Handoff: Baran'ın 2026-10-14 öncesi AI/Perception kayıtları tarihsel olarak kendi kişisel günlüğünde ve AI workspace worklog'unda kalır.
+
 ## 2026-10-07 - Hardware-independent Ground Station migration boundary refreshed
 
 - İnsan sorumlu: Zeynep Çakır

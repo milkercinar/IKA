@@ -38,8 +38,8 @@ Unverified marketing claims are not specifications. Missing fields are `TBD`, no
 | System mission, ROS, compute, sensor/control compatibility | Oğuzhan Elmas |
 | Packaging, mount, weight, structure and manufacturability | Ahmet Bağcı |
 | Mechanical execution and module integration support | Sümeyye under Ahmet's mechanical team |
-| Detection/segmentation and camera/Jetson workload | İlker + Baran |
-| Ground link/backend implications | Zeynep |
+| Detection/segmentation and camera/Jetson workload | İlker + Muhammed Ali |
+| Ground link/backend implications | Zeynep + Baran |
 | Power distribution, battery, protection, E-stop and wiring | Electrical/electronics owner — currently TBD |
 | Academic/scope review | Tuna Çakar |
 

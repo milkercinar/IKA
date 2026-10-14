@@ -8,7 +8,7 @@
 - `docker/Dockerfile.jetson`: intentionally non-buildable placeholder until JetPack is finalized.
 - `docker/docker-compose.yml`: `ros`, `sim`, `ai` profiles.
 - `.devcontainer/devcontainer.json`: Oğuzhan/Rover Core entry point using the sim image.
-- `.devcontainer/ai-perception/devcontainer.json`: İlker/Baran generic AI entry point.
+- `.devcontainer/ai-perception/devcontainer.json`: İlker/Muhammed Ali generic AI entry point.
 - `docker/docker-compose.override.example.yml`: optional Compose X11 and NVIDIA local override template.
 
 ## Principles

@@ -7,8 +7,8 @@ Amaç, herkesin kendi alanında hızlı ilerlemesini sağlarken ortak interface 
 | Alan | Varsayılan çalışma klasörü | İnsan sorumlu |
 | --- | --- | --- |
 | Otonomi, ROS2, Gazebo ana entegrasyonu, sürücüler | `workspaces/rover_core/` | Oğuzhan |
-| AI/perception çalışmaları | `workspaces/ai_perception/` | İlker + Baran; görev sahibi her işte yazılır |
-| Ground Station, backend, IoT | `workspaces/ground_station/` | Zeynep |
+| AI/perception çalışmaları | `workspaces/ai_perception/` | İlker + Muhammed Ali; görev sahibi her işte yazılır |
+| Ground Station, backend, IoT | `workspaces/ground_station/` | Zeynep + Baran; görev sahibi her işte yazılır |
 | Mekanik, CAD, mount, üretim ve as-built kaydı | `workspaces/mechanical/` | Ahmet Bağcı (Mechanical Lead); Sümeyye Ahmet'in ekibinde |
 | Akademik inceleme ve geri bildirim | Şimdilik ayrı workspace yok | Tuna Çakar Hoca |
 | Sahibi netleşmemiş işler | `workspaces/_unassigned/` | TBD |

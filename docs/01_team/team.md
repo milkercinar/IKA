@@ -6,8 +6,9 @@
 | --- | --- | --- |
 | Oğuzhan Elmas | Captain; Autonomous Robotics + Embedded/Hardware Integration | ROS 2 core, canonical Gazebo rover, LiDAR, SLAM/mapping, localization, GNSS/RTK, IMU, encoder odometry, sensor fusion, Nav2, obstacle avoidance, vehicle control, hardware bring-up ve saha entegrasyonu |
 | Mustafa İlker Çınar | AI/Perception | Dataset pipeline, detection/segmentation, fine-tuning, Jetson deployment, ONNX/TensorRT; advanced intelligence later |
-| Baran Azabağaoğlu | AI/Perception | İlker ile aynı pipeline ve stable ROS 2 perception outputs; görev sahibi her işte ayrıca yazılır |
-| Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | React/equivalent, FastAPI, MQTT, WebSocket, map/mission, telemetry, camera, AI detections, logs/history; macOS-first workflow |
+| Muhammed Ali Taştan | AI/Perception | İlker ile dataset, detection/segmentation, fine-tuning, deployment/optimization ve stable ROS 2 perception outputs; gerçek görev sahibi her işte ayrıca yazılır |
+| Baran Azabağaoğlu | Ground Station / Backend / IoT / Remote Communication | Zeynep ile frontend/backend, MQTT/WebSocket, map/mission, telemetry, camera, detections, logs/history; Ubuntu/Linux geliştirme yolu |
+| Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | Baran ile aynı Ground Station sınırı; React/equivalent, FastAPI, MQTT, WebSocket, map/mission ve Fake/Gazebo parity; macOS-first workflow |
 | Ahmet Bağcı | Mechanical Lead | Mechanical team formation, selected-hardware packaging, canonical CAD/production drawings, structure/manufacturability, fabrication coordination and as-built revision ownership |
 | Sümeyye | Mechanical Design & Module Integration | Ahmet Bağcı'nın mekanik ekibinde CAD/mount/mesh/production and module-integration work; task ownership is recorded per assignment |
 | Tuna Çakar | Akademik danışman | Teknik/akademik yönlendirme, proje değerlendirmesi, rapor ve sunum geri bildirimi |
@@ -16,7 +17,7 @@ Teknik bölüm bazlı güncel durum ve iş günlükleri [../../workspaces/README
 
 ## Değişiklik Notu
 
-Altay ekipten çıkmıştır. AI/perception tarafında İlker ile birlikte Baran görev alacaktır.
+2026-10-14 rol güncellemesi: Baran AI/Perception'dan Ground Station'a geçerek Zeynep ile ortak sorumlu olmuştur. Muhammed Ali Taştan AI/Perception'a eklenerek İlker ile ortak sorumlu olmuştur. Eski tarihsel worklog kayıtları silinmez; bu tarihten sonraki aktif sahiplik bu tablodur.
 
 ## Açık Roller
 

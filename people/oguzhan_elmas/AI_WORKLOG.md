@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-14 — TEAM-ROLE-REALIGN-011 — Aktif ekip rollerinin yeniden bağlanması
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas; kullanıcı talebiyle repository güncellemesi
+- Kişinin bu görevdeki rolü: owner / project coordinator
+- İstek ve kapsam: Baran Azabağaoğlu'nun Zeynep Çakır ile Ground Station'ı birlikte geliştirmesi; Mustafa İlker Çınar'ın yanına AI/Perception yazılımcısı olarak Muhammed Ali Taştan'ın eklenmesi; Baran'ın kişisel dosyalarının yeni role göre düzenlenmesi, Muhammed Ali için yeni kişisel dosyaların oluşturulması ve bütün AI/onboarding/workspace/runtime bağlantılarının ayrıntılı kurulması.
+- Başlangıç durumu: Canonical dağılım İlker+Baran AI/Perception ve yalnız Zeynep Ground Station idi. Muhammed Ali için registry, profil, kişisel AI günlüğü, runtime profili veya env şablonu yoktu. Baran'ın geçmiş AI/Perception kayıtları gerçek tarihsel kayıtlardı ve korunmalıydı.
+- Ayrıntılı yapılanlar: Aktif rol haritası İlker+Muhammed Ali AI/Perception, Zeynep+Baran Ground Station yapıldı. Muhammed Ali için canonical kişi kimliği, aliases, profil, `_NO_ACTIVITY_RECORDED` başlangıç günlüğü, onboarding/workspace bağı, `ROS_DOMAIN_ID=45`/`GZ_PARTITION=ika_muhammed_ali`/`ROVER_ID=ika-dev-muhammed-ali` runtime tuple'ı ve env şablonu eklendi. Baran'ın profil, onboarding, workspace ve runtime rolü Ground Station'a taşındı. Root AI kuralları, takım belgeleri, PROJECT_STATUS, ADR, hardware/simulation sorumlulukları, Docker/dev ortamı, iki workspace'in README/STATUS/ACTIVE_TASK/CONTRACT_USAGE/WORKLOG kayıtları ve CI validatorları yeni dağılımla hizalandı. Ortak workspace ile kişisel faaliyet günlüğünün farklı amaçları yeniden açıklandı.
+- Değiştirilen/oluşturulan dosyalar: `people/registry.yaml`, `people/README.md`, `people/{baran_azabagaoglu,mustafa_ilker_cinar,zeynep_cakir}/PROFILE.md`, yeni `people/muhammed_ali_tastan/{PROFILE,AI_WORKLOG}.md`; `compatibility/runtime_profiles.yaml`, `compatibility/env/muhammed_ali.env.example`, env/runtime doğrulama belgeleri; `AGENTS.md`, `AI_CONTEXT.md`, `DECISIONS.md`, `PROJECT_STATUS.md`; team/onboarding/software/AI/Ground Station/hardware/simulation belgeleri; `workspaces/{ai_perception,ground_station,_shared}/`; CI ve validatorlar.
+- Kararlar ve contract etkisi: 2026-10-14 tarihli accepted role-reassignment ADR eklendi. Frozen Humble/Jammy/Fortress/CycloneDDS platformu, ROS contract 1.1.1, MQTT schema 1.0.0, topic/frame/message adları ve Fake/Gazebo/Physical parity değişmedi. Muhammed Ali için yalnız yeni izole geliştirme runtime kimliği eklendi.
+- Doğrulama: Repository/schema/ROS/team/person/hardware validatorları, bütün runtime profilleri, Compose yapılandırmaları, shell syntax, Python compile ve `git diff --check` çalıştırıldı; sonuçlar shared status kaydında özetlendi.
+- Çalıştırılmayanlar: Model/dataset eğitimi, UI/backend/broker, Gazebo runtime, ROS graph, Jetson, kamera ve fiziksel donanım testi; görev rol/governance/runtime kimliği kapsamındadır.
+- Git teslimi: `feature/shared-team-role-reassignment`; kayıt hazırlanırken `LOCAL_ONLY_NOT_SHARED`. `main` doğrudan değiştirilmeyecek; yalnız doğrulanmış çalışma `develop`a gönderilecek.
+- Handoff ve bağımlılıklar: İlker+Muhammed Ali aynı AI contract/workspace'i, Zeynep+Baran aynı Ground Station contract/workspace'i kullanır; fakat her iş yalnız gerçek sahibinin kişisel günlüğüne yazılır. Baran'ın 2026-10-14 öncesi AI geçmişi korunur. Muhammed Ali'nin GitHub hesabı/erişimi ve makine kurulumu TBD.
+- Açık riskler ve TBD: Muhammed Ali'nin GitHub kullanıcı adı, repository collaborator erişimi ve geliştirme makinesi özellikleri bilinmiyor. Fiziksel donanım hâlâ yoktur; proje `SIMULATION_ONLY` modundadır.
+- Sonraki adım: İki ekip kendi ilk görevinde insan sahibini, branch'i, kabul kriterini ve contract kullanımını açıkça kaydeder; Muhammed Ali ekip kurulum rehberini uygular.
+
 ## 2026-10-09 15:10 +03 — R1-DESCRIPTION-012 — MVP R1: paletli rover modeli (Xacro + TF)
 
 - Kayıt durumu: COMPLETED

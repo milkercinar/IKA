@@ -48,7 +48,8 @@ Not current core: Drone Dock (future vision), autonomous drone (future), 360/mul
 | --- | --- | --- | --- |
 | Oğuzhan Elmas | Captain; Autonomous Robotics + Embedded/Hardware Integration | `workspaces/rover_core/` | `people/oguzhan_elmas/AI_WORKLOG.md` |
 | Mustafa İlker Çınar | AI / Perception | `workspaces/ai_perception/` | `people/mustafa_ilker_cinar/AI_WORKLOG.md` |
-| Baran Azabağaoğlu | AI / Perception | `workspaces/ai_perception/` | `people/baran_azabagaoglu/AI_WORKLOG.md` |
+| Muhammed Ali Taştan | AI / Perception | `workspaces/ai_perception/` | `people/muhammed_ali_tastan/AI_WORKLOG.md` |
+| Baran Azabağaoğlu | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` | `people/baran_azabagaoglu/AI_WORKLOG.md` |
 | Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` | `people/zeynep_cakir/AI_WORKLOG.md` |
 | Ahmet Bağcı | Mechanical Lead; CAD, fabrication and as-built ownership | `workspaces/mechanical/` | `people/ahmet_bagci/AI_WORKLOG.md` |
 | Sümeyye | Mechanical Design & Module Integration under Ahmet | `workspaces/mechanical/` | `people/sumeyye/AI_WORKLOG.md` |
@@ -119,9 +120,9 @@ Exact MQTT path/QoS/retain/schema mapping is `compatibility/mqtt_contract.yaml`;
 
 Local coordinates (`map`, x/y/z) and global WGS84 (`latitude/longitude/altitude`) are explicitly labeled and never mixed. UI -> backend JSON -> MQTT -> Gateway -> Nav2 action; status/telemetry reverse the path.
 
-## Zeynep / macOS
+## Ground Station — Zeynep + Baran
 
-Daily Ground Station work is native macOS: frontend, FastAPI, MQTT, WebSocket, DB, map and Fake Rover. Full Gazebo GUI/local ROS 2 is not required. Shared Ubuntu/Linux runs ROS 2/Gazebo; Tailscale connects Gateway/API to the Mac. Full ROS/build work uses Tailscale + VS Code Remote SSH into that Linux machine/container. ARM64 Humble `ros-base` container is optional lightweight work, not the main Gazebo path.
+Zeynep and Baran jointly own Ground Station while each task names its actual human owner. Zeynep's daily path is native macOS: frontend, FastAPI, MQTT, WebSocket, DB, map and Fake Rover. Baran uses the same contracts from Ubuntu/Linux and may run backend/Fake Rover or shared Docker tooling. Neither frontend/backend imports ROS; shared Ubuntu/Linux runs ROS 2/Gazebo and exposes only Gateway/API/MQTT. Tailscale connects private Gateway/API/SSH. Zeynep uses Remote SSH when full ROS/build access is needed; ARM64 Humble `ros-base` on Mac remains optional and is not the main Gazebo path.
 
 ## AI Order and Safety
 

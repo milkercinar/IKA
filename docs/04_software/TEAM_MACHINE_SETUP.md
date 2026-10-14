@@ -55,7 +55,7 @@ git pull --ff-only
 ROS/Gazebo/Fake Rover ile çalışan herkes kendi profilini kopyalar; başkasınınkini kullanmaz:
 
 ```bash
-cp compatibility/env/<ilker|baran|zeynep|oguzhan>.env.example .env
+cp compatibility/env/<ilker|muhammed_ali|baran|zeynep|oguzhan>.env.example .env
 bash compatibility/validate_runtime_env.sh .env
 ```
 
@@ -136,7 +136,7 @@ Bir AI oturumu, kullanıcıdan istemesini beklemeden şunları yapar ve sonucu k
 2. Çalışma ağacı temizse `bash scripts/sync_develop.sh` çalıştırır ve `develop` commit ID'sini not eder. Kirliyse branch değiştirmez; önce `git status` ve `ACTIVE_TASK.md` ile durumu kullanıcıya sorar.
 3. `main` veya `develop` üzerindeyse düzenlemeden önce `feature/<alan>-<gorev>` açar.
 4. Teslimde Bölüm 3'ü uygular. `gh` oturumu yoksa PR'ı kullanıcıya bırakır ve gereken komutu verir.
-5. Görevi kapatmadan önce `people/registry.yaml` içindeki gerçek insan sahibinin `people/<person_id>/AI_WORKLOG.md` dosyasına ayrıntılı kayıt ekler. İlker/Baran veya Ahmet/Sümeyye ortak teknik workspace kullansa bile kişi günlüklerini birleştirmez.
+5. Görevi kapatmadan önce `people/registry.yaml` içindeki gerçek insan sahibinin `people/<person_id>/AI_WORKLOG.md` dosyasına ayrıntılı kayıt ekler. İlker/Muhammed Ali, Zeynep/Baran veya Ahmet/Sümeyye ortak teknik workspace kullansa bile kişi günlüklerini birleştirmez.
 6. Aşağıdakini doğrular ve teknik + kişisel worklog'a yazar:
 
    ```bash

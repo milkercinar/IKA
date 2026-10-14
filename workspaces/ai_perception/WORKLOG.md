@@ -1,5 +1,18 @@
 # Worklog - AI / Perception
 
+## 2026-10-14 - Active AI/Perception ownership reassigned to İlker + Muhammed Ali
+
+- İnsan sorumlu: Oğuzhan Elmas; takım/rol koordinasyonu
+- Çalışan: Oğuzhan Elmas; kullanıcı talebiyle repository bağlamı güncellemesi
+- Görev: `TEAM-ROLE-REALIGN-011`
+- Yapılanlar: Mustafa İlker Çınar'ın AI/Perception eş sorumlusu Muhammed Ali Taştan olarak kaydedildi. Muhammed Ali için kişi profili, boş başlangıç faaliyet günlüğü, runtime kimliği (`ROS_DOMAIN_ID=45`, `GZ_PARTITION=ika_muhammed_ali`, `ROVER_ID=ika-dev-muhammed-ali`) ve environment şablonu oluşturuldu; onboarding, workspace, takım tablosu ve validator bağlantıları güncellendi.
+- Tarihçe politikası: Baran'ın bu dosyadaki 2026-10-14 öncesi AI/Perception kayıtları tarihsel kanıt olarak korunur; yeniden adlandırılmaz veya Muhammed Ali'ye aktarılmaz. Bu tarihten sonraki yeni AI/Perception görevleri yalnız gerçek insan sahibinin kişisel günlüğüne yazılır.
+- Contract etkisi: ROS 1.1.1, MQTT 1.0.0, topic/frame/schema adları ve Fake/Gazebo/Physical parity değişmedi.
+- Doğrulama: Kişi registry, onboarding/workspace sahipliği ve Muhammed Ali runtime profili validatorlarla kontrol edildi; model, dataset, Jetson, kamera veya fiziksel donanım testi yapılmadı.
+- Sonuç: DONE; aktif sahipler İlker + Muhammed Ali.
+- Sonraki adım: İlker ve Muhammed Ali görev sahibini açıkça seçerek ilk dataset/detection baseline görevini feature branch'te açar.
+- Handoff: Baran'ın yeni teknik alanı `workspaces/ground_station/`; Muhammed Ali bu workspace'in yeni eş sorumlusudur.
+
 ## 2026-10-09 - AI-ENV-001 laptop AI image pinned and GPU-verified
 
 - İnsan sorumlu: Mustafa İlker Çınar

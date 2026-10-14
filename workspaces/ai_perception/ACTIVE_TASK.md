@@ -3,7 +3,7 @@
 Status: DONE
 
 - Son güncelleme: 2026-10-09
-- Ana sorumlular: İlker + Baran
+- Güncel alan sorumluları: İlker + Muhammed Ali
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip; İlker'in talebi ve onayıyla. Pip pin satırını İlker yazdı; yazım hatası düzeltmesi ve doğrulama ekip.
 - Görev kimliği: AI-ENV-001
@@ -13,5 +13,5 @@ Status: DONE
 - Değişen dosyalar: `docker/Dockerfile.ai`, `docs/04_software/DOCKER_AND_DEVCONTAINER.md`, AI workspace kayıtları, `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
 - Mevcut kontrol noktası: Tamamlandı; ayrıntı `WORKLOG.md`.
 - Son doğrulama: İlker'in laptop'ında (host Ubuntu 24.04.4, driver 595.99.02) `ika-dev-ai` container içinde torch CUDA, cv2, cv_bridge, vision_msgs, onnx/onnxruntime import ve CUDA matmul geçti.
-- Sonraki adım: İlker `feature/ai-env-pin`'i push edip `develop`'a PR açar; merge sonrası branch silinir ve `dataset_v0.1` görevi açılır.
+- Sonraki adım: Bu geçmiş görev tamamlandı. Yeni `dataset_v0.1` görevi İlker veya Muhammed Ali gerçek sahibiyle ayrı açılır; Baran Ground Station workspace'ini kullanır.
 - Çakışma kontrolü: Diğer `ACTIVE_TASK.md` kayıtları IDLE/DONE; `docker/Dockerfile.ai` başka aktif görevde sahiplenilmemiş.

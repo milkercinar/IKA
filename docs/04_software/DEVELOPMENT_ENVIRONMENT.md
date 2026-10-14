@@ -20,18 +20,18 @@ On Ubuntu 24.04.4 install Docker, VS Code and Dev Containers; clone the reposito
 
 Git integration/release rules are canonical in [GIT_WORKFLOW.md](GIT_WORKFLOW.md): normal completed work must reach `origin/develop`; only an accepted release is promoted from `develop` to `main`.
 
-## Zeynep / macOS Workflow
+## Ground Station Workflow — Zeynep/macOS + Baran/Linux
 
 Run React/equivalent frontend, FastAPI backend, MQTT/WebSocket, DB/map and Fake Rover natively on macOS. Do not require Gazebo GUI or a full local ROS install.
 
-Zeynep starts with `cp compatibility/env/zeynep.env.example .env` and validates it with `bash compatibility/validate_runtime_env.sh .env`. ROS identity fields remain reserved for remote/integration isolation even when the native Ground Station process does not consume DDS.
+Zeynep starts with `cp compatibility/env/zeynep.env.example .env`; Baran uses `compatibility/env/baran.env.example`. Each validates it with `bash compatibility/validate_runtime_env.sh .env`. ROS identity fields remain reserved for remote/integration isolation even when a native Ground Station process does not consume DDS. Zeynep and Baran use one shared MQTT/API/schema architecture, not person-specific protocol forks.
 
 Integration:
 
 ```text
 Ubuntu machine: ROS 2/Gazebo -> Rover Gateway
 Private Tailscale: MQTT/API/WebSocket/SSH
-Zeynep Mac: Ground Station
+Zeynep Mac / Baran Linux: shared Ground Station
 ```
 
 Full build/ROS access uses Tailscale + VS Code Remote SSH into the Ubuntu machine/container. An arm64 Humble `ros-base` container is allowed for lightweight tests, but it is not the primary Gazebo workflow.

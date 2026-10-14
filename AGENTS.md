@@ -41,13 +41,13 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 ## Roller
 
 - Oğuzhan Elmas: captain; Rover Core, simulation, hardware/embedded integration.
-- Mustafa İlker Çınar ve Baran Azabağaoğlu: AI/Perception.
-- Zeynep Çakır: Ground Station/backend/IoT/remote communication.
+- Mustafa İlker Çınar ve Muhammed Ali Taştan: AI/Perception ortak sorumluları.
+- Zeynep Çakır ve Baran Azabağaoğlu: Ground Station/backend/IoT/remote communication ortak sorumluları.
 - Ahmet Bağcı: Mechanical Lead; mekanik ekip, canonical CAD, üretim ve as-built revision sahibi.
 - Sümeyye: Ahmet Bağcı'nın mekanik ekibinde design/module integration görevleri.
 - Tuna Çakar: advisor.
 
-Rol başlangıç dosyaları `docs/01_team/` altındadır. İlker/Baran işlerinde gerçek görev sahibi yazılır.
+Rol başlangıç dosyaları `docs/01_team/` altındadır. İlker/Muhammed Ali AI işlerinde ve Zeynep/Baran Ground Station işlerinde gerçek görev sahibi yazılır; ortak rol diye iki kişiye otomatik kayıt atılmaz.
 Ahmet/Sümeyye `workspaces/mechanical/` kullanır. Advisor ayrı workspace kullanmaz ve review kayıtlarını `_shared` üzerinden koordine eder.
 Her insanın AI tarafından yapılan iş geçmişi `people/<person_id>/AI_WORKLOG.md` içinde ayrıdır; ortak workspace kaydı kişisel kaydın yerine geçmez.
 

@@ -34,7 +34,7 @@ jobs:
       - name: Validate every registered runtime profile
         shell: bash
         run: |
-          for profile in oguzhan ilker baran zeynep integration; do
+          for profile in oguzhan ilker muhammed_ali baran zeynep integration; do
             bash compatibility/validate_runtime_env.sh "compatibility/env/${profile}.env.example"
           done
       - name: Resolve base and X11 Compose configurations

@@ -34,14 +34,22 @@ people:
     ai_worklog: people/mustafa_ilker_cinar/AI_WORKLOG.md
     technical_workspaces: [workspaces/ai_perception]
     onboarding: docs/01_team/ONBOARDING_AI_PERCEPTION.md
+  muhammed_ali_tastan:
+    display_name: Muhammed Ali Taştan
+    aliases: [muhammed, "muhammed ali", "muhammed ali taştan", "muhammed ali tastan"]
+    role: ai_perception
+    profile: people/muhammed_ali_tastan/PROFILE.md
+    ai_worklog: people/muhammed_ali_tastan/AI_WORKLOG.md
+    technical_workspaces: [workspaces/ai_perception]
+    onboarding: docs/01_team/ONBOARDING_AI_PERCEPTION.md
   baran_azabagaoglu:
     display_name: Baran Azabağaoğlu
     aliases: [baran, "baran azabağaoğlu", "baran azabagaoglu"]
-    role: ai_perception
+    role: ground_station
     profile: people/baran_azabagaoglu/PROFILE.md
     ai_worklog: people/baran_azabagaoglu/AI_WORKLOG.md
-    technical_workspaces: [workspaces/ai_perception]
-    onboarding: docs/01_team/ONBOARDING_AI_PERCEPTION.md
+    technical_workspaces: [workspaces/ground_station]
+    onboarding: docs/01_team/ONBOARDING_ZEYNEP.md
   zeynep_cakir:
     display_name: Zeynep Çakır
     aliases: [zeynep, "zeynep çakır", "zeynep cakir"]

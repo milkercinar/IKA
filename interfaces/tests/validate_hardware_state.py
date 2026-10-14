@@ -70,6 +70,7 @@ def main() -> None:
         "docs/01_team/ONBOARDING_MECHANICAL.md",
         "docs/01_team/ONBOARDING_ADVISOR.md",
         "people/mustafa_ilker_cinar/PROFILE.md",
+        "people/muhammed_ali_tastan/PROFILE.md",
         "people/baran_azabagaoglu/PROFILE.md",
         "workspaces/ai_perception/CONTRACT_USAGE.md",
         "workspaces/rover_core/CONTRACT_USAGE.md",

@@ -44,15 +44,15 @@ Bir aşama tamamen bitmeden sonraki aşamaya prototip başlanabilir; ancak tamam
 - Gateway'in ROS2 tarafı ve donanıma geçiş adaptör sınırları.
 - Otonomi ve araç davranışı test senaryoları.
 
-### AI / Perception - İlker ve Baran
+### AI / Perception - İlker ve Muhammed Ali
 
 - Sanal kamera ve kayıtlı görüntüyle inference pipeline.
 - Detection/segmentation output and stable Interface v1 adapter; other AI tasks are optional after a scoped hypothesis.
 - Dataset/model/config versiyon kaydı.
 - Jetson'a geçmeden önce masaüstü doğrulama; daha sonra ONNX/TensorRT ölçümü.
-- İlker ile Baran arasındaki kesin alt görev paylaşımı `TBD` kalmalı; her işte gerçek görev sahibi `ai_perception/ACTIVE_TASK.md` içinde açıkça belirlenmelidir.
+- İlker ile Muhammed Ali arasındaki kesin alt görev paylaşımı `TBD` kalmalı; her işte gerçek görev sahibi `ai_perception/ACTIVE_TASK.md` içinde açıkça belirlenmelidir.
 
-### Ground Station - Zeynep
+### Ground Station - Zeynep ve Baran
 
 - Fake rover servisi ve interface örneklerinden Ground Station geliştirme.
 - Harita, waypoint, görev, telemetri, sistem durumu, AI event, log ve görev geçmişi.
