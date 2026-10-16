@@ -11,8 +11,8 @@
 - Contract etkisi: ROS `1.2.0`; MQTT registry `1.1.0`; payload schema `1.0.0`. Yeni `SurveyArea`, detector/anomaly/survey/hazard messages ve dört Gateway topic/schema familyası eklendi; mevcut command safety chain değişmedi.
 - Doğrulama: 13 valid + 4 expected-invalid schema; 27 JSON/19 YAML/11 XML; 215 local link/213 active Markdown; ROS/team/person/hardware validators; five runtime profiles; Compose base/override; shell syntax; 15 Python source syntax; diff check. Humble target container'da `rover_interfaces` + `rover_description` build ve 15/15 description tests passed.
 - Çalıştırılmayanlar: Canonical survey runtime, detector plugin/adapter, 3B SLAM, coverage/keep-out/replan, broker/backend/UI, Jetson, CAD, electrical/EMI, physical detector/rover and real-field tests.
-- Sonuç: Architecture/contracts ready for delivery on `feature/shared-team-electrical-realignment`; Git commit/remote integration pending at this record point. `main` release-only kalır.
-- Sonraki adım: Feature push + green CI + `origin/develop` integration; ardından R2/R3 ve rol bazlı feature taskları.
+- Sonuç: Architecture/contracts implementation commit `69d418a`; `feature/shared-team-electrical-realignment` ve `origin/develop` üzerinde shared. `main` release-only bırakıldı.
+- Sonraki adım: Ayrı görevlerde Oğuzhan R2/R3, Zeynep Fake survey provider ve İlker/Baran anomaly evidence baseline; physical-role work hardware gate'i bekler.
 
 ## 2026-10-16 - Active roles corrected and Electrical/Electronics owner assigned
 

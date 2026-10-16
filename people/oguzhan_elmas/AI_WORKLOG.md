@@ -6,7 +6,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 ## 2026-10-16 — MINE-SURVEY-ARCH-013 — Mine-aware survey ve core 3B mapping ortak mimarisi
 
-- Kayıt durumu: COMPLETED_PENDING_REMOTE_DELIVERY
+- Kayıt durumu: COMPLETED
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas; kullanıcı talebiyle repository architecture/contract güncellemesi
 - Kişinin bu görevdeki rolü: owner / project coordinator / Rover Core integration owner
@@ -17,10 +17,10 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: ROS `1.2.0`; MQTT registry `1.1.0`; payload schemas `1.0.0`; Architecture Freeze platform unchanged. Existing `/cmd_vel` authority chain remains. New canonical names cannot be changed without ADR. No hardware is selected, ordered, present or calibrated.
 - Doğrulama: `validate_examples` 13 valid + 4 expected-invalid; repository 27 JSON/19 YAML/11 XML and 215 links/213 active Markdown; ROS contract 1.2.0/MQTT registry 1.1.0; team/person/hardware validators; five runtime profiles; Compose base/override; all shell syntax; 15 Python files compiled in-memory; `git diff --check`. Target Jammy/Humble sim container built `rover_interfaces` + `rover_description`; description tests 15/15 passed. İlk `compileall` denemesi source hatası değil read-only `__pycache__` yazma engeliyle başarısız olduğu için bytecode üretmeyen syntax check ile tekrarlandı ve geçti.
 - Çalıştırılmayanlar: R2 world/spawn/clock, synthetic detector plugin, 3B SLAM/traversability, coverage/hazard/replan runtime, broker/Gateway/backend/UI, Jetson, CAD/fabrication, electrical/EMI/bench, physical rover/detector ve gerçek tehlikeli saha testi. Bu görev bunların implementation'ı değildir.
-- Git teslimi: `feature/shared-team-electrical-realignment`; feature commit ve `origin/develop` integrated commit teslim adımında kaydedilecek. `main` değiştirilmeyecek.
+- Git teslimi: `feature/shared-team-electrical-realignment`; architecture/contracts implementation commit `69d418a` feature branch'e push edildi ve aynı commit `origin/develop`a fast-forward entegre edildi. Bu kapanış kaydı takip commit'iyle aynı iki branche gönderilir. `main` değiştirilmedi.
 - Handoff ve bağımlılıklar: Oğuzhan R2/R3 sonra R6/R13/R14; İlker+Baran gerçek görev sahibi belirtilerek ground-anomaly evidence baseline; Zeynep schema-valid Fake Rover + survey UI/backend; Nisa future detector electrical/EMI review; Ahmet+Sümeyye accepted hardware evidence sonrası mount/CAD; Tuna academic/safety review. Her rol kendi `CONTRACT_USAGE.md` ve kişisel AI log döngüsünü kullanır.
 - Açık riskler ve TBD: Exact detector/head count/protocol/swath/height/calibration/soil/EMI, LiDAR/compute ve 3B mapper, map transport, mission dimensions/speed/runtime, electrical values, CAD, JetPack, dates and GitHub access remain TBD. Real suspected field work is outside independent student testing and requires competent authority plus separate approved SOP.
-- Sonraki adım: Feature branch'i push et; `validate` yeşil olduğunda `origin/develop`a entegre et; sonra Oğuzhan current MVP R2'yi ayrı feature taskında uygulasın.
+- Sonraki adım: Oğuzhan current MVP R2'yi ayrı `feature/simulation-*` taskında açıp canonical Fortress world + rover spawn + tek ilerleyen `/clock` kabulünü uygulasın.
 
 ## 2026-10-16 — TEAM-ROLE-ELECTRICAL-012 — Aktif ekip rollerinin düzeltilmesi ve Nisa electrical sahipliği
 
