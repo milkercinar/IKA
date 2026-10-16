@@ -23,12 +23,12 @@ All H0–DT2/P1 rows below are future gates. They are not active/completed hardw
 | Gate | Required output | Owner/status |
 | --- | --- | --- |
 | H0 requirements | Mission, terrain, payload, runtime, dimensions, budget/term constraints | Future: Oğuzhan activates/coordinates; numeric targets TBD |
-| H1-H2 candidates/review | Exact model evidence and cross-discipline assessment | Rover Core + Mechanical + AI/GCS; electrical review TBD |
+| H1-H2 candidates/review | Exact model evidence and cross-discipline assessment | Rover Core + Mechanical + AI/GCS + Nisa electrical review |
 | H3 BOM freeze | Accepted manufacturer/part-number revision | Project decision |
 | H4 CAD handoff | Datasheets/CAD/keep-outs delivered to Ahmet | Oğuzhan -> Ahmet |
 | M1 canonical CAD | Native CAD, STEP/drawings, mass/mount evidence | Ahmet lead; Sümeyye/team |
 | DT1 digital twin | Xacro/URDF, collision/inertia and plugins/adapters | Oğuzhan/Rover Core |
-| P1 fabrication | Manufactured assembly and as-built deviations | Ahmet/team; electrical owner for power safety |
+| P1 fabrication | Manufactured assembly and as-built deviations | Ahmet/team; Nisa for power/electrical safety |
 | DT2 correlation | Sim-vs-measured experiments and updated model | Shared integration |
 
 Calendar dates remain TBD until the school interim/final deadlines are recorded; AI must not invent them.

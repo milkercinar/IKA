@@ -1,8 +1,30 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-16 - Current Team Role Map and Electrical/Electronics Ownership
+
+Status: Accepted; supersedes the active-role parts of the 2026-10-14 reassignment
+
+Context:
+- Muhammed Ali Taştan is no longer in the project.
+- Baran Azabağaoğlu and Mustafa İlker Çınar will own AI/Perception together.
+- Zeynep Çakır will own Ground Station alone.
+- Nisa Koyak joined as the Electrical/Electronics owner.
+
+Decision:
+- Remove Muhammed Ali from the active person registry, runtime profiles, onboarding, validators and current plans. Historical Git/worklog records remain evidence of the superseded 2026-10-14 state and must not be used as current ownership.
+- Active AI/Perception owners are İlker + Baran in `workspaces/ai_perception/`.
+- Active Ground Station owner is Zeynep in `workspaces/ground_station/`.
+- Nisa receives person ID `nisa_koyak`, a separate personal AI log and `workspaces/electrical_electronics/` ownership.
+- Nisa's appointment closes the owner gap only. No physical hardware or exact electrical value is selected/frozen; current mode remains `SIMULATION_ONLY`.
+
+Consequences:
+- AI/Ground Station onboarding and workspace mappings return to İlker+Baran and Zeynep-only respectively.
+- Electrical requirements, schematics, power/safety review and future bench acceptance now have a named owner; exact decisions still wait for accepted hardware evidence.
+- ROS 1.1.1, MQTT 1.0.0, TF/topic/schema contracts and Fake/Gazebo/Physical parity do not change.
+
 ## 2026-10-14 - AI/Perception and Ground Station Team Reassignment
 
-Status: Accepted
+Status: Superseded on 2026-10-16; retained as historical record only
 
 Context:
 - Baran Azabağaoğlu will develop the Ground Station together with Zeynep Çakır.
@@ -66,7 +88,7 @@ Consequences:
 Status: Accepted
 
 Context:
-- Technical workspace logs show what changed in a subsystem, but shared roles such as İlker + Muhammed Ali, Zeynep + Baran or Ahmet + Sümeyye cannot answer reliably which work was performed for which individual.
+- Technical workspace logs show what changed in a subsystem, but shared roles such as İlker + Baran or Ahmet + Sümeyye cannot answer reliably which work was performed for which individual.
 - The team uses multiple AI products and needs the same durable memory behavior regardless of AI tools or another assistant.
 
 Decision:
@@ -337,22 +359,22 @@ Consequences:
 
 ## 2026-09-28 - Workspaces Teknik Bölümlere Göre Ayrılacak
 
-Status: Superseded in role assignment by 2026-10-14 team reassignment and in part by 2026-10-07 mechanical workspace decision; software-area structure remains accepted.
+Status: Superseded in role assignment by 2026-10-16 team reassignment and in part by 2026-10-07 mechanical workspace decision; software-area structure remains accepted.
 
 Context:
 - Kişi başına klasör yaklaşımı, aynı teknik bölümde birlikte çalışan İlker ve Baran için gereksiz ayrım oluşturuyordu.
 - Çalışma yapısının organizasyon şemasından çok sistem mimarisini yansıtması isteniyor.
 
 Decision:
-- Aktif çalışma klasörleri `rover_core`, `ai_perception` ve `ground_station` olacak.
-- Historical assignment at decision time: Oğuzhan `rover_core`, İlker + Baran `ai_perception`, Zeynep `ground_station`. Active assignment is now İlker + Muhammed Ali in AI/Perception and Zeynep + Baran in Ground Station per 2026-10-14 decision.
+- Aktif çalışma klasörleri `rover_core`, `ai_perception`, `ground_station`, `mechanical` ve `electrical_electronics` olacak.
+- Historical assignment at decision time: Oğuzhan `rover_core`, İlker + Baran `ai_perception`, Zeynep `ground_station`. The same software ownership is active again as of 2026-10-16; Nisa additionally owns `electrical_electronics`.
 - `_shared` ve `_unassigned` koordinasyon alanları korunacak.
 - Bu kaydın ilk halinde Sümeyye ve Tuna Çakar Hoca için ayrı workspace öngörülmemişti. 2026-10-07 kararıyla Ahmet Bağcı liderliğindeki mekanik alan için `workspaces/mechanical/` açılmış ve Sümeyye bu ekibe bağlanmıştır; advisor ayrı implementation workspace kullanmaz.
 - Gazebo/ROS2 runtime profilleri eşzamanlı oturum izolasyonu için gerektiğinde kişi bazında kalabilir.
 
 Consequences:
 - Teknik alanın durumu tek yerde izlenecek.
-- Current shared technical logs: İlker + Muhammed Ali use AI/Perception; Zeynep + Baran use Ground Station. Every task still names the real human owner and personal AI logs remain separate.
+- Current shared technical logs: İlker + Baran use AI/Perception; Zeynep uses Ground Station; Nisa uses Electrical/Electronics. Every task still names the real human owner and personal AI logs remain separate.
 - Önceki kişi bazlı workspace kararı bu kararla değiştirilmiştir; mekanik alanla ilgili kısmı 2026-10-07 kararı tarafından ayrıca değiştirilmiştir.
 
 ## 2026-09-28 - Kişi Bazlı Çalışma Alanları ve Zorunlu AI Günlüğü

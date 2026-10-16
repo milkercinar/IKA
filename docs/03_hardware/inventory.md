@@ -10,7 +10,7 @@ There is no project-owned/received hardware and no accepted exact BOM. This tabl
 | --- | --- | --- |
 | Tracked rover chassis | Not present / requirement only | Future phase; no active selection or receipt claim |
 | Motors, encoders and motor drivers | Not present / requirement only | Future phase; exact requirements/models TBD |
-| Battery, BMS and power conversion | Not present / requirement only | Future electrical owner and safety review required before freeze |
+| Battery, BMS and power conversion | Not present / requirement only | Nisa Koyak electrical/safety review required before freeze |
 | Embedded compute / Jetson | Not present / requirement only | Exact future board and JetPack stack TBD |
 | One 4D/3D LiDAR | Not present / requirement only | Exact future model and all physical properties TBD |
 | IMU | Not present / requirement only | Future model/integration TBD |

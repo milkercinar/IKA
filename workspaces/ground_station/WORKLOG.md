@@ -1,5 +1,16 @@
 # Worklog - Ground Station
 
+## 2026-10-16 - Active ownership corrected to Zeynep only
+
+- İnsan sorumlu: Oğuzhan Elmas; takım/rol koordinasyonu
+- Çalışan: Oğuzhan Elmas; kullanıcı talebiyle repository bağlamı güncellemesi
+- Görev: `TEAM-ROLE-ELECTRICAL-012`
+- Yapılanlar: Baran Ground Station aktif sahipliğinden çıkarılıp AI/Perception'a döndü. Zeynep Ground Station / Backend / IoT / Remote Communication alanının tek sahibi olarak registry, profile, onboarding, workspace ve validators içinde kaydedildi.
+- Tarihçe politikası: Aşağıdaki 2026-10-14 kayıt tarihsel kanıttır; güncel sahiplik için bu kayıt ve 2026-10-16 ADR esas alınır.
+- Contract etkisi: Gateway/MQTT/API contract'ı ve Fake/Gazebo/future Physical parity değişmedi.
+- Sonuç: Aktif sahip Zeynep; Ground Station implementation yapılmadı.
+- Sonraki adım: Backend + Fake Rover görevi Zeynep sahibiyle açılır.
+
 ## 2026-10-14 - Active Ground Station ownership expanded to Zeynep + Baran
 
 - İnsan sorumlu: Oğuzhan Elmas; takım/rol koordinasyonu

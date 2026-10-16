@@ -40,7 +40,7 @@
 - İstenen eylem: No action in the current simulation-only period. After Oğuzhan explicitly activates the future hardware phase, freeze exact BOM after cross-review, hand component evidence to Ahmet, then receive canonical CAD/mesh/production package.
 - Doğrulama: Documentation and structured config parse passed; no hardware/CAD/fabrication exists
 - Kabul ölçütü: Exact accepted BOM and per-component input package recorded; Ahmet opens mechanical task and acknowledges revision
-- Sonraki adım: Continue simulation. Wait for Oğuzhan's explicit hardware-state change; only then open H0/candidate work. Electrical owner must review power/safety before any future H3 freeze.
+- Sonraki adım: Continue simulation. Wait for Oğuzhan's explicit hardware-state change; only then open H0/candidate work. Nisa Koyak must review power/safety/electrical interfaces before any future H3 freeze.
 
 ## Kapanan Teslimler
 

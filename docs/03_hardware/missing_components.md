@@ -6,7 +6,7 @@ This is a future requirements-gap list, not an inventory, shopping list already 
 | --- | --- | --- |
 | Tracked chassis / track system | High | Model and geometry TBD |
 | Motors + encoders + motor drivers | High | Model, sizing, protocol and limits TBD |
-| Battery + BMS + DC-DC + E-stop chain | High | Electrical owner/safety review and models TBD |
+| Battery + BMS + DC-DC + E-stop chain | High | Nisa Koyak safety review required; models/values TBD |
 | Embedded compute / Jetson | High | Board and JetPack compatibility TBD |
 | Exact 4D/3D LiDAR model | High | Model and procurement TBD |
 | GNSS/RTK | High | Model TBD |

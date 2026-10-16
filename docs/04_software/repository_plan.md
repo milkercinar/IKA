@@ -11,6 +11,7 @@ Use a monorepo while interfaces and integration are evolving. Canonical product 
 - `feature/ground-station-*`
 - `feature/simulation-*`
 - `feature/mechanical-*`
+- `feature/electrical-*`
 
 No new direct feature development on `main`. The repository's historical baseline commits already exist on `main`; they are preserved rather than rewritten. Create/adopt `develop` as the integration branch when the team starts concurrent feature work, and merge reviewed/tested slices into `main`. Contract changes require ADR, cross-team review and synchronized docs/config/examples/tests. Binary datasets, bags, CAD binaries/meshes and weights follow a separate reviewed storage policy and are not committed casually.
 

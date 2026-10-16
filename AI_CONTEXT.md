@@ -48,9 +48,9 @@ Not current core: Drone Dock (future vision), autonomous drone (future), 360/mul
 | --- | --- | --- | --- |
 | Oğuzhan Elmas | Captain; Autonomous Robotics + Embedded/Hardware Integration | `workspaces/rover_core/` | `people/oguzhan_elmas/AI_WORKLOG.md` |
 | Mustafa İlker Çınar | AI / Perception | `workspaces/ai_perception/` | `people/mustafa_ilker_cinar/AI_WORKLOG.md` |
-| Muhammed Ali Taştan | AI / Perception | `workspaces/ai_perception/` | `people/muhammed_ali_tastan/AI_WORKLOG.md` |
-| Baran Azabağaoğlu | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` | `people/baran_azabagaoglu/AI_WORKLOG.md` |
+| Baran Azabağaoğlu | AI / Perception | `workspaces/ai_perception/` | `people/baran_azabagaoglu/AI_WORKLOG.md` |
 | Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` | `people/zeynep_cakir/AI_WORKLOG.md` |
+| Nisa Koyak | Elektrik / Elektronik | `workspaces/electrical_electronics/` | `people/nisa_koyak/AI_WORKLOG.md` |
 | Ahmet Bağcı | Mechanical Lead; CAD, fabrication and as-built ownership | `workspaces/mechanical/` | `people/ahmet_bagci/AI_WORKLOG.md` |
 | Sümeyye | Mechanical Design & Module Integration under Ahmet | `workspaces/mechanical/` | `people/sumeyye/AI_WORKLOG.md` |
 | Tuna Çakar | Advisor | review / `workspaces/_shared/` | `people/tuna_cakar/AI_WORKLOG.md` |
@@ -68,7 +68,7 @@ The following is a **future transition sequence**, not completed or currently av
 5. Mechanical fabrication and software/simulation proceed in parallel after BOM freeze, exchanging revisioned handoffs.
 6. Received/as-built measurements update BOM, CAD and the digital twin; CAD appearance alone is never claimed as real behavior.
 
-Electrical/electronics owner is currently unassigned and will be recruited. Battery, BMS, fuse, wire, E-stop and power selections cannot be safety-frozen before that review.
+Electrical/electronics owner is Nisa Koyak. Her assignment closes the ownership gap but does not select any hardware or value. Battery, BMS, fuse, wire, connector, E-stop and power decisions remain `TBD` until accepted component evidence and Nisa's review exist.
 
 ## Canonical Package Boundaries
 
@@ -120,9 +120,9 @@ Exact MQTT path/QoS/retain/schema mapping is `compatibility/mqtt_contract.yaml`;
 
 Local coordinates (`map`, x/y/z) and global WGS84 (`latitude/longitude/altitude`) are explicitly labeled and never mixed. UI -> backend JSON -> MQTT -> Gateway -> Nav2 action; status/telemetry reverse the path.
 
-## Ground Station — Zeynep + Baran
+## Ground Station — Zeynep
 
-Zeynep and Baran jointly own Ground Station while each task names its actual human owner. Zeynep's daily path is native macOS: frontend, FastAPI, MQTT, WebSocket, DB, map and Fake Rover. Baran uses the same contracts from Ubuntu/Linux and may run backend/Fake Rover or shared Docker tooling. Neither frontend/backend imports ROS; shared Ubuntu/Linux runs ROS 2/Gazebo and exposes only Gateway/API/MQTT. Tailscale connects private Gateway/API/SSH. Zeynep uses Remote SSH when full ROS/build access is needed; ARM64 Humble `ros-base` on Mac remains optional and is not the main Gazebo path.
+Zeynep is the sole Ground Station owner. Her daily path is native macOS: frontend, FastAPI, MQTT, WebSocket, DB, map and Fake Rover. Frontend/backend does not import ROS; shared Ubuntu/Linux runs ROS 2/Gazebo and exposes only Gateway/API/MQTT. Tailscale connects private Gateway/API/SSH. Zeynep uses Remote SSH when full ROS/build access is needed; ARM64 Humble `ros-base` on Mac remains optional and is not the main Gazebo path.
 
 ## AI Order and Safety
 
@@ -151,4 +151,4 @@ Canonical docs:
 
 ## Current TBDs
 
-All physical hardware models and ownership/receipt state; mission size/load/runtime targets; motor driver/encoder protocol; JetPack release; camera intrinsics/extrinsics; scan projection and optional 3D-map stack; DB/map/video choices; network broker/auth deployment; electrical owner and safety values; budget/suppliers/lead times. Mark TBD—never invent.
+All physical hardware models and receipt state; mission size/load/runtime targets; motor driver/encoder protocol; JetPack release; camera intrinsics/extrinsics; scan projection and optional 3D-map stack; DB/map/video choices; network broker/auth deployment; exact electrical/safety values; budget/suppliers/lead times. Electrical owner is Nisa; values remain TBD—never invent.

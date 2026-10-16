@@ -2,7 +2,7 @@
 
 Status: BLOCKED_UNTIL_PHYSICAL_HARDWARE_AND_ELECTRICAL_OWNER
 
-2026-10-07 itibarıyla fiziksel rover donanımı yoktur ve elektrik/elektronik sorumlusu atanmamıştır. Aşağıdaki sıra gelecekteki kabul akışıdır; şu anda yapılmış veya çalıştırılabilir testler değildir.
+2026-10-16 itibarıyla fiziksel rover donanımı yoktur. Elektrik/Elektronik sorumlusu Nisa Koyak'tır; aşağıdaki sıra gelecekteki kabul akışıdır ve şu anda yapılmış veya çalıştırılabilir testler değildir.
 
 ## Güvenlik Önceliği
 

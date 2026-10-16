@@ -43,7 +43,7 @@ Accepted BOM H3
       |
       +-> AI/GCS: selected camera/compute/network constraints -> adapters and tests
       |
-      +-> Electrical owner: power/safety design (owner currently TBD)
+      +-> Nisa Koyak: power/safety and electrical-interface design review
 ```
 
 The streams reunite at revisioned reviews. A BOM change invalidates affected CAD, Xacro, simulation parameters and tests until impact is resolved.

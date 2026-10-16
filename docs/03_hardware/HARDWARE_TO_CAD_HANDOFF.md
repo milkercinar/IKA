@@ -4,7 +4,7 @@ Owner of mechanical output: Ahmet Bağcı, Mechanical Lead. Sümeyye and future 
 
 ## Input Package to Mechanical
 
-This is a future gated handoff; it has not happened. There is currently no physical hardware, accepted exact BOM or production-ready input package. After Oğuzhan explicitly activates the hardware phase and a BOM is frozen, Oğuzhan coordinates the revision containing exact selected parts. For every future physical component, the handoff includes approved datasheet, STEP/native CAD when legally available, mounting drawing, keep-out/cable/thermal constraints, antenna/FOV constraints and service needs. Electrical power/safety fields require the future electrical owner.
+This is a future gated handoff; it has not happened. There is currently no physical hardware, accepted exact BOM or production-ready input package. After Oğuzhan explicitly activates the hardware phase and a BOM is frozen, Oğuzhan coordinates the revision containing exact selected parts. For every future physical component, the handoff includes approved datasheet, STEP/native CAD when legally available, mounting drawing, keep-out/cable/thermal constraints, antenna/FOV constraints and service needs. Electrical power/safety fields require Nisa Koyak's review.
 
 No canonical rover assembly is frozen from a product photo, approximate marketplace listing or AI-generated dimension.
 

@@ -2,16 +2,18 @@
 
 ## Atama Bekleyen Teslimler
 
+Elektrik/elektronik için açık owner handoff'u kalmamıştır.
+
 ### 2026-10-07 - Elektrik/Elektronik Sorumlusu Ataması
 
-- Status: NEEDS_OWNER
+- Status: CLOSED_ASSIGNED
 - Görev: Güç mimarisi, batarya/BMS, DC-DC, sigorta, E-stop, EMI, kablolama, connector ve motor/sensör elektrik arayüzlerini sahiplenmek
 - Önerilen alan: Atama sonrası bağımsız electronics workspace veya açık kararla Rover Core/Mechanical sınırında yeni alan
-- Atayan kişi/karar: Proje kaptanı; aday TBD
-- Kabul eden kişi: TBD
+- Atayan kişi/karar: Oğuzhan Elmas; 2026-10-16 takım kararı
+- Kabul eden kişi: Nisa Koyak
 - İlgili dosya/interface: `docs/03_hardware/power_architecture.md`, `docs/16_safety/battery_electrical_safety.md`, `config/hardware/bom.yaml`, `compatibility/hardware_interfaces.yaml`
 - Mevcut durum: Fiziksel donanım yok; yalnızca güvenlik ve seçim kapıları tanımlı
-- Sonraki adım: Sorumlu atandığında H2 cross-review'e katılmasını ve H3 BOM freeze için onayını kaydetmek
+- Sonraki adım: Teknik işler `workspaces/electrical_electronics/` ve `people/nisa_koyak/AI_WORKLOG.md` altında yürütülür; exact review hardware evidence bekler.
 
 ## Kayıt Şablonu
 
@@ -26,4 +28,4 @@
 
 ## Kapanan Atamalar
 
-Henüz kayıt yok.
+- 2026-10-16: Elektrik/Elektronik sorumluluğu Nisa Koyak'a atandı; bağımsız workspace açıldı.

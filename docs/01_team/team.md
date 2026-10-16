@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | Oğuzhan Elmas | Captain; Autonomous Robotics + Embedded/Hardware Integration | ROS 2 core, canonical Gazebo rover, LiDAR, SLAM/mapping, localization, GNSS/RTK, IMU, encoder odometry, sensor fusion, Nav2, obstacle avoidance, vehicle control, hardware bring-up ve saha entegrasyonu |
 | Mustafa İlker Çınar | AI/Perception | Dataset pipeline, detection/segmentation, fine-tuning, Jetson deployment, ONNX/TensorRT; advanced intelligence later |
-| Muhammed Ali Taştan | AI/Perception | İlker ile dataset, detection/segmentation, fine-tuning, deployment/optimization ve stable ROS 2 perception outputs; gerçek görev sahibi her işte ayrıca yazılır |
-| Baran Azabağaoğlu | Ground Station / Backend / IoT / Remote Communication | Zeynep ile frontend/backend, MQTT/WebSocket, map/mission, telemetry, camera, detections, logs/history; Ubuntu/Linux geliştirme yolu |
-| Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | Baran ile aynı Ground Station sınırı; React/equivalent, FastAPI, MQTT, WebSocket, map/mission ve Fake/Gazebo parity; macOS-first workflow |
+| Baran Azabağaoğlu | AI/Perception | İlker ile dataset, detection/segmentation, fine-tuning, deployment/optimization ve stable ROS 2 perception outputs; gerçek görev sahibi her işte ayrıca yazılır |
+| Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | Tek sorumlu; React/equivalent, FastAPI, MQTT, WebSocket, map/mission, telemetry, camera, detections, logs/history ve Fake/Gazebo parity; macOS-first workflow |
+| Nisa Koyak | Elektrik / Elektronik Sorumlusu | Güç mimarisi, batarya/BMS/DC-DC, protection, physical E-stop, wiring/connectors, grounding/EMI, schematics, harness ve electrical acceptance planning |
 | Ahmet Bağcı | Mechanical Lead | Mechanical team formation, selected-hardware packaging, canonical CAD/production drawings, structure/manufacturability, fabrication coordination and as-built revision ownership |
 | Sümeyye | Mechanical Design & Module Integration | Ahmet Bağcı'nın mekanik ekibinde CAD/mount/mesh/production and module-integration work; task ownership is recorded per assignment |
 | Tuna Çakar | Akademik danışman | Teknik/akademik yönlendirme, proje değerlendirmesi, rapor ve sunum geri bildirimi |
@@ -17,13 +17,11 @@ Teknik bölüm bazlı güncel durum ve iş günlükleri [../../workspaces/README
 
 ## Değişiklik Notu
 
-2026-10-14 rol güncellemesi: Baran AI/Perception'dan Ground Station'a geçerek Zeynep ile ortak sorumlu olmuştur. Muhammed Ali Taştan AI/Perception'a eklenerek İlker ile ortak sorumlu olmuştur. Eski tarihsel worklog kayıtları silinmez; bu tarihten sonraki aktif sahiplik bu tablodur.
+2026-10-16 rol güncellemesi: Muhammed Ali Taştan artık projede değildir ve aktif kişi/runtime kayıtlarından çıkarılmıştır. Baran tekrar Mustafa İlker Çınar ile AI/Perception eş sorumlusudur. Zeynep Ground Station'ın tek sorumlusudur. Nisa Koyak Elektrik/Elektronik sorumlusu olarak eklenmiştir. 2026-10-14 kararı tarihsel kayıttır ve bu güncel kararla superseded edilmiştir.
 
-## Açık Roller
+## Elektrik / Elektronik Entegrasyon
 
-### Elektrik / Elektronik Entegrasyon
-
-Status: Not assigned yet; recruitment/assignment planned before physical power-system freeze.
+Status: Assigned to Nisa Koyak. Current work remains `SIMULATION_ONLY`; assignment does not imply selected hardware or frozen electrical values.
 
 Muhtemel sorumluluklar:
 
@@ -34,6 +32,8 @@ Muhtemel sorumluluklar:
 - Konektör standardı.
 - CAN/UART/Ethernet fiziksel altyapısı.
 - Modül power/data standardı.
+
+## Açık Roller
 
 ### Operasyon / Yarışma / Fon / Sponsor Takibi
 

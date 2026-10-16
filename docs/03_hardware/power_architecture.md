@@ -1,6 +1,6 @@
 # Power Architecture
 
-Status: TBD / No electrical-electronics owner and no hardware as of 2026-10-07.
+Status: OWNER_ASSIGNED / Nisa Koyak; no project hardware or exact electrical values as of 2026-10-16.
 
 Bu dosya güç dağıtımı ve elektrik güvenliği kararlarını toplamak için hazırlanmıştır. Henüz kesin voltaj, akım, sigorta veya konektör değeri yazılmamıştır.
 
@@ -22,4 +22,4 @@ Bu dosya güç dağıtımı ve elektrik güvenliği kararlarını toplamak için
 
 E-stop sadece yazılımsal olmamalıdır. Motor güç hattını güvenli şekilde kesebilecek fiziksel bir çözüm değerlendirilmelidir.
 
-Kesin voltaj/current/fuse/wire/connector değerleri elektrik-elektronik sorumlusu atanıp motor, driver, battery and compute candidates reviewed edilmeden frozen olamaz. Mekanik ekip gerekli envelope/cooling/cable-route alanını `TBD` rezerv olarak tutar; AI veya mekanik ekip elektrik güvenliği değerleri uydurmaz.
+Kesin voltaj/current/fuse/wire/connector değerleri Nisa Koyak accepted motor, driver, battery and compute evidence'ını incelemeden ve kontrollü test planı oluşturmadan frozen olamaz. Mekanik ekip gerekli envelope/cooling/cable-route alanını `TBD` rezerv olarak tutar; AI veya mekanik ekip elektrik güvenliği değerleri uydurmaz.

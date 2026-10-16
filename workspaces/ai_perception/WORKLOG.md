@@ -1,5 +1,16 @@
 # Worklog - AI / Perception
 
+## 2026-10-16 - Active ownership corrected to İlker + Baran
+
+- İnsan sorumlu: Oğuzhan Elmas; takım/rol koordinasyonu
+- Çalışan: Oğuzhan Elmas; kullanıcı talebiyle repository bağlamı güncellemesi
+- Görev: `TEAM-ROLE-ELECTRICAL-012`
+- Yapılanlar: Muhammed Ali aktif projeden çıkarıldı; Baran AI/Perception'a döndü ve İlker ile eş sorumlu oldu. Registry, profiles, onboarding, workspace, runtime ve validators güncel role bağlandı.
+- Tarihçe politikası: Aşağıdaki 2026-10-14 kaydı gerçekleşmiş repository değişikliğinin tarihsel kanıtıdır fakat aktif ownership kaynağı değildir; bu kayıt onu supersede eder.
+- Contract etkisi: ROS 1.1.1, MQTT 1.0.0 ve `/perception/detections` sözleşmesi değişmedi.
+- Sonuç: Aktif sahipler İlker + Baran; teknik AI implementation yapılmadı.
+- Sonraki adım: İlk dataset/detection görevi gerçek sahibiyle açılır.
+
 ## 2026-10-14 - Active AI/Perception ownership reassigned to İlker + Muhammed Ali
 
 - İnsan sorumlu: Oğuzhan Elmas; takım/rol koordinasyonu

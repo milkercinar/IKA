@@ -9,7 +9,7 @@ Current project mode is `SIMULATION_ONLY`; no accepted exact BOM or physical har
 - Accepted `config/hardware/bom.yaml` revision and exact component datasheets/CAD/mount constraints.
 - Current scope and sensor set from `AI_CONTEXT.md`.
 - REP-103 axes and fixed frame names from `compatibility/frames.yaml`.
-- Electrical envelopes/constraints only after future electrical-owner review.
+- Electrical envelopes/constraints only after Nisa Koyak's revisioned electrical review; no-hardware placeholders remain explicitly TBD.
 
 ## Outputs
 

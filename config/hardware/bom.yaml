@@ -14,7 +14,7 @@ rules:
   - Candidate, ordered, received and verified are distinct states.
   - Only received or verified means physically present.
   - Until Oğuzhan explicitly confirms arrival and canonical files are updated, all project work is simulation_only.
-  - Power and safety items require electrical_owner review; owner is currently TBD.
+  - Power and safety items require electrical_owner review; owner is Nisa Koyak.
   - Unknown values remain TBD and are never inferred.
 components:
   tracked_chassis: {selection_state: requirement_only, physical_state: not_present, model: TBD}

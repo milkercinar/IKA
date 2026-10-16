@@ -68,14 +68,16 @@ def main() -> None:
         "docs/01_team/ONBOARDING_AI_PERCEPTION.md",
         "docs/01_team/ONBOARDING_ZEYNEP.md",
         "docs/01_team/ONBOARDING_MECHANICAL.md",
+        "docs/01_team/ONBOARDING_ELECTRICAL_ELECTRONICS.md",
         "docs/01_team/ONBOARDING_ADVISOR.md",
         "people/mustafa_ilker_cinar/PROFILE.md",
-        "people/muhammed_ali_tastan/PROFILE.md",
+        "people/nisa_koyak/PROFILE.md",
         "people/baran_azabagaoglu/PROFILE.md",
         "workspaces/ai_perception/CONTRACT_USAGE.md",
         "workspaces/rover_core/CONTRACT_USAGE.md",
         "workspaces/ground_station/CONTRACT_USAGE.md",
         "workspaces/mechanical/CONTRACT_USAGE.md",
+        "workspaces/electrical_electronics/CONTRACT_USAGE.md",
     ]
     for relative in required_docs:
         text = (ROOT / relative).read_text(encoding="utf-8")

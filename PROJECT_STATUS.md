@@ -1,6 +1,6 @@
 # Project Status
 
-Son güncelleme: 2026-10-14
+Son güncelleme: 2026-10-16
 
 ## Durum
 
@@ -16,8 +16,8 @@ Architecture Freeze v0.1, ROS contract 1.1.1 ve MQTT schema 1.0.0 dokümante edi
 - `/cmd_vel`, navigation status and vehicle status message types exact; MQTT QoS/retain/stale rules machine-readable.
 - Eight executable JSON Schemas, nine valid examples and two negative contract cases validated.
 - Role-specific onboarding + `CONTRACT_USAGE.md` files and mandatory end-of-session memory loop.
-- Canonical person registry and separate per-person AI activity logs for Oğuzhan, İlker, Muhammed Ali, Baran, Zeynep, Ahmet, Sümeyye and Tuna; all AI tools must read/write the actual owner's newest-first history, and CI requires a personal log change in every PR.
-- 2026-10-14 role map: İlker + Muhammed Ali jointly own AI/Perception; Zeynep + Baran jointly own Ground Station. Shared technical workspaces never merge their personal AI histories.
+- Canonical person registry and separate per-person AI activity logs for Oğuzhan, İlker, Baran, Zeynep, Nisa, Ahmet, Sümeyye and Tuna; all AI tools must read/write the actual owner's newest-first history, and CI requires a personal log change in every PR.
+- 2026-10-16 active role map: İlker + Baran jointly own AI/Perception; Zeynep solely owns Ground Station; Nisa owns Electrical/Electronics. Muhammed Ali is not a project member. Shared technical workspaces never merge personal AI histories.
 - Separate, ROS-independent Fake Rover provider architecture designed for no-change Gazebo/physical migration.
 - Per-person environment templates and fail-fast runtime tuple validation; no implicit default person/profile.
 - No-hardware baseline, exact BOM selection gates, Ahmet-owned CAD handoff and mechanical workspace.
@@ -40,9 +40,10 @@ Architecture Freeze v0.1, ROS contract 1.1.1 ve MQTT schema 1.0.0 dokümante edi
 
 1. Oğuzhan: canonical simulation-only kinematic rover launch, `/clock`, TF and sensor-topic smoke test in the already-built Humble/Fortress image; then simulated SLAM/Nav2/Gateway acceptance. Do not open/claim hardware selection until Oğuzhan explicitly activates that future phase.
 2. Ahmet/Sümeyye: mechanical team formation may continue; canonical fabrication CAD waits for Oğuzhan's future explicit hardware-state change and accepted exact BOM package.
-3. Zeynep/Baran: single shared `RoverTransport` + separate `rover_mock`; Zeynep macOS-first, Baran Ubuntu/Linux, same schemas and backend boundary.
-4. İlker/Muhammed Ali: dataset v0.1 standardı, offline pretrained detection baseline ve `/perception/detections` adapter tasarımı.
-5. Ortak: first broker-backed end-to-end Fake Rover mission test; schemas are executable and validated.
+3. Zeynep: single `RoverTransport` + separate `rover_mock`; macOS-first, same schemas and backend boundary for Fake/Gazebo/future Physical providers.
+4. İlker/Baran: dataset v0.1 standardı, offline pretrained detection baseline ve `/perception/detections` adapter tasarımı.
+5. Nisa: no-hardware sınırında electrical requirement matrix, unknown-input power-budget template ve safety review checklist; exact değerler TBD.
+6. Ortak: first broker-backed end-to-end Fake Rover mission test; schemas are executable and validated.
 
 Her kişi başlamadan önce kendi `compatibility/env/<kisi>.env.example` dosyasını `.env` yapıp runtime profile validator'ını çalıştırır. Deneylerde hardware alanı şimdilik `none`, mode ise `Fake` veya `Gazebo` olarak yazılır.
 
@@ -54,13 +55,13 @@ Her 1–2 haftada canonical hazardous-area reconnaissance senaryosu test edilir:
 
 - Mission payload/dimensions/speed/runtime/environment/budget and term dates.
 - All physical hardware selections: chassis, motors/encoders/drivers, battery/power/safety, compute, LiDAR, RGB camera, GNSS/RTK, IMU and network.
-- Electrical/electronics owner and power/E-stop safety design.
+- Power/E-stop architecture, exact electrical values and physical acceptance evidence; owner Nisa'dır fakat hardware inputs hâlâ TBD'dir.
 - Jetson board image/JetPack/CUDA/TensorRT matrisi.
 - Exact point-cloud-to-scan projection and optional 3D mapping stack.
 - WebRTC vs RTSP; SQLite vs PostgreSQL; MapLibre vs Leaflet.
 - Motor protocol/limits, network security/auth and broker deployment.
 - `rover_vehicle` command/LiDAR freshness interlock implementation and measured timeout/stop acceptance; physical motion remains blocked.
-- GitHub branch protection is active and API-verified (2026-10-09): `main` needs PR + green `validate`; `develop` needs green `validate`; default branch is `develop`. Baran's collaborator invitation is still pending; Muhammed Ali, Ahmet, Sümeyye and advisor GitHub access is TBD. Every member sets up once with `docs/04_software/TEAM_MACHINE_SETUP.md` and starts each session with the read-only `bash scripts/check_dev_setup.sh`.
+- GitHub branch protection is active and API-verified (2026-10-09): `main` needs PR + green `validate`; `develop` needs green `validate`; default branch is `develop`. Baran's collaborator invitation is still pending; Nisa, Ahmet, Sümeyye and advisor GitHub access is TBD. Every member sets up once with `docs/04_software/TEAM_MACHINE_SETUP.md` and starts each session with the read-only `bash scripts/check_dev_setup.sh`.
 - Gerçek calibration ölçümleri.
 
 Bu değerler gelmeden model/driver/calibration sayıları uydurulmaz.

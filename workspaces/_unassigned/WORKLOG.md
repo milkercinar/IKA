@@ -1,5 +1,15 @@
 # Worklog - Atanmamış İşler
 
+## 2026-10-16 - Electrical/electronics owner gap closed
+
+- İnsan sorumlu: Oğuzhan Elmas; takım/rol koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `TEAM-ROLE-ELECTRICAL-012`
+- Yapılanlar: Nisa Koyak Elektrik/Elektronik sorumlusu olarak atandı; açık owner handoff'u kapatılıp `workspaces/electrical_electronics/` alanına taşındı.
+- Sınır: Fiziksel donanım/exact BOM yok; owner ataması teknik seçim veya doğrulama değildir.
+- Sonuç: ASSIGNED/CLOSED; operasyon-fon-sponsor alanı unassigned kalır.
+- Sonraki adım: Electrical işler Nisa'nın workspace ve kişisel günlüğünde yürütülür.
+
 ## 2026-10-07 - Electrical/electronics owner gate recorded
 
 - İnsan sorumlu: TBD; user states a responsible person will be recruited

@@ -9,7 +9,7 @@ Son güncelleme: 2026-10-07
 - Tamamlanan: Role boundary, hardware-to-CAD handoff and digital-twin fidelity process documented by Ahmet Bağcı from the user's decision.
 - Devam eden: Kayıtlı mechanical implementation/CAD task yok.
 - Sıradaki: Mechanical team formation may continue, but canonical fabrication CAD waits. Oğuzhan will explicitly update hardware state in the future; only then receive the accepted BOM/datasheet/CAD package and open canonical CAD architecture.
-- Engeller: Exact hardware models/BOM, mission dimensions/load targets, budget/lead-time decisions and electrical owner are TBD.
+- Engeller: Exact hardware models/BOM, mission dimensions/load targets and budget/lead-time decisions are TBD. Electrical owner Nisa is assigned, but no component evidence exists for review.
 - Son doğrulama: Documentation/config structure only; no CAD, mesh, fabrication, Gazebo or physical measurement test performed.
 
 Not: This record does not claim Ahmet or Sümeyye completed technical CAD/fabrication work.

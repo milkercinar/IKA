@@ -1,6 +1,6 @@
 # Ground Station Workspace
 
-Owners: Zeynep Çakır + Baran Azabağaoğlu. Every task names the actual owner; personal AI worklogs remain separate.
+Owner: Zeynep Çakır. Baran returned to AI/Perception on 2026-10-16.
 
 Daily development runs natively on macOS: frontend, FastAPI, MQTT/WebSocket, database/map and Fake Rover. Full local ROS 2/Gazebo GUI is not required. Gazebo integration uses private Tailscale to the Gateway on Ubuntu; full build access uses VS Code Remote SSH.
 

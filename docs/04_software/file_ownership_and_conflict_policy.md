@@ -7,8 +7,9 @@ Amaç, herkesin kendi alanında hızlı ilerlemesini sağlarken ortak interface 
 | Alan | Varsayılan çalışma klasörü | İnsan sorumlu |
 | --- | --- | --- |
 | Otonomi, ROS2, Gazebo ana entegrasyonu, sürücüler | `workspaces/rover_core/` | Oğuzhan |
-| AI/perception çalışmaları | `workspaces/ai_perception/` | İlker + Muhammed Ali; görev sahibi her işte yazılır |
-| Ground Station, backend, IoT | `workspaces/ground_station/` | Zeynep + Baran; görev sahibi her işte yazılır |
+| AI/perception çalışmaları | `workspaces/ai_perception/` | İlker + Baran; görev sahibi her işte yazılır |
+| Elektrik/elektronik çalışmaları | `workspaces/electrical_electronics/` | Nisa Koyak |
+| Ground Station, backend, IoT | `workspaces/ground_station/` | Zeynep |
 | Mekanik, CAD, mount, üretim ve as-built kaydı | `workspaces/mechanical/` | Ahmet Bağcı (Mechanical Lead); Sümeyye Ahmet'in ekibinde |
 | Akademik inceleme ve geri bildirim | Şimdilik ayrı workspace yok | Tuna Çakar Hoca |
 | Sahibi netleşmemiş işler | `workspaces/_unassigned/` | TBD |
@@ -43,7 +44,7 @@ rg -n "^(Status: ACTIVE|- Planlanan dosyalar:|- Ortak bileşen:)" workspaces/*/A
 ## Git Kullanımı
 
 - Her görev ayrı branch veya worktree üzerinde yürütülmelidir.
-- Branch adı teknik bölümü ve görevi ifade etmelidir: `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*` veya `feature/mechanical-*`.
+- Branch adı teknik bölümü ve görevi ifade etmelidir: `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*`, `feature/mechanical-*` veya `feature/electrical-*`.
 - Yeni görev temiz/güncel `origin/develop`tan açılır; `scripts/sync_develop.sh` dirty worktree'de çalışmayı reddeder.
 - Yeni feature geliştirmesi doğrudan `main` veya `develop` üzerinde yapılmaz. İlgili test ve hafıza kayıtları tamamlanınca feature branch review edilerek `develop`a merge edilir ve `origin/develop`a push edilir.
 - Yalnız yerel commit veya yalnız feature branch push'u ortak baseline değildir. Başka insanların/AI sohbetlerinin işi normal başlangıç akışında görmesi için commit `origin/develop` üzerinde bulunmalıdır.

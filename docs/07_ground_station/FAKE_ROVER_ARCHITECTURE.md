@@ -4,7 +4,7 @@ Status: mandatory parity design for Ground Station development.
 
 ## Purpose
 
-Fake Rover lets Zeynep and Baran build/test Ground Station before ROS/Gazebo/physical hardware is available: Zeynep may run it on macOS and Baran on Ubuntu/Linux using the same schemas. It emulates the **Rover Gateway boundary**, not ROS sensors and not frontend internals.
+Fake Rover lets Zeynep build/test Ground Station before ROS/Gazebo/physical hardware is available. She may run it natively on macOS using the same schemas later exposed by the Gazebo/future physical Gateway. It emulates the **Rover Gateway boundary**, not ROS sensors and not frontend internals.
 
 ```text
 Ground Station UI

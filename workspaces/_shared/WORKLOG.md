@@ -1,5 +1,18 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-16 - Active roles corrected and Electrical/Electronics owner assigned
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `TEAM-ROLE-ELECTRICAL-012`
+- Yapılanlar: Muhammed Ali aktif registry/profile/runtime/env/onboarding/validator zincirinden çıkarıldı. Baran tekrar İlker ile AI/Perception'a bağlandı; Zeynep Ground Station'ın tek sahibi yapıldı. Nisa Koyak için canonical person profile, boş başlangıç AI günlüğü, Electrical/Electronics onboarding'i ve `workspaces/electrical_electronics/` teknik kayıt yapısı kuruldu. Hardware, safety, CAD handoff, roadmap, role docs ve unassigned handoff Nisa'nın sahipliğine bağlandı.
+- Tarihçe ve atıf: 2026-10-14 kayıtları silinmedi; superseded/history olarak tutulur. Bu repository işini Muhammed Ali, Baran, Zeynep veya Nisa yapmış gibi gösterilmez; insan sahibi Oğuzhan, uygulayan Oğuzhan Elmas'tır. Nisa'nın kişisel günlüğü `_NO_ACTIVITY_RECORDED` ile başlar.
+- Donanım sınırı: Proje hâlâ `SIMULATION_ONLY`; Nisa'nın atanması exact component, voltage/current, battery/BMS, fuse/wire, connector, motor driver veya E-stop seçildiği/doğrulandığı anlamına gelmez.
+- Contract etkisi: Frozen platform, ROS 1.1.1, MQTT 1.0.0, topic/frame/schema ve Fake/Gazebo/Physical parity değişmedi. Baran'ın mevcut runtime tuple'ı AI rolüne döndü; Muhammed Ali tuple'ı kaldırıldı; Nisa için gereksiz ROS profile uydurulmadı.
+- Doğrulama: 9 valid + 2 negative schema, 19 JSON/19 YAML/11 XML, 204 active Markdown/191 links; ROS 1.1.1; 13 role document workflow; 9 personal histories; 20 no-hardware entry docs; five runtime profiles; base/override Compose; shell syntax; Python compile; diff check and Nisa/Baran/Zeynep history lookups passed.
+- Sonuç: Documentation/governance/person-workspace implementation complete locally; teknik AI/GCS/electrical veya fiziksel test yapılmadı.
+- Sonraki adım: Zeynep Fake Rover/backend, İlker+Baran dataset/detection ve Nisa simulation-only electrical requirements görevlerini gerçek sahip/kabul kriterleriyle ayrı feature branch'lerde açar.
+
 ## 2026-10-14 - Team role reassignment wired through person memory and runtime contracts
 
 - İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu

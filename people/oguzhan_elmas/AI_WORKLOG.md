@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-16 — TEAM-ROLE-ELECTRICAL-012 — Aktif ekip rollerinin düzeltilmesi ve Nisa electrical sahipliği
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas; kullanıcı talebiyle repository güncellemesi
+- Kişinin bu görevdeki rolü: owner / project coordinator
+- İstek ve kapsam: Muhammed Ali Taştan'ın artık projede olmadığını bütün aktif kayıtlara işlemek; Baran Azabağaoğlu ile Mustafa İlker Çınar'ı AI/Perception eş sorumlusu yapmak; Zeynep Çakır'ı Ground Station'ın tek sorumlusu yapmak; yeni ekip üyesi Nisa Koyak'ı Elektrik/Elektronik sorumlusu olarak gerekli kişi, onboarding, workspace, hardware/safety ve kayıt zincirine eklemek.
+- Başlangıç durumu: Yerel `TEAM-ROLE-REALIGN-011` commit'leri Muhammed Ali'yi AI/Perception'a, Baran'ı Ground Station'a bağlamıştı. Electrical/electronics owner birçok active belgede hâlâ unassigned/TBD görünüyordu. Proje yine `SIMULATION_ONLY` ve donanımsızdı.
+- Ayrıntılı yapılanlar: Muhammed Ali'nin canonical registry girdisi, kişi profil/günlük dosyaları, runtime profile, env template, CI/runtime loop ve active onboarding/validator referansları kaldırıldı. Baran'ın registry/profile/runtime/onboarding/workspace bağı AI/Perception'a döndürüldü; İlker profili buna göre düzeltildi. Zeynep profili/onboarding/workspace kayıtları tek Ground Station sahibi olacak şekilde düzenlendi. Nisa için `nisa_koyak` registry/profile/boş personal worklog, Electrical/Electronics onboarding ve altı zorunlu workspace kaydı oluşturuldu. Unassigned electrical handoff kapatıldı; power/safety/BOM/CAD handoff/simulation/roadmap/field-test belgeleri Nisa review sınırına bağlandı. Nisa için ROS/Gazebo profile eklenmedi çünkü mevcut rolün böyle bir runtime ihtiyacı yoktur.
+- Değiştirilen/oluşturulan dosyalar: `people/registry.yaml`, kişi profilleri ve yeni `people/nisa_koyak/`; kaldırılan `people/muhammed_ali_tastan/`; `AGENTS.md`, `AI_CONTEXT.md`, `README.md`, `PROJECT_STATUS.md`, `DECISIONS.md`; team/role/software/hardware/simulation/safety/testing belgeleri; `compatibility/` runtime/env/hardware kayıtları; yeni `docs/01_team/ONBOARDING_ELECTRICAL_ELECTRONICS.md`; yeni `workspaces/electrical_electronics/`; AI/Ground Station/shared/unassigned/mechanical/Rover Core workspace kayıtları; CI ve validatorlar; Oğuzhan MVP planı.
+- Kararlar ve contract etkisi: 2026-10-16 accepted team-role ADR, 2026-10-14 aktif rol kararını supersede eder. Güncel harita İlker+Baran AI/Perception, Zeynep Ground Station, Nisa Electrical/Electronics'tir. ROS 1.1.1, MQTT 1.0.0, TF/topic/schema ve architecture freeze değişmedi.
+- Doğrulama: Schema examples, repository links/structured files, ROS contract, team workflow, person history, hardware-state, runtime profiles, Compose, shell syntax, Python compile ve `git diff --check` çalıştırıldı; final sayılar shared status'a yazıldı.
+- Çalıştırılmayanlar: AI model/dataset, Ground Station backend/UI/broker, ROS/Gazebo runtime, electrical calculation/schematic, bench/energization, E-stop ve fiziksel donanım testleri. Görev yalnız rol/governance/documentation/CI kapsamındadır.
+- Git teslimi: `feature/shared-team-electrical-realignment`; kapanış commit'i oluşturulmadan önce yerel çalışma. `origin/develop` ve `main` bu kayıt anında değiştirilmedi.
+- Handoff ve bağımlılıklar: Zeynep Ground Station; İlker+Baran AI/Perception; Nisa electrical work'i kendi onboarding/workspace/person log zincirinden başlatır. Exact electrical çalışma accepted component evidence ve Oğuzhan'ın future hardware-state activation'ını bekler.
+- Açık riskler ve TBD: Nisa'nın GitHub kullanıcı adı/erişimi ve geliştirme araçları TBD. Tüm exact hardware/electrical values, power budget inputs ve physical acceptance evidence TBD. Operasyon/fon/sponsor rolü hâlâ unassigned.
+- Sonraki adım: Validatorlar sonrası yerel commit oluştur; ekip üyeleri kendi ilk teknik görevlerini gerçek owner, branch ve acceptance criteria ile açsın.
+
 ## 2026-10-14 — TEAM-ROLE-REALIGN-011 — Aktif ekip rollerinin yeniden bağlanması
 
 - Kayıt durumu: COMPLETED

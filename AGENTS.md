@@ -41,13 +41,14 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 ## Roller
 
 - Oğuzhan Elmas: captain; Rover Core, simulation, hardware/embedded integration.
-- Mustafa İlker Çınar ve Muhammed Ali Taştan: AI/Perception ortak sorumluları.
-- Zeynep Çakır ve Baran Azabağaoğlu: Ground Station/backend/IoT/remote communication ortak sorumluları.
+- Mustafa İlker Çınar ve Baran Azabağaoğlu: AI/Perception ortak sorumluları.
+- Zeynep Çakır: Ground Station/backend/IoT/remote communication tek sorumlusu.
+- Nisa Koyak: Elektrik/Elektronik sorumlusu; güç mimarisi, batarya/BMS/DC-DC, koruma, fiziksel E-stop, kablolama/konektör, grounding/EMI ve elektriksel kabul planları.
 - Ahmet Bağcı: Mechanical Lead; mekanik ekip, canonical CAD, üretim ve as-built revision sahibi.
 - Sümeyye: Ahmet Bağcı'nın mekanik ekibinde design/module integration görevleri.
 - Tuna Çakar: advisor.
 
-Rol başlangıç dosyaları `docs/01_team/` altındadır. İlker/Muhammed Ali AI işlerinde ve Zeynep/Baran Ground Station işlerinde gerçek görev sahibi yazılır; ortak rol diye iki kişiye otomatik kayıt atılmaz.
+Rol başlangıç dosyaları `docs/01_team/` altındadır. İlker/Baran AI işlerinde gerçek görev sahibi yazılır; ortak rol diye iki kişiye otomatik kayıt atılmaz. Zeynep Ground Station, Nisa Elektrik/Elektronik görevlerinde tek aktif rol sahibidir.
 Ahmet/Sümeyye `workspaces/mechanical/` kullanır. Advisor ayrı workspace kullanmaz ve review kayıtlarını `_shared` üzerinden koordine eder.
 Her insanın AI tarafından yapılan iş geçmişi `people/<person_id>/AI_WORKLOG.md` içinde ayrıdır; ortak workspace kaydı kişisel kaydın yerine geçmez.
 
@@ -60,7 +61,7 @@ Her insanın AI tarafından yapılan iş geçmişi `people/<person_id>/AI_WORKLO
 
 ## Git, Güvenlik ve Doğrulama
 
-- `main` üzerinde doğrudan feature veya günlük entegrasyon geliştirmesi yapma. Her görev güncel `origin/develop`tan açılan `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*`, `feature/mechanical-*` veya `feature/shared-*` branch'inde yürür.
+- `main` üzerinde doğrudan feature veya günlük entegrasyon geliştirmesi yapma. Her görev güncel `origin/develop`tan açılan `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*`, `feature/mechanical-*`, `feature/electrical-*` veya `feature/shared-*` branch'inde yürür.
 - Test edilmiş ve kayıtları tamamlanmış görev feature branch'inden `develop`a merge edilir ve `origin/develop`a push edilir. Yalnız local commit veya yalnız remote feature branch diğer AI sohbetlerinin ortak baseline'ı değildir.
 - Her yeni AI sohbeti temiz başlangıçta `scripts/sync_develop.sh` çalıştırır; ağ/auth yoksa işi shared göstermez, `LOCAL_ONLY_NOT_SHARED` ve exact commit/branch kaydı bırakır.
 - `main` yalnız `develop`tan, Oğuzhan veya açık release coordinator onayıyla ve release-scope kabul testleri geçince güncellenir. Çalışmayan/yarım entegrasyon `main`e alınmaz; direct push ve force-push yapılmaz.

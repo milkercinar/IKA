@@ -14,11 +14,13 @@ ROLE_DOCS = [
     ROOT / "docs" / "01_team" / "ONBOARDING_AI_PERCEPTION.md",
     ROOT / "docs" / "01_team" / "ONBOARDING_ZEYNEP.md",
     ROOT / "docs" / "01_team" / "ONBOARDING_MECHANICAL.md",
+    ROOT / "docs" / "01_team" / "ONBOARDING_ELECTRICAL_ELECTRONICS.md",
     ROOT / "docs" / "01_team" / "ONBOARDING_ADVISOR.md",
     ROOT / "workspaces" / "rover_core" / "CONTRACT_USAGE.md",
     ROOT / "workspaces" / "ai_perception" / "CONTRACT_USAGE.md",
     ROOT / "workspaces" / "ground_station" / "CONTRACT_USAGE.md",
     ROOT / "workspaces" / "mechanical" / "CONTRACT_USAGE.md",
+    ROOT / "workspaces" / "electrical_electronics" / "CONTRACT_USAGE.md",
     ROOT / "workspaces" / "_shared" / "CONTRACT_USAGE.md",
     ROOT / "workspaces" / "_unassigned" / "CONTRACT_USAGE.md",
 ]
@@ -29,11 +31,13 @@ PERSONAL_DOC_REQUIREMENTS = {
     ],
     ROOT / "docs" / "01_team" / "ONBOARDING_AI_PERCEPTION.md": [
         "people/mustafa_ilker_cinar/AI_WORKLOG.md",
-        "people/muhammed_ali_tastan/AI_WORKLOG.md",
+        "people/baran_azabagaoglu/AI_WORKLOG.md",
     ],
     ROOT / "docs" / "01_team" / "ONBOARDING_ZEYNEP.md": [
         "people/zeynep_cakir/AI_WORKLOG.md",
-        "people/baran_azabagaoglu/AI_WORKLOG.md",
+    ],
+    ROOT / "docs" / "01_team" / "ONBOARDING_ELECTRICAL_ELECTRONICS.md": [
+        "people/nisa_koyak/AI_WORKLOG.md",
     ],
     ROOT / "docs" / "01_team" / "ONBOARDING_MECHANICAL.md": [
         "people/ahmet_bagci/AI_WORKLOG.md",
@@ -68,9 +72,9 @@ def main() -> None:
 
     expected_role_map = {
         "mustafa_ilker_cinar": ("ai_perception", "workspaces/ai_perception"),
-        "muhammed_ali_tastan": ("ai_perception", "workspaces/ai_perception"),
+        "baran_azabagaoglu": ("ai_perception", "workspaces/ai_perception"),
         "zeynep_cakir": ("ground_station", "workspaces/ground_station"),
-        "baran_azabagaoglu": ("ground_station", "workspaces/ground_station"),
+        "nisa_koyak": ("electrical_electronics_owner", "workspaces/electrical_electronics"),
     }
     for person_id, (role, workspace) in expected_role_map.items():
         require(person_id in people, f"missing active role owner: {person_id}")
@@ -82,9 +86,8 @@ def main() -> None:
 
     for profile, role in {
         "ilker": "ai_perception",
-        "muhammed_ali": "ai_perception",
         "zeynep": "ground_station",
-        "baran": "ground_station",
+        "baran": "ai_perception",
     }.items():
         require(profile in runtime_profiles, f"missing runtime profile: {profile}")
         require(runtime_profiles[profile]["role"] == role, f"runtime role drift: {profile}")

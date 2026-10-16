@@ -34,22 +34,14 @@ people:
     ai_worklog: people/mustafa_ilker_cinar/AI_WORKLOG.md
     technical_workspaces: [workspaces/ai_perception]
     onboarding: docs/01_team/ONBOARDING_AI_PERCEPTION.md
-  muhammed_ali_tastan:
-    display_name: Muhammed Ali Taştan
-    aliases: [muhammed, "muhammed ali", "muhammed ali taştan", "muhammed ali tastan"]
-    role: ai_perception
-    profile: people/muhammed_ali_tastan/PROFILE.md
-    ai_worklog: people/muhammed_ali_tastan/AI_WORKLOG.md
-    technical_workspaces: [workspaces/ai_perception]
-    onboarding: docs/01_team/ONBOARDING_AI_PERCEPTION.md
   baran_azabagaoglu:
     display_name: Baran Azabağaoğlu
     aliases: [baran, "baran azabağaoğlu", "baran azabagaoglu"]
-    role: ground_station
+    role: ai_perception
     profile: people/baran_azabagaoglu/PROFILE.md
     ai_worklog: people/baran_azabagaoglu/AI_WORKLOG.md
-    technical_workspaces: [workspaces/ground_station]
-    onboarding: docs/01_team/ONBOARDING_ZEYNEP.md
+    technical_workspaces: [workspaces/ai_perception]
+    onboarding: docs/01_team/ONBOARDING_AI_PERCEPTION.md
   zeynep_cakir:
     display_name: Zeynep Çakır
     aliases: [zeynep, "zeynep çakır", "zeynep cakir"]
@@ -58,6 +50,14 @@ people:
     ai_worklog: people/zeynep_cakir/AI_WORKLOG.md
     technical_workspaces: [workspaces/ground_station]
     onboarding: docs/01_team/ONBOARDING_ZEYNEP.md
+  nisa_koyak:
+    display_name: Nisa Koyak
+    aliases: [nisa, "nisa koyak"]
+    role: electrical_electronics_owner
+    profile: people/nisa_koyak/PROFILE.md
+    ai_worklog: people/nisa_koyak/AI_WORKLOG.md
+    technical_workspaces: [workspaces/electrical_electronics]
+    onboarding: docs/01_team/ONBOARDING_ELECTRICAL_ELECTRONICS.md
   ahmet_bagci:
     display_name: Ahmet Bağcı
     aliases: [ahmet, "ahmet bağcı", "ahmet bagci"]

@@ -32,15 +32,15 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | TODO | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
 | R9 | Gateway ROS tarafı v1 | TODO | R8 | MQTT `navigate`/`stop` → Nav2; telemetri/mission status şema testlerini geçiyor |
-| R10 | Ground Station ile ilk uçtan uca sim entegrasyonu | TODO | R9 | Zeynep/Baran'ın ortak UI/backend'i Gazebo rover'a hedef gönderiyor ve durumu görüyor |
+| R10 | Ground Station ile ilk uçtan uca sim entegrasyonu | TODO | R9 | Zeynep'in UI/backend'i Gazebo rover'a hedef gönderiyor ve durumu görüyor |
 | R11 | Perception bağlantısı | TODO | R9 | Sim kamera → AI node → `/perception/detections` → MQTT → UI |
 | R12 | Hata senaryoları ve `sim-v0.1` sürümü | TODO | R10, R11 | Sensör kaybı/bağlantı kopması testleri; `develop` → `main` terfisi |
 | H1 | Donanım fazı: gereksinimler ve aday listesi | GATED | Oğuzhan'ın açık kararı | Yalnız Oğuzhan donanım fazını açınca başlar |
-| K1 | Ekip GitHub erişimi | IN_PROGRESS | — | Baran daveti kabul; Muhammed Ali/Ahmet/Sümeyye/Tuna collaborator durumu kayıtlı |
-| K2 | Ekibe ilk görevlerin dağıtılması | TODO | K1 | Zeynep–Baran Ground Station; İlker–Muhammed Ali AI/Perception iş bölümü kayıtlı |
+| K1 | Ekip GitHub erişimi | IN_PROGRESS | — | Baran daveti kabul; Nisa/Ahmet/Sümeyye/Tuna collaborator durumu kayıtlı |
+| K2 | Ekibe ilk görevlerin dağıtılması | TODO | K1 | Zeynep Ground Station; İlker–Baran AI/Perception; Nisa Electrical görevleri kayıtlı |
 | K3 | Dönem tarihlerinin roadmap'e işlenmesi | TODO | — | Ara/final tarihleri `roadmap.md`'de; MVP'lere hedef hafta |
 | K4 | İki haftalık entegrasyon ritmi | TODO | R9, K2 | İlk ortak test tarihi ve koordinatör `_shared` kaydında |
-| K5 | Elektrik/elektronik sorumlusu | TODO | — | Kişi atanmış ve `_unassigned/HANDOFF.md` kapatılmış (H1'den önce) |
+| K5 | Elektrik/elektronik sorumlusu | DONE | — | Nisa Koyak atandı; `_unassigned/HANDOFF.md` kapatıldı ve electrical workspace açıldı |
 
 ## Rover Core MVP'leri
 
@@ -161,8 +161,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 - Durum: TODO
 - Hedef: Kanonik senaryonun ilk çalıştırılması.
-- Bağımlılık: Zeynep/Baran ortak backend + Fake Rover işi hazır olmalı.
-- Kapsam: `integration` profili, tek koordinatör; Zeynep'in Mac'i veya Baran'ın Linux ortamı frozen Gateway contract'ına bağlanır; UI'dan hedef → Gazebo'da hareket → durum UI'da.
+- Bağımlılık: Zeynep'in backend + Fake Rover işi hazır olmalı.
+- Kapsam: `integration` profili, tek koordinatör; Zeynep'in Mac'i frozen Gateway contract'ına bağlanır; UI'dan hedef → Gazebo'da hareket → durum UI'da.
 - Kabul kriterleri:
   - [ ] Fake Rover'dan Gazebo Gateway'e geçişte UI/backend kodu değişmiyor.
   - [ ] Sonuç `_shared/WORKLOG.md` ve `EXP_GCS_001` olarak kayıtlı.
@@ -172,7 +172,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 - Durum: TODO
 - Hedef: Simüle kameradan tespitin UI'a kadar gelmesi.
-- Bağımlılık: İlker/Muhammed Ali'nin `/perception/detections` üreten node'u.
+- Bağımlılık: İlker/Baran'ın `/perception/detections` üreten node'u.
 - Kapsam: Gazebo dünyasına tespit edilecek nesneler; Gateway'de `perception/detections` çevirisi.
 - Kabul kriterleri:
   - [ ] Sim kamera görüntüsü AI node'una ulaşıyor.
@@ -203,16 +203,16 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Yapılacaklar:
   - [x] İlker (`milkercinar`) ve Zeynep (`zeynepcakiir`) write collaborator.
   - [ ] Baran (`gfbaran`) daveti kabul etti.
-  - [ ] Muhammed Ali'nin GitHub kullanıcı adı alındı ve davet edildi.
-  - [ ] Ahmet, Sümeyye ve Tuna Hoca'nın GitHub kullanıcı adları alındı ve davet edildi.
+  - [ ] Nisa, Ahmet, Sümeyye ve Tuna Hoca'nın GitHub kullanıcı adları alındı ve davet edildi.
 - Son oturum: 2026-10-09 — İlker'in ilk PR'ı (#1) yeni akışla `develop`'a girdi.
 
 ### K2 — Ekibe ilk görevlerin dağıtılması
 
 - Durum: TODO
 - Yapılacaklar:
-  - [ ] Zeynep/Baran: shared backend + ayrı Fake Rover görevi açıldı (`workspaces/ground_station/ACTIVE_TASK.md`).
-  - [ ] İlker/Muhammed Ali: `dataset_v0.1` ve offline detection baseline iş bölümü kayıtlı.
+  - [ ] Zeynep: backend + ayrı Fake Rover görevi açıldı (`workspaces/ground_station/ACTIVE_TASK.md`).
+  - [ ] İlker/Baran: `dataset_v0.1` ve offline detection baseline iş bölümü kayıtlı.
+  - [ ] Nisa: simulation-only electrical requirements/power-budget template görevi açıldı (`workspaces/electrical_electronics/ACTIVE_TASK.md`).
   - [ ] Ahmet/Sümeyye: donanım yokken yapılabilecek generic/konsept mekanik iş kararı.
 - Son oturum: —
 
@@ -233,7 +233,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### K5 — Elektrik/elektronik sorumlusu
 
-- Durum: TODO
+- Durum: DONE
 - Yapılacaklar:
-  - [ ] Aday bulundu ve atandı; `_unassigned/HANDOFF.md` kaydı kapatıldı. H1'den önce tamamlanmalı.
-- Son oturum: —
+  - [x] Nisa Koyak atandı; `_unassigned/HANDOFF.md` kapatıldı ve `workspaces/electrical_electronics/` açıldı.
+- Son oturum: 2026-10-16 — Rol/onboarding/workspace hazır; exact hardware/electrical values hâlâ TBD ve `SIMULATION_ONLY`.

@@ -23,7 +23,6 @@ case "${profile}" in
   ilker) expected="42|ika_ilker|ika-dev-ilker" ;;
   baran) expected="43|ika_baran|ika-dev-baran" ;;
   zeynep) expected="44|ika_zeynep|ika-dev-zeynep" ;;
-  muhammed_ali) expected="45|ika_muhammed_ali|ika-dev-muhammed-ali" ;;
   integration) expected="49|ika_integration|ika-sim-integration" ;;
   *)
     echo "Invalid or missing ROVER_PROFILE in ${env_file}; choose a file from compatibility/env/." >&2

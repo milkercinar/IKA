@@ -9,8 +9,9 @@ Bu alan nihai ürün klasörlerinin yerine geçmez. Bölüm prototipleri ve kay�
 | Klasör | Alan |
 | --- | --- |
 | [rover_core](rover_core/README.md) | Otonomi, ROS2, Gazebo ana entegrasyonu, embedded/hardware; ana sorumlu Oğuzhan |
-| [ai_perception](ai_perception/README.md) | AI/perception; ana sorumlular İlker + Muhammed Ali |
-| [ground_station](ground_station/README.md) | Ground Station, backend, IoT ve uzak iletişim; ana sorumlular Zeynep + Baran |
+| [ai_perception](ai_perception/README.md) | AI/perception; ana sorumlular İlker + Baran |
+| [ground_station](ground_station/README.md) | Ground Station, backend, IoT ve uzak iletişim; tek sorumlu Zeynep |
+| [electrical_electronics](electrical_electronics/README.md) | Güç, elektrik güvenliği, E-stop, wiring ve elektronik entegrasyon; sorumlu Nisa Koyak |
 | [mechanical](mechanical/README.md) | Hardware packaging, canonical CAD, production/as-built handoff; Mechanical Lead Ahmet Bağcı, team member Sümeyye |
 | [_shared](_shared/README.md) | Planlı ortak entegrasyon; tek koordinatörle |
 | [_unassigned](_unassigned/README.md) | Henüz insan sorumlusu veya teknik bölümü belirlenmemiş işler |

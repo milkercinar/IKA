@@ -38,9 +38,9 @@ AI önce `registry.yaml` ile kişiyi bulur, sonra o kişinin `AI_WORKLOG.md` dos
 | --- | --- | --- |
 | `oguzhan_elmas` | Oğuzhan Elmas | [AI_WORKLOG.md](oguzhan_elmas/AI_WORKLOG.md) |
 | `mustafa_ilker_cinar` | Mustafa İlker Çınar | [AI_WORKLOG.md](mustafa_ilker_cinar/AI_WORKLOG.md) |
-| `muhammed_ali_tastan` | Muhammed Ali Taştan | [AI_WORKLOG.md](muhammed_ali_tastan/AI_WORKLOG.md) |
 | `baran_azabagaoglu` | Baran Azabağaoğlu | [AI_WORKLOG.md](baran_azabagaoglu/AI_WORKLOG.md) |
 | `zeynep_cakir` | Zeynep Çakır | [AI_WORKLOG.md](zeynep_cakir/AI_WORKLOG.md) |
+| `nisa_koyak` | Nisa Koyak | [AI_WORKLOG.md](nisa_koyak/AI_WORKLOG.md) |
 | `ahmet_bagci` | Ahmet Bağcı | [AI_WORKLOG.md](ahmet_bagci/AI_WORKLOG.md) |
 | `sumeyye` | Sümeyye; soyadı TBD | [AI_WORKLOG.md](sumeyye/AI_WORKLOG.md) |
 | `tuna_cakar` | Tuna Çakar | [AI_WORKLOG.md](tuna_cakar/AI_WORKLOG.md) |

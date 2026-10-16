@@ -44,15 +44,15 @@ Bir aşama tamamen bitmeden sonraki aşamaya prototip başlanabilir; ancak tamam
 - Gateway'in ROS2 tarafı ve donanıma geçiş adaptör sınırları.
 - Otonomi ve araç davranışı test senaryoları.
 
-### AI / Perception - İlker ve Muhammed Ali
+### AI / Perception - İlker ve Baran
 
 - Sanal kamera ve kayıtlı görüntüyle inference pipeline.
 - Detection/segmentation output and stable Interface v1 adapter; other AI tasks are optional after a scoped hypothesis.
 - Dataset/model/config versiyon kaydı.
 - Jetson'a geçmeden önce masaüstü doğrulama; daha sonra ONNX/TensorRT ölçümü.
-- İlker ile Muhammed Ali arasındaki kesin alt görev paylaşımı `TBD` kalmalı; her işte gerçek görev sahibi `ai_perception/ACTIVE_TASK.md` içinde açıkça belirlenmelidir.
+- İlker ile Baran arasındaki kesin alt görev paylaşımı `TBD` kalmalı; her işte gerçek görev sahibi `ai_perception/ACTIVE_TASK.md` içinde açıkça belirlenmelidir.
 
-### Ground Station - Zeynep ve Baran
+### Ground Station - Zeynep
 
 - Fake rover servisi ve interface örneklerinden Ground Station geliştirme.
 - Harita, waypoint, görev, telemetri, sistem durumu, AI event, log ve görev geçmişi.
@@ -67,9 +67,12 @@ Bir aşama tamamen bitmeden sonraki aşamaya prototip başlanabilir; ancak tamam
 - Modül bağlantı hacimleri ve hareket/çarpışma sınırları.
 - CAD kaynak sürümü ile simülasyona aktarılan mesh sürümünün izlenmesi.
 
+### Elektrik / Elektronik - Nisa
+
+- Güç, BMS, DC-DC, E-stop ve elektrik arızalarının sanal durum modeli: sorumlu Nisa; exact değerler hardware evidence gelene kadar TBD/simulation-only.
+
 ### Açık Roller
 
-- Güç, BMS, DC-DC, E-stop ve elektrik arızalarının sanal durum modeli: sorumlu TBD.
 - Yarışma/operasyon gereksinimlerinin test senaryosuna dönüştürülmesi: sorumlu TBD.
 
 ## Sanaldan Gerçeğe Değişim Tablosu

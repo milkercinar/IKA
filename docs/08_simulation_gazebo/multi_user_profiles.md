@@ -8,14 +8,13 @@ Bu dosya, ekip üyelerinin aynı ağda, aynı makinede veya aynı MQTT altyapıs
 | --- | --- | ---: | --- | --- |
 | `oguzhan` | Otonomi/entegrasyon | 41 | `ika_oguzhan` | `ika-dev-oguzhan` |
 | `ilker` | AI/perception | 42 | `ika_ilker` | `ika-dev-ilker` |
-| `baran` | Ground Station/IoT | 43 | `ika_baran` | `ika-dev-baran` |
+| `baran` | AI/perception | 43 | `ika_baran` | `ika-dev-baran` |
 | `zeynep` | Ground Station/IoT | 44 | `ika_zeynep` | `ika-dev-zeynep` |
-| `muhammed_ali` | AI/perception | 45 | `ika_muhammed_ali` | `ika-dev-muhammed-ali` |
 | `integration` | Planlı ortak test | 49 | `ika_integration` | `ika-sim-integration` |
 
 Bu değerler proje içi rezervasyondur. Değişiklik gerekiyorsa tek bir kişi kendi başına değiştirmez; karar kaydı ve bu tablo birlikte güncellenir.
 
-Ahmet Bağcı, Sümeyye ve Tuna Çakar Hoca'nın varsayılan simülasyon profili yoktur. Mekanik ekip canonical CAD/BOM ve üretim kayıtlarını `workspaces/mechanical/` altında yönetir; Gazebo import ve davranış doğrulaması Oğuzhan'ın Rover Core alanına açık handoff ile geçer. Bir mekanik ekip üyesinin doğrudan ROS/Gazebo profiline ihtiyacı doğarsa domain değeri rastgele seçilmez; ADR ve bu tablo birlikte güncellenir.
+Nisa Koyak, Ahmet Bağcı, Sümeyye ve Tuna Çakar Hoca'nın varsayılan simülasyon profili yoktur. Nisa electrical records'ı `workspaces/electrical_electronics/`, mekanik ekip CAD/BOM ve üretim kayıtlarını `workspaces/mechanical/` altında yönetir; Gazebo import ve davranış doğrulaması Oğuzhan'ın Rover Core alanına açık handoff ile geçer. Bu rollerden birinin doğrudan ROS/Gazebo profiline ihtiyacı doğarsa domain değeri rastgele seçilmez; ADR ve bu tablo birlikte güncellenir.
 
 ## İzolasyon Katmanları
 

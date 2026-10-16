@@ -66,4 +66,4 @@ Future vision: Drone Dock ve otonom drone. Beach cleaner, robot arm ve mine dete
 
 Her kişi `compatibility/env/<kisi>.env.example` dosyasını ignored `.env` olarak kopyalar; genel `.env.example` boş kimliklerle yalnız seçim şablonudur. Gerçek `.env`, anahtar ve tokenlar commit edilmez.
 
-Mechanical Lead Ahmet Bağcı'dır; Sümeyye onun ekibinde çalışır. Canonical physical/digital flow: exact hardware selection/BOM -> Ahmet's CAD/production package -> Oğuzhan's Xacro/Gazebo behavior import -> as-built measurement correlation. CAD appearance alone is not simulated behavior.
+Mechanical Lead Ahmet Bağcı'dır; Sümeyye onun ekibinde çalışır. Elektrik/Elektronik sorumlusu Nisa Koyak'tır; bu atama donanım veya exact elektrik değeri seçildiği anlamına gelmez. Canonical physical/digital flow: exact hardware evidence/BOM + Nisa electrical review -> Ahmet's CAD/production package -> Oğuzhan's Xacro/Gazebo behavior import -> as-built measurement correlation. CAD appearance alone is not simulated behavior; simulation electrical safety certification değildir.
