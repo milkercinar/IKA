@@ -10,7 +10,7 @@
 - Donanım sınırı: Proje hâlâ `SIMULATION_ONLY`; Nisa'nın atanması exact component, voltage/current, battery/BMS, fuse/wire, connector, motor driver veya E-stop seçildiği/doğrulandığı anlamına gelmez.
 - Contract etkisi: Frozen platform, ROS 1.1.1, MQTT 1.0.0, topic/frame/schema ve Fake/Gazebo/Physical parity değişmedi. Baran'ın mevcut runtime tuple'ı AI rolüne döndü; Muhammed Ali tuple'ı kaldırıldı; Nisa için gereksiz ROS profile uydurulmadı.
 - Doğrulama: 9 valid + 2 negative schema, 19 JSON/19 YAML/11 XML, 204 active Markdown/191 links; ROS 1.1.1; 13 role document workflow; 9 personal histories; 20 no-hardware entry docs; five runtime profiles; base/override Compose; shell syntax; Python compile; diff check and Nisa/Baran/Zeynep history lookups passed.
-- Sonuç: Documentation/governance/person-workspace implementation complete locally; teknik AI/GCS/electrical veya fiziksel test yapılmadı.
+- Sonuç: Documentation/governance/person-workspace implementation commit `7441501` ile locally complete; `LOCAL_ONLY_NOT_SHARED`. Teknik AI/GCS/electrical veya fiziksel test yapılmadı.
 - Sonraki adım: Zeynep Fake Rover/backend, İlker+Baran dataset/detection ve Nisa simulation-only electrical requirements görevlerini gerçek sahip/kabul kriterleriyle ayrı feature branch'lerde açar.
 
 ## 2026-10-14 - Team role reassignment wired through person memory and runtime contracts
