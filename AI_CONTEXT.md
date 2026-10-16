@@ -6,7 +6,7 @@ Bu dosya proje açıldığında okunacak kısa ve authoritative bağlamdır. Ayr
 
 - Teknik proje: **İKA**, otonom paletli keşif roverı.
 - İsteğe bağlı takım/marka: **BÖRÜ**. Okul teknik dokümanlarında zorunlu değildir.
-- Amaç: hazardous/difficult area exploration, mapping ve AI-assisted situational awareness.
+- Amaç: hazardous/difficult area exploration, core 3D mapping, mine-aware bounded-area survey ve AI-assisted situational awareness.
 - Birincil teslim: fiziksel rover. Donanım/sponsorluk başarısızlığında aynı interface'lerle simulation-based contingency.
 - Canonical demo: Ground Station harita hedefi -> Gateway -> Nav2 -> otonom sürüş/haritalama -> perception observation -> rapor/telemetri.
 - Physical state (2026-10-09): no rover hardware is selected in the canonical BOM, ordered, received, verified or available. Current operating mode is `SIMULATION_ONLY` until Oğuzhan explicitly confirms arrival and updates [CURRENT_HARDWARE_STATE.md](docs/03_hardware/CURRENT_HARDWARE_STATE.md) plus the BOM. Hardware categories below are future logical requirements, not inventory.
@@ -34,13 +34,17 @@ Host/container ayrımı zorunludur: Ubuntu 24.04.4 yalnızca geliştirme hostudu
 ## Current Core
 
 - SLAM/mapping, localization, Nav2, obstacle avoidance, vehicle control.
+- Core 3D map + Nav2 için 2.5D traversability; bounded coverage planning.
 - GNSS/RTK + IMU + wheel/track encoder fusion.
-- Tek 4D/3D LiDAR, tek front RGB camera.
+- Tek 4D/3D LiDAR, tek front RGB camera ve donanımı henüz TBD olan tek mantıksal ground-detector head.
+- Normalize detector reading -> clustered `suspected_hazard` -> uncertainty keep-out -> autonomous replan -> Ground Station survey layers.
 - Detection/segmentation -> Jetson ONNX/TensorRT -> stable ROS 2 detections.
 - Ground Station: map/target, telemetry, camera, mission status, detections, logs/history.
 - Fake -> Gazebo -> real parity.
 
-Not current core: Drone Dock (future vision), autonomous drone (future), 360/multi-camera, top camera, beach cleaner, robot arm, mine detector. RGB–LiDAR colored point cloud yalnızca core tamamlandıktan sonra optional advanced extension.
+Not current core: Drone Dock (future vision), autonomous drone (future), 360/multi-camera, top camera, beach cleaner ve robot arm. RGB–LiDAR colored point cloud yalnızca core tamamlandıktan sonra optional advanced extension.
+
+Safety terminology: `scanned_no_indication` güvenli/temiz/mayından arındırılmış demek değildir; `suspected_hazard` doğrulanmış mayın demek değildir. Rover geçişi kanıt değildir. Current tests simulation/replay/inert targets only; real suspected areas require external competent authority and a separate approved plan.
 
 ## Team
 
@@ -85,6 +89,8 @@ Canonical topic registry is `compatibility/topic_contract.yaml`. Key names:
 ```text
 /sensors/lidar/points
 /sensors/lidar/scan
+/sensors/ground_detector/reading
+/sensors/ground_detector/status
 /sensors/imu/data
 /sensors/gnss/fix
 /sensors/odometry/wheel
@@ -94,19 +100,25 @@ Canonical topic registry is `compatibility/topic_contract.yaml`. Key names:
 /localization/odometry
 /mapping/map
 /mapping/points
+/mapping/traversability
+/mapping/survey_state
+/mapping/hazard_zones
 /cmd_vel_nav
 /cmd_vel_teleop
 /cmd_vel_selected
 /cmd_vel_smoothed
 /cmd_vel
 /navigation/status
+/navigation/survey_route
+/mission/survey_status
 /vehicle/status
 /vehicle/battery
 /perception/detections
+/perception/ground_anomalies
 /perception/scene_report
 ```
 
-Core map is SLAM Toolbox 2D `/mapping/map`; `/mapping/points` is optional 3D output. ROS contract `1.1.1` requires Nav2 `controller_server` and `behavior_server` -> `/cmd_vel_nav`, teleop -> `/cmd_vel_teleop`, then mux -> `/cmd_vel_selected` -> smoother -> `/cmd_vel_smoothed` -> Collision Monitor -> final `/cmd_vel`. Only Collision Monitor publishes final `/cmd_vel`; do not include Humble's upstream navigation launch directly. Canonical ROS topics are global absolute names and the safe launch has no namespace argument; isolation uses the registered ROS domain/Gazebo partition. Humble Collision Monitor ignores stale sensor input, so physical actuation stays blocked until `rover_vehicle` independently enforces tested command and LiDAR freshness. MQTT payload schemas remain `1.0.0`.
+Core mapping includes `/mapping/points` 3D output; `/mapping/map` and `/mapping/traversability` are Nav2-facing 2D/2.5D products. Exact 3D mapper remains TBD until evidence. ROS contract `1.2.0` keeps the 1.1.1 command chain and adds survey/detector contracts. MQTT registry is `1.1.0`; payload schemas remain `1.0.0`. Only Collision Monitor publishes final `/cmd_vel`; Humble stale-sensor behavior still requires the independent `rover_vehicle` freshness gate.
 
 ## Gateway Contract
 
@@ -151,4 +163,4 @@ Canonical docs:
 
 ## Current TBDs
 
-All physical hardware models and receipt state; mission size/load/runtime targets; motor driver/encoder protocol; JetPack release; camera intrinsics/extrinsics; scan projection and optional 3D-map stack; DB/map/video choices; network broker/auth deployment; exact electrical/safety values; budget/suppliers/lead times. Electrical owner is Nisa; values remain TBD—never invent.
+All physical hardware models and receipt state; exact detector model/head count/protocol/effective swath/height/performance; mission size/load/runtime targets; motor driver/encoder protocol; JetPack release; camera intrinsics/extrinsics; scan projection and core 3D-map stack; DB/map/video/3D-stream choices; network broker/auth deployment; exact electrical/safety values; budget/suppliers/lead times. Electrical owner is Nisa; values remain TBD—never invent.

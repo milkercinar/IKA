@@ -1,6 +1,6 @@
 schema_version: "1.1"
 status: simulation_only
-revision: sandbox_v0.2_tracked
+revision: sandbox_v0.3_ground_detector_frame
 evidence_source: generic_software_sandbox_not_bom_cad_or_measurement
 # Every number below is a labeled simulation placeholder for the generic L1
 # tracked rover. None is a measurement, datasheet value or CAD output.
@@ -36,6 +36,8 @@ sensor_mounts:
   camera_front_link: {xyz: [0.46, 0.0, 0.18], rpy: [0.0, 0.0, 0.0]}
   imu_link: {xyz: [0.0, 0.0, 0.105], rpy: [0.0, 0.0, 0.0]}
   gnss_link: {xyz: [-0.30, 0.0, 0.28], rpy: [0.0, 0.0, 0.0]}
+  # Generic single-head logical origin only; not a physical detector envelope/height claim.
+  ground_detector_link: {xyz: [0.48, 0.0, 0.02], rpy: [0.0, 0.0, 0.0]}
 rules:
   - This file is the single source for temporary L1 sandbox envelope, tracked-base and sensor-mount values.
   - Consumers that require copied values must be checked by repository validation.

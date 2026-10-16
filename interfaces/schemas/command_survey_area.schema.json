@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ika.local/schemas/command_survey_area.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "message_id", "rover_id", "timestamp", "data"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "message_id": {"type": "string", "format": "uuid"},
+    "rover_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mission_id", "coordinate_system", "frame_id", "boundary", "policy_version"],
+      "properties": {
+        "mission_id": {"type": "string", "minLength": 1},
+        "coordinate_system": {"const": "local_map"},
+        "frame_id": {"const": "map"},
+        "policy_version": {"type": "string", "minLength": 1},
+        "boundary": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x_m", "y_m"],
+            "properties": {
+              "x_m": {"type": "number"},
+              "y_m": {"type": "number"},
+              "z_m": {"type": "number"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

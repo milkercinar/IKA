@@ -1,6 +1,6 @@
 # ROS 2 Interface Contract
 
-ROS contract version: **1.1.1**. MQTT payload schema version remains **1.0.0**.
+ROS contract version: **1.2.0**. MQTT registry version is **1.1.0**; JSON payload schema version remains **1.0.0**.
 
 The authoritative names and types are in [ROVER_COMMUNICATION_INTERFACE_V1.md](ROVER_COMMUNICATION_INTERFACE_V1.md) and machine-readable [topic_contract.yaml](../../compatibility/topic_contract.yaml).
 
@@ -18,7 +18,9 @@ Rules:
 - In Humble, stale Collision Monitor observation data is ignored rather than guaranteed to stop the rover. `rover_vehicle` must independently gate private actuation on fresh `/cmd_vel` and `/sensors/lidar/scan`; physical motion remains blocked until that behavior is implemented and tested.
 - Physical E-stop is outside ROS and must not depend on this topic chain.
 - `/navigation/status` is `action_msgs/msg/GoalStatusArray`; `/vehicle/status` is `diagnostic_msgs/msg/DiagnosticArray` in v1.
-- Core navigation mapping is 2D SLAM Toolbox on `/mapping/map`. Raw `/sensors/lidar/points` remains authoritative sensor data; `/sensors/lidar/scan` is the canonical derived/native LaserScan for 2D SLAM. `/mapping/points` is optional 3D mapping.
+- Core mapping includes 3D `/mapping/points`; `/mapping/map` and `/mapping/traversability` are 2D/2.5D Nav2 products. Raw `/sensors/lidar/points` remains authoritative sensor data and `/sensors/lidar/scan` remains the derived/native incremental 2D input. Exact 3D SLAM stack is TBD, not the 3D result requirement.
+- Mine-aware survey uses `/sensors/ground_detector/reading`, `/perception/ground_anomalies`, `/mapping/survey_state`, `/mapping/hazard_zones`, `/navigation/survey_route`, `/mission/survey_status` and `rover_interfaces/action/SurveyArea` exactly as registered. The custom messages are justified because standard messages do not represent the required evidence states/uncertainty without semantic abuse.
+- `scanned_no_indication` is not safe/cleared; `suspected_hazard` is not a confirmed mine. Fake/Gazebo/Physical adapters keep these semantics.
 - Standard ROS messages are preferred; custom messages require ADR.
 - Gazebo Fortress plugins and physical drivers normalize their sources to the same canonical ROS 2 topics. The Ground Station Fake Rover emulates the MQTT/Gateway boundary and does not require ROS; all three modes still share the outward MQTT/schema contract.
 - Sensor Data QoS is used for high-rate sensor streams; reliable/transient choices must follow [qos_profiles.yaml](../../compatibility/qos_profiles.yaml).

@@ -1,0 +1,11 @@
+uint8 SUSPECTED_HAZARD=1
+uint8 DEGRADED_OR_INVALID_SCAN=2
+uint8 AUTHORITY_CONFIRMED_CLEAR=3
+uint8 AUTHORITY_CONFIRMED_HAZARD=4
+
+string zone_id
+uint8 classification
+geometry_msgs/Polygon boundary
+float32 confidence
+string source_anomaly_id
+string authority_reference

@@ -18,7 +18,7 @@ Only the provider process/config changes. Backend routes, domain models, MQTT to
 
 ## Process Boundary
 
-`rover_mock` runs as a separate process/container and separate MQTT client. It subscribes to the three exact command topics and publishes the five exact outward topics in `compatibility/mqtt_contract.yaml`. It must not be imported as an in-memory UI mock or call FastAPI internals.
+`rover_mock` runs as a separate process/container and separate MQTT client. It subscribes/publishes every applicable exact path in `compatibility/mqtt_contract.yaml`, including additive area-survey command/status/anomaly/route topics. It must not be imported as an in-memory UI mock or call FastAPI internals.
 
 `ROVER_MODE=fake|gazebo|real` configures the provider/deployment and is published as `runtime_mode` in status. Consumers may display it but must not branch into different schemas or route trees.
 
@@ -34,6 +34,7 @@ Only the provider process/config changes. Backend routes, domain models, MQTT to
 8. `return_home` targets a configured home; if no home exists, fail explicitly rather than inventing coordinates.
 9. Invalid or unsupported messages are logged and not executed. If a valid mission ID can be safely recovered, publish `failed` with an error code; otherwise stay silent on command topics.
 10. Simulate disconnect/reconnect, stale telemetry, low battery and perception events without changing schemas.
+11. Support deterministic survey scenarios: no indication, repeated anomaly, degraded scan, unreachable subarea and replanning. Never emit `safe/cleared` from a no-indication pass.
 
 ## Coordinates
 
@@ -53,5 +54,6 @@ Fake video uses a separate WebRTC/RTSP test source or a documented placeholder e
 | Same local/WGS84 meaning | required | required | required |
 | Same dedupe/stale handling | required | Gateway | Gateway |
 | Provider-specific implementation hidden from UI | required | required | required |
+| Same survey/anomaly/route semantics | required | required | required |
 
 Run `interfaces/tests/validate_examples.py` and Ground Station integration tests before switching provider. A provider switch that requires frontend schema changes fails parity.

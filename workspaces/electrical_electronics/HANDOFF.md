@@ -2,6 +2,17 @@
 
 ## Açık Teslimler
 
+### Ground-detector electrical/EMI requirement matrix
+
+- Status: OPEN_REQUIREMENTS_ONLY
+- Gönderen: Shared mine-aware architecture
+- Beklenen alıcı: Nisa Koyak
+- İstenen çıktı: Unknown-input template for detector power/interface/isolation, grounding/shielding/EMI, harness/connectors, health/self-test and possible multi-head cross-talk.
+- Gerekli giriş: Current logical contract now; exact calculations/values wait for accepted detector datasheet/model.
+- Mevcut durum: `SIMULATION_ONLY`; no detector or exact BOM.
+- Kabul ölçütü: TBD fields are explicit; no invented values/procurement approval; handoff needs to Oğuzhan/Ahmet are revisioned.
+- Sonraki adım: Open a Nisa-owned `feature/electrical-ground-detector-requirements` task when assigned.
+
 ### Future exact BOM / component evidence -> Electrical review
 
 - Status: BLOCKED_WAITING_INPUT

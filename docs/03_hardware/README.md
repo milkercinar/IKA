@@ -9,6 +9,7 @@ Dosyalar:
 - [missing_components.md](missing_components.md)
 - [HARDWARE_SELECTION_AND_BOM.md](HARDWARE_SELECTION_AND_BOM.md)
 - [HARDWARE_TO_CAD_HANDOFF.md](HARDWARE_TO_CAD_HANDOFF.md)
+- [GROUND_DETECTOR_REQUIREMENTS.md](GROUND_DETECTOR_REQUIREMENTS.md): current logical detector requirement; exact hardware remains TBD/absent.
 - [power_architecture.md](power_architecture.md)
 - [mechanical_integration.md](mechanical_integration.md)
 - [sensor_layout.md](sensor_layout.md)

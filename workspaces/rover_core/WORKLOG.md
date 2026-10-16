@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-10-16 - Mine-aware survey contract and simulation-first core plan
+
+- İnsan sorumlu: Oğuzhan Elmas; cross-cutting architecture owner
+- Çalışan: Oğuzhan Elmas; kullanıcı talebiyle ortak mimari/dokümantasyon çalışması
+- Görev: `MINE-SURVEY-ARCH-013`
+- Yapılanlar: 3B mapping ve bounded mine-aware survey core plana alındı. Tek logical `ground_detector_link`, normalized detector reading/status, `SurveyArea` action, survey-state/hazard-zone/route/status contracts ve R6/R13/R14 implementation sırası tanımlandı. Generic sensor link Xacro'ya simulation-only placeholder olarak eklendi; exact cihaz/geometri/response iddiası yapılmadı.
+- Contract etkisi: ROS registry `1.2.0`; mevcut güvenli `/cmd_vel` zinciri korunur. Fake/Gazebo/future Physical adapter'lar aynı dış sözleşmeyi sağlar.
+- Doğrulama: Humble container içinde `rover_interfaces` ve `rover_description` build edildi; description testlerinin 15/15'i geçti. Canonical rover spawn, detector plugin, 3B mapper, coverage ve replan çalıştırılmadı.
+- Sonuç: Architecture/contract teslimi; implementation değildir.
+- Sonraki adım: Oğuzhan'ın current MVP'si R2 ile canonical world/spawn/`/clock`; ardından R3 synthetic detector bridge.
+
 ## 2026-10-09 - R1 simulation-only tracked rover description
 
 - İnsan sorumlu: Oğuzhan Elmas

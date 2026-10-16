@@ -4,7 +4,7 @@ Canonical wire contract: [ROVER_COMMUNICATION_INTERFACE_V1.md](../10_interfaces_
 
 ## Responsibilities
 
-Frontend presents map, target selection, telemetry, video endpoint, mission state, AI detections, logs/history. FastAPI validates inputs, persists mission/history as selected, publishes MQTT and broadcasts updates with WebSocket. The UI does not talk to ROS 2.
+Frontend presents 2D/3D map products, target/survey-polygon selection, survey coverage/hazard/route layers, telemetry, video endpoint, mission state, AI detections and logs/history. FastAPI validates inputs, persists mission/history as selected, publishes MQTT and broadcasts updates with WebSocket. The UI does not talk to ROS 2.
 
 ## Target Flow
 
@@ -17,6 +17,17 @@ map click -> POST mission to backend -> validate coordinate system
 `{rover_id}` is configuration from the selected runtime profile. Production examples may use `01`; application code must not hardcode it.
 
 Recommended REST shape (route names may be frozen when implementation starts): create/cancel mission, read rover snapshot/history, health check. MQTT topic names and JSON fields are already frozen and cannot be renamed through an API decision.
+
+## Survey Flow
+
+```text
+draw local-map polygon -> validate command_survey_area schema
+-> MQTT rover/{rover_id}/command/survey_area -> Gateway -> SurveyArea action
+-> MQTT perception/ground_anomalies + mission/survey_status + navigation/survey_route
+-> backend audit store -> WebSocket -> layered UI
+```
+
+The UI uses exact evidence terms. `scanned_no_indication` is not displayed as cleared/safe ground; `suspected_hazard` is not a confirmed mine. Full point-cloud/video payloads never use MQTT. 3D map streaming/storage transport remains TBD and must not rename the frozen survey event/status contract.
 
 ## Local vs Global
 

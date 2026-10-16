@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "882bdf31-0679-4fa7-9038-102bca69de9b",
+  "rover_id": "01",
+  "timestamp": "2026-10-16T12:00:00Z",
+  "data": {
+    "mission_id": "survey-001",
+    "coordinate_system": "local_map",
+    "frame_id": "map",
+    "policy_version": "survey-policy-v0.1",
+    "boundary": [{"x_m": 0.0, "y_m": 0.0}, {"x_m": 25.0, "y_m": 0.0}, {"x_m": 25.0, "y_m": 20.0}, {"x_m": 0.0, "y_m": 20.0}]
+  }
+}

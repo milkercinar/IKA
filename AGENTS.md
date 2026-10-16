@@ -35,7 +35,9 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Dış sınır Rover Gateway: MQTT komut/telemetri + FastAPI/WebSocket/API. Video WebRTC/RTSP; MQTT değil.
 - Tailscale özel erişim ve Remote SSH içindir; ham DDS'i internet/Tailscale üzerinden ana mimari yapma. ROS 2'yi public internete açma.
 - Agentic/VLM/LLM yalnızca `navigate_to`, `inspect`, `stop`, `return_home`, `capture_image`, `generate_report` gibi high-level action API kullanır. Motorları doğrudan sürmez ve Nav2/safety katmanını atlamaz.
-- Current sensors: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry, tek front RGB camera. Surround/360/top camera aktif mimariye eklenmez.
+- Current logical sensors: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry, tek front RGB camera ve tek mantıksal ground-detector head. Fiziksel ground-detector modeli/sayısı hâlâ TBD ve mevcut değildir; surround/360/top camera aktif mimariye eklenmez.
+- 3B mapping ve mine-aware bounded-area survey core'dur. Detector indication `suspected_hazard`; valid no-indication hücresi `scanned_no_indication`dır. Rover geçişinden veya sinyal yokluğundan `safe`, `cleared`, `mine-free` sonucu çıkarma.
+- Survey indication'da uncertainty-aware keep-out + replan uygula; geçerli alternatif varsa per-event operator onayı beklemeden reachable coverage'a devam et. Alternatif yoksa zorla geçme, alanı unreachable/partial raporla.
 - RGB–LiDAR colorization core kabul kriteri değildir; dönem sonu optional advanced çalışmadır.
 
 ## Roller
@@ -54,10 +56,10 @@ Her insanın AI tarafından yapılan iş geçmişi `people/<person_id>/AI_WORKLO
 
 ## Scope Koruması
 
-- Current SDP: hazardous/difficult-area exploration, mapping, navigation, perception and reporting.
+- Current SDP: hazardous/difficult-area exploration, core 3D mapping, bounded mine-aware ground survey, navigation, perception and reporting.
 - Physical tracked rover primary; simulation contingency.
 - Drone Dock/autonomous drone future vision.
-- Beach cleaner, robot arm ve mine detector aktif scope değildir; core mimari, roadmap, test veya contract'a geri ekleme.
+- Beach cleaner ve robot arm aktif scope değildir. Mine-aware survey artık current core'dur fakat yalnız indication/suspected-hazard üretir; öğrenci projesini operasyonel/certified mine-clearance sistemi olarak tanımlama.
 
 ## Git, Güvenlik ve Doğrulama
 

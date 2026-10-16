@@ -2,6 +2,17 @@
 
 ## Açık Teslimler
 
+### 2026-10-16 - Synthetic detector evidence pipeline and survey consumers
+
+- Status: OPEN
+- Gönderen: Oğuzhan / Rover Core architecture
+- Beklenen alıcı: İlker/Baran (named AI task owner), Zeynep, Nisa, Ahmet/Sümeyye
+- İstenen eylem veya karar: AI normalized-reading clustering spec; Ground Station Fake survey scenarios/UI; Electrical detector interface/EMI requirements; Mechanical generic single-head concept and later BOM-gated CAD.
+- İlgili dosya/interface: ROS 1.2 topics/messages/action; MQTT registry 1.1; `MINE_SURVEY_ROLE_PLAN.md`
+- Mevcut doğrulama: Contract/document skeleton only; no runtime or hardware test.
+- Kabul ölçütü: Each role opens its own owner-named feature task and returns contract-valid evidence/handoff without renaming interfaces.
+- Sonraki adım: Oğuzhan continues R2/R3 and opens a dedicated synthetic detector/3D-map implementation MVP when prerequisites are ready.
+
 ### 2026-10-07 - Exact BOM Package to Mechanical
 
 - Status: BLOCKED_WAITING_INPUT

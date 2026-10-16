@@ -1,0 +1,13 @@
+std_msgs/Header header
+string mission_id
+string phase
+float32 progress_percent
+float32 requested_area_m2
+float32 reachable_area_m2
+float32 valid_scanned_area_m2
+float32 degraded_area_m2
+float32 unknown_area_m2
+float32 unreachable_area_m2
+uint32 suspected_hazard_count
+string detail
+string completion_code

@@ -18,12 +18,13 @@ Mechanical Lead: **Ahmet Bağcı**. Sümeyye, Ahmet'in kuracağı mekanik ekip i
 ## Aktif Montaj Bölgeleri
 
 - Ön/üst: tek 4D/3D LiDAR ve front RGB camera; görüş alanı ve kalibrasyon stabilitesi korunur.
+- Ön/zemine yakın: tek mantıksal ground-detector head için ayarlanabilir/protected mount, ground clearance/height tracking, breakaway ve swept-path değerlendirmesi; exact geometry TBD.
 - Üst: GNSS/RTK antenna; gölgelenme ve EMI riski değerlendirilir.
 - Gövde merkezi: IMU; titreşim, hizalama ve rijit montaj değerlendirilir.
 - İç hacim: compute, storage, network, BMS/DC-DC/power distribution; erişim, soğutma ve izolasyon gerekir.
 - Palet/motor bölgesi: motors, drivers, encoders and mechanical transmission.
 
-Beach cleaner, robot arm, mine detector, surround/top-camera rig ve Drone Dock current CAD baseline'a dahil edilmez. Drone Dock yalnız future vision'dır.
+Beach cleaner, robot arm, surround/top-camera rig ve Drone Dock current CAD baseline'a dahil edilmez. Mine-aware ground detector artık current core requirement'tır; ancak exact model/BOM gelmeden yalnız generic parametric `not-for-fabrication` mount concept yapılabilir. Drone Dock yalnız future vision'dır.
 
 ## Mekanik Interface Prensibi
 

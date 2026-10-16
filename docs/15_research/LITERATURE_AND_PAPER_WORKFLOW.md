@@ -1,5 +1,7 @@
 # Literature and Paper Workflow
 
+Current primary research track includes 3D mapping + coverage planning + ground-detector indications + uncertainty-aware suspected-hazard mapping/routing. Use [MINE_AWARE_SURVEY_RESEARCH.md](MINE_AWARE_SURVEY_RESEARCH.md) for the scoped question and experiment families. Literature terminology must distinguish indication, suspected hazard, confirmed hazard and authority-confirmed clear land.
+
 ## Research Loop
 
 Question -> search strategy -> related-work matrix -> method comparison -> testable hypothesis -> experiment -> results -> discussion -> limitations -> conclusion.

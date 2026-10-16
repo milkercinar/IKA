@@ -1,7 +1,7 @@
 # Oğuzhan Elmas — MVP Planı
 
 Current MVP: R2
-Son güncelleme: 2026-10-09
+Son güncelleme: 2026-10-16
 Çalışma modu: `SIMULATION_ONLY` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
 Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edilebilir MVP'lere bölünmüş halidir. Hangi AI (AI araçları) açılırsa açılsın **nerede kalındığını ve sıradaki işi buradan okur.** Ayrıntılı geçmiş [AI_WORKLOG.md](AI_WORKLOG.md) içindedir; bu dosya ileriye dönük plandır.
@@ -23,18 +23,20 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | ID | MVP | Durum | Bağımlı | Kabul özeti |
 | --- | --- | --- | --- | --- |
 | R0 | Platform, sözleşmeler ve güvenli komut zinciri temeli | DONE | — | Freeze v0.1, Humble/Fortress image, ROS 1.1.1, safe Nav2 launch, publisher graph testi |
-| R1 | Rover tanımı (Xacro + TF) | DONE | R0 | URDF üretiliyor; `base_link` + 5 sensör frame'i tek ağaçta |
+| R1 | Rover tanımı (Xacro + TF) | DONE | R0 | URDF üretiliyor; `base_link` + LiDAR/IMU/GNSS/camera/ground-detector frames tek ağaçta |
 | R2 | Gazebo dünyası, spawn ve `/clock` | NEXT | R1 | Tek rover spawn; tek `/clock` ilerliyor; GUI + headless açılıyor |
-| R3 | Simüle sensörler ve bridge | TODO | R2 | LiDAR/IMU/GNSS/kamera canonical topic, tip ve frame ile yayında |
+| R3 | Simüle sensörler ve bridge | TODO | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
 | R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | TODO | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
 | R5 | Lokal EKF (`odom -> base_link`) | TODO | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
-| R6 | LaserScan + SLAM Toolbox haritası | TODO | R5 | `/mapping/map` + `map -> odom`; smoke test tam geçiyor (`EXP_SLAM_001`) |
+| R6 | Core 3D mapping + Nav map products | TODO | R5 | `/mapping/points`, `/mapping/map`, `/mapping/traversability`; TF/metrics (`EXP_SLAM_001`) |
+| R13 | Bounded coverage + survey state | TODO | R6 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
+| R14 | Synthetic anomaly + hazard keep-out/replan | TODO | R3, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
 | R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | TODO | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
-| R9 | Gateway ROS tarafı v1 | TODO | R8 | MQTT `navigate`/`stop` → Nav2; telemetri/mission status şema testlerini geçiyor |
-| R10 | Ground Station ile ilk uçtan uca sim entegrasyonu | TODO | R9 | Zeynep'in UI/backend'i Gazebo rover'a hedef gönderiyor ve durumu görüyor |
-| R11 | Perception bağlantısı | TODO | R9 | Sim kamera → AI node → `/perception/detections` → MQTT → UI |
-| R12 | Hata senaryoları ve `sim-v0.1` sürümü | TODO | R10, R11 | Sensör kaybı/bağlantı kopması testleri; `develop` → `main` terfisi |
+| R9 | Gateway ROS tarafı v1.2 | TODO | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
+| R10 | Ground Station ile survey uçtan uca sim entegrasyonu | TODO | R9 | UI polygon -> 3D map/coverage/anomaly/replan/route/status görünür |
+| R11 | Visual + ground-anomaly perception bağlantısı | TODO | R9 | camera detections and detector anomaly evidence -> MQTT -> UI |
+| R12 | Hata senaryoları ve `sim-v0.1` sürümü | TODO | R10, R11 | detector/localization/network faults + safe partial/fail; `develop` → `main` terfisi |
 | H1 | Donanım fazı: gereksinimler ve aday listesi | GATED | Oğuzhan'ın açık kararı | Yalnız Oğuzhan donanım fazını açınca başlar |
 | K1 | Ekip GitHub erişimi | IN_PROGRESS | — | Baran daveti kabul; Nisa/Ahmet/Sümeyye/Tuna collaborator durumu kayıtlı |
 | K2 | Ekibe ilk görevlerin dağıtılması | TODO | K1 | Zeynep Ground Station; İlker–Baran AI/Perception; Nisa Electrical görevleri kayıtlı |
@@ -47,7 +49,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### R0 — Platform, sözleşmeler ve güvenli komut zinciri temeli
 
 - Durum: DONE
-- Özet: Architecture Freeze v0.1; Ubuntu 24.04 host + Jammy/Humble/Fortress `ika-dev-sim` image; ROS contract 1.1.1 / MQTT 1.0.0; on paket iskeleti; `safe_navigation.launch.py` (behavior server dahil tek `/cmd_vel` yayıncısı Collision Monitor); namespace reddi; Humble stale-scan fail-open teşhisi; GitHub akışı, kişi günlükleri ve donanım durumu belgeleri.
+- Özet: Architecture Freeze v0.1; Ubuntu 24.04 host + Jammy/Humble/Fortress `ika-dev-sim` image; ROS contract 1.2.0 / MQTT registry 1.1.0 / payload 1.0.0; safe command chain, mine-aware survey contracts, GitHub flow, person logs and hardware-state gates.
 - Kanıt: `workspaces/rover_core/WORKLOG.md`, `workspaces/_shared/WORKLOG.md`, commit `7a1c16a` ve öncesi.
 
 ### R1 — Rover tanımı (Xacro + TF)
@@ -64,7 +66,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [x] Yasak frame'ler (`camera_left/right/rear/top`) yok.
   - [x] Humble container içinde `colcon build` (10 paket) ve `colcon test` (14 test) geçiyor.
   - [x] RViz görsel kontrolü Oğuzhan tarafından yapıldı.
-- Son oturum: 2026-10-09 — Paletli model, CAD-mesh yuvası, 14 test, CI geometri kontrolü, ADR ve `left_track`/`right_track` frame sözleşmesi tamamlandı. Sonraki adım: R2 (Gazebo dünyası + spawn + `/clock`). R2'den önce NVIDIA sürücü uyuşmazlığı için bilgisayar yeniden başlatılmalı.
+- Son oturum: 2026-10-16 — Mine-aware scope ADR ile R1 modeline generic simulation-only `ground_detector_link` eklendi; exact detector/CAD iddiası yok. Güncel validation bu task kapanışında kaydedilecek. Sonraki adım R2 (Gazebo dünyası + spawn + `/clock`), ardından R3 synthetic detector dahil sensors.
 
 ### R2 — Gazebo dünyası, spawn ve `/clock`
 
@@ -76,13 +78,13 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] Tek rover entity; adı profilden (`ROVER_ID`) geliyor.
   - [ ] Domainde tam bir `/clock` yayıncısı var ve ilerliyor.
   - [ ] Gazebo GUI senin ekranında açılıyor (X11/GPU ilk gerçek test).
-- Son oturum: —
+- Son oturum: 2026-10-16 — Kullanıcı onayıyla proje planına core 3B mapping ve mine-aware bounded survey eklendi; R2 implementation başlatılmadı. Sonraki tek adım canonical Fortress world + rover spawn + ilerleyen tek `/clock` kabulünü uygulamak.
 
 ### R3 — Simüle sensörler ve bridge
 
 - Durum: TODO
 - Hedef: Fiziksel sürücülerin ileride vereceği topic'lerin aynısının simülasyondan gelmesi.
-- Kapsam: `gpu_lidar` → `/sensors/lidar/points` (PointCloud2), IMU → `/sensors/imu/data`, NavSat → `/sensors/gnss/fix`, kamera → `/sensors/camera/front/image_raw` + `camera_info`. `frame_id`'ler SDF'te açıkça; QoS `sensor_stream`. Sensör hız/FOV/gürültü değerleri simulation-only config'te.
+- Kapsam: `gpu_lidar` → `/sensors/lidar/points` (PointCloud2), IMU → `/sensors/imu/data`, NavSat → `/sensors/gnss/fix`, kamera → `/sensors/camera/front/image_raw` + `camera_info`; seeded inert-target synthetic adapter -> `/sensors/ground_detector/reading` + status. `frame_id`'ler açıkça; QoS registry'den. Sensör/detector response değerleri simulation-only config'te.
 - Kabul kriterleri:
   - [ ] Her topic `compatibility/topic_contract.yaml`'daki ad, tip ve frame ile yayında (`ros2 topic info -v`, `ros2 topic hz`).
   - [ ] Ortama özel alias topic yok.
@@ -111,15 +113,41 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] Rover sürülünce EKF pozu ile Gazebo gerçek pozu makul uyumda (gözlem; eşik `EXP` kaydında tanımlanır).
 - Son oturum: —
 
-### R6 — LaserScan + SLAM Toolbox haritası
+### R6 — Core 3D mapping + Nav map products
 
 - Durum: TODO
-- Hedef: Nav2'nin kullanacağı 2D harita ve sim smoke testinin tamamı.
-- Kapsam: `pointcloud_to_laserscan` → `/sensors/lidar/scan`; SLAM Toolbox mapping modu → `/mapping/map` + `map -> odom`; harita kaydetme.
+- Hedef: Core 3D map ile Nav2'nin kullanacağı 2D/2.5D ürünleri aynı `map` frame ve tek TF ownership altında üretmek.
+- Kapsam: Exact 3D mapper selection task (benchmark/evidence; implementation TBD) -> `/mapping/points`; `pointcloud_to_laserscan` + SLAM Toolbox incremental baseline -> `/mapping/map`; terrain projection -> `/mapping/traversability`; harita kaydetme/versioning.
 - Kabul kriterleri:
   - [ ] `map -> odom -> base_link` kesintisiz; her edge'in tek yayıncısı var.
-  - [ ] Test dünyasında gezinti sonrası tutarlı harita; kayıtlı `EXP_SLAM_001`.
+  - [ ] `/mapping/points` core 3D output and `/mapping/traversability` publish with valid frame/time.
+  - [ ] Test dünyasında gezinti sonrası 3D/2D products tutarlı; kayıtlı `EXP_SLAM_001`.
   - [ ] `SIMULATION_SMOKE_TEST.md` tamamen geçiyor; `_shared/HANDOFF.md` smoke test kaydı kapanıyor.
+- Son oturum: —
+
+### R13 — Bounded coverage + survey state
+
+- Durum: TODO
+- Hedef: Ground Station'ın verdiği local-map polygon içindeki ulaşılabilir alanı audit edilebilir policy ile taramak.
+- Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı.
+- Kabul kriterleri:
+  - [ ] Self-intersecting/invalid/WGS84 polygon rejected; valid local-map polygon accepted.
+  - [ ] Only valid health/pose/height samples create `scanned_no_indication`; terminology tests reject safe/cleared inference.
+  - [ ] Pivot/reverse never sweeps unvalidated ground unless policy proves coverage.
+  - [ ] Requested/reachable/scanned/degraded/unknown/unreachable area metrics recorded in `EXP_SURVEY_001`.
+- Son oturum: —
+
+### R14 — Synthetic anomaly + hazard keep-out/replan
+
+- Durum: TODO
+- Hedef: Detector indication'ı haritada suspected-hazard bölgesine dönüştürmek ve kalan reachable coverage'a otonom devam etmek.
+- Bağımlılık: R3/R13 and İlker/Baran's contract-valid anomaly evidence node or deterministic baseline.
+- Kapsam: `/perception/ground_anomalies` -> `/mapping/hazard_zones` -> Nav2 keep-out, `/navigation/survey_route`, silent event/audit and route revision.
+- Kabul kriterleri:
+  - [ ] Repeated synthetic observations form stable anomaly ID/uncertainty zone; single event is not called confirmed mine.
+  - [ ] Valid alternate path replans without per-event operator approval and never enters keep-out.
+  - [ ] No valid path marks subarea unreachable and mission partial/failed; no forced crossing.
+  - [ ] `EXP_GROUND_001` and `EXP_NAV_###` record false events/localization/replan/keep-out metrics.
 - Son oturum: —
 
 ### R7 — `rover_vehicle` freshness interlock
@@ -146,34 +174,34 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] Bayat girdi testleri R7 ile birlikte geçiyor; `_shared/HANDOFF.md` komut zinciri kaydı kapanıyor.
 - Son oturum: —
 
-### R9 — Gateway ROS tarafı v1
+### R9 — Gateway ROS tarafı v1.2
 
 - Durum: TODO
 - Hedef: Ground Station'ın Gazebo rover'ı Fake Rover ile aynı sözleşmeden sürebilmesi.
-- Kapsam: `rover_gateway` (Python/rclpy + paho-mqtt + jsonschema): `command/navigate` (local_map) → `NavigateToPose`; `command/stop` → iptal; `command/return_home` → yapılandırılmış ev noktası veya açık hata; `telemetry/pose|status|battery` ve `mission/status` yayını; `message_id` dedupe; retained komutları çalıştırmama.
+- Kapsam: Existing navigate/stop/return-home plus `command/survey_area` -> `SurveyArea`; telemetry/mission plus survey status, ground anomalies and candidate route; schema validation/dedupe/stale/retained rules. Raw point cloud/video/detector packets never MQTT.
 - Kabul kriterleri:
   - [ ] `interfaces/examples` ve negatif vakalar Gateway üzerinden geçiyor.
   - [ ] Yerel broker ile navigate → running → completed akışı gözleniyor.
   - [ ] Aynı `message_id` iki kez çalışmıyor; bayat retained durum reddediliyor.
 - Son oturum: —
 
-### R10 — Ground Station ile ilk uçtan uca sim entegrasyonu
+### R10 — Ground Station ile survey uçtan uca sim entegrasyonu
 
 - Durum: TODO
 - Hedef: Kanonik senaryonun ilk çalıştırılması.
 - Bağımlılık: Zeynep'in backend + Fake Rover işi hazır olmalı.
-- Kapsam: `integration` profili, tek koordinatör; Zeynep'in Mac'i frozen Gateway contract'ına bağlanır; UI'dan hedef → Gazebo'da hareket → durum UI'da.
+- Kapsam: `integration` profili, tek koordinatör; Zeynep'in Mac'i frozen Gateway contract'ına bağlanır; UI polygon -> Gazebo coverage/3D map -> anomaly/keep-out/replan -> survey state/route/status UI.
 - Kabul kriterleri:
   - [ ] Fake Rover'dan Gazebo Gateway'e geçişte UI/backend kodu değişmiyor.
   - [ ] Sonuç `_shared/WORKLOG.md` ve `EXP_GCS_001` olarak kayıtlı.
 - Son oturum: —
 
-### R11 — Perception bağlantısı
+### R11 — Visual + ground-anomaly perception bağlantısı
 
 - Durum: TODO
-- Hedef: Simüle kameradan tespitin UI'a kadar gelmesi.
-- Bağımlılık: İlker/Baran'ın `/perception/detections` üreten node'u.
-- Kapsam: Gazebo dünyasına tespit edilecek nesneler; Gateway'de `perception/detections` çevirisi.
+- Hedef: Simüle camera detections and ground-detector anomaly evidence reach autonomy/Gateway/UI with separate semantics.
+- Bağımlılık: İlker/Baran'ın contract-valid `/perception/detections` ve `/perception/ground_anomalies` outputs.
+- Kapsam: Gazebo visual objects + inert virtual ground targets; both Gateway translations; AI cannot command vehicle.
 - Kabul kriterleri:
   - [ ] Sim kamera görüntüsü AI node'una ulaşıyor.
   - [ ] Tespitler şemaya uygun olarak MQTT'de ve UI'da görünüyor.
@@ -183,7 +211,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 - Durum: TODO
 - Hedef: İlk gösterilebilir simülasyon sürümü.
-- Kapsam: Sensör kaybı, MQTT kopması ve yeniden bağlanma, düşük batarya (sim), görev iptali senaryoları; release kontrol listesi; `develop` → `main` terfisi.
+- Kapsam: Sensor/detector/localization loss, degraded scan, no valid route, MQTT reconnect, low battery (sim), cancellation; explicit partial/fail and no unsafe claim; release checklist and `develop` -> `main` promotion.
 - Kabul kriterleri:
   - [ ] Hata senaryolarında sistem güvenli durumda ve anlaşılır hata veriyor.
   - [ ] `GIT_WORKFLOW.md` terfi kontrol listesinin tamamı geçiyor; `main`'e `sim-v0.1` olarak alındı.
@@ -193,6 +221,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 - Durum: GATED
 - Kapı: Yalnız Oğuzhan "donanım fazını açıyorum" dediğinde başlar ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md), [HARDWARE_SELECTION_AND_BOM.md](../../docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md)). O zamana kadar hiçbir AI aday parça seçimi yapmaz veya yapılmış gibi yazmaz.
+- Mine-aware additions: exact ground-detector model/head count/controller/protocol, effective swath/height, health/self-test, Nisa EMI/electrical review and Ahmet mount envelope are mandatory evidence fields.
 - Son oturum: —
 
 ## Kaptan / Koordinasyon (kod dışı)
@@ -210,10 +239,10 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 - Durum: TODO
 - Yapılacaklar:
-  - [ ] Zeynep: backend + ayrı Fake Rover görevi açıldı (`workspaces/ground_station/ACTIVE_TASK.md`).
-  - [ ] İlker/Baran: `dataset_v0.1` ve offline detection baseline iş bölümü kayıtlı.
-  - [ ] Nisa: simulation-only electrical requirements/power-budget template görevi açıldı (`workspaces/electrical_electronics/ACTIVE_TASK.md`).
-  - [ ] Ahmet/Sümeyye: donanım yokken yapılabilecek generic/konsept mekanik iş kararı.
+  - [ ] Zeynep: backend + ayrı Fake Rover + survey polygon/layers görevi açıldı (`workspaces/ground_station/ACTIVE_TASK.md`).
+  - [ ] İlker/Baran: visual `dataset_v0.1` ve `ground_anomaly_dataset_v0.1` görev sahipleri/iş bölümü kayıtlı.
+  - [ ] Nisa: simulation-only electrical + detector EMI/interface requirements taskı açıldı.
+  - [ ] Ahmet/Sümeyye: generic `not-for-fabrication` single-head mount concept yapılıp yapılmayacağı atanmış.
 - Son oturum: —
 
 ### K3 — Dönem tarihlerinin roadmap'e işlenmesi

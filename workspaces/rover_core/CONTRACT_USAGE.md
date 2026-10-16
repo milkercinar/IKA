@@ -17,12 +17,17 @@ Current mode is `SIMULATION_ONLY`; no selected/ordered/received/verified project
 | --- | --- | --- |
 | sensor adapter | vendor/plugin data | canonical `/sensors/*` topics and sensor frames |
 | localization | IMU, GNSS, wheel odometry, LiDAR as selected | `/localization/pose`, `/localization/odometry`; local EKF owns `odom -> base_link` |
-| mapping | `/sensors/lidar/scan`, localization | core `/mapping/map`; SLAM modes own `map -> odom`; optional `/mapping/points` |
+| mapping | `/sensors/lidar/points`, `/sensors/lidar/scan`, localization | core `/mapping/points`; Nav products `/mapping/map` + `/mapping/traversability`; mode-selected owner of `map -> odom` |
+| detector adapter | vendor/plugin data | `/sensors/ground_detector/reading`, `/sensors/ground_detector/status`; vendor raw protocol remains private |
+| survey orchestration | local-map polygon, mapping, detector/anomaly evidence | `SurveyArea`, `/mapping/survey_state`, `/mission/survey_status` |
+| hazard-aware planner | anomalies, traversability, survey state | `/mapping/hazard_zones`, `/navigation/survey_route`, Nav2 keep-out/replan |
 | navigation | map, localization, Nav2 action goal | controller and behavior servers produce only `/cmd_vel_nav`; status adapter produces `/navigation/status` |
 | local teleop | authorized operator input | `/cmd_vel_teleop`; never final `/cmd_vel` |
 | command safety chain | Nav2/teleop candidates | mux -> selected -> smoother -> Collision Monitor -> final `/cmd_vel` |
 | vehicle safety | final `/cmd_vel`, watchdog and hardware E-stop state | private actuator adapter, `/vehicle/status`, `/vehicle/battery` |
 | Gateway ROS side | canonical ROS state/actions | exact MQTT v1 translation |
+
+`scanned_no_indication` is evidence under a recorded policy, not safe/cleared land. `suspected_hazard` is not a confirmed mine. On indication create/update a keep-out and continue reachable coverage without per-event approval; no valid path means unreachable/partial, never a forced crossing.
 
 Fake/Gazebo/physical source selection occurs below these logical interfaces. No environment-specific topic/frame alias is allowed.
 

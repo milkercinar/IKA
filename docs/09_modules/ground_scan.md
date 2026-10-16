@@ -2,13 +2,13 @@
 
 ## Status
 
-PRIVATE/FUTURE IDEA — NOT CURRENT SDP SCOPE. Not an active module, experiment or deliverable; do not import it into public/current plans.
+CURRENT CORE CONCEPT — mine-aware bounded-area survey. This file is a short module pointer; canonical scope is [MINE_AWARE_AREA_SURVEY.md](../00_overview/MINE_AWARE_AREA_SURVEY.md), interfaces are in [ROVER_COMMUNICATION_INTERFACE_V1.md](../10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md), and safety rules are [MINE_AWARE_SURVEY_SAFETY.md](../16_safety/MINE_AWARE_SURVEY_SAFETY.md).
 
 ## Tanım
 
-Ön, alt veya yan bölgelere takılabilecek sensörlerle belirli koordinatlarda zemin/anomali/hedef tarama yapmayı amaçlayan modüldür.
+Tek mantıksal ön başlıkla başlayarak seçilmiş local-map polygon içinde zemin/anomali tarama, 3B mapping, suspected-hazard işaretleme, coverage ve kaçınma rotası üretmeyi amaçlar.
 
-Kullanıcı mayın tarama örneği vermiştir; ancak bu alan güvenlik ve yasal yetki açısından çok hassastır.
+Fiziksel detector/head count/model yoktur ve TBD'dir. Bir sinyal mayın doğrulaması değildir; no-indication veya rover geçişi güvenli/temiz alan kanıtı değildir.
 
 ## Güvenlik Sınırı
 
@@ -23,8 +23,8 @@ dışına çıkılmamalıdır.
 
 ## Açık Kararlar
 
-- Sensör tipi: TBD.
-- Montaj konumu: TBD.
-- Tarama yüksekliği: TBD.
-- Veri işleme yöntemi: TBD.
-- Uyarı/event formatı: TBD.
+- Sensör tipi/modeli/protokolü: TBD.
+- Fiziksel başlık sayısı ve tarama genişliği: TBD; öncelik evidence-passing tek başlık.
+- Montaj yüksekliği/geometrisi: TBD; simülasyonda `ground_detector_link` placeholder.
+- 3D SLAM implementation: TBD; 3D output core.
+- Normalized reading/anomaly/survey event formatı: ROS 1.2 ve MQTT registry 1.1 içinde frozen.

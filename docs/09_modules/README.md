@@ -1,8 +1,8 @@
-# 09 - Future Concepts (Not Current SDP Scope)
+# 09 - Module Notes
 
-This folder preserves historical/future concept notes. None of its mechanisms, topics, capabilities or milestones are part of the current architecture.
+This folder mostly preserves historical/future concept notes. The exception is `ground_scan.md`, which is now a pointer to the current core mine-aware survey architecture after the 2026-10-16 ADR.
 
-The only stated future vision is Drone Dock + autonomous drone. Beach cleaner, robot arm and ground/mine detector notes are archived ideas and must not be imported into active scope, roadmap, contracts or acceptance tests. Mine-related concepts must remain private/future-only and subject to strict legal/safety review.
+The stated future vision is Drone Dock + autonomous drone. Beach cleaner and robot arm remain archived ideas. Ground/mine detector survey is current core under strict indication/suspected-hazard terminology and simulation/inert-test safety limits; canonical requirements live outside this folder.
 
 Current architecture is defined by `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`.
 

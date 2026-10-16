@@ -1,5 +1,7 @@
 # Ground Station Scope
 
+Current core also includes local-map survey polygon assignment; 3D/elevation, traversability, survey-state, suspected-hazard and candidate-route layers; detector/mission health; and auditable exports. `scanned_no_indication` is never labeled safe/cleared. See [GROUND_SURVEY_UI.md](GROUND_SURVEY_UI.md) and the canonical Gateway contract.
+
 Ground Station, operatörün rover'ı izlemesini, görev vermesini ve sistem çıktısını anlamasını sağlayan uygulamadır.
 
 ## Fonksiyonlar

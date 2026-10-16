@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail CI when the frozen ROS 1.1 velocity authority chain drifts."""
+"""Fail CI when the frozen ROS 1.2 command/survey contracts drift."""
 
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -50,14 +50,47 @@ def main() -> None:
     cyclone_root = ET.parse(CYCLONEDDS_CONFIG).getroot()
     cyclone_ns = {"cdds": "https://cdds.io/config"}
 
-    require(topics["contract_version"] == "1.1.1", "ROS contract must be 1.1.1")
+    require(topics["contract_version"] == "1.2.0", "ROS contract must be 1.2.0")
     require(
         topics["contract_version"] == versions["ros_contract_version"],
         "versions.yaml ROS contract drift",
     )
     require(
-        mqtt["contract_version"] == versions["mqtt_contract_version"] == "1.0.0",
-        "MQTT schema/version changed or drifted without its own decision",
+        mqtt["contract_version"] == versions["mqtt_contract_version"] == "1.1.0"
+        and mqtt["payload_schema_version"]
+        == versions["payload_schema_version"]
+        == "1.0.0",
+        "MQTT registry/payload schema version drift",
+    )
+
+    required_survey_topics = {
+        "ground_detector_reading": ("/sensors/ground_detector/reading", "rover_interfaces/msg/GroundDetectorReading"),
+        "map_3d": ("/mapping/points", "sensor_msgs/msg/PointCloud2"),
+        "traversability": ("/mapping/traversability", "nav_msgs/msg/OccupancyGrid"),
+        "survey_state": ("/mapping/survey_state", "rover_interfaces/msg/SurveyGrid"),
+        "hazard_zones": ("/mapping/hazard_zones", "rover_interfaces/msg/HazardZoneArray"),
+        "survey_route": ("/navigation/survey_route", "nav_msgs/msg/Path"),
+        "survey_status": ("/mission/survey_status", "rover_interfaces/msg/SurveyStatus"),
+        "ground_anomalies": ("/perception/ground_anomalies", "rover_interfaces/msg/GroundAnomalyArray"),
+    }
+    for key, (name, message_type) in required_survey_topics.items():
+        require(
+            topics["topics"][key]["name"] == name
+            and topics["topics"][key]["type"] == message_type,
+            f"survey topic contract drift: {key}",
+        )
+    require(
+        topics["navigation"]["survey_action"] == "rover_interfaces/action/SurveyArea",
+        "SurveyArea action contract drift",
+    )
+    require(
+        topics["survey_policy"]["forbidden_inference"]
+        == "no_indication_or_rover_traversal_means_safe_or_cleared",
+        "survey safety terminology drift",
+    )
+    require(
+        topics["topics"]["map_3d"]["availability"] == "core_3d_mapping",
+        "3D mapping must remain core",
     )
 
     nav_publishers = topics["topics"]["cmd_vel_nav"]["producers"]
@@ -198,8 +231,8 @@ def main() -> None:
     )
 
     print(
-        "validated ROS contract 1.1.1 velocity authority, global namespace and "
-        "Humble stale-source boundary; MQTT schema remains 1.0.0"
+        "validated ROS contract 1.2.0 command/survey authority, global namespace and "
+        "Humble stale-source boundary; MQTT registry 1.1.0 / payload schema 1.0.0"
     )
 
 

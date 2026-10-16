@@ -65,6 +65,15 @@
   </link>
   <xacro:sensor_joint name="camera_front_link"/>
 
+  <!-- Generic simulation-only single-head detector marker; exact hardware/CAD remains TBD. -->
+  <link name="ground_detector_link">
+    <visual name="ground_detector_marker">
+      <geometry><box size="${' '.join(str(v) for v in mk['ground_detector']['size'])}"/></geometry>
+      <material name="ika_sensor"/>
+    </visual>
+  </link>
+  <xacro:sensor_joint name="ground_detector_link"/>
+
   <link name="camera_front_optical_frame"/>
   <joint name="camera_front_optical_joint" type="fixed">
     <parent link="camera_front_link"/>

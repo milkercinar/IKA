@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "a360e049-528e-4dfd-8053-8a23517072fa",
+  "rover_id": "01",
+  "timestamp": "2026-10-16T12:00:13Z",
+  "data": {
+    "mission_id": "survey-001",
+    "coordinate_system": "local_map",
+    "frame_id": "map",
+    "route_revision": 2,
+    "classification": "candidate_hazard_avoiding_route_not_safety_certification",
+    "points": [{"x_m": 0.0, "y_m": 0.0}, {"x_m": 6.5, "y_m": 2.0}, {"x_m": 9.0, "y_m": 5.5}]
+  }
+}

@@ -14,6 +14,16 @@ compute:
 sensors:
   lidar: {count: 1, class: 4D_or_3D_pointcloud_lidar, model: TBD, transport: TBD}
   camera_front: {count: 1, class: rgb_camera, model: TBD, transport: TBD}
+  ground_detector:
+    count: 1_preferred_logical_head_physical_count_TBD
+    class: ground_anomaly_or_metal_detector
+    model: TBD
+    transport: TBD
+    output_access: TBD
+    effective_swath_m: TBD
+    height_tolerance_m: TBD
+    health_self_test: TBD
+    current_state: requirement_only_not_selected_or_present
   imu: {count: 1, model: TBD, transport: TBD}
   gnss_rtk: {count: 1, model: TBD, transport: TBD}
   encoders: {class: wheel_or_track_odometry, model: TBD, transport: TBD}
@@ -39,3 +49,5 @@ rules:
   - Physical drivers adapt to the canonical ROS 2 interface.
   - ROS 2 Humble Collision Monitor ignores stale sensor input; rover_vehicle must independently block nonzero actuation when command or LiDAR freshness is invalid.
   - Power and safety selections require Nisa Koyak as the electrical/electronics owner.
+  - Ground-detector vendor/raw protocol stays behind an adapter; public normalized ROS contract is stable across Fake, Gazebo and future Physical modes.
+  - A detector no-indication or rover traversal is never recorded as safe, cleared or mine-free land.

@@ -5,14 +5,16 @@
 1. Freeze contracts/dev environment (v0.1 complete as design).
 2. Build one explicitly generic simulation-only rover with canonical clock/TF/sensor/Gateway contracts.
 3. Fake Rover + Ground Station mission/telemetry implementation.
-4. Simulation-only local EKF + 2D SLAM Toolbox + Nav2 mission and command-safety chain.
-5. Detection/segmentation from public/synthetic/Gazebo/replay data and stable ROS output.
-6. Simulation fault/performance experiments and end-to-end hazardous-area scenario.
-7. Future gate, only when Oğuzhan activates it: define hardware requirements/candidates and accept exact BOM H3.
-8. Hand exact datasheet/CAD/constraints package to Ahmet; develop canonical fabrication CAD and BOM/CAD-matched twin.
-9. Electrical-owner-approved power/safety, received Jetson/vehicle adapters and controlled physical integration.
-10. As-built correlation, repeated end-to-end scenario and measured field results.
-11. Optional RGB–LiDAR colored point cloud only after core acceptance.
+4. Simulation-only local EKF + incremental 2D SLAM/Nav2 + core 3D mapping and 2.5D traversability.
+5. Synthetic single-head ground detector, survey-state grid, bounded coverage planner and `SurveyArea` action.
+6. Ground-anomaly clustering -> uncertainty keep-out -> autonomous replan; Ground Station survey layers and Fake/Gazebo parity.
+7. Camera detection/segmentation from public/synthetic/Gazebo/replay data and stable ROS output.
+8. Simulation fault/performance experiments and end-to-end mine-aware survey scenario.
+9. Future gate, only when Oğuzhan activates it: define hardware requirements/candidates including detector and accept exact BOM H3.
+10. Hand exact datasheet/CAD/constraints package to Ahmet; develop canonical fabrication CAD and BOM/CAD-matched twin.
+11. Nisa-approved power/EMI/safety, received compute/vehicle/detector adapters and controlled inert-target integration.
+12. As-built correlation, repeated end-to-end scenario and measured controlled-field results.
+13. Optional RGB–LiDAR colored point cloud only after core acceptance.
 
 Integrate every 1–2 weeks using target selection -> navigate -> map -> observe -> report.
 
@@ -39,4 +41,4 @@ If procurement/sponsorship blocks the physical rover, deliver the same mission o
 
 ## Future
 
-Drone Dock and autonomous drone are later-period vision. Beach cleaner, robot arm and mine detector are not on the current roadmap.
+Drone Dock and autonomous drone are later-period vision. Beach cleaner and robot arm are not on the current roadmap. Mine-aware bounded-area survey and core 3D mapping are current roadmap items; no operational clearance claim is permitted.

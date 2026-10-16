@@ -1,6 +1,6 @@
 # İKA — Otonom Paletli Keşif Roverı
 
-İKA, tehlikeli veya erişimi zor alanlarda keşif, haritalama ve AI destekli durumsal farkındalık için geliştirilen okul/Senior Design projesidir. Birincil hedef fiziksel paletli roverdır. ROS 2/Gazebo geliştirme yöntemi zorunludur; donanım/sponsorluk başarısız olursa aynı sözleşmeleri kullanan simülasyon tabanlı gösterim contingency planıdır.
+İKA, tehlikeli veya erişimi zor alanlarda keşif, core 3B haritalama, mayın farkındalıklı alan taraması ve AI destekli durumsal farkındalık için geliştirilen okul/Senior Design projesidir. Birincil hedef fiziksel paletli roverdır. ROS 2/Gazebo geliştirme yöntemi zorunludur; donanım/sponsorluk başarısız olursa aynı sözleşmeleri kullanan simülasyon tabanlı gösterim contingency planıdır.
 
 **Bugünkü fiziksel durum (2026-10-09): Proje donanımı yoktur; exact seçim/sipariş/teslim kanıtı yoktur ve aktif geliştirme modu `SIMULATION_ONLY` — yalnız Fake/Gazebo/replay'dir.** Donanım gelecekte geldiğinde Oğuzhan [canonical hardware state](docs/03_hardware/CURRENT_HARDWARE_STATE.md) ve BOM dosyalarını açıkça güncelleyecektir. Bir donanım kategorisinin dokümanda geçmesi o parçanın seçildiği veya elde bulunduğu anlamına gelmez.
 
@@ -18,7 +18,7 @@ ADR olmadan değiştirilemez:
 - Tailscale yalnızca özel Gateway/API/SSH erişimi içindir; ham DDS birincil uzak bağlantı değildir.
 - Video MQTT ile taşınmaz; WebRTC veya RTSP kullanılır (seçim TBD).
 - Tek canonical Gazebo roverı; Fake/Gazebo/Physical aynı dış mantıksal sözleşmeyi korur.
-- Core sensörler: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry ve tek ön RGB kamera.
+- Core mantıksal sensörler: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry, tek ön RGB kamera ve fiziksel modeli henüz TBD olan tek ground-detector head.
 - RGB–LiDAR colorization yalnızca dönem sonu optional advanced extension'dır; 360° kamera sistemi aktif mimaride yoktur.
 
 ## AI ve Yeni Üye Okuma Sırası
@@ -46,9 +46,9 @@ Fake Rover / Gazebo Rover / Physical Rover
         -> Ground Station
 ```
 
-Core: otonom navigasyon, SLAM/mapping, localization, GNSS/RTK+IMU+encoder füzyonu, engelden kaçınma, AI detection/segmentation, Ground Station ve uzak görev/izleme.
+Core: otonom navigasyon, 3B SLAM/mapping, localization, GNSS/RTK+IMU+encoder füzyonu, engelden kaçınma, bounded coverage survey, ground-anomaly işaretleme/kaçınma, AI detection/segmentation, Ground Station ve uzak görev/izleme. `scanned_no_indication` güvenli/temiz arazi iddiası değildir; `suspected_hazard` doğrulanmış mayın değildir.
 
-Future vision: Drone Dock ve otonom drone. Beach cleaner, robot arm ve mine detector güncel SDP scope değildir. Güvenlik açısından mayın fikri yalnızca özel gelecek fikri olarak tutulabilir; aktif plan veya deney değildir.
+Future vision: Drone Dock ve otonom drone. Beach cleaner ve robot arm güncel SDP scope değildir. Mine-aware survey current core'dur; yalnız simulation/replay/inert-target geliştirmesi öğrenci ekibinin bağımsız kapsamındadır. Ayrıntı: [Mine-Aware Area Survey](docs/00_overview/MINE_AWARE_AREA_SURVEY.md).
 
 ## Repo Alanları
 

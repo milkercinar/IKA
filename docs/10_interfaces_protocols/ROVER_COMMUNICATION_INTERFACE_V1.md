@@ -2,9 +2,9 @@
 
 Status: **Canonical single source of truth — frozen unless ADR changes it.**
 
-ROS contract version: `1.1.1`
+ROS contract version: `1.2.0`
 
-MQTT payload schema version: `1.0.0`
+MQTT registry version: `1.1.0`; individual JSON payload schema version: `1.0.0`
 
 This document governs Fake Rover, Gazebo Rover and Physical Rover.
 
@@ -26,6 +26,8 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | --- | --- | --- | --- |
 | `/sensors/lidar/points` | `sensor_msgs/msg/PointCloud2` | LiDAR adapter -> mapping/navigation | frame `lidar_link` |
 | `/sensors/lidar/scan` | `sensor_msgs/msg/LaserScan` | configured cloud projection/native driver -> SLAM Toolbox | frame `lidar_link`; core 2D SLAM input |
+| `/sensors/ground_detector/reading` | `rover_interfaces/msg/GroundDetectorReading` | Fake/Gazebo/physical adapter -> anomaly pipeline | frame `ground_detector_link`; normalized, vendor-neutral; no confirmed-mine semantics |
+| `/sensors/ground_detector/status` | `diagnostic_msgs/msg/DiagnosticArray` | detector adapter -> autonomy/Gateway | health/self-test; exact hardware fields remain private adapter detail |
 | `/sensors/imu/data` | `sensor_msgs/msg/Imu` | IMU -> localization | frame `imu_link` |
 | `/sensors/gnss/fix` | `sensor_msgs/msg/NavSatFix` | GNSS -> localization | frame `gnss_link` |
 | `/sensors/odometry/wheel` | `nav_msgs/msg/Odometry` | encoder adapter -> localization | `odom`/`base_link`; input only, no competing TF |
@@ -34,20 +36,28 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | `/localization/pose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | estimator -> consumers | frame `map` |
 | `/localization/odometry` | `nav_msgs/msg/Odometry` | local EKF -> Nav2 | `odom`/`base_link`; local EKF owns TF |
 | `/mapping/map` | `nav_msgs/msg/OccupancyGrid` | SLAM Toolbox -> Nav2/Gateway | core 2D navigation map |
-| `/mapping/points` | `sensor_msgs/msg/PointCloud2` | optional 3D mapper -> storage/view | optional, not Nav2 core success criterion |
+| `/mapping/points` | `sensor_msgs/msg/PointCloud2` | core 3D mapper -> storage/view/traversability | core 3D map; exact mapper TBD |
+| `/mapping/traversability` | `nav_msgs/msg/OccupancyGrid` | 3D/terrain projection -> Nav2/Gateway | 2.5D-derived navigation product; not survey evidence |
+| `/mapping/survey_state` | `rover_interfaces/msg/SurveyGrid` | coverage evaluator -> planner/Gateway | evidence state; `scanned_no_indication` is not safe/cleared |
+| `/mapping/hazard_zones` | `rover_interfaces/msg/HazardZoneArray` | anomaly policy -> Nav2/Gateway | uncertainty-aware keep-out/exclusion zones |
 | `/cmd_vel_nav` | `geometry_msgs/msg/Twist` | Nav2 `controller_server` + `behavior_server` -> selector | autonomous candidate command; recovery behaviors use the same protected route |
 | `/cmd_vel_teleop` | `geometry_msgs/msg/Twist` | authorized local teleop -> selector | manual candidate command; not E-stop |
 | `/cmd_vel_selected` | `geometry_msgs/msg/Twist` | `twist_mux` -> velocity smoother | exactly one selected source |
 | `/cmd_vel_smoothed` | `geometry_msgs/msg/Twist` | Nav2 Velocity Smoother -> Collision Monitor | limited/smoothed candidate |
 | `/cmd_vel` | `geometry_msgs/msg/Twist` | Nav2 Collision Monitor -> `rover_vehicle` | final software-safe command; only Collision Monitor publishes |
 | `/navigation/status` | `action_msgs/msg/GoalStatusArray` | navigation status adapter -> Gateway | derived from Nav2 action lifecycle; not a command topic |
+| `/navigation/survey_route` | `nav_msgs/msg/Path` | coverage/hazard-aware planner -> Gateway | candidate route, not safety certification |
+| `/mission/survey_status` | `rover_interfaces/msg/SurveyStatus` | survey orchestrator -> Gateway | areas, phase, progress, anomaly count and completion code |
 | `/vehicle/status` | `diagnostic_msgs/msg/DiagnosticArray` | vehicle -> Gateway | custom replacement is not v1 |
 | `/vehicle/battery` | `sensor_msgs/msg/BatteryState` | power adapter -> Gateway | TBD until BMS known |
 | `/perception/detections` | `vision_msgs/msg/Detection2DArray` | perception -> Gateway | front-camera detections |
+| `/perception/ground_anomalies` | `rover_interfaces/msg/GroundAnomalyArray` | evidence clustering -> autonomy/Gateway | `map`-localized suspected indications, not confirmed mines |
 | `/perception/scene_report` | custom, optional | advanced intelligence -> Gateway | add only by ADR |
 | `/perception/lidar/colorized_points` | `sensor_msgs/msg/PointCloud2` | optional fusion -> view | advanced, not core |
 
-SLAM Toolbox 2D `/mapping/map` is the core navigation baseline. Optional 3D mapping may additionally publish `/mapping/points`; absence is capability metadata and never repurposes the 2D topic.
+Core mapping publishes 3D `/mapping/points`. SLAM Toolbox 2D `/mapping/map` remains the incremental/Nav2 baseline while `/mapping/traversability` carries the 2.5D-derived navigation product. Exact 3D SLAM implementation is TBD but absence of a 3D result fails the final core mission acceptance.
+
+Survey states are exactly `unknown`, `scanned_no_indication`, `suspected_hazard`, `degraded_scan`, `authority_confirmed_clear`, `authority_confirmed_hazard`. Rover software may assign only the first four. No-indication or rover traversal never implies safe/cleared/mine-free ground.
 
 Control chain is frozen as `Nav2 controller/behaviors + teleop -> twist_mux -> Velocity Smoother -> Collision Monitor -> /cmd_vel -> rover_vehicle`. Humble's upstream `nav2_bringup/navigation_launch.py` must not be included directly because its default behavior and smoother remaps do not enforce this authority model. The canonical project launch is `rover_navigation/launch/safe_navigation.launch.py`. Runtime acceptance requires exactly one publisher on final `/cmd_vel`, named `collision_monitor`.
 
@@ -60,8 +70,9 @@ Services (exact package names may remain stack-dependent): save map, clear/reset
 Actions:
 
 - Nav2 `NavigateToPose` for `navigate_to`.
+- `rover_interfaces/action/SurveyArea` for a long-running local-`map` polygon survey. WGS84 survey polygons are disabled until georeference policy is accepted.
 - Nav2 waypoint action if multi-waypoint is approved.
-- Future `explore_area` requires ADR.
+- Future generic `explore_area` remains separate and requires ADR.
 - High-level agent actions: `navigate_to`, `inspect`, `stop`, `return_home`, `capture_image`, `generate_report`. These map to validated APIs/actions, never motors.
 
 ## MQTT Namespace
@@ -73,8 +84,12 @@ rover/01/telemetry/pose
 rover/01/telemetry/status
 rover/01/telemetry/battery
 rover/01/perception/detections
+rover/01/perception/ground_anomalies
 rover/01/mission/status
+rover/01/mission/survey_status
+rover/01/navigation/survey_route
 rover/01/command/navigate
+rover/01/command/survey_area
 rover/01/command/stop
 rover/01/command/return_home
 ```
@@ -94,6 +109,8 @@ Exact MQTT QoS, retain, stale-state and schema mappings are frozen in `compatibi
 ```
 
 Unknown required values are rejected; they are not synthesized.
+
+The MQTT registry version is `1.1.0` because additive survey topics were registered. The message-level `schema_version` remains `1.0.0`; consumers select the schema by MQTT topic and reject unsupported payload versions. Existing v1 payload shapes were not silently changed.
 
 ## Navigate — Local Map Example
 
@@ -124,6 +141,16 @@ UI target -> backend validates/versioned JSON -> MQTT navigate
 -> status/result -> Gateway -> MQTT mission/status
 -> backend -> WebSocket -> UI
 ```
+
+Survey flow:
+
+```text
+UI local-map polygon -> backend validates command/survey_area
+-> Gateway -> SurveyArea action -> coverage + 3D map + anomaly keep-out/replan
+-> ground_anomalies + survey_status + survey_route -> backend/WebSocket/UI
+```
+
+An indication does not require per-event operator approval: the rover records it, updates an uncertainty-aware keep-out and continues reachable coverage. If no permitted route remains, it reports unreachable/partial; it never forces a crossing. No audible alarm is required, but software event/status/audit output is mandatory.
 
 `stop` cancels the active navigation action and requests the defined safe stop path. It is not a replacement for physical E-stop.
 

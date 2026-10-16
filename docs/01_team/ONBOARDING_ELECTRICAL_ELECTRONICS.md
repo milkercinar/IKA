@@ -4,7 +4,7 @@ Role owner: Nisa Koyak. Scope: rover power architecture, electrical safety, batt
 
 ## Mandatory Read Order
 
-Read `AGENTS.md`, `AI_CONTEXT.md`, `PROJECT_STATUS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, `HARDWARE_SELECTION_AND_BOM.md`, `power_architecture.md`, `docs/16_safety/battery_electrical_safety.md`, `compatibility/hardware_interfaces.yaml`, `config/hardware/bom.yaml`, then all records under `workspaces/electrical_electronics/`. Resolve Nisa through `people/registry.yaml` and read `people/nisa_koyak/PROFILE.md` plus `people/nisa_koyak/AI_WORKLOG.md`.
+Read `AGENTS.md`, `AI_CONTEXT.md`, `PROJECT_STATUS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, `HARDWARE_SELECTION_AND_BOM.md`, `GROUND_DETECTOR_REQUIREMENTS.md`, `power_architecture.md`, `docs/16_safety/battery_electrical_safety.md`, `docs/16_safety/MINE_AWARE_SURVEY_SAFETY.md`, `compatibility/hardware_interfaces.yaml`, `config/hardware/bom.yaml`, then all records under `workspaces/electrical_electronics/`. Resolve Nisa through `people/registry.yaml` and read `people/nisa_koyak/PROFILE.md` plus `people/nisa_koyak/AI_WORKLOG.md`.
 
 ## Current State Gate
 
@@ -19,6 +19,7 @@ Until then Nisa may prepare requirement tables, power-budget templates with unkn
 - Ahmet's mechanical team owns packaging/CAD; Nisa supplies keep-outs, cable bend/service needs, cooling and connector-access constraints after components are accepted.
 - Physical E-stop is independent of ROS. Software stop and Collision Monitor cannot replace it.
 - Nisa does not rename ROS topics/frames, create a second motor command path or expose DDS remotely.
+- For the ground detector Nisa owns power/interface isolation, grounding/shielding/EMI, harness/connectors, health/self-test electrical source and future multi-head cross-talk review. She does not invent signal thresholds or anomaly semantics.
 - Simulation can validate logical states and fault handling, never certify electrical safety.
 
 ## Git Delivery

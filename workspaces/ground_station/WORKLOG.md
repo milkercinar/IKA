@@ -1,5 +1,16 @@
 # Worklog - Ground Station
 
+## 2026-10-16 - Survey UI and Fake/Gazebo/Physical parity contract
+
+- İnsan sorumlu: Oğuzhan Elmas; ortak mimari sahibi. Gelecek implementation sahibi Zeynep Çakır.
+- Çalışan: Oğuzhan Elmas; kullanıcı talebiyle ortak mimari/dokümantasyon çalışması
+- Görev: `MINE-SURVEY-ARCH-013`
+- Yapılanlar: Polygon seçimi -> backend mission JSON -> MQTT -> Gateway -> ROS `SurveyArea` akışı; ters yönde survey status, suspected anomaly, candidate route ve map layer'ları tanımlandı. Fake Rover bu MQTT/schema davranışını ROS sensörü taklit etmeden sağlar; Gazebo ve future Physical provider'a geçişte UI/backend contract değişmez.
+- Contract etkisi: MQTT registry `1.1.0`, payload schemas `1.0.0`; yeni `command/survey_area`, `mission/survey_status`, `perception/ground_anomalies`, `navigation/survey_route` şemaları. Raw point cloud/detector/video MQTT ile taşınmaz.
+- Doğrulama: 13 geçerli örnek ve 4 beklenen-negatif schema vakası geçti; broker/backend/UI/WebSocket entegrasyonu çalıştırılmadı.
+- Sonuç: Ortak teslim; Zeynep'in implementation yaptığı anlamına gelmez.
+- Sonraki adım: Zeynep sahibiyle native backend + bağımsız Fake Rover survey provider görevi açmak.
+
 ## 2026-10-16 - Active ownership corrected to Zeynep only
 
 - İnsan sorumlu: Oğuzhan Elmas; takım/rol koordinasyonu

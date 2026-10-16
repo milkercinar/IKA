@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "5d282738-328f-4bc0-811a-c7f7bbcb54e3",
+  "rover_id": "01",
+  "timestamp": "2026-10-16T12:00:10Z",
+  "data": {
+    "mission_id": "survey-001",
+    "coordinate_system": "local_map",
+    "frame_id": "map",
+    "anomalies": [{
+      "anomaly_id": "anomaly-0001",
+      "position": {"x_m": 8.2, "y_m": 3.1, "z_m": 0.0},
+      "position_uncertainty_m": 0.35,
+      "confidence": 0.78,
+      "detector_id": "ground-detector-01",
+      "observation_count": 4,
+      "classification": "suspected_hazard",
+      "evidence_source": "gazebo-scenario-v0.1"
+    }]
+  }
+}

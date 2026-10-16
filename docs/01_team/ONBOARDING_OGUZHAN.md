@@ -13,6 +13,7 @@ Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 6. `docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md`, `HARDWARE_TO_CAD_HANDOFF.md` and Digital Twin Fidelity Plan.
 7. `workspaces/rover_core/README.md`, `CONTRACT_USAGE.md`, `STATUS.md`, `ACTIVE_TASK.md`, `HANDOFF.md`; for CAD interaction also read `workspaces/mechanical/HANDOFF.md`.
 8. `people/registry.yaml`, `people/oguzhan_elmas/PROFILE.md` and the newest entry in `people/oguzhan_elmas/AI_WORKLOG.md`.
+9. `docs/00_overview/MINE_AWARE_AREA_SURVEY.md`, `docs/01_team/MINE_SURVEY_ROLE_PLAN.md`, `docs/05_autonomy/AREA_SURVEY_AND_HAZARD_ROUTING.md`, `docs/03_hardware/GROUND_DETECTOR_REQUIREMENTS.md` and `docs/16_safety/MINE_AWARE_SURVEY_SAFETY.md`.
 
 ## Environment
 
@@ -26,6 +27,8 @@ Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 - `rover_description`, `rover_simulation`, `rover_bringup`, `rover_localization`, `rover_navigation`, `rover_vehicle`.
 - ROS side of `rover_gateway`; MQTT/schema changes remain shared-contract work.
 - Physical driver adapters and safe hardware bring-up.
+- Core 3D mapper integration, 2.5D traversability, bounded coverage planner, `SurveyArea` orchestration, hazard-zone keep-out/replan and survey Gateway ROS side.
+- Ground-detector adapter/time/TF/health boundary and synthetic Gazebo detector. İlker/Baran own evidence filtering/clustering; Nisa owns electrical/EMI; Mechanical owns physical mount after BOM gate.
 - Future mission/system requirements, candidate evidence and exact BOM coordination when Oğuzhan explicitly activates the hardware phase; no such completed selection exists today.
 
 ## Contract Use
@@ -36,6 +39,8 @@ Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 - Humble Collision Monitor ignores stale LiDAR input. Before physical movement, implement and verify `rover_vehicle` fail-safe command and `/sensors/lidar/scan` freshness interlocks; exact timeouts remain TBD until measured.
 - Vehicle layer consumes final `/cmd_vel`, enforces watchdog/selected-hardware limits, and publishes exact vehicle status/battery messages. Physical E-stop remains separate.
 - Gateway translates Nav2/action/status and ROS telemetry to `compatibility/mqtt_contract.yaml`; it does not invent a second schema.
+- Survey chain is exact: `/sensors/ground_detector/reading` -> `/perception/ground_anomalies` -> `/mapping/hazard_zones`; coverage owns `/mapping/survey_state`, planner owns `/navigation/survey_route`, orchestrator owns `/mission/survey_status`. `SurveyArea` is the long-running action.
+- `scanned_no_indication` is not safe/cleared and `suspected_hazard` is not a confirmed mine. Valid indication creates a keep-out/replan; continue reachable coverage without per-event approval, never force a no-route crossing.
 
 Fake, Gazebo and physical implementations may replace drivers/adapters only. Topic, type, frame, QoS and Gateway semantics remain identical.
 
@@ -47,9 +52,9 @@ The ordered, testable plan of all of Oğuzhan's work (Rover Core R-MVPs and capt
 1. Copy `compatibility/env/oguzhan.env.example` to `.env` and run `bash compatibility/validate_runtime_env.sh .env`.
 2. Check `PROJECT_STATUS.md` and Rover Core `STATUS.md`: the Humble/Fortress sim image and ten package scaffolds passed on 2026-10-07. Rebuild only after relevant Docker/dependency changes; do not repeat work just because a new chat starts.
 3. Build the clearly labeled simulation-only tracked rover (Fortress TrackedVehicle) and canonical `/clock`/TF/sensor topic flow. No physical model/limit/calibration claim is allowed.
-4. Validate 2D SLAM Toolbox, localization, Nav2, obstacle avoidance, Gateway and Fake/Gazebo parity entirely in simulation.
+4. Retain the incremental 2D SLAM Toolbox/Nav2 path, then validate core 3D map + 2.5D traversability, synthetic detector, coverage, anomaly keep-out/replan and Gateway/Fake parity entirely in simulation.
 5. Validate Nav2/teleop safety separately with `ros2 run rover_navigation check_velocity_authority.py --full-chain` while the canonical simulation stack is running.
-6. Run simulation-mode `EXP_SLAM_###` and `EXP_NAV_###`; record `hardware: none`.
+6. Run simulation-mode `EXP_SLAM_###`, `EXP_SURVEY_###`, `EXP_GROUND_###` and `EXP_NAV_###`; record `hardware: none`.
 7. Only after Oğuzhan explicitly changes the hardware state, open a separate hardware-selection/receipt task. After future BOM freeze and Ahmet CAD handoff, replace placeholders and later correlate against as-built hardware.
 
 ## Forbidden

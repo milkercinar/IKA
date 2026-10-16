@@ -1,0 +1,30 @@
+# Ground Survey UI and Backend Contract
+
+Status: current Ground Station core design; Fake Rover first.
+
+## Operator Flow
+
+```text
+draw local-map polygon -> backend validates -> MQTT command/survey_area
+-> Gateway -> SurveyArea action -> status/anomaly/route updates
+-> backend persists -> WebSocket view model -> layered map/3D view
+```
+
+## Required Layers
+
+- 3D point/elevation product (transport method TBD; never raw point cloud over MQTT).
+- 2.5D traversability.
+- survey state: unknown, scanned-no-indication, degraded, suspected hazard, authority-confirmed states when externally supplied.
+- suspected-hazard polygons with stable ID, uncertainty and evidence time.
+- current/completed coverage path and candidate traversal route.
+- rover pose, health, detector health, mission phase and progress.
+
+`scanned_no_indication` must not use an unqualified “safe/cleared” label or reassuring all-green presentation. Every export/report includes mode, timestamps, map frame/georeference state, software/config revision and the statement that rover evidence is not land-clearance certification.
+
+## Fake Rover Scenarios
+
+The separate `rover_mock` provider supports deterministic scenario seeds for no indication, repeated anomaly, noisy/duplicate reading, degraded detector, localization loss, unreachable island, reconnect and cancellation. It consumes/publishes the exact `compatibility/mqtt_contract.yaml` topics and schemas; UI/business code does not branch on Fake/Gazebo/Physical.
+
+## Persistence
+
+Persist mission polygon, messages, anomaly revisions, survey summary, route revisions and provenance. Do not silently overwrite or delete a hazard event when confidence changes; append a revision/audit event. Credentials remain outside Git.

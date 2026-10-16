@@ -4,7 +4,7 @@ Status: **Frozen unless an accepted ADR changes it.**
 
 ## Mission and Scope
 
-İKA is a Senior Design tracked rover for hazardous/difficult-area exploration, mapping and AI-assisted situational awareness. Physical rover is primary; simulation is the development method and procurement-failure contingency.
+İKA is a Senior Design tracked rover for hazardous/difficult-area exploration, core 3D mapping, mine-aware bounded-area survey and AI-assisted situational awareness. Physical rover is primary; simulation is the development method and procurement-failure contingency.
 
 Current implementation state is different from the future target: as of 2026-10-09 there is no physical project hardware and no canonical exact BOM selection. All active implementation uses Fake/Gazebo/replay until Oğuzhan explicitly updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md`. The sensor/component boxes below are logical future interfaces, not evidence of inventory.
 
@@ -16,8 +16,9 @@ BÖRÜ may be used as team branding. It is not a technical subsystem or mandator
 4D/3D LiDAR ─┐
 IMU ─────────┤
 GNSS/RTK ────┤   ROS 2 Humble / CycloneDDS
-Encoders ────┼─> local EKF -> 2D SLAM Toolbox -> Nav2 -> mux/smoother/collision monitor -> vehicle
-Front RGB ───┘           └-> perception
+Encoders ────┼─> local EKF -> core 3D map + 2D/2.5D Nav products -> coverage/Nav2 -> safe control -> vehicle
+Front RGB ───┤           └-> visual perception
+Ground detector ─> normalized reading -> anomaly clustering -> hazard zones/keep-out ────────────┘
                                   |
                          Rover Gateway
                       MQTT + API/WebSocket
@@ -52,7 +53,9 @@ Humble Collision Monitor ignores stale sensor sources and is not credited as a f
 - future `outdoor_gnss_global`: global `robot_localization` filter may publish `map -> odom`, while SLAM Toolbox TF output is disabled.
 - Exactly one publisher per TF edge is a launch acceptance condition.
 
-Core Nav2 map is 2D `/mapping/map`; raw 4D/3D LiDAR remains `/sensors/lidar/points`, with canonical `/sensors/lidar/scan` derived/native input for SLAM Toolbox. Optional 3D mapping does not block core navigation.
+Core 3D mapping publishes `/mapping/points`; raw 4D/3D LiDAR remains `/sensors/lidar/points`. `/mapping/map`, `/mapping/traversability` and `/sensors/lidar/scan` remain Nav2/incremental 2D/2.5D products. Exact 3D SLAM stack is TBD until LiDAR/compute evidence, but 3D mapping is no longer optional.
+
+Mine-aware survey uses one logical `ground_detector_link`: adapter -> `/sensors/ground_detector/reading` -> clustered `/perception/ground_anomalies` -> `/mapping/hazard_zones` -> Nav2 keep-out/replan. `/mapping/survey_state` records evidence states; no-indication/traversal never means safe or cleared. `SurveyArea` is a long-running action. A valid indication produces a silent software event and autonomous replanning; if no valid path exists the system reports unreachable/partial instead of crossing.
 
 ## Environments
 
@@ -66,9 +69,9 @@ Core Nav2 map is 2D `/mapping/map`; raw 4D/3D LiDAR remains `/sensors/lidar/poin
 
 No physical hardware is currently selected, ordered, received, verified or available. The team first develops the logical system in simulation. In the future, when Oğuzhan activates and documents the hardware phase, exact requirements/candidates may be reviewed into a BOM revision. Nisa Koyak owns electrical/power/safety/interface review; Mechanical Lead Ahmet Bağcı owns packaging/CAD/fabrication/as-built geometry with Sümeyye and his team. Rover Core imports reviewed exports into Xacro/URDF and separately implements Gazebo behavior. Mechanical, electrical and simulation/software work proceed in parallel only after the relevant gates and reunite through revisioned acceptance; simulation never certifies electrical safety, and CAD-looking components are not considered behaviorally simulated without plugins/adapters/models and evidence.
 
-## Current Sensors
+## Current Logical Sensors
 
-One 4D/3D LiDAR, IMU, GNSS/RTK, wheel/track odometry and one front RGB camera. No active surround/360/top-camera architecture.
+One 4D/3D LiDAR, IMU, GNSS/RTK, wheel/track odometry, one front RGB camera and one logical ground-detector head. The detector model/count/performance is requirement-only and no hardware is present. No active surround/360/top-camera architecture.
 
 ## Advanced Extension
 
@@ -76,4 +79,4 @@ After core acceptance only: calibrate front RGB camera to LiDAR, synchronize, pr
 
 ## Future Vision
 
-Drone Dock and autonomous drone may be studied in a later period. Beach cleaner, robot arm and mine detector are not current SDP architecture.
+Drone Dock and autonomous drone may be studied in a later period. Beach cleaner and robot arm are not current SDP architecture. Mine-aware area survey is current core under the indication/suspected-hazard and simulation/inert-test safety boundary.

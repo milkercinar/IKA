@@ -1,5 +1,30 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-16 - Mine-Aware Area Survey and Core 3D Mapping
+
+Status: Accepted by Oğuzhan Elmas; supersedes the active-scope exclusion of mine detection and the mapping portion of the 2026-10-07 "TF Ownership and Core 2D Navigation Map" decision.
+
+Context:
+- The school/Senior Design project now has an academic and field-oriented mine-aware survey objective, not a sales/commercial objective.
+- The rover will survey a selected bounded area, build a 3D map, localize detector indications, avoid suspected zones and report candidate routes/coverage to Ground Station.
+- No physical rover or detector is present. Detector model/count/protocol and all performance values remain TBD; the preferred starting topology is one head if evidence shows it can cover the swept path.
+- A no-indication result or successful rover traversal cannot prove that ground is safe or cleared.
+
+Decision:
+- 3D mapping on `/mapping/points` is core. A 2.5D traversability projection and the existing 2D/Nav2 map remain the practical navigation products; exact 3D SLAM stack is TBD until LiDAR/compute evidence.
+- Add one canonical simulation-first `ground_detector_link`, normalized detector readings, anomaly events, survey evidence grid, hazard zones, survey route/status and a long-running `SurveyArea` action. ROS contract becomes `1.2.0`.
+- Add backward-compatible MQTT registry entries for `command/survey_area`, `mission/survey_status`, `perception/ground_anomalies` and `navigation/survey_route`; registry version becomes `1.1.0`, while individual unchanged/new payload shapes use schema `1.0.0`.
+- Detector indications are `suspected_hazard`, never confirmed mines. No-signal valid passes are `scanned_no_indication`, never safe/cleared. Only an external competent authority may provide authority-confirmed states.
+- On an indication the rover silently records the event, creates/updates an uncertainty-aware keep-out zone and replans without waiting for per-event operator approval. If no valid route exists, it marks the subarea unreachable and continues other reachable coverage; it never forces a crossing.
+- Fake Rover, Gazebo and future Physical adapters expose the same logical contract. Vendor raw protocol remains private to the adapter.
+- Student development/testing is limited to simulation, replay, synthetic and inert non-hazardous targets. Real suspected areas require competent authority, qualified organization, legal permission and a separately approved SOP.
+
+Consequences:
+- Active documents, role plans, package/interface skeletons, schemas/examples/tests and roadmap must treat mine-aware survey and 3D mapping as core.
+- Oğuzhan owns mapping/coverage/navigation/integration; İlker+Baran own signal processing/anomaly evidence work by named task owner; Zeynep owns survey UI/Fake provider; Nisa owns electrical/EMI review; Ahmet+Sümeyye own mechanical mount/CAD after BOM gates; Tuna reviews academic/safety claims.
+- Existing 2D SLAM Toolbox work remains an incremental Nav2 baseline, not the final mapping success definition.
+- The current operating mode remains `SIMULATION_ONLY`; this ADR does not select or imply arrival of hardware.
+
 ## 2026-10-16 - Current Team Role Map and Electrical/Electronics Ownership
 
 Status: Accepted; supersedes the active-role parts of the 2026-10-14 reassignment
@@ -287,7 +312,7 @@ Consequences:
 
 ## 2026-10-02 - Architecture Freeze v0.1 ve Current SDP Scope
 
-Status: Accepted
+Status: Partially superseded by the accepted 2026-10-16 mine-aware survey decision
 
 Context:
 - Paralel geliştirmede sürüm, isim ve scope ayrışmasını önlemek gerekiyor.
@@ -297,10 +322,11 @@ Decision:
 - Fiziksel paletli rover primary target; simülasyon contingency ve geliştirme yöntemidir.
 - Current sensor seti tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder odometry ve front RGB camera'dır.
 - Çoklu/360 camera aktif mimariden çıkarılmıştır. RGB–LiDAR colorization yalnızca optional end-of-project advanced extension'dır.
-- Drone Dock/autonomous drone future vision'dır. Beach cleaner, robot arm ve mine detector current SDP scope değildir.
+- Drone Dock/autonomous drone future vision'dır. Beach cleaner ve robot arm current SDP scope değildir. Bu kararın `mine detector current SDP scope değildir` kısmı 2026-10-16 tarihli accepted kararla supersede edilmiştir: vendor-independent mine-aware bounded survey ve 3B mapping artık core'dur; exact detector donanımı hâlâ TBD/mevcut değildir ve sistem mayın temizleme/sertifikalı güvenli alan iddiası üretmez.
 
 Consequences:
 - Değişiklikler ADR gerektirir; canonical docs/config/examples birlikte güncellenir.
+- Tarihsel karar korunur; güncel kapsam yorumunda dosyanın en üstündeki 2026-10-16 kararı önceliklidir.
 
 ## 2026-10-02 - Gateway Remote Boundary ve macOS Stratejisi
 

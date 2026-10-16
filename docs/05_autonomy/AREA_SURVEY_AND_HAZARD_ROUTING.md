@@ -1,0 +1,46 @@
+# Area Survey and Hazard-Aware Routing
+
+Status: current core architecture; implementation not yet complete.
+
+## Inputs and Map Products
+
+- Core 3D map: `/mapping/points`, frame `map`.
+- Nav2 baseline: `/mapping/map` plus `/mapping/traversability`; 2.5D derivation retains slope/step/clearance evidence outside the 2D occupancy raster.
+- Survey state: `/mapping/survey_state`; it is evidence state, not a safety certificate.
+- Hazard zones: `/mapping/hazard_zones`; consumed as keep-out/exclusion input.
+- Detector readings/anomalies: `/sensors/ground_detector/reading` -> `/perception/ground_anomalies`.
+
+Exact 3D SLAM, elevation-map and Nav2 layer implementations remain TBD until compute/LiDAR evidence exists. Topic semantics remain stable behind adapters.
+
+## Mission State Machine
+
+```text
+created -> accepted -> mapping_boundary -> surveying
+surveying -> replanning -> surveying
+surveying -> completed | partial | failed | cancelled
+```
+
+External generic mission states remain the existing v1 enum. Survey-specific `phase` and `completion_code` carry the richer state without silently redefining `mission/status`.
+
+## Coverage Algorithm Requirements
+
+1. Validate a non-self-intersecting local-map polygon; global/WGS84 survey is disabled until georeference quality is accepted.
+2. Build cells/lanes from detector effective swath, required overlap, rover footprint and localization uncertainty. Exact values are config/TBD, never embedded constants.
+3. Prefer forward, large-radius motion. Pivot turns/reverse may sweep unobserved ground and remain disabled unless the full swept path is already validly scanned or the detector geometry covers it.
+4. A cell becomes `scanned_no_indication` only when pose, detector health, height/terrain and sampling criteria all pass.
+5. On a normalized indication, accumulate observations, create/update a bounded `suspected_hazard` zone and replan around it.
+6. Continue without per-event operator approval when a route exists entirely within allowed traversability and survey policies.
+7. If no valid route exists, do not cross the zone or force the mission. Mark the subarea `unreachable`, continue other reachable regions, then finish `partial` with explicit reason.
+8. Sensor/localization degradation prevents new valid coverage; it never converts unknown ground to scanned.
+
+## Completion Semantics
+
+`completed` means the planner exhausted all reachable cells under the configured, recorded survey policy. It does **not** mean every mine was found or the land is safe/cleared. The result reports requested, reachable, validly scanned, degraded, unknown and unreachable areas plus anomaly count and configuration revision.
+
+## Route Output
+
+The current candidate route is `/navigation/survey_route` (`nav_msgs/msg/Path`) and the Gateway publishes the bounded JSON equivalent. It is a navigation proposal constrained by known traversability/keep-outs; it is not a public safe-route certification.
+
+## Failure Conditions
+
+Localization/TF loss, stale detector reading, invalid detector health, map discontinuity, no permissible route, command safety failure, E-stop or operator stop all generate an explicit status. Physical mode additionally remains blocked by existing vehicle freshness/E-stop gates.

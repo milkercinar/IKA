@@ -14,6 +14,7 @@ tree:
       - imu_link
       - gnss_link
       - camera_front_link
+      - ground_detector_link
       - left_track
       - right_track
   camera_front_link:

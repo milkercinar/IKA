@@ -1,6 +1,6 @@
 # Interface Schemas
 
-These JSON Schema 2020-12 files are executable authority for Gateway/MQTT payload version 1.0.0. Topic-to-schema mapping is frozen in `compatibility/mqtt_contract.yaml`.
+These JSON Schema 2020-12 files are executable authority for Gateway/MQTT payload version 1.0.0. Topic-to-schema mapping is frozen in MQTT registry 1.1.0 at `compatibility/mqtt_contract.yaml`; the additive registry release does not silently mutate existing payloads.
 
 Rules:
 
@@ -9,6 +9,7 @@ Rules:
 - Commands are deduplicated by `message_id` and never executed from retained messages.
 - A breaking field/state/meaning change requires ADR and major schema bump.
 - Update schema, example, Fake Rover, Gateway, Ground Station and tests in the same change.
+- Mine-aware survey schemas use `suspected_hazard` and explicit candidate-route language. Do not add `safe`, `cleared`, `mine_free` or confirmed-mine claims without an externally governed authority workflow and ADR.
 
 Run from repository root:
 

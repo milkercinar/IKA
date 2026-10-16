@@ -17,6 +17,7 @@ map
         ├── gnss_link
         ├── camera_front_link
         │   └── camera_front_optical_frame
+        ├── ground_detector_link
         ├── left_track
         └── right_track
 ```
@@ -30,5 +31,6 @@ map
 - Timestamp and frame IDs must be valid; static transforms are not guessed.
 - Surround/top camera frames are not current architecture.
 - Real mount translations/rotations remain TBD until CAD/measurement; use explicit simulation-only values in simulation config and never present them as physical calibration.
+- `ground_detector_link` is the single logical v1 head origin. Its simulation transform is a generic placeholder; physical transform, scan footprint and head count require accepted hardware/CAD/measurement. Additional head frames require an ADR and synchronized contract update.
 
 Every `nav_msgs/msg/Odometry` contract also sets `header.frame_id=odom` and `child_frame_id=base_link` unless an accepted ADR creates a different explicit frame. Mode launch tests must fail when a TF edge has zero or multiple active publishers.

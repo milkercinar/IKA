@@ -4,7 +4,7 @@ Lead: Ahmet Bağcı. Team member: Sümeyye. Future members are added by the proj
 
 ## Mandatory Read Order
 
-Read `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, System Architecture, `HARDWARE_SELECTION_AND_BOM.md`, `HARDWARE_TO_CAD_HANDOFF.md`, Gazebo Rover Spec, Digital Twin Fidelity Plan, `compatibility/frames.yaml`, `config/hardware/bom.yaml`, `config/mechanical/cad_handoff.yaml`, then `workspaces/mechanical/` records. Resolve the actual owner in `people/registry.yaml`: Ahmet reads `people/ahmet_bagci/PROFILE.md` + `AI_WORKLOG.md`; Sümeyye reads `people/sumeyye/PROFILE.md` + `AI_WORKLOG.md`.
+Read `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, System Architecture, `HARDWARE_SELECTION_AND_BOM.md`, `GROUND_DETECTOR_REQUIREMENTS.md`, `HARDWARE_TO_CAD_HANDOFF.md`, Gazebo Rover Spec, Digital Twin Fidelity Plan, survey role/safety docs, `compatibility/frames.yaml`, `config/hardware/bom.yaml`, `config/mechanical/cad_handoff.yaml`, then `workspaces/mechanical/` records. Resolve the actual owner in `people/registry.yaml`: Ahmet reads `people/ahmet_bagci/PROFILE.md` + `AI_WORKLOG.md`; Sümeyye reads `people/sumeyye/PROFILE.md` + `AI_WORKLOG.md`.
 
 ## Boundary and Sequence
 
@@ -22,10 +22,11 @@ The following is a future sequence that begins only after BOM freeze; it is not 
 - Coordinate convention is REP-103: +X forward, +Y left, +Z up.
 - Mechanical proposes measured mount transforms but does not rename TF frames.
 - One LiDAR, one front RGB camera, IMU, GNSS/RTK and encoder/vehicle hardware are current scope.
+- One logical ground-detector head is current core. Before accepted hardware, only a generic parametric `not-for-fabrication` mount concept is allowed; after handoff, design must address head height/orientation, ground following, swept-path coverage, cable protection, service and breakaway/impact behavior.
 - CAD appearance is not behavior simulation; every component also needs a Rover Core plugin/adapter/fault model.
 - Raw detailed mesh and simplified collision mesh are separate deliverables.
 - Every dimension/mass/inertia identifies datasheet, CAD-estimate, measured or simulation-only source.
-- Beach cleaner, robot arm, mine detector, 360/top camera and Drone Dock are not in the current CAD baseline.
+- Beach cleaner, robot arm, 360/top camera and Drone Dock are not in the current CAD baseline. Ground detector is current scope but exact fabrication geometry remains BOM-gated.
 
 ## Git Delivery
 

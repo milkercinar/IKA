@@ -9,6 +9,7 @@ Current provider mode is `SIMULATION_ONLY`: Fake Rover and Gazebo Gateway. Physi
 ## Commands
 
 - `rover/{rover_id}/command/navigate`
+- `rover/{rover_id}/command/survey_area`
 - `rover/{rover_id}/command/stop`
 - `rover/{rover_id}/command/return_home`
 
@@ -18,11 +19,16 @@ Current provider mode is `SIMULATION_ONLY`: Fake Rover and Gazebo Gateway. Physi
 - `rover/{rover_id}/telemetry/status`
 - `rover/{rover_id}/telemetry/battery`
 - `rover/{rover_id}/perception/detections`
+- `rover/{rover_id}/perception/ground_anomalies`
 - `rover/{rover_id}/mission/status`
+- `rover/{rover_id}/mission/survey_status`
+- `rover/{rover_id}/navigation/survey_route`
 
 `compatibility/mqtt_contract.yaml` is the topic/QoS/retain/schema registry. `interfaces/schemas/` is executable truth and `interfaces/examples/` contains valid fixtures.
 
 Pose v1 requires continuous `local_map` state. WGS84 is reserved/disabled until GNSS quality and georeference policy are accepted; UI/backend models keep coordinate systems explicit and separate.
+
+Survey polygons are local `map` only. UI keeps 3D/elevation, traversability, survey evidence, suspected hazards and candidate route as distinct layers. `scanned_no_indication` is never safe/cleared; route classification remains `candidate_hazard_avoiding_route_not_safety_certification`. Point clouds/video are not MQTT payloads.
 
 ## Adapter Rule
 
@@ -30,7 +36,7 @@ Backend exposes one `RoverTransport`/domain model. Source selection is config on
 
 ## Fake Rover
 
-The Fake Rover is a separate broker client that implements the rover side of the exact contract. It validates/deduplicates commands and publishes canonical mission/telemetry/detection messages. It does not call frontend internals.
+The Fake Rover is a separate broker client that implements the rover side of the exact contract. It validates/deduplicates commands and publishes canonical mission/telemetry/detection/survey/anomaly/route messages, including deterministic degraded/unreachable/replanning scenarios. It does not call frontend internals.
 
 ## Memory Update
 

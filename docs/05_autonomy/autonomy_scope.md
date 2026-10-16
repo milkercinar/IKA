@@ -7,6 +7,7 @@ Otonomi sistemi, rover'ın sensörlerden aldığı verilerle çevresini anlamas�
 - LiDAR entegrasyonu.
 - SLAM.
 - Mapping.
+- Core 3D mapping and 2.5D traversability.
 - Localization.
 - GNSS/RTK + IMU + LiDAR + encoder entegrasyonu.
 - Sensor fusion.
@@ -14,6 +15,8 @@ Otonomi sistemi, rover'ın sensörlerden aldığı verilerle çevresini anlamas�
 - Path planning.
 - Obstacle avoidance.
 - Waypoint autonomy.
+- Bounded area coverage planning and survey-state tracking.
+- Suspected-hazard keep-out, autonomous replanning and unreachable-area reporting.
 - Vehicle control.
 - Gazebo ve saha testleri.
 
@@ -21,11 +24,12 @@ Otonomi sistemi, rover'ın sensörlerden aldığı verilerle çevresini anlamas�
 
 1. Gazebo üzerinde temel rover modeli.
 2. Simüle LiDAR/IMU/odometry.
-3. SLAM veya map oluşturma.
+3. Incremental 2D map plus core 3D map and traversability output.
 4. Localization.
 5. Nav2 ile hedefe gitme.
 6. Obstacle avoidance.
-7. Gerçek sensör driver entegrasyonu.
-8. Bench test.
-9. Saha testi.
+7. Synthetic ground detector, `SurveyArea`, coverage and anomaly keep-out/replan.
+8. Gerçek sensör driver entegrasyonu.
+9. Inert bench/controlled-ground test.
+10. Yetkili kurum gerektiren gerçek şüpheli saha değerlendirmesi yalnız ayrı izin/SOP ile.
 

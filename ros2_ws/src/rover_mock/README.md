@@ -1,5 +1,7 @@
 # rover_mock
 
+The Fake Rover provider must implement MQTT registry 1.1.0, including deterministic `command/survey_area` scenarios and schema-valid `mission/survey_status`, `perception/ground_anomalies` and `navigation/survey_route`. It emulates the Gateway boundary, not ROS or detector physics. No-indication output is never called safe/cleared.
+
 Fake Rover is a Gateway-boundary emulator for Ground Station development. It is not a second protocol.
 
 The executable emulator must remain plain Python/platform-neutral and runnable on macOS without sourcing ROS. This directory stays in the common workspace only as the named `rover_mock` skeleton and contract fixture location; its `package.xml` has no ROS client runtime dependency. Do not add `rclcpp`/`rclpy` to the Ground Station Fake Rover. ROS-side sensor simulation belongs to `rover_simulation` and the Gazebo Gateway path.

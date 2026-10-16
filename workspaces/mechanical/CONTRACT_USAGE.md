@@ -8,6 +8,7 @@ Current project mode is `SIMULATION_ONLY`; no accepted exact BOM or physical har
 
 - Accepted `config/hardware/bom.yaml` revision and exact component datasheets/CAD/mount constraints.
 - Current scope and sensor set from `AI_CONTEXT.md`.
+- Ground-detector requirement/envelope evidence from `docs/03_hardware/GROUND_DETECTOR_REQUIREMENTS.md`; until accepted hardware, only generic parametric `not-for-fabrication` concepts.
 - REP-103 axes and fixed frame names from `compatibility/frames.yaml`.
 - Electrical envelopes/constraints only after Nisa Koyak's revisioned electrical review; no-hardware placeholders remain explicitly TBD.
 
@@ -18,6 +19,7 @@ Current project mode is `SIMULATION_ONLY`; no accepted exact BOM or physical har
 - Dimensions, mount transforms, mass/CoG/inertia evidence and component occurrence table.
 - Production/as-built revision and deviations.
 - Updated `config/mechanical/cad_handoff.yaml` and a handoff to Rover Core.
+- Detector head height/orientation, swept-path coverage, ground-following/breakaway, cable protection and service evidence when that task is activated.
 
 Mechanical files never introduce ROS topic/frame aliases, guess missing product dimensions or claim simulated behavior from CAD alone. Rover Core owns Xacro/URDF, plugins/bridges and behavior; Mechanical owns source CAD and production geometry. Cross-boundary issues use `HANDOFF.md`.
 

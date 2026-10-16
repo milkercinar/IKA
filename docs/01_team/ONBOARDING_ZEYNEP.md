@@ -4,7 +4,7 @@ Role: Ground Station, Backend, IoT and Remote Communication. Zeynep is the sole 
 
 ## Mandatory Read Order
 
-Read root AI/project files, canonical Interface v1 and Message Schemas, `compatibility/mqtt_contract.yaml`, every `interfaces/schemas/*.json` and valid example, `GROUND_STATION_API.md`, `FAKE_ROVER_ARCHITECTURE.md`, Development Environment, then `workspaces/ground_station/CONTRACT_USAGE.md` and workspace records. Also read `people/registry.yaml`, `people/zeynep_cakir/PROFILE.md` and the newest record in `people/zeynep_cakir/AI_WORKLOG.md`.
+Read root AI/project files, canonical Interface v1 and Message Schemas, `compatibility/mqtt_contract.yaml`, every `interfaces/schemas/*.json` and valid example, `GROUND_STATION_API.md`, `GROUND_SURVEY_UI.md`, `FAKE_ROVER_ARCHITECTURE.md`, mine-aware scope/safety docs, Development Environment, then `workspaces/ground_station/CONTRACT_USAGE.md` and workspace records. Also read `people/registry.yaml`, `people/zeynep_cakir/PROFILE.md` and the newest record in `people/zeynep_cakir/AI_WORKLOG.md`.
 
 ## Daily macOS Path
 
@@ -19,7 +19,8 @@ Zeynep copies `compatibility/env/zeynep.env.example` to root `.env` and runs `ba
 The UI/backend never imports ROS messages and never talks to DDS. It publishes/subscribes only through the following frozen Gateway topics:
 
 - Commands: `rover/{rover_id}/command/navigate`, `rover/{rover_id}/command/stop`, `rover/{rover_id}/command/return_home`.
-- Inputs: `rover/{rover_id}/telemetry/pose`, `rover/{rover_id}/telemetry/status`, `rover/{rover_id}/telemetry/battery`, `rover/{rover_id}/perception/detections`, `rover/{rover_id}/mission/status`.
+- Survey command: `rover/{rover_id}/command/survey_area` with a validated local-map polygon.
+- Inputs: existing telemetry/detections/mission status plus `perception/ground_anomalies`, `mission/survey_status` and `navigation/survey_route`.
 - Exact QoS, retain and schemas come from `compatibility/mqtt_contract.yaml`.
 - Local targets use `local_map` + `map` x/y metres; global targets use `wgs84` latitude/longitude. Never mix or silently convert.
 
@@ -31,6 +32,8 @@ Local `map` pose is the required v1 continuous state. WGS84 stays disabled until
 
 Fake Rover is a separate Gateway-boundary emulator. It consumes the exact command topics and publishes the exact telemetry/perception/mission schemas. When integration changes to Gazebo or physical rover, only provider process/config/broker endpoint changes; frontend/backend contract and UI code do not.
 
+For survey, show separate 3D/elevation, traversability, coverage/evidence, suspected-hazard and candidate-route layers. Never label `scanned_no_indication` as safe/cleared or a candidate route as safe for people. Full point clouds do not use MQTT; 3D map transport is a separate TBD API/WebSocket/artifact decision.
+
 Use mission states exactly: `created`, `accepted`, `running`, `completed`, `failed`, `cancelled`. Deduplicate `message_id`, reject unsupported schemas, reject stale retained state and never execute retained commands. Video remains WebRTC/RTSP, not MQTT.
 
 ## First Tasks
@@ -40,7 +43,8 @@ Use mission states exactly: `created`, `accepted`, `running`, `completed`, `fail
 3. Implement map mode explicitly and the mission state machine.
 4. Test invalid messages, duplicates, stale retained state, disconnect/reconnect and stop.
 5. Replace Fake Rover with Linux Gazebo Gateway without modifying UI/business schemas. Physical replacement is a later task only after hardware receipt is documented.
-6. Record `EXP_GCS_###` results.
+6. Add deterministic no-indication, repeated anomaly, degraded scan, unreachable-area and replanning Fake scenarios.
+7. Record `EXP_GCS_###` results.
 
 ## Git Delivery
 

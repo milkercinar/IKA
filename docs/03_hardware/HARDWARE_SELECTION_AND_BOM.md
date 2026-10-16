@@ -24,6 +24,7 @@ This document describes the process to use later when hardware selection/procure
 - One front RGB camera and lens.
 - Network/field communication equipment.
 - Enclosures, connectors, cable families and essential safety hardware.
+- Ground-detector head/controller, output access, effective swath/height, health/self-test, calibration/test evidence and integration accessories.
 
 ## Required Candidate Fields
 
@@ -43,7 +44,7 @@ Unverified marketing claims are not specifications. Missing fields are `TBD`, no
 | Power distribution, battery, protection, E-stop and wiring | Nisa Koyak |
 | Academic/scope review | Tuna Çakar |
 
-Battery, motor-power, BMS, fuse, wire and E-stop selections may be shortlisted but may not be safety-frozen without Nisa's review and accepted evidence. Procurement authority, budget and sponsor process remain project-management TBDs.
+Battery, motor-power, BMS, fuse, wire, E-stop and ground-detector electrical/EMI selections may be shortlisted but may not be safety-frozen without Nisa's review and accepted evidence. Detector mechanical/head coverage also requires Ahmet review; signal/data/test suitability requires Oğuzhan and the named AI task owner. Procurement authority, budget and sponsor process remain project-management TBDs.
 
 ## Change Control
 

@@ -1,4 +1,4 @@
-contract_version: "1.1.1"
+contract_version: "1.2.0"
 status: frozen_unless_adr
 namespace_policy:
   canonical_topics: global_absolute
@@ -7,6 +7,8 @@ namespace_policy:
 topics:
   lidar_points: {name: /sensors/lidar/points, type: sensor_msgs/msg/PointCloud2, frame: lidar_link, qos: sensor_stream}
   lidar_scan_2d: {name: /sensors/lidar/scan, type: sensor_msgs/msg/LaserScan, frame: lidar_link, qos: sensor_stream, producer: configured_pointcloud_projection_or_native_driver, purpose: core_2d_slam}
+  ground_detector_reading: {name: /sensors/ground_detector/reading, type: rover_interfaces/msg/GroundDetectorReading, frame: ground_detector_link, qos: sensor_stream, producer: fake_gazebo_or_physical_adapter, purpose: normalized_hardware_independent_indication}
+  ground_detector_status: {name: /sensors/ground_detector/status, type: diagnostic_msgs/msg/DiagnosticArray, frame: ground_detector_link, qos: state_reliable}
   imu_data: {name: /sensors/imu/data, type: sensor_msgs/msg/Imu, frame: imu_link, qos: sensor_stream}
   gnss_fix: {name: /sensors/gnss/fix, type: sensor_msgs/msg/NavSatFix, frame: gnss_link, qos: sensor_stream}
   wheel_odometry: {name: /sensors/odometry/wheel, type: nav_msgs/msg/Odometry, frame: odom, child_frame: base_link, qos: sensor_stream, tf_publish: false}
@@ -15,21 +17,37 @@ topics:
   localization_pose: {name: /localization/pose, type: geometry_msgs/msg/PoseWithCovarianceStamped, frame: map, qos: state_reliable}
   localization_odometry: {name: /localization/odometry, type: nav_msgs/msg/Odometry, frame: odom, child_frame: base_link, qos: state_reliable, tf_owner: robot_localization_local_ekf}
   map_2d: {name: /mapping/map, type: nav_msgs/msg/OccupancyGrid, frame: map, qos: map_latched, availability: core_slam_toolbox}
-  map_3d: {name: /mapping/points, type: sensor_msgs/msg/PointCloud2, frame: map, qos: sensor_stream, availability: optional_3d_mapping}
+  map_3d: {name: /mapping/points, type: sensor_msgs/msg/PointCloud2, frame: map, qos: sensor_stream, availability: core_3d_mapping}
+  traversability: {name: /mapping/traversability, type: nav_msgs/msg/OccupancyGrid, frame: map, qos: map_latched, purpose: nav2_2_5d_derived_cost_input}
+  survey_state: {name: /mapping/survey_state, type: rover_interfaces/msg/SurveyGrid, frame: map, qos: map_latched, purpose: evidence_state_not_clearance_certificate}
+  hazard_zones: {name: /mapping/hazard_zones, type: rover_interfaces/msg/HazardZoneArray, frame: map, qos: map_latched, purpose: keepout_and_ground_station}
   cmd_vel_nav: {name: /cmd_vel_nav, type: geometry_msgs/msg/Twist, qos: state_reliable, producers: [nav2_controller_server, nav2_behavior_server]}
   cmd_vel_teleop: {name: /cmd_vel_teleop, type: geometry_msgs/msg/Twist, qos: state_reliable, producer: authorized_local_teleop}
   cmd_vel_selected: {name: /cmd_vel_selected, type: geometry_msgs/msg/Twist, qos: state_reliable, producer: twist_mux}
   cmd_vel_smoothed: {name: /cmd_vel_smoothed, type: geometry_msgs/msg/Twist, qos: state_reliable, producer: nav2_velocity_smoother}
   cmd_vel: {name: /cmd_vel, type: geometry_msgs/msg/Twist, qos: state_reliable, producer: nav2_collision_monitor, consumer: rover_vehicle, authority: final_software_safe_velocity}
   navigation_status: {name: /navigation/status, type: action_msgs/msg/GoalStatusArray, qos: state_reliable}
+  survey_route: {name: /navigation/survey_route, type: nav_msgs/msg/Path, frame: map, qos: state_reliable, purpose: candidate_route_not_safe_route_certification}
+  survey_status: {name: /mission/survey_status, type: rover_interfaces/msg/SurveyStatus, frame: map, qos: state_reliable}
   vehicle_status: {name: /vehicle/status, type: diagnostic_msgs/msg/DiagnosticArray, qos: state_reliable}
   vehicle_battery: {name: /vehicle/battery, type: sensor_msgs/msg/BatteryState, qos: state_reliable}
   detections: {name: /perception/detections, type: vision_msgs/msg/Detection2DArray, frame: camera_front_optical_frame, qos: state_reliable}
+  ground_anomalies: {name: /perception/ground_anomalies, type: rover_interfaces/msg/GroundAnomalyArray, frame: map, qos: state_reliable, semantics: suspected_indication_not_confirmed_mine}
   scene_report: {name: /perception/scene_report, type: TBD_custom_only_if_approved, availability: optional_advanced}
   colorized_points: {name: /perception/lidar/colorized_points, type: sensor_msgs/msg/PointCloud2, availability: optional_advanced}
 navigation:
   primary_action: nav2_msgs/action/NavigateToPose
-  primary_mapping: slam_toolbox_2d
+  survey_action: rover_interfaces/action/SurveyArea
+  primary_mapping: core_3d_mapper_TBD_plus_2_5d_navigation_projection
+  two_d_baseline: slam_toolbox_2d_retained_for_nav2_and_incremental_delivery
+survey_policy:
+  evidence_states: [unknown, scanned_no_indication, suspected_hazard, degraded_scan, authority_confirmed_clear, authority_confirmed_hazard]
+  rover_may_assign: [unknown, scanned_no_indication, suspected_hazard, degraded_scan]
+  forbidden_inference: no_indication_or_rover_traversal_means_safe_or_cleared
+  indication_behavior: create_or_update_keepout_and_continue_reachable_coverage_without_per_event_operator_approval
+  no_valid_route_behavior: mark_unreachable_continue_other_regions_then_partial_or_failed
+  initial_detector_topology: one_logical_head
+  multiple_heads: requires_hardware_evidence_and_ADR
 control_chain:
   inputs: [/cmd_vel_nav, /cmd_vel_teleop]
   nav2_candidate_publishers: [nav2_controller_server, nav2_behavior_server]

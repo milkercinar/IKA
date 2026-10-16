@@ -18,9 +18,10 @@ ROS 2 Humble on Jammy, Gazebo Fortress, CycloneDDS and ros_gz bridge. Use `use_s
 - GNSS -> `gnss_link`.
 - Wheel/track odometry/encoders.
 - One front RGB camera -> `camera_front_link` and optical frame.
+- One generic simulation-only ground detector -> `ground_detector_link`; exact physical head geometry/count/response TBD.
 - No surround/360/top camera in current model.
 
-Mass, inertia, track geometry, friction, sensor rates/noise/FOV/resolution and physical sensor transforms are TBD until selected, supplied by CAD/datasheet and later measured. Simulation assumptions must identify whether their source is placeholder, datasheet, CAD estimate or measurement.
+Mass, inertia, track geometry, friction, sensor rates/noise/FOV/resolution, ground-detector response/swath/height and physical sensor transforms are TBD until selected, supplied by CAD/datasheet and later measured. Simulation assumptions must identify whether their source is placeholder, datasheet, CAD estimate or measurement.
 
 Before the BOM/CAD handoff, all shared L1 envelope assumptions come from `config/simulation/sandbox_dimensions.yaml`. Its current 1.0 m × 0.70 m footprint is explicitly generic and simulation-only. Nav2 configuration may copy the polygon only where the consumer cannot import the common YAML; repository validation must detect drift. No personal Xacro, world or safety config may introduce a second temporary dimension source.
 
@@ -34,7 +35,7 @@ The simulator adapter publishes the same names/types/frames as physical drivers,
 
 ## Minimum Acceptance
 
-Model spawns; TF tree is connected; one clock; each core sensor publishes with valid frame/time; the Nav2/teleop command chain passes through selection/smoothing/collision monitoring before canonical `/cmd_vel`; vehicle watchdog is active; basic obstacle world supports repeatable navigate-and-report scenario. Acceptance records BOM/CAD/simulation revision and fidelity level.
+Model spawns; TF tree is connected; one clock; each core sensor including normalized synthetic ground-detector reading publishes with valid frame/time; 3D map and survey products are available; the Nav2/teleop command chain passes through selection/smoothing/collision monitoring before canonical `/cmd_vel`; vehicle watchdog is active; basic inert-target world supports repeatable survey-anomaly-replan-report scenario. Acceptance records BOM/CAD/simulation revision and fidelity level.
 
 ## Package Ownership
 

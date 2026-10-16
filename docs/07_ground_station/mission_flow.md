@@ -1,5 +1,7 @@
 # Mission Flow
 
+Besides single-pose navigation, current core supports a bounded area survey: UI polygon -> backend/schema validation -> MQTT `command/survey_area` -> Gateway `SurveyArea` action -> coverage/3D map/anomaly keep-out/replan -> survey status, anomaly and candidate route back to UI. The rover does not wait for per-indication approval when a permitted alternate path exists; no-route/degraded conditions are explicit partial/failed outcomes.
+
 ## Target Selection
 
 ```text

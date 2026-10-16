@@ -4,7 +4,7 @@ Shared role: dataset, detection/segmentation, fine-tuning, future Jetson deploym
 
 ## Mandatory Read Order
 
-Read root AI/project files, System Architecture, canonical Interface v1, `AI_ARCHITECTURE.md`, `DATASET_STANDARD.md`, experiment standard, all relevant `compatibility/*.yaml`, then `workspaces/ai_perception/CONTRACT_USAGE.md` and workspace records. Resolve the actual human owner through `people/registry.yaml`: İlker reads `people/mustafa_ilker_cinar/PROFILE.md` + `AI_WORKLOG.md`; Baran reads `people/baran_azabagaoglu/PROFILE.md` + `AI_WORKLOG.md`.
+Read root AI/project files, System Architecture, canonical Interface v1, `AI_ARCHITECTURE.md`, `GROUND_ANOMALY_PIPELINE.md`, `DATASET_STANDARD.md`, `MINE_AWARE_AREA_SURVEY.md`, role plan, experiment/safety standard, all relevant `compatibility/*.yaml`, then `workspaces/ai_perception/CONTRACT_USAGE.md` and workspace records. Resolve the actual human owner through `people/registry.yaml`: İlker reads `people/mustafa_ilker_cinar/PROFILE.md` + `AI_WORKLOG.md`; Baran reads `people/baran_azabagaoglu/PROFILE.md` + `AI_WORKLOG.md`.
 
 ## Environment and Profiles
 
@@ -26,18 +26,22 @@ There is currently **no project camera, Jetson, LiDAR or other physical rover ha
 - Consume `/sensors/camera/front/camera_info` as `sensor_msgs/msg/CameraInfo`.
 - Both use frame `camera_front_optical_frame` and `sensor_stream` QoS.
 - Publish `/perception/detections` as `vision_msgs/msg/Detection2DArray` using `state_reliable` QoS.
+- For ground survey consume `/sensors/ground_detector/reading` + TF/localization and publish `/perception/ground_anomalies` exactly as `rover_interfaces/msg/GroundAnomalyArray` in frame `map`.
 - Gateway—not the perception node—converts detections to `rover/{rover_id}/perception/detections` JSON.
 - Gateway representation includes actual model and dataset versions. `TBD` is allowed only before a model is selected, never in a reported benchmark.
 
 Do not use legacy `/ai/*` topics, publish MQTT directly from the model node, add a second camera name, or create custom detection messages without ADR.
 
+Do not call an anomaly a confirmed mine, infer cleared/safe land from no signal, discard raw/normalized evidence, set authority-confirmed states, publish keep-out policy directly or command motors. Oğuzhan's autonomy layer owns hazard policy/replanning; Gateway owns MQTT translation.
+
 ## Delivery Order
 
-1. Define immutable `dataset_v0.1` provenance/classes/splits.
-2. Establish offline pretrained detection/segmentation baseline.
-3. Implement exact ROS adapter and schema-compatible Gateway metadata.
+1. Define immutable visual `dataset_v0.1` and separate `ground_anomaly_dataset_v0.1` provenance/classes/splits.
+2. Establish offline visual detection/segmentation baseline and deterministic normalized-reading/filter/clustering baseline.
+3. Implement exact `/perception/detections` and `/perception/ground_anomalies` ROS outputs with evidence/version metadata.
 4. Measure desktop now; measure a finalized Jetson ONNX/TensorRT stack only after a real board is received, verified and documented.
-5. Only afterward consider VLM/LLM/agentic behavior or optional RGB–LiDAR fusion.
+5. Measure ground-anomaly precision/recall, false positives/negatives, localization error, duplicates and latency in synthetic/replay/inert modes.
+6. Only afterward consider VLM/LLM/agentic behavior or optional RGB–LiDAR fusion.
 
 Agents may call only approved high-level actions; no AI component commands motors or bypasses Nav2/safety. vLLM is serving infrastructure, not a model.
 

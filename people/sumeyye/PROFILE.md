@@ -8,3 +8,5 @@
 - Kişisel AI geçmişi: [AI_WORKLOG.md](AI_WORKLOG.md)
 
 Sümeyye'nin görevi Ahmet'in ekip liderliği altında olsa da kişisel AI faaliyet kaydı ayrıdır. Atanmamış mekanik ekip işi Sümeyye'ye mal edilmez.
+
+Mine-aware tasks assigned by Ahmet may include parametric detector-mount modeling, cable/keep-out/service studies and revisioned CAD/module integration. Exact geometry remains BOM-gated; generic concepts are labeled `not-for-fabrication`.

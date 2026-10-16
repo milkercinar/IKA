@@ -2,13 +2,25 @@
 
 ## Açık Entegrasyon Teslimleri
 
+### 2026-10-16 - Mine-Aware Survey Contracts -> Role Implementations
+
+- Status: OPEN
+- Kaynak alan: Shared architecture / `MINE-SURVEY-ARCH-013`
+- Hedef alan: Rover Core (Oğuzhan), AI/Perception (İlker + Baran), Ground Station (Zeynep), Electrical (Nisa), Mechanical (Ahmet + Sümeyye)
+- Koordinatör: Oğuzhan Elmas
+- Interface/sürüm: ROS contract `1.2.0`; MQTT registry `1.1.0`; payload schema `1.0.0`; Architecture Freeze v0.1 unchanged
+- Teslim edilen çıktı: Core 3B/survey architecture, custom ROS messages/action, Gateway schemas/examples, safety terminology, role plan, simulation-only detector frame/requirements and R6/R13/R14 sequence
+- Doğrulama: Static validators green; target Humble interfaces/description build and 15/15 description tests green. No survey runtime or hardware evidence exists.
+- Kabul ölçütü: Each named role opens a real-owner feature task using its `CONTRACT_USAGE.md`; Fake -> Gazebo integration passes without wire-contract changes; no role claims safe/cleared land or available hardware.
+- Sonraki adım: Oğuzhan executes R2/R3; Zeynep starts schema-valid Fake provider; İlker/Baran start anomaly evidence baseline; Nisa/Ahmet wait for explicit hardware phase for exact physical values/CAD.
+
 ### 2026-10-02 - Humble/Fortress Target Container Smoke Test
 
 - Status: OPEN
 - Kaynak alan: Architecture Freeze / development environment
 - Hedef alan: Rover Core; Oğuzhan
 - Koordinatör: Oğuzhan veya açıkça atanacak entegrasyon koordinatörü
-- Interface/sürüm: Architecture Freeze v0.1; ROS contract 1.1.1; MQTT schema 1.0.0
+- Interface/sürüm: Architecture Freeze v0.1; current ROS contract 1.2.0; MQTT registry 1.1.0 / payload schema 1.0.0
 - Teslim edilen çıktı: Ubuntu 24.04.4 host + Jammy/Humble/Fortress container files, exact registries, package skeletons and target image
 - Tamamlanan kısım: Host Jazzy leak fixed by hard-pinning Compose `ROS_DISTRO=humble`; `ika-dev-sim` built; all ten package skeletons built inside Humble; Fortress 6.18.0 headless empty world passed
 - İstenen eylem: Implement minimum canonical rover launch/model, then verify spawn + `/clock` + exclusive TF ownership + canonical sensor topics using `SIMULATION_SMOKE_TEST.md`
@@ -22,7 +34,7 @@
 - Kaynak alan: ROS contract 1.1 / command safety chain
 - Hedef alan: Rover Core; Oğuzhan
 - Koordinatör: Oğuzhan Elmas
-- Interface/sürüm: ROS contract 1.1.1; MQTT schema unchanged at 1.0.0
+- Interface/sürüm: Command chain inherited unchanged by current ROS contract 1.2.0; MQTT registry 1.1.0 / payload schema 1.0.0
 - Teslim edilen çıktı: Canonical custom Humble launch, simulation-only control config and runtime publisher checker
 - İstenen eylem: Run the canonical navigation stack with valid map/TF/scan prerequisites; exercise normal and recovery behavior plus authorized teleop
 - Doğrulama: Package build, required launch-argument resolution and live ROS publisher graph passed in target Humble image; forbidden namespace was rejected and every expected publisher was global. Reproducible diagnostic confirmed stale scan is ignored and nonzero command passes in Humble. Normal navigation/recovery/teleop and downstream fail-safe stopping have not run because canonical rover/map/TF/scan and vehicle gate are not implemented

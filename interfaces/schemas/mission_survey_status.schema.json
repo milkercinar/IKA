@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ika.local/schemas/mission_survey_status.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "message_id", "rover_id", "timestamp", "data"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "message_id": {"type": "string", "format": "uuid"},
+    "rover_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mission_id", "state", "phase", "progress_percent", "areas_m2", "suspected_hazard_count", "detail"],
+      "properties": {
+        "mission_id": {"type": "string", "minLength": 1},
+        "state": {"enum": ["created", "accepted", "running", "completed", "failed", "cancelled"]},
+        "phase": {"enum": ["created", "mapping_boundary", "surveying", "replanning", "completed", "partial", "failed", "cancelled"]},
+        "progress_percent": {"type": "number", "minimum": 0, "maximum": 100},
+        "areas_m2": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["requested", "reachable", "valid_scanned", "degraded", "unknown", "unreachable"],
+          "properties": {
+            "requested": {"type": "number", "minimum": 0},
+            "reachable": {"type": "number", "minimum": 0},
+            "valid_scanned": {"type": "number", "minimum": 0},
+            "degraded": {"type": "number", "minimum": 0},
+            "unknown": {"type": "number", "minimum": 0},
+            "unreachable": {"type": "number", "minimum": 0}
+          }
+        },
+        "suspected_hazard_count": {"type": "integer", "minimum": 0},
+        "detail": {"type": "string"},
+        "completion_code": {"type": ["string", "null"]},
+        "policy_version": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

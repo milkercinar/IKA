@@ -1,5 +1,19 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-16 - Mine-aware bounded survey and core 3D mapping architecture
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `MINE-SURVEY-ARCH-013`
+- Yapılanlar: Mine-aware bounded survey ve 3B mapping current SDP core olarak accepted ADR'ye bağlandı. Canonical ROS/MQTT contracts, custom messages/action, schemas/examples, TF/simulation placeholder, hardware gates, autonomy/AI/GCS/electrical/mechanical görev sınırları, test/research/safety belgeleri ve Oğuzhan MVP sırası birlikte güncellendi. Fake/Gazebo/future Physical parity korundu.
+- Emniyet/iddia sınırı: `suspected_hazard` confirmed mine değildir; `scanned_no_indication` ve rover traversal safe/cleared/mine-free kanıtı değildir. Öğrenci testleri simulation/replay/inert hedeflerle sınırlıdır. Alternatif yol varsa per-event onay beklenmeden kalan reachable coverage sürer; yol yoksa geçiş zorlanmaz, unreachable/partial raporlanır.
+- Donanım sınırı: Physical detector/rover yoktur; model, head count, protocol, swath/height, calibration, EMI/electrical ve CAD değerleri TBD'dir. Tek logical head yalnız başlangıç contract/simulation placeholder'ıdır.
+- Contract etkisi: ROS `1.2.0`; MQTT registry `1.1.0`; payload schema `1.0.0`. Yeni `SurveyArea`, detector/anomaly/survey/hazard messages ve dört Gateway topic/schema familyası eklendi; mevcut command safety chain değişmedi.
+- Doğrulama: 13 valid + 4 expected-invalid schema; 27 JSON/19 YAML/11 XML; 215 local link/213 active Markdown; ROS/team/person/hardware validators; five runtime profiles; Compose base/override; shell syntax; 15 Python source syntax; diff check. Humble target container'da `rover_interfaces` + `rover_description` build ve 15/15 description tests passed.
+- Çalıştırılmayanlar: Canonical survey runtime, detector plugin/adapter, 3B SLAM, coverage/keep-out/replan, broker/backend/UI, Jetson, CAD, electrical/EMI, physical detector/rover and real-field tests.
+- Sonuç: Architecture/contracts ready for delivery on `feature/shared-team-electrical-realignment`; Git commit/remote integration pending at this record point. `main` release-only kalır.
+- Sonraki adım: Feature push + green CI + `origin/develop` integration; ardından R2/R3 ve rol bazlı feature taskları.
+
 ## 2026-10-16 - Active roles corrected and Electrical/Electronics owner assigned
 
 - İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu

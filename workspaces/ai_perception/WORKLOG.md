@@ -1,5 +1,16 @@
 # Worklog - AI / Perception
 
+## 2026-10-16 - Ground-anomaly evidence boundary assigned to İlker + Baran
+
+- İnsan sorumlu: Oğuzhan Elmas; ortak mimari sahibi. Gelecek implementation sahipleri Mustafa İlker Çınar ve Baran Azabağaoğlu.
+- Çalışan: Oğuzhan Elmas; kullanıcı talebiyle ortak mimari/dokümantasyon çalışması
+- Görev: `MINE-SURVEY-ARCH-013`
+- Yapılanlar: İlker/Baran için `/sensors/ground_detector/reading` + TF/localization girdisinden versioned filtering/clustering ile `/perception/ground_anomalies` üretme sınırı, dataset kaynakları ve metrikler yazıldı. Çıktı yalnız suspected indication'dır; AI confirmed-mine/cleared state veremez ve aracı doğrudan süremez.
+- Contract etkisi: ROS `1.2.0`; `GroundAnomalyArray` canonical custom message. Exact detector/model/dataset yoktur.
+- Doğrulama: Interface build ve statik contract kontrolleri geçti; model, dataset, inference ve saha testi yapılmadı.
+- Sonuç: Ortak teslim; İlker veya Baran'ın implementation yaptığı anlamına gelmez.
+- Sonraki adım: Gerçek görev sahibiyle deterministic baseline + `ground_anomaly_dataset_v0.1` taskı açmak.
+
 ## 2026-10-16 - Active ownership corrected to İlker + Baran
 
 - İnsan sorumlu: Oğuzhan Elmas; takım/rol koordinasyonu

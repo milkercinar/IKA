@@ -29,6 +29,17 @@ components:
   embedded_compute: {selection_state: requirement_only, physical_state: not_present, model: TBD, jetpack: TBD}
   storage: {selection_state: requirement_only, physical_state: not_present, model: TBD}
   lidar_4d_3d: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  ground_detector:
+    selection_state: requirement_only
+    physical_state: not_present
+    preferred_initial_topology: one_head_if_coverage_evidence_passes
+    head_count: TBD
+    model: TBD
+    controller: TBD
+    protocol: TBD
+    effective_swath_m: TBD
+    height_tolerance_m: TBD
+    health_self_test: TBD
   imu: {selection_state: requirement_only, physical_state: not_present, model: TBD}
   gnss_rtk: {selection_state: requirement_only, physical_state: not_present, model: TBD}
   camera_front_rgb: {selection_state: requirement_only, physical_state: not_present, model: TBD, lens: TBD}

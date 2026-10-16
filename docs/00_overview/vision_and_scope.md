@@ -2,9 +2,9 @@
 
 ## Current Senior Design Scope
 
-Autonomous tracked rover for hazardous/difficult-area exploration, mapping and AI-assisted situational awareness.
+Autonomous tracked rover for hazardous/difficult-area exploration, core 3D mapping, mine-aware bounded-area survey and AI-assisted situational awareness.
 
-Core: physical rover, ROS 2/Gazebo development, SLAM/localization/navigation, GNSS/RTK+IMU+encoder fusion, obstacle avoidance, front-camera detection/segmentation, Ground Station, remote monitoring/mission assignment and systematic experiments.
+Core: physical rover, ROS 2/Gazebo development, 3D SLAM/localization/navigation, 2.5D traversability, coverage planning, GNSS/RTK+IMU+encoder fusion, obstacle avoidance, normalized ground-detector indication/anomaly mapping, front-camera detection/segmentation, Ground Station, remote monitoring/mission assignment and systematic experiments.
 
 Physical rover is primary. A contract-identical simulation demonstration is the procurement/sponsorship contingency.
 
@@ -12,7 +12,7 @@ Current execution mode is simulation-only because no project hardware has arrive
 
 ## Current Sensor Scope
 
-One 4D/3D LiDAR, one front RGB camera, IMU, GNSS/RTK and encoder odometry. No 360/multi/top camera architecture.
+One 4D/3D LiDAR, one front RGB camera, IMU, GNSS/RTK, encoder odometry and one logical ground-detector head. Exact detector hardware/count remains TBD; one head is the preferred first evaluation. No 360/multi/top camera architecture.
 
 ## Advanced Extension
 
@@ -20,7 +20,7 @@ Optional after core acceptance: front RGB + LiDAR calibration, time alignment an
 
 ## Future Vision
 
-Drone Dock and autonomous drone may be considered in a later period. Beach cleaner, robot arm and mine detector are not current vision or SDP scope. A mine-detection idea may exist only in a private/future-ideas note and must not enter active architecture/tests.
+Drone Dock and autonomous drone may be considered in a later period. Beach cleaner and robot arm are not current vision or SDP scope. Mine-aware survey is current core, but the system reports indications/suspected hazards and candidate routes—not cleared land, confirmed mines or human-safe routes.
 
 ## Brand
 

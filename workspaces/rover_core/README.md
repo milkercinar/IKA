@@ -8,6 +8,7 @@ Ana alanlar:
 - Gazebo digital twin ana entegrasyonu.
 - LiDAR, IMU, GNSS/RTK, encoder ve sensor fusion.
 - SLAM, mapping, localization, Nav2 ve waypoint autonomy.
+- Core 3D mapping, 2.5D traversability, bounded coverage survey, ground-detector adapter and suspected-hazard keep-out/replanning.
 - Vehicle control, motor/MCU adaptörleri ve donanım entegrasyonu.
 - Rover Gateway'in ROS2 tarafı ve saha entegrasyonu.
 

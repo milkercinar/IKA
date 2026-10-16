@@ -4,7 +4,9 @@ SLAM/map integration, Nav2 actions and obstacle avoidance.
 
 Status: skeleton. Implement only against the canonical Interface v1 and Architecture Freeze v0.1. Environment-specific adapters may differ; public topic/frame/Gateway semantics may not. Unknown hardware parameters remain TBD.
 
-Core baseline: `/sensors/lidar/scan` -> 2D SLAM Toolbox `/mapping/map` -> Nav2. Nav2 `/cmd_vel_nav` and local `/cmd_vel_teleop` pass through `twist_mux`, Velocity Smoother and Collision Monitor; only Collision Monitor publishes final `/cmd_vel`. Optional 3D mapping is not a core blocker.
+Incremental Nav2 baseline: `/sensors/lidar/scan` -> 2D SLAM Toolbox `/mapping/map` -> Nav2. Final project core also requires `/mapping/points` 3D output and `/mapping/traversability`; the exact 3D stack is TBD. Nav2 `/cmd_vel_nav` and local `/cmd_vel_teleop` pass through `twist_mux`, Velocity Smoother and Collision Monitor; only Collision Monitor publishes final `/cmd_vel`.
+
+Mine-aware survey adds a `SurveyArea` orchestrator, `/mapping/survey_state`, `/mapping/hazard_zones` and `/navigation/survey_route`. Suspected zones become keep-outs and trigger replanning; no-indication is not safe/cleared evidence.
 
 ## Canonical Humble launch
 

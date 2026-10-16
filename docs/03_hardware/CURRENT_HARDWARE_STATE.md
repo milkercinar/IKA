@@ -6,7 +6,7 @@ Current operating mode: **SIMULATION_ONLY**
 
 ## Unambiguous Current State
 
-Şu anda İKA projesine ait fiziksel rover donanımı **yoktur**. Hiçbir şasi, motor, encoder, motor sürücü, batarya, BMS, E-stop, Jetson/embedded computer, LiDAR, kamera, IMU, GNSS/RTK veya field-network cihazı fiziksel olarak `received` ya da `verified` değildir. `config/hardware/bom.yaml` içinde kabul edilmiş exact manufacturer/part-number BOM revision'ı da yoktur.
+Şu anda İKA projesine ait fiziksel rover donanımı **yoktur**. Hiçbir şasi, motor, encoder, motor sürücü, batarya, BMS, E-stop, Jetson/embedded computer, LiDAR, ground/mine detector, kamera, IMU, GNSS/RTK veya field-network cihazı fiziksel olarak `received` ya da `verified` değildir. `config/hardware/bom.yaml` içinde kabul edilmiş exact manufacturer/part-number BOM revision'ı da yoktur.
 
 Bu nedenle donanım gelene ve Oğuzhan Elmas bu durumu canonical dosyalarda açıkça güncelleyene kadar bütün ekip şu kaynaklarla ilerler:
 
@@ -57,11 +57,11 @@ Her fiziksel parça için exact manufacturer/model/revision, quantity, state (`r
 
 ## Donanım Gelene Kadar Rol Davranışı
 
-- Oğuzhan/Rover Core: simulation-only kinematic rover, TF, sensor topics, SLAM/Nav2, Gateway ve safety software üzerinde çalışır; fiziksel driver/limit/calibration iddiası yapmaz.
-- İlker/Baran: public/synthetic/Gazebo/team imagery ve laptop generic AI ortamıyla dataset/detection/segmentation geliştirir; gerçek kamera veya Jetson benchmark'ı iddia etmez.
-- Zeynep: Fake Rover -> Gazebo Gateway contract parity ile Ground Station geliştirir; Physical Rover provider varmış gibi davranmaz.
-- Nisa: requirement/power-budget/safety-review dokümanları ve simulated fault states hazırlayabilir; hardware/evidence olmadan exact elektrik değerlerini seçilmiş veya doğrulanmış saymaz.
-- Ahmet/Sümeyye: exact hardware package gelmeden canonical fabrication CAD'ini başlatmaz; gerekirse yalnız açıkça generic/concept ve üretim için kullanılmayacak çalışma yapar.
+- Oğuzhan/Rover Core: simulation-only kinematic rover, TF, sensor topics, core 3D mapping, coverage/SLAM/Nav2, synthetic ground detector, Gateway ve safety software üzerinde çalışır; fiziksel driver/limit/calibration iddiası yapmaz.
+- İlker/Baran: public/synthetic/Gazebo/replay data ile visual detection ve normalized ground-reading/anomaly pipeline geliştirir; gerçek detector/camera/Jetson benchmark'ı iddia etmez.
+- Zeynep: Fake Rover -> Gazebo Gateway contract parity ile survey polygon/status/anomaly/route dahil Ground Station geliştirir; Physical Rover provider varmış gibi davranmaz.
+- Nisa: detector dahil requirement/power-budget/EMI/safety-review dokümanları ve simulated fault states hazırlayabilir; hardware/evidence olmadan exact elektrik değerlerini seçilmiş veya doğrulanmış saymaz.
+- Ahmet/Sümeyye: exact hardware package gelmeden canonical fabrication CAD'ini başlatmaz; ground-detector mount dahil yalnız açıkça generic/concept ve üretim için kullanılmayacak çalışma yapabilir.
 - Bütün roller: ROS/TF/MQTT/API sözleşmelerini korur; ileride fiziksel adapter geldiğinde üst katmanları yeniden yazmaz.
 
 Gelecekte fiziksel rover hâlâ primary project target'tır. Bu belge gelecekte donanım olmayacağını değil, **bugün donanım bulunmadığını ve bugünkü geliştirme modunun simülasyon olduğunu** söyler.

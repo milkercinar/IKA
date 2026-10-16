@@ -22,6 +22,10 @@ MAPPING = {
     "telemetry_battery.json": "telemetry_battery.schema.json",
     "ai_detection.json": "perception_detections.schema.json",
     "mission_status.json": "mission_status.schema.json",
+    "command_survey_area.json": "command_survey_area.schema.json",
+    "perception_ground_anomalies.json": "perception_ground_anomalies.schema.json",
+    "mission_survey_status.json": "mission_survey_status.schema.json",
+    "navigation_survey_route.json": "navigation_survey_route.schema.json",
 }
 
 
@@ -49,7 +53,17 @@ def main() -> None:
     if validator("mission_status.schema.json").is_valid(bad_state):
         raise AssertionError("non-canonical mission state was accepted")
 
-    print(f"validated {len(MAPPING)} examples and 2 negative cases")
+    global_survey = copy.deepcopy(load(EXAMPLES / "command_survey_area.json"))
+    global_survey["data"]["coordinate_system"] = "wgs84"
+    if validator("command_survey_area.schema.json").is_valid(global_survey):
+        raise AssertionError("survey_area accepted unsupported WGS84 boundary")
+
+    unsafe_route_label = copy.deepcopy(load(EXAMPLES / "navigation_survey_route.json"))
+    unsafe_route_label["data"]["classification"] = "safe_route"
+    if validator("navigation_survey_route.schema.json").is_valid(unsafe_route_label):
+        raise AssertionError("survey route accepted unsafe certification label")
+
+    print(f"validated {len(MAPPING)} examples and 4 negative cases")
 
 
 if __name__ == "__main__":

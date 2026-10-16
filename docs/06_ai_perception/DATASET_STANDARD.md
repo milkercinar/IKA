@@ -39,5 +39,7 @@ Purpose, owner, acquisition dates, sensor/source, license/consent, label format/
 
 ## Core Labels
 
-Detection bounding boxes and/or segmentation masks. Terrain/anomaly labels are optional only after a scoped hypothesis. RGB–LiDAR fusion does not alter core dataset requirements.
+Visual perception uses detection bounding boxes and/or segmentation masks. Mine-aware survey uses a separate versioned ground-anomaly dataset with reading timestamps, source mode, detector/config ID, pose/reference, target/inert-test provenance, health/quality, spatial event labels and uncertainty. Never mix a no-indication sample with an authority-confirmed-clear label. RGB–LiDAR fusion does not alter these core dataset requirements.
+
+Ground-anomaly datasets use a distinct prefix such as `ground_anomaly_dataset_v0.1`; simulation, replay and inert-bench sources are explicit. Real explosive/mine data collection is outside unsupervised student testing.
 

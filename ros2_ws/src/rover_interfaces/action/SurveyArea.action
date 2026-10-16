@@ -1,0 +1,20 @@
+# Goal polygon must be in local frame map for contract 1.2.
+std_msgs/Header header
+string mission_id
+geometry_msgs/Polygon boundary
+---
+bool completed
+string completion_code
+float32 requested_area_m2
+float32 valid_scanned_area_m2
+float32 unreachable_area_m2
+uint32 suspected_hazard_count
+---
+float32 progress_percent
+float32 valid_scanned_area_m2
+float32 degraded_area_m2
+float32 unknown_area_m2
+float32 unreachable_area_m2
+uint32 suspected_hazard_count
+string phase
+string detail

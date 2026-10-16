@@ -18,7 +18,7 @@ XACRO_FILE = SHARE / "urdf" / "ika_rover.urdf.xacro"
 DIMS = yaml.safe_load((SHARE / "config" / "sandbox_dimensions.yaml").read_text())
 VIS = yaml.safe_load((SHARE / "config" / "visual_assets.yaml").read_text())
 
-SENSOR_FRAMES = ["lidar_link", "imu_link", "gnss_link", "camera_front_link"]
+SENSOR_FRAMES = ["lidar_link", "imu_link", "gnss_link", "camera_front_link", "ground_detector_link"]
 EXPECTED_LINKS = {
     "base_link",
     "left_track",

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "320b1d26-0f8b-469f-b80c-33be24605e2f",
+  "rover_id": "01",
+  "timestamp": "2026-10-16T12:00:12Z",
+  "data": {
+    "mission_id": "survey-001",
+    "state": "running",
+    "phase": "replanning",
+    "progress_percent": 42.5,
+    "areas_m2": {"requested": 500.0, "reachable": 470.0, "valid_scanned": 200.0, "degraded": 5.0, "unknown": 265.0, "unreachable": 30.0},
+    "suspected_hazard_count": 1,
+    "detail": "Suspected-hazard keep-out applied; continuing reachable coverage",
+    "completion_code": null,
+    "policy_version": "survey-policy-v0.1"
+  }
+}

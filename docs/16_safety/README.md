@@ -7,4 +7,5 @@ Dosyalar:
 - [battery_electrical_safety.md](battery_electrical_safety.md)
 - [field_safety.md](field_safety.md)
 - [hazardous_object_policy.md](hazardous_object_policy.md)
+- [MINE_AWARE_SURVEY_SAFETY.md](MINE_AWARE_SURVEY_SAFETY.md)
 

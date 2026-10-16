@@ -1,4 +1,5 @@
-contract_version: "1.0.0"
+contract_version: "1.1.0"
+payload_schema_version: "1.0.0"
 status: frozen_unless_adr
 namespace: "rover/{rover_id}"
 consumer_rules:
@@ -29,17 +30,39 @@ topics:
     qos: 0
     retain: false
     schema: interfaces/schemas/perception_detections.schema.json
+  perception_ground_anomalies:
+    path: "rover/{rover_id}/perception/ground_anomalies"
+    qos: 1
+    retain: false
+    schema: interfaces/schemas/perception_ground_anomalies.schema.json
   mission_status:
     path: "rover/{rover_id}/mission/status"
     qos: 1
     retain: true
     stale_after_seconds: 30
     schema: interfaces/schemas/mission_status.schema.json
+  mission_survey_status:
+    path: "rover/{rover_id}/mission/survey_status"
+    qos: 1
+    retain: true
+    stale_after_seconds: 30
+    schema: interfaces/schemas/mission_survey_status.schema.json
+  navigation_survey_route:
+    path: "rover/{rover_id}/navigation/survey_route"
+    qos: 1
+    retain: true
+    stale_after_seconds: 30
+    schema: interfaces/schemas/navigation_survey_route.schema.json
   command_navigate:
     path: "rover/{rover_id}/command/navigate"
     qos: 1
     retain: false
     schema: interfaces/schemas/command_navigate.schema.json
+  command_survey_area:
+    path: "rover/{rover_id}/command/survey_area"
+    qos: 1
+    retain: false
+    schema: interfaces/schemas/command_survey_area.schema.json
   command_stop:
     path: "rover/{rover_id}/command/stop"
     qos: 1
