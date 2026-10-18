@@ -2,14 +2,15 @@
 
 ## 2026-10-16 - Survey UI and Fake/Gazebo/Physical parity contract
 
-- İnsan sorumlu: Oğuzhan Elmas; ortak mimari sahibi. Gelecek implementation sahibi Zeynep Çakır.
-- Çalışan: Oğuzhan Elmas; kullanıcı talebiyle ortak mimari/dokümantasyon çalışması
-- Görev: `MINE-SURVEY-ARCH-013`
-- Yapılanlar: Polygon seçimi -> backend mission JSON -> MQTT -> Gateway -> ROS `SurveyArea` akışı; ters yönde survey status, suspected anomaly, candidate route ve map layer'ları tanımlandı. Fake Rover bu MQTT/schema davranışını ROS sensörü taklit etmeden sağlar; Gazebo ve future Physical provider'a geçişte UI/backend contract değişmez.
-- Contract etkisi: MQTT registry `1.1.0`, payload schemas `1.0.0`; yeni `command/survey_area`, `mission/survey_status`, `perception/ground_anomalies`, `navigation/survey_route` şemaları. Raw point cloud/detector/video MQTT ile taşınmaz.
-- Doğrulama: 13 geçerli örnek ve 4 beklenen-negatif schema vakası geçti; broker/backend/UI/WebSocket entegrasyonu çalıştırılmadı.
-- Sonuç: Ortak teslim; Zeynep'in implementation yaptığı anlamına gelmez.
-- Sonraki adım: Zeynep sahibiyle native backend + bağımsız Fake Rover survey provider görevi açmak.
+- İnsan sorumlu: Zeynep Çakır.
+- Çalışan: Zeynep Çakır & Zeynep.
+- Görev: GS-FAKE-001
+- Yapılanlar: Standalone Fake Rover v0.1 ros2_ws/src/rover_mock/standalone/ altına README'deki düzende eklendi: pyproject.toml (rover-mock, rover-mock-send komutları), src/rover_mock_gateway/ (contract, fake_rover, send_command), tests/test_contract.py, uv.lock. Registry kontrolü contract_version yerine payload_schema_version major sürümüne bakacak şekilde düzeltildi (registry 1.1.0 ile çalışır). Fake Rover navigate/stop/return_home komutlarını işler; survey topic'leri bu sürümde yok.
+- Contract etkisi: Yok. Topic, QoS, retain ve schema adları değişmedi; registry yalnızca okunur.
+- Doğrulama: macOS, Python 3.10.22 (uv), mosquitto 2.1.2: pytest 4 passed; navigate 5 3 → accepted, running, completed. Zeynep Çakır aynı testleri ve navigate/return_home akışını bulut kopyasında da çalıştırdı.
+- Çalıştırılamayanlar: Mac'te yeni düzenle stop/return_home; interfaces/tests/validate_examples.py;
+- Sonuç: PR ile develop'a gönderiliyor (merge commit TBD).
+- Sonraki adım: Merge sonrası native backend (FastAPI + RoverTransport) görevi.
 
 ## 2026-10-16 - Active ownership corrected to Zeynep only
 
