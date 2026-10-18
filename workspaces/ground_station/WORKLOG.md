@@ -7,8 +7,8 @@
 - Görev: GS-FAKE-001
 - Yapılanlar: Standalone Fake Rover v0.1 ros2_ws/src/rover_mock/standalone/ altına README'deki düzende eklendi: pyproject.toml (rover-mock, rover-mock-send komutları), src/rover_mock_gateway/ (contract, fake_rover, send_command), tests/test_contract.py, uv.lock. Registry kontrolü contract_version yerine payload_schema_version major sürümüne bakacak şekilde düzeltildi (registry 1.1.0 ile çalışır). Fake Rover navigate/stop/return_home komutlarını işler; survey topic'leri bu sürümde yok.
 - Contract etkisi: Yok. Topic, QoS, retain ve schema adları değişmedi; registry yalnızca okunur.
-- Doğrulama: macOS, Python 3.10.22 (uv), mosquitto 2.1.2: pytest 4 passed; navigate 5 3 → accepted, running, completed. Zeynep Çakır aynı testleri ve navigate/return_home akışını bulut kopyasında da çalıştırdı. Ekip CI kontrolleri (interfaces/tests/validate_*.py, 6/6) Mac ortamında geçti.
-- Çalıştırılamayanlar: Mac'te yeni düzenle stop/return_home; duplicate/retained/stale/reconnect testleri; Gazebo; backend/UI.
+- Doğrulama: macOS, Python 3.10.22 (uv), mosquitto 2.1.2: pytest 4 passed; navigate 5 3 → accepted, running, completed. Zeynep Çakır aynı testleri ve navigate/return_home akışını bulut kopyasında da çalıştırdı. Ekip CI kontrolleri (interfaces/tests/validate_*.py, 6/6) Mac ortamında geçti. 2026-10-18 15:40-15:45 macOS: stop (running → cancelled), return_home (completed), aynı message_id ile iki navigate (ikincisi duplicate olarak yok sayıldı).
+- Çalıştırılamayanlar: retained/stale/reconnect testleri; Gazebo; backend/UI.
 - Sonuç: PR ile develop'a gönderiliyor (merge commit TBD).
 - Sonraki adım: Merge sonrası native backend (FastAPI + RoverTransport) görevi.
 
