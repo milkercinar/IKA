@@ -1,17 +1,33 @@
 # Aktif Görev - AI / Perception
 
-Status: DONE
+İki paralel hat vardır (iş bölümü: [README.md](README.md)). Her hat kendi görevini, sahibini ve dosyalarını ayrı yazar; aynı ortak dosya iki hatta aynı anda sahiplenilmez.
 
-- Son güncelleme: 2026-10-09
-- Güncel alan sorumluları: İlker + Baran
+## Hat I — Mustafa İlker Çınar (görsel algılama)
+
+Status: ACTIVE
+
+- Son güncelleme: 2026-10-21
 - Görev sahibi: Mustafa İlker Çınar
-- Çalışan AI/kişi: ekip; İlker'in talebi ve onayıyla. Pip pin satırını İlker yazdı; yazım hatası düzeltmesi ve doğrulama ekip.
-- Görev kimliği: AI-ENV-001
-- Branch: `feature/ai-env-pin`; commit `e057fd3` + `origin/develop` merge. LOCAL_ONLY_NOT_SHARED: push + PR into `develop` pending.
-- Amaç: Generic laptop AI image'ında NumPy 2 / Jammy OpenCV-cv_bridge çakışmasını gidermek, Python paket sürümlerini sabitlemek ve container içinde GPU erişimini doğrulamak.
-- Ortak bileşen: `docker/Dockerfile.ai` (AI Dev Container ve Compose `ai` profili bunu kullanır).
-- Değişen dosyalar: `docker/Dockerfile.ai`, `docs/04_software/DOCKER_AND_DEVCONTAINER.md`, AI workspace kayıtları, `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
-- Mevcut kontrol noktası: Tamamlandı; ayrıntı `WORKLOG.md`.
-- Son doğrulama: İlker'in laptop'ında (host Ubuntu 24.04.4, driver 595.99.02) `ika-dev-ai` container içinde torch CUDA, cv2, cv_bridge, vision_msgs, onnx/onnxruntime import ve CUDA matmul geçti.
-- Sonraki adım: Bu geçmiş görev tamamlandı. Yeni `dataset_v0.1` görevi İlker veya Baran gerçek sahibiyle ayrı açılır.
-- Çakışma kontrolü: Diğer `ACTIVE_TASK.md` kayıtları IDLE/DONE; `docker/Dockerfile.ai` başka aktif görevde sahiplenilmemiş.
+- Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
+- Görev kimliği: AI-DATASET-001 (MVP I1)
+- Branch: `feature/ai-dataset-v0.1` (bu kayıt `feature/ai-workplan-record-sync` ile açıldı)
+- Amaç: Değiştirilemez görsel `dataset_v0.1` tanımı: sınıflar, kaynak/lisans, provenance, seed'li split, checksum ve validator.
+- Ortak bileşen: Yeni `ai/datasets/` ürün klasörü (ilk sahibi bu görev). `docker/Dockerfile.ai` bu görevde sahiplenilmedi.
+- Planlanan dosyalar: `ai/datasets/dataset_v0.1/{README.md,metadata/*,splits/*,checksums}`, dataset build/validator script'leri, AI workspace kayıtları, `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`. Ham/işlenmiş veri repo dışında `~/ika_data/datasets/dataset_v0.1/`.
+- Mevcut kontrol noktası: Kararlar kaydedildi (public kaynak, COCO-eşlenebilir çekirdek + inert işaret sınıfı, COCO JSON, metadata-only Git); uygulama başlamadı.
+- Son doğrulama: Yok (yalnız planlama).
+- Sonraki adım: Public kaynakların lisans/sınıf uygunluğunu araştırıp `metadata/classes.yaml` taslağını çıkarmak.
+- Çakışma kontrolü: 2026-10-21'de diğer bütün `ACTIVE_TASK.md` kayıtları tarandı; `ai/datasets/` başka görevde sahiplenilmemiş.
+
+Önceki görev: `AI-ENV-001` DONE; `feature/ai-env-pin` PR #1 ile `origin/develop`a `7a9beeb` olarak entegre (2026-10-09, İlker merge etti, CI `validate` geçti). Ayrıntı `WORKLOG.md`.
+
+## Hat B — Baran Azabağaoğlu (zemin anomalisi)
+
+Status: IDLE
+
+- Son güncelleme: 2026-10-21
+- Görev sahibi: None (Baran'ın iş bölümü onayı bekleniyor; `HANDOFF.md`)
+- Çalışan AI/kişi: None
+- Görev kimliği: None (önerilen ilk görev: B1 `ground_anomaly_dataset_v0.1` spesifikasyonu)
+- Planlanan dosyalar: None
+- Sonraki adım: Baran iş bölümünü onaylar ve `feature/ai-ground-anomaly-*` branch'inde B1'i açar.

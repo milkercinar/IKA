@@ -1,5 +1,27 @@
 # Worklog - AI / Perception
 
+## 2026-10-21 - AI-PLAN-001 iş bölümü ve AI-DATASET-001 açılışı
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar, İlker'in talebi ve kararlarıyla
+- Görev: `AI-PLAN-001`, branch `feature/ai-workplan-record-sync`
+- Yapılanlar: Çekirdek iş iki hatta eşit bölündü (İlker görsel, Baran zemin anomalisi; Baran onayı HANDOFF'ta). B hattı için yalnız test amaçlı offline fixture üreteci kararı ve Oğuzhan R3 hizalama handoff'u. İlker MVP planı oluşturuldu. `ACTIVE_TASK.md` iki hatlı yapıldı; Hat I `AI-DATASET-001` ACTIVE. Eskimiş HANDOFF satırı temizlendi.
+- Doğrulama: Repository validator'ları yerelde; kod/dataset/model değişikliği yok.
+- Sonuç: DONE (planlama); AI-DATASET-001 ACTIVE.
+- Sonraki adım: `dataset_v0.1` kaynak/lisans/sınıf araştırması.
+- Handoff: Baran (iş bölümü onayı), Oğuzhan (R3 fixture hizalaması).
+
+## 2026-10-21 - AI-ENV-001 delivery record synced to `7a9beeb`
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar, İlker'in talebiyle
+- Görev: `AI-ENV-001` kayıt düzeltmesi, branch `feature/ai-env-record-sync`
+- Yapılanlar: PR #1 (`feature/ai-env-pin`) 2026-10-09'da İlker tarafından merge edilmiş; merge commit `7a9beeb` `origin/develop` üzerinde, CI `validate` geçti, branch silinmiş (`gh pr view/checks 1` ve `git branch -r --contains e057fd3` ile doğrulandı). `ACTIVE_TASK.md`/`STATUS.md` güncellendi; aşağıdaki eski kayıttaki `LOCAL_ONLY_NOT_SHARED` cümlesi silinmeden tarihli teslim notu eklendi. Kişisel günlükte hatalı başlık saati ve doğrulanamayan "3.64 GB" imaj boyutu için CORRECTION kaydı açıldı.
+- Doğrulama: Git/`gh` kanıtı; repository validator'ları (PR kanıtında). Kod/imaj değişmedi.
+- Sonuç: DONE (kayıt düzeltmesi).
+- Sonraki adım: İlker/Baran ilk mine-aware-era AI görevini gerçek sahibiyle açar.
+- Handoff: None.
+
 ## 2026-10-16 - Ground-anomaly evidence boundary assigned to İlker + Baran
 
 - İnsan sorumlu: Oğuzhan Elmas; ortak mimari sahibi. Gelecek implementation sahipleri Mustafa İlker Çınar ve Baran Azabağaoğlu.
@@ -47,7 +69,7 @@
 - Çalıştırılmayan: `validate_examples.py` (jsonschema not in AI image; schemas unchanged); Baran's machine; AI Dev Container (`.devcontainer/ai-perception`) open-in-VS Code path; Jetson.
 - Sonuç: DONE (laptop environment only; not Jetson evidence)
 - Açık risk/TBD: onnxruntime is CPU-only in this image (no CUDA EP); acceptable for export checks, GPU ORT/TensorRT belongs to the Jetson stack (JetPack TBD). Hosts with driver < 580 get CPU-only torch. 4 GB VRAM limits training batch/model size.
-- Git teslimi: `feature/ai-env-pin`, commit `e057fd3` + merge of `origin/develop` `7a1c16a`; LOCAL_ONLY_NOT_SHARED until pushed and merged into `develop`.
+- Git teslimi: `feature/ai-env-pin`, commit `e057fd3` + merge of `origin/develop` `7a1c16a`; LOCAL_ONLY_NOT_SHARED until pushed and merged into `develop`. [2026-10-21 delivery note: superseded — PR #1 merged into `develop` by İlker on 2026-10-09 11:27 +03; integrated commit `7a9beeb` verified on `origin/develop`; see newer `AI-ENV-001` CORRECTION record.]
 - Sonraki adım: Push branch and open PR into `develop`; then open `dataset_v0.1` task.
 - Handoff: None (Baran should rebuild `ika-dev-ai` after merge and confirm host driver >= 580 if using GPU).
 

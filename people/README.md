@@ -26,7 +26,7 @@ Birbirlerinin yerine geçmezler. Bir görev hem teknik workspace kayıtlarını 
 
 ## Kişi MVP Planı
 
-Bir kişinin işleri sıralı MVP'lere bölündüyse plan `people/<person_id>/MVP_PLAN.md` dosyasında durur ve `registry.yaml` içinde `mvp_plan` alanıyla kaydedilir. Planda tek bir `Current MVP:` satırı, durum tablosu ve her MVP için kabul kriterli bir bölüm bulunur. AI oturum başında `python3 scripts/show_person_history.py <kişi>` ile o anki MVP'yi ve son günlük kaydını görür, yalnız o MVP üzerinde çalışır ve oturum sonunda planı günceller. `validate_person_history.py` tablo, bölüm ve işaretçi tutarlılığını CI'da denetler. İlk plan: [Oğuzhan](oguzhan_elmas/MVP_PLAN.md).
+Bir kişinin işleri sıralı MVP'lere bölündüyse plan `people/<person_id>/MVP_PLAN.md` dosyasında durur ve `registry.yaml` içinde `mvp_plan` alanıyla kaydedilir. Planda tek bir `Current MVP:` satırı, durum tablosu ve her MVP için kabul kriterli bir bölüm bulunur. AI oturum başında `python3 scripts/show_person_history.py <kişi>` ile o anki MVP'yi ve son günlük kaydını görür, yalnız o MVP üzerinde çalışır ve oturum sonunda planı günceller. `validate_person_history.py` tablo, bölüm ve işaretçi tutarlılığını CI'da denetler. Planlar: [Oğuzhan](oguzhan_elmas/MVP_PLAN.md), [İlker](mustafa_ilker_cinar/MVP_PLAN.md).
 
 ## “En Son Ne Yaptı?” Sorgusu
 

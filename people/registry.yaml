@@ -32,6 +32,7 @@ people:
     role: ai_perception
     profile: people/mustafa_ilker_cinar/PROFILE.md
     ai_worklog: people/mustafa_ilker_cinar/AI_WORKLOG.md
+    mvp_plan: people/mustafa_ilker_cinar/MVP_PLAN.md
     technical_workspaces: [workspaces/ai_perception]
     onboarding: docs/01_team/ONBOARDING_AI_PERCEPTION.md
   baran_azabagaoglu:
