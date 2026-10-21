@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I1
+Current MVP: I2
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_ONLY` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -34,8 +34,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | ID | MVP | Durum | Bağımlı | Kabul özeti |
 | --- | --- | --- | --- | --- |
 | I0 | Laptop AI ortamı ve kayıt senkronu | DONE | — | `ika-dev-ai` GPU doğrulandı; AI-ENV-001 `7a9beeb` ile `origin/develop`ta |
-| I1 | Görsel `dataset_v0.1` | IN_PROGRESS | I0 | Değiştirilemez sınıf/provenance/lisans/split/checksum tanımı ve validator |
-| I2 | Offline pretrained baseline + ilk fine-tune | TODO | I1 | `EXP_AI_001` test split metrikleri (precision/recall/mAP), model lisansı kayıtlı |
+| I1 | Görsel `dataset_v0.1` | DONE | I0 | Değiştirilemez sınıf/provenance/lisans/split/checksum tanımı ve validator |
+| I2 | Offline pretrained baseline + ilk fine-tune | IN_PROGRESS | I1 | `EXP_AI_001` test split metrikleri (precision/recall/mAP), model lisansı kayıtlı |
 | I3 | ONNX export ve masaüstü ölçümü | TODO | I2 | PyTorch-ONNX çıktı eşleşmesi; laptop FPS/latency (`EXP_AI_002`), Jetson iddiası yok |
 | I4 | `/perception/detections` ROS 2 node | TODO | I3 | Replay görüntüsünden contract'a uygun `Detection2DArray`; QoS/frame testleri |
 | I5 | Gazebo kamera canlı testi + `dataset_v0.2` | TODO | I4, Oğuzhan R3 | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
@@ -53,7 +53,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I1 — Görsel `dataset_v0.1`
 
-- Durum: IN_PROGRESS
+- Durum: DONE
 - Görev: `AI-DATASET-001`, branch `feature/ai-dataset-v0.1`.
 - Hedef: Ön kamera detection çalışması için ilk değiştirilemez dataset tanımı ([DATASET_STANDARD.md](../../docs/06_ai_perception/DATASET_STANDARD.md)).
 - Kararlar (İlker, 2026-10-21):
@@ -67,19 +67,23 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [x] `metadata/provenance.csv`, `metadata/licenses.md`, `splits/{train,val,test}.txt` ve sha256 manifest Git'te; ham veri Git'te değil.
   - [x] Seed'li build script'i iki ayrı çalıştırmada aynı split ve checksum'ı üretiyor.
   - [x] Validator: split'ler ayrık, her ID provenance'ta, sınıflar tutarlı, checksum'lar eşleşiyor.
-  - [ ] Workspace + kişisel kayıtlar güncel; PR `develop`a merge edildi ve entegre commit kayıtlı.
-- Son oturum: 2026-10-21 — `dataset_v0.1` üretildi ve doğrulandı (COCO 2017, `person/car/truck/backpack`, NoDerivs hariç; train 8000 / val 1000 / test 1994; host Python 3.12 ve container Python 3.10 build'leri byte-identical; 10997 checksum ve 10994 görsel decode/boyut kontrolü geçti). Kalan: `develop`a PR ile teslim (PR #3 `b6c93e6` sonrası birleştirildi) ve entegre commit kaydı. Sonraki adım: dataset PR'ını merge etmek.
+  - [x] Workspace + kişisel kayıtlar güncel; PR #4 `develop`a merge edildi, entegre commit `3357ad8` (2026-10-21, İlker).
+- Son oturum: 2026-10-21 — `dataset_v0.1` üretildi ve doğrulandı (COCO 2017, `person/car/truck/backpack`, NoDerivs hariç; train 8000 / val 1000 / test 1994; host Python 3.12 ve container Python 3.10 build'leri byte-identical; 10997 checksum ve 10994 görsel decode/boyut kontrolü geçti). PR #4 ile `origin/develop`a entegre: `3357ad8`. MVP tamamlandı.
 
 ### I2 — Offline pretrained baseline + ilk fine-tune
 
-- Durum: TODO
+- Durum: IN_PROGRESS
+- Görev: `AI-BASELINE-001`, branch `feature/ai-i2-baseline`.
+- Onaylı plan (İlker, 2026-10-21): A) torchvision Faster R-CNN MobileNetV3-FPN referansı (`EXP_AI_001`); B) YOLOX-S ve RF-DETR-N zero-shot karşılaştırma (`EXP_AI_002`); seçilen modelle fine-tune; Ultralytics (AGPL-3.0) kullanılmaz.
 - Hedef: Hazır bir detection modelini `dataset_v0.1` test split'inde eğitimsiz ölçmek, sonra 4 GB VRAM'e uygun küçük bir fine-tune denemesi.
 - Kapsam: Model ailesi seçimi lisans (ör. AGPL vs izin verici) ve gelecekte Jetson taşınabilirliğiyle birlikte kaydedilir; gerekli paketler `Dockerfile.ai`'ye pinli eklenir.
 - Kabul kriterleri:
-  - [ ] `EXP_AI_001` kaydı: commit, dataset sürümü, config, seed, `hardware: none`, host bilgisi.
-  - [ ] Precision, recall, mAP@0.5 ve mAP@0.5:0.95 test split'inde raporlandı.
-  - [ ] Ağırlıklar Git dışında; konum ve checksum kayıtlı.
-- Son oturum: —
+  - [x] `EXP_AI_001` kaydı: commit, dataset sürümü, config, seed, `hardware: none`, host bilgisi.
+  - [x] Precision, recall, mAP@0.5 ve mAP@0.5:0.95 test split'inde raporlandı (`EXP_AI_001`: AP 27.3 / AP50 49.5; AR100 40.2).
+  - [x] Ağırlıklar Git dışında; konum ve checksum kayıtlı.
+  - [ ] `EXP_AI_002`: YOLOX-S ve RF-DETR-N aynı test split'inde ölçüldü; fine-tune/ONNX adayı seçildi ve gerekçesi kayıtlı.
+  - [ ] Seçilen modelle fine-tune sonucu test split'inde raporlandı (val iyimser; pretraining train2017'yi gördü).
+- Son oturum: 2026-10-21 — `pycocotools` 2.0.11 `Dockerfile.ai`'ye eklendi; imaj yeni taban imajla yeniden build edilip doğrulandı. `EXP_AI_001` tamamlandı (iki koşu byte-identical). Sonraki adım: YOLOX-S/RF-DETR-N bağımlılıklarını geçici container'da test etmek (`EXP_AI_002`).
 
 ### I3 — ONNX export ve masaüstü ölçümü
 

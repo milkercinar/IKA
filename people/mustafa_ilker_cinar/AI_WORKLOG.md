@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-21 23:06 +03 — AI-BASELINE-001 — I1 kapanışı, pycocotools ve `EXP_AI_001` referans baseline (MVP I2)
+
+- Kayıt durumu: PARTIAL (I2 sürüyor: `EXP_AI_001` tamam; `EXP_AI_002` ve fine-tune sırada)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker I2 planını onayladı (torchvision referansı -> YOLOX-S/RF-DETR-N karşılaştırması -> fine-tune; Ultralytics yok) ve PR #4'ü merge etti. Script, imaj değişikliği, koşular ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: I1'i kapatmak; offline pretrained detection baseline'ını `dataset_v0.1` test split'inde ölçmek. ROS, Gazebo, donanım yok.
+- Başlangıç durumu: `origin/develop` `3357ad8` (PR #4 merge; `dataset_v0.1` paylaşıldı). `ika-dev-ai` imajında COCO değerlendirme aracı yoktu.
+- Ayrıntılı yapılanlar: (1) I1 DONE: PR #4 entegre commit `3357ad8` `origin/develop` üzerinde doğrulandı; remote branch repo ayarı (`delete_branch_on_merge`) ile otomatik silinmişti, yerel branch silindi. (2) `pycocotools==2.0.11` önce geçici container'da `numpy<2` ile test edildi, sonra `Dockerfile.ai`'ye ayrı katman olarak eklendi. Docker Hub `ros:humble-ros-base-jammy` yeni digest'e (`566b87e6…`) geçtiği için imaj 25.5 dk'da tam yeniden build edildi; yeni imaj (`sha256:78d93752…`) doğrulandı. (3) `ai/eval/eval_torchvision_coco.py` yazıldı (etiket eşleme, COCOeval, sınıf bazında AP, laptop gecikme/VRAM, git/env meta). İlk deneme `pycocotools` `loadCats` davranışında hata verdi, düzeltildi. (4) `EXP_AI_001` (`fasterrcnn_mobilenet_v3_large_fpn` COCO_V1) önce kirli ağaçta, sonra temiz commit `f89de9e`'de koşturuldu: byte-identical tespitler. (5) Deney kaydı `ai/experiments/EXP_AI_001/`. (6) HANDOFF: Baran'a imaj rebuild, Oğuzhan'a taban imajı digest sabitleme önerisi.
+- Değiştirilen/oluşturulan dosyalar: `docker/Dockerfile.ai`, `docs/04_software/DOCKER_AND_DEVCONTAINER.md`, `ai/README.md`, `ai/eval/eval_torchvision_coco.py`, `ai/experiments/EXP_AI_001/{README.md,metrics_fasterrcnn_mobilenet_v3_large_fpn_test.json}`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,HANDOFF,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/torch_cache/`, `~/ika_data/experiments/EXP_AI_001/`.
+- Kararlar ve contract etkisi: none (contract/schema değişmedi). Ortak `Dockerfile.ai` bu görevde sahiplenildi. Deney kayıt konumu `ai/experiments/EXP_AI_###/` olarak belirlendi.
+- Doğrulama: Yeni imajda numpy 1.26.4, cv2 4.5.4, torch 2.14.1+cu130 CUDA + 2048² matmul, cv_bridge 1280x720 bgr8, vision_msgs, onnx/onnxruntime 1.23.2, pycocotools 2.0.11. `EXP_AI_001` test (1994 görsel): AP 0.273, AP50 0.495, AP75 0.263; person 0.440, car 0.285, truck 0.267, backpack 0.100; laptop ortalama 42.9 ms (p95 48.1), tepe VRAM 313 MB; tespit sha256 `4e603bb3…2ebe` iki koşuda aynı. Repository validator'ları geçti (PR kanıtında).
+- Çalıştırılmayanlar: YOLOX-S/RF-DETR-N (`EXP_AI_002`), fine-tune, ONNX; Baran makinesinde rebuild; Jetson. Gecikme tek laptop gözlemidir.
+- Git teslimi: Branch `feature/ai-i2-baseline` (base `3357ad8`); commit `f89de9e` + kayıt commit'i; `develop`a PR ile teslim. Entegre commit sonraki kayıtta; o zamana kadar LOCAL_ONLY_NOT_SHARED.
+- Handoff ve bağımlılıklar: Baran -> `ika-dev-ai` rebuild; Oğuzhan -> taban imaj digest sabitleme kararı.
+- Açık riskler ve TBD: Taban imaj etiketle çekildiği için ekip makineleri farklı imaj üretebilir; backpack zayıf (küçük nesne); pretraining train2017'yi gördü, fine-tune yalnız test ile değerlendirilmeli.
+- Sonraki adım: YOLOX-S ve RF-DETR-N bağımlılıklarını geçici container'da test edip `EXP_AI_002`'yi koşturmak.
+
 ## 2026-10-21 20:12 +03 — AI-DATASET-001 — Görsel `dataset_v0.1` üretildi ve doğrulandı (MVP I1)
 
 - Kayıt durumu: PARTIAL (implementation ve doğrulama tamam; `develop` teslimi PR #3 merge'ünü bekliyor)

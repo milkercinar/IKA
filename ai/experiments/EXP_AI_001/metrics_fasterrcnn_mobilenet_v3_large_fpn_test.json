@@ -1,0 +1,83 @@
+{
+  "experiment": "EXP_AI_001",
+  "created_utc": "2026-10-21T20:04:35+00:00",
+  "mode": "offline_zero_shot",
+  "hardware": "none",
+  "dataset": {
+    "version": "dataset_v0.1",
+    "split": "test",
+    "images": 1994,
+    "annotation_sha256": "0fefcee219f4ed93960d82ef6a772826e0c77f681fb55b1c7d6e1ea143f73d53"
+  },
+  "model": {
+    "name": "fasterrcnn_mobilenet_v3_large_fpn",
+    "weights": "COCO_V1",
+    "license_code": "BSD-3-Clause (torchvision)",
+    "params": 19386354,
+    "reported_coco_val2017_box_map": 32.8,
+    "label_map": {
+      "person": 1,
+      "car": 2,
+      "truck": 3,
+      "backpack": 4
+    }
+  },
+  "metrics": {
+    "AP": 0.27305239706996964,
+    "AP50": 0.49513478308447256,
+    "AP75": 0.2634467413381536,
+    "AP_small": 0.1271408455956676,
+    "AP_medium": 0.34979484675753647,
+    "AP_large": 0.49298121195047234,
+    "AR1": 0.1887808351951471,
+    "AR10": 0.3803358124524788,
+    "AR100": 0.4023851373066205,
+    "AR_small": 0.22117434820212883,
+    "AR_medium": 0.5073772595049355,
+    "AR_large": 0.6640786437244912
+  },
+  "per_class": {
+    "person": {
+      "AP": 0.4396243121730162,
+      "AP50": 0.7209150876382407
+    },
+    "car": {
+      "AP": 0.28470205516430197,
+      "AP50": 0.5415589700945806
+    },
+    "truck": {
+      "AP": 0.26749108713042374,
+      "AP50": 0.48053620364544997
+    },
+    "backpack": {
+      "AP": 0.10039213381213673,
+      "AP50": 0.23752887095961864
+    }
+  },
+  "timing_desktop_baseline": {
+    "note": "Laptop GPU, batch 1, includes JPEG decode + preprocess + forward + postprocess; not a Jetson result.",
+    "device": "cuda",
+    "warmup_images": 10,
+    "latency_ms_mean": 42.85396256149041,
+    "latency_ms_p50": 42.873927500295395,
+    "latency_ms_p95": 48.10106380009529,
+    "fps_mean": 23.335064956131355,
+    "peak_vram_mb": 312.9
+  },
+  "environment": {
+    "python": "3.10.12",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "git": {
+      "commit": "f89de9e2869ffa7c4b74ede6508a2aba251c5fff",
+      "branch": "feature/ai-i2-baseline",
+      "dirty": false
+    }
+  },
+  "artifacts": {
+    "detections": "/data/ika/experiments/EXP_AI_001/fasterrcnn_mobilenet_v3_large_fpn/detections_test.json",
+    "detections_sha256": "4e603bb32cc1f17396a35953761bab2aeb18a3eaafccdb08e2bcf89706eb2ebe",
+    "detections_count": 33799
+  }
+}
