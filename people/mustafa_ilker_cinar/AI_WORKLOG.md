@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-21 19:27 +03 — AI-ENV-001 — Delivery record synced to integrated commit `7a9beeb`
+
+- Kayıt durumu: CORRECTION
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar, İlker'in talebiyle ("Aşama 0"). İlker PR #1'i 2026-10-09'da kendisi merge etmişti; Mustafa İlker Çınar yalnız kayıtları doğruladı ve güncelledi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: AI-ENV-001 kayıtlarındaki `LOCAL_ONLY_NOT_SHARED` ifadesini gerçek entegrasyon kanıtıyla güncellemek ve kayıt tutarsızlıklarını düzeltmek. Kod, contract, Dockerfile veya ortam değişikliği yok.
+- Başlangıç durumu: `origin/develop` `ac52fe7`. AI `ACTIVE_TASK.md`, AI `WORKLOG.md` ve bu günlüğün AI-ENV-001 kaydı hâlâ "push + PR pending / LOCAL_ONLY_NOT_SHARED" diyordu; oysa PR #1 2026-10-09'da merge edilmişti.
+- Ayrıntılı yapılanlar: Git/GitHub kanıtı doğrulandı: `git branch -r --contains e057fd3` -> `origin/develop`; `gh pr view 1` -> merged by `milkercinar` 2026-10-09 08:27:39Z (11:27 +03), merge commit `7a9beeb`; `gh pr checks 1` -> `validate` pass; `feature/ai-env-pin` yerelde ve GitHub'da silinmiş. Güncel durum belgeleri (`ACTIVE_TASK.md`, `STATUS.md`) doğrudan düzeltildi. Append-only kayıtlardaki (AI `WORKLOG.md`, bu günlük) eski `LOCAL_ONLY_NOT_SHARED` cümlesi silinmedi; yanına tarihli "superseded" teslim notu eklendi. Düzeltme 1: Önceki AI-ENV-001 kaydının başlık saati `13:30 +03` hatalıdır; feature commit `e057fd3` 11:11 +03, merge `a68c563` 11:17 +03 ve PR merge 11:27 +03'tür, dolayısıyla kayıt en geç 11:17 civarında yazılmıştır. Başlık geçmiş kanıtı olarak korunmuş, düzeltme burada yapılmıştır. Düzeltme 2 (yalnız not): Önceki workspace kaydı imaj boyutunu "3.64 GB" yazıyor; 2026-10-09'da `docker images` `ika-dev-ai:latest` için 11.2 GB gösterdi. "3.64 GB" değerinin neyi ölçtüğü doğrulanamadı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/ai_perception/ACTIVE_TASK.md`, `workspaces/ai_perception/STATUS.md`, `workspaces/ai_perception/WORKLOG.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: Yukarıdaki Git/`gh` kanıtları 2026-10-21'de okundu. `ika-dev-ai` GPU/import kontrolü 2026-10-09 oturumunda tekrar geçti (torch 2.14.1+cu130 CUDA True, cv2 4.5.4, cv_bridge, vision_msgs, onnx/onnxruntime 1.23.2). Repository validator sonuçları bu branch'in PR kanıtında.
+- Çalıştırılmayanlar: Dockerfile/imaj yeniden build edilmedi (değişiklik yok); model, dataset, Gazebo veya donanım testi yok.
+- Git teslimi: Branch `feature/ai-env-record-sync` (base `ac52fe7`); PR into `develop` ile teslim edilecek. Entegre commit, merge sonrası bir sonraki AI görevinin kaydında yazılacak; o zamana kadar bu düzeltme LOCAL_ONLY_NOT_SHARED.
+- Handoff ve bağımlılıklar: None. Baran, `develop` güncel olduğunda `ika-dev-ai` imajını yeniden build etmeli; GPU için host driver >= 580 + NVIDIA Container Toolkit + yerel `gpus: all` override gerekir.
+- Açık riskler ve TBD: Mine-aware kapsam değişikliği (ADR 2026-10-16) sonrası ilk AI görevinin seçimi ve İlker/Baran iş paylaşımı henüz kaydedilmedi.
+- Sonraki adım: İlker/Baran görev paylaşımını kararlaştırıp ilk görevi (`dataset_v0.1` veya `ground_anomaly_dataset_v0.1`) gerçek sahibiyle `feature/ai-*` branch'inde açmak.
+
 ## 2026-10-09 13:30 +03 — AI-ENV-001 — Laptop AI container pinned and GPU-verified
 
 - Kayıt durumu: COMPLETED
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: none. Image-level package pins only; not a frozen platform/version change and not Jetson evidence.
 - Doğrulama: On İlker's laptop (host Ubuntu 24.04.4 amd64, RTX 3050 Ti 4 GB, driver 595.99.02): `docker run --gpus all ubuntu nvidia-smi` passed; `ika-dev-ai` rebuild exit 0; inside the container via Compose `ai` profile, profile ilker (domain 42, `ika_ilker`, `ika-dev-ilker`), user `ika`: numpy 1.26.4, cv2 4.5.4, torch 2.14.1+cu130 `cuda.is_available()=True`, 2048x2048 CUDA matmul finite, cv_bridge 1280x720 bgr8 conversion, `vision_msgs/Detection2DArray` import, onnx/onnxruntime 1.23.2 import. Repository validators: see Git teslimi/PR evidence.
 - Çalıştırılmayanlar: Baran's machine; opening `.devcontainer/ai-perception` from VS Code; GPU onnxruntime/TensorRT (image has CPU provider only); any model, dataset, camera, Gazebo or Jetson test.
-- Git teslimi: Branch `feature/ai-env-pin`; feature commit `e057fd3` plus merge of `origin/develop` (`7a1c16a`). LOCAL_ONLY_NOT_SHARED until İlker pushes the branch and the PR into `develop` is merged.
+- Git teslimi: Branch `feature/ai-env-pin`; feature commit `e057fd3` plus merge of `origin/develop` (`7a1c16a`). LOCAL_ONLY_NOT_SHARED until İlker pushes the branch and the PR into `develop` is merged. [2026-10-21 delivery note: superseded — PR #1 merged into `develop` by İlker on 2026-10-09 11:27 +03; integrated commit `7a9beeb` verified on `origin/develop`; see newer `AI-ENV-001` CORRECTION record.]
 - Handoff ve bağımlılıklar: Baran should rebuild `ika-dev-ai` after merge; GPU use needs host driver >= 580, NVIDIA Container Toolkit and a local `gpus: all` override.
 - Açık riskler ve TBD: 4 GB VRAM limits training model/batch size. onnxruntime is CPU-only here. Jetson board/JetPack/CUDA/TensorRT TBD; project is SIMULATION_ONLY with no hardware.
 - Sonraki adım: Push `feature/ai-env-pin`, open the PR into `develop`, and after merge open the `dataset_v0.1` task.
