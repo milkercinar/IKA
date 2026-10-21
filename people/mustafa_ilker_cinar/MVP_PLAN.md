@@ -49,7 +49,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 - Durum: DONE
 - Özet: `Dockerfile.ai` pinleri (`numpy<2`, torch 2.14.1+cu130, torchvision 0.29.1, onnx/onnxruntime 1.23.2); RTX 3050 Ti 4 GB, driver 595.99.02 üzerinde container içi GPU doğrulaması.
-- Kanıt: AI-ENV-001; PR #1 merge `7a9beeb`; kayıt senkronu `feature/ai-workplan-record-sync`.
+- Kanıt: AI-ENV-001; PR #1 merge `7a9beeb`; kayıt senkronu PR #3 merge `b6c93e6`.
 
 ### I1 — Görsel `dataset_v0.1`
 
@@ -62,13 +62,13 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - Konum: Git'te yalnız tanım/metadata `ai/datasets/dataset_v0.1/`; ham ve işlenmiş veri repo dışında `~/ika_data/datasets/dataset_v0.1/`, container'a yerel override ile bağlanır. Ekip içi paylaşım deposu TBD (Oğuzhan ile).
   - Etiket formatı: kanonik COCO JSON; gerekiyorsa YOLO formatı `processed/` altında tekrar üretilir.
 - Kabul kriterleri:
-  - [ ] Exact sınıf listesi ve kaynak eşlemesi `metadata/classes.yaml` içinde; işaret sınıfı kaynağı veya erteleme kararı kayıtlı.
-  - [ ] `README.md` DATASET_STANDARD zorunlu alanlarını içeriyor (amaç, sahip, tarih, kaynak, lisans, sınıflar, bias, preprocessing, split yöntemi, sayılar, checksum/depolama, sınırlar).
-  - [ ] `metadata/provenance.csv`, `metadata/licenses.md`, `splits/{train,val,test}.txt` ve sha256 manifest Git'te; ham veri Git'te değil.
-  - [ ] Seed'li build script'i iki ayrı çalıştırmada aynı split ve checksum'ı üretiyor.
-  - [ ] Validator: split'ler ayrık, her ID provenance'ta, sınıflar tutarlı, checksum'lar eşleşiyor.
+  - [x] Exact sınıf listesi ve kaynak eşlemesi `metadata/classes.yaml` içinde; işaret sınıfı kaynağı veya erteleme kararı kayıtlı.
+  - [x] `README.md` DATASET_STANDARD zorunlu alanlarını içeriyor (amaç, sahip, tarih, kaynak, lisans, sınıflar, bias, preprocessing, split yöntemi, sayılar, checksum/depolama, sınırlar).
+  - [x] `metadata/provenance.csv`, `metadata/licenses.md`, `splits/{train,val,test}.txt` ve sha256 manifest Git'te; ham veri Git'te değil.
+  - [x] Seed'li build script'i iki ayrı çalıştırmada aynı split ve checksum'ı üretiyor.
+  - [x] Validator: split'ler ayrık, her ID provenance'ta, sınıflar tutarlı, checksum'lar eşleşiyor.
   - [ ] Workspace + kişisel kayıtlar güncel; PR `develop`a merge edildi ve entegre commit kayıtlı.
-- Son oturum: 2026-10-21 — Plan ve kararlar kaydedildi; görev açıldı. Sonraki adım: public kaynakların lisans/sınıf uygunluğunu araştırıp `classes.yaml` taslağını çıkarmak.
+- Son oturum: 2026-10-21 — `dataset_v0.1` üretildi ve doğrulandı (COCO 2017, `person/car/truck/backpack`, NoDerivs hariç; train 8000 / val 1000 / test 1994; host Python 3.12 ve container Python 3.10 build'leri byte-identical; 10997 checksum ve 10994 görsel decode/boyut kontrolü geçti). Kalan: `develop`a PR ile teslim (PR #3 `b6c93e6` sonrası birleştirildi) ve entegre commit kaydı. Sonraki adım: dataset PR'ını merge etmek.
 
 ### I2 — Offline pretrained baseline + ilk fine-tune
 
@@ -131,4 +131,4 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Durum: TODO
 - Yapılacaklar:
   - [ ] `dataset_v0.1` sınıf listesi Ground Station etiket/legend için `workspaces/ai_perception/HANDOFF.md` üzerinden Zeynep'e iletildi.
-- Son oturum: —
+- Son oturum: 2026-10-21 — HANDOFF kaydı `feature/ai-dataset-v0.1` içinde yazıldı; `develop`a ulaşınca işaretlenecek.

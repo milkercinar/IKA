@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-21 20:12 +03 — AI-DATASET-001 — Görsel `dataset_v0.1` üretildi ve doğrulandı (MVP I1)
+
+- Kayıt durumu: PARTIAL (implementation ve doğrulama tamam; `develop` teslimi PR #3 merge'ünü bekliyor)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. Kararları İlker onayladı: sınıflar `person/car/truck/backpack`, NoDerivs hariç lisans politikası, test = COCO val2017 / train+val = seed'li 9000 görsel. Araştırma, script'ler, üretim ve doğrulamayı Mustafa İlker Çınar yaptı; İlker veriyi elle incelemedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Değiştirilemez görsel `dataset_v0.1` (DATASET_STANDARD) oluşturmak; yalnız public lisanslı veri; Git'te yalnız tanım/metadata. Model, ROS, Gazebo yok.
+- Başlangıç durumu: Branch `feature/ai-dataset-v0.1`, PR #3 branch'i (`3d7140a`) üzerine kurulu. `ai/` klasörü yoktu; dataset yoktu.
+- Ayrıntılı yapılanlar: Kaynak araştırması: COCO annotation CC BY 4.0 + görsel başına Flickr lisansı; Open Images V7 resmi boxable sınıf listesi indirildi, `Traffic cone` yok, `Barrel/Helmet/Backpack` var. COCO 2017 annotation arşivi `~/ika_data/sources/coco2017/` altına indirildi (sha256 `113a836d…0268`, config'te pinli). `build_coco_subset.py` (build/download/checksum) ve `validate_dataset.py` yazıldı. Seçim: lisans 3/6 (NoDerivs) hariç; test = uygun val2017'nin tamamı (1994), train/val = train2017'den seed `20261021` ile nadir-sınıf-öncelikli 9000 görsel, val 1000 en nadir sınıfa göre stratified. Crowd kutuları `iscrowd=1` olarak korundu; segmentation polygonları saklandı. 10994 görsel (1.8 GB) indirildi; 10997 satırlık sha256 manifest üretildi. README (zorunlu alanlar, bias/sınırlar), `licenses.md`, `classes.yaml` (barrel/helmet/traffic_cone v0.2'ye ertelendi, gerekçeli), `ai/README.md`. Zeynep'e sınıf listesi HANDOFF'u, MVP planı I1 kriterleri güncellendi.
+- Değiştirilen/oluşturulan dosyalar: `ai/README.md`; `ai/datasets/dataset_v0.1/{README.md,build_config.yaml,metadata/classes.yaml,metadata/licenses.md,metadata/provenance.csv,metadata/stats.yaml,metadata/checksums.sha256,splits/train.txt,splits/val.txt,splits/test.txt}`; `ai/datasets/tools/{build_coco_subset.py,validate_dataset.py}`; `workspaces/ai_perception/{ACTIVE_TASK,STATUS,HANDOFF,WORKLOG}.md`; `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/sources/coco2017/`, `~/ika_data/datasets/dataset_v0.1/{annotated,raw/images}`.
+- Kararlar ve contract etkisi: none. `class_id` serbest string; detection schema 1.0.0 değişmedi. Yeni `ai/datasets/` ürün klasörü açıldı.
+- Doğrulama: (1) build host Python 3.12 ve `ika-dev-ai` Python 3.10.12'de byte-identical (split/provenance/stats/annotated JSON birleşik sha256 `a64f9120…33ae`). (2) `validate_dataset.py ai/datasets/dataset_v0.1 --with-data --check-images` geçti, 10997 checksum. (3) Negatif testler: train/val örtüşmesi ve `mine_marker` sınıfı reddedildi. (4) Container'da 10994 görsel OpenCV ile decode edildi, 0 boyut uyuşmazlığı. (5) Repository validator'ları bu branch'te geçti (PR kanıtında).
+- Çalıştırılmayanlar: Görsel içerik insan tarafından gözle incelenmedi; model/eğitim/metrik yok (I2); YOLO formatı üretilmedi; Baran'ın makinesinde tekrar üretim yapılmadı; CI'da dataset validator yok (veri CI'da bulunmuyor).
+- Git teslimi: Branch `feature/ai-dataset-v0.1`; feature commit `a22785f`; PR #3 (`b6c93e6`) merge edildikten sonra `origin/develop` birleştirildi ve `develop`a PR ile teslim edildi. Entegre commit bir sonraki görevin kaydında yazılacak; o zamana kadar LOCAL_ONLY_NOT_SHARED.
+- Handoff ve bağımlılıklar: Zeynep -> sınıf listesi (UI legend). Ekip veri paylaşım deposu TBD (Oğuzhan ile). Baran aynı dataset'i README'deki komutlarla kendi makinesinde üretebilir.
+- Açık riskler ve TBD: Domain gap (Flickr şehir/iç mekân vs rover/arazi); negatif görsel yok; train/val near-duplicate olasılığı; NC lisanslar ticari kullanımı engeller; COCO görsel URL'leri ileride erişilemez olabilir (yerel kopya + checksum tutuluyor).
+- Sonraki adım: İlker `dataset_v0.1` PR'ını CI yeşilken merge eder; ardından I2 (`EXP_AI_001`) başlar.
+
 ## 2026-10-21 19:50 +03 — AI-PLAN-001 — İş bölümü, MVP planı ve AI-DATASET-001 açılışı
 
 - Kayıt durumu: COMPLETED
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: none (ROS 1.2.0 / MQTT registry 1.1.0 / payload 1.0.0 değişmedi). İş bölümü Baran onayına bağlı bir ekip içi karar önerisidir.
 - Doğrulama: Repository validator'ları (`validate_examples`, `validate_repository`, `validate_ros_contract`, `validate_team_workflow`, `validate_person_history` + PR log kontrolü, `validate_hardware_state`) bu branch'te yerelde çalıştırıldı; sonuç PR kanıtında. `show_person_history.py ilker` MVP planını gösteriyor.
 - Çalıştırılmayanlar: Dataset indirme/işleme, model, ROS, Gazebo testi yok (planlama görevi).
-- Git teslimi: Branch `feature/ai-workplan-record-sync` (base `ac52fe7`; AI-ENV-001 kayıt düzeltmesi commit `103fdcf` ile birlikte). PR into `develop`; entegre commit sonraki görevin kaydında yazılacak, o zamana kadar LOCAL_ONLY_NOT_SHARED.
+- Git teslimi: Branch `feature/ai-workplan-record-sync` (base `ac52fe7`; AI-ENV-001 kayıt düzeltmesi commit `103fdcf` ile birlikte). PR into `develop`; entegre commit sonraki görevin kaydında yazılacak, o zamana kadar LOCAL_ONLY_NOT_SHARED. [2026-10-21 teslim notu: PR #3 İlker tarafından merge edildi; entegre commit `b6c93e6` `origin/develop` üzerinde doğrulandı, CI `validate` geçti.]
 - Handoff ve bağımlılıklar: Baran -> iş bölümü onayı; Oğuzhan -> fixture/R3 parametre hizalaması (B2'de aktif). Oğuzhan'ın K1 (Baran GitHub erişimi) ve K2 (AI iş bölümü kaydı) maddeleri bu bilgiyle güncellenebilir; onun planına dokunulmadı.
 - Açık riskler ve TBD: Baran onayı yok; inert işaret sınıfı için lisanslı public kaynak bulunmayabilir; ekip içi veri paylaşım deposu TBD.
 - Sonraki adım: AI-DATASET-001 kapsamında public kaynakların lisans/sınıf uygunluğunu araştırıp `classes.yaml` taslağını çıkarmak.
@@ -35,7 +53,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: none.
 - Doğrulama: Yukarıdaki Git/`gh` kanıtları 2026-10-21'de okundu. `ika-dev-ai` GPU/import kontrolü 2026-10-09 oturumunda tekrar geçti (torch 2.14.1+cu130 CUDA True, cv2 4.5.4, cv_bridge, vision_msgs, onnx/onnxruntime 1.23.2). Repository validator sonuçları bu branch'in PR kanıtında.
 - Çalıştırılmayanlar: Dockerfile/imaj yeniden build edilmedi (değişiklik yok); model, dataset, Gazebo veya donanım testi yok.
-- Git teslimi: Branch `feature/ai-env-record-sync` (base `ac52fe7`); PR into `develop` ile teslim edilecek. Entegre commit, merge sonrası bir sonraki AI görevinin kaydında yazılacak; o zamana kadar bu düzeltme LOCAL_ONLY_NOT_SHARED.
+- Git teslimi: Branch `feature/ai-env-record-sync` (base `ac52fe7`); PR into `develop` ile teslim edilecek. Entegre commit, merge sonrası bir sonraki AI görevinin kaydında yazılacak; o zamana kadar bu düzeltme LOCAL_ONLY_NOT_SHARED. [2026-10-21 teslim notu: branch push edilmeden önce `feature/ai-workplan-record-sync` olarak yeniden adlandırıldı (commit `103fdcf`); PR #3 ile `origin/develop`a entegre commit `b6c93e6`.]
 - Handoff ve bağımlılıklar: None. Baran, `develop` güncel olduğunda `ika-dev-ai` imajını yeniden build etmeli; GPU için host driver >= 580 + NVIDIA Container Toolkit + yerel `gpus: all` override gerekir.
 - Açık riskler ve TBD: Mine-aware kapsam değişikliği (ADR 2026-10-16) sonrası ilk AI görevinin seçimi ve İlker/Baran iş paylaşımı henüz kaydedilmedi.
 - Sonraki adım: İlker/Baran görev paylaşımını kararlaştırıp ilk görevi (`dataset_v0.1` veya `ground_anomaly_dataset_v0.1`) gerçek sahibiyle `feature/ai-*` branch'inde açmak.
