@@ -2,6 +2,30 @@
 
 ## Açık Teslimler
 
+### 2026-10-21 - `ika-dev-ai` imajı yeniden build edilmeli (pycocotools + yeni taban imaj)
+
+- Status: OPEN
+- Gönderen: Mustafa İlker Çınar (AI-BASELINE-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Baran Azabağaoğlu
+- Görev sahibi: Mustafa İlker Çınar
+- İstenen eylem veya karar: Bu değişiklik `develop`a girince `docker compose --env-file .env -f docker/docker-compose.yml --profile ai build ai` ile imajı yeniden build etmek. `pycocotools==2.0.11` ayrı katmanda eklendi. Not: Docker Hub `ros:humble-ros-base-jammy` 2026-10-21'de yeni digest'e geçti; bu yüzden build tam (≈25-40 dk) yeniden yapılabilir.
+- İlgili model/dataset/config/interface: `docker/Dockerfile.ai`.
+- Mevcut doğrulama: İlker'in laptop'ında yeni imajda numpy 1.26.4, cv2 4.5.4, torch 2.14.1+cu130 CUDA, cv_bridge, vision_msgs, onnx/onnxruntime 1.23.2, pycocotools 2.0.11 geçti.
+- Kabul ölçütü: Baran'ın makinesinde aynı import kontrolü geçer ve kaydına yazılır.
+- Sonraki adım: Baran rebuild sonrası sonucu bildirir.
+
+### 2026-10-21 - Öneri: Docker taban imajlarını digest ile sabitlemek
+
+- Status: OPEN (öneri; karar Rover Core/ortak)
+- Gönderen: AI/Perception (Mustafa İlker Çınar; ekip ile)
+- Beklenen alıcı: Oğuzhan Elmas
+- Görev sahibi: Oğuzhan Elmas (karar)
+- İstenen eylem veya karar: `ros:humble-ros-base-jammy` etiketi 2026-10-21'de sessizce yeni digest'e (`sha256:566b87e6dfc4…`) geçti; AI imajı önbelleksiz yeniden build oldu ve apt paketleri değişti (ör. `ros-humble-cv-bridge 3.2.1-1jammy.20260907.220118`). `Dockerfile.ai/.ros/.sim` taban imajlarının `@sha256:` ile sabitlenmesi ekip makinelerinde aynı imajı garanti eder. AI kendi başına `Dockerfile.ros/.sim`'i değiştirmedi.
+- İlgili model/dataset/config/interface: `docker/Dockerfile.ai`, `docker/Dockerfile.ros`, `docker/Dockerfile.sim`.
+- Mevcut doğrulama: Yalnız gözlem; sabitleme uygulanmadı.
+- Kabul ölçütü: Oğuzhan sabitlemeyi kabul/ret eder ve kararı kaydeder.
+- Sonraki adım: Oğuzhan değerlendirir.
+
 ### 2026-10-21 - `dataset_v0.1` görsel sınıf listesi -> Ground Station
 
 - Status: OPEN

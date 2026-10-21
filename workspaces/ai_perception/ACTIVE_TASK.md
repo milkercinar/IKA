@@ -9,17 +9,17 @@ Status: ACTIVE
 - Son güncelleme: 2026-10-21
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-DATASET-001 (MVP I1)
-- Branch: `feature/ai-dataset-v0.1` (bu kayıt `feature/ai-workplan-record-sync` ile açıldı)
-- Amaç: Değiştirilemez görsel `dataset_v0.1` tanımı: sınıflar, kaynak/lisans, provenance, seed'li split, checksum ve validator.
-- Ortak bileşen: Yeni `ai/datasets/` ürün klasörü (ilk sahibi bu görev). `docker/Dockerfile.ai` bu görevde sahiplenilmedi.
-- Planlanan dosyalar: `ai/README.md`, `ai/datasets/dataset_v0.1/{README.md,build_config.yaml,metadata/*,splits/*}`, `ai/datasets/tools/{build_coco_subset,validate_dataset}.py`, AI workspace kayıtları, `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`. Ham/işlenmiş veri repo dışında `~/ika_data/datasets/dataset_v0.1/`.
-- Mevcut kontrol noktası: `dataset_v0.1` üretildi ve doğrulandı; açılış kayıtları PR #3 (`b6c93e6`) ile `develop`ta. Dataset `develop`a PR ile teslim ediliyor.
-- Son doğrulama: 2026-10-21 `validate_dataset.py --with-data --check-images` (10997 checksum), container'da 10994 görsel decode/boyut, host vs container byte-identical build.
-- Sonraki adım: CI yeşilken dataset PR'ını merge etmek; ardından I2 `EXP_AI_001`.
-- Çakışma kontrolü: 2026-10-21'de diğer bütün `ACTIVE_TASK.md` kayıtları tarandı; `ai/datasets/` başka görevde sahiplenilmemiş.
+- Görev kimliği: AI-BASELINE-001 (MVP I2)
+- Branch: `feature/ai-i2-baseline`
+- Amaç: `dataset_v0.1` test split'inde pretrained detection baseline'ları (`EXP_AI_001` torchvision referansı, `EXP_AI_002` YOLOX-S / RF-DETR-N), ardından seçilen modelle fine-tune.
+- Ortak bileşen: `docker/Dockerfile.ai` (bu görev sahipleniyor: `pycocotools` eklendi; ileride YOLOX/RF-DETR bağımlılıkları). `ai/eval/`, `ai/experiments/`.
+- Planlanan dosyalar: `docker/Dockerfile.ai`, `docs/04_software/DOCKER_AND_DEVCONTAINER.md`, `ai/eval/*`, `ai/experiments/EXP_AI_00*/`, AI workspace kayıtları, `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`.
+- Mevcut kontrol noktası: `EXP_AI_001` tamamlandı (AP 27.3; backpack AP 10.0). Imaj `pycocotools` ile yeniden build edildi ve doğrulandı.
+- Son doğrulama: 2026-10-21 yeni `ika-dev-ai` (`sha256:78d93752f309…`): numpy 1.26.4, cv2 4.5.4, torch 2.14.1+cu130 CUDA, cv_bridge, vision_msgs, onnx/onnxruntime 1.23.2, pycocotools 2.0.11; `EXP_AI_001` iki koşuda byte-identical tespitler.
+- Sonraki adım: YOLOX-S ve RF-DETR-N bağımlılıklarını geçici container'da test edip `EXP_AI_002`.
+- Çakışma kontrolü: 2026-10-21'de diğer `ACTIVE_TASK.md` kayıtları tarandı; `docker/Dockerfile.ai` başka aktif görevde sahiplenilmemiş.
 
-Önceki görev: `AI-ENV-001` DONE; `feature/ai-env-pin` PR #1 ile `origin/develop`a `7a9beeb` olarak entegre (2026-10-09, İlker merge etti, CI `validate` geçti). Ayrıntı `WORKLOG.md`.
+Önceki görevler: `AI-DATASET-001` (MVP I1) DONE, PR #4 ile `origin/develop`a `3357ad8`. `AI-ENV-001` DONE, PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
 
 ## Hat B — Baran Azabağaoğlu (zemin anomalisi)
 

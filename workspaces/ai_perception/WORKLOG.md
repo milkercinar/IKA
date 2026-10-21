@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-10-21 - AI-BASELINE-001 `EXP_AI_001` ve pycocotools (MVP I2)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar; plan İlker onaylı
+- Görev: `AI-BASELINE-001`, branch `feature/ai-i2-baseline`
+- Yapılanlar: I1 PR #4 `3357ad8` ile kapandı. `Dockerfile.ai`'ye `pycocotools==2.0.11` ayrı katmanda eklendi; yeni taban imaj digest'i nedeniyle tam rebuild + yeniden doğrulama. `ai/eval/eval_torchvision_coco.py`; `EXP_AI_001` torchvision Faster R-CNN MobileNetV3-FPN zero-shot.
+- Doğrulama (actually run): yeni imaj import/CUDA kontrolü; `EXP_AI_001` test AP 0.273 / AP50 0.495 (backpack 0.100), laptop 42.9 ms ort., 313 MB VRAM; iki koşu byte-identical; repository validator'ları.
+- Çalıştırılmayan: YOLOX-S/RF-DETR-N, fine-tune, ONNX, Baran rebuild, Jetson.
+- Sonuç: PARTIAL (I2 sürüyor).
+- Sonraki adım: `EXP_AI_002`.
+- Handoff: Baran (rebuild), Oğuzhan (digest sabitleme önerisi).
+
 ## 2026-10-21 - AI-DATASET-001 görsel `dataset_v0.1` (MVP I1)
 
 - İnsan sorumlu: Mustafa İlker Çınar
