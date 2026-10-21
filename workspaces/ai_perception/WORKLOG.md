@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-10-21 - AI-DATASET-001 görsel `dataset_v0.1` (MVP I1)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar; kararlar İlker'in onayıyla
+- Görev: `AI-DATASET-001`, branch `feature/ai-dataset-v0.1`
+- Yapılanlar: COCO 2017'den `person/car/truck/backpack` alt kümesi; NoDerivs lisanslar hariç; test = val2017 uygun görsellerin tamamı (1994), train/val = seed `20261021` ile 8000/1000. Git'te tanım/metadata (`ai/datasets/dataset_v0.1/`), veri `~/ika_data`. Build/validator script'leri `ai/datasets/tools/`.
+- Doğrulama (actually run): host Python 3.12 ve `ika-dev-ai` Python 3.10.12 build byte-identical; `validate_dataset.py --with-data --check-images` 10997 checksum; negatif örtüşme/yasak sınıf testleri reddedildi; container'da 10994 görsel decode/boyut 0 hata; repository validator'ları geçti.
+- Çalıştırılmayan: Model/metrik (I2), görsel gözle inceleme, Baran makinesinde tekrar üretim, CI'da veri kontrolü.
+- Sonuç: Implementation DONE; teslim PR #3 sonrası (LOCAL_ONLY_NOT_SHARED).
+- Sonraki adım: `develop`a PR; ardından I2 `EXP_AI_001`.
+- Handoff: Zeynep (sınıf listesi).
+
 ## 2026-10-21 - AI-PLAN-001 iş bölümü ve AI-DATASET-001 açılışı
 
 - İnsan sorumlu: Mustafa İlker Çınar

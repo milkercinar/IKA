@@ -1,0 +1,34 @@
+# Reproducible build parameters for dataset_v0.1. Run:
+#   python3 ai/datasets/tools/build_coco_subset.py ai/datasets/dataset_v0.1/build_config.yaml
+dataset_version: dataset_v0.1
+seed: 20261021
+source:
+  name: coco2017
+  archive: sources/coco2017/annotations_trainval2017.zip
+  archive_url: http://images.cocodataset.org/annotations/annotations_trainval2017.zip
+  archive_sha256: 113a836d90195ee1f884e704da6304dfaaecff1f023f49b6ca93c4aaae470268
+  train_annotations: sources/coco2017/annotations/instances_train2017.json
+  val_annotations: sources/coco2017/annotations/instances_val2017.json
+classes_file: metadata/classes.yaml
+# COCO license IDs. 3 = Attribution-NonCommercial-NoDerivs, 6 = Attribution-NoDerivs.
+# NoDerivs images are excluded; NonCommercial is accepted for this academic, non-commercial project.
+allowed_license_ids: [1, 2, 4, 5, 7, 8]
+# An image is eligible when it has at least one non-crowd box of a dataset class.
+# Crowd boxes of dataset classes are kept with iscrowd=1 (COCO evaluation ignore regions).
+splits:
+  test:
+    from: val2017
+    selection: all_eligible
+  train_val:
+    from: train2017
+    total_images: 9000
+    val_images: 1000
+    # Greedy seeded selection: rarest classes are satisfied first, then the remainder is filled randomly.
+    min_images_per_class:
+      backpack: 2000
+      truck: 2000
+      car: 3000
+      person: 3000
+output:
+  # Relative to the data root (IKA_DATA_ROOT, default ~/ika_data; /data/ika in the AI container).
+  dataset_dir: datasets/dataset_v0.1

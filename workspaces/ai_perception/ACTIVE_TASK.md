@@ -13,10 +13,10 @@ Status: ACTIVE
 - Branch: `feature/ai-dataset-v0.1` (bu kayıt `feature/ai-workplan-record-sync` ile açıldı)
 - Amaç: Değiştirilemez görsel `dataset_v0.1` tanımı: sınıflar, kaynak/lisans, provenance, seed'li split, checksum ve validator.
 - Ortak bileşen: Yeni `ai/datasets/` ürün klasörü (ilk sahibi bu görev). `docker/Dockerfile.ai` bu görevde sahiplenilmedi.
-- Planlanan dosyalar: `ai/datasets/dataset_v0.1/{README.md,metadata/*,splits/*,checksums}`, dataset build/validator script'leri, AI workspace kayıtları, `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`. Ham/işlenmiş veri repo dışında `~/ika_data/datasets/dataset_v0.1/`.
-- Mevcut kontrol noktası: Kararlar kaydedildi (public kaynak, COCO-eşlenebilir çekirdek + inert işaret sınıfı, COCO JSON, metadata-only Git); uygulama başlamadı.
-- Son doğrulama: Yok (yalnız planlama).
-- Sonraki adım: Public kaynakların lisans/sınıf uygunluğunu araştırıp `metadata/classes.yaml` taslağını çıkarmak.
+- Planlanan dosyalar: `ai/README.md`, `ai/datasets/dataset_v0.1/{README.md,build_config.yaml,metadata/*,splits/*}`, `ai/datasets/tools/{build_coco_subset,validate_dataset}.py`, AI workspace kayıtları, `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`. Ham/işlenmiş veri repo dışında `~/ika_data/datasets/dataset_v0.1/`.
+- Mevcut kontrol noktası: `dataset_v0.1` üretildi ve doğrulandı; teslim bekliyor (branch PR #3'ün üzerine kurulu, PR #3 merge sonrası `develop`a PR).
+- Son doğrulama: 2026-10-21 `validate_dataset.py --with-data --check-images` (10997 checksum), container'da 10994 görsel decode/boyut, host vs container byte-identical build.
+- Sonraki adım: PR #3 merge edilince `origin/develop`u bu branch'e birleştirip push etmek ve `develop`a PR açmak.
 - Çakışma kontrolü: 2026-10-21'de diğer bütün `ACTIVE_TASK.md` kayıtları tarandı; `ai/datasets/` başka görevde sahiplenilmemiş.
 
 Önceki görev: `AI-ENV-001` DONE; `feature/ai-env-pin` PR #1 ile `origin/develop`a `7a9beeb` olarak entegre (2026-10-09, İlker merge etti, CI `validate` geçti). Ayrıntı `WORKLOG.md`.

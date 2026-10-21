@@ -1,0 +1,31 @@
+# dataset_v0.1 visual detection classes (AI-DATASET-001, owner: Mustafa İlker Çınar).
+# Immutable once dataset_v0.1 is merged into develop; changes require dataset_v0.2.
+# `class_id` strings are the values carried in Gateway perception/detections JSON.
+dataset_version: dataset_v0.1
+label_schema: coco_detection_bbox_xywh_pixels
+classes:
+  - id: 1
+    class_id: person
+    source: {dataset: coco2017, category_id: 1, category_name: person}
+    role: core_situational_awareness
+  - id: 2
+    class_id: car
+    source: {dataset: coco2017, category_id: 3, category_name: car}
+    role: core_situational_awareness
+  - id: 3
+    class_id: truck
+    source: {dataset: coco2017, category_id: 8, category_name: truck}
+    role: core_situational_awareness
+  - id: 4
+    class_id: backpack
+    source: {dataset: coco2017, category_id: 27, category_name: backpack}
+    role: inert_marker_object
+excluded_by_policy:
+  - Mines, explosives, ordnance or any real hazardous object (docs/16_safety/hazardous_object_policy.md).
+deferred_to_dataset_v0_2:
+  - class_id: barrel
+    reason: Not a COCO category; candidate sources are Open Images V7 boxable class "Barrel" or Gazebo synthetic inert objects.
+  - class_id: helmet
+    reason: Not a COCO category; candidate sources are Open Images V7 boxable class "Helmet" or Gazebo synthetic inert objects.
+  - class_id: traffic_cone
+    reason: Not present in COCO 2017 or in the Open Images V7 boxable class list (checked 2026-10-21); only Gazebo/team data could supply it.

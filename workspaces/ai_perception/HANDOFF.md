@@ -2,6 +2,18 @@
 
 ## Açık Teslimler
 
+### 2026-10-21 - `dataset_v0.1` görsel sınıf listesi -> Ground Station
+
+- Status: OPEN
+- Gönderen: Mustafa İlker Çınar (AI-DATASET-001; Mustafa İlker Çınar ile hazırlandı)
+- Beklenen alıcı: Zeynep Çakır
+- Görev sahibi: Mustafa İlker Çınar
+- İstenen eylem veya karar: `perception/detections` JSON'undaki `class_id` değerleri için UI etiket/legend hazırlığı. `dataset_v0.1` sınıfları: `person`, `car`, `truck`, `backpack` (inert işaret nesnesi). `source.dataset_version` = `dataset_v0.1`. Schema değişmedi; `class_id` serbest string kalır, UI bilinmeyen sınıfı da göstermelidir.
+- İlgili model/dataset/config/interface: `ai/datasets/dataset_v0.1/metadata/classes.yaml`; `interfaces/schemas/perception_detections.schema.json` 1.0.0.
+- Mevcut doğrulama: Dataset validator geçti; henüz model veya ROS çıktısı yok (`model_version` TBD).
+- Kabul ölçütü: Zeynep listeyi aldığını Ground Station kayıtlarına yazar; Fake Rover detection senaryoları bu sınıf adlarını kullanabilir.
+- Sonraki adım: Dataset `develop`a ulaşınca Zeynep'e haber verilir.
+
 ### 2026-10-21 - AI/Perception iş bölümü onayı
 
 - Status: OPEN
