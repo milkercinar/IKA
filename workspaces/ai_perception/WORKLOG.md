@@ -1,5 +1,16 @@
 # Worklog - AI / Perception
 
+## 2026-10-21 - AI-PLAN-001 iş bölümü ve AI-DATASET-001 açılışı
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar, İlker'in talebi ve kararlarıyla
+- Görev: `AI-PLAN-001`, branch `feature/ai-workplan-record-sync`
+- Yapılanlar: Çekirdek iş iki hatta eşit bölündü (İlker görsel, Baran zemin anomalisi; Baran onayı HANDOFF'ta). B hattı için yalnız test amaçlı offline fixture üreteci kararı ve Oğuzhan R3 hizalama handoff'u. İlker MVP planı oluşturuldu. `ACTIVE_TASK.md` iki hatlı yapıldı; Hat I `AI-DATASET-001` ACTIVE. Eskimiş HANDOFF satırı temizlendi.
+- Doğrulama: Repository validator'ları yerelde; kod/dataset/model değişikliği yok.
+- Sonuç: DONE (planlama); AI-DATASET-001 ACTIVE.
+- Sonraki adım: `dataset_v0.1` kaynak/lisans/sınıf araştırması.
+- Handoff: Baran (iş bölümü onayı), Oğuzhan (R3 fixture hizalaması).
+
 ## 2026-10-21 - AI-ENV-001 delivery record synced to `7a9beeb`
 
 - İnsan sorumlu: Mustafa İlker Çınar

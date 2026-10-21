@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-21 19:50 +03 — AI-PLAN-001 — İş bölümü, MVP planı ve AI-DATASET-001 açılışı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. Kararları İlker verdi: iş bölümünü eşit ikiye bölme talebi, offline fixture üreteci önerisinin kabulü, inert işaret sınıfının eklenmesi ve kişisel MVP planı. Bölme ve plan metnini Mustafa İlker Çınar hazırladı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: 2026-10-16 mine-aware kapsam değişikliğinden sonra AI/Perception işini Baran ile eşit bölmek, İlker için MVP planı açmak, görsel `dataset_v0.1` görevini (AI-DATASET-001, MVP I1) başlatmak. Kod, contract veya dataset dosyası değişmedi.
+- Başlangıç durumu: `origin/develop` `ac52fe7`. AI workspace'te sahipsiz ground-anomaly HANDOFF, tek-görevli `ACTIVE_TASK.md`, kişisel plan yok. Baran (`gfbaran`) GitHub collaborator listesinde.
+- Ayrıntılı yapılanlar: (1) İş bölümü: Hat I İlker görsel algılama (`dataset_v0.1` -> `/perception/detections`, `EXP_AI_###`); Hat B Baran zemin anomalisi (`ground_anomaly_dataset_v0.1` -> `/perception/ground_anomalies`, `EXP_GROUND_###`, B1-B6). Baran'ın onayı HANDOFF ile istendi; Baran'ın günlüğüne yazılmadı. (2) Fixture kararı: R3'ü beklemeden B hattında yalnız birim test amaçlı, dosya üreten, canonical topic'e yayın yapmayan seed'li okuma üreteci; Oğuzhan R3 ile parametre hizalaması için HANDOFF açıldı. (3) `people/mustafa_ilker_cinar/MVP_PLAN.md` (I0 DONE, I1 IN_PROGRESS, I2-I5 TODO, I6 GATED, C1/C2 koordinasyon) oluşturuldu ve registry/profile/people README'ye bağlandı. (4) `ACTIVE_TASK.md` iki hatlı yapıldı; Hat I `AI-DATASET-001` ACTIVE. (5) I1 kararları kaydedildi: public lisanslı kaynak, COCO-eşlenebilir çekirdek + inert işaret sınıfı (kaynak yoksa v0.2'ye kayıtlı erteleme), COCO JSON, Git'te yalnız metadata `ai/datasets/dataset_v0.1/`, veri `~/ika_data/`. (6) AI `HANDOFF.md` içindeki eskimiş "açık teslim yok" satırı kaldırıldı.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/MVP_PLAN.md` (yeni), `people/mustafa_ilker_cinar/PROFILE.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`, `people/registry.yaml`, `people/README.md`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,README,HANDOFF,WORKLOG}.md`.
+- Kararlar ve contract etkisi: none (ROS 1.2.0 / MQTT registry 1.1.0 / payload 1.0.0 değişmedi). İş bölümü Baran onayına bağlı bir ekip içi karar önerisidir.
+- Doğrulama: Repository validator'ları (`validate_examples`, `validate_repository`, `validate_ros_contract`, `validate_team_workflow`, `validate_person_history` + PR log kontrolü, `validate_hardware_state`) bu branch'te yerelde çalıştırıldı; sonuç PR kanıtında. `show_person_history.py ilker` MVP planını gösteriyor.
+- Çalıştırılmayanlar: Dataset indirme/işleme, model, ROS, Gazebo testi yok (planlama görevi).
+- Git teslimi: Branch `feature/ai-workplan-record-sync` (base `ac52fe7`; AI-ENV-001 kayıt düzeltmesi commit `103fdcf` ile birlikte). PR into `develop`; entegre commit sonraki görevin kaydında yazılacak, o zamana kadar LOCAL_ONLY_NOT_SHARED.
+- Handoff ve bağımlılıklar: Baran -> iş bölümü onayı; Oğuzhan -> fixture/R3 parametre hizalaması (B2'de aktif). Oğuzhan'ın K1 (Baran GitHub erişimi) ve K2 (AI iş bölümü kaydı) maddeleri bu bilgiyle güncellenebilir; onun planına dokunulmadı.
+- Açık riskler ve TBD: Baran onayı yok; inert işaret sınıfı için lisanslı public kaynak bulunmayabilir; ekip içi veri paylaşım deposu TBD.
+- Sonraki adım: AI-DATASET-001 kapsamında public kaynakların lisans/sınıf uygunluğunu araştırıp `classes.yaml` taslağını çıkarmak.
+
 ## 2026-10-21 19:27 +03 — AI-ENV-001 — Delivery record synced to integrated commit `7a9beeb`
 
 - Kayıt durumu: CORRECTION
