@@ -81,9 +81,9 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [x] `EXP_AI_001` kaydı: commit, dataset sürümü, config, seed, `hardware: none`, host bilgisi.
   - [x] Precision, recall, mAP@0.5 ve mAP@0.5:0.95 test split'inde raporlandı (`EXP_AI_001`: AP 27.3 / AP50 49.5; AR100 40.2).
   - [x] Ağırlıklar Git dışında; konum ve checksum kayıtlı.
-  - [ ] `EXP_AI_002`: YOLOX-S ve RF-DETR-N aynı test split'inde ölçüldü (yapıldı: YOLOX-S AP 0.363, RF-DETR-N AP 0.404); fine-tune/ONNX adayı İlker tarafından seçildi ve gerekçesi kayıtlı (bekliyor).
+  - [x] `EXP_AI_002`: YOLOX-S ve RF-DETR-N aynı test split'inde ölçüldü (yapıldı: YOLOX-S AP 0.363, RF-DETR-N AP 0.404); fine-tune/ONNX adayı seçildi (2026-10-22): seçim RF-DETR-N; YOLOX-S yedek; gerekçe `EXP_AI_002` ve kişisel günlükte.
   - [ ] Seçilen modelle fine-tune sonucu test split'inde raporlandı (val iyimser; pretraining train2017'yi gördü).
-- Son oturum: 2026-10-22 — `EXP_AI_002` tamamlandı (temiz commit `c72fad3`): RF-DETR-N AP 0.404 / backpack 0.223 / 40.2 ms / 154 MB; YOLOX-S AP 0.363 / backpack 0.143 / 32.0 ms / 84 MB. Aday paketleri ekip imajına eklenmedi; deneye özel kilitli ortam. Sonraki adım: İlker aday seçer; seçilenin bağımlılıkları `Dockerfile.ai`'ye eklenir ve fine-tune (`EXP_AI_003`).
+- Son oturum: 2026-10-22 19:27 +03 — RF-DETR-N seçildi. Eğitim ortamı `exp_ai_003` (`rfdetr[train]==1.11.2`, lock dosyası repo'da) ve RF-DETR klasör düzeni hazır. 1 epoch deneme: batch 4 x grad-accum 4 belleğe sığıyor (GPU 3.2/4 GB), ~1.4 s/adım, epoch ≈ 12 dk + doğrulama; deneme İlker bilgisayarı kapatacağı için 350/500 adımda durduruldu. Sonraki adım: bilgisayar açıkken `EXP_AI_003` 10 epoch (~2-2.5 saat) başlatmak: `docker compose --env-file .env -f docker/docker-compose.yml -f docker/docker-compose.override.yml -f <shm2g.yml> --profile ai run --rm -v ~/ika_data:/data/ika -e IKA_DATA_ROOT=/data/ika -e PYTHONUSERBASE=/data/ika/pyenv/exp_ai_003 -e RF_HOME=/data/ika/weights/rfdetr ai python3 ai/train/train_rfdetr.py --dataset ai/datasets/dataset_v0.1 --experiment EXP_AI_003 --run nano_e10_b4x4 --epochs 10 --batch-size 4 --grad-accum-steps 4` (`<shm2g.yml>` = `services: {ai: {shm_size: "2gb"}}`; `compose run` has no `--shm-size`).
 
 ### I3 — ONNX export ve masaüstü ölçümü
 
