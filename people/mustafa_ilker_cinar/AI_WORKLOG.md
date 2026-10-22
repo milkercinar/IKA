@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-22 18:49 +03 — AI-BASELINE-001 — `EXP_AI_002` YOLOX-S ve RF-DETR-N aday karşılaştırması (MVP I2)
+
+- Kayıt durumu: PARTIAL (karşılaştırma tamam; aday seçimi İlker'de; fine-tune sırada)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker planı onayladı ve PR #5'i merge etti; kurulum testleri, script, koşular ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Onaylı I2 planının B adımı: iki Apache-2.0 adayı (YOLOX-S, RF-DETR-N) `dataset_v0.1` test split'inde EXP_AI_001 ile aynı protokolde ölçmek. Ekip imajını adaylar için şişirmemek.
+- Başlangıç durumu: `origin/develop` `0e79943` (PR #5 merge, 2026-10-21 İlker). Aday paketleri kurulu değildi.
+- Ayrıntılı yapılanlar: (1) PR #5 entegrasyonu doğrulandı, branch temizlendi, `feature/ai-i2-candidates` açıldı. (2) `rfdetr==1.11.2` geçici container'da test edildi: numpy 1.26.4 ve sistem cv2/cv_bridge korunuyor. (3) YOLOX PyPI 0.3.0 ve git kurulumu Jammy setuptools/packaging uyumsuzluğu (`canonicalize_version(strip_trailing_zero)`) ile başarısız; kaynak commit `6ddff48`'e sabitlenip `PYTHONPATH` ile kullanıldı. (4) Aday paketleri `PYTHONUSERBASE=~/ika_data/pyenv/exp_ai_002` altına kuruldu; 46 paketlik kilit dosyası `ai/eval/requirements-exp-ai-002.lock.txt`. (5) `ai/eval/eval_candidates_coco.py` (yolox/rfdetr backend; EXP_AI_001 ile aynı metrik fonksiyonları; RF-DETR için RGB doğrulandı). (6) 50 görsellik deneme, sonra temiz commit `c72fad3` ile tam koşular. (7) `ai/experiments/EXP_AI_002/` kaydı ve metrik JSON'ları.
+- Değiştirilen/oluşturulan dosyalar: `ai/eval/eval_candidates_coco.py`, `ai/eval/requirements-exp-ai-002.lock.txt`, `ai/experiments/EXP_AI_002/{README.md,metrics_yolox-s_test.json,metrics_rfdetr-nano_test.json}`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/pyenv/exp_ai_002/`, `~/ika_data/third_party/YOLOX` (`6ddff48`), `~/ika_data/weights/{yolox,rfdetr}/`, `~/ika_data/experiments/EXP_AI_002/`.
+- Kararlar ve contract etkisi: none. Aday bağımlılıkları ekip imajına eklenmedi (yalnız seçilen model eklenecek).
+- Doğrulama: Test split 1994 görsel. YOLOX-S AP 0.363 / AP50 0.574 / backpack 0.143 / 32.0 ms ort. / 84 MB; RF-DETR-N AP 0.404 / AP50 0.628 / backpack 0.223 / 40.2 ms / 154 MB. Ağırlık bütünlüğü: YOLOX sha256 `f55ded71…`, RF-DETR MD5 `fb6504cc…` (kütüphane beklentisiyle eşleşti). Repository validator'ları geçti (PR kanıtında).
+- Çalıştırılmayanlar: Fine-tune, ONNX export, Jetson; skor eşiği eşitlenmiş YOLOX koşusu (0.001); RF-DETR-S veya YOLOX-Tiny/Nano varyantları; Baran makinesinde tekrar.
+- Git teslimi: Branch `feature/ai-i2-candidates` (base `0e79943`); commit `c72fad3` + kayıt commit'i; `develop`a PR. PR #5 entegre commit `0e79943` (2026-10-21, İlker). Bu iş LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: None yeni. Önceki açık: Baran rebuild, Oğuzhan digest sabitleme.
+- Açık riskler ve TBD: RF-DETR `checkpoint_best` val2017 seçim yanlılığı olabilir; skor eşikleri farklı; YOLOX bakımsız ve kurulum workaround'u gerektiriyor; RF-DETR büyük bağımlılık zinciri getiriyor.
+- Sonraki adım: İlker fine-tune/ONNX adayını seçer (öneri: RF-DETR-N birincil, YOLOX-S yedek).
+
 ## 2026-10-21 23:06 +03 — AI-BASELINE-001 — I1 kapanışı, pycocotools ve `EXP_AI_001` referans baseline (MVP I2)
 
 - Kayıt durumu: PARTIAL (I2 sürüyor: `EXP_AI_001` tamam; `EXP_AI_002` ve fine-tune sırada)

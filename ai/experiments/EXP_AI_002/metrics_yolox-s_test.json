@@ -1,0 +1,85 @@
+{
+  "experiment": "EXP_AI_002",
+  "created_utc": "2026-10-22T15:45:49+00:00",
+  "mode": "offline_zero_shot",
+  "hardware": "none",
+  "dataset": {
+    "version": "dataset_v0.1",
+    "split": "test",
+    "images": 1994,
+    "annotation_sha256": "0fefcee219f4ed93960d82ef6a772826e0c77f681fb55b1c7d6e1ea143f73d53"
+  },
+  "model": {
+    "backend": "yolox",
+    "license_code": "Apache-2.0 (Megvii YOLOX)",
+    "settings": {
+      "variant": "yolox-s",
+      "test_size": [
+        640,
+        640
+      ],
+      "test_conf": 0.01,
+      "nms_threshold": 0.65
+    },
+    "params": 8968255,
+    "max_detections_per_image": 100,
+    "weights_sha256": "f55ded7181e1b0c13285c56e7790b8f0e8f8db590fe4edb37f0b7f345c913a30"
+  },
+  "metrics": {
+    "AP": 0.3629394258532433,
+    "AP50": 0.573989608844707,
+    "AP75": 0.3867820084413146,
+    "AP_small": 0.23591476715290957,
+    "AP_medium": 0.4376483065070919,
+    "AP_large": 0.5445692145357572,
+    "AR1": 0.2236976526078908,
+    "AR10": 0.48735247332945597,
+    "AR100": 0.5275358795347523,
+    "AR_small": 0.3894547035662881,
+    "AR_medium": 0.6109919679229865,
+    "AR_large": 0.7276789957301331
+  },
+  "per_class": {
+    "person": {
+      "AP": 0.5420627680805002,
+      "AP50": 0.8112357606143346
+    },
+    "car": {
+      "AP": 0.41052009615322976,
+      "AP50": 0.6622805270785588
+    },
+    "truck": {
+      "AP": 0.355814953560693,
+      "AP50": 0.5405740969272526
+    },
+    "backpack": {
+      "AP": 0.14335988561855026,
+      "AP50": 0.28186805075868226
+    }
+  },
+  "timing_desktop_baseline": {
+    "note": "Laptop GPU, batch 1, includes JPEG decode + preprocess + forward + postprocess; not a Jetson result.",
+    "device": "cuda",
+    "warmup_images": 10,
+    "latency_ms_mean": 31.9744733901208,
+    "latency_ms_p50": 31.59456649996173,
+    "latency_ms_p95": 35.354442949983415,
+    "fps_mean": 31.274948231327915,
+    "peak_vram_mb": 83.7
+  },
+  "environment": {
+    "python": "3.10.12",
+    "torch": "2.14.1+cu130",
+    "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "git": {
+      "commit": "c72fad38469592abd746e7f96222eff438c609bd",
+      "branch": "feature/ai-i2-candidates",
+      "dirty": false
+    }
+  },
+  "artifacts": {
+    "detections": "/data/ika/experiments/EXP_AI_002/yolox-yolox-s/detections_test.json",
+    "detections_sha256": "889a048cada06171f4fc53d6fdb12d78f6cd2d61ab89ee983f5ce57ac2317e9e",
+    "detections_count": 37882
+  }
+}
