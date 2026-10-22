@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-10-22 - AI-BASELINE-001 `EXP_AI_002` aday karşılaştırması (MVP I2)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar; plan İlker onaylı
+- Görev: `AI-BASELINE-001`, branch `feature/ai-i2-candidates`
+- Yapılanlar: YOLOX-S (kaynak `6ddff48`, PYTHONPATH) ve RF-DETR-N (`rfdetr==1.11.2`) deneye özel kilitli ortamda (`~/ika_data/pyenv/exp_ai_002`, lock dosyası repo'da) kuruldu; ekip imajı değişmedi. `ai/eval/eval_candidates_coco.py`; `EXP_AI_002` kaydı.
+- Doğrulama (actually run): test 1994 görsel, temiz commit `c72fad3`: YOLOX-S AP 0.363 (32.0 ms, 84 MB); RF-DETR-N AP 0.404, backpack 0.223 (40.2 ms, 154 MB); ağırlık hash'leri doğrulandı; repository validator'ları.
+- Çalıştırılmayan: fine-tune, ONNX, Jetson, eşit skor eşiği koşusu, diğer varyantlar.
+- Sonuç: PARTIAL (aday seçimi İlker'de).
+- Sonraki adım: aday seçimi -> `Dockerfile.ai` bağımlılıkları -> `EXP_AI_003` fine-tune.
+- Handoff: None.
+
 ## 2026-10-21 - AI-BASELINE-001 `EXP_AI_001` ve pycocotools (MVP I2)
 
 - İnsan sorumlu: Mustafa İlker Çınar
