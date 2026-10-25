@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-25 — DEADLINES-PDF-015 — Alan bazlı haftalık deadline kontrol listesi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas; Oğuzhan'ın açık PDF oluşturma isteği
+- Kişinin bu görevdeki rolü: captain / koordinatör; haftalık işlerin sahibi olarak değil, çapraz teslim kapılarının koordinatörü olarak
+- İstek ve kapsam: İKA kökünde `deadlines.pdf` oluşturmak; önce konuşulan 31 Aralık 2026 simülasyon-yazılım ve 31 Ocak 2027 fiziksel tank hedeflerine göre Otonom, AI, Ground, Elektrik ve Mekanik alanlarının her birini ayrı işaretlenebilir haftalık görevlerle planlamak; kesişen tarihleri eşlemek.
+- Başlangıç durumu: Repository teknik MVP sırası ve rol handoff'larını içeriyordu, fakat haftalık, herkesin işaretleyebileceği ortak PDF yoktu. Fiziksel parçaların bir kısmı yalnız `reported_present_unverified`; büyük sensörler/dedektör/haberleşme henüz teslim alınmış değil.
+- Ayrıntılı yapılanlar: 26 Ekim 2026 - 31 Ocak 2027 için 14 hafta x 5 rol x 2 görev ve 12 çapraz G01-G12 kabul kapılı, yazdırılabilir/doldurulabilir 11 sayfalık PDF hazırlandı. Aralık başı sensör gelişi teslim kanıtı değil varsayım olarak yazıldı; yoksa Fake/Gazebo ve simülasyon sunumu sürer. Fiziksel hareket elektrik/vehicle kabulüne; saha denemeleri inert ve kontrollü senaryoya koşullandı. Kişi ve shared durum/handoff kayıtları artefakta bağlandı.
+- Değiştirilen/oluşturulan dosyalar: Yeni root `deadlines.pdf`; `PROJECT_STATUS.md`; `workspaces/_shared/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`; `people/oguzhan_elmas/{AI_WORKLOG,MVP_PLAN}.md`. PDF oluşturma aracı geçici `/tmp/ika_deadlines_generator.py` içindedir, repo'ya taşınmadı.
+- Kararlar ve contract etkisi: Frozen platform, ROS 1.3.0, MQTT registry 1.1.0, payload 1.0.0, topic/frame/schema değişmedi. Bu takvim hedef/koordinasyon artefaktıdır, yeni ADR veya gerçekleştirilmiş iş beyanı değildir.
+- Doğrulama: PDF 11 sayfa; 152 boş interaktif checkbox ve 152 form widget; bütün sayfalar PNG'ye render edildi, kapak ve rol sayfaları görsel incelendi. Schema/repository/ROS/team/person/hardware validatorları, beş runtime profili, Compose base+override ve diff check geçti.
+- Çalıştırılmayanlar: ROS/Gazebo runtime, Jetson, fiziksel elektrik/CAD/sensör kabul/kalibrasyon ve saha testleri; bu görevde uygulama yapılmadı.
+- Git teslimi: `feature/shared-deadlines-checklist`; feature/integration commit ID kapanışta kaydedilir. `main` değiştirilmez.
+- Handoff ve bağımlılıklar: Oğuzhan G01-G12 koordinasyonu; İlker+Baran AI, Zeynep Ground, Nisa Elektrik, Ahmet+Sümeyye Sultan Çetinkaya Mekanik görevlerini ancak kendi gerçek-owner task/kanıt kayıtlarıyla uygular. Büyük sensörlerin teslimatı TBD.
+- Açık riskler ve TBD: Resmi okul teslim tarihi, gerçek satın alma/teslim ve hardware kimlikleri, fiziksel güvenlik kabulü ve her alanın kapasitesi teyit edilmedi; haftalık hedeflerin riski izlenir. PDF'de işaretli kutu yoktur.
+- Sonraki adım: Her alan ilk gerçek görevini açar; Oğuzhan R2 canonical Fortress world/spawn/clock kabulünü ilerletir.
+
 ## 2026-10-25 — PHYSICAL-PLATFORM-ARCH-014 — Fiziksel platform güç/servis ve sensör mastı mimarisi
 
 - Kayıt durumu: COMPLETED

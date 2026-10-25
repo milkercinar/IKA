@@ -1,5 +1,18 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-25 - Alan bazlı ve kesişen haftalık deadline PDF'si
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `DEADLINES-PDF-015`
+- Yapılanlar: Root `deadlines.pdf` için 26 Ekim 2026 - 31 Ocak 2027 haftalık, doldurulabilir ve yazdırılabilir kontrol listesi oluşturuldu. Otonom, AI, Ground, Elektrik ve Mekanik için 14'er haftada 2'şer görev; ayrıca bütün alanların kesiştiği 12 ortak kabul kapısı var. Yazılım/simülasyon 31 Aralık, fiziksel entegrasyon 31 Ocak hedefi ayrı tutuldu. Aralık başındaki büyük sensör beklentisi teslim kanıtı sayılmadı ve Fake/Gazebo yedek akışı eklendi.
+- Güvenlik ve contract: Mevcut ROS/MQTT/TF/ADR değişmedi. Dedektör sinyali suspected hazard olarak, sinyal yokluğu ise hiçbir zaman cleared/safe diye yorumlanmaz. Fiziksel otonom hareket elektrik/vehicle safety kabulüne koşulludur; testler inert ve kontrollü olmalıdır.
+- Rol kesişimi: Ortak kapılar G01-G12; CAD/sensör/kalibrasyon, electrical acceptance, Gateway/parity, AI renkli 3B, survey/route ve Ground UI handoff'ları aynı haftalara eşlendi. Görev ataması ve plan gerçek uygulama/kişi kabul kanıtı değildir.
+- Doğrulama: PDF 11 sayfa, 152 başlangıçta boş interaktif checkbox ve 152 form widget; bütün sayfalar PNG'ye render edildi, kapak/rol örnekleri görsel incelendi. Schema/repository/ROS/team/person/hardware validatorları, beş runtime profili, Compose base+override ve diff check geçti.
+- Çalıştırılmayanlar: ROS/Gazebo runtime, fiziksel donanım envanter/kabul/enerjileme ve saha testi; PDF yalnız plan artefaktıdır.
+- Git teslimi: `feature/shared-deadlines-checklist`; implementation/integration commit ID kapanışta kaydedilir. `main` değiştirilmez.
+- Sonraki adım: Her alan planı kendi gerçek-owner göreviyle uygular, kanıt oluşunca PDF kutusunu işaretler; R2 sıradaki Rover Core implementation işidir.
+
 ## 2026-10-25 - Partial physical platform, serviceable power and mast architecture
 
 - İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu

@@ -2,6 +2,18 @@
 
 ## Açık Entegrasyon Teslimleri
 
+### 2026-10-25 - Haftalık deadline kontrol listesi -> alan sahipleri
+
+- Status: OPEN
+- Kaynak alan: Shared coordination / `DEADLINES-PDF-015`
+- Hedef alan: Otonom (Oğuzhan), AI (İlker + Baran), Ground (Zeynep), Elektrik (Nisa), Mekanik (Ahmet + Sümeyye Sultan Çetinkaya)
+- Koordinatör: Oğuzhan Elmas
+- Interface/sürüm: Architecture Freeze v0.1; ROS `1.3.0`; MQTT registry `1.1.0`; payload `1.0.0` (değişmedi)
+- Teslim edilen çıktı: Root `deadlines.pdf`: 14 hafta, rol bazlı işaretlenebilir görevler ve G01-G12 kesişme kapıları. Yazılım 31 Aralık; fiziksel platform 31 Ocak hedefi.
+- Doğrulama: PDF yapı/görsel incelemesi; plan, yapılmış iş veya fiziksel parça kabulü değildir.
+- Kabul ölçütü: Her alan kendi gerçek-owner task/kanıt kaydını açar; PDF'de yalnız kanıtlanan işaretler atılır. Aralık donanım gelişi teyitsiz plan varsayımıdır; yoksa Fake/Gazebo ile ilerlenir.
+- Sonraki adım: Alan sahipleri haftalık maddeleri görev kayıtlarına ve ortak kapılarına bağlar; sözleşme değişirse ayrı ADR uygulanır.
+
 ### 2026-10-25 - Physical Platform Architecture -> Role Implementations
 
 - Status: OPEN

@@ -40,7 +40,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | H1 | Fiziksel pre-integration: as-is evidence ve eksik donanım seçimi | IN_PROGRESS | Oğuzhan'ın açık fiziksel durum bildirimi | Present/unverified inventory, electrical/service interfaces, CAD/mast handoff and absent-hardware gates |
 | K1 | Ekip GitHub erişimi | IN_PROGRESS | — | Baran daveti kabul; Nisa/Ahmet/Sümeyye/Tuna collaborator durumu kayıtlı |
 | K2 | Ekibe ilk görevlerin dağıtılması | TODO | K1 | Zeynep Ground Station; İlker–Baran AI/Perception; Nisa Electrical görevleri kayıtlı |
-| K3 | Takvim yönetimi sınırı | DONE | — | Deadline/takvim repo dışından yönetilir; bu plan yalnız teknik sıra ve bağımlılık tutar |
+| K3 | Takvim yönetimi sınırı | DONE | — | İstisna: root `deadlines.pdf` işaretlenebilir koordinasyon takvimidir; bu MVP planı teknik sıra ve bağımlılık tutar |
 | K4 | Entegrasyon koordinasyonu | TODO | R9, K2 | Tarihsiz kabul kriteri ve koordinatör kaydı; takvim dış sistemde |
 | K5 | Elektrik/elektronik sorumlusu | DONE | — | Nisa Koyak atandı; `_unassigned/HANDOFF.md` kapatıldı ve electrical workspace açıldı |
 
@@ -78,7 +78,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] Tek rover entity; adı profilden (`ROVER_ID`) geliyor.
   - [ ] Domainde tam bir `/clock` yayıncısı var ve ilerliyor.
   - [ ] Gazebo GUI senin ekranında açılıyor (X11/GPU ilk gerçek test).
-- Son oturum: 2026-10-25 — Cross-cutting physical pre-integration/service-panel/mast contracts ve ROS 1.3.0 colorized-map sınırı güncellendi; R2 implementation başlatılmadı. Sonraki tek R2 adımı canonical Fortress world + rover spawn + ilerleyen tek `/clock` kabulünü uygulamak.
+- Son oturum: 2026-10-25 — İstenen alan bazlı/kesişen haftalık `deadlines.pdf` üretildi ve doğrulandı; bu koordinasyon işi R2 implementation'ı başlatmadı, R2 hâlâ NEXT. Sonraki tek R2 adımı canonical Fortress world + rover spawn + ilerleyen tek `/clock` kabulünü uygulamak.
 
 ### R3 — Simüle sensörler ve bridge
 

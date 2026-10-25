@@ -71,3 +71,7 @@ Her 1–2 haftada canonical mine-aware survey senaryosu test edilir: UI local-ma
 - LiDAR-camera mast extrinsics, two-GNSS baseline/role and all real calibration measurements.
 
 Bu değerler gelmeden model/driver/calibration sayıları uydurulmaz.
+
+## Haftalık Takvim Artefaktı
+
+Oğuzhan'ın 2026-10-25 isteğiyle [deadlines.pdf](deadlines.pdf) ayrı bir işaretlenebilir koordinasyon artefaktı olarak eklendi: 26 Ekim 2026 - 31 Ocak 2027, Otonom/AI/Ground/Elektrik/Mekanik sayfaları ve 12 ortak kesişme kapısı. Yazılım/simülasyon hedefi 31 Aralık 2026, fiziksel entegrasyon hedefi 31 Ocak 2027'dir. Büyük sensörlerin Aralık başında gelişi yalnız plan varsayımıdır; kabul edilmiş/teslim alınmış donanım olarak okunmaz. PDF kutuları iş/kanıt tamamlandıkça işaretlenir; teknik kaynak gerçekliği `CURRENT_HARDWARE_STATE.md`, workspace ve deney kayıtlarıdır. Bu artefakt MVP sırasını veya frozen contract'ı değiştirmez.
