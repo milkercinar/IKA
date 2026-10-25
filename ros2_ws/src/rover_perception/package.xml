@@ -2,7 +2,7 @@
 <package format="3">
   <name>rover_perception</name>
   <version>0.1.0</version>
-  <description>Front RGB detection/segmentation and optional late RGB-LiDAR fusion.</description>
+  <description>Front RGB perception and core minimum LiDAR point-cloud colorization.</description>
   <maintainer email="TBD@example.invalid">İKA Team</maintainer>
   <license>TBD</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

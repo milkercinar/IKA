@@ -8,9 +8,11 @@ Read root AI/project files, canonical Interface v1 and Message Schemas, `compati
 
 ## Daily macOS Path
 
+Physical-provider authority is `docs/03_hardware/CURRENT_HARDWARE_STATE.md`; reported presence alone does not enable a real endpoint.
+
 Zeynep runs frontend, FastAPI, MQTT/WebSocket, database/map and the separate Fake Rover process natively on macOS; local full ROS/Gazebo is not required. Gazebo/future physical integration connects only through the Gateway; Zeynep uses Tailscale + Remote SSH into the Jammy/Humble Linux container when full ROS access is needed.
 
-Current provider state is `SIMULATION_ONLY`: Fake/Gazebo only, because no physical rover hardware exists. `Physical Rover` in the transport abstraction is a future provider name, not an available endpoint. Until Oğuzhan updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, Zeynep's AI must not claim that Oğuzhan selected hardware or that a physical Gateway can be tested.
+Current provider state is simulation-primary: a partial chassis/drive/compute platform is reported present but no accepted physical Gateway/sensor stack exists. `Physical Rover` stays unavailable until Gateway, network and safety acceptance are recorded. Zeynep's UI continues Fake -> Gazebo -> Physical through the same `RoverTransport`; reported presence is not a usable endpoint.
 
 Zeynep copies `compatibility/env/zeynep.env.example` to root `.env` and runs `bash compatibility/validate_runtime_env.sh .env`. Personal Fake Rover work uses `ika-dev-zeynep`; switch to the `integration` identity only for a coordinated shared test.
 
@@ -32,7 +34,7 @@ Local `map` pose is the required v1 continuous state. WGS84 stays disabled until
 
 Fake Rover is a separate Gateway-boundary emulator. It consumes the exact command topics and publishes the exact telemetry/perception/mission schemas. When integration changes to Gazebo or physical rover, only provider process/config/broker endpoint changes; frontend/backend contract and UI code do not.
 
-For survey, show separate 3D/elevation, traversability, coverage/evidence, suspected-hazard and candidate-route layers. Never label `scanned_no_indication` as safe/cleared or a candidate route as safe for people. Full point clouds do not use MQTT; 3D map transport is a separate TBD API/WebSocket/artifact decision.
+For survey, show separate colorized 3D/elevation, traversability, coverage/evidence, suspected-hazard and candidate-route layers, plus a distinct 2D GNSS/local-map view. Never label `scanned_no_indication` safe/cleared or a candidate route safe for people. Full/colorized point clouds do not use MQTT; 3D transport is a separate TBD API/WebSocket/artifact decision. Charging/key/contactor fault state, when implemented, arrives through existing status schemas rather than UI-specific ROS/DDS access.
 
 Use mission states exactly: `created`, `accepted`, `running`, `completed`, `failed`, `cancelled`. Deduplicate `message_id`, reject unsupported schemas, reject stale retained state and never execute retained commands. Video remains WebRTC/RTSP, not MQTT.
 

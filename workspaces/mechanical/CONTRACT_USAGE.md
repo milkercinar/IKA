@@ -2,15 +2,17 @@
 
 ## Current Operating Gate
 
-Current project mode is `SIMULATION_ONLY`; no accepted exact BOM or physical hardware exists. Canonical fabrication CAD is not active. Any pre-gate concept is generic/non-canonical/not-for-fabrication, and the gate changes only after Oğuzhan updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.
+Authority: `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.
+
+Current mode is `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`. Reported-present chassis/drive/battery/compute/RC parts may enter revisioned as-is measurement/CAD; their identity remains unverified. Absent sensors and electrical components use parametric `TBD/not-for-fabrication` envelopes until accepted evidence.
 
 ## Inputs
 
-- Accepted `config/hardware/bom.yaml` revision and exact component datasheets/CAD/mount constraints.
+- Current `config/hardware/bom.yaml`, as-is measurement/photo/nameplate evidence and exact component datasheets/CAD where available.
 - Current scope and sensor set from `AI_CONTEXT.md`.
 - Ground-detector requirement/envelope evidence from `docs/03_hardware/GROUND_DETECTOR_REQUIREMENTS.md`; until accepted hardware, only generic parametric `not-for-fabrication` concepts.
 - REP-103 axes and fixed frame names from `compatibility/frames.yaml`.
-- Electrical envelopes/constraints only after Nisa Koyak's revisioned electrical review; no-hardware placeholders remain explicitly TBD.
+- Nisa Koyak's revisioned external panel, key/contactor/fuse/E-stop/charge-interlock, cable/coax/EMI/sealing constraints; absent placeholders remain TBD.
 
 ## Outputs
 
@@ -20,6 +22,7 @@ Current project mode is `SIMULATION_ONLY`; no accepted exact BOM or physical har
 - Production/as-built revision and deviations.
 - Updated `config/mechanical/cad_handoff.yaml` and a handoff to Rover Core.
 - Detector head height/orientation, swept-path coverage, ground-following/breakaway, cable protection and service evidence when that task is activated.
+- Rigid LiDAR-camera mast datums/FOV/reinstall repeatability, two GNSS mast points/baseline and separate communication mast/feed-through.
 
 Mechanical files never introduce ROS topic/frame aliases, guess missing product dimensions or claim simulated behavior from CAD alone. Rover Core owns Xacro/URDF, plugins/bridges and behavior; Mechanical owns source CAD and production geometry. Cross-boundary issues use `HANDOFF.md`.
 

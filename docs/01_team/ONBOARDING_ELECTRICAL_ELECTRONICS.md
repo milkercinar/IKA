@@ -8,18 +8,20 @@ Read `AGENTS.md`, `AI_CONTEXT.md`, `PROJECT_STATUS.md`, `docs/03_hardware/CURREN
 
 ## Current State Gate
 
-Current mode is `SIMULATION_ONLY`: no physical rover hardware, accepted exact BOM or energized electrical system exists. Nisa's appointment closes the ownership gap but does **not** select a battery, BMS, voltage, current, wire gauge, fuse, connector, motor driver or E-stop component. Architecture categories are requirements, not inventory. Exact values stay `TBD` until Oğuzhan explicitly changes the canonical hardware state and accepted component evidence is available.
+Current mode is `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`. Battery, mounted motors/drivers, Jetson, FlySky i6 and ESP32-class stock are `reported_present_unverified`; this does not verify chemistry, voltage/current rating, pinout, protection, receiver, driver protocol or fitness. Major sensors/detector/network and the required external safety/charging components are absent or unconfirmed. Exact values stay `TBD` until nameplate/datasheet/measurement evidence is recorded.
 
-Until then Nisa may prepare requirement tables, power-budget templates with unknown inputs, schematic conventions, interface/checklist drafts, simulated battery/health/fault states and test procedures. Placeholder values must be labeled non-canonical and must never authorize procurement, fabrication or energization.
+Nisa may inspect/identify de-energized existing parts, prepare the as-is electrical diagram, power budget with unknown inputs, selection evidence and acceptance procedures. Energization or propulsion remains blocked until protection and interlocks are reviewed. Placeholder values are non-canonical and never authorize procurement/fabrication/energization.
 
 ## Ownership Boundary
 
 - Nisa owns electrical requirements, schematics, power/safety review, harness/connectors, grounding/EMI and electrical acceptance evidence.
+- Nisa designs/reviews the external metal keyed master-control circuit, main contactor/coil suppression, battery-side main fuse, coordinated/labeled branch fuses, service disconnect, physical E-stop and protected/polarized external charge port. The key switch is a control input; it is not assumed to carry traction current.
+- Nisa defines charger-battery-BMS compatibility and a hardware-backed propulsion-disable-while-charging interlock; charge connector state is reflected through existing vehicle diagnostics rather than an invented public topic.
 - Oğuzhan owns Rover Core, ROS/embedded software integration and coordinates hardware/BOM state. Motor/MCU/sensor electrical interfaces require joint review.
-- Ahmet's mechanical team owns packaging/CAD; Nisa supplies keep-outs, cable bend/service needs, cooling and connector-access constraints after components are accepted.
+- Ahmet's mechanical team owns packaging/CAD; Nisa supplies keep-outs, cable bend/service needs, cooling, sealing, external panel and connector-access constraints. Nisa/Ahmet jointly review panel/mast feed-through positions before fabrication.
 - Physical E-stop is independent of ROS. Software stop and Collision Monitor cannot replace it.
 - Nisa does not rename ROS topics/frames, create a second motor command path or expose DDS remotely.
-- For the ground detector Nisa owns power/interface isolation, grounding/shielding/EMI, harness/connectors, health/self-test electrical source and future multi-head cross-talk review. She does not invent signal thresholds or anomaly semantics.
+- For LiDAR/cameras, two GNSS antenna masts, communication mast and ground detector Nisa owns regulated power, protection, grounding/shielding, data/power separation, coax/harness/feed-through and EMI review. She does not invent calibration, signal thresholds or anomaly semantics.
 - Simulation can validate logical states and fault handling, never certify electrical safety.
 
 ## Git Delivery

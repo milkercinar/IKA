@@ -10,7 +10,7 @@
 | Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | Tek sorumlu; React/equivalent, FastAPI, MQTT, WebSocket, map/mission, telemetry, camera, detections, logs/history ve Fake/Gazebo parity; macOS-first workflow |
 | Nisa Koyak | Elektrik / Elektronik Sorumlusu | Güç mimarisi, batarya/BMS/DC-DC, protection, physical E-stop, wiring/connectors, grounding/EMI, schematics, harness ve electrical acceptance planning |
 | Ahmet Bağcı | Mechanical Lead | Mechanical team formation, selected-hardware packaging, canonical CAD/production drawings, structure/manufacturability, fabrication coordination and as-built revision ownership |
-| Sümeyye | Mechanical Design & Module Integration | Ahmet Bağcı'nın mekanik ekibinde CAD/mount/mesh/production and module-integration work; task ownership is recorded per assignment |
+| Sümeyye Sultan Çetinkaya | Mechanical Design & Module Integration | Ahmet Bağcı'nın mekanik ekibinde CAD/mount/mesh/production and module-integration work; task ownership is recorded per assignment |
 | Tuna Çakar | Akademik danışman | Teknik/akademik yönlendirme, proje değerlendirmesi, rapor ve sunum geri bildirimi |
 
 Teknik bölüm bazlı güncel durum ve iş günlükleri [../../workspaces/README.md](../../workspaces/README.md) altında tutulur. Kişi adına AI tarafından yapılan tüm işler ise [../../people/README.md](../../people/README.md) kurallarına göre `people/<person_id>/AI_WORKLOG.md` içinde newest-first tutulur. “İlker en son ne yaptı?” gibi kişi soruları önce `people/registry.yaml` ile doğru kişiye çözülür ve kişisel günlükten cevaplanır; gerektiğinde aynı task ID ile teknik workspace kaydı çapraz kontrol edilir. Bu tablo kişi rollerini tanımlar; güncel teknik seviye için ilgili bölümün `STATUS.md` ve `ACTIVE_TASK.md` kayıtları esas alınır.
@@ -21,13 +21,14 @@ Teknik bölüm bazlı güncel durum ve iş günlükleri [../../workspaces/README
 
 ## Elektrik / Elektronik Entegrasyon
 
-Status: Assigned to Nisa Koyak. Current work remains `SIMULATION_ONLY`; assignment does not imply selected hardware or frozen electrical values.
+Status: Assigned to Nisa Koyak. Partial platform is reported present/unverified; physical energization remains gated and assignment does not freeze values.
 
 Muhtemel sorumluluklar:
 
 - Güç dağıtımı.
 - DC-DC seçimi.
-- Sigorta, kontaktör, E-stop.
+- External metal keyed control, correctly rated main contactor, coordinated main/branch fusing and independent physical E-stop.
+- Protected external charge port, charger/BMS compatibility and no-drive-while-charging interlock.
 - EMI ve kablolama düzeni.
 - Konektör standardı.
 - CAN/UART/Ethernet fiziksel altyapısı.
@@ -59,5 +60,6 @@ Her ekip alanı kendi çıktısını üretebilir, fakat arayüzler ortak tutulma
 - Otonomi sistemi gerçek sensör ile simülasyon sensörünü aynı interface ile tüketmeye çalışır.
 - Mekanik ekip frame adlarını değiştirmez; measured mount transforms/CAD revisions Rover Core’a documented handoff ile verilir.
 - Ortak dosya değişiklikleri [../04_software/file_ownership_and_conflict_policy.md](../04_software/file_ownership_and_conflict_policy.md) uyarınca tek aktif sahip ile yürütülmelidir.
-- Today there is no project hardware and the team works `SIMULATION_ONLY` ([CURRENT_HARDWARE_STATE.md](../03_hardware/CURRENT_HARDWARE_STATE.md)). The **future** hardware sequence, started only when Oğuzhan explicitly activates it, is requirements/candidates -> accepted BOM -> Ahmet's CAD -> Rover Core Xacro/Gazebo import -> as-built correlation. Mechanical and simulation/ROS teams then proceed in parallel with revisioned handoffs.
+- Current mode is `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../03_hardware/CURRENT_HARDWARE_STATE.md)). Reported-present items first receive evidence/measurement; absent items stay parametric. The flow is evidence/BOM -> Nisa electrical review + Ahmet CAD -> Rover Core Xacro/Gazebo -> as-built correlation.
+- Mechanical and Electrical jointly place the external service panel, rigid LiDAR-camera mast, two GNSS antenna masts and separate communication mast/feed-through; Rover Core owns frames/behavior/calibration and no physical provision invents an interface.
 - Her görevde `İnsan sahibi` ve `İşi yapan AI/kişi` ayrı kaydedilir. Ortak rolde bile kişisel kayıt yalnız gerçek görev sahibinin günlüğüne yazılır; sahip bilinmiyorsa `_unassigned` kullanılır.

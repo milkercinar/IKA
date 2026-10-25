@@ -1,10 +1,10 @@
 # Status - Shared Integration
 
-Son güncelleme: 2026-10-16
+Son güncelleme: 2026-10-25
 
-- Genel durum: MINE_AWARE_SURVEY_CONTRACTS_DOCUMENTED_SIMULATION_ONLY
-- Tamamlanan: Architecture Freeze v0.1; frozen host/runtime/Git/person-memory rules; ROS contract 1.2.0 and MQTT registry 1.1.0/payload 1.0.0; core 3D mapping + mine-aware survey architecture, messages/action/schemas, role plan and safety terminology; previous command-chain, Fake/Gazebo/Physical parity and no-hardware gates preserved.
-- Son tamamlanan: `MINE-SURVEY-ARCH-013` — core 3B mapping + bounded mine-aware survey architecture, canonical ROS/MQTT contracts, role implementation boundaries and safe evidence terminology. Implementation commit `69d418a` feature branch'e ve `origin/develop`a gönderildi; önceki role/electrical commits de böylece shared baseline'a girdi. `main` değiştirilmedi. Mevcut mod `SIMULATION_ONLY`; physical detector/hardware hâlâ yok/TBD.
+- Genel durum: PHYSICAL_PLATFORM_ARCHITECTURE_DOCUMENTED_SIMULATION_PRIMARY
+- Tamamlanan: Architecture Freeze v0.1; ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0; core 3D + front-camera colorized output + mine-aware survey; partial-platform state machine; external key/contactor/fuse/E-stop/charge boundary; LiDAR-camera/two-GNSS/communication mast handoffs; role/person-memory rules.
+- Son tamamlanan: `PHYSICAL-PLATFORM-ARCH-014` documentation/config/validator changes are locally implemented on the feature branch; integration commit and CI evidence are pending closure. No electrical/CAD/physical implementation is attributed to role owners.
 - Sıradaki: R2/R3 canonical rover spawn/clock/TF and sensor smoke including synthetic ground detector; then core 3D map/2.5D traversability, coverage/anomaly/keep-out/replan and broker-backed Fake/Gazebo survey integration.
-- Engeller: Team GitHub access gaps remain. Exact hardware/BOM including detector, electrical/EMI values, 3D mapper, detector swath/height/performance, JetPack, DB/2D-3D map/video transport, deployment security and vehicle freshness-interlock values are TBD. Physical motion remains blocked by the existing gates.
-- Son doğrulama: 13 valid + 4 expected-invalid schema cases; 27 JSON/19 YAML/11 XML and 215 local links/213 active Markdown; repository/ROS 1.2.0 + MQTT registry 1.1.0, 13-role Git workflow, 9-person-history and 17-category/20-entry no-hardware guards; five runtime profiles; base/override Compose; shell syntax; 15 Python source syntax; diff check. Humble container'da `rover_interfaces` + `rover_description` build ve 15/15 description tests passed. Canonical survey runtime, 3B mapper, coverage/replan, broker/UI, electrical design and physical hardware remain untested.
+- Engeller: Exact reported-present identity/rating evidence; absent sensor/detector/network procurement; electrical parts/values; CAD/as-built; 3D mapper/transport; JetPack; freshness/interlock values. Physical motion remains blocked.
+- Son doğrulama: 13 valid + 4 expected-invalid schema; 30 JSON/22 YAML/11 XML; 236 local links/221 active Markdown; ROS 1.3.0; team/person/partial-hardware validators; five runtime profiles; Compose base+override with explicit integration env; shell syntax; 12 Python source syntax; diff check. ROS/Gazebo/physical runtime not run.

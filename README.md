@@ -2,7 +2,7 @@
 
 İKA, tehlikeli veya erişimi zor alanlarda keşif, core 3B haritalama, mayın farkındalıklı alan taraması ve AI destekli durumsal farkındalık için geliştirilen okul/Senior Design projesidir. Birincil hedef fiziksel paletli roverdır. ROS 2/Gazebo geliştirme yöntemi zorunludur; donanım/sponsorluk başarısız olursa aynı sözleşmeleri kullanan simülasyon tabanlı gösterim contingency planıdır.
 
-**Bugünkü fiziksel durum (2026-10-09): Proje donanımı yoktur; exact seçim/sipariş/teslim kanıtı yoktur ve aktif geliştirme modu `SIMULATION_ONLY` — yalnız Fake/Gazebo/replay'dir.** Donanım gelecekte geldiğinde Oğuzhan [canonical hardware state](docs/03_hardware/CURRENT_HARDWARE_STATE.md) ve BOM dosyalarını açıkça güncelleyecektir. Bir donanım kategorisinin dokümanda geçmesi o parçanın seçildiği veya elde bulunduğu anlamına gelmez.
+**Bugünkü fiziksel durum (2026-10-25): Paletli platform, monte motor/sürücüler, batarya, Jetson Orin NX 16 GB, FlySky i6 sistemi ve ESP32 sınıfı parçalar `reported_present_unverified`dır.** Exact kimlik/rating/çalışırlık kabulü tamamlanmamıştır; LiDAR, RGB kameralar, GNSS/RTK, IMU, ground detector ve saha haberleşmesi mevcut değildir. Aktif mod `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`dır: yazılım Fake/Gazebo ile ilerler, güvenlik kabulü olmadan ROS-controlled fiziksel hareket yapılmaz. Ayrıntı: [canonical hardware state](docs/03_hardware/CURRENT_HARDWARE_STATE.md).
 
 `BÖRÜ` takım/marka adı olarak kullanılabilir; teknik sistem ve repository adı `İKA`dır. Marka, teknik kapsamı değiştirmez.
 
@@ -18,8 +18,8 @@ ADR olmadan değiştirilemez:
 - Tailscale yalnızca özel Gateway/API/SSH erişimi içindir; ham DDS birincil uzak bağlantı değildir.
 - Video MQTT ile taşınmaz; WebRTC veya RTSP kullanılır (seçim TBD).
 - Tek canonical Gazebo roverı; Fake/Gazebo/Physical aynı dış mantıksal sözleşmeyi korur.
-- Core mantıksal sensörler: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry, tek ön RGB kamera ve fiziksel modeli henüz TBD olan tek ground-detector head.
-- RGB–LiDAR colorization yalnızca dönem sonu optional advanced extension'dır; 360° kamera sistemi aktif mimaride yoktur.
+- Core mantıksal sensörler: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry, minimum tek ön RGB kamera ve fiziksel modeli henüz TBD olan tek ground-detector head.
+- Minimum ön kamerayla RGB–LiDAR colorized point cloud core 3B harita çıktısıdır; ek/multi-camera coverage ADR-gated advanced kapsamdır.
 
 ## AI ve Yeni Üye Okuma Sırası
 
@@ -59,11 +59,11 @@ Future vision: Drone Dock ve otonom drone. Beach cleaner ve robot arm güncel SD
 - `interfaces/examples/`: Gateway JSON örnekleri.
 - `interfaces/schemas/` + `interfaces/tests/`: executable Gateway contract and validation.
 - `config/calibration/`: calibration dosya adları ve TBD şablonları.
-- `config/hardware/`, `config/mechanical/`: exact BOM and revisioned CAD handoff state; currently no hardware selected/available.
+- `config/hardware/`, `config/mechanical/`: exact BOM, reported-present evidence ve revisioned CAD handoff state; unknown values remain TBD.
 - `workspaces/`: alan bazlı görev/durum/devir hafızası.
 - `people/`: kişi bazlı AI faaliyet profilleri ve newest-first ayrıntılı günlükler; “kim en son ne yaptı?” sorgusunun canonical kaynağı.
 - `docs/99_archive/`: pre-freeze içerik koruması; canonical değildir.
 
 Her kişi `compatibility/env/<kisi>.env.example` dosyasını ignored `.env` olarak kopyalar; genel `.env.example` boş kimliklerle yalnız seçim şablonudur. Gerçek `.env`, anahtar ve tokenlar commit edilmez.
 
-Mechanical Lead Ahmet Bağcı'dır; Sümeyye onun ekibinde çalışır. Elektrik/Elektronik sorumlusu Nisa Koyak'tır; bu atama donanım veya exact elektrik değeri seçildiği anlamına gelmez. Canonical physical/digital flow: exact hardware evidence/BOM + Nisa electrical review -> Ahmet's CAD/production package -> Oğuzhan's Xacro/Gazebo behavior import -> as-built measurement correlation. CAD appearance alone is not simulated behavior; simulation electrical safety certification değildir.
+Mechanical Lead Ahmet Bağcı'dır; Sümeyye Sultan Çetinkaya onun ekibinde çalışır. Elektrik/Elektronik sorumlusu Nisa Koyak'tır. Physical baseline; external keyed control + contactor + coordinated fusing + E-stop + external charge interlock, rigid LiDAR-camera mast, two GNSS antenna masts ve ayrı communication mast/feed-through gerektirir. Canonical flow: hardware evidence/BOM + Nisa electrical review -> Ahmet's CAD/production package -> Oğuzhan's Xacro/Gazebo behavior import -> as-built correlation. CAD appearance behavior veya elektrik güvenlik sertifikası değildir.

@@ -13,7 +13,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 7. İlgili workspace `ACTIVE_TASK.md` kaydını aç; bitince `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` güncelle.
 8. Rolün `workspaces/<alan>/CONTRACT_USAGE.md` dosyasındaki producer/consumer, adapter ve doğrulama kurallarını uygula.
 9. Hardware/CAD/Gazebo işi ise accepted BOM ve CAD handoff revision'ını kontrol et; candidate veya placeholder'ı gerçek donanım gibi yazma.
-10. Her görevde `docs/03_hardware/CURRENT_HARDWARE_STATE.md` dosyasını current physical truth olarak kabul et. Oğuzhan açıkça “donanım geldi” demeden ve canonical state dosyaları güncellenmeden hiçbir fiziksel parçayı seçilmiş/sipariş edilmiş/yolda/gelmiş/doğrulanmış sayma.
+10. Her görevde `docs/03_hardware/CURRENT_HARDWARE_STATE.md` dosyasını current physical truth olarak kabul et. `reported_present_unverified`, yalnız Oğuzhan'ın fiziksel varlık beyanıdır; exact kimlik, elektrik onayı veya çalışma kabulü değildir. Canonical state/BOM kanıtı olmadan başka hiçbir parçayı seçilmiş/sipariş edilmiş/yolda/gelmiş/doğrulanmış sayma.
 
 ## Frozen Kurallar
 
@@ -26,7 +26,9 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Fake Rover, Gazebo Rover ve Physical Rover aynı outward-facing logical contract’ı vermek ZORUNDADIR. Kaynak türü yalnızca adapter/config ile değişir.
 - Bilinmeyen donanım modeli, pin, voltaj, covariance, calibration veya performans değeri tahmin edilmez; `TBD` yazılır ve kullanıcıdan ölçüm/model istenir.
 - Humble Collision Monitor stale sensörü ignore eder; bunu fail-safe sanma. Physical motion, `rover_vehicle` command/LiDAR freshness interlock ve fiziksel E-stop doğrulanana kadar blocked kalır.
-- 2026-10-09 itibarıyla fiziksel proje donanımı ve canonical exact seçim yoktur; aktif çalışma modu `SIMULATION_ONLY`dır. Donanım kategorilerinin dokümanda listelenmesi envanter değildir. Oğuzhan state'i açıkça güncelleyene kadar yalnız Fake/Gazebo/replay kullan; “Oğuzhan bütün donanımları belirledi”, “sipariş verildi” veya “donanım geliyor” çıkarımı yapma.
+- 2026-10-25 itibarıyla paletli platform, monte motor/sürücüler, batarya, Jetson Orin NX 16 GB, FlySky i6 sistemi ve ESP32 sınıfı parçalar `reported_present_unverified` durumundadır. Exact kimlik/pinout/rating/çalışırlık henüz kabul edilmemiştir; LiDAR, RGB kamera seti, GNSS/RTK, IMU, ground detector ve saha haberleşmesi mevcut değildir. Mod `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`dır: yazılım Fake/Gazebo parity ile ilerler, fiziksel hareket güvenlik kapıları geçilene kadar blocked kalır.
+- External operator architecture: metal anahtarlı switch düşük akımlı kontrolü yönetir; traction akımı uygun ana kontaktör ve koordineli ana/branch sigortalar üzerinden geçer. Dış şarj portu korumalı/polarized olmalı ve şarj sırasında propulsion engellenmelidir. Exact değer/model Nisa incelemesi ve kanıt olmadan uydurulmaz.
+- Mekanik baseline; rijit LiDAR-kamera calibration mastı, iki onboard GNSS/RTK antenna mastı ve ayrı communication mast/feed-through içerir. Bir mast provision'ı yeni ROS frame/topic oluşturmaz; exact sensör rolleri ADR ve ölçüm gerektirir.
 - CAD geometry ile simulated behavior aynı şey değildir. Mechanical source CAD'i; Rover Core Xacro/URDF, plugin/adapter ve behavior modelini owns eder. Revisions are traceable.
 
 ## Sistem Sınırları
@@ -35,10 +37,10 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Dış sınır Rover Gateway: MQTT komut/telemetri + FastAPI/WebSocket/API. Video WebRTC/RTSP; MQTT değil.
 - Tailscale özel erişim ve Remote SSH içindir; ham DDS'i internet/Tailscale üzerinden ana mimari yapma. ROS 2'yi public internete açma.
 - Agentic/VLM/LLM yalnızca `navigate_to`, `inspect`, `stop`, `return_home`, `capture_image`, `generate_report` gibi high-level action API kullanır. Motorları doğrudan sürmez ve Nav2/safety katmanını atlamaz.
-- Current logical sensors: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry, tek front RGB camera ve tek mantıksal ground-detector head. Fiziksel ground-detector modeli/sayısı hâlâ TBD ve mevcut değildir; surround/360/top camera aktif mimariye eklenmez.
+- Current logical sensors: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry, minimum tek front RGB camera ve tek mantıksal ground-detector head. Fiziksel ground-detector modeli/sayısı hâlâ TBD ve mevcut değildir; additional camera count/role/frame yalnız ADR ile eklenir.
 - 3B mapping ve mine-aware bounded-area survey core'dur. Detector indication `suspected_hazard`; valid no-indication hücresi `scanned_no_indication`dır. Rover geçişinden veya sinyal yokluğundan `safe`, `cleared`, `mine-free` sonucu çıkarma.
 - Survey indication'da uncertainty-aware keep-out + replan uygula; geçerli alternatif varsa per-event operator onayı beklemeden reachable coverage'a devam et. Alternatif yoksa zorla geçme, alanı unreachable/partial raporla.
-- RGB–LiDAR colorization core kabul kriteri değildir; dönem sonu optional advanced çalışmadır.
+- Minimum front camera ile RGB–LiDAR colorized point cloud core 3B harita çıktısıdır; camera FOV dışı noktalar renksiz kalabilir. Ek/multi-camera coverage advanced ve ADR-gated'dır.
 
 ## Roller
 
@@ -47,11 +49,11 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Zeynep Çakır: Ground Station/backend/IoT/remote communication tek sorumlusu.
 - Nisa Koyak: Elektrik/Elektronik sorumlusu; güç mimarisi, batarya/BMS/DC-DC, koruma, fiziksel E-stop, kablolama/konektör, grounding/EMI ve elektriksel kabul planları.
 - Ahmet Bağcı: Mechanical Lead; mekanik ekip, canonical CAD, üretim ve as-built revision sahibi.
-- Sümeyye: Ahmet Bağcı'nın mekanik ekibinde design/module integration görevleri.
+- Sümeyye Sultan Çetinkaya: Ahmet Bağcı'nın mekanik ekibinde design/module integration görevleri.
 - Tuna Çakar: advisor.
 
 Rol başlangıç dosyaları `docs/01_team/` altındadır. İlker/Baran AI işlerinde gerçek görev sahibi yazılır; ortak rol diye iki kişiye otomatik kayıt atılmaz. Zeynep Ground Station, Nisa Elektrik/Elektronik görevlerinde tek aktif rol sahibidir.
-Ahmet/Sümeyye `workspaces/mechanical/` kullanır. Advisor ayrı workspace kullanmaz ve review kayıtlarını `_shared` üzerinden koordine eder.
+Ahmet/Sümeyye Sultan Çetinkaya `workspaces/mechanical/` kullanır. Advisor ayrı workspace kullanmaz ve review kayıtlarını `_shared` üzerinden koordine eder.
 Her insanın AI tarafından yapılan iş geçmişi `people/<person_id>/AI_WORKLOG.md` içinde ayrıdır; ortak workspace kaydı kişisel kaydın yerine geçmez.
 
 ## Scope Koruması

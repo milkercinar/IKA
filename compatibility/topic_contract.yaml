@@ -1,4 +1,4 @@
-contract_version: "1.2.0"
+contract_version: "1.3.0"
 status: frozen_unless_adr
 namespace_policy:
   canonical_topics: global_absolute
@@ -34,7 +34,7 @@ topics:
   detections: {name: /perception/detections, type: vision_msgs/msg/Detection2DArray, frame: camera_front_optical_frame, qos: state_reliable}
   ground_anomalies: {name: /perception/ground_anomalies, type: rover_interfaces/msg/GroundAnomalyArray, frame: map, qos: state_reliable, semantics: suspected_indication_not_confirmed_mine}
   scene_report: {name: /perception/scene_report, type: TBD_custom_only_if_approved, availability: optional_advanced}
-  colorized_points: {name: /perception/lidar/colorized_points, type: sensor_msgs/msg/PointCloud2, availability: optional_advanced}
+  colorized_points: {name: /perception/lidar/colorized_points, type: sensor_msgs/msg/PointCloud2, frame: map, qos: sensor_stream, availability: core_minimum_front_camera_colorization, purpose: colorized_3d_map_view_points_outside_camera_fov_may_remain_uncolored}
 navigation:
   primary_action: nav2_msgs/action/NavigateToPose
   survey_action: rover_interfaces/action/SurveyArea

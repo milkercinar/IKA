@@ -1,25 +1,30 @@
 # Hardware Inventory
 
-Status date: 2026-10-09. Current mode: `SIMULATION_ONLY`.
+Status date: 2026-10-25. Current mode: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`.
 
-There is no project-owned/received hardware and no accepted exact BOM. This table lists future requirement categories, not products that Oğuzhan has selected or ordered. Only Oğuzhan's explicit arrival confirmation plus canonical state updates can change this status.
+Oğuzhan has reported a partial physical platform. Exact labels/revisions/condition are not yet repository-verified, so present items remain `reported_present_unverified`. Planned sensor/power/mast categories are not products selected, ordered or received.
 
 ## Confirmed Project-Owned Hardware
 
 | Hardware | Status | Note |
 | --- | --- | --- |
-| Tracked rover chassis | Not present / requirement only | Future phase; no active selection or receipt claim |
-| Motors, encoders and motor drivers | Not present / requirement only | Future phase; exact requirements/models TBD |
-| Battery, BMS and power conversion | Not present / requirement only | Nisa Koyak electrical/safety review required before freeze |
-| Embedded compute / Jetson | Not present / requirement only | Exact future board and JetPack stack TBD |
+| Tracked tank/chassis | Reported present / unverified | Exact model, geometry, condition and as-built revision TBD |
+| Motors and motor drivers | Reported installed / unverified | Exact models, wiring, protocol and limits TBD; encoder presence not confirmed |
+| Battery | Reported present / unverified | Chemistry, voltage, capacity, BMS and condition TBD; do not energize by assumption |
+| Embedded compute | Reported present / unverified | NVIDIA Jetson Orin NX 16 GB; carrier, storage, cooling and JetPack TBD |
+| Manual RC | Reported present / unverified | FlySky i6 transmitter + receiver; exact receiver and override/control policy TBD |
+| ESP32/misc components | Reported present / unverified | Exact boards, quantities, revisions and assigned functions TBD |
 | One 4D/3D LiDAR | Not present / requirement only | Exact future model and all physical properties TBD |
 | Ground/mine detector head + controller | Not present / requirement only | One logical head preferred for first evaluation; model/count/interface/performance TBD |
 | IMU | Not present / requirement only | Future model/integration TBD |
-| GNSS/RTK | Not present / requirement only | Future receiver/antenna/correction path TBD |
-| Front RGB camera | Not present / requirement only | Future model/interface/lens/FOV TBD |
+| GNSS/RTK | Not present / requirement only | Receiver/correction path TBD; two onboard antenna-mast positions required |
+| RGB camera set | Not present / requirement only | Count/model/interface/lens/FOV TBD; minimum front camera contract remains active |
 | Field network equipment | Not present / requirement only | Future coverage/operator/security choice TBD |
+| Key switch, contactor, E-stop and fusing | Not confirmed / requirement only | Nisa-owned design; functions remain separate and exact ratings TBD |
+| External charge port/charger/interlock | Not confirmed / requirement only | Protected external access and no-drive-while-charging behavior required |
+| LiDAR-camera / dual-GNSS / communication mast system | Not fabricated / requirement only | Ahmet-led CAD/as-built; exact envelopes and RF/FOV constraints TBD |
 
-“Candidate”, “ordered” and “available” are different states. A component becomes available only after its exact model and physical possession are confirmed. No AI may infer ownership from an old plan, generic photo or proposed architecture.
+“Reported present”, “candidate”, “ordered”, “received” and “verified” are different states. Reported presence does not prove exact identity or safe operation. No AI may infer arrival of planned sensors from a target date, old plan, generic photo or proposed architecture.
 
 ## Inventory Data Required
 

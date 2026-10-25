@@ -1,6 +1,6 @@
 # Digital Twin Fidelity Plan
 
-Status: Canonical process. Current level is L1 simulation-only; no physical hardware or accepted exact BOM exists.
+Status: Canonical process. Software baseline is L1; a partial physical platform is reported present but remains unverified and not yet correlated.
 
 The project goal is to make every selected rover component represented in simulation with the same logical interfaces and a justified behavior model. CAD geometry alone does not simulate a sensor, motor, encoder, battery or network. Each component therefore needs both a **geometry representation** and a **behavior adapter/model**.
 
@@ -14,7 +14,7 @@ The project goal is to make every selected rover component represented in simula
 | L3 Datasheet behavior | Gazebo plugins/adapters use selected device FOV/range/rate/noise/latency/protocol capabilities where support exists | Datasheet-to-parameter trace |
 | L4 Correlated twin | Received/assembled hardware measurements tune model and quantify error | Bench/field experiments and as-built revision |
 
-L1 is the active development baseline until Oğuzhan explicitly records hardware arrival. It is canonical for shared software integration and contract testing, but it is not a mechanical/fabrication twin and must not drive fabrication. The twin reaches L2 only after a future exact BOM selection and mechanical handoff.
+L1 remains the active software baseline. It is canonical for shared integration and contract testing, but not a fabrication twin. As-is measurements of the reported-present chassis may begin L2 preparation; absent sensors/power parts remain parametric. L2 requires revisioned BOM evidence and mechanical handoff, not physical presence alone.
 
 The single L1 envelope registry is `config/simulation/sandbox_dimensions.yaml`. Values copied into Nav2/Xacro/plugin syntax remain derived consumers and must be validated against that file. When the accepted BOM/CAD revision arrives, the team replaces the sandbox revision through an explicit impact review; it does not silently relabel generic dimensions as CAD or measured data.
 
@@ -27,17 +27,18 @@ The single L1 envelope registry is `config/simulation/sandbox_dimensions.yaml`. 
 | Encoders | Mount/interface note | Odometry rate/resolution/noise/dropout model |
 | LiDAR | Exact body/mount/FOV keep-out | PointCloud2 rate, FOV, range/noise/dropout and timestamp behavior |
 | IMU | Rigid mount/alignment/isolation | Imu axes, rate, bias/noise and covariance policy |
-| GNSS/RTK | Antenna/receiver placement | NavSatFix quality/dropout/noise; correction service behavior where practical |
-| Front RGB camera | Body/lens mount/FOV | Image/CameraInfo resolution, rate, FOV, latency/noise and calibration files |
+| GNSS/RTK | Two onboard antenna mast positions, measured baseline, receiver envelope TBD | NavSatFix quality/dropout/noise; dual-heading only if selected hardware supports it |
+| Front RGB camera | Rigid common LiDAR-camera mast, datum, body/lens mount/FOV | Image/CameraInfo plus core visible-point colorization; extra cameras ADR-gated |
 | Compute/network/storage | Envelope, mass, cooling, connector/service access | Health, load/latency/network fault injection; not transistor-level emulation |
-| Battery/BMS/power | Enclosure, mass, cooling and safe access | Battery/health state and fault scenarios; electrical safety is never certified by simulation |
+| Battery/BMS/power | Enclosure, external keyed control, contactor/fuses/E-stop, charge port and safe service access | Battery/health/charge-interlock fault states; electrical safety is never certified by simulation |
+| Field communication | Separate mast/feed-through and protected RF routing | Link latency/loss/disconnect models behind Gateway; raw DDS is not the remote boundary |
 
 ## Parallel Work After Hardware Freeze
 
 ```text
 Accepted BOM H3
       |
-      +-> Ahmet/Sümeyye: CAD -> drawings -> fabrication -> as-built measurements
+      +-> Ahmet/Sümeyye Sultan Çetinkaya: CAD -> drawings -> fabrication -> as-built measurements
       |
       +-> Oğuzhan: CAD import -> Xacro/URDF -> collision/inertia -> plugins/bridges
       |

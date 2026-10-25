@@ -1,9 +1,9 @@
-schema_version: "1.0"
-status: simulation_only_no_project_hardware
-status_date: "2026-10-09"
-physical_inventory: none_received_or_verified
-canonical_selection: none
-current_operating_mode: simulation_only
+schema_version: "1.1"
+status: partial_physical_platform_reported_present_unverified
+status_date: "2026-10-25"
+physical_inventory: partial_reported_present_unverified
+canonical_selection: partial_existing_platform_pending_identification
+current_operating_mode: simulation_primary_physical_preintegration
 state_change_authority: oguzhan_explicit_confirmation_plus_canonical_document_update
 canonical_revision: TBD
 selection_standard: docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md
@@ -13,21 +13,28 @@ rules:
   - Exact manufacturer, part number and revision are required before selection_freeze.
   - Candidate, ordered, received and verified are distinct states.
   - Only received or verified means physically present.
-  - Until Oğuzhan explicitly confirms arrival and canonical files are updated, all project work is simulation_only.
+  - reported_present_unverified is owner testimony of physical presence, not exact identity, selection freeze or operational acceptance.
+  - Software remains simulation-primary; ROS-controlled physical motion waits for electrical and vehicle safety acceptance.
   - Power and safety items require electrical_owner review; owner is Nisa Koyak.
   - Unknown values remain TBD and are never inferred.
 components:
-  tracked_chassis: {selection_state: requirement_only, physical_state: not_present, model: TBD}
-  motors: {selection_state: requirement_only, physical_state: not_present, model: TBD}
-  encoders: {selection_state: requirement_only, physical_state: not_present, model: TBD}
-  motor_drivers: {selection_state: requirement_only, physical_state: not_present, model: TBD, protocol: TBD}
-  battery: {selection_state: requirement_only, physical_state: not_present, model: TBD}
-  bms: {selection_state: requirement_only, physical_state: not_present, model: TBD}
-  emergency_stop: {selection_state: requirement_only, physical_state: not_present, model: TBD}
-  power_distribution: {selection_state: requirement_only, physical_state: not_present, model: TBD}
-  dc_dc_conversion: {selection_state: requirement_only, physical_state: not_present, model: TBD}
-  embedded_compute: {selection_state: requirement_only, physical_state: not_present, model: TBD, jetpack: TBD}
-  storage: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  tracked_chassis: {selection_state: existing_platform_pending_identification, physical_state: reported_present_unverified, model: TBD}
+  motors: {selection_state: existing_platform_pending_identification, physical_state: reported_present_unverified, model: TBD, installed: true_reported}
+  encoders: {selection_state: requirement_only, physical_state: not_confirmed, model: TBD}
+  motor_drivers: {selection_state: existing_platform_pending_identification, physical_state: reported_present_unverified, model: TBD, protocol: TBD, installed: true_reported}
+  battery: {selection_state: existing_platform_pending_identification, physical_state: reported_present_unverified, model: TBD, chemistry: TBD, voltage_v: TBD, capacity_ah: TBD}
+  bms: {selection_state: requirement_only, physical_state: not_confirmed, model: TBD}
+  manual_rc_system: {selection_state: existing_platform_pending_identification, physical_state: reported_present_unverified, transmitter: FlySky_i6, receiver: TBD, model: TBD}
+  emergency_stop: {selection_state: requirement_only, physical_state: not_confirmed, model: TBD}
+  main_key_switch: {selection_state: requirement_only, physical_state: not_confirmed, model: TBD}
+  main_contactor: {selection_state: requirement_only, physical_state: not_confirmed, model: TBD, coil_voltage_v: TBD, ratings: TBD}
+  main_and_branch_fusing: {selection_state: requirement_only, physical_state: not_confirmed, model: TBD, coordination_revision: TBD}
+  external_charge_port: {selection_state: requirement_only, physical_state: not_confirmed, model: TBD, charger: TBD, charge_drive_interlock: required_design_TBD}
+  power_distribution: {selection_state: requirement_only, physical_state: not_confirmed, model: TBD}
+  dc_dc_conversion: {selection_state: requirement_only, physical_state: not_confirmed, model: TBD}
+  embedded_compute: {selection_state: existing_platform_pending_verification, physical_state: reported_present_unverified, model: NVIDIA_Jetson_Orin_NX_16GB, carrier_board: TBD, jetpack: TBD, storage: TBD, cooling: TBD}
+  microcontrollers_and_small_components: {selection_state: existing_stock_unassigned, physical_state: reported_present_unverified, model: ESP32_family_and_miscellaneous, quantity: TBD, assigned_function: TBD}
+  storage: {selection_state: requirement_only, physical_state: not_confirmed, model: TBD}
   lidar_4d_3d: {selection_state: requirement_only, physical_state: not_present, model: TBD}
   ground_detector:
     selection_state: requirement_only
@@ -41,6 +48,6 @@ components:
     height_tolerance_m: TBD
     health_self_test: TBD
   imu: {selection_state: requirement_only, physical_state: not_present, model: TBD}
-  gnss_rtk: {selection_state: requirement_only, physical_state: not_present, model: TBD}
-  camera_front_rgb: {selection_state: requirement_only, physical_state: not_present, model: TBD, lens: TBD}
-  field_network: {selection_state: requirement_only, physical_state: not_present, model: TBD}
+  gnss_rtk: {selection_state: requirement_only, physical_state: not_present, model: TBD, receiver_count: TBD, onboard_antenna_mount_count: 2, dual_antenna_heading_support: TBD, correction_link: TBD}
+  camera_rgb_set: {selection_state: requirement_only, physical_state: not_present, model: TBD, count: TBD, required_minimum_active_camera: 1_front, lens: TBD, synchronization: TBD}
+  field_network: {selection_state: requirement_only, physical_state: not_present, model: TBD, technology: mesh_or_other_TBD, dedicated_external_mast_or_feedthrough: required}

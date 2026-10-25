@@ -9,7 +9,7 @@ Bu dosya proje açıldığında okunacak kısa ve authoritative bağlamdır. Ayr
 - Amaç: hazardous/difficult area exploration, core 3D mapping, mine-aware bounded-area survey ve AI-assisted situational awareness.
 - Birincil teslim: fiziksel rover. Donanım/sponsorluk başarısızlığında aynı interface'lerle simulation-based contingency.
 - Canonical demo: Ground Station harita hedefi -> Gateway -> Nav2 -> otonom sürüş/haritalama -> perception observation -> rapor/telemetri.
-- Physical state (2026-10-09): no rover hardware is selected in the canonical BOM, ordered, received, verified or available. Current operating mode is `SIMULATION_ONLY` until Oğuzhan explicitly confirms arrival and updates [CURRENT_HARDWARE_STATE.md](docs/03_hardware/CURRENT_HARDWARE_STATE.md) plus the BOM. Hardware categories below are future logical requirements, not inventory.
+- Physical state (2026-10-25): tracked chassis, mounted motors/drivers, battery, Jetson Orin NX 16 GB, FlySky i6 system and ESP32-class parts are `reported_present_unverified`. Exact identities/ratings and acceptance are incomplete; LiDAR, RGB camera set, GNSS/RTK, IMU, ground detector and field network are not present. Mode is `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; [CURRENT_HARDWARE_STATE.md](docs/03_hardware/CURRENT_HARDWARE_STATE.md) and BOM are authoritative.
 
 ## Freeze v0.1 — ADR Olmadan Değişmez
 
@@ -36,13 +36,14 @@ Host/container ayrımı zorunludur: Ubuntu 24.04.4 yalnızca geliştirme hostudu
 - SLAM/mapping, localization, Nav2, obstacle avoidance, vehicle control.
 - Core 3D map + Nav2 için 2.5D traversability; bounded coverage planning.
 - GNSS/RTK + IMU + wheel/track encoder fusion.
-- Tek 4D/3D LiDAR, tek front RGB camera ve donanımı henüz TBD olan tek mantıksal ground-detector head.
+- Tek 4D/3D LiDAR, minimum tek front RGB camera ve donanımı henüz TBD olan tek mantıksal ground-detector head.
+- Minimum front-camera projection ile core colorized 3B point cloud; camera FOV dışı noktalar renksiz kalabilir. Ek kamera sayısı/rolleri ADR-gated'dır.
 - Normalize detector reading -> clustered `suspected_hazard` -> uncertainty keep-out -> autonomous replan -> Ground Station survey layers.
 - Detection/segmentation -> Jetson ONNX/TensorRT -> stable ROS 2 detections.
 - Ground Station: map/target, telemetry, camera, mission status, detections, logs/history.
 - Fake -> Gazebo -> real parity.
 
-Not current core: Drone Dock (future vision), autonomous drone (future), 360/multi-camera, top camera, beach cleaner ve robot arm. RGB–LiDAR colored point cloud yalnızca core tamamlandıktan sonra optional advanced extension.
+Not current core: Drone Dock (future vision), autonomous drone (future), frozen 360/multi-camera coverage, top camera, beach cleaner ve robot arm. Multi-camera color coverage/semantic enrichment advanced'dır; minimum front-camera colorized point cloud core'dur.
 
 Safety terminology: `scanned_no_indication` güvenli/temiz/mayından arındırılmış demek değildir; `suspected_hazard` doğrulanmış mayın demek değildir. Rover geçişi kanıt değildir. Current tests simulation/replay/inert targets only; real suspected areas require external competent authority and a separate approved plan.
 
@@ -56,23 +57,25 @@ Safety terminology: `scanned_no_indication` güvenli/temiz/mayından arındırı
 | Zeynep Çakır | Ground Station / Backend / IoT / Remote Communication | `workspaces/ground_station/` | `people/zeynep_cakir/AI_WORKLOG.md` |
 | Nisa Koyak | Elektrik / Elektronik | `workspaces/electrical_electronics/` | `people/nisa_koyak/AI_WORKLOG.md` |
 | Ahmet Bağcı | Mechanical Lead; CAD, fabrication and as-built ownership | `workspaces/mechanical/` | `people/ahmet_bagci/AI_WORKLOG.md` |
-| Sümeyye | Mechanical Design & Module Integration under Ahmet | `workspaces/mechanical/` | `people/sumeyye/AI_WORKLOG.md` |
+| Sümeyye Sultan Çetinkaya | Mechanical Design & Module Integration under Ahmet | `workspaces/mechanical/` | `people/sumeyye/AI_WORKLOG.md` |
 | Tuna Çakar | Advisor | review / `workspaces/_shared/` | `people/tuna_cakar/AI_WORKLOG.md` |
 
-## Current Simulation-Only Mode and Future Hardware Transition
+## Current Simulation-Primary Mode and Physical Pre-Integration
 
-Today all roles work with Fake Rover, Gazebo, synthetic/public/team data or recorded replay. No AI may infer from a requirements list that Oğuzhan already selected hardware or that a device is purchased/in transit. Exact model, order and arrival dates are all TBD.
+Software roles continue with Fake Rover, Gazebo, synthetic/public/team data or recorded replay so outward contracts do not depend on unfinished wiring. The physical platform items listed above may be measured/identified under controlled pre-integration, but `reported_present_unverified` must not be upgraded to selected/verified/operational without evidence. Target dates are not receipt evidence.
 
-The following is a **future transition sequence**, not completed or currently available hardware:
+The transition sequence is:
 
-1. When Oğuzhan activates the hardware phase, requirements, candidate evidence and cross-team review are recorded.
-2. Accepted manufacturer/part-number BOM revision and datasheet/CAD package are handed to Ahmet.
-3. Ahmet leads canonical manufacturable CAD; Sümeyye and future mechanical members work under him.
+1. Oğuzhan records as-is inventory/photos/nameplates/measurements for the reported-present platform; Nisa reviews electrical interfaces before energization.
+2. Accepted manufacturer/part-number BOM revisions and datasheet/CAD packages are handed to Ahmet, with parametric/TBD envelopes for absent hardware.
+3. Ahmet leads canonical manufacturable CAD; Sümeyye Sultan Çetinkaya and future mechanical members work under him.
 4. Oğuzhan imports reviewed CAD exports into Xacro/URDF/Gazebo and adds per-component plugins/adapters/fault models.
 5. Mechanical fabrication and software/simulation proceed in parallel after BOM freeze, exchanging revisioned handoffs.
 6. Received/as-built measurements update BOM, CAD and the digital twin; CAD appearance alone is never claimed as real behavior.
 
-Electrical/electronics owner is Nisa Koyak. Her assignment closes the ownership gap but does not select any hardware or value. Battery, BMS, fuse, wire, connector, E-stop and power decisions remain `TBD` until accepted component evidence and Nisa's review exist.
+Electrical/electronics owner is Nisa Koyak. Required topology is battery/service disconnect -> correctly rated main fuse -> main contactor -> protected branches. The external metal keyed switch commands the low-current control path; it is not assumed to carry traction current. A physical E-stop independently removes propulsion energy. The protected/polarized external charge port requires charger/BMS compatibility and propulsion-disable interlock while charging. Exact ratings, parts, wire sizes and pinouts remain `TBD` until evidence and Nisa's review.
+
+Mechanical interfaces include a rigid/repeatable LiDAR-camera calibration mast, two onboard GNSS/RTK antenna mast positions, and a separate communication mast/feed-through. These physical provisions do not authorize extra ROS frames/topics. Exact antenna topology, camera count and transforms remain TBD/ADR-gated.
 
 ## Canonical Package Boundaries
 
@@ -118,7 +121,7 @@ Canonical topic registry is `compatibility/topic_contract.yaml`. Key names:
 /perception/scene_report
 ```
 
-Core mapping includes `/mapping/points` 3D output; `/mapping/map` and `/mapping/traversability` are Nav2-facing 2D/2.5D products. Exact 3D mapper remains TBD until evidence. ROS contract `1.2.0` keeps the 1.1.1 command chain and adds survey/detector contracts. MQTT registry is `1.1.0`; payload schemas remain `1.0.0`. Only Collision Monitor publishes final `/cmd_vel`; Humble stale-sensor behavior still requires the independent `rover_vehicle` freshness gate.
+Core mapping includes `/mapping/points` 3D output and `/perception/lidar/colorized_points` minimum front-camera colorized output; `/mapping/map` and `/mapping/traversability` are Nav2-facing 2D/2.5D products. Exact 3D mapper remains TBD. ROS contract `1.3.0` preserves command/survey interfaces and promotes the existing colorized topic to core; MQTT registry remains `1.1.0`, payload schemas `1.0.0`. Only Collision Monitor publishes final `/cmd_vel`; Humble stale-sensor behavior still requires the independent `rover_vehicle` freshness gate.
 
 ## Gateway Contract
 
@@ -163,4 +166,4 @@ Canonical docs:
 
 ## Current TBDs
 
-All physical hardware models and receipt state; exact detector model/head count/protocol/effective swath/height/performance; mission size/load/runtime targets; motor driver/encoder protocol; JetPack release; camera intrinsics/extrinsics; scan projection and core 3D-map stack; DB/map/video/3D-stream choices; network broker/auth deployment; exact electrical/safety values; budget/suppliers/lead times. Electrical owner is Nisa; values remain TBD—never invent.
+Exact model/revision/rating and acceptance evidence for reported-present chassis/drive/battery/RC/compute parts; all absent sensor/detector/network selections; detector head count/protocol/effective swath/height/performance; motor driver/encoder protocol; JetPack release; camera count/intrinsics/extrinsics; GNSS receiver/dual-antenna role; scan projection/core 3D-map stack; DB/map/video/3D-stream choices; network broker/auth; key switch/contactor/fuse/charge-port/E-stop parts and exact electrical values. Never invent.

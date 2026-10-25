@@ -1,17 +1,16 @@
 # Aktif Görev - Ortak Entegrasyon
 
-Status: DONE
+Status: ACTIVE
 
-- Son güncelleme: 2026-10-16
+- Son güncelleme: 2026-10-25
 - İnsan sorumlu: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas
-- Görev kimliği: `MINE-SURVEY-ARCH-013`
-- Amaç: Mayın farkındalıklı alan taramasını akademik/saha odaklı current SDP core kapsamına almak; 3B haritalamayı core yapmak; güvenli terminoloji, ortak ROS/MQTT sözleşmesi, Fake/Gazebo/Physical parity, rol görevleri, simülasyon-first yol haritası ve test planını tek bir tutarlı mimariye bağlamak.
-- Ortak bileşen: Root context/status/ADR; scope, architecture, hardware, autonomy, AI, Ground Station, Gazebo, interface, test, research, safety ve roadmap belgeleri; `compatibility/`; Gateway schemas/examples/tests; `rover_interfaces`; bütün rol onboarding/profile/workspace kayıtları.
-- Planlanan dosyalar: Aktif “mine detector scope dışı” ve “3B mapping optional” ifadelerinin tamamı; yeni area-survey/ground-anomaly belgeleri ve sözleşmeleri; rol bazlı iş paketleri; Oğuzhan MVP planı ve görev hafızası.
-- Mevcut kontrol noktası: Önceki ekip/rol düzeltmeleri bu feature dalında ve `origin/develop`ın dört commit önünde; fiziksel donanım hâlâ yok, detector/LiDAR/compute/mount/electrical modelleri TBD ve çalışma modu `SIMULATION_ONLY`.
-- Son doğrulama: 13 valid + 4 expected-invalid schema; 27 JSON/19 YAML/11 XML ve 215 local link/213 active Markdown; ROS 1.2.0 + MQTT registry 1.1.0; 13 role workflow, 9 person history, 17 hardware category/20 AI-entry no-hardware guards; five runtime profiles; base/override Compose; shell syntax, 15 Python source syntax ve diff check geçti. Humble container'da `rover_interfaces` + `rover_description` build ve 15/15 description test geçti.
-- Teslim: Architecture/contracts implementation commit `69d418a`, feature branch ve `origin/develop` üzerinde paylaşılmıştır. `main` değiştirilmedi.
-- Sonraki adım: Bu ortak görev kapalıdır. Oğuzhan ayrı feature taskında current MVP R2 canonical Fortress world/spawn/`/clock` işini başlatır.
-- Engel: Exact detector ve diğer fiziksel donanımlar kullanıcı tarafından daha sonra belirlenecek; gerçek tehlikeli saha faaliyeti öğrenci ekibinin bağımsız kapsamı değildir.
-- Çakışma kontrolü: Rover Core, AI, Ground Station, Electrical ve Mechanical implementation görevleri ACTIVE değil; bu iş ortak mimari/dokümantasyon görevidir.
+- Görev kimliği: `PHYSICAL-PLATFORM-ARCH-014`
+- Amaç: Oğuzhan'ın 2026-10-25 fiziksel durum bildirimiyle mevcut tank/compute/RC/drive/power parçalarını canonical envantere almak; planlanan anahtarlı kontaktör, koordineli sigorta, dış şarj portu, LiDAR-kamera direği, çift GNSS/RTK anten direği ve ayrı haberleşme çıkışını elektrik-mekanik-yazılım handoff'larıyla tanımlamak; RGB–LiDAR renkli 3B haritanın minimum tek-kamera core sınırını kaydetmek.
+- Ortak bileşen: Hardware state/BOM/interfaces; electrical and mechanical architecture/safety; system scope/ADR; role onboarding/profile/workspace handoffs; digital-twin/calibration boundary; validators and person memory.
+- Planlanan dosyalar: Root context/status/ADR; `docs/03_hardware/`; electrical/mechanical/safety/test docs; role responsibility matrix; `config/hardware/bom.yaml`; `compatibility/hardware_interfaces.yaml`; relevant AI/Ground/Rover Core docs and workspace records.
+- Mevcut kontrol noktası: Canonical docs/configs/ADR/role handoffs and validators implemented; exact labels/revisions/condition remain unverified by design.
+- Son doğrulama: Full static suite green: schema, repository, ROS 1.3.0, team/person/partial-hardware, five profiles, Compose base+override, shell/Python syntax and diff check.
+- Sonraki adım: Feature commit/push/CI, `origin/develop` integration and closure record.
+- Engel: Exact motor/driver/battery/RC receiver/ESP32 revisions; LiDAR/camera/GNSS/detector/network models; electrical ratings; physical dimensions/calibration remain TBD.
+- Çakışma kontrolü: Bu Oğuzhan Elmas dokümantasyon/architecture görevinin insan sahibi Oğuzhan'dır; Nisa/Ahmet/Sümeyye Sultan Çetinkaya adına implementation veya test atfedilmez. AI tasks on `origin/develop` are preserved.

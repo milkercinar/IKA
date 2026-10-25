@@ -1,5 +1,19 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-25 - Partial physical platform, serviceable power and mast architecture
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `PHYSICAL-PLATFORM-ARCH-014`
+- Yapılanlar: Canonical state no-hardware'dan simulation-primary physical pre-integration'a geçirildi. Tank/drive/battery/Jetson/FlySky/ESP32 items `reported_present_unverified`, major sensors/detector/network absent olarak kaydedildi. External keyed control, main contactor, coordinated main/branch fusing, independent E-stop, external charge port/no-drive interlock; rigid LiDAR-camera mast, two GNSS antenna masts, separate communication mast/feed-through ve as-is/parametric CAD handoff tanımlandı.
+- Rol kesişimi: Oğuzhan evidence/ROS/adapters/calibration/digital twin; Nisa electrical design/acceptance; Ahmet + Sümeyye Sultan Çetinkaya CAD/fabrication/as-built; İlker+Baran camera/colorization requirements; Zeynep provider-independent 2D/3D presentation. Bu görev hiçbir role teknik implementation atfetmez.
+- Contract etkisi: ROS `1.3.0`; existing `/perception/lidar/colorized_points` minimum front-camera core output oldu. Extra camera/GNSS physical provision frames/topics yaratmaz. MQTT registry `1.1.0` ve payload `1.0.0` değişmedi.
+- Takvim sınırı: Repository'ye deadline/hafta planı eklenmedi; yalnız teknik sıra, bağımlılık, kabul ve handoff tutulur.
+- Doğrulama: 13 valid + 4 negative schema; 30 JSON/22 YAML/11 XML ve 236 local links/221 active Markdown; ROS/team/person/hardware validators; five runtime profiles; base/override Compose with explicit integration env; shell syntax; 12 Python source syntax; diff check. Final rerun and Git delivery recorded at closure.
+- Çalıştırılmayanlar: ROS/Gazebo runtime/build, UI/broker, Jetson benchmark, CAD, schematic/calculation, energization, charge, E-stop, calibration, bench/field tests.
+- Sonuç: Documentation/config/validator implementation complete locally; feature/develop delivery pending.
+- Sonraki adım: Final validators, feature commit/push/CI, integration to `origin/develop`; then Oğuzhan R2 and separately owned H1 evidence tasks.
+
 ## 2026-10-16 - Mine-aware bounded survey and core 3D mapping architecture
 
 - İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu

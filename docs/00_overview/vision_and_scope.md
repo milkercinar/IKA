@@ -8,7 +8,7 @@ Core: physical rover, ROS 2/Gazebo development, 3D SLAM/localization/navigation,
 
 Physical rover is primary. A contract-identical simulation demonstration is the procurement/sponsorship contingency.
 
-Current execution mode is simulation-only because no project hardware has arrived. The physical rover remains a future primary target; it must not be described as already selected, purchased or assembled.
+Current execution mode is simulation-primary physical pre-integration. A partial tracked/drive/battery/compute/RC platform is reported present but unverified; major sensors/detector/network remain absent. It must not be described as fully selected, accepted or autonomous-ready.
 
 ## Current Sensor Scope
 

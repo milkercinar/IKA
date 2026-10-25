@@ -2,11 +2,23 @@
 
 ## Açık Entegrasyon Teslimleri
 
+### 2026-10-25 - Physical Platform Architecture -> Role Implementations
+
+- Status: OPEN
+- Kaynak alan: Shared architecture / `PHYSICAL-PLATFORM-ARCH-014`
+- Hedef alan: Rover Core (Oğuzhan), Electrical (Nisa), Mechanical (Ahmet + Sümeyye Sultan Çetinkaya), AI (İlker + Baran), Ground (Zeynep)
+- Koordinatör: Oğuzhan Elmas
+- Interface/sürüm: Architecture Freeze v0.1; ROS `1.3.0`; MQTT registry `1.1.0`; payload schema `1.0.0`
+- Teslim edilen çıktı: Partial-platform truth, external keyed-control/contactor/fusing/E-stop/charge-interlock architecture, external service panel, rigid LiDAR-camera mast, two GNSS antenna mounts, separate communications mast and core colorized-point contract.
+- Doğrulama: Repository/static validators are required at task closure; no schematic, CAD, bench, calibration, Gazebo or physical test is claimed.
+- Kabul ölçütü: Each role opens a real-owner task; exact models/ratings/geometry stay evidence-gated; no extra ROS frame/topic or provider-specific UI contract is invented.
+- Sonraki adım: Oğuzhan continues R2 and H1 evidence track; Nisa/Ahmet/AI/Ground start only when assigned with their own acceptance criteria. Calendar remains external.
+
 ### 2026-10-16 - Mine-Aware Survey Contracts -> Role Implementations
 
 - Status: OPEN
 - Kaynak alan: Shared architecture / `MINE-SURVEY-ARCH-013`
-- Hedef alan: Rover Core (Oğuzhan), AI/Perception (İlker + Baran), Ground Station (Zeynep), Electrical (Nisa), Mechanical (Ahmet + Sümeyye)
+- Hedef alan: Rover Core (Oğuzhan), AI/Perception (İlker + Baran), Ground Station (Zeynep), Electrical (Nisa), Mechanical (Ahmet + Sümeyye Sultan Çetinkaya)
 - Koordinatör: Oğuzhan Elmas
 - Interface/sürüm: ROS contract `1.2.0`; MQTT registry `1.1.0`; payload schema `1.0.0`; Architecture Freeze v0.1 unchanged
 - Teslim edilen çıktı: Core 3B/survey architecture, custom ROS messages/action, Gateway schemas/examples, safety terminology, role plan, simulation-only detector frame/requirements and R6/R13/R14 sequence
@@ -20,7 +32,7 @@
 - Kaynak alan: Architecture Freeze / development environment
 - Hedef alan: Rover Core; Oğuzhan
 - Koordinatör: Oğuzhan veya açıkça atanacak entegrasyon koordinatörü
-- Interface/sürüm: Architecture Freeze v0.1; current ROS contract 1.2.0; MQTT registry 1.1.0 / payload schema 1.0.0
+- Interface/sürüm: Architecture Freeze v0.1; current ROS contract 1.3.0; MQTT registry 1.1.0 / payload schema 1.0.0
 - Teslim edilen çıktı: Ubuntu 24.04.4 host + Jammy/Humble/Fortress container files, exact registries, package skeletons and target image
 - Tamamlanan kısım: Host Jazzy leak fixed by hard-pinning Compose `ROS_DISTRO=humble`; `ika-dev-sim` built; all ten package skeletons built inside Humble; Fortress 6.18.0 headless empty world passed
 - İstenen eylem: Implement minimum canonical rover launch/model, then verify spawn + `/clock` + exclusive TF ownership + canonical sensor topics using `SIMULATION_SMOKE_TEST.md`
@@ -34,25 +46,25 @@
 - Kaynak alan: ROS contract 1.1 / command safety chain
 - Hedef alan: Rover Core; Oğuzhan
 - Koordinatör: Oğuzhan Elmas
-- Interface/sürüm: Command chain inherited unchanged by current ROS contract 1.2.0; MQTT registry 1.1.0 / payload schema 1.0.0
+- Interface/sürüm: Command chain inherited unchanged by current ROS contract 1.3.0; MQTT registry 1.1.0 / payload schema 1.0.0
 - Teslim edilen çıktı: Canonical custom Humble launch, simulation-only control config and runtime publisher checker
 - İstenen eylem: Run the canonical navigation stack with valid map/TF/scan prerequisites; exercise normal and recovery behavior plus authorized teleop
 - Doğrulama: Package build, required launch-argument resolution and live ROS publisher graph passed in target Humble image; forbidden namespace was rejected and every expected publisher was global. Reproducible diagnostic confirmed stale scan is ignored and nonzero command passes in Humble. Normal navigation/recovery/teleop and downstream fail-safe stopping have not run because canonical rover/map/TF/scan and vehicle gate are not implemented
 - Kabul ölçütü: `check_velocity_authority.py --full-chain` passes with every publisher in namespace `/`; `/cmd_vel` has exactly one publisher (`collision_monitor`); spin/backup cannot bypass the chain; downstream vehicle gate stops stale command/LiDAR cases
 - Sonraki adım: Complete minimum digital twin and `rover_vehicle` freshness-gate prerequisites, then execute `CONTROL_CHAIN_ACCEPTANCE.md`
 
-### 2026-10-07 - Future Hardware Requirements/BOM -> Mechanical CAD
+### 2026-10-07 - Hardware Requirements/BOM -> Mechanical CAD
 
-- Status: BLOCKED_WAITING_INPUT
+- Status: OPEN_PARTIAL_INPUT
 - Kaynak alan: Rover Core / hardware selection
 - Hedef alan: Mechanical; Ahmet Bağcı and assigned team
 - Koordinatör: Oğuzhan Elmas
 - Interface/sürüm: Hardware BOM revision TBD; REP-103/frame contract frozen
-- Teslim edilen çıktı: Selection and CAD-handoff process/templates only; no selected parts yet
-- İstenen eylem: No action in the current simulation-only period. After Oğuzhan explicitly activates the future hardware phase, freeze exact BOM after cross-review, hand component evidence to Ahmet, then receive canonical CAD/mesh/production package.
-- Doğrulama: Documentation and structured config parse passed; no hardware/CAD/fabrication exists
+- Teslim edilen çıktı: Selection/CAD process plus reported-present partial-platform record; exact component evidence remains incomplete.
+- İstenen eylem: Existing tank as-is survey may be opened; absent sensors/electrical parts stay parametric until exact handoff. Receive canonical CAD/mesh/production package by revision.
+- Doğrulama: Architecture/config only; no current CAD/fabrication/as-built evidence exists.
 - Kabul ölçütü: Exact accepted BOM and per-component input package recorded; Ahmet opens mechanical task and acknowledges revision
-- Sonraki adım: Continue simulation. Wait for Oğuzhan's explicit hardware-state change; only then open H0/candidate work. Nisa Koyak must review power/safety/electrical interfaces before any future H3 freeze.
+- Sonraki adım: Continue simulation while opening explicitly owned as-is/electrical/CAD tasks; Nisa reviews power/safety interfaces before freeze or energization.
 
 ## Kapanan Teslimler
 

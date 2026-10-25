@@ -6,7 +6,7 @@ Status: **Frozen unless an accepted ADR changes it.**
 
 İKA is a Senior Design tracked rover for hazardous/difficult-area exploration, core 3D mapping, mine-aware bounded-area survey and AI-assisted situational awareness. Physical rover is primary; simulation is the development method and procurement-failure contingency.
 
-Current implementation state is different from the future target: as of 2026-10-09 there is no physical project hardware and no canonical exact BOM selection. All active implementation uses Fake/Gazebo/replay until Oğuzhan explicitly updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md`. The sensor/component boxes below are logical future interfaces, not evidence of inventory.
+As of 2026-10-25 the chassis, mounted motors/drivers, battery, Jetson Orin NX 16 GB, FlySky i6 system and ESP32-class parts are owner-reported present but unverified. Major sensors, detector and field network are absent; exact ratings/interfaces remain TBD. Software is simulation-primary and the physical platform is in pre-integration. The boxes below are logical interfaces, not evidence that absent hardware has arrived.
 
 BÖRÜ may be used as team branding. It is not a technical subsystem or mandatory school-document name.
 
@@ -17,7 +17,8 @@ BÖRÜ may be used as team branding. It is not a technical subsystem or mandator
 IMU ─────────┤
 GNSS/RTK ────┤   ROS 2 Humble / CycloneDDS
 Encoders ────┼─> local EKF -> core 3D map + 2D/2.5D Nav products -> coverage/Nav2 -> safe control -> vehicle
-Front RGB ───┤           └-> visual perception
+Front RGB ───┤           ├-> visual perception
+             │           └-> LiDAR projection -> core colorized 3D points
 Ground detector ─> normalized reading -> anomaly clustering -> hazard zones/keep-out ────────────┘
                                   |
                          Rover Gateway
@@ -38,7 +39,7 @@ Video follows WebRTC/RTSP separately and never travels in MQTT payloads.
 - `rover_gateway`: ROS 2 <-> MQTT/API boundary.
 - `rover_localization`: odometry, IMU, GNSS/RTK fusion.
 - `rover_navigation`: SLAM/map integration, Nav2, obstacle avoidance.
-- `rover_perception`: front-camera detection/segmentation and later optional fusion.
+- `rover_perception`: front-camera detection/segmentation and minimum front-camera LiDAR colorization; semantic/multi-camera fusion remains advanced.
 - `rover_vehicle`: safe `/cmd_vel` adaptation, watchdog and driver boundary.
 
 ## Safety and Authority
@@ -67,15 +68,15 @@ Mine-aware survey uses one logical `ground_detector_link`: adapter -> `/sensors/
 
 ## Physical-to-Digital Lifecycle
 
-No physical hardware is currently selected, ordered, received, verified or available. The team first develops the logical system in simulation. In the future, when Oğuzhan activates and documents the hardware phase, exact requirements/candidates may be reviewed into a BOM revision. Nisa Koyak owns electrical/power/safety/interface review; Mechanical Lead Ahmet Bağcı owns packaging/CAD/fabrication/as-built geometry with Sümeyye and his team. Rover Core imports reviewed exports into Xacro/URDF and separately implements Gazebo behavior. Mechanical, electrical and simulation/software work proceed in parallel only after the relevant gates and reunite through revisioned acceptance; simulation never certifies electrical safety, and CAD-looking components are not considered behaviorally simulated without plugins/adapters/models and evidence.
+Oğuzhan first records as-is identity/nameplate/measurement evidence for reported-present items. Nisa Koyak owns the external keyed-control, contactor, coordinated fuse, E-stop, charging/interlock, power/interface and EMI review. Mechanical Lead Ahmet Bağcı owns packaging/CAD/fabrication/as-built geometry with Sümeyye Sultan Çetinkaya and his team: external service panel, rigid LiDAR-camera mast, two GNSS antenna mast positions, separate communication mast/feed-through and detector mount. Absent parts remain parametric/TBD. Rover Core imports reviewed exports into Xacro/URDF and separately implements behavior. Streams reunite through revisioned acceptance; simulation never certifies electrical safety and CAD appearance is not simulated behavior.
 
 ## Current Logical Sensors
 
-One 4D/3D LiDAR, IMU, GNSS/RTK, wheel/track odometry, one front RGB camera and one logical ground-detector head. The detector model/count/performance is requirement-only and no hardware is present. No active surround/360/top-camera architecture.
+One 4D/3D LiDAR, IMU, GNSS/RTK, wheel/track odometry, minimum one front RGB camera and one logical ground-detector head. Major sensor hardware is not present. Two onboard GNSS antenna mounting positions do not yet freeze a receiver/heading topology. No active surround/360/top-camera contract; extra camera positions require ADR before frames/topics.
 
-## Advanced Extension
+## RGB–LiDAR Core and Advanced Boundary
 
-After core acceptance only: calibrate front RGB camera to LiDAR, synchronize, project visible points and publish a colorized cloud. Unseen points may remain uncolored. This is not a core success criterion.
+Core minimum: calibrate the front RGB camera to LiDAR, synchronize, project visible points and publish `/perception/lidar/colorized_points`. Unseen/out-of-FOV points may remain uncolored. Additional/multi-camera coverage and semantic enrichment are advanced and must not silently expand the current contract.
 
 ## Future Vision
 

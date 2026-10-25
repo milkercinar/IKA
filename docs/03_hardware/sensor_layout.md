@@ -5,12 +5,20 @@ Status: Current boundary fixed; physical dimensions/transforms TBD.
 ## Current Sensors
 
 - One 4D/3D point-cloud LiDAR.
-- One front RGB camera.
+- Minimum one front RGB camera; additional camera count/roles/frames TBD.
 - IMU.
-- GNSS/RTK antenna/receiver.
+- Canonical GNSS/RTK solution plus two required onboard antenna-mast mounting positions; receiver/heading topology TBD.
 - Wheel/track encoders.
 - One logical front ground-detector head for the v1 simulation/contract; exact physical count and model TBD.
 
-LiDAR should preserve useful field of view; front camera supports perception and optional later LiDAR colorization; GNSS antenna avoids obstruction/interference; IMU alignment/vibration isolation and encoder integrity must be measured. The ground-detector mount must support validated head-to-ground geometry, cable protection and swept-path coverage. One accessible head is evaluated first; multiple heads require evidence and ADR.
+LiDAR should preserve useful field of view. The minimum front camera supports perception and core minimum colorized point cloud; additional cameras are hardware/compute/FOV evidence-gated. GNSS antenna masts avoid obstruction/interference; IMU alignment/vibration isolation and encoder integrity must be measured. The ground-detector mount must support validated head-to-ground geometry, cable protection and swept-path coverage. One accessible head is evaluated first; multiple heads require evidence and ADR.
 
-No surround/360/top camera is part of current architecture. Exact mounts and transforms require selected model datasheets, Ahmet Bağcı liderliğindeki canonical CAD, as-built hardware measurements and calibration; do not guess. Hardware selection package is handed to Mechanical first, then approved CAD transforms are handed to Rover Core for Xacro/Gazebo implementation.
+No surround/360/top camera count is currently frozen. A multi-position physical mast does not create ROS frames/topics by itself. Exact mounts and transforms require selected model datasheets, Ahmet Bağcı liderliğindeki canonical CAD, as-built hardware measurements and calibration; do not guess.
+
+## Mast and External Interface Layout
+
+- `lidar_link` and minimum `camera_front_link` share a rigid LiDAR-camera calibration mast with measurable common datums, non-occluding brackets and protected data/power routes.
+- Two GNSS antenna masts provide open-sky, repeatable onboard mount points. Their baseline/orientation are measured relative to `base_link`; no dual-heading claim without exact receiver support.
+- Field communication uses a separate mast/feed-through and internal radio/modem envelope, with RF separation and no sensor occlusion.
+- Detector remains front/forward-diagonal with measured height and swept footprint.
+- External service panel location is coordinated so key switch, E-stop and charge access do not interfere with sensor views, antennas, tracks or service removal.

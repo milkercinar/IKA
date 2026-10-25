@@ -8,15 +8,17 @@ Read root AI/project files, System Architecture, canonical Interface v1, `AI_ARC
 
 ## Environment and Profiles
 
+Physical-state authority is `docs/03_hardware/CURRENT_HARDWARE_STATE.md`; read it before every hardware/deployment claim.
+
 ### Current physical-state gate — read literally
 
-There is currently **no project camera, Jetson, LiDAR or other physical rover hardware**, and no accepted exact BOM. Current mode is `SIMULATION_ONLY`. İlker's/Baran's AI must not say that Oğuzhan has already selected, listed for purchase, ordered or received all hardware. Hardware categories in architecture documents are future interface requirements only. Until Oğuzhan explicitly updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, AI/Perception works only with public/synthetic/team-collected data, Gazebo camera output or recorded replay on generic laptop/container tooling.
+Jetson Orin NX 16 GB is owner-reported present but carrier/JetPack/storage/cooling and operational acceptance are unverified. Cameras and LiDAR are not present; no accepted exact sensor BOM exists. Current mode is simulation-primary physical pre-integration. İlker/Baran continue with public/synthetic/team imagery, Gazebo/replay and generic laptop/container tooling until sensor evidence and Jetson acceptance exist.
 
 - Linux host baseline: Ubuntu 24.04.4 LTS; generic AI work runs in the Jammy/Humble AI container.
 - İlker profile: domain 42, `ika_ilker`, `ika-dev-ilker`.
 - Baran profile: domain 43, `ika_baran`, `ika-dev-baran`.
 - Laptop RTX results are desktop baselines only; Jetson ARM64/JetPack results are measured separately.
-- No camera or Jetson hardware is currently selected, ordered, received or available. A future hardware phase may ask AI for workload, resolution/FOV/interface and benchmark requirements, but that phase is not evidence of current inventory and no product may be named as selected without canonical BOM state.
+- Do not benchmark the reported Jetson as deployed until its exact module/carrier/software/power/cooling state is verified. AI supplies camera resolution/FOV/sync and compute requirements to Oğuzhan/Nisa/Ahmet without selecting products unilaterally.
 
 İlker copies `compatibility/env/ilker.env.example`; Baran copies `compatibility/env/baran.env.example` to root `.env`. Each runs `bash compatibility/validate_runtime_env.sh .env` before Compose/Dev Container work. Never accept another person's or the shared integration profile automatically.
 
@@ -26,6 +28,7 @@ There is currently **no project camera, Jetson, LiDAR or other physical rover ha
 - Consume `/sensors/camera/front/camera_info` as `sensor_msgs/msg/CameraInfo`.
 - Both use frame `camera_front_optical_frame` and `sensor_stream` QoS.
 - Publish `/perception/detections` as `vision_msgs/msg/Detection2DArray` using `state_reliable` QoS.
+- Consume front image/camera info plus `/sensors/lidar/points` and publish core `/perception/lidar/colorized_points` according to calibration/TF/time validity. Multi-camera or semantic enrichment is a later ADR/task.
 - For ground survey consume `/sensors/ground_detector/reading` + TF/localization and publish `/perception/ground_anomalies` exactly as `rover_interfaces/msg/GroundAnomalyArray` in frame `map`.
 - Gateway—not the perception node—converts detections to `rover/{rover_id}/perception/detections` JSON.
 - Gateway representation includes actual model and dataset versions. `TBD` is allowed only before a model is selected, never in a reported benchmark.
@@ -41,7 +44,7 @@ Do not call an anomaly a confirmed mine, infer cleared/safe land from no signal,
 3. Implement exact `/perception/detections` and `/perception/ground_anomalies` ROS outputs with evidence/version metadata.
 4. Measure desktop now; measure a finalized Jetson ONNX/TensorRT stack only after a real board is received, verified and documented.
 5. Measure ground-anomaly precision/recall, false positives/negatives, localization error, duplicates and latency in synthetic/replay/inert modes.
-6. Only afterward consider VLM/LLM/agentic behavior or optional RGB–LiDAR fusion.
+6. Implement/evaluate minimum front-camera RGB–LiDAR colorization with Oğuzhan; only afterward consider multi-camera/semantic fusion or VLM/LLM/agentic behavior.
 
 Agents may call only approved high-level actions; no AI component commands motors or bypasses Nav2/safety. vLLM is serving infrastructure, not a model.
 
