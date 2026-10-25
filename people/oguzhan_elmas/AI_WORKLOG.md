@@ -6,7 +6,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 ## 2026-10-25 — PHYSICAL-PLATFORM-ARCH-014 — Fiziksel platform güç/servis ve sensör mastı mimarisi
 
-- Kayıt durumu: COMPLETED_PENDING_GIT_DELIVERY
+- Kayıt durumu: COMPLETED
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas; kullanıcı talebiyle repository architecture/contract/documentation güncellemesi
 - Kişinin bu görevdeki rolü: owner / captain / Rover Core integration coordinator
@@ -17,10 +17,10 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Accepted 2026-10-25 ADR; ROS contract `1.3.0`; MQTT registry `1.1.0` and payload `1.0.0` unchanged. No new MQTT route, camera frame, GNSS frame or low-level motor path. Fake/Gazebo/Physical outward parity preserved.
 - Doğrulama: 13 valid + 4 expected-invalid schema; 30 JSON/22 YAML/11 XML; 236 local links/221 active Markdown; ROS 1.3.0; 13-role workflow; 9 personal histories; partial-hardware guard (7 present groups, 6 absent/unconfirmed groups, 20 entry docs); five runtime profiles; Compose base+override with explicit integration env; shell syntax; 12 Python source syntax; `git diff --check` passed.
 - Çalıştırılmayanlar: ROS/Gazebo build/runtime, physical inventory inspection, schematic/fuse/wire calculation, CAD/fabrication, energization/charging/E-stop, Jetson benchmark, calibration, broker/UI and field tests. Documentation is not physical acceptance.
-- Git teslimi: Branch `feature/shared-physical-platform-architecture`; implementation commit/push/develop integration pending final closure. `main` remains release-only.
+- Git teslimi: `feature/shared-physical-platform-architecture` implementation/integration commit `97128b4`; feature and develop GitHub Actions `40225394677`/`40225440410` passed; commit is on `origin/develop`. This closure record follows on `develop`; `main` remains unchanged/release-only.
 - Handoff ve bağımlılıklar: Oğuzhan continues R2 and H1 evidence coordination. Nisa, Ahmet/Sümeyye Sultan Çetinkaya, İlker/Baran and Zeynep open separate real-owner tasks before claiming implementation. Exact hardware evidence precedes freeze/fabrication/energization.
 - Açık riskler ve TBD: Exact battery/motor/driver/receiver/carrier identities and ratings; BMS/key/contactor/fuses/E-stop/charger/port/DC-DC/wiring; all major sensor/detector/network models; GNSS topology; camera count/calibration/sync; mast dimensions; 3D stack/transport; acceptance evidence.
-- Sonraki adım: Finish Git delivery to `origin/develop`, then implement current Rover Core MVP R2 while H1 as-is/electrical/CAD evidence work is separately assigned.
+- Sonraki adım: Implement current Rover Core MVP R2 while H1 as-is/electrical/CAD evidence work is separately assigned to real owners.
 
 ## 2026-10-16 — MINE-SURVEY-ARCH-013 — Mine-aware survey ve core 3B mapping ortak mimarisi
 
