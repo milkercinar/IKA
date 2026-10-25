@@ -10,7 +10,7 @@
 - Rol kesişimi: Ortak kapılar G01-G12; CAD/sensör/kalibrasyon, electrical acceptance, Gateway/parity, AI renkli 3B, survey/route ve Ground UI handoff'ları aynı haftalara eşlendi. Görev ataması ve plan gerçek uygulama/kişi kabul kanıtı değildir.
 - Doğrulama: PDF 11 sayfa, 152 başlangıçta boş interaktif checkbox ve 152 form widget; bütün sayfalar PNG'ye render edildi, kapak/rol örnekleri görsel incelendi. Schema/repository/ROS/team/person/hardware validatorları, beş runtime profili, Compose base+override ve diff check geçti.
 - Çalıştırılmayanlar: ROS/Gazebo runtime, fiziksel donanım envanter/kabul/enerjileme ve saha testi; PDF yalnız plan artefaktıdır.
-- Git teslimi: `feature/shared-deadlines-checklist`; implementation/integration commit ID kapanışta kaydedilir. `main` değiştirilmez.
+- Git teslimi: `feature/shared-deadlines-checklist` implementation commit `54681e9`, `origin/develop`a fast-forward aktarıldı. Feature/develop Actions `40226548310`/`40226596425` başarılı. Bu kapanış kaydı takip commit'iyle aynı iki branch'e gönderilir; `main` değişmedi.
 - Sonraki adım: Her alan planı kendi gerçek-owner göreviyle uygular, kanıt oluşunca PDF kutusunu işaretler; R2 sıradaki Rover Core implementation işidir.
 
 ## 2026-10-25 - Partial physical platform, serviceable power and mast architecture

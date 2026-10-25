@@ -17,7 +17,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Frozen platform, ROS 1.3.0, MQTT registry 1.1.0, payload 1.0.0, topic/frame/schema değişmedi. Bu takvim hedef/koordinasyon artefaktıdır, yeni ADR veya gerçekleştirilmiş iş beyanı değildir.
 - Doğrulama: PDF 11 sayfa; 152 boş interaktif checkbox ve 152 form widget; bütün sayfalar PNG'ye render edildi, kapak ve rol sayfaları görsel incelendi. Schema/repository/ROS/team/person/hardware validatorları, beş runtime profili, Compose base+override ve diff check geçti.
 - Çalıştırılmayanlar: ROS/Gazebo runtime, Jetson, fiziksel elektrik/CAD/sensör kabul/kalibrasyon ve saha testleri; bu görevde uygulama yapılmadı.
-- Git teslimi: `feature/shared-deadlines-checklist`; feature/integration commit ID kapanışta kaydedilir. `main` değiştirilmez.
+- Git teslimi: `feature/shared-deadlines-checklist` implementation commit `54681e9` `origin/develop` üzerindedir; feature/develop Actions `40226548310`/`40226596425` başarılıdır. Bu kapanış kaydı takip commit'iyle aynı iki branch'e gönderilir; `main` değiştirilmedi.
 - Handoff ve bağımlılıklar: Oğuzhan G01-G12 koordinasyonu; İlker+Baran AI, Zeynep Ground, Nisa Elektrik, Ahmet+Sümeyye Sultan Çetinkaya Mekanik görevlerini ancak kendi gerçek-owner task/kanıt kayıtlarıyla uygular. Büyük sensörlerin teslimatı TBD.
 - Açık riskler ve TBD: Resmi okul teslim tarihi, gerçek satın alma/teslim ve hardware kimlikleri, fiziksel güvenlik kabulü ve her alanın kapasitesi teyit edilmedi; haftalık hedeflerin riski izlenir. PDF'de işaretli kutu yoktur.
 - Sonraki adım: Her alan ilk gerçek görevini açar; Oğuzhan R2 canonical Fortress world/spawn/clock kabulünü ilerletir.
