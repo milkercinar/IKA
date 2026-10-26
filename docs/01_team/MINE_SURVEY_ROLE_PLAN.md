@@ -1,6 +1,6 @@
 # Mine-Aware Survey — Rol, İş Paketi ve Handoff Planı
 
-Status: Current core plan. Current mode `SIMULATION_ONLY`; hiçbir fiziksel dedektör veya rover donanımı mevcut değildir.
+Status: Current core plan. Current mode simulation-primary physical pre-integration; detector and major sensors are absent, while a partial tank/drive/compute platform is reported present but unverified.
 
 Bu belge ortak kapsamı kişilere böler. Her görev başlamadan ilgili `workspaces/<alan>/ACTIVE_TASK.md` gerçek insan sahibiyle açılır; iş bitince teknik kayıt ve yalnız gerçek sahibin kişisel `AI_WORKLOG.md` kaydı güncellenir. Ortak sorumluluk, her işi otomatik olarak iki kişiye mal etmez.
 

@@ -1,5 +1,25 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-25 - Partial Physical Platform, Serviceable Power Boundary and Sensor Masts
+
+Status: Accepted by Oğuzhan Elmas; operationally supersedes the no-hardware state in the 2026-10-09 ADR and promotes minimum front-camera colorization from optional to core.
+
+Context:
+- A tracked tank, mounted motors/drivers, battery, Jetson Orin NX 16 GB, FlySky i6 system and ESP32-class parts are reported physically present; exact identities/ratings and working acceptance are incomplete.
+- LiDAR, RGB camera set, GNSS/RTK, IMU, ground detector, field network and external power-safety/charging components are absent or unconfirmed.
+- The tank must be switched and charged without routinely opening the hull, and sensor/RF structures must be mechanically planned before exact devices arrive.
+
+Decision:
+- Set hardware mode to `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; use `reported_present_unverified` for owner testimony without overstating verification. Fake/Gazebo remains the software integration baseline and physical motion remains blocked by safety acceptance.
+- Require an external metal keyed switch in the reviewed low-current control path, a correctly rated main contactor, battery-side main fuse, coordinated/labeled branch fusing, independent physical E-stop and protected external charge port with propulsion-disable-while-charging interlock. Exact parts/ratings remain TBD under Nisa Koyak's review.
+- Require Ahmet Bağcı's mechanical team to plan the external service panel, a rigid/repeatable LiDAR-camera calibration mast, two onboard GNSS/RTK antenna mast positions and a separate communication mast/feed-through. Physical provisions do not create ROS frames/topics.
+- Minimum one front camera plus one 4D/3D LiDAR publishes core `/perception/lidar/colorized_points`; points outside camera FOV may remain uncolored. Additional/multi-camera coverage and semantic enrichment require later ADR. ROS contract becomes `1.3.0`; MQTT/payload contracts are unchanged.
+- Sümeyye's canonical full name is Sümeyye Sultan Çetinkaya. This repository records responsibilities/intersections only; project calendar is managed externally.
+
+Consequences:
+- Oğuzhan coordinates as-is evidence, adapters, calibration and digital-twin correlation; Nisa owns electrical design/acceptance; Ahmet and Sümeyye Sultan Çetinkaya own CAD/fabrication/as-built; İlker+Baran supply camera/colorization requirements; Zeynep consumes existing status and non-MQTT 3D transport without DDS coupling.
+- No procurement/receipt/verification may be inferred from target dates or this architecture. Unknown model, pinout, voltage, rating, transform and antenna role stay TBD.
+
 ## 2026-10-16 - Mine-Aware Area Survey and Core 3D Mapping
 
 Status: Accepted by Oğuzhan Elmas; supersedes the active-scope exclusion of mine detection and the mapping portion of the 2026-10-07 "TF Ownership and Core 2D Navigation Map" decision.

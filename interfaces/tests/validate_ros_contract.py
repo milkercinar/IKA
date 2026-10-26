@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail CI when the frozen ROS 1.2 command/survey contracts drift."""
+"""Fail CI when the frozen ROS 1.3 command/survey/color-map contracts drift."""
 
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -50,7 +50,7 @@ def main() -> None:
     cyclone_root = ET.parse(CYCLONEDDS_CONFIG).getroot()
     cyclone_ns = {"cdds": "https://cdds.io/config"}
 
-    require(topics["contract_version"] == "1.2.0", "ROS contract must be 1.2.0")
+    require(topics["contract_version"] == "1.3.0", "ROS contract must be 1.3.0")
     require(
         topics["contract_version"] == versions["ros_contract_version"],
         "versions.yaml ROS contract drift",
@@ -91,6 +91,18 @@ def main() -> None:
     require(
         topics["topics"]["map_3d"]["availability"] == "core_3d_mapping",
         "3D mapping must remain core",
+    )
+    require(
+        topics["topics"]["colorized_points"]
+        == {
+            "name": "/perception/lidar/colorized_points",
+            "type": "sensor_msgs/msg/PointCloud2",
+            "frame": "map",
+            "qos": "sensor_stream",
+            "availability": "core_minimum_front_camera_colorization",
+            "purpose": "colorized_3d_map_view_points_outside_camera_fov_may_remain_uncolored",
+        },
+        "minimum front-camera colorized point-cloud contract drift",
     )
 
     nav_publishers = topics["topics"]["cmd_vel_nav"]["producers"]
@@ -231,7 +243,7 @@ def main() -> None:
     )
 
     print(
-        "validated ROS contract 1.2.0 command/survey authority, global namespace and "
+        "validated ROS contract 1.3.0 command/survey/color-map authority, global namespace and "
         "Humble stale-source boundary; MQTT registry 1.1.0 / payload schema 1.0.0"
     )
 

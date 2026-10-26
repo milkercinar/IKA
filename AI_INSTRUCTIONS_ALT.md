@@ -4,4 +4,4 @@ Read [AGENTS.md](AGENTS.md) and [AI_CONTEXT.md](AI_CONTEXT.md) first. Then read 
 
 Open/update the workspace task loop, preserve user changes and validate proportionally. Do not alter Humble/Jammy/Fortress/CycloneDDS or canonical interfaces without an accepted ADR.
 
-Current core includes 3D mapping and bounded mine-aware survey. A detector indication is only `suspected_hazard`; no-indication/traversal never proves safe, cleared or mine-free. Physical detector hardware is absent/TBD, so use Fake/Gazebo/replay contracts until Oğuzhan explicitly changes the hardware state.
+Current core includes 3D mapping, minimum front-camera RGB colorization and bounded mine-aware survey. A detector indication is only `suspected_hazard`; no-indication/traversal never proves safe, cleared or mine-free. Physical detector and major sensors remain absent/TBD, so preserve Fake/Gazebo/replay parity while the reported-present chassis/drive/compute platform goes through controlled pre-integration.

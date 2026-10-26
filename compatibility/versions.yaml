@@ -1,10 +1,10 @@
 architecture_freeze: "0.1"
 status: frozen_unless_adr
 interfaces:
-  ros_contract_version: "1.2.0"
+  ros_contract_version: "1.3.0"
   mqtt_contract_version: "1.1.0"
   payload_schema_version: "1.0.0"
-  note: Additive mine-aware survey topics/actions/messages and MQTT registry entries; existing payload shapes remain 1.0.0.
+  note: ROS 1.3.0 promotes the existing colorized point-cloud topic to minimum front-camera core output; no new camera frames or MQTT payloads were added. MQTT registry and payload shapes remain unchanged.
 host:
   operating_system: ubuntu
   release: "24.04.4 LTS"

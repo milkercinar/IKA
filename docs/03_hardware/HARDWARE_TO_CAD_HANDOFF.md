@@ -1,10 +1,12 @@
 # Hardware to CAD Handoff
 
-Owner of mechanical output: Ahmet Bağcı, Mechanical Lead. Sümeyye and future mechanical members work under this area.
+Owner of mechanical output: Ahmet Bağcı, Mechanical Lead. Sümeyye Sultan Çetinkaya and future mechanical members work under this area.
 
 ## Input Package to Mechanical
 
-This is a future gated handoff; it has not happened. There is currently no physical hardware, accepted exact BOM or production-ready input package. After Oğuzhan explicitly activates the hardware phase and a BOM is frozen, Oğuzhan coordinates the revision containing exact selected parts. For every future physical component, the handoff includes approved datasheet, STEP/native CAD when legally available, mounting drawing, keep-out/cable/thermal constraints, antenna/FOV constraints and service needs. Ground-detector handoff additionally includes head/controller topology, required height/orientation, effective swath evidence, ground-following/breakaway needs, cable protection and service/calibration access. Electrical power/safety/EMI fields require Nisa Koyak's review.
+The partial physical platform permits an `as-is` handoff now for the reported-present chassis, motors/drivers, battery, Jetson, FlySky system and ESP32-class stock. Each occurrence records photo/nameplate evidence, measured envelope/mount, state and uncertainty; unverified identity is never silently treated as an accepted part. Major sensors and external electrical components remain parametric/TBD until selected/received evidence exists. Every exact component handoff includes datasheet, STEP/native CAD when available, mounting drawing, keep-out/cable/thermal constraints, antenna/FOV constraints and service needs.
+
+Nisa reviews the external keyed-control/contact/fuse/E-stop/charge-port/interlock envelope, connector access, sealing and cable routes. The LiDAR-camera handoff includes common datum, FOV/occlusion, cable retention and remove/reinstall repeatability. GNSS handoff includes two onboard antenna mast positions and measured baseline; receiver/heading role remains TBD. Communication gets a separate mast/feed-through. Ground-detector handoff includes head/controller topology, height/orientation, swath evidence, ground following/breakaway and service/calibration access.
 
 No canonical rover assembly is frozen from a product photo, approximate marketplace listing or AI-generated dimension.
 
@@ -17,6 +19,8 @@ No canonical rover assembly is frozen from a product photo, approximate marketpl
 - Chassis dimensions, track contact geometry, wheel/sprocket information and ground clearance.
 - Per-link mass, center of mass and inertia evidence where known.
 - Selected component mounts, fasteners, keep-out zones, cable routes, cooling and service access.
+- External service panel drawing for key switch, E-stop and protected charge port; contactor/fuse/power-distribution internal accessibility.
+- Rigid LiDAR-camera mast datums, two GNSS antenna mast positions/baseline, and separate communication mast/feed-through.
 - BOM revision link and a component-to-CAD occurrence table.
 - Drawing/production package and later `as-built` deviations.
 

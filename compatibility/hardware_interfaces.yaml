@@ -1,19 +1,20 @@
-version: "0.3"
-status: simulation_only_no_project_hardware
-inventory_date: "2026-10-09"
-physical_inventory: none_received_or_verified
-canonical_selection: none
-current_operating_mode: simulation_only
+version: "0.4"
+status: partial_physical_platform_reported_present_unverified
+inventory_date: "2026-10-25"
+physical_inventory: partial_reported_present_unverified
+canonical_selection: partial_existing_platform_pending_identification
+current_operating_mode: simulation_primary_physical_preintegration
 current_state_authority: docs/03_hardware/CURRENT_HARDWARE_STATE.md
 state_change_authority: oguzhan_explicit_confirmation_plus_canonical_document_update
 compute:
-  target_class: nvidia_jetson_family
-  target_class_meaning: future_requirement_only_not_selected_or_present
-  model: TBD
+  physical_state: reported_present_unverified
+  model: NVIDIA_Jetson_Orin_NX_16GB
+  carrier_board: TBD
   jetpack: TBD
 sensors:
   lidar: {count: 1, class: 4D_or_3D_pointcloud_lidar, model: TBD, transport: TBD}
-  camera_front: {count: 1, class: rgb_camera, model: TBD, transport: TBD}
+  camera_front: {count: 1_minimum, class: rgb_camera, model: TBD, transport: TBD, physical_state: not_present}
+  additional_rgb_cameras: {count: TBD, class: rgb_camera, current_contract_state: mechanical_mount_provision_only, ros_frames_and_topics: ADR_required_after_exact_count_and_role}
   ground_detector:
     count: 1_preferred_logical_head_physical_count_TBD
     class: ground_anomaly_or_metal_detector
@@ -25,29 +26,49 @@ sensors:
     health_self_test: TBD
     current_state: requirement_only_not_selected_or_present
   imu: {count: 1, model: TBD, transport: TBD}
-  gnss_rtk: {count: 1, model: TBD, transport: TBD}
-  encoders: {class: wheel_or_track_odometry, model: TBD, transport: TBD}
+  gnss_rtk: {receiver_count: TBD, onboard_antenna_mount_count: 2, model: TBD, transport: TBD, dual_antenna_heading_support: TBD, correction_path: TBD, physical_state: not_present}
+  encoders: {class: wheel_or_track_odometry, model: TBD, transport: TBD, physical_state: not_confirmed}
 vehicle:
+  chassis_state: reported_present_unverified
+  motor_state: reported_present_unverified
+  motor_driver_state: reported_present_unverified
   motor_driver_model: TBD
   command_protocol: TBD
   watchdog_ms: TBD
   velocity_limits: TBD
   required_command_freshness_interlock: fail_safe_stop_value_TBD
   required_lidar_freshness_interlock: fail_safe_stop_value_TBD
-  physical_motion_gate: blocked_until_both_interlocks_and_physical_estop_are_validated
+  manual_rc: {transmitter: FlySky_i6, receiver: TBD, physical_state: reported_present_unverified, autonomous_mux_and_override_policy: TBD}
+  physical_motion_gate: blocked_until_driver_identity_key_contactor_estop_fusing_and_interlocks_are_validated
 power:
-  battery: TBD
+  battery_state: reported_present_unverified
+  battery_model_and_ratings: TBD
+  key_switch: external_metal_keyed_operator_control_required_model_TBD
+  main_contactor: required_model_and_ratings_TBD
+  main_fuse: required_near_battery_rating_TBD
+  branch_fuses: required_coordinated_and_labeled_ratings_TBD
   regulated_rails: TBD
   estop: physical_motor_power_cut_required_design_TBD
+  external_charge_port: required_protected_polarized_model_TBD
+  charge_drive_interlock: required_propulsion_disabled_during_charge_design_TBD
+mechanical_interfaces:
+  lidar_camera_calibration_mast: rigid_repeatable_common_datum_required
+  gnss_antenna_masts: 2_onboard_mount_positions_baseline_and_roles_TBD
+  communication_mast_or_feedthrough: separate_from_gnss_and_high_current_routes_required
+  external_service_panel: key_switch_estop_charge_and_service_access_required
 rules:
   - Listed classes/counts describe the intended logical architecture, not selected, ordered or available inventory.
   - Candidate, selected, ordered, received and verified are distinct states.
   - Only received or verified means physically present.
-  - Until Oğuzhan explicitly confirms arrival and canonical files are updated, use Fake, Gazebo or recorded replay only.
+  - reported_present_unverified is physical-presence testimony, not exact identity, electrical approval or operational acceptance.
+  - Software remains simulation-primary; physical pre-integration uses controlled gates and does not bypass Fake/Gazebo parity.
   - Exact models are frozen only through config/hardware/bom.yaml and cross-discipline review.
   - Never guess pinouts, voltages, current limits, covariance or calibration.
   - Physical drivers adapt to the canonical ROS 2 interface.
   - ROS 2 Humble Collision Monitor ignores stale sensor input; rover_vehicle must independently block nonzero actuation when command or LiDAR freshness is invalid.
   - Power and safety selections require Nisa Koyak as the electrical/electronics owner.
+  - Key switch, contactor, E-stop and service disconnect are separate functions and must not be conflated.
+  - Charging requires charger/battery/BMS compatibility and a verified no-drive interlock.
+  - Additional camera frames or topics require exact need plus an accepted ADR; the v1 front-camera contract remains minimum core.
   - Ground-detector vendor/raw protocol stays behind an adapter; public normalized ROS contract is stable across Fake, Gazebo and future Physical modes.
   - A detector no-indication or rover traversal is never recorded as safe, cleared or mine-free land.

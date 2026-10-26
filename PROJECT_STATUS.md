@@ -1,10 +1,10 @@
 # Project Status
 
-Son güncelleme: 2026-10-16
+Son güncelleme: 2026-10-26
 
 ## Durum
 
-Architecture Freeze v0.1, ROS contract 1.2.0, MQTT registry 1.1.0 ve payload schema 1.0.0 dokümante edildi. Mine-aware bounded-area survey ve 3B mapping current core'a alındı. **Fiziksel rover/dedektör donanımı, canonical exact donanım seçimi, sipariş veya teslim kaydı yoktur; aktif çalışma modu `SIMULATION_ONLY`dır.** Oğuzhan donanımın geldiğini açıkça bildirip canonical hardware-state/BOM dosyalarını güncelleyene kadar bütün roller Fake/Gazebo/replay ile ilerler. Mimari belgelerdeki component kategorileri envanter değildir. Jammy/Humble/Fortress sim image build, önceki 10-package scaffold build, headless empty-world ve canonical ROS velocity publisher graph testleri geçti; yeni survey custom interfaces ve ground-detector frame Humble container'da build/test edildi, schema/repository/contract/workflow/hardware-state kontrolleri geçti. Canonical survey runtime, 3B mapper, physical detector/CAD/hardware testleri henüz çalıştırılmadı.
+Architecture Freeze v0.1, ROS contract 1.3.0, MQTT registry 1.1.0 ve payload schema 1.0.0 dokümante edildi. Mine-aware bounded-area survey, 3B mapping ve minimum front-camera RGB–LiDAR colorized point cloud current core'dur. **Paletli platform, monte motor/sürücüler, batarya, Jetson Orin NX 16 GB, FlySky i6 sistemi ve ESP32 sınıfı parçalar `reported_present_unverified`; major sensors/detector/network absent; mod `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`dır.** Exact identity/rating/working-state kabulü yoktur. Yazılım Fake/Gazebo parity ile ilerler; physical motion, electrical/vehicle safety acceptance geçene kadar blocked'dır. Jammy/Humble/Fortress image, scaffold, headless world, command graph ve contract kontrolleri daha önce geçti; canonical survey runtime, 3B/colorized mapper, physical detector/CAD/electrical/hardware acceptance henüz çalıştırılmadı.
 
 ## Frozen / Tamamlanan Tasarım
 
@@ -12,25 +12,27 @@ Architecture Freeze v0.1, ROS contract 1.2.0, MQTT registry 1.1.0 ve payload sch
 - Linux host standardı Ubuntu 24.04.4 LTS amd64; Humble runtime Jammy container olarak ayrıldı.
 - Tek rover digital twin ve Fake/Gazebo/Physical contract parity.
 - Rover içi ROS 2; dış sınır Gateway MQTT/API/WebSocket; video WebRTC/RTSP.
-- Canonical TF/topic contracts; ROS contract 1.2.0, MQTT registry 1.1.0 and independently versioned payload schema 1.0.0.
+- Canonical TF/topic contracts; ROS contract 1.3.0, MQTT registry 1.1.0 and independently versioned payload schema 1.0.0.
 - `/cmd_vel`, navigation status and vehicle status message types exact; MQTT QoS/retain/stale rules machine-readable.
 - Twelve executable JSON Schemas, thirteen valid examples and four negative contract cases validated.
 - Role-specific onboarding + `CONTRACT_USAGE.md` files and mandatory end-of-session memory loop.
-- Canonical person registry and separate per-person AI activity logs for Oğuzhan, İlker, Baran, Zeynep, Nisa, Ahmet, Sümeyye and Tuna; all AI tools must read/write the actual owner's newest-first history, and CI requires a personal log change in every PR.
+- Canonical person registry and separate per-person AI activity logs for Oğuzhan, İlker, Baran, Zeynep, Nisa, Ahmet, Sümeyye Sultan Çetinkaya and Tuna; all AI tools must read/write the actual owner's newest-first history, and CI requires a personal log change in every PR.
 - 2026-10-16 active role map: İlker + Baran jointly own AI/Perception; Zeynep solely owns Ground Station; Nisa owns Electrical/Electronics. Muhammed Ali is not a project member. Shared technical workspaces never merge personal AI histories.
 - Separate, ROS-independent Fake Rover provider architecture designed for no-change Gazebo/physical migration.
 - Per-person environment templates and fail-fast runtime tuple validation; no implicit default person/profile.
-- No-hardware baseline, exact BOM selection gates, Ahmet-owned CAD handoff and mechanical workspace.
-- `CURRENT_HARDWARE_STATE.md` authoritative gate: requirements/categories are not inventory; no hardware claim until Oğuzhan explicitly records arrival; current work is Fake/Gazebo/replay only.
+- Partial physical-platform baseline, exact identification/selection/verification gates, Ahmet-owned CAD handoff and mechanical workspace.
+- `CURRENT_HARDWARE_STATE.md` authoritative gate: owner-reported presence is not verification; target delivery dates are not receipt evidence; Fake/Gazebo remains the software baseline.
+- External operator/electrical requirements: keyed control, main contactor, coordinated main/branch fusing, independent physical E-stop, protected external charge port and propulsion-disable-while-charging interlock.
+- Physical interface requirements: rigid LiDAR-camera calibration mast, two GNSS/RTK antenna mast positions and separate communication mast/feed-through.
 - Mode-specific TF ownership, core 3D map, Nav2-facing 2D/2.5D products and raw 4D/3D point-cloud preservation.
 - Mine-aware survey terminology/policy: one logical detector head, normalized reading, suspected-hazard event, survey-state grid, keep-out/replan and no safe/cleared inference from no-indication/traversal.
 - `SurveyArea` ROS action plus MQTT survey command/status/anomaly/route schemas; Fake/Gazebo/future Physical parity.
 - Custom Humble launch enforcing Nav2 controller+behaviors/local-teleop -> mux -> smoother -> Collision Monitor -> final `/cmd_vel`; live graph confirms Collision Monitor is the only final publisher.
 - Python/rclpy Gateway v1 baseline with required local-map pose and WGS84 activation gate.
-- Tek LiDAR + IMU + GNSS + odometry + front RGB camera + requirement-only single logical ground detector current sensor seti; no physical model exists.
+- Tek LiDAR + IMU + GNSS + odometry + minimum front RGB camera + requirement-only single logical ground detector current sensor seti; physical sensor models do not yet exist in inventory.
 - macOS Ground Station ve Tailscale/Remote SSH entegrasyon yolu.
 - AI safety boundary ve dataset/experiment standardı.
-- RGB–LiDAR fusion optional advanced olarak ayrıldı.
+- Minimum front-camera RGB–LiDAR colorization core; ek kamera coverage ve semantic enrichment advanced/ADR-gated.
 - `ika-dev-sim` target image build; Humble package resolution; ten-package target colcon scaffold build; Fortress 6.18.0 headless empty-world smoke test.
 - Rover Core X11 display/socket path, simulation/control acceptance split and CI-enforced ROS command-authority contract.
 - Global absolute ROS-topic policy; developer isolation through registered ROS domain/Gazebo partition profiles. Humble stale-LiDAR fail-open behavior is explicit and physical motion is gated on future `rover_vehicle` command/LiDAR freshness interlocks.
@@ -43,11 +45,11 @@ Architecture Freeze v0.1, ROS contract 1.2.0, MQTT registry 1.1.0 ve payload sch
 1. Oğuzhan: mevcut R2/R3 digital twin akışına generic `ground_detector_link`, sentetik detector adapter ve core 3B mapping tasarımını eklemek; sonra coverage/keep-out/replan MVP'leri.
 2. İlker/Baran: görev sahibini ayrı belirleyerek normalized reading -> anomaly clustering için sentetik dataset/metric baseline; visual detection hattını paralel korumak.
 3. Zeynep: single `RoverTransport` + separate `rover_mock`; survey polygon/status/anomaly/route Fake senaryoları ve katmanlı UI.
-4. Nisa: unknown-input detector power/interface/EMI requirement matrix; exact değerler TBD.
-5. Ahmet/Sümeyye: yalnız generic parametric single-head mount concept (`not-for-fabrication`); canonical CAD accepted BOM'u bekler.
+4. Nisa: as-is battery/driver/Jetson/RC electrical identification; keyed control-contactor-fuse-E-stop-charge-interlock schematic and acceptance plan; exact values evidence-gated.
+5. Ahmet/Sümeyye Sultan Çetinkaya: existing tank as-is measurement/CAD, external service panel, LiDAR-camera mast, two GNSS mast positions, communication mast and parametric detector mount; absent hardware interfaces `TBD/not-for-fabrication`.
 6. Ortak: schema-valid broker-backed Fake Rover survey; ardından Gazebo 3B map + anomaly + replanning entegrasyonu.
 
-Her kişi başlamadan önce kendi `compatibility/env/<kisi>.env.example` dosyasını `.env` yapıp runtime profile validator'ını çalıştırır. Deneylerde hardware alanı şimdilik `none`, mode ise `Fake` veya `Gazebo` olarak yazılır.
+Her kişi başlamadan önce kendi `compatibility/env/<kisi>.env.example` dosyasını `.env` yapıp runtime profile validator'ını çalıştırır. Fake/Gazebo deneyleri ilgili mode ile; fiziksel çalışma ise exact `reported_present_unverified/verified` bileşen durumu ve acceptance evidence ile kaydedilir.
 
 ## Entegrasyon Milestone'u
 
@@ -56,15 +58,24 @@ Her 1–2 haftada canonical mine-aware survey senaryosu test edilir: UI local-ma
 ## Blockers / TBD
 
 - Mission payload/dimensions/speed/runtime/environment/budget and term dates.
-- All physical hardware selections: chassis, motors/encoders/drivers, battery/power/safety, compute, LiDAR, ground detector/head count/protocol, RGB camera, GNSS/RTK, IMU and network.
-- Power/E-stop architecture, exact electrical values and physical acceptance evidence; owner Nisa'dır fakat hardware inputs hâlâ TBD'dir.
+- Exact identities/ratings/acceptance for reported-present chassis, motors/drivers, battery, FlySky receiver and Jetson carrier/storage/cooling; encoder presence/protocol.
+- LiDAR, ground detector/head count/protocol, RGB camera count/models, GNSS/RTK receiver topology, IMU and field-network selections/receipt.
+- Key switch, contactor, fuses, E-stop, charge port/charger/BMS/interlock, wire/connectors and physical electrical acceptance evidence; owner Nisa, values TBD.
 - Jetson board image/JetPack/CUDA/TensorRT matrisi.
 - Exact point-cloud-to-scan projection, core 3D mapping stack, 2.5D traversability implementation and map-stream transport.
 - Detector effective swath/height/speed/soil/EMI response, normalization/calibration, mount geometry and survey policy thresholds.
 - WebRTC vs RTSP; SQLite vs PostgreSQL; MapLibre vs Leaflet.
 - Motor protocol/limits, network security/auth and broker deployment.
 - `rover_vehicle` command/LiDAR freshness interlock implementation and measured timeout/stop acceptance; physical motion remains blocked.
-- GitHub branch protection is active and API-verified (2026-10-09): `main` needs PR + green `validate`; `develop` needs green `validate`; default branch is `develop`. Baran's collaborator invitation is still pending; Nisa, Ahmet, Sümeyye and advisor GitHub access is TBD. Every member sets up once with `docs/04_software/TEAM_MACHINE_SETUP.md` and starts each session with the read-only `bash scripts/check_dev_setup.sh`.
-- Gerçek calibration ölçümleri.
+- GitHub branch protection is active and API-verified (2026-10-09): `main` needs PR + green `validate`; `develop` needs green `validate`; default branch is `develop`. Baran's collaborator invitation is still pending; Nisa, Ahmet, Sümeyye Sultan Çetinkaya and advisor GitHub access is TBD. Every member sets up once with `docs/04_software/TEAM_MACHINE_SETUP.md` and starts each session with the read-only `bash scripts/check_dev_setup.sh`.
+- LiDAR-camera mast extrinsics, two-GNSS baseline/role and all real calibration measurements.
 
 Bu değerler gelmeden model/driver/calibration sayıları uydurulmaz.
+
+## Paylaşılabilir Proje Teknik Dosyası
+
+[IKA_Proje_Teknik_Dosyasi.pdf](IKA_Proje_Teknik_Dosyasi.pdf) (v0.2, 26.10.2026), 25.10.2026 current hardware-state kanıtına dayanan tek dosyalık dış okuyucu özetidir. Özellikle Ahmet/Sümeyye'nin as-is ölçüm, CAD, modül montajı/imalat ve as-built teslimini; Nisa'nın güç, sigorta, kontaktör, E-stop, dış şarj, kablo/EMI ve fiziksel kabul kapılarını öne alır. ROS/Gateway/Ground/AI iletişim akışı da sistem bağlamı olarak yer alır. Belge seçilmiş veya teslim alınmış parça, elektriksel güvenlik kabulü veya fiziksel performans kanıtı değildir; canonical state/contract değiştiğinde yeniden üretilmelidir.
+
+## Haftalık Takvim Artefaktı
+
+Oğuzhan'ın 2026-10-25 isteğiyle [deadlines.pdf](deadlines.pdf) ayrı bir işaretlenebilir koordinasyon artefaktı olarak eklendi: 26 Ekim 2026 - 31 Ocak 2027, Otonom/AI/Ground/Elektrik/Mekanik sayfaları ve 12 ortak kesişme kapısı. Yazılım/simülasyon hedefi 31 Aralık 2026, fiziksel entegrasyon hedefi 31 Ocak 2027'dir. Büyük sensörlerin Aralık başında gelişi yalnız plan varsayımıdır; kabul edilmiş/teslim alınmış donanım olarak okunmaz. PDF kutuları iş/kanıt tamamlandıkça işaretlenir; teknik kaynak gerçekliği `CURRENT_HARDWARE_STATE.md`, workspace ve deney kayıtlarıdır. Bu artefakt MVP sırasını veya frozen contract'ı değiştirmez.

@@ -68,8 +68,8 @@ people:
     technical_workspaces: [workspaces/mechanical]
     onboarding: docs/01_team/ONBOARDING_MECHANICAL.md
   sumeyye:
-    display_name: Sümeyye
-    aliases: ["sümeyye", sumeyye]
+    display_name: Sümeyye Sultan Çetinkaya
+    aliases: ["sümeyye", sumeyye, "sümeyye sultan çetinkaya", "sumeyye sultan cetinkaya"]
     role: mechanical_team_member
     profile: people/sumeyye/PROFILE.md
     ai_worklog: people/sumeyye/AI_WORKLOG.md

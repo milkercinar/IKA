@@ -1,10 +1,11 @@
 # 03 - Hardware
 
-Bu bölüm fiziksel rover, gelecekteki donanım seçimi/BOM, güç mimarisi, CAD handoff ve mekanik entegrasyon notlarını tutar. 2026-10-09 itibarıyla ekipte projeye tahsis edilmiş fiziksel rover donanımı yoktur; canonical exact seçim de yoktur ve aktif çalışma modu `SIMULATION_ONLY`dır. Oğuzhan donanımın geldiğini açıkça bildirip canonical state'i güncelleyene kadar hiçbir AI parça seçilmiş, sipariş edilmiş, yolda, gelmiş veya doğrulanmış diyemez.
+Bu bölüm fiziksel rover, donanım kimliklendirme/BOM, güç mimarisi, CAD handoff ve mekanik entegrasyon notlarını tutar. 2026-10-25 itibarıyla kısmi platform `reported_present_unverified`, major sensors/detector/network absent ve mod `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`dır. Fiziksel varlık beyanı exact kimlik, rating veya kabul değildir; canonical state dışına çıkarım yapılmaz.
 
 Dosyalar:
 
 - [CURRENT_HARDWARE_STATE.md](CURRENT_HARDWARE_STATE.md): bugün gerçekten neyin var/yok olduğunun authoritative kaynağı; önce bunu oku.
+- [PHYSICAL_PLATFORM_INTEGRATION_ARCHITECTURE.md](PHYSICAL_PLATFORM_INTEGRATION_ARCHITECTURE.md): dış kontrol/şarj, kontaktör-sigorta, mastlar, paketleme ve ekip kesişimleri.
 - [inventory.md](inventory.md)
 - [missing_components.md](missing_components.md)
 - [HARDWARE_SELECTION_AND_BOM.md](HARDWARE_SELECTION_AND_BOM.md)

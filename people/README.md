@@ -2,7 +2,7 @@
 
 Bu klasör, teknik alan günlüklerinden ayrı olarak **hangi insan adına hangi AI işinin yapıldığını** kaydeder. Amaç, herhangi bir AI sohbetinin “İlker en son ne yaptı?”, “Zeynep için hangi işler tamamlandı?” veya “Oğuzhan’ın açık AI işi neydi?” sorularına dosyalardan doğrudan ve kanıtlı cevap verebilmesidir.
 
-Global current-state warning: 2026-10-09 itibarıyla proje donanımı yoktur ve çalışma modu `SIMULATION_ONLY`dır. Kişi geçmişindeki plan/rol ifadeleri donanımın seçildiği, sipariş edildiği veya geldiği anlamına gelmez. Her AI önce `docs/03_hardware/CURRENT_HARDWARE_STATE.md` dosyasını kontrol eder; Oğuzhan açıkça state değişikliği kaydetmeden fiziksel durum çıkarımı yapmaz.
+Global current-state warning: 2026-10-25 itibarıyla kısmi tank/drive/battery/compute/RC platformu `reported_present_unverified`, major sensors/detector/network absent ve mod simulation-primary physical pre-integration'dır. Kişi geçmişi veya target date selection/receipt/verification kanıtı değildir. Her AI önce `docs/03_hardware/CURRENT_HARDWARE_STATE.md` dosyasını okur.
 
 ## İki Hafıza Katmanı
 
@@ -42,7 +42,7 @@ AI önce `registry.yaml` ile kişiyi bulur, sonra o kişinin `AI_WORKLOG.md` dos
 | `zeynep_cakir` | Zeynep Çakır | [AI_WORKLOG.md](zeynep_cakir/AI_WORKLOG.md) |
 | `nisa_koyak` | Nisa Koyak | [AI_WORKLOG.md](nisa_koyak/AI_WORKLOG.md) |
 | `ahmet_bagci` | Ahmet Bağcı | [AI_WORKLOG.md](ahmet_bagci/AI_WORKLOG.md) |
-| `sumeyye` | Sümeyye; soyadı TBD | [AI_WORKLOG.md](sumeyye/AI_WORKLOG.md) |
+| `sumeyye` | Sümeyye Sultan Çetinkaya | [AI_WORKLOG.md](sumeyye/AI_WORKLOG.md) |
 | `tuna_cakar` | Tuna Çakar | [AI_WORKLOG.md](tuna_cakar/AI_WORKLOG.md) |
 | `_unassigned` | İnsan sahibi henüz bilinmeyen iş | [AI_WORKLOG.md](_unassigned/AI_WORKLOG.md) |
 

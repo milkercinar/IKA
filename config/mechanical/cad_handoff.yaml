@@ -1,9 +1,9 @@
 schema_version: "1.0"
-status: awaiting_hardware_selection
+status: as_is_survey_and_parametric_preintegration
 mechanical_lead: Ahmet Bağcı
 mechanical_team:
-  - Sümeyye
-bom_revision: TBD
+  - Sümeyye Sultan Çetinkaya
+bom_revision: partial_reported_present_unverified_2026-10-25
 cad_revision: TBD
 coordinate_convention: ROS_REP_103_X_forward_Y_left_Z_up
 source_cad:
@@ -21,3 +21,14 @@ mass_properties:
 as_built_revision: TBD
 handoff_owner: Ahmet Bağcı
 receiving_owner: Oğuzhan Elmas
+required_interfaces:
+  external_service_panel: [key_switch, emergency_stop, protected_charge_port]
+  internal_power_access: [main_contactor, main_fuse, branch_fuses, service_disconnect]
+  perception_mast: rigid_repeatable_lidar_plus_minimum_front_camera
+  gnss_antenna_masts: 2
+  communication_mast_or_feedthrough: separate_required
+  ground_detector_mount: parametric_until_exact_hardware
+rules:
+  - Reported-present components require measured/photo/nameplate evidence before CAD identity is accepted.
+  - Absent/TBD hardware uses parametric envelopes and remains not-for-fabrication.
+  - Mechanical provisions do not create ROS frames, topics or calibration values.

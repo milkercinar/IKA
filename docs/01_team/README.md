@@ -5,7 +5,8 @@
 - [ONBOARDING_AI_PERCEPTION.md](ONBOARDING_AI_PERCEPTION.md): İlker + Baran AI/Perception first work.
 - [ONBOARDING_ZEYNEP.md](ONBOARDING_ZEYNEP.md): Zeynep Ground Station; macOS/Remote-SSH path.
 - [ONBOARDING_ELECTRICAL_ELECTRONICS.md](ONBOARDING_ELECTRICAL_ELECTRONICS.md): Nisa Koyak electrical/electronics boundary, no-hardware gate and safety records.
-- [ONBOARDING_MECHANICAL.md](ONBOARDING_MECHANICAL.md): Ahmet Bağcı-led mechanical team, Sümeyye's team boundary and BOM/CAD/Gazebo handoff rules.
+- [ONBOARDING_MECHANICAL.md](ONBOARDING_MECHANICAL.md): Ahmet Bağcı-led mechanical team, Sümeyye Sultan Çetinkaya's boundary and BOM/CAD/Gazebo handoff rules.
+- [PHYSICAL_INTEGRATION_RESPONSIBILITY_MATRIX.md](PHYSICAL_INTEGRATION_RESPONSIBILITY_MATRIX.md): electrical/mechanical/software/AI/Ground crossings for the service panel and sensor/RF masts; no calendar.
 - [ONBOARDING_ADVISOR.md](ONBOARDING_ADVISOR.md): advisor review and decision-record rules.
 - [collaboration_and_progress_protocol.md](collaboration_and_progress_protocol.md): task/worklog protocol.
 - [../../people/README.md](../../people/README.md): kişi bazlı AI faaliyet hafızası, kimlik çözümleme ve zorunlu kayıt biçimi.

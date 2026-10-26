@@ -6,7 +6,7 @@
 
 - Status: OPEN
 - Gönderen: Oğuzhan / Rover Core architecture
-- Beklenen alıcı: İlker/Baran (named AI task owner), Zeynep, Nisa, Ahmet/Sümeyye
+- Beklenen alıcı: İlker/Baran (named AI task owner), Zeynep, Nisa, Ahmet/Sümeyye Sultan Çetinkaya
 - İstenen eylem veya karar: AI normalized-reading clustering spec; Ground Station Fake survey scenarios/UI; Electrical detector interface/EMI requirements; Mechanical generic single-head concept and later BOM-gated CAD.
 - İlgili dosya/interface: ROS 1.2 topics/messages/action; MQTT registry 1.1; `MINE_SURVEY_ROLE_PLAN.md`
 - Mevcut doğrulama: Contract/document skeleton only; no runtime or hardware test.

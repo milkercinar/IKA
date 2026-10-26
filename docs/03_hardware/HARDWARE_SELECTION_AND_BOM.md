@@ -1,8 +1,8 @@
 # Hardware Selection and BOM Standard
 
-Status: Future gated process; no physical project hardware or canonical exact selection exists as of 2026-10-09. Current work mode is simulation-only. Read [CURRENT_HARDWARE_STATE.md](CURRENT_HARDWARE_STATE.md) first.
+Status: Active partial-inventory process. A physical tank/drive/battery/Jetson/RC/ESP32 set is reported present but not exact-verified; advanced sensors and external power/mast parts remain requirement-only. Read [CURRENT_HARDWARE_STATE.md](CURRENT_HARDWARE_STATE.md) first.
 
-This document describes the process to use later when hardware selection/procurement becomes active. It is not evidence that Oğuzhan has already listed, selected, ordered or received components. Until Oğuzhan explicitly records a state change, the categories below remain future requirements and the team develops through Fake/Gazebo/replay.
+This process applies both to inherited/existing platform identification and future procurement. Existing physical possession does not waive datasheet, safety, CAD or acceptance gates. Target arrival dates are not order/receipt evidence; software continues through Fake/Gazebo/replay in parallel.
 
 ## Selection Gates
 
@@ -17,12 +17,13 @@ This document describes the process to use later when hardware selection/procure
 
 - Tracked chassis/track and suspension architecture.
 - Motors, gearboxes, encoders and motor drivers.
-- Battery, BMS, main isolation, physical E-stop, fusing and DC-DC conversion.
+- Battery, BMS, service isolation, external keyed control, main contactor, physical E-stop, main/branch fusing, external charge port/interlock and DC-DC conversion.
 - Embedded compute, storage and thermal solution.
 - One 4D/3D LiDAR.
-- IMU and GNSS/RTK receiver/antenna/correction path.
-- One front RGB camera and lens.
-- Network/field communication equipment.
+- IMU and GNSS/RTK receiver/correction path plus two onboard antenna mounts.
+- Minimum one front RGB camera and evidence for any additional cameras.
+- Network/field communication equipment plus separate mast/feed-through.
+- Rigid LiDAR-camera calibration mast and external service panel.
 - Enclosures, connectors, cable families and essential safety hardware.
 - Ground-detector head/controller, output access, effective swath/height, health/self-test, calibration/test evidence and integration accessories.
 
@@ -38,7 +39,7 @@ Unverified marketing claims are not specifications. Missing fields are `TBD`, no
 | --- | --- |
 | System mission, ROS, compute, sensor/control compatibility | Oğuzhan Elmas |
 | Packaging, mount, weight, structure and manufacturability | Ahmet Bağcı |
-| Mechanical execution and module integration support | Sümeyye under Ahmet's mechanical team |
+| Mechanical execution and module integration support | Sümeyye Sultan Çetinkaya under Ahmet's mechanical team |
 | Detection/segmentation and camera/Jetson workload | İlker + Baran |
 | Ground link/backend implications | Zeynep |
 | Power distribution, battery, protection, E-stop and wiring | Nisa Koyak |

@@ -1,6 +1,6 @@
 # Ahmet Bağcı Mechanical Team — Onboarding
 
-Lead: Ahmet Bağcı. Team member: Sümeyye. Future members are added by the project team and named in each task.
+Lead: Ahmet Bağcı. Team member: Sümeyye Sultan Çetinkaya. Future members are added by the project team and named in each task.
 
 ## Mandatory Read Order
 
@@ -8,11 +8,11 @@ Read `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `docs/03_hardware/CURREN
 
 ## Boundary and Sequence
 
-No physical project hardware or accepted exact BOM currently exists. Current project development is simulation-only. Oğuzhan has not completed a hardware list/selection for manufacture; architecture categories are not inventory. Ahmet waits until Oğuzhan explicitly changes the canonical hardware state and delivers a revisioned exact BOM/datasheet/CAD/keep-out package. Only then does Ahmet lead the manufacturable canonical rover assembly and production process. Before that gate, any mechanical concept must be labeled generic/non-canonical/not-for-fabrication. Sümeyye works under Ahmet on explicitly assigned tasks.
+The tracked chassis, mounted motors/drivers, battery, Jetson, FlySky i6 system and ESP32-class parts are owner-reported present but unverified. Ahmet may begin a revisioned `as-is` measurement/CAD baseline for these parts. Major sensors and external electrical components remain absent/TBD, so their envelopes/interfaces stay parametric and `not-for-fabrication` until evidence arrives. Sümeyye Sultan Çetinkaya works under Ahmet on explicitly assigned tasks.
 
-The following is a future sequence that begins only after BOM freeze; it is not current completed work:
+The controlled sequence is:
 
-1. Ahmet's team produces native CAD, STEP/drawings, mass-property evidence, mounts and production outputs.
+1. Ahmet's team surveys the existing tank, then produces native CAD, STEP/drawings, mass-property evidence, mounts and production outputs by revision.
 2. Oğuzhan imports reviewed exports into Xacro/URDF and Gazebo, and implements behavior plugins/adapters.
 3. Handoff failures return to the owning team; nobody silently fixes the other team's authoritative source.
 4. As-built measurements later update both CAD and the digital twin.
@@ -21,12 +21,14 @@ The following is a future sequence that begins only after BOM freeze; it is not 
 
 - Coordinate convention is REP-103: +X forward, +Y left, +Z up.
 - Mechanical proposes measured mount transforms but does not rename TF frames.
-- One LiDAR, one front RGB camera, IMU, GNSS/RTK and encoder/vehicle hardware are current scope.
+- One LiDAR, minimum front RGB camera, IMU, GNSS/RTK and encoder/vehicle hardware are current scope. The LiDAR and camera share a rigid/repeatable calibration mast with common datum, non-occluding FOV and protected cable routes.
+- Provide two onboard GNSS/RTK antenna mast positions with measurable baseline/open-sky view and a separate communication mast/feed-through. Receiver roles and extra ROS frames remain TBD.
+- Provide an external service panel for keyed switch, E-stop, protected charge port and service access; coordinate all clearances/sealing/labels with Nisa.
 - One logical ground-detector head is current core. Before accepted hardware, only a generic parametric `not-for-fabrication` mount concept is allowed; after handoff, design must address head height/orientation, ground following, swept-path coverage, cable protection, service and breakaway/impact behavior.
 - CAD appearance is not behavior simulation; every component also needs a Rover Core plugin/adapter/fault model.
 - Raw detailed mesh and simplified collision mesh are separate deliverables.
 - Every dimension/mass/inertia identifies datasheet, CAD-estimate, measured or simulation-only source.
-- Beach cleaner, robot arm, 360/top camera and Drone Dock are not in the current CAD baseline. Ground detector is current scope but exact fabrication geometry remains BOM-gated.
+- Beach cleaner, robot arm and Drone Dock are not in current CAD. Additional camera mounting provisions may be parametric, but no 360/top-camera count is frozen and no extra ROS frame follows automatically. Ground detector is current scope but exact fabrication geometry remains BOM-gated.
 
 ## Git Delivery
 

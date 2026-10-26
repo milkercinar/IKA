@@ -10,7 +10,7 @@ Amaç, herkesin kendi alanında hızlı ilerlemesini sağlarken ortak interface 
 | AI/perception çalışmaları | `workspaces/ai_perception/` | İlker + Baran; görev sahibi her işte yazılır |
 | Elektrik/elektronik çalışmaları | `workspaces/electrical_electronics/` | Nisa Koyak |
 | Ground Station, backend, IoT | `workspaces/ground_station/` | Zeynep |
-| Mekanik, CAD, mount, üretim ve as-built kaydı | `workspaces/mechanical/` | Ahmet Bağcı (Mechanical Lead); Sümeyye Ahmet'in ekibinde |
+| Mekanik, CAD, mount, üretim ve as-built kaydı | `workspaces/mechanical/` | Ahmet Bağcı (Mechanical Lead); Sümeyye Sultan Çetinkaya Ahmet'in ekibinde |
 | Akademik inceleme ve geri bildirim | Şimdilik ayrı workspace yok | Tuna Çakar Hoca |
 | Sahibi netleşmemiş işler | `workspaces/_unassigned/` | TBD |
 | Koordineli uçtan uca entegrasyon | `workspaces/_shared/` | Oturum için atanacak tek koordinatör |

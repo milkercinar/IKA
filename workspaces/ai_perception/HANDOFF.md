@@ -45,7 +45,7 @@
 - Beklenen alıcı: Baran Azabağaoğlu
 - Görev sahibi: Mustafa İlker Çınar (öneri), Baran Azabağaoğlu (onay)
 - İstenen eylem veya karar: `README.md` içindeki eşit iş bölümünü onaylamak veya değişiklik önermek: İlker görsel hat (`dataset_v0.1` -> `/perception/detections`), Baran zemin anomalisi hattı (`ground_anomaly_dataset_v0.1` -> `/perception/ground_anomalies`, B1-B6).
-- İlgili model/dataset/config/interface: `GROUND_ANOMALY_PIPELINE.md`, `DATASET_STANDARD.md`, ROS contract 1.2.0.
+- İlgili model/dataset/config/interface: `GROUND_ANOMALY_PIPELINE.md`, `DATASET_STANDARD.md`, current ROS contract 1.3.0 (ground-anomaly fields unchanged; front-camera colorization added separately).
 - Mevcut doğrulama: Yalnız planlama; Baran'ın kabulü yok. Baran'ın kişisel günlüğüne kayıt yazılmadı.
 - Kabul ölçütü: Baran kabulünü bu kayda veya kendi ilk B görevinin kayıtlarına yazar; `ACTIVE_TASK.md` Hat B sahibi doldurulur.
 - Sonraki adım: Baran oturum başında bu kaydı okur ve B1'i açar.

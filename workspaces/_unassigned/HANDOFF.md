@@ -12,7 +12,7 @@ Elektrik/elektronik için açık owner handoff'u kalmamıştır.
 - Atayan kişi/karar: Oğuzhan Elmas; 2026-10-16 takım kararı
 - Kabul eden kişi: Nisa Koyak
 - İlgili dosya/interface: `docs/03_hardware/power_architecture.md`, `docs/16_safety/battery_electrical_safety.md`, `config/hardware/bom.yaml`, `compatibility/hardware_interfaces.yaml`
-- Mevcut durum: Fiziksel donanım yok; yalnızca güvenlik ve seçim kapıları tanımlı
+- Mevcut durum: Bu 2026-10-16 kapanış kaydı tarihsel durumdur. Current state partial platform reported-present/unverified; exact electrical components/values and acceptance remain TBD.
 - Sonraki adım: Teknik işler `workspaces/electrical_electronics/` ve `people/nisa_koyak/AI_WORKLOG.md` altında yürütülür; exact review hardware evidence bekler.
 
 ## Kayıt Şablonu

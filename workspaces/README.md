@@ -12,11 +12,11 @@ Bu alan nihai ürün klasörlerinin yerine geçmez. Bölüm prototipleri ve kay�
 | [ai_perception](ai_perception/README.md) | AI/perception; ana sorumlular İlker + Baran |
 | [ground_station](ground_station/README.md) | Ground Station, backend, IoT ve uzak iletişim; tek sorumlu Zeynep |
 | [electrical_electronics](electrical_electronics/README.md) | Güç, elektrik güvenliği, E-stop, wiring ve elektronik entegrasyon; sorumlu Nisa Koyak |
-| [mechanical](mechanical/README.md) | Hardware packaging, canonical CAD, production/as-built handoff; Mechanical Lead Ahmet Bağcı, team member Sümeyye |
+| [mechanical](mechanical/README.md) | Hardware packaging, canonical CAD, production/as-built handoff; Mechanical Lead Ahmet Bağcı, team member Sümeyye Sultan Çetinkaya |
 | [_shared](_shared/README.md) | Planlı ortak entegrasyon; tek koordinatörle |
 | [_unassigned](_unassigned/README.md) | Henüz insan sorumlusu veya teknik bölümü belirlenmemiş işler |
 
-Tuna Çakar Hoca'nın advisor rolü proje dokümantasyonunda kayıtlıdır ve ayrı implementation workspace kullanmaz. Ahmet/Sümeyye için mekanik işin bağımsız teknik sınırı nedeniyle `workspaces/mechanical/` aktiftir.
+Tuna Çakar Hoca'nın advisor rolü proje dokümantasyonunda kayıtlıdır ve ayrı implementation workspace kullanmaz. Ahmet/Sümeyye Sultan Çetinkaya için mekanik işin bağımsız teknik sınırı nedeniyle `workspaces/mechanical/` aktiftir.
 
 ## Her Klasördeki Zorunlu Dosyalar
 

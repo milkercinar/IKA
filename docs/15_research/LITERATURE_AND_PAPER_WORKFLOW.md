@@ -20,5 +20,5 @@ Every table/figure links to experiment ID and immutable artifacts. Report negati
 
 ## Suggested Structure
 
-Introduction/problem; related work; system/method; experimental design; results; discussion/limitations; conclusion/future work. RGB–LiDAR fusion is an optional advanced study, not required to claim core rover success.
+Introduction/problem; related work; system/method; experimental design; results; discussion/limitations; conclusion/future work. Minimum front-camera RGB–LiDAR colorization is core; multi-camera coverage and semantic enrichment remain optional advanced studies.
 

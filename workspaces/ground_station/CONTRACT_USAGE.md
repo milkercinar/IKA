@@ -2,9 +2,11 @@
 
 ## Boundary
 
+Physical-provider authority: `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.
+
 Ground Station uses MQTT + HTTP/WebSocket only. It never imports ROS messages, discovers DDS participants or knows ROS node names.
 
-Current provider mode is `SIMULATION_ONLY`: Fake Rover and Gazebo Gateway. Physical is only a future adapter slot because no project hardware exists. Oğuzhan must explicitly update `docs/03_hardware/CURRENT_HARDWARE_STATE.md` before any physical-provider claim.
+Current provider mode is simulation-primary through Fake Rover/Gazebo Gateway. A partial platform is reported present but no accepted physical Gateway/sensor/network stack exists, so Physical remains an unavailable adapter slot until acceptance evidence is recorded.
 
 ## Commands
 
@@ -28,7 +30,7 @@ Current provider mode is `SIMULATION_ONLY`: Fake Rover and Gazebo Gateway. Physi
 
 Pose v1 requires continuous `local_map` state. WGS84 is reserved/disabled until GNSS quality and georeference policy are accepted; UI/backend models keep coordinate systems explicit and separate.
 
-Survey polygons are local `map` only. UI keeps 3D/elevation, traversability, survey evidence, suspected hazards and candidate route as distinct layers. `scanned_no_indication` is never safe/cleared; route classification remains `candidate_hazard_avoiding_route_not_safety_certification`. Point clouds/video are not MQTT payloads.
+Survey polygons are local `map` only. UI keeps colorized 3D/elevation, 2D local/WGS84, traversability, survey evidence, suspected hazards and candidate route as distinct layers. `scanned_no_indication` is never safe/cleared; route classification remains `candidate_hazard_avoiding_route_not_safety_certification`. Point clouds/video are not MQTT payloads. Charge/key/contactor state is displayed only when validated through existing telemetry status, never inferred.
 
 ## Adapter Rule
 

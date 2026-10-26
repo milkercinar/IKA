@@ -2,7 +2,9 @@
 
 ## Current Operating Gate
 
-Current mode is `SIMULATION_ONLY`; no selected/ordered/received/verified project hardware exists. All current sensors, vehicle dynamics, limits and transforms are simulation placeholders unless explicitly sourced otherwise. A future requirement list is not inventory. Hardware adapters and physical claims remain inactive until Oğuzhan updates `docs/03_hardware/CURRENT_HARDWARE_STATE.md` and exact evidence.
+Authority: `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.
+
+Current mode is `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`. A partial chassis/drive/battery/compute/RC platform is `reported_present_unverified`; major sensors/detector/network remain absent. Software contracts stay Fake/Gazebo-first. Physical adapters/limits/transforms become active only with exact evidence and safety acceptance.
 
 ## Registries to Load
 
@@ -18,6 +20,7 @@ Current mode is `SIMULATION_ONLY`; no selected/ordered/received/verified project
 | sensor adapter | vendor/plugin data | canonical `/sensors/*` topics and sensor frames |
 | localization | IMU, GNSS, wheel odometry, LiDAR as selected | `/localization/pose`, `/localization/odometry`; local EKF owns `odom -> base_link` |
 | mapping | `/sensors/lidar/points`, `/sensors/lidar/scan`, localization | core `/mapping/points`; Nav products `/mapping/map` + `/mapping/traversability`; mode-selected owner of `map -> odom` |
+| colorization | front image/info, LiDAR points, calibrated TF/time | core `/perception/lidar/colorized_points`; out-of-FOV points may remain uncolored |
 | detector adapter | vendor/plugin data | `/sensors/ground_detector/reading`, `/sensors/ground_detector/status`; vendor raw protocol remains private |
 | survey orchestration | local-map polygon, mapping, detector/anomaly evidence | `SurveyArea`, `/mapping/survey_state`, `/mission/survey_status` |
 | hazard-aware planner | anomalies, traversability, survey state | `/mapping/hazard_zones`, `/navigation/survey_route`, Nav2 keep-out/replan |
@@ -35,7 +38,7 @@ Fake/Gazebo/physical source selection occurs below these logical interfaces. No 
 
 Check exact type, frame, QoS, one TF publisher, timestamp, `use_sim_time` in Gazebo, identity tuple and Gateway schema. Start Humble navigation through the project safe launch, not upstream `navigation_launch.py`; runtime acceptance must observe only `collision_monitor` on final `/cmd_vel`. Run schema test whenever Gateway payloads change.
 
-Canonical ROS topics are global absolute. Do not add a launch namespace; personal isolation uses the registered domain/partition tuple. Humble Collision Monitor ignores stale observation sources, so `rover_vehicle` must independently refuse nonzero private actuation on stale final command or stale `/sensors/lidar/scan`. Physical motion is blocked until this gate and the physical E-stop are accepted.
+Canonical ROS topics are global absolute. Do not add a launch namespace; personal isolation uses the registered domain/partition tuple. Humble Collision Monitor ignores stale observation sources, so `rover_vehicle` must independently refuse nonzero private actuation on stale final command or stale `/sensors/lidar/scan`. Physical motion is blocked until this gate, keyed-control/contactor/fusing/charge interlock and physical E-stop are accepted. Power/charge diagnostics reuse `/vehicle/status` and `/vehicle/battery`; two GNSS mounts and extra camera provisions do not create unapproved frames/topics.
 
 For hardware/digital-twin tasks also check accepted BOM, Ahmet CAD handoff revision, Xacro/simulation revision and evidence source for mass/inertia/sensor parameters. Generic simulation values remain `simulation-only`.
 

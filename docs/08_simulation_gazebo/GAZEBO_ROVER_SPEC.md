@@ -4,7 +4,7 @@ Status: Architecture Freeze v0.1.
 
 There is one digital twin: the `rover_description` Xacro consumed by `rover_simulation` and physical bringup. No personal rover forks become authoritative.
 
-There is currently no physical hardware or selected BOM. The one shared rover used now is an L1 **simulation-only integration model** with generic placeholders from the single sandbox registry; it is canonical for software interfaces/tests but not a canonical mechanical/fabrication twin. In the future, after Oğuzhan records exact hardware and Ahmet supplies reviewed CAD, that same shared model is revised toward the mechanical twin. Fidelity levels and hardware correlation follow [DIGITAL_TWIN_FIDELITY_PLAN.md](DIGITAL_TWIN_FIDELITY_PLAN.md).
+A partial chassis/drive/compute platform is owner-reported present but unverified; no accepted full BOM or sensor correlation exists. The shared rover remains an L1 **simulation integration model** with generic sandbox values, canonical for interfaces/tests but not yet the fabrication twin. As Oğuzhan records evidence and Ahmet supplies reviewed CAD, the same model advances toward L2/L4 without creating personal forks.
 
 ## Platform
 
@@ -15,11 +15,11 @@ ROS 2 Humble on Jammy, Gazebo Fortress, CycloneDDS and ros_gz bridge. Use `use_s
 - Tracked base with `base_link` and rigid `left_track`/`right_track` links (stadium-shaped collision). Locomotion uses Gazebo Fortress `TrackedVehicle` + `TrackController` (track surface velocity); no wheeled/skid-steer approximation (ADR 2026-10-09). Generic sandbox dimensions are simulation-only.
 - One 4D/3D LiDAR -> `lidar_link`.
 - IMU -> `imu_link`.
-- GNSS -> `gnss_link`.
+- GNSS -> canonical `gnss_link`; two physical antenna mast positions are represented mechanically only after measured handoff, without inventing extra frames.
 - Wheel/track odometry/encoders.
-- One front RGB camera -> `camera_front_link` and optical frame.
+- Minimum one front RGB camera -> `camera_front_link` and optical frame, on a rigid common LiDAR-camera mast; core visible-point colorization output.
 - One generic simulation-only ground detector -> `ground_detector_link`; exact physical head geometry/count/response TBD.
-- No surround/360/top camera in current model.
+- No frozen surround/360/top-camera contract; extra physical provisions do not become model frames until ADR.
 
 Mass, inertia, track geometry, friction, sensor rates/noise/FOV/resolution, ground-detector response/swath/height and physical sensor transforms are TBD until selected, supplied by CAD/datasheet and later measured. Simulation assumptions must identify whether their source is placeholder, datasheet, CAD estimate or measurement.
 

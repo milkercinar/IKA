@@ -6,7 +6,7 @@
 
 - Status: OPEN_OPTIONAL_PRE_BOM_CONCEPT
 - Gönderen: Shared mine-aware architecture
-- Beklenen alıcı: Ahmet Bağcı; Sümeyye only when explicitly assigned
+- Beklenen alıcı: Ahmet Bağcı; Sümeyye Sultan Çetinkaya only when explicitly assigned
 - İstenen çıktı: Parametric envelope/mount study for head height/orientation, ground following, swept path, cable protection, service and breakaway.
 - Gerekli giriş: Logical `ground_detector_link`; all physical dimensions remain TBD.
 - Mevcut durum: No detector/BOM; concept must be labeled `generic/non-canonical/not-for-fabrication`.

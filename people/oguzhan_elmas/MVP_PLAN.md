@@ -1,8 +1,8 @@
 # Oğuzhan Elmas — MVP Planı
 
 Current MVP: R2
-Son güncelleme: 2026-10-16
-Çalışma modu: `SIMULATION_ONLY` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
+Son güncelleme: 2026-10-25
+Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
 Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edilebilir MVP'lere bölünmüş halidir. Hangi AI (AI araçları) açılırsa açılsın **nerede kalındığını ve sıradaki işi buradan okur.** Ayrıntılı geçmiş [AI_WORKLOG.md](AI_WORKLOG.md) içindedir; bu dosya ileriye dönük plandır.
 
@@ -33,15 +33,15 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R14 | Synthetic anomaly + hazard keep-out/replan | TODO | R3, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
 | R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | TODO | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
-| R9 | Gateway ROS tarafı v1.2 | TODO | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
+| R9 | Gateway ROS tarafı v1.3 | TODO | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
 | R10 | Ground Station ile survey uçtan uca sim entegrasyonu | TODO | R9 | UI polygon -> 3D map/coverage/anomaly/replan/route/status görünür |
 | R11 | Visual + ground-anomaly perception bağlantısı | TODO | R9 | camera detections and detector anomaly evidence -> MQTT -> UI |
 | R12 | Hata senaryoları ve `sim-v0.1` sürümü | TODO | R10, R11 | detector/localization/network faults + safe partial/fail; `develop` → `main` terfisi |
-| H1 | Donanım fazı: gereksinimler ve aday listesi | GATED | Oğuzhan'ın açık kararı | Yalnız Oğuzhan donanım fazını açınca başlar |
+| H1 | Fiziksel pre-integration: as-is evidence ve eksik donanım seçimi | IN_PROGRESS | Oğuzhan'ın açık fiziksel durum bildirimi | Present/unverified inventory, electrical/service interfaces, CAD/mast handoff and absent-hardware gates |
 | K1 | Ekip GitHub erişimi | IN_PROGRESS | — | Baran daveti kabul; Nisa/Ahmet/Sümeyye/Tuna collaborator durumu kayıtlı |
 | K2 | Ekibe ilk görevlerin dağıtılması | TODO | K1 | Zeynep Ground Station; İlker–Baran AI/Perception; Nisa Electrical görevleri kayıtlı |
-| K3 | Dönem tarihlerinin roadmap'e işlenmesi | TODO | — | Ara/final tarihleri `roadmap.md`'de; MVP'lere hedef hafta |
-| K4 | İki haftalık entegrasyon ritmi | TODO | R9, K2 | İlk ortak test tarihi ve koordinatör `_shared` kaydında |
+| K3 | Takvim yönetimi sınırı | DONE | — | İstisna: root `deadlines.pdf` işaretlenebilir koordinasyon takvimidir; bu MVP planı teknik sıra ve bağımlılık tutar |
+| K4 | Entegrasyon koordinasyonu | TODO | R9, K2 | Tarihsiz kabul kriteri ve koordinatör kaydı; takvim dış sistemde |
 | K5 | Elektrik/elektronik sorumlusu | DONE | — | Nisa Koyak atandı; `_unassigned/HANDOFF.md` kapatıldı ve electrical workspace açıldı |
 
 ## Rover Core MVP'leri
@@ -49,7 +49,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### R0 — Platform, sözleşmeler ve güvenli komut zinciri temeli
 
 - Durum: DONE
-- Özet: Architecture Freeze v0.1; Ubuntu 24.04 host + Jammy/Humble/Fortress `ika-dev-sim` image; ROS contract 1.2.0 / MQTT registry 1.1.0 / payload 1.0.0; safe command chain, mine-aware survey contracts, GitHub flow, person logs and hardware-state gates.
+- Özet: Architecture Freeze v0.1; Ubuntu 24.04 host + Jammy/Humble/Fortress `ika-dev-sim` image; ROS contract 1.3.0 / MQTT registry 1.1.0 / payload 1.0.0; safe command chain, mine-aware survey, core colorized 3B output, Git flow, person logs and hardware-state gates.
 - Kanıt: `workspaces/rover_core/WORKLOG.md`, `workspaces/_shared/WORKLOG.md`, commit `7a1c16a` ve öncesi.
 
 ### R1 — Rover tanımı (Xacro + TF)
@@ -78,7 +78,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] Tek rover entity; adı profilden (`ROVER_ID`) geliyor.
   - [ ] Domainde tam bir `/clock` yayıncısı var ve ilerliyor.
   - [ ] Gazebo GUI senin ekranında açılıyor (X11/GPU ilk gerçek test).
-- Son oturum: 2026-10-16 — Kullanıcı onayıyla proje planına core 3B mapping ve mine-aware bounded survey eklendi; R2 implementation başlatılmadı. Sonraki tek adım canonical Fortress world + rover spawn + ilerleyen tek `/clock` kabulünü uygulamak.
+- Son oturum: 2026-10-26 — Paylaşılabilir `IKA_Proje_Teknik_Dosyasi.pdf` mekanik/elektrik entegrasyon ağırlıklı hazırlandı ve görsel/yapısal doğrulandı. Bu koordinasyon/belgeleme işi R2 implementation'ı başlatmadı; R2 hâlâ NEXT. Sonraki tek R2 adımı canonical Fortress world + rover spawn + ilerleyen tek `/clock` kabulünü uygulamak.
 
 ### R3 — Simüle sensörler ve bridge
 
@@ -217,12 +217,13 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] `GIT_WORKFLOW.md` terfi kontrol listesinin tamamı geçiyor; `main`'e `sim-v0.1` olarak alındı.
 - Son oturum: —
 
-### H1 — Donanım fazı: gereksinimler ve aday listesi
+### H1 — Fiziksel pre-integration: as-is evidence ve eksik donanım seçimi
 
-- Durum: GATED
-- Kapı: Yalnız Oğuzhan "donanım fazını açıyorum" dediğinde başlar ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md), [HARDWARE_SELECTION_AND_BOM.md](../../docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md)). O zamana kadar hiçbir AI aday parça seçimi yapmaz veya yapılmış gibi yazmaz.
-- Mine-aware additions: exact ground-detector model/head count/controller/protocol, effective swath/height, health/self-test, Nisa EMI/electrical review and Ahmet mount envelope are mandatory evidence fields.
-- Son oturum: —
+- Durum: IN_PROGRESS
+- Kapı/sınır: Oğuzhan partial physical platformu bildirdi. `reported_present_unverified` items için as-is photo/nameplate/measurement/bench evidence toplanabilir; major absent hardware and exact electrical parts still require explicit selection evidence. Physical autonomous motion blocked.
+- Yapılacaklar: existing chassis/motor/driver/battery/Jetson/RC/ESP32 inventory; Nisa keyed control-contactor-fuse-E-stop-charge-interlock design; Ahmet/Sümeyye Sultan Çetinkaya external panel, LiDAR-camera, two-GNSS and communication mast parametric/as-is CAD; Oğuzhan BOM/URDF/Gazebo correlation.
+- Mine-aware additions: exact detector model/head count/controller/protocol, effective swath/height, health/self-test, EMI review and mount envelope are mandatory.
+- Son oturum: 2026-10-25 — State and cross-team architecture documented; no component identity/electrical/CAD/bench acceptance performed.
 
 ## Kaptan / Koordinasyon (kod dışı)
 
@@ -245,19 +246,18 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] Ahmet/Sümeyye: generic `not-for-fabrication` single-head mount concept yapılıp yapılmayacağı atanmış.
 - Son oturum: —
 
-### K3 — Dönem tarihlerinin roadmap'e işlenmesi
+### K3 — Takvim yönetimi sınırı
 
-- Durum: TODO
+- Durum: DONE
 - Yapılacaklar:
-  - [ ] Ara ve final teslim tarihleri resmi kaynaktan alındı.
-  - [ ] `docs/13_roadmap/roadmap.md`'ye işlendi; R MVP'lerine hedef hafta verildi.
-- Son oturum: —
+  - [x] Deadline/takvim bu repository dışında yönetilecek; repo yalnız teknik sıra, bağımlılık ve kabul kriteri tutar.
+- Son oturum: 2026-10-25 — Kullanıcı kararı kaydedildi; bu görevde tarih/hafta planı eklenmedi.
 
 ### K4 — İki haftalık entegrasyon ritmi
 
 - Durum: TODO
 - Yapılacaklar:
-  - [ ] İlk ortak entegrasyon testi tarihi ve koordinatörü `_shared/ACTIVE_TASK.md`'de.
+  - [ ] Ortak entegrasyon kabul kapsamı ve koordinatörü `_shared/ACTIVE_TASK.md`'de; tarih dış takvimde.
 - Son oturum: —
 
 ### K5 — Elektrik/elektronik sorumlusu
@@ -265,4 +265,4 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Durum: DONE
 - Yapılacaklar:
   - [x] Nisa Koyak atandı; `_unassigned/HANDOFF.md` kapatıldı ve `workspaces/electrical_electronics/` açıldı.
-- Son oturum: 2026-10-16 — Rol/onboarding/workspace hazır; exact hardware/electrical values hâlâ TBD ve `SIMULATION_ONLY`.
+- Son oturum: 2026-10-25 — Rol hazır; partial platform reported-present/unverified, exact electrical/service components ve acceptance hâlâ TBD.

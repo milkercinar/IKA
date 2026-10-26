@@ -1,5 +1,45 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-26 - Mekanik/elektrik ağırlıklı paylaşılabilir proje teknik dosyası
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `PROJECT-MASTER-PDF-016`
+- Yapılanlar: Root `IKA_Proje_Teknik_Dosyasi.pdf` 23 sayfalık tek paylaşılabilir dosya olarak hazırlandı. Kullanıcı geri bildirimi üzerine software-first anlatım yerine 25.10.2026 kısmi fiziksel envanterin as-is ölçümü, Ahmet/Sümeyye mekanik CAD/imalat/modül teslimi, Nisa elektrik güç-koruma-E-stop-kontaktör-dış şarj/kablo/EMI ve sıralı fiziksel kabul kapıları öne alındı. Beklenen LiDAR/kamera/GNSS/dedektör/ağ parçaları ve key/contactor/fuse/port bileşenleri mevcut/seçilmiş gibi gösterilmedi. Görev akışı, ROS/Gateway/MQTT ve Fake/Gazebo/Physical parity bağlam için korundu. `.gitattributes` ile PDF'ler Git diff/check bakımından binary işaretlendi.
+- Kararlar/contract: Yeni ADR veya ROS/MQTT/TF/schema değişikliği yok. Donanım modeli, rating, pinout, kablo/sigorta değeri ve kalibrasyon bilinmeyen olarak bırakıldı. Şüpheli zemin belirtisi `suspected_hazard`dır; no-indication safe/cleared değildir. Fiziksel ROS sürüşü Nisa ve `rover_vehicle` güvenlik kabulünü bekler.
+- Doğrulama: PDF 23 A4 sayfa; `pdftoppm` ile tüm sayfalar PNG'ye render edildi, 23 sayfalık contact sheet ve mekanik/elektrik sayfaları görsel incelendi. `pypdf` ile 23 sayfanın metni ve kritik bölüm/rol/tarih/contract terimleri kontrol edildi, replacement glyph 0; `pdfplumber` ile sayfa dışı karakter 0. Schema 13 valid + 4 expected-invalid; repository 30 JSON/22 YAML/11 XML ve 238 local link/221 active Markdown; ROS 1.3.0, team/person/hardware validatorları ve `git diff --check` geçti.
+- Çalıştırılmayanlar: ROS/Gazebo build/runtime, CAD/imalat, devre hesabı veya montajı, batarya enerjilendirme/şarj, E-stop, sensör kalibrasyonu, Jetson benchmark ve fiziksel/saha kabulü. PDF dokümantasyondur.
+- Git teslimi: `feature/shared-project-master-pdf` implementation commit `7410efb`, `origin/develop`a fast-forward aktarıldı. Feature/develop Actions `40270772727`/`40270821363` başarılı. Bu kapanış kaydı takip commit'iyle aynı iki branch'e gönderilir; `main` release-only bırakılır.
+- Handoff: Bu PDF dış okuyucuya ve ekip rollerine genel anlatım sağlar; teknik uygulamada canonical `CURRENT_HARDWARE_STATE.md`, BOM, accepted ADR ve interface docs üstün kaynaktır. Ahmet ve Nisa ancak gerçek-owner task/kanıtla implementation/kabul kaydeder.
+- Sonraki adım: Oğuzhan R2 canonical rover spawn/clock; fiziksel ekipler as-is kanıt ve exact parça incelemesini ayrı görevle açar.
+
+## 2026-10-25 - Alan bazlı ve kesişen haftalık deadline PDF'si
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `DEADLINES-PDF-015`
+- Yapılanlar: Root `deadlines.pdf` için 26 Ekim 2026 - 31 Ocak 2027 haftalık, doldurulabilir ve yazdırılabilir kontrol listesi oluşturuldu. Otonom, AI, Ground, Elektrik ve Mekanik için 14'er haftada 2'şer görev; ayrıca bütün alanların kesiştiği 12 ortak kabul kapısı var. Yazılım/simülasyon 31 Aralık, fiziksel entegrasyon 31 Ocak hedefi ayrı tutuldu. Aralık başındaki büyük sensör beklentisi teslim kanıtı sayılmadı ve Fake/Gazebo yedek akışı eklendi.
+- Güvenlik ve contract: Mevcut ROS/MQTT/TF/ADR değişmedi. Dedektör sinyali suspected hazard olarak, sinyal yokluğu ise hiçbir zaman cleared/safe diye yorumlanmaz. Fiziksel otonom hareket elektrik/vehicle safety kabulüne koşulludur; testler inert ve kontrollü olmalıdır.
+- Rol kesişimi: Ortak kapılar G01-G12; CAD/sensör/kalibrasyon, electrical acceptance, Gateway/parity, AI renkli 3B, survey/route ve Ground UI handoff'ları aynı haftalara eşlendi. Görev ataması ve plan gerçek uygulama/kişi kabul kanıtı değildir.
+- Doğrulama: PDF 11 sayfa, 152 başlangıçta boş interaktif checkbox ve 152 form widget; bütün sayfalar PNG'ye render edildi, kapak/rol örnekleri görsel incelendi. Schema/repository/ROS/team/person/hardware validatorları, beş runtime profili, Compose base+override ve diff check geçti.
+- Çalıştırılmayanlar: ROS/Gazebo runtime, fiziksel donanım envanter/kabul/enerjileme ve saha testi; PDF yalnız plan artefaktıdır.
+- Git teslimi: `feature/shared-deadlines-checklist` implementation commit `54681e9`, `origin/develop`a fast-forward aktarıldı. Feature/develop Actions `40226548310`/`40226596425` başarılı. Bu kapanış kaydı takip commit'iyle aynı iki branch'e gönderilir; `main` değişmedi.
+- Sonraki adım: Her alan planı kendi gerçek-owner göreviyle uygular, kanıt oluşunca PDF kutusunu işaretler; R2 sıradaki Rover Core implementation işidir.
+
+## 2026-10-25 - Partial physical platform, serviceable power and mast architecture
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `PHYSICAL-PLATFORM-ARCH-014`
+- Yapılanlar: Canonical state no-hardware'dan simulation-primary physical pre-integration'a geçirildi. Tank/drive/battery/Jetson/FlySky/ESP32 items `reported_present_unverified`, major sensors/detector/network absent olarak kaydedildi. External keyed control, main contactor, coordinated main/branch fusing, independent E-stop, external charge port/no-drive interlock; rigid LiDAR-camera mast, two GNSS antenna masts, separate communication mast/feed-through ve as-is/parametric CAD handoff tanımlandı.
+- Rol kesişimi: Oğuzhan evidence/ROS/adapters/calibration/digital twin; Nisa electrical design/acceptance; Ahmet + Sümeyye Sultan Çetinkaya CAD/fabrication/as-built; İlker+Baran camera/colorization requirements; Zeynep provider-independent 2D/3D presentation. Bu görev hiçbir role teknik implementation atfetmez.
+- Contract etkisi: ROS `1.3.0`; existing `/perception/lidar/colorized_points` minimum front-camera core output oldu. Extra camera/GNSS physical provision frames/topics yaratmaz. MQTT registry `1.1.0` ve payload `1.0.0` değişmedi.
+- Takvim sınırı: Repository'ye deadline/hafta planı eklenmedi; yalnız teknik sıra, bağımlılık, kabul ve handoff tutulur.
+- Doğrulama: 13 valid + 4 negative schema; 30 JSON/22 YAML/11 XML ve 236 local links/221 active Markdown; ROS/team/person/hardware validators; five runtime profiles; base/override Compose with explicit integration env; shell syntax; 12 Python source syntax; diff check. Final rerun and Git delivery recorded at closure.
+- Çalıştırılmayanlar: ROS/Gazebo runtime/build, UI/broker, Jetson benchmark, CAD, schematic/calculation, energization, charge, E-stop, calibration, bench/field tests.
+- Sonuç: Implementation/integration commit `97128b4` feature branch and `origin/develop`; both GitHub Actions checks passed (`40225394677`, `40225440410`). `main` unchanged.
+- Sonraki adım: Final validators, feature commit/push/CI, integration to `origin/develop`; then Oğuzhan R2 and separately owned H1 evidence tasks.
+
 ## 2026-10-16 - Mine-aware bounded survey and core 3D mapping architecture
 
 - İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu

@@ -1,10 +1,10 @@
-# RGB–LiDAR Fusion — Optional Advanced Extension
+# RGB–LiDAR Fusion — Core Minimum and Advanced Extensions
 
-Status: stretch goal after all core objectives.
+Status: minimum front-camera colorized point cloud is core; multi-camera coverage and semantic enrichment are advanced.
 
 ## Scope
 
-One front RGB camera and one 4D/3D LiDAR. The system does not require 360° coverage. Points outside the camera frustum or occluded may remain uncolored.
+The frozen minimum uses one front RGB camera and one 4D/3D LiDAR. The rigid common mast must preserve measurable/repeatable intrinsics/extrinsics. The system does not require 360° coverage. Points outside the camera frustum or occluded may remain uncolored. Physical provisions for extra cameras do not add ROS frames/topics without ADR.
 
 ## Pipeline
 
@@ -14,8 +14,8 @@ One front RGB camera and one 4D/3D LiDAR. The system does not require 360° cove
 4. Transform LiDAR XYZ into camera frame.
 5. Project valid visible points onto image pixels.
 6. Sample RGB and attach it to point fields.
-7. Publish `/perception/lidar/colorized_points`; optionally visualize in Ground Station.
-8. Consider semantic enrichment only after geometric/color correctness.
+7. Publish core `/perception/lidar/colorized_points`; expose it to the Ground Station through a non-MQTT 3D transport selected later.
+8. Consider semantic enrichment or extra camera coverage only after geometric/color correctness.
 
 ## Files
 
@@ -30,5 +30,5 @@ ROS `message_filters` ApproximateTime may be evaluated; hardware sync may be pre
 
 ## Evaluation
 
-Use `EXP_FUSION_###`: reprojection error, timing offset, visible-point coverage, occlusion/color consistency and repeatability. This feature must not delay core navigation/perception/Ground Station delivery.
+Use `EXP_FUSION_###`: reprojection error, timing offset, visible-point coverage, occlusion/color consistency and remove/reinstall repeatability. The minimum output is core, but advanced semantic/multi-camera work must not delay navigation/survey/Ground Station acceptance.
 

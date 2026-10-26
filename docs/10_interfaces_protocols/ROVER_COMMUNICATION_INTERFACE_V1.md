@@ -2,7 +2,7 @@
 
 Status: **Canonical single source of truth — frozen unless ADR changes it.**
 
-ROS contract version: `1.2.0`
+ROS contract version: `1.3.0`
 
 MQTT registry version: `1.1.0`; individual JSON payload schema version: `1.0.0`
 
@@ -53,9 +53,9 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | `/perception/detections` | `vision_msgs/msg/Detection2DArray` | perception -> Gateway | front-camera detections |
 | `/perception/ground_anomalies` | `rover_interfaces/msg/GroundAnomalyArray` | evidence clustering -> autonomy/Gateway | `map`-localized suspected indications, not confirmed mines |
 | `/perception/scene_report` | custom, optional | advanced intelligence -> Gateway | add only by ADR |
-| `/perception/lidar/colorized_points` | `sensor_msgs/msg/PointCloud2` | optional fusion -> view | advanced, not core |
+| `/perception/lidar/colorized_points` | `sensor_msgs/msg/PointCloud2` | front-camera/LiDAR fusion -> 3D view/storage | frame `map`; core minimum; visible points colorized, out-of-FOV points may remain uncolored |
 
-Core mapping publishes 3D `/mapping/points`. SLAM Toolbox 2D `/mapping/map` remains the incremental/Nav2 baseline while `/mapping/traversability` carries the 2.5D-derived navigation product. Exact 3D SLAM implementation is TBD but absence of a 3D result fails the final core mission acceptance.
+Core mapping publishes 3D `/mapping/points` plus front-camera `/perception/lidar/colorized_points`. SLAM Toolbox 2D `/mapping/map` remains the incremental/Nav2 baseline while `/mapping/traversability` carries the 2.5D-derived navigation product. Exact 3D SLAM implementation and non-MQTT 3D Ground Station transport are TBD, but absence of the 3D/colorized minimum fails final core acceptance. Extra cameras do not exist in the contract until ADR.
 
 Survey states are exactly `unknown`, `scanned_no_indication`, `suspected_hazard`, `degraded_scan`, `authority_confirmed_clear`, `authority_confirmed_hazard`. Rover software may assign only the first four. No-indication or rover traversal never implies safe/cleared/mine-free ground.
 
