@@ -6,7 +6,7 @@
 
 Status: ACTIVE
 
-- Son güncelleme: 2026-10-21
+- Son güncelleme: 2026-10-26
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
 - Görev kimliği: AI-BASELINE-001 (MVP I2)
@@ -14,9 +14,9 @@ Status: ACTIVE
 - Amaç: `dataset_v0.1` test split'inde pretrained detection baseline'ları (`EXP_AI_001` torchvision referansı, `EXP_AI_002` YOLOX-S / RF-DETR-N), ardından seçilen modelle fine-tune.
 - Ortak bileşen: `docker/Dockerfile.ai` (bu görev sahipleniyor: `pycocotools` eklendi; ileride YOLOX/RF-DETR bağımlılıkları). `ai/eval/`, `ai/experiments/`.
 - Planlanan dosyalar: `docker/Dockerfile.ai`, `docs/04_software/DOCKER_AND_DEVCONTAINER.md`, `ai/eval/*` (incl. `requirements-exp-ai-002.lock.txt`), `ai/experiments/EXP_AI_00*/`, AI workspace kayıtları, `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`.
-- Mevcut kontrol noktası: Fine-tune modeli RF-DETR-N (İlker kararı ekibe bıraktı). Eğitim ortamı `~/ika_data/pyenv/exp_ai_003` + RF-DETR düzeni hazır; 1 epoch deneme bellek/hız ölçümü sonrası durduruldu (bilgisayar kapanıyor).
+- Mevcut kontrol noktası: I2 tamamlandı. `EXP_AI_003` RF-DETR-N fine-tune test AP 0.391 < zero-shot 0.404; mevcut görsel model zero-shot RF-DETR-N. Teslim `develop`a PR ile.
 - Son doğrulama: 2026-10-21 yeni `ika-dev-ai` (`sha256:78d93752f309…`): numpy 1.26.4, cv2 4.5.4, torch 2.14.1+cu130 CUDA, cv_bridge, vision_msgs, onnx/onnxruntime 1.23.2, pycocotools 2.0.11; `EXP_AI_001` iki koşuda byte-identical tespitler.
-- Sonraki adım: Bilgisayar açıkken `EXP_AI_003` 10 epoch fine-tune başlatmak (~2-2.5 saat; komut İlker MVP planı I2 'Son oturum'). Eğitim paketleri ekip imajına eklenmiyor (dağıtım ONNX + mevcut onnxruntime).
+- Sonraki adım: PR merge; ardından I3 ONNX export (`EXP_AI_004`) yeni görev olarak açılır. MVP plan revizyonu (renklendirme) İlker onayı bekliyor.
 - Çakışma kontrolü: 2026-10-21'de diğer `ACTIVE_TASK.md` kayıtları tarandı; `docker/Dockerfile.ai` başka aktif görevde sahiplenilmemiş.
 
 Önceki görevler: `AI-DATASET-001` (MVP I1) DONE, PR #4 ile `origin/develop`a `3357ad8`. `AI-ENV-001` DONE, PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.

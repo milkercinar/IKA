@@ -1,0 +1,32 @@
+{
+  "experiment": "EXP_AI_003",
+  "run": "nano_e10_b4x4",
+  "started_utc": "2026-10-26T13:31:39+00:00",
+  "dataset_version": "dataset_v0.1",
+  "variant": "nano",
+  "train_kwargs": {
+    "dataset_dir": "/data/ika/datasets/dataset_v0.1/processed/rfdetr_coco",
+    "output_dir": "/data/ika/experiments/EXP_AI_003/nano_e10_b4x4",
+    "epochs": 10,
+    "batch_size": 4,
+    "grad_accum_steps": 4,
+    "lr": 0.0001,
+    "lr_encoder": 0.00015,
+    "num_workers": 2,
+    "seed": 20261021
+  },
+  "versions": {
+    "python": "3.10.12",
+    "torch": "2.14.1+cu130",
+    "rfdetr": "1.11.2"
+  },
+  "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "git": {
+    "commit": "5329d35b9edc61ebd2c2148dc0c1a9f44a79ccda",
+    "branch": "feature/ai-i2-finetune",
+    "dirty": false
+  },
+  "hardware": "none",
+  "finished_utc": "2026-10-26T14:42:50+00:00",
+  "peak_vram_mb": 2697.2
+}
