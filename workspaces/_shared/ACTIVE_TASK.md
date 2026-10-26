@@ -1,16 +1,15 @@
 # Aktif Görev - Ortak Entegrasyon
 
-Status: DONE
+Status: COMPLETED
 
-- Son güncelleme: 2026-10-25
+- Son güncelleme: 2026-10-26
 - İnsan sorumlu: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas
-- Görev kimliği: `DEADLINES-PDF-015`
-- Amaç: 26 Ekim 2026 - 31 Ocak 2027 dönemine ait, her rol alanı ayrı ve alanlar arası teslim haftaları eşleşen işaretlenebilir `deadlines.pdf` oluşturmak.
-- Ortak bileşen: Takvim artefaktı ve ortak entegrasyon kapıları; frozen ROS/MQTT/TF sözleşmeleri değişmez.
-- Planlanan dosyalar: root `deadlines.pdf`, shared teknik kayıtlar ve Oğuzhan kişisel AI günlüğü.
-- Mevcut kontrol noktası: 11 sayfalık alan bazlı PDF üretildi; 14 hafta, 5 rol alanı ve 12 ortak kapı içerir. R2 implementation yapılmadı.
-- Son doğrulama: PDF 11 sayfa, 152 boş interaktif checkbox/form alanı ve 152 widget; 11 sayfa render edildi, seçili sayfalar görsel incelendi. Statik validatorlar, beş runtime profili, Compose base+override ve diff check geçti; implementation commit `54681e9` feature/develop CI `40226548310`/`40226596425` başarılı.
-- Sonraki adım: Ayrı gerçek sahipli R2 ve alan görevleri kendi workspace'lerinde açılır; bu PDF görevleri yapılmış saymaz.
-- Engel: Resmi okul teslim tarihi ve büyük donanımın gerçek teslim kanıtı TBD; takvim hedef varsayımları PDF'de açık yazılır.
-- Çakışma kontrolü: AI-BASELINE-001 AI workspace'te aktiftir; bu görev onun dosyalarını değiştirmez. Rover Core R2 sıradadır, uygulamasına dokunulmaz.
+- Görev kimliği: `PROJECT-MASTER-PDF-016`
+- Amaç: Dışarıdan bir okuyucunun İKA'nın hedefini, güncel fiziksel envanterini, planlanan donanımını, sistem/veri/iletişim mimarisini, güvenlik sınırını, ekip görevlerini ve entegrasyon yolunu tek dosyadan anlayacağı ayrıntılı, paylaşılabilir teknik PDF oluşturmak.
+- Ortak bileşen: Proje tanıtım/sistem teknik dosyası; mevcut frozen ROS/MQTT/TF/ADR değişmez.
+- Planlanan dosyalar: root `IKA_Proje_Teknik_Dosyasi.pdf`, `PROJECT_STATUS.md`, shared kayıtlar ve Oğuzhan kişisel AI günlüğü.
+- Sonuç: Root `IKA_Proje_Teknik_Dosyasi.pdf` v0.2, 23 sayfa; mekanik/elektrik çalışma paketi öncelikli olacak biçimde hazırlandı. Bütün sayfalar render edilip toplu ve fiziksel bölüm sayfaları görsel incelendi; A4/text/glyph/taşma kontrolleri geçti. Bu belge donanım veya fiziksel kabul kanıtı değildir.
+- Sonraki adım: Oğuzhan'ın mevcut Rover Core MVP R2 Gazebo dünyası/spawn/`/clock` kabulünü ayrı görevde uygulaması; Ahmet/Nisa'nın gerçek-owner fiziksel görevleri kanıt oluştuğunda açması.
+- Engel/TBD: Büyük sensör/dedektör/ağ exact modelleri ve fiili teslimatı, kabul edilmiş elektrik/CAD/kalibrasyon ve resmi okul takvimi yok. PDF bunları açıkça koşullu göstermelidir.
+- Çakışma kontrolü: `AI-BASELINE-001` İlker AI workspace'inde ACTIVE. Rover Core R2 NEXT. Bu görev o teknik uygulamaları veya onların kayıtlarını değiştirmez.

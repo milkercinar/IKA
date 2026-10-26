@@ -1,6 +1,6 @@
 # Project Status
 
-Son güncelleme: 2026-10-25
+Son güncelleme: 2026-10-26
 
 ## Durum
 
@@ -71,6 +71,10 @@ Her 1–2 haftada canonical mine-aware survey senaryosu test edilir: UI local-ma
 - LiDAR-camera mast extrinsics, two-GNSS baseline/role and all real calibration measurements.
 
 Bu değerler gelmeden model/driver/calibration sayıları uydurulmaz.
+
+## Paylaşılabilir Proje Teknik Dosyası
+
+[IKA_Proje_Teknik_Dosyasi.pdf](IKA_Proje_Teknik_Dosyasi.pdf) (v0.2, 26.10.2026), 25.10.2026 current hardware-state kanıtına dayanan tek dosyalık dış okuyucu özetidir. Özellikle Ahmet/Sümeyye'nin as-is ölçüm, CAD, modül montajı/imalat ve as-built teslimini; Nisa'nın güç, sigorta, kontaktör, E-stop, dış şarj, kablo/EMI ve fiziksel kabul kapılarını öne alır. ROS/Gateway/Ground/AI iletişim akışı da sistem bağlamı olarak yer alır. Belge seçilmiş veya teslim alınmış parça, elektriksel güvenlik kabulü veya fiziksel performans kanıtı değildir; canonical state/contract değiştiğinde yeniden üretilmelidir.
 
 ## Haftalık Takvim Artefaktı
 

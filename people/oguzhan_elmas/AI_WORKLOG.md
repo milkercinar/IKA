@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-26 — PROJECT-MASTER-PDF-016 — Mekanik/elektrik ağırlıklı proje teknik dosyası
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas; Oğuzhan'ın açık tek PDF isteği ve mekanik/elektrik ağırlığı geri bildirimiyle
+- Kişinin bu görevdeki rolü: captain / teknik belgenin insan sahibi ve ekipler arası koordinatör; PDF üretimi AI tarafından yapıldı
+- İstek ve kapsam: Proje klasörüne dışarıdan birinin tek başına okuyup mevcut tankı, planlanan donanımı, mekanik/elektrik işleri, roverın işleyiş ve haberleşmesini anlayacağı ayrıntılı PDF oluşturmak; software-only ağırlığını azaltıp fiziksel tasarım/kabulü öne çıkarmak.
+- Başlangıç durumu: `deadlines.pdf` vardı; proje teknik dosyası önce software-first taslaktı. Current hardware state 25.10.2026'da kısmi fiziksel envanter `reported_present_unverified`; büyük sensörler ve external power parçaları requirement/TBD, fiziksel güvenlik kabulü yok.
+- Ayrıntılı yapılanlar: Canonical hardware, CAD handoff, physical architecture, safety, interface, role ve status dosyalarından 26.10.2026 tarihli 23 sayfalık `IKA_Proje_Teknik_Dosyasi.pdf` oluşturuldu. Kapak ve ilk teknik bölümler mekanik/elektrik ağırlığına geçirildi: as-is ölçüm tablosu, şasi/servis, modül bazlı üretim dosyası, LiDAR-kamera/GNSS/link/dedektör mastları, CAD-as-built-Xacro ilişkisi, Nisa güç zinciri, kontaktör/E-stop/ana+kol sigortaları, dış şarj/interlock, harness/EMI, arıza senaryoları ve fiziksel test kapıları. Yazılım, Ground ve ROS/MQTT sözleşmesi fiziksel sistemin veri akışını anlatmak için korundu; exact parça/rating/calibration uydurulmadı.
+- Değiştirilen/oluşturulan dosyalar: Root `IKA_Proje_Teknik_Dosyasi.pdf` ve `.gitattributes` (PDF binary işaretleme); `PROJECT_STATUS.md`; `workspaces/_shared/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`; `people/oguzhan_elmas/{AI_WORKLOG,MVP_PLAN}.md`. Üretim betiği geçici `/tmp/ika_project_master_pdf.py` içindedir, repo'ya eklenmedi.
+- Kararlar ve contract etkisi: Yeni ADR, interface veya version değişikliği yok; ROS 1.3.0, MQTT registry 1.1.0, payload 1.0.0, Humble/Jammy/Fortress/CycloneDDS ve Fake/Gazebo/Physical parity aynıdır. Mevcut tankın doğrulanmamış statüsü ve fiziksel hareket kilidi aynen korundu.
+- Doğrulama: PDF 23 A4 sayfa; tüm sayfalar PNG'ye render edilip contact sheet ve fiziksel bölüm sayfaları incelendi. `pypdf` ile bölüm/rol/tarih/contract metinleri ve bozuk glyph olmadığı; `pdfplumber` ile sayfa dışına çıkan karakter bulunmadığı görüldü. Schema 13 valid + 4 expected-invalid; repository 30 JSON/22 YAML/11 XML ve 238 local link/221 active Markdown; ROS 1.3.0, team/person/hardware validatorları ve `git diff --check` geçti.
+- Çalıştırılmayanlar: ROS/Gazebo runtime, Jetson, mekanik CAD/imalat, elektrik şema hesabı veya enerji verme, şarj/E-stop, sensör kalibrasyonu ve fiziksel/saha kabulü; PDF bu işlerin yapıldığını ileri sürmez.
+- Git teslimi: `feature/shared-project-master-pdf`; commit/CI/`origin/develop` durumu kapanışta eklenir. `main` değişmez.
+- Handoff ve bağımlılıklar: Ahmet/Sümeyye CAD/üretim; Nisa elektrik; Oğuzhan ROS/dijital ikiz; İlker/Baran AI; Zeynep Ground kendi kanıt kayıtlarıyla uygular. PDF dış okuyucu özetidir; canonical state/contract belgelerini supersede etmez.
+- Açık riskler ve TBD: Exact mevcut parça kimlikleri/çalışırlık, LiDAR/kamera/GNSS/dedektör/radio satın alma/teslimi, electrical rating/harness, CAD/as-built, sensor calibration, resmi okul takvimi ve fiziksel kabul kanıtı yoktur.
+- Sonraki adım: Oğuzhan mevcut MVP R2 Fortress world + rover spawn + tek ilerleyen `/clock` testini ayrı taskta uygular; fiziksel ekipler as-is kanıt görevlerini açar.
+
 ## 2026-10-25 — DEADLINES-PDF-015 — Alan bazlı haftalık deadline kontrol listesi
 
 - Kayıt durumu: COMPLETED

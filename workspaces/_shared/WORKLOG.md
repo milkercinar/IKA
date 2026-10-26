@@ -1,5 +1,18 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-26 - Mekanik/elektrik ağırlıklı paylaşılabilir proje teknik dosyası
+
+- İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu
+- Çalışan: Oğuzhan Elmas
+- Görev: `PROJECT-MASTER-PDF-016`
+- Yapılanlar: Root `IKA_Proje_Teknik_Dosyasi.pdf` 23 sayfalık tek paylaşılabilir dosya olarak hazırlandı. Kullanıcı geri bildirimi üzerine software-first anlatım yerine 25.10.2026 kısmi fiziksel envanterin as-is ölçümü, Ahmet/Sümeyye mekanik CAD/imalat/modül teslimi, Nisa elektrik güç-koruma-E-stop-kontaktör-dış şarj/kablo/EMI ve sıralı fiziksel kabul kapıları öne alındı. Beklenen LiDAR/kamera/GNSS/dedektör/ağ parçaları ve key/contactor/fuse/port bileşenleri mevcut/seçilmiş gibi gösterilmedi. Görev akışı, ROS/Gateway/MQTT ve Fake/Gazebo/Physical parity bağlam için korundu. `.gitattributes` ile PDF'ler Git diff/check bakımından binary işaretlendi.
+- Kararlar/contract: Yeni ADR veya ROS/MQTT/TF/schema değişikliği yok. Donanım modeli, rating, pinout, kablo/sigorta değeri ve kalibrasyon bilinmeyen olarak bırakıldı. Şüpheli zemin belirtisi `suspected_hazard`dır; no-indication safe/cleared değildir. Fiziksel ROS sürüşü Nisa ve `rover_vehicle` güvenlik kabulünü bekler.
+- Doğrulama: PDF 23 A4 sayfa; `pdftoppm` ile tüm sayfalar PNG'ye render edildi, 23 sayfalık contact sheet ve mekanik/elektrik sayfaları görsel incelendi. `pypdf` ile 23 sayfanın metni ve kritik bölüm/rol/tarih/contract terimleri kontrol edildi, replacement glyph 0; `pdfplumber` ile sayfa dışı karakter 0. Schema 13 valid + 4 expected-invalid; repository 30 JSON/22 YAML/11 XML ve 238 local link/221 active Markdown; ROS 1.3.0, team/person/hardware validatorları ve `git diff --check` geçti.
+- Çalıştırılmayanlar: ROS/Gazebo build/runtime, CAD/imalat, devre hesabı veya montajı, batarya enerjilendirme/şarj, E-stop, sensör kalibrasyonu, Jetson benchmark ve fiziksel/saha kabulü. PDF dokümantasyondur.
+- Git teslimi: `feature/shared-project-master-pdf`; implementation ve `origin/develop` entegrasyonu kapanışta kaydedilir. `main` release-only bırakılır.
+- Handoff: Bu PDF dış okuyucuya ve ekip rollerine genel anlatım sağlar; teknik uygulamada canonical `CURRENT_HARDWARE_STATE.md`, BOM, accepted ADR ve interface docs üstün kaynaktır. Ahmet ve Nisa ancak gerçek-owner task/kanıtla implementation/kabul kaydeder.
+- Sonraki adım: Oğuzhan R2 canonical rover spawn/clock; fiziksel ekipler as-is kanıt ve exact parça incelemesini ayrı görevle açar.
+
 ## 2026-10-25 - Alan bazlı ve kesişen haftalık deadline PDF'si
 
 - İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu

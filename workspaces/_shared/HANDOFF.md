@@ -2,6 +2,18 @@
 
 ## Açık Entegrasyon Teslimleri
 
+### 2026-10-26 - Paylaşılabilir proje teknik dosyası -> ekip ve dış okuyucu
+
+- Status: OPEN
+- Kaynak alan: Shared coordination / `PROJECT-MASTER-PDF-016`
+- Hedef alan: Oğuzhan (Rover Core), Ahmet + Sümeyye Sultan Çetinkaya (Mekanik), Nisa (Elektrik), İlker + Baran (AI), Zeynep (Ground), danışman ve dış okuyucu
+- Koordinatör: Oğuzhan Elmas
+- Interface/sürüm: Architecture Freeze v0.1; ROS `1.3.0`; MQTT registry `1.1.0`; payload `1.0.0` (değişmedi)
+- Teslim edilen çıktı: Root `IKA_Proje_Teknik_Dosyasi.pdf` v0.2; 25.10.2026 envanteri, öncelikli mekanik/elektrik tasarım-kabul zinciri ve yazılım/iletişim bağlamını tek dosyada açıklar.
+- Doğrulama: PDF 23 A4 sayfa; tüm sayfalar render/görsel ve metin/taşma açısından doğrulandı. Fiziksel test veya donanım kabulü değildir.
+- Kabul ölçütü: Her rol gerçek-owner görevini canonical kaynak ve revizyonla açar; PDF'deki requirement/TBD satırlarını seçilmiş/teslim edilmiş/kabul edilmiş donanım diye sunmaz. Değişen state/contract sonrası PDF güncellenir.
+- Sonraki adım: Oğuzhan R2'yi sürdürür; Ahmet/Nisa as-is/electrical evidence için ayrı çalışma kayıtlarını açar.
+
 ### 2026-10-25 - Haftalık deadline kontrol listesi -> alan sahipleri
 
 - Status: OPEN
