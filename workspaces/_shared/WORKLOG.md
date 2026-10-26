@@ -1,5 +1,17 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-10-26 - Zeynep PR #2'nin güncel develop'a entegrasyon incelemesi
+
+- İnsan sorumlu: Oğuzhan Elmas; Ground ürün sahibi Zeynep Çakır
+- Çalışan: Oğuzhan Elmas review/entegrasyon. Orijinal `GS-FAKE-001` Fake Rover kodunu Zeynep/Oğuzhan Elmas yazdı; commit sahipliği korunur.
+- Görev: `GS-PR2-INTEGRATION-017`
+- Yapılanlar: Conflicting PR #2 commitleri yeni shared feature branch'te tarihle birlikte korundu. Ground STATUS çatışması çözülüp 16 Ekim survey WORKLOG'u geri getirildi. `ground_station/backend/` ve `ground_station/frontend/` iskeletleri, rol/API/repository/contract kullanım rehberi ve per-Python-app committed `uv.lock` kararı eklendi. Fake Rover v0.1'in bilinmeyen topic guard'ı ve beş davranış testi eklendi.
+- Sınır: ROS/MQTT/TF/JSON sözleşmesi değişmedi; v0.1 yalnız 3 komut + 5 çıkış. Canonical survey/anomaly/route, backend/UI ve Fake->Gazebo parity açık handoff'tur.
+- Doğrulama: `uv lock --check`, kilitli Ubuntu CPython 3.10.21 ile 9/9 pytest ve iki CLI smoke; schema/repository/ROS/team/person/hardware validatorları. İlk pytest host Jazzy plugin sızıntısıyla başarısız, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` ile izole tekrar yeşil.
+- Çalıştırılmayanlar: Canlı broker/Mac, backend/UI/WebSocket, Gazebo/Physical veya full survey testi.
+- Git teslimi: Feature review/CI ve origin/develop entegrasyonu bu görev kapanışında kaydedilir; main release-only.
+- Sonraki adım: Zeynep güncel develop'tan backend tek RoverTransport ve ayrı survey Fake acceptance görevlerini açar.
+
 ## 2026-10-26 - Mekanik/elektrik ağırlıklı paylaşılabilir proje teknik dosyası
 
 - İnsan sorumlu: Oğuzhan Elmas / proje koordinasyonu

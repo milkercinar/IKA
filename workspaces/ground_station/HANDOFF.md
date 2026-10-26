@@ -2,6 +2,17 @@
 
 ## Açık Teslimler
 
+### 2026-10-26 - Backend konumu ve Fake v0.1 -> Zeynep
+
+- Status: OPEN_WAITING_ZEYNEP_TASK
+- Gönderen: Oğuzhan/Oğuzhan Elmas PR #2 inceleme ve ortak klasör kararı (`GS-PR2-INTEGRATION-017`)
+- Beklenen alıcı: Zeynep Çakır ve sonraki AI sohbeti
+- İstenen eylem veya karar: FastAPI/backend uygulamasını `ground_station/backend/`, React/equivalent UI'ı `ground_station/frontend/` altında ayrı feature görevleriyle başlat. Tek `RoverTransport` MQTT client kullan; `ros2_ws/src/rover_mock/standalone/` ayrı provider olarak kalır. Her runnable Python app kendi `pyproject.toml` + committed `uv.lock` dosyasını taşır.
+- İlgili API/topic/schema: `docs/07_ground_station/GROUND_STATION_API.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `compatibility/mqtt_contract.yaml`, `interfaces/schemas/`
+- Mevcut doğrulama: Fake Rover v0.1 locked Python 3.10'daki 9 unit/contract testi geçti. Backend/frontend/Gazebo/survey provider parity henüz çalışmadı.
+- Kabul ölçütü: Backend Fake -> Gazebo provider geçişinde route/domain/schema kodunu değiştirmez; komut ve state akışı broker-backed testle; local-map/WGS84 ayrımı ve stale/dedupe/retained kuralları testle korunur. Survey/anomaly/route senaryoları ayrıca tamamlanır.
+- Sonraki adım: Zeynep kendi `feature/ground-station-*` dalını güncel `origin/develop`tan açıp gerçek implementasyon ve personal worklog kaydını yapar.
+
 ### 2026-10-16 - Fake/Gazebo mine-aware survey UI
 
 - Status: OPEN_WAITING_ZEYNEP_TASK

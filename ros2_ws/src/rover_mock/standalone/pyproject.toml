@@ -1,0 +1,22 @@
+[project]
+name = "rover-mock-gateway"
+version = "0.1.0"
+description = "Standalone Fake Rover for Ground Station development (MQTT, no ROS)"
+requires-python = ">=3.10"
+dependencies = [
+    "paho-mqtt>=2.1,<3",
+    "jsonschema>=4.18,<5",
+    "rfc3339-validator>=0.1.4",
+    "PyYAML>=6.0",
+]
+
+[project.scripts]
+rover-mock = "rover_mock_gateway.fake_rover:main"
+rover-mock-send = "rover_mock_gateway.send_command:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

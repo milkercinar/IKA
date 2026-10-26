@@ -6,6 +6,8 @@ Physical-provider authority: `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.
 
 Ground Station uses MQTT + HTTP/WebSocket only. It never imports ROS messages, discovers DDS participants or knows ROS node names.
 
+Product code lives in `ground_station/backend/` (FastAPI/domain, one `RoverTransport`, MQTT and WebSocket) and `ground_station/frontend/` (React/equivalent UI). This workspace records tasks only. The separate Fake Rover process stays in `ros2_ws/src/rover_mock/standalone/`. `uv.lock` is committed next to that provider's `pyproject.toml`; backend gets its own lock when it becomes a Python app. `.venv`, `.env` and secrets stay untracked. See `ground_station/README.md`.
+
 Current provider mode is simulation-primary through Fake Rover/Gazebo Gateway. A partial platform is reported present but no accepted physical Gateway/sensor/network stack exists, so Physical remains an unavailable adapter slot until acceptance evidence is recorded.
 
 ## Commands
@@ -39,6 +41,8 @@ Backend exposes one `RoverTransport`/domain model. Source selection is config on
 ## Fake Rover
 
 The Fake Rover is a separate broker client that implements the rover side of the exact contract. It validates/deduplicates commands and publishes canonical mission/telemetry/detection/survey/anomaly/route messages, including deterministic degraded/unreachable/replanning scenarios. It does not call frontend internals.
+
+Current `GS-FAKE-001` v0.1 is a partial implementation (navigate/stop/return-home and five outward topics); it is not evidence that survey/anomaly/route or provider-switch parity already works. The rest of the preceding paragraph remains the acceptance requirement, not a completed-state claim.
 
 ## Memory Update
 

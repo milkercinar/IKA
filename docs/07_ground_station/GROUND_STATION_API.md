@@ -6,6 +6,8 @@ Canonical wire contract: [ROVER_COMMUNICATION_INTERFACE_V1.md](../10_interfaces_
 
 Frontend presents 2D/3D map products, target/survey-polygon selection, survey coverage/hazard/route layers, telemetry, video endpoint, mission state, AI detections and logs/history. FastAPI validates inputs, persists mission/history as selected, publishes MQTT and broadcasts updates with WebSocket. The UI does not talk to ROS 2.
 
+Product-code layout is fixed at `ground_station/backend/` (FastAPI, one `RoverTransport`, MQTT, persistence, WebSocket) and `ground_station/frontend/` (React/equivalent UI). The ROS-independent Fake Rover remains a separate MQTT provider at `ros2_ws/src/rover_mock/standalone/`. The directories currently mark ownership; backend/frontend implementation and route names are still separate tasks. Python apps commit their own `pyproject.toml` + `uv.lock`; Fake Rover's lock is not shared with the backend. See [product layout](../../ground_station/README.md).
+
 ## Target Flow
 
 ```text

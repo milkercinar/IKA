@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-26 — GS-PR2-INTEGRATION-017 — Zeynep Fake Rover PR inceleme ve ürün yerleşimi
+
+- Kayıt durumu: INTEGRATION_REVIEW; remote teslim sonucu kapanışta eklenecek
+- İnsan sahibi: Oğuzhan Elmas (PR review/ortak entegrasyon); Ground Station ürün sahibi Zeynep Çakır
+- İşi yapan: Oğuzhan Elmas, Oğuzhan'ın isteğiyle review, conflict resolution, dosya düzeni, ek guard/test ve dokümantasyon. Kaynak `GS-FAKE-001` kodu Zeynep/Oğuzhan Elmas çalışmasıdır; bu görev ona ait commitleri korur.
+- Kişinin bu görevdeki rolü: captain/reviewer/integration coordinator; Rover Core R2 uygulaması değildir.
+- İstek ve kapsam: Zeynep'in açık PR #2'sini inceleyip uygunsa develop'a taşımak, FastAPI/frontend klasör kararını ve `uv.lock` politikasını kesinleştirmek, Zeynep'in sonraki AI sohbetinin uygulama yerlerini anlamasını sağlamak.
+- Başlangıç durumu: `origin/develop=d0a6ca0`; PR #2 OPEN, head `dd4c8b7`, GitHub CONFLICTING. Ground ürün kod klasörü yoktu; standalone Fake Rover yalnız PR branch'inde, 3 komut + 5 dış topic v0.1; survey eksik. PR'nin tarihsel WORKLOG değişikliği 16 Ekim mimari girdisini kazara değiştirmişti.
+- Ayrıntılı yapılanlar: Güncel develop'tan `feature/shared-gs-pr2-integration` açıldı ve Zeynep PR commitleri rewrite etmeden merge için alındı. STATUS conflict'i current physical state + PR kanıtıyla çözüldü; 16 Ekim mimari WORKLOG'u korundu ve 18 Ekim Zeynep uygulaması ayrı girdiye taşındı. `ground_station/{backend,frontend}/` ürün klasörü/README'leri açıldı; Fake Rover ayrı MQTT provider olarak kaldı. Her runnable Python app için kendi `pyproject.toml` + committed `uv.lock` kararı rol/repo/API/docs içine bağlandı. Fake Rover'a unsupported topic guard ve 5 davranış testi eklendi.
+- Değiştirilen/oluşturulan dosyalar: PR #2 `ros2_ws/src/rover_mock/standalone/` ve Zeynep kaydı; yeni `ground_station/{README,backend/README,frontend/README}.md` düzeni; Ground/API/onboarding/repository docs; shared/Ground task/status/worklog/handoff; bu kişi günlüğü ve Oğuzhan MVP son oturum satırı.
+- Kararlar ve contract etkisi: Dosya yerleşimi ve bağımlılık yönetim kararı; yeni ROS topic/frame/MQTT route/schema/ADR yok. ROS 1.3.0, MQTT registry 1.1.0, payload 1.0.0 aynı. V0.1 tam survey/Gazebo parity sayılmaz.
+- Doğrulama: PR'nin 18 Ekim Mac broker kanıtı Zeynep'e aittir. Bu oturumda Ubuntu uv CPython 3.10.21 locked ortamı: `uv lock --check`, 9/9 Fake Rover pytest, iki CLI `--help`; schema 13 valid/4 negative ve repository/ROS/team/person/hardware validatorları geçti. İlk pytest host Jazzy'nin pytest plugin sızıntısıyla `lark` import hatası verdi, plugin autoload kapatılıp tekrar yeşil doğrulandı.
+- Çalıştırılmayanlar: Bu oturumda canlı broker, macOS, backend/UI/WebSocket, survey/anomaly/route, Gazebo/Physical switch ve gerçek tank testi.
+- Git teslimi: Feature merge commit, CI ve `origin/develop` durumu kapanışta yazılır; `main` değişmez.
+- Handoff ve bağımlılıklar: Zeynep backend/Frontend kodunu yeni ürün klasörlerinde kendi branch/task/kişisel AI kaydıyla uygular; Oğuzhan ROS-side Gateway'i ayrı taskta sağlar. Survey Fake ve parity kabulü açık handoff.
+- Açık riskler ve TBD: Full survey scenarios, stale/reconnect/broker-backed Linux re-test, backend route/persistence, 3D transport/video/security seçenekleri tamamlanmadı. Fiziksel endpoint yok.
+- Sonraki adım: Entegrasyon CI/develop teslimi; sonra Oğuzhan mevcut R2 Fortress spawn/clock MVP'sine döner.
+
 ## 2026-10-26 — PROJECT-MASTER-PDF-016 — Mekanik/elektrik ağırlıklı proje teknik dosyası
 
 - Kayıt durumu: COMPLETED

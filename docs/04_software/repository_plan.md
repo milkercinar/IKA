@@ -1,6 +1,8 @@
 # Repository and Git Plan
 
-Use a monorepo while interfaces and integration are evolving. Canonical product areas are `ros2_ws/`, future `ground_station/` and `ai/`, `interfaces/`, `compatibility/`, `docker/`, `docs/` and `workspaces/`.
+Use a monorepo while interfaces and integration are evolving. Canonical product areas are `ros2_ws/`, `ground_station/`, `ai/`, `interfaces/`, `compatibility/`, `docker/`, `docs/` and `workspaces/`. The Ground Station product-code home is `ground_station/backend/` for FastAPI/domain/MQTT/WebSocket and `ground_station/frontend/` for the React/equivalent UI. Its separate Fake Rover provider lives in `ros2_ws/src/rover_mock/standalone/`; `workspaces/ground_station/` is task memory, not application code. See [product layout](../../ground_station/README.md).
+
+Each runnable Python app owns a `pyproject.toml` and committed `uv.lock` in its own directory. Fake Rover's lock is already at `ros2_ws/src/rover_mock/standalone/uv.lock`; the backend receives its own lock when implemented. `.venv`, `.env` and credentials are never committed. Frontend package manager and corresponding lockfile are frozen by the frontend implementation task.
 
 ## Branches
 

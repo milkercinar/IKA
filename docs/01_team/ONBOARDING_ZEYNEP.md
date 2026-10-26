@@ -40,6 +40,10 @@ Use mission states exactly: `created`, `accepted`, `running`, `completed`, `fail
 
 ## First Tasks
 
+Product code goes to `ground_station/backend/` (FastAPI + single `RoverTransport`) and `ground_station/frontend/` (React/equivalent UI); the standalone Fake Rover stays at `ros2_ws/src/rover_mock/standalone/` as a separate broker client. `workspaces/ground_station/` contains task memory, not app code. Keep `pyproject.toml` and committed `uv.lock` together per Python app; never commit `.venv`/`.env`. [Product layout](../../ground_station/README.md) is the starting map for Zeynep and her AI.
+
+`GS-FAKE-001` v0.1 covers navigate/stop/return-home and five outward topics only. It does not satisfy the later area-survey/anomaly/route, retained/stale/reconnect, backend/UI or Gazebo parity gates. Do not silently extend a partial-result claim to full Fake Rover acceptance.
+
 1. Implement schema-validation tests and a single `RoverTransport` abstraction.
 2. Run the Fake Rover as a separate process against the same MQTT broker.
 3. Implement map mode explicitly and the mission state machine.

@@ -1,5 +1,29 @@
 # Worklog - Ground Station
 
+## 2026-10-26 - PR #2 incelemesi, v0.1 entegrasyon ve ürün klasörü kararı
+
+- İnsan sorumlu: Oğuzhan Elmas (review/entegrasyon koordinasyonu); teknik ürün alanı sahibi Zeynep Çakır
+- Çalışan: Oğuzhan Elmas, Oğuzhan'ın talebiyle. PR #2'nin kaynak Fake Rover uygulaması Zeynep/Oğuzhan Elmas çalışmasıdır; bu kayıt onu yeniden sahiplenmez.
+- Görev: `GS-PR2-INTEGRATION-017`; kaynak `GS-FAKE-001` PR #2
+- Yapılanlar: 18 Ekim PR commitleri geçmişi korunarak güncel develop branch'ine entegrasyon branch'inde alındı. STATUS çakışması current physical-state dilini ve Zeynep'in v0.1 kanıtını koruyacak biçimde çözüldü; PR'nin yanlışlıkla üstüne yazdığı 16 Ekim survey mimarisi WORKLOG girdisi restore edildi. Ürün kod yeri `ground_station/backend/` ve `ground_station/frontend/` olarak iskelet/README ile sabitlendi; Fake Rover ayrı `ros2_ws/src/rover_mock/standalone/` olarak kaldı. `uv.lock` kendi `pyproject.toml` yanında commit edilir; backend ileride ayrı lock taşır. Fake Rover bilinmeyen/uygulanmayan MQTT topic'ini güvenli biçimde yok sayacak guard aldı; beş ek davranış testi eklendi.
+- Contract etkisi: ROS 1.3.0, MQTT registry 1.1.0 ve payload schema 1.0.0 değişmedi. V0.1 yalnız navigate/stop/return-home + beş dış topic; survey/anomaly/route tam parity hâlâ açık.
+- Doğrulama: `uv lock --check` geçti. Ubuntu'da uv'nin kilitli CPython 3.10.21 ortamında `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked --python 3.10 pytest -q` 9/9 geçti; iki CLI `--help` açıldı. İlk pytest denemesi host Jazzy'nin Python 3.12 `launch_testing` eklentisi yüzünden `lark` import hatası verdi; izole yeniden test geçti. Schema 13 valid + 4 negative, repository/ROS/team/person/hardware validatorları yerelde geçti.
+- Çalıştırılmayanlar: Bu oturumda MQTT broker-backed canlı çalışma, Mac, backend/UI/WebSocket, Gazebo/Physical switch ve survey/fault senaryoları. Zeynep'in 18 Ekim Mac broker kanıtı ayrı tarihsel kayıttır.
+- Git teslimi: `feature/shared-gs-pr2-integration` merge/review devam ediyor; origin/develop ve CI sonucu kapanışta kaydedilecek. `main` değişmez.
+- Sonraki adım: Entegrasyon branch'i CI'dan geçip develop'a ulaştıktan sonra Zeynep `ground_station/backend/` FastAPI + tek `RoverTransport` görevini açar; survey Fake senaryoları ayrı acceptance dilimidir.
+
+## 2026-10-18 - Zeynep'in Standalone Fake Rover v0.1 uygulaması
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod) ve Zeynep (inceleme, contract/import düzeltmeleri ve Mac testleri)
+- Görev: `GS-FAKE-001`, PR #2
+- Yapılanlar: `ros2_ws/src/rover_mock/standalone/` altında `pyproject.toml`, `src/rover_mock_gateway/`, `tests/test_contract.py` ve `uv.lock` eklendi. Registry `1.1.0` ile payload `1.0.0` ayrımı korundu. v0.1 yalnız `navigate`, `stop`, `return_home` ve beş dış MQTT topic'ini uygular; survey topic/senaryoları bu teslimin kapsamında değildir.
+- Contract etkisi: Canonical topic/QoS/retain/schema adları değiştirilmedi; registry okunur.
+- Zeynep'in doğrulaması: 2026-10-18 macOS/Python 3.10.22/uv/Mosquitto 2.1.2 ortamında 4 pytest; navigate tamamlanması, hareket sırasında stop -> cancelled, return_home tamamlanması ve aynı `message_id` tekrarı yok sayılması. Bu kanıt Zeynep'in PR beyanıdır; bu entegrasyon oturumunun yeniden testi ayrıca yazılır.
+- Çalıştırılmayanlar: retained/stale/reconnect senaryoları, survey, backend/UI/WebSocket ve Gazebo/Physical entegrasyonu.
+- Sonuç: PR #2 açık ve güncel develop ile çakışmalı olduğu için `GS-PR2-INTEGRATION-017` kapsamında yeniden inceleniyor; bitmiş tam Fake Rover parity iddiası yok.
+- Sonraki adım: Güncel develop testleri ve review sonrası v0.1 entegrasyon kaydı; survey ve backend ayrı görev.
+
 ## 2026-10-16 - Survey UI and Fake/Gazebo/Physical parity contract
 
 - İnsan sorumlu: Oğuzhan Elmas; ortak mimari sahibi. Gelecek implementation sahibi Zeynep Çakır.

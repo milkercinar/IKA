@@ -78,7 +78,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] Tek rover entity; adı profilden (`ROVER_ID`) geliyor.
   - [ ] Domainde tam bir `/clock` yayıncısı var ve ilerliyor.
   - [ ] Gazebo GUI senin ekranında açılıyor (X11/GPU ilk gerçek test).
-- Son oturum: 2026-10-26 — Paylaşılabilir `IKA_Proje_Teknik_Dosyasi.pdf` mekanik/elektrik entegrasyon ağırlıklı hazırlandı ve görsel/yapısal doğrulandı. Bu koordinasyon/belgeleme işi R2 implementation'ı başlatmadı; R2 hâlâ NEXT. Sonraki tek R2 adımı canonical Fortress world + rover spawn + ilerleyen tek `/clock` kabulünü uygulamak.
+- Son oturum: 2026-10-26 — Zeynep'in `GS-FAKE-001` PR #2'si Oğuzhan isteğiyle ayrı koordinasyon/review görevinde güncel develop'a uyarlanıp test edildi; Ground ürün klasörleri/lock kararı kaydedildi. Rover Core R2 implementation'ı başlatılmadı, R2 hâlâ NEXT. Sonraki tek R2 adımı canonical Fortress world + rover spawn + ilerleyen tek `/clock` kabulünü uygulamak.
 
 ### R3 — Simüle sensörler ve bridge
 

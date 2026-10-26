@@ -2,6 +2,18 @@
 
 ## Açık Entegrasyon Teslimleri
 
+### 2026-10-26 - Fake Rover v0.1 ve Ground ürün yerleşimi -> Zeynep
+
+- Status: OPEN
+- Kaynak alan: Shared PR review / `GS-PR2-INTEGRATION-017`; kaynak implementasyon Zeynep/the team `GS-FAKE-001` PR #2
+- Hedef alan: Ground Station/Zeynep; sonraki Gazebo Gateway entegrasyonu için Oğuzhan
+- Koordinatör: Oğuzhan Elmas
+- Interface/sürüm: ROS `1.3.0`; MQTT registry `1.1.0`; payload `1.0.0` (değişmedi)
+- Teslim edilen çıktı: `ground_station/backend/` FastAPI + tek RoverTransport, `ground_station/frontend/` UI; Fake Rover ayrı `ros2_ws/src/rover_mock/standalone/`. Python uygulaması başına `pyproject.toml` + committed `uv.lock`. V0.1 navigate/stop/return-home dilimi ve sınırları kaydedildi.
+- Doğrulama: Kilitli Python 3.10'da 9/9 unit/contract test; gerçek broker/Backend/Gazebo/survey testleri açık.
+- Kabul ölçütü: Zeynep'in yeni backend ve survey görevleri exact MQTT/schema ile Fake/Gazebo provider-independent kalır; `scanned_no_indication` safe/cleared olarak sunulmaz.
+- Sonraki adım: Zeynep kendi task branch'iyle backend; ardından broker-backed Fake survey senaryoları. Oğuzhan Gateway tarafı ile ayrı entegrasyon kapısı açar.
+
 ### 2026-10-26 - Paylaşılabilir proje teknik dosyası -> ekip ve dış okuyucu
 
 - Status: OPEN

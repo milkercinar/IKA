@@ -2,6 +2,8 @@
 
 Status: mandatory parity design for Ground Station development.
 
+Implementation checkpoint (2026-10-26): `GS-FAKE-001` v0.1 implements only navigate/stop/return-home and five outward MQTT streams. The full requirements below remain the acceptance target; survey/anomaly/route, retained/stale/reconnect and provider-switch acceptance are not completed by v0.1. Product folders are `ground_station/backend/` and `ground_station/frontend/`, while this provider remains at `ros2_ws/src/rover_mock/standalone/`. Its `pyproject.toml` and `uv.lock` are committed together; the future backend owns a separate lock.
+
 ## Purpose
 
 Fake Rover lets Zeynep build/test Ground Station before ROS/Gazebo/physical hardware is available. She may run it natively on macOS using the same schemas later exposed by the Gazebo/future physical Gateway. It emulates the **Rover Gateway boundary**, not ROS sensors and not frontend internals.
