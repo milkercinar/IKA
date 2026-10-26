@@ -9,7 +9,7 @@
 - Sınır: ROS/MQTT/TF/JSON sözleşmesi değişmedi; v0.1 yalnız 3 komut + 5 çıkış. Canonical survey/anomaly/route, backend/UI ve Fake->Gazebo parity açık handoff'tur.
 - Doğrulama: `uv lock --check`, kilitli Ubuntu CPython 3.10.21 ile 9/9 pytest ve iki CLI smoke; schema/repository/ROS/team/person/hardware validatorları. İlk pytest host Jazzy plugin sızıntısıyla başarısız, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` ile izole tekrar yeşil.
 - Çalıştırılmayanlar: Canlı broker/Mac, backend/UI/WebSocket, Gazebo/Physical veya full survey testi.
-- Git teslimi: Feature review/CI ve origin/develop entegrasyonu bu görev kapanışında kaydedilir; main release-only.
+- Git teslimi: Zeynep kaynak commitleri `3bc8f41`, `1e5c46b`, `dd4c8b7` korunarak merge commit `1a14dc2` `origin/develop`a fast-forward edildi. PR #2 MERGED; feature/develop Actions `40368381500`/`40368502295` başarılı. Bu kapanış kaydı takip commit'iyle develop'a gönderilir; main release-only.
 - Sonraki adım: Zeynep güncel develop'tan backend tek RoverTransport ve ayrı survey Fake acceptance görevlerini açar.
 
 ## 2026-10-26 - Mekanik/elektrik ağırlıklı paylaşılabilir proje teknik dosyası

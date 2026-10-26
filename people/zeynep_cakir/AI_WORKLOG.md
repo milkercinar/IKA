@@ -6,7 +6,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 ## 2026-10-26 — GS-PR2-INTEGRATION-017 — PR #2 review ve Ground kod yerleşimi bildirimi
 
-- Kayıt durumu: REVIEW_INTEGRATION; origin/develop sonucu kapanışta eklenecek
+- Kayıt durumu: COMPLETED review/integration; Zeynep'in sonraki uygulama işleri ayrı
 - İnsan sahibi: Oğuzhan Elmas (review/entegrasyon isteği); bu kayıt Zeynep Çakır'ın Ground ürün alanına teslim bilgisidir, Zeynep'in yeni uygulama yaptığı iddiası değildir.
 - İşi yapan: Oğuzhan Elmas Oğuzhan adına; alttaki `GS-FAKE-001` kaynak uygulaması Zeynep ve Oğuzhan Elmas tarafından yapıldı, commitleri korunur.
 - Kişinin bu görevdeki rolü: Zeynep Ground Station'ın tek teknik sahibi ve sonraki backend/Frontend/survey task'larının alıcısıdır; bu 26 Ekim entegrasyonunu şahsen yaptığı iddia edilmez.
@@ -17,7 +17,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Frozen ROS 1.3.0/MQTT registry 1.1.0/payload schema 1.0.0 değişmedi; dosya yerleşimi/lock kararı ADR gerektiren bir wire değişimi değildir. v0.1 yalnız navigate/stop/return-home + 5 outward topic; survey/anomaly/route ve tam Fake/Gazebo parity hâlâ açık.
 - Doğrulama: Zeynep'in eski Mac broker testi tarihsel kaydında korunur. Oğuzhan Elmas bu oturumda Ubuntu locked CPython 3.10.21 `uv lock --check`, 9/9 pytest ve iki CLI smoke testini çalıştırdı. İlk pytest host Jazzy plugin sızıntısıyla başarısız; izole tekrar geçti. Genel schema/repo/ROS/team/person/hardware validatorları geçti.
 - Çalıştırılmayanlar: Bu oturumda Zeynep'in Mac'inde test, canlı broker, backend/UI/WebSocket, survey, Gazebo/Physical provider switch.
-- Git teslimi: Entegrasyon feature commit/CI/`origin/develop` kapanışta yazılır; `main` değişmez.
+- Git teslimi: Zeynep'in `3bc8f41`, `1e5c46b`, `dd4c8b7` kaynak commitleri rewrite edilmeden `1a14dc2` merge commit'ine alındı ve `origin/develop`a gönderildi. PR #2 GitHub'da MERGED; feature/develop CI `40368381500`/`40368502295` başarılı. Bu kapanış kaydı takip commit'iyle gönderilir; `main` değişmez.
 - Handoff ve bağımlılıklar: Sonraki Zeynep AI sohbeti `ground_station/README.md`, onboarding, `CONTRACT_USAGE.md`, Fake Rover architecture ve canonical Interface v1'i okur. Backend/Frontend implementasyonu ayrı feature görevlerinde; survey Fake senaryoları ayrı kabul kapısı. Her iş sonunda bu kişisel günlük güncellenir.
 - Açık riskler ve TBD: Backend henüz yok; full survey/fault/broker/Gazebo parity yok, 3D map transport/video/db seçimi ve physical Gateway kabulü TBD.
 - Sonraki adım: `origin/develop`dan temiz sync sonrası Zeynep `feature/ground-station-backend-*` task'ını açıp tek RoverTransport ve schema-valid Fake broker akışını uygular.

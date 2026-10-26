@@ -6,7 +6,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 ## 2026-10-26 — GS-PR2-INTEGRATION-017 — Zeynep Fake Rover PR inceleme ve ürün yerleşimi
 
-- Kayıt durumu: INTEGRATION_REVIEW; remote teslim sonucu kapanışta eklenecek
+- Kayıt durumu: COMPLETED; v0.1 partial scope açıkça korunur
 - İnsan sahibi: Oğuzhan Elmas (PR review/ortak entegrasyon); Ground Station ürün sahibi Zeynep Çakır
 - İşi yapan: Oğuzhan Elmas, Oğuzhan'ın isteğiyle review, conflict resolution, dosya düzeni, ek guard/test ve dokümantasyon. Kaynak `GS-FAKE-001` kodu Zeynep/Oğuzhan Elmas çalışmasıdır; bu görev ona ait commitleri korur.
 - Kişinin bu görevdeki rolü: captain/reviewer/integration coordinator; Rover Core R2 uygulaması değildir.
@@ -17,7 +17,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Dosya yerleşimi ve bağımlılık yönetim kararı; yeni ROS topic/frame/MQTT route/schema/ADR yok. ROS 1.3.0, MQTT registry 1.1.0, payload 1.0.0 aynı. V0.1 tam survey/Gazebo parity sayılmaz.
 - Doğrulama: PR'nin 18 Ekim Mac broker kanıtı Zeynep'e aittir. Bu oturumda Ubuntu uv CPython 3.10.21 locked ortamı: `uv lock --check`, 9/9 Fake Rover pytest, iki CLI `--help`; schema 13 valid/4 negative ve repository/ROS/team/person/hardware validatorları geçti. İlk pytest host Jazzy'nin pytest plugin sızıntısıyla `lark` import hatası verdi, plugin autoload kapatılıp tekrar yeşil doğrulandı.
 - Çalıştırılmayanlar: Bu oturumda canlı broker, macOS, backend/UI/WebSocket, survey/anomaly/route, Gazebo/Physical switch ve gerçek tank testi.
-- Git teslimi: Feature merge commit, CI ve `origin/develop` durumu kapanışta yazılır; `main` değişmez.
+- Git teslimi: Zeynep kaynak commitleri `3bc8f41`, `1e5c46b`, `dd4c8b7` korunarak merge commit `1a14dc2` `origin/develop`a fast-forward gönderildi. PR #2 MERGED. Feature/develop Actions `40368381500`/`40368502295` başarılı. Bu kapanış kaydı takip commit'iyle gönderilir; `main` değişmez.
 - Handoff ve bağımlılıklar: Zeynep backend/Frontend kodunu yeni ürün klasörlerinde kendi branch/task/kişisel AI kaydıyla uygular; Oğuzhan ROS-side Gateway'i ayrı taskta sağlar. Survey Fake ve parity kabulü açık handoff.
 - Açık riskler ve TBD: Full survey scenarios, stale/reconnect/broker-backed Linux re-test, backend route/persistence, 3D transport/video/security seçenekleri tamamlanmadı. Fiziksel endpoint yok.
 - Sonraki adım: Entegrasyon CI/develop teslimi; sonra Oğuzhan mevcut R2 Fortress spawn/clock MVP'sine döner.

@@ -9,7 +9,7 @@
 - Contract etkisi: ROS 1.3.0, MQTT registry 1.1.0 ve payload schema 1.0.0 değişmedi. V0.1 yalnız navigate/stop/return-home + beş dış topic; survey/anomaly/route tam parity hâlâ açık.
 - Doğrulama: `uv lock --check` geçti. Ubuntu'da uv'nin kilitli CPython 3.10.21 ortamında `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked --python 3.10 pytest -q` 9/9 geçti; iki CLI `--help` açıldı. İlk pytest denemesi host Jazzy'nin Python 3.12 `launch_testing` eklentisi yüzünden `lark` import hatası verdi; izole yeniden test geçti. Schema 13 valid + 4 negative, repository/ROS/team/person/hardware validatorları yerelde geçti.
 - Çalıştırılmayanlar: Bu oturumda MQTT broker-backed canlı çalışma, Mac, backend/UI/WebSocket, Gazebo/Physical switch ve survey/fault senaryoları. Zeynep'in 18 Ekim Mac broker kanıtı ayrı tarihsel kayıttır.
-- Git teslimi: `feature/shared-gs-pr2-integration` merge/review devam ediyor; origin/develop ve CI sonucu kapanışta kaydedilecek. `main` değişmez.
+- Git teslimi: Zeynep'in kaynak commitleri `3bc8f41`, `1e5c46b`, `dd4c8b7` geçmişi korunarak `feature/shared-gs-pr2-integration` içindeki `1a14dc2` merge commit'iyle `origin/develop`a fast-forward gönderildi. PR #2 GitHub'da MERGED. Feature/develop Actions `40368381500`/`40368502295` başarılı; bu kapanış kaydı takip commit'iyle aynı branch/develop'a gider. `main` değişmez.
 - Sonraki adım: Entegrasyon branch'i CI'dan geçip develop'a ulaştıktan sonra Zeynep `ground_station/backend/` FastAPI + tek `RoverTransport` görevini açar; survey Fake senaryoları ayrı acceptance dilimidir.
 
 ## 2026-10-18 - Zeynep'in Standalone Fake Rover v0.1 uygulaması
