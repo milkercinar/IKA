@@ -4,6 +4,42 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-26 17:49 +03 — AI-BASELINE-001 — `EXP_AI_003` RF-DETR-N fine-tune; I2 tamamlandı
+
+- Kayıt durumu: COMPLETED (I2 implementation ve deneyler; `develop` teslimi PR ile)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker eğitimi başlatma talimatını verdi; eğitim, değerlendirme ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: RF-DETR-N'yi `dataset_v0.1` üzerinde fine-tune etmek ve test split'inde zero-shot ile karşılaştırmak.
+- Başlangıç durumu: Branch `feature/ai-i2-finetune` (`a9fc625`); `origin/develop` 6 commit ilerideydi (Oğuzhan 2026-10-25: mod `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`, Jetson Orin NX 16 GB reported-present/unverified, kamera/LiDAR yok; ROS contract 1.3.0; RGB–LiDAR renklendirme core).
+- Ayrıntılı yapılanlar: (1) `origin/develop` çakışmasız birleştirildi (`5329d35`). (2) Eğitim bağımsız (detached) container `ika-exp-ai-003` ile başlatıldı (VS Code kapanırsa sürsün diye); 10 epoch, batch 4 x accum 4, seed 20261021; 71 dk, tepe VRAM 2697 MB. (3) Val mAP50:95 epoch 1'de 0.435 zirve, sonra 0.420'ye düşüş; train loss düşmeye devam (aşırı öğrenme). (4) Fine-tuned checkpoint sınıf eşlemesi örnek tahminlerle doğrulandı (index -> `class_names`) ve değerlendiriciye eklendi (`638f660`). (5) Test: fine-tuned AP 0.391 vs zero-shot 0.404; zero-shot aynı ortamda yeniden koşturuldu, tespitler byte-identical. Gecikmenin ortama bağlı olduğu (17.8 vs 40.2 ms) tespit edildi. (6) `ai/experiments/EXP_AI_003/` kaydı, val eğrisi, run config. (7) Karar: mevcut görsel model zero-shot RF-DETR-N; fine-tune hattı `dataset_v0.2` için. (8) MVP planında I2 DONE, I3 NEXT; renklendirme sırası için plan revizyonu yalnız öneri olarak yazıldı.
+- Değiştirilen/oluşturulan dosyalar: `ai/eval/eval_candidates_coco.py`, `ai/README.md`, `ai/experiments/EXP_AI_003/{README.md,run_config.json,val_curve.json,metrics_rfdetr-nano-finetuned_test.json,metrics_rfdetr-nano-zeroshot-env003_test.json}`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/experiments/EXP_AI_003*/`.
+- Kararlar ve contract etkisi: none (contract değişmedi). Görsel model kararı: zero-shot RF-DETR-N (İlker'in devrettiği yetkiyle).
+- Doğrulama: Eğitim exit 0; test değerlendirmesi temiz commit `638f660`; zero-shot kontrol sha256 `6034966df416…` (EXP_AI_002 ile aynı); checkpoint sha256 `74168b27…`. Repository validator'ları geçti (PR kanıtında).
+- Çalıştırılmayanlar: Hiperparametre taraması (düşük lr, donmuş backbone, early stopping), çoklu seed, ONNX, Jetson (reported-present ama doğrulanmamış), Gazebo.
+- Git teslimi: Branch `feature/ai-i2-finetune`; commit'ler `a9fc625`, merge `5329d35`, `638f660` + kayıt commit'i; `develop`a PR. PR #6 entegre commit `eca2140`. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: None yeni. Renklendirme işi için gelecekte Oğuzhan ile koordinasyon gerekecek (Gazebo kamera + LiDAR).
+- Açık riskler ve TBD: Fine-tune kazancı için domain verisi gerekiyor (Gazebo/rover kamera); gecikme ölçümleri ortama bağlı; tek seed.
+- Sonraki adım: İlker PR'ı merge eder ve plan revizyonunu onaylar/reddeder; ardından I3 ONNX export (`EXP_AI_004`).
+
+## 2026-10-22 19:27 +03 — AI-BASELINE-001 — RF-DETR-N seçimi ve fine-tune hazırlığı (MVP I2)
+
+- Kayıt durumu: PARTIAL (hazırlık tamam; `EXP_AI_003` eğitimi başlatılmadı, İlker bilgisayarı kapatıyor)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker PR #6'yı merge etti; eğitimin bilgisayar açıkken yapılmasını istedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Fine-tune adayını seçmek ve eğitimi hazırlamak; Baran'ın rebuild'inin gerekip gerekmediğini açıklamak.
+- Başlangıç durumu: `origin/develop` `eca2140` (PR #6 merge, İlker). Eğitim ortamı yoktu.
+- Ayrıntılı yapılanlar: (1) Seçim RF-DETR-N: en yüksek zero-shot AP (0.404) ve backpack AP (0.223), aktif bakım, pip kurulumu, NMS'siz resmi ONNX export; YOLOX-S yedek. (2) `rfdetr[train]==1.11.2` ayrı ortama (`PYTHONUSERBASE=~/ika_data/pyenv/exp_ai_003`) kuruldu; 70 paketlik kilit `ai/eval/requirements-exp-ai-003.lock.txt`. numpy 1.26.4 korundu; bu ortam `opencv-python-headless 4.11.0.86` ve `setuptools 84.2.1` getiriyor (yalnız bu ortamda cv2 4.11 yükleniyor; colcon uyarısı) - ROS/ekip imajı etkilenmez. (3) `ai/datasets/tools/export_rfdetr_layout.py`: `processed/rfdetr_coco/{train,valid,test}` göreli symlink + `_annotations.coco.json` (8000/1000/1994). (4) `ai/train/train_rfdetr.py`: argüman/sürüm/git kaydıyla RF-DETR fine-tune. (5) `compose run` `--shm-size` desteklemediği için repo dışı override (`shm_size: 2gb`) kullanıldı. (6) 1 epoch deneme: batch 4 x accum 4 sığdı (GPU 3.2/4 GB, %100), ~1.4 s/adım, epoch ≈ 12 dk; 350/500 adımda bilerek durduruldu. (7) Karar: eğitim paketleri ekip imajına girmeyecek; dağıtım ONNX + imajdaki onnxruntime ile.
+- Değiştirilen/oluşturulan dosyalar: `ai/datasets/tools/export_rfdetr_layout.py`, `ai/train/train_rfdetr.py`, `ai/eval/requirements-exp-ai-003.lock.txt`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/pyenv/exp_ai_003/`, `~/ika_data/datasets/dataset_v0.1/processed/rfdetr_coco/`, `~/ika_data/experiments/EXP_AI_000_smoke/probe_e1_b4x4/`.
+- Kararlar ve contract etkisi: none. Model seçimi RF-DETR-N (İlker yetkisiyle Mustafa İlker Çınar). Eğitim bağımlılıkları ekip imajı dışında.
+- Doğrulama: Ortam import kontrolü (numpy 1.26.4, torch 2.14.1, lightning 2.6.6, torchmetrics 1.8.2, cv_bridge); layout export sayıları; 1 epoch probe bellek/hız ölçümü. Repository validator'ları geçti.
+- Çalıştırılmayanlar: Tam fine-tune (`EXP_AI_003`), fine-tune sonrası test değerlendirmesi, ONNX; probe doğrulama adımı.
+- Git teslimi: Branch `feature/ai-i2-finetune` (base `eca2140`), yerel commit ve yedek amaçlı push; PR henüz açılmadı (EXP_AI_003 sonrası). PR #6 entegre commit `eca2140`. LOCAL_ONLY_NOT_SHARED.
+- Handoff ve bağımlılıklar: Baran rebuild yalnız kendi makinesinde pycocotools gerektiren iş için gerekli; İlker'in işi beklemiyor.
+- Açık riskler ve TBD: Pretraining train2017'yi gördüğü için fine-tune kazancı sınırlı olabilir; 2-2.5 saatlik eğitim bilgisayarın açık/uyanık kalmasını gerektirir.
+- Sonraki adım: Bilgisayar açıkken `EXP_AI_003` 10 epoch fine-tune'u MVP planındaki komutla başlatmak.
+
 ## 2026-10-22 18:49 +03 — AI-BASELINE-001 — `EXP_AI_002` YOLOX-S ve RF-DETR-N aday karşılaştırması (MVP I2)
 
 - Kayıt durumu: PARTIAL (karşılaştırma tamam; aday seçimi İlker'de; fine-tune sırada)

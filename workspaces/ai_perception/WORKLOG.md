@@ -1,5 +1,29 @@
 # Worklog - AI / Perception
 
+## 2026-10-26 - AI-BASELINE-001 `EXP_AI_003` fine-tune; I2 DONE
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-BASELINE-001`, branch `feature/ai-i2-finetune`
+- Yapılanlar: RF-DETR-N 10 epoch fine-tune (71 dk, 2.7 GB VRAM); val mAP epoch 1'de zirve (0.435) sonra düşüş. Fine-tuned test AP 0.391 < zero-shot 0.404. Değerlendiriciye fine-tuned sınıf eşlemesi. Mevcut görsel model: zero-shot RF-DETR-N.
+- Doğrulama (actually run): eğitim exit 0; test değerlendirmesi temiz commit `638f660`; aynı ortamda zero-shot kontrol byte-identical; repository validator'ları.
+- Çalıştırılmayan: hiperparametre taraması, çoklu seed, ONNX, Jetson, Gazebo.
+- Sonuç: DONE (I2).
+- Sonraki adım: I3 ONNX export (`EXP_AI_004`).
+- Handoff: None.
+
+## 2026-10-22 - AI-BASELINE-001 RF-DETR-N seçimi ve fine-tune hazırlığı (MVP I2)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar; seçim İlker yetkisiyle
+- Görev: `AI-BASELINE-001`, branch `feature/ai-i2-finetune`
+- Yapılanlar: RF-DETR-N seçildi (YOLOX-S yedek). `rfdetr[train]` ayrı kilitli ortamda (`exp_ai_003`); `export_rfdetr_layout.py`, `train_rfdetr.py`. Eğitim paketleri ekip imajına girmiyor.
+- Doğrulama (actually run): ortam importları; layout 8000/1000/1994; 1 epoch probe batch 4x4 sığdı (3.2/4 GB), ~12 dk/epoch.
+- Çalıştırılmayan: tam `EXP_AI_003`, test değerlendirmesi, ONNX.
+- Sonuç: PARTIAL; eğitim bilgisayar açıkken başlatılacak.
+- Sonraki adım: `EXP_AI_003` 10 epoch.
+- Handoff: None.
+
 ## 2026-10-22 - AI-BASELINE-001 `EXP_AI_002` aday karşılaştırması (MVP I2)
 
 - İnsan sorumlu: Mustafa İlker Çınar

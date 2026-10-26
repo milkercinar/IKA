@@ -81,7 +81,11 @@ class RfdetrBackend:
         model_class = {"nano": rfdetr.RFDETRNano, "small": rfdetr.RFDETRSmall}[variant]
         self.model = model_class(device=str(device)) if weights is None else model_class(
             pretrain_weights=str(weights), device=str(device))
-        self.class_names = COCO_CLASSES  # dict: COCO category id -> name
+        if weights is None:
+            self.class_names = COCO_CLASSES  # dict: COCO category id -> name
+        else:
+            # Fine-tuned checkpoints predict contiguous indices into their stored class_names list.
+            self.class_names = dict(enumerate(self.model.class_names))
         self.settings = {"variant": variant, "resolution": self.model.model_config.resolution,
                          "num_select": self.model.model_config.num_select, "threshold": 0.0,
                          "rfdetr_version": getattr(rfdetr, "__version__", "1.11.2")}
