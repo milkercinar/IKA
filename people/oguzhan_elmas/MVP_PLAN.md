@@ -1,6 +1,6 @@
 # Oğuzhan Elmas — MVP Planı
 
-Current MVP: R3
+Current MVP: R4
 Son güncelleme: 2026-10-28
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -47,8 +47,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R0 | Platform, sözleşmeler ve güvenli komut zinciri temeli | DONE | — | Freeze v0.1, Humble/Fortress image, güncel ROS 1.3.0, safe Nav2 launch, publisher graph testi |
 | R1 | Rover tanımı (Xacro + TF) | DONE | R0 | URDF üretiliyor; `base_link` + LiDAR/IMU/GNSS/camera/ground-detector frames tek ağaçta |
 | R2 | Gazebo dünyası, spawn ve `/clock` | DONE | R1 | Tek rover spawn; tek `/clock` ilerliyor; GUI + headless açılıyor |
-| R3 | Simüle sensörler ve bridge | NEXT | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
-| R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | TODO | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
+| R3 | Simüle sensörler ve bridge | DONE | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
+| R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | NEXT | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
 | R5 | Lokal EKF (`odom -> base_link`) | TODO | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
 | R6 | Core 3D mapping + Nav map products | TODO | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
 | R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
@@ -110,19 +110,19 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R3 — Simüle sensörler ve bridge
 
-- Durum: NEXT
+- Durum: DONE
 - Takvim hedefi: W02 (02-08 Kas); W01'de arayüz listesi hazırlanır.
 - Hedef: Fiziksel sürücülerin ileride vereceği topic'lerin aynısının simülasyondan gelmesi.
 - Kapsam: `gpu_lidar` → `/sensors/lidar/points` (PointCloud2), IMU → `/sensors/imu/data`, NavSat → `/sensors/gnss/fix`, kamera → `/sensors/camera/front/image_raw` + `camera_info`; seeded inert-target synthetic adapter -> `/sensors/ground_detector/reading` + status. `frame_id`'ler açıkça; QoS registry'den. Sensör/detector response değerleri simulation-only config'te.
 - Kabul kriterleri:
-  - [ ] Her topic `compatibility/topic_contract.yaml`'daki ad, tip ve frame ile yayında (`ros2 topic info -v`, `ros2 topic hz`).
-  - [ ] Ortama özel alias topic yok.
-  - [ ] `SIMULATION_SMOKE_TEST.md` 4. ve 5. adımları geçiyor.
-- Son oturum: —
+  - [x] Her topic `compatibility/topic_contract.yaml`'daki ad, tip, frame ve QoS ile yayında: LiDAR points, IMU, GNSS, ön kamera image/info, dedektör reading/status (`test_sim_sensors.py`; elle `ros2 topic info -v`/`hz` ile de görüldü: LiDAR ~9 Hz, kamera ~13.5 Hz yazılımsal render).
+  - [x] Ortama özel alias topic yok (yayın yapılan her topic sözleşmede, altyapıda veya `/sim/*` test kanalında).
+  - [x] `SIMULATION_SMOKE_TEST.md` 4. ve 5. adımları geçiyor (scan R6'da, tekerlek odometrisi R4'te).
+- Son oturum: 2026-10-28 — R3 tamamlandı: Gazebo LiDAR/IMU/GNSS/kamera + köprü (QoS sözleşmeden türetiliyor), sentetik zemin dedektörü (seed'li zararsız hedef senaryosu, gürültü/kaçırma/sahte sinyal/degrade enjeksiyonu, poz yoksa FAULT), görsel hedef işaretçileri, 37/37 test iki koşuda yeşil. Bulgular: köprü varsayılan RELIABLE (override eklendi); Fortress NavSat gürültüsünü derece uyguluyor (Xacro metre→derece). ADR: `/sim/*` test-only ground truth. Sonraki adım: R4 TrackedVehicle/TrackController sürüşü + palet odometrisi + `rover_vehicle` watchdog.
 
 ### R4 — Palet sürüşü, odometri ve `rover_vehicle` adapter
 
-- Durum: TODO
+- Durum: NEXT
 - Takvim hedefi: W02 (02-08 Kas); güvenli hız zinciri W04'te R7/R8 ile kabul edilir.
 - Hedef: Final `/cmd_vel`'den rover hareketine giden yol; temel watchdog.
 - Kapsam: Gazebo `TrackedVehicle` + `TrackController` (kendi TF'i köprülenmez) → `/sensors/odometry/wheel` (`odom`/`base_link`, TF yayınlamaz). `rover_vehicle` düğümü `/cmd_vel`'i alıp özel sim aktüatör topic'ine verir; komut zaman aşımında sıfır. `/vehicle/status` (DiagnosticArray) ve sim `/vehicle/battery`.

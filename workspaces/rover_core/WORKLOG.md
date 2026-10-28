@@ -1,5 +1,19 @@
 # Worklog - Rover Core
 
+## 2026-10-28 - R3 simulated sensors, bridge and synthetic ground detector
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `R3-SIM-SENSORS-020` (MVP `R3`)
+- Kararlar (Oğuzhan "devam et" ile önerilen varsayılanları onayladı): genel simülasyon sensör değerleri tek dosyada; dedektör konumu için teste özel ground truth kanalı (`/sim/*`, ADR 2026-10-28); zararsız hedefler seed'li senaryo dosyasında.
+- Yapılanlar: `config/simulation/sensor_models.yaml`; `rover_description/urdf/gazebo_sensors.xacro` (gpu_lidar 16×900, kamera 1280×720, IMU, NavSat, OdometryPublisher ground truth; `ignition_frame_id` ile kanonik frame'ler); dünya Sensors/IMU/NavSat sistemleri + sim-only georeferans; headless `--headless-rendering`; köprüye sensör ve `/sim/ground_truth/odometry` eşlemeleri, QoS sözleşmeden türetiliyor; `synthetic_ground_detector.py` + senaryo + görsel hedef işaretçileri; testler `test_synthetic_detector.py`, `test_sim_sensors.py`; CI'a sensör/georeferans/köprü/senaryo kontrolleri; ADR; dokümanlar.
+- Bulgular: `ros_gz_bridge` varsayılan RELIABLE yayınlıyor (`qos_overrides` ile düzeltildi); Fortress NavSat yatay gürültüyü derece olarak uyguluyor (0.5 "m" onlarca km kaydırıyordu; Xacro metreden dereceye çeviriyor, fix ~41.00820 doğrulandı); OdometryPublisher dünya koordinatında (x=2 spawn → x=2.0).
+- Doğrulama: `ika-dev-sim` 665de0db0852, branch `feature/simulation-r3-sensors` (base `7b3fb33`). 10 paket build; 37/37 test iki koşuda yeşil (R3: 7 kontrat testi — her sensör ad/tip/frame/QoS/sim zamanı, alias yok, `use_sim_time`, hedef üstünde sinyal >0.6 ve OK; dedektör birim testleri 6). Elle: LiDAR ~9 Hz / kamera ~13.5 Hz (GPU'suz yazılımsal render), dedektör hedef üstünde 0.93–0.95. CI validator negatif testi georeferans sapmasını yakaladı.
+- Çalıştırılmayanlar: `/sensors/lidar/scan` (R6), palet odometrisi (R4), GPU'lu headless performans ölçümü, RViz/Gazebo GUI'de sensör görsel kontrolü (kabul kriteri değil).
+- Sonuç: DONE.
+- Sonraki adım: R4.
+- Handoff: İlker/Baran için sim kamera (`/sensors/camera/front/*`) ve dedektör okumaları artık Gazebo'dan geliyor; R11/R14 handoff'larında kullanılabilir.
+
 ## 2026-10-28 - R2 canonical Fortress world, spawn and clock
 
 - İnsan sorumlu: Oğuzhan Elmas

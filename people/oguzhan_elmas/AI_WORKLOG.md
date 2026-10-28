@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-28 — R3-SIM-SENSORS-020 — MVP R3: simüle sensörler, köprü ve sentetik zemin dedektörü
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas, Opus 5.5 (uygulama ve test); Oğuzhan ("devam et" ile önerilen simülasyon varsayılanlarını onayladı)
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: MVP R3 — LiDAR/IMU/GNSS/ön kamera ve normalize sentetik zemin dedektörünün sözleşmedeki ad, tip, frame ve QoS ile simülasyondan yayınlanması; alias olmaması; smoke test 4–5. adımlar.
+- Başlangıç durumu: R2 dünyası/spawn/`/clock` hazırdı; sensör yoktu.
+- Ayrıntılı yapılanlar: Tek kaynak `config/simulation/sensor_models.yaml` (16 kanal 360° LiDAR 10 Hz 0.4–40 m, 1280×720 90° kamera 15 Hz, IMU 100 Hz, GNSS 5 Hz 0.5/1.0 m gürültü, sim-only georeferans 41.0082/28.9784). `gazebo_sensors.xacro` ile Gazebo sensörleri ve test-only ground truth; dünya sensör sistemleri; köprü sözleşme adlarıyla ve sözleşmeden türetilen QoS ile. Sentetik dedektör: seed'li zararsız hedef senaryosu, Gauss tepe sinyal modeli, gürültü/kaçırma/sahte sinyal/degrade enjeksiyonu, poz yoksa `HEALTH_FAULT` (asla "sinyal yok" diye raporlanmıyor), durum teşhisi; hedeflerin görsel işaretçileri aynı dosyadan. Fortress bulguları düzeltildi: köprü QoS override, NavSat gürültüsünün derece birimi.
+- Değiştirilen/oluşturulan dosyalar: `config/simulation/sensor_models.yaml`; `ros2_ws/src/rover_description/{urdf/gazebo_sensors.xacro,urdf/ika_rover.urdf.xacro,CMakeLists.txt}`; `ros2_ws/src/rover_simulation/{worlds/ika_survey_field.sdf,launch/world.launch.py,config/gz_bridge.yaml,config/synthetic_ground_targets.yaml,scripts/synthetic_ground_detector.py,test/test_synthetic_detector.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_sensors.py,CMakeLists.txt,package.xml,README.md}`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `docs/08_simulation_gazebo/{simulated_sensors,SYNTHETIC_GROUND_DETECTOR}.md`; `docs/11_testing/SIMULATION_SMOKE_TEST.md`; `compatibility/versions.yaml`; `people/oguzhan_elmas/MVP_PLAN.md`; `workspaces/rover_core/*`.
+- Kararlar ve contract etkisi: ADR 2026-10-28 — `/sim/*` simülasyona özel, teste özel ad alanı (`/sim/ground_truth/odometry`, üretim kodu tüketemez); sensör değerleri yer tutucu. ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; yeni kanonik topic/frame yok.
+- Doğrulama: `ika-dev-sim` 665de0db0852; 10 paket build; 37/37 test iki koşuda yeşil (sensör kontratı 7, dedektör birim 6, R2 smoke 5+1, R1 14, tek shutdown). Elle: sensör QoS BEST_EFFORT, GNSS ~41.00820, dedektör hedef üstünde 0.93–0.95, ground truth dünya koordinatında. CI validator negatif testi georeferans sapmasını yakaladı.
+- Çalıştırılmayanlar: `/sensors/lidar/scan` (R6), palet odometrisi (R4), GPU'lu headless performans ölçümü, GUI/RViz'de sensör görsel kontrolü.
+- Git teslimi: `feature/simulation-r3-sensors`; feature CI yeşil olduktan sonra `origin/develop`a fast-forward (`git log -1 -- ros2_ws/src/rover_simulation/scripts`). `main`e alınmadı.
+- Handoff ve bağımlılıklar: İlker/Baran sim kamera ve dedektör okumalarını Gazebo'dan alabilir (R11/R14). Zeynep etkilenmedi (Gateway R9).
+- Açık riskler ve TBD: Tüm sensör değerleri yer tutucu; sinyal modeli fizik değil; yazılımsal render'da LiDAR/kamera hedef hızın biraz altında; bir sonraki Fortress güncellemesinde NavSat birim hatası düzelirse Xacro dönüşümü kaldırılmalı.
+- Sonraki adım: MVP R4 — TrackedVehicle/TrackController ile palet sürüşü, palet odometrisi ve `rover_vehicle` watchdog.
+
 ## 2026-10-28 — R2-WORLD-SPAWN-019 — MVP R2: Fortress dünyası, rover spawn ve `/clock`
 
 - Kayıt durumu: COMPLETED

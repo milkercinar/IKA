@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<!--
+  Gazebo Fortress sensor plugins for the canonical simulation rover (MVP R3).
+  Ignored outside Gazebo. Parameters come from config/simulation/sensor_models.yaml
+  (simulation-only). Gazebo topics live under /ika/...; rover_simulation's bridge
+  maps them to the exact ROS names in compatibility/topic_contract.yaml.
+  SDF conversion merges sensor links into base_link, so every sensor sets its
+  ROS frame explicitly with ignition_frame_id.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="sm" value="${xacro.load_yaml('$(arg sensor_models_file)')}"/>
+  <xacro:if value="${sm['status'] != 'simulation_only'}">
+    ${xacro.fatal('sensor_models.yaml is no longer simulation_only; update sensors through BOM/datasheet evidence.')}
+  </xacro:if>
+
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="${sm['lidar']['type']}">
+      <ignition_frame_id>lidar_link</ignition_frame_id>
+      <topic>/ika/lidar</topic>
+      <update_rate>${sm['lidar']['update_rate_hz']}</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>${sm['lidar']['horizontal']['samples']}</samples>
+            <resolution>1</resolution>
+            <min_angle>${sm['lidar']['horizontal']['min_angle_rad']}</min_angle>
+            <max_angle>${sm['lidar']['horizontal']['max_angle_rad']}</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>${sm['lidar']['vertical']['samples']}</samples>
+            <resolution>1</resolution>
+            <min_angle>${sm['lidar']['vertical']['min_angle_rad']}</min_angle>
+            <max_angle>${sm['lidar']['vertical']['max_angle_rad']}</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>${sm['lidar']['range']['min_m']}</min>
+          <max>${sm['lidar']['range']['max_m']}</max>
+          <resolution>${sm['lidar']['range']['resolution_m']}</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>${sm['lidar']['noise_stddev_m']}</stddev>
+        </noise>
+      </ray>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="camera_front_link">
+    <sensor name="camera_front" type="camera">
+      <ignition_frame_id>camera_front_optical_frame</ignition_frame_id>
+      <topic>/ika/camera_front/image</topic>
+      <update_rate>${sm['camera_front']['update_rate_hz']}</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <camera>
+        <horizontal_fov>${sm['camera_front']['horizontal_fov_rad']}</horizontal_fov>
+        <image>
+          <width>${sm['camera_front']['width_px']}</width>
+          <height>${sm['camera_front']['height_px']}</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>${sm['camera_front']['clip']['near_m']}</near>
+          <far>${sm['camera_front']['clip']['far_m']}</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>${sm['camera_front']['noise_stddev']}</stddev>
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <xacro:macro name="imu_axis_noise" params="stddev">
+    <noise type="gaussian"><mean>0.0</mean><stddev>${stddev}</stddev></noise>
+  </xacro:macro>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu" type="imu">
+      <ignition_frame_id>imu_link</ignition_frame_id>
+      <topic>/ika/imu</topic>
+      <update_rate>${sm['imu']['update_rate_hz']}</update_rate>
+      <always_on>true</always_on>
+      <imu>
+        <angular_velocity>
+          <x><xacro:imu_axis_noise stddev="${sm['imu']['angular_velocity_noise_stddev_rad_s']}"/></x>
+          <y><xacro:imu_axis_noise stddev="${sm['imu']['angular_velocity_noise_stddev_rad_s']}"/></y>
+          <z><xacro:imu_axis_noise stddev="${sm['imu']['angular_velocity_noise_stddev_rad_s']}"/></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><xacro:imu_axis_noise stddev="${sm['imu']['linear_acceleration_noise_stddev_m_s2']}"/></x>
+          <y><xacro:imu_axis_noise stddev="${sm['imu']['linear_acceleration_noise_stddev_m_s2']}"/></y>
+          <z><xacro:imu_axis_noise stddev="${sm['imu']['linear_acceleration_noise_stddev_m_s2']}"/></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- Fortress (ign-sensors 6) applies NavSat horizontal noise directly to latitude/
+       longitude in DEGREES although SDF documents metres (observed 2026-10-28: 0.5
+       "metres" moved the fix by tens of km). Convert the metre value from
+       sensor_models.yaml with one degree of latitude ~ 111320 m. Vertical noise is
+       applied to altitude in metres and needs no conversion. -->
+  <xacro:property name="metres_per_degree_lat" value="111320.0"/>
+  <gazebo reference="gnss_link">
+    <sensor name="gnss" type="navsat">
+      <ignition_frame_id>gnss_link</ignition_frame_id>
+      <topic>/ika/navsat</topic>
+      <update_rate>${sm['gnss']['update_rate_hz']}</update_rate>
+      <always_on>true</always_on>
+      <navsat>
+        <position_sensing>
+          <horizontal><noise type="gaussian"><mean>0.0</mean><stddev>${sm['gnss']['horizontal_noise_stddev_m'] / metres_per_degree_lat}</stddev></noise></horizontal>
+          <vertical><noise type="gaussian"><mean>0.0</mean><stddev>${sm['gnss']['vertical_noise_stddev_m']}</stddev></noise></vertical>
+        </position_sensing>
+      </navsat>
+    </sensor>
+  </gazebo>
+
+  <!-- Test-only ground truth for the synthetic detector and later EKF comparison
+       (ADR 2026-10-28). Its TF output is never bridged into ROS /tf. -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-odometry-publisher-system"
+            name="ignition::gazebo::systems::OdometryPublisher">
+      <odom_frame>sim_world</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_topic>/ika/sim/ground_truth_odometry</odom_topic>
+      <odom_publish_frequency>${sm['ground_truth']['odometry_rate_hz']}</odom_publish_frequency>
+      <dimensions>3</dimensions>
+    </plugin>
+  </gazebo>
+
+</robot>

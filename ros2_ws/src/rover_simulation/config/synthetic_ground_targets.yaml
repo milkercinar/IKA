@@ -1,0 +1,29 @@
+schema_version: "1.0"
+status: simulation_only_test_ground_truth
+scenario_id: ika_survey_field_inert_v0.1
+# Inert, harmless virtual targets for the synthetic ground detector (MVP R3).
+# This file is TEST-ONLY GROUND TRUTH: only the synthetic detector adapter and
+# test/evaluation code may read it. Production anomaly/autonomy/Gateway/Ground
+# Station code must never read it. Response values are generic simulation
+# curves, not real detector physics, sensitivity or depth claims.
+seed: 42
+detector:
+  detector_id: ground_detector_0
+  rate_hz: 10.0
+  normalization_version: sim_synthetic_v0.1
+  source_mode: gazebo
+  noise_stddev: 0.03
+  nominal_quality: 0.95
+  # Fault injection; all disabled by default so baseline runs are clean.
+  dropout_probability: 0.0
+  false_spike_probability: 0.0
+  false_spike_amplitude: 0.8
+  degraded_probability: 0.0
+  degraded_quality: 0.3
+  pose_timeout_s: 0.5
+targets:
+  # x/y in the Gazebo world frame (metres); sigma_m is the influence radius scale.
+  - {id: inert_01, x: 3.0, y: 1.5, sigma_m: 0.25, peak: 0.9}
+  - {id: inert_02, x: -4.0, y: -3.0, sigma_m: 0.25, peak: 0.7}
+  - {id: inert_03, x: 9.0, y: 6.0, sigma_m: 0.30, peak: 0.8}
+  - {id: inert_04, x: 2.0, y: -9.0, sigma_m: 0.25, peak: 0.6}

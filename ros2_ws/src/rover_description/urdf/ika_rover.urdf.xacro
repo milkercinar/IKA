@@ -12,6 +12,7 @@
 
   <xacro:arg name="dimensions_file" default="$(find rover_description)/config/sandbox_dimensions.yaml"/>
   <xacro:arg name="visual_file" default="$(find rover_description)/config/visual_assets.yaml"/>
+  <xacro:arg name="sensor_models_file" default="$(find rover_description)/config/sensor_models.yaml"/>
 
   <xacro:property name="dims" value="${xacro.load_yaml('$(arg dimensions_file)')}"/>
   <xacro:property name="vis" value="${xacro.load_yaml('$(arg visual_file)')}"/>
@@ -27,5 +28,6 @@
   <xacro:include filename="$(find rover_description)/urdf/inertial.xacro"/>
   <xacro:include filename="$(find rover_description)/urdf/tracked_base.xacro"/>
   <xacro:include filename="$(find rover_description)/urdf/sensors.xacro"/>
+  <xacro:include filename="$(find rover_description)/urdf/gazebo_sensors.xacro"/>
 
 </robot>

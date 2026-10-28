@@ -237,6 +237,43 @@ def main() -> None:
         == set(frames["tree"]["base_link"]["children"]),
         "sensor mounts/structural frames drifted from compatibility/frames.yaml",
     )
+
+    # R3 simulation sensors: placeholders stay labeled, the world georeference
+    # copy matches its single source and the bridge only uses contract names.
+    sensor_models = load_yaml(ROOT / "config" / "simulation" / "sensor_models.yaml")
+    require(
+        sensor_models["status"] == "simulation_only"
+        and sensor_models["evidence_source"] == "generic_software_sandbox_not_datasheet_or_measurement",
+        "sensor model parameters must remain explicitly simulation-only",
+    )
+    world = ET.parse(
+        ROOT / "ros2_ws" / "src" / "rover_simulation" / "worlds" / "ika_survey_field.sdf"
+    ).getroot()
+    spherical = world.find("world/spherical_coordinates")
+    origin = sensor_models["gnss"]["world_origin"]
+    require(
+        spherical is not None
+        and float(spherical.findtext("latitude_deg")) == origin["latitude_deg"]
+        and float(spherical.findtext("longitude_deg")) == origin["longitude_deg"]
+        and float(spherical.findtext("elevation")) == origin["elevation_m"]
+        and float(spherical.findtext("heading_deg")) == origin["heading_deg"],
+        "world spherical_coordinates drifted from sensor_models.yaml gnss.world_origin",
+    )
+    contract_names = {spec["name"] for spec in topics["topics"].values()} | {"/clock"}
+    bridge = load_yaml(ROOT / "ros2_ws" / "src" / "rover_simulation" / "config" / "gz_bridge.yaml")
+    for entry in bridge:
+        ros_name = entry["ros_topic_name"]
+        require(
+            ros_name in contract_names or ros_name.startswith("/sim/"),
+            f"simulation bridge publishes non-contract ROS topic {ros_name}",
+        )
+    targets = load_yaml(
+        ROOT / "ros2_ws" / "src" / "rover_simulation" / "config" / "synthetic_ground_targets.yaml"
+    )
+    require(
+        targets["status"] == "simulation_only_test_ground_truth",
+        "synthetic target scenario must stay labeled as test-only ground truth",
+    )
     require(
         collision["SandboxStop"]["points"] == sandbox_polygon,
         "Collision Monitor sandbox polygon drifted from the single dimensions source",

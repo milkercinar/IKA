@@ -10,7 +10,9 @@ install(
 # Single source of truth for the simulation-only geometry lives at the
 # repository root; install it next to the description instead of copying it.
 install(
-  FILES ${CMAKE_CURRENT_SOURCE_DIR}/../../../config/simulation/sandbox_dimensions.yaml
+  FILES
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../config/simulation/sandbox_dimensions.yaml
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../config/simulation/sensor_models.yaml
   DESTINATION share/${PROJECT_NAME}/config
 )
 

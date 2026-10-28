@@ -9,6 +9,8 @@ The canonical Fortress rover simulates:
 - One front RGB camera and camera info.
 - One generic single-head ground-detector reading source with seeded inert virtual targets, health/quality and faults.
 
+Implementation status (R3, 2026-10-28): all of the above except odometry (R4) run in Gazebo through `ros2 launch rover_bringup sim.launch.py`. Generic parameters are in `config/simulation/sensor_models.yaml` (simulation-only): 16-channel 360° GPU LiDAR at 10 Hz (0.4-40 m), 1280×720 front camera 90° HFOV at 15 Hz, IMU 100 Hz, GNSS 5 Hz with 0.5 m horizontal / 1.0 m vertical noise around a simulation-only georeference. The bridge exposes exact contract names with contract-derived QoS; `rover_bringup/test/test_sim_sensors.py` verifies name/type/frame/QoS/sim-time and the absence of alias topics.
+
 All adapters use Interface v1 topic/frame names. Before selection, sensor rate, FOV, noise, detector response/swath/height and transforms are labeled placeholders. After hardware freeze they are traced to the exact BOM/datasheet/CAD revision; after receipt they are calibrated/correlated where measurable. No stereo, surround, 360 or top camera is active scope.
 
 Acceptance: clock/TF valid, streams use expected messages/QoS, 3D mapper/Nav2/perception consume them, anomaly/keep-out/replan works, and Gateway outward contract matches Fake/Physical modes. Simulation does not validate real detector performance.

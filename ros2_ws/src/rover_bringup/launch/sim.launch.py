@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """One-command simulation bringup: Fortress world, rover description and spawn.
 
-MVP R2 scope: world + single rover entity + /clock + static TF on sim time.
-Sensors (R3), tracked drive (R4) and localization (R5) are added by later MVPs.
+R2: world + single rover entity + /clock + static TF on sim time.
+R3: simulated LiDAR/IMU/GNSS/front camera via the bridge and the synthetic
+ground detector. Tracked drive (R4) and localization (R5) come later.
 """
 
 import os
@@ -63,6 +64,11 @@ def generate_launch_description():
                 default_value=EnvironmentVariable("ROVER_ID"),
                 description="Gazebo entity name; comes from the runtime profile ROVER_ID.",
             ),
+            DeclareLaunchArgument(
+                "targets_file",
+                default_value=os.path.join(sim_share, "config", "synthetic_ground_targets.yaml"),
+                description="Test-only inert target scenario for the synthetic detector.",
+            ),
             DeclareLaunchArgument("x", default_value="0.0"),
             DeclareLaunchArgument("y", default_value="0.0"),
             DeclareLaunchArgument("yaw", default_value="0.0"),
@@ -73,6 +79,7 @@ def generate_launch_description():
                 launch_arguments={
                     "world": LaunchConfiguration("world"),
                     "headless": LaunchConfiguration("headless"),
+                    "targets_file": LaunchConfiguration("targets_file"),
                 }.items(),
             ),
             IncludeLaunchDescription(
@@ -82,5 +89,20 @@ def generate_launch_description():
                 launch_arguments={"use_sim_time": "true"}.items(),
             ),
             OpaqueFunction(function=spawn_rover),
+            Node(
+                package="rover_simulation",
+                executable="synthetic_ground_detector.py",
+                name="synthetic_ground_detector",
+                output="screen",
+                parameters=[
+                    {
+                        "use_sim_time": True,
+                        "targets_file": LaunchConfiguration("targets_file"),
+                        "dimensions_file": os.path.join(
+                            description_share, "config", "sandbox_dimensions.yaml"
+                        ),
+                    }
+                ],
+            ),
         ]
     )

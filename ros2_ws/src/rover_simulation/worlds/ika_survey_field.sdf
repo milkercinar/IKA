@@ -4,8 +4,9 @@
 
   Flat ground with a visual 30 m x 30 m survey-field outline, a few static
   obstacles and one ramp for later 3D/2.5D mapping tests. The rover spawns at
-  the origin facing +X. Sensors systems, georeference and inert survey targets
-  are added by later MVPs (R3/R13/R14) to this same world; nothing here is a
+  the origin facing +X. R3 adds the sensor systems and a simulation-only
+  georeference; inert survey targets are spawned from
+  config/synthetic_ground_targets.yaml by the launch, not hard-coded here; nothing here is a
   measurement of a real site.
 -->
 <sdf version="1.8">
@@ -19,6 +20,23 @@
     <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
     <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
     <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <!-- R3 sensor systems: rendering sensors (LiDAR, camera), IMU and NavSat. -->
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/>
+    <plugin filename="ignition-gazebo-navsat-system" name="ignition::gazebo::systems::NavSat"/>
+
+    <!-- Simulation-only georeference; copied from config/simulation/sensor_models.yaml
+         gnss.world_origin (CI checks for drift). Not a real survey site. -->
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>41.0082</latitude_deg>
+      <longitude_deg>28.9784</longitude_deg>
+      <elevation>30.0</elevation>
+      <heading_deg>0.0</heading_deg>
+    </spherical_coordinates>
 
     <scene>
       <ambient>0.6 0.6 0.6 1</ambient>

@@ -1,0 +1,36 @@
+schema_version: "1.0"
+status: simulation_only
+revision: sim_sensors_v0.1
+evidence_source: generic_software_sandbox_not_datasheet_or_measurement
+# Generic Gazebo sensor parameters for the L1 simulation rover (MVP R3).
+# No value is a real sensor model, datasheet figure or calibration. Exact
+# LiDAR/camera/IMU/GNSS/detector models are absent from inventory
+# (docs/03_hardware/CURRENT_HARDWARE_STATE.md); replace through BOM/datasheet
+# evidence and record the revision impact.
+lidar:
+  type: gpu_lidar
+  update_rate_hz: 10
+  horizontal: {samples: 900, min_angle_rad: -3.14159265, max_angle_rad: 3.14159265}
+  vertical: {samples: 16, min_angle_rad: -0.2618, max_angle_rad: 0.2618}
+  range: {min_m: 0.4, max_m: 40.0, resolution_m: 0.01}
+  noise_stddev_m: 0.01
+camera_front:
+  update_rate_hz: 15
+  width_px: 1280
+  height_px: 720
+  horizontal_fov_rad: 1.5708
+  clip: {near_m: 0.05, far_m: 100.0}
+  noise_stddev: 0.005
+imu:
+  update_rate_hz: 100
+  angular_velocity_noise_stddev_rad_s: 0.0002
+  linear_acceleration_noise_stddev_m_s2: 0.017
+gnss:
+  update_rate_hz: 5
+  horizontal_noise_stddev_m: 0.5
+  vertical_noise_stddev_m: 1.0
+  # Simulation-only world georeference; not a real survey site.
+  world_origin: {latitude_deg: 41.0082, longitude_deg: 28.9784, elevation_m: 30.0, heading_deg: 0.0}
+ground_truth:
+  # Test-only channel (ADR 2026-10-28); production nodes never consume it.
+  odometry_rate_hz: 30

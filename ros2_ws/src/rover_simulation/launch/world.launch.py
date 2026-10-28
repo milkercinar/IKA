@@ -14,12 +14,14 @@ from launch.actions import (
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node
+import yaml
 
 
 def gazebo(context):
     world = LaunchConfiguration("world").perform(context)
     headless = LaunchConfiguration("headless").perform(context).lower() == "true"
-    gz_args = f"-r -v 3 {'-s ' if headless else ''}{world}"
+    # Rendering sensors (LiDAR, camera) need EGL headless rendering without a GUI.
+    gz_args = f"-r -v 3 {'-s --headless-rendering ' if headless else ''}{world}"
     return [
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
@@ -29,6 +31,59 @@ def gazebo(context):
             ),
             launch_arguments={"gz_args": gz_args}.items(),
         )
+    ]
+
+
+def bridge_qos_overrides(share: str) -> dict:
+    """Publisher QoS for each bridged ROS topic, taken from the contract registries."""
+
+    def load(*parts):
+        with open(os.path.join(share, *parts), encoding="utf-8") as stream:
+            return yaml.safe_load(stream)
+
+    contract = {t["name"]: t.get("qos") for t in load("contract", "topic_contract.yaml")["topics"].values()}
+    profiles = load("contract", "qos_profiles.yaml")["profiles"]
+    overrides = {}
+    for entry in load("config", "gz_bridge.yaml"):
+        profile = profiles.get(contract.get(entry["ros_topic_name"]))
+        if entry["direction"] != "GZ_TO_ROS" or profile is None:
+            continue  # /clock and /sim/* keep the bridge default (reliable)
+        prefix = f"qos_overrides.{entry['ros_topic_name']}.publisher"
+        overrides.update(
+            {
+                f"{prefix}.reliability": profile["reliability"],
+                f"{prefix}.durability": profile["durability"],
+                f"{prefix}.history": profile["history"],
+                f"{prefix}.depth": profile["depth"],
+            }
+        )
+    return overrides
+
+
+TARGET_MARKER_SDF = """<sdf version="1.8"><model name="{name}"><static>true</static>
+<pose>{x} {y} 0.004 0 0 0</pose><link name="link"><visual name="marker">
+<transparency>0.4</transparency>
+<geometry><cylinder><radius>0.12</radius><length>0.006</length></cylinder></geometry>
+<material><ambient>0.85 0.45 0.05 1</ambient><diffuse>0.85 0.45 0.05 1</diffuse></material>
+</visual></link></model></sdf>"""
+
+
+def inert_target_markers(context):
+    """Visual-only markers (no collision) for the inert targets of the scenario file."""
+    with open(LaunchConfiguration("targets_file").perform(context), encoding="utf-8") as stream:
+        scenario = yaml.safe_load(stream)
+    return [
+        Node(
+            package="ros_gz_sim",
+            executable="create",
+            name=f"spawn_{target['id']}",
+            output="log",
+            arguments=[
+                "-world", "ika_survey_field",
+                "-string", TARGET_MARKER_SDF.format(name=f"inert_target_{target['id']}", x=target["x"], y=target["y"]),
+            ],
+        )
+        for target in scenario["targets"]
     ]
 
 
@@ -43,6 +98,11 @@ def generate_launch_description():
                 description="SDF world file.",
             ),
             DeclareLaunchArgument(
+                "targets_file",
+                default_value=os.path.join(share, "config", "synthetic_ground_targets.yaml"),
+                description="Test-only inert target scenario (ground truth).",
+            ),
+            DeclareLaunchArgument(
                 "headless",
                 default_value="false",
                 description="true runs the Gazebo server only (no GUI).",
@@ -52,12 +112,16 @@ def generate_launch_description():
             # A missing GZ_PARTITION fails the launch instead of sharing a partition.
             SetEnvironmentVariable("IGN_PARTITION", EnvironmentVariable("GZ_PARTITION")),
             OpaqueFunction(function=gazebo),
+            OpaqueFunction(function=inert_target_markers),
             Node(
                 package="ros_gz_bridge",
                 executable="parameter_bridge",
                 name="gz_bridge",
                 output="screen",
-                parameters=[{"config_file": os.path.join(share, "config", "gz_bridge.yaml")}],
+                parameters=[
+                    {"config_file": os.path.join(share, "config", "gz_bridge.yaml")},
+                    bridge_qos_overrides(share),
+                ],
             ),
         ]
     )

@@ -20,7 +20,7 @@ authority or physical safety.
 5. All time-dependent simulation nodes use simulation time.
 6. No environment-specific topic/frame alias is introduced.
 
-Progress: R2 (2026-10-28) automates checks 1, 2 and 5 plus static sensor/track TF in `rover_bringup/test/test_sim_smoke.py`; check 3 completes with R5/R6 (`odom`/`map` owners) and check 4 with R3 sensors.
+Progress: R2 (2026-10-28) automates checks 1, 2 and 5 plus static sensor/track TF in `rover_bringup/test/test_sim_smoke.py`. R3 (2026-10-28) automates checks 4 (LiDAR points, IMU, GNSS, front camera image/info and ground detector; scan with R6, wheel odometry with R4), 5 and 6 in `test_sim_sensors.py`. Check 3 completes with R5/R6 (`odom`/`map` owners).
 
 Record launch command, branch/commit/dirty state, image, world, profile, observed
 topics/TF owners, result and failures in the Rover Core worklog. A headless empty

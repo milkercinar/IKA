@@ -11,6 +11,8 @@ if(BUILD_TESTING)
   find_package(launch_testing_ament_cmake REQUIRED)
   # Headless Gazebo smoke test (MVP R2); needs the Jammy/Humble/Fortress sim image.
   add_launch_test(test/test_sim_smoke.py TIMEOUT 180)
+  # Headless sensor contract test (MVP R3).
+  add_launch_test(test/test_sim_sensors.py TIMEOUT 240)
 endif()
 
 ament_package()

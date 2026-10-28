@@ -1,8 +1,43 @@
-# ros_gz_bridge mappings for the canonical simulation (MVP R2: clock only).
-# Later MVPs append sensor/drive mappings here; ROS names must match
-# compatibility/topic_contract.yaml exactly.
+# ros_gz_bridge mappings for the canonical simulation.
+# ROS names must match compatibility/topic_contract.yaml exactly; Gazebo-side
+# names (/ika/...) are internal. Later MVPs append drive/odometry mappings.
 - ros_topic_name: "/clock"
   gz_topic_name: "/clock"
   ros_type_name: "rosgraph_msgs/msg/Clock"
   gz_type_name: "ignition.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# R3 sensors
+- ros_topic_name: "/sensors/lidar/points"
+  gz_topic_name: "/ika/lidar/points"
+  ros_type_name: "sensor_msgs/msg/PointCloud2"
+  gz_type_name: "ignition.msgs.PointCloudPacked"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/sensors/imu/data"
+  gz_topic_name: "/ika/imu"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "ignition.msgs.IMU"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/sensors/gnss/fix"
+  gz_topic_name: "/ika/navsat"
+  ros_type_name: "sensor_msgs/msg/NavSatFix"
+  gz_type_name: "ignition.msgs.NavSat"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/sensors/camera/front/image_raw"
+  gz_topic_name: "/ika/camera_front/image"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "ignition.msgs.Image"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/sensors/camera/front/camera_info"
+  gz_topic_name: "/ika/camera_front/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "ignition.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+# Simulation-private, test-only ground truth (ADR 2026-10-28). Never consumed
+# by autonomy, perception, Gateway or Ground Station code.
+- ros_topic_name: "/sim/ground_truth/odometry"
+  gz_topic_name: "/ika/sim/ground_truth_odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "ignition.msgs.Odometry"
   direction: GZ_TO_ROS

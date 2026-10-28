@@ -1,6 +1,16 @@
 # Synthetic Ground Detector
 
-Status: required simulation-first component; not yet implemented.
+Status: **implemented in R3 (2026-10-28)** as `rover_simulation/scripts/synthetic_ground_detector.py`; launched by `rover_bringup/sim.launch.py`.
+
+## R3 Implementation
+
+- Scenario: `rover_simulation/config/synthetic_ground_targets.yaml` (`simulation_only_test_ground_truth`, seed, detector config, inert targets with id/x/y/sigma/peak). The launch spawns visual-only, collision-free orange markers for each target from the same file; `targets_file:=...` selects another scenario.
+- Pose: detector head = `/sim/ground_truth/odometry` pose ∘ `sensor_mounts.ground_detector_link` from `sandbox_dimensions.yaml`. `/sim/*` is simulation-private and test-only (ADR 2026-10-28).
+- Signal: `normalized_signal = clip(Σ peak·exp(-d²/2σ²) + N(0, noise), 0, 1)`; generic curve, not physics.
+- Health: `HEALTH_OK` nominally; `HEALTH_DEGRADED` with reduced quality by injected degradation; `HEALTH_FAULT` with zero quality when the pose is stale or missing, so a missing pose is never reported as "no indication".
+- Fault injection: dropout, false spike and degradation probabilities (all 0 by default) plus seeded noise.
+- Status: `/sensors/ground_detector/status` (DiagnosticArray, 1 Hz) reports source mode, normalization version, scenario ID, seed and reading count.
+- Tests: `rover_simulation/test/test_synthetic_detector.py` (model, mount offset, fault/degraded/dropout) and `rover_bringup/test/test_sim_sensors.py` (contract and high signal over a target in Gazebo).
 
 ## Purpose
 

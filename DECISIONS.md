@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-28 - Simulation Sensors, Private Ground-Truth Channel and Fortress Workarounds
+
+Status: Accepted by Oğuzhan Elmas (MVP R3; generic simulation defaults approved with "devam et")
+
+Context:
+- MVP R3 needs simulated LiDAR, IMU, GNSS, front camera and a synthetic ground detector on the frozen ROS contract before any real sensor exists.
+- The synthetic detector must know where the detector head is relative to inert virtual targets; `odom`/`map` TF does not exist until R5/R6, and `SYNTHETIC_GROUND_DETECTOR.md` requires ground truth to stay on a test-only channel.
+- Gazebo Fortress 6.18 behaviours observed on 2026-10-28: ign-transport 11 honours only `IGN_PARTITION`; ign-sensors 6 applies NavSat horizontal noise to latitude/longitude in degrees; `ros_gz_bridge` publishes reliable QoS unless overridden.
+
+Decision:
+- Generic sensor parameters live in one simulation-only file, `config/simulation/sensor_models.yaml` (16-channel 360° LiDAR 10 Hz, 1280×720 90° camera 15 Hz, IMU 100 Hz, GNSS 5 Hz with metre noise, simulation-only world georeference). They are not datasheet values.
+- Gazebo sensor topics are internal (`/ika/...`); the bridge exposes only exact contract names. Bridge publisher QoS is derived at launch from `topic_contract.yaml` + `qos_profiles.yaml`.
+- `/sim/*` is a reserved simulation-private, test-only ROS namespace. `/sim/ground_truth/odometry` (`nav_msgs/msg/Odometry`, frame `sim_world` -> `base_link`, never bridged to `/tf`) feeds the synthetic detector adapter and evaluation/tests only. Autonomy, perception, Gateway and Ground Station code must not consume `/sim/*`; it is not part of the Fake/Gazebo/Physical outward contract and has no physical equivalent.
+- Inert target scenarios (`rover_simulation/config/synthetic_ground_targets.yaml`) are labeled `simulation_only_test_ground_truth`; only the synthetic adapter and tests read them.
+- Fortress workarounds: the world launch maps `GZ_PARTITION` to `IGN_PARTITION`; the Xacro converts the metre GNSS horizontal noise to degrees for Fortress.
+
+Consequences:
+- ROS contract 1.3.0, MQTT 1.1.0 and payload 1.0.0 are unchanged; no new canonical topic or frame.
+- CI checks that sensor models stay simulation-only, the world georeference copy matches its source, the bridge only publishes contract or `/sim/*` names and the target scenario stays labeled.
+- R5 may compare EKF output against `/sim/ground_truth/odometry` in tests; production localization never reads it.
+
 ## 2026-10-25 - Partial Physical Platform, Serviceable Power Boundary and Sensor Masts
 
 Status: Accepted by Oğuzhan Elmas; operationally supersedes the no-hardware state in the 2026-10-09 ADR and promotes minimum front-camera colorization from optional to core.

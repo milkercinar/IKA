@@ -4,7 +4,7 @@ Current core simulation plan includes seeded inert-target worlds and a hardware-
 
 Gazebo Fortress worlds, plugins and bridges for the canonical rover.
 
-Status: **R2 world + clock bridge implemented** (sensors R3, tracked drive R4 pending). Implement only against the canonical Interface v1 and Architecture Freeze v0.1.
+Status: **R2 world/clock + R3 sensors and synthetic detector implemented** (tracked drive R4 pending). Implement only against the canonical Interface v1 and Architecture Freeze v0.1.
 
 ## Contents (R2)
 
@@ -12,9 +12,16 @@ Status: **R2 world + clock bridge implemented** (sensors R3, tracked drive R4 pe
 | --- | --- |
 | `worlds/ika_survey_field.sdf` | Canonical world: flat ground, visual 30 m × 30 m survey-field outline, static obstacles (two boxes, wall, pillar) and an ~8° ramp for later 3D/2.5D tests. Simulation-only; not a real site. |
 | `launch/world.launch.py` | Starts Fortress (`headless:=true` for server only) and `ros_gz_bridge` from `config/gz_bridge.yaml`. Maps the project `GZ_PARTITION` to Fortress's `IGN_PARTITION`; fails if `GZ_PARTITION` is missing. |
-| `config/gz_bridge.yaml` | Bridge mappings; R2 bridges `/clock` only. Later MVPs append sensor/drive topics with exact contract names. |
+| `config/gz_bridge.yaml` | Bridge mappings: `/clock`, R3 LiDAR/IMU/GNSS/camera to exact contract names, and the test-only `/sim/ground_truth/odometry`. Publisher QoS is derived at launch from the installed `contract/topic_contract.yaml` + `qos_profiles.yaml`. |
+| `config/synthetic_ground_targets.yaml` | Test-only ground-truth scenario: seed, detector config/fault injection and inert virtual targets. The launch spawns visual-only markers from it. |
+| `scripts/synthetic_ground_detector.py` | Synthetic ground-detector adapter publishing `/sensors/ground_detector/{reading,status}` (see `docs/08_simulation_gazebo/SYNTHETIC_GROUND_DETECTOR.md`). |
+| `test/test_synthetic_detector.py` | Unit tests for the detector model and fault handling (no Gazebo). |
 
-Physics step is 4 ms (as in the upstream Fortress tracked-vehicle example). Sensor links are merged into `base_link` by SDF conversion; only the track links stay separate (`preserveFixedJoint`). R3 sensor plugins must therefore set their ROS `frame_id` explicitly.
+The world loads the Sensors (ogre2), IMU and NavSat systems and a simulation-only georeference copied from `config/simulation/sensor_models.yaml` (CI checks drift). Headless runs add `--headless-rendering` (EGL) for the LiDAR/camera. Sensor plugins live in `rover_description/urdf/gazebo_sensors.xacro`.
+
+`/sim/*` is a simulation-private, test-only namespace (ADR 2026-10-28): production autonomy/perception/Gateway/Ground Station code must never subscribe to it.
+
+Physics step is 4 ms (as in the upstream Fortress tracked-vehicle example). Sensor links are merged into `base_link` by SDF conversion; only the track links stay separate (`preserveFixedJoint`). Every sensor plugin therefore sets its ROS `frame_id` with `ignition_frame_id`. Fortress applies NavSat horizontal noise in degrees; the Xacro converts the metre value.
  Environment-specific adapters may differ; public topic/frame/Gateway semantics may not. Unknown hardware parameters remain TBD.
 
 Each selected physical component requires a geometry reference plus behavior plugin/adapter/fault model. Fidelity states follow `DIGITAL_TWIN_FIDELITY_PLAN.md`; CAD appearance alone is not accepted simulation behavior. The generic tracked sandbox (Fortress `TrackedVehicle`/`TrackController`) is explicitly non-canonical for fabrication.
