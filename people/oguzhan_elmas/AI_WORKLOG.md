@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-28 — PLAN-OGUZHAN-DEADLINES-018 — Otonom MVP sırası ve haftalık hedef eşlemesi
+
+- Kayıt durumu: COMPLETED for documentation/plan; R2 remains NEXT
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas, Oğuzhan'ın açık `deadlines.pdf` ile MVP planını eşleme isteğiyle. Oğuzhan'ın R2 uygulaması veya fiziksel kabulü olarak gösterilmez.
+- Kişinin bu görevdeki rolü: Captain / Rover Core MVP planı ve ekipler arası kapı sahibi.
+- İstek ve kapsam: Güncel proje/status/rol dokümanlarını ve root `deadlines.pdf` Otonom W01-W14/G01-G12 maddelerini karşılaştırmak; simülasyonu ilk sıraya koyup Oğuzhan'ın teknik MVP sırasını, kabulünü ve Ocak fiziksel kapılarını tutarlı hale getirmek.
+- Başlangıç durumu: `origin/develop=ce59916`; R1 DONE, R2 NEXT, gerçek Gazebo rover smoke yok. Eski tablo R13/R14 survey/replan'ı R7/R8 safety/Nav2 kabulünden önce sıralıyordu. Core front-camera colored point cloud için ayrı Oğuzhan entegrasyon MVP'si ve W11-W14 fiziksel kapılar yoktu. Partial platform `reported_present_unverified` ve advanced sensors absent; PDF kutuları kanıtla işaretlenecek hedefler.
+- Ayrıntılı yapılanlar: PDF 1-3. sayfaları metin ve görsel olarak okundu; W01-W14/G01-G12 → R2-R15/H1-H4 matrisi yazıldı. R2 ilk çalışma olarak Fortress world/spawn/tek ilerleyen `/clock`/TF/headless+GUI kanıtına bağlandı. R3-R6 sensor/drive/EKF/map, R7-R8 fail-safe/Nav2, sonra R13-R14 coverage/hazard, R9 Gateway, yeni R15 ön RGB-LiDAR colorized cloud, R10-R12 GCS/perception/fault/sim release olarak sıralandı. H2-H4 Ocak bench/sensor/field işi GATED, receipt ve Nisa elektrik kabulüne koşullu. Roadmap, onboarding, status ve smoke/handoff eski ifadeleri eşitlendi; PDF ve frozen contract değiştirilmedi.
+- Değiştirilen/oluşturulan dosyalar: `people/oguzhan_elmas/{MVP_PLAN,PROFILE,AI_WORKLOG}.md`; `docs/01_team/ONBOARDING_OGUZHAN.md`; `docs/13_roadmap/roadmap.md`; `docs/11_testing/SIMULATION_SMOKE_TEST.md`; `PROJECT_STATUS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`.
+- Kararlar ve contract etkisi: Oğuzhan'ın açık onayıyla yalnız plan/sıra güncellendi; ROS 1.3.0, MQTT 1.1.0, payload 1.0.0, topic/frame/API adları ve Fake/Gazebo/Physical parity değişmedi. `main` release-only, `develop` entegrasyon baseline'ı kalır. 31 Aralık yazılım ve 31 Ocak koşullu fiziksel hedefler kabul kanıtı değildir.
+- Doğrulama: `pdfinfo`/`pdftotext -layout`, PDF Otonom sayfalarının PNG incelemesi; person/team/repository/ROS validators ve `show_person_history.py oguzhan` geçti; `git diff --check` temiz. Exact sonuçlar Rover Core `WORKLOG`da.
+- Çalıştırılmayanlar: Gazebo/ROS runtime, R2 spawn/clock/GUI, Nav2/mapping/survey, Jetson/physical motion, elektrik ve saha kabulü.
+- Git teslimi: `feature/autonomy-mvp-deadline-alignment`; integrated `origin/develop` commit ve CI sonucu teslim sonrası kaydedilir; `main` değişmez.
+- Handoff ve bağımlılıklar: Oğuzhan ayrı R2 implementation taskını açar. İlker/Baran R14 anomaly ve R15 calibration/colorization kanıtı, Zeynep R9/R10 GCS transport/UI, Nisa H2 elektrik kabulü, Ahmet/Sümeyye H3 CAD/as-built girdisi sağlar. Bunlar tamamlanmış gibi gösterilmez.
+- Açık riskler ve TBD: Aralık takvimi yoğun; R2 smoke henüz yok. Exact sensör/driver/encoder ve JetPack verileri, 3B mapper seçimi, fiziksel güvenlik kabulü ve role handoff'ları açık.
+- Sonraki adım: `feature/simulation-r2-*` görevinde canonical Fortress world + tek spawn + ilerleyen tek `/clock`/TF headless ve GUI smoke testini gerçekleştir, kanıtı R2/W01'e yaz.
+
 ## 2026-10-26 — GS-PR2-INTEGRATION-017 — Zeynep Fake Rover PR inceleme ve ürün yerleşimi
 
 - Kayıt durumu: COMPLETED; v0.1 partial scope açıkça korunur

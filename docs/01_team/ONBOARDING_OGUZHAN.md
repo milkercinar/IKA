@@ -51,13 +51,15 @@ Fake, Gazebo and physical implementations may replace drivers/adapters only. Top
 
 The ordered, testable plan of all of Oğuzhan's work (Rover Core R-MVPs and captain K-items) is [people/oguzhan_elmas/MVP_PLAN.md](../../people/oguzhan_elmas/MVP_PLAN.md). It is authoritative for order and acceptance; the list below is the background summary. Run `python3 scripts/show_person_history.py oguzhan` to see the current MVP.
 
+Root [deadlines.pdf](../../deadlines.pdf) sets W01-W14 Otonom target weeks and G01-G12 shared gates. The MVP plan contains the exact crosswalk and acceptance criteria. Start with **R2 canonical Fortress world/spawn/single `/clock`/TF smoke**; R1 is already done and R2 is still `NEXT`. Follow `R3 → R4 → R5 → R6 → R7 → R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`. R7/R8 safety/Nav2 acceptance precedes moving survey missions. The software target is 31 December 2026; H1 is a separate evidence track, while H2-H4 January physical steps remain gated on actual receipts, CAD and Nisa's electrical approval. Target weeks never mark an MVP complete by themselves.
+
 
 1. Copy `compatibility/env/oguzhan.env.example` to `.env` and run `bash compatibility/validate_runtime_env.sh .env`.
 2. Check `PROJECT_STATUS.md` and Rover Core `STATUS.md`: the Humble/Fortress sim image and ten package scaffolds passed on 2026-10-07. Rebuild only after relevant Docker/dependency changes; do not repeat work just because a new chat starts.
 3. Build the clearly labeled L1 tracked rover (Fortress TrackedVehicle) and canonical `/clock`/TF/sensor flow. It remains simulation-only evidence until reviewed CAD/as-built correlation; no unmeasured physical limit/calibration claim is allowed.
-4. Retain the incremental 2D SLAM Toolbox/Nav2 path, then validate core 3D map + 2.5D traversability, synthetic detector, coverage, anomaly keep-out/replan and Gateway/Fake parity entirely in simulation.
+4. Retain the incremental 2D SLAM Toolbox/Nav2 path, then validate core 3D map + 2.5D traversability. Complete `rover_vehicle` freshness and Nav2/teleop command-chain acceptance before moving survey missions; then add coverage, anomaly keep-out/replan and Gateway/Fake parity entirely in simulation.
 5. Validate Nav2/teleop safety separately with `ros2 run rover_navigation check_velocity_authority.py --full-chain` while the canonical simulation stack is running.
-6. Run simulation-mode `EXP_SLAM_###`, `EXP_SURVEY_###`, `EXP_GROUND_###`, `EXP_NAV_###` and `EXP_FUSION_###`; record the actual mode and hardware state rather than `none` by default.
+6. Integrate AI's minimum front-camera RGB-LiDAR colorization as core R15, and run simulation-mode `EXP_SLAM_###`, `EXP_SURVEY_###`, `EXP_GROUND_###`, `EXP_NAV_###` and `EXP_FUSION_###`; record the actual mode and hardware state rather than `none` by default.
 7. In separate gated physical tasks, identify reported-present parts, receive Nisa/Ahmet handoffs, replace only evidence-backed placeholders, then correlate against as-built hardware.
 
 ## Forbidden

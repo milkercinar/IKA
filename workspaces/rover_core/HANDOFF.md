@@ -31,7 +31,7 @@
 - Beklenen alıcı: Oğuzhan / Rover Core
 - İstenen eylem veya karar: Revisioned STEP/mesh/mass/CoG/inertia/mount transforms and later as-built deviations; import into Xacro/URDF and Gazebo behavior models
 - İlgili dosya/interface: `config/mechanical/cad_handoff.yaml`, REP-103 frames, `rover_description`, `rover_simulation`
-- Mevcut doğrulama: No BOM/CAD/physical rover exists
+- Mevcut doğrulama: Partial tracked platform is `reported_present_unverified`; accepted exact BOM/CAD/as-built revision and component behavior evidence do not yet exist.
 - Kabul ölçütü: Scale/origin/TF/collision/inertia checks and component behavior evidence pass at the declared fidelity level
 - Sonraki adım: Wait for accepted BOM and Mechanical CAD task
 

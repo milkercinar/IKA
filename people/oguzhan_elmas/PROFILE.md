@@ -9,4 +9,4 @@
 
 Oğuzhan adına yapılan her AI görevi bu kişisel günlüğe ve ilgili teknik workspace günlüğüne aynı task ID ile yazılır. AI'nın yaptığı iş Oğuzhan bizzat yapmış gibi gösterilmez.
 
-Current mine-aware duties: core 3D mapping, 2.5D traversability, bounded coverage planner, synthetic/physical detector adapter boundary, `SurveyArea`, suspected-hazard keep-out/replan, mission orchestration and Gateway ROS integration. Exact detector/hardware remains TBD and absent; Oğuzhan's AI must use the frozen ROS 1.2/MQTT 1.1 contracts and safe terminology.
+Current mine-aware duties: core 3D mapping, 2.5D traversability, bounded coverage planner, synthetic/physical detector adapter boundary, `SurveyArea`, suspected-hazard keep-out/replan, mission orchestration and Gateway ROS integration. Exact detector/hardware remains TBD and absent; Oğuzhan's AI must use the frozen ROS 1.3.0/MQTT 1.1.0/payload 1.0.0 contracts and safe terminology. Root `deadlines.pdf` supplies target weeks; `MVP_PLAN.md` supplies ordered work and acceptance. Current R2 is canonical simulation bring-up.

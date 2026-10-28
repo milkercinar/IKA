@@ -1,6 +1,6 @@
 # Project Status
 
-Son güncelleme: 2026-10-26
+Son güncelleme: 2026-10-28
 
 ## Durum
 
@@ -42,7 +42,7 @@ Architecture Freeze v0.1, ROS contract 1.3.0, MQTT registry 1.1.0 ve payload sch
 
 ## Şimdi Başlatılabilir İlk İşler
 
-1. Oğuzhan: mevcut R2/R3 digital twin akışına generic `ground_detector_link`, sentetik detector adapter ve core 3B mapping tasarımını eklemek; sonra coverage/keep-out/replan MVP'leri.
+1. Oğuzhan: önce **R2 canonical Fortress world + tek rover spawn + ilerleyen tek `/clock`/TF duman testi**. Ardından R3 sensors/bridge, R4 tracked drive, R5 EKF, R6 3B/2D/2.5D mapping, R7-R8 güvenli sürüş/Nav2 kabulü, R13-R14 survey/hazard, R9 Gateway, R15 ön RGB-LiDAR renkli bulut ve R10-R12 tam entegrasyon/sim sürümü. Fiziksel H hattı koşullu ve paraleldir.
 2. İlker/Baran: görev sahibini ayrı belirleyerek normalized reading -> anomaly clustering için sentetik dataset/metric baseline; visual detection hattını paralel korumak.
 3. Zeynep: single `RoverTransport` + separate `rover_mock`; survey polygon/status/anomaly/route Fake senaryoları ve katmanlı UI.
 4. Nisa: as-is battery/driver/Jetson/RC electrical identification; keyed control-contactor-fuse-E-stop-charge-interlock schematic and acceptance plan; exact values evidence-gated.
@@ -82,4 +82,4 @@ Oğuzhan'ın 26.10.2026 isteğiyle Zeynep'in `GS-FAKE-001` PR #2 Fake Rover v0.1
 
 ## Haftalık Takvim Artefaktı
 
-Oğuzhan'ın 2026-10-25 isteğiyle [deadlines.pdf](deadlines.pdf) ayrı bir işaretlenebilir koordinasyon artefaktı olarak eklendi: 26 Ekim 2026 - 31 Ocak 2027, Otonom/AI/Ground/Elektrik/Mekanik sayfaları ve 12 ortak kesişme kapısı. Yazılım/simülasyon hedefi 31 Aralık 2026, fiziksel entegrasyon hedefi 31 Ocak 2027'dir. Büyük sensörlerin Aralık başında gelişi yalnız plan varsayımıdır; kabul edilmiş/teslim alınmış donanım olarak okunmaz. PDF kutuları iş/kanıt tamamlandıkça işaretlenir; teknik kaynak gerçekliği `CURRENT_HARDWARE_STATE.md`, workspace ve deney kayıtlarıdır. Bu artefakt MVP sırasını veya frozen contract'ı değiştirmez.
+Oğuzhan'ın 2026-10-25 isteğiyle [deadlines.pdf](deadlines.pdf) ayrı bir işaretlenebilir koordinasyon artefaktı olarak eklendi: 26 Ekim 2026 - 31 Ocak 2027, Otonom/AI/Ground/Elektrik/Mekanik sayfaları ve 12 ortak kesişme kapısı. Yazılım/simülasyon hedefi 31 Aralık 2026, fiziksel entegrasyon hedefi 31 Ocak 2027'dir. Büyük sensörlerin Aralık başında gelişi yalnız plan varsayımıdır; kabul edilmiş/teslim alınmış donanım olarak okunmaz. PDF kutuları iş/kanıt tamamlandıkça işaretlenir; teknik kaynak gerçekliği `CURRENT_HARDWARE_STATE.md`, workspace ve deney kayıtlarıdır. 2026-10-28'de [Oğuzhan MVP planı](people/oguzhan_elmas/MVP_PLAN.md) PDF Otonom W01-W14/G01-G12 hedeflerine eşlendi: R2 ilk iş, R7/R8 survey hareketinden önce, R15 front RGB-LiDAR core çıktısı, H2-H4 Ocak fiziksel işleri koşullu. Bu planlama bir Gazebo/runtime kabulü veya PDF kutularının tamamlandığı anlamına gelmez; frozen contract değişmedi.

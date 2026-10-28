@@ -1,5 +1,20 @@
 # Worklog - Rover Core
 
+## 2026-10-28 - Oğuzhan MVP planı ile Otonom deadline eşlemesi
+
+- İnsan sorumlu: Oğuzhan Elmas; Rover Core plan sahibi
+- Çalışan: Oğuzhan Elmas; Oğuzhan'ın açık plan/sıra güncelleme isteğiyle
+- Görev: `PLAN-OGUZHAN-DEADLINES-018` (planlama/dokümantasyon; R2 implementation değil)
+- Başlangıç: `origin/develop=ce59916`; R1 DONE, R2 NEXT. `deadlines.pdf` Otonom W01-W14 ve G01-G12 hedeflerini içeriyordu; MVP sırası survey R13/R14'ü güvenlik/Nav2 R7/R8'in önüne koyuyordu, R15 core renkli bulut ve Ocak H2-H4 koşullu kapıları yoktu. Roadmap'te renkli bulut yanlışlıkla optional görünüyordu; smoke test hardware state `none` diyordu.
+- Yapılanlar: PDF 2-3. sayfalardaki Otonom kontrol listesini ve 1. sayfadaki ortak kapıları R2-R15/H1-H4 ile bire bir eşledim. İlk iş R2 Fortress world/tek spawn/ilerleyen tek `/clock`/TF/headless+GUI; sonra R3 sensors, R4 drive, R5 EKF, R6 3B/2D/2.5D mapping; R7/R8 safety/Nav2 kabulü, sonra R13/R14 survey/hazard; R9 Gateway, R15 AI ile front RGB-LiDAR renkli 3B cloud; R10-R12 entegrasyon/test/sim sürümü. R6'ya stack ADR kanıtı, R2'ye sim TF/smoke kaydı, R12'ye ayrı `main` release sınırı eklendi. H1 as-is kanıtı paralel, H2-H4 Ocak fiziksel işleri GATED/receipt ve Nisa kabulüne bağlı yazıldı. Oğuzhan onboarding, roadmap, person profile, smoke/handoff ve proje/rover durumları eşlendi; PDF değiştirilmedi.
+- Contract etkisi: Yok; ROS 1.3.0, MQTT registry 1.1.0, payload 1.0.0, topic/frame/TF sahipliği ve Fake/Gazebo/Physical parity aynıdır. Tek front-camera colorized cloud mevcut core kapsam olarak açıklandı; ek kamera coverage advanced kalır.
+- Doğrulama: `pdfinfo`, `pdftotext -layout` ve PDF Otonom sayfalarının PNG görsel incelemesi; `validate_person_history.py` (9 profil), `validate_team_workflow.py` (13 rol belgesi), `validate_repository.py` (44 JSON/22 YAML/11 XML, 258 link/226 aktif Markdown), `validate_ros_contract.py` (ROS 1.3.0/MQTT 1.1.0/payload 1.0.0), `show_person_history.py oguzhan` ve `git diff --check` geçti.
+- Çalıştırılmayanlar: Gazebo spawn/clock/GUI, ROS runtime, 3B mapper, Nav2 motion, fiziksel/elektrik/saha kabulü. W01 kutusu veya R2 kriteri işaretlenmedi.
+- Sonuç: Plan ve durum kayıtları güncel; R2 `NEXT`, H1 `IN_PROGRESS`, H2-H4 `GATED`. Haftalık tarihler hedef, kanıt değil.
+- Açık risk/TBD: R2 gerçek smoke; exact hardware/JetPack/driver/encoder, sensör receipt ve 3B stack seçimi; Nisa elektrik kabulü; AI/Ground handoff ve Aralık sonu entegrasyon kapasitesi.
+- Sonraki adım: Ayrı `feature/simulation-r2-*` görevinde canonical Fortress world + tek rover spawn + ilerleyen tek `/clock`/TF headless/GUI kabulünü uygula ve W01 kanıtını kaydet.
+- Git teslimi: `feature/autonomy-mvp-deadline-alignment`; integrated `origin/develop` commit ve CI sonucu teslim sonrası bu satıra yazılır; `main` değişmez.
+
 ## 2026-10-16 - Mine-aware survey contract and simulation-first core plan
 
 - İnsan sorumlu: Oğuzhan Elmas; cross-cutting architecture owner

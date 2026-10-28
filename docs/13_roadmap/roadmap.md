@@ -3,24 +3,24 @@
 ## Core Sequence
 
 1. Freeze contracts/dev environment (v0.1 complete as design).
-2. Build one explicitly generic simulation-only rover with canonical clock/TF/sensor/Gateway contracts.
+2. First bring up one explicitly generic simulation-only rover in Fortress: R2 world/spawn/single advancing `/clock`/TF smoke, then R3 canonical sensors/bridge and R4 tracked drive/odometry.
 3. Fake Rover + Ground Station mission/telemetry implementation.
-4. Simulation-only local EKF + incremental 2D SLAM/Nav2 + core 3D mapping and 2.5D traversability.
-5. Synthetic single-head ground detector, survey-state grid, bounded coverage planner and `SurveyArea` action.
-6. Ground-anomaly clustering -> uncertainty keep-out -> autonomous replan; Ground Station survey layers and Fake/Gazebo parity.
-7. Camera detection/segmentation from public/synthetic/Gazebo/replay data and stable ROS output.
-8. Simulation fault/performance experiments and end-to-end mine-aware survey scenario.
+4. R5 local EKF, then R6 evidence-backed 3D mapper/2D SLAM/2.5D traversability choice and map products; preserve one TF publisher per edge.
+5. R7 vehicle command/LiDAR freshness interlock, then R8 Nav2/teleop/Collision Monitor acceptance before autonomous survey motion.
+6. R13 bounded coverage/`SurveyArea`, then R14 synthetic anomaly -> uncertainty keep-out -> autonomous replan, including partial/unreachable outcomes.
+7. R9 ROS Gateway survey/telemetry parity; R15 minimum front RGB-LiDAR colorized 3D cloud with AI handoff; R10/R11 Ground/AI end-to-end integration.
+8. R12 simulation fault/performance experiments, repeatable end-to-end mine-aware survey demo and software acceptance candidate.
 9. Future gate, only when Oğuzhan activates it: define hardware requirements/candidates including detector and accept exact BOM H3.
 10. Hand exact datasheet/CAD/constraints package to Ahmet; develop canonical fabrication CAD and BOM/CAD-matched twin.
 11. Nisa-approved power/EMI/safety, received compute/vehicle/detector adapters and controlled inert-target integration.
 12. As-built correlation, repeated end-to-end scenario and measured controlled-field results.
-13. Optional RGB–LiDAR colored point cloud only after core acceptance.
+13. Additional/multi-camera color coverage or semantic enrichment is optional/ADR-gated after the minimum front-camera core output.
 
-Integrate every 1–2 weeks using target selection -> navigate -> map -> observe -> report.
+Integrate every 1–2 weeks using target selection -> navigate -> map -> observe -> report. The target weeks and shared G01-G12 gates are in root `deadlines.pdf`; Oğuzhan's testable MVP order and weekly crosswalk are in `people/oguzhan_elmas/MVP_PLAN.md`. The target is software/simulation acceptance by 31 December 2026, conditional physical delivery by 31 January 2027. Dates do not substitute for tests or hardware receipt.
 
 ## Parallel Hardware / Mechanical / Simulation Gates
 
-All H0–DT2/P1 rows below are future gates. They are not active/completed hardware work and do not indicate that any part is selected, ordered or present.
+The partial tracked platform is `reported_present_unverified` under `CURRENT_HARDWARE_STATE.md`; as-is inventory/pre-integration may proceed in parallel. H0-H4 below are evidence gates, not claims that missing sensors are selected, ordered or present. Physical motion remains blocked until Nisa's electrical acceptance and Rover Core vehicle interlocks pass.
 
 | Gate | Required output | Owner/status |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ All H0–DT2/P1 rows below are future gates. They are not active/completed hardw
 | P1 fabrication | Manufactured assembly and as-built deviations | Ahmet/team; Nisa for power/electrical safety |
 | DT2 correlation | Sim-vs-measured experiments and updated model | Shared integration |
 
-Calendar dates remain TBD until the school interim/final deadlines are recorded; AI must not invent them.
+The coordination target dates are recorded in `deadlines.pdf` (W01-W14). School-administrative dates not verified there remain TBD. AI must distinguish planned dates from accepted hardware/test evidence.
 
 ## Contingency
 

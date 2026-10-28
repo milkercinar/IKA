@@ -9,7 +9,7 @@ authority or physical safety.
 - Ubuntu 24.04.4 host; Jammy/Humble/Fortress target container.
 - Personal runtime tuple validated from `.env`.
 - Canonical rover launch/model exists; until then this test remains pending.
-- Hardware state is `none`; any geometry/behavior used is `simulation-only`.
+- Physical state follows `docs/03_hardware/CURRENT_HARDWARE_STATE.md`: partial tracked platform is `reported_present_unverified`, while the canonical L1 geometry/behavior here remains `simulation-only` and is not an as-built twin.
 
 ## Checks
 

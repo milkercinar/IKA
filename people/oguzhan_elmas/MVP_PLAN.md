@@ -1,10 +1,32 @@
 # Oğuzhan Elmas — MVP Planı
 
 Current MVP: R2
-Son güncelleme: 2026-10-25
+Son güncelleme: 2026-10-28
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
 Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edilebilir MVP'lere bölünmüş halidir. Hangi AI (AI araçları) açılırsa açılsın **nerede kalındığını ve sıradaki işi buradan okur.** Ayrıntılı geçmiş [AI_WORKLOG.md](AI_WORKLOG.md) içindedir; bu dosya ileriye dönük plandır.
+
+## `deadlines.pdf` ile ilişki ve çalışma sırası
+
+Root [deadlines.pdf](../../deadlines.pdf) Otonom W01-W14 ve ortak G01-G12 kontrol kapıları için **hedef takvimdir**; kutu ancak ölçüm/test/dosya kanıtıyla işaretlenir. Bu plan, o hedeflere giden teknik bağımlılık ve kabul sırasıdır. Takvim tarihi bir MVP'yi `DONE` yapmaz; gecikme varsa gerçek durum/engel kaydedilir, bitmemiş MVP atlanmaz. Yazılım/simülasyon için hedef **31 Aralık 2026** (W10 içi), koşullu fiziksel teslim için **31 Ocak 2027**'dir. Büyük sensörlerin Aralık başında gelişi varsayımdır, envanter kanıtı değildir.
+
+**Şu anki tek Rover Core başlangıç işi R2:** mevcut R1 Xacro'yu canonical Fortress dünyasında tek rover olarak spawn et; ilerleyen tek `/clock`, TF, headless/GUI duman kanıtını kaydet. R2 bitmeden R3 veya haritalama işine geçmiş gibi kayıt açma. Sonraki zorunlu sıra `R3 → R4 → R5 → R6 → R7 → R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`'dir. R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R2'yi bloke etmez.
+
+| Otonom PDF haftası / ortak kapı | Hedeflenen teknik çıktı | MVP bağlantısı ve kapı |
+| --- | --- | --- |
+| W01 (26 Eki-01 Kas), G01 | Canonical sim spawn, `/clock` ve TF duman kaydı; mevcut tankın as-is envanterinde bilinmeyenler | R2; H1 yalnız kanıt toplama |
+| W02 (02-08 Kas) | Canonical sensör bridge ve palet sürüş/odometri adapter başlangıcı | R3 → R4 |
+| W03 (09-15 Kas), G02 | EKF/TF tek yayıncı; 3B mapper + 2D/2.5D türetim seçimi ADR | R5 → R6 karar kapısı; seçimi ölçmeden gerçek donanım iddiası yok |
+| W04 (16-22 Kas) | 3B map/Nav ürünleri ve güvenli hareket/Nav2 zinciri | R6 → R7 → R8; R8 motion kabulü olmadan survey sürüşü yok |
+| W05 (23-29 Kas), G03 | Alan kapsama durumu, sentetik tehlike keep-out/replan; ilk entegre kesit | R13 → R14; G03'te eksik Gateway/UI varsa açık partial kaydı |
+| W06 (30 Kas-06 Ara), G04 | Gateway ROS çevirisiyle 3B harita/tehlike/rota/durum senaryosu; gelmiş donanımın kanıt kontrolü | R9 ve R10 başlangıcı; H1 teslim varsa revizyon, yoksa sim |
+| W07 (07-13 Ara), G05 | AI ile ön RGB-LiDAR kalibrasyon arayüzü ve renkli bulut; sentetik survey regresyonu | R15, R14/R10 regresyonu; fiziksel kalibrasyon iddiası yok |
+| W08 (14-20 Ara), G06 | Gazebo alan seçimi → 3B harita → tehlike → alternatif rota + fault/manual/stop provası | R10 → R11 → R12 senaryo başlangıcı |
+| W09 (21-27 Ara), G07 | GCS/Gateway tam sim provası, EXP_SLAM/EXP_NAV, sürüm adayı | R12; G07 yalnız test/metrik/repro demo kanıtıyla |
+| W10 (28 Ara-03 Oca), G08 **31 Ara** | Simülasyon demo, test, parametre ve koşullu fiziksel geçiş paketi | R12 yazılım kabulü 31 Aralık'a kadar hedef; `main` yalnız ayrı release terfisiyle |
+| W11-W14 (04-31 Oca), G09-G12 | Elektrik kabulü → Jetson/driver bench → gelmiş sensörlerin kalibrasyonu → inert saha/as-built veya belgeli sim yedeği | H2 → H3 → H4; hepsi `GATED`, exact teslim ve Nisa güvenlik kabulü şart |
+
+**Uygulama kuralı:** Her MVP'nin tek sonraki adımı, sahibi, test komutu/ölçümü ve kanıt bağlantısı `ACTIVE_TASK`/`WORKLOG` ile kaydedilir. Otonom PDF kutusu, ilgili MVP kriteri veya ayrı kanıt gerçekten geçmeden işaretlenmez. W01 takvimi başlamış olsa da 2026-10-28 itibarıyla R2 `NEXT` ve kutuların tamamlandığına dair Rover Core kaydı yoktur.
 
 ## AI Oturum Kuralları
 
@@ -22,22 +44,26 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 | ID | MVP | Durum | Bağımlı | Kabul özeti |
 | --- | --- | --- | --- | --- |
-| R0 | Platform, sözleşmeler ve güvenli komut zinciri temeli | DONE | — | Freeze v0.1, Humble/Fortress image, ROS 1.1.1, safe Nav2 launch, publisher graph testi |
+| R0 | Platform, sözleşmeler ve güvenli komut zinciri temeli | DONE | — | Freeze v0.1, Humble/Fortress image, güncel ROS 1.3.0, safe Nav2 launch, publisher graph testi |
 | R1 | Rover tanımı (Xacro + TF) | DONE | R0 | URDF üretiliyor; `base_link` + LiDAR/IMU/GNSS/camera/ground-detector frames tek ağaçta |
 | R2 | Gazebo dünyası, spawn ve `/clock` | NEXT | R1 | Tek rover spawn; tek `/clock` ilerliyor; GUI + headless açılıyor |
 | R3 | Simüle sensörler ve bridge | TODO | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
 | R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | TODO | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
 | R5 | Lokal EKF (`odom -> base_link`) | TODO | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
-| R6 | Core 3D mapping + Nav map products | TODO | R5 | `/mapping/points`, `/mapping/map`, `/mapping/traversability`; TF/metrics (`EXP_SLAM_001`) |
-| R13 | Bounded coverage + survey state | TODO | R6 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
-| R14 | Synthetic anomaly + hazard keep-out/replan | TODO | R3, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
+| R6 | Core 3D mapping + Nav map products | TODO | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
 | R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | TODO | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
+| R13 | Bounded coverage + survey state | TODO | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
+| R14 | Synthetic anomaly + hazard keep-out/replan | TODO | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
 | R9 | Gateway ROS tarafı v1.3 | TODO | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
-| R10 | Ground Station ile survey uçtan uca sim entegrasyonu | TODO | R9 | UI polygon -> 3D map/coverage/anomaly/replan/route/status görünür |
-| R11 | Visual + ground-anomaly perception bağlantısı | TODO | R9 | camera detections and detector anomaly evidence -> MQTT -> UI |
-| R12 | Hata senaryoları ve `sim-v0.1` sürümü | TODO | R10, R11 | detector/localization/network faults + safe partial/fail; `develop` → `main` terfisi |
+| R15 | Ön RGB-LiDAR renkli 3B bulut entegrasyonu | TODO | R3, R6, AI kalibrasyon/çıktı handoff | `/perception/lidar/colorized_points`, sim kalibrasyon ve `EXP_FUSION_001` |
+| R10 | Ground Station ile survey uçtan uca sim entegrasyonu | TODO | R9, R15, Zeynep handoff | UI polygon -> 3D map/coverage/anomaly/replan/route/status görünür |
+| R11 | Visual + ground-anomaly perception bağlantısı | TODO | R9, AI handoff | camera detections and detector anomaly evidence -> MQTT -> UI |
+| R12 | Hata senaryoları ve `sim-v0.1` sürümü | TODO | R10, R11 | detector/localization/network faults + safe partial/fail; yazılım kabulü ve ayrı release kararı |
 | H1 | Fiziksel pre-integration: as-is evidence ve eksik donanım seçimi | IN_PROGRESS | Oğuzhan'ın açık fiziksel durum bildirimi | Present/unverified inventory, electrical/service interfaces, CAD/mast handoff and absent-hardware gates |
+| H2 | Fiziksel güç ve sürücü bench kabulü | GATED | H1, Nisa elektrik güvenlik kabulü | Jetson/ROS ve gerçek sürücü/encoder adapter'ı; otonom hareket kapısı açık kanıtla |
+| H3 | Gelmiş sensörler, kalibrasyon ve fiziksel Gateway | GATED | H2, exact receipt/BOM/CAD | Gerçek frame/time/calibration; önce bench, sonra kontrollü alan |
+| H4 | İnert saha, as-built ve fiziksel teslim | GATED | H3, kontrollü saha kabulü | `EXP_*`, as-built; fiziksel kapı geçmezse belgeli sim yedeği |
 | K1 | Ekip GitHub erişimi | IN_PROGRESS | — | Baran daveti kabul; Nisa/Ahmet/Sümeyye/Tuna collaborator durumu kayıtlı |
 | K2 | Ekibe ilk görevlerin dağıtılması | TODO | K1 | Zeynep Ground Station; İlker–Baran AI/Perception; Nisa Electrical görevleri kayıtlı |
 | K3 | Takvim yönetimi sınırı | DONE | — | İstisna: root `deadlines.pdf` işaretlenebilir koordinasyon takvimidir; bu MVP planı teknik sıra ve bağımlılık tutar |
@@ -71,18 +97,21 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### R2 — Gazebo dünyası, spawn ve `/clock`
 
 - Durum: NEXT
+- Takvim hedefi: W01 (26 Ekim-01 Kas), G01'in simülasyon dilimi; gecikirse gerçek sonuç kaydedilir.
 - Hedef: Rover'ın Fortress'ta tek komutla açılması.
 - Kapsam: `rover_simulation/worlds/` içinde birkaç engelli basit test dünyası; `ros_gz_sim` ile spawn; `preserveFixedJoint` ile palet linklerinin SDF'te ayrı kaldığının doğrulanması; `/clock` bridge; `rover_bringup` sim launch'ı; `use_sim_time:=true`.
 - Kabul kriterleri:
   - [ ] Tek launch komutuyla dünya + rover açılıyor (headless ve GUI).
   - [ ] Tek rover entity; adı profilden (`ROVER_ID`) geliyor.
   - [ ] Domainde tam bir `/clock` yayıncısı var ve ilerliyor.
+  - [ ] R1 TF ağacı sim zamanı ile tutarlı; launch/image/world/profile/commit ve smoke bulguları `WORKLOG`da.
   - [ ] Gazebo GUI senin ekranında açılıyor (X11/GPU ilk gerçek test).
-- Son oturum: 2026-10-26 — Zeynep'in `GS-FAKE-001` PR #2'si Oğuzhan isteğiyle ayrı koordinasyon/review görevinde güncel develop'a uyarlanıp test edildi; Ground ürün klasörleri/lock kararı kaydedildi. Rover Core R2 implementation'ı başlatılmadı, R2 hâlâ NEXT. Sonraki tek R2 adımı canonical Fortress world + rover spawn + ilerleyen tek `/clock` kabulünü uygulamak.
+- Son oturum: 2026-10-28 — `deadlines.pdf` W01/G01 hedefiyle MVP sırası eşlendi; R2 implementation veya Gazebo smoke bu planlama oturumunda çalıştırılmadı. R2 hâlâ NEXT. Sonraki tek adım canonical Fortress world + tek rover spawn + ilerleyen tek `/clock`/TF kabulünü uygulayıp headless/GUI kanıtını kaydetmek.
 
 ### R3 — Simüle sensörler ve bridge
 
 - Durum: TODO
+- Takvim hedefi: W02 (02-08 Kas); W01'de arayüz listesi hazırlanır.
 - Hedef: Fiziksel sürücülerin ileride vereceği topic'lerin aynısının simülasyondan gelmesi.
 - Kapsam: `gpu_lidar` → `/sensors/lidar/points` (PointCloud2), IMU → `/sensors/imu/data`, NavSat → `/sensors/gnss/fix`, kamera → `/sensors/camera/front/image_raw` + `camera_info`; seeded inert-target synthetic adapter -> `/sensors/ground_detector/reading` + status. `frame_id`'ler açıkça; QoS registry'den. Sensör/detector response değerleri simulation-only config'te.
 - Kabul kriterleri:
@@ -94,6 +123,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### R4 — Palet sürüşü, odometri ve `rover_vehicle` adapter
 
 - Durum: TODO
+- Takvim hedefi: W02 (02-08 Kas); güvenli hız zinciri W04'te R7/R8 ile kabul edilir.
 - Hedef: Final `/cmd_vel`'den rover hareketine giden yol; temel watchdog.
 - Kapsam: Gazebo `TrackedVehicle` + `TrackController` (kendi TF'i köprülenmez) → `/sensors/odometry/wheel` (`odom`/`base_link`, TF yayınlamaz). `rover_vehicle` düğümü `/cmd_vel`'i alıp özel sim aktüatör topic'ine verir; komut zaman aşımında sıfır. `/vehicle/status` (DiagnosticArray) ve sim `/vehicle/battery`.
 - Kabul kriterleri:
@@ -105,6 +135,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### R5 — Lokal EKF (`odom -> base_link`)
 
 - Durum: TODO
+- Takvim hedefi: W03 (09-15 Kas).
 - Hedef: TF sahipliği sözleşmesinin ilk yarısı.
 - Kapsam: `rover_localization` içinde `robot_localization` EKF (tekerlek odometrisi + IMU), sim parametreleri; `/localization/odometry`.
 - Kabul kriterleri:
@@ -116,43 +147,21 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### R6 — Core 3D mapping + Nav map products
 
 - Durum: TODO
+- Takvim hedefi: W03'te stack/projeksiyon ADR kararı; W04'te çalışan 3B/2D/2.5D ürünleri.
 - Hedef: Core 3D map ile Nav2'nin kullanacağı 2D/2.5D ürünleri aynı `map` frame ve tek TF ownership altında üretmek.
 - Kapsam: Exact 3D mapper selection task (benchmark/evidence; implementation TBD) -> `/mapping/points`; `pointcloud_to_laserscan` + SLAM Toolbox incremental baseline -> `/mapping/map`; terrain projection -> `/mapping/traversability`; harita kaydetme/versioning.
 - Kabul kriterleri:
+  - [ ] 3B mapper, point-cloud-to-scan ve 2.5D traversability seçimi test dünyası/hesaplama kanıtıyla ADR'de; gerçek sensör parametresi gibi sunulmuyor.
   - [ ] `map -> odom -> base_link` kesintisiz; her edge'in tek yayıncısı var.
   - [ ] `/mapping/points` core 3D output and `/mapping/traversability` publish with valid frame/time.
   - [ ] Test dünyasında gezinti sonrası 3D/2D products tutarlı; kayıtlı `EXP_SLAM_001`.
   - [ ] `SIMULATION_SMOKE_TEST.md` tamamen geçiyor; `_shared/HANDOFF.md` smoke test kaydı kapanıyor.
 - Son oturum: —
 
-### R13 — Bounded coverage + survey state
-
-- Durum: TODO
-- Hedef: Ground Station'ın verdiği local-map polygon içindeki ulaşılabilir alanı audit edilebilir policy ile taramak.
-- Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı.
-- Kabul kriterleri:
-  - [ ] Self-intersecting/invalid/WGS84 polygon rejected; valid local-map polygon accepted.
-  - [ ] Only valid health/pose/height samples create `scanned_no_indication`; terminology tests reject safe/cleared inference.
-  - [ ] Pivot/reverse never sweeps unvalidated ground unless policy proves coverage.
-  - [ ] Requested/reachable/scanned/degraded/unknown/unreachable area metrics recorded in `EXP_SURVEY_001`.
-- Son oturum: —
-
-### R14 — Synthetic anomaly + hazard keep-out/replan
-
-- Durum: TODO
-- Hedef: Detector indication'ı haritada suspected-hazard bölgesine dönüştürmek ve kalan reachable coverage'a otonom devam etmek.
-- Bağımlılık: R3/R13 and İlker/Baran's contract-valid anomaly evidence node or deterministic baseline.
-- Kapsam: `/perception/ground_anomalies` -> `/mapping/hazard_zones` -> Nav2 keep-out, `/navigation/survey_route`, silent event/audit and route revision.
-- Kabul kriterleri:
-  - [ ] Repeated synthetic observations form stable anomaly ID/uncertainty zone; single event is not called confirmed mine.
-  - [ ] Valid alternate path replans without per-event operator approval and never enters keep-out.
-  - [ ] No valid path marks subarea unreachable and mission partial/failed; no forced crossing.
-  - [ ] `EXP_GROUND_001` and `EXP_NAV_###` record false events/localization/replan/keep-out metrics.
-- Son oturum: —
-
 ### R7 — `rover_vehicle` freshness interlock
 
 - Durum: TODO
+- Takvim hedefi: W04 (16-22 Kas); R8'den ve hareketli survey'den önce.
 - Hedef: Humble Collision Monitor'ün fail-open açığının yazılımda kapatılması.
 - Kapsam: `rover_vehicle` içinde `/cmd_vel` ve `/sensors/lidar/scan` tazelik kontrolü; biri bayatsa sıfır hız ve `/vehicle/status` uyarısı. Zaman aşımı değerleri simulation-only.
 - Kabul kriterleri:
@@ -165,6 +174,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### R8 — Nav2 + teleop komut zinciri kabulü
 
 - Durum: TODO
+- Takvim hedefi: W04 (16-22 Kas), R13/R14 otonom yürütmeden önce.
 - Hedef: `CONTROL_CHAIN_ACCEPTANCE.md`'nin tamamı.
 - Kapsam: Proje Nav2 params dosyası (sim footprint `sandbox_dimensions.yaml` ile uyumlu); `safe_navigation.launch.py` + SLAM/EKF birlikte; `teleop_twist_keyboard` → `/cmd_vel_teleop`; `/navigation/status` adapter'ı.
 - Kabul kriterleri:
@@ -174,9 +184,37 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] Bayat girdi testleri R7 ile birlikte geçiyor; `_shared/HANDOFF.md` komut zinciri kaydı kapanıyor.
 - Son oturum: —
 
-### R9 — Gateway ROS tarafı v1.2
+### R13 — Bounded coverage + survey state
 
 - Durum: TODO
+- Takvim hedefi: W05 (23-29 Kas), G03 ilk entegrasyon kesiti; Nav2 hareket kabulü R8'e bağlı.
+- Hedef: Ground Station'ın verdiği local-map polygon içindeki ulaşılabilir alanı audit edilebilir policy ile taramak.
+- Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı.
+- Kabul kriterleri:
+  - [ ] Self-intersecting/invalid/WGS84 polygon rejected; valid local-map polygon accepted.
+  - [ ] Only valid health/pose/height samples create `scanned_no_indication`; terminology tests reject safe/cleared inference.
+  - [ ] Pivot/reverse never sweeps unvalidated ground unless policy proves coverage.
+  - [ ] Requested/reachable/scanned/degraded/unknown/unreachable area metrics recorded in `EXP_SURVEY_001`.
+- Son oturum: —
+
+### R14 — Synthetic anomaly + hazard keep-out/replan
+
+- Durum: TODO
+- Takvim hedefi: W05 ilk keep-out/replan, W07 sentetik survey regresyonu; G03 partial olabilir.
+- Hedef: Detector indication'ı haritada suspected-hazard bölgesine dönüştürmek ve kalan reachable coverage'a otonom devam etmek.
+- Bağımlılık: R3/R8/R13 ve İlker/Baran'ın contract-valid anomaly evidence node'u veya açıkça etiketli deterministic baseline.
+- Kapsam: `/perception/ground_anomalies` -> `/mapping/hazard_zones` -> Nav2 keep-out, `/navigation/survey_route`, silent event/audit and route revision.
+- Kabul kriterleri:
+  - [ ] Repeated synthetic observations form stable anomaly ID/uncertainty zone; single event is not called confirmed mine.
+  - [ ] Valid alternate path replans without per-event operator approval and never enters keep-out.
+  - [ ] No valid path marks subarea unreachable and mission partial/failed; no forced crossing.
+  - [ ] `EXP_GROUND_001` and `EXP_NAV_###` record false events/localization/replan/keep-out metrics.
+- Son oturum: —
+
+### R9 — Gateway ROS tarafı v1.3
+
+- Durum: TODO
+- Takvim hedefi: W06 (30 Kas-06 Ara); G04 için Gazebo dış sınırı.
 - Hedef: Ground Station'ın Gazebo rover'ı Fake Rover ile aynı sözleşmeden sürebilmesi.
 - Kapsam: Existing navigate/stop/return-home plus `command/survey_area` -> `SurveyArea`; telemetry/mission plus survey status, ground anomalies and candidate route; schema validation/dedupe/stale/retained rules. Raw point cloud/video/detector packets never MQTT.
 - Kabul kriterleri:
@@ -185,9 +223,22 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] Aynı `message_id` iki kez çalışmıyor; bayat retained durum reddediliyor.
 - Son oturum: —
 
+### R15 — Ön RGB-LiDAR renkli 3B bulut entegrasyonu
+
+- Durum: TODO
+- Takvim hedefi: W07 (07-13 Ara), G05; AI'nin sim kalibrasyon/renklendirme handoff'u ile.
+- Hedef: Minimum tek ön RGB kamera ile görünen LiDAR noktalarını renkleyip canonical core 3B çıktıyı Ground Station görüntüleme hattına devretmek.
+- Kapsam: AI/Perception'ın intrinsic/extrinsic/zaman eşleşmesi fixture'ını Rover Core TF ve sim LiDAR/kamera akışıyla doğrulama; `/perception/lidar/colorized_points` tip/frame/QoS'u ve 3B görüntüleme aktarım sınırını koruma. Noktalar kamera FOV dışında renksiz kalabilir; gerçek kamera/LiDAR kalibrasyonu claim edilmez.
+- Kabul kriterleri:
+  - [ ] Sim kalibrasyon dosya revizyonu, TF ve timestamp eşleşmesi kayıtlı; sözleşme dışı frame/topic yok.
+  - [ ] Colorized point cloud canonical topic'te yayınlanıyor; görünür/görünmez noktalar ve reprojection hatası `EXP_FUSION_001` ile ölçülüyor.
+  - [ ] Zeynep'e 3B veri biçimi/örnek/perf handoff'u verildi; UI/Gateway bunu ayrı katmanda tüketebilir.
+- Son oturum: —
+
 ### R10 — Ground Station ile survey uçtan uca sim entegrasyonu
 
 - Durum: TODO
+- Takvim hedefi: W06 ilk Gateway kesiti, W07 renkli 3B/tehlike ortak örneği, W08 tam Gazebo provası.
 - Hedef: Kanonik senaryonun ilk çalıştırılması.
 - Bağımlılık: Zeynep'in backend + Fake Rover işi hazır olmalı.
 - Kapsam: `integration` profili, tek koordinatör; Zeynep'in Mac'i frozen Gateway contract'ına bağlanır; UI polygon -> Gazebo coverage/3D map -> anomaly/keep-out/replan -> survey state/route/status UI.
@@ -199,6 +250,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### R11 — Visual + ground-anomaly perception bağlantısı
 
 - Durum: TODO
+- Takvim hedefi: W07-W08; İlker/Baran handoff'u ile.
 - Hedef: Simüle camera detections and ground-detector anomaly evidence reach autonomy/Gateway/UI with separate semantics.
 - Bağımlılık: İlker/Baran'ın contract-valid `/perception/detections` ve `/perception/ground_anomalies` outputs.
 - Kapsam: Gazebo visual objects + inert virtual ground targets; both Gateway translations; AI cannot command vehicle.
@@ -210,20 +262,55 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### R12 — Hata senaryoları ve `sim-v0.1` sürümü
 
 - Durum: TODO
+- Takvim hedefi: W08 fault provası; W09/G07 sürüm adayı; **31 Aralık W10/G08 yazılım bitişi**.
 - Hedef: İlk gösterilebilir simülasyon sürümü.
-- Kapsam: Sensor/detector/localization loss, degraded scan, no valid route, MQTT reconnect, low battery (sim), cancellation; explicit partial/fail and no unsafe claim; release checklist and `develop` -> `main` promotion.
+- Kapsam: Sensor/detector/localization loss, degraded scan, no valid route, MQTT reconnect, low battery (sim), cancellation; explicit partial/fail and no unsafe claim; release checklist. `develop` -> `main` terfisi ayrı yetkili release adımıdır.
 - Kabul kriterleri:
   - [ ] Hata senaryolarında sistem güvenli durumda ve anlaşılır hata veriyor.
-  - [ ] `GIT_WORKFLOW.md` terfi kontrol listesinin tamamı geçiyor; `main`'e `sim-v0.1` olarak alındı.
+  - [ ] Repro demo/test/parametre ve açık sınırlar `develop` üzerinde 31 Aralık kabulü için kayıtlı; release checklist sonucu ve `main` terfisi ayrı kayıtta.
 - Son oturum: —
 
 ### H1 — Fiziksel pre-integration: as-is evidence ve eksik donanım seçimi
 
 - Durum: IN_PROGRESS
+- Takvim hedefi: W01 as-is envanter, W02-W05 Nisa/Ahmet arayüz ve tasarım devri, W06 teslim kontrolü; R hattından ayrı kanıt işi.
 - Kapı/sınır: Oğuzhan partial physical platformu bildirdi. `reported_present_unverified` items için as-is photo/nameplate/measurement/bench evidence toplanabilir; major absent hardware and exact electrical parts still require explicit selection evidence. Physical autonomous motion blocked.
 - Yapılacaklar: existing chassis/motor/driver/battery/Jetson/RC/ESP32 inventory; Nisa keyed control-contactor-fuse-E-stop-charge-interlock design; Ahmet/Sümeyye Sultan Çetinkaya external panel, LiDAR-camera, two-GNSS and communication mast parametric/as-is CAD; Oğuzhan BOM/URDF/Gazebo correlation.
 - Mine-aware additions: exact detector model/head count/controller/protocol, effective swath/height, health/self-test, EMI review and mount envelope are mandatory.
 - Son oturum: 2026-10-25 — State and cross-team architecture documented; no component identity/electrical/CAD/bench acceptance performed.
+
+### H2 — Fiziksel güç ve sürücü bench kabulü
+
+- Durum: GATED
+- Takvim hedefi: W11 (04-10 Oca), G09; tarih kapıyı otomatik açmaz.
+- Kapı/sınır: Nisa'nın yazılı elektrik/power/şarj/E-stop kabulü, exact sürücü/encoder arayüzü ve `rover_vehicle` freshness/interlock kabulü olmadan nonzero ROS-controlled physical motion yok.
+- Yapılacaklar: Enerjisiz inceleme ve ölçüm kanıtından sonra Jetson/ROS bench açılışı; gerçek motor sürücü/encoder adapter'ını datasheet/ölçümle eşleştir; kontrollü limitler ve fiziksel duruşu kaydet.
+- Kabul kriterleri:
+  - [ ] Nisa elektrik kabul tutanağı, exact parça kimlikleri ve güvenlik kapıları bağlı; başarısızsa blokaj açık.
+  - [ ] ROS/driver/encoder bench logu, komut/scan kesintisi ve E-stop/duruş kanıtı var; otonom sürüş izni ayrı belirtilmiş.
+- Son oturum: —
+
+### H3 — Gelmiş sensörler, kalibrasyon ve fiziksel Gateway
+
+- Durum: GATED
+- Takvim hedefi: W12 (11-17 Oca), G10; yalnız fiilen gelmiş ve doğrulanmış parça için.
+- Kapı/sınır: H2 kabulü, accepted BOM/CAD revision, sensör receipt/model/protocol ve güvenli bench koşulları. Eksik sensör Gazebo placeholder'ı olarak kalır.
+- Yapılacaklar: LiDAR/GNSS/kamera/dedektörün canonical frame/topic/time/health adapter'ı; intrinsic/extrinsic ve timestamp kanıtı; Gateway önce bench sonra kontrollü alan.
+- Kabul kriterleri:
+  - [ ] Her bağlanan cihazın exact model/revision ve kalibrasyon/TF/timestamp kanıtı var; Fake/Gazebo/Physical outward parity testi kayıtlı.
+  - [ ] Fiziksel Gateway özel ağda schema-valid; güvenlik ve bağlantı kopma davranışı ölçülmüş.
+- Son oturum: —
+
+### H4 — İnert saha, as-built ve fiziksel teslim
+
+- Durum: GATED
+- Takvim hedefi: W13-W14 (18-31 Oca), G11-G12; fiziksel kabul yoksa belgeli simülasyon yedeği.
+- Kapı/sınır: H3 ve kontrollü/inert alan için gerekli insan güvenlik onayı. Gerçek şüpheli alan/operasyonel mayın temizliği iddiası yok.
+- Yapılacaklar: Zararsız inert hedefle 3B tarama, suspected-hazard keep-out, route/status/rapor ve manuel müdahale; as-built CAD/parametre/ADR/EXP revizyon bağları.
+- Kabul kriterleri:
+  - [ ] `EXP_SLAM`, `EXP_NAV`, `EXP_SURVEY`, `EXP_GROUND` ve ilgili GCS/FUSION kanıtları gerçek/sim moduyla ayrılmış; yanlış negatiften `safe/cleared` çıkarımı yok.
+  - [ ] Fiziksel kabul varsa güvenlik ve tam senaryo tekrarlandı; yoksa teslim paketi açık TBD/blocked listesiyle belgeli sim yedeğini içeriyor.
+- Son oturum: —
 
 ## Kaptan / Koordinasyon (kod dışı)
 
@@ -250,14 +337,14 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 - Durum: DONE
 - Yapılacaklar:
-  - [x] Deadline/takvim bu repository dışında yönetilecek; repo yalnız teknik sıra, bağımlılık ve kabul kriteri tutar.
-- Son oturum: 2026-10-25 — Kullanıcı kararı kaydedildi; bu görevde tarih/hafta planı eklenmedi.
+  - [x] Root `deadlines.pdf` işaretlenebilir haftalık koordinasyon takvimi; teknik sıra/bağımlılık/kabul bu MVP planında, resmî okul/ekip takvim güncellemeleri ayrı yönetilir.
+- Son oturum: 2026-10-28 — Otonom W01-W14 ve G01-G12 hedefleri bu plandaki MVP/kapılarla eşlendi; PDF kutuları otomatik tamamlandı sayılmadı.
 
 ### K4 — İki haftalık entegrasyon ritmi
 
 - Durum: TODO
 - Yapılacaklar:
-  - [ ] Ortak entegrasyon kabul kapsamı ve koordinatörü `_shared/ACTIVE_TASK.md`'de; tarih dış takvimde.
+  - [ ] Ortak entegrasyon kabul kapsamı ve koordinatörü `_shared/ACTIVE_TASK.md`'de; hedef kapı `deadlines.pdf` G01-G12'den, gerçekleşme kanıtı shared log/deney kaydından.
 - Son oturum: —
 
 ### K5 — Elektrik/elektronik sorumlusu
