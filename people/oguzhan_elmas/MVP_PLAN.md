@@ -1,6 +1,6 @@
 # Oğuzhan Elmas — MVP Planı
 
-Current MVP: R5
+Current MVP: R6
 Son güncelleme: 2026-10-28
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -49,8 +49,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R2 | Gazebo dünyası, spawn ve `/clock` | DONE | R1 | Tek rover spawn; tek `/clock` ilerliyor; GUI + headless açılıyor |
 | R3 | Simüle sensörler ve bridge | DONE | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
 | R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | DONE | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
-| R5 | Lokal EKF (`odom -> base_link`) | NEXT | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
-| R6 | Core 3D mapping + Nav map products | TODO | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
+| R5 | Lokal EKF (`odom -> base_link`) | DONE | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
+| R6 | Core 3D mapping + Nav map products | NEXT | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
 | R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | TODO | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
 | R13 | Bounded coverage + survey state | TODO | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
@@ -134,19 +134,19 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R5 — Lokal EKF (`odom -> base_link`)
 
-- Durum: NEXT
+- Durum: DONE
 - Takvim hedefi: W03 (09-15 Kas).
 - Hedef: TF sahipliği sözleşmesinin ilk yarısı.
 - Kapsam: `rover_localization` içinde `robot_localization` EKF (tekerlek odometrisi + IMU), sim parametreleri; `/localization/odometry`.
 - Kabul kriterleri:
-  - [ ] `odom -> base_link`'in tek yayıncısı EKF.
-  - [ ] `/localization/odometry` frame'leri `odom`/`base_link`.
-  - [ ] Rover sürülünce EKF pozu ile Gazebo gerçek pozu makul uyumda (gözlem; eşik `EXP` kaydında tanımlanır).
-- Son oturum: —
+  - [x] `odom -> base_link`'in tek yayıncısı EKF (`/tf` yayıncıları yalnız `local_ekf` + `robot_state_publisher`; sürüş tarafı TF yayınlamıyor), `test_sim_localization.py`.
+  - [x] `/localization/odometry` frame'leri `odom`/`base_link`, RELIABLE, tek yayıncı `local_ekf`, sim zamanı.
+  - [x] Rover sürülünce EKF pozu ile Gazebo gerçek pozu uyumlu: `EXP_SLAM_002` (`workspaces/rover_core/experiments/`), önceden sabit eşik 0.25 m / 0.10 rad; ölçülen 0.007 m / 0.0001 rad (L1, fiziksel iddia değil).
+- Son oturum: 2026-10-28 — R5 tamamlandı. Önce Oğuzhan GUI'de teleop ile rover'ı sürdü (gnome-terminal tuşları teleop'a iletmiyordu; VS Code terminalinde `docker exec -it` ile çalıştı). `rover_localization`: `local_ekf` (robot_localization 3.5.4, 3D mod, palet odometrisi gövde hızları + IMU roll/pitch/açısal hızlar; mutlak IMU yaw ve integre odometri pozu kullanılmıyor) → `/localization/odometry` + tek `odom -> base_link`. Fortress IMU kovaryansını sıfır verdiği için IMU `/sim/sensors/imu/raw`'a köprülendi; `sim_imu_adapter.py` sözleşme `/sensors/imu/data`'yı `sensor_models.yaml` kovaryansıyla yayınlıyor (ADR). Sonraki adım: R6 — 3B haritalama yığını seçimi ADR'si (benchmark/kanıt) ve `map -> odom` sahibi.
 
 ### R6 — Core 3D mapping + Nav map products
 
-- Durum: TODO
+- Durum: NEXT
 - Takvim hedefi: W03'te stack/projeksiyon ADR kararı; W04'te çalışan 3B/2D/2.5D ürünleri.
 - Hedef: Core 3D map ile Nav2'nin kullanacağı 2D/2.5D ürünleri aynı `map` frame ve tek TF ownership altında üretmek.
 - Kapsam: Exact 3D mapper selection task (benchmark/evidence; implementation TBD) -> `/mapping/points`; `pointcloud_to_laserscan` + SLAM Toolbox incremental baseline -> `/mapping/map`; terrain projection -> `/mapping/traversability`; harita kaydetme/versioning.

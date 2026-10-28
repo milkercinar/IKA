@@ -4,7 +4,8 @@
 R2: world + single rover entity + /clock + static TF on sim time.
 R3: simulated LiDAR/IMU/GNSS/front camera via the bridge and the synthetic
 ground detector. R4: rover_vehicle (watchdog + Gazebo track adapter) consuming
-the final /cmd_vel. Localization (R5) comes later.
+the final /cmd_vel. R5: sim IMU covariance adapter and the local EKF, the sole
+odom -> base_link publisher (/localization/odometry).
 """
 
 import os
@@ -52,6 +53,7 @@ def spawn_rover(context):
 def generate_launch_description():
     sim_share = get_package_share_directory("rover_simulation")
     description_share = get_package_share_directory("rover_description")
+    localization_share = get_package_share_directory("rover_localization")
 
     return LaunchDescription(
         [
@@ -104,6 +106,26 @@ def generate_launch_description():
                         ),
                     }
                 ],
+            ),
+            Node(
+                package="rover_simulation",
+                executable="sim_imu_adapter.py",
+                name="sim_imu_adapter",
+                output="screen",
+                parameters=[
+                    {
+                        "use_sim_time": True,
+                        "sensor_models_file": os.path.join(
+                            description_share, "config", "sensor_models.yaml"
+                        ),
+                    }
+                ],
+            ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(localization_share, "launch", "local_ekf.launch.py")
+                ),
+                launch_arguments={"use_sim_time": "true"}.items(),
             ),
             Node(
                 package="rover_simulation",

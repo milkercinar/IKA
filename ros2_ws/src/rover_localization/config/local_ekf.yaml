@@ -1,0 +1,51 @@
+# Local robot_localization EKF (MVP R5): sole odom -> base_link publisher.
+# Frame ownership: compatibility/frames.yaml (odom_to_base_link: robot_localization_local_ekf).
+# Output /localization/odometry is a launch remap of odometry/filtered.
+#
+# Revision local_ekf_v0.1, tuned only against the Gazebo L1 rover. Inputs are
+# the contract streams, so Fake/Gazebo/Physical share this file; measurement
+# trust comes from each input's own covariance. Filter rate and process noise
+# stay robot_localization defaults until hardware experiments justify a change.
+local_ekf:
+  ros__parameters:
+    frequency: 30.0
+    sensor_timeout: 0.1
+    # 3D state: the survey field has ramps and core 3D mapping needs roll/pitch.
+    two_d_mode: false
+    publish_tf: true
+    publish_acceleration: false
+    # /diagnostics is ROS infrastructure, not a contract topic (the updater still
+    # creates it); EKF health is judged by /localization/odometry freshness
+    # until a diagnostics ADR exists.
+    print_diagnostics: false
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+
+    # State order: x y z | roll pitch yaw | vx vy vz | vroll vpitch vyaw | ax ay az
+    # Track odometry: body velocities only. vy/vz near zero is the tracked
+    # non-holonomic constraint; integrated pose is never fused as truth.
+    odom0: /sensors/odometry/wheel
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  true,
+                   false, false, true,
+                   false, false, false]
+    odom0_differential: false
+    odom0_relative: false
+    odom0_queue_size: 10
+
+    # IMU: gravity-referenced roll/pitch and body rates. Absolute yaw is not
+    # fused: the physical IMU model (and any magnetometer) is still TBD.
+    imu0: /sensors/imu/data
+    imu0_config: [false, false, false,
+                  true,  true,  false,
+                  false, false, false,
+                  true,  true,  true,
+                  false, false, false]
+    imu0_differential: false
+    imu0_relative: false
+    imu0_remove_gravitational_acceleration: true
+    imu0_queue_size: 20

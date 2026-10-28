@@ -1,5 +1,19 @@
 # Worklog - Rover Core
 
+## 2026-10-28 - R5 local EKF (odom -> base_link)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `R5-LOCAL-EKF-022` (MVP `R5`)
+- Öncesi: Oğuzhan GUI simülasyonda teleop ile sürdü. `env -i` ile açılan gnome-terminal tuşları teleop'a iletmedi; sim tarafı doğrulandı (test komutuyla 1.3 m), VS Code terminalinde `docker exec -it ika-sim-gui ... teleop_twist_keyboard` çalıştı. Watchdog nedeniyle tuşun basılı tutulması gerekiyor.
+- Kararlar (Oğuzhan Elmas önerisi, Oğuzhan "devam edebiliriz"): 3D mod; palet odometrisinden yalnız gövde hızları; IMU'dan roll/pitch + açısal hızlar, mutlak yaw yok (IMU modeli TBD); `print_diagnostics: false`; IMU kovaryansı sim adaptöründe (ADR 2026-10-28).
+- Yapılanlar: `rover_localization/{config/local_ekf.yaml,launch/local_ekf.launch.py}` (node `local_ekf`, `odometry/filtered` → `/localization/odometry`); `rover_simulation/scripts/sim_imu_adapter.py` (`/sim/sensors/imu/raw` → `/sensors/imu/data` + kovaryans), köprü IMU girdisi `/sim/sensors/imu/raw`; `sensor_models.yaml` `sim_sensors_v0.2` (`reported_orientation_stddev_rad`); `sim.launch.py` adaptör + EKF; testler `test_local_ekf_config.py` (4), `test_sim_imu_adapter.py` (1), `test_sim_localization.py` (3); R4 TF testi "sürüş tarafı TF yayınlamaz" olarak güncellendi; R3 sim-time listesine yeni düğümler; CI validator EKF sahiplik/girdi kontrolü; ADR; `EXP_SLAM_002`; dokümanlar.
+- Bulgular: robot_localization 3.5.4 sensor-data QoS ile abone oluyor (BEST_EFFORT akışlar doğrudan bağlanıyor). Fortress IMU kovaryansı sıfır. `print_diagnostics: false` olsa da diagnostic_updater `/diagnostics` yayıncısını oluşturuyor → testlerde `/rosout` gibi altyapı sayıldı.
+- Doğrulama: `ika-dev-sim` 3e939f173857; 10 paket build; tam suit iki koşuda yeşil; `EXP_SLAM_002` 0.007 m / 0.0001 rad (eşik 0.25 m / 0.10 rad).
+- Çalıştırılmayanlar: Rampa/eğimde EKF, uzun sürüş yaw kayması, sensör arıza senaryoları (R12), GNSS füzyonu.
+- Sonuç: DONE.
+- Sonraki adım: R6.
+
 ## 2026-10-28 - R4 real tracked drive and rover_vehicle watchdog
 
 - İnsan sorumlu: Oğuzhan Elmas

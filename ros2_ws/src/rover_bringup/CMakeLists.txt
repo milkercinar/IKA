@@ -15,6 +15,8 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_sensors.py TIMEOUT 240)
   # Headless tracked-drive/watchdog test (MVP R4).
   add_launch_test(test/test_sim_drive.py TIMEOUT 300)
+  # Headless local-EKF / TF ownership test (MVP R5, EXP_SLAM_002).
+  add_launch_test(test/test_sim_localization.py TIMEOUT 300)
 endif()
 
 ament_package()

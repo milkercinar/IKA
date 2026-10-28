@@ -12,10 +12,12 @@ Status: **R2 world/clock + R3 sensors and synthetic detector implemented** (trac
 | --- | --- |
 | `worlds/ika_survey_field.sdf` | Canonical world: flat ground, visual 30 m × 30 m survey-field outline, static obstacles (two boxes, wall, pillar) and an ~8° ramp for later 3D/2.5D tests. Simulation-only; not a real site. |
 | `launch/world.launch.py` | Starts Fortress (`headless:=true` for server only) and `ros_gz_bridge` from `config/gz_bridge.yaml`. Maps the project `GZ_PARTITION` to Fortress's `IGN_PARTITION`; fails if `GZ_PARTITION` is missing. |
-| `config/gz_bridge.yaml` | Bridge mappings: `/clock`, R3 LiDAR/IMU/GNSS/camera to exact contract names, and the test-only `/sim/ground_truth/odometry`. Publisher QoS is derived at launch from the installed `contract/topic_contract.yaml` + `qos_profiles.yaml`. |
+| `config/gz_bridge.yaml` | Bridge mappings: `/clock`, R3 LiDAR/GNSS/camera to exact contract names, the IMU to private `/sim/sensors/imu/raw` (R5) and the test-only `/sim/ground_truth/odometry`. Publisher QoS is derived at launch from the installed `contract/topic_contract.yaml` + `qos_profiles.yaml`. |
 | `config/synthetic_ground_targets.yaml` | Test-only ground-truth scenario: seed, detector config/fault injection and inert virtual targets. The launch spawns visual-only markers from it. |
 | `scripts/synthetic_ground_detector.py` | Synthetic ground-detector adapter publishing `/sensors/ground_detector/{reading,status}` (see `docs/08_simulation_gazebo/SYNTHETIC_GROUND_DETECTOR.md`). |
+| `scripts/sim_imu_adapter.py` | Sim IMU adapter (R5): republishes `/sim/sensors/imu/raw` as contract `/sensors/imu/data` with diagonal covariance from `sensor_models.yaml`, because Fortress bridges zero covariance. |
 | `test/test_synthetic_detector.py` | Unit tests for the detector model and fault handling (no Gazebo). |
+| `test/test_sim_imu_adapter.py` | Unit test for the IMU covariance adapter. |
 
 The world loads the Sensors (ogre2), IMU and NavSat systems and a simulation-only georeference copied from `config/simulation/sensor_models.yaml` (CI checks drift). Headless runs add `--headless-rendering` (EGL) for the LiDAR/camera. Sensor plugins live in `rover_description/urdf/gazebo_sensors.xacro`.
 

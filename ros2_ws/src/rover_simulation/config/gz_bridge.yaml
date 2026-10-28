@@ -13,7 +13,9 @@
   ros_type_name: "sensor_msgs/msg/PointCloud2"
   gz_type_name: "ignition.msgs.PointCloudPacked"
   direction: GZ_TO_ROS
-- ros_topic_name: "/sensors/imu/data"
+# IMU goes through the sim IMU adapter (R5), which fills the covariance that
+# Fortress leaves zero and publishes the contract /sensors/imu/data.
+- ros_topic_name: "/sim/sensors/imu/raw"
   gz_topic_name: "/ika/imu"
   ros_type_name: "sensor_msgs/msg/Imu"
   gz_type_name: "ignition.msgs.IMU"

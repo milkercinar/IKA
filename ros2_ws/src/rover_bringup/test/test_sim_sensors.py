@@ -53,7 +53,11 @@ R3_TOPICS = [
     "ground_detector_reading",
     "ground_detector_status",
 ]
-INFRASTRUCTURE_TOPICS = {"/clock", "/tf", "/tf_static", "/robot_description", "/parameter_events", "/rosout"}
+# /diagnostics: robot_localization's diagnostic_updater always creates it (R5);
+# like /rosout it is ROS infrastructure, not a contract stream.
+INFRASTRUCTURE_TOPICS = {
+    "/clock", "/tf", "/tf_static", "/robot_description", "/parameter_events", "/rosout", "/diagnostics",
+}
 SPAWN_X = 2.0
 MOUNT_X = load(DESCRIPTION_SHARE, "config", "sandbox_dimensions.yaml")["sensor_mounts"]["ground_detector_link"]["xyz"][0]
 
@@ -145,7 +149,7 @@ class TestSimulatedSensors(unittest.TestCase):
         self.assertEqual(unexpected, [])
 
     def test_6_time_dependent_nodes_use_sim_time(self):
-        for node in ("/robot_state_publisher", "/synthetic_ground_detector"):
+        for node in ("/robot_state_publisher", "/synthetic_ground_detector", "/sim_imu_adapter", "/local_ekf"):
             result = subprocess.run(
                 ["ros2", "param", "get", node, "use_sim_time"], capture_output=True, text=True, timeout=20
             )

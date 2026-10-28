@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-28 — R5-LOCAL-EKF-022 — MVP R5: lokal EKF (`odom -> base_link`) ve GUI teleop denemesi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas, Opus 5.5 (simülasyonu açma, teleop teşhisi, EKF uygulaması ve testler); Oğuzhan (GUI'de teleop sürüşü, "devam edebiliriz" ile R5 başlatma)
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Önce "simülasyonu aç, çalıştıralım bakalım": GUI'de rover'ı klavyeyle sürmek. Ardından MVP R5 — `robot_localization` lokal EKF'nin `odom -> base_link`'in tek yayıncısı olması, `/localization/odometry` ve Gazebo gerçek pozuyla karşılaştırma.
+- Başlangıç durumu: R4 gerçek palet fiziği ve `rover_vehicle` hazırdı; `rover_localization` boş iskeletti; `odom -> base_link` hiç yayınlanmıyordu.
+- Ayrıntılı yapılanlar: GUI simülasyonu NVIDIA ile açıldı; `env -i` ile açılan gnome-terminal tuşları teleop'a iletmedi; test komutuyla sim tarafının sağlam olduğu kanıtlandı (1.3 m ilerleme) ve Oğuzhan VS Code terminalinde `docker exec -it ika-sim-gui ... teleop_twist_keyboard` ile sürdü (0.5 s watchdog yüzünden tuş basılı tutulmalı). R5: `local_ekf` (3D mod, 30 Hz; palet odometrisi gövde hızları + IMU roll/pitch ve açısal hızlar; integre odometri pozu ve mutlak IMU yaw kullanılmıyor), `odometry/filtered` → `/localization/odometry`; Fortress IMU kovaryansı sıfır geldiği için IMU `/sim/sensors/imu/raw`'a köprülendi ve `sim_imu_adapter.py` sözleşme `/sensors/imu/data`'yı `sensor_models.yaml` kovaryansıyla yayınlıyor; `sim.launch.py` ikisini de başlatıyor; R4 testi "sürüş tarafı TF yayınlamaz" olarak güncellendi; EKF sahiplik/girdi kontrolü CI validatörüne eklendi; `EXP_SLAM_002` kaydı önceden sabit eşiklerle yazıldı.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_localization/{config/local_ekf.yaml,launch/local_ekf.launch.py,test/test_local_ekf_config.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_simulation/{scripts/sim_imu_adapter.py,test/test_sim_imu_adapter.py,config/gz_bridge.yaml,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_localization.py,test/test_sim_drive.py,test/test_sim_sensors.py,CMakeLists.txt,package.xml,README.md}`; `config/simulation/sensor_models.yaml`; `interfaces/tests/validate_ros_contract.py`; `compatibility/versions.yaml`; `DECISIONS.md`; `docs/05_autonomy/localization_sensor_fusion.md`; `docs/08_simulation_gazebo/simulated_sensors.md`; `docs/11_testing/SIMULATION_SMOKE_TEST.md`; `PROJECT_STATUS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; `workspaces/rover_core/experiments/EXP_SLAM_002.md`; `people/oguzhan_elmas/MVP_PLAN.md`.
+- Kararlar ve contract etkisi: ADR 2026-10-28 "Local EKF Inputs and Simulated IMU Covariance" (girdi seçimi Oğuzhan Elmas önerisi, Oğuzhan'ın incelemesine açık). `/sim/sensors/imu/raw` simülasyona özel `/sim/*` ad alanına eklendi. `/diagnostics` robot_localization tarafından her durumda oluşturulduğu için testlerde ROS altyapısı sayıldı; sözleşme akışı değil. `EXP_SLAM_001` R6'ya ayrılı kaldı, R5 `EXP_SLAM_002` kullandı. ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; yeni kanonik topic/frame yok.
+- Doğrulama: `ika-dev-sim` 3e939f173857 (robot_localization 3.5.4); 10 paket build; tam test suiti iki koşuda yeşil (R5: EKF config 4, IMU adaptörü 1, Gazebo lokalizasyon 3). `EXP_SLAM_002`: konum hatası 0.007 m, yaw hatası 0.0001 rad (eşik 0.25 m / 0.10 rad). İlk koşuda R3 alias testi `/diagnostics`'i yakaladı, sınıflandırılıp yeniden koşuldu. Repo validatörlerinin 6'sı geçti.
+- Çalıştırılmayanlar: Rampa/eğimde EKF davranışı, uzun sürüş yaw kayması, sensör arıza/kesinti senaryoları (R12), GNSS/navsat_transform, GUI'de RViz ile EKF görsel kontrolü, GitHub CI'da Gazebo (CI ROS'suz).
+- Git teslimi: `feature/localization-r5-local-ekf`; feature CI yeşil olduktan sonra `origin/develop`a fast-forward (`git log -1 -- ros2_ws/src/rover_localization`). `main`e alınmadı.
+- Handoff ve bağımlılıklar: Nav2/haritalama (R6–R8) artık `odom -> base_link` ve `/localization/odometry` kullanabilir. Sim image değişmedi (yeniden build gerekmez). Fiziksel IMU sürücüsü sıfır kovaryans verirse düzeltme sürücü/adaptör sınırında yapılmalı.
+- Açık riskler ve TBD: Mutlak yaw kullanılmadığından uzun sürüşte yaw yavaşça kayar (R6 `map -> odom` ile düzelir); L1 sim odometrisi neredeyse kaymasız olduğu için 7 mm sonuç fiziksel doğruluk iddiası değil; süreç gürültüsü varsayılan; IMU yönelim stddev yer tutucu.
+- Sonraki adım: MVP R6 — 3B haritalama yığını seçimi ADR'si (benchmark/kanıt) ve SLAM Toolbox `map -> odom`.
+
 ## 2026-10-28 — R4-TRACKED-DRIVE-021 — MVP R4: gerçek palet fiziği ve `rover_vehicle` watchdog
 
 - Kayıt durumu: COMPLETED

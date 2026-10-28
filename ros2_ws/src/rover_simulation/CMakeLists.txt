@@ -16,13 +16,14 @@ install(
 )
 
 install(
-  PROGRAMS scripts/synthetic_ground_detector.py
+  PROGRAMS scripts/synthetic_ground_detector.py scripts/sim_imu_adapter.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_synthetic_detector test/test_synthetic_detector.py TIMEOUT 60)
+  ament_add_pytest_test(test_sim_imu_adapter test/test_sim_imu_adapter.py TIMEOUT 60)
 endif()
 
 ament_package()

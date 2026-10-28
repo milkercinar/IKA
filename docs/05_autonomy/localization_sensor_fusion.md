@@ -18,6 +18,10 @@ Rover'ın sahada güvenilir konum tahmini üretmesi.
 - A future outdoor GNSS global mode may use `navsat_transform` + a global filter for `map -> odom`; SLAM Toolbox TF publication must then be disabled.
 - Wheel odometry never publishes a competing TF in integrated bringup.
 
+## Implementation Status (R5, 2026-10-28)
+
+`rover_localization/launch/local_ekf.launch.py` runs node `local_ekf` with `config/local_ekf.yaml` (ADR 2026-10-28): 3D mode, 30 Hz; track odometry body velocities `vx vy vz vyaw` plus IMU `roll pitch` and body rates. Integrated odometry pose and absolute IMU yaw are not fused, so yaw drifts slowly until `map -> odom` (R6) exists. Output `/localization/odometry` (`odom` -> `base_link`) and TF. `sim.launch.py` includes it; the Gazebo comparison and thresholds are in `workspaces/rover_core/experiments/EXP_SLAM_002.md`. Gazebo ground truth (`/sim/ground_truth/odometry`) is used only by tests, never by the filter.
+
 İlk geliştirme Gazebo ve fake data ile yapılır. Gerçek GNSS/RTK ve IMU geldiğinde aynı localization interface korunmalıdır. GNSS may be logged/telemetried during SLAM without becoming a second TF owner.
 
 ## Açık Kararlar

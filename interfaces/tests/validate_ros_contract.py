@@ -287,6 +287,23 @@ def main() -> None:
         targets["status"] == "simulation_only_test_ground_truth",
         "synthetic target scenario must stay labeled as test-only ground truth",
     )
+    # R5 local EKF: sole odom -> base_link owner on contract inputs; integrated
+    # odometry pose and absolute IMU yaw are never fused (ADR 2026-10-28).
+    ekf = load_yaml(ROOT / "ros2_ws" / "src" / "rover_localization" / "config" / "local_ekf.yaml")
+    ekf = ekf["local_ekf"]["ros__parameters"]
+    localization = topics["topics"]["localization_odometry"]
+    require(
+        frames["ownership"]["odom_to_base_link"]["all_modes"] == localization["tf_owner"]
+        == "robot_localization_local_ekf"
+        and ekf["publish_tf"] is True
+        and (ekf["world_frame"], ekf["odom_frame"], ekf["base_link_frame"])
+        == (localization["frame"], "odom", localization["child_frame"])
+        and ekf["odom0"] == topics["topics"]["wheel_odometry"]["name"]
+        and ekf["imu0"] == topics["topics"]["imu_data"]["name"]
+        and not any(ekf["odom0_config"][:6])
+        and not ekf["imu0_config"][5],
+        "local EKF drifted from odom -> base_link ownership or its contract inputs",
+    )
     require(
         collision["SandboxStop"]["points"] == sandbox_polygon,
         "Collision Monitor sandbox polygon drifted from the single dimensions source",

@@ -4,7 +4,8 @@ Drives the simulated rover through the final /cmd_vel (test-only publisher;
 in the integrated stack only Collision Monitor publishes it) and checks with the
 test-only ground truth that it moves forward, stops when commands stop
 (rover_vehicle watchdog), turns, publishes contract wheel odometry/vehicle
-status/battery and never publishes an odom -> base_link TF.
+status/battery and that the drive side never publishes TF (since R5 the local
+EKF is the sole odom -> base_link publisher; see test_sim_localization.py).
 """
 
 import math
@@ -27,7 +28,6 @@ from rclpy.qos import qos_profile_sensor_data, QoSProfile, ReliabilityPolicy
 from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import BatteryState
 from diagnostic_msgs.msg import DiagnosticArray
-from tf2_msgs.msg import TFMessage
 import yaml
 
 PARTITION = f"ika_test_{uuid.uuid4().hex[:8]}"
@@ -70,14 +70,12 @@ class TestTrackedDrive(unittest.TestCase):
         cls.wheel = []
         cls.status = []
         cls.battery = []
-        cls.odom_tf = []
         node = cls.node
         node.create_subscription(Odometry, "/sim/ground_truth/odometry", cls._on_truth, 10)
         node.create_subscription(Clock, "/clock", cls._on_clock, 10)
         node.create_subscription(Odometry, "/sensors/odometry/wheel", cls.wheel.append, qos_profile_sensor_data)
         node.create_subscription(DiagnosticArray, "/vehicle/status", cls.status.append, RELIABLE)
         node.create_subscription(BatteryState, "/vehicle/battery", cls.battery.append, RELIABLE)
-        node.create_subscription(TFMessage, "/tf", cls._on_tf, 10)
         cls.cmd_pub = node.create_publisher(Twist, "/cmd_vel", RELIABLE)
         cls.spin_until(lambda: cls.truth is not None and cls.wheel and cls.sim_time > 1.0, 90)
 
@@ -93,12 +91,6 @@ class TestTrackedDrive(unittest.TestCase):
     @classmethod
     def _on_clock(cls, msg):
         cls.sim_time = msg.clock.sec + msg.clock.nanosec * 1e-9
-
-    @classmethod
-    def _on_tf(cls, msg):
-        cls.odom_tf.extend(
-            t for t in msg.transforms if (t.header.frame_id, t.child_frame_id) == ("odom", "base_link")
-        )
 
     @classmethod
     def spin_until(cls, predicate, wall_timeout):
@@ -151,9 +143,9 @@ class TestTrackedDrive(unittest.TestCase):
         self.assertGreater(msg.pose.covariance[0], 0.0)
         self.assertLess(msg.header.stamp.sec, 100000, "wheel odometry must use sim time")
 
-    def test_4_no_odom_tf_from_drive(self):
-        self.spin_until(lambda: False, 1.0)
-        self.assertEqual(self.odom_tf, [], "odom -> base_link must only come from the R5 EKF")
+    def test_4_drive_side_publishes_no_tf(self):
+        publishers = {p.node_name for p in self.node.get_publishers_info_by_topic("/tf")}
+        self.assertFalse(publishers & {"rover_vehicle", "gz_bridge"}, publishers)
 
     def test_5_vehicle_status_and_battery(self):
         self.spin_until(lambda: self.status and self.battery, 30)

@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-28 - Local EKF Inputs and Simulated IMU Covariance
+
+Status: Accepted for MVP R5 (Oğuzhan Elmas: "devam edebiliriz"); input selection proposed by ekip and open to Oğuzhan's review
+
+Context:
+- `compatibility/frames.yaml` gives `odom -> base_link` exclusively to the `robot_localization` local EKF, with `/localization/odometry` as its output. Wheel/sim odometry is an input only.
+- Gazebo Fortress bridges `sensor_msgs/Imu` with all-zero covariance; `robot_localization` floors that to near-perfect certainty, which would make the filter overconfident. Its IMU orientation also includes an absolute world yaw that a physical IMU may not provide (IMU model and magnetometer are TBD).
+- `robot_localization` 3.5.4 subscribes with sensor-data QoS, so the best-effort contract streams connect directly.
+
+Decision:
+- `rover_localization/config/local_ekf.yaml` (node `local_ekf`, `ekf_node`, 30 Hz, 3D mode because of ramps and core 3D mapping) fuses track-odometry body velocities `vx vy vz vyaw` and IMU `roll pitch` plus body rates. Integrated odometry pose and absolute IMU yaw are never fused. `odometry/filtered` is remapped to `/localization/odometry`; `publish_tf: true` and nothing else in bringup publishes `odom -> base_link`.
+- The same file serves Fake/Gazebo/Physical; measurement trust comes from each input's own covariance. Process noise stays at robot_localization defaults until hardware experiments justify a change.
+- The IMU bridge now goes to simulation-private `/sim/sensors/imu/raw`; `rover_simulation/sim_imu_adapter.py` republishes the contract `/sensors/imu/data` with diagonal covariance from `config/simulation/sensor_models.yaml` (revision `sim_sensors_v0.2`, adds a conservative `reported_orientation_stddev_rad`), the way a physical driver reports its own noise.
+- `print_diagnostics: false`: `/diagnostics` is not a contract topic; EKF health is judged by `/localization/odometry` freshness until a diagnostics ADR exists. robot_localization's diagnostic updater still creates the `/diagnostics` publisher, so tests treat it as ROS infrastructure like `/rosout`; no project node may consume it as a contract stream.
+- Acceptance thresholds for the Gazebo comparison are recorded in `EXP_SLAM_002` (`EXP_SLAM_001` stays reserved for R6 mapping).
+
+Consequences:
+- ROS contract 1.3.0, MQTT 1.1.0 and payload 1.0.0 are unchanged; no new canonical topic or frame. `/sim/sensors/imu/raw` joins the `/sim/*` simulation-private namespace.
+- Track-odometry slip on turns is corrected by the IMU yaw rate; without absolute heading the EKF yaw drifts slowly by design. `map -> odom` (R6 SLAM) removes the long-term drift.
+- A physical IMU driver that reports zero covariance must be fixed at the driver/adapter boundary, not by changing the EKF inputs.
+
 ## 2026-10-28 - Real Tracked-Vehicle Physics in the Simulation Image
 
 Status: Accepted by Oğuzhan Elmas (asked to build the contact-surface DART and use real track physics; kinematic body drive is the fallback only if that fails)

@@ -1,6 +1,6 @@
 schema_version: "1.0"
 status: simulation_only
-revision: sim_sensors_v0.1
+revision: sim_sensors_v0.2
 evidence_source: generic_software_sandbox_not_datasheet_or_measurement
 # Generic Gazebo sensor parameters for the L1 simulation rover (MVP R3).
 # No value is a real sensor model, datasheet figure or calibration. Exact
@@ -25,6 +25,10 @@ imu:
   update_rate_hz: 100
   angular_velocity_noise_stddev_rad_s: 0.0002
   linear_acceleration_noise_stddev_m_s2: 0.017
+  # Fortress publishes all-zero IMU covariance; the sim IMU adapter (R5) reports
+  # the noise above as variance plus this orientation figure. Gazebo applies no
+  # orientation noise, so this is a deliberately conservative placeholder.
+  reported_orientation_stddev_rad: 0.01
 gnss:
   update_rate_hz: 5
   horizontal_noise_stddev_m: 0.5
