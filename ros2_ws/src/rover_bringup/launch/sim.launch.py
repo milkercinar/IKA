@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""One-command simulation bringup: Fortress world, rover description and spawn.
+
+MVP R2 scope: world + single rover entity + /clock + static TF on sim time.
+Sensors (R3), tracked drive (R4) and localization (R5) are added by later MVPs.
+"""
+
+import os
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration
+from launch_ros.actions import Node
+import yaml
+
+WORLD_NAME = "ika_survey_field"
+# Drop clearance above the resting height so the tracks settle onto the ground.
+SPAWN_DROP_M = 0.02
+
+
+def spawn_rover(context):
+    dims_file = os.path.join(
+        get_package_share_directory("rover_description"), "config", "sandbox_dimensions.yaml"
+    )
+    with open(dims_file, encoding="utf-8") as stream:
+        dims = yaml.safe_load(stream)
+    rest_z = dims["tracked_base"]["base_link_height_above_ground_m"]
+
+    return [
+        Node(
+            package="ros_gz_sim",
+            executable="create",
+            name="spawn_rover",
+            output="screen",
+            arguments=[
+                "-world", WORLD_NAME,
+                "-topic", "robot_description",
+                "-name", LaunchConfiguration("rover_name").perform(context),
+                "-x", LaunchConfiguration("x").perform(context),
+                "-y", LaunchConfiguration("y").perform(context),
+                "-z", str(rest_z + SPAWN_DROP_M),
+                "-Y", LaunchConfiguration("yaw").perform(context),
+            ],
+        )
+    ]
+
+
+def generate_launch_description():
+    sim_share = get_package_share_directory("rover_simulation")
+    description_share = get_package_share_directory("rover_description")
+
+    return LaunchDescription(
+        [
+            DeclareLaunchArgument("headless", default_value="false"),
+            DeclareLaunchArgument(
+                "world", default_value=os.path.join(sim_share, "worlds", f"{WORLD_NAME}.sdf")
+            ),
+            DeclareLaunchArgument(
+                "rover_name",
+                # No default: a missing ROVER_ID fails instead of colliding with another profile.
+                default_value=EnvironmentVariable("ROVER_ID"),
+                description="Gazebo entity name; comes from the runtime profile ROVER_ID.",
+            ),
+            DeclareLaunchArgument("x", default_value="0.0"),
+            DeclareLaunchArgument("y", default_value="0.0"),
+            DeclareLaunchArgument("yaw", default_value="0.0"),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(sim_share, "launch", "world.launch.py")
+                ),
+                launch_arguments={
+                    "world": LaunchConfiguration("world"),
+                    "headless": LaunchConfiguration("headless"),
+                }.items(),
+            ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(description_share, "launch", "description.launch.py")
+                ),
+                launch_arguments={"use_sim_time": "true"}.items(),
+            ),
+            OpaqueFunction(function=spawn_rover),
+        ]
+    )

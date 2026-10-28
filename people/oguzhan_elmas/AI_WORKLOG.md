@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-28 — R2-WORLD-SPAWN-019 — MVP R2: Fortress dünyası, rover spawn ve `/clock`
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas, Opus 5.5 (uygulama ve test); Oğuzhan (kararlar ve GUI görsel onayı)
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Değişen dökümanları okuyup kaldığımız yeri bulmak, ardından MVP R2. Oğuzhan'ın kararları: tankın fiziksel durumu (H1) bu oturumda yapılmayacak, simülasyondan devam; önerilen R2 kararları (tek canonical dünya, R2'de sürüş yok, geçici `odom` TF yok, headless otomatik test + GUI gözle kontrol) onaylandı.
+- Başlangıç durumu: R1 paletli model hazırdı; `rover_simulation`/`rover_bringup` boş iskeletti; R2 `NEXT`, takvimde W01.
+- Ayrıntılı yapılanlar: `ika_survey_field` dünyası (düz zemin, görsel 30×30 m tarama alanı çerçevesi, kutu/duvar/sütun engelleri, ~8° rampa); `world.launch.py` (GUI/headless, YAML `ros_gz_bridge` ile `/clock`, `GZ_PARTITION`→`IGN_PARTITION`); `rover_bringup/sim.launch.py` tek komut (ad `ROVER_ID`, spawn yüksekliği sandbox YAML'dan); 5 kontrollü launch_testing duman testi. Fortress'ın yalnız `IGN_PARTITION` okuduğu ve repo izolasyonunun bu yüzden Gazebo tarafında çalışmadığı bulunup düzeltildi. Hibrit laptopta GUI'nin GPU ile çizilmesi için PRIME offload değişkenleri yalnız yerel override ve dökümana eklendi.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_simulation/{worlds/ika_survey_field.sdf,launch/world.launch.py,config/gz_bridge.yaml,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_smoke.py,CMakeLists.txt,package.xml,README.md}`; `docs/08_simulation_gazebo/{setup_and_usage,multi_user_profiles}.md`; `docs/04_software/DOCKER_AND_DEVCONTAINER.md`; `docker/docker-compose.override.example.yml`; `docs/11_testing/SIMULATION_SMOKE_TEST.md`; `compatibility/versions.yaml`; `people/oguzhan_elmas/MVP_PLAN.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`.
+- Kararlar ve contract etkisi: ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; yeni topic/frame yok. `GZ_PARTITION` proje değişkeni olarak kaldı; Fortress eşlemesi launch içinde.
+- Doğrulama: `ika-dev-sim` (665de0db0852), profil `oguzhan`; 10 paket build; launch test 5/5 + shutdown üç koşuda yeşil (tek ve ilerleyen `/clock`, tek `ROVER_ID` entity, ayrı palet linkleri, z=0.120 m dinlenme, `/tf_static` 8 kenar ve `use_sim_time=True`); `rover_description` 14/14; farklı partition'dan dünyanın görünmediği elle doğrulandı; GUI NVIDIA ile açıldı ve Oğuzhan onayladı; repo validatörleri geçti.
+- Çalıştırılmayanlar: Sensörler (R3), palet sürüşü (R4), `odom`/`map` TF (R5/R6); GitHub CI'da Gazebo çalışmıyor; fiziksel tank işi (H1) yapılmadı.
+- Git teslimi: `feature/simulation-r2-world-spawn`; feature CI yeşil olduktan sonra `origin/develop`a fast-forward (`git log -1 -- ros2_ws/src/rover_bringup`). Geliştirme olduğu için `main`e alınmadı.
+- Handoff ve bağımlılıklar: Zeynep R9/R10'da aynı dünyayı kullanacak; İlker/Baran sim kamera için R3'ü bekliyor.
+- Açık riskler ve TBD: Sensör linkleri SDF'te `base_link`'e birleşiyor, R3'te `frame_id` açıkça verilmeli; KDL root-inertia uyarısı zararsız; hibrit-GPU ayarı her makinede yerel override ister.
+- Sonraki adım: MVP R3 — simüle sensörler (LiDAR, IMU, GNSS, kamera, sentetik dedektör) ve bridge.
+
 ## 2026-10-28 — PLAN-OGUZHAN-DEADLINES-018 — Otonom MVP sırası ve haftalık hedef eşlemesi
 
 - Kayıt durumu: COMPLETED for documentation/plan; R2 remains NEXT

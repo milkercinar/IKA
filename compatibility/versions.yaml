@@ -57,6 +57,8 @@ validation:
   final_cmd_vel_publishers_observed: [collision_monitor]
   rover_core_x11_socket_visibility: passed
   headless_empty_world: passed
-  canonical_rover_spawn_tf_sensor_test: pending
+  canonical_rover_spawn_tf_sensor_test: spawn_clock_static_tf_passed_r2_sensors_pending_r3
+  r2_world_spawn_clock_smoke: passed_2026_10_28_headless_launch_test_and_gui_nvidia_prime
+  fortress_partition_env: IGN_PARTITION_mapped_from_GZ_PARTITION_by_world_launch
   full_nav_recovery_teleop_scenario: pending_canonical_map_tf_scan
   note: Observed patch versions are validation evidence, not a new frozen patch-level pin. Graph authority and the expected Humble fail-open regression are not physical safety certification.

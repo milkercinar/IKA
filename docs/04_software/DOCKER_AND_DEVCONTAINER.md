@@ -29,6 +29,8 @@ Do not use broad `xhost +`. Revoke the entry with the matching `xhost -SI:localu
 
 After **Reopen in Container**, confirm the same `DISPLAY` value and mounted X11 socket before launching Gazebo/RViz. A socket-visible check proves only transport setup; the first real GUI launch must still be recorded in the Rover Core worklog. If GUI forwarding fails, headless simulation remains valid for automated tests but is not evidence that the GUI path works.
 
+Hybrid-graphics laptops (Intel iGPU drives the display, NVIDIA dGPU present): without PRIME offload, Gazebo/RViz inside the container fall back to software OpenGL (`libGL error ... iris`). On such a host add `gpus: all` plus `NVIDIA_DRIVER_CAPABILITIES=all`, `__NV_PRIME_RENDER_OFFLOAD=1` and `__GLX_VENDOR_LIBRARY_NAME=nvidia` in the **local** override (see `docker/docker-compose.override.example.yml`); with `docker run` pass the same `--gpus all -e ...` flags. These variables break OpenGL on hosts without an NVIDIA driver, so they never go into the shared devcontainer or Compose file. Verified 2026-10-28 on the reference HP Victus: `nvidia-smi` lists `ign gazebo gui` as a graphics process. After a host NVIDIA driver update, reboot before using `--gpus all` (a driver/library version mismatch makes container GPU startup fail).
+
 Shared images create/use non-root user `ika` (UID/GID build args default 1000) so bind-mounted source/build files do not become root-owned. If a host uses a different UID/GID, pass matching build args in a local override; do not change the team default silently.
 
 Run Compose from the repository root with the explicit local file, for example:

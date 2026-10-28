@@ -7,6 +7,10 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
     # Optional after NVIDIA Container Toolkit is installed:
     # gpus: all
+    # Hybrid-graphics laptops only (NVIDIA dGPU + iGPU display), add to environment:
+    #   NVIDIA_DRIVER_CAPABILITIES: all
+    #   __NV_PRIME_RENDER_OFFLOAD: "1"
+    #   __GLX_VENDOR_LIBRARY_NAME: nvidia
 
   ai:
     # Optional after NVIDIA Container Toolkit is installed:

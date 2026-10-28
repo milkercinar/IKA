@@ -6,9 +6,11 @@
   <maintainer email="TBD@example.invalid">İKA Team</maintainer>
   <license>TBD</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
-  <depend>ros_gz_sim</depend>
-  <depend>ros_gz_bridge</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
   <depend>rover_description</depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>
-

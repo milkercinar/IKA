@@ -21,7 +21,7 @@ Nisa Koyak, Ahmet Bağcı, Sümeyye ve Tuna Çakar Hoca'nın varsayılan simüla
 Bir kişisel oturumda aşağıdaki değerlerin hepsi profile ait olmalıdır:
 
 - ROS2 keşfi: `ROS_DOMAIN_ID`.
-- Gazebo transport: modern Gazebo için `GZ_PARTITION`.
+- Gazebo transport: `GZ_PARTITION` (Fortress için launch bunu `IGN_PARTITION`'a aktarır; elle `ign` komutlarında `IGN_PARTITION=$GZ_PARTITION`).
 - Rover ve entity adı.
 - ROS namespace kullanılmaz; canonical topic'ler global absolute kalır. ROS keşif izolasyonu `ROS_DOMAIN_ID` ile sağlanır.
 - MQTT `<rover_id>` alanı.
@@ -70,7 +70,7 @@ Aynı ortak dosya başka bir aktif görevdeyse:
 
 ## Frozen Gazebo Note
 
-Gazebo Fortress seçilmiştir; `GZ_PARTITION` kullanılır. Gazebo Classic current architecture değildir ve ADR olmadan eklenmez.
+Gazebo Fortress seçilmiştir; proje kimliği `GZ_PARTITION` kullanılır. Fortress (ign-transport 11) yalnız `IGN_PARTITION` okuduğu için canonical world launch bu değeri aktarır; R2'de farklı partition'dan dünyanın görünmediği doğrulandı. Gazebo Classic current architecture değildir ve ADR olmadan eklenmez.
 
 ## Güvenli Varsayılan
 

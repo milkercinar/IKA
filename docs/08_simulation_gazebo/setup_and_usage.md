@@ -80,9 +80,11 @@ export GZ_PARTITION=<PERSONAL_GZ_PARTITION>
 export ROVER_ID=<PERSONAL_ROVER_ID>
 ```
 
-`ROVER_ID` tek canonical environment değişkenidir; launch, gateway, Fake Rover and tests use it. `IKA_ROVER_ID` kullanılmaz. Fortress için `GZ_PARTITION` zorunludur.
+`ROVER_ID` tek canonical environment değişkenidir; launch, gateway, Fake Rover and tests use it. `IKA_ROVER_ID` kullanılmaz. Fortress için `GZ_PARTITION` zorunludur. Fortress'ın haberleşme kütüphanesi (ign-transport 11) yalnız `IGN_PARTITION` okur; `GZ_PARTITION`'ı yok sayar. Proje kimlik değişkeni `GZ_PARTITION` olarak kalır ve `rover_simulation/launch/world.launch.py` bunu `IGN_PARTITION`'a aktarır; `GZ_PARTITION` yoksa launch hata verir. Launch dışında elle `ign` komutu çalıştırırken `IGN_PARTITION=$GZ_PARTITION` verilmelidir (2026-10-28 R2'de doğrulandı).
 
 ### 3. Bileşenleri Sırayla Başlat
+
+Canonical tek komut (R2): `ros2 launch rover_bringup sim.launch.py` (GUI) veya `headless:=true`. Dünya `ika_survey_field`, rover adı `ROVER_ID`'den gelir. Ayrıntı: `ros2_ws/src/rover_bringup/README.md`.
 
 Önerilen sıra:
 

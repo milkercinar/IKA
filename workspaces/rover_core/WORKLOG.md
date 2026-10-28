@@ -1,5 +1,19 @@
 # Worklog - Rover Core
 
+## 2026-10-28 - R2 canonical Fortress world, spawn and clock
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `R2-WORLD-SPAWN-019` (MVP `R2`)
+- Kararlar (Oğuzhan): Tek canonical dünya; R2'de palet sürüşü yok (R4); geçici `odom -> base_link` eklenmez (R5 EKF sahibi); otomatik headless test + GUI gözle kontrol; fiziksel H1 işi yapılmaz, simülasyondan devam.
+- Yapılanlar: `rover_simulation/worlds/ika_survey_field.sdf` (4 ms fizik, düz zemin, görsel 30×30 m tarama alanı çerçevesi, iki kutu/duvar/sütun engeli, ~8° rampa), `launch/world.launch.py` (GUI/headless, `GZ_PARTITION`→`IGN_PARTITION`, YAML ile `ros_gz_bridge`), `config/gz_bridge.yaml` (`/clock`). `rover_bringup/launch/sim.launch.py` (dünya + description `use_sim_time` + `ros_gz_sim create`; ad `ROVER_ID`, yükseklik sandbox YAML'dan). `rover_bringup/test/test_sim_smoke.py` launch_testing (rastgele izole partition). Dokümanlar: partition gerçeği, hibrit laptop GPU GUI (PRIME), smoke test ilerlemesi, versions validation, paket README'leri.
+- Bulgular: Fortress ign-transport 11 yalnız `IGN_PARTITION` okuyor; repo `GZ_PARTITION` kullandığı için Gazebo izolasyonu sessizce çalışmıyordu — launch eşlemesi eklendi, farklı partition'dan dünyanın görünmediği doğrulandı. Sensör linkleri SDF'te `base_link`'e birleşiyor; paletler `preserveFixedJoint` ile ayrı kalıyor. KDL "root link inertia" uyarısı zararsız; `base_footprint` frame sözleşmede olmadığı için eklenmedi.
+- Doğrulama: `ika-dev-sim` image `665de0db0852`, profil `oguzhan`, branch `feature/simulation-r2-world-spawn` (base `b184fde`). 10 paket build; `rover_bringup` launch test 5/5 (clock tek yayıncı ve ilerliyor, tek entity, ayrı palet linkleri, z=0.120 m dinlenme, `/tf_static` 8 kenar + `use_sim_time=True`) üç koşuda yeşil; `rover_description` 14/14; GUI `ika-dev-oguzhan` ile açıldı, NVIDIA PRIME offload ile `nvidia-smi`'de `ign gazebo gui`; Oğuzhan görsel onay verdi. Repo validatörleri geçti.
+- Çalıştırılmayanlar: Sensör plugin'leri (R3), palet sürüşü (R4), `odom`/`map` TF (R5/R6). GitHub CI'da Gazebo testi yok (ROS'suz CI).
+- Sonuç: DONE.
+- Sonraki adım: R3.
+- Handoff: None.
+
 ## 2026-10-28 - Oğuzhan MVP planı ile Otonom deadline eşlemesi
 
 - İnsan sorumlu: Oğuzhan Elmas; Rover Core plan sahibi

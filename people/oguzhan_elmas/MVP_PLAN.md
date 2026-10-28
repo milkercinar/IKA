@@ -1,6 +1,6 @@
 # Oğuzhan Elmas — MVP Planı
 
-Current MVP: R2
+Current MVP: R3
 Son güncelleme: 2026-10-28
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -46,8 +46,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | --- | --- | --- | --- | --- |
 | R0 | Platform, sözleşmeler ve güvenli komut zinciri temeli | DONE | — | Freeze v0.1, Humble/Fortress image, güncel ROS 1.3.0, safe Nav2 launch, publisher graph testi |
 | R1 | Rover tanımı (Xacro + TF) | DONE | R0 | URDF üretiliyor; `base_link` + LiDAR/IMU/GNSS/camera/ground-detector frames tek ağaçta |
-| R2 | Gazebo dünyası, spawn ve `/clock` | NEXT | R1 | Tek rover spawn; tek `/clock` ilerliyor; GUI + headless açılıyor |
-| R3 | Simüle sensörler ve bridge | TODO | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
+| R2 | Gazebo dünyası, spawn ve `/clock` | DONE | R1 | Tek rover spawn; tek `/clock` ilerliyor; GUI + headless açılıyor |
+| R3 | Simüle sensörler ve bridge | NEXT | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
 | R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | TODO | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
 | R5 | Lokal EKF (`odom -> base_link`) | TODO | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
 | R6 | Core 3D mapping + Nav map products | TODO | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
@@ -96,21 +96,21 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R2 — Gazebo dünyası, spawn ve `/clock`
 
-- Durum: NEXT
+- Durum: DONE
 - Takvim hedefi: W01 (26 Ekim-01 Kas), G01'in simülasyon dilimi; gecikirse gerçek sonuç kaydedilir.
 - Hedef: Rover'ın Fortress'ta tek komutla açılması.
 - Kapsam: `rover_simulation/worlds/` içinde birkaç engelli basit test dünyası; `ros_gz_sim` ile spawn; `preserveFixedJoint` ile palet linklerinin SDF'te ayrı kaldığının doğrulanması; `/clock` bridge; `rover_bringup` sim launch'ı; `use_sim_time:=true`.
 - Kabul kriterleri:
-  - [ ] Tek launch komutuyla dünya + rover açılıyor (headless ve GUI).
-  - [ ] Tek rover entity; adı profilden (`ROVER_ID`) geliyor.
-  - [ ] Domainde tam bir `/clock` yayıncısı var ve ilerliyor.
-  - [ ] R1 TF ağacı sim zamanı ile tutarlı; launch/image/world/profile/commit ve smoke bulguları `WORKLOG`da.
-  - [ ] Gazebo GUI senin ekranında açılıyor (X11/GPU ilk gerçek test).
-- Son oturum: 2026-10-28 — `deadlines.pdf` W01/G01 hedefiyle MVP sırası eşlendi; R2 implementation veya Gazebo smoke bu planlama oturumunda çalıştırılmadı. R2 hâlâ NEXT. Sonraki tek adım canonical Fortress world + tek rover spawn + ilerleyen tek `/clock`/TF kabulünü uygulayıp headless/GUI kanıtını kaydetmek.
+  - [x] Tek launch komutuyla dünya + rover açılıyor (headless ve GUI): `ros2 launch rover_bringup sim.launch.py [headless:=true]`.
+  - [x] Tek rover entity; adı profilden (`ROVER_ID`) geliyor (launch test + GUI'de `ika-dev-oguzhan`).
+  - [x] Domainde tam bir `/clock` yayıncısı var ve ilerliyor (launch test).
+  - [x] R1 TF ağacı sim zamanı ile tutarlı (`/tf_static` 8 kenar, `use_sim_time=True`); launch/image/world/profile/commit ve smoke bulguları `WORKLOG`da.
+  - [x] Gazebo GUI Oğuzhan'ın ekranında açıldı; NVIDIA PRIME offload ile GPU çizimi (`nvidia-smi`: `ign gazebo gui`), Oğuzhan onayladı.
+- Son oturum: 2026-10-28 — R2 tamamlandı: `ika_survey_field` dünyası, `/clock` köprüsü, `rover_bringup/sim.launch.py`, 5 kontrollü headless launch_testing duman testi (3 koşu da yeşil), GUI NVIDIA ile onaylandı. Fortress'ın yalnız `IGN_PARTITION` okuduğu bulundu; launch `GZ_PARTITION`'ı aktarıyor ve izolasyon doğrulandı. `odom -> base_link` bilinçli olarak yok (R5 EKF). Fiziksel H1 işi Oğuzhan kararıyla yapılmadı (simülasyondan devam). Sonraki adım: R3 sensör plugin'leri + bridge; sensör linkleri SDF'te `base_link`'e birleştiği için `frame_id`'ler açıkça verilecek.
 
 ### R3 — Simüle sensörler ve bridge
 
-- Durum: TODO
+- Durum: NEXT
 - Takvim hedefi: W02 (02-08 Kas); W01'de arayüz listesi hazırlanır.
 - Hedef: Fiziksel sürücülerin ileride vereceği topic'lerin aynısının simülasyondan gelmesi.
 - Kapsam: `gpu_lidar` → `/sensors/lidar/points` (PointCloud2), IMU → `/sensors/imu/data`, NavSat → `/sensors/gnss/fix`, kamera → `/sensors/camera/front/image_raw` + `camera_info`; seeded inert-target synthetic adapter -> `/sensors/ground_detector/reading` + status. `frame_id`'ler açıkça; QoS registry'den. Sensör/detector response değerleri simulation-only config'te.

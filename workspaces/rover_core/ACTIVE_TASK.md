@@ -1,15 +1,16 @@
 # Aktif Görev - Rover Core
 
-Status: COMPLETED
+Status: DONE
 
 - Son güncelleme: 2026-10-28
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın açık MVP/takvim eşleme talebiyle
-- Görev kimliği: `PLAN-OGUZHAN-DEADLINES-018` (MVP R2 uygulaması değil)
-- Amaç: Güncel durum ve root `deadlines.pdf` Otonom W01-W14/G01-G12 hedeflerini mevcut Oğuzhan MVP sırası/kabul kriterleriyle tutarlı kılmak.
-- Ortak bileşen: `people/oguzhan_elmas/MVP_PLAN.md`, Oğuzhan onboarding, roadmap, Rover Core/project durum ve kişisel çalışma kayıtları.
-- Mevcut kontrol noktası: R2 `NEXT` kaldı. R7/R8 survey hareketinden önce sıraya alındı; R15 front RGB-LiDAR core entegrasyonu, H2-H4 koşullu Ocak fiziksel kapıları eklendi. PDF ve ROS/MQTT/TF sözleşmesi değişmedi.
-- Son doğrulama: PDF Otonom sayfaları okundu/görsel incelendi; schema/repository/ROS/team/person/hardware validators, `show_person_history.py oguzhan`, `git diff --check` geçti. Implementation `57cd5db` `origin/develop` üzerindedir; feature/develop CI `40628894552`/`40628952487` başarılı. Gazebo/ROS/fiziksel runtime bu görevde çalıştırılmadı.
-- Sonraki adım: Ayrı `feature/simulation-r2-*` görevinde tek canonical Fortress world/spawn/ilerleyen `/clock`/TF headless+GUI kanıtı.
-- Çakışma kontrolü: Rover Core R1 eski task tamamlandı; Ground/AI fiziksel alanların kayıtları değiştirilmedi.
+- Çalışan AI/kişi: Oğuzhan Elmas; kullanıcı talebiyle
+- Görev kimliği: `R2-WORLD-SPAWN-019` (MVP `R2`)
+- Amaç: Canonical Fortress dünyası, tek rover spawn, ilerleyen tek `/clock` ve sim zamanında statik TF; headless otomatik test ve GUI kanıtı.
+- Ortak bileşen: `rover_simulation`, `rover_bringup`, Gazebo setup/profil ve Docker dokümanları.
+- Planlanan dosyalar: `ros2_ws/src/rover_simulation/{worlds,launch,config}/`, `CMakeLists.txt`, `package.xml`, `README.md`; `ros2_ws/src/rover_bringup/{launch,test}/`, `CMakeLists.txt`, `package.xml`, `README.md`; `docs/08_simulation_gazebo/{setup_and_usage,multi_user_profiles}.md`; `docs/04_software/DOCKER_AND_DEVCONTAINER.md`; `docker/docker-compose.override.example.yml`; `docs/11_testing/SIMULATION_SMOKE_TEST.md`; `compatibility/versions.yaml`; kişi ve workspace kayıtları.
+- Mevcut kontrol noktası: R2 DONE. Dünya/launch/bridge/spawn ve launch_testing duman testi tamam; GUI NVIDIA PRIME ile açıldı ve Oğuzhan onayladı. Fortress `IGN_PARTITION` eşlemesi eklendi. Fiziksel H1 işi Oğuzhan kararıyla yapılmadı.
+- Son doğrulama: `ika-dev-sim` (665de0db0852) içinde 10 paket build; `rover_bringup` launch test 5/5 + shutdown üç koşuda yeşil; `rover_description` 14/14; partition izolasyonu elle doğrulandı; GUI GPU çizimi `nvidia-smi` ile görüldü; repo validatörleri geçti.
+- Sonraki adım: MVP R3 — sensör plugin'leri + bridge (`feature/simulation-r3-*`).
+- Çakışma kontrolü: Diğer workspace görevleri bu dosyalara dokunmuyor (AI ACTIVE ayrı dosyalarda).
