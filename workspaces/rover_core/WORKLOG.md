@@ -13,7 +13,7 @@
 - Sonuç: Plan ve durum kayıtları güncel; R2 `NEXT`, H1 `IN_PROGRESS`, H2-H4 `GATED`. Haftalık tarihler hedef, kanıt değil.
 - Açık risk/TBD: R2 gerçek smoke; exact hardware/JetPack/driver/encoder, sensör receipt ve 3B stack seçimi; Nisa elektrik kabulü; AI/Ground handoff ve Aralık sonu entegrasyon kapasitesi.
 - Sonraki adım: Ayrı `feature/simulation-r2-*` görevinde canonical Fortress world + tek rover spawn + ilerleyen tek `/clock`/TF headless/GUI kabulünü uygula ve W01 kanıtını kaydet.
-- Git teslimi: `feature/autonomy-mvp-deadline-alignment`; integrated `origin/develop` commit ve CI sonucu teslim sonrası bu satıra yazılır; `main` değişmez.
+- Git teslimi: `feature/autonomy-mvp-deadline-alignment` implementation commit `57cd5db` CI run `40628894552` başarılı; aynı commit fast-forward ile `origin/develop`a gönderildi ve develop CI run `40628952487` başarılı. Bu kayıt follow-up closure commit'iyle paylaşılır; `main` değişmez.
 
 ## 2026-10-16 - Mine-aware survey contract and simulation-first core plan
 
