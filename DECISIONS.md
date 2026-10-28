@@ -1,5 +1,25 @@
 # Decisions - Architecture Decision Log
 
+## 2026-10-28 - Real Tracked-Vehicle Physics in the Simulation Image
+
+Status: Accepted by Oğuzhan Elmas (asked to build the contact-surface DART and use real track physics; kinematic body drive is the fallback only if that fails)
+
+Context:
+- MVP R4 drives the canonical tracked rover with Gazebo Fortress `TrackedVehicle` + `TrackController`. In the stock `ika-dev-sim` image neither our rover nor the upstream `tracked_vehicle_simple.sdf` example moved: Jammy's DART 6.12.1 lacks `dart/constraint/ContactSurface.hpp`, so the ign-physics 5.4.0 dartsim plugin is compiled without `DART_HAS_CONTACT_SURFACE` and silently ignores track surface motion. Wheeled `diff_drive` worked, so general physics was fine.
+- Separately, sdformat applies `<gazebo reference>` friction (`mu1`/`mu2`/`fdir1`) only to collisions whose names contain the link name; the R1 track collisions did not, so they had no friction direction.
+
+Decision:
+- `docker/Dockerfile.sim` builds upstream DART `v6.13.2` into `/opt/dart613` and rebuilds only the ign-physics dartsim plugin from the exact installed release (`ignition-physics5_5.4.0`) against it, replacing the system plugin. The build fails if the installed ign-physics version drifts, if `ContactSurface.hpp` is not detected or if the plugin has unresolved libraries.
+- Upstream DART 6.13 applies surface motion with the opposite sign to the gz DART fork Fortress targets; `TrackController` receives `track_orientation` yaw π from `config/simulation/vehicle_model.yaml` so +x is forward.
+- Track collisions are named `<side>_track_*` so track friction reaches SDF.
+- rover_vehicle's Gazebo adapter uses the simulation-private `/sim/vehicle/cmd_vel` and `/sim/vehicle/odometry` bridge channel (the `/sim/*` namespace now covers Gazebo-only adapters as well as test ground truth; production autonomy/perception/Gateway/Ground Station code still never consumes it). Contract topics `/cmd_vel`, `/sensors/odometry/wheel`, `/vehicle/status` and `/vehicle/battery` are owned by `rover_vehicle`.
+- Generic drive limits/watchdog/friction/covariance live in simulation-only `config/simulation/vehicle_model.yaml`.
+
+Consequences:
+- Every developer must rebuild the sim image/devcontainer once (about 10-15 minutes extra for the DART build). The previous image is not motion-capable for tracks.
+- Fidelity stays L1: track friction/slip are placeholders, not measured terrain behaviour. A future Gazebo/DART upgrade must re-check the sign convention and may drop the custom build.
+- ROS contract 1.3.0, MQTT 1.1.0 and payload 1.0.0 are unchanged.
+
 ## 2026-10-28 - Simulation Sensors, Private Ground-Truth Channel and Fortress Workarounds
 
 Status: Accepted by Oğuzhan Elmas (MVP R3; generic simulation defaults approved with "devam et")

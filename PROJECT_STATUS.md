@@ -42,7 +42,7 @@ Architecture Freeze v0.1, ROS contract 1.3.0, MQTT registry 1.1.0 ve payload sch
 
 ## Şimdi Başlatılabilir İlk İşler
 
-1. Oğuzhan: R2 Fortress world/spawn/`/clock` ve R3 simüle LiDAR/IMU/GNSS/kamera + sentetik zemin dedektörü DONE (2026-10-28, `ros2 launch rover_bringup sim.launch.py`); sıradaki **R4 tracked drive**, sonra R5 EKF, R6 3B/2D/2.5D mapping, R7-R8 güvenli sürüş/Nav2 kabulü, R13-R14 survey/hazard, R9 Gateway, R15 ön RGB-LiDAR renkli bulut ve R10-R12 tam entegrasyon/sim sürümü. Fiziksel H hattı koşullu ve paraleldir.
+1. Oğuzhan: R2 Fortress world/spawn/`/clock` ve R3 simüle LiDAR/IMU/GNSS/kamera + sentetik zemin dedektörü ve R4 gerçek palet fiziği + `rover_vehicle` watchdog DONE (2026-10-28, `ros2 launch rover_bringup sim.launch.py`; sim image DART 6.13 build içerir, yeniden build gerekir); sıradaki **R5 EKF**, R6 3B/2D/2.5D mapping, R7-R8 güvenli sürüş/Nav2 kabulü, R13-R14 survey/hazard, R9 Gateway, R15 ön RGB-LiDAR renkli bulut ve R10-R12 tam entegrasyon/sim sürümü. Fiziksel H hattı koşullu ve paraleldir.
 2. İlker/Baran: görev sahibini ayrı belirleyerek normalized reading -> anomaly clustering için sentetik dataset/metric baseline; visual detection hattını paralel korumak.
 3. Zeynep: single `RoverTransport` + separate `rover_mock`; survey polygon/status/anomaly/route Fake senaryoları ve katmanlı UI.
 4. Nisa: as-is battery/driver/Jetson/RC electrical identification; keyed control-contactor-fuse-E-stop-charge-interlock schematic and acceptance plan; exact values evidence-gated.

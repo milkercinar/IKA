@@ -21,6 +21,8 @@ The world loads the Sensors (ogre2), IMU and NavSat systems and a simulation-onl
 
 `/sim/*` is a simulation-private, test-only namespace (ADR 2026-10-28): production autonomy/perception/Gateway/Ground Station code must never subscribe to it.
 
+R4 adds the tracked drive: `rover_description/urdf/gazebo_drive.xacro` (TrackedVehicle + per-track TrackController, track friction) and the private `/sim/vehicle/cmd_vel` / `/sim/vehicle/odometry` bridge entries used only by `rover_vehicle`'s Gazebo adapter. Real track motion needs the DART 6.13 contact-surface build in `docker/Dockerfile.sim`.
+
 Physics step is 4 ms (as in the upstream Fortress tracked-vehicle example). Sensor links are merged into `base_link` by SDF conversion; only the track links stay separate (`preserveFixedJoint`). Every sensor plugin therefore sets its ROS `frame_id` with `ignition_frame_id`. Fortress applies NavSat horizontal noise in degrees; the Xacro converts the metre value.
  Environment-specific adapters may differ; public topic/frame/Gateway semantics may not. Unknown hardware parameters remain TBD.
 

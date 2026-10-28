@@ -33,32 +33,34 @@
   </xacro:macro>
 
   <!-- Stadium-shaped track: straight box plus two end rollers (axis along y). -->
-  <xacro:macro name="track_shape" params="kind">
+  <!-- Names carry the link name: sdformat applies <gazebo reference> surface
+       settings (track friction) only to collisions whose name contains it. -->
+  <xacro:macro name="track_shape" params="kind side">
     <xacro:if value="${kind == 'visual'}">
-      <visual name="track_belt">
+      <visual name="${side}_track_belt">
         <geometry><box size="${track_straight} ${track['width_m']} ${track['height_m']}"/></geometry>
         <material name="ika_track"/>
       </visual>
-      <visual name="track_front_roller">
+      <visual name="${side}_track_front_roller">
         <origin xyz="${track_straight / 2.0} 0 0" rpy="${pi / 2.0} 0 0"/>
         <geometry><cylinder radius="${track_radius}" length="${track['width_m']}"/></geometry>
         <material name="ika_track"/>
       </visual>
-      <visual name="track_rear_roller">
+      <visual name="${side}_track_rear_roller">
         <origin xyz="${-track_straight / 2.0} 0 0" rpy="${pi / 2.0} 0 0"/>
         <geometry><cylinder radius="${track_radius}" length="${track['width_m']}"/></geometry>
         <material name="ika_track"/>
       </visual>
     </xacro:if>
     <xacro:if value="${kind == 'collision'}">
-      <collision name="track_belt_collision">
+      <collision name="${side}_track_belt_collision">
         <geometry><box size="${track_straight} ${track['width_m']} ${track['height_m']}"/></geometry>
       </collision>
-      <collision name="track_front_roller_collision">
+      <collision name="${side}_track_front_roller_collision">
         <origin xyz="${track_straight / 2.0} 0 0" rpy="${pi / 2.0} 0 0"/>
         <geometry><cylinder radius="${track_radius}" length="${track['width_m']}"/></geometry>
       </collision>
-      <collision name="track_rear_roller_collision">
+      <collision name="${side}_track_rear_roller_collision">
         <origin xyz="${-track_straight / 2.0} 0 0" rpy="${pi / 2.0} 0 0"/>
         <geometry><cylinder radius="${track_radius}" length="${track['width_m']}"/></geometry>
       </collision>
@@ -89,10 +91,10 @@
     <link name="${side}_track">
       <xacro:cad_or_primitive_visual link="${side}_track" material="ika_track">
         <primitive>
-          <xacro:track_shape kind="visual"/>
+          <xacro:track_shape kind="visual" side="${side}"/>
         </primitive>
       </xacro:cad_or_primitive_visual>
-      <xacro:track_shape kind="collision"/>
+      <xacro:track_shape kind="collision" side="${side}"/>
       <xacro:box_inertial mass="${track['mass_kg']}" x="${track['length_m']}"
                           y="${track['width_m']}" z="${track['height_m']}">
         <origin xyz="0 0 0" rpy="0 0 0"/>

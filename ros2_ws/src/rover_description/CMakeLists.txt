@@ -13,6 +13,7 @@ install(
   FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../config/simulation/sandbox_dimensions.yaml
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../config/simulation/sensor_models.yaml
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../config/simulation/vehicle_model.yaml
   DESTINATION share/${PROJECT_NAME}/config
 )
 

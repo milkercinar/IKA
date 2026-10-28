@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!--
+  Gazebo Fortress tracked drive for the canonical simulation rover (MVP R4).
+  Ignored outside Gazebo. Values from config/simulation/vehicle_model.yaml and
+  sandbox_dimensions.yaml (simulation-only). The Gazebo command/odometry topics
+  (/ika/vehicle/...) are internal; only rover_vehicle's Gazebo adapter talks to
+  them through the simulation-private /sim/vehicle/* bridge. The TrackedVehicle
+  TF output is never bridged: the R5 EKF alone owns odom -> base_link.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="vm" value="${xacro.load_yaml('$(arg vehicle_model_file)')}"/>
+  <xacro:if value="${vm['status'] != 'simulation_only'}">
+    ${xacro.fatal('vehicle_model.yaml is no longer simulation_only; update drive through bench evidence.')}
+  </xacro:if>
+  <xacro:property name="gt" value="${vm['gazebo_tracks']}"/>
+  <xacro:property name="lim" value="${vm['limits']}"/>
+
+  <!-- Track contact friction: TrackController moves the contact surface along the track. -->
+  <xacro:macro name="track_surface" params="side">
+    <gazebo reference="${side}_track">
+      <mu1>${gt['friction_lateral_mu']}</mu1>
+      <mu2>${gt['friction_longitudinal_mu2']}</mu2>
+      <fdir1>0 1 0</fdir1>
+    </gazebo>
+  </xacro:macro>
+  <xacro:track_surface side="left"/>
+  <xacro:track_surface side="right"/>
+
+  <gazebo>
+    <plugin filename="ignition-gazebo-tracked-vehicle-system"
+            name="ignition::gazebo::systems::TrackedVehicle">
+      <body_link>base_link</body_link>
+      <left_track><link>left_track</link></left_track>
+      <right_track><link>right_track</link></right_track>
+      <tracks_separation>${dims['tracked_base']['track']['separation_m']}</tracks_separation>
+      <tracks_height>${dims['tracked_base']['track']['height_m']}</tracks_height>
+      <steering_efficiency>${gt['steering_efficiency']}</steering_efficiency>
+      <topic>/ika/vehicle/cmd_vel</topic>
+      <odom_topic>/ika/vehicle/odometry</odom_topic>
+      <tf_topic>/ika/vehicle/tf_unbridged</tf_topic>
+      <odom_publish_frequency>${vm['odometry']['publish_rate_hz']}</odom_publish_frequency>
+      <linear_velocity>
+        <min_velocity>${-lim['max_linear_mps']}</min_velocity>
+        <max_velocity>${lim['max_linear_mps']}</max_velocity>
+        <min_acceleration>${-lim['max_linear_accel_mps2']}</min_acceleration>
+        <max_acceleration>${lim['max_linear_accel_mps2']}</max_acceleration>
+      </linear_velocity>
+      <angular_velocity>
+        <min_velocity>${-lim['max_angular_rps']}</min_velocity>
+        <max_velocity>${lim['max_angular_rps']}</max_velocity>
+        <min_acceleration>${-lim['max_angular_accel_rps2']}</min_acceleration>
+        <max_acceleration>${lim['max_angular_accel_rps2']}</max_acceleration>
+      </angular_velocity>
+    </plugin>
+  </gazebo>
+
+  <xacro:macro name="track_controller" params="side">
+    <gazebo>
+      <plugin filename="ignition-gazebo-track-controller-system"
+              name="ignition::gazebo::systems::TrackController">
+        <link>${side}_track</link>
+        <track_orientation>0 0 ${gt['track_orientation_yaw_rad']}</track_orientation>
+        <min_velocity>${-gt['track_velocity_limit_mps']}</min_velocity>
+        <max_velocity>${gt['track_velocity_limit_mps']}</max_velocity>
+        <!-- Second, Gazebo-internal stop layer behind rover_vehicle's watchdog. -->
+        <max_command_age>${gt['max_command_age_s']}</max_command_age>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+  <xacro:track_controller side="left"/>
+  <xacro:track_controller side="right"/>
+
+</robot>

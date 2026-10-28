@@ -41,3 +41,17 @@
   ros_type_name: "nav_msgs/msg/Odometry"
   gz_type_name: "ignition.msgs.Odometry"
   direction: GZ_TO_ROS
+
+# R4 tracked drive: simulation-private adapter channel used only by
+# rover_vehicle's Gazebo adapter (ADR 2026-10-28). Contract topics /cmd_vel and
+# /sensors/odometry/wheel are produced/consumed by rover_vehicle, not the bridge.
+- ros_topic_name: "/sim/vehicle/cmd_vel"
+  gz_topic_name: "/ika/vehicle/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "ignition.msgs.Twist"
+  direction: ROS_TO_GZ
+- ros_topic_name: "/sim/vehicle/odometry"
+  gz_topic_name: "/ika/vehicle/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "ignition.msgs.Odometry"
+  direction: GZ_TO_ROS

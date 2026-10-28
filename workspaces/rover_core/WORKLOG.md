@@ -1,5 +1,19 @@
 # Worklog - Rover Core
 
+## 2026-10-28 - R4 real tracked drive and rover_vehicle watchdog
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `R4-TRACKED-DRIVE-021` (MVP `R4`)
+- Kararlar (Oğuzhan): Fortress palet fiziği stok image'da çalışmayınca "yamalı DART'ı yapabiliyorsak gerçek palet fiziği, olmazsa kinematik" dedi; yamalı DART başarılı oldu.
+- Yapılanlar: `config/simulation/vehicle_model.yaml`; `rover_description/urdf/gazebo_drive.xacro` (TrackedVehicle + iki TrackController, sürtünme, `track_orientation` yaw π, `max_command_age`); palet çarpışma adları `<side>_track_*` (sdformat sürtünmeyi yalnız link adını içeren çarpışmalara uyguluyordu); `rover_vehicle_node.py` (final `/cmd_vel` limit + watchdog → `/sim/vehicle/cmd_vel`; `/sim/vehicle/odometry` → `/sensors/odometry/wheel` kovaryanslı, TF yok; `/vehicle/status`, sim `/vehicle/battery`); köprü eşlemeleri; `docker/Dockerfile.sim` DART 6.13.2 + ign-physics 5.4.0 dartsim eklenti derlemesi (sürüm/algılama/ldd guard'lı, multiarch yol); testler `test_rover_vehicle.py` (7), `test_sim_drive.py` (5); CI'a vehicle model + Dockerfile guard; ADR; dokümanlar.
+- Bulgular: Stok Jammy DART 6.12.1'de `ContactSurface.hpp` yok → dartsim eklentisi palet yüzey hareketini sessizce yok sayıyor (resmi `tracked_vehicle_simple.sdf` da hareketsiz, `diff_drive` hareketli). Upstream DART 6.13 yüzey hareketini Fortress'ın beklediği gz fork'una göre ters işaretle uyguluyor (ileri komut geri gidiyordu) → `track_orientation` π.
+- Doğrulama: Önceki image `ika-dev-sim:pre-r4-665de0d` olarak saklandı. Yeni image 3e939f173857 (ros-gz 0.244.26). 10 paket build; bütün paket testleri 51/51 iki koşuda yeşil. Elle: 0.5 m/s ileri → +2.56 m (odometri 2.56), komut kesilince duruş, +angular.z sola dönüş.
+- Çalıştırılmayanlar: GUI'de sürüş gözle kontrolü; rampa tırmanma/eğim davranışı; gerçek palet kayma kalibrasyonu (L1 yer tutucu).
+- Sonuç: DONE.
+- Sonraki adım: R5.
+- Handoff: Gazebo kullanan herkes sim image'ı yeniden build etmeli (eski image'da paletler itmiyor).
+
 ## 2026-10-28 - R3 simulated sensors, bridge and synthetic ground detector
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -25,6 +25,43 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     sudo \
     && rm -rf /var/lib/apt/lists/*
 
+# Real tracked-vehicle physics (ADR 2026-10-28). Fortress TrackedVehicle /
+# TrackController need DART contact-surface support; Jammy's DART 6.12 lacks
+# it, so the stock dartsim plugin silently ignores track motion. Build upstream
+# DART 6.13.2 and rebuild only the ign-physics dartsim plugin from the exact
+# installed ign-physics release against it, then replace the system plugin.
+# Fails the image build if the installed ign-physics version drifts.
+ARG DART_TAG=v6.13.2
+ARG IGN_PHYSICS_VERSION=5.4.0
+RUN installed="$(dpkg-query -W -f='${Version}' libignition-physics5-dartsim)" \
+    && [[ "${installed}" == ${IGN_PHYSICS_VERSION}-* ]] \
+       || { echo "libignition-physics5-dartsim ${installed} != ${IGN_PHYSICS_VERSION}"; exit 1; } \
+    && apt-get update && apt-get install -y --no-install-recommends \
+       cmake pkg-config libeigen3-dev libfcl-dev libccd-dev libassimp-dev liboctomap-dev \
+       libbullet-dev libode-dev libtinyxml2-dev liburdfdom-dev \
+       libboost-system-dev libboost-filesystem-dev libboost-regex-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /tmp/track-physics && cd /tmp/track-physics \
+    && git clone -q --depth 1 --branch "${DART_TAG}" https://github.com/dartsim/dart.git \
+    && cmake -S dart -B dart/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/dart613 \
+       -DDART_BUILD_DARTPY=OFF -DDART_BUILD_EXTRAS=OFF -DDART_BUILD_GUI_OSG=OFF \
+       -DDART_ENABLE_SIMD=OFF -DBUILD_TESTING=OFF \
+    && cmake --build dart/build -j"$(nproc)" && cmake --install dart/build \
+    && test -f /opt/dart613/include/dart/constraint/ContactSurface.hpp \
+    && git clone -q --depth 1 --branch "ignition-physics5_${IGN_PHYSICS_VERSION}" \
+       https://github.com/gazebosim/gz-physics.git \
+    && cmake -S gz-physics -B gz-physics/build -DCMAKE_BUILD_TYPE=Release \
+       -DCMAKE_PREFIX_PATH=/opt/dart613 -DBUILD_TESTING=OFF -DSKIP_bullet=ON -DSKIP_tpe=ON \
+       | tee /tmp/track-physics/configure.log \
+    && grep -q "dart/constraint/ContactSurface.hpp - found" /tmp/track-physics/configure.log \
+    && cmake --build gz-physics/build --target ignition-physics5-dartsim-plugin -j"$(nproc)" \
+    && plugin="/usr/lib/$(gcc -print-multiarch)/ign-physics-5/engine-plugins/libignition-physics5-dartsim-plugin.so.${IGN_PHYSICS_VERSION}" \
+    && test -f "${plugin}" \
+    && cp gz-physics/build/lib/libignition-physics5-dartsim-plugin.so.${IGN_PHYSICS_VERSION} "${plugin}" \
+    && echo /opt/dart613/lib > /etc/ld.so.conf.d/dart613.conf && ldconfig \
+    && ! ldd "${plugin}" | grep -q "not found" \
+    && cd / && rm -rf /tmp/track-physics
+
 ARG USERNAME=ika
 ARG USER_UID=1000
 ARG USER_GID=1000

@@ -12,7 +12,7 @@ ROS 2 Humble on Jammy, Gazebo Fortress, CycloneDDS and ros_gz bridge. Use `use_s
 
 ## Required Model
 
-- Tracked base with `base_link` and rigid `left_track`/`right_track` links (stadium-shaped collision). Locomotion uses Gazebo Fortress `TrackedVehicle` + `TrackController` (track surface velocity); no wheeled/skid-steer approximation (ADR 2026-10-09). Generic sandbox dimensions are simulation-only.
+- Tracked base with `base_link` and rigid `left_track`/`right_track` links (stadium-shaped collision). Locomotion uses Gazebo Fortress `TrackedVehicle` + `TrackController` (track surface velocity); no wheeled/skid-steer approximation (ADR 2026-10-09). Track surface motion requires the upstream DART 6.13 contact-surface build in `docker/Dockerfile.sim`; the stock Jammy DART 6.12 silently ignores it (ADR 2026-10-28). Generic sandbox dimensions are simulation-only.
 - One 4D/3D LiDAR -> `lidar_link`.
 - IMU -> `imu_link`.
 - GNSS -> canonical `gnss_link`; two physical antenna mast positions are represented mechanically only after measured handoff, without inventing extra frames.

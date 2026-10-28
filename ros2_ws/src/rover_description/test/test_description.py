@@ -108,7 +108,7 @@ def test_track_geometry_matches_envelope(robot):
         assert y == pytest.approx(sign * track["separation_m"] / 2)
         assert z == pytest.approx(0.0)
         link = robot.find(f"link[@name='{side}']")
-        belt = link.find("collision[@name='track_belt_collision']/geometry/box")
+        belt = link.find(f"collision[@name='{side}_belt_collision']/geometry/box")
         length, width, height = floats(belt.get("size"))
         assert length + 2 * radius == pytest.approx(track["length_m"])
         assert (width, height) == pytest.approx((track["width_m"], track["height_m"]))

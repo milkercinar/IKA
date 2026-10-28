@@ -1,0 +1,39 @@
+schema_version: "1.0"
+status: simulation_only
+revision: sim_vehicle_v0.1
+evidence_source: generic_software_sandbox_not_datasheet_or_measurement
+# Generic tracked-drive behaviour for the L1 simulation rover (MVP R4).
+# Motor/driver/encoder hardware is reported present but unverified; none of
+# these numbers is a measured limit, gear ratio, encoder resolution or safety
+# value. Physical limits stay TBD until Nisa's electrical acceptance and bench
+# evidence (docs/03_hardware/CURRENT_HARDWARE_STATE.md).
+limits:
+  max_linear_mps: 1.0
+  max_angular_rps: 1.0
+  max_linear_accel_mps2: 1.0
+  max_angular_accel_rps2: 2.0
+watchdog:
+  # rover_vehicle zeroes the actuator command when the final /cmd_vel is older than this.
+  command_timeout_s: 0.5
+  output_rate_hz: 50.0
+gazebo_tracks:
+  # Fortress TrackedVehicle/TrackController parameters (from the upstream example).
+  steering_efficiency: 0.5
+  track_velocity_limit_mps: 1.5
+  max_command_age_s: 0.5
+  # Track surface frame yaw handed to TrackController. Upstream DART 6.13
+  # (the contact-surface build in Dockerfile.sim) applies surface motion with the
+  # opposite sign to the gz DART fork Fortress was written for; pi restores
+  # +x = forward (observed 2026-10-28 with the upstream Fortress example).
+  track_orientation_yaw_rad: 3.14159265
+  friction_lateral_mu: 0.7
+  friction_longitudinal_mu2: 150.0
+odometry:
+  publish_rate_hz: 30.0
+  # Diagonal pose/twist covariance attached by the sim adapter (x, y, z, roll, pitch, yaw).
+  pose_covariance_diagonal: [0.01, 0.01, 0.0001, 0.0001, 0.0001, 0.03]
+  twist_covariance_diagonal: [0.01, 0.01, 0.0001, 0.0001, 0.0001, 0.03]
+battery:
+  # Simulated pack state only; real battery/BMS identity and values are TBD.
+  percentage: 100.0
+  present: true

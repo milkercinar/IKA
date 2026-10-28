@@ -1,6 +1,6 @@
 # Oğuzhan Elmas — MVP Planı
 
-Current MVP: R4
+Current MVP: R5
 Son güncelleme: 2026-10-28
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -48,8 +48,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R1 | Rover tanımı (Xacro + TF) | DONE | R0 | URDF üretiliyor; `base_link` + LiDAR/IMU/GNSS/camera/ground-detector frames tek ağaçta |
 | R2 | Gazebo dünyası, spawn ve `/clock` | DONE | R1 | Tek rover spawn; tek `/clock` ilerliyor; GUI + headless açılıyor |
 | R3 | Simüle sensörler ve bridge | DONE | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
-| R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | NEXT | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
-| R5 | Lokal EKF (`odom -> base_link`) | TODO | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
+| R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | DONE | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
+| R5 | Lokal EKF (`odom -> base_link`) | NEXT | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
 | R6 | Core 3D mapping + Nav map products | TODO | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
 | R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | TODO | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
@@ -122,19 +122,19 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R4 — Palet sürüşü, odometri ve `rover_vehicle` adapter
 
-- Durum: NEXT
+- Durum: DONE
 - Takvim hedefi: W02 (02-08 Kas); güvenli hız zinciri W04'te R7/R8 ile kabul edilir.
 - Hedef: Final `/cmd_vel`'den rover hareketine giden yol; temel watchdog.
 - Kapsam: Gazebo `TrackedVehicle` + `TrackController` (kendi TF'i köprülenmez) → `/sensors/odometry/wheel` (`odom`/`base_link`, TF yayınlamaz). `rover_vehicle` düğümü `/cmd_vel`'i alıp özel sim aktüatör topic'ine verir; komut zaman aşımında sıfır. `/vehicle/status` (DiagnosticArray) ve sim `/vehicle/battery`.
 - Kabul kriterleri:
-  - [ ] Test amaçlı `/cmd_vel` ile rover ileri/dönüş yapıyor.
-  - [ ] `/cmd_vel` kesilince rover duruyor (watchdog, sim değeri).
-  - [ ] Palet odometrisi TF yayınlamıyor.
-- Son oturum: —
+  - [x] Test amaçlı `/cmd_vel` ile rover ileri/dönüş yapıyor — gerçek palet fiziğiyle (0.5 m/s → +2.56 m; +angular.z sola dönüş), `test_sim_drive.py`.
+  - [x] `/cmd_vel` kesilince rover duruyor (watchdog 0.5 s sim değeri; Gazebo `max_command_age` ikinci katman).
+  - [x] Palet odometrisi TF yayınlamıyor (`/sensors/odometry/wheel` `odom`/`base_link` + kovaryans; `/tf`'te odom→base_link yok).
+- Son oturum: 2026-10-28 — R4 tamamlandı. Fortress palet sistemi stok Jammy DART 6.12 ile çalışmıyordu (resmi örnek de); Oğuzhan'ın isteğiyle upstream DART 6.13.2 + ign-physics 5.4.0 dartsim eklentisi `Dockerfile.sim`'de derleniyor (ADR), yön işareti `track_orientation` ile düzeltildi; palet çarpışma adları sürtünme için düzeltildi. `rover_vehicle` (watchdog, limit, odometri relay, status/battery) + `vehicle_model.yaml`. Yeni image 3e939f1'de 51/51 test iki koşuda yeşil. Sonraki adım: R5 `robot_localization` EKF; `/sim/ground_truth/odometry` yalnız test karşılaştırması için.
 
 ### R5 — Lokal EKF (`odom -> base_link`)
 
-- Durum: TODO
+- Durum: NEXT
 - Takvim hedefi: W03 (09-15 Kas).
 - Hedef: TF sahipliği sözleşmesinin ilk yarısı.
 - Kapsam: `rover_localization` içinde `robot_localization` EKF (tekerlek odometrisi + IMU), sim parametreleri; `/localization/odometry`.

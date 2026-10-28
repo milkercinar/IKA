@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-28 — R4-TRACKED-DRIVE-021 — MVP R4: gerçek palet fiziği ve `rover_vehicle` watchdog
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas, Opus 5.5 (uygulama, teşhis, image build ve test); Oğuzhan (yamalı DART ile gerçek palet fiziği kararı)
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: MVP R4 — final `/cmd_vel`'den paletli rover hareketine giden yol, watchdog, palet odometrisi (TF'siz), `/vehicle/status` ve sim `/vehicle/battery`. Palet fiziği stok image'da çalışmayınca Oğuzhan: "yamalı DART'ı yapabiliyorsak gerçek palet fiziği deneyelim, olmazsa kinematik yol".
+- Başlangıç durumu: R3 sensörleri hazırdı; `rover_vehicle` boş iskeletti; Gazebo palet sürüşü hiç denenmemişti.
+- Ayrıntılı yapılanlar: TrackedVehicle/TrackController Xacro'su ve sim araç modeli; palet sürtünmesinin SDF'e ulaşması için çarpışma adları düzeltildi; stok DART 6.12'nin palet yüzey hareketini desteklemediği resmi örnekle kanıtlandı; upstream DART 6.13.2 ve aynı sürüm ign-physics dartsim eklentisi önce geçici container'da, sonra kalıcı ve guard'lı biçimde `Dockerfile.sim`'de derlendi; ters yön işareti `track_orientation` ile düzeltildi. `rover_vehicle` düğümü: limit, 0.5 s watchdog, Gazebo adapter, kovaryanslı tekerlek odometrisi, durum/batarya; fiziksel adapter başlatılırsa reddediliyor. Kinematik yedek denendi ve test edildi ama kalıcı koda alınmadı.
+- Değiştirilen/oluşturulan dosyalar: `config/simulation/vehicle_model.yaml`; `docker/Dockerfile.sim`; `ros2_ws/src/rover_description/{urdf/gazebo_drive.xacro,urdf/ika_rover.urdf.xacro,urdf/tracked_base.xacro,test/test_description.py,CMakeLists.txt}`; `ros2_ws/src/rover_simulation/{config/gz_bridge.yaml,README.md}`; `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_drive.py,CMakeLists.txt,package.xml}`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `docs/05_autonomy/vehicle_control.md`; `docs/08_simulation_gazebo/GAZEBO_ROVER_SPEC.md`; `docs/04_software/DOCKER_AND_DEVCONTAINER.md`; `docs/11_testing/SIMULATION_SMOKE_TEST.md`; `compatibility/versions.yaml`; `people/oguzhan_elmas/MVP_PLAN.md`; `workspaces/rover_core/*`.
+- Kararlar ve contract etkisi: ADR 2026-10-28 "Real Tracked-Vehicle Physics in the Simulation Image" (DART 6.13 build, `track_orientation`, çarpışma adları, `/sim/vehicle/*` sim adapter kanalı). ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+- Doğrulama: Yeni image 3e939f173857; bütün paket testleri 51/51 iki koşuda yeşil (R4: `rover_vehicle` 7 birim + 5 Gazebo sürüş testi). Elle: ileri 0.5 m/s → +2.56 m, duruş, sola dönüş; resmi paletli örnek stok image'da hareketsiz, yeni image'da hareketli. Eski image `ika-dev-sim:pre-r4-665de0d` geri dönüş için saklandı.
+- Çalıştırılmayanlar: GUI'de sürüşün gözle kontrolü, rampa/eğim davranışı, kayma kalibrasyonu, GitHub CI'da image build (CI ROS'suz).
+- Git teslimi: `feature/simulation-r4-tracked-drive`; feature CI yeşil olduktan sonra `origin/develop`a fast-forward (`git log -1 -- ros2_ws/src/rover_vehicle`). `main`e alınmadı.
+- Handoff ve bağımlılıklar: Gazebo kullanan herkes sim image'ı/devcontainer'ı yeniden build etmeli (temiz build'e ~10–15 dk DART derlemesi eklenir). R7 LiDAR tazelik kilidi `rover_vehicle`'a eklenecek.
+- Açık riskler ve TBD: Palet sürtünme/kayma ve hız limitleri yer tutucu; Gazebo/DART güncellemesinde yön işareti yeniden doğrulanmalı; fiziksel sürücü adapter'ı ve gerçek limitler Nisa'nın elektrik kabulüne bağlı.
+- Sonraki adım: MVP R5 — `robot_localization` lokal EKF (`odom -> base_link` tek yayıncı).
+
 ## 2026-10-28 — R3-SIM-SENSORS-020 — MVP R3: simüle sensörler, köprü ve sentetik zemin dedektörü
 
 - Kayıt durumu: COMPLETED

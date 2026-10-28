@@ -246,6 +246,19 @@ def main() -> None:
         and sensor_models["evidence_source"] == "generic_software_sandbox_not_datasheet_or_measurement",
         "sensor model parameters must remain explicitly simulation-only",
     )
+    vehicle_model = load_yaml(ROOT / "config" / "simulation" / "vehicle_model.yaml")
+    require(
+        vehicle_model["status"] == "simulation_only"
+        and vehicle_model["evidence_source"] == "generic_software_sandbox_not_datasheet_or_measurement"
+        and vehicle_model["watchdog"]["command_timeout_s"] > 0,
+        "vehicle model must stay simulation-only with a positive command watchdog",
+    )
+    dockerfile = (ROOT / "docker" / "Dockerfile.sim").read_text(encoding="utf-8")
+    require(
+        "dart/constraint/ContactSurface.hpp - found" in dockerfile
+        and "ignition-physics5-dartsim-plugin" in dockerfile,
+        "sim image must keep the contact-surface DART build needed for tracked physics",
+    )
     world = ET.parse(
         ROOT / "ros2_ws" / "src" / "rover_simulation" / "worlds" / "ika_survey_field.sdf"
     ).getroot()

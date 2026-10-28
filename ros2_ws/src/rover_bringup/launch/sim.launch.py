@@ -3,7 +3,8 @@
 
 R2: world + single rover entity + /clock + static TF on sim time.
 R3: simulated LiDAR/IMU/GNSS/front camera via the bridge and the synthetic
-ground detector. Tracked drive (R4) and localization (R5) come later.
+ground detector. R4: rover_vehicle (watchdog + Gazebo track adapter) consuming
+the final /cmd_vel. Localization (R5) comes later.
 """
 
 import os
@@ -89,6 +90,21 @@ def generate_launch_description():
                 launch_arguments={"use_sim_time": "true"}.items(),
             ),
             OpaqueFunction(function=spawn_rover),
+            Node(
+                package="rover_vehicle",
+                executable="rover_vehicle_node.py",
+                name="rover_vehicle",
+                output="screen",
+                parameters=[
+                    {
+                        "use_sim_time": True,
+                        "adapter": "gazebo",
+                        "vehicle_model_file": os.path.join(
+                            description_share, "config", "vehicle_model.yaml"
+                        ),
+                    }
+                ],
+            ),
             Node(
                 package="rover_simulation",
                 executable="synthetic_ground_detector.py",
