@@ -3,8 +3,14 @@ project(rover_bringup)
 find_package(ament_cmake REQUIRED)
 
 install(
-  DIRECTORY launch
+  DIRECTORY launch rviz
   DESTINATION share/${PROJECT_NAME}
+)
+
+# Manual-check tool (simulation evaluation only, reads test-only ground truth).
+install(
+  PROGRAMS scripts/localization_error_monitor.py
+  DESTINATION lib/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)

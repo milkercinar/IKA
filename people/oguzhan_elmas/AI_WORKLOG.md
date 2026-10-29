@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-10-29 — SIM-MANUAL-CHECKS-023 — R1-R5 elle simülasyon kontrol araçları ve tam test tekrarı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas, Opus 5.5 (araçlar, doküman, ölçüm ve test); Oğuzhan (istek; elle kontroller onda)
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: "Dediğin düzeltmeleri yapalım; sonra simülasyonda test etmem ve görmem gerekenleri söyle; şu ana kadar yapılmış her şeyi test edip sağlam temel üzerinden devam edelim." Düzeltmeler: birleşmiş branch temizliği, GUI simülasyonunu EKF'li güncel kodla yeniden açmak, RViz görünümü; ardından R1-R5 için elle kontrol listesi.
+- Başlangıç durumu: R5 `origin/develop`'taydı (`83b56a7`); GUI simülasyonu R5 öncesi kodla açıktı; elle kontrol için RViz yapılandırması ve rehber yoktu; `setup_and_usage.md` hâlâ `<TBD_ROVER_LAUNCH>` gösteriyordu.
+- Ayrıntılı yapılanlar: `sim.launch.py`'ye `rviz:=true` ve `rover_bringup/rviz/sim.rviz` (sabit frame `odom`: model, TF, LiDAR, EKF ve palet odometrisi okları, ön kamera); `localization_error_monitor.py` (EKF ile test-only gerçek pozun farkını saniyede bir yazar, yalnız değerlendirme aracı); `docs/11_testing/SIM_MANUAL_CHECKLIST.md` (hazırlık, teleop, 14 kontrol maddesi, bilinen L1 davranışları, otomatik test komutu); eski launch yer tutucusu kaldırıldı; GUI simülasyonu güncel kodla açıldı, ekran görüntüsüyle RViz/Gazebo doğrulandı; topic hızları ölçüldü; kavisli sürüş gözlemi `EXP_SLAM_002`'ye eklendi.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_bringup/{rviz/sim.rviz,scripts/localization_error_monitor.py,launch/sim.launch.py,CMakeLists.txt,package.xml,README.md}`; `docs/11_testing/{SIM_MANUAL_CHECKLIST.md,README.md}`; `docs/08_simulation_gazebo/setup_and_usage.md`; `workspaces/rover_core/{ACTIVE_TASK,WORKLOG}.md`; `workspaces/rover_core/experiments/EXP_SLAM_002.md`; `people/oguzhan_elmas/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: Yeni topic/frame yok; RViz ve izleme aracı yalnız mevcut sözleşme ve `/sim/*` değerlendirme akışlarını okur, bringup'a otomatik eklenmez. ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+- Doğrulama: `ika-dev-sim` 3e939f173857; tam test suiti 62/62 yeşil (`EXP_SLAM_002` 0.008 m / 0.0001 rad). GUI'de ölçülen hızlar: `/clock` ~250, LiDAR ~10, IMU ~100, GNSS 5, kamera ~15, palet odometrisi ~28, EKF ~30, dedektör ~10 Hz; GNSS ~41.0082. Kavisli sürüş gözlemi: ~1.5 m'de 0.11 m konum farkı, yaw < 0.5° (eşiksiz). Repo validatörleri geçti.
+- Çalıştırılmayanlar: Oğuzhan'ın kontrol listesini elle uygulaması (bekleniyor); rampa tırmanma; dedektörün GUI'de hedef üstünde elle kontrolü; branch silme (yetki sınıflandırıcısı reddetti).
+- Git teslimi: `feature/simulation-manual-checks`; feature CI yeşil olduktan sonra `origin/develop`a fast-forward (`git log -1 -- docs/11_testing/SIM_MANUAL_CHECKLIST.md`). `main`e alınmadı.
+- Handoff ve bağımlılıklar: Ekip üyeleri simülasyonu `sim.launch.py rviz:=true` ve `SIM_MANUAL_CHECKLIST.md` ile kontrol edebilir. Branch temizliği Oğuzhan'ın çalıştıracağı komutta.
+- Açık riskler ve TBD: Kavisli sürüşte palet kayması EKF konumunu ~%7 kısaltıyor (R6 `map -> odom` ile düzelmeli, eşikli ölçüm R6'da); rampa davranışı bilinmiyor; GUI'nin `docker exec -it` ile ayrı terminal emülatöründe tuş iletmemesi yerel ortama özgü.
+- Sonraki adım: Oğuzhan kontrol listesini uygular; bulgu yoksa MVP R6 — 3B haritalama yığını seçimi ADR'si ve `map -> odom`.
+
 ## 2026-10-28 — R5-LOCAL-EKF-022 — MVP R5: lokal EKF (`odom -> base_link`) ve GUI teleop denemesi
 
 - Kayıt durumu: COMPLETED

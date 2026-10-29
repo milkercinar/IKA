@@ -5,7 +5,8 @@ R2: world + single rover entity + /clock + static TF on sim time.
 R3: simulated LiDAR/IMU/GNSS/front camera via the bridge and the synthetic
 ground detector. R4: rover_vehicle (watchdog + Gazebo track adapter) consuming
 the final /cmd_vel. R5: sim IMU covariance adapter and the local EKF, the sole
-odom -> base_link publisher (/localization/odometry).
+odom -> base_link publisher (/localization/odometry). rviz:=true opens the
+manual-check view (rviz/sim.rviz, fixed frame odom).
 """
 
 import os
@@ -13,6 +14,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node
@@ -58,6 +60,9 @@ def generate_launch_description():
     return LaunchDescription(
         [
             DeclareLaunchArgument("headless", default_value="false"),
+            DeclareLaunchArgument(
+                "rviz", default_value="false", description="Open RViz with rviz/sim.rviz."
+            ),
             DeclareLaunchArgument(
                 "world", default_value=os.path.join(sim_share, "worlds", f"{WORLD_NAME}.sdf")
             ),
@@ -126,6 +131,15 @@ def generate_launch_description():
                     os.path.join(localization_share, "launch", "local_ekf.launch.py")
                 ),
                 launch_arguments={"use_sim_time": "true"}.items(),
+            ),
+            Node(
+                package="rviz2",
+                executable="rviz2",
+                name="rviz2",
+                output="log",
+                condition=IfCondition(LaunchConfiguration("rviz")),
+                arguments=["-d", os.path.join(get_package_share_directory("rover_bringup"), "rviz", "sim.rviz")],
+                parameters=[{"use_sim_time": True}],
             ),
             Node(
                 package="rover_simulation",

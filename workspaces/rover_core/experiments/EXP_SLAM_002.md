@@ -60,6 +60,7 @@ Gazebo
 
 - Mutlak IMU yaw kullanılmadığı için uzun sürüşte yaw yavaşça kayabilir; bu senaryo kısa ve bunu ölçmüyor. Uzun süreli kayma `map -> odom` (R6) ile birlikte ölçülecek.
 - Rampa/eğim, yüksek hız, ani dönüşlerde kayma ve sensör arızası (R12) bu deneyin kapsamı dışında.
+- Ek gözlem (2026-10-29, eşiksiz, GUI sim, `localization_error_monitor.py`): 0.4 m/s + 0.3 rad/s kavisli sürüşte ~1.5 m sonunda konum farkı 0.11 m (EKF mesafeyi ~%7 eksik), yaw farkı < 0.5°. Neden: kavisli harekette simüle palet kayması palet odometrisine yansımıyor. Bu senaryonun eşikli tekrarı R6 ile birlikte yapılmalı.
 
 ## Sonraki Aksiyon
 

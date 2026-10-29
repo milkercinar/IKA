@@ -2,15 +2,15 @@
 
 Status: DONE
 
-- Son güncelleme: 2026-10-28
+- Son güncelleme: 2026-10-29
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; kullanıcı talebiyle ("devam edebiliriz")
-- Görev kimliği: `R5-LOCAL-EKF-022` (MVP `R5`)
-- Amaç: `robot_localization` lokal EKF'nin `odom -> base_link`'in tek yayıncısı olması; `/localization/odometry`; Gazebo gerçek pozuyla karşılaştırma (`EXP_SLAM_002`).
-- Ortak bileşen: `rover_localization` (yeni config/launch/test), `rover_simulation` (IMU kovaryans adaptörü, köprü), `rover_bringup` (launch/test), `config/simulation/sensor_models.yaml`.
-- Planlanan dosyalar: `ros2_ws/src/rover_localization/{config/local_ekf.yaml,launch/local_ekf.launch.py,test/test_local_ekf_config.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_simulation/{scripts/sim_imu_adapter.py,test/test_sim_imu_adapter.py,config/gz_bridge.yaml,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_localization.py,test/test_sim_drive.py,test/test_sim_sensors.py,CMakeLists.txt,package.xml,README.md}`; `config/simulation/sensor_models.yaml`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `workspaces/rover_core/experiments/EXP_SLAM_002.md`; dokümanlar; kişi ve workspace kayıtları.
-- Mevcut kontrol noktası: R5 DONE. EKF, IMU adaptörü, testler, ADR, EXP kaydı ve dokümanlar tamam.
-- Son doğrulama: `ika-dev-sim` 3e939f173857 içinde 10 paket build; tam test suiti iki koşuda yeşil; `EXP_SLAM_002` konum hatası 0.007 m / yaw 0.0001 rad (eşik 0.25 m / 0.10 rad); repo validatörleri geçti.
-- Sonraki adım: MVP R6 — 3B haritalama yığını seçim ADR'si ve `map -> odom` sahibi.
+- Çalışan AI/kişi: Oğuzhan Elmas; kullanıcı talebiyle ("dediğin düzeltmeleri yapalım ... şu ana kadar yapılmış her şeyi test edip sağlam temel üzerinden devam edelim")
+- Görev kimliği: `SIM-MANUAL-CHECKS-023` (R1-R5 sağlamlaştırma; yeni MVP değil)
+- Amaç: R1-R5'in Gazebo'da elle/gözle kontrolü için RViz görünümü, canlı EKF hata aracı ve kontrol listesi; eski dokümandaki launch yer tutucusunu kaldırmak; tam test suitini yeniden koşmak.
+- Ortak bileşen: `rover_bringup` (rviz, launch argümanı, değerlendirme aracı), `docs/11_testing`, `docs/08_simulation_gazebo/setup_and_usage.md`.
+- Planlanan dosyalar: `ros2_ws/src/rover_bringup/{rviz/sim.rviz,scripts/localization_error_monitor.py,launch/sim.launch.py,CMakeLists.txt,package.xml,README.md}`; `docs/11_testing/{SIM_MANUAL_CHECKLIST.md,README.md}`; `docs/08_simulation_gazebo/setup_and_usage.md`; `workspaces/rover_core/experiments/EXP_SLAM_002.md`; kişi ve workspace kayıtları.
+- Mevcut kontrol noktası: Araçlar ve kontrol listesi hazır; GUI'de RViz/Gazebo açıldı ve izleme aracı denendi. Oğuzhan'ın elle kontrolleri bekleniyor.
+- Son doğrulama: GUI'de bütün düğümler ayakta, RViz Global Status OK; topic hızları ölçüldü (LiDAR ~10, IMU ~100, GNSS 5, kamera ~15, palet odometrisi ~28-30, EKF ~30, dedektör ~10 Hz); tam suit 62/62 yeşil.
+- Sonraki adım: Oğuzhan `docs/11_testing/SIM_MANUAL_CHECKLIST.md` maddelerini sürerek kontrol eder; ardından MVP R6.
 - Çakışma kontrolü: Diğer workspace görevleri bu dosyalara dokunmuyor.

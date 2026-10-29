@@ -18,6 +18,8 @@ colcon test --packages-select rover_bringup && colcon test-result --verbose
 
 R2 provides world, one rover, one advancing `/clock` and static TF on sim time. Since R5 the local EKF `local_ekf` is the sole `odom -> base_link` publisher and produces `/localization/odometry`; no other launch node publishes that edge. `test/test_sim_smoke.py` (launch_testing, headless, isolated random partition) checks clock, single entity, separate track links, resting height and static TF. `test/test_sim_sensors.py` checks every R3 sensor stream against the contract (name, type, frame, publisher QoS, sim-time stamps), the absence of published alias topics, sim time on time-dependent nodes and a high healthy detector signal over a target. `test/test_sim_drive.py` (R4) checks forward drive, watchdog stop, turning, wheel odometry, status/battery and that the drive side publishes no TF. `test/test_sim_localization.py` (R5) checks that `local_ekf` is the sole `odom -> base_link` publisher, the `/localization/odometry` contract and EKF-vs-ground-truth agreement after a scripted drive (`EXP_SLAM_002` thresholds).
 
+`rviz:=true` opens `rviz/sim.rviz` (fixed frame `odom`: robot model, TF, LiDAR points, EKF/track odometry, front camera). `ros2 run rover_bringup localization_error_monitor.py` prints live EKF vs test-only ground-truth pose error (evaluation tool, never part of bringup). Manual checks: `docs/11_testing/SIM_MANUAL_CHECKLIST.md`.
+
 GUI on hybrid-graphics laptops needs PRIME offload variables in a local override; see `docs/04_software/DOCKER_AND_DEVCONTAINER.md`.
  Environment-specific adapters may differ; public topic/frame/Gateway semantics may not. Unknown hardware parameters remain TBD.
 

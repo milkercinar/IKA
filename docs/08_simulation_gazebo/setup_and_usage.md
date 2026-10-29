@@ -48,15 +48,17 @@ Mechanical native CAD is not stored as an informal simulation fork. Ahmet's acce
 7. `/clock`, TF ve en az bir simüle sensör akışını doğrula.
 8. Sonucu ilgili kişinin `WORKLOG.md` dosyasına kaydet.
 
-Frozen sürümler uygulanır. Canonical Gazebo rover spawn launch hâlâ TBD'dir; bu yüzden aşağıdaki komutta `<TBD_ROVER_LAUNCH>` bilinçli bir yer tutucudur:
+Frozen sürümler uygulanır. Canonical Gazebo rover launch'ı `rover_bringup/sim.launch.py`'dir (R2-R5); profil `.env` içindeki `ROVER_ID`/`GZ_PARTITION`/`ROS_DOMAIN_ID` ile seçilir:
 
 ```bash
 source /opt/ros/humble/setup.bash
 cd /workspace/IKA/ros2_ws
 colcon build --symlink-install
 source install/setup.bash
-ros2 launch rover_bringup <TBD_ROVER_LAUNCH>.launch.py profile:=<PROFILE>
+ros2 launch rover_bringup sim.launch.py rviz:=true   # GUI + RViz; headless:=true sunucu
 ```
+
+Elle kontrol adımları (teleop, RViz, EKF hatası, dedektör): [../11_testing/SIM_MANUAL_CHECKLIST.md](../11_testing/SIM_MANUAL_CHECKLIST.md).
 
 Nav2/control katmanı eklendiğinde Humble'ın upstream navigation launch'ı yerine
 `ros2 launch rover_navigation safe_navigation.launch.py` kullanılır. Gazebo

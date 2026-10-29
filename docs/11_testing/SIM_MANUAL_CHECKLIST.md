@@ -1,0 +1,66 @@
+# Simülasyon Elle Kontrol Listesi (R1-R5)
+
+Gazebo simülasyonunda şu ana kadar teslim edilen Rover Core işinin (R1 model, R2 dünya/spawn/clock, R3 sensörler ve sentetik dedektör, R4 palet sürüşü ve watchdog, R5 lokal EKF) gözle ve elle kontrolü. Otomatik testlerin yerine geçmez; otomatik testler "passed" kanıtıdır, buradaki maddeler gözlemdir. Sonucu kendi `AI_WORKLOG.md`/`WORKLOG.md` kaydına yaz; eşikli ölçüm gerekiyorsa `EXP_*` kaydı aç ([TEST_AND_EXPERIMENT_STANDARD.md](TEST_AND_EXPERIMENT_STANDARD.md)).
+
+Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güvenlik veya mayın tespiti performansı iddiası taşımaz. Dedektörde "sinyal yok" bölgesi asla güvenli/temiz değildir ([MINE_AWARE_AREA_SURVEY.md](../00_overview/MINE_AWARE_AREA_SURVEY.md)).
+
+## 0. Hazırlık
+
+1. Sim image'ı güncel olmalı (R4'ten beri DART 6.13 build içerir). Kendi `.env` profilin yüklü olmalı.
+2. Sim container içinde:
+
+   ```bash
+   source /opt/ros/humble/setup.bash
+   cd /workspace/IKA/ros2_ws && colcon build --symlink-install && source install/setup.bash
+   ros2 launch rover_bringup sim.launch.py rviz:=true
+   ```
+
+   Gazebo ve RViz (`rover_bringup/rviz/sim.rviz`, sabit frame `odom`) açılır. Hibrit GPU'lu laptopta PRIME değişkenleri: [DOCKER_AND_DEVCONTAINER.md](../04_software/DOCKER_AND_DEVCONTAINER.md).
+3. Her yeni terminalde iki `source` gerekir; yalnız `/opt/ros/humble` yüklenirse `rover_interfaces` mesajları "invalid" görünür:
+
+   ```bash
+   source /opt/ros/humble/setup.bash && source /workspace/IKA/ros2_ws/install/setup.bash
+   ```
+
+4. Klavye ile sürüş (ayrı terminal, tuşlar o terminale odaklıyken):
+
+   ```bash
+   ros2 run teleop_twist_keyboard teleop_twist_keyboard
+   ```
+
+   `i` ileri, `,` geri, `j`/`l` yerinde dönüş, `u o m .` kavis, `k` dur, `q`/`z` hız. Tuşu **basılı tut**: `rover_vehicle` 0.5 s komut gelmezse durdurur. Teleop'un doğrudan `/cmd_vel` yayınlaması yalnız test içindir; entegre zincir (`/cmd_vel_teleop` -> mux -> smoother -> Collision Monitor -> `/cmd_vel`) R8'de gelir. Ayrık açılan bir terminal emülatörü `docker exec -it` tuşlarını iletmezse teleop'u VS Code terminalinden çalıştır.
+
+## 1. Kontroller
+
+| # | MVP | Ne yap | Beklenen |
+| --- | --- | --- | --- |
+| 1 | R1/R2 | Gazebo'ya bak | Tek paletli rover orijinde, zeminde düz duruyor; 30×30 m alan çerçevesi, 2 kutu, duvar, sütun, rampa ve 4 zararsız hedef işaretçisi görünüyor. |
+| 2 | R2 | `ros2 topic hz /clock` | Tek, ilerleyen saat (~250 Hz, 4 ms adım). |
+| 3 | R1/R5 | RViz TF/RobotModel; `ros2 run tf2_ros tf2_echo odom base_link` | Model `odom` içinde; sensör ve palet frame'leri bağlı. `map` frame'i **henüz yok** (R6). |
+| 4 | R3 | RViz LiDAR ve kamera paneli | LiDAR noktaları engelleri ve rover etrafında zemin halkalarını gösteriyor (alt ışınlar -15°); kamera ön sahneyi gösteriyor. |
+| 5 | R3 | `ros2 topic hz` ile: `/sensors/lidar/points`, `/sensors/imu/data`, `/sensors/gnss/fix`, `/sensors/camera/front/image_raw`, `/sensors/ground_detector/reading` | Yaklaşık 10 / 100 / 5 / 15 / 10 Hz (GPU ile 2026-10-29 ölçümü). Yazılımsal render'da LiDAR/kamera biraz düşük olabilir. |
+| 6 | R3 | `ros2 topic echo /sensors/gnss/fix --field latitude` | ~41.0082 civarı, metre düzeyinde gürültülü (sim-only georeferans). |
+| 7 | R4 | Teleop `i` basılı | Rover ileri gidiyor; bırakınca ~0.5 s içinde duruyor. |
+| 8 | R4 | Teleop `j` / `l` | Yerinde sola / sağa dönüş. |
+| 9 | R4 | `ros2 topic echo /vehicle/status --field status` | Sürerken `driving`, bırakınca `no fresh /cmd_vel: actuator command zeroed`. |
+| 10 | R4 | Rover'ı bir kutuya yavaşça sür | Engeller sabit (static); rover durur/kayar, engel kıpırdamaz. R7/R8 güvenlik zinciri olmadığı için çarpışmayı hiçbir şey engellemez (beklenen). |
+| 11 | R5 | RViz "EKF /localization/odometry" okları | Sürülen rotayı takip eden mavi oklar; "Track odometry" katmanı açılırsa turuncu oklar yakın. |
+| 12 | R5 | `ros2 run rover_bringup localization_error_monitor.py` açıkken sür | Düz sürüşte hata ~0; kavisli sürüşte birkaç metrede birkaç cm-dm (aşağıdaki L1 notu). Yaw hatası < 1°. |
+| 13 | R3 | Dedektör kafasını (gövde merkezinin 0.48 m önü) `inert_01` (x 3.0, y 1.5) üstüne sür; `ros2 topic echo /sensors/ground_detector/reading --field normalized_signal` | Hedefe yaklaşınca sinyal ~0.9'a yükseliyor, uzaklaşınca 0'a iniyor; `health: 1` (OK). Sinyal 0 bölgesi "temiz" anlamına gelmez. |
+| 14 | R5 | Rampaya (merkez x -6, y 4; alçak ucu batıda x ≈ -8) batıdan doğuya doğru çık | Gözlem: rover tırmanıyorsa monitördeki `z` ve RViz eğimi artmalı. Takılırsa kaydet; rampa davranışı henüz otomatik test edilmedi. |
+
+## 2. Bilinen L1 Davranışları
+
+- Kavisli sürüşte (ileri + dönüş) simüle paletler kayar; palet odometrisi mesafeyi ~%7 eksik verir (2026-10-29 gözlemi: ~1.5 m'de 0.11 m). EKF yaw'ı IMU ile doğru tutar, konum farkı R6 `map -> odom` ile düzelir. Düz sürüş ve yerinde dönüşte hata milimetre düzeyindedir (`EXP_SLAM_002`).
+- Mutlak IMU yaw kullanılmaz; uzun sürüşte yön yavaşça kayabilir.
+- `/diagnostics` robot_localization tarafından oluşturulur; sözleşme akışı değildir.
+- `/sim/*` topic'leri (ör. gerçek konum) yalnız test/değerlendirme içindir; üretim kodu tüketmez.
+- Collision Monitor, Nav2 ve harita yok (R6-R8); rover her şeye çarpabilir.
+
+## 3. Otomatik Testler
+
+```bash
+cd /workspace/IKA/ros2_ws && colcon test && colcon test-result --verbose
+```
+
+2026-10-28 itibarıyla 62 test (R1 model, R2 smoke, R3 sensör kontratı ve dedektör, R4 sürüş/watchdog, R5 EKF config/IMU adaptörü/lokalizasyon) iki koşuda yeşildir. Repo validatörleri: `python3 interfaces/tests/validate_ros_contract.py` ve aynı klasördeki diğer `validate_*.py`.

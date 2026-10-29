@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-10-29 - R1-R5 manual simulation checks tooling
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas; kullanıcı talebi
+- Görev: `SIM-MANUAL-CHECKS-023` (R1-R5 sağlamlaştırma)
+- Yapılanlar: `sim.launch.py rviz:=true` + `rover_bringup/rviz/sim.rviz` (sabit frame `odom`; model, TF, LiDAR, EKF/palet odometrisi, ön kamera); `localization_error_monitor.py` (EKF vs test-only gerçek poz, yalnız değerlendirme); `docs/11_testing/SIM_MANUAL_CHECKLIST.md` (14 madde, bilinen L1 davranışları); `setup_and_usage.md` içindeki `<TBD_ROVER_LAUNCH>` yer tutucusu `sim.launch.py` ile değiştirildi; GUI simülasyonu güncel kodla yeniden açıldı.
+- Bulgular: Kavisli sürüşte (0.4 m/s + 0.3 rad/s) ~1.5 m'de EKF-gerçek konum farkı 0.11 m (palet odometrisi mesafeyi ~%7 eksik; yaw < 0.5°), düz sürüşte ~0 — `EXP_SLAM_002` notlarına eşiksiz gözlem olarak eklendi. CLI'da yalnız `/opt/ros/humble` yüklenince `rover_interfaces` mesajları "invalid" görünüyor (kontrol listesine iki `source` notu).
+- Doğrulama: GUI'de topic hızları ölçüldü; RViz Global Status OK; tam test suiti 62/62 yeşil.
+- Engel: Birleşmiş uzak/yerel feature branch silme komutu yetki sınıflandırıcısı tarafından reddedildi; Oğuzhan çalıştıracak.
+- Sonraki adım: Oğuzhan'ın elle kontrolleri; ardından R6.
+
 ## 2026-10-28 - R5 local EKF (odom -> base_link)
 
 - İnsan sorumlu: Oğuzhan Elmas
