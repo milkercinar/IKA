@@ -70,3 +70,5 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Handoff ve bağımlılıklar: Yok. Backend/frontend kodunun repodaki yeri için Oğuzhan'dan cevap bekleniyor.
 - Açık riskler ve TBD: Fake survey senaryoları yok; uv.lock commit'lenmesi ekip kuralı olarak teyit edilmedi; macOS büyük/küçük harf çakışan ROVER_COMMUNICATION_INTERFACE_V1.md bilerek commit dışı bırakıldı.
 - Sonraki adım: PR merge olunca native backend (FastAPI + tek RoverTransport) görevini aç.
+
+2026-10-29: Zeynep Çakır, frontend bağlanırken gerçek uvicorn’da /ws adresinin 404 verdiğini buldu (WebSocket kütüphanesi eksikti, TestClient bunu gizliyordu). websockets>=13 bağımlılığı eklendi, uv.lock yenilendi, 23 test geçti. Değişikliği Zeynep yaptı ve test etti.
