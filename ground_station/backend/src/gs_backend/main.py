@@ -1,0 +1,166 @@
+"""FastAPI application: HTTP routes + one WebSocket, all on top of one RoverTransport.
+
+HTTP (JSON):
+  GET  /api/health                         backend + broker connection
+  GET  /api/rover                          latest rover snapshot (pose, status, battery, ...)
+  GET  /api/missions                       missions sent/seen in this run (memory only)
+  POST /api/missions/navigate              -> rover/{id}/command/navigate
+  POST /api/missions/{mission_id}/stop     -> rover/{id}/command/stop
+  POST /api/missions/return_home           -> rover/{id}/command/return_home
+WebSocket:
+  /ws  first a {"type": "snapshot"} message, then live events.
+
+Request bodies reuse the canonical schema field names; the backend only adds
+mission_id / frame_id and the envelope, then validates against the schema.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import uuid
+from contextlib import asynccontextmanager
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel
+
+from .config import Settings, load_settings
+from .contract import Contract, ContractError
+from .state import RoverState
+from .transport import BrokerUnavailable, RoverTransport
+
+log = logging.getLogger("gs_backend")
+
+
+class NavigateRequest(BaseModel):
+    coordinate_system: Literal["local_map", "wgs84"]
+    target: dict
+
+
+class StopRequest(BaseModel):
+    reason: Literal["operator_request", "safety_request", "mission_cancel"] = "operator_request"
+
+
+class ReturnHomeRequest(BaseModel):
+    reason: Literal["operator_request", "mission_complete", "low_battery", "safety_request"] = (
+        "operator_request"
+    )
+
+
+class WebSocketHub:
+    """Keeps the open WebSocket connections and sends every event to all of them."""
+
+    def __init__(self) -> None:
+        self.clients: set[WebSocket] = set()
+        self.loop: asyncio.AbstractEventLoop | None = None
+
+    async def broadcast(self, event: dict) -> None:
+        for ws in list(self.clients):
+            try:
+                await ws.send_json(event)
+            except Exception:
+                self.clients.discard(ws)
+
+    def publish_from_thread(self, event: dict) -> None:
+        """Called from paho's thread; hands the event to FastAPI's event loop."""
+        if self.loop is not None:
+            asyncio.run_coroutine_threadsafe(self.broadcast(event), self.loop)
+
+
+def create_app(settings: Settings | None = None, transport: RoverTransport | None = None) -> FastAPI:
+    if transport is None:
+        settings = settings or load_settings()
+        contract = Contract(settings.repo_root, settings.rover_id)
+        transport = RoverTransport(settings, contract, RoverState(contract))
+    hub = WebSocketHub()
+    transport.listeners.append(hub.publish_from_thread)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        hub.loop = asyncio.get_running_loop()
+        transport.start()
+        yield
+        transport.stop()
+
+    app = FastAPI(title="IKA Ground Station backend", version="0.1.0", lifespan=lifespan)
+    app.state.transport = transport
+    state = transport.state
+
+    def send(key: str, data: dict) -> dict:
+        try:
+            message = transport.send_command(key, data)
+        except ContractError as exc:
+            raise HTTPException(422, {"error": "SCHEMA_INVALID", "details": exc.errors})
+        except BrokerUnavailable:
+            raise HTTPException(503, {"error": "BROKER_DISCONNECTED"})
+        return {
+            "mission_id": data["mission_id"],
+            "message_id": message["message_id"],
+            "topic": transport.contract[key].path,
+        }
+
+    @app.get("/api/health")
+    def health() -> dict:
+        return {
+            "status": "ok",
+            "rover_id": transport.contract.rover_id,
+            "broker_connected": state.broker_connected,
+            "contract_version": transport.contract.contract_version,
+        }
+
+    @app.get("/api/rover")
+    def rover_snapshot() -> dict:
+        return state.snapshot()
+
+    @app.get("/api/missions")
+    def missions() -> list[dict]:
+        return state.mission_list()
+
+    @app.post("/api/missions/navigate", status_code=202)
+    def navigate(body: NavigateRequest) -> dict:
+        if body.coordinate_system == "wgs84":
+            # Schema-reserved, but disabled until GNSS/RTK + georeference policy are accepted.
+            raise HTTPException(409, {"error": "WGS84_DISABLED"})
+        data = {
+            "mission_id": str(uuid.uuid4()),
+            "coordinate_system": "local_map",
+            "frame_id": "map",
+            "target": body.target,
+        }
+        return send("command_navigate", data)
+
+    @app.post("/api/missions/{mission_id}/stop", status_code=202)
+    def stop(mission_id: str, body: StopRequest | None = None) -> dict:
+        reason = (body or StopRequest()).reason
+        return send("command_stop", {"mission_id": mission_id, "reason": reason})
+
+    @app.post("/api/missions/return_home", status_code=202)
+    def return_home(body: ReturnHomeRequest | None = None) -> dict:
+        data = {
+            "mission_id": str(uuid.uuid4()),
+            "home_reference": "configured_home",
+            "reason": (body or ReturnHomeRequest()).reason,
+        }
+        return send("command_return_home", data)
+
+    @app.websocket("/ws")
+    async def websocket(ws: WebSocket) -> None:
+        await ws.accept()
+        await ws.send_json({"type": "snapshot", "snapshot": state.snapshot()})
+        hub.clients.add(ws)
+        try:
+            while True:
+                await ws.receive_text()  # we only push; reading detects disconnects
+        except WebSocketDisconnect:
+            hub.clients.discard(ws)
+
+    return app
+
+
+def run() -> None:
+    import uvicorn
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    settings = load_settings()
+    uvicorn.run(create_app(settings), host=settings.http_host, port=settings.http_port)

@@ -1,0 +1,147 @@
+"""In-memory rover state: the backend's single view of what the rover reported.
+
+Every incoming MQTT message goes through `RoverState.ingest`, which applies the
+consumer rules from compatibility/mqtt_contract.yaml in this order:
+
+1. JSON must parse.
+2. Payload must match the topic's canonical JSON Schema.
+3. rover_id must be the configured rover.
+4. The same message_id is never processed twice (dedupe).
+5. A retained message older than stale_after_seconds is rejected.
+
+Local-map and WGS84 poses are stored separately and never mixed.
+Mission history is kept in memory only (database choice is still TBD).
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+from collections import OrderedDict
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Callable
+
+from .contract import Contract, Topic, parse_timestamp, utc_now
+
+
+class Verdict(str, Enum):
+    ACCEPTED = "accepted"
+    INVALID_JSON = "invalid_json"
+    SCHEMA_INVALID = "schema_invalid"
+    ROVER_ID_MISMATCH = "rover_id_mismatch"
+    DUPLICATE = "duplicate"
+    STALE_RETAINED = "stale_retained"
+
+
+class RoverState:
+    def __init__(
+        self,
+        contract: Contract,
+        clock: Callable[[], float] = time.time,
+        dedupe_size: int = 1000,
+    ):
+        self.contract = contract
+        self.clock = clock
+        self.dedupe_size = dedupe_size
+        self.broker_connected = False
+        self.latest: dict[str, dict] = {}
+        self.pose: dict[str, dict | None] = {"local_map": None, "wgs84": None}
+        self.missions: OrderedDict[str, dict] = OrderedDict()
+        self.rejected: dict[str, int] = {v.value: 0 for v in Verdict if v != Verdict.ACCEPTED}
+        self._seen_ids: OrderedDict[str, None] = OrderedDict()
+        self._lock = threading.Lock()
+
+    # ---- incoming messages -------------------------------------------------
+
+    def ingest(self, topic: Topic, raw: bytes, retained: bool) -> tuple[Verdict, dict | None]:
+        with self._lock:
+            verdict, message = self._check(topic, raw, retained)
+            if verdict != Verdict.ACCEPTED:
+                self.rejected[verdict.value] += 1
+                return verdict, None
+            self._remember_id(message["message_id"])
+            self._store(topic, message)
+        return verdict, message
+
+    def _check(self, topic: Topic, raw: bytes, retained: bool) -> tuple[Verdict, dict | None]:
+        try:
+            message = json.loads(raw)
+        except (ValueError, UnicodeDecodeError):
+            return Verdict.INVALID_JSON, None
+        if self.contract.errors(topic, message):
+            return Verdict.SCHEMA_INVALID, None
+        if message["rover_id"] != self.contract.rover_id:
+            return Verdict.ROVER_ID_MISMATCH, None
+        if message["message_id"] in self._seen_ids:
+            return Verdict.DUPLICATE, None
+        if retained and self._age_seconds(message) > (topic.stale_after_seconds or float("inf")):
+            return Verdict.STALE_RETAINED, None
+        return Verdict.ACCEPTED, message
+
+    def _remember_id(self, message_id: str) -> None:
+        self._seen_ids[message_id] = None
+        while len(self._seen_ids) > self.dedupe_size:
+            self._seen_ids.popitem(last=False)
+
+    def _store(self, topic: Topic, message: dict) -> None:
+        entry = {"message": message, "received_at": utc_now()}
+        if topic.key == "telemetry_pose":
+            self.pose[message["data"]["coordinate_system"]] = entry
+        else:
+            self.latest[topic.key] = entry
+        if topic.key == "mission_status":
+            data = message["data"]
+            mission = self.missions.setdefault(data["mission_id"], {"mission_id": data["mission_id"]})
+            mission.update(
+                state=data["state"],
+                progress_percent=data["progress_percent"],
+                detail=data["detail"],
+                error_code=data.get("error_code"),
+                updated_at=message["timestamp"],
+            )
+
+    def _age_seconds(self, message: dict) -> float:
+        sent = parse_timestamp(message["timestamp"])
+        return self.clock() - sent.timestamp()
+
+    # ---- outgoing commands -------------------------------------------------
+
+    def record_command(self, command: str, message: dict) -> None:
+        data = message["data"]
+        with self._lock:
+            mission = self.missions.setdefault(data["mission_id"], {"mission_id": data["mission_id"]})
+            mission.setdefault("command", command)
+            mission.setdefault("created_at", message["timestamp"])
+            mission.setdefault("state", None)
+            mission.setdefault("commands", []).append(
+                {"command": command, "message_id": message["message_id"], "sent_at": message["timestamp"]}
+            )
+
+    # ---- read model for HTTP / WebSocket -----------------------------------
+
+    def is_stale(self, topic: Topic, entry: dict | None) -> bool:
+        if entry is None or topic.stale_after_seconds is None:
+            return False
+        return self._age_seconds(entry["message"]) > topic.stale_after_seconds
+
+    def snapshot(self) -> dict:
+        with self._lock:
+            topics = {
+                key: {**entry, "stale": self.is_stale(self.contract[key], entry)}
+                for key, entry in self.latest.items()
+            }
+            return {
+                "rover_id": self.contract.rover_id,
+                "contract_version": self.contract.contract_version,
+                "broker_connected": self.broker_connected,
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "pose": dict(self.pose),
+                "topics": topics,
+                "rejected": dict(self.rejected),
+            }
+
+    def mission_list(self) -> list[dict]:
+        with self._lock:
+            return [dict(m) for m in reversed(self.missions.values())]
