@@ -2,6 +2,7 @@
 
 Stands in for the Ground Station backend until it exists. Examples, from ros2_ws/src/rover_mock/standalone:
     uv run --python 3.10 rover-mock-send navigate 5 3
+    uv run --python 3.10 rover-mock-send survey 0,0 12,0 12,8 0,8
     uv run --python 3.10 rover-mock-send stop
     uv run --python 3.10 rover-mock-send return_home
 """
@@ -29,6 +30,9 @@ def main() -> None:
     nav.add_argument("x", type=float)
     nav.add_argument("y", type=float)
     nav.add_argument("yaw", type=float, nargs="?", default=0.0, help="radians")
+    survey = sub.add_parser("survey", parents=[common], help="local_map polygon corners X,Y")
+    survey.add_argument("corners", nargs="+", help="at least 3 corners, e.g. 0,0 12,0 12,8")
+    survey.add_argument("--policy", default="survey-policy-v0.1", help="policy_version")
     stop = sub.add_parser("stop", parents=[common])
     stop.add_argument("--reason", default="operator_request",
                       choices=["operator_request", "safety_request", "mission_cancel"])
@@ -51,6 +55,14 @@ def main() -> None:
     elif args.command == "stop":
         key = "command_stop"
         data = {"mission_id": mission_id, "reason": args.reason}
+    elif args.command == "survey":
+        key = "command_survey_area"
+        boundary = []
+        for corner in args.corners:
+            x, y = (float(v) for v in corner.split(","))
+            boundary.append({"x_m": x, "y_m": y})
+        data = {"mission_id": mission_id, "coordinate_system": "local_map", "frame_id": "map",
+                "boundary": boundary, "policy_version": args.policy}
     else:
         key = "command_return_home"
         data = {"mission_id": mission_id, "home_reference": "configured_home",

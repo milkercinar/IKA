@@ -1,0 +1,284 @@
+"""Fake area survey: grid, lawnmower route and deterministic scenarios.
+
+Pure Python, no MQTT. FakeRover (fake_rover.py) asks a SurveyRun where to drive
+next and what to publish; this file only does the bookkeeping.
+
+All numbers below are fake simulation values, not detector measurements.
+Wording rule: a cell with no indication is `scanned_no_indication`, never "safe".
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass
+
+CELL_M = 0.5                 # grid cell edge (m)
+LANE_SPACING_M = 2.0         # distance between lawnmower lanes (m)
+SWATH_HALF_M = 1.0           # cells this close to the rover count as scanned
+DETECT_RADIUS_M = 2.5        # fake detector notices a target this close
+OBSERVE_PERIOD_S = 1.0       # at most one observation per second
+KEEP_OUT_BASE_M = 1.0        # keep-out radius before adding uncertainty
+DETOUR_FACTOR = 1.2          # detour box is a little wider than the keep-out
+MAX_AREA_M2 = 2500.0         # Fake Rover limit, keeps the grid small
+
+SCENARIOS = ("no_indication", "repeated_anomaly", "unreachable_island")
+
+# Fake-rover-local codes (like the ones in fake_rover.py).
+ERR_BAD_POLYGON = "INVALID_SURVEY_POLYGON"
+ERR_AREA_LIMIT = "SURVEY_AREA_OUT_OF_FAKE_LIMITS"
+CODE_ALL_REACHABLE = "ALL_REACHABLE_CELLS_VISITED"
+CODE_PARTIAL = "PARTIAL_UNREACHABLE_SUBAREA"
+
+UNKNOWN, SCANNED, UNREACHABLE = "unknown", "scanned_no_indication", "unreachable"
+
+
+# ---------- geometry ----------
+
+def polygon_area(poly: list[tuple[float, float]]) -> float:
+    """Shoelace formula: area of a simple polygon in m²."""
+    total = 0.0
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        total += x1 * y2 - x2 * y1
+    return abs(total) / 2.0
+
+
+def point_in_polygon(x: float, y: float, poly: list[tuple[float, float]]) -> bool:
+    """Ray casting: count how many edges a ray to the right crosses."""
+    inside = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y):
+            x_cross = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+            if x < x_cross:
+                inside = not inside
+    return inside
+
+
+def _segments_cross(a, b, c, d) -> bool:
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    return side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0
+
+
+def is_simple(poly: list[tuple[float, float]]) -> bool:
+    """True if no two non-neighbouring edges cross (no bow-tie shapes)."""
+    edges = list(zip(poly, poly[1:] + poly[:1]))
+    n = len(edges)
+    for i in range(n):
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue  # first and last edge share a corner
+            if _segments_cross(*edges[i], *edges[j]):
+                return False
+    return True
+
+
+def _dist_point_segment(p, a, b) -> float:
+    ax, ay = a
+    dx, dy = b[0] - ax, b[1] - ay
+    length2 = dx * dx + dy * dy
+    t = 0.0 if length2 == 0 else max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / length2))
+    return math.hypot(p[0] - (ax + t * dx), p[1] - (ay + t * dy))
+
+
+def validate_boundary(poly: list[tuple[float, float]]) -> tuple[str, str] | None:
+    """Return (error_code, detail) if the Fake Rover cannot survey this polygon."""
+    if not is_simple(poly):
+        return ERR_BAD_POLYGON, "Survey polygon edges cross each other"
+    area = polygon_area(poly)
+    if area < 4 * CELL_M * CELL_M or area > MAX_AREA_M2:
+        return ERR_AREA_LIMIT, f"Fake Rover surveys 1-{MAX_AREA_M2:.0f} m2 (got {area:.1f} m2)"
+    return None
+
+
+# ---------- one survey mission ----------
+
+@dataclass
+class Anomaly:
+    anomaly_id: str
+    true_x: float          # hidden synthetic target (the rover does not know it)
+    true_y: float
+    est_x: float = 0.0     # rover's averaged estimate
+    est_y: float = 0.0
+    observation_count: int = 0
+    keep_out_m: float = 0.0  # 0 until the first observation
+    zone_x: float = 0.0      # keep-out centre, fixed at the first estimate
+    zone_y: float = 0.0
+
+    def as_message(self) -> dict:
+        uncertainty = round(0.6 / math.sqrt(self.observation_count), 2)
+        return {
+            "anomaly_id": self.anomaly_id,
+            "position": {"x_m": round(self.est_x, 2), "y_m": round(self.est_y, 2), "z_m": 0.0},
+            "position_uncertainty_m": uncertainty,
+            "confidence": round(min(0.95, 0.4 + 0.15 * self.observation_count), 2),
+            "detector_id": "fake-ground-detector",
+            "observation_count": self.observation_count,
+            "classification": "suspected_hazard",
+            "evidence_source": "fake-rover-synthetic",
+        }
+
+
+class SurveyRun:
+    def __init__(self, boundary: list[tuple[float, float]], scenario: str, seed: int,
+                 start: tuple[float, float]):
+        self.boundary = boundary
+        self.scenario = scenario
+        self.rng = random.Random(seed)   # same seed -> same mission every time
+        self.requested_m2 = polygon_area(boundary)
+        self.route_revision = 0
+        self.route: list[tuple[float, float]] = []
+        self.anomalies: list[Anomaly] = []
+        self.last_observe_t = -math.inf
+        self.sim_time = 0.0
+
+        # 1) Cover the polygon with a grid of cells, all `unknown` at first.
+        xs = [p[0] for p in boundary]
+        ys = [p[1] for p in boundary]
+        self.x0, self.y0 = min(xs), min(ys)
+        cols = math.ceil((max(xs) - self.x0) / CELL_M)
+        rows = math.ceil((max(ys) - self.y0) / CELL_M)
+        self.cells: dict[tuple[int, int], str] = {}
+        for i in range(cols):
+            for j in range(rows):
+                cx, cy = self.center(i, j)
+                if point_in_polygon(cx, cy, boundary):
+                    self.cells[(i, j)] = UNKNOWN
+        self.width, self.height = cols * CELL_M, rows * CELL_M
+
+        # 2) Scenario setup (the rover "learns" this while mapping the boundary).
+        if scenario == "unreachable_island":
+            fx, fy = self.rng.uniform(0.55, 0.7), self.rng.uniform(0.55, 0.7)
+            for (i, j) in self.cells:
+                cx, cy = self.center(i, j)
+                if cx > self.x0 + fx * self.width and cy > self.y0 + fy * self.height:
+                    self.cells[(i, j)] = UNREACHABLE
+        if scenario == "repeated_anomaly":
+            # Hidden target near the middle of the field, moved a little by the seed.
+            centers = [self.center(i, j) for (i, j) in self.cells]
+            tx = sum(c[0] for c in centers) / len(centers) + self.rng.uniform(-1.5, 1.5)
+            ty = sum(c[1] for c in centers) / len(centers) + self.rng.uniform(-1.0, 1.0)
+            self.anomalies.append(Anomaly("anomaly-0001", tx, ty))
+
+        self.route = self.plan_lanes(start)
+        self.route_revision = 1
+
+    def center(self, i: int, j: int) -> tuple[float, float]:
+        return self.x0 + (i + 0.5) * CELL_M, self.y0 + (j + 0.5) * CELL_M
+
+    # ---------- planning ----------
+
+    def plan_lanes(self, start: tuple[float, float]) -> list[tuple[float, float]]:
+        """Lawnmower route: horizontal lanes, every other lane reversed."""
+        route = [start]
+        lane_y = self.y0 + LANE_SPACING_M / 2
+        left_to_right = True
+        while lane_y < self.y0 + self.height:
+            j = int((lane_y - self.y0) / CELL_M)
+            row = [self.center(i, jj)[0] for (i, jj), s in self.cells.items()
+                   if jj == j and s != UNREACHABLE]
+            if row:
+                a, b = (min(row), max(row)) if left_to_right else (max(row), min(row))
+                route += [(a, lane_y), (b, lane_y)]
+                left_to_right = not left_to_right
+            lane_y += LANE_SPACING_M
+        return route
+
+    def replan_around(self, anomaly: Anomaly, here: tuple[float, float]) -> None:
+        """Remove waypoints inside the keep-out and drive a box around it."""
+        c = (anomaly.zone_x, anomaly.zone_y)
+        r = anomaly.keep_out_m * DETOUR_FACTOR
+        points = [here] + [p for p in self.route if math.dist(p, c) > anomaly.keep_out_m]
+        new_route = [here]
+        for a, b in zip(points, points[1:]):
+            if _dist_point_segment(c, a, b) < r:
+                length = math.dist(a, b) or 1.0
+                ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+                nx, ny = -uy, ux
+                if (c[0] - a[0]) * nx + (c[1] - a[1]) * ny > 0:
+                    nx, ny = -nx, -ny   # go round on the side away from the target
+                t = (c[0] - a[0]) * ux + (c[1] - a[1]) * uy   # target's spot along a->b
+                if t - r > 0:   # stay on the lane until just before the box
+                    new_route.append((a[0] + ux * (t - r), a[1] + uy * (t - r)))
+                new_route.append((c[0] - ux * r + nx * r, c[1] - uy * r + ny * r))
+                new_route.append((c[0] + ux * r + nx * r, c[1] + uy * r + ny * r))
+                if t + r < length:   # come back to the lane right after the box
+                    new_route.append((a[0] + ux * (t + r), a[1] + uy * (t + r)))
+            new_route.append(b)
+        self.route = new_route
+        self.route_revision += 1
+
+    # ---------- called by FakeRover every tick ----------
+
+    def next_waypoint(self) -> tuple[float, float] | None:
+        return self.route[0] if self.route else None
+
+    def reached_waypoint(self) -> None:
+        self.route.pop(0)
+
+    def update(self, x: float, y: float, dt: float) -> Anomaly | None:
+        """Mark cells under the detector; return an anomaly if it was (re)observed."""
+        self.sim_time += dt
+        ci, cj = int((x - self.x0) / CELL_M), int((y - self.y0) / CELL_M)
+        reach = math.ceil(SWATH_HALF_M / CELL_M)
+        for i in range(ci - reach, ci + reach + 1):
+            for j in range(cj - reach, cj + reach + 1):
+                if self.cells.get((i, j)) == UNKNOWN and \
+                        math.dist(self.center(i, j), (x, y)) <= SWATH_HALF_M:
+                    self.cells[(i, j)] = SCANNED
+
+        for anomaly in self.anomalies:
+            near = math.dist((anomaly.true_x, anomaly.true_y), (x, y)) <= DETECT_RADIUS_M
+            if near and self.sim_time - self.last_observe_t >= OBSERVE_PERIOD_S:
+                self.last_observe_t = self.sim_time
+                return self.observe(anomaly, (x, y))
+        return None
+
+    def observe(self, anomaly: Anomaly, here: tuple[float, float]) -> Anomaly:
+        first = anomaly.observation_count == 0
+        noisy_x = anomaly.true_x + self.rng.gauss(0.0, 0.3)
+        noisy_y = anomaly.true_y + self.rng.gauss(0.0, 0.3)
+        n = anomaly.observation_count
+        anomaly.est_x = (anomaly.est_x * n + noisy_x) / (n + 1)   # running average
+        anomaly.est_y = (anomaly.est_y * n + noisy_y) / (n + 1)
+        anomaly.observation_count = n + 1
+        if first:
+            anomaly.zone_x, anomaly.zone_y = anomaly.est_x, anomaly.est_y
+            anomaly.keep_out_m = KEEP_OUT_BASE_M + anomaly.as_message()["position_uncertainty_m"]
+            for key in self.cells:
+                if math.dist(self.center(*key), (anomaly.zone_x, anomaly.zone_y)) <= anomaly.keep_out_m:
+                    self.cells[key] = UNREACHABLE
+            self.replan_around(anomaly, here)
+        return anomaly
+
+    # ---------- reporting ----------
+
+    def areas(self) -> dict:
+        cell_area = CELL_M * CELL_M
+        count = {UNKNOWN: 0, SCANNED: 0, UNREACHABLE: 0}
+        for state in self.cells.values():
+            count[state] += 1
+        grid_m2 = len(self.cells) * cell_area
+        scale = self.requested_m2 / grid_m2 if grid_m2 else 0.0   # grid area -> polygon area
+        unreachable = count[UNREACHABLE] * cell_area * scale
+        scanned = count[SCANNED] * cell_area * scale
+        return {
+            "requested": round(self.requested_m2, 1),
+            "reachable": round(self.requested_m2 - unreachable, 1),
+            "valid_scanned": round(scanned, 1),
+            "degraded": 0.0,
+            "unknown": round(self.requested_m2 - unreachable - scanned, 1),
+            "unreachable": round(unreachable, 1),
+        }
+
+    def progress(self) -> float:
+        a = self.areas()
+        return 0.0 if a["reachable"] <= 0 else min(100.0, 100.0 * a["valid_scanned"] / a["reachable"])
+
+    def finish_phase(self) -> tuple[str, str, str]:
+        """(phase, completion_code, detail) when the route is used up."""
+        if self.scenario == "unreachable_island":
+            return ("partial", CODE_PARTIAL,
+                    "Reachable cells visited; an unreachable subarea was not surveyed")
+        return ("completed", CODE_ALL_REACHABLE,
+                "Reachable cells visited under policy (not a safety certification)")
