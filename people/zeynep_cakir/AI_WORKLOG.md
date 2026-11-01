@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-01 — GS-FAKE-002 — Fake Rover alan taraması v0.2 (survey_area + deterministik senaryolar)
+
+- Kayıt durumu: PARTIAL (kod, testler ve Mac canlı deneme tamam; develop'a merge bekliyor)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri, ders planını ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulut kopyasında çalıştırdı. Zeynep dosyaları kendi Mac'inde ekledi, kodu Zeynep Çakır ile parça parça inceledi (alan/ızgara, şerit rota, yasak bölge, rover bağlantısı; elle `polygon_area` ve rota çıktısı denemeleri), testleri ve canlı broker denemelerini kendisi çalıştırdı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Yol haritası Hafta 5 ve ekip planı W03 için sahte rover tarafında `survey_area` desteği ve deterministik senaryolar (önce uyarısız, tekrar eden anomali, erişilemeyen alan). Backend/frontend survey dilimi ve kalan senaryolar kapsam dışı.
+- Başlangıç durumu: Fake Rover v0.1 (develop'ta, 9 test) yalnız navigate/stop/return_home + 5 dış topic işliyordu; survey topic'leri bilinmeyen topic olarak yok sayılıyordu.
+- Ayrıntılı yapılanlar:
+  - `survey.py`: shoelace alan, ray-casting içeride testi, kendini kesen poligon reddi, 1-2500 m² sınırı; 0.5 m ızgara (unknown / scanned_no_indication / unreachable); 2 m şeritli lawnmower rota; 1 m dedektör yarı-genişliği; 2.5 m gizli hedef algılama, saniyede en çok bir gözlem, gürültülü konumun ortalaması; ilk gözlemde keep-out ve kutu şeklinde yeniden rota (route_revision 2); m² sayaçları; senaryolar `no_indication`, `repeated_anomaly`, `unreachable_island` (`random.Random(seed)`).
+  - `fake_rover.py`: `command/survey_area` aboneliği ve işleyicisi (önce doğrulama, sonra eski görevi iptal), `step_survey`, `mission_survey_status` + `mission_status`, `navigation_survey_route` (10 s'de bir tekrar), `perception_ground_anomalies`; stop/preempt survey'i `cancelled` yapar; `--scenario`, `--seed`, `--time-scale`.
+  - `send_command.py`: `survey X,Y X,Y X,Y ...` alt komutu. README: senaryo tablosu ve fake sınırları.
+  - 7 test: geometri, kelebek poligon reddi, üç senaryo, stop, aynı tohum = aynı sonuç.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_mock/standalone/{README.md, src/rover_mock_gateway/survey.py, src/rover_mock_gateway/fake_rover.py, src/rover_mock_gateway/send_command.py, tests/test_survey.py}`; `workspaces/ground_station/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`; bu dosya.
+- Kararlar ve contract etkisi: MQTT registry 1.1.0 / payload 1.0.0 değişmedi; yeni topic/alan yok. Senaryo komutla değil provider ayarıyla seçilir (UI Fake/Gazebo ayrımı yapmaz). Kısmi bitişte `state: completed` + `phase: partial` + `PARTIAL_UNREACHABLE_SUBAREA` (Oğuzhan teyidi TBD). Keep-out alanı `unreachable` m²'ye sayılır. "Güvenli/temiz" ifadesi kullanılmaz; `scanned_no_indication` güvenlik iddiası değildir.
+- Doğrulama: 2026-11-01 Zeynep'in MacBook'u (Python 3.10 uv, mosquitto 127.0.0.1:1883, ROVER_ID ika-dev-zeynep): 16 passed; canlı `repeated_anomaly` tek `anomaly-0001`, observation_count 22, confidence 0.95, belirsizlik 0.13 m; canlı `unreachable_island` requested 96 / reachable 82 / unreachable 14 m², completed. Zeynep Çakır bulutta (Ubuntu, CPython 3.10): 16/16 pytest, 6 repo validator, canlı broker'da tüm mesajlar şemaya uydu, kelebek poligon reddedildi.
+- Çalıştırılmayanlar: degraded scan, konum kaybı, gürültülü/tekrar okuma, kopma senaryoları; backend/frontend survey; Gazebo/Physical; ekip CI (PR'da çalışacak).
+- Git teslimi: Branch `feature/ground-station-fake-survey`, kod commit'i `59a24f2`; origin/develop (PR #8 `2af755f`, PR #9 `05ee06a`) birleştirildi; PR açılacak; develop merge commit TBD.
+- Handoff ve bağımlılıklar: Gazebo survey runtime'ı (Oğuzhan) aynı topic ve anlamları üretmeli; `partial` bitiş seçimi teyit edilecek.
+- Açık riskler ve TBD: İçbükey poligonlarda şerit uçları alan dışına taşabilir (fake sınırı). Gerçek dedektör genişliği/aralığı TBD; sayılar sahte simülasyon değeridir.
+- Sonraki adım: PR review/merge; backend `survey_area` route'u + frontend poligon çizme ve katmanlar; kalan Fake senaryoları.
+
 ## 2026-11-01 — GS-FRONTEND-001 — Ground Station ilk ekranı v0.2 (React + TypeScript + Vite)
 
 - Kayıt durumu: PARTIAL (kod, testler ve Mac tarayıcı denemesi tamam; develop'a merge bekliyor)

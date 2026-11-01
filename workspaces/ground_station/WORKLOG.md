@@ -1,5 +1,19 @@
 # Worklog - Ground Station
 
+## 2026-11-01 - GS-FAKE-002 Fake Rover alan taraması v0.2
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler, ders planı ve bu kaydın taslağı; önce bulut kopyasında denendi). Zeynep dosyaları kendi Mac'inde ekledi, kodu parça parça inceledi, tüm Mac testlerini ve canlı denemeleri kendisi çalıştırdı.
+- Görev: `GS-FAKE-002`, branch `feature/ground-station-fake-survey`, kod commit'i `59a24f2`
+- Yapılanlar: Yeni `survey.py` (poligon alanı, içeride mi testi, kendini kesen poligon reddi, 0.5 m ızgara, 2 m şeritli kapsama rotası, keep-out etrafından kutu dolaşma, m² sayaçları, senaryolar). `fake_rover.py` `command/survey_area`'yı işler, `mission/survey_status` + `mission/status`, `navigation/survey_route` ve `perception/ground_anomalies` yayınlar; `--scenario`, `--seed`, `--time-scale` eklendi. `send_command.py` `survey X,Y ...` alt komutu. 7 yeni test.
+- Contract etkisi: MQTT registry 1.1.0 / payload 1.0.0 değişmedi. Fake-local hata kodları: `INVALID_SURVEY_POLYGON`, `SURVEY_AREA_OUT_OF_FAKE_LIMITS`; completion kodları `ALL_REACHABLE_CELLS_VISITED`, `PARTIAL_UNREACHABLE_SUBAREA`. Kısmi bitişte `state: completed` + `phase: partial` seçildi (şema izin veriyor, belge net değil; Oğuzhan teyidi bekleniyor). Keep-out alanı `unreachable` m²'ye sayılır.
+- Zeynep'in doğrulaması (2026-11-01, macOS, Python 3.10 uv, mosquitto 127.0.0.1:1883, ROVER_ID ika-dev-zeynep): 16 passed. Canlı: `repeated_anomaly` -> tek `anomaly-0001`, observation_count 22, confidence 0.95, belirsizlik 0.13 m, konum ~(6.44, 2.99); `unreachable_island` -> requested 96, reachable 82, unreachable 14 m², completed.
+- Zeynep Çakır bulut doğrulaması: Ubuntu, CPython 3.10, mosquitto: 16/16 pytest, 6 repo validator; canlı broker'da yayınlanan tüm mesajlar şemaya uydu; kelebek poligon `INVALID_SURVEY_POLYGON` ile reddedildi ve çalışan taramayı bozmadı.
+- Çalıştırılmayanlar: degraded scan, konum kaybı, gürültülü/tekrar okuma, kopma/yeniden bağlanma senaryoları; backend/frontend survey yolu; Gazebo/Physical; içbükey poligon davranışı yalnız sınırlı (şerit uçları dışarı taşabilir, README'de yazılı).
+- Ek not: PR #8 (GS-BACKEND-001) 2026-11-01'de Zeynep tarafından `2af755f` ile, PR #9 (GS-FRONTEND-001) `05ee06a` ile develop'a birleştirildi.
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+- Sonraki adım: PR review/merge; backend/frontend survey dilimi.
+
 ## 2026-11-01 - GS-FRONTEND-001 Ground Station ilk ekranı v0.2 (React + TypeScript + Vite)
 
 - İnsan sorumlu: Zeynep Çakır

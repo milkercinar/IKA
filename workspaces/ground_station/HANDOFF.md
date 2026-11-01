@@ -19,6 +19,7 @@
 ### 2026-10-16 - Fake/Gazebo mine-aware survey UI
 
 - Status: OPEN_WAITING_ZEYNEP_TASK
+- 2026-11-01 güncellemesi: Fake tarafı `GS-FAKE-002` ile başladı (survey_area + 3 deterministik senaryo, Mac'te broker-backed doğrulandı, PR bekliyor). UI katmanları, backend route'u ve kalan senaryolar açık.
 - Gönderen: Shared mine-aware architecture
 - Beklenen alıcı: Zeynep Çakır
 - İstenen eylem veya karar: Local-map polygon command, deterministic Fake scenarios and separate 3D/traversability/survey-state/suspected-hazard/candidate-route layers using MQTT registry 1.1.
