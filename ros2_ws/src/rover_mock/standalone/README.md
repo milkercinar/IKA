@@ -1,6 +1,25 @@
 # Standalone Fake Rover
 
-This is the platform-neutral Gateway-boundary emulator used by Ground Station development. Zeynep's `GS-FAKE-001` v0.1 implements only navigate/stop/return-home plus five outward MQTT streams. The canonical area-survey/anomaly/route paths remain a separate incomplete milestone; this is not full Fake/Gazebo/Physical parity.
+This is the platform-neutral Gateway-boundary emulator used by Ground Station development. Zeynep's `GS-FAKE-001` v0.1 implemented navigate/stop/return-home plus five outward MQTT streams. `GS-FAKE-002` v0.2 adds `command/survey_area` and the three survey outputs (`mission/survey_status`, `navigation/survey_route`, `perception/ground_anomalies`). This is still not full Fake/Gazebo/Physical parity.
+
+## Survey scenarios (v0.2)
+
+The scenario is provider configuration chosen when the process starts; the Ground Station never sends it and must not branch on it. The same `--seed` always produces the same mission.
+
+| `--scenario` | What happens | Final `state` / `phase` |
+| --- | --- | --- |
+| `no_indication` (default) | Lawnmower lanes over the polygon, no synthetic indication. | `completed` / `completed` |
+| `repeated_anomaly` | One hidden synthetic target near the middle. Every observation updates the same `anomaly_id`; the first one adds a keep-out, publishes `route_revision` 2 and the rover drives around it. | `completed` / `completed`, keep-out area counted as `unreachable` |
+| `unreachable_island` | A corner subarea is unreachable from the start; the rover covers the rest. | `completed` / `partial`, `completion_code` `PARTIAL_UNREACHABLE_SUBAREA` |
+
+Example, from this directory with a broker running:
+
+```bash
+uv run --locked --python 3.10 rover-mock --home 0,0 --scenario repeated_anomaly --seed 42 --time-scale 4
+uv run --locked --python 3.10 rover-mock-send survey 0,0 12,0 12,8 0,8
+```
+
+Fake-only limits (simulation values, not detector measurements): 0.5 m grid, 2 m lanes, 1 m detector half-swath, 1-2500 m² polygons, self-crossing polygons rejected with `INVALID_SURVEY_POLYGON`. Concave polygons are covered by row min/max, so lanes may leave the polygon. `scanned_no_indication` is never presented as safe or cleared. Still open: degraded scan, localization loss, noisy/duplicate readings, reconnect and the backend/UI survey slice.
 
 ## Runtime boundary
 
@@ -22,4 +41,4 @@ standalone/
 
 `pyproject.toml` and `uv.lock` belong together here. Commit lock changes with dependencies; never commit `.venv` or `.env`. On macOS/Linux, copy the Zeynep runtime template to root `.env`, validate it, then from this directory run `uv sync --locked --python 3.10` and `uv run --locked --python 3.10 pytest -q`. A local MQTT broker is required for live commands but not for schema-only tests. The `rover-mock` process is separate from both `ground_station/backend/` and `ground_station/frontend/`; `rover-mock-send` is only a temporary command test helper, not the backend.
 
-Acceptance behavior is in `docs/07_ground_station/FAKE_ROVER_ARCHITECTURE.md`; exact wire paths are in `compatibility/mqtt_contract.yaml`. Retained/stale/reconnect, survey/anomaly/route, backend/UI and Gazebo-switch tests remain open. No physical rover endpoint is accepted.
+Acceptance behavior is in `docs/07_ground_station/FAKE_ROVER_ARCHITECTURE.md`; exact wire paths are in `compatibility/mqtt_contract.yaml`. Retained/stale/reconnect, degraded/localization-loss survey scenarios, backend/UI and Gazebo-switch tests remain open. No physical rover endpoint is accepted.

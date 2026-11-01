@@ -1,11 +1,13 @@
 """Standalone Fake Rover: emulates the Rover Gateway boundary over MQTT.
 
-Version 0.1 subscribes to three command topics and publishes five outward topics
-from compatibility/mqtt_contract.yaml. Survey topics are a later milestone. Behaviour follows
+Version 0.2 subscribes to four command topics (navigate, survey_area, stop,
+return_home) and publishes eight outward topics from compatibility/mqtt_contract.yaml.
+Survey bookkeeping lives in survey.py. Behaviour follows
 docs/07_ground_station/FAKE_ROVER_ARCHITECTURE.md. Plain Python, no ROS.
 
 Run from ros2_ws/src/rover_mock/standalone:
     uv run --python 3.10 rover-mock --home 0,0
+    uv run --python 3.10 rover-mock --home 0,0 --scenario repeated_anomaly --time-scale 4
     """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from dataclasses import dataclass
 import paho.mqtt.client as mqtt
 
 from .contract import Contract, envelope, find_repo_root, load_env
+from .survey import SCENARIOS, SurveyRun, validate_boundary
 
 log = logging.getLogger("fake_rover")
 
@@ -36,6 +39,7 @@ STATUS_PERIOD_S = 2.0       # contract: stale after 10 s
 BATTERY_PERIOD_S = 10.0     # contract: stale after 60 s
 MISSION_PERIOD_S = 2.0      # contract: stale after 30 s
 DETECTION_PERIOD_S = 3.0
+ROUTE_PERIOD_S = 10.0       # contract: survey_route stale after 30 s
 DRAIN_MOVING_PCT_S = 0.05
 DRAIN_IDLE_PCT_S = 0.005
 LOW_BATTERY_PCT = 20.0
@@ -58,12 +62,18 @@ class Mission:
     start_distance: float
     state: str = "accepted"
     detail: str = ""
+    survey: SurveyRun | None = None     # set only for survey_area missions
+    phase: str = "created"              # survey phase (mission_survey_status)
+    policy_version: str = ""
 
 
 class FakeRover:
     def __init__(self, contract: Contract, rover_id: str, runtime_mode: str,
-                 home: tuple[float, float] | None, battery: float):
+                 home: tuple[float, float] | None, battery: float,
+                 scenario: str = "no_indication", seed: int = 42):
         self.contract = contract
+        self.scenario = scenario     # provider config, never sent by the Ground Station
+        self.seed = seed
         self.rover_id = rover_id
         self.runtime_mode = runtime_mode
         self.home = home
@@ -78,6 +88,7 @@ class FakeRover:
 
         self.client: mqtt.Client | None = None
         self.last_mission_pub = 0.0
+        self.last_route_pub = 0.0
 
     # ---------- publishing ----------
 
@@ -144,6 +155,48 @@ class FakeRover:
             }] if random.random() < 0.5 else [],
         })
 
+    def publish_survey_status(self, state: str, detail: str,
+                              completion_code: str | None = None,
+                              error_code: str | None = None) -> None:
+        m = self.mission
+        run = m.survey
+        progress = 100.0 if state == "completed" else run.progress()
+        self.publish("mission_survey_status", {
+            "mission_id": m.mission_id,
+            "state": state,
+            "phase": m.phase,
+            "progress_percent": round(progress, 1),
+            "areas_m2": run.areas(),
+            "suspected_hazard_count": sum(1 for a in run.anomalies if a.observation_count),
+            "detail": detail,
+            "completion_code": completion_code,
+            "policy_version": m.policy_version,
+        })
+        self.publish_mission(m.mission_id, state, progress, detail, error_code)
+
+    def publish_route(self) -> None:
+        m = self.mission
+        here = [(round(self.x, 2), round(self.y, 2))]
+        points = here + [(round(x, 2), round(y, 2)) for x, y in m.survey.route]
+        self.publish("navigation_survey_route", {
+            "mission_id": m.mission_id,
+            "coordinate_system": "local_map",
+            "frame_id": "map",
+            "route_revision": m.survey.route_revision,
+            "classification": "candidate_hazard_avoiding_route_not_safety_certification",
+            "points": [{"x_m": x, "y_m": y} for x, y in points],
+        })
+        self.last_route_pub = time.monotonic()
+
+    def publish_anomalies(self) -> None:
+        m = self.mission
+        self.publish("perception_ground_anomalies", {
+            "mission_id": m.mission_id,
+            "coordinate_system": "local_map",
+            "frame_id": "map",
+            "anomalies": [a.as_message() for a in m.survey.anomalies if a.observation_count],
+        })
+
     # ---------- mission helpers ----------
 
     def active(self) -> bool:
@@ -151,18 +204,26 @@ class FakeRover:
 
     def progress(self) -> float:
         m = self.mission
+        if m.survey is not None:
+            return m.survey.progress()
         if m.start_distance <= ARRIVAL_TOLERANCE_M:
             return 100.0
         remaining = math.hypot(m.target_x - self.x, m.target_y - self.y)
         return 100.0 * (1.0 - remaining / m.start_distance)
 
+    def cancel_active(self, detail: str, error_code: str | None = None) -> None:
+        m = self.mission
+        m.state = "cancelled"
+        if m.survey is not None:
+            m.phase = "cancelled"
+            self.publish_survey_status("cancelled", detail, error_code=error_code)
+        else:
+            self.publish_mission(m.mission_id, "cancelled", self.progress(), detail, error_code)
+
     def start_mission(self, mission_id: str, x: float, y: float, yaw: float | None,
                       detail: str) -> None:
         if self.active():
-            old = self.mission
-            old.state = "cancelled"
-            self.publish_mission(old.mission_id, "cancelled", self.progress(),
-                                 "Replaced by a new mission", ERR_PREEMPTED)
+            self.cancel_active("Replaced by a new mission", ERR_PREEMPTED)
         dist = math.hypot(x - self.x, y - self.y)
         self.mission = Mission(mission_id, x, y, yaw, dist, "accepted", detail)
         self.publish_mission(mission_id, "accepted", 0, detail)
@@ -184,7 +245,7 @@ class FakeRover:
             return
         topic = self.contract.by_path(msg.topic)
         if topic is None or topic.key not in {
-            "command_navigate", "command_stop", "command_return_home"
+            "command_navigate", "command_survey_area", "command_stop", "command_return_home"
         }:
             log.warning("ignoring unsupported MQTT topic %s", msg.topic)
             return
@@ -216,6 +277,7 @@ class FakeRover:
                 self.seen_ids.popitem(last=False)
 
             handler = {"command_navigate": self.cmd_navigate,
+                       "command_survey_area": self.cmd_survey_area,
                        "command_stop": self.cmd_stop,
                        "command_return_home": self.cmd_return_home}[topic.key]
             handler(message["data"])
@@ -230,14 +292,36 @@ class FakeRover:
         self.start_mission(data["mission_id"], t["x_m"], t["y_m"], t["yaw_rad"],
                            "Navigating to local-map target")
 
+    def cmd_survey_area(self, data: dict) -> None:
+        boundary = [(p["x_m"], p["y_m"]) for p in data["boundary"]]
+        problem = validate_boundary(boundary)
+        if problem:
+            self.fail(data["mission_id"], *problem)
+            return
+        if self.active():
+            self.cancel_active("Replaced by a new mission", ERR_PREEMPTED)
+        run = SurveyRun(boundary, self.scenario, self.seed, (self.x, self.y))
+        self.mission = Mission(data["mission_id"], self.x, self.y, None, 0.0,
+                               "accepted", "Survey accepted", survey=run,
+                               policy_version=data["policy_version"])
+        log.info("survey %s: %.1f m2, scenario %s, seed %s",
+                 data["mission_id"], run.requested_m2, self.scenario, self.seed)
+        self.publish_survey_status("accepted", "Survey polygon accepted")
+        self.mission.state = "running"
+        self.mission.phase = "mapping_boundary"
+        self.operating_state = "autonomous"
+        self.publish_survey_status("running", "Mapping boundary, planning lanes")
+        self.publish_route()
+        self.mission.phase = "surveying"
+        self.mission.detail = "Surveying reachable lanes"
+        self.publish_survey_status("running", self.mission.detail)
+        self.publish_status()
+
     def cmd_stop(self, data: dict) -> None:
         self.speed = 0.0
         self.operating_state = "stopped"
         if self.active():
-            m = self.mission
-            m.state = "cancelled"
-            self.publish_mission(m.mission_id, "cancelled", self.progress(),
-                                 f"Stopped: {data['reason']}")
+            self.cancel_active(f"Stopped: {data['reason']}")
         else:
             log.info("stop received with no active mission")
         self.publish_status()
@@ -253,7 +337,9 @@ class FakeRover:
     # ---------- simulation loop ----------
 
     def step(self, dt: float) -> None:
-        if self.active():
+        if self.active() and self.mission.survey is not None:
+            self.step_survey(dt)
+        elif self.active():
             m = self.mission
             dx, dy = m.target_x - self.x, m.target_y - self.y
             dist = math.hypot(dx, dy)
@@ -274,13 +360,45 @@ class FakeRover:
         drain = DRAIN_MOVING_PCT_S if self.speed > 0 else DRAIN_IDLE_PCT_S
         self.battery = max(0.0, self.battery - drain * dt)
 
-    def run(self, stop_event: threading.Event) -> None:
+    def step_survey(self, dt: float) -> None:
+        m, run = self.mission, self.mission.survey
+        target = run.next_waypoint()
+        while target and math.hypot(target[0] - self.x, target[1] - self.y) <= ARRIVAL_TOLERANCE_M:
+            run.reached_waypoint()
+            target = run.next_waypoint()
+        if target is None:  # route used up
+            self.speed = 0.0
+            m.phase, code, detail = run.finish_phase()
+            m.state = "completed"
+            self.operating_state = "idle"
+            self.publish_survey_status("completed", detail, code)
+            self.publish_status()
+            return
+        dx, dy = target[0] - self.x, target[1] - self.y
+        self.yaw = math.atan2(dy, dx)
+        move = min(SPEED_MPS * dt, math.hypot(dx, dy))
+        self.x += move * math.cos(self.yaw)
+        self.y += move * math.sin(self.yaw)
+        self.speed = SPEED_MPS
+        anomaly = run.update(self.x, self.y, dt)
+        if anomaly is None:
+            return
+        self.publish_anomalies()
+        if anomaly.observation_count == 1:  # new suspected hazard -> keep-out + new route
+            m.phase = "replanning"
+            self.publish_survey_status("running", "Suspected-hazard keep-out applied; replanning")
+            self.publish_route()
+            m.phase = "surveying"
+            m.detail = "Continuing reachable coverage around keep-out"
+            self.publish_survey_status("running", m.detail)
+
+    def run(self, stop_event: threading.Event, time_scale: float = 1.0) -> None:
         last = {"pose": 0.0, "status": 0.0, "battery": 0.0, "det": 0.0}
         prev = time.monotonic()
         while not stop_event.is_set():
             now = time.monotonic()
             with self.lock:
-                self.step(now - prev)
+                self.step((now - prev) * time_scale)
                 if now - last["pose"] >= POSE_PERIOD_S:
                     self.publish_pose(); last["pose"] = now
                 if now - last["status"] >= STATUS_PERIOD_S:
@@ -289,7 +407,13 @@ class FakeRover:
                     self.publish_battery(); last["battery"] = now
                 if self.active() and now - self.last_mission_pub >= MISSION_PERIOD_S:
                     m = self.mission
-                    self.publish_mission(m.mission_id, "running", self.progress(), m.detail)
+                    if m.survey is not None:
+                        self.publish_survey_status("running", m.detail)
+                    else:
+                        self.publish_mission(m.mission_id, "running", self.progress(), m.detail)
+                if self.active() and self.mission.survey is not None \
+                        and now - self.last_route_pub >= ROUTE_PERIOD_S:
+                    self.publish_route()
                 if self.active() and now - last["det"] >= DETECTION_PERIOD_S:
                     self.publish_detection(); last["det"] = now
             prev = now
@@ -308,6 +432,11 @@ def main() -> None:
     parser.add_argument("--home", help="configured home in local_map metres, e.g. 0,0")
     parser.add_argument("--battery", type=float, default=100.0, help="start battery %%")
     parser.add_argument("--host", help="override MQTT_HOST from .env")
+    parser.add_argument("--scenario", choices=SCENARIOS, default="no_indication",
+                        help="fake survey scenario (provider config, not a command field)")
+    parser.add_argument("--seed", type=int, default=42, help="same seed -> same survey")
+    parser.add_argument("--time-scale", type=float, default=1.0,
+                        help="run the simulation faster, e.g. 4 = four times faster")
     parser.add_argument("-v", "--verbose", action="store_true", help="log every publish")
     args = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -323,14 +452,16 @@ def main() -> None:
         raise SystemExit(f"ROVER_MODE must be 'fake' for the Fake Rover (got {mode!r})")
 
     contract = Contract(repo_root, rover_id)
-    rover = FakeRover(contract, rover_id, mode, parse_home(args.home), args.battery)
+    rover = FakeRover(contract, rover_id, mode, parse_home(args.home), args.battery,
+                      args.scenario, args.seed)
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"fake-rover-{rover_id}")
     if env.get("MQTT_USERNAME"):
         client.username_pw_set(env["MQTT_USERNAME"], env.get("MQTT_PASSWORD") or None)
     rover.client = client
 
-    command_keys = ("command_navigate", "command_stop", "command_return_home")
+    command_keys = ("command_navigate", "command_survey_area", "command_stop",
+                    "command_return_home")
     stop_event = threading.Event()
 
     def on_connect(c, _u, _flags, reason_code, _props):
@@ -354,14 +485,15 @@ def main() -> None:
 
     host = args.host or env.get("MQTT_HOST") or "127.0.0.1"
     port = int(env.get("MQTT_PORT") or 1883)
-    log.info("connecting to %s:%s (home=%s)", host, port, args.home or "not configured")
+    log.info("connecting to %s:%s (home=%s, scenario=%s, seed=%s)", host, port,
+             args.home or "not configured", args.scenario, args.seed)
     client.connect_async(host, port, keepalive=30)
     client.loop_start()
 
     signal.signal(signal.SIGINT, lambda *_: stop_event.set())
     signal.signal(signal.SIGTERM, lambda *_: stop_event.set())
     try:
-        rover.run(stop_event)
+        rover.run(stop_event, args.time_scale)
     finally:
         client.loop_stop()
         client.disconnect()
