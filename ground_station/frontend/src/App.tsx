@@ -5,12 +5,14 @@ import * as api from "./api";
 import MapView from "./MapView";
 import MissionPanel from "./MissionPanel";
 import StatusPanel from "./StatusPanel";
-import type { Mission, Point } from "./types";
+import TopBar from "./TopBar";
+import { isMissionActive, type Mission, type Point } from "./types";
 import { useRover } from "./useRover";
 
 export default function App() {
   const [missions, setMissions] = useState<Mission[]>([]);
   const [target, setTarget] = useState<Point | null>(null);
+  const [sent, setSent] = useState<{ point: Point; missionId: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
 
@@ -24,6 +26,10 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, []);
 
+  // The sent target is drawn only while its mission is still active.
+  const sentMission = sent && missions.find((m) => m.mission_id === sent.missionId);
+  const sentTarget = sent && (!sentMission || isMissionActive(sentMission)) ? sent.point : null;
+
   async function run(command: () => Promise<unknown>) {
     setError(null);
     try {
@@ -34,30 +40,34 @@ export default function App() {
   }
 
   return (
-    <main>
-      <header>
-        <h1>IKA Ground Station</h1>
-        <span>sözleşme {view.snapshot?.contract_version ?? "-"}</span>
-      </header>
-      <div className="layout">
+    <div className="app">
+      <TopBar snapshot={view.snapshot} online={online} now={now} />
+      <main className="layout">
         <MapView
           pose={view.snapshot?.pose.local_map?.message.data ?? null}
           trail={view.trail}
           target={target}
+          sentTarget={sentTarget}
           onPick={setTarget}
         />
-        <div className="side">
+        <aside className="side">
+          <StatusPanel snapshot={view.snapshot} now={now} />
           <MissionPanel
             target={target}
             missions={missions}
             error={error}
-            onNavigate={() => target && run(() => api.navigate(target))}
+            onNavigate={() =>
+              target &&
+              run(async () => {
+                const accepted = await api.navigate(target);
+                setSent({ point: target, missionId: accepted.mission_id });
+              })
+            }
             onStop={(id) => run(() => api.stop(id))}
             onReturnHome={() => run(api.returnHome)}
           />
-          <StatusPanel snapshot={view.snapshot} online={online} now={now} />
-        </div>
-      </div>
-    </main>
+        </aside>
+      </main>
+    </div>
   );
 }

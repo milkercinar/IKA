@@ -57,6 +57,12 @@ describe("applyEvent", () => {
     const v = applyEvent(start, { type: "broker", connected: false }, NOW);
     expect(v.snapshot?.broker_connected).toBe(false);
   });
+  it("does not grow the trail while the rover stands still", () => {
+    let v = applyEvent(start, localPose(1, 2), NOW);
+    v = applyEvent(v, localPose(1.01, 2), NOW);
+    expect(v.trail).toHaveLength(1);
+    expect(v.snapshot?.pose.local_map?.message.data.pose.x_m).toBe(1.01); // pose still updates
+  });
   it("limits the trail length", () => {
     let v = start;
     for (let i = 0; i < TRAIL_LENGTH + 10; i++) v = applyEvent(v, localPose(i, 0), NOW);

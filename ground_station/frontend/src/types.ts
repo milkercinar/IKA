@@ -33,6 +33,13 @@ export interface Snapshot {
   rejected: Record<string, number>;
 }
 
+// mission_status.state values after which a mission no longer moves the rover.
+export const FINISHED_STATES = ["completed", "failed", "cancelled"];
+
+export function isMissionActive(m: Mission): boolean {
+  return m.state === null || !FINISHED_STATES.includes(m.state);
+}
+
 export interface Mission {
   mission_id: string;
   command?: string;

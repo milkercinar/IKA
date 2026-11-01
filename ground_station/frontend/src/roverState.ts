@@ -2,6 +2,7 @@
 import type { LocalPose, Point, Snapshot, Stored, WsEvent } from "./types";
 
 export const TRAIL_LENGTH = 300;
+export const TRAIL_MIN_STEP_M = 0.05; // closer points are skipped (rover standing still)
 
 export interface RoverView {
   snapshot: Snapshot | null;
@@ -12,6 +13,8 @@ export const emptyView: RoverView = { snapshot: null, trail: [] };
 
 function addToTrail(trail: Point[], pose: LocalPose): Point[] {
   const point = { x: pose.pose.x_m, y: pose.pose.y_m };
+  const last = trail[trail.length - 1];
+  if (last && Math.hypot(point.x - last.x, point.y - last.y) < TRAIL_MIN_STEP_M) return trail;
   return [...trail, point].slice(-TRAIL_LENGTH);
 }
 
