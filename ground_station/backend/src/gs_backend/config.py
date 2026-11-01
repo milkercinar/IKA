@@ -1,0 +1,70 @@
+"""Backend settings: which rover and which MQTT broker.
+
+Values come from the repository's `.env` (copied from
+compatibility/env/<person>.env.example). Real environment variables win.
+
+There is deliberately no "provider" switch here: Fake Rover, Gazebo Gateway
+and a future Physical Gateway all speak the same MQTT contract, so moving
+between them only changes MQTT_HOST/MQTT_PORT (or which process runs).
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+
+def find_repo_root(start: Path | None = None) -> Path:
+    """Walk up until the directory that contains compatibility/mqtt_contract.yaml."""
+    here = (start or Path(__file__)).resolve()
+    for candidate in [here, *here.parents]:
+        if (candidate / "compatibility" / "mqtt_contract.yaml").is_file():
+            return candidate
+    raise SystemExit("Repository root not found (compatibility/mqtt_contract.yaml missing).")
+
+
+def read_env_file(path: Path) -> dict[str, str]:
+    """Read KEY=VALUE lines; blank lines and # comments are skipped."""
+    values: dict[str, str] = {}
+    if not path.is_file():
+        return values
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
+@dataclass(frozen=True)
+class Settings:
+    repo_root: Path
+    rover_id: str
+    mqtt_host: str
+    mqtt_port: int
+    mqtt_username: str | None = None
+    mqtt_password: str | None = None
+    http_host: str = "127.0.0.1"
+    http_port: int = 8000
+
+
+def load_settings(repo_root: Path | None = None) -> Settings:
+    root = repo_root or find_repo_root()
+    env = read_env_file(root / ".env")
+    env.update({k: v for k, v in os.environ.items() if k.startswith(("ROVER_", "MQTT_", "GS_"))})
+
+    rover_id = env.get("ROVER_ID")
+    if not rover_id:
+        raise SystemExit("ROVER_ID is missing. Copy your .env template first.")
+    return Settings(
+        repo_root=root,
+        rover_id=rover_id,
+        mqtt_host=env.get("MQTT_HOST") or "127.0.0.1",
+        mqtt_port=int(env.get("MQTT_PORT") or 1883),
+        mqtt_username=env.get("MQTT_USERNAME") or None,
+        mqtt_password=env.get("MQTT_PASSWORD") or None,
+        http_host=env.get("GS_HTTP_HOST") or "127.0.0.1",
+        http_port=int(env.get("GS_HTTP_PORT") or 8000),
+    )

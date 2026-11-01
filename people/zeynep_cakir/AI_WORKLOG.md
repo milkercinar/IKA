@@ -4,6 +4,55 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-01 — GS-FRONTEND-001 — Ground Station ilk ekranı v0.2 (React + TypeScript + Vite)
+
+- Kayıt durumu: PARTIAL (kod, testler ve Mac tarayıcı denemesi tamam; develop'a merge bekliyor)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulut kopyasında Fake Rover + backend ile çalıştırdı. Zeynep dosyaları kendi Mac'inde tek tek oluşturdu, her dosyanın ne/neden açıklamasını inceledi, testleri ve tarayıcıdaki tüm uçtan uca denemeleri kendisi çalıştırdı, görünümü üç seçenek arasından kendisi seçti. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Oğuzhan'ın 2026-10-26 sırası: backend'den sonra `ground_station/frontend/` ayrı dilim. Ekip W01 hedefi: Fake Rover verisi ekran prototipine aksın. Survey ekranı, WGS84/RTK görünümü ve 3B kapsam dışı.
+- Başlangıç durumu: `ground_station/frontend/` yalnız sınır README'si içeriyordu. PR #8 henüz birleşmediği için backend `git worktree` ile ayrı klasörde (`~/Projects/IKA-backend`) çalıştırıldı.
+- Ayrıntılı yapılanlar:
+  - npm projesi: `package.json`, `package-lock.json`, `.gitignore` (node_modules, dist), `tsconfig.json` (strict), `index.html`, `vite.config.ts` (`/api`, `/ws` -> 127.0.0.1:8000).
+  - `types.ts`, `api.ts` (tek HTTP çağıran; hata kodunu ekrana taşır, tekrar denemez), `roverState.ts` (saf fonksiyon: snapshot öncesi mesajları yok sayar, local_map izi, WGS84 ayrı, iz 300 nokta, 5 cm'den kısa adım eklenmez), `useRover.ts` (tek WebSocket, 2 sn yeniden bağlanma).
+  - `geometry.ts` (metre <-> SVG, y ekseni ters), `MapView.tsx` (ızgara, rover yönü, iz, seçili/gönderilen hedef, rota çizgisi), `MissionPanel.tsx`, `StatusPanel.tsx`, `TopBar.tsx`, `App.tsx`, `styles.css` ("Saha kontrol" koyu tema, renkler `:root` içinde).
+  - 10 test: geometry 4, roverState 6. README v0.2 (davranış kuralları ve denenen tarayıcı davranışı).
+- Değiştirilen/oluşturulan dosyalar: `ground_station/frontend/{package.json, package-lock.json, .gitignore, index.html, tsconfig.json, vite.config.ts, README.md}`, `ground_station/frontend/src/{main.tsx, App.tsx, TopBar.tsx, MapView.tsx, MissionPanel.tsx, StatusPanel.tsx, api.ts, types.ts, roverState.ts, roverState.test.ts, useRover.ts, geometry.ts, geometry.test.ts, styles.css}`; `workspaces/ground_station/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`; bu dosya.
+- Kararlar ve contract etkisi: React + TypeScript + Vite ve npm seçildi (yol haritasıyla uyumlu). Harita şimdilik düz SVG (yalnız local_map); WGS84 için Leaflet/MapLibre ve 3B için Three.js sonraki görevlerde. Harita tıklaması komut göndermez (güvenlik). Contract değişikliği yok.
+- Doğrulama: 2026-10-29 ve 2026-11-01, Zeynep'in MacBook'u, Safari, mosquitto 127.0.0.1:1883, ROVER_ID=ika-dev-zeynep, Fake Rover + backend: `npm test` 10 passed, `npm run build` temiz; backend kopma/yeniden bağlanma, navigate completed, stop -> cancelled %57, return_home completed, gönderilen hedef görev bitince kalktı, durağan rover izi silmedi. Zeynep Çakır bulutta (Ubuntu, Node 22, Chromium/Playwright) aynı testleri ve uçtan uca akışı denedi.
+- Bulunan sorun: Gerçek uvicorn'da `/ws` 404 (WebSocket kütüphanesi eksik; TestClient gizliyordu). `websockets>=13` PR #8'e `a178dc9` ile eklendi.
+- Çalıştırılmayanlar: Chrome/Firefox ve telefon ekranı, Gazebo/Physical provider, WGS84/RTK görünümü, survey ekranı, auth/TLS, ekip CI'da npm adımı.
+- Git teslimi: Branch `feature/ground-station-frontend-screen`, commitler `f3a1403`, `12ae135`, develop `2af755f` merge'ü; develop'a PR açılacak; origin/develop merge commit TBD.
+- Handoff ve bağımlılıklar: Gazebo Gateway hazır olunca ekran değişmeden yalnız backend `.env` broker adresiyle denenecek (Oğuzhan).
+- Açık riskler ve TBD: Ekip CI frontend'i derlemiyor (npm adımı yok); WGS84 harita kütüphanesi ve 3B viewer seçimi; kalıcı görev kaydı (DB).
+- Sonraki adım: PR review/merge; ardından GS-FAKE-002 (sahte rover tarama senaryoları) kayıt ve PR'ı.
+
+## 2026-10-29 — GS-BACKEND-001 — Ground Station FastAPI backend v0.1 (tek RoverTransport)
+
+- Kayıt durumu: DONE (PR #8 ile develop'a birleşti, `2af755f`)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulut kopyasında çalıştırdı. Zeynep dosyaları kendi Mac'inde tek tek oluşturdu, her dosyanın ne/neden açıklamasını inceledi, testleri ve tüm uçtan uca denemeleri kendisi çalıştırdı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Oğuzhan'ın 2026-10-26 talimatı: güncel develop'tan `feature/ground-station-backend-*` açıp `ground_station/backend/` içinde FastAPI + tek RoverTransport + schema-valid MQTT akışı; HTTP/WebSocket arayüzü ve testleri kaydedilecek. Frontend ve survey ayrı dilim.
+- Başlangıç durumu: `ground_station/backend/` yalnız README içeriyordu. Yerel develop 36 commit gerideydi; büyük/küçük harf çakışan `ROVER_COMMUNICATION_INTERFACE_V1.md`/`rover_communication_interface_v1.md` `sync_develop.sh`'ı engelledi. Yerel develop `git reset --hard origin/develop` ile `83b56a7`'ye eşitlendi, dal oradan açıldı, çakışan dosya `skip-worktree` ile commit dışı bırakıldı.
+- Ayrıntılı yapılanlar:
+  - `pyproject.toml` (fastapi, uvicorn, paho-mqtt 2, jsonschema, rfc3339-validator, PyYAML; dev: pytest, httpx; `gs-backend` script) ve `uv.lock`.
+  - `config.py`: repo `.env` -> Settings; provider seçimi yok, yalnız broker adresi.
+  - `contract.py`: registry + şemalar, `stale_after_seconds`, inbound topic listesi, komut envelope + doğrulama.
+  - `state.py`: gelen mesaj kuralları (invalid_json, schema_invalid, rover_id_mismatch, duplicate, stale_retained), local_map/wgs84 pose ayrımı, bellek içi görev geçmişi, snapshot'ta `stale` işareti.
+  - `transport.py`: tek paho-mqtt client, reconnect sonrası yeniden abonelik, komutlar retain=false, broker kopuksa komut kuyruğa alınmaz.
+  - `main.py`: `/api/health`, `/api/rover`, `/api/missions`, `POST /api/missions/navigate` (WGS84 -> 409), `POST /api/missions/{mission_id}/stop`, `POST /api/missions/return_home`, `/ws` (snapshot + canlı olaylar).
+  - 23 test: contract 5, state 10, API 7, broker-backed 1. HTTP/WS arayüzü `ground_station/backend/README.md` içinde.
+- Değiştirilen/oluşturulan dosyalar: `ground_station/backend/pyproject.toml`, `uv.lock`, `README.md`, `src/gs_backend/{__init__,config,contract,state,transport,main}.py`, `tests/{conftest,test_contract,test_state,test_api,test_broker}.py`; `workspaces/ground_station/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`; bu dosya.
+- Kararlar ve contract etkisi: MQTT registry 1.1.0 / payload 1.0.0 değişmedi. HTTP route adları bu görevin önerisi. Görev geçmişi DB seçilene kadar bellekte. HTTP sunucusu yalnız 127.0.0.1'e bağlanır (auth yok).
+- Doğrulama: 2026-10-28/29, Zeynep'in MacBook'u, Python 3.10.22 (uv), mosquitto 127.0.0.1:1883 (Homebrew arka plan servisi), ROVER_ID=ika-dev-zeynep: 23 passed. Fake Rover + backend + `/docs`: navigate (3,2) completed %100 (11:02:40Z -> 11:02:47Z); WGS84 -> 409 `WGS84_DISABLED`; navigate (100,0) + stop -> cancelled %10.7 (11:48:09Z -> 11:48:26Z); bitmiş görevlere gelen stop güvenle yok sayıldı; açılışta bayat retained mission_status reddedildi. Zeynep Çakır bulutta (Ubuntu, CPython 3.10.20) aynı 23 testi ve broker kopma/yeniden bağlanmayı (503, sonra otomatik bağlantı) denedi.
+- Çalıştırılmayanlar: Gazebo/Physical provider, frontend, survey_area ve survey katmanları, WebSocket'in tarayıcıdan elle denenmesi, Mac'te broker kopma testi, auth/TLS, kalıcı DB, ekip CI.
+- Git teslimi: Branch `feature/ground-station-backend-transport`; PR #8 (son ek `a178dc9`, `websockets`); origin/develop merge commit `2af755f` (2026-11-01).
+- Handoff ve bağımlılıklar: Gazebo Gateway hazır olunca yalnız `.env` broker adresi değişerek denenecek (Oğuzhan).
+- Açık riskler ve TBD: DB, auth/TLS, 3D/video transport, survey route'u, frontend. macOS büyük/küçük harf çakışması her develop senkronunda engel çıkarabilir; kalıcı çözüm küçük harfli kopyanın repodan kaldırılması.
+- Sonraki adım: PR review/merge; sonra frontend dilimi (`feature/ground-station-frontend-*`).
+
+
 ## 2026-10-26 — GS-PR2-INTEGRATION-017 — PR #2 review ve Ground kod yerleşimi bildirimi
 
 - Kayıt durumu: COMPLETED review/integration; Zeynep'in sonraki uygulama işleri ayrı
@@ -44,3 +93,5 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Handoff ve bağımlılıklar: Yok. Backend/frontend kodunun repodaki yeri için Oğuzhan'dan cevap bekleniyor.
 - Açık riskler ve TBD: Fake survey senaryoları yok; uv.lock commit'lenmesi ekip kuralı olarak teyit edilmedi; macOS büyük/küçük harf çakışan ROVER_COMMUNICATION_INTERFACE_V1.md bilerek commit dışı bırakıldı.
 - Sonraki adım: PR merge olunca native backend (FastAPI + tek RoverTransport) görevini aç.
+
+2026-10-29: Zeynep Çakır, frontend bağlanırken gerçek uvicorn’da /ws adresinin 404 verdiğini buldu (WebSocket kütüphanesi eksikti, TestClient bunu gizliyordu). websockets>=13 bağımlılığı eklendi, uv.lock yenilendi, 23 test geçti. Değişikliği Zeynep yaptı ve test etti.

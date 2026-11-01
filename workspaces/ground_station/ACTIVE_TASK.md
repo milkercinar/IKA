@@ -1,16 +1,17 @@
 # Aktif Görev - Ground Station
 
-Status: DONE
+Status: IN_REVIEW
 
-- Son güncelleme: 2026-10-26
+- Son güncelleme: 2026-11-01
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (AI aracı); Zeynep eksik kısımları inceleyip test ediyor
-- Görev kimliği: GS-FAKE-001
-- Amaç: Standalone Fake Rover v0.1'i (navigate, stop, return_home) README'deki düzene taşıyıp testleriyle develop'a eklemek
-- Ortak bileşen: ros2_ws/src/rover_mock/standalone/ (MQTT sözleşmesi yalnızca okunur, değiştirilmez)
-- Planlanan dosyalar: ros2_ws/src/rover_mock/standalone/{pyproject.toml, src/rover_mock_gateway/, tests/}; workspaces/ground_station/{ACTIVE_TASK,STATUS,WORKLOG}.md; people/zeynep_cakir/AI_WORKLOG.md
-- Sonuç: Zeynep/Zeynep Çakır kaynak PR #2, Oğuzhan/Zeynep Çakır `GS-PR2-INTEGRATION-017` review/çakışma çözümüyle `1a14dc2` commit'inde `origin/develop`a ulaştı ve GitHub'da MERGED. V0.1 yalnız navigate/stop/return_home + 5 outward topic; survey/anomaly/route, backend/UI ve Gazebo parity açık.
-- Son doğrulama: Zeynep'in 2026-10-18 macOS broker-backed testleri tarihsel kişi kaydında; 2026-10-26 Ubuntu uv CPython 3.10.21 locked ortamında 9/9 pytest, uv lock check, iki CLI smoke; feature/develop CI `40368381500`/`40368502295` başarılı. Bu oturumda canlı broker/Mac/Gazebo test edilmedi.
-- Sonraki adım: Zeynep `ground_station/backend/` tek RoverTransport + schema-valid MQTT/FastAPI görevini yeni `feature/ground-station-*` dalında açar; Fake survey senaryoları ayrı acceptance dilimi.
-- Çakışma kontrolü: Diğer ACTIVE_TASK dosyalarında rover_mock sahiplenilmemiş (2026-10-17)
+- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testleri ve bu kaydın taslağını yazdı, bulut kopyasında Fake Rover + backend ile denedi). Zeynep dosyaları kendi Mac'inde tek tek oluşturdu, her dosyanın açıklamasını inceledi, testleri ve tarayıcıdaki uçtan uca denemeleri kendisi çalıştırdı. Görünüm seçimini (Koyu saha, sonra "Saha kontrol") Zeynep yaptı.
+- Görev kimliği: GS-FRONTEND-001
+- Branch: `feature/ground-station-frontend-screen` (develop `ffca552` üzerinden; GS-BACKEND-001 merge'ünden sonra develop `2af755f` alındı)
+- Amaç: `ground_station/frontend/` altında ilk operatör ekranı: 2D yerel harita, rover ve iz, hedef seçme, navigate/stop/return_home, görev listesi, durum/telemetri; yalnız backend'in HTTP/WebSocket arayüzü üzerinden
+- Ortak bileşen: Backend HTTP/WS arayüzü (`ground_station/backend/README.md`) ve MQTT sözleşmesi yalnızca kullanılır, değiştirilmez
+- Planlanan dosyalar: `ground_station/frontend/{package.json, package-lock.json, .gitignore, index.html, tsconfig.json, vite.config.ts, README.md, src/*}`; `workspaces/ground_station/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`; `people/zeynep_cakir/AI_WORKLOG.md`
+- Sonuç: v0.2 ekran (React + TypeScript + Vite, npm). Harita tıklaması yalnız hedef seçer, komut yalnız butonla gider; sonuç `/ws` üzerinden gösterilir; local_map ve WGS84 ayrı; WebSocket kopunca 2 sn'de bir yeniden bağlanır. Survey, WGS84/RTK görünümü ve 3B bu görevde yok.
+- Son doğrulama: 2026-10-29 ve 2026-11-01 macOS Safari, Fake Rover + backend: 10/10 vitest, `npm run build` temiz; navigate completed, hareket sırasında stop -> cancelled, return_home completed, backend kapatılıp açılınca sayfa yenilenmeden yeniden bağlanma.
+- Sonraki adım: PR incelemesi ve develop'a merge; ardından GS-FAKE-002 (sahte rover tarama senaryoları) kayıt ve PR'ı.
+- Çakışma kontrolü: Yalnız `ground_station/frontend/` ve Ground Station kayıtları değişti; backend ve rover_mock'a bu dalda dokunulmadı.

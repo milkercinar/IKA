@@ -1,0 +1,18 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+// The browser only talks to this dev server (5173). Requests to /api and /ws
+// are forwarded to the backend (8000), so the backend needs no CORS setting.
+const BACKEND = "127.0.0.1:8000";
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: "127.0.0.1",
+    port: 5173,
+    proxy: {
+      "/api": `http://${BACKEND}`,
+      "/ws": { target: `ws://${BACKEND}`, ws: true },
+    },
+  },
+});

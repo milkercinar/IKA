@@ -1,0 +1,47 @@
+// The only file that calls the backend over HTTP. Paths start with /api and
+// are forwarded by Vite to the backend (vite.config.ts).
+import type { Mission, Point } from "./types";
+
+export class ApiError extends Error {}
+
+async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const response = await fetch(path, {
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const json = await response.json().catch(() => null);
+  if (!response.ok) {
+    // Backend errors look like {"detail": {"error": "BROKER_DISCONNECTED", ...}}
+    const code = json?.detail?.error ?? `HTTP ${response.status}`;
+    throw new ApiError(code);
+  }
+  return json as T;
+}
+
+export interface CommandAccepted {
+  mission_id: string;
+  message_id: string;
+  topic: string;
+}
+
+export function getMissions(): Promise<Mission[]> {
+  return call("GET", "/api/missions");
+}
+
+export function navigate(target: Point): Promise<CommandAccepted> {
+  return call("POST", "/api/missions/navigate", {
+    coordinate_system: "local_map",
+    target: { x_m: target.x, y_m: target.y, yaw_rad: 0 },
+  });
+}
+
+export function stop(missionId: string): Promise<CommandAccepted> {
+  return call("POST", `/api/missions/${encodeURIComponent(missionId)}/stop`, {
+    reason: "operator_request",
+  });
+}
+
+export function returnHome(): Promise<CommandAccepted> {
+  return call("POST", "/api/missions/return_home", { reason: "operator_request" });
+}
