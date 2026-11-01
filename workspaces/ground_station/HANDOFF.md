@@ -5,6 +5,7 @@
 ### 2026-10-26 - Backend konumu ve Fake v0.1 -> Zeynep
 
 - 2026-10-29 güncellemesi: Backend kısmı `GS-BACKEND-001` ile başladı (FastAPI + tek RoverTransport, Fake Rover ile Mac'te broker-backed doğrulandı, PR bekliyor). Frontend, survey senaryoları ve Fake -> Gazebo geçiş testi hâlâ açık.
+- 2026-11-01 güncellemesi: `GS-BACKEND-001` develop'a birleşti (PR #8, `2af755f`). `GS-FRONTEND-001` ilk ekran v0.2 (`ground_station/frontend/`, React + Vite) Mac'te Fake Rover + backend ile tarayıcıdan doğrulandı, PR bekliyor. Survey senaryoları (`GS-FAKE-002`) kodu ayrı dalda, kayıt/PR bekliyor. Fake -> Gazebo geçiş testi hâlâ açık.
 
 - Status: OPEN_WAITING_ZEYNEP_TASK
 - Gönderen: Oğuzhan/Oğuzhan Elmas PR #2 inceleme ve ortak klasör kararı (`GS-PR2-INTEGRATION-017`)

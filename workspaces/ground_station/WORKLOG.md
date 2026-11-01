@@ -1,5 +1,19 @@
 # Worklog - Ground Station
 
+## 2026-11-01 - GS-FRONTEND-001 Ground Station ilk ekranı v0.2 (React + TypeScript + Vite)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler ve bu kaydın taslağı; önce bulut kopyasında Fake Rover + backend ile denendi). Zeynep dosyaları kendi Mac'inde tek tek oluşturdu, açıklamalarını inceledi, tüm Mac testlerini ve tarayıcı denemelerini kendisi çalıştırdı; görünümü kendisi seçti.
+- Görev: `GS-FRONTEND-001`, branch `feature/ground-station-frontend-screen` (develop `ffca552`; sonra develop `2af755f` alındı)
+- Yapılanlar: `ground_station/frontend/` altında npm projesi (`package.json` + `package-lock.json`, React 19, Vite 8, TypeScript 7, Vitest 5). `vite.config.ts` `/api` ve `/ws` isteklerini 127.0.0.1:8000'e aktarır (backend'e CORS gerekmez). `types.ts` (backend snapshot ve /ws olay şekilleri), `api.ts` (tek HTTP çağıran), `roverState.ts` (olay -> durum, iz; durağan rover ize nokta eklemez), `useRover.ts` (tek WebSocket, 2 sn'de yeniden bağlanma), `geometry.ts` (metre <-> SVG, y ters), `MapView.tsx`, `MissionPanel.tsx`, `StatusPanel.tsx`, `TopBar.tsx`, `App.tsx`, `styles.css` ("Saha kontrol" koyu tema). Commitler: `f3a1403` (ilk ekran), `12ae135` (görünüm, seçili/gönderilen hedef, durağan iz düzeltmesi).
+- Contract etkisi: Yok. Backend HTTP/WS arayüzü ve MQTT registry 1.1.0 / payload 1.0.0 yalnız kullanıldı.
+- Zeynep'in doğrulaması (2026-10-29 ve 2026-11-01, macOS Safari, mosquitto 127.0.0.1:1883, ROVER_ID ika-dev-zeynep, Fake Rover `--home 0,0`, backend): `npm test` -> 10 passed; `npx tsc --noEmit` ve `npm run build` temiz. Tarayıcıda: backend kapatılınca "kopuk", açılınca sayfa yenilenmeden yeniden bağlandı; `rover-mock-send navigate 5 3` haritada iz ve yönle izlendi; haritadan hedef + "Hedefe git" -> running, yolda "Durdur" -> cancelled %57 "Stopped: operator_request", "Eve dön" -> completed; gönderilen hedef görev bitince kayboldu; rover dururken iz kısalmadı; backend açılışında 3 bayat retained mesaj reddedildi (beklenen).
+- Bulunan ve düzeltilen: Gerçek uvicorn'da `/ws` 404 veriyordu (WebSocket kütüphanesi yoktu, TestClient bunu gizliyordu); `websockets>=13` PR #8'e `a178dc9` ile eklendi.
+- Zeynep Çakır bulut doğrulaması: Ubuntu, Node 22, mosquitto + backend + Fake Rover, Chromium (Playwright): 10 vitest, build; navigate/stop/return_home ve backend kopma/yeniden bağlanma.
+- Çalıştırılmayanlar: Chrome/Firefox elle denemesi, telefon ekranı, Gazebo/Physical provider, WGS84/RTK görünümü, survey ekranı, auth/TLS, ekip CI'da npm adımı.
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+- Sonraki adım: PR review/merge; ardından GS-FAKE-002 kayıt ve PR'ı.
+
 ## 2026-10-29 - GS-BACKEND-001 FastAPI backend v0.1 (tek RoverTransport)
 
 - İnsan sorumlu: Zeynep Çakır
@@ -10,7 +24,7 @@
 - Zeynep'in doğrulaması (2026-10-28/29, macOS, Python 3.10.22 uv, mosquitto 127.0.0.1:1883, ROVER_ID ika-dev-zeynep): `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked pytest -q` -> 23 passed (broker-backed test dahil). Fake Rover (`rover-mock --home 0,0`) + `gs-backend` + `/docs`: navigate (3,2) mission `4364283a-…` completed %100 "Target reached"; WGS84 navigate -> 409 `WGS84_DISABLED`; navigate (100,0) mission `dc40f5d3-…` + stop -> cancelled %10.7 "Stopped: operator_request"; görev bitince gelen stop Fake Rover'da "no active mission" olarak yok sayıldı; açılışta bayat retained mission_status `stale_retained` ile reddedildi.
 - Zeynep Çakır bulut doğrulaması: Ubuntu, CPython 3.10.20, mosquitto: 23/23 pytest; broker durdurulunca health `broker_connected:false` ve komut 503, broker geri gelince otomatik yeniden bağlanma.
 - Çalıştırılmayanlar: Gazebo/Physical provider, frontend, survey_area/survey katmanları, WebSocket'in tarayıcıdan elle denenmesi (yalnız otomatik test), Mac'te broker kopma/yeniden bağlanma, auth/TLS, kalıcı veritabanı.
-- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+- Sonuç: PR #8 ile develop'a birleşti (2026-11-01), merge commit `2af755f`; son ek `a178dc9` (`websockets`).
 - Sonraki adım: PR review/merge; ardından frontend ve survey Fake senaryoları ayrı görevler.
 
 
