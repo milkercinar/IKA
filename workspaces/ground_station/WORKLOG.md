@@ -1,5 +1,20 @@
 # Worklog - Ground Station
 
+## 2026-10-29 - GS-BACKEND-001 FastAPI backend v0.1 (tek RoverTransport)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler ve bu kaydın taslağı; önce bulut kopyasında denendi). Zeynep dosyaları kendi Mac'inde tek tek oluşturdu, açıklamalarını inceledi, tüm Mac testlerini ve uçtan uca denemeleri kendisi çalıştırdı.
+- Görev: `GS-BACKEND-001`, branch `feature/ground-station-backend-transport` (develop `83b56a7`)
+- Yapılanlar: `ground_station/backend/` altında kendi `pyproject.toml` + `uv.lock` ile Python 3.10 uygulaması. `config.py` (.env -> ROVER_ID/MQTT_HOST/MQTT_PORT; provider anahtarı yok), `contract.py` (registry + şema validatorları, komut envelope'u), `state.py` (JSON/şema/rover_id/dedupe/bayat-retained kuralları, local_map ve wgs84 pose ayrı, bellek içi görev geçmişi), `transport.py` (tek paho-mqtt client, 8 inbound abonelik, reconnect sonrası yeniden abonelik, komut retain=false, broker yoksa BrokerUnavailable), `main.py` (HTTP + `/ws`). HTTP/WS arayüzü `ground_station/backend/README.md` içinde kayıtlı.
+- Contract etkisi: MQTT registry 1.1.0 / payload 1.0.0 değişmedi; yeni topic/alan yok. HTTP route adları bu görevin önerisidir.
+- Zeynep'in doğrulaması (2026-10-28/29, macOS, Python 3.10.22 uv, mosquitto 127.0.0.1:1883, ROVER_ID ika-dev-zeynep): `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked pytest -q` -> 23 passed (broker-backed test dahil). Fake Rover (`rover-mock --home 0,0`) + `gs-backend` + `/docs`: navigate (3,2) mission `4364283a-…` completed %100 "Target reached"; WGS84 navigate -> 409 `WGS84_DISABLED`; navigate (100,0) mission `dc40f5d3-…` + stop -> cancelled %10.7 "Stopped: operator_request"; görev bitince gelen stop Fake Rover'da "no active mission" olarak yok sayıldı; açılışta bayat retained mission_status `stale_retained` ile reddedildi.
+- Zeynep Çakır bulut doğrulaması: Ubuntu, CPython 3.10.20, mosquitto: 23/23 pytest; broker durdurulunca health `broker_connected:false` ve komut 503, broker geri gelince otomatik yeniden bağlanma.
+- Çalıştırılmayanlar: Gazebo/Physical provider, frontend, survey_area/survey katmanları, WebSocket'in tarayıcıdan elle denenmesi (yalnız otomatik test), Mac'te broker kopma/yeniden bağlanma, auth/TLS, kalıcı veritabanı.
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+- Sonraki adım: PR review/merge; ardından frontend ve survey Fake senaryoları ayrı görevler.
+
+
+
 ## 2026-10-26 - PR #2 incelemesi, v0.1 entegrasyon ve ürün klasörü kararı
 
 - İnsan sorumlu: Oğuzhan Elmas (review/entegrasyon koordinasyonu); teknik ürün alanı sahibi Zeynep Çakır

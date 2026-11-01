@@ -4,6 +4,8 @@
 
 ### 2026-10-26 - Backend konumu ve Fake v0.1 -> Zeynep
 
+- 2026-10-29 güncellemesi: Backend kısmı `GS-BACKEND-001` ile başladı (FastAPI + tek RoverTransport, Fake Rover ile Mac'te broker-backed doğrulandı, PR bekliyor). Frontend, survey senaryoları ve Fake -> Gazebo geçiş testi hâlâ açık.
+
 - Status: OPEN_WAITING_ZEYNEP_TASK
 - Gönderen: Oğuzhan/Oğuzhan Elmas PR #2 inceleme ve ortak klasör kararı (`GS-PR2-INTEGRATION-017`)
 - Beklenen alıcı: Zeynep Çakır ve sonraki AI sohbeti
