@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { applyEvent, emptyView, TRAIL_LENGTH } from "./roverState";
+import type { Envelope, Snapshot, WsEvent } from "./types";
+
+const NOW = "2026-10-29T12:00:00.000Z";
+
+function snapshot(): Snapshot {
+  return {
+    rover_id: "ika-dev-test",
+    contract_version: "1.1.0",
+    broker_connected: true,
+    generated_at: NOW,
+    pose: { local_map: null, wgs84: null },
+    topics: {},
+    rejected: {},
+  };
+}
+
+function envelope(data: Record<string, unknown>): Envelope {
+  return { schema_version: "1.0.0", message_id: crypto.randomUUID(), rover_id: "ika-dev-test", timestamp: NOW, data };
+}
+
+function localPose(x: number, y: number): WsEvent {
+  return {
+    type: "rover_message",
+    topic: "telemetry_pose",
+    message: envelope({
+      coordinate_system: "local_map", frame_id: "map",
+      pose: { x_m: x, y_m: y, z_m: 0, yaw_rad: 0 }, linear_speed_mps: 0.5,
+    }),
+  };
+}
+
+const start = applyEvent(emptyView, { type: "snapshot", snapshot: snapshot() }, NOW);
+
+describe("applyEvent", () => {
+  it("ignores live messages before the first snapshot", () => {
+    expect(applyEvent(emptyView, localPose(1, 1), NOW)).toBe(emptyView);
+  });
+  it("stores a local_map pose and extends the trail", () => {
+    const v = applyEvent(start, localPose(1, 2), NOW);
+    expect(v.snapshot?.pose.local_map?.message.data.pose.x_m).toBe(1);
+    expect(v.trail).toEqual([{ x: 1, y: 2 }]);
+  });
+  it("keeps a WGS84 pose separate and out of the local trail", () => {
+    const wgs: WsEvent = {
+      type: "rover_message",
+      topic: "telemetry_pose",
+      message: envelope({ coordinate_system: "wgs84", pose: { latitude_deg: 41, longitude_deg: 29 }, linear_speed_mps: 0 }),
+    };
+    const v = applyEvent(start, wgs, NOW);
+    expect(v.snapshot?.pose.wgs84).not.toBeNull();
+    expect(v.snapshot?.pose.local_map).toBeNull();
+    expect(v.trail).toEqual([]);
+  });
+  it("updates broker status", () => {
+    const v = applyEvent(start, { type: "broker", connected: false }, NOW);
+    expect(v.snapshot?.broker_connected).toBe(false);
+  });
+  it("does not grow the trail while the rover stands still", () => {
+    let v = applyEvent(start, localPose(1, 2), NOW);
+    v = applyEvent(v, localPose(1.01, 2), NOW);
+    expect(v.trail).toHaveLength(1);
+    expect(v.snapshot?.pose.local_map?.message.data.pose.x_m).toBe(1.01); // pose still updates
+  });
+  it("limits the trail length", () => {
+    let v = start;
+    for (let i = 0; i < TRAIL_LENGTH + 10; i++) v = applyEvent(v, localPose(i, 0), NOW);
+    expect(v.trail).toHaveLength(TRAIL_LENGTH);
+    expect(v.trail[0].x).toBe(10);
+  });
+});
