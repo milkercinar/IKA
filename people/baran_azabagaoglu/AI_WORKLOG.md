@@ -48,7 +48,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
   - `python ai/datasets/tools/build_ground_anomaly_dataset.py` (exit 0; 22 senaryo, 235.163 kayıt, 82 hedef).
   - `python ai/datasets/tools/validate_ground_dataset.py ai/datasets/ground_anomaly_dataset_v0.1` (exit 0; tüm split disjointness, checksums ve invariant kontrolleri PASS).
 - Çalıştırılmayanlar: Canlı Gazebo sensör entegrasyonu, Jetson testi, ROS 2 node testi (B4 aşamasında).
-- Git teslimi: `feature/ai-ground-anomaly-dataset`; yerel dalda (`LOCAL_ONLY_NOT_SHARED`).
+- Git teslimi: `feature/ai-ground-anomaly-dataset`; commit `9747bd1` `origin/feature/ai-ground-anomaly-dataset` üzerine push edildi. PR bağlantısı: https://github.com/oguzhanelmas0/IKA/pull/new/feature/ai-ground-anomaly-dataset
 - Handoff ve bağımlılıklar: Oğuzhan Elmas (R3 Gazebo sentetik dedektör modeliyle parametre uyumu sağlandı; B2/B3 baseline sonrası B4 node'u için hazır).
 - Açık riskler ve TBD: Gerçek dedektör fiziksel sensör modeli TBD; şu anki hat simülasyon ve sentetik parite üzerinedir.
 - Sonraki adım: B2/B3 — Offline deterministik filtreleme ve uzamsal-zamansal kümeleme algoritması baseline'ı (`EXP_GROUND_001`).
