@@ -23,11 +23,17 @@ Status: ACTIVE
 
 ## Hat B — Baran Azabağaoğlu (zemin anomalisi)
 
-Status: IDLE
+Status: ACTIVE
 
-- Son güncelleme: 2026-10-21
-- Görev sahibi: None (Baran'ın iş bölümü onayı bekleniyor; `HANDOFF.md`)
-- Çalışan AI/kişi: None
-- Görev kimliği: None (önerilen ilk görev: B1 `ground_anomaly_dataset_v0.1` spesifikasyonu)
-- Planlanan dosyalar: None
-- Sonraki adım: Baran iş bölümünü onaylar ve `feature/ai-ground-anomaly-*` branch'inde B1'i açar.
+- Son güncelleme: 2026-11-02
+- Görev sahibi: Baran Azabağaoğlu
+- Çalışan AI/kişi: ekip, Baran'ın talebi ve onayıyla
+- Görev kimliği: AI-GROUND-001 (MVP B1)
+- Branch: `feature/ai-ground-anomaly-dataset`
+- Amaç: `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, validatör ve seed'li offline fixture üreteci ve metrik çerçevesi.
+- Ortak bileşen: Yok (bu görev yalnız zemin anomalisi veri kümesi ve doğrulama araçlarını kapsar).
+- Planlanan dosyalar: `ai/datasets/ground_anomaly_dataset_v0.1/*`, `ai/datasets/tools/build_ground_anomaly_dataset.py`, `ai/datasets/tools/validate_ground_dataset.py`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,HANDOFF}.md`, `people/baran_azabagaoglu/AI_WORKLOG.md`.
+- Mevcut kontrol noktası: B1 başlatıldı, spesifikasyon ve veri yapısı oluşturuluyor.
+- Son doğrulama: Ön kontroller ve dal ayrımı tamamlandı.
+- Sonraki adım: Spesifikasyon, validatör ve veri üreticisi scriptlerinin yazılması, testlerin koşturulması.
+- Çakışma kontrolü: Diğer aktif görevlerle çakışan dosya bulunmamaktadır.

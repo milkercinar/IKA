@@ -1,0 +1,20 @@
+schema_version: "1.0"
+dataset_version: "ground_anomaly_dataset_v0.1"
+seed: 20261102
+created_utc: "2026-11-02T16:10:15.072271+00:00"
+total_scenarios: 22
+total_observations: 235163
+total_targets: 82
+splits:
+  train:
+    scenarios: 12
+    observations: 82229
+    targets: 38
+  val:
+    scenarios: 4
+    observations: 42531
+    targets: 16
+  test:
+    scenarios: 6
+    observations: 110403
+    targets: 28
