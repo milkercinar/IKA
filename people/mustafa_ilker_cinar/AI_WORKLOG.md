@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 21:50 +03 — AI-SIMLIVE-001 — Gazebo canlı test ve en yeni kare politikası (MVP I5 ilk dilim)
+
+- Kayıt durumu: COMPLETED (I5 ilk dilim; `develop` teslimi PR ile)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker PR #12/#14'ü merge etti ve "devam edelim" dedi; kod, ölçümler ve kayıtlar Mustafa İlker Çınar. PR #12'nin GitHub'da eski commit'te takılı kalması Mustafa İlker Çınar tarafından feature branch'e `develop` merge edilip push'lanarak çözüldü (`1bcbf9e`).
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: I5'in ilk kabul kriteri: Gazebo ön kamerası -> `/perception/detections`; I4'te görülen kuyruk sorunu için bayat kare politikası. `dataset_v0.2` bu görevin dışında (sonraki görev). Simülasyon paketleri değiştirilmedi.
+- Başlangıç durumu: `origin/develop` `329fd6a` (I3 #12 `3160473`, I4 #14 `329fd6a` entegre); oturum ortasında `26ba4de` (ROS contract 1.4.0, Oğuzhan R6) branch'e merge edildi; kamera/detections girdileri değişmedi.
+- Ayrıntılı yapılanlar: (1) `rover_perception/latest_frame.py`: tek yuvalı tampon; callback yalnız en yeni kareyi saklar, worker thread çıkarım yapar, işlenmeden üzerine yazılan kare sayılır. (2) Periyodik log: işlenen, düşen bayat kare, ortalama işlem süresi ve görüntü yaşı. (3) Kapanış hataları: Ctrl+C node'a iki kez ulaşıyor (süreç grubu + launch iletimi) ve I4 node'u `destroy_node` içinde `KeyboardInterrupt` ile ölüyordu; temizlikte ikinci SIGINT yok sayılıyor. İlk sürümdeki worker'ın kapanışta boşta dönmesi (join 5 s) ve bağlam kapandıktan sonra uçuştaki publish hatası düzeltildi. (4) Sim imajı `ika-dev-sim` (`50cc5dcf9667`) build edildi; `rover_bringup sim.launch.py headless:=true` GPU render ile çalıştı (RTF 0.93). (5) `EXP_AI_005` kaydı: canlı Gazebo + 15 Hz replay I4/I5 karşılaştırması.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_perception/{CMakeLists.txt,README.md,rover_perception/latest_frame.py,scripts/detection_node.py,test/test_latest_frame.py}`, `ai/experiments/EXP_AI_005/{README.md,metrics_gazebo_live.json,metrics_replay_15hz.json}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/experiments/EXP_AI_005/gazebo_live/` (summary + 6 örnek kare).
+- Kararlar ve contract etkisi: none. Topic/tip/frame/QoS aynı; en yeni kare politikası node içi davranış.
+- Doğrulama: `ika-dev-ai`: `colcon build` + `colcon test` 10 test / 0 hata / 0 atlanan. Gazebo 60 s (`use_sim_time:=true`): `ros2 topic info -v` tek yayıncı `perception_detector`, RELIABLE/VOLATILE/KEEP_LAST 10; `model_version`/`dataset_version` okunuyor; 427 tespit mesajı (7.1 Hz), frame `camera_front_optical_frame`, işlem 132.9 ms, 85/586 kare düştü, görüntü yaşı 170/224 ms (ort./p95, sim saati), 0 tespit. SIGINT süreç grubuna: "finished cleanly", 334 ms. 15 Hz replay (sim kapalı, I4/I5 dönüşümlü ×2): yaş 407/416 -> 136/137 ms; çıkış 11.1/10.5 -> 10.0/9.8 Hz. `validate_person_history.py` ve `validate_repository.py` PR kanıtında.
+- Çalıştırılmayanlar: hedef sınıflı nesne içeren sim sahnesi (recall), rover sürüşü sırasında test, Gateway, GPU/TensorRT çıkarım, Jetson, fiziksel kamera.
+- Git teslimi: Branch `feature/ai-i5-gazebo-live`; kod commit `0a8a678` + kayıt commit'i; `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar. Önceki görevlerin entegrasyonu doğrulandı: I3 PR #12 `3160473`, I4 PR #14 `329fd6a` (önceki kayıtlardaki LOCAL_ONLY_NOT_SHARED notları bununla kapanır; 16:39 kaydındaki "önce #11" merge sırası uygulanmadı, #11 Baran'ın #13 düzeltmelerini beklediği için #12/#14 önce girdi).
+- Handoff ve bağımlılıklar: Yeni handoff yok. Açık olanlar sürüyor (Gateway sürüm meta verisi, imaj setuptools; Baran PR #11/#13).
+- Açık riskler ve TBD: Kanonik sahne hedef sınıf içermiyor, tespit kalitesi simde ölçülmedi; CPU çıkarım Gazebo ile CPU paylaşınca ~133 ms; score_threshold ölçülmüş çalışma noktası değil.
+- Sonraki adım: I5 ikinci dilim `dataset_v0.2` (sentetik/sim görüntü, sim-to-real sınırı).
+
 ## 2026-11-04 17:05 +03 — AI-DETNODE-001 — `/perception/detections` ROS 2 node (MVP I4)
 
 - Kayıt durumu: COMPLETED (I4; `develop` teslimi PR ile, #12'den sonra)

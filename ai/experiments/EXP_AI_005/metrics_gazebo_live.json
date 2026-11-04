@@ -1,0 +1,37 @@
+{
+  "duration_s": 60.0,
+  "image_msgs": 483,
+  "image_rate_hz_wall": 8.05,
+  "detection_msgs": 427,
+  "detection_rate_hz_wall": 7.12,
+  "frame_id": "camera_front_optical_frame",
+  "image_age_ms_sim_clock": {
+    "mean": 170.1,
+    "p50": 164.0,
+    "p95": 224.0,
+    "max": 268.0
+  },
+  "frames_with_detections": 0,
+  "class_counts": {},
+  "samples_saved": 6,
+  "experiment": "EXP_AI_005",
+  "date": "2026-11-04",
+  "mode": "gazebo",
+  "code_commit": "0a8a678",
+  "node": "perception_detector (rover_perception/scripts/detection_node.py), use_sim_time true",
+  "sim": {
+    "launch": "ros2 launch rover_bringup sim.launch.py headless:=true",
+    "develop_base": "26ba4de",
+    "rtf_idle_detector_stopped": 0.93,
+    "camera_topic_rate_hz_wall_ros2_topic_hz": [
+      12.96,
+      11.44
+    ]
+  },
+  "node_log_last": "500 processed, 85/586 stale frames dropped, mean processing 132.9 ms, mean image age 166.9 ms",
+  "shutdown": {
+    "sigint_to_process_group": "process has finished cleanly",
+    "launch_exit_ms": 334
+  },
+  "notes": "Rates are wall-clock at the probe; the probe also deserialises 1280x720 images on the same CPU. Image age uses the sim clock. The canonical world contains no person/car/truck/backpack, so every detection would be a false positive."
+}
