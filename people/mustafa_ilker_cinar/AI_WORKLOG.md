@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 17:05 +03 — AI-DETNODE-001 — `/perception/detections` ROS 2 node (MVP I4)
+
+- Kayıt durumu: COMPLETED (I4; `develop` teslimi PR ile, #12'den sonra)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "mimari boşluk için önerini uygula" ve "devam et" dedi; tasarım, kod, testler ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: MVP I4: ön kamera görüntüsünden contract'a uygun `/perception/detections` yayınlayan node; sürüm meta verisi için önerilen yolun node tarafını uygulamak. Gateway değişikliği yok (Oğuzhan'ın alanı).
+- Başlangıç durumu: Branch PR #12 (`feature/ai-i3-onnx`, `6318d65`) üzerine `feature/ai-i4-detections-node`; `rover_perception` yalnız iskeletti.
+- Ayrıntılı yapılanlar: (1) Ortak `rover_perception/rfdetr_onnx.py` (ön/son işlem + onnxruntime sarmalayıcı); `ai/eval/eval_rfdetr_onnx.py` bu modüle geçirildi, EXP_AI_004 tespitleri byte-identical (sha256 `06a6bb3a…`). (2) `scripts/detection_node.py`: topic/frame/QoS kurulu `compatibility` kopyalarından çalışma anında; `classes.yaml` sınıf eşlemesi; skor ≥ 0.5 (yazılım başlangıç değeri), en çok 100 tespit; header görüntüden; salt-okunur `model_version`, `dataset_version`, `model_sha256`; beklenen model sha256 uyuşmazlığında başlamaz; MQTT yok, motor komutu yok. (3) Launch, config, CMake (modül script yanına kuruluyor; setuptools'suz), package.xml. (4) Testler: 3 birim + 1 süreç-içi ROS testi (gerçek ONNX + dataset görseli; veri yoksa gerekçeli atlama). (5) İmaj bulgusu: torch'un getirdiği setuptools 84 ile Jammy packaging 21.3 `ament_python_install_package` build'ini kırıyor; 79.0.1 ve 59.6.0 geçici container'da denendi; ekip imajı değiştirilmedi, HANDOFF açıldı. (6) Gateway sürüm meta verisi için Oğuzhan'a HANDOFF. (7) Yan gözlem: Docker Hub taban imaj yine yeni digest (`d9bcf2e6…`), digest sabitleme önerisini destekliyor.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_perception/{CMakeLists.txt,package.xml,README.md,rover_perception/__init__.py,rover_perception/rfdetr_onnx.py,scripts/detection_node.py,launch/detections.launch.py,config/detection_node.yaml,test/test_rfdetr_onnx.py,test/test_detection_node.py}`, `ai/eval/eval_rfdetr_onnx.py`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,HANDOFF,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: Topic/tip/frame/QoS değişmedi. Sürüm meta verisi için salt-okunur ROS parametresi önerisi (yeni topic/mesaj yok); Gateway tarafı ve ADR ihtiyacı Oğuzhan'ın kararı.
+- Doğrulama: `ika-dev-ai` Humble: `colcon build` + `colcon test` 6 test / 0 hata / 0 atlanan. `ros2 launch rover_perception detections.launch.py` + 1280x720 replay @15 Hz (358 kare): `ros2 topic info -v` tek yayıncı `perception_detector`, RELIABLE/VOLATILE/KEEP_LAST 10; `ros2 param get` sürüm parametreleri doğru; örnek mesaj `person` 0.92, frame `camera_front_optical_frame`; çıkış ~8.6 Hz, işlem 84–96 ms/kare (CPU ORT). Repository validator'ları geçti (PR kanıtında).
+- Çalıştırılmayanlar: Gazebo canlı kamera (I5), Gateway entegrasyonu, GPU/TensorRT, Jetson, bayat kare atlama.
+- Git teslimi: Branch `feature/ai-i4-detections-node` (PR #12 üzerine); `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR'lar merge edilene kadar.
+- Handoff ve bağımlılıklar: Oğuzhan -> Gateway sürüm meta verisi yolu; Oğuzhan/Baran -> imaj setuptools sorunu.
+- Açık riskler ve TBD: CPU'da 15 Hz'e yetişmiyor (kareler kuyrukta bekleyebilir); score_threshold ölçülmüş bir çalışma noktası değil; imajdaki setuptools/packaging çatışması.
+- Sonraki adım: I5: Gazebo (Oğuzhan R3) kamerasıyla canlı test ve bayat kare politikası.
+
 ## 2026-11-04 16:39 +03 — AI-PLAN-002 — MVP plan revizyonu (renklendirme) ve PR #11 review taslağı
 
 - Kayıt durumu: COMPLETED

@@ -6,8 +6,8 @@ Son güncelleme: 2026-11-04
 - Genel durum: READY_FOR_FIRST_IMPLEMENTATION (İlker laptop AI container ortamı doğrulandı)
 - Güncel aşama: SIMULATION/DATA-ONLY. Exact camera input, detection output, QoS/frame, Gateway ownership and laptop-vs-Jetson boundary documented; no camera, Jetson or other project hardware is selected, ordered, received or available.
 - Tamamlanan: Role onboarding, `CONTRACT_USAGE.md`, detection JSON Schema/example and mandatory model/dataset metadata rules. AI-ENV-001: `Dockerfile.ai` pinned (`numpy<2`, torch 2.14.1+cu130, torchvision 0.29.1, onnx/onnxruntime 1.23.2) and verified on İlker's GPU laptop; integrated into `origin/develop` via PR #1 (`7a9beeb`). AI-DATASET-001: görsel `dataset_v0.1` (COCO 2017; `person/car/truck/backpack`; 8000/1000/1994) PR #4 ile `3357ad8`.
-- Devam eden: İlker hattı `AI-ONNX-001` (I3): RF-DETR-N ONNX export; onnxruntime CPU test AP 0.4044 = PyTorch, güvenli tespitler birebir; CPU 77–90 ms, PyTorch GPU 17.4 ms (aynı ortam). I2 sonucu: zero-shot RF-DETR-N AP 0.404 mevcut görsel model (`EXP_AI_003` fine-tune 0.391).
-- Sıradaki: İlker: I4 `/perception/detections` ROS 2 node (ONNX + Gazebo kamera); ardından core RGB–LiDAR renklendirme.
+- Devam eden: İlker hattı `AI-DETNODE-001` (I4): `/perception/detections` node (ONNX RF-DETR-N, registry'den topic/QoS, salt-okunur `model_version`/`dataset_version`) build/test ve launch+replay ile doğrulandı; CPU ORT ~8.6 Hz @ 15 Hz giriş. I3 `EXP_AI_004`: ONNX AP 0.4044 = PyTorch.
+- Sıradaki: İlker: I5 Gazebo kamera canlı testi + `dataset_v0.2`; ardından I6 RGB–LiDAR renklendirme.
 - Engeller: Camera/Jetson/ground-detector exact models, visual/anomaly label policy, physical signal behavior and actual JetPack stack TBD. Current AI work uses public/synthetic/Gazebo/replay/inert data plus laptop tooling.
 - Son doğrulama: 2026-10-09 `ika-dev-ai` container (Jammy/Humble, Python 3.10) on host Ubuntu 24.04.4 + driver 595.99.02 / RTX 3050 Ti 4 GB: torch CUDA available, CUDA matmul, cv2 4.5.4, cv_bridge, vision_msgs, onnx/onnxruntime (CPU provider) passed. No model, camera, Jetson or Gazebo test run.
 
