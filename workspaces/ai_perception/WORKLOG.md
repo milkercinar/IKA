@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-04 - AI-ONNX-001 RF-DETR-N ONNX ve `EXP_AI_004` (MVP I3)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-ONNX-001`, branch `feature/ai-i3-onnx`
+- Yapılanlar: RF-DETR-N ONNX export (opset 17, FP32); `rfdetr`siz ön/son işlemli onnxruntime değerlendiricisi; PyTorch eşdeğerlik kontrolü; aynı ortamda zamanlama. Ekip imajı değişmedi (`exp_ai_004` kilitli ortam).
+- Doğrulama (actually run): ONNX AP 0.4044 = PyTorch; 1037 güvenli tespit birebir (min IoU 0.9997); PyTorch GPU 17.4 ms, ORT CPU 77–90 ms; repository validator'ları.
+- Çalıştırılmayan: ONNX GPU/TensorRT, FP16/INT8, Jetson, ROS node, Gazebo.
+- Sonuç: DONE (I3).
+- Sonraki adım: I4 `/perception/detections` node.
+- Handoff: None.
+
 ## 2026-10-26 - AI-BASELINE-001 `EXP_AI_003` fine-tune; I2 DONE
 
 - İnsan sorumlu: Mustafa İlker Çınar
