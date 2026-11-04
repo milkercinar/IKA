@@ -29,4 +29,4 @@ dışına çıkılmamalıdır.
 - Fiziksel başlık sayısı ve tarama genişliği: TBD; öncelik evidence-passing tek başlık.
 - Montaj yüksekliği/geometrisi: TBD; simülasyonda `ground_detector_link` placeholder.
 - 3D SLAM implementation: TBD; 3D output core.
-- Normalized reading/anomaly/survey event formatı: ROS 1.2 ve MQTT registry 1.1 içinde frozen.
+- Normalized reading/anomaly/survey event formatı: ROS 1.2'de eklendi, güncel ROS 1.3.0 ve MQTT registry 1.1.0 içinde değişmeden frozen.

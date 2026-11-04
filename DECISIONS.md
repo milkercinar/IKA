@@ -342,7 +342,7 @@ Consequences:
 
 ## 2026-10-07 - TF Ownership and Core 2D Navigation Map
 
-Status: Accepted
+Status: Accepted; mapping portion (2D-only core, optional `/mapping/points`) superseded by 2026-10-16 "Mine-Aware Area Survey and Core 3D Mapping". TF ownership rules remain in force.
 
 Context:
 - `map -> odom` için SLAM ve GNSS-global filters aynı anda publisher olabilir; TF edge başına tek publisher gerekir.

@@ -47,4 +47,4 @@ Zemin taramasında `suspected_hazard` yalnız şüpheli bulgudur; `scanned_no_in
 - [TURAN Ground Gereksinimleri](../07_ground_station/TURAN_GROUND_REQUIREMENTS.md): ekranlar, görev komut matrisi, video/harita aktarımı.
 - [Simülasyon doğrulama planı](../11_testing/TURAN_PRODUCT_VALIDATION.md): görseldeki hedeflerin hangi deneyle kanıtlanacağı.
 
-Ürün hedefi belirlenmiş olsa da kameraların sayısı/lensleri, Airy montajının üretici uyumu ve kör alanı, UM982/RTK düzeltme bağlantısı, STM32 modeli/protokolü, modül konektörü/CAN profili, güç değerleri, video kodeği, çevrimdışı harita ve 3B veri biçimi hâlâ TBD veya adaydır.
+Ürün hedefi belirlenmiş olsa da kameraların sayısı/lensleri, Airy montajının üretici uyumu ve kör alanı, UM982/RTK düzeltme bağlantısı, düşük seviye MCU rolü (mevcut ESP32 sınıfı stok mu, doğrulanmamış STM32 ipucu mu; [inventory](../03_hardware/inventory.md)) ve protokolü, modül konektörü/CAN profili, güç değerleri, video kodeği, çevrimdışı harita ve 3B veri biçimi hâlâ TBD veya adaydır.

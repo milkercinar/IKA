@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 — TURAN-MVP-ROUTE-025 — MVP rotasının TURAN'a göre güncellenmesi ve kayıt tutarlılığı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner/coordinator; plan değişikliğini "MVP rotamı güncelleyebilirsin" talimatıyla onayladı.
+- İstek ve kapsam: Önce depoyu salt okunur inceleyip kanıta dayalı analiz vermek (mimari, tamamlananlar, MVP sırası, ekip kesişimleri, contract'lar, TBD'ler, tutarsızlıklar); ardından MVP rotasını yeni TURAN eklemelerine göre güncellemek ve sıradaki işe devam etmek.
+- Başlangıç durumu: Temiz `develop` = `origin/develop` `97ff273`; `check_dev_setup.sh` 0 hata, `sync_develop.sh` güncel. MVP planı TURAN öncesiydi ve üst kısmı hâlâ "R2 başlangıç işi" diyordu; birçok kayıt R2/R3, ROS 1.2 veya "SLAM Toolbox baseline tamam" gibi eski ifadeler taşıyordu.
+- Ayrıntılı yapılanlar: (1) Salt okunur analiz: kök belgeler, TURAN mimari/sensör/modül/Ground/doğrulama belgeleri, donanım/BOM/CAD, Interface v1/TF/compatibility/şemalar, sim/test belgeleri, rol/kişi/workspace kayıtları, ROS paket ve Ground README'leri ile kod incelendi; 15 tutarsızlık listelendi. (2) MVP planı: R sırası korundu; R6'ya TURAN notu ve "Airy öne yatay aday geometrisine uyarlanabilirlik + `/localization/pose` üreticisi" kabul kriteri; T1-T5 TURAN hattı (Airy aday FoV fixture, modül durum/profil sözleşmesi, genişletilmiş görev komutları, GNSS heading/RTK/georeference, 3B parça aktarımı) R12 sonrası, ADR-gated; H1'e Airy/UM982 `candidate` kaydı ve ESP32/STM32 MCU rolü; K2 Git kanıtıyla güncellendi (K izinde K1 zaten IN_PROGRESS olduğu için K2 TODO kaldı). (3) Kendi/ortak kayıt düzeltmeleri (18 tam metin değişikliği).
+- Değiştirilen/oluşturulan dosyalar: `people/oguzhan_elmas/{MVP_PLAN,PROFILE,AI_WORKLOG}.md`; `workspaces/rover_core/{STATUS,HANDOFF}.md`; `workspaces/_shared/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`; `workspaces/mechanical/HANDOFF.md` (Rover Core'un gönderdiği handoff durum satırı); `docs/03_hardware/CURRENT_HARDWARE_STATE.md` (rol satırı); `DECISIONS.md` (2026-10-07 TF ADR kısmi supersede notu); `PROJECT_STATUS.md`; `docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md` (MCU ifadesi); `docs/09_modules/ground_scan.md`; `ros2_ws/src/rover_bringup/README.md`.
+- Kararlar ve contract etkisi: Plan değişikliği Oğuzhan onaylı; yeni ADR yok. ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0, frame/topic/schema ve fiziksel durum değişmedi. İlker ve Zeynep'in kendi workspace kayıtlarına dokunulmadı; düzeltme ihtiyacı `_shared/HANDOFF.md`'de.
+- Doğrulama: Analiz öncesi ve teslim öncesi altı repo validatörü (`validate_examples`, `validate_hardware_state`, `validate_person_history`, `validate_repository`, `validate_ros_contract`, `validate_team_workflow`) ve `git diff --check`; `show_person_history.py oguzhan` Current MVP R6 gösteriyor.
+- Çalıştırılmayanlar: ROS/Gazebo/colcon testleri ve uygulama testleri; görev yalnız doküman/plan.
+- Git teslimi: `feature/shared-turan-mvp-route`; commit, CI ve `origin/develop` fast-forward bu oturumda yapılır, integrated commit `_shared/ACTIVE_TASK.md` ve Git geçmişindedir.
+- Handoff ve bağımlılıklar: İlker (AI kayıtlarını kapat), Zeynep (GS-FAKE-002 kapanışı, FAKE_ROVER_ARCHITECTURE checkpoint, keep-out/unreachable semantiği), Baran (iş bölümü onayı), Nisa ve Ahmet/Sümeyye (TURAN girdileri) `_shared/HANDOFF.md`'de.
+- Açık riskler ve TBD: Zeynep'in kısmi bitiş teyidi ve Docker imaj digest sabitleme kararı Oğuzhan'da bekliyor; Baran onayı R14'ü, Nisa/Ahmet görev yokluğu H1/T hattını riske atıyor. Elle sim kontrol listesinin rampa/dedektör sonuçları kayıtlı değil.
+- Sonraki adım: MVP R6'yı `feature/autonomy-r6-mapping` ile açıp 3B mapper/scan projeksiyonu/2.5D seçimi için sim imajında kanıt topla ve ADR seçeneklerini Oğuzhan'a sun.
+
+
 ## 2026-11-04 — TURAN-MODULAR-DOCS-024-CLOSE — Dokümanların develop'a teslimi
 
 - Kayıt durumu: COMPLETED_SHARED_ON_ORIGIN_DEVELOP

@@ -1,5 +1,17 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-04 — TURAN MVP rotası ve eski kayıtlar -> rol sahipleri (TURAN-MVP-ROUTE-025)
+
+- Durum: OPEN
+- Koordinatör: Oğuzhan Elmas
+- Oğuzhan'ın planı: R sırası aynı; TURAN dilimleri T1-T5 (Airy aday FoV, modül durumu, görev komutları, GNSS heading/RTK, 3B parça aktarımı) R12 sonrası, ADR-gated. Ayrıntı `people/oguzhan_elmas/MVP_PLAN.md`.
+- İlker: `workspaces/ai_perception/{ACTIVE_TASK,STATUS}.md` eski (I2 PR #7 `d0a6ca0` 2026-10-26'da merge oldu; Jetson 2026-10-25'ten beri `reported_present_unverified`). Kendi kaydında kapatması istenir.
+- Zeynep: `GS-FAKE-002` ACTIVE_TASK/STATUS/HANDOFF hâlâ `IN_REVIEW` (PR #10 `c998a41` merge oldu); `docs/07_ground_station/FAKE_ROVER_ARCHITECTURE.md` checkpoint'i v0.1'de kaldı. `repeated_anomaly` keep-out alanının `unreachable` sayılması survey-state semantiği olarak Oğuzhan ile netleştirilecek; kısmi bitiş (`completed` + `phase: partial`) teyidi Oğuzhan'da bekliyor.
+- Baran: AI iş bölümü onayı (2026-10-21) R14 kritik yolu üzerinde.
+- Nisa / Ahmet+Sümeyye: aktif görev yok; TURAN modül gücü/CAN ve Airy mast/ön modül/GNSS baseline girdileri T1/T2/T4 ve H1 için gerekli (K2).
+- Interface: ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+
+
 ## 2026-11-04 — TURAN modüler ürün dokümantasyonu -> rol sahipleri
 
 - Durum: `4c67692` ile `origin/develop` üzerinde paylaşıldı; diğer bilgisayarlar güncel branch'i fetch/pull etmelidir, kendiliğinden dosya güncellenmez.

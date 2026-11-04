@@ -50,7 +50,7 @@ Architecture Freeze v0.1, ROS contract 1.3.0, MQTT registry 1.1.0 ve payload sch
 
 ## Şimdi Başlatılabilir İlk İşler
 
-1. Oğuzhan: R2 Fortress world/spawn/`/clock` ve R3 simüle LiDAR/IMU/GNSS/kamera + sentetik zemin dedektörü R4 gerçek palet fiziği + `rover_vehicle` watchdog ve R5 lokal EKF (`odom -> base_link` tek yayıncı, `/localization/odometry`) DONE (2026-10-28, `ros2 launch rover_bringup sim.launch.py`; sim image DART 6.13 build içerir, yeniden build gerekir); sıradaki **R6** 3B/2D/2.5D mapping, R7-R8 güvenli sürüş/Nav2 kabulü, R13-R14 survey/hazard, R9 Gateway, R15 ön RGB-LiDAR renkli bulut ve R10-R12 tam entegrasyon/sim sürümü. Fiziksel H hattı koşullu ve paraleldir.
+1. Oğuzhan: R2 Fortress world/spawn/`/clock`, R3 simüle LiDAR/IMU/GNSS/kamera + sentetik zemin dedektörü, R4 gerçek palet fiziği + `rover_vehicle` watchdog ve R5 lokal EKF (`odom -> base_link` tek yayıncı, `/localization/odometry`) DONE (2026-10-28, `ros2 launch rover_bringup sim.launch.py`; sim image DART 6.13 build içerir, yeniden build gerekir); sıradaki **R6** 3B/2D/2.5D mapping, R7-R8 güvenli sürüş/Nav2 kabulü, R13-R14 survey/hazard, R9 Gateway, R15 ön RGB-LiDAR renkli bulut ve R10-R12 tam entegrasyon/sim sürümü. 2026-11-04'te TURAN ürün dilimleri T1-T5 (Airy aday FoV, modül durumu, görev komutları, GNSS heading/RTK, 3B parça aktarımı) R12 sonrasına ayrı ADR-gated hat olarak eklendi. Fiziksel H hattı koşullu ve paraleldir.
 2. İlker/Baran: görev sahibini ayrı belirleyerek normalized reading -> anomaly clustering için sentetik dataset/metric baseline; visual detection hattını paralel korumak.
 3. Zeynep: single `RoverTransport` + separate `rover_mock`; survey polygon/status/anomaly/route Fake senaryoları ve katmanlı UI.
 4. Nisa: as-is battery/driver/Jetson/RC electrical identification; keyed control-contactor-fuse-E-stop-charge-interlock schematic and acceptance plan; exact values evidence-gated.
@@ -82,7 +82,7 @@ Bu değerler gelmeden model/driver/calibration sayıları uydurulmaz.
 
 ## Paylaşılabilir Proje Teknik Dosyası
 
-[IKA_Proje_Teknik_Dosyasi.pdf](IKA_Proje_Teknik_Dosyasi.pdf) (v0.2, 26.10.2026), 25.10.2026 current hardware-state kanıtına dayanan tek dosyalık dış okuyucu özetidir. Özellikle Ahmet/Sümeyye'nin as-is ölçüm, CAD, modül montajı/imalat ve as-built teslimini; Nisa'nın güç, sigorta, kontaktör, E-stop, dış şarj, kablo/EMI ve fiziksel kabul kapılarını öne alır. ROS/Gateway/Ground/AI iletişim akışı da sistem bağlamı olarak yer alır. Belge seçilmiş veya teslim alınmış parça, elektriksel güvenlik kabulü veya fiziksel performans kanıtı değildir; canonical state/contract değiştiğinde yeniden üretilmelidir.
+[IKA_Proje_Teknik_Dosyasi.pdf](IKA_Proje_Teknik_Dosyasi.pdf) (v0.2, 26.10.2026), 25.10.2026 current hardware-state kanıtına dayanan tek dosyalık dış okuyucu özetidir; TURAN ürün yönünden önce yazıldığı için yukarıdaki notta belirtildiği gibi yeniden üretilene kadar güncel karar kaynağı değildir. Özellikle Ahmet/Sümeyye'nin as-is ölçüm, CAD, modül montajı/imalat ve as-built teslimini; Nisa'nın güç, sigorta, kontaktör, E-stop, dış şarj, kablo/EMI ve fiziksel kabul kapılarını öne alır. ROS/Gateway/Ground/AI iletişim akışı da sistem bağlamı olarak yer alır. Belge seçilmiş veya teslim alınmış parça, elektriksel güvenlik kabulü veya fiziksel performans kanıtı değildir; canonical state/contract değiştiğinde yeniden üretilmelidir.
 
 ## Ground Station ürün düzeni ve Fake Rover v0.1 incelemesi
 

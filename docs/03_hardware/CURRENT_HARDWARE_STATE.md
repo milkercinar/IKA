@@ -58,7 +58,7 @@ Her fiziksel parça için manufacturer/model/revision, quantity, state, label/ka
 
 ## Güncel Rol Davranışı
 
-- Oğuzhan/Rover Core: Gazebo R2/R3 sırasını sürdürür; existing tank/Jetson/motor-driver evidence toplar, private hardware adapter'ı canonical ROS contract'a bağlar ve as-built ölçüleri revisioned URDF/Gazebo'ya aktarır.
+- Oğuzhan/Rover Core: Gazebo MVP sırasını sürdürür (R1-R5 DONE, 2026-11-04 itibarıyla R6; `people/oguzhan_elmas/MVP_PLAN.md`); existing tank/Jetson/motor-driver evidence toplar, private hardware adapter'ı canonical ROS contract'a bağlar ve as-built ölçüleri revisioned URDF/Gazebo'ya aktarır.
 - İlker/Baran: public/synthetic/Gazebo/replay ile visual/anomaly pipeline geliştirir; Jetson mevcut olduğundan exact carrier/JetPack/power/cooling doğrulandıktan sonra ölçümlü deployment yapabilir. Laptop sonucu Jetson sonucu değildir.
 - Zeynep: Fake Rover -> Gazebo Gateway ile ilerler. Tank fiziksel olsa da doğrulanmış Physical Gateway endpoint henüz yoktur.
 - Nisa: key switch–contactor–E-stop–fuse–BMS/DC-DC–external charge chain, service panel, harness, grounding/EMI ve bench acceptance sahibidir; exact değerleri evidence olmadan freeze etmez.

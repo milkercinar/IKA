@@ -1,5 +1,13 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-11-04 - TURAN-MVP-ROUTE-025 - MVP rotası ve kayıt tutarlılığı
+
+- İnsan sahibi: Oğuzhan Elmas; uygulayan AI: Oğuzhan Elmas.
+- Yapılan: `people/oguzhan_elmas/MVP_PLAN.md` TURAN'a göre güncellendi (R sırası aynı; R6 TURAN kriteri; T1-T5; H1 aday kaydı; K2 kanıtı). Eski/çelişkili ifadeler: PROFILE, rover_core STATUS/HANDOFF, _shared ACTIVE_TASK/STATUS, CURRENT_HARDWARE_STATE rol satırı, 2026-10-07 TF ADR supersede notu, PROJECT_STATUS, bringup README, ground_scan, mechanical HANDOFF durum satırı, TURAN mimarisindeki STM32 ifadesi.
+- Dokunulmayan: İlker ve Zeynep'in kendi workspace kayıtları; düzeltme ihtiyacı HANDOFF'a yazıldı.
+- Doğrulama: altı repo validatörü ve `git diff --check`; ROS/Gazebo çalıştırılmadı (yalnız doküman).
+
+
 ## 2026-11-04 - TURAN-MODULAR-DOCS-024 kapanış: develop paylaşımı
 
 - İnsan sahibi: Oğuzhan Elmas; uygulayan AI: Oğuzhan Elmas. Kullanıcı önceki commit/push yasağını sonraki açık talimatıyla kaldırdı.

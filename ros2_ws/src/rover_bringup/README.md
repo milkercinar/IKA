@@ -2,7 +2,7 @@
 
 Integrated launch/config composition for fake, Gazebo and physical modes.
 
-Status: **R2 world/spawn and R3 sensors implemented.** Implement only against the canonical Interface v1 and Architecture Freeze v0.1.
+Status: **R2 world/spawn, R3 sensors, R4 tracked drive and R5 local EKF implemented.** Implement only against the canonical Interface v1 and Architecture Freeze v0.1.
 
 ## Simulation (Gazebo Fortress)
 
