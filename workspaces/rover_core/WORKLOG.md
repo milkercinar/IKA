@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-11-04 - R6 ikinci dilim: gerçekçi sim arazisi ve GLIM teşhisi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-TERRAIN-SLICE2-027`
+- Yapılanlar: `terrain_relief.yaml` + `generate_terrain_relief.py` (deterministik, 52 bin köşe, -2.1/+6 cm, derlemede üretilir); dünya: görsel rölyef include, düzlem görseli -0.025 m, 12 kaya, işaret/çizgiler 0.065 m; `world.launch.py` model kaynak yolu; `test_terrain_relief.py` (4 test); ADR "R6 Sim Arazisi".
+- GLIM teşhisi (`EXP_SLAM_003`, 13 deneme): sorun yatık montajda zemin noktaları; zemin bandı çıkarılınca 0.031 m / 0.95° (EKF 0.341 m). Rölyef/IMU/yakın eşik/voxel/gövde/seyreltme tek başına çözmedi.
+- Doğrulama: tam colcon suit (sonuç ACTIVE_TASK'ta); repo validatörleri.
+- Sonraki adım: R6 haritalama ADR'si ve GLIM entegrasyonu (zemin bandı kırpma, EKF sahipliği, sağlık kapısı, `map -> odom` adaptörü, ROS 1.4.0).
+
 ## 2026-11-04 - R6 ilk dilim: gerçek tanka hizalama ve GLIM fizibilitesi
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 — R6-TERRAIN-SLICE2-027 — MVP R6 ikinci dilim: gerçekçi sim arazisi ve GLIM zemin bandı bulgusu
+
+- Kayıt durumu: COMPLETED (R6 ikinci dilimi; R6 IN_PROGRESS)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "şimdi sonraki adıma geç" ile önerilen arazi adımını onayladı.
+- İstek ve kapsam: Sıradaki R6 adımına geçmek: düz sim zemininin yarattığı LiDAR odometri yapaylığını gidermek ve GLIM'i ayarsız ölçmek.
+- Başlangıç durumu: `develop` `0281cc0` (as-is zarf, Airy aday LiDAR, GLIM'li imaj); ilk GLIM denemesi düz zeminde dönüşü bastırıyordu.
+- Ayrıntılı yapılanlar: Deterministik, derlemede üretilen görsel mikro-rölyef modeli ve 12 çarpışmalı kaya; launch kaynak yolu; işaret/çizgi yükseltme; birim test. GLIM 13 deneme (`EXP_SLAM_003`): arazi tek başına ve IMU güveni, yakın eşik, kaba voxel, gövde kırpma, zemin seyreltme çözmedi; zemin bandını (`imu` z ≤ 0.0) eşleştirmeden çıkarmak çözdü (0.031 m / 0.95° vs EKF 0.341 m). Kök neden: öne yatık yarımkürede görünür zemin parçasının sensöre sabit sınırı ve simetrik olmayan tarama eğrileri.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_simulation/{config/terrain_relief.yaml,scripts/generate_terrain_relief.py,test/test_terrain_relief.py,worlds/ika_survey_field.sdf,launch/world.launch.py,CMakeLists.txt,package.xml}`; `workspaces/rover_core/experiments/EXP_SLAM_003.md`; `DECISIONS.md`; `compatibility/versions.yaml`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`; `workspaces/rover_core/{ACTIVE_TASK,WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R6 Sim Arazisi ve Yatık LiDAR'da Zemin Bandı Bulgusu". Fizik zemini düz kaldı; ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi. GLIM ayarları geçici `/tmp` config'te denendi, repoya bağlanmadı.
+- Doğrulama: tam colcon suit 68/68 yeşil (`EXP_SLAM_002` 0.007 m / 0.0001 rad); üreteç determinizmi (aynı SHA-256); altı repo validatörü; GUI'de arazi ve LiDAR ~9.8 Hz gözlendi.
+- Çalıştırılmayanlar: GLIM'in kalıcı entegrasyonu, sağlık kapısı ve eşikli `EXP_SLAM_001`; tamamen açık alan senaryosu; fiziksel arazi ölçümü.
+- Git teslimi: `feature/autonomy-r6-lio-mapping`; commit, CI ve `origin/develop` fast-forward bu oturumda; integrated commit Git geçmişinde.
+- Handoff ve bağımlılıklar: Ahmet/Oğuzhan için TURAN sensör tasarımına not düşüldü: öne yatık Airy montajının LiDAR odometrisine etkisi fiziksel testte ölçülmeli.
+- Açık riskler ve TBD: Açık düz alanda zemin dışı yapı yoksa LiDAR odometrisi IMU'ya kalır; görsel rölyef fizik zeminiyle birebir değil; kaya/rölyef gerçek alan ölçümü değil.
+- Sonraki adım: R6 haritalama ADR'si ve GLIM entegrasyonu (ROS contract 1.4.0).
+
+
 ## 2026-11-04 — R6-REAL-TANK-SLICE1-026 — MVP R6 ilk dilim: gerçek tanka hizalama, Airy 96 aday LiDAR ve GLIM
 
 - Kayıt durumu: COMPLETED (R6'nın ilk dilimi; R6 IN_PROGRESS)

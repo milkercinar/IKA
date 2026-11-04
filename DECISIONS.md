@@ -1,5 +1,22 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-04 — R6 Sim Arazisi ve Yatık LiDAR'da Zemin Bandı Bulgusu
+
+Status: Accepted by Oğuzhan Elmas ("şimdi sonraki adıma geç": önerilen gerçekçi arazi adımı)
+
+Context:
+- `EXP_SLAM_003`: kusursuz düz sim zemininde GLIM yerinde dönüşü bastırdı. Gerçek toprak dokusu olmayan zemin sim'e özgü bir yapaylıktı; ancak deneyler ana nedenin öne yatık yarımküre montajında zemin noktalarının sensöre sabit deseni olduğunu gösterdi (zemin bandı çıkarılınca 0.031 m / 0.95°, EKF 0.341 m).
+
+Decision:
+- `ika_survey_field` dünyasına derleme sırasında sabit tohumla üretilen, yalnız görsel mikro-rölyef (`rover_simulation/config/terrain_relief.yaml`, `terrain_relief_v0.1`: -3/+6 cm dalgalanma ve toprak topakları, 34 × 34 m) ve test rotaları/hedefler/engeller/rampa koridoru dışında 12 kısmen gömülü çarpışmalı kaya eklendi. Fizik zemini düz düzlem olarak kalır; böylece R1-R5 araç dinamiği ve testleri etkilenmez. Mesh repoya konmaz; `generate_terrain_relief.py` CMake ile üretir ve `share/rover_simulation/models` altına kurar; `world.launch.py` `IGN_GAZEBO_RESOURCE_PATH`'e ekler. İnert hedef işaretleri ve alan çizgileri rölyefin üstüne (z 0.065 m) alındı.
+- R6 GLIM entegrasyonu için yön: yatık montajda zemin bandı (`imu` frame'inde araçla birlikte eğilen, zeminden ~0.22 m'ye kadar) LiDAR odometri eşleştirmesine girmez; zemin noktaları harita/geçilebilirlik için ayrı tutulur. Kesin değer ve sağlık kapısı R6 haritalama ADR'sinde.
+
+Consequences:
+- Rölyef ve kaya konumları gerçek bir test alanının ölçümü değildir (`not_site_survey`). Görsel rölyef nedeniyle paletler en fazla 6 cm görsel olarak zemine gömülü görünebilir.
+- Görüşte zemin dışında yapı olmayan tamamen açık alanda LiDAR odometrisi IMU'ya kalır; lokal EKF (palet + IMU) `odom -> base_link` sahibi olarak korunmalı ve GLIM bir sağlık kapısından geçmelidir. Bu, Airy'nin öne yatık montaj kararı için de fiziksel test edilmesi gereken bir risktir (Ahmet/Oğuzhan, TURAN sensör tasarımı kanıt kapısı 2/4).
+- ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+
+
 ## 2026-11-04 — R6 Gerçek Tanka Hizalama: Ölçülmüş Dış Zarf, Airy 96 Aday LiDAR ve GLIM İmajı
 
 Status: Accepted by Oğuzhan Elmas ("sistemi gerçek tankımıza en yakın şekilde simülasyonda inşa edelim ... C seçeneği"; GLIM PPA kurulumuna "izin veriyorum"; ölçüleri bizzat bildirdi). Bu ADR R6'nın ilk dilimidir; haritalama TF sahipliği ve `/sensors/lidar/scan` frame değişikliği ayrı R6 haritalama ADR'sinde (ROS contract 1.4.0 adayı) karara bağlanır.

@@ -34,7 +34,7 @@ Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güven
 
 | # | MVP | Ne yap | Beklenen |
 | --- | --- | --- | --- |
-| 1 | R1/R2 | Gazebo'ya bak | Tek paletli rover orijinde, zeminde düz duruyor; 30×30 m alan çerçevesi, 2 kutu, duvar, sütun, rampa ve 4 zararsız hedef işaretçisi görünüyor. |
+| 1 | R1/R2 | Gazebo'ya bak | Tek paletli rover orijinde, zeminde düz duruyor; 30×30 m alan çerçevesi, 2 kutu, duvar, sütun, rampa, 12 kaya, hafif engebeli toprak yüzeyi (yalnız görsel; paletler birkaç cm gömülü görünebilir) ve 4 zararsız hedef işaretçisi görünüyor. |
 | 2 | R2 | `ros2 topic hz /clock` | Tek, ilerleyen saat (~250 Hz, 4 ms adım). |
 | 3 | R1/R5 | RViz TF/RobotModel; `ros2 run tf2_ros tf2_echo odom base_link` | Model `odom` içinde; sensör ve palet frame'leri bağlı. `map` frame'i **henüz yok** (R6). |
 | 4 | R3 | RViz LiDAR ve kamera paneli | LiDAR (Airy 96 aday profili, kubbe öne yatık) rover'ın önündeki yarım uzayı gösteriyor: önde zemin ve engeller yoğun, arkada anlık kör alan var (beklenen); kamera ön sahneyi gösteriyor. |
