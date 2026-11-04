@@ -2,6 +2,8 @@
 
 Status: Current role/interface handoff. This file intentionally contains no calendar; deadlines are managed outside the repository.
 
+2026-11-04 TURAN modüler ürün yönü için [ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [sensör/GNSS](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md) ve [modül standardı](../09_modules/module_standard.md) geçerlidir. Aşağıdaki roller değişmez; yeni ürün hedefi fiziksel uygulama kanıtı değildir.
+
 ## Ownership
 
 | Area | Accountable role | Required collaborators | Owned outputs |
@@ -51,6 +53,14 @@ Status: Current role/interface handoff. This file intentionally contains no cale
 - AI owns normalized-evidence filtering/clustering.
 - Oğuzhan owns adapter/TF/localization/coverage/keep-out/replan.
 - Ground owns evidence/route/status display with no safe/cleared claim.
+
+### Çıkarılabilir ön görev modülü
+
+- Ahmet/Sümeyye ön arayüzün hizalama, kilit/kilit algısı, modül hacmi/kütle merkezi/footprint ve LiDAR örtülme CAD'ini revizyonla teslim eder.
+- Nisa ayrı sigortalı modül gücü, enerjisiz değişim, kilit/enerji interlock'u, CAN/kimlik elektriği, EMI ve E-stop'tan bağımsız olmayan güvenli kapatma sınırını tasarlar.
+- Oğuzhan modül sağlık/kalibrasyon ve Nav2 profil geçişini, modülsüz temel navigasyonu ve Fake/Gazebo/Physical parity'yi tasarlar; yeni ROS/MQTT alanları ADR ile açılır.
+- İlker/Baran zemin-anomali kanıtını ve kamera/renk yükünü sağlar; modül MCU'su motor kontrolü yapmaz. Zeynep modül varsa izinli görevi, yok/arızalıysa disable durumunu yalnız doğrulanmış Gateway verisiyle gösterir.
+- İlk modül zemin araştırma hedefidir; bugünkü sentetik dedektör modül donanımı değildir. Robot kol sonraki ürün fikridir.
 
 ## Handoff Rule
 

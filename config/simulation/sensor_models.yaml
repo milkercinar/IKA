@@ -1,19 +1,31 @@
-schema_version: "1.0"
+schema_version: "1.1"
 status: simulation_only
-revision: sim_sensors_v0.2
-evidence_source: generic_software_sandbox_not_datasheet_or_measurement
-# Generic Gazebo sensor parameters for the L1 simulation rover (MVP R3).
-# No value is a real sensor model, datasheet figure or calibration. Exact
-# LiDAR/camera/IMU/GNSS/detector models are absent from inventory
-# (docs/03_hardware/CURRENT_HARDWARE_STATE.md); replace through BOM/datasheet
-# evidence and record the revision impact.
+revision: sim_sensors_v0.3
+evidence_source: generic_sandbox_plus_candidate_datasheet_lidar
+# Gazebo sensor parameters for the L1 simulation rover. The LiDAR follows the
+# TURAN candidate RoboSense Airy 96 datasheet (not selected, ordered, received or
+# calibrated). Camera/IMU/GNSS/detector values remain generic placeholders. No
+# value is a calibration; physical models are absent from inventory
+# (docs/03_hardware/CURRENT_HARDWARE_STATE.md).
 lidar:
   type: gpu_lidar
+  evidence:
+    state: candidate_datasheet_not_selected_or_calibrated
+    candidate: RoboSense Airy (96-channel)
+    source_url: https://robosense-robotics.github.io/product-manual/en/Airy/
+    accessed: "2026-11-04"
+    document_revision: not_shown_on_page
+    channels: 96
+    # Datasheet: 360 deg x 0-90 deg hemisphere, 0.4 deg horizontal / 0.947 deg
+    # vertical resolution, 10 Hz, 0.1 m blind zone, 60 m range (30 m at 10 %
+    # NIST), 1.5 cm (1 sigma) accuracy, 0.5 cm distance resolution. Mount tilt is
+    # in sandbox_dimensions.yaml (dome axis forward).
+    not_modeled: [per_point_timestamps, motion_distortion, reflectivity_dependent_range, built_in_imu]
   update_rate_hz: 10
   horizontal: {samples: 900, min_angle_rad: -3.14159265, max_angle_rad: 3.14159265}
-  vertical: {samples: 16, min_angle_rad: -0.2618, max_angle_rad: 0.2618}
-  range: {min_m: 0.4, max_m: 40.0, resolution_m: 0.01}
-  noise_stddev_m: 0.01
+  vertical: {samples: 96, min_angle_rad: 0.0, max_angle_rad: 1.5707963}
+  range: {min_m: 0.1, max_m: 60.0, resolution_m: 0.005}
+  noise_stddev_m: 0.015
 camera_front:
   update_rate_hz: 15
   width_px: 1280

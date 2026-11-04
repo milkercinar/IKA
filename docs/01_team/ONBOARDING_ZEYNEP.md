@@ -2,6 +2,12 @@
 
 Role: Ground Station, Backend, IoT and Remote Communication. Zeynep is the sole active owner; Baran returned to AI/Perception on 2026-10-16.
 
+## TURAN Ground ürün hedefi (2026-11-04)
+
+Git düzeltmesi: Fake Rover v0.2 survey provider'ı PR #10 merge commit'i `c998a41` ile `develop` üzerindedir. Aşağıdaki ilk görevlerin v0.1 anlatımı tarihsel kesittir; bugün açık olan iş survey backend/UI ve Gazebo provider geçişidir.
+
+Altı ekran ve uygulama/aday ayrımı için [TURAN_GROUND_REQUIREMENTS.md](../07_ground_station/TURAN_GROUND_REQUIREMENTS.md), modül semantiği için [module_standard.md](../09_modules/module_standard.md) ve kanıt için `workspaces/ground_station/STATUS.md` oku. Mevcut React/TypeScript v0.2 local-map arayüzü ve FastAPI v0.1 dışında panorama, RTK, 3B viewer/stream, modül tabı ve yeni görev komutları tamamlanmış değildir. Önce frozen MQTT 1.1.0/schema 1.0.0 üzerinden Fake Rover v0.2 survey akışını backend/UI'ya bağla; provider değişiminde `RoverTransport` ve UI domain modeli aynı kalsın. Gelecek modül kimlik/health ve pause/resume/no-go gibi komutlar için Oğuzhan'la ADR, schema/example ve Fake/Gazebo/Physical parity tasarla. Yeni UI butonu tek başına komut contract'ı değildir. Video WebRTC/RTSP, 3B bulut ayrı düşük öncelikli ve kaldığı yerden devam eden aktarım; ikisi de MQTT payload'ı değildir. RTK FIX/heading ile local-map pozunu karıştırma; stale/simulated/unavailable durumunu açık göster. Fiziksel E-stop yazılım Stop'tan ayrıdır.
+
 ## Mandatory Read Order
 
 Read root AI/project files, canonical Interface v1 and Message Schemas, `compatibility/mqtt_contract.yaml`, every `interfaces/schemas/*.json` and valid example, `GROUND_STATION_API.md`, `GROUND_SURVEY_UI.md`, `FAKE_ROVER_ARCHITECTURE.md`, mine-aware scope/safety docs, Development Environment, then `workspaces/ground_station/CONTRACT_USAGE.md` and workspace records. Also read `people/registry.yaml`, `people/zeynep_cakir/PROFILE.md` and the newest record in `people/zeynep_cakir/AI_WORKLOG.md`.
@@ -42,7 +48,7 @@ Use mission states exactly: `created`, `accepted`, `running`, `completed`, `fail
 
 Product code goes to `ground_station/backend/` (FastAPI + single `RoverTransport`) and `ground_station/frontend/` (React/equivalent UI); the standalone Fake Rover stays at `ros2_ws/src/rover_mock/standalone/` as a separate broker client. `workspaces/ground_station/` contains task memory, not app code. Keep `pyproject.toml` and committed `uv.lock` together per Python app; never commit `.venv`/`.env`. [Product layout](../../ground_station/README.md) is the starting map for Zeynep and her AI.
 
-`GS-FAKE-001` v0.1 covers navigate/stop/return-home and five outward topics only. It does not satisfy the later area-survey/anomaly/route, retained/stale/reconnect, backend/UI or Gazebo parity gates. Do not silently extend a partial-result claim to full Fake Rover acceptance.
+`GS-FAKE-001` v0.1 covered navigate/stop/return-home and five outward topics; `GS-FAKE-002` v0.2 survey/anomaly/route provider code is merged to `develop`. Retained/stale/reconnect, backend/UI survey and Gazebo parity gates remain open; do not label this full Fake Rover acceptance.
 
 1. Implement schema-validation tests and a single `RoverTransport` abstraction.
 2. Run the Fake Rover as a separate process against the same MQTT broker.

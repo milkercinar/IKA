@@ -2,11 +2,13 @@
 
 Canonical wire contract: [ROVER_COMMUNICATION_INTERFACE_V1.md](../10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md).
 
+TURAN Ground'un altı ekranı, panorama/RTK/3B harita hedefi ve komut olgunluk matrisi [TURAN_GROUND_REQUIREMENTS.md](TURAN_GROUND_REQUIREMENTS.md) içindedir. Bu belge **bugünkü wire sınırını** tanımlar; yeni ekran hedefleri tek başına API/MQTT route açmaz. Uygulama kanıtı için `ground_station/backend/README.md`, `ground_station/frontend/README.md` ve `workspaces/ground_station/STATUS.md` okunur; aşağıdaki ilk tasarım kesiti güncel kod durumunu tek başına kanıtlamaz.
+
 ## Responsibilities
 
 Frontend presents 2D/3D map products, target/survey-polygon selection, survey coverage/hazard/route layers, telemetry, video endpoint, mission state, AI detections and logs/history. FastAPI validates inputs, persists mission/history as selected, publishes MQTT and broadcasts updates with WebSocket. The UI does not talk to ROS 2.
 
-Product-code layout is fixed at `ground_station/backend/` (FastAPI, one `RoverTransport`, MQTT, persistence, WebSocket) and `ground_station/frontend/` (React/equivalent UI). The ROS-independent Fake Rover remains a separate MQTT provider at `ros2_ws/src/rover_mock/standalone/`. The directories currently mark ownership; backend/frontend implementation and route names are still separate tasks. Python apps commit their own `pyproject.toml` + `uv.lock`; Fake Rover's lock is not shared with the backend. See [product layout](../../ground_station/README.md).
+Product-code layout is fixed at `ground_station/backend/` (FastAPI, one `RoverTransport`, MQTT, persistence, WebSocket) and `ground_station/frontend/` (React/equivalent UI). The ROS-independent Fake Rover remains a separate MQTT provider at `ros2_ws/src/rover_mock/standalone/`. Backend v0.1 and frontend v0.2 exist on `develop`; exact implemented routes and screens are in their README files and Ground workspace STATUS. Database persistence and many target screens are separate tasks. Python apps commit their own `pyproject.toml` + `uv.lock`; Fake Rover's lock is not shared with the backend. See [product layout](../../ground_station/README.md).
 
 ## Target Flow
 

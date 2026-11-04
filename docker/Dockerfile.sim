@@ -62,6 +62,23 @@ RUN installed="$(dpkg-query -W -f='${Version}' libignition-physics5-dartsim)" \
     && ! ldd "${plugin}" | grep -q "not found" \
     && cd / && rm -rf /tmp/track-physics
 
+# Core 3D LiDAR-inertial mapping (MVP R6, ADR 2026-11-04). GLIM CPU build from
+# the author's PPA (koide3, MIT); the Jetson image later uses the same release's
+# CUDA variant. Exact versions are pinned; a PPA drift fails the build.
+ARG GLIM_VERSION=1.2.2
+RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg \
+    && curl -fsSL --compressed https://koide3.github.io/ppa/ubuntu2204/KEY.gpg \
+       | gpg --dearmor -o /etc/apt/trusted.gpg.d/koide3_ppa.gpg \
+    && echo "deb [signed-by=/etc/apt/trusted.gpg.d/koide3_ppa.gpg] https://koide3.github.io/ppa/ubuntu2204 ./" \
+       > /etc/apt/sources.list.d/koide3_ppa.list \
+    && apt-get update && apt-get install -y --no-install-recommends \
+       libboost-all-dev libglfw3-dev libiridescence-dev libmetis-dev \
+       libgtsam-points-dev=${GLIM_VERSION} \
+       ros-humble-glim=${GLIM_VERSION}-0jammy \
+       ros-humble-glim-ros=${GLIM_VERSION}-0jammy \
+    && ldconfig \
+    && rm -rf /var/lib/apt/lists/*
+
 ARG USERNAME=ika
 ARG USER_UID=1000
 ARG USER_GID=1000

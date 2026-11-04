@@ -1,5 +1,7 @@
 # Elektrik / Elektronik Contract Usage
 
+TURAN modüler tasarımında [modül standardı](../../docs/09_modules/module_standard.md) ayrı korumalı güç kolu, durdurulmuş/enerjisiz modül değişimi, mekanik kilit/enerji kapısı ve CAN/alternatif kimlik veri hattı ister. Airy/UM982/kamera güç/koaksiyel/EMI için [sensör tasarımı](../../docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md) okunur. ESP32 mevcut olduğu bildirilmiş olsa da modül MCU'su seçilmiş sayılmaz; exact voltaj/pin/CAN ID ve fiziksel kabul TBD'dir.
+
 Read `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, `config/hardware/bom.yaml`, `compatibility/hardware_interfaces.yaml`, the power/safety documents and accepted ADRs before work.
 
 - Unknown model, voltage, current, capacity, fuse, conductor, connector, thermal, EMI or timing values remain `TBD`.

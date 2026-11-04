@@ -5,5 +5,5 @@
 - [MINE_AWARE_SURVEY_RESEARCH.md](MINE_AWARE_SURVEY_RESEARCH.md)
 - [research_template.md](research_template.md)
 
-Mine-aware survey and minimum front-camera RGB–LiDAR colorization are current core research; multi-camera/semantic fusion remains optional. All claims must link to experiment evidence and respect the indication/confirmation/clearance boundary.
+Mine-aware survey and minimum front-camera RGB–LiDAR colorization are current core research. Multi-camera/panorama is a TURAN product target requiring separate ADR and measured calibration/compute evidence; semantic enrichment remains later research. All claims must link to experiment evidence and respect the indication/confirmation/clearance boundary.
 

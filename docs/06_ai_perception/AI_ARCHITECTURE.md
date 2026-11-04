@@ -1,5 +1,7 @@
 # AI / Perception Architecture
 
+TURAN'ın çoklu RGB/panorama ve geniş renkli 3B harita ürün hedefi [sensör tasarımı](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md) içindedir. Mevcut tek ön kamera ve `/perception/lidar/colorized_points` minimum contract korunur; kamera çoğaltma/ROS frame'leri ADR ve ölçülen Jetson/FoV/kalibrasyon bütçesine bağlıdır. İlker+Baran AI/Perception sahibidir; Oğuzhan SLAM/Nav2, Zeynep operatör video/harita deneyimi sahibidir. Panorama stitching algılama modeli değildir ve henüz uygulanmamıştır.
+
 ## Delivery Order
 
 1. Detection/segmentation baseline with repeatable metrics.

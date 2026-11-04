@@ -1,5 +1,7 @@
 # System Architecture — Architecture Freeze v0.1
 
+**Ürün yönü (2026-11-04):** [TURAN üç sistemli modüler mimari](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md) bu frozen altyapının üstüne eklenir: sabit paletli temel platform, sabit algılama/otonomi ve çıkarılabilir ön görev modülü. Modül olmadan temel navigasyon çalışır. Bu belge mevcut ROS 1.3.0/MQTT 1.1.0 arayüzlerinin yürürlükteki durumudur; yeni modül/kamera/heading/görev arayüzleri uygulanmadan ADR gerekir. Okul yazılım doğrulama kapsamı simülasyondur.
+
 Status: **Frozen unless an accepted ADR changes it.**
 
 ## Mission and Scope
@@ -8,7 +10,7 @@ Status: **Frozen unless an accepted ADR changes it.**
 
 As of 2026-10-25 the chassis, mounted motors/drivers, battery, Jetson Orin NX 16 GB, FlySky i6 system and ESP32-class parts are owner-reported present but unverified. Major sensors, detector and field network are absent; exact ratings/interfaces remain TBD. Software is simulation-primary and the physical platform is in pre-integration. The boxes below are logical interfaces, not evidence that absent hardware has arrived.
 
-BÖRÜ may be used as team branding. It is not a technical subsystem or mandatory school-document name.
+TURAN Robotics güncel ekip markasıdır; TURAN İKA ürün adıdır. Önceki BÖRÜ tarihsel marka kaydıdır.
 
 ## Boundaries
 
@@ -78,6 +80,10 @@ One 4D/3D LiDAR, IMU, GNSS/RTK, wheel/track odometry, minimum one front RGB came
 
 Core minimum: calibrate the front RGB camera to LiDAR, synchronize, project visible points and publish `/perception/lidar/colorized_points`. Unseen/out-of-FOV points may remain uncolored. Additional/multi-camera coverage and semantic enrichment are advanced and must not silently expand the current contract.
 
+## Yeni Ürün Hedefi ve Mevcut Sözleşme
+
+LiDAR için RoboSense Airy 96 öne yatay aday montaj, GNSS için Holybro UM982 çift onboard anten + ayrı RTK correction kaynağı ve geniş RGB/panorama görüşü planlanır. Mevcut sim LiDAR 16-kanal generic fixture'dır; mevcut kamera contract'ı yalnız ön kameradır. Ön modül için mekanik kilit, korumalı güç/veri, kimlik/health ve göreve bağlı footprint/sürat kapısı tasarım gereksinimidir. [Sensör](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül](../09_modules/module_standard.md), [Ground](../07_ground_station/TURAN_GROUND_REQUIREMENTS.md) kaynaklarında ayrıntı vardır. Bunların hiçbiri şu anki frozen topic/frame/schema veya fiziksel kabul durumunu değiştirmez.
+
 ## Future Vision
 
-Drone Dock and autonomous drone may be studied in a later period. Beach cleaner and robot arm are not current SDP architecture. Mine-aware area survey is current core under the indication/suspected-hazard and simulation/inert-test safety boundary.
+Drone Dock, autonomous drone ve robot arm daha sonraki ürün/modül çalışmalarıdır; current SDP architecture değildir. Mine-aware area survey mevcut core'dur, fakat fiziksel modül, modül tanıma ve gerçek patlayıcı saha doğrulaması henüz yoktur.

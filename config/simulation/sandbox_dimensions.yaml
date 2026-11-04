@@ -1,45 +1,64 @@
-schema_version: "1.1"
+schema_version: "1.2"
 status: simulation_only
-revision: sandbox_v0.3_ground_detector_frame
-evidence_source: generic_software_sandbox_not_bom_cad_or_measurement
-# Every number below is a labeled simulation placeholder for the generic L1
-# tracked rover. None is a measurement, datasheet value or CAD output.
+revision: sandbox_v0.4_as_is_envelope_airy_candidate_mount
+evidence_source: owner_reported_as_is_envelope_plus_simulation_placeholders
+# Owner-reported as-is outer envelope of the existing tracked tank. These three
+# values are evidence; everything else in this file is a labeled simulation
+# placeholder or mount assumption, not a measurement, datasheet value or CAD output.
+as_is_measurements:
+  reported_by: Oğuzhan Elmas
+  reported_on: "2026-11-04"
+  method: owner_report_method_and_uncertainty_TBD
+  overall_length_m: 1.300            # en önden en arkaya
+  overall_width_m: 0.772             # paletin en dışından diğer paletin en dışına
+  hull_top_above_track_bottom_m: 0.486  # tankın üstünden paletin altına (sensörsüz gövde)
 base_envelope:
-  length_m: 1.0
-  width_m: 0.70
-  height_m: 0.55
+  # length/width/hull height copy as_is_measurements; height_m additionally covers
+  # the assumed sensor mast and stays a placeholder until Mechanical CAD.
+  length_m: 1.300
+  width_m: 0.772
+  hull_height_m: 0.486
+  height_m: 0.65
   collision_monitor_polygon_xy_m:
-    - [0.50, 0.35]
-    - [0.50, -0.35]
-    - [-0.50, -0.35]
-    - [-0.50, 0.35]
+    - [0.65, 0.386]
+    - [0.65, -0.386]
+    - [-0.65, -0.386]
+    - [-0.65, 0.386]
 tracked_base:
   # base_link sits at the track centerline height, centered in x/y.
   base_link_height_above_ground_m: 0.12
   track:
     # Stadium shape: straight box + two end rollers. Overall length equals
-    # envelope length; outer edge equals envelope half width.
-    length_m: 1.0
+    # envelope length (assumption: tracks span the full measured length); outer
+    # edge equals envelope half width. Track width/height are placeholders.
+    length_m: 1.300
     height_m: 0.24
     width_m: 0.15
-    separation_m: 0.55
+    separation_m: 0.622
     mass_kg: 5.0
   chassis:
-    length_m: 0.90
-    width_m: 0.38
-    height_m: 0.25
+    # Height is derived so the chassis top equals the measured hull top:
+    # ground_clearance_m + height_m == base_envelope.hull_height_m.
+    length_m: 1.20
+    width_m: 0.47
+    height_m: 0.386
     ground_clearance_m: 0.10
     mass_kg: 30.0
 sensor_mounts:
   # Pose of each sensor link relative to base_link: [x, y, z] metres, [roll, pitch, yaw] radians.
-  lidar_link: {xyz: [0.25, 0.0, 0.38], rpy: [0.0, 0.0, 0.0]}
-  camera_front_link: {xyz: [0.46, 0.0, 0.18], rpy: [0.0, 0.0, 0.0]}
+  # Chassis top is z = 0.366 in base_link. All mounts are simulation assumptions
+  # until Mechanical CAD/as-built; the LiDAR follows the TURAN Airy 96 candidate
+  # layout: short rigid upper-front bracket, dome axis tilted forward (+X).
+  lidar_link: {xyz: [0.55, 0.0, 0.466], rpy: [0.0, 1.5707963, 0.0]}
+  camera_front_link: {xyz: [0.62, 0.0, 0.40], rpy: [0.0, 0.0, 0.0]}
   imu_link: {xyz: [0.0, 0.0, 0.105], rpy: [0.0, 0.0, 0.0]}
-  gnss_link: {xyz: [-0.30, 0.0, 0.28], rpy: [0.0, 0.0, 0.0]}
-  # Generic single-head logical origin only; not a physical detector envelope/height claim.
-  ground_detector_link: {xyz: [0.48, 0.0, 0.02], rpy: [0.0, 0.0, 0.0]}
+  gnss_link: {xyz: [-0.45, 0.0, 0.42], rpy: [0.0, 0.0, 0.0]}
+  # Generic single-head logical origin on the future removable front module;
+  # not a physical detector envelope/height claim.
+  ground_detector_link: {xyz: [0.75, 0.0, 0.02], rpy: [0.0, 0.0, 0.0]}
 rules:
-  - This file is the single source for temporary L1 sandbox envelope, tracked-base and sensor-mount values.
+  - This file is the single source for the L1 simulation envelope, tracked-base and sensor-mount values.
+  - Only as_is_measurements are owner-reported evidence; they are not CAD, as-built or calibration records.
   - Consumers that require copied values must be checked by repository validation.
   - These values must not be used for fabrication, procurement, physical safety or performance claims.
   - Replace through accepted BOM and mechanical CAD/as-built handoff; record revision impact in ADR and worklogs.

@@ -1,5 +1,65 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-04 — R6 Sim Arazisi ve Yatık LiDAR'da Zemin Bandı Bulgusu
+
+Status: Accepted by Oğuzhan Elmas ("şimdi sonraki adıma geç": önerilen gerçekçi arazi adımı)
+
+Context:
+- `EXP_SLAM_003`: kusursuz düz sim zemininde GLIM yerinde dönüşü bastırdı. Gerçek toprak dokusu olmayan zemin sim'e özgü bir yapaylıktı; ancak deneyler ana nedenin öne yatık yarımküre montajında zemin noktalarının sensöre sabit deseni olduğunu gösterdi (zemin bandı çıkarılınca 0.031 m / 0.95°, EKF 0.341 m).
+
+Decision:
+- `ika_survey_field` dünyasına derleme sırasında sabit tohumla üretilen, yalnız görsel mikro-rölyef (`rover_simulation/config/terrain_relief.yaml`, `terrain_relief_v0.1`: -3/+6 cm dalgalanma ve toprak topakları, 34 × 34 m) ve test rotaları/hedefler/engeller/rampa koridoru dışında 12 kısmen gömülü çarpışmalı kaya eklendi. Fizik zemini düz düzlem olarak kalır; böylece R1-R5 araç dinamiği ve testleri etkilenmez. Mesh repoya konmaz; `generate_terrain_relief.py` CMake ile üretir ve `share/rover_simulation/models` altına kurar; `world.launch.py` `IGN_GAZEBO_RESOURCE_PATH`'e ekler. İnert hedef işaretleri ve alan çizgileri rölyefin üstüne (z 0.065 m) alındı.
+- R6 GLIM entegrasyonu için yön: yatık montajda zemin bandı (`imu` frame'inde araçla birlikte eğilen, zeminden ~0.22 m'ye kadar) LiDAR odometri eşleştirmesine girmez; zemin noktaları harita/geçilebilirlik için ayrı tutulur. Kesin değer ve sağlık kapısı R6 haritalama ADR'sinde.
+
+Consequences:
+- Rölyef ve kaya konumları gerçek bir test alanının ölçümü değildir (`not_site_survey`). Görsel rölyef nedeniyle paletler en fazla 6 cm görsel olarak zemine gömülü görünebilir.
+- Görüşte zemin dışında yapı olmayan tamamen açık alanda LiDAR odometrisi IMU'ya kalır; lokal EKF (palet + IMU) `odom -> base_link` sahibi olarak korunmalı ve GLIM bir sağlık kapısından geçmelidir. Bu, Airy'nin öne yatık montaj kararı için de fiziksel test edilmesi gereken bir risktir (Ahmet/Oğuzhan, TURAN sensör tasarımı kanıt kapısı 2/4).
+- ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+
+
+## 2026-11-04 — R6 Gerçek Tanka Hizalama: Ölçülmüş Dış Zarf, Airy 96 Aday LiDAR ve GLIM İmajı
+
+Status: Accepted by Oğuzhan Elmas ("sistemi gerçek tankımıza en yakın şekilde simülasyonda inşa edelim ... C seçeneği"; GLIM PPA kurulumuna "izin veriyorum"; ölçüleri bizzat bildirdi). Bu ADR R6'nın ilk dilimidir; haritalama TF sahipliği ve `/sensors/lidar/scan` frame değişikliği ayrı R6 haritalama ADR'sinde (ROS contract 1.4.0 adayı) karara bağlanır.
+
+Context:
+- Oğuzhan, sonradan değiştirmek zorunda kalmamak için simülasyonun gerçek tanka en yakın kurulmasını ve R6 için LiDAR-inertial (C) yolunu seçti.
+- Tankın dış zarfı Oğuzhan tarafından bildirildi: önden arkaya 1300 mm, palet dışından palet dışına 772 mm, tankın üstünden paletin altına 486 mm. Ölçüm yöntemi/belirsizliği kayıtlı değil; CAD/as-built değildir.
+- TURAN tasarımı RoboSense Airy 96'yı öne yatay (kubbe ekseni +X) aday olarak koyar. Üretici kılavuzu: 96 kanal, 360° × 0-90°, 0,4°/0,947° çözünürlük, 10 Hz, 0,1 m kör bölge, 60 m (%10'da 30 m), 1,5 cm (1σ), dahili IMU, PTP/gPTP, `rslidar_sdk` ([kılavuz](https://robosense-robotics.github.io/product-manual/en/Airy/), 2026-11-04 erişim, revizyon gösterilmiyor).
+- LIO adayları karşılaştırıldı (2026-11-04, GitHub/doküman kanıtı): GLIM (MIT; sensörden bağımsız; döngü kapatma ve `glim_ext` GNSS modülü; Ubuntu 22.04 ve Jetson Orin/JetPack 6.1'de test; koide3 PPA'da Humble için AMD64/ARM64 CPU ve CUDA ikilileri) ile FAST-LIO ROS2 dalı (GPL-2.0; yalnız Livox/Velodyne/Ouster ön işleme; döngü kapatma yok). KISS-ICP, FAST-LIO, LIO-SAM Humble apt'te yok. GLIM her zaman kendi `map -> odom -> base` TF'ini yayınlar; özel frame adları ve özel TF topic'i ile yalıtılması gerekir.
+
+Decision:
+- `config/simulation/sandbox_dimensions.yaml` (`sandbox_v0.4`) üç ölçümü `as_is_measurements` olarak kaydeder; zarf uzunluk/genişlik/gövde yüksekliği bunlara eşittir ve şasi tepesi ölçülen gövde tepesine denk gelir. Palet genişliği/yüksekliği, yerden yükseklik, kütleler ve bütün sensör montajları açıkça yer tutucu/varsayım kalır. Dosya `simulation_only` kalır.
+- Sim LiDAR `sensor_models.yaml` (`sim_sensors_v0.3`) içinde Airy 96 aday datasheet profilidir (`candidate_datasheet_not_selected_or_calibrated`): 96 × 900 ışın, 0-90° dikey, 0,1-60 m, 1,5 cm gürültü, 10 Hz. Modellenmeyenler (nokta başı zaman, hareket bozulması, yansıtıcılığa bağlı menzil, dahili IMU) dosyada listelenir. `lidar_link` kısa üst-ön taşıyıcıda kubbe ekseni öne bakacak şekilde pitch +90° monte edilir; arka anlık kör alan bilinçli olarak simüle edilir. Konum, Ahmet'in CAD'i gelene kadar varsayımdır.
+- `Dockerfile.sim` GLIM 1.2.2 CPU paketlerini (gtsam_points 1.2.2) sabit sürümle koide3 PPA'dan kurar; Jetson imajı ileride aynı sürümün CUDA paketini kullanır. Önceki imaj `ika-dev-sim:pre-r6-ffca552` olarak yerel yedektir.
+- Topic, frame adı, QoS, MQTT ve payload sözleşmeleri değişmez (ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0). Değişen yalnız `robot_state_publisher`'ın sahip olduğu simülasyon montaj pozları ve sensör parametreleridir.
+
+Consequences:
+- Model boyu 1,0 → 1,30 m, eni 0,70 → 0,772 m oldu; Collision Monitor sim poligonu, dedektör ofseti (0,75 m) ve elle kontrol listesi buna göre güncellendi. R1-R5 testleri yeni modelle yeniden koşulmalıdır.
+- Yatırılmış LiDAR'da `lidar_link` düzlemindeki 2D tarama dikey olur; `topic_contract.yaml`'daki `/sensors/lidar/scan` frame'i (`lidar_link`) R6 haritalama ADR'sinde yeniden ele alınacaktır. R7 tazelik kilidi ve Collision Monitor bu kararı bekler.
+- Simülasyon Airy 96'nın kalibrasyonu, performansı veya fiziksel montaj uygunluğu iddiası değildir; Airy hâlâ aday, BOM'da `requirement_only`. Her geliştirici sim imajını bir kez yeniden derlemelidir.
+
+
+## 2026-11-04 — TURAN Modüler Ürün Yönü ve Sözleşme Değişikliği Kapısı
+
+Status: Oğuzhan'ın güncel **ürün/tasarım yönü kabul edildi**; yeni donanım, yazılım özelliği veya wire contract kabulü değildir.
+
+Context:
+- Önceki SDP mimarisi tek sabit görev aracını ve minimum tek ön RGB kamera sözleşmesini anlatıyordu. Oğuzhan artık TURAN Robotics markası altında modüler TURAN İKA ve TURAN Ground ürün yönünü belirledi.
+- Kısmi fiziksel platform reported-present/unverified; sensörler, modül donanımı, CAN tanıma, panorama, RTK ve 3B map aktarımı uygulanmış değildir. Okul yazılım gösterimi simülasyonda doğrulanır.
+
+Decision:
+- `IKA` repo adı korunur; TURAN Robotics (Engineering the Future of Autonomy) güncel ekip markası, TURAN İKA ürün ve TURAN Ground yer istasyonudur. BÖRÜ tarihsel bağlamdır.
+- Ürün üç parçadır: sabit paletli platform, sabit temel algılama/otonomi ve çıkarılabilir ön görev modülleri. Temel navigasyon modülsüz çalışır; ilk fiziksel modül hedefi zemin araştırmasıdır. Robot kol/Drone Dock ileriki ürün fikridir, mevcut SDP kabulü değildir.
+- Tek ana LiDAR adayı RoboSense Airy 96'dır. Kısa rijit üst-ön taşıyıcıda yarımküresi öne bakacak yaklaşık yatay montaj hedeflenir; arka anlık kör alan ve modül örtmesi ayrıca test edilir. Önceki Fairy 48/Unitree L2 araştırması tarihsel kalır. UM982 çift onboard antenli alıcı adaydır; önde/arkada ölçülen boyuna baseline ile heading, ayrı correction kaynağı ile RTK konum birbirine karıştırılmaz.
+- Çoklu RGB kamera/panorama ve daha geniş renkli 3B harita **ürün hedefi** olarak kaydedilir. Mevcut minimum tek ön RGB ROS contract'ı yürürlüktedir. Ek kamera frame/topic'leri, modül status/protokolü, heading verisi, yeni görev komutları ve 3B transfer protokolü ancak ayrı ADR + canonical ROS/MQTT/schema/example/test revizyonuyla yürürlüğe girer.
+- Modül tasarımında durdurulmuş/enerjisiz değişim, mekanik kilit/health/kalibrasyon kapısı, ayrı korumalı güç, CAN veya uygun veri taşıma ve ölçülmüş Nav2 footprint/sürat profili gerekir. Bugünkü sentetik dedektör fiziksel modül varlığı kanıtı değildir.
+- İlker ve Baran AI/Perception, Zeynep Ground, Nisa Electrical, Ahmet/Sümeyye Mechanical, Oğuzhan Rover Core rol haritası korunur. Pasted rol notundaki eski İlker/Baran otonomi dağılımı superseded'dır.
+
+Consequences:
+- Ürün gereksinimleri [TURAN ürün mimarisi](docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [sensör/GNSS](docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül standardı](docs/09_modules/module_standard.md) ve [Ground](docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md) ile takip edilir.
+- Mevcut Architecture Freeze Humble/Jammy/Fortress/CycloneDDS, ROS 1.3.0, MQTT 1.1.0, payload 1.0.0 ve Fake/Gazebo/Physical parity değişmez. `CURRENT_HARDWARE_STATE.md` fiziksel gerçekliğin otoritesidir; hedefler envanter veya kabul kanıtı değildir. Güvenlik terimleri ve fiziksel E-stop kapıları gevşetilmez.
+
+
 ## 2026-10-28 - Local EKF Inputs and Simulated IMU Covariance
 
 Status: Accepted for MVP R5 (Oğuzhan Elmas: "devam edebiliriz"); input selection proposed by ekip and open to Oğuzhan's review
@@ -321,7 +381,7 @@ Consequences:
 
 ## 2026-10-07 - TF Ownership and Core 2D Navigation Map
 
-Status: Accepted
+Status: Accepted; mapping portion (2D-only core, optional `/mapping/points`) superseded by 2026-10-16 "Mine-Aware Area Survey and Core 3D Mapping". TF ownership rules remain in force.
 
 Context:
 - `map -> odom` için SLAM ve GNSS-global filters aynı anda publisher olabilir; TF edge başına tek publisher gerekir.

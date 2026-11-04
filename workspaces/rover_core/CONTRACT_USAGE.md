@@ -1,5 +1,7 @@
 # Rover Core Contract Usage
 
+TURAN'ın sabit platform + sabit otonomi + çıkarılabilir ön modül hedefi [ürün mimarisi](../../docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [sensör/GNSS](../../docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md) ve [modül standardı](../../docs/09_modules/module_standard.md) içindedir. Bu ürün hedefi mevcut aşağıdaki topic/TF sahibi tablosunu değiştirmez. Modül kimliği, heading, ek kamera ve yeni görev komutları için ADR + contract/parity testi gerekir; R1-R5 generic sim kanıtı bunları kapsamaz.
+
 ## Current Operating Gate
 
 Authority: `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.

@@ -1,4 +1,4 @@
-# AGENTS.md — İKA AI Çalışma Sözleşmesi
+# AGENTS.md — TURAN İKA AI Çalışma Sözleşmesi
 
 Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 
@@ -6,7 +6,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 
 1. Önce `bash scripts/check_dev_setup.sh` çalıştır (salt okunur kurulum/senkron kontrolü); `FAIL` varsa işe başlama ve kullanıcıya `docs/04_software/TEAM_MACHINE_SETUP.md` içindeki ilgili adımı göster. Sonra `git status` ve tüm aktif görevleri koru. Yeni/temiz bir oturumsa `bash scripts/sync_develop.sh` ile `origin/develop`ı yükle; dirty veya devam eden feature branch'inde körlemesine branch değiştirme.
 2. `AI_CONTEXT.md`, `docs/04_software/GIT_WORKFLOW.md` ve `docs/04_software/TEAM_MACHINE_SETUP.md` dosyalarını oku.
-3. `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md` ve görev alanı belgesini oku.
+3. `docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md`, `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md` ve görev alanı belgesini oku. Sensör/modül/Ground işi için ilgili TURAN gereksinim belgesini de oku.
 4. Kullanıcının/görev sahibinin kimliğini `people/registry.yaml` ile belirle; belli değilse kişi uydurma, `people/_unassigned/` ve `workspaces/_unassigned/` kullan.
 5. Gerçek insan sahibinin `people/<person_id>/PROFILE.md` ve `AI_WORKLOG.md` dosyasını oku. Kişinin `MVP_PLAN.md` dosyası varsa (`python3 scripts/show_person_history.py <kişi>` ile gösterilir) `Current MVP` dışında iş başlatma, oturum sonunda MVP durumunu ve **Son oturum** satırını güncelle; plan değişikliği yalnız o kişinin onayıyla yapılır. “En son ne yaptı?” sorusunda önce newest-first kişisel günlüğü, sonra aynı task ID'li teknik workspace/Git kanıtını kullan.
 6. `PROJECT_STATUS.md` ve tüm `workspaces/*/ACTIVE_TASK.md` dosyalarını kontrol et.
@@ -22,6 +22,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Build/dil: colcon, Python 3.10, C++17. Robot: URDF/Xacro.
 - Bu seçimler ve canonical topic/frame/schema adları yalnızca kabul edilmiş ADR ile değişir.
 - Yeni topic, frame, API route, MQTT topic veya custom message icat etme. İhtiyaç varsa ADR öner ve bütün contract/config/example dosyalarını birlikte güncelle.
+- 2026-11-04 TURAN ürünü için Airy 96/UM982, çoklu kamera, panorama, modül kimliği/CAN ve yeni görev komutları **hedef veya adaydır**. Bir tasarım resmi, hazır donanım veya çalışan yazılım kanıtı değildir. Mevcut ROS/MQTT 1.3.0/1.1.0 contract aynen geçerlidir; yeni arayüz uygulamadan önce ADR gerekir.
 - Canonical ROS topic'leri global absolute adlardır; launch namespace argümanı ekleme. Geliştirici izolasyonu kayıtlı `ROS_DOMAIN_ID` + `GZ_PARTITION` profilleriyle yapılır.
 - Fake Rover, Gazebo Rover ve Physical Rover aynı outward-facing logical contract’ı vermek ZORUNDADIR. Kaynak türü yalnızca adapter/config ile değişir.
 - Bilinmeyen donanım modeli, pin, voltaj, covariance, calibration veya performans değeri tahmin edilmez; `TBD` yazılır ve kullanıcıdan ölçüm/model istenir.
@@ -40,7 +41,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Current logical sensors: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry, minimum tek front RGB camera ve tek mantıksal ground-detector head. Fiziksel ground-detector modeli/sayısı hâlâ TBD ve mevcut değildir; additional camera count/role/frame yalnız ADR ile eklenir.
 - 3B mapping ve mine-aware bounded-area survey core'dur. Detector indication `suspected_hazard`; valid no-indication hücresi `scanned_no_indication`dır. Rover geçişinden veya sinyal yokluğundan `safe`, `cleared`, `mine-free` sonucu çıkarma.
 - Survey indication'da uncertainty-aware keep-out + replan uygula; geçerli alternatif varsa per-event operator onayı beklemeden reachable coverage'a devam et. Alternatif yoksa zorla geçme, alanı unreachable/partial raporla.
-- Minimum front camera ile RGB–LiDAR colorized point cloud core 3B harita çıktısıdır; camera FOV dışı noktalar renksiz kalabilir. Ek/multi-camera coverage advanced ve ADR-gated'dır.
+- Minimum front camera ile RGB–LiDAR colorized point cloud core 3B harita çıktısıdır; camera FOV dışı noktalar renksiz kalabilir. Çoklu kamera/360 panorama güncel **ürün hedefi**, mevcut tek-kamera contract'ın yerini otomatik almaz; uygulama ADR-gated'dır.
 
 ## Roller
 

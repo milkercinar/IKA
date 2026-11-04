@@ -1,5 +1,7 @@
 # AI / Perception Contract Usage
 
+TURAN çoklu RGB/panorama hedefi [sensör tasarımı](../../docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md) içindedir. Aşağıdaki tek ön kamera topic'leri aktif sözleşmedir; ek kamera frame/topic'leri, stitching ve semantic fusion henüz implementasyon değildir. İlker/Baran ölçülen FoV/örtüşme, calibration ve Jetson yük gereksinimini Oğuzhan/Mechanical/Ground'a handoff eder; ROS contract değişimini tek başına yapmaz.
+
 ## Current Input Reality
 
 Authority: `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.

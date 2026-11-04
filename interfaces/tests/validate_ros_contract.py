@@ -206,8 +206,11 @@ def main() -> None:
     require(
         sandbox["status"] == "simulation_only"
         and sandbox["evidence_source"]
-        == "generic_software_sandbox_not_bom_cad_or_measurement",
-        "sandbox dimensions must remain explicitly non-physical",
+        == "owner_reported_as_is_envelope_plus_simulation_placeholders"
+        and sandbox["as_is_measurements"]["method"].endswith("TBD")
+        and sandbox["base_envelope"]["length_m"] == sandbox["as_is_measurements"]["overall_length_m"]
+        and sandbox["base_envelope"]["width_m"] == sandbox["as_is_measurements"]["overall_width_m"],
+        "sandbox dimensions must stay simulation-only; only the owner-reported envelope is evidence",
     )
     envelope = sandbox["base_envelope"]
     tracked = sandbox["tracked_base"]
@@ -243,8 +246,17 @@ def main() -> None:
     sensor_models = load_yaml(ROOT / "config" / "simulation" / "sensor_models.yaml")
     require(
         sensor_models["status"] == "simulation_only"
-        and sensor_models["evidence_source"] == "generic_software_sandbox_not_datasheet_or_measurement",
+        and sensor_models["evidence_source"] == "generic_sandbox_plus_candidate_datasheet_lidar",
         "sensor model parameters must remain explicitly simulation-only",
+    )
+    # The LiDAR profile follows a candidate datasheet, never a selected/received
+    # device: it must name its source and must not claim calibration.
+    lidar_model = sensor_models["lidar"]
+    require(
+        lidar_model["evidence"]["state"] == "candidate_datasheet_not_selected_or_calibrated"
+        and lidar_model["evidence"]["source_url"].startswith("https://")
+        and lidar_model["vertical"]["samples"] == lidar_model["evidence"]["channels"],
+        "sim LiDAR profile must trace to a candidate datasheet and stay uncalibrated",
     )
     vehicle_model = load_yaml(ROOT / "config" / "simulation" / "vehicle_model.yaml")
     require(

@@ -4,6 +4,8 @@ Status date: 2026-10-25
 
 Current operating mode: **SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION**
 
+2026-11-04 açıklaması: Bu satır **fiziksel envanter/entegrasyon modu**dur. Okul yazılım gösteriminin kabul/deney kapsamı ayrıca **SIMULATION_ONLY**dır; iki etiket farklı soruları cevaplar. TURAN ürün yönünde Airy 96, Holybro UM982, çoklu RGB ve çıkarılabilir zemin araştırma modülü plan/adaydır; mevcut envanter değildir. Ayrıntı [TURAN sensor/GNSS design](TURAN_SENSOR_AND_GNSS_DESIGN.md) ve [module standard](../09_modules/module_standard.md). Ürün görselleri fiziksel kanıt değildir.
+
 ## Unambiguous Current State
 
 Oğuzhan Elmas'ın 2026-10-25 bildirimiyle proje artık “hiç fiziksel donanım yok” durumunda değildir. Paletli tank/şasi, üzerinde takılı motorlar ve motor sürücüleri, batarya, NVIDIA Jetson Orin NX 16 GB, FlySky i6 verici-alıcı sistemi ve ESP32 sınıfı çeşitli komponentler fiziksel olarak ekiptedir. Exact etiket/model/revision/seri, bağlantı şeması, kondisyon ve ölçüm kanıtı repository'ye henüz tamamlanmadığı için bunlar `reported_present_unverified` durumundadır.
@@ -56,7 +58,7 @@ Her fiziksel parça için manufacturer/model/revision, quantity, state, label/ka
 
 ## Güncel Rol Davranışı
 
-- Oğuzhan/Rover Core: Gazebo R2/R3 sırasını sürdürür; existing tank/Jetson/motor-driver evidence toplar, private hardware adapter'ı canonical ROS contract'a bağlar ve as-built ölçüleri revisioned URDF/Gazebo'ya aktarır.
+- Oğuzhan/Rover Core: Gazebo MVP sırasını sürdürür (R1-R5 DONE, 2026-11-04 itibarıyla R6; `people/oguzhan_elmas/MVP_PLAN.md`); existing tank/Jetson/motor-driver evidence toplar, private hardware adapter'ı canonical ROS contract'a bağlar ve as-built ölçüleri revisioned URDF/Gazebo'ya aktarır.
 - İlker/Baran: public/synthetic/Gazebo/replay ile visual/anomaly pipeline geliştirir; Jetson mevcut olduğundan exact carrier/JetPack/power/cooling doğrulandıktan sonra ölçümlü deployment yapabilir. Laptop sonucu Jetson sonucu değildir.
 - Zeynep: Fake Rover -> Gazebo Gateway ile ilerler. Tank fiziksel olsa da doğrulanmış Physical Gateway endpoint henüz yoktur.
 - Nisa: key switch–contactor–E-stop–fuse–BMS/DC-DC–external charge chain, service panel, harness, grounding/EMI ve bench acceptance sahibidir; exact değerleri evidence olmadan freeze etmez.

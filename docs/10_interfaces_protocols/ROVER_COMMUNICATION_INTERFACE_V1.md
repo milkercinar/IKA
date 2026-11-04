@@ -8,6 +8,8 @@ MQTT registry version: `1.1.0`; individual JSON payload schema version: `1.0.0`
 
 This document governs Fake Rover, Gazebo Rover and Physical Rover.
 
+2026-11-04 TURAN ürün yönü bu frozen sürümü değiştirmez. [Ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [sensör/GNSS](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül standardı](../09_modules/module_standard.md) ve [TURAN Ground](../07_ground_station/TURAN_GROUND_REQUIREMENTS.md) içinde çoklu kamera/panorama, modül ID/health, çift-antenden heading, pause/resume/no-go ve parça parça 3B map transferi **hedef gereksinim** olarak bulunur. Bunların bu belgede topic/API/schema karşılığı henüz yoktur; mevcut istemci bunları kullanamaz. Yeni interface ancak ADR, compatibility registry, schema/example, Fake/Gazebo/Physical parity ve testler birlikte güncellendiğinde yürürlük kazanır.
+
 ## General Rules
 
 - ROS 2 is internal. MQTT/API/WebSocket is the remote boundary.

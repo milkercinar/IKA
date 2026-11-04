@@ -1,5 +1,7 @@
 # Team and Responsibilities
 
+2026-11-04 TURAN modüler ürün hedefi, aktif rol sahiplerini değiştirmez. Aşağıdaki ekip kesişimleri [ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [sensör/GNSS](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül](../09_modules/module_standard.md) ve [Ground](../07_ground_station/TURAN_GROUND_REQUIREMENTS.md) belgelerinden yürütülür. Eski İlker/Baran SLAM/otonomi rol notu 2026-10-16 rol kararını geçersiz kılmaz.
+
 ## Çekirdek Ekip
 
 | Kişi | Ana rol | Sorumluluk alanı |

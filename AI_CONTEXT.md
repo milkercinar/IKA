@@ -1,11 +1,13 @@
-# AI Context — İKA / BÖRÜ
+# AI Context — TURAN İKA
 
-Bu dosya proje açıldığında okunacak kısa ve authoritative bağlamdır. Ayrıntı için linked canonical belgeler kullanılır.
+Bu dosya proje açıldığında okunacak kısa ve authoritative bağlamdır. **2026-11-04 ürün yönü:** TURAN Robotics (slogan: Engineering the Future of Autonomy), TURAN İKA ve TURAN Ground. `IKA` repo adı; BÖRÜ tarihsel markadır. Güncel üçlü ürün mimarisi [TURAN_PRODUCT_ARCHITECTURE.md](docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md) içindedir. Tasarım hedefi uygulanmış özellik değildir.
+
+**Mevcut sözleşme ile hedef ayrımı:** Okul yazılım tesliminin doğrulama kapsamı `SIMULATION_ONLY`; kısmi fiziksel platformun envanter durumu ayrıca `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ve `reported_present_unverified` olarak izlenir. RoboSense Airy 96 öne yatay aday LiDAR, Holybro UM982 çift onboard anten aday GNSS, çoklu RGB/panorama ve çıkarılabilir zemin araştırma modülü ürün hedefidir. Bunlar henüz alınmış, monte edilmiş, kalibre edilmiş veya wire contract'a eklenmiş değildir. [Sensör/GNSS](docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [Modül](docs/09_modules/module_standard.md), [Ground](docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md), [Doğrulama](docs/11_testing/TURAN_PRODUCT_VALIDATION.md) belgelerini rol işi öncesi oku. Yeni frame/topic/API/schema ancak kabul edilmiş ADR ile eklenir.
 
 ## Kimlik ve Başarı Tanımı
 
 - Teknik proje: **İKA**, otonom paletli keşif roverı.
-- İsteğe bağlı takım/marka: **BÖRÜ**. Okul teknik dokümanlarında zorunlu değildir.
+- Güncel ekip/marka: **TURAN Robotics**; ürün **TURAN İKA**. Okul teknik dosyasında `İKA` teknik proje adı kullanılabilir.
 - Amaç: hazardous/difficult area exploration, core 3D mapping, mine-aware bounded-area survey ve AI-assisted situational awareness.
 - Birincil teslim: fiziksel rover. Donanım/sponsorluk başarısızlığında aynı interface'lerle simulation-based contingency.
 - Canonical demo: Ground Station harita hedefi -> Gateway -> Nav2 -> otonom sürüş/haritalama -> perception observation -> rapor/telemetri.
@@ -43,7 +45,7 @@ Host/container ayrımı zorunludur: Ubuntu 24.04.4 yalnızca geliştirme hostudu
 - Ground Station: map/target, telemetry, camera, mission status, detections, logs/history.
 - Fake -> Gazebo -> real parity.
 
-Not current core: Drone Dock (future vision), autonomous drone (future), frozen 360/multi-camera coverage, top camera, beach cleaner ve robot arm. Multi-camera color coverage/semantic enrichment advanced'dır; minimum front-camera colorized point cloud core'dur.
+Bugünkü frozen wire contract minimum bir ön kameradır. Çoklu RGB kamera ve panorama yeni **ürün hedefidir**, henüz active ROS frame/topic veya SDP kabul kanıtı değildir. Robot kol ve Drone Dock gelecekteki modül/ürün fikirleridir; mevcut SDP görevi değildir. Minimum front-camera colorized point cloud mevcut core gereksinimidir.
 
 Safety terminology: `scanned_no_indication` güvenli/temiz/mayından arındırılmış demek değildir; `suspected_hazard` doğrulanmış mayın demek değildir. Rover geçişi kanıt değildir. Current tests simulation/replay/inert targets only; real suspected areas require external competent authority and a separate approved plan.
 
@@ -155,6 +157,7 @@ Start every session with the read-only `bash scripts/check_dev_setup.sh` (fix an
 Canonical docs:
 
 - `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`
+- `docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md` (güncel ürün yönü)
 - `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`
 - `docs/04_software/DEVELOPMENT_ENVIRONMENT.md`
 - `docs/04_software/GIT_WORKFLOW.md`

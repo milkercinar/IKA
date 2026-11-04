@@ -6,6 +6,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
+    AppendEnvironmentVariable,
     DeclareLaunchArgument,
     IncludeLaunchDescription,
     OpaqueFunction,
@@ -61,7 +62,7 @@ def bridge_qos_overrides(share: str) -> dict:
 
 
 TARGET_MARKER_SDF = """<sdf version="1.8"><model name="{name}"><static>true</static>
-<pose>{x} {y} 0.004 0 0 0</pose><link name="link"><visual name="marker">
+<pose>{x} {y} 0.065 0 0 0</pose><link name="link"><visual name="marker">
 <transparency>0.4</transparency>
 <geometry><cylinder><radius>0.12</radius><length>0.006</length></cylinder></geometry>
 <material><ambient>0.85 0.45 0.05 1</ambient><diffuse>0.85 0.45 0.05 1</diffuse></material>
@@ -111,6 +112,8 @@ def generate_launch_description():
             # identity variable is GZ_PARTITION; map it so profiles stay isolated.
             # A missing GZ_PARTITION fails the launch instead of sharing a partition.
             SetEnvironmentVariable("IGN_PARTITION", EnvironmentVariable("GZ_PARTITION")),
+            # model:// lookup for the build-generated terrain micro-relief.
+            AppendEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", os.path.join(share, "models")),
             OpaqueFunction(function=gazebo),
             OpaqueFunction(function=inert_target_markers),
             Node(

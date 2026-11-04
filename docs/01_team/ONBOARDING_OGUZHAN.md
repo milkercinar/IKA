@@ -2,6 +2,12 @@
 
 Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 
+## TURAN modüler ürün handoff'u (2026-11-04)
+
+Önce [ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [Airy/UM982/RGB tasarımı](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül standardı](../09_modules/module_standard.md), [Ground gereksinimi](../07_ground_station/TURAN_GROUND_REQUIREMENTS.md) ve [sim kabul matrisi](../11_testing/TURAN_PRODUCT_VALIDATION.md) oku. Bunlar yeni ürün hedefidir; R1-R5 generic sim başarısı Airy/UM982/modül/panorama kanıtı değildir. Yazılım gösterimi `SIMULATION_ONLY`; kısmi fiziksel platform state'i ayrı izlenir.
+
+Oğuzhan sabit otonomi/platform ve tek canonical Xacro/Gazebo sahibi olarak modülsüz navigasyonu korur; zemin modülü `lock/health/calibration/capability` kapısından geçerse `SurveyArea`yı etkinleştirecek mimariyi tasarlar. Modüle göre Nav2 footprint, hız ve keep-out yalnız ölçümlü profille, durarak ve güvenli geçiş testiyle değişir. Nisa'dan güç/CAN/EMI ve E-stop sınırı; Ahmet'ten revizyonlu ön bağlantı, Airy yatay FoV/örtme, GNSS baseline ve as-built; İlker/Baran'dan kamera/renklendirme/veri yükü; Zeynep'ten komut/telemetri ve 3B transfer ihtiyaçlarını alır. Airy 96/UM982 seçimi, ek kamera frame'leri, GNSS heading, modül tel arayüzü ve yeni komutlar için ayrı ADR + parity/test paketi açar; `compatibility/*` dosyasını bu taslak uğruna değiştirmez.
+
 ## Mandatory Read Order
 
 1. Root `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`.
@@ -51,7 +57,7 @@ Fake, Gazebo and physical implementations may replace drivers/adapters only. Top
 
 The ordered, testable plan of all of Oğuzhan's work (Rover Core R-MVPs and captain K-items) is [people/oguzhan_elmas/MVP_PLAN.md](../../people/oguzhan_elmas/MVP_PLAN.md). It is authoritative for order and acceptance; the list below is the background summary. Run `python3 scripts/show_person_history.py oguzhan` to see the current MVP.
 
-Root [deadlines.pdf](../../deadlines.pdf) sets W01-W14 Otonom target weeks and G01-G12 shared gates. The MVP plan contains the exact crosswalk and acceptance criteria. Start with **R2 canonical Fortress world/spawn/single `/clock`/TF smoke**; R1 is already done and R2 is still `NEXT`. Follow `R3 → R4 → R5 → R6 → R7 → R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`. R7/R8 safety/Nav2 acceptance precedes moving survey missions. The software target is 31 December 2026; H1 is a separate evidence track, while H2-H4 January physical steps remain gated on actual receipts, CAD and Nisa's electrical approval. Target weeks never mark an MVP complete by themselves.
+Root [deadlines.pdf](../../deadlines.pdf) sets W01-W14 Otonom target weeks and G01-G12 shared gates. The MVP plan contains the exact crosswalk and acceptance criteria. **R1-R5 2026-10-29 kayıtlarında tamamlandı; sıradaki R6 3B haritalamadır.** Sonraki sıra `R6 → R7 → R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`; güncel MVP kaydını her oturumda ayrıca oku. R7/R8 safety/Nav2 acceptance precedes moving survey missions. The software target is 31 December 2026; H1 is a separate evidence track, while H2-H4 January physical steps remain gated on actual receipts, CAD and Nisa's electrical approval. Target weeks never mark an MVP complete by themselves.
 
 
 1. Copy `compatibility/env/oguzhan.env.example` to `.env` and run `bash compatibility/validate_runtime_env.sh .env`.

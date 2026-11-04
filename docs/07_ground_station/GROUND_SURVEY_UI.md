@@ -2,6 +2,8 @@
 
 Status: current Ground Station core design; Fake Rover first.
 
+TURAN Ground'un altı ekranı, ürün hedefi ile mevcut v0.2 UI arasındaki ayrım, RTK ve düşük öncelikli parça 3B harita aktarımı [TURAN_GROUND_REQUIREMENTS.md](TURAN_GROUND_REQUIREMENTS.md) içindedir. Buradaki `SurveyArea` akışı mevcut frozen mantıksal contract'tır; modül-availability gating ve ek mission komutları ADR sonrası eklenir.
+
 ## Operator Flow
 
 ```text

@@ -50,7 +50,9 @@ def joint_by_child(robot: ET.Element) -> dict[str, ET.Element]:
 
 def test_dimensions_are_simulation_only():
     assert DIMS["status"] == "simulation_only"
-    assert DIMS["evidence_source"] == "generic_software_sandbox_not_bom_cad_or_measurement"
+    # Only the owner-reported outer envelope is evidence; the rest stays placeholder.
+    assert DIMS["evidence_source"] == "owner_reported_as_is_envelope_plus_simulation_placeholders"
+    assert DIMS["as_is_measurements"]["method"].endswith("TBD")
 
 
 def test_check_urdf_accepts_model(robot, tmp_path):
@@ -138,12 +140,21 @@ def test_chassis_fits_between_tracks(robot):
 
 def test_model_stays_inside_envelope_height(robot):
     tb = DIMS["tracked_base"]
-    lidar_top = (
-        tb["base_link_height_above_ground_m"]
-        + DIMS["sensor_mounts"]["lidar_link"]["xyz"][2]
-        + VIS["sensor_markers"]["lidar"]["height"] / 2
-    )
+    marker = VIS["sensor_markers"]["lidar"]
+    pitch = DIMS["sensor_mounts"]["lidar_link"]["rpy"][1]
+    lidar_extent_up = abs(math.cos(pitch)) * marker["height"] / 2 + abs(math.sin(pitch)) * marker["radius"]
+    lidar_top = tb["base_link_height_above_ground_m"] + DIMS["sensor_mounts"]["lidar_link"]["xyz"][2] + lidar_extent_up
     assert lidar_top <= DIMS["base_envelope"]["height_m"] + TOL
+
+
+def test_envelope_copies_as_is_measurements():
+    measured = DIMS["as_is_measurements"]
+    envelope = DIMS["base_envelope"]
+    chassis = DIMS["tracked_base"]["chassis"]
+    assert envelope["length_m"] == pytest.approx(measured["overall_length_m"])
+    assert envelope["width_m"] == pytest.approx(measured["overall_width_m"])
+    assert envelope["hull_height_m"] == pytest.approx(measured["hull_top_above_track_bottom_m"])
+    assert chassis["ground_clearance_m"] + chassis["height_m"] == pytest.approx(envelope["hull_height_m"])
 
 
 def test_body_links_have_positive_inertia(robot):
