@@ -35,6 +35,32 @@ from eval_torchvision_coco import STAT_NAMES, git_state, per_class_ap, sha256_fi
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 MAX_DETECTIONS = 100
+COMPARE_SCORE = 0.5
+
+
+def iou(a: np.ndarray, b: np.ndarray) -> float:
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def match_confident(reference, candidate, threshold: float) -> dict:
+    """Match reference detections with score >= threshold to same-class candidate detections."""
+    confident = [r for r in reference if r[2] >= threshold]
+    pool = [c for c in candidate if c[2] >= threshold * 0.5]
+    ious, score_diffs, unmatched = [], [], 0
+    for label, box, score in confident:
+        same = [(iou(np.asarray(box), np.asarray(b)), s) for c, b, s in pool if c == label]
+        best = max(same, default=(0.0, 0.0))
+        if best[0] < 0.5:
+            unmatched += 1
+        else:
+            ious.append(best[0])
+            score_diffs.append(abs(best[1] - score))
+    return {"confident": len(confident), "unmatched": unmatched,
+            "min_iou": min(ious, default=None), "max_score_diff": max(score_diffs, default=None)}
 
 
 def preprocess(image_bgr: np.ndarray, size: int) -> np.ndarray:
@@ -116,10 +142,13 @@ def main() -> None:
         if torch_model is not None and position < args.compare_torch:
             with torch.inference_mode():
                 out = torch_model(torch.from_numpy(tensor))
+            torch_preds = postprocess(out["pred_boxes"].numpy()[0], out["pred_logits"].numpy()[0],
+                                      info["width"], info["height"], args.num_select)
             comparison.append({
                 "boxes_max_abs_diff": float(np.abs(out["pred_boxes"].numpy() - boxes).max()),
                 "logits_max_abs_diff": float(np.abs(out["pred_logits"].numpy() - logits).max()),
                 "top1_query_equal": bool(np.argmax(out["pred_logits"].numpy().max(-1)) == np.argmax(logits.max(-1))),
+                **match_confident(torch_preds, predictions, COMPARE_SCORE),
             })
 
     out_dir = root / "experiments" / args.experiment / args.tag
@@ -155,6 +184,12 @@ def main() -> None:
             "boxes_max_abs_diff": max((c["boxes_max_abs_diff"] for c in comparison), default=None),
             "logits_max_abs_diff": max((c["logits_max_abs_diff"] for c in comparison), default=None),
             "top1_query_equal_all": all(c["top1_query_equal"] for c in comparison) if comparison else None,
+            "images_logits_diff_gt_0_01": sum(c["logits_max_abs_diff"] > 0.01 for c in comparison),
+            "confident_threshold": COMPARE_SCORE,
+            "confident_detections": sum(c["confident"] for c in comparison),
+            "confident_unmatched": sum(c["unmatched"] for c in comparison),
+            "confident_min_iou": min((c["min_iou"] for c in comparison if c["min_iou"] is not None), default=None),
+            "confident_max_score_diff": max((c["max_score_diff"] for c in comparison if c["max_score_diff"] is not None), default=None),
         },
         "environment": {"python": platform.python_version(), "onnxruntime": ort.__version__,
                         "opencv": cv2.__version__, "numpy": np.__version__, "git": git_state(repo)},
