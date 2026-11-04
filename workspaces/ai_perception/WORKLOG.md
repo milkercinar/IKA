@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-04 - AI-SIMLIVE-001 Gazebo canlı test ve en yeni kare politikası (MVP I5 ilk dilim)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-SIMLIVE-001`, branch `feature/ai-i5-gazebo-live`
+- Yapılanlar: `latest_frame.py` (tek yuvalı en yeni kare tamponu) + worker thread; düşen bayat kareler sayılıyor. Ctrl+C'de çift SIGINT ile `destroy_node` ortasında ölme hatası (I4'ten beri) ve kapanışta uçuştaki publish hatası düzeltildi. `EXP_AI_005`.
+- Doğrulama (actually run): colcon build/test 10/0/0; `rover_bringup sim.launch.py headless:=true` + node `use_sim_time:=true` 60 s: tek yayıncı, state_reliable, frame doğru, 7.1 Hz çıkış, görüntü yaşı 170 ms ort., 0 tespit (sahnede hedef sınıf yok); SIGINT temiz kapanış 334 ms. 15 Hz replay I4/I5 dönüşümlü ×2: yaş 407/416 -> 136/137 ms, çıkış 10.5–11.1 -> 9.8–10.0 Hz.
+- Çalıştırılmayan: hedef sınıflı sim nesneleri (dataset_v0.2), Gateway, GPU/TensorRT, Jetson, sürüş sırasında test.
+- Sonuç: I5 ilk kabul kriteri DONE; `dataset_v0.2` kaldı.
+- Sonraki adım: `dataset_v0.2`.
+- Handoff: None (yeni yok).
+
 ## 2026-11-04 - AI-DETNODE-001 `/perception/detections` node (MVP I4)
 
 - İnsan sorumlu: Mustafa İlker Çınar

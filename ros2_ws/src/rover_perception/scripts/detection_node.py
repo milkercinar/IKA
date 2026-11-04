@@ -11,21 +11,29 @@ Model and dataset versions are exposed as read-only ROS parameters
 the external detections payload without a new topic or custom message
 (handoff in workspaces/ai_perception/HANDOFF.md). The node never publishes MQTT and
 never commands the vehicle.
+
+Stale-frame policy (MVP I5): the subscription callback only stores the newest image;
+a worker thread runs inference on it. An image replaced before it was processed is
+dropped and counted, so a detection is never computed on a queued, old frame.
 """
 
 from __future__ import annotations
 
+import signal
+import threading
 import time
 
 from cv_bridge import CvBridge
 from rcl_interfaces.msg import ParameterDescriptor
 import rclpy
+import rclpy.time
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image
 from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithPose
 import yaml
 
+from rover_perception.latest_frame import LatestFrameSlot
 from rover_perception.rfdetr_onnx import RfdetrOnnxDetector
 
 READ_ONLY = ParameterDescriptor(read_only=True)
@@ -80,7 +88,11 @@ class DetectionNode(Node):
                                                      qos_from_registry(profiles[self.image_spec["qos"]]))
         self.frames = 0
         self.total_ms = 0.0
+        self.total_age_ms = 0.0
         self.warned_frame = False
+        self.slot = LatestFrameSlot()
+        self.worker = threading.Thread(target=self.run_inference, name="perception_inference", daemon=True)
+        self.worker.start()
         self.get_logger().info(
             f"model_version={self.get_parameter('model_version').value} "
             f"dataset_version={self.get_parameter('dataset_version').value} "
@@ -88,6 +100,25 @@ class DetectionNode(Node):
             f"classes={sorted(self.class_map.values())} score_threshold={self.score_threshold}")
 
     def on_image(self, msg: Image) -> None:
+        self.slot.put(msg)
+
+    def run_inference(self) -> None:
+        # take() blocks until a frame arrives and returns None only after slot.close().
+        while (msg := self.slot.take()) is not None:
+            try:
+                self.process(msg)
+            except Exception:
+                if self.context.ok():
+                    raise
+                return  # Ctrl+C shut the context down while this frame was in flight
+
+
+    def destroy_node(self):
+        self.slot.close()
+        self.worker.join(timeout=5.0)
+        return super().destroy_node()
+
+    def process(self, msg: Image) -> None:
         if msg.header.frame_id != self.expected_frame and not self.warned_frame:
             self.get_logger().warning(f"image frame_id '{msg.header.frame_id}' != contract '{self.expected_frame}'")
             self.warned_frame = True
@@ -118,8 +149,12 @@ class DetectionNode(Node):
         self.publisher.publish(out)
         self.frames += 1
         self.total_ms += (time.perf_counter() - start) * 1000.0
+        # Image age at publish time on the node clock (simulation time under use_sim_time).
+        self.total_age_ms += (self.get_clock().now() - rclpy.time.Time.from_msg(msg.header.stamp)).nanoseconds / 1e6
         if self.frames % 100 == 0:
-            self.get_logger().info(f"{self.frames} frames, mean processing {self.total_ms / self.frames:.1f} ms")
+            self.get_logger().info(
+                f"{self.frames} processed, {self.slot.dropped}/{self.slot.received} stale frames dropped, "
+                f"mean processing {self.total_ms / self.frames:.1f} ms, mean image age {self.total_age_ms / self.frames:.1f} ms")
 
 
 def main() -> None:
@@ -130,6 +165,9 @@ def main() -> None:
     except KeyboardInterrupt:
         pass
     finally:
+        # Ctrl+C reaches the node twice (terminal process group + ros2 launch forwarding);
+        # ignore the second one so cleanup is not interrupted midway.
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()

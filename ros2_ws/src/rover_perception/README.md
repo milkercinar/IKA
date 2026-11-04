@@ -25,7 +25,7 @@ ros2 launch rover_perception detections.launch.py model_path:=/data/ika/experime
 ros2 param get /perception_detector model_version
 ```
 
-Laptop observation (2026-11-04, replayed 1280×720 images at 15 Hz, CPU onnxruntime): ≈ 85–95 ms per frame, ≈ 8.6 Hz output, so frames queue in the `sensor_stream` subscription. Not a Jetson figure.
+Stale-frame policy (MVP I5): the subscription callback keeps only the newest image (`rover_perception/latest_frame.py`) and a worker thread runs inference on it; a frame replaced before processing is dropped and counted in the periodic log line. When the camera is faster than inference, detections therefore describe the newest available image instead of a queued one. Laptop observation (EXP_AI_005, CPU onnxruntime, 15 Hz 1280×720 replay): mean image age at publish ≈ 137 ms vs ≈ 410 ms for the queued I4 node, ≈ 10 Hz output. Live Gazebo run with `use_sim_time:=true`: [EXP_AI_005](../../../ai/experiments/EXP_AI_005/README.md). Not a Jetson figure.
 
 ## Tests
 

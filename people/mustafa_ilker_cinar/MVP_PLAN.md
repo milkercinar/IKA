@@ -42,7 +42,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I2 | Offline pretrained baseline + ilk fine-tune | DONE | I1 | `EXP_AI_001` test split metrikleri (precision/recall/mAP), model lisansı kayıtlı |
 | I3 | ONNX export ve masaüstü ölçümü | DONE | I2 | PyTorch-ONNX çıktı eşleşmesi; laptop FPS/latency (`EXP_AI_004`), Jetson iddiası yok |
 | I4 | `/perception/detections` ROS 2 node | DONE | I3 | Replay görüntüsünden contract'a uygun `Detection2DArray`; QoS/frame testleri |
-| I5 | Gazebo kamera canlı testi + `dataset_v0.2` | NEXT | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
+| I5 | Gazebo kamera canlı testi + `dataset_v0.2` | IN_PROGRESS | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
 | I6 | Minimum ön kamera RGB–LiDAR renklendirme | TODO | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -114,13 +114,14 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I5 — Gazebo kamera canlı testi + `dataset_v0.2`
 
-- Durum: NEXT
+- Durum: IN_PROGRESS
+- İlerleme: canlı test dilimi DONE 2026-11-04 (`EXP_AI_005`); `dataset_v0.2` kaldı.
 - Bağımlılık: I4. Oğuzhan'ın R3 MVP'si DONE (2026-10-28): sim kamera `/sensors/camera/front/image_raw` 1280x720 @ 15 Hz, simulation-only değerler (`config/simulation/sensor_models.yaml`).
 - Not: I4'te CPU ORT ile çıkış ~8.6 Hz (< 15 Hz kamera); eski karelerin kuyrukta beklemesi Gazebo testinde ele alınmalı (ör. bayat kare atlama).
 - Kabul kriterleri:
-  - [ ] Gazebo kamera görüntüsü node'a ulaşıyor ve tespitler topic'te.
+  - [x] Gazebo kamera görüntüsü node'a ulaşıyor ve tespitler topic'te. (2026-11-04 `EXP_AI_005`: contract tip/frame/QoS, sim saati; en yeni kare politikası ile görüntü yaşı ~137 ms (replay); kanonik sahnede hedef sınıf olmadığından 0 tespit.)
   - [ ] Sentetik inert işaret görüntüleri `dataset_v0.2` olarak versiyonlu; sim-to-real sınırı belgelenmiş.
-- Son oturum: —
+- Son oturum: 2026-11-04 `AI-SIMLIVE-001` (AI_WORKLOG).
 
 ### I6 — Minimum ön kamera RGB–LiDAR renklendirme
 
