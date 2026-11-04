@@ -26,6 +26,7 @@ install(PROGRAMS scripts/detection_node.py DESTINATION lib/${PROJECT_NAME})
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_rfdetr_onnx test/test_rfdetr_onnx.py TIMEOUT 60)
+  ament_add_pytest_test(test_latest_frame test/test_latest_frame.py TIMEOUT 60)
   ament_add_pytest_test(test_detection_node test/test_detection_node.py TIMEOUT 120)
 endif()
 
