@@ -6,13 +6,13 @@ Son güncelleme: 2026-11-04 (TURAN ürün yönü dokümanları `4c67692` ile `or
 
 TURAN Robotics/TURAN İKA/TURAN Ground modüler ürün yönü 2026-11-04'te belgelendi: sabit paletli platform, sabit otonomi/sensörler ve çıkarılabilir ön görev modülü. İlk modül hedefi zemin araştırmasıdır. RoboSense Airy 96 öne yatay montaj ve Holybro UM982 iki onboard anten **aday**; çoklu RGB kamera/panorama ve modül tanıma **hedef**tir. Okul yazılım gösterimi `SIMULATION_ONLY` doğrulama kapsamındadır. Kısmi fiziksel envanter durumu ayrı olarak `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`/`reported_present_unverified` kalır. Yeni mimari taslağı uygulama, satın alma, CAD veya fiziksel kabul değildir. [Ürün mimarisi](docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md) ve [doğrulama matrisi](docs/11_testing/TURAN_PRODUCT_VALIDATION.md).
 
-**Güncel `develop` kanıtı:** R1-R5 simülasyon ve elle kontrol araçları 2026-10-29 kayıtlarında mevcuttur. R6 2026-11-04'te başladı: sim gövdesi Oğuzhan'ın as-is ölçüleri (1300 × 772 × 486 mm), sim LiDAR Airy 96 aday datasheet profili (öne yatay), sim imajında GLIM 1.2.2; GLIM entegrasyonu ve 3B harita henüz yok. Ground backend v0.1, frontend v0.2 ve Fake Rover v0.2 survey provider'ı `develop` üzerindedir; Fake v0.2 PR #10 merge commit'i `c998a41`dir. Eski 2026-11-01 `IN_REVIEW` kayıtları merge öncesi kesittir. Survey backend/UI, Gazebo geçişi ve full parity tamamlanmadı. Bu dokümantasyon oturumunda runtime çalıştırılmadı; modül/CAN/panorama/RTK/3B map stream tamamlanmış sayılmaz. Aşağıdaki eski tarihli uygulama paragrafları tarihsel kesitlerdir; kod kanıtı için ilgili workspace STATUS ve Git'e bakılır.
+**Güncel `develop` kanıtı:** R1-R5 simülasyon ve elle kontrol araçları 2026-10-29 kayıtlarında mevcuttur. R6 2026-11-04'te başladı: sim gövdesi Oğuzhan'ın as-is ölçüleri (1300 × 772 × 486 mm), sim LiDAR Airy 96 aday datasheet profili (öne yatay), sim imajında GLIM 1.2.2; dünya ağaçlık-kayalık toprak açıklık. GLIM entegre edildi (ROS contract 1.4.0): `lio_map_bridge` `map -> odom`, `/localization/pose` ve `/mapping/points` üretir; `/mapping/map` ve `/mapping/traversability` projeksiyonları henüz yok. Ground backend v0.1, frontend v0.2 ve Fake Rover v0.2 survey provider'ı `develop` üzerindedir; Fake v0.2 PR #10 merge commit'i `c998a41`dir. Eski 2026-11-01 `IN_REVIEW` kayıtları merge öncesi kesittir. Survey backend/UI, Gazebo geçişi ve full parity tamamlanmadı. Bu dokümantasyon oturumunda runtime çalıştırılmadı; modül/CAN/panorama/RTK/3B map stream tamamlanmış sayılmaz. Aşağıdaki eski tarihli uygulama paragrafları tarihsel kesitlerdir; kod kanıtı için ilgili workspace STATUS ve Git'e bakılır.
 
 **Yeniden üretilmesi gereken eski artefakt:** `IKA_Proje_Teknik_Dosyasi.pdf` (26.10.2026) ve okul proposal'ı TURAN modüler ürün/panorama/Airy/UM982 yönünden önce yazıldı; güncel teknik karar kaynağı olarak kullanılmaz. PDF'ler bu yalnızca Markdown dokümantasyon görevinde değiştirilmedi. `deadlines.pdf` koordinasyon takvimidir, ürün uygulama veya donanım kabul kanıtı değildir.
 
 ## Durum
 
-Architecture Freeze v0.1, ROS contract 1.3.0, MQTT registry 1.1.0 ve payload schema 1.0.0 dokümante edildi. Mine-aware bounded-area survey, 3B mapping ve minimum front-camera RGB–LiDAR colorized point cloud current core'dur. **Paletli platform, monte motor/sürücüler, batarya, Jetson Orin NX 16 GB, FlySky i6 sistemi ve ESP32 sınıfı parçalar `reported_present_unverified`; major sensors/detector/network absent; mod `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`dır.** Exact identity/rating/working-state kabulü yoktur. Yazılım Fake/Gazebo parity ile ilerler; physical motion, electrical/vehicle safety acceptance geçene kadar blocked'dır. Jammy/Humble/Fortress image, scaffold, headless world, command graph ve contract kontrolleri daha önce geçti; canonical survey runtime, 3B/colorized mapper, physical detector/CAD/electrical/hardware acceptance henüz çalıştırılmadı.
+Architecture Freeze v0.1, ROS contract 1.4.0, MQTT registry 1.1.0 ve payload schema 1.0.0 dokümante edildi. Mine-aware bounded-area survey, 3B mapping ve minimum front-camera RGB–LiDAR colorized point cloud current core'dur. **Paletli platform, monte motor/sürücüler, batarya, Jetson Orin NX 16 GB, FlySky i6 sistemi ve ESP32 sınıfı parçalar `reported_present_unverified`; major sensors/detector/network absent; mod `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`dır.** Exact identity/rating/working-state kabulü yoktur. Yazılım Fake/Gazebo parity ile ilerler; physical motion, electrical/vehicle safety acceptance geçene kadar blocked'dır. Jammy/Humble/Fortress image, scaffold, headless world, command graph ve contract kontrolleri daha önce geçti; canonical survey runtime, 3B/colorized mapper, physical detector/CAD/electrical/hardware acceptance henüz çalıştırılmadı.
 
 ## Frozen / Tamamlanan Tasarım
 
@@ -20,7 +20,7 @@ Architecture Freeze v0.1, ROS contract 1.3.0, MQTT registry 1.1.0 ve payload sch
 - Linux host standardı Ubuntu 24.04.4 LTS amd64; Humble runtime Jammy container olarak ayrıldı.
 - Tek rover digital twin ve Fake/Gazebo/Physical contract parity.
 - Rover içi ROS 2; dış sınır Gateway MQTT/API/WebSocket; video WebRTC/RTSP.
-- Canonical TF/topic contracts; ROS contract 1.3.0, MQTT registry 1.1.0 and independently versioned payload schema 1.0.0.
+- Canonical TF/topic contracts; ROS contract 1.4.0 (GLIM `map -> odom`, 2026-11-04), MQTT registry 1.1.0 and independently versioned payload schema 1.0.0.
 - `/cmd_vel`, navigation status and vehicle status message types exact; MQTT QoS/retain/stale rules machine-readable.
 - Twelve executable JSON Schemas, thirteen valid examples and four negative contract cases validated.
 - Role-specific onboarding + `CONTRACT_USAGE.md` files and mandatory end-of-session memory loop.
@@ -70,7 +70,7 @@ Her 1–2 haftada canonical mine-aware survey senaryosu test edilir: UI local-ma
 - LiDAR, ground detector/head count/protocol, RGB camera count/models, GNSS/RTK receiver topology, IMU and field-network selections/receipt.
 - Key switch, contactor, fuses, E-stop, charge port/charger/BMS/interlock, wire/connectors and physical electrical acceptance evidence; owner Nisa, values TBD.
 - Jetson board image/JetPack/CUDA/TensorRT matrisi.
-- Exact point-cloud-to-scan projection, core 3D mapping stack, 2.5D traversability implementation and map-stream transport.
+- Jetson/field validation of GLIM 3D mapping and scan projection (sim choice done, ADR 2026-11-04), 2.5D traversability implementation and map-stream transport.
 - Detector effective swath/height/speed/soil/EMI response, normalization/calibration, mount geometry and survey policy thresholds.
 - WebRTC vs RTSP; SQLite vs PostgreSQL; MapLibre vs Leaflet.
 - Motor protocol/limits, network security/auth and broker deployment.

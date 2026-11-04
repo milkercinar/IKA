@@ -1,0 +1,20 @@
+# /sensors/lidar/scan from /sensors/lidar/points (ADR 2026-11-04 R6 mapping).
+# The scan is a level 2D slice in base_link, used by Collision Monitor and the
+# rover_vehicle LiDAR-freshness interlock (R7); it is not the SLAM input.
+# Simulation values: band and resolution follow the generic L1 base_link height
+# (0.12 m above ground) and the Airy 96 candidate (0.4 deg horizontal); replace
+# with accepted CAD/as-built and driver evidence. Behind the dome-forward LiDAR
+# the scan is +inf (instant blind zone), never "free".
+pointcloud_to_laserscan:
+  ros__parameters:
+    target_frame: base_link
+    transform_tolerance: 0.05
+    min_height: 0.03          # 0.15 m above flat ground
+    max_height: 0.88          # 1.0 m above flat ground
+    angle_min: -3.14159265
+    angle_max: 3.14159265
+    angle_increment: 0.0069813  # 0.4 deg
+    scan_time: 0.1
+    range_min: 0.1
+    range_max: 60.0
+    use_inf: true

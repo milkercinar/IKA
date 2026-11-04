@@ -1,5 +1,27 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-04 — R6 LiDAR-Inertial Haritalama (GLIM) ve ROS Contract 1.4.0
+
+Status: Accepted by Oğuzhan Elmas (C yolu: "en yakını c seçeneği ile yap"; contract değişikliği: "gerekiyorsa yap"; "şimdi ne yapman gerekiyorsa onu yap")
+
+Context:
+- R6 core 3B haritayı ve `map -> odom` sahibini belirlemeliydi. `EXP_SLAM_003` GLIM'in Airy 96 aday montajıyla LiDAR-IMU dönüşümünün doğru çalıştığını, ağaçlık-kayalık açıklıkta ve zemin bandı kırpılmış seyrek sahnede santim düzeyinde izlediğini gösterdi; aynı rotada palet+IMU EKF 0.32 m kaydı.
+- GLIM her zaman kendi `map -> odom -> base` TF'ini yayınlar; kapatma seçeneği yoktur. 1.3.0 contract'ı `map -> odom`u SLAM Toolbox'a, `/sensors/lidar/scan`'i `lidar_link`'e veriyordu; öne yatık LiDAR'da `lidar_link` düzlemi dikeydir.
+- Canlı entegrasyonda iki tuzak bulundu: (1) callback içinde bekleyen TF sorgusu tek iş parçacıklı rclpy düğümünde `/tf` işlemeyi aç bırakıp tamponu ~1.7 s geride tuttu; (2) include edilen launch'lar aynı `params_file` argümanını paylaştığı için tarama düğümü EKF yapılandırmasını aldı.
+
+Decision:
+- ROS contract **1.4.0**. `map -> odom` mapping/slam_localization modlarında yalnız `lio_map_bridge`'indir: T_map_base (GLIM pozu, `map` = GLIM dünya frame'inin `base_link` başlangıcına kaydırılmış hali) × ters(EKF `odom -> base_link`). Lokal EKF `odom -> base_link` sahibi olarak kalır (palet + IMU; GLIM bozulursa sürekli). Gelecek GNSS-global modunda `lio_map_bridge` TF'i kapatılır.
+- GLIM 1.2.2 (CPU) `rover_navigation/launch/lio_mapping.launch.py` ile `glim_*` frame adları ve `/tf`, `/tf_static` → `/glim_ros/tf*` remap'iyle çalışır. `/glim_ros` (`/sim` gibi) özel uygulama alanıdır; yalnız `lio_map_bridge` tüketir. Çalışma zamanı GLIM config'i `config/glim/` + launch'ta `sandbox_dimensions.yaml`'dan türetilen LiDAR-IMU dönüşümü ve zemin bandı kırpması (`ground_band_m` 0.225, `EXP_SLAM_003`) + `lidar_timing` (`frame` Gazebo, `per_point` zaman damgalı sürücü). Alt harita başına anahtar kare 15 → 5 (yavaş paletli araç; sim ayarı).
+- `lio_map_bridge` ayrıca `/localization/pose` (frame `map`, GLIM kovaryansı) ve `/mapping/points` (GLIM global haritası `map`'te, GLIM güncelledikçe ≤ 10 s'de bir) üretir. Ani `map -> odom` sıçramalarını (0.5 m / 0.17 rad) reddeder, 20 ardışık tutarlı güncellemeden sonra kabul eder (döngü kapatma). Callback'lerde beklemez; GLIM pozu TF'ten ileride kalırsa zamanlayıcıda yeniden dener.
+- `/sensors/lidar/scan` `pointcloud_to_laserscan` ile `base_link`'te seviye dilimdir (zeminden 0.15-1.0 m, 0.4°), Collision Monitor ve R7 tazelik kilidi içindir, SLAM girdisi değildir; gözlenmeyen yönler +inf'tir. `/mapping/map` artık 3B harita projeksiyonudur (üretici sonraki R6 dilimi); SLAM Toolbox canonical değildir.
+- MQTT 1.1.0 ve payload 1.0.0 değişmez; Gateway ve Ground Station etkilenmez.
+
+Consequences:
+- `compatibility/{topic_contract,frames,versions}.yaml`, Interface v1, TF kuralları, ROS2 arayüz belgesi, sistem mimarisi ve paket README'leri güncellendi; validatör yeni sahipliği, özel alanı ve tarama frame'ini kontrol eder. `test_sim_mapping.py` tek `map -> odom` yayıncısını, `/localization/pose` ve tarama sözleşmesini, kare rotada eşikli GLIM doğruluğunu ve `/mapping/points`'i doğrular.
+- `/mapping/points` best-effort ve seyrek yayınlandığı için geç bağlanan tüketici ilk haritayı bekler; 3B aktarım T5'te ele alınır. GLIM CPU modunda çalışır; Jetson CUDA sürümü ve saha performansı ölçülmedi. Tamamen açık düz alanda LiDAR odometrisi zayıflar; sağlık kapısı ve EKF bunu sınırlar, ölçümü açıktır.
+- R6 kalan işi: `/mapping/map` ve `/mapping/traversability` projeksiyonları, harita kaydetme/sürümleme ve tam `EXP_SLAM_001`.
+
+
 ## 2026-11-04 — R6 Sim Arazisi ve Yatık LiDAR'da Zemin Bandı Bulgusu
 
 Status: Accepted by Oğuzhan Elmas ("şimdi sonraki adıma geç": önerilen gerçekçi arazi adımı)

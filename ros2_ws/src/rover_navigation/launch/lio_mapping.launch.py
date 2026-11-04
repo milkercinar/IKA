@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Core 3D LiDAR-inertial mapping (MVP R6): GLIM + lio_map_bridge.
+
+GLIM always broadcasts its own map -> odom -> imu TF, so it runs with private
+`glim_*` frame names and its TF remapped to `/glim_ros/tf`; `/glim_ros/*` is an
+internal implementation namespace (ADR 2026-11-04). `lio_map_bridge` alone turns
+the GLIM pose into the canonical `map -> odom` edge, `/localization/pose` and
+`/mapping/points`. The local EKF keeps `odom -> base_link`.
+
+The run-time GLIM config is the package's `config/glim/` plus values derived at
+launch: the LiDAR-IMU extrinsic and the ground-band crop box come from the
+rover description's sensor mounts (single source), the LiDAR timing model from
+`lidar_timing` (`frame` for Gazebo's instantaneous clouds, `per_point` for a
+driver that stamps every point).
+"""
+
+import json
+import math
+from pathlib import Path
+import shutil
+import tempfile
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, OpaqueFunction
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+import numpy as np
+import yaml
+
+
+def transform(xyz, rpy):
+    """4x4 homogeneous transform from URDF-style xyz and fixed-axis roll/pitch/yaw."""
+    roll, pitch, yaw = rpy
+    cr, sr, cp, sp, cy, sy = (math.cos(roll), math.sin(roll), math.cos(pitch), math.sin(pitch), math.cos(yaw), math.sin(yaw))
+    out = np.eye(4)
+    out[:3, :3] = [
+        [cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+        [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+        [-sp, cp * sr, cp * cr],
+    ]
+    out[:3, 3] = xyz
+    return out
+
+
+def quaternion(rotation):
+    """(x, y, z, w) of a rotation matrix."""
+    w = math.sqrt(max(0.0, 1.0 + np.trace(rotation))) / 2.0
+    if w > 1e-6:
+        return [
+            (rotation[2, 1] - rotation[1, 2]) / (4 * w),
+            (rotation[0, 2] - rotation[2, 0]) / (4 * w),
+            (rotation[1, 0] - rotation[0, 1]) / (4 * w),
+            w,
+        ]
+    axis = int(np.argmax(np.diag(rotation)))
+    j, k = (axis + 1) % 3, (axis + 2) % 3
+    s = math.sqrt(1.0 + rotation[axis, axis] - rotation[j, j] - rotation[k, k]) * 2.0
+    q = [0.0, 0.0, 0.0, (rotation[k, j] - rotation[j, k]) / s]
+    q[axis] = s / 4.0
+    q[j] = (rotation[j, axis] + rotation[axis, j]) / s
+    q[k] = (rotation[k, axis] + rotation[axis, k]) / s
+    return q
+
+
+def glim_config(context):
+    timing = LaunchConfiguration("lidar_timing").perform(context)
+    if timing not in ("frame", "per_point"):
+        raise RuntimeError("lidar_timing must be 'frame' or 'per_point'")
+    ground_band_m = float(LaunchConfiguration("ground_band_m").perform(context))
+    use_sim_time = LaunchConfiguration("use_sim_time").perform(context).lower() == "true"
+
+    dims_file = Path(get_package_share_directory("rover_description")) / "config" / "sandbox_dimensions.yaml"
+    dims = yaml.safe_load(dims_file.read_text(encoding="utf-8"))
+    mounts = dims["sensor_mounts"]
+    base_to_lidar = transform(mounts["lidar_link"]["xyz"], mounts["lidar_link"]["rpy"])
+    base_to_imu = transform(mounts["imu_link"]["xyz"], mounts["imu_link"]["rpy"])
+    lidar_to_imu = np.linalg.inv(base_to_lidar) @ base_to_imu  # p_lidar = T_lidar_imu * p_imu
+    if not np.allclose(base_to_imu[:3, :3], np.eye(3)):
+        raise RuntimeError("the ground-band crop assumes imu_link axes aligned with base_link")
+    # Ground in the imu frame while the rover stands on flat ground.
+    ground_z_imu = -(dims["tracked_base"]["base_link_height_above_ground_m"] + mounts["imu_link"]["xyz"][2])
+
+    run_dir = Path(tempfile.mkdtemp(prefix="ika_glim_"))
+    config_dir = run_dir / "config"
+    shutil.copytree(Path(get_package_share_directory("rover_navigation")) / "config" / "glim", config_dir)
+
+    def update(name, section, values):
+        path = config_dir / name
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data[section].update(values)
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+    update("config_sensors.json", "sensors", {
+        "T_lidar_imu": [float(v) for v in lidar_to_imu[:3, 3]] + quaternion(lidar_to_imu[:3, :3]),
+        "global_shutter_lidar": timing == "frame",
+    })
+    # EXP_SLAM_003: with the dome-forward mount, ground points suppress yaw in
+    # sparse scenes, so registration ignores the band near the ground plane.
+    update("config_preprocess.json", "preprocess", {
+        "crop_bbox_min": [-100.0, -100.0, ground_z_imu - 0.5],
+        "crop_bbox_max": [100.0, 100.0, ground_z_imu + ground_band_m],
+    })
+    update("config_logging.json", "logging", {"log_dir": str(run_dir)})
+
+    imu = mounts["imu_link"]
+    return [
+        Node(
+            package="glim_ros",
+            executable="glim_rosnode",
+            name="glim_ros",
+            output="log",
+            parameters=[{
+                "config_path": str(config_dir),
+                "dump_path": str(run_dir / "dump"),
+                "use_sim_time": use_sim_time,
+            }],
+            remappings=[("/tf", "/glim_ros/tf"), ("/tf_static", "/glim_ros/tf_static")],
+        ),
+        Node(
+            package="rover_navigation",
+            executable="lio_map_bridge.py",
+            name="lio_map_bridge",
+            output="screen",
+            parameters=[{
+                "imu_xyz": [float(v) for v in imu["xyz"]],
+                "imu_rpy": [float(v) for v in imu["rpy"]],
+                "use_sim_time": use_sim_time,
+            }],
+        ),
+    ]
+
+
+def generate_launch_description():
+    return LaunchDescription(
+        [
+            DeclareLaunchArgument("use_sim_time", default_value="false"),
+            DeclareLaunchArgument(
+                "lidar_timing",
+                default_value="per_point",
+                description="'frame' when every point shares the cloud stamp (Gazebo), 'per_point' for a timestamping driver.",
+            ),
+            DeclareLaunchArgument(
+                "ground_band_m",
+                default_value="0.225",
+                description="Height above the ground plane excluded from LiDAR odometry registration (EXP_SLAM_003).",
+            ),
+            OpaqueFunction(function=glim_config),
+        ]
+    )
+

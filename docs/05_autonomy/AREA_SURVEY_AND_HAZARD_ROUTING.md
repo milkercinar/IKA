@@ -10,7 +10,7 @@ Status: current core architecture; implementation not yet complete.
 - Hazard zones: `/mapping/hazard_zones`; consumed as keep-out/exclusion input.
 - Detector readings/anomalies: `/sensors/ground_detector/reading` -> `/perception/ground_anomalies`.
 
-Exact 3D SLAM, elevation-map and Nav2 layer implementations remain TBD until compute/LiDAR evidence exists. Topic semantics remain stable behind adapters.
+The 3D SLAM is GLIM (ADR 2026-11-04, sim evidence); elevation-map and Nav2 layer implementations remain TBD until R6/R8 evidence exists. Topic semantics remain stable behind adapters.
 
 ## Mission State Machine
 

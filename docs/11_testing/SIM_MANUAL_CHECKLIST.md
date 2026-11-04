@@ -15,7 +15,7 @@ Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güven
    ros2 launch rover_bringup sim.launch.py rviz:=true
    ```
 
-   Gazebo ve RViz (`rover_bringup/rviz/sim.rviz`, sabit frame `odom`) açılır. Hibrit GPU'lu laptopta PRIME değişkenleri: [DOCKER_AND_DEVCONTAINER.md](../04_software/DOCKER_AND_DEVCONTAINER.md).
+   Gazebo ve RViz (`rover_bringup/rviz/sim.rviz`, sabit frame `map`; `map` GLIM ilk pozunu verince, birkaç saniye içinde oluşur) açılır. Hibrit GPU'lu laptopta PRIME değişkenleri: [DOCKER_AND_DEVCONTAINER.md](../04_software/DOCKER_AND_DEVCONTAINER.md).
 3. Her yeni terminalde iki `source` gerekir; yalnız `/opt/ros/humble` yüklenirse `rover_interfaces` mesajları "invalid" görünür:
 
    ```bash
@@ -48,6 +48,9 @@ Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güven
 | 12 | R5 | `ros2 run rover_bringup localization_error_monitor.py` açıkken sür | Düz sürüşte hata ~0; kavisli sürüşte birkaç metrede birkaç cm-dm (aşağıdaki L1 notu). Yaw hatası < 1°. |
 | 13 | R3 | Dedektör kafasını (gövde merkezinin 0.75 m önü, ön modül varsayımı) `inert_01` (x 3.0, y 1.5) üstüne sür; `ros2 topic echo /sensors/ground_detector/reading --field normalized_signal` | Hedefe yaklaşınca sinyal ~0.9'a yükseliyor, uzaklaşınca 0'a iniyor; `health: 1` (OK). Sinyal 0 bölgesi "temiz" anlamına gelmez. |
 | 14 | R5 | Rampaya (merkez x -6, y 4; alçak ucu batıda x ≈ -8) batıdan doğuya doğru çık | Gözlem: rover tırmanıyorsa monitördeki `z` ve RViz eğimi artmalı. Takılırsa kaydet; rampa davranışı henüz otomatik test edilmedi. |
+| 15 | R6 | `ros2 run tf2_ros tf2_echo map odom`; RViz "Map pose" okları | `map -> odom` var ve yavaş değişiyor; yeşil harita pozu oklar rotayı izliyor. Kavisli sürüşte EKF okları (mavi) birkaç dm sapabilir, harita pozu sapmaz. |
+| 16 | R6 | Alanda birkaç tur at, RViz "3D map /mapping/points" | Ağaçlar, kayalar ve engeller birikmiş 3B harita olarak görünüyor; harita GLIM güncelledikçe (≤ 10 s) yenilenir, ilk harita birkaç metre sürüşten sonra gelir. |
+| 17 | R6 | RViz "Scan /sensors/lidar/scan" katmanını aç | Sarı tarama `base_link` çevresinde yalnız önde; arkada nokta yok (LiDAR öne yatık, arka anlık kör; boşluk 'serbest alan' değildir). |
 
 ## 2. Bilinen L1 Davranışları
 

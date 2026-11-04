@@ -1,5 +1,16 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-04 — ROS contract 1.4.0 (R6 GLIM haritalama) -> ekip
+
+- Durum: OPEN (bilgilendirme)
+- Koordinatör: Oğuzhan Elmas
+- Değişen: `map -> odom` artık `lio_map_bridge` (GLIM LiDAR-inertial) tarafından; `/localization/pose` ve `/mapping/points` üreticisi `lio_map_bridge`; `/sensors/lidar/scan` `base_link` seviye dilimi; `/glim_ros/*` özel alan (tüketmeyin). Sim dünyası ağaçlık-kayalık açıklık, sim LiDAR Airy 96 aday profili, gövde as-is ölçüleri.
+- Değişmeyen: MQTT 1.1.0 / payload 1.0.0; Gateway ve Ground Station sözleşmesi aynı.
+- İlker/Baran: `map` frame'i ve `/mapping/points` R15 renkli bulut ve anomali konumlandırması için kullanılabilir; kamera ve detections sözleşmesi değişmedi.
+- Zeynep: Görünür değişiklik yok; 3B harita aktarımı T5'te.
+- Herkes: sim imajını yeniden derleyin (GLIM eklendi).
+
+
 ## 2026-11-04 — TURAN MVP rotası ve eski kayıtlar -> rol sahipleri (TURAN-MVP-ROUTE-025)
 
 - Durum: OPEN

@@ -123,7 +123,7 @@ Canonical topic registry is `compatibility/topic_contract.yaml`. Key names:
 /perception/scene_report
 ```
 
-Core mapping includes `/mapping/points` 3D output and `/perception/lidar/colorized_points` minimum front-camera colorized output; `/mapping/map` and `/mapping/traversability` are Nav2-facing 2D/2.5D products. Exact 3D mapper remains TBD. ROS contract `1.3.0` preserves command/survey interfaces and promotes the existing colorized topic to core; MQTT registry remains `1.1.0`, payload schemas `1.0.0`. Only Collision Monitor publishes final `/cmd_vel`; Humble stale-sensor behavior still requires the independent `rover_vehicle` freshness gate.
+Core mapping includes `/mapping/points` 3D output and `/perception/lidar/colorized_points` minimum front-camera colorized output; `/mapping/map` and `/mapping/traversability` are Nav2-facing 2D/2.5D products. The 3D mapper is GLIM 1.2.2 LiDAR-inertial mapping (ADR 2026-11-04, ROS 1.4.0; sim evidence `EXP_SLAM_003`), with Jetson and field performance still to be measured. ROS contract `1.4.0` (2026-11-04) gives `map -> odom` to `lio_map_bridge` (GLIM LiDAR-inertial mapping), names the `/localization/pose` and `/mapping/points` producers, makes `/sensors/lidar/scan` a level `base_link` slice and declares the private `/glim_ros` namespace; ROS `1.3.0` preserved command/survey interfaces and promoted the existing colorized topic to core; MQTT registry remains `1.1.0`, payload schemas `1.0.0`. Only Collision Monitor publishes final `/cmd_vel`; Humble stale-sensor behavior still requires the independent `rover_vehicle` freshness gate.
 
 ## Gateway Contract
 
@@ -169,4 +169,4 @@ Canonical docs:
 
 ## Current TBDs
 
-Exact model/revision/rating and acceptance evidence for reported-present chassis/drive/battery/RC/compute parts; all absent sensor/detector/network selections; detector head count/protocol/effective swath/height/performance; motor driver/encoder protocol; JetPack release; camera count/intrinsics/extrinsics; GNSS receiver/dual-antenna role; scan projection/core 3D-map stack; DB/map/video/3D-stream choices; network broker/auth; key switch/contactor/fuse/charge-port/E-stop parts and exact electrical values. Never invent.
+Exact model/revision/rating and acceptance evidence for reported-present chassis/drive/battery/RC/compute parts; all absent sensor/detector/network selections; detector head count/protocol/effective swath/height/performance; motor driver/encoder protocol; JetPack release; camera count/intrinsics/extrinsics; GNSS receiver/dual-antenna role; Jetson/field validation of the GLIM 3D map and its 2D/2.5D projections; DB/map/video/3D-stream choices; network broker/auth; key switch/contactor/fuse/charge-port/E-stop parts and exact electrical values. Never invent.

@@ -31,7 +31,7 @@ ros2_ws/src/
   rover_simulation/    Fortress worlds, plugins, bridges, scenarios and sim tests
   rover_bringup/       Integrated launch and parameter composition
   rover_localization/  Local/global mode-specific estimation
-  rover_navigation/    SLAM Toolbox, Nav2, teleop/safety command chain
+  rover_navigation/    GLIM 3D mapping + lio_map_bridge, scan projection, Nav2, teleop/safety command chain
   rover_vehicle/       Watchdog and sim/physical actuator adapter boundary
 ```
 

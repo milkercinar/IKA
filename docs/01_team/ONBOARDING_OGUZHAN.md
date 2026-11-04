@@ -41,12 +41,12 @@ OÄŸuzhan sabit otonomi/platform ve tek canonical Xacro/Gazebo sahibi olarak modÃ
 ## Contract Use
 
 - Sensor/Gazebo/physical adapters publish the exact topics/types/frames in `compatibility/topic_contract.yaml`.
-- Local EKF owns `odom -> base_link`; SLAM Toolbox owns `map -> odom` only in mapping/SLAM-localization modes. Future GNSS-global mode is mutually exclusive.
+- Local EKF owns `odom -> base_link`; `lio_map_bridge` (GLIM) owns `map -> odom` only in mapping/SLAM-localization modes (ROS 1.4.0). Future GNSS-global mode is mutually exclusive.
 - Nav2 `controller_server` and `behavior_server` publish only `/cmd_vel_nav`; authorized teleop publishes `/cmd_vel_teleop`; mux -> smoother -> Collision Monitor alone produces final `/cmd_vel`. Start navigation through `rover_navigation/launch/safe_navigation.launch.py`, never Humble's upstream navigation launch directly. Do not add a ROS namespace argument: canonical topics are global absolute; isolation uses the registered domain/partition profile.
 - Humble Collision Monitor ignores stale LiDAR input. Before physical movement, implement and verify `rover_vehicle` fail-safe command and `/sensors/lidar/scan` freshness interlocks; exact timeouts remain TBD until measured.
 - Vehicle layer consumes final `/cmd_vel`, enforces watchdog/selected-hardware limits, and publishes exact vehicle status/battery messages. Physical E-stop remains separate.
 - Power/charge/interlock health uses existing `/vehicle/status` and `/vehicle/battery`; do not invent public topics. The external key is not a direct software command and physical motion remains blocked until Nisa's electrical acceptance and Rover Core interlocks pass.
-- `/perception/lidar/colorized_points` is the ROS 1.3.0 core minimum output using the front camera. Additional camera frames/topics require ADR; two physical GNSS mounts do not change canonical `gnss_link` before exact receiver topology is accepted.
+- `/perception/lidar/colorized_points` is the ROS 1.3.0+ core minimum output using the front camera. Additional camera frames/topics require ADR; two physical GNSS mounts do not change canonical `gnss_link` before exact receiver topology is accepted.
 - Gateway translates Nav2/action/status and ROS telemetry to `compatibility/mqtt_contract.yaml`; it does not invent a second schema.
 - Survey chain is exact: `/sensors/ground_detector/reading` -> `/perception/ground_anomalies` -> `/mapping/hazard_zones`; coverage owns `/mapping/survey_state`, planner owns `/navigation/survey_route`, orchestrator owns `/mission/survey_status`. `SurveyArea` is the long-running action.
 - `scanned_no_indication` is not safe/cleared and `suspected_hazard` is not a confirmed mine. Valid indication creates a keep-out/replan; continue reachable coverage without per-event approval, never force a no-route crossing.
@@ -63,7 +63,7 @@ Root [deadlines.pdf](../../deadlines.pdf) sets W01-W14 Otonom target weeks and G
 1. Copy `compatibility/env/oguzhan.env.example` to `.env` and run `bash compatibility/validate_runtime_env.sh .env`.
 2. Check `PROJECT_STATUS.md` and Rover Core `STATUS.md`: the Humble/Fortress sim image and ten package scaffolds passed on 2026-10-07. Rebuild only after relevant Docker/dependency changes; do not repeat work just because a new chat starts.
 3. Build the clearly labeled L1 tracked rover (Fortress TrackedVehicle) and canonical `/clock`/TF/sensor flow. It remains simulation-only evidence until reviewed CAD/as-built correlation; no unmeasured physical limit/calibration claim is allowed.
-4. Retain the incremental 2D SLAM Toolbox/Nav2 path, then validate core 3D map + 2.5D traversability. Complete `rover_vehicle` freshness and Nav2/teleop command-chain acceptance before moving survey missions; then add coverage, anomaly keep-out/replan and Gateway/Fake parity entirely in simulation.
+4. Use GLIM LiDAR-inertial 3D mapping (ROS 1.4.0) and its 2D/2.5D projections for Nav2. Complete `rover_vehicle` freshness and Nav2/teleop command-chain acceptance before moving survey missions; then add coverage, anomaly keep-out/replan and Gateway/Fake parity entirely in simulation.
 5. Validate Nav2/teleop safety separately with `ros2 run rover_navigation check_velocity_authority.py --full-chain` while the canonical simulation stack is running.
 6. Integrate AI's minimum front-camera RGB-LiDAR colorization as core R15, and run simulation-mode `EXP_SLAM_###`, `EXP_SURVEY_###`, `EXP_GROUND_###`, `EXP_NAV_###` and `EXP_FUSION_###`; record the actual mode and hardware state rather than `none` by default.
 7. In separate gated physical tasks, identify reported-present parts, receive Nisa/Ahmet handoffs, replace only evidence-backed placeholders, then correlate against as-built hardware.

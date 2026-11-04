@@ -22,7 +22,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Build/dil: colcon, Python 3.10, C++17. Robot: URDF/Xacro.
 - Bu seçimler ve canonical topic/frame/schema adları yalnızca kabul edilmiş ADR ile değişir.
 - Yeni topic, frame, API route, MQTT topic veya custom message icat etme. İhtiyaç varsa ADR öner ve bütün contract/config/example dosyalarını birlikte güncelle.
-- 2026-11-04 TURAN ürünü için Airy 96/UM982, çoklu kamera, panorama, modül kimliği/CAN ve yeni görev komutları **hedef veya adaydır**. Bir tasarım resmi, hazır donanım veya çalışan yazılım kanıtı değildir. Mevcut ROS/MQTT 1.3.0/1.1.0 contract aynen geçerlidir; yeni arayüz uygulamadan önce ADR gerekir.
+- 2026-11-04 TURAN ürünü için Airy 96/UM982, çoklu kamera, panorama, modül kimliği/CAN ve yeni görev komutları **hedef veya adaydır**. Bir tasarım resmi, hazır donanım veya çalışan yazılım kanıtı değildir. Mevcut ROS/MQTT 1.4.0/1.1.0 contract aynen geçerlidir (ROS 1.4.0, 2026-11-04: GLIM tabanlı `map -> odom` ve seviye `base_link` taraması); yeni arayüz uygulamadan önce ADR gerekir.
 - Canonical ROS topic'leri global absolute adlardır; launch namespace argümanı ekleme. Geliştirici izolasyonu kayıtlı `ROS_DOMAIN_ID` + `GZ_PARTITION` profilleriyle yapılır.
 - Fake Rover, Gazebo Rover ve Physical Rover aynı outward-facing logical contract’ı vermek ZORUNDADIR. Kaynak türü yalnızca adapter/config ile değişir.
 - Bilinmeyen donanım modeli, pin, voltaj, covariance, calibration veya performans değeri tahmin edilmez; `TBD` yazılır ve kullanıcıdan ölçüm/model istenir.

@@ -13,5 +13,5 @@ Custom interfaces are justified for the mine-aware area-survey evidence model be
 - `SurveyStatus`: continuous survey progress.
 - `SurveyArea`: long-running local-map polygon action.
 
-The exact fields are frozen with ROS contract 1.3.0. Fake/Gazebo/Physical sources keep the same meanings. Device raw protocol and calibration coefficients remain adapter/config details until hardware is accepted.
+The exact fields are frozen with ROS contract 1.4.0 (unchanged since 1.2). Fake/Gazebo/Physical sources keep the same meanings. Device raw protocol and calibration coefficients remain adapter/config details until hardware is accepted.
 

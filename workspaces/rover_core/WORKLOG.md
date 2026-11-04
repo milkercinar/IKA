@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-11-04 - R6 dördüncü dilim: GLIM entegrasyonu ve ROS contract 1.4.0
+
+- İnsan sorumlu: Oğuzhan Elmas ("şimdi ne yapman gerekiyorsa onu yap"; contract için "gerekiyorsa yap")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-LIO-INTEGRATION-029`
+- Yapılanlar: `rover_navigation/config/glim/` (GLIM CPU config, MIT), `launch/lio_mapping.launch.py` (LiDAR-IMU dönüşümü ve zemin bandı kutusu `sandbox_dimensions.yaml`'dan, `lidar_timing`, `/tf` → `/glim_ros/tf`), `scripts/lio_map_bridge.py` (`map -> odom`, `/localization/pose`, `/mapping/points`, sıçrama kapısı + kalıcı düzeltme kabulü, callback'te beklemeyen TF), `config/scan_projection.yaml` + `launch/scan_projection.launch.py` (seviye `base_link` taraması); `sim.launch.py` ikisini içerir; RViz `map` frame'i ve harita katmanları; `test_sim_mapping.py`; sensör/yerelleştirme testleri ve validatör 1.4.0'a; contract YAML ve canonical belgeler; ADR; `EXP_SLAM_001` (LIO dilimi).
+- Entegrasyon bulguları: bloklayan TF sorgusu `/tf` kuyruğunu ~1.7 s geride tuttu (kuyruk 100 / ~60 msg/s) → bekleme yok + zamanlayıcıda yeniden deneme; include edilen launch'lar `params_file` argümanını paylaştı → `scan_params_file`; alt harita 15 anahtar kareyle gecikti → 5.
+- Doğrulama: `EXP_SLAM_001` LIO dilimi 0.013 m / 0.001 ve 0.0004 rad (eşik 0.20 m / 0.07 rad); GUI'de 9.5 m karışık rotada harita pozu 0.005 m vs EKF 0.32 m; tam suit iki koşu (1. koşuda aralıklı smoke kapanış çökmesi, tek başına 3/3; 2. koşu 82/82); repo validatörleri.
+- Sonraki adım: `/mapping/map` + `/mapping/traversability` projeksiyonu.
+
 ## 2026-11-04 - R6 üçüncü dilim: ağaçlık-kayalık toprak açıklık
 
 - İnsan sorumlu: Oğuzhan Elmas ("ağaçlık kayalık toprak bir alan gibi bir şey yapabilirsin")

@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 — R6-LIO-INTEGRATION-029 — GLIM LiDAR-inertial haritalama entegrasyonu ve ROS contract 1.4.0
+
+- Kayıt durumu: COMPLETED (R6 dördüncü dilimi; R6 IN_PROGRESS)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; C yolunu seçti, contract değişikliğine "gerekiyorsa yap" dedi, ardından "şimdi ne yapman gerekiyorsa onu yap".
+- İstek ve kapsam: R6'nın sıradaki adımı: GLIM'i sisteme kalıcı bağlamak, `map -> odom` sahibini belirlemek, contract'ı buna göre revize etmek.
+- Başlangıç durumu: `develop` `4078a7f` (orman dünyası + İlker'in I3/I4 tespit düğümü); GLIM yalnız geçici denemelerde çalışıyordu; contract 1.3.0.
+- Ayrıntılı yapılanlar: GLIM config/launch (`rover_navigation`), `lio_map_bridge` (tek `map -> odom`, `/localization/pose`, `/mapping/points`, sağlık kapısı), seviye `base_link` taraması, sim launch/RViz, `test_sim_mapping.py`, mevcut testlerin ADR'ye göre güncellenmesi, ROS contract 1.4.0 (topic/frames/versions, Interface v1, TF, ROS2 arayüz, mimari, README'ler, AGENTS/AI_CONTEXT/PROJECT_STATUS), validatör, ADR, `EXP_SLAM_001` LIO dilimi, elle kontrol listesine 3 madde, ekip handoff'u. Canlı entegrasyonda üç sorun bulunup düzeltildi (TF kuyruğu açlığı, launch argüman sızıntısı, alt harita gecikmesi).
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_navigation/{config/glim/*.json,config/scan_projection.yaml,launch/lio_mapping.launch.py,launch/scan_projection.launch.py,scripts/lio_map_bridge.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,rviz/sim.rviz,test/test_sim_mapping.py,test/test_sim_sensors.py,test/test_sim_localization.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/{rover_localization,rover_interfaces}/README.md`; `compatibility/{topic_contract,frames,versions}.yaml`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `AGENTS.md`; `AI_CONTEXT.md`; `PROJECT_STATUS.md`; `docs/01_team/{ONBOARDING_OGUZHAN,MINE_SURVEY_ROLE_PLAN}.md`; `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`; `docs/05_autonomy/{slam_mapping,localization_sensor_fusion,AREA_SURVEY_AND_HAZARD_ROUTING}.md`; `docs/08_simulation_gazebo/setup_and_usage.md`; `docs/09_modules/ground_scan.md`; `docs/10_interfaces_protocols/{ROVER_COMMUNICATION_INTERFACE_V1,ROS2_INTERFACE_CONTRACT,TF_FRAME_CONVENTION}.md`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `people/oguzhan_elmas/{MVP_PLAN,PROFILE,AI_WORKLOG}.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG,experiments/EXP_SLAM_001}.md`; `workspaces/_shared/HANDOFF.md`.
+- Kararlar ve contract etkisi: ADR "R6 LiDAR-Inertial Haritalama (GLIM) ve ROS Contract 1.4.0" (Oğuzhan onaylı). ROS 1.4.0: `map -> odom` → `lio_map_bridge`; `/sensors/lidar/scan` frame `base_link`; üreticiler adlandırıldı; `/glim_ros` özel alan; `/mapping/map` 3B projeksiyonu. MQTT 1.1.0 / payload 1.0.0 değişmedi.
+- Doğrulama: `EXP_SLAM_001` LIO dilimi iki koşu 0.013 m / ≤ 0.001 rad (eşik 0.20 m / 0.07 rad); tam colcon suit: 1. koşu 82 testte 1 hata (smoke kapanışında Gazebo köprüsü SIGABRT), smoke tek başına 3/3; 2. koşu 82/82 (1 atlanan: İlker'in model dosyası gerektiren testi); GUI'de 9.5 m rotada harita pozu 0.005 m vs EKF 0.32 m; altı repo validatörü.
+- Çalıştırılmayanlar: `/mapping/map` ve `/mapping/traversability` (henüz yok); harita kaydetme/yükleme; Jetson/CUDA GLIM; tamamen açık alan ve rampa senaryoları; Nav2 ile tüketim (R8).
+- Git teslimi: `feature/autonomy-r6-lio-mapping`; commit, CI ve `origin/develop`'a teslim bu oturumda; integrated commit Git geçmişinde.
+- Handoff ve bağımlılıklar: `_shared/HANDOFF.md`'de ekip bilgilendirmesi (MQTT değişmedi; sim imajı yeniden derlenmeli).
+- Açık riskler ve TBD: Aralıklı Gazebo köprüsü kapanış çökmesi (izlenecek); `/mapping/points` best-effort ve seyrek, geç tüketici ilk haritayı bekler; GLIM CPU yükü ve Jetson performansı ölçülmedi; açık alanda LiDAR odometrisi zayıf (sağlık kapısı + EKF sınırlar); alt harita ayarı sim'e göre.
+- Sonraki adım: 3B haritadan `/mapping/map` ve `/mapping/traversability` projeksiyon düğümü ve tam `EXP_SLAM_001`.
+
+
 ## 2026-11-04 — R6-WOODED-WORLD-028 — Ağaçlık-kayalık toprak açıklık sim dünyası
 
 - Kayıt durumu: COMPLETED (R6 üçüncü dilimi; R6 IN_PROGRESS)

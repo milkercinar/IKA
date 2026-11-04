@@ -23,4 +23,4 @@ R2 provides world, one rover, one advancing `/clock` and static TF on sim time. 
 GUI on hybrid-graphics laptops needs PRIME offload variables in a local override; see `docs/04_software/DOCKER_AND_DEVCONTAINER.md`.
  Environment-specific adapters may differ; public topic/frame/Gateway semantics may not. Unknown hardware parameters remain TBD.
 
-Bringup selects exactly one localization mode/TF owner and the complete velocity chain. Mapping/SLAM-localization uses SLAM Toolbox `map -> odom`; future GNSS-global mode disables that TF and uses the global filter. No launch may bypass mux/smoother/Collision Monitor or create a second `/cmd_vel` publisher.
+Bringup selects exactly one localization mode/TF owner and the complete velocity chain. Mapping/SLAM-localization uses `lio_map_bridge` (GLIM) `map -> odom` (ROS 1.4.0); future GNSS-global mode disables that TF and uses the global filter. No launch may bypass mux/smoother/Collision Monitor or create a second `/cmd_vel` publisher.
