@@ -1,0 +1,66 @@
+schema_version: "1.1"
+status: simulation_only
+revision: terrain_v0.2_wooded_rocky_clearing
+evidence_source: generic_wooded_rocky_dirt_clearing_assumption_not_site_survey
+# Simulation-only surroundings of ika_survey_field: an open dirt clearing for the
+# 30 m survey field, scattered rocks/bushes/trees inside it and a forest ring
+# around it. Both generated models are deterministic (seeded) build artifacts.
+# Physics keeps the flat ground plane; the relief is visual only and tracks may
+# sink into it visually by up to relief.max_height_m. No value is a survey of a
+# real test site; replace with a surveyed terrain when one exists.
+relief:                 # visual-only micro-relief (soil undulation, clods, stones)
+  seed: 20261104
+  extent_m: 50.0        # square, centered on the world origin
+  grid_m: 0.2
+  min_height_m: -0.03
+  max_height_m: 0.06
+  octaves:              # smooth value noise: random lattice at this spacing
+    - {wavelength_m: 6.0, amplitude_m: 0.012}
+    - {wavelength_m: 2.0, amplitude_m: 0.008}
+    - {wavelength_m: 0.6, amplitude_m: 0.006}
+  clods:                # scattered gaussian bumps
+    count: 5400
+    height_m: [0.01, 0.04]
+    sigma_m: [0.08, 0.15]
+features:               # static trees, bushes and rocks with collision
+  seed: 20261105
+  field_half_m: 15.0
+  clearance_margin_m: 0.4   # added around every keep-clear zone
+  keep_clear:
+    # [x, y, radius]: start zone, inert targets (rover_simulation/config/synthetic_ground_targets.yaml)
+    circles:
+      - [0.0, 0.0, 5.0]
+      - [3.0, 1.5, 1.5]
+      - [-4.0, -3.0, 1.5]
+      - [9.0, 6.0, 1.5]
+      - [2.0, -9.0, 1.5]
+    # [x0, y0, x1, y1, half_width]: drive corridors from the start to each target
+    corridors:
+      - [0.0, 0.0, 3.0, 1.5, 1.3]
+      - [0.0, 0.0, -4.0, -3.0, 1.3]
+      - [0.0, 0.0, 9.0, 6.0, 1.3]
+      - [0.0, 0.0, 2.0, -9.0, 1.3]
+    # [xmin, xmax, ymin, ymax]: ramp and its west approach, hand-placed obstacles
+    boxes:
+      - [-12.0, -3.0, 1.5, 6.5]
+      - [5.0, 7.0, 1.0, 3.0]
+      - [7.2, 8.8, -3.8, -2.2]
+      - [11.4, 12.6, -3.6, 3.6]
+      - [3.4, 4.6, -5.6, -4.4]
+  trees:
+    field_count: 12           # scattered inside the clearing
+    ring_count: 150           # forest around the clearing
+    ring_radius_m: [16.0, 26.0]
+    min_spacing_m: 2.0
+    trunk_radius_m: [0.10, 0.25]
+    trunk_height_m: [3.0, 7.0]
+    canopy_radius_m: [1.0, 2.2]
+  bushes:
+    field_count: 30
+    ring_count: 60
+    radius_m: [0.25, 0.6]
+  rocks:
+    field_count: 80
+    ring_count: 60
+    radius_m: [0.08, 0.55]
+    angular_fraction: 0.35    # share of angular (box) rocks; the rest are rounded

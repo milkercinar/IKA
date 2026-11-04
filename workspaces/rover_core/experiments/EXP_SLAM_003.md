@@ -68,6 +68,17 @@ Bitişteki konum/yaw hatası (yerinde dönüş sonrası hata parantez içinde). 
 | H2 | zemin bandı %15 | 5.60 m / -60° | 0.17 m / -5.0° (sonra açık alanda ıraksadı) |
 | **I** | **zemin bandı çıkarıldı (`imu` z ≤ 0.0, zeminden ~0.225 m)** | **0.031 m / +0.95°** | 0.001 m / -4.4° (rota boyunca maks. 0.29 m) |
 
+### Ek: ağaçlık-kayalık açıklık (`terrain_v0.2`)
+
+Aynı rota ve yöntem; dünya 162 ağaç, 90 çalı, 140 kaya ile. Sim gerçek zaman oranı ~0.88 (LiDAR sim zamanında 10 Hz).
+
+| Deneme | Ayar | GLIM bitiş hatası | Rota boyunca maks. | EKF bitiş |
+| --- | --- | --- | --- | --- |
+| J | yalnız gövde kırpma (zemin dahil) | 0.004 m / 0.00° | 0.069 m / 4.1° | 0.323 m |
+| K | zemin bandı çıkarıldı | 0.005 m / 0.04° | 0.082 m / 3.9° | 0.326 m |
+
+Sonuç: Yapı yoğun ortamda zemin noktaları zararsız; seyrek/açık ortamda (önceki denemeler) zarar veriyor. Zemin bandı kırpması iki ortamda da çalıştığı için varsayılan olarak önerilir.
+
 ## Notlar
 
 - Zemin bandı kırpması `imu` frame'inde olduğu için araçla birlikte eğilir; rampa gibi önde yükselen yüzeyler yapı olarak kalır. 22 cm'den alçak taşlar eşleştirmede kullanılmaz; harita/geçilebilirlik için ayrı tutulmalıdır.

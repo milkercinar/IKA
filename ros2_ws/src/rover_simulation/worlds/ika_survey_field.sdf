@@ -161,145 +161,20 @@
       </link>
     </model>
 
-    <!-- Terrain realism (R6, simulation only): build-generated visual micro-relief
-         (config/terrain_relief.yaml) plus partially buried rocks with collision.
-         Positions/sizes are generic assumptions, not a surveyed site. -->
+    <!-- Terrain realism (R6, simulation only): a wooded, rocky dirt clearing.
+         Both models are build-generated from rover_simulation/config/terrain.yaml:
+         visual-only micro-relief, plus trees/bushes/rocks with collision placed
+         outside the start zone, target corridors, ramp approach and obstacles.
+         Generic assumptions, not a surveyed site. -->
     <include>
       <uri>model://ika_terrain_relief</uri>
       <name>terrain_relief</name>
       <pose>0 0 0 0 0 0</pose>
     </include>
-    <model name="rock_01">
-      <static>true</static>
-      <pose>7.5 9.0 0.05 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.35</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.35</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_02">
-      <static>true</static>
-      <pose>-9.0 -7.5 0.00 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.3</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.3</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_03">
-      <static>true</static>
-      <pose>10.5 -8.0 0.05 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.4</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.4</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_04">
-      <static>true</static>
-      <pose>-2.0 9.5 0.00 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.25</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.25</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_05">
-      <static>true</static>
-      <pose>-11.5 -1.5 0.05 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.3</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.3</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_06">
-      <static>true</static>
-      <pose>5.5 -11.5 0.00 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.2</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.2</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_07">
-      <static>true</static>
-      <pose>-7.0 11.0 0.00 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.35</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.35</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_08">
-      <static>true</static>
-      <pose>13.0 9.5 0.05 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.25</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.25</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_09">
-      <static>true</static>
-      <pose>0.5 -6.5 -0.02 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.2</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.2</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_10">
-      <static>true</static>
-      <pose>-5.5 -11.0 0.00 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.3</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.3</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_11">
-      <static>true</static>
-      <pose>9.5 2.5 0.00 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.2</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.2</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
-    <model name="rock_12">
-      <static>true</static>
-      <pose>-13.0 7.5 0.00 0 0 0</pose>
-      <link name="link">
-        <collision name="collision"><geometry><sphere><radius>0.25</radius></sphere></geometry></collision>
-        <visual name="visual">
-          <geometry><sphere><radius>0.25</radius></sphere></geometry>
-          <material><ambient>0.42 0.40 0.37 1</ambient><diffuse>0.48 0.46 0.42 1</diffuse></material>
-        </visual>
-      </link>
-    </model>
+    <include>
+      <uri>model://ika_terrain_features</uri>
+      <name>terrain_features</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
   </world>
 </sdf>

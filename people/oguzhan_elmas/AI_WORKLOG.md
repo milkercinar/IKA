@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 — R6-WOODED-WORLD-028 — Ağaçlık-kayalık toprak açıklık sim dünyası
+
+- Kayıt durumu: COMPLETED (R6 üçüncü dilimi; R6 IN_PROGRESS)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; ekran görüntüsüyle mevcut alanın gerçekçi olmadığını belirtti ve "ağaçlık kayalık toprak bir alan" istedi, ardından "şimdi ne yapman gerekiyorsa onu yap".
+- İstek ve kapsam: Sim dünyasını gerçek kullanım alanına benzer ağaçlık, kayalık toprak alana çevirmek; ardından R6'ya devam.
+- Başlangıç durumu: `develop` `6099cfc`; dünya görsel rölyef + 12 kaya.
+- Ayrıntılı yapılanlar: Tek yapılandırmadan (`terrain.yaml`) deterministik üretilen 50 m görsel rölyef ve çarpışmalı 162 ağaç / 90 çalı / 140 kaya; test alanları, hedef koridorları, rampa yaklaşımı ve engeller boş; test bunu SDF'ten doğrular. GLIM bu ortamda zemin kırpmasız da 4 mm / 0° (EKF 0.32 m).
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_simulation/{config/terrain.yaml,scripts/generate_terrain.py,test/test_terrain.py,worlds/ika_survey_field.sdf,CMakeLists.txt}` (eski `terrain_relief.*` yeniden adlandırıldı); `DECISIONS.md`; `compatibility/versions.yaml`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `workspaces/rover_core/{WORKLOG.md,experiments/EXP_SLAM_003.md}`; bu günlük.
+- Kararlar ve contract etkisi: R6 Sim Arazisi ADR'sine ek; contract değişmedi.
+- Doğrulama: tam colcon suit 70/70; `rover_simulation` 16/16; altı repo validatörü; GUI'de görsel kontrol (kamera ve LiDAR'da ağaç/kaya/çalı), sim RTF ~0.88.
+- Çalıştırılmayanlar: Yazılımsal render (GPU'suz) makinede performans; fizik zemini hâlâ düz (gerçek eğimli arazi fiziği yok).
+- Git teslimi: `feature/autonomy-r6-lio-mapping`; commit, CI ve `origin/develop` fast-forward bu oturumda.
+- Handoff ve bağımlılıklar: Ekip sim'i yeniden derleyince yeni dünyayı görür; GPU'suz makinelerde render yükü artabilir.
+- Açık riskler ve TBD: Ağaç/kaya dağılımı gerçek bir saha ölçümü değil; fizik zemini düz.
+- Sonraki adım: R6 haritalama ADR'si (ROS 1.4.0) ve GLIM entegrasyonu.
+
+
 ## 2026-11-04 — R6-TERRAIN-SLICE2-027 — MVP R6 ikinci dilim: gerçekçi sim arazisi ve GLIM zemin bandı bulgusu
 
 - Kayıt durumu: COMPLETED (R6 ikinci dilimi; R6 IN_PROGRESS)

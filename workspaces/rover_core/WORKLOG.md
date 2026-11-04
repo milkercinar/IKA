@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-11-04 - R6 üçüncü dilim: ağaçlık-kayalık toprak açıklık
+
+- İnsan sorumlu: Oğuzhan Elmas ("ağaçlık kayalık toprak bir alan gibi bir şey yapabilirsin")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-WOODED-WORLD-028`
+- Yapılanlar: `terrain_relief.*` → `terrain.yaml` / `generate_terrain.py` / `test_terrain.py`; 50 m görsel rölyef + tek statik özellik modeli (162 ağaç, 90 çalı, 140 kaya; keep-clear bölgeleri dışında, seeded ret-örnekleme); elle konmuş 12 kaya kaldırıldı; CMake iki modeli üretir.
+- GLIM (`EXP_SLAM_003` eki): yalnız gövde kırpma 0.004 m / 0°, zemin bandı kırpma 0.005 m; EKF 0.32 m. Sim RTF ~0.88.
+- Doğrulama: tam colcon suit 70/70 (`EXP_SLAM_002` 0.006 m); `rover_simulation` 16/16; repo validatörleri.
+- Sonraki adım: R6 haritalama ADR'si (ROS 1.4.0) ve GLIM entegrasyonu.
+
 ## 2026-11-04 - R6 ikinci dilim: gerçekçi sim arazisi ve GLIM teşhisi
 
 - İnsan sorumlu: Oğuzhan Elmas
