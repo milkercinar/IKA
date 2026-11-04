@@ -2,7 +2,7 @@
 
 ## 2026-11-04 — TURAN modüler ürün dokümantasyonu -> rol sahipleri
 
-- Durum: LOCAL_ONLY_NOT_SHARED; bu handoff henüz `origin/develop` üzerinde değildir ve diğer bilgisayarlara otomatik ulaşmaz.
+- Durum: `4c67692` ile `origin/develop` üzerinde paylaşıldı; diğer bilgisayarlar güncel branch'i fetch/pull etmelidir, kendiliğinden dosya güncellenmez.
 - Koordinatör: Oğuzhan Elmas. Oğuzhan: R6 sim harita ve modül-aware güvenlik/ADR sırası. İlker+Baran: kamera FoV/kalibrasyon/Jetson yükü ve zemin anomaly. Zeynep: mevcut MQTT ile Fake survey UI ve ayrı 3B/video hedefi. Nisa: modül güç/CAN/interlock ve RF/EMI. Ahmet+Sümeyye: revisioned ön bağlantı ve Airy/UM982 mast/örtme CAD'i. Tuna: SDP kapsam/iddia gözden geçirmesi.
 - Kaynaklar: `docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md`, `docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md`, `docs/09_modules/module_standard.md`, `docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md`, `docs/11_testing/TURAN_PRODUCT_VALIDATION.md` ve 2026-11-04 ADR.
 - Interface: ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 mevcut; ek kamera, heading, modül ve görev komutları için ayrı accepted ADR + schema/example/parity.

@@ -1,6 +1,6 @@
 # Project Status
 
-Son güncelleme: 2026-11-04 (TURAN ürün yönü dokümantasyon taslağı; yerel ve henüz paylaşılmadı)
+Son güncelleme: 2026-11-04 (TURAN ürün yönü dokümanları `4c67692` ile `origin/develop` üzerinde; kod/physical kabulü değildir)
 
 ## TURAN ürün hedefi ile bugünkü uygulama ayrımı
 

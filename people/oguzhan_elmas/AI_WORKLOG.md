@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 — TURAN-MODULAR-DOCS-024-CLOSE — Dokümanların develop'a teslimi
+
+- Kayıt durumu: COMPLETED_SHARED_ON_ORIGIN_DEVELOP
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI); Oğuzhan commit/push talimatını açıkça verdi.
+- Kişinin bu görevdeki rolü: owner/coordinator.
+- İstek ve kapsam: Önceki TURAN dokümantasyon değişikliklerini commit/push yapmak ve başka AI sohbetine aktarılacak okuma promptu hazırlamak.
+- Başlangıç durumu: 63 Markdown dosyası `feature/shared-turan-modular-docs` dalında yerel değişiklikti; önceki talimat gereği paylaşılmamıştı.
+- Ayrıntılı yapılanlar: Statik validatorlar tekrarlandı; `4c67692` commit'i oluşturulup feature branch'e push edildi; GitHub Actions `41823016571` yeşil olduktan sonra aynı commit `develop`a fast-forward edilip `origin/develop`a push edildi. Paylaşım durumu AI/root/shared kayıtlarında düzeltildi. `main` dokunulmadı.
+- Değiştirilen/oluşturulan dosyalar: Önceki kişisel kayıt 63 Markdown dosyasını sayar; bu kapanışta `AI_INSTRUCTIONS.md`, `PROJECT_STATUS.md`, `workspaces/_shared/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md` ve bu kişisel günlük teslim durumu için güncellendi.
+- Kararlar ve contract etkisi: Yeni teknik ADR/topic/frame/schema yok; ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 korundu.
+- Doğrulama: 13 valid + 4 negative schema, repository 48 JSON/27 YAML/11 XML/386 local link, ROS/team/person/hardware validatorları, `git diff --check` ve feature GitHub Actions yeşil. Runtime/hardware çalıştırılmadı.
+- Çalıştırılmayanlar: ROS/Gazebo/app build/runtime, fiziksel sensör/CAD/elektrik/kalibrasyon testleri; görev doküman teslimidir.
+- Git teslimi: Doküman commit'i `4c67692` `origin/develop` üzerindedir; kapanış kaydı ayrı takip commit'iyle aynı branch'e gönderilir. `main` release-only kaldı.
+- Handoff ve bağımlılıklar: Diğer sohbetler dosyaları görmek için temiz repo kopyasında `origin/develop`ı fetch/pull etmeli, ardından `AI_CONTEXT.md` ve canonical docs/rol kayıtlarını okumalıdır.
+- Açık riskler ve TBD: Airy/UM982 seçimi, kamera sayısı, modül/CAN/RTK, video/3B transfer ve physical acceptance hâlâ kanıtsız/TBD.
+- Sonraki adım: Oğuzhan ayrı kod/ADR görevlerini kanıt ve rol sahipleriyle açar; başka sohbet önce tüm güncel dosyaları okur.
+
+
 ## 2026-11-04 — TURAN-MODULAR-DOCS-024 — TURAN modüler ürün yönünün belgelenmesi
 
 - Kayıt durumu: DOCUMENTATION_COMPLETE_LOCAL_ONLY_NOT_SHARED
