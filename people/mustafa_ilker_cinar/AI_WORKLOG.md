@@ -4,6 +4,60 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 17:05 +03 — AI-DETNODE-001 — `/perception/detections` ROS 2 node (MVP I4)
+
+- Kayıt durumu: COMPLETED (I4; `develop` teslimi PR ile, #12'den sonra)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "mimari boşluk için önerini uygula" ve "devam et" dedi; tasarım, kod, testler ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: MVP I4: ön kamera görüntüsünden contract'a uygun `/perception/detections` yayınlayan node; sürüm meta verisi için önerilen yolun node tarafını uygulamak. Gateway değişikliği yok (Oğuzhan'ın alanı).
+- Başlangıç durumu: Branch PR #12 (`feature/ai-i3-onnx`, `6318d65`) üzerine `feature/ai-i4-detections-node`; `rover_perception` yalnız iskeletti.
+- Ayrıntılı yapılanlar: (1) Ortak `rover_perception/rfdetr_onnx.py` (ön/son işlem + onnxruntime sarmalayıcı); `ai/eval/eval_rfdetr_onnx.py` bu modüle geçirildi, EXP_AI_004 tespitleri byte-identical (sha256 `06a6bb3a…`). (2) `scripts/detection_node.py`: topic/frame/QoS kurulu `compatibility` kopyalarından çalışma anında; `classes.yaml` sınıf eşlemesi; skor ≥ 0.5 (yazılım başlangıç değeri), en çok 100 tespit; header görüntüden; salt-okunur `model_version`, `dataset_version`, `model_sha256`; beklenen model sha256 uyuşmazlığında başlamaz; MQTT yok, motor komutu yok. (3) Launch, config, CMake (modül script yanına kuruluyor; setuptools'suz), package.xml. (4) Testler: 3 birim + 1 süreç-içi ROS testi (gerçek ONNX + dataset görseli; veri yoksa gerekçeli atlama). (5) İmaj bulgusu: torch'un getirdiği setuptools 84 ile Jammy packaging 21.3 `ament_python_install_package` build'ini kırıyor; 79.0.1 ve 59.6.0 geçici container'da denendi; ekip imajı değiştirilmedi, HANDOFF açıldı. (6) Gateway sürüm meta verisi için Oğuzhan'a HANDOFF. (7) Yan gözlem: Docker Hub taban imaj yine yeni digest (`d9bcf2e6…`), digest sabitleme önerisini destekliyor.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_perception/{CMakeLists.txt,package.xml,README.md,rover_perception/__init__.py,rover_perception/rfdetr_onnx.py,scripts/detection_node.py,launch/detections.launch.py,config/detection_node.yaml,test/test_rfdetr_onnx.py,test/test_detection_node.py}`, `ai/eval/eval_rfdetr_onnx.py`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,HANDOFF,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: Topic/tip/frame/QoS değişmedi. Sürüm meta verisi için salt-okunur ROS parametresi önerisi (yeni topic/mesaj yok); Gateway tarafı ve ADR ihtiyacı Oğuzhan'ın kararı.
+- Doğrulama: `ika-dev-ai` Humble: `colcon build` + `colcon test` 6 test / 0 hata / 0 atlanan. `ros2 launch rover_perception detections.launch.py` + 1280x720 replay @15 Hz (358 kare): `ros2 topic info -v` tek yayıncı `perception_detector`, RELIABLE/VOLATILE/KEEP_LAST 10; `ros2 param get` sürüm parametreleri doğru; örnek mesaj `person` 0.92, frame `camera_front_optical_frame`; çıkış ~8.6 Hz, işlem 84–96 ms/kare (CPU ORT). Repository validator'ları geçti (PR kanıtında).
+- Çalıştırılmayanlar: Gazebo canlı kamera (I5), Gateway entegrasyonu, GPU/TensorRT, Jetson, bayat kare atlama.
+- Git teslimi: Branch `feature/ai-i4-detections-node` (PR #12 üzerine); `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR'lar merge edilene kadar.
+- Handoff ve bağımlılıklar: Oğuzhan -> Gateway sürüm meta verisi yolu; Oğuzhan/Baran -> imaj setuptools sorunu.
+- Açık riskler ve TBD: CPU'da 15 Hz'e yetişmiyor (kareler kuyrukta bekleyebilir); score_threshold ölçülmüş bir çalışma noktası değil; imajdaki setuptools/packaging çatışması.
+- Sonraki adım: I5: Gazebo (Oğuzhan R3) kamerasıyla canlı test ve bayat kare politikası.
+
+## 2026-11-04 16:39 +03 — AI-PLAN-002 — MVP plan revizyonu (renklendirme) ve PR #11 review taslağı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker plan revizyonunu açıkça onayladı ("onaylıyorum") ve önerilen merge sırasını kabul etti; review metnini Mustafa İlker Çınar hazırladı, GitHub'a İlker gönderecek.
+- Kişinin bu görevdeki rolü: owner (plan), reviewer (PR #11)
+- İstek ve kapsam: Onaylı MVP plan revizyonunu uygulamak; Baran'ın PR #11'i için review hazırlamak; merge sırasını açıklamak.
+- Başlangıç durumu: Branch `feature/ai-i3-onnx` (`f3ef2d7`, PR #12 açık); PR #11 (Baran, `AI-GROUND-001`) açık.
+- Ayrıntılı yapılanlar: (1) MVP plan: yeni I6 minimum ön kamera RGB–LiDAR renklendirme (`/perception/lidar/colorized_points`, `EXP_FUSION_001`), Jetson I6 -> I7 (kapı: raporlanan Orin NX doğrulanmalı), I5 bağımlılığında R3 DONE, C1 DONE, I3 satırında `EXP_AI_002` -> `EXP_AI_004` düzeltmesi; "Plan Revizyonları" bölümüne tarihli kayıt. (2) PR #11 incelendi: dosyalar okundu, R3 config ile karşılaştırıldı, Baran'ın branch'i geçici worktree'de iki kez yeniden üretildi (checksum'lar birbiriyle ve commit'le aynı; validator geçti). Bulgular: `build_config.yaml` script tarafından okunmuyor ve koddaki sabit değerlerle uyuşmuyor; montaj ofseti (0.40/-0.05) `sandbox_dimensions.yaml` (0.48/0.02) ile uyuşmuyor ve kopyalanmış; degraded quality 0.35 vs R3 0.30; `provenance.csv` yeniden üretimde CRLF ile farklılaşıyor; `stats.yaml` `created_utc` her çalıştırmada değişiyor; `background_mineralized_pocket` hedef mi rahatsız edici kaynak mı tanımsız; lisans "Internal Academic / Apache-2.0" belirsiz; PR açıklaması şablonu doldurulmamış. Geçici worktree silindi.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/MVP_PLAN.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Review taslağı repo dışında (scratchpad).
+- Kararlar ve contract etkisi: none (plan sırası değişti; contract yok).
+- Doğrulama: `validate_person_history.py` (MVP plan tutarlılığı) ve `validate_repository.py` geçti; PR #11 iki yeniden üretim + validator koşuldu.
+- Çalıştırılmayanlar: PR #11'in yorum/onay olarak GitHub'a gönderilmesi (İlker yapacak); Baran'ın makinesinde tekrar.
+- Git teslimi: `feature/ai-i3-onnx` üzerinde ek commit, PR #12 ile. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: Baran -> PR #11 review düzeltmeleri. Merge sırası: önce PR #11, sonra PR #12 (çakışma Mustafa İlker Çınar tarafından çözülecek).
+- Açık riskler ve TBD: PR #11 düzeltilmeden merge edilirse `ground_anomaly_dataset_v0.1` immutable olarak tanım/üretim tutarsızlığıyla donar.
+- Sonraki adım: İlker review'u PR #11'e gönderir; ardından I4 `/perception/detections` node.
+
+## 2026-11-04 16:26 +03 — AI-ONNX-001 — RF-DETR-N ONNX export ve `EXP_AI_004` (MVP I3)
+
+- Kayıt durumu: COMPLETED (I3; `develop` teslimi PR ile)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "devam edelim" dedi ve PR #7'yi merge etmişti; export, değerlendirme yolu, deneyler ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: MVP I3: mevcut görsel modeli ONNX'e çevirmek, PyTorch ile eşdeğerliği doğrulamak ve aynı ortamda masaüstü zamanlaması. ROS node yok (I4).
+- Başlangıç durumu: `origin/develop` `c998a41` (PR #7 merge `d0a6ca0`; Oğuzhan R2–R5 dahil sim kamera 1280x720@15 Hz; Zeynep GS backend/frontend/fake survey; Baran PR #11 `AI-GROUND-001` açık).
+- Ayrıntılı yapılanlar: (1) PR #7 entegrasyonu doğrulandı, eski branch silindi, `feature/ai-i3-onnx` açıldı. (2) `rfdetr[onnx]==1.11.2` ayrı ortama (`exp_ai_004`) kuruldu; imajdaki onnx/onnxruntime 1.23.2 ve sistem OpenCV kullanıldı; kilit dosyası. (3) `RFDETRNano().export(opset 17)`: input `[1,3,384,384]`, outputs `dets [1,300,4]`, `labels [1,300,91]`; `onnx.checker` geçti. (4) `ai/eval/eval_rfdetr_onnx.py`: `rfdetr` içermeyen ön/son işlem (I4 node'un temeli), PyTorch ham çıktı + güvenli tespit eşleme karşılaştırması. (5) Ham çıktı farkının yalnız düşük skorlu arka plan sorgularında olduğu (DETR encoder top-k) güvenli tespit eşlemesiyle doğrulandı. (6) `EXP_AI_004` kaydı; kabul ölçütünün sonuçlardan sonra yazıldığı kayıtta açıkça belirtildi. (7) MVP planında I3 DONE, I4 NEXT; plandaki `EXP_AI_002` yazım hatası not edilerek düzeltildi.
+- Değiştirilen/oluşturulan dosyalar: `ai/eval/eval_rfdetr_onnx.py`, `ai/eval/requirements-exp-ai-004.lock.txt`, `ai/experiments/EXP_AI_004/{README.md,metrics_rfdetr-nano-onnx-cpu_test.json,metrics_rfdetr-nano-pytorch-gpu_test.json}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/pyenv/exp_ai_004/`, `~/ika_data/experiments/EXP_AI_004/` (ONNX 107.8 MB, sha256 `06b14d3e…698c`).
+- Kararlar ve contract etkisi: none. Ekip imajı değişmedi.
+- Doğrulama: Test 1994 görsel: ONNX AP 0.4044 / AP50 0.6283; PyTorch AP 0.4044 / AP50 0.6279. 200 görsel: 1037 güvenli tespit, 0 eşleşmeyen, min IoU 0.9997, max skor farkı 0.0004; 17/200 görselde ham logit farkı > 0.01 (arka plan). Zaman: PyTorch GPU 17.4/18.8 ms, 154 MB; ORT CPU (i7-11800H) 76.7–89.5 ms ort. İki ONNX koşusu aynı tespit sha256'sı. Repository validator'ları geçti (PR kanıtında).
+- Çalıştırılmayanlar: ONNX GPU/CUDA/TensorRT (imajda CPU EP), FP16/INT8, Jetson (reported-present, doğrulanmamış), ROS node, Gazebo kamera ile canlı test.
+- Git teslimi: Branch `feature/ai-i3-onnx` (base `c998a41`); commit'ler `3b3f0d4`, `1fa51d1` + kayıt commit'i; `develop`a PR. PR #7 entegre commit `d0a6ca0`. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: I4 için Oğuzhan'ın R3 `/sensors/camera/front/image_raw` (sim) girdisi kullanılacak; yeni handoff açılmadı. Baran'ın PR #11'inin İlker tarafından review'u önerildi.
+- Açık riskler ve TBD: CPU gecikmesi ~%17 değişken; ONNX 108 MB FP32; Jetson hedefi doğrulanmadı.
+- Sonraki adım: I4 `/perception/detections` node'u ONNX + bu ön/son işlem yoluyla `rover_perception`'da yazmak.
+
 ## 2026-10-26 17:49 +03 — AI-BASELINE-001 — `EXP_AI_003` RF-DETR-N fine-tune; I2 tamamlandı
 
 - Kayıt durumu: COMPLETED (I2 implementation ve deneyler; `develop` teslimi PR ile)

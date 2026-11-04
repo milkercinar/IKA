@@ -6,20 +6,20 @@
 
 Status: ACTIVE
 
-- Son güncelleme: 2026-10-26
+- Son güncelleme: 2026-11-04
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-BASELINE-001 (MVP I2)
-- Branch: `feature/ai-i2-finetune` (part 1 PR #5 `0e79943`, part 2 PR #6 `eca2140`)
-- Amaç: `dataset_v0.1` test split'inde pretrained detection baseline'ları (`EXP_AI_001` torchvision referansı, `EXP_AI_002` YOLOX-S / RF-DETR-N), ardından seçilen modelle fine-tune.
-- Ortak bileşen: `docker/Dockerfile.ai` (bu görev sahipleniyor: `pycocotools` eklendi; ileride YOLOX/RF-DETR bağımlılıkları). `ai/eval/`, `ai/experiments/`.
-- Planlanan dosyalar: `docker/Dockerfile.ai`, `docs/04_software/DOCKER_AND_DEVCONTAINER.md`, `ai/eval/*` (incl. `requirements-exp-ai-002.lock.txt`), `ai/experiments/EXP_AI_00*/`, AI workspace kayıtları, `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`.
-- Mevcut kontrol noktası: I2 tamamlandı. `EXP_AI_003` RF-DETR-N fine-tune test AP 0.391 < zero-shot 0.404; mevcut görsel model zero-shot RF-DETR-N. Teslim `develop`a PR ile.
-- Son doğrulama: 2026-10-21 yeni `ika-dev-ai` (`sha256:78d93752f309…`): numpy 1.26.4, cv2 4.5.4, torch 2.14.1+cu130 CUDA, cv_bridge, vision_msgs, onnx/onnxruntime 1.23.2, pycocotools 2.0.11; `EXP_AI_001` iki koşuda byte-identical tespitler.
-- Sonraki adım: PR merge; ardından I3 ONNX export (`EXP_AI_004`) yeni görev olarak açılır. MVP plan revizyonu (renklendirme) İlker onayı bekliyor.
-- Çakışma kontrolü: 2026-10-21'de diğer `ACTIVE_TASK.md` kayıtları tarandı; `docker/Dockerfile.ai` başka aktif görevde sahiplenilmemiş.
+- Görev kimliği: AI-DETNODE-001 (MVP I4)
+- Branch: `feature/ai-i4-detections-node` (PR #12 `feature/ai-i3-onnx` üzerine kurulu)
+- Amaç: `/perception/detections` ROS 2 node (ONNX RF-DETR-N), registry'den topic/QoS/frame, Gateway için salt-okunur sürüm parametreleri.
+- Ortak bileşen: `ros2_ws/src/rover_perception` (paket yapısı bu görevde sahiplenildi).
+- Planlanan dosyalar: `ros2_ws/src/rover_perception/{CMakeLists.txt,package.xml,README.md,rover_perception/*,scripts/detection_node.py,launch/*,config/*,test/*}`, `ai/eval/eval_rfdetr_onnx.py` (ortak modüle geçiş), AI workspace kayıtları (Hat I + HANDOFF), `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`.
+- Mevcut kontrol noktası: I4 tamamlandı; teslim `develop`a PR ile (#12'den sonra).
+- Son doğrulama: 2026-11-04 `colcon build/test` (6 test, 0 hata); `ros2 launch` + replay; EXP_AI_004 refactor kontrolü byte-identical.
+- Sonraki adım: PR #12 ve bu PR merge; ardından I5 Gazebo kamera canlı testi.
+- Çakışma kontrolü: 2026-11-04 tarandı; `rover_perception` başka aktif görevde sahiplenilmemiş; Baran PR #11/#13 yalnız `ai/datasets/ground_anomaly_*` ve Hat B.
 
-Önceki görevler: `AI-DATASET-001` (MVP I1) DONE, PR #4 ile `origin/develop`a `3357ad8`. `AI-ENV-001` DONE, PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
+Önceki görevler: `AI-ONNX-001` (I3) PR #12 (açık). `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
 
 ## Hat B — Baran Azabağaoğlu (zemin anomalisi)
 
