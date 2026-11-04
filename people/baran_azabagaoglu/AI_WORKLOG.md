@@ -4,6 +4,42 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 18:30 +03 — AI-GROUND-001 — PR #11 review önerilerinin incelenmesi ve birleştirilmesi (MVP B1)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Baran Azabağaoğlu
+- İşi yapan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Baran'ın "11. merge de arkadaşım değişiklik yapmış kontrol et dedi bi bakar mısın" talebiyle, İlker'in PR #11 için açtığı `feature/ai-ground-anomaly-dataset-review-fixes` dalındaki `3af2988` commit'ini incelemek, test etmek ve onaylayarak dalımıza birleştirmek.
+- Başlangıç durumu: PR #11 dalımız `feature/ai-ground-anomaly-dataset` üzerindeydi (head `4289c5d`). İlker (reviewer) `3af2988` commit'iyle config-driven mimari, R3 sensör ve hata semantiği hizalaması, mount orijininin `sandbox_dimensions.yaml` üzerinden okunması ve LF/tarih standardizasyonu öneren bir inceleme dalı sunmuştu.
+- Ayrıntılı yapılanlar:
+  - `origin/feature/ai-ground-anomaly-dataset-review-fixes` dalı çekildi; `3af2988` diff'i satır satır incelendi.
+  - Değişiklikler incelendi: `build_config.yaml` tek doğruluk kaynağı yapıldı, R3 synthetic detector ile hata davranışları (dropout=atlama, spike=+0.8, degraded=0.30 kalite) eşitlendi, hedef derinliği tutarlı hale getirildi ($z_m = -\text{depth}_m$).
+  - `feature/ai-ground-anomaly-dataset-review-fixes` dalı `feature/ai-ground-anomaly-dataset` dalımıza fast-forward olarak merge edildi.
+  - Python host ortamına `pyyaml` kuruldu, `build_ground_anomaly_dataset.py` ile veri kümesi yerelde yeniden üretildi (22 senaryo, 225.726 gözlem, 98 hedef).
+  - `validate_ground_dataset.py` ile SHA-256 bütünlüğü, ayrıklık ve schema sınırları doğrulandı (%100 PASS).
+  - Repository doğrulayıcıları (`validate_repository.py`, `validate_person_history.py`, `validate_hardware_state.py`) koşturuldu (hepsi PASS).
+  - Dal `origin/feature/ai-ground-anomaly-dataset` üzerine pushlandı; PR #11 güncellendi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ai/datasets/ground_anomaly_dataset_v0.1/build_config.yaml`
+  - `ai/datasets/ground_anomaly_dataset_v0.1/README.md`
+  - `ai/datasets/ground_anomaly_dataset_v0.1/metadata/{checksums.sha256,provenance.csv,stats.yaml,licenses.md}`
+  - `ai/datasets/tools/build_ground_anomaly_dataset.py`
+  - `workspaces/ai_perception/{ACTIVE_TASK,STATUS}.md`
+  - `people/baran_azabagaoglu/AI_WORKLOG.md`
+- Kararlar ve contract etkisi: none (contract değişmedi). Dataset üreticisi config-driven hale getirildi, R3 Gazebo dedektör parametreleriyle tam hizalandı.
+- Doğrulama:
+  - `python ai/datasets/tools/build_ground_anomaly_dataset.py` (exit 0; 22 senaryo, 225.726 kayıt, 98 hedef).
+  - `python ai/datasets/tools/validate_ground_dataset.py ai/datasets/ground_anomaly_dataset_v0.1` (exit 0; %100 SHA-256 eşleşmesi).
+  - `python interfaces/tests/validate_repository.py` (exit 0).
+  - `python interfaces/tests/validate_person_history.py` (exit 0).
+  - `python interfaces/tests/validate_hardware_state.py` (exit 0).
+- Çalıştırılmayanlar: Canlı Gazebo sensör entegrasyonu, Jetson testi, ROS 2 node testi (B4 aşamasında).
+- Git teslimi: `feature/ai-ground-anomaly-dataset`; `origin/feature/ai-ground-anomaly-dataset` üzerine push edildi (`3af2988`). PR #11 güncellendi.
+- Handoff ve bağımlılıklar: Mustafa İlker Çınar (öneri PR'ı incelendi, kabul edildi ve ana PR dalına entegre edildi; PR #11 develop merge'e hazır).
+- Açık riskler ve TBD: Real hardware detector models TBD.
+- Sonraki adım: PR #11'in `develop`a merge edilmesi; ardından B2/B3 offline filtre ve kümeleme baseline'ı (`EXP_GROUND_001`).
+
 ## 2026-11-02 19:15 +03 — AI-GROUND-001 — ground_anomaly_dataset_v0.1 spesifikasyonu ve validasyonu (MVP B1)
 
 - Kayıt durumu: COMPLETED
@@ -48,7 +84,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
   - `python ai/datasets/tools/build_ground_anomaly_dataset.py` (exit 0; 22 senaryo, 235.163 kayıt, 82 hedef).
   - `python ai/datasets/tools/validate_ground_dataset.py ai/datasets/ground_anomaly_dataset_v0.1` (exit 0; tüm split disjointness, checksums ve invariant kontrolleri PASS).
 - Çalıştırılmayanlar: Canlı Gazebo sensör entegrasyonu, Jetson testi, ROS 2 node testi (B4 aşamasında).
-- Git teslimi: `feature/ai-ground-anomaly-dataset`; commit `9747bd1` `origin/feature/ai-ground-anomaly-dataset` üzerine push edildi. PR bağlantısı: https://github.com/oguzhanelmas0/IKA/pull/new/feature/ai-ground-anomaly-dataset
+- Git teslimi: `feature/ai-ground-anomaly-dataset`; `origin/feature/ai-ground-anomaly-dataset` üzerine push edildi (`4289c5d`).
 - Handoff ve bağımlılıklar: Oğuzhan Elmas (R3 Gazebo sentetik dedektör modeliyle parametre uyumu sağlandı; B2/B3 baseline sonrası B4 node'u için hazır).
 - Açık riskler ve TBD: Gerçek dedektör fiziksel sensör modeli TBD; şu anki hat simülasyon ve sentetik parite üzerinedir.
 - Sonraki adım: B2/B3 — Offline deterministik filtreleme ve uzamsal-zamansal kümeleme algoritması baseline'ı (`EXP_GROUND_001`).

@@ -25,7 +25,7 @@ Status: ACTIVE
 
 Status: ACTIVE
 
-- Son güncelleme: 2026-11-02
+- Son güncelleme: 2026-11-04
 - Görev sahibi: Baran Azabağaoğlu
 - Çalışan AI/kişi: ekip, Baran'ın talebi ve onayıyla
 - Görev kimliği: AI-GROUND-001 (MVP B1)
@@ -33,7 +33,7 @@ Status: ACTIVE
 - Amaç: `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, validatör ve seed'li offline fixture üreteci ve metrik çerçevesi.
 - Ortak bileşen: Yok (bu görev yalnız zemin anomalisi veri kümesi ve doğrulama araçlarını kapsar).
 - Planlanan dosyalar: `ai/datasets/ground_anomaly_dataset_v0.1/*`, `ai/datasets/tools/build_ground_anomaly_dataset.py`, `ai/datasets/tools/validate_ground_dataset.py`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,HANDOFF}.md`, `people/baran_azabagaoglu/AI_WORKLOG.md`.
-- Mevcut kontrol noktası: B1 başlatıldı, spesifikasyon ve veri yapısı oluşturuluyor.
-- Son doğrulama: Ön kontroller ve dal ayrımı tamamlandı.
-- Sonraki adım: Spesifikasyon, validatör ve veri üreticisi scriptlerinin yazılması, testlerin koşturulması.
+- Mevcut kontrol noktası: B1 tamamlandı; İlker'in PR #11 review düzeltmeleri (`3af2988`) incelendi, test edildi, `feature/ai-ground-anomaly-dataset` dalına merge edilip GitHub'a pushlandı. PR #11 `develop` merge'e hazır.
+- Son doğrulama: `validate_ground_dataset.py` (22 senaryo, 225.726 okuma, 98 hedef) ve `validate_repository.py` tam geçti.
+- Sonraki adım: PR #11'in `develop`a merge edilmesi; ardından B2/B3 filtreleme ve kümeleme baseline'ı (`EXP_GROUND_001`).
 - Çakışma kontrolü: Diğer aktif görevlerle çakışan dosya bulunmamaktadır.
