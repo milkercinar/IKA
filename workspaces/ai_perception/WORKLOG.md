@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-04 - AI-DETNODE-001 `/perception/detections` node (MVP I4)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-DETNODE-001`, branch `feature/ai-i4-detections-node`
+- Yapılanlar: `rover_perception` node + ortak `rfdetr_onnx.py` modülü, launch/config/testler; topic/QoS/frame registry'den; salt-okunur `model_version`/`dataset_version`/`model_sha256`. Modül setuptools'suz CMake ile kuruluyor (imaj setuptools/packaging çatışması).
+- Doğrulama (actually run): colcon build/test 6/0/0; launch + 1280x720@15 Hz replay: tek yayıncı, state_reliable QoS, doğru parametreler, ~8.6 Hz çıkış; eval refactor byte-identical.
+- Çalıştırılmayan: Gazebo canlı, Gateway, GPU/TensorRT, Jetson.
+- Sonuç: DONE (I4).
+- Sonraki adım: I5 Gazebo kamera canlı testi.
+- Handoff: Oğuzhan (Gateway sürüm meta verisi), Oğuzhan/Baran (imaj setuptools).
+
 ## 2026-11-04 - AI-ONNX-001 RF-DETR-N ONNX ve `EXP_AI_004` (MVP I3)
 
 - İnsan sorumlu: Mustafa İlker Çınar

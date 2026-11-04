@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I4
+Current MVP: I5
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -41,8 +41,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I1 | Görsel `dataset_v0.1` | DONE | I0 | Değiştirilemez sınıf/provenance/lisans/split/checksum tanımı ve validator |
 | I2 | Offline pretrained baseline + ilk fine-tune | DONE | I1 | `EXP_AI_001` test split metrikleri (precision/recall/mAP), model lisansı kayıtlı |
 | I3 | ONNX export ve masaüstü ölçümü | DONE | I2 | PyTorch-ONNX çıktı eşleşmesi; laptop FPS/latency (`EXP_AI_004`), Jetson iddiası yok |
-| I4 | `/perception/detections` ROS 2 node | NEXT | I3 | Replay görüntüsünden contract'a uygun `Detection2DArray`; QoS/frame testleri |
-| I5 | Gazebo kamera canlı testi + `dataset_v0.2` | TODO | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
+| I4 | `/perception/detections` ROS 2 node | DONE | I3 | Replay görüntüsünden contract'a uygun `Detection2DArray`; QoS/frame testleri |
+| I5 | Gazebo kamera canlı testi + `dataset_v0.2` | NEXT | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
 | I6 | Minimum ön kamera RGB–LiDAR renklendirme | TODO | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -102,19 +102,21 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I4 — `/perception/detections` ROS 2 node
 
-- Durum: NEXT
+- Durum: DONE
+- Görev: `AI-DETNODE-001`, branch `feature/ai-i4-detections-node`.
 - Hedef: `rover_perception` içinde kamera görüntüsünü tüketip contract'a uygun detection yayınlayan node.
 - Kapsam: Girdi `/sensors/camera/front/image_raw` + `camera_info` (`sensor_stream`, `camera_front_optical_frame`); çıktı `/perception/detections` `vision_msgs/msg/Detection2DArray` (`state_reliable`). Topic/QoS/frame registry'den okunur; MQTT yok, motor komutu yok.
 - Kabul kriterleri:
-  - [ ] Replay/rosbag görüntüsüyle node yayın yapıyor; `ros2 topic info -v` ad/tip/QoS doğru.
-  - [ ] Model ve dataset sürümü yayın meta verisinde/kayıtta izlenebilir.
-  - [ ] Humble container içinde `colcon build` ve `colcon test` geçiyor.
-- Son oturum: —
+  - [x] Replay görüntüsüyle node yayın yapıyor; `ros2 topic info -v`: `Detection2DArray`, tek yayıncı `perception_detector`, RELIABLE/VOLATILE/KEEP_LAST 10 (`state_reliable`), frame `camera_front_optical_frame`.
+  - [x] Model ve dataset sürümü salt-okunur ROS parametreleri (`model_version`, `dataset_version`, `model_sha256`); Gateway yolu Oğuzhan'a HANDOFF.
+  - [x] Humble (`ika-dev-ai`) içinde `colcon build` ve `colcon test` geçiyor (6 test, 0 hata, 0 atlanan; gerçek ONNX ile ROS testi dahil).
+- Son oturum: 2026-11-04 17:05 +03 — Node, launch, config, testler; ortak `rfdetr_onnx.py` modülü (eval ile aynı kaynak; EXP_AI_004 tespitleri byte-identical). Launch ile 1280x720@15 Hz replay: ~8.6 Hz çıkış, 85–95 ms/kare (CPU ORT). MVP tamamlandı.
 
 ### I5 — Gazebo kamera canlı testi + `dataset_v0.2`
 
-- Durum: TODO
+- Durum: NEXT
 - Bağımlılık: I4. Oğuzhan'ın R3 MVP'si DONE (2026-10-28): sim kamera `/sensors/camera/front/image_raw` 1280x720 @ 15 Hz, simulation-only değerler (`config/simulation/sensor_models.yaml`).
+- Not: I4'te CPU ORT ile çıkış ~8.6 Hz (< 15 Hz kamera); eski karelerin kuyrukta beklemesi Gazebo testinde ele alınmalı (ör. bayat kare atlama).
 - Kabul kriterleri:
   - [ ] Gazebo kamera görüntüsü node'a ulaşıyor ve tespitler topic'te.
   - [ ] Sentetik inert işaret görüntüleri `dataset_v0.2` olarak versiyonlu; sim-to-real sınırı belgelenmiş.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Evaluate an exported RF-DETR ONNX model with onnxruntime, without importing rfdetr.
 
-Pre/post-processing re-implements RF-DETR's predict path so the same code can later
-back the ROS node: RGB float [0,1] -> bilinear resize to the square model input (no
+Pre/post-processing is the shared module ros2_ws/src/rover_perception/rover_perception/rfdetr_onnx.py
+(also used by the ROS detection node): RGB float [0,1] -> bilinear resize to the square model input (no
 letterbox) -> ImageNet normalisation; sigmoid over [queries, classes] logits, top-k
 over the flattened scores, cxcywh (normalised) -> xyxy pixels. Logit indices are COCO
 category ids and are mapped through `classes.yaml` `source.category_id`.
@@ -30,10 +30,10 @@ from pycocotools.cocoeval import COCOeval
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ros2_ws" / "src" / "rover_perception"))
 from eval_torchvision_coco import STAT_NAMES, git_state, per_class_ap, sha256_file  # noqa: E402
+from rover_perception.rfdetr_onnx import postprocess as _postprocess, preprocess  # noqa: E402
 
-MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
-STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 MAX_DETECTIONS = 100
 COMPARE_SCORE = 0.5
 
@@ -63,21 +63,10 @@ def match_confident(reference, candidate, threshold: float) -> dict:
             "min_iou": min(ious, default=None), "max_score_diff": max(score_diffs, default=None)}
 
 
-def preprocess(image_bgr: np.ndarray, size: int) -> np.ndarray:
-    rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
-    resized = cv2.resize(rgb, (size, size), interpolation=cv2.INTER_LINEAR)
-    return ((resized - MEAN) / STD).transpose(2, 0, 1)[None].astype(np.float32)
-
-
 def postprocess(boxes: np.ndarray, logits: np.ndarray, width: int, height: int, num_select: int):
-    """boxes [Q,4] cxcywh normalised, logits [Q,C] -> list of (category_id, xyxy, score)."""
-    scores = 1.0 / (1.0 + np.exp(-logits))
-    flat = scores.reshape(-1)
-    order = np.argsort(-flat, kind="stable")[: min(num_select, flat.size)]
-    queries, labels = np.divmod(order, logits.shape[1])
-    cx, cy, w, h = boxes[queries].T
-    xyxy = np.stack([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], axis=1) * [width, height, width, height]
-    return list(zip(labels.tolist(), xyxy, flat[order].tolist()))
+    """Tuple view of the shared post-processing: (category_id, xyxy, score)."""
+    return [(d.category_id, np.array([d.x1, d.y1, d.x2, d.y2]), d.score)
+            for d in _postprocess(boxes, logits, width, height, num_select)]
 
 
 def main() -> None:
