@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 16:26 +03 — AI-ONNX-001 — RF-DETR-N ONNX export ve `EXP_AI_004` (MVP I3)
+
+- Kayıt durumu: COMPLETED (I3; `develop` teslimi PR ile)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "devam edelim" dedi ve PR #7'yi merge etmişti; export, değerlendirme yolu, deneyler ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: MVP I3: mevcut görsel modeli ONNX'e çevirmek, PyTorch ile eşdeğerliği doğrulamak ve aynı ortamda masaüstü zamanlaması. ROS node yok (I4).
+- Başlangıç durumu: `origin/develop` `c998a41` (PR #7 merge `d0a6ca0`; Oğuzhan R2–R5 dahil sim kamera 1280x720@15 Hz; Zeynep GS backend/frontend/fake survey; Baran PR #11 `AI-GROUND-001` açık).
+- Ayrıntılı yapılanlar: (1) PR #7 entegrasyonu doğrulandı, eski branch silindi, `feature/ai-i3-onnx` açıldı. (2) `rfdetr[onnx]==1.11.2` ayrı ortama (`exp_ai_004`) kuruldu; imajdaki onnx/onnxruntime 1.23.2 ve sistem OpenCV kullanıldı; kilit dosyası. (3) `RFDETRNano().export(opset 17)`: input `[1,3,384,384]`, outputs `dets [1,300,4]`, `labels [1,300,91]`; `onnx.checker` geçti. (4) `ai/eval/eval_rfdetr_onnx.py`: `rfdetr` içermeyen ön/son işlem (I4 node'un temeli), PyTorch ham çıktı + güvenli tespit eşleme karşılaştırması. (5) Ham çıktı farkının yalnız düşük skorlu arka plan sorgularında olduğu (DETR encoder top-k) güvenli tespit eşlemesiyle doğrulandı. (6) `EXP_AI_004` kaydı; kabul ölçütünün sonuçlardan sonra yazıldığı kayıtta açıkça belirtildi. (7) MVP planında I3 DONE, I4 NEXT; plandaki `EXP_AI_002` yazım hatası not edilerek düzeltildi.
+- Değiştirilen/oluşturulan dosyalar: `ai/eval/eval_rfdetr_onnx.py`, `ai/eval/requirements-exp-ai-004.lock.txt`, `ai/experiments/EXP_AI_004/{README.md,metrics_rfdetr-nano-onnx-cpu_test.json,metrics_rfdetr-nano-pytorch-gpu_test.json}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/pyenv/exp_ai_004/`, `~/ika_data/experiments/EXP_AI_004/` (ONNX 107.8 MB, sha256 `06b14d3e…698c`).
+- Kararlar ve contract etkisi: none. Ekip imajı değişmedi.
+- Doğrulama: Test 1994 görsel: ONNX AP 0.4044 / AP50 0.6283; PyTorch AP 0.4044 / AP50 0.6279. 200 görsel: 1037 güvenli tespit, 0 eşleşmeyen, min IoU 0.9997, max skor farkı 0.0004; 17/200 görselde ham logit farkı > 0.01 (arka plan). Zaman: PyTorch GPU 17.4/18.8 ms, 154 MB; ORT CPU (i7-11800H) 76.7–89.5 ms ort. İki ONNX koşusu aynı tespit sha256'sı. Repository validator'ları geçti (PR kanıtında).
+- Çalıştırılmayanlar: ONNX GPU/CUDA/TensorRT (imajda CPU EP), FP16/INT8, Jetson (reported-present, doğrulanmamış), ROS node, Gazebo kamera ile canlı test.
+- Git teslimi: Branch `feature/ai-i3-onnx` (base `c998a41`); commit'ler `3b3f0d4`, `1fa51d1` + kayıt commit'i; `develop`a PR. PR #7 entegre commit `d0a6ca0`. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: I4 için Oğuzhan'ın R3 `/sensors/camera/front/image_raw` (sim) girdisi kullanılacak; yeni handoff açılmadı. Baran'ın PR #11'inin İlker tarafından review'u önerildi.
+- Açık riskler ve TBD: CPU gecikmesi ~%17 değişken; ONNX 108 MB FP32; Jetson hedefi doğrulanmadı.
+- Sonraki adım: I4 `/perception/detections` node'u ONNX + bu ön/son işlem yoluyla `rover_perception`'da yazmak.
+
 ## 2026-10-26 17:49 +03 — AI-BASELINE-001 — `EXP_AI_003` RF-DETR-N fine-tune; I2 tamamlandı
 
 - Kayıt durumu: COMPLETED (I2 implementation ve deneyler; `develop` teslimi PR ile)

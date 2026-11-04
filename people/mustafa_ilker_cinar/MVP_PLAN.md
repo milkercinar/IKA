@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I3
+Current MVP: I4
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -40,8 +40,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I0 | Laptop AI ortamı ve kayıt senkronu | DONE | — | `ika-dev-ai` GPU doğrulandı; AI-ENV-001 `7a9beeb` ile `origin/develop`ta |
 | I1 | Görsel `dataset_v0.1` | DONE | I0 | Değiştirilemez sınıf/provenance/lisans/split/checksum tanımı ve validator |
 | I2 | Offline pretrained baseline + ilk fine-tune | DONE | I1 | `EXP_AI_001` test split metrikleri (precision/recall/mAP), model lisansı kayıtlı |
-| I3 | ONNX export ve masaüstü ölçümü | NEXT | I2 | PyTorch-ONNX çıktı eşleşmesi; laptop FPS/latency (`EXP_AI_002`), Jetson iddiası yok |
-| I4 | `/perception/detections` ROS 2 node | TODO | I3 | Replay görüntüsünden contract'a uygun `Detection2DArray`; QoS/frame testleri |
+| I3 | ONNX export ve masaüstü ölçümü | DONE | I2 | PyTorch-ONNX çıktı eşleşmesi; laptop FPS/latency (`EXP_AI_002`), Jetson iddiası yok |
+| I4 | `/perception/detections` ROS 2 node | NEXT | I3 | Replay görüntüsünden contract'a uygun `Detection2DArray`; QoS/frame testleri |
 | I5 | Gazebo kamera canlı testi + `dataset_v0.2` | TODO | I4, Oğuzhan R3 | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
 | I6 | Jetson ONNX/TensorRT ölçümü | GATED | Gerçek kart received/verified | Yalnız Oğuzhan kartın geldiğini canonical kayıtlara işlerse |
 | C1 | Baran ile iş bölümü onayı | IN_PROGRESS | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -91,16 +91,17 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I3 — ONNX export ve masaüstü ölçümü
 
-- Durum: NEXT
+- Durum: DONE
+- Görev: `AI-ONNX-001`, branch `feature/ai-i3-onnx`.
 - Hedef: Mevcut görsel modeli (zero-shot RF-DETR-N, 4 sınıfa filtreli) ONNX'e çevirmek ve laptop üzerinde tek, sabit bir ortamda ölçmek (`EXP_AI_004`).
 - Kabul kriterleri:
-  - [ ] ONNX ve PyTorch çıktıları tanımlı toleransla eşleşiyor.
-  - [ ] `EXP_AI_002`: laptop FPS/latency/VRAM; sonuç "masaüstü baseline" olarak etiketli.
-- Son oturum: —
+  - [x] ONNX ve PyTorch çıktıları tanımlı toleransla eşleşiyor (`EXP_AI_004`: test AP 0.4044 her iki yolda; 200 görselde skor ≥ 0.5 olan 1037 tespitin tamamı eşleşti, min IoU 0.9997, max skor farkı 0.0004).
+  - [x] `EXP_AI_004` (plan metnindeki `EXP_AI_002` etiketi yazım hatasıydı): laptop FPS/latency/VRAM aynı ortamda; PyTorch GPU 17.4 ms / 154 MB, onnxruntime CPU 77–90 ms; "masaüstü baseline" olarak etiketli.
+- Son oturum: 2026-11-04 16:26 +03 — RF-DETR-N ONNX (opset 17, FP32, 107.8 MB) export edildi; `rfdetr` içermeyen ön/son işlem yolu yazıldı ve doğrulandı. İmajdaki onnxruntime yalnız CPU. MVP tamamlandı; sıradaki I4.
 
 ### I4 — `/perception/detections` ROS 2 node
 
-- Durum: TODO
+- Durum: NEXT
 - Hedef: `rover_perception` içinde kamera görüntüsünü tüketip contract'a uygun detection yayınlayan node.
 - Kapsam: Girdi `/sensors/camera/front/image_raw` + `camera_info` (`sensor_stream`, `camera_front_optical_frame`); çıktı `/perception/detections` `vision_msgs/msg/Detection2DArray` (`state_reliable`). Topic/QoS/frame registry'den okunur; MQTT yok, motor komutu yok.
 - Kabul kriterleri:
