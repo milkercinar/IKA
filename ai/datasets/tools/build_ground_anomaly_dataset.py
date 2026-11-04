@@ -3,7 +3,12 @@
 
 Produces JSONL scenario sequences containing GroundDetectorReading time series
 along with test-only ground truth inert target positions.
-Compatible with Python 3.8+ using pure standard library.
+
+All generation parameters come from the dataset's build_config.yaml and
+metadata/target_types.yaml; the detector mount origin comes from the single
+sandbox source config/simulation/sandbox_dimensions.yaml. Fault semantics match
+the Rover Core R3 synthetic detector (dropout = reading not emitted, false spike
+adds an amplitude, degraded keeps the signal with reduced quality).
 """
 
 from __future__ import annotations
@@ -17,98 +22,28 @@ import math
 import os
 from pathlib import Path
 import random
-import sys
 
+import yaml
 
-def parse_simple_yaml(text: str) -> dict:
-    """Minimal YAML parser for basic key-value, lists and nested dicts."""
-    result = {}
-    stack = [(result, -1)]
-    lines = text.splitlines()
-
-    for raw_line in lines:
-        line = raw_line.rstrip()
-        if not line or line.strip().startswith("#"):
-            continue
-
-        indent = len(line) - len(line.lstrip())
-        stripped = line.strip()
-
-        while len(stack) > 1 and indent <= stack[-1][1]:
-            stack.pop()
-
-        current_dict = stack[-1][0]
-
-        if stripped.startswith("- "):
-            item = stripped[2:].strip()
-            # If list of simple values or inline dict
-            if ":" in item and not item.startswith("{"):
-                k, v = item.split(":", 1)
-                k = k.strip()
-                v = parse_val(v.strip())
-                new_dict = {k: v}
-                if not isinstance(current_dict, list):
-                    # convert or find container
-                    pass
-            continue
-
-        if ":" in stripped:
-            k, v = stripped.split(":", 1)
-            k = k.strip()
-            v = v.strip()
-            if not v:
-                new_child = {}
-                current_dict[k] = new_child
-                stack.append((new_child, indent))
-            else:
-                current_dict[k] = parse_val(v)
-
-    return result
-
-
-def parse_val(val: str):
-    if val.startswith('"') and val.endswith('"'):
-        return val[1:-1]
-    if val.startswith("'") and val.endswith("'"):
-        return val[1:-1]
-    if val.lower() == "true":
-        return True
-    if val.lower() == "false":
-        return False
-    if val.startswith("[") and val.endswith("]"):
-        items = val[1:-1].split(",")
-        return [parse_val(x.strip()) for x in items if x.strip()]
-    if val.startswith("{") and val.endswith("}"):
-        items = val[1:-1].split(",")
-        d = {}
-        for x in items:
-            if ":" in x:
-                sk, sv = x.split(":", 1)
-                d[sk.strip()] = parse_val(sv.strip())
-        return d
-    try:
-        if "." in val or "e" in val.lower():
-            return float(val)
-        return int(val)
-    except ValueError:
-        return val
+REPO_ROOT = Path(__file__).resolve().parents[3]
+SANDBOX_FILE = REPO_ROOT / "config" / "simulation" / "sandbox_dimensions.yaml"
 
 
 class GroundAnomalyDatasetBuilder:
-    def __init__(self, dataset_dir: Path, output_data_dir: Path, seed: int = 20261102):
+    def __init__(self, dataset_dir: Path, output_data_dir: Path, seed: int | None = None):
         self.dataset_dir = dataset_dir
         self.output_data_dir = output_data_dir
-        self.seed = seed
-        self.rng = random.Random(seed)
+        self.config = yaml.safe_load((dataset_dir / "build_config.yaml").read_text(encoding="utf-8"))
+        self.seed = self.config["master_seed"] if seed is None else seed
+        self.rng = random.Random(self.seed)
 
+        catalog = yaml.safe_load((dataset_dir / "metadata" / "target_types.yaml").read_text(encoding="utf-8"))
         self.target_catalog = [
-            {"id": "inert_metallic_cylinder", "typical_peak": 0.85, "typical_sigma_m": 0.25},
-            {"id": "inert_metallic_sphere", "typical_peak": 0.75, "typical_sigma_m": 0.20},
-            {"id": "inert_subsurface_void", "typical_peak": 0.60, "typical_sigma_m": 0.30},
-            {"id": "shallow_anomaly", "typical_peak": 0.90, "typical_sigma_m": 0.18},
-            {"id": "deep_weak_anomaly", "typical_peak": 0.55, "typical_sigma_m": 0.35},
-            {"id": "background_mineralized_pocket", "typical_peak": 0.40, "typical_sigma_m": 0.40},
+            {"id": item["id"], "typical_peak": item["typical_peak"], "typical_sigma_m": item["typical_sigma_m"]}
+            for item in catalog["target_types"]
         ]
+        sandbox = yaml.safe_load(SANDBOX_FILE.read_text(encoding="utf-8"))
+        self.mount_xyz = [float(v) for v in sandbox["sensor_mounts"]["ground_detector_link"]["xyz"]]
 
     def generate_scenario_trajectory(
         self,
@@ -192,17 +127,18 @@ class GroundAnomalyDatasetBuilder:
             peak = ttype["typical_peak"] * self.rng.uniform(0.85, 1.05)
             peak = min(1.0, max(0.2, peak))
 
+            depth = round(self.rng.uniform(0.04, 0.18), 3)
             targets.append({
                 "target_id": f"inert_target_{idx+1:02d}",
                 "target_type": ttype["id"],
                 "position_map": {
                     "x_m": round(tx, 3),
                     "y_m": round(ty, 3),
-                    "z_m": round(-self.rng.uniform(0.04, 0.18), 3),
+                    "z_m": -depth,
                 },
                 "sigma_m": round(sigma, 3),
                 "peak_amplitude": round(peak, 3),
-                "depth_m": round(self.rng.uniform(0.04, 0.18), 3),
+                "depth_m": depth,
             })
 
         return targets
@@ -212,16 +148,19 @@ class GroundAnomalyDatasetBuilder:
         raw_dir = self.output_data_dir / "raw"
         raw_dir.mkdir(parents=True, exist_ok=True)
 
+        cfg = self.config
+        hw = cfg["hardware_interface"]
+        sim = cfg["sensor_simulation_defaults"]
         splits_info = {
-            "train": [f"scen_train_{i:02d}" for i in range(1, 13)],
-            "val": [f"scen_val_{i:02d}" for i in range(1, 5)],
-            "test": [f"scen_test_{i:02d}" for i in range(1, 7)],
+            split: [f"{rules['scenario_prefix']}{i:02d}" for i in range(1, rules["count"] + 1)]
+            for split, rules in cfg["splits"].items()
         }
 
         stats = {
-            "dataset_version": "ground_anomaly_dataset_v0.1",
+            "dataset_version": cfg["dataset_version"],
             "seed": self.seed,
-            "created_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            # Fixed definition date instead of wall-clock time so rebuilds are byte-identical.
+            "created_utc": cfg["created_date"],
             "splits": {},
             "total_scenarios": 0,
             "total_observations": 0,
@@ -231,55 +170,49 @@ class GroundAnomalyDatasetBuilder:
         provenance_rows = []
         checksum_entries = []
 
-        mount_offset_x = 0.40  # ground_detector_link x offset in base_link
+        mount_x, mount_y, mount_z = self.mount_xyz  # ground_detector_link in base_link (sandbox)
         base_epoch_ns = 1793500000000000000  # arbitrary fixed start epoch for repeatability
 
         for split, scenario_ids in splits_info.items():
             split_obs = 0
             split_targets = 0
 
+            rules = cfg["splits"][split]
+            faults = rules.get("fault_probabilities", {})
             for scen_id in scenario_ids:
-                if split == "train":
-                    w, l = 10.0, 10.0
-                    num_targets = self.rng.randint(2, 4)
-                    speed = self.rng.uniform(0.25, 0.35)
-                    noise = self.rng.uniform(0.02, 0.035)
-                    allow_fault = False
-                elif split == "val":
-                    w, l = 12.0, 12.0
-                    num_targets = self.rng.randint(3, 5)
-                    speed = self.rng.uniform(0.25, 0.30)
-                    noise = self.rng.uniform(0.03, 0.04)
-                    allow_fault = False
-                else:  # test
-                    w, l = 15.0, 15.0
-                    num_targets = self.rng.randint(3, 7)
-                    speed = self.rng.uniform(0.20, 0.35)
-                    noise = self.rng.uniform(0.02, 0.05)
-                    allow_fault = True
+                w = float(rules["area_bounds_m"]["width"])
+                l = float(rules["area_bounds_m"]["length"])
+                num_targets = self.rng.randint(*rules["targets_per_scenario_range"])
+                speed = self.rng.uniform(*rules["speed_range_mps"])
+                noise = self.rng.uniform(*rules["noise_range"])
+                allow_fault = bool(rules["allow_fault_injection"])
 
                 targets = self.generate_targets(w, l, num_targets)
                 trajectory = self.generate_scenario_trajectory(
                     width_m=w,
                     length_m=l,
-                    transect_spacing_m=0.50,
+                    transect_spacing_m=float(rules["transect_spacing_m"]),
                     speed_mps=speed,
-                    rate_hz=10.0,
+                    rate_hz=float(hw["rate_hz"]),
                 )
+                written = 0
 
                 scen_file = raw_dir / f"{scen_id}.jsonl"
 
                 with open(scen_file, "w", encoding="utf-8", newline="\n") as f:
                     for idx, pt in enumerate(trajectory):
+                        # R3 dropout semantics: the reading is simply not emitted.
+                        if allow_fault and self.rng.random() < faults.get("dropout_prob", 0.0):
+                            continue
                         t_ns = base_epoch_ns + int(pt["t"] * 1e9)
                         t_iso = datetime.datetime.fromtimestamp(
                             t_ns / 1e9, tz=datetime.timezone.utc
                         ).isoformat()
 
                         # Sensor position in map
-                        det_x = pt["x"] + mount_offset_x * math.cos(pt["yaw"])
-                        det_y = pt["y"] + mount_offset_x * math.sin(pt["yaw"])
-                        det_z = -0.05
+                        det_x = pt["x"] + mount_x * math.cos(pt["yaw"]) - mount_y * math.sin(pt["yaw"])
+                        det_y = pt["y"] + mount_x * math.sin(pt["yaw"]) + mount_y * math.cos(pt["yaw"])
+                        det_z = mount_z  # flat-terrain assumption: base_link at z=0 in map
 
                         # Signal model: sum of Gaussians + noise
                         signal_sum = 0.0
@@ -290,24 +223,17 @@ class GroundAnomalyDatasetBuilder:
                             sig = tgt["sigma_m"]
                             signal_sum += tgt["peak_amplitude"] * math.exp(-dist_sq / (2.0 * sig * sig))
 
-                        sample_noise = self.rng.gauss(0.0, noise)
-                        norm_signal = max(0.0, min(1.0, signal_sum + sample_noise))
-                        quality = max(0.5, min(1.0, 0.95 - sample_noise * 0.5))
+                        signal = signal_sum + self.rng.gauss(0.0, noise)
                         health = 1  # HEALTH_OK
-
-                        # Fault injection for test split
+                        quality = float(sim["nominal_quality"])
+                        # Fault injection (R3 semantics), test split only
                         if allow_fault:
-                            r_fault = self.rng.random()
-                            if r_fault < 0.01:
-                                health = 3  # HEALTH_FAULT
-                                norm_signal = 0.0
-                                quality = 0.0
-                            elif r_fault < 0.025:
+                            if self.rng.random() < faults.get("false_spike_prob", 0.0):
+                                signal += float(sim["false_spike_amplitude"])
+                            if self.rng.random() < faults.get("degraded_prob", 0.0):
                                 health = 2  # HEALTH_DEGRADED
-                                quality = 0.35
-                            elif r_fault < 0.03:
-                                # false spike
-                                norm_signal = min(1.0, norm_signal + 0.75)
+                                quality = float(sim["degraded_quality"])
+                        norm_signal = max(0.0, min(1.0, signal))
 
                         record = {
                             "type": "observation",
@@ -316,13 +242,13 @@ class GroundAnomalyDatasetBuilder:
                             "index": idx,
                             "timestamp_ns": t_ns,
                             "timestamp_iso": t_iso,
-                            "detector_id": "ground_detector_0",
-                            "frame_id": "ground_detector_link",
+                            "detector_id": hw["detector_id"],
+                            "frame_id": hw["frame_id"],
                             "normalized_signal": round(norm_signal, 4),
                             "signal_quality": round(quality, 4),
                             "health": health,
-                            "source_mode": "fake",
-                            "normalization_version": "sim_synthetic_v0.1",
+                            "source_mode": hw["source_mode"],
+                            "normalization_version": hw["normalization_version"],
                             "rover_pose_map": {
                                 "x_m": round(pt["x"], 3),
                                 "y_m": round(pt["y"], 3),
@@ -337,6 +263,7 @@ class GroundAnomalyDatasetBuilder:
 
                         line_str = json.dumps(record, separators=(",", ":")) + "\n"
                         f.write(line_str)
+                        written += 1
 
                 # Compute exact SHA-256 from written file bytes
                 file_hash = hashlib.sha256(scen_file.read_bytes()).hexdigest()
@@ -347,7 +274,8 @@ class GroundAnomalyDatasetBuilder:
                     "scenario_id": scen_id,
                     "split": split,
                     "survey_area_m2": round(w * l, 1),
-                    "observation_count": len(trajectory),
+                    "observation_count": written,
+                    "trajectory_samples": len(trajectory),
                     "ground_truth_targets": targets,
                 }
                 gt_bytes = json.dumps(gt_data, indent=2).encode("utf-8")
@@ -357,7 +285,7 @@ class GroundAnomalyDatasetBuilder:
                 gt_hash = hashlib.sha256(gt_bytes).hexdigest()
                 checksum_entries.append((f"raw/{scen_id}_ground_truth.json", gt_hash))
 
-                split_obs += len(trajectory)
+                split_obs += written
                 split_targets += len(targets)
 
                 provenance_rows.append({
@@ -367,7 +295,7 @@ class GroundAnomalyDatasetBuilder:
                     "length_m": l,
                     "area_m2": w * l,
                     "targets_count": len(targets),
-                    "observations_count": len(trajectory),
+                    "observations_count": written,
                     "duration_s": round(trajectory[-1]["t"], 1),
                     "sha256": file_hash,
                 })
@@ -386,6 +314,7 @@ class GroundAnomalyDatasetBuilder:
         with open(prov_file, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(
                 f,
+                lineterminator="\n",
                 fieldnames=[
                     "scenario_id",
                     "split",
@@ -441,7 +370,7 @@ def main():
         default=None,
         help="Path to write raw jsonl files (defaults to ${IKA_DATA_ROOT}/datasets/ground_anomaly_dataset_v0.1 or dataset-dir/data)",
     )
-    parser.add_argument("--seed", type=int, default=20261102, help="Seed for reproducibility")
+    parser.add_argument("--seed", type=int, default=None, help="Override build_config.yaml master_seed (testing only)")
 
     args = parser.parse_args()
 
@@ -453,7 +382,7 @@ def main():
         else:
             out_dir = args.dataset_dir / "data"
 
-    print(f"Building ground_anomaly_dataset_v0.1 with seed {args.seed}...")
+    print("Building ground_anomaly_dataset_v0.1 from build_config.yaml...")
     print(f"Dataset dir: {args.dataset_dir}")
     print(f"Output data dir: {out_dir}")
 

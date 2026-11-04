@@ -7,7 +7,7 @@ Status: **immutable once merged into `develop`**. Any change to target categorie
 | Purpose | First reproducible baseline dataset for ground anomaly signal filtering, false-alarm rejection, spatial-temporal clustering, and uncertainty estimation (`/perception/ground_anomalies`). Used for offline algorithm evaluation (`EXP_GROUND_*`) prior to ROS 2 node integration. |
 | Owner | Baran Azabağaoğlu (AI/Perception, task `AI-GROUND-001`, MVP B1). Prepared with AI IDE. |
 | Created | 2026-11-02 |
-| Source / sensor | Synthetic offline test fixture replicating the canonical `rover_interfaces/msg/GroundDetectorReading` interface. **Not** physical hardware; real detector hardware is absent (`SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`). Aligned with Oğuzhan's R3 Gazebo synthetic detector parameters. |
+| Source / sensor | Synthetic offline test fixture replicating the canonical `rover_interfaces/msg/GroundDetectorReading` interface. **Not** physical hardware; real detector hardware is absent (`SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`). Detector identity, rate, normalization version, noise, quality and fault semantics match Oğuzhan's R3 `rover_simulation/config/synthetic_ground_targets.yaml`; `source_mode` is `fake` (offline fixture) instead of R3's `gazebo`. |
 | Source acquisition | Generated deterministically using `ai/datasets/tools/build_ground_anomaly_dataset.py` with master seed `20261102`. |
 | License / consent | Internal Project / Apache-2.0. See [metadata/licenses.md](metadata/licenses.md). No copyrighted, personal, or external military data. |
 | Label format | Time-series observations in JSON Lines (`.jsonl`), with companion test-only ground truth JSON specifying inert target centroid coordinates in local `map` frame, spatial radius scale $\sigma$, peak amplitude, and depth. |
@@ -21,27 +21,31 @@ Status: **immutable once merged into `develop`**. Any change to target categorie
 
 | Split | Scenarios | Observations | Inert Targets | Area per Scenario ($m^2$) | Noise StdDev | Fault Injection |
 | --- | --- | --- | --- | --- | --- | --- |
-| **train** | 12 | 82,229 | 38 | 100 ($10 \times 10$) | 0.020 – 0.035 | None (Nominal) |
-| **val** | 4 | 42,531 | 16 | 144 ($12 \times 12$) | 0.030 – 0.040 | None (Nominal) |
-| **test** | 6 | 110,403 | 28 | 225 ($15 \times 15$) | 0.020 – 0.050 | Enabled (Dropout, degradation, false spikes) |
-| **Total** | **22** | **235,163** | **82** | — | — | — |
+| **train** | 12 | 84,904 | 36 | 100 ($10 \times 10$) | 0.020 – 0.040 | None (Nominal) |
+| **val** | 4 | 41,668 | 19 | 144 ($12 \times 12$) | 0.030 – 0.040 | None (Nominal) |
+| **test** | 6 | 99,154 | 43 | 225 ($15 \times 15$) | 0.020 – 0.060 | Enabled (Dropout, degradation, false spikes) |
+| **Total** | **22** | **225,726** | **98** | — | — | — |
+
+All generation parameters (areas, transect spacing, speed/target/noise ranges, fault probabilities, sensor defaults) are read from [build_config.yaml](build_config.yaml) and the target catalogue from [metadata/target_types.yaml](metadata/target_types.yaml); the generator contains no copied values.
 
 ## Split Method & Spatial Leakage Prevention
 
-- **train** (`scen_train_01` to `scen_train_12`): 12 distinct square survey regions with diverse lawnmower transects, rover speeds (0.20 – 0.35 m/s), and varying target densities.
+- **train** (`scen_train_01` to `scen_train_12`): 12 distinct square survey regions with lawnmower transects (0.50 m spacing), rover speeds 0.20 – 0.35 m/s and 2 – 5 targets per scenario.
 - **val** (`scen_val_01` to `scen_val_04`): 4 independent survey regions with wider dimensions for hyperparameter tuning (clustering eps, signal threshold, filter coefficients).
 - **test** (`scen_test_01` to `scen_test_06`): 6 held-out blind evaluation scenarios featuring sensor fault injection (dropout, degraded quality, false spikes) and geological background mineralization pockets to benchmark algorithm robustness.
 - **Zero Spatial Leakage**: Every scenario occupies its own independent coordinate frame bounds. No target or trajectory overlaps between splits.
 
 ## Signal & Kinematics Model
 
-- **Mount Geometry**: Logical `ground_detector_link` is rigidly mounted at offset $+0.40$ m along $x$ (forward) and $-0.05$ m along $z$ relative to `base_link` (aligned with Rover Core `sandbox_dimensions.yaml`).
+- **Mount Geometry**: The `ground_detector_link` origin relative to `base_link` is read at build time from the single sandbox source `config/simulation/sandbox_dimensions.yaml` (`sensor_mounts.ground_detector_link`, currently $x=0.48$ m, $y=0$, $z=0.02$ m; simulation-only placeholder, not a physical mount claim). Target `position_map.z_m` equals `-depth_m`.
 - **Reading Formulation**:
   $$\text{normalized\_signal} = \text{clip}\left(\sum_{i} \text{peak}_i \cdot \exp\left(-\frac{\Delta d_i^2}{2\sigma_i^2}\right) + \mathcal{N}(0, \sigma_{\text{noise}}), 0.0, 1.0\right)$$
-- **Quality & Health**:
-  - `HEALTH_OK` (1): Nominal signal quality ($\approx 0.95$).
-  - `HEALTH_DEGRADED` (2): Injected quality drop ($0.35$) with increased noise.
-  - `HEALTH_FAULT` (3): Zero quality, signal clamped to $0.0$ (representing sensor loss / connection drop).
+- **Quality, Health and Faults** (R3 semantics, test split only):
+  - `HEALTH_OK` (1): nominal quality 0.95.
+  - `HEALTH_DEGRADED` (2): signal kept, quality reduced to 0.30 (`degraded_prob` 0.02).
+  - False spike: `false_spike_amplitude` 0.8 added to the signal before clipping (`false_spike_prob` 0.005).
+  - Dropout: the reading is not emitted at all (`dropout_prob` 0.01), so `observation_count` can be lower than `trajectory_samples` in the ground-truth file and record `index` values can have gaps.
+  - `HEALTH_FAULT` (3) is not generated in v0.1 (R3 emits it only for stale localization, which this fixture does not model).
 
 ## Reproduce
 
