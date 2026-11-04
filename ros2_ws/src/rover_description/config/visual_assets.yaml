@@ -12,9 +12,10 @@
 schema_version: "1.0"
 mode: primitive
 cad_handoff: config/mechanical/cad_handoff.yaml
-# Cosmetic sensor marker sizes (metres). Visual only; not sensor dimensions.
+# Cosmetic sensor marker sizes (metres). Visual only. The LiDAR body uses the
+# candidate Airy datasheet outline (diameter 60 mm x 63 mm), not a CAD model.
 sensor_markers:
-  lidar: {radius: 0.05, height: 0.07, mast_radius: 0.015}
+  lidar: {radius: 0.03, height: 0.063, mast_radius: 0.015}
   imu: {size: [0.03, 0.03, 0.01]}
   gnss: {radius: 0.04, height: 0.015}
   camera: {size: [0.04, 0.10, 0.04]}

@@ -1,5 +1,17 @@
 # Worklog - Rover Core
 
+## 2026-11-04 - R6 ilk dilim: gerçek tanka hizalama ve GLIM fizibilitesi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-REAL-TANK-SLICE1-026`
+- Yapılanlar: As-is zarf (1300 × 772 × 486 mm, Oğuzhan bildirimi) `sandbox_dimensions.yaml` `sandbox_v0.4`'e; şasi tepesi ölçülen gövde tepesine eşit, diğer değerler yer tutucu. Sim LiDAR Airy 96 aday datasheet profili (`sim_sensors_v0.3`, 96 × 900, 0-90°, 0.1-60 m) ve pitch +90° üst-ön montaj varsayımı; Xacro LiDAR gövde/mast görseli pitch'e göre. Collision Monitor sim poligonu, dedektör ofseti 0.75 m. `Dockerfile.sim`'e GLIM 1.2.2 (koide3 PPA, sabit sürüm). Validatör ve testler yeni etiketlere göre. ADR "R6 Gerçek Tanka Hizalama".
+- LIO aday karşılaştırması: GLIM (MIT, sensörden bağımsız, loop closure + GNSS uzantısı, Jetson Orin testli, Humble ikilileri) seçildi; FAST-LIO ROS2 RoboSense desteklemiyor ve loop closure yok. KISS-ICP/FAST-LIO/LIO-SAM Humble apt'te yok.
+- GLIM fizibilite (geçici config, kabul değil): GLIM her zaman kendi `map -> odom -> base` TF'ini yayınlar; özel frame adları + `/tf:=/glim_private/tf` ile yalıtıldı. Gazebo bulutunda nokta başı zaman yok → `global_shutter_lidar: true` (gerçek Airy'de false). Öne yatık LiDAR kendi paletini/ön modülü görüyor → `imu` frame'inde gövde kırpma kutusu gerekli. Kusursuz düz zeminde sensöre sabit tarama deseni yerinde dönüşte GLIM yaw'ını ~%25'e bastırdı; zemin bandı teşhis amaçlı kırpılınca 9.5 m karışık rotada GLIM 0.057 m / 0.5°, aynı rotada EKF 0.33 m (palet kayması).
+- Ortam notu: 6 gün açık kalan önceki GUI container'ında Gazebo kapanmıştı (launch ve diğer düğümler sahipsiz kalmıştı); container yeni imajla yeniden açıldı.
+- Doğrulama: Tam colcon suit (63; tek `test_dimensions_are_simulation_only` etiket testi düzeltildi, `rover_description` 16/16); `EXP_SLAM_002` 0.006 m; altı repo validatörü.
+- Sonraki adım: Gerçekçi arazi dünyası; R6 haritalama ADR'si; GLIM entegrasyonu.
+
 ## 2026-10-29 - R1-R5 manual simulation checks tooling
 
 - İnsan sorumlu: Oğuzhan Elmas

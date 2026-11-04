@@ -20,19 +20,31 @@
     </joint>
   </xacro:macro>
 
-  <!-- 4D/3D LiDAR on a mast; link origin is the sensor's measurement origin. -->
+  <!-- 4D/3D LiDAR on a mast; link origin is the sensor's measurement origin.
+       The body may be pitched (TURAN Airy candidate: dome axis forward), so its
+       lowest point and the vertical mast below it are computed from the mount
+       pitch. Only pitch is supported for the mast visual; roll/yaw stay zero. -->
   <xacro:property name="mk" value="${vis['sensor_markers']}"/>
   <xacro:property name="lidar_body_height" value="${mk['lidar']['height']}"/>
+  <xacro:property name="lidar_body_radius" value="${mk['lidar']['radius']}"/>
+  <xacro:property name="lidar_pitch" value="${mounts['lidar_link']['rpy'][1]}"/>
+  <xacro:property name="lidar_extent_down"
+                  value="${fabs(cos(lidar_pitch)) * lidar_body_height / 2.0 + fabs(sin(lidar_pitch)) * lidar_body_radius}"/>
   <xacro:property name="lidar_mast_length"
-                  value="${mounts['lidar_link']['xyz'][2] - lidar_body_height / 2.0 - chassis_top_z}"/>
+                  value="${mounts['lidar_link']['xyz'][2] - lidar_extent_down - chassis_top_z}"/>
+  <xacro:property name="lidar_mast_offset" value="${lidar_extent_down + lidar_mast_length / 2.0}"/>
+  <xacro:if value="${mounts['lidar_link']['rpy'][0] != 0.0 or mounts['lidar_link']['rpy'][2] != 0.0}">
+    ${xacro.fatal('lidar_link mount supports pitch only; extend the mast visual before adding roll/yaw.')}
+  </xacro:if>
   <link name="lidar_link">
     <visual name="lidar_body">
-      <geometry><cylinder radius="${mk['lidar']['radius']}" length="${lidar_body_height}"/></geometry>
+      <geometry><cylinder radius="${lidar_body_radius}" length="${lidar_body_height}"/></geometry>
       <material name="ika_sensor"/>
     </visual>
     <xacro:if value="${lidar_mast_length > 0.0}">
       <visual name="lidar_mast">
-        <origin xyz="0 0 ${-(lidar_body_height + lidar_mast_length) / 2.0}" rpy="0 0 0"/>
+        <origin xyz="${sin(lidar_pitch) * lidar_mast_offset} 0 ${-cos(lidar_pitch) * lidar_mast_offset}"
+                rpy="0 ${-lidar_pitch} 0"/>
         <geometry><cylinder radius="${mk['lidar']['mast_radius']}" length="${lidar_mast_length}"/></geometry>
         <material name="ika_body"/>
       </visual>

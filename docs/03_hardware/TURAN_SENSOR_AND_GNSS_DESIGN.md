@@ -32,4 +32,4 @@ Aktif TF ağacında yalnız `gnss_link` bulunur. Önerilen `gnss_front`/`gnss_re
 2. Ahmet CAD: FoV/ray trace, modül kaynaklı occlusion, ön zemin yoğunluğu, GNSS sky view, mast titreşimi, servis ve as-built datum.
 3. Nisa: gerçek güç/koruma, koaksiyel ve veri kablosu rotası, EMI ve konektör değerlendirmesi.
 4. Oğuzhan: sim parametre kaynağı, Gazebo FoV/kör alan, REP-103 transform, timestamp/kalibrasyon, SLAM/Nav2/freshness testleri.
-5. Ancak receipt ve bench ölçümü sonrası fiziksel adapter/kalibrasyon kabulü. Bugünkü Gazebo LiDAR 16 kanallı generic sandbox modelidir; Airy 96 simülasyonu olarak etiketlenmez.
+5. Ancak receipt ve bench ölçümü sonrası fiziksel adapter/kalibrasyon kabulü. 2026-11-04'ten beri Gazebo LiDAR Airy 96 aday datasheet profilidir (`config/simulation/sensor_models.yaml`, öne yatay varsayımsal montaj); seçilmiş/kalibre edilmiş cihaz değildir ve Airy 96 simülasyonu olarak etiketlenmez.

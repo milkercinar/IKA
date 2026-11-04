@@ -17,7 +17,7 @@ Root [deadlines.pdf](../../deadlines.pdf) Otonom W01-W14 ve ortak G01-G12 kontro
 [TURAN ürün mimarisi](../../docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md) sabit paletli platform + sabit algılama/otonomi + çıkarılabilir ön görev modülü hedefini, [sensör/GNSS tasarımı](../../docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md) Airy 96 ve UM982 adaylarını, [doğrulama matrisi](../../docs/11_testing/TURAN_PRODUCT_VALIDATION.md) bunların sim deneylerini tanımlar. Bu plan buna göre şöyle güncellendi (2026-11-04, Oğuzhan'ın "MVP rotamı güncelle" talebiyle):
 
 - **R sırası değişmez.** Okul yazılım kabulü `SIMULATION_ONLY` ve 31 Aralık hedefi R12'dir; matris de mevcut R6, R7/R8 ve survey sırasının korunmasını ister.
-- **R6 ADR'si TURAN geometrisini hesaba katar:** sim LiDAR generic 16 kanal kalır, fakat seçilen 3B mapper, scan projeksiyonu ve R7 tazelik kaynağı Airy 96'nın öne yatay yarımküre adayına (arka anlık kör alan) uyarlanabilir olmalıdır.
+- **R6 gerçek tanka hizalanır (Oğuzhan kararı, 2026-11-04):** C yolu (LiDAR-inertial, GLIM); sim LiDAR Airy 96 aday datasheet profili ve öne yatay montaj, gövde zarfı Oğuzhan'ın as-is ölçüleri. T1'in çekirdeği böylece R6'ya taşındı; T1 datasheet/CAD sonrası doğrulama dilimi olarak kalır.
 - **Yeni T hattı (TURAN ürün dilimleri):** T1 Airy aday FoV fixture'ı, T2 modül durum/profil sözleşmesi, T3 genişletilmiş görev komutları, T4 GNSS heading/RTK/georeference, T5 3B harita parça aktarımı. Her biri önce ADR + contract/schema/parity paketi ister; mevcut ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 bu plan değişikliğiyle değişmez. T hattı R12'ye kadar R sırasını geciktirmez; bir T maddesinin öne çekilmesi Oğuzhan'ın açık onayıyla yapılır.
 - **H1 genişler:** Airy 96/UM982 aday kayıtlarının BOM `candidate` alanlarıyla açılması ve düşük seviye MCU (ESP32/STM32) rolünün netleşmesi H1 kanıt işidir.
 - Çoklu RGB/panorama ve renk yükü İlker/Baran, panorama/3B görüntüleme UI'ı Zeynep sahipliğindedir; Oğuzhan'ın payı T5 ve R15 arayüz kapılarıdır.
@@ -60,7 +60,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R3 | Simüle sensörler ve bridge | DONE | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
 | R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | DONE | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
 | R5 | Lokal EKF (`odom -> base_link`) | DONE | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
-| R6 | Core 3D mapping + Nav map products | NEXT | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
+| R6 | Core 3D mapping + Nav map products | IN_PROGRESS | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
 | R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | TODO | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
 | R13 | Bounded coverage + survey state | TODO | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
@@ -161,11 +161,11 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R6 — Core 3D mapping + Nav map products
 
-- Durum: NEXT
+- Durum: IN_PROGRESS
 - Takvim hedefi: W03'te stack/projeksiyon ADR kararı; W04'te çalışan 3B/2D/2.5D ürünleri.
 - Hedef: Core 3D map ile Nav2'nin kullanacağı 2D/2.5D ürünleri aynı `map` frame ve tek TF ownership altında üretmek.
 - Kapsam: Exact 3D mapper selection task (benchmark/evidence; implementation TBD) -> `/mapping/points`; `pointcloud_to_laserscan` + SLAM Toolbox incremental baseline -> `/mapping/map`; terrain projection -> `/mapping/traversability`; harita kaydetme/versioning.
-- TURAN notu (2026-11-04): Sim LiDAR generic 16 kanal kalır; Airy 96 modellenmez (T1). Seçim yine de öne yatay yarımküre adayında bozulmamalı: arka kör alan, `/sensors/lidar/scan` projeksiyonunun anlamı ve R7 tazelik kaynağı ADR'de açıkça ele alınır.
+- TURAN notu (2026-11-04, Oğuzhan kararıyla güncellendi): R6 C yolunu (GLIM LiDAR-inertial) izler; sim LiDAR Airy 96 aday profili ve öne yatay montajdır, gövde zarfı as-is ölçülerdir (ilk dilim ADR'si). Seçim öne yatay yarımkürede bozulmamalı: arka kör alan, `/sensors/lidar/scan` projeksiyonunun anlamı ve R7 tazelik kaynağı ADR'de açıkça ele alınır.
 - Kabul kriterleri:
   - [ ] 3B mapper, point-cloud-to-scan ve 2.5D traversability seçimi test dünyası/hesaplama kanıtıyla ADR'de; gerçek sensör parametresi gibi sunulmuyor.
   - [ ] ADR, Airy 96 öne yatay aday geometrisine uyarlanabilirliği ve contract'taki `/localization/pose` (frame `map`) üreticisini açıkça bağlıyor.
@@ -173,7 +173,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] `/mapping/points` core 3D output and `/mapping/traversability` publish with valid frame/time.
   - [ ] Test dünyasında gezinti sonrası 3D/2D products tutarlı; kayıtlı `EXP_SLAM_001`.
   - [ ] `SIMULATION_SMOKE_TEST.md` tamamen geçiyor; `_shared/HANDOFF.md` smoke test kaydı kapanıyor.
-- Son oturum: —
+- Son oturum: 2026-11-04 — İlk dilim (`R6-REAL-TANK-SLICE1-026`): Oğuzhan'ın as-is ölçüleri (1300 × 772 × 486 mm) modele, sim LiDAR Airy 96 aday datasheet profili ve öne yatay montaj, `Dockerfile.sim`'e sabit sürümlü GLIM 1.2.2 (ADR). Tam suit koşuldu (tek etiket testi düzeltildi). GLIM fizibilite denemesi: LiDAR-IMU dönüşümü doğru; kusursuz düz sim zemininde sensöre sabit tarama deseni dönüşü bastırıyor (zemin kırpılınca 9.5 m karışık rotada 0.057 m / 0.5°, EKF 0.33 m). Kabul değil, teşhis. Kalan: gerçekçi arazi dünyası; R6 haritalama ADR'si (GLIM TF yalıtımı, `map -> odom` sahibi, `/sensors/lidar/scan` frame'i, ROS 1.4.0); GLIM entegrasyonu ve `EXP_SLAM_001`. Tek sonraki adım: test dünyasını gerçekçi araziye çevirmek.
 
 ### R7 — `rover_vehicle` freshness interlock
 

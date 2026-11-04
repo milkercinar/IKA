@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 — R6-REAL-TANK-SLICE1-026 — MVP R6 ilk dilim: gerçek tanka hizalama, Airy 96 aday LiDAR ve GLIM
+
+- Kayıt durumu: COMPLETED (R6'nın ilk dilimi; R6 IN_PROGRESS)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; kararları verdi ("sistemi gerçek tankımıza en yakın şekilde ... C seçeneği", GLIM PPA kurulumuna "izin veriyorum", contract için "gerekiyorsa yap") ve tank ölçülerini bizzat bildirdi.
+- İstek ve kapsam: Simülasyonu gerçek tanka en yakın kurmak; R6'yı LiDAR-inertial (C) yoluyla ilerletmek.
+- Başlangıç durumu: `develop` `72419ae`; sim generic 16 kanal LiDAR ve 1.0 × 0.70 m sandbox; 6 gündür açık GUI container'ında Gazebo kapanmıştı.
+- Ayrıntılı yapılanlar: Airy 96 değerleri üretici kılavuzundan; LIO adayları GitHub/doküman kanıtıyla karşılaştırıldı ve GLIM seçildi. As-is zarf `sandbox_dimensions.yaml`'a (`as_is_measurements`), sim LiDAR Airy aday profiline (`sensor_models.yaml`), pitch +90° üst-ön montaj varsayımı; Xacro LiDAR görseli; Collision Monitor poligonu; `Dockerfile.sim`'e sabit GLIM 1.2.2; validatör/testler; ADR ve dokümanlar. Önceki imaj yerelde `ika-dev-sim:pre-r6-ffca552`. GLIM geçici config ile GUI simde çalıştırıldı; bulgular WORKLOG'da (TF yalıtımı, `global_shutter_lidar`, gövde kırpma, düz zemin tarama-deseni degenerasyonu; zemin kırpılınca 0.057 m / 0.5° vs EKF 0.33 m).
+- Değiştirilen/oluşturulan dosyalar: `config/simulation/{sandbox_dimensions,sensor_models}.yaml`; `ros2_ws/src/rover_description/{urdf/sensors.xacro,config/visual_assets.yaml,test/test_description.py}`; `ros2_ws/src/rover_navigation/config/safe_control_simulation.yaml`; `docker/Dockerfile.sim`; `interfaces/tests/validate_ros_contract.py`; `compatibility/versions.yaml`; `DECISIONS.md`; `PROJECT_STATUS.md`; `docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md`; `docs/08_simulation_gazebo/{DIGITAL_TWIN_FIDELITY_PLAN,GAZEBO_ROVER_SPEC,simulated_sensors}.md`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R6 Gerçek Tanka Hizalama" kabul (Oğuzhan). ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; yalnız sim montaj pozları/sensör parametreleri. Airy hâlâ aday (BOM `requirement_only`), ölçüm yöntemi TBD. `/sensors/lidar/scan` frame'i ve GLIM TF sahipliği sonraki R6 ADR'sine bırakıldı.
+- Doğrulama: Yeni imaj `4690f94ab62b` içinde GLIM 1.2.2/GTSAM 4.3.0; tam colcon suit 63 test (tek etiket testi düzeltildi, `rover_description` 16/16 yeniden); `EXP_SLAM_002` 0.006 m / 0.0001 rad; GUI'de LiDAR ~9.8 Hz; altı repo validatörü; `git diff --check`.
+- Çalıştırılmayanlar: GLIM'in launch entegrasyonu ve kabul deneyi (`EXP_SLAM_001`) yok; düzeltmeden sonra tam suit yeniden koşulmadı (yalnız `rover_description`); fiziksel ölçüm doğrulaması yok.
+- Git teslimi: `feature/autonomy-r6-lio-mapping`; commit, CI ve `origin/develop` fast-forward bu oturumda; integrated commit Git geçmişinde.
+- Handoff ve bağımlılıklar: Her geliştirici sim imajını yeniden derlemeli. Ahmet: LiDAR mast konumu ve palet genişliği/yerden yükseklik ölçüleri (şu an varsayım).
+- Açık riskler ve TBD: Kusursuz düz sim zemini LIO'yu yapay biçimde yanıltıyor; palet genişliği/yüksekliği, yerden yükseklik, kütle, mast konumu ölçülmedi; Airy montajının üretici uygunluğu TBD; CPU GLIM'in Jetson performansı ölçülmedi.
+- Sonraki adım: Test dünyasını gerçekçi araziye (eğimli/engebeli zemin, dağınık doğal engeller) çevirip GLIM'i ayarsız (zemin kırpmasız) tekrar ölçmek.
+
+
 ## 2026-11-04 — TURAN-MVP-ROUTE-025 — MVP rotasının TURAN'a göre güncellenmesi ve kayıt tutarlılığı
 
 - Kayıt durumu: COMPLETED

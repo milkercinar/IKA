@@ -1,5 +1,27 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-04 — R6 Gerçek Tanka Hizalama: Ölçülmüş Dış Zarf, Airy 96 Aday LiDAR ve GLIM İmajı
+
+Status: Accepted by Oğuzhan Elmas ("sistemi gerçek tankımıza en yakın şekilde simülasyonda inşa edelim ... C seçeneği"; GLIM PPA kurulumuna "izin veriyorum"; ölçüleri bizzat bildirdi). Bu ADR R6'nın ilk dilimidir; haritalama TF sahipliği ve `/sensors/lidar/scan` frame değişikliği ayrı R6 haritalama ADR'sinde (ROS contract 1.4.0 adayı) karara bağlanır.
+
+Context:
+- Oğuzhan, sonradan değiştirmek zorunda kalmamak için simülasyonun gerçek tanka en yakın kurulmasını ve R6 için LiDAR-inertial (C) yolunu seçti.
+- Tankın dış zarfı Oğuzhan tarafından bildirildi: önden arkaya 1300 mm, palet dışından palet dışına 772 mm, tankın üstünden paletin altına 486 mm. Ölçüm yöntemi/belirsizliği kayıtlı değil; CAD/as-built değildir.
+- TURAN tasarımı RoboSense Airy 96'yı öne yatay (kubbe ekseni +X) aday olarak koyar. Üretici kılavuzu: 96 kanal, 360° × 0-90°, 0,4°/0,947° çözünürlük, 10 Hz, 0,1 m kör bölge, 60 m (%10'da 30 m), 1,5 cm (1σ), dahili IMU, PTP/gPTP, `rslidar_sdk` ([kılavuz](https://robosense-robotics.github.io/product-manual/en/Airy/), 2026-11-04 erişim, revizyon gösterilmiyor).
+- LIO adayları karşılaştırıldı (2026-11-04, GitHub/doküman kanıtı): GLIM (MIT; sensörden bağımsız; döngü kapatma ve `glim_ext` GNSS modülü; Ubuntu 22.04 ve Jetson Orin/JetPack 6.1'de test; koide3 PPA'da Humble için AMD64/ARM64 CPU ve CUDA ikilileri) ile FAST-LIO ROS2 dalı (GPL-2.0; yalnız Livox/Velodyne/Ouster ön işleme; döngü kapatma yok). KISS-ICP, FAST-LIO, LIO-SAM Humble apt'te yok. GLIM her zaman kendi `map -> odom -> base` TF'ini yayınlar; özel frame adları ve özel TF topic'i ile yalıtılması gerekir.
+
+Decision:
+- `config/simulation/sandbox_dimensions.yaml` (`sandbox_v0.4`) üç ölçümü `as_is_measurements` olarak kaydeder; zarf uzunluk/genişlik/gövde yüksekliği bunlara eşittir ve şasi tepesi ölçülen gövde tepesine denk gelir. Palet genişliği/yüksekliği, yerden yükseklik, kütleler ve bütün sensör montajları açıkça yer tutucu/varsayım kalır. Dosya `simulation_only` kalır.
+- Sim LiDAR `sensor_models.yaml` (`sim_sensors_v0.3`) içinde Airy 96 aday datasheet profilidir (`candidate_datasheet_not_selected_or_calibrated`): 96 × 900 ışın, 0-90° dikey, 0,1-60 m, 1,5 cm gürültü, 10 Hz. Modellenmeyenler (nokta başı zaman, hareket bozulması, yansıtıcılığa bağlı menzil, dahili IMU) dosyada listelenir. `lidar_link` kısa üst-ön taşıyıcıda kubbe ekseni öne bakacak şekilde pitch +90° monte edilir; arka anlık kör alan bilinçli olarak simüle edilir. Konum, Ahmet'in CAD'i gelene kadar varsayımdır.
+- `Dockerfile.sim` GLIM 1.2.2 CPU paketlerini (gtsam_points 1.2.2) sabit sürümle koide3 PPA'dan kurar; Jetson imajı ileride aynı sürümün CUDA paketini kullanır. Önceki imaj `ika-dev-sim:pre-r6-ffca552` olarak yerel yedektir.
+- Topic, frame adı, QoS, MQTT ve payload sözleşmeleri değişmez (ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0). Değişen yalnız `robot_state_publisher`'ın sahip olduğu simülasyon montaj pozları ve sensör parametreleridir.
+
+Consequences:
+- Model boyu 1,0 → 1,30 m, eni 0,70 → 0,772 m oldu; Collision Monitor sim poligonu, dedektör ofseti (0,75 m) ve elle kontrol listesi buna göre güncellendi. R1-R5 testleri yeni modelle yeniden koşulmalıdır.
+- Yatırılmış LiDAR'da `lidar_link` düzlemindeki 2D tarama dikey olur; `topic_contract.yaml`'daki `/sensors/lidar/scan` frame'i (`lidar_link`) R6 haritalama ADR'sinde yeniden ele alınacaktır. R7 tazelik kilidi ve Collision Monitor bu kararı bekler.
+- Simülasyon Airy 96'nın kalibrasyonu, performansı veya fiziksel montaj uygunluğu iddiası değildir; Airy hâlâ aday, BOM'da `requirement_only`. Her geliştirici sim imajını bir kez yeniden derlemelidir.
+
+
 ## 2026-11-04 — TURAN Modüler Ürün Yönü ve Sözleşme Değişikliği Kapısı
 
 Status: Oğuzhan'ın güncel **ürün/tasarım yönü kabul edildi**; yeni donanım, yazılım özelliği veya wire contract kabulü değildir.
