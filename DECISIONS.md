@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-04 — TURAN Modüler Ürün Yönü ve Sözleşme Değişikliği Kapısı
+
+Status: Oğuzhan'ın güncel **ürün/tasarım yönü kabul edildi**; yeni donanım, yazılım özelliği veya wire contract kabulü değildir.
+
+Context:
+- Önceki SDP mimarisi tek sabit görev aracını ve minimum tek ön RGB kamera sözleşmesini anlatıyordu. Oğuzhan artık TURAN Robotics markası altında modüler TURAN İKA ve TURAN Ground ürün yönünü belirledi.
+- Kısmi fiziksel platform reported-present/unverified; sensörler, modül donanımı, CAN tanıma, panorama, RTK ve 3B map aktarımı uygulanmış değildir. Okul yazılım gösterimi simülasyonda doğrulanır.
+
+Decision:
+- `IKA` repo adı korunur; TURAN Robotics (Engineering the Future of Autonomy) güncel ekip markası, TURAN İKA ürün ve TURAN Ground yer istasyonudur. BÖRÜ tarihsel bağlamdır.
+- Ürün üç parçadır: sabit paletli platform, sabit temel algılama/otonomi ve çıkarılabilir ön görev modülleri. Temel navigasyon modülsüz çalışır; ilk fiziksel modül hedefi zemin araştırmasıdır. Robot kol/Drone Dock ileriki ürün fikridir, mevcut SDP kabulü değildir.
+- Tek ana LiDAR adayı RoboSense Airy 96'dır. Kısa rijit üst-ön taşıyıcıda yarımküresi öne bakacak yaklaşık yatay montaj hedeflenir; arka anlık kör alan ve modül örtmesi ayrıca test edilir. Önceki Fairy 48/Unitree L2 araştırması tarihsel kalır. UM982 çift onboard antenli alıcı adaydır; önde/arkada ölçülen boyuna baseline ile heading, ayrı correction kaynağı ile RTK konum birbirine karıştırılmaz.
+- Çoklu RGB kamera/panorama ve daha geniş renkli 3B harita **ürün hedefi** olarak kaydedilir. Mevcut minimum tek ön RGB ROS contract'ı yürürlüktedir. Ek kamera frame/topic'leri, modül status/protokolü, heading verisi, yeni görev komutları ve 3B transfer protokolü ancak ayrı ADR + canonical ROS/MQTT/schema/example/test revizyonuyla yürürlüğe girer.
+- Modül tasarımında durdurulmuş/enerjisiz değişim, mekanik kilit/health/kalibrasyon kapısı, ayrı korumalı güç, CAN veya uygun veri taşıma ve ölçülmüş Nav2 footprint/sürat profili gerekir. Bugünkü sentetik dedektör fiziksel modül varlığı kanıtı değildir.
+- İlker ve Baran AI/Perception, Zeynep Ground, Nisa Electrical, Ahmet/Sümeyye Mechanical, Oğuzhan Rover Core rol haritası korunur. Pasted rol notundaki eski İlker/Baran otonomi dağılımı superseded'dır.
+
+Consequences:
+- Ürün gereksinimleri [TURAN ürün mimarisi](docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [sensör/GNSS](docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül standardı](docs/09_modules/module_standard.md) ve [Ground](docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md) ile takip edilir.
+- Mevcut Architecture Freeze Humble/Jammy/Fortress/CycloneDDS, ROS 1.3.0, MQTT 1.1.0, payload 1.0.0 ve Fake/Gazebo/Physical parity değişmez. `CURRENT_HARDWARE_STATE.md` fiziksel gerçekliğin otoritesidir; hedefler envanter veya kabul kanıtı değildir. Güvenlik terimleri ve fiziksel E-stop kapıları gevşetilmez.
+
+
 ## 2026-10-28 - Local EKF Inputs and Simulated IMU Covariance
 
 Status: Accepted for MVP R5 (Oğuzhan Elmas: "devam edebiliriz"); input selection proposed by ekip and open to Oğuzhan's review

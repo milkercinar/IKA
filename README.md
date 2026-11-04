@@ -1,10 +1,14 @@
-# İKA — Otonom Paletli Keşif Roverı
+# TURAN İKA — Modüler Otonom Paletli Platform
+
+**TURAN Robotics** ekip/marka adıdır; sloganı **Engineering the Future of Autonomy**. `IKA` repository adıdır. Önceki BÖRÜ adı tarihsel marka bağlamıdır. Güncel ürün yönü, sabit paletli platform + sabit algılama/otonomi + çıkarılabilir ön görev modülleridir. İlk modül hedefi zemin araştırmasıdır; modül tanıma/CAN ve fiziksel modül henüz uygulanmadı. [Tek kaynak ürün mimarisi](docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md).
+
+**Teslim kanıtı ayrımı (2026-11-04):** Okul yazılım gösterimi `SIMULATION_ONLY` doğrulanır. Kısmi fiziksel platform `reported_present_unverified` durumundadır; Airy 96 LiDAR, UM982 GNSS ve panorama kamera düzeni aday/hedeftir, alınmış veya çalışır sayılmaz. [Sensör tasarımı](docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [TURAN Ground hedefi](docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md), [modül standardı](docs/09_modules/module_standard.md).
 
 İKA, tehlikeli veya erişimi zor alanlarda keşif, core 3B haritalama, mayın farkındalıklı alan taraması ve AI destekli durumsal farkındalık için geliştirilen okul/Senior Design projesidir. Birincil hedef fiziksel paletli roverdır. ROS 2/Gazebo geliştirme yöntemi zorunludur; donanım/sponsorluk başarısız olursa aynı sözleşmeleri kullanan simülasyon tabanlı gösterim contingency planıdır.
 
 **Bugünkü fiziksel durum (2026-10-25): Paletli platform, monte motor/sürücüler, batarya, Jetson Orin NX 16 GB, FlySky i6 sistemi ve ESP32 sınıfı parçalar `reported_present_unverified`dır.** Exact kimlik/rating/çalışırlık kabulü tamamlanmamıştır; LiDAR, RGB kameralar, GNSS/RTK, IMU, ground detector ve saha haberleşmesi mevcut değildir. Aktif mod `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`dır: yazılım Fake/Gazebo ile ilerler, güvenlik kabulü olmadan ROS-controlled fiziksel hareket yapılmaz. Ayrıntı: [canonical hardware state](docs/03_hardware/CURRENT_HARDWARE_STATE.md).
 
-`BÖRÜ` takım/marka adı olarak kullanılabilir; teknik sistem ve repository adı `İKA`dır. Marka, teknik kapsamı değiştirmez.
+TURAN ürün kimliği mevcut ROS/MQTT/TF sözleşmelerini kendiliğinden değiştirmez. Yeni kamera, modül ve görev komutları ADR ve contract revizyonu gerektirir.
 
 ## Architecture Freeze v0.1
 
@@ -19,7 +23,7 @@ ADR olmadan değiştirilemez:
 - Video MQTT ile taşınmaz; WebRTC veya RTSP kullanılır (seçim TBD).
 - Tek canonical Gazebo roverı; Fake/Gazebo/Physical aynı dış mantıksal sözleşmeyi korur.
 - Core mantıksal sensörler: tek 4D/3D LiDAR, IMU, GNSS/RTK, encoder/odometry, minimum tek ön RGB kamera ve fiziksel modeli henüz TBD olan tek ground-detector head.
-- Minimum ön kamerayla RGB–LiDAR colorized point cloud core 3B harita çıktısıdır; ek/multi-camera coverage ADR-gated advanced kapsamdır.
+- Minimum ön kamerayla RGB–LiDAR colorized point cloud core 3B harita çıktısıdır; çoklu kamera/panorama güncel ürün hedefidir, mevcut contract'a eklenmesi ADR-gated'dır.
 
 ## AI ve Yeni Üye Okuma Sırası
 

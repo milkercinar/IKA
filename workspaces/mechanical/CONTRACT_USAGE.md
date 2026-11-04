@@ -1,5 +1,7 @@
 # Mechanical Contract Usage
 
+TURAN fiziksel yönü [sensör/GNSS](../../docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md) ve [çıkarılabilir ön modül](../../docs/09_modules/module_standard.md) standartlarıyla genişledi. Airy 96 öne yatay kısa rijit mast ve UM982 ön/arka merkez baseline **aday yerleşim**; FoV/kör alan, modül kilidi, connector hacmi ve değişen CoG/footprint revizyonlu CAD/ölçüm girdisidir, konsept görsel kesin ölçü değildir. Nisa ile güç/CAN/kilit; Oğuzhan ile sim/TF; İlker/Baran ile kamera datumları birlikte gözden geçirilir.
+
 ## Current Operating Gate
 
 Authority: `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.

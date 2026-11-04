@@ -4,6 +4,8 @@ Status date: 2026-10-25. Current mode: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATI
 
 Oğuzhan has reported a partial physical platform. Exact labels/revisions/condition are not yet repository-verified, so present items remain `reported_present_unverified`. Planned sensor/power/mast categories are not products selected, ordered or received.
 
+2026-11-04 ürün adayları: RoboSense Airy 96 ana LiDAR, Holybro H-RTK Unicore UM982 çift antenli GNSS, çoklu RGB/panorama düzeni ve çıkarılabilir zemin araştırma modülü. **Hiçbiri seçilmiş/teslim alınmış/kurulmuş olarak doğrulanmadı.** Kullanıcı notundaki PilCo 24 V 42 Ah, Crucial P2 SSD, STM32, MT6701, FlySky FS-i6S/FS-iA10B ve ALFA Wi-Fi model ipuçları exact envanter kanıtı değildir; etiket, fatura ve ölçümle doğrulanmadan aşağıdaki durumları değiştirmez. [TURAN tasarım kaynağı](TURAN_SENSOR_AND_GNSS_DESIGN.md).
+
 ## Confirmed Project-Owned Hardware
 
 | Hardware | Status | Note |

@@ -20,5 +20,5 @@ Every table/figure links to experiment ID and immutable artifacts. Report negati
 
 ## Suggested Structure
 
-Introduction/problem; related work; system/method; experimental design; results; discussion/limitations; conclusion/future work. Minimum front-camera RGB–LiDAR colorization is core; multi-camera coverage and semantic enrichment remain optional advanced studies.
+Introduction/problem; related work; system/method; experimental design; results; discussion/limitations; conclusion/future work. Minimum front-camera RGB–LiDAR colorization is core. Multi-camera coverage/panorama is a new TURAN product target that requires its own measured study and ADR before becoming a wire/interface commitment; semantic enrichment remains later research. Concept renderings and candidate datasheets do not replace experiment evidence.
 

@@ -4,6 +4,8 @@ Status date: 2026-10-25
 
 Current operating mode: **SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION**
 
+2026-11-04 açıklaması: Bu satır **fiziksel envanter/entegrasyon modu**dur. Okul yazılım gösteriminin kabul/deney kapsamı ayrıca **SIMULATION_ONLY**dır; iki etiket farklı soruları cevaplar. TURAN ürün yönünde Airy 96, Holybro UM982, çoklu RGB ve çıkarılabilir zemin araştırma modülü plan/adaydır; mevcut envanter değildir. Ayrıntı [TURAN sensor/GNSS design](TURAN_SENSOR_AND_GNSS_DESIGN.md) ve [module standard](../09_modules/module_standard.md). Ürün görselleri fiziksel kanıt değildir.
+
 ## Unambiguous Current State
 
 Oğuzhan Elmas'ın 2026-10-25 bildirimiyle proje artık “hiç fiziksel donanım yok” durumunda değildir. Paletli tank/şasi, üzerinde takılı motorlar ve motor sürücüleri, batarya, NVIDIA Jetson Orin NX 16 GB, FlySky i6 verici-alıcı sistemi ve ESP32 sınıfı çeşitli komponentler fiziksel olarak ekiptedir. Exact etiket/model/revision/seri, bağlantı şeması, kondisyon ve ölçüm kanıtı repository'ye henüz tamamlanmadığı için bunlar `reported_present_unverified` durumundadır.

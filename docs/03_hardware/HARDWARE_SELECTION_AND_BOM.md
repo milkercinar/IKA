@@ -4,6 +4,8 @@ Status: Active partial-inventory process. A physical tank/drive/battery/Jetson/R
 
 This process applies both to inherited/existing platform identification and future procurement. Existing physical possession does not waive datasheet, safety, CAD or acceptance gates. Target arrival dates are not order/receipt evidence; software continues through Fake/Gazebo/replay in parallel.
 
+2026-11-04 ürün adayları [TURAN_SENSOR_AND_GNSS_DESIGN.md](TURAN_SENSOR_AND_GNSS_DESIGN.md) içinde RoboSense Airy 96 ve Holybro H-RTK Unicore UM982 olarak incelenir; 3–4 ön RGB kamera ve çevre panorama düzeni yalnız seçenek, sayısı/lensi/örtüşmesi TBD'dir. İlk çıkarılabilir görev modülü [module_standard.md](../09_modules/module_standard.md) içindeki zemin araştırma hedefidir. Bu adaylar `selected`/`ordered`/`received` statüsü değildir; `config/hardware/bom.yaml` yalnız kanıt ve kabul süreciyle güncellenir. Modül konektörü, CAN/ESP32 veya EEPROM seçimi, heading/correction kaynağı, Airy montaj onayı ve kamera senkronu H1-H3 incelemelerine dahildir.
+
 ## Selection Gates
 
 1. **H0 — Requirements:** mission, payload, terrain, speed/runtime, compute, sensing, environmental, budget and delivery constraints are written. Unknown numeric targets remain TBD.
@@ -26,6 +28,7 @@ This process applies both to inherited/existing platform identification and futu
 - Rigid LiDAR-camera calibration mast and external service panel.
 - Enclosures, connectors, cable families and essential safety hardware.
 - Ground-detector head/controller, output access, effective swath/height, health/self-test, calibration/test evidence and integration accessories.
+- Çıkarılabilir ön modül mekanik kilidi/algısı, ayrı sigortalı güç, güvenli ayırma, kimlik/health verisi ve kablo-konektör standardı; sabit platform donanımı modüle taşınmaz.
 
 ## Required Candidate Fields
 

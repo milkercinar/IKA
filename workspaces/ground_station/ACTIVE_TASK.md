@@ -1,5 +1,8 @@
 # Aktif Görev - Ground Station
 
+2026-11-04 Git kanıtı düzeltmesi (Oğuzhan/Zeynep Çakır): `GS-FAKE-002` PR #10 `c998a41` ile `develop`a birleşti. Aşağıdaki `IN_REVIEW` alanı 2026-11-01 merge öncesi kesittir. Yeni Ground görevi açılmadan mevcut task kapatma/sonraki survey backend-UI kabulü Zeynep tarafından kendi kaydında yapılmalıdır; bu düzeltme Zeynep'in test/uygulama atfını değiştirmez.
+
+
 Status: IN_REVIEW
 
 - Son güncelleme: 2026-11-01

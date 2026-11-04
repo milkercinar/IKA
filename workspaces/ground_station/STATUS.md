@@ -1,5 +1,10 @@
 # Status - Ground Station
 
+## 2026-11-04 Git durum düzeltmesi (Oğuzhan/Zeynep Çakır doküman incelemesi)
+
+`GS-FAKE-002` PR #10 `c998a41` ile `develop`a birleşmiştir; aşağıdaki 2026-11-01 `IN_REVIEW` satırları merge öncesi tarihsel kayıt olarak korunur. Backend v0.1, frontend v0.2 ve Fake Rover v0.2 provider kodu vardır. Survey backend/UI, Gazebo switch, full parity, panorama/RTK/modül/3B stream hâlâ açık; bu düzeltme Zeynep adına yeni uygulama/test iddiası değildir. Güncel ürün hedefi [TURAN Ground](../../docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md) içindedir.
+
+
 Son güncelleme: 2026-11-01
 
 - Ana sorumlu: Zeynep Çakır

@@ -2,6 +2,10 @@
 
 Lead: Ahmet Bağcı. Team member: Sümeyye Sultan Çetinkaya. Future members are added by the project team and named in each task.
 
+## TURAN mekanik ürün handoff'u (2026-11-04)
+
+[Ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [Airy/UM982/RGB tasarımı](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md) ve [ön modül standardı](../09_modules/module_standard.md) tasarım girdisidir; konsept görselleri CAD veya ölçü değildir. Ahmet/Sümeyye mevcut şasinin as-is ölçüleriyle revizyonlu **sabit** ana platform ve kısa, rijit, üst-ön, öne yarımküre bakan Airy aday taşıyıcısı çizer. Ayrı ön modül bağlantısı için hizalama/kilit/kilit algısı, değişen kütle merkezi/footprint, servis sökümü ve güç/CAN konektör hacmi gerekir. Ön/arka uzunlamasına iki GNSS anteni için ölçülebilir baseline, açık sky view ve kablo koruması tasarlanır; iki anten iki RTK istasyonu değildir. Çoklu RGB/panorama yalnız lens/FoV, örtüşme ve kalibrasyon kanıtı sonrası dondurulur. Her modülün LiDAR görüşünü kapatıp kapatmadığını CAD ray trace ile Oğuzhan'a; güç/kilit/kablo gereksinimini Nisa'ya; kamera datumlarını İlker/Baran'a revisioned handoff olarak verin. Exact Airy/UM982/mount/modül boyutları `not-for-fabrication` ve TBD kalır; robot kol mevcut SDP üretimi değildir.
+
 ## Mandatory Read Order
 
 Read `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, System Architecture, `HARDWARE_SELECTION_AND_BOM.md`, `GROUND_DETECTOR_REQUIREMENTS.md`, `HARDWARE_TO_CAD_HANDOFF.md`, Gazebo Rover Spec, Digital Twin Fidelity Plan, survey role/safety docs, `compatibility/frames.yaml`, `config/hardware/bom.yaml`, `config/mechanical/cad_handoff.yaml`, then `workspaces/mechanical/` records. Resolve the actual owner in `people/registry.yaml`: Ahmet reads `people/ahmet_bagci/PROFILE.md` + `AI_WORKLOG.md`; Sümeyye reads `people/sumeyye/PROFILE.md` + `AI_WORKLOG.md`.

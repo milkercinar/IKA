@@ -4,6 +4,8 @@ Status: Canonical requirements and handoff architecture. Exact models, ratings, 
 
 Current truth source: [CURRENT_HARDWARE_STATE.md](CURRENT_HARDWARE_STATE.md). This document contains no calendar; dates/deadlines are managed outside the repository.
 
+2026-11-04 ürün yönü: [TURAN sabit platform + çıkarılabilir ön modül](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [Airy 96/UM982/RGB aday yerleşimi](TURAN_SENSOR_AND_GNSS_DESIGN.md) ve [modül standardı](../09_modules/module_standard.md) bu genel fiziksel gereksinimlerin üzerine tasarım girdisidir. Ön dedektör mount'u artık ilk çıkarılabilir zemin araştırma modülünün parçası olarak hedeflenir; modülün enerji/veri/kilit arayüzü Nisa/Ahmet/Oğuzhan ortak kabulüne tabidir. Mevcut sim dedektörü fiziksel modülün kanıtı değildir.
+
 ## 1. System Intent
 
 The physical tracked rover must be operable and serviceable without routinely opening or disassembling the hull. Its external interfaces, power switching, sensor structures and internal packaging are designed as one system:
@@ -79,7 +81,7 @@ LiDAR and the camera system share a rigid mast assembly with stable, measurable 
 - Camera intrinsic calibration, LiDAR-camera extrinsics and timestamp synchronization are separate deliverables; CAD dimensions alone are not calibration.
 - Raw camera and LiDAR timestamps are preserved. Hardware sync versus ApproximateTime is selected only after device evidence.
 
-Minimum software success is a front-camera colorized point cloud. Multi-camera wide/360 coverage is not implied by the mast provision and requires a later accepted ADR.
+Minimum software success is a front-camera colorized point cloud. Multi-camera wide/360 panorama artık ürün hedefidir; mast provision'ı kendi başına kapsama kanıtı değildir ve yeni ROS frame/topic için accepted ADR gerekir.
 
 ## 6. Dual GNSS/RTK Antenna Mounting
 

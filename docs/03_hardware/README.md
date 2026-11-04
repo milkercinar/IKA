@@ -5,6 +5,7 @@ Bu bölüm fiziksel rover, donanım kimliklendirme/BOM, güç mimarisi, CAD hand
 Dosyalar:
 
 - [CURRENT_HARDWARE_STATE.md](CURRENT_HARDWARE_STATE.md): bugün gerçekten neyin var/yok olduğunun authoritative kaynağı; önce bunu oku.
+- [TURAN_SENSOR_AND_GNSS_DESIGN.md](TURAN_SENSOR_AND_GNSS_DESIGN.md): Airy 96/UM982 adayları, RGB hedefi, yatay FoV, kör alan ve kanıt kapıları; envanter değildir.
 - [PHYSICAL_PLATFORM_INTEGRATION_ARCHITECTURE.md](PHYSICAL_PLATFORM_INTEGRATION_ARCHITECTURE.md): dış kontrol/şarj, kontaktör-sigorta, mastlar, paketleme ve ekip kesişimleri.
 - [inventory.md](inventory.md)
 - [missing_components.md](missing_components.md)

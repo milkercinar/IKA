@@ -1,5 +1,7 @@
 # Mechanical Integration
 
+Güncel modüler TURAN mekanik hedefi: [ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [sensör/GNSS yerleşimi](TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül standardı](../09_modules/module_standard.md). Mevcut ana şasi ölçülür; sabit LiDAR-kamera/IMU/GNSS yapısı ile çıkarılabilir ön modülün hizalama/kilit/enerji-veri ayrımı aynı CAD revizyonunda tanımlanır. Exact geometriler kanıt bekler.
+
 Mechanical Lead: **Ahmet Bağcı**. **Sümeyye Sultan Çetinkaya**, Ahmet'in mekanik ekibinde çalışır.
 
 2026-10-25 itibarıyla fiziksel paletli tank, monte motor/sürücüler, batarya, Jetson Orin NX 16 GB, FlySky i6 sistemi ve ESP32 sınıfı parçalar reported-present/unverified'dır. Mekanik ekip mevcut platformun `as-is` ölçüm/CAD revizyonunu başlatabilir. Henüz gelmemiş sensörler ve seçilmemiş external power components için interfaces parametric/TBD kalır; rastgele ürün ölçüsüyle final üretim dondurulmaz.
@@ -18,6 +20,7 @@ Mechanical Lead: **Ahmet Bağcı**. **Sümeyye Sultan Çetinkaya**, Ahmet'in mek
 - Rijit/repeatable LiDAR-camera calibration mast; FOV/occlusion, datum ve cable-retention çalışması.
 - İki onboard GNSS/RTK antenna mastı; measured baseline, sky view ve protected coax route.
 - Ayrı communication mast/feed-through; GNSS/RF/FOV/high-current separation.
+- Ön modül bağlantısı: hizalama pimi/kilit algısı, servis sökümü, modüle bağlı kütle merkezi/footprint ve veri-güç konektör koruma hacmi; modül görüş örtmesi için FoV/ray trace.
 
 ## Aktif Montaj Bölgeleri
 
@@ -30,7 +33,7 @@ Mechanical Lead: **Ahmet Bağcı**. **Sümeyye Sultan Çetinkaya**, Ahmet'in mek
 - Dış panel: anahtarlı master control, physical E-stop ve protected charge port; accidental actuation, sealing, labeling ve rear service clearance gerekir.
 - Palet/motor bölgesi: motors, drivers, encoders and mechanical transmission.
 
-Beach cleaner, robot arm ve Drone Dock current CAD baseline'a dahil edilmez. Multi-camera 360° coverage frozen değildir; mast yalnız exact count gelene kadar parametric provisions taşır. Mine-aware ground detector current core requirement'tır; exact model/BOM gelmeden mount interface parametric/TBD tutulur.
+Robot kol ve Drone Dock current SDP CAD baseline'a dahil edilmez; robot kol gelecekteki ürün modülü fikridir. Çoklu RGB/panorama ürün hedefidir; kamera sayısı ve yerleşimi kanıt/ADR öncesi parametric kalır. Zemin araştırma modülü ilk fiziksel modül hedefidir; dedektör exact model/BOM gelmeden mount `not-for-fabrication` kalır. Airy 96 için yaklaşık yatay/öne bakan kısa rijit taşıyıcı adaydır, üretici uyumu ve arka/ön-modül kör alanı gerçek CAD'de ölçülür.
 
 ## Mekanik Interface Prensibi
 

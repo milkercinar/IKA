@@ -2,6 +2,8 @@
 
 Status: Canonical process. Software baseline is L1; a partial physical platform is reported present but remains unverified and not yet correlated.
 
+TURAN yeni ürün hedefinde L1 generic 16-kanal LiDAR, Airy 96 değildir; tek ön kamera panorama değildir; sentetik dedektör çıkarılabilir fiziksel modül değildir. [Airy/UM982/RGB tasarımı](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül standardı](../09_modules/module_standard.md) ve [sim kabul matrisi](../11_testing/TURAN_PRODUCT_VALIDATION.md) L2/L3'e geçiş için gereksinimlerdir. Modül tak/çıkar, kilit/health/kalibrasyon, modül kaynaklı FoV kör alanı, değişen footprint ve çift-antenden heading modelleri ancak revizyonlu BOM/CAD/ADR ve deneyle eklenir.
+
 The project goal is to make every selected rover component represented in simulation with the same logical interfaces and a justified behavior model. CAD geometry alone does not simulate a sensor, motor, encoder, battery or network. Each component therefore needs both a **geometry representation** and a **behavior adapter/model**.
 
 ## Fidelity Levels

@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 — TURAN-MODULAR-DOCS-024 — TURAN modüler ürün yönünün belgelenmesi
+
+- Kayıt durumu: DOCUMENTATION_COMPLETE_LOCAL_ONLY_NOT_SHARED
+- İnsan sahibi: Oğuzhan Elmas. Oğuzhan gereksinimi verdi; diğer rol sahipleri bu oturumda uygulama yapmadı.
+- İşi yapan: Oğuzhan Elmas (AI).
+- Kişinin bu görevdeki rolü: owner/coordinator.
+- İstek ve kapsam: Pasted kapsamlı TURAN Robotics karar metni ve iki konsept görseline göre mevcut IKA dokümanlarını ayrıntılı inceleyip güncellemek; kod, ROS node, API, donanım kurulumu, sistem çalıştırma, commit ve push yapmamak.
+- Başlangıç durumu: `develop` 12 commit gerideydi; salt okunur kontrol ilk SSH publickey hatası verdi. `gh` credential ile HTTPS üzerinden temiz fast-forward yapılıp `c998a418` baseline'ında `feature/shared-turan-modular-docs` açıldı. R1-R5 generic Gazebo kanıtı ve Ground backend v0.1/frontend v0.2 vardı; Fake v0.2 survey PR #10 bu baseline'da `develop`a birleşmişti. Eski Ground `IN_REVIEW` kayıtları Git kanıtıyla düzeltildi. TURAN markası/modüler ürün/panorama hedefi canonical belgelerde yoktu.
+- Ayrıntılı yapılanlar: TURAN Robotics/TURAN İKA/TURAN Ground kimliği, sabit paletli platform + sabit algılama/otonomi + çıkarılabilir ön görev modülü; Airy 96 öne yatay yarımküre ve arka kör alan; Holybro UM982 çift onboard anten + ayrı RTK correction; çoklu RGB/panorama; modül mekanik kilit/korumalı güç/CAN veya EEPROM/health/Nav2 profil kapıları; altı Ground ekranı/komut olgunluğu/3B map aktarım önceliği; Fake/Gazebo/Physical parity ve sim ürün test matrisi belgelendi. Eski BÖRÜ/sabit görev/tek kamera ifadeleri ürün hedefi ile bugünkü contract ayrımı kurularak düzeltildi. İlker+Baran AI, Zeynep Ground, Nisa Electrical, Ahmet+Sümeyye Mechanical rol haritası korundu.
+- Değiştirilen/oluşturulan dosyalar: `README.md`, `AI_CONTEXT.md`, `AGENTS.md`, `AI_INSTRUCTIONS.md`, `PROJECT_STATUS.md`, `DECISIONS.md`, ilgili `docs/00_overview`, `01_team`, `02_system_architecture`, `03_hardware`, `06_ai_perception`, `07_ground_station`, `08_simulation_gazebo`, `09_modules`, `10_interfaces_protocols`, `11_testing`, `13_roadmap`, `15_research`, `ground_station/README.md`, `workspaces/*/CONTRACT_USAGE.md` ve shared task kayıtları. Yeni canonical kaynaklar `TURAN_PRODUCT_ARCHITECTURE.md`, `TURAN_SENSOR_AND_GNSS_DESIGN.md`, `TURAN_GROUND_REQUIREMENTS.md`, `TURAN_PRODUCT_VALIDATION.md`.
+- Kararlar ve contract etkisi: 2026-11-04 ürün yönü ADR'si tasarım kabulüdür; ROS `1.3.0`, MQTT `1.1.0`, payload `1.0.0`, Humble/Jammy/Fortress/CycloneDDS, TF/topic/schema ve güvenlik sınırı değiştirilmedi. Yeni module/camera/GNSS/mission arayüzleri gelecek ADR'ye bağlıdır.
+- Doğrulama: `validate_examples.py` 13 valid/4 expected-negative; `validate_repository.py` 48 JSON/27 YAML/11 XML/386 local link; ROS, team, person, hardware validators ve `git diff --check` geçti. Yalnız statik kontrol yapıldı.
+- Çalıştırılmayanlar: ROS/Gazebo/app build/runtime, broker, fiziksel donanım/CAD/kalibrasyon/elektrik testi; kullanıcı bu görevde bunları istemedi.
+- Git teslimi: Yerel `feature/shared-turan-modular-docs`; commit/push kullanıcı tarafından açıkça yasaklandı; `LOCAL_ONLY_NOT_SHARED`. Diğer AI sohbetleri `origin/develop` üzerinden bu değişiklikleri henüz okuyamaz.
+- Handoff ve bağımlılıklar: Her rolün onboarding/contract kullanım belgesi güncel hedef ile mevcut sözleşmeyi ayırır. Uygulama görevleri ayrı sahipli task, ADR, schema ve parity kabulüyle açılmalıdır.
+- Açık riskler ve TBD: Airy montajı/tedariği, kamera sayısı ve lensler, UM982 correction/georeference, modül konektörü/CAN/kimlik, Nav2 profil eşikleri, 3B/video transport, özel saha ağı ve bütün fiziksel güvenlik kabulü bilinmiyor.
+- Sonraki adım: Oğuzhan yerel doküman taslağını gözden geçirir; sonraki ayrı işte R6 ve ürün arayüz ADR'leri için sahipli görevler açar.
+
+
 ## 2026-10-29 — SIM-MANUAL-CHECKS-023 — R1-R5 elle simülasyon kontrol araçları ve tam test tekrarı
 
 - Kayıt durumu: COMPLETED

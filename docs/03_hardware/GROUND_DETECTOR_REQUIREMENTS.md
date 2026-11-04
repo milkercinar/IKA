@@ -1,6 +1,6 @@
 # Ground Detector Requirements — Hardware TBD
 
-Status: current core logical requirement; **no physical detector selected, ordered, received or verified**.
+Status: current core logical requirement; **no physical detector selected, ordered, received or verified**. The 2026-11-04 TURAN product target packages the future physical detector as the first removable front ground-survey module; today's single logical `ground_detector_link`, synthetic fixture and `SurveyArea` remain the active software contract. Module lock/identity/CAN is not implemented; see [module standard](../09_modules/module_standard.md).
 
 ## Procurement Inputs
 

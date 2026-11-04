@@ -1,5 +1,7 @@
 # Roadmap
 
+2026-11-04 TURAN modüler ürün yönü için [ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [modül standardı](../09_modules/module_standard.md) ve [doğrulama matrisi](../11_testing/TURAN_PRODUCT_VALIDATION.md) geçerlidir. Aşağıdaki R-MVP sırası mevcut simülasyon teslim planıdır; yeni kamera/modül/GNSS hedefleri tamamlanmış veya frozen interface değildir. Kod görevleri ayrı ADR ve kabul kanıtıyla açılır.
+
 ## Core Sequence
 
 1. Freeze contracts/dev environment (v0.1 complete as design).
@@ -10,11 +12,11 @@
 6. R13 bounded coverage/`SurveyArea`, then R14 synthetic anomaly -> uncertainty keep-out -> autonomous replan, including partial/unreachable outcomes.
 7. R9 ROS Gateway survey/telemetry parity; R15 minimum front RGB-LiDAR colorized 3D cloud with AI handoff; R10/R11 Ground/AI end-to-end integration.
 8. R12 simulation fault/performance experiments, repeatable end-to-end mine-aware survey demo and software acceptance candidate.
-9. Future gate, only when Oğuzhan activates it: define hardware requirements/candidates including detector and accept exact BOM H3.
+9. Paralel fiziksel ürün kapısı: mevcut kısmi şasinin as-is kanıtı, Airy 96/UM982 dahil aday karşılaştırması, çoklu kamera ve modül arayüzü; exact BOM ancak kabul kararından sonra H3.
 10. Hand exact datasheet/CAD/constraints package to Ahmet; develop canonical fabrication CAD and BOM/CAD-matched twin.
 11. Nisa-approved power/EMI/safety, received compute/vehicle/detector adapters and controlled inert-target integration.
 12. As-built correlation, repeated end-to-end scenario and measured controlled-field results.
-13. Additional/multi-camera color coverage or semantic enrichment is optional/ADR-gated after the minimum front-camera core output.
+13. Çoklu RGB/panorama, çıkarılabilir zemin araştırma modülü ve modül-aware navigasyon yeni ürün hedefidir; bugünkü tek ön kamera/tek mantıksal dedektör contract'ının üstüne ADR, interface ve sim kabulüyle eklenir. Semantic enrichment sonraki aşamadır.
 
 Integrate every 1–2 weeks using target selection -> navigate -> map -> observe -> report. The target weeks and shared G01-G12 gates are in root `deadlines.pdf`; Oğuzhan's testable MVP order and weekly crosswalk are in `people/oguzhan_elmas/MVP_PLAN.md`. The target is software/simulation acceptance by 31 December 2026, conditional physical delivery by 31 January 2027. Dates do not substitute for tests or hardware receipt.
 
@@ -41,4 +43,4 @@ If procurement/sponsorship blocks the physical rover, deliver the same mission o
 
 ## Future
 
-Drone Dock and autonomous drone are later-period vision. Beach cleaner and robot arm are not on the current roadmap. Mine-aware bounded-area survey and core 3D mapping are current roadmap items; no operational clearance claim is permitted.
+Drone Dock/autonomous drone ve robot kol ileriki ürün/modül fikirleridir, mevcut SDP yol haritasında uygulanacak iş değildir. Mine-aware bounded-area survey ve core 3D mapping güncel yol haritasındadır; operational clearance claim kurulmaz.

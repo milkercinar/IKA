@@ -1,5 +1,18 @@
 # Aktif Görev - Ortak Entegrasyon
 
+## 2026-11-04 — TURAN-MODULAR-DOCS-024
+
+- Status: DOCUMENTATION_COMPLETE_LOCAL_ONLY_NOT_SHARED
+- İnsan sahibi: Oğuzhan Elmas; işi yapan AI: Oğuzhan Elmas.
+- Amaç: Oğuzhan'ın TURAN Robotics/TURAN İKA modüler ürün yönünü mevcut frozen sözleşmeler ve doğrulanmış repo durumu ile tutarlı belgelemek.
+- Sınır: Yalnız doküman. Uygulama kodu, package install, ROS/Gazebo/runtime, donanım ayarı, commit ve push yapılmaz.
+- Çıktı: Ürün, Airy 96/UM982/RGB, çıkarılabilir görev modülü, TURAN Ground ve sim doğrulama kaynakları; root/rol/hardware/interface/roadmap bağlantıları; 2026-11-04 ADR.
+- Durum ayrımı: okul yazılım kabulü `SIMULATION_ONLY`; fiziksel kısmi platform `reported_present_unverified` ve pre-integration. R1-R5 generic Gazebo kanıtı yeni Airy/UM982/modül/panorama kanıtı değildir.
+- Contract: ROS 1.3.0, MQTT 1.1.0, payload 1.0.0 ve frozen Humble/Jammy/Fortress/CycloneDDS değişmedi. Yeni frame/topic/schema yok.
+- Git: `feature/shared-turan-modular-docs`; kullanıcı açık talimatıyla uncommitted, `LOCAL_ONLY_NOT_SHARED`. Diğer ekip üyelerinin sohbetleri bu değişiklikleri henüz `origin/develop` üzerinden göremez.
+- Sonraki kapı: Oğuzhan sonuçları inceler; sonraki ayrı kod/ADR görevleri kendi sahipleri ve kabul testleriyle açılır. Paylaşım için ileride ayrıca commit/PR/develop teslim kararı gerekir.
+
+
 Status: COMPLETED
 
 - Son güncelleme: 2026-10-26

@@ -1,11 +1,11 @@
 # Project Brief
 
-İKA is a Senior Design autonomous tracked rover for hazardous or difficult-area reconnaissance, mapping and AI-assisted situational awareness. The primary result is a physical rover; the same interfaces power a Gazebo-based contingency if procurement/sponsorship prevents full hardware completion.
+TURAN İKA is the modular autonomous tracked platform developed by TURAN Robotics (repository `IKA`). The Senior Design software demonstration is validated in simulation; a physical rover remains the primary longer-term integration target. The same interfaces power Fake, Gazebo and future physical providers. Current product scope and proof limits: [TURAN_PRODUCT_ARCHITECTURE.md](TURAN_PRODUCT_ARCHITECTURE.md).
 
-Current state (2026-10-09): no physical project hardware or accepted exact BOM exists. Development proceeds with Fake Rover, Gazebo and replay until Oğuzhan explicitly records hardware arrival. Future target components named in architecture documents are not current inventory.
+Current state (2026-11-04): a partial tracked/drive/battery/Jetson/RC platform is `reported_present_unverified`; major sensors and removable mission module are not present. Software development proceeds through Fake/Gazebo/replay; physical motion remains gated. Airy 96, UM982 and multi-camera panorama are candidates/targets, not received inventory. [CURRENT_HARDWARE_STATE.md](../03_hardware/CURRENT_HARDWARE_STATE.md) is authoritative.
 
 Core subsystems are Rover Core (ROS 2, localization, SLAM, Nav2, vehicle integration), AI/Perception (front-camera detection/segmentation and Jetson deployment), Ground Station (mission/telemetry/video/detections) and Common Platform (contracts, digital twin, Gateway, testing).
 
 The frozen development stack is ROS 2 Humble in Ubuntu 22.04 containers, Gazebo Fortress and CycloneDDS. Fake, Gazebo and physical implementations keep the same external logical contract.
 
-BÖRÜ is optional team branding. Drone Dock/autonomous drone is future vision. Other previously discussed task modules are outside current scope.
+TURAN Robotics is current branding (Engineering the Future of Autonomy); BÖRÜ is historical. The first future physical mission module is ground survey; robot arm/Drone Dock are later ideas, outside current SDP acceptance.

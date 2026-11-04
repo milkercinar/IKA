@@ -6,6 +6,8 @@ Mevcut batarya, motorlar/sürücüler, Jetson Orin NX ve RC sistemi yalnız repo
 
 ## Ele Alınacak Başlıklar
 
+TURAN çıkarılabilir modül için [modül standardı](../09_modules/module_standard.md) geçerlidir: ayrı sigortalı güç kolu, durdurulmuş/enerjisiz değişim, mekanik kilit algısı ve uygun interlock; CAN/kimlik veya yüksek bant genişliği hattı güçten ayrılır. Modül MCU'su ana E-stop/kontaktör yetkisini devralmaz. Exact güç/konnektör/protokol ancak BOM ve Nisa'nın şemasıyla dondurulur.
+
 - Ana batarya.
 - Service disconnect ve ana güç dağıtım hattı.
 - Jetson için regüle güç.

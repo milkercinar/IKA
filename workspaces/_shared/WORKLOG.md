@@ -1,5 +1,18 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-11-04 - TURAN-MODULAR-DOCS-024 - Modüler ürün belgeleri
+
+- İnsan sahibi: Oğuzhan Elmas; uygulayan AI: Oğuzhan Elmas. Diğer ekip üyelerine uygulama atfedilmedi.
+- Başlangıç: `develop` 12 commit gerideydi; `gh` kimlik doğrulamalı HTTPS ile temiz fast-forward `c998a418` baseline'ına alındı. Bu baseline Fake Rover v0.2 PR #10'u zaten `develop`a birleştirmişti; eski Ground `IN_REVIEW` kayıtları tarihsel olarak düzeltildi. Ayrı `feature/shared-turan-modular-docs` branch'i açıldı. `scripts/check_dev_setup.sh` ilk SSH denemesinde publickey hatası verdi, HTTPS credential yolu ile geçti.
+- Yapılanlar: 2026-11-04 TURAN marka/ürün kararı; sabit platform/algılama ve çıkarılabilir ön modül; Airy 96 öne yatay FoV adayı, UM982 çift onboard anten + ayrı RTK correction, çoklu RGB/panorama hedefi; modül kilit/korumalı güç/CAN veya alternatif kimlik/health/Nav2 profil kapısı; Ground altı ekran/mission/3B aktarım önceliği ve sim doğrulama matrisi canonical dokümanlar ile root/rol/uydu belgelerine bağlandı. Güncel İlker+Baran AI, Zeynep Ground rol haritası korundu.
+- Kanıt sınırı: `CURRENT_HARDWARE_STATE.md`te kısmi fiziksel platform `reported_present_unverified`; okul yazılım gösterimi `SIMULATION_ONLY`. Mevcut sim LiDAR 16-kanal generic; Airy/UM982/modül/panorama/RTK/3B stream uygulanmadı. Konsept ekran/rover görselleri CAD veya ölçüm değildir.
+- Sözleşme: ROS 1.3.0, MQTT 1.1.0, payload 1.0.0 ve Humble/Jammy/Fortress/CycloneDDS değişmedi; yeni frame/topic/route eklenmedi. Yeni arayüzler ADR ve Fake/Gazebo/Physical parity testlerine bağlıdır.
+- Doğrulama: Schema 13 valid + 4 expected-negative; repository 48 JSON/27 YAML/11 XML ve 386 local link; ROS, team, person, hardware validators ve `git diff --check` geçti. Uygulama/runtime/hardware testleri talimat gereği çalıştırılmadı.
+- Git: Yerel feature branch, uncommitted ve `LOCAL_ONLY_NOT_SHARED`; kullanıcı açıkça commit/push istemedi.
+- Açık kararlar: exact Airy montaj/uyumu, kamera/lens sayısı, UM982 correction yolu, modül konnektörü/CAN/kimlik, güç/lock interlock değerleri, video/3B veri protokolü, network ve test eşikleri TBD.
+- Sonraki adım: Ayrı kod sohbetinde önce R6/temel güvenlik ve ihtiyaç duyulan ADR'leri sahipleriyle aç; doküman taslağı gözden geçince paylaşım kararını ayrı ver.
+
+
 ## 2026-10-26 - Zeynep PR #2'nin güncel develop'a entegrasyon incelemesi
 
 - İnsan sorumlu: Oğuzhan Elmas; Ground ürün sahibi Zeynep Çakır

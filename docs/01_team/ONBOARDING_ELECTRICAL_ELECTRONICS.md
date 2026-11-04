@@ -2,6 +2,10 @@
 
 Role owner: Nisa Koyak. Scope: rover power architecture, electrical safety, battery/BMS/DC-DC, protection, E-stop, wiring/connectors, grounding/EMI, electrical schematics and bench acceptance planning.
 
+## TURAN elektrik ve modül handoff'u (2026-11-04)
+
+[Ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [Airy/UM982/RGB tasarımı](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md) ve [modül standardı](../09_modules/module_standard.md) üzerinden ana platform ile ön modülün güç/veri sınırını ayrı çiz. Modül için korumalı ayrı branch, de-energized tak/çıkar, kilit/enerji interlock'u, CAN transceiver/topoloji veya kimlik EEPROM'u ve gerekiyorsa ayrı yüksek bant genişliği hattı değerlendir; ESP32 stok bildirimi modül MCU seçimi değildir. LiDAR/kamera güç/EMI ve iki GNSS koaksiyelini mast ile birlikte Ahmet'e handoff et; Oğuzhan'a güvenli modül profil ve arıza durumlarını ver. Mevcut anahtarlı kontrol, kontaktör, sigorta, charge-drive interlock ve fiziksel E-stop gereksinimlerini zayıflatma. Exact voltaj/akım/pinout, CAN bitrate/ID, konektör ve UM982/Airy beslemesi etiket/datasheet/ölçüm öncesi TBD'dir; sim testleri elektrik kabulü değildir.
+
 ## Mandatory Read Order
 
 Read `AGENTS.md`, `AI_CONTEXT.md`, `PROJECT_STATUS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, `HARDWARE_SELECTION_AND_BOM.md`, `GROUND_DETECTOR_REQUIREMENTS.md`, `power_architecture.md`, `docs/16_safety/battery_electrical_safety.md`, `docs/16_safety/MINE_AWARE_SURVEY_SAFETY.md`, `compatibility/hardware_interfaces.yaml`, `config/hardware/bom.yaml`, then all records under `workspaces/electrical_electronics/`. Resolve Nisa through `people/registry.yaml` and read `people/nisa_koyak/PROFILE.md` plus `people/nisa_koyak/AI_WORKLOG.md`.

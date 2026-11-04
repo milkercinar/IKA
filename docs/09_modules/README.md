@@ -1,8 +1,8 @@
 # 09 - Module Notes
 
-This folder mostly preserves historical/future concept notes. The exception is `ground_scan.md`, which is now a pointer to the current core mine-aware survey architecture after the 2026-10-16 ADR.
+Bu klasörün güncel teknik kaynağı [module_standard.md](module_standard.md): TURAN İKA sabit temel platform + çıkarılabilir ön görev modülleri ürün hedefi. [ground_scan.md](ground_scan.md) mevcut core mantıksal survey ve ilk fiziksel modül hedefini ayırır; fiziksel tak/çıkar, CAN ve otomatik tanıma henüz yoktur.
 
-The stated future vision is Drone Dock + autonomous drone. Beach cleaner and robot arm remain archived ideas. Ground/mine detector survey is current core under strict indication/suspected-hazard terminology and simulation/inert-test safety limits; canonical requirements live outside this folder.
+Robot kol ve Drone Dock sonraki ürün/modül fikirleridir; mevcut SDP kabulü veya aktif ROS contract'ı değildir. Ground/mine detector survey current core mantıksal işlevdir; strict indication/suspected-hazard terminology ve simulation/inert-test safety limits geçerlidir.
 
 Current architecture is defined by `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`.
 

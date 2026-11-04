@@ -1,5 +1,7 @@
 # Sensor Layout
 
+2026-11-04 TURAN ürün yerleşimi için [tek kaynak sensör/GNSS tasarımı](TURAN_SENSOR_AND_GNSS_DESIGN.md) geçerlidir. Aşağıdaki maddeler **mevcut contract minimumu** ve generic sim baseline'ıdır; Airy 96 öne yatay aday yerleşimi, çift onboard UM982 anteni ve çoklu RGB panorama ürün hedefi olarak ayrıca değerlendirilir. Ürün yönü tek başına ek frame/topic açmaz.
+
 Status: Current boundary fixed; physical dimensions/transforms TBD.
 
 ## Current Sensors
@@ -13,7 +15,7 @@ Status: Current boundary fixed; physical dimensions/transforms TBD.
 
 LiDAR should preserve useful field of view. The minimum front camera supports perception and core minimum colorized point cloud; additional cameras are hardware/compute/FOV evidence-gated. GNSS antenna masts avoid obstruction/interference; IMU alignment/vibration isolation and encoder integrity must be measured. The ground-detector mount must support validated head-to-ground geometry, cable protection and swept-path coverage. One accessible head is evaluated first; multiple heads require evidence and ADR.
 
-No surround/360/top camera count is currently frozen. A multi-position physical mast does not create ROS frames/topics by itself. Exact mounts and transforms require selected model datasheets, Ahmet Bağcı liderliğindeki canonical CAD, as-built hardware measurements and calibration; do not guess.
+Çoklu RGB/panorama artık ürün hedefidir; kesin kamera sayısı/lensleri/360 kapsama ve ROS frame/topic'leri frozen değildir. A multi-position physical mast does not create ROS frames/topics by itself. Exact mounts and transforms require selected model datasheets, Ahmet Bağcı liderliğindeki canonical CAD, as-built hardware measurements and calibration; do not guess.
 
 ## Mast and External Interface Layout
 
