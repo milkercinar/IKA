@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 16:39 +03 — AI-PLAN-002 — MVP plan revizyonu (renklendirme) ve PR #11 review taslağı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker plan revizyonunu açıkça onayladı ("onaylıyorum") ve önerilen merge sırasını kabul etti; review metnini Mustafa İlker Çınar hazırladı, GitHub'a İlker gönderecek.
+- Kişinin bu görevdeki rolü: owner (plan), reviewer (PR #11)
+- İstek ve kapsam: Onaylı MVP plan revizyonunu uygulamak; Baran'ın PR #11'i için review hazırlamak; merge sırasını açıklamak.
+- Başlangıç durumu: Branch `feature/ai-i3-onnx` (`f3ef2d7`, PR #12 açık); PR #11 (Baran, `AI-GROUND-001`) açık.
+- Ayrıntılı yapılanlar: (1) MVP plan: yeni I6 minimum ön kamera RGB–LiDAR renklendirme (`/perception/lidar/colorized_points`, `EXP_FUSION_001`), Jetson I6 -> I7 (kapı: raporlanan Orin NX doğrulanmalı), I5 bağımlılığında R3 DONE, C1 DONE, I3 satırında `EXP_AI_002` -> `EXP_AI_004` düzeltmesi; "Plan Revizyonları" bölümüne tarihli kayıt. (2) PR #11 incelendi: dosyalar okundu, R3 config ile karşılaştırıldı, Baran'ın branch'i geçici worktree'de iki kez yeniden üretildi (checksum'lar birbiriyle ve commit'le aynı; validator geçti). Bulgular: `build_config.yaml` script tarafından okunmuyor ve koddaki sabit değerlerle uyuşmuyor; montaj ofseti (0.40/-0.05) `sandbox_dimensions.yaml` (0.48/0.02) ile uyuşmuyor ve kopyalanmış; degraded quality 0.35 vs R3 0.30; `provenance.csv` yeniden üretimde CRLF ile farklılaşıyor; `stats.yaml` `created_utc` her çalıştırmada değişiyor; `background_mineralized_pocket` hedef mi rahatsız edici kaynak mı tanımsız; lisans "Internal Academic / Apache-2.0" belirsiz; PR açıklaması şablonu doldurulmamış. Geçici worktree silindi.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/MVP_PLAN.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Review taslağı repo dışında (scratchpad).
+- Kararlar ve contract etkisi: none (plan sırası değişti; contract yok).
+- Doğrulama: `validate_person_history.py` (MVP plan tutarlılığı) ve `validate_repository.py` geçti; PR #11 iki yeniden üretim + validator koşuldu.
+- Çalıştırılmayanlar: PR #11'in yorum/onay olarak GitHub'a gönderilmesi (İlker yapacak); Baran'ın makinesinde tekrar.
+- Git teslimi: `feature/ai-i3-onnx` üzerinde ek commit, PR #12 ile. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: Baran -> PR #11 review düzeltmeleri. Merge sırası: önce PR #11, sonra PR #12 (çakışma Mustafa İlker Çınar tarafından çözülecek).
+- Açık riskler ve TBD: PR #11 düzeltilmeden merge edilirse `ground_anomaly_dataset_v0.1` immutable olarak tanım/üretim tutarsızlığıyla donar.
+- Sonraki adım: İlker review'u PR #11'e gönderir; ardından I4 `/perception/detections` node.
+
 ## 2026-11-04 16:26 +03 — AI-ONNX-001 — RF-DETR-N ONNX export ve `EXP_AI_004` (MVP I3)
 
 - Kayıt durumu: COMPLETED (I3; `develop` teslimi PR ile)

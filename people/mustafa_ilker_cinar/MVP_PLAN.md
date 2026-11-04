@@ -17,9 +17,9 @@ AI/Perception iki çekirdek akışa eşit bölünmüştür (İlker'in önerisi; 
 
 Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfile.ai` ve `rover_perception` paket yapısı gibi ortak dosyalara ilk ihtiyaç duyan, değişikliği `ACTIVE_TASK.md` içinde "Ortak bileşen" olarak sahiplenir; kişisel günlükler ayrı kalır. Baran'ın B hattı ayrıntısı [workspaces/ai_perception/README.md](../../workspaces/ai_perception/README.md) içindedir; Baran kendi planını isterse ayrıca oluşturur.
 
-## Önerilen Plan Revizyonu (İlker onayı bekliyor)
+## Plan Revizyonları
 
-2026-10-25 `develop` güncellemesi AI teslim sırasını değiştirdi: detection baseline -> stabil `/perception/detections` -> minimum ön kamera RGB–LiDAR renklendirme (`/perception/lidar/colorized_points`, core) -> doğrulanmış hedefte Jetson. Öneri: I4'ten sonra yeni bir "I-renklendirme" MVP'si (Oğuzhan ile, Gazebo kamera + LiDAR gerektirir) eklemek ve Jetson MVP'sini (I6) bunun sonrasına almak. Bu revizyon İlker onaylamadan tabloya işlenmez.
+- 2026-11-04 16:39 +03 — İlker onayıyla (2026-10-25 `develop` teslim sırasına uyum): yeni I6 minimum ön kamera RGB–LiDAR renklendirme eklendi; Jetson MVP'si I6'dan I7'ye taşındı ve kapısı "raporlanan Orin NX'in doğrulanması" olarak güncellendi; I5 bağımlılığındaki Oğuzhan R3 tamamlandı olarak işaretlendi; C1 DONE (Baran B1'i `AI-GROUND-001` olarak kendi adına açtı); I3 satırındaki `EXP_AI_002` yazım hatası `EXP_AI_004` olarak düzeltildi.
 
 ## AI Oturum Kuralları
 
@@ -40,11 +40,12 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I0 | Laptop AI ortamı ve kayıt senkronu | DONE | — | `ika-dev-ai` GPU doğrulandı; AI-ENV-001 `7a9beeb` ile `origin/develop`ta |
 | I1 | Görsel `dataset_v0.1` | DONE | I0 | Değiştirilemez sınıf/provenance/lisans/split/checksum tanımı ve validator |
 | I2 | Offline pretrained baseline + ilk fine-tune | DONE | I1 | `EXP_AI_001` test split metrikleri (precision/recall/mAP), model lisansı kayıtlı |
-| I3 | ONNX export ve masaüstü ölçümü | DONE | I2 | PyTorch-ONNX çıktı eşleşmesi; laptop FPS/latency (`EXP_AI_002`), Jetson iddiası yok |
+| I3 | ONNX export ve masaüstü ölçümü | DONE | I2 | PyTorch-ONNX çıktı eşleşmesi; laptop FPS/latency (`EXP_AI_004`), Jetson iddiası yok |
 | I4 | `/perception/detections` ROS 2 node | NEXT | I3 | Replay görüntüsünden contract'a uygun `Detection2DArray`; QoS/frame testleri |
-| I5 | Gazebo kamera canlı testi + `dataset_v0.2` | TODO | I4, Oğuzhan R3 | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
-| I6 | Jetson ONNX/TensorRT ölçümü | GATED | Gerçek kart received/verified | Yalnız Oğuzhan kartın geldiğini canonical kayıtlara işlerse |
-| C1 | Baran ile iş bölümü onayı | IN_PROGRESS | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
+| I5 | Gazebo kamera canlı testi + `dataset_v0.2` | TODO | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
+| I6 | Minimum ön kamera RGB–LiDAR renklendirme | TODO | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
+| I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
+| C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
 | C2 | Zeynep'e görsel sınıf listesi handoff | TODO | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
 
 ## AI/Perception Görsel MVP'leri
@@ -113,26 +114,37 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### I5 — Gazebo kamera canlı testi + `dataset_v0.2`
 
 - Durum: TODO
-- Bağımlılık: Oğuzhan'ın R3 MVP'si (sim kamera canonical topic'te).
+- Bağımlılık: I4. Oğuzhan'ın R3 MVP'si DONE (2026-10-28): sim kamera `/sensors/camera/front/image_raw` 1280x720 @ 15 Hz, simulation-only değerler (`config/simulation/sensor_models.yaml`).
 - Kabul kriterleri:
   - [ ] Gazebo kamera görüntüsü node'a ulaşıyor ve tespitler topic'te.
   - [ ] Sentetik inert işaret görüntüleri `dataset_v0.2` olarak versiyonlu; sim-to-real sınırı belgelenmiş.
 - Son oturum: —
 
-### I6 — Jetson ONNX/TensorRT ölçümü
+### I6 — Minimum ön kamera RGB–LiDAR renklendirme
+
+- Durum: TODO
+- Bağımlılık: I4, I5; Oğuzhan'ın sim LiDAR'ı (R3) ve harita/TF ürünleri (R6). Oğuzhan ile birlikte yürür (`AI_ARCHITECTURE.md` teslim sırası 3, [RGB_LIDAR_FUSION_ADVANCED.md](../../docs/15_research/RGB_LIDAR_FUSION_ADVANCED.md)).
+- Kapsam: `/sensors/camera/front/image_raw` + `camera_info` + `/sensors/lidar/points` + TF -> `/perception/lidar/colorized_points` (`sensor_msgs/msg/PointCloud2`, frame `map`, `sensor_stream`). Görüş alanı dışındaki/örtülen noktalar renksiz kalabilir. Simülasyon TF'i fiziksel kalibrasyon sayılmaz; gerçek intrinsics/extrinsics TBD.
+- Kabul kriterleri:
+  - [ ] Topic ad/tip/frame/QoS registry ile aynı; Gazebo'da yayın yapıyor.
+  - [ ] Zaman senkronu ve TF/kalibrasyon geçersizken nokta renklendirilmiyor (açık politika).
+  - [ ] `EXP_FUSION_001`: simülasyonda bilinen TF ile reprojection hatası, görünür-nokta kapsaması ve zamanlama farkı raporlandı.
+- Son oturum: —
+
+### I7 — Jetson ONNX/TensorRT ölçümü
 
 - Durum: GATED
-- Kapı: Jetson kartı canonical kayıtlarda `received`/`verified` olmadan başlamaz; masaüstü sonuçları Jetson sonucu gibi sunulmaz.
+- Kapı: Raporlanan Jetson Orin NX 16 GB'ın modül/carrier/JetPack/depolama/güç/soğutma durumu canonical kayıtlarda doğrulanmadan başlamaz; masaüstü sonuçları Jetson sonucu gibi sunulmaz.
 - Son oturum: —
 
 ## Koordinasyon (kod dışı)
 
 ### C1 — Baran ile iş bölümü onayı
 
-- Durum: IN_PROGRESS
+- Durum: DONE
 - Yapılacaklar:
-  - [ ] Baran B hattını (zemin anomalisi) kabul etti veya değişiklik önerdi.
-  - [ ] Karar `workspaces/ai_perception/` kayıtlarına işlendi; HANDOFF kapatıldı.
+  - [x] Baran B hattını (zemin anomalisi) kabul etti: 2026-11-02 `AI-GROUND-001` (MVP B1) kendi adına açıldı (PR #11).
+  - [x] Karar `workspaces/ai_perception/` kayıtlarına işlendi; iş bölümü HANDOFF'u Baran'ın PR #11'inde kaldırıldı.
 - Son oturum: 2026-10-21 — İş bölümü İlker'in talebiyle önerildi ve HANDOFF açıldı.
 
 ### C2 — Zeynep'e görsel sınıf listesi handoff
