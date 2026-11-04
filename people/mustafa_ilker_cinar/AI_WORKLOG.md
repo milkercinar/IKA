@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 22:20 +03 — AI-OPPOINT-001 — Eşik değerinde precision/recall (`EXP_AI_006`)
+
+- Kayıt durumu: COMPLETED (`develop` teslimi PR ile)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "devam" dedi ve deadline'a göre durumu sordu; `deadlines.pdf` AI W02'deki precision/recall maddesinin eşik değerinde karşılanmadığını Mustafa İlker Çınar tespit etti ve ölçtü.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Deadline durum değerlendirmesi; W02 açığını kapatmak için node'un `score_threshold` (0.5) değerinde sınıf bazında precision/recall. Model çalıştırılmadı, kayıtlı EXP_AI_004 tespitleri kullanıldı.
+- Başlangıç durumu: `origin/develop` `92dfec5` (PR #15 merge; I5 ilk dilim entegre).
+- Ayrıntılı yapılanlar: (1) Deadline karşılaştırması: AI W01 (dataset_v0.1) ve W03 (vision_msgs Fake/Gazebo yayını) karşılandı, W03 bir hafta erken; W02'de AP/AR vardı ama eşik değerinde P/R yoktu; W04 (16–22 Kas) renklendirme prototipi I6. (2) `ai/eval/operating_point.py`: IoU 0.5 greedy eşleme, crowd bölgeleri yok sayılır. (3) İlk koşuda sınıf kimliği hatası: script COCO kaynak id'lerini kullanıyordu, kayıtlı JSON dataset id'lerini kullanıyor; truck/backpack 0 ve car yanlış göründü; düzeltildi ve yeniden koşuldu. (4) `EXP_AI_006` kaydı ve node README'sinde eşik açıklaması.
+- Değiştirilen/oluşturulan dosyalar: `ai/eval/operating_point.py`, `ai/experiments/EXP_AI_006/{README.md,metrics_operating_point_test.json}`, `ros2_ws/src/rover_perception/README.md`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,WORKLOG}.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: `score_threshold` varsayılanı 0.5 olarak kaldı (internet fotoğrafı alanı, sahaya aktarılamaz; tespitler güvenlik zincirinde değil; saha benzeri eşik dataset_v0.2'de seçilecek). Contract etkisi yok.
+- Doğrulama: `ika-dev-ai` içinde `operating_point.py` (girdi GT sha256 `0fefcee2…`, tespit sha256 `06a6bb3a…`): 0.5'te person P 0.945/R 0.630, car 0.870/0.506, truck 0.781/0.383, backpack 0.789/0.234, micro 0.929/0.593/F1 0.724; F1 en yüksek 0.35 (0.757). `validate_repository.py` geçti; `validate_person_history.py` PR kanıtında.
+- Çalıştırılmayanlar: sim/saha görüntüsünde eşik, güven aralıkları, boyut kırılımı.
+- Git teslimi: Branch `feature/ai-operating-point`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar. Önceki görev `AI-SIMLIVE-001` PR #15 ile `92dfec5`te entegre (önceki kayıttaki LOCAL_ONLY notu kapanır).
+- Handoff ve bağımlılıklar: None.
+- Açık riskler ve TBD: 0.5'te recall 0.59 (backpack 0.23); alan farkı nedeniyle saha recall'u bilinmiyor.
+- Sonraki adım: I5 ikinci dilim `dataset_v0.2`.
+
 ## 2026-11-04 21:50 +03 — AI-SIMLIVE-001 — Gazebo canlı test ve en yeni kare politikası (MVP I5 ilk dilim)
 
 - Kayıt durumu: COMPLETED (I5 ilk dilim; `develop` teslimi PR ile)

@@ -1,0 +1,422 @@
+{
+  "experiment": "EXP_AI_006",
+  "created_utc": "2026-11-04T18:53:34+00:00",
+  "matching": {
+    "iou": 0.5,
+    "rule": "greedy per image/class by score; crowd-only overlaps ignored"
+  },
+  "inputs": {
+    "gt": "/data/ika/datasets/dataset_v0.1/annotated/test.json",
+    "gt_sha256": "0fefcee219f4ed93960d82ef6a772826e0c77f681fb55b1c7d6e1ea143f73d53",
+    "detections": "/data/ika/experiments/EXP_AI_004/onnx-cpu/detections_test.json",
+    "detections_sha256": "06a6bb3a22b1310bec8f2a6df910919ca5c10d8208df602134f15ba9220d70f3"
+  },
+  "images": 1994,
+  "rows": [
+    {
+      "score_threshold": 0.3,
+      "micro": {
+        "tp": 6788,
+        "fp": 2202,
+        "fn": 2352,
+        "precision": 0.7551,
+        "recall": 0.7427,
+        "f1": 0.7488
+      },
+      "per_class": {
+        "person": {
+          "tp": 5577,
+          "fp": 1414,
+          "fn": 1672,
+          "precision": 0.7977,
+          "recall": 0.7693,
+          "f1": 0.7833
+        },
+        "car": {
+          "tp": 935,
+          "fp": 537,
+          "fn": 419,
+          "precision": 0.6352,
+          "recall": 0.6905,
+          "f1": 0.6617
+        },
+        "truck": {
+          "tp": 172,
+          "fp": 147,
+          "fn": 126,
+          "precision": 0.5392,
+          "recall": 0.5772,
+          "f1": 0.5575
+        },
+        "backpack": {
+          "tp": 104,
+          "fp": 104,
+          "fn": 135,
+          "precision": 0.5,
+          "recall": 0.4351,
+          "f1": 0.4653
+        }
+      }
+    },
+    {
+      "score_threshold": 0.35,
+      "micro": {
+        "tp": 6406,
+        "fp": 1376,
+        "fn": 2734,
+        "precision": 0.8232,
+        "recall": 0.7009,
+        "f1": 0.7571
+      },
+      "per_class": {
+        "person": {
+          "tp": 5292,
+          "fp": 894,
+          "fn": 1957,
+          "precision": 0.8555,
+          "recall": 0.73,
+          "f1": 0.7878
+        },
+        "car": {
+          "tp": 876,
+          "fp": 327,
+          "fn": 478,
+          "precision": 0.7282,
+          "recall": 0.647,
+          "f1": 0.6852
+        },
+        "truck": {
+          "tp": 152,
+          "fp": 89,
+          "fn": 146,
+          "precision": 0.6307,
+          "recall": 0.5101,
+          "f1": 0.564
+        },
+        "backpack": {
+          "tp": 86,
+          "fp": 66,
+          "fn": 153,
+          "precision": 0.5658,
+          "recall": 0.3598,
+          "f1": 0.4399
+        }
+      }
+    },
+    {
+      "score_threshold": 0.4,
+      "micro": {
+        "tp": 6083,
+        "fp": 883,
+        "fn": 3057,
+        "precision": 0.8732,
+        "recall": 0.6655,
+        "f1": 0.7554
+      },
+      "per_class": {
+        "person": {
+          "tp": 5064,
+          "fp": 576,
+          "fn": 2185,
+          "precision": 0.8979,
+          "recall": 0.6986,
+          "f1": 0.7858
+        },
+        "car": {
+          "tp": 813,
+          "fp": 212,
+          "fn": 541,
+          "precision": 0.7932,
+          "recall": 0.6004,
+          "f1": 0.6835
+        },
+        "truck": {
+          "tp": 137,
+          "fp": 57,
+          "fn": 161,
+          "precision": 0.7062,
+          "recall": 0.4597,
+          "f1": 0.5569
+        },
+        "backpack": {
+          "tp": 69,
+          "fp": 38,
+          "fn": 170,
+          "precision": 0.6449,
+          "recall": 0.2887,
+          "f1": 0.3988
+        }
+      }
+    },
+    {
+      "score_threshold": 0.45,
+      "micro": {
+        "tp": 5767,
+        "fp": 600,
+        "fn": 3373,
+        "precision": 0.9058,
+        "recall": 0.631,
+        "f1": 0.7438
+      },
+      "per_class": {
+        "person": {
+          "tp": 4819,
+          "fp": 389,
+          "fn": 2430,
+          "precision": 0.9253,
+          "recall": 0.6648,
+          "f1": 0.7737
+        },
+        "car": {
+          "tp": 758,
+          "fp": 147,
+          "fn": 596,
+          "precision": 0.8376,
+          "recall": 0.5598,
+          "f1": 0.6711
+        },
+        "truck": {
+          "tp": 125,
+          "fp": 41,
+          "fn": 173,
+          "precision": 0.753,
+          "recall": 0.4195,
+          "f1": 0.5388
+        },
+        "backpack": {
+          "tp": 65,
+          "fp": 23,
+          "fn": 174,
+          "precision": 0.7386,
+          "recall": 0.272,
+          "f1": 0.3976
+        }
+      }
+    },
+    {
+      "score_threshold": 0.5,
+      "micro": {
+        "tp": 5423,
+        "fp": 417,
+        "fn": 3717,
+        "precision": 0.9286,
+        "recall": 0.5933,
+        "f1": 0.724
+      },
+      "per_class": {
+        "person": {
+          "tp": 4568,
+          "fp": 268,
+          "fn": 2681,
+          "precision": 0.9446,
+          "recall": 0.6302,
+          "f1": 0.756
+        },
+        "car": {
+          "tp": 685,
+          "fp": 102,
+          "fn": 669,
+          "precision": 0.8704,
+          "recall": 0.5059,
+          "f1": 0.6399
+        },
+        "truck": {
+          "tp": 114,
+          "fp": 32,
+          "fn": 184,
+          "precision": 0.7808,
+          "recall": 0.3826,
+          "f1": 0.5135
+        },
+        "backpack": {
+          "tp": 56,
+          "fp": 15,
+          "fn": 183,
+          "precision": 0.7887,
+          "recall": 0.2343,
+          "f1": 0.3613
+        }
+      }
+    },
+    {
+      "score_threshold": 0.55,
+      "micro": {
+        "tp": 5112,
+        "fp": 294,
+        "fn": 4028,
+        "precision": 0.9456,
+        "recall": 0.5593,
+        "f1": 0.7029
+      },
+      "per_class": {
+        "person": {
+          "tp": 4335,
+          "fp": 194,
+          "fn": 2914,
+          "precision": 0.9572,
+          "recall": 0.598,
+          "f1": 0.7361
+        },
+        "car": {
+          "tp": 622,
+          "fp": 66,
+          "fn": 732,
+          "precision": 0.9041,
+          "recall": 0.4594,
+          "f1": 0.6092
+        },
+        "truck": {
+          "tp": 104,
+          "fp": 21,
+          "fn": 194,
+          "precision": 0.832,
+          "recall": 0.349,
+          "f1": 0.4917
+        },
+        "backpack": {
+          "tp": 51,
+          "fp": 13,
+          "fn": 188,
+          "precision": 0.7969,
+          "recall": 0.2134,
+          "f1": 0.3366
+        }
+      }
+    },
+    {
+      "score_threshold": 0.6,
+      "micro": {
+        "tp": 4793,
+        "fp": 204,
+        "fn": 4347,
+        "precision": 0.9592,
+        "recall": 0.5244,
+        "f1": 0.6781
+      },
+      "per_class": {
+        "person": {
+          "tp": 4078,
+          "fp": 137,
+          "fn": 3171,
+          "precision": 0.9675,
+          "recall": 0.5626,
+          "f1": 0.7114
+        },
+        "car": {
+          "tp": 576,
+          "fp": 49,
+          "fn": 778,
+          "precision": 0.9216,
+          "recall": 0.4254,
+          "f1": 0.5821
+        },
+        "truck": {
+          "tp": 95,
+          "fp": 12,
+          "fn": 203,
+          "precision": 0.8879,
+          "recall": 0.3188,
+          "f1": 0.4691
+        },
+        "backpack": {
+          "tp": 44,
+          "fp": 6,
+          "fn": 195,
+          "precision": 0.88,
+          "recall": 0.1841,
+          "f1": 0.3045
+        }
+      }
+    },
+    {
+      "score_threshold": 0.65,
+      "micro": {
+        "tp": 4492,
+        "fp": 151,
+        "fn": 4648,
+        "precision": 0.9675,
+        "recall": 0.4915,
+        "f1": 0.6518
+      },
+      "per_class": {
+        "person": {
+          "tp": 3845,
+          "fp": 105,
+          "fn": 3404,
+          "precision": 0.9734,
+          "recall": 0.5304,
+          "f1": 0.6867
+        },
+        "car": {
+          "tp": 527,
+          "fp": 36,
+          "fn": 827,
+          "precision": 0.9361,
+          "recall": 0.3892,
+          "f1": 0.5498
+        },
+        "truck": {
+          "tp": 84,
+          "fp": 5,
+          "fn": 214,
+          "precision": 0.9438,
+          "recall": 0.2819,
+          "f1": 0.4341
+        },
+        "backpack": {
+          "tp": 36,
+          "fp": 5,
+          "fn": 203,
+          "precision": 0.878,
+          "recall": 0.1506,
+          "f1": 0.2571
+        }
+      }
+    },
+    {
+      "score_threshold": 0.7,
+      "micro": {
+        "tp": 4128,
+        "fp": 108,
+        "fn": 5012,
+        "precision": 0.9745,
+        "recall": 0.4516,
+        "f1": 0.6172
+      },
+      "per_class": {
+        "person": {
+          "tp": 3548,
+          "fp": 80,
+          "fn": 3701,
+          "precision": 0.9779,
+          "recall": 0.4894,
+          "f1": 0.6524
+        },
+        "car": {
+          "tp": 477,
+          "fp": 23,
+          "fn": 877,
+          "precision": 0.954,
+          "recall": 0.3523,
+          "f1": 0.5146
+        },
+        "truck": {
+          "tp": 75,
+          "fp": 3,
+          "fn": 223,
+          "precision": 0.9615,
+          "recall": 0.2517,
+          "f1": 0.3989
+        },
+        "backpack": {
+          "tp": 28,
+          "fp": 2,
+          "fn": 211,
+          "precision": 0.9333,
+          "recall": 0.1172,
+          "f1": 0.2082
+        }
+      }
+    }
+  ]
+}

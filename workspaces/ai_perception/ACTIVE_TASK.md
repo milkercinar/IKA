@@ -9,17 +9,17 @@ Status: ACTIVE
 - Son güncelleme: 2026-11-04
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-SIMLIVE-001 (MVP I5, ilk dilim: Gazebo canlı test + bayat kare politikası; `dataset_v0.2` ayrı görev)
-- Branch: `feature/ai-i5-gazebo-live`
-- Amaç: `/perception/detections` node'unu Gazebo ön kamerasıyla canlı çalıştırmak; kamera hızı > çıkarım hızı iken kuyruktaki eski kareleri işlememek (en yeni kare).
-- Ortak bileşen: `ros2_ws/src/rover_perception` (Hat I). Simülasyon paketleri yalnız okunur/çalıştırılır, değiştirilmez (Oğuzhan).
-- Planlanan dosyalar: `ros2_ws/src/rover_perception/{CMakeLists.txt,README.md,rover_perception/latest_frame.py,scripts/detection_node.py,test/test_latest_frame.py}`, `ai/experiments/EXP_AI_005/`, AI workspace kayıtları (Hat I), `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`.
-- Mevcut kontrol noktası: I5 ilk dilim tamamlandı (`EXP_AI_005`); teslim `develop`a PR ile.
-- Son doğrulama: 2026-11-04 `colcon build/test rover_perception` (10 test, 0 hata, 0 atlanan); Gazebo canlı 60 s + Ctrl+C temiz kapanış; 15 Hz replay I4/I5 karşılaştırması.
-- Sonraki adım: PR merge; ardından I5 ikinci dilim `dataset_v0.2` (yeni görev).
-- Çakışma kontrolü: 2026-11-04 tarandı; `rover_perception` başka aktif görevde sahiplenilmemiş; contract 1.4.0 kamera/detections girdilerini değiştirmiyor.
+- Görev kimliği: AI-OPPOINT-001 (deadline W02 açığı: eşik değerinde precision/recall)
+- Branch: `feature/ai-operating-point`
+- Amaç: node'un `score_threshold` değerinin `dataset_v0.1` test üzerinde ne anlama geldiğini ölçmek (`EXP_AI_006`); model çalıştırılmaz.
+- Ortak bileşen: None (yalnız `ai/eval`, `ai/experiments`, `rover_perception/README.md`).
+- Planlanan dosyalar: `ai/eval/operating_point.py`, `ai/experiments/EXP_AI_006/`, `ros2_ws/src/rover_perception/README.md`, AI workspace kayıtları (Hat I), `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
+- Mevcut kontrol noktası: ölçüm ve kayıt tamamlandı; teslim `develop`a PR ile.
+- Son doğrulama: 2026-11-04 `operating_point.py` `ika-dev-ai` içinde; `validate_repository.py`.
+- Sonraki adım: PR merge; ardından I5 ikinci dilim `dataset_v0.2`.
+- Çakışma kontrolü: 2026-11-04; dosyalar Hat I'e ait, başka aktif görev yok.
 
-Önceki görevler: `AI-DETNODE-001` (I4) PR #14 `329fd6a`. `AI-ONNX-001` (I3) PR #12 `3160473`. `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
+Önceki görevler: `AI-SIMLIVE-001` (I5 ilk dilim) PR #15 `92dfec5`. `AI-DETNODE-001` (I4) PR #14 `329fd6a`. `AI-ONNX-001` (I3) PR #12 `3160473`. `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
 
 ## Hat B — Baran Azabağaoğlu (zemin anomalisi)
 
