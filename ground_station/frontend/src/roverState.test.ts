@@ -70,3 +70,20 @@ describe("applyEvent", () => {
     expect(v.trail[0].x).toBe(10);
   });
 });
+
+describe("mission path", () => {
+  function poseWithMission(x: number, y: number, missionId: string | null): WsEvent {
+    const event = localPose(x, y) as Extract<WsEvent, { type: "rover_message" }>;
+    (event.message.data as Record<string, unknown>).mission_id = missionId;
+    return event;
+  }
+
+  it("collects poses of one mission and starts over for a new mission", () => {
+    let v = applyEvent(start, poseWithMission(0, 0, "s1"), NOW);
+    v = applyEvent(v, poseWithMission(1, 0, "s1"), NOW);
+    v = applyEvent(v, poseWithMission(1, 0, null), NOW); // mission over: path is kept
+    expect(v.path).toEqual({ missionId: "s1", points: [{ x: 0, y: 0 }, { x: 1, y: 0 }] });
+    v = applyEvent(v, poseWithMission(5, 5, "s2"), NOW);
+    expect(v.path).toEqual({ missionId: "s2", points: [{ x: 5, y: 5 }] });
+  });
+});

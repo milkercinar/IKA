@@ -101,3 +101,27 @@ def test_websocket_gets_snapshot_then_live_message(client, transport):
         event = ws.receive_json()
         assert event["type"] == "rover_message"
         assert event["topic"] == "telemetry_status"
+
+
+SQUARE = [{"x_m": 0, "y_m": 0}, {"x_m": 6, "y_m": 0}, {"x_m": 6, "y_m": 4}, {"x_m": 0, "y_m": 4}]
+
+
+def test_survey_publishes_valid_survey_area_command(client, transport, contract):
+    r = client.post("/api/missions/survey", json={"boundary": SQUARE})
+    assert r.status_code == 202
+    path, msg, qos = transport.published[0]
+    assert path == "rover/ika-dev-test/command/survey_area"
+    assert qos == 1
+    assert contract.errors(contract["command_survey_area"], msg) == []
+    assert msg["data"]["boundary"] == SQUARE
+    assert msg["data"]["policy_version"] == "survey-policy-v0.1"
+    mission = client.get("/api/missions").json()[0]
+    assert mission["mission_id"] == r.json()["mission_id"]
+    assert mission["command"] == "command_survey_area"
+
+
+def test_survey_with_two_corners_is_422(client, transport):
+    r = client.post("/api/missions/survey", json={"boundary": SQUARE[:2]})
+    assert r.status_code == 422
+    assert r.json()["detail"]["error"] == "SCHEMA_INVALID"
+    assert transport.published == []
