@@ -17,7 +17,7 @@ Implement only against the canonical Interface v1 and Architecture Freeze v0.1. 
 - Model: RF-DETR-Nano COCO, ONNX FP32 via onnxruntime (CPU provider in the laptop image). Pre/post-processing lives in `rover_perception/rfdetr_onnx.py`, shared with `ai/eval/eval_rfdetr_onnx.py`; equivalence with PyTorch is recorded in `ai/experiments/EXP_AI_004`.
 - The ONNX file is not in Git. `model_path` defaults to `$IKA_DATA_ROOT/experiments/EXP_AI_004/onnx/rfdetr-nano.onnx`; start-up fails if its sha256 differs from `expected_model_sha256` in `config/detection_node.yaml`.
 - Version metadata for the Gateway: read-only parameters `model_version`, `dataset_version`, `model_sha256` on `/perception_detector` (no new topic or custom message).
-- Only `person`, `car`, `truck`, `backpack` are published, with score ≥ `score_threshold` (0.5, an initial software default, not a measured operating point). The node never publishes MQTT and never commands the vehicle.
+- Only `person`, `car`, `truck`, `backpack` are published, with score ≥ `score_threshold` (0.5). On `dataset_v0.1` test this gives micro precision 0.93 / recall 0.59 ([EXP_AI_006](../../../ai/experiments/EXP_AI_006/README.md)); that is an internet-photo operating point, not a field one. The node never publishes MQTT and never commands the vehicle.
 
 ```bash
 # inside ika-dev-ai, after colcon build of rover_perception

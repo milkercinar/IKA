@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-04 - AI-OPPOINT-001 eşik değerinde precision/recall (`EXP_AI_006`)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-OPPOINT-001`, branch `feature/ai-operating-point`
+- Yapılanlar: `ai/eval/operating_point.py` (kayıtlı COCO tespitlerinden sabit eşiklerde sınıf bazında P/R/F1; model çalıştırmaz). EXP_AI_004 ONNX tespitleriyle 0.30–0.70.
+- Doğrulama (actually run): eşik 0.5 micro P 0.929 / R 0.593 / F1 0.724; F1 en yüksek 0.35 (0.757). İlk koşuda sınıf kimliği hatası (COCO id yerine dataset id) truck/backpack'i 0 gösterdi; düzeltildi, girdi sha256'ları kayıtlı.
+- Çalıştırılmayan: sim/saha görüntüsünde eşik seçimi (dataset_v0.2).
+- Sonuç: DONE; varsayılan 0.5 korundu ve belgelendi.
+- Sonraki adım: I5 ikinci dilim `dataset_v0.2`.
+- Handoff: None.
+
 ## 2026-11-04 - AI-SIMLIVE-001 Gazebo canlı test ve en yeni kare politikası (MVP I5 ilk dilim)
 
 - İnsan sorumlu: Mustafa İlker Çınar
