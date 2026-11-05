@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 23:00 +03 — AI-DATASET-002 — `dataset_v0.2` Gazebo render ve `EXP_AI_007` (MVP I5 ikinci dilim)
+
+- Kayıt durumu: COMPLETED (I5 DONE; `develop` teslimi PR ile, #16'dan sonra)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "haydı başla" dedi ve iki tasarım kararını AskUserQuestion ile verdi: aynı 4 sınıf; train/val/test ~1500 kare. Tasarım, kod, render, ölçüm ve kayıtlar Mustafa İlker Çınar. İlker ayrıca Baran'ın AI'sının "PR #11 merge'e hazır" mesajının kontrolünü istedi (sonuç aşağıda).
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: I5 ikinci kabul kriteri: sentetik/sim görüntü `dataset_v0.2`, sim-to-real sınırı; mevcut modelin bu veride ölçümü ve saha benzeri eşik. Fine-tune yok (karar İlker'de).
+- Başlangıç durumu: Branch `feature/ai-i5-dataset-v0.2`, PR #16 head `d659a27` üzerine (PR #16 CI'ı GitHub Actions arızası nedeniyle kuyrukta).
+- Ayrıntılı yapılanlar: (1) Fizibilite: `ika-dev-sim`'de Fortress `boundingbox_camera` + Label sistemi ve Fuel erişimi doğrulandı; spike sahnesinde Gazebo kutuları piksel düzeyinde doğru, mevcut model render edilmiş insanı 0.89 ile buldu. (2) Fuel lisans taraması: CC0/CC-BY-4.0 modeller, sürüm sabitli; animasyonlu aktör modelleri (Male visitor, MaleVisitorPhone) dışarıda. (3) `build_sim_dataset.py`: kanonik `ika_survey_field.sdf` değiştirilmeden kopyalanır (yalnız güneş yönü chunk başına), kamera optiği `sensor_models.yaml` + sim montaj 0.52 m, nesneler ağaç/çalı/engel dışına, test havuzu görülmemiş modeller, Gazebo 2D görünür kutular, sahne başına tohum; `assemble` v0.1 validator formatında. (4) Önizleme: 19 model kontrol; Hatchback red/blue Hatchback ile aynı render (renk uygulanmıyor) -> test havuzuna sızıntı olacağı için çıkarıldı. (5) İlk render 0 truck kutusu üretti (araçlar açıklığa sığmadı, sessizce atlanıyordu): örnekleme simülasyonuyla ayar; kamera açıklık merkezine ±100°, araçlarda küçük kayalar yok sayılır, sınıf ağırlıkları 0.35/0.25/0.3/0.1; yerleşemeyen nesneler `unplaced` olarak kaydediliyor; ilk render `raw_discarded_render1` olarak kenara alındı (silinmedi). Bir `set_pose_vector` zaman aşımı (1/1500) için 3 deneme eklendi. (6) EXP_AI_007: val/test AP, eşik val'de seçildi. (7) Baran'ın PR #11 iddiası kontrol edildi: #13 merge ve yerel doğrulama doğru; "merge'e hazır" yanlış (CONFLICTING, `background_mineralized_pocket` kararı yazılmamış, PR şablonu boş); İlker'e Baran için mesaj verildi.
+- Değiştirilen/oluşturulan dosyalar: `ai/datasets/tools/build_sim_dataset.py`, `ai/datasets/dataset_v0.2/{README.md,build_config.yaml,metadata/{classes.yaml,licenses.md,provenance.csv,stats.yaml,checksums.sha256},splits/{train,val,test}.txt}`, `ai/experiments/EXP_AI_007/{README.md,metrics_rfdetr-nano-onnx-cpu_{val,test}.json,metrics_operating_point_{val,test}.json}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/datasets/dataset_v0.2/` (154 MB görüntü, sahne kayıtları, preview), `~/ika_data/fuel_cache/`, `~/ika_data/experiments/EXP_AI_007/`.
+- Kararlar ve contract etkisi: Sınıflar/id'ler v0.1 ile aynı (Gateway/Yer İstasyonu etkilenmez); `score_threshold` 0.5 kaldı (val F1 0.753 vs en iyi 0.754 @0.35). Contract etkisi yok. Kanonik dünya değiştirilmedi; sha256 `stats.yaml`'da.
+- Doğrulama: `validate_dataset.py ai/datasets/dataset_v0.2 --with-data --check-images` geçti (train 1000 / val 200 / test 300, 1503 checksum); v0.1 validator da geçti. Kutular: train 952/635/397/260, val 211/108/91/40, test 277/170/149/61 (person/car/truck/backpack). EXP_AI_007: val AP 0.492, test AP 0.608 (v0.1 test 0.404); 0.5'te test micro P 0.980 / R 0.683; backpack recall val 0.05, test 0.18; SUV sık sık truck. `validate_person_history.py`, `validate_repository.py` geçti.
+- Çalıştırılmayanlar: v0.2 ile fine-tune, mesafe bazlı recall, canlı node ile v0.2 sahneleri, gerçek kamera, Jetson.
+- Git teslimi: Branch `feature/ai-i5-dataset-v0.2` (#16 üzerine); `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: None. (Baran'a PR #11 mesajını İlker iletecek.)
+- Açık riskler ve TBD: Az model (araçlarda 2+1/2+2) -> sınıf sonuçları modele bağlı; görüntüler GPU/sürücüye göre bit-identik değil; sim-to-real sınırı README'de. Backpack zero-shot neredeyse görülmüyor.
+- Sonraki adım: I6 RGB–LiDAR renklendirme (W04); İlker onayıyla v0.2 (+v0.1) train ile fine-tune (EXP_AI_008).
+
 ## 2026-11-04 22:20 +03 — AI-OPPOINT-001 — Eşik değerinde precision/recall (`EXP_AI_006`)
 
 - Kayıt durumu: COMPLETED (`develop` teslimi PR ile)

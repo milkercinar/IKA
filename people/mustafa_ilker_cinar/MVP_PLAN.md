@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I5
+Current MVP: I6
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -42,8 +42,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I2 | Offline pretrained baseline + ilk fine-tune | DONE | I1 | `EXP_AI_001` test split metrikleri (precision/recall/mAP), model lisansı kayıtlı |
 | I3 | ONNX export ve masaüstü ölçümü | DONE | I2 | PyTorch-ONNX çıktı eşleşmesi; laptop FPS/latency (`EXP_AI_004`), Jetson iddiası yok |
 | I4 | `/perception/detections` ROS 2 node | DONE | I3 | Replay görüntüsünden contract'a uygun `Detection2DArray`; QoS/frame testleri |
-| I5 | Gazebo kamera canlı testi + `dataset_v0.2` | IN_PROGRESS | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
-| I6 | Minimum ön kamera RGB–LiDAR renklendirme | TODO | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
+| I5 | Gazebo kamera canlı testi + `dataset_v0.2` | DONE | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
+| I6 | Minimum ön kamera RGB–LiDAR renklendirme | NEXT | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
 | C2 | Zeynep'e görsel sınıf listesi handoff | TODO | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
@@ -114,18 +114,18 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I5 — Gazebo kamera canlı testi + `dataset_v0.2`
 
-- Durum: IN_PROGRESS
-- İlerleme: canlı test dilimi DONE 2026-11-04 (`EXP_AI_005`); `dataset_v0.2` kaldı.
+- Durum: DONE
+- İlerleme: canlı test dilimi DONE 2026-11-04 (`EXP_AI_005`); `dataset_v0.2` DONE 2026-11-04 (`EXP_AI_007`).
 - Bağımlılık: I4. Oğuzhan'ın R3 MVP'si DONE (2026-10-28): sim kamera `/sensors/camera/front/image_raw` 1280x720 @ 15 Hz, simulation-only değerler (`config/simulation/sensor_models.yaml`).
 - Not: I4'te CPU ORT ile çıkış ~8.6 Hz (< 15 Hz kamera); eski karelerin kuyrukta beklemesi Gazebo testinde ele alınmalı (ör. bayat kare atlama).
 - Kabul kriterleri:
   - [x] Gazebo kamera görüntüsü node'a ulaşıyor ve tespitler topic'te. (2026-11-04 `EXP_AI_005`: contract tip/frame/QoS, sim saati; en yeni kare politikası ile görüntü yaşı ~137 ms (replay); kanonik sahnede hedef sınıf olmadığından 0 tespit.)
-  - [ ] Sentetik inert işaret görüntüleri `dataset_v0.2` olarak versiyonlu; sim-to-real sınırı belgelenmiş.
-- Son oturum: 2026-11-04 `AI-SIMLIVE-001` (AI_WORKLOG).
+  - [x] Sentetik inert işaret görüntüleri `dataset_v0.2` olarak versiyonlu; sim-to-real sınırı belgelenmiş. (2026-11-04: Gazebo render, aynı 4 sınıf, train 1000 / val 200 / test 300, test yalnız eğitimde görülmeyen modellerle; kutular Gazebo `boundingbox_camera`; sim-to-real sınırı `dataset_v0.2/README.md`. `EXP_AI_007`: zero-shot test AP 0.608; backpack recall 0.05–0.18; eşik val'de seçildi, 0.5 kaldı.)
+- Son oturum: 2026-11-04 `AI-DATASET-002` (AI_WORKLOG).
 
 ### I6 — Minimum ön kamera RGB–LiDAR renklendirme
 
-- Durum: TODO
+- Durum: NEXT
 - Bağımlılık: I4, I5; Oğuzhan'ın sim LiDAR'ı (R3) ve harita/TF ürünleri (R6). Oğuzhan ile birlikte yürür (`AI_ARCHITECTURE.md` teslim sırası 3, [RGB_LIDAR_FUSION_ADVANCED.md](../../docs/15_research/RGB_LIDAR_FUSION_ADVANCED.md)).
 - Kapsam: `/sensors/camera/front/image_raw` + `camera_info` + `/sensors/lidar/points` + TF -> `/perception/lidar/colorized_points` (`sensor_msgs/msg/PointCloud2`, frame `map`, `sensor_stream`). Görüş alanı dışındaki/örtülen noktalar renksiz kalabilir. Simülasyon TF'i fiziksel kalibrasyon sayılmaz; gerçek intrinsics/extrinsics TBD.
 - Kabul kriterleri:

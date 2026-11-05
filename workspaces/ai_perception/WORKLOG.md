@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-04 - AI-DATASET-002 `dataset_v0.2` (Gazebo render) ve `EXP_AI_007` (MVP I5 ikinci dilim)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-DATASET-002`, branch `feature/ai-i5-dataset-v0.2`
+- Yapılanlar: Kararlar İlker'de (aynı 4 sınıf; train/val/test ~1500). `build_sim_dataset.py` (render/assemble): kanonik dünya değiştirilmeden, RGB + `boundingbox_camera` rig, sürümü sabit CC0/CC-BY Fuel modelleri, sahne başına tohumlu yerleşim, test havuzu görülmemiş modeller. Önizleme ile 19 model kontrol edildi; Hatchback red/blue Hatchback ile aynı render olduğu için çıkarıldı (sızıntı). İlk render 0 truck üretti (yerleşim kısıtı); ayarlar düzeltildi, ilk render atıldı, `unplaced` kayda eklendi; servis zaman aşımı için tekrar eklendi.
+- Doğrulama (actually run): `validate_dataset.py dataset_v0.2 --with-data --check-images` (1503 checksum); EXP_AI_007: val AP 0.492, test AP 0.608; val'de seçilen eşik 0.5 (F1 0.753 vs en iyi 0.754).
+- Çalıştırılmayan: fine-tune, mesafe bazlı analiz, gerçek görüntü.
+- Sonuç: I5 DONE.
+- Sonraki adım: I6; v0.2 fine-tune İlker onayıyla.
+- Handoff: None.
+
 ## 2026-11-04 - AI-OPPOINT-001 eşik değerinde precision/recall (`EXP_AI_006`)
 
 - İnsan sorumlu: Mustafa İlker Çınar
