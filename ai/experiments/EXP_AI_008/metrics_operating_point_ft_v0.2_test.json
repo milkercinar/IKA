@@ -1,0 +1,62 @@
+{
+  "experiment": "EXP_AI_008",
+  "created_utc": "2026-11-07T07:26:18+00:00",
+  "matching": {
+    "iou": 0.5,
+    "rule": "greedy per image/class by score; crowd-only overlaps ignored"
+  },
+  "inputs": {
+    "gt": "/data/ika/datasets/dataset_v0.2/annotated/test.json",
+    "gt_sha256": "6452c9b4b481a675b568623f0a924076bd09db0c34e4f22ddceabdbf2295dc15",
+    "detections": "/data/ika/experiments/EXP_AI_008_ft_dataset_v0.2/rfdetr-nano/detections_test.json",
+    "detections_sha256": "e08b37b8534fc5f84992d6e5b1eba0626122995230900914f277c1988ced32a9"
+  },
+  "images": 300,
+  "rows": [
+    {
+      "score_threshold": 0.5,
+      "micro": {
+        "tp": 525,
+        "fp": 81,
+        "fn": 132,
+        "precision": 0.8663,
+        "recall": 0.7991,
+        "f1": 0.8314
+      },
+      "per_class": {
+        "person": {
+          "tp": 234,
+          "fp": 11,
+          "fn": 43,
+          "precision": 0.9551,
+          "recall": 0.8448,
+          "f1": 0.8966
+        },
+        "car": {
+          "tp": 135,
+          "fp": 21,
+          "fn": 35,
+          "precision": 0.8654,
+          "recall": 0.7941,
+          "f1": 0.8282
+        },
+        "truck": {
+          "tp": 101,
+          "fp": 49,
+          "fn": 48,
+          "precision": 0.6733,
+          "recall": 0.6779,
+          "f1": 0.6756
+        },
+        "backpack": {
+          "tp": 55,
+          "fp": 0,
+          "fn": 6,
+          "precision": 1.0,
+          "recall": 0.9016,
+          "f1": 0.9483
+        }
+      }
+    }
+  ]
+}

@@ -6,20 +6,20 @@
 
 Status: ACTIVE
 
-- Son güncelleme: 2026-11-04
+- Son güncelleme: 2026-11-07
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-DATASET-002 (MVP I5 ikinci dilim: `dataset_v0.2` + `EXP_AI_007`)
-- Branch: `feature/ai-i5-dataset-v0.2` (PR #16 `feature/ai-operating-point` üzerine kurulu)
-- Amaç: Gazebo'da rover ön kamera bakışından render edilen, Gazebo kutularıyla etiketli `dataset_v0.2` (aynı 4 sınıf; test yalnız görülmemiş modeller) ve mevcut modelin bu veride ölçümü.
-- Ortak bileşen: None. Kanonik dünya (`rover_simulation`) yalnız okunur, değiştirilmez.
-- Planlanan dosyalar: `ai/datasets/dataset_v0.2/`, `ai/datasets/tools/build_sim_dataset.py`, `ai/experiments/EXP_AI_007/`, AI workspace kayıtları (Hat I), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
-- Mevcut kontrol noktası: dataset üretildi ve doğrulandı; EXP_AI_007 tamamlandı; teslim `develop`a PR ile (#16'dan sonra).
-- Son doğrulama: 2026-11-04 `validate_dataset.py dataset_v0.2 --with-data --check-images` (1503 checksum); EXP_AI_007 val/test.
-- Sonraki adım: PR merge; ardından I6 RGB–LiDAR renklendirme (Oğuzhan ile) ve İlker onayıyla v0.2 fine-tune kararı.
-- Çakışma kontrolü: 2026-11-04; yeni dosyalar Hat I'e ait; Baran PR #11 yalnız `ground_anomaly_*`.
+- Görev kimliği: AI-FINETUNE-002 (MVP I8: `dataset_v0.2` ile fine-tune, `EXP_AI_008`)
+- Branch: `feature/ai-i8-finetune-v0.2`
+- Amaç: önceden sabitlenmiş kriterlerle RF-DETR-N fine-tune (v0.2 train + v0.1 alt küme) ve mevcut görsel model kararı.
+- Ortak bileşen: None (`ai/train`, `ai/datasets/tools`, `ai/experiments`).
+- Planlanan dosyalar: `ai/datasets/tools/export_rfdetr_mix.py`, `ai/train/train_rfdetr.py` (`--layout`), `ai/experiments/EXP_AI_008/`, AI workspace kayıtları (Hat I), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Mevcut kontrol noktası: I8 DONE; teslim `develop`a PR ile.
+- Son doğrulama: 2026-11-07 eğitim (temiz `a9bc0b8`), ft/zs değerlendirme v0.2 ve v0.1 test; repository validator'ları.
+- Sonraki adım: PR merge; I6 RGB–LiDAR renklendirme (Current MVP); fine-tune dağıtımı İlker onayıyla ayrı görev.
+- Çakışma kontrolü: 2026-11-07; dosyalar Hat I'e ait.
 
-Önceki görevler: `AI-OPPOINT-001` PR #16 (açık). `AI-SIMLIVE-001` (I5 ilk dilim) PR #15 `92dfec5`. `AI-DETNODE-001` (I4) PR #14 `329fd6a`. `AI-ONNX-001` (I3) PR #12 `3160473`. `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
+Önceki görevler: `AI-DATASET-002` (I5) PR #17 `e37a442`. `AI-OPPOINT-001` PR #16 `b956634`. `AI-SIMLIVE-001` PR #15 `92dfec5`. `AI-DETNODE-001` (I4) PR #14 `329fd6a`. `AI-ONNX-001` (I3) PR #12 `3160473`. `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
 
 ## Hat B — Baran Azabağaoğlu (zemin anomalisi)
 

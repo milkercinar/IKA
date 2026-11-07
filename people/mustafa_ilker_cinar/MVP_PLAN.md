@@ -21,6 +21,8 @@ Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfil
 
 - 2026-11-04 16:39 +03 — İlker onayıyla (2026-10-25 `develop` teslim sırasına uyum): yeni I6 minimum ön kamera RGB–LiDAR renklendirme eklendi; Jetson MVP'si I6'dan I7'ye taşındı ve kapısı "raporlanan Orin NX'in doğrulanması" olarak güncellendi; I5 bağımlılığındaki Oğuzhan R3 tamamlandı olarak işaretlendi; C1 DONE (Baran B1'i `AI-GROUND-001` olarak kendi adına açtı); I3 satırındaki `EXP_AI_002` yazım hatası `EXP_AI_004` olarak düzeltildi.
 
+- 2026-11-05 — İlker onayıyla ("senin dediğin sırada devam edelim", EXP_AI_007 sonrası öneri): yeni I8 `dataset_v0.2` ile fine-tune (`EXP_AI_008`) I6'dan önce çalışır; eğitim GPU'da arka planda sürerken I6 için yalnız okuma/araştırma yapılır, I8 kapanınca I6 IN_PROGRESS olur. Kabul kriterleri eğitimden önce `EXP_AI_008` içinde sabitlendi.
+
 ## AI Oturum Kuralları
 
 1. Oturum başında `python3 scripts/show_person_history.py ilker` çalıştır; `Current MVP` ve son günlük kaydını İlker'e bir cümleyle özetle.
@@ -43,6 +45,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I3 | ONNX export ve masaüstü ölçümü | DONE | I2 | PyTorch-ONNX çıktı eşleşmesi; laptop FPS/latency (`EXP_AI_004`), Jetson iddiası yok |
 | I4 | `/perception/detections` ROS 2 node | DONE | I3 | Replay görüntüsünden contract'a uygun `Detection2DArray`; QoS/frame testleri |
 | I5 | Gazebo kamera canlı testi + `dataset_v0.2` | DONE | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
+| I8 | `dataset_v0.2` ile fine-tune (backpack, SUV/truck) | DONE | I5 | `EXP_AI_008`: önceden sabitlenmiş kriterler (v0.2 test AP +0.03, backpack AP +0.10, v0.1 test AP en çok −0.02) |
 | I6 | Minimum ön kamera RGB–LiDAR renklendirme | NEXT | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -123,9 +126,20 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [x] Sentetik inert işaret görüntüleri `dataset_v0.2` olarak versiyonlu; sim-to-real sınırı belgelenmiş. (2026-11-04: Gazebo render, aynı 4 sınıf, train 1000 / val 200 / test 300, test yalnız eğitimde görülmeyen modellerle; kutular Gazebo `boundingbox_camera`; sim-to-real sınırı `dataset_v0.2/README.md`. `EXP_AI_007`: zero-shot test AP 0.608; backpack recall 0.05–0.18; eşik val'de seçildi, 0.5 kaldı.)
 - Son oturum: 2026-11-04 `AI-DATASET-002` (AI_WORKLOG).
 
+### I8 — `dataset_v0.2` ile fine-tune
+
+- Durum: DONE
+- Bağımlılık: I5 (`dataset_v0.2`, `EXP_AI_007`).
+- Kapsam: RF-DETR-N, v0.2 train + v0.1 train alt kümesi; seçim karışık val; değerlendirme v0.2 test (görülmemiş modeller) ve v0.1 test. Node değişikliği yok (geçerse ayrı görev: ONNX + eşdeğerlik + sınıf eşleme).
+- Kabul kriterleri:
+  - [x] `EXP_AI_008` önceden sabitlenmiş üç kriter raporlandı (2026-11-07: üçü de geçti; v0.2 test AP +0.074, backpack AP +0.321, v0.1 test AP −0.014).
+  - [x] Mevcut görsel model kararı kayıtla güncellendi: fine-tune checkpoint (`1b21e3a6…`) aday; node değişene kadar zero-shot ONNX çalışmaya devam eder (dağıtım ayrı görev, İlker onayına bağlı).
+- Son oturum: 2026-11-07 `AI-FINETUNE-002` (AI_WORKLOG).
+
 ### I6 — Minimum ön kamera RGB–LiDAR renklendirme
 
 - Durum: NEXT
+- Karar (İlker, 2026-11-07): çıktıda yalnız renklendirilebilen noktalar, alanlar `x,y,z,rgb` (PCL paketli float rgb); geçerli kare/TF/kalibrasyon yoksa o tarama yayınlanmaz ve sayılır. Zeynep/Oğuzhan'a HANDOFF I6 başında.
 - Bağımlılık: I4, I5; Oğuzhan'ın sim LiDAR'ı (R3) ve harita/TF ürünleri (R6). Oğuzhan ile birlikte yürür (`AI_ARCHITECTURE.md` teslim sırası 3, [RGB_LIDAR_FUSION_ADVANCED.md](../../docs/15_research/RGB_LIDAR_FUSION_ADVANCED.md)).
 - Kapsam: `/sensors/camera/front/image_raw` + `camera_info` + `/sensors/lidar/points` + TF -> `/perception/lidar/colorized_points` (`sensor_msgs/msg/PointCloud2`, frame `map`, `sensor_stream`). Görüş alanı dışındaki/örtülen noktalar renksiz kalabilir. Simülasyon TF'i fiziksel kalibrasyon sayılmaz; gerçek intrinsics/extrinsics TBD.
 - Kabul kriterleri:

@@ -43,6 +43,8 @@ def main() -> None:
     parser.add_argument("--num-workers", type=int, default=2)
     parser.add_argument("--seed", type=int, default=20261021)
     parser.add_argument("--data-root", default=os.environ.get("IKA_DATA_ROOT", "~/ika_data"))
+    parser.add_argument("--layout", type=Path, help="prebuilt RF-DETR layout (e.g. export_rfdetr_mix.py output) "
+                        "instead of the dataset's processed/rfdetr_coco")
     args = parser.parse_args()
 
     import rfdetr
@@ -50,7 +52,7 @@ def main() -> None:
     repo = Path(__file__).resolve().parents[2]
     root = Path(args.data_root).expanduser()
     config = yaml.safe_load((args.dataset / "build_config.yaml").read_text(encoding="utf-8"))
-    layout = root / config["output"]["dataset_dir"] / "processed" / "rfdetr_coco"
+    layout = args.layout or root / config["output"]["dataset_dir"] / "processed" / "rfdetr_coco"
     if not (layout / "train" / "_annotations.coco.json").is_file():
         raise SystemExit(f"missing {layout}; run ai/datasets/tools/export_rfdetr_layout.py first")
     output_dir = root / "experiments" / args.experiment / args.run
@@ -65,6 +67,7 @@ def main() -> None:
         "experiment": args.experiment, "run": args.run,
         "started_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "dataset_version": config["dataset_version"], "variant": args.variant, "train_kwargs": train_kwargs,
+        "layout_manifest": json.loads((layout / "mix_manifest.json").read_text()) if (layout / "mix_manifest.json").is_file() else None,
         "versions": {"python": sys.version.split()[0], "torch": torch.__version__,
                      "rfdetr": getattr(rfdetr, "__version__", "1.11.2")},
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,

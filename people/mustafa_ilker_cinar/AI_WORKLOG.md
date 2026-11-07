@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 10:30 +03 — AI-FINETUNE-002 — `dataset_v0.2` ile fine-tune (`EXP_AI_008`, MVP I8)
+
+- Kayıt durumu: COMPLETED (I8 DONE; `develop` teslimi PR ile)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker 2026-11-05'te "senin dediğin sırada devam edelim" ile önerilen sırayı (fine-tune + I6) onayladı, 2026-11-07'de "devam edelim kaldığımız yerden" dedi ve I6 çıktı kararını AskUserQuestion ile verdi ("Yalnız renkli noktalar"). Kriter tasarımı, kod, eğitim, değerlendirme ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: EXP_AI_007'de görülen backpack/SUV açığı için `dataset_v0.2` ile fine-tune; fotoğraf alanında unutmayı önlemek için v0.1 alt kümesi. Node değişikliği kapsam dışı.
+- Başlangıç durumu: `origin/develop` `e37a442` (#16 `b956634`, #17 `e37a442` merge; I5 DONE).
+- Ayrıntılı yapılanlar: (1) Plan revizyonu: I8 eklendi, I6'dan önce (tek IN_PROGRESS kuralı nedeniyle); İlker onayı plan revizyon satırında. (2) Kabul kriterleri ve eğitim girdisi eğitimden önce `EXP_AI_008/README.md` + `mix.yaml` olarak commit ve push edildi (`a9bc0b8`, 2026-11-05 18:21) — EXP_AI_004'teki "kriter sonradan yazıldı" hatası tekrarlanmadı. (3) `export_rfdetr_mix.py`: dataset'lerin split'lerinden tohumlu alt kümelerle RF-DETR düzeni, id yeniden numaralama, kategori uyum kontrolü, `mix_manifest.json`. `train_rfdetr.py --layout`. (4) 2026-11-05 başlatma oturum kapanınca checkpoint üretmeden kesildi; 2026-11-07'de aynı komutla yeniden başlatıldı (27 dk, 2697 MB). (5) Aynı `exp_ai_003` ortamında fine-tune ve zero-shot kontrol, v0.2 test ve v0.1 test; 0.5 eşiğinde P/R. (6) Karar: fine-tune aday; dağıtım ayrı görev.
+- Değiştirilen/oluşturulan dosyalar: `ai/datasets/tools/export_rfdetr_mix.py`, `ai/train/train_rfdetr.py`, `ai/experiments/EXP_AI_008/{README.md,mix.yaml,mix_manifest.json,run_config.json,val_curve.json,metrics_rfdetr-nano-{ft,zs}_v0.{1,2}_test.json,metrics_operating_point_{ft,zs}_v0.{1,2}_test.json}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/experiments/EXP_AI_008/` (checkpoint `1b21e3a6…`, mix düzeni, log), `~/ika_data/experiments/EXP_AI_008_{ft,zs}_dataset_v0.{1,2}/`.
+- Kararlar ve contract etkisi: Fine-tune checkpoint mevcut görsel model adayı; node ve `model_version` değişmedi. I6 çıktı kararı (yalnız renkli noktalar, `x,y,z,rgb`) plana yazıldı; contract'ta alan tanımı yoktu, HANDOFF I6 başında. Contract değişmedi.
+- Doğrulama: Val eğrisi epoch 5 en iyi (0.612). Kriterler: v0.2 test AP 0.6071→0.6808 (+0.074, gerekli +0.03), backpack AP 0.3916→0.7123 (+0.321, gerekli +0.10), v0.1 test AP 0.4044→0.3908 (−0.014, sınır −0.02). 0.5 eşiği v0.2: backpack R 0.18→0.90, person R 0.78→0.85, truck P 0.97→0.67, car P 0.97→0.87; v0.1 micro F1 0.724→0.717. Zero-shot kontrol önceki sonuçları tekrarladı. `validate_person_history.py`, `validate_repository.py` geçti.
+- Çalıştırılmayanlar: fine-tune ONNX export ve eşdeğerlik, node sınıf eşlemesi, val'de yeni eşik, ikinci seed/hiperparametre taraması, Jetson, gerçek görüntü.
+- Git teslimi: Branch `feature/ai-i8-finetune-v0.2` (`a9bc0b8` + sonuç commit'i); `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar. Önceki görevler entegre: `AI-OPPOINT-001` #16 `b956634`, `AI-DATASET-002` #17 `e37a442`.
+- Handoff ve bağımlılıklar: None.
+- Açık riskler ve TBD: Simde araç precision düşüşü (az model); v0.1'de −0.014 sınıra yakın; tek seed; skor kalibrasyonu değişti (eşik yeniden seçilmeli).
+- Sonraki adım: I6 RGB–LiDAR renklendirme; İlker onaylarsa fine-tune dağıtım görevi.
+
 ## 2026-11-04 23:00 +03 — AI-DATASET-002 — `dataset_v0.2` Gazebo render ve `EXP_AI_007` (MVP I5 ikinci dilim)
 
 - Kayıt durumu: COMPLETED (I5 DONE; `develop` teslimi PR ile, #16'dan sonra)
