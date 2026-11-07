@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-07 - AI-DEPLOY-001 fine-tune modelinin node'a dağıtımı (`EXP_AI_009`, MVP I9)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-DEPLOY-001`, branch `feature/ai-i9-finetune-deploy`
+- Yapılanlar: Kurallar önceden commit/push (`5b79947`). Fine-tune ONNX export (sha256 `3d5ab2c9…`, 5 logit); logit eşlemesi deneysel belirlendi (0..3 = person, car, truck, backpack). Model kartları `ai/models/`; node ve değerlendirici kartı okuyor; launch `model:=finetuned|zeroshot`. Gateway HANDOFF'una not.
+- Doğrulama (actually run): eşdeğerlik geçti (AP Δ 0.0005, 385/385); eşik val'de 0.40; `colcon test` 16/0/0 (6 koşuda 1 tekrarlanamayan hata); Gazebo canlı fine-tune 436/436 insan + sırt çantası, zero-shot 0/208 sırt çantası; Ctrl+C temiz.
+- Çalıştırılmayan: Jetson/TensorRT, fiziksel kamera, Gateway uçtan uca.
+- Sonuç: I9 DONE; varsayılan model fine-tune.
+- Sonraki adım: I6.
+- Handoff: Oğuzhan (Gateway sürüm meta verisi) notu güncellendi.
+
 ## 2026-11-07 - AI-FINETUNE-002 `dataset_v0.2` ile fine-tune (`EXP_AI_008`, MVP I8)
 
 - İnsan sorumlu: Mustafa İlker Çınar

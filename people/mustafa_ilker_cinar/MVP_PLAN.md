@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I9
+Current MVP: I6
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -47,7 +47,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I4 | `/perception/detections` ROS 2 node | DONE | I3 | Replay görüntüsünden contract'a uygun `Detection2DArray`; QoS/frame testleri |
 | I5 | Gazebo kamera canlı testi + `dataset_v0.2` | DONE | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
 | I8 | `dataset_v0.2` ile fine-tune (backpack, SUV/truck) | DONE | I5 | `EXP_AI_008`: önceden sabitlenmiş kriterler (v0.2 test AP +0.03, backpack AP +0.10, v0.1 test AP en çok −0.02) |
-| I9 | Fine-tune modelinin `/perception/detections` node'una dağıtımı | IN_PROGRESS | I8 | `EXP_AI_009`: ONNX eşdeğerlik, model kartı, val'de eşik, node testleri ve Gazebo canlı |
+| I9 | Fine-tune modelinin `/perception/detections` node'una dağıtımı | DONE | I8 | `EXP_AI_009`: ONNX eşdeğerlik, model kartı, val'de eşik, node testleri ve Gazebo canlı |
 | I6 | Minimum ön kamera RGB–LiDAR renklendirme | NEXT | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -140,13 +140,13 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I9 — Fine-tune modelinin node'a dağıtımı
 
-- Durum: IN_PROGRESS
+- Durum: DONE
 - Bağımlılık: I8 (`EXP_AI_008` adayı).
 - Kapsam: Fine-tune checkpoint'in ONNX'i, EXP_AI_004 tarzı eşdeğerlik, model kartı (`ai/models/*.yaml`: sha256, sürüm etiketleri, logit indeksi -> sınıf, eşik), node'un kartı okuması, val'de eşik. Contract değişmez; zero-shot kartı geri dönüş için kalır.
 - Kabul kriterleri:
-  - [ ] `EXP_AI_009` önceden sabitlenmiş eşdeğerlik ve eşik kuralları raporlandı.
-  - [ ] Node model kartıyla çalışıyor; `colcon test` ve ROS testi geçti; Gazebo canlı yayın doğrulandı.
-- Son oturum: —
+  - [x] `EXP_AI_009` önceden sabitlenmiş eşdeğerlik ve eşik kuralları raporlandı (2026-11-07: ONNX AP 0.6803 vs PyTorch 0.6808, 385/385 güvenli tespit eşleşti; eşik val'de 0.40).
+  - [x] Node model kartıyla çalışıyor; `colcon test` 16/0/0 ve ROS testi her iki kartla geçti; Gazebo canlı: fine-tune 436/436 karede insan + sırt çantası, zero-shot sırt çantasını hiç bulamadı.
+- Son oturum: 2026-11-07 `AI-DEPLOY-001` (AI_WORKLOG).
 
 ### I6 — Minimum ön kamera RGB–LiDAR renklendirme
 

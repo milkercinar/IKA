@@ -1,0 +1,18 @@
+{
+  "duration_s": 30.0,
+  "image_msgs": 239,
+  "detection_msgs": 208,
+  "detection_rate_hz_wall": 6.93,
+  "frame_id": "camera_front_optical_frame",
+  "frames_with_detections": 208,
+  "class_counts": {
+    "person": 208
+  },
+  "mean_score": {
+    "person": 0.897
+  },
+  "image_age_ms_sim_clock": {
+    "mean": 168.8,
+    "p95": 224.0
+  }
+}

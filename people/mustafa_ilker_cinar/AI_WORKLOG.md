@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 11:20 +03 — AI-DEPLOY-001 — Fine-tune modelinin `/perception/detections` node'una dağıtımı (`EXP_AI_009`, MVP I9)
+
+- Kayıt durumu: COMPLETED (I9 DONE; `develop` teslimi PR ile, #18'den sonra)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "18 de conflict var sonrasında da senin dediğin gibi devam edelim" ile I9 önerisini onayladı. Çakışma çözümü, tasarım, kod, ölçüm ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: (1) PR #18 çakışmasını çözmek; (2) EXP_AI_008 adayını contract değiştirmeden node'a almak, eski modele geri dönüş yolu korunarak.
+- Başlangıç durumu: `origin/develop` `90ec6a8` (Baran PR #11 merge edildi); branch PR #18 üzerine.
+- Ayrıntılı yapılanlar: (1) PR #18 çakışması: `workspaces/ai_perception/STATUS.md` (Baran'ın yapılandırılmış sürümü temel alındı, I8 eklendi, "PR #11 merge" maddesi çıkarıldı) — merge commit `0108b8f`. (2) Plan revizyonu I9 ve EXP_AI_009 kuralları ölçümden önce commit/push (`5b79947`). (3) Fine-tune checkpoint ONNX export (opset 17, `labels [1,300,5]`). (4) Logit indeksi eşlemesi iki hipotezle tüm v0.2 test üzerinde ölçüldü: 0-tabanlı AP 0.6803 (= PyTorch 0.6808), 1-tabanlı 0.0623. (5) `rover_perception/model_card.py` + `ai/models/` (zero-shot ve fine-tune kartları); `eval_rfdetr_onnx.py --model-card/--torch-weights`. (6) Node: `classes_file`, `expected_model_sha256`, `model_version_label`, `dataset_version_label` parametreleri yerine `model_card_file`; eşik varsayılanı karttan; launch `model:=finetuned|zeroshot`, `model_path:=`, `model_card:=`; CMake kartları kurar. (7) Testler: node ROS testi iki kartla parametrize; `test_model_card.py`. (8) Gazebo canlı: test-only insan ve sırt çantası `create` servisiyle eklendi (dünya dosyası değişmedi). (9) Gateway HANDOFF'una "değerler karttan, sabit kodlanmamalı" notu.
+- Değiştirilen/oluşturulan dosyalar: `ai/models/{rfdetr-nano-coco-zeroshot-onnx-fp32-v0.1,rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2}.yaml`, `ai/eval/eval_rfdetr_onnx.py`, `ros2_ws/src/rover_perception/{CMakeLists.txt,README.md,config/detection_node.yaml,launch/detections.launch.py,rover_perception/model_card.py,scripts/detection_node.py,test/test_detection_node.py,test/test_model_card.py}`, `ai/experiments/EXP_AI_009/{README.md,metrics_*.json}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,WORKLOG,HANDOFF}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/experiments/EXP_AI_009/` (ONNX 113 MB, tespitler, canlı örnekler).
+- Kararlar ve contract etkisi: Varsayılan görsel model fine-tune (`rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2`, `dataset_v0.2+dataset_v0.1`, eşik 0.40); zero-shot geri dönüş. Topic/tip/frame/QoS ve MQTT değişmedi; Gateway'in okuduğu parametre değerleri değişti (HANDOFF notu).
+- Doğrulama: Eşdeğerlik: v0.2 test AP ONNX 0.6803 / PyTorch 0.6808; 385/385 güvenli tespit eşleşti (min IoU 0.9999). Eşik: ortalama val F1 0.826 @0.40 vs 0.811 @0.5. Test @0.40: v0.2 micro 0.833/0.833/0.833, backpack R 0.918; v0.1 micro F1 0.742 (zero-shot @0.5: 0.724). `colcon test` 16/0/0; 6 koşunun birinde `test_detection_node` tek hata, tekrarlanamadı, mesaj alınamadı (şüphe: ilk açılışta 30 s alım süresi). Gazebo canlı 60 s fine-tune: 436 mesaj, 436 karede insan (0.949) + sırt çantası (0.924), başka sınıf yok, yaş 161 ms; zero-shot 30 s: 208 karede insan, sırt çantası 0; Ctrl+C temiz 326 ms. `validate_person_history.py`, `validate_repository.py` geçti.
+- Çalıştırılmayanlar: Jetson/TensorRT, fiziksel kamera, Gateway/MQTT uçtan uca, sürüş sırasında canlı test, ikinci seed.
+- Git teslimi: Branch `feature/ai-i9-finetune-deploy` (#18 üzerine; `5b79947` + sonuç commit'i); `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — Gateway sürüm meta verisi HANDOFF'u güncellendi (değerler değişti).
+- Açık riskler ve TBD: tekrarlanamayan test hatası; canlı sahne tek düzen; eşik seçiminde küçük iyimser yanlılık (val'de eğitim havuzu modelleri).
+- Sonraki adım: I6 RGB–LiDAR renklendirme (W04).
+
 ## 2026-11-07 10:30 +03 — AI-FINETUNE-002 — `dataset_v0.2` ile fine-tune (`EXP_AI_008`, MVP I8)
 
 - Kayıt durumu: COMPLETED (I8 DONE; `develop` teslimi PR ile)
