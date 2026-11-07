@@ -1,4 +1,4 @@
-# Ground Station frontend (GS-FRONTEND-001, v0.2)
+# Ground Station frontend (GS-FRONTEND-001, v0.3 survey UI: GS-SURVEY-UI-001)
 
 Zeynep's operator UI. It talks to the FastAPI backend (`ground_station/backend/`) through its agreed HTTP/WebSocket interface, never directly to ROS/DDS, MQTT or the Fake Rover process. Provider mode (`runtime_mode`) is displayed but does not select separate schemas or UI business paths.
 
@@ -19,13 +19,21 @@ Behaviour rules:
 - The sent target is drawn only while its mission is active (`isMissionActive`).
 - The trail skips points closer than 5 cm to the last one (`TRAIL_MIN_STEP_M`), so a standing rover does not push the old path out of the 300-point limit.
 
+## v0.3 scope: area survey and position source (GS-SURVEY-UI-001)
+
+- Map mode tabs: "Hedef" (click picks a navigate target) and "Alan tarama" (each click adds a polygon corner). "Taramayı başlat" sends the polygon to `POST /api/missions/survey`, which publishes `command/survey_area`. Before sending, the screen blocks fewer than 3 corners, crossing edges and areas under 1 m²; the rover still checks the polygon itself (`INVALID_SURVEY_POLYGON`, `SURVEY_AREA_OUT_OF_FAKE_LIMITS`).
+- Survey layers (`src/survey.ts`), drawn only for the mission in the latest `mission/survey_status`: sent area boundary; passed-over strip (poses whose `mission_id` is the sent survey, drawn 2 m wide: an estimate, the contract has no scanned-area geometry); planned route (`navigation/survey_route`, newest `route_revision`); suspicious points (`perception/ground_anomalies`) with their `position_uncertainty_m` circle.
+- Uncertain state: a point is drawn as "belirsiz" (dashed amber, "?") until it has at least 3 observations and confidence >= 0.7 (`SURE_MIN_OBSERVATIONS`, `SURE_MIN_CONFIDENCE`). These thresholds only change the drawing; they are not a safety decision. Stale survey data dims the layers and shows "eski veri".
+- Survey panel: phase, state, progress, one stacked bar of `areas_m2` (scanned with no indication, degraded, not scanned, unreachable) and counts of suspected / uncertain points. Wording never says safe or cleared.
+- Position source row (`src/gnss.ts`): `local_map` received or not, WGS84 shown separately and marked unverified, and "RTK: bilinmiyor" because `telemetry_pose` 1.0.0 has no fix-quality field. When the contract gets one, only `gnss.ts` changes.
+
 ## Run (macOS, from this folder)
 
 Start mosquitto, the Fake Rover and the backend first (see the backend README), then:
 
     npm ci          # installs the exact versions in package-lock.json
     npm run dev     # http://127.0.0.1:5173
-    npm test        # vitest: geometry + roverState (10 tests)
+    npm test        # vitest: geometry, roverState, survey, gnss (20 tests)
     npm run build   # type check + production build
 
 ## Files
@@ -37,8 +45,11 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/roverState.ts` | Pure function: old state + one /ws event -> new state, trail |
 | `src/useRover.ts` | One WebSocket, reconnects every 2 s when it drops |
 | `src/geometry.ts` | local_map metres <-> SVG pixels (y axis flipped) |
-| `src/MapView.tsx` | SVG grid, rover, trail, picked and sent target, route line, scale; click picks a target |
-| `src/MissionPanel.tsx` | Picked target, buttons, active mission, history |
+| `src/MapView.tsx` | SVG grid, rover, trail, targets, survey layers, polygon being drawn, scale; click picks a target or adds a corner |
+| `src/MissionPanel.tsx` | Mode tabs, picked target or drawn area, buttons, active mission, history |
+| `src/survey.ts` | Pure: polygon checks, survey layers of the current mission, uncertain vs suspected |
+| `src/SurveyPanel.tsx` | Survey phase, progress, area bar, suspected / uncertain counts |
+| `src/gnss.ts` | Pure: position source and RTK fix text (fix is unknown in contract 1.1.0) |
 | `src/StatusPanel.tsx` | Telemetry tiles, operating state, health, rejected count |
 | `src/TopBar.tsx` | Rover id, runtime mode, backend/broker links, clock |
 | `src/styles.css` | Dark theme; all colours in `:root` |
@@ -57,10 +68,15 @@ v0.2 "Saha kontrol" theme (2026-11-01, same setup):
 - "Hedefe git" -> sent target drawn solid with route line and distance; a new click while moving stays a separate dashed target; the sent target disappears when the mission ends.
 - After the rover stops, the trail stays the same length.
 
+v0.3 survey UI (2026-11-01, cloud Linux Chromium, mosquitto + Fake Rover `--scenario repeated_anomaly --seed 42 --time-scale 8` + backend):
+
+- Drew a 4-corner 12 x 10 m area, "Taramayı başlat" -> `survey_area` running; route, passed-over strip and one suspected point appeared; route revision 2 after the detour.
+- Finished `completed` with `ALL_REACHABLE_CELLS_VISITED`: 112 m² scanned with no indication, 8 m² unreachable, 1 suspected point.
+
 ## Planned views (later tasks)
 
 Explicitly separate GNSS/WGS84 position and RTK quality (W02); target and local-map survey polygon selection; traversability, survey evidence, suspected-hazard and candidate-route layers (W03); 3D/colourized map (Three.js proposal, W04); detection, video and log views. `scanned_no_indication` must not be shown as safe/cleared. Video and full point clouds do not use MQTT payloads.
 
 ## Not done yet
 
-WGS84/RTK view, survey, 3D viewer, authentication, persistent mission log.
+Real RTK fix quality (needs a contract field), WGS84 map, scanned-area geometry from the rover, 3D viewer, authentication, persistent mission log.

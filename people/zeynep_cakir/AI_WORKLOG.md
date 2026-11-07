@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 — GS-SURVEY-UI-001 — Alan seçip tarama ekranı ve tehlike katmanları (W03)
+
+- Kayıt durumu: PARTIAL (kod, testler ve Mac canlı deneme tamam; develop'a merge bekliyor)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri, ders planını ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulut kopyasında çalıştırdı. Zeynep dosyaları kendi Mac'ine kopyalama sayfasındaki betiklerle ekledi, testleri ve tarayıcıda canlı denemeyi kendisi çalıştırdı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: W03 — 2B poligon seçiminden survey JSON'u göndermek; tehlike adayları ve belirsiz durum için ayrı katman; W02'den kalan RTK/GNSS kalite göstergesi. MQTT sözleşmesini değiştirmek kapsam dışı.
+- Başlangıç durumu: develop `72419ae`; backend v0.1 (survey route yok), frontend v0.2 (yalnız hedef), Fake Rover v0.2 survey destekli.
+- Ayrıntılı yapılanlar:
+  - Backend: `POST /api/missions/survey` (202), `mission_id` uuid4, local_map/map, `policy_version` varsayılan `survey-policy-v0.1`; envelope şemayla doğrulanır; 3 köşeden az poligon 422.
+  - Frontend: poligon çizme/geri al/temizle; kendini kesen, <3 köşe ya da <1 m² poligon gönderilmez (Türkçe sebep gösterilir); tarama alanı, geçilen şerit (2 m), plan rota, şüpheli (elmas + belirsizlik çemberi) ve belirsiz ("?") katmanları ve lejant; SurveyPanel (faz, alan çubuğu, sayılar, route revizyonu, bitiş kodu, eski veri); konum kaynağı satırı (local_map, RTK bilinmiyor, WGS84 doğrulanmadı).
+  - Testler: backend +2, frontend `survey.test.ts`, `gnss.test.ts`, görev yolu testi.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/main.py, tests/test_api.py, README.md; ground_station/frontend/README.md, src/types.ts, api.ts, survey.ts (yeni), gnss.ts (yeni), SurveyPanel.tsx (yeni), roverState.ts, MapView.tsx, MissionPanel.tsx, App.tsx, StatusPanel.tsx, styles.css, survey.test.ts (yeni), gnss.test.ts (yeni), roverState.test.ts; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md, HANDOFF.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi. `telemetry_pose`'da fix kalitesi alanı olmadığı için RTK "bilinmiyor" gösterilir, tahmin edilmez. Şüpheli eşiği UI tarafı gösterim kuralıdır (en az 3 gözlem ve 0.7 güven), güvenlik kararı değildir.
+- Doğrulama: 2026-11-04, Zeynep'in MacBook'u (macOS), mosquitto 127.0.0.1:1883, ROVER_ID ika-dev-zeynep, Fake Rover: backend 24 passed + 1 skipped (broker ile 25), frontend 20 passed, `npm run build` temiz; canlı tarama completed (14 m² tarandı, 6 m² ulaşılamaz, 1 şüpheli, route rev 2). Zeynep Çakır bulut kopyasında aynı testler ve uçtan uca tarama.
+- Çalıştırılmayanlar: Gerçek Gateway, Gazebo üzerinde tarama, WGS84 poligon, kalan Fake senaryoları.
+- Git teslimi: Branch feature/ground-station-survey-ui; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan'a sorular: RTK fix alanı, kısmi bitiş completed+partial mı failed mı, Gateway (W06) zamanı.
+- Açık riskler ve TBD: Biten taramada "eski veri" etiketi; sayfa yenilenince sınır/şerit kaybı.
+- Sonraki adım: PR merge; W04 Fake -> Gazebo geçiş kanıtı (`GS-SIM-BRIDGE-001`, salt okunur köprü 2026-11-07'de TURAN'da çalıştı).
+
 ## 2026-11-01 — GS-FAKE-002 — Fake Rover alan taraması v0.2 (survey_area + deterministik senaryolar)
 
 - Kayıt durumu: PARTIAL (kod, testler ve Mac canlı deneme tamam; develop'a merge bekliyor)

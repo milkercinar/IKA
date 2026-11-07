@@ -1,6 +1,7 @@
 // Read-only rover telemetry as large tiles (battery, speed, heading, pose age)
 // plus small state chips. Amber means stale or not ok.
 import type { ReactNode } from "react";
+import { gnssView } from "./gnss";
 import type { LocalPose, Snapshot, Stored } from "./types";
 
 function Tile({ label, value, unit, warn, children }: {
@@ -31,6 +32,7 @@ export default function StatusPanel({ snapshot, now }: Props) {
   const age = local ? Math.max(0, (now - Date.parse(local.received_at)) / 1000) : null;
   // yaw_rad is counter-clockwise from +x; shown as 0-359 degrees.
   const heading = p ? ((p.pose.yaw_rad * 180) / Math.PI + 360) % 360 : null;
+  const gnss = gnssView(snapshot);
 
   return (
     <section className="panel">
@@ -48,6 +50,14 @@ export default function StatusPanel({ snapshot, now }: Props) {
         <code>x {p ? p.pose.x_m.toFixed(2) : "-"}</code>
         <code>y {p ? p.pose.y_m.toFixed(2) : "-"}</code>
         <span>m</span>
+      </div>
+      <div className="fix" title={gnss.note}>
+        <span>Konum kaynağı</span>
+        <span className={gnss.localMap ? "state ok" : "state"}>local_map</span>
+        <span className="state warn">{gnss.label}</span>
+        <span className="state">
+          {gnss.wgs84 ? `WGS84 ${gnss.wgs84.lat.toFixed(6)}, ${gnss.wgs84.lon.toFixed(6)} (doğrulanmadı)` : "WGS84 yok"}
+        </span>
       </div>
       <div className="states">
         <span className={status?.stale ? "state warn" : "state"}>{s?.operating_state ?? "durum yok"}</span>

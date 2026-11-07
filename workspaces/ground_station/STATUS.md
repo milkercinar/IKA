@@ -1,5 +1,13 @@
 # Status - Ground Station
 
+## 2026-11-07 - GS-SURVEY-UI-001 (W03) PR'a hazır
+
+- Backend `POST /api/missions/survey` (202): poligonu `command/survey_area` olarak (local_map/map, `survey-policy-v0.1`) şemayla doğrulayıp gönderir; 3 köşeden az poligon 422.
+- Frontend v0.3: "Hedef" / "Alan tarama" sekmeleri; haritada poligon çizme, geri al, temizle; kendini kesen, 3 köşeden az ya da 1 m²'den küçük poligon gönderilmez. Ayrı katmanlar: tarama alanı, geçilen şerit, plan rota (kesik), şüpheli (kırmızı elmas + belirsizlik çemberi) ve belirsiz ("?") noktalar; tarama paneli (faz, alan çubuğu, sayılar, route revizyonu, bitiş kodu, eski veri etiketi). Durum panelinde konum kaynağı: local_map, "RTK: bilinmiyor", WGS84 doğrulanmadı.
+- Terimler: "suspected_hazard" ve "scanned_no_indication"; ekran hiçbir yere "güvenli" demez.
+- Doğrulama 2026-11-04 macOS: backend 25 (broker ile), frontend 20 test, build temiz; canlı Fake Rover taraması completed (24 m² istenen, 14 m² tarandı, 6 m² ulaşılamaz, 1 şüpheli nokta, route rev 2).
+- Ayrıca 2026-11-07: Oğuzhan'ın Gazebo simülasyonu TURAN'da salt okunur köprüyle (`GS-SIM-BRIDGE-001`, ayrı dal `feature/gs-sim-bridge`) bu ekrana bağlandı; ekran koduna dokunmadan yalnız `MQTT_HOST` değişti (W04 ilk madde için ön kanıt).
+
 ## 2026-11-04 Git durum düzeltmesi (Oğuzhan/Zeynep Çakır doküman incelemesi)
 
 `GS-FAKE-002` PR #10 `c998a41` ile `develop`a birleşmiştir; aşağıdaki 2026-11-01 `IN_REVIEW` satırları merge öncesi tarihsel kayıt olarak korunur. Backend v0.1, frontend v0.2 ve Fake Rover v0.2 provider kodu vardır. Survey backend/UI, Gazebo switch, full parity, panorama/RTK/modül/3B stream hâlâ açık; bu düzeltme Zeynep adına yeni uygulama/test iddiası değildir. Güncel ürün hedefi [TURAN Ground](../../docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md) içindedir.

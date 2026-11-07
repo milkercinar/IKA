@@ -5,6 +5,7 @@ HTTP (JSON):
   GET  /api/rover                          latest rover snapshot (pose, status, battery, ...)
   GET  /api/missions                       missions sent/seen in this run (memory only)
   POST /api/missions/navigate              -> rover/{id}/command/navigate
+  POST /api/missions/survey                -> rover/{id}/command/survey_area
   POST /api/missions/{mission_id}/stop     -> rover/{id}/command/stop
   POST /api/missions/return_home           -> rover/{id}/command/return_home
 WebSocket:
@@ -32,10 +33,20 @@ from .transport import BrokerUnavailable, RoverTransport
 
 log = logging.getLogger("gs_backend")
 
+# Survey policy name sent with every survey_area command (same default as rover-mock-send).
+DEFAULT_SURVEY_POLICY = "survey-policy-v0.1"
+
 
 class NavigateRequest(BaseModel):
     coordinate_system: Literal["local_map", "wgs84"]
     target: dict
+
+
+class SurveyRequest(BaseModel):
+    # Polygon corners in local_map metres, e.g. [{"x_m": 0, "y_m": 0}, ...].
+    # The schema checks "at least 3 corners"; the rover checks the shape itself.
+    boundary: list[dict]
+    policy_version: str = DEFAULT_SURVEY_POLICY
 
 
 class StopRequest(BaseModel):
@@ -129,6 +140,17 @@ def create_app(settings: Settings | None = None, transport: RoverTransport | Non
             "target": body.target,
         }
         return send("command_navigate", data)
+
+    @app.post("/api/missions/survey", status_code=202)
+    def survey(body: SurveyRequest) -> dict:
+        data = {
+            "mission_id": str(uuid.uuid4()),
+            "coordinate_system": "local_map",
+            "frame_id": "map",
+            "boundary": body.boundary,
+            "policy_version": body.policy_version,
+        }
+        return send("command_survey_area", data)
 
     @app.post("/api/missions/{mission_id}/stop", status_code=202)
     def stop(mission_id: str, body: StopRequest | None = None) -> dict:
