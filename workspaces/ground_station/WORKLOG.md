@@ -1,5 +1,19 @@
 # Worklog - Ground Station
 
+## 2026-11-07 - GS-SURVEY-UI-001 Alan seçip tarama ekranı (W03)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler, ders planı ve bu kaydın taslağı; önce bulut kopyasında Fake Rover + backend ile uçtan uca denendi). Zeynep dosyaları kendi Mac'ine ekledi, testleri ve tarayıcıda canlı denemeyi kendisi çalıştırdı.
+- Görev: `GS-SURVEY-UI-001`, branch `feature/ground-station-survey-ui`
+- Yapılanlar: Backend `SurveyRequest` + `POST /api/missions/survey` (2 yeni test). Frontend `survey.ts` (poligon alanı, kendini kesme, gönderim engelleri, şüpheli/belirsiz ayrımı: en az 3 gözlem ve 0.7 güven = şüpheli, altı belirsiz; son survey_status'un mission_id'sine göre katman süzme), `gnss.ts` (RTK bilinmiyor görünümü), `SurveyPanel.tsx`, MapView katmanları ve lejant, MissionPanel sekmeleri, `roverState.ts` görev yolu (pose.mission_id ile).
+- Contract etkisi: Yok. MQTT registry 1.1.0 / payload 1.0.0 yalnız kullanıldı.
+- Zeynep'in doğrulaması (2026-11-04, macOS, mosquitto 127.0.0.1:1883, ROVER_ID ika-dev-zeynep, Fake Rover): backend 24 passed + 1 skipped (broker ile 25), frontend 20 passed, build temiz; tarayıcıda poligon çizilip tarama başlatıldı -> completed, 14 m² tarandı, 6 m² ulaşılamaz, 1 şüpheli nokta, route rev 2, RTK bilinmiyor.
+- Çalıştırılmayanlar: Gerçek Gateway (yok, W06); Gazebo üzerinde tarama (sim görev komutu uygulamıyor); WGS84 poligon.
+- Bilinen küçük eksikler: Biten taramada "eski veri" etiketi görünebilir; sayfa yenilenince çizilen sınır ve şerit kaybolur (yalnız React durumu).
+- Blokaj notu: JSON Gateway yerine Fake Rover'a gidiyor (Gateway Oğuzhan W06). Kısmi bitiş `completed + partial` mi `failed` mı, Oğuzhan teyidi bekleniyor.
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+- Sonraki adım: W04 Fake -> Gazebo geçiş kanıtı (`GS-SIM-BRIDGE-001`).
+
 ## 2026-11-01 - GS-FAKE-002 Fake Rover alan taraması v0.2
 
 - İnsan sorumlu: Zeynep Çakır
