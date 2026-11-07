@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-07 - AI-FINETUNE-002 `dataset_v0.2` ile fine-tune (`EXP_AI_008`, MVP I8)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-FINETUNE-002`, branch `feature/ai-i8-finetune-v0.2`
+- Yapılanlar: Kabul kriterleri eğitimden önce commit/push (`a9bc0b8`). `export_rfdetr_mix.py` (versiyonlu dataset'lerden karışık RF-DETR düzeni), `train_rfdetr.py --layout`. RF-DETR-N 10 epoch, v0.2 train 1000 + v0.1 train 2000; seçim karışık val (en iyi epoch 5). İlk başlatma oturum kapanınca checkpoint'siz kesildi, değişmeden yeniden başlatıldı.
+- Doğrulama (actually run): aynı ortamda ft/zs, v0.2 ve v0.1 test: üç kriter geçti; 0.5 eşiğinde v0.2 backpack recall 0.18→0.90, truck precision 0.97→0.67.
+- Çalıştırılmayan: ONNX export/eşdeğerlik, node sınıf eşlemesi, val'de yeni eşik, ikinci seed.
+- Sonuç: I8 DONE; fine-tune aday, node değişmedi.
+- Sonraki adım: I6; dağıtım İlker onayıyla.
+- Handoff: None.
+
 ## 2026-11-04 - AI-DATASET-002 `dataset_v0.2` (Gazebo render) ve `EXP_AI_007` (MVP I5 ikinci dilim)
 
 - İnsan sorumlu: Mustafa İlker Çınar
