@@ -7,7 +7,7 @@ find_package(ament_cmake REQUIRED)
 # pip setuptools 84 (pulled by torch) with Jammy packaging 21.3, which fails with a canonicalize_version error.
 install(DIRECTORY ${PROJECT_NAME} DESTINATION lib/${PROJECT_NAME} PATTERN "__pycache__" EXCLUDE)
 
-install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY config launch rviz DESTINATION share/${PROJECT_NAME})
 
 # Topic names/frames/QoS and the model cards are installed from their single sources, not copied.
 install(

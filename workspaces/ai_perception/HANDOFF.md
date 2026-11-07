@@ -2,6 +2,18 @@
 
 ## Açık Teslimler
 
+### 2026-11-07 - Sim GUI dokümanındaki iki komut çalışmıyor (`--symlink-install`, `xhost +SI:`)
+
+- Status: OPEN (bilgi + küçük düzeltme önerisi)
+- Gönderen: Mustafa İlker Çınar (AI-LEARN-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (`rover_vehicle`, `rover_simulation`, sim dokümanları)
+- Görev sahibi: Oğuzhan Elmas
+- İstenen eylem veya karar: (1) `ros2_ws/src/rover_vehicle/scripts/rover_vehicle_node.py` ve `ros2_ws/src/rover_simulation/scripts/synthetic_ground_detector.py` Git'te `100644` (çalıştırma izni yok). `docs/08_simulation_gazebo/setup_and_usage.md` ve `docs/11_testing/SIM_MANUAL_CHECKLIST.md` `colcon build --symlink-install` öneriyor; symlink kurulumda izin kaynaktan geldiği için `ros2 launch rover_bringup sim.launch.py` "executable 'rover_vehicle_node.py' not found" ile düşüyor (2026-11-07, İlker'in laptopu). Düz `colcon build` çalışıyor (`install(PROGRAMS)` izni veriyor). Öneri: iki dosyaya `git update-index --chmod=+x` veya dokümanda düz build. (2) `docs/04_software/DOCKER_AND_DEVCONTAINER.md` `xhost +SI:localuser:$(id -un)` diyor; bu host'taki xhost "unknown address family" ile reddediyor, küçük harf `xhost +si:localuser:$(id -un)` çalışıyor. Dosyalar Rover Core'a ait olduğu için değiştirilmedi.
+- İlgili model/dataset/config/interface: yukarıdaki dosyalar.
+- Mevcut doğrulama: 2026-11-07 aynı makinede hata ve düz build + küçük harf `xhost` ile çalışan GUI (Gazebo + RViz) gözlendi.
+- Kabul ölçütü: Dokümandaki komutlar temiz bir checkout'ta çalışıyor.
+- Sonraki adım: Oğuzhan düzeltir veya farklı yöntem önerir.
+
 ### 2026-11-07 - `/perception/lidar/colorized_points` nokta alanları ve yayın politikası (I6)
 
 - Status: OPEN (bilgi + itiraz penceresi; uygulama I6'da sürüyor)

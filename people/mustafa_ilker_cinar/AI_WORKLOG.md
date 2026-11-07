@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 12:20 +03 — AI-LEARN-001 — Öğrenme rehberi ve Gazebo algılama demosu
+
+- Kayıt durumu: COMPLETED (`develop` teslimi PR ile, #21'den sonra)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker projede baştan bugüne neler yapıldığını, parçaları, ortamları, ne yapılacağını anlatan ve "her şeyi öğreneceği" bir dosya ile Gazebo'da yapılanları kendi gözüyle görmenin yolunu istedi; ardından Gazebo kullanmayı da öğrenmek istediğini yazdı.
+- Kişinin bu görevdeki rolü: owner (öğrenen)
+- İstek ve kapsam: Kanonik dokümanlara dayalı Türkçe öğrenme rehberi; çalıştığı doğrulanmış Gazebo + algılama + renklendirme demosu. Contract/model/dataset değişikliği yok.
+- Başlangıç durumu: Branch `feature/ai-learning-guide`, PR #21 (`c0f4104`) üzerine.
+- Ayrıntılı yapılanlar: (1) Kaynaklar okundu: `CURRENT_HARDWARE_STATE.md`, `inventory.md`, `TURAN_SENSOR_AND_GNSS_DESIGN.md`, `TURAN_PRODUCT_ARCHITECTURE.md`, `SYSTEM_ARCHITECTURE.md`, `MINE_AWARE_AREA_SURVEY.md`, `registry.yaml`, `SIM_MANUAL_CHECKLIST.md`, `DOCKER_AND_DEVCONTAINER.md`, Oğuzhan ve Baran planları, `deadlines.pdf`. (2) `OGRENME_REHBERI.md`: 14 bölüm (proje, ekip, mimari, sözleşme, parçalar ve durum kelimeleri, laptop, Docker/ROS 2/Gazebo/Git, adım adım Gazebo + RViz kullanımı ve alıştırmalar, sorun giderme, I0–I9 ve I6 kronolojisi, AI kavramları, dosya haritası, kurallar, takvim, açık işler, öğrenme yol haritası, sözlük). (3) Demo araçları: `ai/tools/demo_perception.sh start|stop`, `ai/tools/detection_viewer.py` (yalnız abone olur, yayın yapmaz), `ai/tools/spawn_test_objects.sh` (çalışan dünyaya test-only insan/çanta/kırmızı kutu), `ros2_ws/src/rover_perception/rviz/perception_demo.rviz` (CMake ile kurulur). (4) Yerel `docker/docker-compose.override.yml` (Git dışı): sim için PRIME değişkenleri, ai için ekran. (5) Bulgu: repo çalışma alanında `--symlink-install` ile `sim.launch.py` çalışmıyor (iki Rover Core script'i Git'te izinsiz); kendi oluşturduğum bozuk `ros2_ws/{build,install,log}` silinip düz `colcon build` yapıldı; `xhost +SI:` büyük harfle reddediliyor, `+si:` çalışıyor. İkisi Oğuzhan'a HANDOFF.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/{OGRENME_REHBERI,PROFILE,AI_WORKLOG}.md`, `ai/tools/{demo_perception.sh,detection_viewer.py,spawn_test_objects.sh}`, `ros2_ws/src/rover_perception/{rviz/perception_demo.rviz,CMakeLists.txt}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),WORKLOG,HANDOFF}.md`. Git dışı: `docker/docker-compose.override.yml`, `ros2_ws/{build,install,log}` (yeniden oluşturuldu), `~/ika_data/demo_screen*.jpg`.
+- Kararlar ve contract etkisi: none. Demo araçları yeni topic yayınlamaz; test nesneleri yalnız çalışan simülasyonda.
+- Doğrulama: Gazebo GUI NVIDIA'da çizildi (`nvidia-smi`: `ign gazebo gui`, `ign gazebo server`); ekran görüntüsünde "IKA detections" penceresinde `person` ve `backpack` kutuları, RViz'de renkli noktalar; `demo_perception.sh start` baştan sona çalıştı (5/5, üç node süreci ayakta); `validate_person_history.py`, `validate_repository.py` geçti.
+- Çalıştırılmayanlar: teleop klavye sürüşü bu oturumda denenmedi (komut ekip kontrol listesinden); `demo_perception.sh` başka bir makinede denenmedi; rehberdeki Gazebo fare kısayolları elle tek tek doğrulanmadı.
+- Git teslimi: Branch `feature/ai-learning-guide` (#21 üzerine); `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — sim dokümanındaki `--symlink-install`/izin ve `xhost` komutu.
+- Açık riskler ve TBD: Demo İlker'in laptopuna özel override'a dayanır; rehber kanonik dosyaların yerine geçmez.
+- Sonraki adım: PR #21 ve bu PR merge; İlker'in onayıyla C2 ve W05 (renkli bulut–tespit tutarlılığı).
+
 ## 2026-11-07 11:55 +03 — AI-COLORIZE-001 — Ön kamera RGB–LiDAR renklendirme (`EXP_FUSION_001`, MVP I6)
 
 - Kayıt durumu: COMPLETED (I6 DONE; `develop` teslimi PR ile)
