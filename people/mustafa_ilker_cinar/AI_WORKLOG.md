@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 11:55 +03 — AI-COLORIZE-001 — Ön kamera RGB–LiDAR renklendirme (`EXP_FUSION_001`, MVP I6)
+
+- Kayıt durumu: COMPLETED (I6 DONE; `develop` teslimi PR ile)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker çıktı düzenini seçti ("Yalnız renkli noktalar"), gerekçeyi sorup "devam senin dediğin gibi" ile onayladı; bir mesajı yanlışlıkla gönderdiğini belirtip "kaldığın yerden devam" dedi. Tasarım, kod, ölçüm ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: MVP I6: `/perception/lidar/colorized_points` üretimi, açık geçersiz-girdi politikası, simülasyonda `EXP_FUSION_001`. Fiziksel kalibrasyon kapsam dışı (TBD).
+- Başlangıç durumu: `origin/develop` `930d6e1` (#18 `320c102`, #20 `930d6e1` merge; I8/I9 DONE).
+- Ayrıntılı yapılanlar: (1) HANDOFF: contract alanları tanımlamadığı için düzen (yalnız renkli noktalar, `x,y,z,rgb`, geçersizse yayın yok) Zeynep/Oğuzhan'a itiraz penceresiyle iletildi. (2) `rover_perception/colorize.py`: camera_info doğrulama, pinhole + OpenCV bozulma, hücre bazlı örtülme, renk örnekleme, numpy ile PointCloud2 okuma/yazma. (3) `scripts/colorizer_node.py` (`perception_colorizer`): contract'tan topic/frame/QoS, en yeni tarama + worker, TF zinciri lidar(t_scan)->map->kamera(t_image), sebep bazlı sayaçlar, temiz Ctrl+C. (4) Launch/config, CMake, `tf2_ros` bağımlılığı. (5) Testler: 10 birim, 1 ROS (sentetik kamera/bulut/TF; renk, frame, alan, QoS, 500 ms politika). İlk ROS test hatası test düzeneğindeydi (`spin_once` callback açlığı), düzeltildi. (6) `ai/eval/eval_colorization.py`: zaman farkı, kapsama, referans hedef (recall, taşma, piksel uzaklığı), dış kalibrasyon hassasiyeti. Hedef metriği iki kez düzeltildi (iç hacim seçimi LiDAR yüzey noktalarını dışlıyordu; zemin bandı ve kenar payı metriği anlamsızlaştırıyordu). (7) Gazebo: test-only kırmızı kutu `create` servisiyle (dünya dosyası değişmedi); kayıt script'inin iki executor hatası (oturum içi yardımcı) düzeltildi. (8) Test süreleri soğuk açılış için uzatıldı (detection 90 s, colorizer 60 s).
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_perception/{CMakeLists.txt,package.xml,README.md,config/colorizer_node.yaml,launch/colorized_points.launch.py,rover_perception/colorize.py,scripts/colorizer_node.py,test/test_colorize.py,test/test_colorizer_node.py,test/test_detection_node.py}`, `ai/eval/eval_colorization.py`, `ai/experiments/EXP_FUSION_001/{README.md,metrics_sim_static.json,colorized_scan_view.jpg}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,WORKLOG,HANDOFF}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/experiments/EXP_FUSION_001/` (42 kayıt, node logları), `~/ika_data/test_runs/`.
+- Kararlar ve contract etkisi: Topic adı/tipi/frame/QoS contract'tan, değişmedi; alan düzeni contract'ta tanımsız olduğundan karar + HANDOFF (ADR gerekip gerekmediği Oğuzhan'da). Plan: I6 DONE, Current MVP C2 (sonraki plan İlker ile).
+- Doğrulama: Gazebo canlı ~10 dk: tek yayıncı, `PointCloud2`, `map`, BEST_EFFORT/KEEP_LAST 5, `x,y,z,rgb`, ~32 bin nokta/tarama; 4050 taramada 2992 yayın, 1057 "50 ms içinde kare yok", 148 ms/tarama; Ctrl+C temiz. EXP_FUSION_001 (42 tarama): zaman farkı ort. 15.5 ms (en çok 40); kapsama taramanın %59.8'i, görüntüye düşenlerin %98.2'si; kırmızı kutu recall 0.993, piksel uzaklığı ort. 0.009 / en çok 2 px; 1° yaw: 0.971 / 14 px; 2°: 0.945 / 25 px; 5 cm: 0.972 / 13 px; zemin taşması taban %5.7. `colcon test` 29 test: tekrarlı ve taze konteyner koşuları 0 hata; ancak ~20 koşunun 4'ünde (kod değişikliği sonrası ilk koşular) 1–2 hata, tekrarlanamadı, mesaj yakalanamadı; süre uzatmasından sonra da bir kez görüldü, kök sebep bilinmiyor. `validate_person_history.py`, `validate_repository.py` geçti.
+- Çalıştırılmayanlar: sürüş sırasında ölçüm, farklı mesafelerde hedef, fiziksel kamera/LiDAR/kalibrasyon, Ground Station gösterimi, Jetson.
+- Git teslimi: Branch `feature/ai-i6-colorized-points`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar. Önceki görevler entegre: I8 #18 `320c102`, I9 #20 `930d6e1`.
+- Handoff ve bağımlılıklar: Zeynep + Oğuzhan — renkli nokta alan düzeni (yeni HANDOFF).
+- Açık riskler ve TBD: aralıklı test hatası (kök sebep bilinmiyor; sonuçlar artık `~/ika_data/test_runs/` altına kaydediliyor); ilk canlı koşuda bir kez node çöküşü (traceback alınamadı, tekrarlanmadı); CPU'da 148 ms/tarama; kenarlarda renk taşması; fiziksel kalibrasyon hedefi <1°/5 cm olmalı.
+- Sonraki adım: PR merge; Zeynep/Oğuzhan yanıtı; W05 için renkli bulut–tespit tutarlılığı ve sürüş sırasında ölçüm; aralıklı test hatasının izlenmesi.
+
 ## 2026-11-07 11:20 +03 — AI-DEPLOY-001 — Fine-tune modelinin `/perception/detections` node'una dağıtımı (`EXP_AI_009`, MVP I9)
 
 - Kayıt durumu: COMPLETED (I9 DONE; `develop` teslimi PR ile, #18'den sonra)

@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-07 - AI-COLORIZE-001 ön kamera RGB–LiDAR renklendirme (`EXP_FUSION_001`, MVP I6)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-COLORIZE-001`, branch `feature/ai-i6-colorized-points`
+- Yapılanlar: Alan düzeni HANDOFF'u (Zeynep/Oğuzhan). `colorize.py` (izdüşüm, örtülme, renk, PointCloud2 yardımcıları), `colorizer_node.py` (en yeni tarama, lidar(t_scan)->map->kamera(t_image), açık politika ve sayaçlar), launch/config, birim + ROS testleri, `eval_colorization.py`. Test süreleri soğuk açılış için uzatıldı.
+- Doğrulama (actually run): `colcon test` 29 test; Gazebo canlı ~10 dk (4050 taramada 2992 yayın, %26 zaman farkı politikasıyla atlandı); EXP_FUSION_001 42 tarama: kutu recall 0.993, 0.009 px; 1°/5 cm hatada 0.97.
+- Çalıştırılmayan: sürüş sırasında ölçüm, fiziksel kalibrasyon, Ground Station gösterimi.
+- Sonuç: I6 DONE.
+- Sonraki adım: Zeynep/Oğuzhan yanıtı; sonraki plan.
+- Handoff: Zeynep/Oğuzhan (alan düzeni).
+
 ## 2026-11-07 - AI-DEPLOY-001 fine-tune modelinin node'a dağıtımı (`EXP_AI_009`, MVP I9)
 
 - İnsan sorumlu: Mustafa İlker Çınar
