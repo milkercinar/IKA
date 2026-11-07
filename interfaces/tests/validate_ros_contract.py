@@ -343,7 +343,7 @@ def main() -> None:
     require(
         topics["topics"]["lidar_scan_2d"]["frame"] == "base_link"
         and topics["topics"]["localization_pose"]["producer"] == "lio_map_bridge"
-        and topics["topics"]["map_3d"]["producer"].startswith("lio_map_bridge")
+        and topics["topics"]["map_3d"]["producer"].startswith("map_projection")
         and topics["topics"]["map_2d"]["producer"] == topics["topics"]["traversability"]["producer"] == "map_projection",
         "R6 scan frame or map producer drifted",
     )

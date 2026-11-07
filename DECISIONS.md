@@ -1,5 +1,29 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-07 — R6 Harita Denetimi: Canlı 3B Harita, Tarama-Sayısı Kanıtı ve 20 m Menzil
+
+Status: Accepted (Oğuzhan Elmas: "lidar bulutu anlık gösteriyordu ama gördüğü şeyleri haritalamıyordu, sonra bir anda daha önce gördüğü yerler geliyordu ... bana pek sağlam gelmedi, adam akıllı kontrol edelim"). ROS 1.4.0 içinde: `/mapping/points` topic/tip/frame/QoS aynı, yalnız üretici `lio_map_bridge` → `map_projection`.
+
+Context (ölçülmüş denetim, GUI sim, ağaçlık açıklık):
+- `/mapping/points` 40 s'lik, görülmemiş alana 5 m sürüş içeren denemede hiç güncellenmedi: GLIM global haritayı yalnız alt harita tamamlandığında ve ≤ 10 s'de bir yayınlar; köprü yalnız bunu aktarıyordu.
+- `/mapping/map` ~1.1 s'de bir düzenli büyüyordu; `map -> odom` en büyük adımı 0.5-0.8 cm / ≤ 0.3°; dönüşte tarama-TF zamanlaması doğru (ofset 0'da ağaç gövdesi yüzeyine ortanca 2.4 cm, ±50 ms'de > 40 cm); `map -> base_link` roll/pitch hatası ≤ 0.1°.
+- Yanlış dolu hücreler geçiciydi (yeniden bakıldığında o hücrelerde bant dönüşü yoktu) ama nokta sayan birikim hiç unutmadığı için kalıcı oluyordu. Mesafeye göre kesinlik 0-10 m 1.00, 10-15 m 0.99, 15-20 m 0.94, 20-30 m 0.67: menzil kenarında zemin görünmüyor ve taç altı "zemin" sanılıyordu.
+- Yan bulgu: inert hedef işaretlerinin dördü de (0, 0)'daydı; `ros_gz_sim create` SDF içindeki model pozunu kendi varsayılan orijiniyle eziyordu (R3'ten beri; dedektör doğru konumları kullanıyordu, yalnız görsel işaret hatalıydı).
+
+Decision:
+- `/mapping/points` artık `map_projection`'ın canlı voksel haritasıdır (0.2 m × 0.1 m, ≥ 2 taramada dönen vokseller, zemin dahil, ~1 Hz). GLIM'in döngü kapatmalı global haritası özel `/glim_ros/map`'te kalır (R13 harita kaydı için aday).
+- Kanıt nokta değil tarama sayılır: hücre, bandı ≥ 3 taramada ve hücreyi gözleyen taramaların ≥ %30'unda dönerse doludur; geçici hatalar sonraki gözlemlerle oylanıp silinir.
+- Menzil 25 → 20 m; yerel zemin 1 m, gerekirse 5 m ve 11 m pencerelere düşer (taç altı ve menzil kenarı).
+- İnert işaretler `create -x/-y/-z` ile yerleştirilir.
+- Kapanış yarışı: tam suitte bir kez `map_projection`, tekrar avında `sim_imu_adapter` SIGINT sonrası `RuntimeError: Unable to convert call argument to Python object` ile (exit 1) öldü (Humble `rclpy` `take_message`, bağlam yıkılırken). Rover Core Python düğümleri (`map_projection`, `lio_map_bridge`, `sim_imu_adapter`, `synthetic_ground_detector`, `rover_vehicle_node`, `localization_error_monitor`) bu `RuntimeError`'ı yalnız `rclpy.ok()` false iken yutar; çalışırken yine yükseltir. Düzeltme öncesi 2-4 koşuda bir görülen hata, sonrasında 6/6 koşuda yok. `map` frame'i oluşmadan gelen taramalar sessizce atlanır; görülmemiş hücrelerin `inf - inf` uyarıları bastırıldı.
+- `test_sim_mapping.py`: `/mapping/points` yayıncısı `map_projection` ve 3 sim-saniyede ≥ 2 güncelleme (canlılık); başlangıçtan 15 m içinde kesinlik ≥ 0.95; 10 m içinde gözlenen gerçek nesnelerin ≥ %80'i haritada.
+
+Consequences:
+- Denetim sonrası stres sürüşü: genel kesinlik 0.976 (0-10 m 1.00, 10-15 m 0.996, 15-20 m 0.959, 20-30 m 0.907), 10 m içi duyarlılık 0.89 (kaçanlar engel bandının altında kalan küçük kayalar). Uzak (15-20 m) duyarlılık ~0.7'dir; araç yaklaştıkça artar.
+- Canlı voksel harita da döngü kapatma düzeltmelerini geçmişe uygulamaz; GLIM sapması bu sahnede santim düzeyindedir. Gerçek arazide uzun görevlerde kayma ölçülmeli.
+- Havada eğik levha olan sim rampası 2D'de kısmen dolu/kısmen boş görünür; rampa davranışı R8'de ayrıca ölçülür.
+
+
 ## 2026-11-07 — R6 2D/2.5D Harita Projeksiyonu ve LiDAR-Kamera Montaj Düzeltmesi
 
 Status: Accepted (Oğuzhan Elmas, Rover Core sahibi: "tamam devam edelim"; görüntüdeki hatayı "buna bir bak ve düzelt"). ROS contract 1.4.0 içinde kalır: yalnız 1.4.0 ADR'sinde "sonraki dilim" diye bırakılan `/mapping/map` ve `/mapping/traversability` üreticisi adlandırıldı; topic/tip/frame/QoS değişmedi.

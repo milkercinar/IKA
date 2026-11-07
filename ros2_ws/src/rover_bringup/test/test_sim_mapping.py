@@ -50,6 +50,10 @@ MIN_MAP_POINTS = 1000
 # Projection thresholds, fixed before the run. Occupied cells are compared with
 # the test-only world geometry after aligning map to world at the start pose.
 MIN_OCCUPIED_PRECISION = 0.85  # share of occupied cells within 0.5 m of a true object
+MIN_NEAR_PRECISION = 0.95  # same, for occupied cells within NEAR_RANGE_M of the start
+NEAR_RANGE_M = 15.0
+MIN_RECALL = 0.8  # observed true objects within RECALL_RANGE_M with an occupied cell within 0.3 m
+RECALL_RANGE_M = 10.0
 PRECISION_TOLERANCE_M = 0.5
 MIN_BOX_CELLS = 5  # occupied cells within 0.3 m of obstacle_box_large
 START_RADIUS_M = 2.0
@@ -255,6 +259,13 @@ class TestLioMapping(unittest.TestCase):
         self.assertTrue(self.maps, "no /mapping/points received")
         self.assertEqual(self.maps[-1].header.frame_id, "map")
         self.assertGreater(self.maps[-1].width * self.maps[-1].height, MIN_MAP_POINTS)
+        # The 3D map is live: it keeps arriving about once per second, not only
+        # when a GLIM submap completes.
+        publishers = self.node.get_publishers_info_by_topic("/mapping/points")
+        self.assertEqual([p.node_name for p in publishers], ["map_projection"])
+        count = len(self.maps)
+        self.wait_sim(3.0)
+        self.assertGreaterEqual(len(self.maps) - count, 2, "/mapping/points is not updating live")
 
     def test_5_projection_grids_contract(self):
         self.spin_until(lambda: len(self.grids) == 2, 60)
@@ -288,6 +299,21 @@ class TestLioMapping(unittest.TestCase):
         occupied = occupancy == 100
         distance = distance_to(footprints, wx[occupied], wy[occupied])
         precision = float((distance <= PRECISION_TOLERANCE_M).mean())
+        near = np.hypot(wx[occupied] - tx, wy[occupied] - ty) <= NEAR_RANGE_M
+        near_precision = float((distance[near] <= PRECISION_TOLERANCE_M).mean()) if near.any() else 0.0
+        # Recall: true objects near the start whose surroundings were observed.
+        observed_world = occupancy >= 0
+        recalled, candidates = 0, 0
+        for footprint in footprints:
+            _, x, y, *_ = footprint
+            if math.hypot(x - tx, y - ty) > RECALL_RANGE_M:
+                continue
+            around = (np.hypot(wx - x, wy - y) <= 0.6) & observed_world
+            if not around.any():
+                continue  # never observed from the drive
+            candidates += 1
+            recalled += bool((distance_to([footprint], wx[occupied], wy[occupied]) <= 0.3).any())
+        recall = recalled / candidates if candidates else 0.0
         box = [f for f in footprints if f[0] == "obstacle_box_large"]
         box_cells = int((distance_to(box, wx[occupied], wy[occupied]) <= 0.3).sum())
         near_start = np.hypot(wx - tx, wy - ty) <= START_RADIUS_M
@@ -297,10 +323,13 @@ class TestLioMapping(unittest.TestCase):
         low_cost = float((cost[free_near] < MAX_START_COST).mean()) if free_near.any() else 0.0
         print(
             f"EXP_SLAM_001 projection occupied={int(occupied.sum())} precision={precision:.3f} "
+            f"near_precision={near_precision:.3f} recall={recall:.3f} ({recalled}/{candidates}) "
             f"box_cells={box_cells} start_free={start_free:.3f} start_low_cost={low_cost:.3f}",
             flush=True,
         )
         self.assertGreater(precision, MIN_OCCUPIED_PRECISION)
+        self.assertGreater(near_precision, MIN_NEAR_PRECISION)
+        self.assertGreaterEqual(recall, MIN_RECALL)
         self.assertGreaterEqual(box_cells, MIN_BOX_CELLS)
         self.assertGreater(start_free, MIN_START_FREE_SHARE)
         self.assertGreater(low_cost, MIN_START_FREE_SHARE)

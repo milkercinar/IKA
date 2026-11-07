@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-11-07 - R6 harita denetimi: canlı 3B harita, tarama-sayısı kanıtı, kapanış yarışı
+
+- İnsan sorumlu: Oğuzhan Elmas ("lidar bulutu anlık gösteriyordu ama gördüğü şeyleri haritalamıyordu ... adam akıllı kontrol edelim")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-MAP-AUDIT-031`
+- Denetim (ölçüldü): `/mapping/points` 40 s'de 0 güncelleme (GLIM global haritası seyrek); 2D ~1.1 s; `map -> odom` ≤ 0.8 cm adım; TF zamanlaması doğru (ofset 0: 2.4 cm); roll/pitch ≤ 0.1°; yanlış dolu hücreler geçici dönüşlerin kalıcı izi + menzil kenarında taç altı zemin; inert işaretler orijindeydi.
+- Düzeltmeler: canlı voksel `/mapping/points` (`map_projection`; köprü artık yayınlamaz); tarama sayısı + oran kanıtı; 20 m menzil; 5/11 m zemin geri dönüşleri; işaret pozu `create -x/-y/-z`; Rover Core Python düğümlerinde yalnız kapanışta `RuntimeError` yutma; `map` yokken sessiz atlama; `inf` uyarıları.
+- Test güçlendirme: `test_sim_mapping.py` canlılık (`/mapping/points` 3 sim-s'de ≥ 2), 15 m içi kesinlik ≥ 0.95, 10 m içi duyarlılık ≥ 0.80.
+- Doğrulama: stres sürüşü kesinlik 0.976 (mesafeye göre 1.000/0.996/0.959/0.907), duyarlılık 0-10 m 0.89; tam suit (sonuç ACTIVE_TASK'ta); kapanış avı düzeltme öncesi 2-4 koşuda bir hata, sonrası 6/6 temiz.
+- Sonraki adım: R7.
+
 ## 2026-11-07 - R6 son dilim: 2D/2.5D projeksiyon, LiDAR öz-dönüş düzeltmesi, R6 DONE
 
 - İnsan sorumlu: Oğuzhan Elmas ("tamam devam edelim"; RViz görüntüsü: "hatalı gibi buna bir bak ve düzelt")

@@ -1,5 +1,14 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-07 — R6 harita denetimi -> İlker (bilgi) ve ekip
+
+- Durum: OPEN (bilgilendirme)
+- Koordinatör: Oğuzhan Elmas (`R6-MAP-AUDIT-031`)
+- `/mapping/points` artık `map_projection`'ın canlı voksel haritası (~1 Hz, `map`, zemin dahil); ROS 1.4.0 içinde, topic/tip/frame/QoS aynı. GLIM'in düzeltilmiş global haritası özel `/glim_ros/map`.
+- İnert hedef işaretleri artık gerçekten (3, 1.5), (-4, -3), (9, 6), (2, -9)'da; önceden hepsi orijindeydi (yalnız görsel; dedektör doğru konumları kullanıyordu).
+- İlker: `rover_perception/scripts/detection_node.py` aynı Humble `rclpy` kapanış yarışına açık (`except KeyboardInterrupt` var, SIGINT sonrası `take_message` `RuntimeError`'ı yakalanmıyor). Rover Core düğümlerindeki çözüm: `except RuntimeError: if rclpy.ok(): raise` (ADR "R6 Harita Denetimi"). Uygulama senin kararın.
+
+
 ## 2026-11-07 — R6 tamamlandı; sim LiDAR/kamera montajı değişti -> İlker, Ahmet/Sümeyye
 
 - Durum: OPEN (bilgilendirme)

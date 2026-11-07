@@ -21,7 +21,7 @@ topics:
   localization_pose: {name: /localization/pose, type: geometry_msgs/msg/PoseWithCovarianceStamped, frame: map, qos: state_reliable, producer: lio_map_bridge}
   localization_odometry: {name: /localization/odometry, type: nav_msgs/msg/Odometry, frame: odom, child_frame: base_link, qos: state_reliable, tf_owner: robot_localization_local_ekf}
   map_2d: {name: /mapping/map, type: nav_msgs/msg/OccupancyGrid, frame: map, qos: map_latched, availability: core_projection_of_3d_map, producer: map_projection}
-  map_3d: {name: /mapping/points, type: sensor_msgs/msg/PointCloud2, frame: map, qos: sensor_stream, availability: core_3d_mapping, producer: lio_map_bridge_from_glim}
+  map_3d: {name: /mapping/points, type: sensor_msgs/msg/PointCloud2, frame: map, qos: sensor_stream, availability: core_3d_mapping, producer: map_projection_live_voxels}
   traversability: {name: /mapping/traversability, type: nav_msgs/msg/OccupancyGrid, frame: map, qos: map_latched, purpose: nav2_2_5d_derived_cost_input, producer: map_projection}
   survey_state: {name: /mapping/survey_state, type: rover_interfaces/msg/SurveyGrid, frame: map, qos: map_latched, purpose: evidence_state_not_clearance_certificate}
   hazard_zones: {name: /mapping/hazard_zones, type: rover_interfaces/msg/HazardZoneArray, frame: map, qos: map_latched, purpose: keepout_and_ground_station}

@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 — R6-MAP-AUDIT-031 — R6 haritalarının ölçümlü denetimi ve sağlamlaştırılması
+
+- Kayıt durumu: COMPLETED (R6 DONE kalır; Current MVP R7)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; RViz görüntüsüyle "lidar bulutu anlık gösteriyordu ama gördüğü şeyleri haritalamıyordu, sonra bir anda daha önce gördüğü yerler geliyordu ... bana pek sağlam gelmedi, adam akıllı kontrol edelim" dedi.
+- İstek ve kapsam: R6 harita ürünlerini kanıtla denetlemek, kusurları düzeltmek.
+- Başlangıç durumu: `develop` `0787aa2` (R6 DONE); GUI açık.
+- Ayrıntılı yapılanlar: Ölçüm araçlarıyla (sürüş + kayıt): ürün zamanlaması, `map -> odom` adımları, tarama-TF zaman ofseti taraması, roll/pitch hatası, mesafeye göre kesinlik ve duyarlılık, yanlış nokta avı (geçici; hücreler sonra temiz). Bulgular ve düzeltmeler: (1) 3B harita canlı değildi → `map_projection` canlı voksel `/mapping/points` (köprü artık yayınlamaz; GLIM global haritası özel); (2) nokta sayan birikim tek kötü anı kalıcı yapıyordu → tarama sayısı + gözlem oranı kanıtı; (3) menzil kenarında taç altı zemin → 20 m menzil ve 5/11 m zemin geri dönüşleri; (4) inert işaretler orijindeydi (`create` SDF pozunu eziyordu) → `-x/-y/-z`; (5) Humble rclpy SIGINT kapanış yarışı (`take_message` RuntimeError, exit 1; `map_projection` ve `sim_imu_adapter`'da yakalandı) → Rover Core düğümlerinde yalnız `rclpy.ok()` false iken yutma; (6) `map` yokken uyarı ve `inf` uyarıları temizlendi. Test: canlılık, 15 m kesinlik, 10 m duyarlılık eşikleri.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_navigation/{scripts/map_projection.py,scripts/lio_map_bridge.py,config/map_projection.yaml,README.md}`; `ros2_ws/src/rover_simulation/{launch/world.launch.py,scripts/sim_imu_adapter.py,scripts/synthetic_ground_detector.py}`; `ros2_ws/src/rover_vehicle/scripts/rover_vehicle_node.py`; `ros2_ws/src/rover_bringup/{scripts/localization_error_monitor.py,test/test_sim_mapping.py}`; `compatibility/{topic_contract,versions}.yaml`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `docs/10_interfaces_protocols/{ROVER_COMMUNICATION_INTERFACE_V1,ROS2_INTERFACE_CONTRACT}.md`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `workspaces/rover_core/{ACTIVE_TASK,WORKLOG,experiments/EXP_SLAM_001}.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R6 Harita Denetimi: Canlı 3B Harita, Tarama-Sayısı Kanıtı ve 20 m Menzil". ROS 1.4.0 içinde `/mapping/points` üreticisi `map_projection` (topic/tip/frame/QoS aynı); MQTT 1.1.0 / payload 1.0.0 değişmedi.
+- Doğrulama: düzeltme öncesi/sonrası GUI ölçümleri (EXP_SLAM_001 denetim tablosu); stres sürüşü kesinlik 0.976, mesafeye göre 1.000/0.996/0.959/0.907, 0-10 m duyarlılık 0.89; kapanış avı 6/6 temiz (öncesi 2-4 koşuda bir); tam suit iki koşu 94 test 0 hata 2 atlanan, son koşuda RuntimeError 0; altı repo validatörü.
+- Çalıştırılmayanlar: Nav2 tüketimi (R8); harita kaydı (R13); gerçek arazi; Jetson yükü; İlker'in `detection_node`'undaki aynı kapanış yarışı (onun alanı, handoff'a yazıldı).
+- Git teslimi: `feature/autonomy-r6-map-audit`; commit, CI ve `origin/develop` teslimi bu oturumda.
+- Handoff ve bağımlılıklar: `_shared/HANDOFF.md`: canlı 3B harita, düzeltilmiş işaretler, İlker'e kapanış yarışı notu.
+- Açık riskler ve TBD: Voksel ve 2D haritalar döngü kapatma düzeltmelerini geçmişe uygulamaz; 15-20 m duyarlılık ~0.7; sim rampası 2D'de karışık; eşikler sim yer tutucusu; Python projeksiyonun Jetson yükü.
+- Sonraki adım: MVP R7 `rover_vehicle` tazelik kilidi.
+
+
 ## 2026-11-07 — R6-MAP-PROJECTION-030 — R6 son dilim: 2D/2.5D harita projeksiyonu, LiDAR öz-dönüş düzeltmesi, R6 tamamlandı
 
 - Kayıt durumu: COMPLETED (MVP R6 DONE; Current MVP R7)

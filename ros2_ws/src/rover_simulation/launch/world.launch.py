@@ -61,8 +61,10 @@ def bridge_qos_overrides(share: str) -> dict:
     return overrides
 
 
+# The spawn pose comes from `create -x/-y/-z`: a <pose> inside the string is
+# overridden by create's default origin, which put every marker at (0, 0).
 TARGET_MARKER_SDF = """<sdf version="1.8"><model name="{name}"><static>true</static>
-<pose>{x} {y} 0.065 0 0 0</pose><link name="link"><visual name="marker">
+<link name="link"><visual name="marker">
 <transparency>0.4</transparency>
 <geometry><cylinder><radius>0.12</radius><length>0.006</length></cylinder></geometry>
 <material><ambient>0.85 0.45 0.05 1</ambient><diffuse>0.85 0.45 0.05 1</diffuse></material>
@@ -81,7 +83,9 @@ def inert_target_markers(context):
             output="log",
             arguments=[
                 "-world", "ika_survey_field",
-                "-string", TARGET_MARKER_SDF.format(name=f"inert_target_{target['id']}", x=target["x"], y=target["y"]),
+                "-string", TARGET_MARKER_SDF.format(name=f"inert_target_{target['id']}"),
+                # Markers sit above the visual micro-relief (terrain.yaml relief.max_height_m 0.06).
+                "-x", str(target["x"]), "-y", str(target["y"]), "-z", "0.065",
             ],
         )
         for target in scenario["targets"]

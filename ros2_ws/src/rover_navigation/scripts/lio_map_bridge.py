@@ -5,8 +5,11 @@ GLIM runs on private `glim_*` frames and topics. This node is the only producer 
 
 - TF `map -> odom`: T_map_base (from GLIM) * inverse(T_odom_base) (from the local
   EKF on /tf), republished at a fixed rate with the latest accepted correction;
-- `/localization/pose`: base_link pose in `map` with GLIM's covariance;
-- `/mapping/points`: GLIM's global map re-expressed in `map`.
+- `/localization/pose`: base_link pose in `map` with GLIM's covariance.
+
+The live 3D map (/mapping/points) comes from map_projection; GLIM's own corrected
+global map stays on the private /glim_ros/map (published only when a submap
+completes, at most every 10 s).
 
 `map` is GLIM's world frame shifted so its origin is the base_link start pose:
 T_map_glimmap = T_base_imu. A correction that jumps more than the configured
@@ -25,20 +28,11 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
-from sensor_msgs.msg import PointCloud2
-from sensor_msgs_py import point_cloud2
 from tf2_ros import Buffer, ExtrapolationException, TransformBroadcaster, TransformException, TransformListener
 
 # compatibility/qos_profiles.yaml
-SENSOR_STREAM = QoSProfile(
-    reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST, depth=5
-)
 STATE_RELIABLE = QoSProfile(
     reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST, depth=10
-)
-# GLIM publishes its map latched (reliable, transient local, depth 1).
-GLIM_MAP = QoSProfile(
-    reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL, history=HistoryPolicy.KEEP_LAST, depth=1
 )
 
 
@@ -110,10 +104,8 @@ class LioMapBridge(Node):
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.tf_broadcaster = TransformBroadcaster(self)
         self.pose_pub = self.create_publisher(PoseWithCovarianceStamped, "/localization/pose", STATE_RELIABLE)
-        self.points_pub = self.create_publisher(PointCloud2, "/mapping/points", SENSOR_STREAM)
         self.create_subscription(PoseStamped, "/glim_ros/pose", self.on_pose, 10)
         self.create_subscription(PoseWithCovarianceStamped, "/glim_ros/pose_corrected_with_cov", self.on_covariance, 10)
-        self.create_subscription(PointCloud2, "/glim_ros/map", self.on_map, GLIM_MAP)
         self.create_timer(1.0 / tf_rate_hz, self.on_timer)
 
     def on_covariance(self, msg):
@@ -192,14 +184,6 @@ class LioMapBridge(Node):
         tf.transform.rotation.x, tf.transform.rotation.y, tf.transform.rotation.z, tf.transform.rotation.w = q
         self.tf_broadcaster.sendTransform(tf)
 
-    def on_map(self, msg):
-        points = point_cloud2.read_points(msg, field_names=("x", "y", "z"), skip_nans=True)
-        xyz = np.stack([points["x"], points["y"], points["z"]], axis=1).astype(np.float64)
-        xyz = xyz @ self.base_to_imu[:3, :3].T + self.base_to_imu[:3, 3]
-        header = msg.header
-        header.frame_id = "map"
-        self.points_pub.publish(point_cloud2.create_cloud_xyz32(header, xyz.astype(np.float32)))
-
 
 def main():
     rclpy.init()
@@ -208,6 +192,11 @@ def main():
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    except RuntimeError:
+        # Humble rclpy can fail to take a message while the SIGINT handler tears
+        # the context down; only that shutdown race is ignored.
+        if rclpy.ok():
+            raise
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

@@ -61,6 +61,19 @@ Gazebo
 
 Ek gözlem (GUI, eşiksiz): 9.5 m karışık rotada (kavisli kısım dahil) harita pozu 0.005-0.006 m, EKF 0.32-0.34 m (palet kayması). Uzun turda (4 × 4 m + 103° dönüş) harita dünyaya göre ~0.034 rad yaw kaydı; bu nedenle projeksiyon karşılaştırması başlangıç pozlarıyla hizalanır ve kayma ölçülen hatanın içinde kalır. Hesaplama (GUI, 16 çekirdek, sürüşte): GLIM ~%177 CPU / 300 MB, `map_projection` ~%51 / 98 MB, `lio_map_bridge` ~%30 / 52 MB.
 
+### Denetim (2026-11-07, Oğuzhan'ın "adam akıllı kontrol edelim" isteği)
+
+Ölçülen, düzeltmeden önce: `/mapping/points` 40 s ve 5 m yeni alan sürüşünde **0 güncelleme** (GLIM global haritası yalnız alt harita bitince, ≤ 10 s'de bir); `/mapping/map` ~1.1 s'de bir; `map -> odom` en büyük adım 0.5 cm / 0.3°; dönüşte TF zamanlaması doğru (ofset 0: 2.4 cm, ±50 ms: > 40 cm); roll/pitch hatası ≤ 0.1°; mesafeye göre kesinlik 1.00 / 0.99 / 0.94 / 0.67 (0-10 / 10-15 / 15-20 / 20-30 m); yanlış dolu hücreler geçici dönüşlerin kalıcı izi ve menzil kenarında taç altı zemin hatası. Yan bulgu: inert işaretler (0, 0)'daydı.
+
+Düzeltmeler (ADR "R6 Harita Denetimi"): canlı voksel `/mapping/points` (`map_projection`), tarama sayısı + oran kanıtı, 20 m menzil, 5/11 m zemin geri dönüşleri, işaret pozu. Eşikler (mühendislik hedefi olarak, bu koşulardan bağımsız) teste eklendi: 15 m içi kesinlik ≥ 0.95, 10 m içi duyarlılık ≥ 0.80, `/mapping/points` 3 sim-s'de ≥ 2 güncelleme.
+
+| Ölçüm (düzeltmeden sonra) | Değer |
+| --- | --- |
+| GUI stres sürüşü, mesafeye göre kesinlik | 1.000 / 0.996 / 0.959 / 0.907; genel 0.976 |
+| GUI stres sürüşü, duyarlılık | 0-10 m 0.89 (kaçan: engel bandının altındaki küçük kayalar), 10-15 m 0.87, 15-20 m 0.67 |
+| `/mapping/points` | ~1.15 s'de bir, sürüşte sürekli büyüyor |
+| Tam suit, mapping testi | kesinlik 1.000, 15 m içi 1.000, duyarlılık 0.893 (25/28), harita pozu 0.015 m / 0.0009 rad; 94 test, 0 hata, 2 atlanan |
+
 ## Notlar
 
 - İlk tam suit koşusunda (82 testte 1 hata) smoke testinin kapanış kontrolü Gazebo köprüsünün (`parameter_bridge`) kapanışta SIGABRT verdiğini gösterdi; smoke testi tek başına 3/3 ve ikinci tam suit 82/82 (1 atlanan, İlker'in model dosyası gerektiren testi) geçti. Kapanış yarışı GLIM'in kapanışta harita dökümüyle ilgili olabilir; izlenecek risk.
