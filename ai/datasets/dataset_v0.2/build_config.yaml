@@ -1,0 +1,101 @@
+# Reproducible build parameters for dataset_v0.2 (Gazebo-rendered, simulation-only). Run inside
+# ika-dev-sim after building rover_simulation, with the data root mounted:
+#   python3 ai/datasets/tools/build_sim_dataset.py render ai/datasets/dataset_v0.2/build_config.yaml
+#   python3 ai/datasets/tools/build_sim_dataset.py assemble ai/datasets/dataset_v0.2/build_config.yaml
+dataset_version: dataset_v0.2
+seed: 20261104
+classes_file: metadata/classes.yaml
+# Asset license IDs used in provenance.csv. A rendered image takes the most restrictive license
+# among the Fuel assets visible in it (2 if any CC-BY-4.0 asset is labelled in the image).
+licenses:
+  1: Creative Commons Zero v1.0 Universal
+  2: Creative Commons Attribution 4.0 International
+allowed_license_ids: [1, 2]
+# Object models are split into two pools: test uses only models never rendered in train/val,
+# so test measures generalisation to unseen instances (validator: test source != train source).
+splits:
+  test:
+    from: sim_pool_test
+    images: 300
+  train_val:
+    from: sim_pool_train
+    total_images: 1200
+    val_images: 200
+output:
+  # Relative to the data root (IKA_DATA_ROOT, default ~/ika_data; /data/ika in the containers).
+  dataset_dir: datasets/dataset_v0.2
+  jpeg_quality: 95
+fuel_cache: fuel_cache  # relative to the data root; IGN_FUEL_CACHE_PATH
+# Canonical world rendered as background, read-only (Oğuzhan's rover_simulation). Its sha256 and
+# the terrain.yaml sha256 are recorded in metadata/stats.yaml at render time.
+world:
+  sdf: ros2_ws/src/rover_simulation/worlds/ika_survey_field.sdf
+  terrain_config: ros2_ws/src/rover_simulation/config/terrain.yaml
+  terrain_generator: ros2_ws/src/rover_simulation/scripts/generate_terrain.py
+# Front camera copied from config/simulation/sensor_models.yaml (camera_front) and the
+# simulation-only mount: base_link 0.12 m above ground (sandbox_dimensions.yaml tracked_base)
+# + camera_front_link z 0.40 m. Not a physical camera or calibration.
+camera:
+  sensor_models: config/simulation/sensor_models.yaml
+  height_m: 0.52
+  pitch_stddev_deg: 2.0
+  roll_stddev_deg: 1.5
+  position_radius_m: 11.0
+  heading_spread_deg: 100
+  update_rate_hz: 5
+# heading_spread_deg: camera heading = direction to the clearing centre ± this.
+# One Gazebo server run per chunk; each chunk has its own sun direction.
+chunks:
+  scenes_per_chunk: 100
+  sun_elevation_deg: [25, 75]
+# Scene sampling. Objects are placed in front of the camera (|bearing| <= max_bearing_deg),
+# inside the clearing, away from features, keep-clear zones and each other.
+scene:
+  objects_per_scene: [1, 5]
+  # Vehicles need far more free ground than people/backpacks; the first render (weights
+  # 0.4/0.2/0.2/0.2, no heading bias) placed almost no trucks, so vehicles are up-weighted.
+  class_weights: {person: 0.35, car: 0.25, truck: 0.3, backpack: 0.1}
+  max_bearing_deg: 42
+  field_radius_m: 14.5
+  feature_margin_m: 0.3
+  # Small rocks may sit under/next to a vehicle; trees, bushes and keep-clear zones may not.
+  ignore_features: {car: [rock], truck: [rock]}
+  distance_m:
+    person: [3.0, 22.0]
+    car: [4.0, 20.0]
+    truck: [5.0, 22.0]
+    backpack: [2.5, 12.0]
+  footprint_radius_m:
+    person: 0.4
+    car: 2.2
+    truck: 3.0
+    backpack: 0.3
+  copies_per_model: 2
+  max_placement_attempts: 200
+  max_scene_attempts: 20
+# Labels come from the Gazebo boundingbox_camera (2D visible boxes, Label system = class id).
+labels:
+  min_box_width_px: 4
+  min_box_height_px: 8
+# Fuel models pinned by version. "Hatchback red"/"Hatchback blue" were dropped after the preview
+# render: in Fortress they render identical to "Hatchback" (same mesh, colour not applied), so
+# "Hatchback blue" in the test pool would have leaked a train instance. COCO convention: SUVs/hatchbacks are car; pickups, box,
+# delivery and fire trucks are truck.
+models:
+  - {class_id: person, pool: sim_pool_train, owner: OpenRobotics, name: Standing person, version: 3, license_id: 1}
+  - {class_id: person, pool: sim_pool_train, owner: OpenRobotics, name: Walking person, version: 3, license_id: 1}
+  - {class_id: person, pool: sim_pool_train, owner: OpenRobotics, name: FemaleVisitor, version: 2, license_id: 2}
+  - {class_id: person, pool: sim_pool_train, owner: OpenRobotics, name: Scrubs, version: 2, license_id: 2}
+  - {class_id: person, pool: sim_pool_test, owner: OpenRobotics, name: Casual female, version: 4, license_id: 1}
+  - {class_id: person, pool: sim_pool_test, owner: OpenRobotics, name: Nurse, version: 2, license_id: 2}
+  - {class_id: car, pool: sim_pool_train, owner: OpenRobotics, name: SUV, version: 4, license_id: 1}
+  - {class_id: car, pool: sim_pool_train, owner: OpenRobotics, name: Hatchback, version: 3, license_id: 1}
+  - {class_id: car, pool: sim_pool_test, owner: OpenRobotics, name: Prius Hybrid, version: 3, license_id: 1}
+  - {class_id: truck, pool: sim_pool_train, owner: OpenRobotics, name: Pickup, version: 4, license_id: 1}
+  - {class_id: truck, pool: sim_pool_train, owner: OpenRobotics, name: TruckBox, version: 2, license_id: 2}
+  - {class_id: truck, pool: sim_pool_test, owner: OpenRobotics, name: Fire truck, version: 3, license_id: 1}
+  - {class_id: truck, pool: sim_pool_test, owner: OpenRobotics, name: TruckDelivery, version: 2, license_id: 2}
+  - {class_id: backpack, pool: sim_pool_train, owner: OpenRobotics, name: Backpack, version: 3, license_id: 1}
+  - {class_id: backpack, pool: sim_pool_train, owner: GoogleResearch, name: Jansport_School_Backpack_Blue_Streak, version: 1, license_id: 2}
+  - {class_id: backpack, pool: sim_pool_test, owner: OpenRobotics, name: JanSport Backpack Red, version: 6, license_id: 1}
+  - {class_id: backpack, pool: sim_pool_test, owner: GoogleResearch, name: Olive_Kids_Trains_Planes_Trucks_Bogo_Backpack, version: 1, license_id: 2}

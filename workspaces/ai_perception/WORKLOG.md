@@ -1,5 +1,65 @@
 # Worklog - AI / Perception
 
+## 2026-11-04 - AI-DATASET-002 `dataset_v0.2` (Gazebo render) ve `EXP_AI_007` (MVP I5 ikinci dilim)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-DATASET-002`, branch `feature/ai-i5-dataset-v0.2`
+- Yapılanlar: Kararlar İlker'de (aynı 4 sınıf; train/val/test ~1500). `build_sim_dataset.py` (render/assemble): kanonik dünya değiştirilmeden, RGB + `boundingbox_camera` rig, sürümü sabit CC0/CC-BY Fuel modelleri, sahne başına tohumlu yerleşim, test havuzu görülmemiş modeller. Önizleme ile 19 model kontrol edildi; Hatchback red/blue Hatchback ile aynı render olduğu için çıkarıldı (sızıntı). İlk render 0 truck üretti (yerleşim kısıtı); ayarlar düzeltildi, ilk render atıldı, `unplaced` kayda eklendi; servis zaman aşımı için tekrar eklendi.
+- Doğrulama (actually run): `validate_dataset.py dataset_v0.2 --with-data --check-images` (1503 checksum); EXP_AI_007: val AP 0.492, test AP 0.608; val'de seçilen eşik 0.5 (F1 0.753 vs en iyi 0.754).
+- Çalıştırılmayan: fine-tune, mesafe bazlı analiz, gerçek görüntü.
+- Sonuç: I5 DONE.
+- Sonraki adım: I6; v0.2 fine-tune İlker onayıyla.
+- Handoff: None.
+
+## 2026-11-04 - AI-OPPOINT-001 eşik değerinde precision/recall (`EXP_AI_006`)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-OPPOINT-001`, branch `feature/ai-operating-point`
+- Yapılanlar: `ai/eval/operating_point.py` (kayıtlı COCO tespitlerinden sabit eşiklerde sınıf bazında P/R/F1; model çalıştırmaz). EXP_AI_004 ONNX tespitleriyle 0.30–0.70.
+- Doğrulama (actually run): eşik 0.5 micro P 0.929 / R 0.593 / F1 0.724; F1 en yüksek 0.35 (0.757). İlk koşuda sınıf kimliği hatası (COCO id yerine dataset id) truck/backpack'i 0 gösterdi; düzeltildi, girdi sha256'ları kayıtlı.
+- Çalıştırılmayan: sim/saha görüntüsünde eşik seçimi (dataset_v0.2).
+- Sonuç: DONE; varsayılan 0.5 korundu ve belgelendi.
+- Sonraki adım: I5 ikinci dilim `dataset_v0.2`.
+- Handoff: None.
+
+## 2026-11-04 - AI-SIMLIVE-001 Gazebo canlı test ve en yeni kare politikası (MVP I5 ilk dilim)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-SIMLIVE-001`, branch `feature/ai-i5-gazebo-live`
+- Yapılanlar: `latest_frame.py` (tek yuvalı en yeni kare tamponu) + worker thread; düşen bayat kareler sayılıyor. Ctrl+C'de çift SIGINT ile `destroy_node` ortasında ölme hatası (I4'ten beri) ve kapanışta uçuştaki publish hatası düzeltildi. `EXP_AI_005`.
+- Doğrulama (actually run): colcon build/test 10/0/0; `rover_bringup sim.launch.py headless:=true` + node `use_sim_time:=true` 60 s: tek yayıncı, state_reliable, frame doğru, 7.1 Hz çıkış, görüntü yaşı 170 ms ort., 0 tespit (sahnede hedef sınıf yok); SIGINT temiz kapanış 334 ms. 15 Hz replay I4/I5 dönüşümlü ×2: yaş 407/416 -> 136/137 ms, çıkış 10.5–11.1 -> 9.8–10.0 Hz.
+- Çalıştırılmayan: hedef sınıflı sim nesneleri (dataset_v0.2), Gateway, GPU/TensorRT, Jetson, sürüş sırasında test.
+- Sonuç: I5 ilk kabul kriteri DONE; `dataset_v0.2` kaldı.
+- Sonraki adım: `dataset_v0.2`.
+- Handoff: None (yeni yok).
+
+## 2026-11-04 - AI-DETNODE-001 `/perception/detections` node (MVP I4)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-DETNODE-001`, branch `feature/ai-i4-detections-node`
+- Yapılanlar: `rover_perception` node + ortak `rfdetr_onnx.py` modülü, launch/config/testler; topic/QoS/frame registry'den; salt-okunur `model_version`/`dataset_version`/`model_sha256`. Modül setuptools'suz CMake ile kuruluyor (imaj setuptools/packaging çatışması).
+- Doğrulama (actually run): colcon build/test 6/0/0; launch + 1280x720@15 Hz replay: tek yayıncı, state_reliable QoS, doğru parametreler, ~8.6 Hz çıkış; eval refactor byte-identical.
+- Çalıştırılmayan: Gazebo canlı, Gateway, GPU/TensorRT, Jetson.
+- Sonuç: DONE (I4).
+- Sonraki adım: I5 Gazebo kamera canlı testi.
+- Handoff: Oğuzhan (Gateway sürüm meta verisi), Oğuzhan/Baran (imaj setuptools).
+
+## 2026-11-04 - AI-ONNX-001 RF-DETR-N ONNX ve `EXP_AI_004` (MVP I3)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-ONNX-001`, branch `feature/ai-i3-onnx`
+- Yapılanlar: RF-DETR-N ONNX export (opset 17, FP32); `rfdetr`siz ön/son işlemli onnxruntime değerlendiricisi; PyTorch eşdeğerlik kontrolü; aynı ortamda zamanlama. Ekip imajı değişmedi (`exp_ai_004` kilitli ortam).
+- Doğrulama (actually run): ONNX AP 0.4044 = PyTorch; 1037 güvenli tespit birebir (min IoU 0.9997); PyTorch GPU 17.4 ms, ORT CPU 77–90 ms; repository validator'ları.
+- Çalıştırılmayan: ONNX GPU/TensorRT, FP16/INT8, Jetson, ROS node, Gazebo.
+- Sonuç: DONE (I3).
+- Sonraki adım: I4 `/perception/detections` node.
+- Handoff: None.
+
 ## 2026-11-02 - AI-GROUND-001 ground_anomaly_dataset_v0.1 spesifikasyonu ve validasyonu (MVP B1)
 
 - İnsan sorumlu: Baran Azabağaoğlu

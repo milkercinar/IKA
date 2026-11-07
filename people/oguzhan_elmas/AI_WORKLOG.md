@@ -4,6 +4,139 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-04 — R6-LIO-INTEGRATION-029 — GLIM LiDAR-inertial haritalama entegrasyonu ve ROS contract 1.4.0
+
+- Kayıt durumu: COMPLETED (R6 dördüncü dilimi; R6 IN_PROGRESS)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; C yolunu seçti, contract değişikliğine "gerekiyorsa yap" dedi, ardından "şimdi ne yapman gerekiyorsa onu yap".
+- İstek ve kapsam: R6'nın sıradaki adımı: GLIM'i sisteme kalıcı bağlamak, `map -> odom` sahibini belirlemek, contract'ı buna göre revize etmek.
+- Başlangıç durumu: `develop` `4078a7f` (orman dünyası + İlker'in I3/I4 tespit düğümü); GLIM yalnız geçici denemelerde çalışıyordu; contract 1.3.0.
+- Ayrıntılı yapılanlar: GLIM config/launch (`rover_navigation`), `lio_map_bridge` (tek `map -> odom`, `/localization/pose`, `/mapping/points`, sağlık kapısı), seviye `base_link` taraması, sim launch/RViz, `test_sim_mapping.py`, mevcut testlerin ADR'ye göre güncellenmesi, ROS contract 1.4.0 (topic/frames/versions, Interface v1, TF, ROS2 arayüz, mimari, README'ler, AGENTS/AI_CONTEXT/PROJECT_STATUS), validatör, ADR, `EXP_SLAM_001` LIO dilimi, elle kontrol listesine 3 madde, ekip handoff'u. Canlı entegrasyonda üç sorun bulunup düzeltildi (TF kuyruğu açlığı, launch argüman sızıntısı, alt harita gecikmesi).
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_navigation/{config/glim/*.json,config/scan_projection.yaml,launch/lio_mapping.launch.py,launch/scan_projection.launch.py,scripts/lio_map_bridge.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,rviz/sim.rviz,test/test_sim_mapping.py,test/test_sim_sensors.py,test/test_sim_localization.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/{rover_localization,rover_interfaces}/README.md`; `compatibility/{topic_contract,frames,versions}.yaml`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `AGENTS.md`; `AI_CONTEXT.md`; `PROJECT_STATUS.md`; `docs/01_team/{ONBOARDING_OGUZHAN,MINE_SURVEY_ROLE_PLAN}.md`; `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`; `docs/05_autonomy/{slam_mapping,localization_sensor_fusion,AREA_SURVEY_AND_HAZARD_ROUTING}.md`; `docs/08_simulation_gazebo/setup_and_usage.md`; `docs/09_modules/ground_scan.md`; `docs/10_interfaces_protocols/{ROVER_COMMUNICATION_INTERFACE_V1,ROS2_INTERFACE_CONTRACT,TF_FRAME_CONVENTION}.md`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `people/oguzhan_elmas/{MVP_PLAN,PROFILE,AI_WORKLOG}.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG,experiments/EXP_SLAM_001}.md`; `workspaces/_shared/HANDOFF.md`.
+- Kararlar ve contract etkisi: ADR "R6 LiDAR-Inertial Haritalama (GLIM) ve ROS Contract 1.4.0" (Oğuzhan onaylı). ROS 1.4.0: `map -> odom` → `lio_map_bridge`; `/sensors/lidar/scan` frame `base_link`; üreticiler adlandırıldı; `/glim_ros` özel alan; `/mapping/map` 3B projeksiyonu. MQTT 1.1.0 / payload 1.0.0 değişmedi.
+- Doğrulama: `EXP_SLAM_001` LIO dilimi iki koşu 0.013 m / ≤ 0.001 rad (eşik 0.20 m / 0.07 rad); tam colcon suit: 1. koşu 82 testte 1 hata (smoke kapanışında Gazebo köprüsü SIGABRT), smoke tek başına 3/3; 2. koşu 82/82 (1 atlanan: İlker'in model dosyası gerektiren testi); GUI'de 9.5 m rotada harita pozu 0.005 m vs EKF 0.32 m; altı repo validatörü.
+- Çalıştırılmayanlar: `/mapping/map` ve `/mapping/traversability` (henüz yok); harita kaydetme/yükleme; Jetson/CUDA GLIM; tamamen açık alan ve rampa senaryoları; Nav2 ile tüketim (R8).
+- Git teslimi: `feature/autonomy-r6-lio-mapping`; commit, CI ve `origin/develop`'a teslim bu oturumda; integrated commit Git geçmişinde.
+- Handoff ve bağımlılıklar: `_shared/HANDOFF.md`'de ekip bilgilendirmesi (MQTT değişmedi; sim imajı yeniden derlenmeli).
+- Açık riskler ve TBD: Aralıklı Gazebo köprüsü kapanış çökmesi (izlenecek); `/mapping/points` best-effort ve seyrek, geç tüketici ilk haritayı bekler; GLIM CPU yükü ve Jetson performansı ölçülmedi; açık alanda LiDAR odometrisi zayıf (sağlık kapısı + EKF sınırlar); alt harita ayarı sim'e göre.
+- Sonraki adım: 3B haritadan `/mapping/map` ve `/mapping/traversability` projeksiyon düğümü ve tam `EXP_SLAM_001`.
+
+
+## 2026-11-04 — R6-WOODED-WORLD-028 — Ağaçlık-kayalık toprak açıklık sim dünyası
+
+- Kayıt durumu: COMPLETED (R6 üçüncü dilimi; R6 IN_PROGRESS)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; ekran görüntüsüyle mevcut alanın gerçekçi olmadığını belirtti ve "ağaçlık kayalık toprak bir alan" istedi, ardından "şimdi ne yapman gerekiyorsa onu yap".
+- İstek ve kapsam: Sim dünyasını gerçek kullanım alanına benzer ağaçlık, kayalık toprak alana çevirmek; ardından R6'ya devam.
+- Başlangıç durumu: `develop` `6099cfc`; dünya görsel rölyef + 12 kaya.
+- Ayrıntılı yapılanlar: Tek yapılandırmadan (`terrain.yaml`) deterministik üretilen 50 m görsel rölyef ve çarpışmalı 162 ağaç / 90 çalı / 140 kaya; test alanları, hedef koridorları, rampa yaklaşımı ve engeller boş; test bunu SDF'ten doğrular. GLIM bu ortamda zemin kırpmasız da 4 mm / 0° (EKF 0.32 m).
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_simulation/{config/terrain.yaml,scripts/generate_terrain.py,test/test_terrain.py,worlds/ika_survey_field.sdf,CMakeLists.txt}` (eski `terrain_relief.*` yeniden adlandırıldı); `DECISIONS.md`; `compatibility/versions.yaml`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `workspaces/rover_core/{WORKLOG.md,experiments/EXP_SLAM_003.md}`; bu günlük.
+- Kararlar ve contract etkisi: R6 Sim Arazisi ADR'sine ek; contract değişmedi.
+- Doğrulama: tam colcon suit 70/70; `rover_simulation` 16/16; altı repo validatörü; GUI'de görsel kontrol (kamera ve LiDAR'da ağaç/kaya/çalı), sim RTF ~0.88.
+- Çalıştırılmayanlar: Yazılımsal render (GPU'suz) makinede performans; fizik zemini hâlâ düz (gerçek eğimli arazi fiziği yok).
+- Git teslimi: `feature/autonomy-r6-lio-mapping`; commit, CI ve `origin/develop` fast-forward bu oturumda.
+- Handoff ve bağımlılıklar: Ekip sim'i yeniden derleyince yeni dünyayı görür; GPU'suz makinelerde render yükü artabilir.
+- Açık riskler ve TBD: Ağaç/kaya dağılımı gerçek bir saha ölçümü değil; fizik zemini düz.
+- Sonraki adım: R6 haritalama ADR'si (ROS 1.4.0) ve GLIM entegrasyonu.
+
+
+## 2026-11-04 — R6-TERRAIN-SLICE2-027 — MVP R6 ikinci dilim: gerçekçi sim arazisi ve GLIM zemin bandı bulgusu
+
+- Kayıt durumu: COMPLETED (R6 ikinci dilimi; R6 IN_PROGRESS)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "şimdi sonraki adıma geç" ile önerilen arazi adımını onayladı.
+- İstek ve kapsam: Sıradaki R6 adımına geçmek: düz sim zemininin yarattığı LiDAR odometri yapaylığını gidermek ve GLIM'i ayarsız ölçmek.
+- Başlangıç durumu: `develop` `0281cc0` (as-is zarf, Airy aday LiDAR, GLIM'li imaj); ilk GLIM denemesi düz zeminde dönüşü bastırıyordu.
+- Ayrıntılı yapılanlar: Deterministik, derlemede üretilen görsel mikro-rölyef modeli ve 12 çarpışmalı kaya; launch kaynak yolu; işaret/çizgi yükseltme; birim test. GLIM 13 deneme (`EXP_SLAM_003`): arazi tek başına ve IMU güveni, yakın eşik, kaba voxel, gövde kırpma, zemin seyreltme çözmedi; zemin bandını (`imu` z ≤ 0.0) eşleştirmeden çıkarmak çözdü (0.031 m / 0.95° vs EKF 0.341 m). Kök neden: öne yatık yarımkürede görünür zemin parçasının sensöre sabit sınırı ve simetrik olmayan tarama eğrileri.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_simulation/{config/terrain_relief.yaml,scripts/generate_terrain_relief.py,test/test_terrain_relief.py,worlds/ika_survey_field.sdf,launch/world.launch.py,CMakeLists.txt,package.xml}`; `workspaces/rover_core/experiments/EXP_SLAM_003.md`; `DECISIONS.md`; `compatibility/versions.yaml`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`; `workspaces/rover_core/{ACTIVE_TASK,WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R6 Sim Arazisi ve Yatık LiDAR'da Zemin Bandı Bulgusu". Fizik zemini düz kaldı; ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi. GLIM ayarları geçici `/tmp` config'te denendi, repoya bağlanmadı.
+- Doğrulama: tam colcon suit 68/68 yeşil (`EXP_SLAM_002` 0.007 m / 0.0001 rad); üreteç determinizmi (aynı SHA-256); altı repo validatörü; GUI'de arazi ve LiDAR ~9.8 Hz gözlendi.
+- Çalıştırılmayanlar: GLIM'in kalıcı entegrasyonu, sağlık kapısı ve eşikli `EXP_SLAM_001`; tamamen açık alan senaryosu; fiziksel arazi ölçümü.
+- Git teslimi: `feature/autonomy-r6-lio-mapping`; commit, CI ve `origin/develop` fast-forward bu oturumda; integrated commit Git geçmişinde.
+- Handoff ve bağımlılıklar: Ahmet/Oğuzhan için TURAN sensör tasarımına not düşüldü: öne yatık Airy montajının LiDAR odometrisine etkisi fiziksel testte ölçülmeli.
+- Açık riskler ve TBD: Açık düz alanda zemin dışı yapı yoksa LiDAR odometrisi IMU'ya kalır; görsel rölyef fizik zeminiyle birebir değil; kaya/rölyef gerçek alan ölçümü değil.
+- Sonraki adım: R6 haritalama ADR'si ve GLIM entegrasyonu (ROS contract 1.4.0).
+
+
+## 2026-11-04 — R6-REAL-TANK-SLICE1-026 — MVP R6 ilk dilim: gerçek tanka hizalama, Airy 96 aday LiDAR ve GLIM
+
+- Kayıt durumu: COMPLETED (R6'nın ilk dilimi; R6 IN_PROGRESS)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; kararları verdi ("sistemi gerçek tankımıza en yakın şekilde ... C seçeneği", GLIM PPA kurulumuna "izin veriyorum", contract için "gerekiyorsa yap") ve tank ölçülerini bizzat bildirdi.
+- İstek ve kapsam: Simülasyonu gerçek tanka en yakın kurmak; R6'yı LiDAR-inertial (C) yoluyla ilerletmek.
+- Başlangıç durumu: `develop` `72419ae`; sim generic 16 kanal LiDAR ve 1.0 × 0.70 m sandbox; 6 gündür açık GUI container'ında Gazebo kapanmıştı.
+- Ayrıntılı yapılanlar: Airy 96 değerleri üretici kılavuzundan; LIO adayları GitHub/doküman kanıtıyla karşılaştırıldı ve GLIM seçildi. As-is zarf `sandbox_dimensions.yaml`'a (`as_is_measurements`), sim LiDAR Airy aday profiline (`sensor_models.yaml`), pitch +90° üst-ön montaj varsayımı; Xacro LiDAR görseli; Collision Monitor poligonu; `Dockerfile.sim`'e sabit GLIM 1.2.2; validatör/testler; ADR ve dokümanlar. Önceki imaj yerelde `ika-dev-sim:pre-r6-ffca552`. GLIM geçici config ile GUI simde çalıştırıldı; bulgular WORKLOG'da (TF yalıtımı, `global_shutter_lidar`, gövde kırpma, düz zemin tarama-deseni degenerasyonu; zemin kırpılınca 0.057 m / 0.5° vs EKF 0.33 m).
+- Değiştirilen/oluşturulan dosyalar: `config/simulation/{sandbox_dimensions,sensor_models}.yaml`; `ros2_ws/src/rover_description/{urdf/sensors.xacro,config/visual_assets.yaml,test/test_description.py}`; `ros2_ws/src/rover_navigation/config/safe_control_simulation.yaml`; `docker/Dockerfile.sim`; `interfaces/tests/validate_ros_contract.py`; `compatibility/versions.yaml`; `DECISIONS.md`; `PROJECT_STATUS.md`; `docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md`; `docs/08_simulation_gazebo/{DIGITAL_TWIN_FIDELITY_PLAN,GAZEBO_ROVER_SPEC,simulated_sensors}.md`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R6 Gerçek Tanka Hizalama" kabul (Oğuzhan). ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; yalnız sim montaj pozları/sensör parametreleri. Airy hâlâ aday (BOM `requirement_only`), ölçüm yöntemi TBD. `/sensors/lidar/scan` frame'i ve GLIM TF sahipliği sonraki R6 ADR'sine bırakıldı.
+- Doğrulama: Yeni imaj `4690f94ab62b` içinde GLIM 1.2.2/GTSAM 4.3.0; tam colcon suit 63 test (tek etiket testi düzeltildi, `rover_description` 16/16 yeniden); `EXP_SLAM_002` 0.006 m / 0.0001 rad; GUI'de LiDAR ~9.8 Hz; altı repo validatörü; `git diff --check`.
+- Çalıştırılmayanlar: GLIM'in launch entegrasyonu ve kabul deneyi (`EXP_SLAM_001`) yok; düzeltmeden sonra tam suit yeniden koşulmadı (yalnız `rover_description`); fiziksel ölçüm doğrulaması yok.
+- Git teslimi: `feature/autonomy-r6-lio-mapping`; commit, CI ve `origin/develop` fast-forward bu oturumda; integrated commit Git geçmişinde.
+- Handoff ve bağımlılıklar: Her geliştirici sim imajını yeniden derlemeli. Ahmet: LiDAR mast konumu ve palet genişliği/yerden yükseklik ölçüleri (şu an varsayım).
+- Açık riskler ve TBD: Kusursuz düz sim zemini LIO'yu yapay biçimde yanıltıyor; palet genişliği/yüksekliği, yerden yükseklik, kütle, mast konumu ölçülmedi; Airy montajının üretici uygunluğu TBD; CPU GLIM'in Jetson performansı ölçülmedi.
+- Sonraki adım: Test dünyasını gerçekçi araziye (eğimli/engebeli zemin, dağınık doğal engeller) çevirip GLIM'i ayarsız (zemin kırpmasız) tekrar ölçmek.
+
+
+## 2026-11-04 — TURAN-MVP-ROUTE-025 — MVP rotasının TURAN'a göre güncellenmesi ve kayıt tutarlılığı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner/coordinator; plan değişikliğini "MVP rotamı güncelleyebilirsin" talimatıyla onayladı.
+- İstek ve kapsam: Önce depoyu salt okunur inceleyip kanıta dayalı analiz vermek (mimari, tamamlananlar, MVP sırası, ekip kesişimleri, contract'lar, TBD'ler, tutarsızlıklar); ardından MVP rotasını yeni TURAN eklemelerine göre güncellemek ve sıradaki işe devam etmek.
+- Başlangıç durumu: Temiz `develop` = `origin/develop` `97ff273`; `check_dev_setup.sh` 0 hata, `sync_develop.sh` güncel. MVP planı TURAN öncesiydi ve üst kısmı hâlâ "R2 başlangıç işi" diyordu; birçok kayıt R2/R3, ROS 1.2 veya "SLAM Toolbox baseline tamam" gibi eski ifadeler taşıyordu.
+- Ayrıntılı yapılanlar: (1) Salt okunur analiz: kök belgeler, TURAN mimari/sensör/modül/Ground/doğrulama belgeleri, donanım/BOM/CAD, Interface v1/TF/compatibility/şemalar, sim/test belgeleri, rol/kişi/workspace kayıtları, ROS paket ve Ground README'leri ile kod incelendi; 15 tutarsızlık listelendi. (2) MVP planı: R sırası korundu; R6'ya TURAN notu ve "Airy öne yatay aday geometrisine uyarlanabilirlik + `/localization/pose` üreticisi" kabul kriteri; T1-T5 TURAN hattı (Airy aday FoV fixture, modül durum/profil sözleşmesi, genişletilmiş görev komutları, GNSS heading/RTK/georeference, 3B parça aktarımı) R12 sonrası, ADR-gated; H1'e Airy/UM982 `candidate` kaydı ve ESP32/STM32 MCU rolü; K2 Git kanıtıyla güncellendi (K izinde K1 zaten IN_PROGRESS olduğu için K2 TODO kaldı). (3) Kendi/ortak kayıt düzeltmeleri (18 tam metin değişikliği).
+- Değiştirilen/oluşturulan dosyalar: `people/oguzhan_elmas/{MVP_PLAN,PROFILE,AI_WORKLOG}.md`; `workspaces/rover_core/{STATUS,HANDOFF}.md`; `workspaces/_shared/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md`; `workspaces/mechanical/HANDOFF.md` (Rover Core'un gönderdiği handoff durum satırı); `docs/03_hardware/CURRENT_HARDWARE_STATE.md` (rol satırı); `DECISIONS.md` (2026-10-07 TF ADR kısmi supersede notu); `PROJECT_STATUS.md`; `docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md` (MCU ifadesi); `docs/09_modules/ground_scan.md`; `ros2_ws/src/rover_bringup/README.md`.
+- Kararlar ve contract etkisi: Plan değişikliği Oğuzhan onaylı; yeni ADR yok. ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0, frame/topic/schema ve fiziksel durum değişmedi. İlker ve Zeynep'in kendi workspace kayıtlarına dokunulmadı; düzeltme ihtiyacı `_shared/HANDOFF.md`'de.
+- Doğrulama: Analiz öncesi ve teslim öncesi altı repo validatörü (`validate_examples`, `validate_hardware_state`, `validate_person_history`, `validate_repository`, `validate_ros_contract`, `validate_team_workflow`) ve `git diff --check`; `show_person_history.py oguzhan` Current MVP R6 gösteriyor.
+- Çalıştırılmayanlar: ROS/Gazebo/colcon testleri ve uygulama testleri; görev yalnız doküman/plan.
+- Git teslimi: `feature/shared-turan-mvp-route`; commit, CI ve `origin/develop` fast-forward bu oturumda yapılır, integrated commit `_shared/ACTIVE_TASK.md` ve Git geçmişindedir.
+- Handoff ve bağımlılıklar: İlker (AI kayıtlarını kapat), Zeynep (GS-FAKE-002 kapanışı, FAKE_ROVER_ARCHITECTURE checkpoint, keep-out/unreachable semantiği), Baran (iş bölümü onayı), Nisa ve Ahmet/Sümeyye (TURAN girdileri) `_shared/HANDOFF.md`'de.
+- Açık riskler ve TBD: Zeynep'in kısmi bitiş teyidi ve Docker imaj digest sabitleme kararı Oğuzhan'da bekliyor; Baran onayı R14'ü, Nisa/Ahmet görev yokluğu H1/T hattını riske atıyor. Elle sim kontrol listesinin rampa/dedektör sonuçları kayıtlı değil.
+- Sonraki adım: MVP R6'yı `feature/autonomy-r6-mapping` ile açıp 3B mapper/scan projeksiyonu/2.5D seçimi için sim imajında kanıt topla ve ADR seçeneklerini Oğuzhan'a sun.
+
+
+## 2026-11-04 — TURAN-MODULAR-DOCS-024-CLOSE — Dokümanların develop'a teslimi
+
+- Kayıt durumu: COMPLETED_SHARED_ON_ORIGIN_DEVELOP
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI); Oğuzhan commit/push talimatını açıkça verdi.
+- Kişinin bu görevdeki rolü: owner/coordinator.
+- İstek ve kapsam: Önceki TURAN dokümantasyon değişikliklerini commit/push yapmak ve başka AI sohbetine aktarılacak okuma promptu hazırlamak.
+- Başlangıç durumu: 63 Markdown dosyası `feature/shared-turan-modular-docs` dalında yerel değişiklikti; önceki talimat gereği paylaşılmamıştı.
+- Ayrıntılı yapılanlar: Statik validatorlar tekrarlandı; `4c67692` commit'i oluşturulup feature branch'e push edildi; GitHub Actions `41823016571` yeşil olduktan sonra aynı commit `develop`a fast-forward edilip `origin/develop`a push edildi. Paylaşım durumu AI/root/shared kayıtlarında düzeltildi. `main` dokunulmadı.
+- Değiştirilen/oluşturulan dosyalar: Önceki kişisel kayıt 63 Markdown dosyasını sayar; bu kapanışta `AI_INSTRUCTIONS.md`, `PROJECT_STATUS.md`, `workspaces/_shared/{ACTIVE_TASK,STATUS,WORKLOG,HANDOFF}.md` ve bu kişisel günlük teslim durumu için güncellendi.
+- Kararlar ve contract etkisi: Yeni teknik ADR/topic/frame/schema yok; ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 korundu.
+- Doğrulama: 13 valid + 4 negative schema, repository 48 JSON/27 YAML/11 XML/386 local link, ROS/team/person/hardware validatorları, `git diff --check` ve feature GitHub Actions yeşil. Runtime/hardware çalıştırılmadı.
+- Çalıştırılmayanlar: ROS/Gazebo/app build/runtime, fiziksel sensör/CAD/elektrik/kalibrasyon testleri; görev doküman teslimidir.
+- Git teslimi: Doküman commit'i `4c67692` `origin/develop` üzerindedir; kapanış kaydı ayrı takip commit'iyle aynı branch'e gönderilir. `main` release-only kaldı.
+- Handoff ve bağımlılıklar: Diğer sohbetler dosyaları görmek için temiz repo kopyasında `origin/develop`ı fetch/pull etmeli, ardından `AI_CONTEXT.md` ve canonical docs/rol kayıtlarını okumalıdır.
+- Açık riskler ve TBD: Airy/UM982 seçimi, kamera sayısı, modül/CAN/RTK, video/3B transfer ve physical acceptance hâlâ kanıtsız/TBD.
+- Sonraki adım: Oğuzhan ayrı kod/ADR görevlerini kanıt ve rol sahipleriyle açar; başka sohbet önce tüm güncel dosyaları okur.
+
+
+## 2026-11-04 — TURAN-MODULAR-DOCS-024 — TURAN modüler ürün yönünün belgelenmesi
+
+- Kayıt durumu: DOCUMENTATION_COMPLETE_LOCAL_ONLY_NOT_SHARED
+- İnsan sahibi: Oğuzhan Elmas. Oğuzhan gereksinimi verdi; diğer rol sahipleri bu oturumda uygulama yapmadı.
+- İşi yapan: Oğuzhan Elmas (AI).
+- Kişinin bu görevdeki rolü: owner/coordinator.
+- İstek ve kapsam: Pasted kapsamlı TURAN Robotics karar metni ve iki konsept görseline göre mevcut IKA dokümanlarını ayrıntılı inceleyip güncellemek; kod, ROS node, API, donanım kurulumu, sistem çalıştırma, commit ve push yapmamak.
+- Başlangıç durumu: `develop` 12 commit gerideydi; salt okunur kontrol ilk SSH publickey hatası verdi. `gh` credential ile HTTPS üzerinden temiz fast-forward yapılıp `c998a418` baseline'ında `feature/shared-turan-modular-docs` açıldı. R1-R5 generic Gazebo kanıtı ve Ground backend v0.1/frontend v0.2 vardı; Fake v0.2 survey PR #10 bu baseline'da `develop`a birleşmişti. Eski Ground `IN_REVIEW` kayıtları Git kanıtıyla düzeltildi. TURAN markası/modüler ürün/panorama hedefi canonical belgelerde yoktu.
+- Ayrıntılı yapılanlar: TURAN Robotics/TURAN İKA/TURAN Ground kimliği, sabit paletli platform + sabit algılama/otonomi + çıkarılabilir ön görev modülü; Airy 96 öne yatay yarımküre ve arka kör alan; Holybro UM982 çift onboard anten + ayrı RTK correction; çoklu RGB/panorama; modül mekanik kilit/korumalı güç/CAN veya EEPROM/health/Nav2 profil kapıları; altı Ground ekranı/komut olgunluğu/3B map aktarım önceliği; Fake/Gazebo/Physical parity ve sim ürün test matrisi belgelendi. Eski BÖRÜ/sabit görev/tek kamera ifadeleri ürün hedefi ile bugünkü contract ayrımı kurularak düzeltildi. İlker+Baran AI, Zeynep Ground, Nisa Electrical, Ahmet+Sümeyye Mechanical rol haritası korundu.
+- Değiştirilen/oluşturulan dosyalar: `README.md`, `AI_CONTEXT.md`, `AGENTS.md`, `AI_INSTRUCTIONS.md`, `PROJECT_STATUS.md`, `DECISIONS.md`, ilgili `docs/00_overview`, `01_team`, `02_system_architecture`, `03_hardware`, `06_ai_perception`, `07_ground_station`, `08_simulation_gazebo`, `09_modules`, `10_interfaces_protocols`, `11_testing`, `13_roadmap`, `15_research`, `ground_station/README.md`, `workspaces/*/CONTRACT_USAGE.md` ve shared task kayıtları. Yeni canonical kaynaklar `TURAN_PRODUCT_ARCHITECTURE.md`, `TURAN_SENSOR_AND_GNSS_DESIGN.md`, `TURAN_GROUND_REQUIREMENTS.md`, `TURAN_PRODUCT_VALIDATION.md`.
+- Kararlar ve contract etkisi: 2026-11-04 ürün yönü ADR'si tasarım kabulüdür; ROS `1.3.0`, MQTT `1.1.0`, payload `1.0.0`, Humble/Jammy/Fortress/CycloneDDS, TF/topic/schema ve güvenlik sınırı değiştirilmedi. Yeni module/camera/GNSS/mission arayüzleri gelecek ADR'ye bağlıdır.
+- Doğrulama: `validate_examples.py` 13 valid/4 expected-negative; `validate_repository.py` 48 JSON/27 YAML/11 XML/386 local link; ROS, team, person, hardware validators ve `git diff --check` geçti. Yalnız statik kontrol yapıldı.
+- Çalıştırılmayanlar: ROS/Gazebo/app build/runtime, broker, fiziksel donanım/CAD/kalibrasyon/elektrik testi; kullanıcı bu görevde bunları istemedi.
+- Git teslimi: Yerel `feature/shared-turan-modular-docs`; commit/push kullanıcı tarafından açıkça yasaklandı; `LOCAL_ONLY_NOT_SHARED`. Diğer AI sohbetleri `origin/develop` üzerinden bu değişiklikleri henüz okuyamaz.
+- Handoff ve bağımlılıklar: Her rolün onboarding/contract kullanım belgesi güncel hedef ile mevcut sözleşmeyi ayırır. Uygulama görevleri ayrı sahipli task, ADR, schema ve parity kabulüyle açılmalıdır.
+- Açık riskler ve TBD: Airy montajı/tedariği, kamera sayısı ve lensler, UM982 correction/georeference, modül konektörü/CAN/kimlik, Nav2 profil eşikleri, 3B/video transport, özel saha ağı ve bütün fiziksel güvenlik kabulü bilinmiyor.
+- Sonraki adım: Oğuzhan yerel doküman taslağını gözden geçirir; sonraki ayrı işte R6 ve ürün arayüz ADR'leri için sahipli görevler açar.
+
+
 ## 2026-10-29 — SIM-MANUAL-CHECKS-023 — R1-R5 elle simülasyon kontrol araçları ve tam test tekrarı
 
 - Kayıt durumu: COMPLETED

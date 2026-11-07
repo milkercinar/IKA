@@ -1,5 +1,34 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-11-04 - TURAN-MVP-ROUTE-025 - MVP rotası ve kayıt tutarlılığı
+
+- İnsan sahibi: Oğuzhan Elmas; uygulayan AI: Oğuzhan Elmas.
+- Yapılan: `people/oguzhan_elmas/MVP_PLAN.md` TURAN'a göre güncellendi (R sırası aynı; R6 TURAN kriteri; T1-T5; H1 aday kaydı; K2 kanıtı). Eski/çelişkili ifadeler: PROFILE, rover_core STATUS/HANDOFF, _shared ACTIVE_TASK/STATUS, CURRENT_HARDWARE_STATE rol satırı, 2026-10-07 TF ADR supersede notu, PROJECT_STATUS, bringup README, ground_scan, mechanical HANDOFF durum satırı, TURAN mimarisindeki STM32 ifadesi.
+- Dokunulmayan: İlker ve Zeynep'in kendi workspace kayıtları; düzeltme ihtiyacı HANDOFF'a yazıldı.
+- Doğrulama: altı repo validatörü ve `git diff --check`; ROS/Gazebo çalıştırılmadı (yalnız doküman).
+
+
+## 2026-11-04 - TURAN-MODULAR-DOCS-024 kapanış: develop paylaşımı
+
+- İnsan sahibi: Oğuzhan Elmas; uygulayan AI: Oğuzhan Elmas. Kullanıcı önceki commit/push yasağını sonraki açık talimatıyla kaldırdı.
+- Teslim: `feature/shared-turan-modular-docs` üzerinde dokümantasyon commit'i `4c67692`; GitHub Actions `Contract and repository checks` run `41823016571` başarılı; aynı commit fast-forward ile `origin/develop`a gönderildi. `main` değiştirilmedi.
+- Kapsam: Önceki yerel kayıt artık tarihsel aşamadır. Kod, ROS/Gazebo runtime ve fiziksel donanım işi yapılmadı; frozen contract değişmedi.
+- Sonraki adım: Ekip üyeleri `bash scripts/check_dev_setup.sh` ardından temiz oturumda `bash scripts/sync_develop.sh` ile yeni dokümanları yükler; her rol kendi ürün gereksinimini ve canonical contract'ı okuyup ayrı sahipli görev açar.
+
+
+## 2026-11-04 - TURAN-MODULAR-DOCS-024 - Modüler ürün belgeleri
+
+- İnsan sahibi: Oğuzhan Elmas; uygulayan AI: Oğuzhan Elmas. Diğer ekip üyelerine uygulama atfedilmedi.
+- Başlangıç: `develop` 12 commit gerideydi; `gh` kimlik doğrulamalı HTTPS ile temiz fast-forward `c998a418` baseline'ına alındı. Bu baseline Fake Rover v0.2 PR #10'u zaten `develop`a birleştirmişti; eski Ground `IN_REVIEW` kayıtları tarihsel olarak düzeltildi. Ayrı `feature/shared-turan-modular-docs` branch'i açıldı. `scripts/check_dev_setup.sh` ilk SSH denemesinde publickey hatası verdi, HTTPS credential yolu ile geçti.
+- Yapılanlar: 2026-11-04 TURAN marka/ürün kararı; sabit platform/algılama ve çıkarılabilir ön modül; Airy 96 öne yatay FoV adayı, UM982 çift onboard anten + ayrı RTK correction, çoklu RGB/panorama hedefi; modül kilit/korumalı güç/CAN veya alternatif kimlik/health/Nav2 profil kapısı; Ground altı ekran/mission/3B aktarım önceliği ve sim doğrulama matrisi canonical dokümanlar ile root/rol/uydu belgelerine bağlandı. Güncel İlker+Baran AI, Zeynep Ground rol haritası korundu.
+- Kanıt sınırı: `CURRENT_HARDWARE_STATE.md`te kısmi fiziksel platform `reported_present_unverified`; okul yazılım gösterimi `SIMULATION_ONLY`. Mevcut sim LiDAR 16-kanal generic; Airy/UM982/modül/panorama/RTK/3B stream uygulanmadı. Konsept ekran/rover görselleri CAD veya ölçüm değildir.
+- Sözleşme: ROS 1.3.0, MQTT 1.1.0, payload 1.0.0 ve Humble/Jammy/Fortress/CycloneDDS değişmedi; yeni frame/topic/route eklenmedi. Yeni arayüzler ADR ve Fake/Gazebo/Physical parity testlerine bağlıdır.
+- Doğrulama: Schema 13 valid + 4 expected-negative; repository 48 JSON/27 YAML/11 XML ve 386 local link; ROS, team, person, hardware validators ve `git diff --check` geçti. Uygulama/runtime/hardware testleri talimat gereği çalıştırılmadı.
+- Git: Yerel feature branch, uncommitted ve `LOCAL_ONLY_NOT_SHARED`; kullanıcı açıkça commit/push istemedi.
+- Açık kararlar: exact Airy montaj/uyumu, kamera/lens sayısı, UM982 correction yolu, modül konnektörü/CAN/kimlik, güç/lock interlock değerleri, video/3B veri protokolü, network ve test eşikleri TBD.
+- Sonraki adım: Ayrı kod sohbetinde önce R6/temel güvenlik ve ihtiyaç duyulan ADR'leri sahipleriyle aç; doküman taslağı gözden geçince paylaşım kararını ayrı ver.
+
+
 ## 2026-10-26 - Zeynep PR #2'nin güncel develop'a entegrasyon incelemesi
 
 - İnsan sorumlu: Oğuzhan Elmas; Ground ürün sahibi Zeynep Çakır

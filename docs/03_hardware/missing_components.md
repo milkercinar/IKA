@@ -2,6 +2,8 @@
 
 This is a requirements-gap list, not an approved shopping list or procurement evidence. Existing tank/drive/battery/Jetson/RC/ESP32 items are tracked separately as reported-present/unverified. Software remains simulation-primary while physical platform pre-integration proceeds through safety gates.
 
+Güncel aday inceleme sırası: [Airy 96/UM982 ve RGB yerleşimi](TURAN_SENSOR_AND_GNSS_DESIGN.md), [çıkarılabilir modül standardı](../09_modules/module_standard.md). Airy 96, UM982, modül CAN/ESP32 veya panorama kamera sayısı bu listede “selected” anlamına gelmez.
+
 | Hardware | Priority | Status |
 | --- | --- | --- |
 | Existing chassis/track identity and condition | High | Physically present; measurements/model/condition verification TBD |

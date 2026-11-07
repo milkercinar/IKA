@@ -1,5 +1,7 @@
 # Canonical Gazebo Rover Specification
 
+2026-11-04 ürün yönü: [TURAN modüler mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md) ve [sim doğrulama matrisi](../11_testing/TURAN_PRODUCT_VALIDATION.md). Şimdiki L1 Gazebo LiDAR 16 kanallı generic fixture'dır, Airy 96 modellemesi değildir; kamera tek ön frame'dir, panorama yoktur. Yeni ürünün ön-hemisfer FoV, modül tak/çıkar, kimlik/lock/health, değişken footprint ve çift GNSS heading davranışları ayrı sim dilimleri ve kabul deneyleri gerektirir. Ayrıntılı modeller/fiziksel eşdeğerlik ancak seçilmiş BOM/CAD ve ADR ile kurulur.
+
 Status: Architecture Freeze v0.1.
 
 There is one digital twin: the `rover_description` Xacro consumed by `rover_simulation` and physical bringup. No personal rover forks become authoritative.
@@ -19,11 +21,11 @@ ROS 2 Humble on Jammy, Gazebo Fortress, CycloneDDS and ros_gz bridge. Use `use_s
 - Wheel/track odometry/encoders.
 - Minimum one front RGB camera -> `camera_front_link` and optical frame, on a rigid common LiDAR-camera mast; core visible-point colorization output.
 - One generic simulation-only ground detector -> `ground_detector_link`; exact physical head geometry/count/response TBD.
-- No frozen surround/360/top-camera contract; extra physical provisions do not become model frames until ADR.
+- Çoklu RGB/panorama ürün hedefidir; bugünkü frozen sim contract'ında ek kamera frame'i yoktur. Ek fiziksel provision ADR olmadan model frame'i olmaz.
 
 Mass, inertia, track geometry, friction, sensor rates/noise/FOV/resolution, ground-detector response/swath/height and physical sensor transforms are TBD until selected, supplied by CAD/datasheet and later measured. Simulation assumptions must identify whether their source is placeholder, datasheet, CAD estimate or measurement.
 
-Before the BOM/CAD handoff, all shared L1 envelope assumptions come from `config/simulation/sandbox_dimensions.yaml`. Its current 1.0 m × 0.70 m footprint is explicitly generic and simulation-only. Nav2 configuration may copy the polygon only where the consumer cannot import the common YAML; repository validation must detect drift. No personal Xacro, world or safety config may introduce a second temporary dimension source.
+Before the BOM/CAD handoff, all shared L1 envelope assumptions come from `config/simulation/sandbox_dimensions.yaml`. Since 2026-11-04 its outer envelope copies Oğuzhan's owner-reported as-is measurements (1.30 m × 0.772 m, hull 0.486 m); track/clearance/mass/mount values remain placeholders. That footprint is explicitly generic and simulation-only. Nav2 configuration may copy the polygon only where the consumer cannot import the common YAML; repository validation must detect drift. No personal Xacro, world or safety config may introduce a second temporary dimension source.
 
 ## CAD and Behavior Import
 

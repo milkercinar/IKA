@@ -1,5 +1,47 @@
 # Worklog - Rover Core
 
+## 2026-11-04 - R6 dördüncü dilim: GLIM entegrasyonu ve ROS contract 1.4.0
+
+- İnsan sorumlu: Oğuzhan Elmas ("şimdi ne yapman gerekiyorsa onu yap"; contract için "gerekiyorsa yap")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-LIO-INTEGRATION-029`
+- Yapılanlar: `rover_navigation/config/glim/` (GLIM CPU config, MIT), `launch/lio_mapping.launch.py` (LiDAR-IMU dönüşümü ve zemin bandı kutusu `sandbox_dimensions.yaml`'dan, `lidar_timing`, `/tf` → `/glim_ros/tf`), `scripts/lio_map_bridge.py` (`map -> odom`, `/localization/pose`, `/mapping/points`, sıçrama kapısı + kalıcı düzeltme kabulü, callback'te beklemeyen TF), `config/scan_projection.yaml` + `launch/scan_projection.launch.py` (seviye `base_link` taraması); `sim.launch.py` ikisini içerir; RViz `map` frame'i ve harita katmanları; `test_sim_mapping.py`; sensör/yerelleştirme testleri ve validatör 1.4.0'a; contract YAML ve canonical belgeler; ADR; `EXP_SLAM_001` (LIO dilimi).
+- Entegrasyon bulguları: bloklayan TF sorgusu `/tf` kuyruğunu ~1.7 s geride tuttu (kuyruk 100 / ~60 msg/s) → bekleme yok + zamanlayıcıda yeniden deneme; include edilen launch'lar `params_file` argümanını paylaştı → `scan_params_file`; alt harita 15 anahtar kareyle gecikti → 5.
+- Doğrulama: `EXP_SLAM_001` LIO dilimi 0.013 m / 0.001 ve 0.0004 rad (eşik 0.20 m / 0.07 rad); GUI'de 9.5 m karışık rotada harita pozu 0.005 m vs EKF 0.32 m; tam suit iki koşu (1. koşuda aralıklı smoke kapanış çökmesi, tek başına 3/3; 2. koşu 82/82); repo validatörleri.
+- Sonraki adım: `/mapping/map` + `/mapping/traversability` projeksiyonu.
+
+## 2026-11-04 - R6 üçüncü dilim: ağaçlık-kayalık toprak açıklık
+
+- İnsan sorumlu: Oğuzhan Elmas ("ağaçlık kayalık toprak bir alan gibi bir şey yapabilirsin")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-WOODED-WORLD-028`
+- Yapılanlar: `terrain_relief.*` → `terrain.yaml` / `generate_terrain.py` / `test_terrain.py`; 50 m görsel rölyef + tek statik özellik modeli (162 ağaç, 90 çalı, 140 kaya; keep-clear bölgeleri dışında, seeded ret-örnekleme); elle konmuş 12 kaya kaldırıldı; CMake iki modeli üretir.
+- GLIM (`EXP_SLAM_003` eki): yalnız gövde kırpma 0.004 m / 0°, zemin bandı kırpma 0.005 m; EKF 0.32 m. Sim RTF ~0.88.
+- Doğrulama: tam colcon suit 70/70 (`EXP_SLAM_002` 0.006 m); `rover_simulation` 16/16; repo validatörleri.
+- Sonraki adım: R6 haritalama ADR'si (ROS 1.4.0) ve GLIM entegrasyonu.
+
+## 2026-11-04 - R6 ikinci dilim: gerçekçi sim arazisi ve GLIM teşhisi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-TERRAIN-SLICE2-027`
+- Yapılanlar: `terrain_relief.yaml` + `generate_terrain_relief.py` (deterministik, 52 bin köşe, -2.1/+6 cm, derlemede üretilir); dünya: görsel rölyef include, düzlem görseli -0.025 m, 12 kaya, işaret/çizgiler 0.065 m; `world.launch.py` model kaynak yolu; `test_terrain_relief.py` (4 test); ADR "R6 Sim Arazisi".
+- GLIM teşhisi (`EXP_SLAM_003`, 13 deneme): sorun yatık montajda zemin noktaları; zemin bandı çıkarılınca 0.031 m / 0.95° (EKF 0.341 m). Rölyef/IMU/yakın eşik/voxel/gövde/seyreltme tek başına çözmedi.
+- Doğrulama: tam colcon suit (sonuç ACTIVE_TASK'ta); repo validatörleri.
+- Sonraki adım: R6 haritalama ADR'si ve GLIM entegrasyonu (zemin bandı kırpma, EKF sahipliği, sağlık kapısı, `map -> odom` adaptörü, ROS 1.4.0).
+
+## 2026-11-04 - R6 ilk dilim: gerçek tanka hizalama ve GLIM fizibilitesi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-REAL-TANK-SLICE1-026`
+- Yapılanlar: As-is zarf (1300 × 772 × 486 mm, Oğuzhan bildirimi) `sandbox_dimensions.yaml` `sandbox_v0.4`'e; şasi tepesi ölçülen gövde tepesine eşit, diğer değerler yer tutucu. Sim LiDAR Airy 96 aday datasheet profili (`sim_sensors_v0.3`, 96 × 900, 0-90°, 0.1-60 m) ve pitch +90° üst-ön montaj varsayımı; Xacro LiDAR gövde/mast görseli pitch'e göre. Collision Monitor sim poligonu, dedektör ofseti 0.75 m. `Dockerfile.sim`'e GLIM 1.2.2 (koide3 PPA, sabit sürüm). Validatör ve testler yeni etiketlere göre. ADR "R6 Gerçek Tanka Hizalama".
+- LIO aday karşılaştırması: GLIM (MIT, sensörden bağımsız, loop closure + GNSS uzantısı, Jetson Orin testli, Humble ikilileri) seçildi; FAST-LIO ROS2 RoboSense desteklemiyor ve loop closure yok. KISS-ICP/FAST-LIO/LIO-SAM Humble apt'te yok.
+- GLIM fizibilite (geçici config, kabul değil): GLIM her zaman kendi `map -> odom -> base` TF'ini yayınlar; özel frame adları + `/tf:=/glim_private/tf` ile yalıtıldı. Gazebo bulutunda nokta başı zaman yok → `global_shutter_lidar: true` (gerçek Airy'de false). Öne yatık LiDAR kendi paletini/ön modülü görüyor → `imu` frame'inde gövde kırpma kutusu gerekli. Kusursuz düz zeminde sensöre sabit tarama deseni yerinde dönüşte GLIM yaw'ını ~%25'e bastırdı; zemin bandı teşhis amaçlı kırpılınca 9.5 m karışık rotada GLIM 0.057 m / 0.5°, aynı rotada EKF 0.33 m (palet kayması).
+- Ortam notu: 6 gün açık kalan önceki GUI container'ında Gazebo kapanmıştı (launch ve diğer düğümler sahipsiz kalmıştı); container yeni imajla yeniden açıldı.
+- Doğrulama: Tam colcon suit (63; tek `test_dimensions_are_simulation_only` etiket testi düzeltildi, `rover_description` 16/16); `EXP_SLAM_002` 0.006 m; altı repo validatörü.
+- Sonraki adım: Gerçekçi arazi dünyası; R6 haritalama ADR'si; GLIM entegrasyonu.
+
 ## 2026-10-29 - R1-R5 manual simulation checks tooling
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -2,11 +2,13 @@
 
 Status: **Canonical single source of truth — frozen unless ADR changes it.**
 
-ROS contract version: `1.3.0`
+ROS contract version: `1.4.0`
 
 MQTT registry version: `1.1.0`; individual JSON payload schema version: `1.0.0`
 
 This document governs Fake Rover, Gazebo Rover and Physical Rover.
+
+2026-11-04 TURAN ürün yönü bu frozen sürümü değiştirmez. [Ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [sensör/GNSS](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül standardı](../09_modules/module_standard.md) ve [TURAN Ground](../07_ground_station/TURAN_GROUND_REQUIREMENTS.md) içinde çoklu kamera/panorama, modül ID/health, çift-antenden heading, pause/resume/no-go ve parça parça 3B map transferi **hedef gereksinim** olarak bulunur. Bunların bu belgede topic/API/schema karşılığı henüz yoktur; mevcut istemci bunları kullanamaz. Yeni interface ancak ADR, compatibility registry, schema/example, Fake/Gazebo/Physical parity ve testler birlikte güncellendiğinde yürürlük kazanır.
 
 ## General Rules
 
@@ -25,7 +27,7 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | Topic | Suggested type | Producer -> consumer | Notes |
 | --- | --- | --- | --- |
 | `/sensors/lidar/points` | `sensor_msgs/msg/PointCloud2` | LiDAR adapter -> mapping/navigation | frame `lidar_link` |
-| `/sensors/lidar/scan` | `sensor_msgs/msg/LaserScan` | configured cloud projection/native driver -> SLAM Toolbox | frame `lidar_link`; core 2D SLAM input |
+| `/sensors/lidar/scan` | `sensor_msgs/msg/LaserScan` | `pointcloud_to_laserscan` level projection -> Collision Monitor, `rover_vehicle` freshness | frame `base_link` (1.4.0); level obstacle slice, not the SLAM input; unobserved directions are +inf, never free |
 | `/sensors/ground_detector/reading` | `rover_interfaces/msg/GroundDetectorReading` | Fake/Gazebo/physical adapter -> anomaly pipeline | frame `ground_detector_link`; normalized, vendor-neutral; no confirmed-mine semantics |
 | `/sensors/ground_detector/status` | `diagnostic_msgs/msg/DiagnosticArray` | detector adapter -> autonomy/Gateway | health/self-test; exact hardware fields remain private adapter detail |
 | `/sensors/imu/data` | `sensor_msgs/msg/Imu` | IMU -> localization | frame `imu_link` |
@@ -33,10 +35,10 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | `/sensors/odometry/wheel` | `nav_msgs/msg/Odometry` | encoder adapter -> localization | `odom`/`base_link`; input only, no competing TF |
 | `/sensors/camera/front/image_raw` | `sensor_msgs/msg/Image` | camera -> perception | front camera only |
 | `/sensors/camera/front/camera_info` | `sensor_msgs/msg/CameraInfo` | camera -> perception | calibrated values, no guesses |
-| `/localization/pose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | estimator -> consumers | frame `map` |
+| `/localization/pose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | `lio_map_bridge` (GLIM) -> consumers/Gateway | frame `map`; base_link pose with GLIM covariance |
 | `/localization/odometry` | `nav_msgs/msg/Odometry` | local EKF -> Nav2 | `odom`/`base_link`; local EKF owns TF |
-| `/mapping/map` | `nav_msgs/msg/OccupancyGrid` | SLAM Toolbox -> Nav2/Gateway | core 2D navigation map |
-| `/mapping/points` | `sensor_msgs/msg/PointCloud2` | core 3D mapper -> storage/view/traversability | core 3D map; exact mapper TBD |
+| `/mapping/map` | `nav_msgs/msg/OccupancyGrid` | projection of the 3D map -> Nav2/Gateway | core 2D navigation map (1.4.0; producer node is the next R6 slice) |
+| `/mapping/points` | `sensor_msgs/msg/PointCloud2` | `lio_map_bridge` from GLIM -> storage/view/traversability | core 3D map in `map`; republished when GLIM updates its global map (at most every 10 s) |
 | `/mapping/traversability` | `nav_msgs/msg/OccupancyGrid` | 3D/terrain projection -> Nav2/Gateway | 2.5D-derived navigation product; not survey evidence |
 | `/mapping/survey_state` | `rover_interfaces/msg/SurveyGrid` | coverage evaluator -> planner/Gateway | evidence state; `scanned_no_indication` is not safe/cleared |
 | `/mapping/hazard_zones` | `rover_interfaces/msg/HazardZoneArray` | anomaly policy -> Nav2/Gateway | uncertainty-aware keep-out/exclusion zones |
@@ -55,7 +57,7 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | `/perception/scene_report` | custom, optional | advanced intelligence -> Gateway | add only by ADR |
 | `/perception/lidar/colorized_points` | `sensor_msgs/msg/PointCloud2` | front-camera/LiDAR fusion -> 3D view/storage | frame `map`; core minimum; visible points colorized, out-of-FOV points may remain uncolored |
 
-Core mapping publishes 3D `/mapping/points` plus front-camera `/perception/lidar/colorized_points`. SLAM Toolbox 2D `/mapping/map` remains the incremental/Nav2 baseline while `/mapping/traversability` carries the 2.5D-derived navigation product. Exact 3D SLAM implementation and non-MQTT 3D Ground Station transport are TBD, but absence of the 3D/colorized minimum fails final core acceptance. Extra cameras do not exist in the contract until ADR.
+Core mapping publishes 3D `/mapping/points` plus front-camera `/perception/lidar/colorized_points`. Since ROS 1.4.0 the 3D mapper is GLIM LiDAR-inertial mapping (ADR 2026-11-04); `/mapping/map` and `/mapping/traversability` are projections of its 3D map. `/glim_ros/*` is a private implementation namespace consumed only by `lio_map_bridge`. Non-MQTT 3D Ground Station transport is TBD, but absence of the 3D/colorized minimum fails final core acceptance. Extra cameras do not exist in the contract until ADR.
 
 Survey states are exactly `unknown`, `scanned_no_indication`, `suspected_hazard`, `degraded_scan`, `authority_confirmed_clear`, `authority_confirmed_hazard`. Rover software may assign only the first four. No-indication or rover traversal never implies safe/cleared/mine-free ground.
 

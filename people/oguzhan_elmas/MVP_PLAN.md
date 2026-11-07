@@ -1,7 +1,7 @@
 # Oğuzhan Elmas — MVP Planı
 
 Current MVP: R6
-Son güncelleme: 2026-10-28
+Son güncelleme: 2026-11-04
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
 Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edilebilir MVP'lere bölünmüş halidir. Hangi AI (AI araçları) açılırsa açılsın **nerede kalındığını ve sıradaki işi buradan okur.** Ayrıntılı geçmiş [AI_WORKLOG.md](AI_WORKLOG.md) içindedir; bu dosya ileriye dönük plandır.
@@ -10,7 +10,17 @@ Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edil
 
 Root [deadlines.pdf](../../deadlines.pdf) Otonom W01-W14 ve ortak G01-G12 kontrol kapıları için **hedef takvimdir**; kutu ancak ölçüm/test/dosya kanıtıyla işaretlenir. Bu plan, o hedeflere giden teknik bağımlılık ve kabul sırasıdır. Takvim tarihi bir MVP'yi `DONE` yapmaz; gecikme varsa gerçek durum/engel kaydedilir, bitmemiş MVP atlanmaz. Yazılım/simülasyon için hedef **31 Aralık 2026** (W10 içi), koşullu fiziksel teslim için **31 Ocak 2027**'dir. Büyük sensörlerin Aralık başında gelişi varsayımdır, envanter kanıtı değildir.
 
-**Şu anki tek Rover Core başlangıç işi R2:** mevcut R1 Xacro'yu canonical Fortress dünyasında tek rover olarak spawn et; ilerleyen tek `/clock`, TF, headless/GUI duman kanıtını kaydet. R2 bitmeden R3 veya haritalama işine geçmiş gibi kayıt açma. Sonraki zorunlu sıra `R3 → R4 → R5 → R6 → R7 → R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`'dir. R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R2'yi bloke etmez.
+**Şu anki Rover Core işi R6:** R1-R5 2026-10-28/29'da Gazebo'da tamamlandı (62/62 test, `EXP_SLAM_002`). Kalan zorunlu sıra `R6 → R7 → R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`'dir. R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R hattını bloke etmez.
+
+## TURAN ürün yönü (2026-11-04) ile ilişki
+
+[TURAN ürün mimarisi](../../docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md) sabit paletli platform + sabit algılama/otonomi + çıkarılabilir ön görev modülü hedefini, [sensör/GNSS tasarımı](../../docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md) Airy 96 ve UM982 adaylarını, [doğrulama matrisi](../../docs/11_testing/TURAN_PRODUCT_VALIDATION.md) bunların sim deneylerini tanımlar. Bu plan buna göre şöyle güncellendi (2026-11-04, Oğuzhan'ın "MVP rotamı güncelle" talebiyle):
+
+- **R sırası değişmez.** Okul yazılım kabulü `SIMULATION_ONLY` ve 31 Aralık hedefi R12'dir; matris de mevcut R6, R7/R8 ve survey sırasının korunmasını ister.
+- **R6 gerçek tanka hizalanır (Oğuzhan kararı, 2026-11-04):** C yolu (LiDAR-inertial, GLIM); sim LiDAR Airy 96 aday datasheet profili ve öne yatay montaj, gövde zarfı Oğuzhan'ın as-is ölçüleri. T1'in çekirdeği böylece R6'ya taşındı; T1 datasheet/CAD sonrası doğrulama dilimi olarak kalır.
+- **Yeni T hattı (TURAN ürün dilimleri):** T1 Airy aday FoV fixture'ı, T2 modül durum/profil sözleşmesi, T3 genişletilmiş görev komutları, T4 GNSS heading/RTK/georeference, T5 3B harita parça aktarımı. Her biri önce ADR + contract/schema/parity paketi ister; mevcut ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 bu plan değişikliğiyle değişmez. T hattı R12'ye kadar R sırasını geciktirmez; bir T maddesinin öne çekilmesi Oğuzhan'ın açık onayıyla yapılır.
+- **H1 genişler:** Airy 96/UM982 aday kayıtlarının BOM `candidate` alanlarıyla açılması ve düşük seviye MCU (ESP32/STM32) rolünün netleşmesi H1 kanıt işidir.
+- Çoklu RGB/panorama ve renk yükü İlker/Baran, panorama/3B görüntüleme UI'ı Zeynep sahipliğindedir; Oğuzhan'ın payı T5 ve R15 arayüz kapılarıdır.
 
 | Otonom PDF haftası / ortak kapı | Hedeflenen teknik çıktı | MVP bağlantısı ve kapı |
 | --- | --- | --- |
@@ -26,7 +36,7 @@ Root [deadlines.pdf](../../deadlines.pdf) Otonom W01-W14 ve ortak G01-G12 kontro
 | W10 (28 Ara-03 Oca), G08 **31 Ara** | Simülasyon demo, test, parametre ve koşullu fiziksel geçiş paketi | R12 yazılım kabulü 31 Aralık'a kadar hedef; `main` yalnız ayrı release terfisiyle |
 | W11-W14 (04-31 Oca), G09-G12 | Elektrik kabulü → Jetson/driver bench → gelmiş sensörlerin kalibrasyonu → inert saha/as-built veya belgeli sim yedeği | H2 → H3 → H4; hepsi `GATED`, exact teslim ve Nisa güvenlik kabulü şart |
 
-**Uygulama kuralı:** Her MVP'nin tek sonraki adımı, sahibi, test komutu/ölçümü ve kanıt bağlantısı `ACTIVE_TASK`/`WORKLOG` ile kaydedilir. Otonom PDF kutusu, ilgili MVP kriteri veya ayrı kanıt gerçekten geçmeden işaretlenmez. W01 takvimi başlamış olsa da 2026-10-28 itibarıyla R2 `NEXT` ve kutuların tamamlandığına dair Rover Core kaydı yoktur.
+**Uygulama kuralı:** Her MVP'nin tek sonraki adımı, sahibi, test komutu/ölçümü ve kanıt bağlantısı `ACTIVE_TASK`/`WORKLOG` ile kaydedilir. Otonom PDF kutusu, ilgili MVP kriteri veya ayrı kanıt gerçekten geçmeden işaretlenmez. 2026-11-04 (W02) itibarıyla R2-R5 `DONE` kayıtlıdır ve W01-W03 Otonom hedeflerinin teknik kısmı karşılanmıştır; PDF kutuları Oğuzhan tarafından ayrıca işaretlenir. Sıradaki takvim kapısı W03 R6 karar ADR'sidir.
 
 ## AI Oturum Kuralları
 
@@ -50,7 +60,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R3 | Simüle sensörler ve bridge | DONE | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
 | R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | DONE | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
 | R5 | Lokal EKF (`odom -> base_link`) | DONE | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
-| R6 | Core 3D mapping + Nav map products | NEXT | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
+| R6 | Core 3D mapping + Nav map products | IN_PROGRESS | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
 | R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | TODO | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
 | R13 | Bounded coverage + survey state | TODO | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
@@ -60,6 +70,11 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R10 | Ground Station ile survey uçtan uca sim entegrasyonu | TODO | R9, R15, Zeynep handoff | UI polygon -> 3D map/coverage/anomaly/replan/route/status görünür |
 | R11 | Visual + ground-anomaly perception bağlantısı | TODO | R9, AI handoff | camera detections and detector anomaly evidence -> MQTT -> UI |
 | R12 | Hata senaryoları ve `sim-v0.1` sürümü | TODO | R10, R11 | detector/localization/network faults + safe partial/fail; yazılım kabulü ve ayrı release kararı |
+| T1 | Airy 96 aday LiDAR geometrisi sim fixture'ı | TODO | R6, R7, H1 Airy aday kaydı | Datasheet revizyonlu aday profil; ön-yatay yarımküre, kör alan/modül örtmesi raporu; generic varsayılan korunur |
+| T2 | Modül durum/kimlik/profil sözleşmesi + sim tak/çıkar | TODO | R8, R13, Nisa/Ahmet modül girdisi | ADR + ROS/MQTT contract; modülsüz temel navigasyon, modülsüz survey disabled, profil geçişi duruşla |
+| T3 | Genişletilmiş görev komutları tel sözleşmesi | TODO | R9, Zeynep UI ihtiyacı | Pause/resume/cancel, set home, no-go için ADR + schema/example + Fake/Gazebo parity |
+| T4 | GNSS heading/RTK ve georeference politikası (sim) | TODO | R6, H1 UM982 aday kaydı | Heading ve RTK fix kalitesi ayrı; WGS84 etkinleştirme kapısı; ek frame ancak ADR ile |
+| T5 | 3B harita parça aktarımı (MQTT dışı) | TODO | R6, R9, R15, Zeynep | Sürümlü/checksum'lı parça, devam ettirme, kontrol trafiğine öncelik; `EXP_GCS` ölçümü |
 | H1 | Fiziksel pre-integration: as-is evidence ve eksik donanım seçimi | IN_PROGRESS | Oğuzhan'ın açık fiziksel durum bildirimi | Present/unverified inventory, electrical/service interfaces, CAD/mast handoff and absent-hardware gates |
 | H2 | Fiziksel güç ve sürücü bench kabulü | GATED | H1, Nisa elektrik güvenlik kabulü | Jetson/ROS ve gerçek sürücü/encoder adapter'ı; otonom hareket kapısı açık kanıtla |
 | H3 | Gelmiş sensörler, kalibrasyon ve fiziksel Gateway | GATED | H2, exact receipt/BOM/CAD | Gerçek frame/time/calibration; önce bench, sonra kontrollü alan |
@@ -146,17 +161,19 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R6 — Core 3D mapping + Nav map products
 
-- Durum: NEXT
+- Durum: IN_PROGRESS
 - Takvim hedefi: W03'te stack/projeksiyon ADR kararı; W04'te çalışan 3B/2D/2.5D ürünleri.
 - Hedef: Core 3D map ile Nav2'nin kullanacağı 2D/2.5D ürünleri aynı `map` frame ve tek TF ownership altında üretmek.
-- Kapsam: Exact 3D mapper selection task (benchmark/evidence; implementation TBD) -> `/mapping/points`; `pointcloud_to_laserscan` + SLAM Toolbox incremental baseline -> `/mapping/map`; terrain projection -> `/mapping/traversability`; harita kaydetme/versioning.
+- Kapsam (2026-11-04 güncel): GLIM 1.2.2 LiDAR-inertial 3B harita + `lio_map_bridge` (`map -> odom`, `/localization/pose`, `/mapping/points`; ROS 1.4.0) -> `pointcloud_to_laserscan` seviye `base_link` taraması -> 3B haritadan `/mapping/map` ve `/mapping/traversability` projeksiyonu -> harita kaydetme/sürümleme. SLAM Toolbox canonical değil.
+- TURAN notu (2026-11-04, Oğuzhan kararıyla güncellendi): R6 C yolunu (GLIM LiDAR-inertial) izler; sim LiDAR Airy 96 aday profili ve öne yatay montajdır, gövde zarfı as-is ölçülerdir (ilk dilim ADR'si). Seçim öne yatay yarımkürede bozulmamalı: arka kör alan, `/sensors/lidar/scan` projeksiyonunun anlamı ve R7 tazelik kaynağı ADR'de açıkça ele alınır.
 - Kabul kriterleri:
-  - [ ] 3B mapper, point-cloud-to-scan ve 2.5D traversability seçimi test dünyası/hesaplama kanıtıyla ADR'de; gerçek sensör parametresi gibi sunulmuyor.
-  - [ ] `map -> odom -> base_link` kesintisiz; her edge'in tek yayıncısı var.
-  - [ ] `/mapping/points` core 3D output and `/mapping/traversability` publish with valid frame/time.
+  - [ ] 3B mapper, point-cloud-to-scan ve 2.5D traversability seçimi test dünyası/hesaplama kanıtıyla ADR'de; gerçek sensör parametresi gibi sunulmuyor. (3B mapper ve tarama: ADR "R6 LiDAR-Inertial Haritalama" + `EXP_SLAM_003`; 2.5D seçimi açık.)
+  - [x] ADR, Airy 96 öne yatay aday geometrisine uyarlanabilirliği ve contract'taki `/localization/pose` (frame `map`) üreticisini açıkça bağlıyor. (Sim LiDAR Airy aday profili; üretici `lio_map_bridge`, ROS 1.4.0.)
+  - [x] `map -> odom -> base_link` kesintisiz; her edge'in tek yayıncısı var. (`test_sim_mapping.py` test_1 + `test_sim_localization.py` test_2, 2026-11-04.)
+  - [ ] `/mapping/points` core 3D output and `/mapping/traversability` publish with valid frame/time. (`/mapping/points` geçti; `/mapping/traversability` yok.)
   - [ ] Test dünyasında gezinti sonrası 3D/2D products tutarlı; kayıtlı `EXP_SLAM_001`.
   - [ ] `SIMULATION_SMOKE_TEST.md` tamamen geçiyor; `_shared/HANDOFF.md` smoke test kaydı kapanıyor.
-- Son oturum: —
+- Son oturum: 2026-11-04 — İlk dilim (`R6-REAL-TANK-SLICE1-026`): Oğuzhan'ın as-is ölçüleri (1300 × 772 × 486 mm) modele, sim LiDAR Airy 96 aday datasheet profili ve öne yatay montaj, `Dockerfile.sim`'e sabit sürümlü GLIM 1.2.2 (ADR). Tam suit koşuldu (tek etiket testi düzeltildi). GLIM fizibilite denemesi: LiDAR-IMU dönüşümü doğru; kusursuz düz sim zemininde sensöre sabit tarama deseni dönüşü bastırıyor (zemin kırpılınca 9.5 m karışık rotada 0.057 m / 0.5°, EKF 0.33 m). Kabul değil, teşhis. Kalan: gerçekçi arazi dünyası; R6 haritalama ADR'si (GLIM TF yalıtımı, `map -> odom` sahibi, `/sensors/lidar/scan` frame'i, ROS 1.4.0); GLIM entegrasyonu ve `EXP_SLAM_001`. İkinci dilim (`R6-TERRAIN-SLICE2-027`): görsel mikro-rölyef + 12 kaya, tam suit 68/68; `EXP_SLAM_003` (13 deneme) gösterdi ki yatık montajda zemin noktaları dönüşü bastırıyor, zemin bandı çıkarılınca GLIM 0.031 m / 0.95° (EKF 0.341 m). Üçüncü dilim (`R6-WOODED-WORLD-028`): Oğuzhan'ın isteğiyle ağaçlık-kayalık toprak açıklık (162 ağaç, 90 çalı, 140 kaya), tam suit 70/70; GLIM bu ortamda 4 mm / 0°. Dördüncü dilim (`R6-LIO-INTEGRATION-029`): GLIM entegre (ADR + ROS contract 1.4.0): `lio_map_bridge` tek `map -> odom` yayıncısı, `/localization/pose`, `/mapping/points`, seviye `base_link` taraması; `EXP_SLAM_001` LIO dilimi 0.013 m / 0.001 rad (eşik 0.20 m / 0.07 rad). Kalan: `/mapping/map` + `/mapping/traversability` projeksiyonu, harita kaydetme ve tam `EXP_SLAM_001`. Tek sonraki adım: 3B haritadan 2D/2.5D projeksiyon düğümü.
 
 ### R7 — `rover_vehicle` freshness interlock
 
@@ -270,6 +287,72 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [ ] Repro demo/test/parametre ve açık sınırlar `develop` üzerinde 31 Aralık kabulü için kayıtlı; release checklist sonucu ve `main` terfisi ayrı kayıtta.
 - Son oturum: —
 
+## TURAN Ürün Dilimleri (T hattı)
+
+Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDATION.md) "sonraki kod görevleri". Her T maddesi önce ayrı ADR ile başlar; uygulama aynı görevde canonical docs + `compatibility/` + schema/example + Fake/Gazebo/Physical parity testleriyle birlikte gelir. Varsayılan sıra R12'den sonradır; öne çekme Oğuzhan'ın açık onayıyla yapılır ve R hattını geciktirmez.
+
+### T1 — Airy 96 aday LiDAR geometrisi sim fixture'ı
+
+- Durum: TODO
+- Takvim hedefi: Varsayılan R12 sonrası; R8 sonrası boşluk olursa öne çekilebilir.
+- Hedef: Öne yatay yarımküre montajının ön zemin yoğunluğu, arka anlık kör alanı ve ön modül örtmesini simülasyonda ölçmek.
+- Bağımlılık: R6 (mapper/scan seçimi), R7 (tazelik kaynağı), H1'de Airy 96 datasheet revizyonlu aday kaydı; mount pozu için Ahmet'in parametrik mast taslağı veya açık etiketli varsayım.
+- Kapsam: `sensor_models.yaml` içinde generic varsayılanı bozmayan ayrı, `candidate_datasheet` etiketli profil; topic/frame adı değişmez (`/sensors/lidar/points`, `lidar_link`). Sensör "Airy 96 simülasyonu" diye ancak datasheet-parametre izi ile adlandırılır.
+- Kabul kriterleri:
+  - [ ] Her parametre datasheet revizyonuna izlenebilir; datasheet'te olmayan değer TBD veya açık varsayım.
+  - [ ] Modülsüz ve modül hacimli iki konfigürasyon için görünür/kör hacim haritası kayıtlı; görülmeyen alan traversable/safe sayılmıyor.
+  - [ ] R6 mapper/scan ve R7 tazelik kilidi aday profilde de çalışıyor; arka/geri sürüş riski `EXP_NAV` veya `EXP_SLAM` kaydında.
+- Son oturum: —
+
+### T2 — Modül durum/kimlik/profil sözleşmesi + sim tak/çıkar
+
+- Durum: TODO
+- Takvim hedefi: Varsayılan R12 sonrası; Nisa/Ahmet girdisi geldikçe ADR taslağı erkene alınabilir.
+- Hedef: [Modül standardı](../../docs/09_modules/module_standard.md) yaşam döngüsünü (`absent -> ... -> mission_enabled`, `module_fault`) mantıksal sözleşmeye çevirmek.
+- Bağımlılık: R8 (Nav2 footprint/hız profili), R13 (`SurveyArea`), Nisa (modül gücü/CAN/interlock), Ahmet/Sümeyye (ön bağlantı, kütle/footprint).
+- Kapsam: Modül durumunun ROS/MQTT temsili için ADR; sim fixture ile modül yok/takılı/kilit açık/health kötü/veri kopuk/çıkarıldı senaryoları; profil geçişi yalnız durarak ve footprint/costmap yeniden doğrulanarak.
+- Kabul kriterleri:
+  - [ ] Modül yokken temel navigasyon çalışıyor, zemin taraması (`SurveyArea`) disabled ve nedeni raporlanıyor.
+  - [ ] Geçersiz kimlik/lock/health profil, hız veya footprint'i aktif etmiyor; aktif görev güvenli bekleme/iptal durumuna geçiyor.
+  - [ ] Modül MCU'su veya LLM motor yetkisi almıyor; Fake/Gazebo parity testi kayıtlı.
+- Son oturum: —
+
+### T3 — Genişletilmiş görev komutları tel sözleşmesi
+
+- Durum: TODO
+- Takvim hedefi: Varsayılan R12 sonrası; Zeynep UI ihtiyacına göre ADR taslağı erkene alınabilir.
+- Hedef: [TURAN Ground komut matrisi](../../docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md)ndeki pause/resume/cancel, set home, no-go (ve gerekirse speed zone/replan) komutlarını önkoşul ve eylem durumlarıyla sözleşmeye almak.
+- Bağımlılık: R9 (Gateway), Zeynep'in backend/UI ihtiyacı ve onayı.
+- Kapsam: ADR + MQTT registry/schema/example + Gateway + Fake Rover; mevcut mission state enum'u değişecekse breaking değişiklik kararı ayrıca verilir. Ağ üzerinden manuel teleop bu maddeye dahil değildir.
+- Kabul kriterleri:
+  - [ ] Yeni komutlar schema-valid, dedupe/retain kurallarına uyuyor; negatif vakalar reddediliyor.
+  - [ ] Fake ve Gazebo provider aynı davranışı veriyor; UI/backend provider'a göre dallanmıyor.
+- Son oturum: —
+
+### T4 — GNSS heading/RTK ve georeference politikası (sim)
+
+- Durum: TODO
+- Takvim hedefi: Varsayılan R12 sonrası.
+- Hedef: UM982 çift onboard anten heading'i ile ayrı düzeltme kaynaklı RTK konumunu ayrı kalite durumlarıyla modellemek; WGS84 komut/telemetri etkinleştirme kapısını tanımlamak.
+- Bağımlılık: R6 (`map` frame ve TF sahipliği), H1'de UM982 datasheet revizyonlu aday kaydı, Ahmet'in ölçülmüş/parametrik anten baseline'ı.
+- Kapsam: Sim heading/fix kalite ve kayıp senaryoları; `outdoor_gnss_global` modu için tek `map -> odom` yayıncısı kuralı; `gnss_front`/`gnss_rear` gibi ek frame'ler ancak ADR ile.
+- Kabul kriterleri:
+  - [ ] Heading kalitesi ve RTK FIX/FLOAT/kayıp durumu ayrı raporlanıyor; FIX kaybında belirsizlik artıyor.
+  - [ ] `local_map` ve WGS84 hiçbir yerde sessizce karışmıyor; georeference kanıtı olmadan WGS84 kapalı kalıyor.
+- Son oturum: —
+
+### T5 — 3B harita parça aktarımı (MQTT dışı)
+
+- Durum: TODO
+- Takvim hedefi: Varsayılan R12 sonrası; R15 handoff'u ile biçim tartışması erken başlayabilir.
+- Hedef: Rover'da üretilen sürümlü 3B haritayı zayıf ağda kontrol trafiğini bozmadan Ground'a parça parça aktarmak.
+- Bağımlılık: R6 (`/mapping/points`), R9 (Gateway/API), R15 (renkli bulut), Zeynep (görüntüleyici ve backend).
+- Kapsam: Biçim (PCD/PLY/octree vb.) ve API/artifact taşıma ADR'si; parça kimliği/sürüm/zaman/checksum, kayıp parça isteme ve kaldığı yerden devam; öncelik kontrol > video/görev durumu > metadata > 3B parça. Ham bulut MQTT'ye girmez.
+- Kabul kriterleri:
+  - [ ] Paket kaybı/kopma altında kontrol ve telemetri gecikmesi önceden tanımlı eşikte kalıyor (`EXP_GCS`).
+  - [ ] Parça bütünlüğü ve devam ettirme testle doğrulanıyor; UI backlog ve son güncelleme zamanını gösterebiliyor.
+- Son oturum: —
+
 ### H1 — Fiziksel pre-integration: as-is evidence ve eksik donanım seçimi
 
 - Durum: IN_PROGRESS
@@ -277,6 +360,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Kapı/sınır: Oğuzhan partial physical platformu bildirdi. `reported_present_unverified` items için as-is photo/nameplate/measurement/bench evidence toplanabilir; major absent hardware and exact electrical parts still require explicit selection evidence. Physical autonomous motion blocked.
 - Yapılacaklar: existing chassis/motor/driver/battery/Jetson/RC/ESP32 inventory; Nisa keyed control-contactor-fuse-E-stop-charge-interlock design; Ahmet/Sümeyye Sultan Çetinkaya external panel, LiDAR-camera, two-GNSS and communication mast parametric/as-is CAD; Oğuzhan BOM/URDF/Gazebo correlation.
 - Mine-aware additions: exact detector model/head count/controller/protocol, effective swath/height, health/self-test, EMI review and mount envelope are mandatory.
+- TURAN additions (2026-11-04): RoboSense Airy 96 ve Holybro UM982 için `config/hardware/bom.yaml` içinde `candidate` durumu ve [HARDWARE_SELECTION_AND_BOM.md](../../docs/03_hardware/HARDWARE_SELECTION_AND_BOM.md) H1 alanları (datasheet revizyonu, güç, arayüz, ROS 2 Humble/Jetson desteği, montaj); düşük seviye MCU rolü (ESP32 sınıfı mevcut stok mu, STM32 adayı mı) ve çıkarılabilir modül konnektör/CAN aday araştırması. Bunlar T1/T4'ün girdisidir; `selected` kararı değildir.
 - Son oturum: 2026-10-25 — State and cross-team architecture documented; no component identity/electrical/CAD/bench acceptance performed.
 
 ### H2 — Fiziksel güç ve sürücü bench kabulü
@@ -327,11 +411,12 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 - Durum: TODO
 - Yapılacaklar:
-  - [ ] Zeynep: backend + ayrı Fake Rover + survey polygon/layers görevi açıldı (`workspaces/ground_station/ACTIVE_TASK.md`).
-  - [ ] İlker/Baran: visual `dataset_v0.1` ve `ground_anomaly_dataset_v0.1` görev sahipleri/iş bölümü kayıtlı.
-  - [ ] Nisa: simulation-only electrical + detector EMI/interface requirements taskı açıldı.
-  - [ ] Ahmet/Sümeyye: generic `not-for-fabrication` single-head mount concept yapılıp yapılmayacağı atanmış.
-- Son oturum: —
+  - [x] Zeynep: backend + ayrı Fake Rover görevleri açıldı ve `develop`a girdi (PR #8 `2af755f`, PR #10 `c998a41`). Survey polygon/layers backend-UI dilimi henüz açılmadı.
+  - [ ] İlker/Baran: İlker'in visual `dataset_v0.1` hattı kayıtlı (PR #4); Baran'ın `ground_anomaly_dataset_v0.1` iş bölümü onayı 2026-10-21'den beri bekliyor (R14 kritik yol).
+  - [ ] Nisa: simulation-only electrical + detector EMI/interface requirements taskı açıldı; TURAN modül gücü/CAN/interlock girdisi istendi.
+  - [ ] Ahmet/Sümeyye: generic `not-for-fabrication` single-head mount concept yapılıp yapılmayacağı atanmış; TURAN Airy mast/ön modül bağlantısı ve GNSS baseline parametrik görevi atanmış.
+  - [ ] Zeynep: `completed` + `phase: partial` kısmi bitiş gösterimi için Oğuzhan teyidi verildi ve Ground kaydına yazıldı.
+- Son oturum: 2026-11-04 — Git kanıtıyla Zeynep ve İlker maddeleri güncellendi; Baran, Nisa ve Ahmet/Sümeyye görev atamaları ile Zeynep'in kısmi bitiş teyidi açık.
 
 ### K3 — Takvim yönetimi sınırı
 

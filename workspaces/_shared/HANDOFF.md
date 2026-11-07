@@ -1,5 +1,37 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-04 — ROS contract 1.4.0 (R6 GLIM haritalama) -> ekip
+
+- Durum: OPEN (bilgilendirme)
+- Koordinatör: Oğuzhan Elmas
+- Değişen: `map -> odom` artık `lio_map_bridge` (GLIM LiDAR-inertial) tarafından; `/localization/pose` ve `/mapping/points` üreticisi `lio_map_bridge`; `/sensors/lidar/scan` `base_link` seviye dilimi; `/glim_ros/*` özel alan (tüketmeyin). Sim dünyası ağaçlık-kayalık açıklık, sim LiDAR Airy 96 aday profili, gövde as-is ölçüleri.
+- Değişmeyen: MQTT 1.1.0 / payload 1.0.0; Gateway ve Ground Station sözleşmesi aynı.
+- İlker/Baran: `map` frame'i ve `/mapping/points` R15 renkli bulut ve anomali konumlandırması için kullanılabilir; kamera ve detections sözleşmesi değişmedi.
+- Zeynep: Görünür değişiklik yok; 3B harita aktarımı T5'te.
+- Herkes: sim imajını yeniden derleyin (GLIM eklendi).
+
+
+## 2026-11-04 — TURAN MVP rotası ve eski kayıtlar -> rol sahipleri (TURAN-MVP-ROUTE-025)
+
+- Durum: OPEN
+- Koordinatör: Oğuzhan Elmas
+- Oğuzhan'ın planı: R sırası aynı; TURAN dilimleri T1-T5 (Airy aday FoV, modül durumu, görev komutları, GNSS heading/RTK, 3B parça aktarımı) R12 sonrası, ADR-gated. Ayrıntı `people/oguzhan_elmas/MVP_PLAN.md`.
+- İlker: `workspaces/ai_perception/{ACTIVE_TASK,STATUS}.md` eski (I2 PR #7 `d0a6ca0` 2026-10-26'da merge oldu; Jetson 2026-10-25'ten beri `reported_present_unverified`). Kendi kaydında kapatması istenir.
+- Zeynep: `GS-FAKE-002` ACTIVE_TASK/STATUS/HANDOFF hâlâ `IN_REVIEW` (PR #10 `c998a41` merge oldu); `docs/07_ground_station/FAKE_ROVER_ARCHITECTURE.md` checkpoint'i v0.1'de kaldı. `repeated_anomaly` keep-out alanının `unreachable` sayılması survey-state semantiği olarak Oğuzhan ile netleştirilecek; kısmi bitiş (`completed` + `phase: partial`) teyidi Oğuzhan'da bekliyor.
+- Baran: AI iş bölümü onayı (2026-10-21) R14 kritik yolu üzerinde.
+- Nisa / Ahmet+Sümeyye: aktif görev yok; TURAN modül gücü/CAN ve Airy mast/ön modül/GNSS baseline girdileri T1/T2/T4 ve H1 için gerekli (K2).
+- Interface: ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+
+
+## 2026-11-04 — TURAN modüler ürün dokümantasyonu -> rol sahipleri
+
+- Durum: `4c67692` ile `origin/develop` üzerinde paylaşıldı; diğer bilgisayarlar güncel branch'i fetch/pull etmelidir, kendiliğinden dosya güncellenmez.
+- Koordinatör: Oğuzhan Elmas. Oğuzhan: R6 sim harita ve modül-aware güvenlik/ADR sırası. İlker+Baran: kamera FoV/kalibrasyon/Jetson yükü ve zemin anomaly. Zeynep: mevcut MQTT ile Fake survey UI ve ayrı 3B/video hedefi. Nisa: modül güç/CAN/interlock ve RF/EMI. Ahmet+Sümeyye: revisioned ön bağlantı ve Airy/UM982 mast/örtme CAD'i. Tuna: SDP kapsam/iddia gözden geçirmesi.
+- Kaynaklar: `docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md`, `docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md`, `docs/09_modules/module_standard.md`, `docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md`, `docs/11_testing/TURAN_PRODUCT_VALIDATION.md` ve 2026-11-04 ADR.
+- Interface: ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 mevcut; ek kamera, heading, modül ve görev komutları için ayrı accepted ADR + schema/example/parity.
+- Kanıt: Bu görev yalnız dokümantasyon ve statik validator; gerçek donanım veya yeni ürün özelliği kabul edilmedi. Her rol ayrı insan sahibi ve kendi AI_WORKLOG'u ile uygulama görevini açar.
+
+
 ## Açık Entegrasyon Teslimleri
 
 ### 2026-10-26 - Fake Rover v0.1 ve Ground ürün yerleşimi -> Zeynep

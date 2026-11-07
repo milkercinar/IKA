@@ -1,5 +1,7 @@
 # Ground Station Contract Usage
 
+[TURAN Ground ürün gereksinimleri](../../docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md) altı ekranı ve 3B map/video aktarım hedefini tanımlar. Aşağıdaki MQTT listesi **bugün yürürlükteki** contract'tır. Modül durumu, heading ve pause/resume/no-go gibi ek komutlar UI çizimiyle yaratılmaz; ADR, schema/example ve provider parity sonrası eklenir. Backend v0.1/frontend v0.2 ve Fake Rover v0.2 survey provider'ı `develop` üzerindedir (PR #10, `c998a41`); survey backend/UI ve Gazebo geçişi açık. `RoverTransport` seçimi kaynak değiştirir, domain schema'yı değiştirmez.
+
 ## Boundary
 
 Physical-provider authority: `docs/03_hardware/CURRENT_HARDWARE_STATE.md`.
@@ -42,7 +44,7 @@ Backend exposes one `RoverTransport`/domain model. Source selection is config on
 
 The Fake Rover is a separate broker client that implements the rover side of the exact contract. It validates/deduplicates commands and publishes canonical mission/telemetry/detection/survey/anomaly/route messages, including deterministic degraded/unreachable/replanning scenarios. It does not call frontend internals.
 
-Current `GS-FAKE-001` v0.1 is a partial implementation (navigate/stop/return-home and five outward topics); it is not evidence that survey/anomaly/route or provider-switch parity already works. The rest of the preceding paragraph remains the acceptance requirement, not a completed-state claim.
+`GS-FAKE-001` v0.1 was the initial partial implementation. `GS-FAKE-002` v0.2 survey/anomaly/route provider code merged to `develop` (PR #10); provider-switch parity and full backend/UI survey still lack acceptance. The rest of the preceding paragraph remains the broader acceptance requirement.
 
 ## Memory Update
 

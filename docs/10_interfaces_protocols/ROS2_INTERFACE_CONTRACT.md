@@ -1,6 +1,6 @@
 # ROS 2 Interface Contract
 
-ROS contract version: **1.3.0**. MQTT registry version is **1.1.0**; JSON payload schema version remains **1.0.0**.
+ROS contract version: **1.4.0**. MQTT registry version is **1.1.0**; JSON payload schema version remains **1.0.0**.
 
 The authoritative names and types are in [ROVER_COMMUNICATION_INTERFACE_V1.md](ROVER_COMMUNICATION_INTERFACE_V1.md) and machine-readable [topic_contract.yaml](../../compatibility/topic_contract.yaml).
 
@@ -18,7 +18,7 @@ Rules:
 - In Humble, stale Collision Monitor observation data is ignored rather than guaranteed to stop the rover. `rover_vehicle` must independently gate private actuation on fresh `/cmd_vel` and `/sensors/lidar/scan`; physical motion remains blocked until that behavior is implemented and tested.
 - Physical E-stop is outside ROS and must not depend on this topic chain.
 - `/navigation/status` is `action_msgs/msg/GoalStatusArray`; `/vehicle/status` is `diagnostic_msgs/msg/DiagnosticArray` in v1.
-- Core mapping includes 3D `/mapping/points`; `/mapping/map` and `/mapping/traversability` are 2D/2.5D Nav2 products. Raw `/sensors/lidar/points` remains authoritative sensor data and `/sensors/lidar/scan` remains the derived/native incremental 2D input. Exact 3D SLAM stack is TBD, not the 3D result requirement.
+- Core mapping includes 3D `/mapping/points`; `/mapping/map` and `/mapping/traversability` are 2D/2.5D Nav2 products. Raw `/sensors/lidar/points` remains authoritative sensor data and `/sensors/lidar/scan` remains the derived/native incremental 2D input. The 3D SLAM stack is GLIM 1.2.2 LiDAR-inertial mapping (ADR 2026-11-04, ROS 1.4.0; sim evidence `EXP_SLAM_003`), with Jetson and field performance still to be measured. `/glim_ros/*` is a private implementation namespace; only `lio_map_bridge` consumes it and alone publishes `map -> odom`, `/localization/pose` and `/mapping/points`. `/sensors/lidar/scan` is a level `base_link` slice.
 - Core minimum RGB–LiDAR output is `/perception/lidar/colorized_points` in `map`, produced from the front camera with calibrated TF/time. Out-of-FOV points may remain uncolored; additional camera frames/topics require ADR.
 - Mine-aware survey uses `/sensors/ground_detector/reading`, `/perception/ground_anomalies`, `/mapping/survey_state`, `/mapping/hazard_zones`, `/navigation/survey_route`, `/mission/survey_status` and `rover_interfaces/action/SurveyArea` exactly as registered. The custom messages are justified because standard messages do not represent the required evidence states/uncertainty without semantic abuse.
 - `scanned_no_indication` is not safe/cleared; `suspected_hazard` is not a confirmed mine. Fake/Gazebo/Physical adapters keep these semantics.

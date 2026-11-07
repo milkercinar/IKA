@@ -23,6 +23,8 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_drive.py TIMEOUT 300)
   # Headless local-EKF / TF ownership test (MVP R5, EXP_SLAM_002).
   add_launch_test(test/test_sim_localization.py TIMEOUT 300)
+  # Headless GLIM LiDAR-inertial mapping / map -> odom test (MVP R6, EXP_SLAM_001 LIO slice).
+  add_launch_test(test/test_sim_mapping.py TIMEOUT 420)
 endif()
 
 ament_package()

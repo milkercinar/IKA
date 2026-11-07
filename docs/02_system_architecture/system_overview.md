@@ -2,6 +2,8 @@
 
 The canonical architecture is [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md).
 
+2026-11-04 TURAN ürün yönü için [modüler ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md) esastır: sabit paletli platform + sabit otonomi/algılama + çıkarılabilir ön görev modülü. Aşağıdaki liste bugünkü ROS/Gateway layer'larını açıklar; modül kimliği, Airy/UM982 ve panorama henüz uygulanmış değildir.
+
 Current layers:
 
 1. Tracked physical base, compute, power and safety.

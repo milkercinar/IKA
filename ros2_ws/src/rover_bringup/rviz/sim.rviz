@@ -44,6 +44,45 @@ Visualization Manager:
       Color Transformer: AxisColor
       Axis: Z
       Decay Time: 0
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 3D map /mapping/points
+      Enabled: true
+      Topic:
+        Value: /mapping/points
+        Depth: 1
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: AxisColor
+      Axis: Z
+      Decay Time: 0
+    - Class: rviz_default_plugins/LaserScan
+      Name: Scan /sensors/lidar/scan
+      Enabled: false
+      Topic:
+        Value: /sensors/lidar/scan
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+      Size (m): 0.05
+      Color Transformer: FlatColor
+      Color: 255; 255; 0
+    - Class: rviz_default_plugins/PoseWithCovariance
+      Name: Map pose /localization/pose
+      Enabled: true
+      Topic:
+        Value: /localization/pose
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Shape: Arrow
+      Color: 0; 255; 0
+      Covariance:
+        Value: false
     - Class: rviz_default_plugins/Odometry
       Name: EKF /localization/odometry
       Enabled: true
@@ -101,7 +140,7 @@ Visualization Manager:
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: odom
+    Fixed Frame: map
     Frame Rate: 30
   Tools:
     - Class: rviz_default_plugins/MoveCamera

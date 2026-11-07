@@ -2,6 +2,12 @@
 
 Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 
+## TURAN modüler ürün handoff'u (2026-11-04)
+
+Önce [ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [Airy/UM982/RGB tasarımı](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül standardı](../09_modules/module_standard.md), [Ground gereksinimi](../07_ground_station/TURAN_GROUND_REQUIREMENTS.md) ve [sim kabul matrisi](../11_testing/TURAN_PRODUCT_VALIDATION.md) oku. Bunlar yeni ürün hedefidir; R1-R5 generic sim başarısı Airy/UM982/modül/panorama kanıtı değildir. Yazılım gösterimi `SIMULATION_ONLY`; kısmi fiziksel platform state'i ayrı izlenir.
+
+Oğuzhan sabit otonomi/platform ve tek canonical Xacro/Gazebo sahibi olarak modülsüz navigasyonu korur; zemin modülü `lock/health/calibration/capability` kapısından geçerse `SurveyArea`yı etkinleştirecek mimariyi tasarlar. Modüle göre Nav2 footprint, hız ve keep-out yalnız ölçümlü profille, durarak ve güvenli geçiş testiyle değişir. Nisa'dan güç/CAN/EMI ve E-stop sınırı; Ahmet'ten revizyonlu ön bağlantı, Airy yatay FoV/örtme, GNSS baseline ve as-built; İlker/Baran'dan kamera/renklendirme/veri yükü; Zeynep'ten komut/telemetri ve 3B transfer ihtiyaçlarını alır. Airy 96/UM982 seçimi, ek kamera frame'leri, GNSS heading, modül tel arayüzü ve yeni komutlar için ayrı ADR + parity/test paketi açar; `compatibility/*` dosyasını bu taslak uğruna değiştirmez.
+
 ## Mandatory Read Order
 
 1. Root `AI_CONTEXT.md`, `AGENTS.md`, `PROJECT_STATUS.md`.
@@ -35,12 +41,12 @@ Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 ## Contract Use
 
 - Sensor/Gazebo/physical adapters publish the exact topics/types/frames in `compatibility/topic_contract.yaml`.
-- Local EKF owns `odom -> base_link`; SLAM Toolbox owns `map -> odom` only in mapping/SLAM-localization modes. Future GNSS-global mode is mutually exclusive.
+- Local EKF owns `odom -> base_link`; `lio_map_bridge` (GLIM) owns `map -> odom` only in mapping/SLAM-localization modes (ROS 1.4.0). Future GNSS-global mode is mutually exclusive.
 - Nav2 `controller_server` and `behavior_server` publish only `/cmd_vel_nav`; authorized teleop publishes `/cmd_vel_teleop`; mux -> smoother -> Collision Monitor alone produces final `/cmd_vel`. Start navigation through `rover_navigation/launch/safe_navigation.launch.py`, never Humble's upstream navigation launch directly. Do not add a ROS namespace argument: canonical topics are global absolute; isolation uses the registered domain/partition profile.
 - Humble Collision Monitor ignores stale LiDAR input. Before physical movement, implement and verify `rover_vehicle` fail-safe command and `/sensors/lidar/scan` freshness interlocks; exact timeouts remain TBD until measured.
 - Vehicle layer consumes final `/cmd_vel`, enforces watchdog/selected-hardware limits, and publishes exact vehicle status/battery messages. Physical E-stop remains separate.
 - Power/charge/interlock health uses existing `/vehicle/status` and `/vehicle/battery`; do not invent public topics. The external key is not a direct software command and physical motion remains blocked until Nisa's electrical acceptance and Rover Core interlocks pass.
-- `/perception/lidar/colorized_points` is the ROS 1.3.0 core minimum output using the front camera. Additional camera frames/topics require ADR; two physical GNSS mounts do not change canonical `gnss_link` before exact receiver topology is accepted.
+- `/perception/lidar/colorized_points` is the ROS 1.3.0+ core minimum output using the front camera. Additional camera frames/topics require ADR; two physical GNSS mounts do not change canonical `gnss_link` before exact receiver topology is accepted.
 - Gateway translates Nav2/action/status and ROS telemetry to `compatibility/mqtt_contract.yaml`; it does not invent a second schema.
 - Survey chain is exact: `/sensors/ground_detector/reading` -> `/perception/ground_anomalies` -> `/mapping/hazard_zones`; coverage owns `/mapping/survey_state`, planner owns `/navigation/survey_route`, orchestrator owns `/mission/survey_status`. `SurveyArea` is the long-running action.
 - `scanned_no_indication` is not safe/cleared and `suspected_hazard` is not a confirmed mine. Valid indication creates a keep-out/replan; continue reachable coverage without per-event approval, never force a no-route crossing.
@@ -51,13 +57,13 @@ Fake, Gazebo and physical implementations may replace drivers/adapters only. Top
 
 The ordered, testable plan of all of Oğuzhan's work (Rover Core R-MVPs and captain K-items) is [people/oguzhan_elmas/MVP_PLAN.md](../../people/oguzhan_elmas/MVP_PLAN.md). It is authoritative for order and acceptance; the list below is the background summary. Run `python3 scripts/show_person_history.py oguzhan` to see the current MVP.
 
-Root [deadlines.pdf](../../deadlines.pdf) sets W01-W14 Otonom target weeks and G01-G12 shared gates. The MVP plan contains the exact crosswalk and acceptance criteria. Start with **R2 canonical Fortress world/spawn/single `/clock`/TF smoke**; R1 is already done and R2 is still `NEXT`. Follow `R3 → R4 → R5 → R6 → R7 → R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`. R7/R8 safety/Nav2 acceptance precedes moving survey missions. The software target is 31 December 2026; H1 is a separate evidence track, while H2-H4 January physical steps remain gated on actual receipts, CAD and Nisa's electrical approval. Target weeks never mark an MVP complete by themselves.
+Root [deadlines.pdf](../../deadlines.pdf) sets W01-W14 Otonom target weeks and G01-G12 shared gates. The MVP plan contains the exact crosswalk and acceptance criteria. **R1-R5 2026-10-29 kayıtlarında tamamlandı; sıradaki R6 3B haritalamadır.** Sonraki sıra `R6 → R7 → R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`; güncel MVP kaydını her oturumda ayrıca oku. R7/R8 safety/Nav2 acceptance precedes moving survey missions. The software target is 31 December 2026; H1 is a separate evidence track, while H2-H4 January physical steps remain gated on actual receipts, CAD and Nisa's electrical approval. Target weeks never mark an MVP complete by themselves.
 
 
 1. Copy `compatibility/env/oguzhan.env.example` to `.env` and run `bash compatibility/validate_runtime_env.sh .env`.
 2. Check `PROJECT_STATUS.md` and Rover Core `STATUS.md`: the Humble/Fortress sim image and ten package scaffolds passed on 2026-10-07. Rebuild only after relevant Docker/dependency changes; do not repeat work just because a new chat starts.
 3. Build the clearly labeled L1 tracked rover (Fortress TrackedVehicle) and canonical `/clock`/TF/sensor flow. It remains simulation-only evidence until reviewed CAD/as-built correlation; no unmeasured physical limit/calibration claim is allowed.
-4. Retain the incremental 2D SLAM Toolbox/Nav2 path, then validate core 3D map + 2.5D traversability. Complete `rover_vehicle` freshness and Nav2/teleop command-chain acceptance before moving survey missions; then add coverage, anomaly keep-out/replan and Gateway/Fake parity entirely in simulation.
+4. Use GLIM LiDAR-inertial 3D mapping (ROS 1.4.0) and its 2D/2.5D projections for Nav2. Complete `rover_vehicle` freshness and Nav2/teleop command-chain acceptance before moving survey missions; then add coverage, anomaly keep-out/replan and Gateway/Fake parity entirely in simulation.
 5. Validate Nav2/teleop safety separately with `ros2 run rover_navigation check_velocity_authority.py --full-chain` while the canonical simulation stack is running.
 6. Integrate AI's minimum front-camera RGB-LiDAR colorization as core R15, and run simulation-mode `EXP_SLAM_###`, `EXP_SURVEY_###`, `EXP_GROUND_###`, `EXP_NAV_###` and `EXP_FUSION_###`; record the actual mode and hardware state rather than `none` by default.
 7. In separate gated physical tasks, identify reported-present parts, receive Nisa/Ahmet handoffs, replace only evidence-backed placeholders, then correlate against as-built hardware.

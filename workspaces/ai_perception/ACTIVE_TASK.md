@@ -6,20 +6,20 @@
 
 Status: ACTIVE
 
-- Son güncelleme: 2026-10-26
+- Son güncelleme: 2026-11-04
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-BASELINE-001 (MVP I2)
-- Branch: `feature/ai-i2-finetune` (part 1 PR #5 `0e79943`, part 2 PR #6 `eca2140`)
-- Amaç: `dataset_v0.1` test split'inde pretrained detection baseline'ları (`EXP_AI_001` torchvision referansı, `EXP_AI_002` YOLOX-S / RF-DETR-N), ardından seçilen modelle fine-tune.
-- Ortak bileşen: `docker/Dockerfile.ai` (bu görev sahipleniyor: `pycocotools` eklendi; ileride YOLOX/RF-DETR bağımlılıkları). `ai/eval/`, `ai/experiments/`.
-- Planlanan dosyalar: `docker/Dockerfile.ai`, `docs/04_software/DOCKER_AND_DEVCONTAINER.md`, `ai/eval/*` (incl. `requirements-exp-ai-002.lock.txt`), `ai/experiments/EXP_AI_00*/`, AI workspace kayıtları, `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`.
-- Mevcut kontrol noktası: I2 tamamlandı. `EXP_AI_003` RF-DETR-N fine-tune test AP 0.391 < zero-shot 0.404; mevcut görsel model zero-shot RF-DETR-N. Teslim `develop`a PR ile.
-- Son doğrulama: 2026-10-21 yeni `ika-dev-ai` (`sha256:78d93752f309…`): numpy 1.26.4, cv2 4.5.4, torch 2.14.1+cu130 CUDA, cv_bridge, vision_msgs, onnx/onnxruntime 1.23.2, pycocotools 2.0.11; `EXP_AI_001` iki koşuda byte-identical tespitler.
-- Sonraki adım: PR merge; ardından I3 ONNX export (`EXP_AI_004`) yeni görev olarak açılır. MVP plan revizyonu (renklendirme) İlker onayı bekliyor.
-- Çakışma kontrolü: 2026-10-21'de diğer `ACTIVE_TASK.md` kayıtları tarandı; `docker/Dockerfile.ai` başka aktif görevde sahiplenilmemiş.
+- Görev kimliği: AI-DATASET-002 (MVP I5 ikinci dilim: `dataset_v0.2` + `EXP_AI_007`)
+- Branch: `feature/ai-i5-dataset-v0.2` (PR #16 `feature/ai-operating-point` üzerine kurulu)
+- Amaç: Gazebo'da rover ön kamera bakışından render edilen, Gazebo kutularıyla etiketli `dataset_v0.2` (aynı 4 sınıf; test yalnız görülmemiş modeller) ve mevcut modelin bu veride ölçümü.
+- Ortak bileşen: None. Kanonik dünya (`rover_simulation`) yalnız okunur, değiştirilmez.
+- Planlanan dosyalar: `ai/datasets/dataset_v0.2/`, `ai/datasets/tools/build_sim_dataset.py`, `ai/experiments/EXP_AI_007/`, AI workspace kayıtları (Hat I), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Mevcut kontrol noktası: dataset üretildi ve doğrulandı; EXP_AI_007 tamamlandı; teslim `develop`a PR ile (#16'dan sonra).
+- Son doğrulama: 2026-11-04 `validate_dataset.py dataset_v0.2 --with-data --check-images` (1503 checksum); EXP_AI_007 val/test.
+- Sonraki adım: PR merge; ardından I6 RGB–LiDAR renklendirme (Oğuzhan ile) ve İlker onayıyla v0.2 fine-tune kararı.
+- Çakışma kontrolü: 2026-11-04; yeni dosyalar Hat I'e ait; Baran PR #11 yalnız `ground_anomaly_*`.
 
-Önceki görevler: `AI-DATASET-001` (MVP I1) DONE, PR #4 ile `origin/develop`a `3357ad8`. `AI-ENV-001` DONE, PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
+Önceki görevler: `AI-OPPOINT-001` PR #16 (açık). `AI-SIMLIVE-001` (I5 ilk dilim) PR #15 `92dfec5`. `AI-DETNODE-001` (I4) PR #14 `329fd6a`. `AI-ONNX-001` (I3) PR #12 `3160473`. `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
 
 ## Hat B — Baran Azabağaoğlu (zemin anomalisi)
 

@@ -11,6 +11,7 @@ install(
   PROGRAMS
     scripts/check_velocity_authority.py
     scripts/demonstrate_humble_stale_scan_fail_open.sh
+    scripts/lio_map_bridge.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

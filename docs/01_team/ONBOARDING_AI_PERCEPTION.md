@@ -2,6 +2,10 @@
 
 Shared role: dataset, detection/segmentation, fine-tuning, future Jetson deployment and stable perception output. Each task names İlker or Baran as the actual owner. The 2026-10-14 temporary role map was superseded on 2026-10-16; Muhammed Ali is not a project member.
 
+## TURAN ürün hedefi ve AI handoff'u (2026-11-04)
+
+[Ürün mimarisi](../00_overview/TURAN_PRODUCT_ARCHITECTURE.md), [sensör/RGB tasarımı](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md), [modül standardı](../09_modules/module_standard.md) ve [Ground hedefi](../07_ground_station/TURAN_GROUND_REQUIREMENTS.md) yeni gereksinimlerdir. İlker ve Baran AI/Perception sahipleridir; SLAM/Nav2 sahipliği Oğuzhan'dadır. Mevcut tek ön kamera `/sensors/camera/front/*`, `/sensors/lidar/points`, `/perception/detections`, `/perception/lidar/colorized_points` sözleşmelerini koruyun. Çoklu RGB renk kapsaması/panorama için kamera sayısı, lens, kalibrasyon, timestamp, görünürlük ve Jetson bellek/FPS bütçesini **aday** olarak Oğuzhan/Ahmet/Nisa/Zeynep'e teslim edin; yeni frame/topic ancak ADR sonrası uygulanır. Panorama video stitching ile AI detection aynı şey değildir; üretim/test kanıtını ayrı tutun. Zemin modülünün dedektör sinyali filtreleme/kümeleme mevcut AI görevidir, modül kimliği/CAN veya motor yetkisi AI katmanına geçmez. VLM/LLM/voice geç aşama ürün hedefidir; yetkili yüksek seviyeli eylem sınırında kalır.
+
 ## Mandatory Read Order
 
 Read root AI/project files, System Architecture, canonical Interface v1, `AI_ARCHITECTURE.md`, `GROUND_ANOMALY_PIPELINE.md`, `DATASET_STANDARD.md`, `MINE_AWARE_AREA_SURVEY.md`, role plan, experiment/safety standard, all relevant `compatibility/*.yaml`, then `workspaces/ai_perception/CONTRACT_USAGE.md` and workspace records. Resolve the actual human owner through `people/registry.yaml`: İlker reads `people/mustafa_ilker_cinar/PROFILE.md` + `AI_WORKLOG.md`; Baran reads `people/baran_azabagaoglu/PROFILE.md` + `AI_WORKLOG.md`.

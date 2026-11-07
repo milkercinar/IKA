@@ -56,6 +56,7 @@ def generate_launch_description():
     sim_share = get_package_share_directory("rover_simulation")
     description_share = get_package_share_directory("rover_description")
     localization_share = get_package_share_directory("rover_localization")
+    navigation_share = get_package_share_directory("rover_navigation")
 
     return LaunchDescription(
         [
@@ -129,6 +130,21 @@ def generate_launch_description():
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     os.path.join(localization_share, "launch", "local_ekf.launch.py")
+                ),
+                launch_arguments={"use_sim_time": "true"}.items(),
+            ),
+            # R6: core 3D LiDAR-inertial mapping (GLIM + lio_map_bridge owns map -> odom)
+            # and the level /sensors/lidar/scan projection. Gazebo clouds share one
+            # stamp, hence lidar_timing frame.
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(navigation_share, "launch", "lio_mapping.launch.py")
+                ),
+                launch_arguments={"use_sim_time": "true", "lidar_timing": "frame"}.items(),
+            ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(navigation_share, "launch", "scan_projection.launch.py")
                 ),
                 launch_arguments={"use_sim_time": "true"}.items(),
             ),

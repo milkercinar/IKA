@@ -20,10 +20,28 @@ install(
   DESTINATION lib/${PROJECT_NAME}
 )
 
+# Simulation-only surroundings (visual micro-relief + trees/bushes/rocks):
+# generated deterministically from config/terrain.yaml at build time instead
+# of committing meshes.
+set(TERRAIN_MODELS_DIR ${CMAKE_CURRENT_BINARY_DIR}/models)
+set(TERRAIN_OUTPUTS
+  ${TERRAIN_MODELS_DIR}/ika_terrain_relief/meshes/terrain_relief.obj
+  ${TERRAIN_MODELS_DIR}/ika_terrain_features/model.sdf)
+add_custom_command(
+  OUTPUT ${TERRAIN_OUTPUTS}
+  COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_terrain.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/config/terrain.yaml ${TERRAIN_MODELS_DIR}
+  DEPENDS scripts/generate_terrain.py config/terrain.yaml
+  COMMENT "Generating simulation-only terrain models"
+)
+add_custom_target(terrain_models ALL DEPENDS ${TERRAIN_OUTPUTS})
+install(DIRECTORY ${TERRAIN_MODELS_DIR}/ DESTINATION share/${PROJECT_NAME}/models)
+
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_synthetic_detector test/test_synthetic_detector.py TIMEOUT 60)
   ament_add_pytest_test(test_sim_imu_adapter test/test_sim_imu_adapter.py TIMEOUT 60)
+  ament_add_pytest_test(test_terrain test/test_terrain.py TIMEOUT 120)
 endif()
 
 ament_package()

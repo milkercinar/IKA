@@ -1,0 +1,13 @@
+# Parameters for scripts/detection_node.py (MVP I4). Topic names, frame and QoS are NOT here:
+# they come from the installed contract registries (compatibility/topic_contract.yaml, qos_profiles.yaml).
+perception_detector:
+  ros__parameters:
+    # Initial software default for publishing, not a measured operating point; tune with EXP_AI records.
+    score_threshold: 0.5
+    max_detections: 100
+    num_select: 300
+    # Gateway-facing version metadata (read-only `model_version` / `dataset_version` parameters).
+    model_version_label: "rfdetr-nano-coco-zeroshot-onnx-fp32-v0.1"
+    dataset_version_label: "dataset_v0.1"
+    # sha256 of rfdetr-nano.onnx from ai/experiments/EXP_AI_004; startup fails on mismatch.
+    expected_model_sha256: "06b14d3e39b133b8466e330b4c417dd81c3ef9c3f900fbd918811b579356698c"

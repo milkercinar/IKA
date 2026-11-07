@@ -2,7 +2,7 @@
 
 ## Status
 
-ARCHIVED FUTURE IDEA — NOT CURRENT SDP SCOPE. Historical context only; do not use it in active architecture, roadmap, interfaces or tests.
+FUTURE PRODUCT MODULE IDEA — NOT CURRENT SDP SCOPE. TURAN'ın çıkarılabilir ön görev modülü standardıyla gelecekte değerlendirilebilir; bugünkü CAD, ROS/MQTT contract, test veya satın alma planına dahil değildir. [Modül standardı](module_standard.md) yalnız ortak kavramsal sınırı verir; robot kol tasarımı/implementasyonu yoktur.
 
 ## Tanım
 

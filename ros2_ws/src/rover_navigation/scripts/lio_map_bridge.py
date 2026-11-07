@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Bridge GLIM LiDAR-inertial mapping to the canonical map products (MVP R6).
+
+GLIM runs on private `glim_*` frames and topics. This node is the only producer of:
+
+- TF `map -> odom`: T_map_base (from GLIM) * inverse(T_odom_base) (from the local
+  EKF on /tf), republished at a fixed rate with the latest accepted correction;
+- `/localization/pose`: base_link pose in `map` with GLIM's covariance;
+- `/mapping/points`: GLIM's global map re-expressed in `map`.
+
+`map` is GLIM's world frame shifted so its origin is the base_link start pose:
+T_map_glimmap = T_base_imu. A correction that jumps more than the configured
+limits from the last accepted one is rejected (health gate) and the previous
+`map -> odom` is held, so the EKF-driven `odom -> base_link` stays continuous.
+A correction that persists for `accept_after_rejections` consecutive updates
+(e.g. after a GLIM loop closure) is accepted.
+"""
+
+import math
+
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, TransformStamped
+import numpy as np
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.time import Time
+from sensor_msgs.msg import PointCloud2
+from sensor_msgs_py import point_cloud2
+from tf2_ros import Buffer, ExtrapolationException, TransformBroadcaster, TransformException, TransformListener
+
+# compatibility/qos_profiles.yaml
+SENSOR_STREAM = QoSProfile(
+    reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST, depth=5
+)
+STATE_RELIABLE = QoSProfile(
+    reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST, depth=10
+)
+# GLIM publishes its map latched (reliable, transient local, depth 1).
+GLIM_MAP = QoSProfile(
+    reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL, history=HistoryPolicy.KEEP_LAST, depth=1
+)
+
+
+def matrix(position, orientation):
+    x, y, z, w = orientation.x, orientation.y, orientation.z, orientation.w
+    out = np.eye(4)
+    out[:3, :3] = [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ]
+    out[:3, 3] = [position.x, position.y, position.z]
+    return out
+
+
+def from_xyz_rpy(xyz, rpy):
+    roll, pitch, yaw = rpy
+    cr, sr, cp, sp, cy, sy = (math.cos(roll), math.sin(roll), math.cos(pitch), math.sin(pitch), math.cos(yaw), math.sin(yaw))
+    out = np.eye(4)
+    out[:3, :3] = [
+        [cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+        [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+        [-sp, cp * sr, cp * cr],
+    ]
+    out[:3, 3] = xyz
+    return out
+
+
+def quaternion(rotation):
+    w = math.sqrt(max(0.0, 1.0 + np.trace(rotation))) / 2.0
+    if w < 1e-6:  # 180-degree rotation: fall back to the largest diagonal axis
+        axis = int(np.argmax(np.diag(rotation)))
+        j, k = (axis + 1) % 3, (axis + 2) % 3
+        s = math.sqrt(1.0 + rotation[axis, axis] - rotation[j, j] - rotation[k, k]) * 2.0
+        q = [0.0, 0.0, 0.0, (rotation[k, j] - rotation[j, k]) / s]
+        q[axis], q[j], q[k] = s / 4.0, (rotation[j, axis] + rotation[axis, j]) / s, (rotation[k, axis] + rotation[axis, k]) / s
+        return q
+    return [
+        (rotation[2, 1] - rotation[1, 2]) / (4 * w),
+        (rotation[0, 2] - rotation[2, 0]) / (4 * w),
+        (rotation[1, 0] - rotation[0, 1]) / (4 * w),
+        w,
+    ]
+
+
+def yaw_of(rotation):
+    return math.atan2(rotation[1, 0], rotation[0, 0])
+
+
+class LioMapBridge(Node):
+    def __init__(self):
+        super().__init__("lio_map_bridge")
+        imu_xyz = self.declare_parameter("imu_xyz", [0.0, 0.0, 0.0]).value
+        imu_rpy = self.declare_parameter("imu_rpy", [0.0, 0.0, 0.0]).value
+        self.max_jump_m = self.declare_parameter("max_correction_jump_m", 0.5).value
+        self.max_jump_rad = self.declare_parameter("max_correction_jump_rad", 0.17).value
+        self.accept_after = self.declare_parameter("accept_after_rejections", 20).value
+        tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
+
+        self.base_to_imu = from_xyz_rpy(imu_xyz, imu_rpy)
+        self.imu_to_base = np.linalg.inv(self.base_to_imu)
+        self.map_to_odom = None
+        self.covariance = None
+        self.rejected = 0
+        self.consecutive_rejections = 0
+        self.pending = None  # GLIM pose waiting for odom -> base_link at its stamp
+
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+        self.tf_broadcaster = TransformBroadcaster(self)
+        self.pose_pub = self.create_publisher(PoseWithCovarianceStamped, "/localization/pose", STATE_RELIABLE)
+        self.points_pub = self.create_publisher(PointCloud2, "/mapping/points", SENSOR_STREAM)
+        self.create_subscription(PoseStamped, "/glim_ros/pose", self.on_pose, 10)
+        self.create_subscription(PoseWithCovarianceStamped, "/glim_ros/pose_corrected_with_cov", self.on_covariance, 10)
+        self.create_subscription(PointCloud2, "/glim_ros/map", self.on_map, GLIM_MAP)
+        self.create_timer(1.0 / tf_rate_hz, self.on_timer)
+
+    def on_covariance(self, msg):
+        self.covariance = list(msg.pose.covariance)
+
+    def on_pose(self, msg):
+        self.pending = msg
+        self.process_pending()
+
+    def on_timer(self):
+        self.process_pending()
+        self.publish_tf()
+
+    def process_pending(self):
+        # Never block in a callback: a waiting lookup starves /tf processing in
+        # this single-threaded node. A GLIM stamp slightly newer than the latest
+        # EKF transform is retried on the next timer tick instead.
+        msg = self.pending
+        if msg is None:
+            return
+        try:
+            odom_tf = self.tf_buffer.lookup_transform("odom", "base_link", Time.from_msg(msg.header.stamp))
+        except ExtrapolationException as error:
+            age = self.get_clock().now() - Time.from_msg(msg.header.stamp)
+            if age.nanoseconds > 1e9:
+                self.pending = None
+                self.get_logger().warn(f"dropped GLIM pose without odom -> base_link: {error}", throttle_duration_sec=5.0)
+            return
+        except TransformException as error:
+            self.pending = None
+            self.get_logger().warn(f"no odom -> base_link at GLIM stamp: {error}", throttle_duration_sec=5.0)
+            return
+        self.pending = None
+        map_to_base = self.base_to_imu @ matrix(msg.pose.position, msg.pose.orientation) @ self.imu_to_base
+        t = odom_tf.transform
+        odom_to_base = matrix(t.translation, t.rotation)
+        candidate = map_to_base @ np.linalg.inv(odom_to_base)
+
+        if self.map_to_odom is not None:
+            delta = np.linalg.inv(self.map_to_odom) @ candidate
+            jump_m = float(np.linalg.norm(delta[:3, 3]))
+            jump_rad = abs(yaw_of(delta[:3, :3]))
+            if jump_m > self.max_jump_m or jump_rad > self.max_jump_rad:
+                self.consecutive_rejections += 1
+                if self.consecutive_rejections < self.accept_after:
+                    self.rejected += 1
+                    self.get_logger().warn(
+                        f"rejected map -> odom correction ({jump_m:.2f} m, {math.degrees(jump_rad):.1f} deg); "
+                        f"holding the last one ({self.rejected} rejected)",
+                        throttle_duration_sec=2.0,
+                    )
+                    return
+                self.get_logger().warn(f"accepting a persistent map -> odom correction ({jump_m:.2f} m)")
+        self.consecutive_rejections = 0
+        self.map_to_odom = candidate
+
+        pose = PoseWithCovarianceStamped()
+        pose.header.stamp = msg.header.stamp
+        pose.header.frame_id = "map"
+        pose.pose.pose.position.x, pose.pose.pose.position.y, pose.pose.pose.position.z = map(float, map_to_base[:3, 3])
+        q = quaternion(map_to_base[:3, :3])
+        pose.pose.pose.orientation.x, pose.pose.pose.orientation.y, pose.pose.pose.orientation.z, pose.pose.pose.orientation.w = q
+        if self.covariance is not None:
+            pose.pose.covariance = self.covariance
+        self.pose_pub.publish(pose)
+
+    def publish_tf(self):
+        if self.map_to_odom is None:
+            return
+        tf = TransformStamped()
+        tf.header.stamp = self.get_clock().now().to_msg()
+        tf.header.frame_id = "map"
+        tf.child_frame_id = "odom"
+        tf.transform.translation.x, tf.transform.translation.y, tf.transform.translation.z = map(float, self.map_to_odom[:3, 3])
+        q = quaternion(self.map_to_odom[:3, :3])
+        tf.transform.rotation.x, tf.transform.rotation.y, tf.transform.rotation.z, tf.transform.rotation.w = q
+        self.tf_broadcaster.sendTransform(tf)
+
+    def on_map(self, msg):
+        points = point_cloud2.read_points(msg, field_names=("x", "y", "z"), skip_nans=True)
+        xyz = np.stack([points["x"], points["y"], points["z"]], axis=1).astype(np.float64)
+        xyz = xyz @ self.base_to_imu[:3, :3].T + self.base_to_imu[:3, 3]
+        header = msg.header
+        header.frame_id = "map"
+        self.points_pub.publish(point_cloud2.create_cloud_xyz32(header, xyz.astype(np.float32)))
+
+
+def main():
+    rclpy.init()
+    node = LioMapBridge()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

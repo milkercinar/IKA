@@ -50,7 +50,7 @@ def main() -> None:
     cyclone_root = ET.parse(CYCLONEDDS_CONFIG).getroot()
     cyclone_ns = {"cdds": "https://cdds.io/config"}
 
-    require(topics["contract_version"] == "1.3.0", "ROS contract must be 1.3.0")
+    require(topics["contract_version"] == "1.4.0", "ROS contract must be 1.4.0")
     require(
         topics["contract_version"] == versions["ros_contract_version"],
         "versions.yaml ROS contract drift",
@@ -129,6 +129,10 @@ def main() -> None:
             "canonical_topics": "global_absolute",
             "launch_namespace_argument": "forbidden",
             "developer_isolation": "ROS_DOMAIN_ID_and_GZ_PARTITION",
+            "private_namespaces": {
+                "/sim": "simulation_only_test_and_gazebo_adapter_channels",
+                "/glim_ros": "glim_internals_including_remapped_tf_consumed_only_by_lio_map_bridge",
+            },
         },
         "namespace/isolation policy drift",
     )
@@ -206,8 +210,11 @@ def main() -> None:
     require(
         sandbox["status"] == "simulation_only"
         and sandbox["evidence_source"]
-        == "generic_software_sandbox_not_bom_cad_or_measurement",
-        "sandbox dimensions must remain explicitly non-physical",
+        == "owner_reported_as_is_envelope_plus_simulation_placeholders"
+        and sandbox["as_is_measurements"]["method"].endswith("TBD")
+        and sandbox["base_envelope"]["length_m"] == sandbox["as_is_measurements"]["overall_length_m"]
+        and sandbox["base_envelope"]["width_m"] == sandbox["as_is_measurements"]["overall_width_m"],
+        "sandbox dimensions must stay simulation-only; only the owner-reported envelope is evidence",
     )
     envelope = sandbox["base_envelope"]
     tracked = sandbox["tracked_base"]
@@ -243,8 +250,17 @@ def main() -> None:
     sensor_models = load_yaml(ROOT / "config" / "simulation" / "sensor_models.yaml")
     require(
         sensor_models["status"] == "simulation_only"
-        and sensor_models["evidence_source"] == "generic_software_sandbox_not_datasheet_or_measurement",
+        and sensor_models["evidence_source"] == "generic_sandbox_plus_candidate_datasheet_lidar",
         "sensor model parameters must remain explicitly simulation-only",
+    )
+    # The LiDAR profile follows a candidate datasheet, never a selected/received
+    # device: it must name its source and must not claim calibration.
+    lidar_model = sensor_models["lidar"]
+    require(
+        lidar_model["evidence"]["state"] == "candidate_datasheet_not_selected_or_calibrated"
+        and lidar_model["evidence"]["source_url"].startswith("https://")
+        and lidar_model["vertical"]["samples"] == lidar_model["evidence"]["channels"],
+        "sim LiDAR profile must trace to a candidate datasheet and stay uncalibrated",
     )
     vehicle_model = load_yaml(ROOT / "config" / "simulation" / "vehicle_model.yaml")
     require(
@@ -309,8 +325,30 @@ def main() -> None:
         "Collision Monitor sandbox polygon drifted from the single dimensions source",
     )
 
+    # R6 (ROS 1.4.0): GLIM LiDAR-inertial mapping. Only lio_map_bridge owns
+    # map -> odom; GLIM's own TF stays on its private /glim_ros namespace; the
+    # scan is a level base_link projection; producers are named.
+    lio_launch = (ROOT / "ros2_ws" / "src" / "rover_navigation" / "launch" / "lio_mapping.launch.py").read_text(encoding="utf-8")
+    require(
+        frames["ownership"]["map_to_odom"]["mapping_and_slam_localization_modes"] == "lio_map_bridge"
+        and frames["mode_rules"]["mapping"]["map_to_odom"] == "lio_map_bridge"
+        and frames["mode_rules"]["outdoor_gnss_global"]["lio_map_bridge_tf_publish"] is False,
+        "map -> odom must belong to lio_map_bridge in mapping modes and be disabled in GNSS-global mode",
+    )
+    require(
+        '("/tf", "/glim_ros/tf")' in lio_launch and '("/tf_static", "/glim_ros/tf_static")' in lio_launch
+        and "/glim_ros" in topics["namespace_policy"]["private_namespaces"],
+        "GLIM TF must stay on the private /glim_ros namespace",
+    )
+    require(
+        topics["topics"]["lidar_scan_2d"]["frame"] == "base_link"
+        and topics["topics"]["localization_pose"]["producer"] == "lio_map_bridge"
+        and topics["topics"]["map_3d"]["producer"].startswith("lio_map_bridge"),
+        "R6 scan frame or map producer drifted",
+    )
+
     print(
-        "validated ROS contract 1.3.0 command/survey/color-map authority, global namespace and "
+        "validated ROS contract 1.4.0 command/survey/color-map/LIO-map authority, global namespace and "
         "Humble stale-source boundary; MQTT registry 1.1.0 / payload schema 1.0.0"
     )
 

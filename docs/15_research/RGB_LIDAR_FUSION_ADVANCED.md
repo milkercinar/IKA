@@ -1,6 +1,6 @@
 # RGB–LiDAR Fusion — Core Minimum and Advanced Extensions
 
-Status: minimum front-camera colorized point cloud is core; multi-camera coverage and semantic enrichment are advanced.
+Status: minimum front-camera colorized point cloud is core; multi-camera coverage/panorama is the 2026-11-04 TURAN product target but not yet an implemented or frozen interface. Semantic enrichment remains later research. [Sensor/GNSS product design](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md).
 
 ## Scope
 

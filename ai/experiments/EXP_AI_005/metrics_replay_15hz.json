@@ -1,0 +1,63 @@
+{
+  "experiment": "EXP_AI_005",
+  "date": "2026-11-04",
+  "mode": "replay (no simulator running)",
+  "code_commit": "0a8a678",
+  "i4_node": "origin/develop 26ba4de scripts/detection_node.py",
+  "input": "30 dataset_v0.1 test images resized to 1280x720, published at 15 Hz for 40 s, sensor_stream QoS",
+  "order": "i4, i5, i4, i5 (alternated)",
+  "runs": [
+    {
+      "variant": "i4_queued",
+      "sent": 600,
+      "received": 443,
+      "output_hz": 11.07,
+      "image_age_ms": {
+        "mean": 407,
+        "p50": 406,
+        "p95": 482,
+        "max": 544
+      },
+      "node_log": "400 frames, mean processing 89.4 ms"
+    },
+    {
+      "variant": "i5_newest",
+      "sent": 600,
+      "received": 399,
+      "output_hz": 9.97,
+      "image_age_ms": {
+        "mean": 136,
+        "p50": 136,
+        "p95": 177,
+        "max": 223
+      },
+      "node_log": "300 processed, 122/423 stale frames dropped, mean processing 99.0 ms"
+    },
+    {
+      "variant": "i4_queued",
+      "sent": 600,
+      "received": 420,
+      "output_hz": 10.5,
+      "image_age_ms": {
+        "mean": 416,
+        "p50": 414,
+        "p95": 493,
+        "max": 565
+      },
+      "node_log": "400 frames, mean processing 92.9 ms"
+    },
+    {
+      "variant": "i5_newest",
+      "sent": 600,
+      "received": 393,
+      "output_hz": 9.82,
+      "image_age_ms": {
+        "mean": 137,
+        "p50": 137,
+        "p95": 185,
+        "max": 240
+      },
+      "node_log": "300 processed, 117/418 stale frames dropped, mean processing 100.1 ms"
+    }
+  ]
+}

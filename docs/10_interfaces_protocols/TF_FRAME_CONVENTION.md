@@ -22,8 +22,8 @@ map
         └── right_track
 ```
 
-- In `mapping` and `slam_localization` modes, SLAM Toolbox is the only `map -> odom` publisher.
-- In the future `outdoor_gnss_global` mode, the `robot_localization` global filter may be the only `map -> odom` publisher and SLAM Toolbox TF publication must be disabled. These modes are mutually exclusive.
+- In `mapping` and `slam_localization` modes, `lio_map_bridge` (GLIM LiDAR-inertial pose × inverse EKF `odom -> base_link`) is the only `map -> odom` publisher (ROS 1.4.0). GLIM's own `map -> odom -> imu` TF is remapped to the private `/glim_ros/tf` with `glim_*` frame names and never reaches `/tf`.
+- In the future `outdoor_gnss_global` mode, the `robot_localization` global filter may be the only `map -> odom` publisher and `lio_map_bridge` TF publication must be disabled. These modes are mutually exclusive.
 - The `robot_localization` local EKF is the only `odom -> base_link` publisher in all integrated modes. Wheel/sim odometry is an input and must not publish a competing TF.
 - `robot_state_publisher`/URDF owns fixed sensor transforms.
 - `left_track`/`right_track` are structural rigid track links for Gazebo `TrackedVehicle` (ADR 2026-10-09). They are static, owned by `robot_state_publisher`, and are not sensor or consumer-facing frames.

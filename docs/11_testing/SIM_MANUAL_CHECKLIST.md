@@ -15,7 +15,7 @@ Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güven
    ros2 launch rover_bringup sim.launch.py rviz:=true
    ```
 
-   Gazebo ve RViz (`rover_bringup/rviz/sim.rviz`, sabit frame `odom`) açılır. Hibrit GPU'lu laptopta PRIME değişkenleri: [DOCKER_AND_DEVCONTAINER.md](../04_software/DOCKER_AND_DEVCONTAINER.md).
+   Gazebo ve RViz (`rover_bringup/rviz/sim.rviz`, sabit frame `map`; `map` GLIM ilk pozunu verince, birkaç saniye içinde oluşur) açılır. Hibrit GPU'lu laptopta PRIME değişkenleri: [DOCKER_AND_DEVCONTAINER.md](../04_software/DOCKER_AND_DEVCONTAINER.md).
 3. Her yeni terminalde iki `source` gerekir; yalnız `/opt/ros/humble` yüklenirse `rover_interfaces` mesajları "invalid" görünür:
 
    ```bash
@@ -34,10 +34,10 @@ Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güven
 
 | # | MVP | Ne yap | Beklenen |
 | --- | --- | --- | --- |
-| 1 | R1/R2 | Gazebo'ya bak | Tek paletli rover orijinde, zeminde düz duruyor; 30×30 m alan çerçevesi, 2 kutu, duvar, sütun, rampa ve 4 zararsız hedef işaretçisi görünüyor. |
+| 1 | R1/R2 | Gazebo'ya bak | Tek paletli rover orijinde, zeminde düz duruyor; 30×30 m alan çerçevesi, 2 kutu, duvar, sütun, rampa, ağaçlık-kayalık toprak açıklık (alanda dağınık ağaç/çalı/kaya, çevrede orman halkası; toprak engebesi yalnız görsel, paletler birkaç cm gömülü görünebilir) ve 4 zararsız hedef işaretçisi görünüyor. Başlangıç bölgesi ve hedeflere giden koridorlar boştur. |
 | 2 | R2 | `ros2 topic hz /clock` | Tek, ilerleyen saat (~250 Hz, 4 ms adım). |
 | 3 | R1/R5 | RViz TF/RobotModel; `ros2 run tf2_ros tf2_echo odom base_link` | Model `odom` içinde; sensör ve palet frame'leri bağlı. `map` frame'i **henüz yok** (R6). |
-| 4 | R3 | RViz LiDAR ve kamera paneli | LiDAR noktaları engelleri ve rover etrafında zemin halkalarını gösteriyor (alt ışınlar -15°); kamera ön sahneyi gösteriyor. |
+| 4 | R3 | RViz LiDAR ve kamera paneli | LiDAR (Airy 96 aday profili, kubbe öne yatık) rover'ın önündeki yarım uzayı gösteriyor: önde zemin ve engeller yoğun, arkada anlık kör alan var (beklenen); kamera ön sahneyi gösteriyor. |
 | 5 | R3 | `ros2 topic hz` ile: `/sensors/lidar/points`, `/sensors/imu/data`, `/sensors/gnss/fix`, `/sensors/camera/front/image_raw`, `/sensors/ground_detector/reading` | Yaklaşık 10 / 100 / 5 / 15 / 10 Hz (GPU ile 2026-10-29 ölçümü). Yazılımsal render'da LiDAR/kamera biraz düşük olabilir. |
 | 6 | R3 | `ros2 topic echo /sensors/gnss/fix --field latitude` | ~41.0082 civarı, metre düzeyinde gürültülü (sim-only georeferans). |
 | 7 | R4 | Teleop `i` basılı | Rover ileri gidiyor; bırakınca ~0.5 s içinde duruyor. |
@@ -46,8 +46,11 @@ Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güven
 | 10 | R4 | Rover'ı bir kutuya yavaşça sür | Engeller sabit (static); rover durur/kayar, engel kıpırdamaz. R7/R8 güvenlik zinciri olmadığı için çarpışmayı hiçbir şey engellemez (beklenen). |
 | 11 | R5 | RViz "EKF /localization/odometry" okları | Sürülen rotayı takip eden mavi oklar; "Track odometry" katmanı açılırsa turuncu oklar yakın. |
 | 12 | R5 | `ros2 run rover_bringup localization_error_monitor.py` açıkken sür | Düz sürüşte hata ~0; kavisli sürüşte birkaç metrede birkaç cm-dm (aşağıdaki L1 notu). Yaw hatası < 1°. |
-| 13 | R3 | Dedektör kafasını (gövde merkezinin 0.48 m önü) `inert_01` (x 3.0, y 1.5) üstüne sür; `ros2 topic echo /sensors/ground_detector/reading --field normalized_signal` | Hedefe yaklaşınca sinyal ~0.9'a yükseliyor, uzaklaşınca 0'a iniyor; `health: 1` (OK). Sinyal 0 bölgesi "temiz" anlamına gelmez. |
+| 13 | R3 | Dedektör kafasını (gövde merkezinin 0.75 m önü, ön modül varsayımı) `inert_01` (x 3.0, y 1.5) üstüne sür; `ros2 topic echo /sensors/ground_detector/reading --field normalized_signal` | Hedefe yaklaşınca sinyal ~0.9'a yükseliyor, uzaklaşınca 0'a iniyor; `health: 1` (OK). Sinyal 0 bölgesi "temiz" anlamına gelmez. |
 | 14 | R5 | Rampaya (merkez x -6, y 4; alçak ucu batıda x ≈ -8) batıdan doğuya doğru çık | Gözlem: rover tırmanıyorsa monitördeki `z` ve RViz eğimi artmalı. Takılırsa kaydet; rampa davranışı henüz otomatik test edilmedi. |
+| 15 | R6 | `ros2 run tf2_ros tf2_echo map odom`; RViz "Map pose" okları | `map -> odom` var ve yavaş değişiyor; yeşil harita pozu oklar rotayı izliyor. Kavisli sürüşte EKF okları (mavi) birkaç dm sapabilir, harita pozu sapmaz. |
+| 16 | R6 | Alanda birkaç tur at, RViz "3D map /mapping/points" | Ağaçlar, kayalar ve engeller birikmiş 3B harita olarak görünüyor; harita GLIM güncelledikçe (≤ 10 s) yenilenir, ilk harita birkaç metre sürüşten sonra gelir. |
+| 17 | R6 | RViz "Scan /sensors/lidar/scan" katmanını aç | Sarı tarama `base_link` çevresinde yalnız önde; arkada nokta yok (LiDAR öne yatık, arka anlık kör; boşluk 'serbest alan' değildir). |
 
 ## 2. Bilinen L1 Davranışları
 
