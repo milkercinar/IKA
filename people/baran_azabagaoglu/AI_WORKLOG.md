@@ -4,6 +4,36 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 10:05 +03 — AI-GROUND-001 — PR #11 develop merge çakışmalarının çözülmesi (MVP B1)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Baran Azabağaoğlu
+- İşi yapan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Baran'ın "githubda conflict gözüküyor bakar mısın pr 11" talebiyle, `origin/develop` dalındaki yeni PR'ların (#12, #14, #15, #16, #17, autonomy R6) merge edilmesinden kaynaklanan çakışmaları çözmek, PR #11'i senkronize etmek ve doğrulamak.
+- Başlangıç durumu: PR #11 dalı `origin/develop`tan 20+ commit geride kalmıştı; `people/mustafa_ilker_cinar/AI_WORKLOG.md`, `workspaces/ai_perception/STATUS.md` ve `workspaces/ai_perception/WORKLOG.md` dosyalarında içerik çakışması (content conflict) vardı.
+- Ayrıntılı yapılanlar:
+  - `origin/develop` güncel dalı çekildi ve `feature/ai-ground-anomaly-dataset` dalına merge başlatıldı.
+  - 3 çakışan dosya çözüldü: İlker'in I3-I5 ve operating point logları ile durumları Hat B (B1) kayıtlarıyla birleştirildi; `AI_WORKLOG.md` ve `WORKLOG.md` girdileri kronolojik (newest-first) sıraya dizildi.
+  - Repository ve veri doğrulayıcıları koşturuldu: `validate_repository.py`, `validate_person_history.py`, `validate_hardware_state.py` ve `validate_ground_dataset.py` (22 senaryo, 225.726 gözlem, 98 hedef) hepsi 0 hata ile PASS geçti.
+  - Merge commit'i oluşturuldu ve `origin/feature/ai-ground-anomaly-dataset` dalına push edildi; GitHub üzerindeki PR #11 çakışması çözüldü.
+- Değiştirilen/oluşturulan dosyalar:
+  - `people/mustafa_ilker_cinar/AI_WORKLOG.md`
+  - `workspaces/ai_perception/STATUS.md`
+  - `workspaces/ai_perception/WORKLOG.md`
+  - `people/baran_azabagaoglu/AI_WORKLOG.md`
+- Kararlar ve contract etkisi: none (contract değişmedi). Geliştirme dalındaki tüm yeni otonomi ve görsel algılama ilerlemeleri dalımıza entegre edildi.
+- Doğrulama:
+  - `python interfaces/tests/validate_repository.py` (exit 0).
+  - `python interfaces/tests/validate_person_history.py` (exit 0).
+  - `python interfaces/tests/validate_hardware_state.py` (exit 0).
+  - `python ai/datasets/tools/validate_ground_dataset.py ai/datasets/ground_anomaly_dataset_v0.1` (exit 0; %100 SHA-256 eşleşmesi).
+- Çalıştırılmayanlar: Canlı Gazebo sensör entegrasyonu, Jetson testi, ROS 2 node testi.
+- Git teslimi: `feature/ai-ground-anomaly-dataset`; merge commit'i `origin/feature/ai-ground-anomaly-dataset` üzerine push edildi (`195e538`). PR #11 conflict-free ve yeşil.
+- Handoff ve bağımlılıklar: PR #11 `develop`a merge edilmeye hazır.
+- Açık riskler ve TBD: Real hardware detector models TBD.
+- Sonraki adım: PR #11'in `develop`a merge edilmesi; ardından B2/B3 offline filtre ve kümeleme baseline'ı (`EXP_GROUND_001`).
+
 ## 2026-11-04 18:30 +03 — AI-GROUND-001 — PR #11 review önerilerinin incelenmesi ve birleştirilmesi (MVP B1)
 
 - Kayıt durumu: COMPLETED
