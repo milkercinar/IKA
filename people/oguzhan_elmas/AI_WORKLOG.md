@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 — SHARED-AUTHORITY-030 kapanış — CI ve develop teslimi
+
+- Kayıt durumu: COMPLETED; önceki aynı ID'li PARTIAL kayıt entegrasyon öncesi anı gösterir.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: captain/koordinatör.
+- İstek ve kapsam: Günlük Oğuzhan onayı kapısını kaldırıp Zeynep'in teknik engellerini rol yetkisine bağlamak.
+- Başlangıç durumu: `origin/develop` `4721810`; iki ROS Python betiği `100644`, Ground kararları kaptan teyidi bekliyordu.
+- Ayrıntılı yapılanlar: Yetki devri ve Zeynep soruları merkezi karar/rol belgelerine işlendi; iki script'in Git mode'u `100755` oldu. Zeynep'in köprü kodu değiştirilmedi.
+- Değiştirilen/oluşturulan dosyalar: `docs/01_team/DECISION_AUTHORITY.md`, root/rol/Git/Ground/shared belge ve kayıtları, iki ROS Python script'in Git modu.
+- Kararlar ve contract etkisi: Rol sahipleri rutin işler/yeşil CI sonrası `develop` için Oğuzhan onayı beklemez; dış contract ilgili owner ADR/test ile değişir. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi.
+- Doğrulama: 6 repo validatorı, iki Python `py_compile`, Git mode ve diff check; GitHub `validate` run `42385448569` yeşil; GitHub API `main` 0 approval, `develop` review rule yok ve `validate` gerekli.
+- Çalıştırılmayanlar: canlı Gazebo/GPU ve Ground köprüsü; fiziksel rover. `nvidia-smi` oturumda sürücüye erişemedi.
+- Git teslimi: `feature/shared-delegated-ownership` commit `1855c01`; PR #24 merge commit `e1c4ab8` `origin/develop` üzerinde. Bu kapanış kaydı ayrıca develop'a teslim edilir.
+- Handoff ve bağımlılıklar: Zeynep kendi sim köprüsü dalını CI/PR ile teslim eder; kalıcı LiDAR/RTK wire alanı için Gateway sahibiyle ADR yapar. Ekip `origin/develop`ı çeker.
+- Açık riskler ve TBD: GPU host sürücüsü ve gerçek GNSS/schema kanıtı; fiziksel güvenlik kapıları korunur.
+- Sonraki adım: Zeynep kendi Ground dalındaki test ve PR'ı tamamlar.
+
+
 ## 2026-11-07 — SHARED-AUTHORITY-030 — ekip rol yetkisi ve Ground engelleri
 
 - Kayıt durumu: PARTIAL (teslim doğrulaması bekleniyor)
