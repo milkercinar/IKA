@@ -146,6 +146,8 @@ class TestSimulatedSensors(unittest.TestCase):
             and not name.startswith("/sim/")
             # GLIM internals, private by ADR 2026-11-04 (ROS 1.4.0); only lio_map_bridge consumes them.
             and not name.startswith("/glim_ros/")
+            # Own-body-filtered cloud, private by ADR 2026-11-07 R7; only pointcloud_to_laserscan consumes it.
+            and not name.startswith("/lidar_self_filter/")
             and self.node.count_publishers(name) > 0
         ]
         self.assertEqual(unexpected, [])
@@ -159,6 +161,7 @@ class TestSimulatedSensors(unittest.TestCase):
             "/glim_ros",
             "/lio_map_bridge",
             "/pointcloud_to_laserscan",
+            "/lidar_self_filter",
         ):
             result = subprocess.run(
                 ["ros2", "param", "get", node, "use_sim_time"], capture_output=True, text=True, timeout=20

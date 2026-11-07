@@ -132,6 +132,7 @@ def main() -> None:
             "private_namespaces": {
                 "/sim": "simulation_only_test_and_gazebo_adapter_channels",
                 "/glim_ros": "glim_internals_including_remapped_tf_consumed_only_by_lio_map_bridge",
+                "/lidar_self_filter": "own_body_removed_lidar_cloud_consumed_only_by_pointcloud_to_laserscan",
             },
         },
         "namespace/isolation policy drift",

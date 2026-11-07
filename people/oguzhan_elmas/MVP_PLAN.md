@@ -1,6 +1,6 @@
 # Oğuzhan Elmas — MVP Planı
 
-Current MVP: R7
+Current MVP: R8
 Son güncelleme: 2026-11-07
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -10,7 +10,7 @@ Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edil
 
 Root [deadlines.pdf](../../deadlines.pdf) Otonom W01-W14 ve ortak G01-G12 kontrol kapıları için **hedef takvimdir**; kutu ancak ölçüm/test/dosya kanıtıyla işaretlenir. Bu plan, o hedeflere giden teknik bağımlılık ve kabul sırasıdır. Takvim tarihi bir MVP'yi `DONE` yapmaz; gecikme varsa gerçek durum/engel kaydedilir, bitmemiş MVP atlanmaz. Yazılım/simülasyon için hedef **31 Aralık 2026** (W10 içi), koşullu fiziksel teslim için **31 Ocak 2027**'dir. Büyük sensörlerin Aralık başında gelişi varsayımdır, envanter kanıtı değildir.
 
-**Şu anki Rover Core işi R6:** R1-R5 2026-10-28/29'da Gazebo'da tamamlandı (62/62 test, `EXP_SLAM_002`). Kalan zorunlu sıra `R6 → R7 → R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`'dir. R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R hattını bloke etmez.
+**Şu anki Rover Core işi R8:** R1-R5 2026-10-28/29'da, R6 (GLIM 3B harita + 2D/2.5D projeksiyon, `EXP_SLAM_001`) ve R7 (`rover_vehicle` tazelik kilidi) 2026-11-07'de Gazebo'da tamamlandı. Kalan zorunlu sıra `R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`'dir. R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R hattını bloke etmez.
 
 ## TURAN ürün yönü (2026-11-04) ile ilişki
 
@@ -61,8 +61,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | DONE | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
 | R5 | Lokal EKF (`odom -> base_link`) | DONE | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
 | R6 | Core 3D mapping + Nav map products | DONE | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
-| R7 | `rover_vehicle` freshness interlock | NEXT | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
-| R8 | Nav2 + teleop komut zinciri kabulü | TODO | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
+| R7 | `rover_vehicle` freshness interlock | DONE | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
+| R8 | Nav2 + teleop komut zinciri kabulü | NEXT | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
 | R13 | Bounded coverage + survey state | TODO | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
 | R14 | Synthetic anomaly + hazard keep-out/replan | TODO | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
 | R9 | Gateway ROS tarafı v1.3 | TODO | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
@@ -177,20 +177,20 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R7 — `rover_vehicle` freshness interlock
 
-- Durum: NEXT
-- Takvim hedefi: W04 (16-22 Kas); R8'den ve hareketli survey'den önce.
+- Durum: DONE
+- Takvim hedefi: W04 (16-22 Kas); R8'den ve hareketli survey'den önce. 2026-11-07'de erken tamamlandı.
 - Hedef: Humble Collision Monitor'ün fail-open açığının yazılımda kapatılması.
 - Kapsam: `rover_vehicle` içinde `/cmd_vel` ve `/sensors/lidar/scan` tazelik kontrolü; biri bayatsa sıfır hız ve `/vehicle/status` uyarısı. Zaman aşımı değerleri simulation-only.
 - Kabul kriterleri:
-  - [ ] LiDAR durdurulunca sıfır olmayan komut aktüatöre gitmiyor.
-  - [ ] `/cmd_vel` kesilince aynı davranış.
-  - [ ] Tazelik geri gelince kontrollü devam.
-  - [ ] `demonstrate_humble_stale_scan_fail_open.sh` senaryosu artık `rover_vehicle` çıkışında durdu olarak gözleniyor.
-- Son oturum: —
+  - [x] LiDAR durdurulunca sıfır olmayan komut aktüatöre gitmiyor. (`test_freshness_interlock.py` faz C: 0.19 s'de durma, sim eşiği 0.3 s; canlı Gazebo'da `pointcloud_to_laserscan` öldürülünce 0.22 s'de aktüatör 0, araç hızı 0, durum WARN.)
+  - [x] `/cmd_vel` kesilince aynı davranış. (Faz D: 0.45 s, eşik 0.5 s; R4 `test_sim_drive.py` bekçi testi.)
+  - [x] Tazelik geri gelince kontrollü devam. (Faz B: ilk adım ≤ ivme × periyot, monoton rampa; canlı Gazebo'da 0.58 s'de rampalı devam.)
+  - [x] `demonstrate_humble_stale_scan_fail_open.sh` senaryosu artık `rover_vehicle` çıkışında durdu olarak gözleniyor. (Faz A: eski damgalı taramada gerçek Humble Collision Monitor 0.2 m/s geçirirken aktüatör 0.)
+- Son oturum: 2026-11-07 — `R7-FRESHNESS-INTERLOCK-032`: tarama tazeliği başlık damgasından (eski damgayı da yakalar), durdurma anında, devam ivme sınırlı; ADR "R7 `rover_vehicle` Komut/LiDAR Tazelik Kilidi". Canlı sürüşte tarama yaşı ortanca 40 ms / en fazla 64 ms, 150 örnekte 0 yanlış durma. Tam suit, `develop`'ta da var olan bir R6 kusurunu yakaladı: öne yatık LiDAR ön dedektör işaretini taramada aracın ~0.7 m önünde kalıcı engel olarak görüyordu → `lidar_self_filter` (gövde + ön modül kutusu, özel `/lidar_self_filter/points`); filtreli zincirde tarama yaşı en fazla 100 ms (headless, gerçek zaman oranı 0.35), filtre kesilince de durma. Fiziksel değerler TBD, fiziksel hareket kapısı kapalı. Tek sonraki adım: R8 Nav2 + teleop komut zinciri kabulü.
 
 ### R8 — Nav2 + teleop komut zinciri kabulü
 
-- Durum: TODO
+- Durum: NEXT
 - Takvim hedefi: W04 (16-22 Kas), R13/R14 otonom yürütmeden önce.
 - Hedef: `CONTROL_CHAIN_ACCEPTANCE.md`'nin tamamı.
 - Kapsam: Proje Nav2 params dosyası (sim footprint `sandbox_dimensions.yaml` ile uyumlu); `safe_navigation.launch.py` + SLAM/EKF birlikte; `teleop_twist_keyboard` → `/cmd_vel_teleop`; `/navigation/status` adapter'ı.

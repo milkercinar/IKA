@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 — R7-FRESHNESS-INTERLOCK-032 — `rover_vehicle` komut/LiDAR tazelik kilidi; tarama öz-filtresi ve Gazebo kapanış sızıntısı düzeltmesi
+
+- Kayıt durumu: COMPLETED (MVP R7 DONE; Current MVP R8)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "tamam devam edelim ozaman" ile R7'yi başlattı.
+- İstek ve kapsam: Humble Collision Monitor'ün bayat LiDAR'da fail-open açığını `rover_vehicle` içinde kapatmak (MVP R7 dört kabul kriteri).
+- Başlangıç durumu: `develop` `a47c507` (R6 DONE, denetlendi); `rover_vehicle` yalnız komut bekçisine sahipti.
+- Ayrıntılı yapılanlar: Tarama tazeliği başlık damgasından ölçülüyor (eski damgalı Humble senaryosunu da yakalar); bayat komut veya taramada aktüatör anında sıfır; devam `max_*_accel` ile rampalı; `/vehicle/status` LiDAR kilidi önceliği ve anahtarları; duruş geçişlerinde log. `test_freshness_interlock.py` gerçek Collision Monitor'le dört fazı (fail-open kanıtı, rampalı devam, tarama kaybı, komut kaybı) eşikli doğruluyor. Tam suit önce mapping öz-dönüş testini düşürdü: `develop`'ta da tekrarlandı; LiDAR ön dedektör işaretinin üst yüzünü tarama bandı sınırında görüyordu (R8'de Collision Monitor'ü kalıcı durdururdu) → gövde + ön modül kutusunu atan `lidar_self_filter` (önce Python, sonra ayrı C++; ikisi de yük altında bulut kaybedip kilidi düşürdü → `pointcloud_to_laserscan` ile aynı konteynerde süreç içi bileşen, 0 kayıp). Sonra lokalizasyon testi kısa yol ve mapping zaman aşımı: süreç örneklemesi 5 yetim Gazebo sunucusu gösterdi (upstream launch `shell=True`; `develop`'ta job control'lü SIGINT ile yeniden üretildi) → `world.launch.py` Gazebo'yu kabuksuz başlatır, smoke testine partition bazlı sızıntı testi (eski launch'la düştüğü doğrulandı). Duruş logundaki rclpy severity hatası (kendi hatam, launch testinde yakalandı) düzeltildi ve birim testi eklendi.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py,README.md}`; `config/simulation/vehicle_model.yaml`; `ros2_ws/src/rover_navigation/{src/lidar_self_filter.cpp,launch/scan_projection.launch.py,launch/lio_mapping.launch.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_simulation/{launch/world.launch.py,README.md}`; `ros2_ws/src/rover_bringup/{test/test_freshness_interlock.py,test/test_sim_mapping.py,test/test_sim_smoke.py,test/test_sim_sensors.py,CMakeLists.txt,package.xml}`; `compatibility/{topic_contract,versions,hardware_interfaces}.yaml`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `PROJECT_STATUS.md`; `docs/05_autonomy/{vehicle_control,slam_mapping}.md`; `docs/10_interfaces_protocols/{ROVER_COMMUNICATION_INTERFACE_V1,ROS2_INTERFACE_CONTRACT}.md`; `docs/11_testing/{CONTROL_CHAIN_ACCEPTANCE,SIM_MANUAL_CHECKLIST}.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG,experiments/EXP_SLAM_001}.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R7 `rover_vehicle` Komut/LiDAR Tazelik Kilidi, Tarama Öz-Filtresi ve Gazebo Kapanışı (simülasyon)". ROS 1.4.0 (yalnız özel `/lidar_self_filter` ad alanı, `/glim_ros` gibi), MQTT 1.1.0, payload 1.0.0 değişmedi. Sim `scan_timeout_s` 0.3 s; fiziksel değerler TBD.
+- Doğrulama: tam colcon suit 103 test, 0 hata, 2 atlanan (İlker'in Git dışı model gerektiren testleri); `rover_vehicle` birim 13/13; R7 launch testi tarama kaybı 0.19-0.26 s, komut kaybı 0.45-0.46 s; mapping 0/1472 kilit duruşu, harita pozu 0.008 m, kesinlik 1.000, duyarlılık 0.893; EXP_SLAM_002 0.006 m; canlı Gazebo (GUI) 0.22 s durma / 0.58 s devam, headless 0.50 / 1.28 s; altı repo validatörü.
+- Çalıştırılmayanlar: Fiziksel tezgah/aktüatör testi (donanım kapısı kapalı); Nav2 hız profiliyle rampa etkileşimi (R8); GUI kipinde yeni Gazebo kapanışı yalnız `ign` kaynak kodundan (INT/TERM çocuklara iletiliyor) doğrulandı, GUI'de elle denenmedi.
+- Git teslimi: `feature/autonomy-r7-freshness-interlock`; commit, CI ve `origin/develop` teslimi bu oturumda.
+- Handoff ve bağımlılıklar: `_shared/HANDOFF.md` komut zinciri kaydına R7 ara durumu; Ahmet/Sümeyye'ye not: gerçek ön modül LiDAR görüşünde olacak, filtre kutusu CAD/as-built'e bağlı. R8: Collision Monitor ayak izi filtre kutusunu kapsamalı.
+- Açık riskler ve TBD: Filtre kutusu içindeki gerçek nesneler (ön tamponun 0.25 m önüne kadar) taramada görünmez; DDS üzerinden 2.7 MB best-effort bulutlar yük altında kaybolabilir (Jetson'da ölçülmeli); tarama zincirinin her kesintisi aracı durdurur (bilinçli fail-closed); fiziksel zaman aşımı değerleri TBD.
+- Sonraki adım: MVP R8 Nav2 + teleop komut zinciri kabulü (`EXP_NAV_001`).
+
+
 ## 2026-11-07 — R6-MAP-AUDIT-031 — R6 haritalarının ölçümlü denetimi ve sağlamlaştırılması
 
 - Kayıt durumu: COMPLETED (R6 DONE kalır; Current MVP R7)

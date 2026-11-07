@@ -78,6 +78,7 @@ Düzeltmeler (ADR "R6 Harita Denetimi"): canlı voksel `/mapping/points` (`map_p
 
 - İlk tam suit koşusunda (82 testte 1 hata) smoke testinin kapanış kontrolü Gazebo köprüsünün (`parameter_bridge`) kapanışta SIGABRT verdiğini gösterdi; smoke testi tek başına 3/3 ve ikinci tam suit 82/82 (1 atlanan, İlker'in model dosyası gerektiren testi) geçti. Kapanış yarışı GLIM'in kapanışta harita dökümüyle ilgili olabilir; izlenecek risk.
 - Kare rota gerçek zaman oranı ~0.88'de koştu.
+- 2026-11-07 (R7 tam suit): test_3 öz-dönüş kontrolü hem R7 dalında hem `develop` `a47c507`'de düştü (taramada ~0.70-0.71 m'de 74 ışın). Kök neden ön dedektör işaretinin üst yüzünün tarama bandı sınırında olması ve LiDAR gürültüsü; önceki geçişler şanstı. `lidar_self_filter` eklendi, kontrol ön modül bölgesini de kapsayacak şekilde genişletildi (ADR R7). Düzeltme sonrası (bileşik öz-filtre + Gazebo kapanış düzeltmesi, tam suit 103 test) mapping testi: harita pozu 0.008 m / 0.0019 rad, kesinlik 1.000, 15 m içi 1.000, duyarlılık 0.893 (25/28), nominal sürüşte 0/1472 kilit duruşu.
 
 ## Sonraki Aksiyon
 

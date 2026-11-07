@@ -42,6 +42,6 @@ The Humble behavior is recorded from the official `nav2_collision_monitor` sourc
 - MCU gerekip gerekmediği: TBD.
 - Motor komut limitleri: TBD.
 - Mux priority/lock timing and measured watchdog/deceleration values: TBD until controlled tests.
-- Command and LiDAR freshness timeout/stop implementation: required, values TBD; physical actuation blocked until validated.
+- Command and LiDAR freshness timeout/stop implementation: done in simulation (MVP R7, ADR 2026-11-07; sim 0.5 s command / 0.3 s scan stamp age, ramped resume); physical values TBD and physical actuation blocked until bench-validated.
 
 Simulation uses a clearly labeled adapter onto Gazebo Fortress `TrackedVehicle`/`TrackController` (tracked locomotion, no wheeled approximation). Implemented in R4 (2026-10-28): `rover_vehicle` (`ros2_ws/src/rover_vehicle/`) clamps the final `/cmd_vel` to `config/simulation/vehicle_model.yaml` limits, zeroes the actuator command after `watchdog.command_timeout_s`, drives Gazebo through the private `/sim/vehicle/cmd_vel` bridge and republishes track odometry as `/sensors/odometry/wheel` (no TF). Real track physics needs the contact-surface DART build in `docker/Dockerfile.sim` (ADR 2026-10-28). The physical output message/protocol is not added to the shared contract until exact motor/driver/MCU hardware is selected. Güvenlik limitleri gerçek saha testinden önce Nisa'nın electrical review'u and controlled bench evidence ile tanımlanmalıdır.

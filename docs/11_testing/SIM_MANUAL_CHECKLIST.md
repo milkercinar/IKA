@@ -43,7 +43,7 @@ Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güven
 | 7 | R4 | Teleop `i` basılı | Rover ileri gidiyor; bırakınca ~0.5 s içinde duruyor. |
 | 8 | R4 | Teleop `j` / `l` | Yerinde sola / sağa dönüş. |
 | 9 | R4 | `ros2 topic echo /vehicle/status --field status` | Sürerken `driving`, bırakınca `no fresh /cmd_vel: actuator command zeroed`. |
-| 10 | R4 | Rover'ı bir kutuya yavaşça sür | Engeller sabit (static); rover durur/kayar, engel kıpırdamaz. R7/R8 güvenlik zinciri olmadığı için çarpışmayı hiçbir şey engellemez (beklenen). |
+| 10 | R4 | Rover'ı bir kutuya yavaşça sür | Engeller sabit (static); rover durur/kayar, engel kıpırdamaz. Doğrudan teleop Collision Monitor'den geçmediği için (R8) çarpışmayı hiçbir şey engellemez (beklenen). |
 | 11 | R5 | RViz "EKF /localization/odometry" okları | Sürülen rotayı takip eden mavi oklar; "Track odometry" katmanı açılırsa turuncu oklar yakın. |
 | 12 | R5 | `ros2 run rover_bringup localization_error_monitor.py` açıkken sür | Düz sürüşte hata ~0; kavisli sürüşte birkaç metrede birkaç cm-dm (aşağıdaki L1 notu). Yaw hatası < 1°. |
 | 13 | R3 | Dedektör kafasını (gövde merkezinin 0.75 m önü, ön modül varsayımı) `inert_01` turuncu işaretinin (x 3.0, y 1.5; 2026-11-07'ye kadar işaretler hatalı olarak orijinde görünüyordu) üstüne sür; `ros2 topic echo /sensors/ground_detector/reading --field normalized_signal` | Hedefe yaklaşınca sinyal ~0.9'a yükseliyor, uzaklaşınca 0'a iniyor; `health: 1` (OK). Sinyal 0 bölgesi "temiz" anlamına gelmez. |
@@ -52,6 +52,7 @@ Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güven
 | 16 | R6 | Alanda birkaç tur at, RViz "3D map /mapping/points" | Ağaçlar, kayalar, engeller ve zemin birikmiş 3B voksel haritası olarak görünüyor; harita yaklaşık saniyede bir büyür (LiDAR'ın gördüğü yer ~1 s içinde haritaya girer), 20 m'den uzak dönüşler alınmaz. |
 | 17 | R6 | RViz "Scan /sensors/lidar/scan" katmanını aç | Sarı tarama `base_link` çevresinde yalnız önde; arkada nokta yok (LiDAR öne yatık, arka anlık kör; boşluk 'serbest alan' değildir). |
 | 18 | R6 | RViz "2D map /mapping/map" (ve isteğe bağlı "Traversability") katmanı | Ağaç gövdeleri, kayalar, kutular ve duvar siyah (dolu); görülen zemin açık; taç altı ve gölgeler bilinmiyor (gri). Boş hücre yalnız navigasyon doluluğudur, güvenli/temiz alan değildir. |
+| 19 | R7 | Teleop `i` basılıyken başka terminalde `pkill -f __node:=lidar_scan_container` (öz-filtre + tarama bileşen konteyneri); sonra `ros2 launch rover_navigation scan_projection.launch.py use_sim_time:=true` | Tarama kesilince rover ~0.3 s içinde durur, `/vehicle/status` `no fresh /sensors/lidar/scan: actuator command zeroed`; tarama geri gelince `i` hâlâ basılıysa rover sarsıntısız (ivme sınırlı) yeniden hızlanır. 2026-11-07 ölçümü (GUI, tarama düğümü): 0.22 s'de durma, 0.58 s'de devam; headless konteyner: 0.50 s / 1.28 s (gerçek zaman oranı ~0.33). `rover_vehicle` logunda `actuator zeroed: scan not fresh` WARN görünür. |
 
 ## 2. Bilinen L1 Davranışları
 
@@ -59,7 +60,7 @@ Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güven
 - Mutlak IMU yaw kullanılmaz; uzun sürüşte yön yavaşça kayabilir.
 - `/diagnostics` robot_localization tarafından oluşturulur; sözleşme akışı değildir.
 - `/sim/*` topic'leri (ör. gerçek konum) yalnız test/değerlendirme içindir; üretim kodu tüketmez.
-- Collision Monitor, Nav2 ve harita yok (R6-R8); rover her şeye çarpabilir.
+- Teleop doğrudan `/cmd_vel`'e yazdığından Collision Monitor ve Nav2 devrede değildir (R8); rover engellere çarpabilir. `rover_vehicle` tazelik kilidi (R7) yalnız komut veya tarama bayatlığında durdurur, engelden kaçınmaz.
 
 ## 3. Otomatik Testler
 

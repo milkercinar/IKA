@@ -27,7 +27,7 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | Topic | Suggested type | Producer -> consumer | Notes |
 | --- | --- | --- | --- |
 | `/sensors/lidar/points` | `sensor_msgs/msg/PointCloud2` | LiDAR adapter -> mapping/navigation | frame `lidar_link` |
-| `/sensors/lidar/scan` | `sensor_msgs/msg/LaserScan` | `pointcloud_to_laserscan` level projection -> Collision Monitor, `rover_vehicle` freshness | frame `base_link` (1.4.0); level obstacle slice, not the SLAM input; unobserved directions are +inf, never free |
+| `/sensors/lidar/scan` | `sensor_msgs/msg/LaserScan` | `pointcloud_to_laserscan` level projection -> Collision Monitor, `rover_vehicle` freshness | frame `base_link` (1.4.0); level obstacle slice of the own-body-filtered cloud (private `/lidar_self_filter/points`, ADR 2026-11-07 R7), not the SLAM input; stamp is the LiDAR stamp; unobserved directions are +inf, never free |
 | `/sensors/ground_detector/reading` | `rover_interfaces/msg/GroundDetectorReading` | Fake/Gazebo/physical adapter -> anomaly pipeline | frame `ground_detector_link`; normalized, vendor-neutral; no confirmed-mine semantics |
 | `/sensors/ground_detector/status` | `diagnostic_msgs/msg/DiagnosticArray` | detector adapter -> autonomy/Gateway | health/self-test; exact hardware fields remain private adapter detail |
 | `/sensors/imu/data` | `sensor_msgs/msg/Imu` | IMU -> localization | frame `imu_link` |

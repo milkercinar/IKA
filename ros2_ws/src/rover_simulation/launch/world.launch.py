@@ -2,17 +2,18 @@
 """Start the canonical Gazebo Fortress world and the ROS-Gazebo bridge."""
 
 import os
+import shlex
+import shutil
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
     AppendEnvironmentVariable,
     DeclareLaunchArgument,
-    IncludeLaunchDescription,
+    ExecuteProcess,
     OpaqueFunction,
     SetEnvironmentVariable,
 )
-from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node
 import yaml
@@ -23,14 +24,20 @@ def gazebo(context):
     headless = LaunchConfiguration("headless").perform(context).lower() == "true"
     # Rendering sensors (LiDAR, camera) need EGL headless rendering without a GUI.
     gz_args = f"-r -v 3 {'-s --headless-rendering ' if headless else ''}{world}"
+    # Same command and plugin path as ros_gz_sim gz_sim.launch.py (no package here
+    # exports gazebo_ros model/plugin paths), but without its shell=True: through
+    # /bin/sh the launch SIGINT/SIGTERM reach only the shell, and every test run
+    # left its Gazebo server running at full CPU (2026-11-07: five servers at once
+    # starved the later Gazebo tests).
+    plugin_path = os.pathsep.join(
+        [os.environ.get("IGN_GAZEBO_SYSTEM_PLUGIN_PATH", ""), os.environ.get("LD_LIBRARY_PATH", "")]
+    )
     return [
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                os.path.join(
-                    get_package_share_directory("ros_gz_sim"), "launch", "gz_sim.launch.py"
-                )
-            ),
-            launch_arguments={"gz_args": gz_args}.items(),
+        ExecuteProcess(
+            cmd=["ruby", shutil.which("ign"), "gazebo", *shlex.split(gz_args), "--force-version", "6"],
+            name="ign_gazebo",
+            output="screen",
+            additional_env={"IGN_GAZEBO_SYSTEM_PLUGIN_PATH": plugin_path, "GZ_SIM_SYSTEM_PLUGIN_PATH": plugin_path},
         )
     ]
 

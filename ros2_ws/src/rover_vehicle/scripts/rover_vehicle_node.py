@@ -9,8 +9,13 @@ the simulation-private /sim/vehicle/cmd_vel, and Gazebo track odometry from
 /sim/vehicle/odometry is republished as the contract /sensors/odometry/wheel
 with configured covariance. Wheel odometry never publishes TF.
 
-R7 adds the /sensors/lidar/scan freshness interlock here. Every number comes
-from config/simulation/vehicle_model.yaml (simulation-only).
+MVP R7 adds the /sensors/lidar/scan freshness interlock: actuation is also
+zeroed when the newest scan's header stamp is older than scan_timeout_s or no
+scan has arrived, because Humble Collision Monitor ignores a stale source and
+can pass a nonzero /cmd_vel (ADR 2026-10-09). Stopping is immediate; output
+speeds only grow at the configured acceleration limits, so resuming after a
+stop never jumps. Every number comes from config/simulation/vehicle_model.yaml
+(simulation-only).
 """
 
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
@@ -20,7 +25,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
-from sensor_msgs.msg import BatteryState
+from sensor_msgs.msg import BatteryState, LaserScan
 import yaml
 
 # compatibility/qos_profiles.yaml
@@ -40,6 +45,13 @@ STATE_RELIABLE = QoSProfile(
 
 def clamp(value, limit):
     return max(-limit, min(limit, value))
+
+
+def ramp(previous, target, max_step):
+    """Approach target; growth in speed is limited to max_step, slowing down is not."""
+    if previous * target >= 0 and abs(target) <= abs(previous):
+        return target
+    return previous + clamp(target - previous, max_step)
 
 
 def diagonal_covariance(diagonal):
@@ -64,6 +76,10 @@ class RoverVehicle(Node):
 
         self.limits = model["limits"]
         self.timeout = float(model["watchdog"]["command_timeout_s"])
+        self.scan_timeout = float(model["interlocks"]["scan_timeout_s"])
+        period = 1.0 / float(model["watchdog"]["output_rate_hz"])
+        self.max_linear_step = float(self.limits["max_linear_accel_mps2"]) * period
+        self.max_angular_step = float(self.limits["max_angular_accel_rps2"]) * period
         self.pose_cov = diagonal_covariance(model["odometry"]["pose_covariance_diagonal"])
         self.twist_cov = diagonal_covariance(model["odometry"]["twist_covariance_diagonal"])
         self.battery_cfg = model["battery"]
@@ -72,6 +88,9 @@ class RoverVehicle(Node):
         self.last_cmd = Twist()
         self.last_cmd_time = None
         self.stopped_by_watchdog = True
+        self.last_scan_stamp = None
+        self.stopped_by_scan = True
+        self.output = Twist()
         self.odometry_seen = False
 
         self.actuator_pub = self.create_publisher(Twist, "/sim/vehicle/cmd_vel", 10)
@@ -79,13 +98,26 @@ class RoverVehicle(Node):
         self.status_pub = self.create_publisher(DiagnosticArray, "/vehicle/status", STATE_RELIABLE)
         self.battery_pub = self.create_publisher(BatteryState, "/vehicle/battery", STATE_RELIABLE)
         self.create_subscription(Twist, "/cmd_vel", self.on_cmd, STATE_RELIABLE)
+        self.create_subscription(LaserScan, "/sensors/lidar/scan", self.on_scan, SENSOR_STREAM)
         self.create_subscription(Odometry, "/sim/vehicle/odometry", self.on_odometry, 10)
-        self.create_timer(1.0 / float(model["watchdog"]["output_rate_hz"]), self.drive)
+        self.create_timer(period, self.drive)
         self.create_timer(1.0, self.publish_status)
 
     def on_cmd(self, msg: Twist):
         self.last_cmd = msg
         self.last_cmd_time = self.get_clock().now()
+
+    def on_scan(self, msg: LaserScan):
+        self.last_scan_stamp = Time.from_msg(msg.header.stamp, clock_type=self.get_clock().clock_type)
+
+    def scan_age(self, now: Time):
+        if self.last_scan_stamp is None:
+            return None
+        return (now - self.last_scan_stamp).nanoseconds * 1e-9
+
+    def scan_is_fresh(self, now: Time) -> bool:
+        age = self.scan_age(now)
+        return age is not None and -self.scan_timeout <= age <= self.scan_timeout
 
     def command_is_fresh(self, now: Time) -> bool:
         return (
@@ -98,10 +130,26 @@ class RoverVehicle(Node):
         if now.nanoseconds == 0:
             return  # sim clock not started
         out = Twist()
+        was_driving = not (self.stopped_by_watchdog or self.stopped_by_scan)
         self.stopped_by_watchdog = not self.command_is_fresh(now)
-        if not self.stopped_by_watchdog:
-            out.linear.x = clamp(self.last_cmd.linear.x, self.limits["max_linear_mps"])
-            out.angular.z = clamp(self.last_cmd.angular.z, self.limits["max_angular_rps"])
+        self.stopped_by_scan = not self.scan_is_fresh(now)
+        if was_driving and (self.stopped_by_watchdog or self.stopped_by_scan):
+            age = self.scan_age(now)
+            command_age = (now - self.last_cmd_time).nanoseconds * 1e-9
+            detail = f"(scan age {'none' if age is None else f'{age:.3f}'} s, command age {command_age:.3f} s)"
+            # rclpy forbids changing the severity of one log call site, hence two calls.
+            if self.stopped_by_scan:
+                self.get_logger().warn(f"actuator zeroed: scan not fresh {detail}")
+            else:
+                self.get_logger().info(f"actuator zeroed: command not fresh {detail}")
+        if not (self.stopped_by_watchdog or self.stopped_by_scan):
+            out.linear.x = ramp(
+                self.output.linear.x, clamp(self.last_cmd.linear.x, self.limits["max_linear_mps"]), self.max_linear_step
+            )
+            out.angular.z = ramp(
+                self.output.angular.z, clamp(self.last_cmd.angular.z, self.limits["max_angular_rps"]), self.max_angular_step
+            )
+        self.output = out
         self.actuator_pub.publish(out)
 
     def on_odometry(self, msg: Odometry):
@@ -114,7 +162,9 @@ class RoverVehicle(Node):
 
     def publish_status(self):
         now = self.get_clock().now()
-        if self.stopped_by_watchdog:
+        if self.stopped_by_scan:
+            level, message = DiagnosticStatus.WARN, "no fresh /sensors/lidar/scan: actuator command zeroed"
+        elif self.stopped_by_watchdog:
             level, message = DiagnosticStatus.WARN, "no fresh /cmd_vel: actuator command zeroed"
         else:
             level, message = DiagnosticStatus.OK, "driving"
@@ -130,6 +180,9 @@ class RoverVehicle(Node):
                 KeyValue(key="vehicle_model_revision", value=self.revision),
                 KeyValue(key="command_timeout_s", value=str(self.timeout)),
                 KeyValue(key="watchdog_stopped", value=str(self.stopped_by_watchdog)),
+                KeyValue(key="scan_timeout_s", value=str(self.scan_timeout)),
+                KeyValue(key="scan_age_s", value="none" if self.scan_age(now) is None else f"{self.scan_age(now):.3f}"),
+                KeyValue(key="lidar_interlock_stopped", value=str(self.stopped_by_scan)),
             ],
         )
         array = DiagnosticArray(status=[status])

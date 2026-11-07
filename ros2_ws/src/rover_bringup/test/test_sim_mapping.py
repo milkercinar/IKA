@@ -141,10 +141,15 @@ class TestLioMapping(unittest.TestCase):
         cls.grids = {}
         cls.start = None  # (truth, map pose) planar poses at the start of the drive
         cls.sim_time = 0.0
+        cls.scan_ages = []  # sim-time age of /sensors/lidar/scan on arrival
+        cls.drive_samples = []  # (commanded nonzero, actuator output nonzero) while driving
+        cls.commanding = False
         node = cls.node
         node.create_subscription(Odometry, "/sim/ground_truth/odometry", cls._on_truth, 10)
         node.create_subscription(PoseWithCovarianceStamped, "/localization/pose", cls.poses.append, RELIABLE)
-        node.create_subscription(LaserScan, "/sensors/lidar/scan", cls.scans.append, qos_profile_sensor_data)
+        node.create_subscription(LaserScan, "/sensors/lidar/scan", cls._on_scan, qos_profile_sensor_data)
+        # Test-only view of rover_vehicle's private actuator output: R7 interlock must not trip in a nominal drive.
+        node.create_subscription(Twist, "/sim/vehicle/cmd_vel", cls._on_actuator, 10)
         node.create_subscription(PointCloud2, "/mapping/points", cls.maps.append, qos_profile_sensor_data)
         node.create_subscription(Clock, "/clock", cls._on_clock, 10)
         node.create_subscription(TFMessage, "/tf", cls._on_tf, 10)
@@ -165,6 +170,16 @@ class TestLioMapping(unittest.TestCase):
     @classmethod
     def _on_truth(cls, msg):
         cls.truth = msg
+
+    @classmethod
+    def _on_scan(cls, msg):
+        cls.scans.append(msg)
+        cls.scan_ages.append(cls.sim_time - (msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9))
+
+    @classmethod
+    def _on_actuator(cls, msg):
+        if cls.commanding:
+            cls.drive_samples.append(msg.linear.x != 0.0 or msg.angular.z != 0.0)
 
     @classmethod
     def _on_clock(cls, msg):
@@ -190,9 +205,12 @@ class TestLioMapping(unittest.TestCase):
         cmd.linear.x, cmd.angular.z = linear, angular
         end = self.sim_time + sim_seconds
         deadline = time.monotonic() + 20 * sim_seconds + 30
+        ramp_end = self.sim_time + 0.5  # the resume ramp starts from zero
         while self.sim_time < end and time.monotonic() < deadline:
             self.cmd_pub.publish(cmd)
+            type(self).commanding = self.sim_time > ramp_end
             self.spin_until(lambda: False, 0.05)
+        type(self).commanding = False
 
     def wait_sim(self, sim_seconds):
         end = self.sim_time + sim_seconds
@@ -225,13 +243,16 @@ class TestLioMapping(unittest.TestCase):
             if abs(math.atan2(math.sin(scan.angle_min + i * scan.angle_increment), math.cos(scan.angle_min + i * scan.angle_increment))) > 2.8
         ]
         self.assertTrue(rear and all(math.isinf(r) for r in rear))
-        # No self-returns: nothing may lie inside the rover's own envelope.
-        envelope = yaml.safe_load(DIMENSIONS.read_text())["base_envelope"]
-        half_x, half_y = envelope["length_m"] / 2 + 0.05, envelope["width_m"] / 2 + 0.05
+        # No self-returns: nothing may lie inside the hull envelope or the front module ahead
+        # of it (the dome-forward LiDAR sees the detector marker; lidar_self_filter, ADR 2026-11-07 R7).
+        dims = yaml.safe_load(DIMENSIONS.read_text())
+        envelope = dims["base_envelope"]
+        rear, half_y = envelope["length_m"] / 2 + 0.05, envelope["width_m"] / 2 + 0.05
+        front = max(envelope["length_m"] / 2, dims["sensor_mounts"]["ground_detector_link"]["xyz"][0] + 0.1) + 0.05
         inside = [
             r for i, r in enumerate(scan.ranges)
             if math.isfinite(r)
-            and abs(r * math.cos(scan.angle_min + i * scan.angle_increment)) <= half_x
+            and -rear <= r * math.cos(scan.angle_min + i * scan.angle_increment) <= front
             and abs(r * math.sin(scan.angle_min + i * scan.angle_increment)) <= half_y
         ]
         self.assertEqual(inside, [], "scan contains returns inside the rover envelope (self-returns)")
@@ -252,6 +273,17 @@ class TestLioMapping(unittest.TestCase):
             flush=True,
         )
         self.assertGreater(math.hypot(truth[0], truth[1]) + abs(truth[2]), 0.5, "rover did not move")
+        ages = sorted(self.scan_ages[10:])
+        dropped = self.drive_samples.count(False)
+        print(
+            f"R7 drive: scan age median {ages[len(ages) // 2]:.3f} s max {ages[-1]:.3f} s; "
+            f"zero actuator samples while commanded {dropped}/{len(self.drive_samples)}",
+            flush=True,
+        )
+        # A nominal drive must not trip the R7 LiDAR interlock (2026-11-07: lost clouds in
+        # a separate filter process gave 1.1-3.7 % zero samples and changed the route).
+        self.assertTrue(self.drive_samples, "no actuator output observed while driving")
+        self.assertLessEqual(dropped, 0.01 * len(self.drive_samples), "R7 interlock tripped during a nominal drive")
         self.assertLess(position_error, MAX_POSITION_ERROR_M)
         self.assertLess(yaw_error, MAX_YAW_ERROR_RAD)
 

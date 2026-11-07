@@ -8,6 +8,7 @@ namespace_policy:
   private_namespaces:
     /sim: simulation_only_test_and_gazebo_adapter_channels
     /glim_ros: glim_internals_including_remapped_tf_consumed_only_by_lio_map_bridge
+    /lidar_self_filter: own_body_removed_lidar_cloud_consumed_only_by_pointcloud_to_laserscan
 topics:
   lidar_points: {name: /sensors/lidar/points, type: sensor_msgs/msg/PointCloud2, frame: lidar_link, qos: sensor_stream}
   lidar_scan_2d: {name: /sensors/lidar/scan, type: sensor_msgs/msg/LaserScan, frame: base_link, qos: sensor_stream, producer: pointcloud_to_laserscan_level_projection, purpose: collision_monitor_and_vehicle_lidar_freshness_not_slam}

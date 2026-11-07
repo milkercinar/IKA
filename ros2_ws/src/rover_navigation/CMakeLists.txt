@@ -1,6 +1,25 @@
 cmake_minimum_required(VERSION 3.8)
 project(rover_navigation)
 find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_components REQUIRED)
+find_package(sensor_msgs REQUIRED)
+
+# Own-body LiDAR filter composed with pointcloud_to_laserscan (ADR 2026-11-07 R7).
+add_library(lidar_self_filter_component SHARED src/lidar_self_filter.cpp)
+target_compile_features(lidar_self_filter_component PUBLIC cxx_std_17)
+ament_target_dependencies(lidar_self_filter_component rclcpp rclcpp_components sensor_msgs)
+rclcpp_components_register_node(
+  lidar_self_filter_component
+  PLUGIN "rover_navigation::LidarSelfFilter"
+  EXECUTABLE lidar_self_filter
+)
+install(
+  TARGETS lidar_self_filter_component
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
 
 install(
   DIRECTORY launch config

@@ -11,6 +11,7 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>nav2_common</exec_depend>
   <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
   <exec_depend>rclpy</exec_depend>
   <depend>action_msgs</depend>
   <depend>geometry_msgs</depend>

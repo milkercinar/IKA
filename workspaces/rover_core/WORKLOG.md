@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-07 - R7 rover_vehicle tazelik kilidi; tarama öz-filtresi ve Gazebo kapanış sızıntısı
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam devam edelim ozaman")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R7-FRESHNESS-INTERLOCK-032`
+- Yapılanlar: `rover_vehicle` `/sensors/lidar/scan` başlık damgası tazelik kilidi (sim 0.3 s) + mevcut komut bekçisi; durdurma anında, devam ivme sınırlı; durum anahtarları ve duruş logu (`actuator zeroed: scan not fresh` WARN). Gerçek Humble Collision Monitor'lü Gazebo'suz launch testi. Tam suit iki gizli kusur buldu: (1) LiDAR ön dedektör işaretini taramada ~0.7 m önde kalıcı engel görüyordu (`develop`'ta da) → `lidar_self_filter` C++ bileşeni, `pointcloud_to_laserscan` ile süreç içi; (2) her Gazebo testi sunucusunu yetim bırakıyordu (`ros_gz_sim` `shell=True`), mapping testi sırasında 5 sunucu → `world.launch.py` `shell=False`, smoke testine sızıntı regresyonu. Python ve ayrı C++ filtre denemeleri bulut kaybettirip kilidi düşürdüğü için bileşene geçildi (ölçümler ADR'de). Mapping testine "nominal sürüşte kilit duruşu ≤ %1" eşiği eklendi.
+- Doğrulama: tam suit 103 test, 0 hata, 2 atlanan; R7 testi tarama kaybı 0.19-0.26 s / komut kaybı 0.45-0.46 s; mapping 0/1472 duruş, harita pozu 0.008 m, kesinlik 1.000, duyarlılık 0.893; canlı Gazebo GUI 0.22 s durma / 0.58 s devam, headless konteyner 0.50 / 1.28 s.
+- Sonraki adım: R8.
+
 ## 2026-11-07 - R6 harita denetimi: canlı 3B harita, tarama-sayısı kanıtı, kapanış yarışı
 
 - İnsan sorumlu: Oğuzhan Elmas ("lidar bulutu anlık gösteriyordu ama gördüğü şeyleri haritalamıyordu ... adam akıllı kontrol edelim")

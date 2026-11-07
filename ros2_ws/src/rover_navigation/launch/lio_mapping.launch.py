@@ -107,6 +107,7 @@ def glim_config(context):
     imu = mounts["imu_link"]
     # Own-body box in base_link for the projection: measured envelope plus the
     # front module (ground detector origin) and a small margin; ground excluded.
+    # Same formula as the lidar_self_filter box in scan_projection.launch.py.
     envelope = dims["base_envelope"]
     base_height = dims["tracked_base"]["base_link_height_above_ground_m"]
     front = max(envelope["length_m"] / 2.0, mounts["ground_detector_link"]["xyz"][0] + 0.1)

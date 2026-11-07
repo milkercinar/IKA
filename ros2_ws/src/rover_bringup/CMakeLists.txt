@@ -25,6 +25,8 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_localization.py TIMEOUT 300)
   # Headless GLIM LiDAR-inertial mapping / map -> odom test (MVP R6, EXP_SLAM_001 LIO slice).
   add_launch_test(test/test_sim_mapping.py TIMEOUT 420)
+  # rover_vehicle LiDAR/command freshness interlock vs Humble Collision Monitor fail-open (MVP R7); no Gazebo.
+  add_launch_test(test/test_freshness_interlock.py TIMEOUT 120)
 endif()
 
 ament_package()

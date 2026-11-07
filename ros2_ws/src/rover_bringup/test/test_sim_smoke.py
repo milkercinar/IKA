@@ -177,3 +177,25 @@ class TestShutdown(unittest.TestCase):
         # Gazebo may exit with SIGINT codes; only flag crashes (negative, not -2/-15).
         for info in proc_info:
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")
+
+    def test_no_gazebo_left_in_test_partition(self):
+        """The Gazebo server must exit with the launch (2026-11-07: a shell wrapper left servers running)."""
+
+        def leftovers():
+            found = []
+            for pid in filter(str.isdigit, os.listdir("/proc")):
+                try:
+                    with open(f"/proc/{pid}/cmdline", "rb") as stream:
+                        cmdline = stream.read().replace(b"\0", b" ").decode(errors="replace")
+                    with open(f"/proc/{pid}/environ", "rb") as stream:
+                        environ = stream.read().split(b"\0")
+                except OSError:
+                    continue  # exited meanwhile or not ours
+                if "gazebo" in cmdline and f"IGN_PARTITION={PARTITION}".encode() in environ:
+                    found.append(f"{pid}: {cmdline[:120]}")
+            return found
+
+        deadline = time.monotonic() + 10.0
+        while leftovers() and time.monotonic() < deadline:
+            time.sleep(0.5)
+        self.assertEqual(leftovers(), [], "Gazebo processes survived the launch shutdown")

@@ -46,6 +46,7 @@ fixture; they are not project navigation tuning or physical acceptance evidence.
 7. Verify Humble Collision Monitor alone can ignore stale scan data; do not record this as fail-safe behavior.
    In an isolated Humble domain run `ros2 run rover_navigation demonstrate_humble_stale_scan_fail_open.sh`; its expected `PASS` is evidence that the downstream gate is required, not that safety acceptance passed.
 8. Verify the downstream `rover_vehicle` gate rejects nonzero private actuation when either final command or `/sensors/lidar/scan` freshness is invalid. Exact timeout and physical limits remain TBD until hardware/electrical review.
+   Simulation evidence (MVP R7, ADR 2026-11-07): `colcon test --packages-select rover_bringup --ctest-args -R test_freshness_interlock` runs the real Humble Collision Monitor with an old-stamped scan and requires zero actuator output while `/cmd_vel` is nonzero, a ramped resume on fresh scans, and stops within `scan_timeout_s` / `command_timeout_s` plus 0.2 s. Physical/bench acceptance is still open.
 
 The current `safe_control_simulation.yaml` footprint, timeout and priority values
 are sandbox-only. They cannot be used as physical acceptance evidence.
