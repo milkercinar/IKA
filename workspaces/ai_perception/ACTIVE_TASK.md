@@ -6,28 +6,34 @@
 
 Status: ACTIVE
 
-- Son güncelleme: 2026-10-26
+- Son güncelleme: 2026-11-07
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-BASELINE-001 (MVP I2)
-- Branch: `feature/ai-i2-finetune` (part 1 PR #5 `0e79943`, part 2 PR #6 `eca2140`)
-- Amaç: `dataset_v0.1` test split'inde pretrained detection baseline'ları (`EXP_AI_001` torchvision referansı, `EXP_AI_002` YOLOX-S / RF-DETR-N), ardından seçilen modelle fine-tune.
-- Ortak bileşen: `docker/Dockerfile.ai` (bu görev sahipleniyor: `pycocotools` eklendi; ileride YOLOX/RF-DETR bağımlılıkları). `ai/eval/`, `ai/experiments/`.
-- Planlanan dosyalar: `docker/Dockerfile.ai`, `docs/04_software/DOCKER_AND_DEVCONTAINER.md`, `ai/eval/*` (incl. `requirements-exp-ai-002.lock.txt`), `ai/experiments/EXP_AI_00*/`, AI workspace kayıtları, `people/mustafa_ilker_cinar/{AI_WORKLOG,MVP_PLAN}.md`.
-- Mevcut kontrol noktası: I2 tamamlandı. `EXP_AI_003` RF-DETR-N fine-tune test AP 0.391 < zero-shot 0.404; mevcut görsel model zero-shot RF-DETR-N. Teslim `develop`a PR ile.
-- Son doğrulama: 2026-10-21 yeni `ika-dev-ai` (`sha256:78d93752f309…`): numpy 1.26.4, cv2 4.5.4, torch 2.14.1+cu130 CUDA, cv_bridge, vision_msgs, onnx/onnxruntime 1.23.2, pycocotools 2.0.11; `EXP_AI_001` iki koşuda byte-identical tespitler.
-- Sonraki adım: PR merge; ardından I3 ONNX export (`EXP_AI_004`) yeni görev olarak açılır. MVP plan revizyonu (renklendirme) İlker onayı bekliyor.
-- Çakışma kontrolü: 2026-10-21'de diğer `ACTIVE_TASK.md` kayıtları tarandı; `docker/Dockerfile.ai` başka aktif görevde sahiplenilmemiş.
+- Görev kimliği: AI-DEPLOY-001 (MVP I9: fine-tune modelinin node'a dağıtımı, `EXP_AI_009`)
+- Branch: `feature/ai-i9-finetune-deploy` (PR #18 `feature/ai-i8-finetune-v0.2` üzerine kurulu)
+- Amaç: EXP_AI_008 adayını model kartı ile `/perception/detections` node'una almak; zero-shot geri dönüş olarak kalır.
+- Ortak bileşen: `ros2_ws/src/rover_perception` (Hat I), yeni `ai/models/`.
+- Planlanan dosyalar: `ai/models/*.yaml`, `ros2_ws/src/rover_perception/{CMakeLists.txt,README.md,config/detection_node.yaml,launch/detections.launch.py,rover_perception/model_card.py,scripts/detection_node.py,test/test_detection_node.py,test/test_model_card.py}`, `ai/eval/eval_rfdetr_onnx.py`, `ai/experiments/EXP_AI_009/`, AI workspace kayıtları (Hat I + HANDOFF notu), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Mevcut kontrol noktası: I9 DONE; teslim `develop`a PR ile (#18'den sonra).
+- Son doğrulama: 2026-11-07 eşdeğerlik, val eşik taraması, `colcon test` 16/0/0, Gazebo canlı (fine-tune ve zero-shot).
+- Sonraki adım: PR merge; I6 RGB–LiDAR renklendirme.
+- Çakışma kontrolü: 2026-11-07; `rover_perception` başka aktif görevde yok; Baran PR #11 `develop`ta (yalnız `ground_anomaly_*`).
 
-Önceki görevler: `AI-DATASET-001` (MVP I1) DONE, PR #4 ile `origin/develop`a `3357ad8`. `AI-ENV-001` DONE, PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
+Önceki görevler: `AI-FINETUNE-002` (I8) PR #18 (açık). `AI-DATASET-002` (I5) PR #17 `e37a442`. `AI-OPPOINT-001` PR #16 `b956634`. `AI-SIMLIVE-001` PR #15 `92dfec5`. `AI-DETNODE-001` (I4) PR #14 `329fd6a`. `AI-ONNX-001` (I3) PR #12 `3160473`. `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
 
 ## Hat B — Baran Azabağaoğlu (zemin anomalisi)
 
-Status: IDLE
+Status: ACTIVE
 
-- Son güncelleme: 2026-10-21
-- Görev sahibi: None (Baran'ın iş bölümü onayı bekleniyor; `HANDOFF.md`)
-- Çalışan AI/kişi: None
-- Görev kimliği: None (önerilen ilk görev: B1 `ground_anomaly_dataset_v0.1` spesifikasyonu)
-- Planlanan dosyalar: None
-- Sonraki adım: Baran iş bölümünü onaylar ve `feature/ai-ground-anomaly-*` branch'inde B1'i açar.
+- Son güncelleme: 2026-11-04
+- Görev sahibi: Baran Azabağaoğlu
+- Çalışan AI/kişi: ekip, Baran'ın talebi ve onayıyla
+- Görev kimliği: AI-GROUND-001 (MVP B1)
+- Branch: `feature/ai-ground-anomaly-dataset`
+- Amaç: `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, validatör ve seed'li offline fixture üreteci ve metrik çerçevesi.
+- Ortak bileşen: Yok (bu görev yalnız zemin anomalisi veri kümesi ve doğrulama araçlarını kapsar).
+- Planlanan dosyalar: `ai/datasets/ground_anomaly_dataset_v0.1/*`, `ai/datasets/tools/build_ground_anomaly_dataset.py`, `ai/datasets/tools/validate_ground_dataset.py`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,HANDOFF}.md`, `people/baran_azabagaoglu/AI_WORKLOG.md`.
+- Mevcut kontrol noktası: B1 tamamlandı; İlker'in PR #11 review düzeltmeleri (`3af2988`) incelendi, test edildi, `feature/ai-ground-anomaly-dataset` dalına merge edilip GitHub'a pushlandı. PR #11 `develop` merge'e hazır.
+- Son doğrulama: `validate_ground_dataset.py` (22 senaryo, 225.726 okuma, 98 hedef) ve `validate_repository.py` tam geçti.
+- Sonraki adım: PR #11'in `develop`a merge edilmesi; ardından B2/B3 filtreleme ve kümeleme baseline'ı (`EXP_GROUND_001`).
+- Çakışma kontrolü: Diğer aktif görevlerle çakışan dosya bulunmamaktadır.

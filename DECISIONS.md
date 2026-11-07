@@ -1,5 +1,67 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-04 — R6 LiDAR-Inertial Haritalama (GLIM) ve ROS Contract 1.4.0
+
+Status: Accepted by Oğuzhan Elmas (C yolu: "en yakını c seçeneği ile yap"; contract değişikliği: "gerekiyorsa yap"; "şimdi ne yapman gerekiyorsa onu yap")
+
+Context:
+- R6 core 3B haritayı ve `map -> odom` sahibini belirlemeliydi. `EXP_SLAM_003` GLIM'in Airy 96 aday montajıyla LiDAR-IMU dönüşümünün doğru çalıştığını, ağaçlık-kayalık açıklıkta ve zemin bandı kırpılmış seyrek sahnede santim düzeyinde izlediğini gösterdi; aynı rotada palet+IMU EKF 0.32 m kaydı.
+- GLIM her zaman kendi `map -> odom -> base` TF'ini yayınlar; kapatma seçeneği yoktur. 1.3.0 contract'ı `map -> odom`u SLAM Toolbox'a, `/sensors/lidar/scan`'i `lidar_link`'e veriyordu; öne yatık LiDAR'da `lidar_link` düzlemi dikeydir.
+- Canlı entegrasyonda iki tuzak bulundu: (1) callback içinde bekleyen TF sorgusu tek iş parçacıklı rclpy düğümünde `/tf` işlemeyi aç bırakıp tamponu ~1.7 s geride tuttu; (2) include edilen launch'lar aynı `params_file` argümanını paylaştığı için tarama düğümü EKF yapılandırmasını aldı.
+
+Decision:
+- ROS contract **1.4.0**. `map -> odom` mapping/slam_localization modlarında yalnız `lio_map_bridge`'indir: T_map_base (GLIM pozu, `map` = GLIM dünya frame'inin `base_link` başlangıcına kaydırılmış hali) × ters(EKF `odom -> base_link`). Lokal EKF `odom -> base_link` sahibi olarak kalır (palet + IMU; GLIM bozulursa sürekli). Gelecek GNSS-global modunda `lio_map_bridge` TF'i kapatılır.
+- GLIM 1.2.2 (CPU) `rover_navigation/launch/lio_mapping.launch.py` ile `glim_*` frame adları ve `/tf`, `/tf_static` → `/glim_ros/tf*` remap'iyle çalışır. `/glim_ros` (`/sim` gibi) özel uygulama alanıdır; yalnız `lio_map_bridge` tüketir. Çalışma zamanı GLIM config'i `config/glim/` + launch'ta `sandbox_dimensions.yaml`'dan türetilen LiDAR-IMU dönüşümü ve zemin bandı kırpması (`ground_band_m` 0.225, `EXP_SLAM_003`) + `lidar_timing` (`frame` Gazebo, `per_point` zaman damgalı sürücü). Alt harita başına anahtar kare 15 → 5 (yavaş paletli araç; sim ayarı).
+- `lio_map_bridge` ayrıca `/localization/pose` (frame `map`, GLIM kovaryansı) ve `/mapping/points` (GLIM global haritası `map`'te, GLIM güncelledikçe ≤ 10 s'de bir) üretir. Ani `map -> odom` sıçramalarını (0.5 m / 0.17 rad) reddeder, 20 ardışık tutarlı güncellemeden sonra kabul eder (döngü kapatma). Callback'lerde beklemez; GLIM pozu TF'ten ileride kalırsa zamanlayıcıda yeniden dener.
+- `/sensors/lidar/scan` `pointcloud_to_laserscan` ile `base_link`'te seviye dilimdir (zeminden 0.15-1.0 m, 0.4°), Collision Monitor ve R7 tazelik kilidi içindir, SLAM girdisi değildir; gözlenmeyen yönler +inf'tir. `/mapping/map` artık 3B harita projeksiyonudur (üretici sonraki R6 dilimi); SLAM Toolbox canonical değildir.
+- MQTT 1.1.0 ve payload 1.0.0 değişmez; Gateway ve Ground Station etkilenmez.
+
+Consequences:
+- `compatibility/{topic_contract,frames,versions}.yaml`, Interface v1, TF kuralları, ROS2 arayüz belgesi, sistem mimarisi ve paket README'leri güncellendi; validatör yeni sahipliği, özel alanı ve tarama frame'ini kontrol eder. `test_sim_mapping.py` tek `map -> odom` yayıncısını, `/localization/pose` ve tarama sözleşmesini, kare rotada eşikli GLIM doğruluğunu ve `/mapping/points`'i doğrular.
+- `/mapping/points` best-effort ve seyrek yayınlandığı için geç bağlanan tüketici ilk haritayı bekler; 3B aktarım T5'te ele alınır. GLIM CPU modunda çalışır; Jetson CUDA sürümü ve saha performansı ölçülmedi. Tamamen açık düz alanda LiDAR odometrisi zayıflar; sağlık kapısı ve EKF bunu sınırlar, ölçümü açıktır.
+- R6 kalan işi: `/mapping/map` ve `/mapping/traversability` projeksiyonları, harita kaydetme/sürümleme ve tam `EXP_SLAM_001`.
+
+
+## 2026-11-04 — R6 Sim Arazisi ve Yatık LiDAR'da Zemin Bandı Bulgusu
+
+Status: Accepted by Oğuzhan Elmas ("şimdi sonraki adıma geç": önerilen gerçekçi arazi adımı)
+
+Context:
+- `EXP_SLAM_003`: kusursuz düz sim zemininde GLIM yerinde dönüşü bastırdı. Gerçek toprak dokusu olmayan zemin sim'e özgü bir yapaylıktı; ancak deneyler ana nedenin öne yatık yarımküre montajında zemin noktalarının sensöre sabit deseni olduğunu gösterdi (zemin bandı çıkarılınca 0.031 m / 0.95°, EKF 0.341 m).
+
+Decision:
+- `ika_survey_field` dünyasına derleme sırasında sabit tohumla üretilen, yalnız görsel mikro-rölyef (`rover_simulation/config/terrain_relief.yaml`, `terrain_relief_v0.1`: -3/+6 cm dalgalanma ve toprak topakları, 34 × 34 m) ve test rotaları/hedefler/engeller/rampa koridoru dışında 12 kısmen gömülü çarpışmalı kaya eklendi. Fizik zemini düz düzlem olarak kalır; böylece R1-R5 araç dinamiği ve testleri etkilenmez. Mesh repoya konmaz; `generate_terrain_relief.py` CMake ile üretir ve `share/rover_simulation/models` altına kurar; `world.launch.py` `IGN_GAZEBO_RESOURCE_PATH`'e ekler. İnert hedef işaretleri ve alan çizgileri rölyefin üstüne (z 0.065 m) alındı.
+- Ek (2026-11-04, Oğuzhan: "ağaçlık kayalık toprak bir alan"): dünya `terrain_v0.2_wooded_rocky_clearing`'e yükseltildi. `config/terrain.yaml` + `generate_terrain.py` hem 50 × 50 m görsel rölyefi hem de çarpışmalı 162 ağaç (alanda 12, 16-26 m orman halkasında 150), 90 çalı ve 140 kaya (köşeli/yuvarlak) içeren tek statik modeli sabit tohumla üretir. Başlangıç bölgesi (5 m), inert hedefler ve onlara giden koridorlar, rampa yaklaşımı ve elle konmuş engeller boş tutulur; test bunu doğrular. Elle konmuş 12 kaya kaldırıldı. Bu ortamda GLIM zemin kırpmasız da 4 mm / 0° bitirdi (`EXP_SLAM_003` eki).
+- R6 GLIM entegrasyonu için yön: yatık montajda zemin bandı (`imu` frame'inde araçla birlikte eğilen, zeminden ~0.22 m'ye kadar) LiDAR odometri eşleştirmesine girmez; zemin noktaları harita/geçilebilirlik için ayrı tutulur. Kesin değer ve sağlık kapısı R6 haritalama ADR'sinde.
+
+Consequences:
+- Rölyef ve kaya konumları gerçek bir test alanının ölçümü değildir (`not_site_survey`). Görsel rölyef nedeniyle paletler en fazla 6 cm görsel olarak zemine gömülü görünebilir.
+- Görüşte zemin dışında yapı olmayan tamamen açık alanda LiDAR odometrisi IMU'ya kalır; lokal EKF (palet + IMU) `odom -> base_link` sahibi olarak korunmalı ve GLIM bir sağlık kapısından geçmelidir. Bu, Airy'nin öne yatık montaj kararı için de fiziksel test edilmesi gereken bir risktir (Ahmet/Oğuzhan, TURAN sensör tasarımı kanıt kapısı 2/4).
+- ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+
+
+## 2026-11-04 — R6 Gerçek Tanka Hizalama: Ölçülmüş Dış Zarf, Airy 96 Aday LiDAR ve GLIM İmajı
+
+Status: Accepted by Oğuzhan Elmas ("sistemi gerçek tankımıza en yakın şekilde simülasyonda inşa edelim ... C seçeneği"; GLIM PPA kurulumuna "izin veriyorum"; ölçüleri bizzat bildirdi). Bu ADR R6'nın ilk dilimidir; haritalama TF sahipliği ve `/sensors/lidar/scan` frame değişikliği ayrı R6 haritalama ADR'sinde (ROS contract 1.4.0 adayı) karara bağlanır.
+
+Context:
+- Oğuzhan, sonradan değiştirmek zorunda kalmamak için simülasyonun gerçek tanka en yakın kurulmasını ve R6 için LiDAR-inertial (C) yolunu seçti.
+- Tankın dış zarfı Oğuzhan tarafından bildirildi: önden arkaya 1300 mm, palet dışından palet dışına 772 mm, tankın üstünden paletin altına 486 mm. Ölçüm yöntemi/belirsizliği kayıtlı değil; CAD/as-built değildir.
+- TURAN tasarımı RoboSense Airy 96'yı öne yatay (kubbe ekseni +X) aday olarak koyar. Üretici kılavuzu: 96 kanal, 360° × 0-90°, 0,4°/0,947° çözünürlük, 10 Hz, 0,1 m kör bölge, 60 m (%10'da 30 m), 1,5 cm (1σ), dahili IMU, PTP/gPTP, `rslidar_sdk` ([kılavuz](https://robosense-robotics.github.io/product-manual/en/Airy/), 2026-11-04 erişim, revizyon gösterilmiyor).
+- LIO adayları karşılaştırıldı (2026-11-04, GitHub/doküman kanıtı): GLIM (MIT; sensörden bağımsız; döngü kapatma ve `glim_ext` GNSS modülü; Ubuntu 22.04 ve Jetson Orin/JetPack 6.1'de test; koide3 PPA'da Humble için AMD64/ARM64 CPU ve CUDA ikilileri) ile FAST-LIO ROS2 dalı (GPL-2.0; yalnız Livox/Velodyne/Ouster ön işleme; döngü kapatma yok). KISS-ICP, FAST-LIO, LIO-SAM Humble apt'te yok. GLIM her zaman kendi `map -> odom -> base` TF'ini yayınlar; özel frame adları ve özel TF topic'i ile yalıtılması gerekir.
+
+Decision:
+- `config/simulation/sandbox_dimensions.yaml` (`sandbox_v0.4`) üç ölçümü `as_is_measurements` olarak kaydeder; zarf uzunluk/genişlik/gövde yüksekliği bunlara eşittir ve şasi tepesi ölçülen gövde tepesine denk gelir. Palet genişliği/yüksekliği, yerden yükseklik, kütleler ve bütün sensör montajları açıkça yer tutucu/varsayım kalır. Dosya `simulation_only` kalır.
+- Sim LiDAR `sensor_models.yaml` (`sim_sensors_v0.3`) içinde Airy 96 aday datasheet profilidir (`candidate_datasheet_not_selected_or_calibrated`): 96 × 900 ışın, 0-90° dikey, 0,1-60 m, 1,5 cm gürültü, 10 Hz. Modellenmeyenler (nokta başı zaman, hareket bozulması, yansıtıcılığa bağlı menzil, dahili IMU) dosyada listelenir. `lidar_link` kısa üst-ön taşıyıcıda kubbe ekseni öne bakacak şekilde pitch +90° monte edilir; arka anlık kör alan bilinçli olarak simüle edilir. Konum, Ahmet'in CAD'i gelene kadar varsayımdır.
+- `Dockerfile.sim` GLIM 1.2.2 CPU paketlerini (gtsam_points 1.2.2) sabit sürümle koide3 PPA'dan kurar; Jetson imajı ileride aynı sürümün CUDA paketini kullanır. Önceki imaj `ika-dev-sim:pre-r6-ffca552` olarak yerel yedektir.
+- Topic, frame adı, QoS, MQTT ve payload sözleşmeleri değişmez (ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0). Değişen yalnız `robot_state_publisher`'ın sahip olduğu simülasyon montaj pozları ve sensör parametreleridir.
+
+Consequences:
+- Model boyu 1,0 → 1,30 m, eni 0,70 → 0,772 m oldu; Collision Monitor sim poligonu, dedektör ofseti (0,75 m) ve elle kontrol listesi buna göre güncellendi. R1-R5 testleri yeni modelle yeniden koşulmalıdır.
+- Yatırılmış LiDAR'da `lidar_link` düzlemindeki 2D tarama dikey olur; `topic_contract.yaml`'daki `/sensors/lidar/scan` frame'i (`lidar_link`) R6 haritalama ADR'sinde yeniden ele alınacaktır. R7 tazelik kilidi ve Collision Monitor bu kararı bekler.
+- Simülasyon Airy 96'nın kalibrasyonu, performansı veya fiziksel montaj uygunluğu iddiası değildir; Airy hâlâ aday, BOM'da `requirement_only`. Her geliştirici sim imajını bir kez yeniden derlemelidir.
+
+
 ## 2026-11-04 — TURAN Modüler Ürün Yönü ve Sözleşme Değişikliği Kapısı
 
 Status: Oğuzhan'ın güncel **ürün/tasarım yönü kabul edildi**; yeni donanım, yazılım özelliği veya wire contract kabulü değildir.

@@ -1,5 +1,101 @@
 # Worklog - AI / Perception
 
+## 2026-11-07 - AI-DEPLOY-001 fine-tune modelinin node'a dağıtımı (`EXP_AI_009`, MVP I9)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-DEPLOY-001`, branch `feature/ai-i9-finetune-deploy`
+- Yapılanlar: Kurallar önceden commit/push (`5b79947`). Fine-tune ONNX export (sha256 `3d5ab2c9…`, 5 logit); logit eşlemesi deneysel belirlendi (0..3 = person, car, truck, backpack). Model kartları `ai/models/`; node ve değerlendirici kartı okuyor; launch `model:=finetuned|zeroshot`. Gateway HANDOFF'una not.
+- Doğrulama (actually run): eşdeğerlik geçti (AP Δ 0.0005, 385/385); eşik val'de 0.40; `colcon test` 16/0/0 (6 koşuda 1 tekrarlanamayan hata); Gazebo canlı fine-tune 436/436 insan + sırt çantası, zero-shot 0/208 sırt çantası; Ctrl+C temiz.
+- Çalıştırılmayan: Jetson/TensorRT, fiziksel kamera, Gateway uçtan uca.
+- Sonuç: I9 DONE; varsayılan model fine-tune.
+- Sonraki adım: I6.
+- Handoff: Oğuzhan (Gateway sürüm meta verisi) notu güncellendi.
+
+## 2026-11-07 - AI-FINETUNE-002 `dataset_v0.2` ile fine-tune (`EXP_AI_008`, MVP I8)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-FINETUNE-002`, branch `feature/ai-i8-finetune-v0.2`
+- Yapılanlar: Kabul kriterleri eğitimden önce commit/push (`a9bc0b8`). `export_rfdetr_mix.py` (versiyonlu dataset'lerden karışık RF-DETR düzeni), `train_rfdetr.py --layout`. RF-DETR-N 10 epoch, v0.2 train 1000 + v0.1 train 2000; seçim karışık val (en iyi epoch 5). İlk başlatma oturum kapanınca checkpoint'siz kesildi, değişmeden yeniden başlatıldı.
+- Doğrulama (actually run): aynı ortamda ft/zs, v0.2 ve v0.1 test: üç kriter geçti; 0.5 eşiğinde v0.2 backpack recall 0.18→0.90, truck precision 0.97→0.67.
+- Çalıştırılmayan: ONNX export/eşdeğerlik, node sınıf eşlemesi, val'de yeni eşik, ikinci seed.
+- Sonuç: I8 DONE; fine-tune aday, node değişmedi.
+- Sonraki adım: I6; dağıtım İlker onayıyla.
+- Handoff: None.
+
+## 2026-11-04 - AI-DATASET-002 `dataset_v0.2` (Gazebo render) ve `EXP_AI_007` (MVP I5 ikinci dilim)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-DATASET-002`, branch `feature/ai-i5-dataset-v0.2`
+- Yapılanlar: Kararlar İlker'de (aynı 4 sınıf; train/val/test ~1500). `build_sim_dataset.py` (render/assemble): kanonik dünya değiştirilmeden, RGB + `boundingbox_camera` rig, sürümü sabit CC0/CC-BY Fuel modelleri, sahne başına tohumlu yerleşim, test havuzu görülmemiş modeller. Önizleme ile 19 model kontrol edildi; Hatchback red/blue Hatchback ile aynı render olduğu için çıkarıldı (sızıntı). İlk render 0 truck üretti (yerleşim kısıtı); ayarlar düzeltildi, ilk render atıldı, `unplaced` kayda eklendi; servis zaman aşımı için tekrar eklendi.
+- Doğrulama (actually run): `validate_dataset.py dataset_v0.2 --with-data --check-images` (1503 checksum); EXP_AI_007: val AP 0.492, test AP 0.608; val'de seçilen eşik 0.5 (F1 0.753 vs en iyi 0.754).
+- Çalıştırılmayan: fine-tune, mesafe bazlı analiz, gerçek görüntü.
+- Sonuç: I5 DONE.
+- Sonraki adım: I6; v0.2 fine-tune İlker onayıyla.
+- Handoff: None.
+
+## 2026-11-04 - AI-OPPOINT-001 eşik değerinde precision/recall (`EXP_AI_006`)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-OPPOINT-001`, branch `feature/ai-operating-point`
+- Yapılanlar: `ai/eval/operating_point.py` (kayıtlı COCO tespitlerinden sabit eşiklerde sınıf bazında P/R/F1; model çalıştırmaz). EXP_AI_004 ONNX tespitleriyle 0.30–0.70.
+- Doğrulama (actually run): eşik 0.5 micro P 0.929 / R 0.593 / F1 0.724; F1 en yüksek 0.35 (0.757). İlk koşuda sınıf kimliği hatası (COCO id yerine dataset id) truck/backpack'i 0 gösterdi; düzeltildi, girdi sha256'ları kayıtlı.
+- Çalıştırılmayan: sim/saha görüntüsünde eşik seçimi (dataset_v0.2).
+- Sonuç: DONE; varsayılan 0.5 korundu ve belgelendi.
+- Sonraki adım: I5 ikinci dilim `dataset_v0.2`.
+- Handoff: None.
+
+## 2026-11-04 - AI-SIMLIVE-001 Gazebo canlı test ve en yeni kare politikası (MVP I5 ilk dilim)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-SIMLIVE-001`, branch `feature/ai-i5-gazebo-live`
+- Yapılanlar: `latest_frame.py` (tek yuvalı en yeni kare tamponu) + worker thread; düşen bayat kareler sayılıyor. Ctrl+C'de çift SIGINT ile `destroy_node` ortasında ölme hatası (I4'ten beri) ve kapanışta uçuştaki publish hatası düzeltildi. `EXP_AI_005`.
+- Doğrulama (actually run): colcon build/test 10/0/0; `rover_bringup sim.launch.py headless:=true` + node `use_sim_time:=true` 60 s: tek yayıncı, state_reliable, frame doğru, 7.1 Hz çıkış, görüntü yaşı 170 ms ort., 0 tespit (sahnede hedef sınıf yok); SIGINT temiz kapanış 334 ms. 15 Hz replay I4/I5 dönüşümlü ×2: yaş 407/416 -> 136/137 ms, çıkış 10.5–11.1 -> 9.8–10.0 Hz.
+- Çalıştırılmayan: hedef sınıflı sim nesneleri (dataset_v0.2), Gateway, GPU/TensorRT, Jetson, sürüş sırasında test.
+- Sonuç: I5 ilk kabul kriteri DONE; `dataset_v0.2` kaldı.
+- Sonraki adım: `dataset_v0.2`.
+- Handoff: None (yeni yok).
+
+## 2026-11-04 - AI-DETNODE-001 `/perception/detections` node (MVP I4)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-DETNODE-001`, branch `feature/ai-i4-detections-node`
+- Yapılanlar: `rover_perception` node + ortak `rfdetr_onnx.py` modülü, launch/config/testler; topic/QoS/frame registry'den; salt-okunur `model_version`/`dataset_version`/`model_sha256`. Modül setuptools'suz CMake ile kuruluyor (imaj setuptools/packaging çatışması).
+- Doğrulama (actually run): colcon build/test 6/0/0; launch + 1280x720@15 Hz replay: tek yayıncı, state_reliable QoS, doğru parametreler, ~8.6 Hz çıkış; eval refactor byte-identical.
+- Çalıştırılmayan: Gazebo canlı, Gateway, GPU/TensorRT, Jetson.
+- Sonuç: DONE (I4).
+- Sonraki adım: I5 Gazebo kamera canlı testi.
+- Handoff: Oğuzhan (Gateway sürüm meta verisi), Oğuzhan/Baran (imaj setuptools).
+
+## 2026-11-04 - AI-ONNX-001 RF-DETR-N ONNX ve `EXP_AI_004` (MVP I3)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-ONNX-001`, branch `feature/ai-i3-onnx`
+- Yapılanlar: RF-DETR-N ONNX export (opset 17, FP32); `rfdetr`siz ön/son işlemli onnxruntime değerlendiricisi; PyTorch eşdeğerlik kontrolü; aynı ortamda zamanlama. Ekip imajı değişmedi (`exp_ai_004` kilitli ortam).
+- Doğrulama (actually run): ONNX AP 0.4044 = PyTorch; 1037 güvenli tespit birebir (min IoU 0.9997); PyTorch GPU 17.4 ms, ORT CPU 77–90 ms; repository validator'ları.
+- Çalıştırılmayan: ONNX GPU/TensorRT, FP16/INT8, Jetson, ROS node, Gazebo.
+- Sonuç: DONE (I3).
+- Sonraki adım: I4 `/perception/detections` node.
+- Handoff: None.
+
+## 2026-11-02 - AI-GROUND-001 ground_anomaly_dataset_v0.1 spesifikasyonu ve validasyonu (MVP B1)
+
+- İnsan sorumlu: Baran Azabağaoğlu
+- Çalışan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Görev: `AI-GROUND-001`, branch `feature/ai-ground-anomaly-dataset`
+- Yapılanlar: Baran Azabağaoğlu AI/Perception Hat B (Zemin anomalisi hattı) görev sahipliğini kabul etti. `ground_anomaly_dataset_v0.1` mimarisi kuruldu: `README.md`, `build_config.yaml` (master seed `20261102`), `metadata/{schema.yaml,target_types.yaml,metrics_definition.yaml,licenses.md,provenance.csv,stats.yaml,checksums.sha256}` ve `splits/{train.txt,val.txt,test.txt}` (12 train, 4 val, 6 test senaryosu). `ai/datasets/tools/build_ground_anomaly_dataset.py` ile 235.163 normalize gözlem ve 82 inert hedef içeren sentetik test fixture'ı üretildi. `validate_ground_dataset.py` ile sıfır veri sızıntısı (disjointness), schema sınırları, SHA-256 bütünlüğü ve güvenlik kuralları (yalnız `suspected_hazard` ve `scanned_no_indication`, asla 'mine' veya 'cleared' yok) doğrulandı.
+- Doğrulama (actually run): `python ai/datasets/tools/build_ground_anomaly_dataset.py` (exit 0; 22 senaryo, 235.163 kayıt, 82 hedef); `python ai/datasets/tools/validate_ground_dataset.py ai/datasets/ground_anomaly_dataset_v0.1` (exit 0; tüm kontroller PASS).
+- Çalıştırılmayan: ROS 2 node çalıştırma, Gazebo canlı sensör entegrasyonu, Jetson testi.
+- Sonuç: DONE (MVP B1).
+- Sonraki adım: B2/B3 offline filtreleme ve kümeleme baseline'ı (`EXP_GROUND_001`).
+- Handoff: Oğuzhan Elmas (R3 sentetik dedektör parametreleri ile tam uyum sağlandı).
+
 ## 2026-10-26 - AI-BASELINE-001 `EXP_AI_003` fine-tune; I2 DONE
 
 - İnsan sorumlu: Mustafa İlker Çınar
@@ -155,7 +251,6 @@
 - Açık risk/TBD: Camera model, classes/dataset and JetPack stack.
 - Sonraki adım: Assign İlker or Baran and open `dataset_v0.1` baseline task.
 - Handoff: None.
-
 
 ## 2026-09-28 - İlker ve Baran alanları birleştirildi
 

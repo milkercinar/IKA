@@ -14,8 +14,8 @@ Rover'ın sahada güvenilir konum tahmini üretmesi.
 ## Frozen Frame Ownership
 
 - Local `robot_localization` EKF consumes wheel/sim odometry and IMU and is the sole `odom -> base_link` publisher.
-- Mapping and SLAM-localization launch modes give SLAM Toolbox sole `map -> odom` ownership.
-- A future outdoor GNSS global mode may use `navsat_transform` + a global filter for `map -> odom`; SLAM Toolbox TF publication must then be disabled.
+- Mapping and SLAM-localization launch modes give `lio_map_bridge` (GLIM) sole `map -> odom` ownership (ROS 1.4.0).
+- A future outdoor GNSS global mode may use `navsat_transform` + a global filter for `map -> odom`; `lio_map_bridge` TF publication must then be disabled.
 - Wheel odometry never publishes a competing TF in integrated bringup.
 
 ## Implementation Status (R5, 2026-10-28)

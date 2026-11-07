@@ -4,7 +4,7 @@ GNSS/RTK, IMU and encoder odometry fusion boundary.
 
 Status: **R5 local EKF implemented** (`odom -> base_link`). GNSS global filter and `navsat_transform` are not implemented. Implement only against the canonical Interface v1 and Architecture Freeze v0.1. Environment-specific adapters may differ; public topic/frame/Gateway semantics may not. Unknown hardware parameters remain TBD.
 
-Local `robot_localization` EKF exclusively owns `odom -> base_link`. SLAM Toolbox owns `map -> odom` in mapping/SLAM-localization modes. A future GNSS-global filter may own that edge only in a mutually exclusive launch mode with SLAM TF disabled.
+Local `robot_localization` EKF exclusively owns `odom -> base_link`. `lio_map_bridge` (GLIM, `rover_navigation`) owns `map -> odom` in mapping/SLAM-localization modes (ROS 1.4.0). A future GNSS-global filter may own that edge only in a mutually exclusive launch mode with that TF disabled.
 
 ## Local EKF (`launch/local_ekf.launch.py`)
 

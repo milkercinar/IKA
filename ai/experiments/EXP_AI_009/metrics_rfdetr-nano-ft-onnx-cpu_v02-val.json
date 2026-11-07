@@ -1,0 +1,105 @@
+{
+  "experiment": "EXP_AI_009",
+  "created_utc": "2026-11-07T07:41:40+00:00",
+  "mode": "offline_onnxruntime",
+  "hardware": "none",
+  "dataset": {
+    "version": "dataset_v0.2",
+    "split": "val",
+    "images": 200,
+    "annotation_sha256": "13ff624d6ee8aa52e6002a645f21bcb8ece98c0a88e94bedc9b9ad4163e1a873"
+  },
+  "model": {
+    "onnx": "/data/ika/experiments/EXP_AI_009/onnx/rfdetr-nano.onnx",
+    "onnx_sha256": "3d5ab2c911571fc2b7cfddfdc96571fc8b064ed51944a3a93f2e6727504488dd",
+    "input": [
+      "input",
+      [
+        1,
+        3,
+        384,
+        384
+      ]
+    ],
+    "outputs": [
+      "dets",
+      "labels"
+    ],
+    "num_select": 300,
+    "max_detections_per_image": 100
+  },
+  "metrics": {
+    "AP": 0.8234824740113812,
+    "AP50": 0.9447111063578444,
+    "AP75": 0.9030711504499153,
+    "AP_small": 0.22988022077702716,
+    "AP_medium": 0.5859387264837738,
+    "AP_large": 0.9300794137990788,
+    "AR1": 0.7112185912867192,
+    "AR10": 0.8525067487804454,
+    "AR100": 0.8591734540253497,
+    "AR_small": 0.2779761904761905,
+    "AR_medium": 0.7166529424681599,
+    "AR_large": 0.9495886441562315
+  },
+  "per_class": {
+    "person": {
+      "AP": 0.7286190268997461,
+      "AP50": 0.9332793254637763
+    },
+    "car": {
+      "AP": 0.8618143490030302,
+      "AP50": 0.9266491004106903
+    },
+    "truck": {
+      "AP": 0.8852920535984125,
+      "AP50": 0.9507406105894427
+    },
+    "backpack": {
+      "AP": 0.8182044665443359,
+      "AP50": 0.9681753889674682
+    }
+  },
+  "timing_desktop_baseline": {
+    "note": "Laptop CPU onnxruntime (CPUExecutionProvider), batch 1, includes JPEG decode + preprocess + inference + postprocess; not a Jetson/TensorRT result.",
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "intra_op_threads": "default",
+    "cpu": "x86_64",
+    "logical_cpus": 16,
+    "warmup_images": 10,
+    "latency_ms_mean": 105.88830181581407,
+    "latency_ms_p50": 114.357910499848,
+    "latency_ms_p95": 130.61946790019192,
+    "fps_mean": 9.443913849326208
+  },
+  "torch_comparison": {
+    "images": 0,
+    "boxes_max_abs_diff": null,
+    "logits_max_abs_diff": null,
+    "top1_query_equal_all": null,
+    "images_logits_diff_gt_0_01": 0,
+    "confident_threshold": 0.5,
+    "confident_detections": 0,
+    "confident_unmatched": 0,
+    "confident_min_iou": null,
+    "confident_max_score_diff": null
+  },
+  "environment": {
+    "python": "3.10.12",
+    "onnxruntime": "1.23.2",
+    "opencv": "4.5.4",
+    "numpy": "1.26.4",
+    "git": {
+      "commit": "5b799478a31d04cae7fa5435d084342f9cad5f01",
+      "branch": "feature/ai-i9-finetune-deploy",
+      "dirty": true
+    }
+  },
+  "artifacts": {
+    "detections": "/data/ika/experiments/EXP_AI_009/onnx-cpu-v02-val/detections_val.json",
+    "detections_sha256": "088dd9c913e27ac482deec39073c5313944522a26abb61861232cb6dd9077303",
+    "detections_count": 20000
+  }
+}

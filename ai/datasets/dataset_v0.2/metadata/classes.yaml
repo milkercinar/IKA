@@ -1,0 +1,32 @@
+# dataset_v0.2 visual detection classes (AI-DATASET-002, owner: Mustafa İlker Çınar).
+# Same ids/class_ids as dataset_v0.1 so results stay comparable and the Gateway/Ground Station
+# class list does not change. `source` is the COCO-equivalent category the zero-shot model uses;
+# dataset_v0.2 images and boxes are Gazebo-rendered (build_config.yaml), not COCO images.
+# Immutable once dataset_v0.2 is merged into develop; changes require a new version.
+dataset_version: dataset_v0.2
+label_schema: coco_detection_bbox_xywh_pixels
+classes:
+  - id: 1
+    class_id: person
+    source: {dataset: coco2017, category_id: 1, category_name: person}
+    role: core_situational_awareness
+  - id: 2
+    class_id: car
+    source: {dataset: coco2017, category_id: 3, category_name: car}
+    role: core_situational_awareness
+  - id: 3
+    class_id: truck
+    source: {dataset: coco2017, category_id: 8, category_name: truck}
+    role: core_situational_awareness
+  - id: 4
+    class_id: backpack
+    source: {dataset: coco2017, category_id: 27, category_name: backpack}
+    role: inert_marker_object
+excluded_by_policy:
+  - Mines, explosives, ordnance or any real hazardous object (docs/16_safety/hazardous_object_policy.md).
+deferred_after_dataset_v0_2:
+  # Fuel has CC0 "Construction Cone" and "Construction Barrel" models; adding them needs a
+  # fine-tuned model and a Ground Station legend change (Zeynep), so they wait for a later version.
+  - class_id: barrel
+  - class_id: traffic_cone
+  - class_id: helmet

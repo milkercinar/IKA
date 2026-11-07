@@ -1,16 +1,16 @@
 # Aktif Görev - Rover Core
 
-Status: DONE
+Status: IN_PROGRESS (dört dilim teslim edildi)
 
-- Son güncelleme: 2026-10-29
+- Son güncelleme: 2026-11-04
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; kullanıcı talebiyle ("dediğin düzeltmeleri yapalım ... şu ana kadar yapılmış her şeyi test edip sağlam temel üzerinden devam edelim")
-- Görev kimliği: `SIM-MANUAL-CHECKS-023` (R1-R5 sağlamlaştırma; yeni MVP değil)
-- Amaç: R1-R5'in Gazebo'da elle/gözle kontrolü için RViz görünümü, canlı EKF hata aracı ve kontrol listesi; eski dokümandaki launch yer tutucusunu kaldırmak; tam test suitini yeniden koşmak.
-- Ortak bileşen: `rover_bringup` (rviz, launch argümanı, değerlendirme aracı), `docs/11_testing`, `docs/08_simulation_gazebo/setup_and_usage.md`.
-- Planlanan dosyalar: `ros2_ws/src/rover_bringup/{rviz/sim.rviz,scripts/localization_error_monitor.py,launch/sim.launch.py,CMakeLists.txt,package.xml,README.md}`; `docs/11_testing/{SIM_MANUAL_CHECKLIST.md,README.md}`; `docs/08_simulation_gazebo/setup_and_usage.md`; `workspaces/rover_core/experiments/EXP_SLAM_002.md`; kişi ve workspace kayıtları.
-- Mevcut kontrol noktası: Araçlar ve kontrol listesi hazır; GUI'de RViz/Gazebo açıldı ve izleme aracı denendi. Oğuzhan'ın elle kontrolleri bekleniyor.
-- Son doğrulama: GUI'de bütün düğümler ayakta, RViz Global Status OK; topic hızları ölçüldü (LiDAR ~10, IMU ~100, GNSS 5, kamera ~15, palet odometrisi ~28-30, EKF ~30, dedektör ~10 Hz); tam suit 62/62 yeşil.
-- Sonraki adım: Oğuzhan `docs/11_testing/SIM_MANUAL_CHECKLIST.md` maddelerini sürerek kontrol eder; ardından MVP R6.
-- Çakışma kontrolü: Diğer workspace görevleri bu dosyalara dokunmuyor.
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın kararıyla ("gerçek tankımıza en yakın ... C seçeneği", GLIM PPA'ya izin, ölçüler)
+- Görev kimliği: `R6-LIO-INTEGRATION-029` (MVP R6 dördüncü dilimi; önceki dilimler `0281cc0`, `6099cfc`, `63968f3`)
+- Branch: `feature/autonomy-r6-lio-mapping`
+- Amaç: GLIM'i kalıcı olarak entegre etmek: `lio_map_bridge` (`map -> odom`, `/localization/pose`, `/mapping/points`), seviye tarama, ROS contract 1.4.0, testler.
+- Ortak bileşen: `rover_navigation` (GLIM launch/config, `lio_map_bridge`, tarama projeksiyonu), `rover_bringup` (launch, rviz, testler), `compatibility/*` (ROS 1.4.0), `rover_simulation` dünya/arazi/launch, `config/simulation/{sandbox_dimensions,sensor_models}.yaml`, `rover_description` (LiDAR görseli/test), `rover_navigation` sim Collision Monitor poligonu, `docker/Dockerfile.sim`, `interfaces/tests/validate_ros_contract.py`.
+- Mevcut kontrol noktası: GLIM entegrasyonu tamam ve test edildi (ROS 1.4.0). Kalan R6 işi: `/mapping/map` + `/mapping/traversability` projeksiyonu, harita kaydetme, tam `EXP_SLAM_001`.
+- Son doğrulama: 2026-11-04 GLIM entegrasyonu: tam suit iki koşu (1. koşu 82'de 1 aralıklı smoke kapanış çökmesi, smoke tek başına 3/3; 2. koşu 82/82, 1 atlanan); `EXP_SLAM_001` LIO dilimi 0.013 m. Önceki: orman dünyası 70/70; arazi dilimi 68/68 (`EXP_SLAM_002` 0.007 m); önceki dilim: yeni imaj `ika-dev-sim:latest` (`4690f94ab62b`, GLIM 1.2.2); tam colcon suit 63 test (tek etiket testi düzeltilip paket 16/16 yeniden koşuldu); `EXP_SLAM_002` yeni modelle 0.006 m / 0.0001 rad; GUI'de Airy profili ~9.8 Hz, `/clock` ~244 Hz; altı repo validatörü.
+- Sonraki adım: 3B haritadan `/mapping/map` ve `/mapping/traversability` projeksiyon düğümü.
+- Çakışma kontrolü: Diğer workspace aktif görevleri bu dosyalara dokunmuyor.

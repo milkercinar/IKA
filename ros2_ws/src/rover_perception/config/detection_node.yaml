@@ -1,0 +1,8 @@
+# Parameters for scripts/detection_node.py. Topic names, frame and QoS are NOT here: they come
+# from the installed contract registries (compatibility/topic_contract.yaml, qos_profiles.yaml).
+# Everything model-specific (ONNX sha256, version labels, logit -> class map, measured
+# score_threshold) is in the model card (ai/models/*.yaml) chosen by the launch file.
+perception_detector:
+  ros__parameters:
+    max_detections: 100
+    num_select: 300

@@ -1,0 +1,10 @@
+# Zero-shot RF-DETR-Nano COCO weights, ONNX FP32 (EXP_AI_004). The deployed model up to MVP I9.
+model_version: rfdetr-nano-coco-zeroshot-onnx-fp32-v0.1
+# No İKA training data; the class list and evaluation set are dataset_v0.1.
+dataset_version: dataset_v0.1
+onnx_sha256: 06b14d3e39b133b8466e330b4c417dd81c3ef9c3f900fbd918811b579356698c
+source: {weights: "RF-DETR-N COCO rf-detr-nano.pth (rfdetr 1.11.2)", export: EXP_AI_004, license: Apache-2.0}
+# Logits are indexed by COCO category id (91 outputs); other COCO classes are dropped.
+logit_index_to_class: {1: person, 3: car, 8: truck, 27: backpack}
+# EXP_AI_006 (dataset_v0.1) and EXP_AI_007 (dataset_v0.2 val): F1 flat 0.35-0.5, 0.5 kept.
+score_threshold: 0.5

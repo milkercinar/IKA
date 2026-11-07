@@ -144,12 +144,22 @@ class TestSimulatedSensors(unittest.TestCase):
             for name, _ in self.node.get_topic_names_and_types()
             if name not in allowed
             and not name.startswith("/sim/")
+            # GLIM internals, private by ADR 2026-11-04 (ROS 1.4.0); only lio_map_bridge consumes them.
+            and not name.startswith("/glim_ros/")
             and self.node.count_publishers(name) > 0
         ]
         self.assertEqual(unexpected, [])
 
     def test_6_time_dependent_nodes_use_sim_time(self):
-        for node in ("/robot_state_publisher", "/synthetic_ground_detector", "/sim_imu_adapter", "/local_ekf"):
+        for node in (
+            "/robot_state_publisher",
+            "/synthetic_ground_detector",
+            "/sim_imu_adapter",
+            "/local_ekf",
+            "/glim_ros",
+            "/lio_map_bridge",
+            "/pointcloud_to_laserscan",
+        ):
             result = subprocess.run(
                 ["ros2", "param", "get", node, "use_sim_time"], capture_output=True, text=True, timeout=20
             )

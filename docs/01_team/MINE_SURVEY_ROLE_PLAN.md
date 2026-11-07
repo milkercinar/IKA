@@ -16,7 +16,7 @@ Sahip olduğu işler:
 6. Gazebo sentetik dedektörü ve inert hedef dünyaları; sensor-loss/degraded-scan fail-safe davranışı.
 7. Gateway'in ROS tarafında `SurveyArea` action, survey status, route ve anomaly dönüşümü.
 
-Oğuzhan dedektör modelini veya hassasiyetini donanım gelmeden uydurmaz. 3B mapper seçimini donanım/compute benchmark'ı olmadan kalıcılaştırmaz.
+Oğuzhan dedektör modelini veya hassasiyetini donanım gelmeden uydurmaz. 3B mapper 2026-11-04'te sim kanıtıyla GLIM seçildi (ADR); Jetson ve saha benchmark'ı gelmeden fiziksel performans iddiası yapılmaz.
 
 ## Mustafa İlker Çınar + Baran Azabağaoğlu — AI/Perception
 
