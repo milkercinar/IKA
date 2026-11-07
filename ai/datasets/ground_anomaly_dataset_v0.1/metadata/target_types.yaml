@@ -1,0 +1,43 @@
+schema_version: "1.0"
+status: canonical_specification
+dataset_version: ground_anomaly_dataset_v0.1
+# Allowed synthetic/inert target types.
+# CRITICAL SAFETY NOTE: Real ordnance/explosives/mines are strictly outside project scope.
+# No labels of confirmed mines exist; all targets represent inert physical/synthetic anomaly sources.
+
+target_types:
+  - id: inert_metallic_cylinder
+    description: "Inert metallic cylinder representing high-conductivity localized anomaly"
+    typical_peak: 0.85
+    typical_sigma_m: 0.25
+    category: synthetic_metal
+
+  - id: inert_metallic_sphere
+    description: "Inert metallic spherical body with symmetric field response"
+    typical_peak: 0.75
+    typical_sigma_m: 0.20
+    category: synthetic_metal
+
+  - id: inert_subsurface_void
+    description: "Subsurface dielectric cavity/void with localized permittivity contrast"
+    typical_peak: 0.60
+    typical_sigma_m: 0.30
+    category: synthetic_dielectric
+
+  - id: shallow_anomaly
+    description: "Shallowly buried inert body (depth < 0.08 m) with steep gradient"
+    typical_peak: 0.90
+    typical_sigma_m: 0.18
+    category: synthetic_depth_shallow
+
+  - id: deep_weak_anomaly
+    description: "Deeply buried inert body (depth > 0.15 m) with broad, lower-amplitude signature"
+    typical_peak: 0.55
+    typical_sigma_m: 0.35
+    category: synthetic_depth_deep
+
+  - id: background_mineralized_pocket
+    description: "Localized soil mineralization fluctuation acting as natural disturbance"
+    typical_peak: 0.40
+    typical_sigma_m: 0.40
+    category: synthetic_geological_disturbance

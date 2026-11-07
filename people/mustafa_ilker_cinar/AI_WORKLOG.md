@@ -94,6 +94,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Açık riskler ve TBD: CPU'da 15 Hz'e yetişmiyor (kareler kuyrukta bekleyebilir); score_threshold ölçülmüş bir çalışma noktası değil; imajdaki setuptools/packaging çatışması.
 - Sonraki adım: I5: Gazebo (Oğuzhan R3) kamerasıyla canlı test ve bayat kare politikası.
 
+## 2026-11-04 16:51 +03 — AI-GROUND-001 (review fixes) — Baran'ın PR #11'i için düzeltme PR'ı
+
+- Kayıt durumu: COMPLETED (öneri PR'ı; kabul Baran'da)
+- İnsan sahibi: Mustafa İlker Çınar (bu katkının talep sahibi). Görevin (`AI-GROUND-001`, MVP B1) sahibi Baran Azabağaoğlu'dur; bu kayıt Baran'ın işini İlker'e mal etmez.
+- İşi yapan: Mustafa İlker Çınar, İlker'in "sen düzeltebilir misin" talebiyle.
+- Kişinin bu görevdeki rolü: contributor / reviewer
+- İstek ve kapsam: PR #11 review'unda bulunan sorunları düzeltmek; Baran'ın branch'ine doğrudan yazmadan, onun branch'ine öneri PR'ı olarak sunmak. Semantik karar (`background_mineralized_pocket`) Baran'a bırakıldı.
+- Başlangıç durumu: PR #11 head `4289c5d` (Baran/AI IDE); tanım ile üretim uyuşmazlıkları vardı.
+- Ayrıntılı yapılanlar: `build_ground_anomaly_dataset.py` artık bütün parametreleri `build_config.yaml`'dan, hedef kataloğunu `metadata/target_types.yaml`'dan, montaj orijinini `config/simulation/sandbox_dimensions.yaml`'dan (0.48, 0, 0.02) okuyor; kullanılmayan elle yazılmış YAML ayrıştırıcı kaldırıldı (PyYAML). Hata semantiği R3 ile aynı yapıldı (dropout = okuma yayınlanmaz, false spike +0.8, degraded kalite 0.30). Hedef `z_m = -depth_m`. `provenance.csv` LF satır sonu; `stats.yaml` zaman damgası sabit tanım tarihi. `build_config.yaml` tek kaynak olarak güncellendi (R3 hizalı sensör varsayılanları, mount kaynağı). README sayıları/model açıklaması ve lisans ifadesi güncellendi. Veri yeniden üretildi: 22 senaryo, 225,726 okuma, 98 hedef.
+- Değiştirilen/oluşturulan dosyalar: `ai/datasets/tools/build_ground_anomaly_dataset.py`, `ai/datasets/ground_anomaly_dataset_v0.1/{build_config.yaml,README.md,metadata/checksums.sha256,metadata/provenance.csv,metadata/stats.yaml,metadata/licenses.md}`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Baran'ın workspace kayıtlarına ve kişisel günlüğüne dokunulmadı.
+- Kararlar ve contract etkisi: none (contract değişmedi). Dataset içeriği değişti; v0.1 henüz merge edilmediği için yeni sürüm gerekmiyor (Baran onaylarsa).
+- Doğrulama: `ika-dev-ai` (Python 3.10) içinde iki bağımsız yeniden üretim byte-identical (checksums/provenance/stats); repo metadata ile eşleşti; `validate_ground_dataset.py --data-dir` geçti (SHA-256 dahil); test split health: OK 97,150 / DEGRADED 2,004; `validate_repository.py` geçti.
+- Çalıştırılmayanlar: Baran'ın makinesinde tekrar; `EXP_GROUND_*` metrikleri; Gazebo R3 ile karşılaştırma.
+- Git teslimi: Branch `feature/ai-ground-anomaly-dataset-review-fixes` (base Baran'ın `4289c5d`), PR hedefi `feature/ai-ground-anomaly-dataset` (develop değil). LOCAL_ONLY_NOT_SHARED; Baran kabul edip PR #11 `develop`a girince paylaşılmış olur.
+- Handoff ve bağımlılıklar: Baran -> öneri PR'ını incele/kabul et; `background_mineralized_pocket` metrik kararı; PR #11 açıklamasını doldur.
+- Açık riskler ve TBD: Baran farklı değer seçmek isteyebilir (config değerleri onun yazdığı değerler korundu); HEALTH_FAULT v0.1'de üretilmiyor.
+- Sonraki adım: Baran öneri PR'ını değerlendirir; İlker PR #11'e review gönderir.
+
 ## 2026-11-04 16:39 +03 — AI-PLAN-002 — MVP plan revizyonu (renklendirme) ve PR #11 review taslağı
 
 - Kayıt durumu: COMPLETED

@@ -1,0 +1,49 @@
+schema_version: "1.0"
+status: canonical_specification
+dataset_version: ground_anomaly_dataset_v0.1
+
+metrics_framework:
+  purpose: "Evaluation framework for EXP_GROUND_* filtering, clustering and spatial localization benchmarks"
+
+  matching_criteria:
+    match_radius_m: 0.50
+    description: "Maximum allowable Euclidean distance between estimated cluster centroid in map frame and ground-truth target center"
+    assignment_policy: "greedy_minimum_distance"
+
+  classification_outcomes:
+    true_positive: "Ground-truth target matched by at least one estimated anomaly cluster within match_radius_m"
+    false_positive: "Estimated anomaly cluster with no ground-truth target within match_radius_m"
+    false_negative: "Ground-truth target with zero matching anomaly clusters"
+
+  primary_metrics:
+    event_precision:
+      formula: "TP / (TP + FP)"
+      interpretation: "Fraction of reported anomaly events that correspond to actual inert targets"
+    event_recall:
+      formula: "TP / (TP + FN)"
+      interpretation: "Fraction of actual inert targets successfully detected"
+    event_f1:
+      formula: "2 * (Precision * Recall) / (Precision + Recall)"
+      interpretation: "Harmonic mean of detection precision and recall"
+
+  localization_metrics:
+    centroid_localization_error_m:
+      formula: "mean(sqrt((x_est - x_gt)^2 + (y_est - y_gt)^2)) for all matched pairs"
+      interpretation: "Average spatial discrepancy between predicted anomaly center and true target location"
+    localization_error_p95_m:
+      formula: "95th percentile Euclidean error among matched targets"
+      interpretation: "Bounding radius for 95% confidence keep-out estimation"
+    uncertainty_calibration_ratio:
+      formula: "count(error <= reported_uncertainty) / count(total_matched)"
+      target_nominal: ">= 0.95 when reported_uncertainty is 2-sigma"
+
+  operational_metrics:
+    duplicate_cluster_ratio:
+      formula: "(total_matched_clusters - TP) / max(TP, 1)"
+      interpretation: "Measures cluster fragmentation where single target is split into multiple anomaly events"
+    false_positive_density_per_m2:
+      formula: "FP / surveyed_area_m2"
+      interpretation: "Spatial rate of spurious alarms per square meter"
+    degraded_rejection_rate:
+      formula: "rejected_degraded_readings / total_injected_degraded_readings"
+      interpretation: "Ability of preprocessing filter to quarantine readings with health != HEALTH_OK"
