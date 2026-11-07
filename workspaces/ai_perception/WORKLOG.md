@@ -1,5 +1,27 @@
 # Worklog - AI / Perception
 
+## 2026-11-07 - AI-GROUND-002 Deterministik Filtreleme ve Kümeleme Baseline'ı (EXP_GROUND_001, MVP B3)
+
+- İnsan sorumlu: Baran Azabağaoğlu
+- Çalışan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Görev: AI-GROUND-002, branch eature/ai-ground-anomaly-baseline
+- Yapılanlar:
+  - Zemin anomalisi tespit hattı (Hat B) için i/eval/ground_clustering.py modülü geliştirildi: DeterministicGroundFilter (sağlık/kalite kontrolü, $\tau_{\text{signal}} = 0.28$ aday eşiği) ve SpatialTemporalClusterer ($\epsilon = 0.45\text{ m}$, {\text{min}} = 4$, sinyal karesi ağırlıklı merkez hesabı, 2-sigma uzamsal belirsizlik ve doyumlu güvenilirlik skoru).
+  - i/eval/eval_ground_anomaly_baseline.py değerlendirme aracı kodlandı; ground_anomaly_dataset_v0.1/metadata/metrics_definition.yaml şartnamesine tam uyumlu greedy eşleme ({\text{match}} = 0.50\text{ m}$) ve metrik hesaplama motoru kuruldu.
+  - EXP_GROUND_001 deneyi Val ve Test splitleri üzerinde çalıştırıldı; sonuçlar i/experiments/EXP_GROUND_001/ altına metrik JSON'ları, kanonik şema ile uyumlu örnek payload'lar ve deney raporu olarak kaydedildi.
+- Doğrulama (actually run):
+  - eval_ground_anomaly_baseline.py --split all ile tam koşu:
+    - Val Split (4 senaryo, 19 hedef): TP 19, FP 0, FN 0; Precision 1.0000, Recall 1.0000, F1 1.0000; Ortalama CLE 0.1413 m (14.1 cm), p95 CLE 0.2252 m; Belirsizlik Kalibrasyon Oranı %94.74.
+    - Test Split (6 senaryo, 43 hedef, 1.350 m² taranan alan): TP 43, FP 1, FN 0; Precision 0.9773, Recall 1.0000, F1 0.9885; Ortalama CLE 0.1332 m (13.3 cm), p95 CLE 0.2153 m; Belirsizlik Kalibrasyon Oranı %95.35; Yanlış pozitif yoğunluğu 0.000741 / m²; Enjekte edilen bozulmuş/hatalı okumaları reddetme oranı %100.0 (2004/2004).
+    - Tüm hedef sınıflarında (deep_weak_anomaly, inert_metallic_sphere, ackground_mineralized_pocket, inert_subsurface_void, inert_metallic_cylinder, shallow_anomaly) %100 Recall.
+  - Örnek payload interfaces/schemas/perception_ground_anomalies.schema.json ile doğrulandı.
+  - alidate_repository.py (81 JSON, 38 YAML, 11 XML, 416 link) ve alidate_person_history.py hatasız geçti.
+- Çalıştırılmayan: Gerçek fiziksel donanım / sahada test (donanım henüz mevcut değil; SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION modu geçerlidir), canlı ROS 2 node'u (B4 kapsamında yapılacak).
+- Sonuç: B3 DONE (EXP_GROUND_001 başarılı).
+- Sonraki adım: B4 ROS 2 /perception/ground_anomalies node'u (
+over_perception) ve sözleşme testleri.
+- Handoff: None (B4 tamamlanınca Oğuzhan R14 Rover Core handoff'u yapılacak).
+
 ## 2026-11-04 - AI-DATASET-002 `dataset_v0.2` (Gazebo render) ve `EXP_AI_007` (MVP I5 ikinci dilim)
 
 - İnsan sorumlu: Mustafa İlker Çınar

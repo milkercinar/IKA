@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "EXP_GROUND_001",
+  "split": "val",
+  "evaluated_at": "2026-11-07T07:47:30Z",
+  "config": {
+    "dataset_name": "ground_anomaly_dataset_v0.1",
+    "signal_threshold": 0.28,
+    "eps_m": 0.45,
+    "min_samples": 4,
+    "match_radius_m": 0.5,
+    "min_signal_quality": 0.5,
+    "required_health": "HEALTH_OK",
+    "weighting_power": 2.0,
+    "min_uncertainty_m": 0.2
+  },
+  "summary": {
+    "total_scenarios": 4,
+    "surveyed_area_total_m2": 576.0,
+    "ground_truth_targets_total": 19,
+    "predicted_clusters_total": 27,
+    "true_positives": 19,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "duplicate_clusters": 8
+  },
+  "primary_metrics": {
+    "event_precision": 1.0,
+    "event_recall": 1.0,
+    "event_f1": 1.0
+  },
+  "localization_metrics": {
+    "centroid_localization_error_mean_m": 0.1413,
+    "centroid_localization_error_median_m": 0.146,
+    "centroid_localization_error_p95_m": 0.2252,
+    "centroid_localization_error_max_m": 0.226,
+    "uncertainty_calibration_ratio": 0.9474
+  },
+  "operational_metrics": {
+    "duplicate_cluster_ratio": 0.4211,
+    "false_positive_density_per_m2": 0.0,
+    "degraded_rejection_rate": 1.0,
+    "total_degraded_injected": 0,
+    "total_degraded_rejected": 0
+  },
+  "target_type_breakdown": {
+    "background_mineralized_pocket": {
+      "total": 3,
+      "detected": 3,
+      "recall": 1.0
+    },
+    "deep_weak_anomaly": {
+      "total": 4,
+      "detected": 4,
+      "recall": 1.0
+    },
+    "shallow_anomaly": {
+      "total": 4,
+      "detected": 4,
+      "recall": 1.0
+    },
+    "inert_metallic_cylinder": {
+      "total": 3,
+      "detected": 3,
+      "recall": 1.0
+    },
+    "inert_subsurface_void": {
+      "total": 4,
+      "detected": 4,
+      "recall": 1.0
+    },
+    "inert_metallic_sphere": {
+      "total": 1,
+      "detected": 1,
+      "recall": 1.0
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "scen_val_01",
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "duplicates": 3,
+      "gt_count": 4,
+      "pred_count": 7
+    },
+    {
+      "scenario_id": "scen_val_02",
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "duplicates": 1,
+      "gt_count": 4,
+      "pred_count": 5
+    },
+    {
+      "scenario_id": "scen_val_03",
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "duplicates": 1,
+      "gt_count": 6,
+      "pred_count": 7
+    },
+    {
+      "scenario_id": "scen_val_04",
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "duplicates": 3,
+      "gt_count": 5,
+      "pred_count": 8
+    }
+  ]
+}

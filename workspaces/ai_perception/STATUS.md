@@ -1,9 +1,9 @@
 # Status - AI / Perception
 
-Son güncelleme: 2026-11-04
+Son güncelleme: 2026-11-07
 
 - Ana sorumlular: Mustafa İlker Çınar + Baran Azabağaoğlu
-- Genel durum: IN_PROGRESS (İlker Hat I I5 tamamlandı, I6 renklendirme sırada; Baran Hat B B1 veri kümesi ve validatörü tamamlandı, PR #11 merge bekliyor)
+- Genel durum: IN_PROGRESS (İlker Hat I I5 tamamlandı, I6 renklendirme sırada; Baran Hat B B1 PR #11 merge edildi, B3 baseline `EXP_GROUND_001` tamamlandı, B4 anomaly node sırada)
 - Güncel aşama: SIMULATION/DATA-ONLY. Exact camera input, detection output, QoS/frame, Gateway ownership and laptop-vs-Jetson boundary documented; no camera, Jetson or other project hardware is selected, ordered, received or available.
 - Tamamlanan: 
   - Role onboarding, `CONTRACT_USAGE.md`, detection JSON Schema/example and mandatory model/dataset metadata rules.
@@ -15,16 +15,16 @@ Son güncelleme: 2026-11-04
   - AI-SIMLIVE-001 (I5 ilk dilim): Gazebo canlı test ve en yeni kare politikası (`EXP_AI_005`), PR #15 ile `92dfec5`.
   - AI-OPPOINT-001: Eşik değerinde precision/recall (`EXP_AI_006`), PR #16 ile `b956634`.
   - AI-DATASET-002 (I5 ikinci dilim): `dataset_v0.2` Gazebo render ve `EXP_AI_007`, PR #17 ile `e37a442`.
-  - AI-GROUND-001 (B1): Baran Azabağaoğlu Hat B'yi açtı. `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, hedef tipleri, metrik tanımları, `build_ground_anomaly_dataset.py` ve `validate_ground_dataset.py` tamamlandı. PR #11 açıldı. İlker'in review önerileri (config-driven mimari, R3 sensör/hata semantiği hizalaması, mount ofseti tek kaynaktan okuma) incelendi, test edildi ve merge edildi (`3af2988`). Veri kümesi (22 senaryo, 225.726 gözlem, 98 hedef) byte-identical doğrulandı.
+  - AI-GROUND-001 (B1): Baran Azabağaoğlu Hat B'yi açtı. `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, hedef tipleri, metrik tanımları, `build_ground_anomaly_dataset.py` ve `validate_ground_dataset.py` tamamlandı. PR #11 develop dalına merge edildi (`90ec6a8`).
+  - AI-GROUND-002 (B3): Baran Azabağaoğlu Hat B deterministik filtreleme ve uzamsal-zamansal kümeleme baseline'ını (`ground_clustering.py` ve `eval_ground_anomaly_baseline.py`) geliştirdi. `EXP_GROUND_001` deneyi tamamlandı: Val splitinde Recall 1.0000, Precision 1.0000, F1 1.0000, CLE ortalama 0.1413 m; Test splitinde Recall 1.0000 (43/43 hedef), Precision 0.9773, F1 0.9885, CLE ortalama 0.1332 m, 95. persentil 0.2153 m; Belirsizlik kalibrasyon oranı %95.35; Bozulmuş okuma reddi %100.0 (2004/2004). Çıktı payload'ı `perception_ground_anomalies.schema.json` ile tam uyumlu doğrulandı.
 - Devam eden: 
-  - Hat B: Baran Azabağaoğlu (MVP B1 PR #11 develop merge sonrası B2 / B3): offline filtreleme ve kümeleme algoritmaları baseline'ı (`EXP_GROUND_001`).
+  - Hat B: Baran Azabağaoğlu B4 `/perception/ground_anomalies` ROS 2 node'u (`rover_perception`) ve contract testleri.
   - Hat I: İlker hattı `dataset_v0.2` sonrası I6 renklendirme hazırlığı. Deadline: AI W01–W03 karşılandı.
 - Sıradaki: 
-  - PR #11'in `develop`a merge edilmesi.
-  - Baran: B2/B3 offline deterministik filtre ve uzamsal-zamansal kümeleme baseline'ı (`EXP_GROUND_001`), ardından B4 ROS 2 `/perception/ground_anomalies` node entegrasyonu.
+  - Baran: B4 `/perception/ground_anomalies` ROS 2 node'u ve Oğuzhan R14 handoff'u; B5 Gazebo canlı dedektör testi.
   - İlker: I6 RGB–LiDAR renklendirme (W04, 16–22 Kas; Oğuzhan ile); isteğe bağlı v0.2 train ile fine-tune.
 - Engeller: Camera/Jetson/ground-detector exact models, visual/anomaly label policy, physical signal behavior and actual JetPack stack TBD. Current AI work uses public/synthetic/Gazebo/replay/inert data plus laptop tooling.
-- Son doğrulama: 2026-11-04 `validate_ground_dataset.py` ve `validate_repository.py` tam geçti: 22 senaryo, 225.726 okuma, 98 hedef, %100 ayrık split'ler, SHA-256 bütünlüğü ve güvenlik sınırları geçerli.
+- Son doğrulama: 2026-11-07 `eval_ground_anomaly_baseline.py --split all` ile EXP_GROUND_001 tamamlandı; `validate_repository.py` ve `validate_person_history.py` tam geçti.
 
 Not: 2026-10-16 sonrası aktif AI/Perception owners İlker + Baran'dır. 2026-10-14 geçici rol kaydı superseded edilmiştir.
 Not: A future camera/Jetson requirement does not mean Oğuzhan selected, ordered or received that hardware.

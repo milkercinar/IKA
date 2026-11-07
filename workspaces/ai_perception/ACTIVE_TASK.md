@@ -25,15 +25,15 @@ Status: ACTIVE
 
 Status: ACTIVE
 
-- Son güncelleme: 2026-11-04
+- Son güncelleme: 2026-11-07
 - Görev sahibi: Baran Azabağaoğlu
 - Çalışan AI/kişi: ekip, Baran'ın talebi ve onayıyla
-- Görev kimliği: AI-GROUND-001 (MVP B1)
-- Branch: `feature/ai-ground-anomaly-dataset`
-- Amaç: `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, validatör ve seed'li offline fixture üreteci ve metrik çerçevesi.
-- Ortak bileşen: Yok (bu görev yalnız zemin anomalisi veri kümesi ve doğrulama araçlarını kapsar).
-- Planlanan dosyalar: `ai/datasets/ground_anomaly_dataset_v0.1/*`, `ai/datasets/tools/build_ground_anomaly_dataset.py`, `ai/datasets/tools/validate_ground_dataset.py`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,HANDOFF}.md`, `people/baran_azabagaoglu/AI_WORKLOG.md`.
-- Mevcut kontrol noktası: B1 tamamlandı; İlker'in PR #11 review düzeltmeleri (`3af2988`) incelendi, test edildi, `feature/ai-ground-anomaly-dataset` dalına merge edilip GitHub'a pushlandı. PR #11 `develop` merge'e hazır.
-- Son doğrulama: `validate_ground_dataset.py` (22 senaryo, 225.726 okuma, 98 hedef) ve `validate_repository.py` tam geçti.
-- Sonraki adım: PR #11'in `develop`a merge edilmesi; ardından B2/B3 filtreleme ve kümeleme baseline'ı (`EXP_GROUND_001`).
-- Çakışma kontrolü: Diğer aktif görevlerle çakışan dosya bulunmamaktadır.
+- Görev kimliği: AI-GROUND-002 (MVP B3)
+- Branch: `feature/ai-ground-anomaly-baseline`
+- Amaç: Deterministik zemin anomalisi filtreleme ve uzamsal-zamansal kümeleme baseline algoritması ve değerlendirme çerçevesi (`EXP_GROUND_001`).
+- Ortak bileşen: Yok (bu görev yalnız Hat B zemin anomalisi filtreleme/kümeleme algoritması ve deney çıktısını kapsar).
+- Planlanan dosyalar: `ai/eval/ground_clustering.py`, `ai/eval/eval_ground_anomaly_baseline.py`, `ai/experiments/EXP_GROUND_001/*`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `people/baran_azabagaoglu/AI_WORKLOG.md`.
+- Mevcut kontrol noktası: Algoritma geliştirme ve EXP_GROUND_001 benchmark'ı başlatıldı.
+- Son doğrulama: PR #11 develop merge sonrası temiz başlangıç; repository ve schema doğrulayıcıları passed.
+- Sonraki adım: Filtreleme ve kümeleme modülü kodlaması, val ve test splitleri üzerinde benchmark değerlendirmesi, metriklerin ve deney raporunun üretilmesi.
+- Çakışma kontrolü: Hat I (`feature/ai-i5-dataset-v0.2`) ile bağımsız; dosya çakışması yok.
