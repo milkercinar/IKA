@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 — AI-LEARN-001 (ek 2) — "Algılama neden var" ve hocaya sunum hazırlığı
+
+- Kayıt durumu: COMPLETED (aynı PR #22)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "İKA neden insanı takip edecek" diye sordu; açıklamanın rehbere eklenmesini ve haftaya hocaya yapılacak sunum için AI tarafında ne anlatması gerektiğinin yazılmasını istedi.
+- Kişinin bu görevdeki rolü: owner (sunum yapacak)
+- İstek ve kapsam: Rehbere kavramsal açıklama + sunum rehberi; sunum görselleri. Yeni ölçüm yok; tüm sayılar mevcut EXP kayıtlarından.
+- Başlangıç durumu: `feature/ai-learning-guide` (`2c73b39`, PR #22).
+- Ayrıntılı yapılanlar: (1) Rehber 1. bölüm: görsel algılamanın amacı (durumsal farkındalık, `SYSTEM_ARCHITECTURE.md`), sınıf rolleri, rover'ın algılamaya göre hareket etmediği, renklendirmenin amacı, testlerin neyi kontrol ettiği. (2) Yeni 13. bölüm: ana mesaj, 9 slaytlık akış ve söylenecekler, canlı demo ve yedek video planı, görsel listesi, olası soru-cevaplar, kaçınılacak iddialar; bölüm numaraları ve içindekiler güncellendi. (3) `sunum_gorselleri/`: eski ve yeni model aynı Gazebo karesi (EXP_AI_009 canlı örnekleri), `dataset_v0.2` model önizlemesi, renkli bulut görünümü (EXP_FUSION_001), EXP_AI_008 sonuç grafiği (`exp_ai_003` ortamındaki matplotlib 3.10.9 ile).
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`, `people/mustafa_ilker_cinar/sunum_gorselleri/{1_eski_vs_yeni_model_gazebo.jpg,2_dataset_v02_gazebo_modelleri.jpg,3_renkli_lidar_bulutu.jpg,4_sonuc_grafigi.png}`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: Sunumdaki sayılar EXP_AI_001/002/003/007/008/009 ve EXP_FUSION_001 kayıtlarıyla karşılaştırıldı; görseller açılıp kontrol edildi; `validate_repository.py`, `validate_person_history.py` geçti.
+- Çalıştırılmayanlar: Sunum süresi bilinmiyor (akış 8–10 dk varsayımıyla); ekran kaydı alınmadı; demo başka bilgisayarda denenmedi.
+- Git teslimi: `feature/ai-learning-guide` (PR #22). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: None.
+- Açık riskler ve TBD: Canlı demo laptop ve NVIDIA'ya bağlı; yedek video önerildi.
+- Sonraki adım: İlker sunumdan önce demoyu dener ve kayıt alır; PR #21 ve #22 merge.
+
 ## 2026-11-07 — AI-LEARN-001 (ek) — Demo script'ine `start zeroshot` ve `drive`
 
 - Kayıt durumu: COMPLETED (aynı PR #22)

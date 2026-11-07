@@ -6,7 +6,7 @@ Okuma önerisi: Önce 1–3. bölümleri bir kez baştan sona oku (büyük resim
 
 Bu belge bir öğretim belgesidir; teknik "doğruluk kaynağı" değildir. Bir bilgi burada başka, kanonik dosyada başka yazıyorsa kanonik dosya geçerlidir. Kanonik dosyalar: `PROJECT_STATUS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, `compatibility/*.yaml`, deney kayıtları `ai/experiments/*`.
 
-Son güncelleme: 2026-11-07 (I6 tamamlandığı gün).
+Son güncelleme: 2026-11-07 (I6 tamamlandığı gün; 1. bölüme "algılama neden var" ve 13. bölüm olarak hocaya sunum hazırlığı eklendi).
 
 ---
 
@@ -24,8 +24,9 @@ Son güncelleme: 2026-11-07 (I6 tamamlandığı gün).
 10. [Çalışma kuralları: neden böyle çalışıyoruz?](#10-çalışma-kuralları)
 11. [Takvim: neredeyiz, ne yapacağız?](#11-takvim-neredeyiz-ne-yapacağız)
 12. [Açık işler, riskler, bekleyen cevaplar](#12-açık-işler-riskler-bekleyen-cevaplar)
-13. [Öğrenme yol haritası](#13-öğrenme-yol-haritası)
-14. [Sözlük](#14-sözlük)
+13. [Hocaya sunum: AI tarafı (ne anlatmalısın?)](#13-hocaya-sunum-ai-tarafı)
+14. [Öğrenme yol haritası](#14-öğrenme-yol-haritası)
+15. [Sözlük](#15-sözlük)
 
 ---
 
@@ -50,6 +51,36 @@ Projede mayına duyarlı tarama (*mine-aware survey*) var. Ama bu bir mayın tem
 - `degraded_scan`: ölçüm güvenilmez; sensör, konum ya da zaman sorunu var.
 
 "Temiz/güvenli" kararını yalnızca yetkili dış kurumlar verebilir. Biz kodda, raporda ve konuşmada da bu dili koruyoruz (`docs/00_overview/MINE_AWARE_AREA_SURVEY.md`). Gerçek patlayıcı veya mayınla test **yasak**. Testler sentetik (yapay) ve zararsız hedeflerle yapılır. Bu yüzden görsel sınıflarımızdaki "işaret nesnesi" sıradan bir **sırt çantası** (`backpack`).
+
+### Görsel algılama (senin işin) neden var? Rover bununla ne yapmaz?
+
+Sık karıştırılan bir nokta: **İKA insanı takip etmez**; rover bir insanın peşinden gitmez. Mimari belgesi İKA'yı tehlikeli alan keşfi, 3B haritalama, mayına duyarlı tarama ve **"AI destekli durumsal farkındalık"** (*AI-assisted situational awareness*) aracı olarak tanımlar (`docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`). Görsel algılama bu son kısımdır.
+
+**Senaryo:**
+- Rover, operatörden uzakta bir alanı tek başına tarıyor.
+- Operatör TURAN Ground'un başında; rover'ın önünü gözüyle göremiyor.
+- Ön kamera "5 m önde bir **insan** var", "ileride bir **araç** var" ya da "zeminde bir **işaret nesnesi** var" diye tespit ediyor.
+- Bu bilgi `/perception/detections` → Gateway → yer istasyonu yoluyla **operatörün ekranına** gider.
+- Operatör kararını **kendisi** verir. Tespit, operatörün uzaktaki gözü gibidir.
+
+| Sınıf | Rolü (`classes.yaml`) | Neden |
+| --- | --- | --- |
+| `person` | durumsal farkındalık | Tehlikeli alanda insan olması operatörün mutlaka bilmesi gereken bilgi |
+| `car`, `truck` | durumsal farkındalık | Alanda araç varsa operatör bilmeli |
+| `backpack` | **zararsız işaret nesnesi** | Gerçek mayın ya da patlayıcıyla test yasak. Sıradan bir nesneyi "ilgi çeken nesne" yerine kullanıp sistemin belirli bir nesneyi bulup gösterebildiğini kanıtlıyoruz. |
+
+**Rover bir insan görünce ne yapar? Hiçbir şey; bu bilinçli bir tasarım.**
+- **AI motoru sürmez.** Hareket yalnızca Nav2 → Collision Monitor → `/cmd_vel` güvenlik zincirinden geçer. Bizim node'larımız yalnızca **bilgi yayınlar**.
+- **Çarpışmamak LiDAR'ın işi**, kameranın değil. Kamera tespiti hata yapabilir: sim testte insanların eski modelle (eşik 0.5) %22'si, yeni modelle (eşik 0.40) %14'ü kaçırılıyor (EXP_AI_007, EXP_AI_009). Güvenlik buna emanet edilmez.
+- "İnsan görünce yavaşla/dur" gibi bir davranış bugün sözleşmede yok. Eklenirse Oğuzhan'ın güvenlik zinciri ve resmi bir karar (ADR) gerekir.
+
+**Renklendirme (I6) neden var?** LiDAR haritası yalnızca şekillerden oluşur; gri noktalarda neyin ağaç, neyin kaya olduğu zor anlaşılır. Kameradan renk verince operatörün tanıyabileceği bir 3B görüntü olur. TURAN Ground'daki **renkli 3B harita** ekranı bunun içindir ve bu çıktı okul kabulünde "core", yani zorunlu.
+
+**Testlerimiz neyi kontrol ediyor?** Hepsi, operatöre giden bilginin **doğru ve güncel** olup olmadığını:
+- kutu doğru nesnede mi;
+- nesne yer değiştirince kutu da gidiyor mu (eski bilgi yanıltır);
+- işaret nesnesi gerçekten bulunuyor mu;
+- renkler doğru yerde mi.
 
 ### İki doğrulama hattı
 
@@ -648,7 +679,8 @@ IKA/
 │   ├── PROFILE.md                        # senin profilin
 │   ├── MVP_PLAN.md                       # senin planın (I0–I9, C2)
 │   ├── AI_WORKLOG.md                     # her oturumun ayrıntılı kaydı
-│   └── OGRENME_REHBERI.md                # bu dosya
+│   ├── OGRENME_REHBERI.md                # bu dosya
+│   └── sunum_gorselleri/                 # hocaya sunum için görseller (13. bölüm)
 ├── workspaces/ai_perception/             # ACTIVE_TASK, STATUS, WORKLOG, HANDOFF (ekip kayıtları)
 ├── ai/
 │   ├── datasets/dataset_v0.1, dataset_v0.2   # dataset tanımları (görüntüler ~/ika_data'da)
@@ -737,7 +769,136 @@ Riskler:
 
 ---
 
-## 13. Öğrenme yol haritası
+## 13. Hocaya sunum: AI tarafı
+
+Bu bölüm, AI/Algılama kısmını hocaya anlatman için hazırlandı. Süreyi bilmiyoruz. Aşağıdaki akış **8–10 dakikalık** bir AI bölümü için. Daha kısa olacaksa ⭐ işaretli slaytları anlat, gerisini yedek tut.
+
+### 13.1 Ana mesaj (tek cümle)
+
+> "Rover'ın ön kamerasıyla insan, araç ve işaret nesnesini tespit eden ve LiDAR haritasını kamerayla renklendiren algılama sistemini kurduk. Her adımı ölçtük, simülasyonda canlı çalıştırdık ve sınırlarını açıkça kaydettik."
+
+Hocanın aklında üç şey kalsın:
+1. **Ne yapıyor:** operatöre "ne var" bilgisi ve renkli 3B harita.
+2. **Nasıl doğruladık:** her iddia bir deney kaydıyla (`EXP_*`).
+3. **Dürüst sınır:** sonuçlar simülasyon ve laptop üzerinde; gerçek kamera ve Jetson henüz yok.
+
+### 13.2 Slayt planı ve ne söyleyeceğin
+
+**⭐ Slayt 1 — Görevimiz ve yerimiz (1 dk)**
+- Göster: 3.2'deki veri akışı şeması (senin kutuların vurgulu).
+- Söyle: "AI/Algılama ekibinde iki hat var: ben görsel hattı, Baran zemin anomalisi hattını yürütüyor. Benim çıktılarım iki ROS topic'i: `/perception/detections` ve `/perception/lidar/colorized_points`. İkisi de Gateway üzerinden yer istasyonuna gidiyor."
+- Vurgula: "Algılama motoru sürmez; operatöre bilgi verir. Güvenli sürüş LiDAR ve Nav2 zincirinin işidir."
+
+**⭐ Slayt 2 — Neden bu sınıflar? (1 dk)**
+- Göster: 1. bölümdeki sınıf tablosu.
+- Söyle: "İnsan ve araç durumsal farkındalık için. Sırt çantası zararsız işaret nesnesi; gerçek mayınla test yasak olduğu için onu kullanıyoruz. Mayın veya patlayıcı sınıfı bilinçli olarak yok."
+
+**Slayt 3 — Veri (1 dk)**
+- `dataset_v0.1`: COCO 2017'den 4 sınıf; 8000 train, 1000 val, 1994 test; yalnızca lisansı uygun görüntüler; sabit sürüm ve checksum.
+- `dataset_v0.2`: **Gazebo'da rover kamerasının bakış açısından ürettiğimiz** 1500 görüntü (1000/200/300). Kutuları Gazebo verdi, elle etiket yok. Test seti **eğitimde hiç görülmemiş** 3B modellerden oluşuyor.
+- Göster: `sunum_gorselleri/2_dataset_v02_gazebo_modelleri.jpg`.
+- Söyle: "Simülasyonu yalnızca test ortamı olarak değil, veri üretmek için de kullandık."
+
+**Slayt 4 — Model seçimi (1 dk)**
+- Üç model aynı test setinde karşılaştırıldı (AP, yüksek = iyi):
+  - Faster R-CNN: 0.273
+  - YOLOX-S: 0.363
+  - **RF-DETR-Nano: 0.404** (seçildi)
+- Söyle: "RF-DETR-N hem en doğrusu hem de Apache-2.0 lisanslı. AGPL lisanslı seçeneklerden bilinçli olarak kaçındık."
+- Dürüst not: "İlk fine-tune denemesi (EXP_AI_003) modeli kötüleştirdi (0.391). Bunu negatif sonuç olarak kaydettik."
+
+**⭐ Slayt 5 — Sorunu bulduk ve çözdük (2 dk; sunumun en güçlü kısmı)**
+- Sorun: Hazır model simülasyonda sırt çantasını neredeyse hiç bulamıyordu (recall %18; EXP_AI_007).
+- Çözüm: Kendi Gazebo verimizle ve bir fotoğraf alt kümesiyle fine-tune (EXP_AI_008).
+- Göster: `sunum_gorselleri/4_sonuc_grafigi.png`.
+
+| | Eski | Yeni |
+| --- | --- | --- |
+| Sim test genel AP | 0.61 | **0.68** |
+| Sim test sırt çantası AP | 0.39 | **0.71** |
+| Sırt çantası bulma (recall, eşik 0.5) | %18 | **%90** |
+| Fotoğraf test AP (unutma kontrolü) | 0.40 | 0.39 (izin verilen düşüş ≤ 0.02) |
+
+- Söyle: "Kabul kriterlerini **eğitimden önce** yazıp GitHub'a gönderdik (commit `a9bc0b8`). Sonuçlara bakıp kriter uydurmadık; üç kriter de geçti."
+- Dürüst bedel: "Simde araçları birbirine biraz daha çok karıştırıyor (kamyon precision 0.97'den 0.67'ye düştü)."
+
+**⭐ Slayt 6 — Robotta çalışır hale getirmek (1 dk)**
+- PyTorch → **ONNX**: doğruluk birebir aynı (0.6803 ve 0.6808; güvenli tespitlerin hepsi eşleşti). ONNX, Jetson'da hızlı çalıştırmanın yolu.
+- **Model kartı:** Model değiştirmek kod değil tek bir YAML dosyası değiştirmek; eski modele tek komutla dönülebiliyor.
+- **"En yeni kare" politikası:** Kamera modelden hızlı; eski kareleri işlemek yerine en yenisini işliyoruz. Görüntü gecikmesi 410 ms'den 137 ms'ye indi.
+- Göster: `sunum_gorselleri/1_eski_vs_yeni_model_gazebo.jpg` (aynı sahne: eski model çantayı görmüyor, yeni model görüyor).
+
+**⭐ Slayt 7 — Renkli 3B bulut (1,5 dk)**
+- Göster: `sunum_gorselleri/3_renkli_lidar_bulutu.jpg`.
+- Söyle: "Her LiDAR noktasını kameraya izdüşürüp o pikselin rengini veriyoruz. Önde bir nesne varsa arkadaki noktalar onun rengini almıyor. Kare çok eskiyse ya da kalibrasyon yoksa o taramayı hiç yayınlamıyoruz, yani yanlış renk vermektense renk vermiyoruz."
+- Ölçüm (EXP_FUSION_001): kırmızı test kutusunun noktalarının %99,3'ü doğru renklendi.
+- Önemli çıkarım: "Kalibrasyona 1° ya da 5 cm hata eklediğimizde doğruluk %97'ye, 2° ya da 10 cm'de %94,5'e düşüyor. Bu, mekanik ekip için bir gereksinim: LiDAR ve kamera aynı rijit direkte olmalı ve kalibrasyon 1°/5 cm'nin altında tutulmalı."
+
+**Slayt 8 — Mühendislik disiplini (30 sn)**
+- Her iş ayrı branch'te ve PR ile; otomatik kontroller (CI); testler (`colcon test`, 29 test).
+- Her iddia bir deney kaydına bağlı: `ai/experiments/EXP_AI_001…009`, `EXP_FUSION_001`.
+- Topic adları ve QoS ekip sözleşmesinden okunuyor, koda yazılmıyor. Fake, Gazebo ve gerçek araç aynı arayüzü kullanıyor.
+
+**⭐ Slayt 9 — Sınırlar ve sıradakiler (1 dk)**
+- Sınırlar (hoca bunları sormadan söyle, güven kazandırır):
+  - Sonuçlar simülasyon ve internet fotoğrafları üzerinde; **gerçek kamera henüz yok**.
+  - Ölçümler laptopta (CPU); **Jetson henüz doğrulanmadı** (I7 kapılı).
+  - v0.2'de az sayıda 3B model var; tek eğitim tohumu (seed).
+- Sıradakiler (takvime göre):
+  - W05: renkli bulut ile tespitlerin tutarlılığı; nesnenin 3B konumu ve mesafesi ("5 m önde insan").
+  - W07–W08: yer istasyonunda gösterim (Zeynep ve Oğuzhan ile).
+  - Ocak: Jetson + TensorRT hız ölçümü, gerçek kamera–LiDAR kalibrasyonu, gerçek görüntü verisi (KVKK ve onay süreciyle).
+- Takvim: AI görsel hattı `deadlines.pdf`'e göre yaklaşık iki hafta önde (W04 hedefi W02'de bitti).
+
+### 13.3 Canlı demo (isteğe bağlı, 1–2 dk)
+
+En etkileyici kısım olabilir ama canlı demo risklidir. Önerim şöyle:
+1. **Sunumdan bir gün önce** aynı bilgisayarda `bash ai/tools/demo_perception.sh start` ile dene.
+2. Aynı gün **ekran kaydı** al; yedek video olsun. Ubuntu'da `Print Screen` tuşu ekran görüntüsü aracını açar; oradan video kaydı seçilebilir. Ya da OBS gibi bir program kullan.
+3. Sunumda sırası:
+   - "IKA detections" penceresini göster (insan + çanta kutuları);
+   - Gazebo'da insanı `T` aracıyla sürükle, kutunun takip ettiğini göster;
+   - RViz'de renkli noktaları göster;
+   - rover'ı `bash ai/tools/demo_perception.sh drive` ile döndür.
+4. Bir şey ters giderse hemen yedek videoya ya da `sunum_gorselleri/1_eski_vs_yeni_model_gazebo.jpg`'ye geç.
+
+Demo bilgisayarı: Gazebo NVIDIA ekran kartı istiyor. Senin laptopunda çalışıyor; başka bilgisayarda denenmedi.
+
+### 13.4 Sunum görselleri
+
+`people/mustafa_ilker_cinar/sunum_gorselleri/` klasöründe:
+
+| Dosya | Ne gösteriyor | Slayt |
+| --- | --- | --- |
+| `1_eski_vs_yeni_model_gazebo.jpg` | Aynı Gazebo sahnesi: eski model çantayı görmüyor, yeni model görüyor | 5 veya 6 |
+| `2_dataset_v02_gazebo_modelleri.jpg` | `dataset_v0.2`'deki 3B modeller ve Gazebo kutuları | 3 |
+| `3_renkli_lidar_bulutu.jpg` | Gri tam tarama ve kameradan renk almış noktalar (kırmızı test kutusu) | 7 |
+| `4_sonuc_grafigi.png` | Eski ve yeni model doğruluğu; sırt çantası bulma %18 → %90 | 5 |
+
+### 13.5 Hocanın sorabileceği sorular ve cevapları
+
+| Soru | Cevap |
+| --- | --- |
+| Rover insanı görünce ne yapıyor? | Hiçbir şey, bilinçli olarak. Bilgiyi operatöre gönderiyor. AI motoru sürmez; çarpışma önleme LiDAR + Nav2 + Collision Monitor zincirinin işi. |
+| Neden mayın sınıfı yok? | Gerçek mayın ve patlayıcıyla test yasak. Mayına duyarlı tarama Baran'ın zemin dedektörü hattında; o da yalnızca "şüpheli bölge" der, "güvenli" demez. Görsel tarafta zararsız işaret nesnesi (sırt çantası) kullanıyoruz. |
+| Simülasyonda iyi, gerçekte de iyi olacak mı? | Bilmiyoruz; bunu açıkça kaydettik (sim-to-real). Gerçek kamera geldiğinde ekip çekimleriyle ölçeceğiz. |
+| Neden YOLO kullanmadınız? | Ultralytics YOLO sürümleri AGPL lisanslı. Lisans riskinden kaçındık; YOLOX-S'i (Apache) denedik, RF-DETR-N daha iyi çıktı (0.404 ve 0.363). |
+| Fine-tune neden ilk seferde kötüleşti, ikincide iyileşti? | İlk seferde model aynı tür internet fotoğraflarını ön-eğitimde zaten görmüştü; ek eğitim ezberletti (overfitting). İkincide modelin hiç görmediği bir alanı, yani rover kamerasından simülasyon görüntülerini verdik. |
+| Eşik değeri (0.40/0.5) nasıl seçildi? | Test setine bakılmadan, val setinde precision–recall dengesine (F1) göre. Yeni modelde skorlar daha düşük çıktığı için 0.40. |
+| Hız yeterli mi? | Laptop CPU'sunda tespit yaklaşık 125–130 ms (Gazebo ile aynı işlemcide), yani saniyede yaklaşık 7–8 kare. Hedef Jetson'da TensorRT ile hızlandırmak; henüz ölçülmedi. Gecikmeyi "en yeni kare" politikasıyla sınırladık. |
+| Renklendirmede kalibrasyonu nasıl yapacaksınız? | Simde dönüşümler modelden geliyor, yani kalibrasyon sayılmaz. Gerçekte kamera iç kalibrasyonu ve LiDAR–kamera dış kalibrasyonu gerekecek; yöntemi ve hedefi TBD. Ölçümümüz hedefin 1°/5 cm'nin altında olması gerektiğini gösteriyor. |
+| Bu sonuçlara neden güvenelim? | Her sonuç bir deney kaydında: commit, komut, girdi dosyalarının sha256'sı. Önemli deneylerde kriterler önceden yazıldı. Negatif sonuçlar da kayıtlı. |
+| Takımda senin payın ne? | Görsel hat: dataset'ler, model seçimi ve eğitimi, ROS algılama ve renklendirme node'ları, simülasyon testleri. Baran'ın zemin dataset'ini de inceleyip düzeltmelerle katkı verdim. |
+
+### 13.6 Sunumda kaçınman gerekenler
+
+- "Rover mayın buluyor" ya da "alan güvenli" demek. Doğrusu: "şüpheli bölge işaretliyor; belirti yok ≠ güvenli".
+- "Jetson'da çalışıyor" demek. Doğrusu: "Jetson hedef; laptopta ölçtük, Jetson doğrulanınca ölçeceğiz".
+- "Gerçek dünyada %90 buluyor" demek. Doğrusu: "simülasyon test setinde %90".
+- Gazebo dünyasını, robot modelini ve sensörleri kendi işin gibi anlatmak. Doğrusu: "Oğuzhan'ın simülasyonunu test ortamı ve veri kaynağı olarak kullandık".
+- Sayı uydurmak. Bilmediğin bir soruya "bunu ölçmedik, kayda TBD olarak yazdık" demek tamamen kabul edilebilir.
+
+## 14. Öğrenme yol haritası
 
 Sırayla, her birine 1–3 saat ayırarak:
 
@@ -754,7 +915,7 @@ Her yeni oturumda Mustafa İlker Çınar'a "kaldığımız yerden devam" demeden
 
 ---
 
-## 14. Sözlük
+## 15. Sözlük
 
 | Terim | Anlamı |
 | --- | --- |
