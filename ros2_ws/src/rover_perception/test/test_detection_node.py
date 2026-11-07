@@ -1,7 +1,8 @@
-"""In-process ROS 2 test of detection_node.py with the real ONNX model and a dataset image.
+"""In-process ROS 2 test of detection_node.py with the real ONNX models and a dataset image.
 
-The ONNX file and images are not in Git. The test is skipped (with the reason) when
-$IKA_RFDETR_ONNX / $IKA_DATA_ROOT do not provide them, so CI without data still builds.
+Runs once per deployed model card (ai/models). The ONNX files and images are not in Git; a
+case is skipped (with the reason) when $IKA_DATA_ROOT does not provide them, so CI without
+data still builds.
 """
 
 import json
@@ -14,15 +15,14 @@ import cv2
 import pytest
 
 DATA_ROOT = Path(os.environ.get("IKA_DATA_ROOT", os.path.expanduser("~/ika_data")))
-MODEL = Path(os.environ.get("IKA_RFDETR_ONNX", DATA_ROOT / "experiments" / "EXP_AI_004" / "onnx" / "rfdetr-nano.onnx"))
 DATASET = DATA_ROOT / "datasets" / "dataset_v0.1"
 REPO = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # source rover_perception module
-
-pytestmark = pytest.mark.skipif(
-    not MODEL.is_file() or not (DATASET / "annotated" / "test.json").is_file(),
-    reason="needs the EXP_AI_004 ONNX model and dataset_v0.1 under IKA_DATA_ROOT (kept outside Git)",
-)
+CARDS = REPO / "ai" / "models"
+CASES = [
+    ("rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2.yaml", DATA_ROOT / "experiments" / "EXP_AI_009" / "onnx" / "rfdetr-nano.onnx"),
+    ("rfdetr-nano-coco-zeroshot-onnx-fp32-v0.1.yaml", DATA_ROOT / "experiments" / "EXP_AI_004" / "onnx" / "rfdetr-nano.onnx"),
+]
 
 
 def pick_person_image():
@@ -33,7 +33,10 @@ def pick_person_image():
     return cv2.imread(str(DATASET / "raw" / "images" / image["file_name"]), cv2.IMREAD_COLOR)
 
 
-def test_detections_contract_and_version_parameters():
+@pytest.mark.parametrize("card_name,model", CASES)
+def test_detections_contract_and_version_parameters(card_name, model):
+    if not model.is_file() or not (DATASET / "annotated" / "test.json").is_file():
+        pytest.skip(f"needs {model} and dataset_v0.1 under IKA_DATA_ROOT (kept outside Git)")
     import rclpy
     from cv_bridge import CvBridge
     from rclpy.executors import SingleThreadedExecutor
@@ -44,6 +47,8 @@ def test_detections_contract_and_version_parameters():
     import yaml
     import importlib.util
 
+    from rover_perception.model_card import load_card
+    card = load_card(CARDS / card_name)
     spec = importlib.util.spec_from_file_location("detection_node", Path(__file__).resolve().parents[1] / "scripts" / "detection_node.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -52,11 +57,10 @@ def test_detections_contract_and_version_parameters():
     rclpy.init()
     try:
         node = module.DetectionNode(parameter_overrides=[
-            rclpy.parameter.Parameter("model_path", value=str(MODEL)),
+            rclpy.parameter.Parameter("model_path", value=str(model)),
+            rclpy.parameter.Parameter("model_card_file", value=str(CARDS / card_name)),
             rclpy.parameter.Parameter("topic_contract_file", value=str(REPO / "compatibility" / "topic_contract.yaml")),
             rclpy.parameter.Parameter("qos_profiles_file", value=str(REPO / "compatibility" / "qos_profiles.yaml")),
-            rclpy.parameter.Parameter("classes_file", value=str(REPO / "ai" / "datasets" / "dataset_v0.1" / "metadata" / "classes.yaml")),
-            rclpy.parameter.Parameter("dataset_version_label", value="dataset_v0.1"),
         ])
         probe = Node("detections_probe")
         received = []
@@ -82,7 +86,7 @@ def test_detections_contract_and_version_parameters():
         allowed = {"person", "car", "truck", "backpack"}
         for det in out.detections:
             assert det.results[0].hypothesis.class_id in allowed
-            assert 0.5 <= det.results[0].hypothesis.score <= 1.0
+            assert card["score_threshold"] <= det.results[0].hypothesis.score <= 1.0
             assert det.bbox.size_x > 0 and det.bbox.size_y > 0
         assert "person" in {d.results[0].hypothesis.class_id for d in out.detections}
 
@@ -92,15 +96,16 @@ def test_detections_contract_and_version_parameters():
         subscriptions = node.get_subscriptions_info_by_topic(contract["camera_front_image"]["name"])
         assert any(s.qos_profile.reliability == ReliabilityPolicy.BEST_EFFORT for s in subscriptions)  # sensor_stream
 
-        assert node.get_parameter("dataset_version").value == "dataset_v0.1"
-        assert node.get_parameter("model_sha256").value == node.detector.model_sha256
-        assert node.get_parameter("model_version").value
+        assert node.get_parameter("dataset_version").value == card["dataset_version"]
+        assert node.get_parameter("model_sha256").value == node.detector.model_sha256 == card["onnx_sha256"]
+        assert node.get_parameter("model_version").value == card["model_version"]
+        assert node.score_threshold == card["score_threshold"]
         from rclpy.exceptions import ParameterImmutableException
         try:
             result = node.set_parameters([rclpy.parameter.Parameter("dataset_version", value="tampered")])[0]
             assert not result.successful
         except ParameterImmutableException:
             pass
-        assert node.get_parameter("dataset_version").value == "dataset_v0.1"
+        assert node.get_parameter("dataset_version").value == card["dataset_version"]
     finally:
         rclpy.shutdown()

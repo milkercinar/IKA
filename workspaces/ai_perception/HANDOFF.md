@@ -9,7 +9,7 @@
 - Beklenen alıcı: Oğuzhan Elmas (`rover_gateway`, MVP R9/R11)
 - Görev sahibi: Mustafa İlker Çınar (node tarafı), Oğuzhan Elmas (Gateway tarafı)
 - İstenen eylem veya karar: `interfaces/schemas/perception_detections.schema.json` 1.0.0 `source.model_version` ve `source.dataset_version` istiyor, ama ROS `vision_msgs/Detection2DArray` bu alanları taşımıyor ve contract bu bilginin Gateway'e yolunu tanımlamıyor. Yeni topic/custom mesaj icat etmeden önerilen yol (node tarafı uygulandı): `/perception_detector` düğümünde salt-okunur ROS parametreleri `model_version`, `dataset_version`, `model_sha256`. Gateway bunları başlangıçta (ve node yeniden başlarsa) parametre servisiyle okur; alternatif olarak Gateway kendi config'inden alabilir. Karar ve ADR gerekip gerekmediği Oğuzhan'da.
-- İlgili model/dataset/config/interface: `ros2_ws/src/rover_perception/scripts/detection_node.py`, `config/detection_node.yaml`; şu anki değerler `rfdetr-nano-coco-zeroshot-onnx-fp32-v0.1` / `dataset_v0.1`.
+- İlgili model/dataset/config/interface: `ros2_ws/src/rover_perception/scripts/detection_node.py`; değerler 2026-11-07'den (I9) beri model kartından (`ai/models/*.yaml`). Varsayılan şu an `rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2` / `dataset_v0.2+dataset_v0.1`; geri dönüş `model:=zeroshot` -> `rfdetr-nano-coco-zeroshot-onnx-fp32-v0.1` / `dataset_v0.1`. Gateway değerleri sabit kodlamamalı, parametreden okumalı.
 - Mevcut doğrulama: `ros2 param get /perception_detector model_version|dataset_version|model_sha256` doğru değerleri veriyor; parametreler salt-okunur (test).
 - Kabul ölçütü: Gateway MQTT `perception/detections` payload'ında `source.model_version`/`dataset_version` dolu ve schema-valid; yol kayda geçmiş.
 - Sonraki adım: Oğuzhan yolu onaylar veya alternatif önerir.

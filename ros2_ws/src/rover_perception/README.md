@@ -13,15 +13,15 @@ Implement only against the canonical Interface v1 and Architecture Freeze v0.1. 
 | in | `/sensors/camera/front/image_raw` | `sensor_msgs/msg/Image` | `sensor_stream` | `camera_front_optical_frame` |
 | out | `/perception/detections` | `vision_msgs/msg/Detection2DArray` | `state_reliable` | copied from the image header |
 
-- Topic names, frame and QoS are read at start-up from the installed contract copies (`share/rover_perception/contract/`, installed from `compatibility/`); the dataset class map from `ai/datasets/dataset_v0.1/metadata/classes.yaml`. Nothing is copied into the code.
-- Model: RF-DETR-Nano COCO, ONNX FP32 via onnxruntime (CPU provider in the laptop image). Pre/post-processing lives in `rover_perception/rfdetr_onnx.py`, shared with `ai/eval/eval_rfdetr_onnx.py`; equivalence with PyTorch is recorded in `ai/experiments/EXP_AI_004`.
-- The ONNX file is not in Git. `model_path` defaults to `$IKA_DATA_ROOT/experiments/EXP_AI_004/onnx/rfdetr-nano.onnx`; start-up fails if its sha256 differs from `expected_model_sha256` in `config/detection_node.yaml`.
+- Topic names, frame and QoS are read at start-up from the installed contract copies (`share/rover_perception/contract/`, installed from `compatibility/`); the logit → class map from the model card. Nothing is copied into the code.
+- Model: RF-DETR-Nano, ONNX FP32 via onnxruntime (CPU provider in the laptop image), chosen by a **model card** (`ai/models/*.yaml`, installed to `share/rover_perception/models`). The card holds the ONNX sha256, the `model_version` / `dataset_version` labels, the ONNX logit index → `class_id` map and the measured `score_threshold`. Default `model:=finetuned` is the EXP_AI_008 fine-tune (EXP_AI_009: threshold 0.40); `model:=zeroshot` is the EXP_AI_004 COCO model (threshold 0.5) for rollback. Pre/post-processing lives in `rover_perception/rfdetr_onnx.py`, shared with `ai/eval/eval_rfdetr_onnx.py`.
+- ONNX files are not in Git. Defaults: `$IKA_DATA_ROOT/experiments/EXP_AI_009/onnx/rfdetr-nano.onnx` (finetuned) and `.../EXP_AI_004/onnx/rfdetr-nano.onnx` (zeroshot); `model_path:=` / `model_card:=` override. Start-up fails if the file's sha256 differs from the card.
 - Version metadata for the Gateway: read-only parameters `model_version`, `dataset_version`, `model_sha256` on `/perception_detector` (no new topic or custom message).
-- Only `person`, `car`, `truck`, `backpack` are published, with score ≥ `score_threshold` (0.5). On `dataset_v0.1` test this gives micro precision 0.93 / recall 0.59 ([EXP_AI_006](../../../ai/experiments/EXP_AI_006/README.md)); that is an internet-photo operating point, not a field one. The node never publishes MQTT and never commands the vehicle.
+- Only `person`, `car`, `truck`, `backpack` are published, with score ≥ `score_threshold` (from the card; a `score_threshold` parameter overrides it). Measured operating points: [EXP_AI_006](../../../ai/experiments/EXP_AI_006/README.md), [EXP_AI_007](../../../ai/experiments/EXP_AI_007/README.md), [EXP_AI_009](../../../ai/experiments/EXP_AI_009/README.md); internet-photo and simulation operating points, not field ones. The node never publishes MQTT and never commands the vehicle.
 
 ```bash
 # inside ika-dev-ai, after colcon build of rover_perception
-ros2 launch rover_perception detections.launch.py model_path:=/data/ika/experiments/EXP_AI_004/onnx/rfdetr-nano.onnx
+ros2 launch rover_perception detections.launch.py            # model:=finetuned (default) | zeroshot
 ros2 param get /perception_detector model_version
 ```
 
@@ -29,7 +29,7 @@ Stale-frame policy (MVP I5): the subscription callback keeps only the newest ima
 
 ## Tests
 
-`colcon test --packages-select rover_perception`: unit tests of the shared pre/post-processing, plus an in-process ROS test that publishes a dataset image and checks topic/type/frame/QoS, class ids and the read-only version parameters. The ROS test is skipped when the ONNX model or `dataset_v0.1` is absent under `$IKA_DATA_ROOT`.
+`colcon test --packages-select rover_perception`: unit tests of the shared pre/post-processing, the newest-frame slot and every model card, plus an in-process ROS test (once per deployed card) that publishes a dataset image and checks topic/type/frame/QoS, class ids and the read-only version parameters. A ROS test case is skipped when its ONNX model or `dataset_v0.1` is absent under `$IKA_DATA_ROOT`.
 
 ## Build note
 

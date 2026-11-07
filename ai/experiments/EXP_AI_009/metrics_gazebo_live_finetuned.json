@@ -1,0 +1,20 @@
+{
+  "duration_s": 60.0,
+  "image_msgs": 465,
+  "detection_msgs": 436,
+  "detection_rate_hz_wall": 7.27,
+  "frame_id": "camera_front_optical_frame",
+  "frames_with_detections": 436,
+  "class_counts": {
+    "person": 436,
+    "backpack": 436
+  },
+  "mean_score": {
+    "person": 0.949,
+    "backpack": 0.924
+  },
+  "image_age_ms_sim_clock": {
+    "mean": 161.1,
+    "p95": 212.0
+  }
+}

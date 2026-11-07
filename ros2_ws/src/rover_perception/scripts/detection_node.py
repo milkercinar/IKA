@@ -6,7 +6,9 @@ Publishes /perception/detections           vision_msgs/msg/Detection2DArray
 Topic names, frame and QoS come from the installed contract registries
 (compatibility/topic_contract.yaml, qos_profiles.yaml); nothing is renamed here.
 
-Model and dataset versions are exposed as read-only ROS parameters
+Model-specific data (ONNX sha256, version labels, logit -> class map, measured score
+threshold) comes from a model card (ai/models/*.yaml). Model and dataset versions are
+exposed as read-only ROS parameters
 (`model_version`, `dataset_version`, `model_sha256`) so the Gateway can attach them to
 the external detections payload without a new topic or custom message
 (handoff in workspaces/ai_perception/HANDOFF.md). The node never publishes MQTT and
@@ -34,6 +36,7 @@ from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithP
 import yaml
 
 from rover_perception.latest_frame import LatestFrameSlot
+from rover_perception.model_card import load_card
 from rover_perception.rfdetr_onnx import RfdetrOnnxDetector
 
 READ_ONLY = ParameterDescriptor(read_only=True)
@@ -57,28 +60,27 @@ class DetectionNode(Node):
         super().__init__("perception_detector", **kwargs)
         contract = load_yaml(self.declare_parameter("topic_contract_file", "").value)["topics"]
         profiles = load_yaml(self.declare_parameter("qos_profiles_file", "").value)["profiles"]
-        classes = load_yaml(self.declare_parameter("classes_file", "").value)["classes"]
+        card_file = self.declare_parameter("model_card_file", "").value
         model_path = self.declare_parameter("model_path", "").value
-        self.score_threshold = float(self.declare_parameter("score_threshold", 0.5).value)
+        if not card_file or not model_path:
+            raise ValueError("parameters model_card_file and model_path are required (ONNX file stays outside Git)")
+        card = load_card(card_file)
+        # The card's measured threshold is the default; an explicit parameter still overrides it.
+        self.score_threshold = float(self.declare_parameter("score_threshold", card["score_threshold"]).value)
         self.max_detections = int(self.declare_parameter("max_detections", 100).value)
         num_select = int(self.declare_parameter("num_select", 300).value)
-        if not model_path:
-            raise ValueError("parameter model_path is required (ONNX file stays outside Git)")
 
         self.image_spec = contract["camera_front_image"]
         self.output_spec = contract["detections"]
         self.expected_frame = self.image_spec["frame"]
-        # Model logit index (COCO category id) -> dataset class_id string; other classes are dropped.
-        self.class_map = {int(item["source"]["category_id"]): item["class_id"] for item in classes}
+        # ONNX logit index -> dataset class_id string; indices not in the card are dropped.
+        self.class_map = card["logit_index_to_class"]
 
         self.detector = RfdetrOnnxDetector(model_path, num_select=num_select)
-        expected_sha = self.declare_parameter("expected_model_sha256", "").value
-        if expected_sha and expected_sha != self.detector.model_sha256:
-            raise ValueError(f"model sha256 {self.detector.model_sha256} != expected {expected_sha}")
-        self.declare_parameter("model_version", self.declare_parameter("model_version_label", "").value
-                               or f"rfdetr-onnx-{self.detector.model_sha256[:12]}", READ_ONLY)
-        self.declare_parameter("dataset_version", self.declare_parameter("dataset_version_label", "").value,
-                               READ_ONLY)
+        if self.detector.model_sha256 != card["onnx_sha256"]:
+            raise ValueError(f"model sha256 {self.detector.model_sha256} != card {card['onnx_sha256']} ({card_file})")
+        self.declare_parameter("model_version", card["model_version"], READ_ONLY)
+        self.declare_parameter("dataset_version", card["dataset_version"], READ_ONLY)
         self.declare_parameter("model_sha256", self.detector.model_sha256, READ_ONLY)
 
         self.bridge = CvBridge()
