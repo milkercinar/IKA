@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 — AI-LEARN-001 (ek 3) — Rehberde "Senin rolün ve kararların", eksik görevler ve PR #11 açık işi
+
+- Kayıt durumu: COMPLETED (aynı PR #22)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker şimdiye kadar yapılanların ve kendisinin ne yaptığının rehberde olup olmadığını sordu.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Rehberin kişisel günlükteki 21 kayıtla karşılaştırılması; eksiklerin eklenmesi.
+- Başlangıç durumu: `feature/ai-learning-guide` (`8f56c05`).
+- Ayrıntılı yapılanlar: (1) Rehber 7. bölüm 21 günlük kaydıyla karşılaştırıldı; eksikler: AI-PLAN-001, AI-PLAN-002, AI-LEARN-001 ve İlker'in kendi rolü. (2) Yeni 7.0: İlker'in eliyle yaptıkları (I0 kurulumu, bütün PR'ları açıp merge etmesi — GitHub `mergedBy` ile doğrulandı —, PR #11 review'u) ve tarih sıralı kararları ("İşi yapan" satırlarından). (3) Planlama işleri ve AI-LEARN-001 alt başlıkları. (4) Bulgu: PR #11 İlker'in CHANGES_REQUESTED review'u açıkken Baran tarafından merge edildi; `background_mineralized_pocket` metrik rolü ve PR şablonu yapılmadı (`origin/develop` kontrol edildi) -> rehber 12. bölüm ve Baran'a HANDOFF. (5) Sunum Q&A "senin payın" cevabı Mustafa İlker Çınar kullanımını açıkça içerecek şekilde düzeltildi; okulun AI kullanım kuralının kontrolü önerildi.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`, `workspaces/ai_perception/HANDOFF.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: `gh pr view` ile 17 PR'ın yazarı ve merge eden kişi; `gh api .../pulls/11/reviews`; `git grep mineralized origin/develop`; validator'lar geçti.
+- Çalıştırılmayanlar: Baran ile iletişim (HANDOFF İlker'in ileteceği bilgi).
+- Git teslimi: `feature/ai-learning-guide` (PR #22). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Baran — `background_mineralized_pocket` metrik rolü.
+- Açık riskler ve TBD: None yeni.
+- Sonraki adım: İlker rehberi okur; PR #21 ve #22 merge.
+
 ## 2026-11-07 — AI-LEARN-001 (ek 2) — "Algılama neden var" ve hocaya sunum hazırlığı
 
 - Kayıt durumu: COMPLETED (aynı PR #22)

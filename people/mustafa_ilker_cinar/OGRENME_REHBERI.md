@@ -6,7 +6,7 @@ Okuma önerisi: Önce 1–3. bölümleri bir kez baştan sona oku (büyük resim
 
 Bu belge bir öğretim belgesidir; teknik "doğruluk kaynağı" değildir. Bir bilgi burada başka, kanonik dosyada başka yazıyorsa kanonik dosya geçerlidir. Kanonik dosyalar: `PROJECT_STATUS.md`, `docs/03_hardware/CURRENT_HARDWARE_STATE.md`, `compatibility/*.yaml`, deney kayıtları `ai/experiments/*`.
 
-Son güncelleme: 2026-11-07 (I6 tamamlandığı gün; 1. bölüme "algılama neden var" ve 13. bölüm olarak hocaya sunum hazırlığı eklendi).
+Son güncelleme: 2026-11-07 (I6 tamamlandığı gün; "algılama neden var", hocaya sunum hazırlığı ve 7.0 "Senin rolün ve kararların" eklendi).
 
 ---
 
@@ -516,7 +516,41 @@ Bu gözlemler "deney" sayılmaz, alıştırmadır. Bir şeyi ölçüp iddia etme
 
 ## 7. Senin hattında baştan bugüne neler yaptık
 
-Biçim: **Neden → Ne yaptık → Sonuç → Ne öğrendik.** Planın kendisi `people/mustafa_ilker_cinar/MVP_PLAN.md` dosyasında. Ayrıntılı günlük `people/mustafa_ilker_cinar/AI_WORKLOG.md`; en yeni kayıt en üstte.
+Biçim: **Neden → Ne yaptık → Sonuç → Ne öğrendik.** Planın kendisi `people/mustafa_ilker_cinar/MVP_PLAN.md` dosyasında. Ayrıntılı günlük `people/mustafa_ilker_cinar/AI_WORKLOG.md`; en yeni kayıt en üstte. Günlükte 2026-11-07 itibarıyla 21 kayıt var; aşağıdaki bölümler hepsini kapsar.
+
+### 7.0 Senin rolün: ne yaptın, hangi kararları verdin?
+
+Bu işlerde **sen hattın sahibisin** (owner), **Mustafa İlker Çınar (AI asistanı) işi yapan**. Kayıtlarda bu ikisi hep ayrı yazılır. Kod, deney ve kayıt metinlerinin çoğunu Mustafa İlker Çınar yazdı; **yön, karar, onay ve teslim senin**. Sunumda "ben yaptım" derken bunu doğru anlatmak için kaynak: `AI_WORKLOG.md`'deki "İşi yapan" satırları ve GitHub.
+
+**Kendi elinle yaptıkların:**
+- **Ortam kurulumu (I0, 2026-10-09):** Laptopa Docker'ı, NVIDIA Container Toolkit'i ve NVIDIA sürücüsü 595'i kurdun; pip sabitleme satırını yazdın. Mustafa İlker Çınar hataları teşhis etti, kayıtları yazdı ve doğruladı.
+- **Bütün PR'ları sen açtın ve merge ettin.** GitHub'a göre #1, #3, #4, #5, #6, #7, #12, #14, #15, #16, #17, #18 ve #20'yi sen merge ettin. #21 ve #22 seni bekliyor.
+- **Baran'ın PR #11'ine inceleme gönderdin** (2026-11-04, "Request changes"). Metni Mustafa İlker Çınar hazırladı, GitHub'a sen gönderdin.
+- **Gazebo demosunu kendi bilgisayarında çalıştırıp test ediyorsun** (6. bölüm).
+
+**Verdiğin kararlar (tarih sırasıyla):**
+
+| Tarih | Karar | Sonucu |
+| --- | --- | --- |
+| 2026-10-21 | AI işini Baran ile **eşit ikiye böl**; görsel hat sende | Hat I / Hat B (AI-PLAN-001) |
+| 2026-10-21 | Zemin hattı için çevrimdışı test-fixture üreteci yaklaşımını kabul et | Baran'ın B2 kuralı |
+| 2026-10-21 | Sınıflara **zararsız işaret nesnesi** ekle; kişisel MVP planı aç | `backpack`, `MVP_PLAN.md` |
+| 2026-10-21 | Sınıflar `person/car/truck/backpack`; NoDerivs lisanslı görüntüleri dışarıda bırak; test = COCO val2017 | `dataset_v0.1` |
+| 2026-10-21 | I2 planı: torchvision referansı → YOLOX-S/RF-DETR-N → fine-tune; **Ultralytics (AGPL) yok** | EXP_AI_001–003 |
+| 2026-10-22 | Eğitimi başlattın | RF-DETR-N, EXP_AI_003 |
+| 2026-11-04 | MVP plan revizyonunu onayladın ("onaylıyorum"): renklendirme I6 olarak eklendi, Jetson I7 oldu | AI-PLAN-002 |
+| 2026-11-04 | "Mimari boşluk için önerini uygula": sürüm bilgisi salt okunur parametre olsun | I4 node parametreleri |
+| 2026-11-04 | Baran'ın PR'ındaki hataları "sen düzeltebilir misin" | PR #13 |
+| 2026-11-04 | `dataset_v0.2`: **aynı 4 sınıf**, **train/val/test yaklaşık 1500 kare** | EXP_AI_007 |
+| 2026-11-05 | Önerilen sırayı onayladın: önce fine-tune, sonra renklendirme | I8 |
+| 2026-11-07 | Fine-tune modelini node'a al (I9), PR #18 çakışmasını çöz | I9 |
+| 2026-11-07 | Renkli bulutta **yalnız renkli noktalar** (`x,y,z,rgb`); gerekçeyi sorup onayladın | I6, HANDOFF |
+| 2026-11-07 | Öğrenme rehberi, Gazebo demosu ve sunum hazırlığı istedin | AI-LEARN-001 |
+
+### Planlama ve koordinasyon işleri
+
+- **AI-PLAN-001 (2026-10-21, PR #3 `b6c93e6`):** Proje 2026-10-16'da mayına duyarlı taramayı kapsama alınca AI işi ikiye bölündü. Senin kişisel MVP planın (`MVP_PLAN.md`) açıldı. Baran'ın onayı HANDOFF ile istendi; Baran kabul edip B1'e başladı.
+- **AI-PLAN-002 (2026-11-04, PR #12 içinde):** Plan, ekibin teslim sırasına uyduruldu: RGB–LiDAR renklendirme I6 olarak eklendi, Jetson ölçümü I7'ye kaydı ve "Jetson doğrulanana kadar başlanmaz" kapısı kondu. Aynı oturumda Baran'ın PR #11'i incelendi ve inceleme metni hazırlandı.
 
 ### I0 — Laptop AI ortamı (Ekim 2026, PR #1 `7a9beeb`)
 
@@ -602,7 +636,15 @@ PR #11'i (zemin anomalisi dataset'i) inceledik. Sorunları düzelten PR #13'ü B
 - arıza davranışı Oğuzhan'ın simülasyonuyla uyuşmuyordu;
 - dataset yeniden üretilince birebir aynı çıkmıyordu.
 
-PR #11 `develop`'a girdi (`90ec6a8`).
+PR #11 `develop`'a girdi (`90ec6a8`). **Ancak** Baran PR'ı, senin "Request changes" incelemen açıkken ve istenen iki şey yapılmadan merge etti:
+- `background_mineralized_pocket`'in metrikte hedef mi, yanlış alarm kaynağı mı olduğu yazılmadı;
+- PR açıklamasındaki "TBD" doldurulmadı.
+
+Dataset artık değiştirilemez olduğu için bu kararın Baran'ın sonraki işinde (B3 metrikleri) ya da yeni bir dataset sürümünde yazılması gerekiyor. 12. bölümde açık iş olarak duruyor.
+
+### Öğrenme ve demo (AI-LEARN-001, 2026-11-07, PR #22)
+
+Bu rehber, `ai/tools/demo_perception.sh` (start / start zeroshot / drive / stop), tespit penceresi, test nesnesi ekleme script'i, RViz görünümü ve `sunum_gorselleri/` bu görevde hazırlandı. Yan bulgular: ekip dokümanındaki `--symlink-install` ve `xhost +SI:` komutları çalışmıyordu; Oğuzhan'a HANDOFF açıldı.
 
 ---
 
@@ -760,6 +802,7 @@ Kaynak: `workspaces/ai_perception/HANDOFF.md`.
 | `setuptools` imaj sorunu | Oğuzhan, Baran | Python ROS paket build'i bozuk; geçici çözüm CMake kurulumu. |
 | Taban imaj digest sabitleme | Oğuzhan | Tekrar üretilebilirlik. |
 | `--symlink-install` ve çalıştırma izni | Oğuzhan | İki script Git'te izinsiz kayıtlı; dokümandaki komut çalışmıyor (2026-11-07). |
+| `background_mineralized_pocket` metrik rolü | Baran | PR #11 bu karar yazılmadan merge edildi; B3 metriklerinde ya da yeni sürümde açıkça yazılmalı. |
 
 Riskler:
 - **Aralıklı test hatası:** Yaklaşık 20 çalıştırmada 4 kez 1–2 test düştü ve tekrar edilemedi. Kök sebep bilinmiyor; sonuçlar artık `~/ika_data/test_runs` altına kaydediliyor.
@@ -888,7 +931,7 @@ Demo bilgisayarı: Gazebo NVIDIA ekran kartı istiyor. Senin laptopunda çalış
 | Hız yeterli mi? | Laptop CPU'sunda tespit yaklaşık 125–130 ms (Gazebo ile aynı işlemcide), yani saniyede yaklaşık 7–8 kare. Hedef Jetson'da TensorRT ile hızlandırmak; henüz ölçülmedi. Gecikmeyi "en yeni kare" politikasıyla sınırladık. |
 | Renklendirmede kalibrasyonu nasıl yapacaksınız? | Simde dönüşümler modelden geliyor, yani kalibrasyon sayılmaz. Gerçekte kamera iç kalibrasyonu ve LiDAR–kamera dış kalibrasyonu gerekecek; yöntemi ve hedefi TBD. Ölçümümüz hedefin 1°/5 cm'nin altında olması gerektiğini gösteriyor. |
 | Bu sonuçlara neden güvenelim? | Her sonuç bir deney kaydında: commit, komut, girdi dosyalarının sha256'sı. Önemli deneylerde kriterler önceden yazıldı. Negatif sonuçlar da kayıtlı. |
-| Takımda senin payın ne? | Görsel hat: dataset'ler, model seçimi ve eğitimi, ROS algılama ve renklendirme node'ları, simülasyon testleri. Baran'ın zemin dataset'ini de inceleyip düzeltmelerle katkı verdim. |
+| Takımda senin payın ne? | Görsel hattın sahibiyim: yönü ve kararları ben verdim (7.0'daki tablo), ortamı ben kurdum, PR'ları ben açıp teslim ettim, Baran'ın PR'ına inceleme gönderdim, sonuçları Gazebo'da kendim test ettim. Kod, deney ve kayıtların yazımında **Mustafa İlker Çınar (AI kodlama asistanı)** kullandım; kimin ne yaptığı her görevde `AI_WORKLOG.md`'de ayrı kayıtlı. |
 
 ### 13.6 Sunumda kaçınman gerekenler
 
@@ -897,6 +940,7 @@ Demo bilgisayarı: Gazebo NVIDIA ekran kartı istiyor. Senin laptopunda çalış
 - "Gerçek dünyada %90 buluyor" demek. Doğrusu: "simülasyon test setinde %90".
 - Gazebo dünyasını, robot modelini ve sensörleri kendi işin gibi anlatmak. Doğrusu: "Oğuzhan'ın simülasyonunu test ortamı ve veri kaynağı olarak kullandık".
 - Sayı uydurmak. Bilmediğin bir soruya "bunu ölçmedik, kayda TBD olarak yazdık" demek tamamen kabul edilebilir.
+- AI asistanı kullanımını gizlemek. Okulun ve dersin yapay zeka kullanım kuralını sunumdan önce kontrol et; kayıtlarımız kimin ne yaptığını zaten açıkça gösteriyor.
 
 ## 14. Öğrenme yol haritası
 

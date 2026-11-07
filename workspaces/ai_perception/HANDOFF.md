@@ -2,6 +2,18 @@
 
 ## Açık Teslimler
 
+### 2026-11-07 - `background_mineralized_pocket` metrik rolü yazılmadan `ground_anomaly_dataset_v0.1` merge edildi
+
+- Status: OPEN (karar)
+- Gönderen: Mustafa İlker Çınar (PR #11 reviewer; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Baran Azabağaoğlu (Hat B)
+- Görev sahibi: Baran Azabağaoğlu
+- İstenen eylem veya karar: PR #11 2026-11-04 "CHANGES_REQUESTED" review'u açıkken merge edildi (`90ec6a8`). İstenen iki madde yapılmadı: (1) `background_mineralized_pocket` hedef tipinin recall'a dahil mi yoksa ayrı raporlanan yanlış-alarm kaynağı mı olduğu `metrics_definition.yaml`'da yazılmadı (yalnız `target_types.yaml`'da tip olarak var); (2) PR açıklaması şablonu "TBD" kaldı. Dataset artık değiştirilemez; karar B3 (`EXP_GROUND_001`) metrik tanımında açıkça yazılmalı veya gerekiyorsa yeni dataset sürümünde. Öneri (İlker'in review'u): yanlış-alarm kaynağı olarak ayrı raporlanmalı.
+- İlgili model/dataset/config/interface: `ai/datasets/ground_anomaly_dataset_v0.1/metadata/{metrics_definition,target_types}.yaml`.
+- Mevcut doğrulama: 2026-11-07 `origin/develop`ta `mineralized` yalnız `target_types.yaml:39`'da; PR #11 açıklamasında 3 "TBD".
+- Kabul ölçütü: B3 deney kaydı veya metrik tanımı bu hedefin nasıl sayıldığını açıkça yazar.
+- Sonraki adım: Baran karar verir.
+
 ### 2026-11-07 - Sim GUI dokümanındaki iki komut çalışmıyor (`--symlink-install`, `xhost +SI:`)
 
 - Status: OPEN (bilgi + küçük düzeltme önerisi)
