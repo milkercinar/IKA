@@ -1,0 +1,78 @@
+schema_version: "1.0"
+status: canonical_specification
+dataset_version: ground_anomaly_dataset_v0.1
+
+dataset_structure:
+  scenario_file_format: "jsonlines (.jsonl)"
+  naming_convention: "{scenario_id}.jsonl"
+  line_structure:
+    type: "observation"
+    fields:
+      timestamp_ns:
+        type: "integer"
+        description: "Monotonic observation timestamp in nanoseconds"
+      timestamp_iso:
+        type: "string"
+        format: "date-time"
+        description: "UTC ISO-8601 timestamp"
+      detector_id:
+        type: "string"
+        description: "Detector logical identity (e.g. ground_detector_0)"
+      frame_id:
+        type: "string"
+        const: "ground_detector_link"
+        description: "Sensor mounting frame"
+      normalized_signal:
+        type: "float"
+        range: [0.0, 1.0]
+        description: "Normalized scalar anomaly strength [0.0 = no disturbance, 1.0 = saturation]"
+      signal_quality:
+        type: "float"
+        range: [0.0, 1.0]
+        description: "Measurement quality and confidence"
+      health:
+        type: "integer"
+        enum: [0, 1, 2, 3]
+        description: "0=UNKNOWN, 1=OK, 2=DEGRADED, 3=FAULT (matches GroundDetectorReading.msg)"
+      source_mode:
+        type: "string"
+        enum: ["fake", "gazebo", "replay", "inert_bench"]
+        description: "Origin of reading; offline fixture uses fake"
+      normalization_version:
+        type: "string"
+        description: "Normalization calibration profile identifier (e.g. sim_synthetic_v0.1)"
+      rover_pose_map:
+        type: "object"
+        required: ["x_m", "y_m", "yaw_rad"]
+        description: "Estimated rover base_link pose in local map coordinate frame"
+      detector_pose_map:
+        type: "object"
+        required: ["x_m", "y_m", "z_m"]
+        description: "Sensor head position transformed into local map frame"
+
+scenario_metadata_structure:
+  scenario_id: "string"
+  split: "train | val | test"
+  survey_area_m2: "float"
+  path_length_m: "float"
+  duration_s: "float"
+  reading_rate_hz: "float"
+  rover_speed_mps: "float"
+  noise_stddev: "float"
+  ground_truth_targets:
+    type: "array"
+    items:
+      target_id: "string"
+      target_type: "string"
+      position_map:
+        x_m: "float"
+        y_m: "float"
+        z_m: "float"
+      sigma_m: "float"
+      peak_amplitude: "float"
+      depth_m: "float"
+
+safety_invariants:
+  - "No record shall be classified as certified ordnance or guaranteed hazardous-free terrain."
+  - "Low or zero normalized_signal means 'scanned_no_indication'; never interpret as guaranteed hazard-free."
+  - "Detections output from the pipeline are strictly 'suspected_hazard' events."

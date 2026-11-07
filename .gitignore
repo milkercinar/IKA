@@ -34,3 +34,4 @@ docker/docker-compose.override.yml
 *.sqlite
 *.sqlite3
 *.bag.active
+ai/datasets/**/data/

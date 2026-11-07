@@ -60,6 +60,18 @@
 - Sonraki adım: I4 `/perception/detections` node.
 - Handoff: None.
 
+## 2026-11-02 - AI-GROUND-001 ground_anomaly_dataset_v0.1 spesifikasyonu ve validasyonu (MVP B1)
+
+- İnsan sorumlu: Baran Azabağaoğlu
+- Çalışan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Görev: `AI-GROUND-001`, branch `feature/ai-ground-anomaly-dataset`
+- Yapılanlar: Baran Azabağaoğlu AI/Perception Hat B (Zemin anomalisi hattı) görev sahipliğini kabul etti. `ground_anomaly_dataset_v0.1` mimarisi kuruldu: `README.md`, `build_config.yaml` (master seed `20261102`), `metadata/{schema.yaml,target_types.yaml,metrics_definition.yaml,licenses.md,provenance.csv,stats.yaml,checksums.sha256}` ve `splits/{train.txt,val.txt,test.txt}` (12 train, 4 val, 6 test senaryosu). `ai/datasets/tools/build_ground_anomaly_dataset.py` ile 235.163 normalize gözlem ve 82 inert hedef içeren sentetik test fixture'ı üretildi. `validate_ground_dataset.py` ile sıfır veri sızıntısı (disjointness), schema sınırları, SHA-256 bütünlüğü ve güvenlik kuralları (yalnız `suspected_hazard` ve `scanned_no_indication`, asla 'mine' veya 'cleared' yok) doğrulandı.
+- Doğrulama (actually run): `python ai/datasets/tools/build_ground_anomaly_dataset.py` (exit 0; 22 senaryo, 235.163 kayıt, 82 hedef); `python ai/datasets/tools/validate_ground_dataset.py ai/datasets/ground_anomaly_dataset_v0.1` (exit 0; tüm kontroller PASS).
+- Çalıştırılmayan: ROS 2 node çalıştırma, Gazebo canlı sensör entegrasyonu, Jetson testi.
+- Sonuç: DONE (MVP B1).
+- Sonraki adım: B2/B3 offline filtreleme ve kümeleme baseline'ı (`EXP_GROUND_001`).
+- Handoff: Oğuzhan Elmas (R3 sentetik dedektör parametreleri ile tam uyum sağlandı).
+
 ## 2026-10-26 - AI-BASELINE-001 `EXP_AI_003` fine-tune; I2 DONE
 
 - İnsan sorumlu: Mustafa İlker Çınar
@@ -215,7 +227,6 @@
 - Açık risk/TBD: Camera model, classes/dataset and JetPack stack.
 - Sonraki adım: Assign İlker or Baran and open `dataset_v0.1` baseline task.
 - Handoff: None.
-
 
 ## 2026-09-28 - İlker ve Baran alanları birleştirildi
 

@@ -1,0 +1,64 @@
+schema_version: "1.0"
+dataset_version: "ground_anomaly_dataset_v0.1"
+created_date: "2026-11-02"
+author: "Baran Azabağaoğlu"
+task_id: "AI-GROUND-001"
+mvp_step: "B1"
+
+# Every generation parameter below is read by ai/datasets/tools/build_ground_anomaly_dataset.py;
+# the script contains no copied split/fault values. Target catalogue: metadata/target_types.yaml.
+master_seed: 20261102
+
+hardware_interface:
+  detector_id: "ground_detector_0"
+  frame_id: "ground_detector_link"
+  source_mode: "fake"
+  normalization_version: "sim_synthetic_v0.1"
+  rate_hz: 10.0
+  # Mount origin is NOT copied here: it is read from the single sandbox source
+  # config/simulation/sandbox_dimensions.yaml (sensor_mounts.ground_detector_link).
+  mount_source: "config/simulation/sandbox_dimensions.yaml"
+
+# Aligned with Rover Core R3 rover_simulation/config/synthetic_ground_targets.yaml detector block.
+sensor_simulation_defaults:
+  nominal_quality: 0.95
+  degraded_quality: 0.30
+  false_spike_amplitude: 0.8
+  noise_stddev: 0.03
+
+splits:
+  train:
+    scenario_prefix: "scen_train_"
+    count: 12
+    area_bounds_m: {width: 10.0, length: 10.0}
+    transect_spacing_m: 0.50
+    speed_range_mps: [0.20, 0.35]
+    targets_per_scenario_range: [2, 5]
+    noise_range: [0.02, 0.04]
+    allow_fault_injection: false
+
+  val:
+    scenario_prefix: "scen_val_"
+    count: 4
+    area_bounds_m: {width: 12.0, length: 12.0}
+    transect_spacing_m: 0.50
+    speed_range_mps: [0.25, 0.30]
+    targets_per_scenario_range: [3, 6]
+    noise_range: [0.03, 0.04]
+    allow_fault_injection: false
+
+  test:
+    scenario_prefix: "scen_test_"
+    count: 6
+    area_bounds_m: {width: 15.0, length: 15.0}
+    transect_spacing_m: 0.45
+    speed_range_mps: [0.20, 0.40]
+    targets_per_scenario_range: [3, 8]
+    noise_range: [0.02, 0.06]
+    allow_fault_injection: true
+    # Same semantics as R3: dropout = reading not emitted; false spike adds
+    # false_spike_amplitude; degraded keeps the signal with degraded_quality.
+    fault_probabilities:
+      dropout_prob: 0.01
+      false_spike_prob: 0.005
+      degraded_prob: 0.02
