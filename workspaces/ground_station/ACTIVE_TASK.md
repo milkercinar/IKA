@@ -1,5 +1,9 @@
 # Aktif Görev - Ground Station
 
+## 2026-11-07 yetki ve durum düzeltmesi (Oğuzhan/Zeynep Çakır, Zeynep'in işi adına başarı iddiası değil)
+
+`GS-SURVEY-UI-001` PR #23 ile `origin/develop`a birleşti (`4721810`); aşağıdaki `IN_REVIEW` alanı merge öncesi tarihsel durumdur. `GS-SIM-BRIDGE-001` Zeynep'in ayrı `feature/gs-sim-bridge` işidir; onun branch/test durumunu kendi sohbeti günceller. RTK quality alanı olmadığı için `bilinmiyor` doğrudur; kaptan teyidi nedeniyle UI işi bloklanmaz. Kısmi kapsama `completed/partial/PARTIAL_UNREACHABLE_SUBAREA` olarak gösterilir. Salt okunur dev köprüsü `ground_station/tools` içinde kalabilir; [karar yetkisi](../../docs/01_team/DECISION_AUTHORITY.md) uyarınca Zeynep PR/test/develop teslimini Oğuzhan onayı olmadan tamamlayabilir. Bu kayıt PR'ı otomatik merge etmez.
+
 Status: IN_REVIEW
 
 - Son güncelleme: 2026-11-07

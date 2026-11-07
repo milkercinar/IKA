@@ -1,5 +1,9 @@
 # Status - Shared Integration
 
+## 2026-11-07 — karar yetkisi güncellemesi
+
+Oğuzhan'ın talimatıyla rutin rol işleri ve CI-yeşil `develop` teslimleri kişisel kaptan onayı gerektirmez. Paylaşılan arayüz ADR'si etkilenen owner'larca, `main` release ve gerçek fiziksel güvenlik işlemleri ayrı yetkilerle yürütülür. [Karar](../../docs/01_team/DECISION_AUTHORITY.md). İki ROS betiği execute bit düzeltmesi ve Ground sorularının yanıtları bu görev kapsamındadır; sim GPU bu oturumda kabul edilmedi.
+
 ## 2026-11-04 TURAN ürün dokümantasyonu — develop üzerinde
 
 TURAN Robotics marka/TURAN İKA modüler ürün/TURAN Ground yönü, Airy 96 ve UM982 adayları, çoklu RGB/panorama hedefi, çıkarılabilir zemin araştırma modülü ve altı ekranlı Ground gereksinimleri belgelenmiştir. `TURAN-MODULAR-DOCS-024` yalnız doküman işidir; `4c67692` CI'den sonra `origin/develop`a gönderildi. Mevcut frozen ROS/MQTT/schema ve güvenlik sınırı korunur. Airy/UM982 satın alma, modül/CAN/panorama/RTK/3B stream uygulaması veya fiziksel kabul yoktur. R1-R5 generic sim kanıtı ve Ground backend v0.1/frontend v0.2 durumu geçmiş kayıtlara dayanır. Güncel teknik sonuç için [PROJECT_STATUS.md](../../PROJECT_STATUS.md), ürün hedefi için [TURAN_PRODUCT_ARCHITECTURE.md](../../docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md).

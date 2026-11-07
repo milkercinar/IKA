@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 — SHARED-AUTHORITY-030 — ekip rol yetkisi ve Ground engelleri
+
+- Kayıt durumu: PARTIAL (teslim doğrulaması bekleniyor)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI); Zeynep'in sim köprüsü kodu/testi Zeynep'e aittir.
+- Kişinin bu görevdeki rolü: captain; günlük kişisel onay gereksinimini kaldırma talimatını verdi.
+- İstek ve kapsam: Ekip sohbetleri kendi alanlarında Oğuzhan onayı beklemeden ilerlesin; Zeynep'in teknik soruları yanıtlansın.
+- Başlangıç durumu: Root/rol belgeleri paylaşılan ve Ground iç kararları ayırmıyordu; iki ROS Python betiği Git'te `100644`; Zeynep'in `GS-SURVEY-UI-001` kaydı merge sonrası eski `IN_REVIEW` durumundaydı.
+- Ayrıntılı yapılanlar: Merkezi yetki matrisi ve kabul edilmiş ADR; AGENTS/AI_CONTEXT/Git/onboarding/Ground kullanım/durum bağlantıları; salt okunur dev köprüsü, RTK bilinmiyor, kısmi alan semantiği, LiDAR preview sınırı ve GPU doğrulama kararı; iki betiğe execute bit.
+- Değiştirilen/oluşturulan dosyalar: `docs/01_team/DECISION_AUTHORITY.md`, `DECISIONS.md`, `AGENTS.md`, `AI_CONTEXT.md`, `docs/01_team/ONBOARDING_*.md`, `docs/04_software/{GIT_WORKFLOW,TEAM_MACHINE_SETUP,file_ownership_and_conflict_policy,DOCKER_AND_DEVCONTAINER}.md`, Ground docs/workspace kayıtları, shared workspace kayıtları, `PROJECT_STATUS.md`, iki ROS script modu, bu günlük.
+- Kararlar ve contract etkisi: Oğuzhan mikro-onay kapısı kaldırıldı; ROS 1.4.0/MQTT 1.1.0/schema 1.0.0 unchanged, yeni topic/frame/API yok.
+- Doğrulama: `git ls-files` başlangıç modu ve şema semantiği okundu; `nvidia-container-cli 1.20.0` mevcut, bu oturum `nvidia-smi` başarısız. Repo/CI doğrulama sonucu kapanışta eklenir.
+- Çalıştırılmayanlar: Gazebo canlı GUI/GPU, fiziksel hareket, Ground köprüsü; bu görev bunları kabul etmez.
+- Git teslimi: `feature/shared-delegated-ownership`; CI/`origin/develop` beklemede.
+- Handoff ve bağımlılıklar: Zeynep Ground işini kendi dalında onay beklemeden sürdürür; yeni dış wire sözleşmesi için Gateway sahibiyle ADR açar. Diğer rol sahipleri aynı karar matrisini uygular.
+- Açık riskler ve TBD: Host GPU sürücü erişimi bu oturum doğrulanmadı; RTK kaynak/schema gelecekteki ADR; 3B preview kalıcı taşıma TBD.
+- Sonraki adım: doğrulayıp `origin/develop`a teslim et.
+
+
 ## 2026-11-04 — R6-LIO-INTEGRATION-029 — GLIM LiDAR-inertial haritalama entegrasyonu ve ROS contract 1.4.0
 
 - Kayıt durumu: COMPLETED (R6 dördüncü dilimi; R6 IN_PROGRESS)

@@ -1,5 +1,12 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-07 — Alan sahiplerine günlük karar ve develop teslim yetkisi
+
+Status: Accepted by Oğuzhan Elmas ("benim onayımı kaldır ki daha rahat devam edebilsinler").
+
+Karar: [DECISION_AUTHORITY.md](docs/01_team/DECISION_AUTHORITY.md) ekip yetki matrisi yürürlüktedir. Zeynep/İlker/Baran/Nisa/Ahmet ve Oğuzhan kendi alanındaki rutin geliştirme, test, yerel ortam ve `develop` teslimi için kaptan izni beklemez. Paylaşılan wire/TF/safety arayüzü için ilgili alan sahipleri ADR + uyumluluk kanıtı üretir; kaptanın kişisel imzası genel şart değildir. `main` release, fiziksel enerjilendirme/hareket, satın alma ve dış saha kapıları kendi ayrı yetki ve kanıtıyla korunur. Bu ADR ROS 1.4.0, MQTT 1.1.0 veya payload 1.0.0'ı değiştirmez.
+
+
 ## 2026-11-04 — R6 LiDAR-Inertial Haritalama (GLIM) ve ROS Contract 1.4.0
 
 Status: Accepted by Oğuzhan Elmas (C yolu: "en yakını c seçeneği ile yap"; contract değişikliği: "gerekiyorsa yap"; "şimdi ne yapman gerekiyorsa onu yap")

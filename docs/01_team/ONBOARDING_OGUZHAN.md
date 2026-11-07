@@ -1,5 +1,7 @@
 # Oğuzhan Elmas — Rover Core Onboarding
 
+**Yetki devri (2026-11-07):** [DECISION_AUTHORITY.md](DECISION_AUTHORITY.md) rol sahiplerine günlük karar, kendi planı ve CI-yeşil `develop` teslim yetkisi verir. Captain genel mikro-onay kapısı değildir; Rover Core'u etkileyen ADR'de teknik owner olarak yer alır. `main` release ve fiziksel güvenlik kapıları ayrı kalır.
+
 Role: captain; Autonomous Robotics + Embedded/Hardware Integration.
 
 ## TURAN modüler ürün handoff'u (2026-11-04)

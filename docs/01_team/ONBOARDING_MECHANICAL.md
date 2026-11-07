@@ -1,5 +1,7 @@
 # Ahmet Bağcı Mechanical Team — Onboarding
 
+**Yetki:** Ahmet ve ekibi kendi CAD, ölçüm, montaj tasarımı ve üretim hazırlık kararlarını kaptanın günlük onayını beklemeden alır; Nisa/Rover Core'a revizyonlu handoff verir. Fiziksel üretim/harcama ve güvenlik kabulü ayrı kapıdır. [Karar yetkisi](DECISION_AUTHORITY.md).
+
 Lead: Ahmet Bağcı. Team member: Sümeyye Sultan Çetinkaya. Future members are added by the project team and named in each task.
 
 ## TURAN mekanik ürün handoff'u (2026-11-04)

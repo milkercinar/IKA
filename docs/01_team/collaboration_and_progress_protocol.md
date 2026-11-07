@@ -2,6 +2,8 @@
 
 Bu protokol, ekip üyelerinin ve onlar adına çalışan AI araçlarının ilerlemeyi kaybetmeden ve aynı dosyalarda gereksiz çakışma oluşturmadan çalışmasını sağlar.
 
+Rutin rol işi ve yeşil CI sonrası `develop` teslimi için Oğuzhan'ın kişisel onayı aranmaz; çapraz arayüz/safety ve release kapıları [DECISION_AUTHORITY.md](DECISION_AUTHORITY.md) içindedir. Handoff bir koordinasyon kaydıdır, otomatik izin isteme veya işi durdurma gerekçesi değildir.
+
 ## Tek Gerçek Kaynaklar
 
 Proje geneli için:

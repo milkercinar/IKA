@@ -2,6 +2,8 @@
 
 Amaç, herkesin kendi alanında hızlı ilerlemesini sağlarken ortak interface ve entegrasyon dosyalarında sessiz çakışmaları önlemektir.
 
+Alan sahiplerinin rutin karar ve `develop` teslimi için kaptan onayı gerekmez; paylaşılan interface kararı ilgili producer/consumer sahiplerinin ADR/uyumluluk çalışmasıdır. [Yetki matrisi](../01_team/DECISION_AUTHORITY.md) geçerlidir.
+
 ## Alan Sahipliği
 
 | Alan | Varsayılan çalışma klasörü | İnsan sorumlu |
