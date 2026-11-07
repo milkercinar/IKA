@@ -355,6 +355,8 @@ Yaklaşık 1–2 dakika sürer. Kapatmak için:
 bash ai/tools/demo_perception.sh stop
 ```
 
+Eski (zero-shot) modelle karşılaştırmak için `bash ai/tools/demo_perception.sh start zeroshot` kullan. Bu modelle 2026-11-07'de aynı sahnede 60 mesajın hepsinde yalnızca `person` bulundu, sırt çantası hiç bulunmadı.
+
 ### 6.3 Ne görmelisin?
 
 | Pencere | Ne görürsün | Ne anlama geliyor |
@@ -370,7 +372,7 @@ RViz'de soldaki listeden `LiDAR /sensors/lidar/points` kutusunu işaretlersen ta
 Yeni bir terminalde:
 
 ```bash
-docker exec -it ika-demo-sim bash -lc 'source /opt/ros/humble/setup.bash && ros2 run teleop_twist_keyboard teleop_twist_keyboard'
+bash ai/tools/demo_perception.sh drive
 ```
 
 Tuşlar:
@@ -463,7 +465,7 @@ Gazebo'daki değişiklikler (taşıdığın, eklediğin nesneler) yalnızca o ç
 1. İnsanı 3, 10 ve 20 m'ye taşı. Tespit skoru nasıl değişiyor? Hangi mesafede kayboluyor?
 2. Sırt çantasını insanın arkasına yarı saklanacak şekilde koy. Örtülünce bulunuyor mu?
 3. Rover'ı teleop ile kırmızı kutunun etrafında döndür. RViz'de kutunun kırmızı noktaları kutunun üzerinde mi kalıyor, kayıyor mu? Kalmalı; bu, renklendirmedeki hareket telafisinin çalıştığını gösterir.
-4. `model:=zeroshot` ile eski modeli başlatıp aynı sahneye bak. Sırt çantası bulunuyor mu?
+4. `bash ai/tools/demo_perception.sh start zeroshot` ile eski modeli başlatıp aynı sahneye bak. Sırt çantası bulunuyor mu?
 5. Terminalde `ros2 topic echo --once /perception/detections` ile ekranda gördüğün kutunun mesajdaki halini incele: `class_id`, `score`, `bbox`.
 
 Bu gözlemler "deney" sayılmaz, alıştırmadır. Bir şeyi ölçüp iddia etmek istersen `EXP_*` kaydı açarız.

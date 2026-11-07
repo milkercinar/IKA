@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 — AI-LEARN-001 (ek) — Demo script'ine `start zeroshot` ve `drive`
+
+- Kayıt durumu: COMPLETED (aynı PR #22)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker kendi yaptıklarını Gazebo'da adım adım nasıl test edeceğini sordu.
+- Kişinin bu görevdeki rolü: owner (öğrenen)
+- İstek ve kapsam: Adım adım test anlatımı; karşılaştırma ve sürüşü tek komuta indirmek.
+- Başlangıç durumu: Bilgisayar yeniden başlamıştı (çekirdek 7.0.0-42); demo kapalıydı.
+- Ayrıntılı yapılanlar: Yeniden başlatma sonrası `demo_perception.sh start` baştan sona doğrulandı (Gazebo GUI ve RViz NVIDIA'da). Script'e `start [finetuned|zeroshot]` ve `drive` eklendi; rehber güncellendi.
+- Değiştirilen/oluşturulan dosyalar: `ai/tools/demo_perception.sh`, `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: `start zeroshot` -> `model_version` `rfdetr-nano-coco-zeroshot-onnx-fp32-v0.1`, eşik 0.5; 15 s sayım: 60 mesaj, yalnız `person` 60, `backpack` 0. Önceki `start` (fine-tune) yeniden başlatma sonrası da çalıştı.
+- Çalıştırılmayanlar: `drive` (etkileşimli klavye gerektirir; komut kontrol listesindekiyle aynı).
+- Git teslimi: `feature/ai-learning-guide` (PR #22). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: None.
+- Açık riskler ve TBD: None yeni.
+- Sonraki adım: İlker adımları kendisi uygular; PR #21 ve #22 merge.
+
 ## 2026-11-07 12:20 +03 — AI-LEARN-001 — Öğrenme rehberi ve Gazebo algılama demosu
 
 - Kayıt durumu: COMPLETED (`develop` teslimi PR ile, #21'den sonra)
