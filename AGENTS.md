@@ -8,7 +8,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 2. `AI_CONTEXT.md`, `docs/04_software/GIT_WORKFLOW.md` ve `docs/04_software/TEAM_MACHINE_SETUP.md` dosyalarını oku.
 3. `docs/00_overview/TURAN_PRODUCT_ARCHITECTURE.md`, `docs/02_system_architecture/SYSTEM_ARCHITECTURE.md`, `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md` ve görev alanı belgesini oku. Sensör/modül/Ground işi için ilgili TURAN gereksinim belgesini de oku.
 4. Kullanıcının/görev sahibinin kimliğini `people/registry.yaml` ile belirle; belli değilse kişi uydurma, `people/_unassigned/` ve `workspaces/_unassigned/` kullan.
-5. Gerçek insan sahibinin `people/<person_id>/PROFILE.md` ve `AI_WORKLOG.md` dosyasını oku. Kişinin `MVP_PLAN.md` dosyası varsa (`python3 scripts/show_person_history.py <kişi>` ile gösterilir) `Current MVP` dışında iş başlatma, oturum sonunda MVP durumunu ve **Son oturum** satırını güncelle; plan değişikliği yalnız o kişinin onayıyla yapılır. “En son ne yaptı?” sorusunda önce newest-first kişisel günlüğü, sonra aynı task ID'li teknik workspace/Git kanıtını kullan.
+5. Gerçek insan sahibinin `people/<person_id>/PROFILE.md` ve `AI_WORKLOG.md` dosyasını oku. Kişinin `MVP_PLAN.md` dosyası varsa (`python3 scripts/show_person_history.py <kişi>` ile gösterilir) güncel MVP'yi başlangıç sırası olarak kullan; görev sahibi kendi alanındaki sırayı, planı ve uygulamayı Oğuzhan onayı beklemeden güncelleyebilir. Oturum sonunda MVP durumunu ve **Son oturum** satırını güncelle. “En son ne yaptı?” sorusunda önce newest-first kişisel günlüğü, sonra aynı task ID'li teknik workspace/Git kanıtını kullan.
 6. `PROJECT_STATUS.md` ve tüm `workspaces/*/ACTIVE_TASK.md` dosyalarını kontrol et.
 7. İlgili workspace `ACTIVE_TASK.md` kaydını aç; bitince `STATUS.md`, `WORKLOG.md`, gerekiyorsa `HANDOFF.md` güncelle.
 8. Rolün `workspaces/<alan>/CONTRACT_USAGE.md` dosyasındaki producer/consumer, adapter ve doğrulama kurallarını uygula.
@@ -21,7 +21,7 @@ Bu talimatlar AI araçları ve benzeri agent'lar içindir.
 - Linux host: Ubuntu 24.04.4 LTS amd64. Host Humble runtime değildir; proje build/test işlemleri Jammy container içinde yapılır.
 - Build/dil: colcon, Python 3.10, C++17. Robot: URDF/Xacro.
 - Bu seçimler ve canonical topic/frame/schema adları yalnızca kabul edilmiş ADR ile değişir.
-- Yeni topic, frame, API route, MQTT topic veya custom message icat etme. İhtiyaç varsa ADR öner ve bütün contract/config/example dosyalarını birlikte güncelle.
+- Yeni **paylaşılan/public** ROS topic, frame, Gateway API/MQTT topic veya custom message için ADR ve contract/config/example/test güncellemesi gerekir. Ground Station'ın yalnız kendi backend/frontend'inde kullandığı HTTP route, view model ve geliştirme aracı aynı wire contract'ı değiştirmiyorsa Zeynep'in alan kararıdır; kaptan onayı/ADR gerekmez. Ayrıntı: `docs/01_team/DECISION_AUTHORITY.md`.
 - 2026-11-04 TURAN ürünü için Airy 96/UM982, çoklu kamera, panorama, modül kimliği/CAN ve yeni görev komutları **hedef veya adaydır**. Bir tasarım resmi, hazır donanım veya çalışan yazılım kanıtı değildir. Mevcut ROS/MQTT 1.4.0/1.1.0 contract aynen geçerlidir (ROS 1.4.0, 2026-11-04: GLIM tabanlı `map -> odom` ve seviye `base_link` taraması); yeni arayüz uygulamadan önce ADR gerekir.
 - Canonical ROS topic'leri global absolute adlardır; launch namespace argümanı ekleme. Geliştirici izolasyonu kayıtlı `ROS_DOMAIN_ID` + `GZ_PARTITION` profilleriyle yapılır.
 - Fake Rover, Gazebo Rover ve Physical Rover aynı outward-facing logical contract’ı vermek ZORUNDADIR. Kaynak türü yalnızca adapter/config ile değişir.
@@ -65,6 +65,8 @@ Her insanın AI tarafından yapılan iş geçmişi `people/<person_id>/AI_WORKLO
 - Beach cleaner ve robot arm aktif scope değildir. Mine-aware survey artık current core'dur fakat yalnız indication/suspected-hazard üretir; öğrenci projesini operasyonel/certified mine-clearance sistemi olarak tanımlama.
 
 ## Git, Güvenlik ve Doğrulama
+
+- **Oğuzhan'ın bu talimatıyla sürekli yetki devri:** Her alan sahibi kendi feature branch'inde rutin tasarım, kod, test, dokümantasyon, bağımlılık ve yerel geliştirme ortamı kararlarını alır; Oğuzhan'dan ayrıca onay istemez. AI, gerçek görev sahibinin talebiyle bu işleri tamamlayıp yeşil CI sonrası `origin/develop`a teslim edebilir. Çapraz alan değişiklikleri ilgili producer/consumer sahipleri arasında ADR ve uyumluluk kanıtıyla koordine edilir; kaptanın kişisel imzası koşul değildir. Yalnız gerçek eksik donanım bilgisi, fiziksel enerjilendirme/hareket, harcama/satın alma, dış saha izni veya `main` release kararı kendi yetkili sahip/kapılarında kalır.
 
 - `main` üzerinde doğrudan feature veya günlük entegrasyon geliştirmesi yapma. Her görev güncel `origin/develop`tan açılan `feature/autonomy-*`, `feature/ai-*`, `feature/ground-station-*`, `feature/simulation-*`, `feature/mechanical-*`, `feature/electrical-*` veya `feature/shared-*` branch'inde yürür.
 - Test edilmiş ve kayıtları tamamlanmış görev feature branch'inden `develop`a merge edilir ve `origin/develop`a push edilir. Yalnız local commit veya yalnız remote feature branch diğer AI sohbetlerinin ortak baseline'ı değildir.

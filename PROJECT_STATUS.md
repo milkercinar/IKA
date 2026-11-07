@@ -1,5 +1,9 @@
 # Project Status
 
+## 2026-11-07 — ekip karar yetkisi ve Ground entegrasyon engelleri
+
+Oğuzhan, günlük rol kararları ve CI-yeşil `develop` teslimleri için kişisel onay şartını kaldırdı. [Yetki matrisi](docs/01_team/DECISION_AUTHORITY.md) Ground iç API/Fake/salt okunur sim köprüsü, ortak ADR ve release/fiziksel kapıları ayırır. İki ROS Python betiğinin Git execute bit'i bu görevde düzeltildi. ROS 1.4.0, MQTT 1.1.0, schema 1.0.0 değişmedi. `GS-SURVEY-UI-001` PR #23 `4721810` ile `origin/develop` üzerindedir; `GS-SIM-BRIDGE-001` Zeynep'in ayrı feature işidir, bu görev onun test/merge kabulü değildir. Host'ta `nvidia-container-cli` mevcut ancak 2026-11-07 bu oturumda `nvidia-smi` sürücüye erişemedi; GPU hızlanması tekrar ölçülmelidir. Fiziksel hareket/satın alma/gerçek saha yetkisi verilmedi.
+
 Son güncelleme: 2026-11-04 (TURAN ürün yönü dokümanları `4c67692` ile `origin/develop` üzerinde; kod/physical kabulü değildir)
 
 ## TURAN ürün hedefi ile bugünkü uygulama ayrımı

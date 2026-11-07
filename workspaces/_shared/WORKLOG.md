@@ -1,5 +1,13 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-11-07 — SHARED-AUTHORITY-030 — rol yetkisi ve Ground blokajları
+
+- İnsan sahibi Oğuzhan Elmas; uygulayan Oğuzhan Elmas (AI). Zeynep'in `GS-SIM-BRIDGE-001` kodu veya testleri bu göreve atfedilmez.
+- Oğuzhan'ın onay kaldırma talimatı merkezi karar/ADR, AGENTS/AI_CONTEXT, Git/rol/Ground belgeleri ve durum kayıtlarına işlendi. Kaptan kişisel mikro-onay kapısı kalktı; paylaşılan contract değişimi, release ve fiziksel güvenlik kapıları kanıta bağlı.
+- `rover_vehicle_node.py` ve `synthetic_ground_detector.py` Git execute bit'i düzeltildi. ROS/MQTT/schema değişmedi. `GS-SURVEY-UI-001` PR #23 merge kanıtı düzeltildi; Zeynep'in ayrı sim köprüsü feature dalı korunur.
+- Test/Git teslim: Bu kayıt yazılırken beklemede; sonuç follow-up kapanış kaydında verilir. Host `nvidia-container-cli 1.20.0` mevcut, `nvidia-smi` bu oturumda sürücüye erişemedi; GPU hızlanması iddia edilmez.
+- Sonraki adım: repo validatorları ve CI ardından `origin/develop` teslimi.
+
 ## 2026-11-04 - TURAN-MVP-ROUTE-025 - MVP rotası ve kayıt tutarlılığı
 
 - İnsan sahibi: Oğuzhan Elmas; uygulayan AI: Oğuzhan Elmas.

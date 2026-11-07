@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-11-07 — süreç düzeltmesi
+
+`GS-SURVEY-UI-001` PR #23 `4721810` ile `origin/develop` üzerindedir; eski `PR'a hazır/IN_REVIEW` ve “Oğuzhan teyidi bekleniyor” satırları tarihsel kesittir. Fake Rover'ın `completed + partial` semantiği geçerlidir; RTK kalite alanı yokken `bilinmiyor` gösterimi doğrudur. `GS-SIM-BRIDGE-001` ayrı feature dalında Zeynep'in geliştirme işi olarak kalır; bu kayıt onun doğrulama veya merge kanıtı değildir. [Yetki kararı](../../docs/01_team/DECISION_AUTHORITY.md) uyarınca Ground iç işler ve CI-yeşil `develop` teslimi kaptan onayı beklemez.
+
 ## 2026-11-07 - GS-SURVEY-UI-001 (W03) PR'a hazır
 
 - Backend `POST /api/missions/survey` (202): poligonu `command/survey_area` olarak (local_map/map, `survey-policy-v0.1`) şemayla doğrulayıp gönderir; 3 köşeden az poligon 422.
