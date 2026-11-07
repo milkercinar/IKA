@@ -1,5 +1,13 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-07 — R6 tamamlandı; sim LiDAR/kamera montajı değişti -> İlker, Ahmet/Sümeyye
+
+- Durum: OPEN (bilgilendirme)
+- Koordinatör: Oğuzhan Elmas (`R6-MAP-PROJECTION-030`)
+- `/mapping/map` ve `/mapping/traversability` artık `map_projection` tarafından yayınlanıyor (ROS 1.4.0 içinde; topic/tip/frame/QoS değişmedi).
+- Sim montaj varsayımı (`config/simulation/sandbox_dimensions.yaml` `sandbox_v0.5`): `lidar_link` x 0.68 (gövde ön kenarının önü; LiDAR kendi gövdesini görüyordu), `camera_front_link` (0.64, 0, 0.54) aynı mastın üstü. İlker: R15 renklendirme fixture'ı değerleri buradan okumalı, kopyalamamalı. Ahmet/Sümeyye: öne yatık Airy'de sensör düzleminin önünde gövde/kamera kalmamalı; kesin konum CAD ile belirlenecek.
+
+
 ## 2026-11-04 — ROS contract 1.4.0 (R6 GLIM haritalama) -> ekip
 
 - Durum: OPEN (bilgilendirme)
@@ -96,7 +104,7 @@
 
 ### 2026-10-02 - Humble/Fortress Target Container Smoke Test
 
-- Status: OPEN
+- Status: CLOSED (2026-11-07, `R6-MAP-PROJECTION-030`): canonical rover spawn, single `/clock`, `map -> odom -> base_link` with one owner per edge, canonical sensor/scan topics, sim time and no aliases are automated in `rover_bringup/test/test_sim_{smoke,sensors,drive,localization,mapping}.py` inside the Humble/Fortress image (`docs/11_testing/SIMULATION_SMOKE_TEST.md`). Command authority stays a separate open handoff below.
 - Kaynak alan: Architecture Freeze / development environment
 - Hedef alan: Rover Core; Oğuzhan
 - Koordinatör: Oğuzhan veya açıkça atanacak entegrasyon koordinatörü

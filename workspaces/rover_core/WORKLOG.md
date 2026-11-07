@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-11-07 - R6 son dilim: 2D/2.5D projeksiyon, LiDAR öz-dönüş düzeltmesi, R6 DONE
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam devam edelim"; RViz görüntüsü: "hatalı gibi buna bir bak ve düzelt")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-MAP-PROJECTION-030`
+- Yapılanlar: `rover_navigation/scripts/map_projection.py` + `config/map_projection.yaml` (ham bulut, GLIM-düzeltmeli TF, gövde kutusu, dikey bant sayaçları, iki ölçekli zemin, taç altı bilinmiyor, yumuşatılmış eğim + pürüz maliyeti); mapping launch'a eklendi; RViz 2D harita katmanları; `test_sim_mapping.py` test_5/test_6 ve tarama öz-dönüş kontrolü; contract'ta üretici adı; ADR; `EXP_SLAM_001` tamamlandı; smoke handoff kapandı.
+- Geliştirme ölçümleri (GUI, gerçek nesnelere göre kesinlik): ilk 0.71 → iki ölçekli zemin 0.93 → koşudan bağımsız değerlendirme için hizalama eklenince 0.95-0.97; hizasız düşük değer haritanın uzun turda ~0.034 rad yaw kaymasından.
+- Hata ve düzeltme: Oğuzhan'ın gördüğü dikey levha LiDAR'ın kendi gövde üstü/kamerasıydı (0.10-0.30 m, tarama başına ~5300 nokta; taramada ~0.6 m önde kalıcı sahte engel → R8'de Collision Monitor'ü durdururdu). LiDAR x 0.55 → 0.68 (gövde ön kenarının önü); bu kez mast kameranın önüne düştü (görüntüde siyah bant) → kamera mast üstüne (0.64, 0, 0.54). Önündeki yoğun kırmızı alan doğru düz zemin.
+- Doğrulama: tam suit 94/94 (2 atlanan); `EXP_SLAM_001` 0.011 m / 0.0013 rad, kesinlik 0.956; CPU: GLIM ~%177, `map_projection` ~%51, `lio_map_bridge` ~%30.
+- Sonraki adım: R7.
+
 ## 2026-11-04 - R6 dördüncü dilim: GLIM entegrasyonu ve ROS contract 1.4.0
 
 - İnsan sorumlu: Oğuzhan Elmas ("şimdi ne yapman gerekiyorsa onu yap"; contract için "gerekiyorsa yap")

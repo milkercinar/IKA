@@ -1,0 +1,24 @@
+# /mapping/map and /mapping/traversability from the LiDAR, placed in `map` by the
+# GLIM-corrected TF (ADR 2026-11-04 R6 map projection, ROS contract 1.4.0).
+# status: simulation_only. Vehicle capability values (slope, step, clearance) are
+# NOT measured for the real tank; they are generic placeholders until accepted
+# drive/terrain evidence exists. "Free" here is navigation occupancy only and
+# never a survey or safety statement.
+map_projection:
+  ros__parameters:
+    resolution_m: 0.2
+    size_m: 60.0                 # square grid centered on the map origin
+    z_min_m: -3.0                # vertical bins of every cell (map z)
+    z_max_m: 5.0
+    z_bin_m: 0.1
+    max_range_m: 25.0            # points farther from the rover are ignored
+    max_points_per_scan: 20000   # random subsample before projection
+    ground_window_m: 1.0         # local ground = lowest return in this window
+    wide_ground_window_m: 5.0    # fallback when the local window saw only overhead returns (canopy)
+    obstacle_min_height_m: 0.15  # placeholder: matches the scan slice lower bound
+    obstacle_max_height_m: 1.2   # placeholder: returns above this are overhead (canopy)
+    min_obstacle_hits: 3
+    max_slope_deg: 20.0          # placeholder: lethal ground slope
+    rough_cost: 0.3              # placeholder: cost share of repeated sub-obstacle steps (clods, small stones)
+    rough_min_height_m: 0.10     # placeholder: lower bound of the roughness band
+    publish_rate_hz: 1.0

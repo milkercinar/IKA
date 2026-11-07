@@ -58,6 +58,30 @@ Visualization Manager:
       Color Transformer: AxisColor
       Axis: Z
       Decay Time: 0
+    - Class: rviz_default_plugins/Map
+      Name: 2D map /mapping/map
+      Enabled: true
+      Alpha: 0.6
+      Color Scheme: map
+      Draw Behind: true
+      Topic:
+        Value: /mapping/map
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Map
+      Name: Traversability /mapping/traversability
+      Enabled: false
+      Alpha: 0.6
+      Color Scheme: costmap
+      Draw Behind: true
+      Topic:
+        Value: /mapping/traversability
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
     - Class: rviz_default_plugins/LaserScan
       Name: Scan /sensors/lidar/scan
       Enabled: false

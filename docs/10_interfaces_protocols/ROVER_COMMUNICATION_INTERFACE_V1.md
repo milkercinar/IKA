@@ -37,9 +37,9 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | `/sensors/camera/front/camera_info` | `sensor_msgs/msg/CameraInfo` | camera -> perception | calibrated values, no guesses |
 | `/localization/pose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | `lio_map_bridge` (GLIM) -> consumers/Gateway | frame `map`; base_link pose with GLIM covariance |
 | `/localization/odometry` | `nav_msgs/msg/Odometry` | local EKF -> Nav2 | `odom`/`base_link`; local EKF owns TF |
-| `/mapping/map` | `nav_msgs/msg/OccupancyGrid` | projection of the 3D map -> Nav2/Gateway | core 2D navigation map (1.4.0; producer node is the next R6 slice) |
+| `/mapping/map` | `nav_msgs/msg/OccupancyGrid` | `map_projection` -> Nav2/Gateway | core 2D navigation map in `map`: 100 obstacle (0.15-1.2 m above local ground, sim placeholders), 0 ground seen, -1 not observed (incl. under canopy); navigation occupancy only, never a survey/safety statement |
 | `/mapping/points` | `sensor_msgs/msg/PointCloud2` | `lio_map_bridge` from GLIM -> storage/view/traversability | core 3D map in `map`; republished when GLIM updates its global map (at most every 10 s) |
-| `/mapping/traversability` | `nav_msgs/msg/OccupancyGrid` | 3D/terrain projection -> Nav2/Gateway | 2.5D-derived navigation product; not survey evidence |
+| `/mapping/traversability` | `nav_msgs/msg/OccupancyGrid` | `map_projection` -> Nav2/Gateway | 2.5D cost 0-99 from local ground slope and repeated sub-obstacle steps, 100 obstacle/lethal slope, -1 unknown; vehicle limits are simulation placeholders; not survey evidence |
 | `/mapping/survey_state` | `rover_interfaces/msg/SurveyGrid` | coverage evaluator -> planner/Gateway | evidence state; `scanned_no_indication` is not safe/cleared |
 | `/mapping/hazard_zones` | `rover_interfaces/msg/HazardZoneArray` | anomaly policy -> Nav2/Gateway | uncertainty-aware keep-out/exclusion zones |
 | `/cmd_vel_nav` | `geometry_msgs/msg/Twist` | Nav2 `controller_server` + `behavior_server` -> selector | autonomous candidate command; recovery behaviors use the same protected route |

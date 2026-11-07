@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-07 — R6-MAP-PROJECTION-030 — R6 son dilim: 2D/2.5D harita projeksiyonu, LiDAR öz-dönüş düzeltmesi, R6 tamamlandı
+
+- Kayıt durumu: COMPLETED (MVP R6 DONE; Current MVP R7)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "tamam devam edelim" ile R6'nın kalan işini başlattı; çalışma sırasında RViz ekran görüntüsüyle "hatalı gibi buna bir bak ve düzelt" dedi.
+- İstek ve kapsam: R6'yı bitirmek (Nav2 için 2D harita ve 2.5D geçilebilirlik, kabul) ve görüntüdeki hatayı bulup düzeltmek.
+- Başlangıç durumu: `origin/develop` `9fbbecb` (iki günde AI I3-I9, Baran anomali veri seti, Zeynep survey UI ve 2026-11-07 yetki devri ADR'si birleşmişti; R6 dosyalarıyla çakışma yok); R6 IN_PROGRESS, `/mapping/map` ve `/mapping/traversability` yok.
+- Ayrıntılı yapılanlar: `map_projection` düğümü (GLIM haritası zemin bandı içermediği için ham bulut + GLIM-düzeltmeli TF; gövde kutusu launch'ta `sandbox_dimensions.yaml`'dan; iki ölçekli zemin ile taç altı hatası giderildi; zeminin görülmediği hücre "boş" değil bilinmiyor; eğim 1 m yumuşatılmış zeminden; pürüz eşiği 0.10 m; hiçbir callback beklemez). Görüntüdeki dikey levha: LiDAR öz-dönüşü (ölçümle kanıtlandı) → montaj varsayımı gövde ön kenarının önüne, kamera mast üstüne (ikinci düzeltme kamera görüntüsündeki siyah bandı giderdi). Test: ızgara sözleşmesi, test-only dünya geometrisine göre eşikli doğruluk, taramada öz-dönüş regresyonu. Contract 1.4.0 içinde üretici adı (`map_projection`); ADR; `EXP_SLAM_001` tamamlandı; smoke handoff CLOSED; MVP planı R6 DONE / R7 NEXT; harita kaydetme R13'e taşındı.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_navigation/{scripts/map_projection.py,config/map_projection.yaml,launch/lio_mapping.launch.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{test/test_sim_mapping.py,rviz/sim.rviz,package.xml}`; `config/simulation/sandbox_dimensions.yaml`; `compatibility/{topic_contract,versions}.yaml`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `PROJECT_STATUS.md`; `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`; `docs/11_testing/{SIMULATION_SMOKE_TEST,SIM_MANUAL_CHECKLIST}.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG,experiments/EXP_SLAM_001}.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R6 2D/2.5D Harita Projeksiyonu ve LiDAR-Kamera Montaj Düzeltmesi". ROS 1.4.0 (yalnız üretici adı tamamlandı; topic/tip/frame/QoS aynı), MQTT 1.1.0, payload 1.0.0 değişmedi. Montaj ve araç kabiliyeti eşikleri sim varsayımı; Mekanik CAD ve ölçüm bekler.
+- Doğrulama: tam colcon suit 94 test, 0 hata, 2 atlanan (`rover_perception` tespit testi, Git dışı model/veri); `EXP_SLAM_001` harita pozu 0.011 m / 0.0013 rad, doluluk kesinliği 0.954 ve 0.956, kutu 16/12 hücre, başlangıç boş ve düşük maliyet 1.000; GUI öz-dönüş ölçümü öncesi/sonrası; kamera görüntüsü; altı repo validatörü.
+- Çalıştırılmayanlar: Nav2'nin bu haritaları tüketmesi (R8); harita kaydetme/yükleme (R13); açık alan ve batıdan rampa senaryosu; Jetson yükü; fiziksel montaj.
+- Git teslimi: `feature/autonomy-r6-map-projection`; commit, CI ve `origin/develop` teslimi bu oturumda; integrated commit Git geçmişinde.
+- Handoff ve bağımlılıklar: Ahmet/Sümeyye için not: dome-forward Airy'de sensör düzleminin önünde gövde/kamera kalmamalı (ADR). İlker için: ön kamera konumu (0.64, 0, 0.54) değişti; R15 kalibrasyon fixture'ı bunu sandbox'tan okumalı.
+- Açık riskler ve TBD: Eşikler ve montaj sim varsayımı; `map_projection` döngü kapatma düzeltmelerini geçmiş hücrelere uygulamaz; Python projeksiyonun Jetson yükü; rampa doğudan dolu görünür (yüksek ucu gerçek basamak); smoke kapanışında daha önce görülen aralıklı Gazebo köprüsü çökmesi bu koşularda tekrarlamadı.
+- Sonraki adım: MVP R7 `rover_vehicle` `/cmd_vel` ve `/sensors/lidar/scan` tazelik kilidi.
+
+
 ## 2026-11-07 — SHARED-AUTHORITY-030 kapanış — CI ve develop teslimi
 
 - Kayıt durumu: COMPLETED; önceki aynı ID'li PARTIAL kayıt entegrasyon öncesi anı gösterir.

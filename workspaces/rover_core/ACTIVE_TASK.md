@@ -1,16 +1,16 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (dört dilim teslim edildi)
+Status: DONE (MVP R6 tamamlandı)
 
-- Son güncelleme: 2026-11-04
+- Son güncelleme: 2026-11-07
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın kararıyla ("gerçek tankımıza en yakın ... C seçeneği", GLIM PPA'ya izin, ölçüler)
-- Görev kimliği: `R6-LIO-INTEGRATION-029` (MVP R6 dördüncü dilimi; önceki dilimler `0281cc0`, `6099cfc`, `63968f3`)
-- Branch: `feature/autonomy-r6-lio-mapping`
-- Amaç: GLIM'i kalıcı olarak entegre etmek: `lio_map_bridge` (`map -> odom`, `/localization/pose`, `/mapping/points`), seviye tarama, ROS contract 1.4.0, testler.
-- Ortak bileşen: `rover_navigation` (GLIM launch/config, `lio_map_bridge`, tarama projeksiyonu), `rover_bringup` (launch, rviz, testler), `compatibility/*` (ROS 1.4.0), `rover_simulation` dünya/arazi/launch, `config/simulation/{sandbox_dimensions,sensor_models}.yaml`, `rover_description` (LiDAR görseli/test), `rover_navigation` sim Collision Monitor poligonu, `docker/Dockerfile.sim`, `interfaces/tests/validate_ros_contract.py`.
-- Mevcut kontrol noktası: GLIM entegrasyonu tamam ve test edildi (ROS 1.4.0). Kalan R6 işi: `/mapping/map` + `/mapping/traversability` projeksiyonu, harita kaydetme, tam `EXP_SLAM_001`.
-- Son doğrulama: 2026-11-04 GLIM entegrasyonu: tam suit iki koşu (1. koşu 82'de 1 aralıklı smoke kapanış çökmesi, smoke tek başına 3/3; 2. koşu 82/82, 1 atlanan); `EXP_SLAM_001` LIO dilimi 0.013 m. Önceki: orman dünyası 70/70; arazi dilimi 68/68 (`EXP_SLAM_002` 0.007 m); önceki dilim: yeni imaj `ika-dev-sim:latest` (`4690f94ab62b`, GLIM 1.2.2); tam colcon suit 63 test (tek etiket testi düzeltilip paket 16/16 yeniden koşuldu); `EXP_SLAM_002` yeni modelle 0.006 m / 0.0001 rad; GUI'de Airy profili ~9.8 Hz, `/clock` ~244 Hz; altı repo validatörü.
-- Sonraki adım: 3B haritadan `/mapping/map` ve `/mapping/traversability` projeksiyon düğümü.
-- Çakışma kontrolü: Diğer workspace aktif görevleri bu dosyalara dokunmuyor.
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("tamam devam edelim"; RViz görüntüsündeki hata için "buna bir bak ve düzelt")
+- Görev kimliği: `R6-MAP-PROJECTION-030` (MVP R6 son dilimi; önceki dilimler `0281cc0`, `6099cfc`, `63968f3`, `26ba4de`)
+- Branch: `feature/autonomy-r6-map-projection`
+- Amaç: 3B haritadan Nav2'ye `/mapping/map` ve `/mapping/traversability`; R6 kabulünü kapatmak.
+- Ortak bileşen: `rover_navigation` (`map_projection`, mapping launch), `rover_bringup` (test, RViz), `config/simulation/sandbox_dimensions.yaml` (LiDAR/kamera montaj varsayımı), `compatibility/topic_contract.yaml` (üretici adı), `docs/10_interfaces_protocols`, `docs/11_testing`.
+- Mevcut kontrol noktası: R6 DONE; R7 NEXT.
+- Son doğrulama: 2026-11-07 tam colcon suit 94 test, 0 hata, 2 atlanan (İlker'in Git dışı model/veri gerektiren tespit testi); `EXP_SLAM_001` harita pozu 0.011 m, 2D doluluk kesinliği 0.956; GUI'de öz-dönüş ölçümü (öncesi 0.10-0.30 m'de ~5300 nokta, sonrası en yakın düzlem dönüşü 0.65 m, taramada zarf içi 0) ve kamera görüntüsü kontrolü; altı repo validatörü.
+- Sonraki adım: MVP R7 `rover_vehicle` `/cmd_vel` ve `/sensors/lidar/scan` tazelik kilidi.
+- Çakışma kontrolü: 2026-11-07 develop'taki AI/Ground/yetki devri değişiklikleri bu dosyalara dokunmuyor.

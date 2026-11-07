@@ -1,5 +1,24 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-07 — R6 2D/2.5D Harita Projeksiyonu ve LiDAR-Kamera Montaj Düzeltmesi
+
+Status: Accepted (Oğuzhan Elmas, Rover Core sahibi: "tamam devam edelim"; görüntüdeki hatayı "buna bir bak ve düzelt"). ROS contract 1.4.0 içinde kalır: yalnız 1.4.0 ADR'sinde "sonraki dilim" diye bırakılan `/mapping/map` ve `/mapping/traversability` üreticisi adlandırıldı; topic/tip/frame/QoS değişmedi.
+
+Context:
+- GLIM'in kayıt girdisinden zemin bandı çıkarıldığı için GLIM haritasında zemin yoktur; 2.5D geçilebilirlik zemin ister.
+- Oğuzhan'ın RViz görüntüsünde aracın önünde dikey bir nokta levhası vardı. Ölçüm: her taramada ~5.300 nokta (bulutun ~%10'u) sensörden 0.10-0.30 m'de, yani LiDAR aracın kendi gövde üstünü ve kamerasını görüyordu. Öne yatık yarımkürenin görüşü sensörden geçen dikey düzlemde başlar; montaj varsayımı (x 0.55) gövde ön kenarının (0.65) 10 cm gerisindeydi. Bu öz-dönüşler 2D taramada aracın ~0.6 m önünde kalıcı engel üretiyor, R8'de Collision Monitor'ü sürekli durdururdu. Önündeki yoğun kırmızı alan ise doğru yükseklikte düz zemindir (bu sensör pozunda halkaların çoğu ilk birkaç metreye düşer).
+
+Decision:
+- `rover_navigation/scripts/map_projection.py` (`launch/lio_mapping.launch.py` içinde, `config/map_projection.yaml`) ham `/sensors/lidar/points`'i GLIM-düzeltmeli `map -> base_link` TF ile `map`'e yerleştirir; aracın kendi gövde kutusu (`sandbox_dimensions.yaml`'dan) atılır. 0.2 m hücre, 60 × 60 m ızgara; hücre başına en düşük dönüş ve 0.1 m dikey bant sayaçları. Yerel zemin 1 m penceredeki en düşük dönüştür; bu, 5 m penceredekinden 1.2 m'den fazla yüksekse (taç altı) geniş pencere kullanılır. `/mapping/map`: zeminin 0.15-1.2 m üstünde ≥ 3 dönüş = 100; hücrenin kendi en düşük dönüşü zeminse 0; aksi -1 (taç altı dahil, asla "boş" değil). `/mapping/traversability`: 1 m yumuşatılmış zemin eğimi / 20° + tekrarlı 0.10-0.15 m pürüz × 0.3, eğim ≥ sınır ve engeller 100, -1 bilinmiyor. Eşikler araç kabiliyeti ölçülmediği için sim yer tutucusudur. GLIM döngü kapatma düzeltmeleri önceden doldurulmuş hücrelere geri uygulanmaz. Callback'lerde beklenmez.
+- LiDAR montaj varsayımı gövde ön kenarının hemen önüne alındı (`lidar_link` x 0.68, `sandbox_v0.5`); ön kamera aynı rijit mastta LiDAR'ın üstüne/arkasına (0.64, 0, 0.54) alındı ki ne LiDAR'ın görüş düzleminin önünde kalsın ne de LiDAR gövdesi kameranın düşey görüşüne (±29.4°; LiDAR üstü 47.7° aşağıda) girsin. Toplam yükseklik yer tutucusu 0.70 m. Kesin konum Mekanik CAD'e bağlıdır; gerçek montajda da sensör düzleminin önünde gövde/kamera kalmamalı ya da öz-filtre gerekir.
+- Hesaplama kanıtı (GUI sim, 16 çekirdekli geliştirme hostu, sürüş sırasında `ps`): GLIM ~%177 CPU / ~300 MB, `map_projection` ~%51 / ~98 MB, `lio_map_bridge` ~%30 / ~52 MB, `pointcloud_to_laserscan` ~%6; Gazebo sunucu+GUI ~%330. Jetson ölçümü yoktur.
+
+Consequences:
+- `test_sim_mapping.py` 2D ızgaraların sözleşmesini, test-only dünya geometrisine göre doluluk kesinliğini (≥ 0.85, 0.5 m), büyük kutunun görülmesini, başlangıç alanının boş ve düşük maliyetli olmasını ve taramada araç zarfı içinde dönüş olmamasını (öz-dönüş regresyonu) eşikli denetler.
+- Harita kaydetme/sürümleme R6'dan sonraki survey işine (R13) taşındı; GLIM kapanışta kendi dökümünü çalışma dizinine yazar.
+- `map_projection` Python/numpy'dır; Jetson'da yük ölçülmeli, gerekirse C++'a taşınır.
+
+
 ## 2026-11-07 — Alan sahiplerine günlük karar ve develop teslim yetkisi
 
 Status: Accepted by Oğuzhan Elmas ("benim onayımı kaldır ki daha rahat devam edebilsinler").

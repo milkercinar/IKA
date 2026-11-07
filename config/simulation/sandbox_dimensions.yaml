@@ -1,6 +1,6 @@
 schema_version: "1.2"
 status: simulation_only
-revision: sandbox_v0.4_as_is_envelope_airy_candidate_mount
+revision: sandbox_v0.5_lidar_ahead_of_hull_front
 evidence_source: owner_reported_as_is_envelope_plus_simulation_placeholders
 # Owner-reported as-is outer envelope of the existing tracked tank. These three
 # values are evidence; everything else in this file is a labeled simulation
@@ -18,7 +18,7 @@ base_envelope:
   length_m: 1.300
   width_m: 0.772
   hull_height_m: 0.486
-  height_m: 0.65
+  height_m: 0.70
   collision_monitor_polygon_xy_m:
     - [0.65, 0.386]
     - [0.65, -0.386]
@@ -49,8 +49,13 @@ sensor_mounts:
   # Chassis top is z = 0.366 in base_link. All mounts are simulation assumptions
   # until Mechanical CAD/as-built; the LiDAR follows the TURAN Airy 96 candidate
   # layout: short rigid upper-front bracket, dome axis tilted forward (+X).
-  lidar_link: {xyz: [0.55, 0.0, 0.466], rpy: [0.0, 1.5707963, 0.0]}
-  camera_front_link: {xyz: [0.62, 0.0, 0.40], rpy: [0.0, 0.0, 0.0]}
+  # The dome-forward field of view begins at the vertical plane through the
+  # sensor, so the sensor sits just ahead of the hull front (x 0.65): anything
+  # ahead of that plane (hull top, camera) would be seen as a self-return.
+  lidar_link: {xyz: [0.68, 0.0, 0.466], rpy: [0.0, 1.5707963, 0.0]}
+  # Camera on the same rigid mast, above and just behind the LiDAR: behind the
+  # LiDAR's field-of-view plane and with the LiDAR body below its vertical FOV.
+  camera_front_link: {xyz: [0.64, 0.0, 0.54], rpy: [0.0, 0.0, 0.0]}
   imu_link: {xyz: [0.0, 0.0, 0.105], rpy: [0.0, 0.0, 0.0]}
   gnss_link: {xyz: [-0.45, 0.0, 0.42], rpy: [0.0, 0.0, 0.0]}
   # Generic single-head logical origin on the future removable front module;

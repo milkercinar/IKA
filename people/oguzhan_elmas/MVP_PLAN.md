@@ -1,7 +1,7 @@
 # Oğuzhan Elmas — MVP Planı
 
-Current MVP: R6
-Son güncelleme: 2026-11-04
+Current MVP: R7
+Son güncelleme: 2026-11-07
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
 Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edilebilir MVP'lere bölünmüş halidir. Hangi AI (AI araçları) açılırsa açılsın **nerede kalındığını ve sıradaki işi buradan okur.** Ayrıntılı geçmiş [AI_WORKLOG.md](AI_WORKLOG.md) içindedir; bu dosya ileriye dönük plandır.
@@ -60,8 +60,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R3 | Simüle sensörler ve bridge | DONE | R2 | LiDAR/IMU/GNSS/kamera + normalized ground detector canonical topic, tip ve frame ile yayında |
 | R4 | Palet sürüşü, odometri ve `rover_vehicle` adapter | DONE | R3 | `/cmd_vel` ile rover hareket ediyor; komut kesilince duruyor |
 | R5 | Lokal EKF (`odom -> base_link`) | DONE | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
-| R6 | Core 3D mapping + Nav map products | IN_PROGRESS | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
-| R7 | `rover_vehicle` freshness interlock | TODO | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
+| R6 | Core 3D mapping + Nav map products | DONE | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
+| R7 | `rover_vehicle` freshness interlock | NEXT | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | TODO | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
 | R13 | Bounded coverage + survey state | TODO | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
 | R14 | Synthetic anomaly + hazard keep-out/replan | TODO | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
@@ -161,23 +161,23 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R6 — Core 3D mapping + Nav map products
 
-- Durum: IN_PROGRESS
+- Durum: DONE
 - Takvim hedefi: W03'te stack/projeksiyon ADR kararı; W04'te çalışan 3B/2D/2.5D ürünleri.
 - Hedef: Core 3D map ile Nav2'nin kullanacağı 2D/2.5D ürünleri aynı `map` frame ve tek TF ownership altında üretmek.
 - Kapsam (2026-11-04 güncel): GLIM 1.2.2 LiDAR-inertial 3B harita + `lio_map_bridge` (`map -> odom`, `/localization/pose`, `/mapping/points`; ROS 1.4.0) -> `pointcloud_to_laserscan` seviye `base_link` taraması -> 3B haritadan `/mapping/map` ve `/mapping/traversability` projeksiyonu -> harita kaydetme/sürümleme. SLAM Toolbox canonical değil.
 - TURAN notu (2026-11-04, Oğuzhan kararıyla güncellendi): R6 C yolunu (GLIM LiDAR-inertial) izler; sim LiDAR Airy 96 aday profili ve öne yatay montajdır, gövde zarfı as-is ölçülerdir (ilk dilim ADR'si). Seçim öne yatay yarımkürede bozulmamalı: arka kör alan, `/sensors/lidar/scan` projeksiyonunun anlamı ve R7 tazelik kaynağı ADR'de açıkça ele alınır.
 - Kabul kriterleri:
-  - [ ] 3B mapper, point-cloud-to-scan ve 2.5D traversability seçimi test dünyası/hesaplama kanıtıyla ADR'de; gerçek sensör parametresi gibi sunulmuyor. (3B mapper ve tarama: ADR "R6 LiDAR-Inertial Haritalama" + `EXP_SLAM_003`; 2.5D seçimi açık.)
+  - [x] 3B mapper, point-cloud-to-scan ve 2.5D traversability seçimi test dünyası/hesaplama kanıtıyla ADR'de; gerçek sensör parametresi gibi sunulmuyor. (ADR "R6 LiDAR-Inertial Haritalama" + "R6 2D/2.5D Harita Projeksiyonu", `EXP_SLAM_003`, CPU/bellek ölçümü; eşikler sim yer tutucusu.)
   - [x] ADR, Airy 96 öne yatay aday geometrisine uyarlanabilirliği ve contract'taki `/localization/pose` (frame `map`) üreticisini açıkça bağlıyor. (Sim LiDAR Airy aday profili; üretici `lio_map_bridge`, ROS 1.4.0.)
   - [x] `map -> odom -> base_link` kesintisiz; her edge'in tek yayıncısı var. (`test_sim_mapping.py` test_1 + `test_sim_localization.py` test_2, 2026-11-04.)
-  - [ ] `/mapping/points` core 3D output and `/mapping/traversability` publish with valid frame/time. (`/mapping/points` geçti; `/mapping/traversability` yok.)
-  - [ ] Test dünyasında gezinti sonrası 3D/2D products tutarlı; kayıtlı `EXP_SLAM_001`.
-  - [ ] `SIMULATION_SMOKE_TEST.md` tamamen geçiyor; `_shared/HANDOFF.md` smoke test kaydı kapanıyor.
-- Son oturum: 2026-11-04 — İlk dilim (`R6-REAL-TANK-SLICE1-026`): Oğuzhan'ın as-is ölçüleri (1300 × 772 × 486 mm) modele, sim LiDAR Airy 96 aday datasheet profili ve öne yatay montaj, `Dockerfile.sim`'e sabit sürümlü GLIM 1.2.2 (ADR). Tam suit koşuldu (tek etiket testi düzeltildi). GLIM fizibilite denemesi: LiDAR-IMU dönüşümü doğru; kusursuz düz sim zemininde sensöre sabit tarama deseni dönüşü bastırıyor (zemin kırpılınca 9.5 m karışık rotada 0.057 m / 0.5°, EKF 0.33 m). Kabul değil, teşhis. Kalan: gerçekçi arazi dünyası; R6 haritalama ADR'si (GLIM TF yalıtımı, `map -> odom` sahibi, `/sensors/lidar/scan` frame'i, ROS 1.4.0); GLIM entegrasyonu ve `EXP_SLAM_001`. İkinci dilim (`R6-TERRAIN-SLICE2-027`): görsel mikro-rölyef + 12 kaya, tam suit 68/68; `EXP_SLAM_003` (13 deneme) gösterdi ki yatık montajda zemin noktaları dönüşü bastırıyor, zemin bandı çıkarılınca GLIM 0.031 m / 0.95° (EKF 0.341 m). Üçüncü dilim (`R6-WOODED-WORLD-028`): Oğuzhan'ın isteğiyle ağaçlık-kayalık toprak açıklık (162 ağaç, 90 çalı, 140 kaya), tam suit 70/70; GLIM bu ortamda 4 mm / 0°. Dördüncü dilim (`R6-LIO-INTEGRATION-029`): GLIM entegre (ADR + ROS contract 1.4.0): `lio_map_bridge` tek `map -> odom` yayıncısı, `/localization/pose`, `/mapping/points`, seviye `base_link` taraması; `EXP_SLAM_001` LIO dilimi 0.013 m / 0.001 rad (eşik 0.20 m / 0.07 rad). Kalan: `/mapping/map` + `/mapping/traversability` projeksiyonu, harita kaydetme ve tam `EXP_SLAM_001`. Tek sonraki adım: 3B haritadan 2D/2.5D projeksiyon düğümü.
+  - [x] `/mapping/points` core 3D output and `/mapping/traversability` publish with valid frame/time. (`test_sim_mapping.py` test_4/test_5.)
+  - [x] Test dünyasında gezinti sonrası 3D/2D products tutarlı; kayıtlı `EXP_SLAM_001`. (Harita pozu 0.011 m; 2D doluluk kesinliği 0.956; test_6.)
+  - [x] `SIMULATION_SMOKE_TEST.md` tamamen geçiyor; `_shared/HANDOFF.md` smoke test kaydı kapanıyor. (Altı madde otomatik; handoff 2026-11-07 CLOSED.)
+- Son oturum: 2026-11-04 — İlk dilim (`R6-REAL-TANK-SLICE1-026`): Oğuzhan'ın as-is ölçüleri (1300 × 772 × 486 mm) modele, sim LiDAR Airy 96 aday datasheet profili ve öne yatay montaj, `Dockerfile.sim`'e sabit sürümlü GLIM 1.2.2 (ADR). Tam suit koşuldu (tek etiket testi düzeltildi). GLIM fizibilite denemesi: LiDAR-IMU dönüşümü doğru; kusursuz düz sim zemininde sensöre sabit tarama deseni dönüşü bastırıyor (zemin kırpılınca 9.5 m karışık rotada 0.057 m / 0.5°, EKF 0.33 m). Kabul değil, teşhis. Kalan: gerçekçi arazi dünyası; R6 haritalama ADR'si (GLIM TF yalıtımı, `map -> odom` sahibi, `/sensors/lidar/scan` frame'i, ROS 1.4.0); GLIM entegrasyonu ve `EXP_SLAM_001`. İkinci dilim (`R6-TERRAIN-SLICE2-027`): görsel mikro-rölyef + 12 kaya, tam suit 68/68; `EXP_SLAM_003` (13 deneme) gösterdi ki yatık montajda zemin noktaları dönüşü bastırıyor, zemin bandı çıkarılınca GLIM 0.031 m / 0.95° (EKF 0.341 m). Üçüncü dilim (`R6-WOODED-WORLD-028`): Oğuzhan'ın isteğiyle ağaçlık-kayalık toprak açıklık (162 ağaç, 90 çalı, 140 kaya), tam suit 70/70; GLIM bu ortamda 4 mm / 0°. Dördüncü dilim (`R6-LIO-INTEGRATION-029`): GLIM entegre (ADR + ROS contract 1.4.0): `lio_map_bridge` tek `map -> odom` yayıncısı, `/localization/pose`, `/mapping/points`, seviye `base_link` taraması; `EXP_SLAM_001` LIO dilimi 0.013 m / 0.001 rad (eşik 0.20 m / 0.07 rad). Kalan: `/mapping/map` + `/mapping/traversability` projeksiyonu, harita kaydetme ve tam `EXP_SLAM_001`. Beşinci dilim (`R6-MAP-PROJECTION-030`, 2026-11-07): `map_projection` (`/mapping/map`, `/mapping/traversability`); Oğuzhan'ın RViz görüntüsündeki dikey levha LiDAR öz-dönüşüydü (montaj gövde ön kenarının gerisinde) → LiDAR x 0.68, kamera mast üstü, öz-dönüş regresyon testi; tam suit 94/94 (2 atlanan, İlker'in model dosyası gerektiren testleri). R6 DONE. Harita kaydetme/sürümleme R13'e taşındı. Tek sonraki adım: R7 `rover_vehicle` tazelik kilidi.
 
 ### R7 — `rover_vehicle` freshness interlock
 
-- Durum: TODO
+- Durum: NEXT
 - Takvim hedefi: W04 (16-22 Kas); R8'den ve hareketli survey'den önce.
 - Hedef: Humble Collision Monitor'ün fail-open açığının yazılımda kapatılması.
 - Kapsam: `rover_vehicle` içinde `/cmd_vel` ve `/sensors/lidar/scan` tazelik kontrolü; biri bayatsa sıfır hız ve `/vehicle/status` uyarısı. Zaman aşımı değerleri simulation-only.
@@ -206,7 +206,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Durum: TODO
 - Takvim hedefi: W05 (23-29 Kas), G03 ilk entegrasyon kesiti; Nav2 hareket kabulü R8'e bağlı.
 - Hedef: Ground Station'ın verdiği local-map polygon içindeki ulaşılabilir alanı audit edilebilir policy ile taramak.
-- Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı.
+- Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı. R6'dan taşınan: haritayı (`/mapping/points` + 2D/2.5D ızgaralar) görev başına sürüm/zaman/frame bilgisiyle kaydetme ve geri yükleme.
 - Kabul kriterleri:
   - [ ] Self-intersecting/invalid/WGS84 polygon rejected; valid local-map polygon accepted.
   - [ ] Only valid health/pose/height samples create `scanned_no_indication`; terminology tests reject safe/cleared inference.

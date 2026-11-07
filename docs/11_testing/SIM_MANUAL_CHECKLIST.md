@@ -51,6 +51,7 @@ Bu liste L1 simülasyon davranışını kontrol eder; fiziksel doğruluk, güven
 | 15 | R6 | `ros2 run tf2_ros tf2_echo map odom`; RViz "Map pose" okları | `map -> odom` var ve yavaş değişiyor; yeşil harita pozu oklar rotayı izliyor. Kavisli sürüşte EKF okları (mavi) birkaç dm sapabilir, harita pozu sapmaz. |
 | 16 | R6 | Alanda birkaç tur at, RViz "3D map /mapping/points" | Ağaçlar, kayalar ve engeller birikmiş 3B harita olarak görünüyor; harita GLIM güncelledikçe (≤ 10 s) yenilenir, ilk harita birkaç metre sürüşten sonra gelir. |
 | 17 | R6 | RViz "Scan /sensors/lidar/scan" katmanını aç | Sarı tarama `base_link` çevresinde yalnız önde; arkada nokta yok (LiDAR öne yatık, arka anlık kör; boşluk 'serbest alan' değildir). |
+| 18 | R6 | RViz "2D map /mapping/map" (ve isteğe bağlı "Traversability") katmanı | Ağaç gövdeleri, kayalar, kutular ve duvar siyah (dolu); görülen zemin açık; taç altı ve gölgeler bilinmiyor (gri). Boş hücre yalnız navigasyon doluluğudur, güvenli/temiz alan değildir. |
 
 ## 2. Bilinen L1 Davranışları
 
