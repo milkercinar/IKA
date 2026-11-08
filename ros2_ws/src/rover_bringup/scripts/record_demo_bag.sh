@@ -6,7 +6,7 @@
 # Records what the Gateway needs (pose, odometry, vehicle status, battery) plus
 # the map products, scan, TF and /clock for an RViz replay. The raw LiDAR cloud
 # (~27 MB/s) and camera images are left out so the bag stays small enough to
-# hand over (~0.2 MB/s). Record with the GPU/GUI simulation: a headless software
+# hand over (~0.8 MB/s, mostly the live /mapping/points; zip shrinks it to ~25 %). Record with the GPU/GUI simulation: a headless software
 # rendered sim runs at ~0.3x real time and the bag then replays at that pace.
 set -euo pipefail
 

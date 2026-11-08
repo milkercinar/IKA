@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-08 — GATEWAY-TELEMETRY-033 ek — Gösterim kaydı alındı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "sen sür ve kayıt al".
+- İstek ve kapsam: Zeynep'e gönderilecek sunum kaydını almak.
+- Başlangıç durumu: `develop` `f8b9178`; yalnız headless 26 s deneme kaydı vardı (sunuma uygun değil).
+- Ayrıntılı yapılanlar: GUI sim (GPU, ~0.85× gerçek zaman) + Gateway + yerel broker (yalnız localhost ve Docker köprüsü); `/localization/pose` ile noktadan noktaya giden geçici sürücü betiği (scratchpad, repoya girmedi): (3, 1.5) hedefi → (3, -2.5) → (-1.5, -3) → (-4, -3) hedefi → başlangıç → yerinde tam tur; `record_demo_bag.sh` ile kayıt; zip; ROS taban imajında ayrı `ROVER_ID` ile tekrar oynatma doğrulaması. Belgedeki boyut tahmini düzeltildi.
+- Değiştirilen/oluşturulan dosyalar: `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`; `ros2_ws/src/rover_bringup/scripts/record_demo_bag.sh` (yorum); `people/oguzhan_elmas/AI_WORKLOG.md`. Repo dışı: `~/ika_bags/demo_drive_20261108/` ve `.zip`.
+- Kararlar ve contract etkisi: Yok.
+- Doğrulama: tüm ara noktalara ulaşıldı; sürüşte LiDAR kilidi duruşu 0; varışta harita pozu gerçek pozdan ~3 mm; kayıt 101 s / 79 MB / zip 18.5 MB; canlı MQTT durumu `idle → manual → idle`; tekrar oynatmada 60 s içinde 120 konum, rota aralığı x -4..3.1, y -3..1.5 m.
+- Çalıştırılmayanlar: Zeynep'in makinesinde oynatma; RViz'de kayıttan harita gösterimi.
+- Git teslimi: `feature/gateway-telemetry-slice` üzerinde belge düzeltmesi; CI sonrası `develop`.
+- Handoff ve bağımlılıklar: Zip Oğuzhan tarafından Zeynep'e iletilecek; `_shared/HANDOFF.md` "Gateway telemetri dilimi -> Zeynep" geçerli.
+- Açık riskler ve TBD: Rota otomatik sürücüyle alındı (operatör teleop'u değil); sunumda "kayıtlı simülasyon sürüşü" denmeli.
+- Sonraki adım: Zeynep provası; ardından MVP R8.
+
+
 ## 2026-11-08 — GATEWAY-TELEMETRY-033 — Gateway telemetri dilimi ve simülasyon kayıt/tekrar oynatma gösterimi
 
 - Kayıt durumu: COMPLETED (Current MVP R8 değişmedi; R9'un telemetri dilimi öne çekildi)

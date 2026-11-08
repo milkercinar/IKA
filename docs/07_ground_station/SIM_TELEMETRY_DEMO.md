@@ -62,7 +62,7 @@ docker exec -it ika-sim-gui bash -c 'source /tmp/IKA/ros2_ws/install/setup.bash 
 docker cp ika-sim-gui:/tmp/bags/demo_drive ./demo_drive
 ```
 
-`demo_drive/` klasörü (`metadata.yaml` + `demo_drive_0.db3`) birlikte verilir. Ham LiDAR bulutu ve kamera yoktur; boyut ~0.2 MB/s (2026-11-08 deneme kaydı: 26 s, 5.4 MB).
+`demo_drive/` klasörü (`metadata.yaml` + `demo_drive_0.db3`) birlikte, zip'lenip verilir. Ham LiDAR bulutu ve kamera yoktur; boyut ~0.8 MB/s, çoğu canlı 3B harita (`/mapping/points`); zip ~%25'e indirir. 2026-11-08 gösterim kaydı `demo_drive_20261108`: GUI sim, otomatik rota (iki hedef işareti, başlangıca dönüş, yerinde tam tur), 101 s, 79 MB, zip 18.5 MB; sürüşte LiDAR kilidi duruşu 0, durum `idle → manual → idle`.
 
 ## C. Tekrar oynatma: Zeynep'in Ubuntu bilgisayarı
 
@@ -83,7 +83,7 @@ docker run --rm -it --network host -e ROVER_ID=ika-dev-zeynep -e ROVER_MODE=gaze
     ros2 bag play /bags/demo_drive --clock --loop'
 ```
 
-Backend ve UI her zamanki gibi (`uv run --locked gs-backend`, `npm run dev`). `--loop` kaydı sürekli tekrarlar; her turun başında iz kayıt başlangıcına atlar. Oynatma bir komutu değiştirmez; bu kayıtlı bir sürüştür.
+Backend ve UI her zamanki gibi (`uv run --locked gs-backend`, `npm run dev`). İlk birkaç saniye, kayıttan veri gelene kadar durum `fault` (`VEHICLE_STATUS_STALE`) görünür; bu beklenir. `--loop` kaydı sürekli tekrarlar; her turun başında iz kayıt başlangıcına atlar. Oynatma bir komutu değiştirmez; bu kayıtlı bir sürüştür.
 
 ## Doğrulama (2026-11-08)
 
