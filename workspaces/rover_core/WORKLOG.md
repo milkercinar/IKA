@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-08 - Gateway telemetri dilimi ve sim kayıt/tekrar oynatma gösterimi
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam başla"; Emir Bey'in 13 Kasım sunumu için rosbag→UI isteği)
+- Çalışan: Oğuzhan Elmas
+- Görev: `GATEWAY-TELEMETRY-033`
+- Yapılanlar: `rover_gateway` telemetri düğümü (pose/status/battery → MQTT, yayın öncesi şema doğrulama, duvar saati tazeliği, durum ve hata kodu eşlemesi); `record_demo_bag.sh`; kullanım belgesi; ADR; Zeynep handoff'u. Komut köprüsü yok.
+- Doğrulama: `rover_gateway` 14 birim testi; tam build + smoke/freshness 25 test, 0 hata; canlı headless sim → mosquitto 2.0.18 → Gateway → `gs-backend` v0.1 → frontend: konum/durum/batarya alındı, backend reddi 0; sürüşte `idle → manual → idle`, LiDAR kesilince `stopped/LIDAR_STALE`; 26 s kayıt 5.4 MB; `Dockerfile.ros` tabanlı imajda (yerel saat sorunu yüzünden apt tarih kontrolü kapalı doğrulama kopyası) yalnız `rover_gateway` derlenip bag tekrar oynatıldı, reddi 0; kayıt betiği ve üzerine yazma koruması; altı repo validatörü (node_modules hariç kopyada).
+- Sonraki adım: Oğuzhan GUI simülasyonla gösterim kaydını alır; Zeynep kendi Ubuntu makinesinde tekrar oynatır. Sonra R8.
+
 ## 2026-11-07 - R7 rover_vehicle tazelik kilidi; tarama öz-filtresi ve Gazebo kapanış sızıntısı
 
 - İnsan sorumlu: Oğuzhan Elmas ("tamam devam edelim ozaman")

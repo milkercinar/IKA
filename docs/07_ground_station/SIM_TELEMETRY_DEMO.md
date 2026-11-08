@@ -1,0 +1,93 @@
+# Simülasyon Telemetrisi → Ground Station (canlı ve rosbag tekrar oynatma)
+
+2026-11-08. Gateway telemetri dilimi (`rover_gateway`, R9'un öne çekilen ilk parçası) simülasyonun konum, durum ve batarya bilgisini Fake Rover'ın kullandığı aynı MQTT sözleşmesiyle yayınlar. Ground Station backend/UI'da kod değişikliği gerekmez; sağlayıcı yalnız broker adresi ve `ROVER_ID` ile değişir.
+
+```text
+Gazebo sim  ──or──  ros2 bag play
+      │ /localization/pose, /localization/odometry, /vehicle/status, /vehicle/battery
+      ▼
+rover_gateway telemetry_gateway ──MQTT──► broker ──► gs-backend ──HTTP/WS──► UI
+```
+
+Bu bir **simülasyon gösterimidir** (`SIMULATION_ONLY`). Gerçek tank otonom ya da UI'dan sürülebilir değildir; fiziksel hareket kapısı kapalıdır.
+
+## UI'da ne görünür
+
+| Görünür | Kaynak |
+| --- | --- |
+| Konum, yön, hız, iz (`local_map`, metre) | `rover/{id}/telemetry/pose`, 2 Hz |
+| Durum: `idle` (komut yok), `manual` (operatör sürüyor), `stopped` + `LIDAR_STALE` (R7 LiDAR kilidi), `fault` | `rover/{id}/telemetry/status`, değişince hemen, yoksa 2 s'de bir |
+| Batarya (sim değeri; gerilim/akım bilinmiyor → `null`) | `rover/{id}/telemetry/battery`, 10 s |
+
+Görünmez: 2D/3B harita (MQTT sözleşmesinde yok; harita RViz'de gösterilir), kamera, görev komutları. Bu dilim komut dinlemez; UI'dan `navigate/stop` gönderilirse cevap gelmez (Nav2 ve komut köprüsü R8/R9).
+
+Gateway'in ürettiği `fault_codes`: `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_STATUS_STALE`, `LOCALIZATION_STALE`, `LOW_BATTERY`. Bir girdi 3 s (konum) / 5 s (araç durumu, batarya) gelmezse eski konum yayınlanmaz ve durum `fault`/`warning` olur.
+
+## A. Canlı: Oğuzhan'ın bilgisayarı (GUI simülasyon)
+
+1. Simülasyon (`ika-sim-gui`, bkz. `SIM_MANUAL_CHECKLIST.md`) çalışıyor olmalı.
+2. Broker. Sim konteyneri broker'a Docker köprüsünden (`172.17.0.1`) ulaşır; Ubuntu'nun `apt` mosquitto'su varsayılan olarak yalnız `localhost` dinlediği için Docker mosquitto kullanılır ve port yalnız localhost'a ve Docker köprüsüne açılır (ağa açık değil):
+
+   ```bash
+   mkdir -p ~/ika-mqtt && printf 'listener 1883\nallow_anonymous true\n' > ~/ika-mqtt/mosquitto.conf
+   docker run -d --name ika-mqtt -p 127.0.0.1:1883:1883 -p 172.17.0.1:1883:1883 \
+     -v ~/ika-mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro eclipse-mosquitto:2.0.18
+   ```
+
+3. Gateway, sim konteynerinin içinde (`172.17.0.1` = konteynerden host'taki broker):
+
+   ```bash
+   docker exec -it -e ROVER_ID=ika-dev-oguzhan -e ROVER_MODE=gazebo -e MQTT_HOST=172.17.0.1 ika-sim-gui \
+     bash -c 'source /tmp/IKA/ros2_ws/install/setup.bash && ros2 launch rover_gateway telemetry.launch.py'
+   ```
+
+4. Backend ve UI (repo kökünden; `ROVER_ID` Gateway ile aynı olmalı):
+
+   ```bash
+   cd ground_station/backend && ROVER_ID=ika-dev-oguzhan MQTT_HOST=127.0.0.1 uv run --locked gs-backend
+   cd ground_station/frontend && npm ci && npm run dev    # http://127.0.0.1:5173
+   ```
+
+5. Teleop ile sür; UI'da iz ve `manual` durumu görünür.
+
+İki bilgisayarlı canlı gösterim (UI Zeynep'in bilgisayarında): broker Oğuzhan'ın bilgisayarında ağa açık dinler (yukarıdaki komutta `-p 1883:1883`), Zeynep'in backend'i `MQTT_HOST=<Oğuzhan'ın IP'si>` ile bağlanır. Kimlik doğrulama henüz yok; bunu yalnız sunum için kurulan ayrı, internete kapalı Wi-Fi/Ethernet ağında yapın.
+
+## B. Kayıt: Oğuzhan'ın bilgisayarı
+
+GPU'lu GUI simülasyonla kaydedin (headless yazılımsal render ~0.3× gerçek zamanda koşar; kayıt da o hızda oynar ve araç durumu seyrek gelir).
+
+```bash
+docker exec -it ika-sim-gui bash -c 'source /tmp/IKA/ros2_ws/install/setup.bash && mkdir -p /tmp/bags && cd /tmp/bags && ros2 run rover_bringup record_demo_bag.sh demo_drive'
+# teleop ile sür, haritala; bitince bu terminalde Ctrl-C
+docker cp ika-sim-gui:/tmp/bags/demo_drive ./demo_drive
+```
+
+`demo_drive/` klasörü (`metadata.yaml` + `demo_drive_0.db3`) birlikte verilir. Ham LiDAR bulutu ve kamera yoktur; boyut ~0.2 MB/s (2026-11-08 deneme kaydı: 26 s, 5.4 MB).
+
+## C. Tekrar oynatma: Zeynep'in Ubuntu bilgisayarı
+
+Kendi makinesine ROS kurmak gerekmez; projenin ROS imajı yeterlidir.
+
+```bash
+# bir kez (repo kökünden)
+docker build -f docker/Dockerfile.ros -t ika-dev-ros .
+sudo apt install mosquitto
+
+# her gösterimde: ROVER_ID backend'inkiyle aynı (zeynep.env: ika-dev-zeynep)
+docker run --rm -it --network host -e ROVER_ID=ika-dev-zeynep -e ROVER_MODE=gazebo -e MQTT_HOST=127.0.0.1 -e ROS_DOMAIN_ID=44 \
+  -v "$PWD":/workspace/IKA:ro -v /path/to/demo_drive:/bags/demo_drive:ro ika-dev-ros bash -c '
+    cp -r /workspace/IKA /tmp/IKA && cd /tmp/IKA/ros2_ws && source /opt/ros/humble/setup.bash &&
+    colcon build --packages-select rover_gateway > /tmp/build.log &&
+    source install/setup.bash &&
+    (ros2 launch rover_gateway telemetry.launch.py &) && sleep 3 &&
+    ros2 bag play /bags/demo_drive --clock --loop'
+```
+
+Backend ve UI her zamanki gibi (`uv run --locked gs-backend`, `npm run dev`). `--loop` kaydı sürekli tekrarlar; her turun başında iz kayıt başlangıcına atlar. Oynatma bir komutu değiştirmez; bu kayıtlı bir sürüştür.
+
+## Doğrulama (2026-11-08)
+
+- `rover_gateway/test/test_telemetry.py`: 14 test (şema geçerliliği, durum eşlemesi, bayat girdi, batarya `null`, ihlal reddi).
+- Canlı headless sim → mosquitto 2.0.18 → `gs-backend` → UI: konum/durum/batarya alındı, backend reddi 0; sürüşte `idle → manual → idle`, LiDAR kesilince `stopped/LIDAR_STALE`, geri gelince `manual`.
+- Kayıt + `Dockerfile.ros` tabanlı imajda yalnız `rover_gateway` derlenip `ros2 bag play` → aynı backend: reddi 0.
+- Aynı `ROVER_ID` ile iki Gateway aynı broker'a bağlanırsa birbirini düşürür (log uyarısı); rover başına tek Gateway çalıştırın.

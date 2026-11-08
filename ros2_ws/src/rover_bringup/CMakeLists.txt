@@ -9,7 +9,7 @@ install(
 
 # Manual-check tool (simulation evaluation only, reads test-only ground truth).
 install(
-  PROGRAMS scripts/localization_error_monitor.py
+  PROGRAMS scripts/localization_error_monitor.py scripts/record_demo_bag.sh
   DESTINATION lib/${PROJECT_NAME}
 )
 

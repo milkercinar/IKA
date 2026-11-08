@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-08 — GATEWAY-TELEMETRY-033 — Gateway telemetri dilimi ve simülasyon kayıt/tekrar oynatma gösterimi
+
+- Kayıt durumu: COMPLETED (Current MVP R8 değişmedi; R9'un telemetri dilimi öne çekildi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; Emir Çetin Memiş'in sunum isteğini iletti (rosbag kaydı → UI'da gösterim), seçenekleri tartıştı (canlı iki bilgisayar, 433 MHz telemetri radyosu, bag), "tamam başla" ile bag + Gateway yolunu onayladı.
+- İstek ve kapsam: 13 Kasım sunumu için simülasyon verisini Zeynep'in UI'ında göstermek; bag dosyasının Zeynep'in Ubuntu makinesinde oynatılabilmesi.
+- Başlangıç durumu: `develop` `524ddbb`; `rover_gateway` boş iskelet; UI yalnız Fake Rover'dan MQTT ile besleniyordu.
+- Ayrıntılı yapılanlar: Analiz: UI ROS/bag okumaz, her iki yol da ROS→MQTT Gateway ister; seri 433 MHz radyo IP/MQTT mimarisine uymaz (önerilmedi). `rover_gateway`: sözleşme yükleyici (kurulu `mqtt_contract.yaml` + şemalar, jsonschema 3.2 uyumu), saf dönüşüm fonksiyonları, düğüm (2 Hz konum, değişimde durum, 10 s batarya; tazelik duvar saati; paho 1.x/2.x uyumu). Canlı denemede araç durumu bayatlık titremesi bulundu (headless sim 0.33× gerçek zaman) → girdi başına eşik (konum 3 s, araç 5 s). `-0.0` temizlendi; aynı `ROVER_ID` ile iki Gateway'in birbirini düşürmesi gözlendi → log ipucu. Kayıt betiği (ham LiDAR hariç), Zeynep için kullanım belgesi, ADR, handoff.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_gateway/{rover_gateway/contract.py,rover_gateway/telemetry.py,rover_gateway/telemetry_node.py,launch/telemetry.launch.py,test/test_telemetry.py,setup.py,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{scripts/record_demo_bag.sh,CMakeLists.txt,package.xml}`; `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "Gateway Telemetri Dilimi (R9'dan öne çekildi) ve Simülasyon Kayıt/Tekrar Oynatma Gösterimi". MQTT 1.1.0 / payload 1.0.0 / ROS 1.4.0 değişmedi; `operating_state` eşlemesi ve hata kodu dizeleri Gateway tanımlı (Zeynep'e handoff).
+- Doğrulama: `rover_gateway` 14 birim testi; tam build + smoke/freshness 25 test, 0 hata; canlı headless sim → mosquitto 2.0.18 → Gateway → `gs-backend` v0.1 → frontend: konum/durum/batarya alındı, backend reddi 0; sürüşte `idle → manual → idle`, LiDAR kesilince `stopped/LIDAR_STALE`; 26 s kayıt 5.4 MB; `Dockerfile.ros` tabanlı imajda (yerel saat sorunu yüzünden apt tarih kontrolü kapalı doğrulama kopyası) yalnız `rover_gateway` derlenip bag tekrar oynatıldı, reddi 0; kayıt betiği ve üzerine yazma koruması; altı repo validatörü (node_modules hariç kopyada).
+- Çalıştırılmayanlar: GUI/GPU simülasyonla gösterim kaydı (Oğuzhan alacak); Zeynep'in makinesinde tekrar oynatma; iki bilgisayarlı ağ; tam sim test paketi (sim kodu değişmedi; smoke/freshness koşuldu); `docker/Dockerfile.ros`'un bu makinede değiştirilmeden derlenmesi (yerel saat Ubuntu arşiv tarihlerinin gerisinde, apt reddediyor).
+- Git teslimi: `feature/gateway-telemetry-slice`; commit, CI ve `origin/develop` teslimi bu oturumda.
+- Handoff ve bağımlılıklar: `_shared/HANDOFF.md` "Gateway telemetri dilimi -> Zeynep".
+- Açık riskler ve TBD: Broker kimlik doğrulaması/TLS yok (gösterim yalnız kapalı ağda); harita MQTT'de yok (RViz); komut köprüsü yok; headless kayıtlar yavaş oynar; bu makinenin saati.
+- Sonraki adım: Gösterim kaydı ve Zeynep provası; ardından MVP R8.
+
+
 ## 2026-11-07 — R7-FRESHNESS-INTERLOCK-032 — `rover_vehicle` komut/LiDAR tazelik kilidi; tarama öz-filtresi ve Gazebo kapanış sızıntısı düzeltmesi
 
 - Kayıt durumu: COMPLETED (MVP R7 DONE; Current MVP R8)

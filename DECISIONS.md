@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-08 — Gateway Telemetri Dilimi (R9'dan öne çekildi) ve Simülasyon Kayıt/Tekrar Oynatma Gösterimi
+
+Status: Accepted (Oğuzhan Elmas, Rover Core/Gateway sahibi: "tamam başla"; 13 Kasım sunumu için Emir Çetin Memiş'in rosbag→UI isteği). MQTT 1.1.0, payload 1.0.0 ve ROS 1.4.0 değişmez; yalnız mevcut sözleşmenin Gazebo/fiziksel tarafı ilk kez uygulanır.
+
+Context:
+- Sunumda Ground Station UI'ın simülasyon verisini göstermesi istendi (canlı veya rosbag ile). UI yalnız backend üzerinden MQTT dinler; ROS'tan MQTT'ye köprü (`rover_gateway`) boş iskeletti (R9, plan sırası R8 → R13 → R14 → R9). Bag dosyası tek başına UI'a giremez; seri 433 MHz telemetri radyosu IP/MQTT mimarisine uymadığı için kullanılmadı (saha ağı internetsiz özel IP link olarak tanımlı).
+
+Decision:
+- `rover_gateway` `telemetry_gateway`: `/localization/pose` + `/localization/odometry` → `telemetry/pose` (`local_map`, 2 Hz, Fake Rover ile aynı), `/vehicle/status` → `telemetry/status` (değişince hemen, yoksa 2 s), `/vehicle/battery` → `telemetry/battery` (10 s). Her yük yayından önce `interfaces/schemas` ile doğrulanır; kurulu kopyalar `share/rover_gateway/contract` altındadır (Humble imajının jsonschema 3.2'sinde draft-7 doğrulayıcı; şemaların kullandığı anahtar sözcükler aynıdır).
+- Durum eşlemesi (dış anlam, Zeynep'e handoff): otonomi yürütücüsü olmadığından hareket `manual`, komut bekçisi durdurmuş `idle`, R7 LiDAR kilidi `stopped` + `LIDAR_STALE`, adaptör ERROR `fault` + `VEHICLE_ERROR`, araç durumu 5 s gelmezse `fault` + `VEHICLE_STATUS_STALE`; konum 3 s gelmezse konum yayınlanmaz ve `LOCALIZATION_STALE` (`warning`); batarya < %20 `LOW_BATTERY`. Kodlar Gateway tanımlı dizelerdir (şema serbest dize; kayıt defteri yok).
+- Tazelik duvar saatidir; canlı sim ve `ros2 bag play` aynı davranır, duran bir kayıt bayat görünür. Yapılandırma ortam değişkenlerinden (`ROVER_ID`, `ROVER_MODE` gazebo|real, `MQTT_*`); sır kaynakta yoktur. Rover başına tek Gateway (aynı istemci kimliği).
+- Komut köprüsü (navigate/stop/return_home/survey) bu dilimde yoktur ve `command/*` dinlenmez; R9'un geri kalanı ve Nav2 (R8) sırası korunur.
+- `rover_bringup/scripts/record_demo_bag.sh`: Gateway girdileri + harita ürünleri + tarama + TF + `/clock`; ham LiDAR bulutu ve kamera hariç (~0.2 MB/s). Tekrar oynatma `docker/Dockerfile.ros` imajında yalnız `rover_gateway` derlenerek yapılır; kullanım `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`.
+
+Consequences:
+- Ground Station backend/UI kod değişikliği olmadan Fake Rover yerine sim/bag verisini gösterir (doğrulandı: canlı headless sim ve bag → mosquitto 2.0.18 → `gs-backend` v0.1 → UI; backend reddi 0).
+- 2D/3B harita MQTT'de yoktur; sunumda RViz'de gösterilir (3B aktarım T5).
+- Headless yazılımsal render ~0.3× gerçek zamanda araç durumu seyrek gelir; gösterim kaydı GPU'lu GUI simülasyonla alınmalıdır.
+- Broker kimlik doğrulaması/TLS hâlâ TBD; iki bilgisayarlı canlı gösterim yalnız ayrı, internete kapalı ağda yapılır.
+
+
 ## 2026-11-07 — R7 `rover_vehicle` Komut/LiDAR Tazelik Kilidi, Tarama Öz-Filtresi ve Gazebo Kapanışı (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas, Rover Core sahibi: "tamam devam edelim ozaman", MVP R7). Kilit duruşu `rover_vehicle` logunda `actuator zeroed: scan not fresh` WARN olarak (komut duruşu INFO) tarama ve komut yaşıyla görünür. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: `/sensors/lidar/scan`'in `rover_vehicle` tazelik amacı 1.4.0'da zaten tanımlıydı; `/vehicle/status`'a yalnız tanı anahtarları, taramanın önüne özel `/lidar_self_filter` öz-filtresi eklendi.
