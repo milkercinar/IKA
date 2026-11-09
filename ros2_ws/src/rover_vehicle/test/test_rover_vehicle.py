@@ -1,6 +1,7 @@
-"""Unit tests for rover_vehicle (watchdog, LiDAR freshness interlock, limits, resume ramp, odometry relay, status); no Gazebo."""
+"""Unit tests for rover_vehicle (watchdog, LiDAR freshness interlock, front obstacle gate, limits, resume ramp, odometry relay, status); no Gazebo."""
 
 import importlib.util
+import math
 from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
@@ -21,13 +22,19 @@ spec.loader.exec_module(vehicle)
 
 MODEL_FILE = Path(get_package_share_directory("rover_description")) / "config" / "vehicle_model.yaml"
 MODEL = yaml.safe_load(MODEL_FILE.read_text())
+DIMENSIONS_FILE = Path(get_package_share_directory("rover_description")) / "config" / "sandbox_dimensions.yaml"
+ZONE = yaml.safe_load(DIMENSIONS_FILE.read_text())["base_envelope"]["front_stop_zone_xy_m"]
+ZONE_FRONT = max(x for x, _ in ZONE)
 
 
 @pytest.fixture
 def node():
     rclpy.init()
     instance = vehicle.RoverVehicle(
-        parameter_overrides=[Parameter("vehicle_model_file", value=str(MODEL_FILE))]
+        parameter_overrides=[
+            Parameter("vehicle_model_file", value=str(MODEL_FILE)),
+            Parameter("dimensions_file", value=str(DIMENSIONS_FILE)),
+        ]
     )
     instance.sent = []
     instance.actuator_pub.publish = instance.sent.append
@@ -36,9 +43,16 @@ def node():
     rclpy.shutdown()
 
 
-def fresh_scan(node, age_s=0.0):
+def fresh_scan(node, age_s=0.0, wall_x=None, frame="base_link"):
+    """Scan in base_link; wall_x puts a flat wall straight ahead at that distance."""
     msg = LaserScan()
+    msg.header.frame_id = frame
     msg.header.stamp = (node.get_clock().now() - Duration(seconds=age_s)).to_msg()
+    if wall_x is not None:
+        msg.angle_min, msg.angle_increment = -0.3, 0.01
+        msg.angle_max = 0.3
+        msg.range_min, msg.range_max = 0.1, 60.0
+        msg.ranges = [wall_x / math.cos(-0.3 + i * 0.01) for i in range(61)]
     node.on_scan(msg)
 
 
@@ -180,6 +194,62 @@ def test_status_reports_missing_odometry_then_watchdog(node):
     node.drive()
     node.publish_status()
     assert statuses[-1].status[0].level == DiagnosticStatus.OK
+
+
+def test_front_obstacle_blocks_forward_but_allows_reverse_and_turning(node):
+    fresh_scan(node, wall_x=ZONE_FRONT - 0.05)
+    assert node.front_blocked
+    node.on_cmd(twist(linear=0.5))
+    assert drive_until_steady(node).linear.x == 0.0
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == pytest.approx(-0.2)
+    node.on_cmd(twist(angular=0.5))
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+    node.on_cmd(twist(linear=0.3, angular=0.4))  # forward arc: the turn stays, forward is cut
+    out = drive_until_steady(node)
+    assert (out.linear.x, out.angular.z) == (0.0, pytest.approx(0.4))
+
+
+def test_obstacle_beyond_zone_or_cleared_allows_forward(node):
+    fresh_scan(node, wall_x=ZONE_FRONT + 0.2)
+    assert not node.front_blocked
+    node.on_cmd(twist(linear=0.3))
+    assert drive_until_steady(node).linear.x == pytest.approx(0.3)
+    fresh_scan(node, wall_x=ZONE_FRONT - 0.05)
+    node.drive()
+    assert node.sent[-1].linear.x == 0.0  # immediate, not ramped
+    fresh_scan(node, wall_x=ZONE_FRONT + 0.2)
+    assert drive_until_steady(node).linear.x == pytest.approx(0.3)
+
+
+def test_scan_in_wrong_frame_blocks_forward(node):
+    fresh_scan(node, frame="lidar_link")
+    assert node.front_blocked
+    node.on_cmd(twist(linear=0.3))
+    assert drive_until_steady(node).linear.x == 0.0
+
+
+def test_status_reports_front_obstacle(node):
+    node.status_pub.publish = lambda msg: setattr(node, "status_msg", msg)
+    node.odometry_seen = True
+    fresh_scan(node, wall_x=ZONE_FRONT - 0.05)
+    node.on_cmd(twist(linear=0.3))
+    node.drive()
+    node.publish_status()
+    status = node.status_msg.status[0]
+    values = {kv.key: kv.value for kv in status.values}
+    assert status.message == "obstacle in front stop zone: forward motion zeroed"
+    assert values["front_obstacle_blocked"] == "True"
+    assert int(values["front_zone_points"]) >= MODEL["interlocks"]["front_stop_min_points"]
+
+
+def test_missing_dimensions_file_is_rejected():
+    rclpy.init()
+    try:
+        with pytest.raises(RuntimeError, match="dimensions_file"):
+            vehicle.RoverVehicle(parameter_overrides=[Parameter("vehicle_model_file", value=str(MODEL_FILE))])
+    finally:
+        rclpy.shutdown()
 
 
 def test_unimplemented_physical_adapter_is_rejected():

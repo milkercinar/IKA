@@ -25,6 +25,12 @@ interlocks:
   scan_timeout_s: 0.3
   # After any stop, output speeds may only grow at limits.max_*_accel (resume
   # without a jump); reducing speed or stopping is never rate-limited.
+  # MVP R8 front obstacle gate: forward motion is zeroed while at least this
+  # many /sensors/lidar/scan returns lie in sandbox_dimensions.yaml
+  # base_envelope.front_stop_zone_xy_m; reversing and turning stay allowed.
+  # Same count as the Collision Monitor zones (max_points 3 = trigger above 3
+  # points there, here at 3 or more). Simulation placeholder.
+  front_stop_min_points: 3
 gazebo_tracks:
   # Fortress TrackedVehicle/TrackController parameters (from the upstream example).
   steering_efficiency: 0.5

@@ -116,10 +116,10 @@ Visualization Manager:
         Reliability Policy: Reliable
       Color: 0; 255; 0
     - Class: rviz_default_plugins/Polygon
-      Name: Collision Monitor stop zone (navigation:=true)
+      Name: Collision Monitor slowdown zone (navigation:=true)
       Enabled: true
       Topic:
-        Value: /collision_monitor/sandbox_stop
+        Value: /collision_monitor/sandbox_slowdown
         Depth: 5
         Durability Policy: Volatile
         History Policy: Keep Last

@@ -9,6 +9,7 @@ come from config/simulation/vehicle_model.yaml (simulation-only); measured stop
 latencies are printed.
 """
 
+import math
 import os
 import time
 import unittest
@@ -28,6 +29,7 @@ from sensor_msgs.msg import LaserScan
 import yaml
 
 MODEL_FILE = os.path.join(get_package_share_directory("rover_description"), "config", "vehicle_model.yaml")
+DIMENSIONS_FILE = os.path.join(get_package_share_directory("rover_description"), "config", "sandbox_dimensions.yaml")
 with open(MODEL_FILE, encoding="utf-8") as stream:
     MODEL = yaml.safe_load(stream)
 SCAN_TIMEOUT = MODEL["interlocks"]["scan_timeout_s"]
@@ -37,6 +39,8 @@ STEP = MODEL["limits"]["max_linear_accel_mps2"] * PERIOD
 LATENCY_MARGIN_S = 0.2  # timers, executor and DDS delivery
 COMMAND = 0.2
 RELIABLE = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE)
+with open(DIMENSIONS_FILE, encoding="utf-8") as stream:
+    WALL_X = max(x for x, _ in yaml.safe_load(stream)["base_envelope"]["front_stop_zone_xy_m"]) - 0.05
 
 
 @pytest.mark.launch_test
@@ -69,7 +73,8 @@ def generate_test_description():
                 package="rover_vehicle",
                 executable="rover_vehicle_node.py",
                 name="rover_vehicle",
-                parameters=[{"vehicle_model_file": MODEL_FILE, "adapter": "gazebo", "use_sim_time": False}],
+                parameters=[{"vehicle_model_file": MODEL_FILE, "dimensions_file": DIMENSIONS_FILE,
+                             "adapter": "gazebo", "use_sim_time": False}],
                 output="screen",
             ),
             launch_testing.actions.ReadyToTest(),
@@ -104,18 +109,25 @@ class TestFreshnessInterlock(unittest.TestCase):
         cls.node.destroy_node()
         rclpy.shutdown()
 
+    command = COMMAND
+
     @classmethod
     def publish(cls, cmd, scan):
         if cmd:
             twist = Twist()
-            twist.linear.x = COMMAND
+            twist.linear.x = cls.command
             cls.cmd_pub.publish(twist)
         if scan is not None:
             msg = LaserScan()
             msg.header.frame_id = "base_link"
-            msg.header.stamp = cls.node.get_clock().now().to_msg() if scan == "fresh" else Time(seconds=1).to_msg()
-            msg.angle_min, msg.angle_max, msg.angle_increment = 0.0, 0.1, 0.1
-            msg.range_min, msg.range_max, msg.ranges = 0.1, 10.0, [5.0, 5.0]
+            msg.header.stamp = Time(seconds=1).to_msg() if scan == "stale" else cls.node.get_clock().now().to_msg()
+            if scan == "wall":  # flat wall straight ahead inside the front stop zone
+                msg.angle_min, msg.angle_max, msg.angle_increment = -0.3, 0.3, 0.01
+                msg.range_min, msg.range_max = 0.1, 10.0
+                msg.ranges = [WALL_X / math.cos(-0.3 + i * 0.01) for i in range(61)]
+            else:
+                msg.angle_min, msg.angle_max, msg.angle_increment = 0.0, 0.1, 0.1
+                msg.range_min, msg.range_max, msg.ranges = 0.1, 10.0, [5.0, 5.0]
             cls.scan_pub.publish(msg)
 
     def run_phase(self, seconds, cmd, scan):
@@ -177,6 +189,27 @@ class TestFreshnessInterlock(unittest.TestCase):
             f"(timeout {SCAN_TIMEOUT} s); stop after command loss {command_stop:.3f} s (timeout {COMMAND_TIMEOUT} s)",
             flush=True,
         )
+
+
+    def test_2_front_obstacle_blocks_forward_not_backing_away(self):
+        """R8 ek: a wall inside the front stop zone. Collision Monitor (slowdown zone)
+        only scales the command; rover_vehicle zeroes forward motion but lets the
+        rover back away, so it can never lock up in front of an obstacle."""
+        type(self).command = COMMAND
+        start = self.run_phase(2.0, cmd=True, scan="wall")
+        monitor = [value for stamp, value in self.monitor_out if stamp >= start + 1.0]
+        forward = self.actuator_since(start + 0.5)
+        self.assertTrue(monitor and 0.0 < max(monitor) < COMMAND, "Collision Monitor should slow, not stop")
+        self.assertEqual(max(abs(v) for v in forward), 0.0, "forward motion passed with an obstacle ahead")
+        type(self).command = -COMMAND
+        start = self.run_phase(3.0, cmd=True, scan="wall")
+        backing = self.actuator_since(start + 2.0)
+        type(self).command = COMMAND
+        self.assertTrue(backing and min(backing) < -0.05, "rover could not back away from the obstacle")
+        values = {kv.key: kv.value for kv in self.status[-1].status[0].values}
+        self.assertEqual(values["front_obstacle_blocked"], "True")
+        print(f"R8 front gate: Collision Monitor forward {max(monitor):.2f} m/s (slowdown), actuator forward 0.0, "
+              f"backing away {min(backing):.2f} m/s", flush=True)
 
 
 @launch_testing.post_shutdown_test()

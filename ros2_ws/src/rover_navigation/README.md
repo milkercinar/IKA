@@ -66,10 +66,12 @@ LiDAR is blind behind its mount plane), footprint = hull + front module from
 `sandbox_dimensions.yaml` (`navigation_footprint_xy_m`, CI checks the copy),
 behaviors spin/backup/drive_on_heading/wait (no `assisted_teleop`: teleop only
 enters `/cmd_vel_teleop`). `scripts/navigation_status_relay.py` publishes the
-contract `/navigation/status` from the NavigateToPose action status. The
-Collision Monitor stop zone must reach past the scan self-filter box, or it can
-never see a point; it stays thin because Humble's stop zone also blocks turning
-or backing away while a point is inside.
+contract `/navigation/status` from the NavigateToPose action status. Collision
+Monitor zones must reach past the scan self-filter box, or they can never see
+a point. Collision Monitor only slows (`SandboxSlowdown`): Humble's stop zone
+also blocks turning or backing away and its approach zone never triggered, so
+the hard stop is `rover_vehicle`'s direction-aware front gate (ADR 2026-11-11
+"R8 ek").
 
 ```bash
 ros2 launch rover_bringup sim.launch.py navigation:=true   # whole sim + Nav2

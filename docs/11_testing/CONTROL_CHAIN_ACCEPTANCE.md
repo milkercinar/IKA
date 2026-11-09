@@ -59,11 +59,15 @@ through `/cmd_vel_nav`; teleop priority at the mux with smoother limits; no
 direct `/cmd_vel` publisher sampled during any of them. Check 8 is
 `test_freshness_interlock` (R7). Results: `workspaces/rover_core/experiments/EXP_NAV_001.md`.
 
-Known Humble limit: a Collision Monitor `stop` zone halts every command while a
-point is inside it, including turning or backing away, so Nav2 recovery and
-operator teleop cannot free the rover by themselves. The zone is therefore a
-thin last-resort band just outside the scan self-filter box; Nav2 costmaps keep
-clearance. A direction-aware zone needs a newer Collision Monitor (ADR).
+Humble Collision Monitor zones are not direction-aware: a `stop` zone halts
+every command while a point is inside it, including turning or backing away
+(the rover locked up in front of a box), and the `approach` zone never
+triggered in Nav2 1.1.20 (measured). Since ADR 2026-11-11 "R8 ek" Collision
+Monitor only slows (`SandboxSlowdown`, CI forbids stop zones) and the hard stop
+is `rover_vehicle`'s direction-aware front gate: forward motion is zeroed while
+scan returns lie in `front_stop_zone_xy_m`; reversing and turning in place stay
+allowed. Evidence: `test_freshness_interlock` `test_2` (real Collision Monitor)
+and `rover_vehicle` unit tests.
 
 The current `safe_control_simulation.yaml` footprint, timeout and priority values
 are sandbox-only. They cannot be used as physical acceptance evidence.

@@ -1,8 +1,47 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-11 — Gateway Komut Dilimi (R9'dan öne çekildi): navigate/stop/return_home → Nav2
+
+Status: Accepted (Oğuzhan Elmas: "önceki gateway köprüsünü de yap"; 13 Kasım sunumunda arayüzden hedef verilebilsin). MQTT 1.1.0, payload 1.0.0, ROS 1.4.0 değişmez: komut ve `mission/status` topic'leri ile şemaları 1.1.0'da zaten tanımlı; Fake Rover aynılarını kullanıyor.
+
+Context:
+- Telemetri dilimi (2026-11-08) yalnız rover → arayüz yönündeydi; arayüzün "Hedefe git / Durdur / Eve dön" komutları MQTT'ye gidiyor ama simülasyon tarafında dinleyen yoktu ("gönderildi"de kalıyordu).
+- R8 ile Nav2 zinciri kabul edildi; Gateway'in yapması gereken yalnız NavigateToPose göndermek ve sonucu bildirmek.
+
+Decision:
+- `rover_gateway` aynı düğüm ve aynı MQTT oturumunda (rover başına tek Gateway kuralı) `command/navigate|stop|return_home|survey_area`'ya qos 1 abone olur. Kurallar Fake Rover ile aynı: retained komut çalıştırılmaz, şema doğrulanır, `rover_id` eşleşmeli, aynı `message_id` en fazla bir kez çalışır; paho iş parçacığı yalnız ayrıştırır, yürütme ROS iş parçacığındadır.
+- `navigate` (yalnız `local_map`/`map`) → `navigate_to_pose` hedefi; `wgs84` → `failed WGS84_NOT_SUPPORTED` (kabul edilmiş georeferans yok; sessizce dönüştürülmez). Yeni hedef çalışanı `cancelled PREEMPTED_BY_NEW_MISSION` yapar.
+- `stop` → NavigateToPose'un bütün hedefleri iptal edilir (sıfır kimlikli CancelGoal; RViz'den verilenler dahil); aktif görev `cancelled`. Gateway hiçbir zaman hız komutu yayınlamaz; durma Nav2 iptali ve zincir üzerinden olur.
+- `return_home` → yalnız açıkça ayarlanmış ev (`home_xy` parametresi, `local_map` metre); ayarlı değilse `failed HOME_NOT_CONFIGURED`. Simülasyonda harita orijini spawn pozudur, gösterimde `home_xy:=0,0`.
+- `survey_area` → `failed SURVEY_NOT_AVAILABLE` (MVP R13'e kadar).
+- `mission/status` (retained): `created → accepted → running → completed|failed|cancelled`; ilerleme Nav2 `distance_remaining`'inden (görülen en büyük kalan mesafeye göre); Nav2 yoksa `NAV2_UNAVAILABLE`, reddederse `NAV2_REJECTED`, sonlandırırsa `NAV2_ABORTED`. Aktif görev sırasında `telemetry/status` `operating_state` = `autonomous`.
+
+Consequences:
+- `rover_gateway/test/test_commands.py`: alım kuralları + gerçek Gateway düğümü sahte NavigateToPose sunucusuna karşı (tamamlama, durdurma/iptal, önalım, Nav2 sonlandırması, desteklenmeyen komutlar, ev ayarı, Nav2 yok); 10 ardışık koşu kararlı.
+- Canlı GUI sim + mosquitto 2.0.18 + `gs-backend` API (arayüzün kullandığı yol): (10, 3.5) hedefi 41 s'de `completed` (ilerleme %0 → %100), dönüşte durdurma 1 s içinde `cancelled` ve araç durdu, ikinci eve dönüş (0.22, 0.11)'de `completed`, alan tarama `failed SURVEY_NOT_AVAILABLE`; görev sırasında `autonomous`; backend reddi 0.
+- Bag tekrar oynatmada (Nav2 yok) komutlar `failed NAV2_UNAVAILABLE` alır; telemetri değişmez.
+- R9'un kalanı (SurveyArea, survey_status/route/anomaly köprüsü, R14 keep-out) planda kalır.
+
+## 2026-11-11 — R8 ek: Yöne Duyarlı Ön Engel Kapısı (`rover_vehicle`) ve Collision Monitor Yavaşlatma Bölgesi (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: tank kutunun önünde kilitlendi, "burada düzeltmen gerekenleri de düzelt"). R8 ADR'sindeki Collision Monitor `stop` bölgesinin yerini alır. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; komut zinciri topolojisi aynı; `/vehicle/status`'a yalnız tanı anahtarları eklendi.
+
+Context:
+- GUI simde operatör teleop ile aracı kutuya sürdü; Collision Monitor `stop` bölgesi doğru biçimde durdurdu ama bölgede nokta kaldıkça geri gitme ve dönüşü de sıfırladı: araç ne kendisi ne operatör tarafından kurtarılabildi (yalnız zinciri atlayan doğrudan `/cmd_vel` ile).
+- İzole ölçüm (Humble Nav2 1.1.20, gerçek `collision_monitor`, sentetik tarama): `stop` bölgesinde duvar varken ileri 0, geri ve dönüş hiç çıkmıyor; `approach` bölgesi (time_before_collision 1 ve 3 s) duvar bölgenin içindeyken bile ileri 0.3 m/s'yi değiştirmeden geçiriyor (tetiklenmiyor); `slowdown` bütün komutları oranla küçültüyor, hiçbirini kilitlemiyor.
+
+Decision:
+- Sert durdurma `rover_vehicle`'dedir (zaten tarama tazeliği kilidinin ve son kapının sahibi): `/sensors/lidar/scan`'de en az `interlocks.front_stop_min_points` (3) dönüş `sandbox_dimensions.yaml` `front_stop_zone_xy_m` (önde 1.00 m, |y| ≤ 0.486; öz-filtre kutusunun 0.10 m ötesi) içindeyse **yalnız ileri** hız sıfırlanır; geri gitme ve yerinde dönüş serbesttir. Bölge ayak izinin çevrel yarıçapının (0.873 m) dışında başladığı için yerinde dönüş bölgedeki bir noktaya süpürmez. Tarama `base_link` değilse ileri hareket kapalıdır (fail-closed). Durdurma anında, devam R7 rampasıyla.
+- Collision Monitor `SandboxSlowdown` (önde 1.50 m, oran 0.5) yalnız yavaşlatır; `stop` bölgesi yasaktır (CI). Gateway `front_obstacle_blocked`'u `OBSTACLE_AHEAD` uyarısı olarak bildirir.
+
+Consequences:
+- `test_rover_vehicle.py` (+5): ileri kesilir/geri ve dönüş geçer, ileri kavis dönüşe iner, bölge dışı/temizlenince devam, yanlış frame ileriyi keser, durum anahtarları, `dimensions_file` zorunlu. `test_freshness_interlock.py` `test_2`: gerçek Collision Monitor ile duvar önünde Collision Monitor ileriyi 0.20 → 0.10 m/s yavaşlatır, aktüatör 0; geri −0.10 m/s geçer.
+- Canlı GUI sim: kutuya teleop ile 0.3 m/s sürüş → ön modül ucu kutu yüzünden 0.17 m'de durdu (15 nokta, durum WARN), ardından 0.26 m geri ve yerinde dönüş çalıştı; Nav2 hedefleri aynı oturumda tamamlandı.
+- Sınırlar: LiDAR montaj düzleminin arkası kör, geri gitmede arka engel görülmez; yan/arka bölgeler yalnız haritaya dayanır. Kapı sayısal değerleri sim yer tutucusudur; fiziksel kapı değişmez.
+
 ## 2026-11-11 — R8 Nav2 Proje Parametreleri, Collision Monitor Bölgesi ve `/navigation/status` (simülasyon)
 
-Status: Accepted (Oğuzhan Elmas, Rover Core sahibi: "tamam devam edelim", MVP R8). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: kullanılan bütün topic'ler (`/cmd_vel_*`, `/navigation/status`, `/mapping/traversability`, `/sensors/lidar/scan`, `/localization/odometry`) 1.4.0'da zaten tanımlı; komut zinciri topolojisi ve `safe_navigation.launch.py`'nin zorunlu `params_file`'ı aynen kalır.
+Status: Accepted (Oğuzhan Elmas, Rover Core sahibi: "tamam devam edelim", MVP R8). Collision Monitor `stop` bölgesi aynı gün "R8 ek" ADR'siyle yöne duyarlı `rover_vehicle` ön kapısı + yavaşlatma bölgesine çevrildi. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: kullanılan bütün topic'ler (`/cmd_vel_*`, `/navigation/status`, `/mapping/traversability`, `/sensors/lidar/scan`, `/localization/odometry`) 1.4.0'da zaten tanımlı; komut zinciri topolojisi ve `safe_navigation.launch.py`'nin zorunlu `params_file`'ı aynen kalır.
 
 Context:
 - R0'dan beri kanonik güvenli Nav2 launch'ı vardı ama proje Nav2 parametre dosyası yoktu; yalnız yayıncı grafiği test edilmişti, hedefe gidiş/kurtarma/teleop değil.

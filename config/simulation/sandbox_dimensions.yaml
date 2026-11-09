@@ -30,17 +30,26 @@ base_envelope:
     - [-0.65, -0.386]
     - [-0.65, 0.386]
     - [0.65, 0.386]
-  # Collision Monitor stop zone (MVP R8). lidar_self_filter removes every return
-  # inside the own-body box (x -0.70..0.90, |y| <= 0.436, rover_navigation
-  # scan_projection.launch.py), so a zone inside that box can never see a point:
-  # the zone must reach past it. Humble's stop zone halts every motion while a
-  # point is inside, including turning or backing away, so it is kept a thin
-  # last-resort band (0.10 m ahead, 0.05 m at the sides and rear) and Nav2's
-  # costmap keeps the clearance. The dome-forward LiDAR does not see behind its
-  # mount plane. Placeholder distances, not a braking or safety analysis.
-  collision_monitor_stop_polygon_xy_m:
+  # lidar_self_filter removes every return inside the own-body box (x -0.70..0.90,
+  # |y| <= 0.436, rover_navigation scan_projection.launch.py), so any zone must
+  # reach past that box or it can never see a point (R8 finding).
+  # Front stop zone (rover_vehicle, direction-aware, ADR 2026-11-11 R8 ek): forward
+  # motion is zeroed while scan returns lie here; reversing and turning stay
+  # allowed. 0.10 m past the box ahead; it starts beyond the footprint's
+  # circumscribed radius (0.873 m), so turning in place cannot sweep into a
+  # point it holds. Placeholder distances, not a braking or safety analysis.
+  front_stop_zone_xy_m:
     - [1.00, 0.486]
     - [1.00, -0.486]
+    - [0.00, -0.486]
+    - [0.00, 0.486]
+  # Collision Monitor slowdown zone: commands are scaled down while points are
+  # in it. Humble stop zones block backing away too and its approach zone never
+  # triggered (Nav2 1.1.20), so Collision Monitor only slows (0.6 m ahead of the
+  # box edge); the hard stop is the front stop zone above. Placeholder.
+  collision_monitor_slowdown_polygon_xy_m:
+    - [1.50, 0.486]
+    - [1.50, -0.486]
     - [-0.75, -0.486]
     - [-0.75, 0.486]
 tracked_base:

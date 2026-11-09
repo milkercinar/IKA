@@ -29,19 +29,22 @@ collision_monitor:
     source_timeout: 1.0
     base_shift_correction: true
     stop_pub_timeout: 1.0
-    polygons: [SandboxStop]
-    SandboxStop:
+    polygons: [SandboxSlowdown]
+    SandboxSlowdown:
       type: polygon
       # Copied from config/simulation/sandbox_dimensions.yaml
-      # (base_envelope.collision_monitor_stop_polygon_xy_m) because this Nav2
-      # parameter file cannot import the project YAML; CI prevents drift.
-      # It reaches past lidar_self_filter's own-body box: a zone inside that box
-      # never sees a point (R8 finding, ADR 2026-11-11). Placeholder distances.
-      points: [1.0, 0.486, 1.0, -0.486, -0.75, -0.486, -0.75, 0.486]
-      action_type: stop
+      # (base_envelope.collision_monitor_slowdown_polygon_xy_m) because this Nav2
+      # parameter file cannot import the project YAML; CI prevents drift. It
+      # reaches past lidar_self_filter's own-body box (a zone inside it never sees
+      # a point). Slowdown, not stop: a Humble stop zone also blocks backing away,
+      # and the approach zone never triggered in Nav2 1.1.20; rover_vehicle's
+      # direction-aware front gate is the hard stop (ADR 2026-11-11 R8 ek).
+      points: [1.5, 0.486, 1.5, -0.486, -0.75, -0.486, -0.75, 0.486]
+      action_type: slowdown
+      slowdown_ratio: 0.5
       max_points: 3
       visualize: true
-      polygon_pub_topic: collision_monitor/sandbox_stop
+      polygon_pub_topic: collision_monitor/sandbox_slowdown
       enabled: true
     observation_sources: [scan]
     scan:

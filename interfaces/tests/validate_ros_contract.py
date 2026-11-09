@@ -207,7 +207,7 @@ def main() -> None:
     )
     sandbox_polygon = [
         coordinate
-        for point in sandbox["base_envelope"]["collision_monitor_stop_polygon_xy_m"]
+        for point in sandbox["base_envelope"]["collision_monitor_slowdown_polygon_xy_m"]
         for coordinate in point
     ]
     require(
@@ -324,8 +324,16 @@ def main() -> None:
         "local EKF drifted from odom -> base_link ownership or its contract inputs",
     )
     require(
-        collision["SandboxStop"]["points"] == sandbox_polygon,
+        collision["SandboxSlowdown"]["points"] == sandbox_polygon,
         "Collision Monitor sandbox polygon drifted from the single dimensions source",
+    )
+    # R8 ek (ADR 2026-11-11): Humble stop zones block backing away, so Collision
+    # Monitor only slows; the hard stop is rover_vehicle's direction-aware front gate.
+    require(
+        all(collision[name]["action_type"] != "stop" for name in collision["polygons"])
+        and "front_stop_min_points" in load_yaml(ROOT / "config" / "simulation" / "vehicle_model.yaml")["interlocks"]
+        and "front_stop_zone_xy_m" in sandbox["base_envelope"],
+        "Collision Monitor must not use stop zones; rover_vehicle front gate must be configured",
     )
 
     # R8 (ADR 2026-11-11): project Nav2 parameters. Footprint copied from the

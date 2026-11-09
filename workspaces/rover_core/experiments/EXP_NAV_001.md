@@ -64,9 +64,25 @@ Gazebo
 | Koşu 2 (tam suit) | SUCCEEDED, hata 0.38 m, kutuya 1.18 m; spin 1.57 rad, backup 0.30 m; teleop 124 örnek, en fazla 0.80 rad/s, Nav2 devam; R7 `test_freshness_interlock` ve R6 `test_sim_mapping` aynı suitte geçti | aynı eşikler |
 | Elle deneme 2 (aynı hedef, daraltılmış bölgeyle) | SUCCEEDED, kutuya 1.18 m, `/cmd_vel` en fazla 1 yayıncı | — |
 
+## Ek (2026-11-11): Kilitlenme bulgusu, yöne duyarlı ön kapı ve Ground Station komutları
+
+- Bulgu (GUI sim, Oğuzhan): teleop ile kutuya sürülen araç Collision Monitor `stop` bölgesinde durdu, sonra geri gitme ve dönüş de sıfırlandı; araç yalnız zinciri atlayan doğrudan `/cmd_vel` ile kurtarıldı (0.5 m geri).
+- İzole ölçüm (gerçek Humble `collision_monitor` 1.1.20, sentetik duvar, 1.5 s komut):
+
+| Bölge tipi | Duvar 0.95 m (bölge içi): ileri / geri / dönüş | Duvar 1.3 m | Duvar 2.0 m |
+| --- | --- | --- | --- |
+| `stop` (önde 1.00) | 0 / çıkış yok / çıkış yok | geçer | geçer |
+| `approach` (time_before_collision 1 s ve 3 s) | 0.3 / -0.2 / 0.5 (hiç tetiklenmedi) | geçer | geçer |
+| `slowdown` 0.4 (önde 1.50) | 0.12 / -0.08 / 0.2 | 0.12 / -0.08 / 0.2 | geçer |
+
+- Karar (ADR "R8 ek"): `rover_vehicle` yöne duyarlı ön kapı + Collision Monitor `slowdown` 0.5.
+- Koşu 3 (yeni ayarlar, tam suit 142 test, 0 hata, 2 atlanan): hedef SUCCEEDED, hata 0.26 m, kutuya en az 1.12 m (eşik 0.873); spin 1.59 rad, backup 0.30 m; teleop 201 örnek, `/cmd_vel` en fazla 0.80 rad/s, Nav2 devam; R7 testi tarama kaybında 0.228 s, komut kaybında 0.452 s durdu.
+- `test_freshness_interlock` `test_2`: duvar önde → Collision Monitor ileri 0.10 m/s (yavaşlatma), aktüatör 0; geri -0.10 m/s geçer. Canlı GUI: kutuya 0.3 m/s teleop → ön modül ucu kutudan 0.17 m'de durdu (15 nokta), 0.26 m geri ve yerinde dönüş çalıştı.
+- Ground Station → Gateway → Nav2 (ADR "Gateway Komut Dilimi"), canlı GUI sim, `gs-backend` API: (10, 3.5) `completed` 41 s (ilerleme %0 → %100), eve dönüşte "Durdur" 1 s içinde `cancelled` ve araç durdu, ikinci eve dönüş (0.22, 0.11) `completed`, (3, 1.5) `completed`, alan tarama `failed SURVEY_NOT_AVAILABLE`; görev sırasında `autonomous`; backend reddi 0.
+
 ## Sınırlar
 
-- Humble Collision Monitor `stop` bölgesi yönden bağımsızdır: bölgede nokta varken her komut sıfırlanır; Nav2 kurtarmaları ve operatör teleop'u aracı tek başına kurtaramaz. Bölge ince tutuldu, mesafeyi Nav2 maliyet haritası sağlar. Yöne duyarlı bölge yeni bir Collision Monitor sürümü ister (ADR).
+- Humble Collision Monitor bölgeleri yönden bağımsızdır; sert durdurma bu yüzden `rover_vehicle` ön kapısındadır (yukarıdaki ek).
 - LiDAR montaj düzleminin arkası kördür; arka/yan bölge ve geri gidiş yalnız haritadaki eski gözleme dayanır.
 - Tek hedef, tek engel, statik dünya; dinamik engel ve dar geçit yok. Gerçek zaman oranı düşük headless sim.
 - Hız/ivme/mesafe değerleri sim yer tutucusudur; fiziksel hareket kapısı kapalıdır.

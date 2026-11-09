@@ -236,9 +236,9 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Kapsam: Existing navigate/stop/return-home plus `command/survey_area` -> `SurveyArea`; telemetry/mission plus survey status, ground anomalies and candidate route; schema validation/dedupe/stale/retained rules. Raw point cloud/video/detector packets never MQTT.
 - Kabul kriterleri:
   - [ ] `interfaces/examples` ve negatif vakalar Gateway üzerinden geçiyor. (Kısmi: telemetri örnekleri ve negatif şema vakaları `rover_gateway/test/test_telemetry.py`'de; komut örnekleri açık.)
-  - [ ] Yerel broker ile navigate → running → completed akışı gözleniyor.
-  - [ ] Aynı `message_id` iki kez çalışmıyor; bayat retained durum reddediliyor.
-- Son oturum: 2026-11-08 — Plan değişikliği (Oğuzhan, "tamam başla"): 13 Kasım sunumu için yalnız **telemetri dilimi** (`GATEWAY-TELEMETRY-033`) R8'in önüne çekildi; sim/bag → MQTT pose/status/battery → Zeynep'in backend/UI'ı (ADR "Gateway Telemetri Dilimi"). Komut köprüsü, dedupe ve survey kısmı R9'da kalır; R sırası ve Current MVP R8 değişmez.
+  - [x] Yerel broker ile navigate → running → completed akışı gözleniyor. (2026-11-11 komut dilimi: canlı GUI sim + mosquitto + `gs-backend`; stop → cancelled, return_home dahil.)
+  - [ ] Aynı `message_id` iki kez çalışmıyor; bayat retained durum reddediliyor. (Kısmi: komut dedupe ve retained komut reddi `test_commands.py`'de; SurveyArea yolu açık.)
+- Son oturum: 2026-11-08 — Plan değişikliği (Oğuzhan, "tamam başla"): 13 Kasım sunumu için yalnız **telemetri dilimi** (`GATEWAY-TELEMETRY-033`) R8'in önüne çekildi; sim/bag → MQTT pose/status/battery → Zeynep'in backend/UI'ı (ADR "Gateway Telemetri Dilimi"). Komut köprüsü, dedupe ve survey kısmı R9'da kalır; R sırası ve Current MVP R8 değişmez. 2026-11-11 — Oğuzhan'ın isteğiyle **komut dilimi** de öne çekildi (`GATEWAY-COMMANDS-035`, ADR "Gateway Komut Dilimi"): navigate/stop/return_home → Nav2, `mission/status`, `autonomous`; `survey_area` R13'e kadar `failed SURVEY_NOT_AVAILABLE`. R9'da kalan: SurveyArea, survey_status/route/anomaly köprüsü. R sırası ve Current MVP R13 değişmez.
 
 ### R15 — Ön RGB-LiDAR renkli 3B bulut entegrasyonu
 

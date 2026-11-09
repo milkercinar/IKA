@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-11 — GATEWAY-COMMANDS-035 — Collision Monitor kilitlenmesi düzeltmesi (R8 ek) ve Gateway komut dilimi
+
+- Kayıt durumu: COMPLETED (Current MVP R13 değişmedi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; GUI simi ve Ground Station'ı denedi, UI komutlarının cevapsız kaldığını ve aracın kutunun önünde kilitlendiğini bildirdi; "sırayla yapman gerekenleri yap, önceki gateway köprüsünü de yap, burada düzeltmen gerekenleri de düzelt".
+- İstek ve kapsam: Kilitlenmeyi kalıcı düzeltmek; UI'dan navigate/stop/return_home'u Nav2'ye bağlamak.
+- Başlangıç durumu: `develop` `23b9076` (R8). Collision Monitor `stop` bölgesi; Gateway yalnız telemetri.
+- Ayrıntılı yapılanlar: Sim kurtarma (doğrudan `/cmd_vel` 4 s −0.2 m/s; yalnız sim, zinciri bilerek atlar). İzole ölçüm: Humble 1.1.20 `stop` geri/dönüşü de kilitler, `approach` hiç tetiklenmez, `slowdown` oranlar. Sert durdurma `rover_vehicle` yöne duyarlı ön kapısına taşındı (bölge ayak izinin dönüş çemberi dışında; yanlış frame ileriyi keser), Collision Monitor yavaşlatma 0.5; CI stop bölgesini yasaklar. Gateway komut dilimi: Fake Rover kuralları (retained yok, şema, rover_id, dedupe), NavigateToPose, cancel-all ile stop, yalnız ayarlı ev, survey R13'e kadar reddedilir, `mission/status` + `autonomous`, `OBSTACLE_AHEAD`. Komut testlerindeki ara sıra kapanış takılması (sahte sunucu önalımda hedefi bırakmıyordu) bulunup düzeltildi. İlk GUI açılışında rover ekleme zaman aşımı görüldü (yeniden başlatınca düzeldi), belgeye yazıldı.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py}`; `config/simulation/{vehicle_model,sandbox_dimensions}.yaml`; `ros2_ws/src/rover_navigation/{config/safe_control_simulation.yaml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,rviz/sim.rviz,test/test_freshness_interlock.py}`; `ros2_ws/src/rover_description/test/test_description.py`; `ros2_ws/src/rover_gateway/{rover_gateway/commands.py,rover_gateway/telemetry_node.py,rover_gateway/telemetry.py,launch/telemetry.launch.py,test/test_commands.py,test/test_telemetry.py,setup.py,package.xml,README.md}`; `interfaces/tests/validate_ros_contract.py`; `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`; `docs/11_testing/{CONTROL_CHAIN_ACCEPTANCE,SIM_MANUAL_CHECKLIST}.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `experiments/EXP_NAV_001.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R8 ek: Yöne Duyarlı Ön Engel Kapısı" ve "Gateway Komut Dilimi (R9'dan öne çekildi)". ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; `sandbox_v0.6`'da `collision_monitor_stop_polygon_xy_m` → `front_stop_zone_xy_m` + `collision_monitor_slowdown_polygon_xy_m`; `vehicle_model.yaml` `front_stop_min_points`.
+- Doğrulama: Tam suit 142 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `test_sim_navigation` koşu 3: SUCCEEDED, hata 0.26 m, kutuya en az 1.12 m, spin 1.59 rad, backup 0.30 m, teleop önceliği ≤ 0.80 rad/s. `test_freshness_interlock` `test_2`: duvar önde Collision Monitor 0.10 m/s (yavaşlatma), aktüatör 0, geri −0.10 m/s. `rover_gateway` 26 test, 10 ardışık koşu kararlı. İzole Collision Monitor ölçümü: stop kilitler, approach tetiklenmez, slowdown oranlar. Canlı GUI sim: kutuya teleop → 0.17 m'de durdu, geri 0.26 m ve dönüş çalıştı; Ground Station API → (10, 3.5) `completed` 41 s, durdur 1 s'de `cancelled`, eve dönüş `completed`, survey `failed SURVEY_NOT_AVAILABLE`, `autonomous`, backend reddi 0.
+- Çalıştırılmayanlar: Zeynep'in makinesinde komut denemesi; GUI'de elle kontrol listesi 23-24'ün Oğuzhan tarafından gözle doğrulanması; fiziksel test (kapı kapalı).
+- Git teslimi: `feature/gateway-commands-front-gate` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: `_shared/HANDOFF.md` "Gateway komut dilimi + ön engel kapısı -> Zeynep" OPEN. PR #26 birleştirmesi Oğuzhan'da.
+- Açık riskler ve TBD: LiDAR arkası kör (geri gitmede arka engel görülmez); GUI ilk açılışta rover ekleme zaman aşımı olabilir (yeniden başlat); kapı değerleri sim yer tutucusu.
+- Sonraki adım: Sunum provası (canlı sim + UI'dan hedef); R13.
+
 ## 2026-11-11 — R8-NAV2-CHAIN-034 — MVP R8 Nav2 + teleop komut zinciri kabulü (simülasyon)
 
 - Kayıt durumu: COMPLETED (R8 DONE; Current MVP R13)

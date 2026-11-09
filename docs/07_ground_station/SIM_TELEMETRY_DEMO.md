@@ -1,6 +1,6 @@
 # Simülasyon Telemetrisi → Ground Station (canlı ve rosbag tekrar oynatma)
 
-2026-11-08. Gateway telemetri dilimi (`rover_gateway`, R9'un öne çekilen ilk parçası) simülasyonun konum, durum ve batarya bilgisini Fake Rover'ın kullandığı aynı MQTT sözleşmesiyle yayınlar. Ground Station backend/UI'da kod değişikliği gerekmez; sağlayıcı yalnız broker adresi ve `ROVER_ID` ile değişir.
+2026-11-08. Gateway telemetri dilimi (`rover_gateway`, R9'un öne çekilen ilk parçası) simülasyonun konum, durum ve batarya bilgisini Fake Rover'ın kullandığı aynı MQTT sözleşmesiyle yayınlar. 2026-11-11: komut dilimi eklendi; canlı simülasyonda (`navigation:=true`) UI'nın "Hedefe git / Durdur / Eve dön" düğmeleri Nav2'yi sürer ve görev durumu UI'ya döner. Ground Station backend/UI'da kod değişikliği gerekmez; sağlayıcı yalnız broker adresi ve `ROVER_ID` ile değişir.
 
 ```text
 Gazebo sim  ──or──  ros2 bag play
@@ -18,14 +18,15 @@ Bu bir **simülasyon gösterimidir** (`SIMULATION_ONLY`). Gerçek tank otonom ya
 | Konum, yön, hız, iz (`local_map`, metre) | `rover/{id}/telemetry/pose`, 2 Hz |
 | Durum: `idle` (komut yok), `manual` (operatör sürüyor), `stopped` + `LIDAR_STALE` (R7 LiDAR kilidi), `fault` | `rover/{id}/telemetry/status`, değişince hemen, yoksa 2 s'de bir |
 | Batarya (sim değeri; gerilim/akım bilinmiyor → `null`) | `rover/{id}/telemetry/battery`, 10 s |
+| Görev kartı: `running` + ilerleme %, `completed` / `cancelled` / `failed` + hata kodu; görev sırasında durum `autonomous` | `rover/{id}/mission/status` (yalnız canlı sim + Nav2) |
 
-Görünmez: 2D/3B harita (MQTT sözleşmesinde yok; harita RViz'de gösterilir), kamera, görev komutları. Bu dilim komut dinlemez; UI'dan `navigate/stop` gönderilirse cevap gelmez (Nav2 ve komut köprüsü R8/R9).
+Görünmez: 2D/3B harita (MQTT sözleşmesinde yok; harita RViz'de gösterilir), kamera. Alan tarama (`survey_area`) `failed SURVEY_NOT_AVAILABLE` alır (R13). Bag tekrar oynatmada Nav2 olmadığından "Hedefe git" `failed NAV2_UNAVAILABLE` alır; bu beklenir.
 
-Gateway'in ürettiği `fault_codes`: `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_STATUS_STALE`, `LOCALIZATION_STALE`, `LOW_BATTERY`. Bir girdi 3 s (konum) / 5 s (araç durumu, batarya) gelmezse eski konum yayınlanmaz ve durum `fault`/`warning` olur.
+Gateway'in ürettiği `fault_codes`: `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_STATUS_STALE`, `LOCALIZATION_STALE`, `LOW_BATTERY`, `OBSTACLE_AHEAD` (aracın önünde engel; ileri kapalı, geri/dönüş serbest). Bir girdi 3 s (konum) / 5 s (araç durumu, batarya) gelmezse eski konum yayınlanmaz ve durum `fault`/`warning` olur.
 
 ## A. Canlı: Oğuzhan'ın bilgisayarı (GUI simülasyon)
 
-1. Simülasyon (`ika-sim-gui`, bkz. `SIM_MANUAL_CHECKLIST.md`) çalışıyor olmalı.
+1. Simülasyon Nav2 ile (`ros2 launch rover_bringup sim.launch.py rviz:=true navigation:=true`, bkz. `SIM_MANUAL_CHECKLIST.md`) çalışıyor olmalı. GUI ilk açılışta rover ekleme isteği zaman aşımına uğrarsa (`spawn_rover ... timed out`, Gazebo'da araç yok) simülasyonu yeniden başlatın.
 2. Broker. Sim konteyneri broker'a Docker köprüsünden (`172.17.0.1`) ulaşır; Ubuntu'nun `apt` mosquitto'su varsayılan olarak yalnız `localhost` dinlediği için Docker mosquitto kullanılır ve port yalnız localhost'a ve Docker köprüsüne açılır (ağa açık değil):
 
    ```bash
@@ -38,8 +39,10 @@ Gateway'in ürettiği `fault_codes`: `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_ST
 
    ```bash
    docker exec -it -e ROVER_ID=ika-dev-oguzhan -e ROVER_MODE=gazebo -e MQTT_HOST=172.17.0.1 ika-sim-gui \
-     bash -c 'source /tmp/IKA/ros2_ws/install/setup.bash && ros2 launch rover_gateway telemetry.launch.py'
+     bash -c 'source /tmp/IKA/ros2_ws/install/setup.bash && ros2 launch rover_gateway telemetry.launch.py home_xy:=0,0'
    ```
+
+   `home_xy:=0,0`: "Eve dön" hedefi harita orijini (simülasyonda spawn noktası). Verilmezse "Eve dön" `failed HOME_NOT_CONFIGURED` alır; ev asla uydurulmaz.
 
 4. Backend ve UI (repo kökünden; `ROVER_ID` Gateway ile aynı olmalı):
 
@@ -48,7 +51,7 @@ Gateway'in ürettiği `fault_codes`: `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_ST
    cd ground_station/frontend && npm ci && npm run dev    # http://127.0.0.1:5173
    ```
 
-5. Teleop ile sür; UI'da iz ve `manual` durumu görünür.
+5. UI'da haritaya tıkla → "Hedefe git": tank Nav2 ile gider, görev kartı ilerler, durum `autonomous`. "Durdur" Nav2 hedefini iptal eder. Teleop yalnız `/cmd_vel_teleop`'a (`--ros-args -r cmd_vel:=/cmd_vel_teleop`); teleop sürüşünde durum `manual`.
 
 İki bilgisayarlı canlı gösterim (UI Zeynep'in bilgisayarında): broker Oğuzhan'ın bilgisayarında ağa açık dinler (yukarıdaki komutta `-p 1883:1883`), Zeynep'in backend'i `MQTT_HOST=<Oğuzhan'ın IP'si>` ile bağlanır. Kimlik doğrulama henüz yok; bunu yalnız sunum için kurulan ayrı, internete kapalı Wi-Fi/Ethernet ağında yapın.
 

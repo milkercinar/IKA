@@ -118,6 +118,9 @@ def generate_launch_description():
                         "vehicle_model_file": os.path.join(
                             description_share, "config", "vehicle_model.yaml"
                         ),
+                        "dimensions_file": os.path.join(
+                            description_share, "config", "sandbox_dimensions.yaml"
+                        ),
                     }
                 ],
             ),

@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-11 - R8 ek ön engel kapısı ve Gateway komut dilimi
+
+- İnsan sorumlu: Oğuzhan Elmas (GUI simde kilitlenmeyi buldu; "sırayla yapman gerekenleri yap, önceki gateway köprüsünü de yap, burada düzeltmen gerekenleri de düzelt")
+- Çalışan: Oğuzhan Elmas
+- Görev: `GATEWAY-COMMANDS-035`
+- Yapılanlar: Kilitlenmiş simdeki aracı doğrudan `/cmd_vel` ile 0.5 m geri çektim (sim kurtarma, zinciri bilerek atlar). Humble Collision Monitor stop/approach/slowdown izole ölçüldü. `rover_vehicle` yöne duyarlı ön kapı (`front_stop_zone_xy_m`, `front_stop_min_points`), Collision Monitor `SandboxSlowdown`, CI stop bölgesini yasaklar. Gateway komut dilimi (`commands.py`, düğümde NavigateToPose istemcisi, cancel-all, `home_xy`, `mission/status`, `autonomous`, `OBSTACLE_AHEAD`). Sahte Nav2 sunucusu testlerdeki kapanış takılması (gerçek Nav2 gibi önalımda sonlandırma) düzeltildi. ADR ×2, belgeler, Zeynep handoff.
+- Doğrulama: Tam suit 142 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `test_sim_navigation` koşu 3: SUCCEEDED, hata 0.26 m, kutuya en az 1.12 m, spin 1.59 rad, backup 0.30 m, teleop önceliği ≤ 0.80 rad/s. `test_freshness_interlock` `test_2`: duvar önde Collision Monitor 0.10 m/s (yavaşlatma), aktüatör 0, geri −0.10 m/s. `rover_gateway` 26 test, 10 ardışık koşu kararlı. İzole Collision Monitor ölçümü: stop kilitler, approach tetiklenmez, slowdown oranlar. Canlı GUI sim: kutuya teleop → 0.17 m'de durdu, geri 0.26 m ve dönüş çalıştı; Ground Station API → (10, 3.5) `completed` 41 s, durdur 1 s'de `cancelled`, eve dönüş `completed`, survey `failed SURVEY_NOT_AVAILABLE`, `autonomous`, backend reddi 0.
+- Sonraki adım: Sunum provası; R13.
+
 ## 2026-11-11 - R8 Nav2 + teleop komut zinciri kabulü
 
 - İnsan sorumlu: Oğuzhan Elmas ("tamam devam edelim")

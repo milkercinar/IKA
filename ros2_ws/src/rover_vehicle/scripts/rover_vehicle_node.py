@@ -16,7 +16,18 @@ can pass a nonzero /cmd_vel (ADR 2026-10-09). Stopping is immediate; output
 speeds only grow at the configured acceleration limits, so resuming after a
 stop never jumps. Every number comes from config/simulation/vehicle_model.yaml
 (simulation-only).
+
+MVP R8 adds the direction-aware front obstacle gate (ADR 2026-11-11 R8 ek):
+when at least front_stop_min_points scan returns lie in the front stop zone
+(sandbox_dimensions.yaml base_envelope.front_stop_zone_xy_m, base_link), forward
+motion is zeroed while reversing and turning in place stay allowed, so the rover
+can always back away. Humble Collision Monitor zones are not direction-aware: a
+stop zone also blocks backing away (the rover locked up in front of a box) and
+its approach zone never triggered in Humble 1.1.20, so the hard stop lives
+here and Collision Monitor only slows down.
 """
+
+import math
 
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from geometry_msgs.msg import Twist
@@ -65,6 +76,7 @@ class RoverVehicle(Node):
     def __init__(self, **kwargs):
         super().__init__("rover_vehicle", **kwargs)
         model_file = self.declare_parameter("vehicle_model_file", "").value
+        dimensions_file = self.declare_parameter("dimensions_file", "").value
         self.adapter = self.declare_parameter("adapter", "gazebo").value
         if self.adapter != "gazebo":
             # Physical driver adapter is gated on exact hardware and Nisa's acceptance.
@@ -84,6 +96,15 @@ class RoverVehicle(Node):
         self.twist_cov = diagonal_covariance(model["odometry"]["twist_covariance_diagonal"])
         self.battery_cfg = model["battery"]
         self.revision = model["revision"]
+        if not dimensions_file:
+            raise RuntimeError("dimensions_file (sandbox_dimensions.yaml) is required for the front obstacle gate")
+        with open(dimensions_file, encoding="utf-8") as stream:
+            zone = yaml.safe_load(stream)["base_envelope"]["front_stop_zone_xy_m"]
+        xs, ys = [float(x) for x, _ in zone], [float(y) for _, y in zone]
+        self.front_zone = (min(xs), max(xs), min(ys), max(ys))  # axis-aligned box in base_link
+        self.front_min_points = int(model["interlocks"]["front_stop_min_points"])
+        self.front_blocked = False
+        self.front_points = 0
 
         self.last_cmd = Twist()
         self.last_cmd_time = None
@@ -109,6 +130,30 @@ class RoverVehicle(Node):
 
     def on_scan(self, msg: LaserScan):
         self.last_scan_stamp = Time.from_msg(msg.header.stamp, clock_type=self.get_clock().clock_type)
+        if msg.header.frame_id != "base_link":
+            # The zone is in base_link (contract scan frame); anything else cannot be checked.
+            self.get_logger().error(
+                f"/sensors/lidar/scan frame '{msg.header.frame_id}' is not base_link: forward motion blocked",
+                throttle_duration_sec=5.0,
+            )
+            self.front_points, self.front_blocked = -1, True
+            return
+        x_min, x_max, y_min, y_max = self.front_zone
+        count = 0
+        for index, distance in enumerate(msg.ranges):
+            if not (msg.range_min <= distance <= msg.range_max) or not math.isfinite(distance):
+                continue
+            angle = msg.angle_min + index * msg.angle_increment
+            x, y = distance * math.cos(angle), distance * math.sin(angle)
+            if x_min <= x <= x_max and y_min <= y <= y_max:
+                count += 1
+        blocked = count >= self.front_min_points
+        if blocked != self.front_blocked:
+            if blocked:
+                self.get_logger().warn(f"obstacle in front stop zone ({count} scan points): forward motion zeroed")
+            else:
+                self.get_logger().info("front stop zone clear: forward motion allowed")
+        self.front_points, self.front_blocked = count, blocked
 
     def scan_age(self, now: Time):
         if self.last_scan_stamp is None:
@@ -143,9 +188,10 @@ class RoverVehicle(Node):
             else:
                 self.get_logger().info(f"actuator zeroed: command not fresh {detail}")
         if not (self.stopped_by_watchdog or self.stopped_by_scan):
-            out.linear.x = ramp(
-                self.output.linear.x, clamp(self.last_cmd.linear.x, self.limits["max_linear_mps"]), self.max_linear_step
-            )
+            linear = clamp(self.last_cmd.linear.x, self.limits["max_linear_mps"])
+            if self.front_blocked:
+                linear = min(linear, 0.0)  # back away and turn in place stay allowed
+            out.linear.x = ramp(self.output.linear.x, linear, self.max_linear_step)
             out.angular.z = ramp(
                 self.output.angular.z, clamp(self.last_cmd.angular.z, self.limits["max_angular_rps"]), self.max_angular_step
             )
@@ -166,6 +212,8 @@ class RoverVehicle(Node):
             level, message = DiagnosticStatus.WARN, "no fresh /sensors/lidar/scan: actuator command zeroed"
         elif self.stopped_by_watchdog:
             level, message = DiagnosticStatus.WARN, "no fresh /cmd_vel: actuator command zeroed"
+        elif self.front_blocked:
+            level, message = DiagnosticStatus.WARN, "obstacle in front stop zone: forward motion zeroed"
         else:
             level, message = DiagnosticStatus.OK, "driving"
         if not self.odometry_seen:
@@ -183,6 +231,8 @@ class RoverVehicle(Node):
                 KeyValue(key="scan_timeout_s", value=str(self.scan_timeout)),
                 KeyValue(key="scan_age_s", value="none" if self.scan_age(now) is None else f"{self.scan_age(now):.3f}"),
                 KeyValue(key="lidar_interlock_stopped", value=str(self.stopped_by_scan)),
+                KeyValue(key="front_obstacle_blocked", value=str(self.front_blocked)),
+                KeyValue(key="front_zone_points", value=str(self.front_points)),
             ],
         )
         array = DiagnosticArray(status=[status])

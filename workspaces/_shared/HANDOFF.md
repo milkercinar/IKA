@@ -1,5 +1,14 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-11 — Gateway komut dilimi + ön engel kapısı -> Zeynep (Ground Station)
+
+- Durum: OPEN
+- Koordinatör: Oğuzhan Elmas (`GATEWAY-COMMANDS-035`, ADR "Gateway Komut Dilimi" ve "R8 ek")
+- Teslim edilen: Canlı simülasyonda (`sim.launch.py navigation:=true`, Gateway `home_xy:=0,0`) UI'nın "Hedefe git / Durdur / Eve dön" komutları Nav2'yi sürer; `mission/status` döner: `accepted → running` (ilerleme %) `→ completed | cancelled | failed`. MQTT 1.1.0 / payload 1.0.0 değişmedi; UI'da kod değişikliği gerekmedi (Oğuzhan'ın bilgisayarında `gs-backend` API ile denendi, reddedilen 0).
+- Zeynep'in bilmesi gereken yeni değerler: görev sırasında `operating_state: autonomous`; `fault_codes`'a `OBSTACLE_AHEAD` (araç önünde engel: ileri kapalı, geri/dönüş serbest; `health: warning`). `mission/status.error_code`: `PREEMPTED_BY_NEW_MISSION`, `NAV2_UNAVAILABLE` (bag tekrar oynatmada beklenir), `NAV2_REJECTED`, `NAV2_ABORTED`, `HOME_NOT_CONFIGURED`, `WGS84_NOT_SUPPORTED`, `SURVEY_NOT_AVAILABLE` (alan tarama R13'e kadar), `INVALID_COMMAND`, `ROVER_ID_MISMATCH`. UI bu kodları gösterirken "güvenli/temiz" dili kullanmaz.
+- İstenen: hata kodlarını görev kartında okunur göstermek (isteğe bağlı Türkçe etiket); bag oynatırken "Hedefe git"in `NAV2_UNAVAILABLE` alacağını sunumda bilmek.
+- Kabul: Zeynep UI'da `autonomous`, `OBSTACLE_AHEAD` ve görev hata kodlarını gördüğünü/eşlediğini bildirir.
+
 ## 2026-11-07 — R6 harita denetimi -> İlker (bilgi) ve ekip
 
 - Durum: OPEN (bilgilendirme)

@@ -1,16 +1,16 @@
 # Aktif Görev - Rover Core
 
-Status: DONE (MVP R8 Nav2 + teleop komut zinciri; Current MVP R13)
+Status: DONE (R8 ek ön engel kapısı + Gateway komut dilimi; Current MVP R13)
 
 - Son güncelleme: 2026-11-11
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("tamam devam edelim")
-- Görev kimliği: `R8-NAV2-CHAIN-034` (önceki `GATEWAY-TELEMETRY-033` `f8b9178`/`4330338`, handoff kapanışı `b704fdb`)
-- Branch: `feature/autonomy-r8-nav2`
-- Amaç: `CONTROL_CHAIN_ACCEPTANCE.md`'nin simülasyonda tamamı: proje Nav2 parametreleri, hedefe gidiş/engelden kaçınma, spin/backup, teleop önceliği, bayat girdi.
-- Ortak bileşen: `rover_navigation` (Nav2 params, `/navigation/status`), `rover_bringup` (sim launch, RViz, test), `sandbox_dimensions.yaml` (ayak izi, Collision Monitor bölgesi), contract validator.
-- Mevcut kontrol noktası: R8 DONE (simülasyon); "Nav2 Command Authority Acceptance" handoff CLOSED; R13 NEXT.
-- Son doğrulama: `test_sim_navigation` iki koşu (yalnız + tam suit): yayıncılar tam; (10, 3.5) hedefi SUCCEEDED, kutuya en az 1.18 m (eşik 0.873), hata 0.37/0.38 m (eşik 0.5); spin 1.59/1.57 rad, backup 0.29/0.30 m; teleop 123/124 örnek mux'ta öncelikli, `/cmd_vel` ≤ 0.80 rad/s, bırakınca Nav2 devam; direkt `/cmd_vel` yayıncısı 0. Tam suit 124 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `check_velocity_authority.py --full-chain` canlı simde 4 PASS. Doğrulayıcı ayak izi ve `inf_is_valid` sapmalarını yakaladı (negatif deneme).
-- Sonraki adım: R13 bounded coverage + survey state (`SurveyArea`).
-- Çakışma kontrolü: `origin/develop` `b704fdb`'den beri commit öncesi yeniden kontrol edilecek.
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("sırayla yapman gerekenleri yap, önceki gateway köprüsünü de yap, burada düzeltmen gerekenleri de düzelt")
+- Görev kimliği: `GATEWAY-COMMANDS-035` (önceki `R8-NAV2-CHAIN-034` `23b9076`)
+- Branch: `feature/gateway-commands-front-gate`
+- Amaç: GUI simde görülen Collision Monitor kilitlenmesini kalıcı düzeltmek; 13 Kasım sunumu için Ground Station'dan Nav2 hedefi verilebilmesi.
+- Ortak bileşen: `rover_vehicle` (ön kapı), Collision Monitor ayarı, `sandbox_dimensions.yaml`, `rover_gateway` (komutlar, `mission/status`), Zeynep'in UI'ı (değişmedi).
+- Mevcut kontrol noktası: Teslim; Zeynep handoff "Gateway komut dilimi + ön engel kapısı" OPEN; R13 NEXT.
+- Son doğrulama: Tam suit 142 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `test_sim_navigation` koşu 3: SUCCEEDED, hata 0.26 m, kutuya en az 1.12 m, spin 1.59 rad, backup 0.30 m, teleop önceliği ≤ 0.80 rad/s. `test_freshness_interlock` `test_2`: duvar önde Collision Monitor 0.10 m/s (yavaşlatma), aktüatör 0, geri −0.10 m/s. `rover_gateway` 26 test, 10 ardışık koşu kararlı. İzole Collision Monitor ölçümü: stop kilitler, approach tetiklenmez, slowdown oranlar. Canlı GUI sim: kutuya teleop → 0.17 m'de durdu, geri 0.26 m ve dönüş çalıştı; Ground Station API → (10, 3.5) `completed` 41 s, durdur 1 s'de `cancelled`, eve dönüş `completed`, survey `failed SURVEY_NOT_AVAILABLE`, `autonomous`, backend reddi 0.
+- Sonraki adım: Sunum provası (canlı sim + UI'dan hedef); ardından R13.
+- Çakışma kontrolü: `origin/develop` `23b9076`'dan beri commit öncesi yeniden kontrol edilecek.
