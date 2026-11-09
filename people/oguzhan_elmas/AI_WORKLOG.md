@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-11 — GATEWAY-TELEMETRY-033 kapanış — Zeynep provası ve PR #26 okuması
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; Zeynep'in WhatsApp ekran görüntülerini iletti.
+- İstek ve kapsam: Zeynep'in son durumunu değerlendirmek; Gateway handoff'unu kapatmak.
+- Başlangıç durumu: `develop` `4330338`; handoff "Gateway telemetri dilimi -> Zeynep" OPEN. Zeynep'in `feature/gs-bag-csv` (PR #26, CI yeşil) açık.
+- Ayrıntılı yapılanlar: Ekran görüntüleri kabul ölçütüyle karşılaştırıldı (Zeynep'in Ubuntu makinesinde bag tekrar oynatması → UI'da iz, durum, batarya). PR #26 diff'i okundu: backend `GET /api/bags`, `GET /api/bags/{bag}/files/{dosya}` yalnız `~/ika_bags` (`GS_BAGS_DIR`) altındaki `metadata.yaml` ve hazır CSV/XLSX'i sunar; MQTT sözleşmesine dokunmaz; bag repoya girmez. Haritadaki "1 kare = 1 m" yazısı doğru (1 m ince ızgara, 5 m kalın ızgara). Handoff Kapanan Teslimler'e taşındı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/_shared/HANDOFF.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; `people/oguzhan_elmas/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: Yok. CSV/Kayıtlar paneli Zeynep'in GS işi; Gateway yolunun yerine geçmez.
+- Doğrulama: Ekran görüntüsü: `ika-dev-zeynep`, `GAZEBO`, sözleşme 1.1.0, x -3.99 y -2.97, `manual`, sağlık ok, reddedilen 0. PR #26 CI `validate` yeşil. Bu bilgisayarda kod çalıştırılmadı.
+- Çalıştırılmayanlar: PR #26'nın yerel testleri; Zeynep'in makinesinde doğrudan gözlem.
+- Git teslimi: `feature/gateway-handoff-close` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: "Gateway telemetri dilimi -> Zeynep" CLOSED. PR #26 incelemesi Oğuzhan'da (yorum yazılmadı).
+- Açık riskler ve TBD: Sunumda UI'daki Hedefe git/Durdur/Eve dön düğmeleri kayıt oynatılırken cevap almaz (Gateway komut dinlemez); kayıt otomatik sürücüyle alındı, "kayıtlı simülasyon sürüşü" denmeli. Yerel saat geride (sistem 2026-11-09 gösteriyor; GitHub zaman damgaları 2026-11-11).
+- Sonraki adım: MVP R8.
+
 ## 2026-11-08 — GATEWAY-TELEMETRY-033 ek — Gösterim kaydı alındı
 
 - Kayıt durumu: COMPLETED

@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-11 - Gateway telemetri handoff'u kapandı (Zeynep provası)
+
+- İnsan sorumlu: Oğuzhan Elmas (Zeynep'in ekran görüntülerini iletti: "zeynepin son durumu bu")
+- Çalışan: Oğuzhan Elmas
+- Görev: `GATEWAY-TELEMETRY-033` kapanışı
+- Yapılanlar: Zeynep'in ekran görüntüleri kabul ölçütüne göre incelendi; `_shared/HANDOFF.md` kaydı Kapanan Teslimler'e taşındı. Zeynep'in ayrı PR #26'sı (`feature/gs-bag-csv`, bag → CSV/Excel + Kayıtlar paneli) okundu; inceleme notları Oğuzhan'a verildi, PR'a yorum yazılmadı.
+- Doğrulama: Yalnız ekran görüntüsü ve PR diff'i; bu bilgisayarda kod çalıştırılmadı. UI: `ika-dev-zeynep`, `GAZEBO`, sözleşme 1.1.0, konum x -3.99 y -2.97 (kayıttaki (-4, -3) hedefi), `manual`, sağlık ok, reddedilen 0. PR #26 CI `validate` yeşil.
+- Sonraki adım: R8.
+
 ## 2026-11-08 - Gateway telemetri dilimi ve sim kayıt/tekrar oynatma gösterimi
 
 - İnsan sorumlu: Oğuzhan Elmas ("tamam başla"; Emir Bey'in 13 Kasım sunumu için rosbag→UI isteği)

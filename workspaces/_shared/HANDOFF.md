@@ -1,15 +1,5 @@
 # Handoff - Ortak Entegrasyon
 
-## 2026-11-08 — Gateway telemetri dilimi -> Zeynep (Ground Station)
-
-- Durum: OPEN
-- Koordinatör: Oğuzhan Elmas (`GATEWAY-TELEMETRY-033`, ADR "Gateway Telemetri Dilimi")
-- Teslim edilen: `rover_gateway` `telemetry_gateway` simülasyonun (canlı veya `ros2 bag play`) konum/durum/batarya bilgisini aynı MQTT sözleşmesiyle (1.1.0 / 1.0.0) yayınlar. Backend/UI'da kod değişikliği gerekmedi; `gs-backend` v0.1 ve frontend bu bilgisayarda Gateway'den beslenerek denendi (reddedilen mesaj 0).
-- Zeynep'ten istenen: 13 Kasım sunumu için Ubuntu bilgisayarında `docs/07_ground_station/SIM_TELEMETRY_DEMO.md` bölüm C ile kayıtlı sürüşü oynatıp UI'da göstermek; backend `ROVER_ID` ile Gateway `ROVER_ID` aynı olmalı. Yeni durum değerleri: `runtime_mode: gazebo`; `operating_state` `idle`/`manual`/`stopped`/`fault`; `fault_codes` `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_STATUS_STALE`, `LOCALIZATION_STALE`, `LOW_BATTERY`. UI bunları gösterirken "güvenli/temiz" dili kullanmaz; `stopped` bir güvenlik duruşudur.
-- Sınır: Gateway komut dinlemez; UI'dan navigate/stop gönderilirse cevap gelmez (R8/R9). Harita MQTT'de yok, RViz'de gösterilir.
-- Kabul: Zeynep'in makinesinde bag tekrar oynatmasıyla UI'da iz, durum ve batarya görünür.
-
-
 ## 2026-11-07 — R6 harita denetimi -> İlker (bilgi) ve ekip
 
 - Durum: OPEN (bilgilendirme)
@@ -163,6 +153,16 @@
 - Sonraki adım: Continue simulation while opening explicitly owned as-is/electrical/CAD tasks; Nisa reviews power/safety interfaces before freeze or energization.
 
 ## Kapanan Teslimler
+
+### 2026-11-08 — Gateway telemetri dilimi -> Zeynep (Ground Station)
+
+- Durum: CLOSED (2026-11-11)
+- Koordinatör: Oğuzhan Elmas (`GATEWAY-TELEMETRY-033`, ADR "Gateway Telemetri Dilimi")
+- Teslim edilen: `rover_gateway` `telemetry_gateway` simülasyonun (canlı veya `ros2 bag play`) konum/durum/batarya bilgisini aynı MQTT sözleşmesiyle (1.1.0 / 1.0.0) yayınlar. Backend/UI'da kod değişikliği gerekmedi; `gs-backend` v0.1 ve frontend bu bilgisayarda Gateway'den beslenerek denendi (reddedilen mesaj 0).
+- Zeynep'ten istenen: 13 Kasım sunumu için Ubuntu bilgisayarında `docs/07_ground_station/SIM_TELEMETRY_DEMO.md` bölüm C ile kayıtlı sürüşü oynatıp UI'da göstermek; backend `ROVER_ID` ile Gateway `ROVER_ID` aynı olmalı. Yeni durum değerleri: `runtime_mode: gazebo`; `operating_state` `idle`/`manual`/`stopped`/`fault`; `fault_codes` `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_STATUS_STALE`, `LOCALIZATION_STALE`, `LOW_BATTERY`. UI bunları gösterirken "güvenli/temiz" dili kullanmaz; `stopped` bir güvenlik duruşudur.
+- Sınır: Gateway komut dinlemez; UI'dan navigate/stop gönderilirse cevap gelmez (R8/R9). Harita MQTT'de yok, RViz'de gösterilir.
+- Kabul: Zeynep'in makinesinde bag tekrar oynatmasıyla UI'da iz, durum ve batarya görünür.
+- Kapanış kanıtı (2026-11-11): Zeynep kendi Ubuntu makinesinde `ika-dev-ros` imajı + `rover_gateway` ile `demo_drive_20261108` kaydını oynattı; UI'da (`ika-dev-zeynep`, `GAZEBO`, sözleşme 1.1.0) iz, konum (x -3.99, y -2.97), yön, hız, batarya %100, `manual`, `sağlık: ok`, reddedilen 0 görüldü (WhatsApp ekran görüntüleri, Oğuzhan iletti). GS tarafında ek değişiklik gerekmedi. Ayrıca Zeynep'in `feature/gs-bag-csv` (PR #26) bag → CSV/Excel çeviricisi ve Kayıtlar paneli bu handoff'un parçası değildir; ayrı GS işi (`GS-BAG-CSV-001`).
 
 ### 2026-10-09 - GitHub Branch Protection
 
