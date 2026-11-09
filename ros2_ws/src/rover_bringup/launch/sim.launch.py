@@ -169,6 +169,14 @@ def generate_launch_description():
                 }.items(),
                 condition=IfCondition(LaunchConfiguration("navigation")),
             ),
+            # R13: SurveyArea orchestrator on top of the Nav2 chain.
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(get_package_share_directory("rover_survey"), "launch", "survey.launch.py")
+                ),
+                launch_arguments={"use_sim_time": "true"}.items(),
+                condition=IfCondition(LaunchConfiguration("navigation")),
+            ),
             Node(
                 package="rviz2",
                 executable="rviz2",

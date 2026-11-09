@@ -1,5 +1,23 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-11 — R13 Dilim 1: SurveyArea Orkestratörü, Kanıt Izgarası ve Gateway Tarama Köprüsü (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "ne yapmamız gerekiyorsa devam edelim"; Current MVP R13). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: `SurveyArea`, `SurveyGrid`, `SurveyStatus`, `/mapping/survey_state`, `/mission/survey_status`, `/navigation/survey_route` ve MQTT `command/survey_area`, `mission/survey_status`, `navigation/survey_route` 1.4.0 / 1.1.0'da tanımlı. Eylem sunucusunun adı `survey_area`: sözleşme yalnız tipi kaydeder (Nav2'de de `NavigateToPose` → `navigate_to_pose`); ad aynı kuralla tipten türetildi, yeni bir ad uydurulmadı.
+
+Context:
+- Arayüzün "Alan tarama" komutu Gazebo'da `SURVEY_NOT_AVAILABLE` alıyordu; ROS tarafında SurveyArea yoktu. R8 Nav2 zinciri ve R3 sentetik dedektörü hazırdı.
+
+Decision:
+- Yeni `rover_survey` paketi, `survey_manager`: poligon doğrulama (basit, sonlu, `map`, alan sınırları; WGS84/global tarama kapalı), en uzun kenara paralel boustrophedon şeritleri (politika aralığını aşmayan en az şerit, eşit dağıtılmış; dedektör ofseti kadar geri kaydırılmış base_link hedefleri), Nav2 NavigateToPose ile sıralı yürütme (normal güvenli komut zinciri ve `rover_vehicle` kapıları).
+- Kanıt: bir dedektör örneği swath diskini yalnız sağlık OK, kalite, okuma yaşı, dedektörün harita pozu, hız ve dedektör yüksekliği (palet temas düzlemine göre, okumada yükseklik alanı olmadığından pozdan) politikayı geçerse `scanned_no_indication` yapar; geçmeyen örnek yalnız bilinmeyen hücreyi `degraded_scan` yapar, taranmışı hiç düşürmez; eşik üstü geçerli örnek `suspected_hazard` (keep-out R14). Okumalar TF yetişene kadar kuyrukta bekler ve kendi anlarındaki pozla işlenir.
+- Erişilemez yalnız ölümcül traversability ya da Nav2'nin gerçekten başaramadığı şerit hedefi çevresidir; Nav2 etkin değilse ya da hedefi reddederse tarama `NAV2_UNAVAILABLE` / `NAV2_REJECTED` ile durur (alan erişilemez sayılmaz). Sonuç `completed` (bütün ulaşılabilir hücreler politika altında ziyaret edildi; bilinmeyen ≤ %2) ya da `partial`; ikisi de "güvenlik sertifikası değildir" der.
+- Politika `survey-policy-v0.1` (swath 1.0 m, bindirme 0.1, hücre 0.2 m, eşik 0.5 ve geçerlilik sınırları), hepsi sim yer tutucusu; sürüm her ızgarada ve MQTT durumunda.
+- Gateway: `command/survey_area` → SurveyArea (politika sürümü uyuşmazsa `SURVEY_POLICY_MISMATCH`, poligon reddi `SURVEY_REJECTED`), `/mission/survey_status` → `mission/survey_status` (2 s'de bir, faz → durum), `/navigation/survey_route` → `navigation/survey_route` (aday rota sınıfı), "Durdur" taramayı da iptal eder, yeni görev eskisinin hedefini iptal eder.
+
+Consequences:
+- `rover_survey/test/test_coverage.py` 24 test; `rover_gateway/test/test_commands.py` +3 (sahte SurveyArea sunucusu). `rover_bringup/test/test_sim_survey.py` (EXP_SURVEY_001): 4 × 3 m alan `completed`, 12.00/12.00 m² geçerli, 749 geçerli örnek. Canlı GUI + `gs-backend`: aynı alan `partial` (%2.7 kalıntı), durum `autonomous`, backend reddi 0.
+- Açık (R13 dilim 2): şerit uçlarında yerinde dönüşün taranmamış zemini süpürmemesi (kabul 3), görev başına harita kaydet/geri yükle. R14: keep-out ve yeniden planlama.
+
 ## 2026-11-11 — R8 Harita Kapısı: Geri Gitme ve Dönüş Hatırlanan 3B Haritaya Göre (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "arkasında döneceği zaman haritaladığı bulutta kendi konumunu ve yönelmeye çalışacağı alanı kontrol etmeli"). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: `/mapping/traversability` 1.4.0'da Nav2 maliyet girdisi olarak zaten tanımlı; yeni tüketiciler `rover_vehicle` ve lokal maliyet haritası; `/vehicle/status`'a tanı anahtarları.

@@ -63,7 +63,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R6 | Core 3D mapping + Nav map products | DONE | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
 | R7 | `rover_vehicle` freshness interlock | DONE | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | DONE | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
-| R13 | Bounded coverage + survey state | NEXT | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
+| R13 | Bounded coverage + survey state | IN_PROGRESS | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
 | R14 | Synthetic anomaly + hazard keep-out/replan | TODO | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
 | R9 | Gateway ROS tarafı v1.3 | TODO | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
 | R15 | Ön RGB-LiDAR renkli 3B bulut entegrasyonu | TODO | R3, R6, AI kalibrasyon/çıktı handoff | `/perception/lidar/colorized_points`, sim kalibrasyon ve `EXP_FUSION_001` |
@@ -203,16 +203,16 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R13 — Bounded coverage + survey state
 
-- Durum: NEXT
+- Durum: IN_PROGRESS
 - Takvim hedefi: W05 (23-29 Kas), G03 ilk entegrasyon kesiti; Nav2 hareket kabulü R8'e bağlı.
 - Hedef: Ground Station'ın verdiği local-map polygon içindeki ulaşılabilir alanı audit edilebilir policy ile taramak.
 - Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı. R6'dan taşınan: haritayı (`/mapping/points` + 2D/2.5D ızgaralar) görev başına sürüm/zaman/frame bilgisiyle kaydetme ve geri yükleme.
 - Kabul kriterleri:
-  - [ ] Self-intersecting/invalid/WGS84 polygon rejected; valid local-map polygon accepted.
-  - [ ] Only valid health/pose/height samples create `scanned_no_indication`; terminology tests reject safe/cleared inference.
+  - [x] Self-intersecting/invalid/WGS84 polygon rejected; valid local-map polygon accepted. (dilim 1: `test_coverage.py`, `test_sim_survey` test_1)
+  - [x] Only valid health/pose/height samples create `scanned_no_indication`; terminology tests reject safe/cleared inference. (dilim 1: geçerlilik + terminoloji testleri; yükseklik pozdan türetiliyor, okumada alan yok)
   - [ ] Pivot/reverse never sweeps unvalidated ground unless policy proves coverage.
-  - [ ] Requested/reachable/scanned/degraded/unknown/unreachable area metrics recorded in `EXP_SURVEY_001`.
-- Son oturum: —
+  - [ ] Requested/reachable/scanned/degraded/unknown/unreachable area metrics recorded in `EXP_SURVEY_001`. (Kısmi: dilim 1 nominal senaryo kaydedildi; bozulmuş/erişilemez senaryoları dilim 2)
+- Son oturum: 2026-11-11 — `R13-SURVEY-SLICE1-037`: `rover_survey` SurveyArea (`survey_area`), boustrophedon şeritler, kanıt ızgarası, durum/rota, Gateway tarama köprüsü (ADR "R13 Dilim 1"). Gazebo 4 × 3 m alan `completed` 12/12 m²; canlı UI yolu `partial` (%2.7 kalıntı). Açık: kabul 3 (şerit uçlarında yerinde dönüş taranmamış zemini süpürmemeli), bozulmuş/erişilemez senaryo metrikleri, harita kaydet/geri yükle. Tek sonraki adım: R13 dilim 2.
 
 ### R14 — Synthetic anomaly + hazard keep-out/replan
 

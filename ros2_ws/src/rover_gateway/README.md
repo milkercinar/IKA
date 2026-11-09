@@ -4,7 +4,7 @@ Contract 1.2/registry 1.1 adds `SurveyArea` translation and bounded survey statu
 
 ROS 2 to MQTT/API boundary; remote clients never require raw DDS.
 
-Status: **telemetry slice** (2026-11-08, ADR "Gateway Telemetri Dilimi") and **command slice** (2026-11-11, ADR "Gateway Komut Dilimi") implemented; `survey_area` answers `failed SURVEY_NOT_AVAILABLE` until MVP R13. Implement only against the canonical Interface v1 and Architecture Freeze v0.1. Environment-specific adapters may differ; public topic/frame/Gateway semantics may not. Unknown hardware parameters remain TBD.
+Status: **telemetry slice** (2026-11-08, ADR "Gateway Telemetri Dilimi") and **command slice** (2026-11-11, ADR "Gateway Komut Dilimi") implemented; `survey_area` drives the `rover_survey` SurveyArea action (ADR "R13 Dilim 1"). Implement only against the canonical Interface v1 and Architecture Freeze v0.1. Environment-specific adapters may differ; public topic/frame/Gateway semantics may not. Unknown hardware parameters remain TBD.
 
 ## Telemetry slice (`telemetry_gateway`, `launch/telemetry.launch.py`)
 
@@ -22,12 +22,12 @@ Status: **telemetry slice** (2026-11-08, ADR "Gateway Telemetri Dilimi") and **c
 | --- | --- | --- |
 | `command/navigate` (`local_map`) | `navigate_to_pose` goal in `map` | `accepted → running` (progress from `distance_remaining`) `→ completed / failed NAV2_ABORTED`; a new goal cancels the old mission (`PREEMPTED_BY_NEW_MISSION`) |
 | `command/navigate` (`wgs84`) | — | `failed WGS84_NOT_SUPPORTED` (no accepted georeference) |
-| `command/stop` | cancel every NavigateToPose goal (also RViz ones) | active mission `cancelled` |
+| `command/stop` | cancel every NavigateToPose and SurveyArea goal (also RViz ones) | active mission `cancelled` |
 | `command/return_home` | goal to parameter `home_xy` (`launch ... home_xy:=0,0`) | as navigate; `failed HOME_NOT_CONFIGURED` if unset (home is never invented) |
-| `command/survey_area` | — | `failed SURVEY_NOT_AVAILABLE` (MVP R13) |
+| `command/survey_area` | `survey_area` (SurveyArea) goal, polygon in `map` | `accepted → running → completed / failed / cancelled`; plus `mission/survey_status` (phase `surveying` → `completed`/`partial`, areas, suspected count, `policy_version`, every 2 s) and `navigation/survey_route` (candidate route). `SURVEY_POLICY_MISMATCH`, `SURVEY_REJECTED`, `SURVEY_NOT_AVAILABLE` (no server, e.g. bag replay), `SURVEY_FAILED` |
 
 Same consumer rules as the Fake Rover: retained commands are never executed, schema and `rover_id` are checked, a `message_id` runs once. Without Nav2 (bag replay) navigate/return_home fail `NAV2_UNAVAILABLE`. The Gateway never publishes a velocity command. Tests: `test/test_commands.py` (fake NavigateToPose server, no broker).
 
-Frozen v1 implementation baseline is Python 3.10 with `rclpy`, `paho-mqtt` and executable JSON Schema validation. The Gateway carries bounded mission/state/detection messages only; raw LiDAR and video do not cross MQTT. SurveyArea and the survey/anomaly/route bridges are still to come (R9 after R13/R14).
+Frozen v1 implementation baseline is Python 3.10 with `rclpy`, `paho-mqtt` and executable JSON Schema validation. The Gateway carries bounded mission/state/detection messages only; raw LiDAR and video do not cross MQTT. The anomaly bridge and hazard keep-out come with R14.
 
 Pose policy: continuously publish validated `local_map` pose while localization is active. WGS84 output remains disabled until GNSS/RTK model, quality and georeference policy are accepted; enabling it later must preserve explicit `coordinate_system` separation.

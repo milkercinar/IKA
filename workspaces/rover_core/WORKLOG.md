@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-11 - R13 dilim 1: SurveyArea, kanıt ızgarası, Gateway tarama köprüsü
+
+- İnsan sorumlu: Oğuzhan Elmas ("ne yapmamız gerekiyorsa devam edelim")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE1-037`
+- Yapılanlar: Yeni `rover_survey` (poligon doğrulama, boustrophedon şeritler, Nav2 ile yürütme, örnek geçerliliği, kanıt ızgarası, durum/rota, alan metrikleri); Gateway `survey_area` → SurveyArea, `mission/survey_status`, `navigation/survey_route`, durdurmada tarama iptali; sim launch; Gazebo testi; ADR, `EXP_SURVEY_001`. Testlerle bulunan kusurlar: Nav2 reddi erişilemez sayılıyordu; dedektör pozu TF gecikmesi yüzünden hiç bulunamıyordu; şeritler bir kenarda 0.25 m bant bırakıyordu.
+- Doğrulama: Tam suit 183 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_survey` 24 birim testi; `rover_gateway` 30 (3 koşu, temiz). `test_sim_survey` iki koşu: 4 × 3 m alan `completed` (`ALL_REACHABLE_CELLS_VISITED`), 12.00/12.00 m² geçerli, bozulmuş/bilinmeyen/erişilemeyen 0, 749 geçerli örnek; geçersiz poligonlar reddedildi. Canlı GUI + `gs-backend` API: aynı alan `partial` (%2.7 kalıntı), `autonomous`, rota revizyon 1, backend reddi 0.
+- Sonraki adım: R13 dilim 2.
+
 ## 2026-11-11 - R8 harita kapısı: geri gitme ve dönüş hatırlanan haritaya göre
 
 - İnsan sorumlu: Oğuzhan Elmas ("arkasında döneceği zaman haritaladığı bulutta ... kontrol etmeli")

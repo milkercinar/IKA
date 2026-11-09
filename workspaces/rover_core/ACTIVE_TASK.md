@@ -1,16 +1,16 @@
 # Aktif Görev - Rover Core
 
-Status: DONE (R8 harita kapısı: geri/dönüş hatırlanan haritaya göre; Current MVP R13)
+Status: IN_PROGRESS (MVP R13; dilim 1 teslim, dilim 2 sıradaki)
 
 - Son güncelleme: 2026-11-11
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("arkasında döneceği zaman haritaladığı bulutta kendi konumunu ve yönelmeye çalışacağı alanı kontrol etmeli. şimdi buna göre devam et")
-- Görev kimliği: `R8-MAP-GATE-036` (önceki `GATEWAY-COMMANDS-035` `86c3911`)
-- Branch: `feature/r8-map-gate`
-- Amaç: Kör arka alanda geri gitme ve yerinde dönüşü anlık LiDAR yerine hatırlanan 3B haritadan türeyen `/mapping/traversability`'ye göre denetlemek.
-- Ortak bileşen: `rover_vehicle` (harita kapısı), Nav2 lokal maliyet haritası, `rover_gateway` (uyarı kodları), Zeynep handoff (yeni kodlar).
-- Mevcut kontrol noktası: Teslim; R13 NEXT.
-- Son doğrulama: Tam suit 150 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_vehicle` 24 birim testi (harita kapısı +7). `test_freshness_interlock` `test_3`: arkada haritalı engel → aktüatör 0 (Collision Monitor −0.20 geçirir), engel kalkınca serbest. `test_sim_navigation` (revize ölçüm) iki koşu: harita hatası 0.26 m, harita-gerçek 0.01/0.00 m, backup 0.30 m. `rover_gateway` 27 test. Canlı GUI: açılışta geri kapalı (gözlenmemiş), kutuya doğru geri 0.27 m kala durdu (haritalı engel arkada), dönüş/ileri serbest; işlemci %29.3 → %33.2.
-- Sonraki adım: Sunum provası; R13.
-- Çakışma kontrolü: `origin/develop` `86c3911`'den beri commit öncesi yeniden kontrol edilecek.
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("ne yapmamız gerekiyorsa devam edelim")
+- Görev kimliği: `R13-SURVEY-SLICE1-037` (önceki `R8-MAP-GATE-036` `00caab6`)
+- Branch: `feature/r13-survey-slice1`
+- Amaç: Ground Station'ın verdiği local-map poligonunu SurveyArea ile taramak; kanıt ızgarası, durum, rota, alan metrikleri; Gateway köprüsü.
+- Ortak bileşen: yeni `rover_survey`, `rover_gateway`, `rover_bringup` sim launch ve testi; Zeynep'in UI'ı (değişmedi).
+- Mevcut kontrol noktası: Dilim 1 teslim (ADR "R13 Dilim 1", `EXP_SURVEY_001`).
+- Son doğrulama: Tam suit 183 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_survey` 24 birim testi; `rover_gateway` 30 (3 koşu, temiz). `test_sim_survey` iki koşu: 4 × 3 m alan `completed` (`ALL_REACHABLE_CELLS_VISITED`), 12.00/12.00 m² geçerli, bozulmuş/bilinmeyen/erişilemeyen 0, 749 geçerli örnek; geçersiz poligonlar reddedildi. Canlı GUI + `gs-backend` API: aynı alan `partial` (%2.7 kalıntı), `autonomous`, rota revizyon 1, backend reddi 0.
+- Sonraki adım: R13 dilim 2: şerit uçlarında yerinde dönüşün taranmamış zemini süpürmemesi (kabul 3), bozulmuş/erişilemez senaryo metrikleri, görev başına harita kaydet/geri yükle.
+- Çakışma kontrolü: `origin/develop` `00caab6`'dan beri commit öncesi yeniden kontrol edilecek.

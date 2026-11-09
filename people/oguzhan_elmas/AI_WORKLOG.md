@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-11 — R13-SURVEY-SLICE1-037 — R13 dilim 1: SurveyArea ile alan taraması ve kanıt ızgarası
+
+- Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 1 teslim)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "ne yapmamız gerekiyorsa devam edelim" ile planın sıradaki MVP'sine (R13) geçişi onayladı.
+- İstek ve kapsam: R13'ün ilk dilimi: UI'dan alan taramanın Gazebo'da çalışması, kanıt durumu ve alan metrikleri.
+- Başlangıç durumu: `develop` `00caab6`; ROS tarafında SurveyArea yoktu, Gateway `SURVEY_NOT_AVAILABLE` dönüyordu.
+- Ayrıntılı yapılanlar: `rover_survey` paketi ve `survey_manager`; politika `survey-policy-v0.1` (sim yer tutucusu); Gateway köprüsü; sim launch'a dahil; Gazebo testi. Eylem adı `survey_area` sözleşmedeki tipten Nav2 kuralıyla türetildi (sözleşme sürümü değişmedi). Testlerle bulunan ve düzeltilen: (1) Nav2 etkin değilken hedef reddi "erişilemez alan" sayılıyordu → `NAV2_UNAVAILABLE`/`NAV2_REJECTED`; (2) dedektör okumaları "şu an" damgalı, EKF TF'si geride → 721/722 örnek "poz yok" → kuyruk + kendi anındaki poz; (3) şeritler bir kenarda bant bırakıyordu → eşit dağıtım; (4) sahte Nav2/Survey test sunucularında kapanış yarışları.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_survey/` (yeni: `rover_survey/{coverage,survey_node}.py`, `config/survey_simulation.yaml`, `launch/survey.launch.py`, `test/test_coverage.py`, `setup.py`, `setup.cfg`, `package.xml`, `README.md`, `resource/`); `ros2_ws/src/rover_gateway/{rover_gateway/commands.py,rover_gateway/telemetry_node.py,test/test_commands.py,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_survey.py,CMakeLists.txt,package.xml}`; `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `experiments/EXP_SURVEY_001.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R13 Dilim 1". ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+- Doğrulama: Tam suit 183 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_survey` 24 birim testi; `rover_gateway` 30 (3 koşu, temiz). `test_sim_survey` iki koşu: 4 × 3 m alan `completed` (`ALL_REACHABLE_CELLS_VISITED`), 12.00/12.00 m² geçerli, bozulmuş/bilinmeyen/erişilemeyen 0, 749 geçerli örnek; geçersiz poligonlar reddedildi. Canlı GUI + `gs-backend` API: aynı alan `partial` (%2.7 kalıntı), `autonomous`, rota revizyon 1, backend reddi 0.
+- Çalıştırılmayanlar: Ground Station UI'da gözle tarama (API ile denendi); bozulmuş dedektör / erişilemez ada senaryoları; hedef içeren poligon (R14'ten önce keep-out yok); fiziksel test.
+- Git teslimi: `feature/r13-survey-slice1` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep handoff'una tarama kodları eklendi. PR #26 birleştirmesi Oğuzhan'da.
+- Açık riskler ve TBD: Şerit uçlarında yerinde dönüş taranmamış zemini süpürebilir (kabul 3 açık); belirtide keep-out yok (R14) — hedef içeren alanı taramak araçla hedefin üstünden geçmek demek; swath/eşik/yükseklik değerleri yer tutucu; detektör yüksekliği okumada yok, pozdan türetiliyor.
+- Sonraki adım: R13 dilim 2.
+
 ## 2026-11-11 — R8-MAP-GATE-036 — Geri gitme ve dönüş hatırlanan 3B haritaya göre (R8 harita kapısı)
 
 - Kayıt durumu: COMPLETED (Current MVP R13 değişmedi)

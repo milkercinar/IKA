@@ -20,7 +20,9 @@ Bu bir **simülasyon gösterimidir** (`SIMULATION_ONLY`). Gerçek tank otonom ya
 | Batarya (sim değeri; gerilim/akım bilinmiyor → `null`) | `rover/{id}/telemetry/battery`, 10 s |
 | Görev kartı: `running` + ilerleme %, `completed` / `cancelled` / `failed` + hata kodu; görev sırasında durum `autonomous` | `rover/{id}/mission/status` (yalnız canlı sim + Nav2) |
 
-Görünmez: 2D/3B harita (MQTT sözleşmesinde yok; harita RViz'de gösterilir), kamera. Alan tarama (`survey_area`) `failed SURVEY_NOT_AVAILABLE` alır (R13). Bag tekrar oynatmada Nav2 olmadığından "Hedefe git" `failed NAV2_UNAVAILABLE` alır; bu beklenir.
+Alan tarama (2026-11-11, R13 dilim 1): UI'da poligon çiz → "Alan tarama": tank şeritleri Nav2 ile sürer; `mission/survey_status` faz/ilerleme/alanları (istenen, ulaşılabilir, geçerli taranan, bozulmuş, bilinmeyen, erişilemeyen) ve `navigation/survey_route` aday rotayı taşır; sonuç `completed` ya da `partial`. "Taranmış, belirti yok" güvenli/temiz demek değildir. Şüpheli bölgeden kaçınma (keep-out) R14'te.
+
+Görünmez: 2D/3B harita ve hücre hücre tarama ızgarası (MQTT sözleşmesinde yok; RViz'de gösterilir), kamera. Bag tekrar oynatmada Nav2 olmadığından "Hedefe git" `failed NAV2_UNAVAILABLE` alır; bu beklenir.
 
 Gateway'in ürettiği `fault_codes`: `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_STATUS_STALE`, `LOCALIZATION_STALE`, `LOW_BATTERY`, `OBSTACLE_AHEAD` (aracın önünde engel; ileri kapalı, geri/dönüş serbest), `REVERSE_BLOCKED` (haritada arkada engel ya da hiç gözlenmemiş zemin; geri kapalı), `TURN_BLOCKED` (dönüş süpürmesinde haritalı engel; o yöne dönüş kapalı). Bir girdi 3 s (konum) / 5 s (araç durumu, batarya) gelmezse eski konum yayınlanmaz ve durum `fault`/`warning` olur.
 

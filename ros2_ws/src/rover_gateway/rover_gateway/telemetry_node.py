@@ -8,8 +8,9 @@ interfaces/schemas before publishing; never sends point clouds, video or raw DDS
 Command slice (2026-11-11, R9 pulled forward): command/navigate (local_map) ->
 Nav2 NavigateToPose in `map`; command/stop -> cancel every NavigateToPose goal;
 command/return_home -> NavigateToPose to the configured home (never invented);
-command/survey_area -> failed SURVEY_NOT_AVAILABLE until MVP R13; progress and
-result -> mission/status. The Gateway never publishes a velocity command: Nav2
+command/survey_area -> rover_interfaces SurveyArea (`survey_area`, MVP R13) with
+/mission/survey_status -> mission/survey_status and /navigation/survey_route ->
+navigation/survey_route; progress and result -> mission/status. The Gateway never publishes a velocity command: Nav2
 output still passes twist_mux, the smoother, Collision Monitor and rover_vehicle.
 
 Configuration comes from the environment (no secret in parameters or source):
@@ -34,9 +35,9 @@ from action_msgs.srv import CancelGoal
 
 from ament_index_python.packages import get_package_share_directory
 from diagnostic_msgs.msg import DiagnosticArray
-from geometry_msgs.msg import PoseWithCovarianceStamped
+from geometry_msgs.msg import Point32, PoseWithCovarianceStamped
 from nav2_msgs.action import NavigateToPose
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import Odometry, Path as PathMsg
 import paho.mqtt.client as mqtt
 import rclpy
 from rclpy.action import ActionClient
@@ -44,7 +45,10 @@ from rclpy.clock import Clock
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+from rover_interfaces.action import SurveyArea
+from rover_interfaces.msg import SurveyStatus
 from sensor_msgs.msg import BatteryState
+import yaml
 
 from rover_gateway import commands, telemetry
 from rover_gateway.commands import Command, Rejection
@@ -98,6 +102,13 @@ class TelemetryGateway(Node):
         self.inbox: queue.Queue = queue.Queue()
         self.navigate = ActionClient(self, NavigateToPose, "navigate_to_pose")
         self.cancel_all = self.create_client(CancelGoal, "navigate_to_pose/_action/cancel_goal")
+        self.survey = ActionClient(self, SurveyArea, "survey_area")
+        self.cancel_surveys = self.create_client(CancelGoal, "survey_area/_action/cancel_goal")
+        self.survey_policy = self.read_survey_policy()
+        self.route_revision = 0
+        self.last_survey_publish = 0.0
+        self.create_subscription(SurveyStatus, "/mission/survey_status", self.on_survey_status, STATE_RELIABLE)
+        self.create_subscription(PathMsg, "/navigation/survey_route", self.on_survey_route, STATE_RELIABLE)
         self.mission: dict | None = None  # id, state, progress, detail, error_code, goal, initial_m
         self.create_timer(0.1, self.process_commands, clock=Clock())
         self.create_timer(2.0, self.republish_mission, clock=Clock())
@@ -171,6 +182,14 @@ class TelemetryGateway(Node):
 
     # ---------- command slice (ROS thread) ----------
 
+    def read_survey_policy(self) -> str | None:
+        """policy_version of the installed survey policy (rover_survey), if any."""
+        try:
+            share = Path(get_package_share_directory("rover_survey"))
+            return str(yaml.safe_load((share / "config" / "survey_simulation.yaml").read_text())["policy_version"])
+        except Exception:  # noqa: BLE001 - no survey package: survey commands fail explicitly
+            return None
+
     def mission_active(self) -> bool:
         return self.mission is not None and self.mission["state"] in ("created", "accepted", "running")
 
@@ -229,8 +248,95 @@ class TelemetryGateway(Node):
                         f"Returning home: {command.data['reason']}")
 
     def cmd_survey_area(self, command: Command):
-        self.fail(command.mission_id, commands.ERR_SURVEY_UNAVAILABLE,
-                  "SurveyArea is not implemented on the ROS side yet (MVP R13)")
+        data = command.data
+        if not self.survey.server_is_ready():
+            self.fail(command.mission_id, commands.ERR_SURVEY_UNAVAILABLE,
+                      "SurveyArea server is not running (sim.launch.py navigation:=true)")
+            return
+        if self.survey_policy is not None and data["policy_version"] != self.survey_policy:
+            self.fail(command.mission_id, commands.ERR_POLICY_MISMATCH,
+                      f"policy {data['policy_version']} requested, rover runs {self.survey_policy}")
+            return
+        self.replace_active_mission()
+        goal = SurveyArea.Goal()
+        goal.header.frame_id = data["frame_id"]
+        goal.mission_id = command.mission_id
+        goal.boundary.points = [Point32(x=float(p["x_m"]), y=float(p["y_m"])) for p in data["boundary"]]
+        self.mission = {"id": command.mission_id, "kind": "survey", "state": "created", "progress": 0.0,
+                        "detail": "Survey requested", "error_code": None, "goal": None, "initial_m": None,
+                        "policy": data["policy_version"], "survey": None}
+        self.route_revision = 0
+        mission = self.mission
+        future = self.survey.send_goal_async(goal)
+        future.add_done_callback(lambda f: self.on_survey_goal_response(mission, f))
+
+    def on_survey_goal_response(self, mission: dict, future):
+        handle = future.result()
+        if mission is not self.mission or mission["state"] != "created":
+            if handle is not None and handle.accepted:
+                handle.cancel_goal_async()
+            return
+        if handle is None or not handle.accepted:
+            self.set_mission("failed", "Survey polygon rejected (invalid, self-intersecting, wrong frame or "
+                                       "outside area limits)", commands.ERR_SURVEY_REJECTED)
+            return
+        mission["goal"] = handle
+        self.set_mission("accepted", "Survey accepted")
+        self.set_mission("running", "Surveying reachable lanes")
+        handle.get_result_async().add_done_callback(lambda f: self.on_survey_result(mission, f))
+
+    def on_survey_status(self, msg: SurveyStatus):
+        m = self.mission
+        if m is None or m.get("kind") != "survey" or msg.mission_id != m["id"] or not self.mission_active():
+            return
+        m["survey"], m["progress"] = msg, round(float(msg.progress_percent), 1)
+        now = time.monotonic()
+        if now - self.last_survey_publish >= 2.0:  # retained; stale after 30 s
+            self.last_survey_publish = now
+            self.send("mission_survey_status", commands.survey_status_data(msg, "running", m["policy"]))
+
+    def on_survey_route(self, msg):
+        m = self.mission
+        if m is None or m.get("kind") != "survey" or not self.mission_active():
+            return
+        self.route_revision += 1
+        data = commands.survey_route_data(m["id"], self.route_revision, msg)
+        if data is not None:
+            self.send("navigation_survey_route", data)
+
+    def on_survey_result(self, mission: dict, future):
+        if mission is not self.mission or not self.mission_active():
+            return
+        wrapped = future.result()
+        status, result = wrapped.status, wrapped.result
+        last = mission["survey"]
+        if status == GoalStatus.STATUS_SUCCEEDED:
+            state, detail = "completed", (last.detail if last is not None else "Survey finished")
+        elif status == GoalStatus.STATUS_CANCELED:
+            state, detail = "cancelled", "Survey cancelled"
+        else:
+            state, detail = "failed", (last.detail if last is not None and last.detail else "Survey failed")
+        if last is not None:
+            final = commands.survey_status_data(last, state, mission["policy"])
+            if state == "completed":
+                final["phase"] = last.phase if last.phase in ("completed", "partial") else "completed"
+                final["completion_code"] = result.completion_code or final["completion_code"]
+            elif state == "cancelled":
+                final["phase"] = "cancelled"
+            else:
+                final["phase"] = "failed"
+            self.send("mission_survey_status", final)
+        progress = 100.0 if state == "completed" and result.completed else mission["progress"]
+        self.set_mission(state, detail, None if state != "failed" else commands.ERR_SURVEY_FAILED, progress)
+
+    def replace_active_mission(self):
+        """A new mission replaces the active one; its goal is cancelled (navigate or survey)."""
+        if not self.mission_active():
+            return
+        old = self.mission
+        self.set_mission("cancelled", "Replaced by a new mission", commands.ERR_PREEMPTED)
+        if old.get("goal") is not None:
+            old["goal"].cancel_goal_async()
 
     def cmd_stop(self, command: Command):
         # Cancel every NavigateToPose goal (also ones sent from RViz): zero id + zero stamp.
@@ -238,6 +344,8 @@ class TelemetryGateway(Node):
             self.cancel_all.call_async(CancelGoal.Request())
         else:
             self.get_logger().warn("stop: Nav2 cancel service not available")
+        if self.cancel_surveys.service_is_ready():
+            self.cancel_surveys.call_async(CancelGoal.Request())  # every SurveyArea goal
         if self.mission_active():
             self.set_mission("cancelled", f"Stopped: {command.data['reason']}")
         else:
@@ -248,14 +356,16 @@ class TelemetryGateway(Node):
             self.fail(mission_id, commands.ERR_NAV2_UNAVAILABLE,
                       "Nav2 navigate_to_pose is not running (sim.launch.py navigation:=true)")
             return
-        if self.mission_active():
+        if self.mission_active() and self.mission.get("kind") == "survey":
+            self.replace_active_mission()  # a survey is not preempted by Nav2 itself
+        elif self.mission_active():
             # Nav2 preempts the running goal; its late result is ignored below.
             self.set_mission("cancelled", "Replaced by a new mission", commands.ERR_PREEMPTED)
         goal = NavigateToPose.Goal()
         goal.pose.header.frame_id = "map"  # zero stamp: latest transform
         goal.pose.pose.position.x, goal.pose.pose.position.y = float(x), float(y)
         goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(yaw / 2.0), math.cos(yaw / 2.0)
-        self.mission = {"id": mission_id, "state": "created", "progress": 0.0, "detail": detail,
+        self.mission = {"id": mission_id, "kind": "navigate", "state": "created", "progress": 0.0, "detail": detail,
                         "error_code": None, "goal": None, "initial_m": None}
         mission = self.mission
         future = self.navigate.send_goal_async(goal, feedback_callback=lambda fb: self.on_feedback(mission, fb))

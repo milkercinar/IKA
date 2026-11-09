@@ -13,6 +13,10 @@ import uuid
 
 from action_msgs.srv import CancelGoal
 from nav2_msgs.action import NavigateToPose
+from nav_msgs.msg import Path as PathMsg
+from geometry_msgs.msg import PoseStamped
+from rover_interfaces.action import SurveyArea
+from rover_interfaces.msg import SurveyStatus
 import pytest
 import rclpy
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
@@ -136,6 +140,64 @@ class FakeNav2:
         return NavigateToPose.Result()
 
 
+class FakeSurvey:
+    """SurveyArea server: publishes /mission/survey_status and a route like rover_survey.
+
+    First boundary vertex x == 99 runs until cancelled; x == 98 is rejected; else completes."""
+
+    def __init__(self, node):
+        self.node = node
+        self.closed = False
+        self.cancels = 0
+        self.status_pub = node.create_publisher(SurveyStatus, "/mission/survey_status", 10)
+        self.route_pub = node.create_publisher(PathMsg, "/navigation/survey_route", 10)
+
+        def on_goal(goal):
+            return GoalResponse.REJECT if goal.boundary.points[0].x == 98.0 else GoalResponse.ACCEPT
+
+        def on_cancel(_h):
+            self.cancels += 1
+            return CancelResponse.ACCEPT
+        self.server = ActionServer(node, SurveyArea, "survey_area", self.execute, callback_group=ReentrantCallbackGroup(),
+                                   goal_callback=on_goal, cancel_callback=on_cancel)
+
+    def status(self, mission_id, phase, progress, code=""):
+        s = SurveyStatus()
+        s.header.frame_id = "map"
+        s.mission_id, s.phase, s.progress_percent, s.completion_code = mission_id, phase, progress, code
+        s.requested_area_m2, s.reachable_area_m2, s.valid_scanned_area_m2 = 12.0, 11.0, 11.0 * progress / 100
+        s.unknown_area_m2, s.unreachable_area_m2 = 11.0 - s.valid_scanned_area_m2, 1.0
+        s.detail = "Reachable cells visited under policy (not a safety certification)" if phase == "partial" else "Surveying"
+        self.status_pub.publish(s)
+
+    def execute(self, handle):
+        goal = handle.request
+        path = PathMsg()
+        path.header.frame_id = "map"
+        for p in goal.boundary.points:
+            pose = PoseStamped()
+            pose.pose.position.x, pose.pose.position.y = p.x, p.y
+            path.poses.append(pose)
+        self.route_pub.publish(path)
+        for progress in (10.0, 50.0):
+            if handle.is_cancel_requested or self.closed:
+                break
+            self.status(goal.mission_id, "surveying", progress)
+            time.sleep(1.1)
+        if goal.boundary.points[0].x == 99.0:
+            while not handle.is_cancel_requested and not self.closed:
+                self.status(goal.mission_id, "surveying", 50.0)
+                time.sleep(0.2)
+            handle.canceled() if handle.is_cancel_requested else handle.abort()
+            return SurveyArea.Result()
+        self.status(goal.mission_id, "partial", 90.0, "PARTIAL_UNSCANNED_OR_UNREACHABLE")
+        time.sleep(0.3)
+        handle.succeed()
+        result = SurveyArea.Result()
+        result.completed, result.completion_code = False, "PARTIAL_UNSCANNED_OR_UNREACHABLE"
+        return result
+
+
 @pytest.fixture
 def bridge(contract):
     rclpy.init()
@@ -143,6 +205,8 @@ def bridge(contract):
     gateway.connected = True
     server_node = rclpy.create_node("fake_nav2")
     fake = FakeNav2(server_node)
+    survey = FakeSurvey(server_node)
+    fake.survey = survey
     # Nav2's cancel-all is the action's own cancel service; ActionServer provides it.
     executor = MultiThreadedExecutor(num_threads=4)
     executor.add_node(gateway)
@@ -150,11 +214,12 @@ def bridge(contract):
     thread = threading.Thread(target=executor.spin, daemon=True)
     thread.start()
     deadline = time.monotonic() + 10
-    while not gateway.navigate.server_is_ready() and time.monotonic() < deadline:
+    while not (gateway.navigate.server_is_ready() and gateway.survey.server_is_ready()) and time.monotonic() < deadline:
         time.sleep(0.05)
     yield gateway, fake
     fake.closed = True
-    time.sleep(0.2)
+    fake.survey.closed = True
+    time.sleep(1.5)  # let fake execute loops finish before the nodes are destroyed
     executor.shutdown()
     gateway.destroy_node()
     server_node.destroy_node()
@@ -237,16 +302,67 @@ def test_unsupported_commands_fail_explicitly(bridge, contract):
          {"mission_id": "home", "home_reference": "configured_home", "reason": "operator_request"})
     wgs = {"mission_id": "wgs", "coordinate_system": "wgs84", "target": {"latitude_deg": 41.0, "longitude_deg": 29.0}}
     send(gateway, contract, "command_navigate", wgs)
-    survey = json.loads((Path(__file__).resolve().parents[4] / "interfaces" / "examples"
-                         / "command_survey_area.json").read_text())["data"]
-    survey["mission_id"] = "survey"
+    survey = survey_data("survey-old-policy")
+    survey["policy_version"] = "survey-policy-v9"
     send(gateway, contract, "command_survey_area", survey)
     expected = {"home": commands.ERR_HOME_NOT_CONFIGURED, "wgs": commands.ERR_WGS84_UNSUPPORTED,
-                "survey": commands.ERR_SURVEY_UNAVAILABLE}
+                "survey-old-policy": commands.ERR_POLICY_MISMATCH}
     for mission_id, code in expected.items():
         assert wait_for(lambda m=mission_id: missions(gateway, contract, m)), mission_id
         last = missions(gateway, contract, mission_id)[-1]
         assert (last["state"], last["error_code"]) == ("failed", code)
+
+
+def survey_data(mission_id, first_x=0.0):
+    data = json.loads((Path(__file__).resolve().parents[4] / "interfaces" / "examples"
+                       / "command_survey_area.json").read_text())["data"]
+    data["mission_id"] = mission_id
+    data["boundary"][0]["x_m"] = first_x
+    return data
+
+
+def surveys(gateway, contract, mission_id):
+    out = []
+    for topic, message, retain in gateway.client.published:
+        if topic == contract["mission_survey_status"].path:
+            assert retain is True and contract.errors(contract["mission_survey_status"], message) == []
+            if message["data"]["mission_id"] == mission_id:
+                out.append(message["data"])
+    return out
+
+
+def test_survey_runs_through_the_action(bridge, contract):
+    gateway, _ = bridge
+    send(gateway, contract, "command_survey_area", survey_data("sv-1"))
+    assert wait_for(lambda: any(m["state"] == "completed" for m in missions(gateway, contract, "sv-1")), 15)
+    states = [m["state"] for m in missions(gateway, contract, "sv-1")]
+    assert states[:2] == ["accepted", "running"]
+    status = surveys(gateway, contract, "sv-1")
+    assert status and status[0]["state"] == "running" and status[0]["policy_version"] == "survey-policy-v0.1"
+    final = status[-1]
+    assert (final["state"], final["phase"], final["completion_code"]) == (
+        "completed", "partial", "PARTIAL_UNSCANNED_OR_UNREACHABLE")
+    assert "safe" not in final["detail"].replace("not a safety certification", "")
+    routes = [m for t, m, _ in gateway.client.published if t == contract["navigation_survey_route"].path]
+    assert routes and contract.errors(contract["navigation_survey_route"], routes[0]) == []
+    assert routes[0]["data"]["classification"] == "candidate_hazard_avoiding_route_not_safety_certification"
+
+
+def test_stop_cancels_a_running_survey(bridge, contract):
+    gateway, fake = bridge
+    send(gateway, contract, "command_survey_area", survey_data("sv-hold", first_x=99.0))
+    assert wait_for(lambda: any(m["state"] == "running" for m in missions(gateway, contract, "sv-hold")))
+    send(gateway, contract, "command_stop", {"mission_id": "sv-hold", "reason": "operator_request"})
+    assert wait_for(lambda: missions(gateway, contract, "sv-hold")[-1]["state"] == "cancelled")
+    assert wait_for(lambda: fake.survey.cancels >= 1), "SurveyArea goal was not cancelled"
+
+
+def test_rejected_survey_polygon_fails(bridge, contract):
+    gateway, _ = bridge
+    send(gateway, contract, "command_survey_area", survey_data("sv-bad", first_x=98.0))
+    assert wait_for(lambda: missions(gateway, contract, "sv-bad"))
+    last = missions(gateway, contract, "sv-bad")[-1]
+    assert (last["state"], last["error_code"]) == ("failed", commands.ERR_SURVEY_REJECTED)
 
 
 def test_return_home_uses_only_the_configured_home(contract):

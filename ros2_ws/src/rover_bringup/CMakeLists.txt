@@ -29,6 +29,8 @@ if(BUILD_TESTING)
   add_launch_test(test/test_freshness_interlock.py TIMEOUT 120)
   # Headless Nav2 + teleop command-chain acceptance (MVP R8, EXP_NAV_001).
   add_launch_test(test/test_sim_navigation.py TIMEOUT 900)
+  # Headless SurveyArea coverage + evidence state (MVP R13 slice 1, EXP_SURVEY_001).
+  add_launch_test(test/test_sim_survey.py TIMEOUT 1200)
 endif()
 
 ament_package()

@@ -22,7 +22,10 @@ ERR_INVALID_COMMAND = "INVALID_COMMAND"
 ERR_ROVER_ID_MISMATCH = "ROVER_ID_MISMATCH"
 ERR_WGS84_UNSUPPORTED = "WGS84_NOT_SUPPORTED"  # no accepted georeference (RTK/GNSS-global mode TBD)
 ERR_HOME_NOT_CONFIGURED = "HOME_NOT_CONFIGURED"
-ERR_SURVEY_UNAVAILABLE = "SURVEY_NOT_AVAILABLE"  # SurveyArea arrives with MVP R13
+ERR_SURVEY_UNAVAILABLE = "SURVEY_NOT_AVAILABLE"  # no SurveyArea server running (e.g. bag replay)
+ERR_SURVEY_REJECTED = "SURVEY_REJECTED"  # the survey node refused the polygon (see its log/detail)
+ERR_POLICY_MISMATCH = "SURVEY_POLICY_MISMATCH"
+ERR_SURVEY_FAILED = "SURVEY_FAILED"
 ERR_PREEMPTED = "PREEMPTED_BY_NEW_MISSION"
 ERR_NAV2_UNAVAILABLE = "NAV2_UNAVAILABLE"
 ERR_NAV2_REJECTED = "NAV2_REJECTED"
@@ -103,4 +106,49 @@ def mission_data(mission_id: str, state: str, progress: float, detail: str, erro
         "progress_percent": progress,
         "detail": detail,
         "error_code": error_code,
+    }
+
+
+# SurveyStatus.phase -> generic mission state (mission_survey_status.state enum).
+PHASE_STATE = {
+    "created": "accepted", "mapping_boundary": "running", "surveying": "running", "replanning": "running",
+    "completed": "completed", "partial": "completed", "failed": "failed", "cancelled": "cancelled",
+}
+
+
+def survey_status_data(status, state: str, policy_version: str) -> dict:
+    """/mission/survey_status (rover_interfaces/SurveyStatus) -> mission_survey_status data."""
+    phase = status.phase if status.phase in PHASE_STATE else "surveying"
+    r = lambda v: round(max(float(v), 0.0), 2)  # noqa: E731
+    return {
+        "mission_id": status.mission_id,
+        "state": state,
+        "phase": phase,
+        "progress_percent": round(min(max(float(status.progress_percent), 0.0), 100.0), 1),
+        "areas_m2": {
+            "requested": r(status.requested_area_m2),
+            "reachable": r(status.reachable_area_m2),
+            "valid_scanned": r(status.valid_scanned_area_m2),
+            "degraded": r(status.degraded_area_m2),
+            "unknown": r(status.unknown_area_m2),
+            "unreachable": r(status.unreachable_area_m2),
+        },
+        "suspected_hazard_count": int(status.suspected_hazard_count),
+        "detail": status.detail,
+        "completion_code": status.completion_code or None,
+        "policy_version": policy_version,
+    }
+
+
+def survey_route_data(mission_id: str, revision: int, path) -> dict | None:
+    """/navigation/survey_route (nav_msgs/Path in map) -> navigation_survey_route data."""
+    if path.header.frame_id != "map" or not path.poses:
+        return None
+    return {
+        "mission_id": mission_id,
+        "coordinate_system": "local_map",
+        "frame_id": "map",
+        "route_revision": revision,
+        "classification": "candidate_hazard_avoiding_route_not_safety_certification",
+        "points": [{"x_m": round(p.pose.position.x, 3), "y_m": round(p.pose.position.y, 3)} for p in path.poses],
     }
