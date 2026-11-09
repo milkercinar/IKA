@@ -94,6 +94,37 @@ Visualization Manager:
       Size (m): 0.05
       Color Transformer: FlatColor
       Color: 255; 255; 0
+    - Class: rviz_default_plugins/Path
+      Name: Nav2 plan /plan (navigation:=true)
+      Enabled: true
+      Topic:
+        Value: /plan
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Color: 255; 170; 0
+      Line Style: Lines
+    - Class: rviz_default_plugins/Polygon
+      Name: Nav2 footprint (navigation:=true)
+      Enabled: true
+      Topic:
+        Value: /local_costmap/published_footprint
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Color: 0; 255; 0
+    - Class: rviz_default_plugins/Polygon
+      Name: Collision Monitor stop zone (navigation:=true)
+      Enabled: true
+      Topic:
+        Value: /collision_monitor/sandbox_stop
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+      Color: 255; 0; 0
     - Class: rviz_default_plugins/PoseWithCovariance
       Name: Map pose /localization/pose
       Enabled: true
@@ -170,6 +201,9 @@ Visualization Manager:
     - Class: rviz_default_plugins/MoveCamera
     - Class: rviz_default_plugins/Select
     - Class: rviz_default_plugins/Measure
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /goal_pose
   Views:
     Current:
       Class: rviz_default_plugins/Orbit

@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-11 - R8 Nav2 + teleop komut zinciri kabulü
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam devam edelim")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R8-NAV2-CHAIN-034`
+- Yapılanlar: Proje Nav2 parametreleri (RPP, NavFn, global traversability + tarama, lokal tarama, inf temizlemez, `assisted_teleop` yok, smoother 0.5 m/s / 0.8 rad/s); `sim.launch.py navigation:=true`; `navigation_status_relay.py`; RViz hedef aracı/plan/ayak izi/bölge; ayak izi = gövde + ön modül; Collision Monitor bölgesi öz-filtre kutusunun dışına (eski bölge kutunun içindeydi, tetiklenemezdi); ilk elle denemede kayaya takılıp kilitlenme bulundu → bölge ince son çare bandı, test hedefi engellerden ≥ 1.8 m; doğrulayıcıya Nav2 sapma kontrolleri; `test_sim_navigation.py`; ADR, EXP_NAV_001, kontrol listesi 20-23.
+- Doğrulama: `test_sim_navigation` iki koşu (yalnız + tam suit): yayıncılar tam; (10, 3.5) hedefi SUCCEEDED, kutuya en az 1.18 m (eşik 0.873), hata 0.37/0.38 m (eşik 0.5); spin 1.59/1.57 rad, backup 0.29/0.30 m; teleop 123/124 örnek mux'ta öncelikli, `/cmd_vel` ≤ 0.80 rad/s, bırakınca Nav2 devam; direkt `/cmd_vel` yayıncısı 0. Tam suit 124 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `check_velocity_authority.py --full-chain` canlı simde 4 PASS. Doğrulayıcı ayak izi ve `inf_is_valid` sapmalarını yakaladı (negatif deneme).
+- Sonraki adım: R13.
+
 ## 2026-11-11 - Gateway telemetri handoff'u kapandı (Zeynep provası)
 
 - İnsan sorumlu: Oğuzhan Elmas (Zeynep'in ekran görüntülerini iletti: "zeynepin son durumu bu")

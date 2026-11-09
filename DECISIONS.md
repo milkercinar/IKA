@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-11 — R8 Nav2 Proje Parametreleri, Collision Monitor Bölgesi ve `/navigation/status` (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas, Rover Core sahibi: "tamam devam edelim", MVP R8). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: kullanılan bütün topic'ler (`/cmd_vel_*`, `/navigation/status`, `/mapping/traversability`, `/sensors/lidar/scan`, `/localization/odometry`) 1.4.0'da zaten tanımlı; komut zinciri topolojisi ve `safe_navigation.launch.py`'nin zorunlu `params_file`'ı aynen kalır.
+
+Context:
+- R0'dan beri kanonik güvenli Nav2 launch'ı vardı ama proje Nav2 parametre dosyası yoktu; yalnız yayıncı grafiği test edilmişti, hedefe gidiş/kurtarma/teleop değil.
+- R7 tarama öz-filtresi aracın gövde + ön modül kutusundaki (x -0.70..0.90, |y| ≤ 0.436) bütün dönüşleri siler. Collision Monitor `SandboxStop` bölgesi gövde zarfıydı (±0.65 × ±0.386), yani tamamen bu kutunun içindeydi: Collision Monitor taramada asla nokta göremez, hiç tetiklenemezdi (R8'de bulundu; R7 ADR'si "ayak izi bu kutuyu kapsamalı" diye not etmişti).
+- İlk canlı denemede 0.25 m'lik ön bölge hedefin yakınındaki bir kayayı yakaladı; Humble `stop` bölgesi yöne bakmadan bütün hareketi durdurduğu için dönüş, backup ve teleop da engellendi ve araç kilitlendi.
+
+Decision:
+- `rover_navigation/config/nav2_simulation.yaml` (SIMULATION-ONLY): Regulated Pure Pursuit (yolun yönüne yerinde döner, kendi başına geri gitmez), NavFn A*; global maliyet haritası `map`'te `/mapping/traversability` (üçlü değil, pürüzlü zemin daha pahalı; gözlenmemiş hücreden plan geçebilir ve görülünce yeniden planlanır, gözlenmemiş hiçbir yerde "serbest" diye raporlanmaz) + tarama engel katmanı; lokal maliyet haritası `odom`'da tarama; `inf_is_valid: false` (montaj düzleminin arkası kör, sonsuz ışın temizlemez); davranışlar spin/backup/drive_on_heading/wait (`assisted_teleop` yok: teleop yalnız `/cmd_vel_teleop`'a girer); smoother sınırları 0.5 m/s, 0.8 rad/s (`vehicle_model.yaml` sınırlarının içinde, teleop dahil her kaynağı sınırlar). Bütün değerler sim yer tutucusudur.
+- `sandbox_dimensions.yaml` `sandbox_v0.6`: `navigation_footprint_xy_m` = ölçülmüş gövde + ön modül (x 0.85 = dedektör orijini + 0.1, öz-filtreyle aynı ön kenar; yarı genişlik 0.20 = sim işareti); `collision_monitor_polygon_xy_m` → `collision_monitor_stop_polygon_xy_m` = öz-filtre kutusunun hemen dışı (önde 1.00, arkada -0.75, yanlarda ±0.486). Bölge ince son çare bandıdır; mesafeyi Nav2 sağlar. CI ikisinin kopyalarını (`nav2_simulation.yaml` iki maliyet haritası, `safe_control_simulation.yaml`) denetler; `test_description` bölgenin öz-filtre kutusunu aştığını denetler.
+- `scripts/navigation_status_relay.py`: `navigate_to_pose` eylem durumunu sözleşmedeki `/navigation/status`'a (`state_reliable`) aktarır; komut göndermez. `safe_navigation.launch.py`'ye eklendi.
+- `sim.launch.py navigation:=true` (varsayılan false) zinciri proje parametreleriyle açar; açıkken operatör teleop'u `/cmd_vel_teleop`'a remap edilir. Varsayılan kapalı kalır: mevcut Nav2'siz sim testleri `/cmd_vel`'i doğrudan sürer.
+
+Consequences:
+- `rover_bringup/test/test_sim_navigation.py` (EXP_NAV_001): yayıncılar tam; (10, 3.5) hedefi SUCCEEDED, kutuya en az 1.18 m (eşik 0.873 m), hata 0.37 m; spin 1.59 rad, backup 0.29 m; teleop mux önceliği, `/cmd_vel` ≤ 0.80 rad/s, bırakınca Nav2 devam; hiçbir anda direkt `/cmd_vel` yayıncısı yok. R7 tazelik testi değişmeden geçer (aynı suit).
+- Bilinen Humble sınırı: bölgede nokta varken araç ne dönerek ne geri giderek kurtulabilir; operatör de teleop ile kurtaramaz. Fiziksel işletmede bu durum ayrı bir kurtarma prosedürü ister; yöne duyarlı bölge (yeni Collision Monitor) ayrı ADR'dir.
+- RViz'e "2D Goal Pose", plan, ayak izi ve durdurma bölgesi eklendi; elle kontrol listesi R8 maddeleri (20-23).
+- Fiziksel değerler TBD; fiziksel hareket kapısı değişmez.
+
 ## 2026-11-08 — Gateway Telemetri Dilimi (R9'dan öne çekildi) ve Simülasyon Kayıt/Tekrar Oynatma Gösterimi
 
 Status: Accepted (Oğuzhan Elmas, Rover Core/Gateway sahibi: "tamam başla"; 13 Kasım sunumu için Emir Çetin Memiş'in rosbag→UI isteği). MQTT 1.1.0, payload 1.0.0 ve ROS 1.4.0 değişmez; yalnız mevcut sözleşmenin Gazebo/fiziksel tarafı ilk kez uygulanır.

@@ -27,6 +27,8 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_mapping.py TIMEOUT 420)
   # rover_vehicle LiDAR/command freshness interlock vs Humble Collision Monitor fail-open (MVP R7); no Gazebo.
   add_launch_test(test/test_freshness_interlock.py TIMEOUT 120)
+  # Headless Nav2 + teleop command-chain acceptance (MVP R8, EXP_NAV_001).
+  add_launch_test(test/test_sim_navigation.py TIMEOUT 900)
 endif()
 
 ament_package()

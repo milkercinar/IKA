@@ -29,6 +29,8 @@ CONTROL_CONFIG = (
 )
 CYCLONEDDS_CONFIG = ROOT / "compatibility" / "cyclonedds.xml"
 SANDBOX_DIMENSIONS = ROOT / "config" / "simulation" / "sandbox_dimensions.yaml"
+NAV2_CONFIG = ROOT / "ros2_ws" / "src" / "rover_navigation" / "config" / "nav2_simulation.yaml"
+SIM_LAUNCH = ROOT / "ros2_ws" / "src" / "rover_bringup" / "launch" / "sim.launch.py"
 
 
 def load_yaml(path: Path):
@@ -205,7 +207,7 @@ def main() -> None:
     )
     sandbox_polygon = [
         coordinate
-        for point in sandbox["base_envelope"]["collision_monitor_polygon_xy_m"]
+        for point in sandbox["base_envelope"]["collision_monitor_stop_polygon_xy_m"]
         for coordinate in point
     ]
     require(
@@ -324,6 +326,57 @@ def main() -> None:
     require(
         collision["SandboxStop"]["points"] == sandbox_polygon,
         "Collision Monitor sandbox polygon drifted from the single dimensions source",
+    )
+
+    # R8 (ADR 2026-11-11): project Nav2 parameters. Footprint copied from the
+    # dimensions source; inputs are contract topics; no Nav2 path that consumes
+    # /cmd_vel_teleop (assisted_teleop); sim bringup passes this file explicitly.
+    nav2_text = NAV2_CONFIG.read_text(encoding="utf-8")
+    nav2 = yaml.safe_load(nav2_text)
+    footprint = str(
+        [[float(c) for c in point] for point in sandbox["base_envelope"]["navigation_footprint_xy_m"]]
+    )
+    for costmap in ("local_costmap", "global_costmap"):
+        params = nav2[costmap][costmap]["ros__parameters"]
+        require(
+            str(yaml.safe_load(params["footprint"])) == footprint,
+            f"{costmap} footprint drifted from navigation_footprint_xy_m",
+        )
+        require(
+            params["obstacle_layer"]["scan"]["topic"] == topics["topics"]["lidar_scan_2d"]["name"]
+            and params["obstacle_layer"]["scan"]["inf_is_valid"] is False,
+            f"{costmap} obstacle source must be the contract scan without clearing on inf (blind zone)",
+        )
+    global_params = nav2["global_costmap"]["global_costmap"]["ros__parameters"]
+    require(
+        global_params["global_frame"] == "map"
+        and global_params["traversability_layer"]["map_topic"] == topics["topics"]["traversability"]["name"],
+        "global costmap must plan in map on the contract traversability grid",
+    )
+    require(
+        nav2["bt_navigator"]["ros__parameters"]["odom_topic"] == topics["topics"]["localization_odometry"]["name"]
+        and nav2["velocity_smoother"]["ros__parameters"]["odom_topic"] == topics["topics"]["localization_odometry"]["name"],
+        "Nav2 odometry input drifted from /localization/odometry",
+    )
+    require(
+        "assisted_teleop" not in nav2["behavior_server"]["ros__parameters"]["behavior_plugins"],
+        "behavior_server must not consume operator teleop (assisted_teleop)",
+    )
+    require(
+        "SIMULATION-ONLY" in nav2_text.splitlines()[0],
+        "nav2_simulation.yaml must stay labeled simulation-only",
+    )
+    sim_launch_text = SIM_LAUNCH.read_text(encoding="utf-8")
+    require(
+        '"safe_navigation.launch.py"' in sim_launch_text
+        and '"nav2_simulation.yaml"' in sim_launch_text
+        and "navigation_launch.py" not in sim_launch_text,
+        "sim bringup must start Nav2 only through safe_navigation.launch.py with the project params",
+    )
+    require(
+        '"navigation_status_relay.py"' in launch_text
+        and topics["topics"]["navigation_status"]["name"] == "/navigation/status",
+        "safe launch must provide the contract /navigation/status",
     )
 
     # R6 (ROS 1.4.0): GLIM LiDAR-inertial mapping. Only lio_map_bridge owns

@@ -1,16 +1,16 @@
 # Aktif Görev - Rover Core
 
-Status: DONE (Gateway telemetri dilimi; Current MVP R8)
+Status: DONE (MVP R8 Nav2 + teleop komut zinciri; Current MVP R13)
 
 - Son güncelleme: 2026-11-11
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("tamam başla")
-- Görev kimliği: `GATEWAY-TELEMETRY-033` (önceki `R7-FRESHNESS-INTERLOCK-032` `524ddbb`)
-- Branch: `feature/gateway-telemetry-slice`
-- Amaç: 13 Kasım sunumu için simülasyon (canlı veya rosbag) verisini Zeynep'in Ground Station UI'ında göstermek: R9'un yalnız telemetri dilimi öne çekildi.
-- Ortak bileşen: `rover_gateway` (MQTT dış sınırı), `rover_bringup` kayıt betiği, `docs/07_ground_station`, Zeynep'in backend/UI'ı (değişmedi).
-- Mevcut kontrol noktası: Telemetri dilimi teslim; Zeynep handoff CLOSED (2026-11-11, Zeynep'in Ubuntu makinesinde bag tekrar oynatması UI'da görüldü); R8 NEXT.
-- Son doğrulama: `rover_gateway` 14 birim testi; tam build + smoke/freshness 25 test, 0 hata; canlı headless sim → mosquitto 2.0.18 → Gateway → `gs-backend` v0.1 → frontend: konum/durum/batarya alındı, backend reddi 0; sürüşte `idle → manual → idle`, LiDAR kesilince `stopped/LIDAR_STALE`; 26 s kayıt 5.4 MB; `Dockerfile.ros` tabanlı imajda (yerel saat sorunu yüzünden apt tarih kontrolü kapalı doğrulama kopyası) yalnız `rover_gateway` derlenip bag tekrar oynatıldı, reddi 0; kayıt betiği ve üzerine yazma koruması; altı repo validatörü (node_modules hariç kopyada).
-- Sonraki adım: MVP R8 (Nav2 + teleop komut zinciri). Gösterim kaydı `demo_drive_20261108` alındı (2026-11-08) ve Zeynep'te oynatıldı (2026-11-11).
-- Çakışma kontrolü: `origin/develop` `524ddbb`'den beri değişiklik yok (commit öncesi yeniden kontrol edilecek).
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("tamam devam edelim")
+- Görev kimliği: `R8-NAV2-CHAIN-034` (önceki `GATEWAY-TELEMETRY-033` `f8b9178`/`4330338`, handoff kapanışı `b704fdb`)
+- Branch: `feature/autonomy-r8-nav2`
+- Amaç: `CONTROL_CHAIN_ACCEPTANCE.md`'nin simülasyonda tamamı: proje Nav2 parametreleri, hedefe gidiş/engelden kaçınma, spin/backup, teleop önceliği, bayat girdi.
+- Ortak bileşen: `rover_navigation` (Nav2 params, `/navigation/status`), `rover_bringup` (sim launch, RViz, test), `sandbox_dimensions.yaml` (ayak izi, Collision Monitor bölgesi), contract validator.
+- Mevcut kontrol noktası: R8 DONE (simülasyon); "Nav2 Command Authority Acceptance" handoff CLOSED; R13 NEXT.
+- Son doğrulama: `test_sim_navigation` iki koşu (yalnız + tam suit): yayıncılar tam; (10, 3.5) hedefi SUCCEEDED, kutuya en az 1.18 m (eşik 0.873), hata 0.37/0.38 m (eşik 0.5); spin 1.59/1.57 rad, backup 0.29/0.30 m; teleop 123/124 örnek mux'ta öncelikli, `/cmd_vel` ≤ 0.80 rad/s, bırakınca Nav2 devam; direkt `/cmd_vel` yayıncısı 0. Tam suit 124 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `check_velocity_authority.py --full-chain` canlı simde 4 PASS. Doğrulayıcı ayak izi ve `inf_is_valid` sapmalarını yakaladı (negatif deneme).
+- Sonraki adım: R13 bounded coverage + survey state (`SurveyArea`).
+- Çakışma kontrolü: `origin/develop` `b704fdb`'den beri commit öncesi yeniden kontrol edilecek.

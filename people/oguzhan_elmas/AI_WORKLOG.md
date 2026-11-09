@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-11 — R8-NAV2-CHAIN-034 — MVP R8 Nav2 + teleop komut zinciri kabulü (simülasyon)
+
+- Kayıt durumu: COMPLETED (R8 DONE; Current MVP R13)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "tamam devam edelim" ile PR #26 onayı + R8'i başlattı. PR #26'ya onay yazmak izin sisteminde engellendi (dış sisteme yazma); birleştirme Oğuzhan'da.
+- İstek ve kapsam: `CONTROL_CHAIN_ACCEPTANCE.md`'nin kalan maddeleri (normal navigasyon, spin/backup, teleop) proje Nav2 parametreleriyle.
+- Başlangıç durumu: `develop` `b704fdb`; güvenli Nav2 launch'ı ve yayıncı denetleyicisi vardı, proje Nav2 parametre dosyası yoktu; handoff "Nav2 Command Authority Acceptance" OPEN.
+- Ayrıntılı yapılanlar: PR #26 yerelde denendi (backend 31 passed / 1 skipped, frontend 24 passed, build temiz). Nav2 parametreleri, sim launch seçeneği, `/navigation/status` aktarıcısı, RViz. Bulgu 1: R7 öz-filtresi gövde + ön modül kutusundaki noktaları siliyor, Collision Monitor bölgesi bu kutunun içindeydi → hiç tetiklenemezdi; bölge kutunun dışına alındı, ayak izi ön modülü kapsıyor (`sandbox_v0.6`). Bulgu 2: ilk elle denemede hedefin yakınındaki kaya bölgeye girdi; Humble bölgesi yönden bağımsız olduğu için dönüş/backup/teleop da durdu, araç kilitlendi → bölge ince son çare bandı (önde 0.15 m), mesafeyi Nav2 maliyet haritası sağlar; test hedefi engellerden ≥ 1.8 m. Doğrulayıcıya Nav2 ayak izi/tarama/traversability/odometri/assisted_teleop/sim launch denetimleri; açılış testi.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_navigation/{config/nav2_simulation.yaml,config/safe_control_simulation.yaml,scripts/navigation_status_relay.py,launch/safe_navigation.launch.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,rviz/sim.rviz,test/test_sim_navigation.py,CMakeLists.txt,package.xml}`; `ros2_ws/src/rover_description/test/test_description.py`; `config/simulation/sandbox_dimensions.yaml`; `interfaces/tests/validate_ros_contract.py`; `docs/11_testing/{CONTROL_CHAIN_ACCEPTANCE,SIM_MANUAL_CHECKLIST}.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `experiments/EXP_NAV_001.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R8 Nav2 Proje Parametreleri, Collision Monitor Bölgesi ve `/navigation/status`". ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; `sandbox_dimensions.yaml` anahtarı `collision_monitor_polygon_xy_m` → `collision_monitor_stop_polygon_xy_m`, yeni `navigation_footprint_xy_m`.
+- Doğrulama: `test_sim_navigation` iki koşu (yalnız + tam suit): yayıncılar tam; (10, 3.5) hedefi SUCCEEDED, kutuya en az 1.18 m (eşik 0.873), hata 0.37/0.38 m (eşik 0.5); spin 1.59/1.57 rad, backup 0.29/0.30 m; teleop 123/124 örnek mux'ta öncelikli, `/cmd_vel` ≤ 0.80 rad/s, bırakınca Nav2 devam; direkt `/cmd_vel` yayıncısı 0. Tam suit 124 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `check_velocity_authority.py --full-chain` canlı simde 4 PASS. Doğrulayıcı ayak izi ve `inf_is_valid` sapmalarını yakaladı (negatif deneme).
+- Çalıştırılmayanlar: GUI/RViz ile elle kontrol listesi 20-23 (headless yapıldı); dar geçit, dinamik engel, çoklu hedef; fiziksel test (kapı kapalı).
+- Git teslimi: `feature/autonomy-r8-nav2` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: "Nav2 Command Authority Acceptance" CLOSED. Ahmet/Sümeyye: ön modül ayak izi (x 0.85, yarı genişlik 0.20) sim yer tutucusu, CAD ile güncellenmeli. Zeynep: UI'dan navigate komutu hâlâ cevapsız (Gateway komut köprüsü R9).
+- Açık riskler ve TBD: Humble Collision Monitor bölgesinde nokta varken araç kendi kendine kurtulamaz (fiziksel işletmede kurtarma prosedürü gerekir); LiDAR arkası kör; değerler sim yer tutucusu; PR #26 birleştirmesi bekliyor.
+- Sonraki adım: MVP R13 bounded coverage + survey state.
+
 ## 2026-11-11 — GATEWAY-TELEMETRY-033 kapanış — Zeynep provası ve PR #26 okuması
 
 - Kayıt durumu: COMPLETED

@@ -125,20 +125,6 @@
 - Kabul ölçütü: Canonical model spawn/clock/TF/sensor topics pass inside Humble container and result is logged under Rover Core and Shared worklogs; command authority is a separate handoff below
 - Sonraki adım: Rover Core opens a feature task for minimum kinematic digital twin; this handoff closes only after launch-level acceptance
 
-### 2026-10-07 - Nav2 Command Authority Acceptance
-
-- Status: OPEN
-- Kaynak alan: ROS contract 1.1 / command safety chain
-- Hedef alan: Rover Core; Oğuzhan
-- Koordinatör: Oğuzhan Elmas
-- Interface/sürüm: Command chain inherited unchanged by current ROS contract 1.3.0; MQTT registry 1.1.0 / payload schema 1.0.0
-- Teslim edilen çıktı: Canonical custom Humble launch, simulation-only control config and runtime publisher checker
-- İstenen eylem: Run the canonical navigation stack with valid map/TF/scan prerequisites; exercise normal and recovery behavior plus authorized teleop
-- Doğrulama: Package build, required launch-argument resolution and live ROS publisher graph passed in target Humble image; forbidden namespace was rejected and every expected publisher was global. Reproducible diagnostic confirmed stale scan is ignored and nonzero command passes in Humble. Normal navigation/recovery/teleop and downstream fail-safe stopping have not run because canonical rover/map/TF/scan and vehicle gate are not implemented
-- Kabul ölçütü: `check_velocity_authority.py --full-chain` passes with every publisher in namespace `/`; `/cmd_vel` has exactly one publisher (`collision_monitor`); spin/backup cannot bypass the chain; downstream vehicle gate stops stale command/LiDAR cases
-- Ara durum (2026-11-07, ekip for Oğuzhan, MVP R7): Digital twin + map/TF/scan prerequisites are done (R1-R6). Downstream vehicle gate implemented in simulation (ADR 2026-11-07 R7): `rover_bringup/test/test_freshness_interlock.py` runs the real Humble Collision Monitor with an old-stamped scan; Collision Monitor passed 0.2 m/s while `rover_vehicle` actuator stayed 0; scan loss stopped in 0.19 s (sim timeout 0.3 s), command loss in 0.45 s (0.5 s); live Gazebo scan-projection kill stopped the rover in 0.22 s. CONTROL_CHAIN_ACCEPTANCE item 8 has simulation evidence; items 5-6 (normal navigation, spin/backup, teleop) remain for R8. Also new: `lidar_self_filter` removes the rover's own body + front-module box from the cloud before the scan (the dome-forward LiDAR saw the detector marker as a permanent obstacle ~0.7 m ahead); R8 Collision Monitor footprint must cover that box. Note for Ahmet/Sümeyye (Mechanical): the real front module will be in the LiDAR view too; the filter box comes from `sandbox_dimensions.yaml` and must follow the accepted module CAD/as-built.
-- Sonraki adım: MVP R8 — execute the remaining `CONTROL_CHAIN_ACCEPTANCE.md` items with a project Nav2 params file, then close this handoff
-
 ### 2026-10-07 - Hardware Requirements/BOM -> Mechanical CAD
 
 - Status: OPEN_PARTIAL_INPUT
@@ -153,6 +139,20 @@
 - Sonraki adım: Continue simulation while opening explicitly owned as-is/electrical/CAD tasks; Nisa reviews power/safety interfaces before freeze or energization.
 
 ## Kapanan Teslimler
+
+### 2026-10-07 - Nav2 Command Authority Acceptance
+
+- Status: CLOSED (2026-11-11, simülasyon)
+- Kaynak alan: ROS contract 1.1 / command safety chain
+- Hedef alan: Rover Core; Oğuzhan
+- Koordinatör: Oğuzhan Elmas
+- Interface/sürüm: Command chain inherited unchanged by current ROS contract 1.3.0; MQTT registry 1.1.0 / payload schema 1.0.0
+- Teslim edilen çıktı: Canonical custom Humble launch, simulation-only control config and runtime publisher checker
+- İstenen eylem: Run the canonical navigation stack with valid map/TF/scan prerequisites; exercise normal and recovery behavior plus authorized teleop
+- Doğrulama: Package build, required launch-argument resolution and live ROS publisher graph passed in target Humble image; forbidden namespace was rejected and every expected publisher was global. Reproducible diagnostic confirmed stale scan is ignored and nonzero command passes in Humble. Normal navigation/recovery/teleop and downstream fail-safe stopping have not run because canonical rover/map/TF/scan and vehicle gate are not implemented
+- Kabul ölçütü: `check_velocity_authority.py --full-chain` passes with every publisher in namespace `/`; `/cmd_vel` has exactly one publisher (`collision_monitor`); spin/backup cannot bypass the chain; downstream vehicle gate stops stale command/LiDAR cases
+- Ara durum (2026-11-07, ekip for Oğuzhan, MVP R7): Digital twin + map/TF/scan prerequisites are done (R1-R6). Downstream vehicle gate implemented in simulation (ADR 2026-11-07 R7): `rover_bringup/test/test_freshness_interlock.py` runs the real Humble Collision Monitor with an old-stamped scan; Collision Monitor passed 0.2 m/s while `rover_vehicle` actuator stayed 0; scan loss stopped in 0.19 s (sim timeout 0.3 s), command loss in 0.45 s (0.5 s); live Gazebo scan-projection kill stopped the rover in 0.22 s. CONTROL_CHAIN_ACCEPTANCE item 8 has simulation evidence; items 5-6 (normal navigation, spin/backup, teleop) remain for R8. Also new: `lidar_self_filter` removes the rover's own body + front-module box from the cloud before the scan (the dome-forward LiDAR saw the detector marker as a permanent obstacle ~0.7 m ahead); R8 Collision Monitor footprint must cover that box. Note for Ahmet/Sümeyye (Mechanical): the real front module will be in the LiDAR view too; the filter box comes from `sandbox_dimensions.yaml` and must follow the accepted module CAD/as-built.
+- Kapanış (2026-11-11, ekip for Oğuzhan, MVP R8, ADR "R8 Nav2 Proje Parametreleri"): project params `rover_navigation/config/nav2_simulation.yaml`; `sim.launch.py navigation:=true`. `rover_bringup/test/test_sim_navigation.py` (EXP_NAV_001), two runs: exact publishers on every stage, `/cmd_vel` only `collision_monitor`; NavigateToPose around `obstacle_box_large` SUCCEEDED, ≥ 1.18 m from the box; spin 1.57-1.59 rad and backup 0.29-0.30 m through `/cmd_vel_nav`; teleop on `/cmd_vel_teleop` overrides Nav2 at the mux, `/cmd_vel` ≤ 0.80 rad/s (smoother), Nav2 resumes; zero direct `/cmd_vel` publisher samples. Item 8 by `test_freshness_interlock` in the same suite (124 tests, 0 failures). Found and fixed: Collision Monitor zone lay inside the scan self-filter box and could never trigger; now just outside it (`sandbox_v0.6`). Known Humble limit: a point inside the stop zone blocks every motion incl. backup/teleop. Physical acceptance stays open under the physical motion gate.
 
 ### 2026-11-08 — Gateway telemetri dilimi -> Zeynep (Ground Station)
 

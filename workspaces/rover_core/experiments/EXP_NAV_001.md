@@ -1,0 +1,72 @@
+# EXP_NAV_001 — R8 Nav2 + teleop komut zinciri kabulü
+
+## Deney Başlığı
+
+MVP R8: projenin Nav2 parametreleriyle (`rover_navigation/config/nav2_simulation.yaml`) kanonik güvenli komut zinciri (`safe_navigation.launch.py`), R6 3B harita ürünleri ve R7 araç kilidi birlikte, headless Gazebo'da.
+
+## Hipotez
+
+Eşikler koşudan önce `rover_bringup/test/test_sim_navigation.py` içinde sabitlendi:
+
+1. Her komut aşamasının yayıncısı tam beklenen kümedir; `/cmd_vel`'in tek yayıncısı `collision_monitor`, `/navigation/status`'unki `navigation_status_relay`.
+2. Başlangıçtan düz çizgisi `obstacle_box_large`'ın (dünya 6, 2; 1 × 1 m) merkezinden 0.09 m geçen (10.0, 3.5) hedefine NavigateToPose **SUCCEEDED** biter; gerçek konum hedefe **≤ 0.5 m**; araç merkezi kutuya hiçbir anda ayak izinin çevrel yarıçapından (**0.873 m**) yakın değildir (yani gövde/ön modül kutuya değemez); `/navigation/status` hedefi SUCCEEDED bildirir.
+3. `spin` (1.57 rad) ve `backup` (0.3 m, 0.1 m/s) SUCCEEDED; dönüş **> 1.2 rad**, geri gidiş **> 0.2 m**; komutlar `/cmd_vel_nav`'dan zincirle `/cmd_vel`'e ulaşır.
+4. Etkin bir Nav2 hedefi sırasında `/cmd_vel_teleop` 2.0 rad/s dönüşü mux'ta önceliklidir (`/cmd_vel_selected` = teleop), `/cmd_vel`'de smoother sınırını (**0.8 rad/s**) aşmaz ve 0.5'in üstüne çıkar; teleop bitince Nav2 devam eder.
+5. 2-4 boyunca yarım saniyede bir örneklenen `/cmd_vel` yayıncı kümesi hiç `{collision_monitor}` dışına çıkmaz.
+
+## Ortam
+
+Gazebo
+
+- Experiment ID: EXP_NAV_001
+- Tarih/saat: 2026-11-11 (yerel saat geride; sistem 2026-11-09 gösteriyor)
+- Araştırmacı: Oğuzhan Elmas, insan sahibi Oğuzhan Elmas
+- Git commit / branch / dirty state: `feature/autonomy-r8-nav2` (`develop` `b704fdb` + değişiklikler, commit öncesi)
+- Container image / config: `ika-dev-sim:latest` `4690f94ab62b` (Humble, Nav2 1.1.20, GLIM 1.2.2 CPU); `nav2_simulation.yaml`, `safe_control_simulation.yaml`, `sandbox_v0.6_nav_footprint_and_stop_zone`, `sim_vehicle_v0.2`, `config/map_projection.yaml`
+- World/environment: `ika_survey_field` + `terrain_v0.2_wooded_rocky_clearing`, headless, izole rastgele partition, gerçek zaman oranı ~0.3-0.4
+- Dataset version (varsa): yok (canlı simülasyon)
+
+## Kullanılan Donanım/Yazılım
+
+- Fiziksel hardware: none
+- BOM revision: N/A
+- CAD revision: N/A
+- URDF/Xacro revision: as-is zarf + Airy aday montajı + ön modül işareti
+- Digital-twin fidelity: L1
+- Firmware/driver version: N/A
+- As-built deviation: N/A
+
+## Prosedür
+
+1. `colcon test --packages-select rover_bringup --ctest-args -R test_sim_navigation` (`sim.launch.py headless:=true navigation:=true`).
+2. Gerçek konum, `/mapping/traversability` ve saat beklenir; `navigate_to_pose`, `spin`, `backup` eylem sunucuları beklenir.
+3. Testler sırayla: yayıncılar; hedef; spin + backup (hedef noktasında); geri başlangıca yeni hedef verilip Nav2 sürerken 4 sim-saniye teleop, bırakınca devam, hedef iptali.
+
+## Sonuç
+
+- Koşu 1 (yalnız navigasyon testi) ve koşu 2 (tam suit, 124 test, 0 hata, 2 atlanan): **PASSED** (4/4 + kapanış). Hedef öncesi elle iki deneme yapıldı (aşağıda), eşikler o denemelerden sonra değişmedi.
+- Elle deneme 1 (hedef 7.5, 1.5, durdurma bölgesi önde 1.15 m): araç kutunun güneyinden dolaşıp hedefe 0.27 m'ye geldi, sonra hedefin 0.95 m yakınındaki kaya (8.31, 2.34) Collision Monitor bölgesinin ön-sağ köşesine girdi; Humble `stop` bölgesi dönüşü ve geri gitmeyi de durdurduğu için araç kilitlendi (500 s). Sonuç: bölge ince son çare bandına daraltıldı (önde 1.00 m), test hedefi engellerden ≥ 1.8 m uzağa alındı. Bu bir parametre seçimi bulgusudur, gizlenmedi.
+- Simülasyondur; fiziksel navigasyon, engel algılama veya güvenlik kanıtı değildir.
+
+## Ölçümler
+
+| Metrik | Değer | Eşik |
+| --- | --- | --- |
+| Yayıncılar | `/cmd_vel_nav` {controller_server, behavior_server}, `/cmd_vel_selected` {twist_mux}, `/cmd_vel_smoothed` {velocity_smoother}, `/cmd_vel` {collision_monitor}, `/navigation/status` {navigation_status_relay} | tam eşleşme |
+| Hedef sonucu | SUCCEEDED (4); `/navigation/status` aynı hedef için 4 | SUCCEEDED |
+| Hedef hatası (gerçek) | 0.37 m, konum (9.71, 3.73) | ≤ 0.5 m |
+| Kutuya en yakın merkez mesafesi | 1.18 m (kuzeyden dolaştı) | > 0.873 m |
+| Hedef süresi | 83.5 s duvar | 420 s |
+| Spin | 1.59 rad | > 1.2 rad |
+| Backup | 0.29 m geri | > 0.2 m |
+| Teleop | 123 `/cmd_vel_selected` örneğinin hepsi teleop; `/cmd_vel` en fazla 0.80 rad/s; bırakınca Nav2 devam | öncelik, ≤ 0.8, devam |
+| Direkt `/cmd_vel` yayıncısı | 0 örnek | 0 |
+| Koşu 2 (tam suit) | SUCCEEDED, hata 0.38 m, kutuya 1.18 m; spin 1.57 rad, backup 0.30 m; teleop 124 örnek, en fazla 0.80 rad/s, Nav2 devam; R7 `test_freshness_interlock` ve R6 `test_sim_mapping` aynı suitte geçti | aynı eşikler |
+| Elle deneme 2 (aynı hedef, daraltılmış bölgeyle) | SUCCEEDED, kutuya 1.18 m, `/cmd_vel` en fazla 1 yayıncı | — |
+
+## Sınırlar
+
+- Humble Collision Monitor `stop` bölgesi yönden bağımsızdır: bölgede nokta varken her komut sıfırlanır; Nav2 kurtarmaları ve operatör teleop'u aracı tek başına kurtaramaz. Bölge ince tutuldu, mesafeyi Nav2 maliyet haritası sağlar. Yöne duyarlı bölge yeni bir Collision Monitor sürümü ister (ADR).
+- LiDAR montaj düzleminin arkası kördür; arka/yan bölge ve geri gidiş yalnız haritadaki eski gözleme dayanır.
+- Tek hedef, tek engel, statik dünya; dinamik engel ve dar geçit yok. Gerçek zaman oranı düşük headless sim.
+- Hız/ivme/mesafe değerleri sim yer tutucusudur; fiziksel hareket kapısı kapalıdır.

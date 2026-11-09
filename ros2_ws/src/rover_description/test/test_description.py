@@ -122,9 +122,28 @@ def test_track_geometry_matches_envelope(robot):
     outer_half_width = track["separation_m"] / 2 + track["width_m"] / 2
     assert outer_half_width == pytest.approx(envelope["width_m"] / 2)
     assert tb["base_link_height_above_ground_m"] == pytest.approx(radius)
-    polygon = envelope["collision_monitor_polygon_xy_m"]
-    assert max(abs(x) for x, _ in polygon) == pytest.approx(envelope["length_m"] / 2)
-    assert max(abs(y) for _, y in polygon) == pytest.approx(envelope["width_m"] / 2)
+    # Nav2 footprint: the measured hull, plus the front module ahead of it.
+    footprint = envelope["navigation_footprint_xy_m"]
+    assert min(x for x, _ in footprint) == pytest.approx(-envelope["length_m"] / 2)
+    assert max(abs(y) for _, y in footprint) == pytest.approx(envelope["width_m"] / 2)
+    assert max(x for x, _ in footprint) == pytest.approx(DIMS["sensor_mounts"]["ground_detector_link"]["xyz"][0] + 0.1)
+
+
+def test_stop_zone_reaches_past_the_scan_self_filter_box():
+    """lidar_self_filter drops every return inside the own-body box, so a
+    Collision Monitor zone inside it could never trigger (R8 finding)."""
+    envelope = DIMS["base_envelope"]
+    # Same box as rover_navigation scan_projection.launch.py.
+    front = max(envelope["length_m"] / 2, DIMS["sensor_mounts"]["ground_detector_link"]["xyz"][0] + 0.1) + 0.05
+    rear = -envelope["length_m"] / 2 - 0.05
+    side = envelope["width_m"] / 2 + 0.05
+    zone = envelope["collision_monitor_stop_polygon_xy_m"]
+    assert max(x for x, _ in zone) > front
+    assert min(x for x, _ in zone) < rear
+    assert min(y for _, y in zone) < -side and max(y for _, y in zone) > side
+    footprint = envelope["navigation_footprint_xy_m"]
+    assert all(min(x for x, _ in zone) < x < max(x for x, _ in zone) for x, _ in footprint)
+    assert all(min(y for _, y in zone) < y < max(y for _, y in zone) for _, y in footprint)
 
 
 def test_chassis_fits_between_tracks(robot):

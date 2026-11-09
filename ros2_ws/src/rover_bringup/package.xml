@@ -36,6 +36,8 @@
   <test_depend>rover_simulation</test_depend>
   <test_depend>nav2_collision_monitor</test_depend>
   <test_depend>nav2_lifecycle_manager</test_depend>
+  <test_depend>nav2_msgs</test_depend>
+  <test_depend>action_msgs</test_depend>
   <test_depend>tf2_ros</test_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>

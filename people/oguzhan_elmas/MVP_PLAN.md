@@ -1,7 +1,7 @@
 # Oğuzhan Elmas — MVP Planı
 
-Current MVP: R8
-Son güncelleme: 2026-11-07
+Current MVP: R13
+Son güncelleme: 2026-11-11
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
 Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edilebilir MVP'lere bölünmüş halidir. Hangi AI (AI araçları) açılırsa açılsın **nerede kalındığını ve sıradaki işi buradan okur.** Ayrıntılı geçmiş [AI_WORKLOG.md](AI_WORKLOG.md) içindedir; bu dosya ileriye dönük plandır.
@@ -10,7 +10,7 @@ Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edil
 
 Root [deadlines.pdf](../../deadlines.pdf) Otonom W01-W14 ve ortak G01-G12 kontrol kapıları için **hedef takvimdir**; kutu ancak ölçüm/test/dosya kanıtıyla işaretlenir. Bu plan, o hedeflere giden teknik bağımlılık ve kabul sırasıdır. Takvim tarihi bir MVP'yi `DONE` yapmaz; gecikme varsa gerçek durum/engel kaydedilir, bitmemiş MVP atlanmaz. Yazılım/simülasyon için hedef **31 Aralık 2026** (W10 içi), koşullu fiziksel teslim için **31 Ocak 2027**'dir. Büyük sensörlerin Aralık başında gelişi varsayımdır, envanter kanıtı değildir.
 
-**Şu anki Rover Core işi R8:** R1-R5 2026-10-28/29'da, R6 (GLIM 3B harita + 2D/2.5D projeksiyon, `EXP_SLAM_001`) ve R7 (`rover_vehicle` tazelik kilidi) 2026-11-07'de Gazebo'da tamamlandı. Kalan zorunlu sıra `R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`'dir. R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R hattını bloke etmez.
+**Şu anki Rover Core işi R13:** R1-R5 2026-10-28/29'da, R6 (GLIM 3B harita + 2D/2.5D projeksiyon, `EXP_SLAM_001`) ve R7 (`rover_vehicle` tazelik kilidi) 2026-11-07'de, R8 (Nav2 + teleop komut zinciri, `EXP_NAV_001`) 2026-11-11'de Gazebo'da tamamlandı. Kalan zorunlu sıra `R13 → R14 → R9 → R15 → R10 → R11 → R12`'dir. R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R hattını bloke etmez.
 
 ## TURAN ürün yönü (2026-11-04) ile ilişki
 
@@ -62,8 +62,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R5 | Lokal EKF (`odom -> base_link`) | DONE | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
 | R6 | Core 3D mapping + Nav map products | DONE | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
 | R7 | `rover_vehicle` freshness interlock | DONE | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
-| R8 | Nav2 + teleop komut zinciri kabulü | NEXT | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
-| R13 | Bounded coverage + survey state | TODO | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
+| R8 | Nav2 + teleop komut zinciri kabulü | DONE | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
+| R13 | Bounded coverage + survey state | NEXT | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
 | R14 | Synthetic anomaly + hazard keep-out/replan | TODO | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
 | R9 | Gateway ROS tarafı v1.3 | TODO | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
 | R15 | Ön RGB-LiDAR renkli 3B bulut entegrasyonu | TODO | R3, R6, AI kalibrasyon/çıktı handoff | `/perception/lidar/colorized_points`, sim kalibrasyon ve `EXP_FUSION_001` |
@@ -190,20 +190,20 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R8 — Nav2 + teleop komut zinciri kabulü
 
-- Durum: NEXT
-- Takvim hedefi: W04 (16-22 Kas), R13/R14 otonom yürütmeden önce.
+- Durum: DONE
+- Takvim hedefi: W04 (16-22 Kas), R13/R14 otonom yürütmeden önce. 2026-11-11 simülasyonda erken tamamlandı.
 - Hedef: `CONTROL_CHAIN_ACCEPTANCE.md`'nin tamamı.
 - Kapsam: Proje Nav2 params dosyası (sim footprint `sandbox_dimensions.yaml` ile uyumlu); `safe_navigation.launch.py` + SLAM/EKF birlikte; `teleop_twist_keyboard` → `/cmd_vel_teleop`; `/navigation/status` adapter'ı.
 - Kabul kriterleri:
-  - [ ] Haritada tek hedefe otonom gidiş; engelden kaçınma (`EXP_NAV_001`).
-  - [ ] Spin/backup recovery sırasında doğrudan `/cmd_vel` yayıncısı oluşmuyor (`check_velocity_authority.py --full-chain`).
-  - [ ] Teleop mux önceliğiyle devralıyor ve yine smoother + Collision Monitor'den geçiyor.
-  - [ ] Bayat girdi testleri R7 ile birlikte geçiyor; `_shared/HANDOFF.md` komut zinciri kaydı kapanıyor.
-- Son oturum: —
+  - [x] Haritada tek hedefe otonom gidiş; engelden kaçınma (`EXP_NAV_001`).
+  - [x] Spin/backup recovery sırasında doğrudan `/cmd_vel` yayıncısı oluşmuyor (`check_velocity_authority.py --full-chain`).
+  - [x] Teleop mux önceliğiyle devralıyor ve yine smoother + Collision Monitor'den geçiyor.
+  - [x] Bayat girdi testleri R7 ile birlikte geçiyor; `_shared/HANDOFF.md` komut zinciri kaydı kapanıyor.
+- Son oturum: 2026-11-11 — `R8-NAV2-CHAIN-034`: proje Nav2 parametreleri `config/nav2_simulation.yaml` (Regulated Pure Pursuit, NavFn, global `/mapping/traversability`, lokal tarama, inf temizlemez, `assisted_teleop` yok); `sim.launch.py navigation:=true`; `/navigation/status` aktarıcısı; ayak izi gövde + ön modül, Collision Monitor bölgesi öz-filtre kutusunun dışına taşındı (eski bölge kutunun içindeydi, hiç tetiklenemezdi), ince son çare bandı (Humble bölgesi yönden bağımsız, dönüş/geri gitmeyi de durdurur); ADR "R8 Nav2 Proje Parametreleri". `test_sim_navigation`: (10, 3.5) hedefi SUCCEEDED, kutuya en az 1.18 m, hata 0.37-0.38 m; spin 1.57-1.59 rad, backup 0.29-0.30 m; teleop önceliği, `/cmd_vel` ≤ 0.80 rad/s, Nav2 devam; direkt `/cmd_vel` yayıncısı 0. Tam suit 124 test, 0 hata. Fiziksel değerler TBD, fiziksel hareket kapısı kapalı. Tek sonraki adım: R13 bounded coverage + survey state.
 
 ### R13 — Bounded coverage + survey state
 
-- Durum: TODO
+- Durum: NEXT
 - Takvim hedefi: W05 (23-29 Kas), G03 ilk entegrasyon kesiti; Nav2 hareket kabulü R8'e bağlı.
 - Hedef: Ground Station'ın verdiği local-map polygon içindeki ulaşılabilir alanı audit edilebilir policy ile taramak.
 - Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı. R6'dan taşınan: haritayı (`/mapping/points` + 2D/2.5D ızgaralar) görev başına sürüm/zaman/frame bilgisiyle kaydetme ve geri yükleme.

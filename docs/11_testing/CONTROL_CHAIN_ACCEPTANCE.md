@@ -48,6 +48,23 @@ fixture; they are not project navigation tuning or physical acceptance evidence.
 8. Verify the downstream `rover_vehicle` gate rejects nonzero private actuation when either final command or `/sensors/lidar/scan` freshness is invalid. Exact timeout and physical limits remain TBD until hardware/electrical review.
    Simulation evidence (MVP R7, ADR 2026-11-07): `colcon test --packages-select rover_bringup --ctest-args -R test_freshness_interlock` runs the real Humble Collision Monitor with an old-stamped scan and requires zero actuator output while `/cmd_vel` is nonzero, a ramped resume on fresh scans, and stops within `scan_timeout_s` / `command_timeout_s` plus 0.2 s. Physical/bench acceptance is still open.
 
+## Simulation Evidence (MVP R8, ADR 2026-11-11)
+
+`colcon test --packages-select rover_bringup --ctest-args -R test_sim_navigation`
+runs checks 2-6 in headless Gazebo with the whole stack
+(`sim.launch.py navigation:=true`: GLIM map, EKF, scan, `rover_vehicle`,
+`safe_navigation.launch.py` + `config/nav2_simulation.yaml`): exact publisher
+ownership; NavigateToPose around `obstacle_box_large`; `spin` and `backup`
+through `/cmd_vel_nav`; teleop priority at the mux with smoother limits; no
+direct `/cmd_vel` publisher sampled during any of them. Check 8 is
+`test_freshness_interlock` (R7). Results: `workspaces/rover_core/experiments/EXP_NAV_001.md`.
+
+Known Humble limit: a Collision Monitor `stop` zone halts every command while a
+point is inside it, including turning or backing away, so Nav2 recovery and
+operator teleop cannot free the rover by themselves. The zone is therefore a
+thin last-resort band just outside the scan self-filter box; Nav2 costmaps keep
+clearance. A direction-aware zone needs a newer Collision Monitor (ADR).
+
 The current `safe_control_simulation.yaml` footprint, timeout and priority values
 are sandbox-only. They cannot be used as physical acceptance evidence.
 The graph-only test proves topology and publisher authority, not navigation,

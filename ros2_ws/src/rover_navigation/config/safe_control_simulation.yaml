@@ -32,10 +32,12 @@ collision_monitor:
     polygons: [SandboxStop]
     SandboxStop:
       type: polygon
-      # Copied from config/simulation/sandbox_dimensions.yaml because this
-      # Nav2 parameter file cannot import the project YAML; CI prevents drift.
-      # Owner-reported as-is outer envelope (2026-11-04); not accepted CAD/as-built geometry.
-      points: [0.65, 0.386, 0.65, -0.386, -0.65, -0.386, -0.65, 0.386]
+      # Copied from config/simulation/sandbox_dimensions.yaml
+      # (base_envelope.collision_monitor_stop_polygon_xy_m) because this Nav2
+      # parameter file cannot import the project YAML; CI prevents drift.
+      # It reaches past lidar_self_filter's own-body box: a zone inside that box
+      # never sees a point (R8 finding, ADR 2026-11-11). Placeholder distances.
+      points: [1.0, 0.486, 1.0, -0.486, -0.75, -0.486, -0.75, 0.486]
       action_type: stop
       max_points: 3
       visualize: true
