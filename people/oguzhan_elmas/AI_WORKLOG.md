@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-11 — R8-MAP-GATE-036 — Geri gitme ve dönüş hatırlanan 3B haritaya göre (R8 harita kapısı)
+
+- Kayıt durumu: COMPLETED (Current MVP R13 değişmedi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; gereksinimi tanımladı: LiDAR anlık önü görür, ama geri gitme/dönüşte araç daha önce haritaladığı bulutta kendi konumunu ve gideceği alanı kontrol etmeli.
+- İstek ve kapsam: Kör arka alan için harita tabanlı geri/dönüş denetimi; Nav2 ve teleop dahil.
+- Başlangıç durumu: `develop` `86c3911`. Global planlayıcı haritayı kullanıyordu; lokal maliyet haritası ve son kapı (`rover_vehicle`) arkayı bilmiyordu.
+- Ayrıntılı yapılanlar: `rover_vehicle` harita kapısı; lokal maliyet haritasına traversability; Gateway uyarıları. Doğrulama sırasında bulunanlar: (1) süpürülen alan hesabında araç kenarı noktaları "yeni alan" sayılıyordu (birim testi yakaladı, düzeltildi); (2) navigasyon testinin gerçek-hedef eşiği varış toleransı ile çerçeve kaymasını topluyordu (0.50 m'de sınırdaydı) → ayrıldı, eşik revizyonu deney kaydında açık; (3) Humble `collision_monitor` testler bittikten sonra SIGINT temizliğinde −11 ile çöktü (upstream) → yalnız o düğüm/kod kabul; (4) GUI sim açıkken yük ortalaması 38/16 çekirdek, test süresini uzattı (değişiklikten değil, ölçüldü).
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py,package.xml}`; `config/simulation/vehicle_model.yaml`; `ros2_ws/src/rover_navigation/{config/nav2_simulation.yaml,README.md}`; `ros2_ws/src/rover_bringup/test/{test_freshness_interlock.py,test_sim_navigation.py}`; `ros2_ws/src/rover_gateway/{rover_gateway/telemetry.py,test/test_telemetry.py,README.md}`; `interfaces/tests/validate_ros_contract.py`; `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`; `docs/11_testing/{CONTROL_CHAIN_ACCEPTANCE,SIM_MANUAL_CHECKLIST}.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `experiments/EXP_NAV_001.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: ADR "R8 Harita Kapısı". ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; `vehicle_model.yaml` `interlocks.map_gate`.
+- Doğrulama: Tam suit 150 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_vehicle` 24 birim testi (harita kapısı +7). `test_freshness_interlock` `test_3`: arkada haritalı engel → aktüatör 0 (Collision Monitor −0.20 geçirir), engel kalkınca serbest. `test_sim_navigation` (revize ölçüm) iki koşu: harita hatası 0.26 m, harita-gerçek 0.01/0.00 m, backup 0.30 m. `rover_gateway` 27 test. Canlı GUI: açılışta geri kapalı (gözlenmemiş), kutuya doğru geri 0.27 m kala durdu (haritalı engel arkada), dönüş/ileri serbest; işlemci %29.3 → %33.2.
+- Çalıştırılmayanlar: Oğuzhan'ın GUI'de elle kontrol listesi 25'i gözle doğrulaması; hareketli/sonradan gelen arka engel (haritada olmayan) senaryosu; fiziksel test (kapı kapalı).
+- Git teslimi: `feature/r8-map-gate` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep handoff'una `REVERSE_BLOCKED`/`TURN_BLOCKED` eklendi. PR #26 birleştirmesi Oğuzhan'da.
+- Açık riskler ve TBD: Haritada olmayan arka engel görülmez (arka sensör ayrı ADR); kapının doğruluğu harita doğruluğuna bağlı; açılışta ilk geri gitme kapalı (önce dönüp bakmalı); değerler sim yer tutucusu.
+- Sonraki adım: Sunum provası; R13.
+
 ## 2026-11-11 — GATEWAY-COMMANDS-035 — Collision Monitor kilitlenmesi düzeltmesi (R8 ek) ve Gateway komut dilimi
 
 - Kayıt durumu: COMPLETED (Current MVP R13 değişmedi)

@@ -7,7 +7,7 @@ from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
 from diagnostic_msgs.msg import DiagnosticStatus
 from geometry_msgs.msg import Twist
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import OccupancyGrid, Odometry
 import pytest
 import rclpy
 from rclpy.duration import Duration
@@ -25,6 +25,7 @@ MODEL = yaml.safe_load(MODEL_FILE.read_text())
 DIMENSIONS_FILE = Path(get_package_share_directory("rover_description")) / "config" / "sandbox_dimensions.yaml"
 ZONE = yaml.safe_load(DIMENSIONS_FILE.read_text())["base_envelope"]["front_stop_zone_xy_m"]
 ZONE_FRONT = max(x for x, _ in ZONE)
+ZONE_FOOTPRINT = yaml.safe_load(DIMENSIONS_FILE.read_text())["base_envelope"]["navigation_footprint_xy_m"]
 
 
 @pytest.fixture
@@ -38,6 +39,7 @@ def node():
     )
     instance.sent = []
     instance.actuator_pub.publish = instance.sent.append
+    set_map(instance)  # observed free ground everywhere unless a test changes it
     yield instance
     instance.destroy_node()
     rclpy.shutdown()
@@ -54,6 +56,40 @@ def fresh_scan(node, age_s=0.0, wall_x=None, frame="base_link"):
         msg.range_min, msg.range_max = 0.1, 60.0
         msg.ranges = [wall_x / math.cos(-0.3 + i * 0.01) for i in range(61)]
     node.on_scan(msg)
+
+
+RES = 0.2
+SIZE = 50  # 10 m x 10 m grid centred on the rover
+
+
+def grid(fill=0):
+    msg = OccupancyGrid()
+    msg.header.frame_id = "map"
+    msg.info.resolution = RES
+    msg.info.width = msg.info.height = SIZE
+    msg.info.origin.position.x = msg.info.origin.position.y = -SIZE * RES / 2
+    msg.info.origin.orientation.w = 1.0
+    msg.data = [fill] * (SIZE * SIZE)
+    return msg
+
+
+def mark(msg, x0, x1, y0, y1, value):
+    """Set cells whose centres lie in the map-frame box."""
+    data = list(msg.data)
+    for iy in range(SIZE):
+        for ix in range(SIZE):
+            cx, cy = -SIZE * RES / 2 + (ix + 0.5) * RES, -SIZE * RES / 2 + (iy + 0.5) * RES
+            if x0 <= cx <= x1 and y0 <= cy <= y1:
+                data[iy * SIZE + ix] = value
+    msg.data = data
+    return msg
+
+
+def set_map(node, msg=None, pose=(0.0, 0.0, 0.0), age_s=0.0):
+    node.on_grid(msg or grid())
+    node.grid_time = node.get_clock().now() - Duration(seconds=age_s)
+    node.map_pose = (lambda: pose) if pose is not None else (lambda: None)
+    node.map_check = (None, None)
 
 
 def drive_until_steady(node, ticks=200):
@@ -241,6 +277,81 @@ def test_status_reports_front_obstacle(node):
     assert status.message == "obstacle in front stop zone: forward motion zeroed"
     assert values["front_obstacle_blocked"] == "True"
     assert int(values["front_zone_points"]) >= MODEL["interlocks"]["front_stop_min_points"]
+
+
+def test_mapped_obstacle_behind_blocks_reverse_only(node):
+    fresh_scan(node)
+    set_map(node, mark(grid(), -1.2, -0.8, -0.3, 0.3, 100))  # 0.15-0.55 m behind the hull
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    assert node.reverse_blocked and "obstacle behind" in node.map_reason
+    node.on_cmd(twist(linear=0.3))
+    assert drive_until_steady(node).linear.x == pytest.approx(0.3)
+    node.on_cmd(twist(angular=0.5))  # the obstacle is outside the turning sweep
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+
+
+def test_obstacle_far_behind_allows_reverse(node):
+    fresh_scan(node)
+    set_map(node, mark(grid(), -2.6, -2.2, -0.3, 0.3, 100))  # beyond the checked distance
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == pytest.approx(-0.2)
+
+
+def test_unobserved_ground_blocks_reverse_but_not_turning(node):
+    fresh_scan(node)
+    set_map(node, mark(grid(), -5.0, -0.66, -5.0, 5.0, -1))  # never seen behind the hull
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    assert "unobserved" in node.map_reason
+    node.on_cmd(twist(angular=0.5))
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+
+
+def test_obstacle_in_turning_sweep_blocks_that_turn(node):
+    fresh_scan(node)
+    # Beside the front-left corner: a left (positive) turn swings the rear-left
+    # corner away but the front-right corner... both corners sweep; put the
+    # obstacle where a left turn's rear corner goes: behind-left of the hull.
+    set_map(node, mark(grid(), -0.8, -0.5, 0.45, 0.65, 100))
+    node.on_cmd(twist(angular=-0.5))  # right turn: rear-left corner moves to +y
+    assert drive_until_steady(node).angular.z == 0.0
+    assert node.turn_blocked
+    node.on_cmd(twist(angular=0.5))  # left turn moves that corner away from the obstacle
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+
+
+def test_no_map_or_pose_blocks_reverse_only(node):
+    fresh_scan(node)
+    set_map(node, pose=None)
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    node.on_cmd(twist(angular=0.5))
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+    set_map(node, age_s=10.0)  # stale grid
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    assert "no fresh" in node.map_reason
+
+
+def test_map_pose_is_used(node):
+    fresh_scan(node)
+    # Rover at (2, 1) facing +y: "behind" is -y in the map.
+    set_map(node, mark(grid(), 1.7, 2.3, -0.2, 0.2, 100), pose=(2.0, 1.0, math.pi / 2))
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    set_map(node, mark(grid(), 1.7, 2.3, 1.8, 2.2, 100), pose=(2.0, 1.0, math.pi / 2))  # ahead, not behind
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == pytest.approx(-0.2)
+
+
+def test_swept_points_exclude_current_footprint():
+    poly = vehicle.np.asarray(ZONE_FOOTPRINT, dtype=float)
+    samples = vehicle.footprint_samples(poly)
+    back = vehicle.swept_points(poly, samples, linear_m=-0.3)
+    assert len(back) and back[:, 0].min() == pytest.approx(min(x for x, _ in ZONE_FOOTPRINT) - 0.3, abs=0.06)
+    assert back[:, 0].max() < min(x for x, _ in ZONE_FOOTPRINT) + 0.06
+    assert len(vehicle.swept_points(poly, samples)) == 0
 
 
 def test_missing_dimensions_file_is_rejected():

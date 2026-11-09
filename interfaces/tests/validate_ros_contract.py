@@ -355,6 +355,18 @@ def main() -> None:
             and params["obstacle_layer"]["scan"]["inf_is_valid"] is False,
             f"{costmap} obstacle source must be the contract scan without clearing on inf (blind zone)",
         )
+    local_params = nav2["local_costmap"]["local_costmap"]["ros__parameters"]
+    require(
+        "traversability_layer" in local_params["plugins"]
+        and local_params["traversability_layer"]["map_topic"] == topics["topics"]["traversability"]["name"],
+        "local costmap must remember the mapped area behind the rover (traversability layer)",
+    )
+    vehicle_gate = load_yaml(ROOT / "config" / "simulation" / "vehicle_model.yaml")["interlocks"]
+    vehicle_source = (ROOT / "ros2_ws" / "src" / "rover_vehicle" / "scripts" / "rover_vehicle_node.py").read_text(encoding="utf-8")
+    require(
+        "map_gate" in vehicle_gate and f'"{topics["topics"]["traversability"]["name"]}"' in vehicle_source,
+        "rover_vehicle must check reversing/turning against the contract traversability grid",
+    )
     global_params = nav2["global_costmap"]["global_costmap"]["ros__parameters"]
     require(
         global_params["global_frame"] == "map"

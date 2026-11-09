@@ -25,6 +25,8 @@ import pytest
 import rclpy
 from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from rclpy.time import Time
+from nav_msgs.msg import OccupancyGrid
+from rclpy.qos import DurabilityPolicy
 from sensor_msgs.msg import LaserScan
 import yaml
 
@@ -69,6 +71,13 @@ def generate_test_description():
                 arguments=["--frame-id", "odom", "--child-frame-id", "base_link"],
                 output="log",
             ),
+            # R8 map gate: rover_vehicle needs map -> base_link and /mapping/traversability.
+            launch_ros.actions.Node(
+                package="tf2_ros",
+                executable="static_transform_publisher",
+                arguments=["--frame-id", "map", "--child-frame-id", "odom"],
+                output="log",
+            ),
             launch_ros.actions.Node(
                 package="rover_vehicle",
                 executable="rover_vehicle_node.py",
@@ -98,6 +107,12 @@ class TestFreshnessInterlock(unittest.TestCase):
         node.create_subscription(DiagnosticArray, "/vehicle/status", cls.status.append, RELIABLE)
         cls.cmd_pub = node.create_publisher(Twist, "/cmd_vel_smoothed", RELIABLE)
         cls.scan_pub = node.create_publisher(LaserScan, "/sensors/lidar/scan", qos_profile_sensor_data)
+        cls.grid_pub = node.create_publisher(
+            OccupancyGrid, "/mapping/traversability",
+            QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL),
+        )
+        cls.obstacle_behind = False
+        cls.ticks = 0
         # Collision Monitor active (lifecycle) once it forwards a command.
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline and not cls.monitor_out:
@@ -112,7 +127,27 @@ class TestFreshnessInterlock(unittest.TestCase):
     command = COMMAND
 
     @classmethod
+    def publish_grid(cls):
+        """10 x 10 m observed free ground around the (static) rover; optionally a box 0.2-0.6 m behind it."""
+        grid = OccupancyGrid()
+        grid.header.frame_id = "map"
+        grid.header.stamp = cls.node.get_clock().now().to_msg()
+        grid.info.resolution, grid.info.width, grid.info.height = 0.2, 50, 50
+        grid.info.origin.position.x = grid.info.origin.position.y = -5.0
+        grid.info.origin.orientation.w = 1.0
+        data = [0] * 2500
+        if cls.obstacle_behind:
+            for iy in range(23, 27):  # y -0.4..0.4
+                for ix in range(21, 22):  # x -0.8..-0.6 -> 0.15 m behind the hull, inside the checked 0.3 m
+                    data[iy * 50 + ix] = 100
+        grid.data = data
+        cls.grid_pub.publish(grid)
+
+    @classmethod
     def publish(cls, cmd, scan):
+        cls.ticks += 1
+        if cls.ticks % 10 == 1:  # ~2 Hz while a phase runs (the gate needs a grid newer than 3 s)
+            cls.publish_grid()
         if cmd:
             twist = Twist()
             twist.linear.x = cls.command
@@ -210,6 +245,25 @@ class TestFreshnessInterlock(unittest.TestCase):
         self.assertEqual(values["front_obstacle_blocked"], "True")
         print(f"R8 front gate: Collision Monitor forward {max(monitor):.2f} m/s (slowdown), actuator forward 0.0, "
               f"backing away {min(backing):.2f} m/s", flush=True)
+
+
+    def test_3_mapped_obstacle_behind_blocks_reverse(self):
+        """R8 map gate: the LiDAR cannot see behind, the remembered grid can."""
+        type(self).obstacle_behind = True
+        type(self).command = -COMMAND
+        self.publish_grid()
+        start = self.run_phase(3.0, cmd=True, scan="fresh")
+        monitor = [value for stamp, value in self.monitor_out if stamp >= start + 1.0]
+        actuator = self.actuator_since(start + 1.0)
+        type(self).obstacle_behind = False
+        start = self.run_phase(3.0, cmd=True, scan="fresh")
+        released = self.actuator_since(start + 2.0)
+        type(self).command = COMMAND
+        self.assertTrue(monitor and min(monitor) < -0.1, "Collision Monitor should pass the reverse command")
+        self.assertEqual(max(abs(v) for v in actuator), 0.0, "reversed into a mapped obstacle")
+        self.assertTrue(released and min(released) < -0.05, "reverse not released after the obstacle left the map")
+        print(f"R8 map gate: Collision Monitor reverse {min(monitor):.2f} m/s, actuator 0.0 with a mapped obstacle "
+              f"behind; released {min(released):.2f} m/s", flush=True)
 
 
 @launch_testing.post_shutdown_test()

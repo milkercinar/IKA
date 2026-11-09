@@ -67,7 +67,12 @@ Monitor only slows (`SandboxSlowdown`, CI forbids stop zones) and the hard stop
 is `rover_vehicle`'s direction-aware front gate: forward motion is zeroed while
 scan returns lie in `front_stop_zone_xy_m`; reversing and turning in place stay
 allowed. Evidence: `test_freshness_interlock` `test_2` (real Collision Monitor)
-and `rover_vehicle` unit tests.
+and `rover_vehicle` unit tests. Behind the LiDAR mount plane the scan is blind,
+so reversing and turning in place are checked against the remembered
+`/mapping/traversability` (ADR 2026-11-11 "R8 Harita Kapısı"): a mapped
+obstacle blocks that motion, unobserved ground blocks reversing; the local
+costmap carries the same grid for the spin/backup collision checks. Evidence:
+`test_freshness_interlock` `test_3` and `rover_vehicle` unit tests.
 
 The current `safe_control_simulation.yaml` footprint, timeout and priority values
 are sandbox-only. They cannot be used as physical acceptance evidence.

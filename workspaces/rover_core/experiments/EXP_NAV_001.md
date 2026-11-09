@@ -80,6 +80,16 @@ Gazebo
 - `test_freshness_interlock` `test_2`: duvar önde → Collision Monitor ileri 0.10 m/s (yavaşlatma), aktüatör 0; geri -0.10 m/s geçer. Canlı GUI: kutuya 0.3 m/s teleop → ön modül ucu kutudan 0.17 m'de durdu (15 nokta), 0.26 m geri ve yerinde dönüş çalıştı.
 - Ground Station → Gateway → Nav2 (ADR "Gateway Komut Dilimi"), canlı GUI sim, `gs-backend` API: (10, 3.5) `completed` 41 s (ilerleme %0 → %100), eve dönüşte "Durdur" 1 s içinde `cancelled` ve araç durdu, ikinci eve dönüş (0.22, 0.11) `completed`, (3, 1.5) `completed`, alan tarama `failed SURVEY_NOT_AVAILABLE`; görev sırasında `autonomous`; backend reddi 0.
 
+## Ek 2 (2026-11-11): Harita kapısı (geri gitme ve dönüş hatırlanan haritaya göre)
+
+- `test_freshness_interlock` `test_3` (gerçek Collision Monitor, sentetik ızgara): arkada haritalı engel varken Collision Monitor −0.20 m/s geçirir, aktüatör 0.0; engel ızgaradan kalkınca −0.20 m/s serbest.
+- `test_sim_navigation` (lokal maliyet haritasında traversability katmanı + `rover_vehicle` harita kapısı, GUI sim aynı anda açıkken, yük ortalaması ~38/16 çekirdek): SUCCEEDED, hata 0.26 m, kutuya 1.11 m; spin 1.60 rad, backup 0.30 m (arka, gelinen yol olarak gözlenmiş); teleop 214 örnek ≤ 0.80 rad/s. Hedef süresi 133 s (GUI sim kapalıyken 83 s; fark makine yükü). Bu koşuda Humble `collision_monitor` testler bittikten sonra SIGINT temizliğinde −11 ile çöktü (upstream kapanış yarışı); kapanış testi yalnız o düğüm ve o kod için bunu kabul eder.
+
+- Tam suit (harita kapısı dahil): 150 test, 0 hata, 2 atlanan; bu koşuda gerçek-hedef hatası **0.50 m** (eski eşik 0.5) çıktı.
+- **Eşik revizyonu (sonuçları gördükten sonra, açıkça):** altı koşuda gerçek-hedef hatası 0.26-0.50 m dağıldı. Eski tek eşik Nav2'nin harita çerçevesindeki varış toleransını (0.3 m) ve haritanın dünya çerçevesine göre başlangıç kaymasını topluyordu. Yeni ölçüm: hedef harita çerçevesinde ≤ **0.35 m**; harita pozu, iki çerçeve başlangıç pozlarına hizalanarak gerçek konumla ≤ **0.35 m**. Sonraki iki koşu: harita hatası 0.26 / 0.26 m, harita-gerçek **0.01 / 0.00 m** (lokalizasyon doğru; 0.5 m'lik fark harita çerçevesinin spawn'a göre küçük kaymasıydı, R6'daki gibi başlangıca hizalayınca kayboldu).
+- Canlı GUI sim (harita kapısı): açılışta geri komutu 0.00 m ("unobserved ground behind"); kutuya ileri → ön kapı; kutu önünde 180° dönüş serbest; kutuya doğru geri → arka kenar kutu yüzüne **0.27 m** kala durdu ("mapped obstacle behind", kutu LiDAR'ın görmediği arkadaydı); ileri serbest.
+- İşlemci: aynı simde gölge süreç olarak R7 sürümü %29.3, yeni sürüm %33.2 (taban yük rclpy'nin 250 Hz `/clock` uyanmaları; tarama kontrolü sonra numpy'ye alındı).
+
 ## Sınırlar
 
 - Humble Collision Monitor bölgeleri yönden bağımsızdır; sert durdurma bu yüzden `rover_vehicle` ön kapısındadır (yukarıdaki ek).

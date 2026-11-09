@@ -1,5 +1,23 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-11 — R8 Harita Kapısı: Geri Gitme ve Dönüş Hatırlanan 3B Haritaya Göre (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "arkasında döneceği zaman haritaladığı bulutta kendi konumunu ve yönelmeye çalışacağı alanı kontrol etmeli"). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: `/mapping/traversability` 1.4.0'da Nav2 maliyet girdisi olarak zaten tanımlı; yeni tüketiciler `rover_vehicle` ve lokal maliyet haritası; `/vehicle/status`'a tanı anahtarları.
+
+Context:
+- Öne yatık Airy aday LiDAR montaj düzleminin arkasını anlık görmez. Ön kapı (R8 ek) yalnız önü korur; geri gitme ve yerinde dönüşte aracın gireceği alan anlık taramada yoktur, ama araç oraya gelirken onu görmüş ve 3B haritaya (`/mapping/points` → `/mapping/traversability`) yazmıştır.
+- Nav2 global planlayıcı zaten bu haritayla planlıyordu; lokal maliyet haritası (kontrolcü ve spin/backup çarpışma kontrolü) ve teleop dahil son kapı hatırlanan haritaya bakmıyordu.
+
+Decision:
+- `rover_vehicle` harita kapısı (son kapı, her komut kaynağı için): geri komutunda ayak izinin yeni kaplayacağı alan (|v| × 1.5 s, en az 0.3 m), yerinde dönüşte süpüreceği alan (|ω| × 1.5 s, en az 0.35 rad, komut yönünde) TF `map -> base_link` pozunda `/mapping/traversability`'de okunur. 100 (engel/dik eğim) o hareketi keser. Gözlenmemiş (-1) hücre **geri gitmeyi** keser (kör alan serbest değildir), **dönüşü kesmez**: arkasını hiç görmemiş araç (ör. açılış) dönüp bakabilmelidir; dönüşte süpürülen alan ayak izinin dönüş çemberi içindedir ve ön kapı önü korur. Izgara 3 s'den eskiyse ya da poz yoksa geri gitme kapalıdır. Diğer hareketler serbest kalır (ileri, ters yöne dönüş). Değerler `vehicle_model.yaml` `interlocks.map_gate`'te (sim yer tutucusu).
+- Nav2 lokal maliyet haritasına aynı ızgara üç değerli `StaticLayer` olarak eklendi: kontrolcü ve spin/backup çarpışma kontrolü arkadaki/yandaki haritalı engelleri görür; pürüzlülük maliyeti yalnız global planlamada kalır.
+- Gateway: `REVERSE_BLOCKED`, `TURN_BLOCKED` uyarıları.
+
+Consequences:
+- `test_rover_vehicle.py` (+7): arkada haritalı engel geriyi keser (ileri/dönüş serbest), uzaktaki engel kesmez, gözlenmemiş zemin geriyi keser dönüşü kesmez, süpürmedeki engel yalnız o yöndeki dönüşü keser, harita/poz yoksa ya da bayatsa geri kapalı, harita pozu kullanılır, süpürülen alan bugünkü ayak izini dışlar. `test_freshness_interlock` `test_3` (gerçek Collision Monitor): arkada haritalı engel varken Collision Monitor −0.20 m/s geçirir, aktüatör 0; engel kalkınca geri serbest. `test_sim_navigation`: backup hedefte hâlâ çalışır (arka, gelinen yol olarak gözlenmiş).
+- Açılışta aracın arkası hiç gözlenmediği için ilk geri gitme kapalıdır (beklenen; önce dönüp bakmalı). Haritada olmayan (sonradan gelen, hareketli) bir arka engel görülmez; bu bir sınırdır, arka sensör/kamera ayrı ADR'dir.
+- Harita doğruluğu kapının doğruluğudur (EXP_SLAM_003: yakın menzilde kesinlik ~0.95); fiziksel değerler TBD, fiziksel hareket kapısı değişmez.
+
 ## 2026-11-11 — Gateway Komut Dilimi (R9'dan öne çekildi): navigate/stop/return_home → Nav2
 
 Status: Accepted (Oğuzhan Elmas: "önceki gateway köprüsünü de yap"; 13 Kasım sunumunda arayüzden hedef verilebilsin). MQTT 1.1.0, payload 1.0.0, ROS 1.4.0 değişmez: komut ve `mission/status` topic'leri ile şemaları 1.1.0'da zaten tanımlı; Fake Rover aynılarını kullanıyor.
@@ -37,7 +55,7 @@ Decision:
 Consequences:
 - `test_rover_vehicle.py` (+5): ileri kesilir/geri ve dönüş geçer, ileri kavis dönüşe iner, bölge dışı/temizlenince devam, yanlış frame ileriyi keser, durum anahtarları, `dimensions_file` zorunlu. `test_freshness_interlock.py` `test_2`: gerçek Collision Monitor ile duvar önünde Collision Monitor ileriyi 0.20 → 0.10 m/s yavaşlatır, aktüatör 0; geri −0.10 m/s geçer.
 - Canlı GUI sim: kutuya teleop ile 0.3 m/s sürüş → ön modül ucu kutu yüzünden 0.17 m'de durdu (15 nokta, durum WARN), ardından 0.26 m geri ve yerinde dönüş çalıştı; Nav2 hedefleri aynı oturumda tamamlandı.
-- Sınırlar: LiDAR montaj düzleminin arkası kör, geri gitmede arka engel görülmez; yan/arka bölgeler yalnız haritaya dayanır. Kapı sayısal değerleri sim yer tutucusudur; fiziksel kapı değişmez.
+- Sınırlar: LiDAR montaj düzleminin arkası kör; geri gitme ve dönüş aynı gün "R8 Harita Kapısı" ADR'siyle hatırlanan haritaya göre denetlenir. Kapı sayısal değerleri sim yer tutucusudur; fiziksel kapı değişmez.
 
 ## 2026-11-11 — R8 Nav2 Proje Parametreleri, Collision Monitor Bölgesi ve `/navigation/status` (simülasyon)
 

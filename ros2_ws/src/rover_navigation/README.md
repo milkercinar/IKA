@@ -60,6 +60,8 @@ mean the rover safety gate passed.
 Project parameters (MVP R8, ADR 2026-11-11): `config/nav2_simulation.yaml`,
 simulation only. Regulated Pure Pursuit (turns in place towards the path, never
 reverses on its own), NavFn planning on `/mapping/traversability` in `map`
+(the local costmap carries the same grid, trinary, so the controller and the
+spin/backup collision checks see mapped obstacles behind the blind LiDAR)
 (unobserved cells may be planned through and are replanned once seen), local
 obstacles from `/sensors/lidar/scan` in `odom` (inf rays never clear: the
 LiDAR is blind behind its mount plane), footprint = hull + front module from

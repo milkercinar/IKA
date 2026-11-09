@@ -22,7 +22,7 @@ Bu bir **simülasyon gösterimidir** (`SIMULATION_ONLY`). Gerçek tank otonom ya
 
 Görünmez: 2D/3B harita (MQTT sözleşmesinde yok; harita RViz'de gösterilir), kamera. Alan tarama (`survey_area`) `failed SURVEY_NOT_AVAILABLE` alır (R13). Bag tekrar oynatmada Nav2 olmadığından "Hedefe git" `failed NAV2_UNAVAILABLE` alır; bu beklenir.
 
-Gateway'in ürettiği `fault_codes`: `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_STATUS_STALE`, `LOCALIZATION_STALE`, `LOW_BATTERY`, `OBSTACLE_AHEAD` (aracın önünde engel; ileri kapalı, geri/dönüş serbest). Bir girdi 3 s (konum) / 5 s (araç durumu, batarya) gelmezse eski konum yayınlanmaz ve durum `fault`/`warning` olur.
+Gateway'in ürettiği `fault_codes`: `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_STATUS_STALE`, `LOCALIZATION_STALE`, `LOW_BATTERY`, `OBSTACLE_AHEAD` (aracın önünde engel; ileri kapalı, geri/dönüş serbest), `REVERSE_BLOCKED` (haritada arkada engel ya da hiç gözlenmemiş zemin; geri kapalı), `TURN_BLOCKED` (dönüş süpürmesinde haritalı engel; o yöne dönüş kapalı). Bir girdi 3 s (konum) / 5 s (araç durumu, batarya) gelmezse eski konum yayınlanmaz ve durum `fault`/`warning` olur.
 
 ## A. Canlı: Oğuzhan'ın bilgisayarı (GUI simülasyon)
 

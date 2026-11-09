@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-11 - R8 harita kapısı: geri gitme ve dönüş hatırlanan haritaya göre
+
+- İnsan sorumlu: Oğuzhan Elmas ("arkasında döneceği zaman haritaladığı bulutta ... kontrol etmeli")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R8-MAP-GATE-036`
+- Yapılanlar: `rover_vehicle` harita kapısı (ayak izinin geri/dönüşte yeni kaplayacağı alan, TF `map -> base_link`, `/mapping/traversability`; engel o hareketi, gözlenmemiş zemin geriyi keser; harita/poz yoksa geri kapalı); Nav2 lokal maliyet haritasına üç değerli traversability katmanı; Gateway `REVERSE_BLOCKED`/`TURN_BLOCKED`; navigasyon testinin hedef ölçümü ayrıldı (harita çerçevesi + başlangıca hizalı harita-gerçek); Humble `collision_monitor` kapanış çöküşü yalnız o düğüm için kabul; tarama kontrolü numpy. ADR "R8 Harita Kapısı".
+- Doğrulama: Tam suit 150 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_vehicle` 24 birim testi (harita kapısı +7). `test_freshness_interlock` `test_3`: arkada haritalı engel → aktüatör 0 (Collision Monitor −0.20 geçirir), engel kalkınca serbest. `test_sim_navigation` (revize ölçüm) iki koşu: harita hatası 0.26 m, harita-gerçek 0.01/0.00 m, backup 0.30 m. `rover_gateway` 27 test. Canlı GUI: açılışta geri kapalı (gözlenmemiş), kutuya doğru geri 0.27 m kala durdu (haritalı engel arkada), dönüş/ileri serbest; işlemci %29.3 → %33.2.
+- Sonraki adım: R13.
+
 ## 2026-11-11 - R8 ek ön engel kapısı ve Gateway komut dilimi
 
 - İnsan sorumlu: Oğuzhan Elmas (GUI simde kilitlenmeyi buldu; "sırayla yapman gerekenleri yap, önceki gateway köprüsünü de yap, burada düzeltmen gerekenleri de düzelt")
