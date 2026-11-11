@@ -3,6 +3,7 @@
 // polygon being drawn, last sent target / survey area).
 import { useCallback, useEffect, useState } from "react";
 import * as api from "./api";
+import BagsPanel from "./BagsPanel";
 import MapView, { type MapMode } from "./MapView";
 import MissionPanel from "./MissionPanel";
 import StatusPanel from "./StatusPanel";
@@ -94,6 +95,7 @@ export default function App() {
             onStop={(id) => run(() => api.stop(id))}
             onReturnHome={() => run(api.returnHome)}
           />
+          <BagsPanel />
         </aside>
       </main>
     </div>

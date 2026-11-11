@@ -1,5 +1,12 @@
 # Status - Ground Station
 
+## 2026-11-11 - GS-BAG-CSV-001 Bag kayıtları CSV/Excel + Kayıtlar paneli
+
+- `ground_station/tools/bag_to_csv.py`: rosbag2 (sqlite3/mcap) -> her topic için bir CSV, `summary.json`, isteğe bağlı tek Excel. ROS gerekmez (`uv run --no-project --with rosbags --with openpyxl python ...`). Büyük diziler (harita, nokta bulutu) yalnız eleman sayısı olarak yazılır.
+- Backend: `GET /api/bags` (`~/ika_bags` altındaki bag'lerin metadata.yaml özeti + hazır dosyalar), `GET /api/bags/{bag}/files/{dosya}` (yalnız .csv/.xlsx, klasör dışına çıkış engelli). Bag içi backend'de açılmaz.
+- Frontend: sağ sütunda "Kayıtlar" paneli (tarih, süre, boyut, topic ve mesaj sayıları, "CSV hazır"/"çevrilmedi", indirme bağlantıları).
+- Doğrulama 2026-11-11 macOS: `demo_drive_20261108` (101 s, 14 topic, 33050 mesaj) çevrildi; backend 32 passed; frontend testleri ve build temiz; panel ve Excel indirme tarayıcıda denendi.
+
 ## 2026-11-07 — süreç düzeltmesi
 
 `GS-SURVEY-UI-001` PR #23 `4721810` ile `origin/develop` üzerindedir; eski `PR'a hazır/IN_REVIEW` ve “Oğuzhan teyidi bekleniyor” satırları tarihsel kesittir. Fake Rover'ın `completed + partial` semantiği geçerlidir; RTK kalite alanı yokken `bilinmiyor` gösterimi doğrudur. `GS-SIM-BRIDGE-001` ayrı feature dalında Zeynep'in geliştirme işi olarak kalır; bu kayıt onun doğrulama veya merge kanıtı değildir. [Yetki kararı](../../docs/01_team/DECISION_AUTHORITY.md) uyarınca Ground iç işler ve CI-yeşil `develop` teslimi kaptan onayı beklemez.

@@ -1,20 +1,16 @@
 # Aktif Görev - Ground Station
 
-## 2026-11-07 yetki ve durum düzeltmesi (Oğuzhan/Zeynep Çakır, Zeynep'in işi adına başarı iddiası değil)
-
-`GS-SURVEY-UI-001` PR #23 ile `origin/develop`a birleşti (`4721810`); aşağıdaki `IN_REVIEW` alanı merge öncesi tarihsel durumdur. `GS-SIM-BRIDGE-001` Zeynep'in ayrı `feature/gs-sim-bridge` işidir; onun branch/test durumunu kendi sohbeti günceller. RTK quality alanı olmadığı için `bilinmiyor` doğrudur; kaptan teyidi nedeniyle UI işi bloklanmaz. Kısmi kapsama `completed/partial/PARTIAL_UNREACHABLE_SUBAREA` olarak gösterilir. Salt okunur dev köprüsü `ground_station/tools` içinde kalabilir; [karar yetkisi](../../docs/01_team/DECISION_AUTHORITY.md) uyarınca Zeynep PR/test/develop teslimini Oğuzhan onayı olmadan tamamlayabilir. Bu kayıt PR'ı otomatik merge etmez.
-
 Status: IN_REVIEW
 
-- Son güncelleme: 2026-11-07
+- Son güncelleme: 2026-11-11
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testleri ve kayıt taslaklarını yazdı, önce bulutta denedi). Zeynep dosyaları kendi Mac'ine ekledi, testleri ve canlı denemeyi kendisi çalıştırdı.
-- Görev kimliği: GS-SURVEY-UI-001 (deadline W03)
-- Branch: `feature/ground-station-survey-ui` (origin/develop `72419ae` üzerinden; sonra güncel develop birleştirildi)
-- Amaç: 2B haritada poligon çizip `command/survey_area` göndermek; tarama durumu, plan rota, geçilen şerit, şüpheli ve belirsiz noktaları ayrı katmanlarda göstermek; RTK/WGS84 kalitesini "bilinmiyor" olarak dürüstçe göstermek.
-- Ortak bileşen: MQTT sözleşmesi (registry 1.1.0, payload 1.0.0) yalnızca okunur, değiştirilmedi.
-- Değişen dosyalar: `ground_station/backend/{src/gs_backend/main.py, tests/test_api.py, README.md}`; `ground_station/frontend/{README.md, src/{types,api,survey,gnss,roverState,App,MapView,MissionPanel,StatusPanel,SurveyPanel,styles}.*, src/*.test.ts}`; bu kayıtlar.
-- Son doğrulama: 2026-11-04 macOS: backend 24 passed + 1 skipped (broker ile 25), frontend 20 passed, `npm run build` temiz; canlı tarama completed.
-- Blokaj notu: Survey JSON gerçek Gateway yerine Fake Rover'a gidiyor; `rover_gateway` Oğuzhan'ın W06 işi. Aynı MQTT sözleşmesi kullanıldığı için Gateway gelince ekran/backend değişmez. RTK fix alanı sözleşmede yok (Oğuzhan'a soruldu).
-- Sonraki adım: PR incelemesi ve develop'a merge; W04 (Fake -> Gazebo geçiş kanıtı, `GS-SIM-BRIDGE-001`).
+- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testleri ve kayıt taslaklarını yazdı, önce bulutta gerçek bag ile denedi). Zeynep dosyaları kendi Mac'ine ekledi, çeviriyi, testleri ve tarayıcı denemesini kendisi çalıştırdı.
+- Görev kimliği: GS-BAG-CSV-001
+- Branch: `feature/gs-bag-csv` (develop `4330338` üzerinden)
+- Amaç: Oğuzhan'ın simülasyon kaydını (`demo_drive_20261108`, rosbag2 sqlite3) ROS kurmadan CSV/Excel'e çevirmek ve Ground Station'da "Kayıtlar" panelinde listeleyip indirtmek.
+- Ortak bileşen: MQTT sözleşmesi ve ROS arayüzleri değişmedi; bag yalnız okunur.
+- Değişen dosyalar: `ground_station/tools/bag_to_csv.py` (yeni); `ground_station/backend/src/gs_backend/{bags.py (yeni), main.py}`, `tests/test_bags.py` (yeni); `ground_station/frontend/src/{bags.ts, bags.test.ts, BagsPanel.tsx (yeni), App.tsx, styles.css}`; bu kayıtlar.
+- Son doğrulama: 2026-11-11 macOS: gerçek bag 14 topic / 33050 mesaj CSV + Excel'e çevrildi; backend 32 passed; frontend testleri ve build temiz; tarayıcıda panel listeledi, Excel indirildi.
+- Blokaj notu: Bag dosyası repoda değil (79 MB), elden verildi; yerel klasör `~/ika_bags` (`GS_BAGS_DIR` ile değişir).
+- Sonraki adım: PR incelemesi; bag'i TURAN'da `ros2 bag play` ile oynatıp GS'de izlemek (SIM_TELEMETRY_DEMO.md C bölümü).

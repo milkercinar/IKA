@@ -8,6 +8,8 @@ HTTP (JSON):
   POST /api/missions/survey                -> rover/{id}/command/survey_area
   POST /api/missions/{mission_id}/stop     -> rover/{id}/command/stop
   POST /api/missions/return_home           -> rover/{id}/command/return_home
+  GET  /api/bags                           recorded rosbags in GS_BAGS_DIR (~/ika_bags)
+  GET  /api/bags/{name}/files/{filename}   download one CSV/Excel export of a bag
 WebSocket:
   /ws  first a {"type": "snapshot"} message, then live events.
 
@@ -21,11 +23,14 @@ import asyncio
 import logging
 import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from .bags import default_bags_dir, export_file, list_bags
 from .config import Settings, load_settings
 from .contract import Contract, ContractError
 from .state import RoverState
@@ -79,7 +84,12 @@ class WebSocketHub:
             asyncio.run_coroutine_threadsafe(self.broadcast(event), self.loop)
 
 
-def create_app(settings: Settings | None = None, transport: RoverTransport | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    transport: RoverTransport | None = None,
+    bags_dir: Path | None = None,
+) -> FastAPI:
+    bags_dir = bags_dir or default_bags_dir()
     if transport is None:
         settings = settings or load_settings()
         contract = Contract(settings.repo_root, settings.rover_id)
@@ -165,6 +175,19 @@ def create_app(settings: Settings | None = None, transport: RoverTransport | Non
             "reason": (body or ReturnHomeRequest()).reason,
         }
         return send("command_return_home", data)
+
+    @app.get("/api/bags")
+    def bags() -> list[dict]:
+        return list_bags(bags_dir)
+
+    @app.get("/api/bags/{bag_name}/files/{filename}")
+    def bag_file(bag_name: str, filename: str) -> FileResponse:
+        path = export_file(bags_dir, bag_name, filename)
+        if path is None:
+            raise HTTPException(404, {"error": "BAG_FILE_NOT_FOUND"})
+        # Downloaded name says which bag it came from: demo_drive_..._localization_pose.csv
+        download = filename if filename.startswith(bag_name) else f"{bag_name}_{filename}"
+        return FileResponse(path, filename=download)
 
     @app.websocket("/ws")
     async def websocket(ws: WebSocket) -> None:
