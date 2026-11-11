@@ -18,6 +18,8 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Doğrulama: 2026-11-11, Zeynep'in MacBook'u: 14 topic / 33050 mesaj çevrildi; backend 32 passed; frontend testleri ve build temiz; panel ve Excel indirme tarayıcıda.
 - Çalıştırılmayanlar: UI'dan çevirme, bag oynatma.
 - Git teslimi: Branch feature/gs-bag-csv; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Bag dosyası repoda yok, Oğuzhan elden verdi (yerelde ~/ika_bags). Canlı oynatma TURAN üzerinde ika-dev-ros imajı ve rover_gateway telemetry.launch.py ile denendi, GS tarafında ek değişiklik gerekmedi. PR incelemesi Oğuzhan.
+- Açık riskler ve TBD: Bag dosyası repoda olmadığı için başka bilgisayarda elden kopyalanmalı. Çok büyük bag dosyalarında Excel çıktısı yavaş olabilir. Canlı oynatma şimdilik yalnız TURAN üzerinde denendi.
 - Sonraki adım: PR merge; TURAN'da bag play ile GS canlı izleme.
 
 ## 2026-11-07 — GS-SURVEY-UI-001 — Alan seçip tarama ekranı ve tehlike katmanları (W03)
