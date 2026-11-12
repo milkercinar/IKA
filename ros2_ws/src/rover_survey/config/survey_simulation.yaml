@@ -1,0 +1,32 @@
+# SIMULATION-ONLY survey policy (MVP R13 slice 1, ADR 2026-11-11 "R13 dilim 1").
+# Every number is a placeholder: the physical detector model, swath, sampling
+# height and rate are TBD (docs/00_overview/MINE_AWARE_AREA_SURVEY.md). The
+# policy_version is recorded in every status/result; Ground Station sends the
+# same name (gs-backend DEFAULT_SURVEY_POLICY). A cell with no indication is
+# "scanned_no_indication" under this policy, never safe or cleared.
+policy_version: survey-policy-v0.1
+cell_m: 0.2                       # evidence grid cell (same as /mapping/traversability)
+indication_threshold: 0.5         # normalized_signal at or above -> suspected_hazard cells
+detector:
+  swath_m: 1.0                    # placeholder effective swath of the single logical head
+  offset_ahead_m: 0.75            # ground_detector_link x in base_link (sandbox_dimensions.yaml)
+lanes:
+  overlap: 0.1                    # lane spacing = swath x (1 - overlap)
+limits:
+  min_area_m2: 1.0
+  max_area_m2: 2500.0             # keeps the grid and the run bounded in simulation
+sample_validity:
+  min_quality: 0.8                # signal_quality of the normalized reading
+  max_reading_age_s: 0.5          # reading stamp vs node clock (sim time)
+  max_speed_mps: 0.6              # faster sampling is not valid coverage
+  # Detector height above the track contact plane, from the map pose of
+  # ground_detector_link and base_link (no height field in the 1.4.0 reading).
+  height_range_m: [0.05, 0.30]
+  # The newest map -> odom (published after GLIM processed a scan) may lag the
+  # reading by this much; older means no valid map pose for the sample.
+  map_odom_max_age_s: 2.0
+completion:
+  # "completed" when at most this share of the reachable area is still unknown
+  # after every lane (grid edge slivers); otherwise "partial".
+  max_unknown_fraction: 0.02
+  unreachable_radius_m: 0.6       # unknown cells around a failed lane goal

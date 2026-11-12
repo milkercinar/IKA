@@ -65,7 +65,7 @@ rules:
   - Exact models are frozen only through config/hardware/bom.yaml and cross-discipline review.
   - Never guess pinouts, voltages, current limits, covariance or calibration.
   - Physical drivers adapt to the canonical ROS 2 interface.
-  - ROS 2 Humble Collision Monitor ignores stale sensor input; rover_vehicle must independently block nonzero actuation when command or LiDAR freshness is invalid.
+  - ROS 2 Humble Collision Monitor ignores stale sensor input; rover_vehicle must independently block nonzero actuation when command or LiDAR freshness is invalid (implemented and accepted in simulation only, MVP R7 2026-11-07; physical values above stay TBD).
   - Power and safety selections require Nisa Koyak as the electrical/electronics owner.
   - Key switch, contactor, E-stop and service disconnect are separate functions and must not be conflated.
   - Charging requires charger/battery/BMS compatibility and a verified no-drive interlock.

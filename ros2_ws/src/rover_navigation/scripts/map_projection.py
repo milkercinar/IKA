@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Live 3D voxel map, 2D occupancy and 2.5D traversability in `map` (MVP R6, ROS 1.4.0).
+
+Each /sensors/lidar/points scan is placed in `map` with the TF chain
+map -> odom -> base_link (GLIM-corrected via lio_map_bridge) and accumulated in
+a fixed voxel grid. Raw scans are used because GLIM's registration input
+excludes the ground band, so its own map has no ground. Corrections applied by
+GLIM later (loop closure) are not re-applied to voxels already filled; GLIM's
+corrected global map stays on the private /glim_ros/map.
+
+Evidence is counted in scans, not points: per voxel, the number of scans that
+returned from it, and per cell, the number of scans that observed it at all. A
+cell is an obstacle only when its obstacle band was hit in at least
+min_obstacle_scans scans and in at least obstacle_scan_ratio of the scans that
+observed the cell, so a transient error in a few scans is outvoted once the cell
+is seen again (no permanent stains).
+
+At a fixed rate the node publishes:
+- /mapping/points: centers of voxels returned in at least min_voxel_scans scans
+  (the live core 3D map, ground included);
+- /mapping/map: 100 obstacle (band 0.15-1.2 m above the local ground, see
+  above), 0 where the cell's own lowest return is ground, -1 where ground was
+  not observed (including cells seen only from above, e.g. under a canopy);
+- /mapping/traversability: 100 for obstacles or lethal slope; otherwise a
+  0-99 cost from local slope and small (below obstacle band) steps; -1 unknown.
+"Free" is navigation occupancy only, never a survey or safety statement.
+"""
+
+import math
+
+from nav_msgs.msg import OccupancyGrid
+import numpy as np
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.time import Time
+from scipy.ndimage import minimum_filter, uniform_filter
+from sensor_msgs.msg import PointCloud2
+from sensor_msgs_py import point_cloud2
+from std_msgs.msg import Header
+from tf2_ros import Buffer, ExtrapolationException, LookupException, TransformException, TransformListener
+
+# compatibility/qos_profiles.yaml
+SENSOR_STREAM = QoSProfile(
+    reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST, depth=5
+)
+MAP_LATCHED = QoSProfile(
+    reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL, history=HistoryPolicy.KEEP_LAST, depth=1
+)
+
+
+def matrix(transform):
+    t, q = transform.translation, transform.rotation
+    x, y, z, w = q.x, q.y, q.z, q.w
+    out = np.eye(4)
+    out[:3, :3] = [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ]
+    out[:3, 3] = [t.x, t.y, t.z]
+    return out
+
+
+class MapProjection(Node):
+    def __init__(self):
+        super().__init__("map_projection")
+
+        def param(name, default):
+            return self.declare_parameter(name, default).value
+
+        self.res = param("resolution_m", 0.2)
+        size = param("size_m", 60.0)
+        self.z_min = param("z_min_m", -3.0)
+        z_max = param("z_max_m", 5.0)
+        self.z_bin = param("z_bin_m", 0.1)
+        self.max_range = param("max_range_m", 25.0)
+        self.max_points = param("max_points_per_scan", 20000)
+        self.ground_window = max(1, int(round(param("ground_window_m", 1.0) / self.res)) | 1)
+        self.wide_ground_windows = [
+            max(1, int(round(size_m / self.res)) | 1) for size_m in param("wide_ground_windows_m", [5.0, 11.0])
+        ]
+        self.obstacle_min = param("obstacle_min_height_m", 0.15)
+        self.obstacle_max = param("obstacle_max_height_m", 1.2)
+        self.min_scans = param("min_obstacle_scans", 3)
+        self.scan_ratio = param("obstacle_scan_ratio", 0.3)
+        self.min_voxel_scans = param("min_voxel_scans", 2)
+        self.max_slope = math.radians(param("max_slope_deg", 20.0))
+        self.rough_cost = param("rough_cost", 0.3)
+        self.rough_min = param("rough_min_height_m", 0.10)
+        self.self_box_min = np.array(param("self_box_min", [-0.7, -0.44, -0.09]))
+        self.self_box_max = np.array(param("self_box_max", [0.9, 0.44, 0.75]))
+        rate = param("publish_rate_hz", 1.0)
+
+        self.cells = int(round(size / self.res))
+        self.origin = -size / 2.0
+        self.bins = int(round((z_max - self.z_min) / self.z_bin))
+        self.lowest = np.full((self.cells, self.cells), np.inf, dtype=np.float32)
+        self.voxel_scans = np.zeros((self.cells, self.cells, self.bins), dtype=np.uint16)
+        self.cell_scans = np.zeros((self.cells, self.cells), dtype=np.uint16)
+        self.rng = np.random.default_rng(0)
+        self.pending = None
+
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+        self.map_pub = self.create_publisher(OccupancyGrid, "/mapping/map", MAP_LATCHED)
+        self.trav_pub = self.create_publisher(OccupancyGrid, "/mapping/traversability", MAP_LATCHED)
+        self.points_pub = self.create_publisher(PointCloud2, "/mapping/points", SENSOR_STREAM)
+        self.create_subscription(PointCloud2, "/sensors/lidar/points", self.on_points, SENSOR_STREAM)
+        self.create_timer(0.05, self.process_pending)
+        self.create_timer(1.0 / rate, self.publish)
+
+    def on_points(self, msg):
+        self.pending = msg  # only the newest scan is worth projecting
+        self.process_pending()
+
+    def process_pending(self):
+        # Never block in a callback (see lio_map_bridge): a scan newer than the
+        # latest map -> base_link transform is retried on the next tick.
+        msg = self.pending
+        if msg is None:
+            return
+        try:
+            tf = self.tf_buffer.lookup_transform("map", msg.header.frame_id, Time.from_msg(msg.header.stamp))
+            base_tf = self.tf_buffer.lookup_transform("base_link", msg.header.frame_id, Time.from_msg(msg.header.stamp))
+        except ExtrapolationException:
+            if (self.get_clock().now() - Time.from_msg(msg.header.stamp)).nanoseconds > 1e9:
+                self.pending = None
+            return
+        except LookupException:
+            # `map` exists only after GLIM's first pose (lio_map_bridge); until
+            # then scans are dropped quietly.
+            self.pending = None
+            return
+        except TransformException as error:
+            self.pending = None
+            self.get_logger().warn(f"scan not placed in map: {error}", throttle_duration_sec=5.0)
+            return
+        self.pending = None
+        self.insert(msg, matrix(tf.transform), matrix(base_tf.transform))
+
+    def insert(self, msg, map_from_sensor, base_from_sensor):
+        points = point_cloud2.read_points(msg, field_names=("x", "y", "z"), skip_nans=True)
+        xyz = np.stack([points["x"], points["y"], points["z"]], axis=1).astype(np.float64)
+        xyz = xyz[np.isfinite(xyz).all(axis=1)]
+        if len(xyz) > self.max_points:
+            xyz = xyz[self.rng.choice(len(xyz), self.max_points, replace=False)]
+        in_base = xyz @ base_from_sensor[:3, :3].T + base_from_sensor[:3, 3]
+        own_body = np.all((in_base >= self.self_box_min) & (in_base <= self.self_box_max), axis=1)
+        near = np.hypot(in_base[:, 0], in_base[:, 1]) <= self.max_range
+        xyz = xyz[~own_body & near]
+        in_map = xyz @ map_from_sensor[:3, :3].T + map_from_sensor[:3, 3]
+
+        ix = np.floor((in_map[:, 0] - self.origin) / self.res).astype(int)
+        iy = np.floor((in_map[:, 1] - self.origin) / self.res).astype(int)
+        iz = np.floor((in_map[:, 2] - self.z_min) / self.z_bin).astype(int)
+        keep = (ix >= 0) & (ix < self.cells) & (iy >= 0) & (iy < self.cells) & (iz >= 0) & (iz < self.bins)
+        ix, iy, iz, z = ix[keep], iy[keep], iz[keep], in_map[keep, 2].astype(np.float32)
+        np.minimum.at(self.lowest, (iy, ix), z)
+        # One count per scan for each voxel and each cell it touched.
+        voxels = np.unique((iy * self.cells + ix) * self.bins + iz)
+        cells = np.unique(voxels // self.bins)
+        flat_voxels, flat_cells = self.voxel_scans.reshape(-1), self.cell_scans.reshape(-1)
+        flat_voxels[voxels] = np.minimum(flat_voxels[voxels].astype(np.int32) + 1, 65000)
+        flat_cells[cells] = np.minimum(flat_cells[cells].astype(np.int32) + 1, 65000)
+
+    def band_scans(self, ground, low_m, high_m):
+        """Per cell, the most scans any voxel returned in [low_m, high_m) above the local ground."""
+        bottom = self.z_min + np.arange(self.bins) * self.z_bin
+        height = bottom[None, None, :] - np.nan_to_num(ground, nan=np.inf)[:, :, None]
+        return np.where((height >= low_m) & (height < high_m), self.voxel_scans, 0).max(axis=2)
+
+    def confirmed(self, scans):
+        return (scans >= self.min_scans) & (scans >= self.scan_ratio * self.cell_scans)
+
+    def grids(self):
+        # Unobserved cells hold +inf; inf - inf comparisons simply stay False.
+        with np.errstate(invalid="ignore"):
+            return self._grids()
+
+    def _grids(self):
+        observed = np.isfinite(self.lowest)
+        # Local ground is the lowest return in a small window. Where that is more
+        # than the obstacle band above the lowest return in a wider window, the
+        # small window saw only overhead returns (e.g. under a canopy), so the
+        # wider window's ground is used. The widest window still reaches observed
+        # ground at the edge of the scanned area, where nearby cells lie beyond
+        # the range limit. Real slopes (the ramp) stay local.
+        ground = minimum_filter(self.lowest, size=self.ground_window, mode="nearest")
+        for window in self.wide_ground_windows:
+            wide = minimum_filter(self.lowest, size=window, mode="nearest")
+            ground = np.where(ground - wide > self.obstacle_max, wide, ground)
+        ground = np.where(np.isfinite(ground), ground, np.nan)
+
+        obstacle = self.confirmed(self.band_scans(ground, self.obstacle_min, self.obstacle_max)) & observed
+        rough = self.confirmed(self.band_scans(ground, self.rough_min, self.obstacle_min))
+        # A cell is free only where its own lowest return is ground; cells seen
+        # only from above (under a canopy) stay unknown, never free.
+        ground_seen = observed & (self.lowest - np.nan_to_num(ground, nan=np.inf) < self.obstacle_min) & ~obstacle
+
+        occupancy = np.full(self.lowest.shape, -1, dtype=np.int8)
+        occupancy[ground_seen] = 0
+        occupancy[obstacle] = 100
+
+        # Ground slope over the local ground window (a nan-aware mean of the
+        # ground cells), so cm-scale clods do not read as slope; repeated small
+        # steps below the obstacle band add a fixed roughness cost.
+        weight = uniform_filter(ground_seen.astype(float), size=self.ground_window, mode="nearest")
+        mean = uniform_filter(np.where(ground_seen, self.lowest, 0.0), size=self.ground_window, mode="nearest")
+        smooth = np.where(weight > 0.2, mean / np.maximum(weight, 1e-6), np.nan)
+        gy, gx = np.gradient(smooth, self.res)
+        slope = np.arctan(np.hypot(np.nan_to_num(gx), np.nan_to_num(gy)))
+        cost = np.maximum(slope / self.max_slope, self.rough_cost * rough)
+        traversability = np.full(self.lowest.shape, -1, dtype=np.int8)
+        traversability[ground_seen] = np.clip(np.round(cost[ground_seen] * 99), 0, 99).astype(np.int8)
+        traversability[ground_seen & (cost >= 1.0)] = 100
+        traversability[obstacle] = 100
+        return occupancy, traversability
+
+    def message(self, data):
+        grid = OccupancyGrid()
+        grid.header.stamp = self.get_clock().now().to_msg()
+        grid.header.frame_id = "map"
+        grid.info.resolution = float(self.res)
+        grid.info.width = grid.info.height = self.cells
+        grid.info.origin.position.x = grid.info.origin.position.y = float(self.origin)
+        grid.info.origin.orientation.w = 1.0
+        grid.data = data.ravel().tolist()
+        return grid
+
+    def voxel_cloud(self):
+        iy, ix, iz = np.nonzero(self.voxel_scans >= self.min_voxel_scans)
+        xyz = np.stack(
+            [
+                self.origin + (ix + 0.5) * self.res,
+                self.origin + (iy + 0.5) * self.res,
+                self.z_min + (iz + 0.5) * self.z_bin,
+            ],
+            axis=1,
+        ).astype(np.float32)
+        header = Header(stamp=self.get_clock().now().to_msg(), frame_id="map")
+        return point_cloud2.create_cloud_xyz32(header, xyz)
+
+    def publish(self):
+        if not np.isfinite(self.lowest).any():
+            return
+        occupancy, traversability = self.grids()
+        self.map_pub.publish(self.message(occupancy))
+        self.trav_pub.publish(self.message(traversability))
+        self.points_pub.publish(self.voxel_cloud())
+
+
+def main():
+    rclpy.init()
+    node = MapProjection()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    except RuntimeError:
+        # Humble rclpy can fail to take a message while the SIGINT handler tears
+        # the context down; only that shutdown race is ignored.
+        if rclpy.ok():
+            raise
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

@@ -36,6 +36,13 @@ export function navigate(target: Point): Promise<CommandAccepted> {
   });
 }
 
+// Survey polygon in local_map metres; the backend adds mission_id and policy_version.
+export function survey(boundary: Point[]): Promise<CommandAccepted> {
+  return call("POST", "/api/missions/survey", {
+    boundary: boundary.map((p) => ({ x_m: p.x, y_m: p.y })),
+  });
+}
+
 export function stop(missionId: string): Promise<CommandAccepted> {
   return call("POST", `/api/missions/${encodeURIComponent(missionId)}/stop`, {
     reason: "operator_request",

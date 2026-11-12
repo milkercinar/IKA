@@ -1,5 +1,7 @@
 # Ground Station Contract Usage
 
+Ground'ın kendi HTTP route/view model ve salt okunur geliştirme araçları Zeynep'in yetkisindedir; Oğuzhan'dan rutin onay beklenmez. Yeni dış Gateway/ROS/MQTT wire alanı için etkilenen alan sahipleri ADR + contract test paketi hazırlar. [Karar yetkisi ve 2026-11-07 sorularının yanıtları](../../docs/01_team/DECISION_AUTHORITY.md).
+
 [TURAN Ground ürün gereksinimleri](../../docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md) altı ekranı ve 3B map/video aktarım hedefini tanımlar. Aşağıdaki MQTT listesi **bugün yürürlükteki** contract'tır. Modül durumu, heading ve pause/resume/no-go gibi ek komutlar UI çizimiyle yaratılmaz; ADR, schema/example ve provider parity sonrası eklenir. Backend v0.1/frontend v0.2 ve Fake Rover v0.2 survey provider'ı `develop` üzerindedir (PR #10, `c998a41`); survey backend/UI ve Gazebo geçişi açık. `RoverTransport` seçimi kaynak değiştirir, domain schema'yı değiştirmez.
 
 ## Boundary
@@ -33,6 +35,10 @@ Current provider mode is simulation-primary through Fake Rover/Gazebo Gateway. A
 `compatibility/mqtt_contract.yaml` is the topic/QoS/retain/schema registry. `interfaces/schemas/` is executable truth and `interfaces/examples/` contains valid fixtures.
 
 Pose v1 requires continuous `local_map` state. WGS84 is reserved/disabled until GNSS quality and georeference policy are accepted; UI/backend models keep coordinate systems explicit and separate.
+
+RTK kalite alanı mevcut v1 pose şemasında yoktur. Kanıtlı kaynak gelene kadar `bilinmiyor` göster; `no_fix/float/fixed` eklemek için Rover Core/Gateway ile ADR ve schema/test hazırlarken Ground UI çalışmasını sürdür. Kısmi kapsama için mevcut Fake Rover semantiği `completed` + `partial` + `PARTIAL_UNREACHABLE_SUBAREA`dır; ulaşılamayan alan ayrı gösterilir, güvenli/temiz ilan edilmez.
+
+`ground_station/tools` altında development-only, salt okunur Gazebo köprüsü bulunabilir: ROS'u Linux sim tarafında tüketir, Ground'a mevcut MQTT/API sınırından veri verir; kalıcı provider veya komut yolu değildir. Gateway hazır olduğunda config/adapter değişimi ve parity testiyle çıkar. ROS `/sensors/lidar/scan`'in seyreltilmiş önizlemesini yalnız lokal/dev HTTP/WebSocket üzerinden deneyebilirsin; kalıcı MQTT topic'i ADR'siz açma. Nokta bulutu/video MQTT payload'ı değildir.
 
 Survey polygons are local `map` only. UI keeps colorized 3D/elevation, 2D local/WGS84, traversability, survey evidence, suspected hazards and candidate route as distinct layers. `scanned_no_indication` is never safe/cleared; route classification remains `candidate_hazard_avoiding_route_not_safety_certification`. Point clouds/video are not MQTT payloads. Charge/key/contactor state is displayed only when validated through existing telemetry status, never inferred.
 

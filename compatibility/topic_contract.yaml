@@ -8,6 +8,7 @@ namespace_policy:
   private_namespaces:
     /sim: simulation_only_test_and_gazebo_adapter_channels
     /glim_ros: glim_internals_including_remapped_tf_consumed_only_by_lio_map_bridge
+    /lidar_self_filter: own_body_removed_lidar_cloud_consumed_only_by_pointcloud_to_laserscan
 topics:
   lidar_points: {name: /sensors/lidar/points, type: sensor_msgs/msg/PointCloud2, frame: lidar_link, qos: sensor_stream}
   lidar_scan_2d: {name: /sensors/lidar/scan, type: sensor_msgs/msg/LaserScan, frame: base_link, qos: sensor_stream, producer: pointcloud_to_laserscan_level_projection, purpose: collision_monitor_and_vehicle_lidar_freshness_not_slam}
@@ -20,9 +21,9 @@ topics:
   camera_front_info: {name: /sensors/camera/front/camera_info, type: sensor_msgs/msg/CameraInfo, frame: camera_front_optical_frame, qos: sensor_stream}
   localization_pose: {name: /localization/pose, type: geometry_msgs/msg/PoseWithCovarianceStamped, frame: map, qos: state_reliable, producer: lio_map_bridge}
   localization_odometry: {name: /localization/odometry, type: nav_msgs/msg/Odometry, frame: odom, child_frame: base_link, qos: state_reliable, tf_owner: robot_localization_local_ekf}
-  map_2d: {name: /mapping/map, type: nav_msgs/msg/OccupancyGrid, frame: map, qos: map_latched, availability: core_projection_of_3d_map}
-  map_3d: {name: /mapping/points, type: sensor_msgs/msg/PointCloud2, frame: map, qos: sensor_stream, availability: core_3d_mapping, producer: lio_map_bridge_from_glim}
-  traversability: {name: /mapping/traversability, type: nav_msgs/msg/OccupancyGrid, frame: map, qos: map_latched, purpose: nav2_2_5d_derived_cost_input}
+  map_2d: {name: /mapping/map, type: nav_msgs/msg/OccupancyGrid, frame: map, qos: map_latched, availability: core_projection_of_3d_map, producer: map_projection}
+  map_3d: {name: /mapping/points, type: sensor_msgs/msg/PointCloud2, frame: map, qos: sensor_stream, availability: core_3d_mapping, producer: map_projection_live_voxels}
+  traversability: {name: /mapping/traversability, type: nav_msgs/msg/OccupancyGrid, frame: map, qos: map_latched, purpose: nav2_2_5d_derived_cost_input, producer: map_projection}
   survey_state: {name: /mapping/survey_state, type: rover_interfaces/msg/SurveyGrid, frame: map, qos: map_latched, purpose: evidence_state_not_clearance_certificate}
   hazard_zones: {name: /mapping/hazard_zones, type: rover_interfaces/msg/HazardZoneArray, frame: map, qos: map_latched, purpose: keepout_and_ground_station}
   cmd_vel_nav: {name: /cmd_vel_nav, type: geometry_msgs/msg/Twist, qos: state_reliable, producers: [nav2_controller_server, nav2_behavior_server]}

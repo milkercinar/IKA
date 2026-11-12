@@ -1,16 +1,18 @@
-"""Unit tests for rover_vehicle (watchdog, limits, odometry relay, status); no Gazebo."""
+"""Unit tests for rover_vehicle (watchdog, LiDAR freshness interlock, front obstacle gate, limits, resume ramp, odometry relay, status); no Gazebo."""
 
 import importlib.util
+import math
 from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
 from diagnostic_msgs.msg import DiagnosticStatus
 from geometry_msgs.msg import Twist
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import OccupancyGrid, Odometry
 import pytest
 import rclpy
 from rclpy.duration import Duration
 from rclpy.parameter import Parameter
+from sensor_msgs.msg import LaserScan
 import yaml
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "rover_vehicle_node.py"
@@ -20,19 +22,80 @@ spec.loader.exec_module(vehicle)
 
 MODEL_FILE = Path(get_package_share_directory("rover_description")) / "config" / "vehicle_model.yaml"
 MODEL = yaml.safe_load(MODEL_FILE.read_text())
+DIMENSIONS_FILE = Path(get_package_share_directory("rover_description")) / "config" / "sandbox_dimensions.yaml"
+ZONE = yaml.safe_load(DIMENSIONS_FILE.read_text())["base_envelope"]["front_stop_zone_xy_m"]
+ZONE_FRONT = max(x for x, _ in ZONE)
+ZONE_FOOTPRINT = yaml.safe_load(DIMENSIONS_FILE.read_text())["base_envelope"]["navigation_footprint_xy_m"]
 
 
 @pytest.fixture
 def node():
     rclpy.init()
     instance = vehicle.RoverVehicle(
-        parameter_overrides=[Parameter("vehicle_model_file", value=str(MODEL_FILE))]
+        parameter_overrides=[
+            Parameter("vehicle_model_file", value=str(MODEL_FILE)),
+            Parameter("dimensions_file", value=str(DIMENSIONS_FILE)),
+        ]
     )
     instance.sent = []
     instance.actuator_pub.publish = instance.sent.append
+    set_map(instance)  # observed free ground everywhere unless a test changes it
     yield instance
     instance.destroy_node()
     rclpy.shutdown()
+
+
+def fresh_scan(node, age_s=0.0, wall_x=None, frame="base_link"):
+    """Scan in base_link; wall_x puts a flat wall straight ahead at that distance."""
+    msg = LaserScan()
+    msg.header.frame_id = frame
+    msg.header.stamp = (node.get_clock().now() - Duration(seconds=age_s)).to_msg()
+    if wall_x is not None:
+        msg.angle_min, msg.angle_increment = -0.3, 0.01
+        msg.angle_max = 0.3
+        msg.range_min, msg.range_max = 0.1, 60.0
+        msg.ranges = [wall_x / math.cos(-0.3 + i * 0.01) for i in range(61)]
+    node.on_scan(msg)
+
+
+RES = 0.2
+SIZE = 50  # 10 m x 10 m grid centred on the rover
+
+
+def grid(fill=0):
+    msg = OccupancyGrid()
+    msg.header.frame_id = "map"
+    msg.info.resolution = RES
+    msg.info.width = msg.info.height = SIZE
+    msg.info.origin.position.x = msg.info.origin.position.y = -SIZE * RES / 2
+    msg.info.origin.orientation.w = 1.0
+    msg.data = [fill] * (SIZE * SIZE)
+    return msg
+
+
+def mark(msg, x0, x1, y0, y1, value):
+    """Set cells whose centres lie in the map-frame box."""
+    data = list(msg.data)
+    for iy in range(SIZE):
+        for ix in range(SIZE):
+            cx, cy = -SIZE * RES / 2 + (ix + 0.5) * RES, -SIZE * RES / 2 + (iy + 0.5) * RES
+            if x0 <= cx <= x1 and y0 <= cy <= y1:
+                data[iy * SIZE + ix] = value
+    msg.data = data
+    return msg
+
+
+def set_map(node, msg=None, pose=(0.0, 0.0, 0.0), age_s=0.0):
+    node.on_grid(msg or grid())
+    node.grid_time = node.get_clock().now() - Duration(seconds=age_s)
+    node.map_pose = (lambda: pose) if pose is not None else (lambda: None)
+    node.map_check = (None, None)
+
+
+def drive_until_steady(node, ticks=200):
+    for _ in range(ticks):
+        node.drive()
+    return node.sent[-1]
 
 
 def twist(linear=0.0, angular=0.0):
@@ -44,6 +107,7 @@ def twist(linear=0.0, angular=0.0):
 def test_model_is_simulation_only():
     assert MODEL["status"] == "simulation_only"
     assert MODEL["watchdog"]["command_timeout_s"] > 0
+    assert MODEL["interlocks"]["scan_timeout_s"] > 0
 
 
 def test_no_command_yet_outputs_zero(node):
@@ -54,11 +118,76 @@ def test_no_command_yet_outputs_zero(node):
 
 def test_fresh_command_is_clamped_to_limits(node):
     node.on_cmd(twist(linear=5.0, angular=-5.0))
-    node.drive()
-    out = node.sent[-1]
+    fresh_scan(node)
+    out = drive_until_steady(node)
     assert out.linear.x == pytest.approx(MODEL["limits"]["max_linear_mps"])
     assert out.angular.z == pytest.approx(-MODEL["limits"]["max_angular_rps"])
     assert not node.stopped_by_watchdog
+    assert not node.stopped_by_scan
+
+
+def test_no_scan_yet_blocks_fresh_command(node):
+    node.on_cmd(twist(linear=0.5))
+    node.drive()
+    assert node.sent[-1] == Twist()
+    assert node.stopped_by_scan and not node.stopped_by_watchdog
+
+
+def test_stale_scan_blocks_fresh_command(node):
+    node.on_cmd(twist(linear=0.5, angular=0.2))
+    fresh_scan(node)
+    drive_until_steady(node)
+    assert node.sent[-1].linear.x == pytest.approx(0.5)
+    # The LiDAR stops: the newest scan ages past the timeout while /cmd_vel stays fresh.
+    fresh_scan(node, age_s=MODEL["interlocks"]["scan_timeout_s"] + 0.05)
+    node.drive()
+    assert node.sent[-1] == Twist()
+    assert node.stopped_by_scan and not node.stopped_by_watchdog
+
+
+def test_old_stamped_scan_counts_as_stale(node):
+    # Humble fail-open demo: a scan that keeps arriving but carries an old stamp.
+    node.on_cmd(twist(linear=0.2))
+    fresh_scan(node, age_s=10.0)
+    node.drive()
+    assert node.sent[-1] == Twist()
+    assert node.stopped_by_scan
+
+
+def test_resume_ramps_up_and_stop_is_immediate(node):
+    period = 1.0 / MODEL["watchdog"]["output_rate_hz"]
+    step = MODEL["limits"]["max_linear_accel_mps2"] * period
+    node.on_cmd(twist(linear=0.8))
+    fresh_scan(node)
+    node.drive()
+    assert node.sent[-1].linear.x == pytest.approx(step)  # no jump to 0.8 after a stop
+    for _ in range(5):
+        node.drive()
+    assert node.sent[-1].linear.x == pytest.approx(6 * step)
+    node.on_cmd(twist(linear=0.1))
+    node.drive()
+    assert node.sent[-1].linear.x == pytest.approx(0.1)  # slowing down is immediate
+    fresh_scan(node, age_s=1.0)
+    node.drive()
+    assert node.sent[-1] == Twist()  # interlock stop is immediate
+
+
+def test_repeated_scan_and_command_stops_keep_running(node):
+    # Every stop transition is logged; alternating causes must not break the node
+    # (rclpy rejects one log call site changing severity).
+    timeout = MODEL["watchdog"]["command_timeout_s"]
+    for _ in range(2):
+        node.on_cmd(twist(linear=0.3))
+        fresh_scan(node)
+        node.drive()
+        fresh_scan(node, age_s=1.0)
+        node.drive()
+        assert node.stopped_by_scan and node.sent[-1] == Twist()
+        fresh_scan(node)
+        node.drive()
+        node.last_cmd_time = node.get_clock().now() - Duration(seconds=timeout + 0.1)
+        node.drive()
+        assert node.stopped_by_watchdog and node.sent[-1] == Twist()
 
 
 def test_stale_command_is_zeroed(node):
@@ -93,6 +222,145 @@ def test_status_reports_missing_odometry_then_watchdog(node):
     node.drive()
     node.publish_status()
     assert statuses[-1].status[0].level == DiagnosticStatus.WARN
+    assert "lidar/scan" in statuses[-1].status[0].message
+    values = {kv.key: kv.value for kv in statuses[-1].status[0].values}
+    assert values["lidar_interlock_stopped"] == "True" and values["scan_age_s"] == "none"
+    node.on_cmd(twist(linear=0.2))
+    fresh_scan(node)
+    node.drive()
+    node.publish_status()
+    assert statuses[-1].status[0].level == DiagnosticStatus.OK
+
+
+def test_front_obstacle_blocks_forward_but_allows_reverse_and_turning(node):
+    fresh_scan(node, wall_x=ZONE_FRONT - 0.05)
+    assert node.front_blocked
+    node.on_cmd(twist(linear=0.5))
+    assert drive_until_steady(node).linear.x == 0.0
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == pytest.approx(-0.2)
+    node.on_cmd(twist(angular=0.5))
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+    node.on_cmd(twist(linear=0.3, angular=0.4))  # forward arc: the turn stays, forward is cut
+    out = drive_until_steady(node)
+    assert (out.linear.x, out.angular.z) == (0.0, pytest.approx(0.4))
+
+
+def test_obstacle_beyond_zone_or_cleared_allows_forward(node):
+    fresh_scan(node, wall_x=ZONE_FRONT + 0.2)
+    assert not node.front_blocked
+    node.on_cmd(twist(linear=0.3))
+    assert drive_until_steady(node).linear.x == pytest.approx(0.3)
+    fresh_scan(node, wall_x=ZONE_FRONT - 0.05)
+    node.drive()
+    assert node.sent[-1].linear.x == 0.0  # immediate, not ramped
+    fresh_scan(node, wall_x=ZONE_FRONT + 0.2)
+    assert drive_until_steady(node).linear.x == pytest.approx(0.3)
+
+
+def test_scan_in_wrong_frame_blocks_forward(node):
+    fresh_scan(node, frame="lidar_link")
+    assert node.front_blocked
+    node.on_cmd(twist(linear=0.3))
+    assert drive_until_steady(node).linear.x == 0.0
+
+
+def test_status_reports_front_obstacle(node):
+    node.status_pub.publish = lambda msg: setattr(node, "status_msg", msg)
+    node.odometry_seen = True
+    fresh_scan(node, wall_x=ZONE_FRONT - 0.05)
+    node.on_cmd(twist(linear=0.3))
+    node.drive()
+    node.publish_status()
+    status = node.status_msg.status[0]
+    values = {kv.key: kv.value for kv in status.values}
+    assert status.message == "obstacle in front stop zone: forward motion zeroed"
+    assert values["front_obstacle_blocked"] == "True"
+    assert int(values["front_zone_points"]) >= MODEL["interlocks"]["front_stop_min_points"]
+
+
+def test_mapped_obstacle_behind_blocks_reverse_only(node):
+    fresh_scan(node)
+    set_map(node, mark(grid(), -1.2, -0.8, -0.3, 0.3, 100))  # 0.15-0.55 m behind the hull
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    assert node.reverse_blocked and "obstacle behind" in node.map_reason
+    node.on_cmd(twist(linear=0.3))
+    assert drive_until_steady(node).linear.x == pytest.approx(0.3)
+    node.on_cmd(twist(angular=0.5))  # the obstacle is outside the turning sweep
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+
+
+def test_obstacle_far_behind_allows_reverse(node):
+    fresh_scan(node)
+    set_map(node, mark(grid(), -2.6, -2.2, -0.3, 0.3, 100))  # beyond the checked distance
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == pytest.approx(-0.2)
+
+
+def test_unobserved_ground_blocks_reverse_but_not_turning(node):
+    fresh_scan(node)
+    set_map(node, mark(grid(), -5.0, -0.66, -5.0, 5.0, -1))  # never seen behind the hull
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    assert "unobserved" in node.map_reason
+    node.on_cmd(twist(angular=0.5))
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+
+
+def test_obstacle_in_turning_sweep_blocks_that_turn(node):
+    fresh_scan(node)
+    # Beside the front-left corner: a left (positive) turn swings the rear-left
+    # corner away but the front-right corner... both corners sweep; put the
+    # obstacle where a left turn's rear corner goes: behind-left of the hull.
+    set_map(node, mark(grid(), -0.8, -0.5, 0.45, 0.65, 100))
+    node.on_cmd(twist(angular=-0.5))  # right turn: rear-left corner moves to +y
+    assert drive_until_steady(node).angular.z == 0.0
+    assert node.turn_blocked
+    node.on_cmd(twist(angular=0.5))  # left turn moves that corner away from the obstacle
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+
+
+def test_no_map_or_pose_blocks_reverse_only(node):
+    fresh_scan(node)
+    set_map(node, pose=None)
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    node.on_cmd(twist(angular=0.5))
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+    set_map(node, age_s=10.0)  # stale grid
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    assert "no fresh" in node.map_reason
+
+
+def test_map_pose_is_used(node):
+    fresh_scan(node)
+    # Rover at (2, 1) facing +y: "behind" is -y in the map.
+    set_map(node, mark(grid(), 1.7, 2.3, -0.2, 0.2, 100), pose=(2.0, 1.0, math.pi / 2))
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    set_map(node, mark(grid(), 1.7, 2.3, 1.8, 2.2, 100), pose=(2.0, 1.0, math.pi / 2))  # ahead, not behind
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == pytest.approx(-0.2)
+
+
+def test_swept_points_exclude_current_footprint():
+    poly = vehicle.np.asarray(ZONE_FOOTPRINT, dtype=float)
+    samples = vehicle.footprint_samples(poly)
+    back = vehicle.swept_points(poly, samples, linear_m=-0.3)
+    assert len(back) and back[:, 0].min() == pytest.approx(min(x for x, _ in ZONE_FOOTPRINT) - 0.3, abs=0.06)
+    assert back[:, 0].max() < min(x for x, _ in ZONE_FOOTPRINT) + 0.06
+    assert len(vehicle.swept_points(poly, samples)) == 0
+
+
+def test_missing_dimensions_file_is_rejected():
+    rclpy.init()
+    try:
+        with pytest.raises(RuntimeError, match="dimensions_file"):
+            vehicle.RoverVehicle(parameter_overrides=[Parameter("vehicle_model_file", value=str(MODEL_FILE))])
+    finally:
+        rclpy.shutdown()
 
 
 def test_unimplemented_physical_adapter_is_rejected():

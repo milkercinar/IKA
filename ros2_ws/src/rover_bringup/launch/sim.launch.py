@@ -5,8 +5,11 @@ R2: world + single rover entity + /clock + static TF on sim time.
 R3: simulated LiDAR/IMU/GNSS/front camera via the bridge and the synthetic
 ground detector. R4: rover_vehicle (watchdog + Gazebo track adapter) consuming
 the final /cmd_vel. R5: sim IMU covariance adapter and the local EKF, the sole
-odom -> base_link publisher (/localization/odometry). rviz:=true opens the
-manual-check view (rviz/sim.rviz, fixed frame odom).
+odom -> base_link publisher (/localization/odometry). R6: GLIM 3D map and the
+2D/2.5D products. R8: navigation:=true adds the canonical safe Nav2 chain
+(safe_navigation.launch.py with config/nav2_simulation.yaml); then
+collision_monitor is the only /cmd_vel publisher and operator teleop goes to
+/cmd_vel_teleop. rviz:=true opens the manual-check view (rviz/sim.rviz).
 """
 
 import os
@@ -78,6 +81,11 @@ def generate_launch_description():
                 default_value=os.path.join(sim_share, "config", "synthetic_ground_targets.yaml"),
                 description="Test-only inert target scenario for the synthetic detector.",
             ),
+            DeclareLaunchArgument(
+                "navigation",
+                default_value="false",
+                description="R8: start the safe Nav2 chain (Nav2 -> twist_mux -> smoother -> Collision Monitor -> /cmd_vel).",
+            ),
             DeclareLaunchArgument("x", default_value="0.0"),
             DeclareLaunchArgument("y", default_value="0.0"),
             DeclareLaunchArgument("yaw", default_value="0.0"),
@@ -109,6 +117,9 @@ def generate_launch_description():
                         "adapter": "gazebo",
                         "vehicle_model_file": os.path.join(
                             description_share, "config", "vehicle_model.yaml"
+                        ),
+                        "dimensions_file": os.path.join(
+                            description_share, "config", "sandbox_dimensions.yaml"
                         ),
                     }
                 ],
@@ -147,6 +158,24 @@ def generate_launch_description():
                     os.path.join(navigation_share, "launch", "scan_projection.launch.py")
                 ),
                 launch_arguments={"use_sim_time": "true"}.items(),
+            ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(navigation_share, "launch", "safe_navigation.launch.py")
+                ),
+                launch_arguments={
+                    "use_sim_time": "true",
+                    "params_file": os.path.join(navigation_share, "config", "nav2_simulation.yaml"),
+                }.items(),
+                condition=IfCondition(LaunchConfiguration("navigation")),
+            ),
+            # R13: SurveyArea orchestrator on top of the Nav2 chain.
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(get_package_share_directory("rover_survey"), "launch", "survey.launch.py")
+                ),
+                launch_arguments={"use_sim_time": "true"}.items(),
+                condition=IfCondition(LaunchConfiguration("navigation")),
             ),
             Node(
                 package="rviz2",

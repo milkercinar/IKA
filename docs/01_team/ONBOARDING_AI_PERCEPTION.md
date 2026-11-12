@@ -1,5 +1,7 @@
 # Mustafa İlker Çınar + Baran Azabağaoğlu — AI/Perception Onboarding
 
+**Yetki:** İlker ve Baran kendi AI görevlerini, deney/model/araç seçimini ve CI-yeşil `develop` teslimini Oğuzhan onayını beklemeden yürütebilir. Paylaşılan ROS/Gateway alanı için ilgili sahiplerle ADR ve contract testleri hazırlanır; [karar yetkisi](DECISION_AUTHORITY.md) geçerlidir.
+
 Shared role: dataset, detection/segmentation, fine-tuning, future Jetson deployment and stable perception output. Each task names İlker or Baran as the actual owner. The 2026-10-14 temporary role map was superseded on 2026-10-16; Muhammed Ali is not a project member.
 
 ## TURAN ürün hedefi ve AI handoff'u (2026-11-04)

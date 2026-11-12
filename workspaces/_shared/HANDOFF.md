@@ -1,5 +1,31 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-11 — Gateway komut dilimi + ön engel kapısı -> Zeynep (Ground Station)
+
+- Durum: OPEN
+- Koordinatör: Oğuzhan Elmas (`GATEWAY-COMMANDS-035`, ADR "Gateway Komut Dilimi" ve "R8 ek")
+- Teslim edilen: Canlı simülasyonda (`sim.launch.py navigation:=true`, Gateway `home_xy:=0,0`) UI'nın "Hedefe git / Durdur / Eve dön" komutları Nav2'yi sürer; `mission/status` döner: `accepted → running` (ilerleme %) `→ completed | cancelled | failed`. MQTT 1.1.0 / payload 1.0.0 değişmedi; UI'da kod değişikliği gerekmedi (Oğuzhan'ın bilgisayarında `gs-backend` API ile denendi, reddedilen 0).
+- Zeynep'in bilmesi gereken yeni değerler: görev sırasında `operating_state: autonomous`; `fault_codes`'a `OBSTACLE_AHEAD` (araç önünde engel: ileri kapalı, geri/dönüş serbest), `REVERSE_BLOCKED` (haritada arkada engel ya da gözlenmemiş zemin: geri kapalı), `TURN_BLOCKED` (dönüş süpürmesinde haritalı engel); hepsi `health: warning`. `mission/status.error_code`: `PREEMPTED_BY_NEW_MISSION`, `NAV2_UNAVAILABLE` (bag tekrar oynatmada beklenir), `NAV2_REJECTED`, `NAV2_ABORTED`, `HOME_NOT_CONFIGURED`, `WGS84_NOT_SUPPORTED`, `SURVEY_NOT_AVAILABLE` (tarama sunucusu yok, ör. bag oynatma), `SURVEY_REJECTED` (poligon reddi), `SURVEY_POLICY_MISMATCH`, `SURVEY_FAILED`, `INVALID_COMMAND`, `ROVER_ID_MISMATCH`. 2026-11-11 R13 dilim 1: canlı simde "Alan tarama" çalışır; `mission/survey_status` faz `surveying` → `completed`/`partial` ve alanlar, `navigation/survey_route` aday rota (Gateway gönderiyor, Oğuzhan'ın bilgisayarında `gs-backend` ile denendi, reddedilen 0). UI bu kodları gösterirken "güvenli/temiz" dili kullanmaz.
+- İstenen: hata kodlarını görev kartında okunur göstermek (isteğe bağlı Türkçe etiket); bag oynatırken "Hedefe git"in `NAV2_UNAVAILABLE` alacağını sunumda bilmek.
+- Kabul: Zeynep UI'da `autonomous`, `OBSTACLE_AHEAD` ve görev hata kodlarını gördüğünü/eşlediğini bildirir.
+
+## 2026-11-07 — R6 harita denetimi -> İlker (bilgi) ve ekip
+
+- Durum: OPEN (bilgilendirme)
+- Koordinatör: Oğuzhan Elmas (`R6-MAP-AUDIT-031`)
+- `/mapping/points` artık `map_projection`'ın canlı voksel haritası (~1 Hz, `map`, zemin dahil); ROS 1.4.0 içinde, topic/tip/frame/QoS aynı. GLIM'in düzeltilmiş global haritası özel `/glim_ros/map`.
+- İnert hedef işaretleri artık gerçekten (3, 1.5), (-4, -3), (9, 6), (2, -9)'da; önceden hepsi orijindeydi (yalnız görsel; dedektör doğru konumları kullanıyordu).
+- İlker: `rover_perception/scripts/detection_node.py` aynı Humble `rclpy` kapanış yarışına açık (`except KeyboardInterrupt` var, SIGINT sonrası `take_message` `RuntimeError`'ı yakalanmıyor). Rover Core düğümlerindeki çözüm: `except RuntimeError: if rclpy.ok(): raise` (ADR "R6 Harita Denetimi"). Uygulama senin kararın.
+
+
+## 2026-11-07 — R6 tamamlandı; sim LiDAR/kamera montajı değişti -> İlker, Ahmet/Sümeyye
+
+- Durum: OPEN (bilgilendirme)
+- Koordinatör: Oğuzhan Elmas (`R6-MAP-PROJECTION-030`)
+- `/mapping/map` ve `/mapping/traversability` artık `map_projection` tarafından yayınlanıyor (ROS 1.4.0 içinde; topic/tip/frame/QoS değişmedi).
+- Sim montaj varsayımı (`config/simulation/sandbox_dimensions.yaml` `sandbox_v0.5`): `lidar_link` x 0.68 (gövde ön kenarının önü; LiDAR kendi gövdesini görüyordu), `camera_front_link` (0.64, 0, 0.54) aynı mastın üstü. İlker: R15 renklendirme fixture'ı değerleri buradan okumalı, kopyalamamalı. Ahmet/Sümeyye: öne yatık Airy'de sensör düzleminin önünde gövde/kamera kalmamalı; kesin konum CAD ile belirlenecek.
+
+
 ## 2026-11-04 — ROS contract 1.4.0 (R6 GLIM haritalama) -> ekip
 
 - Durum: OPEN (bilgilendirme)
@@ -96,7 +122,7 @@
 
 ### 2026-10-02 - Humble/Fortress Target Container Smoke Test
 
-- Status: OPEN
+- Status: CLOSED (2026-11-07, `R6-MAP-PROJECTION-030`): canonical rover spawn, single `/clock`, `map -> odom -> base_link` with one owner per edge, canonical sensor/scan topics, sim time and no aliases are automated in `rover_bringup/test/test_sim_{smoke,sensors,drive,localization,mapping}.py` inside the Humble/Fortress image (`docs/11_testing/SIMULATION_SMOKE_TEST.md`). Command authority stays a separate open handoff below.
 - Kaynak alan: Architecture Freeze / development environment
 - Hedef alan: Rover Core; Oğuzhan
 - Koordinatör: Oğuzhan veya açıkça atanacak entegrasyon koordinatörü
@@ -107,19 +133,6 @@
 - Doğrulama: Target image/package/headless server evidence recorded on 2026-10-07; no rover launch exists yet
 - Kabul ölçütü: Canonical model spawn/clock/TF/sensor topics pass inside Humble container and result is logged under Rover Core and Shared worklogs; command authority is a separate handoff below
 - Sonraki adım: Rover Core opens a feature task for minimum kinematic digital twin; this handoff closes only after launch-level acceptance
-
-### 2026-10-07 - Nav2 Command Authority Acceptance
-
-- Status: OPEN
-- Kaynak alan: ROS contract 1.1 / command safety chain
-- Hedef alan: Rover Core; Oğuzhan
-- Koordinatör: Oğuzhan Elmas
-- Interface/sürüm: Command chain inherited unchanged by current ROS contract 1.3.0; MQTT registry 1.1.0 / payload schema 1.0.0
-- Teslim edilen çıktı: Canonical custom Humble launch, simulation-only control config and runtime publisher checker
-- İstenen eylem: Run the canonical navigation stack with valid map/TF/scan prerequisites; exercise normal and recovery behavior plus authorized teleop
-- Doğrulama: Package build, required launch-argument resolution and live ROS publisher graph passed in target Humble image; forbidden namespace was rejected and every expected publisher was global. Reproducible diagnostic confirmed stale scan is ignored and nonzero command passes in Humble. Normal navigation/recovery/teleop and downstream fail-safe stopping have not run because canonical rover/map/TF/scan and vehicle gate are not implemented
-- Kabul ölçütü: `check_velocity_authority.py --full-chain` passes with every publisher in namespace `/`; `/cmd_vel` has exactly one publisher (`collision_monitor`); spin/backup cannot bypass the chain; downstream vehicle gate stops stale command/LiDAR cases
-- Sonraki adım: Complete minimum digital twin and `rover_vehicle` freshness-gate prerequisites, then execute `CONTROL_CHAIN_ACCEPTANCE.md`
 
 ### 2026-10-07 - Hardware Requirements/BOM -> Mechanical CAD
 
@@ -135,6 +148,30 @@
 - Sonraki adım: Continue simulation while opening explicitly owned as-is/electrical/CAD tasks; Nisa reviews power/safety interfaces before freeze or energization.
 
 ## Kapanan Teslimler
+
+### 2026-10-07 - Nav2 Command Authority Acceptance
+
+- Status: CLOSED (2026-11-11, simülasyon)
+- Kaynak alan: ROS contract 1.1 / command safety chain
+- Hedef alan: Rover Core; Oğuzhan
+- Koordinatör: Oğuzhan Elmas
+- Interface/sürüm: Command chain inherited unchanged by current ROS contract 1.3.0; MQTT registry 1.1.0 / payload schema 1.0.0
+- Teslim edilen çıktı: Canonical custom Humble launch, simulation-only control config and runtime publisher checker
+- İstenen eylem: Run the canonical navigation stack with valid map/TF/scan prerequisites; exercise normal and recovery behavior plus authorized teleop
+- Doğrulama: Package build, required launch-argument resolution and live ROS publisher graph passed in target Humble image; forbidden namespace was rejected and every expected publisher was global. Reproducible diagnostic confirmed stale scan is ignored and nonzero command passes in Humble. Normal navigation/recovery/teleop and downstream fail-safe stopping have not run because canonical rover/map/TF/scan and vehicle gate are not implemented
+- Kabul ölçütü: `check_velocity_authority.py --full-chain` passes with every publisher in namespace `/`; `/cmd_vel` has exactly one publisher (`collision_monitor`); spin/backup cannot bypass the chain; downstream vehicle gate stops stale command/LiDAR cases
+- Ara durum (2026-11-07, ekip for Oğuzhan, MVP R7): Digital twin + map/TF/scan prerequisites are done (R1-R6). Downstream vehicle gate implemented in simulation (ADR 2026-11-07 R7): `rover_bringup/test/test_freshness_interlock.py` runs the real Humble Collision Monitor with an old-stamped scan; Collision Monitor passed 0.2 m/s while `rover_vehicle` actuator stayed 0; scan loss stopped in 0.19 s (sim timeout 0.3 s), command loss in 0.45 s (0.5 s); live Gazebo scan-projection kill stopped the rover in 0.22 s. CONTROL_CHAIN_ACCEPTANCE item 8 has simulation evidence; items 5-6 (normal navigation, spin/backup, teleop) remain for R8. Also new: `lidar_self_filter` removes the rover's own body + front-module box from the cloud before the scan (the dome-forward LiDAR saw the detector marker as a permanent obstacle ~0.7 m ahead); R8 Collision Monitor footprint must cover that box. Note for Ahmet/Sümeyye (Mechanical): the real front module will be in the LiDAR view too; the filter box comes from `sandbox_dimensions.yaml` and must follow the accepted module CAD/as-built.
+- Kapanış (2026-11-11, ekip for Oğuzhan, MVP R8, ADR "R8 Nav2 Proje Parametreleri"): project params `rover_navigation/config/nav2_simulation.yaml`; `sim.launch.py navigation:=true`. `rover_bringup/test/test_sim_navigation.py` (EXP_NAV_001), two runs: exact publishers on every stage, `/cmd_vel` only `collision_monitor`; NavigateToPose around `obstacle_box_large` SUCCEEDED, ≥ 1.18 m from the box; spin 1.57-1.59 rad and backup 0.29-0.30 m through `/cmd_vel_nav`; teleop on `/cmd_vel_teleop` overrides Nav2 at the mux, `/cmd_vel` ≤ 0.80 rad/s (smoother), Nav2 resumes; zero direct `/cmd_vel` publisher samples. Item 8 by `test_freshness_interlock` in the same suite (124 tests, 0 failures). Found and fixed: Collision Monitor zone lay inside the scan self-filter box and could never trigger; now just outside it (`sandbox_v0.6`). Known Humble limit: a point inside the stop zone blocks every motion incl. backup/teleop. Physical acceptance stays open under the physical motion gate.
+
+### 2026-11-08 — Gateway telemetri dilimi -> Zeynep (Ground Station)
+
+- Durum: CLOSED (2026-11-11)
+- Koordinatör: Oğuzhan Elmas (`GATEWAY-TELEMETRY-033`, ADR "Gateway Telemetri Dilimi")
+- Teslim edilen: `rover_gateway` `telemetry_gateway` simülasyonun (canlı veya `ros2 bag play`) konum/durum/batarya bilgisini aynı MQTT sözleşmesiyle (1.1.0 / 1.0.0) yayınlar. Backend/UI'da kod değişikliği gerekmedi; `gs-backend` v0.1 ve frontend bu bilgisayarda Gateway'den beslenerek denendi (reddedilen mesaj 0).
+- Zeynep'ten istenen: 13 Kasım sunumu için Ubuntu bilgisayarında `docs/07_ground_station/SIM_TELEMETRY_DEMO.md` bölüm C ile kayıtlı sürüşü oynatıp UI'da göstermek; backend `ROVER_ID` ile Gateway `ROVER_ID` aynı olmalı. Yeni durum değerleri: `runtime_mode: gazebo`; `operating_state` `idle`/`manual`/`stopped`/`fault`; `fault_codes` `LIDAR_STALE`, `VEHICLE_ERROR`, `VEHICLE_STATUS_STALE`, `LOCALIZATION_STALE`, `LOW_BATTERY`. UI bunları gösterirken "güvenli/temiz" dili kullanmaz; `stopped` bir güvenlik duruşudur.
+- Sınır: Gateway komut dinlemez; UI'dan navigate/stop gönderilirse cevap gelmez (R8/R9). Harita MQTT'de yok, RViz'de gösterilir.
+- Kabul: Zeynep'in makinesinde bag tekrar oynatmasıyla UI'da iz, durum ve batarya görünür.
+- Kapanış kanıtı (2026-11-11): Zeynep kendi Ubuntu makinesinde `ika-dev-ros` imajı + `rover_gateway` ile `demo_drive_20261108` kaydını oynattı; UI'da (`ika-dev-zeynep`, `GAZEBO`, sözleşme 1.1.0) iz, konum (x -3.99, y -2.97), yön, hız, batarya %100, `manual`, `sağlık: ok`, reddedilen 0 görüldü (WhatsApp ekran görüntüleri, Oğuzhan iletti). GS tarafında ek değişiklik gerekmedi. Ayrıca Zeynep'in `feature/gs-bag-csv` (PR #26) bag → CSV/Excel çeviricisi ve Kayıtlar paneli bu handoff'un parçası değildir; ayrı GS işi (`GS-BAG-CSV-001`).
 
 ### 2026-10-09 - GitHub Branch Protection
 

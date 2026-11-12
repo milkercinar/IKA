@@ -4,6 +4,229 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-11 — R13-SURVEY-SLICE1-037 — R13 dilim 1: SurveyArea ile alan taraması ve kanıt ızgarası
+
+- Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 1 teslim)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "ne yapmamız gerekiyorsa devam edelim" ile planın sıradaki MVP'sine (R13) geçişi onayladı.
+- İstek ve kapsam: R13'ün ilk dilimi: UI'dan alan taramanın Gazebo'da çalışması, kanıt durumu ve alan metrikleri.
+- Başlangıç durumu: `develop` `00caab6`; ROS tarafında SurveyArea yoktu, Gateway `SURVEY_NOT_AVAILABLE` dönüyordu.
+- Ayrıntılı yapılanlar: `rover_survey` paketi ve `survey_manager`; politika `survey-policy-v0.1` (sim yer tutucusu); Gateway köprüsü; sim launch'a dahil; Gazebo testi. Eylem adı `survey_area` sözleşmedeki tipten Nav2 kuralıyla türetildi (sözleşme sürümü değişmedi). Testlerle bulunan ve düzeltilen: (1) Nav2 etkin değilken hedef reddi "erişilemez alan" sayılıyordu → `NAV2_UNAVAILABLE`/`NAV2_REJECTED`; (2) dedektör okumaları "şu an" damgalı, EKF TF'si geride → 721/722 örnek "poz yok" → kuyruk + kendi anındaki poz; (3) şeritler bir kenarda bant bırakıyordu → eşit dağıtım; (4) sahte Nav2/Survey test sunucularında kapanış yarışları.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_survey/` (yeni: `rover_survey/{coverage,survey_node}.py`, `config/survey_simulation.yaml`, `launch/survey.launch.py`, `test/test_coverage.py`, `setup.py`, `setup.cfg`, `package.xml`, `README.md`, `resource/`); `ros2_ws/src/rover_gateway/{rover_gateway/commands.py,rover_gateway/telemetry_node.py,test/test_commands.py,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_survey.py,CMakeLists.txt,package.xml}`; `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `experiments/EXP_SURVEY_001.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R13 Dilim 1". ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+- Doğrulama: Tam suit 183 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_survey` 24 birim testi; `rover_gateway` 30 (3 koşu, temiz). `test_sim_survey` iki koşu: 4 × 3 m alan `completed` (`ALL_REACHABLE_CELLS_VISITED`), 12.00/12.00 m² geçerli, bozulmuş/bilinmeyen/erişilemeyen 0, 749 geçerli örnek; geçersiz poligonlar reddedildi. Canlı GUI + `gs-backend` API: aynı alan `partial` (%2.7 kalıntı), `autonomous`, rota revizyon 1, backend reddi 0.
+- Çalıştırılmayanlar: Ground Station UI'da gözle tarama (API ile denendi); bozulmuş dedektör / erişilemez ada senaryoları; hedef içeren poligon (R14'ten önce keep-out yok); fiziksel test.
+- Git teslimi: `feature/r13-survey-slice1` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep handoff'una tarama kodları eklendi. PR #26 birleştirmesi Oğuzhan'da.
+- Açık riskler ve TBD: Şerit uçlarında yerinde dönüş taranmamış zemini süpürebilir (kabul 3 açık); belirtide keep-out yok (R14) — hedef içeren alanı taramak araçla hedefin üstünden geçmek demek; swath/eşik/yükseklik değerleri yer tutucu; detektör yüksekliği okumada yok, pozdan türetiliyor.
+- Sonraki adım: R13 dilim 2.
+
+## 2026-11-11 — R8-MAP-GATE-036 — Geri gitme ve dönüş hatırlanan 3B haritaya göre (R8 harita kapısı)
+
+- Kayıt durumu: COMPLETED (Current MVP R13 değişmedi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; gereksinimi tanımladı: LiDAR anlık önü görür, ama geri gitme/dönüşte araç daha önce haritaladığı bulutta kendi konumunu ve gideceği alanı kontrol etmeli.
+- İstek ve kapsam: Kör arka alan için harita tabanlı geri/dönüş denetimi; Nav2 ve teleop dahil.
+- Başlangıç durumu: `develop` `86c3911`. Global planlayıcı haritayı kullanıyordu; lokal maliyet haritası ve son kapı (`rover_vehicle`) arkayı bilmiyordu.
+- Ayrıntılı yapılanlar: `rover_vehicle` harita kapısı; lokal maliyet haritasına traversability; Gateway uyarıları. Doğrulama sırasında bulunanlar: (1) süpürülen alan hesabında araç kenarı noktaları "yeni alan" sayılıyordu (birim testi yakaladı, düzeltildi); (2) navigasyon testinin gerçek-hedef eşiği varış toleransı ile çerçeve kaymasını topluyordu (0.50 m'de sınırdaydı) → ayrıldı, eşik revizyonu deney kaydında açık; (3) Humble `collision_monitor` testler bittikten sonra SIGINT temizliğinde −11 ile çöktü (upstream) → yalnız o düğüm/kod kabul; (4) GUI sim açıkken yük ortalaması 38/16 çekirdek, test süresini uzattı (değişiklikten değil, ölçüldü).
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py,package.xml}`; `config/simulation/vehicle_model.yaml`; `ros2_ws/src/rover_navigation/{config/nav2_simulation.yaml,README.md}`; `ros2_ws/src/rover_bringup/test/{test_freshness_interlock.py,test_sim_navigation.py}`; `ros2_ws/src/rover_gateway/{rover_gateway/telemetry.py,test/test_telemetry.py,README.md}`; `interfaces/tests/validate_ros_contract.py`; `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`; `docs/11_testing/{CONTROL_CHAIN_ACCEPTANCE,SIM_MANUAL_CHECKLIST}.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `experiments/EXP_NAV_001.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: ADR "R8 Harita Kapısı". ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; `vehicle_model.yaml` `interlocks.map_gate`.
+- Doğrulama: Tam suit 150 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_vehicle` 24 birim testi (harita kapısı +7). `test_freshness_interlock` `test_3`: arkada haritalı engel → aktüatör 0 (Collision Monitor −0.20 geçirir), engel kalkınca serbest. `test_sim_navigation` (revize ölçüm) iki koşu: harita hatası 0.26 m, harita-gerçek 0.01/0.00 m, backup 0.30 m. `rover_gateway` 27 test. Canlı GUI: açılışta geri kapalı (gözlenmemiş), kutuya doğru geri 0.27 m kala durdu (haritalı engel arkada), dönüş/ileri serbest; işlemci %29.3 → %33.2.
+- Çalıştırılmayanlar: Oğuzhan'ın GUI'de elle kontrol listesi 25'i gözle doğrulaması; hareketli/sonradan gelen arka engel (haritada olmayan) senaryosu; fiziksel test (kapı kapalı).
+- Git teslimi: `feature/r8-map-gate` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep handoff'una `REVERSE_BLOCKED`/`TURN_BLOCKED` eklendi. PR #26 birleştirmesi Oğuzhan'da.
+- Açık riskler ve TBD: Haritada olmayan arka engel görülmez (arka sensör ayrı ADR); kapının doğruluğu harita doğruluğuna bağlı; açılışta ilk geri gitme kapalı (önce dönüp bakmalı); değerler sim yer tutucusu.
+- Sonraki adım: Sunum provası; R13.
+
+## 2026-11-11 — GATEWAY-COMMANDS-035 — Collision Monitor kilitlenmesi düzeltmesi (R8 ek) ve Gateway komut dilimi
+
+- Kayıt durumu: COMPLETED (Current MVP R13 değişmedi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; GUI simi ve Ground Station'ı denedi, UI komutlarının cevapsız kaldığını ve aracın kutunun önünde kilitlendiğini bildirdi; "sırayla yapman gerekenleri yap, önceki gateway köprüsünü de yap, burada düzeltmen gerekenleri de düzelt".
+- İstek ve kapsam: Kilitlenmeyi kalıcı düzeltmek; UI'dan navigate/stop/return_home'u Nav2'ye bağlamak.
+- Başlangıç durumu: `develop` `23b9076` (R8). Collision Monitor `stop` bölgesi; Gateway yalnız telemetri.
+- Ayrıntılı yapılanlar: Sim kurtarma (doğrudan `/cmd_vel` 4 s −0.2 m/s; yalnız sim, zinciri bilerek atlar). İzole ölçüm: Humble 1.1.20 `stop` geri/dönüşü de kilitler, `approach` hiç tetiklenmez, `slowdown` oranlar. Sert durdurma `rover_vehicle` yöne duyarlı ön kapısına taşındı (bölge ayak izinin dönüş çemberi dışında; yanlış frame ileriyi keser), Collision Monitor yavaşlatma 0.5; CI stop bölgesini yasaklar. Gateway komut dilimi: Fake Rover kuralları (retained yok, şema, rover_id, dedupe), NavigateToPose, cancel-all ile stop, yalnız ayarlı ev, survey R13'e kadar reddedilir, `mission/status` + `autonomous`, `OBSTACLE_AHEAD`. Komut testlerindeki ara sıra kapanış takılması (sahte sunucu önalımda hedefi bırakmıyordu) bulunup düzeltildi. İlk GUI açılışında rover ekleme zaman aşımı görüldü (yeniden başlatınca düzeldi), belgeye yazıldı.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py}`; `config/simulation/{vehicle_model,sandbox_dimensions}.yaml`; `ros2_ws/src/rover_navigation/{config/safe_control_simulation.yaml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,rviz/sim.rviz,test/test_freshness_interlock.py}`; `ros2_ws/src/rover_description/test/test_description.py`; `ros2_ws/src/rover_gateway/{rover_gateway/commands.py,rover_gateway/telemetry_node.py,rover_gateway/telemetry.py,launch/telemetry.launch.py,test/test_commands.py,test/test_telemetry.py,setup.py,package.xml,README.md}`; `interfaces/tests/validate_ros_contract.py`; `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`; `docs/11_testing/{CONTROL_CHAIN_ACCEPTANCE,SIM_MANUAL_CHECKLIST}.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `experiments/EXP_NAV_001.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R8 ek: Yöne Duyarlı Ön Engel Kapısı" ve "Gateway Komut Dilimi (R9'dan öne çekildi)". ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; `sandbox_v0.6`'da `collision_monitor_stop_polygon_xy_m` → `front_stop_zone_xy_m` + `collision_monitor_slowdown_polygon_xy_m`; `vehicle_model.yaml` `front_stop_min_points`.
+- Doğrulama: Tam suit 142 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `test_sim_navigation` koşu 3: SUCCEEDED, hata 0.26 m, kutuya en az 1.12 m, spin 1.59 rad, backup 0.30 m, teleop önceliği ≤ 0.80 rad/s. `test_freshness_interlock` `test_2`: duvar önde Collision Monitor 0.10 m/s (yavaşlatma), aktüatör 0, geri −0.10 m/s. `rover_gateway` 26 test, 10 ardışık koşu kararlı. İzole Collision Monitor ölçümü: stop kilitler, approach tetiklenmez, slowdown oranlar. Canlı GUI sim: kutuya teleop → 0.17 m'de durdu, geri 0.26 m ve dönüş çalıştı; Ground Station API → (10, 3.5) `completed` 41 s, durdur 1 s'de `cancelled`, eve dönüş `completed`, survey `failed SURVEY_NOT_AVAILABLE`, `autonomous`, backend reddi 0.
+- Çalıştırılmayanlar: Zeynep'in makinesinde komut denemesi; GUI'de elle kontrol listesi 23-24'ün Oğuzhan tarafından gözle doğrulanması; fiziksel test (kapı kapalı).
+- Git teslimi: `feature/gateway-commands-front-gate` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: `_shared/HANDOFF.md` "Gateway komut dilimi + ön engel kapısı -> Zeynep" OPEN. PR #26 birleştirmesi Oğuzhan'da.
+- Açık riskler ve TBD: LiDAR arkası kör (geri gitmede arka engel görülmez); GUI ilk açılışta rover ekleme zaman aşımı olabilir (yeniden başlat); kapı değerleri sim yer tutucusu.
+- Sonraki adım: Sunum provası (canlı sim + UI'dan hedef); R13.
+
+## 2026-11-11 — R8-NAV2-CHAIN-034 — MVP R8 Nav2 + teleop komut zinciri kabulü (simülasyon)
+
+- Kayıt durumu: COMPLETED (R8 DONE; Current MVP R13)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "tamam devam edelim" ile PR #26 onayı + R8'i başlattı. PR #26'ya onay yazmak izin sisteminde engellendi (dış sisteme yazma); birleştirme Oğuzhan'da.
+- İstek ve kapsam: `CONTROL_CHAIN_ACCEPTANCE.md`'nin kalan maddeleri (normal navigasyon, spin/backup, teleop) proje Nav2 parametreleriyle.
+- Başlangıç durumu: `develop` `b704fdb`; güvenli Nav2 launch'ı ve yayıncı denetleyicisi vardı, proje Nav2 parametre dosyası yoktu; handoff "Nav2 Command Authority Acceptance" OPEN.
+- Ayrıntılı yapılanlar: PR #26 yerelde denendi (backend 31 passed / 1 skipped, frontend 24 passed, build temiz). Nav2 parametreleri, sim launch seçeneği, `/navigation/status` aktarıcısı, RViz. Bulgu 1: R7 öz-filtresi gövde + ön modül kutusundaki noktaları siliyor, Collision Monitor bölgesi bu kutunun içindeydi → hiç tetiklenemezdi; bölge kutunun dışına alındı, ayak izi ön modülü kapsıyor (`sandbox_v0.6`). Bulgu 2: ilk elle denemede hedefin yakınındaki kaya bölgeye girdi; Humble bölgesi yönden bağımsız olduğu için dönüş/backup/teleop da durdu, araç kilitlendi → bölge ince son çare bandı (önde 0.15 m), mesafeyi Nav2 maliyet haritası sağlar; test hedefi engellerden ≥ 1.8 m. Doğrulayıcıya Nav2 ayak izi/tarama/traversability/odometri/assisted_teleop/sim launch denetimleri; açılış testi.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_navigation/{config/nav2_simulation.yaml,config/safe_control_simulation.yaml,scripts/navigation_status_relay.py,launch/safe_navigation.launch.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,rviz/sim.rviz,test/test_sim_navigation.py,CMakeLists.txt,package.xml}`; `ros2_ws/src/rover_description/test/test_description.py`; `config/simulation/sandbox_dimensions.yaml`; `interfaces/tests/validate_ros_contract.py`; `docs/11_testing/{CONTROL_CHAIN_ACCEPTANCE,SIM_MANUAL_CHECKLIST}.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `experiments/EXP_NAV_001.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R8 Nav2 Proje Parametreleri, Collision Monitor Bölgesi ve `/navigation/status`". ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; `sandbox_dimensions.yaml` anahtarı `collision_monitor_polygon_xy_m` → `collision_monitor_stop_polygon_xy_m`, yeni `navigation_footprint_xy_m`.
+- Doğrulama: `test_sim_navigation` iki koşu (yalnız + tam suit): yayıncılar tam; (10, 3.5) hedefi SUCCEEDED, kutuya en az 1.18 m (eşik 0.873), hata 0.37/0.38 m (eşik 0.5); spin 1.59/1.57 rad, backup 0.29/0.30 m; teleop 123/124 örnek mux'ta öncelikli, `/cmd_vel` ≤ 0.80 rad/s, bırakınca Nav2 devam; direkt `/cmd_vel` yayıncısı 0. Tam suit 124 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `check_velocity_authority.py --full-chain` canlı simde 4 PASS. Doğrulayıcı ayak izi ve `inf_is_valid` sapmalarını yakaladı (negatif deneme).
+- Çalıştırılmayanlar: GUI/RViz ile elle kontrol listesi 20-23 (headless yapıldı); dar geçit, dinamik engel, çoklu hedef; fiziksel test (kapı kapalı).
+- Git teslimi: `feature/autonomy-r8-nav2` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: "Nav2 Command Authority Acceptance" CLOSED. Ahmet/Sümeyye: ön modül ayak izi (x 0.85, yarı genişlik 0.20) sim yer tutucusu, CAD ile güncellenmeli. Zeynep: UI'dan navigate komutu hâlâ cevapsız (Gateway komut köprüsü R9).
+- Açık riskler ve TBD: Humble Collision Monitor bölgesinde nokta varken araç kendi kendine kurtulamaz (fiziksel işletmede kurtarma prosedürü gerekir); LiDAR arkası kör; değerler sim yer tutucusu; PR #26 birleştirmesi bekliyor.
+- Sonraki adım: MVP R13 bounded coverage + survey state.
+
+## 2026-11-11 — GATEWAY-TELEMETRY-033 kapanış — Zeynep provası ve PR #26 okuması
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; Zeynep'in WhatsApp ekran görüntülerini iletti.
+- İstek ve kapsam: Zeynep'in son durumunu değerlendirmek; Gateway handoff'unu kapatmak.
+- Başlangıç durumu: `develop` `4330338`; handoff "Gateway telemetri dilimi -> Zeynep" OPEN. Zeynep'in `feature/gs-bag-csv` (PR #26, CI yeşil) açık.
+- Ayrıntılı yapılanlar: Ekran görüntüleri kabul ölçütüyle karşılaştırıldı (Zeynep'in Ubuntu makinesinde bag tekrar oynatması → UI'da iz, durum, batarya). PR #26 diff'i okundu: backend `GET /api/bags`, `GET /api/bags/{bag}/files/{dosya}` yalnız `~/ika_bags` (`GS_BAGS_DIR`) altındaki `metadata.yaml` ve hazır CSV/XLSX'i sunar; MQTT sözleşmesine dokunmaz; bag repoya girmez. Haritadaki "1 kare = 1 m" yazısı doğru (1 m ince ızgara, 5 m kalın ızgara). Handoff Kapanan Teslimler'e taşındı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/_shared/HANDOFF.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; `people/oguzhan_elmas/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: Yok. CSV/Kayıtlar paneli Zeynep'in GS işi; Gateway yolunun yerine geçmez.
+- Doğrulama: Ekran görüntüsü: `ika-dev-zeynep`, `GAZEBO`, sözleşme 1.1.0, x -3.99 y -2.97, `manual`, sağlık ok, reddedilen 0. PR #26 CI `validate` yeşil. Bu bilgisayarda kod çalıştırılmadı.
+- Çalıştırılmayanlar: PR #26'nın yerel testleri; Zeynep'in makinesinde doğrudan gözlem.
+- Git teslimi: `feature/gateway-handoff-close` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: "Gateway telemetri dilimi -> Zeynep" CLOSED. PR #26 incelemesi Oğuzhan'da (yorum yazılmadı).
+- Açık riskler ve TBD: Sunumda UI'daki Hedefe git/Durdur/Eve dön düğmeleri kayıt oynatılırken cevap almaz (Gateway komut dinlemez); kayıt otomatik sürücüyle alındı, "kayıtlı simülasyon sürüşü" denmeli. Yerel saat geride (sistem 2026-11-09 gösteriyor; GitHub zaman damgaları 2026-11-11).
+- Sonraki adım: MVP R8.
+
+## 2026-11-08 — GATEWAY-TELEMETRY-033 ek — Gösterim kaydı alındı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "sen sür ve kayıt al".
+- İstek ve kapsam: Zeynep'e gönderilecek sunum kaydını almak.
+- Başlangıç durumu: `develop` `f8b9178`; yalnız headless 26 s deneme kaydı vardı (sunuma uygun değil).
+- Ayrıntılı yapılanlar: GUI sim (GPU, ~0.85× gerçek zaman) + Gateway + yerel broker (yalnız localhost ve Docker köprüsü); `/localization/pose` ile noktadan noktaya giden geçici sürücü betiği (scratchpad, repoya girmedi): (3, 1.5) hedefi → (3, -2.5) → (-1.5, -3) → (-4, -3) hedefi → başlangıç → yerinde tam tur; `record_demo_bag.sh` ile kayıt; zip; ROS taban imajında ayrı `ROVER_ID` ile tekrar oynatma doğrulaması. Belgedeki boyut tahmini düzeltildi.
+- Değiştirilen/oluşturulan dosyalar: `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`; `ros2_ws/src/rover_bringup/scripts/record_demo_bag.sh` (yorum); `people/oguzhan_elmas/AI_WORKLOG.md`. Repo dışı: `~/ika_bags/demo_drive_20261108/` ve `.zip`.
+- Kararlar ve contract etkisi: Yok.
+- Doğrulama: tüm ara noktalara ulaşıldı; sürüşte LiDAR kilidi duruşu 0; varışta harita pozu gerçek pozdan ~3 mm; kayıt 101 s / 79 MB / zip 18.5 MB; canlı MQTT durumu `idle → manual → idle`; tekrar oynatmada 60 s içinde 120 konum, rota aralığı x -4..3.1, y -3..1.5 m.
+- Çalıştırılmayanlar: Zeynep'in makinesinde oynatma; RViz'de kayıttan harita gösterimi.
+- Git teslimi: `feature/gateway-telemetry-slice` üzerinde belge düzeltmesi; CI sonrası `develop`.
+- Handoff ve bağımlılıklar: Zip Oğuzhan tarafından Zeynep'e iletilecek; `_shared/HANDOFF.md` "Gateway telemetri dilimi -> Zeynep" geçerli.
+- Açık riskler ve TBD: Rota otomatik sürücüyle alındı (operatör teleop'u değil); sunumda "kayıtlı simülasyon sürüşü" denmeli.
+- Sonraki adım: Zeynep provası; ardından MVP R8.
+
+
+## 2026-11-08 — GATEWAY-TELEMETRY-033 — Gateway telemetri dilimi ve simülasyon kayıt/tekrar oynatma gösterimi
+
+- Kayıt durumu: COMPLETED (Current MVP R8 değişmedi; R9'un telemetri dilimi öne çekildi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; Emir Çetin Memiş'in sunum isteğini iletti (rosbag kaydı → UI'da gösterim), seçenekleri tartıştı (canlı iki bilgisayar, 433 MHz telemetri radyosu, bag), "tamam başla" ile bag + Gateway yolunu onayladı.
+- İstek ve kapsam: 13 Kasım sunumu için simülasyon verisini Zeynep'in UI'ında göstermek; bag dosyasının Zeynep'in Ubuntu makinesinde oynatılabilmesi.
+- Başlangıç durumu: `develop` `524ddbb`; `rover_gateway` boş iskelet; UI yalnız Fake Rover'dan MQTT ile besleniyordu.
+- Ayrıntılı yapılanlar: Analiz: UI ROS/bag okumaz, her iki yol da ROS→MQTT Gateway ister; seri 433 MHz radyo IP/MQTT mimarisine uymaz (önerilmedi). `rover_gateway`: sözleşme yükleyici (kurulu `mqtt_contract.yaml` + şemalar, jsonschema 3.2 uyumu), saf dönüşüm fonksiyonları, düğüm (2 Hz konum, değişimde durum, 10 s batarya; tazelik duvar saati; paho 1.x/2.x uyumu). Canlı denemede araç durumu bayatlık titremesi bulundu (headless sim 0.33× gerçek zaman) → girdi başına eşik (konum 3 s, araç 5 s). `-0.0` temizlendi; aynı `ROVER_ID` ile iki Gateway'in birbirini düşürmesi gözlendi → log ipucu. Kayıt betiği (ham LiDAR hariç), Zeynep için kullanım belgesi, ADR, handoff.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_gateway/{rover_gateway/contract.py,rover_gateway/telemetry.py,rover_gateway/telemetry_node.py,launch/telemetry.launch.py,test/test_telemetry.py,setup.py,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{scripts/record_demo_bag.sh,CMakeLists.txt,package.xml}`; `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "Gateway Telemetri Dilimi (R9'dan öne çekildi) ve Simülasyon Kayıt/Tekrar Oynatma Gösterimi". MQTT 1.1.0 / payload 1.0.0 / ROS 1.4.0 değişmedi; `operating_state` eşlemesi ve hata kodu dizeleri Gateway tanımlı (Zeynep'e handoff).
+- Doğrulama: `rover_gateway` 14 birim testi; tam build + smoke/freshness 25 test, 0 hata; canlı headless sim → mosquitto 2.0.18 → Gateway → `gs-backend` v0.1 → frontend: konum/durum/batarya alındı, backend reddi 0; sürüşte `idle → manual → idle`, LiDAR kesilince `stopped/LIDAR_STALE`; 26 s kayıt 5.4 MB; `Dockerfile.ros` tabanlı imajda (yerel saat sorunu yüzünden apt tarih kontrolü kapalı doğrulama kopyası) yalnız `rover_gateway` derlenip bag tekrar oynatıldı, reddi 0; kayıt betiği ve üzerine yazma koruması; altı repo validatörü (node_modules hariç kopyada).
+- Çalıştırılmayanlar: GUI/GPU simülasyonla gösterim kaydı (Oğuzhan alacak); Zeynep'in makinesinde tekrar oynatma; iki bilgisayarlı ağ; tam sim test paketi (sim kodu değişmedi; smoke/freshness koşuldu); `docker/Dockerfile.ros`'un bu makinede değiştirilmeden derlenmesi (yerel saat Ubuntu arşiv tarihlerinin gerisinde, apt reddediyor).
+- Git teslimi: `feature/gateway-telemetry-slice`; commit, CI ve `origin/develop` teslimi bu oturumda.
+- Handoff ve bağımlılıklar: `_shared/HANDOFF.md` "Gateway telemetri dilimi -> Zeynep".
+- Açık riskler ve TBD: Broker kimlik doğrulaması/TLS yok (gösterim yalnız kapalı ağda); harita MQTT'de yok (RViz); komut köprüsü yok; headless kayıtlar yavaş oynar; bu makinenin saati.
+- Sonraki adım: Gösterim kaydı ve Zeynep provası; ardından MVP R8.
+
+
+## 2026-11-07 — R7-FRESHNESS-INTERLOCK-032 — `rover_vehicle` komut/LiDAR tazelik kilidi; tarama öz-filtresi ve Gazebo kapanış sızıntısı düzeltmesi
+
+- Kayıt durumu: COMPLETED (MVP R7 DONE; Current MVP R8)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "tamam devam edelim ozaman" ile R7'yi başlattı.
+- İstek ve kapsam: Humble Collision Monitor'ün bayat LiDAR'da fail-open açığını `rover_vehicle` içinde kapatmak (MVP R7 dört kabul kriteri).
+- Başlangıç durumu: `develop` `a47c507` (R6 DONE, denetlendi); `rover_vehicle` yalnız komut bekçisine sahipti.
+- Ayrıntılı yapılanlar: Tarama tazeliği başlık damgasından ölçülüyor (eski damgalı Humble senaryosunu da yakalar); bayat komut veya taramada aktüatör anında sıfır; devam `max_*_accel` ile rampalı; `/vehicle/status` LiDAR kilidi önceliği ve anahtarları; duruş geçişlerinde log. `test_freshness_interlock.py` gerçek Collision Monitor'le dört fazı (fail-open kanıtı, rampalı devam, tarama kaybı, komut kaybı) eşikli doğruluyor. Tam suit önce mapping öz-dönüş testini düşürdü: `develop`'ta da tekrarlandı; LiDAR ön dedektör işaretinin üst yüzünü tarama bandı sınırında görüyordu (R8'de Collision Monitor'ü kalıcı durdururdu) → gövde + ön modül kutusunu atan `lidar_self_filter` (önce Python, sonra ayrı C++; ikisi de yük altında bulut kaybedip kilidi düşürdü → `pointcloud_to_laserscan` ile aynı konteynerde süreç içi bileşen, 0 kayıp). Sonra lokalizasyon testi kısa yol ve mapping zaman aşımı: süreç örneklemesi 5 yetim Gazebo sunucusu gösterdi (upstream launch `shell=True`; `develop`'ta job control'lü SIGINT ile yeniden üretildi) → `world.launch.py` Gazebo'yu kabuksuz başlatır, smoke testine partition bazlı sızıntı testi (eski launch'la düştüğü doğrulandı). Duruş logundaki rclpy severity hatası (kendi hatam, launch testinde yakalandı) düzeltildi ve birim testi eklendi.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py,README.md}`; `config/simulation/vehicle_model.yaml`; `ros2_ws/src/rover_navigation/{src/lidar_self_filter.cpp,launch/scan_projection.launch.py,launch/lio_mapping.launch.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_simulation/{launch/world.launch.py,README.md}`; `ros2_ws/src/rover_bringup/{test/test_freshness_interlock.py,test/test_sim_mapping.py,test/test_sim_smoke.py,test/test_sim_sensors.py,CMakeLists.txt,package.xml}`; `compatibility/{topic_contract,versions,hardware_interfaces}.yaml`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `PROJECT_STATUS.md`; `docs/05_autonomy/{vehicle_control,slam_mapping}.md`; `docs/10_interfaces_protocols/{ROVER_COMMUNICATION_INTERFACE_V1,ROS2_INTERFACE_CONTRACT}.md`; `docs/11_testing/{CONTROL_CHAIN_ACCEPTANCE,SIM_MANUAL_CHECKLIST}.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG,experiments/EXP_SLAM_001}.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R7 `rover_vehicle` Komut/LiDAR Tazelik Kilidi, Tarama Öz-Filtresi ve Gazebo Kapanışı (simülasyon)". ROS 1.4.0 (yalnız özel `/lidar_self_filter` ad alanı, `/glim_ros` gibi), MQTT 1.1.0, payload 1.0.0 değişmedi. Sim `scan_timeout_s` 0.3 s; fiziksel değerler TBD.
+- Doğrulama: tam colcon suit 103 test, 0 hata, 2 atlanan (İlker'in Git dışı model gerektiren testleri); `rover_vehicle` birim 13/13; R7 launch testi tarama kaybı 0.19-0.26 s, komut kaybı 0.45-0.46 s; mapping 0/1472 kilit duruşu, harita pozu 0.008 m, kesinlik 1.000, duyarlılık 0.893; EXP_SLAM_002 0.006 m; canlı Gazebo (GUI) 0.22 s durma / 0.58 s devam, headless 0.50 / 1.28 s; altı repo validatörü.
+- Çalıştırılmayanlar: Fiziksel tezgah/aktüatör testi (donanım kapısı kapalı); Nav2 hız profiliyle rampa etkileşimi (R8); GUI kipinde yeni Gazebo kapanışı yalnız `ign` kaynak kodundan (INT/TERM çocuklara iletiliyor) doğrulandı, GUI'de elle denenmedi.
+- Git teslimi: `feature/autonomy-r7-freshness-interlock`; commit, CI ve `origin/develop` teslimi bu oturumda.
+- Handoff ve bağımlılıklar: `_shared/HANDOFF.md` komut zinciri kaydına R7 ara durumu; Ahmet/Sümeyye'ye not: gerçek ön modül LiDAR görüşünde olacak, filtre kutusu CAD/as-built'e bağlı. R8: Collision Monitor ayak izi filtre kutusunu kapsamalı.
+- Açık riskler ve TBD: Filtre kutusu içindeki gerçek nesneler (ön tamponun 0.25 m önüne kadar) taramada görünmez; DDS üzerinden 2.7 MB best-effort bulutlar yük altında kaybolabilir (Jetson'da ölçülmeli); tarama zincirinin her kesintisi aracı durdurur (bilinçli fail-closed); fiziksel zaman aşımı değerleri TBD.
+- Sonraki adım: MVP R8 Nav2 + teleop komut zinciri kabulü (`EXP_NAV_001`).
+
+
+## 2026-11-07 — R6-MAP-AUDIT-031 — R6 haritalarının ölçümlü denetimi ve sağlamlaştırılması
+
+- Kayıt durumu: COMPLETED (R6 DONE kalır; Current MVP R7)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; RViz görüntüsüyle "lidar bulutu anlık gösteriyordu ama gördüğü şeyleri haritalamıyordu, sonra bir anda daha önce gördüğü yerler geliyordu ... bana pek sağlam gelmedi, adam akıllı kontrol edelim" dedi.
+- İstek ve kapsam: R6 harita ürünlerini kanıtla denetlemek, kusurları düzeltmek.
+- Başlangıç durumu: `develop` `0787aa2` (R6 DONE); GUI açık.
+- Ayrıntılı yapılanlar: Ölçüm araçlarıyla (sürüş + kayıt): ürün zamanlaması, `map -> odom` adımları, tarama-TF zaman ofseti taraması, roll/pitch hatası, mesafeye göre kesinlik ve duyarlılık, yanlış nokta avı (geçici; hücreler sonra temiz). Bulgular ve düzeltmeler: (1) 3B harita canlı değildi → `map_projection` canlı voksel `/mapping/points` (köprü artık yayınlamaz; GLIM global haritası özel); (2) nokta sayan birikim tek kötü anı kalıcı yapıyordu → tarama sayısı + gözlem oranı kanıtı; (3) menzil kenarında taç altı zemin → 20 m menzil ve 5/11 m zemin geri dönüşleri; (4) inert işaretler orijindeydi (`create` SDF pozunu eziyordu) → `-x/-y/-z`; (5) Humble rclpy SIGINT kapanış yarışı (`take_message` RuntimeError, exit 1; `map_projection` ve `sim_imu_adapter`'da yakalandı) → Rover Core düğümlerinde yalnız `rclpy.ok()` false iken yutma; (6) `map` yokken uyarı ve `inf` uyarıları temizlendi. Test: canlılık, 15 m kesinlik, 10 m duyarlılık eşikleri.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_navigation/{scripts/map_projection.py,scripts/lio_map_bridge.py,config/map_projection.yaml,README.md}`; `ros2_ws/src/rover_simulation/{launch/world.launch.py,scripts/sim_imu_adapter.py,scripts/synthetic_ground_detector.py}`; `ros2_ws/src/rover_vehicle/scripts/rover_vehicle_node.py`; `ros2_ws/src/rover_bringup/{scripts/localization_error_monitor.py,test/test_sim_mapping.py}`; `compatibility/{topic_contract,versions}.yaml`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `docs/10_interfaces_protocols/{ROVER_COMMUNICATION_INTERFACE_V1,ROS2_INTERFACE_CONTRACT}.md`; `docs/11_testing/SIM_MANUAL_CHECKLIST.md`; `workspaces/rover_core/{ACTIVE_TASK,WORKLOG,experiments/EXP_SLAM_001}.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R6 Harita Denetimi: Canlı 3B Harita, Tarama-Sayısı Kanıtı ve 20 m Menzil". ROS 1.4.0 içinde `/mapping/points` üreticisi `map_projection` (topic/tip/frame/QoS aynı); MQTT 1.1.0 / payload 1.0.0 değişmedi.
+- Doğrulama: düzeltme öncesi/sonrası GUI ölçümleri (EXP_SLAM_001 denetim tablosu); stres sürüşü kesinlik 0.976, mesafeye göre 1.000/0.996/0.959/0.907, 0-10 m duyarlılık 0.89; kapanış avı 6/6 temiz (öncesi 2-4 koşuda bir); tam suit iki koşu 94 test 0 hata 2 atlanan, son koşuda RuntimeError 0; altı repo validatörü.
+- Çalıştırılmayanlar: Nav2 tüketimi (R8); harita kaydı (R13); gerçek arazi; Jetson yükü; İlker'in `detection_node`'undaki aynı kapanış yarışı (onun alanı, handoff'a yazıldı).
+- Git teslimi: `feature/autonomy-r6-map-audit`; commit, CI ve `origin/develop` teslimi bu oturumda.
+- Handoff ve bağımlılıklar: `_shared/HANDOFF.md`: canlı 3B harita, düzeltilmiş işaretler, İlker'e kapanış yarışı notu.
+- Açık riskler ve TBD: Voksel ve 2D haritalar döngü kapatma düzeltmelerini geçmişe uygulamaz; 15-20 m duyarlılık ~0.7; sim rampası 2D'de karışık; eşikler sim yer tutucusu; Python projeksiyonun Jetson yükü.
+- Sonraki adım: MVP R7 `rover_vehicle` tazelik kilidi.
+
+
+## 2026-11-07 — R6-MAP-PROJECTION-030 — R6 son dilim: 2D/2.5D harita projeksiyonu, LiDAR öz-dönüş düzeltmesi, R6 tamamlandı
+
+- Kayıt durumu: COMPLETED (MVP R6 DONE; Current MVP R7)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "tamam devam edelim" ile R6'nın kalan işini başlattı; çalışma sırasında RViz ekran görüntüsüyle "hatalı gibi buna bir bak ve düzelt" dedi.
+- İstek ve kapsam: R6'yı bitirmek (Nav2 için 2D harita ve 2.5D geçilebilirlik, kabul) ve görüntüdeki hatayı bulup düzeltmek.
+- Başlangıç durumu: `origin/develop` `9fbbecb` (iki günde AI I3-I9, Baran anomali veri seti, Zeynep survey UI ve 2026-11-07 yetki devri ADR'si birleşmişti; R6 dosyalarıyla çakışma yok); R6 IN_PROGRESS, `/mapping/map` ve `/mapping/traversability` yok.
+- Ayrıntılı yapılanlar: `map_projection` düğümü (GLIM haritası zemin bandı içermediği için ham bulut + GLIM-düzeltmeli TF; gövde kutusu launch'ta `sandbox_dimensions.yaml`'dan; iki ölçekli zemin ile taç altı hatası giderildi; zeminin görülmediği hücre "boş" değil bilinmiyor; eğim 1 m yumuşatılmış zeminden; pürüz eşiği 0.10 m; hiçbir callback beklemez). Görüntüdeki dikey levha: LiDAR öz-dönüşü (ölçümle kanıtlandı) → montaj varsayımı gövde ön kenarının önüne, kamera mast üstüne (ikinci düzeltme kamera görüntüsündeki siyah bandı giderdi). Test: ızgara sözleşmesi, test-only dünya geometrisine göre eşikli doğruluk, taramada öz-dönüş regresyonu. Contract 1.4.0 içinde üretici adı (`map_projection`); ADR; `EXP_SLAM_001` tamamlandı; smoke handoff CLOSED; MVP planı R6 DONE / R7 NEXT; harita kaydetme R13'e taşındı.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_navigation/{scripts/map_projection.py,config/map_projection.yaml,launch/lio_mapping.launch.py,CMakeLists.txt,package.xml,README.md}`; `ros2_ws/src/rover_bringup/{test/test_sim_mapping.py,rviz/sim.rviz,package.xml}`; `config/simulation/sandbox_dimensions.yaml`; `compatibility/{topic_contract,versions}.yaml`; `interfaces/tests/validate_ros_contract.py`; `DECISIONS.md`; `PROJECT_STATUS.md`; `docs/10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md`; `docs/11_testing/{SIMULATION_SMOKE_TEST,SIM_MANUAL_CHECKLIST}.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG,experiments/EXP_SLAM_001}.md`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: ADR "R6 2D/2.5D Harita Projeksiyonu ve LiDAR-Kamera Montaj Düzeltmesi". ROS 1.4.0 (yalnız üretici adı tamamlandı; topic/tip/frame/QoS aynı), MQTT 1.1.0, payload 1.0.0 değişmedi. Montaj ve araç kabiliyeti eşikleri sim varsayımı; Mekanik CAD ve ölçüm bekler.
+- Doğrulama: tam colcon suit 94 test, 0 hata, 2 atlanan (`rover_perception` tespit testi, Git dışı model/veri); `EXP_SLAM_001` harita pozu 0.011 m / 0.0013 rad, doluluk kesinliği 0.954 ve 0.956, kutu 16/12 hücre, başlangıç boş ve düşük maliyet 1.000; GUI öz-dönüş ölçümü öncesi/sonrası; kamera görüntüsü; altı repo validatörü.
+- Çalıştırılmayanlar: Nav2'nin bu haritaları tüketmesi (R8); harita kaydetme/yükleme (R13); açık alan ve batıdan rampa senaryosu; Jetson yükü; fiziksel montaj.
+- Git teslimi: `feature/autonomy-r6-map-projection`; commit, CI ve `origin/develop` teslimi bu oturumda; integrated commit Git geçmişinde.
+- Handoff ve bağımlılıklar: Ahmet/Sümeyye için not: dome-forward Airy'de sensör düzleminin önünde gövde/kamera kalmamalı (ADR). İlker için: ön kamera konumu (0.64, 0, 0.54) değişti; R15 kalibrasyon fixture'ı bunu sandbox'tan okumalı.
+- Açık riskler ve TBD: Eşikler ve montaj sim varsayımı; `map_projection` döngü kapatma düzeltmelerini geçmiş hücrelere uygulamaz; Python projeksiyonun Jetson yükü; rampa doğudan dolu görünür (yüksek ucu gerçek basamak); smoke kapanışında daha önce görülen aralıklı Gazebo köprüsü çökmesi bu koşularda tekrarlamadı.
+- Sonraki adım: MVP R7 `rover_vehicle` `/cmd_vel` ve `/sensors/lidar/scan` tazelik kilidi.
+
+
+## 2026-11-07 — SHARED-AUTHORITY-030 kapanış — CI ve develop teslimi
+
+- Kayıt durumu: COMPLETED; önceki aynı ID'li PARTIAL kayıt entegrasyon öncesi anı gösterir.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: captain/koordinatör.
+- İstek ve kapsam: Günlük Oğuzhan onayı kapısını kaldırıp Zeynep'in teknik engellerini rol yetkisine bağlamak.
+- Başlangıç durumu: `origin/develop` `4721810`; iki ROS Python betiği `100644`, Ground kararları kaptan teyidi bekliyordu.
+- Ayrıntılı yapılanlar: Yetki devri ve Zeynep soruları merkezi karar/rol belgelerine işlendi; iki script'in Git mode'u `100755` oldu. Zeynep'in köprü kodu değiştirilmedi.
+- Değiştirilen/oluşturulan dosyalar: `docs/01_team/DECISION_AUTHORITY.md`, root/rol/Git/Ground/shared belge ve kayıtları, iki ROS Python script'in Git modu.
+- Kararlar ve contract etkisi: Rol sahipleri rutin işler/yeşil CI sonrası `develop` için Oğuzhan onayı beklemez; dış contract ilgili owner ADR/test ile değişir. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi.
+- Doğrulama: 6 repo validatorı, iki Python `py_compile`, Git mode ve diff check; GitHub `validate` run `42385448569` yeşil; GitHub API `main` 0 approval, `develop` review rule yok ve `validate` gerekli.
+- Çalıştırılmayanlar: canlı Gazebo/GPU ve Ground köprüsü; fiziksel rover. `nvidia-smi` oturumda sürücüye erişemedi.
+- Git teslimi: `feature/shared-delegated-ownership` commit `1855c01`; PR #24 merge commit `e1c4ab8` `origin/develop` üzerinde. Bu kapanış kaydı ayrıca develop'a teslim edilir.
+- Handoff ve bağımlılıklar: Zeynep kendi sim köprüsü dalını CI/PR ile teslim eder; kalıcı LiDAR/RTK wire alanı için Gateway sahibiyle ADR yapar. Ekip `origin/develop`ı çeker.
+- Açık riskler ve TBD: GPU host sürücüsü ve gerçek GNSS/schema kanıtı; fiziksel güvenlik kapıları korunur.
+- Sonraki adım: Zeynep kendi Ground dalındaki test ve PR'ı tamamlar.
+
+
+## 2026-11-07 — SHARED-AUTHORITY-030 — ekip rol yetkisi ve Ground engelleri
+
+- Kayıt durumu: PARTIAL (teslim doğrulaması bekleniyor)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI); Zeynep'in sim köprüsü kodu/testi Zeynep'e aittir.
+- Kişinin bu görevdeki rolü: captain; günlük kişisel onay gereksinimini kaldırma talimatını verdi.
+- İstek ve kapsam: Ekip sohbetleri kendi alanlarında Oğuzhan onayı beklemeden ilerlesin; Zeynep'in teknik soruları yanıtlansın.
+- Başlangıç durumu: Root/rol belgeleri paylaşılan ve Ground iç kararları ayırmıyordu; iki ROS Python betiği Git'te `100644`; Zeynep'in `GS-SURVEY-UI-001` kaydı merge sonrası eski `IN_REVIEW` durumundaydı.
+- Ayrıntılı yapılanlar: Merkezi yetki matrisi ve kabul edilmiş ADR; AGENTS/AI_CONTEXT/Git/onboarding/Ground kullanım/durum bağlantıları; salt okunur dev köprüsü, RTK bilinmiyor, kısmi alan semantiği, LiDAR preview sınırı ve GPU doğrulama kararı; iki betiğe execute bit.
+- Değiştirilen/oluşturulan dosyalar: `docs/01_team/DECISION_AUTHORITY.md`, `DECISIONS.md`, `AGENTS.md`, `AI_CONTEXT.md`, `docs/01_team/ONBOARDING_*.md`, `docs/04_software/{GIT_WORKFLOW,TEAM_MACHINE_SETUP,file_ownership_and_conflict_policy,DOCKER_AND_DEVCONTAINER}.md`, Ground docs/workspace kayıtları, shared workspace kayıtları, `PROJECT_STATUS.md`, iki ROS script modu, bu günlük.
+- Kararlar ve contract etkisi: Oğuzhan mikro-onay kapısı kaldırıldı; ROS 1.4.0/MQTT 1.1.0/schema 1.0.0 unchanged, yeni topic/frame/API yok.
+- Doğrulama: `git ls-files` başlangıç modu ve şema semantiği okundu; `nvidia-container-cli 1.20.0` mevcut, bu oturum `nvidia-smi` başarısız. Repo/CI doğrulama sonucu kapanışta eklenir.
+- Çalıştırılmayanlar: Gazebo canlı GUI/GPU, fiziksel hareket, Ground köprüsü; bu görev bunları kabul etmez.
+- Git teslimi: `feature/shared-delegated-ownership`; CI/`origin/develop` beklemede.
+- Handoff ve bağımlılıklar: Zeynep Ground işini kendi dalında onay beklemeden sürdürür; yeni dış wire sözleşmesi için Gateway sahibiyle ADR açar. Diğer rol sahipleri aynı karar matrisini uygular.
+- Açık riskler ve TBD: Host GPU sürücü erişimi bu oturum doğrulanmadı; RTK kaynak/schema gelecekteki ADR; 3B preview kalıcı taşıma TBD.
+- Sonraki adım: doğrulayıp `origin/develop`a teslim et.
+
+
 ## 2026-11-04 — R6-LIO-INTEGRATION-029 — GLIM LiDAR-inertial haritalama entegrasyonu ve ROS contract 1.4.0
 
 - Kayıt durumu: COMPLETED (R6 dördüncü dilimi; R6 IN_PROGRESS)

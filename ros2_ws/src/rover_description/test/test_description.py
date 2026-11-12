@@ -122,10 +122,33 @@ def test_track_geometry_matches_envelope(robot):
     outer_half_width = track["separation_m"] / 2 + track["width_m"] / 2
     assert outer_half_width == pytest.approx(envelope["width_m"] / 2)
     assert tb["base_link_height_above_ground_m"] == pytest.approx(radius)
-    polygon = envelope["collision_monitor_polygon_xy_m"]
-    assert max(abs(x) for x, _ in polygon) == pytest.approx(envelope["length_m"] / 2)
-    assert max(abs(y) for _, y in polygon) == pytest.approx(envelope["width_m"] / 2)
+    # Nav2 footprint: the measured hull, plus the front module ahead of it.
+    footprint = envelope["navigation_footprint_xy_m"]
+    assert min(x for x, _ in footprint) == pytest.approx(-envelope["length_m"] / 2)
+    assert max(abs(y) for _, y in footprint) == pytest.approx(envelope["width_m"] / 2)
+    assert max(x for x, _ in footprint) == pytest.approx(DIMS["sensor_mounts"]["ground_detector_link"]["xyz"][0] + 0.1)
 
+
+def test_zones_reach_past_the_scan_self_filter_box():
+    """lidar_self_filter drops every return inside the own-body box, so a zone
+    inside it could never see a point (R8 finding). The front stop zone must
+    also start beyond the footprint's turning circle, so turning in place
+    (always allowed by rover_vehicle) cannot sweep into a point it holds."""
+    envelope = DIMS["base_envelope"]
+    # Same box as rover_navigation scan_projection.launch.py.
+    front = max(envelope["length_m"] / 2, DIMS["sensor_mounts"]["ground_detector_link"]["xyz"][0] + 0.1) + 0.05
+    rear = -envelope["length_m"] / 2 - 0.05
+    side = envelope["width_m"] / 2 + 0.05
+    footprint = envelope["navigation_footprint_xy_m"]
+    turning_radius = max(math.hypot(x, y) for x, y in footprint)
+    stop = envelope["front_stop_zone_xy_m"]
+    assert max(x for x, _ in stop) > front > turning_radius
+    assert min(y for _, y in stop) < -side and max(y for _, y in stop) > side
+    slow = envelope["collision_monitor_slowdown_polygon_xy_m"]
+    assert max(x for x, _ in slow) > max(x for x, _ in stop)
+    assert min(x for x, _ in slow) < rear
+    assert min(y for _, y in slow) < -side and max(y for _, y in slow) > side
+    assert all(min(x for x, _ in slow) < x < max(x for x, _ in slow) for x, _ in footprint)
 
 def test_chassis_fits_between_tracks(robot):
     tb = DIMS["tracked_base"]

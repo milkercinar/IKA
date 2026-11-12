@@ -1,0 +1,477 @@
+"""ROS-side Gateway: ROS 2 state -> MQTT telemetry, MQTT commands -> Nav2.
+
+The Gazebo/physical side of the one MQTT contract the Fake Rover already speaks,
+so the Ground Station backend switches provider by broker address only.
+Telemetry slice (2026-11-08): reads /localization/pose, /localization/odometry,
+/vehicle/status and /vehicle/battery; validates every payload against
+interfaces/schemas before publishing; never sends point clouds, video or raw DDS.
+Command slice (2026-11-11, R9 pulled forward): command/navigate (local_map) ->
+Nav2 NavigateToPose in `map`; command/stop -> cancel every NavigateToPose goal;
+command/return_home -> NavigateToPose to the configured home (never invented);
+command/survey_area -> rover_interfaces SurveyArea (`survey_area`, MVP R13) with
+/mission/survey_status -> mission/survey_status and /navigation/survey_route ->
+navigation/survey_route; progress and result -> mission/status. The Gateway never publishes a velocity command: Nav2
+output still passes twist_mux, the smoother, Collision Monitor and rover_vehicle.
+
+Configuration comes from the environment (no secret in parameters or source):
+ROVER_ID (required), ROVER_MODE (gazebo|real; the Fake Rover owns "fake"),
+MQTT_HOST (default 127.0.0.1), MQTT_PORT (1883), MQTT_USERNAME/MQTT_PASSWORD.
+Input freshness is wall time since receipt, so a live simulation and a
+`ros2 bag play` replay behave the same.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+from pathlib import Path
+import queue
+import threading
+import time
+
+from action_msgs.msg import GoalStatus
+from action_msgs.srv import CancelGoal
+
+from ament_index_python.packages import get_package_share_directory
+from diagnostic_msgs.msg import DiagnosticArray
+from geometry_msgs.msg import Point32, PoseWithCovarianceStamped
+from nav2_msgs.action import NavigateToPose
+from nav_msgs.msg import Odometry, Path as PathMsg
+import paho.mqtt.client as mqtt
+import rclpy
+from rclpy.action import ActionClient
+from rclpy.clock import Clock
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+from rover_interfaces.action import SurveyArea
+from rover_interfaces.msg import SurveyStatus
+from sensor_msgs.msg import BatteryState
+import yaml
+
+from rover_gateway import commands, telemetry
+from rover_gateway.commands import Command, Rejection
+from rover_gateway.contract import Contract, envelope
+
+# compatibility/qos_profiles.yaml state_reliable
+STATE_RELIABLE = QoSProfile(
+    depth=10, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE,
+    durability=DurabilityPolicy.VOLATILE,
+)
+
+
+def make_client(client_id: str) -> mqtt.Client:
+    """paho 1.x (Humble image) and 2.x with the same (1.x) callback signatures."""
+    if hasattr(mqtt, "CallbackAPIVersion"):
+        return mqtt.Client(mqtt.CallbackAPIVersion.VERSION1, client_id=client_id)
+    return mqtt.Client(client_id=client_id)
+
+
+class TelemetryGateway(Node):
+    def __init__(self, contract: Contract, rover_id: str, runtime_mode: str, client: mqtt.Client, **kwargs):
+        super().__init__("rover_gateway_telemetry", **kwargs)
+        self.pose_period = self.declare_parameter("pose_period_s", 0.5).value
+        self.status_period = self.declare_parameter("status_period_s", 2.0).value
+        self.battery_period = self.declare_parameter("battery_period_s", 10.0).value
+        # Wall seconds without a message before an input counts as lost. /vehicle/status
+        # and /vehicle/battery come at 1 Hz *sim* time, i.e. every ~3 s of wall time in a
+        # headless simulation at 0.33x real time, hence the longer default.
+        pose_stale = self.declare_parameter("pose_stale_after_s", 3.0).value
+        vehicle_stale = self.declare_parameter("vehicle_stale_after_s", 5.0).value
+        self.stale_after = {"pose": pose_stale, "odometry": pose_stale, "vehicle": vehicle_stale, "battery": vehicle_stale}
+        self.contract, self.rover_id, self.runtime_mode, self.client = contract, rover_id, runtime_mode, client
+        self.lock = threading.Lock()
+        self.pose = self.odometry = self.vehicle = self.battery = None
+        self.received: dict[str, float] = {}
+        self.last_status: dict | None = None
+        self.connected = False
+        self.create_subscription(PoseWithCovarianceStamped, "/localization/pose", self.keep("pose"), STATE_RELIABLE)
+        self.create_subscription(Odometry, "/localization/odometry", self.keep("odometry"), STATE_RELIABLE)
+        self.create_subscription(DiagnosticArray, "/vehicle/status", self.keep("vehicle"), STATE_RELIABLE)
+        self.create_subscription(BatteryState, "/vehicle/battery", self.keep("battery"), STATE_RELIABLE)
+        # Wall-clock timers: the outward link rate does not follow sim time.
+        self.create_timer(self.pose_period, self.publish_pose, clock=Clock())
+        self.create_timer(0.5, self.publish_status_if_due, clock=Clock())
+        self.create_timer(self.battery_period, self.publish_battery, clock=Clock())
+        self.last_status_time = 0.0
+
+        # Command slice: paho thread parses/validates, the ROS thread executes.
+        self.home = commands.parse_home(self.declare_parameter("home_xy", "").value)
+        self.intake = commands.CommandIntake(contract, rover_id)
+        self.inbox: queue.Queue = queue.Queue()
+        self.navigate = ActionClient(self, NavigateToPose, "navigate_to_pose")
+        self.cancel_all = self.create_client(CancelGoal, "navigate_to_pose/_action/cancel_goal")
+        self.survey = ActionClient(self, SurveyArea, "survey_area")
+        self.cancel_surveys = self.create_client(CancelGoal, "survey_area/_action/cancel_goal")
+        self.survey_policy = self.read_survey_policy()
+        self.route_revision = 0
+        self.last_survey_publish = 0.0
+        self.create_subscription(SurveyStatus, "/mission/survey_status", self.on_survey_status, STATE_RELIABLE)
+        self.create_subscription(PathMsg, "/navigation/survey_route", self.on_survey_route, STATE_RELIABLE)
+        self.mission: dict | None = None  # id, state, progress, detail, error_code, goal, initial_m
+        self.create_timer(0.1, self.process_commands, clock=Clock())
+        self.create_timer(2.0, self.republish_mission, clock=Clock())
+
+    def keep(self, name: str):
+        def callback(msg):
+            with self.lock:
+                setattr(self, name, msg)
+                self.received[name] = time.monotonic()
+        return callback
+
+    def fresh(self, name: str) -> bool:
+        return name in self.received and time.monotonic() - self.received[name] <= self.stale_after[name]
+
+    def send(self, key: str, data: dict) -> bool:
+        topic = self.contract[key]
+        message = envelope(self.rover_id, data)
+        errors = self.contract.errors(topic, message)
+        if errors:  # the producer validates before publishing
+            self.get_logger().error(f"NOT publishing invalid {key}: {errors}", throttle_duration_sec=5.0)
+            return False
+        if not self.connected:
+            return False
+        self.client.publish(topic.path, json.dumps(message), qos=topic.qos, retain=topic.retain)
+        return True
+
+    def publish_pose(self):
+        with self.lock:
+            if not self.fresh("pose"):
+                return  # never publish an old pose as current
+            speed = telemetry.planar_speed(self.odometry) if self.fresh("odometry") else 0.0
+            try:
+                data = telemetry.pose_data(self.pose, speed)
+            except ValueError as error:
+                self.get_logger().error(str(error), throttle_duration_sec=5.0)
+                return
+        self.send("telemetry_pose", data)
+
+    def status(self) -> dict:
+        battery_pct = None
+        if self.battery is not None and self.fresh("battery"):
+            try:
+                battery_pct = telemetry.battery_data(self.battery)["percentage"]
+            except ValueError:
+                battery_pct = None
+        data = telemetry.status_data(
+            self.vehicle, self.fresh("vehicle"), self.fresh("pose"), battery_pct, self.runtime_mode
+        )
+        if self.mission_active() and data["operating_state"] in ("idle", "manual"):
+            data["operating_state"] = "autonomous"  # a Gateway mission owns the Nav2 goal
+        return data
+
+    def publish_status_if_due(self):
+        """Every status_period_s, and at once when the state changes."""
+        with self.lock:
+            data = self.status()
+        now = time.monotonic()
+        if data != self.last_status or now - self.last_status_time >= self.status_period:
+            if self.send("telemetry_status", data):
+                self.last_status, self.last_status_time = data, now
+
+    def publish_battery(self):
+        with self.lock:
+            if self.battery is None or not self.fresh("battery"):
+                return
+            try:
+                data = telemetry.battery_data(self.battery)
+            except ValueError:
+                return
+        self.send("telemetry_battery", data)
+
+    # ---------- command slice (ROS thread) ----------
+
+    def read_survey_policy(self) -> str | None:
+        """policy_version of the installed survey policy (rover_survey), if any."""
+        try:
+            share = Path(get_package_share_directory("rover_survey"))
+            return str(yaml.safe_load((share / "config" / "survey_simulation.yaml").read_text())["policy_version"])
+        except Exception:  # noqa: BLE001 - no survey package: survey commands fail explicitly
+            return None
+
+    def mission_active(self) -> bool:
+        return self.mission is not None and self.mission["state"] in ("created", "accepted", "running")
+
+    def publish_mission(self):
+        m = self.mission
+        self.send("mission_status", commands.mission_data(m["id"], m["state"], m["progress"], m["detail"], m["error_code"]))
+
+    def set_mission(self, state: str, detail: str, error_code: str | None = None, progress: float | None = None):
+        self.mission.update(state=state, detail=detail, error_code=error_code)
+        if progress is not None:
+            self.mission["progress"] = progress
+        self.publish_mission()
+        self.get_logger().info(f"mission {self.mission['id']}: {state} ({detail})")
+
+    def fail(self, mission_id: str | None, error_code: str, detail: str):
+        self.get_logger().warn(f"command rejected: {detail} ({error_code})")
+        if mission_id:
+            self.send("mission_status", commands.mission_data(mission_id, "failed", 0.0, detail, error_code))
+
+    def republish_mission(self):
+        if self.mission_active():  # retained, stale after 30 s
+            self.publish_mission()
+
+    def process_commands(self):
+        while True:
+            try:
+                item = self.inbox.get_nowait()
+            except queue.Empty:
+                return
+            if isinstance(item, Rejection):
+                self.fail(item.mission_id, item.error_code, item.detail)
+                continue
+            handler = {
+                "command_navigate": self.cmd_navigate,
+                "command_stop": self.cmd_stop,
+                "command_return_home": self.cmd_return_home,
+                "command_survey_area": self.cmd_survey_area,
+            }[item.key]
+            handler(item)
+
+    def cmd_navigate(self, command: Command):
+        data = command.data
+        if data["coordinate_system"] != "local_map":
+            self.fail(command.mission_id, commands.ERR_WGS84_UNSUPPORTED,
+                      "WGS84 targets need an accepted georeference; send a local_map target")
+            return
+        t = data["target"]
+        self.start_goal(command.mission_id, t["x_m"], t["y_m"], t["yaw_rad"], "Navigating to local-map target")
+
+    def cmd_return_home(self, command: Command):
+        if self.home is None:
+            self.fail(command.mission_id, commands.ERR_HOME_NOT_CONFIGURED,
+                      "No home configured (Gateway parameter home_xy)")
+            return
+        self.start_goal(command.mission_id, self.home[0], self.home[1], 0.0,
+                        f"Returning home: {command.data['reason']}")
+
+    def cmd_survey_area(self, command: Command):
+        data = command.data
+        if not self.survey.server_is_ready():
+            self.fail(command.mission_id, commands.ERR_SURVEY_UNAVAILABLE,
+                      "SurveyArea server is not running (sim.launch.py navigation:=true)")
+            return
+        if self.survey_policy is not None and data["policy_version"] != self.survey_policy:
+            self.fail(command.mission_id, commands.ERR_POLICY_MISMATCH,
+                      f"policy {data['policy_version']} requested, rover runs {self.survey_policy}")
+            return
+        self.replace_active_mission()
+        goal = SurveyArea.Goal()
+        goal.header.frame_id = data["frame_id"]
+        goal.mission_id = command.mission_id
+        goal.boundary.points = [Point32(x=float(p["x_m"]), y=float(p["y_m"])) for p in data["boundary"]]
+        self.mission = {"id": command.mission_id, "kind": "survey", "state": "created", "progress": 0.0,
+                        "detail": "Survey requested", "error_code": None, "goal": None, "initial_m": None,
+                        "policy": data["policy_version"], "survey": None}
+        self.route_revision = 0
+        mission = self.mission
+        future = self.survey.send_goal_async(goal)
+        future.add_done_callback(lambda f: self.on_survey_goal_response(mission, f))
+
+    def on_survey_goal_response(self, mission: dict, future):
+        handle = future.result()
+        if mission is not self.mission or mission["state"] != "created":
+            if handle is not None and handle.accepted:
+                handle.cancel_goal_async()
+            return
+        if handle is None or not handle.accepted:
+            self.set_mission("failed", "Survey polygon rejected (invalid, self-intersecting, wrong frame or "
+                                       "outside area limits)", commands.ERR_SURVEY_REJECTED)
+            return
+        mission["goal"] = handle
+        self.set_mission("accepted", "Survey accepted")
+        self.set_mission("running", "Surveying reachable lanes")
+        handle.get_result_async().add_done_callback(lambda f: self.on_survey_result(mission, f))
+
+    def on_survey_status(self, msg: SurveyStatus):
+        m = self.mission
+        if m is None or m.get("kind") != "survey" or msg.mission_id != m["id"] or not self.mission_active():
+            return
+        m["survey"], m["progress"] = msg, round(float(msg.progress_percent), 1)
+        now = time.monotonic()
+        if now - self.last_survey_publish >= 2.0:  # retained; stale after 30 s
+            self.last_survey_publish = now
+            self.send("mission_survey_status", commands.survey_status_data(msg, "running", m["policy"]))
+
+    def on_survey_route(self, msg):
+        m = self.mission
+        if m is None or m.get("kind") != "survey" or not self.mission_active():
+            return
+        self.route_revision += 1
+        data = commands.survey_route_data(m["id"], self.route_revision, msg)
+        if data is not None:
+            self.send("navigation_survey_route", data)
+
+    def on_survey_result(self, mission: dict, future):
+        if mission is not self.mission or not self.mission_active():
+            return
+        wrapped = future.result()
+        status, result = wrapped.status, wrapped.result
+        last = mission["survey"]
+        if status == GoalStatus.STATUS_SUCCEEDED:
+            state, detail = "completed", (last.detail if last is not None else "Survey finished")
+        elif status == GoalStatus.STATUS_CANCELED:
+            state, detail = "cancelled", "Survey cancelled"
+        else:
+            state, detail = "failed", (last.detail if last is not None and last.detail else "Survey failed")
+        if last is not None:
+            final = commands.survey_status_data(last, state, mission["policy"])
+            if state == "completed":
+                final["phase"] = last.phase if last.phase in ("completed", "partial") else "completed"
+                final["completion_code"] = result.completion_code or final["completion_code"]
+            elif state == "cancelled":
+                final["phase"] = "cancelled"
+            else:
+                final["phase"] = "failed"
+            self.send("mission_survey_status", final)
+        progress = 100.0 if state == "completed" and result.completed else mission["progress"]
+        self.set_mission(state, detail, None if state != "failed" else commands.ERR_SURVEY_FAILED, progress)
+
+    def replace_active_mission(self):
+        """A new mission replaces the active one; its goal is cancelled (navigate or survey)."""
+        if not self.mission_active():
+            return
+        old = self.mission
+        self.set_mission("cancelled", "Replaced by a new mission", commands.ERR_PREEMPTED)
+        if old.get("goal") is not None:
+            old["goal"].cancel_goal_async()
+
+    def cmd_stop(self, command: Command):
+        # Cancel every NavigateToPose goal (also ones sent from RViz): zero id + zero stamp.
+        if self.cancel_all.service_is_ready():
+            self.cancel_all.call_async(CancelGoal.Request())
+        else:
+            self.get_logger().warn("stop: Nav2 cancel service not available")
+        if self.cancel_surveys.service_is_ready():
+            self.cancel_surveys.call_async(CancelGoal.Request())  # every SurveyArea goal
+        if self.mission_active():
+            self.set_mission("cancelled", f"Stopped: {command.data['reason']}")
+        else:
+            self.get_logger().info("stop received with no active Gateway mission; Nav2 goals cancelled")
+
+    def start_goal(self, mission_id: str, x: float, y: float, yaw: float, detail: str):
+        if not self.navigate.server_is_ready():
+            self.fail(mission_id, commands.ERR_NAV2_UNAVAILABLE,
+                      "Nav2 navigate_to_pose is not running (sim.launch.py navigation:=true)")
+            return
+        if self.mission_active() and self.mission.get("kind") == "survey":
+            self.replace_active_mission()  # a survey is not preempted by Nav2 itself
+        elif self.mission_active():
+            # Nav2 preempts the running goal; its late result is ignored below.
+            self.set_mission("cancelled", "Replaced by a new mission", commands.ERR_PREEMPTED)
+        goal = NavigateToPose.Goal()
+        goal.pose.header.frame_id = "map"  # zero stamp: latest transform
+        goal.pose.pose.position.x, goal.pose.pose.position.y = float(x), float(y)
+        goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(yaw / 2.0), math.cos(yaw / 2.0)
+        self.mission = {"id": mission_id, "kind": "navigate", "state": "created", "progress": 0.0, "detail": detail,
+                        "error_code": None, "goal": None, "initial_m": None}
+        mission = self.mission
+        future = self.navigate.send_goal_async(goal, feedback_callback=lambda fb: self.on_feedback(mission, fb))
+        future.add_done_callback(lambda f: self.on_goal_response(mission, f))
+
+    def on_goal_response(self, mission: dict, future):
+        handle = future.result()
+        if mission is not self.mission or mission["state"] != "created":
+            if handle is not None and handle.accepted:
+                handle.cancel_goal_async()  # stopped or replaced before Nav2 answered
+            return
+        if handle is None or not handle.accepted:
+            self.set_mission("failed", "Nav2 rejected the goal", commands.ERR_NAV2_REJECTED)
+            return
+        mission["goal"] = handle
+        self.set_mission("accepted", mission["detail"])
+        self.set_mission("running", mission["detail"])
+        handle.get_result_async().add_done_callback(lambda f: self.on_result(mission, f))
+
+    def on_feedback(self, mission: dict, feedback_msg):
+        if mission is not self.mission or not self.mission_active():
+            return
+        remaining = float(feedback_msg.feedback.distance_remaining)
+        if remaining > 0.0:
+            mission["initial_m"] = max(mission["initial_m"] or 0.0, remaining)
+        mission["progress"] = commands.progress_percent(mission["initial_m"], remaining)
+
+    def on_result(self, mission: dict, future):
+        if mission is not self.mission or not self.mission_active():
+            return  # already stopped/replaced: that state was published then
+        status = future.result().status
+        if status == GoalStatus.STATUS_SUCCEEDED:
+            self.set_mission("completed", "Target reached", progress=100.0)
+        elif status == GoalStatus.STATUS_CANCELED:
+            self.set_mission("cancelled", "Nav2 goal cancelled")
+        else:
+            self.set_mission("failed", f"Nav2 ended the goal (status {status})", commands.ERR_NAV2_ABORTED)
+
+    # ---------- MQTT callbacks (paho network thread) ----------
+
+    def on_message(self, _client, _userdata, msg):
+        item = self.intake.parse(msg.topic, msg.payload, bool(msg.retain))
+        if item is not None:
+            self.inbox.put(item)
+
+    def on_connect(self, client, _userdata, _flags, rc, *_):
+        if rc != 0:
+            self.get_logger().error(f"MQTT connect failed: rc={rc}")
+            return
+        self.connected = True
+        self.last_status = None  # republish retained state right away
+        for path in self.intake.paths():
+            client.subscribe(path, qos=1)
+        self.get_logger().info(
+            f"MQTT connected; telemetry and commands for rover '{self.rover_id}' "
+            f"(home {'not configured' if self.home is None else self.home})"
+        )
+
+    def on_disconnect(self, _client, _userdata, rc, *_):
+        self.connected = False
+        if rc != 0:
+            # A second Gateway with the same ROVER_ID takes over the broker session and the
+            # two keep kicking each other off: run one Gateway per rover.
+            self.get_logger().warn(
+                f"MQTT disconnected (rc={rc}), reconnecting; is another Gateway running for '{self.rover_id}'?",
+                throttle_duration_sec=10.0,
+            )
+
+
+def main():
+    rover_id = os.environ.get("ROVER_ID", "")
+    runtime_mode = os.environ.get("ROVER_MODE", "")
+    if not rover_id:
+        raise SystemExit("ROVER_ID is not set")
+    if runtime_mode not in ("gazebo", "real"):
+        raise SystemExit(f"ROVER_MODE must be 'gazebo' or 'real' for the ROS Gateway (got {runtime_mode!r})")
+    host = os.environ.get("MQTT_HOST") or "127.0.0.1"
+    port = int(os.environ.get("MQTT_PORT") or 1883)
+    contract = Contract(Path(get_package_share_directory("rover_gateway")) / "contract", rover_id)
+
+    rclpy.init()
+    client = make_client(f"rover-gateway-{rover_id}")
+    if os.environ.get("MQTT_USERNAME"):
+        client.username_pw_set(os.environ["MQTT_USERNAME"], os.environ.get("MQTT_PASSWORD") or None)
+    node = TelemetryGateway(contract, rover_id, runtime_mode, client)
+    client.on_connect, client.on_disconnect = node.on_connect, node.on_disconnect
+    client.on_message = node.on_message
+    node.get_logger().info(
+        f"MQTT contract {contract.contract_version}, broker {host}:{port}, rover '{rover_id}', mode {runtime_mode}"
+    )
+    client.connect_async(host, port, keepalive=30)
+    client.loop_start()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    except RuntimeError:
+        if rclpy.ok():  # Humble take_message race during SIGINT teardown
+            raise
+    finally:
+        client.loop_stop()
+        client.disconnect()
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

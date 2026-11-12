@@ -1,5 +1,7 @@
 # Ground Station API and Remote Contract
 
+Ground-only HTTP routes and view models are Zeynep's implementation choice when canonical Gateway/MQTT schemas stay fixed; no captain approval or ADR is needed. Public Rover Gateway API and new MQTT/schema fields require affected producer/consumer owners' ADR and tests. See [decision authority](../01_team/DECISION_AUTHORITY.md).
+
 Canonical wire contract: [ROVER_COMMUNICATION_INTERFACE_V1.md](../10_interfaces_protocols/ROVER_COMMUNICATION_INTERFACE_V1.md).
 
 TURAN Ground'un altı ekranı, panorama/RTK/3B harita hedefi ve komut olgunluk matrisi [TURAN_GROUND_REQUIREMENTS.md](TURAN_GROUND_REQUIREMENTS.md) içindedir. Bu belge **bugünkü wire sınırını** tanımlar; yeni ekran hedefleri tek başına API/MQTT route açmaz. Uygulama kanıtı için `ground_station/backend/README.md`, `ground_station/frontend/README.md` ve `workspaces/ground_station/STATUS.md` okunur; aşağıdaki ilk tasarım kesiti güncel kod durumunu tek başına kanıtlamaz.

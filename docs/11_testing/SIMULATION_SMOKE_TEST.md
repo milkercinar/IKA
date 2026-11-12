@@ -22,6 +22,8 @@ authority or physical safety.
 
 Progress: R2 (2026-10-28) automates checks 1, 2 and 5 plus static sensor/track TF in `rover_bringup/test/test_sim_smoke.py`. R3 (2026-10-28) automates checks 4 (LiDAR points, IMU, GNSS, front camera image/info and ground detector; scan with R6), 5 and 6 in `test_sim_sensors.py`. R4 (2026-10-28) adds wheel odometry (`odom`/`base_link`, no TF) and drive/watchdog checks in `test_sim_drive.py`. R5 (2026-10-28) adds the `odom -> base_link` half of check 3 in `test_sim_localization.py` (local EKF sole publisher); the `map -> odom` owner completes it in R6.
 
+R6 (2026-11-07): `test_sim_mapping.py` completes check 3 (`lio_map_bridge` sole `map -> odom` publisher, GLIM TF private on `/glim_ros/tf`) and the scan part of check 4 (`/sensors/lidar/scan` in `base_link`, no self-returns inside the rover envelope). **All six checks are automated**: `colcon test --packages-select rover_bringup` (smoke, sensors, drive, localization, mapping).
+
 Record launch command, branch/commit/dirty state, image, world, profile, observed
 topics/TF owners, result and failures in the Rover Core worklog. A headless empty
 world test alone does not satisfy this smoke test.

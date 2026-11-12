@@ -9,18 +9,46 @@ the simulation-private /sim/vehicle/cmd_vel, and Gazebo track odometry from
 /sim/vehicle/odometry is republished as the contract /sensors/odometry/wheel
 with configured covariance. Wheel odometry never publishes TF.
 
-R7 adds the /sensors/lidar/scan freshness interlock here. Every number comes
-from config/simulation/vehicle_model.yaml (simulation-only).
+MVP R7 adds the /sensors/lidar/scan freshness interlock: actuation is also
+zeroed when the newest scan's header stamp is older than scan_timeout_s or no
+scan has arrived, because Humble Collision Monitor ignores a stale source and
+can pass a nonzero /cmd_vel (ADR 2026-10-09). Stopping is immediate; output
+speeds only grow at the configured acceleration limits, so resuming after a
+stop never jumps. Every number comes from config/simulation/vehicle_model.yaml
+(simulation-only).
+
+MVP R8 adds the direction-aware front obstacle gate (ADR 2026-11-11 R8 ek):
+when at least front_stop_min_points scan returns lie in the front stop zone
+(sandbox_dimensions.yaml base_envelope.front_stop_zone_xy_m, base_link), forward
+motion is zeroed while reversing and turning in place stay allowed, so the rover
+can always back away. Humble Collision Monitor zones are not direction-aware: a
+stop zone also blocks backing away (the rover locked up in front of a box) and
+its approach zone never triggered in Humble 1.1.20, so the hard stop lives
+here and Collision Monitor only slows down.
+
+Map gate (ADR 2026-11-11 R8 harita kapısı): the dome-forward LiDAR is blind
+behind its mount plane, so reversing and turning are checked against the
+remembered map instead: the area the footprint would newly cover while backing
+up (|v| x horizon, at least a minimum) or while turning in place (|w| x
+horizon, at least a minimum) is looked up in /mapping/traversability at the
+rover's map pose (TF map -> base_link). A lethal cell (100: obstacle or too
+steep) blocks that motion; an unobserved cell (-1) blocks reversing but not
+turning (a rover that never saw behind itself must still be able to turn and
+look). Without a fresh grid or pose, reversing is blocked.
 """
+
+import math
 
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from geometry_msgs.msg import Twist
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import OccupancyGrid, Odometry
+import numpy as np
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
-from sensor_msgs.msg import BatteryState
+from sensor_msgs.msg import BatteryState, LaserScan
+from tf2_ros import Buffer, TransformListener
 import yaml
 
 # compatibility/qos_profiles.yaml
@@ -36,10 +64,92 @@ STATE_RELIABLE = QoSProfile(
     history=HistoryPolicy.KEEP_LAST,
     depth=10,
 )
+MAP_LATCHED = QoSProfile(
+    reliability=ReliabilityPolicy.RELIABLE,
+    durability=DurabilityPolicy.TRANSIENT_LOCAL,
+    history=HistoryPolicy.KEEP_LAST,
+    depth=1,
+)
+LETHAL = 100
+UNKNOWN = -1
+SAMPLE_M = 0.05  # footprint sampling and sweep step
+
+
+def footprint_samples(polygon, spacing=SAMPLE_M):
+    """Points covering a convex footprint polygon (interior grid + perimeter), base_link."""
+    poly = np.asarray(polygon, dtype=float)
+    xs = np.arange(poly[:, 0].min(), poly[:, 0].max() + 1e-9, spacing)
+    ys = np.arange(poly[:, 1].min(), poly[:, 1].max() + 1e-9, spacing)
+    grid = np.array([(x, y) for x in xs for y in ys])
+    inside = grid[inside_convex(poly, grid, margin=1e-9)]
+    edges = []
+    for a, b in zip(poly, np.roll(poly, -1, axis=0)):
+        n = max(int(np.ceil(np.linalg.norm(b - a) / spacing)), 1)
+        edges.extend(a + (b - a) * k / n for k in range(n))
+    return np.vstack([inside, np.array(edges)])
+
+
+def inside_convex(poly, points, margin=0.0):
+    """True for points inside (or within margin of) a convex polygon given counter-/clockwise."""
+    sign = 1.0 if np.cross(poly[1] - poly[0], poly[2] - poly[1]) > 0 else -1.0
+    ok = np.ones(len(points), dtype=bool)
+    for a, b in zip(poly, np.roll(poly, -1, axis=0)):
+        edge = b - a
+        cross = edge[0] * (points[:, 1] - a[1]) - edge[1] * (points[:, 0] - a[0])
+        ok &= sign * cross >= -margin * np.linalg.norm(edge)
+    return ok
+
+
+def swept_points(polygon, samples, linear_m=0.0, angle_rad=0.0, step=SAMPLE_M):
+    """base_link points the footprint newly covers while moving linear_m (straight) or
+    turning angle_rad in place; the current footprint itself is excluded."""
+    poly = np.asarray(polygon, dtype=float)
+    poses = []
+    if linear_m:
+        n = max(int(np.ceil(abs(linear_m) / step)), 1)
+        poses = [(linear_m * k / n, 0.0) for k in range(1, n + 1)]
+    elif angle_rad:
+        n = max(int(np.ceil(abs(angle_rad) / step)), 1)
+        poses = [(0.0, angle_rad * k / n) for k in range(1, n + 1)]
+    moved = []
+    for dx, theta in poses:
+        c, s = np.cos(theta), np.sin(theta)
+        moved.append(np.column_stack((c * samples[:, 0] - s * samples[:, 1] + dx, s * samples[:, 0] + c * samples[:, 1])))
+    if not moved:
+        return np.empty((0, 2))
+    points = np.vstack(moved)
+    return points[~inside_convex(poly, points, margin=0.02)]  # keep only what lies clearly outside today's footprint
+
+
+def grid_values(grid: OccupancyGrid, pose, points):
+    """Cell values of /mapping/traversability under base_link points at map pose (x, y, yaw); outside = unknown."""
+    x, y, yaw = pose
+    c, s = np.cos(yaw), np.sin(yaw)
+    mx = x + c * points[:, 0] - s * points[:, 1]
+    my = y + s * points[:, 0] + c * points[:, 1]
+    info = grid.info
+    q = info.origin.orientation
+    oyaw = np.arctan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+    dx, dy = mx - info.origin.position.x, my - info.origin.position.y
+    gx = (np.cos(-oyaw) * dx - np.sin(-oyaw) * dy) / info.resolution
+    gy = (np.sin(-oyaw) * dx + np.cos(-oyaw) * dy) / info.resolution
+    ix, iy = np.floor(gx).astype(int), np.floor(gy).astype(int)
+    valid = (ix >= 0) & (iy >= 0) & (ix < info.width) & (iy < info.height)
+    data = np.asarray(grid.data, dtype=np.int16).reshape(info.height, info.width)
+    values = np.full(len(points), UNKNOWN, dtype=np.int16)
+    values[valid] = data[iy[valid], ix[valid]]
+    return values
 
 
 def clamp(value, limit):
     return max(-limit, min(limit, value))
+
+
+def ramp(previous, target, max_step):
+    """Approach target; growth in speed is limited to max_step, slowing down is not."""
+    if previous * target >= 0 and abs(target) <= abs(previous):
+        return target
+    return previous + clamp(target - previous, max_step)
 
 
 def diagonal_covariance(diagonal):
@@ -53,6 +163,7 @@ class RoverVehicle(Node):
     def __init__(self, **kwargs):
         super().__init__("rover_vehicle", **kwargs)
         model_file = self.declare_parameter("vehicle_model_file", "").value
+        dimensions_file = self.declare_parameter("dimensions_file", "").value
         self.adapter = self.declare_parameter("adapter", "gazebo").value
         if self.adapter != "gazebo":
             # Physical driver adapter is gated on exact hardware and Nisa's acceptance.
@@ -64,14 +175,47 @@ class RoverVehicle(Node):
 
         self.limits = model["limits"]
         self.timeout = float(model["watchdog"]["command_timeout_s"])
+        self.scan_timeout = float(model["interlocks"]["scan_timeout_s"])
+        period = 1.0 / float(model["watchdog"]["output_rate_hz"])
+        self.max_linear_step = float(self.limits["max_linear_accel_mps2"]) * period
+        self.max_angular_step = float(self.limits["max_angular_accel_rps2"]) * period
         self.pose_cov = diagonal_covariance(model["odometry"]["pose_covariance_diagonal"])
         self.twist_cov = diagonal_covariance(model["odometry"]["twist_covariance_diagonal"])
         self.battery_cfg = model["battery"]
         self.revision = model["revision"]
+        if not dimensions_file:
+            raise RuntimeError("dimensions_file (sandbox_dimensions.yaml) is required for the front obstacle gate")
+        with open(dimensions_file, encoding="utf-8") as stream:
+            zone = yaml.safe_load(stream)["base_envelope"]["front_stop_zone_xy_m"]
+        xs, ys = [float(x) for x, _ in zone], [float(y) for _, y in zone]
+        self.front_zone = (min(xs), max(xs), min(ys), max(ys))  # axis-aligned box in base_link
+        self.front_min_points = int(model["interlocks"]["front_stop_min_points"])
+        self.front_blocked = False
+        self.front_points = 0
+        with open(dimensions_file, encoding="utf-8") as stream:
+            self.footprint = np.asarray(yaml.safe_load(stream)["base_envelope"]["navigation_footprint_xy_m"], dtype=float)
+        self.footprint_samples = footprint_samples(self.footprint)
+        gate = model["interlocks"]["map_gate"]
+        self.map_timeout = float(gate["map_timeout_s"])
+        self.horizon = float(gate["horizon_s"])
+        self.min_reverse_m = float(gate["min_reverse_check_m"])
+        self.min_turn_rad = float(gate["min_turn_check_rad"])
+        self.check_period = float(gate["check_period_s"])
+        self.grid = None
+        self.grid_time = None
+        self.reverse_blocked = False
+        self.turn_blocked = False
+        self.map_reason = "no command"
+        self.map_check = (None, None)  # (time, (reverse_blocked, turn_blocked, reason)) cache
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
 
         self.last_cmd = Twist()
         self.last_cmd_time = None
         self.stopped_by_watchdog = True
+        self.last_scan_stamp = None
+        self.stopped_by_scan = True
+        self.output = Twist()
         self.odometry_seen = False
 
         self.actuator_pub = self.create_publisher(Twist, "/sim/vehicle/cmd_vel", 10)
@@ -79,13 +223,103 @@ class RoverVehicle(Node):
         self.status_pub = self.create_publisher(DiagnosticArray, "/vehicle/status", STATE_RELIABLE)
         self.battery_pub = self.create_publisher(BatteryState, "/vehicle/battery", STATE_RELIABLE)
         self.create_subscription(Twist, "/cmd_vel", self.on_cmd, STATE_RELIABLE)
+        self.create_subscription(LaserScan, "/sensors/lidar/scan", self.on_scan, SENSOR_STREAM)
+        self.create_subscription(OccupancyGrid, "/mapping/traversability", self.on_grid, MAP_LATCHED)
         self.create_subscription(Odometry, "/sim/vehicle/odometry", self.on_odometry, 10)
-        self.create_timer(1.0 / float(model["watchdog"]["output_rate_hz"]), self.drive)
+        self.create_timer(period, self.drive)
         self.create_timer(1.0, self.publish_status)
 
     def on_cmd(self, msg: Twist):
         self.last_cmd = msg
         self.last_cmd_time = self.get_clock().now()
+
+    def on_scan(self, msg: LaserScan):
+        self.last_scan_stamp = Time.from_msg(msg.header.stamp, clock_type=self.get_clock().clock_type)
+        if msg.header.frame_id != "base_link":
+            # The zone is in base_link (contract scan frame); anything else cannot be checked.
+            self.get_logger().error(
+                f"/sensors/lidar/scan frame '{msg.header.frame_id}' is not base_link: forward motion blocked",
+                throttle_duration_sec=5.0,
+            )
+            self.front_points, self.front_blocked = -1, True
+            return
+        x_min, x_max, y_min, y_max = self.front_zone
+        ranges = np.asarray(msg.ranges, dtype=float)
+        angles = msg.angle_min + np.arange(len(ranges)) * msg.angle_increment
+        valid = np.isfinite(ranges) & (ranges >= msg.range_min) & (ranges <= msg.range_max)
+        x, y = ranges[valid] * np.cos(angles[valid]), ranges[valid] * np.sin(angles[valid])
+        count = int(np.count_nonzero((x >= x_min) & (x <= x_max) & (y >= y_min) & (y <= y_max)))
+        blocked = count >= self.front_min_points
+        if blocked != self.front_blocked:
+            if blocked:
+                self.get_logger().warn(f"obstacle in front stop zone ({count} scan points): forward motion zeroed")
+            else:
+                self.get_logger().info("front stop zone clear: forward motion allowed")
+        self.front_points, self.front_blocked = count, blocked
+
+    def on_grid(self, msg: OccupancyGrid):
+        if msg.header.frame_id != "map":
+            self.get_logger().error(f"/mapping/traversability frame '{msg.header.frame_id}' is not map; ignored",
+                                    throttle_duration_sec=5.0)
+            return
+        self.grid, self.grid_time = msg, self.get_clock().now()
+
+    def map_pose(self):
+        """(x, y, yaw) of base_link in map, or None."""
+        try:
+            tf = self.tf_buffer.lookup_transform("map", "base_link", Time())
+        except Exception:  # noqa: BLE001 - any TF failure means no pose
+            return None
+        q = tf.transform.rotation
+        yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+        return tf.transform.translation.x, tf.transform.translation.y, yaw
+
+    def check_map(self, now: Time, linear: float, angular: float):
+        """(reverse_blocked, turn_blocked, reason) for the commanded motion; cached for check_period_s."""
+        reversing, turning = linear < 0.0, angular != 0.0
+        if not (reversing or turning):
+            return False, False, "no reverse/turn"
+        stamp, cached = self.map_check
+        key = (reversing, math.copysign(1.0, angular) if turning else 0.0)
+        if stamp is not None and cached[3] == key and (now - stamp).nanoseconds * 1e-9 < self.check_period:
+            return cached[:3]
+        grid_fresh = self.grid is not None and (now - self.grid_time).nanoseconds * 1e-9 <= self.map_timeout
+        pose = self.map_pose() if grid_fresh else None
+        reverse_blocked = turn_blocked = False
+        reasons = []
+        if pose is None:
+            # No remembered map or pose: backing up would be blind. Turning stays allowed.
+            reverse_blocked = reversing
+            reason = "no fresh /mapping/traversability" if not grid_fresh else "no map -> base_link pose"
+            reasons.append(reason)
+        else:
+            if reversing:
+                distance = max(self.min_reverse_m, abs(linear) * self.horizon)
+                values = grid_values(self.grid, pose, swept_points(self.footprint, self.footprint_samples, linear_m=-distance))
+                if np.any(values >= LETHAL):
+                    reverse_blocked = True
+                    reasons.append("mapped obstacle behind")
+                elif np.any(values == UNKNOWN):
+                    reverse_blocked = True
+                    reasons.append("unobserved ground behind")
+            if turning:
+                angle = math.copysign(max(self.min_turn_rad, abs(angular) * self.horizon), angular)
+                values = grid_values(self.grid, pose, swept_points(self.footprint, self.footprint_samples, angle_rad=angle))
+                if np.any(values >= LETHAL):
+                    turn_blocked = True
+                    reasons.append("mapped obstacle in the turning sweep")
+        result = (reverse_blocked, turn_blocked, ", ".join(reasons) or "clear", key)
+        self.map_check = (now, result)
+        return result[:3]
+
+    def scan_age(self, now: Time):
+        if self.last_scan_stamp is None:
+            return None
+        return (now - self.last_scan_stamp).nanoseconds * 1e-9
+
+    def scan_is_fresh(self, now: Time) -> bool:
+        age = self.scan_age(now)
+        return age is not None and -self.scan_timeout <= age <= self.scan_timeout
 
     def command_is_fresh(self, now: Time) -> bool:
         return (
@@ -98,10 +332,37 @@ class RoverVehicle(Node):
         if now.nanoseconds == 0:
             return  # sim clock not started
         out = Twist()
+        was_driving = not (self.stopped_by_watchdog or self.stopped_by_scan)
         self.stopped_by_watchdog = not self.command_is_fresh(now)
-        if not self.stopped_by_watchdog:
-            out.linear.x = clamp(self.last_cmd.linear.x, self.limits["max_linear_mps"])
-            out.angular.z = clamp(self.last_cmd.angular.z, self.limits["max_angular_rps"])
+        self.stopped_by_scan = not self.scan_is_fresh(now)
+        if was_driving and (self.stopped_by_watchdog or self.stopped_by_scan):
+            age = self.scan_age(now)
+            command_age = (now - self.last_cmd_time).nanoseconds * 1e-9
+            detail = f"(scan age {'none' if age is None else f'{age:.3f}'} s, command age {command_age:.3f} s)"
+            # rclpy forbids changing the severity of one log call site, hence two calls.
+            if self.stopped_by_scan:
+                self.get_logger().warn(f"actuator zeroed: scan not fresh {detail}")
+            else:
+                self.get_logger().info(f"actuator zeroed: command not fresh {detail}")
+        if not (self.stopped_by_watchdog or self.stopped_by_scan):
+            linear = clamp(self.last_cmd.linear.x, self.limits["max_linear_mps"])
+            angular = clamp(self.last_cmd.angular.z, self.limits["max_angular_rps"])
+            if self.front_blocked:
+                linear = min(linear, 0.0)  # back away and turn in place stay allowed
+            reverse_blocked, turn_blocked, reason = self.check_map(now, linear, angular)
+            if (reverse_blocked, turn_blocked) != (self.reverse_blocked, self.turn_blocked) and (reverse_blocked or turn_blocked):
+                self.get_logger().warn(
+                    f"map gate: {'reverse' if reverse_blocked else ''}{' and ' if reverse_blocked and turn_blocked else ''}"
+                    f"{'turn' if turn_blocked else ''} zeroed ({reason})"
+                )
+            self.reverse_blocked, self.turn_blocked, self.map_reason = reverse_blocked, turn_blocked, reason
+            if reverse_blocked:
+                linear = max(linear, 0.0)
+            if turn_blocked:
+                angular = 0.0
+            out.linear.x = ramp(self.output.linear.x, linear, self.max_linear_step)
+            out.angular.z = ramp(self.output.angular.z, angular, self.max_angular_step)
+        self.output = out
         self.actuator_pub.publish(out)
 
     def on_odometry(self, msg: Odometry):
@@ -114,8 +375,14 @@ class RoverVehicle(Node):
 
     def publish_status(self):
         now = self.get_clock().now()
-        if self.stopped_by_watchdog:
+        if self.stopped_by_scan:
+            level, message = DiagnosticStatus.WARN, "no fresh /sensors/lidar/scan: actuator command zeroed"
+        elif self.stopped_by_watchdog:
             level, message = DiagnosticStatus.WARN, "no fresh /cmd_vel: actuator command zeroed"
+        elif self.front_blocked:
+            level, message = DiagnosticStatus.WARN, "obstacle in front stop zone: forward motion zeroed"
+        elif self.reverse_blocked or self.turn_blocked:
+            level, message = DiagnosticStatus.WARN, f"map gate: {self.map_reason}: motion zeroed"
         else:
             level, message = DiagnosticStatus.OK, "driving"
         if not self.odometry_seen:
@@ -130,6 +397,14 @@ class RoverVehicle(Node):
                 KeyValue(key="vehicle_model_revision", value=self.revision),
                 KeyValue(key="command_timeout_s", value=str(self.timeout)),
                 KeyValue(key="watchdog_stopped", value=str(self.stopped_by_watchdog)),
+                KeyValue(key="scan_timeout_s", value=str(self.scan_timeout)),
+                KeyValue(key="scan_age_s", value="none" if self.scan_age(now) is None else f"{self.scan_age(now):.3f}"),
+                KeyValue(key="lidar_interlock_stopped", value=str(self.stopped_by_scan)),
+                KeyValue(key="front_obstacle_blocked", value=str(self.front_blocked)),
+                KeyValue(key="front_zone_points", value=str(self.front_points)),
+                KeyValue(key="reverse_map_blocked", value=str(self.reverse_blocked)),
+                KeyValue(key="turn_map_blocked", value=str(self.turn_blocked)),
+                KeyValue(key="map_gate", value=self.map_reason),
             ],
         )
         array = DiagnosticArray(status=[status])
@@ -155,6 +430,11 @@ def main():
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
+    except RuntimeError:
+        # Humble rclpy can fail to take a message while the SIGINT handler tears
+        # the context down; only that shutdown race is ignored.
+        if rclpy.ok():
+            raise
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

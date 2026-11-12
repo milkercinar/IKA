@@ -137,3 +137,50 @@ button:disabled { opacity: 0.3; cursor: default; }
 .badge.completed { color: var(--ok); border-color: #2fd08a55; background: #2fd08a10; }
 .badge.failed { color: var(--bad); border-color: #ff4d5e66; background: #ff4d5e12; }
 .badge.cancelled { color: var(--warn); border-color: #ffb34055; background: #ffb34010; }
+
+/* GNSS / RTK row (W02): fix quality is unknown until the contract has a field */
+.fix { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: var(--muted); cursor: help; }
+.fix > span:first-child { margin-right: 4px; }
+.state.bad { color: var(--bad); border-color: #ff4d5e66; }
+
+/* Map mode tabs + area drawing */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.tab { background: transparent; color: var(--muted); border-color: var(--line-2); font-weight: 600; padding: 8px; }
+.tab.on { background: var(--panel-2); color: var(--text); border-color: var(--accent); }
+.hint { color: var(--warn); font-size: 12px; margin: -4px 0 8px; }
+.link-btn { background: none; border: none; color: var(--muted); font-weight: 400; font-size: 12px; padding: 6px 0 0; text-align: left; text-decoration: underline; }
+.draft polygon, .draft polyline { fill: #ffb34014; stroke: var(--target); stroke-width: 2; stroke-dasharray: 6 4; }
+.draft circle { fill: var(--target); }
+
+/* Survey layers on the map */
+.area { fill: #3ea6ff0d; stroke: #7cc4ff; stroke-width: 1.5; }
+.passed { fill: none; stroke: #2fd08a; opacity: 0.16; stroke-linejoin: round; stroke-linecap: round; }
+.plan { fill: none; stroke: #c9d4e0; stroke-width: 1.2; stroke-dasharray: 3 4; opacity: 0.7; }
+.hazard .unc { fill: #ff4d5e1a; stroke: var(--bad); stroke-width: 1; }
+.hazard .mark { fill: var(--bad); stroke: #fff; stroke-width: 1; }
+.hazard.uncertain .unc { fill: #ffb34012; stroke: var(--warn); stroke-dasharray: 3 3; }
+.hazard.uncertain .mark { fill: none; stroke: var(--warn); stroke-width: 2; }
+.hazard .q { fill: var(--warn); font: 700 13px var(--mono); }
+.survey.stale { opacity: 0.4; }
+.legend { flex-wrap: wrap; }
+.lg-area { border: 1.5px solid #7cc4ff; border-radius: 2px !important; }
+.lg-passed { background: #2fd08a44; border-radius: 2px !important; }
+.lg-route { border-top: 2px dashed #c9d4e0; border-radius: 0 !important; height: 0 !important; }
+.lg-hazard { background: var(--bad); transform: rotate(45deg) scale(0.8); border-radius: 1px !important; }
+.lg-uncertain { border: 2px dashed var(--warn); }
+
+/* Survey panel */
+.side { overflow-y: auto; }
+.survey-panel.stale { border-color: #ffb34066; }
+.stale-tag { color: var(--warn); text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.areas { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line-2); margin: 10px 0 8px; }
+.a-scanned { background: var(--ok); }
+.a-degraded { background: var(--warn); }
+.a-unknown { background: #4a5a6c; }
+.a-unreachable { background: var(--bad); }
+.area-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.area-legend li { display: flex; align-items: center; gap: 6px; }
+.area-legend li code { margin-left: auto; color: var(--text); }
+.area-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.survey-panel .detail { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.buttons.wide-first { grid-template-columns: 1.8fr 1fr 1fr; }

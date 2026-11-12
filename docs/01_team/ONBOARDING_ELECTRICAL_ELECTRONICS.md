@@ -1,5 +1,7 @@
 # Nisa Koyak — Elektrik / Elektronik Onboarding
 
+**Yetki:** Nisa kendi elektrik tasarımı, hesap, test planı ve dokümantasyonunu Oğuzhan'ın günlük onayını beklemeden ilerletir. Gerçek enerjilendirme/hareket, satın alma ve güvenlik kabulü kendi kanıt ve yetkili insan kapılarını korur. [Karar yetkisi](DECISION_AUTHORITY.md).
+
 Role owner: Nisa Koyak. Scope: rover power architecture, electrical safety, battery/BMS/DC-DC, protection, E-stop, wiring/connectors, grounding/EMI, electrical schematics and bench acceptance planning.
 
 ## TURAN elektrik ve modül handoff'u (2026-11-04)

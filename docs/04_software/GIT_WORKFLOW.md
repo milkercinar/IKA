@@ -2,6 +2,8 @@
 
 Status: Canonical team workflow. Applies to every person and every AI-assisted session.
 
+Role owners may complete and merge their own CI-green feature PRs into `develop` without Oğuzhan's personal approval. The standing authority and limits are in [DECISION_AUTHORITY.md](../01_team/DECISION_AUTHORITY.md); GitHub repository access and required CI still apply.
+
 Machine setup, per-session commands, delivery commands and the AI checklist are in [TEAM_MACHINE_SETUP.md](TEAM_MACHINE_SETUP.md). Run the read-only preflight `bash scripts/check_dev_setup.sh` at the start of every session.
 
 ## Branch Roles
@@ -76,6 +78,8 @@ Repository administrators should protect `main` with:
 `develop` should require the same CI check before merge while still allowing normal integration PRs. Protection settings are external GitHub state; their actual enabled/disabled status must be checked rather than inferred from this document.
 
 ### Verified GitHub State (2026-10-09)
+
+Rechecked 2026-11-07 via GitHub API: `main` still requires **0** approving reviews; `develop` has no required PR review rule and still requires `validate`. GitHub is not asking for Oğuzhan's personal review to deliver a role PR to `develop`.
 
 Read back through the GitHub API after Oğuzhan applied the settings:
 

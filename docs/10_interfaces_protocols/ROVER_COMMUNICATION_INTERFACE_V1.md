@@ -27,7 +27,7 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | Topic | Suggested type | Producer -> consumer | Notes |
 | --- | --- | --- | --- |
 | `/sensors/lidar/points` | `sensor_msgs/msg/PointCloud2` | LiDAR adapter -> mapping/navigation | frame `lidar_link` |
-| `/sensors/lidar/scan` | `sensor_msgs/msg/LaserScan` | `pointcloud_to_laserscan` level projection -> Collision Monitor, `rover_vehicle` freshness | frame `base_link` (1.4.0); level obstacle slice, not the SLAM input; unobserved directions are +inf, never free |
+| `/sensors/lidar/scan` | `sensor_msgs/msg/LaserScan` | `pointcloud_to_laserscan` level projection -> Collision Monitor, `rover_vehicle` freshness | frame `base_link` (1.4.0); level obstacle slice of the own-body-filtered cloud (private `/lidar_self_filter/points`, ADR 2026-11-07 R7), not the SLAM input; stamp is the LiDAR stamp; unobserved directions are +inf, never free |
 | `/sensors/ground_detector/reading` | `rover_interfaces/msg/GroundDetectorReading` | Fake/Gazebo/physical adapter -> anomaly pipeline | frame `ground_detector_link`; normalized, vendor-neutral; no confirmed-mine semantics |
 | `/sensors/ground_detector/status` | `diagnostic_msgs/msg/DiagnosticArray` | detector adapter -> autonomy/Gateway | health/self-test; exact hardware fields remain private adapter detail |
 | `/sensors/imu/data` | `sensor_msgs/msg/Imu` | IMU -> localization | frame `imu_link` |
@@ -37,9 +37,9 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | `/sensors/camera/front/camera_info` | `sensor_msgs/msg/CameraInfo` | camera -> perception | calibrated values, no guesses |
 | `/localization/pose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | `lio_map_bridge` (GLIM) -> consumers/Gateway | frame `map`; base_link pose with GLIM covariance |
 | `/localization/odometry` | `nav_msgs/msg/Odometry` | local EKF -> Nav2 | `odom`/`base_link`; local EKF owns TF |
-| `/mapping/map` | `nav_msgs/msg/OccupancyGrid` | projection of the 3D map -> Nav2/Gateway | core 2D navigation map (1.4.0; producer node is the next R6 slice) |
-| `/mapping/points` | `sensor_msgs/msg/PointCloud2` | `lio_map_bridge` from GLIM -> storage/view/traversability | core 3D map in `map`; republished when GLIM updates its global map (at most every 10 s) |
-| `/mapping/traversability` | `nav_msgs/msg/OccupancyGrid` | 3D/terrain projection -> Nav2/Gateway | 2.5D-derived navigation product; not survey evidence |
+| `/mapping/map` | `nav_msgs/msg/OccupancyGrid` | `map_projection` -> Nav2/Gateway | core 2D navigation map in `map`: 100 obstacle (0.15-1.2 m above local ground, sim placeholders), 0 ground seen, -1 not observed (incl. under canopy); navigation occupancy only, never a survey/safety statement |
+| `/mapping/points` | `sensor_msgs/msg/PointCloud2` | `map_projection` -> storage/view | live core 3D voxel map in `map` (0.2 m × 0.1 m voxels returned in ≥ 2 scans, ground included), ~1 Hz; GLIM's loop-closure-corrected map stays private on `/glim_ros/map` |
+| `/mapping/traversability` | `nav_msgs/msg/OccupancyGrid` | `map_projection` -> Nav2/Gateway | 2.5D cost 0-99 from local ground slope and repeated sub-obstacle steps, 100 obstacle/lethal slope, -1 unknown; vehicle limits are simulation placeholders; not survey evidence |
 | `/mapping/survey_state` | `rover_interfaces/msg/SurveyGrid` | coverage evaluator -> planner/Gateway | evidence state; `scanned_no_indication` is not safe/cleared |
 | `/mapping/hazard_zones` | `rover_interfaces/msg/HazardZoneArray` | anomaly policy -> Nav2/Gateway | uncertainty-aware keep-out/exclusion zones |
 | `/cmd_vel_nav` | `geometry_msgs/msg/Twist` | Nav2 `controller_server` + `behavior_server` -> selector | autonomous candidate command; recovery behaviors use the same protected route |
@@ -57,7 +57,7 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | `/perception/scene_report` | custom, optional | advanced intelligence -> Gateway | add only by ADR |
 | `/perception/lidar/colorized_points` | `sensor_msgs/msg/PointCloud2` | front-camera/LiDAR fusion -> 3D view/storage | frame `map`; core minimum; visible points colorized, out-of-FOV points may remain uncolored |
 
-Core mapping publishes 3D `/mapping/points` plus front-camera `/perception/lidar/colorized_points`. Since ROS 1.4.0 the 3D mapper is GLIM LiDAR-inertial mapping (ADR 2026-11-04); `/mapping/map` and `/mapping/traversability` are projections of its 3D map. `/glim_ros/*` is a private implementation namespace consumed only by `lio_map_bridge`. Non-MQTT 3D Ground Station transport is TBD, but absence of the 3D/colorized minimum fails final core acceptance. Extra cameras do not exist in the contract until ADR.
+Core mapping publishes 3D `/mapping/points` plus front-camera `/perception/lidar/colorized_points`. Since ROS 1.4.0 the 3D mapper is GLIM LiDAR-inertial mapping (ADR 2026-11-04); `/mapping/map` and `/mapping/traversability` are projections of its 3D map. `/glim_ros/*` is a private implementation namespace consumed only by `lio_map_bridge`; the live `/mapping/points` and the 2D/2.5D grids come from `map_projection`. Non-MQTT 3D Ground Station transport is TBD, but absence of the 3D/colorized minimum fails final core acceptance. Extra cameras do not exist in the contract until ADR.
 
 Survey states are exactly `unknown`, `scanned_no_indication`, `suspected_hazard`, `degraded_scan`, `authority_confirmed_clear`, `authority_confirmed_hazard`. Rover software may assign only the first four. No-indication or rover traversal never implies safe/cleared/mine-free ground.
 

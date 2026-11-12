@@ -9,7 +9,7 @@ install(
 
 # Manual-check tool (simulation evaluation only, reads test-only ground truth).
 install(
-  PROGRAMS scripts/localization_error_monitor.py
+  PROGRAMS scripts/localization_error_monitor.py scripts/record_demo_bag.sh
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -25,6 +25,12 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_localization.py TIMEOUT 300)
   # Headless GLIM LiDAR-inertial mapping / map -> odom test (MVP R6, EXP_SLAM_001 LIO slice).
   add_launch_test(test/test_sim_mapping.py TIMEOUT 420)
+  # rover_vehicle LiDAR/command freshness interlock vs Humble Collision Monitor fail-open (MVP R7); no Gazebo.
+  add_launch_test(test/test_freshness_interlock.py TIMEOUT 120)
+  # Headless Nav2 + teleop command-chain acceptance (MVP R8, EXP_NAV_001).
+  add_launch_test(test/test_sim_navigation.py TIMEOUT 900)
+  # Headless SurveyArea coverage + evidence state (MVP R13 slice 1, EXP_SURVEY_001).
+  add_launch_test(test/test_sim_survey.py TIMEOUT 1200)
 endif()
 
 ament_package()

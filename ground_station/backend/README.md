@@ -38,6 +38,7 @@ Route names are this task's proposal; MQTT topics and JSON fields are frozen els
 | GET | `/api/rover` | Snapshot: `pose.local_map`, `pose.wgs84` (kept separate), latest message per topic with `received_at` and `stale`, rejected-message counters |
 | GET | `/api/missions` | Missions sent or seen in this process, newest first (memory only; DB TBD) |
 | POST | `/api/missions/navigate` | Body `{"coordinate_system": "local_map", "target": {"x_m", "y_m", "yaw_rad", "z_m"?}}`. Backend adds `mission_id` and `frame_id: map`, validates against `command_navigate.schema.json`, publishes `rover/{rover_id}/command/navigate` |
+| POST | `/api/missions/survey` | Body `{"boundary": [{"x_m", "y_m"}, ...], "policy_version"?}` (at least 3 corners, default policy `survey-policy-v0.1`). Backend adds `mission_id`, `coordinate_system: local_map`, `frame_id: map`, validates against `command_survey_area.schema.json`, publishes `rover/{rover_id}/command/survey_area`. Polygon shape (self-crossing, area limits) is checked by the rover, which answers on `mission/status` |
 | POST | `/api/missions/{mission_id}/stop` | Body `{"reason"}` (default `operator_request`) -> `command/stop` |
 | POST | `/api/missions/return_home` | Body `{"reason"}` (default `operator_request`) -> `command/return_home` with new `mission_id`, `home_reference: configured_home` |
 

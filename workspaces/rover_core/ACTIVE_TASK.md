@@ -1,16 +1,16 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (dört dilim teslim edildi)
+Status: IN_PROGRESS (MVP R13; dilim 1 teslim, dilim 2 sıradaki)
 
-- Son güncelleme: 2026-11-04
+- Son güncelleme: 2026-11-11
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın kararıyla ("gerçek tankımıza en yakın ... C seçeneği", GLIM PPA'ya izin, ölçüler)
-- Görev kimliği: `R6-LIO-INTEGRATION-029` (MVP R6 dördüncü dilimi; önceki dilimler `0281cc0`, `6099cfc`, `63968f3`)
-- Branch: `feature/autonomy-r6-lio-mapping`
-- Amaç: GLIM'i kalıcı olarak entegre etmek: `lio_map_bridge` (`map -> odom`, `/localization/pose`, `/mapping/points`), seviye tarama, ROS contract 1.4.0, testler.
-- Ortak bileşen: `rover_navigation` (GLIM launch/config, `lio_map_bridge`, tarama projeksiyonu), `rover_bringup` (launch, rviz, testler), `compatibility/*` (ROS 1.4.0), `rover_simulation` dünya/arazi/launch, `config/simulation/{sandbox_dimensions,sensor_models}.yaml`, `rover_description` (LiDAR görseli/test), `rover_navigation` sim Collision Monitor poligonu, `docker/Dockerfile.sim`, `interfaces/tests/validate_ros_contract.py`.
-- Mevcut kontrol noktası: GLIM entegrasyonu tamam ve test edildi (ROS 1.4.0). Kalan R6 işi: `/mapping/map` + `/mapping/traversability` projeksiyonu, harita kaydetme, tam `EXP_SLAM_001`.
-- Son doğrulama: 2026-11-04 GLIM entegrasyonu: tam suit iki koşu (1. koşu 82'de 1 aralıklı smoke kapanış çökmesi, smoke tek başına 3/3; 2. koşu 82/82, 1 atlanan); `EXP_SLAM_001` LIO dilimi 0.013 m. Önceki: orman dünyası 70/70; arazi dilimi 68/68 (`EXP_SLAM_002` 0.007 m); önceki dilim: yeni imaj `ika-dev-sim:latest` (`4690f94ab62b`, GLIM 1.2.2); tam colcon suit 63 test (tek etiket testi düzeltilip paket 16/16 yeniden koşuldu); `EXP_SLAM_002` yeni modelle 0.006 m / 0.0001 rad; GUI'de Airy profili ~9.8 Hz, `/clock` ~244 Hz; altı repo validatörü.
-- Sonraki adım: 3B haritadan `/mapping/map` ve `/mapping/traversability` projeksiyon düğümü.
-- Çakışma kontrolü: Diğer workspace aktif görevleri bu dosyalara dokunmuyor.
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("ne yapmamız gerekiyorsa devam edelim")
+- Görev kimliği: `R13-SURVEY-SLICE1-037` (önceki `R8-MAP-GATE-036` `00caab6`)
+- Branch: `feature/r13-survey-slice1`
+- Amaç: Ground Station'ın verdiği local-map poligonunu SurveyArea ile taramak; kanıt ızgarası, durum, rota, alan metrikleri; Gateway köprüsü.
+- Ortak bileşen: yeni `rover_survey`, `rover_gateway`, `rover_bringup` sim launch ve testi; Zeynep'in UI'ı (değişmedi).
+- Mevcut kontrol noktası: Dilim 1 teslim (ADR "R13 Dilim 1", `EXP_SURVEY_001`).
+- Son doğrulama: Tam suit 183 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_survey` 24 birim testi; `rover_gateway` 30 (3 koşu, temiz). `test_sim_survey` iki koşu: 4 × 3 m alan `completed` (`ALL_REACHABLE_CELLS_VISITED`), 12.00/12.00 m² geçerli, bozulmuş/bilinmeyen/erişilemeyen 0, 749 geçerli örnek; geçersiz poligonlar reddedildi. Canlı GUI + `gs-backend` API: aynı alan `partial` (%2.7 kalıntı), `autonomous`, rota revizyon 1, backend reddi 0.
+- Sonraki adım: R13 dilim 2: şerit uçlarında yerinde dönüşün taranmamış zemini süpürmemesi (kabul 3), bozulmuş/erişilemez senaryo metrikleri, görev başına harita kaydet/geri yükle.
+- Çakışma kontrolü: `origin/develop` `00caab6`'dan beri commit öncesi yeniden kontrol edilecek.

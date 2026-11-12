@@ -1,6 +1,6 @@
 schema_version: "1.0"
 status: simulation_only
-revision: sim_vehicle_v0.1
+revision: sim_vehicle_v0.2
 evidence_source: generic_software_sandbox_not_datasheet_or_measurement
 # Generic tracked-drive behaviour for the L1 simulation rover (MVP R4).
 # Motor/driver/encoder hardware is reported present but unverified; none of
@@ -16,6 +16,32 @@ watchdog:
   # rover_vehicle zeroes the actuator command when the final /cmd_vel is older than this.
   command_timeout_s: 0.5
   output_rate_hz: 50.0
+interlocks:
+  # MVP R7 freshness interlock (ADR 2026-10-09: Humble Collision Monitor ignores
+  # stale sources, so rover_vehicle must stop on its own). Actuation is zeroed
+  # when the newest /sensors/lidar/scan header stamp is older than this, or no
+  # scan has arrived. 0.3 s = three missed scans at the 10 Hz sim LiDAR;
+  # simulation placeholder, the physical value is TBD until bench evidence.
+  scan_timeout_s: 0.3
+  # After any stop, output speeds may only grow at limits.max_*_accel (resume
+  # without a jump); reducing speed or stopping is never rate-limited.
+  # MVP R8 front obstacle gate: forward motion is zeroed while at least this
+  # many /sensors/lidar/scan returns lie in sandbox_dimensions.yaml
+  # base_envelope.front_stop_zone_xy_m; reversing and turning stay allowed.
+  # Same count as the Collision Monitor zones (max_points 3 = trigger above 3
+  # points there, here at 3 or more). Simulation placeholder.
+  front_stop_min_points: 3
+  # MVP R8 map gate (ADR 2026-11-11): reversing and turning in place are checked
+  # against the remembered /mapping/traversability, because the LiDAR is blind
+  # behind its mount plane. Checked distance/angle = |speed| x horizon, at least
+  # the minimum. map_timeout_s: older grid = no map (reversing blocked; the map
+  # comes at ~1 Hz). Simulation placeholders.
+  map_gate:
+    horizon_s: 1.5
+    min_reverse_check_m: 0.3
+    min_turn_check_rad: 0.35
+    map_timeout_s: 3.0
+    check_period_s: 0.1
 gazebo_tracks:
   # Fortress TrackedVehicle/TrackController parameters (from the upstream example).
   steering_efficiency: 0.5

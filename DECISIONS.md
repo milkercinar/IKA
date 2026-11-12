@@ -1,5 +1,196 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-11 — R13 Dilim 1: SurveyArea Orkestratörü, Kanıt Izgarası ve Gateway Tarama Köprüsü (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "ne yapmamız gerekiyorsa devam edelim"; Current MVP R13). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: `SurveyArea`, `SurveyGrid`, `SurveyStatus`, `/mapping/survey_state`, `/mission/survey_status`, `/navigation/survey_route` ve MQTT `command/survey_area`, `mission/survey_status`, `navigation/survey_route` 1.4.0 / 1.1.0'da tanımlı. Eylem sunucusunun adı `survey_area`: sözleşme yalnız tipi kaydeder (Nav2'de de `NavigateToPose` → `navigate_to_pose`); ad aynı kuralla tipten türetildi, yeni bir ad uydurulmadı.
+
+Context:
+- Arayüzün "Alan tarama" komutu Gazebo'da `SURVEY_NOT_AVAILABLE` alıyordu; ROS tarafında SurveyArea yoktu. R8 Nav2 zinciri ve R3 sentetik dedektörü hazırdı.
+
+Decision:
+- Yeni `rover_survey` paketi, `survey_manager`: poligon doğrulama (basit, sonlu, `map`, alan sınırları; WGS84/global tarama kapalı), en uzun kenara paralel boustrophedon şeritleri (politika aralığını aşmayan en az şerit, eşit dağıtılmış; dedektör ofseti kadar geri kaydırılmış base_link hedefleri), Nav2 NavigateToPose ile sıralı yürütme (normal güvenli komut zinciri ve `rover_vehicle` kapıları).
+- Kanıt: bir dedektör örneği swath diskini yalnız sağlık OK, kalite, okuma yaşı, dedektörün harita pozu, hız ve dedektör yüksekliği (palet temas düzlemine göre, okumada yükseklik alanı olmadığından pozdan) politikayı geçerse `scanned_no_indication` yapar; geçmeyen örnek yalnız bilinmeyen hücreyi `degraded_scan` yapar, taranmışı hiç düşürmez; eşik üstü geçerli örnek `suspected_hazard` (keep-out R14). Okumalar TF yetişene kadar kuyrukta bekler ve kendi anlarındaki pozla işlenir.
+- Erişilemez yalnız ölümcül traversability ya da Nav2'nin gerçekten başaramadığı şerit hedefi çevresidir; Nav2 etkin değilse ya da hedefi reddederse tarama `NAV2_UNAVAILABLE` / `NAV2_REJECTED` ile durur (alan erişilemez sayılmaz). Sonuç `completed` (bütün ulaşılabilir hücreler politika altında ziyaret edildi; bilinmeyen ≤ %2) ya da `partial`; ikisi de "güvenlik sertifikası değildir" der.
+- Politika `survey-policy-v0.1` (swath 1.0 m, bindirme 0.1, hücre 0.2 m, eşik 0.5 ve geçerlilik sınırları), hepsi sim yer tutucusu; sürüm her ızgarada ve MQTT durumunda.
+- Gateway: `command/survey_area` → SurveyArea (politika sürümü uyuşmazsa `SURVEY_POLICY_MISMATCH`, poligon reddi `SURVEY_REJECTED`), `/mission/survey_status` → `mission/survey_status` (2 s'de bir, faz → durum), `/navigation/survey_route` → `navigation/survey_route` (aday rota sınıfı), "Durdur" taramayı da iptal eder, yeni görev eskisinin hedefini iptal eder.
+
+Consequences:
+- `rover_survey/test/test_coverage.py` 24 test; `rover_gateway/test/test_commands.py` +3 (sahte SurveyArea sunucusu). `rover_bringup/test/test_sim_survey.py` (EXP_SURVEY_001): 4 × 3 m alan `completed`, 12.00/12.00 m² geçerli, 749 geçerli örnek. Canlı GUI + `gs-backend`: aynı alan `partial` (%2.7 kalıntı), durum `autonomous`, backend reddi 0.
+- Açık (R13 dilim 2): şerit uçlarında yerinde dönüşün taranmamış zemini süpürmemesi (kabul 3), görev başına harita kaydet/geri yükle. R14: keep-out ve yeniden planlama.
+
+## 2026-11-11 — R8 Harita Kapısı: Geri Gitme ve Dönüş Hatırlanan 3B Haritaya Göre (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "arkasında döneceği zaman haritaladığı bulutta kendi konumunu ve yönelmeye çalışacağı alanı kontrol etmeli"). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: `/mapping/traversability` 1.4.0'da Nav2 maliyet girdisi olarak zaten tanımlı; yeni tüketiciler `rover_vehicle` ve lokal maliyet haritası; `/vehicle/status`'a tanı anahtarları.
+
+Context:
+- Öne yatık Airy aday LiDAR montaj düzleminin arkasını anlık görmez. Ön kapı (R8 ek) yalnız önü korur; geri gitme ve yerinde dönüşte aracın gireceği alan anlık taramada yoktur, ama araç oraya gelirken onu görmüş ve 3B haritaya (`/mapping/points` → `/mapping/traversability`) yazmıştır.
+- Nav2 global planlayıcı zaten bu haritayla planlıyordu; lokal maliyet haritası (kontrolcü ve spin/backup çarpışma kontrolü) ve teleop dahil son kapı hatırlanan haritaya bakmıyordu.
+
+Decision:
+- `rover_vehicle` harita kapısı (son kapı, her komut kaynağı için): geri komutunda ayak izinin yeni kaplayacağı alan (|v| × 1.5 s, en az 0.3 m), yerinde dönüşte süpüreceği alan (|ω| × 1.5 s, en az 0.35 rad, komut yönünde) TF `map -> base_link` pozunda `/mapping/traversability`'de okunur. 100 (engel/dik eğim) o hareketi keser. Gözlenmemiş (-1) hücre **geri gitmeyi** keser (kör alan serbest değildir), **dönüşü kesmez**: arkasını hiç görmemiş araç (ör. açılış) dönüp bakabilmelidir; dönüşte süpürülen alan ayak izinin dönüş çemberi içindedir ve ön kapı önü korur. Izgara 3 s'den eskiyse ya da poz yoksa geri gitme kapalıdır. Diğer hareketler serbest kalır (ileri, ters yöne dönüş). Değerler `vehicle_model.yaml` `interlocks.map_gate`'te (sim yer tutucusu).
+- Nav2 lokal maliyet haritasına aynı ızgara üç değerli `StaticLayer` olarak eklendi: kontrolcü ve spin/backup çarpışma kontrolü arkadaki/yandaki haritalı engelleri görür; pürüzlülük maliyeti yalnız global planlamada kalır.
+- Gateway: `REVERSE_BLOCKED`, `TURN_BLOCKED` uyarıları.
+
+Consequences:
+- `test_rover_vehicle.py` (+7): arkada haritalı engel geriyi keser (ileri/dönüş serbest), uzaktaki engel kesmez, gözlenmemiş zemin geriyi keser dönüşü kesmez, süpürmedeki engel yalnız o yöndeki dönüşü keser, harita/poz yoksa ya da bayatsa geri kapalı, harita pozu kullanılır, süpürülen alan bugünkü ayak izini dışlar. `test_freshness_interlock` `test_3` (gerçek Collision Monitor): arkada haritalı engel varken Collision Monitor −0.20 m/s geçirir, aktüatör 0; engel kalkınca geri serbest. `test_sim_navigation`: backup hedefte hâlâ çalışır (arka, gelinen yol olarak gözlenmiş).
+- Açılışta aracın arkası hiç gözlenmediği için ilk geri gitme kapalıdır (beklenen; önce dönüp bakmalı). Haritada olmayan (sonradan gelen, hareketli) bir arka engel görülmez; bu bir sınırdır, arka sensör/kamera ayrı ADR'dir.
+- Harita doğruluğu kapının doğruluğudur (EXP_SLAM_003: yakın menzilde kesinlik ~0.95); fiziksel değerler TBD, fiziksel hareket kapısı değişmez.
+
+## 2026-11-11 — Gateway Komut Dilimi (R9'dan öne çekildi): navigate/stop/return_home → Nav2
+
+Status: Accepted (Oğuzhan Elmas: "önceki gateway köprüsünü de yap"; 13 Kasım sunumunda arayüzden hedef verilebilsin). MQTT 1.1.0, payload 1.0.0, ROS 1.4.0 değişmez: komut ve `mission/status` topic'leri ile şemaları 1.1.0'da zaten tanımlı; Fake Rover aynılarını kullanıyor.
+
+Context:
+- Telemetri dilimi (2026-11-08) yalnız rover → arayüz yönündeydi; arayüzün "Hedefe git / Durdur / Eve dön" komutları MQTT'ye gidiyor ama simülasyon tarafında dinleyen yoktu ("gönderildi"de kalıyordu).
+- R8 ile Nav2 zinciri kabul edildi; Gateway'in yapması gereken yalnız NavigateToPose göndermek ve sonucu bildirmek.
+
+Decision:
+- `rover_gateway` aynı düğüm ve aynı MQTT oturumunda (rover başına tek Gateway kuralı) `command/navigate|stop|return_home|survey_area`'ya qos 1 abone olur. Kurallar Fake Rover ile aynı: retained komut çalıştırılmaz, şema doğrulanır, `rover_id` eşleşmeli, aynı `message_id` en fazla bir kez çalışır; paho iş parçacığı yalnız ayrıştırır, yürütme ROS iş parçacığındadır.
+- `navigate` (yalnız `local_map`/`map`) → `navigate_to_pose` hedefi; `wgs84` → `failed WGS84_NOT_SUPPORTED` (kabul edilmiş georeferans yok; sessizce dönüştürülmez). Yeni hedef çalışanı `cancelled PREEMPTED_BY_NEW_MISSION` yapar.
+- `stop` → NavigateToPose'un bütün hedefleri iptal edilir (sıfır kimlikli CancelGoal; RViz'den verilenler dahil); aktif görev `cancelled`. Gateway hiçbir zaman hız komutu yayınlamaz; durma Nav2 iptali ve zincir üzerinden olur.
+- `return_home` → yalnız açıkça ayarlanmış ev (`home_xy` parametresi, `local_map` metre); ayarlı değilse `failed HOME_NOT_CONFIGURED`. Simülasyonda harita orijini spawn pozudur, gösterimde `home_xy:=0,0`.
+- `survey_area` → `failed SURVEY_NOT_AVAILABLE` (MVP R13'e kadar).
+- `mission/status` (retained): `created → accepted → running → completed|failed|cancelled`; ilerleme Nav2 `distance_remaining`'inden (görülen en büyük kalan mesafeye göre); Nav2 yoksa `NAV2_UNAVAILABLE`, reddederse `NAV2_REJECTED`, sonlandırırsa `NAV2_ABORTED`. Aktif görev sırasında `telemetry/status` `operating_state` = `autonomous`.
+
+Consequences:
+- `rover_gateway/test/test_commands.py`: alım kuralları + gerçek Gateway düğümü sahte NavigateToPose sunucusuna karşı (tamamlama, durdurma/iptal, önalım, Nav2 sonlandırması, desteklenmeyen komutlar, ev ayarı, Nav2 yok); 10 ardışık koşu kararlı.
+- Canlı GUI sim + mosquitto 2.0.18 + `gs-backend` API (arayüzün kullandığı yol): (10, 3.5) hedefi 41 s'de `completed` (ilerleme %0 → %100), dönüşte durdurma 1 s içinde `cancelled` ve araç durdu, ikinci eve dönüş (0.22, 0.11)'de `completed`, alan tarama `failed SURVEY_NOT_AVAILABLE`; görev sırasında `autonomous`; backend reddi 0.
+- Bag tekrar oynatmada (Nav2 yok) komutlar `failed NAV2_UNAVAILABLE` alır; telemetri değişmez.
+- R9'un kalanı (SurveyArea, survey_status/route/anomaly köprüsü, R14 keep-out) planda kalır.
+
+## 2026-11-11 — R8 ek: Yöne Duyarlı Ön Engel Kapısı (`rover_vehicle`) ve Collision Monitor Yavaşlatma Bölgesi (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: tank kutunun önünde kilitlendi, "burada düzeltmen gerekenleri de düzelt"). R8 ADR'sindeki Collision Monitor `stop` bölgesinin yerini alır. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; komut zinciri topolojisi aynı; `/vehicle/status`'a yalnız tanı anahtarları eklendi.
+
+Context:
+- GUI simde operatör teleop ile aracı kutuya sürdü; Collision Monitor `stop` bölgesi doğru biçimde durdurdu ama bölgede nokta kaldıkça geri gitme ve dönüşü de sıfırladı: araç ne kendisi ne operatör tarafından kurtarılabildi (yalnız zinciri atlayan doğrudan `/cmd_vel` ile).
+- İzole ölçüm (Humble Nav2 1.1.20, gerçek `collision_monitor`, sentetik tarama): `stop` bölgesinde duvar varken ileri 0, geri ve dönüş hiç çıkmıyor; `approach` bölgesi (time_before_collision 1 ve 3 s) duvar bölgenin içindeyken bile ileri 0.3 m/s'yi değiştirmeden geçiriyor (tetiklenmiyor); `slowdown` bütün komutları oranla küçültüyor, hiçbirini kilitlemiyor.
+
+Decision:
+- Sert durdurma `rover_vehicle`'dedir (zaten tarama tazeliği kilidinin ve son kapının sahibi): `/sensors/lidar/scan`'de en az `interlocks.front_stop_min_points` (3) dönüş `sandbox_dimensions.yaml` `front_stop_zone_xy_m` (önde 1.00 m, |y| ≤ 0.486; öz-filtre kutusunun 0.10 m ötesi) içindeyse **yalnız ileri** hız sıfırlanır; geri gitme ve yerinde dönüş serbesttir. Bölge ayak izinin çevrel yarıçapının (0.873 m) dışında başladığı için yerinde dönüş bölgedeki bir noktaya süpürmez. Tarama `base_link` değilse ileri hareket kapalıdır (fail-closed). Durdurma anında, devam R7 rampasıyla.
+- Collision Monitor `SandboxSlowdown` (önde 1.50 m, oran 0.5) yalnız yavaşlatır; `stop` bölgesi yasaktır (CI). Gateway `front_obstacle_blocked`'u `OBSTACLE_AHEAD` uyarısı olarak bildirir.
+
+Consequences:
+- `test_rover_vehicle.py` (+5): ileri kesilir/geri ve dönüş geçer, ileri kavis dönüşe iner, bölge dışı/temizlenince devam, yanlış frame ileriyi keser, durum anahtarları, `dimensions_file` zorunlu. `test_freshness_interlock.py` `test_2`: gerçek Collision Monitor ile duvar önünde Collision Monitor ileriyi 0.20 → 0.10 m/s yavaşlatır, aktüatör 0; geri −0.10 m/s geçer.
+- Canlı GUI sim: kutuya teleop ile 0.3 m/s sürüş → ön modül ucu kutu yüzünden 0.17 m'de durdu (15 nokta, durum WARN), ardından 0.26 m geri ve yerinde dönüş çalıştı; Nav2 hedefleri aynı oturumda tamamlandı.
+- Sınırlar: LiDAR montaj düzleminin arkası kör; geri gitme ve dönüş aynı gün "R8 Harita Kapısı" ADR'siyle hatırlanan haritaya göre denetlenir. Kapı sayısal değerleri sim yer tutucusudur; fiziksel kapı değişmez.
+
+## 2026-11-11 — R8 Nav2 Proje Parametreleri, Collision Monitor Bölgesi ve `/navigation/status` (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas, Rover Core sahibi: "tamam devam edelim", MVP R8). Collision Monitor `stop` bölgesi aynı gün "R8 ek" ADR'siyle yöne duyarlı `rover_vehicle` ön kapısı + yavaşlatma bölgesine çevrildi. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: kullanılan bütün topic'ler (`/cmd_vel_*`, `/navigation/status`, `/mapping/traversability`, `/sensors/lidar/scan`, `/localization/odometry`) 1.4.0'da zaten tanımlı; komut zinciri topolojisi ve `safe_navigation.launch.py`'nin zorunlu `params_file`'ı aynen kalır.
+
+Context:
+- R0'dan beri kanonik güvenli Nav2 launch'ı vardı ama proje Nav2 parametre dosyası yoktu; yalnız yayıncı grafiği test edilmişti, hedefe gidiş/kurtarma/teleop değil.
+- R7 tarama öz-filtresi aracın gövde + ön modül kutusundaki (x -0.70..0.90, |y| ≤ 0.436) bütün dönüşleri siler. Collision Monitor `SandboxStop` bölgesi gövde zarfıydı (±0.65 × ±0.386), yani tamamen bu kutunun içindeydi: Collision Monitor taramada asla nokta göremez, hiç tetiklenemezdi (R8'de bulundu; R7 ADR'si "ayak izi bu kutuyu kapsamalı" diye not etmişti).
+- İlk canlı denemede 0.25 m'lik ön bölge hedefin yakınındaki bir kayayı yakaladı; Humble `stop` bölgesi yöne bakmadan bütün hareketi durdurduğu için dönüş, backup ve teleop da engellendi ve araç kilitlendi.
+
+Decision:
+- `rover_navigation/config/nav2_simulation.yaml` (SIMULATION-ONLY): Regulated Pure Pursuit (yolun yönüne yerinde döner, kendi başına geri gitmez), NavFn A*; global maliyet haritası `map`'te `/mapping/traversability` (üçlü değil, pürüzlü zemin daha pahalı; gözlenmemiş hücreden plan geçebilir ve görülünce yeniden planlanır, gözlenmemiş hiçbir yerde "serbest" diye raporlanmaz) + tarama engel katmanı; lokal maliyet haritası `odom`'da tarama; `inf_is_valid: false` (montaj düzleminin arkası kör, sonsuz ışın temizlemez); davranışlar spin/backup/drive_on_heading/wait (`assisted_teleop` yok: teleop yalnız `/cmd_vel_teleop`'a girer); smoother sınırları 0.5 m/s, 0.8 rad/s (`vehicle_model.yaml` sınırlarının içinde, teleop dahil her kaynağı sınırlar). Bütün değerler sim yer tutucusudur.
+- `sandbox_dimensions.yaml` `sandbox_v0.6`: `navigation_footprint_xy_m` = ölçülmüş gövde + ön modül (x 0.85 = dedektör orijini + 0.1, öz-filtreyle aynı ön kenar; yarı genişlik 0.20 = sim işareti); `collision_monitor_polygon_xy_m` → `collision_monitor_stop_polygon_xy_m` = öz-filtre kutusunun hemen dışı (önde 1.00, arkada -0.75, yanlarda ±0.486). Bölge ince son çare bandıdır; mesafeyi Nav2 sağlar. CI ikisinin kopyalarını (`nav2_simulation.yaml` iki maliyet haritası, `safe_control_simulation.yaml`) denetler; `test_description` bölgenin öz-filtre kutusunu aştığını denetler.
+- `scripts/navigation_status_relay.py`: `navigate_to_pose` eylem durumunu sözleşmedeki `/navigation/status`'a (`state_reliable`) aktarır; komut göndermez. `safe_navigation.launch.py`'ye eklendi.
+- `sim.launch.py navigation:=true` (varsayılan false) zinciri proje parametreleriyle açar; açıkken operatör teleop'u `/cmd_vel_teleop`'a remap edilir. Varsayılan kapalı kalır: mevcut Nav2'siz sim testleri `/cmd_vel`'i doğrudan sürer.
+
+Consequences:
+- `rover_bringup/test/test_sim_navigation.py` (EXP_NAV_001): yayıncılar tam; (10, 3.5) hedefi SUCCEEDED, kutuya en az 1.18 m (eşik 0.873 m), hata 0.37 m; spin 1.59 rad, backup 0.29 m; teleop mux önceliği, `/cmd_vel` ≤ 0.80 rad/s, bırakınca Nav2 devam; hiçbir anda direkt `/cmd_vel` yayıncısı yok. R7 tazelik testi değişmeden geçer (aynı suit).
+- Bilinen Humble sınırı: bölgede nokta varken araç ne dönerek ne geri giderek kurtulabilir; operatör de teleop ile kurtaramaz. Fiziksel işletmede bu durum ayrı bir kurtarma prosedürü ister; yöne duyarlı bölge (yeni Collision Monitor) ayrı ADR'dir.
+- RViz'e "2D Goal Pose", plan, ayak izi ve durdurma bölgesi eklendi; elle kontrol listesi R8 maddeleri (20-23).
+- Fiziksel değerler TBD; fiziksel hareket kapısı değişmez.
+
+## 2026-11-08 — Gateway Telemetri Dilimi (R9'dan öne çekildi) ve Simülasyon Kayıt/Tekrar Oynatma Gösterimi
+
+Status: Accepted (Oğuzhan Elmas, Rover Core/Gateway sahibi: "tamam başla"; 13 Kasım sunumu için Emir Çetin Memiş'in rosbag→UI isteği). MQTT 1.1.0, payload 1.0.0 ve ROS 1.4.0 değişmez; yalnız mevcut sözleşmenin Gazebo/fiziksel tarafı ilk kez uygulanır.
+
+Context:
+- Sunumda Ground Station UI'ın simülasyon verisini göstermesi istendi (canlı veya rosbag ile). UI yalnız backend üzerinden MQTT dinler; ROS'tan MQTT'ye köprü (`rover_gateway`) boş iskeletti (R9, plan sırası R8 → R13 → R14 → R9). Bag dosyası tek başına UI'a giremez; seri 433 MHz telemetri radyosu IP/MQTT mimarisine uymadığı için kullanılmadı (saha ağı internetsiz özel IP link olarak tanımlı).
+
+Decision:
+- `rover_gateway` `telemetry_gateway`: `/localization/pose` + `/localization/odometry` → `telemetry/pose` (`local_map`, 2 Hz, Fake Rover ile aynı), `/vehicle/status` → `telemetry/status` (değişince hemen, yoksa 2 s), `/vehicle/battery` → `telemetry/battery` (10 s). Her yük yayından önce `interfaces/schemas` ile doğrulanır; kurulu kopyalar `share/rover_gateway/contract` altındadır (Humble imajının jsonschema 3.2'sinde draft-7 doğrulayıcı; şemaların kullandığı anahtar sözcükler aynıdır).
+- Durum eşlemesi (dış anlam, Zeynep'e handoff): otonomi yürütücüsü olmadığından hareket `manual`, komut bekçisi durdurmuş `idle`, R7 LiDAR kilidi `stopped` + `LIDAR_STALE`, adaptör ERROR `fault` + `VEHICLE_ERROR`, araç durumu 5 s gelmezse `fault` + `VEHICLE_STATUS_STALE`; konum 3 s gelmezse konum yayınlanmaz ve `LOCALIZATION_STALE` (`warning`); batarya < %20 `LOW_BATTERY`. Kodlar Gateway tanımlı dizelerdir (şema serbest dize; kayıt defteri yok).
+- Tazelik duvar saatidir; canlı sim ve `ros2 bag play` aynı davranır, duran bir kayıt bayat görünür. Yapılandırma ortam değişkenlerinden (`ROVER_ID`, `ROVER_MODE` gazebo|real, `MQTT_*`); sır kaynakta yoktur. Rover başına tek Gateway (aynı istemci kimliği).
+- Komut köprüsü (navigate/stop/return_home/survey) bu dilimde yoktur ve `command/*` dinlenmez; R9'un geri kalanı ve Nav2 (R8) sırası korunur.
+- `rover_bringup/scripts/record_demo_bag.sh`: Gateway girdileri + harita ürünleri + tarama + TF + `/clock`; ham LiDAR bulutu ve kamera hariç (~0.2 MB/s). Tekrar oynatma `docker/Dockerfile.ros` imajında yalnız `rover_gateway` derlenerek yapılır; kullanım `docs/07_ground_station/SIM_TELEMETRY_DEMO.md`.
+
+Consequences:
+- Ground Station backend/UI kod değişikliği olmadan Fake Rover yerine sim/bag verisini gösterir (doğrulandı: canlı headless sim ve bag → mosquitto 2.0.18 → `gs-backend` v0.1 → UI; backend reddi 0).
+- 2D/3B harita MQTT'de yoktur; sunumda RViz'de gösterilir (3B aktarım T5).
+- Headless yazılımsal render ~0.3× gerçek zamanda araç durumu seyrek gelir; gösterim kaydı GPU'lu GUI simülasyonla alınmalıdır.
+- Broker kimlik doğrulaması/TLS hâlâ TBD; iki bilgisayarlı canlı gösterim yalnız ayrı, internete kapalı ağda yapılır.
+
+
+## 2026-11-07 — R7 `rover_vehicle` Komut/LiDAR Tazelik Kilidi, Tarama Öz-Filtresi ve Gazebo Kapanışı (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas, Rover Core sahibi: "tamam devam edelim ozaman", MVP R7). Kilit duruşu `rover_vehicle` logunda `actuator zeroed: scan not fresh` WARN olarak (komut duruşu INFO) tarama ve komut yaşıyla görünür. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: `/sensors/lidar/scan`'in `rover_vehicle` tazelik amacı 1.4.0'da zaten tanımlıydı; `/vehicle/status`'a yalnız tanı anahtarları, taramanın önüne özel `/lidar_self_filter` öz-filtresi eklendi.
+
+Context:
+- ADR 2026-10-09: Humble Collision Monitor bayat kaynağı yok sayar ve isteneni geçirir (fail-open). `rover_vehicle` yalnız `/cmd_vel` bekçisine sahipti; LiDAR kesilince aktüatör sürmeye devam edebilirdi.
+- Tarama yalnız gelmeyerek değil, eski damgayla da bayat olabilir (Humble fail-open senaryosu eski damgalı taramadır); geliş zamanına bakan bir kilit bunu kaçırır.
+
+Decision:
+- `rover_vehicle` `/sensors/lidar/scan`'e (`sensor_stream`) abone olur ve tazeliği **başlık damgasından** ölçer: en yeni damga `interlocks.scan_timeout_s`'ten (sim 0.3 s = 10 Hz'de üç kaçırılan tarama) eskiyse, aynı süreden fazla gelecekteyse (saat uyumsuzluğu) veya hiç tarama gelmediyse özel aktüatör komutu sıfırdır. Komut bekçisi (`watchdog.command_timeout_s` 0.5 s) aynen kalır; ikisi bağımsızdır, durma anında ve rampasızdır.
+- Durdurmadan sonra devam rampalıdır: çıkış hızı yalnız `limits.max_*_accel` × periyot adımlarıyla büyür; hız düşürme ve durma asla sınırlanmaz. Böylece kilit kalkınca araç zıplamaz.
+- `/vehicle/status` LiDAR kilidinde WARN "no fresh /sensors/lidar/scan: actuator command zeroed" (komut uyarısından önceliklidir); anahtarlar `scan_timeout_s`, `scan_age_s`, `lidar_interlock_stopped`.
+- Tarama öz-filtresi: tam suit R7 sırasında `test_sim_mapping` öz-dönüş kontrolünü düşürdü; aynı hata `develop` `a47c507`'de de tekrarlandı (R7'den bağımsız). Kök neden: öne yatık LiDAR (x 0.68) önündeki dedektör işaretini (0.18 × 0.40 × 0.02 m, x 0.75; ön modül yer tutucusu) görüyor; üst yüzü tarama bandının alt sınırında (`base_link` z 0.03), 1.5 cm LiDAR gürültüsü noktaları banda sokuyor → aracın ~0.7-0.85 m önünde kalıcı sahte engel (R8'de Collision Monitor'ü durdururdu). Gerçek ön modül de aynı biçimde görüş alanında olacağından işaret gizlenmedi; C++ bileşeni `rover_navigation::LidarSelfFilter` (`src/lidar_self_filter.cpp`) `/sensors/lidar/points`'ten aracın kendi gövde + ön modül kutusunu (`scan_projection.launch.py` `sandbox_dimensions.yaml`'dan hesaplar, `map_projection` ile aynı formül) atar ve özel `/lidar_self_filter/points`'e yayınlar. Filtre ve `pointcloud_to_laserscan` tek `lidar_scan_container`'da bileşen olarak, süreç içi (sıfır kopya) çalışır; DDS üzerinden yalnız ham bulut geçer, yani R6'daki ile aynı yol. Başlık/damga korunur, yani filtre durursa tarama bayatlar ve kilit durdurur. Özel ad alanı `/glim_ros` gibi `namespace_policy.private_namespaces`'e eklendi; public wire değişmedi, ROS 1.4.0 kalır.
+- Gazebo kapanış sızıntısı: öz-filtreden sonraki tam suitte lokalizasyon testi 2.0 m yerine 1.95 m yol aldı ve mapping testi 420 s'de zaman aşımına uğradı; tek başına koşunca 2.75 m ve geçiş. Süreç örneklemesi mapping testi sırasında **beş** `ign gazebo` sunucusunun aynı anda çalıştığını (~%1700 CPU, yük 45) gösterdi: upstream `ros_gz_sim/gz_sim.launch.py` Gazebo'yu `shell=True` ile başlatır, launch'ın SIGINT/SIGTERM'ü yalnız `/bin/sh`'a gider ve sunucu her testten sonra yetim kalır (`develop` `a47c507`'de job control'lü SIGINT ile yeniden üretildi; R2'den beri var, önceki suitler şansla geçiyordu). Aç kalan zincirde tarama bayatlayınca R7 kilidi aracı doğru biçimde durduruyordu. `rover_simulation/launch/world.launch.py` artık aynı `ruby ign gazebo ... --force-version 6` komutunu ve eklenti yolunu `shell=False` ile kendisi başlatır (GUI kipinde `ign` SIGINT/TERM'ü sunucu ve GUI çocuklarına iletir); Gazebo SIGINT'ten < 1 s sonra temiz çıkar. `test_sim_smoke.py`'ye test partition'ında Gazebo süreci kalmadığını denetleyen kapanış testi eklendi (eski launch'la düştüğü, yenisiyle geçtiği doğrulandı).
+- Değerler `config/simulation/vehicle_model.yaml` (`sim_vehicle_v0.2`) içinde simülasyon yer tutucusudur. `hardware_interfaces.yaml`'daki fiziksel değerler TBD kalır; fiziksel hareket kapısı (sürücü kimliği, E-stop, Nisa'nın elektrik kabulü, tezgah ölçümü) değişmez.
+
+Consequences:
+- `rover_bringup/test/test_freshness_interlock.py` (Gazebo'suz, gerçek Humble Collision Monitor): eski damgalı taramada Collision Monitor 0.2 m/s geçirirken aktüatör 0; taze taramayla monoton rampalı devam; tarama kesilince 0.19-0.26 s'de, komut kesilince 0.45-0.46 s'de durma (beş koşu). Son tam suit: 103 test, 0 hata, 2 atlanan (İlker'in Git dışı model gerektiren testleri); mapping testinde 1472 komutlu örnekte 0 kilit duruşu (yeni eşik ≤ %1). `demonstrate_humble_stale_scan_fail_open.sh` senaryosu artık `rover_vehicle` çıkışında durmuş gözlenir.
+- Canlı Gazebo (GUI, ağaçlık açıklık): sürüşte tarama yaşı ortanca 40 ms, en fazla 64 ms, sim tarama aralığı en fazla 128 ms, 150 örnekte 0 yanlış durma; `pointcloud_to_laserscan` öldürülünce 0.22 s'de aktüatör 0, araç hızı 0, durum WARN; yeniden başlatınca 0.58 s'de rampalı devam.
+- Tarama hattındaki her kesinti (LiDAR sürücüsü, `pointcloud_to_laserscan`, TF) aracı durdurur; bu bilinçli fail-closed davranıştır. Gerçek zaman oranı düşük sim veya ağır yükte tarama yaşı eşiğe yaklaşırsa ölçülüp değer ADR ile değiştirilir; sessizce gevşetilmez.
+- Öz-filtre neden bileşen (ölçüldü, headless, gerçek zaman oranı ~0.33, kare sürüş, 150 bulut): ayrı Python düğümü taramaya +100 ms (rclpy `uint8[]` setter'ının bayt bayt doğrulaması; düzeltince +30 ms) ekledi ve yük altında bulut kaybetti → 0.3-0.4 s tarama boşlukları, mapping testinde 1475 komutlu örnekte 16-54 sıfır çıkış (her biri `actuator zeroed: scan not fresh`), rota koşudan koşuya değişti ve duyarlılık 0.786'ya düştü. Ayrı C++ süreci gecikmeyi düzeltti ama ek 2.7 MB DDS atlamasında yine 4/150 tarama kaybetti. Bileşen + süreç içi: tarama 150/150, en büyük boşluk 0.1 s; tarama yaşı ortanca 60 ms, en fazla 96 ms (eşik 0.3 s); canlı sürüşte 95 örnekte 0 sıfır; konteyner öldürülünce 0.50 s (duvar) içinde durma, yeniden başlatınca 1.28 s'de rampalı devam. Kutunun içindeki gerçek nesneler (ön tamponun 0.25 m önüne kadar, mast yüksekliğine kadar) taramada görünmez; R8 Collision Monitor ayak izi bu kutuyu kapsamalıdır. Gerçek modül/gövde kutusu Mekanik CAD/as-built ile güncellenir.
+- Rampa R4 sürüş/dönüş testlerini değiştirmez (1 s altında hedef hıza ulaşır); Nav2 hız profiliyle etkileşimi R8'de ölçülür.
+
+
+## 2026-11-07 — R6 Harita Denetimi: Canlı 3B Harita, Tarama-Sayısı Kanıtı ve 20 m Menzil
+
+Status: Accepted (Oğuzhan Elmas: "lidar bulutu anlık gösteriyordu ama gördüğü şeyleri haritalamıyordu, sonra bir anda daha önce gördüğü yerler geliyordu ... bana pek sağlam gelmedi, adam akıllı kontrol edelim"). ROS 1.4.0 içinde: `/mapping/points` topic/tip/frame/QoS aynı, yalnız üretici `lio_map_bridge` → `map_projection`.
+
+Context (ölçülmüş denetim, GUI sim, ağaçlık açıklık):
+- `/mapping/points` 40 s'lik, görülmemiş alana 5 m sürüş içeren denemede hiç güncellenmedi: GLIM global haritayı yalnız alt harita tamamlandığında ve ≤ 10 s'de bir yayınlar; köprü yalnız bunu aktarıyordu.
+- `/mapping/map` ~1.1 s'de bir düzenli büyüyordu; `map -> odom` en büyük adımı 0.5-0.8 cm / ≤ 0.3°; dönüşte tarama-TF zamanlaması doğru (ofset 0'da ağaç gövdesi yüzeyine ortanca 2.4 cm, ±50 ms'de > 40 cm); `map -> base_link` roll/pitch hatası ≤ 0.1°.
+- Yanlış dolu hücreler geçiciydi (yeniden bakıldığında o hücrelerde bant dönüşü yoktu) ama nokta sayan birikim hiç unutmadığı için kalıcı oluyordu. Mesafeye göre kesinlik 0-10 m 1.00, 10-15 m 0.99, 15-20 m 0.94, 20-30 m 0.67: menzil kenarında zemin görünmüyor ve taç altı "zemin" sanılıyordu.
+- Yan bulgu: inert hedef işaretlerinin dördü de (0, 0)'daydı; `ros_gz_sim create` SDF içindeki model pozunu kendi varsayılan orijiniyle eziyordu (R3'ten beri; dedektör doğru konumları kullanıyordu, yalnız görsel işaret hatalıydı).
+
+Decision:
+- `/mapping/points` artık `map_projection`'ın canlı voksel haritasıdır (0.2 m × 0.1 m, ≥ 2 taramada dönen vokseller, zemin dahil, ~1 Hz). GLIM'in döngü kapatmalı global haritası özel `/glim_ros/map`'te kalır (R13 harita kaydı için aday).
+- Kanıt nokta değil tarama sayılır: hücre, bandı ≥ 3 taramada ve hücreyi gözleyen taramaların ≥ %30'unda dönerse doludur; geçici hatalar sonraki gözlemlerle oylanıp silinir.
+- Menzil 25 → 20 m; yerel zemin 1 m, gerekirse 5 m ve 11 m pencerelere düşer (taç altı ve menzil kenarı).
+- İnert işaretler `create -x/-y/-z` ile yerleştirilir.
+- Kapanış yarışı: tam suitte bir kez `map_projection`, tekrar avında `sim_imu_adapter` SIGINT sonrası `RuntimeError: Unable to convert call argument to Python object` ile (exit 1) öldü (Humble `rclpy` `take_message`, bağlam yıkılırken). Rover Core Python düğümleri (`map_projection`, `lio_map_bridge`, `sim_imu_adapter`, `synthetic_ground_detector`, `rover_vehicle_node`, `localization_error_monitor`) bu `RuntimeError`'ı yalnız `rclpy.ok()` false iken yutar; çalışırken yine yükseltir. Düzeltme öncesi 2-4 koşuda bir görülen hata, sonrasında 6/6 koşuda yok. `map` frame'i oluşmadan gelen taramalar sessizce atlanır; görülmemiş hücrelerin `inf - inf` uyarıları bastırıldı.
+- `test_sim_mapping.py`: `/mapping/points` yayıncısı `map_projection` ve 3 sim-saniyede ≥ 2 güncelleme (canlılık); başlangıçtan 15 m içinde kesinlik ≥ 0.95; 10 m içinde gözlenen gerçek nesnelerin ≥ %80'i haritada.
+
+Consequences:
+- Denetim sonrası stres sürüşü: genel kesinlik 0.976 (0-10 m 1.00, 10-15 m 0.996, 15-20 m 0.959, 20-30 m 0.907), 10 m içi duyarlılık 0.89 (kaçanlar engel bandının altında kalan küçük kayalar). Uzak (15-20 m) duyarlılık ~0.7'dir; araç yaklaştıkça artar.
+- Canlı voksel harita da döngü kapatma düzeltmelerini geçmişe uygulamaz; GLIM sapması bu sahnede santim düzeyindedir. Gerçek arazide uzun görevlerde kayma ölçülmeli.
+- Havada eğik levha olan sim rampası 2D'de kısmen dolu/kısmen boş görünür; rampa davranışı R8'de ayrıca ölçülür.
+
+
+## 2026-11-07 — R6 2D/2.5D Harita Projeksiyonu ve LiDAR-Kamera Montaj Düzeltmesi
+
+Status: Accepted (Oğuzhan Elmas, Rover Core sahibi: "tamam devam edelim"; görüntüdeki hatayı "buna bir bak ve düzelt"). ROS contract 1.4.0 içinde kalır: yalnız 1.4.0 ADR'sinde "sonraki dilim" diye bırakılan `/mapping/map` ve `/mapping/traversability` üreticisi adlandırıldı; topic/tip/frame/QoS değişmedi.
+
+Context:
+- GLIM'in kayıt girdisinden zemin bandı çıkarıldığı için GLIM haritasında zemin yoktur; 2.5D geçilebilirlik zemin ister.
+- Oğuzhan'ın RViz görüntüsünde aracın önünde dikey bir nokta levhası vardı. Ölçüm: her taramada ~5.300 nokta (bulutun ~%10'u) sensörden 0.10-0.30 m'de, yani LiDAR aracın kendi gövde üstünü ve kamerasını görüyordu. Öne yatık yarımkürenin görüşü sensörden geçen dikey düzlemde başlar; montaj varsayımı (x 0.55) gövde ön kenarının (0.65) 10 cm gerisindeydi. Bu öz-dönüşler 2D taramada aracın ~0.6 m önünde kalıcı engel üretiyor, R8'de Collision Monitor'ü sürekli durdururdu. Önündeki yoğun kırmızı alan ise doğru yükseklikte düz zemindir (bu sensör pozunda halkaların çoğu ilk birkaç metreye düşer).
+
+Decision:
+- `rover_navigation/scripts/map_projection.py` (`launch/lio_mapping.launch.py` içinde, `config/map_projection.yaml`) ham `/sensors/lidar/points`'i GLIM-düzeltmeli `map -> base_link` TF ile `map`'e yerleştirir; aracın kendi gövde kutusu (`sandbox_dimensions.yaml`'dan) atılır. 0.2 m hücre, 60 × 60 m ızgara; hücre başına en düşük dönüş ve 0.1 m dikey bant sayaçları. Yerel zemin 1 m penceredeki en düşük dönüştür; bu, 5 m penceredekinden 1.2 m'den fazla yüksekse (taç altı) geniş pencere kullanılır. `/mapping/map`: zeminin 0.15-1.2 m üstünde ≥ 3 dönüş = 100; hücrenin kendi en düşük dönüşü zeminse 0; aksi -1 (taç altı dahil, asla "boş" değil). `/mapping/traversability`: 1 m yumuşatılmış zemin eğimi / 20° + tekrarlı 0.10-0.15 m pürüz × 0.3, eğim ≥ sınır ve engeller 100, -1 bilinmiyor. Eşikler araç kabiliyeti ölçülmediği için sim yer tutucusudur. GLIM döngü kapatma düzeltmeleri önceden doldurulmuş hücrelere geri uygulanmaz. Callback'lerde beklenmez.
+- LiDAR montaj varsayımı gövde ön kenarının hemen önüne alındı (`lidar_link` x 0.68, `sandbox_v0.5`); ön kamera aynı rijit mastta LiDAR'ın üstüne/arkasına (0.64, 0, 0.54) alındı ki ne LiDAR'ın görüş düzleminin önünde kalsın ne de LiDAR gövdesi kameranın düşey görüşüne (±29.4°; LiDAR üstü 47.7° aşağıda) girsin. Toplam yükseklik yer tutucusu 0.70 m. Kesin konum Mekanik CAD'e bağlıdır; gerçek montajda da sensör düzleminin önünde gövde/kamera kalmamalı ya da öz-filtre gerekir.
+- Hesaplama kanıtı (GUI sim, 16 çekirdekli geliştirme hostu, sürüş sırasında `ps`): GLIM ~%177 CPU / ~300 MB, `map_projection` ~%51 / ~98 MB, `lio_map_bridge` ~%30 / ~52 MB, `pointcloud_to_laserscan` ~%6; Gazebo sunucu+GUI ~%330. Jetson ölçümü yoktur.
+
+Consequences:
+- `test_sim_mapping.py` 2D ızgaraların sözleşmesini, test-only dünya geometrisine göre doluluk kesinliğini (≥ 0.85, 0.5 m), büyük kutunun görülmesini, başlangıç alanının boş ve düşük maliyetli olmasını ve taramada araç zarfı içinde dönüş olmamasını (öz-dönüş regresyonu) eşikli denetler.
+- Harita kaydetme/sürümleme R6'dan sonraki survey işine (R13) taşındı; GLIM kapanışta kendi dökümünü çalışma dizinine yazar.
+- `map_projection` Python/numpy'dır; Jetson'da yük ölçülmeli, gerekirse C++'a taşınır.
+
+
+## 2026-11-07 — Alan sahiplerine günlük karar ve develop teslim yetkisi
+
+Status: Accepted by Oğuzhan Elmas ("benim onayımı kaldır ki daha rahat devam edebilsinler").
+
+Karar: [DECISION_AUTHORITY.md](docs/01_team/DECISION_AUTHORITY.md) ekip yetki matrisi yürürlüktedir. Zeynep/İlker/Baran/Nisa/Ahmet ve Oğuzhan kendi alanındaki rutin geliştirme, test, yerel ortam ve `develop` teslimi için kaptan izni beklemez. Paylaşılan wire/TF/safety arayüzü için ilgili alan sahipleri ADR + uyumluluk kanıtı üretir; kaptanın kişisel imzası genel şart değildir. `main` release, fiziksel enerjilendirme/hareket, satın alma ve dış saha kapıları kendi ayrı yetki ve kanıtıyla korunur. Bu ADR ROS 1.4.0, MQTT 1.1.0 veya payload 1.0.0'ı değiştirmez.
+
+
 ## 2026-11-04 — R6 LiDAR-Inertial Haritalama (GLIM) ve ROS Contract 1.4.0
 
 Status: Accepted by Oğuzhan Elmas (C yolu: "en yakını c seçeneği ile yap"; contract değişikliği: "gerekiyorsa yap"; "şimdi ne yapman gerekiyorsa onu yap")
