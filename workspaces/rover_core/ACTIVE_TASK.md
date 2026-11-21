@@ -1,16 +1,16 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (MVP R13; dilim 1 + dilim 2a teslim, dilim 2 kalanı sıradaki)
+Status: IN_PROGRESS (MVP R13; dilim 1, 2a ve 2b teslim; kalan: kabul 3 azaltma, bozulmuş senaryo, harita kaydet/geri yükle)
 
-- Son güncelleme: 2026-11-21
+- Son güncelleme: 2026-11-22
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("tamam şimdi tanka devam edelim. sırada ne varsa yapmaya başla")
-- Görev kimliği: `R13-SURVEY-SLICE2A-038` (önceki `R13-SURVEY-SLICE1-037` `d9d1709`)
-- Branch: `feature/survey-r13-slice2-robust`
-- Amaç: Engelli alanda taramanın Nav2 kurtarma döngüsünde kilitlenmemesi: engel farkındalıklı şerit parçaları (ayak izi + pay, uçlarda dönüş payı) ve şerit hedefi süre/takılma sınırı.
-- Ortak bileşen: `rover_survey`, `rover_bringup` sim testi; Gateway/UI değişmedi (rota revizyonu notu Zeynep handoff'unda).
-- Mevcut kontrol noktası: Dilim 2a teslim (ADR "R13 Dilim 2a", `EXP_SURVEY_002`).
-- Son doğrulama: `rover_survey` 32 birim testi. `test_sim_survey` koşu 1 FAILED (bitti ama 2 takılma + 6 başarısız hedef, %47.7 < 0.80; kaya + hedef toleransı sıkışması bulundu); koşu 2 PASSED: engelli 4 × 4 m 270 s (önce 1144 s), 12/12 hedef, `partial`, geçerli/ulaşılabilir 0.426, ölümcülden ≥ 1.8 m hücreler 9/9; 4 × 3 m `completed`. Eşik koşu 2'den önce gerekçesiyle revize edildi.
-- Sonraki adım: Engel çevresi kapsamasını geri almak (aday: engele bakan uçtan Nav2 BackUp ile geri çekilme; gerekirse MPPI/RPP EXP_NAV_002); R13 kabul 3 (pivot süpürmesi); bozulmuş dedektör senaryosu; harita kaydet/geri yükle.
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("partialden daha fazla olsun istiyorum", "tamam napmamız gerekiyorsa yap", "sabaha kadar çalış ... en iyi hale getir")
+- Görev kimliği: `R13-SURVEY-SLICE2B-040` (önceki `RESEARCH-BEST-PRACTICE-039` `33a7f6b`)
+- Branch: `feature/survey-r13-slice2b-complete`
+- Amaç: Engelli alanda taramanın `completed` bitmesi: tamamlanma tanımı (erişilemez nedenleri ayrı), boşluk kapatma turu, taranmış izde geri çekilen yoklamalar, Nav2/araç uyumu (paletli ölçümler).
+- Ortak bileşen: `rover_survey`, `rover_navigation` (Nav2 ayarları, davranış ağaçları), `rover_vehicle` (yerinde dönüş ölü bölge telafisi), `rover_bringup` sim testi; Gateway/UI değişmedi (Zeynep handoff notu).
+- Mevcut kontrol noktası: Dilim 2b teslim (ADR "R13 Dilim 2b", `EXP_SURVEY_003` deneme 14).
+- Son doğrulama: `EXP_SURVEY_003` deneme 14 **3/3 PASSED** (her tekrar 6/6 + kapanış, EXIT 0): 9/9 engelli tarama `completed`, ulaşılabilir alanın ≥ %99.1'i geçerli tarandı, route-unreachable / başarısız hedef / geri çekilme reddi 0, engelden > 1.2 m bilinmeyen 0. R8 regresyonu: `test_sim_navigation` 4/4 (hata 0.24 m, kutuya 1.04 m), `test_freshness_interlock` 3/3. Gazebo dışı 152 test, 0 hata, 2 atlanan. Doğrulayıcılar 6/6.
+- Sonraki adım: R13 kabul 3 azaltma (gövde taranmamış zeminde: 12 taramanın 9'unda 0, en çok 0.24 m²; manevra bağlamı günlüğü hazır), tarama süresi verimliliği (büyük kutu ~26–29 dk), bozulmuş dedektör senaryosu, harita kaydet/geri yükle; sonra R14.
 - Çakışma kontrolü: `origin/develop` `00caab6`'dan beri commit öncesi yeniden kontrol edilecek.

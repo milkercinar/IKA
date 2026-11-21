@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-22 — R13-SURVEY-SLICE2B-040 — R13 dilim 2b: engelli alanda tarama `completed`
+
+- Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 1, 2a, 2b teslim)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; `partial` sonucu yetersiz buldu, araştırma sonrası "napmamız gerekiyorsa yap", ardından "sabaha kadar çalış, onay bekleme, en iyi hale getir" dedi.
+- İstek ve kapsam: Engelli alanda taramanın ulaşılabilir her yeri tarayıp `completed` bitmesi; araştırma önerileri 1–4 (tamamlanma tanımı, boşluk kapatma, taranmış izde geri çekilme, hassas hedef).
+- Başlangıç durumu: `develop` `33a7f6b`; dilim 2a engelli alanda `partial` %42.6.
+- Ayrıntılı yapılanlar: ADR "R13 Dilim 2b" ve EXP_SURVEY_003'te ayrıntılı. Gazebo kabulü 14 denemede alındı; her başarısız deneme gerçek bir kusur buldu: Nav2 ilerleme denetleyicisi yerinde dönüşte iptal; RPP ivme rampası palet ölü bölgesinde kilit; hassas yön toleransında salınım; yavaş kavisli yaklaşmada duruş; arazideki kayaları saymayan eşik; 2.5D'de eksik görünen yuvarlak kaya (maliyet haritası eklendi); açık döngü düz sürüşte yön kayması (`FollowPath`'e geçildi); kısa yoklama; LiDAR'ın sildiği engeli unutma (hafıza); `FollowPath`'i zaman aşımsız bekleme; Collision Monitor yarıya indirince palet duruş bölgesi (ölçülen hareket haritasıyla asgari hız 0.2); ön kapı + ölü bölge kilidi (araçta yerinde dönüş telafisi); dar geçitte planlayıcı / araç kapısı uyumsuzluğu (`footprint_padding`). İki eşik revizyonu (dünya engel sayımı → konum ölçütü; istenen alana oran → ulaşılabilire oran) ve bir dar kapanış istisnası, sonuçlar bilinmeden ve gerekçeli kaydedildi.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_survey/{rover_survey/coverage.py,rover_survey/survey_node.py,config/survey_simulation.yaml,test/test_coverage.py,behavior_trees/survey_navigate_to_pose.xml,setup.py,package.xml,README.md}`; `ros2_ws/src/rover_navigation/{config/nav2_simulation.yaml,behavior_trees/*.xml,CMakeLists.txt,README.md}`; `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py,README.md}`; `config/simulation/vehicle_model.yaml`; `ros2_ws/src/rover_bringup/{test/test_sim_survey.py,CMakeLists.txt}`; `docs/05_autonomy/AREA_SURVEY_AND_HAZARD_ROUTING.md`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; `workspaces/rover_core/experiments/EXP_SURVEY_003.md` (yeni); `workspaces/_shared/HANDOFF.md`; bu günlük.
+- Kararlar ve contract etkisi: ADR "R13 Dilim 2b". ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 ve `survey-policy-v0.1` kanıt kuralları değişmedi; `completed` artık erişilemez > 0 iken de olabilir (kanonik tanım, Zeynep'e not).
+- Doğrulama: EXP_SURVEY_003 deneme 14 3/3 PASSED (9/9 engelli `completed`, ulaşılabilirin ≥ %99.1'i, route/başarısız/ret 0); R8 4/4 + 3/3; Gazebo dışı 152 test 0 hata (2 atlanan: İlker'in Git dışı model testleri); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: GUI + Ground Station'dan gözle tarama; fiziksel test; bozulmuş dedektör senaryosu; büyük (> 16 m²) alan Gazebo koşusu.
+- Git teslimi: `feature/survey-r13-slice2b-complete` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep: `completed` + erişilemez > 0 ve detay biçimi notu. Fiziksel: palet ölü bölgesi ve hareket haritası tezgâhta ölçülmeli (H hattı).
+- Açık riskler ve TBD: Süre (4 × 4 m engelli alan ~26–29 dk duvar, headless RTF ~0.35); dünya durağan varsayımı (görülen engeller hatırlanır); palet ve Nav2 değerleri sim ölçümüne göre, fiziksel değil; kabul 3 (gövde taranmamış zeminde en çok 0.24 m²).
+- Sonraki adım: Kabul 3 azaltma, süre verimliliği, bozulmuş senaryo, harita kaydet/geri yükle; sonra R14.
+
 ## 2026-11-23 — RESEARCH-BEST-PRACTICE-039 — Önceki ve gelecek işler için en iyi uygulama taraması
 
 - Kayıt durumu: COMPLETED (araştırma; uygulama kararı değil)

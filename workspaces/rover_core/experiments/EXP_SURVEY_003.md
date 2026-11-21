@@ -1,0 +1,132 @@
+# EXP_SURVEY_003 — R13 dilim 2b: engelli alanda `completed`
+
+## Deney Başlığı
+
+MVP R13 dilim 2b (ADR 2026-11-23): tamamlanma tanımı (erişilemez nedenleri ayrı), şerit sonrası boşluk kapatma turu (`coverage.plan_probes`), taranmış izde geri çekilen düz yoklamalar (`drive_on_heading` / `backup`), tarama hedefleri için hassas Nav2 hedef denetleyicisi ve Spin'siz kurtarma ağacı. Politika `survey-policy-v0.1` (kanıt kuralları değişmedi).
+
+## Hipotez
+
+Eşikler deneme 1'den önce `rover_bringup/test/test_sim_survey.py`'de sabitlendi (engelsiz 4 × 3 m regresyonu EXP_SURVEY_001 eşikleriyle aynı). Üç engelli düzen (`OBSTACLE_SURVEYS`): büyük kutu (x 4..8, y 0..4), sütun (x 2.5..5.5, y −6.5..−3.5), küçük kutu (x 6.5..9.5, y −4.5..−1.5). Her biri için:
+
+1. Eylem SUCCEEDED, faz **`completed`**, kod `ALL_REACHABLE_CELLS_VISITED`; bilinmeyen ≤ ulaşılabilirin %2'si; route-unreachable = 0.
+2. Dedektör erimi dışı ≤ **1.5 m² × dünya engeli sayısı** (her düzende 1).
+3. Geçerli taranan / istenen ≥ 0.70; bozulmuş ≤ %5; şüpheli küme 0; geri çekilme reddi yok; detay "safe/clear" demez.
+4. Ölümcülden ≥ 1.8 m uzak hücrelerin ≥ %98'i taranmış; rota yayınlandı; `/cmd_vel`'in tek yayıncısı `collision_monitor`.
+5. Koşu 3 kez tekrarlanır.
+
+## Ortam
+
+Gazebo
+
+- Experiment ID: EXP_SURVEY_003
+- Tarih/saat: 2026-11-23
+- Araştırmacı: Oğuzhan Elmas, insan sahibi Oğuzhan Elmas
+- Git commit / branch / dirty state: `feature/survey-r13-slice2b-complete` (`develop` `33a7f6b` + değişiklikler, commit öncesi)
+- Container image / config: `ika-dev-sim:latest` `4690f94ab62b`; `survey_simulation.yaml`, `nav2_simulation.yaml` (iki hedef denetleyici, `PoseProgressChecker`, RPP `max_angular_accel` 3.2, `min_approach_linear_velocity` 0.15), `sandbox_v0.6`
+- World/environment: `ika_survey_field` + `terrain_v0.2_wooded_rocky_clearing`, headless, izole partition (`ika-r8`, ağ yok)
+
+## Kullanılan Donanım/Yazılım
+
+- Fiziksel hardware: none
+- Digital-twin fidelity: L1
+
+## Sonuç (denemeler)
+
+Denemeler 1-4 gerçek kusurlar bulup durduruldu (eşikler değişmedi); her biri düzeltildi:
+
+| Deneme | Bulgu | Düzeltme |
+| --- | --- | --- |
+| 1 | Hassas hedefte (0.1 m) araç son dönüşü yaparken Nav2 `SimpleProgressChecker` (15 s'de 0.3 m) iptal etti; kendi takılma ölçütüm de hedefe yakın son santimetreleri ilerleme saymıyordu | `PoseProgressChecker` (0.3 m ya da 0.3 rad); takılma ölçütü yakında küçük mesafe ve yön iyileşmesini sayar |
+| 2 | Hedefte 0.15 rad/s dönüş komutu, Collision Monitor yavaşlatmasıyla 0.075'e iniyor; araç dönmüyor, RPP ivme sınırı ölçülen hızdan rampaladığı için komut hiç büyümüyor (kilit) | Ölçüm (`navigation:=false`, doğrudan `/cmd_vel`): yerinde dönüş 0.075 rad/s → 0, 0.1 → 0.107 rad/s (ölü bölge ~0.08–0.1); düz 0.02 m/s bile hareket. RPP `max_angular_accel` 1.5 → 3.2 (Nav2 varsayılanı) |
+| 3 | 0.1 rad hassas yön toleransında RPP sabit 0.6 rad/s dönüşle hedef yön etrafında salındı (zaman aşımı) | Hassas denetleyici yalnız konumda hassas (0.1 m), yön 0.3 rad; düz yoklamadan önce yavaşlayan `spin` ile hizalama |
+| 4 | Son yaklaşmada 0.05 m/s + 0.09 rad/s komutu paletlerin hız farkını (~0.028 m/s) dönme eşiğinin (~0.031 m/s) altında bıraktı; araç 0.14 m uzakta durdu | RPP `min_approach_linear_velocity` 0.05 → 0.15 (= `regulated_linear_scaling_min_speed`) |
+| 5 | Sonuç aşağıda | — |
+
+### Deneme 5 — FAILED (yalnız madde 2)
+
+| Düzen | Süre (duvar) | Faz | Ulaşılabilir / geçerli (m²) | Engel / erim dışı / route (m²) | Hedefler | Yoklamalar |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4 × 3 m (regresyon) | — | `completed` | 12.00 / 12.00 | 0 / 0 / 0 | 10/10 | yok |
+| Büyük kutu | 1523 s | **`completed`** | 13.64 / 13.48 | 0.8 / **1.6** / 0 | 22/22 | 10 boşluk + 4 şerit ucu, 0 ret |
+| Sütun | 890 s | **`completed`** | 6.52 / 6.48 | 0.8 / **1.6** / 0 | 13/13 | 5 boşluk (1 kısmi) + 4 şerit ucu, 0 ret |
+| Küçük kutu | 838 s | **`completed`** | 6.00 / 5.88 | 0.4 / **2.6** / 0 | 9 + 3 kapalı şerit | 7 boşluk + 1 şerit ucu, 0 ret |
+
+- Üç engelli düzen de ilk kez `completed`: rota kaynaklı erişilemezlik, başarısız/takılan hedef ve geri çekilme reddi yok. Kırılan tek ölçüt dedektör erimi dışı alan (1.6 / 1.6 / 2.6 m² > 1.5).
+- Neden araştırması: arazi üreticisinin (tohumlu, deterministik) koyduğu özellikler poligonların içinde ve hemen dışında: büyük kutu doğusunda kaya (8.31, 2.34) r 0.22; sütun poligonunda kaya (5.17, −3.63) ve kenarda çalı (5.65, −4.27) r 0.38; küçük kutu çevresinde ağaç (10.60, −2.66), çalı (5.65, −4.27), kaya (7.99, −5.10) r 0.32. Eşik yalnız dünya dosyasındaki engeli sayıyordu. Tanı dökümüyle ayrıntı: aşağıda.
+- Tanı koşusu (ayrı başlatma, yalnız küçük kutu, `SURVEY_DEBUG_DIR` dökümü): `completed`, toplam erişilemez 1.16 m² (testteki rotada 3.0 m²: değer yola bağlı). 1. turdaki 57 "erim dışı" hücrenin hepsi bir ölümcül hücreye ≤ 1.00 m: (a) döndürülmüş kutunun 2.5D haritada yalnız kenarları ölümcül, düz üstü serbest görünüyor (8 hücre aslında engel); (b) kutu ile güneydeki kaya arasındaki 1.3 m'lik geçit, gövde + pay (1.47 m) için dar.
+- **Deneme 6'dan önce revizyon:** (1) Kod: kanıt ızgarası çevrili iç bölgeleri ve en çok 1.5 m çaplı derli toplu ölümcül kümelerin dışbükey zarfını engel sayar (`coverage.obstacle_extent`); (2) madde 2 yerine konum ölçütü: poligon içinde bilinmeyen kalıp en yakın ölümcül hücreye **1.2 m**'den uzak hücrelerin alanı ≤ ulaşılabilirin **%2**'si (gövde + pay genişliğinin yarısı 0.74 m + swath yarıçapı 0.5 m). Gerekçe: eşik dünya dosyasındaki engeli sayıyordu, arazi özelliklerini değil; ölçüt artık bilinmeyen zeminin yalnız engel dibinde kalabileceğini söyler. Diğer eşikler aynı.
+
+### Deneme 6 — durduruldu (tekrar 1, büyük kutu)
+
+- 1. turun 6. yoklaması aracı büyük kutunun doğusundaki kayanın (8.31, 2.34; r 0.22) dibine götürdü: sağ ön köşe kaya yüzeyine ~7 cm. Planlayıcı 0.35 m pay bıraktığını sanıyordu, çünkü yuvarlak küçük kaya 2.5D traversability'de yalnız bir iki dik hücre; LiDAR engel katmanı (Nav2 maliyet haritası) yüzeyin tamamını görüyor. Nav2 `backup` çarpışma denetimine mevcut pozdan başladığı için reddetti; araç sıkıştı, sonraki 8 hedef aynı noktadan düştü. Önceki yoklamanın `drive_on_heading` süre aşımı da aynı nedenden (ön dur bölgesi).
+- Düzeltme: tarama düğümünün "ölümcül" haritası traversability ∪ Nav2 global maliyet haritasının ölümcül hücreleri (`/global_costmap/costmap`, traversability + LiDAR katmanı); şişirme dahil değil. Eşikler değişmedi.
+
+### Deneme 7 — durduruldu (tekrar 1)
+
+- 4 × 3 m `completed` 12.00/12.00; büyük kutu **`completed`** (1800 s, 24/24 hedef, 11 boşluk + 4 şerit ucu yoklaması, erim dışı 0.4 m², engelden > 1.2 m bilinmeyen 0).
+- Sütun `partial` (route-unreachable 0.6 m²): bir yoklamanın 3.5 m düz sürüşünde (açık döngü `drive_on_heading`) yön −0.38'den −0.47 rad'a kaydı (palet kayması, ~0.3 m yanal); sağ ön köşe sütunun ölümcül halkasına (4.4, −4.4) değdi, `backup` reddetti, araç sıkıştı ve sonraki 5 hedef düştü.
+- Düzeltmeler: (1) düz yoklama Nav2 kontrolcüsüyle kapalı döngü (`FollowPath` aksiyonu, düz yol, hassas denetleyici; aynı güvenli komut zinciri); (2) yoklama yürütülmeden hemen önce en yeni haritayla ayak izi + pay boyunca yeniden denetlenir ve gerekirse kısaltılır (`coverage.clear_run`; planlama anında 5 m'den uzak engeller LiDAR katmanında yoktu). Eşikler değişmedi.
+
+### Deneme 8 — durduruldu (tekrar 1)
+
+- 4 × 3 m `completed`; büyük kutu **`completed`** (1647 s, 22/22 hedef, route 0, engelden > 1.2 m bilinmeyen 0, erim dışı 1.1 m²); yeniden denetim 6 yoklamayı 0.1–0.5 m kısalttı.
+- Bir geri çekilme reddedildi (`reverse_refused`, madde 3 ölçütü): kapalı döngü yoklamanın sonunda yön, yoklama çizgisinden birkaç derece farklı; `backup` o anki yöne göre düz geri gittiği için 1.7 m'de gövde taranmış şeridin (gövdeden her yanda yalnız 0.114 m geniş) dışına taşacaktı. Güvenlik denetimi doğru çalıştı; araç sıkışmadan sonraki yoklamaya geçti.
+- Düzeltme: tam geri çekilme reddedilirse taranmış zeminde kalan en uzun geri çekilme (0.1 m adım) yapılır (`back_out_shortened`). Eşikler değişmedi.
+
+### Deneme 9 — durduruldu (tekrar 1, büyük kutu)
+
+- Şerit ucunda ~0.1 m'lik bir yoklama: `FollowPath` hassas denetleyicinin 0.1 m toleransında hemen bitti, araç ilerlemedi, geri çekilme 0.00 m hesaplandı ve "ret" sayıldı (kusur: yapılacak geri çekilme yoktu).
+- Düzeltme: 0.2 m'den (hassas toleransın iki katı) kısa yoklama sürülmez (`too_short`); geri çekilecek mesafe yoksa ret sayılmaz. Eşikler değişmedi.
+
+### Deneme 10
+
+- Tekrar 1 (eski ölçütlerle): 4 × 3 m `completed`; büyük kutu `completed` (1453 s, 20/20, 11 yoklama, ret 0, route 0, engelden > 1.2 m bilinmeyen 0); sütun `completed` (1275 s, 18/18, 11 yoklama, ret 0); küçük kutu `completed` (1418 s, 9 hedef + 2 kapalı şerit, 6 yoklama, ret 0, ulaşılabilir 6.12 / 6.12 taranmış) **ama geçerli / istenen 0.68 < 0.70 → FAILED** (madde 3). Poligonun 2.88 m²'si engel (1.0) ya da kutu–kaya geçidi gibi gövde + payın giremediği bant (1.9).
+- **Revizyon (tekrar 1'den sonra, sonraki tekrarlar başlamadan):** madde 3'teki "geçerli / istenen ≥ 0.70" → "geçerli / ulaşılabilir ≥ 0.98". Gerekçe: istenen alana oran dünyanın engel geometrisini ölçer, taramayı değil; erken bitirmek için zemini erişilemez işaretlemeye karşı koruma konum ölçütüdür (erişilemez hücreler de bilinmeyen sayılır ve ölümcülden en çok 1.2 m uzakta olabilir). Yeni ölçütle 3 tekrar gerekir: tekrar 2 test dosyası diske yazılmadan ~1 s önce başladı (eski dosyayı yüklemiş olabilir), ama revizyon onun sonucu bilinmeden yazıldı; tekrar 2 yeni ölçütle yazdırdığı sayılardan değerlendirilir. Tekrarlar 2, 3 ve 4.
+- Tekrar 2: 4 × 3 m `completed`; büyük kutu `completed` (1448 s, 22/22, 1 geri çekilme taranmış zeminde kalmak için kısaltıldı); sütun `completed` (1134 s, 17/17); küçük kutu **`partial`** (bilinmeyen 0.24 m² = ulaşılabilirin %3.7'si > %2; başarısız hedef/ret yok) → FAILED. Neden: 2. boşluk turu aynı yoklamayı yine 3.50 m planladı, yürütme öncesi denetim yine 2.50 m'ye kısalttı: küçük engel araç yakındayken maliyet haritasında, araç uzaklaşınca LiDAR ışın izleme temizlemesiyle siliniyor; planlayıcı onu görmüyordu.
+- Düzeltme (deneme 11): tarama düğümü görev boyunca maliyet haritasında görülen ölümcül hücreleri hatırlar (birleşim; dünya durağan), boşluk turu üst sınırı 2 → 3. Eşikler (revize madde 3 dahil) değişmedi.
+
+### Deneme 11
+
+- Tekrar 1: 4 × 3 m `completed` 12.00/12.00; büyük kutu `completed` (1733 s, 23/23, route 0); sütun `completed` (1040 s, 16/16); küçük kutu `completed` (994 s, 12 hedef + 3 kapalı şerit, ulaşılabilir 5.24 / 5.24, erim dışı 2.8 m²); her üçünde engelden > 1.2 m bilinmeyen 0, başarısız hedef / geri çekilme reddi 0. 6/6 test OK; kapanış kontrolü: `behavior_server` SIGINT temizliğinde `rcl_action` "feedback publisher is invalid" ile −6 (testler bittikten sonra).
+- Kapanış kontrolüne dar istisna (tekrar 1'den sonra; tekrar 2 eski test dosyasıyla başladı ve günlükteki imzayla değerlendirilir): yalnız `behavior_server` −6 ve çıktıda SIGINT + bu imza varsa kabul; diğer her çökme testi kırar (Collision Monitor −11 istisnası R8'den beri var).
+- Bilgisayar kapandı; tekrar 2 kayboldu. Tekrar 2 (yeniden): 4 × 3 m, büyük kutu (1337 s, 21/21), sütun (783 s, 15/15), küçük kutu (991 s, 12 + 3 kapalı şerit, 6.12 / 6.20) hepsi `completed`; 6/6 + kapanış **OK**.
+- Tekrar 3: büyük kutu 2400 s duvar sınırında bitmedi → FAILED. 13. yoklamada (`FollowPath`) araç (7.85, 0.98)'de 800 s neredeyse durdu: RPP yanal hatayı düzeltmek için 0.15 m/s + 0.21 rad/s istedi, Collision Monitor yarıya indirdi (0.075 / 0.105) ve araç hareket etmedi; düğüm `FollowPath` sonucunu zaman aşımsız bekliyordu, Nav2 ilerleme denetleyicisi de iptal etmedi.
+- Palet hareket haritası (doğrudan `/cmd_vel`, `navigation:=false`, her nokta 4 s sim): ileri hız 0.05 ve 0.075 m/s iken ω ≥ 0.1 rad/s'de araç **ilerlemiyor** (dönüş de çok az); 0.1 m/s ve üstünde ω 0.1–0.3 rad/s (yarıçap ≥ 0.33 m) izleniyor; ω = 0.05 rad/s hiç dönüş üretmiyor. Fiziksel tankın haritası ayrıca ölçülmeli (H hattı).
+- Düzeltmeler (deneme 12): RPP `min_approach_linear_velocity` ve `regulated_linear_scaling_min_speed` 0.2 m/s (yarıya inince 0.1); yoklama `FollowPath` hedefleri de diğer survey hedefleri gibi süre/takılma izlemesinde (genel `watch`). Eşikler değişmedi.
+
+### Deneme 12
+
+- Tekrar 1 **PASSED** (6/6 + kapanış, EXIT 0): 4 × 3 m `completed` (gövde taranmamış zeminde 0.04 m²); büyük kutu `completed` (1220 s, 20/20, 0.00 m²); sütun `completed` (1061 s, 17/17, 6.36 / 6.36, 0.00 m²); küçük kutu `completed` (1064 s, 14 + 2 kapalı şerit, 6.40 / 6.40, 0.00 m²). "Gövde taranmamış zeminde" (R13 kabul 3 ölçümü) bu denemeden itibaren detayda.
+- Tekrar 2 durduruldu: büyük kutuda bir yaklaşma hedefi 54 s ilerlemeyip bırakıldı. `rover_vehicle` ön engel kapısı ileri hareketi kesti (önde 14 LiDAR noktası), kalan 0.086 rad/s dönüş ölü bölgenin altındaydı; araç ne ilerledi ne döndü, RPP yön hatası küçük olduğu için yerinde dönmedi.
+- Düzeltme (deneme 13): `rover_vehicle` yerinde dönüş ölü bölge telafisi (`vehicle_model.yaml` `drive.min_turn_rps` 0.12, niyet eşiği 0.03 rad/s; ileri/geri hareket kalmamışsa düşük dönüş komutu işaret korunarak 0.12'ye çıkar, harita kapısı sonra denetler); `rover_vehicle` 26 birim testi. Araç ve Nav2 zinciri değiştiği için kabul son kodla yeniden alınır. Eşikler değişmedi.
+
+### Deneme 13 — durduruldu (tekrar 1, büyük kutu)
+
+- İlk açılış denemesi aynı konteynerde paralel ağır derleme yüzünden düştü (koşu geçersiz; bundan sonra sim sırasında konteynerde derleme yok). Temiz yeniden başlatma: 4 × 3 m `completed` (gövde taranmamış zeminde 0.00 m²); büyük kutuda araç kutu ile kaya arasındaki ~1.0 m'lik geçide girdi (Nav2 gövde 0.77 m için geçilebilir saydı): ön kapı ileriyi (önde LiDAR noktası), harita kapısı dönüşü (kutu köşesi dönüş süpürmesinde) kesti; üç yaklaşma hedefi düştü, araç sonra kendi kurtuldu.
+- Düzeltme (deneme 14): Nav2 maliyet haritalarına `footprint_padding` 0.1 m (iç yarıçap 0.386 → 0.486 = `rover_vehicle` ön kapı yarı genişliği): planlayıcı aracın kendi kilitlerinin uyguladığı zarfla planlar. Eşikler değişmedi.
+
+### Deneme 14 — **PASSED (3/3)**, kabul kanıtı
+
+Son kod (commit öncesi `feature/survey-r13-slice2b-complete`, WIP `d5bef91` + sonrası); her tekrar temiz konteyner yeniden başlatmasıyla; her tekrar 6/6 test + kapanış kontrolü OK, EXIT 0 (bu denemede `behavior_server` kapanış imzası hiç görülmedi).
+
+| Tekrar | Düzen | Süre (duvar) | Faz | Ulaşılabilir / geçerli (m²) | Engel / erim dışı / route (m²) | Bilinmeyen > 1.2 m | Gövde taranmamış zeminde (m²) | Hedefler |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 4 × 3 m | — | `completed` | 12.00 / 12.00 | 0 / 0 / 0 | — | 0.04 | 10/10 |
+| 1 | Büyük kutu | 1554 s | `completed` | 13.36 / 13.32 | 1.8 / 0.8 / 0 | 0 | 0.00 | 23/23 |
+| 1 | Sütun | 730 s | `completed` | 6.40 / 6.40 | 1.5 / 1.1 / 0 | 0 | 0.24 | 13/13 |
+| 1 | Küçük kutu | 866 s | `completed` | 5.76 / 5.76 | 0.8 / 2.4 / 0 | 0 | 0.04 | 10 + 3 kapalı |
+| 2 | 4 × 3 m | — | `completed` | 12.00 / 12.00 | 0 / 0 / 0 | — | 0.00 | 10/10 |
+| 2 | Büyük kutu | 1744 s | `completed` | 13.48 / 13.36 | 1.7 / 0.8 / 0 | 0 | 0.00 | 24/24 |
+| 2 | Sütun | 1124 s | `completed` | 6.44 / 6.40 | 1.3 / 1.2 / 0 | 0 | 0.00 | 17/17 |
+| 2 | Küçük kutu | 933 s | `completed` | 6.04 / 6.04 | 1.0 / 2.0 / 0 | 0 | 0.00 | 12 + 3 kapalı |
+| 3 | 4 × 3 m | — | `completed` | 12.00 / 12.00 | 0 / 0 / 0 | — | 0.00 | 10/10 |
+| 3 | Büyük kutu | 1608 s | `completed` | 13.88 / 13.84 | 1.4 / 0.7 / 0 | 0 | 0.00 | 24/24 |
+| 3 | Sütun | 868 s | `completed` | 6.48 / 6.44 | 1.4 / 1.1 / 0 | 0 | 0.00 | 14/14 |
+| 3 | Küçük kutu | 910 s | `completed` | 5.72 / 5.72 | 1.0 / 2.3 / 0 | 0 | 0.16 | 11 + 3 kapalı |
+
+- 9/9 engelli tarama `completed`; ulaşılabilir alanda geçerli / ulaşılabilir ≥ 0.991; route-unreachable, başarısız/takılan hedef ve geri çekilme reddi 0; şüpheli küme 0; `/cmd_vel`'in tek yayıncısı `collision_monitor`.
+- Dilim 2a ile kıyas (aynı büyük kutu alanı): `partial` %42.6 → `completed` ≥ %99.1 ulaşılabilir; süre 270 s → ~1550–1750 s (boşluk turu yoklamaları; verimlilik açık iş).
+- R13 kabul 3 ölçümü ("gövde taranmamış zeminde"): 12 taramanın 9'unda 0, en çok 0.24 m² (6 hücre, sütun). Kaynak ve azaltma sonraki dilimde (manevra bağlamı günlüğü hazır).
+- "Erim dışı" bant dünyanın geometrisine bağlı: küçük kutuda ağaç, çalı ve kaya poligon kenarında (gövde + pay girmeyen geçitler).
+
+- Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir.

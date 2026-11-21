@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+from typing import NamedTuple
 
 import numpy as np
 
@@ -26,6 +27,7 @@ ERR_AREA_LIMIT = "SURVEY_AREA_OUT_OF_LIMITS"
 ERR_WRONG_FRAME = "SURVEY_POLYGON_NOT_IN_MAP"
 CODE_ALL_REACHABLE = "ALL_REACHABLE_CELLS_VISITED"
 CODE_PARTIAL = "PARTIAL_UNSCANNED_OR_UNREACHABLE"
+GRID_PAD_M = 3.0  # motion evidence around the polygon (lane ends and probe approaches lie outside it)
 
 
 @dataclass(frozen=True)
@@ -45,8 +47,10 @@ class Policy:
     height_range_m: tuple[float, float]
     indication_threshold: float
     obstacle_clearance_m: float = 0.25  # footprint margin to lethal cells when splitting lanes
-    goal_tolerance_margin_m: float = 0.3  # piece ends: Nav2 may stop this far from a goal (xy tolerance)
+    goal_tolerance_margin_m: float = 0.1  # Nav2 may stop this far from a survey goal (precise checker)
     min_segment_m: float = 0.3          # shorter obstacle-free lane pieces are not driven
+    probe_max_m: float = 2.0            # longest straight probe (ahead and back) from a turn-free pose
+    probe_headings: int = 16            # approach directions tried for a hole cell
 
     @property
     def lane_spacing_m(self) -> float:
@@ -71,6 +75,8 @@ class Policy:
             obstacle_clearance_m=float(d["lanes"]["obstacle_clearance_m"]),
             min_segment_m=float(d["lanes"]["min_segment_m"]),
             goal_tolerance_margin_m=float(d["lanes"]["goal_tolerance_margin_m"]),
+            probe_max_m=float(d["lanes"]["probe_max_m"]),
+            probe_headings=int(d["holes"]["probe_headings"]),
         )
 
 
@@ -82,12 +88,14 @@ class Body:
     rear_m: float
     half_width_m: float
     turn_radius_m: float  # farthest footprint vertex: the disc an in-place turn sweeps
+    polygon: tuple = ()   # convex footprint vertices (x, y) in base_link; () = the extents rectangle
 
     @staticmethod
     def from_footprint(points) -> "Body":
         xs = [float(p[0]) for p in points]
         return Body(front_m=max(xs), rear_m=-min(xs), half_width_m=max(abs(float(p[1])) for p in points),
-                    turn_radius_m=max(math.hypot(float(p[0]), float(p[1])) for p in points))
+                    turn_radius_m=max(math.hypot(float(p[0]), float(p[1])) for p in points),
+                    polygon=tuple((float(p[0]), float(p[1])) for p in points))
 
 
 # ---------- polygon ----------
@@ -216,7 +224,22 @@ def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
     return runs
 
 
-def lane_segments(lane, policy: Policy, body: Body, lethal_fn, step: float = 0.1):
+class Piece(NamedTuple):
+    """One obstacle-free lane piece.
+
+    Nav2 drives base_link from start to end (both leave room to turn in place).
+    probe_m > 0: from end the rover then drives straight ahead probe_m towards
+    the obstacle and backs out along the same track (reverse only over ground
+    its detector just scanned), so the detector reaches ground the turn room
+    would otherwise leave unknown.
+    """
+
+    start: tuple
+    end: tuple
+    probe_m: float = 0.0
+
+
+def lane_segments(lane, policy: Policy, body: Body, lethal_fn, step: float = 0.1) -> list[Piece]:
     """Split one planned lane at lethal traversability cells.
 
     lane is a (start, end) base_link pose pair from plan_lanes. The detector
@@ -228,17 +251,18 @@ def lane_segments(lane, policy: Policy, body: Body, lethal_fn, step: float = 0.1
     from the lane end back to the last obstacle is driven reversed, from the
     far end towards it, so the detector (ahead of the body) reaches both sides
     of the obstacle. Between two obstacles the planned heading goes first and
-    what it cannot reach is driven reversed. Both ends of every piece must also
-    leave room to turn in place (no lethal cell within the footprint's turn
-    radius + clearance + goal_tolerance_margin_m, since Nav2 may stop anywhere
-    within its xy goal tolerance): the rover turns there to start or leave the
-    piece, and a footprint on a lethal cell, or a piece end wedged between
-    obstacles, kept Nav2 in recovery (EXP_SURVEY_002 run 1).
-    Pieces are trimmed inwards to such ends; pieces shorter than min_segment_m
-    are skipped and stay unknown.
+    what it cannot reach is driven reversed. The Nav2 goals of a piece (start
+    and end) must leave room to turn in place (no lethal cell within the
+    footprint's turn radius + clearance + goal_tolerance_margin_m): a footprint
+    on a lethal cell, or a goal wedged between obstacles, kept Nav2 in recovery
+    (EXP_SURVEY_002 run 1). The start is trimmed inwards to such a pose; the
+    end becomes the last turn-free pose and the rest up to the obstacle (at
+    most probe_max_m) is a straight probe (Piece.probe_m). Pieces shorter than
+    min_segment_m are skipped and stay unknown (the hole pass may still reach
+    them from another side).
 
-    Returns (start, end) base_link poses in driving order along the lane; an
-    unobstructed lane comes back unchanged.
+    Returns Pieces in driving order along the lane; an unobstructed lane comes
+    back as one Piece equal to the lane.
     """
     (x0, y0, yaw), (x1, y1, _) = lane
     ex, ey = math.cos(yaw), math.sin(yaw)
@@ -277,18 +301,21 @@ def lane_segments(lane, policy: Policy, body: Body, lethal_fn, step: float = 0.1
 
     ahead, back = drivable(1), drivable(-1)
     if ahead.all() and turn_free(np.array([-off, length - off])).all():
-        return [lane]
-    pieces: list[tuple[float, float, int]] = []
+        return [Piece(lane[0], lane[1], 0.0)]
+    pieces: list[tuple[float, float, float, int]] = []  # (first t, last turn-free t, probe, heading)
     covered = np.zeros(t.shape, dtype=bool)
 
     def take(i: int, j: int, heading: int):
-        ends = np.nonzero(turn_free(t[i:j + 1] - heading * off))[0]
-        if ends.size == 0:
+        free = i + np.nonzero(turn_free(t[i:j + 1] - heading * off))[0]
+        if free.size == 0:
             return
-        i, j = i + int(ends[0]), i + int(ends[-1])
-        if t[j] - t[i] >= policy.min_segment_m:
-            pieces.append((t[i], t[j], heading))
-            covered[i:j + 1] = True
+        # Driving runs low -> high t for heading +1, high -> low for -1.
+        first, last, far = (free[0], free[-1], j) if heading > 0 else (free[-1], free[0], i)
+        probe = min(abs(t[far] - t[last]), policy.probe_max_m)
+        lo, hi = sorted((t[first], t[last] + heading * probe))
+        if hi - lo >= policy.min_segment_m:
+            pieces.append((t[first], t[last], probe, heading))
+            covered[(t >= lo - 1e-9) & (t <= hi + 1e-9)] = True
 
     # Lane start up to the first obstacle: planned heading, towards it.
     if ahead[0]:
@@ -302,42 +329,246 @@ def lane_segments(lane, policy: Policy, body: Body, lethal_fn, step: float = 0.1
         take(i, j, 1)
     for i, j in _runs(back & ~covered):
         take(i, j, -1)
-    pieces.sort(key=lambda p: p[0])
+    pieces.sort(key=lambda p: min(p[0], p[1] + p[3] * p[2]))
 
     def pose(det_t: float, heading: int):
         base = det_t - heading * off
         h_yaw = yaw if heading > 0 else math.atan2(math.sin(yaw + math.pi), math.cos(yaw + math.pi))
         return (dx0 + base * ex, dy0 + base * ey, h_yaw)
 
-    return [(pose(a, 1), pose(b, 1)) if h > 0 else (pose(b, -1), pose(a, -1)) for a, b, h in pieces]
+    return [Piece(pose(a, h), pose(b, h), float(probe)) for a, b, probe, h in pieces]
+
+
+# ---------- footprint geometry ----------
+
+def footprint_local_points(body: Body, margin: float, step: float = 0.1) -> np.ndarray:
+    """(N, 2) base_link points covering the footprint rectangle grown by margin, edges included."""
+    def axis(lo, hi):
+        return np.unique(np.concatenate([np.arange(lo, hi, step), [hi]]))
+    u, v = np.meshgrid(axis(-body.rear_m - margin, body.front_m + margin),
+                       axis(-body.half_width_m - margin, body.half_width_m + margin), indexing="ij")
+    return np.column_stack([u.reshape(-1), v.reshape(-1)])
+
+
+def footprint_shape_points(body: Body, margin: float, step: float = 0.1) -> np.ndarray:
+    """(N, 2) base_link points within margin of the convex footprint polygon (rectangle if none).
+
+    Unlike footprint_local_points this follows the real outline: the front
+    module is narrower than the hull, so its corners do not stop a probe early.
+    """
+    if not body.polygon:
+        return footprint_local_points(body, margin, step)
+    pts = np.asarray(body.polygon, dtype=float)
+    lo, hi = pts.min(axis=0) - margin, pts.max(axis=0) + margin
+    gx = np.unique(np.concatenate([np.arange(lo[0], hi[0], step), [hi[0]]]))
+    gy = np.unique(np.concatenate([np.arange(lo[1], hi[1], step), [hi[1]]]))
+    u, v = np.meshgrid(gx, gy, indexing="ij")
+    q = np.column_stack([u.reshape(-1), v.reshape(-1)])
+    edges = list(zip(pts, np.roll(pts, -1, axis=0)))
+    # Signed side of every edge (positive inside for either winding).
+    area2 = sum(a[0] * b[1] - b[0] * a[1] for a, b in edges)
+    orient = 1.0 if area2 > 0 else -1.0
+    inside = np.ones(len(q), dtype=bool)
+    dist = np.full(len(q), np.inf)
+    for a, b in edges:
+        ab = b - a
+        cross = orient * (ab[0] * (q[:, 1] - a[1]) - ab[1] * (q[:, 0] - a[0]))
+        inside &= cross >= 0
+        f = np.clip(((q - a) @ ab) / float(ab @ ab), 0.0, 1.0)
+        d = q - (a + f[:, None] * ab)
+        dist = np.minimum(dist, np.hypot(d[:, 0], d[:, 1]))
+    keep = inside | (dist <= margin + 1e-9)
+    return q[keep]
+
+
+def to_world(pose, local: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    x, y, yaw = pose
+    c, s = math.cos(yaw), math.sin(yaw)
+    return x + c * local[:, 0] - s * local[:, 1], y + s * local[:, 0] + c * local[:, 1]
+
+
+def disc_local_points(radius: float, step: float = 0.1) -> np.ndarray:
+    r = np.arange(-radius, radius + step / 2, step)
+    u, v = np.meshgrid(r, r, indexing="ij")
+    keep = u ** 2 + v ** 2 <= radius ** 2
+    return np.column_stack([u[keep], v[keep]])
+
+
+def turn_radius_for(policy: Policy, body: Body, step: float = 0.1) -> float:
+    """Room an in-place turn needs at a Nav2 goal (same rule as lane_segments)."""
+    return body.turn_radius_m + policy.obstacle_clearance_m + policy.goal_tolerance_margin_m + step
+
+
+def clear_run(pose, length: float, policy: Policy, body: Body, lethal_fn, step: float = 0.1) -> float:
+    """How far straight ahead of pose (up to length) the footprint + clearance stays off lethal cells.
+
+    Re-checked with the newest map right before a probe: obstacles a few metres
+    away may not have been in the LiDAR obstacle layer when the probe was planned.
+    """
+    pts = footprint_shape_points(body, policy.obstacle_clearance_m + step, step)
+    x, y, yaw = pose
+    c, s = math.cos(yaw), math.sin(yaw)
+    travel = np.arange(0.0, length + step / 2, step)
+    hit = np.asarray(lethal_fn(x + c * (travel[:, None] + pts[None, :, 0]) - s * pts[None, :, 1],
+                               y + s * (travel[:, None] + pts[None, :, 0]) + c * pts[None, :, 1]),
+                     dtype=bool).any(axis=1)
+    if not hit.any():
+        return float(length)
+    first = int(np.argmax(hit))
+    return float(travel[first - 1]) if first > 0 else 0.0
 
 
 # ---------- evidence grid ----------
 
-class EvidenceGrid:
-    """Survey evidence over the polygon's bounding box (map frame, row-major [iy, ix])."""
+def _shift_or(mask: np.ndarray) -> np.ndarray:
+    """4-neighbourhood dilation by one cell."""
+    out = mask.copy()
+    out[1:, :] |= mask[:-1, :]
+    out[:-1, :] |= mask[1:, :]
+    out[:, 1:] |= mask[:, :-1]
+    out[:, :-1] |= mask[:, 1:]
+    return out
 
-    def __init__(self, poly, policy: Policy):
+
+def obstacle_with_interior(lethal: np.ndarray, close_cells: int = 2) -> np.ndarray:
+    """Lethal cells plus free cells they enclose: not 4-connected to the grid border
+    once gaps of up to close_cells between lethal cells are closed (0.4 m at 0.2 m
+    cells, narrower than the rover). Only enclosed cells are added, not the gaps."""
+    if not lethal.any():
+        return lethal
+    closed = lethal
+    for _ in range(close_cells):
+        closed = _shift_or(closed)
+    for _ in range(close_cells):
+        closed = ~_shift_or(~closed)
+    closed |= lethal
+    free = ~closed
+    outside = np.zeros(lethal.shape, dtype=bool)
+    # (enclosed interiors; compact clusters get their convex hull in obstacle_extent)
+    outside[0, :], outside[-1, :], outside[:, 0], outside[:, -1] = free[0, :], free[-1, :], free[:, 0], free[:, -1]
+    while True:
+        grown = _shift_or(outside) & free
+        if np.array_equal(grown, outside):
+            break
+        outside = grown
+    return lethal | (free & ~outside)
+
+
+def _convex_hull(points: np.ndarray) -> np.ndarray:
+    """Monotone chain hull of (N, 2) points, counter-clockwise."""
+    pts = np.unique(points, axis=0)
+    if len(pts) < 3:
+        return pts
+    pts = pts[np.lexsort((pts[:, 1], pts[:, 0]))]
+
+    def half(seq):
+        out = []
+        for p in seq:
+            while len(out) >= 2 and _cross(out[-2], out[-1], p) <= 0:
+                out.pop()
+            out.append(tuple(p))
+        return out
+    lower, upper = half(pts), half(pts[::-1])
+    return np.array(lower[:-1] + upper[:-1])
+
+
+def obstacle_extent(lethal: np.ndarray, cx: np.ndarray, cy: np.ndarray, res: float,
+                    compact_m: float = 1.5) -> np.ndarray:
+    """Cells occupied by obstacles: lethal cells, enclosed interiors, and the convex hull
+    of every compact lethal cluster (at most compact_m across). A 2.5D map marks a
+    box's steep edges lethal but may leave its flat top as ordinary cells."""
+    occupied = obstacle_with_interior(lethal)
+    seen = np.zeros(lethal.shape, dtype=bool)
+    grown = _shift_or(lethal)  # clusters joined across one-cell gaps
+    grown |= np.roll(np.roll(lethal, 1, 0), 1, 1) | np.roll(np.roll(lethal, -1, 0), -1, 1)
+    for iy, ix in zip(*np.nonzero(lethal)):
+        if seen[iy, ix]:
+            continue
+        cluster = np.zeros(lethal.shape, dtype=bool)
+        cluster[iy, ix] = True
+        while True:
+            nxt = _shift_or(cluster) & grown
+            nxt |= cluster
+            if np.array_equal(nxt, cluster):
+                break
+            cluster = nxt
+        members = cluster & lethal
+        seen |= members
+        ys, xs = np.nonzero(members)
+        if len(ys) < 3:
+            continue
+        corners = np.concatenate([np.column_stack([cx[ys, xs] + dx * res / 2, cy[ys, xs] + dy * res / 2])
+                                  for dx in (-1, 1) for dy in (-1, 1)])
+        if np.ptp(corners[:, 0]) > compact_m or np.ptp(corners[:, 1]) > compact_m:
+            continue
+        hull = _convex_hull(corners)
+        window = (np.abs(cx - corners[:, 0].mean()) <= compact_m) & (np.abs(cy - corners[:, 1].mean()) <= compact_m)
+        occupied |= window & points_in_polygon(cx, cy, [tuple(p) for p in hull])
+    return occupied
+
+
+class EvidenceGrid:
+    """Survey evidence over the polygon's bounding box plus GRID_PAD_M (map frame, row-major [iy, ix]).
+
+    Reported evidence (state, areas, message) covers cells inside the polygon
+    only. The padded motion layer remembers where valid no-indication samples
+    fell anywhere in the grid; it only decides whether a reverse move stays on
+    scanned ground and is never reported as survey evidence.
+
+    Unreachable cells have three causes, reported separately: obstacle (lethal
+    traversability), inaccessible (no footprint-clear pose puts the detector
+    over the cell under the policy) and route (the rover tried and failed).
+    """
+
+    def __init__(self, poly, policy: Policy, pad_m: float = GRID_PAD_M):
         self.poly = list(poly)
         self.policy = policy
         xs, ys = [p[0] for p in poly], [p[1] for p in poly]
         self.res = policy.cell_m
-        self.x0, self.y0 = min(xs), min(ys)
-        self.width = max(int(math.ceil((max(xs) - self.x0) / self.res)), 1)
-        self.height = max(int(math.ceil((max(ys) - self.y0) / self.res)), 1)
+        self.x0, self.y0 = min(xs) - pad_m, min(ys) - pad_m
+        self.width = max(int(math.ceil((max(xs) + pad_m - self.x0) / self.res)), 1)
+        self.height = max(int(math.ceil((max(ys) + pad_m - self.y0) / self.res)), 1)
         cx = self.x0 + (np.arange(self.width) + 0.5) * self.res
         cy = self.y0 + (np.arange(self.height) + 0.5) * self.res
         self.cx, self.cy = np.meshgrid(cx, cy)
         self.inside = points_in_polygon(self.cx, self.cy, self.poly)
-        self.state = np.full((self.height, self.width), UNKNOWN, dtype=np.int8)
-        self.unreachable = np.zeros((self.height, self.width), dtype=bool)
+        shape = (self.height, self.width)
+        self.state = np.full(shape, UNKNOWN, dtype=np.int8)
+        self.obstacle = np.zeros(shape, dtype=bool)
+        self.inaccessible = np.zeros(shape, dtype=bool)
+        self.route_unreachable = np.zeros(shape, dtype=bool)
+        self.motion_scanned = np.zeros(shape, dtype=bool)
+        self.motion_hazard = np.zeros(shape, dtype=bool)
+        # R13 acceptance 3: polygon cells the body entered before they held valid
+        # no-indication evidence (pivot corners, reversing, curved transits).
+        self.body_unscanned = np.zeros(shape, dtype=bool)
+        self._under: np.ndarray | None = None
+
+    @property
+    def unreachable(self) -> np.ndarray:
+        return self.obstacle | self.inaccessible | self.route_unreachable
+
+    def _disc_all(self, x: float, y: float, radius: float) -> np.ndarray:
+        return (self.cx - x) ** 2 + (self.cy - y) ** 2 <= radius ** 2
 
     def _disc(self, x: float, y: float, radius: float) -> np.ndarray:
-        return self.inside & ((self.cx - x) ** 2 + (self.cy - y) ** 2 <= radius ** 2)
+        return self.inside & self._disc_all(x, y, radius)
+
+    def cell_index(self, xs, ys):
+        """(iy, ix, in_grid) for map points."""
+        ix = np.floor((np.asarray(xs) - self.x0) / self.res).astype(int)
+        iy = np.floor((np.asarray(ys) - self.y0) / self.res).astype(int)
+        ok = (ix >= 0) & (iy >= 0) & (ix < self.width) & (iy < self.height)
+        return iy, ix, ok
 
     def add_sample(self, x: float, y: float, valid: bool, indication: bool) -> None:
         """One detector sample at map (x, y), swath disc of radius swath/2."""
-        cells = self._disc(x, y, self.policy.swath_m / 2.0)
+        around = self._disc_all(x, y, self.policy.swath_m / 2.0)
+        if valid and indication:
+            self.motion_hazard |= around
+        elif valid:
+            self.motion_scanned |= around
+        cells = around & self.inside
         if not valid:
             # Never downgrades evidence that a valid sample produced.
             self.state[cells & (self.state == UNKNOWN)] = DEGRADED_SCAN
@@ -348,17 +579,42 @@ class EvidenceGrid:
             self.state[upgradable] = SCANNED_NO_INDICATION
 
     def set_unreachable_from(self, lethal_mask_fn) -> None:
-        """lethal_mask_fn(cx, cy) -> bool array: obstacle/too steep in traversability."""
-        self.unreachable |= self.inside & lethal_mask_fn(self.cx, self.cy) & (self.state == UNKNOWN)
+        """lethal_mask_fn(cx, cy) -> bool array: obstacle/too steep in traversability.
+
+        A 2.5D map marks an obstacle's steep edges lethal but can leave its flat
+        top as ordinary cells; free cells enclosed by lethal ones (after closing
+        one-cell gaps) are the obstacle's interior and count as obstacle too.
+        """
+        lethal = obstacle_extent(np.asarray(lethal_mask_fn(self.cx, self.cy), dtype=bool), self.cx, self.cy,
+                                 self.res)
+        self.obstacle |= self.inside & lethal & (self.state == UNKNOWN)
 
     def mark_unreachable_around(self, x: float, y: float, radius: float) -> None:
-        """A Nav2 goal there failed: cells still unknown around it are not reachable now."""
-        self.unreachable |= self._disc(x, y, radius) & (self.state == UNKNOWN)
+        """The rover failed to get there: cells still unknown around it are route-unreachable."""
+        self.route_unreachable |= self._disc(x, y, radius) & (self.state == UNKNOWN)
+
+    def body_entered(self, pose, body: Body) -> int:
+        """Account the body at pose: polygon cells it newly covers that are not validly
+        scanned yet are recorded in body_unscanned. Returns how many such cells were new."""
+        under = self.cells_under(pose, body)
+        entered = under if self._under is None else under & ~self._under
+        self._under = under
+        bad = entered & self.inside & ~(self.motion_scanned & ~self.motion_hazard) & ~self.body_unscanned
+        self.body_unscanned |= bad
+        return int(bad.sum())
+
+    def holes(self) -> np.ndarray:
+        """Reachable cells inside the polygon that are still unknown."""
+        return self.inside & (self.state == UNKNOWN) & ~self.unreachable
 
     def areas(self) -> dict:
         cell = self.res * self.res
         inside = self.inside
-        unreachable = inside & self.unreachable & (self.state == UNKNOWN)
+        unknown = inside & (self.state == UNKNOWN)
+        obstacle = unknown & self.obstacle
+        inaccessible = unknown & self.inaccessible & ~self.obstacle
+        route = unknown & self.route_unreachable & ~self.obstacle & ~self.inaccessible
+        unreachable = obstacle | inaccessible | route
         reachable = inside & ~unreachable
         count = lambda mask: float(np.count_nonzero(mask)) * cell  # noqa: E731
         return {
@@ -368,8 +624,63 @@ class EvidenceGrid:
             "degraded": count(reachable & (self.state == DEGRADED_SCAN)),
             "unknown": count(reachable & (self.state == UNKNOWN)),
             "unreachable": count(unreachable),
+            "obstacle": count(obstacle),
+            "inaccessible": count(inaccessible),
+            "route_unreachable": count(route),
             "suspected": count(inside & (self.state == SUSPECTED_HAZARD)),
+            "body_unscanned": count(inside & self.body_unscanned),
         }
+
+    def cells_under(self, pose, body: Body, x_max: float | None = None) -> np.ndarray:
+        """Cells whose centre lies under the footprint at pose (same cell rule as the swath disc).
+
+        x_max limits the footprint ahead of base_link (e.g. to the detector).
+        """
+        x, y, yaw = pose
+        dx, dy = self.cx - x, self.cy - y
+        c, s = math.cos(yaw), math.sin(yaw)
+        u, v = c * dx + s * dy, -s * dx + c * dy
+        front = body.front_m if x_max is None else min(body.front_m, x_max)
+        return (u >= -body.rear_m) & (u <= front) & (np.abs(v) <= body.half_width_m)
+
+    def on_grid(self, pose, body: Body) -> bool:
+        """The whole footprint at pose lies on the grid."""
+        x, y = pose[0], pose[1]
+        margin = math.hypot(max(body.front_m, body.rear_m), body.half_width_m) + self.res
+        return (self.x0 + margin <= x <= self.x0 + self.width * self.res - margin and
+                self.y0 + margin <= y <= self.y0 + self.height * self.res - margin)
+
+    def _on_scanned(self, cells: np.ndarray, pose, body: Body) -> bool:
+        """All cells scanned and none with an indication; the footprint must stay on the grid."""
+        return self.on_grid(pose, body) and bool(np.all(self.motion_scanned[cells] & ~self.motion_hazard[cells]))
+
+    def scanned_behind(self, pose, body: Body) -> bool:
+        """Ground under the footprint at pose, behind the detector, is scanned.
+
+        A straight probe from pose scans everything ahead of the detector, so
+        backing out to pose afterwards only needs this part already scanned:
+        checked before a probe starts, never after the rover is committed.
+        """
+        return self._on_scanned(self.cells_under(pose, body, self.policy.detector_offset_m), pose, body)
+
+    def reverse_allowed(self, from_pose, to_pose, body: Body, step: float = 0.1) -> bool:
+        """Backing straight from from_pose to to_pose only enters scanned ground.
+
+        Cells the footprint newly covers on the way (not under it at from_pose)
+        must hold a valid no-indication sample and no indication in the motion
+        layer (AREA_SURVEY_AND_HAZARD_ROUTING rule 3); leaving the grid fails.
+        """
+        length = math.hypot(to_pose[0] - from_pose[0], to_pose[1] - from_pose[1])
+        n = max(int(math.ceil(length / step)), 1)
+        swept = np.zeros(self.state.shape, dtype=bool)
+        for k in range(1, n + 1):
+            f = k / n
+            pose = (from_pose[0] + (to_pose[0] - from_pose[0]) * f,
+                    from_pose[1] + (to_pose[1] - from_pose[1]) * f, from_pose[2])
+            swept |= self.cells_under(pose, body)
+        new = swept & ~self.cells_under(from_pose, body)
+        return self._on_scanned(new, to_pose, body) and self._on_scanned(new, from_pose, body)
+
 
     def progress(self) -> float:
         a = self.areas()
@@ -425,3 +736,170 @@ def sample_validity(sample: Sample, policy: Policy) -> tuple[bool, str]:
     if sample.height_m is None or not lo <= sample.height_m <= hi:
         return False, "detector height outside policy"
     return True, "valid"
+
+
+def completion(areas: dict, max_unknown_fraction: float) -> tuple[str, str]:
+    """(phase, completion_code). completed = every reachable cell visited under the policy:
+    obstacle and inaccessible cells are reported, route-unreachable ones make it partial."""
+    unknown_share = areas["unknown"] / areas["reachable"] if areas["reachable"] > 0 else 1.0
+    if areas["route_unreachable"] == 0 and unknown_share <= max_unknown_fraction:
+        return "completed", CODE_ALL_REACHABLE
+    return "partial", CODE_PARTIAL
+
+
+# ---------- hole pass (BA*-style return to uncovered ground) ----------
+
+class Probe(NamedTuple):
+    """Hole-pass manoeuvre, all straight along approach yaw.
+
+    Nav2 to approach (turn-free), drive straight run_in_m (the detector scans the
+    ground the body will back over) to the probe origin (turn-free), on for
+    length_m, then back out length_m to the origin. Reversing therefore only
+    enters ground scanned seconds before (AREA_SURVEY_AND_HAZARD_ROUTING rule 3).
+    """
+
+    approach: tuple
+    run_in_m: float
+    length_m: float
+    targets: tuple  # (iy, ix) hole cells the detector track is planned to cover
+
+    @property
+    def origin(self) -> tuple:
+        x, y, yaw = self.approach
+        return (x + math.cos(yaw) * self.run_in_m, y + math.sin(yaw) * self.run_in_m, yaw)
+
+
+def run_in_for(policy: Policy, body: Body, step: float = 0.1) -> float:
+    """Straight run that puts the ground under the footprint behind the detector into the scan."""
+    return body.rear_m + policy.detector_offset_m + step
+
+
+def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start_xy,
+                skip_budget_cells: int = 0, step: float = 0.1) -> tuple[list[Probe], np.ndarray]:
+    """Probes that bring the detector over every reachable unknown cell.
+
+    For the hole cell h nearest the cursor, every approach heading
+    (policy.probe_headings) defines a line through h. Along it the probe tip is
+    pushed as deep into the hole as the footprint + clearance allows; the probe
+    origin (at most probe_max_m back) and the approach pose (a further run-in
+    back) must leave room to turn in place, the whole straight track must keep
+    the footprint off lethal cells and stay on the grid, and the detector track
+    must pass over h. Among all such candidates the one covering the most hole
+    cells wins (then the nearest). A hole cell without any candidate is
+    returned as inaccessible. Order is greedy nearest-first.
+
+    skip_budget_cells: the probes covering the fewest cells are dropped while
+    the cells they would have covered stay within this budget (they remain
+    reported as unknown; the caller keeps the budget inside the completion
+    policy's unknown share).
+    """
+    holes = grid.holes()
+    inaccessible = np.zeros(holes.shape, dtype=bool)
+    hy, hx = np.nonzero(holes)
+    if hy.size == 0:
+        return [], inaccessible
+    hole_xy = np.column_stack([grid.cx[hy, hx], grid.cy[hy, hx]])
+    remaining = np.ones(hy.size, dtype=bool)
+    off = policy.detector_offset_m
+    reach = policy.swath_m / 2.0 - policy.cell_m / 2.0  # the whole cell lies inside the swath disc
+    run_in = run_in_for(policy, body, step)
+    clear_pts = footprint_shape_points(body, policy.obstacle_clearance_m + step, step)
+    turn_pts = disc_local_points(turn_radius_for(policy, body, step), step)
+    span = policy.probe_max_m + run_in + 1.0
+    s_axis = np.arange(-span, policy.probe_max_m + 1.0 + step / 2, step)  # detector position along the line
+    zero = int(np.argmin(np.abs(s_axis)))
+    headings = [2.0 * math.pi * k / policy.probe_headings for k in range(policy.probe_headings)]
+    n_run = int(round(run_in / step))
+    n_probe_max = int(round(policy.probe_max_m / step))
+    n_probe_min = max(int(round(policy.min_segment_m / step)), 1)
+    k_reach = int(math.floor(reach / step + 1e-9))
+
+    def along(points_local: np.ndarray, h_xy, u) -> np.ndarray:
+        """lethal hit per s for a local point set placed at base(s) = h + (s - off) u, heading u."""
+        theta = math.atan2(u[1], u[0])
+        c, sn = math.cos(theta), math.sin(theta)
+        bx = h_xy[0] + (s_axis - off) * u[0]
+        by = h_xy[1] + (s_axis - off) * u[1]
+        wx = bx[:, None] + c * points_local[None, :, 0] - sn * points_local[None, :, 1]
+        wy = by[:, None] + sn * points_local[None, :, 0] + c * points_local[None, :, 1]
+        return np.asarray(lethal_fn(wx, wy), dtype=bool).any(axis=1)
+
+    def covered(a, b) -> np.ndarray:
+        """Remaining hole cells within reach of the detector segment a -> b."""
+        ab = np.subtract(b, a)
+        denom = float(ab @ ab) or 1e-9
+        f = np.clip(((hole_xy - a) @ ab) / denom, 0.0, 1.0)
+        d = hole_xy - (np.asarray(a) + f[:, None] * ab)
+        return remaining & (np.einsum("ij,ij->i", d, d) <= reach * reach)
+
+    def candidates(h):
+        """Best probe for hole cell h: (score, approach pose, length, mask) or None."""
+        best = None
+        for theta in headings:
+            u = np.array([math.cos(theta), math.sin(theta)])
+            clear = ~along(clear_pts, hole_xy[h], u)
+            # The detector may stop up to `reach` short of h (it still covers it).
+            near = [k for k in range(zero, max(zero - k_reach, 0) - 1, -1) if clear[k]]
+            if not near:
+                continue
+            # Contiguous clear run around there; the tip goes as deep as it allows.
+            lo = hi = near[0]
+            while lo > 0 and clear[lo - 1]:
+                lo -= 1
+            while hi < len(s_axis) - 1 and clear[hi + 1]:
+                hi += 1
+            turn = ~along(turn_pts, hole_xy[h], u)
+            for tip in range(hi, near[0] - 1, -1):
+                found = None
+                for n_probe in range(min(n_probe_max, tip - lo - n_run), n_probe_min - 1, -1):
+                    origin, approach = tip - n_probe, tip - n_probe - n_run
+                    if approach < lo or origin > zero + k_reach:
+                        continue
+                    if not (turn[origin] and turn[approach]):
+                        continue
+                    a_xy = hole_xy[h] + (s_axis[approach] - off) * u
+                    pose = (float(a_xy[0]), float(a_xy[1]), theta)
+                    if grid.on_grid(pose, body):
+                        found = (origin, approach, a_xy, pose)
+                        break
+                if found is None:
+                    continue
+                origin, approach, a_xy, pose = found
+                mask = covered(hole_xy[h] + s_axis[approach] * u, hole_xy[h] + s_axis[tip] * u)
+                if not mask[h]:
+                    continue
+                score = (int(mask.sum()), -float(np.sum((a_xy - cursor) ** 2)))
+                if best is None or score > best[0]:
+                    best = (score, pose, (tip - origin) * step, mask)
+                break  # deepest feasible tip for this heading
+        return best
+
+    probes: list[Probe] = []
+    cursor = np.asarray(start_xy, dtype=float)
+    seeds = 4  # nearest hole cells tried per step; the probe covering most of them wins
+    while remaining.any():
+        idx = np.nonzero(remaining)[0]
+        order = idx[np.argsort(np.sum((hole_xy[idx] - cursor) ** 2, axis=1))]
+        best = None
+        for h in order[:seeds]:
+            found = candidates(h)
+            if found is None:
+                inaccessible[hy[h], hx[h]] = True
+                remaining[h] = False
+            elif best is None or found[0] > best[0]:
+                best = found
+        if best is None:
+            continue
+        _, approach_pose, length, mask = best
+        probes.append(Probe(approach_pose, run_in, float(length), tuple(zip(hy[mask].tolist(), hx[mask].tolist()))))
+        remaining &= ~mask
+        cursor = np.asarray(approach_pose[:2])
+    if skip_budget_cells > 0:
+        dropped, spent = set(), 0
+        for k in sorted(range(len(probes)), key=lambda k: len(probes[k].targets)):
+            if spent + len(probes[k].targets) > skip_budget_cells:
+                break
+            spent += len(probes[k].targets)
+            dropped.add(k)
+        probes = [probe for k, probe in enumerate(probes) if k not in dropped]
+    return probes, inaccessible

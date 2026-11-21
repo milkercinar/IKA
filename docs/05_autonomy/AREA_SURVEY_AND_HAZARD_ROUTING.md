@@ -35,7 +35,7 @@ External generic mission states remain the existing v1 enum. Survey-specific `ph
 
 ## Completion Semantics
 
-`completed` means the planner exhausted all reachable cells under the configured, recorded survey policy. It does **not** mean every mine was found or the land is safe/cleared. The result reports requested, reachable, validly scanned, degraded, unknown and unreachable areas plus anomaly count and configuration revision.
+`completed` means the planner exhausted all reachable cells under the configured, recorded survey policy. Ground occupied by lethal terrain and ground that no footprint-clear pose can bring under the detector under the policy are reported as unreachable (with their cause) and do not by themselves make a survey `partial`; ground the rover tried and failed to reach does (ADR 2026-11-23 R13 dilim 2b). It does **not** mean every mine was found or the land is safe/cleared. The result reports requested, reachable, validly scanned, degraded, unknown and unreachable areas plus anomaly count and configuration revision.
 
 ## Route Output
 

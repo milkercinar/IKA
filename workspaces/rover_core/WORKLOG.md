@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-22 - R13 dilim 2b: engelli alanda `completed` (boşluk kapatma, yoklama, Nav2/araç uyumu)
+
+- İnsan sorumlu: Oğuzhan Elmas ("partialden daha fazla olsun istiyorum", "napmamız gerekiyorsa yap", "sabaha kadar çalış ... en iyi hale getir")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2B-040`
+- Yapılanlar: Tamamlanma tanımı kanonik belgeye hizalandı (erişilemez: engel / erim dışı / rota; yalnız rota ve %2 üstü bilinmeyen `partial`); `coverage.plan_probes` (16 yön, derin uç, dönebilir yaklaşma ve başlangıç, gerçek ayak izi + pay, küçük yoklamaları bütçeyle atlama), `Piece` (şerit ucu yoklaması), dolgulu hareket katmanı + `reverse_allowed` / `scanned_behind`, engel iç dolgusu ve derli toplu küme zarfı, `clear_run`, gövde taranmamış zeminde muhasebesi; `survey_node` boşluk turu (3 tur), kapalı döngü `FollowPath` yoklama + `spin` hizalama + taranmış izde kısaltılabilir `backup`, tüm hedeflerde süre/takılma izlemesi, traversability ∪ görülmüş maliyet haritası ölümcülü; Nav2: iki hedef denetleyici + davranış ağacı kopyaları + Spin'siz survey ağacı, `PoseProgressChecker`, RPP `max_angular_accel` 3.2 / asgari hızlar 0.2, `footprint_padding` 0.1; `rover_vehicle` yerinde dönüş ölü bölge telafisi; `test_sim_survey` üç engel düzeni.
+- Doğrulama: EXP_SURVEY_003 14 deneme (1–13 her biri bir kusur buldu ve düzeltildi; iki gerekçeli eşik revizyonu), deneme 14 3/3 PASSED; R8 `test_sim_navigation` 4/4, `test_freshness_interlock` 3/3; Gazebo dışı 152 test 0 hata; doğrulayıcılar 6/6. Palet hareket haritası ölçüldü (EXP_SURVEY_003).
+- Sonraki adım: Kabul 3 azaltma, süre verimliliği, bozulmuş senaryo, harita kaydet/geri yükle; R14.
+
 ## 2026-11-23 - En iyi uygulama taraması (araştırma)
 
 - İnsan sorumlu: Oğuzhan Elmas ("detaylıca araştıralım ... önceki şeyler ve beni ilgilendiren gelecekteki şeyler için koy")

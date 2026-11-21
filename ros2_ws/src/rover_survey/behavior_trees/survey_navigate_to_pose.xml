@@ -1,0 +1,40 @@
+<!--
+  SurveyArea lane and probe goals (rover_survey, ADR 2026-11-23 R13 Dilim 2b). Same
+  replanning structure as the Humble default NavigateToPose tree, with two changes:
+  - FollowPath uses precise_goal_checker (nav2_simulation.yaml): a lane end or probe
+    approach pose next to an obstacle must be reached within a few centimetres, not
+    the general 0.3 m (EXP_SURVEY_002 run 1: the front module ended on a lethal cell).
+  - No Spin recovery: an in-place turn sweeps unscanned ground and, next to an
+    obstacle, cannot turn at all; recovery is clear costmaps, wait, short backup.
+  Fewer retries than the default: rover_survey gives a stuck goal up itself and
+  covers the ground later from another side.
+-->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="3" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+        <RateController hz="1.0">
+          <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </RecoveryNode>
+        </RateController>
+        <RecoveryNode number_of_retries="1" name="FollowPath">
+          <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="precise_goal_checker"/>
+          <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+      </PipelineSequence>
+      <ReactiveFallback name="RecoveryFallback">
+        <GoalUpdated/>
+        <RoundRobin name="RecoveryActions">
+          <Sequence name="ClearingActions">
+            <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </Sequence>
+          <Wait wait_duration="3"/>
+          <BackUp backup_dist="0.30" backup_speed="0.05"/>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>
