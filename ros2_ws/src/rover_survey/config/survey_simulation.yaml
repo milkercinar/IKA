@@ -12,6 +12,29 @@ detector:
   offset_ahead_m: 0.75            # ground_detector_link x in base_link (sandbox_dimensions.yaml)
 lanes:
   overlap: 0.1                    # lane spacing = swath x (1 - overlap)
+  # R13 slice 2: lanes are split at lethal /mapping/traversability cells just
+  # before they are driven. The navigation footprint plus this margin must not
+  # touch a lethal cell (front edge 0.85 m + 0.25 m stays outside the 1.00 m
+  # front stop zone of rover_vehicle). The far side of an obstacle is driven
+  # from the opposite lane end. Pieces shorter than min_segment_m stay unknown.
+  obstacle_clearance_m: 0.25
+  min_segment_m: 0.3
+  # Piece ends also need room to turn in place: no lethal cell within the
+  # footprint turn radius + clearance + this margin. Nav2 may stop anywhere
+  # within its xy goal tolerance (nav2_simulation.yaml general_goal_checker
+  # 0.3 m); a piece end facing an obstacle otherwise put the front module on
+  # a lethal cell and every Nav2 behavior refused to move (EXP_SURVEY_002).
+  goal_tolerance_margin_m: 0.3
+navigation:
+  # Per lane goal, in simulation time: give up a goal (it becomes unreachable
+  # around that goal) when it takes longer than base + per_m x straight-line
+  # distance, or when neither the straight-line nor the Nav2 path distance to
+  # it shrank by stuck_progress_m within stuck_window_s. Keeps a survey from
+  # looping in Nav2 recovery at an obstacle; the result is then partial.
+  goal_timeout_base_s: 60.0
+  goal_timeout_per_m_s: 8.0
+  stuck_window_s: 45.0
+  stuck_progress_m: 0.3
 limits:
   min_area_m2: 1.0
   max_area_m2: 2500.0             # keeps the grid and the run bounded in simulation

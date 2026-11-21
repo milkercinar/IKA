@@ -9,11 +9,13 @@ import pytest
 import yaml
 
 from rover_survey import coverage
-from rover_survey.coverage import (DEGRADED_SCAN, SCANNED_NO_INDICATION, SUSPECTED_HAZARD, UNKNOWN, EvidenceGrid,
-                                   Policy, Sample)
+from rover_survey.coverage import (DEGRADED_SCAN, SCANNED_NO_INDICATION, SUSPECTED_HAZARD, UNKNOWN, Body,
+                                   EvidenceGrid, Policy, Sample)
 
 PKG = Path(__file__).resolve().parents[1]
 POLICY = Policy.from_dict(yaml.safe_load((PKG / "config" / "survey_simulation.yaml").read_text()))
+DIMENSIONS = yaml.safe_load((PKG.parents[2] / "config" / "simulation" / "sandbox_dimensions.yaml").read_text())
+BODY = Body.from_footprint(DIMENSIONS["base_envelope"]["navigation_footprint_xy_m"])
 SQUARE = [(0.0, 0.0), (4.0, 0.0), (4.0, 3.0), (0.0, 3.0)]
 
 
@@ -80,6 +82,127 @@ def test_lanes_start_near_the_rover():
     far_corner = coverage.plan_lanes(SQUARE, POLICY, start_xy=(5.0, 4.0))
     assert far_corner[0][0][1] > 2.0  # top lane first
     assert far_corner[0][0][2] == pytest.approx(math.pi) or far_corner[0][0][2] == pytest.approx(-math.pi)
+
+
+# ---------- obstacle-aware lanes (R13 slice 2) ----------
+
+FIELD = [(0.0, 0.0), (8.0, 0.0), (8.0, 4.0), (0.0, 4.0)]
+BOX = (3.5, 4.5, 1.5, 2.5)  # xmin, xmax, ymin, ymax
+
+
+def boxes_lethal(*boxes):
+    def lethal(xs, ys):
+        xs, ys = np.asarray(xs), np.asarray(ys)
+        out = np.zeros(xs.shape, dtype=bool)
+        for x0, x1, y0, y1 in boxes:
+            out |= (xs >= x0) & (xs <= x1) & (ys >= y0) & (ys <= y1)
+        return out
+    return lethal
+
+
+def footprint_touches(pose, lethal, margin):
+    """Footprint rectangle grown by margin at pose hits a lethal point."""
+    x, y, yaw = pose
+    c, s = math.cos(yaw), math.sin(yaw)
+    u, v = np.meshgrid(np.arange(-BODY.rear_m - margin, BODY.front_m + margin + 1e-9, 0.05),
+                       np.arange(-BODY.half_width_m - margin, BODY.half_width_m + margin + 1e-9, 0.05))
+    return bool(lethal(x + c * u - s * v, y + s * u + c * v).any())
+
+
+def drive(segments, grid):
+    """Detector samples every 0.1 m along driven pieces (the detector is ahead of base_link)."""
+    for (x0, y0, yaw), (x1, y1, _) in segments:
+        dx, dy = math.cos(yaw) * POLICY.detector_offset_m, math.sin(yaw) * POLICY.detector_offset_m
+        n = int(math.hypot(x1 - x0, y1 - y0) / 0.1) + 1
+        for k in range(n + 1):
+            grid.add_sample(x0 + (x1 - x0) * k / n + dx, y0 + (y1 - y0) * k / n + dy, valid=True, indication=False)
+
+
+def test_body_from_navigation_footprint():
+    assert BODY.front_m == 0.85 and BODY.rear_m == 0.65 and BODY.half_width_m == 0.386
+    assert BODY.turn_radius_m == pytest.approx(math.hypot(0.85, 0.2))  # front module corner
+
+
+def test_goal_margin_covers_the_nav2_goal_tolerance():
+    nav2 = yaml.safe_load((PKG.parent / "rover_navigation" / "config" / "nav2_simulation.yaml").read_text())
+    checker = nav2["controller_server"]["ros__parameters"]["general_goal_checker"]
+    assert POLICY.goal_tolerance_margin_m >= checker["xy_goal_tolerance"]
+
+
+def test_unobstructed_lane_is_unchanged():
+    no_obstacle = boxes_lethal()
+    for lane in coverage.plan_lanes(SQUARE, POLICY, start_xy=(0.0, 0.0)):
+        segments = coverage.lane_segments(lane, POLICY, BODY, no_obstacle)
+        assert len(segments) == 1 and np.allclose(segments[0], lane)
+
+
+def test_lane_through_obstacle_is_split_and_far_side_driven_towards_it():
+    lethal = boxes_lethal(BOX)
+    lanes = coverage.plan_lanes(FIELD, POLICY, start_xy=(0.0, 0.0))
+    through = [lane for lane in lanes if BOX[2] < lane[0][1] < BOX[3]]
+    assert len(through) == 1
+    lane = through[0]
+    near, far = coverage.lane_segments(lane, POLICY, BODY, lethal)
+    assert near[0][2] == pytest.approx(lane[0][2])            # planned heading up to the obstacle
+    assert abs(abs(far[0][2] - lane[0][2]) - math.pi) < 1e-9  # reversed: from the far end towards it
+    assert near[0] == pytest.approx(lane[0])                  # starts where the lane starts
+    # The far piece starts beyond the far polygon edge so its detector reaches that edge.
+    edge_x = FIELD[1][0] if lane[0][2] == pytest.approx(0.0) else FIELD[0][0]
+    det_x = far[0][0] + math.cos(far[0][2]) * POLICY.detector_offset_m
+    assert det_x == pytest.approx(edge_x, abs=0.11)
+
+
+def test_split_pieces_keep_the_footprint_off_obstacles():
+    boxes = [BOX, (6.6, 7.0, 0.0, 0.6), (1.0, 1.3, 3.2, 3.5)]
+    lethal = boxes_lethal(*boxes)
+    clearance = POLICY.obstacle_clearance_m - 0.01  # float tolerance
+    pieces = 0
+    for lane in coverage.plan_lanes(FIELD, POLICY, start_xy=(0.0, 0.0)):
+        for start, end in coverage.lane_segments(lane, POLICY, BODY, lethal):
+            pieces += 1
+            assert math.hypot(end[0] - start[0], end[1] - start[1]) >= POLICY.min_segment_m - 1e-9
+            for k in np.linspace(0.0, 1.0, 21):
+                pose = (start[0] + (end[0] - start[0]) * k, start[1] + (end[1] - start[1]) * k, start[2])
+                assert not footprint_touches(pose, lethal, clearance), (start, end, k)
+    assert pieces > len(coverage.plan_lanes(FIELD, POLICY, start_xy=(0.0, 0.0)))
+
+
+def test_piece_ends_leave_room_to_turn_in_place():
+    """EXP_SURVEY_002 run 1: a piece ended between obstacle_box_large and a rock behind it; the
+    rover could neither spin nor back up and Nav2 looped in recovery until the stuck limit."""
+    world_box, rock = (5.5, 6.5, 1.5, 2.5), (8.0, 8.4, 1.9, 2.3)
+    lethal = boxes_lethal(world_box, rock)
+    polygon = [(4.0, 0.0), (8.0, 0.0), (8.0, 4.0), (4.0, 4.0)]
+    radius = BODY.turn_radius_m + POLICY.obstacle_clearance_m + POLICY.goal_tolerance_margin_m - 0.01
+    angles = np.linspace(0.0, 2 * math.pi, 73)
+    radii = np.linspace(0.0, radius, 12)
+    rr, aa = np.meshgrid(radii, angles)
+    for lane in coverage.plan_lanes(polygon, POLICY, start_xy=(3.0, -1.0)):
+        for piece in coverage.lane_segments(lane, POLICY, BODY, lethal):
+            for x, y, _ in piece:
+                assert not lethal(x + rr * np.cos(aa), y + rr * np.sin(aa)).any(), (lane, piece)
+
+
+def test_lane_blocked_along_its_whole_length_is_skipped():
+    lane = coverage.plan_lanes(FIELD, POLICY, start_xy=(0.0, 0.0))[0]
+    wall = boxes_lethal((-2.0, 10.0, lane[0][1] - 0.05, lane[0][1] + 0.05))
+    assert coverage.lane_segments(lane, POLICY, BODY, wall) == []
+
+
+def test_unknown_after_split_lanes_stays_next_to_the_obstacle():
+    lethal = boxes_lethal(BOX)
+    grid = EvidenceGrid(FIELD, POLICY)
+    for lane in coverage.plan_lanes(FIELD, POLICY, start_xy=(0.0, 0.0)):
+        drive(coverage.lane_segments(lane, POLICY, BODY, lethal), grid)
+    grid.set_unreachable_from(lethal)
+    unknown = grid.inside & (grid.state == UNKNOWN) & ~grid.unreachable
+    gap_x = np.maximum(np.maximum(BOX[0] - grid.cx, grid.cx - BOX[1]), 0.0)
+    gap_y = np.maximum(np.maximum(BOX[2] - grid.cy, grid.cy - BOX[3]), 0.0)
+    # Piece ends keep turn radius + clearance + goal margin (1.52 m) from it.
+    assert np.all(np.hypot(gap_x, gap_y)[unknown] <= 1.0)
+    areas = grid.areas()
+    assert 1.0 <= areas["unreachable"] <= 1.44 + 1e-9  # the obstacle: 6 x 6 cell centres of 0.2 m in 1 m
+    assert areas["unknown"] <= 3.0  # bands around the obstacle (footprint, clearance, turning room)
 
 
 # ---------- evidence (acceptance 2) ----------

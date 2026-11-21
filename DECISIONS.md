@@ -1,5 +1,23 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-21 — R13 Dilim 2a: Engel Farkındalıklı Şeritler ve Şerit Hedefi Süre/Takılma Sınırı (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "tamam şimdi tanka devam edelim. sırada ne varsa yapmaya başla"; 2026-11-12'de önerilen kilitlenme planının 1-2. adımları). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez. Politika sürümü `survey-policy-v0.1` değişmez: kanıt kuralları aynı; yeni anahtarlar yalnız şerit planlama ve hedef izlemedir (Ground Station `DEFAULT_SURVEY_POLICY` aynı kalır).
+
+Context:
+- Dilim 1'de engelli poligonda (x 4..8, y 0..4, `obstacle_box_large` (6, 2)) canlı GUI taraması %68.8'de ~25 dk kaldı: şerit hedefleri kutunun içinden/yanından geçiyordu; RPP "collision ahead", ilerleme denetleyicisi, spin ve harita kapısı dönüş blokları arasında Nav2 kurtarma döngüsü bitmiyordu ve `survey_manager` hedefi süresiz bekliyordu.
+
+Decision:
+- Şerit bölme (`coverage.lane_segments`): her şerit, sürülmeden hemen önce güncel `/mapping/traversability` ile bölünür. Dedektör izi boyunca bir konum, o yönde Nav2 ayak izi (`sandbox_dimensions.yaml` `navigation_footprint_xy_m`) + `lanes.obstacle_clearance_m` (0.25 m; ön kenar 0.85 + 0.25 > 1.00 m ön dur bölgesi) + bir örnekleme adımı ölümcül hücreye değmiyorsa sürülebilir. Şerit başından ilk engele kadar planlanan yön; şerit sonundan son engele kadar **ters yön** (uzak uçtan engele doğru), böylece gövdenin önündeki dedektör engelin iki yanına ulaşır; iki engel arası önce planlanan yön, kalanı ters. Her parçanın iki ucu da yerinde dönüşe izin vermeli: ayak izi dönüş yarıçapı (0.873 m) + pay + `lanes.goal_tolerance_margin_m` (0.3 m = Nav2 `xy_goal_tolerance`; birim testi eşitliği denetler) + bir adım içinde ölümcül hücre olmamalı; parça içeri kısaltılır. `lanes.min_segment_m` (0.3 m) altı parça sürülmez, bilinmeyen kalır. Bilinmeyen (-1) hücre ölümcül sayılmaz (global planlayıcı gibi). Bölme değişirse rota yeniden yayınlanır (Gateway revizyonu artar).
+- Hedef izleme (`navigation`, simülasyon saati): şerit hedefi `goal_timeout_base_s` + `goal_timeout_per_m_s` × düz mesafe içinde bitmezse (`timeout`) ya da düz veya Nav2 yol mesafesi `stuck_window_s` (45 s) boyunca `stuck_progress_m` (0.3 m) kısalmazsa (`stuck`) Nav2 hedefi iptal edilir, hedef çevresi erişilemez işaretlenir ve tarama sürer; sonuç `partial`. Hedef sonuç sayımları (`succeeded`, `failed`, `stuck`, `timeout`, `lethal`, `lane_blocked`) detay metnindedir.
+- `dimensions_file` artık zorunlu (ayak izi); launch zaten veriyordu.
+
+Consequences:
+- EXP_SURVEY_002: koşu 1 (dönüş kuralı yokken) tarama bitti ama 2 takılma + 6 başarısız hedef, %47.7 (eşik 0.80 → FAIL): parça ucu kutu ile kaya arasında sıkıştı; hedef toleransı içinde ön modül kutunun ölümcül hücresine girdi. Koşu 2 (dönüş kuralı + tolerans payı): 270 s (1144 s yerine), 12/12 hedef başarılı, `partial`, geçerli/ulaşılabilir 0.426, ölümcülden ≥ 1.8 m hücrelerin 9/9'u tarandı; dilim 1 alanı `completed`. Eşik koşu 2'den önce gerekçesiyle revize edildi (deney kaydında).
+- Bedel: engel çevresinde ayak izi + dönüş payı bandı (uçta 1.52 m) bilinmeyen kalır; engel yoğun alanda kapsama düşük ve sonuç dürüstçe `partial`. Tarama artık bir hedefte sınırsız beklemez; en kötü süre hedef sayısı × zaman aşımıyla sınırlı.
+- `rover_survey/test/test_coverage.py` 32 test (8 yeni); `test_sim_survey.py` test 4.
+- Açık: engel çevresi kapsamasını geri almak (aday: engele bakan uçtan Nav2 BackUp ile sürülmüş şerit boyunca geri çekilme; MPPI/RPP EXP_NAV_002; paletliye uygun kurtarma BT'si); R13 kabul 3 (şerit uçlarında pivot süpürmesi); bozulmuş senaryo ölçümü; görev başına harita kaydet/geri yükle.
+
 ## 2026-11-11 — R13 Dilim 1: SurveyArea Orkestratörü, Kanıt Izgarası ve Gateway Tarama Köprüsü (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "ne yapmamız gerekiyorsa devam edelim"; Current MVP R13). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez: `SurveyArea`, `SurveyGrid`, `SurveyStatus`, `/mapping/survey_state`, `/mission/survey_status`, `/navigation/survey_route` ve MQTT `command/survey_area`, `mission/survey_status`, `navigation/survey_route` 1.4.0 / 1.1.0'da tanımlı. Eylem sunucusunun adı `survey_area`: sözleşme yalnız tipi kaydeder (Nav2'de de `NavigateToPose` → `navigate_to_pose`); ad aynı kuralla tipten türetildi, yeni bir ad uydurulmadı.

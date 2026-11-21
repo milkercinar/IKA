@@ -13,16 +13,19 @@ normal safe command chain) and turns detector samples into evidence:
 
 A sample makes cells scanned_no_indication only if detector health, signal
 quality, reading age, map pose, speed and detector height all pass the policy;
-otherwise the cells it touches can only become degraded_scan. Lane goals on
-lethal traversability or that Nav2 cannot reach leave their cells unreachable
-and the survey continues; the result is completed (all reachable cells
-visited) or partial. Not implemented yet (R13 slice 2 / R14): pivot/reverse
-sweep policy at lane ends, hazard keep-out/replanning, map save/restore.
+otherwise the cells it touches can only become degraded_scan. Each lane is
+split at lethal traversability cells just before it is driven (the far side of
+an obstacle is driven from the other lane end). Lane goals on lethal cells,
+that Nav2 cannot reach, or that time out / stop making progress (simulation
+time, policy `navigation`) leave their cells unreachable and the survey
+continues; the result is completed (all reachable cells visited) or partial.
+Not implemented yet (R13 slice 2 rest / R14): pivot/reverse sweep policy at
+lane ends, hazard keep-out/replanning, map save/restore.
 """
 
 from __future__ import annotations
 
-from collections import deque
+from collections import Counter, deque
 import math
 from pathlib import Path as FsPath
 import threading
@@ -47,7 +50,7 @@ from tf2_ros import Buffer, TransformListener
 import yaml
 
 from rover_survey import coverage
-from rover_survey.coverage import EvidenceGrid, Policy, Sample
+from rover_survey.coverage import Body, EvidenceGrid, Policy, Sample
 
 SENSOR_STREAM = QoSProfile(depth=5, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.BEST_EFFORT,
                            durability=DurabilityPolicy.VOLATILE)
@@ -71,14 +74,20 @@ class SurveyNode(Node):
         self.policy = Policy.from_dict(raw)
         self.max_unknown_fraction = float(raw["completion"]["max_unknown_fraction"])
         self.unreachable_radius = float(raw["completion"]["unreachable_radius_m"])
-        self.base_height = 0.12
         self.map_odom_max_age = float(raw["sample_validity"]["map_odom_max_age_s"])
-        if dimensions_file:
-            dims = yaml.safe_load(FsPath(dimensions_file).read_text(encoding="utf-8"))
-            self.base_height = float(dims["tracked_base"]["base_link_height_above_ground_m"])
-            offset = float(dims["sensor_mounts"]["ground_detector_link"]["xyz"][0])
-            if abs(offset - self.policy.detector_offset_m) > 0.05:
-                raise RuntimeError(f"policy detector offset {self.policy.detector_offset_m} != mount {offset}")
+        nav = raw["navigation"]
+        self.goal_timeout_base = float(nav["goal_timeout_base_s"])
+        self.goal_timeout_per_m = float(nav["goal_timeout_per_m_s"])
+        self.stuck_window = float(nav["stuck_window_s"])
+        self.stuck_progress = float(nav["stuck_progress_m"])
+        if not dimensions_file:
+            raise RuntimeError("dimensions_file (sandbox_dimensions.yaml) is required for the footprint")
+        dims = yaml.safe_load(FsPath(dimensions_file).read_text(encoding="utf-8"))
+        self.base_height = float(dims["tracked_base"]["base_link_height_above_ground_m"])
+        self.body = Body.from_footprint(dims["base_envelope"]["navigation_footprint_xy_m"])
+        offset = float(dims["sensor_mounts"]["ground_detector_link"]["xyz"][0])
+        if abs(offset - self.policy.detector_offset_m) > 0.05:
+            raise RuntimeError(f"policy detector offset {self.policy.detector_offset_m} != mount {offset}")
 
         self.group = ReentrantCallbackGroup()
         self.lock = threading.Lock()
@@ -288,25 +297,64 @@ class SurveyNode(Node):
             time.sleep(0.05)
         return future.done() and future.result() is not None and future.result().success
 
+    def sim_now(self) -> float:
+        return self.get_clock().now().nanoseconds * 1e-9
+
     def drive_to(self, handle, pose) -> str:
-        """NavigateToPose and wait: 'succeeded' | 'failed' | 'rejected' | 'cancelled'."""
+        """NavigateToPose and wait.
+
+        'succeeded' | 'failed' | 'stuck' | 'timeout' | 'rejected' | 'cancelled'.
+        stuck/timeout (policy `navigation`, simulation time) cancel the Nav2 goal
+        so a lane cannot keep the survey in Nav2 recovery indefinitely.
+        """
         goal = NavigateToPose.Goal()
         goal.pose.header.frame_id = "map"
         goal.pose.pose.position.x, goal.pose.pose.position.y = pose[0], pose[1]
         goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(pose[2] / 2), math.cos(pose[2] / 2)
-        sent = self.navigate.send_goal_async(goal)
+        remaining = {"path": None}
+
+        def on_feedback(msg):
+            remaining["path"] = float(msg.feedback.distance_remaining)
+
+        sent = self.navigate.send_goal_async(goal, feedback_callback=on_feedback)
         while not sent.done():
             time.sleep(0.05)
         nav = sent.result()
         if nav is None or not nav.accepted:
             return "rejected"  # Nav2 refused the goal: not evidence that the area is unreachable
         result = nav.get_result_async()
+        here = self.rover_xy()
+        straight = math.hypot(pose[0] - here[0], pose[1] - here[1]) if here else 0.0
+        start = self.sim_now()
+        deadline = start + self.goal_timeout_base + self.goal_timeout_per_m * straight
+        best = {"straight": math.inf, "path": math.inf}
+        last_progress = start
         while not result.done():
             if handle.is_cancel_requested or not rclpy.ok():
                 nav.cancel_goal_async()
                 return "cancelled"
+            now = self.sim_now()
+            here = self.rover_xy()
+            distances = {"straight": math.hypot(pose[0] - here[0], pose[1] - here[1]) if here else None,
+                         "path": remaining["path"]}
+            for key, value in distances.items():
+                if value is not None and value < best[key] - self.stuck_progress:
+                    best[key], last_progress = value, now
+            outcome = "timeout" if now > deadline else "stuck" if now - last_progress > self.stuck_window else None
+            if outcome:
+                self.get_logger().warn(
+                    f"survey {self.mission_id}: lane goal ({pose[0]:.2f}, {pose[1]:.2f}) {outcome} after "
+                    f"{now - start:.0f} s; giving it up")
+                nav.cancel_goal_async()
+                wait_until = time.monotonic() + 5.0
+                while not result.done() and time.monotonic() < wait_until:
+                    time.sleep(0.05)
+                return outcome
             time.sleep(0.1)
         return "succeeded" if result.result().status == 4 else "failed"
+
+    def segments_for(self, lane):
+        return coverage.lane_segments(lane, self.policy, self.body, self.lethal)
 
     def finish(self, handle, phase: str, code: str, detail: str, succeeded: bool):
         with self.lock:
@@ -344,50 +392,73 @@ class SurveyNode(Node):
             return self.finish(handle, "failed", "NAV2_UNAVAILABLE", "Nav2 is not active", False)
         start = self.rover_xy() or (poly[0][0], poly[0][1])
         lanes = coverage.plan_lanes(poly, self.policy, start)
-        self.publish_route(lanes)
         if not lanes:
+            self.publish_route(lanes)
             return self.finish(handle, "failed", coverage.ERR_INVALID_POLYGON, "No lane fits the polygon", False)
-        targets = [pose for lane in lanes for pose in lane]
-        self.get_logger().info(f"survey {goal.mission_id}: {len(lanes)} lanes, {len(targets)} goals")
-        for index, pose in enumerate(targets):
+        # Obstacle-aware route from the map known now; each lane is split again
+        # with the newest map right before it is driven (route revision if changed).
+        plan = [self.segments_for(lane) for lane in lanes]
+        self.publish_route([seg for segs in plan for seg in segs])
+        outcomes = Counter()
+        self.get_logger().info(f"survey {goal.mission_id}: {len(lanes)} lanes, "
+                               f"{sum(len(s) for s in plan)} obstacle-free lane pieces")
+        for lane_index, lane in enumerate(lanes):
             if handle.is_cancel_requested:
                 return self.finish(handle, "cancelled", "CANCELLED", "Survey cancelled", False)
             with self.lock:
                 self.grid.set_unreachable_from(self.lethal)
-            if self.lethal(np.array([pose[0]]), np.array([pose[1]]))[0]:
-                with self.lock:
-                    self.grid.mark_unreachable_around(pose[0], pose[1], self.unreachable_radius)
-                continue
-            outcome = self.drive_to(handle, pose)
-            if outcome == "cancelled":
-                return self.finish(handle, "cancelled", "CANCELLED", "Survey cancelled", False)
-            if outcome == "rejected":
-                return self.finish(handle, "failed", "NAV2_REJECTED", "Nav2 rejected a lane goal", False)
-            if outcome == "failed":
-                with self.lock:
-                    self.grid.mark_unreachable_around(pose[0], pose[1], self.unreachable_radius)
-            feedback = SurveyArea.Feedback()
-            with self.lock:
-                status = self.status_msg()
-            feedback.progress_percent = status.progress_percent
-            feedback.valid_scanned_area_m2 = status.valid_scanned_area_m2
-            feedback.degraded_area_m2 = status.degraded_area_m2
-            feedback.unknown_area_m2 = status.unknown_area_m2
-            feedback.unreachable_area_m2 = status.unreachable_area_m2
-            feedback.suspected_hazard_count = status.suspected_hazard_count
-            feedback.phase = "surveying"
-            feedback.detail = f"lane goal {index + 1}/{len(targets)} {outcome}"
-            handle.publish_feedback(feedback)
+            segments = self.segments_for(lane)
+            if np.round(np.array(segments, dtype=float), 2).tolist() != np.round(
+                    np.array(plan[lane_index], dtype=float), 2).tolist():
+                plan[lane_index] = segments
+                self.publish_route([seg for segs in plan for seg in segs])
+            if not segments:
+                outcomes["lane_blocked"] += 1
+            for pose in (p for seg in segments for p in seg):
+                if handle.is_cancel_requested:
+                    return self.finish(handle, "cancelled", "CANCELLED", "Survey cancelled", False)
+                if self.lethal(np.array([pose[0]]), np.array([pose[1]]))[0]:
+                    outcome = "lethal"
+                else:
+                    outcome = self.drive_to(handle, pose)
+                outcomes[outcome] += 1
+                self.get_logger().info(f"survey {goal.mission_id}: lane {lane_index + 1}/{len(lanes)} goal "
+                                       f"({pose[0]:.2f}, {pose[1]:.2f}, {math.degrees(pose[2]):.0f} deg) {outcome}")
+                if outcome == "cancelled":
+                    return self.finish(handle, "cancelled", "CANCELLED", "Survey cancelled", False)
+                if outcome == "rejected":
+                    return self.finish(handle, "failed", "NAV2_REJECTED", "Nav2 rejected a lane goal", False)
+                if outcome != "succeeded":
+                    with self.lock:
+                        self.grid.mark_unreachable_around(pose[0], pose[1], self.unreachable_radius)
+                self.publish_feedback(handle, f"lane {lane_index + 1}/{len(lanes)} goal {outcome}")
         time.sleep(1.0)  # last samples
         with self.lock:
+            self.grid.set_unreachable_from(self.lethal)
             a = self.grid.areas()
+        goals = ", ".join(f"{k} {v}" for k, v in sorted(outcomes.items()))
         unknown_share = a["unknown"] / a["reachable"] if a["reachable"] > 0 else 1.0
         if a["unreachable"] == 0 and unknown_share <= self.max_unknown_fraction:
             return self.finish(handle, "completed", coverage.CODE_ALL_REACHABLE,
-                               "Reachable cells visited under policy (not a safety certification)", True)
+                               f"Reachable cells visited under policy; goals: {goals} "
+                               "(not a safety certification)", True)
         return self.finish(handle, "partial", coverage.CODE_PARTIAL,
-                           f"Lanes done; unknown {a['unknown']:.1f} m2, unreachable {a['unreachable']:.1f} m2 "
-                           "(not a safety certification)", True)
+                           f"Lanes done; unknown {a['unknown']:.1f} m2, unreachable {a['unreachable']:.1f} m2; "
+                           f"goals: {goals} (not a safety certification)", True)
+
+    def publish_feedback(self, handle, detail: str):
+        feedback = SurveyArea.Feedback()
+        with self.lock:
+            status = self.status_msg()
+        feedback.progress_percent = status.progress_percent
+        feedback.valid_scanned_area_m2 = status.valid_scanned_area_m2
+        feedback.degraded_area_m2 = status.degraded_area_m2
+        feedback.unknown_area_m2 = status.unknown_area_m2
+        feedback.unreachable_area_m2 = status.unreachable_area_m2
+        feedback.suspected_hazard_count = status.suspected_hazard_count
+        feedback.phase = "surveying"
+        feedback.detail = detail
+        handle.publish_feedback(feedback)
 
 
 def main():

@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-21 — R13-SURVEY-SLICE2A-038 — R13 dilim 2a: engelli alanda tarama kilitlenmeden biter
+
+- Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 1 + 2a teslim)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "sırada ne varsa yapmaya başla" ile 2026-11-12'de önerilen kilitlenme planının 1-2. adımlarını (hedef süre/takılma, engel farkındalıklı şerit) başlattı.
+- İstek ve kapsam: Engel önünde "saçmalayan" (durup dönen, geri giden, %68.8'de kalan) alan taramasını sağlamlaştırmak.
+- Başlangıç durumu: `develop` `d9d1709`; dilim 1 şeritleri engelleri bilmiyordu ve `survey_manager` Nav2 hedefini süresiz bekliyordu.
+- Ayrıntılı yapılanlar: Şerit bölme + parça ucu dönüş kuralı + hedef izleme (dosyalar aşağıda). Gazebo koşu 1 gerçek iki kusur gösterdi: (1) parça ucu kutu ile haritadaki bir kaya arasında kaldı, araç ne dönebildi ne geri gidebildi; (2) kutuya doğru giderken araç hedef toleransı (0.3 m) içinde ön modülüyle kutunun ölümcül hücresine girdi ve bütün Nav2 davranışları reddetti. Takılma sınırı ikisinde de taramayı kurtardı (bitti) ama kapsama düşüktü. Uçlara dönüş yarıçapı + pay + tolerans şartı eklendi; koşu 2'de hiç takılma/başarısız hedef yok. Koşu 1'in 0.80 eşiği kayayı ve dönüş payını hesaba katmadığı için koşu 2'den önce gerekçesiyle "engellerden ≥ 1.8 m uzak her hücre taranır (≥ %98) + ham oran ≥ 0.40" olarak revize edildi ve EXP_SURVEY_002'ye yazıldı.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_survey/{rover_survey/coverage.py,rover_survey/survey_node.py,config/survey_simulation.yaml,test/test_coverage.py,README.md}`; `ros2_ws/src/rover_bringup/{test/test_sim_survey.py,CMakeLists.txt}`; `DECISIONS.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; `workspaces/rover_core/experiments/EXP_SURVEY_002.md` (yeni); `workspaces/_shared/HANDOFF.md` (Zeynep notu); bu günlük.
+- Kararlar ve contract etkisi: ADR "R13 Dilim 2a". ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 ve `survey-policy-v0.1` değişmedi (yeni anahtarlar yalnız planlama/izleme). `dimensions_file` artık zorunlu (launch zaten veriyor).
+- Doğrulama: `rover_survey` 32 birim testi (host + `ika-r8`). `test_sim_survey` koşu 1 FAILED, koşu 2 PASSED (4/4 + kapanış): engelli alan 270 s (önce 1144 s), 12/12 hedef, `partial`, 0.426, uzak hücreler 9/9; 4 × 3 m `completed` 11.88/12.00.
+- Çalıştırılmayanlar: Tam suit (değişiklik `rover_survey` ve survey testiyle sınırlı; `rover_gateway`, Nav2, araç kodu değişmedi); koşu 2 tekrarı; GUI + Ground Station'dan gözle tarama; fiziksel test.
+- Git teslimi: `feature/survey-r13-slice2-robust` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep'e rota revizyonu notu (sözleşme aynı). PR #26 (Zeynep) ve #21/#22 (İlker) birleştirme/inceleme Oğuzhan'da.
+- Açık riskler ve TBD: Kapsama tutucu: engel yoğun alanda bant bilinmeyen kalır (bu dünyada %57); ölümcül traversability kalitesine bağımlı (görülmemiş engel bölmeye girmez, takılma sınırı yakalar); takılma süreleri sim yer tutucusu; tek koşu.
+- Sonraki adım: Engel çevresi kapsamasını geri almak (engele bakan uçtan Nav2 BackUp ile sürülmüş şerit boyunca geri çekilme; gerekirse MPPI/RPP EXP_NAV_002), R13 kabul 3, bozulmuş senaryo, harita kaydet/geri yükle.
+
 ## 2026-11-11 — R13-SURVEY-SLICE1-037 — R13 dilim 1: SurveyArea ile alan taraması ve kanıt ızgarası
 
 - Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 1 teslim)

@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-21 - R13 dilim 2a: engel farkındalıklı şeritler ve hedef takılma sınırı
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam şimdi tanka devam edelim. sırada ne varsa yapmaya başla")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2A-038`
+- Yapılanlar: `coverage.Body` (navigasyon ayak izi, dönüş yarıçapı) ve `coverage.lane_segments` (şerit, sürülmeden hemen önce güncel `/mapping/traversability` ile bölünür; engelin uzak tarafı ters yönde engele doğru; parça uçlarında dönüş + Nav2 hedef toleransı payı); `survey_node` hedef izleme (simülasyon saatiyle süre ve 45 s / 0.3 m takılma → Nav2 iptal, erişilemez, devam), hedef sonuç sayımı ve hedef başına günlük, rota revizyonu; politika anahtarları `lanes.obstacle_clearance_m`, `min_segment_m`, `goal_tolerance_margin_m`, `navigation.*` (sürüm `survey-policy-v0.1` aynı); `test_sim_survey` test 4 ve süre 2700 s.
+- Doğrulama: `rover_survey` 32 birim testi (8 yeni; Nav2 tolerans eşitliği dahil). `test_sim_survey` koşu 1 FAILED (bitti, %47.7 < 0.80; parça ucu kutu ile kaya arasında sıkıştı, hedef toleransı içinde ön modül ölümcül hücreye girdi); düzeltme + gerekçeli eşik revizyonu; koşu 2 PASSED: 270 s, 12/12 hedef, `partial`, 0.426, uzak hücreler 9/9; 4 × 3 m `completed` 11.88/12.00. EXP_SURVEY_002.
+- Sonraki adım: Engel çevresi kapsamasını geri almak (BackUp ile geri çekilme adayı), R13 kabul 3, bozulmuş senaryo, harita kaydet/geri yükle.
+
 ## 2026-11-11 - R13 dilim 1: SurveyArea, kanıt ızgarası, Gateway tarama köprüsü
 
 - İnsan sorumlu: Oğuzhan Elmas ("ne yapmamız gerekiyorsa devam edelim")

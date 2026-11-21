@@ -44,6 +44,9 @@ class Policy:
     max_speed_mps: float
     height_range_m: tuple[float, float]
     indication_threshold: float
+    obstacle_clearance_m: float = 0.25  # footprint margin to lethal cells when splitting lanes
+    goal_tolerance_margin_m: float = 0.3  # piece ends: Nav2 may stop this far from a goal (xy tolerance)
+    min_segment_m: float = 0.3          # shorter obstacle-free lane pieces are not driven
 
     @property
     def lane_spacing_m(self) -> float:
@@ -65,7 +68,26 @@ class Policy:
             height_range_m=(float(d["sample_validity"]["height_range_m"][0]),
                             float(d["sample_validity"]["height_range_m"][1])),
             indication_threshold=float(d["indication_threshold"]),
+            obstacle_clearance_m=float(d["lanes"]["obstacle_clearance_m"]),
+            min_segment_m=float(d["lanes"]["min_segment_m"]),
+            goal_tolerance_margin_m=float(d["lanes"]["goal_tolerance_margin_m"]),
         )
+
+
+@dataclass(frozen=True)
+class Body:
+    """Navigation footprint extents around base_link (sandbox_dimensions.yaml)."""
+
+    front_m: float
+    rear_m: float
+    half_width_m: float
+    turn_radius_m: float  # farthest footprint vertex: the disc an in-place turn sweeps
+
+    @staticmethod
+    def from_footprint(points) -> "Body":
+        xs = [float(p[0]) for p in points]
+        return Body(front_m=max(xs), rear_m=-min(xs), half_width_m=max(abs(float(p[1])) for p in points),
+                    turn_radius_m=max(math.hypot(float(p[0]), float(p[1])) for p in points))
 
 
 # ---------- polygon ----------
@@ -178,6 +200,116 @@ def plan_lanes(poly, policy: Policy, start_xy) -> list[tuple[tuple[float, float,
         out.append(((*to_map(u0), yaw), (*to_map(u1), yaw)))
         forward = not forward
     return out
+
+
+def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
+    """Inclusive index ranges of consecutive True values."""
+    runs, start = [], None
+    for i, value in enumerate(mask):
+        if value and start is None:
+            start = i
+        elif not value and start is not None:
+            runs.append((start, i - 1))
+            start = None
+    if start is not None:
+        runs.append((start, len(mask) - 1))
+    return runs
+
+
+def lane_segments(lane, policy: Policy, body: Body, lethal_fn, step: float = 0.1):
+    """Split one planned lane at lethal traversability cells.
+
+    lane is a (start, end) base_link pose pair from plan_lanes. The detector
+    track t in [0, L] runs from the detector's start point along the lane. A
+    detector position is drivable with a heading if the footprint plus
+    obstacle_clearance_m, placed for that heading, touches no lethal cell
+    (lethal_fn(xs, ys) -> bool array; unknown is not lethal). The piece from
+    the lane start to the first obstacle keeps the planned heading; the piece
+    from the lane end back to the last obstacle is driven reversed, from the
+    far end towards it, so the detector (ahead of the body) reaches both sides
+    of the obstacle. Between two obstacles the planned heading goes first and
+    what it cannot reach is driven reversed. Both ends of every piece must also
+    leave room to turn in place (no lethal cell within the footprint's turn
+    radius + clearance + goal_tolerance_margin_m, since Nav2 may stop anywhere
+    within its xy goal tolerance): the rover turns there to start or leave the
+    piece, and a footprint on a lethal cell, or a piece end wedged between
+    obstacles, kept Nav2 in recovery (EXP_SURVEY_002 run 1).
+    Pieces are trimmed inwards to such ends; pieces shorter than min_segment_m
+    are skipped and stay unknown.
+
+    Returns (start, end) base_link poses in driving order along the lane; an
+    unobstructed lane comes back unchanged.
+    """
+    (x0, y0, yaw), (x1, y1, _) = lane
+    ex, ey = math.cos(yaw), math.sin(yaw)
+    nx, ny = -ey, ex
+    off = policy.detector_offset_m
+    dx0, dy0 = x0 + off * ex, y0 + off * ey
+    length = (x1 - x0) * ex + (y1 - y0) * ey
+    clearance = policy.obstacle_clearance_m
+    turn = body.turn_radius_m + clearance + policy.goal_tolerance_margin_m + step
+    reach = off + max(body.front_m, body.rear_m, turn) + clearance + step
+    half = body.half_width_m + clearance
+    span = max(half, turn)
+    s = np.arange(-reach, length + reach + step / 2, step)
+    # Footprint band sampled edge to edge (its edges matter), turn disc around it.
+    w = np.unique(np.concatenate([np.linspace(-half, half, max(int(math.ceil(2 * half / step)), 1) + 1),
+                                  np.linspace(-span, span, max(int(math.ceil(2 * span / step)), 1) + 1)]))
+    S, W = np.meshgrid(s, w, indexing="ij")
+    lethal = np.asarray(lethal_fn(dx0 + S * ex + W * nx, dy0 + S * ey + W * ny), dtype=bool)
+    occupied = s[(lethal & (np.abs(W) <= half + 1e-9)).any(axis=1)]
+    lethal_s, lethal_w = S[lethal], W[lethal]
+    t = np.linspace(0.0, length, max(int(round(length / step)), 1) + 1)
+
+    def turn_free(base: np.ndarray) -> np.ndarray:
+        if lethal_s.size == 0:
+            return np.ones(base.shape, dtype=bool)
+        d2 = (base[:, None] - lethal_s[None, :]) ** 2 + lethal_w[None, :] ** 2
+        return np.all(d2 > turn * turn, axis=1)
+
+    def drivable(heading: int) -> np.ndarray:
+        # One extra sampling step: an obstacle edge may lie up to a step beyond
+        # the nearest sample that found it.
+        base = t - heading * off
+        lo = base - (body.rear_m if heading > 0 else body.front_m) - clearance - step
+        hi = base + (body.front_m if heading > 0 else body.rear_m) + clearance + step
+        return np.searchsorted(occupied, hi, side="right") == np.searchsorted(occupied, lo, side="left")
+
+    ahead, back = drivable(1), drivable(-1)
+    if ahead.all() and turn_free(np.array([-off, length - off])).all():
+        return [lane]
+    pieces: list[tuple[float, float, int]] = []
+    covered = np.zeros(t.shape, dtype=bool)
+
+    def take(i: int, j: int, heading: int):
+        ends = np.nonzero(turn_free(t[i:j + 1] - heading * off))[0]
+        if ends.size == 0:
+            return
+        i, j = i + int(ends[0]), i + int(ends[-1])
+        if t[j] - t[i] >= policy.min_segment_m:
+            pieces.append((t[i], t[j], heading))
+            covered[i:j + 1] = True
+
+    # Lane start up to the first obstacle: planned heading, towards it.
+    if ahead[0]:
+        take(*_runs(ahead)[0], 1)
+    # Lane end back to the last obstacle: reversed heading, towards it.
+    rest = back & ~covered
+    if rest[-1]:
+        take(*_runs(rest)[-1], -1)
+    # Between obstacles: planned heading first, the rest reversed.
+    for i, j in _runs(ahead & ~covered):
+        take(i, j, 1)
+    for i, j in _runs(back & ~covered):
+        take(i, j, -1)
+    pieces.sort(key=lambda p: p[0])
+
+    def pose(det_t: float, heading: int):
+        base = det_t - heading * off
+        h_yaw = yaw if heading > 0 else math.atan2(math.sin(yaw + math.pi), math.cos(yaw + math.pi))
+        return (dx0 + base * ex, dy0 + base * ey, h_yaw)
+
+    return [(pose(a, 1), pose(b, 1)) if h > 0 else (pose(b, -1), pose(a, -1)) for a, b, h in pieces]
 
 
 # ---------- evidence grid ----------
