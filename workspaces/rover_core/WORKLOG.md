@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-23 - En iyi uygulama taraması (araştırma)
+
+- İnsan sorumlu: Oğuzhan Elmas ("detaylıca araştıralım ... önceki şeyler ve beni ilgilendiren gelecekteki şeyler için koy")
+- Çalışan: Oğuzhan Elmas
+- Görev: `RESEARCH-BEST-PRACTICE-039`
+- Yapılanlar: Web kaynak taraması (Nav2 kapsama/opennav_coverage, Fields2Cover, BA* ailesi, MPPI/Smac, Collision Monitor, ROS/Gazebo EOL, GLIM ve traversability, MQTT, Draco/Zenoh, RGB–LiDAR kalibrasyon, UM982/robot_localization, Airy, TrackedVehicle, scenario_execution, Jetson, insani mayın tespiti) ve depodaki durumla eşleme: `docs/15_research/BEST_PRACTICE_REVIEW_2026-11.md`.
+- Doğrulama: Kod değişmedi; belge kaynak kalitesini işaretliyor, doğrulanamayanlar ayrı listede.
+- Sonraki adım: Oğuzhan ile öncelik görüşmesi; ilk aday R13 tamamlanma ADR'si + boşluk kapatma turu + taranmış şeritte geri çekilme + hassas goal checker.
+
 ## 2026-11-21 - R13 dilim 2a: engel farkındalıklı şeritler ve hedef takılma sınırı
 
 - İnsan sorumlu: Oğuzhan Elmas ("tamam şimdi tanka devam edelim. sırada ne varsa yapmaya başla")

@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-23 — RESEARCH-BEST-PRACTICE-039 — Önceki ve gelecek işler için en iyi uygulama taraması
+
+- Kayıt durumu: COMPLETED (araştırma; uygulama kararı değil)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "partial"dan fazlasını istedi ve önceliği "her şeyi en iyi şekilde yapmak" olarak koydu; araştırmanın önceki ve gelecek işleri kapsamasını istedi.
+- İstek ve kapsam: Şimdiye kadarki işler (R6 haritalama, R7/R8 Nav2 ve güvenlik zinciri, R13 tarama, Gateway) ve gelecek işler (R14, R9, R15, T1/T4/T5, platform, test, Jetson) için iyi örnekler.
+- Başlangıç durumu: `develop` `055b546`; R13 dilim 2a teslim, engelli alan `partial` %42.6.
+- Ayrıntılı yapılanlar: Web taraması; bulgular kanonik belgelerle karşılaştırıldı. Önemli tespitler: kendi tamamlanma kuralımız (`unreachable == 0`) [AREA_SURVEY_AND_HAZARD_ROUTING](../../docs/05_autonomy/AREA_SURVEY_AND_HAZARD_ROUTING.md) tanımından katı; kanonik madde 3 taranmış zeminde geri gitmeye izin veriyor; opennav_coverage alan içi boşlukları henüz tam desteklemiyor (Fields2Cover v2 destekliyor); Gazebo Fortress EOL Eylül 2026'da geçti, Humble EOL Mayıs 2027.
+- Değiştirilen/oluşturulan dosyalar: `docs/15_research/BEST_PRACTICE_REVIEW_2026-11.md` (yeni), `docs/15_research/README.md`, `workspaces/rover_core/WORKLOG.md`, bu günlük.
+- Kararlar ve contract etkisi: Karar yok; contract değişmedi. Öneriler ayrı ADR'lerle uygulanacak.
+- Doğrulama: Kaynaklar resmi/makale/topluluk diye işaretlendi; okunamayan sayfalar (Nav2 coverage server yapılandırması 404, Fields2Cover API alt sayfaları, GLIM harita API'si, Airy sürücü desteği) açık listede.
+- Çalıştırılmayanlar: Hiçbir öneri denenmedi (Fields2Cover, MPPI, scenario_execution kurulmadı).
+- Git teslimi: `feature/research-best-practice-2026-11` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: R15 bölümü İlker/Baran, T5/Gateway bölümleri Zeynep, Airy/UM982 bölümleri H1/T1/T4 ile ilgili; bilgilendirme Oğuzhan'ın kararından sonra.
+- Açık riskler ve TBD: Topluluk sayıları bizim ölçümümüz değil; platform tarihleri resmi sayfalardan yeniden teyit edilmeli.
+- Sonraki adım: Oğuzhan ile öncelik görüşmesi; önerilen ilk iş R13 tamamlanma ADR'si + boşluk kapatma turu + taranmış şeritte geri çekilme + hassas goal checker (EXP_SURVEY_003).
+
 ## 2026-11-21 — R13-SURVEY-SLICE2A-038 — R13 dilim 2a: engelli alanda tarama kilitlenmeden biter
 
 - Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 1 + 2a teslim)
