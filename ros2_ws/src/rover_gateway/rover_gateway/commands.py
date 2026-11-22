@@ -152,3 +152,33 @@ def survey_route_data(mission_id: str, revision: int, path) -> dict | None:
         "classification": "candidate_hazard_avoiding_route_not_safety_certification",
         "points": [{"x_m": round(p.pose.position.x, 3), "y_m": round(p.pose.position.y, 3)} for p in path.poses],
     }
+
+
+def ground_anomalies_data(mission_id: str, msg) -> dict | None:
+    """/perception/ground_anomalies (GroundAnomalyArray in map) -> perception_ground_anomalies data.
+
+    Suspected indications only (classification is fixed to suspected_hazard; never a
+    confirmed mine, never 'safe'). Entries without observations or a detector id are
+    left out rather than completed with invented values; a wrong frame sends nothing.
+    """
+    if msg.header.frame_id != "map":
+        return None
+    anomalies = []
+    for a in msg.anomalies:
+        if a.observation_count < 1 or not a.anomaly_id or not a.detector_id:
+            continue
+        item = {
+            "anomaly_id": a.anomaly_id,
+            "position": {"x_m": round(a.position.x, 3), "y_m": round(a.position.y, 3), "z_m": round(a.position.z, 3)},
+            "position_uncertainty_m": round(max(float(a.position_uncertainty_m), 0.0), 3),
+            "confidence": round(min(max(float(a.confidence), 0.0), 1.0), 3),
+            "detector_id": a.detector_id,
+            "observation_count": int(a.observation_count),
+            "classification": "suspected_hazard",
+        }
+        if a.evidence_source:
+            item["evidence_source"] = a.evidence_source
+        anomalies.append(item)
+    if not anomalies:
+        return None
+    return {"mission_id": mission_id, "coordinate_system": "local_map", "frame_id": "map", "anomalies": anomalies}

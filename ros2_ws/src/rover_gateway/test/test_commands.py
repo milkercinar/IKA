@@ -16,7 +16,7 @@ from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import Path as PathMsg
 from geometry_msgs.msg import PoseStamped
 from rover_interfaces.action import SurveyArea
-from rover_interfaces.msg import SurveyStatus
+from rover_interfaces.msg import GroundAnomaly, GroundAnomalyArray, SurveyStatus
 import pytest
 import rclpy
 from rclpy.action import ActionServer, CancelResponse, GoalResponse
@@ -76,6 +76,54 @@ def test_invalid_and_foreign_commands_are_rejected_with_mission_id(contract):
     # The path is ours but the envelope names another rover.
     rejection = intake.parse(path, payload, retained=False)
     assert rejection.error_code == commands.ERR_ROVER_ID_MISMATCH
+
+
+EXAMPLES = Path(__file__).resolve().parents[4] / "interfaces" / "examples"
+COMMAND_EXAMPLES = {
+    "mission_navigate.json": "command_navigate",
+    "mission_navigate_wgs84.json": "command_navigate",
+    "command_stop.json": "command_stop",
+    "command_return_home.json": "command_return_home",
+    "command_survey_area.json": "command_survey_area",
+}
+
+
+def test_every_command_example_passes_intake_once_and_never_retained(contract):
+    """R9 acceptance 1 and 3: the canonical command examples go through the Gateway's own
+    intake; the same message_id never runs twice and a retained command is ignored."""
+    for example, key in COMMAND_EXAMPLES.items():
+        message = json.loads((EXAMPLES / example).read_text())
+        message["rover_id"] = ROVER_ID  # examples use a placeholder rover id
+        intake = commands.CommandIntake(contract, ROVER_ID)
+        path = contract[key].path
+        payload = json.dumps(message).encode()
+        assert intake.parse(path, payload, retained=True) is None, example
+        parsed = intake.parse(path, payload, retained=False)
+        assert isinstance(parsed, commands.Command) and parsed.key == key, (example, parsed)
+        assert parsed.mission_id == message["data"]["mission_id"]
+        assert intake.parse(path, payload, retained=False) is None, f"{example} ran twice"
+
+
+def test_negative_command_cases_are_rejected_with_the_mission_id(contract):
+    """The mandatory negative cases of interfaces/tests/validate_examples.py, through the intake."""
+    mixed = json.loads((EXAMPLES / "mission_navigate.json").read_text())
+    mixed["data"]["target"]["latitude_deg"] = 41.0
+    wgs_survey = json.loads((EXAMPLES / "command_survey_area.json").read_text())
+    wgs_survey["data"]["coordinate_system"] = "wgs84"
+    for message, key in ((mixed, "command_navigate"), (wgs_survey, "command_survey_area")):
+        message["rover_id"] = ROVER_ID
+        intake = commands.CommandIntake(contract, ROVER_ID)
+        rejection = intake.parse(contract[key].path, json.dumps(message).encode(), retained=False)
+        assert isinstance(rejection, commands.Rejection), key
+        assert rejection.error_code == commands.ERR_INVALID_COMMAND
+        assert rejection.mission_id == message["data"]["mission_id"]
+
+
+def test_rover_produced_examples_validate_with_the_gateway_loader(contract):
+    for key, example in (("mission_status", "mission_status.json"), ("mission_survey_status", "mission_survey_status.json"),
+                         ("navigation_survey_route", "navigation_survey_route.json"),
+                         ("perception_ground_anomalies", "perception_ground_anomalies.json")):
+        assert contract.errors(contract[key], json.loads((EXAMPLES / example).read_text())) == [], example
 
 
 def test_home_parsing_and_progress(contract):
@@ -151,6 +199,7 @@ class FakeSurvey:
         self.cancels = 0
         self.status_pub = node.create_publisher(SurveyStatus, "/mission/survey_status", 10)
         self.route_pub = node.create_publisher(PathMsg, "/navigation/survey_route", 10)
+        self.anomaly_pub = node.create_publisher(GroundAnomalyArray, "/perception/ground_anomalies", 10)
 
         def on_goal(goal):
             return GoalResponse.REJECT if goal.boundary.points[0].x == 98.0 else GoalResponse.ACCEPT
@@ -183,6 +232,9 @@ class FakeSurvey:
             if handle.is_cancel_requested or self.closed:
                 break
             self.status(goal.mission_id, "surveying", progress)
+            if progress == 50.0:
+                self.anomaly_pub.publish(anomaly_array("odom"))  # wrong frame: never sent
+                self.anomaly_pub.publish(anomaly_array("map"))
             time.sleep(1.1)
         if goal.boundary.points[0].x == 99.0:
             while not handle.is_cancel_requested and not self.closed:
@@ -196,6 +248,33 @@ class FakeSurvey:
         result = SurveyArea.Result()
         result.completed, result.completion_code = False, "PARTIAL_UNSCANNED_OR_UNREACHABLE"
         return result
+
+
+def anomaly_array(frame="map"):
+    msg = GroundAnomalyArray()
+    msg.header.frame_id = frame
+    for anomaly_id, n, detector in (("anomaly-001", 6, "ground_detector_0"), ("anomaly-002", 0, "ground_detector_0"),
+                                    ("anomaly-003", 4, "")):
+        a = GroundAnomaly()
+        a.header.frame_id = frame
+        a.anomaly_id, a.observation_count, a.detector_id = anomaly_id, n, detector
+        a.position.x, a.position.y = 3.1, 1.44
+        a.position_uncertainty_m, a.confidence = 0.2, 0.71
+        a.evidence_source = "rover_core_deterministic_baseline_until_ai_b4"
+        msg.anomalies.append(a)
+    return msg
+
+
+def test_ground_anomalies_conversion_keeps_only_observed_suspected_indications(contract):
+    data = commands.ground_anomalies_data("sv-a", anomaly_array("map"))
+    assert [a["anomaly_id"] for a in data["anomalies"]] == ["anomaly-001"]  # no observations / no detector id: left out
+    a = data["anomalies"][0]
+    assert a["classification"] == "suspected_hazard" and a["observation_count"] == 6 and 0 <= a["confidence"] < 1
+    assert contract.errors(contract["perception_ground_anomalies"], envelope(ROVER_ID, data)) == []
+    assert commands.ground_anomalies_data("sv-a", anomaly_array("odom")) is None
+    empty = GroundAnomalyArray()
+    empty.header.frame_id = "map"
+    assert commands.ground_anomalies_data("sv-a", empty) is None
 
 
 @pytest.fixture
@@ -346,6 +425,13 @@ def test_survey_runs_through_the_action(bridge, contract):
     routes = [m for t, m, _ in gateway.client.published if t == contract["navigation_survey_route"].path]
     assert routes and contract.errors(contract["navigation_survey_route"], routes[0]) == []
     assert routes[0]["data"]["classification"] == "candidate_hazard_avoiding_route_not_safety_certification"
+    # R9: the survey's suspected anomalies, schema-valid, not retained, sent once (unchanged list).
+    sent = [(m, r) for t, m, r in gateway.client.published if t == contract["perception_ground_anomalies"].path]
+    assert len(sent) == 1, sent
+    message, retained = sent[0]
+    assert retained is False and contract.errors(contract["perception_ground_anomalies"], message) == []
+    assert message["data"]["mission_id"] == "sv-1"
+    assert [a["anomaly_id"] for a in message["data"]["anomalies"]] == ["anomaly-001"]
 
 
 def test_stop_cancels_a_running_survey(bridge, contract):
