@@ -239,9 +239,27 @@ class TestHazardKeepout(unittest.TestCase):
         self.assertGreaterEqual(final.suspected_hazard_count, 1)
         self.assertEqual(wrapped.status, GoalStatus.STATUS_SUCCEEDED)
         self.assertEqual(final.phase, "completed", final.detail)
-        self.assertGreaterEqual(final.valid_scanned_area_m2 / reachable, MIN_VALID_OF_REACHABLE)
+        # Scanned share of the reachable ground: valid no-indication cells plus the
+        # suspected cells outside the keep-out zones (scanned, with an indication; the
+        # grid marks them over the detector footprint, wider than the zone). Counting
+        # valid cells alone made a target-free metric of it (run 2: 0.967 with 0.28 m2
+        # suspected and unknown 0.00); the threshold is unchanged.
         grid = self.grids[-1]
         self.assertIn(SurveyGrid.SUSPECTED_HAZARD, set(grid.cells))
+        res = grid.info.resolution
+        zone_pts = [[(p.x, p.y) for p in z.boundary.points] for z in zones]
+        suspected_out = 0
+        for k, cell in enumerate(grid.cells):
+            if cell != SurveyGrid.SUSPECTED_HAZARD:
+                continue
+            cx = grid.info.origin.position.x + (k % grid.info.width + 0.5) * res
+            cy = grid.info.origin.position.y + (k // grid.info.width + 0.5) * res
+            if point_in_polygon(cx, cy, POLYGON) and not any(point_in_polygon(cx, cy, z) for z in zone_pts):
+                suspected_out += 1
+        scanned = final.valid_scanned_area_m2 + suspected_out * res * res
+        print(f"EXP_HAZARD_001: suspected outside zones {suspected_out * res * res:.2f} m2, scanned / reachable "
+              f"{scanned / reachable:.3f}", flush=True)
+        self.assertGreaterEqual(scanned / reachable, MIN_VALID_OF_REACHABLE)
         self.assertNotRegex(final.detail.replace("not a safety certification", ""),
                             r"(?i)\b(safe|clear|cleared|mine-free)\b")
 
@@ -249,11 +267,13 @@ class TestHazardKeepout(unittest.TestCase):
 @launch_testing.post_shutdown_test()
 class TestShutdown(unittest.TestCase):
     def test_processes_exit_cleanly(self, proc_info, proc_output):
-        # Same teardown tolerances as test_sim_survey.
+        # Teardown tolerances of test_sim_survey, plus bt_navigator (below).
         for info in proc_info:
             if info.process_name.startswith("collision_monitor") and info.returncode == -11:
                 continue
-            if info.process_name.startswith("behavior_server") and info.returncode == -6:
+            # Humble rcl_action teardown race after SIGINT (same signature in both Nav2
+            # action servers; bt_navigator seen in EXP_HAZARD_001 run 2).
+            if info.process_name.startswith(("behavior_server", "bt_navigator")) and info.returncode == -6:
                 text = "".join(o.text.decode(errors="replace") for o in proc_output
                                if o.process_name == info.process_name)
                 if "signal_handler(SIGINT" in text and "feedback publisher is invalid" in text:
