@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-22 - R13 dilim 2c: bozulmuş kanıt, dedektör tutma, taranmış zeminde dönüş
+
+- İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar çalış ... en iyi hale getir")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2C-041`
+- Yapılanlar: `EvidenceGrid.pending()` (bilinmeyen ∪ bozulmuş) boşluk turu, erişilemez sınıflaması ve tamamlanmada; `detector_watch` (5 geçersiz okumada Nav2 hedefini iptal edip tutma, 3 geçerlide yeniden gönderme, 60 s sonra gerekçeli `partial`; yoklama sırasında da); boşluk turu yaklaşma ve başlangıç dönüş daireleri yalnız geçerli kanıtlı zeminde (`turn_over_scanned`); gövde geçerli kanıtsız hücreye girince poz + manevra günlüğü; sentetik dedektör `force_degraded` test kancası; `test_sim_survey_faults.py` (EXP_SURVEY_004); kanonik madde 8 notu; yanlış yazılmış 2026-11-23 tarihleri düzeltildi (araştırma 11-21, dilim 2b 11-22).
+- Doğrulama: EXP_SURVEY_004 3/3 PASSED; engelli regresyon 3/3 PASSED (9/9 `completed`); Gazebo dışı 155 test 0 hata (2 atlanan); doğrulayıcılar.
+- Sonraki adım: Dilim 2d (şerit uçları poligon dışında dönüş, erim dışı her tur yeniden) doğrulaması.
+
 ## 2026-11-22 - R13 dilim 2b: engelli alanda `completed` (boşluk kapatma, yoklama, Nav2/araç uyumu)
 
 - İnsan sorumlu: Oğuzhan Elmas ("partialden daha fazla olsun istiyorum", "napmamız gerekiyorsa yap", "sabaha kadar çalış ... en iyi hale getir")

@@ -42,8 +42,23 @@ Gazebo
 - Kısmi arıza: araç tuttu (pencerede 0.40 m, durma mesafesi), "valid again, resuming", `completed` 12.00 / 12.00, bozulmuş 0, gövde geçerli kanıtsız zeminde 0.08 m² (1.08'den).
 - Tamamen bozuk: araç yerinde bekledi, 60 s sim sonra "survey stopped where it stood", `partial`, geçerli 0, gövde 0.00 m² (4.00'ten).
 
-### Kabul (3 tekrar) ve engelli regresyon
+### Kabul — **PASSED (3/3)**
 
-Aşağıda.
+| Tekrar | Kısmi arıza: pencerede yer değiştirme | Sonuç | Tamamen bozuk dedektör | Test |
+| --- | --- | --- | --- | --- |
+| 1 | 0.38 m | `completed` 12.00 / 12.00, bozulmuş 0, 297 s | `partial`, geçerli 0, "survey stopped" | 2/2 + kapanış OK |
+| 2 | 0.38 m | `completed` 12.00 / 12.00, bozulmuş 0, 295 s | `partial`, geçerli 0, "survey stopped" | 2/2 + kapanış OK |
+| 3 | 0.40 m | `completed` 12.00 / 12.00, bozulmuş 0, 293 s | `partial`, geçerli 0, "survey stopped" | 2/2 + kapanış OK |
+
+### Engelli regresyon (EXP_SURVEY_003 testi, dilim 2c koduyla) — **PASSED (3/3)**
+
+| Tekrar | Büyük kutu (geçerli / ulaşılabilir, erim dışı, gövde) | Sütun | Küçük kutu |
+| --- | --- | --- | --- |
+| 1 | 12.96 / 13.00, 1.1, 0.00 | 6.60 / 6.60, 1.1, 0.16 | 6.08 / 6.16, 1.9, 0.00 |
+| 2 | 13.68 / 13.72, 0.6, 0.00 | 6.48 / 6.52, 1.1, 0.00 | 4.36 / 4.36, **3.5**, 0.08 |
+| 3 | 13.44 / 13.52, 0.9, 0.12 | 6.76 / 6.76, 1.0, 0.00 | 4.56 / 4.56, **3.4**, 0.00 |
+
+- 9/9 `completed`, engelden > 1.2 m bilinmeyen 0, gövde geçerli kanıtsız zeminde en çok 0.16 m².
+- **Bulunan kusur (dilim 2d'de düzeltilir):** "erim dışı" işareti kalıcıydı; taranmış zeminde dönme kuralı yüzünden 1. turda yaklaşma dairesi henüz taranmadığı için ulaşılamaz görünen hücreler sonraki turlarda yeniden denenmedi (küçük kutuda 101 hücre / 3.5 m²). Ölçütler geçti ama kapsama gereksiz düştü.
 
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir. `force_degraded` yalnız test kancasıdır.

@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-22 — R13-SURVEY-SLICE2C-041 — R13 dilim 2c: bozulmuş dedektör, araç tutma, taranmış zeminde dönüş
+
+- Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 2c teslim, 2d doğrulamada)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; gece boyunca onaysız devam ve "en iyi hale getir" talimatı.
+- İstek ve kapsam: R13 açık maddeleri: bozulmuş dedektör senaryosu ve kabul 3 (dönüşler doğrulanmamış zemini süpürmesin).
+- Başlangıç durumu: `develop` `9c27f95` (dilim 2b); bozulmuş hücreler yeniden ziyaret edilmiyor, tamamlanmayı engellemiyordu; dedektör bozukken araç sürmeye devam ediyordu.
+- Ayrıntılı yapılanlar: ADR "R13 Dilim 2c". Ön koşu 1 sorunu ölçtü (araç dedektör bozukken 1.08 / 4.00 m² geçerli kanıtsız zemine girdi); tutma davranışı eklendi, eşikler ön koşu 2'den önce sabitlendi. Regresyonda bir kusur bulundu (erim dışı işareti kalıcı → küçük kutuda 3.5 m²), dilim 2d'ye düzeltme konuldu.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_survey/{rover_survey/coverage.py,rover_survey/survey_node.py,config/survey_simulation.yaml,test/test_coverage.py}`; `ros2_ws/src/rover_simulation/{scripts/synthetic_ground_detector.py,test/test_synthetic_detector.py}`; `ros2_ws/src/rover_bringup/{test/test_sim_survey_faults.py,CMakeLists.txt}`; `docs/05_autonomy/AREA_SURVEY_AND_HAZARD_ROUTING.md`; `DECISIONS.md`; `people/oguzhan_elmas/MVP_PLAN.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; `workspaces/rover_core/experiments/{EXP_SURVEY_003,EXP_SURVEY_004}.md`; tarih düzeltmeleri (`docs/15_research/BEST_PRACTICE_REVIEW_2026-11.md` ve dilim 2b referansları); bu günlük.
+- Kararlar ve contract etkisi: ADR "R13 Dilim 2c". Sözleşmeler ve `survey-policy-v0.1` kanıt kuralları değişmedi; `completed` artık bozulmuş alanı da sınırlar.
+- Doğrulama: EXP_SURVEY_004 3/3; engelli regresyon 3/3; Gazebo dışı 155 test 0 hata (2 atlanan: İlker'in Git dışı model testleri); doğrulayıcılar.
+- Çalıştırılmayanlar: GUI/Ground Station gözle; fiziksel; dalgalı (aralıklı) bozulma senaryosu.
+- Git teslimi: `feature/survey-r13-slice2c-degraded` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Yok (Gateway/UI aynı alanlar; detayda "survey stopped" gerekçesi yeni).
+- Açık riskler ve TBD: Fiziksel dedektör sağlık/kalite sinyali ve eşikleri TBD; erim dışı kalıcılık kusuru 2d'de.
+- Sonraki adım: Dilim 2d doğrulaması, sonra R13 kapanış kararı ve R14.
+
 ## 2026-11-22 — R13-SURVEY-SLICE2B-040 — R13 dilim 2b: engelli alanda tarama `completed`
 
 - Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 1, 2a, 2b teslim)
