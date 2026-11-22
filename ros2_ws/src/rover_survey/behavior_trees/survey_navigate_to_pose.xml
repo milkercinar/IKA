@@ -1,5 +1,5 @@
 <!--
-  SurveyArea lane and probe goals (rover_survey, ADR 2026-11-23 R13 Dilim 2b). Same
+  SurveyArea lane and probe goals (rover_survey, ADR 2026-11-22 R13 Dilim 2b). Same
   replanning structure as the Humble default NavigateToPose tree, with two changes:
   - FollowPath uses precise_goal_checker (nav2_simulation.yaml): a lane end or probe
     approach pose next to an obstacle must be reached within a few centimetres, not

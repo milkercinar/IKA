@@ -104,7 +104,7 @@ controller_server:
       stateful: true
       xy_goal_tolerance: 0.3
       yaw_goal_tolerance: 0.3
-    # SurveyArea lane ends and probe approach poses (ADR 2026-11-23 R13 Dilim 2b):
+    # SurveyArea lane ends and probe approach poses (ADR 2026-11-22 R13 Dilim 2b):
     # next to an obstacle the position must be met closely; rover_survey keeps
     # lanes.goal_tolerance_margin_m >= xy_goal_tolerance (unit test). The yaw
     # tolerance stays general: RPP turns in place at a constant rate and

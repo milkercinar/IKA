@@ -64,10 +64,21 @@ sample_validity:
   # The newest map -> odom (published after GLIM processed a scan) may lag the
   # reading by this much; older means no valid map pose for the sample.
   map_odom_max_age_s: 2.0
+detector_watch:
+  # Mine-aware motion rule (EXP_SURVEY_004): when the last fail_streak readings are
+  # all invalid samples (health, quality, pose, height...), the current Nav2 goal is
+  # cancelled and the rover holds position: it does not drive its body onto ground
+  # the detector cannot validate. It resumes after recover_streak valid readings,
+  # or the survey stops (partial, reason in the detail) after wait_s (sim time).
+  # 10 Hz detector: 5 readings = 0.5 s. Simulation placeholders.
+  fail_streak: 5
+  recover_streak: 3
+  wait_s: 60.0
 completion:
-  # "completed" when at most this share of the reachable area is still unknown
-  # after every lane (grid edge slivers); otherwise "partial".
+  # "completed" when at most this share of the reachable area is still without
+  # valid evidence (unknown or degraded; degraded ground is revisited by the hole
+  # pass like unknown) after the lanes and hole passes; otherwise "partial".
   # Unreachable cells (obstacle, inaccessible under the policy) do not make a
   # survey partial; route-unreachable cells (the rover tried and failed) do
-  # (ADR 2026-11-23 R13 dilim 2b, AREA_SURVEY_AND_HAZARD_ROUTING).
+  # (ADR 2026-11-22 R13 dilim 2b, AREA_SURVEY_AND_HAZARD_ROUTING).
   max_unknown_fraction: 0.02

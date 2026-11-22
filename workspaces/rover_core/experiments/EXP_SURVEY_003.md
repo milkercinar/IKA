@@ -2,7 +2,7 @@
 
 ## Deney Başlığı
 
-MVP R13 dilim 2b (ADR 2026-11-23): tamamlanma tanımı (erişilemez nedenleri ayrı), şerit sonrası boşluk kapatma turu (`coverage.plan_probes`), taranmış izde geri çekilen düz yoklamalar (`drive_on_heading` / `backup`), tarama hedefleri için hassas Nav2 hedef denetleyicisi ve Spin'siz kurtarma ağacı. Politika `survey-policy-v0.1` (kanıt kuralları değişmedi).
+MVP R13 dilim 2b (ADR 2026-11-22): tamamlanma tanımı (erişilemez nedenleri ayrı), şerit sonrası boşluk kapatma turu (`coverage.plan_probes`), taranmış izde geri çekilen düz yoklamalar (`drive_on_heading` / `backup`), tarama hedefleri için hassas Nav2 hedef denetleyicisi ve Spin'siz kurtarma ağacı. Politika `survey-policy-v0.1` (kanıt kuralları değişmedi).
 
 ## Hipotez
 
@@ -19,7 +19,7 @@ Eşikler deneme 1'den önce `rover_bringup/test/test_sim_survey.py`'de sabitlend
 Gazebo
 
 - Experiment ID: EXP_SURVEY_003
-- Tarih/saat: 2026-11-23
+- Tarih/saat: 2026-11-22
 - Araştırmacı: Oğuzhan Elmas, insan sahibi Oğuzhan Elmas
 - Git commit / branch / dirty state: `feature/survey-r13-slice2b-complete` (`develop` `33a7f6b` + değişiklikler, commit öncesi)
 - Container image / config: `ika-dev-sim:latest` `4690f94ab62b`; `survey_simulation.yaml`, `nav2_simulation.yaml` (iki hedef denetleyici, `PoseProgressChecker`, RPP `max_angular_accel` 3.2, `min_approach_linear_velocity` 0.15), `sandbox_v0.6`

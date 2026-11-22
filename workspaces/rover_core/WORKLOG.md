@@ -9,7 +9,7 @@
 - Doğrulama: EXP_SURVEY_003 14 deneme (1–13 her biri bir kusur buldu ve düzeltildi; iki gerekçeli eşik revizyonu), deneme 14 3/3 PASSED; R8 `test_sim_navigation` 4/4, `test_freshness_interlock` 3/3; Gazebo dışı 152 test 0 hata; doğrulayıcılar 6/6. Palet hareket haritası ölçüldü (EXP_SURVEY_003).
 - Sonraki adım: Kabul 3 azaltma, süre verimliliği, bozulmuş senaryo, harita kaydet/geri yükle; R14.
 
-## 2026-11-23 - En iyi uygulama taraması (araştırma)
+## 2026-11-21 - En iyi uygulama taraması (araştırma)
 
 - İnsan sorumlu: Oğuzhan Elmas ("detaylıca araştıralım ... önceki şeyler ve beni ilgilendiren gelecekteki şeyler için koy")
 - Çalışan: Oğuzhan Elmas

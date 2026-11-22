@@ -1,6 +1,27 @@
 # Decisions - Architecture Decision Log
 
-## 2026-11-23 — R13 Dilim 2b: Ulaşılabilir Her Hücre — Tamamlanma Tanımı, Boşluk Kapatma Turu, Taranmış İzde Geri Çekilme (simülasyon)
+## 2026-11-22 — R13 Dilim 2c: Bozulmuş Kanıt Yeniden Taranır, Dedektör Geçersizken Araç Tutulur, Dönüşler Taranmış Zeminde (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "sabaha kadar çalış ... en iyi hale getir"; R13 açık maddeleri: bozulmuş senaryo, kabul 3). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` kanıt kuralları değişmez.
+
+Context:
+- Dilim 2b'de `degraded_scan` hücreleri boşluk turunda yeniden ziyaret edilmiyor ve tamamlanma yalnız bilinmeyen payına bakıyordu: dedektör bir süre bozuk kalsa geniş bozulmuş alanla `completed` mümkündü. Kanonik madde 8: bozulma yeni geçerli kapsam üretmez.
+- Dedektör geçersizken araç sürmeye devam ediyordu (EXP_SURVEY_004 ilk koşu: gövde 1.08 m², tamamen bozuk durumda 4.00 m² geçerli kanıtsız zemine girdi). Mayın farkındalıklı tarama için gövde, dedektörün doğrulayamadığı zemine ilerlememeli.
+- Boşluk turu yaklaşma ve başlangıç pozlarında yerinde dönüşler taranmamış hücreleri süpürebiliyordu (R13 kabul 3, kanonik madde 3).
+
+Decision:
+- `EvidenceGrid.pending()` = bilinmeyen ∪ bozulmuş; boşluk turu bu hücrelere döner; tamamlanma (bilinmeyen + bozulmuş) / ulaşılabilir ≤ `max_unknown_fraction` ister; erişilemez sınıflaması da bekleyen hücrelere uygulanır.
+- `detector_watch` (politika): son `fail_streak` (5) okuma geçersizse izlenen Nav2 hedefi iptal edilir, araç yerinde tutulur; `recover_streak` (3) geçerli okumada aynı hedef yeniden gönderilir (en çok 3 kez), `wait_s` (60 s sim) içinde düzelmezse tarama "survey stopped" gerekçesiyle `partial` biter. Boşluk turu, son okumaların çoğu geçersizse başlamaz.
+- Boşluk turu yoklamaları: yaklaşma pozu ve (yoklamanın kendi izi sayılarak) başlangıç pozundaki dönüş dairesi (`body.turn_radius_m`) içinde geçerli kanıtı olmayan poligon hücresi olmamalı (`EvidenceGrid.turn_over_scanned`).
+- Sentetik dedektöre çalışırken ayarlanabilir `force_degraded` test kancası (yalnız test; varsayılan kapalı).
+- Tanı: gövde geçerli kanıtsız hücreye girdiğinde poz ve o anki manevra günlüğe yazılır.
+
+Consequences:
+- `rover_survey` birim testleri (bozulmuş yeniden ziyaret, dönüş kuralı), `rover_simulation` kanca testi; `rover_bringup/test/test_sim_survey_faults.py` (EXP_SURVEY_004); engelli regresyon EXP_SURVEY_003 ile yeniden.
+- Dedektör sık bozulan bir sahada tarama duraklar ya da `partial` biter: hız yerine kanıt bütünlüğü tercih edilir.
+- Açık: Nav2 geçişlerinde (şeritler arası, yaklaşmalar) gövdenin taranmamış zemine girmesi için planlayıcı maliyet katmanı (R14 keep-out altyapısıyla birlikte); fiziksel dedektör sağlık sinyalleri ve eşikleri.
+
+## 2026-11-22 — R13 Dilim 2b: Ulaşılabilir Her Hücre — Tamamlanma Tanımı, Boşluk Kapatma Turu, Taranmış İzde Geri Çekilme (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "partialden daha fazla olsun istiyorum", "tamam napmamız gerekiyorsa yap"; araştırma `docs/15_research/BEST_PRACTICE_REVIEW_2026-11.md` öneri 1-4). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` kanıt kuralları değişmez (`completion_code` ve `unreachable_area_m2` mevcut alanlar; ayrıntı `detail` metninde).
 

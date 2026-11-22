@@ -587,11 +587,11 @@ class EvidenceGrid:
         """
         lethal = obstacle_extent(np.asarray(lethal_mask_fn(self.cx, self.cy), dtype=bool), self.cx, self.cy,
                                  self.res)
-        self.obstacle |= self.inside & lethal & (self.state == UNKNOWN)
+        self.obstacle |= self.inside & lethal & self.pending()
 
     def mark_unreachable_around(self, x: float, y: float, radius: float) -> None:
         """The rover failed to get there: cells still unknown around it are route-unreachable."""
-        self.route_unreachable |= self._disc(x, y, radius) & (self.state == UNKNOWN)
+        self.route_unreachable |= self._disc(x, y, radius) & self.pending()
 
     def body_entered(self, pose, body: Body) -> int:
         """Account the body at pose: polygon cells it newly covers that are not validly
@@ -603,17 +603,42 @@ class EvidenceGrid:
         self.body_unscanned |= bad
         return int(bad.sum())
 
+    def pending(self) -> np.ndarray:
+        """Cells without valid evidence yet: unknown or only degraded (invalid) samples.
+
+        A degraded scan is not coverage (AREA_SURVEY_AND_HAZARD_ROUTING rule 8): it
+        is revisited like unknown ground and counts against completion.
+        """
+        return (self.state == UNKNOWN) | (self.state == DEGRADED_SCAN)
+
+    def turn_over_scanned(self, x: float, y: float, radius: float, scanned_by=None) -> bool:
+        """An in-place turn at (x, y) sweeps no polygon cell that still lacks valid evidence
+        (AREA_SURVEY_AND_HAZARD_ROUTING rule 3); unreachable (obstacle) cells do not count.
+
+        scanned_by: optional ((x0, y0), (x1, y1), reach) detector track that will have
+        scanned its cells before this turn (a probe's own track, for its origin).
+        """
+        swept = self._disc(x, y, radius) & self.pending() & ~self.unreachable
+        if scanned_by is not None and swept.any():
+            (x0, y0), (x1, y1), reach = scanned_by
+            ab = np.array([x1 - x0, y1 - y0])
+            denom = float(ab @ ab) or 1e-9
+            f = np.clip(((self.cx - x0) * ab[0] + (self.cy - y0) * ab[1]) / denom, 0.0, 1.0)
+            dx, dy = self.cx - (x0 + f * ab[0]), self.cy - (y0 + f * ab[1])
+            swept &= dx * dx + dy * dy > reach * reach
+        return not bool(swept.any())
+
     def holes(self) -> np.ndarray:
-        """Reachable cells inside the polygon that are still unknown."""
-        return self.inside & (self.state == UNKNOWN) & ~self.unreachable
+        """Reachable cells inside the polygon still without valid evidence (unknown or degraded)."""
+        return self.inside & self.pending() & ~self.unreachable
 
     def areas(self) -> dict:
         cell = self.res * self.res
         inside = self.inside
-        unknown = inside & (self.state == UNKNOWN)
-        obstacle = unknown & self.obstacle
-        inaccessible = unknown & self.inaccessible & ~self.obstacle
-        route = unknown & self.route_unreachable & ~self.obstacle & ~self.inaccessible
+        pending = inside & self.pending()
+        obstacle = pending & self.obstacle
+        inaccessible = pending & self.inaccessible & ~self.obstacle
+        route = pending & self.route_unreachable & ~self.obstacle & ~self.inaccessible
         unreachable = obstacle | inaccessible | route
         reachable = inside & ~unreachable
         count = lambda mask: float(np.count_nonzero(mask)) * cell  # noqa: E731
@@ -739,10 +764,12 @@ def sample_validity(sample: Sample, policy: Policy) -> tuple[bool, str]:
 
 
 def completion(areas: dict, max_unknown_fraction: float) -> tuple[str, str]:
-    """(phase, completion_code). completed = every reachable cell visited under the policy:
-    obstacle and inaccessible cells are reported, route-unreachable ones make it partial."""
-    unknown_share = areas["unknown"] / areas["reachable"] if areas["reachable"] > 0 else 1.0
-    if areas["route_unreachable"] == 0 and unknown_share <= max_unknown_fraction:
+    """(phase, completion_code). completed = every reachable cell validly scanned under the
+    policy: obstacle and inaccessible cells are reported, route-unreachable ones make it
+    partial, and unknown plus degraded (invalid evidence) must stay within the share."""
+    open_area = areas["unknown"] + areas["degraded"]
+    open_share = open_area / areas["reachable"] if areas["reachable"] > 0 else 1.0
+    if areas["route_unreachable"] == 0 and open_share <= max_unknown_fraction:
         return "completed", CODE_ALL_REACHABLE
     return "partial", CODE_PARTIAL
 
@@ -859,6 +886,13 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
                         continue
                     a_xy = hole_xy[h] + (s_axis[approach] - off) * u
                     pose = (float(a_xy[0]), float(a_xy[1]), theta)
+                    # Turns at the approach (now) and at the origin (after backing out,
+                    # once this probe's track is scanned) only over validly scanned ground.
+                    o_xy = hole_xy[h] + (s_axis[origin] - off) * u
+                    track = (tuple(hole_xy[h] + s_axis[approach] * u), tuple(hole_xy[h] + s_axis[tip] * u), reach)
+                    if not (grid.turn_over_scanned(a_xy[0], a_xy[1], body.turn_radius_m)
+                            and grid.turn_over_scanned(o_xy[0], o_xy[1], body.turn_radius_m, scanned_by=track)):
+                        continue
                     if grid.on_grid(pose, body):
                         found = (origin, approach, a_xy, pose)
                         break

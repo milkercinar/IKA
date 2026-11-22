@@ -22,7 +22,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Açık riskler ve TBD: Süre (4 × 4 m engelli alan ~26–29 dk duvar, headless RTF ~0.35); dünya durağan varsayımı (görülen engeller hatırlanır); palet ve Nav2 değerleri sim ölçümüne göre, fiziksel değil; kabul 3 (gövde taranmamış zeminde en çok 0.24 m²).
 - Sonraki adım: Kabul 3 azaltma, süre verimliliği, bozulmuş senaryo, harita kaydet/geri yükle; sonra R14.
 
-## 2026-11-23 — RESEARCH-BEST-PRACTICE-039 — Önceki ve gelecek işler için en iyi uygulama taraması
+## 2026-11-21 — RESEARCH-BEST-PRACTICE-039 — Önceki ve gelecek işler için en iyi uygulama taraması
 
 - Kayıt durumu: COMPLETED (araştırma; uygulama kararı değil)
 - İnsan sahibi: Oğuzhan Elmas

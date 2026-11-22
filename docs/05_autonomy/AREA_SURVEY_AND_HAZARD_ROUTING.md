@@ -31,11 +31,11 @@ External generic mission states remain the existing v1 enum. Survey-specific `ph
 5. On a normalized indication, accumulate observations, create/update a bounded `suspected_hazard` zone and replan around it.
 6. Continue without per-event operator approval when a route exists entirely within allowed traversability and survey policies.
 7. If no valid route exists, do not cross the zone or force the mission. Mark the subarea `unreachable`, continue other reachable regions, then finish `partial` with explicit reason.
-8. Sensor/localization degradation prevents new valid coverage; it never converts unknown ground to scanned.
+8. Sensor/localization degradation prevents new valid coverage; it never converts unknown ground to scanned. Degraded ground is revisited like unknown ground and counts against completion. While the detector gives no valid samples the rover holds position instead of driving onto unscanned ground; it resumes when valid samples return or stops the survey `partial` with the reason (ADR 2026-11-22 R13 dilim 2c).
 
 ## Completion Semantics
 
-`completed` means the planner exhausted all reachable cells under the configured, recorded survey policy. Ground occupied by lethal terrain and ground that no footprint-clear pose can bring under the detector under the policy are reported as unreachable (with their cause) and do not by themselves make a survey `partial`; ground the rover tried and failed to reach does (ADR 2026-11-23 R13 dilim 2b). It does **not** mean every mine was found or the land is safe/cleared. The result reports requested, reachable, validly scanned, degraded, unknown and unreachable areas plus anomaly count and configuration revision.
+`completed` means the planner exhausted all reachable cells under the configured, recorded survey policy. Ground occupied by lethal terrain and ground that no footprint-clear pose can bring under the detector under the policy are reported as unreachable (with their cause) and do not by themselves make a survey `partial`; ground the rover tried and failed to reach does (ADR 2026-11-22 R13 dilim 2b). It does **not** mean every mine was found or the land is safe/cleared. The result reports requested, reachable, validly scanned, degraded, unknown and unreachable areas plus anomaly count and configuration revision.
 
 ## Route Output
 

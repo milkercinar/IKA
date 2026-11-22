@@ -210,9 +210,10 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Kabul kriterleri:
   - [x] Self-intersecting/invalid/WGS84 polygon rejected; valid local-map polygon accepted. (dilim 1: `test_coverage.py`, `test_sim_survey` test_1)
   - [x] Only valid health/pose/height samples create `scanned_no_indication`; terminology tests reject safe/cleared inference. (dilim 1: geçerlilik + terminoloji testleri; yükseklik pozdan türetiliyor, okumada alan yok)
-  - [ ] Pivot/reverse never sweeps unvalidated ground unless policy proves coverage.
-  - [ ] Requested/reachable/scanned/degraded/unknown/unreachable area metrics recorded in `EXP_SURVEY_001`. (Kısmi: dilim 1 nominal senaryo kaydedildi; bozulmuş/erişilemez senaryoları dilim 2)
-- Son oturum: 2026-11-11 — `R13-SURVEY-SLICE1-037`: `rover_survey` SurveyArea (`survey_area`), boustrophedon şeritler, kanıt ızgarası, durum/rota, Gateway tarama köprüsü (ADR "R13 Dilim 1"). Gazebo 4 × 3 m alan `completed` 12/12 m²; canlı UI yolu `partial` (%2.7 kalıntı). Açık: kabul 3 (şerit uçlarında yerinde dönüş taranmamış zemini süpürmemeli), bozulmuş/erişilemez senaryo metrikleri, harita kaydet/geri yükle. Tek sonraki adım: R13 dilim 2.
+  - [ ] Pivot/reverse never sweeps unvalidated ground unless policy proves coverage. (Kısmi: geri gitme her zaman denetleniyor (dilim 2b); boşluk turu dönüşleri yalnız taranmış zeminde (dilim 2c); dedektör geçersizken araç tutuluyor; şerit parçası uçlarındaki dönüşler ölçülüyor, en çok 0.16 m² / tarama — dilim 2d: şerit uçlarını dönüş yarıçapı kadar poligon dışına uzatmak)
+  - [x] Requested/reachable/scanned/degraded/unknown/unreachable area metrics recorded in `EXP_SURVEY_001`. (dilim 1 nominal; dilim 2b engelli EXP_SURVEY_003 3 tekrar × 3 düzen; dilim 2c bozulmuş dedektör EXP_SURVEY_004 3 tekrar)
+- Son oturum: 2026-11-22 — `R13-SURVEY-SLICE2C-041` (dilim 2a `R13-SURVEY-SLICE2A-038`, 2b `R13-SURVEY-SLICE2B-040`): engelli alanda kilitlenmesiz ve `completed` tarama (boşluk kapatma turu, taranmış izde geri çekilen kapalı döngü yoklamalar, Nav2/araç paletli uyumu), bozulmuş dedektörde yeniden tarama ve araç tutma. Açık: kabul 3 şerit uçları (dilim 2d), harita kaydet/geri yükle, süre verimliliği. Tek sonraki adım: dilim 2d, sonra R14.
+- Önceki oturum: 2026-11-11 — `R13-SURVEY-SLICE1-037`: `rover_survey` SurveyArea (`survey_area`), boustrophedon şeritler, kanıt ızgarası, durum/rota, Gateway tarama köprüsü (ADR "R13 Dilim 1"). Gazebo 4 × 3 m alan `completed` 12/12 m²; canlı UI yolu `partial` (%2.7 kalıntı). Açık: kabul 3 (şerit uçlarında yerinde dönüş taranmamış zemini süpürmemeli), bozulmuş/erişilemez senaryo metrikleri, harita kaydet/geri yükle. Tek sonraki adım: R13 dilim 2.
 
 ### R14 — Synthetic anomaly + hazard keep-out/replan
 

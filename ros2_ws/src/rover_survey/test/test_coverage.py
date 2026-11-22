@@ -303,6 +303,38 @@ def test_body_on_unscanned_ground_is_accounted():
     assert grid.body_entered((2.5, 2.0, math.pi / 2), BODY) == 0   # standing still adds nothing
 
 
+def test_degraded_ground_is_revisited_and_blocks_completion():
+    grid = EvidenceGrid(SQUARE, POLICY)
+    for x in np.arange(-0.75, 3.3, 0.1):
+        for y in np.arange(0.1, 3.0, 0.3):
+            grid.add_sample(x + POLICY.detector_offset_m, y, valid=x < 1.5, indication=False)  # sensor fails mid-way
+    a = grid.areas()
+    assert a["degraded"] > 0.25 * a["reachable"]
+    assert coverage.completion(a, 0.02)[0] == "partial"          # degraded is not coverage
+    assert np.any(grid.holes() & (grid.state == DEGRADED_SCAN))    # the hole pass goes back to it
+    probes, _ = coverage.plan_probes(grid, POLICY, BODY, boxes_lethal(), (0.0, 0.0))
+    assert probes
+    for probe in probes:                                           # healthy again: valid samples
+        sample_along(track(probe.approach, probe.run_in_m + probe.length_m), grid)
+    assert coverage.completion(grid.areas(), 0.02)[0] == "completed"
+
+
+def test_probe_turns_only_over_scanned_ground():
+    """R13 acceptance 3: the rover turns at a probe's approach and origin; those discs hold valid evidence."""
+    grid, probes, _ = None, None, None
+    lethal = boxes_lethal(BOX)
+    grid = EvidenceGrid(FIELD, POLICY)
+    for lane in coverage.plan_lanes(FIELD, POLICY, start_xy=(0.0, 0.0)):
+        for piece in coverage.lane_segments(lane, POLICY, BODY, lethal):
+            drive_piece(piece, grid)
+    grid.set_unreachable_from(lethal)
+    probes, _ = coverage.plan_probes(grid, POLICY, BODY, lethal, (0.0, 0.0))
+    assert probes
+    for probe in probes:
+        x, y, _ = probe.approach
+        assert grid.turn_over_scanned(x, y, BODY.turn_radius_m)
+
+
 def test_reverse_only_over_scanned_ground():
     grid = EvidenceGrid(FIELD, POLICY)
     here, back = (3.0, 2.0, 0.0), (2.0, 2.0, 0.0)

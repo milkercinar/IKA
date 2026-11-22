@@ -96,6 +96,11 @@ class SurveyNode(Node):
         if self.probe_speed >= self.policy.max_speed_mps:
             raise RuntimeError("holes.probe_speed_mps must stay below sample_validity.max_speed_mps")
         self.survey_tree = str(share / "behavior_trees" / "survey_navigate_to_pose.xml")
+        watch_cfg = raw["detector_watch"]
+        self.fail_streak = int(watch_cfg["fail_streak"])
+        self.recover_streak = int(watch_cfg["recover_streak"])
+        self.detector_wait = float(watch_cfg["wait_s"])
+        self.detector_stopped_survey = False
         self.map_odom_max_age = float(raw["sample_validity"]["map_odom_max_age_s"])
         nav = raw["navigation"]
         self.goal_timeout_base = float(nav["goal_timeout_base_s"])
@@ -126,6 +131,7 @@ class SurveyNode(Node):
         self.completion_code = ""
         self.samples = {"valid": 0, "invalid": 0, "indication": 0}
         self.invalid_reasons: dict[str, int] = {}
+        self.activity = "idle"  # what the rover is doing (for body-on-unscanned-ground diagnosis)
 
         self.create_subscription(GroundDetectorReading, "/sensors/ground_detector/reading", self.on_reading,
                                  SENSOR_STREAM, callback_group=self.group)
@@ -156,6 +162,9 @@ class SurveyNode(Node):
         # Readings wait until TF has caught up with their stamp (the EKF odom TF
         # is published a little after the reading), then use the pose at that stamp.
         self.pending: deque = deque(maxlen=200)
+        # Recent detector sample validity: the hole pass only revisits ground while the
+        # detector gives valid samples (EXP_SURVEY_004); otherwise it stops with a reason.
+        self.recent_valid: deque = deque(maxlen=20)
         self.create_timer(0.1, self.process_readings, callback_group=self.group)
         # R13 acceptance 3: where the body goes onto ground not yet validly scanned.
         self.create_timer(0.2, self.account_body, callback_group=self.group)
@@ -245,6 +254,7 @@ class SurveyNode(Node):
         )
         valid, reason = coverage.sample_validity(sample, self.policy)
         indication = valid and sample.signal >= self.policy.indication_threshold
+        self.recent_valid.append(valid)
         if not pose_ok:
             with self.lock:  # no place to put the evidence
                 self.invalid_reasons[reason] = self.invalid_reasons.get(reason, 0) + 1
@@ -266,8 +276,11 @@ class SurveyNode(Node):
         if pose is None:
             return
         with self.lock:
-            if self.grid is not None:
-                self.grid.body_entered(pose, self.body)
+            entered = self.grid.body_entered(pose, self.body) if self.grid is not None else 0
+        if entered:
+            self.get_logger().info(f"survey {self.mission_id}: body entered {entered} unscanned cell(s) at "
+                                   f"({pose[0]:.2f}, {pose[1]:.2f}, {math.degrees(pose[2]):.0f} deg) during "
+                                   f"{self.activity}")
 
     # ---------- outputs ----------
 
@@ -378,10 +391,45 @@ class SurveyNode(Node):
             time.sleep(0.05)
         return future.done() and future.result() is not None and future.result().success
 
+    def detector_failing(self) -> bool:
+        """The last fail_streak readings were all invalid samples."""
+        recent = list(self.recent_valid)[-self.fail_streak:]
+        return len(recent) == self.fail_streak and not any(recent)
+
+    def detector_recovered(self) -> bool:
+        recent = list(self.recent_valid)[-self.recover_streak:]
+        return len(recent) == self.recover_streak and all(recent)
+
+    def wait_for_detector(self, handle) -> str:
+        """Hold still until the detector gives valid samples again: 'recovered' | 'failed' | 'cancelled'."""
+        self.get_logger().warn(f"survey {self.mission_id}: detector samples not valid, holding position")
+        self.activity = "holding for the detector"
+        start = self.sim_now()
+        while self.sim_now() - start < self.detector_wait:
+            if handle.is_cancel_requested or not rclpy.ok():
+                return "cancelled"
+            if self.detector_recovered():
+                self.get_logger().info(f"survey {self.mission_id}: detector valid again, resuming")
+                return "recovered"
+            time.sleep(0.2)
+        return "failed"
+
+    def detector_usable(self) -> bool:
+        """At least half of the last readings were valid samples."""
+        return len(self.recent_valid) >= 5 and sum(self.recent_valid) >= len(self.recent_valid) / 2
+
     def sim_now(self) -> float:
         return self.get_clock().now().nanoseconds * 1e-9
 
     def drive_to(self, handle, pose) -> str:
+        """NavigateToPose and wait; re-sent after a detector hold (at most 3 times)."""
+        for _ in range(3):
+            outcome = self._drive_to_once(handle, pose)
+            if outcome != "detector_retry":
+                return outcome
+        return "detector_failed"
+
+    def _drive_to_once(self, handle, pose) -> str:
         """NavigateToPose and wait.
 
         'succeeded' | 'failed' | 'stuck' | 'timeout' | 'rejected' | 'cancelled'.
@@ -393,6 +441,7 @@ class SurveyNode(Node):
         goal.pose.pose.position.x, goal.pose.pose.position.y = pose[0], pose[1]
         goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(pose[2] / 2), math.cos(pose[2] / 2)
         goal.behavior_tree = self.survey_tree  # precise goal checker, no spin recovery
+        self.activity = f"Nav2 to ({pose[0]:.2f}, {pose[1]:.2f})"
         remaining = {"path": None}
 
         def on_feedback(msg):
@@ -424,6 +473,15 @@ class SurveyNode(Node):
             if handle.is_cancel_requested or not rclpy.ok():
                 moving.cancel_goal_async()
                 return "cancelled"
+            if self.detector_failing():
+                # No driving on while the detector gives no valid samples: the body
+                # would follow onto ground with no evidence (EXP_SURVEY_004).
+                moving.cancel_goal_async()
+                wait_until = time.monotonic() + 5.0
+                while not result.done() and time.monotonic() < wait_until:
+                    time.sleep(0.05)
+                held = self.wait_for_detector(handle)
+                return {"recovered": "detector_retry", "failed": "detector_failed"}.get(held, held)
             now = self.sim_now()
             here = self.rover_pose()
             straight = math.hypot(pose[0] - here[0], pose[1] - here[1]) if here else None
@@ -480,6 +538,7 @@ class SurveyNode(Node):
         delta = math.atan2(math.sin(yaw - here[2]), math.cos(yaw - here[2]))
         if abs(delta) < 0.03:
             return "succeeded"
+        self.activity = "align spin"
         goal = Spin.Goal()
         goal.target_yaw = float(delta)
         goal.time_allowance = Duration(sec=int(abs(delta) / 0.3 * 3.0 + 15.0))
@@ -489,6 +548,7 @@ class SurveyNode(Node):
         """backup behavior for distance at the probe speed: 'succeeded' | 'failed' | 'cancelled'."""
         if distance <= 0.01:
             return "succeeded"
+        self.activity = "back-out"
         goal = BackUp.Goal()
         goal.target.x = float(distance)
         goal.speed = float(self.probe_speed)
@@ -511,6 +571,7 @@ class SurveyNode(Node):
             pose.pose.position.y = y + math.sin(yaw) * distance * k / steps
             pose.pose.orientation.z, pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
             path.poses.append(pose)
+        self.activity = "straight probe"
         goal = FollowPath.Goal()
         goal.path = path
         goal.controller_id = "FollowPath"
@@ -553,7 +614,9 @@ class SurveyNode(Node):
             # Within twice the precise goal tolerance FollowPath would end at once.
             return "too_short"
         forward = self.follow_straight(handle, start, ahead_m)
-        if forward == "cancelled":
+        if forward in ("cancelled", "detector_failed"):
+            if forward == "detector_failed":
+                self.detector_stopped_survey = True
             return forward
         time.sleep(0.6)  # the last detector readings of the probe reach the grid
         here = self.rover_pose()
@@ -648,6 +711,8 @@ class SurveyNode(Node):
             self.detail = "Surveying reachable lanes"
             self.samples = {"valid": 0, "invalid": 0, "indication": 0}
             self.invalid_reasons = {}
+            self.detector_stopped_survey = False
+            self.recent_valid.clear()
         if not self.navigate.wait_for_server(timeout_sec=5.0) or not self.nav2_is_active():
             return self.finish(handle, "failed", "NAV2_UNAVAILABLE", "Nav2 is not active", False)
         start = self.rover_xy() or (poly[0][0], poly[0][1])
@@ -663,11 +728,33 @@ class SurveyNode(Node):
         self.get_logger().info(f"survey {goal.mission_id}: {len(lanes)} lanes, "
                                f"{sum(len(s) for s in plan)} obstacle-free lane pieces")
 
+        def conclude(reason: str = ""):
+            time.sleep(1.0)  # last samples
+            with self.lock:
+                self.grid.set_unreachable_from(self.lethal)
+                a = self.grid.areas()
+            phase, code = coverage.completion(a, self.max_unknown_fraction)
+            if self.detector_stopped_survey:
+                phase, code = "partial", coverage.CODE_PARTIAL
+            summary = (f"obstacle {a['obstacle']:.1f} m2, beyond detector reach {a['inaccessible']:.1f} m2, "
+                       f"route-unreachable {a['route_unreachable']:.1f} m2, unknown {a['unknown']:.1f} m2, "
+                       f"body on unscanned ground {a['body_unscanned']:.2f} m2; "
+                       f"goals: {', '.join(f'{k} {v}' for k, v in sorted(goals.items()))}; "
+                       f"probes: {', '.join(f'{k} {v}' for k, v in sorted(probes_done.items())) or 'none'}")
+            if phase == "completed":
+                return self.finish(handle, phase, code, f"Reachable cells visited under policy; {summary} "
+                                   "(not a safety certification)", True)
+            return self.finish(handle, phase, code, f"Survey ended; {reason}{summary} (not a safety certification)",
+                               True)
+
         def stop_code(outcome):
             if outcome == "cancelled":
                 return self.finish(handle, "cancelled", "CANCELLED", "Survey cancelled", False)
             if outcome == "rejected":
                 return self.finish(handle, "failed", "NAV2_REJECTED", "Nav2 rejected a survey goal", False)
+            if outcome == "detector_failed":
+                return conclude(f"detector samples not valid for {self.detector_wait:.0f} s, survey stopped "
+                                "where it stood; ")
             return None
 
         def go(pose, label) -> str:
@@ -678,6 +765,8 @@ class SurveyNode(Node):
             goals[outcome] += 1
             self.get_logger().info(f"survey {goal.mission_id}: {label} goal "
                                    f"({pose[0]:.2f}, {pose[1]:.2f}, {math.degrees(pose[2]):.0f} deg) {outcome}")
+            if outcome == "detector_failed":
+                self.detector_stopped_survey = True
             return outcome
 
         # ---- lanes ----
@@ -709,14 +798,21 @@ class SurveyNode(Node):
                     probe = (self.run_probe(handle, piece.end[2], piece.probe_m, piece.probe_m) if ready
                              else "skipped_unscanned")
                     probes_done[f"lane_{probe}"] += 1
-                    if probe == "cancelled":
+                    if probe in ("cancelled", "detector_failed"):
                         return stop_code(probe)
                 self.publish_feedback(handle, f"{label} piece {outcome}")
 
         # ---- hole pass: return to reachable unknown cells ----
+        detector_stopped = False
         for round_index in range(self.hole_rounds):
             last = round_index == self.hole_rounds - 1
             time.sleep(1.0)  # last samples of the previous drive
+            if not self.detector_usable():
+                # Revisiting ground with a degraded detector only makes more degraded
+                # evidence; stop and report it (the survey ends partial).
+                self.get_logger().warn(f"survey {goal.mission_id}: detector samples not valid, hole pass stopped")
+                detector_stopped = True
+                break
             with self.lock:
                 self.grid.set_unreachable_from(self.lethal)
                 reachable_cells = self.grid.areas()["reachable"] / self.policy.cell_m ** 2
@@ -741,32 +837,21 @@ class SurveyNode(Node):
                 if outcome == "succeeded":
                     result = self.run_probe(handle, probe.approach[2], probe.run_in_m + probe.length_m,
                                             probe.length_m)
-                    if result == "cancelled":
+                    if result in ("cancelled", "detector_failed"):
                         return stop_code(result)
                 else:
                     result = "not_reached"
                 probes_done[f"hole_{result}"] += 1
                 if last and result == "not_reached":
                     with self.lock:  # tried in the last round and could not get there
+                        pending = self.grid.pending()
                         for iy, ix in probe.targets:
-                            if self.grid.state[iy, ix] == coverage.UNKNOWN:
+                            if pending[iy, ix]:
                                 self.grid.route_unreachable[iy, ix] = True
                 self.publish_feedback(handle, f"{label} {result}")
 
-        time.sleep(1.0)  # last samples
-        with self.lock:
-            self.grid.set_unreachable_from(self.lethal)
-            a = self.grid.areas()
-        phase, code = coverage.completion(a, self.max_unknown_fraction)
-        summary = (f"obstacle {a['obstacle']:.1f} m2, beyond detector reach {a['inaccessible']:.1f} m2, "
-                   f"route-unreachable {a['route_unreachable']:.1f} m2, unknown {a['unknown']:.1f} m2, "
-                   f"body on unscanned ground {a['body_unscanned']:.2f} m2; "
-                   f"goals: {', '.join(f'{k} {v}' for k, v in sorted(goals.items()))}; "
-                   f"probes: {', '.join(f'{k} {v}' for k, v in sorted(probes_done.items())) or 'none'}")
-        if phase == "completed":
-            return self.finish(handle, phase, code, f"Reachable cells visited under policy; {summary} "
-                               "(not a safety certification)", True)
-        return self.finish(handle, phase, code, f"Survey ended; {summary} (not a safety certification)", True)
+        reason = "detector samples not valid, hole pass stopped; " if detector_stopped else ""
+        return conclude(reason)
 
     def publish_feedback(self, handle, detail: str):
         feedback = SurveyArea.Feedback()

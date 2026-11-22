@@ -86,4 +86,4 @@ Evidence: `rover_bringup/test/test_sim_navigation.py`,
 TurtleBot/example parameter file as project tuning, and never use these values
 as physical tuning.
 
-Behavior trees (`behavior_trees/`, ADR 2026-11-23 R13 dilim 2b): copies of the Humble default NavigateToPose/NavigateThroughPoses trees whose only change is `goal_checker_id="general_goal_checker"`; `controller_server` loads a second, `precise_goal_checker`, used by SurveyArea goals through rover_survey's own tree.
+Behavior trees (`behavior_trees/`, ADR 2026-11-22 R13 dilim 2b): copies of the Humble default NavigateToPose/NavigateThroughPoses trees whose only change is `goal_checker_id="general_goal_checker"`; `controller_server` loads a second, `precise_goal_checker`, used by SurveyArea goals through rover_survey's own tree.

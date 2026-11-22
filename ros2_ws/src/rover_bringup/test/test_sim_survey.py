@@ -58,7 +58,7 @@ MIN_VALID_SHARE = 0.90       # valid_scanned / reachable
 MAX_DEGRADED_SHARE = 0.05    # degraded / reachable
 MAX_UNREACHABLE_SHARE = 0.10  # unreachable / requested
 SURVEY_WALL_TIMEOUT_S = 900.0
-# Slice 2b (EXP_SURVEY_003, ADR 2026-11-23 R13 dilim 2b). World obstacles from
+# Slice 2b (EXP_SURVEY_003, ADR 2026-11-22 R13 dilim 2b). World obstacles from
 # ika_survey_field.sdf; terrain features may add rocks around them (they count
 # as obstacle cells). EXP_SURVEY_002 thresholds (slice 2a, partial) are replaced.
 OBSTACLE_SURVEYS = {

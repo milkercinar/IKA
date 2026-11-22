@@ -2,7 +2,7 @@
 
 Status: **Araştırma; karar değildir.** Buradaki her öneri uygulanmadan önce ilgili ADR, contract/config, test ve deney kaydıyla ayrı ayrı onaylanır. Sözleşme sürümleri (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0) bu belgeyle değişmez.
 
-- Tarih: 2026-11-23
+- Tarih: 2026-11-21
 - İsteyen: Oğuzhan Elmas ("Bu projede en büyük önceliğimiz her şeyi en iyi şekilde yapmak ... araştırmayı önceki şeyler ve beni ilgilendiren gelecekteki şeyler için koy")
 - Hazırlayan: ekip; kaynak tarama + depodaki mevcut durum ve deney kayıtları
 - Kaynak kalitesi işareti: **[resmi]** proje/standart belgesi, **[makale]** hakemli ya da arXiv, **[topluluk]** forum/blog/tek yazar. Topluluk bulguları yalnız yön gösterir; sayılar bizim ölçümümüz değildir.

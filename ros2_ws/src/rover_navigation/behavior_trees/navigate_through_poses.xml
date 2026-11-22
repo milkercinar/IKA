@@ -1,7 +1,7 @@
 <!--
   IKA copy of the nav2_bt_navigator Humble default tree (navigate_through_poses_w_replanning_and_recovery.xml), unchanged except
   FollowPath goal_checker_id="general_goal_checker": controller_server loads two goal
-  checkers (general + precise for survey lanes, ADR 2026-11-23 R13 Dilim 2b) and Humble
+  checkers (general + precise for survey lanes, ADR 2026-11-22 R13 Dilim 2b) and Humble
   rejects an unnamed checker when more than one is loaded.
 -->
 <root main_tree_to_execute="MainTree">
