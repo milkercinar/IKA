@@ -35,7 +35,7 @@ import rclpy
 from rclpy.action import ActionClient
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rover_interfaces.action import SurveyArea
-from rover_interfaces.msg import SurveyGrid, SurveyStatus
+from rover_interfaces.msg import HazardZoneArray, SurveyGrid, SurveyStatus
 from std_srvs.srv import Trigger
 import yaml
 
@@ -50,6 +50,9 @@ MAP_LATCHED = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durabi
 POLICY = yaml.safe_load(
     (Path(get_package_share_directory("rover_survey")) / "config" / "survey_simulation.yaml").read_text()
 )
+# Test-only ground truth: only used to report which inert target a zone contains.
+TARGETS = yaml.safe_load((Path(get_package_share_directory("rover_simulation")) / "config"
+                          / "synthetic_ground_targets.yaml").read_text())["targets"]
 # Map frame starts at the spawn pose (world origin). No collision object or
 # inert target lies inside or within 1 m of this box (terrain.yaml start zone,
 # synthetic_ground_targets.yaml).
@@ -86,6 +89,11 @@ OBSTACLE_MIN_FAR_SCANNED = 0.98        # ... must be scanned
 OBSTACLE_MIN_VALID_OF_REACHABLE = 0.98  # valid_scanned / reachable
 OBSTACLE_WALL_TIMEOUT_S = 2400.0
 
+# Humble Nav2 action servers abort in their SIGINT cleanup when a behavior is still
+# publishing (EXP_SURVEY_003 attempt 11: rcl_action feedback; R14 regression zr2:
+# rcl publisher). Only these exact signatures after SIGINT are tolerated.
+TEARDOWN_ABORTS = ("feedback publisher is invalid", "failed to publish message: failed to publish data")
+
 
 def detail_area(detail: str, name: str) -> float:
     match = re.search(rf"{name} ([0-9.]+) m2", detail)
@@ -111,12 +119,15 @@ class TestSurvey(unittest.TestCase):
         cls.node = node = rclpy.create_node("r13_survey_probe")
         cls.truth = None
         cls.traversability = None
+        cls.zones = None
         cls.grids, cls.statuses, cls.routes = [], [], []
         cls.publisher_violations = []
         node.create_subscription(Odometry, "/sim/ground_truth/odometry", lambda m: setattr(cls, "truth", m), 10)
         node.create_subscription(SurveyGrid, "/mapping/survey_state", cls.grids.append, MAP_LATCHED)
         node.create_subscription(SurveyStatus, "/mission/survey_status", cls.statuses.append, RELIABLE)
         node.create_subscription(PathMsg, "/navigation/survey_route", cls.routes.append, RELIABLE)
+        node.create_subscription(HazardZoneArray, "/mapping/hazard_zones", lambda m: setattr(cls, "zones", m),
+                                 MAP_LATCHED)
         node.create_subscription(OccupancyGrid, "/mapping/traversability",
                                  lambda m: setattr(cls, "traversability", m), MAP_LATCHED)
         cls.survey = ActionClient(node, SurveyArea, "survey_area")
@@ -298,6 +309,16 @@ class TestSurvey(unittest.TestCase):
         self.assertLessEqual(final.degraded_area_m2 / max(final.reachable_area_m2, 1e-6), MAX_DEGRADED_SHARE)
         self.assertNotIn("reverse_refused", final.detail)
         self.assertEqual(final.suspected_hazard_count, 0)
+        # Lane-end turns outside box-large pass inert_01 (3.0, 1.5): a suspected-hazard
+        # zone may appear there (R14 chain in every navigation sim). Then it must be
+        # handled: no body in it after the reaction time, survey still completed.
+        self.assertEqual(detail_area(final.detail, "body in keep-out after reaction"), 0.0)
+        for zone in (self.zones.zones if self.zones is not None else []):
+            xs = [p.x for p in zone.boundary.points]
+            ys = [p.y for p in zone.boundary.points]
+            inside = [t["id"] for t in TARGETS if min(xs) <= t["x"] <= max(xs) and min(ys) <= t["y"] <= max(ys)]
+            print(f"{mission_id}: zone {zone.zone_id} centre ({sum(xs) / len(xs):.2f}, {sum(ys) / len(ys):.2f}), "
+                  f"targets in its bounding box {inside}", flush=True)
         self.assertNotRegex(final.detail.replace("not a safety certification", ""), r"(?i)\b(safe|clear|cleared)\b")
         if far:
             self.assertGreaterEqual(scanned / far, OBSTACLE_MIN_FAR_SCANNED)
@@ -330,6 +351,6 @@ class TestShutdown(unittest.TestCase):
             if info.process_name.startswith(("behavior_server", "bt_navigator")) and info.returncode == -6:
                 text = "".join(o.text.decode(errors="replace") for o in proc_output
                                if o.process_name == info.process_name)
-                if "signal_handler(SIGINT" in text and "feedback publisher is invalid" in text:
+                if "signal_handler(SIGINT" in text and any(sig in text for sig in TEARDOWN_ABORTS):
                     continue
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")

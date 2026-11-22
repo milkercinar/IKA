@@ -412,6 +412,46 @@ def test_reverse_only_over_scanned_ground():
     assert not grid.reverse_allowed(here, back, BODY)
 
 
+def test_reverse_may_retrace_the_bodys_own_track_but_never_an_indication_or_zone():
+    """EXP_SURVEY_003 R14 regression zr2: a zone found during a probe approach outside the
+    polygon left the rover facing it with unscanned approach ground behind; backing along
+    the track it had just driven adds no ground it has not already been on."""
+    grid = EvidenceGrid(FIELD, POLICY)
+    here, back = (3.0, 2.0, 0.0), (2.0, 2.0, 0.0)
+    assert not grid.reverse_allowed(here, back, BODY)
+    for x in np.arange(1.0, 3.01, 0.1):                  # drove in, nothing scanned
+        grid.track_body((float(x), 2.0, 0.0), BODY)
+    assert grid.reverse_allowed(here, back, BODY)
+    assert not grid.reverse_allowed(here, (2.0, 2.6, 0.0), BODY)  # off the track sideways
+    grid.add_sample(1.6, 2.0, valid=True, indication=True)
+    assert not grid.reverse_allowed(here, back, BODY)
+    grid2 = EvidenceGrid(FIELD, POLICY)
+    for x in np.arange(1.0, 3.01, 0.1):
+        grid2.track_body((float(x), 2.0, 0.0), BODY)
+    grid2.mark_zone_time(zone_at(1.4, 2.0, 0.3), 5.0)
+    assert not grid2.reverse_allowed(here, back, BODY)
+
+
+def test_zone_escape_never_backs_deeper_into_a_zone():
+    pose = (3.25, 1.2, 0.0)
+    behind = zone_at(2.2, 1.2, 0.6)                       # touches the rear, deeper further back
+    assert coverage.zone_escape(pose, POLICY, BODY, behind, boxes_lethal((4.0, 9.0, 0.0, 3.0)),
+                                lambda target: True) is None
+
+
+def test_probe_order_keeps_the_set_and_shortens_the_transit():
+    raw = []
+    for k, (x, y, yaw) in enumerate([(9.5, 1.0, math.pi), (-1.5, 3.0, 0.0), (9.5, 3.0, math.pi), (-1.5, 1.0, 0.0),
+                                     (5.0, -1.5, math.pi / 2), (3.0, 5.5, -math.pi / 2)]):
+        raw.append(coverage.Probe((x, y, yaw), 0.5, 1.0, ((k, k),)))
+    start = (0.0, 0.0)
+    ordered = coverage.order_probes(raw, start)
+    assert sorted(p.targets for p in ordered) == sorted(p.targets for p in raw)
+    assert coverage.probe_route_s(ordered, start) < 0.7 * coverage.probe_route_s(raw, start)
+    assert coverage.order_probes([], start) == []
+    assert coverage.order_probes(raw[:1], start) == raw[:1]
+
+
 def test_unreachable_causes_and_completion():
     grid = EvidenceGrid(SQUARE, POLICY)
     sample_along([(x, y, 0.0) for x in np.arange(-0.75, 3.3, 0.1) for y in np.arange(0.1, 3.0, 0.3)], grid)
@@ -613,3 +653,49 @@ def test_zone_found_mid_survey_is_planned_around_and_the_survey_completes():
     assert a["keepout"] > 0.0 and a["suspected"] > 0.0
     assert coverage.completion(a, 0.02)[0] == "completed", a
     assert a["valid_scanned"] >= 0.85 * a["requested"] - a["keepout"] - a["suspected"]
+
+
+def circle(x, y, r, n=16):
+    return [(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
+def test_zone_growth_is_measured_outside_the_polygons_of_the_last_replan():
+    old = [circle(3.0, 1.3, 0.50)]
+    assert coverage.polygon_growth_m([circle(3.0, 1.3, 0.51)], old) == pytest.approx(0.01, abs=0.005)
+    assert coverage.polygon_growth_m([circle(3.0, 1.3, 0.40)], old) == 0.0  # shrinking never replans
+    assert coverage.polygon_growth_m([circle(3.2, 1.3, 0.50)], old) == pytest.approx(0.2, abs=0.02)
+    assert coverage.polygon_growth_m([circle(3.0, 1.3, 0.5), circle(6.0, 2.0, 0.5)], old) > 2.0  # a new zone
+    assert math.isinf(coverage.polygon_growth_m([circle(3.0, 1.3, 0.5)], []))
+    assert coverage.polygon_growth_m([], old) == 0.0
+
+
+def test_zone_behind_with_unscanned_ground_there_is_left_forward():
+    """EXP_SURVEY_003 R14 regression run 1: the zone appeared while the rover pivoted at
+    a lane start outside the polygon; behind it only unscanned approach ground."""
+    zone = zone_at(2.6, 1.2, 0.85)
+    pose = (3.25, 1.2, 0.0)
+    move = coverage.zone_escape(pose, POLICY, BODY, zone, boxes_lethal(), lambda target: False)
+    assert move is not None and move[0] == "forward"
+    end = (pose[0] + move[1], pose[1], 0.0)
+    assert not footprint_touches(end, zone, POLICY.obstacle_clearance_m, outline=True)
+    # The shortest such move: 0.1 m less still touches the zone.
+    assert footprint_touches((pose[0] + move[1] - 0.1, pose[1], 0.0), zone, POLICY.obstacle_clearance_m,
+                             outline=True)
+
+
+def test_zone_escape_prefers_scanned_ground_behind_and_never_goes_deeper():
+    ahead = zone_at(4.6, 1.2, 0.6)
+    pose = (3.25, 1.2, 0.0)
+    assert coverage.zone_escape(pose, POLICY, BODY, ahead, boxes_lethal(), lambda target: True)[0] == "back"
+    assert coverage.zone_escape(pose, POLICY, BODY, ahead, boxes_lethal(), lambda target: False) is None
+    behind = zone_at(2.6, 1.2, 0.85)
+    blocked = boxes_lethal((4.3, 4.6, 0.8, 1.6))  # a rock right ahead
+    assert coverage.zone_escape(pose, POLICY, BODY, behind, blocked, lambda target: False) is None
+    assert coverage.zone_escape(pose, POLICY, BODY, zone_at(9.0, 9.0, 0.5), boxes_lethal(), lambda t: False) is None
+
+
+def test_points_near_zone_polygons():
+    square = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+    xs, ys = np.array([0.5, 1.5, 1.95, 3.0]), np.array([0.5, 0.5, 0.5, 3.0])
+    assert coverage.near_polygons(xs, ys, [square], 0.96).tolist() == [True, True, True, False]
+    assert coverage.near_polygons(xs, ys, [], 1.0).tolist() == [False] * 4

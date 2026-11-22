@@ -17,6 +17,7 @@ from rover_interfaces.msg import GroundAnomaly, GroundAnomalyArray, HazardZone, 
 from rover_hazard.hazard_node import FILTER_INFO_TOPIC, MASK_TOPIC, HazardZoneManager
 
 POLICY_FILE = str(Path(__file__).resolve().parents[1] / "config" / "hazard_simulation.yaml")
+DIMENSIONS_FILE = str(Path(__file__).resolve().parents[4] / "config" / "simulation" / "sandbox_dimensions.yaml")
 LATCHED = QoSProfile(depth=1, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE,
                      durability=DurabilityPolicy.TRANSIENT_LOCAL)
 RELIABLE = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE)
@@ -26,7 +27,8 @@ RELIABLE = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE)
 def graph():
     os.environ.setdefault("ROS_DOMAIN_ID", "77")
     rclpy.init()
-    manager = HazardZoneManager(parameter_overrides=[Parameter("policy_file", value=POLICY_FILE)])
+    manager = HazardZoneManager(parameter_overrides=[Parameter("policy_file", value=POLICY_FILE),
+                                                     Parameter("dimensions_file", value=DIMENSIONS_FILE)])
     probe = rclpy.create_node("hazard_probe")
     executor = SingleThreadedExecutor()
     executor.add_node(manager)
