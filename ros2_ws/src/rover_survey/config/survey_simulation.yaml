@@ -64,6 +64,24 @@ sample_validity:
   # The newest map -> odom (published after GLIM processed a scan) may lag the
   # reading by this much; older means no valid map pose for the sample.
   map_odom_max_age_s: 2.0
+anomaly_baseline:
+  # R14 stand-in for the AI ground-anomaly node (Baran's B4): when the node
+  # parameter anomaly_baseline is true, valid indications (signal >=
+  # indication_threshold) are clustered into /perception/ground_anomalies with
+  # evidence_source rover_core_deterministic_baseline_until_ai_b4. Parameters
+  # follow Baran's offline baseline (EXP_GROUND_001, PR #19).
+  cluster_radius_m: 0.45
+  min_observations: 4
+  min_uncertainty_m: 0.20
+keepout:
+  # R14 (EXP_HAZARD_001): a new suspected-hazard zone cancels the current goal,
+  # backs the rover out over validly scanned ground and replans around it. The
+  # footprint (front module, detector at x 0.75) is over an indication when it is
+  # found, so the body is only counted in a zone once the zone is older than
+  # reaction_s (cancel + back out). extra_hole_rounds: rounds added when a zone
+  # cut a hole pass short (bounded).
+  reaction_s: 20.0
+  extra_hole_rounds: 2
 detector_watch:
   # Mine-aware motion rule (EXP_SURVEY_004): when the last fail_streak readings are
   # all invalid samples (health, quality, pose, height...), the current Nav2 goal is

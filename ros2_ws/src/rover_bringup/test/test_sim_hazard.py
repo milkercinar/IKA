@@ -1,0 +1,261 @@
+"""MVP R14 headless suspected-hazard keep-out test (EXP_HAZARD_001).
+
+sim.launch.py navigation:=true. SurveyArea scans a polygon around the inert
+virtual target inert_01. The Rover Core anomaly baseline (stand-in for the AI
+node B4) clusters valid indications into /perception/ground_anomalies,
+rover_hazard turns each into a grow-only suspected-hazard zone on
+/mapping/hazard_zones and a Nav2 KeepoutFilter mask, and the survey cancels its
+goal, backs out over scanned ground, replans around the zone and carries on
+without operator approval (AREA_SURVEY_AND_HAZARD_ROUTING rule 5). Thresholds
+are fixed here before the run. This test may read the synthetic target ground
+truth (test code); production nodes never do. Simulation evidence only: no
+detection-performance, safety or clearance claim.
+"""
+
+import math
+import os
+import re
+import time
+import unittest
+import uuid
+
+from action_msgs.msg import GoalStatus
+from ament_index_python.packages import get_package_share_directory
+from geometry_msgs.msg import Point32
+import launch
+from launch.actions import IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+import launch_testing
+import launch_testing.actions
+from nav_msgs.msg import OccupancyGrid, Odometry
+import pytest
+import rclpy
+from rclpy.action import ActionClient
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from rover_interfaces.action import SurveyArea
+from rover_interfaces.msg import GroundAnomalyArray, HazardZone, HazardZoneArray, SurveyGrid, SurveyStatus
+from std_srvs.srv import Trigger
+import yaml
+
+PARTITION = f"ika_test_{uuid.uuid4().hex[:8]}"
+os.environ["GZ_PARTITION"] = PARTITION
+os.environ["IGN_PARTITION"] = PARTITION
+os.environ["ROVER_ID"] = "ika-test-rover"
+
+RELIABLE = QoSProfile(depth=50, reliability=ReliabilityPolicy.RELIABLE)
+MAP_LATCHED = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+# Inside the terrain keep-clear start zone and inert_01 circle; the hand-placed
+# box at x >= 5 stays outside.
+POLYGON = [(1.0, 0.0), (4.5, 0.0), (4.5, 2.8), (1.0, 2.8)]
+TARGET_ID = "inert_01"
+MAX_ANOMALY_ERROR_M = 0.35        # anomaly position vs. target ground truth
+REACTION_WALL_S = 60.0            # after the first zone: ~20 s sim at headless RTF ~0.35
+LETHAL = 253                      # Nav2 costmap: inscribed/lethal
+MIN_VALID_OF_REACHABLE = 0.98
+MAX_BODY_UNSCANNED_M2 = 0.5
+SURVEY_WALL_TIMEOUT_S = 2400.0
+
+
+def target_xy():
+    path = os.path.join(get_package_share_directory("rover_simulation"), "config", "synthetic_ground_targets.yaml")
+    with open(path, encoding="utf-8") as f:
+        targets = yaml.safe_load(f)["targets"]
+    t = next(t for t in targets if t["id"] == TARGET_ID)
+    return float(t["x"]), float(t["y"])
+
+
+def footprint():
+    path = os.path.join(get_package_share_directory("rover_description"), "config", "sandbox_dimensions.yaml")
+    with open(path, encoding="utf-8") as f:
+        return [tuple(map(float, p)) for p in yaml.safe_load(f)["base_envelope"]["navigation_footprint_xy_m"]]
+
+
+def point_in_polygon(x, y, poly):
+    inside = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            inside = not inside
+    return inside
+
+
+@pytest.mark.launch_test
+def generate_test_description():
+    sim = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(get_package_share_directory("rover_bringup"), "launch", "sim.launch.py")
+        ),
+        launch_arguments={"headless": "true", "navigation": "true"}.items(),
+    )
+    return launch.LaunchDescription([sim, launch_testing.actions.ReadyToTest()])
+
+
+class TestHazardKeepout(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rclpy.init()
+        cls.node = node = rclpy.create_node("r14_hazard_probe")
+        cls.truth = None
+        cls.statuses, cls.grids, cls.anomalies, cls.zones = [], [], [], []
+        cls.costmap = None
+        cls.first_zone_wall = None
+        cls.covered_after_reaction = 0
+        cls.target = target_xy()
+        cls.footprint = footprint()
+        node.create_subscription(Odometry, "/sim/ground_truth/odometry", cls.on_truth, 10)
+        node.create_subscription(SurveyStatus, "/mission/survey_status", cls.statuses.append, RELIABLE)
+        node.create_subscription(SurveyGrid, "/mapping/survey_state", cls.grids.append, MAP_LATCHED)
+        node.create_subscription(GroundAnomalyArray, "/perception/ground_anomalies", cls.anomalies.append, RELIABLE)
+        node.create_subscription(HazardZoneArray, "/mapping/hazard_zones", cls.on_zones, MAP_LATCHED)
+        node.create_subscription(OccupancyGrid, "/global_costmap/costmap", lambda m: setattr(cls, "costmap", m),
+                                 MAP_LATCHED)
+        cls.survey = ActionClient(node, SurveyArea, "survey_area")
+        assert cls.spin_until(lambda: cls.truth is not None, 240), "simulation did not start"
+        assert cls.survey.wait_for_server(timeout_sec=240), "no survey_area server"
+        active = node.create_client(Trigger, "/lifecycle_manager_navigation/is_active")
+        deadline = time.monotonic() + 300
+        while time.monotonic() < deadline:
+            if active.wait_for_service(timeout_sec=1.0):
+                future = active.call_async(Trigger.Request())
+                if cls.spin_until(future.done, 5) and future.result().success:
+                    break
+            cls.spin_until(lambda: False, 2.0)
+        else:
+            raise AssertionError("Nav2 never became active")
+
+    @classmethod
+    def on_zones(cls, msg):
+        cls.zones.append(msg)
+        if msg.zones and cls.first_zone_wall is None:
+            cls.first_zone_wall = time.monotonic()
+
+    @classmethod
+    def on_truth(cls, msg):
+        cls.truth = msg
+        if cls.first_zone_wall is None or time.monotonic() < cls.first_zone_wall + REACTION_WALL_S:
+            return
+        # Independent of the survey node: ground-truth footprint over the target.
+        p, q = msg.pose.pose.position, msg.pose.pose.orientation
+        yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+        dx, dy = cls.target[0] - p.x, cls.target[1] - p.y
+        u = math.cos(yaw) * dx + math.sin(yaw) * dy
+        v = -math.sin(yaw) * dx + math.cos(yaw) * dy
+        if point_in_polygon(u, v, cls.footprint):
+            cls.covered_after_reaction += 1
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.node.destroy_node()
+        rclpy.shutdown()
+
+    @classmethod
+    def spin_until(cls, predicate, wall_timeout):
+        deadline = time.monotonic() + wall_timeout
+        while time.monotonic() < deadline and not predicate():
+            rclpy.spin_once(cls.node, timeout_sec=0.05)
+        return predicate()
+
+    def latest(self, mission_id):
+        mine = [s for s in self.statuses if s.mission_id == mission_id]
+        return mine[-1] if mine else None
+
+    def costmap_at(self, x, y):
+        m = self.costmap
+        ix = int((x - m.info.origin.position.x) / m.info.resolution)
+        iy = int((y - m.info.origin.position.y) / m.info.resolution)
+        if not (0 <= ix < m.info.width and 0 <= iy < m.info.height):
+            return -1
+        return m.data[iy * m.info.width + ix]
+
+    def test_suspected_hazard_becomes_a_keepout_and_the_survey_goes_around(self):
+        mission = "r14-keepout"
+        goal = SurveyArea.Goal()
+        goal.header.frame_id = "map"
+        goal.mission_id = mission
+        goal.boundary.points = [Point32(x=float(x), y=float(y)) for x, y in POLYGON]
+        sent = self.survey.send_goal_async(goal)
+        self.assertTrue(self.spin_until(sent.done, 30))
+        handle = sent.result()
+        self.assertTrue(handle.accepted)
+        result = handle.get_result_async()
+        started = time.monotonic()
+        self.spin_until(result.done, SURVEY_WALL_TIMEOUT_S)
+        if not result.done():
+            handle.cancel_goal_async()
+            self.spin_until(lambda: False, 3.0)
+            self.fail("survey did not finish")
+        self.spin_until(lambda: False, 3.0)
+        wrapped = result.result()
+        final = self.latest(mission)
+        reachable = max(final.reachable_area_m2, 1e-6)
+
+        anomalies = {}
+        for msg in self.anomalies:
+            for a in msg.anomalies:
+                anomalies[a.anomaly_id] = a
+        zones = self.zones[-1].zones if self.zones else []
+        tx, ty = self.target
+        print(f"EXP_HAZARD_001: {time.monotonic() - started:.0f} s wall; status {wrapped.status} phase "
+              f"{final.phase} code {final.completion_code}; reachable {final.reachable_area_m2:.2f} valid "
+              f"{final.valid_scanned_area_m2:.2f} unknown {final.unknown_area_m2:.2f} unreachable "
+              f"{final.unreachable_area_m2:.2f} m2, suspected {final.suspected_hazard_count}", flush=True)
+        for a in anomalies.values():
+            print(f"EXP_HAZARD_001 anomaly {a.anomaly_id}: ({a.position.x:.2f}, {a.position.y:.2f}) error "
+                  f"{math.hypot(a.position.x - tx, a.position.y - ty):.2f} m, uncertainty "
+                  f"{a.position_uncertainty_m:.2f} m, confidence {a.confidence:.2f}, n {a.observation_count}, "
+                  f"source {a.evidence_source}", flush=True)
+        for z in zones:
+            pts = [(p.x, p.y) for p in z.boundary.points]
+            r = max(math.hypot(x - sum(p[0] for p in pts) / len(pts), y - sum(p[1] for p in pts) / len(pts))
+                    for x, y in pts)
+            print(f"EXP_HAZARD_001 zone {z.zone_id}: class {z.classification}, {len(pts)} vertices, "
+                  f"circumradius {r:.2f} m, contains target {point_in_polygon(tx, ty, pts)}", flush=True)
+        cost = self.costmap_at(tx, ty) if self.costmap is not None else -1
+        print(f"EXP_HAZARD_001: global costmap at target {cost}; ground-truth footprint over target after "
+              f"reaction: {self.covered_after_reaction} samples; detail '{final.detail}'", flush=True)
+
+        # Anomaly (baseline stand-in): one, near the target, never a confirmed mine.
+        self.assertEqual(len(anomalies), 1, list(anomalies))
+        a = next(iter(anomalies.values()))
+        self.assertLessEqual(math.hypot(a.position.x - tx, a.position.y - ty), MAX_ANOMALY_ERROR_M)
+        self.assertGreaterEqual(a.observation_count, 4)
+        self.assertLess(a.confidence, 1.0)
+        self.assertEqual(a.evidence_source, "rover_core_deterministic_baseline_until_ai_b4")
+        # Zone: suspected (not confirmed), contains the target, in the Nav2 costmap.
+        self.assertEqual(len(zones), 1)
+        self.assertEqual(zones[0].classification, HazardZone.SUSPECTED_HAZARD)
+        self.assertTrue(point_in_polygon(tx, ty, [(p.x, p.y) for p in zones[0].boundary.points]))
+        self.assertGreaterEqual(cost, LETHAL)
+        # Motion: replanned around it; the body stays out once the reaction time passed.
+        self.assertIsNotNone(re.search(r"hazard replans: (lane|hole) [1-9]", final.detail), final.detail)
+        self.assertEqual(self.covered_after_reaction, 0)
+        in_zone = float(re.search(r"body in keep-out after reaction ([0-9.]+) m2", final.detail).group(1))
+        self.assertEqual(in_zone, 0.0)
+        body = float(re.search(r"body on unscanned ground ([0-9.]+) m2", final.detail).group(1))
+        self.assertLessEqual(body, MAX_BODY_UNSCANNED_M2)
+        # Outcome: keep-out reported as unreachable, the rest of the polygon covered.
+        keepout = float(re.search(r"hazard keep-out ([0-9.]+) m2", final.detail).group(1))
+        self.assertGreater(keepout, 0.0)
+        self.assertGreaterEqual(final.unreachable_area_m2 + 1e-6, keepout)
+        self.assertGreaterEqual(final.suspected_hazard_count, 1)
+        self.assertEqual(wrapped.status, GoalStatus.STATUS_SUCCEEDED)
+        self.assertEqual(final.phase, "completed", final.detail)
+        self.assertGreaterEqual(final.valid_scanned_area_m2 / reachable, MIN_VALID_OF_REACHABLE)
+        grid = self.grids[-1]
+        self.assertIn(SurveyGrid.SUSPECTED_HAZARD, set(grid.cells))
+        self.assertNotRegex(final.detail.replace("not a safety certification", ""),
+                            r"(?i)\b(safe|clear|cleared|mine-free)\b")
+
+
+@launch_testing.post_shutdown_test()
+class TestShutdown(unittest.TestCase):
+    def test_processes_exit_cleanly(self, proc_info, proc_output):
+        # Same teardown tolerances as test_sim_survey.
+        for info in proc_info:
+            if info.process_name.startswith("collision_monitor") and info.returncode == -11:
+                continue
+            if info.process_name.startswith("behavior_server") and info.returncode == -6:
+                text = "".join(o.text.decode(errors="replace") for o in proc_output
+                               if o.process_name == info.process_name)
+                if "signal_handler(SIGINT" in text and "feedback publisher is invalid" in text:
+                    continue
+            self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")

@@ -55,12 +55,14 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
 from rover_interfaces.action import SurveyArea
-from rover_interfaces.msg import GroundDetectorReading, SurveyGrid, SurveyStatus
+from rover_interfaces.msg import (GroundAnomaly, GroundAnomalyArray, GroundDetectorReading, HazardZone,
+                                  HazardZoneArray, SurveyGrid, SurveyStatus)
 from std_srvs.srv import Trigger
 from tf2_ros import Buffer, TransformListener
 import yaml
 
 from rover_survey import coverage
+from rover_survey.anomaly import EVIDENCE_SOURCE, AnomalyClusterer, AnomalyPolicy
 from rover_survey.coverage import Body, EvidenceGrid, Policy, Sample
 
 SENSOR_STREAM = QoSProfile(depth=5, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.BEST_EFFORT,
@@ -91,6 +93,8 @@ class SurveyNode(Node):
         self.max_unknown_fraction = float(raw["completion"]["max_unknown_fraction"])
         holes = raw["holes"]
         self.hole_rounds = int(holes["max_rounds"])
+        self.keepout_reaction_s = float(raw["keepout"]["reaction_s"])
+        self.extra_hole_rounds = int(raw["keepout"]["extra_hole_rounds"])
         self.probe_speed = float(holes["probe_speed_mps"])
         self.skip_budget_share = float(holes["skip_budget_of_unknown_limit"])
         if self.probe_speed >= self.policy.max_speed_mps:
@@ -141,6 +145,18 @@ class SurveyNode(Node):
         # to move once the footprint touches one of these lethal cells (EXP_SURVEY_003).
         self.create_subscription(OccupancyGrid, "/global_costmap/costmap", self.on_costmap, MAP_LATCHED,
                                  callback_group=self.group)
+        # R14: suspected-hazard keep-out zones (any anomaly producer -> rover_hazard).
+        self.zone_polygons: list[list[tuple[float, float]]] = []
+        self.zones_version = 0
+        self.zones_marked = 0
+        self.create_subscription(HazardZoneArray, "/mapping/hazard_zones", self.on_zones, MAP_LATCHED,
+                                 callback_group=self.group)
+        # R14 stand-in anomaly producer until the AI node (B4) exists; see rover_survey.anomaly.
+        self.anomaly_baseline = bool(self.declare_parameter("anomaly_baseline", False).value)
+        self.clusterer = AnomalyClusterer(AnomalyPolicy.from_dict(raw["anomaly_baseline"],
+                                                                  self.policy.indication_threshold))
+        self.anomaly_pub = (self.create_publisher(GroundAnomalyArray, "/perception/ground_anomalies", STATE_RELIABLE)
+                            if self.anomaly_baseline else None)
         self.create_subscription(Odometry, "/localization/odometry", self.on_odometry, STATE_RELIABLE,
                                  callback_group=self.group)
         self.grid_pub = self.create_publisher(SurveyGrid, "/mapping/survey_state", MAP_LATCHED)
@@ -191,6 +207,46 @@ class SurveyNode(Node):
                 and old.info.origin.position.y == msg.info.origin.position.y)
         self.costmap_seen = (self.costmap_seen | lethal) if same else lethal
         self.costmap = msg
+
+    def on_zones(self, msg: HazardZoneArray):
+        if msg.header.frame_id != "map":
+            return
+        keep_out = (HazardZone.SUSPECTED_HAZARD, HazardZone.AUTHORITY_CONFIRMED_HAZARD)
+        polygons = [[(p.x, p.y) for p in z.boundary.points] for z in msg.zones
+                    if z.classification in keep_out and len(z.boundary.points) >= 3]
+        if polygons != self.zone_polygons:
+            self.zone_polygons = polygons
+            self.zones_version += 1
+            self.get_logger().info(f"survey {self.mission_id}: {len(polygons)} suspected-hazard keep-out zone(s)")
+
+    def publish_anomalies(self, stamp: Time):
+        out = GroundAnomalyArray()
+        out.header.frame_id, out.header.stamp = "map", stamp.to_msg()
+        for a in self.clusterer.anomalies():
+            m = GroundAnomaly()
+            m.header = out.header
+            m.anomaly_id = a.anomaly_id
+            m.position.x, m.position.y = a.x, a.y
+            m.position_uncertainty_m = float(a.uncertainty_m)
+            m.confidence = float(a.confidence)
+            m.normalized_signal_peak = float(a.peak)
+            m.detector_id = "ground_detector_0"
+            m.evidence_source = EVIDENCE_SOURCE
+            m.observation_count = a.observations
+            out.anomalies.append(m)
+        self.anomaly_pub.publish(out)
+
+    def classify_unreachable(self):
+        """Lethal terrain -> obstacle, keep-out zones -> keepout (caller holds the lock)."""
+        self.grid.set_unreachable_from(self.lethal_terrain)
+        self.grid.set_keepout_from(self.in_zones)
+
+    def in_zones(self, xs, ys) -> np.ndarray:
+        xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+        out = np.zeros(xs.shape, dtype=bool)
+        for polygon in self.zone_polygons:
+            out |= coverage.points_in_polygon(xs, ys, polygon)
+        return out
 
     def on_odometry(self, msg: Odometry):
         self.speed = math.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y)
@@ -263,20 +319,35 @@ class SurveyNode(Node):
             if self.grid is not grid:
                 return
             grid.add_sample(x, y, valid, indication)
+            anomaly = self.clusterer.add(x, y, sample.signal, valid) if self.anomaly_pub is not None else None
             self.samples["valid" if valid else "invalid"] += 1
             if indication:
                 self.samples["indication"] += 1
             if not valid:
                 self.invalid_reasons[reason] = self.invalid_reasons.get(reason, 0) + 1
+        if anomaly is not None:
+            self.publish_anomalies(stamp)
 
     def account_body(self):
-        if self.phase != "surveying":
+        if self.grid is None or self.phase not in ("surveying", "replanning"):
             return
         pose = self.rover_pose()
         if pose is None:
             return
+        now = self.sim_now()
         with self.lock:
-            entered = self.grid.body_entered(pose, self.body) if self.grid is not None else 0
+            if self.grid is None:
+                return
+            if self.zones_marked != self.zones_version:
+                self.zones_marked = self.zones_version
+                self.grid.mark_zone_time(self.in_zones, now)
+            in_zone = self.grid.body_in_keepout(pose, self.body, now, self.keepout_reaction_s)
+            # Backing out of a fresh zone is the reaction itself, not survey motion.
+            entered = self.grid.body_entered(pose, self.body) if self.phase == "surveying" else 0
+        if in_zone:
+            self.get_logger().warn(f"survey {self.mission_id}: body in a keep-out zone ({in_zone} cell(s)) "
+                                   f"{self.keepout_reaction_s:.0f} s after it was published, at "
+                                   f"({pose[0]:.2f}, {pose[1]:.2f}) during {self.activity}")
         if entered:
             self.get_logger().info(f"survey {self.mission_id}: body entered {entered} unscanned cell(s) at "
                                    f"({pose[0]:.2f}, {pose[1]:.2f}, {math.degrees(pose[2]):.0f} deg) during "
@@ -357,6 +428,10 @@ class SurveyNode(Node):
         return out
 
     def lethal(self, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
+        """Planning obstacles: lethal terrain plus suspected-hazard keep-out zones (R14)."""
+        return self.lethal_terrain(xs, ys) | self.in_zones(xs, ys)
+
+    def lethal_terrain(self, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
         """Obstacle/too steep in /mapping/traversability, or lethal in Nav2's global costmap.
 
         A small round rock is only one or two steep cells in the 2.5D map, but the
@@ -469,7 +544,16 @@ class SurveyNode(Node):
         deadline = start + self.goal_timeout_base + self.goal_timeout_per_m * straight
         best = {"straight": math.inf, "path": math.inf, "yaw": math.inf}
         last_progress = start
+        zones_at_start = self.zones_version
         while not result.done():
+            if self.zones_version != zones_at_start:
+                # A new suspected-hazard zone: stop this goal and replan around it
+                # without operator approval (AREA_SURVEY_AND_HAZARD_ROUTING rule 5).
+                moving.cancel_goal_async()
+                wait_until = time.monotonic() + 5.0
+                while not result.done() and time.monotonic() < wait_until:
+                    time.sleep(0.05)
+                return "hazard_replan"
             if handle.is_cancel_requested or not rclpy.ok():
                 moving.cancel_goal_async()
                 return "cancelled"
@@ -543,6 +627,34 @@ class SurveyNode(Node):
         goal.target_yaw = float(delta)
         goal.time_allowance = Duration(sec=int(abs(delta) / 0.3 * 3.0 + 15.0))
         return self.wait_action(handle, self.spin, goal)
+
+    def escape_zones(self, handle) -> str:
+        """If the footprint plus clearance touches a keep-out zone, back out along the
+        validly scanned track until it does not: 'outside_margin' | 'backed_out' | 'held'."""
+        here = self.rover_pose()
+        if here is None or not self.zone_polygons:
+            return "outside_margin"
+        pts = coverage.footprint_shape_points(self.body, self.policy.obstacle_clearance_m)
+        if not self.in_zones(*coverage.to_world(here, pts)).any():
+            return "outside_margin"
+        previous = self.phase
+        self.phase = "replanning"
+        try:
+            for d in np.arange(0.2, 2.01, 0.1):
+                target = (here[0] - d * math.cos(here[2]), here[1] - d * math.sin(here[2]), here[2])
+                with self.lock:
+                    allowed = self.grid.reverse_allowed(here, target, self.body)
+                if not allowed:
+                    break
+                if not self.in_zones(*coverage.to_world(target, pts)).any():
+                    self.get_logger().info(f"survey {self.mission_id}: backing {d:.1f} m out of a keep-out margin")
+                    outcome = self.back_out(handle, float(d))
+                    return "backed_out" if outcome == "succeeded" else outcome
+            self.get_logger().warn(f"survey {self.mission_id}: inside a keep-out margin and no scanned way back; "
+                                   "holding for Nav2")
+            return "held"
+        finally:
+            self.phase = previous
 
     def back_out(self, handle, distance: float) -> str:
         """backup behavior for distance at the probe speed: 'succeeded' | 'failed' | 'cancelled'."""
@@ -707,6 +819,7 @@ class SurveyNode(Node):
         poly = [(p.x, p.y) for p in goal.boundary.points]
         with self.lock:
             self.grid = EvidenceGrid(poly, self.policy)
+            self.zones_marked = -1  # zones known before this survey are timed from its start
             self.mission_id, self.phase, self.completion_code = goal.mission_id, "surveying", ""
             self.detail = "Surveying reachable lanes"
             self.samples = {"valid": 0, "invalid": 0, "indication": 0}
@@ -724,23 +837,26 @@ class SurveyNode(Node):
         # with the newest map right before it is driven (route revision if changed).
         plan = [self.segments_for(lane) for lane in lanes]
         self.publish_route(self.legs_of(p for pieces in plan for p in pieces))
-        goals, probes_done = Counter(), Counter()
+        goals, probes_done, replans = Counter(), Counter(), Counter()
         self.get_logger().info(f"survey {goal.mission_id}: {len(lanes)} lanes, "
                                f"{sum(len(s) for s in plan)} obstacle-free lane pieces")
 
         def conclude(reason: str = ""):
             time.sleep(1.0)  # last samples
             with self.lock:
-                self.grid.set_unreachable_from(self.lethal)
+                self.classify_unreachable()
                 a = self.grid.areas()
             phase, code = coverage.completion(a, self.max_unknown_fraction)
             if self.detector_stopped_survey:
                 phase, code = "partial", coverage.CODE_PARTIAL
-            summary = (f"obstacle {a['obstacle']:.1f} m2, beyond detector reach {a['inaccessible']:.1f} m2, "
+            summary = (f"hazard keep-out {a['keepout']:.1f} m2, suspected clusters {self.grid.suspected_clusters()}, "
+                       f"obstacle {a['obstacle']:.1f} m2, beyond detector reach {a['inaccessible']:.1f} m2, "
                        f"route-unreachable {a['route_unreachable']:.1f} m2, unknown {a['unknown']:.1f} m2, "
-                       f"body on unscanned ground {a['body_unscanned']:.2f} m2; "
+                       f"body on unscanned ground {a['body_unscanned']:.2f} m2, "
+                       f"body in keep-out after reaction {a['body_keepout']:.2f} m2; "
                        f"goals: {', '.join(f'{k} {v}' for k, v in sorted(goals.items()))}; "
-                       f"probes: {', '.join(f'{k} {v}' for k, v in sorted(probes_done.items())) or 'none'}")
+                       f"probes: {', '.join(f'{k} {v}' for k, v in sorted(probes_done.items())) or 'none'}; "
+                       f"hazard replans: {', '.join(f'{k} {v}' for k, v in sorted(replans.items())) or 'none'}")
             if phase == "completed":
                 return self.finish(handle, phase, code, f"Reachable cells visited under policy; {summary} "
                                    "(not a safety certification)", True)
@@ -774,7 +890,7 @@ class SurveyNode(Node):
             if handle.is_cancel_requested:
                 return stop_code("cancelled")
             with self.lock:
-                self.grid.set_unreachable_from(self.lethal)
+                self.classify_unreachable()
             pieces = self.segments_for(lane)
             if rounded(self.legs_of(pieces)) != rounded(self.legs_of(plan[lane_index])):
                 plan[lane_index] = pieces
@@ -787,10 +903,17 @@ class SurveyNode(Node):
                 stopped = stop_code(outcome)
                 if stopped:
                     return stopped
-                outcome = go(piece.end, label)
-                stopped = stop_code(outcome)
-                if stopped:
-                    return stopped
+                if outcome != "hazard_replan":
+                    outcome = go(piece.end, label)
+                    stopped = stop_code(outcome)
+                    if stopped:
+                        return stopped
+                if outcome == "hazard_replan":
+                    # The rest of this lane is replanned with the zone as an obstacle
+                    # (next lane split); what it leaves goes to the hole pass.
+                    replans["lane"] += 1
+                    self.escape_zones(handle)
+                    break
                 if piece.probe_m > 0 and outcome == "succeeded":
                     here = self.rover_pose()
                     with self.lock:
@@ -804,8 +927,10 @@ class SurveyNode(Node):
 
         # ---- hole pass: return to reachable unknown cells ----
         detector_stopped = False
-        for round_index in range(self.hole_rounds):
-            last = round_index == self.hole_rounds - 1
+        rounds, round_index = self.hole_rounds, -1
+        while round_index + 1 < rounds:
+            round_index += 1
+            last = round_index == rounds - 1
             time.sleep(1.0)  # last samples of the previous drive
             if not self.detector_usable():
                 # Revisiting ground with a degraded detector only makes more degraded
@@ -814,7 +939,7 @@ class SurveyNode(Node):
                 detector_stopped = True
                 break
             with self.lock:
-                self.grid.set_unreachable_from(self.lethal)
+                self.classify_unreachable()
                 reachable_cells = self.grid.areas()["reachable"] / self.policy.cell_m ** 2
                 budget = int(self.skip_budget_share * self.max_unknown_fraction * reachable_cells)
                 probes, inaccessible = coverage.plan_probes(self.grid, self.policy, self.body, self.lethal,
@@ -826,14 +951,24 @@ class SurveyNode(Node):
             if not probes:
                 break
             self.publish_route([self.probe_leg(probe) for probe in probes])
+            zones_at_plan = self.zones_version
             for k, probe in enumerate(probes):
                 if handle.is_cancel_requested:
                     return stop_code("cancelled")
+                if self.zones_version != zones_at_plan:
+                    replans["hole"] += 1
+                    self.escape_zones(handle)
+                    # This round's remaining probes were planned without the new zone:
+                    # replan them in another round (at most extra_hole_rounds more).
+                    rounds = min(max(rounds, round_index + 2), self.hole_rounds + self.extra_hole_rounds)
+                    break
                 label = f"hole pass {round_index + 1} probe {k + 1}/{len(probes)}"
                 outcome = go(probe.approach, label)
                 stopped = stop_code(outcome)
                 if stopped:
                     return stopped
+                if outcome == "hazard_replan":
+                    continue  # handled at the top of the next iteration
                 if outcome == "succeeded":
                     result = self.run_probe(handle, probe.approach[2], probe.run_in_m + probe.length_m,
                                             probe.length_m)
@@ -842,7 +977,7 @@ class SurveyNode(Node):
                 else:
                     result = "not_reached"
                 probes_done[f"hole_{result}"] += 1
-                if last and result == "not_reached":
+                if last and result == "not_reached" and self.zones_version == zones_at_plan:
                     with self.lock:  # tried in the last round and could not get there
                         pending = self.grid.pending()
                         for iy, ix in probe.targets:

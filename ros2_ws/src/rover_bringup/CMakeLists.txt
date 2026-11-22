@@ -32,6 +32,8 @@ if(BUILD_TESTING)
   # Headless SurveyArea coverage + evidence state (MVP R13 slice 1, EXP_SURVEY_001).
   add_launch_test(test/test_sim_survey.py TIMEOUT 7800)
   add_launch_test(test/test_sim_survey_faults.py TIMEOUT 3600)
+  # R14 suspected-hazard keep-out and replanning (EXP_HAZARD_001).
+  add_launch_test(test/test_sim_hazard.py TIMEOUT 3600)
 endif()
 
 ament_package()

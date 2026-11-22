@@ -1,0 +1,14 @@
+# SIMULATION-ONLY suspected-hazard keep-out policy (MVP R14, ADR "R14 dilim 1").
+# Every value is a placeholder. A zone is a suspected-hazard area built from an
+# anomaly (a suspected indication, never a confirmed mine); Nav2 treats it as
+# keep-out. Zones only grow: a suspected zone is never shrunk or removed by the
+# rover (only an authority process may reclassify it, HazardZone.msg).
+policy_version: hazard-policy-v0.1
+zone:
+  margin_m: 0.30          # added to the anomaly's 2-sigma uncertainty radius
+  vertices: 16            # polygon approximation of the circular zone
+mask:
+  # Keep-out mask raster for Nav2's KeepoutFilter (same resolution as the
+  # traversability map); covers the zones only, plus a border.
+  resolution_m: 0.20
+  border_m: 1.0

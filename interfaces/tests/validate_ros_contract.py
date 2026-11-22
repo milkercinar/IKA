@@ -135,6 +135,7 @@ def main() -> None:
                 "/sim": "simulation_only_test_and_gazebo_adapter_channels",
                 "/glim_ros": "glim_internals_including_remapped_tf_consumed_only_by_lio_map_bridge",
                 "/lidar_self_filter": "own_body_removed_lidar_cloud_consumed_only_by_pointcloud_to_laserscan",
+                "/rover_hazard": "keepout_mask_and_costmap_filter_info_derived_from_hazard_zones_consumed_only_by_nav2_keepout_filter",
             },
         },
         "namespace/isolation policy drift",

@@ -19,6 +19,8 @@ def generate_launch_description():
         [
             DeclareLaunchArgument("use_sim_time", default_value="false"),
             DeclareLaunchArgument("policy_file", default_value=os.path.join(share, "config", "survey_simulation.yaml")),
+            # R14: publish the deterministic anomaly baseline until the AI node (B4) exists.
+            DeclareLaunchArgument("anomaly_baseline", default_value="false"),
             Node(
                 package="rover_survey",
                 executable="survey_manager",
@@ -28,6 +30,7 @@ def generate_launch_description():
                     "use_sim_time": ParameterValue(LaunchConfiguration("use_sim_time"), value_type=bool),
                     "policy_file": LaunchConfiguration("policy_file"),
                     "dimensions_file": dims,
+                    "anomaly_baseline": ParameterValue(LaunchConfiguration("anomaly_baseline"), value_type=bool),
                 }],
             ),
         ]

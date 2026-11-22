@@ -455,3 +455,33 @@ def test_no_safe_or_cleared_inference_in_outputs():
     offending = [s for s in strings if FORBIDDEN.search(s) and "not a safety certification" not in s]
     assert offending == [], offending
     assert coverage.CODE_ALL_REACHABLE == "ALL_REACHABLE_CELLS_VISITED"
+
+
+def zone_at(x, y, r):
+    return lambda xs, ys: (np.asarray(xs) - x) ** 2 + (np.asarray(ys) - y) ** 2 <= r * r
+
+
+def test_keepout_cells_are_unreachable_not_unknown():
+    grid = EvidenceGrid([(0, 0), (4, 0), (4, 3), (0, 3)], POLICY)
+    grid.set_keepout_from(zone_at(2.0, 1.5, 0.5))
+    a = grid.areas()
+    assert a["keepout"] == pytest.approx(math.pi * 0.25, rel=0.15)
+    assert a["unknown"] == pytest.approx(a["requested"] - a["keepout"], abs=1e-6)
+    assert a["reachable"] + a["unreachable"] == pytest.approx(a["requested"], abs=1e-6)
+    # Keep-out ground is never scanned by the rover, and completion reports it as unreachable.
+    grid.state[grid.inside & ~grid.keepout] = SCANNED_NO_INDICATION
+    phase, _ = coverage.completion(grid.areas(), 0.02)
+    assert phase == "completed" and grid.areas()["keepout"] > 0
+
+
+def test_body_counts_in_keepout_only_after_the_reaction_time():
+    grid = EvidenceGrid([(0, 0), (4, 0), (4, 3), (0, 3)], POLICY)
+    grid.mark_zone_time(zone_at(2.5, 1.5, 0.5), now=100.0)
+    pose = (1.9, 1.5, 0.0)  # front module (x 0.85) over the zone, as when the detector found it
+    assert grid.body_in_keepout(pose, BODY, now=110.0, reaction_s=20.0) == 0
+    assert grid.areas()["body_keepout"] == 0.0
+    assert grid.body_in_keepout(pose, BODY, now=121.0, reaction_s=20.0) > 0
+    assert grid.areas()["body_keepout"] > 0.0
+    # A zone published later keeps its own (later) time.
+    grid.mark_zone_time(zone_at(0.8, 0.8, 0.4), now=200.0)
+    assert grid.body_in_keepout((0.8, 0.8, 0.0), BODY, now=210.0, reaction_s=20.0) == 0

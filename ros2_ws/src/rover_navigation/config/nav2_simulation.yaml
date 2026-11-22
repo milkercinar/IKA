@@ -183,6 +183,13 @@ local_costmap:
       # only lethal cells (obstacle/too steep) matter locally; roughness costs
       # stay a global-planning preference and do not throttle the controller.
       plugins: [traversability_layer, obstacle_layer, inflation_layer]
+      # R14 (ADR R14 dilim 1): suspected-hazard keep-out zones from rover_hazard;
+      # the mask is lethal inside each zone, so plans and the controller stay out.
+      filters: [keepout_filter]
+      keepout_filter:
+        plugin: nav2_costmap_2d::KeepoutFilter
+        enabled: true
+        filter_info_topic: /rover_hazard/costmap_filter_info
       traversability_layer:
         plugin: nav2_costmap_2d::StaticLayer
         map_topic: /mapping/traversability
@@ -229,6 +236,13 @@ global_costmap:
       # map gate cut the turn: the rover locked (EXP_SURVEY_003 attempt 13).
       footprint_padding: 0.1
       plugins: [traversability_layer, obstacle_layer, inflation_layer]
+      # R14 (ADR R14 dilim 1): suspected-hazard keep-out zones from rover_hazard;
+      # the mask is lethal inside each zone, so plans and the controller stay out.
+      filters: [keepout_filter]
+      keepout_filter:
+        plugin: nav2_costmap_2d::KeepoutFilter
+        enabled: true
+        filter_info_topic: /rover_hazard/costmap_filter_info
       # /mapping/traversability: 0-100 cost, 100 = obstacle/too steep, -1 =
       # unobserved. Kept non-trinary so rough ground costs more than flat.
       traversability_layer:

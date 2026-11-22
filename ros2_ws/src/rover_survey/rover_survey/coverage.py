@@ -537,6 +537,11 @@ class EvidenceGrid:
         self.obstacle = np.zeros(shape, dtype=bool)
         self.inaccessible = np.zeros(shape, dtype=bool)
         self.route_unreachable = np.zeros(shape, dtype=bool)
+        self.keepout = np.zeros(shape, dtype=bool)  # inside a suspected-hazard keep-out zone (R14)
+        # R14 acceptance: when each cell (whole padded grid) first became keep-out, and
+        # the cells the body covered after the reaction time had passed for them.
+        self.zone_since = np.full(shape, np.inf)
+        self.body_keepout = np.zeros(shape, dtype=bool)
         self.motion_scanned = np.zeros(shape, dtype=bool)
         self.motion_hazard = np.zeros(shape, dtype=bool)
         # R13 acceptance 3: polygon cells the body entered before they held valid
@@ -546,7 +551,23 @@ class EvidenceGrid:
 
     @property
     def unreachable(self) -> np.ndarray:
-        return self.obstacle | self.inaccessible | self.route_unreachable
+        return self.obstacle | self.inaccessible | self.route_unreachable | self.keepout
+
+    def set_keepout_from(self, zone_mask_fn) -> None:
+        """zone_mask_fn(cx, cy) -> bool array: inside a suspected-hazard keep-out zone."""
+        self.keepout |= self.inside & np.asarray(zone_mask_fn(self.cx, self.cy), dtype=bool) & self.pending()
+
+    def mark_zone_time(self, zone_mask_fn, now: float) -> None:
+        """Record now for cells that entered a keep-out zone since the last call."""
+        new = np.asarray(zone_mask_fn(self.cx, self.cy), dtype=bool) & np.isinf(self.zone_since)
+        self.zone_since[new] = now
+
+    def body_in_keepout(self, pose, body: Body, now: float, reaction_s: float) -> int:
+        """Cells under the body at pose that had been keep-out for at least reaction_s
+        (the time to stop, replan and back out); returns how many were new."""
+        bad = self.cells_under(pose, body) & (self.zone_since <= now - reaction_s) & ~self.body_keepout
+        self.body_keepout |= bad
+        return int(bad.sum())
 
     def _disc_all(self, x: float, y: float, radius: float) -> np.ndarray:
         return (self.cx - x) ** 2 + (self.cy - y) ** 2 <= radius ** 2
@@ -636,10 +657,11 @@ class EvidenceGrid:
         cell = self.res * self.res
         inside = self.inside
         pending = inside & self.pending()
-        obstacle = pending & self.obstacle
-        inaccessible = pending & self.inaccessible & ~self.obstacle
-        route = pending & self.route_unreachable & ~self.obstacle & ~self.inaccessible
-        unreachable = obstacle | inaccessible | route
+        keepout = pending & self.keepout
+        obstacle = pending & self.obstacle & ~keepout
+        inaccessible = pending & self.inaccessible & ~self.obstacle & ~keepout
+        route = pending & self.route_unreachable & ~self.obstacle & ~self.inaccessible & ~keepout
+        unreachable = keepout | obstacle | inaccessible | route
         reachable = inside & ~unreachable
         count = lambda mask: float(np.count_nonzero(mask)) * cell  # noqa: E731
         return {
@@ -652,8 +674,10 @@ class EvidenceGrid:
             "obstacle": count(obstacle),
             "inaccessible": count(inaccessible),
             "route_unreachable": count(route),
+            "keepout": count(keepout),
             "suspected": count(inside & (self.state == SUSPECTED_HAZARD)),
             "body_unscanned": count(inside & self.body_unscanned),
+            "body_keepout": count(self.body_keepout),
         }
 
     def cells_under(self, pose, body: Body, x_max: float | None = None) -> np.ndarray:

@@ -174,6 +174,14 @@ def generate_launch_description():
                 PythonLaunchDescriptionSource(
                     os.path.join(get_package_share_directory("rover_survey"), "launch", "survey.launch.py")
                 ),
+                launch_arguments={"use_sim_time": "true", "anomaly_baseline": "true"}.items(),
+                condition=IfCondition(LaunchConfiguration("navigation")),
+            ),
+            # R14: suspected-hazard zones -> Nav2 keep-out mask.
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(get_package_share_directory("rover_hazard"), "launch", "hazard.launch.py")
+                ),
                 launch_arguments={"use_sim_time": "true"}.items(),
                 condition=IfCondition(LaunchConfiguration("navigation")),
             ),

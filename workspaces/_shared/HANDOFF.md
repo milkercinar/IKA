@@ -1,5 +1,15 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-22 — R14 keep-out zinciri: geçici anomali üreticisi B4 ile değişecek -> Baran (AI), bilgi: Zeynep
+
+- Durum: OPEN
+- Koordinatör: Oğuzhan Elmas (ADR "R14 Dilim 1", deney `EXP_HAZARD_001`)
+- Teslim edilen (simülasyon): `/perception/ground_anomalies` → yeni `rover_hazard` paketi (`hazard_zone_manager`) → `/mapping/hazard_zones` (yalnız `SUSPECTED_HAZARD`, yalnız büyür) + Nav2 KeepoutFilter girdisi (özel `/rover_hazard/*` ad alanı; tüketmeyin) → tarama hedefi iptal, taranmış izde geri çekilme, bölgenin etrafından yeniden planlama, operatör onayı yok. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi.
+- Baran: `/perception/ground_anomalies` şu an Rover Core'un **açıkça etiketli geçici üreticisinden** geliyor (`rover_survey.anomaly`, `evidence_source: rover_core_deterministic_baseline_until_ai_b4`, survey parametresi `anomaly_baseline`). Algoritma senin EXP_GROUND_001 / PR #19 çevrimdışı temel çizginin kopyası: ε 0.45 m, N_min 4, sinyal² ağırlıklı merkez, U = max(2σ, 0.2 m). B4 düğümün sözleşme mesajını (`GroundAnomaly`: map frame, `anomaly_id` kararlı, `observation_count` ≥ 1, `position_uncertainty_m`, `confidence` < 1) yayınladığında `sim.launch.py`'de `anomaly_baseline:=false` yapılır; `rover_hazard` üreticiden bağımsızdır. Kabul için `rover_bringup/test/test_sim_hazard.py` (EXP_HAZARD_001) B4 düğümüyle de geçmeli.
+- Baran — tutarsızlık: PR #19 dokümanlarında dedektör montajı x = +0.48 m; repo simülasyonu `config/simulation/sandbox_dimensions.yaml` `ground_detector_link` x 0.75 m (ön modül yer tutucusu, fiziksel ölçüm değil). B4 konumlandırması değeri bu dosyadan / TF'ten okumalı, kopyalamamalı; fiziksel değer CAD/tezgâhta kesinleşecek.
+- Zeynep (bilgi): `mission/survey_status.detail` artık `hazard keep-out X m2, suspected clusters N` ve `hazard replans: ...` içerir; `completed` iken keep-out alanı `unreachable_area_m2` içindedir. Bölge sırasında faz kısa süre `replanning` olur (Gateway zaten `running` eşler). UI keep-out'u "şüpheli tehlike bölgesi" diye göstermeli; "mayın", "güvenli", "temiz" dili kullanılmaz.
+- Kabul: Baran B4 düğümünün bu sözleşmeyle yayınlayacağını ve montaj değerini TF/dosyadan okuyacağını onaylar; Zeynep `detail` alanlarını gördüğünü bildirir.
+
 ## 2026-11-11 — Gateway komut dilimi + ön engel kapısı -> Zeynep (Ground Station)
 
 - Durum: OPEN
