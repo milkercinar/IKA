@@ -22,5 +22,9 @@ setup(
     description="SurveyArea orchestrator: bounded coverage lanes, detector evidence grid and survey status.",
     license="TBD",
     tests_require=["pytest"],
-    entry_points={"console_scripts": ["survey_manager = rover_survey.survey_node:main"]},
+    entry_points={"console_scripts": [
+        "survey_manager = rover_survey.survey_node:main",
+        "mission_map_recorder = rover_survey.mission_map_node:recorder_main",
+        "mission_map_player = rover_survey.mission_map_node:player_main",
+    ]},
 )

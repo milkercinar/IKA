@@ -1,5 +1,23 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-22 — R13 Görev Başına Harita Arşivi (kaydet / geri yükle, simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "ne yapman gerekiyorsa sırasıyla yap ... bitirene kadar çalış"; R13 kapsamı, R6'dan taşınan madde). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; geri yükleme özel ad alanında (`/rover_map_archive`, R7 `/lidar_self_filter` emsali).
+
+Context:
+- R13 kapsamı: haritayı (`/mapping/points` + 2D/2.5D ızgaralar) görev başına sürüm/zaman/frame bilgisiyle kaydetme ve geri yükleme (ADR "R6 Harita Denetimi" bunu R13'e taşıdı). Tarama kanıtı ve tehlike bölgeleri görev bitince kayboluyordu.
+- GLIM kendi dökümünü yazıyor ama görev, politika ve kanıt bağlamı yok; yeni oturumun `map` frame'i öncekiyle hizalı değil (başlangıç pozuna bağlı).
+
+Decision:
+- `rover_survey.map_archive` (ROS'suz): biçim `ika-mission-map-v1`; dizin `<map_archive_dir>/<görev>/<UTC zamanı>/`; katmanlar `map`, `traversability`, `survey_state` (sıkıştırılmış npz, int8), `points` (float32 xyz), `hazard_zones` (yaml); `manifest.yaml`: görev, sonuç (faz, tamamlanma kodu, ayrıntı), kayıt zamanı, frame `map` ve "arşivlenen oturumun frame'i" notu, anlam ("kayıt politikası altında haritalanan ve gözlenen; temizlik belgesi değil"), katman başına konu, tip, frame, zaman damgası, çözünürlük/köken, `survey_state` için `policy_version`, SHA-256; eksik katmanlar listelenir, uydurulmaz. Yükleme her sağlamayı ve şekli doğrular, bozuk/eksik arşivi reddeder.
+- `mission_map_recorder` (`survey.launch.py`, varsayılan `~/.ros/ika_mission_maps`, depo dışı): `/mission/survey_status` bitiş fazında (`completed`, `partial`, `failed`, `cancelled`) son ızgaraların gelmesi için 2 s bekler, görev başına bir kez kaydeder.
+- `mission_map_player`: arşivi doğrulayıp `/rover_map_archive/{map,traversability,survey_state,hazard_zones,points}`'e latched yayınlar (inceleme, RViz). Canlı `/mapping` konularına hiç yayınlamaz; yeni oturumu arşive göre yeniden konumlama yapılmaz (ayrı iş, frame sürekliliği ADR'si gerekir).
+
+Consequences:
+- Testler: `test_map_archive.py` (gidiş-dönüş, eksik katman kaydı, bozulmuş/eksik dosya ve biçim reddi, aynı saniyede üzerine yazmama), `test_mission_map_node.py` (ROS grafiğinde bitmemiş görev kaydedilmez, bitende bir kez kaydedilir, oynatıcı özel ad alanında aynı veriyi verir); Gazebo: `test_sim_hazard.py` arşivin oluştuğunu, katmanların tam olduğunu ve kanıt ızgarasının son yayınla aynı olduğunu denetler.
+- Disk: görev başına birkaç MB'a kadar (nokta sayısına bağlı); temizlik operatöre aittir.
+- Açık: arşivlenen haritaya yeniden konumlanma, Ground Station'a arşiv aktarımı (R10/T5).
+
 ## 2026-11-22 — R13/R14: Taranmamış Zeminde Geçiş Maliyeti ve Şerit Ucu Geri Dönüşü (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "ne yapman gerekiyorsa sırasıyla yap ... bitirene kadar çalış"; R13 kabul 3, EXP_HAZARD_001 deneme 2). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` kanıt kuralları değişmez; yeni Nav2 girdileri özel ad alanında (`/rover_survey`, R14 `/rover_hazard` emsali).

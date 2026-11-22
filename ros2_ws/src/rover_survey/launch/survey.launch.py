@@ -21,6 +21,9 @@ def generate_launch_description():
             DeclareLaunchArgument("policy_file", default_value=os.path.join(share, "config", "survey_simulation.yaml")),
             # R14: publish the deterministic anomaly baseline until the AI node (B4) exists.
             DeclareLaunchArgument("anomaly_baseline", default_value="false"),
+            # Per-mission map archive (R13): outside the repository by default.
+            DeclareLaunchArgument("map_archive_dir",
+                                  default_value=os.path.join(os.path.expanduser("~"), ".ros", "ika_mission_maps")),
             Node(
                 package="rover_survey",
                 executable="survey_manager",
@@ -31,6 +34,16 @@ def generate_launch_description():
                     "policy_file": LaunchConfiguration("policy_file"),
                     "dimensions_file": dims,
                     "anomaly_baseline": ParameterValue(LaunchConfiguration("anomaly_baseline"), value_type=bool),
+                }],
+            ),
+            Node(
+                package="rover_survey",
+                executable="mission_map_recorder",
+                name="mission_map_recorder",
+                output="screen",
+                parameters=[{
+                    "use_sim_time": ParameterValue(LaunchConfiguration("use_sim_time"), value_type=bool),
+                    "archive_dir": LaunchConfiguration("map_archive_dir"),
                 }],
             ),
         ]
