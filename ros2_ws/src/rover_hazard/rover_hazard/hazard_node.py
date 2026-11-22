@@ -95,9 +95,9 @@ class HazardZoneManager(Node):
         grid.header.frame_id, grid.header.stamp = "map", stamp
         grid.info.resolution = float(self.policy.mask_resolution_m)
         if mask is None:
-            # A tiny free mask: KeepoutFilter needs one to start; nothing is kept out yet.
+            # A one-cell mask: KeepoutFilter needs one to start; -1 changes nothing.
             grid.info.width = grid.info.height = 1
-            grid.data = [0]
+            grid.data = [-1]
         else:
             x0, y0, w, h, data = mask
             grid.info.width, grid.info.height = w, h

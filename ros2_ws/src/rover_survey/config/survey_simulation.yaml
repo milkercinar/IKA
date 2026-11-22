@@ -82,6 +82,16 @@ keepout:
   # cut a hole pass short (bounded).
   reaction_s: 20.0
   extra_hole_rounds: 2
+transit:
+  # R13 acceptance 3 (EXP_HAZARD_001 run 1: 0.44 m2 of body on unscanned ground in
+  # one transit): moves to a lane start or a probe approach are planned on a global
+  # costmap where polygon ground still waiting for valid evidence costs more
+  # (KeepoutFilter mask value, OccupancyGrid scale; < 100 so it stays passable).
+  # 60 -> cost ~152: NavFn prefers scanned or outside ground up to ~3.4x longer.
+  # Off while a lane is driven. settle_s: simulation time for a changed mask to
+  # reach the global costmap (update 2 Hz) before the goal is sent.
+  unscanned_cost: 60
+  settle_s: 1.0
 detector_watch:
   # Mine-aware motion rule (EXP_SURVEY_004): when the last fail_streak readings are
   # all invalid samples (health, quality, pose, height...), the current Nav2 goal is

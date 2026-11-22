@@ -219,6 +219,24 @@ def plan_lanes(poly, policy: Policy, start_xy,
     return out
 
 
+def choose_lane(plain, extended, segments_fn):
+    """Pieces for one lane: extended ends where they are free, plain ends otherwise.
+
+    plain and extended are the same lane from plan_lanes without and with
+    turn_clearance_m. An extended end that runs into an obstacle beyond the
+    boundary would make lane_segments trim or reverse the whole lane (a lane
+    next to a box was driven backwards from 2.5 m outside the polygon,
+    EXP_HAZARD_001 run 1), so each end falls back to its plain end on its own;
+    if no variant is a single whole piece, the plain lane is split as before
+    slice 2d. Returns (lane, pieces).
+    """
+    for lane in (extended, (extended[0], plain[1]), (plain[0], extended[1])):
+        pieces = segments_fn(lane)
+        if len(pieces) == 1 and pieces[0] == Piece(lane[0], lane[1], 0.0):
+            return lane, pieces
+    return plain, segments_fn(plain)
+
+
 def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
     """Inclusive index ranges of consecutive True values."""
     runs, start = [], None
@@ -644,6 +662,17 @@ class EvidenceGrid:
         is revisited like unknown ground and counts against completion.
         """
         return (self.state == UNKNOWN) | (self.state == DEGRADED_SCAN)
+
+    def transit_cost_mask(self, value: int) -> np.ndarray:
+        """Nav2 KeepoutFilter mask (OccupancyGrid values, row-major like the grid).
+
+        value on polygon cells still waiting for valid evidence and reachable,
+        -1 (no information: the costmap cell is left as it is) everywhere else.
+        A transit then prefers scanned ground and ground outside the polygon over
+        ground the detector has not verified yet (R13 acceptance 3); value < 100
+        keeps that ground passable (lanes and probes must still reach it)."""
+        cells = self.inside & self.pending() & ~self.unreachable
+        return np.where(cells, int(value), -1).astype(np.int8)
 
     def turn_over_scanned(self, x: float, y: float, radius: float, scanned_by=None) -> bool:
         """An in-place turn at (x, y) sweeps no polygon cell that still lacks valid evidence

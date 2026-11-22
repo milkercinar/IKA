@@ -86,7 +86,11 @@ class ZoneBook:
 
 
 def keepout_mask(zones, policy: ZonePolicy):
-    """(origin_x, origin_y, width, height, data) raster with 100 inside zones, 0 elsewhere."""
+    """(origin_x, origin_y, width, height, data) raster with 100 inside zones, -1 elsewhere.
+
+    -1 (no information) leaves the costmap cell as it is; 0 would overwrite an
+    unobserved cell with free space in Humble's KeepoutFilter (measured on
+    nav2_costmap_2d 1.1.20), so ground near a zone must not be marked 0."""
     zones = list(zones)
     if not zones:
         return None
@@ -104,5 +108,5 @@ def keepout_mask(zones, policy: ZonePolicy):
     for z in zones:
         # Any cell touching the circle (centre within radius + half a cell diagonal) is masked.
         inside |= (gx - z.x) ** 2 + (gy - z.y) ** 2 <= (z.radius_m + r * math.sqrt(0.5)) ** 2
-    data = np.where(inside, 100, 0).astype(np.int8)
+    data = np.where(inside, 100, -1).astype(np.int8)
     return x0, y0, width, height, data

@@ -89,6 +89,26 @@ def test_lane_end_turns_stay_outside_the_polygon():
     assert len(plain) == len(coverage.plan_lanes(FIELD, POLICY, (0.0, 0.0), turn_clearance_m=radius))
 
 
+def test_an_extended_lane_end_at_an_obstacle_falls_back_to_its_plain_end_only():
+    """EXP_HAZARD_001 run 1: a box just beyond the boundary reversed a whole extended lane."""
+    radius = BODY.turn_radius_m + 0.1
+    plain = coverage.plan_lanes(SQUARE, POLICY, (0.0, 0.0))
+    extended = coverage.plan_lanes(SQUARE, POLICY, (0.0, 0.0), turn_clearance_m=radius)
+    # Beyond the x = 4 edge: inside the turn check of every extended east end (4.97 + 1.32 m),
+    # outside that of the plain ends (westbound start 4.75).
+    lethal = boxes_lethal((6.15, 7.0, -1.0, 4.0))
+    segments = lambda lane: coverage.lane_segments(lane, POLICY, BODY, lethal)  # noqa: E731
+    for p, e in zip(plain, extended):
+        lane, pieces = coverage.choose_lane(p, e, segments)
+        assert len(pieces) == 1 and pieces[0].probe_m == 0.0
+        east, west = (1, 0) if lane[1][0] > lane[0][0] else (0, 1)
+        assert lane[east] == p[east] and lane[west] == e[west]  # only the blocked end is plain
+        assert abs(lane[0][2] - p[0][2]) < 1e-9  # driving direction kept
+    free = boxes_lethal()
+    p, e = plain[0], extended[0]
+    assert coverage.choose_lane(p, e, lambda lane: coverage.lane_segments(lane, POLICY, BODY, free))[0] == e
+
+
 def test_lanes_start_near_the_rover():
     far_corner = coverage.plan_lanes(SQUARE, POLICY, start_xy=(5.0, 4.0))
     assert far_corner[0][0][1] > 2.0  # top lane first
@@ -196,12 +216,32 @@ def test_keepout_is_a_global_planning_constraint_only():
     nav2 = yaml.safe_load((PKG.parent / "rover_navigation" / "config" / "nav2_simulation.yaml").read_text())
     glob = nav2["global_costmap"]["global_costmap"]["ros__parameters"]
     local = nav2["local_costmap"]["local_costmap"]["ros__parameters"]
-    assert glob["filters"] == ["keepout_filter"]
+    assert glob["filters"] == ["keepout_filter", "transit_filter"]
     assert glob["keepout_filter"]["plugin"] == "nav2_costmap_2d::KeepoutFilter"
     assert glob["keepout_filter"]["filter_info_topic"].startswith("/rover_hazard/")
+    assert glob["transit_filter"]["filter_info_topic"].startswith("/rover_survey/")
     assert "filters" not in local
     behaviors = nav2["behavior_server"]["ros__parameters"]
     assert behaviors["costmap_topic"].startswith("local_costmap/")
+
+
+def test_transit_cost_mask_marks_only_reachable_polygon_ground_without_valid_evidence():
+    """R13 acceptance 3 transit cost: pending reachable polygon cells get the cost, every
+    other cell is -1 (Humble KeepoutFilter leaves those costmap cells unchanged; 0 would
+    turn unobserved cells into free space)."""
+    raw = yaml.safe_load((PKG / "config" / "survey_simulation.yaml").read_text())
+    value = raw["transit"]["unscanned_cost"]
+    assert 0 < value < 100  # passable, never lethal
+    grid = EvidenceGrid(SQUARE, POLICY)
+    grid.add_sample(0.5, 1.5, valid=True, indication=False)  # one scanned disc on the left
+    grid.obstacle |= grid.inside & (grid.cx > 3.5)  # a lethal strip on the right
+    mask = grid.transit_cost_mask(value)
+    assert mask.shape == grid.state.shape and mask.dtype == np.int8
+    pending = grid.inside & grid.pending() & ~grid.unreachable
+    assert np.all(mask[pending] == value)
+    assert np.all(mask[~pending] == -1)
+    assert np.any(grid.inside & ~grid.pending())  # the scanned disc is not costed
+    assert set(np.unique(mask)) == {-1, value}
 
 
 def test_unobstructed_lane_is_unchanged():

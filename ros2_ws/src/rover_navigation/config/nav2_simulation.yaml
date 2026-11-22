@@ -235,11 +235,19 @@ global_costmap:
       plugins: [traversability_layer, obstacle_layer, inflation_layer]
       # R14 (ADR R14 dilim 1): suspected-hazard keep-out zones from rover_hazard;
       # the mask is lethal inside each zone, so global plans go around it.
-      filters: [keepout_filter]
+      filters: [keepout_filter, transit_filter]
       keepout_filter:
         plugin: nav2_costmap_2d::KeepoutFilter
         enabled: true
         filter_info_topic: /rover_hazard/costmap_filter_info
+      # R13 acceptance 3: rover_survey raises the cost of polygon ground without
+      # valid evidence yet while it moves to a lane start or probe approach, so
+      # transits stay on scanned ground; never lethal, cleared while a lane is driven
+      # and after the survey. -1 mask cells leave the costmap as it is.
+      transit_filter:
+        plugin: nav2_costmap_2d::KeepoutFilter
+        enabled: true
+        filter_info_topic: /rover_survey/costmap_filter_info
       # /mapping/traversability: 0-100 cost, 100 = obstacle/too steep, -1 =
       # unobserved. Kept non-trinary so rough ground costs more than flat.
       traversability_layer:

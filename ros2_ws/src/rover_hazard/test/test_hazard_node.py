@@ -65,7 +65,7 @@ def test_start_state_is_latched_and_empty(graph):
     got, _, spin_until = graph
     assert spin_until(lambda: got["zones"] and got["mask"] and got["info"])
     assert got["zones"][-1].zones == []
-    assert set(got["mask"][-1].data) == {0}
+    assert set(got["mask"][-1].data) == {-1}
     info = got["info"][-1]
     assert info.type == 0 and info.filter_mask_topic == MASK_TOPIC and (info.base, info.multiplier) == (0.0, 1.0)
 

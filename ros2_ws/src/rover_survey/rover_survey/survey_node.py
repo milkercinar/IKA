@@ -45,6 +45,7 @@ from ament_index_python.packages import get_package_share_directory
 from builtin_interfaces.msg import Duration
 from geometry_msgs.msg import PoseStamped
 from nav2_msgs.action import BackUp, FollowPath, NavigateToPose, Spin
+from nav2_msgs.msg import CostmapFilterInfo
 from nav_msgs.msg import OccupancyGrid, Odometry, Path
 import numpy as np
 import rclpy
@@ -73,6 +74,10 @@ MAP_LATCHED = QoSProfile(depth=1, history=HistoryPolicy.KEEP_LAST, reliability=R
                          durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
 
+TRANSIT_MASK_TOPIC = "/rover_survey/transit_cost_mask"
+TRANSIT_INFO_TOPIC = "/rover_survey/costmap_filter_info"
+
+
 def rounded(legs) -> list:
     """Route legs compared at centimetre level (a tiny map update is not a new route)."""
     return np.round(np.array(legs, dtype=float), 2).tolist()
@@ -95,6 +100,11 @@ class SurveyNode(Node):
         self.hole_rounds = int(holes["max_rounds"])
         self.keepout_reaction_s = float(raw["keepout"]["reaction_s"])
         self.extra_hole_rounds = int(raw["keepout"]["extra_hole_rounds"])
+        transit = raw["transit"]
+        self.transit_cost = int(transit["unscanned_cost"])
+        self.transit_settle_s = float(transit["settle_s"])
+        if not 0 <= self.transit_cost < 100:
+            raise RuntimeError("transit.unscanned_cost must stay in [0, 100): unscanned ground stays passable")
         self.probe_speed = float(holes["probe_speed_mps"])
         self.skip_budget_share = float(holes["skip_budget_of_unknown_limit"])
         if self.probe_speed >= self.policy.max_speed_mps:
@@ -162,6 +172,11 @@ class SurveyNode(Node):
         self.grid_pub = self.create_publisher(SurveyGrid, "/mapping/survey_state", MAP_LATCHED)
         self.status_pub = self.create_publisher(SurveyStatus, "/mission/survey_status", STATE_RELIABLE)
         self.route_pub = self.create_publisher(Path, "/navigation/survey_route", STATE_RELIABLE)
+        # Private Nav2 KeepoutFilter input (global costmap only): transits avoid
+        # unverified polygon ground (ADR R13 transit cost; topic_contract /rover_survey).
+        self.transit_mask_pub = self.create_publisher(OccupancyGrid, TRANSIT_MASK_TOPIC, MAP_LATCHED)
+        self.transit_info_pub = self.create_publisher(CostmapFilterInfo, TRANSIT_INFO_TOPIC, MAP_LATCHED)
+        self.transit_mask_sent: bytes | None = None
         self.navigate = ActionClient(self, NavigateToPose, "navigate_to_pose", callback_group=self.group)
         self.backup = ActionClient(self, BackUp, "backup", callback_group=self.group)
         self.spin = ActionClient(self, Spin, "spin", callback_group=self.group)
@@ -175,6 +190,12 @@ class SurveyNode(Node):
             goal_callback=self.on_goal, cancel_callback=lambda _h: CancelResponse.ACCEPT,
         )
         self.create_timer(1.0, self.publish_state, callback_group=self.group)
+        info = CostmapFilterInfo()
+        info.header.frame_id = "map"
+        info.header.stamp = self.get_clock().now().to_msg()
+        info.type, info.filter_mask_topic, info.base, info.multiplier = 0, TRANSIT_MASK_TOPIC, 0.0, 1.0
+        self.transit_info_pub.publish(info)
+        self.set_transit_cost(False)
         # Readings wait until TF has caught up with their stamp (the EKF odom TF
         # is published a little after the reading), then use the pose at that stamp.
         self.pending: deque = deque(maxlen=200)
@@ -496,6 +517,41 @@ class SurveyNode(Node):
     def sim_now(self) -> float:
         return self.get_clock().now().nanoseconds * 1e-9
 
+    def set_transit_cost(self, on: bool) -> None:
+        """Publish the transit cost mask (unverified polygon ground costs more) or clear it.
+
+        On for moves to a lane start or a probe approach, off while a lane is driven:
+        Nav2 plans each lane piece too, and a cost on the lane's own unscanned band
+        would bend the lane towards the scanned band beside it. A changed mask is given
+        settle_s (simulation time) to reach the global costmap before the next goal."""
+        with self.lock:
+            grid = self.grid
+            data = grid.transit_cost_mask(self.transit_cost) if (on and grid is not None and self.transit_cost) else None
+            if data is None:
+                width, height, x0, y0, res = 1, 1, 0.0, 0.0, self.policy.cell_m
+                data = np.full((1, 1), -1, dtype=np.int8)
+            else:
+                width, height, x0, y0, res = grid.width, grid.height, grid.x0, grid.y0, grid.res
+        packed = data.tobytes() + np.array([x0, y0, width, height], dtype=float).tobytes()
+        if packed == self.transit_mask_sent:
+            return
+        msg = OccupancyGrid()
+        msg.header.frame_id = "map"
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.info.resolution = float(res)
+        msg.info.width, msg.info.height = int(width), int(height)
+        msg.info.origin.position.x, msg.info.origin.position.y = float(x0), float(y0)
+        msg.info.origin.orientation.w = 1.0
+        msg.data = [int(v) for v in data.reshape(-1)]
+        self.transit_mask_pub.publish(msg)
+        first = self.transit_mask_sent is None
+        self.transit_mask_sent = packed
+        if not first:
+            until = self.sim_now() + self.transit_settle_s
+            deadline = time.monotonic() + 10.0 * self.transit_settle_s + 5.0
+            while self.sim_now() < until and time.monotonic() < deadline:
+                time.sleep(0.05)
+
     def drive_to(self, handle, pose) -> str:
         """NavigateToPose and wait; re-sent after a detector hold (at most 3 times)."""
         for _ in range(3):
@@ -594,7 +650,10 @@ class SurveyNode(Node):
         return "succeeded" if result.result().status == 4 else "failed"
 
     def segments_for(self, lane):
-        return coverage.lane_segments(lane, self.policy, self.body, self.lethal)
+        """Pieces of a (plain, extended) lane pair with the current map."""
+        plain, extended = lane
+        return coverage.choose_lane(
+            plain, extended, lambda one: coverage.lane_segments(one, self.policy, self.body, self.lethal))[1]
 
     def wait_action(self, handle, client, goal) -> str:
         """Send a behavior goal and wait: 'succeeded' | 'failed' | 'cancelled'."""
@@ -792,6 +851,7 @@ class SurveyNode(Node):
         return probe.approach, (x + math.cos(yaw) * total, y + math.sin(yaw) * total, yaw)
 
     def finish(self, handle, phase: str, code: str, detail: str, succeeded: bool):
+        self.set_transit_cost(False)  # navigation after the survey plans without it
         with self.lock:
             self.phase, self.completion_code, self.detail = phase, code, detail
             status = self.status_msg()
@@ -830,8 +890,11 @@ class SurveyNode(Node):
             return self.finish(handle, "failed", "NAV2_UNAVAILABLE", "Nav2 is not active", False)
         start = self.rover_xy() or (poly[0][0], poly[0][1])
         # Lane ends run past the boundary until an in-place turn there sweeps no polygon
-        # ground (R13 acceptance 3, ADR R13 dilim 2d).
-        lanes = coverage.plan_lanes(poly, self.policy, start, turn_clearance_m=self.body.turn_radius_m + 0.1)
+        # ground (R13 acceptance 3, ADR R13 dilim 2d); an end whose extension meets an
+        # obstacle keeps its plain end (coverage.choose_lane).
+        plain = coverage.plan_lanes(poly, self.policy, start)
+        lanes = list(zip(plain, coverage.plan_lanes(poly, self.policy, start,
+                                                    turn_clearance_m=self.body.turn_radius_m + 0.1)))
         if not lanes:
             self.publish_route([])
             return self.finish(handle, "failed", coverage.ERR_INVALID_POLYGON, "No lane fits the polygon", False)
@@ -875,10 +938,11 @@ class SurveyNode(Node):
                                 "where it stood; ")
             return None
 
-        def go(pose, label) -> str:
+        def go(pose, label, transit: bool = False) -> str:
             if self.lethal(np.array([pose[0]]), np.array([pose[1]]))[0]:
                 outcome = "lethal"
             else:
+                self.set_transit_cost(transit)
                 outcome = self.drive_to(handle, pose)
             goals[outcome] += 1
             self.get_logger().info(f"survey {goal.mission_id}: {label} goal "
@@ -901,7 +965,7 @@ class SurveyNode(Node):
                 goals["lane_blocked"] += 1
             label = f"lane {lane_index + 1}/{len(lanes)}"
             for piece in pieces:
-                outcome = go(piece.start, label)
+                outcome = go(piece.start, label, transit=True)
                 stopped = stop_code(outcome)
                 if stopped:
                     return stopped
@@ -968,7 +1032,7 @@ class SurveyNode(Node):
                     rounds = min(max(rounds, round_index + 2), self.hole_rounds + self.extra_hole_rounds)
                     break
                 label = f"hole pass {round_index + 1} probe {k + 1}/{len(probes)}"
-                outcome = go(probe.approach, label)
+                outcome = go(probe.approach, label, transit=True)
                 stopped = stop_code(outcome)
                 if stopped:
                     return stopped

@@ -55,6 +55,6 @@ def test_keepout_mask_covers_every_zone_cell():
     gx, gy = np.meshgrid(cx, cy)
     inside = book.contains(gx, gy)
     assert np.all(data[inside] == 100)
-    assert np.any(data == 0)  # border stays free
-    assert set(np.unique(data)) <= {0, 100}
+    assert np.any(data == -1) and not np.any(data == 0)  # border: no information, never 'free'
+    assert set(np.unique(data)) <= {-1, 100}
     assert keepout_mask([], POLICY) is None
