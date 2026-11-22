@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-22 — R13-SURVEY-SLICE2D-042 — R13 dilim 2d: şerit ucu dönüşleri poligon dışında, erim dışı her turda yeniden
+
+- Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 2d teslim; kalan harita kaydet/geri yükle)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; onaysız gece çalışması ve "en doğru düzeltmeleri ve geliştirmeleri alacaksak öyle ilerleyelim" talimatı; 3 tekrarlı kabul sıkılığı korundu.
+- İstek ve kapsam: R13 kabul 3 (şerit ucu yerinde dönüşleri doğrulanmamış poligon zeminini süpürmesin) ve 2c regresyonunda bulunan kalıcı "erim dışı" işaret kusuru.
+- Başlangıç durumu: `develop` `5489e65` (dilim 2c); küçük kutuda erim dışı 3.4–3.5 m²; şerit ucu dönüşleri sonraki şeridin taranmamış bandında.
+- Ayrıntılı yapılanlar: Şerit uçları dönüş dairesi (`turn_radius_m` + 0.1 m) poligon dışında kalana kadar uzatılıyor; boşluk turunun her turunda `inaccessible` sıfırlanıp yeniden sınıflanıyor; birim testi; ADR "R13 Dilim 2d"; kanonik madde 3'e simülasyon yorumu. Sınır dışı dönüşün riski ortadan kaldırmadığı, taşıdığı açıkça yazıldı; sahip incelemesi açık.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_survey/{rover_survey/coverage.py,rover_survey/survey_node.py,test/test_coverage.py}`; `docs/05_autonomy/AREA_SURVEY_AND_HAZARD_ROUTING.md`; `DECISIONS.md`; `people/oguzhan_elmas/MVP_PLAN.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; `workspaces/rover_core/experiments/{EXP_SURVEY_003,EXP_SURVEY_004}.md`; bu günlük.
+- Kararlar ve contract etkisi: ADR "R13 Dilim 2d". ROS 1.4.0, MQTT 1.1.0, payload 1.0.0, `survey-policy-v0.1` değişmedi.
+- Doğrulama: EXP_SURVEY_004 3/3 PASSED (arızada 0.37 m, `completed` 12.00 / 12.00, tamamen bozukta `partial`); EXP_SURVEY_003 3/3 PASSED (12/12 `completed`, geçerli / ulaşılabilir ≥ 0.988, küçük kutu erim dışı 1.9 / 2.5 / 1.5 m², gövde geçerli kanıtsız zeminde ≤ 0.12 m², girişler yalnız Nav2 geçişlerinde); `rover_survey` 44 birim testi; doğrulayıcılar.
+- Çalıştırılmayanlar: GUI/Ground Station gözle; fiziksel; tam colcon suit (değişiklik `rover_survey` ile sınırlı).
+- Git teslimi: `feature/survey-r13-slice2d-lane-turns` → CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Yok.
+- Açık riskler ve TBD: Şerit ucu dönüşleri sınır dışında doğrulanmamış zeminde (sahip kararı); Nav2 geçişlerinde gövde girişleri; büyük kutuda süre ~1800 s.
+- Sonraki adım: R14 dilim 1 (EXP_HAZARD_001) Gazebo kabulü ve R14 koduyla regresyonlar.
+
 ## 2026-11-22 — R13-SURVEY-SLICE2C-041 — R13 dilim 2c: bozulmuş dedektör, araç tutma, taranmış zeminde dönüş
 
 - Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 2c teslim, 2d doğrulamada)

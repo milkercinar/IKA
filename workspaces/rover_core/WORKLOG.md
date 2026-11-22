@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-22 - R13 dilim 2d: şerit ucu dönüşleri poligon dışında, erim dışı her turda yeniden
+
+- İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar çalış ... en iyi hale getir", "en doğru düzeltmeleri ve geliştirmeleri alacaksak öyle ilerleyelim")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2D-042`
+- Yapılanlar: `coverage.plan_lanes(..., turn_clearance_m)` şerit uçlarını dönüş dairesi (`turn_radius_m` + 0.1) poligon dışında kalana kadar uzatır; `survey_node` bunu kullanır; boşluk turunun her turunda `inaccessible` sıfırlanıp yeniden sınıflanır (2c'de bulunan kalıcı işaret kusuru); birim testi; ADR "R13 Dilim 2d"; kanonik madde 3'e simülasyon yorumu (sahip incelemesi açık).
+- Doğrulama: EXP_SURVEY_004 3/3 PASSED (≤ 0.37 m, `completed`); EXP_SURVEY_003 3/3 PASSED (12/12 `completed`, geçerli / ulaşılabilir ≥ 0.988, gövde ≤ 0.12 m², girişler yalnız Nav2 geçişlerinde); `rover_survey` 44 birim testi; doğrulayıcılar.
+- Sonraki adım: R14 dilim 1 (EXP_HAZARD_001) Gazebo kabulü.
+
 ## 2026-11-22 - R13 dilim 2c: bozulmuş kanıt, dedektör tutma, taranmış zeminde dönüş
 
 - İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar çalış ... en iyi hale getir")
