@@ -78,6 +78,17 @@ def test_simulated_lane_drive_covers_the_polygon():
     assert grid.areas()["unknown"] == pytest.approx(0.0, abs=0.05)
 
 
+def test_lane_end_turns_stay_outside_the_polygon():
+    """R13 acceptance 3: with turn clearance, the pivot at each lane end sweeps no polygon cell."""
+    radius = BODY.turn_radius_m + 0.1
+    grid = EvidenceGrid(FIELD, POLICY)
+    for (x0, y0, _), (x1, y1, _) in coverage.plan_lanes(FIELD, POLICY, (0.0, 0.0), turn_clearance_m=radius):
+        for x, y in ((x0, y0), (x1, y1)):
+            assert not grid._disc(x, y, BODY.turn_radius_m).any(), (x, y)
+    plain = coverage.plan_lanes(FIELD, POLICY, (0.0, 0.0))
+    assert len(plain) == len(coverage.plan_lanes(FIELD, POLICY, (0.0, 0.0), turn_clearance_m=radius))
+
+
 def test_lanes_start_near_the_rover():
     far_corner = coverage.plan_lanes(SQUARE, POLICY, start_xy=(5.0, 4.0))
     assert far_corner[0][0][1] > 2.0  # top lane first
@@ -151,6 +162,7 @@ def simulate_survey(polygon, boxes, start=(0.0, 0.0), rounds=2, budget_share=0.5
     probes_run = []
     for _ in range(rounds):
         cells = int(budget_share * 0.02 * grid.areas()["reachable"] / POLICY.cell_m ** 2)
+        grid.inaccessible[:] = False  # re-judged every round, as in survey_node
         probes, inaccessible = coverage.plan_probes(grid, POLICY, BODY, lethal, start, skip_budget_cells=cells)
         grid.inaccessible |= inaccessible
         for probe in probes:

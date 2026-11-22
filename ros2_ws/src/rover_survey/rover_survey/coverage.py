@@ -164,13 +164,19 @@ def lane_direction(poly) -> float:
     return angle
 
 
-def plan_lanes(poly, policy: Policy, start_xy) -> list[tuple[tuple[float, float, float], tuple[float, float, float]]]:
+def plan_lanes(poly, policy: Policy, start_xy,
+               turn_clearance_m: float | None = None) -> list[tuple[tuple[float, float, float], tuple[float, float, float]]]:
     """Boustrophedon lanes as (start pose, end pose) of base_link, (x, y, yaw) in map.
 
     The fewest lanes whose spacing is at most swath x (1 - overlap), spread
     evenly so the first and last lie half a spacing inside the boundary: the
     swath reaches both edges. base_link targets are shifted back by the
     detector offset so the detector, not the body, reaches each lane's edge.
+
+    turn_clearance_m (R13 acceptance 3): the rover turns in place at each lane
+    end; both ends are moved outward along the lane until a disc of this radius
+    around base_link lies beyond the boundary, so those turns sweep no polygon
+    ground (the lane end runs past the edge, its detector scanning ahead).
     """
     theta = lane_direction(poly)
     c, s = math.cos(theta), math.sin(theta)
@@ -202,6 +208,9 @@ def plan_lanes(poly, policy: Policy, start_xy) -> list[tuple[tuple[float, float,
     off = policy.detector_offset_m
     for v, a, b in lanes:
         u0, u1 = (a - off, b - off) if forward else (b + off, a + off)
+        if turn_clearance_m:
+            t = turn_clearance_m
+            u0, u1 = (min(u0, a - t), max(u1, b + t)) if forward else (max(u0, b + t), min(u1, a - t))
         yaw = theta if forward else theta + math.pi
         yaw = math.atan2(math.sin(yaw), math.cos(yaw))
         to_map = lambda u: (c * u - s * v, s * u + c * v)  # noqa: E731
