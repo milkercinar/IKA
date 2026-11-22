@@ -1,6 +1,6 @@
 # Handoff - Ortak Entegrasyon
 
-## 2026-11-22 — R14 keep-out zinciri: geçici anomali üreticisi B4 ile değişecek -> Baran (AI), bilgi: Zeynep
+## 2026-11-22 — R14 keep-out zinciri: geçici anomali üreticisi B4 ile değişecek -> Baran (AI), Zeynep
 
 - Durum: OPEN
 - Koordinatör: Oğuzhan Elmas (ADR "R14 Dilim 1", deney `EXP_HAZARD_001`)
@@ -8,6 +8,9 @@
 - Baran: `/perception/ground_anomalies` şu an Rover Core'un **açıkça etiketli geçici üreticisinden** geliyor (`rover_survey.anomaly`, `evidence_source: rover_core_deterministic_baseline_until_ai_b4`, survey parametresi `anomaly_baseline`). Algoritma senin EXP_GROUND_001 / PR #19 çevrimdışı temel çizginin kopyası: ε 0.45 m, N_min 4, sinyal² ağırlıklı merkez, U = max(2σ, 0.2 m). B4 düğümün sözleşme mesajını (`GroundAnomaly`: map frame, `anomaly_id` kararlı, `observation_count` ≥ 1, `position_uncertainty_m`, `confidence` < 1) yayınladığında `sim.launch.py`'de `anomaly_baseline:=false` yapılır; `rover_hazard` üreticiden bağımsızdır. Kabul için `rover_bringup/test/test_sim_hazard.py` (EXP_HAZARD_001) B4 düğümüyle de geçmeli.
 - Baran — tutarsızlık: PR #19 dokümanlarında dedektör montajı x = +0.48 m; repo simülasyonu `config/simulation/sandbox_dimensions.yaml` `ground_detector_link` x 0.75 m (ön modül yer tutucusu, fiziksel ölçüm değil). B4 konumlandırması değeri bu dosyadan / TF'ten okumalı, kopyalamamalı; fiziksel değer CAD/tezgâhta kesinleşecek.
 - Zeynep (bilgi): `mission/survey_status.detail` artık `hazard keep-out X m2, suspected clusters N` ve `hazard replans: ...` içerir; `completed` iken keep-out alanı `unreachable_area_m2` içindedir. Bölge sırasında faz kısa süre `replanning` olur (Gateway zaten `running` eşler). UI keep-out'u "şüpheli tehlike bölgesi" diye göstermeli; "mayın", "güvenli", "temiz" dili kullanılmaz.
+- Baran — belirsizlik bulgusu (EXP_HAZARD_001 deneme 2): dedektör hedefi yalnız bir yandan sıyırdığında sinyal² ağırlıklı merkez aracın geçtiği tarafa kaydı; hata 0.30 m, bildirilen `position_uncertainty_m` 0.20 m (U = max(2σ, 0.2) örnek dağılımını ölçer, hedef konumunu değil). Bölge (U + 0.30 m pay) hedefi yine kapsadı. B4'te belirsizlik, tek taraflı geçişte dedektörün algılama yarıçapını da içermeli; kabul testleri iki taraftan geçişte hata 0.11–0.12 m gösterdi.
+- Zeynep ve Baran — gösterim notu: `/mapping/survey_state` şüpheli hücreleri dedektör ayak izi diskiyle (yarıçap = şerit genişliği / 2) işaretler; bu alan keep-out bölgesinden geniştir (bölge dışında 0.16–0.32 m²). UI iki katmanı ayrı göstermeli: şüpheli kanıt hücreleri ≠ keep-out sınırı. Rover Core tarafında bu fark R14 sonraki dilimde ele alınacak.
+- Bilgi (ADR "R13/R14 Geçiş Maliyeti"): tarama sırasında global maliyet haritasında ikinci bir özel filtre (`/rover_survey/*`) taranmamış poligon zeminini pahalı yapar; Nav2'yi kullanan başka düğümler bu ad alanını tüketmemeli.
 - Kabul: Baran B4 düğümünün bu sözleşmeyle yayınlayacağını ve montaj değerini TF/dosyadan okuyacağını onaylar; Zeynep `detail` alanlarını gördüğünü bildirir.
 
 ## 2026-11-11 — Gateway komut dilimi + ön engel kapısı -> Zeynep (Ground Station)

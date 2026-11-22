@@ -55,7 +55,20 @@ Gazebo
 - Kalan 2: kapanışta `bt_navigator` -6 (SIGINT sonrası "feedback publisher is invalid", Humble rcl_action yarışı; `behavior_server` için zaten aynı imzayla tolere ediliyordu). Aynı dar istisna `bt_navigator`'a genişletildi.
 - Açık tasarım notu: ızgara şüpheli hücreleri dedektör ayak izi diskiyle (0.5 m) işaretler ve bölgeden geniştir; araç bölge dışındaki şüpheli hücrelere girebilir. Kanıt gösterimi ile keep-out sınırı arasındaki bu fark R14 sonraki dilimde ele alınmalı (Zeynep: harita gösterimi; Baran: B4 bölge yarıçapı).
 
-### Deneme 4 — koşuluyor
+### Deneme 4 — **PASSED (3/3)**, kabul kanıtı
+
+`feature/hazard-r14-keepout` `5284189` (geçiş maliyeti, şerit ucu geri dönüşü, -1 maske, düzeltilmiş ölçüm); her tekrar temiz konteyner yeniden başlatmasıyla; her tekrar 1/1 test + kapanış kontrolü OK, EXIT 0.
+
+| Tekrar | Süre (duvar) | Anomali hatası / belirsizlik / n | Bölge çevre yarıçapı | Hedefte global maliyet | Tepkiden sonra ayak izi hedefte | Keep-out içinde gövde | Gövde geçerli kanıtsız zeminde | Keep-out | Taranmış / ulaşılabilir | Sonuç |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 650 s | 0.11 m / 0.20 m / 11 | 0.57 m | 100 | 0 örnek | 0.00 m² | 0.24 m² | 0.9 m² | 1.000 (bölge dışı şüpheli 0.20 m²) | `completed` |
+| 2 | 672 s | 0.11 m / 0.20 m / 10 | 0.56 m | 100 | 0 örnek | 0.00 m² | 0.24 m² | 0.9 m² | 1.000 (0.32 m²) | `completed` |
+| 3 | 744 s | 0.12 m / 0.20 m / 12 | 0.57 m | 100 | 0 örnek | 0.00 m² | 0.24 m² | 0.9 m² | 1.000 (0.16 m²) | `completed` |
+
+- Her tekrarda: tek anomali (güven 0.63–0.82 < 1, kaynak etiketi geçici üretici), tek `SUSPECTED_HAZARD` bölge hedefi içerir, `hazard replans: lane 1`, operatör onayı yok, route-unreachable 0, ayrıntıda "safe / clear" yok.
+- Hipotezin 5 maddesi de geçti (madde 4'teki taranmış pay deneme 3'teki gerekçeli ölçüm tanımıyla; eşik aynı).
+- Sınır: tek hedef, tek geometri; belirsizlik tek taraflı geçişte gerçek hatadan küçük kalabiliyor (deneme 2); bölge dışı şüpheli hücreler açık tasarım notu.
+
 
 
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir. Anomali, onaylanmış mayın değil, şüpheli belirtidir; bölge dışındaki zemin "güvenli" sayılmaz.

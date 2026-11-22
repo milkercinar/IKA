@@ -1,5 +1,27 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-22 — R13/R14: Taranmamış Zeminde Geçiş Maliyeti ve Şerit Ucu Geri Dönüşü (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "ne yapman gerekiyorsa sırasıyla yap ... bitirene kadar çalış"; R13 kabul 3, EXP_HAZARD_001 deneme 2). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` kanıt kuralları değişmez; yeni Nav2 girdileri özel ad alanında (`/rover_survey`, R14 `/rover_hazard` emsali).
+
+Context:
+- EXP_HAZARD_001 deneme 2: R14 ölçütlerinin hepsi geçti ama gövde 0.56 m² geçerli kanıtsız zemine girdi; 11 hücre tek geçişte. Alanın yanındaki kutu, dilim 2d'nin uzatılan şerit ucunu engelledi, dilim 2a kuralı şeridi ters çevirdi ve araç uzak başlangıca taranmamış banttan gitti.
+- Asıl neden dilim 2c'den beri açık: Nav2 global planlayıcısı hangi zeminin taranmış olduğunu bilmiyor; şerit başlangıçlarına ve yoklama yaklaşmalarına en kısa yoldan gidiyor. R14'te geri çekilme ve yeniden planlama geçişleri artırıyor.
+- Ölçüm (Humble `nav2_costmap_2d` 1.1.20, Gazebo'suz): KeepoutFilter maske değerini doğrusal maliyete çevirir (30/60 → 29/59, 100 → ölümcül); -1 hücreyi değiştirmez; 0 bilinmeyen hücreyi boş yapar.
+
+Decision:
+- `coverage.choose_lane`: uzatılmış uç engele denk gelirse yalnız o uç normal (poligon içi) ucuna döner; hiçbir varyant tek parça değilse dilim 2a parçalaması normal şeride uygulanır.
+- **Geçiş maliyeti**: `survey_manager`, global maliyet haritasındaki ikinci KeepoutFilter (`transit_filter`) için `/rover_survey/transit_cost_mask` + `/rover_survey/costmap_filter_info` yayınlar. Poligon içinde henüz geçerli kanıtı olmayan ulaşılabilir hücreler `transit.unscanned_cost` (60 ≈ maliyet 152; NavFn taranmış ya da poligon dışı yolu ~3.4 kat uzunluğa kadar tercih eder), geri kalan -1. Yasak değildir (< 100).
+- Yalnız şerit başlangıcına ve boşluk turu yaklaşmasına giderken açık. Şerit sürülürken kapalıdır: Nav2 şerit parçasını da planlar ve maliyet şerit çizgisini taranmış banda bükerdi. Tarama bitince temizlenir. Değişen maske hedeften önce `transit.settle_s` (1 s sim) bekler.
+- Yerel maliyet haritası değişmez (geri çekilme ve RPP çarpışma denetimi).
+- Tehlike maskesi bölge dışında 0 yerine -1: bölge çevresindeki gözlenmemiş zemin planlayıcıya artık boş görünmez.
+
+Consequences:
+- `rover_survey` birim testleri (`choose_lane`, maske değer kümesi, iki filtre yalnız globalde), `rover_hazard` maske testi.
+- EXP_HAZARD_001: gövde geçerli kanıtsız zeminde 0.56 → 0.24 m² (deneme 3, aynı geometri). Regresyon ve süre etkisi EXP_SURVEY_003/004'te.
+- Her şerit başında maskeyi açıp kapatmak, şerit başına ~2 s sim bekleme ekler.
+- Açık: geçiş maliyeti gövdenin poligon içindeki girişini azaltır ama sıfırlamaz (planlayıcı hâlâ kısa yolu seçebilir; şerit sonu varışları); fiziksel sahada maske çözünürlüğü ve değer ayarı TBD.
+
 ## 2026-11-22 — R14 Dilim 1: Şüpheli Tehlike Bölgesi → Keep-out → Onaysız Yeniden Planlama (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "sabaha kadar çalış ... en iyi hale getir", "nasıl en iyi sonuçlara varıp en doğru düzeltmeleri ve geliştirmeleri alacaksak öyle ilerleyelim"; MVP R14). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` değişmez: `/perception/ground_anomalies` ve `/mapping/hazard_zones` 1.4.0'da kayıtlı; yeni Nav2 girdileri özel ad alanında (R7 `/lidar_self_filter` emsali).
@@ -16,8 +38,8 @@ Decision:
 - **Ölçüm**: bölge hücresi `keepout.reaction_s` (20 s sim; iptal + geri çekilme) eskidikten sonra gövdenin girdiği hücreler `body_keepout`'a yazılır (R14 kabul ölçüsü).
 
 Consequences:
-- Testler: `rover_survey` 51 birim (bölge ortada çıkınca planlama, keep-out alanı, tepki süresi, yalnız-global filtre), `rover_hazard` 4 çekirdek + 3 ROS grafiği testi; Gazebo `rover_bringup/test/test_sim_hazard.py` (EXP_HAZARD_001).
-- Gazebo sonucu: EXP_HAZARD_001'e bakın.
+- Testler: `rover_survey` 54 birim (bölge ortada çıkınca planlama, keep-out alanı, tepki süresi, yalnız-global filtreler, şerit ucu geri dönüşü, geçiş maskesi), `rover_hazard` 4 çekirdek + 3 ROS grafiği + 1 launch argümanı testi; Gazebo `rover_bringup/test/test_sim_hazard.py` (EXP_HAZARD_001).
+- Gazebo: EXP_HAZARD_001 deneme 4 **3/3 PASSED** (anomali hatası 0.11–0.12 m, bölge hedefi içerir, hedefte global maliyet ölümcül, tepkiden sonra ayak izi hedefte 0 örnek, keep-out içinde gövde 0.00 m², geçerli kanıtsız zeminde 0.24 m², `completed`, taranmış / ulaşılabilir 1.000). Öncesinde üç deneme: launch argümanı çakışması, şerit ucu + geçiş (ADR "R13/R14 Geçiş Maliyeti"), şüpheli hücreleri saymayan ölçüm tanımı.
 - Anomali üreticisi ve `rover_hazard` artık her navigasyonlu simde çalışır: transit sırasında bir hedefin üstünden geçilirse bölge oluşur (doğru davranış), regresyon testleri bunu kapsar.
 - Açık: B4 düğümüyle değişim (handoff Baran), fiziksel dedektör montajı (PR #19 x 0.48 m ↔ sim 0.75 m), bölgeye yakın bantta "erim dışı" alanın küçültülmesi, Ground Station'da bölge çizimi (Zeynep).
 
