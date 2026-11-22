@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-22 — R14 Dilim 1: Şüpheli Tehlike Bölgesi → Keep-out → Onaysız Yeniden Planlama (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "sabaha kadar çalış ... en iyi hale getir", "nasıl en iyi sonuçlara varıp en doğru düzeltmeleri ve geliştirmeleri alacaksak öyle ilerleyelim"; MVP R14). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` değişmez: `/perception/ground_anomalies` ve `/mapping/hazard_zones` 1.4.0'da kayıtlı; yeni Nav2 girdileri özel ad alanında (R7 `/lidar_self_filter` emsali).
+
+Context:
+- Kanonik madde 5 (AREA_SURVEY_AND_HAZARD_ROUTING): belirti → gözlem biriktir → sınırlı `suspected_hazard` bölgesi → etrafından yeniden planla, olay başına operatör onayı yok. R13 sonunda tarama belirtiyi ızgarada `suspected_hazard` olarak işaretliyor ama aracın hareketi bundan etkilenmiyordu; `/mapping/hazard_zones`'un üreticisi yoktu.
+- AI anomali düğümü (Baran, B4) henüz yok; çevrimdışı temel çizgi PR #19 / EXP_GROUND_001'de.
+
+Decision:
+- **Geçici anomali üreticisi** (`rover_survey.anomaly`, survey parametresi `anomaly_baseline`, simde açık): geçerli ve eşik üstü dedektör örnekleri map'te kümelenir (Baran'ın parametreleri: ε 0.45 m, N_min 4, sinyal² ağırlıklı merkez, U = max(2σ, 0.2 m)); güven < 1, `evidence_source: rover_core_deterministic_baseline_until_ai_b4`. Tek okuma anomali yapmaz. B4 gelince kapatılır.
+- **`rover_hazard` paketi** (`hazard_zone_manager`, `hazard-policy-v0.1`): her anomali → daire (belirsizlik + 0.30 m pay), 16 köşeli çevreleyen çokgen olarak `/mapping/hazard_zones`'a (`SUSPECTED_HAZARD`, latched). Bölgeler yalnız büyür (yeni tahminleri kapsayan en küçük daire); küçültme/kaldırma yetkili süreçtir. Nav2 KeepoutFilter girdileri `/rover_hazard/keepout_mask` + `/rover_hazard/costmap_filter_info` (özel ad alanı, yalnız Nav2 tüketir).
+- **KeepoutFilter yalnız global maliyet haritasında**: bölgeler planlama kısıtıdır, global planlar etrafından geçer. Yerel harita (behavior_server `backup` ve RPP çarpışma denetimi) bilerek bölgesiz: bölge, dedektörü (ön modül x 0.75) hedefin üstündeyken doğduğu için ön modül bölgenin içindeyken araç geri çekilebilmelidir.
+- **Tarama**: bölge listesi değişince izlenen Nav2 hedefi iptal edilir (`hazard_replan`, faz kısa süre `replanning`), ayak izi + pay bölgeye değiyorsa araç yalnız geçerli taranmış zeminde en çok 2 m geri çekilir; şerit kalanı bırakılır, sonraki şeritler ve boşluk turu yoklamaları bölgeyi ölümcül sayar; boşluk turu yarıda kalırsa en çok `keepout.extra_hole_rounds` (2) ek tur. Bölgenin poligon içindeki tamamı, kanıtı ne olursa olsun, `keepout` (ulaşılamaz) raporlanır; ulaşılabilir/geçerli tarananı şişirmez. `detail`: `hazard keep-out X m2, suspected clusters N`, `body in keep-out after reaction Y m2`, `hazard replans: ...`.
+- **Ölçüm**: bölge hücresi `keepout.reaction_s` (20 s sim; iptal + geri çekilme) eskidikten sonra gövdenin girdiği hücreler `body_keepout`'a yazılır (R14 kabul ölçüsü).
+
+Consequences:
+- Testler: `rover_survey` 51 birim (bölge ortada çıkınca planlama, keep-out alanı, tepki süresi, yalnız-global filtre), `rover_hazard` 4 çekirdek + 3 ROS grafiği testi; Gazebo `rover_bringup/test/test_sim_hazard.py` (EXP_HAZARD_001).
+- Gazebo sonucu: EXP_HAZARD_001'e bakın.
+- Anomali üreticisi ve `rover_hazard` artık her navigasyonlu simde çalışır: transit sırasında bir hedefin üstünden geçilirse bölge oluşur (doğru davranış), regresyon testleri bunu kapsar.
+- Açık: B4 düğümüyle değişim (handoff Baran), fiziksel dedektör montajı (PR #19 x 0.48 m ↔ sim 0.75 m), bölgeye yakın bantta "erim dışı" alanın küçültülmesi, Ground Station'da bölge çizimi (Zeynep).
+
 ## 2026-11-22 — R13 Dilim 2c: Bozulmuş Kanıt Yeniden Taranır, Dedektör Geçersizken Araç Tutulur, Dönüşler Taranmış Zeminde (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "sabaha kadar çalış ... en iyi hale getir"; R13 açık maddeleri: bozulmuş senaryo, kabul 3). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` kanıt kuralları değişmez.
