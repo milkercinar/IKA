@@ -183,13 +183,10 @@ local_costmap:
       # only lethal cells (obstacle/too steep) matter locally; roughness costs
       # stay a global-planning preference and do not throttle the controller.
       plugins: [traversability_layer, obstacle_layer, inflation_layer]
-      # R14 (ADR R14 dilim 1): suspected-hazard keep-out zones from rover_hazard;
-      # the mask is lethal inside each zone, so plans and the controller stay out.
-      filters: [keepout_filter]
-      keepout_filter:
-        plugin: nav2_costmap_2d::KeepoutFilter
-        enabled: true
-        filter_info_topic: /rover_hazard/costmap_filter_info
+      # R14: no keep-out filter here on purpose. Zones are a planning constraint
+      # (global costmap); behavior_server (backup) and RPP collision checks use this
+      # costmap, and a rover whose front module is in a just-created zone must be
+      # able to back out of it (EXP_HAZARD_001).
       traversability_layer:
         plugin: nav2_costmap_2d::StaticLayer
         map_topic: /mapping/traversability
@@ -237,7 +234,7 @@ global_costmap:
       footprint_padding: 0.1
       plugins: [traversability_layer, obstacle_layer, inflation_layer]
       # R14 (ADR R14 dilim 1): suspected-hazard keep-out zones from rover_hazard;
-      # the mask is lethal inside each zone, so plans and the controller stay out.
+      # the mask is lethal inside each zone, so global plans go around it.
       filters: [keepout_filter]
       keepout_filter:
         plugin: nav2_costmap_2d::KeepoutFilter

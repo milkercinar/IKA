@@ -9,7 +9,7 @@ MVP R14 dilim 1 (ADR 2026-11-22 "R14 Dilim 1"): tarama sırasında dedektör bel
 Eşikler `rover_bringup/test/test_sim_hazard.py`'de koşudan önce sabitlendi:
 
 1. Sanal inert hedef `inert_01` (3.0, 1.5) çevresindeki 3.5 × 2.8 m poligonda (1.0..4.5, 0.0..2.8) tarama: yalnız **1** anomali; hedefe uzaklığı ≤ **0.35 m**; `observation_count` ≥ 4; `confidence` < 1; `evidence_source` geçici üretici etiketi.
-2. Tek bölge, sınıfı `SUSPECTED_HAZARD`, çokgeni hedefi içerir. Nav2 global maliyet haritasında hedef hücresi ölümcül (≥ 253; KeepoutFilter zinciri çalışır).
+2. Tek bölge, sınıfı `SUSPECTED_HAZARD`, çokgeni hedefi içerir. Nav2 global maliyet haritası yayınında hedef hücresi ölümcül (`OccupancyGrid` 100 = maliyet 254; KeepoutFilter zinciri çalışır; yerel haritada bilerek yok).
 3. En az bir `hazard replans`. İlk bölgeden **60 s duvar** sonra (~20 s sim, headless RTF ~0.35) yer gerçeği ayak izi hedefi **hiç** örtmez (düğümden bağımsız ölçüm). Düğümün kendi ölçümü "body in keep-out after reaction" = **0.00 m²** (bölge hücresi `keepout.reaction_s` 20 s sim'den eskiyse sayılır). Gövde geçerli kanıtsız zeminde ≤ 0.5 m².
 4. Tarama **`completed`**; keep-out alanı > 0 ve `unreachable_area_m2` içinde; şüpheli ≥ 1; geçerli / ulaşılabilir ≥ 0.98; ayrıntıda "safe / clear / cleared / mine-free" yok.
 5. Kapanış kontrolü (test_sim_survey ile aynı dar istisnalar). 3 tekrar; ayrıca EXP_SURVEY_003/004 regresyonu R14 koduyla (anomali üreticisi ve `rover_hazard` artık her navigasyonlu simde çalışır).

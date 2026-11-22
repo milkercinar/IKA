@@ -177,6 +177,21 @@ def test_goal_margin_covers_the_precise_nav2_goal_tolerance():
     assert 'goal_checker_id="precise_goal_checker"' in tree and "<Spin" not in tree
 
 
+def test_keepout_is_a_global_planning_constraint_only():
+    """R14: zones are lethal in the global costmap (plans go around them) but not in the
+    local costmap that backup/RPP collision checks use, so a rover whose front module is
+    in a just-created zone can still back out of it."""
+    nav2 = yaml.safe_load((PKG.parent / "rover_navigation" / "config" / "nav2_simulation.yaml").read_text())
+    glob = nav2["global_costmap"]["global_costmap"]["ros__parameters"]
+    local = nav2["local_costmap"]["local_costmap"]["ros__parameters"]
+    assert glob["filters"] == ["keepout_filter"]
+    assert glob["keepout_filter"]["plugin"] == "nav2_costmap_2d::KeepoutFilter"
+    assert glob["keepout_filter"]["filter_info_topic"].startswith("/rover_hazard/")
+    assert "filters" not in local
+    behaviors = nav2["behavior_server"]["ros__parameters"]
+    assert behaviors["costmap_topic"].startswith("local_costmap/")
+
+
 def test_unobstructed_lane_is_unchanged():
     no_obstacle = boxes_lethal()
     for lane in coverage.plan_lanes(SQUARE, POLICY, start_xy=(0.0, 0.0)):
