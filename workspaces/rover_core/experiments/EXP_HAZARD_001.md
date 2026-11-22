@@ -32,6 +32,30 @@ Gazebo
 
 ## Sonuç
 
-Koşulmadı (dilim 2d doğrulaması bitince koşulacak).
+### Deneme 1 — geçersiz (açılış hatası)
+
+- `hazard_zone_manager` açılışta öldü (`KeyError: 'zone'`): `sim.launch.py` `survey.launch.py` ile `hazard.launch.py`'yi aynı kapsamda içeriyor ve ikisi de `policy_file` argümanı tanımlıyordu; tehlike düğümü tarama politikasını okudu. Birim testleri bunu göremezdi.
+- Düzeltme: argüman `hazard_policy_file`; `rover_hazard/test/test_launch_arguments.py` iki launch dosyasının ortak argüman adı olmadığını denetler (eski dosyada çakışmayı yakaladığı doğrulandı). Koşu durduruldu.
+
+### Deneme 2 — FAILED (yalnız madde 3, gövde)
+
+`develop` `f36019e` + R14; 568 s duvar.
+
+- Geçenler: tek anomali (3.18, 1.26), hata **0.30 m**, belirsizlik 0.20 m, güven 0.28, n 6, kaynak etiketi doğru; tek `SUSPECTED_HAZARD` bölge (çevre yarıçapı 0.54 m) hedefi içerir; global maliyet haritasında hedef 100; `hazard replans: lane 1`; tepki süresinden sonra yer gerçeği ayak izi hedefin üstünde **0 örnek**; "body in keep-out after reaction" 0.00 m²; keep-out 1.0 m², `completed`, geçerli / ulaşılabilir 8.32 / 8.48.
+- Kalan: **gövde geçerli kanıtsız zeminde 0.56 m² > 0.5**. 14 hücrenin 11'i tek geçişte: dilim 2d'nin uzatılan şerit ucu alanın yanındaki kutuya (x 5.5–6.5, y 1.5–2.5) denk geldi, dilim 2a kuralı şeridi ters çevirdi (başlangıç alanın 2.5 m dışında, (-1.47, 2.45)) ve araç oraya taranmamış 4. şerit bandından gitti.
+- Bulgu: anomali konumu belirsizliği gerçek hatadan küçük (0.20 < 0.30). Dedektör hedefi yalnız bir yandan sıyırdığında ağırlıklı merkez aracın geçtiği tarafa kayar. Bölge (0.54 m) hedefi yine kapsadı. Baran'a not (B4 belirsizliği tek taraflı geçişte dedektör algılama yarıçapını da içermeli).
+- Düzeltmeler (eşikler değişmedi): `coverage.choose_lane` (uzatılan uç engele denk gelirse yalnız o uç normal ucuna döner); **geçiş maliyeti**: `rover_survey` global maliyet haritasına ikinci bir KeepoutFilter maskesi yayınlar (`/rover_survey/*`, özel ad alanı); poligon içinde henüz geçerli kanıtı olmayan ulaşılabilir hücreler 60 (≈ maliyet 152), geri kalanı -1; yalnız şerit başlangıcına ve yoklama yaklaşmasına giderken açık, şerit sürülürken ve tarama bitince kapalı. Ön deney (Humble `nav2_costmap_2d` 1.1.20, Gazebo'suz): maske 30/60 → 29/59, 100 → ölümcül, -1 → hücre değişmez, **0 → bilinmeyen hücre boş olur**; bu yüzden tehlike maskesi de bölge dışında artık -1 (önce bölge çevresindeki bilinmeyen zemini planlayıcıya boş gösteriyordu).
+
+### Deneme 3 — FAILED (ölçüm tanımı ve kapanış; davranış geçti)
+
+781 s duvar.
+
+- Geçenler: anomali hata **0.12 m** (n 13, güven 0.81); bölge hedefi içerir; hedef 100; replan; yer gerçeği 0 örnek; keep-out içinde 0.00; **gövde geçerli kanıtsız zeminde 0.24 m²** (0.56'dan); `completed`.
+- Kalan 1: geçerli / ulaşılabilir 8.12 / 8.40 = 0.967 < 0.98, bilinmeyen 0.00. Fark, keep-out bölgesinin dışında kalan `SUSPECTED_HAZARD` hücreleri (0.28 m²): taranmış, belirti görülmüş zemin. Ölçüt hedefsiz alan için yazılmıştı. **Gerekçeli ölçüm revizyonu**: taranmış pay = (geçerli + bölge dışı şüpheli) / ulaşılabilir; eşik 0.98 aynı.
+- Kalan 2: kapanışta `bt_navigator` -6 (SIGINT sonrası "feedback publisher is invalid", Humble rcl_action yarışı; `behavior_server` için zaten aynı imzayla tolere ediliyordu). Aynı dar istisna `bt_navigator`'a genişletildi.
+- Açık tasarım notu: ızgara şüpheli hücreleri dedektör ayak izi diskiyle (0.5 m) işaretler ve bölgeden geniştir; araç bölge dışındaki şüpheli hücrelere girebilir. Kanıt gösterimi ile keep-out sınırı arasındaki bu fark R14 sonraki dilimde ele alınmalı (Zeynep: harita gösterimi; Baran: B4 bölge yarıçapı).
+
+### Deneme 4 — koşuluyor
+
 
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir. Anomali, onaylanmış mayın değil, şüpheli belirtidir; bölge dışındaki zemin "güvenli" sayılmaz.

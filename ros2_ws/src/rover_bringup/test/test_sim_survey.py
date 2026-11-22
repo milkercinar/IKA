@@ -325,7 +325,9 @@ class TestShutdown(unittest.TestCase):
         for info in proc_info:
             if info.process_name.startswith("collision_monitor") and info.returncode == -11:
                 continue
-            if info.process_name.startswith("behavior_server") and info.returncode == -6:
+            # Humble rcl_action teardown race after SIGINT, same signature in both Nav2
+            # action servers (bt_navigator seen in EXP_HAZARD_001).
+            if info.process_name.startswith(("behavior_server", "bt_navigator")) and info.returncode == -6:
                 text = "".join(o.text.decode(errors="replace") for o in proc_output
                                if o.process_name == info.process_name)
                 if "signal_handler(SIGINT" in text and "feedback publisher is invalid" in text:
