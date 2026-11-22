@@ -17,7 +17,8 @@ Decision:
 - Tanı: gövde geçerli kanıtsız hücreye girdiğinde poz ve o anki manevra günlüğe yazılır.
 
 Consequences:
-- `rover_survey` birim testleri (bozulmuş yeniden ziyaret, dönüş kuralı), `rover_simulation` kanca testi; `rover_bringup/test/test_sim_survey_faults.py` (EXP_SURVEY_004); engelli regresyon EXP_SURVEY_003 ile yeniden.
+- `rover_survey` 43 birim testi (bozulmuş yeniden ziyaret, dönüş kuralı), `rover_simulation` kanca testi; `rover_bringup/test/test_sim_survey_faults.py` (EXP_SURVEY_004) 3/3 PASSED: arızada araç ≤ 0.40 m (durma mesafesi), sonra `completed`; gövde geçerli kanıtsız zeminde 1.08 → 0.08 m², tamamen bozukta 4.00 → 0.00 m². Engelli regresyon 3/3 PASSED.
+- Bilinen kusur: erim dışı işareti turlar arasında kalıcı (dilim 2d'de her tur yeniden hesaplanır).
 - Dedektör sık bozulan bir sahada tarama duraklar ya da `partial` biter: hız yerine kanıt bütünlüğü tercih edilir.
 - Açık: Nav2 geçişlerinde (şeritler arası, yaklaşmalar) gövdenin taranmamış zemine girmesi için planlayıcı maliyet katmanı (R14 keep-out altyapısıyla birlikte); fiziksel dedektör sağlık sinyalleri ve eşikleri.
 
