@@ -21,6 +21,25 @@ Consequences:
 - Anomali üreticisi ve `rover_hazard` artık her navigasyonlu simde çalışır: transit sırasında bir hedefin üstünden geçilirse bölge oluşur (doğru davranış), regresyon testleri bunu kapsar.
 - Açık: B4 düğümüyle değişim (handoff Baran), fiziksel dedektör montajı (PR #19 x 0.48 m ↔ sim 0.75 m), bölgeye yakın bantta "erim dışı" alanın küçültülmesi, Ground Station'da bölge çizimi (Zeynep).
 
+## 2026-11-22 — R13 Dilim 2d: Şerit Ucu Dönüşleri Poligon Dışında, Erim Dışı Her Turda Yeniden (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "sabaha kadar çalış ... en iyi hale getir", "en doğru düzeltmeleri ve geliştirmeleri alacaksak öyle ilerleyelim"; R13 kabul 3). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` kanıt kuralları değişmez.
+
+Context:
+- R13 kabul 3: yerinde dönüş, doğrulanmamış zemini süpürmemeli. Dilim 2c boşluk turu dönüşlerini taranmış zemine aldı; şerit uçlarındaki dönüşler hâlâ poligon içinde, sonraki şeridin henüz taranmamış bandında yapılıyordu.
+- Dilim 2c engelli regresyonu: "dedektör erimi dışı" işareti turlar arasında kalıcıydı. 1. turda yaklaşma dairesi henüz taranmadığı için ulaşılamaz görünen hücreler sonraki turlarda yeniden denenmedi (küçük kutuda 3.4–3.5 m², dilim 2b'de 2.0–2.4 m²). Ölçütler geçti ama kapsama gereksiz düştü.
+
+Decision:
+- `coverage.plan_lanes(..., turn_clearance_m)`: her şeridin iki ucu, `base_link` çevresindeki dönüş dairesi (`body.turn_radius_m` + 0.1 m) tamamen poligon dışında kalana kadar şerit boyunca dışarı uzatılır; şerit sayısı ve aralığı değişmez. Dedektör önde olduğu için uzatılan uç kendi önünü tarar.
+- Boşluk turunun her turunda `inaccessible` sıfırlanır ve erim dışı sınıflaması yeniden yapılır: önceki turun yoklamalarının taradığı zemin bir hücreyi artık ulaşılabilir yapabilir.
+
+Consequences:
+- `rover_survey` birim testi `test_lane_end_turns_stay_outside_the_polygon`; simülasyon yardımcısı da turu yeniden değerlendirir.
+- `rover_survey` 44 birim testi. EXP_SURVEY_004 (dilim 2d kodu) 3/3 PASSED (arızada ≤ 0.37 m, `completed` 12.00 / 12.00). EXP_SURVEY_003 3/3 PASSED: 12/12 tarama `completed`, geçerli / ulaşılabilir ≥ 0.988; küçük kutu erim dışı 3.4–3.5 (2c) → 1.5–2.5 m²; gövde geçerli kanıtsız zeminde en çok 0.12 m², girişlerin hepsi Nav2 geçişlerinde. Gövde geçerli kanıtsız zemine girişlerinin kalan kaynağı şerit ucu dönüşü değil: Nav2 geçişleri (yaklaşma pozlarına eğrisel varış) ve dedektör tutmadaki durma mesafesi.
+- Uç dönüşü poligon kanıtını bozmaz ama riski ortadan kaldırmaz, sınırın dışına taşır: dönüş dairesinin yanları dedektörün geçmediği, taramanın doğrulamadığı zemindir. Sınır dışı zeminin durumu operatörün sorumluluğundadır ve hiçbir çıktı onu taranmış saymaz. Bu, kanonik madde 3'ün simülasyon yorumudur ve sahip incelemesi açıktır (seçenekler: kabul; sınır dışında da önceden taranmış dönüş bandı istemek; uçta dönmek yerine taranmış şeritte geri gelmek, yaklaşık iki kat süre).
+- Poligon dışına taşan şerit uçları poligon çevresinde serbest zemin ister. Uzatılan uç engelle kesişirse dilim 2a parçalama kuralı ucu içeri kırpar ve o uçtaki dönüş yine poligon içine düşebilir (açık). Sahada sınırın dışında gövde + dönüş payı kadar geçilebilir zemin gerekir; operatör poligonu çizerken bunu bilmelidir.
+- Açık: Nav2 geçişlerinde gövdenin taranmamış zemine girmesi (planlayıcı maliyet katmanı), iç parça uçlarında dönüş, süre verimliliği, harita kaydet/geri yükle.
+
 ## 2026-11-22 — R13 Dilim 2c: Bozulmuş Kanıt Yeniden Taranır, Dedektör Geçersizken Araç Tutulur, Dönüşler Taranmış Zeminde (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "sabaha kadar çalış ... en iyi hale getir"; R13 açık maddeleri: bozulmuş senaryo, kabul 3). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` kanıt kuralları değişmez.

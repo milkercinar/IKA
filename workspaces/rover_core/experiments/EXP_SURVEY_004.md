@@ -61,4 +61,16 @@ Gazebo
 - 9/9 `completed`, engelden > 1.2 m bilinmeyen 0, gövde geçerli kanıtsız zeminde en çok 0.16 m².
 - **Bulunan kusur (dilim 2d'de düzeltilir):** "erim dışı" işareti kalıcıydı; taranmış zeminde dönme kuralı yüzünden 1. turda yaklaşma dairesi henüz taranmadığı için ulaşılamaz görünen hücreler sonraki turlarda yeniden denenmedi (küçük kutuda 101 hücre / 3.5 m²). Ölçütler geçti ama kapsama gereksiz düştü.
 
+### Dilim 2d kodu ile kabul — **PASSED (3/3)**
+
+Aynı test ve eşikler; `feature/survey-r13-slice2d-lane-turns`; her tekrar temiz konteyner yeniden başlatmasıyla.
+
+| Tekrar | Kısmi arıza: pencerede yer değiştirme | Sonuç | Gövde geçerli kanıtsız zeminde | Tamamen bozuk dedektör | Test |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0.37 m | `completed` 12.00 / 12.00, bozulmuş 0, 309 s | 0.00 m² | `partial`, geçerli 0, "survey stopped" | 2/2 + kapanış OK |
+| 2 | 0.37 m | `completed` 12.00 / 12.00, bozulmuş 0, 368 s | 0.16 m² | `partial`, geçerli 0, "survey stopped" | 2/2 + kapanış OK |
+| 3 | 0.37 m | `completed` 12.00 / 12.00, bozulmuş 0, 357 s | 0.12 m² | `partial`, geçerli 0, "survey stopped" | 2/2 + kapanış OK |
+
+- Gövde hücreleri: dedektör tutmasındaki durma mesafesi (1 hücre) ve boşluk turu yaklaşma pozlarına Nav2 eğrisel varışı (≤ 3 hücre). Açık iş (Nav2 geçişleri).
+
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir. `force_degraded` yalnız test kancasıdır.

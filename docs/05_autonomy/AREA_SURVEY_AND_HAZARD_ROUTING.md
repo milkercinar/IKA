@@ -26,7 +26,7 @@ External generic mission states remain the existing v1 enum. Survey-specific `ph
 
 1. Validate a non-self-intersecting local-map polygon; global/WGS84 survey is disabled until georeference quality is accepted.
 2. Build cells/lanes from detector effective swath, required overlap, rover footprint and localization uncertainty. Exact values are config/TBD, never embedded constants.
-3. Prefer forward, large-radius motion. Pivot turns/reverse may sweep unobserved ground and remain disabled unless the full swept path is already validly scanned or the detector geometry covers it.
+3. Prefer forward, large-radius motion. Pivot turns/reverse may sweep unobserved ground and remain disabled unless the full swept path is already validly scanned or the detector geometry covers it. Simulation interpretation (ADR 2026-11-22 R13 dilim 2d, owner review open): lane-end pivots are placed outside the polygon, on the operator-designated approach ground the rover also crosses to reach the area; that ground is never reported as scanned, and the residual risk is the operator's boundary choice, not survey evidence.
 4. A cell becomes `scanned_no_indication` only when pose, detector health, height/terrain and sampling criteria all pass.
 5. On a normalized indication, accumulate observations, create/update a bounded `suspected_hazard` zone and replan around it.
 6. Continue without per-event operator approval when a route exists entirely within allowed traversability and survey policies.

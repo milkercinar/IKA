@@ -829,7 +829,9 @@ class SurveyNode(Node):
         if not self.navigate.wait_for_server(timeout_sec=5.0) or not self.nav2_is_active():
             return self.finish(handle, "failed", "NAV2_UNAVAILABLE", "Nav2 is not active", False)
         start = self.rover_xy() or (poly[0][0], poly[0][1])
-        lanes = coverage.plan_lanes(poly, self.policy, start)
+        # Lane ends run past the boundary until an in-place turn there sweeps no polygon
+        # ground (R13 acceptance 3, ADR R13 dilim 2d).
+        lanes = coverage.plan_lanes(poly, self.policy, start, turn_clearance_m=self.body.turn_radius_m + 0.1)
         if not lanes:
             self.publish_route([])
             return self.finish(handle, "failed", coverage.ERR_INVALID_POLYGON, "No lane fits the polygon", False)
@@ -939,6 +941,9 @@ class SurveyNode(Node):
                 detector_stopped = True
                 break
             with self.lock:
+                # "Beyond detector reach" is re-judged every round: ground around a hole
+                # scanned by the previous round's probes can make it reachable now.
+                self.grid.inaccessible[:] = False
                 self.classify_unreachable()
                 reachable_cells = self.grid.areas()["reachable"] / self.policy.cell_m ** 2
                 budget = int(self.skip_budget_share * self.max_unknown_fraction * reachable_cells)

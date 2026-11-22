@@ -129,4 +129,29 @@ Son kod (commit öncesi `feature/survey-r13-slice2b-complete`, WIP `d5bef91` + s
 - R13 kabul 3 ölçümü ("gövde taranmamış zeminde"): 12 taramanın 9'unda 0, en çok 0.24 m² (6 hücre, sütun). Kaynak ve azaltma sonraki dilimde (manevra bağlamı günlüğü hazır).
 - "Erim dışı" bant dünyanın geometrisine bağlı: küçük kutuda ağaç, çalı ve kaya poligon kenarında (gövde + pay girmeyen geçitler).
 
+### Dilim 2d regresyonu (şerit ucu dönüşleri poligon dışında, erim dışı her tur yeniden) — **PASSED (3/3)**
+
+Aynı test ve eşikler; `feature/survey-r13-slice2d-lane-turns` (`9818370` + develop birleştirmesi `48571a5`); her tekrar temiz konteyner yeniden başlatmasıyla, 6/6 test + kapanış kontrolü OK, EXIT 0.
+
+| Tekrar | Düzen | Süre (duvar) | Geçerli / ulaşılabilir (m²) | Engel / erim dışı / route (m²) | Bilinmeyen > 1.2 m | Gövde taranmamış zeminde (m²) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 4 × 3 m | — | 12.00 / 12.00 | 0 / 0 / 0 | — | 0.12 |
+| 1 | Büyük kutu | 1835 s | 13.28 / 13.36 | 1.7 / 1.0 / 0 | 0 | 0.08 |
+| 1 | Sütun | 1114 s | 6.48 / 6.52 | 1.3 / 1.2 / 0 | 0 | 0.00 |
+| 1 | Küçük kutu | 901 s | 6.08 / 6.12 | 1.0 / 1.9 / 0 | 0 | 0.00 |
+| 2 | 4 × 3 m | — | 12.00 / 12.00 | 0 / 0 / 0 | — | 0.08 |
+| 2 | Büyük kutu | 1857 s | 13.60 / 13.64 | 1.7 / 0.7 / 0 | 0 | 0.04 |
+| 2 | Sütun | 934 s | 6.40 / 6.44 | 1.2 / 1.4 / 0 | 0 | 0.04 |
+| 2 | Küçük kutu | 725 s | 5.40 / 5.40 | 1.1 / 2.5 / 0 | 0 | 0.00 |
+| 3 | 4 × 3 m | — | 12.00 / 12.00 | 0 / 0 / 0 | — | 0.00 |
+| 3 | Büyük kutu | 1781 s | 13.36 / 13.40 | 1.9 / 0.7 / 0 | 0 | 0.08 |
+| 3 | Sütun | 1087 s | 6.24 / 6.24 | 1.4 / 1.4 / 0 | 0 | 0.00 |
+| 3 | Küçük kutu | 1040 s | 6.52 / 6.60 | 0.9 / 1.5 / 0 | 0 | 0.00 |
+
+- 12/12 tarama `completed` (`ALL_REACHABLE_CELLS_VISITED`); geçerli / ulaşılabilir ≥ 0.988; route-unreachable 0; şüpheli küme 0.
+- Küçük kutu erim dışı: dilim 2b 2.4 / 2.0 / 2.3, dilim 2c 1.9 / **3.5** / **3.4**, dilim 2d 1.9 / 2.5 / 1.5 m². Kalıcı işaret kusuru giderildi; kalan değer dünyanın geometrisine ve Nav2 yollarına bağlı (tekrarlar arası 1.0 m² oynuyor).
+- Gövde geçerli kanıtsız zeminde en çok 0.12 m² (3 hücre). Günlükteki girişlerin tamamı "during Nav2 to ..." (şeritler arası geçiş ve yaklaşma pozlarına eğrisel varış); şerit ucu dönüşünden kaynaklanan giriş görülmedi.
+- Süre: büyük kutu 1781–1857 s (dilim 2b 1554–1744 s); şerit uçları poligon dışına uzadığı için her şerit biraz daha uzun. Verimlilik açık iş.
+- Şerit ucu dönüşleri poligon dışındaki, taramanın doğrulamadığı zeminde yapılır (ADR dilim 2d, kanonik madde 3 yorumu, sahip incelemesi açık).
+
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir.
