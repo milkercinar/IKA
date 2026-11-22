@@ -183,7 +183,7 @@ def simulate_survey(polygon, boxes, start=(0.0, 0.0), rounds=2, budget_share=0.5
     for _ in range(rounds):
         cells = int(budget_share * 0.02 * grid.areas()["reachable"] / POLICY.cell_m ** 2)
         grid.inaccessible[:] = False  # re-judged every round, as in survey_node
-        probes, inaccessible = coverage.plan_probes(grid, POLICY, BODY, lethal, start, skip_budget_cells=cells)
+        probes, inaccessible, _ = coverage.plan_probes(grid, POLICY, BODY, lethal, start, skip_budget_cells=cells)
         grid.inaccessible |= inaccessible
         for probe in probes:
             ahead = track(probe.approach, probe.run_in_m + probe.length_m)
@@ -330,7 +330,7 @@ def test_probe_tracks_keep_the_real_footprint_off_obstacles():
         for piece in coverage.lane_segments(lane, POLICY, BODY, pillar):
             drive_piece(piece, grid)
     grid.set_unreachable_from(pillar)
-    probes, _ = coverage.plan_probes(grid, POLICY, BODY, pillar, (2.0, -3.0))
+    probes, _, _ = coverage.plan_probes(grid, POLICY, BODY, pillar, (2.0, -3.0))
     assert probes
     for probe in probes:
         for pose in track(probe.approach, probe.run_in_m + probe.length_m):
@@ -379,7 +379,7 @@ def test_degraded_ground_is_revisited_and_blocks_completion():
     assert a["degraded"] > 0.25 * a["reachable"]
     assert coverage.completion(a, 0.02)[0] == "partial"          # degraded is not coverage
     assert np.any(grid.holes() & (grid.state == DEGRADED_SCAN))    # the hole pass goes back to it
-    probes, _ = coverage.plan_probes(grid, POLICY, BODY, boxes_lethal(), (0.0, 0.0))
+    probes, _, _ = coverage.plan_probes(grid, POLICY, BODY, boxes_lethal(), (0.0, 0.0))
     assert probes
     for probe in probes:                                           # healthy again: valid samples
         sample_along(track(probe.approach, probe.run_in_m + probe.length_m), grid)
@@ -395,7 +395,7 @@ def test_probe_turns_only_over_scanned_ground():
         for piece in coverage.lane_segments(lane, POLICY, BODY, lethal):
             drive_piece(piece, grid)
     grid.set_unreachable_from(lethal)
-    probes, _ = coverage.plan_probes(grid, POLICY, BODY, lethal, (0.0, 0.0))
+    probes, _, _ = coverage.plan_probes(grid, POLICY, BODY, lethal, (0.0, 0.0))
     assert probes
     for probe in probes:
         x, y, _ = probe.approach
@@ -641,7 +641,7 @@ def test_zone_found_mid_survey_is_planned_around_and_the_survey_completes():
         grid.set_unreachable_from(boxes_lethal())
         grid.set_keepout_from(in_zone)
         cells = int(0.5 * 0.02 * grid.areas()["reachable"] / POLICY.cell_m ** 2)
-        probes, inaccessible = coverage.plan_probes(grid, POLICY, BODY, lethal, (0.0, 0.0), skip_budget_cells=cells)
+        probes, inaccessible, _ = coverage.plan_probes(grid, POLICY, BODY, lethal, (0.0, 0.0), skip_budget_cells=cells)
         grid.inaccessible = inaccessible
         for probe in probes:
             drive(track(probe.approach, probe.run_in_m + probe.length_m))
@@ -699,3 +699,50 @@ def test_points_near_zone_polygons():
     xs, ys = np.array([0.5, 1.5, 1.95, 3.0]), np.array([0.5, 0.5, 0.5, 3.0])
     assert coverage.near_polygons(xs, ys, [square], 0.96).tolist() == [True, True, True, False]
     assert coverage.near_polygons(xs, ys, [], 1.0).tolist() == [False] * 4
+
+
+def test_ground_reachable_only_through_a_zone_is_not_entered_and_makes_the_survey_partial():
+    """AREA_SURVEY_AND_HAZARD_ROUTING rule 7: a wall across the field with one gap; a
+    suspected-hazard zone sits in the gap. Probes never cross the zone; the ground a
+    probe could reach without the zone is reported unreachable (behind keep-out) and the
+    survey ends partial; ground no probe reaches anyway stays "beyond detector reach"."""
+    field = [(0.0, 0.0), (6.0, 0.0), (6.0, 3.0), (0.0, 3.0)]
+    wall = boxes_lethal((3.0, 3.2, -10.0, 0.8), (3.0, 3.2, 2.2, 10.0))  # gap y 0.8..2.2
+    zone = zone_at(3.1, 1.5, 0.5)
+    lethal = lambda xs, ys: wall(xs, ys) | zone(xs, ys)  # noqa: E731
+
+    def scanned_west():
+        grid = EvidenceGrid(field, POLICY)
+        west = grid.cx < 2.9  # the rover has validly scanned everything west of the wall
+        grid.state[west] = SCANNED_NO_INDICATION
+        grid.motion_scanned[west] = True
+        grid.set_unreachable_from(wall)
+        return grid
+
+    grid = scanned_west()
+    grid.set_keepout_from(zone)
+    probes, inaccessible, blocked = coverage.plan_probes(grid, POLICY, BODY, lethal, (1.0, 1.5), terrain_fn=wall)
+    assert blocked.any() and not (blocked & inaccessible).any()
+    # Ground past the gap and next to the zone; the rest past the wall is beyond any
+    # straight probe from the scanned side anyway (inaccessible, completion unaffected).
+    assert np.any(grid.cx[blocked] > 3.2) and np.all(np.hypot(grid.cx - 3.1, grid.cy - 1.5)[blocked] < 1.5)
+    assert np.any(inaccessible & (grid.cx > 3.2))
+    for probe in probes:  # nothing planned through the zone
+        assert not any(footprint_touches(p, zone, 0.0, outline=True)
+                       for p in track(probe.approach, probe.run_in_m + probe.length_m))
+    grid.inaccessible, grid.zone_blocked = inaccessible, blocked
+    a = grid.areas()
+    assert a["zone_blocked"] == pytest.approx(np.count_nonzero(blocked & grid.inside) * POLICY.cell_m ** 2)
+    assert a["reachable"] + a["unreachable"] == pytest.approx(a["requested"], abs=1e-6)
+    grid.state[grid.inside & ~grid.unreachable] = SCANNED_NO_INDICATION  # everything else scanned
+    assert coverage.completion(grid.areas(), 0.02)[0] == "partial"
+    grid.zone_blocked[:] = False
+    assert coverage.completion(grid.areas(), 0.02)[0] == "completed"  # the same ground without the zone cause
+
+    # Control: the same wall without a zone; nothing is zone-blocked and the cells the
+    # zone blocked are reached by probes through the gap.
+    grid = scanned_west()
+    probes, _, none = coverage.plan_probes(grid, POLICY, BODY, wall, (1.0, 1.5), terrain_fn=wall)
+    assert not none.any()
+    targets = {cell for probe in probes for cell in probe.targets}
+    assert {(int(iy), int(ix)) for iy, ix in zip(*np.nonzero(blocked))} <= targets

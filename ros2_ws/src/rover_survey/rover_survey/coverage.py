@@ -658,6 +658,8 @@ class EvidenceGrid:
         self.obstacle = np.zeros(shape, dtype=bool)
         self.inaccessible = np.zeros(shape, dtype=bool)
         self.route_unreachable = np.zeros(shape, dtype=bool)
+        # R14 rule 7: reachable only through a suspected-hazard keep-out zone (not entered).
+        self.zone_blocked = np.zeros(shape, dtype=bool)
         self.keepout = np.zeros(shape, dtype=bool)  # inside a suspected-hazard keep-out zone (R14)
         # R14 acceptance: when each cell (whole padded grid) first became keep-out, and
         # the cells the body covered after the reaction time had passed for them.
@@ -675,7 +677,7 @@ class EvidenceGrid:
 
     @property
     def unreachable(self) -> np.ndarray:
-        return self.obstacle | self.inaccessible | self.route_unreachable | self.keepout
+        return self.obstacle | self.inaccessible | self.zone_blocked | self.route_unreachable | self.keepout
 
     def set_keepout_from(self, zone_mask_fn) -> None:
         """zone_mask_fn(cx, cy) -> bool array: inside a suspected-hazard keep-out zone.
@@ -803,8 +805,9 @@ class EvidenceGrid:
         keepout = inside & self.keepout
         obstacle = pending & self.obstacle & ~keepout
         inaccessible = pending & self.inaccessible & ~self.obstacle & ~keepout
-        route = pending & self.route_unreachable & ~self.obstacle & ~self.inaccessible & ~keepout
-        unreachable = keepout | obstacle | inaccessible | route
+        zone_blocked = pending & self.zone_blocked & ~self.obstacle & ~self.inaccessible & ~keepout
+        route = pending & self.route_unreachable & ~self.obstacle & ~self.inaccessible & ~self.zone_blocked & ~keepout
+        unreachable = keepout | obstacle | inaccessible | zone_blocked | route
         reachable = inside & ~unreachable
         count = lambda mask: float(np.count_nonzero(mask)) * cell  # noqa: E731
         return {
@@ -817,6 +820,7 @@ class EvidenceGrid:
             "obstacle": count(obstacle),
             "inaccessible": count(inaccessible),
             "route_unreachable": count(route),
+            "zone_blocked": count(zone_blocked),
             "keepout": count(keepout),
             "suspected": count(inside & (self.state == SUSPECTED_HAZARD)),
             "body_unscanned": count(inside & self.body_unscanned),
@@ -936,11 +940,13 @@ def sample_validity(sample: Sample, policy: Policy) -> tuple[bool, str]:
 
 def completion(areas: dict, max_unknown_fraction: float) -> tuple[str, str]:
     """(phase, completion_code). completed = every reachable cell validly scanned under the
-    policy: obstacle and inaccessible cells are reported, route-unreachable ones make it
-    partial, and unknown plus degraded (invalid evidence) must stay within the share."""
+    policy: obstacle and inaccessible cells are reported; route-unreachable ones and ground
+    reachable only through a keep-out zone (rule 7) make it partial; unknown plus degraded
+    (invalid evidence) must stay within the share."""
     open_area = areas["unknown"] + areas["degraded"]
     open_share = open_area / areas["reachable"] if areas["reachable"] > 0 else 1.0
-    if areas["route_unreachable"] == 0 and open_share <= max_unknown_fraction:
+    blocked = areas["route_unreachable"] + areas.get("zone_blocked", 0.0)
+    if blocked == 0 and open_share <= max_unknown_fraction:
         return "completed", CODE_ALL_REACHABLE
     return "partial", CODE_PARTIAL
 
@@ -973,7 +979,8 @@ def run_in_for(policy: Policy, body: Body, step: float = 0.1) -> float:
 
 
 def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start_xy,
-                skip_budget_cells: int = 0, step: float = 0.1) -> tuple[list[Probe], np.ndarray]:
+                skip_budget_cells: int = 0, step: float = 0.1,
+                terrain_fn=None) -> tuple[list[Probe], np.ndarray, np.ndarray]:
     """Probes that bring the detector over every reachable unknown cell.
 
     For the hole cell h nearest the cursor, every approach heading
@@ -984,7 +991,14 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
     the footprint off lethal cells and stay on the grid, and the detector track
     must pass over h. Among all such candidates the one covering the most hole
     cells wins (then the nearest). A hole cell without any candidate is
-    returned as inaccessible. Order is greedy nearest-first.
+    returned as inaccessible. Order: estimated transit time (order_probes).
+
+    terrain_fn: lethal terrain only (lethal_fn without the suspected-hazard
+    keep-out zones). An inaccessible hole cell that a probe could reach if the
+    zones were not there is returned in zone_blocked instead: ground reachable
+    only through a zone is not entered and makes the survey partial
+    (AREA_SURVEY_AND_HAZARD_ROUTING rule 7), unlike ground no footprint-clear
+    pose reaches at all. Returns (probes, inaccessible, zone_blocked).
 
     skip_budget_cells: the probes covering the fewest cells are dropped while
     the cells they would have covered stay within this budget (they remain
@@ -993,9 +1007,10 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
     """
     holes = grid.holes()
     inaccessible = np.zeros(holes.shape, dtype=bool)
+    zone_blocked = np.zeros(holes.shape, dtype=bool)
     hy, hx = np.nonzero(holes)
     if hy.size == 0:
-        return [], inaccessible
+        return [], inaccessible, zone_blocked
     hole_xy = np.column_stack([grid.cx[hy, hx], grid.cy[hy, hx]])
     remaining = np.ones(hy.size, dtype=bool)
     off = policy.detector_offset_m
@@ -1012,15 +1027,15 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
     n_probe_min = max(int(round(policy.min_segment_m / step)), 1)
     k_reach = int(math.floor(reach / step + 1e-9))
 
-    def along(points_local: np.ndarray, h_xy, u) -> np.ndarray:
-        """lethal hit per s for a local point set placed at base(s) = h + (s - off) u, heading u."""
+    def along(points_local: np.ndarray, h_xy, u, fn) -> np.ndarray:
+        """fn (lethal) hit per s for a local point set placed at base(s) = h + (s - off) u, heading u."""
         theta = math.atan2(u[1], u[0])
         c, sn = math.cos(theta), math.sin(theta)
         bx = h_xy[0] + (s_axis - off) * u[0]
         by = h_xy[1] + (s_axis - off) * u[1]
         wx = bx[:, None] + c * points_local[None, :, 0] - sn * points_local[None, :, 1]
         wy = by[:, None] + sn * points_local[None, :, 0] + c * points_local[None, :, 1]
-        return np.asarray(lethal_fn(wx, wy), dtype=bool).any(axis=1)
+        return np.asarray(fn(wx, wy), dtype=bool).any(axis=1)
 
     def covered(a, b) -> np.ndarray:
         """Remaining hole cells within reach of the detector segment a -> b."""
@@ -1030,12 +1045,12 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
         d = hole_xy - (np.asarray(a) + f[:, None] * ab)
         return remaining & (np.einsum("ij,ij->i", d, d) <= reach * reach)
 
-    def candidates(h):
-        """Best probe for hole cell h: (score, approach pose, length, mask) or None."""
+    def candidates(h, fn=lethal_fn):
+        """Best probe for hole cell h with fn as the lethal map: (score, approach pose, length, mask) or None."""
         best = None
         for theta in headings:
             u = np.array([math.cos(theta), math.sin(theta)])
-            clear = ~along(clear_pts, hole_xy[h], u)
+            clear = ~along(clear_pts, hole_xy[h], u, fn)
             # The detector may stop up to `reach` short of h (it still covers it).
             near = [k for k in range(zero, max(zero - k_reach, 0) - 1, -1) if clear[k]]
             if not near:
@@ -1046,7 +1061,7 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
                 lo -= 1
             while hi < len(s_axis) - 1 and clear[hi + 1]:
                 hi += 1
-            turn = ~along(turn_pts, hole_xy[h], u)
+            turn = ~along(turn_pts, hole_xy[h], u, fn)
             for tip in range(hi, near[0] - 1, -1):
                 found = None
                 for n_probe in range(min(n_probe_max, tip - lo - n_run), n_probe_min - 1, -1):
@@ -1107,7 +1122,14 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
             spent += len(probes[k].targets)
             dropped.add(k)
         probes = [probe for k, probe in enumerate(probes) if k not in dropped]
-    return order_probes(probes, start_xy), inaccessible
+    if terrain_fn is not None:
+        for h in np.nonzero(inaccessible[hy, hx])[0]:
+            remaining[h] = True  # candidates() only scores remaining cells
+            if candidates(h, terrain_fn) is not None:
+                inaccessible[hy[h], hx[h]] = False
+                zone_blocked[hy[h], hx[h]] = True
+            remaining[h] = False
+    return order_probes(probes, start_xy), inaccessible, zone_blocked
 
 
 # Transit time model for ordering probes (simulation Nav2: RPP desired 0.4 m/s, slowed near

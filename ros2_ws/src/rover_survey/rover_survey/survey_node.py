@@ -876,7 +876,8 @@ class SurveyNode(Node):
             lethal = self.lethal(g.cx, g.cy)
             np.savez_compressed(
                 os.path.join(directory, f"{name}.npz"), state=g.state, inside=g.inside, obstacle=g.obstacle,
-                inaccessible=g.inaccessible, route=g.route_unreachable, motion=g.motion_scanned,
+                inaccessible=g.inaccessible, zone_blocked=g.zone_blocked, route=g.route_unreachable,
+                motion=g.motion_scanned,
                 hazard=g.motion_hazard, lethal=lethal, cx=g.cx, cy=g.cy, poly=np.array(g.poly),
                 rover=np.array(self.rover_pose() or (np.nan, np.nan, np.nan)))
 
@@ -961,12 +962,16 @@ class SurveyNode(Node):
                 phase, code = "partial", coverage.CODE_PARTIAL
             summary = (f"hazard keep-out {a['keepout']:.1f} m2, suspected clusters {self.grid.suspected_clusters()}, "
                        f"obstacle {a['obstacle']:.1f} m2, beyond detector reach {a['inaccessible']:.1f} m2, "
-                       f"route-unreachable {a['route_unreachable']:.1f} m2, unknown {a['unknown']:.1f} m2, "
+                       f"route-unreachable {a['route_unreachable']:.1f} m2, "
+                       f"only through keep-out {a['zone_blocked']:.1f} m2, unknown {a['unknown']:.1f} m2, "
                        f"body on unscanned ground {a['body_unscanned']:.2f} m2, "
                        f"body in keep-out after reaction {a['body_keepout']:.2f} m2; "
                        f"goals: {', '.join(f'{k} {v}' for k, v in sorted(goals.items()))}; "
                        f"probes: {', '.join(f'{k} {v}' for k, v in sorted(probes_done.items())) or 'none'}; "
                        f"hazard replans: {', '.join(f'{k} {v}' for k, v in sorted(replans.items())) or 'none'}")
+            if a["zone_blocked"] > 0:  # rule 7: the zone is not crossed, the rest is surveyed
+                reason += (f"{a['zone_blocked']:.1f} m2 reachable only through a suspected-hazard keep-out zone, "
+                           "not entered; ")
             if phase == "completed":
                 return self.finish(handle, phase, code, f"Reachable cells visited under policy; {summary} "
                                    "(not a safety certification)", True)
@@ -1064,15 +1069,20 @@ class SurveyNode(Node):
             with self.lock:
                 # "Beyond detector reach" is re-judged every round: ground around a hole
                 # scanned by the previous round's probes can make it reachable now.
+                # So is "reachable only through a keep-out zone" (zones grow, ground scanned).
                 self.grid.inaccessible[:] = False
+                self.grid.zone_blocked[:] = False
                 self.classify_unreachable()
                 reachable_cells = self.grid.areas()["reachable"] / self.policy.cell_m ** 2
                 budget = int(self.skip_budget_share * self.max_unknown_fraction * reachable_cells)
-                probes, inaccessible = coverage.plan_probes(self.grid, self.policy, self.body, self.lethal,
-                                                            self.rover_xy() or start, skip_budget_cells=budget)
+                probes, inaccessible, zone_blocked = coverage.plan_probes(
+                    self.grid, self.policy, self.body, self.lethal, self.rover_xy() or start,
+                    skip_budget_cells=budget, terrain_fn=self.lethal_terrain)
                 self.grid.inaccessible |= inaccessible
+                self.grid.zone_blocked |= zone_blocked
             self.get_logger().info(f"survey {goal.mission_id}: hole pass {round_index + 1}: {len(probes)} probes, "
-                                   f"{int(inaccessible.sum())} cells beyond detector reach")
+                                   f"{int(inaccessible.sum())} cells beyond detector reach, "
+                                   f"{int(zone_blocked.sum())} reachable only through a keep-out zone")
             self.debug_dump(f"{goal.mission_id}_pass{round_index + 1}")
             if not probes:
                 break

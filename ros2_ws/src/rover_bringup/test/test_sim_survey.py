@@ -88,6 +88,13 @@ OBSTACLE_MIN_FAR_SCANNED = 0.98        # ... must be scanned
 # location criterion below (unknown cells, inaccessible included, near lethal only).
 OBSTACLE_MIN_VALID_OF_REACHABLE = 0.98  # valid_scanned / reachable
 OBSTACLE_WALL_TIMEOUT_S = 2400.0
+# Revised before the R14 acceptance with rule 7 (ADR 2026-11-23 R14 Bölge Tepkisi):
+# ground a probe could reach only through a suspected-hazard keep-out zone is not
+# entered and ends the survey partial with that reason (AREA_SURVEY_AND_HAZARD_ROUTING
+# rule 7). The synthetic targets sit next to the polygons, so a zone may cause it.
+# Accepted: completed, or partial whose only cause is that ground (route-unreachable
+# 0, a zone exists, reason in the detail); every other threshold unchanged.
+ZONE_BLOCKED_REASON = "reachable only through a suspected-hazard keep-out zone, not entered"
 
 # Humble Nav2 action servers abort in their SIGINT cleanup when a behavior is still
 # publishing (EXP_SURVEY_003 attempt 11: rcl_action feedback; R14 regression zr2:
@@ -295,8 +302,15 @@ class TestSurvey(unittest.TestCase):
         print(f"{mission_id}: cells >= {OBSTACLE_FAR_M} m from lethal: {far}, scanned {scanned}", flush=True)
         requested = final.requested_area_m2
         self.assertEqual(wrapped.status, GoalStatus.STATUS_SUCCEEDED)
-        self.assertEqual(final.phase, "completed", final.detail)
-        self.assertEqual(final.completion_code, "ALL_REACHABLE_CELLS_VISITED")
+        zone_blocked = detail_area(final.detail, "only through keep-out")
+        if zone_blocked > 0:  # rule 7 partial, the only accepted partial
+            self.assertEqual(final.phase, "partial", final.detail)
+            self.assertEqual(final.completion_code, "PARTIAL_UNSCANNED_OR_UNREACHABLE")
+            self.assertIn(ZONE_BLOCKED_REASON, final.detail)
+            self.assertTrue(self.zones is not None and len(self.zones.zones) > 0, "zone-blocked without a zone")
+        else:
+            self.assertEqual(final.phase, "completed", final.detail)
+            self.assertEqual(final.completion_code, "ALL_REACHABLE_CELLS_VISITED")
         self.assertAlmostEqual(requested, 9.0 if "box-large" not in mission_id else 16.0, places=3)
         self.assertLessEqual(final.unknown_area_m2, 0.02 * final.reachable_area_m2 + 1e-6)
         self.assertEqual(detail_area(final.detail, "route-unreachable"), 0.0)
@@ -311,7 +325,8 @@ class TestSurvey(unittest.TestCase):
         self.assertEqual(final.suspected_hazard_count, 0)
         # Lane-end turns outside box-large pass inert_01 (3.0, 1.5): a suspected-hazard
         # zone may appear there (R14 chain in every navigation sim). Then it must be
-        # handled: no body in it after the reaction time, survey still completed.
+        # handled: no body in it after the reaction time, survey completed (or partial
+        # only for ground behind the zone, rule 7).
         self.assertEqual(detail_area(final.detail, "body in keep-out after reaction"), 0.0)
         for zone in (self.zones.zones if self.zones is not None else []):
             xs = [p.x for p in zone.boundary.points]
