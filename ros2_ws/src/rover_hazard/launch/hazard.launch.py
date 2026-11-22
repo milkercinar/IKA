@@ -16,7 +16,9 @@ def generate_launch_description():
     return LaunchDescription(
         [
             DeclareLaunchArgument("use_sim_time", default_value="false"),
-            DeclareLaunchArgument("policy_file", default_value=os.path.join(share, "config", "hazard_simulation.yaml")),
+            # Own argument name: an included launch shares the parent's launch
+            # configurations, and survey.launch.py already sets "policy_file".
+            DeclareLaunchArgument("hazard_policy_file", default_value=os.path.join(share, "config", "hazard_simulation.yaml")),
             Node(
                 package="rover_hazard",
                 executable="hazard_zone_manager",
@@ -24,7 +26,7 @@ def generate_launch_description():
                 output="screen",
                 parameters=[{
                     "use_sim_time": ParameterValue(LaunchConfiguration("use_sim_time"), value_type=bool),
-                    "policy_file": LaunchConfiguration("policy_file"),
+                    "policy_file": LaunchConfiguration("hazard_policy_file"),
                 }],
             ),
         ]
