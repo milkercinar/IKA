@@ -554,8 +554,12 @@ class EvidenceGrid:
         return self.obstacle | self.inaccessible | self.route_unreachable | self.keepout
 
     def set_keepout_from(self, zone_mask_fn) -> None:
-        """zone_mask_fn(cx, cy) -> bool array: inside a suspected-hazard keep-out zone."""
-        self.keepout |= self.inside & np.asarray(zone_mask_fn(self.cx, self.cy), dtype=bool) & self.pending()
+        """zone_mask_fn(cx, cy) -> bool array: inside a suspected-hazard keep-out zone.
+
+        The whole zone is kept out, whatever evidence its cells already hold (the
+        detector swath covers most of it before the zone exists): it is reported as
+        keep-out, not as reachable or validly scanned ground."""
+        self.keepout |= self.inside & np.asarray(zone_mask_fn(self.cx, self.cy), dtype=bool)
 
     def mark_zone_time(self, zone_mask_fn, now: float) -> None:
         """Record now for cells that entered a keep-out zone since the last call."""
@@ -657,7 +661,7 @@ class EvidenceGrid:
         cell = self.res * self.res
         inside = self.inside
         pending = inside & self.pending()
-        keepout = pending & self.keepout
+        keepout = inside & self.keepout
         obstacle = pending & self.obstacle & ~keepout
         inaccessible = pending & self.inaccessible & ~self.obstacle & ~keepout
         route = pending & self.route_unreachable & ~self.obstacle & ~self.inaccessible & ~keepout

@@ -485,3 +485,64 @@ def test_body_counts_in_keepout_only_after_the_reaction_time():
     # A zone published later keeps its own (later) time.
     grid.mark_zone_time(zone_at(0.8, 0.8, 0.4), now=200.0)
     assert grid.body_in_keepout((0.8, 0.8, 0.0), BODY, now=210.0, reaction_s=20.0) == 0
+
+
+def test_zone_found_mid_survey_is_planned_around_and_the_survey_completes():
+    """R14 planning chain with perfect execution: the anomaly baseline turns lane samples
+    over a target into a zone (uncertainty + 0.3 m margin, as rover_hazard); the lane is
+    left there, later lanes and hole probes treat the zone as lethal and the survey still
+    completes with the zone reported as keep-out."""
+    from rover_survey.anomaly import AnomalyClusterer, AnomalyPolicy
+    target, sigma, peak, margin = (5.0, 2.0), 0.25, 0.9, 0.30
+    clusterer = AnomalyClusterer(AnomalyPolicy(signal_threshold=POLICY.indication_threshold))
+    zone = {}
+
+    def in_zone(xs, ys):
+        if not zone:
+            return np.zeros(np.shape(xs), dtype=bool)
+        return (np.asarray(xs) - zone["x"]) ** 2 + (np.asarray(ys) - zone["y"]) ** 2 <= zone["r"] ** 2
+
+    lethal = lambda xs, ys: boxes_lethal()(xs, ys) | in_zone(xs, ys)  # noqa: E731
+    grid = EvidenceGrid(FIELD, POLICY)
+    after_zone = []
+
+    def drive(poses) -> bool:
+        """Sample along poses; stop at the pose where a (new) zone appears. Returns completed."""
+        for pose in poses:
+            if zone:
+                after_zone.append(pose)
+            x, y, yaw = pose
+            dx, dy = x + math.cos(yaw) * POLICY.detector_offset_m, y + math.sin(yaw) * POLICY.detector_offset_m
+            s = peak * math.exp(-((dx - target[0]) ** 2 + (dy - target[1]) ** 2) / (2 * sigma ** 2))
+            grid.add_sample(dx, dy, valid=True, indication=s >= POLICY.indication_threshold)
+            a = clusterer.add(dx, dy, s, valid=True)
+            if a is not None and not zone:
+                zone.update(x=a.x, y=a.y, r=a.uncertainty_m + margin)
+                return False
+        return True
+
+    for lane in coverage.plan_lanes(FIELD, POLICY, start_xy=(0.0, 0.0)):
+        grid.set_unreachable_from(boxes_lethal())
+        grid.set_keepout_from(in_zone)
+        for piece in coverage.lane_segments(lane, POLICY, BODY, lethal):
+            (x0, y0, _), (x1, y1, _) = piece.start, piece.end
+            if not drive(track(piece.start, math.hypot(x1 - x0, y1 - y0))):
+                after_zone.clear()  # the escape backs out along the scanned track
+                break
+    assert zone and math.hypot(zone["x"] - target[0], zone["y"] - target[1]) < 0.35
+    for _ in range(3):
+        grid.set_unreachable_from(boxes_lethal())
+        grid.set_keepout_from(in_zone)
+        cells = int(0.5 * 0.02 * grid.areas()["reachable"] / POLICY.cell_m ** 2)
+        probes, inaccessible = coverage.plan_probes(grid, POLICY, BODY, lethal, (0.0, 0.0), skip_budget_cells=cells)
+        grid.inaccessible = inaccessible
+        for probe in probes:
+            drive(track(probe.approach, probe.run_in_m + probe.length_m))
+        if not probes:
+            break
+    grid.set_keepout_from(in_zone)
+    a = grid.areas()
+    assert not any(footprint_touches(p, in_zone, 0.0, outline=True) for p in after_zone)
+    assert a["keepout"] > 0.0 and a["suspected"] > 0.0
+    assert coverage.completion(a, 0.02)[0] == "completed", a
+    assert a["valid_scanned"] >= 0.85 * a["requested"] - a["keepout"] - a["suspected"]
