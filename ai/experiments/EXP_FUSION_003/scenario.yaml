@@ -1,0 +1,22 @@
+# EXP_FUSION_003 placements and runs. Test-only objects spawned into the running canonical world
+# (world coordinates, metres; the world file is not changed). The rover starts at its spawn pose
+# (origin, yaw 0) and is commanded straight on /cmd_vel; a fresh simulation is started for every run.
+# Path check (2026-11-25): no world or generated-feature collision within |y| <= 1.0 m for x in 0..10 m.
+# Clearances: person 2.1 m to tree_002, backpack 0.8 m to obstacle_box_large, red box 2.2 m to rock_292.
+# All objects are >= 1.1 m to the side of the path, outside the 0.49 m front stop zone.
+models:
+  person: {uri: "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Casual female/4", class_id: person, height_m: 1.7}
+  backpack: {uri: "https://fuel.gazebosim.org/1.0/OpenRobotics/models/JanSport Backpack Red/6", class_id: backpack, height_m: 0.45}
+objects:
+  person: [9.0, -1.3]
+  backpack: [4.5, 1.1]
+red_box: {center: [3.0, -1.6, 0.5], size: [1.0, 1.0, 1.0]}
+# command: linear m/s, angular rad/s on /cmd_vel; drive_s: command duration; record: [start_s, end_s] after the command starts
+runs:
+  V0: {linear: 0.0, angular: 0.0, drive_s: 20, record: [2, 18]}      # static control, same scene
+  V1: {linear: 0.25, angular: 0.0, drive_s: 32, record: [3, 31]}     # slow straight drive (about 8 m)
+  V2: {linear: 0.5, angular: 0.0, drive_s: 16, record: [2, 15]}      # straight drive at the smoother's maximum (about 8 m)
+  W1: {linear: 0.15, angular: 0.4, drive_s: 16, record: [2, 15]}     # turning on a ~0.4 m radius near the start (about one turn)
+eligibility:
+  range_m: {person: [2.0, 10.5], backpack: [2.0, 7.0]}   # horizontal, from the camera; the static EXP_FUSION_002 ranges
+  edge_margin_px: 10

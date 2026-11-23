@@ -1,0 +1,334 @@
+{
+  "experiment": "EXP_FUSION_002",
+  "created_utc": "2026-11-25T10:34:15+00:00",
+  "scans_per_config": {
+    "C1": 30,
+    "C2": 30,
+    "C3": 32,
+    "C4": 33,
+    "C5": 33
+  },
+  "overall": {
+    "matched": 283,
+    "supported": 283,
+    "support_share": 1.0,
+    "horizontal_error_m": {
+      "n": 283,
+      "median": 0.154,
+      "mean": 0.154,
+      "p95": 0.175,
+      "max": 0.187
+    },
+    "range_error_m": {
+      "n": 283,
+      "median": 0.151,
+      "mean": 0.149,
+      "p95": 0.163,
+      "max": 0.176
+    },
+    "range_bias_m": {
+      "n": 283,
+      "median": -0.151,
+      "mean": -0.149,
+      "p95": -0.122,
+      "max": -0.116
+    }
+  },
+  "targets": {
+    "T1_support_ge_0.90": true,
+    "T2_horizontal_median_le_0.30_and_p95_le_0.60": true,
+    "T3_range_median_le_0.30": true
+  },
+  "by_class": {
+    "backpack": {
+      "matched": 125,
+      "supported": 125,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 125,
+        "median": 0.154,
+        "mean": 0.154,
+        "p95": 0.16,
+        "max": 0.162
+      },
+      "range_error_m": {
+        "n": 125,
+        "median": 0.153,
+        "mean": 0.153,
+        "p95": 0.16,
+        "max": 0.161
+      },
+      "range_bias_m": {
+        "n": 125,
+        "median": -0.153,
+        "mean": -0.153,
+        "p95": -0.147,
+        "max": -0.142
+      }
+    },
+    "person": {
+      "matched": 158,
+      "supported": 158,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 158,
+        "median": 0.153,
+        "mean": 0.153,
+        "p95": 0.178,
+        "max": 0.187
+      },
+      "range_error_m": {
+        "n": 158,
+        "median": 0.145,
+        "mean": 0.145,
+        "p95": 0.166,
+        "max": 0.176
+      },
+      "range_bias_m": {
+        "n": 158,
+        "median": -0.145,
+        "mean": -0.145,
+        "p95": -0.121,
+        "max": -0.116
+      }
+    }
+  },
+  "by_config_class": {
+    "C1/person": {
+      "matched": 30,
+      "supported": 30,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 30,
+        "median": 0.153,
+        "mean": 0.153,
+        "p95": 0.155,
+        "max": 0.155
+      },
+      "range_error_m": {
+        "n": 30,
+        "median": 0.143,
+        "mean": 0.142,
+        "p95": 0.144,
+        "max": 0.145
+      },
+      "range_bias_m": {
+        "n": 30,
+        "median": -0.143,
+        "mean": -0.142,
+        "p95": -0.14,
+        "max": -0.139
+      }
+    },
+    "C1/backpack": {
+      "matched": 30,
+      "supported": 30,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 30,
+        "median": 0.153,
+        "mean": 0.153,
+        "p95": 0.158,
+        "max": 0.158
+      },
+      "range_error_m": {
+        "n": 30,
+        "median": 0.153,
+        "mean": 0.153,
+        "p95": 0.158,
+        "max": 0.158
+      },
+      "range_bias_m": {
+        "n": 30,
+        "median": -0.153,
+        "mean": -0.153,
+        "p95": -0.149,
+        "max": -0.148
+      }
+    },
+    "C2/person": {
+      "matched": 30,
+      "supported": 30,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 30,
+        "median": 0.132,
+        "mean": 0.132,
+        "p95": 0.136,
+        "max": 0.139
+      },
+      "range_error_m": {
+        "n": 30,
+        "median": 0.122,
+        "mean": 0.123,
+        "p95": 0.128,
+        "max": 0.13
+      },
+      "range_bias_m": {
+        "n": 30,
+        "median": -0.122,
+        "mean": -0.123,
+        "p95": -0.118,
+        "max": -0.116
+      }
+    },
+    "C2/backpack": {
+      "matched": 30,
+      "supported": 30,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 30,
+        "median": 0.151,
+        "mean": 0.152,
+        "p95": 0.161,
+        "max": 0.161
+      },
+      "range_error_m": {
+        "n": 30,
+        "median": 0.151,
+        "mean": 0.152,
+        "p95": 0.161,
+        "max": 0.161
+      },
+      "range_bias_m": {
+        "n": 30,
+        "median": -0.151,
+        "mean": -0.152,
+        "p95": -0.143,
+        "max": -0.142
+      }
+    },
+    "C3/person": {
+      "matched": 32,
+      "supported": 32,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 32,
+        "median": 0.153,
+        "mean": 0.153,
+        "p95": 0.16,
+        "max": 0.163
+      },
+      "range_error_m": {
+        "n": 32,
+        "median": 0.15,
+        "mean": 0.15,
+        "p95": 0.157,
+        "max": 0.16
+      },
+      "range_bias_m": {
+        "n": 32,
+        "median": -0.15,
+        "mean": -0.15,
+        "p95": -0.143,
+        "max": -0.14
+      }
+    },
+    "C3/backpack": {
+      "matched": 32,
+      "supported": 32,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 32,
+        "median": 0.156,
+        "mean": 0.156,
+        "p95": 0.159,
+        "max": 0.162
+      },
+      "range_error_m": {
+        "n": 32,
+        "median": 0.153,
+        "mean": 0.153,
+        "p95": 0.156,
+        "max": 0.16
+      },
+      "range_bias_m": {
+        "n": 32,
+        "median": -0.153,
+        "mean": -0.153,
+        "p95": -0.15,
+        "max": -0.149
+      }
+    },
+    "C4/person": {
+      "matched": 33,
+      "supported": 33,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 33,
+        "median": 0.174,
+        "mean": 0.175,
+        "p95": 0.185,
+        "max": 0.187
+      },
+      "range_error_m": {
+        "n": 33,
+        "median": 0.162,
+        "mean": 0.163,
+        "p95": 0.173,
+        "max": 0.176
+      },
+      "range_bias_m": {
+        "n": 33,
+        "median": -0.162,
+        "mean": -0.163,
+        "p95": -0.156,
+        "max": -0.154
+      }
+    },
+    "C4/backpack": {
+      "matched": 33,
+      "supported": 33,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 33,
+        "median": 0.155,
+        "mean": 0.155,
+        "p95": 0.16,
+        "max": 0.161
+      },
+      "range_error_m": {
+        "n": 33,
+        "median": 0.155,
+        "mean": 0.155,
+        "p95": 0.159,
+        "max": 0.161
+      },
+      "range_bias_m": {
+        "n": 33,
+        "median": -0.155,
+        "mean": -0.155,
+        "p95": -0.148,
+        "max": -0.145
+      }
+    },
+    "C5/person": {
+      "matched": 33,
+      "supported": 33,
+      "support_share": 1.0,
+      "horizontal_error_m": {
+        "n": 33,
+        "median": 0.153,
+        "mean": 0.153,
+        "p95": 0.157,
+        "max": 0.159
+      },
+      "range_error_m": {
+        "n": 33,
+        "median": 0.146,
+        "mean": 0.146,
+        "p95": 0.15,
+        "max": 0.153
+      },
+      "range_bias_m": {
+        "n": 33,
+        "median": -0.146,
+        "mean": -0.146,
+        "p95": -0.142,
+        "max": -0.141
+      }
+    }
+  },
+  "unmatched_detections": {},
+  "scans_object_not_detected": {}
+}

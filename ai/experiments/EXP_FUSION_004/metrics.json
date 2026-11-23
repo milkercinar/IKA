@@ -1,0 +1,309 @@
+{
+  "experiment": "EXP_FUSION_004",
+  "created_utc": "2026-11-25T12:48:00+00:00",
+  "runs": {
+    "T1": {
+      "command": {
+        "linear": 0.15,
+        "angular": 0.4,
+        "drive_s": 40,
+        "record": [
+          2,
+          38
+        ]
+      },
+      "detections": {
+        "scans": 170,
+        "motion": {
+          "speed_mps": {
+            "n": 169,
+            "median": 0.174,
+            "mean": 0.161,
+            "p95": 0.174,
+            "max": 0.174
+          },
+          "yaw_rate_radps": {
+            "n": 169,
+            "median": 0.464,
+            "mean": 0.428,
+            "p95": 0.464,
+            "max": 0.464
+          }
+        },
+        "by_class": {
+          "person": {
+            "eligible_scans": 39,
+            "hits": 39,
+            "recall": 1.0,
+            "eligible_range_m": {
+              "n": 39,
+              "median": 4.114,
+              "mean": 4.124,
+              "p95": 4.377,
+              "max": 4.4
+            },
+            "support_share": 1.0,
+            "horizontal_error_m": {
+              "n": 39,
+              "median": 0.131,
+              "mean": 0.127,
+              "p95": 0.144,
+              "max": 0.145
+            },
+            "range_error_m": {
+              "n": 39,
+              "median": 0.12,
+              "mean": 0.114,
+              "p95": 0.136,
+              "max": 0.139
+            },
+            "range_bias_m": {
+              "n": 39,
+              "median": -0.12,
+              "mean": -0.114,
+              "p95": -0.075,
+              "max": -0.069
+            }
+          },
+          "backpack": {
+            "eligible_scans": 43,
+            "hits": 43,
+            "recall": 1.0,
+            "eligible_range_m": {
+              "n": 43,
+              "median": 2.604,
+              "mean": 2.651,
+              "p95": 2.874,
+              "max": 2.952
+            },
+            "support_share": 1.0,
+            "horizontal_error_m": {
+              "n": 43,
+              "median": 0.158,
+              "mean": 0.159,
+              "p95": 0.173,
+              "max": 0.179
+            },
+            "range_error_m": {
+              "n": 43,
+              "median": 0.156,
+              "mean": 0.158,
+              "p95": 0.172,
+              "max": 0.177
+            },
+            "range_bias_m": {
+              "n": 43,
+              "median": -0.156,
+              "mean": -0.158,
+              "p95": -0.149,
+              "max": -0.14
+            }
+          }
+        },
+        "false_alarms": {
+          "count": 5,
+          "per_100_scans": 2.94,
+          "items": [
+            {
+              "class": "backpack",
+              "score": 0.594,
+              "scan": "scan_023.npz"
+            },
+            {
+              "class": "person",
+              "score": 0.834,
+              "scan": "scan_049.npz"
+            },
+            {
+              "class": "backpack",
+              "score": 0.888,
+              "scan": "scan_109.npz"
+            },
+            {
+              "class": "backpack",
+              "score": 0.743,
+              "scan": "scan_130.npz"
+            },
+            {
+              "class": "person",
+              "score": 0.794,
+              "scan": "scan_156.npz"
+            }
+          ]
+        }
+      },
+      "colorization": {
+        "clouds": 183,
+        "box": 351351,
+        "box_red": 349471,
+        "surround": 311781,
+        "surround_red": 10107,
+        "box_recall": 0.9946,
+        "bleed": 0.0324,
+        "per_cloud_box_recall": {
+          "n": 61,
+          "median": 0.995,
+          "mean": 0.982,
+          "p95": 1.0,
+          "max": 1.0
+        }
+      },
+      "achieved": true
+    },
+    "T2": {
+      "command": {
+        "linear": 0.3,
+        "angular": 0.8,
+        "drive_s": 20,
+        "record": [
+          2,
+          18
+        ]
+      },
+      "detections": {
+        "scans": 76,
+        "motion": {
+          "speed_mps": {
+            "n": 75,
+            "median": 0.348,
+            "mean": 0.324,
+            "p95": 0.348,
+            "max": 0.348
+          },
+          "yaw_rate_radps": {
+            "n": 75,
+            "median": 0.929,
+            "mean": 0.865,
+            "p95": 0.929,
+            "max": 0.929
+          }
+        },
+        "by_class": {
+          "person": {
+            "eligible_scans": 13,
+            "hits": 13,
+            "recall": 1.0,
+            "eligible_range_m": {
+              "n": 13,
+              "median": 3.979,
+              "mean": 4.063,
+              "p95": 4.351,
+              "max": 4.378
+            },
+            "support_share": 1.0,
+            "horizontal_error_m": {
+              "n": 13,
+              "median": 0.125,
+              "mean": 0.13,
+              "p95": 0.16,
+              "max": 0.169
+            },
+            "range_error_m": {
+              "n": 13,
+              "median": 0.112,
+              "mean": 0.114,
+              "p95": 0.13,
+              "max": 0.138
+            },
+            "range_bias_m": {
+              "n": 13,
+              "median": -0.112,
+              "mean": -0.114,
+              "p95": -0.099,
+              "max": -0.097
+            }
+          },
+          "backpack": {
+            "eligible_scans": 18,
+            "hits": 18,
+            "recall": 1.0,
+            "eligible_range_m": {
+              "n": 18,
+              "median": 2.586,
+              "mean": 2.628,
+              "p95": 2.907,
+              "max": 2.943
+            },
+            "support_share": 1.0,
+            "horizontal_error_m": {
+              "n": 18,
+              "median": 0.158,
+              "mean": 0.16,
+              "p95": 0.173,
+              "max": 0.174
+            },
+            "range_error_m": {
+              "n": 18,
+              "median": 0.156,
+              "mean": 0.157,
+              "p95": 0.17,
+              "max": 0.173
+            },
+            "range_bias_m": {
+              "n": 18,
+              "median": -0.156,
+              "mean": -0.157,
+              "p95": -0.147,
+              "max": -0.143
+            }
+          }
+        },
+        "false_alarms": {
+          "count": 2,
+          "per_100_scans": 2.63,
+          "items": [
+            {
+              "class": "person",
+              "score": 0.462,
+              "scan": "scan_023.npz"
+            },
+            {
+              "class": "backpack",
+              "score": 0.787,
+              "scan": "scan_055.npz"
+            }
+          ]
+        }
+      },
+      "colorization": {
+        "clouds": 75,
+        "box": 134301,
+        "box_red": 133735,
+        "surround": 128058,
+        "surround_red": 3931,
+        "box_recall": 0.9958,
+        "bleed": 0.0307,
+        "per_cloud_box_recall": {
+          "n": 26,
+          "median": 0.998,
+          "mean": 0.995,
+          "p95": 1.0,
+          "max": 1.0
+        }
+      },
+      "achieved": true
+    }
+  },
+  "targets": {
+    "T1": {
+      "D1_person_recall_ge_0.90": true,
+      "P1_person_support_ge_0.90": true,
+      "P2_person_horizontal_median_le_0.30_p95_le_0.60": true,
+      "D1_backpack_recall_ge_0.90": true,
+      "P1_backpack_support_ge_0.90": true,
+      "P2_backpack_horizontal_median_le_0.30_p95_le_0.60": true,
+      "C1_box_recall_ge_0.95_bleed_le_0.10": true,
+      "F1_false_alarms_per_100_le_1": false
+    },
+    "T2": {
+      "D1_person_recall_ge_0.90": "NOT_ENOUGH_DATA",
+      "P1_person_support_ge_0.90": true,
+      "P2_person_horizontal_median_le_0.30_p95_le_0.60": true,
+      "D1_backpack_recall_ge_0.90": "NOT_ENOUGH_DATA",
+      "P1_backpack_support_ge_0.90": true,
+      "P2_backpack_horizontal_median_le_0.30_p95_le_0.60": true,
+      "C1_box_recall_ge_0.95_bleed_le_0.10": true,
+      "F1_false_alarms_per_100_le_1": false
+    }
+  }
+}

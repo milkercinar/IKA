@@ -4,6 +4,25 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-23 — R14-HAZARD-SLICE1-043 — R14 dilim 1: şüpheli bölge → keep-out → onaysız yeniden planlama
+
+- Kayıt durumu: PARTIAL (R14 IN_PROGRESS; dilim 1 simülasyon kabulü 9/9; B4 ve EXP_GROUND_001 bağlantısı açık)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "Ben gelene kadar durma ... test sonuçlarına göre projeyi revize edip en iyi duruma getir ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış" talimatları; 3 tekrarlı kabul ve koşudan önce sabit eşikler korundu.
+- İstek ve kapsam: MVP R14: dedektör belirtisi → şüpheli tehlike bölgesi → Nav2 keep-out → operatör onaysız yeniden planlama; ulaşılamayan zeminin gerekçeli `partial` raporu; R14 koduyla R13 regresyonları.
+- Başlangıç durumu: `develop` R13 dilim 2d; `feature/hazard-r14-keepout` EXP_HAZARD_001 deneme 4 (bölgesiz alanlarda) geçmişti, ama engelli alanlar R14 koduyla bölge çalkantısı, keep-out içinde gövde (0.44 m²) ve sıkışmalar gösteriyordu.
+- Ayrıntılı yapılanlar: Bölge büyüme toleransı; Nav2 KeepoutFilter maskesinin ayak izi kadar şişirilmesi (Humble filtreleri şişirmez); kendi izinden ve yaklaşma zemininden geri çekilme; ileri kaçış; sonda sırası (en yakın-önce + 2-opt); madde 7 (bölgeden geçmeden ulaşılamayan zemin `partial`); geri çıkıştan önce hatta dönüş; kesilen boşluk turunun yenilenmesi; sondaların planlanan çizgide sürülmesi; dönüş noktası denetimi (planlayıcı diskinden 0.1 m küçük disk, hep açık, saniyede bir; `map_replan`) ve şerit sürdürme; tek harita anlık görüntüsü ve büyüyen maliyet haritasında görülmüş engellerin taşınması; boşluk turunda dedektör beklemesi. Dönüş payını 0.25 → 0.10 m küçültme deneyi (EXP_SURVEY_005) r14m3 kanıtıyla koşudan önce geri çekildi (dal develop'a gitmez).
+- Kabul geçmişi: Kabul 1 r14k (büyük kutu %97.1, keep-out içinde gövde 0.36 m²) ve kabul 2 r14m (küçük kutu %95.2: bıçak sırtı sonda; hazard: şerit ucunda 5 dk takılma) geçmedi. r14n (denetim devreye girmedi) ve r14p (sütun 5 s'de durdu) erken durduruldu. Kabul 3 r14q1–3 (`c42f082`) 9/9 PASSED.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_hazard/**` (yeni paket); `ros2_ws/src/rover_survey/{rover_survey/anomaly.py,rover_survey/coverage.py,rover_survey/survey_node.py,config/survey_simulation.yaml,launch/survey.launch.py,test/test_anomaly.py,test/test_coverage.py,README.md}`; `ros2_ws/src/rover_navigation/config/nav2_simulation.yaml`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,package.xml,CMakeLists.txt,test/test_sim_hazard.py,test/test_sim_survey.py,test/test_sim_survey_faults.py}`; `compatibility/topic_contract.yaml`; `interfaces/tests/validate_ros_contract.py`; `docs/10_interfaces_protocols/ROS2_INTERFACE_CONTRACT.md` (özel ad alanı notu); `docs/05_autonomy/AREA_SURVEY_AND_HAZARD_ROUTING.md`; `DECISIONS.md`; `people/oguzhan_elmas/MVP_PLAN.md`; `workspaces/_shared/HANDOFF.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; `workspaces/rover_core/experiments/{EXP_HAZARD_001,EXP_SURVEY_003,EXP_SURVEY_004,EXP_SURVEY_005}.md`; bu günlük.
+- Kararlar ve contract etkisi: ADR "R14 Dilim 1", "R13/R14 Geçiş Maliyeti", "R14 Bölge Tepkisi" (kabul r14k ve r14m revizyonları). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0, `survey-policy-v0.1` ve `hazard-policy-v0.1` değişmedi; yeni Nav2 girdileri özel `/rover_hazard/*` ve `/rover_survey/*` ad alanlarında.
+- Doğrulama: Kabul 3: EXP_SURVEY_003 engelli alanlar 3/3 (büyük kutu 1775–1997 s, bir tekrar madde 7 `partial`; route-unreachable 0, keep-out içinde gövde 0.00, geçerli / ulaşılabilir ≥ 0.991); EXP_HAZARD_001 deneme 7 3/3 (610–643 s, anomali hatası 0.12–0.16 m, taranmamışta gövde ≤ 0.20 m²); EXP_SURVEY_004 3/3. Birim: `rover_survey` 71, `rover_hazard` 10. Doğrulayıcılar ve yerel CI adımları teslim öncesi.
+- Çalıştırılmayanlar: Fiziksel test; GUI/Ground Station'dan gözle bölge gösterimi; Baran'ın B4 düğümüyle `test_sim_hazard` (düğüm yok); büyük (> 16 m²) alan.
+- Git teslimi: `feature/hazard-r14-keepout` → `origin/develop` birleştirmesi → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Baran: B4 anomali düğümü aynı sözleşmeyle (`workspaces/_shared/HANDOFF.md` R14 kaydı). Zeynep: detail'de `only through keep-out`, `map_replan` (bilgi; sözleşme değişmedi).
+- Açık riskler ve TBD: Sahip incelemeleri (poligon dışı dönüş/yaklaşma zemini, kendi iz, yaklaşma zemininden kaçış, bölgeli her taramanın `partial` bitmesi, sürdürülen şerit ucunun poligon içinde dönmesi); büyük kutu alanında 2–4. şeritler dönüş diskine sığmıyor (ortalama 1868 s, sınır 2400 s); fiziksel lokalizasyon hatasında kendi iz doğruluğu TBD; dedektör ve bölge değerleri sim varsayımı.
+- Sonraki adım: R9 Gateway dalı: R14'ü birleştir, harita arşivini Gazebo'da doğrula, survey/anomali köprüsü testleri, develop'a teslim.
+
 ## 2026-11-22 — R13-SURVEY-SLICE2D-042 — R13 dilim 2d: şerit ucu dönüşleri poligon dışında, erim dışı her turda yeniden
 
 - Kayıt durumu: PARTIAL (R13 IN_PROGRESS; dilim 2d teslim; kalan harita kaydet/geri yükle)

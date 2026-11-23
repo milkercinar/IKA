@@ -1,5 +1,101 @@
 # Worklog - AI / Perception
 
+## 2026-11-25 - AI-TURNING-001 dönüşte algılama/renklendirme, yanlış alarmlar, test kararsızlığı (`EXP_FUSION_004`, MVP I15)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-TURNING-001`, branch `feature/ai-exp-fusion-004-turning`
+- Yapılanlar: Ön kayıt `ca6ccca` (15:42). EXP_FUSION_003 orkestratörü yeniden kullanılabilir yapıldı; değerlendiriciye yanlış alarm, `--min-eligible`, `--experiment`. T1 (0.46 rad/s) ve T2 (0.93 rad/s) kaydı. Yanlış alarmların sonradan incelemesi. `rover_perception` testlerindeki ara sıra hata yakalandı ve giderildi. STATUS ve OGRENME_REHBERI güncellendi.
+- Doğrulama (actually run): T1 7/8 hedef (F1 kaldı); T2 P1/P2/C1 geçti, D1 yeterli veri yok (13/18 < 20), F1 kaldı. Kutu recall 0.995/0.996. 18 yanlış alarmın 18'i kenarda yarım görünen gerçek nesne; olmayan nesne 0/560 tarama. Testler: düzeltme öncesi 10 koşunun 1'inde `assert 2 == 1` (test_detection_node, ikinci model), sonrası 12 taze derlemede 33/33. Validatörler geçti.
+- Çalıştırılmayan: kenar farkında yanlış alarm ölçüsü (yeni ön kayıt gerekir); gerçek donanım.
+- Sonuç: I15 DONE.
+- Sonraki adım: W09 raporu.
+- Handoff: none.
+
+## 2026-11-25 - AI-MOTION-001 hareket halinde algılama/konum/renklendirme (`EXP_FUSION_003`, MVP I14)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-MOTION-001`, branch `feature/ai-exp-fusion-003-motion`
+- Yapılanlar: Yöntem ve hedefler kayıttan önce commit/push (`a2e65a3`, 15:21). `record_detection_scans.py` sim gerçek pozunu en yakın damgadan alacak şekilde düzeltildi (hareket halinde 5–15 cm hatayı önler); yeni `record_colorized_clouds.py`, `EXP_FUSION_003/run_exp.py`, `ai/eval/eval_perception_motion.py`. Dört koşu: V0 statik, V1 0.25 m/s, V2 0.5 m/s, W1 dönüş.
+- Doğrulama (actually run): V1/V2 tüm hedefler geçti (recall %100, destek %100, yatay hata ~0.16 m, kutu recall ≥ 0.994, bleed 0.015). W1: tespit/konum geçti (az uygun tarama: 3 kişi, 10 çanta), C1 kaldı: kutu hiç görüş alanına girmedi (senaryo tasarım hatası). 21 hedeften 20 geçti.
+- Çalıştırılmayan: dönüşte renklendirme, bulanıklık/rolling shutter (sim yok), gerçek donanım.
+- Sonuç: I14 DONE.
+- Sonraki adım: W09 raporuna tablo; isteğe bağlı EXP_FUSION_004 (dönüşte kutu).
+- Handoff: none.
+
+## 2026-11-25 - AI-MODELDIST-001 model dağıtımı (MVP I13)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-MODELDIST-001`, branch `feature/ai-i13-model-distribution`
+- Yapılanlar: `ai/tools/fetch_models.sh` (release / `--from` / `--export`; kart sha256'sı tutmazsa kurmaz), `ai/models/README.md` (kartlar, sınıf sınırı, dosya edinme, başka makinede çalıştırma), `rover_perception/README.md` işaretçisi, Oğuzhan HANDOFF'una pre-release önerisi.
+- Doğrulama (actually run): 7 durum: yerinde, export, boş kökte `--from` (iki model, sha ok), tekrar (korundu), bozuk dosya (kurulmadı, rc 1), yayınlanmamış release (açık mesaj, rc 1), hatalı argüman (rc 2).
+- Çalıştırılmayan: release'ten gerçek indirme (yayınlanmadı); başka bir makinede uçtan uca açılış.
+- Sonuç: IN_PROGRESS (Release yüklemesi Oğuzhan onayında).
+- Sonraki adım: Oğuzhan onayı -> `gh release create ai-models-v1 --prerelease` + ekler; bir takım arkadaşında deneme.
+- Handoff: Oğuzhan (güncellendi).
+
+## 2026-11-25 - AI-PROBE-001 köpek keşif koşusu ve entegrasyon açığı HANDOFF
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-PROBE-001`, branch `feature/ai-dog-probe-integration-handoff`
+- Yapılanlar: Headless sim + fine-tune dedektör; Fuel `GoogleResearch/Dog` (×3) 3.5 m önde. Sonuç: 228/228 karede `person` (maks 0.60); ağaç/kaya/kutu tespit yok. Görsel `sunum_gorselleri/5_...jpg`. Oğuzhan'a algılamanın bringup/imaj/model dağıtımı açığı HANDOFF'u; Zeynep'e gözlem HANDOFF'u; MVP_PLAN I12 notu.
+- Doğrulama (actually run): yukarıdaki canlı koşu; kontrol olarak kişi+çanta eklendiğinde ikisi de her karede.
+- Çalıştırılmayan: gerçekçi köpek modeli, farklı açılar/mesafeler, ön kayıtlı deney.
+- Sonuç: DONE (bilgi + karar HANDOFF'ları).
+- Sonraki adım: Oğuzhan entegrasyon kararı; İlker I12 kararı.
+- Handoff: Oğuzhan, Zeynep.
+
+## 2026-11-25 - AI-GSSAMPLE-001 Ground Station ortak örnek paketi (MVP I11, W07 hazırlığı)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-GSSAMPLE-001`, branch `feature/ai-i11-ground-station-sample`
+- Yapılanlar: Payload üretici ve PLY yazıcı/okuyucu (struct, numpy'siz), ROS kaydedici, headless kayıt script'i (önce nesnelere bakış, sonra 0.3 rad/s dönüş), host validator'ı, 4 birim testi; `ai/samples/ground_station_v0.1` (131 payload, 29 888 + 116 946 nokta, önizleme). Zeynep/Oğuzhan HANDOFF.
+- Doğrulama (actually run): validator (şema 131/131, sha256, PLY); testler konteynerde 3 + 1 atlanan, host'ta 4/4 (şema dahil); repository validator.
+- Çalıştırılmayan: Zeynep'in ekranında gösterim (W07), 3B aktarım protokolü (TBD).
+- Sonuç: I11 DONE.
+- Sonraki adım: Zeynep geri bildirimi; W08.
+- Handoff: Zeynep (+Oğuzhan bilgi).
+
+## 2026-11-25 - AI-LOCALIZE-001 tespit–LiDAR tutarlılığı ve 3B konum (`EXP_FUSION_002`, MVP I10, W05)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-LOCALIZE-001`, branch `feature/ai-i10-detection-localization`
+- Yapılanlar: Yöntem ve hedefler kayıttan önce commit/push (`8dbf114`). `localize.py` (+3 birim testi), `record_detection_scans.py`, `EXP_FUSION_002/run_exp.py` (headless sim + dedektör, 5 düzen spawn/kayıt/kaldır), `eval_detection_localization.py`. Konum yayını için ADR/şema önerisi HANDOFF. C2 HANDOFF'u güncel model/eşik bilgisiyle yenilendi.
+- Doğrulama (actually run): `colcon test` 33/0/0; 158 kayıt, 283 eşleşen tespit; T1 %100, T2 medyan 0.154 / p95 0.175 m, T3 medyan 0.151 m — geçti; sapma işaretli: hep 0.12–0.16 m önde.
+- Çalıştırılmayan: sürüş sırasında, örtülme altında, araç sınıfları, gerçek kalibrasyon.
+- Sonuç: I10 DONE.
+- Sonraki adım: PR merge; C2; Baran #19 incelemesi.
+- Handoff: Oğuzhan + Zeynep (konum önerisi); Zeynep (C2 güncel).
+
+## 2026-11-07 - AI-LEARN-001 öğrenme rehberi ve Gazebo algılama demosu
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-LEARN-001`, branch `feature/ai-learning-guide`
+- Yapılanlar: `people/mustafa_ilker_cinar/OGRENME_REHBERI.md` (proje, ekip, mimari, parçalar ve durumları, ortamlar, Gazebo/RViz kullanımı, I0–I9/I6 kronolojisi, AI kavramları, takvim, sözlük). Demo araçları: `ai/tools/demo_perception.sh` (tek komut), `detection_viewer.py` (salt-okunur pencere), `spawn_test_objects.sh` (test-only nesneler), `rover_perception/rviz/perception_demo.rviz`. Yerel override'a PRIME/ekran ayarları (Git dışı).
+- Doğrulama (actually run): Gazebo GUI NVIDIA'da (`nvidia-smi`: `ign gazebo gui`); demo script `start` baştan sona; ekran görüntüsünde tespit penceresi insan+çanta, RViz'de renkli noktalar.
+- Çalıştırılmayan: rehberdeki teleop adımı bu oturumda klavyeyle denenmedi (komut SIM_MANUAL_CHECKLIST'ten).
+- Sonuç: DONE.
+- Sonraki adım: PR merge; İlker'in onayıyla C2/W05.
+- Handoff: Oğuzhan (symlink-install izinleri, xhost komutu).
+
+## 2026-11-07 - AI-COLORIZE-001 ön kamera RGB–LiDAR renklendirme (`EXP_FUSION_001`, MVP I6)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-COLORIZE-001`, branch `feature/ai-i6-colorized-points`
+- Yapılanlar: Alan düzeni HANDOFF'u (Zeynep/Oğuzhan). `colorize.py` (izdüşüm, örtülme, renk, PointCloud2 yardımcıları), `colorizer_node.py` (en yeni tarama, lidar(t_scan)->map->kamera(t_image), açık politika ve sayaçlar), launch/config, birim + ROS testleri, `eval_colorization.py`. Test süreleri soğuk açılış için uzatıldı.
+- Doğrulama (actually run): `colcon test` 29 test; Gazebo canlı ~10 dk (4050 taramada 2992 yayın, %26 zaman farkı politikasıyla atlandı); EXP_FUSION_001 42 tarama: kutu recall 0.993, 0.009 px; 1°/5 cm hatada 0.97.
+- Çalıştırılmayan: sürüş sırasında ölçüm, fiziksel kalibrasyon, Ground Station gösterimi.
+- Sonuç: I6 DONE.
+- Sonraki adım: Zeynep/Oğuzhan yanıtı; sonraki plan.
+- Handoff: Zeynep/Oğuzhan (alan düzeni).
+
 ## 2026-11-07 - AI-DEPLOY-001 fine-tune modelinin node'a dağıtımı (`EXP_AI_009`, MVP I9)
 
 - İnsan sorumlu: Mustafa İlker Çınar

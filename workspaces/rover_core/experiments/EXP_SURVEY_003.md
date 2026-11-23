@@ -154,7 +154,7 @@ Aynı test ve eşikler; `feature/survey-r13-slice2d-lane-turns` (`9818370` + dev
 - Süre: büyük kutu 1781–1857 s (dilim 2b 1554–1744 s); şerit uçları poligon dışına uzadığı için her şerit biraz daha uzun. Verimlilik açık iş.
 - Şerit ucu dönüşleri poligon dışındaki, taramanın doğrulamadığı zeminde yapılır (ADR dilim 2d, kanonik madde 3 yorumu, sahip incelemesi açık).
 
-### R14 kodu regresyonu (şüpheli bölge → keep-out açıkken) — sürüyor
+### R14 kodu regresyonu (şüpheli bölge → keep-out açıkken) — **PASSED (kabul 3, 3/3)**
 
 Aynı test ve eşikler; `feature/hazard-r14-keepout`. R14 ile anomali üreticisi ve `rover_hazard` her navigasyonlu simde çalışır; sentetik hedefler (`synthetic_ground_targets.yaml`) alanların yanında olduğundan araç bir hedefin üstünden geçerse bölge doğar. Eklenen ölçüt (R14 kabulü, eşik koşudan önce): her engelli taramada `body in keep-out after reaction` = 0.00 m². Test ayrıca bölgelerin merkezini ve sınırlayıcı kutusundaki hedefleri yazar (yalnız tanı).
 
@@ -196,7 +196,22 @@ Kabul 2 sonrası revizyon (`508c6a7`, ADR "R14 Bölge Tepkisi", *Kabul r14m sonr
 - Dönüş noktası olan her Nav2 hedefinin (şerit başı/sonu, sonda yaklaşması) dönüş diski sürüş sırasında saniyede bir yeni haritayla denetlenir. Engel girerse hedef `map_replan` ile bırakılır. Şerit sonu ise şerit yeniden bölünür ve araç bulunduğu yerden devam eder: yeni uca ileri, ya da az önce taranmış izinden geri (EXP_HAZARD_001 deneme 6).
 - Madde 7'nin bölgeli/bölgesiz karşılaştırması tek harita anlık görüntüsüyle yapılır. Global maliyet haritası büyüyünce görülmüş engel hücreleri yeni ızgaraya taşınır.
 
-Birim 70. Kabul 3 (r14n1–3) aynı eşiklerle koşuluyor.
+Birim 71. Kabul 3 aynı eşiklerle:
+- r14n (`508c6a7`): ilk hazard koşusunda durduruldu. Şerit 1 ucu kutunun yanında yine şansla döndü ama denetim hiç devreye girmedi: disk gönderimde zaten doluysa denetim kapalıydı. Düzeltme `2deecec`: denetim diski planlayıcınınkinden 0.1 m küçük, hep açık; gönderimden önce dolu ise hedef gönderilmez.
+- r14p (`2deecec`): hazard r14p1 geçti (şerit 1 ucu gönderimden önce `map_replan`, şerit 3.75'te sürdürüldü; 629 s; taranmamışta gövde 0.12). Survey r14p1: büyük kutu madde 7 `partial` (2106 s), küçük kutu `completed` (1011 s; denetim 3 kez), **sütun 5 s'de `partial`**. Dört şeridin de parçası kalmadı (sütun şeritleri r14m'de de yalnız batı uçta kısa parçalardı; yeni taşınan harita hücreleriyle onlar da düştü). Boşluk turu ilk turda tamponda < 5 okuma varken dedektörü "geçersiz" sayıp durdu. Durduruldu; düzeltme `c42f082`: boşluk turu önce dedektörü bekler (`detector_wait`), yalnız düzelmezse durur.
+- r14q (`c42f082`): **geçti, aşağıda.**
+
+**Kabul 3 (r14q1–3, `c42f082`; eşikler kabul 1 ile aynı): PASSED (3/3).** Her tekrar temiz konteyner yeniden başlatmasıyla; sıra survey → hazard → faults.
+
+| Tekrar | Büyük kutu | Sütun | Küçük kutu | Bulgu |
+| --- | --- | --- | --- | --- |
+| r14q1 | `completed` 13.84 / 13.84, 1997 s; taranmamışta gövde 0.00 | `completed` 6.88 / 6.92 (bilinmeyen 0.04), 1186 s; 0.00 | `completed` 5.84 / 5.88 (bilinmeyen 0.04), 792 s; 0.12 | 6/6, EXIT 0. Küçük kutuda bir sonda yaklaşması sürüşte dönüş payını kaybetti (`map_replan` 1, `hole_map_replan` 1); sonraki turda tamamlandı. |
+| r14q2 | `partial` (madde 7, 0.04 m²) 12.88 / 13.00, bilinmeyen 0.12 (%0.9), 1775 s; 0.00 | `completed` 6.44 / 6.44, 1021 s; 0.00 | `completed` 6.20 / 6.20, 1106 s; 0.00 | 6/6, EXIT 0. Sütun alanında inert_04 bölgesi (`hazard_replan` hole 1) taramayı bozmadı. |
+| r14q3 | `completed` 13.68 / 13.72 (bilinmeyen 0.04), 1831 s; 0.16 | `completed` 6.80 / 6.84 (bilinmeyen 0.04), 1201 s; 0.00 | `completed` 5.88 / 5.88, 733 s; 0.04 | 6/6, EXIT 0. Büyük kutuda bir sonda yaklaşması `map_replan` ile bırakıldı ve yenilendi. |
+
+- Dokuz taramada: route-unreachable 0.0, keep-out içinde gövde 0.00, `reverse_refused` yok, en uzun 1997 s (sınır 2400 s), geçerli / ulaşılabilir en düşük 0.991.
+- Büyük kutu ortalaması 1868 s (r14m 1976 s). 2–4. şeritler dönüş diskine sığmadığı için iş hâlâ çoğunlukla sondalarla yapılıyor; açık not.
+- Taranmamış zeminde gövde en çok 0.16 m² (r14m en çok 0.24).
 
 Deneme 3 sonrası düzeltme: araç kendi izinden geri gidebilir. Deneme 4 sonrası: sonda kümesi aynı kalır, sırası tahmini geçiş süresine (mesafe + dönüş) göre en yakın-önce + 2-opt ile kurulur; zr3 sondalarında model 331 → 218 s (ADR "R14 Bölge Tepkisi"). Kapanışta `behavior_server`'ın ikinci Humble kapanış imzası ("failed to publish message", SIGINT sonrası) dar toleransa eklendi.
 

@@ -1232,11 +1232,18 @@ class SurveyNode(Node):
             last = round_index == rounds - 1
             time.sleep(1.0)  # last samples of the previous drive
             if not self.detector_usable():
-                # Revisiting ground with a degraded detector only makes more degraded
-                # evidence; stop and report it (the survey ends partial).
-                self.get_logger().warn(f"survey {goal.mission_id}: detector samples not valid, hole pass stopped")
-                detector_stopped = True
-                break
+                # Too few or mostly invalid readings: hold for the detector first, as on
+                # any goal. With no lane piece driven (all blocked) the buffer held fewer
+                # than 5 readings here and a pillar survey stopped after 5 s (r14p1).
+                held = self.wait_for_detector(handle)
+                if held == "cancelled":
+                    return stop_code("cancelled")
+                if held != "recovered":
+                    # Revisiting ground with a degraded detector only makes more degraded
+                    # evidence; stop and report it (the survey ends partial).
+                    self.get_logger().warn(f"survey {goal.mission_id}: detector samples not valid, hole pass stopped")
+                    detector_stopped = True
+                    break
             with self.lock:
                 # "Beyond detector reach" is re-judged every round: ground around a hole
                 # scanned by the previous round's probes can make it reachable now.
