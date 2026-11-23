@@ -181,7 +181,22 @@ Kabul 1 sonrası revizyon (ADR "R14 Bölge Tepkisi", *Kabul r14k sonrası revizy
 - Bölge-engelli alan 2 ondalıkla yazılır.
 - `test_sim_hazard` madde 7'yi izler.
 
-Çevrimdışı r14k1 dökümleri üzerinde tekrar: (a) geri çıkış 0.84 → 1.94 m; (b) bölgeden geri 0.9–1.0 m (önce "held"). Birim 65. Kabul 2 (r14m1–3) aynı eşiklerle sürüyor.
+Çevrimdışı r14k1 dökümleri üzerinde tekrar: (a) geri çıkış 0.84 → 1.94 m; (b) bölgeden geri 0.9–1.0 m (önce "held"). Birim 65. Kabul 2 (r14m1–3) aynı eşiklerle koşuldu.
+
+**Kabul 2 (r14m1–3, `6f7015d`; eşikler kabul 1 ile aynı): geçmedi (r14m3 küçük kutu).**
+
+| Tekrar | Büyük kutu | Sütun | Küçük kutu | Bulgu |
+| --- | --- | --- | --- | --- |
+| r14m1 | `completed` 14.08 / 14.08, 1963 s; taranmamışta gövde 0.12 | `partial` (madde 7, 0.04 m²) 6.40 / 6.44, 884 s; 0.20 | `completed` 5.40 / 5.44, 1135 s; 0.00 | 6/6, EXIT 0. Sütun alanında inert_04 yanında bölge doğdu (`hazard_replan` 1); bölge çıkarılınca o hücrelere sonda açıldığı çevrimdışı doğrulandı: gerekçe doğru. |
+| r14m2 | `partial` (madde 7, 0.04 m²) 13.32 / 13.32, 1929 s; 0.00 | `partial` (madde 7, 0.04 m²) 6.20 / 6.24, 701 s; 0.24 | `completed` 6.44 / 6.48, 943 s; 0.04 | 6/6, EXIT 0. |
+| r14m3 | `completed` 14.04 / 14.04, 2036 s; 0.08 | `completed` 6.36 / 6.36, 1006 s; 0.00 | **`partial` %95.2**, 5.60 / 5.88, bilinmeyen 0.28 (> %2), 1216 s | Aynı sonda (5.53, −0.44, 292°) üç turda da 3.50 → 2.20 m kısaldı; hedeflediği 7 hücre bilinmeyen kaldı. Çevrimdışı (r14m3 dökümleri): sonda engel kenarı boyunca sıfır payla planlanmış; planlanan pozdan 3.50 m serbest, 0.1 m yanından ya da 3° sapık 2.0–2.9 m. Sonda Nav2 hedefinin bittiği pozdan, aracın kendi yönünde sürülüyordu. |
+
+Kabul 2 sonrası revizyon (`508c6a7`, ADR "R14 Bölge Tepkisi", *Kabul r14m sonrası revizyon*):
+- Sonda, planlanan çizgi üzerinde sürülür (aracın çizgiye izdüşümünden başlar). Çevrimdışı r14m3: dokuz sondanın tümü ±0.1 m yanal / boyuna sapmada tam boyda kalır.
+- Dönüş noktası olan her Nav2 hedefinin (şerit başı/sonu, sonda yaklaşması) dönüş diski sürüş sırasında saniyede bir yeni haritayla denetlenir. Engel girerse hedef `map_replan` ile bırakılır. Şerit sonu ise şerit yeniden bölünür ve araç bulunduğu yerden devam eder: yeni uca ileri, ya da az önce taranmış izinden geri (EXP_HAZARD_001 deneme 6).
+- Madde 7'nin bölgeli/bölgesiz karşılaştırması tek harita anlık görüntüsüyle yapılır. Global maliyet haritası büyüyünce görülmüş engel hücreleri yeni ızgaraya taşınır.
+
+Birim 70. Kabul 3 (r14n1–3) aynı eşiklerle koşuluyor.
 
 Deneme 3 sonrası düzeltme: araç kendi izinden geri gidebilir. Deneme 4 sonrası: sonda kümesi aynı kalır, sırası tahmini geçiş süresine (mesafe + dönüş) göre en yakın-önce + 2-opt ile kurulur; zr3 sondalarında model 331 → 218 s (ADR "R14 Bölge Tepkisi"). Kapanışta `behavior_server`'ın ikinci Humble kapanış imzası ("failed to publish message", SIGINT sonrası) dar toleransa eklendi.
 

@@ -130,8 +130,11 @@ class SurveyNode(Node):
         dims = yaml.safe_load(FsPath(dimensions_file).read_text(encoding="utf-8"))
         self.base_height = float(dims["tracked_base"]["base_link_height_above_ground_m"])
         self.body = Body.from_footprint(dims["base_envelope"]["navigation_footprint_xy_m"])
-        # Room an in-place turn needs at a survey goal (lane ends, probe approaches).
-        self.turn_disc = coverage.disc_local_points(coverage.turn_radius_for(self.policy, self.body))
+        # Room an in-place turn needs at a survey goal (lane ends, probe approaches), checked
+        # while driving there: one sampling step inside the planners' disc, so every pose
+        # they planned passes it (still above the Nav2 need: padded turn radius + goal
+        # tolerance, 0.996 + 0.1 m in simulation).
+        self.turn_disc = coverage.disc_local_points(coverage.turn_radius_for(self.policy, self.body) - 0.1)
         offset = float(dims["sensor_mounts"]["ground_detector_link"]["xyz"][0])
         if abs(offset - self.policy.detector_offset_m) > 0.05:
             raise RuntimeError(f"policy detector offset {self.policy.detector_offset_m} != mount {offset}")
@@ -640,7 +643,7 @@ class SurveyNode(Node):
 
         guard_turn: the goal is a pose the rover turns in place at (lane end, lane
         start, probe approach). If the newest map puts an obstacle into its turn
-        room while driving there, the goal is given up as 'map_replan': a lane-end
+        room before or while driving there, the goal is given up as 'map_replan': a lane-end
         turn planned before a box was in the map kept Nav2 in 'collision ahead'
         recoveries for 5 minutes (acceptance r14m3 hazard)."""
         for _ in range(3):
@@ -656,6 +659,10 @@ class SurveyNode(Node):
         stuck/timeout (policy `navigation`, simulation time) cancel the Nav2 goal
         so a lane cannot keep the survey in Nav2 recovery indefinitely.
         """
+        if guard_turn and not self.turn_room_free(pose):
+            self.get_logger().info(f"survey {self.mission_id}: goal ({pose[0]:.2f}, {pose[1]:.2f}) has no turn room "
+                                   "in the newest map; replanning")
+            return "map_replan"
         goal = NavigateToPose.Goal()
         goal.pose.header.frame_id = "map"
         goal.pose.pose.position.x, goal.pose.pose.position.y = pose[0], pose[1]
@@ -673,7 +680,7 @@ class SurveyNode(Node):
         nav = sent.result()
         if nav is None or not nav.accepted:
             return "rejected"  # Nav2 refused the goal: not evidence that the area is unreachable
-        guard = (lambda: self.turn_room_free(pose)) if guard_turn and self.turn_room_free(pose) else None
+        guard = (lambda: self.turn_room_free(pose)) if guard_turn else None
         return self.watch(handle, nav, pose, remaining, "goal", guard)
 
     def watch(self, handle, moving, pose, remaining: dict, label: str, guard=None) -> str:

@@ -875,3 +875,31 @@ def test_seen_costmap_cells_survive_a_resized_costmap():
     smaller = coverage.regrid_mask(old, (0.0, 0.0, 0.1), (0.5, 0.5, 0.1), (3, 3))
     assert not smaller.any()  # (0.95, 0.95) lies off a grid ending at 0.8
     assert not coverage.regrid_mask(None, None, (0.0, 0.0, 0.1), (4, 4)).any()
+
+
+def test_every_planned_turn_pose_passes_the_drive_time_turn_room_check():
+    # survey_node checks turn room while driving with a disc one step inside the planners'.
+    disc = coverage.disc_local_points(coverage.turn_radius_for(POLICY, BODY) - 0.1)
+    rng = np.random.default_rng(7)
+    for _ in range(6):
+        rocks = rng.uniform([-1.0, -1.0], [6.0, 5.0], size=(3, 2))
+
+        def lethal(xs, ys, rocks=rocks):
+            xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+            out = np.zeros(xs.shape, dtype=bool)
+            for rx, ry in rocks:
+                out |= (xs - rx) ** 2 + (ys - ry) ** 2 <= 0.3 ** 2
+            return out
+
+        poses = []
+        for y in (0.5, 1.5, 2.5, 3.5):
+            for piece in coverage.lane_segments(((-0.6, y, 0.0), (5.6, y, 0.0)), POLICY, BODY, lethal):
+                poses += [piece.start, piece.end]
+        grid = EvidenceGrid([(0.0, 0.0), (5.0, 0.0), (5.0, 4.0), (0.0, 4.0)], POLICY)
+        grid.state[grid.inside & ((grid.cy < 1.0) | (grid.cy > 3.0))] = SCANNED_NO_INDICATION
+        grid.set_unreachable_from(lethal)
+        probes, _, _ = coverage.plan_probes(grid, POLICY, BODY, lethal, (2.5, 0.5))
+        poses += [probe.approach for probe in probes]
+        assert poses
+        for x, y, _ in poses:
+            assert not lethal(x + disc[:, 0], y + disc[:, 1]).any(), (x, y, rocks)

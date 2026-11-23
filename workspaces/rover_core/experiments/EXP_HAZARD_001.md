@@ -83,6 +83,19 @@ R14 bölge tepkisi kodu (`21a7a6a`: büyüme toleransı, şişirilmiş maske, ke
 - Başarısızlık: test `completed` bekliyordu. Madde 7 sınıflaması bölgenin yanındaki 0.1 m²'yi "yalnız bölgeden geçerek ulaşılabilir" sayıp `partial` (gerekçe ayrıntıda) verdi. ADR, `test_sim_survey`'i koşudan önce revize etmiş ama bu testi atlamıştı. Revizyon: aynı kural; `partial` yalnız bu nedenle (bilinmeyen + bozuk ≤ %2, route-unreachable 0, gerekçe ayrıntıda), yoksa `completed`. Diğer eşikler değişmedi. Taranmış pay ölçütü bu koşularda değerlendirilemedi (önceki assert'te durdu); deneme 6'da ölçülür.
 - Bulgu: bölge çevresinde dedektörün gövde + pay bölgeye değmeden üstüne gelemediği bir şerit hep kalır. Bölge alan içindeyse tarama artık her zaman gerekçeli `partial` biter (madde 7'nin sonucu, sahip incelemesi için not).
 
+### Deneme 6 — FAILED (r14m3: şerit ucunda 5 dakika takılma)
+
+`6f7015d` (deneme 5 revizyonu + geri çıkıştan önce hizalanma, yaklaşma zemininden çıkış), EXP_SURVEY_003 kabul 2 zinciri (r14m1–3).
+
+| Tekrar | Süre | Anomali hatası / n | Keep-out içinde gövde | Gövde geçerli kanıtsız zeminde | Bölge-engelli | Taranmış / ulaşılabilir | Sonuç |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r14m1 | 725 s | 0.12 m / 11 | 0.00 | 0.08 m² | 0.04 m² | 1.000 | `partial` (madde 7), test OK |
+| r14m2 | 734 s | 0.12 m / 12 | 0.00 | 0.08 m² | 0.04 m² | 1.000 | `partial` (madde 7), test OK |
+| r14m3 | 1354 s | 0.24 m / 19 | 0.00 | **0.64 m²** (> 0.5) | 0.04 m² | — | **FAILED** |
+
+- r14m3: şerit 1'in ucu (5.47, 0.35) poligonun 1 m dışında, büyük kutunun (5.5–6.5, 1.5–2.5) köşesine 1.17 m. Şerit kutu haritaya girmeden planlanmıştı; şerit 2 aynı anda yeni haritayla 3.75'te kesildi. Ama şerit 1'in ucu sürüş sırasında yeniden denetlenmedi. Uçta yerinde dönüşte RPP 1396 kez "collision ahead" verdi; Nav2 bekleme ve geri gitme kurtarmalarıyla aracı 5 dakika taranmamış zeminde gezdirdi. Sonuç: 11 başarısız hedef. Aynı konum r14m1/m2'de dar farkla döndü.
+- Revizyon (`508c6a7`): dönüş noktası olan Nav2 hedeflerinin dönüş diski sürüş sırasında denetlenir, şerit yeniden bölünüp bulunulan yerden sürdürülür (EXP_SURVEY_003 kabul 2 sonrası revizyon). Deneme 7 = kabul 3 (r14n1–3), eşikler aynı.
+
 
 
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir. Anomali, onaylanmış mayın değil, şüpheli belirtidir; bölge dışındaki zemin "güvenli" sayılmaz.
