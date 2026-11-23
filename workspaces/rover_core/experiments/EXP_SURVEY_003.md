@@ -165,6 +165,24 @@ Aynı test ve eşikler; `feature/hazard-r14-keepout`. R14 ile anomali üreticisi
 | 3 (zr2) | + maske ayak izi kadar şişirilir (`rover_hazard`), tarama o bandı arazi sayılmaz | `completed` 13.36 / 13.40, 1770 s; keep-out içinde gövde 0.00; **taranmamış zeminde gövde 1.80 m²** | `partial` 5.16 / 5.20 | `partial` 0.00 / 0.00 | Sütun: alanın 1.9 m dışındaki yaklaşmada inert_04 bulundu, araç bölgeye bakarken arkası taranmamıştı ("hold"). İki alanda da sonda sonrası geri çekilme "taranmış zemin yok" diye kısaltıldı (1.95 → 1.05 m ve 1.95 → 0.05 m): araç dönemeyeceği noktada kaldı (RPP "collision ahead", harita kapısı geriyi sıfırladı). Küçük kutu bu sıkışmadan hiç çıkamadı. |
 | 4 (zr3) | + kendi izinden geri çekilme | 2400 s'de bitmedi: 19 sondanın 19'u başarılı ama sonda başına 100–150 s | koşamadı (araç büyük kutu alanında kaya ile kutu arasında kaldı) | `partial` 0.00 (aynı sıkışma) | Sıkışma düzeldi, süre sorunu açığa çıktı: bölge 2–4. şeritlerin batı girişini kapattı (kutu ve kaya doğu uçlarını), işin çoğu boşluk turuna kaldı. Bir sonda döngüsü: 37 s sonda (engel yakınında RPP ve Collision Monitor yavaşlatması), 25 s geri çekilme, ~44 s geçiş (1.7 m için iki 180° dönüş). Açgözlü hücre sırası aracı alanın bir ucundan öbürüne gidip getirdi. |
 | 5 (zr4) | + bölgeye doğru asla geri gitmeme, sonda sırası (geçiş süresi) | `completed` 13.60 / 13.68, 1954 s; keep-out içinde gövde 0.00; taranmamış zeminde gövde 0.32 m² | `completed` 6.04 / 6.04, 885 s; 0.20 m² | `completed` 5.48 / 5.52, 1039 s; 0.04 m² | 6/6 + kapanış OK, EXIT 0. Üç alanda da keep-out içinde gövde 0.00. Kısa "holding for Nav2" anları (büyük kutu 3, sütun 1) Nav2 ile çözüldü; geri çekilme iki kez izden kısaltıldı (1.95 → 0.95, 1.96 → 1.66 m). Kabul 3 tekrarla alınacak. |
+
+**Kabul 1 (r14k1–3, `21a7a6a` = zr4 + madde 7 sınıflaması; eşikler koşudan önce sabit): geçmedi.**
+
+| Tekrar | Büyük kutu | Sütun | Küçük kutu | Bulgu |
+| --- | --- | --- | --- | --- |
+| r14k1 | **`partial` %97.1**, 13.24 / 13.64, bilinmeyen 0.40, 2134 s; taranmamışta gövde 0.48; **keep-out içinde gövde 0.36 m²** | `completed` 6.56 / 6.60, 1064 s | `completed` 5.48 / 5.52, 1041 s | (a) Şerit 5 sondasının sonu hattan 10° sapık bitti; düz geri çıkış şeritten çıkacağı için 1.94 → 0.94 m kısaldı. Araç kutunun 1 m kuzeyinde kaldı: dolgulu dönüş yarıçapı ≈ 1.0 m kutu kenarına değdi, RPP "collision ahead", 6 sonda `failed` (260 s). (b) Ardından poligonun 1.8 m dışındaki bir yaklaşma pozunda araç yerinde dönerken dedektör inert_03'ün üstünden geçti. Bölge aracın önünde çıktı; arkada yalnız taranmamış yaklaşma zemini ve ızgara kenarı vardı, araç "held" kaldı. Nav2 başlangıç ölümcül diye plan kuramadı; kurtarma geri gidişleri onu 90 s sonra kör çıkardı. (c) İki bölge güncellemesi iki boşluk turunu kesti; son tura 14 sonda kaldı. |
+| r14k2 | `partial` 13.44 / 13.60, bilinmeyen 0.16 (≤ %2), bölge-engelli 1 hücre (0.04 m², ayrıntıda "0.0"), 2233 s | `completed` 6.48 / 6.52, 1133 s | `completed` 5.08 / 5.08, 1092 s | Madde 7 sınıflaması doğru çalıştı: kutunun dibindeki tek hücreye ulaşan tek sondanın yaklaşma pozu uzaktaki bölgeye değiyordu. Ama alan 1 ondalıkla yazıldığından test 0.0 okudu ve `completed` dalına girdi. Bu kayıt hatası; davranış kabul ölçütüne uyuyordu. |
+| r14k3 | `completed` 13.72 / 13.76, 2166 s; 0.44 m² | `completed` 6.48 / 6.48, 974 s; 0.04 | `completed` 5.24 / 5.24, 1086 s; 0.00 | 6/6 + kapanış OK, EXIT 0. |
+
+Kabul 1 sonrası revizyon (ADR "R14 Bölge Tepkisi", *Kabul r14k sonrası revizyon*):
+- Sonda hattından sapan araç, geri çıkıştan önce yerinde dönüp hatta hizalanır. Dönüş yalnız taranmış zeminden ya da kendi izinden süpürebilir.
+- Bölge payından çıkarken poligon dışı yaklaşma zemininde geri gidilebilir.
+- Kesilen boşluk turu yenilenir.
+- Bölge-engelli alan 2 ondalıkla yazılır.
+- `test_sim_hazard` madde 7'yi izler.
+
+Çevrimdışı r14k1 dökümleri üzerinde tekrar: (a) geri çıkış 0.84 → 1.94 m; (b) bölgeden geri 0.9–1.0 m (önce "held"). Birim 65. Kabul 2 (r14m1–3) aynı eşiklerle sürüyor.
+
 Deneme 3 sonrası düzeltme: araç kendi izinden geri gidebilir. Deneme 4 sonrası: sonda kümesi aynı kalır, sırası tahmini geçiş süresine (mesafe + dönüş) göre en yakın-önce + 2-opt ile kurulur; zr3 sondalarında model 331 → 218 s (ADR "R14 Bölge Tepkisi"). Kapanışta `behavior_server`'ın ikinci Humble kapanış imzası ("failed to publish message", SIGINT sonrası) dar toleransa eklendi.
 
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir.

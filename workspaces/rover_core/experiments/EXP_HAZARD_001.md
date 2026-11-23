@@ -69,6 +69,20 @@ Gazebo
 - Hipotezin 5 maddesi de geçti (madde 4'teki taranmış pay deneme 3'teki gerekçeli ölçüm tanımıyla; eşik aynı).
 - Sınır: tek hedef, tek geometri; belirsizlik tek taraflı geçişte gerçek hatadan küçük kalabiliyor (deneme 2); bölge dışı şüpheli hücreler açık tasarım notu.
 
+### Deneme 5 — FAILED (test, madde 7 revizyonunu izlemiyordu; davranış geçti)
+
+R14 bölge tepkisi kodu (`21a7a6a`: büyüme toleransı, şişirilmiş maske, kendi izinden geri, madde 7 sınıflaması), EXP_SURVEY_003 kabul 1 zinciriyle (r14k1–3), 3 tekrar.
+
+| Tekrar | Süre | Anomali hatası / n | Keep-out içinde gövde | Gövde geçerli kanıtsız zeminde | Bölge-engelli | Sonuç |
+| --- | --- | --- | --- | --- | --- | --- |
+| r14k1 | 724 s | 0.17 m / 18 | 0.00 | 0.08 m² | 0.1 m² | `partial` |
+| r14k2 | 644 s | 0.14 m / 16 | 0.00 | 0.08 m² | 0.1 m² | `partial` |
+| r14k3 | 633 s | 0.14 m / 15 | 0.00 | 0.08 m² | 0.1 m² | `partial` |
+
+- Davranış: tek anomali bölge içinde, hedefte maliyet 100, tepkiden sonra ayak izi hedefte 0 örnek, keep-out içinde gövde 0.00, bilinmeyen 0.00, `hazard replans: lane 1`.
+- Başarısızlık: test `completed` bekliyordu. Madde 7 sınıflaması bölgenin yanındaki 0.1 m²'yi "yalnız bölgeden geçerek ulaşılabilir" sayıp `partial` (gerekçe ayrıntıda) verdi. ADR, `test_sim_survey`'i koşudan önce revize etmiş ama bu testi atlamıştı. Revizyon: aynı kural; `partial` yalnız bu nedenle (bilinmeyen + bozuk ≤ %2, route-unreachable 0, gerekçe ayrıntıda), yoksa `completed`. Diğer eşikler değişmedi. Taranmış pay ölçütü bu koşularda değerlendirilemedi (önceki assert'te durdu); deneme 6'da ölçülür.
+- Bulgu: bölge çevresinde dedektörün gövde + pay bölgeye değmeden üstüne gelemediği bir şerit hep kalır. Bölge alan içindeyse tarama artık her zaman gerekçeli `partial` biter (madde 7'nin sonucu, sahip incelemesi için not).
+
 
 
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir. Anomali, onaylanmış mayın değil, şüpheli belirtidir; bölge dışındaki zemin "güvenli" sayılmaz.
