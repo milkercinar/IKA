@@ -1,5 +1,21 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-23 — R9 Gateway Tarama Köprüsü: Zemin Anomalileri MQTT'de (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; MVP R9 kapsamı). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; `perception/ground_anomalies` konusu ve şeması sözleşmede zaten vardı.
+
+Context:
+- R9 kapsamı: survey durumu, aday rota ve zemin anomalilerinin Ground Station'a sözleşmeyle aktarılması. Durum ve rota R13 dilim 1'de köprülenmişti; anomaliler yalnız ROS'ta kalıyordu.
+- Şema `mission_id` zorunlu tutar; sözleşme konuyu retained değil (`retain: false`) tanımlar. Ham dedektör paketleri MQTT'ye gitmez.
+
+Decision:
+- `rover_gateway` `/perception/ground_anomalies`'i yalnız etkin bir tarama görevi sırasında, o görevin kimliğiyle `perception/ground_anomalies`'e çevirir; her mesaj tam güncel listedir, yalnız değiştiğinde ve en çok saniyede bir gönderilir (en yeni liste kazanır), üretici tarafında şemayla denetlenir. Gözlemi olmayan ya da dedektör kimliği olmayan kayıtlar atlanır; sınıf her zaman `suspected_hazard`.
+- Görev dışındaki anomaliler gönderilmez (kimliksiz mesaj şemayı bozar); görev bitince akış durur.
+
+Consequences:
+- Testler: `rover_gateway/test/test_commands.py` (dönüşüm, sahte SurveyArea sunucusuyla köprü, komut örnekleri ve zorunlu negatif vakalar); Gazebo + Gateway + broker `rover_bringup/test/test_sim_gateway_survey.py` (EXP_GATEWAY_001 3/3: geçersiz 0, tek `accepted`, `completed`, anomali hatası 0.13–0.17 m, ≥ 0.97 s aralık, sonradan bağlanana anomali gitmez). Test broker gerektirir (`MQTT_HOST/PORT`); broker yoksa açık bir "no MQTT broker" hatasıyla düşer (sessizce atlanmaz).
+- Açık (R12): broker yeniden başlarsa retained durum kaybolur ve Gateway bağlantı dönünce son durumu kendiliğinden yeniden göndermez; gerçek broker kimlik/TLS ayarı.
+
 ## 2026-11-23 — R14 Bölge Tepkisi: Büyüme Toleransı, Şişirilmiş Keep-out Maskesi, Kendi İzinden Geri Çekilme (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma, testler yap ... test sonuçlarına göre projeyi revize edip en iyi duruma getir"; EXP_SURVEY_003 R14 regresyonu). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0, `survey-policy-v0.1` ve `hazard-policy-v0.1` bölge kuralları değişmez; yalnız Nav2'ye giden özel maske (`/rover_hazard/keepout_mask`) ve taramanın iç tepkisi değişir.
@@ -56,6 +72,7 @@ Consequences:
 - Testler: `test_map_archive.py` (gidiş-dönüş, eksik katman kaydı, bozulmuş/eksik dosya ve biçim reddi, aynı saniyede üzerine yazmama), `test_mission_map_node.py` (ROS grafiğinde bitmemiş görev kaydedilmez, bitende bir kez kaydedilir, oynatıcı özel ad alanında aynı veriyi verir); Gazebo: `test_sim_hazard.py` arşivin oluştuğunu, katmanların tam olduğunu ve kanıt ızgarasının son yayınla aynı olduğunu denetler.
 - Disk: görev başına birkaç MB'a kadar (nokta sayısına bağlı); temizlik operatöre aittir.
 - Açık: arşivlenen haritaya yeniden konumlanma, Ground Station'a arşiv aktarımı (R10/T5).
+- Gazebo doğrulaması (2026-11-23, `R9-GATEWAY-044`): EXP_HAZARD_001 R9 regresyonu 3/3; her taramada arşiv oluştu, beş katman tam, sağlamalar geçti, kanıt ızgarası son yayınla aynı, 93 876–102 834 nokta.
 
 
 ## 2026-11-22 — R13/R14: Taranmamış Zeminde Geçiş Maliyeti ve Şerit Ucu Geri Dönüşü (simülasyon)

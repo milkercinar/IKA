@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-23 — R9-GATEWAY-044 — R9 Gateway: alan taraması MQTT üzerinden uçtan uca, anomali köprüsü, harita arşivi Gazebo'da
+
+- Kayıt durumu: DONE (R9 simülasyonda DONE; R12'ye kalan: broker yeniden bağlanmada retained durumun yeniden gönderilmesi, gerçek broker kimlik/TLS)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış"
+- İstek ve kapsam: MVP R9 (Gateway ROS tarafı): survey komutu/durumu/rotası ve zemin anomalilerinin sözleşmeyle MQTT'ye taşınması, dedupe/retained kuralları; R13'ten kalan görev başına harita kaydet/geri yükle maddesinin Gazebo doğrulaması.
+- Başlangıç durumu: `feature/gateway-r9-anomalies` 2026-11-22 `2683f6c` (anomali köprüsü, komut örnekleri) ve `de57fe2` (harita arşivi) içeriyordu, Gazebo'da koşulmamıştı; `origin/develop` R14 `dff9fbc`.
+- Ayrıntılı yapılanlar: `origin/develop` birleştirildi (`e1b3b74`, temiz). Gazebo zinciri: EXP_HAZARD_001 3 tekrar (arşiv denetimi dahil), EXP_SURVEY_001/003 ve EXP_SURVEY_004. Yeni `rover_bringup/test/test_sim_gateway_survey.py` (EXP_GATEWAY_001): sim + Nav2 + Gateway + konteyner ağ alanında mosquitto; test istemcisi `command/survey_area`'yı iki kez aynı `message_id` ile gönderir, her mesajı ortak sözleşmeyle denetler, durum sırasını, anomali hatasını/aralığını ve sonradan bağlanan istemcinin retained görünümünü ölçer. Eşikler koşudan önce sabitlendi. MVP planında R9 `DONE`, R14 `BLOCKED` (önceki kaydım durum hücresine açıklama yazmıştı; `scripts/mvp_plan.py` satırı sessizce atlıyordu ve tek `IN_PROGRESS` kuralı denetlenmiyordu); doğrulayıcı artık ayrışmayan satırı reddediyor.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_bringup/{test/test_sim_gateway_survey.py,CMakeLists.txt,package.xml}`; `scripts/mvp_plan.py`; `DECISIONS.md` (ADR "R9 Gateway Tarama Köprüsü", R13 arşiv ADR'sine Gazebo sonucu); `people/oguzhan_elmas/MVP_PLAN.md` (R9, R13, R14); `workspaces/rover_core/experiments/{EXP_GATEWAY_001.md,EXP_HAZARD_001.md}`; `workspaces/_shared/HANDOFF.md` (Zeynep/Baran bilgi); `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; bu günlük. Daldaki önceki commit'ler: `rover_gateway/{commands.py,telemetry_node.py,test/test_commands.py}`, `rover_survey/{map_archive.py,mission_map_node.py,launch/survey.launch.py,test/test_map_archive.py,test/test_mission_map_node.py}`, `compatibility/topic_contract.yaml` (özel `/rover_map_archive`).
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi (`perception/ground_anomalies` konusu/şeması zaten vardı). Anomali akışı yalnız etkin taramada, ≤ 1 Hz, retained değil. Harita arşivi özel ad alanında, sözleşme konusu değil.
+- Doğrulama: EXP_HAZARD_001 R9 regresyonu 3/3 (638–641 s, anomali hatası 0.11–0.14 m, keep-out içinde gövde 0.00, arşiv 5 katman, 93 876–102 834 nokta); r9s1: nominal `completed` 12/12 m², büyük kutu 1950 s `completed`, sütun 1166 s `partial` madde 7, küçük kutu 1005 s `completed`; EXP_SURVEY_004 332 s `completed` + tam bozulma `partial`. EXP_GATEWAY_001 3/3 (642–764 s, geçersiz 0 / 2 105–2 510 mesaj, tek `accepted`, son `completed`, anomali hatası 0.13–0.17 m, aralık ≥ 0.97 s, sonradan bağlanana anomali gitmedi). Konteyner birim testleri: `rover_survey` 78, `rover_gateway` 34 (3 tekrar). Doğrulayıcılar ve yerel CI adımları teslim öncesi.
+- Çalıştırılmayanlar: Fiziksel test; Zeynep'in UI'ı ile canlı anomali gösterimi; kimlikli/TLS broker; broker yeniden başlatma senaryosu (R12).
+- Git teslimi: `feature/gateway-r9-anomalies` → `origin/develop` birleştirmesi → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep: `perception/ground_anomalies` akışı ve retained kuralları (`_shared/HANDOFF.md`). Baran: bilgi (B4 aynı ROS mesajıyla MQTT'ye de ulaşır).
+- Açık riskler ve TBD: Broker yeniden başlarsa retained durum kaybolur, Gateway bağlantı dönünce son görev/tarama durumunu, rotayı ve anomali listesini yeniden göndermiyor (R12 ilk iş); R13/R14 sahip incelemeleri sürüyor; arşive yeniden konumlanma yok.
+- Sonraki adım: R15 dalı: `sim.launch.py colorized_points:=true` ve EXP_COLOR_001 3 tekrar; ardından R12 broker yeniden bağlanma dilimi.
+
 ## 2026-11-23 — R14-HAZARD-SLICE1-043 — R14 dilim 1: şüpheli bölge → keep-out → onaysız yeniden planlama
 
 - Kayıt durumu: PARTIAL (R14 IN_PROGRESS; dilim 1 simülasyon kabulü 9/9; B4 ve EXP_GROUND_001 bağlantısı açık)
