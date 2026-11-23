@@ -10,6 +10,9 @@ odom -> base_link publisher (/localization/odometry). R6: GLIM 3D map and the
 (safe_navigation.launch.py with config/nav2_simulation.yaml); then
 collision_monitor is the only /cmd_vel publisher and operator teleop goes to
 /cmd_vel_teleop. rviz:=true opens the manual-check view (rviz/sim.rviz).
+R15: colorized_points:=true adds the AI front-camera RGB-LiDAR colorizer
+(rover_perception colorized_points.launch.py, /perception/lidar/colorized_points
+in map); off by default because it costs CPU (~150 ms per scan, EXP_FUSION_001).
 """
 
 import os
@@ -85,6 +88,11 @@ def generate_launch_description():
                 "navigation",
                 default_value="false",
                 description="R8: start the safe Nav2 chain (Nav2 -> twist_mux -> smoother -> Collision Monitor -> /cmd_vel).",
+            ),
+            DeclareLaunchArgument(
+                "colorized_points",
+                default_value="false",
+                description="R15: start the front-camera RGB-LiDAR colorizer (rover_perception).",
             ),
             DeclareLaunchArgument("x", default_value="0.0"),
             DeclareLaunchArgument("y", default_value="0.0"),
@@ -184,6 +192,16 @@ def generate_launch_description():
                 ),
                 launch_arguments={"use_sim_time": "true"}.items(),
                 condition=IfCondition(LaunchConfiguration("navigation")),
+            ),
+            # R15: core minimum front-camera colorized 3D output (AI node, simulation TF/intrinsics,
+            # not calibration).
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(get_package_share_directory("rover_perception"), "launch",
+                                 "colorized_points.launch.py")
+                ),
+                launch_arguments={"use_sim_time": "true"}.items(),
+                condition=IfCondition(LaunchConfiguration("colorized_points")),
             ),
             Node(
                 package="rviz2",

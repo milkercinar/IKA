@@ -34,6 +34,8 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_survey_faults.py TIMEOUT 3600)
   # R14 suspected-hazard keep-out and replanning (EXP_HAZARD_001).
   add_launch_test(test/test_sim_hazard.py TIMEOUT 3600)
+  # Core colorized 3D output in the canonical bringup (MVP R15, EXP_COLOR_001).
+  add_launch_test(test/test_sim_colorized_points.py TIMEOUT 900)
 endif()
 
 ament_package()
