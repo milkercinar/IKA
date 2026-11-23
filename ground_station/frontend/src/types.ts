@@ -56,12 +56,27 @@ export interface Mission {
   error_code?: string | null;
 }
 
+// One line of the event log (backend events.py, or made by the screen itself).
+export type EventCategory = "link" | "command" | "mission" | "data" | "system";
+export type EventLevel = "info" | "warn" | "error";
+
+export interface GsEvent {
+  id: string; // backend: "1", "2", ...; screen: "ui-1", "ui-2", ...
+  time: string; // ISO 8601, UTC
+  kind: string; // broker_lost, command_sent, mission_state, ...
+  category: EventCategory;
+  level: EventLevel;
+  text: string; // Turkish, for the operator
+  mission_id?: string;
+}
+
 // Events on /ws
 export type WsEvent =
-  | { type: "snapshot"; snapshot: Snapshot }
+  | { type: "snapshot"; snapshot: Snapshot; events?: GsEvent[] }
   | { type: "rover_message"; topic: string; message: Envelope }
   | { type: "command_sent"; topic: string; message: Envelope }
-  | { type: "broker"; connected: boolean };
+  | { type: "broker"; connected: boolean }
+  | { type: "event"; event: GsEvent };
 
 export interface Point {
   x: number;
@@ -115,4 +130,31 @@ export interface GroundAnomaly {
 export interface GroundAnomalies {
   mission_id: string;
   anomalies: GroundAnomaly[];
+}
+
+// ---- AI detections (perception/detections 1.0.0). Field names from interfaces/schemas/. ----
+
+export interface BBoxPx {
+  center_x: number;
+  center_y: number;
+  width: number;
+  height: number;
+}
+
+export interface Detection {
+  class_id: string; // person, car, truck, backpack (backpack = harmless marker object)
+  confidence: number; // 0..1, the model publishes >= 0.40
+  bbox_px: BBoxPx; // in the camera image, pixels
+}
+
+export interface DetectionsData {
+  source: { sensor: string; frame_id: string; model_version: string; dataset_version: string };
+  image: { width_px: number; height_px: number };
+  detections: Detection[]; // an empty list is valid: nothing in view right now
+}
+
+// One received detections message and when it arrived (ms since 1970).
+export interface DetectionFrame {
+  receivedMs: number;
+  data: DetectionsData;
 }

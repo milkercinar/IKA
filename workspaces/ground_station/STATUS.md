@@ -1,5 +1,19 @@
 # Status - Ground Station
 
+## 2026-11-25 - GS-EVENTS-RECONNECT-001 (W05) olay kaydı, yeniden bağlanma, 2B/3B senkron
+
+- Backend: `events.py` (yalnız değişiklikler olay olur: broker bağlandı/koptu/ulaşılamıyor/geri geldi + kesinti süresi; rover ilk veri/10 sn sessiz/geri; komut gönderildi/broker yokken engellendi/şema hatası; görev durumu, tarama fazı, yeni şüpheli nokta; telemetri durum/sağlık değişimi; reddedilen mesaj 30 sn'de bir). `GET /api/events`, /ws snapshot'ında olay listesi + canlı `event` mesajı. Olaylar `ground_station/backend/logs/events.jsonl` dosyasına da yazılır (git dışı), yeniden açılışta geri okunur. Komutlar broker yokken bekletilmez (503).
+- Frontend v0.5: haritanın altında "Olay kaydı" paneli (filtre, CSV indir); ekran kendi backend bağlantı olaylarını ekler; backend yokken broker "?" gri; Türkçe komut hata metni; 3B görünüm 2B katmanlarını aynı veriden çizer (alan, çizilen poligon, geçilen yol, plan rota, iz, şüpheli/belirsiz noktalar, hedef), "Rover" düğmesi.
+- Yeniden bağlanma testi `tests/test_reconnect.py`: kendi mosquitto'sunu boş bir portta açar, kapatır, aynı portta tekrar açar; backend kendiliğinden bağlanır, abonelikleri yeniler, yeni komut rover'a ulaşır, kesintide reddedilen komut hiç ulaşmaz.
+- Doğrulama 2026-11-25 macOS: backend 44 passed, frontend [2m[22m [1m[32m44 passed[39m[22m[90m, build temiz; canlı: mosquitto ve backend kapatılıp açıldı, olay paneli kesinti sürelerini gösterdi.
+
+## 2026-11-25 - GS-PERCEPTION-VIEW-001 (W07) AI tespitleri ve renkli 3B bulut
+
+- Fake Rover tarafı: `rover-mock-detections` AI örneğindeki `detections.jsonl` mesajlarını `rover/{ROVER_ID}/perception/detections` üzerine kayıttaki hızda yeniden yayınlar (rover_id, message_id, timestamp yenilenir; tespitlere dokunulmaz; her mesaj gönderilmeden şemayla doğrulanır).
+- Backend: `GET /api/cloud` (manifest özeti, `simulated`), `GET /api/cloud/{name}` (yalnız `colorized_scan.ply` / `colorized_map.ply`; `GS_CLOUD_DIR`, varsayılan AI örnek klasörü). Canlı 3B aktarım TBD.
+- Frontend v0.4: "Kamera tespitleri" paneli (16:9 kamera çerçevesinde kutular, liste, model/veri sürümü); `backpack` = "İşaret nesnesi" (mayın/tehlike yazılmaz); boş liste "Şu an tespit yok", 3 s mesaj yoksa "Tespit yayını yok"; son 3 mesajın en az 2'sinde görülmeyen nesne "doğrulanıyor" (tek karelik yanlış alarm, örnekteki kamyon); `runtime_mode` "real" değilse "simulated" etiketi. "3B bulut" sekmesi: Three.js + PLYLoader, `map` çerçevesi, z yukarı (REP-103), rover işareti local_map pozundan.
+- Doğrulama 2026-11-25 macOS: Fake Rover 18, backend 30 + 1 skipped, frontend 29 test, build temiz; canlı replay ile panel ve 3B görünüm denendi.
+
 ## 2026-11-07 — süreç düzeltmesi
 
 `GS-SURVEY-UI-001` PR #23 `4721810` ile `origin/develop` üzerindedir; eski `PR'a hazır/IN_REVIEW` ve “Oğuzhan teyidi bekleniyor” satırları tarihsel kesittir. Fake Rover'ın `completed + partial` semantiği geçerlidir; RTK kalite alanı yokken `bilinmiyor` gösterimi doğrudur. `GS-SIM-BRIDGE-001` ayrı feature dalında Zeynep'in geliştirme işi olarak kalır; bu kayıt onun doğrulama veya merge kanıtı değildir. [Yetki kararı](../../docs/01_team/DECISION_AUTHORITY.md) uyarınca Ground iç işler ve CI-yeşil `develop` teslimi kaptan onayı beklemez.

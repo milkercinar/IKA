@@ -8,8 +8,13 @@ HTTP (JSON):
   POST /api/missions/survey                -> rover/{id}/command/survey_area
   POST /api/missions/{mission_id}/stop     -> rover/{id}/command/stop
   POST /api/missions/return_home           -> rover/{id}/command/return_home
+  GET  /api/cloud                          colored 3D cloud files on offer (sample, simulated)
+  GET  /api/cloud/{name}                   one .ply file (only names listed in cloud.py)
+  GET  /api/events?limit=200               event log, oldest first (events.py)
 WebSocket:
-  /ws  first a {"type": "snapshot"} message, then live events.
+  /ws  first a {"type": "snapshot", "snapshot": ..., "events": [...]} message, then
+       live messages: rover_message, command_sent, broker, event.
+       After a reconnect the browser gets a fresh snapshot + event list again.
 
 Request bodies reuse the canonical schema field names; the backend only adds
 mission_id / frame_id and the envelope, then validates against the schema.
@@ -24,10 +29,13 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from .cloud import cloud_file, cloud_info
 from .config import Settings, load_settings
 from .contract import Contract, ContractError
+from .events import EventLog
 from .state import RoverState
 from .transport import BrokerUnavailable, RoverTransport
 
@@ -83,20 +91,30 @@ def create_app(settings: Settings | None = None, transport: RoverTransport | Non
     if transport is None:
         settings = settings or load_settings()
         contract = Contract(settings.repo_root, settings.rover_id)
-        transport = RoverTransport(settings, contract, RoverState(contract))
+        events = EventLog(path=settings.event_log)
+        transport = RoverTransport(settings, contract, RoverState(contract), events)
     hub = WebSocketHub()
     transport.listeners.append(hub.publish_from_thread)
+
+    async def watch_clock() -> None:
+        # Once a second: notice when the rover has gone quiet (RoverWatch.tick).
+        while True:
+            await asyncio.sleep(1)
+            transport.watch.tick()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         hub.loop = asyncio.get_running_loop()
         transport.start()
+        ticker = asyncio.create_task(watch_clock())
         yield
+        ticker.cancel()
         transport.stop()
 
     app = FastAPI(title="IKA Ground Station backend", version="0.1.0", lifespan=lifespan)
     app.state.transport = transport
     state = transport.state
+    cloud_dir = transport.settings.cloud_dir
 
     def send(key: str, data: dict) -> dict:
         try:
@@ -166,10 +184,27 @@ def create_app(settings: Settings | None = None, transport: RoverTransport | Non
         }
         return send("command_return_home", data)
 
+    @app.get("/api/cloud")
+    def cloud() -> dict:
+        return cloud_info(cloud_dir)
+
+    @app.get("/api/cloud/{name}")
+    def cloud_download(name: str) -> FileResponse:
+        path = cloud_file(cloud_dir, name)
+        if path is None:
+            raise HTTPException(404, {"error": "CLOUD_FILE_NOT_FOUND"})
+        return FileResponse(path, media_type="application/octet-stream")
+
+    @app.get("/api/events")
+    def events(limit: int = 200) -> list[dict]:
+        return transport.events.recent(max(0, min(limit, 500)))
+
     @app.websocket("/ws")
     async def websocket(ws: WebSocket) -> None:
         await ws.accept()
-        await ws.send_json({"type": "snapshot", "snapshot": state.snapshot()})
+        await ws.send_json(
+            {"type": "snapshot", "snapshot": state.snapshot(), "events": transport.events.recent(200)}
+        )
         hub.clients.add(ws)
         try:
             while True:
