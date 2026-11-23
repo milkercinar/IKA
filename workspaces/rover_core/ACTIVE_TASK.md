@@ -1,17 +1,17 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (MVP R13; dilim 1, 2a, 2b, 2c, 2d teslim; kalan: harita kaydet/geri yükle; R14 dilim 1 `feature/hazard-r14-keepout` Gazebo kabulünde)
+Status: IN_PROGRESS (MVP R14 dilim 1 simülasyonda kabul edildi, `origin/develop`a teslimde; sırada R9 Gateway; R13'te kalan harita kaydet/geri yükle R9 dalında)
 
-- Son güncelleme: 2026-11-22
+- Son güncelleme: 2026-11-23
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("sabaha kadar çalış ... en iyi hale getir", "en doğru düzeltmeleri ve geliştirmeleri alacaksak öyle ilerleyelim")
-- Görev kimliği: `R13-SURVEY-SLICE2D-042` (önceki `R13-SURVEY-SLICE2C-041` `5489e65`); sıradaki `R14-HAZARD-SLICE1-043` (`feature/hazard-r14-keepout`, push'lu)
-- Branch: `feature/survey-r13-slice2d-lane-turns`
-- Amaç: Şerit ucu yerinde dönüşlerinin poligon içindeki taranmamış zemini süpürmemesi (R13 kabul 3); "erim dışı" sınıflamasının her boşluk turunda yeniden yapılması.
-- Ortak bileşen: `rover_survey`; Gateway/UI değişmedi.
-- Mevcut kontrol noktası: Dilim 2d teslim (ADR "R13 Dilim 2d", EXP_SURVEY_003 2d regresyonu 3/3, EXP_SURVEY_004 2d kabulü 3/3).
-- Son doğrulama: EXP_SURVEY_004 3/3 PASSED; EXP_SURVEY_003 3/3 PASSED (12/12 `completed`); `rover_survey` 44 birim testi; doğrulayıcılar.
-- Sahip incelemesi açık: şerit ucu dönüşleri poligon dışındaki, taramanın doğrulamadığı zeminde (kanonik madde 3 simülasyon yorumu).
-- Sonraki adım: R14 dilim 1 Gazebo kabulü (EXP_HAZARD_001 ×3, R14 koduyla EXP_SURVEY_003/004 regresyonu).
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("Ben gelene kadar durma, testler yap projeyi ilerlet, test sonuçlarına göre projeyi revize edip en iyi duruma getir ... Benim onayımı almana gerek yok")
+- Görev kimliği: `R14-HAZARD-SLICE1-043` (önceki `R13-SURVEY-SLICE2D-042`)
+- Branch: `feature/hazard-r14-keepout`
+- Amaç: Dedektör belirtisinden şüpheli tehlike bölgesi → Nav2 keep-out → operatör onaysız yeniden planlama; bölge arkasındaki zeminin madde 7 ile `partial` raporlanması; engelli alanlarda aracın dönüş noktasında takılmaması.
+- Ortak bileşen: `rover_survey`, yeni `rover_hazard`, `rover_navigation` (KeepoutFilter), `rover_bringup` testleri; Gateway/UI değişmedi (detail serbest metin).
+- Mevcut kontrol noktası: Kabul 3 (r14q1–3, `c42f082`) 9/9 PASSED: EXP_SURVEY_003 engelli alanlar 3/3, EXP_HAZARD_001 deneme 7 3/3, EXP_SURVEY_004 3/3.
+- Son doğrulama: Yukarıdaki Gazebo kabulü; `rover_survey` 71 ve `rover_hazard` 10 birim testi; doğrulayıcılar ve yerel CI adımları (teslim öncesi).
+- Sahip incelemesi açık: (1) şerit ucu dönüşleri ve sonda yaklaşmaları poligon dışında; (2) kendi izinden geri gitme; (3) bölge payından yaklaşma zemininde kaçış; (4) alan içinde bölge olan her tarama madde 7 ile `partial`; (5) sürdürülen şeridin yeni ucu poligon içindeyse taranmamış hücrede dönüş (r14p1: 1 hücre).
+- Sonraki adım: R9 dalı (`feature/gateway-r9-anomalies`): R14'ü birleştir, harita arşivini Gazebo'da doğrula, Gateway testleri, develop'a teslim.
 - Çakışma kontrolü: `origin/develop` commit öncesi yeniden kontrol edildi (aşağıdaki teslim).

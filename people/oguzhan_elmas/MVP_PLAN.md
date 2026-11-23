@@ -64,7 +64,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R7 | `rover_vehicle` freshness interlock | DONE | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | DONE | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
 | R13 | Bounded coverage + survey state | IN_PROGRESS | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
-| R14 | Synthetic anomaly + hazard keep-out/replan | TODO | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
+| R14 | Synthetic anomaly + hazard keep-out/replan | IN_PROGRESS (dilim 1 sim kabulü 2026-11-23) | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
 | R9 | Gateway ROS tarafı v1.3 | TODO | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
 | R15 | Ön RGB-LiDAR renkli 3B bulut entegrasyonu | TODO | R3, R6, AI kalibrasyon/çıktı handoff | `/perception/lidar/colorized_points`, sim kalibrasyon ve `EXP_FUSION_001` |
 | R10 | Ground Station ile survey uçtan uca sim entegrasyonu | TODO | R9, R15, Zeynep handoff | UI polygon -> 3D map/coverage/anomaly/replan/route/status görünür |
@@ -217,17 +217,17 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R14 — Synthetic anomaly + hazard keep-out/replan
 
-- Durum: TODO
+- Durum: IN_PROGRESS (dilim 1 simülasyonda kabul edildi; AI anomali düğümü B4 ve gerçek EXP_GROUND_001 bağlantısı bekleniyor)
 - Takvim hedefi: W05 ilk keep-out/replan, W07 sentetik survey regresyonu; G03 partial olabilir.
 - Hedef: Detector indication'ı haritada suspected-hazard bölgesine dönüştürmek ve kalan reachable coverage'a otonom devam etmek.
 - Bağımlılık: R3/R8/R13 ve İlker/Baran'ın contract-valid anomaly evidence node'u veya açıkça etiketli deterministic baseline.
 - Kapsam: `/perception/ground_anomalies` -> `/mapping/hazard_zones` -> Nav2 keep-out, `/navigation/survey_route`, silent event/audit and route revision.
 - Kabul kriterleri:
-  - [ ] Repeated synthetic observations form stable anomaly ID/uncertainty zone; single event is not called confirmed mine.
-  - [ ] Valid alternate path replans without per-event operator approval and never enters keep-out.
-  - [ ] No valid path marks subarea unreachable and mission partial/failed; no forced crossing.
-  - [ ] `EXP_GROUND_001` and `EXP_NAV_###` record false events/localization/replan/keep-out metrics.
-- Son oturum: —
+  - [x] Repeated synthetic observations form stable anomaly ID/uncertainty zone; single event is not called confirmed mine. (EXP_HAZARD_001 deneme 7: tek kararlı anomali, n 11–17, hata 0.12–0.16 m, `SUSPECTED_HAZARD`; Rover Core'un etiketli geçici üreticisiyle, B4 değil)
+  - [x] Valid alternate path replans without per-event operator approval and never enters keep-out. (`hazard_replan`, keep-out içinde gövde 0.00 m², EXP_HAZARD_001 ve EXP_SURVEY_003 kabul 3, 3/3)
+  - [x] No valid path marks subarea unreachable and mission partial/failed; no forced crossing. (kanonik madde 7: `only through keep-out` alanı erişilemez, tarama gerekçeli `partial`)
+  - [ ] `EXP_GROUND_001` and `EXP_NAV_###` record false events/localization/replan/keep-out metrics. (Kısmi: replan/keep-out/konum hatası EXP_HAZARD_001'de; yanlış olay metrikleri ve EXP_GROUND_001 bağlantısı Baran'ın B4 düğümüyle)
+- Son oturum: 2026-11-23 — `R14-HAZARD-SLICE1-043`: belirti → `/perception/ground_anomalies` (etiketli geçici üretici) → `rover_hazard` bölge + şişirilmiş Nav2 keep-out maskesi → hedef iptali, kendi izinden/yaklaşma zemininden geri çekilme, onaysız yeniden planlama; madde 7 sınıflaması; dönüş noktası denetimi ve şerit sürdürme; sonda planlanan çizgide; boşlukta dedektör beklemesi. Üç kabul zinciri (r14k, r14m geçmedi; r14q 9/9 geçti). Açık: sahip incelemeleri (yaklaşma zemini, kendi iz, sürdürülen şerit ucu poligon içinde), büyük kutu süresi, B4. Tek sonraki adım: R9 Gateway (harita arşivi ve survey/anomali köprüsü).
 
 ### R9 — Gateway ROS tarafı v1.3
 

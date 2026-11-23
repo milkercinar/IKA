@@ -96,6 +96,20 @@ R14 bölge tepkisi kodu (`21a7a6a`: büyüme toleransı, şişirilmiş maske, ke
 - r14m3: şerit 1'in ucu (5.47, 0.35) poligonun 1 m dışında, büyük kutunun (5.5–6.5, 1.5–2.5) köşesine 1.17 m. Şerit kutu haritaya girmeden planlanmıştı; şerit 2 aynı anda yeni haritayla 3.75'te kesildi. Ama şerit 1'in ucu sürüş sırasında yeniden denetlenmedi. Uçta yerinde dönüşte RPP 1396 kez "collision ahead" verdi; Nav2 bekleme ve geri gitme kurtarmalarıyla aracı 5 dakika taranmamış zeminde gezdirdi. Sonuç: 11 başarısız hedef. Aynı konum r14m1/m2'de dar farkla döndü.
 - Revizyon (`508c6a7`): dönüş noktası olan Nav2 hedeflerinin dönüş diski sürüş sırasında denetlenir, şerit yeniden bölünüp bulunulan yerden sürdürülür (EXP_SURVEY_003 kabul 2 sonrası revizyon). Deneme 7 = kabul 3 (r14n1–3), eşikler aynı.
 
+### Deneme 7 — **PASSED (3/3)**, kabul kanıtı
+
+`c42f082` (deneme 6 revizyonu + hep açık dönüş denetimi `2deecec` + boşluk turunda dedektör beklemesi). EXP_SURVEY_003 kabul 3 zinciri (r14q1–3), eşikler deneme 5–6 ile aynı. Ara zincirler r14n (denetim devreye girmedi) ve r14p (sütun taraması 5 s'de durdu) bitmeden durduruldu; r14p1 hazard koşusu geçmişti (629 s, taranmamışta gövde 0.12).
+
+| Tekrar | Süre | Anomali hatası / n | Keep-out içinde gövde | Gövde geçerli kanıtsız zeminde | Bölge-engelli | Taranmış / ulaşılabilir | Sonuç |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r14q1 | 643 s | 0.12 m / 12 | 0.00 | 0.08 m² | 0.08 m² | 1.000 | `partial` (madde 7), test OK |
+| r14q2 | 610 s | 0.12 m / 11 | 0.00 | 0.16 m² | 0.08 m² | 0.995 | `partial` (madde 7), test OK |
+| r14q3 | 624 s | 0.16 m / 17 | 0.00 | 0.20 m² | 0.08 m² | 1.000 | `partial` (madde 7), test OK |
+
+- Üç tekrarda da tek anomali bölgenin içinde, hedefte maliyet 100, tepkiden sonra ayak izi hedefte 0 örnek, route-unreachable 0.0, bilinmeyen ≤ 0.04 m².
+- r14q2 ve r14q3'te şerit 1 ucu kutunun yanında `map_replan` ile bırakıldı ve şerit bulunulan yerden sürdürüldü (`goals: map_replan 1`). r14m3'teki 5 dakikalık takılma yinelenmedi; süreler 610–643 s.
+- Açık not (sahip incelemesi): sürdürülen şeridin yeni ucu poligon içindeyse araç o uçta taranmamış hücrelerin üstünde döner (r14p1'de (3.71, 0.37)'de 1 hücre). Ölçüt içinde (≤ 0.5 m²), ama kanonik madde 3'ün bir gevşetmesidir.
+
 
 
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir. Anomali, onaylanmış mayın değil, şüpheli belirtidir; bölge dışındaki zemin "güvenli" sayılmaz.

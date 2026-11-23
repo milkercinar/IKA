@@ -73,4 +73,17 @@ Aynı test ve eşikler; `feature/survey-r13-slice2d-lane-turns`; her tekrar temi
 
 - Gövde hücreleri: dedektör tutmasındaki durma mesafesi (1 hücre) ve boşluk turu yaklaşma pozlarına Nav2 eğrisel varışı (≤ 3 hücre). Açık iş (Nav2 geçişleri).
 
+### R14 kodu ile regresyon — **PASSED (3/3)**
+
+Aynı test ve eşikler; `feature/hazard-r14-keepout` `c42f082` (anomali üreticisi ve `rover_hazard` açık). EXP_SURVEY_003 kabul 3 zinciri (r14q1–3), her tekrar temiz konteyner yeniden başlatmasıyla.
+
+| Tekrar | Kısmi arıza: pencerede yer değiştirme | Sonuç | Gövde geçerli kanıtsız zeminde | Tamamen bozuk dedektör | Test |
+| --- | --- | --- | --- | --- | --- |
+| r14q1 | 0.37 m (pencere 20 s) | `completed` 12.00 / 12.00, bozulmuş 0, 375 s | 0.16 m² | `partial`, geçerli 0, "survey stopped" | 2/2 + kapanış OK |
+| r14q2 | 0.38 m (pencere 20 s) | `completed` 12.00 / 12.00, bozulmuş 0, 376 s | 0.24 m² | `partial`, geçerli 0, "survey stopped" | 2/2 + kapanış OK |
+| r14q3 | 0.37 m (pencere 20 s) | `completed` 12.00 / 12.00, bozulmuş 0, 375 s | 0.16 m² | `partial`, geçerli 0, "survey stopped" | 2/2 + kapanış OK |
+
+- Boşluk turundaki yeni dedektör beklemesi (`c42f082`) tamamen bozuk dedektör senaryosunu değiştirmedi: tarama 60 s beklemeden sonra yine "survey stopped where it stood" ile `partial` biter.
+- Süre dilim 2d'den ~20 s uzun (309–368 → 375–376 s); R14 dönüş denetimi her dönüş hedefinde saniyede bir harita okur. Ölçüt dışı bir fark değil.
+
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir. `force_degraded` yalnız test kancasıdır.

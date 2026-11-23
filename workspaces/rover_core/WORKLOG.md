@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-23 - R14 dilim 1: şüpheli bölge → keep-out → onaysız yeniden planlama (kabul 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R14-HAZARD-SLICE1-043`
+- Yapılanlar: Etiketli geçici anomali üreticisi (`rover_survey.anomaly`), `rover_hazard` (bölge, büyüme toleransı, şişirilmiş KeepoutFilter maskesi), Nav2 global maliyet haritasında keep-out ve taranmamış zemin geçiş maliyeti; tarama tepkisi (iptal, kendi izinden / yaklaşma zemininden geri çekilme, ileri kaçış, şerit yeniden denemesi, kesilen boşluk turunun yenilenmesi, sonda sırası); madde 7 sınıflaması; geri çıkıştan önce hatta dönüş; sondalar planlanan çizgide; dönüş noktası denetimi (`map_replan`) ve şerit sürdürme; tek harita anlık görüntüsü ve maliyet haritası taşıma; boşluk turunda dedektör beklemesi; `test_sim_hazard` ve iki testin R14 ölçütleri; ADR'ler "R14 Dilim 1", "R13/R14 Geçiş Maliyeti", "R14 Bölge Tepkisi"; EXP_SURVEY_005 (dönüş payı küçültme) koşudan önce geri çekildi.
+- Doğrulama: Kabul 1 (r14k) ve 2 (r14m) geçmedi, her biri kusur buldu ve düzeltildi; r14n ve r14p erken durduruldu (iki kusur daha). Kabul 3 (r14q1–3, `c42f082`) 9/9 PASSED. `rover_survey` 71, `rover_hazard` 10 birim testi; doğrulayıcılar ve yerel CI adımları.
+- Sonraki adım: R9 Gateway dalı (harita arşivi Gazebo doğrulaması, survey/anomali köprüsü).
+
 ## 2026-11-22 - R13 dilim 2d: şerit ucu dönüşleri poligon dışında, erim dışı her turda yeniden
 
 - İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar çalış ... en iyi hale getir", "en doğru düzeltmeleri ve geliştirmeleri alacaksak öyle ilerleyelim")
