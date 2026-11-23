@@ -6,6 +6,7 @@
 - Onboarding: `docs/01_team/ONBOARDING_AI_PERCEPTION.md`
 - Kişisel AI geçmişi: [AI_WORKLOG.md](AI_WORKLOG.md)
 - MVP planı (nerede kaldı / sırada ne var): [MVP_PLAN.md](MVP_PLAN.md)
+- Öğrenme rehberi (projeye giriş, parçalar, ortamlar, yapılanlar, Gazebo'da görme adımları): [OGRENME_REHBERI.md](OGRENME_REHBERI.md)
 - İş bölümü (2026-10-21, Baran onayı bekleniyor): İlker görsel algılama hattı (`dataset_v0.1` -> `/perception/detections`); Baran zemin anomalisi hattı.
 
 İlker ve Baran Azabağaoğlu AI/Perception teknik workspace'ini paylaşır fakat kişisel AI faaliyetleri ayrı tutulur. Görev gerçekten İlker adına açılmadıysa ortak AI/Perception dokümantasyonu İlker'e mal edilmez. 2026-10-16 itibarıyla aktif AI/Perception eş sorumluları İlker ve Baran'dır.

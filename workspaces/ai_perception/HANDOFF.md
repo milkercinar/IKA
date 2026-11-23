@@ -2,6 +2,90 @@
 
 ## Açık Teslimler
 
+### 2026-11-25 - Algılama nodları rover akışında çalışmıyor: başlatma, model dosyası ve imaj kararı (R11/R15 öncesi)
+
+- Status: OPEN (karar)
+- Gönderen: Mustafa İlker Çınar (AI-PROBE-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (bringup, Docker imajları, R11/R15)
+- Görev sahibi: Oğuzhan Elmas (bringup/imaj), Mustafa İlker Çınar (model kartı, ONNX, `rover_perception`)
+- İstenen eylem veya karar: Bugün biri `ros2 launch rover_bringup sim.launch.py` ile simi açınca tespit (`/perception/detections`) ve renkli bulut (`/perception/lidar/colorized_points`) **yayınlanmıyor**, çünkü: (1) `rover_bringup` launch dosyaları `rover_perception`'ı başlatmıyor; (2) `onnxruntime` yalnız `docker/Dockerfile.ai`'da, `Dockerfile.sim`'de yok; (3) ONNX dosyaları (fine-tune 113 MB, sha256 model kartında) Git'te değil, yalnız İlker'in `$IKA_DATA_ROOT/experiments/EXP_AI_009/onnx/` altında; ortak indirme yeri yazılı değil. Karar istenen: (a) algılama nodları hangi konteynerde koşar (ayrı `ai` servisi mi, sim imajına `onnxruntime` mı); (b) `sim.launch.py`'ye isteğe bağlı `perception:=true` argümanı mı, ayrı launch mı; (c) model dağıtımı: paylaşılan sürücü/release asset + sha256 kontrolü (node zaten sha256 uyuşmazsa başlamıyor). İlker tarafı hazır: `detections.launch.py`, `colorized_points.launch.py`, `ai/tools/demo_perception.sh`. **Güncelleme (aynı gün, İlker onayıyla): model dağıtımı için `ai/tools/fetch_models.sh` eklendi** (kart sha256'sıyla doğrular; `--from KLASÖR` bugün çalışır). Öneri: repoda yalnız ONNX dosyalarını taşıyan bir **pre-release** `ai-models-v1` (GitHub Release eki; repo özel olduğu için yalnız ekip görür; `main`/sürüm politikasını değiştirmez). İlker bunu yüklemeden önce Oğuzhan'ın onayını bekliyor (repo sahibi). Alternatifler değerlendirildi: Git'e koymak olmaz (100 MB sınırı), Git LFS ücretsiz kotası ~9 indirmede dolar, Drive linki sürüm/doğrulama vermez. Takım arkadaşı adımları: `ai/models/README.md`.
+- İlgili model/dataset/config/interface: `ai/tools/fetch_models.sh`, `ai/models/README.md`, `ros2_ws/src/rover_perception/launch/*`, `ai/models/*.yaml`, `docker/Dockerfile.{ai,sim}`, `ros2_ws/src/rover_bringup/launch/*`.
+- Mevcut doğrulama: 2026-11-25 `origin/develop` `ea1ff68` üzerinde `git grep`: bringup'ta `rover_perception` yok; `onnxruntime` yalnız `Dockerfile.ai:17`; izlenen `.onnx` yok.
+- Kabul ölçütü: Temiz bir checkout'ta yazılı tek bir yolla (model indirme + tek komut) sim + tespit + renkli bulut açılır.
+- Sonraki adım: R11/R15'ten önce Oğuzhan seçer; İlker gerekli launch/README değişikliğini yapar.
+
+### 2026-11-25 - Gözlem: oyuncak köpek modeli `person` olarak tespit edildi (sınıf kapsamı riski)
+
+- Status: OPEN (bilgi)
+- Gönderen: Mustafa İlker Çınar (AI-PROBE-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Zeynep Çakır (UI'da `person` gösterimi), Oğuzhan Elmas (bilgi)
+- Görev sahibi: Mustafa İlker Çınar
+- İstenen eylem veya karar: Yok; bilgi. Canlı Gazebo'da ön kameranın 3.5 m önüne Fuel `GoogleResearch/Dog` (CC-BY 4.0; taranmış peluş oyuncak, ×3 ölçekle ~0.7 m) kondu, başka test nesnesi yokken fine-tune model (eşik 0.40) **228/228 karede bir `person`** yayınladı (en yüksek skor 0.60). Ağaç, kaya, kutu ve duvar aynı karelerde tespit üretmedi (EXP_AI_005 ile uyumlu). Model yalnız 4 sınıf bilir; bilmediği dik duran bir nesneyi en yakın sınıfa benzetebilir. UI'da `person` her zaman "insan kesin" anlamına gelmemeli; skor gösterimi önerilir. Gerçekçi köpek/hayvan modeliyle ölçülmedi; kalıcı çözüm I12 (hayvan sınıfları) veya negatif örneklerle yeniden eğitim. Araç hareketini etkilemez (engel kapısı LiDAR'a bağlı, tespite değil).
+- İlgili model/dataset/config/interface: `ai/models/rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2.yaml`; görsel `people/mustafa_ilker_cinar/sunum_gorselleri/5_oyuncak_kopek_person_yanilgisi.jpg`.
+- Mevcut doğrulama: Tek keşif koşusu (ön kayıtlı deney değil): yalnız köpek 30 s → 228 mesaj, 228 `person`; ardından kişi+çanta eklenince 20 s → 148 mesaj, `person` 148 (0.94), `backpack` 148 (0.90).
+- Kabul ölçütü: I12 veya negatif örnek kararıyla ön kayıtlı deneyde ölçülür.
+- Sonraki adım: İlker I12 kararını verir.
+
+### 2026-11-25 - Ground Station ortak örnek paketi `ai/samples/ground_station_v0.1` (W07 hazırlığı)
+
+- Status: OPEN (bilgi + geri bildirim)
+- Gönderen: Mustafa İlker Çınar (AI-GSSAMPLE-001 / MVP I11; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Zeynep Çakır (TURAN Ground); bilgi: Oğuzhan Elmas (R11 Gateway tespit eşlemesi, R15 renkli bulut entegrasyonu)
+- Görev sahibi: Mustafa İlker Çınar (paket), Zeynep Çakır (gösterim)
+- İstenen eylem veya karar: Gazebo açmadan geliştirme için simülasyon etiketli örnek: `detections.jsonl` (131 MQTT `perception/detections` 1.0.0 payload'ı, şemaya birebir uygun), `colorized_scan.ply` ve `colorized_map.ply` (`map`, metre, REP-103; binary PLY x,y,z float32 + red,green,blue uchar), `manifest.json` (sha256, sürümler, `simulated: true`), `preview_map.jpg`. Zeynep'ten: (1) PLY düzeni 3B görüntüleyicisine uygun mu, (2) tespitlerde eksik bilgi var mı (konum/mesafe önerisi ayrı HANDOFF'ta). Oğuzhan için: payload'lar R11 eşlemesi için referans; ham bulut MQTT'ye girmez, 3B aktarım TBD.
+- İlgili model/dataset/config/interface: `ai/samples/ground_station_v0.1/README.md`; `ai/tools/{export_ground_station_sample.py,record_ground_station_sample.sh,validate_ground_station_sample.py,ground_station_sample.py}`; `interfaces/schemas/perception_detections.schema.json` 1.0.0.
+- Mevcut doğrulama: `validate_ground_station_sample.py` geçti (131 payload şema, sha256, PLY sayıları); paket içinde bilerek bırakılmış tek bir gerçek yanlış alarm (`truck` 0.51) README'de belirtildi.
+- Kabul ölçütü: Zeynep paketi açıp geri bildirim verir; gerekli biçim değişikliği kayda geçer.
+- Sonraki adım: W07'de (7–13 Ara) Zeynep'in ekranında gösterim denemesi.
+
+### 2026-11-25 - Öneri: tespitlere 3B konum/mesafe (ADR ve şema kararı)
+
+- Status: OPEN (öneri + karar)
+- Gönderen: Mustafa İlker Çınar (AI-LOCALIZE-001 / MVP I10; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (ROS contract, Gateway; ADR), Zeynep Çakır (Ground Station gösterimi)
+- Görev sahibi: Mustafa İlker Çınar (konum hesabı), Oğuzhan Elmas (sözleşme/Gateway), Zeynep Çakır (UI)
+- İstenen eylem veya karar: `EXP_FUSION_002` gösterdi ki kamera tespiti + LiDAR ile nesnenin konumu ve mesafesi simde yaklaşık 0.15 m içinde bulunuyor (283/283 tespit destekli; sabit ön-yüzey sapması). Bugün ne ROS contract'ında ne MQTT `perception/detections` 1.0.0 şemasında konum/mesafe alanı var; bu yüzden hiçbir şey yayınlanmıyor. Karar istenen: (a) gerek var mı (ör. operatöre "insan, 6.6 m önde"); (b) varsa yol: MQTT şemasına isteğe bağlı `range_m` ve `position_m` (`base_link` veya `map`, frame adı alanla birlikte) mı, yoksa ROS tarafında ayrı bir 3B tespit topic'i mi (ikisi de ADR ve contract/şema/örnek/test revizyonu ister). Konum hesabı hazır: `ros2_ws/src/rover_perception/rover_perception/localize.py`.
+- İlgili model/dataset/config/interface: `interfaces/schemas/perception_detections.schema.json` 1.0.0; `compatibility/topic_contract.yaml` (`detections`); `ai/experiments/EXP_FUSION_002/`.
+- Mevcut doğrulama: `EXP_FUSION_002` (Gazebo, statik rover, 5 düzen, kişi 3.5–10.3 m, çanta 2.6–6.8 m): destek %100, yatay hata medyan 0.154 m / p95 0.175 m, mesafe hatası medyan 0.151 m.
+- Kabul ölçütü: Oğuzhan ve Zeynep "gerek yok" ya da seçilen yol + ADR kararı.
+- Sonraki adım: R11 (tespitlerin Gateway bağlantısı) öncesinde karar.
+
+### 2026-11-07 - `background_mineralized_pocket` metrik rolü yazılmadan `ground_anomaly_dataset_v0.1` merge edildi
+
+- Status: OPEN (karar)
+- Gönderen: Mustafa İlker Çınar (PR #11 reviewer; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Baran Azabağaoğlu (Hat B)
+- Görev sahibi: Baran Azabağaoğlu
+- İstenen eylem veya karar: PR #11 2026-11-04 "CHANGES_REQUESTED" review'u açıkken merge edildi (`90ec6a8`). İstenen iki madde yapılmadı: (1) `background_mineralized_pocket` hedef tipinin recall'a dahil mi yoksa ayrı raporlanan yanlış-alarm kaynağı mı olduğu `metrics_definition.yaml`'da yazılmadı (yalnız `target_types.yaml`'da tip olarak var); (2) PR açıklaması şablonu "TBD" kaldı. Dataset artık değiştirilemez; karar B3 (`EXP_GROUND_001`) metrik tanımında açıkça yazılmalı veya gerekiyorsa yeni dataset sürümünde. Öneri (İlker'in review'u): yanlış-alarm kaynağı olarak ayrı raporlanmalı.
+- İlgili model/dataset/config/interface: `ai/datasets/ground_anomaly_dataset_v0.1/metadata/{metrics_definition,target_types}.yaml`.
+- Mevcut doğrulama: 2026-11-07 `origin/develop`ta `mineralized` yalnız `target_types.yaml:39`'da; PR #11 açıklamasında 3 "TBD".
+- Kabul ölçütü: B3 deney kaydı veya metrik tanımı bu hedefin nasıl sayıldığını açıkça yazar.
+- Sonraki adım: Baran karar verir.
+
+### 2026-11-07 - Sim GUI dokümanındaki iki komut çalışmıyor (`--symlink-install`, `xhost +SI:`)
+
+- Status: OPEN (bilgi + küçük düzeltme önerisi)
+- Gönderen: Mustafa İlker Çınar (AI-LEARN-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (`rover_vehicle`, `rover_simulation`, sim dokümanları)
+- Görev sahibi: Oğuzhan Elmas
+- İstenen eylem veya karar: (1) `ros2_ws/src/rover_vehicle/scripts/rover_vehicle_node.py` ve `ros2_ws/src/rover_simulation/scripts/synthetic_ground_detector.py` Git'te `100644` (çalıştırma izni yok). `docs/08_simulation_gazebo/setup_and_usage.md` ve `docs/11_testing/SIM_MANUAL_CHECKLIST.md` `colcon build --symlink-install` öneriyor; symlink kurulumda izin kaynaktan geldiği için `ros2 launch rover_bringup sim.launch.py` "executable 'rover_vehicle_node.py' not found" ile düşüyor (2026-11-07, İlker'in laptopu). Düz `colcon build` çalışıyor (`install(PROGRAMS)` izni veriyor). Öneri: iki dosyaya `git update-index --chmod=+x` veya dokümanda düz build. (2) `docs/04_software/DOCKER_AND_DEVCONTAINER.md` `xhost +SI:localuser:$(id -un)` diyor; bu host'taki xhost "unknown address family" ile reddediyor, küçük harf `xhost +si:localuser:$(id -un)` çalışıyor. Dosyalar Rover Core'a ait olduğu için değiştirilmedi.
+- İlgili model/dataset/config/interface: yukarıdaki dosyalar.
+- Mevcut doğrulama: 2026-11-07 aynı makinede hata ve düz build + küçük harf `xhost` ile çalışan GUI (Gazebo + RViz) gözlendi.
+- Kabul ölçütü: Dokümandaki komutlar temiz bir checkout'ta çalışıyor.
+- Sonraki adım: Oğuzhan düzeltir veya farklı yöntem önerir.
+
+### 2026-11-07 - `/perception/lidar/colorized_points` nokta alanları ve yayın politikası (I6)
+
+- Status: OPEN (bilgi + itiraz penceresi; uygulama I6'da sürüyor)
+- Gönderen: Mustafa İlker Çınar (AI-COLORIZE-001 / MVP I6; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Zeynep Çakır (3B görüntüleyici / TURAN Ground), Oğuzhan Elmas (haritalama, TF, 3B taşıma)
+- Görev sahibi: Mustafa İlker Çınar (üretici node)
+- İstenen eylem veya karar: Contract 1.4.0 bu topic için ad/tip/frame/QoS'u sabitliyor (`sensor_msgs/msg/PointCloud2`, `map`, `sensor_stream`) ama nokta alanlarını tanımlamıyor. İlker'in kararı (2026-11-07): her LiDAR taraması için **yalnız ön kamerada görünen ve renklendirilebilen noktalar** yayınlanır; alanlar `x,y,z` (float32, `map` çerçevesinde) ve `rgb` (float32 içine paketlenmiş `0x00RRGGBB`, PCL `PointXYZRGB` düzeni). Görüş alanı dışındaki, örtülen veya renklendirilemeyen noktalar mesajda **yer almaz**; tam geometri `/mapping/points`'tedir, bu topic onun üstüne renk katmanıdır. Geçerli kamera karesi (zaman farkı sınırı), `camera_info` veya TF yoksa o tarama **yayınlanmaz** ve node sayacında görünür. Contract'taki "out-of-FOV points may remain uncolored" ifadesi "renksiz noktalar dahil" diye okunduysa lütfen I6 bitmeden itiraz edin; değişiklik o aşamada ucuzdur. Contract dosyası değiştirilmedi.
+- İlgili model/dataset/config/interface: `compatibility/topic_contract.yaml` `colorized_points`; `ros2_ws/src/rover_perception` (yeni renklendirme node'u, I6).
+- Mevcut doğrulama: Uygulandı (I6, 2026-11-07): `perception_colorizer` Gazebo'da `map` çerçevesinde ~32 bin renkli nokta/tarama yayınlıyor; düzen node README'sinde; örnek görünüm `ai/experiments/EXP_FUSION_001/colorized_scan_view.jpg`; ölçümler `EXP_FUSION_001`.
+- Kabul ölçütü: Zeynep ve Oğuzhan alan düzenini kabul eder ya da alternatif önerir; kabul edilen düzen node README'sinde belgelenir.
+- Sonraki adım: I6 PR'ında örnek mesaj ve RViz görüntüsü paylaşılır.
+
 ### 2026-11-04 - Gateway için tespit sürüm meta verisi (`model_version`, `dataset_version`)
 
 - Status: OPEN (karar ve Gateway uygulaması Rover Core'da)
@@ -59,8 +143,9 @@
 - İstenen eylem veya karar: `perception/detections` JSON'undaki `class_id` değerleri için UI etiket/legend hazırlığı. `dataset_v0.1` sınıfları: `person`, `car`, `truck`, `backpack` (inert işaret nesnesi). `source.dataset_version` = `dataset_v0.1`. Schema değişmedi; `class_id` serbest string kalır, UI bilinmeyen sınıfı da göstermelidir.
 - İlgili model/dataset/config/interface: `ai/datasets/dataset_v0.1/metadata/classes.yaml`; `interfaces/schemas/perception_detections.schema.json` 1.0.0.
 - Mevcut doğrulama: Dataset validator geçti; henüz model veya ROS çıktısı yok (`model_version` TBD).
+- Güncelleme 2026-11-25 (I4–I9, I6 sonrası): `class_id` değerleri aynı dört dize (`person`, `car`, `truck`, `backpack`; `dataset_v0.2` de aynı). `/perception/detections` yayında; varsayılan model kartı `ai/models/rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2.yaml`: `source.model_version` = `rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2`, `source.dataset_version` = `dataset_v0.2+dataset_v0.1`, yayın eşiği 0.40 (`confidence` alt sınırı). Görsel önerisi: `backpack` "işaret nesnesi (zararsız)" olarak etiketlenmeli, tehlike/mayın sözcüğü kullanılmamalı. Renkli bulut alan düzeni ayrı HANDOFF'ta (2026-11-07).
 - Kabul ölçütü: Zeynep listeyi aldığını Ground Station kayıtlarına yazar; Fake Rover detection senaryoları bu sınıf adlarını kullanabilir.
-- Sonraki adım: Dataset `develop`a ulaşınca Zeynep'e haber verilir.
+- Sonraki adım: İlker Zeynep'e iletir (dataset 2026-10-21'den beri `develop`ta); Zeynep onayı kaydedince MVP C2 DONE.
 
 ### 2026-10-21 - Offline test-fixture okuma üreteci ile R3 sentetik dedektör hizalaması
 
