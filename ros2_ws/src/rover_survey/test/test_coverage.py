@@ -807,3 +807,71 @@ def test_ground_reachable_only_through_a_zone_is_not_entered_and_makes_the_surve
     assert not none.any()
     targets = {cell for probe in probes for cell in probe.targets}
     assert {(int(iy), int(ix)) for iy, ix in zip(*np.nonzero(blocked))} <= targets
+
+
+# ---------- acceptance r14m revisions ----------
+
+def box_lethal(x0, x1, y0, y1):
+    def fn(xs, ys):
+        xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+        return (xs >= x0) & (xs <= x1) & (ys >= y0) & (ys <= y1)
+    return fn
+
+
+def test_lane_end_that_lost_its_turn_room_resumes_on_the_re_planned_piece():
+    # r14m3 hazard: lane 1 ended 1.17 m from a box mapped only while the lane was driven.
+    lane = ((0.03, 0.35, 0.0), (5.47, 0.35, 0.0))
+    box = box_lethal(5.5, 6.5, 1.5, 2.5)
+    assert coverage.lane_segments(lane, POLICY, BODY, lambda xs, ys: np.zeros(np.shape(xs), bool)) == [
+        coverage.Piece(lane[0], lane[1], 0.0)]
+    pieces = coverage.lane_segments(lane, POLICY, BODY, box)
+    turn = coverage.turn_radius_for(POLICY, BODY)
+    end = pieces[0].end
+    assert end[0] < 5.47 and math.hypot(5.5 - end[0], 1.5 - end[1]) > turn - 0.1
+    # Still before the new end: go on forward to it.
+    assert coverage.resume_on_lane(pieces, 0.0, (end[0] - 1.0, 0.38, 0.05)) == (0, 0.0)
+    # Already past it: back up the difference along the lane first.
+    index, past = coverage.resume_on_lane(pieces, 0.0, (end[0] + 0.6, 0.33, 0.0))
+    assert index == 0 and past == pytest.approx(0.6, abs=0.03)
+    # Beside the lane, or the other way along it: not on any piece.
+    assert coverage.resume_on_lane(pieces, 0.0, (end[0] - 1.0, 1.0, 0.0)) is None
+    assert coverage.resume_on_lane(pieces, math.pi, (end[0] - 1.0, 0.35, math.pi)) is None
+
+
+def test_resume_picks_the_piece_the_rover_is_on_when_a_lane_splits():
+    pieces = [coverage.Piece((0.0, 0.0, 0.0), (2.0, 0.0, 0.0), 0.5),
+              coverage.Piece((6.0, 0.0, math.pi), (4.0, 0.0, math.pi), 0.5),
+              coverage.Piece((5.0, 0.0, 0.0), (8.0, 0.0, 0.0), 0.0)]
+    assert coverage.resume_on_lane(pieces, 0.0, (1.0, 0.0, 0.0)) == (0, 0.0)
+    assert coverage.resume_on_lane(pieces, 0.0, (2.4, 0.1, 0.0))[0] == 0
+    assert coverage.resume_on_lane(pieces, 0.0, (5.5, 0.0, 0.0)) == (2, 0.0)
+
+
+def test_probe_line_projection():
+    pose, along, lateral = coverage.onto_line((1.0, 1.0, math.pi / 2), (1.08, 1.5, 1.6))
+    assert pose == pytest.approx((1.0, 1.5, math.pi / 2)) and along == pytest.approx(0.5)
+    assert lateral == pytest.approx(-0.08)
+
+
+def test_knife_edge_probe_keeps_its_planned_length_on_the_planned_line():
+    # r14m3 box-small: planned along an obstacle edge, re-checked from a pose 0.1 m beside
+    # the line it was cut 3.5 -> 2.2 m every round; on the planned line it stays whole.
+    clearance = POLICY.obstacle_clearance_m + 0.1
+    edge = BODY.half_width_m + clearance + 0.02
+    wall = box_lethal(1.5, 6.0, edge, edge + 1.0)
+    line = (0.0, 0.0, 0.0)
+    assert coverage.clear_run(line, 3.5, POLICY, BODY, wall) == pytest.approx(3.5)
+    beside = (0.3, 0.1, 0.0)  # where a precise Nav2 goal may end
+    assert coverage.clear_run(beside, 3.2, POLICY, BODY, wall) < 3.0
+    start, along, _ = coverage.onto_line(line, beside)
+    assert coverage.clear_run(start, 3.5 - along, POLICY, BODY, wall) == pytest.approx(3.5 - along)
+
+
+def test_seen_costmap_cells_survive_a_resized_costmap():
+    old = np.zeros((10, 10), dtype=bool)
+    old[2, 3] = old[9, 9] = True  # cells (x 0.35, y 0.25) and (0.95, 0.95) at 0.1 m from (0, 0)
+    out = coverage.regrid_mask(old, (0.0, 0.0, 0.1), (-1.0, -0.5, 0.1), (20, 25))
+    assert set(zip(*np.nonzero(out))) == {(7, 13), (14, 19)}
+    smaller = coverage.regrid_mask(old, (0.0, 0.0, 0.1), (0.5, 0.5, 0.1), (3, 3))
+    assert not smaller.any()  # (0.95, 0.95) lies off a grid ending at 0.8
+    assert not coverage.regrid_mask(None, None, (0.0, 0.0, 0.1), (4, 4)).any()
