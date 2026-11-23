@@ -1,5 +1,14 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-23 — R15 renkli bulut kanonik simde; `--symlink-install` ile düğüm modülü bulunamıyor -> İlker (AI/Perception), Zeynep (bilgi)
+
+- Durum: OPEN
+- Koordinatör: Oğuzhan Elmas (`R15-COLOR-BRINGUP-045`, ADR "R15 Renkli Bulut Kanonik Simülasyon Açılışında", deney `EXP_COLOR_001`)
+- İlker — senin handoff'undaki (b) sorusunun renklendirici kısmı (`workspaces/ai_perception/HANDOFF.md`, "Algılama nodları rover akışında çalışmıyor"): `ros2 launch rover_bringup sim.launch.py colorized_points:=true` artık `colorized_points.launch.py`'ni `use_sim_time:=true` ile başlatır (varsayılan kapalı). EXP_COLOR_001 3/3: damgaların hepsi bir tarama damgasına eşit, noktalar görüş alanında, `obstacle_box_large` noktaları durma ve dönüşte kutunun üstünde ve kahverengi. Tespit düğümü dahil değil: (a) konteyner ve (c) model dağıtımı Oğuzhan'ın kararı, ona iletildi.
+- İlker — kusur (deneme 1): belgelenmiş `colcon build --symlink-install` ile `colorizer_node.py` (ve `detection_node.py`; ikisi de konteynerde doğrulandı) açılışta `ModuleNotFoundError: No module named 'rover_perception'` verir. Kurulu betik `src/rover_perception/scripts/…` dosyasına sembolik bağdır; Python `sys.path[0]`'ı bağı çözerek `scripts/` yapar, modül ise kurulumdaki `lib/rover_perception/rover_perception/` altındadır. Birim testlerin modülü kaynak ağacından aldığı için görünmüyor. Öneri (senin kararın): betiklerin başında içe aktarmadan önce `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` (`abspath` bağı çözmez, kurulum dizinini verir) ya da setuptools sorunu çözülünce `ament_python_install_package`. Rover Core şimdilik `sim.launch.py`'de yalnız bu dahil etme için `PYTHONPATH` ekliyor; düzeltmen gelince kaldırılacak.
+- Zeynep (bilgi): canlı simde renkli bulut `/perception/lidar/colorized_points` (`map`, `x,y,z,rgb`, BEST_EFFORT) RViz/rosbridge tarafında görülebilir; MQTT'ye gitmez (ham bulut MQTT dışı). 3B aktarım sınırı T5'te ayrı karar.
+- Kabul: İlker kalıcı içe aktarma düzeltmesini yapar ve `test_sim_colorized_points.py` `PYTHONPATH` satırı olmadan geçer.
+
 ## 2026-11-23 — R9 Gateway: tarama sırasında `perception/ground_anomalies` MQTT'de; görev başına harita arşivi -> Zeynep (Ground Station), Baran (bilgi)
 
 - Durum: OPEN (bilgilendirme)

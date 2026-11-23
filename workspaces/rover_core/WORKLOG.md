@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-23 - R15: renkli bulut kanonik simülasyon açılışında (EXP_COLOR_001 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R15-COLOR-BRINGUP-045`
+- Yapılanlar: `sim.launch.py colorized_points:=true` (kapsamlı `PYTHONPATH` ile, ADR "R15 Renkli Bulut Kanonik Simülasyon Açılışında"); `test_sim_colorized_points.py`; İlker'e içe aktarma kusuru handoff'u.
+- Doğrulama: EXP_COLOR_001 deneme 1 geçmedi (kusur), deneme 2 3/3; doğrulayıcılar ve yerel CI adımları.
+- Sonraki adım: R12 Gateway retained tazeliği ve broker yeniden bağlanma.
+
 ## 2026-11-23 - R9 Gateway: tarama MQTT'de uçtan uca, anomali köprüsü, harita arşivi Gazebo'da (3/3)
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")

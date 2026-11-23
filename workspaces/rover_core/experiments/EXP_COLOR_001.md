@@ -34,6 +34,26 @@ Gazebo
 
 ## Sonuç
 
-Koşulmadı (R9 Gazebo zinciri bitince).
+PASSED (3/3, 2026-11-23, `feature/r15-colorized-bringup`; eşikler değişmedi).
+
+### Deneme 1 — geçmedi (r15c1, entegrasyon kusuru)
+
+`perception_colorizer` açılışta düştü: `ModuleNotFoundError: No module named 'rover_perception'`. Neden: `rover_perception` Python modülünü düğüm betiğinin yanına kurar ve betiğin kendi dizinine güvenir; ekibin belgelenmiş derlemesi `colcon build --symlink-install` ile kurulu betik `src/rover_perception/scripts/` altındaki dosyaya sembolik bağdır, Python betik dizinini bağı çözerek `scripts/` alır ve modülü bulamaz. Paketin birim testleri modülü kaynak ağacından içe aktardığı için bunu göremiyordu; düğümü kanonik simde ilk kez başlatan bu deney gördü.
+
+Revizyon (Rover Core tarafı, `sim.launch.py`): renklendirici dahil etmesi kapsamlı bir `GroupAction` içinde, `PYTHONPATH`'in başına yalnız bu dahil etme için `<rover_perception kurulumu>/lib/rover_perception` eklenir (diğer düğümler etkilenmez). Kalıcı düzeltme paketin kendisinde (İlker'e devir, `_shared/HANDOFF.md`). Eşikler değişmedi; deneme 2 = r15d1–3.
+
+### Deneme 2 — **PASSED (3/3)**
+
+| Tekrar | Bulut (durma / dönüş) | Bulut başına nokta (en az / ortanca) | Damga eşleşmesi | Görüşte (durma) | Kutu: yakın / kutu üstünde / kahverengi (durma) | Kutu (dönüş) | RTF |
+|---|---|---|---|---|---|---|---|
+| r15d1 | 155 / 24 | 27 997 / 31 599 | 1.000 | 1.0000 | 95 635 / 1.000 / 1.000 | 61 256 / 1.000 / 0.996 | 0.31 |
+| r15d2 | 152 / 25 | 28 000 / 31 600 | 1.000 | 1.0000 | 93 829 / 1.000 / 1.000 | 61 531 / 1.000 / 0.996 | 0.31 |
+| r15d3 | 154 / 24 | 28 037 / 31 601 | 1.000 | 1.0000 | 95 036 / 1.000 / 1.000 | 52 119 / 1.000 / 0.996 | 0.31 |
+
+- Tek yayıncı `perception_colorizer`, `sensor_msgs/msg/PointCloud2`, BEST_EFFORT; frame `map`; alanlar `x, y, z, rgb` float32 0/4/8/12, `point_step` 16.
+- Kutu noktalarının ortanca rengi (95, 68, 55): kutu malzemesiyle uyumlu kahverengi (ışık altında). Dönüş sırasında kutu noktaları sınırın 0.15 m içinde kaldı (zaman/TF hatası olsa kutu dönüşle yayılırdı).
+- Kapanış denetimi temiz. RTF 0.31 (renklendirici açıkken; kapalı headless ~0.35, ölçülmüş karşılaştırma değil).
+- Açık: renklendirici yalnız ön kameranın görüş alanını renkler (tasarım gereği; görüş dışı noktalar yayınlanmaz). Tespit düğümü (`detections.launch.py`) bu argümana dahil değil: ONNX çalışma ortamı ve model dağıtımı Oğuzhan'ın kararı (`workspaces/ai_perception/HANDOFF.md`).
+
 
 - Simülasyon TF'i ve kamera iç parametreleri; kalibrasyon iddiası değildir.

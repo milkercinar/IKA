@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-23 — R15-COLOR-BRINGUP-045 — R15: ön kamera renkli bulut kanonik simülasyon açılışında
+
+- Kayıt durumu: PARTIAL (R15 madde 1–2 simülasyonda kabul; madde 3 Zeynep geri bildirimi, tespit düğümü açılışı Oğuzhan kararı; R hattında tek `IN_PROGRESS` R13 olduğu için durum `TODO`)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış"
+- İstek ve kapsam: MVP R15: İlker'in `rover_perception` renklendiricisini (`/perception/lidar/colorized_points`) tek komutluk simülasyona almak ve sözleşme/zaman/görüş/geometri/renk olarak ölçmek. İlker'in handoff'undaki (b) sorusunun yalnız renklendirici kısmı.
+- Başlangıç durumu: `origin/develop` `dff9fbc` (sonra `650801f` birleştirildi); bringup `rover_perception`'ı başlatmıyordu.
+- Ayrıntılı yapılanlar: `colorized_points` launch argümanı (varsayılan kapalı) ve `rover_perception` exec bağımlılığı; EXP_COLOR_001 testi (eşikler koşudan önce sabit). Deneme 1'de renklendirici `ModuleNotFoundError` ile düştü: belgelenmiş `--symlink-install` kurulumunda betik sembolik bağı `src/.../scripts`'e çözülüyor, modül kurulum dizininde. Rover Core tarafında yalnız bu dahil etme için kapsamlı `PYTHONPATH`; kusur `detection_node.py`'de de doğrulandı ve İlker'e kalıcı düzeltme önerisiyle devredildi. Deneme 2 3/3 geçti.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_colorized_points.py,CMakeLists.txt,package.xml}`; `DECISIONS.md` (ADR "R15 Renkli Bulut Kanonik Simülasyon Açılışında"); `people/oguzhan_elmas/MVP_PLAN.md` (R15); `workspaces/rover_core/experiments/EXP_COLOR_001.md`; `workspaces/_shared/HANDOFF.md` (İlker, Zeynep); `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; bu günlük.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi; `rover_perception` kodu/ayarı değişmedi. Tespit düğümü argümana dahil edilmedi (ONNX konteyneri ve model dağıtımı Oğuzhan'ın kararı).
+- Doğrulama: EXP_COLOR_001 r15d1–3: bulut 152–155 durma / 24–25 dönüş, 28 000–31 600 nokta, damga eşleşmesi 1.000, görüşte 1.0000, kutu noktaları kutu üstünde 1.000, kahverengi 1.000 (durma) / 0.996 (dönüş), RTF 0.31, kapanış temiz. Doğrulayıcılar ve yerel CI adımları teslim öncesi.
+- Çalıştırılmayanlar: Fiziksel kamera/LiDAR (kalibrasyon iddiası yok); GUI/RViz gözle kontrol; tespit düğümü; renklendirici açıkken tarama regresyonları (CPU etkisi ölçülmedi).
+- Git teslimi: `feature/r15-colorized-bringup` → `origin/develop` birleştirmesi → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: İlker: kalıcı içe aktarma düzeltmesi (`_shared/HANDOFF.md`). Oğuzhan: İlker'in (a) tespit konteyneri ve (c) `ai-models-v1` model dağıtımı kararları. Zeynep: bilgi.
+- Açık riskler ve TBD: `PYTHONPATH` satırı geçici; renklendirici CPU maliyeti tarama ile birlikte ölçülmedi.
+- Sonraki adım: R12: Gateway retained görev durumunu tazelik sınırı içinde yenilesin ve broker yeniden bağlanınca geri yüklesin; birim + Gazebo broker yeniden başlatma testi.
+
 ## 2026-11-23 — R9-GATEWAY-044 — R9 Gateway: alan taraması MQTT üzerinden uçtan uca, anomali köprüsü, harita arşivi Gazebo'da
 
 - Kayıt durumu: DONE (R9 simülasyonda DONE; R12'ye kalan: broker yeniden bağlanmada retained durumun yeniden gönderilmesi, gerçek broker kimlik/TLS)

@@ -252,10 +252,10 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Hedef: Minimum tek ön RGB kamera ile görünen LiDAR noktalarını renkleyip canonical core 3B çıktıyı Ground Station görüntüleme hattına devretmek.
 - Kapsam: AI/Perception'ın intrinsic/extrinsic/zaman eşleşmesi fixture'ını Rover Core TF ve sim LiDAR/kamera akışıyla doğrulama; `/perception/lidar/colorized_points` tip/frame/QoS'u ve 3B görüntüleme aktarım sınırını koruma. Noktalar kamera FOV dışında renksiz kalabilir; gerçek kamera/LiDAR kalibrasyonu claim edilmez.
 - Kabul kriterleri:
-  - [ ] Sim kalibrasyon dosya revizyonu, TF ve timestamp eşleşmesi kayıtlı; sözleşme dışı frame/topic yok.
-  - [ ] Colorized point cloud canonical topic'te yayınlanıyor; görünür/görünmez noktalar ve reprojection hatası `EXP_FUSION_001` ile ölçülüyor.
-  - [ ] Zeynep'e 3B veri biçimi/örnek/perf handoff'u verildi; UI/Gateway bunu ayrı katmanda tüketebilir.
-- Son oturum: —
+  - [x] Sim kalibrasyon dosya revizyonu, TF ve timestamp eşleşmesi kayıtlı; sözleşme dışı frame/topic yok. (EXP_COLOR_001 3/3: `colorizer_node.yaml` değişmeden, sim TF/kamera bilgisi; damgaların %100'ü bir tarama damgasına eşit; tek yayıncı, `map`, sözleşme alanları)
+  - [x] Colorized point cloud canonical topic'te yayınlanıyor; görünür/görünmez noktalar ve reprojection hatası `EXP_FUSION_001` ile ölçülüyor. (İlker EXP_FUSION_001–003; kanonik açılış `sim.launch.py colorized_points:=true`, EXP_COLOR_001 kutu geometrisi/rengi durma ve dönüşte)
+  - [ ] Zeynep'e 3B veri biçimi/örnek/perf handoff'u verildi; UI/Gateway bunu ayrı katmanda tüketebilir. (Kısmi: İlker'in `ai/samples/ground_station_v0.1` PLY örneği ve handoff'u 2026-11-25; Zeynep'in geri bildirimi ve 3B aktarım sınırı (T5) açık)
+- Son oturum: 2026-11-23 — `R15-COLOR-BRINGUP-045`: `sim.launch.py colorized_points:=true` İlker'in renklendiricisini kanonik simde açar (varsayılan kapalı, CPU). EXP_COLOR_001 deneme 1 entegrasyon kusuru buldu (`--symlink-install` ile düğüm modülünü bulamıyor); açılışta kapsamlı `PYTHONPATH` ile çözüldü, kalıcı düzeltme İlker'e devredildi. Deneme 2 3/3: damga eşleşmesi 1.000, görüşte 1.0000, kutu noktaları kutu üstünde ve kahverengi (durma ve dönüş). Durum `TODO` kalır (R hattında tek `IN_PROGRESS`: R13). Açık: madde 3 (Zeynep), tespit düğümü açılışı (Oğuzhan'ın ONNX/model kararı). Tek sonraki adım: R12 broker yeniden bağlanma ve retained tazeliği.
 
 ### R10 — Ground Station ile survey uçtan uca sim entegrasyonu
 

@@ -17,9 +17,15 @@ in map); off by default because it costs CPU (~150 ms per scan, EXP_FUSION_001).
 
 import os
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import (
+    AppendEnvironmentVariable,
+    DeclareLaunchArgument,
+    GroupAction,
+    IncludeLaunchDescription,
+    OpaqueFunction,
+)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import EnvironmentVariable, LaunchConfiguration
@@ -194,13 +200,26 @@ def generate_launch_description():
                 condition=IfCondition(LaunchConfiguration("navigation")),
             ),
             # R15: core minimum front-camera colorized 3D output (AI node, simulation TF/intrinsics,
-            # not calibration).
-            IncludeLaunchDescription(
-                PythonLaunchDescriptionSource(
-                    os.path.join(get_package_share_directory("rover_perception"), "launch",
-                                 "colorized_points.launch.py")
-                ),
-                launch_arguments={"use_sim_time": "true"}.items(),
+            # not calibration). rover_perception installs its Python module next to the node
+            # script; under `colcon build --symlink-install` (the documented team build) Python
+            # resolves the script symlink into src/.../scripts and cannot import it (EXP_COLOR_001
+            # r15c1). The install directory goes on PYTHONPATH for this include only (scoped group)
+            # until the package fixes the import itself (handoff to İlker, 2026-11-23).
+            GroupAction(
+                [
+                    AppendEnvironmentVariable(
+                        "PYTHONPATH",
+                        os.path.join(get_package_prefix("rover_perception"), "lib", "rover_perception"),
+                        prepend=True,
+                    ),
+                    IncludeLaunchDescription(
+                        PythonLaunchDescriptionSource(
+                            os.path.join(get_package_share_directory("rover_perception"), "launch",
+                                         "colorized_points.launch.py")
+                        ),
+                        launch_arguments={"use_sim_time": "true"}.items(),
+                    ),
+                ],
                 condition=IfCondition(LaunchConfiguration("colorized_points")),
             ),
             Node(

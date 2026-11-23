@@ -1,5 +1,24 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-23 — R15 Renkli Bulut Kanonik Simülasyon Açılışında (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; MVP R15; İlker'in 2026-11-25 handoff'undaki (b) sorusunun yalnız renklendirici kısmı). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; `rover_perception` kodu ve ayarı değişmedi.
+
+Context:
+- `/perception/lidar/colorized_points` (ROS 1.3.0'dan beri sözleşmede) kanonik simde yayınlanmıyordu: `rover_bringup` `rover_perception`'ı başlatmıyordu (İlker'in handoff'u).
+- Renklendirici ONNX gerektirmez; tespit düğümü gerektirir ve `onnxruntime` yalnız `Dockerfile.ai`'da (konteyner ve model dağıtımı Oğuzhan'ın ayrı kararı).
+- EXP_COLOR_001 deneme 1: belgelenmiş `colcon build --symlink-install` ile renklendirici `rover_perception` modülünü bulamadı (betik sembolik bağı `src/.../scripts`'e çözülür; modül betiğin kurulu dizininde).
+
+Decision:
+- `sim.launch.py colorized_points:=true` (varsayılan `false`, ~150 ms/tarama CPU) `rover_perception/launch/colorized_points.launch.py`'yi `use_sim_time` ile dahil eder.
+- Dahil etme kapsamlı bir `GroupAction` içindedir ve yalnız onun için `PYTHONPATH`'in başına `<rover_perception kurulumu>/lib/rover_perception` eklenir; diğer düğümlerin ortamı değişmez. Paket içe aktarmayı kendisi düzeltince bu satır kaldırılır.
+- Tespit düğümü bu argümana dahil değildir.
+
+Consequences:
+- Test: `rover_bringup/test/test_sim_colorized_points.py` (EXP_COLOR_001 3/3: tek yayıncı, BEST_EFFORT, `map`, alanlar, damga eşleşmesi 1.000, görüş alanı, `obstacle_box_large` geometrisi ve rengi durma ve dönüşte).
+- Handoff İlker: kalıcı içe aktarma düzeltmesi (`_shared/HANDOFF.md`).
+- Açık: tespit düğümünün açılışı ve model dağıtımı (Oğuzhan kararı (a)/(c)); Zeynep'in 3B katman tüketimi (R15 madde 3).
+
 ## 2026-11-23 — R9 Gateway Tarama Köprüsü: Zemin Anomalileri MQTT'de (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; MVP R9 kapsamı). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; `perception/ground_anomalies` konusu ve şeması sözleşmede zaten vardı.
