@@ -17,7 +17,7 @@ Kapsam: `SIMULATION_ONLY`. `sim-v0.1` simülasyonda gösterilebilir ilk sürümd
 
 ## 3. Birim testleri (sim konteynerinde)
 
-- [ ] `colcon test` + `colcon test-result --verbose`: 0 hata. Gazebo gerektiren `rover_bringup` launch testleri aşağıdaki 4. adımdadır.
+- [ ] `colcon test --packages-skip rover_bringup` + `colcon test-result --verbose`: 0 hata. `rover_bringup`'ın bütün testleri Gazebo launch testidir ve aşağıdaki 4. adımda tek tek koşulur; düz `colcon test` onları da (TIMEOUT 7800 s'ye kadar) başlatır.
 
 ## 4. Gazebo senaryo kabulü
 
