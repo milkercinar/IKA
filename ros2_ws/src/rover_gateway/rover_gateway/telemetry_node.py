@@ -10,7 +10,8 @@ Nav2 NavigateToPose in `map`; command/stop -> cancel every NavigateToPose goal;
 command/return_home -> NavigateToPose to the configured home (never invented);
 command/survey_area -> rover_interfaces SurveyArea (`survey_area`, MVP R13) with
 /mission/survey_status -> mission/survey_status and /navigation/survey_route ->
-navigation/survey_route; progress and result -> mission/status. The Gateway never publishes a velocity command: Nav2
+navigation/survey_route; progress and result -> mission/status.
+R9: /perception/ground_anomalies -> perception/ground_anomalies during a survey. The Gateway never publishes a velocity command: Nav2
 output still passes twist_mux, the smoother, Collision Monitor and rover_vehicle.
 
 Configuration comes from the environment (no secret in parameters or source):
@@ -46,7 +47,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rover_interfaces.action import SurveyArea
-from rover_interfaces.msg import SurveyStatus
+from rover_interfaces.msg import GroundAnomalyArray, SurveyStatus
 from sensor_msgs.msg import BatteryState
 import yaml
 
@@ -109,6 +110,13 @@ class TelemetryGateway(Node):
         self.last_survey_publish = 0.0
         self.create_subscription(SurveyStatus, "/mission/survey_status", self.on_survey_status, STATE_RELIABLE)
         self.create_subscription(PathMsg, "/navigation/survey_route", self.on_survey_route, STATE_RELIABLE)
+        # R9: suspected ground anomalies of the active survey (not retained; each message
+        # carries the full current list, sent when it changes, at most once a second).
+        self.create_subscription(GroundAnomalyArray, "/perception/ground_anomalies", self.on_ground_anomalies,
+                                 STATE_RELIABLE)
+        self.pending_anomalies: dict | None = None
+        self.last_anomalies: str | None = None  # payload last sent (mission id included)
+        self.create_timer(1.0, self.flush_ground_anomalies, clock=Clock())
         self.mission: dict | None = None  # id, state, progress, detail, error_code, goal, initial_m
         self.create_timer(0.1, self.process_commands, clock=Clock())
         self.create_timer(2.0, self.republish_mission, clock=Clock())
@@ -303,6 +311,29 @@ class TelemetryGateway(Node):
         data = commands.survey_route_data(m["id"], self.route_revision, msg)
         if data is not None:
             self.send("navigation_survey_route", data)
+
+    def on_ground_anomalies(self, msg: GroundAnomalyArray):
+        m = self.mission
+        if m is None or m.get("kind") != "survey" or not self.mission_active():
+            return  # mission_id is required: anomalies outside a survey are not sent
+        data = commands.ground_anomalies_data(m["id"], msg)
+        if data is not None:
+            with self.lock:
+                self.pending_anomalies = data  # the newest list wins; flushed once a second
+
+    def flush_ground_anomalies(self):
+        with self.lock:
+            data, self.pending_anomalies = self.pending_anomalies, None
+        if data is None:
+            return
+        key = json.dumps(data, sort_keys=True)
+        if key == self.last_anomalies:
+            return
+        if self.send("perception_ground_anomalies", data):
+            self.last_anomalies = key
+        else:
+            with self.lock:  # not connected yet: keep it unless a newer list arrived
+                self.pending_anomalies = self.pending_anomalies or data
 
     def on_survey_result(self, mission: dict, future):
         if mission is not self.mission or not self.mission_active():

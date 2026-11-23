@@ -1,5 +1,14 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-23 — R9 Gateway: tarama sırasında `perception/ground_anomalies` MQTT'de; görev başına harita arşivi -> Zeynep (Ground Station), Baran (bilgi)
+
+- Durum: OPEN (bilgilendirme)
+- Koordinatör: Oğuzhan Elmas (`R9-GATEWAY-044`, deney `EXP_GATEWAY_001`; ADR "R13 Görev Başına Harita Arşivi")
+- Zeynep — yeni MQTT akışı (MQTT 1.1.0 / payload 1.0.0 değişmedi; konu ve şema sözleşmede zaten vardı): `rover/{rover_id}/perception/ground_anomalies` yalnız **etkin bir tarama sırasında** gelir (`mission_id` zorunlu). Her mesaj o anki **tam liste**dir, liste değiştiğinde gönderilir, **en çok saniyede bir**, **retained değil** (sonradan bağlanan istemci eskisini almaz; görev bitince akış durur). Her kayıt: kararlı `anomaly_id`, `map` frame konumu, `position_uncertainty_m`, güven < 1, `observation_count` ≥ 1, `classification: suspected_hazard`, `evidence_source` (şu an `rover_core_deterministic_baseline_until_ai_b4`). UI bunu "şüpheli belirti" diye göstermeli; "mayın", "güvenli", "temiz" dili yok. Belirti noktası ≠ keep-out sınırı (bölge `mission/survey_status.detail`'de alan olarak yazılır).
+- Zeynep — uçtan uca kanıt (Gazebo + Gateway + broker, `rover_bringup/test/test_sim_gateway_survey.py`): istemci `command/survey_area` gönderir; aynı `message_id` ikinci kez gönderilince yeniden çalışmaz; `mission/status` `accepted → running → completed` (madde 7 `partial` tarama da görevi bitirir; `mission/survey_status` fazı ve ayrıntısı nedeni taşır); her mesaj şemaya uydu (geçersiz 0). Sonradan bağlanan istemci `mission/status`, `mission/survey_status`, `navigation/survey_route`'u retained alır, anomalileri almaz.
+- Bilgi — harita arşivi: tarama bitince araç haritası (`map`, `traversability`, `survey_state`, `hazard_zones`, `points`) görev başına `~/.ros/ika_mission_maps/<görev>/<UTC>/` altına manifest + SHA-256 ile kaydedilir. İnceleme için yalnız özel `/rover_map_archive/*` ad alanında yeniden yayınlanır; **tüketmeyin**, sözleşme konusu değildir. Ground Station'a arşiv aktarımı R10/T5'te ayrı karar.
+- Kabul: Zeynep anomali akışını UI'da gösterdiğini (ya da şimdilik göstermeyeceğini) bildirir.
+
 ## 2026-11-22 — R14 keep-out zinciri: geçici anomali üreticisi B4 ile değişecek -> Baran (AI), Zeynep
 
 - Durum: OPEN

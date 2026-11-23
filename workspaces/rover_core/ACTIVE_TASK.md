@@ -1,17 +1,17 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (MVP R14 dilim 1 simülasyonda kabul edildi, `origin/develop`a teslimde; sırada R9 Gateway; R13'te kalan harita kaydet/geri yükle R9 dalında)
+Status: IN_PROGRESS (MVP R9 simülasyonda DONE, `origin/develop`a teslimde; R13 harita arşivi Gazebo'da doğrulandı; sırada R15 renkli bulut açılış argümanı, ardından R12 broker yeniden bağlanma)
 
 - Son güncelleme: 2026-11-23
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("Ben gelene kadar durma, testler yap projeyi ilerlet, test sonuçlarına göre projeyi revize edip en iyi duruma getir ... Benim onayımı almana gerek yok")
-- Görev kimliği: `R14-HAZARD-SLICE1-043` (önceki `R13-SURVEY-SLICE2D-042`)
-- Branch: `feature/hazard-r14-keepout`
-- Amaç: Dedektör belirtisinden şüpheli tehlike bölgesi → Nav2 keep-out → operatör onaysız yeniden planlama; bölge arkasındaki zeminin madde 7 ile `partial` raporlanması; engelli alanlarda aracın dönüş noktasında takılmaması.
-- Ortak bileşen: `rover_survey`, yeni `rover_hazard`, `rover_navigation` (KeepoutFilter), `rover_bringup` testleri; Gateway/UI değişmedi (detail serbest metin).
-- Mevcut kontrol noktası: Kabul 3 (r14q1–3, `c42f082`) 9/9 PASSED: EXP_SURVEY_003 engelli alanlar 3/3, EXP_HAZARD_001 deneme 7 3/3, EXP_SURVEY_004 3/3.
-- Son doğrulama: Yukarıdaki Gazebo kabulü; `rover_survey` 71 ve `rover_hazard` 10 birim testi; doğrulayıcılar ve yerel CI adımları (teslim öncesi).
-- Sahip incelemesi açık: (1) şerit ucu dönüşleri ve sonda yaklaşmaları poligon dışında; (2) kendi izinden geri gitme; (3) bölge payından yaklaşma zemininde kaçış; (4) alan içinde bölge olan her tarama madde 7 ile `partial`; (5) sürdürülen şeridin yeni ucu poligon içindeyse taranmamış hücrede dönüş (r14p1: 1 hücre).
-- Sonraki adım: R9 dalı (`feature/gateway-r9-anomalies`): R14'ü birleştir, harita arşivini Gazebo'da doğrula, Gateway testleri, develop'a teslim.
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Görev kimliği: `R9-GATEWAY-044` (önceki `R14-HAZARD-SLICE1-043`)
+- Branch: `feature/gateway-r9-anomalies`
+- Amaç: Ground Station'ın Gazebo rover'ında alan taramasını MQTT sözleşmesiyle uçtan uca yürütmesi (komut → durum → rota → şüpheli belirtiler); görev başına harita arşivinin Gazebo'da doğrulanması.
+- Ortak bileşen: `rover_gateway` (anomali köprüsü, komut örnekleri), `rover_survey` (harita arşivi), `rover_bringup` (yeni `test_sim_gateway_survey.py`), `scripts/mvp_plan.py` (durum hücresi sıkılığı).
+- Mevcut kontrol noktası: Gazebo zinciri 9/9 (EXP_HAZARD_001 arşivli 3/3, EXP_SURVEY_001/003 4/4, EXP_SURVEY_004 2/2); EXP_GATEWAY_001 3/3.
+- Son doğrulama: Yukarıdaki Gazebo kabulü; konteynerde `rover_survey` 78, `rover_gateway` 34 birim testi (3 tekrar); doğrulayıcılar ve yerel CI adımları (teslim öncesi).
+- Sahip incelemesi açık (R14'ten devam): (1) şerit ucu dönüşleri ve sonda yaklaşmaları poligon dışında; (2) kendi izinden geri gitme; (3) bölge payından yaklaşma zemininde kaçış; (4) alan içinde bölge olan her tarama madde 7 ile `partial`; (5) sürdürülen şeridin yeni ucu poligon içindeyse taranmamış hücrede dönüş. Yeni: R14 durumu `BLOCKED` (kalan madde 4 B4'e bağlı; tek `IN_PROGRESS` kuralı).
+- Sonraki adım: R15 dalı (`feature/r15-colorized-bringup`): `sim.launch.py colorized_points:=true`, EXP_COLOR_001 3 tekrar, develop'a teslim.
 - Çakışma kontrolü: `origin/develop` commit öncesi yeniden kontrol edildi (aşağıdaki teslim).

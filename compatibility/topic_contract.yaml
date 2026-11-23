@@ -11,6 +11,7 @@ namespace_policy:
     /lidar_self_filter: own_body_removed_lidar_cloud_consumed_only_by_pointcloud_to_laserscan
     /rover_hazard: keepout_mask_and_costmap_filter_info_derived_from_hazard_zones_consumed_only_by_nav2_keepout_filter
     /rover_survey: transit_cost_mask_and_costmap_filter_info_derived_from_survey_evidence_consumed_only_by_nav2_global_costmap_filter
+    /rover_map_archive: restored_per_mission_map_archive_for_review_in_the_archived_session_map_frame_never_live_mapping
 topics:
   lidar_points: {name: /sensors/lidar/points, type: sensor_msgs/msg/PointCloud2, frame: lidar_link, qos: sensor_stream}
   lidar_scan_2d: {name: /sensors/lidar/scan, type: sensor_msgs/msg/LaserScan, frame: base_link, qos: sensor_stream, producer: pointcloud_to_laserscan_level_projection, purpose: collision_monitor_and_vehicle_lidar_freshness_not_slam}

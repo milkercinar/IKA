@@ -13,6 +13,7 @@
   <exec_depend>rover_navigation</exec_depend>
   <exec_depend>rover_survey</exec_depend>
   <exec_depend>rover_hazard</exec_depend>
+  <exec_depend>rover_gateway</exec_depend>
   <exec_depend>rover_perception</exec_depend>
   <exec_depend>rviz2</exec_depend>
   <exec_depend>ros2bag</exec_depend>

@@ -14,6 +14,7 @@ detection-performance, safety or clearance claim.
 
 import math
 import os
+from pathlib import Path
 import re
 import time
 import unittest
@@ -34,6 +35,7 @@ from rclpy.action import ActionClient
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rover_interfaces.action import SurveyArea
 from rover_interfaces.msg import GroundAnomalyArray, HazardZone, HazardZoneArray, SurveyGrid, SurveyStatus
+from rover_survey import map_archive
 from std_srvs.srv import Trigger
 import yaml
 
@@ -184,6 +186,7 @@ class TestHazardKeepout(unittest.TestCase):
         self.assertTrue(handle.accepted)
         result = handle.get_result_async()
         started = time.monotonic()
+        self.started_wall = time.time()
         self.spin_until(result.done, SURVEY_WALL_TIMEOUT_S)
         if not result.done():
             handle.cancel_goal_async()
@@ -283,6 +286,27 @@ class TestHazardKeepout(unittest.TestCase):
         self.assertGreaterEqual(scanned / reachable, MIN_VALID_OF_REACHABLE)
         self.assertNotRegex(final.detail.replace("not a safety certification", ""),
                             r"(?i)\b(safe|clear|cleared|mine-free)\b")
+        # R13 per-mission map archive (mission_map_recorder): saved once the survey ended,
+        # every layer present and verified, the evidence grid equal to the last published one.
+        root = Path(os.path.expanduser("~")) / ".ros" / "ika_mission_maps"
+        path = None
+        deadline = time.monotonic() + 30.0
+        while time.monotonic() < deadline:
+            path = map_archive.latest_archive(root, mission)
+            if path is not None and path.stat().st_mtime >= self.started_wall:
+                break
+            path = None
+            self.spin_until(lambda: False, 1.0)
+        self.assertIsNotNone(path, f"no map archive for {mission} under {root}")
+        manifest, grids, points, archived_zones = map_archive.load_archive(path)
+        print(f"EXP_HAZARD_001: map archive {path}: layers {sorted(manifest['layers'])}, points "
+              f"{0 if points is None else len(points.xyz)}", flush=True)
+        self.assertEqual(manifest["missing"], [])
+        self.assertEqual((manifest["outcome"]["phase"], manifest["outcome"]["completion_code"]),
+                         (final.phase, final.completion_code))  # completed, or partial for rule 7 only
+        self.assertEqual(grids["survey_state"].data.reshape(-1).tolist(), list(grid.cells))
+        self.assertEqual([z["zone_id"] for z in archived_zones], [z.zone_id for z in zones])
+        self.assertGreater(len(points.xyz), 0)
 
 
 @launch_testing.post_shutdown_test()

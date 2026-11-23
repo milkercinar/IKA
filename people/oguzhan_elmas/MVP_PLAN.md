@@ -1,7 +1,7 @@
 # Oğuzhan Elmas — MVP Planı
 
 Current MVP: R13
-Son güncelleme: 2026-11-11
+Son güncelleme: 2026-11-23
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
 Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edilebilir MVP'lere bölünmüş halidir. Hangi AI (AI araçları) açılırsa açılsın **nerede kalındığını ve sıradaki işi buradan okur.** Ayrıntılı geçmiş [AI_WORKLOG.md](AI_WORKLOG.md) içindedir; bu dosya ileriye dönük plandır.
@@ -64,8 +64,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R7 | `rover_vehicle` freshness interlock | DONE | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
 | R8 | Nav2 + teleop komut zinciri kabulü | DONE | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
 | R13 | Bounded coverage + survey state | IN_PROGRESS | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
-| R14 | Synthetic anomaly + hazard keep-out/replan | IN_PROGRESS (dilim 1 sim kabulü 2026-11-23) | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
-| R9 | Gateway ROS tarafı v1.3 | TODO | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
+| R14 | Synthetic anomaly + hazard keep-out/replan | BLOCKED | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`); dilim 1 sim kabulü 2026-11-23, kalan madde 4 B4'e bağlı |
+| R9 | Gateway ROS tarafı v1.3 | DONE | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
 | R15 | Ön RGB-LiDAR renkli 3B bulut entegrasyonu | TODO | R3, R6, AI kalibrasyon/çıktı handoff | `/perception/lidar/colorized_points`, sim kalibrasyon ve `EXP_FUSION_001` |
 | R10 | Ground Station ile survey uçtan uca sim entegrasyonu | TODO | R9, R15, Zeynep handoff | UI polygon -> 3D map/coverage/anomaly/replan/route/status görünür |
 | R11 | Visual + ground-anomaly perception bağlantısı | TODO | R9, AI handoff | camera detections and detector anomaly evidence -> MQTT -> UI |
@@ -206,18 +206,20 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Durum: IN_PROGRESS
 - Takvim hedefi: W05 (23-29 Kas), G03 ilk entegrasyon kesiti; Nav2 hareket kabulü R8'e bağlı.
 - Hedef: Ground Station'ın verdiği local-map polygon içindeki ulaşılabilir alanı audit edilebilir policy ile taramak.
-- Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı. R6'dan taşınan: haritayı (`/mapping/points` + 2D/2.5D ızgaralar) görev başına sürüm/zaman/frame bilgisiyle kaydetme ve geri yükleme.
+- Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı. R6'dan taşınan: haritayı (`/mapping/points` + 2D/2.5D ızgaralar) görev başına sürüm/zaman/frame bilgisiyle kaydetme ve geri yükleme. (2026-11-23: `mission_map_recorder`/`mission_map_player`, ADR "R13 Görev Başına Harita Arşivi"; Gazebo EXP_HAZARD_001 R9 regresyonu 3/3 arşiv denetimiyle; arşive yeniden konumlanma açık.)
 - Kabul kriterleri:
   - [x] Self-intersecting/invalid/WGS84 polygon rejected; valid local-map polygon accepted. (dilim 1: `test_coverage.py`, `test_sim_survey` test_1)
   - [x] Only valid health/pose/height samples create `scanned_no_indication`; terminology tests reject safe/cleared inference. (dilim 1: geçerlilik + terminoloji testleri; yükseklik pozdan türetiliyor, okumada alan yok)
   - [ ] Pivot/reverse never sweeps unvalidated ground unless policy proves coverage. (Kısmi: geri gitme her zaman denetleniyor (dilim 2b); boşluk turu dönüşleri yalnız taranmış zeminde (dilim 2c); dedektör geçersizken araç tutuluyor; şerit parçası uçlarındaki dönüşler ölçülüyor, en çok 0.16 m² / tarama — dilim 2d: şerit uçlarını dönüş yarıçapı kadar poligon dışına uzatmak)
   - [x] Requested/reachable/scanned/degraded/unknown/unreachable area metrics recorded in `EXP_SURVEY_001`. (dilim 1 nominal; dilim 2b engelli EXP_SURVEY_003 3 tekrar × 3 düzen; dilim 2c bozulmuş dedektör EXP_SURVEY_004 3 tekrar)
-- Son oturum: 2026-11-22 — `R13-SURVEY-SLICE2D-042` (dilim 2a `R13-SURVEY-SLICE2A-038`, 2b `R13-SURVEY-SLICE2B-040`, 2c `R13-SURVEY-SLICE2C-041`): engelli alanda kilitlenmesiz ve `completed` tarama (boşluk kapatma turu, taranmış izde geri çekilen kapalı döngü yoklamalar, Nav2/araç paletli uyumu), bozulmuş dedektörde yeniden tarama ve araç tutma, şerit ucu dönüşleri poligon dışında (kabul 3: poligon içinde gövde girişleri yalnız Nav2 geçişlerinde, ≤ 0.12 m²). Açık: sınır dışı dönüş zemini için sahip incelemesi, Nav2 geçişleri, harita kaydet/geri yükle, süre verimliliği. Tek sonraki adım: R14 dilim 1 Gazebo kabulü.
+- Son oturum: 2026-11-23 — `R9-GATEWAY-044` içinde R13 harita arşivi Gazebo'da doğrulandı (tarama sonu arşiv, 5 katman, sağlamalar, kanıt ızgarası son yayınla aynı; 3/3). Açık: arşive yeniden konumlanma, Ground Station'a arşiv aktarımı (R10/T5), Pivot kriterinin sahip incelemesi, büyük kutu süresi.
+- Önceki oturum: 2026-11-22 — `R13-SURVEY-SLICE2D-042` (dilim 2a `R13-SURVEY-SLICE2A-038`, 2b `R13-SURVEY-SLICE2B-040`, 2c `R13-SURVEY-SLICE2C-041`): engelli alanda kilitlenmesiz ve `completed` tarama (boşluk kapatma turu, taranmış izde geri çekilen kapalı döngü yoklamalar, Nav2/araç paletli uyumu), bozulmuş dedektörde yeniden tarama ve araç tutma, şerit ucu dönüşleri poligon dışında (kabul 3: poligon içinde gövde girişleri yalnız Nav2 geçişlerinde, ≤ 0.12 m²). Açık: sınır dışı dönüş zemini için sahip incelemesi, Nav2 geçişleri, harita kaydet/geri yükle, süre verimliliği. Tek sonraki adım: R14 dilim 1 Gazebo kabulü.
 - Önceki oturum: 2026-11-11 — `R13-SURVEY-SLICE1-037`: `rover_survey` SurveyArea (`survey_area`), boustrophedon şeritler, kanıt ızgarası, durum/rota, Gateway tarama köprüsü (ADR "R13 Dilim 1"). Gazebo 4 × 3 m alan `completed` 12/12 m²; canlı UI yolu `partial` (%2.7 kalıntı). Açık: kabul 3 (şerit uçlarında yerinde dönüş taranmamış zemini süpürmemeli), bozulmuş/erişilemez senaryo metrikleri, harita kaydet/geri yükle. Tek sonraki adım: R13 dilim 2.
 
 ### R14 — Synthetic anomaly + hazard keep-out/replan
 
-- Durum: IN_PROGRESS (dilim 1 simülasyonda kabul edildi; AI anomali düğümü B4 ve gerçek EXP_GROUND_001 bağlantısı bekleniyor)
+- Durum: BLOCKED
+- Durum notu: dilim 1 simülasyonda kabul edildi (2026-11-23); kalan madde 4 AI anomali düğümü B4 ve gerçek EXP_GROUND_001 bağlantısını bekliyor (Baran). R hattında tek `IN_PROGRESS` kuralı için `BLOCKED` (2026-11-23 düzeltme: önceki kayıt durum hücresine açıklama eklemişti ve doğrulayıcı satırı atlıyordu).
 - Takvim hedefi: W05 ilk keep-out/replan, W07 sentetik survey regresyonu; G03 partial olabilir.
 - Hedef: Detector indication'ı haritada suspected-hazard bölgesine dönüştürmek ve kalan reachable coverage'a otonom devam etmek.
 - Bağımlılık: R3/R8/R13 ve İlker/Baran'ın contract-valid anomaly evidence node'u veya açıkça etiketli deterministic baseline.
@@ -231,15 +233,17 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R9 — Gateway ROS tarafı v1.3
 
-- Durum: TODO
+- Durum: DONE
+- Durum notu: 2026-11-23 bütün kriterler simülasyonda geçti; gerçek broker kimlik/TLS ve yeniden bağlanma R12 kapsamında.
 - Takvim hedefi: W06 (30 Kas-06 Ara); G04 için Gazebo dış sınırı.
 - Hedef: Ground Station'ın Gazebo rover'ı Fake Rover ile aynı sözleşmeden sürebilmesi.
 - Kapsam: Existing navigate/stop/return-home plus `command/survey_area` -> `SurveyArea`; telemetry/mission plus survey status, ground anomalies and candidate route; schema validation/dedupe/stale/retained rules. Raw point cloud/video/detector packets never MQTT.
 - Kabul kriterleri:
-  - [ ] `interfaces/examples` ve negatif vakalar Gateway üzerinden geçiyor. (Kısmi: telemetri örnekleri ve negatif şema vakaları `rover_gateway/test/test_telemetry.py`'de; komut örnekleri açık.)
-  - [x] Yerel broker ile navigate → running → completed akışı gözleniyor. (2026-11-11 komut dilimi: canlı GUI sim + mosquitto + `gs-backend`; stop → cancelled, return_home dahil.)
-  - [ ] Aynı `message_id` iki kez çalışmıyor; bayat retained durum reddediliyor. (Kısmi: komut dedupe ve retained komut reddi `test_commands.py`'de; SurveyArea yolu açık.)
-- Son oturum: 2026-11-08 — Plan değişikliği (Oğuzhan, "tamam başla"): 13 Kasım sunumu için yalnız **telemetri dilimi** (`GATEWAY-TELEMETRY-033`) R8'in önüne çekildi; sim/bag → MQTT pose/status/battery → Zeynep'in backend/UI'ı (ADR "Gateway Telemetri Dilimi"). Komut köprüsü, dedupe ve survey kısmı R9'da kalır; R sırası ve Current MVP R8 değişmez. 2026-11-11 — Oğuzhan'ın isteğiyle **komut dilimi** de öne çekildi (`GATEWAY-COMMANDS-035`, ADR "Gateway Komut Dilimi"): navigate/stop/return_home → Nav2, `mission/status`, `autonomous`; `survey_area` R13'e kadar `failed SURVEY_NOT_AVAILABLE`. R9'da kalan: SurveyArea, survey_status/route/anomaly köprüsü. R sırası ve Current MVP R13 değişmez.
+  - [x] `interfaces/examples` ve negatif vakalar Gateway üzerinden geçiyor. (telemetri: `test_telemetry.py`; komut örneklerinin hepsi ve zorunlu negatif vakalar alımdan: `test_commands.py`, 2026-11-22 `2683f6c`)
+  - [x] Yerel broker ile navigate → running → completed akışı gözleniyor. (2026-11-11 komut dilimi: canlı GUI sim + mosquitto + `gs-backend`; stop → cancelled, return_home dahil. 2026-11-23 survey_area için otomatik: `test_sim_gateway_survey.py` EXP_GATEWAY_001 3/3, geçersiz mesaj 0.)
+  - [x] Aynı `message_id` iki kez çalışmıyor; bayat retained durum reddediliyor. (komut dedupe ve retained komut reddi `test_commands.py`'de; SurveyArea yolunda aynı `message_id` Gazebo'da tek `accepted`, EXP_GATEWAY_001 3/3)
+- Son oturum: 2026-11-23 — `R9-GATEWAY-044`: `/perception/ground_anomalies` → MQTT `perception/ground_anomalies` (yalnız etkin tarama, tam liste, ≤ 1 Hz, retained değil, şema denetimli); komut örnekleri ve negatif vakalar alımdan; Gazebo + Gateway + broker uçtan uca test EXP_GATEWAY_001 3/3 (geçersiz 0, tek `accepted`, `completed`, anomali hatası 0.13–0.17 m, retained kuralları). R13 harita arşivi aynı dalda Gazebo'da 3/3. MQTT 1.1.0 / payload 1.0.0 değişmedi. Açık (R12): broker yeniden başlayınca retained durumu yeniden gönderme, kimlik/TLS. Tek sonraki adım: R15 renkli bulut açılış argümanı.
+- Önceki oturum: 2026-11-08 — Plan değişikliği (Oğuzhan, "tamam başla"): 13 Kasım sunumu için yalnız **telemetri dilimi** (`GATEWAY-TELEMETRY-033`) R8'in önüne çekildi; sim/bag → MQTT pose/status/battery → Zeynep'in backend/UI'ı (ADR "Gateway Telemetri Dilimi"). Komut köprüsü, dedupe ve survey kısmı R9'da kalır; R sırası ve Current MVP R8 değişmez. 2026-11-11 — Oğuzhan'ın isteğiyle **komut dilimi** de öne çekildi (`GATEWAY-COMMANDS-035`, ADR "Gateway Komut Dilimi"): navigate/stop/return_home → Nav2, `mission/status`, `autonomous`; `survey_area` R13'e kadar `failed SURVEY_NOT_AVAILABLE`. R9'da kalan: SurveyArea, survey_status/route/anomaly köprüsü. R sırası ve Current MVP R13 değişmez.
 
 ### R15 — Ön RGB-LiDAR renkli 3B bulut entegrasyonu
 

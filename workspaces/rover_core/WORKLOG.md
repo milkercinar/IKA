@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-23 - R9 Gateway: tarama MQTT'de uçtan uca, anomali köprüsü, harita arşivi Gazebo'da (3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R9-GATEWAY-044`
+- Yapılanlar: `/perception/ground_anomalies` → MQTT (ADR "R9 Gateway Tarama Köprüsü"); komut örnekleri/negatif vakalar alımdan; R13 harita arşivi (ADR "R13 Görev Başına Harita Arşivi"); yeni `test_sim_gateway_survey.py` (EXP_GATEWAY_001, broker yalnız sim konteynerinin ağ alanında); MVP planı (R9 DONE, R14 BLOCKED) ve `scripts/mvp_plan.py` artık durum hücresi ayrışmayan satırı reddediyor (önceden sessizce atlıyordu).
+- Doğrulama: EXP_HAZARD_001 arşivli 3/3, EXP_SURVEY_001/003 4/4, EXP_SURVEY_004 2/2, EXP_GATEWAY_001 3/3; `rover_survey` 78, `rover_gateway` 34 birim testi; doğrulayıcılar ve yerel CI adımları.
+- Sonraki adım: R15 renkli bulut açılış argümanı (EXP_COLOR_001), ardından R12 broker yeniden bağlanma.
+
 ## 2026-11-23 - R14 dilim 1: şüpheli bölge → keep-out → onaysız yeniden planlama (kabul 3/3)
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")

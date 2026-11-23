@@ -110,6 +110,18 @@ R14 bölge tepkisi kodu (`21a7a6a`: büyüme toleransı, şişirilmiş maske, ke
 - r14q2 ve r14q3'te şerit 1 ucu kutunun yanında `map_replan` ile bırakıldı ve şerit bulunulan yerden sürdürüldü (`goals: map_replan 1`). r14m3'teki 5 dakikalık takılma yinelenmedi; süreler 610–643 s.
 - Açık not (sahip incelemesi): sürdürülen şeridin yeni ucu poligon içindeyse araç o uçta taranmamış hücrelerin üstünde döner (r14p1'de (3.71, 0.37)'de 1 hücre). Ölçüt içinde (≤ 0.5 m²), ama kanonik madde 3'ün bir gevşetmesidir.
 
+### R9 regresyonu — harita arşivi denetimiyle (2026-11-23), **PASSED (3/3)**
+
+`feature/gateway-r9-anomalies` `e1b3b74` (R14 `dff9fbc` + R9 Gateway anomali köprüsü + R13 görev başına harita arşivi). Eşikler deneme 7 ile aynı; ek denetim (ADR "R13 Görev Başına Harita Arşivi"): tarama bitince arşiv oluşur, beş katman (`hazard_zones`, `map`, `points`, `survey_state`, `traversability`) tamdır, manifest sağlamaları doğrulanır ve kanıt ızgarası son yayınla aynıdır.
+
+| Tekrar | Süre | Anomali hatası / n | Keep-out içinde gövde | Gövde geçerli kanıtsız zeminde | Bölge-engelli | Arşiv noktaları | Sonuç |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r9h1 | 641 s | 0.14 m / 16 | 0.00 | 0.12 m² | 0.08 m² | 93 876 | `partial` (madde 7), test OK |
+| r9h2 | 641 s | 0.11 m / 10 | 0.00 | 0.08 m² | 0.08 m² | 102 811 | `partial` (madde 7), test OK |
+| r9h3 | 638 s | 0.11 m / 11 | 0.00 | 0.08 m² | 0.08 m² | 102 834 | `partial` (madde 7), test OK |
+
+- Aynı kodla EXP_SURVEY_001/003 (r9s1: nominal `completed` 12/12 m²; büyük kutu 1950 s `completed`, sütun 1166 s `partial` madde 7, küçük kutu 1005 s `completed`) ve EXP_SURVEY_004 (r9s1: 332 s `completed`; tam bozulma `partial`) geçti. Aynı tarama MQTT üzerinden EXP_GATEWAY_001'de 3/3 geçti.
+
 
 
 - Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir. Anomali, onaylanmış mayın değil, şüpheli belirtidir; bölge dışındaki zemin "güvenli" sayılmaz.
