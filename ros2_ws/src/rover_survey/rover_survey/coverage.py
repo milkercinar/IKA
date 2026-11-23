@@ -539,6 +539,37 @@ def zone_escape(pose, policy: Policy, body: Body, in_zones_fn, lethal_terrain_fn
     return None
 
 
+def back_out_plan(here, line_yaw: float, back: float, reverse_ok_fn, spin_ok_fn, step: float = 0.1,
+                  max_align_rad: float = 0.35, min_gain_m: float = 0.2):
+    """Longest straight back-out after a probe, turning back onto the probe line first if that helps.
+
+    (align_yaw | None, distance); distance 0.0: no back-out is allowed.
+    reverse_ok_fn(from_pose, to_pose), spin_ok_fn(pose, yaw). Backup reverses along
+    the current heading, and a closed-loop probe may end a few degrees off its line
+    (precise goal checker yaw tolerance 0.3 rad): backing straight then leaves the
+    scanned strip, so the back-out was shortened and the rover stopped where an
+    in-place turn did not fit (EXP_SURVEY_003 R14 acceptance r14k1: 1.94 -> 0.94 m
+    next to box-large at 10 deg, six probes failed after it). A small in-place turn
+    back onto the line (only over ground a back-out may enter) lets it retrace the
+    strip to the turn-free probe start.
+    """
+    def longest(pose) -> float:
+        c, s = math.cos(pose[2]), math.sin(pose[2])
+        for d in np.arange(back, 0.0, -step):
+            if reverse_ok_fn(pose, (pose[0] - d * c, pose[1] - d * s, pose[2])):
+                return float(d)
+        return 0.0
+
+    now = longest(here)
+    if now >= back - 1e-6:
+        return None, now
+    delta = math.atan2(math.sin(line_yaw - here[2]), math.cos(line_yaw - here[2]))
+    if not 0.02 <= abs(delta) <= max_align_rad or not spin_ok_fn(here, line_yaw):
+        return None, now
+    aligned = longest((here[0], here[1], line_yaw))
+    return (line_yaw, aligned) if aligned >= now + min_gain_m else (None, now)
+
+
 # ---------- evidence grid ----------
 
 def _shift_or(mask: np.ndarray) -> np.ndarray:
@@ -859,7 +890,17 @@ class EvidenceGrid:
         """
         return self._on_scanned(self.cells_under(pose, body, self.policy.detector_offset_m), pose, body)
 
-    def reverse_allowed(self, from_pose, to_pose, body: Body, step: float = 0.1) -> bool:
+    def _retrace_ok(self, approach_ground: bool = False) -> np.ndarray:
+        """Cells a back-out or in-place turn may newly cover: validly scanned or the body's
+        own track (approach_ground: also any cell outside the polygon), never a cell with
+        an indication in the motion layer or inside a keep-out zone."""
+        ok = self.motion_scanned | self.body_track
+        if approach_ground:
+            ok = ok | ~self.inside
+        return ok & ~self.motion_hazard & ~np.isfinite(self.zone_since)
+
+    def reverse_allowed(self, from_pose, to_pose, body: Body, step: float = 0.1,
+                        approach_ground: bool = False) -> bool:
         """Backing straight from from_pose to to_pose only enters scanned ground or the body's own track.
 
         Cells the footprint newly covers on the way (not under it at from_pose)
@@ -867,6 +908,11 @@ class EvidenceGrid:
         this mission (retracing it puts the rover on no ground it has not already
         been on). Never a cell with an indication in the motion layer or inside a
         keep-out zone (AREA_SURVEY_AND_HAZARD_ROUTING rule 3); leaving the grid fails.
+        approach_ground also lets it cross ground outside the polygon (the approach
+        ground the rover transits anyway, ADR R13 dilim 2d), off the grid too (the
+        grid is the polygon plus a pad; zones are checked by the caller in map
+        coordinates): only for leaving a keep-out margin (ADR R14 Bölge Tepkisi,
+        acceptance r14k1).
         """
         length = math.hypot(to_pose[0] - from_pose[0], to_pose[1] - from_pose[1])
         n = max(int(math.ceil(length / step)), 1)
@@ -877,10 +923,23 @@ class EvidenceGrid:
                     from_pose[1] + (to_pose[1] - from_pose[1]) * f, from_pose[2])
             swept |= self.cells_under(pose, body)
         new = swept & ~self.cells_under(from_pose, body)
-        if not (self.on_grid(to_pose, body) and self.on_grid(from_pose, body)):
+        if not approach_ground and not (self.on_grid(to_pose, body) and self.on_grid(from_pose, body)):
             return False
-        ok = (self.motion_scanned | self.body_track) & ~self.motion_hazard & ~np.isfinite(self.zone_since)
-        return bool(np.all(ok[new]))
+        return bool(np.all(self._retrace_ok(approach_ground)[new]))
+
+    def spin_allowed(self, pose, yaw_to: float, body: Body, step_rad: float = 0.05) -> bool:
+        """An in-place turn from pose to yaw_to (the shorter way) only sweeps cells a
+        back-out may enter (rule 3: a pivot over ground not validly scanned stays disabled)."""
+        if not self.on_grid(pose, body):
+            return False
+        x, y, yaw = pose
+        delta = math.atan2(math.sin(yaw_to - yaw), math.cos(yaw_to - yaw))
+        n = max(int(math.ceil(abs(delta) / step_rad)), 1)
+        swept = np.zeros(self.state.shape, dtype=bool)
+        for k in range(1, n + 1):
+            swept |= self.cells_under((x, y, yaw + delta * k / n), body)
+        new = swept & ~self.cells_under(pose, body)
+        return bool(np.all(self._retrace_ok()[new]))
 
     def progress(self) -> float:
         a = self.areas()

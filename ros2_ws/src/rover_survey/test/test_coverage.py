@@ -432,6 +432,67 @@ def test_reverse_may_retrace_the_bodys_own_track_but_never_an_indication_or_zone
     assert not grid2.reverse_allowed(here, back, BODY)
 
 
+def probe_strip(grid, start, length):
+    """A straight probe from start: the detector scans its swath, the body leaves its track."""
+    poses = track(start, length)
+    sample_along(poses, grid)
+    for pose in poses:
+        grid.track_body(pose, BODY)
+
+
+def test_back_out_turns_back_onto_the_probe_line_first():
+    """EXP_SURVEY_003 R14 acceptance r14k1: the probe ended 10 deg off its line, backing
+    straight would leave the scanned strip, so the back-out was cut 1.94 -> 0.94 m and the
+    rover stopped next to the box where it could not turn."""
+    grid = EvidenceGrid(FIELD, POLICY)
+    probe_strip(grid, (1.0, 2.0, 0.0), 3.5)
+    here = (4.5, 2.0, math.radians(10.0))
+    reverse_ok = lambda pose, target: grid.reverse_allowed(pose, target, BODY)  # noqa: E731
+    spin_ok = lambda pose, yaw: grid.spin_allowed(pose, yaw, BODY)  # noqa: E731
+    assert not reverse_ok(here, (here[0] - 2.0 * math.cos(here[2]), here[1] - 2.0 * math.sin(here[2]), here[2]))
+    assert grid.spin_allowed(here, 0.0, BODY)
+    yaw, d = coverage.back_out_plan(here, 0.0, 2.0, reverse_ok, spin_ok)
+    assert yaw == 0.0 and d == pytest.approx(2.0)
+    # Without the turn: the old, shortened back-out.
+    no_yaw, short = coverage.back_out_plan(here, 0.0, 2.0, reverse_ok, lambda pose, yaw: False)
+    assert no_yaw is None and 0.0 < short < 2.0 - 0.2
+    # On the line already: no turn. Far off it: no turn either (not a small correction).
+    assert coverage.back_out_plan((4.5, 2.0, 0.0), 0.0, 2.0, reverse_ok, spin_ok) == (None, pytest.approx(2.0))
+    assert coverage.back_out_plan((4.5, 2.0, 0.6), 0.0, 2.0, reverse_ok, spin_ok)[0] is None
+
+
+def test_in_place_turn_only_sweeps_scanned_ground_or_the_track():
+    grid = EvidenceGrid(FIELD, POLICY)
+    probe_strip(grid, (1.0, 2.0, 0.0), 3.5)
+    here = (4.5, 2.0, 0.0)
+    assert grid.spin_allowed(here, math.radians(8.0), BODY)          # inside the swath margin
+    assert not grid.spin_allowed(here, math.radians(20.0), BODY)     # a corner leaves the strip
+    for y in (1.6, 2.4):                                             # neighbouring lanes scanned
+        sample_along(track((1.0, y, 0.0), 3.5), grid)
+    assert grid.spin_allowed(here, math.radians(20.0), BODY)
+    assert not grid.spin_allowed(here, math.radians(90.0), BODY)     # sweeps unscanned ground
+    grid.add_sample(5.1, 2.6, valid=True, indication=True)           # an indication at a front corner
+    assert not grid.spin_allowed(here, math.radians(20.0), BODY)
+
+
+def test_leaving_a_keep_out_margin_may_back_over_approach_ground_outside_the_polygon_only():
+    """EXP_SURVEY_003 R14 acceptance r14k1: a zone found while pivoting at a probe approach
+    outside the polygon, unscanned approach ground behind: the rover held and Nav2
+    recoveries backed it out blindly after 90 s in the zone."""
+    grid = EvidenceGrid(FIELD, POLICY)
+    outside = (9.0, 2.0, math.pi)          # facing the polygon edge x = 8 from outside
+    back = (9.7, 2.0, math.pi)
+    assert not grid.reverse_allowed(outside, back, BODY)
+    assert grid.reverse_allowed(outside, back, BODY, approach_ground=True)
+    inside = (6.0, 2.0, 0.0)               # polygon ground behind is not approach ground
+    assert not grid.reverse_allowed(inside, (5.0, 2.0, 0.0), BODY, approach_ground=True)
+    edge = (10.5, 2.0, math.pi)            # off the grid behind (polygon + 3 m pad): approach ground
+    assert not grid.reverse_allowed(edge, (11.5, 2.0, math.pi), BODY)
+    assert grid.reverse_allowed(edge, (11.5, 2.0, math.pi), BODY, approach_ground=True)
+    grid.mark_zone_time(zone_at(10.2, 2.0, 0.2), 5.0)   # never into a zone
+    assert not grid.reverse_allowed(outside, back, BODY, approach_ground=True)
+
+
 def test_zone_escape_never_backs_deeper_into_a_zone():
     pose = (3.25, 1.2, 0.0)
     behind = zone_at(2.2, 1.2, 0.6)                       # touches the rear, deeper further back
