@@ -100,6 +100,11 @@ def generate_launch_description():
                 default_value="false",
                 description="R15: start the front-camera RGB-LiDAR colorizer (rover_perception).",
             ),
+            DeclareLaunchArgument(
+                "lidar_fault_gate",
+                default_value="false",
+                description="R12 test hook: suspendable LiDAR (rover_simulation sim_sensor_fault_gate.py).",
+            ),
             DeclareLaunchArgument("x", default_value="0.0"),
             DeclareLaunchArgument("y", default_value="0.0"),
             DeclareLaunchArgument("yaw", default_value="0.0"),
@@ -111,6 +116,7 @@ def generate_launch_description():
                     "world": LaunchConfiguration("world"),
                     "headless": LaunchConfiguration("headless"),
                     "targets_file": LaunchConfiguration("targets_file"),
+                    "lidar_fault_gate": LaunchConfiguration("lidar_fault_gate"),
                 }.items(),
             ),
             IncludeLaunchDescription(

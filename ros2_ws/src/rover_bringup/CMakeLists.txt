@@ -34,6 +34,10 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_survey_faults.py TIMEOUT 3600)
   # R12 localization loss during a survey (EXP_SURVEY_005; lio_map_bridge test hook).
   add_launch_test(test/test_sim_survey_localization.py TIMEOUT 3600)
+  # R12 LiDAR loss (EXP_SURVEY_006; sim.launch.py lidar_fault_gate:=true) and detector silence
+  # (EXP_SURVEY_007; synthetic detector force_silent) during a survey.
+  add_launch_test(test/test_sim_survey_lidar.py TIMEOUT 3600)
+  add_launch_test(test/test_sim_survey_detector_silence.py TIMEOUT 3600)
   # R14 suspected-hazard keep-out and replanning (EXP_HAZARD_001).
   add_launch_test(test/test_sim_hazard.py TIMEOUT 3600)
   # Headless end-to-end survey over MQTT through rover_gateway (MVP R9, EXP_GATEWAY_001);

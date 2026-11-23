@@ -76,6 +76,7 @@ MAP_LATCHED = QoSProfile(depth=1, history=HistoryPolicy.KEEP_LAST, reliability=R
 
 TRANSIT_MASK_TOPIC = "/rover_survey/transit_cost_mask"
 TRANSIT_INFO_TOPIC = "/rover_survey/costmap_filter_info"
+DETECTOR_SILENT = "no detector readings"
 
 
 def rounded(legs) -> list:
@@ -115,6 +116,10 @@ class SurveyNode(Node):
         self.fail_streak = int(watch_cfg["fail_streak"])
         self.recover_streak = int(watch_cfg["recover_streak"])
         self.detector_wait = float(watch_cfg["wait_s"])
+        # R12: a detector that stops publishing gives no invalid samples either; silence
+        # longer than silence_s (sim) counts as failing (EXP_SURVEY_007).
+        self.detector_silence = float(watch_cfg["silence_s"])
+        self.last_reading_at = 0.0  # sim seconds of the last reading this survey (or its start)
         self.detector_stopped_survey = False
         self.map_odom_max_age = float(raw["sample_validity"]["map_odom_max_age_s"])
         nav = raw["navigation"]
@@ -353,6 +358,7 @@ class SurveyNode(Node):
     def on_reading(self, msg: GroundDetectorReading):
         if self.grid is None:
             return
+        self.last_reading_at = self.sim_now()
         stamp = Time.from_msg(msg.header.stamp, clock_type=self.get_clock().clock_type)
         age = (self.get_clock().now() - stamp).nanoseconds * 1e-9  # staleness at arrival
         self.pending.append((msg, stamp, age))
@@ -592,19 +598,29 @@ class SurveyNode(Node):
             time.sleep(0.05)
         return future.done() and future.result() is not None and future.result().success
 
+    def detector_silent(self) -> bool:
+        """No detector reading for longer than detector_watch.silence_s (sim) during a survey."""
+        return self.grid is not None and self.sim_now() - self.last_reading_at > self.detector_silence
+
     def detector_failing(self) -> bool:
-        """The last fail_streak readings were all invalid samples."""
+        """The detector is silent, or the last fail_streak readings were all invalid samples."""
+        if self.detector_silent():
+            return True
         recent = list(self.recent_valid)[-self.fail_streak:]
         return len(recent) == self.fail_streak and not any(recent)
 
     def detector_recovered(self) -> bool:
+        """recover_streak valid readings since the hold began, and the detector is not silent."""
         recent = list(self.recent_valid)[-self.recover_streak:]
-        return len(recent) == self.recover_streak and all(recent)
+        return not self.detector_silent() and len(recent) == self.recover_streak and all(recent)
 
     def wait_for_detector(self, handle) -> str:
         """Hold still until the detector gives valid samples again: 'recovered' | 'failed' | 'cancelled'."""
-        self.get_logger().warn(f"survey {self.mission_id}: no valid samples ({self.last_invalid_reason}), "
-                               "holding position")
+        if self.detector_silent():
+            # Readings from before the silence must not count as a recovery.
+            self.recent_valid.clear()
+        reason = DETECTOR_SILENT if self.detector_silent() else self.last_invalid_reason
+        self.get_logger().warn(f"survey {self.mission_id}: no valid samples ({reason}), holding position")
         self.activity = "holding for the detector"
         start = self.sim_now()
         while self.sim_now() - start < self.detector_wait:
@@ -618,6 +634,8 @@ class SurveyNode(Node):
 
     def invalid_cause(self) -> str:
         """Why the recent samples were not valid, for the survey detail (R12: localization named)."""
+        if self.detector_silent():
+            return "no detector readings (detector silent)"
         if self.last_invalid_reason == coverage.LOCALIZATION_NOT_CURRENT:
             return "map pose not current (localization lost)"
         return "detector samples not valid"
@@ -1112,6 +1130,7 @@ class SurveyNode(Node):
             self.last_invalid_reason = ""
             self.detector_stopped_survey = False
             self.recent_valid.clear()
+            self.last_reading_at = self.sim_now()
         if not self.navigate.wait_for_server(timeout_sec=5.0) or not self.nav2_is_active():
             return self.finish(handle, "failed", "NAV2_UNAVAILABLE", "Nav2 is not active", False)
         start = self.rover_xy() or (poly[0][0], poly[0][1])

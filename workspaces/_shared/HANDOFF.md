@@ -1,5 +1,16 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-23 — R12 tarama hata gerekçeleri: lokalizasyon kaybı, LiDAR kaybı, dedektör sessizliği -> Zeynep (Ground Station, Fake Rover)
+
+- Durum: OPEN (bilgi + Fake Rover eşitlik önerisi)
+- Koordinatör: Oğuzhan Elmas (`R12-LOCALIZATION-LOSS-047`, `R12-SENSOR-LOSS-048`; ADR'ler "R12 Lokalizasyon Kaybı", "R12 Sensör Kaybı"; deneyler `EXP_SURVEY_005/006/007`)
+- Zeynep — Gazebo taramasının yeni davranışı (MQTT 1.1.0 / payload 1.0.0 değişmedi; yeni alan yok, yalnız `mission/survey_status.detail` metni):
+  - GLIM düzeltmeleri kesilirse ya da LiDAR durursa araç yerinde bekler. Geri gelince tarama sürer. 60 s sim içinde gelmezse tarama `partial` biter, ayrıntı "map pose not current (localization lost) for 60 s, survey stopped where it stood".
+  - Dedektör hiç okuma göndermezse aynı bekleme uygulanır; ayrıntı "no detector readings (detector silent) ...".
+  - Kök neden `telemetry/status` hata bayraklarında da görünür (`LOCALIZATION_STALE`, `LIDAR_STALE`; mevcut davranış).
+- Zeynep — Fake Rover eşitliği (senin kararın): Fake Rover bu gerekçeleri üretmiyor. UI'nın `partial` + ayrıntı metnini iki sağlayıcıda aynı göstermesi için Fake Rover'a bir hata senaryosu eklenebilir.
+- Kabul: Zeynep davranışı gördüğünü ve Fake Rover eşitliği kararını bildirir.
+
 ## 2026-11-23 — R12 Gateway: retained görev durumu taze kalır, broker kesintisinden sonra kendiliğinden geri gelir -> Zeynep (Ground Station, Fake Rover)
 
 - Durum: OPEN (bilgi + Fake Rover eşitlik önerisi)

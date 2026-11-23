@@ -108,6 +108,10 @@ detector_watch:
   fail_streak: 5
   recover_streak: 3
   wait_s: 60.0
+  # R12 (EXP_SURVEY_007): a detector that stops publishing (driver or cable fault)
+  # gives no invalid samples either; no reading for longer than this (sim time,
+  # 10 readings at 10 Hz) counts as failing and holds the rover the same way.
+  silence_s: 1.0
 completion:
   # "completed" when at most this share of the reachable area is still without
   # valid evidence (unknown or degraded; degraded ground is revisited by the hole

@@ -1,5 +1,24 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-23 — R12 Sensör Kaybı: Simülasyon LiDAR Arıza Kapısı ve Dedektör Sessizliği Bekçisi (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma ... test sonuçlarına göre projeyi revize edip en iyi duruma getir ... Benim onayımı almana gerek yok"; MVP R12 "sensor/detector loss"). ROS 1.4.0, MQTT 1.1.0 ve payload 1.0.0 değişmez. `survey-policy-v0.1` sürümü aynı kalır; yalnız `detector_watch.silence_s` simülasyon yer tutucusu eklenir. Varsayılan kanonik simülasyonun LiDAR yolu değişmez.
+
+Context:
+- LiDAR kesilince bütün tüketiciler aynı anda etkilenir: GLIM, harita projeksiyonu, seviye tarama ve Nav2, `rover_vehicle` tazelik kilidi. Bunu simde gerçekçi biçimde üretecek bir kanca yoktu; köprü LiDAR'ı doğrudan sözleşme konusuna yayınlıyordu.
+- Kod incelemesi: tarama düğümünün dedektör bekçisi (EXP_SURVEY_004) yalnız son `fail_streak` örneğin geçersiz olmasına bakıyordu. Okuma hiç gelmezse (sürücü/kablo arızası) geçersiz örnek de gelmez, bekçi tetiklenmez. Araç kanıtsız zeminde sürmeye devam ederdi; eski geçerli okumalar da "toparlandı" sayılabilirdi.
+
+Decision:
+- `rover_simulation/sim_sensor_fault_gate.py`: yalnız `lidar_fault_gate:=true` (varsayılan false) ile başlar. Köprü LiDAR'ı o zaman özel `/sim/sensors/lidar/points_raw` adına yayınlar. Kapı serileştirilmiş baytları değiştirmeden `/sensors/lidar/points`'e (sözleşme `sensor_stream` QoS) aktarır. Çalışma zamanı parametresi `suspend` açıkken aktarmaz. `/sim/*` simülasyona özel ad alanıdır; fiziksel sürücüde karşılığı yoktur.
+- `rover_survey`: bir taramada `detector_watch.silence_s` (1.0 s sim) boyunca okuma gelmezse dedektör "başarısız" sayılır, mevcut bekleme kuralı uygulanır. Sessizlik başlayınca önceki geçerli okumalar silinir; toparlanma `recover_streak` yeni geçerli okuma ister. Ayrıntı ve günlük "no detector readings (detector silent)" der.
+- Sentetik dedektöre test kancası `force_silent` eklenir (okuma yok, durum `ERROR`).
+- LiDAR kaybında tarama gerekçesi "map pose not current (localization lost)" olarak kalır. Kök neden (LiDAR) Gateway `telemetry/status` `LIDAR_STALE` bayrağında görünür; tarama düğümü LiDAR'a bağlanmaz.
+
+Consequences:
+- Testler: `rover_simulation/test/test_sim_sensor_fault_gate.py`, `test_synthetic_detector.py` (sessizlik), `rover_survey/test/test_detector_watch.py`; Gazebo `test_sim_survey_lidar.py` (EXP_SURVEY_006) ve `test_sim_survey_detector_silence.py` (EXP_SURVEY_007); regresyon EXP_SURVEY_001/003/004/005, EXP_HAZARD_001.
+- Fake Rover (Zeynep) bu bekçiyi kullanmaz; eşitlik notu handoff'ta.
+- Açık: fiziksel dedektör hızı ve sessizlik eşiği (TBD); kamera kaybı (tarama kamerayı kullanmıyor, yalnız R15 renkli bulut etkilenir); tarama dışı navigasyonda sensör kaybı tepkisi `rover_vehicle` kilidiyle sınırlı.
+
 ## 2026-11-23 — R12 Lokalizasyon Kaybı: Kanıt Geçerliliği Son Kabul Edilen GLIM Düzeltmesine Bağlı (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma ... test sonuçlarına göre projeyi revize edip en iyi duruma getir ... Benim onayımı almana gerek yok"; MVP R12 "localization loss"). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` (değerler, sürüm) değişmez; `map → odom` sahipliği ve yayın biçimi değişmez.

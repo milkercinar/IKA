@@ -69,6 +69,9 @@ class SyntheticGroundDetector(Node):
         # Test hook (runtime-settable): every reading is degraded while true, as if
         # the head lost ground contact or its signal for a while (EXP_SURVEY_004).
         self.declare_parameter("force_degraded", False)
+        # Test hook (runtime-settable): no reading is published while true, as if the
+        # head's driver or cable failed (R12, EXP_SURVEY_007). Status reports ERROR.
+        self.declare_parameter("force_silent", False)
         with open(targets_file, encoding="utf-8") as stream:
             scenario = yaml.safe_load(stream)
         with open(dimensions_file, encoding="utf-8") as stream:
@@ -111,6 +114,9 @@ class SyntheticGroundDetector(Node):
         now = self.get_clock().now()
         if now.nanoseconds == 0:
             return  # sim clock not started yet
+        if bool(self.get_parameter("force_silent").value):
+            self.last_health = GroundDetectorReading.HEALTH_UNKNOWN
+            return
         if self.cfg["dropout_probability"] > 0 and self.rng.random() < self.cfg["dropout_probability"]:
             return
 

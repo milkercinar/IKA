@@ -111,3 +111,17 @@ def test_force_degraded_parameter_degrades_every_reading(node):
     node.set_parameters([Parameter("force_degraded", value=False)])
     node.publish_reading()
     assert published[-1].health == GroundDetectorReading.HEALTH_OK
+
+
+def test_force_silent_parameter_stops_every_reading(node):
+    from rclpy.parameter import Parameter
+    published = capture(node)
+    node.pose = ((0.0, 0.0, 0.12), (0.0, 0.0, 0.0, 1.0))
+    node.pose_stamp = node.get_clock().now()
+    node.set_parameters([Parameter("force_silent", value=True)])
+    node.publish_reading()
+    assert published == []
+    assert node.last_health == GroundDetectorReading.HEALTH_UNKNOWN
+    node.set_parameters([Parameter("force_silent", value=False)])
+    node.publish_reading()
+    assert published[-1].health == GroundDetectorReading.HEALTH_OK

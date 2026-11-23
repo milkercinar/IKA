@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R12 üçüncü dilim: LiDAR kaybı (EXP_SURVEY_006 3/3) ve dedektör sessizliği (EXP_SURVEY_007 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-SENSOR-LOSS-048`
+- Yapılanlar: simülasyona özel LiDAR arıza kapısı (`rover_simulation/sim_sensor_fault_gate.py`, `world.launch.py`/`sim.launch.py` `lidar_fault_gate`, varsayılan kapalı); tarama düğümünde dedektör sessizliği bekçisi (`detector_watch.silence_s` 1.0 s sim, gerekçe "no detector readings (detector silent)"); sentetik dedektör `force_silent` test kancası; yeni Gazebo testleri EXP_SURVEY_006 ve EXP_SURVEY_007; ADR "R12 Sensör Kaybı: Simülasyon LiDAR Arıza Kapısı ve Dedektör Sessizliği Bekçisi (simülasyon)"; `sim-v0.1` kontrol listesi taslağı (`docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`) ve `scripts/run_sim_acceptance.sh`; Zeynep'e bilgi/eşitlik notu.
+- Doğrulama: `rover_survey` 82 ve `rover_simulation` 21 birim testi 3 tekrar; EXP_SURVEY_006 3/3 (r12d1 sessizlik düzeltmesinden önceki kodla); EXP_SURVEY_007 3/3; regresyon r12y: EXP_SURVEY_004, EXP_HAZARD_001, EXP_SURVEY_001/003 6/6, EXP_SURVEY_005 r12y PASSED (10 s sonra kayma 0.00 m, artış 0.00 m²; `completed` 12/12; tamamen kayıpta `partial`); normal koşuda "detector silent" 0; doğrulayıcılar ve yerel CI.
+- Gözlem: LiDAR dönünce GLIM'in ilk düzeltmesi 1.0–1.2 m sıçrıyor (yalnız IMU ile kayma); `lio_map_bridge` sağlık kapısı bunu reddediyor, sonrakiler kabul ediliyor. Dönüşten 30 s sonra kalan hata en çok 0.188 m (sınır 0.20).
+- Sonraki adım: kabul betiğini konteynerde duman paketiyle doğrulamak; LiDAR dönüşü sonrası poz oturma payını ölçmek.
+
 ## 2026-11-23 - R12 ikinci dilim: tarama sırasında lokalizasyon kaybı (EXP_SURVEY_005 3/3)
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
