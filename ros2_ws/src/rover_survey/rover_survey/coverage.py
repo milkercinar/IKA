@@ -366,6 +366,43 @@ def lane_segments(lane, policy: Policy, body: Body, lethal_fn, step: float = 0.1
     return [Piece(pose(a, h), pose(b, h), float(probe)) for a, b, probe, h in pieces]
 
 
+def onto_line(line, here):
+    """here projected onto the line through (x, y) with heading yaw: (pose on it, along, lateral).
+
+    along: signed distance from (x, y) along yaw; lateral: signed offset (left +)."""
+    x, y, yaw = line
+    ux, uy = math.cos(yaw), math.sin(yaw)
+    along = (here[0] - x) * ux + (here[1] - y) * uy
+    lateral = -(here[0] - x) * uy + (here[1] - y) * ux
+    return (x + along * ux, y + along * uy, yaw), along, lateral
+
+
+def resume_on_lane(pieces, yaw: float, here, lateral_tol: float = 0.35, behind_tol: float = 0.5):
+    """Where a rover driving a lane in direction yaw is, among re-planned pieces of it.
+
+    Returns (index, past_m) of the piece driven with heading yaw whose track
+    the rover is on (lateral offset <= lateral_tol, at most behind_tol before its
+    start), the one with the furthest start if several; past_m > 0 is how far it
+    already is beyond that piece's end (it backs up to the end before turning).
+    None if it is on no such piece.
+    """
+    best = None
+    for k, piece in enumerate(pieces):
+        if abs(float(_wrap(piece.end[2] - yaw))) > 0.1:
+            continue
+        ux, uy = math.cos(piece.end[2]), math.sin(piece.end[2])
+        sx, sy = piece.start[0], piece.start[1]
+        s = (here[0] - sx) * ux + (here[1] - sy) * uy
+        lateral = abs(-(here[0] - sx) * uy + (here[1] - sy) * ux)
+        length = (piece.end[0] - sx) * ux + (piece.end[1] - sy) * uy
+        if lateral > lateral_tol or s < -behind_tol:
+            continue
+        start_along = sx * ux + sy * uy
+        if best is None or start_along > best[0]:
+            best = (start_along, k, max(s - length, 0.0))
+    return None if best is None else (best[1], best[2])
+
+
 # ---------- footprint geometry ----------
 
 def footprint_local_points(body: Body, margin: float, step: float = 0.1) -> np.ndarray:
@@ -481,6 +518,26 @@ def polygon_growth_m(new_polygons, old_polygons) -> float:
             outside = np.minimum(outside, np.where(inside, 0.0, dist))
         worst = max(worst, float(outside.max()))
     return worst
+
+
+def regrid_mask(mask, old_geometry, new_geometry, new_shape) -> np.ndarray:
+    """Cells of a bool grid mask moved onto another grid (origin_x, origin_y, resolution).
+
+    A new cell is set if any old set cell's centre falls in it; old cells off the
+    new grid are dropped. None (no old mask) gives an empty mask."""
+    out = np.zeros(new_shape, dtype=bool)
+    if mask is None or old_geometry is None:
+        return out
+    oy, ox = np.nonzero(mask)
+    if oy.size == 0:
+        return out
+    x0, y0, res = old_geometry
+    nx0, ny0, nres = new_geometry
+    ix = np.floor((x0 + (ox + 0.5) * res - nx0) / nres).astype(int)
+    iy = np.floor((y0 + (oy + 0.5) * res - ny0) / nres).astype(int)
+    ok = (ix >= 0) & (iy >= 0) & (ix < new_shape[1]) & (iy < new_shape[0])
+    out[iy[ok], ix[ok]] = True
+    return out
 
 
 def near_polygons(xs, ys, polygons, distance: float) -> np.ndarray:

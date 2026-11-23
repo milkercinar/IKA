@@ -122,11 +122,19 @@ class SurveyNode(Node):
         self.goal_timeout_per_m = float(nav["goal_timeout_per_m_s"])
         self.stuck_window = float(nav["stuck_window_s"])
         self.stuck_progress = float(nav["stuck_progress_m"])
+        # Beyond this lateral offset from a probe line (well past the 0.1 m precise goal
+        # tolerance) the probe runs from where the rover stands instead.
+        self.probe_line_tolerance = 0.25
         if not dimensions_file:
             raise RuntimeError("dimensions_file (sandbox_dimensions.yaml) is required for the footprint")
         dims = yaml.safe_load(FsPath(dimensions_file).read_text(encoding="utf-8"))
         self.base_height = float(dims["tracked_base"]["base_link_height_above_ground_m"])
         self.body = Body.from_footprint(dims["base_envelope"]["navigation_footprint_xy_m"])
+        # Room an in-place turn needs at a survey goal (lane ends, probe approaches), checked
+        # while driving there: one sampling step inside the planners' disc, so every pose
+        # they planned passes it (still above the Nav2 need: padded turn radius + goal
+        # tolerance, 0.996 + 0.1 m in simulation).
+        self.turn_disc = coverage.disc_local_points(coverage.turn_radius_for(self.policy, self.body) - 0.1)
         offset = float(dims["sensor_mounts"]["ground_detector_link"]["xyz"][0])
         if abs(offset - self.policy.detector_offset_m) > 0.05:
             raise RuntimeError(f"policy detector offset {self.policy.detector_offset_m} != mount {offset}")
@@ -230,7 +238,17 @@ class SurveyNode(Node):
                 and old.info.height == msg.info.height and old.info.resolution == msg.info.resolution
                 and old.info.origin.position.x == msg.info.origin.position.x
                 and old.info.origin.position.y == msg.info.origin.position.y)
-        self.costmap_seen = (self.costmap_seen | lethal) if same else lethal
+        if same:
+            seen = self.costmap_seen | lethal
+        else:
+            # The global costmap grows with the map: carry what was seen over to the new
+            # grid (a reset forgot a rock the LiDAR layer had cleared again).
+            seen = lethal | coverage.regrid_mask(
+                None if old is None else self.costmap_seen,
+                None if old is None else (old.info.origin.position.x, old.info.origin.position.y,
+                                          old.info.resolution),
+                (msg.info.origin.position.x, msg.info.origin.position.y, msg.info.resolution), lethal.shape)
+        self.costmap_seen = seen
         self.costmap = msg
 
     def on_zones(self, msg: HazardZoneArray):
@@ -471,29 +489,61 @@ class SurveyNode(Node):
         return self.lethal_terrain(xs, ys) | self.in_zones(xs, ys)
 
     def lethal_terrain(self, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
-        """Obstacle/too steep in /mapping/traversability, or lethal in Nav2's global costmap.
+        """Lethal terrain in the newest maps (terrain_snapshot)."""
+        return self.terrain_snapshot()(xs, ys)
 
+    def planning_maps(self):
+        """(lethal, terrain) over one snapshot of the maps (caller holds the lock).
+
+        The costmap arrives on another thread. Rule 7 compares a plan with and
+        without the zones; a costmap message between the two would let a cell flip
+        for a reason other than the zones and be reported 'reachable only through a
+        keep-out zone'. One snapshot is also cheaper (one traversability decode)."""
+        terrain = self.terrain_snapshot()
+        polygons = list(self.zone_polygons)
+
+        def lethal(xs, ys):
+            xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+            out = terrain(xs, ys)
+            for polygon in polygons:
+                out |= coverage.points_in_polygon(xs, ys, polygon)
+            return out
+
+        return lethal, terrain
+
+    def terrain_snapshot(self):
+        """Lethal-terrain function over the current maps, frozen against later map messages.
+
+        Obstacle/too steep in /mapping/traversability, or lethal in Nav2's global costmap.
         A small round rock is only one or two steep cells in the 2.5D map, but the
         LiDAR obstacle layer sees its whole surface; a probe planned against the
         traversability alone ended with the footprint on it and Nav2's backup
         refused to move (EXP_SURVEY_003 attempt 6). Inflated (inscribed) cells are
         not lethal here: the policy clearance is applied by the planner itself.
         """
-        xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
-        seen = self._lethal_in(self.costmap, xs, ys, self.costmap_seen)
-        polygons = self.zone_polygons
-        if polygons and seen.any():
-            # The global costmap also holds the hazard keep-out mask, inflated by the
-            # footprint (rover_hazard; Nav2 does not inflate filters). Those cells are
-            # zones, not terrain: the survey plans zones itself (footprint + clearance)
-            # and must not count them twice (ADR R14 bölge maskesi şişirmesi).
-            hit = np.flatnonzero(seen)
-            near = coverage.near_polygons(xs.reshape(-1)[hit], ys.reshape(-1)[hit], polygons,
-                                          self.body.turn_radius_m + 0.1)
-            flat = seen.reshape(-1)
-            flat[hit[near]] = False
-            seen = flat.reshape(seen.shape)
-        return self._lethal_in(self.traversability, xs, ys) | seen
+        costmap, seen_cells = self.costmap, self.costmap_seen
+        trav = self.traversability
+        trav_cells = (None if trav is None else
+                      np.asarray(trav.data, dtype=np.int16).reshape(trav.info.height, trav.info.width) >= 100)
+        polygons = list(self.zone_polygons)
+        near_m = self.body.turn_radius_m + 0.1
+
+        def terrain(xs, ys):
+            xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+            seen = self._lethal_in(costmap, xs, ys, seen_cells)
+            if polygons and seen.any():
+                # The global costmap also holds the hazard keep-out mask, inflated by the
+                # footprint (rover_hazard; Nav2 does not inflate filters). Those cells are
+                # zones, not terrain: the survey plans zones itself (footprint + clearance)
+                # and must not count them twice (ADR R14 bölge maskesi şişirmesi).
+                hit = np.flatnonzero(seen)
+                near = coverage.near_polygons(xs.reshape(-1)[hit], ys.reshape(-1)[hit], polygons, near_m)
+                flat = seen.reshape(-1)
+                flat[hit[near]] = False
+                seen = flat.reshape(seen.shape)
+            return self._lethal_in(trav, xs, ys, trav_cells) | seen
+
+        return terrain
 
     def rover_pose(self):
         try:
@@ -582,21 +632,37 @@ class SurveyNode(Node):
             while self.sim_now() < until and time.monotonic() < deadline:
                 time.sleep(0.05)
 
-    def drive_to(self, handle, pose) -> str:
-        """NavigateToPose and wait; re-sent after a detector hold (at most 3 times)."""
+    def turn_room_free(self, pose) -> bool:
+        """No lethal cell or keep-out zone within the in-place turn disc at pose."""
+        xs, ys = pose[0] + self.turn_disc[:, 0], pose[1] + self.turn_disc[:, 1]
+        with self.lock:
+            return not self.lethal(xs, ys).any()
+
+    def drive_to(self, handle, pose, guard_turn: bool = False) -> str:
+        """NavigateToPose and wait; re-sent after a detector hold (at most 3 times).
+
+        guard_turn: the goal is a pose the rover turns in place at (lane end, lane
+        start, probe approach). If the newest map puts an obstacle into its turn
+        room before or while driving there, the goal is given up as 'map_replan': a lane-end
+        turn planned before a box was in the map kept Nav2 in 'collision ahead'
+        recoveries for 5 minutes (acceptance r14m3 hazard)."""
         for _ in range(3):
-            outcome = self._drive_to_once(handle, pose)
+            outcome = self._drive_to_once(handle, pose, guard_turn)
             if outcome != "detector_retry":
                 return outcome
         return "detector_failed"
 
-    def _drive_to_once(self, handle, pose) -> str:
+    def _drive_to_once(self, handle, pose, guard_turn: bool = False) -> str:
         """NavigateToPose and wait.
 
         'succeeded' | 'failed' | 'stuck' | 'timeout' | 'rejected' | 'cancelled'.
         stuck/timeout (policy `navigation`, simulation time) cancel the Nav2 goal
         so a lane cannot keep the survey in Nav2 recovery indefinitely.
         """
+        if guard_turn and not self.turn_room_free(pose):
+            self.get_logger().info(f"survey {self.mission_id}: goal ({pose[0]:.2f}, {pose[1]:.2f}) has no turn room "
+                                   "in the newest map; replanning")
+            return "map_replan"
         goal = NavigateToPose.Goal()
         goal.pose.header.frame_id = "map"
         goal.pose.pose.position.x, goal.pose.pose.position.y = pose[0], pose[1]
@@ -614,15 +680,18 @@ class SurveyNode(Node):
         nav = sent.result()
         if nav is None or not nav.accepted:
             return "rejected"  # Nav2 refused the goal: not evidence that the area is unreachable
-        return self.watch(handle, nav, pose, remaining, "goal")
+        guard = (lambda: self.turn_room_free(pose)) if guard_turn else None
+        return self.watch(handle, nav, pose, remaining, "goal", guard)
 
-    def watch(self, handle, moving, pose, remaining: dict, label: str) -> str:
+    def watch(self, handle, moving, pose, remaining: dict, label: str, guard=None) -> str:
         """Wait for an accepted Nav2 goal heading to pose; give it up on timeout or no progress.
 
-        'succeeded' | 'failed' | 'stuck' | 'timeout' | 'cancelled'. Progress is the
+        'succeeded' | 'failed' | 'stuck' | 'timeout' | 'cancelled' | 'map_replan'
+        (guard() turned False: checked once a second). Progress is the
         straight-line distance, the Nav2 path distance (if reported) and, near the
         goal, the heading error; all in simulation time.
         """
+        next_guard = time.monotonic() + 1.0
         result = moving.get_result_async()
         here = self.rover_xy()
         straight = math.hypot(pose[0] - here[0], pose[1] - here[1]) if here else 0.0
@@ -643,6 +712,16 @@ class SurveyNode(Node):
             if handle.is_cancel_requested or not rclpy.ok():
                 moving.cancel_goal_async()
                 return "cancelled"
+            if guard is not None and time.monotonic() >= next_guard:
+                next_guard = time.monotonic() + 1.0
+                if not guard():
+                    self.get_logger().info(f"survey {self.mission_id}: {label} ({pose[0]:.2f}, {pose[1]:.2f}) "
+                                           "lost its turn room in the newest map; replanning")
+                    moving.cancel_goal_async()
+                    wait_until = time.monotonic() + 5.0
+                    while not result.done() and time.monotonic() < wait_until:
+                        time.sleep(0.05)
+                    return "map_replan"
             if self.detector_failing():
                 # No driving on while the detector gives no valid samples: the body
                 # would follow onto ground with no evidence (EXP_SURVEY_004).
@@ -678,6 +757,43 @@ class SurveyNode(Node):
                 return outcome
             time.sleep(0.1)
         return "succeeded" if result.result().status == 4 else "failed"
+
+    def resume_lane(self, handle, lane, piece, label: str):
+        """After a lane end lost its turn room: the re-planned pieces from the one the rover
+        is on (list), backing up first if it is already past that piece's end; or an
+        outcome string when it cannot go on ('off_lane', 'reverse_refused', a move outcome).
+
+        Backing up runs straight along the lane over ground the detector scanned just
+        before the body reached it (AREA_SURVEY_AND_HAZARD_ROUTING rule 3)."""
+        here = self.rover_pose()
+        if here is None:
+            return "failed"
+        with self.lock:
+            self.classify_unreachable()
+        pieces = self.segments_for(lane)
+        found = coverage.resume_on_lane(pieces, piece.end[2], here)
+        if found is None:
+            self.get_logger().info(f"survey {self.mission_id}: {label} re-planned, the rover is on none of its "
+                                   "pieces; the rest is left to the hole pass")
+            return "off_lane"
+        index, past = found
+        new = pieces[index]
+        self.get_logger().info(f"survey {self.mission_id}: {label} goes on to ({new.end[0]:.2f}, {new.end[1]:.2f})"
+                               + (f", backing {past:.2f} m along the lane first" if past > 0.05 else ""))
+        if past > 0.05:
+            def reverse_ok(pose, target):
+                return self.grid.reverse_allowed(pose, target, self.body)
+
+            with self.lock:
+                _, allowed = coverage.back_out_plan(here, new.end[2], past, reverse_ok, lambda pose, yaw: False)
+            if allowed < past - 0.1:
+                self.get_logger().warn(f"survey {self.mission_id}: backing {past:.2f} m to the new lane end refused "
+                                       f"({allowed:.2f} m on scanned ground or the body's own track)")
+                return "reverse_refused"
+            backed = self.back_out(handle, allowed)
+            if backed != "succeeded":
+                return backed
+        return pieces[index:]
 
     def segments_for(self, lane):
         """Pieces of a (plain, extended) lane pair with the current map."""
@@ -808,19 +924,30 @@ class SurveyNode(Node):
         # (EXP_SURVEY_003 attempt 11: it waited 800 s on a stalled rover).
         return self.watch(handle, moving, tip, {}, "probe")
 
-    def run_probe(self, handle, yaw: float, ahead_m: float, back_m: float) -> str:
-        """Align to yaw, straight ahead ahead_m, then back out back_m.
+    def run_probe(self, handle, line, ahead_m: float, back_m: float) -> str:
+        """Align to the planned line (x, y, yaw), straight ahead to ahead_m from (x, y)
+        along it, then back out back_m.
 
-        The back-out runs only if the ground it enters holds valid no-indication
-        evidence right now (AREA_SURVEY_AND_HAZARD_ROUTING rule 3); otherwise
-        the rover stays and the outcome is 'reverse_refused'.
+        The probe follows the planned line, not the line through wherever the Nav2
+        goal ended: a probe planned along an obstacle's edge was shortened from 3.5 to
+        2.2 m in every round because the rover stood 0.1 m beside it (acceptance r14m3
+        box-small). The back-out runs only if the ground it enters holds valid
+        no-indication evidence right now (AREA_SURVEY_AND_HAZARD_ROUTING rule 3);
+        otherwise the rover stays and the outcome is 'reverse_refused'.
         """
-        aligned = self.align(handle, yaw)
+        aligned = self.align(handle, line[2])
         if aligned != "succeeded":
             return aligned if aligned == "cancelled" else "align_failed"
-        start = self.rover_pose()
-        if start is None:
+        here = self.rover_pose()
+        if here is None:
             return "failed"
+        start, along, lateral = coverage.onto_line(line, here)
+        if abs(lateral) > self.probe_line_tolerance:
+            # Further off than a precise Nav2 goal ends: drive from where it stands.
+            self.get_logger().warn(f"survey {self.mission_id}: {abs(lateral):.2f} m beside the probe line, "
+                                   "probing along its heading from here")
+            start, along = here, 0.0
+        ahead_m -= along
         # Newest map: shorten the probe where the footprint + clearance would touch
         # an obstacle that was not in the LiDAR layer when it was planned.
         free_m = coverage.clear_run(start, ahead_m, self.policy, self.body, self.lethal)
@@ -1011,7 +1138,7 @@ class SurveyNode(Node):
                 outcome = "lethal"
             else:
                 self.set_transit_cost(transit)
-                outcome = self.drive_to(handle, pose)
+                outcome = self.drive_to(handle, pose, guard_turn=True)
             goals[outcome] += 1
             self.get_logger().info(f"survey {goal.mission_id}: {label} goal "
                                    f"({pose[0]:.2f}, {pose[1]:.2f}, {math.degrees(pose[2]):.0f} deg) {outcome}")
@@ -1039,17 +1166,43 @@ class SurveyNode(Node):
             if not pieces:
                 goals["lane_blocked"] += 1
                 self.debug_dump(f"{goal.mission_id}_lane{lane_index + 1}_blocked")
-            for piece_index, piece in enumerate(pieces):
-                outcome = go(piece.start, label, transit=True)
-                stopped = stop_code(outcome)
-                if stopped:
-                    return stopped
+            queue, piece_index, resumes, on_piece = list(pieces), -1, 0, False
+            while piece_index + 1 < len(queue):
+                piece_index += 1
+                piece = queue[piece_index]
+                if on_piece:
+                    outcome, on_piece = "succeeded", False  # already on this piece's track (resumed)
+                else:
+                    outcome = go(piece.start, label, transit=True)
+                    stopped = stop_code(outcome)
+                    if stopped:
+                        return stopped
+                if outcome == "map_replan":
+                    # The way to the piece start: not driven yet; split again and drive now
+                    # (once), otherwise the rest of the lane is left to the hole pass.
+                    if piece_index == 0 and not retried:
+                        lane_queue.insert(0, (lane_index, lane, True))
+                    break
                 lane_started = piece_index > 0 or outcome != "hazard_replan"
                 if outcome != "hazard_replan":
                     outcome = go(piece.end, label)
                     stopped = stop_code(outcome)
                     if stopped:
                         return stopped
+                if outcome == "map_replan" and resumes < 3:
+                    # The lane end lost its turn room in the newest map while the lane
+                    # was driven: split the lane again and go on from where the rover is
+                    # (forward to the new piece end, or back along the track just scanned).
+                    resumes += 1
+                    resumed = self.resume_lane(handle, lane, piece, label)
+                    if resumed in ("cancelled", "detector_failed"):
+                        return stop_code(resumed)
+                    if isinstance(resumed, list):
+                        queue = queue[:piece_index + 1] + resumed
+                        on_piece = True
+                        continue
+                if outcome == "map_replan":
+                    break  # the rest of the lane is left to the hole pass
                 if outcome == "hazard_replan":
                     replans["lane"] += 1
                     self.escape_zones(handle)
@@ -1064,7 +1217,7 @@ class SurveyNode(Node):
                     here = self.rover_pose()
                     with self.lock:
                         ready = here is not None and self.grid.scanned_behind(here, self.body)
-                    probe = (self.run_probe(handle, piece.end[2], piece.probe_m, piece.probe_m) if ready
+                    probe = (self.run_probe(handle, piece.end, piece.probe_m, piece.probe_m) if ready
                              else "skipped_unscanned")
                     probes_done[f"lane_{probe}"] += 1
                     if probe in ("cancelled", "detector_failed"):
@@ -1093,9 +1246,10 @@ class SurveyNode(Node):
                 self.classify_unreachable()
                 reachable_cells = self.grid.areas()["reachable"] / self.policy.cell_m ** 2
                 budget = int(self.skip_budget_share * self.max_unknown_fraction * reachable_cells)
+                lethal, terrain = self.planning_maps()
                 probes, inaccessible, zone_blocked = coverage.plan_probes(
-                    self.grid, self.policy, self.body, self.lethal, self.rover_xy() or start,
-                    skip_budget_cells=budget, terrain_fn=self.lethal_terrain)
+                    self.grid, self.policy, self.body, lethal, self.rover_xy() or start,
+                    skip_budget_cells=budget, terrain_fn=terrain)
                 self.grid.inaccessible |= inaccessible
                 self.grid.zone_blocked |= zone_blocked
             self.get_logger().info(f"survey {goal.mission_id}: hole pass {round_index + 1}: {len(probes)} probes, "
@@ -1126,10 +1280,16 @@ class SurveyNode(Node):
                 if outcome == "hazard_replan":
                     continue  # handled at the top of the next iteration
                 if outcome == "succeeded":
-                    result = self.run_probe(handle, probe.approach[2], probe.run_in_m + probe.length_m,
+                    result = self.run_probe(handle, probe.approach, probe.run_in_m + probe.length_m,
                                             probe.length_m)
                     if result in ("cancelled", "detector_failed"):
                         return stop_code(result)
+                elif outcome == "map_replan":
+                    # The approach lost its turn room in the newest map: not evidence the
+                    # cells are unreachable; the next round plans them with that map.
+                    result = "map_replan"
+                    if last:
+                        rounds = min(rounds + 1, self.hole_rounds + self.extra_hole_rounds)
                 else:
                     result = "not_reached"
                 probes_done[f"hole_{result}"] += 1
