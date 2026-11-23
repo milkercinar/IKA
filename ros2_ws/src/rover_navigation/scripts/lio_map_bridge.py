@@ -17,6 +17,12 @@ limits from the last accepted one is rejected (health gate) and the previous
 `map -> odom` is held, so the EKF-driven `odom -> base_link` stays continuous.
 A correction that persists for `accept_after_rejections` consecutive updates
 (e.g. after a GLIM loop closure) is accepted.
+
+`map -> odom` keeps a current stamp while GLIM is silent (the held correction);
+consumers that need a *current* localization (R12: survey evidence) use the stamp
+of the last accepted correction on `/localization/pose` instead. Test hook (R12,
+EXP_SURVEY_005): the runtime parameter `suspend_corrections` drops GLIM poses as
+if GLIM had stopped tracking; default false.
 """
 
 import math
@@ -24,6 +30,7 @@ import math
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, TransformStamped
 import numpy as np
 import rclpy
+from rcl_interfaces.msg import SetParametersResult
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
@@ -91,6 +98,8 @@ class LioMapBridge(Node):
         self.max_jump_rad = self.declare_parameter("max_correction_jump_rad", 0.17).value
         self.accept_after = self.declare_parameter("accept_after_rejections", 20).value
         tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
+        self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
+        self.add_on_set_parameters_callback(self.on_parameters)
 
         self.base_to_imu = from_xyz_rpy(imu_xyz, imu_rpy)
         self.imu_to_base = np.linalg.inv(self.base_to_imu)
@@ -108,10 +117,19 @@ class LioMapBridge(Node):
         self.create_subscription(PoseWithCovarianceStamped, "/glim_ros/pose_corrected_with_cov", self.on_covariance, 10)
         self.create_timer(1.0 / tf_rate_hz, self.on_timer)
 
+    def on_parameters(self, parameters):
+        for parameter in parameters:
+            if parameter.name == "suspend_corrections":
+                self.suspended = bool(parameter.value)
+                self.get_logger().warn(f"test hook: GLIM corrections {'suspended' if self.suspended else 'resumed'}")
+        return SetParametersResult(successful=True)
+
     def on_covariance(self, msg):
         self.covariance = list(msg.pose.covariance)
 
     def on_pose(self, msg):
+        if self.suspended:
+            return  # test hook: as if GLIM had stopped tracking (map -> odom held, no /localization/pose)
         self.pending = msg
         self.process_pending()
 

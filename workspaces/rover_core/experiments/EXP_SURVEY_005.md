@@ -1,36 +1,43 @@
-# EXP_SURVEY_005 — Nav2 hedeflerinde yerinde dönüş payı = Nav2 footprint_padding
+# EXP_SURVEY_005 — R12: tarama sırasında lokalizasyon kaybı (GLIM düzeltmeleri kesilir)
 
 ## Deney Başlığı
 
-Şerit ucu ve sonda yaklaşma hedeflerinde yerinde dönüş diski şöyle kurulur: `body.turn_radius_m` + pay + `lanes.goal_tolerance_margin_m` + hücre adımı. Pay şimdiye dek `obstacle_clearance_m` (0.25 m) idi; deneyde `lanes.turn_clearance_m` 0.10 m (Nav2 global/yerel maliyet haritası `footprint_padding`'ine eşit) kullanılır. Disk 1.32 → 1.17 m olur. Düz sürüş bandı, sonda izi ve bölge payı `obstacle_clearance_m` ile aynı kalır.
+MVP R12 hata senaryosu "localization loss". `lio_map_bridge` GLIM sustuğunda tutulan `map → odom`'u güncel damgayla yayınlamayı sürdürür. Bu yüzden tarama düğümünün "map → odom eskiyse örnek geçersiz" denetimi hiç devreye giremiyordu (kod incelemesi, 2026-11-23). Kanonik belge konum belirsizliği olan alanı `degraded_scan` sayar (MINE_AWARE_AREA_SURVEY). Revizyon: her örnek, son kabul edilen GLIM düzeltmesinin (`/localization/pose`) damgasıyla denetlenir. Eşik politikanın mevcut `map_odom_max_age_s` değeridir (2.0 s sim; politika dosyası ve sürümü değişmez).
 
-## Gerekçe
+Ön ölçüm (koşudan önce, 2026-11-23, headless sim, 120 s sürüş): örnek ile son kabul edilen düzeltme arası fark medyan 0.10 s, en fazla 0.20 s sim (376 örnek). Eşikte 10 kat pay var.
 
-- EXP_SURVEY_003 R14 (zr3, zr4, r14k): büyük kutu alanında 1.32 m disk kutu köşesine ve kayaya değiyor. Şerit 5, 4.55'te sondaya kesiliyor; 2–4. şeritler sığmıyor. İş yaklaşık 26 sondaya kalıyor (sonda döngüsü 85–120 s), tarama 1950–2230 s sürüyor (sınır 2400 s).
-- Nav2'nin kendi dönüş denetimi dolgulu ayak iziyle yapılır: köşe (0.85 + 0.1, 0.2 + 0.1) → 0.996 m. Hassas hedef toleransı 0.1 ile 1.10 m gerekir; 1.17 m disk bunu 0.07 m (bir hücre adımından az) farkla karşılar. 0.25 m pay, Nav2'nin gerektirmediği ek 0.15 m'dir.
-- Çevrimdışı tahmin (zr4 dökümleri, sondalar dahil şerit uzunluğu): büyük kutu 6.6 → 10.4 m, küçük kutu 0.7 → 2.1 m. Tahmin düz sürüş bandını da daralttığı için iyimserdir; deneyde bant değişmez.
-- Risk: dönüş noktası engele 0.15 m daha yakın. RPP "collision ahead" kilidi (r14k1, 1.0 m) ya da Collision Monitor yavaşlatması sıklaşabilir.
+Test kancası: `lio_map_bridge` çalışma zamanı parametresi `suspend_corrections` (varsayılan false). Açıkken GLIM pozları bırakılır; GLIM izlemeyi kaybetmiş gibi `map → odom` tutulur ve `/localization/pose` gelmez.
 
-## Hipotez (eşikler koşudan önce sabit, 2026-11-23)
+## Hipotez
 
-Taban: EXP_SURVEY_003 R14 kabul 2 (r14m1–3) — aynı kod, `turn_clearance_m` yok (= 0.25).
+Eşikler `rover_bringup/test/test_sim_survey_localization.py`'de koşudan önce sabitlendi (2026-11-23):
 
-1. Büyük kutu duvar süresi ortalaması, taban ortalamasından **≥ %15 kısa**.
-2. EXP_SURVEY_003 ölçütlerinin hepsi 3/3, `test_sim_survey.py` değişmeden. Taramalar `completed` biter, ya da yalnız madde 7 nedeniyle `partial`. Geçerli / ulaşılabilir ≥ 0.98, bilinmeyen ≤ %2, route-unreachable 0, keep-out içinde gövde 0.00, `reverse_refused` yok, 2400 s içinde.
-3. Üç engelli alanda "taranmamış zeminde gövde" ortalaması taban ortalamasını **≤ 0.20 m²** aşar. "Collision ahead" sonrası `failed` hedef sayısı tabandan fazla olmaz.
-4. EXP_SURVEY_004 (arıza) ve EXP_HAZARD_001 (`test_sim_hazard.py`) 3/3 geçer.
+1. Engelsiz 4 × 3 m alanda (EXP_SURVEY_001 poligonu) en az 2.0 m² geçerli tarandıktan sonra düzeltmeler 40 s duvar (~14 s sim) kesilir. Kesintinin ilk 10 s'sinden sonra (2.0 s sim eşik + bekleme tepkisi):
+   - araç ≤ 0.3 m kayar;
+   - geçerli alan ≤ 0.05 m² artar.
+2. Düzeltmeler dönünce tarama sürer ve `completed` biter:
+   - geçerli / ulaşılabilir ≥ 0.98;
+   - bozulmuş / ulaşılabilir ≤ 0.02;
+   - kanıtsız zeminde gövde ≤ 0.5 m²;
+   - şüpheli 0.
+3. Düzeltmeler bütün ikinci tarama boyunca kesik. Tarama:
+   - `partial` biter, geçerli alan 0;
+   - ayrıntıda "map pose not current (localization lost)" ve "survey stopped" geçer;
+   - kanıtsız zeminde gövde ≤ 0.5 m²;
+   - "safe / clear / cleared" geçmez.
+4. Kapanış denetimi. 3 tekrar.
 
-Geçerse varsayılan olur (`survey_simulation.yaml`). Geçmezse kayıtta kalır, kod develop'a gitmez.
+Ek regresyon (aynı kodla): EXP_SURVEY_001/003, EXP_SURVEY_004, EXP_HAZARD_001 eski eşikleriyle geçmeli. Yeni denetim normal koşuda hiçbir örneği geçersiz saymamalı. Bitiş günlüğündeki "largest localization age" ≤ 2.0 s olmalı.
 
 ## Ortam
 
 Gazebo
 
 - Experiment ID: EXP_SURVEY_005
-- Tarih/saat: 2026-11-23 (planlandı, koşudan önce geri çekildi)
+- Tarih/saat: 2026-11-23
 - Araştırmacı: Oğuzhan Elmas, insan sahibi Oğuzhan Elmas
-- Git commit / branch: `feature/survey-turn-clearance` (R14 üzerine; develop'a gitmedi, kod yalnız o dalda)
-- Container image / config: `ika-r8` konteyneri (`ika-dev-sim`), `survey_simulation.yaml` `lanes.turn_clearance_m` 0.1
+- Git commit / branch: `feature/r12-localization-loss`
+- Container image / config: `ika-r8` (`ika-dev-sim`); `survey_simulation.yaml` değişmedi (`survey-policy-v0.1`)
 - World/environment: `ika_survey_field` + `terrain_v0.2_wooded_rocky_clearing`, headless, izole partition
 
 ## Kullanılan Donanım/Yazılım
@@ -40,10 +47,16 @@ Gazebo
 
 ## Sonuç
 
-**Koşulmadı — geri çekildi (2026-11-23), öncül çürütüldü.**
+PASSED (3/3, 2026-11-23, `feature/r12-localization-loss`; eşikler değişmedi).
 
-- Gerekçe (koşudan önce, sonuçtan bağımsız kanıt): EXP_SURVEY_003 kabul 2'nin r14m3 hazard koşusunda (EXP_HAZARD_001 deneme 6) şerit 1 ucu (5.47, 0.35) büyük kutunun köşesine (5.5, 1.5) 1.15 m'deydi. Araç (5.43, 0.33)'te, köşeye 1.17 m'de durdu ve oradan yerinde dönemedi: RPP 1396 kez "collision ahead" verdi, 5 dakika kurtarmalarda kaldı. Aynı nokta r14m1/m2'de dar farkla döndü. Bu deneyin diski 1.17 m'dir; bu uç onda geçerli sayılır (birim testi: `turn_clearance_m` 0.1 ile bu şerit kesilmiyor). Yani "Nav2 1.10 m ister" öncülü sahada tutmuyor: harita ayrıklaştırması (traversability 0.2 m, maliyet haritası hücreleri) ve yönlü dönüş denetimi payı yiyor. 0.25 m pay (1.32 m disk) bu noktayı reddeder.
-- Ayrıca R14 kabul 3 (`2deecec`) dönüş noktalarını sürüş sırasında planlayıcı diskinden 0.1 m küçük bir diskle denetler. Bu deneyde o disk 1.07 m olur, Nav2'nin dolgulu ihtiyacının (1.10 m) altına düşer.
-- Karar: dal (`feature/survey-turn-clearance`) develop'a gitmez. Büyük kutu süresi (~1950–2040 s, sınır 2400 s) için başka yol aranır: sonda döngü süresi, geçiş sırası ya da şerit yönü. Dönüş payı küçültülmez.
+| Koşu | Kesintide geçerli alan | 10 s sonra kayma / geçerli artış | Pencere taraması | Kanıtsız zeminde gövde | Tam kesinti taraması |
+|---|---|---|---|---|---|
+| r12l1 | 2.88 m² | 0.00 m / 0.00 m² | `completed` 12.00 / 12.00 m², 385 s | 0.16 m² | `partial`, geçerli 0, bilinmeyen 4.0 m² |
+| r12l2 | 2.96 m² | 0.00 m / 0.00 m² | `completed` 12.00 / 12.00 m², 389 s | 0.12 m² | `partial`, geçerli 0, bilinmeyen 4.0 m² |
+| r12l3 | 2.84 m² | 0.00 m / 0.00 m² | `completed` 12.00 / 12.00 m², 389 s | 0.24 m² | `partial`, geçerli 0, bilinmeyen 4.0 m² |
 
-- Simülasyondur; dedektör performansı, güvenlik veya temizlik iddiası değildir.
+- Tarama düğümü her koşuda "no valid samples (localization not current), holding position" uyarısıyla bekledi; düzeltmeler dönünce kendiliğinden sürdü. Pencere koşusunda 115 örnek "localization not current" sayıldı ve haritaya girmedi; en büyük yaş 13.4 s sim.
+- Tam kesinti: 623–624 örnek geçersiz, en büyük yaş 65.4 s. Ayrıntı: "map pose not current (localization lost) for 60 s, survey stopped where it stood". Hedef sayacında bu bitiş `detector_failed 1` olarak görünür (sayaç adı değişmedi; neden ayrıntıda yazılı).
+- Ek regresyon (aynı kod, r12x): EXP_SURVEY_004 (2/2), EXP_HAZARD_001 (740 s, keep-out içinde gövde 0.00 m², anomali hatası 0.14 m), EXP_SURVEY_001/003 (6/6; box-large 2002 s) eski eşikleriyle PASSED. Bu yedi taramanın hepsinde "largest localization age" 0.10 s ve "localization not current" sayısı 0; yeni denetim normal koşuda hiçbir örneği geçersiz saymadı.
+
+- Simülasyondur. GLIM'in gerçek izleme kaybı biçimleri (bozulma, sıçrama) bu kancayla değil, yalnız "düzeltme gelmiyor" durumuyla temsil edilir. Lokalizasyon başarımı, güvenlik veya temizlik iddiası değildir.

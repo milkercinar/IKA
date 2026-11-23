@@ -557,6 +557,7 @@ def test_hole_pass_completes_reachable_ground(polygon, boxes, start):
     ({"speed_mps": 1.0}, "fast"),
     ({"height_m": 0.6}, "height"),
     ({"height_m": None}, "height"),
+    ({"localization_ok": False}, "localization"),  # R12: GLIM silent, map -> odom only held
 ])
 def test_only_fully_valid_samples_count(override, reason):
     valid, why = coverage.sample_validity(good_sample(**override), POLICY)

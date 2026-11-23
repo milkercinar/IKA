@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-23 - R12 ikinci dilim: tarama sırasında lokalizasyon kaybı (EXP_SURVEY_005 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-LOCALIZATION-LOSS-047`
+- Yapılanlar: tarama örneği son kabul edilen GLIM düzeltmesinin yaşıyla denetlenir (`map_odom_max_age_s`, politika değişmedi); yeni geçersizlik nedeni "localization not current", bekleme ve bitiş gerekçesi nedeni adlandırır; `lio_map_bridge` test kancası `suspend_corrections`; yeni Gazebo testi EXP_SURVEY_005; ADR "R12 Lokalizasyon Kaybı: Kanıt Geçerliliği Son Kabul Edilen GLIM Düzeltmesine Bağlı".
+- Doğrulama: `rover_survey` 79 birim testi 3 tekrar; ön ölçüm (yaş medyan 0.10 s, en fazla 0.20 s); EXP_SURVEY_005 3/3; EXP_SURVEY_004 2/2, EXP_HAZARD_001, EXP_SURVEY_001/003 6/6 regresyon; doğrulayıcılar ve yerel CI.
+- Sonraki adım: R12 LiDAR kaybı senaryosu.
+
 ## 2026-11-23 - R12 ilk dilim: Gateway retained tazeliği, broker kesintisi, operatör durdurması
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")

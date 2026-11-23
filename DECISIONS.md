@@ -1,5 +1,25 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-23 — R12 Lokalizasyon Kaybı: Kanıt Geçerliliği Son Kabul Edilen GLIM Düzeltmesine Bağlı (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma ... test sonuçlarına göre projeyi revize edip en iyi duruma getir ... Benim onayımı almana gerek yok"; MVP R12 "localization loss"). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` (değerler, sürüm) değişmez; `map → odom` sahipliği ve yayın biçimi değişmez.
+
+Context:
+- `lio_map_bridge` son kabul edilen düzeltmeyi `map → odom` olarak 20 Hz'de güncel damgayla yayınlar. GLIM sussa da TF taze görünür ve EKF `odom → base_link` sürekliliği korunur (R6 tasarımı).
+- `rover_survey` örneğin harita konumunu "map → odom `map_odom_max_age_s`'tan eskiyse geçersiz" diye denetliyordu. Politika yorumu bu değerin "GLIM taramayı işledikten sonraki map → odom" yaşı olduğunu söylüyor. Yeniden damgalama yüzünden denetim hiç tetiklenemiyordu (kod incelemesi). Sonuç: GLIM kaybında araç kayan odometriyle "geçerli" kanıt toplamaya devam ederdi.
+- Kanonik belge konum belirsizliği olan alanı `degraded_scan` sayar.
+- Ön ölçüm: normal sürüşte örnek ile son düzeltme arası fark en çok 0.20 s sim.
+
+Decision:
+- `rover_survey` `/localization/pose`'u (yalnız kabul edilen düzeltmede, GLIM damgasıyla yayınlanır) dinler. Örnek damgası son düzeltmeden `map_odom_max_age_s`'tan daha yeniyse örnek geçersizdir: neden `localization not current`, ızgaraya yazılmaz. Mevcut bekleme kuralı (son `fail_streak` örnek geçersizse yerinde dur, `recover_streak` geçerli örnekle sür, `wait_s` sonunda gerekçeli `partial`) aynen uygulanır. Ayrıntı "map pose not current (localization lost)" der.
+- `lio_map_bridge`'e test kancası `suspend_corrections` eklenir (varsayılan false, çalışma zamanı parametresi; GLIM pozlarını bırakır). `map → odom` yayını ve reddetme mantığı değişmez.
+- Nav2 tutulan `map → odom` ile çalışmayı sürdürür. Aracı tarama düğümünün beklemesi durdurur (yalnız tarama sırasında). Tarama dışı Nav2 görevleri için lokalizasyon kaybı tepkisi ayrı iştir (açık).
+
+Consequences:
+- Testler: `rover_survey/test/test_coverage.py` (yeni geçersizlik nedeni); Gazebo `rover_bringup/test/test_sim_survey_localization.py` (EXP_SURVEY_005: pencere içinde bekleme + `completed`; sürekli kayıpta gerekçeli `partial`); regresyon EXP_SURVEY_001/003/004, EXP_HAZARD_001.
+- Gateway zaten `/localization/pose` 3 s eskiyse `telemetry/status`'a `LOCALIZATION_STALE` yazar; değişmedi.
+- Açık: tarama dışı navigasyonda lokalizasyon kaybı tepkisi; GLIM'in sıçrama/bozulma biçimleri (reddetme kapısı ayrı ölçülmeli); gerçek eşik fiziksel GLIM ölçümüyle belirlenecek (TBD).
+
 ## 2026-11-23 — R12 Gateway: Retained Görev Durumunun Tazeliği ve Broker Yeniden Bağlanması (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; MVP R12 kapsamı "MQTT reconnect"). MQTT 1.1.0, payload 1.0.0 değişmez (konular, retain bayrakları ve `stale_after_seconds` aynı; yalnız üreticinin gönderme sıklığı).
