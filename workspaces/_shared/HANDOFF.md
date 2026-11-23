@@ -1,5 +1,16 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-23 — R12 Gateway: retained görev durumu taze kalır, broker kesintisinden sonra kendiliğinden geri gelir -> Zeynep (Ground Station, Fake Rover)
+
+- Durum: OPEN (bilgi + Fake Rover eşitlik önerisi)
+- Koordinatör: Oğuzhan Elmas (`R12-GATEWAY-RECONNECT-046`, ADR "R12 Gateway: Retained Görev Durumunun Tazeliği ve Broker Yeniden Bağlanması", deney `EXP_GATEWAY_002`)
+- Zeynep — Gazebo Gateway'in yeni davranışı (MQTT 1.1.0 / payload 1.0.0 değişmedi):
+  - Son görevin `mission/status`, `mission/survey_status` ve `navigation/survey_route` mesajları her 10 s'de bir yeniden gönderilir; görev bitmiş olsa da bu sürer, yeni görev başlayana kadar. Backend'in "30 s'den eski retained mesajı reddet" kuralı artık sonradan bağlanan arayüzde sonucu ya da rotayı atmaz. Aynı `route_revision` tekrar gelebilir (yeni `message_id` ile); UI çizimi yinelemeyi yok saymalı.
+  - Tarama sırasında `perception/ground_anomalies` tam listesi değişmese de 10 s'de bir yeniden gelir (saniyede en çok bir, retained değil). Tarama ortasında açılan arayüz belirtileri ≤ 10 s içinde görür.
+  - Broker yeniden başlarsa (retained mesajlar kaybolur) Gateway en geç ~5 s içinde yeniden bağlanır ve görev durumunu, tarama durumunu, rotayı ve anomali listesini hemen yeniden gönderir. EXP_GATEWAY_002'de 20 s kesintiden sonra yeni bağlanan istemci hepsini 2.3 s'de aldı; görev operatör müdahalesi olmadan `completed` bitti, komut iki kez çalışmadı.
+- Zeynep — Fake Rover eşitliği (senin kararın): Fake Rover rotayı zaten 10 s'de bir yeniliyor. Bitmiş görevin `mission/status` ve `mission/survey_status`'unu yenilemiyor; anomali listesini yalnız değişince gönderiyor. UI'yı iki sağlayıcıda aynı görmek için Fake Rover'a aynı iki kural eklenebilir; yoksa UI, bitmiş görev kartını 30 s sonra "bayat" gösterebilir.
+- Kabul: Zeynep davranışı gördüğünü ve Fake Rover eşitliği kararını bildirir.
+
 ## 2026-11-23 — R15 renkli bulut kanonik simde; `--symlink-install` ile düğüm modülü bulunamıyor -> İlker (AI/Perception), Zeynep (bilgi)
 
 - Durum: OPEN

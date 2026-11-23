@@ -37,6 +37,11 @@ if(BUILD_TESTING)
   # Headless end-to-end survey over MQTT through rover_gateway (MVP R9, EXP_GATEWAY_001);
   # needs a broker at MQTT_HOST:MQTT_PORT (see the test docstring).
   add_launch_test(test/test_sim_gateway_survey.py TIMEOUT 3600)
+  # Broker outage during a survey (MVP R12, EXP_GATEWAY_002); needs a broker and the outage
+  # harness that stops/starts it on request (see the test docstring).
+  add_launch_test(test/test_sim_gateway_reconnect.py TIMEOUT 3600)
+  # Operator stop over MQTT during a survey (MVP R12, EXP_GATEWAY_003); needs a broker.
+  add_launch_test(test/test_sim_gateway_stop.py TIMEOUT 2400)
   # Core colorized 3D output in the canonical bringup (MVP R15, EXP_COLOR_001).
   add_launch_test(test/test_sim_colorized_points.py TIMEOUT 900)
 endif()

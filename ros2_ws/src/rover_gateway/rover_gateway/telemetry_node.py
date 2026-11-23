@@ -55,6 +55,12 @@ from rover_gateway import commands, telemetry
 from rover_gateway.commands import Command, Rejection
 from rover_gateway.contract import Contract, envelope
 
+# R12: retained mission-level topics the Gateway keeps fresh and restores after a reconnect
+# (telemetry_status is re-sent every status_period_s and right after a connect already).
+REFRESHED = ("mission_status", "mission_survey_status", "navigation_survey_route")
+RECONNECT_MAX_DELAY_S = 5
+MIN_ANOMALY_PERIOD_S = 0.95  # perception/ground_anomalies at most once a second (1 s flush timer, jitter)
+
 # compatibility/qos_profiles.yaml state_reliable
 STATE_RELIABLE = QoSProfile(
     depth=10, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE,
@@ -116,10 +122,23 @@ class TelemetryGateway(Node):
                                  STATE_RELIABLE)
         self.pending_anomalies: dict | None = None
         self.last_anomalies: str | None = None  # payload last sent (mission id included)
+        self.last_anomaly_time = 0.0  # monotonic time of the last send (at most one a second)
         self.create_timer(1.0, self.flush_ground_anomalies, clock=Clock())
         self.mission: dict | None = None  # id, state, progress, detail, error_code, goal, initial_m
         self.create_timer(0.1, self.process_commands, clock=Clock())
         self.create_timer(2.0, self.republish_mission, clock=Clock())
+        # R12: the latest mission's retained state stays fresh (consumers reject retained state
+        # older than its stale_after_seconds) and comes back right after a broker reconnect
+        # (a restarted broker without persistence has lost every retained message).
+        self.refresh_period = float(self.declare_parameter("retained_refresh_s", 10.0).value)
+        shortest = min(contract[key].stale_after_seconds for key in REFRESHED)
+        if not 0.0 < self.refresh_period < shortest:
+            raise ValueError(f"retained_refresh_s must be in (0, {shortest}) s, the shortest stale_after_seconds "
+                             f"of {sorted(REFRESHED)}; got {self.refresh_period}")
+        self.retained: dict[str, tuple[dict, float]] = {}  # key -> (data, monotonic time last sent)
+        self.resync = threading.Event()  # set by the paho thread on (re)connect
+        self.last_anomaly_data: dict | None = None
+        self.create_timer(1.0, self.refresh_retained, clock=Clock())
 
     def keep(self, name: str):
         def callback(msg):
@@ -138,6 +157,8 @@ class TelemetryGateway(Node):
         if errors:  # the producer validates before publishing
             self.get_logger().error(f"NOT publishing invalid {key}: {errors}", throttle_duration_sec=5.0)
             return False
+        if key in REFRESHED and self.mission is not None and data.get("mission_id") == self.mission["id"]:
+            self.retained[key] = (data, time.monotonic())  # a rejected command's status is not kept
         if not self.connected:
             return False
         self.client.publish(topic.path, json.dumps(message), qos=topic.qos, retain=topic.retain)
@@ -221,6 +242,35 @@ class TelemetryGateway(Node):
         if self.mission_active():  # retained, stale after 30 s
             self.publish_mission()
 
+    def refresh_retained(self):
+        """Re-send the latest mission's retained state before consumers would call it stale,
+        and all of it at once after a (re)connect. During a survey the current anomaly list
+        (not retained by contract) also goes out again every refresh period and right after a
+        (re)connect, so a Ground Station that connects mid-survey sees it without waiting for
+        the list to change.
+
+        Only state of the current Gateway mission is refreshed: a newer mission's state
+        replaces the older one, and after a rejected command's status the retained topic
+        returns to the current mission's state within one refresh period."""
+        resync = self.resync.is_set() and self.connected
+        if resync:
+            self.resync.clear()
+        mission_id = self.mission["id"] if self.mission is not None else None
+        now = time.monotonic()
+        for key, (data, sent) in list(self.retained.items()):
+            if data.get("mission_id") == mission_id and (resync or now - sent >= self.refresh_period):
+                self.send(key, data)
+        if not self.mission_active() or self.last_anomaly_data is None:
+            return
+        with self.lock:
+            if self.last_anomaly_data.get("mission_id") != mission_id:
+                return
+            if not (resync or now - self.last_anomaly_time >= self.refresh_period):
+                return
+            self.last_anomalies = None
+            self.pending_anomalies = self.pending_anomalies or self.last_anomaly_data
+        self.flush_ground_anomalies()  # now, not on the next flush tick (rate limit still holds)
+
     def process_commands(self):
         while True:
             try:
@@ -295,7 +345,11 @@ class TelemetryGateway(Node):
 
     def on_survey_status(self, msg: SurveyStatus):
         m = self.mission
-        if m is None or m.get("kind") != "survey" or msg.mission_id != m["id"] or not self.mission_active():
+        if m is None or m.get("kind") != "survey" or msg.mission_id != m["id"]:
+            return
+        if not self.mission_active():
+            if m["state"] == "cancelled":
+                m["survey"] = msg  # the survey node's final numbers after an operator stop
             return
         m["survey"], m["progress"] = msg, round(float(msg.progress_percent), 1)
         now = time.monotonic()
@@ -322,7 +376,10 @@ class TelemetryGateway(Node):
                 self.pending_anomalies = data  # the newest list wins; flushed once a second
 
     def flush_ground_anomalies(self):
+        now = time.monotonic()
         with self.lock:
+            if now - self.last_anomaly_time < MIN_ANOMALY_PERIOD_S:
+                return  # the pending list waits for the next tick
             data, self.pending_anomalies = self.pending_anomalies, None
         if data is None:
             return
@@ -330,13 +387,17 @@ class TelemetryGateway(Node):
         if key == self.last_anomalies:
             return
         if self.send("perception_ground_anomalies", data):
-            self.last_anomalies = key
+            self.last_anomalies, self.last_anomaly_data, self.last_anomaly_time = key, data, now
         else:
             with self.lock:  # not connected yet: keep it unless a newer list arrived
                 self.pending_anomalies = self.pending_anomalies or data
 
     def on_survey_result(self, mission: dict, future):
-        if mission is not self.mission or not self.mission_active():
+        if mission is not self.mission:
+            return
+        if not self.mission_active():
+            if mission["state"] == "cancelled":
+                self.cancel_survey_status(mission)  # final areas from the survey node replace the provisional
             return
         wrapped = future.result()
         status, result = wrapped.status, wrapped.result
@@ -360,11 +421,20 @@ class TelemetryGateway(Node):
         progress = 100.0 if state == "completed" and result.completed else mission["progress"]
         self.set_mission(state, detail, None if state != "failed" else commands.ERR_SURVEY_FAILED, progress)
 
+    def cancel_survey_status(self, mission: dict):
+        """A stopped or replaced survey: its retained survey status must not stay `running`
+        (R12; the refresh would otherwise keep a running status fresh)."""
+        if mission.get("kind") == "survey" and mission.get("survey") is not None:
+            final = commands.survey_status_data(mission["survey"], "cancelled", mission["policy"])
+            final["phase"] = "cancelled"
+            self.send("mission_survey_status", final)
+
     def replace_active_mission(self):
         """A new mission replaces the active one; its goal is cancelled (navigate or survey)."""
         if not self.mission_active():
             return
         old = self.mission
+        self.cancel_survey_status(old)
         self.set_mission("cancelled", "Replaced by a new mission", commands.ERR_PREEMPTED)
         if old.get("goal") is not None:
             old["goal"].cancel_goal_async()
@@ -378,6 +448,7 @@ class TelemetryGateway(Node):
         if self.cancel_surveys.service_is_ready():
             self.cancel_surveys.call_async(CancelGoal.Request())  # every SurveyArea goal
         if self.mission_active():
+            self.cancel_survey_status(self.mission)
             self.set_mission("cancelled", f"Stopped: {command.data['reason']}")
         else:
             self.get_logger().info("stop received with no active Gateway mission; Nav2 goals cancelled")
@@ -448,6 +519,7 @@ class TelemetryGateway(Node):
             return
         self.connected = True
         self.last_status = None  # republish retained state right away
+        self.resync.set()  # and the mission's (refresh_retained, ROS thread)
         for path in self.intake.paths():
             client.subscribe(path, qos=1)
         self.get_logger().info(
@@ -487,6 +559,9 @@ def main():
     node.get_logger().info(
         f"MQTT contract {contract.contract_version}, broker {host}:{port}, rover '{rover_id}', mode {runtime_mode}"
     )
+    # R12: paho doubles the reconnect wait up to 120 s by default, so after a long broker outage
+    # the Gateway could stay away for up to two minutes once the broker is back; cap it.
+    client.reconnect_delay_set(min_delay=1, max_delay=RECONNECT_MAX_DELAY_S)
     client.connect_async(host, port, keepalive=30)
     client.loop_start()
     try:

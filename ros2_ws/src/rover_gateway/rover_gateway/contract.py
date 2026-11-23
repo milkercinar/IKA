@@ -27,6 +27,7 @@ class Topic:
     qos: int
     retain: bool
     validator: object
+    stale_after_seconds: float | None = None  # consumers reject retained state older than this
 
 
 def _validator(schema: dict):
@@ -53,6 +54,7 @@ class Contract:
                 qos=int(spec["qos"]),
                 retain=bool(spec["retain"]),
                 validator=_validator(schema),
+                stale_after_seconds=(float(spec["stale_after_seconds"]) if "stale_after_seconds" in spec else None),
             )
 
     def __getitem__(self, key: str) -> Topic:

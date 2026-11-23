@@ -1,5 +1,27 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-23 — R12 Gateway: Retained Görev Durumunun Tazeliği ve Broker Yeniden Bağlanması (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; MVP R12 kapsamı "MQTT reconnect"). MQTT 1.1.0, payload 1.0.0 değişmez (konular, retain bayrakları ve `stale_after_seconds` aynı; yalnız üreticinin gönderme sıklığı).
+
+Context:
+- Sözleşme tüketici kuralı `reject_stale_retained_state`: Ground Station backend'i (`gs_backend/state.py`) `stale_after_seconds`'tan eski retained mesajı reddeder (görev konuları 30 s). ROS Gateway `navigation/survey_route`'u yalnız rota değişince, bitmiş görevin `mission/status` ve `mission/survey_status`'unu hiç yeniden göndermiyordu. Sonradan bağlanan arayüz rotayı ve sonucu "bayat" diye atabiliyordu. Fake Rover rotayı zaten 10 s'de bir gönderiyor (`ROUTE_PERIOD_S`).
+- Kalıcılıksız bir broker yeniden başlayınca retained mesajlar kaybolur. Gateway bağlantı dönünce yalnız `telemetry/status`'u hemen, etkin görevin durumunu 2 s'de bir yeniden gönderiyordu; tarama durumu, rota ve anomali listesi ancak değişince geliyordu.
+- paho yeniden bağlanma beklemesini 120 s'ye kadar ikiye katlar: uzun bir kesintiden sonra Gateway, broker geri geldikten sonra dakikalarca uzak kalabilir.
+- `perception/ground_anomalies` sözleşmede retained değildir; tarama ortasında bağlanan bir arayüz liste değişene kadar belirtileri görmüyordu.
+
+Decision:
+- Gateway **son görevin** retained durumunu (`mission/status`, `mission/survey_status`, `navigation/survey_route`) `retained_refresh_s` (varsayılan 10 s) içinde yeniden gönderir. Görev bitmiş olsa da bu sürer, yeni bir görev başlayana kadar. Parametre, bu konuların en kısa `stale_after_seconds` değerinden küçük olmalıdır; değilse düğüm başlamaz. Reddedilen bir komutun durumu bir kez gider; retained konu en geç bir yenileme süresinde güncel göreve döner.
+- MQTT bağlantısı (yeniden) kurulunca bu üç konu ve etkin taramanın güncel anomali listesi hemen yeniden gönderilir.
+- Etkin tarama sırasında anomali listesi değişmese de her yenileme süresinde yeniden gönderilir. Saniyede en çok bir mesaj kuralı açık bir zaman denetimiyle korunur. Liste yalnız etkin tarama sırasında gönderilir ve retained değildir.
+- paho yeniden bağlanma beklemesi en çok 5 s (`reconnect_delay_set(1, 5)`).
+
+Consequences:
+- Testler: `rover_gateway/test/test_commands.py` (tazelik, reddedilen komut, yeni görev, yeniden bağlanma, anomali yinelemesi, parametre sınırı; 39 test 3 tekrar). Gazebo: `rover_bringup/test/test_sim_gateway_reconnect.py` (EXP_GATEWAY_002, tarama ortasında 20 s broker kesintisi, host'ta kesinti düzeneği gerekir).
+- Trafik: görev başına 10 s'de bir 2–3 retained mesaj, tarama sırasında 10 s'de bir anomali listesi. Ham veri yok.
+- Fake Rover eşitliği: Fake Rover rotayı 10 s'de bir yeniliyor. Bitmiş görevin tazelenmesi ve anomali listesinin yinelenmesi yok; Zeynep'e bilgi verildi (`_shared/HANDOFF.md`).
+- Açık: gerçek broker kalıcılığı, kimlik doğrulama/TLS (dağıtım ayarı, TBD); gerçek ağ kopmaları (Wi-Fi/LTE) ölçülmedi.
+
 ## 2026-11-23 — R15 Renkli Bulut Kanonik Simülasyon Açılışında (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; MVP R15; İlker'in 2026-11-25 handoff'undaki (b) sorusunun yalnız renklendirici kısmı). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; `rover_perception` kodu ve ayarı değişmedi.

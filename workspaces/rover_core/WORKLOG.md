@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-23 - R12 ilk dilim: Gateway retained tazeliği, broker kesintisi, operatör durdurması
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-GATEWAY-RECONNECT-046`
+- Yapılanlar: Gateway retained yenileme + yeniden bağlanma geri yüklemesi + anomali yinelemesi + paho bekleme sınırı (ADR "R12 Gateway: Retained Görev Durumunun Tazeliği ve Broker Yeniden Bağlanması"); durdurulan/değiştirilen taramanın durumu `cancelled`; yeni Gazebo testleri EXP_GATEWAY_002 (host'ta kesinti düzeneği) ve EXP_GATEWAY_003; Zeynep'e davranış ve Fake Rover eşitlik notu.
+- Doğrulama: `rover_gateway` 40 birim testi 3 tekrar; EXP_GATEWAY_002 3/3 (+ R12 öncesi karşılaştırma FAILED); EXP_GATEWAY_003 3/3; son kodla regresyon (kayıtta).
+- Sonraki adım: R12 lokalizasyon/sensör kaybı senaryoları.
+
 ## 2026-11-23 - R15: renkli bulut kanonik simülasyon açılışında (EXP_COLOR_001 3/3)
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")

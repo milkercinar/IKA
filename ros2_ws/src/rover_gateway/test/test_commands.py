@@ -26,7 +26,7 @@ from rclpy.parameter import Parameter
 
 from rover_gateway import commands
 from rover_gateway.contract import envelope
-from rover_gateway.telemetry_node import TelemetryGateway
+from rover_gateway.telemetry_node import REFRESHED, TelemetryGateway
 
 from test_telemetry import ROVER_ID, SourceTreeContract  # noqa: E402  (same test directory)
 
@@ -143,6 +143,9 @@ class RecordingClient:
 
     def publish(self, topic, payload, qos=0, retain=False):
         self.published.append((topic, json.loads(payload), retain))
+
+    def subscribe(self, *_args, **_kwargs):
+        pass
 
 
 class FakeNav2:
@@ -441,6 +444,10 @@ def test_stop_cancels_a_running_survey(bridge, contract):
     send(gateway, contract, "command_stop", {"mission_id": "sv-hold", "reason": "operator_request"})
     assert wait_for(lambda: missions(gateway, contract, "sv-hold")[-1]["state"] == "cancelled")
     assert wait_for(lambda: fake.survey.cancels >= 1), "SurveyArea goal was not cancelled"
+    # R12: the retained survey status ends cancelled too, never left `running`.
+    assert wait_for(lambda: surveys(gateway, contract, "sv-hold")[-1]["phase"] == "cancelled")
+    final = surveys(gateway, contract, "sv-hold")[-1]
+    assert final["state"] == "cancelled" and final["progress_percent"] < 100.0
 
 
 def test_rejected_survey_polygon_fails(bridge, contract):
@@ -479,3 +486,114 @@ def test_without_nav2_navigate_fails_as_unavailable(contract):
         gateway.destroy_node()
     finally:
         rclpy.shutdown()
+
+
+# ---------- R12: retained state stays fresh and comes back after a reconnect ----------
+
+def sent_since(gateway, contract, mark, key):
+    path = contract[key].path
+    return [(m, r) for t, m, r in gateway.client.published[mark:] if t == path]
+
+
+def test_contract_carries_the_stale_limits(contract):
+    assert [contract[key].stale_after_seconds for key in REFRESHED] == [30.0, 30.0, 30.0]
+    assert contract["perception_ground_anomalies"].stale_after_seconds is None
+
+
+def test_latest_mission_state_is_refreshed_before_consumers_call_it_stale(bridge, contract):
+    gateway, _ = bridge
+    gateway.refresh_period = 1.0  # 10 s in service; stale_after_seconds is 30 s
+    send(gateway, contract, "command_survey_area", survey_data("sv-fresh"))
+    assert wait_for(lambda: any(m["state"] == "completed" for m in missions(gateway, contract, "sv-fresh")), 15)
+    time.sleep(0.5)
+    mark = len(gateway.client.published)
+    time.sleep(2.5)
+    for key in REFRESHED:  # a finished mission's result stays readable for a late Ground Station
+        sent = sent_since(gateway, contract, mark, key)
+        assert sent, f"{key} not refreshed"
+        assert all(r is True and contract.errors(contract[key], m) == [] for m, r in sent)
+        assert {m["data"]["mission_id"] for m, _ in sent} == {"sv-fresh"}
+    assert sent_since(gateway, contract, mark, "mission_status")[-1][0]["data"]["state"] == "completed"
+    assert sent_since(gateway, contract, mark, "mission_survey_status")[-1][0]["data"]["phase"] == "partial"
+    assert sent_since(gateway, contract, mark, "perception_ground_anomalies") == []  # never retained or refreshed
+
+    # A rejected command's status goes out once; the retained topic returns to the current mission.
+    gateway.fail("other-mission", commands.ERR_INVALID_COMMAND, "test rejection")
+    mark = len(gateway.client.published)
+    time.sleep(2.5)
+    assert {m["data"]["mission_id"] for m, _ in sent_since(gateway, contract, mark, "mission_status")} == {"sv-fresh"}
+
+    # A newer mission replaces the older one: the old survey state is no longer refreshed.
+    send(gateway, contract, "command_navigate", navigate_data("nav-after", x=1.0, y=2.0))
+    assert wait_for(lambda: any(m["state"] == "completed" for m in missions(gateway, contract, "nav-after")), 15)
+    mark = len(gateway.client.published)
+    time.sleep(2.5)
+    assert {m["data"]["mission_id"] for m, _ in sent_since(gateway, contract, mark, "mission_status")} == {"nav-after"}
+    assert sent_since(gateway, contract, mark, "mission_survey_status") == []
+    assert sent_since(gateway, contract, mark, "navigation_survey_route") == []
+
+
+def test_reconnect_restores_retained_state_and_the_current_anomaly_list(bridge, contract):
+    gateway, fake = bridge
+    send(gateway, contract, "command_survey_area", survey_data("sv-reconnect", first_x=99.0))  # runs until stopped
+    assert wait_for(lambda: sent_since(gateway, contract, 0, "perception_ground_anomalies"), 15)
+    assert wait_for(lambda: sent_since(gateway, contract, 0, "navigation_survey_route"), 5)
+    gateway.on_disconnect(None, None, 1)  # broker lost
+    time.sleep(1.5)
+    mark = len(gateway.client.published)
+    time.sleep(1.5)
+    assert gateway.client.published[mark:] == []  # nothing goes out while disconnected
+    # The broker came back without its retained messages: a Ground Station connecting now
+    # must see the mission, survey status and route again, and the current anomaly list.
+    gateway.on_connect(gateway.client, None, {}, 0)
+    keys = (*REFRESHED, "perception_ground_anomalies")
+    assert wait_for(lambda: all(sent_since(gateway, contract, mark, key) for key in keys), 3.0), [
+        key for key in keys if not sent_since(gateway, contract, mark, key)]
+    for key in keys:
+        for message, retained in sent_since(gateway, contract, mark, key):
+            assert retained is contract[key].retain and contract.errors(contract[key], message) == []
+            assert message["data"]["mission_id"] == "sv-reconnect"
+    assert sent_since(gateway, contract, mark, "mission_status")[0][0]["data"]["state"] == "running"
+    anomalies = sent_since(gateway, contract, mark, "perception_ground_anomalies")
+    assert len(anomalies) == 1 and [a["anomaly_id"] for a in anomalies[0][0]["data"]["anomalies"]] == ["anomaly-001"]
+    send(gateway, contract, "command_stop", {"mission_id": "sv-reconnect", "reason": "operator_request"})
+    assert wait_for(lambda: missions(gateway, contract, "sv-reconnect")[-1]["state"] == "cancelled")
+    assert wait_for(lambda: fake.survey.cancels >= 1)
+
+
+def test_refresh_period_must_be_shorter_than_the_stale_limit(contract):
+    rclpy.init()
+    try:
+        with pytest.raises(ValueError, match="retained_refresh_s"):
+            TelemetryGateway(contract, ROVER_ID, "gazebo", RecordingClient(),
+                             parameter_overrides=[Parameter("retained_refresh_s", value=30.0)])
+    finally:
+        rclpy.shutdown()
+
+
+def test_anomaly_list_is_resent_during_a_survey_for_late_ground_stations(bridge, contract):
+    gateway, fake = bridge
+    gateway.refresh_period = 1.0
+    send(gateway, contract, "command_survey_area", survey_data("sv-repeat", first_x=99.0))  # runs until stopped
+    assert wait_for(lambda: sent_since(gateway, contract, 0, "perception_ground_anomalies"), 15)
+    time.sleep(3.5)
+    sent = sent_since(gateway, contract, 0, "perception_ground_anomalies")
+    assert len(sent) >= 3, len(sent)  # unchanged list, sent again every refresh period
+    assert all(r is False and m["data"] == sent[0][0]["data"] for m, r in sent)
+    send(gateway, contract, "command_stop", {"mission_id": "sv-repeat", "reason": "operator_request"})
+    assert wait_for(lambda: missions(gateway, contract, "sv-repeat")[-1]["state"] == "cancelled")
+    mark = len(gateway.client.published)
+    time.sleep(2.5)
+    assert sent_since(gateway, contract, mark, "perception_ground_anomalies") == []  # only during the survey
+    assert wait_for(lambda: fake.survey.cancels >= 1)
+
+
+def test_a_survey_replaced_by_a_new_mission_ends_its_survey_status_cancelled(bridge, contract):
+    gateway, fake = bridge
+    send(gateway, contract, "command_survey_area", survey_data("sv-old", first_x=99.0))  # runs until stopped
+    assert wait_for(lambda: surveys(gateway, contract, "sv-old"), 15)
+    send(gateway, contract, "command_navigate", navigate_data("nav-new", x=1.0, y=2.0))
+    assert wait_for(lambda: missions(gateway, contract, "sv-old")[-1]["state"] == "cancelled")
+    assert surveys(gateway, contract, "sv-old")[-1]["phase"] == "cancelled"
+    assert missions(gateway, contract, "sv-old")[-1]["error_code"] == commands.ERR_PREEMPTED
+    assert wait_for(lambda: fake.survey.cancels >= 1)

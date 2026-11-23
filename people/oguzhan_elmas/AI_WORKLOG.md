@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-23 — R12-GATEWAY-RECONNECT-046 — R12 ilk dilim: Gateway retained tazeliği, broker kesintisi ve operatör durdurması
+
+- Kayıt durumu: PARTIAL (R12 madde 1 kısmi: MQTT kesintisi ve durdurma kabul; lokalizasyon/sensör kaybı ve düşük batarya açık; R12 durumu `TODO`, R hattında tek `IN_PROGRESS` R13)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış"
+- İstek ve kapsam: MVP R12 hata senaryoları "MQTT reconnect" ve "cancellation": Ground Station'ın operatör müdahalesi olmadan doğru ve taze durumu görmesi.
+- Başlangıç durumu: `origin/develop` `3dfa9f4`. Kod incelemesi: backend 30 s'den eski retained mesajı reddediyor, Gateway rota ve bitmiş görev durumunu yenilemiyordu; yeniden bağlanmada geri yükleme yoktu; paho beklemesi 120 s'ye kadar çıkıyordu.
+- Ayrıntılı yapılanlar: `contract.py` `stale_after_seconds`'ı okur; Gateway son görevin üç retained konusunu `retained_refresh_s` (10 s, en kısa tazelik sınırından küçük olmak zorunda) ile yeniler, (yeniden) bağlanınca hemen gönderir, tarama sırasında anomali listesini 10 s'de bir yineler (≥ 0.95 s aralık açık denetimle), paho beklemesi ≤ 5 s. Durdur testini yazarken bulunan hata: durdurulan taramanın `mission/survey_status`'u `running` kalıyordu (görev etkin değil diye sonuç yok sayılıyordu); artık durdurma/görev değişiminde `cancelled` gider, tarama düğümünün son alanlarıyla güncellenir. Birim testlerinde bir kez görülen zamanlama düzensizliği (anomali yeniden gönderimi zamanlayıcı sırasına bağlıydı) giderildi: yeniden bağlanmada liste hemen gönderiliyor.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_gateway/{rover_gateway/telemetry_node.py,rover_gateway/contract.py,test/test_commands.py}`; `ros2_ws/src/rover_bringup/{test/test_sim_gateway_reconnect.py,test/test_sim_gateway_stop.py,CMakeLists.txt}`; `DECISIONS.md` (ADR "R12 Gateway: Retained Görev Durumunun Tazeliği ve Broker Yeniden Bağlanması"); `people/oguzhan_elmas/MVP_PLAN.md` (R12); `workspaces/rover_core/experiments/{EXP_GATEWAY_002.md,EXP_GATEWAY_003.md}`; `workspaces/_shared/HANDOFF.md` (Zeynep); `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; bu günlük.
+- Kararlar ve contract etkisi: MQTT 1.1.0 / payload 1.0.0 değişmedi (konu, retain, `stale_after_seconds` aynı; yalnız gönderme sıklığı). Fake Rover (Zeynep) değişmedi; eşitlik önerisi handoff'ta.
+- Doğrulama: `rover_gateway` 40 birim testi 3 tekrar. EXP_GATEWAY_002 (tarama ortasında 20 s broker kesintisi, kalıcılıksız yeniden başlatma) 3/3: geri gelişten 1.9–2.4 s sonra durum/tarama/rota/anomali; bitişten 40 s sonra retained yaşları ≤ 11 s; R12 öncesi Gateway karşılaştırması FAILED (11–13 s gecikme, rota hiç gelmedi). EXP_GATEWAY_003 (MQTT Durdur) 3/3: `cancelled` ≤ 0.1 s, durma 2.6–2.9 s, 30 s kayma 0.000 m, alan dürüst (3.16–3.28 / 12 m², kalan `unknown`), arşiv `cancelled`. Son kodla EXP_GATEWAY_002 r12o4 ve EXP_GATEWAY_001 r12g1 geçti. Doğrulayıcılar ve yerel CI teslim öncesi.
+- Çalıştırılmayanlar: Fiziksel test; gerçek ağ (Wi-Fi/LTE) kopmaları; kimlikli/TLS ve kalıcılıklı broker; Zeynep'in UI'ı ile canlı gözlem; Fake Rover eşitliği.
+- Git teslimi: `feature/r12-gateway-reconnect` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep: yeni yenileme/yeniden gönderme davranışı ve Fake Rover eşitlik önerisi (`_shared/HANDOFF.md`).
+- Açık riskler ve TBD: Yazılım durdurması fiziksel E-stop değildir; düşük batarya politikası sahip kararı; lokalizasyon ve sensör kaybı senaryoları açık.
+- Sonraki adım: R12 lokalizasyon/sensör kaybı senaryoları (simülasyon).
+
 ## 2026-11-23 — R15-COLOR-BRINGUP-045 — R15: ön kamera renkli bulut kanonik simülasyon açılışında
 
 - Kayıt durumu: PARTIAL (R15 madde 1–2 simülasyonda kabul; madde 3 Zeynep geri bildirimi, tespit düğümü açılışı Oğuzhan kararı; R hattında tek `IN_PROGRESS` R13 olduğu için durum `TODO`)
