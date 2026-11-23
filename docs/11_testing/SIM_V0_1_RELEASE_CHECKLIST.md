@@ -21,7 +21,7 @@ Kapsam: `SIMULATION_ONLY`. `sim-v0.1` simülasyonda gösterilebilir ilk sürümd
 
 ## 4. Gazebo senaryo kabulü
 
-Komut (sim konteynerinde, depo kökünden): `bash scripts/run_sim_acceptance.sh all`. Testler sırayla koşar, aynı anda tek Gazebo çalışır. Sonuç `~/.ros/ika_acceptance/<zaman>/summary.md` dosyasına yazılır (`IKA_ACCEPTANCE_DIR` ile değiştirilebilir). Toplam süre headless RTF ~0.33'te yaklaşık 4–5 saattir; en uzun parça `test_sim_survey` (~75 dk).
+Komut (sim konteynerinde, depo kökünden): `IKA_CANDIDATE_COMMIT=<aday sha> bash scripts/run_sim_acceptance.sh all`. Depo konteynere kopyalandıysa (`.git` yok ya da eski) aday commit bu değişkenle verilir; yoksa betik çalışma ağacının `git` HEAD'ini yazar. Testler sırayla koşar, aynı anda tek Gazebo çalışır. Sonuç `~/.ros/ika_acceptance/<zaman>/summary.md` dosyasına yazılır (`IKA_ACCEPTANCE_DIR` ile değiştirilebilir). Toplam süre headless RTF ~0.33'te yaklaşık 4–5 saattir; en uzun parça `test_sim_survey` (~75 dk).
 
 Gateway testleri için broker (yalnız sim konteynerinin ağ alanında, kimlik doğrulamasız; host'ta):
 `docker run --rm -d --name ika-mqtt-test --network container:<sim konteyneri> eclipse-mosquitto:2.0.18 mosquitto -c /mosquitto-no-auth.conf`. Broker yoksa bu testler `NOT_RUN` raporlanır ve liste tamamlanmış sayılmaz.

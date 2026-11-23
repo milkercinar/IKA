@@ -4,7 +4,7 @@
 #
 # Run INSIDE the sim container (Jammy/Humble/Fortress) after
 #   cd ros2_ws && colcon build --symlink-install
-# Usage: bash scripts/run_sim_acceptance.sh [suite|test ...]
+# Usage: [IKA_CANDIDATE_COMMIT=<sha>] bash scripts/run_sim_acceptance.sh [suite|test ...]
 #   suites: smoke survey gateway all (default: all)
 #   tests:  any rover_bringup/test/test_sim_*.py name, e.g. test_sim_hazard
 #
@@ -51,8 +51,12 @@ if [[ ! -f "$WS/install/setup.bash" ]]; then
   echo "no $WS/install/setup.bash: build the workspace in the sim container first" >&2
   exit 2
 fi
+# colcon/ROS setup scripts read unset variables (COLCON_TRACE, AMENT_TRACE_*):
+# source them without nounset.
+set +u
 # shellcheck disable=SC1091
 source "$WS/install/setup.bash"
+set -u
 command -v launch_test >/dev/null || { echo "launch_test not found (sim container?)" >&2; exit 2; }
 
 gazebo_running() { pgrep -f "ign gazebo|gz sim" >/dev/null; }
@@ -67,8 +71,14 @@ PY
 }
 
 mkdir -p "$OUT"
-commit="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "unknown (no git checkout)")"
-dirty="$(git -C "$ROOT" status --porcelain 2>/dev/null | head -1)"
+# A copied tree (tar sync into the container) may carry no or a stale .git:
+# then name the candidate explicitly with IKA_CANDIDATE_COMMIT=<sha>.
+if [[ -n "${IKA_CANDIDATE_COMMIT:-}" ]]; then
+  commit="$IKA_CANDIDATE_COMMIT (IKA_CANDIDATE_COMMIT, copied tree)"; dirty=""
+else
+  commit="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "unknown (no git checkout)")"
+  dirty="$(git -C "$ROOT" status --porcelain 2>/dev/null | head -1)"
+fi
 {
   echo "# Gazebo acceptance run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo
