@@ -82,6 +82,12 @@ keepout:
   # cut a hole pass short (bounded).
   reaction_s: 20.0
   extra_hole_rounds: 2
+  # Only a new zone, or a zone grown by more than this beyond the polygons of the
+  # last replan, cancels the goal: each further observation refines the estimate
+  # by about 1 cm and a cancel per refinement kept the rover standing next to the
+  # zone (EXP_SURVEY_003 R14 regression run 1). Planning and accounting always use
+  # the newest polygons; Nav2's keep-out mask follows every update.
+  replan_growth_m: 0.10
 transit:
   # R13 acceptance 3 (EXP_HAZARD_001 run 1: 0.44 m2 of body on unscanned ground in
   # one transit): moves to a lane start or a probe approach are planned on a global

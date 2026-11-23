@@ -25,7 +25,7 @@ from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPo
 from rover_interfaces.msg import GroundAnomalyArray, HazardZone, HazardZoneArray
 import yaml
 
-from rover_hazard.hazard_core import SUSPECTED_HAZARD, ZoneBook, ZonePolicy, keepout_mask
+from rover_hazard.hazard_core import SUSPECTED_HAZARD, FootprintRadii, ZoneBook, ZonePolicy, keepout_mask
 
 STATE_RELIABLE = QoSProfile(depth=10, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE,
                             durability=DurabilityPolicy.VOLATILE)
@@ -43,6 +43,13 @@ class HazardZoneManager(Node):
         share = FsPath(get_package_share_directory("rover_hazard"))
         policy_file = self.declare_parameter("policy_file", str(share / "config" / "hazard_simulation.yaml")).value
         self.policy = ZonePolicy.from_dict(yaml.safe_load(FsPath(policy_file).read_text(encoding="utf-8")))
+        # The mask carries Nav2's inflation (filters run after the inflation layer):
+        # radii of the same footprint Nav2 uses (sandbox_dimensions.yaml).
+        dimensions_file = self.declare_parameter("dimensions_file", "").value or str(
+            FsPath(get_package_share_directory("rover_description")) / "config" / "sandbox_dimensions.yaml")
+        dims = yaml.safe_load(FsPath(dimensions_file).read_text(encoding="utf-8"))
+        self.radii = FootprintRadii.from_footprint(dims["base_envelope"]["navigation_footprint_xy_m"],
+                                                   self.policy.mask_footprint_padding_m)
         self.book = ZoneBook(self.policy)
         self.zones_pub = self.create_publisher(HazardZoneArray, "/mapping/hazard_zones", LATCHED)
         self.mask_pub = self.create_publisher(OccupancyGrid, MASK_TOPIC, LATCHED)
@@ -50,7 +57,8 @@ class HazardZoneManager(Node):
         self.create_subscription(GroundAnomalyArray, "/perception/ground_anomalies", self.on_anomalies, STATE_RELIABLE)
         self.publish_info()
         self.publish_zones()  # an empty, latched zone list from the start
-        self.get_logger().info(f"hazard zones ready, policy {self.policy.version}, margin {self.policy.margin_m} m")
+        self.get_logger().info(f"hazard zones ready, policy {self.policy.version}, margin {self.policy.margin_m} m, "
+                               f"mask lethal +{self.radii.inscribed_m:.2f} m, cost to +{self.radii.circumscribed_m:.2f} m")
 
     def publish_info(self):
         info = CostmapFilterInfo()
@@ -90,7 +98,7 @@ class HazardZoneManager(Node):
             zone.source_anomaly_id = z.source_anomaly_id
             out.zones.append(zone)
         self.zones_pub.publish(out)
-        mask = keepout_mask(self.book.zones.values(), self.policy)
+        mask = keepout_mask(self.book.zones.values(), self.policy, self.radii)
         grid = OccupancyGrid()
         grid.header.frame_id, grid.header.stamp = "map", stamp
         grid.info.resolution = float(self.policy.mask_resolution_m)

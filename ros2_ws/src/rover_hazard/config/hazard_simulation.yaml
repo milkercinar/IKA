@@ -12,3 +12,11 @@ mask:
   # traversability map); covers the zones only, plus a border.
   resolution_m: 0.20
   border_m: 1.0
+  # Humble applies costmap filters after the inflation layer, so the mask carries
+  # the inflation itself (ADR R14 bölge maskesi şişirmesi): lethal out to the
+  # footprint's inscribed radius + this padding, then ring_min_value..99 out to
+  # the circumscribed radius + padding. Radii come from navigation_footprint_xy_m
+  # (sandbox_dimensions.yaml); the padding must equal nav2_simulation.yaml
+  # global_costmap footprint_padding (unit test).
+  footprint_padding_m: 0.10
+  ring_min_value: 50

@@ -100,6 +100,7 @@ class SurveyNode(Node):
         self.hole_rounds = int(holes["max_rounds"])
         self.keepout_reaction_s = float(raw["keepout"]["reaction_s"])
         self.extra_hole_rounds = int(raw["keepout"]["extra_hole_rounds"])
+        self.zone_replan_growth_m = float(raw["keepout"]["replan_growth_m"])
         transit = raw["transit"]
         self.transit_cost = int(transit["unscanned_cost"])
         self.transit_settle_s = float(transit["settle_s"])
@@ -157,8 +158,11 @@ class SurveyNode(Node):
                                  callback_group=self.group)
         # R14: suspected-hazard keep-out zones (any anomaly producer -> rover_hazard).
         self.zone_polygons: list[list[tuple[float, float]]] = []
-        self.zones_version = 0
+        self.zones_acted: list[list[tuple[float, float]]] = []  # polygons the last replan was triggered for
+        self.zones_version = 0  # replan trigger: a new zone or one grown by > replan_growth_m
+        self.zones_seen = 0  # any change (keep-out time marking)
         self.zones_marked = 0
+        self.escaping_forward = False
         self.create_subscription(HazardZoneArray, "/mapping/hazard_zones", self.on_zones, MAP_LATCHED,
                                  callback_group=self.group)
         # R14 stand-in anomaly producer until the AI node (B4) exists; see rover_survey.anomaly.
@@ -235,10 +239,21 @@ class SurveyNode(Node):
         keep_out = (HazardZone.SUSPECTED_HAZARD, HazardZone.AUTHORITY_CONFIRMED_HAZARD)
         polygons = [[(p.x, p.y) for p in z.boundary.points] for z in msg.zones
                     if z.classification in keep_out and len(z.boundary.points) >= 3]
-        if polygons != self.zone_polygons:
+        if polygons == self.zone_polygons:
+            return
+        growth = coverage.polygon_growth_m(polygons, self.zones_acted)
+        with self.lock:
             self.zone_polygons = polygons
-            self.zones_version += 1
-            self.get_logger().info(f"survey {self.mission_id}: {len(polygons)} suspected-hazard keep-out zone(s)")
+            self.zones_seen += 1
+            if growth > self.zone_replan_growth_m:
+                # A refinement within the tolerance only updates planning and accounting;
+                # Nav2's keep-out mask follows every update on its own.
+                self.zones_acted = polygons
+                self.zones_version += 1
+        if growth > self.zone_replan_growth_m:
+            grown = "new" if math.isinf(growth) else f"grown {growth:.2f} m"
+            self.get_logger().info(f"survey {self.mission_id}: {len(polygons)} suspected-hazard keep-out zone(s) "
+                                   f"({grown}): replanning")
 
     def publish_anomalies(self, stamp: Time):
         out = GroundAnomalyArray()
@@ -359,12 +374,15 @@ class SurveyNode(Node):
         with self.lock:
             if self.grid is None:
                 return
-            if self.zones_marked != self.zones_version:
-                self.zones_marked = self.zones_version
+            if self.zones_marked != self.zones_seen:
+                self.zones_marked = self.zones_seen
                 self.grid.mark_zone_time(self.in_zones, now)
+            self.grid.track_body(pose, self.body)
             in_zone = self.grid.body_in_keepout(pose, self.body, now, self.keepout_reaction_s)
             # Backing out of a fresh zone is the reaction itself, not survey motion.
-            entered = self.grid.body_entered(pose, self.body) if self.phase == "surveying" else 0
+            # A forward escape is survey motion (detector leading) and counts.
+            counted = self.phase == "surveying" or self.escaping_forward
+            entered = self.grid.body_entered(pose, self.body) if counted else 0
         if in_zone:
             self.get_logger().warn(f"survey {self.mission_id}: body in a keep-out zone ({in_zone} cell(s)) "
                                    f"{self.keepout_reaction_s:.0f} s after it was published, at "
@@ -462,8 +480,20 @@ class SurveyNode(Node):
         not lethal here: the policy clearance is applied by the planner itself.
         """
         xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
-        return (self._lethal_in(self.traversability, xs, ys)
-                | self._lethal_in(self.costmap, xs, ys, self.costmap_seen))
+        seen = self._lethal_in(self.costmap, xs, ys, self.costmap_seen)
+        polygons = self.zone_polygons
+        if polygons and seen.any():
+            # The global costmap also holds the hazard keep-out mask, inflated by the
+            # footprint (rover_hazard; Nav2 does not inflate filters). Those cells are
+            # zones, not terrain: the survey plans zones itself (footprint + clearance)
+            # and must not count them twice (ADR R14 bölge maskesi şişirmesi).
+            hit = np.flatnonzero(seen)
+            near = coverage.near_polygons(xs.reshape(-1)[hit], ys.reshape(-1)[hit], polygons,
+                                          self.body.turn_radius_m + 0.1)
+            flat = seen.reshape(-1)
+            flat[hit[near]] = False
+            seen = flat.reshape(seen.shape)
+        return self._lethal_in(self.traversability, xs, ys) | seen
 
     def rover_pose(self):
         try:
@@ -688,30 +718,48 @@ class SurveyNode(Node):
         return self.wait_action(handle, self.spin, goal)
 
     def escape_zones(self, handle) -> str:
-        """If the footprint plus clearance touches a keep-out zone, back out along the
-        validly scanned track until it does not: 'outside_margin' | 'backed_out' | 'held'."""
+        """If the footprint plus clearance touches a keep-out zone, take the shortest straight
+        way off it (coverage.zone_escape): back out over validly scanned ground or the
+        body's own track, or drive
+        forward with the detector leading while it gives valid samples.
+
+        'outside_margin' | 'backed_out' | 'drove_out' | 'held' | a failed move's outcome."""
         here = self.rover_pose()
         if here is None or not self.zone_polygons:
             return "outside_margin"
         pts = coverage.footprint_shape_points(self.body, self.policy.obstacle_clearance_m)
         if not self.in_zones(*coverage.to_world(here, pts)).any():
             return "outside_margin"
+
+        def reverse_ok(target):
+            # Approach ground outside the polygon too: the rover transits it anyway, and
+            # holding there left Nav2's recoveries to back it out blindly after 90 s in
+            # the zone (EXP_SURVEY_003 R14 acceptance r14k1, a zone found while pivoting).
+            with self.lock:
+                return self.grid.reverse_allowed(here, target, self.body, approach_ground=True)
+
+        no_forward = lambda xs, ys: np.ones(np.shape(xs), dtype=bool)  # noqa: E731
+        move = coverage.zone_escape(here, self.policy, self.body, self.in_zones,
+                                    self.lethal_terrain if self.detector_usable() else no_forward, reverse_ok)
         previous = self.phase
         self.phase = "replanning"
         try:
-            for d in np.arange(0.2, 2.01, 0.1):
-                target = (here[0] - d * math.cos(here[2]), here[1] - d * math.sin(here[2]), here[2])
-                with self.lock:
-                    allowed = self.grid.reverse_allowed(here, target, self.body)
-                if not allowed:
-                    break
-                if not self.in_zones(*coverage.to_world(target, pts)).any():
-                    self.get_logger().info(f"survey {self.mission_id}: backing {d:.1f} m out of a keep-out margin")
-                    outcome = self.back_out(handle, float(d))
-                    return "backed_out" if outcome == "succeeded" else outcome
-            self.get_logger().warn(f"survey {self.mission_id}: inside a keep-out margin and no scanned way back; "
-                                   "holding for Nav2")
-            return "held"
+            if move is None:
+                self.get_logger().warn(f"survey {self.mission_id}: inside a keep-out margin, no scanned or "
+                                       "retraced way back and no obstacle-free way ahead; holding for Nav2")
+                return "held"
+            way, d = move
+            self.get_logger().info(f"survey {self.mission_id}: {'backing' if way == 'back' else 'driving'} "
+                                   f"{d:.1f} m out of a keep-out margin")
+            if way == "back":
+                outcome = self.back_out(handle, float(d))
+                return "backed_out" if outcome == "succeeded" else outcome
+            self.escaping_forward = True
+            try:
+                outcome = self.follow_straight(handle, here, float(d))
+            finally:
+                self.escaping_forward = False
+            return "drove_out" if outcome == "succeeded" else outcome
         finally:
             self.phase = previous
 
@@ -799,21 +847,36 @@ class SurveyNode(Node):
             return "succeeded" if forward == "succeeded" else "partial"  # nothing to back out
         # Backup runs straight along the current heading; after a closed-loop probe
         # that heading can differ a little from the probe line, so the full back-out
-        # may leave the scanned strip. Back out as far as it stays on scanned ground.
-        allowed = 0.0
+        # may leave the scanned strip. Turn back onto the line first when that turn
+        # only sweeps allowed ground and lets it back out further (coverage.back_out_plan);
+        # otherwise back out as far as it stays on scanned ground.
+        def reverse_ok(pose, target):
+            return self.grid.reverse_allowed(pose, target, self.body)
+
+        def spin_ok(pose, yaw):
+            return self.grid.spin_allowed(pose, yaw, self.body)
+
         with self.lock:
-            for d in np.arange(back, 0.0, -0.1):
-                target = (here[0] - d * math.cos(here[2]), here[1] - d * math.sin(here[2]), here[2])
-                if self.grid.reverse_allowed(here, target, self.body):
-                    allowed = float(d)
-                    break
+            align_yaw, allowed = coverage.back_out_plan(here, start[2], back, reverse_ok, spin_ok)
+        if align_yaw is not None:
+            turn = math.degrees(math.atan2(math.sin(align_yaw - here[2]), math.cos(align_yaw - here[2])))
+            self.get_logger().info(f"survey {self.mission_id}: turning {turn:.0f} deg back onto the probe line "
+                                   f"before backing out ({allowed:.2f} m instead of a shorter back-out)")
+            turned = self.align(handle, align_yaw)
+            if turned == "cancelled":
+                return turned
+            here = self.rover_pose()
+            if here is None:
+                return "failed"
+            with self.lock:
+                _, allowed = coverage.back_out_plan(here, start[2], back, reverse_ok, lambda pose, yaw: False)
         if allowed <= 0.05:
             self.get_logger().warn(f"survey {self.mission_id}: back-out {back:.2f} m refused, ground behind "
-                                   "is not validly scanned")
+                                   "is neither validly scanned nor the body's own track")
             return "reverse_refused"
         if allowed < back - 1e-6:
             self.get_logger().info(f"survey {self.mission_id}: back-out shortened {back:.2f} -> {allowed:.2f} m "
-                                   "(kept on validly scanned ground)")
+                                   "(kept on scanned ground or the body's own track)")
         backward = self.back_out(handle, allowed)
         if backward == "cancelled":
             return backward
@@ -831,7 +894,8 @@ class SurveyNode(Node):
             lethal = self.lethal(g.cx, g.cy)
             np.savez_compressed(
                 os.path.join(directory, f"{name}.npz"), state=g.state, inside=g.inside, obstacle=g.obstacle,
-                inaccessible=g.inaccessible, route=g.route_unreachable, motion=g.motion_scanned,
+                inaccessible=g.inaccessible, zone_blocked=g.zone_blocked, route=g.route_unreachable,
+                motion=g.motion_scanned,
                 hazard=g.motion_hazard, lethal=lethal, cx=g.cx, cy=g.cy, poly=np.array(g.poly),
                 rover=np.array(self.rover_pose() or (np.nan, np.nan, np.nan)))
 
@@ -916,12 +980,16 @@ class SurveyNode(Node):
                 phase, code = "partial", coverage.CODE_PARTIAL
             summary = (f"hazard keep-out {a['keepout']:.1f} m2, suspected clusters {self.grid.suspected_clusters()}, "
                        f"obstacle {a['obstacle']:.1f} m2, beyond detector reach {a['inaccessible']:.1f} m2, "
-                       f"route-unreachable {a['route_unreachable']:.1f} m2, unknown {a['unknown']:.1f} m2, "
+                       f"route-unreachable {a['route_unreachable']:.1f} m2, "
+                       f"only through keep-out {a['zone_blocked']:.2f} m2, unknown {a['unknown']:.1f} m2, "
                        f"body on unscanned ground {a['body_unscanned']:.2f} m2, "
                        f"body in keep-out after reaction {a['body_keepout']:.2f} m2; "
                        f"goals: {', '.join(f'{k} {v}' for k, v in sorted(goals.items()))}; "
                        f"probes: {', '.join(f'{k} {v}' for k, v in sorted(probes_done.items())) or 'none'}; "
                        f"hazard replans: {', '.join(f'{k} {v}' for k, v in sorted(replans.items())) or 'none'}")
+            if a["zone_blocked"] > 0:  # rule 7: the zone is not crossed, the rest is surveyed
+                reason += (f"{a['zone_blocked']:.2f} m2 reachable only through a suspected-hazard keep-out zone, "
+                           "not entered; ")
             if phase == "completed":
                 return self.finish(handle, phase, code, f"Reachable cells visited under policy; {summary} "
                                    "(not a safety certification)", True)
@@ -952,33 +1020,45 @@ class SurveyNode(Node):
             return outcome
 
         # ---- lanes ----
-        for lane_index, lane in enumerate(lanes):
+        lane_queue = [(k, lane, False) for k, lane in enumerate(lanes)]  # (index, lane, retried)
+        while lane_queue:
+            lane_index, lane, retried = lane_queue.pop(0)
             if handle.is_cancel_requested:
                 return stop_code("cancelled")
             with self.lock:
                 self.classify_unreachable()
             pieces = self.segments_for(lane)
+            label = f"lane {lane_index + 1}/{len(lanes)}"
             if rounded(self.legs_of(pieces)) != rounded(self.legs_of(plan[lane_index])):
                 plan[lane_index] = pieces
                 self.publish_route(self.legs_of(p for ps in plan for p in ps))
+                self.get_logger().info(
+                    f"survey {goal.mission_id}: {label} revised with the newest map: "
+                    + (", ".join(f"({p.start[0]:.2f}, {p.start[1]:.2f}) -> ({p.end[0]:.2f}, {p.end[1]:.2f})"
+                                 for p in pieces) or "no piece fits"))
             if not pieces:
                 goals["lane_blocked"] += 1
-            label = f"lane {lane_index + 1}/{len(lanes)}"
-            for piece in pieces:
+                self.debug_dump(f"{goal.mission_id}_lane{lane_index + 1}_blocked")
+            for piece_index, piece in enumerate(pieces):
                 outcome = go(piece.start, label, transit=True)
                 stopped = stop_code(outcome)
                 if stopped:
                     return stopped
+                lane_started = piece_index > 0 or outcome != "hazard_replan"
                 if outcome != "hazard_replan":
                     outcome = go(piece.end, label)
                     stopped = stop_code(outcome)
                     if stopped:
                         return stopped
                 if outcome == "hazard_replan":
-                    # The rest of this lane is replanned with the zone as an obstacle
-                    # (next lane split); what it leaves goes to the hole pass.
                     replans["lane"] += 1
                     self.escape_zones(handle)
+                    if not lane_started and not retried:
+                        # Found on the way to the lane, before any of it was driven: the
+                        # lane is split again around the zone and driven now (once).
+                        lane_queue.insert(0, (lane_index, lane, True))
+                    # Otherwise the rest of this lane is left to the hole pass, which
+                    # plans around the zone like every later lane.
                     break
                 if piece.probe_m > 0 and outcome == "succeeded":
                     here = self.rover_pose()
@@ -1007,15 +1087,20 @@ class SurveyNode(Node):
             with self.lock:
                 # "Beyond detector reach" is re-judged every round: ground around a hole
                 # scanned by the previous round's probes can make it reachable now.
+                # So is "reachable only through a keep-out zone" (zones grow, ground scanned).
                 self.grid.inaccessible[:] = False
+                self.grid.zone_blocked[:] = False
                 self.classify_unreachable()
                 reachable_cells = self.grid.areas()["reachable"] / self.policy.cell_m ** 2
                 budget = int(self.skip_budget_share * self.max_unknown_fraction * reachable_cells)
-                probes, inaccessible = coverage.plan_probes(self.grid, self.policy, self.body, self.lethal,
-                                                            self.rover_xy() or start, skip_budget_cells=budget)
+                probes, inaccessible, zone_blocked = coverage.plan_probes(
+                    self.grid, self.policy, self.body, self.lethal, self.rover_xy() or start,
+                    skip_budget_cells=budget, terrain_fn=self.lethal_terrain)
                 self.grid.inaccessible |= inaccessible
+                self.grid.zone_blocked |= zone_blocked
             self.get_logger().info(f"survey {goal.mission_id}: hole pass {round_index + 1}: {len(probes)} probes, "
-                                   f"{int(inaccessible.sum())} cells beyond detector reach")
+                                   f"{int(inaccessible.sum())} cells beyond detector reach, "
+                                   f"{int(zone_blocked.sum())} reachable only through a keep-out zone")
             self.debug_dump(f"{goal.mission_id}_pass{round_index + 1}")
             if not probes:
                 break
@@ -1029,7 +1114,9 @@ class SurveyNode(Node):
                     self.escape_zones(handle)
                     # This round's remaining probes were planned without the new zone:
                     # replan them in another round (at most extra_hole_rounds more).
-                    rounds = min(max(rounds, round_index + 2), self.hole_rounds + self.extra_hole_rounds)
+                    # The cut round is replaced (it was counted against max_rounds before,
+                    # so two zone updates left one round for 14 probes: acceptance r14k1).
+                    rounds = min(rounds + 1, self.hole_rounds + self.extra_hole_rounds)
                     break
                 label = f"hole pass {round_index + 1} probe {k + 1}/{len(probes)}"
                 outcome = go(probe.approach, label, transit=True)

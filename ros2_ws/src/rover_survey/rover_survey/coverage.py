@@ -445,6 +445,131 @@ def clear_run(pose, length: float, policy: Policy, body: Body, lethal_fn, step: 
     return float(travel[first - 1]) if first > 0 else 0.0
 
 
+# ---------- suspected-hazard zones (R14) ----------
+
+def _segment_distance(px: np.ndarray, py: np.ndarray, a, b) -> np.ndarray:
+    (ax, ay), (bx, by) = a, b
+    dx, dy = bx - ax, by - ay
+    length2 = dx * dx + dy * dy
+    t = np.zeros(px.shape) if length2 == 0 else np.clip(((px - ax) * dx + (py - ay) * dy) / length2, 0.0, 1.0)
+    return np.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def polygon_growth_m(new_polygons, old_polygons) -> float:
+    """How far the new zone polygons reach outside the old ones (max over the new vertices).
+
+    0 when every new vertex lies inside (or on) an old polygon, inf when there were
+    no old polygons. The rover replans only when a zone grows by more than a
+    tolerance: an anomaly estimate refines with every observation (about 1 cm),
+    and cancelling the goal for each refinement left the rover standing next to
+    the zone until its lanes and hole rounds were used up (EXP_SURVEY_003 R14
+    regression run 1, ADR R14 zone replan tolerance).
+    """
+    if not new_polygons:
+        return 0.0
+    if not old_polygons:
+        return math.inf
+    worst = 0.0
+    for polygon in new_polygons:
+        pts = np.asarray(polygon, dtype=float)
+        xs, ys = pts[:, 0], pts[:, 1]
+        outside = np.full(xs.shape, math.inf)
+        for old in old_polygons:
+            inside = points_in_polygon(xs, ys, old)
+            edges = list(zip(old, list(old[1:]) + [old[0]]))
+            dist = np.min([_segment_distance(xs, ys, a, b) for a, b in edges], axis=0)
+            outside = np.minimum(outside, np.where(inside, 0.0, dist))
+        worst = max(worst, float(outside.max()))
+    return worst
+
+
+def near_polygons(xs, ys, polygons, distance: float) -> np.ndarray:
+    """Points inside, or within distance of, any polygon."""
+    xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+    out = np.zeros(xs.shape, dtype=bool)
+    for polygon in polygons:
+        out |= points_in_polygon(xs, ys, polygon)
+        for a, b in zip(polygon, list(polygon[1:]) + [polygon[0]]):
+            out |= _segment_distance(xs, ys, a, b) <= distance
+    return out
+
+
+def zone_escape(pose, policy: Policy, body: Body, in_zones_fn, lethal_terrain_fn, reverse_ok_fn,
+                max_m: float = 2.0, step: float = 0.1):
+    """Shortest straight move that takes the footprint + clearance off every keep-out zone.
+
+    ('back', d) | ('forward', d) | None (also when nothing touches a zone).
+    Backing may only enter validly scanned ground or the body's own track
+    (reverse_ok_fn(target pose), AREA_SURVEY_AND_HAZARD_ROUTING rule 3). Driving forward lets the detector lead
+    (it scans the ground before the body reaches it, as on a lane), so only lethal
+    terrain with clearance and the zones limit it: along the way the footprint +
+    clearance never touches more zone than at the start (backing likewise). A zone found while
+    pivoting at a lane start can lie behind the rover with only unscanned
+    approach ground there (EXP_SURVEY_003 R14 regression run 1). Ties go to backing.
+    """
+    pts = footprint_shape_points(body, policy.obstacle_clearance_m, step)
+    x, y, yaw = pose
+    c, s = math.cos(yaw), math.sin(yaw)
+
+    def zone_points(d: float) -> int:
+        return int(np.asarray(in_zones_fn(*to_world((x + c * d, y + s * d, yaw), pts)), dtype=bool).sum())
+
+    start = zone_points(0.0)
+    if start == 0:
+        return None
+    back_open = True
+    forward_open = zone_points(step) <= start
+    forward_free = clear_run(pose, max_m, policy, body, lethal_terrain_fn, step)
+    for d in np.arange(0.2, max_m + step / 2, step):
+        d = float(round(d, 3))
+        if back_open:
+            behind = zone_points(-d)
+            if behind > start or not reverse_ok_fn((x - c * d, y - s * d, yaw)):
+                back_open = False
+            elif behind == 0:
+                return ("back", d)
+        if forward_open:
+            inside = zone_points(d)
+            if d > forward_free + 1e-9 or inside > start:
+                forward_open = False
+            elif inside == 0:
+                return ("forward", d)
+        if not back_open and not forward_open:
+            break
+    return None
+
+
+def back_out_plan(here, line_yaw: float, back: float, reverse_ok_fn, spin_ok_fn, step: float = 0.1,
+                  max_align_rad: float = 0.35, min_gain_m: float = 0.2):
+    """Longest straight back-out after a probe, turning back onto the probe line first if that helps.
+
+    (align_yaw | None, distance); distance 0.0: no back-out is allowed.
+    reverse_ok_fn(from_pose, to_pose), spin_ok_fn(pose, yaw). Backup reverses along
+    the current heading, and a closed-loop probe may end a few degrees off its line
+    (precise goal checker yaw tolerance 0.3 rad): backing straight then leaves the
+    scanned strip, so the back-out was shortened and the rover stopped where an
+    in-place turn did not fit (EXP_SURVEY_003 R14 acceptance r14k1: 1.94 -> 0.94 m
+    next to box-large at 10 deg, six probes failed after it). A small in-place turn
+    back onto the line (only over ground a back-out may enter) lets it retrace the
+    strip to the turn-free probe start.
+    """
+    def longest(pose) -> float:
+        c, s = math.cos(pose[2]), math.sin(pose[2])
+        for d in np.arange(back, 0.0, -step):
+            if reverse_ok_fn(pose, (pose[0] - d * c, pose[1] - d * s, pose[2])):
+                return float(d)
+        return 0.0
+
+    now = longest(here)
+    if now >= back - 1e-6:
+        return None, now
+    delta = math.atan2(math.sin(line_yaw - here[2]), math.cos(line_yaw - here[2]))
+    if not 0.02 <= abs(delta) <= max_align_rad or not spin_ok_fn(here, line_yaw):
+        return None, now
+    aligned = longest((here[0], here[1], line_yaw))
+    return (line_yaw, aligned) if aligned >= now + min_gain_m else (None, now)
+
+
 # ---------- evidence grid ----------
 
 def _shift_or(mask: np.ndarray) -> np.ndarray:
@@ -564,6 +689,8 @@ class EvidenceGrid:
         self.obstacle = np.zeros(shape, dtype=bool)
         self.inaccessible = np.zeros(shape, dtype=bool)
         self.route_unreachable = np.zeros(shape, dtype=bool)
+        # R14 rule 7: reachable only through a suspected-hazard keep-out zone (not entered).
+        self.zone_blocked = np.zeros(shape, dtype=bool)
         self.keepout = np.zeros(shape, dtype=bool)  # inside a suspected-hazard keep-out zone (R14)
         # R14 acceptance: when each cell (whole padded grid) first became keep-out, and
         # the cells the body covered after the reaction time had passed for them.
@@ -574,11 +701,14 @@ class EvidenceGrid:
         # R13 acceptance 3: polygon cells the body entered before they held valid
         # no-indication evidence (pivot corners, reversing, curved transits).
         self.body_unscanned = np.zeros(shape, dtype=bool)
+        # Every cell (whole padded grid) the body has covered in this mission: its own
+        # track. Retracing it adds no ground the rover has not already been on.
+        self.body_track = np.zeros(shape, dtype=bool)
         self._under: np.ndarray | None = None
 
     @property
     def unreachable(self) -> np.ndarray:
-        return self.obstacle | self.inaccessible | self.route_unreachable | self.keepout
+        return self.obstacle | self.inaccessible | self.zone_blocked | self.route_unreachable | self.keepout
 
     def set_keepout_from(self, zone_mask_fn) -> None:
         """zone_mask_fn(cx, cy) -> bool array: inside a suspected-hazard keep-out zone.
@@ -655,6 +785,10 @@ class EvidenceGrid:
         self.body_unscanned |= bad
         return int(bad.sum())
 
+    def track_body(self, pose, body: Body) -> None:
+        """Add the cells under the footprint at pose to the body's own track."""
+        self.body_track |= self.cells_under(pose, body)
+
     def pending(self) -> np.ndarray:
         """Cells without valid evidence yet: unknown or only degraded (invalid) samples.
 
@@ -702,8 +836,9 @@ class EvidenceGrid:
         keepout = inside & self.keepout
         obstacle = pending & self.obstacle & ~keepout
         inaccessible = pending & self.inaccessible & ~self.obstacle & ~keepout
-        route = pending & self.route_unreachable & ~self.obstacle & ~self.inaccessible & ~keepout
-        unreachable = keepout | obstacle | inaccessible | route
+        zone_blocked = pending & self.zone_blocked & ~self.obstacle & ~self.inaccessible & ~keepout
+        route = pending & self.route_unreachable & ~self.obstacle & ~self.inaccessible & ~self.zone_blocked & ~keepout
+        unreachable = keepout | obstacle | inaccessible | zone_blocked | route
         reachable = inside & ~unreachable
         count = lambda mask: float(np.count_nonzero(mask)) * cell  # noqa: E731
         return {
@@ -716,6 +851,7 @@ class EvidenceGrid:
             "obstacle": count(obstacle),
             "inaccessible": count(inaccessible),
             "route_unreachable": count(route),
+            "zone_blocked": count(zone_blocked),
             "keepout": count(keepout),
             "suspected": count(inside & (self.state == SUSPECTED_HAZARD)),
             "body_unscanned": count(inside & self.body_unscanned),
@@ -754,12 +890,29 @@ class EvidenceGrid:
         """
         return self._on_scanned(self.cells_under(pose, body, self.policy.detector_offset_m), pose, body)
 
-    def reverse_allowed(self, from_pose, to_pose, body: Body, step: float = 0.1) -> bool:
-        """Backing straight from from_pose to to_pose only enters scanned ground.
+    def _retrace_ok(self, approach_ground: bool = False) -> np.ndarray:
+        """Cells a back-out or in-place turn may newly cover: validly scanned or the body's
+        own track (approach_ground: also any cell outside the polygon), never a cell with
+        an indication in the motion layer or inside a keep-out zone."""
+        ok = self.motion_scanned | self.body_track
+        if approach_ground:
+            ok = ok | ~self.inside
+        return ok & ~self.motion_hazard & ~np.isfinite(self.zone_since)
+
+    def reverse_allowed(self, from_pose, to_pose, body: Body, step: float = 0.1,
+                        approach_ground: bool = False) -> bool:
+        """Backing straight from from_pose to to_pose only enters scanned ground or the body's own track.
 
         Cells the footprint newly covers on the way (not under it at from_pose)
-        must hold a valid no-indication sample and no indication in the motion
-        layer (AREA_SURVEY_AND_HAZARD_ROUTING rule 3); leaving the grid fails.
+        must hold a valid no-indication sample, or lie on the body's own track of
+        this mission (retracing it puts the rover on no ground it has not already
+        been on). Never a cell with an indication in the motion layer or inside a
+        keep-out zone (AREA_SURVEY_AND_HAZARD_ROUTING rule 3); leaving the grid fails.
+        approach_ground also lets it cross ground outside the polygon (the approach
+        ground the rover transits anyway, ADR R13 dilim 2d), off the grid too (the
+        grid is the polygon plus a pad; zones are checked by the caller in map
+        coordinates): only for leaving a keep-out margin (ADR R14 Bölge Tepkisi,
+        acceptance r14k1).
         """
         length = math.hypot(to_pose[0] - from_pose[0], to_pose[1] - from_pose[1])
         n = max(int(math.ceil(length / step)), 1)
@@ -770,8 +923,23 @@ class EvidenceGrid:
                     from_pose[1] + (to_pose[1] - from_pose[1]) * f, from_pose[2])
             swept |= self.cells_under(pose, body)
         new = swept & ~self.cells_under(from_pose, body)
-        return self._on_scanned(new, to_pose, body) and self._on_scanned(new, from_pose, body)
+        if not approach_ground and not (self.on_grid(to_pose, body) and self.on_grid(from_pose, body)):
+            return False
+        return bool(np.all(self._retrace_ok(approach_ground)[new]))
 
+    def spin_allowed(self, pose, yaw_to: float, body: Body, step_rad: float = 0.05) -> bool:
+        """An in-place turn from pose to yaw_to (the shorter way) only sweeps cells a
+        back-out may enter (rule 3: a pivot over ground not validly scanned stays disabled)."""
+        if not self.on_grid(pose, body):
+            return False
+        x, y, yaw = pose
+        delta = math.atan2(math.sin(yaw_to - yaw), math.cos(yaw_to - yaw))
+        n = max(int(math.ceil(abs(delta) / step_rad)), 1)
+        swept = np.zeros(self.state.shape, dtype=bool)
+        for k in range(1, n + 1):
+            swept |= self.cells_under((x, y, yaw + delta * k / n), body)
+        new = swept & ~self.cells_under(pose, body)
+        return bool(np.all(self._retrace_ok()[new]))
 
     def progress(self) -> float:
         a = self.areas()
@@ -831,11 +999,13 @@ def sample_validity(sample: Sample, policy: Policy) -> tuple[bool, str]:
 
 def completion(areas: dict, max_unknown_fraction: float) -> tuple[str, str]:
     """(phase, completion_code). completed = every reachable cell validly scanned under the
-    policy: obstacle and inaccessible cells are reported, route-unreachable ones make it
-    partial, and unknown plus degraded (invalid evidence) must stay within the share."""
+    policy: obstacle and inaccessible cells are reported; route-unreachable ones and ground
+    reachable only through a keep-out zone (rule 7) make it partial; unknown plus degraded
+    (invalid evidence) must stay within the share."""
     open_area = areas["unknown"] + areas["degraded"]
     open_share = open_area / areas["reachable"] if areas["reachable"] > 0 else 1.0
-    if areas["route_unreachable"] == 0 and open_share <= max_unknown_fraction:
+    blocked = areas["route_unreachable"] + areas.get("zone_blocked", 0.0)
+    if blocked == 0 and open_share <= max_unknown_fraction:
         return "completed", CODE_ALL_REACHABLE
     return "partial", CODE_PARTIAL
 
@@ -868,7 +1038,8 @@ def run_in_for(policy: Policy, body: Body, step: float = 0.1) -> float:
 
 
 def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start_xy,
-                skip_budget_cells: int = 0, step: float = 0.1) -> tuple[list[Probe], np.ndarray]:
+                skip_budget_cells: int = 0, step: float = 0.1,
+                terrain_fn=None) -> tuple[list[Probe], np.ndarray, np.ndarray]:
     """Probes that bring the detector over every reachable unknown cell.
 
     For the hole cell h nearest the cursor, every approach heading
@@ -879,7 +1050,14 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
     the footprint off lethal cells and stay on the grid, and the detector track
     must pass over h. Among all such candidates the one covering the most hole
     cells wins (then the nearest). A hole cell without any candidate is
-    returned as inaccessible. Order is greedy nearest-first.
+    returned as inaccessible. Order: estimated transit time (order_probes).
+
+    terrain_fn: lethal terrain only (lethal_fn without the suspected-hazard
+    keep-out zones). An inaccessible hole cell that a probe could reach if the
+    zones were not there is returned in zone_blocked instead: ground reachable
+    only through a zone is not entered and makes the survey partial
+    (AREA_SURVEY_AND_HAZARD_ROUTING rule 7), unlike ground no footprint-clear
+    pose reaches at all. Returns (probes, inaccessible, zone_blocked).
 
     skip_budget_cells: the probes covering the fewest cells are dropped while
     the cells they would have covered stay within this budget (they remain
@@ -888,9 +1066,10 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
     """
     holes = grid.holes()
     inaccessible = np.zeros(holes.shape, dtype=bool)
+    zone_blocked = np.zeros(holes.shape, dtype=bool)
     hy, hx = np.nonzero(holes)
     if hy.size == 0:
-        return [], inaccessible
+        return [], inaccessible, zone_blocked
     hole_xy = np.column_stack([grid.cx[hy, hx], grid.cy[hy, hx]])
     remaining = np.ones(hy.size, dtype=bool)
     off = policy.detector_offset_m
@@ -907,15 +1086,15 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
     n_probe_min = max(int(round(policy.min_segment_m / step)), 1)
     k_reach = int(math.floor(reach / step + 1e-9))
 
-    def along(points_local: np.ndarray, h_xy, u) -> np.ndarray:
-        """lethal hit per s for a local point set placed at base(s) = h + (s - off) u, heading u."""
+    def along(points_local: np.ndarray, h_xy, u, fn) -> np.ndarray:
+        """fn (lethal) hit per s for a local point set placed at base(s) = h + (s - off) u, heading u."""
         theta = math.atan2(u[1], u[0])
         c, sn = math.cos(theta), math.sin(theta)
         bx = h_xy[0] + (s_axis - off) * u[0]
         by = h_xy[1] + (s_axis - off) * u[1]
         wx = bx[:, None] + c * points_local[None, :, 0] - sn * points_local[None, :, 1]
         wy = by[:, None] + sn * points_local[None, :, 0] + c * points_local[None, :, 1]
-        return np.asarray(lethal_fn(wx, wy), dtype=bool).any(axis=1)
+        return np.asarray(fn(wx, wy), dtype=bool).any(axis=1)
 
     def covered(a, b) -> np.ndarray:
         """Remaining hole cells within reach of the detector segment a -> b."""
@@ -925,12 +1104,12 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
         d = hole_xy - (np.asarray(a) + f[:, None] * ab)
         return remaining & (np.einsum("ij,ij->i", d, d) <= reach * reach)
 
-    def candidates(h):
-        """Best probe for hole cell h: (score, approach pose, length, mask) or None."""
+    def candidates(h, fn=lethal_fn):
+        """Best probe for hole cell h with fn as the lethal map: (score, approach pose, length, mask) or None."""
         best = None
         for theta in headings:
             u = np.array([math.cos(theta), math.sin(theta)])
-            clear = ~along(clear_pts, hole_xy[h], u)
+            clear = ~along(clear_pts, hole_xy[h], u, fn)
             # The detector may stop up to `reach` short of h (it still covers it).
             near = [k for k in range(zero, max(zero - k_reach, 0) - 1, -1) if clear[k]]
             if not near:
@@ -941,7 +1120,7 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
                 lo -= 1
             while hi < len(s_axis) - 1 and clear[hi + 1]:
                 hi += 1
-            turn = ~along(turn_pts, hole_xy[h], u)
+            turn = ~along(turn_pts, hole_xy[h], u, fn)
             for tip in range(hi, near[0] - 1, -1):
                 found = None
                 for n_probe in range(min(n_probe_max, tip - lo - n_run), n_probe_min - 1, -1):
@@ -993,7 +1172,7 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
         _, approach_pose, length, mask = best
         probes.append(Probe(approach_pose, run_in, float(length), tuple(zip(hy[mask].tolist(), hx[mask].tolist()))))
         remaining &= ~mask
-        cursor = np.asarray(approach_pose[:2])
+        cursor = np.asarray(probes[-1].origin[:2])  # the rover ends a probe at its origin
     if skip_budget_cells > 0:
         dropped, spent = set(), 0
         for k in sorted(range(len(probes)), key=lambda k: len(probes[k].targets)):
@@ -1002,4 +1181,86 @@ def plan_probes(grid: EvidenceGrid, policy: Policy, body: Body, lethal_fn, start
             spent += len(probes[k].targets)
             dropped.add(k)
         probes = [probe for k, probe in enumerate(probes) if k not in dropped]
-    return probes, inaccessible
+    if terrain_fn is not None:
+        for h in np.nonzero(inaccessible[hy, hx])[0]:
+            remaining[h] = True  # candidates() only scores remaining cells
+            if candidates(h, terrain_fn) is not None:
+                inaccessible[hy[h], hx[h]] = False
+                zone_blocked[hy[h], hx[h]] = True
+            remaining[h] = False
+    return order_probes(probes, start_xy), inaccessible, zone_blocked
+
+
+# Transit time model for ordering probes (simulation Nav2: RPP desired 0.4 m/s, slowed near
+# obstacles; rotate_to_heading 0.6 rad/s). Only the order depends on it, never coverage.
+TRANSIT_SPEED_MPS = 0.3
+TURN_RATE_RPS = 0.6
+
+
+def _wrap(a):
+    return (np.asarray(a) + np.pi) % (2.0 * np.pi) - np.pi
+
+
+def _transit_s(from_xy, from_yaw, to_xy, to_yaw) -> np.ndarray:
+    """Turn to face the goal, drive there, turn to its heading (broadcasts over arrays)."""
+    dx, dy = to_xy[..., 0] - from_xy[..., 0], to_xy[..., 1] - from_xy[..., 1]
+    dist = np.hypot(dx, dy)
+    bearing = np.arctan2(dy, dx)
+    turns = np.where(dist > 0.3, np.abs(_wrap(bearing - from_yaw)) + np.abs(_wrap(to_yaw - bearing)),
+                     np.abs(_wrap(to_yaw - from_yaw)))
+    return dist / TRANSIT_SPEED_MPS + turns / TURN_RATE_RPS
+
+
+def probe_route_s(probes, start_xy) -> float:
+    """Estimated transit time: start -> each approach, each probe ending at its origin with its heading."""
+    if not probes:
+        return 0.0
+    approach = np.array([p.approach for p in probes], dtype=float)
+    origin = np.array([p.origin for p in probes], dtype=float)
+    first = np.hypot(*(approach[0, :2] - np.asarray(start_xy[:2], dtype=float))) / TRANSIT_SPEED_MPS
+    hops = _transit_s(origin[:-1, :2], origin[:-1, 2], approach[1:, :2], approach[1:, 2])
+    return float(first + hops.sum())
+
+
+def order_probes(probes, start_xy, passes: int = 4) -> list:
+    """Shorter driving order for a fixed probe set: quickest next approach first,
+    then segment reversals (2-opt) while they shorten probe_route_s.
+
+    Coverage does not depend on the order (each probe's turns are checked against
+    ground scanned before the pass and its own track), only the transit does: the
+    greedy cell order alone sent the rover across the area and back between probes
+    and Nav2 turned it around twice for a 1.7 m hop (EXP_SURVEY_003 R14 regression
+    zr3, big box: 19 probes, 100-150 s each).
+    """
+    n = len(probes)
+    if n < 2:
+        return list(probes)
+    approach = np.array([p.approach for p in probes], dtype=float)
+    origin = np.array([p.origin for p in probes], dtype=float)
+    first = np.hypot(*(approach[:, :2] - np.asarray(start_xy[:2], dtype=float)).T) / TRANSIT_SPEED_MPS
+    hop = _transit_s(origin[:, None, :2], origin[:, None, 2], approach[None, :, :2], approach[None, :, 2])
+
+    def cost(order: np.ndarray) -> float:
+        return float(first[order[0]] + hop[order[:-1], order[1:]].sum())
+
+    left = list(range(n))
+    order = [min(left, key=lambda k: first[k])]
+    left.remove(order[0])
+    while left:
+        k = min(left, key=lambda c: hop[order[-1], c])
+        order.append(k)
+        left.remove(k)
+    order = np.array(order)
+    best = cost(order)
+    for _ in range(passes):
+        improved = False
+        for i in range(n - 1):
+            for j in range(i + 1, n):
+                trial = order.copy()
+                trial[i:j + 1] = trial[i:j + 1][::-1]
+                length = cost(trial)
+                if length < best - 1e-6:
+                    order, best, improved = trial, length, True
+        if not improved:
+            break
+    return [probes[k] for k in order]

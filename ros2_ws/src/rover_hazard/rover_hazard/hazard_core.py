@@ -17,6 +17,8 @@ class ZonePolicy:
     vertices: int
     mask_resolution_m: float
     mask_border_m: float
+    mask_footprint_padding_m: float
+    mask_ring_min_value: int
 
     @staticmethod
     def from_dict(d: dict) -> "ZonePolicy":
@@ -26,7 +28,27 @@ class ZonePolicy:
             vertices=int(d["zone"]["vertices"]),
             mask_resolution_m=float(d["mask"]["resolution_m"]),
             mask_border_m=float(d["mask"]["border_m"]),
+            mask_footprint_padding_m=float(d["mask"]["footprint_padding_m"]),
+            mask_ring_min_value=int(d["mask"]["ring_min_value"]),
         )
+
+
+@dataclass(frozen=True)
+class FootprintRadii:
+    """Inscribed and circumscribed radius of the Nav2 footprint around base_link (+ padding)."""
+    inscribed_m: float
+    circumscribed_m: float
+
+    @staticmethod
+    def from_footprint(points, padding_m: float) -> "FootprintRadii":
+        pts = [(float(p[0]), float(p[1])) for p in points]
+        inscribed = math.inf
+        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+            dx, dy = bx - ax, by - ay
+            t = min(max(-(ax * dx + ay * dy) / (dx * dx + dy * dy), 0.0), 1.0)
+            inscribed = min(inscribed, math.hypot(ax + t * dx, ay + t * dy))
+        circumscribed = max(math.hypot(x, y) for x, y in pts)
+        return FootprintRadii(inscribed + padding_m, circumscribed + padding_m)
 
 
 @dataclass(frozen=True)
@@ -85,17 +107,24 @@ class ZoneBook:
         return inside
 
 
-def keepout_mask(zones, policy: ZonePolicy):
-    """(origin_x, origin_y, width, height, data) raster with 100 inside zones, -1 elsewhere.
+def keepout_mask(zones, policy: ZonePolicy, radii: FootprintRadii):
+    """(origin_x, origin_y, width, height, data) raster for Nav2's KeepoutFilter.
 
-    -1 (no information) leaves the costmap cell as it is; 0 would overwrite an
-    unobserved cell with free space in Humble's KeepoutFilter (measured on
-    nav2_costmap_2d 1.1.20), so ground near a zone must not be marked 0."""
+    Humble applies costmap filters after the layer plugins, so the inflation layer
+    never inflates a keep-out cell: NavFn planned base_link along the zone edge
+    and the body crossed it (EXP_SURVEY_003 R14 regression, 0.44 m2 after the
+    reaction time). The mask therefore carries the inflation itself: 100 (lethal)
+    where base_link would put the inscribed footprint (+ padding) on the zone,
+    then falling linearly to ring_min_value at the circumscribed radius, where
+    no orientation can touch the zone. -1 (no information) leaves the costmap
+    cell as it is everywhere else; 0 would overwrite an unobserved cell with
+    free space in Humble's KeepoutFilter (measured on nav2_costmap_2d 1.1.20)."""
     zones = list(zones)
     if not zones:
         return None
     r = policy.mask_resolution_m
-    border = policy.mask_border_m
+    reach = radii.circumscribed_m + r * math.sqrt(0.5)
+    border = max(policy.mask_border_m, reach + r)
     x0 = math.floor((min(z.x - z.radius_m for z in zones) - border) / r) * r
     y0 = math.floor((min(z.y - z.radius_m for z in zones) - border) / r) * r
     x1 = max(z.x + z.radius_m for z in zones) + border
@@ -104,9 +133,16 @@ def keepout_mask(zones, policy: ZonePolicy):
     cx = x0 + (np.arange(width) + 0.5) * r
     cy = y0 + (np.arange(height) + 0.5) * r
     gx, gy = np.meshgrid(cx, cy)
-    inside = np.zeros(gx.shape, dtype=bool)
+    # Distance from each cell centre to the nearest zone circle (negative inside);
+    # half a cell diagonal is taken off so any cell touching a band counts.
+    gap = np.full(gx.shape, np.inf)
     for z in zones:
-        # Any cell touching the circle (centre within radius + half a cell diagonal) is masked.
-        inside |= (gx - z.x) ** 2 + (gy - z.y) ** 2 <= (z.radius_m + r * math.sqrt(0.5)) ** 2
-    data = np.where(inside, 100, -1).astype(np.int8)
-    return x0, y0, width, height, data
+        gap = np.minimum(gap, np.hypot(gx - z.x, gy - z.y) - z.radius_m)
+    gap -= r * math.sqrt(0.5)
+    data = np.full(gx.shape, -1, dtype=np.int16)
+    ring = (gap > radii.inscribed_m) & (gap <= radii.circumscribed_m)
+    span = max(radii.circumscribed_m - radii.inscribed_m, 1e-6)
+    low = policy.mask_ring_min_value
+    data[ring] = np.round(99 - (99 - low) * (gap[ring] - radii.inscribed_m) / span)
+    data[gap <= radii.inscribed_m] = 100
+    return x0, y0, width, height, data.astype(np.int8)

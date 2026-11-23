@@ -183,7 +183,7 @@ def simulate_survey(polygon, boxes, start=(0.0, 0.0), rounds=2, budget_share=0.5
     for _ in range(rounds):
         cells = int(budget_share * 0.02 * grid.areas()["reachable"] / POLICY.cell_m ** 2)
         grid.inaccessible[:] = False  # re-judged every round, as in survey_node
-        probes, inaccessible = coverage.plan_probes(grid, POLICY, BODY, lethal, start, skip_budget_cells=cells)
+        probes, inaccessible, _ = coverage.plan_probes(grid, POLICY, BODY, lethal, start, skip_budget_cells=cells)
         grid.inaccessible |= inaccessible
         for probe in probes:
             ahead = track(probe.approach, probe.run_in_m + probe.length_m)
@@ -330,7 +330,7 @@ def test_probe_tracks_keep_the_real_footprint_off_obstacles():
         for piece in coverage.lane_segments(lane, POLICY, BODY, pillar):
             drive_piece(piece, grid)
     grid.set_unreachable_from(pillar)
-    probes, _ = coverage.plan_probes(grid, POLICY, BODY, pillar, (2.0, -3.0))
+    probes, _, _ = coverage.plan_probes(grid, POLICY, BODY, pillar, (2.0, -3.0))
     assert probes
     for probe in probes:
         for pose in track(probe.approach, probe.run_in_m + probe.length_m):
@@ -379,7 +379,7 @@ def test_degraded_ground_is_revisited_and_blocks_completion():
     assert a["degraded"] > 0.25 * a["reachable"]
     assert coverage.completion(a, 0.02)[0] == "partial"          # degraded is not coverage
     assert np.any(grid.holes() & (grid.state == DEGRADED_SCAN))    # the hole pass goes back to it
-    probes, _ = coverage.plan_probes(grid, POLICY, BODY, boxes_lethal(), (0.0, 0.0))
+    probes, _, _ = coverage.plan_probes(grid, POLICY, BODY, boxes_lethal(), (0.0, 0.0))
     assert probes
     for probe in probes:                                           # healthy again: valid samples
         sample_along(track(probe.approach, probe.run_in_m + probe.length_m), grid)
@@ -395,7 +395,7 @@ def test_probe_turns_only_over_scanned_ground():
         for piece in coverage.lane_segments(lane, POLICY, BODY, lethal):
             drive_piece(piece, grid)
     grid.set_unreachable_from(lethal)
-    probes, _ = coverage.plan_probes(grid, POLICY, BODY, lethal, (0.0, 0.0))
+    probes, _, _ = coverage.plan_probes(grid, POLICY, BODY, lethal, (0.0, 0.0))
     assert probes
     for probe in probes:
         x, y, _ = probe.approach
@@ -410,6 +410,107 @@ def test_reverse_only_over_scanned_ground():
     assert grid.reverse_allowed(here, back, BODY)
     grid.add_sample(1.6, 2.0, valid=True, indication=True)   # an indication behind: never reverse over it
     assert not grid.reverse_allowed(here, back, BODY)
+
+
+def test_reverse_may_retrace_the_bodys_own_track_but_never_an_indication_or_zone():
+    """EXP_SURVEY_003 R14 regression zr2: a zone found during a probe approach outside the
+    polygon left the rover facing it with unscanned approach ground behind; backing along
+    the track it had just driven adds no ground it has not already been on."""
+    grid = EvidenceGrid(FIELD, POLICY)
+    here, back = (3.0, 2.0, 0.0), (2.0, 2.0, 0.0)
+    assert not grid.reverse_allowed(here, back, BODY)
+    for x in np.arange(1.0, 3.01, 0.1):                  # drove in, nothing scanned
+        grid.track_body((float(x), 2.0, 0.0), BODY)
+    assert grid.reverse_allowed(here, back, BODY)
+    assert not grid.reverse_allowed(here, (2.0, 2.6, 0.0), BODY)  # off the track sideways
+    grid.add_sample(1.6, 2.0, valid=True, indication=True)
+    assert not grid.reverse_allowed(here, back, BODY)
+    grid2 = EvidenceGrid(FIELD, POLICY)
+    for x in np.arange(1.0, 3.01, 0.1):
+        grid2.track_body((float(x), 2.0, 0.0), BODY)
+    grid2.mark_zone_time(zone_at(1.4, 2.0, 0.3), 5.0)
+    assert not grid2.reverse_allowed(here, back, BODY)
+
+
+def probe_strip(grid, start, length):
+    """A straight probe from start: the detector scans its swath, the body leaves its track."""
+    poses = track(start, length)
+    sample_along(poses, grid)
+    for pose in poses:
+        grid.track_body(pose, BODY)
+
+
+def test_back_out_turns_back_onto_the_probe_line_first():
+    """EXP_SURVEY_003 R14 acceptance r14k1: the probe ended 10 deg off its line, backing
+    straight would leave the scanned strip, so the back-out was cut 1.94 -> 0.94 m and the
+    rover stopped next to the box where it could not turn."""
+    grid = EvidenceGrid(FIELD, POLICY)
+    probe_strip(grid, (1.0, 2.0, 0.0), 3.5)
+    here = (4.5, 2.0, math.radians(10.0))
+    reverse_ok = lambda pose, target: grid.reverse_allowed(pose, target, BODY)  # noqa: E731
+    spin_ok = lambda pose, yaw: grid.spin_allowed(pose, yaw, BODY)  # noqa: E731
+    assert not reverse_ok(here, (here[0] - 2.0 * math.cos(here[2]), here[1] - 2.0 * math.sin(here[2]), here[2]))
+    assert grid.spin_allowed(here, 0.0, BODY)
+    yaw, d = coverage.back_out_plan(here, 0.0, 2.0, reverse_ok, spin_ok)
+    assert yaw == 0.0 and d == pytest.approx(2.0)
+    # Without the turn: the old, shortened back-out.
+    no_yaw, short = coverage.back_out_plan(here, 0.0, 2.0, reverse_ok, lambda pose, yaw: False)
+    assert no_yaw is None and 0.0 < short < 2.0 - 0.2
+    # On the line already: no turn. Far off it: no turn either (not a small correction).
+    assert coverage.back_out_plan((4.5, 2.0, 0.0), 0.0, 2.0, reverse_ok, spin_ok) == (None, pytest.approx(2.0))
+    assert coverage.back_out_plan((4.5, 2.0, 0.6), 0.0, 2.0, reverse_ok, spin_ok)[0] is None
+
+
+def test_in_place_turn_only_sweeps_scanned_ground_or_the_track():
+    grid = EvidenceGrid(FIELD, POLICY)
+    probe_strip(grid, (1.0, 2.0, 0.0), 3.5)
+    here = (4.5, 2.0, 0.0)
+    assert grid.spin_allowed(here, math.radians(8.0), BODY)          # inside the swath margin
+    assert not grid.spin_allowed(here, math.radians(20.0), BODY)     # a corner leaves the strip
+    for y in (1.6, 2.4):                                             # neighbouring lanes scanned
+        sample_along(track((1.0, y, 0.0), 3.5), grid)
+    assert grid.spin_allowed(here, math.radians(20.0), BODY)
+    assert not grid.spin_allowed(here, math.radians(90.0), BODY)     # sweeps unscanned ground
+    grid.add_sample(5.1, 2.6, valid=True, indication=True)           # an indication at a front corner
+    assert not grid.spin_allowed(here, math.radians(20.0), BODY)
+
+
+def test_leaving_a_keep_out_margin_may_back_over_approach_ground_outside_the_polygon_only():
+    """EXP_SURVEY_003 R14 acceptance r14k1: a zone found while pivoting at a probe approach
+    outside the polygon, unscanned approach ground behind: the rover held and Nav2
+    recoveries backed it out blindly after 90 s in the zone."""
+    grid = EvidenceGrid(FIELD, POLICY)
+    outside = (9.0, 2.0, math.pi)          # facing the polygon edge x = 8 from outside
+    back = (9.7, 2.0, math.pi)
+    assert not grid.reverse_allowed(outside, back, BODY)
+    assert grid.reverse_allowed(outside, back, BODY, approach_ground=True)
+    inside = (6.0, 2.0, 0.0)               # polygon ground behind is not approach ground
+    assert not grid.reverse_allowed(inside, (5.0, 2.0, 0.0), BODY, approach_ground=True)
+    edge = (10.5, 2.0, math.pi)            # off the grid behind (polygon + 3 m pad): approach ground
+    assert not grid.reverse_allowed(edge, (11.5, 2.0, math.pi), BODY)
+    assert grid.reverse_allowed(edge, (11.5, 2.0, math.pi), BODY, approach_ground=True)
+    grid.mark_zone_time(zone_at(10.2, 2.0, 0.2), 5.0)   # never into a zone
+    assert not grid.reverse_allowed(outside, back, BODY, approach_ground=True)
+
+
+def test_zone_escape_never_backs_deeper_into_a_zone():
+    pose = (3.25, 1.2, 0.0)
+    behind = zone_at(2.2, 1.2, 0.6)                       # touches the rear, deeper further back
+    assert coverage.zone_escape(pose, POLICY, BODY, behind, boxes_lethal((4.0, 9.0, 0.0, 3.0)),
+                                lambda target: True) is None
+
+
+def test_probe_order_keeps_the_set_and_shortens_the_transit():
+    raw = []
+    for k, (x, y, yaw) in enumerate([(9.5, 1.0, math.pi), (-1.5, 3.0, 0.0), (9.5, 3.0, math.pi), (-1.5, 1.0, 0.0),
+                                     (5.0, -1.5, math.pi / 2), (3.0, 5.5, -math.pi / 2)]):
+        raw.append(coverage.Probe((x, y, yaw), 0.5, 1.0, ((k, k),)))
+    start = (0.0, 0.0)
+    ordered = coverage.order_probes(raw, start)
+    assert sorted(p.targets for p in ordered) == sorted(p.targets for p in raw)
+    assert coverage.probe_route_s(ordered, start) < 0.7 * coverage.probe_route_s(raw, start)
+    assert coverage.order_probes([], start) == []
+    assert coverage.order_probes(raw[:1], start) == raw[:1]
 
 
 def test_unreachable_causes_and_completion():
@@ -601,7 +702,7 @@ def test_zone_found_mid_survey_is_planned_around_and_the_survey_completes():
         grid.set_unreachable_from(boxes_lethal())
         grid.set_keepout_from(in_zone)
         cells = int(0.5 * 0.02 * grid.areas()["reachable"] / POLICY.cell_m ** 2)
-        probes, inaccessible = coverage.plan_probes(grid, POLICY, BODY, lethal, (0.0, 0.0), skip_budget_cells=cells)
+        probes, inaccessible, _ = coverage.plan_probes(grid, POLICY, BODY, lethal, (0.0, 0.0), skip_budget_cells=cells)
         grid.inaccessible = inaccessible
         for probe in probes:
             drive(track(probe.approach, probe.run_in_m + probe.length_m))
@@ -613,3 +714,96 @@ def test_zone_found_mid_survey_is_planned_around_and_the_survey_completes():
     assert a["keepout"] > 0.0 and a["suspected"] > 0.0
     assert coverage.completion(a, 0.02)[0] == "completed", a
     assert a["valid_scanned"] >= 0.85 * a["requested"] - a["keepout"] - a["suspected"]
+
+
+def circle(x, y, r, n=16):
+    return [(x + r * math.cos(2 * math.pi * k / n), y + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
+def test_zone_growth_is_measured_outside_the_polygons_of_the_last_replan():
+    old = [circle(3.0, 1.3, 0.50)]
+    assert coverage.polygon_growth_m([circle(3.0, 1.3, 0.51)], old) == pytest.approx(0.01, abs=0.005)
+    assert coverage.polygon_growth_m([circle(3.0, 1.3, 0.40)], old) == 0.0  # shrinking never replans
+    assert coverage.polygon_growth_m([circle(3.2, 1.3, 0.50)], old) == pytest.approx(0.2, abs=0.02)
+    assert coverage.polygon_growth_m([circle(3.0, 1.3, 0.5), circle(6.0, 2.0, 0.5)], old) > 2.0  # a new zone
+    assert math.isinf(coverage.polygon_growth_m([circle(3.0, 1.3, 0.5)], []))
+    assert coverage.polygon_growth_m([], old) == 0.0
+
+
+def test_zone_behind_with_unscanned_ground_there_is_left_forward():
+    """EXP_SURVEY_003 R14 regression run 1: the zone appeared while the rover pivoted at
+    a lane start outside the polygon; behind it only unscanned approach ground."""
+    zone = zone_at(2.6, 1.2, 0.85)
+    pose = (3.25, 1.2, 0.0)
+    move = coverage.zone_escape(pose, POLICY, BODY, zone, boxes_lethal(), lambda target: False)
+    assert move is not None and move[0] == "forward"
+    end = (pose[0] + move[1], pose[1], 0.0)
+    assert not footprint_touches(end, zone, POLICY.obstacle_clearance_m, outline=True)
+    # The shortest such move: 0.1 m less still touches the zone.
+    assert footprint_touches((pose[0] + move[1] - 0.1, pose[1], 0.0), zone, POLICY.obstacle_clearance_m,
+                             outline=True)
+
+
+def test_zone_escape_prefers_scanned_ground_behind_and_never_goes_deeper():
+    ahead = zone_at(4.6, 1.2, 0.6)
+    pose = (3.25, 1.2, 0.0)
+    assert coverage.zone_escape(pose, POLICY, BODY, ahead, boxes_lethal(), lambda target: True)[0] == "back"
+    assert coverage.zone_escape(pose, POLICY, BODY, ahead, boxes_lethal(), lambda target: False) is None
+    behind = zone_at(2.6, 1.2, 0.85)
+    blocked = boxes_lethal((4.3, 4.6, 0.8, 1.6))  # a rock right ahead
+    assert coverage.zone_escape(pose, POLICY, BODY, behind, blocked, lambda target: False) is None
+    assert coverage.zone_escape(pose, POLICY, BODY, zone_at(9.0, 9.0, 0.5), boxes_lethal(), lambda t: False) is None
+
+
+def test_points_near_zone_polygons():
+    square = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+    xs, ys = np.array([0.5, 1.5, 1.95, 3.0]), np.array([0.5, 0.5, 0.5, 3.0])
+    assert coverage.near_polygons(xs, ys, [square], 0.96).tolist() == [True, True, True, False]
+    assert coverage.near_polygons(xs, ys, [], 1.0).tolist() == [False] * 4
+
+
+def test_ground_reachable_only_through_a_zone_is_not_entered_and_makes_the_survey_partial():
+    """AREA_SURVEY_AND_HAZARD_ROUTING rule 7: a wall across the field with one gap; a
+    suspected-hazard zone sits in the gap. Probes never cross the zone; the ground a
+    probe could reach without the zone is reported unreachable (behind keep-out) and the
+    survey ends partial; ground no probe reaches anyway stays "beyond detector reach"."""
+    field = [(0.0, 0.0), (6.0, 0.0), (6.0, 3.0), (0.0, 3.0)]
+    wall = boxes_lethal((3.0, 3.2, -10.0, 0.8), (3.0, 3.2, 2.2, 10.0))  # gap y 0.8..2.2
+    zone = zone_at(3.1, 1.5, 0.5)
+    lethal = lambda xs, ys: wall(xs, ys) | zone(xs, ys)  # noqa: E731
+
+    def scanned_west():
+        grid = EvidenceGrid(field, POLICY)
+        west = grid.cx < 2.9  # the rover has validly scanned everything west of the wall
+        grid.state[west] = SCANNED_NO_INDICATION
+        grid.motion_scanned[west] = True
+        grid.set_unreachable_from(wall)
+        return grid
+
+    grid = scanned_west()
+    grid.set_keepout_from(zone)
+    probes, inaccessible, blocked = coverage.plan_probes(grid, POLICY, BODY, lethal, (1.0, 1.5), terrain_fn=wall)
+    assert blocked.any() and not (blocked & inaccessible).any()
+    # Ground past the gap and next to the zone; the rest past the wall is beyond any
+    # straight probe from the scanned side anyway (inaccessible, completion unaffected).
+    assert np.any(grid.cx[blocked] > 3.2) and np.all(np.hypot(grid.cx - 3.1, grid.cy - 1.5)[blocked] < 1.5)
+    assert np.any(inaccessible & (grid.cx > 3.2))
+    for probe in probes:  # nothing planned through the zone
+        assert not any(footprint_touches(p, zone, 0.0, outline=True)
+                       for p in track(probe.approach, probe.run_in_m + probe.length_m))
+    grid.inaccessible, grid.zone_blocked = inaccessible, blocked
+    a = grid.areas()
+    assert a["zone_blocked"] == pytest.approx(np.count_nonzero(blocked & grid.inside) * POLICY.cell_m ** 2)
+    assert a["reachable"] + a["unreachable"] == pytest.approx(a["requested"], abs=1e-6)
+    grid.state[grid.inside & ~grid.unreachable] = SCANNED_NO_INDICATION  # everything else scanned
+    assert coverage.completion(grid.areas(), 0.02)[0] == "partial"
+    grid.zone_blocked[:] = False
+    assert coverage.completion(grid.areas(), 0.02)[0] == "completed"  # the same ground without the zone cause
+
+    # Control: the same wall without a zone; nothing is zone-blocked and the cells the
+    # zone blocked are reached by probes through the gap.
+    grid = scanned_west()
+    probes, _, none = coverage.plan_probes(grid, POLICY, BODY, wall, (1.0, 1.5), terrain_fn=wall)
+    assert not none.any()
+    targets = {cell for probe in probes for cell in probe.targets}
+    assert {(int(iy), int(ix)) for iy, ix in zip(*np.nonzero(blocked))} <= targets

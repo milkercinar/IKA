@@ -56,6 +56,12 @@ LETHAL = 100                      # /global_costmap/costmap OccupancyGrid: letha
 MIN_VALID_OF_REACHABLE = 0.98
 MAX_BODY_UNSCANNED_M2 = 0.5
 SURVEY_WALL_TIMEOUT_S = 2400.0
+ZONE_BLOCKED_REASON = "reachable only through a suspected-hazard keep-out zone, not entered"
+
+# Humble Nav2 action servers abort in their SIGINT cleanup when a behavior is still
+# publishing (EXP_SURVEY_003 attempt 11: rcl_action feedback; R14 regression zr2:
+# rcl publisher). Only these exact signatures after SIGINT are tolerated.
+TEARDOWN_ABORTS = ("feedback publisher is invalid", "failed to publish message: failed to publish data")
 
 
 def target_xy():
@@ -241,7 +247,22 @@ class TestHazardKeepout(unittest.TestCase):
         self.assertGreaterEqual(final.unreachable_area_m2 + 1e-6, keepout)
         self.assertGreaterEqual(final.suspected_hazard_count, 1)
         self.assertEqual(wrapped.status, GoalStatus.STATUS_SUCCEEDED)
-        self.assertEqual(final.phase, "completed", final.detail)
+        # Rule 7 (ADR 2026-11-23 R14 Bölge Tepkisi): ground a probe could reach only
+        # through the zone is not entered and ends the survey partial with that reason.
+        # The ADR revised test_sim_survey before the R14 acceptance but missed this test,
+        # which still expected completed; acceptance r14k1-3 ended partial for 0.1 m2
+        # next to the zone in 3/3 runs (EXP_HAZARD_001 Deneme 5). Revised to the same
+        # rule: partial only for that cause (unknown within the completion share,
+        # route-unreachable 0, reason in the detail), otherwise completed.
+        zone_blocked = float(re.search(r"only through keep-out ([0-9.]+) m2", final.detail).group(1))
+        if zone_blocked > 0:
+            self.assertEqual(final.phase, "partial", final.detail)
+            self.assertEqual(final.completion_code, "PARTIAL_UNSCANNED_OR_UNREACHABLE")
+            self.assertIn(ZONE_BLOCKED_REASON, final.detail)
+            self.assertLessEqual(final.unknown_area_m2 + final.degraded_area_m2, 0.02 * reachable + 1e-6)
+            self.assertEqual(float(re.search(r"route-unreachable ([0-9.]+) m2", final.detail).group(1)), 0.0)
+        else:
+            self.assertEqual(final.phase, "completed", final.detail)
         # Scanned share of the reachable ground: valid no-indication cells plus the
         # suspected cells outside the keep-out zones (scanned, with an indication; the
         # grid marks them over the detector footprint, wider than the zone). Counting
@@ -281,7 +302,8 @@ class TestHazardKeepout(unittest.TestCase):
         print(f"EXP_HAZARD_001: map archive {path}: layers {sorted(manifest['layers'])}, points "
               f"{0 if points is None else len(points.xyz)}", flush=True)
         self.assertEqual(manifest["missing"], [])
-        self.assertEqual(manifest["outcome"]["phase"], "completed")
+        self.assertEqual((manifest["outcome"]["phase"], manifest["outcome"]["completion_code"]),
+                         (final.phase, final.completion_code))  # completed, or partial for rule 7 only
         self.assertEqual(grids["survey_state"].data.reshape(-1).tolist(), list(grid.cells))
         self.assertEqual([z["zone_id"] for z in archived_zones], [z.zone_id for z in zones])
         self.assertGreater(len(points.xyz), 0)
@@ -299,6 +321,6 @@ class TestShutdown(unittest.TestCase):
             if info.process_name.startswith(("behavior_server", "bt_navigator")) and info.returncode == -6:
                 text = "".join(o.text.decode(errors="replace") for o in proc_output
                                if o.process_name == info.process_name)
-                if "signal_handler(SIGINT" in text and "feedback publisher is invalid" in text:
+                if "signal_handler(SIGINT" in text and any(sig in text for sig in TEARDOWN_ABORTS):
                     continue
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")

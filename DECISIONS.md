@@ -1,5 +1,30 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-23 — R14 Bölge Tepkisi: Büyüme Toleransı, Şişirilmiş Keep-out Maskesi, Kendi İzinden Geri Çekilme (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma, testler yap ... test sonuçlarına göre projeyi revize edip en iyi duruma getir"; EXP_SURVEY_003 R14 regresyonu). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0, `survey-policy-v0.1` ve `hazard-policy-v0.1` bölge kuralları değişmez; yalnız Nav2'ye giden özel maske (`/rover_hazard/keepout_mask`) ve taramanın iç tepkisi değişir.
+
+Context:
+- EXP_SURVEY_003 R14 regresyonu deneme 1: bölge her yeni gözlemde birkaç cm büyüdü, her güncelleme hedefi iptal etti; büyük kutu `partial` %21 (7 `hazard_replan`).
+- Deneme 2: Nav2 Humble'da filtreler katmanlardan sonra uygulanır (`layered_costmap`), KeepoutFilter çıktısı şişirilmez; planlayıcı gövde merkezini bölge kenarına sürdü, keep-out içinde gövde 0.44 m².
+- Deneme 3: bölge, aracın arkasında yalnız taranmamış yaklaşma zemini varken çıktı ("hold"); sonda sonrası geri çekilme "taranmış zemin yok" diye 1.95 → 1.05 / 0.05 m kısaldı ve araç dönemeyeceği noktada sıkıştı. Gövdenin kendi geldiği iz, yeni bir zemine çıkmadan geri dönülebilecek tek yoldu.
+- Araştırma: olay tetiklemeli yeniden planlamada histerezis/bekleme (arXiv 2610.09302); Nav2 KeepoutFilter belgesi (docs.nav2.org, maske değerleri). Kendi izinden geri dönüş bu projenin kanonik madde 3 yorumudur; dış kaynakla doğrulanmadı.
+
+Decision:
+- **Yeniden planlama toleransı** (`keepout.replan_growth_m` 0.10 m): bölge listesi değişince her zaman kaydedilir ve ölçülür; izlenen hedef yalnız yeni bir bölge ya da son yeniden planlamadaki çokgenlerin dışına > 0.10 m büyüme varsa iptal edilir.
+- **Maske şişirmesi** (`rover_hazard`, `mask.footprint_padding_m` = Nav2 global `footprint_padding` 0.10, `mask.ring_min_value` 50): bölgeye uzaklığı ≤ iç yarıçap (0.386 + 0.10) olan hücreler 100 (ölümcül), çevrel yarıçapa (0.873 + 0.10) kadar 99 → 50 doğrusal, başka yer -1. Ölçüler `sandbox_dimensions.yaml` ayak izinden; dolgu eşitliği birim testle bağlı. Tarama bu şişirilmiş bandı arazi engeli saymaz (bölgeleri kendisi ayak izi + payla planlar).
+- **Bölgeden çıkış** (`coverage.zone_escape`): en kısa düz hareket; geri yalnız geçerli taranmış zemine ya da gövdenin bu görevdeki kendi izine, ileri yalnız dedektör geçerli örnek verirken (dedektör önde tarar) ve arazi engeline pay bırakarak; iki yönde de ayak izi + pay hiçbir adımda başlangıçtakinden fazla bölgeye değmez; eşitlikte geri. Hiçbiri yoksa Nav2'ye bırakılır ("held").
+- **Kendi izinden geri çekilme** (`EvidenceGrid.body_track`, `reverse_allowed`): geri gitmede yeni kaplanan hücre ya geçerli taranmış ya da gövdenin bu görevde zaten üstünde olduğu hücre olmalı; belirti ya da bölge hücresi asla. Kanonik madde 3'ün simülasyon yorumu (sahip incelemesi açık, madde 3'e not düşüldü): iz, aracın zaten bulunduğu zemindir; taranmış sayılmaz. Kalan risk: lokalizasyon hatasıyla izden sapma ve ilk geçişte tepki vermeyen düzenekler. Sonda öncesi `scanned_behind` kontrolü değişmez (yalnız taranmış).
+- **Sonda sırası** (`coverage.order_probes`): boşluk turu sonda kümesi değişmez; sıra, tahmini geçiş süresine (mesafe / 0.3 m/s + dönüş / 0.6 rad/s, sim Nav2 ayarlarından) göre en yakın-önce ve 2-opt ile kurulur. Kapsam sıraya bağlı değildir (dönüş kontrolleri tur öncesi taranmış zemine ve sondanın kendi izine bakar).
+- **Şerit yeniden denemesi**: bölge, şerit hiç sürülmeden çıktıysa şerit en yeni haritayla bir kez yeniden kurulur; `lane_blocked` olunca tanı dökümü yazılır.
+- **Kanonik madde 7 uygulaması** (`coverage.plan_probes(terrain_fn=...)`, `EvidenceGrid.zone_blocked`): hiçbir sondanın ulaşamadığı boşluk hücresi bir kez de bölgeler yok sayılarak (yalnız arazi) denenir; o zaman ulaşılabiliyorsa "yalnız şüpheli bölgeden geçerek ulaşılabilir" sayılır: girilmez, erişilemez alanda raporlanır (`only through keep-out` m²) ve tarama gerekçesiyle `partial` biter. Arazi yüzünden hiçbir ayak izi-temiz pozun ulaşamadığı zemin önceki gibi "beyond detector reach"tir ve tek başına `partial` yapmaz (dilim 2b). Önceden bölge de arazi gibi sayılıyordu ve bölge arkasındaki zemin `completed` içinde kalıyordu: madde 7 ile çelişki. Her turda yeniden değerlendirilir. Sınıflandırma; aracın hareketi değişmez. `test_sim_survey` engelli alan ölçütü koşudan önce revize edildi: `completed`, ya da tek nedeni bu zemin olan `partial` (route-unreachable 0, bölge var, gerekçe ayrıntıda).
+
+Consequences:
+- Birim: `rover_survey` 62 (büyüme ölçümü, ileri kaçış, geriye derinleşmeme, iz üzerinden geri, belirti/bölge hücresine asla, sonda sırası, madde 7 duvar boşluğundaki bölge), `rover_hazard` 10 (yarıçaplar + dolgu eşitliği, maske halkası).
+- Keep-out içinde gövde ölçüsü engelli taramalarda da kabul ölçütüdür (`test_sim_survey.py`).
+- Kendi izinden geri gitme, tarama dışı yaklaşma zemininde (poligon dışı) de geçerlidir; bu zemin doğrulanmamıştır ama araç zaten oradan geçmiştir. Fiziksel sahada iz doğruluğu (lokalizasyon hatası) TBD; sim yalnız.
+- Gazebo sonuçları EXP_SURVEY_003 R14 regresyonu, EXP_HAZARD_001 ve EXP_SURVEY_004 kayıtlarında.
+
 ## 2026-11-22 — R13 Görev Başına Harita Arşivi (kaydet / geri yükle, simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "ne yapman gerekiyorsa sırasıyla yap ... bitirene kadar çalış"; R13 kapsamı, R6'dan taşınan madde). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; geri yükleme özel ad alanında (`/rover_map_archive`, R7 `/lidar_self_filter` emsali).
@@ -17,6 +42,7 @@ Consequences:
 - Testler: `test_map_archive.py` (gidiş-dönüş, eksik katman kaydı, bozulmuş/eksik dosya ve biçim reddi, aynı saniyede üzerine yazmama), `test_mission_map_node.py` (ROS grafiğinde bitmemiş görev kaydedilmez, bitende bir kez kaydedilir, oynatıcı özel ad alanında aynı veriyi verir); Gazebo: `test_sim_hazard.py` arşivin oluştuğunu, katmanların tam olduğunu ve kanıt ızgarasının son yayınla aynı olduğunu denetler.
 - Disk: görev başına birkaç MB'a kadar (nokta sayısına bağlı); temizlik operatöre aittir.
 - Açık: arşivlenen haritaya yeniden konumlanma, Ground Station'a arşiv aktarımı (R10/T5).
+
 
 ## 2026-11-22 — R13/R14: Taranmamış Zeminde Geçiş Maliyeti ve Şerit Ucu Geri Dönüşü (simülasyon)
 
