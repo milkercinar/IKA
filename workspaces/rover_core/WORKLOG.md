@@ -1,5 +1,20 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R11/R15: İlker'in algılama soruları kararlaştırıldı ve bringup'a işlendi
+
+- İnsan sorumlu: Oğuzhan Elmas ("C, ama A daki uyarı da olsun. ama önce ilkerin sorularını çözelim"; "tamam, önerdiğin gibi yapalım. hadi")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R11-PERCEPTION-BRINGUP-053`
+- Yapılanlar:
+  - ADR "R11/R15 Algılama: Model Dağıtımı, Sim İmajında onnxruntime, `detections` Argümanı, R11 İş Bölümü".
+  - `sim.launch.py detections:=true|false` ve `detections_model`: onnxruntime ya da model dosyası yoksa sim açılır, neden günlükte; model tablosu `rover_perception`'dan okunur.
+  - `Dockerfile.sim` son katmanı `onnxruntime==1.23.2` (CPU) + `numpy<2`.
+  - `GIT_WORKFLOW.md` `ai-models-*` ön sürüm kuralı; `DOCKER_AND_DEVCONTAINER.md` `xhost +si:` düzeltmesi.
+  - `test_sim_detections.py` (iki durumu da sınar), duman paketine eklendi.
+  - İlker'in HANDOFF kayıtlarına Rover Core yanıtı (2026-11-25 algılama, 2026-11-07 GUI kapandı, 2026-11-04 meta veri, I10 ertelendi); `_shared/HANDOFF.md` İlker'e özet.
+- Doğrulama: `test_sim_detections` PASSED (mevcut imajda "onnxruntime yok" yolu); imaj derlemesi bu makinede DOĞRULANAMADI (host saati geride: apt "Release file ... not valid yet"; dünkü TLS hatasıyla aynı kök neden; katman `Dockerfile.ai`daki çalışan kurulumla aynı); doğrulayıcılar ve yerel CI.
+- Sonraki adım: İlker'in `ai-models-v1` yüklemesi ve çeviri fonksiyonu PR'ı; Rover Core'da düşük batarya (C + A'nın uyarısı).
+
 ## 2026-11-24 - R12: sağlayıcı eşitliği (EXP_GCS_003), Gateway erken durdurma düzeltmesi, Fake Rover kusuru
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")

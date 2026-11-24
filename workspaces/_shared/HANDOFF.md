@@ -12,7 +12,7 @@
 - Senden beklenen:
   1. `ai-models-v1` yüklemesi;
   2. `ai/models/README.md` / `demo_perception.sh`'ta bringup cümlesinin güncellenmesi;
-  3. model dosyasıyla `test_sim_detections.py`'yi kendi makinende koşman (bu makinede ONNX yok, yalnız "dosya yok" yolu doğrulandı);
+  3. sim imajını yeniden derleyip (`--profile sim build`) model dosyasıyla `test_sim_detections.py`'yi kendi makinende koşman. Rover Core makinesinde ONNX yok; imaj derlemesi de host saati geride olduğu için doğrulanamadı (apt "Release file ... not valid yet"). Yalnız "onnxruntime yok" yolu doğrulandı. Derleme ya da test sonucunu bildir;
   4. çeviri fonksiyonu PR'ı.
 - Kapandı: 2026-11-07 GUI kaydı (çalıştırma izinleri zaten 100755, `xhost` küçük harfe düzeltildi).
 - Kabul: İlker uygulamaları kendi kayıtlarında bildirir; R11 Gazebo kabulü Rover Core'da.

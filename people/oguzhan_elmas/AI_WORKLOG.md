@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R11-PERCEPTION-BRINGUP-053 — İlker'in algılama soruları: model dağıtımı, imaj, başlatma, R11 iş bölümü
+
+- Kayıt durumu: PARTIAL (kararlar verildi ve Rover Core tarafı uygulandı; model dosyasıyla tespit denemesi İlker'in makinesinde; R11 `TODO`)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner ve karar veren; "ama önce ilkerin sorularını çözelim" ve önerilere "tamam, önerdiğin gibi yapalım. hadi"
+- İstek ve kapsam: İlker'in Oğuzhan aracılığıyla ilettiği istek: model dağıtımı (`ai-models-v1`), algılamanın koştuğu konteyner, başlatma biçimi, R11 çeviri iş bölümü; küçük: çalıştırma izinleri ve `xhost`. Önce seçenekler artı/eksi ile sunuldu, Oğuzhan onayından sonra uygulandı.
+- Başlangıç durumu: `origin/develop` `9253a7d` (teslim öncesi `eedff14` birleştirildi). Doğrulanan: bringup'ta algılama yok; onnxruntime yalnız `Dockerfile.ai`'da; tespit düğümü torch kullanmıyor; sim imajında cv_bridge/vision_msgs var; iki betik zaten `100755`; bu makinede ONNX dosyası ve onnxruntime yok.
+- Ayrıntılı yapılanlar:
+  - ADR (Accepted, Oğuzhan): `ai-models-v1` pre-release koşullarıyla; algılama sim imajında; `detections` argümanı; R11 iş bölümü (İlker çeviri fonksiyonu PR'ı, Rover Core bağlama ve Gazebo testi, meta veri parametrelerden); I10 ertelendi.
+  - `sim.launch.py`: `detections`, `detections_model`, `detections()` (onnxruntime ve model dosyası denetimi, `LogInfo` ile neden), ortak `perception_pythonpath()`.
+  - `Dockerfile.sim` onnxruntime katmanı; `GIT_WORKFLOW.md`; `DOCKER_AND_DEVCONTAINER.md`.
+  - `test_sim_detections.py` + CMake + `run_sim_acceptance.sh` duman paketi; kontrol listesi satırı.
+  - `workspaces/ai_perception/HANDOFF.md`'de dört kayda "Rover Core yanıtı"; `_shared/HANDOFF.md` özet.
+- Değiştirilen/oluşturulan dosyalar: `DECISIONS.md`; `docker/Dockerfile.sim`; `docs/04_software/{GIT_WORKFLOW.md,DOCKER_AND_DEVCONTAINER.md}`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_detections.py,CMakeLists.txt}`; `scripts/run_sim_acceptance.sh`; `workspaces/ai_perception/HANDOFF.md` (yalnız yanıt satırları); `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/MVP_PLAN.md` (R11); `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi. `rover_perception` ve `ai/` dosyalarına dokunulmadı.
+- Doğrulama: `test_sim_detections` PASSED (onnxruntime yok yolu: sim saati ilerledi, günlükte neden, düğüm yok); imaj derlemesi bu makinede DOĞRULANAMADI (host saati geride: apt "Release file ... not valid yet"; dünkü TLS hatasıyla aynı kök neden; katman `Dockerfile.ai`daki çalışan kurulumla aynı); doğrulayıcılar ve yerel CI teslim öncesi.
+- Çalıştırılmayanlar: model dosyasıyla tespit (ONNX bu makinede yok); `detections:=true` açıkken RTF ölçümü; Jetson imajı.
+- Git teslimi: `feature/r11-perception-bringup` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: İlker: `ai-models-v1` yüklemesi, README/demo güncellemesi, model dosyasıyla test, çeviri fonksiyonu PR'ı.
+- Açık riskler ve TBD: `Dockerfile.sim` yeni katmanı derlenerek doğrulanmadı (host saati; Oğuzhan'ın makinesinde `timedatectl` / NTP kontrolü önerildi, sistem ayarına dokunulmadı); İlker'in derlemesi bekleniyor. Simülasyon CPU'su tespitle paylaşılacak (ölçülmedi). `numpy<2` pip kurulumu sim imajında sistem numpy'sinin üstüne geçer (AI imajındaki düzenle aynı); tarama birim testleriyle doğrulanmalı.
+- Sonraki adım: düşük batarya (Oğuzhan: C + A'nın uyarısı).
+
 ## 2026-11-24 — R12-GCS-PARITY-052 — Sağlayıcı eşitliği (EXP_GCS_003), Gateway erken durdurma düzeltmesi, Fake Rover kusuru
 
 - Kayıt durumu: PARTIAL (Gazebo tarafı geçti; Fake Rover tarafı Zeynep'in düzeltmesini bekliyor)
