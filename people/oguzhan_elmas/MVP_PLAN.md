@@ -313,12 +313,19 @@ Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDA
 - Dilimler: (0) fizik denemesi EXP_TERRAIN_001; (1) test dünyası ve gerçek geometri manifesti; (2) harita: adım, yön bilgili eğim, negatif engel ve gölge; (3) `rover_vehicle` ileri harita kapısı ve devrilme bekçisi; (4) Nav2 politikası ve görüş mesafesine bağlı hız; (5) merdiven kipi; (6) eğimli arazide tarama.
 - Kabul kriterleri:
   - [ ] Eğim parkurunda sınır altı eğimlere girip çıkıyor, sınır üstünü geçilmez sayıyor (3/3).
-  - [ ] Çukur, hendek, uçurum ve merdiven boşluğu poligonlarına gövde girişi 0; hedef ötedeyse dolaşma ya da gerekçeli sonuç (3/3).
+  - [ ] Çukur, hendek, uçurum ve merdiven boşluğu poligonlarına gövde girişi 0; hedef ötedeyse dolaşma ya da gerekçeli sonuç (3/3). (Kısmi 2026-11-25: çukur, hendek, uçurum EXP_TERRAIN_002 3/3; merdiven boşluğu ve uçurum altına dolaşarak ulaşma açık.)
   - [ ] Merdiven çıkış ve iniş, açık kenara giriş 0, roll sınır altında (3/3).
   - [ ] Devrilme bekçisi ve ileri harita kapısı testleri (3/3).
   - [ ] Eğimli alanda tarama; erişilemez zemin gerekçesiyle, "safe/clear" yok (3/3).
-  - [ ] Düz alan regresyonu her dilimden sonra geçiyor.
-- Son oturum: 2026-11-24 — `R16-DOCS-058`: sahip kararı ADR'ye işlendi, gereksinim ve test dünyası belgeleri yazıldı, mekanik değerler için handoff açıldı. Tek sonraki adım: EXP_TERRAIN_001 fizik denemesi.
+  - [ ] Düz alan regresyonu her dilimden sonra geçiyor. (2026-11-25 negatif engel dilimi: `run_sim_acceptance.sh all` 19/19.)
+- Son oturum: 2026-11-25 — `R16-NEGATIVE-OBSTACLES-060` (önce `R16-DOCS-058`):
+  - EXP_TERRAIN_001 fizik denemesi: L1 palet 30°'ye çıkar, 35°'ye çıkamaz; basamak ≤ 8 cm; merdiven yok. Önü kalkık deneme paleti merdiveni açar ama kenarda öne devrilir; mekanik ekibe girdi.
+  - Zorlu arazi dünyası (üretilmiş; eğim, basamak, merdiven, çukurlu/hendekli düzlük, kayalık; ağaç/kaya).
+  - Harita negatif engel kuralları ve ileri harita kapısı.
+  - Konum zinciri düzeltmeleri: `level_correction`, GLIM kırpması, oylanan zemin, örtü kuralı.
+  - EXP_TERRAIN_002 3/3 (çukur/hendek etrafından dolaşma, giriş 0, düşüş 0, konum ≤ 0.30 m); düz alan 19/19.
+  - Eğim parkuru, dağ (3B yüzey) ve devrilme bekçisi `feature/r16-slopes-wip` dalında, henüz geçmiyor.
+  - Tek sonraki adım: EXP_TERRAIN_003 eğim parkuru.
 
 ### T1 — Airy 96 aday LiDAR geometrisi sim fixture'ı
 

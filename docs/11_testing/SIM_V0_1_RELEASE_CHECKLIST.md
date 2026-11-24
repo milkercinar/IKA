@@ -40,6 +40,7 @@ Gateway testleri için broker (yalnız sim konteynerinin ağ alanında, kimlik d
 | R12 | EXP_SURVEY_006 (LiDAR kaybı) | `test_sim_survey_lidar` | test dosyasında | 3/3 PASSED |
 | R12 | EXP_SURVEY_007 (dedektör sessizliği) | `test_sim_survey_detector_silence` | test dosyasında | 3/3 PASSED |
 | R12 | EXP_SURVEY_008 (düşük batarya: uyarıda yeni tarama reddi, kritikte kendi izinden dönüş) | `test_sim_survey_battery` | test dosyasında | 3/3 PASSED |
+| R16 | EXP_TERRAIN_002 (zorlu arazi düzlüğü: çukur/hendek/uçurum, giriş 0) | `test_sim_terrain_negative` (`terrain` paketi; `sim-v0.1` kapsamı dışında) | test dosyasında | 3/3 PASSED |
 | R14 | EXP_HAZARD_001 | `test_sim_hazard` | test dosyasında | PASSED (R12 regresyonları) |
 | R9 | EXP_GATEWAY_001 | `test_sim_gateway_survey` (broker) | test dosyasında | 3/3 PASSED |
 | R12 | EXP_GATEWAY_003 (MQTT Durdur) | `test_sim_gateway_stop` (broker) | test dosyasında | 3/3 PASSED |
