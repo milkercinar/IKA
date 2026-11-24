@@ -640,6 +640,14 @@ class SurveyNode(Node):
             return "map pose not current (localization lost)"
         return "detector samples not valid"
 
+    def hold_label(self) -> str:
+        """Goal-counter label for a survey stopped by an evidence hold (log only, R12)."""
+        if self.detector_silent():
+            return "detector_silent"
+        if self.last_invalid_reason == coverage.LOCALIZATION_NOT_CURRENT:
+            return "localization_lost"
+        return "detector_failed"
+
     def detector_usable(self) -> bool:
         """At least half of the last readings were valid samples."""
         return len(self.recent_valid) >= 5 and sum(self.recent_valid) >= len(self.recent_valid) / 2
@@ -1193,7 +1201,7 @@ class SurveyNode(Node):
             else:
                 self.set_transit_cost(transit)
                 outcome = self.drive_to(handle, pose, guard_turn=True)
-            goals[outcome] += 1
+            goals[self.hold_label() if outcome == "detector_failed" else outcome] += 1
             self.get_logger().info(f"survey {goal.mission_id}: {label} goal "
                                    f"({pose[0]:.2f}, {pose[1]:.2f}, {math.degrees(pose[2]):.0f} deg) {outcome}")
             if outcome == "detector_failed":

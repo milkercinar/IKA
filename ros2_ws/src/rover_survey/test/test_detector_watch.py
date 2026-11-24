@@ -36,6 +36,7 @@ def test_silence_counts_as_failing_and_old_valid_readings_are_no_recovery(node):
     assert node.detector_failing()
     assert not node.detector_recovered()
     assert node.invalid_cause() == "no detector readings (detector silent)"
+    assert node.hold_label() == "detector_silent"
 
 
 def test_readings_again_recover_and_the_cause_follows_the_last_invalid_reason(node):
@@ -44,10 +45,12 @@ def test_readings_again_recover_and_the_cause_follows_the_last_invalid_reason(no
     node.last_invalid_reason = LOCALIZATION_NOT_CURRENT
     assert node.detector_failing()
     assert node.invalid_cause() == "map pose not current (localization lost)"
+    assert node.hold_label() == "localization_lost"
     node.recent_valid.extend([True] * node.recover_streak)
     assert node.detector_recovered()
     node.last_invalid_reason = "detector health not OK"
     assert node.invalid_cause() == "detector samples not valid"
+    assert node.hold_label() == "detector_failed"
 
 
 def test_no_survey_is_never_silent(node):
