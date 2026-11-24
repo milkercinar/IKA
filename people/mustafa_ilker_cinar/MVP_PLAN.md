@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: C2
+Current MVP: I16
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -24,6 +24,7 @@ Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfil
 - 2026-11-05 — İlker onayıyla ("senin dediğin sırada devam edelim", EXP_AI_007 sonrası öneri): yeni I8 `dataset_v0.2` ile fine-tune (`EXP_AI_008`) I6'dan önce çalışır; eğitim GPU'da arka planda sürerken I6 için yalnız okuma/araştırma yapılır, I8 kapanınca I6 IN_PROGRESS olur. Kabul kriterleri eğitimden önce `EXP_AI_008` içinde sabitlendi.
 - 2026-11-07 — İlker onayıyla ("senin dediğin gibi devam edelim", I8 sonrası öneri): yeni I9 fine-tune modelinin node'a dağıtımı (ONNX + eşdeğerlik + model kartı ile sınıf eşleme + val'de eşik) I6'dan önce; I6 kararı (yalnız renkli noktalar `x,y,z,rgb`) korunur.
 - 2026-11-25 — İlker onayıyla ("senin dediğin sıradan devam edelim"; önerilen sıra: PR'lar, rehber, W05): yeni I10, `deadlines.pdf` AI W05 hedefi "renkli bulut ve görsel tespiti aynı 3B sahnede tutarlılık açısından ölç" (`EXP_FUSION_002`). Yalnız ölçüm; tespit konumunu yayınlamak ADR/şema değişikliği gerektirdiği için kapsam dışı (HANDOFF ile öneri). C2 NEXT olarak kalır.
+- 2026-11-26 — İlker onayıyla ("başla", önerilen 1–5 sıra): yeni I16 — Oğuzhan'ın 2026-11-24 R11 iş bölümüne göre tespit çeviri fonksiyonu (W08 kritik yolu); C2 Zeynep'in PR #33'üyle DONE; I13 ön sürüm yayınlandı, takım arkadaşı denemesi bekleniyor.
 - 2026-11-25 — İlker onayıyla ("dönüş testine başla ve ... başka eksikler varsa onları da gider"): yeni I15 — `EXP_FUSION_004` (dönüşte renklendirme + yanlış alarm), eski "ara sıra kalan test"in kök sebebi, eski STATUS ve öğrenme rehberi.
 - 2026-11-25 — İlker onayıyla ("başla", sürüş testi önerisine): yeni I14 hareket halinde ölçüm (`EXP_FUSION_003`); önceki tüm algılama ölçümleri statikti. Sonuç W09 raporuna girer; I12 sonrasına kalır.
 - 2026-11-25 — İlker onayıyla (AskUserQuestion: "Paylaşım hazırlığı (Önerilen)"): yeni I13 model dağıtımı — ONNX dosyalarını herkesin aynı sha256 ile edinmesi ve algılamayı kendi makinesinde açabilmesi; W08 (R11/R15) öncesi engel kaldırma. GitHub Release yüklemesi repo sahibi Oğuzhan onaylayınca.
@@ -59,10 +60,11 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I13 | Model dağıtımı ve takım arkadaşı çalıştırma yolu | BLOCKED | I9 | `fetch_models.sh` (sha256), `ai/models/README.md`; Release yüklemesi Oğuzhan onayıyla |
 | I14 | Hareket halinde algılama, konum ve renklendirme ölçümü (`EXP_FUSION_003`) | DONE | I6, I9, I10 | Ön kayıtlı D1/P1/P2/C1; W09 metrik raporuna girdi |
 | I15 | Dönüşte algılama/renklendirme, yanlış alarmlar ve test kararsızlığı (`EXP_FUSION_004`) | DONE | I14 | Ön kayıtlı; W1-C1 açığını kapatır |
+| I16 | R11 AI payı: `/perception/detections` → MQTT `perception/detections` çeviri fonksiyonu ve testleri (`rover_gateway`) | IN_PROGRESS | I11, I13 | ADR 2026-11-24 iş bölümü; Oğuzhan inceler ve Gateway'e bağlar; W08 kritik yolu |
 | I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
-| C2 | Zeynep'e görsel sınıf listesi handoff | NEXT | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
+| C2 | Zeynep'e görsel sınıf listesi handoff | DONE | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
 
 ## AI/Perception Görsel MVP'leri
 
@@ -202,13 +204,13 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ### I13 — Model dağıtımı ve takım arkadaşı çalıştırma yolu
 
 - Durum: BLOCKED
-- Engel: GitHub pre-release yüklemesi repo sahibi Oğuzhan'ın onayını bekliyor (HANDOFF 2026-11-25); `--from` yolu çalışıyor.
+- Engel: son kriter bir takım arkadaşının kendi makinesinde denemesini bekliyor. 2026-11-24 Oğuzhan onayı (ADR "R11/R15 Algılama"); 2026-11-26 ön sürüm yayınlandı.
 - Bağımlılık: I9 (dağıtılmış model kartları).
 - Kapsam: ONNX dosyaları Git dışında (113 MB > GitHub 100 MB sınırı). Takımın aynı dosyayı sha256 doğrulamasıyla edinmesi ve algılamayı kendi makinesinde açması; W08 (Oğuzhan R11/R15) öncesi engel kaldırma. Bringup entegrasyonu Oğuzhan'ın kararı.
 - Kabul kriterleri:
   - [x] `ai/tools/fetch_models.sh`: kart sha256'sı tutmayan dosyayı kurmaz; `--from` ve `--export` çalışır (2026-11-25, 7 durum testi).
   - [x] `ai/models/README.md`: başka makinede çalıştırma adımları.
-  - [ ] Oğuzhan onayıyla `ai-models-v1` pre-release yüklendi ve release'ten indirme denendi.
+  - [x] Oğuzhan onayıyla `ai-models-v1` pre-release yüklendi ve release'ten indirme denendi (2026-11-26: boş köke iki dosya, sha256 tutuyor; `sim.launch.py detections:=true` İlker'in makinesinde geçti).
   - [ ] Bir takım arkadaşının makinesinde algılama açıldı.
 - Son oturum: 2026-11-25 `AI-MODELDIST-001` (AI_WORKLOG).
 
@@ -233,6 +235,17 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [x] STATUS ve öğrenme rehberi güncel.
 - Son oturum: 2026-11-25 `AI-TURNING-001` (AI_WORKLOG).
 
+### I16 — R11 AI payı: tespit → MQTT çeviri fonksiyonu
+
+- Durum: IN_PROGRESS
+- Bağımlılık: I11 (referans payload'lar), I13.
+- Kapsam: ADR 2026-11-24 "R11/R15 Algılama" iş bölümü. İlker `vision_msgs/Detection2DArray` → `perception/detections` (şema 1.0.0) saf çeviri fonksiyonunu ve birim testlerini `rover_gateway`'e PR olarak yazar. Oğuzhan inceler ve Gateway'e bağlar (abonelik, camera_info, sürüm parametreleri, hız, etkinlik); Gazebo uçtan uca testi onun.
+- Kabul kriterleri:
+  - [ ] Örnek paketteki 131 payload ROS mesajına geri çevrilip aynı veriyi ve şemaya uygun sonucu veriyor (Gateway'in kendi yükleyicisiyle).
+  - [ ] Çerçeve/boyut/sürüm yoksa gönderilmiyor; boş dizi "tespit yok" olarak gidiyor; kullanılamaz tespitler atılıyor.
+  - [ ] PR Oğuzhan'ın incelemesine açıldı.
+- Son oturum: 2026-11-26 `AI-R11MAP-001` (AI_WORKLOG).
+
 ### I7 — Jetson ONNX/TensorRT ölçümü
 
 - Durum: GATED
@@ -251,7 +264,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### C2 — Zeynep'e görsel sınıf listesi handoff
 
-- Durum: NEXT
+- Durum: DONE
 - Yapılacaklar:
-  - [ ] `dataset_v0.1` sınıf listesi Ground Station etiket/legend için `workspaces/ai_perception/HANDOFF.md` üzerinden Zeynep'e iletildi.
+  - [x] `dataset_v0.1` sınıf listesi Ground Station etiket/legend için `workspaces/ai_perception/HANDOFF.md` üzerinden Zeynep'e iletildi (2026-11-26: Zeynep PR #33'te `CLASS_INFO` ile uyguladı; backpack "İşaret nesnesi").
 - Son oturum: 2026-10-21 — HANDOFF kaydı `feature/ai-dataset-v0.1` içinde yazıldı; `develop`a ulaşınca işaretlenecek.

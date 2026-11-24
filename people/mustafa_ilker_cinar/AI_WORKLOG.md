@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-26 12:00 +03 — AI-BRINGUP-001 — Oğuzhan'ın R11/R15 kararlarının AI tarafı: model ön sürümü, symlink düzeltmesi, bringup denemesi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "oğuzhan ve zeynep yaptı galiba, kontrol et, sonra nasıl ilerleyelim" dedi; Mustafa İlker Çınar 1–5 sırasını ve GitHub'a yükleme onayını sordu; İlker "başla" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Oğuzhan'ın AI'dan beklediği işler (ön sürüm, README, `detections:=true` denemesi, `--symlink-install` kalıcı düzeltmesi) ve kayıt kapanışları. Rover Core dosyaları değiştirilmedi.
+- Başlangıç durumu: `origin/develop` `694b17c` (Oğuzhan R11/R15 kararları; Zeynep PR #33, #34).
+- Ayrıntılı yapılanlar: (1) Kontrol: Oğuzhan Release'i şartlı onayladı, sim imajına onnxruntime ve `sim.launch.py detections:=true` ekledi, R11 çevirisini AI'ya verdi, konum ADR'sini erteledi, `xhost` dokümanını düzeltti; Zeynep tespit paneli (2/3 doğrulama, "İşaret nesnesi", tanımsız sınıf) ve PLY 3B görünümü yaptı. (2) `ai-models-v1` pre-release: `develop` `694b17c`, iki ONNX, başlık "model dosyaları, yazılım sürümü değil", notlarda sha256 ve kurulum. (3) Boş köke `fetch_models.sh all`: 2/2 sha256 ok. (4) İki betiğe `sys.path.insert(0, dirname(abspath(__file__)))`. (5) Sim imajı yeniden derlendi. (6) Doğrulama: ai imajında symlink-install ile iki launch; sim imajında test kopyasında Oğuzhan'ın `perception_pythonpath()` geçici çözümü kapalıyken iki bringup testi. (7) Dokümanlar ve HANDOFF kapanışları; C2 DONE; plan: I13 BLOCKED (takım arkadaşı denemesi), I16 yeni (İlker onayı).
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_perception/scripts/{colorizer_node.py,detection_node.py}`, `ros2_ws/src/rover_perception/README.md`, `ai/models/README.md`, `ai/tools/{fetch_models.sh,demo_perception.sh}`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG,HANDOFF}.md`, `workspaces/_shared/HANDOFF.md` (yalnız yanıt satırı), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. GitHub: Release `ai-models-v1`. Repo dışı: `~/ika_data/tmp_bringup/` (test kopyası), sim imajı `3364dccd86d3`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki; `validate_repository.py`, `validate_person_history.py` geçti. Ek gözlem: `rover_gateway` tam test paketinde Oğuzhan'ın `test_anomaly_list_is_resent_during_a_survey_for_late_ground_stations` 3 tam koşunun 1'inde kaldı, tek başına 5/5 geçti (ara sıra; AI kodu ilgisiz) — I16 PR'ında Oğuzhan'a not.
+- Çalıştırılmayanlar: takım arkadaşının makinesinde indirme/açılış.
+- Git teslimi: Branch `feature/ai-bringup-followup`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — `perception_pythonpath()` kaldırılabilir.
+- Açık riskler ve TBD: yok.
+- Sonraki adım: I16 R11 çevirisi PR'ı.
+
 ## 2026-11-25 17:30 +03 — AI-TURNING-001 — Dönüşte ölçüm, yanlış alarmlar ve açık eksiklerin kapatılması (`EXP_FUSION_004`, MVP I15)
 
 - Kayıt durumu: COMPLETED (I15 DONE; `develop` teslimi PR ile)

@@ -4,7 +4,13 @@
 
 ### 2026-11-25 - Algılama nodları rover akışında çalışmıyor: başlatma, model dosyası ve imaj kararı (R11/R15 öncesi)
 
-- Status: OPEN (karar verildi 2026-11-24; uygulama: İlker ön sürüm + README, Rover Core bringup + imaj)
+- Status: CLOSED (2026-11-26; İlker tarafı uygulandı ve doğrulandı)
+- İlker uygulaması (2026-11-26, AI-BRINGUP-001; Mustafa İlker Çınar ile):
+  - **Ön sürüm yayınlandı:** [`ai-models-v1`](https://github.com/oguzhanelmas0/IKA/releases/tag/ai-models-v1). Pre-release; `develop` `694b17c` üzerinde etiketli; yalnız iki ONNX dosyası; başlık "model dosyaları, yazılım sürümü değil".
+  - **İndirme doğrulandı:** boş bir köke `fetch_models.sh all` ile iki dosya indi, sha256 kartlarla aynı (39 s).
+  - **Dokümanlar:** `ai/models/README.md`, `fetch_models.sh`, `demo_perception.sh` ve `rover_perception/README.md` `detections:=true` / `colorized_points:=true` ile güncellendi.
+  - **Sim imajı** yeniden derlendi (`3364dccd86d3`, onnxruntime 1.23.2, numpy 1.26.4).
+  - **`test_sim_detections.py` İlker'in makinesinde geçti, "her şey var" durumunda:** "onnxruntime True, model True; expect detector True"; `/perception_detector` açıldı; `/perception/detections` `camera_front_optical_frame`'de yayınlandı.
 - Gönderen: Mustafa İlker Çınar (AI-PROBE-001; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Oğuzhan Elmas (bringup, Docker imajları, R11/R15)
 - Görev sahibi: Oğuzhan Elmas (bringup/imaj), Mustafa İlker Çınar (model kartı, ONNX, `rover_perception`)
@@ -32,7 +38,13 @@
 
 ### 2026-11-25 - Gözlem: oyuncak köpek modeli `person` olarak tespit edildi (sınıf kapsamı riski)
 
-- Status: OPEN (bilgi)
+- Status: CLOSED (2026-11-26, bilgi alındı)
+- Kapanış: Zeynep'in GS-PERCEPTION-VIEW-001'i (PR #33):
+  - skoru gösteriyor;
+  - tek karelik tespiti "doğrulanıyor" diye bekletiyor (2/3 kuralı);
+  - bilinmeyen sınıfı "(tanımsız sınıf)" olarak etiketliyor.
+
+  Kalıcı çözüm MVP I12'de (İlker'in kararıyla).
 - Gönderen: Mustafa İlker Çınar (AI-PROBE-001; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Zeynep Çakır (UI'da `person` gösterimi), Oğuzhan Elmas (bilgi)
 - Görev sahibi: Mustafa İlker Çınar
@@ -44,7 +56,11 @@
 
 ### 2026-11-25 - Ground Station ortak örnek paketi `ai/samples/ground_station_v0.1` (W07 hazırlığı)
 
-- Status: OPEN (bilgi + geri bildirim)
+- Status: CLOSED (2026-11-26)
+- Kapanış: Zeynep paketi GS-PERCEPTION-VIEW-001'de (PR #33, `1f12c95`) kullandı.
+  - `detections.jsonl`, Fake Rover `rover-mock-detections` ile MQTT'ye yeniden oynatılıyor; her mesaj şemayla doğrulanıyor.
+  - PLY dosyaları Three.js `PLYLoader` ile 3B sekmesinde açıldı. Yani soru (1), "PLY düzeni uygun mu", evet.
+  - Soru (2), "eksik bilgi": konum/mesafe, Oğuzhan'ın 2026-11-24 kararıyla R11'in temel eşlemesinden sonra konuşulacak (ayrı HANDOFF açık).
 - Gönderen: Mustafa İlker Çınar (AI-GSSAMPLE-001 / MVP I11; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Zeynep Çakır (TURAN Ground); bilgi: Oğuzhan Elmas (R11 Gateway tespit eşlemesi, R15 renkli bulut entegrasyonu)
 - Görev sahibi: Mustafa İlker Çınar (paket), Zeynep Çakır (gösterim)
@@ -96,7 +112,7 @@
 
 ### 2026-11-07 - `/perception/lidar/colorized_points` nokta alanları ve yayın politikası (I6)
 
-- Status: OPEN (bilgi + itiraz penceresi; uygulama I6'da sürüyor)
+- Status: CLOSED (2026-11-26; itiraz gelmedi, iki tüketici bu düzeni kullanıyor: Rover Core R15 `EXP_COLOR_001` ve Zeynep'in 3B görünümü)
 - Gönderen: Mustafa İlker Çınar (AI-COLORIZE-001 / MVP I6; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Zeynep Çakır (3B görüntüleyici / TURAN Ground), Oğuzhan Elmas (haritalama, TF, 3B taşıma)
 - Görev sahibi: Mustafa İlker Çınar (üretici node)
@@ -162,7 +178,13 @@
 
 ### 2026-10-21 - `dataset_v0.1` görsel sınıf listesi -> Ground Station
 
-- Status: OPEN
+- Status: CLOSED (2026-11-26)
+- Kapanış: Zeynep listeyi Ground Station koduna aldı. `ground_station/frontend/src/detections.ts` `CLASS_INFO`:
+  - `person` → "İnsan", `backpack` → "İşaret nesnesi" (marker; tehlike dili yok);
+  - araçlar ayrı tür;
+  - bilinmeyen sınıf "(tanımsız sınıf)".
+
+  Kayıt: `workspaces/ground_station/WORKLOG.md` GS-PERCEPTION-VIEW-001 ("sınıf adları"). MVP C2 DONE.
 - Gönderen: Mustafa İlker Çınar (AI-DATASET-001; Mustafa İlker Çınar ile hazırlandı)
 - Beklenen alıcı: Zeynep Çakır
 - Görev sahibi: Mustafa İlker Çınar
