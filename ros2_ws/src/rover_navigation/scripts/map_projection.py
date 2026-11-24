@@ -294,6 +294,17 @@ class MapProjection(Node):
         shadow = th.shadow_hazard(observed | gap, self.in_view, self.driven, self.shadow_min_views, low_edge)
         traversability[step] = 100
         traversability[shadow] = 100
+        traversability[obstacle] = 100
+        # A /mapping/map obstacle stays lethal unless it is slope-explained ground connected to observed
+        # ground (a ramp or hillside); the flat top of a box is surrounded by its edges and stays lethal.
+        smooth_surface = th.neighbour_max_abs_diff(lowest, observed) <= self.max_step
+        explained = obstacle_map & ~obstacle & smooth_surface
+        components, _ = label(explained | seen_map)
+        connected = np.isin(components, np.unique(components[seen_map & (components > 0)]))
+        climbable = explained & connected
+        traversability[obstacle_map & ~climbable] = 100
+        # /mapping/map follows: a climbable slope is ground there too, so every mapped obstacle is lethal.
+        occupancy[climbable] = 0
         if self.debug_dir:
             self.debug_count += 1
             np.savez_compressed(os.path.join(self.debug_dir, f"layers_{self.debug_count:04d}.npz"),
@@ -302,15 +313,8 @@ class MapProjection(Node):
                                 slope_cost=np.where(slope >= self.max_slope, 1.0, cost), step=step, shadow=shadow, driven=self.driven,
                                 in_view=self.in_view, cell_scans=self.cell_scans,
                                 info=np.array([self.res, self.origin, self.z_min, self.z_bin, self.base_z]),
+                                obstacle_map=obstacle_map, seen_map=seen_map, traversability=traversability,
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
-        traversability[obstacle] = 100
-        # A /mapping/map obstacle stays lethal unless it is slope-explained ground connected to observed
-        # ground (a ramp or hillside); the flat top of a box is surrounded by its edges and stays lethal.
-        smooth_surface = th.neighbour_max_abs_diff(lowest, observed) <= self.max_step
-        explained = obstacle_map & ~obstacle & smooth_surface
-        components, _ = label(explained | seen_map)
-        connected = np.isin(components, np.unique(components[seen_map & (components > 0)]))
-        traversability[obstacle_map & ~(explained & connected)] = 100
         return occupancy, traversability
 
     def message(self, data):

@@ -13,8 +13,8 @@ friction_mu: 1.0
 courses:
   slopes:            # P1: up a ramp to a platform, across, down the same angle
     origin: [20.0, 0.0]
-    lane_spacing_m: 6.0
-    lane_width_m: 3.0
+    lane_spacing_m: 8.0
+    lane_width_m: 5.0              # v0.2: 3 m left ~1.8 m between the edge hazards, less than an in-place turn
     height_m: 1.0
     platform_m: 3.0
     angles_deg: [10, 15, 20, 25, 30, 35]

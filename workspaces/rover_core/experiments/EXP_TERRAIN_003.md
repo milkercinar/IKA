@@ -62,3 +62,10 @@ Deneme r2 (sayılmadı): eğimle sınırlı zemin rampayı "+" (maliyetli, geçi
   - `/mapping/map` R6 tanımına geri döndü (düz pencere minimumu: kutular tam engel);
   - eğimle sınırlı zemin yalnız `/mapping/traversability` için.
 
+Denemeler r3–r5 (sayılmadı):
+
+- r3: planlayıcı rampaya değil, platformun yanındaki bilinmeyen alana yöneldi. 15°'de eğim maliyeti (74/99) birkaç bilinmeyen hücreden pahalıydı. Eğim maliyeti yarıya indirildi (`slope_cost_scale` 0.5); geçilmez sınır 20° aynı.
+- r4: platform üstü "gölge" (geçilmez) çıktı. Yerdeki LiDAR 1 m yukarıdaki yüzeyi göremiyor; gölge kuralı bunu düşüş sanıyordu. Gölge artık yalnız aracın seviyesinde ya da altında görülmüş bir kenarın ≤ 2 hücre yakınında aranıyor (`ground_below_base_m` + `max_step_m`).
+- r5: planlayıcı her yeniden planlamada yol bulamadı. Kaynak, Nav2 maliyet haritalarının 2B tarama engel katmanı: gövdeye göre yatay tarama rampayı uzaktan 5 m'ye kadar "engel" işaretliyordu. İşaretleme 1.0 m'ye indirildi (`obstacle_max_range`; rampa gövde önündeyken 45°'ye kadar dilimin altında kalır). Uzak engeller 3B haritadan gelir.
+- r6: **araç ilk kez 15° rampaya otonom çıktı**: platformda hedefe 0.26 m, en büyük pitch 15.0°. Ama "collision ahead" ile `ABORTED` ve platformda dönemedi. 3 m'lik şeridin iki kenarı geçilmez artı şişirme, ~1.8 m serbest bırakıyor; yerinde dönüş ~2 m ister. Dünya v0.2: şerit 5 m, aralık 8 m.
+
