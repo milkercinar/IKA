@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R12: suit dışı uçtan uca testler GLIM `NAIVE` ile
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-RELEASE-NONSUITE-057`
+- Yapılanlar: `origin/develop` `af404cf` ile `test_sim_ground_station_backend` (EXP_GCS_001/002) ve `test_sim_gateway_reconnect` (EXP_GATEWAY_002) koşuldu; EXP_RELEASE_002 ve kontrol listesine eklendi. Kod değişmedi.
+- Doğrulama: GS backend 4/4 OK (belirti hatası 0.13 m, durdurma 0.1 s, varış 0.24–0.26 m). Broker kesintisi OK (dönüşten 2.2 s sonra akışlar, geçersiz 0).
+- Sonraki adım: `sim-v0.1` aday kararı (Oğuzhan).
+
 ## 2026-11-24 - R12: batarya geri dönüşünde "önce izde geri git" denemesi (olumsuz, geri alındı)
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok")

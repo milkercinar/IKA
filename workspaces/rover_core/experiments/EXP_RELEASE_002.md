@@ -55,5 +55,7 @@ Gazebo
 
 - `test_sim_mapping` aynı kodla yinelendi: 3/3 PASSED, temiz kapanış, konum hatası 0.014 / 0.007 / 0.010 m. Elimdeki bütün kabul ve deneme günlüklerinde bu bellek hatası yalnız bu bir kez geçiyor. `parameter_bridge` hazır `ros_gz` paketidir (proje kodu değil). GLIM ayarıyla bağı görünmüyor: köprü yalnız Gazebo ile ROS arasında konu taşır, GLIM verisi almaz. Tekrar ederse kaynağı ayrıca izlenmeli.
 - Normal koşularda (survey, hazard, faults, gateway_survey) "detector silent" 0.
-- `test_sim_gateway_reconnect` ve `test_sim_ground_station_backend` suitte değil; bu koşuda koşulmadı.
+- Suit dışı iki test aynı GLIM `NAIVE` koduyla ayrıca koşuldu (`origin/develop` `af404cf`, broker ile):
+  - `test_sim_ground_station_backend` (EXP_GCS_001/002, `GS_BACKEND_SITE`): 4/4 OK. Belirti hatası 0.13 m, durdurma 0.1 s'de `cancelled`, 1.5 s'de durdu; git/eve dön varış 0.26 / 0.24 m; reddedilen 0.
+  - `test_sim_gateway_reconnect` (EXP_GATEWAY_002, 20 s broker kesintisi): OK. Akışlar dönüşten 2.2 s sonra geri geldi, geçersiz 0, belirti hatası 0.13 m.
 - Simülasyondur. Dedektör başarımı, güvenlik veya temizlik iddiası değildir.

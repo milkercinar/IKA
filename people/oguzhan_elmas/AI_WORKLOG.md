@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R12-RELEASE-NONSUITE-057 — Suit dışı uçtan uca testler GLIM `NAIVE` ile
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; özerk çalışma yetkisi ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok").
+- İstek ve kapsam: GLIM `NAIVE` değişikliği (`1eee0b7`) sonrasında kabul betiğinin suitine girmeyen iki Gazebo testini koşmak.
+- Başlangıç durumu: `origin/develop` `af404cf`; EXP_RELEASE_002'de bu iki test "koşulmadı" diye kayıtlıydı.
+- Ayrıntılı yapılanlar: `test_sim_ground_station_backend` (broker + `GS_BACKEND_SITE=/tmp/gsdeps`, Zeynep'in değişmemiş backend'i) ve `test_sim_gateway_reconnect` (host düzeneği 20 s broker durdurur) birer kez koşuldu; sonuç EXP_RELEASE_002'ye ve kontrol listesine yazıldı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_RELEASE_002.md`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`; `workspaces/rover_core/WORKLOG.md`; bu dosya.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: EXP_GCS_001/002 4/4 OK (belirti 0.13 m; durdurma 0.1 s'de `cancelled`, 1.5 s'de durma, kayma 0.000 m; varış 0.26 / 0.24 m; reddedilen 0). EXP_GATEWAY_002 OK (kesinti 20.8 s, akışlar 2.2 s'de, geçersiz 0, belirti 0.13 m).
+- Çalıştırılmayanlar: bu iki testin 3 tekrarı (önceki kabulleri 3/3; burada değişiklik sonrası regresyon olarak birer koşu).
+- Git teslimi: `feature/r12-release-nonsuite` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: yok (yeni).
+- Sonraki adım: Oğuzhan'ın `sim-v0.1` aday kararı.
+
 ## 2026-11-24 — R12-RETREAT-REVERSE-056 — Batarya geri dönüşünde "önce izde geri git" denemesi (olumsuz, geri alındı)
 
 - Kayıt durumu: DONE (deneme tamamlandı; sonuç olumsuz, kod değişikliği teslim edilmedi)
