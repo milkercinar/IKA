@@ -40,6 +40,7 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_survey_detector_silence.py TIMEOUT 3600)
   # R12 low battery (EXP_SURVEY_008): warning refuses a new survey, critical retraces the own path.
   add_launch_test(test/test_sim_survey_battery.py TIMEOUT 3600)
+  add_launch_test(test/test_sim_terrain_negative.py TIMEOUT 4800)
   # R14 suspected-hazard keep-out and replanning (EXP_HAZARD_001).
   add_launch_test(test/test_sim_hazard.py TIMEOUT 3600)
   # Headless end-to-end survey over MQTT through rover_gateway (MVP R9, EXP_GATEWAY_001);

@@ -85,7 +85,7 @@ def spawn_rover(context):
                 "-name", LaunchConfiguration("rover_name").perform(context),
                 "-x", LaunchConfiguration("x").perform(context),
                 "-y", LaunchConfiguration("y").perform(context),
-                "-z", str(rest_z + SPAWN_DROP_M),
+                "-z", str(float(LaunchConfiguration("z").perform(context)) + rest_z + SPAWN_DROP_M),
                 "-Y", LaunchConfiguration("yaw").perform(context),
             ],
         )
@@ -146,6 +146,10 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument("x", default_value="0.0"),
             DeclareLaunchArgument("y", default_value="0.0"),
+            DeclareLaunchArgument(
+                "z", default_value="0.0",
+                description="R16: ground height under the spawn pose (e.g. on the rough-terrain plateau).",
+            ),
             DeclareLaunchArgument("yaw", default_value="0.0"),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(

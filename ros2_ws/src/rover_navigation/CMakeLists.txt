@@ -35,5 +35,12 @@ install(
     scripts/navigation_status_relay.py
   DESTINATION lib/${PROJECT_NAME}
 )
+# Pure helper module imported by map_projection.py (R16); installed next to it.
+install(FILES scripts/terrain_hazards.py DESTINATION lib/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(test_terrain_hazards test/test_terrain_hazards.py TIMEOUT 120)
+endif()
 
 ament_package()

@@ -35,6 +35,15 @@ rover's map pose (TF map -> base_link). A lethal cell (100: obstacle or too
 steep) blocks that motion; an unobserved cell (-1) blocks reversing but not
 turning (a rover that never saw behind itself must still be able to turn and
 look). Without a fresh grid or pose, reversing is blocked.
+
+Forward map gate (MVP R16, ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı"): driving
+forward is checked the same way over |v| x horizon (at least min_forward_check_m).
+A lethal cell (obstacle, too steep, ground step/drop-off, near-view shadow of a
+drop or hole) or an unobserved cell in that stopping zone zeroes forward motion;
+backing away and turning stay allowed. The front scan gate above only sees
+things that stick up; a cliff or a pit has nothing to return. Without any grid
+yet (start-up, before the first map) forward is left to the front scan gate;
+a grid that went stale blocks forward like reverse.
 """
 
 import math
@@ -212,6 +221,8 @@ class RoverVehicle(Node):
         self.horizon = float(gate["horizon_s"])
         self.min_reverse_m = float(gate["min_reverse_check_m"])
         self.min_turn_rad = float(gate["min_turn_check_rad"])
+        self.min_forward_m = float(gate["min_forward_check_m"])
+        self.forward_blocked = False
         self.check_period = float(gate["check_period_s"])
         self.grid = None
         self.grid_time = None
@@ -293,24 +304,37 @@ class RoverVehicle(Node):
         return tf.transform.translation.x, tf.transform.translation.y, yaw
 
     def check_map(self, now: Time, linear: float, angular: float):
-        """(reverse_blocked, turn_blocked, reason) for the commanded motion; cached for check_period_s."""
-        reversing, turning = linear < 0.0, angular != 0.0
-        if not (reversing or turning):
-            return False, False, "no reverse/turn"
+        """(reverse_blocked, turn_blocked, forward_blocked, reason) for the commanded motion; cached for
+        check_period_s."""
+        reversing, turning, forward = linear < 0.0, angular != 0.0, linear > 0.0
+        if not (reversing or turning or forward):
+            return False, False, False, "no motion"
         stamp, cached = self.map_check
-        key = (reversing, math.copysign(1.0, angular) if turning else 0.0)
-        if stamp is not None and cached[3] == key and (now - stamp).nanoseconds * 1e-9 < self.check_period:
-            return cached[:3]
+        key = (math.copysign(1.0, linear) if linear else 0.0, math.copysign(1.0, angular) if turning else 0.0)
+        if stamp is not None and cached[4] == key and (now - stamp).nanoseconds * 1e-9 < self.check_period:
+            return cached[:4]
         grid_fresh = self.grid is not None and (now - self.grid_time).nanoseconds * 1e-9 <= self.map_timeout
         pose = self.map_pose() if grid_fresh else None
-        reverse_blocked = turn_blocked = False
+        reverse_blocked = turn_blocked = forward_blocked = False
         reasons = []
         if pose is None:
-            # No remembered map or pose: backing up would be blind. Turning stays allowed.
+            # No remembered map or pose: backing up would be blind. Turning stays allowed. Forward is
+            # left to the front scan gate before the first grid, blocked once a grid went stale.
             reverse_blocked = reversing
+            forward_blocked = forward and self.grid is not None
             reason = "no fresh /mapping/traversability" if not grid_fresh else "no map -> base_link pose"
-            reasons.append(reason)
+            if reversing or forward_blocked:
+                reasons.append(reason)
         else:
+            if forward:
+                distance = max(self.min_forward_m, linear * self.horizon)
+                values = grid_values(self.grid, pose, swept_points(self.footprint, self.footprint_samples, linear_m=distance))
+                if np.any(values >= LETHAL):
+                    forward_blocked = True
+                    reasons.append("mapped hazard ahead")
+                elif np.any(values == UNKNOWN):
+                    forward_blocked = True
+                    reasons.append("unobserved ground ahead")
             if reversing:
                 distance = max(self.min_reverse_m, abs(linear) * self.horizon)
                 values = grid_values(self.grid, pose, swept_points(self.footprint, self.footprint_samples, linear_m=-distance))
@@ -326,9 +350,9 @@ class RoverVehicle(Node):
                 if np.any(values >= LETHAL):
                     turn_blocked = True
                     reasons.append("mapped obstacle in the turning sweep")
-        result = (reverse_blocked, turn_blocked, ", ".join(reasons) or "clear", key)
+        result = (reverse_blocked, turn_blocked, forward_blocked, ", ".join(reasons) or "clear", key)
         self.map_check = (now, result)
-        return result[:3]
+        return result[:4]
 
     def scan_age(self, now: Time):
         if self.last_scan_stamp is None:
@@ -370,15 +394,17 @@ class RoverVehicle(Node):
             if linear == 0.0 and self.turn_intent <= abs(angular) < self.min_turn_rps:
                 # In-place turn below the track deadband would not move the rover at all.
                 angular = math.copysign(self.min_turn_rps, angular)
-            reverse_blocked, turn_blocked, reason = self.check_map(now, linear, angular)
-            if (reverse_blocked, turn_blocked) != (self.reverse_blocked, self.turn_blocked) and (reverse_blocked or turn_blocked):
-                self.get_logger().warn(
-                    f"map gate: {'reverse' if reverse_blocked else ''}{' and ' if reverse_blocked and turn_blocked else ''}"
-                    f"{'turn' if turn_blocked else ''} zeroed ({reason})"
-                )
-            self.reverse_blocked, self.turn_blocked, self.map_reason = reverse_blocked, turn_blocked, reason
+            reverse_blocked, turn_blocked, forward_blocked, reason = self.check_map(now, linear, angular)
+            state = (reverse_blocked, turn_blocked, forward_blocked)
+            if state != (self.reverse_blocked, self.turn_blocked, self.forward_blocked) and any(state):
+                blocked = [name for name, on in zip(("reverse", "turn", "forward"), state) if on]
+                self.get_logger().warn(f"map gate: {' and '.join(blocked)} zeroed ({reason})")
+            self.reverse_blocked, self.turn_blocked, self.forward_blocked = state
+            self.map_reason = reason
             if reverse_blocked:
                 linear = max(linear, 0.0)
+            if forward_blocked:
+                linear = min(linear, 0.0)
             if turn_blocked:
                 angular = 0.0
             out.linear.x = ramp(self.output.linear.x, linear, self.max_linear_step)
@@ -402,7 +428,7 @@ class RoverVehicle(Node):
             level, message = DiagnosticStatus.WARN, "no fresh /cmd_vel: actuator command zeroed"
         elif self.front_blocked:
             level, message = DiagnosticStatus.WARN, "obstacle in front stop zone: forward motion zeroed"
-        elif self.reverse_blocked or self.turn_blocked:
+        elif self.reverse_blocked or self.turn_blocked or self.forward_blocked:
             level, message = DiagnosticStatus.WARN, f"map gate: {self.map_reason}: motion zeroed"
         else:
             level, message = DiagnosticStatus.OK, "driving"
@@ -425,6 +451,7 @@ class RoverVehicle(Node):
                 KeyValue(key="front_zone_points", value=str(self.front_points)),
                 KeyValue(key="reverse_map_blocked", value=str(self.reverse_blocked)),
                 KeyValue(key="turn_map_blocked", value=str(self.turn_blocked)),
+                KeyValue(key="forward_map_blocked", value=str(self.forward_blocked)),
                 KeyValue(key="map_gate", value=self.map_reason),
             ],
         )

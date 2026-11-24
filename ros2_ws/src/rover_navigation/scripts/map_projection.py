@@ -21,8 +21,11 @@ At a fixed rate the node publishes:
 - /mapping/map: 100 obstacle (band 0.15-1.2 m above the local ground, see
   above), 0 where the cell's own lowest return is ground, -1 where ground was
   not observed (including cells seen only from above, e.g. under a canopy);
-- /mapping/traversability: 100 for obstacles or lethal slope; otherwise a
-  0-99 cost from local slope and small (below obstacle band) steps; -1 unknown.
+- /mapping/traversability: 100 for obstacles, lethal slope, ground steps above
+  max_step_m (drop-offs and walls) and near-view shadows (never-returned ground
+  the LiDAR should have seen: a drop or hole, R16); otherwise a 0-99 cost from
+  local slope and small (below obstacle band) steps; 0 under the rover's own
+  past footprint when the LiDAR never saw it (the body stood there); -1 unknown.
 "Free" is navigation occupancy only, never a survey or safety statement.
 """
 
@@ -40,6 +43,8 @@ from sensor_msgs.msg import PointCloud2
 from sensor_msgs_py import point_cloud2
 from std_msgs.msg import Header
 from tf2_ros import Buffer, ExtrapolationException, LookupException, TransformException, TransformListener
+
+import terrain_hazards as th
 
 # compatibility/qos_profiles.yaml
 SENSOR_STREAM = QoSProfile(
@@ -91,6 +96,12 @@ class MapProjection(Node):
         self.rough_min = param("rough_min_height_m", 0.10)
         self.self_box_min = np.array(param("self_box_min", [-0.7, -0.44, -0.09]))
         self.self_box_max = np.array(param("self_box_max", [0.9, 0.44, 0.75]))
+        # R16 rough terrain (ADR 2026-11-24), simulation placeholders.
+        self.max_step = param("max_step_m", 0.2)
+        self.shadow_r_min = param("shadow_range_min_m", 1.0)
+        self.shadow_r_max = param("shadow_range_max_m", 4.0)
+        self.shadow_half_fov = math.radians(param("shadow_half_fov_deg", 60.0))
+        self.shadow_min_views = param("shadow_min_views", 3)
         rate = param("publish_rate_hz", 1.0)
 
         self.cells = int(round(size / self.res))
@@ -99,6 +110,9 @@ class MapProjection(Node):
         self.lowest = np.full((self.cells, self.cells), np.inf, dtype=np.float32)
         self.voxel_scans = np.zeros((self.cells, self.cells, self.bins), dtype=np.uint16)
         self.cell_scans = np.zeros((self.cells, self.cells), dtype=np.uint16)
+        self.in_view = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with the cell in the near view
+        self.driven = np.zeros((self.cells, self.cells), dtype=bool)       # under the body at some pose
+        self.cx, self.cy = th.cell_centres((self.cells, self.cells), self.origin, self.res)
         self.rng = np.random.default_rng(0)
         self.pending = None
 
@@ -146,6 +160,11 @@ class MapProjection(Node):
         xyz = xyz[np.isfinite(xyz).all(axis=1)]
         if len(xyz) > self.max_points:
             xyz = xyz[self.rng.choice(len(xyz), self.max_points, replace=False)]
+        map_from_base = map_from_sensor @ np.linalg.inv(base_from_sensor)
+        bx, by, byaw = map_from_base[0, 3], map_from_base[1, 3], th.yaw_of(map_from_base[:3, :3])
+        view = th.view_sector(self.cx, self.cy, bx, by, byaw, self.shadow_r_min, self.shadow_r_max, self.shadow_half_fov)
+        self.in_view[view] = np.minimum(self.in_view[view].astype(np.int32) + 1, 65000)
+        self.driven |= th.footprint_cells(self.cx, self.cy, bx, by, byaw, self.self_box_min[:2], self.self_box_max[:2])
         in_base = xyz @ base_from_sensor[:3, :3].T + base_from_sensor[:3, 3]
         own_body = np.all((in_base >= self.self_box_min) & (in_base <= self.self_box_max), axis=1)
         near = np.hypot(in_base[:, 0], in_base[:, 1]) <= self.max_range
@@ -215,6 +234,11 @@ class MapProjection(Node):
         traversability = np.full(self.lowest.shape, -1, dtype=np.int8)
         traversability[ground_seen] = np.clip(np.round(cost[ground_seen] * 99), 0, 99).astype(np.int8)
         traversability[ground_seen & (cost >= 1.0)] = 100
+        # R16: never-seen ground under the past footprint is drivable (the body stood
+        # there); sharp ground steps and near-view shadows are negative/edge hazards.
+        traversability[self.driven & ~observed] = 0
+        traversability[th.step_hazard(self.lowest, ground_seen, self.max_step)] = 100
+        traversability[th.shadow_hazard(observed, self.in_view, self.driven, self.shadow_min_views)] = 100
         traversability[obstacle] = 100
         return occupancy, traversability
 

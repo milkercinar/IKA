@@ -1,0 +1,86 @@
+"""Rough-terrain hazards on the 2.5D grid (MVP R16, ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı").
+
+Pure numpy helpers used by map_projection.py; no ROS imports (unit-tested on their own).
+
+- step_hazard: a cell whose ground differs from an 8-neighbour's ground by more than
+  max_step_m. Both sides of the edge are marked: the upper side is a drop-off
+  (cliff, pit rim, stairwell edge), the lower side the foot of a wall/curb.
+  The slope cost alone missed sharp edges: it is computed over a 1 m smoothed
+  window, so a 0.3 m drop read as ~17 deg, below the 20 deg placeholder.
+- view_sector: cells a forward-looking LiDAR at a pose should see ground in (an
+  annulus sector in front of base_link). Counted over scans by the caller.
+- shadow_hazard: a cell inside that near view for several scans that still has no
+  return at all: the ground there is lower than the sensor can see (a drop or
+  hole), or occluded. Treated as not traversable (a negative obstacle); a cell
+  seen later is no longer a shadow. Far unknown ground stays unknown (plannable).
+- footprint_cells: cells under the rover's body box at a pose ("driven"): the
+  body stood there, so the ground is physically traversable even if the
+  dome-forward LiDAR never saw it (start pose, under the body).
+
+All values are simulation placeholders until vehicle data exists.
+"""
+
+import math
+
+import numpy as np
+
+
+def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
+    """Per cell, the largest |height difference| to a valid 8-neighbour (0 where none)."""
+    h = np.where(valid, height, np.nan)
+    out = np.zeros(h.shape, dtype=float)
+    rows, cols = h.shape
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dx == 0 and dy == 0:
+                continue
+            shifted = np.full(h.shape, np.nan)
+            ys = slice(max(dy, 0), rows + min(dy, 0))
+            yd = slice(max(-dy, 0), rows + min(-dy, 0))
+            xs = slice(max(dx, 0), cols + min(dx, 0))
+            xd = slice(max(-dx, 0), cols + min(-dx, 0))
+            shifted[yd, xd] = h[ys, xs]
+            with np.errstate(invalid="ignore"):
+                diff = np.abs(h - shifted)
+            out = np.fmax(out, np.nan_to_num(diff, nan=0.0))
+    return out
+
+
+def step_hazard(ground: np.ndarray, ground_seen: np.ndarray, max_step_m: float) -> np.ndarray:
+    """Cells on either side of a ground step higher than max_step_m."""
+    return ground_seen & (neighbour_max_abs_diff(ground, ground_seen) > max_step_m)
+
+
+def cell_centres(shape, origin: float, res: float):
+    rows, cols = shape
+    xs = origin + (np.arange(cols) + 0.5) * res
+    ys = origin + (np.arange(rows) + 0.5) * res
+    return np.meshgrid(xs, ys)
+
+
+def view_sector(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,
+                r_min: float, r_max: float, half_fov: float) -> np.ndarray:
+    """Cells between r_min and r_max ahead of (x, y, yaw) within +-half_fov (radians)."""
+    dx, dy = cx - x, cy - y
+    r = np.hypot(dx, dy)
+    bearing = np.arctan2(dy, dx) - yaw
+    bearing = np.arctan2(np.sin(bearing), np.cos(bearing))
+    return (r >= r_min) & (r <= r_max) & (np.abs(bearing) <= half_fov)
+
+
+def shadow_hazard(observed: np.ndarray, in_view_scans: np.ndarray, driven: np.ndarray, min_views: int) -> np.ndarray:
+    """Never-returned cells that were inside the near view for at least min_views scans."""
+    return ~observed & ~driven & (in_view_scans >= min_views)
+
+
+def footprint_cells(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,
+                    box_min_xy, box_max_xy) -> np.ndarray:
+    """Cells whose centre lies inside the body box (base_link x/y bounds) at pose."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    dx, dy = cx - x, cy - y
+    u, v = c * dx + s * dy, -s * dx + c * dy
+    return (u >= box_min_xy[0]) & (u <= box_max_xy[0]) & (v >= box_min_xy[1]) & (v <= box_max_xy[1])
+
+
+def yaw_of(rotation: np.ndarray) -> float:
+    return math.atan2(rotation[1, 0], rotation[0, 0])

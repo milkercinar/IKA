@@ -366,6 +366,46 @@ def test_map_pose_is_used(node):
     assert drive_until_steady(node).linear.x == pytest.approx(-0.2)
 
 
+def test_mapped_hazard_ahead_blocks_forward_only(node):
+    """R16: a cliff/pit/step marked lethal in the stopping zone ahead; backing away and turning stay."""
+    fresh_scan(node)
+    set_map(node, mark(grid(), 1.0, 1.3, -0.3, 0.3, 100))  # 0.15-0.45 m ahead of the hull
+    node.on_cmd(twist(linear=0.2))
+    assert drive_until_steady(node).linear.x == 0.0
+    assert node.forward_blocked and "hazard ahead" in node.map_reason
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == pytest.approx(-0.2)
+    node.on_cmd(twist(angular=0.5))
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+
+
+def test_unobserved_ground_ahead_blocks_forward(node):
+    """R16: nothing returned ahead (beyond a drop edge) is not driven into."""
+    fresh_scan(node)
+    set_map(node, mark(grid(), 0.95, 5.0, -5.0, 5.0, -1))
+    node.on_cmd(twist(linear=0.3))
+    assert drive_until_steady(node).linear.x == 0.0
+    assert "unobserved ground ahead" in node.map_reason
+
+
+def test_hazard_beyond_the_stopping_zone_allows_forward(node):
+    fresh_scan(node)
+    set_map(node, mark(grid(), 2.4, 2.8, -0.3, 0.3, 100))  # beyond max(0.5, 0.3 m/s x 1.5 s) ahead
+    node.on_cmd(twist(linear=0.3))
+    assert drive_until_steady(node).linear.x == pytest.approx(0.3)
+
+
+def test_stale_grid_blocks_forward_but_no_grid_yet_does_not(node):
+    fresh_scan(node)
+    node.grid, node.map_check = None, (None, None)  # before the first map
+    node.on_cmd(twist(linear=0.3))
+    assert drive_until_steady(node).linear.x == pytest.approx(0.3)  # start-up: front scan gate only
+    set_map(node, age_s=10.0)
+    node.on_cmd(twist(linear=0.3))
+    assert drive_until_steady(node).linear.x == 0.0
+    assert "no fresh" in node.map_reason
+
+
 def test_swept_points_exclude_current_footprint():
     poly = vehicle.np.asarray(ZONE_FOOTPRINT, dtype=float)
     samples = vehicle.footprint_samples(poly)
