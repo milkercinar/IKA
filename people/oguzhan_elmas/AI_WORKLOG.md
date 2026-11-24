@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R12-GCS-PARITY-052 — Sağlayıcı eşitliği (EXP_GCS_003), Gateway erken durdurma düzeltmesi, Fake Rover kusuru
+
+- Kayıt durumu: PARTIAL (Gazebo tarafı geçti; Fake Rover tarafı Zeynep'in düzeltmesini bekliyor)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI); backend ve Fake Rover kodu Zeynep Çakır'ın, değiştirilmedi
+- Kişinin bu görevdeki rolü: owner; "Ben gelene kadar durma ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış"
+- İstek ve kapsam: MVP R10 ölçüt 1'in backend yarısı: aynı backend, iki sağlayıcı, aynı HTTP istek dizisi.
+- Başlangıç durumu: `origin/develop` `9253a7d`.
+- Ayrıntılı yapılanlar:
+  - `scripts/gcs_backend_drive.py` (yalnız standart kütüphane; ölçütler içinde, koşudan önce sabit).
+  - Fake Rover için ayrı kök dizin ve şablondan `.env`; yerel `.env` okunmadı.
+  - Sayılmayan iki yöntem denemesi kayıtta: konteynerdeki `ROVER_MODE=gazebo`, ve `--time-scale 4` ile durdurmanın hiç gönderilememesi.
+  - Bulgu 1 (Fake Rover): keep-out yeniden planlaması rotayı tüketiyor, tamamlama kodu kapsamaya bakmıyor. Çevrimdışı yeniden üretildi: %82.5 ve %30 ilerlemede "all reachable visited". Zeynep'e handoff.
+  - Bulgu 2 (Gateway, Rover Core): tarama düğümünün ilk durumundan önce durdurulan taramada `mission/survey_status` hiç gitmiyordu; backend önceki taramayı güncel gösteriyordu. Düzeltme: poligon alanı komutta saklanır; durdurma ya da hata anında geçici durum (ilerleme 0, geçerli 0, bütün alan bilinmeyen) gönderilir; tarama düğümünün gerçek son sayıları gelirse mevcut yol onu gönderir.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_gateway/{rover_gateway/commands.py,rover_gateway/telemetry_node.py,test/test_commands.py}`; `scripts/gcs_backend_drive.py`; `workspaces/rover_core/experiments/EXP_GCS_003.md`; `workspaces/_shared/HANDOFF.md` (Zeynep); `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; bu dosya.
+- Kararlar ve contract etkisi: MQTT 1.1.0 / payload 1.0.0 değişmedi (geçici durum şemaya uygun, birim testi). Fake Rover ve backend değişmedi.
+- Doğrulama: `rover_gateway` 42 test 3 tekrar; Gazebo z1–z3 (düzeltme öncesi) ve z4–z6 (sonrası 3/3); regresyon EXP_GATEWAY_003 ve EXP_GATEWAY_001 PASSED; Fake f1–f3.
+- Çalıştırılmayanlar: tarayıcı arayüzü; Fake Rover düzeltmesi (Zeynep'in).
+- Git teslimi: `feature/r12-lidar-loss` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep: Fake Rover tamamlama kodu kusuru (`_shared/HANDOFF.md`).
+- Açık riskler ve TBD: Fake Rover düzelene kadar arayüz Fake'te taranmamış alanı "hepsi ziyaret edildi" gösterebilir.
+- Sonraki adım: R11 algılama kararları (`R11-PERCEPTION-BRINGUP-053`, ayrı dal).
+
 ## 2026-11-24 — R12-GCS-NAV-051 — Ground Station backend'den git ve eve dön (EXP_GCS_002)
 
 - Kayıt durumu: DONE (deney 3/3; tarayıcıyla elle gösterim açık; R12 durumu `TODO`)

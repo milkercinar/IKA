@@ -1,5 +1,17 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-24 — Fake Rover taramayı kanıtsız zemin kalmışken "completed / ALL_REACHABLE_CELLS_VISITED" bitiriyor -> Zeynep (Fake Rover)
+
+- Durum: OPEN (kusur; düzeltme Zeynep'in)
+- Koordinatör: Oğuzhan Elmas (`R12-GCS-PARITY-052`, deney `EXP_GCS_003`; Fake Rover kodu değiştirilmedi)
+- Bulgu: `repeated_anomaly` senaryosunda keep-out yeniden planlaması rotadaki noktaları siliyor. Rota bitince `SurveyRun.finish_phase()` kapsama bakmadan `completed` + `ALL_REACHABLE_CELLS_VISITED` döndürüyor. Gazebo aynı durumu `partial` ve gerekçeyle bitiriyor. Mayın farkındalıklı anlamda bu, taranmamış ulaşılabilir zemini "hepsi ziyaret edildi" diye raporlamak demek.
+- Yeniden üretme (`ros2_ws/src/rover_mock/standalone/src` PYTHONPATH'te; `SurveyRun`'ı Fake Rover'ın `step_survey` döngüsü gibi 0.5 m/s, varış toleransı 0.2 m ile sürmek yeter): poligon `(1,0) (4.5,0) (4.5,2.8) (1,2.8)`, `repeated_anomaly`, seed 42.
+  - Tarama 1 (0,0)'dan: `completed` `ALL_REACHABLE_CELLS_VISITED`, ama `areas()` = ulaşılabilir 4.0, geçerli 3.3, bilinmeyen 0.7 m², ilerleme %82.5.
+  - Hemen ardından aynı poligon, aracın kaldığı (1.37, 1.13) noktasından: 0.1 s sim'de `completed` `ALL_REACHABLE_CELLS_VISITED`, geçerli 1.2, bilinmeyen 2.8 m², ilerleme %30. Araç anomalinin keep-out'u içinde başladığı için yeniden planlama bütün noktaları siliyor.
+  - Backend üzerinden canlı da aynı (EXP_GCS_003 f1–f3, 3/3): ikinci tarama 0.5 s'de `completed`, bu yüzden durdurma komutu hiç çalışamadı.
+- Öneri (karar senin): rota bitince ulaşılabilir bilinmeyen alan > 0 ise `partial` + `PARTIAL_UNSCANNED_OR_UNREACHABLE` ve gerekçe; araç keep-out içinde başlarsa önce dışarı çıkma ya da açık `partial`. Gazebo'nun karşılığı madde 7 ("reachable only through a suspected-hazard keep-out zone, not entered") ve "survey stopped where it stood" gerekçeleri.
+- Kabul: Fake Rover'da tamamlama kodu ve alanlar tutarlı olur ("ALL_REACHABLE" iken bilinmeyen ulaşılabilir alan 0). EXP_GCS_003'ün Fake tarafı yeniden koşulur (`scripts/gcs_backend_drive.py`).
+
 ## 2026-11-24 — Ground Station backend Gazebo Gateway'e karşı uçtan uca sınandı (EXP_GCS_001 3/3) -> Zeynep (Ground Station)
 
 - Durum: OPEN (bilgi; karar gerekmiyor)

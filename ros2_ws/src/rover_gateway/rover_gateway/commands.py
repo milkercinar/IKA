@@ -140,6 +140,30 @@ def survey_status_data(status, state: str, policy_version: str) -> dict:
     }
 
 
+def polygon_area_m2(points) -> float:
+    """Shoelace area of a command boundary [{x_m, y_m}, ...] (m2)."""
+    xy = [(float(p["x_m"]), float(p["y_m"])) for p in points]
+    return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(xy, xy[1:] + xy[:1]))) / 2.0
+
+
+def provisional_survey_status_data(mission_id: str, requested_m2: float, state: str, policy_version: str) -> dict:
+    """Survey status for a survey stopped or failed before the survey node reported any (R12):
+    nothing is counted as scanned, the whole requested area stays unknown."""
+    a = round(max(float(requested_m2), 0.0), 2)
+    return {
+        "mission_id": mission_id,
+        "state": state,
+        "phase": state,
+        "progress_percent": 0.0,
+        "areas_m2": {"requested": a, "reachable": a, "valid_scanned": 0.0, "degraded": 0.0,
+                     "unknown": a, "unreachable": 0.0},
+        "suspected_hazard_count": 0,
+        "detail": f"Survey {state} before its first survey status; no ground counted as scanned",
+        "completion_code": None,
+        "policy_version": policy_version,
+    }
+
+
 def survey_route_data(mission_id: str, revision: int, path) -> dict | None:
     """/navigation/survey_route (nav_msgs/Path in map) -> navigation_survey_route data."""
     if path.header.frame_id != "map" or not path.poses:

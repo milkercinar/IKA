@@ -322,7 +322,8 @@ class TelemetryGateway(Node):
         goal.boundary.points = [Point32(x=float(p["x_m"]), y=float(p["y_m"])) for p in data["boundary"]]
         self.mission = {"id": command.mission_id, "kind": "survey", "state": "created", "progress": 0.0,
                         "detail": "Survey requested", "error_code": None, "goal": None, "initial_m": None,
-                        "policy": data["policy_version"], "survey": None}
+                        "policy": data["policy_version"], "survey": None,
+                        "requested_m2": commands.polygon_area_m2(data["boundary"])}
         self.route_revision = 0
         mission = self.mission
         future = self.survey.send_goal_async(goal)
@@ -408,6 +409,9 @@ class TelemetryGateway(Node):
             state, detail = "cancelled", "Survey cancelled"
         else:
             state, detail = "failed", (last.detail if last is not None and last.detail else "Survey failed")
+        if last is None and state != "completed":
+            self.send("mission_survey_status", commands.provisional_survey_status_data(
+                mission["id"], mission.get("requested_m2", 0.0), state, mission["policy"]))
         if last is not None:
             final = commands.survey_status_data(last, state, mission["policy"])
             if state == "completed":
@@ -424,10 +428,15 @@ class TelemetryGateway(Node):
     def cancel_survey_status(self, mission: dict):
         """A stopped or replaced survey: its retained survey status must not stay `running`
         (R12; the refresh would otherwise keep a running status fresh)."""
-        if mission.get("kind") == "survey" and mission.get("survey") is not None:
+        if mission.get("kind") != "survey":
+            return
+        if mission.get("survey") is not None:
             final = commands.survey_status_data(mission["survey"], "cancelled", mission["policy"])
             final["phase"] = "cancelled"
-            self.send("mission_survey_status", final)
+        else:  # stopped before the survey node's first status (EXP_GCS_003 z2/z3)
+            final = commands.provisional_survey_status_data(
+                mission["id"], mission.get("requested_m2", 0.0), "cancelled", mission["policy"])
+        self.send("mission_survey_status", final)
 
     def replace_active_mission(self):
         """A new mission replaces the active one; its goal is cancelled (navigate or survey)."""
