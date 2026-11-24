@@ -21,7 +21,7 @@ Kapsam: `SIMULATION_ONLY`. `sim-v0.1` simülasyonda gösterilebilir ilk sürümd
 
 ## 4. Gazebo senaryo kabulü
 
-Komut (sim konteynerinde, depo kökünden): `IKA_CANDIDATE_COMMIT=<aday sha> bash scripts/run_sim_acceptance.sh all`. Depo konteynere kopyalandıysa (`.git` yok ya da eski) aday commit bu değişkenle verilir; yoksa betik çalışma ağacının `git` HEAD'ini yazar. Testler sırayla koşar, aynı anda tek Gazebo çalışır. Sonuç `~/.ros/ika_acceptance/<zaman>/summary.md` dosyasına yazılır (`IKA_ACCEPTANCE_DIR` ile değiştirilebilir). Toplam süre headless RTF ~0.33'te yaklaşık 4–5 saattir; en uzun parça `test_sim_survey` (~75 dk).
+Komut (sim konteynerinde, depo kökünden): `IKA_CANDIDATE_COMMIT=<aday sha> bash scripts/run_sim_acceptance.sh all`. Depo konteynere kopyalandıysa (`.git` yok ya da eski) aday commit bu değişkenle verilir; yoksa betik çalışma ağacının `git` HEAD'ini yazar. Testler sırayla koşar, aynı anda tek Gazebo çalışır. Sonuç `~/.ros/ika_acceptance/<zaman>/summary.md` dosyasına yazılır (`IKA_ACCEPTANCE_DIR` ile değiştirilebilir). Toplam süre headless RTF ~0.33'te yaklaşık 2.5 saattir (2026-11-24 koşusu 8 627 s); en uzun parça `test_sim_survey` (~70 dk).
 
 Gateway testleri için broker (yalnız sim konteynerinin ağ alanında, kimlik doğrulamasız; host'ta):
 `docker run --rm -d --name ika-mqtt-test --network container:<sim konteyneri> eclipse-mosquitto:2.0.18 mosquitto -c /mosquitto-no-auth.conf`. Broker yoksa bu testler `NOT_RUN` raporlanır ve liste tamamlanmış sayılmaz.
@@ -43,6 +43,7 @@ Gateway testleri için broker (yalnız sim konteynerinin ağ alanında, kimlik d
 | R12 | EXP_GATEWAY_003 (MQTT Durdur) | `test_sim_gateway_stop` (broker) | test dosyasında | 3/3 PASSED |
 | R12 | EXP_GATEWAY_002 (broker kesintisi) | `test_sim_gateway_reconnect` (broker + host kesinti düzeneği; suitte değil) | test dosyasında | 3/3 PASSED |
 
+- İlk tam koşu: [EXP_RELEASE_001](../../workspaces/rover_core/experiments/EXP_RELEASE_001.md) (2026-11-24, `e2c1ca1`, 16/16 PASSED). Bu, aday seçimi değildir.
 - [ ] `summary.md`'de bütün satırlar `PASSED`. Tek bir `FAILED` adayı düşürür; düzeltme yeni feature dalıyla `develop`'a gelir, aday yeniden seçilir.
 - [ ] `test_sim_gateway_reconnect` ayrıca koşuldu. Host'taki düzenek test `/tmp/ika_broker_outage.request` yazınca broker'ı `docker stop -t 1` ile durdurur, 20 s bekler, `docker start` ile başlatır ve `/tmp/ika_broker_outage.done` yazar. Broker `--rm` olmadan başlatılır (test docstring'i).
 - [ ] Eşikler testlerde koşudan önce sabittir; sürüm adayı için değiştirilmez. Değişiklik gerekirse gerekçesiyle deney kaydına yazılır.

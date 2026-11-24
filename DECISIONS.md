@@ -1,5 +1,25 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-24 — R12 Düşük Batarya Politikası: Seçenekler (simülasyon, sahip kararı bekliyor)
+
+Status: Proposed (karar Oğuzhan'ın; uygulanmadı). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` bu kayıtla değişmez.
+
+Context:
+- MVP R12 kapsamı "low battery (sim)" ister. Bugün `rover_vehicle` simde `config/simulation/vehicle_model.yaml` `battery.percentage` sabitini (100) yayınlar; boşalma modeli yok. Gateway ve Fake Rover %20 altında yalnız `LOW_BATTERY` bayrağı ve `health: warning` gönderir; hiçbir görev eylemi yok. Fake Rover sürüşte bataryayı azaltır, Gazebo azaltmaz (eşitlik açığı).
+- Gerçek paket/BMS kimliği, kapasite ve eşikler TBD (Nisa'nın elektrik kabulü). Simde seçilecek her eşik yalnız yer tutucudur.
+- Mayın farkındalığı: aracın kendiliğinden eve dönmesi, rota taranmamış zeminden geçerse yeni risk açar. R14'te tarama zaten "kendi izinden geri çekilme" ile yalnız gidilmiş zeminde geri gider.
+
+Options:
+- A. Yalnız bildirim (bugünkü davranış): bayrak ve uyarı; operatör karar verir. En az kod; ama batarya biterken tarama sürer.
+- B. Uyarı + yeni görev reddi: uyarı eşiğinin altında yeni `survey_area`/`navigate` reddedilir (`failed`, gerekçe "battery low"); süren görev devam eder. Kritik eşikte araç yerinde durur, tarama gerekçeli `partial` biter.
+- C. B + kritik eşikte kendi izinden geri çekilme: tarama `partial` biter, araç yalnız gidilmiş izden başlangıca döner; iz bulunamazsa yerinde durur. Daha fazla kod ve test; ama operatör aracı alana yürümeden geri alır.
+
+Önerilen (koşulsuz değil): B. Uyarı eşiği mevcut `LOW_BATTERY` bayrağıyla aynı (%20), kritik %10; ikisi de yalnız simülasyon yer tutucusu. C'nin geri çekilme parçası R14'teki iz mantığıyla sonra eklenebilir. Uygulama aynı görevde şunları içermeli: `rover_vehicle`'e simülasyon boşalma modeli ya da test kancası (`battery.percentage` çalışma zamanı parametresi), tarama ve Gateway tepkisi, Fake Rover eşitliği için Zeynep'e handoff, Gazebo testi (koşudan önce sabit eşikler, 3 tekrar).
+
+Consequences:
+- Karar gelene kadar R12 madde 1'in "low battery" parçası açık kalır.
+- Hangi seçenek seçilirse seçilsin gerekçe metni hiçbir yerde zemini "güvenli / temiz" saymaz; yarım kalan alan `partial` ve bilinmeyen olarak raporlanır.
+
 ## 2026-11-23 — R12 Sensör Kaybı: Simülasyon LiDAR Arıza Kapısı ve Dedektör Sessizliği Bekçisi (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas: "Ben gelene kadar durma ... test sonuçlarına göre projeyi revize edip en iyi duruma getir ... Benim onayımı almana gerek yok"; MVP R12 "sensor/detector loss"). ROS 1.4.0, MQTT 1.1.0 ve payload 1.0.0 değişmez. `survey-policy-v0.1` sürümü aynı kalır; yalnız `detector_watch.silence_s` simülasyon yer tutucusu eklenir. Varsayılan kanonik simülasyonun LiDAR yolu değişmez.

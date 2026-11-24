@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R12: `sim-v0.1` ilk tam kabul koşusu (EXP_RELEASE_001 16/16), LiDAR dönüşü poz analizi, düşük batarya seçenekleri
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-ACCEPTANCE-049`
+- Yapılanlar: `run_sim_acceptance.sh` ilk konteyner koşusunda düşen `set -u`/colcon kusuru ve kopyalanmış ağaçta yanlış commit yazma düzeltildi (`IKA_CANDIDATE_COMMIT`); kontrol listesi 3. adımı `--packages-skip rover_bringup` (bütün bringup testleri Gazebo), süre ~2.5 sa; EXP_SURVEY_006'ya LiDAR dönüşü sonrası poz analizi (hata kayıptan değil, harita çerçevesinin açılış dönüklüğünden; "poz oturana kadar bekle" kuralı gereksiz); tarama hedef sayacı bekleme nedenine göre etiketlenir (`detector_silent` / `localization_lost` / `detector_failed`, yalnız günlük); "Proposed" ADR "R12 Düşük Batarya Politikası: Seçenekler" (uygulanmadı); EXP_RELEASE_001.
+- Doğrulama: duman paketi 8/8; tam paket `all` 16/16 PASSED (8 627 s, broker ile); `colcon test --packages-skip rover_bringup` 235 test 0 hata (2 atlandı: ONNX modeli Git dışında); `rover_survey` 82 test 3 tekrar; poz analizi için 3 ölçüm koşusu (kaydedilmemiş varyant); etiket için Gazebo sessizlik koşusu PASSED (sessiz taramada "goals: detector_silent 1"); doğrulayıcılar ve yerel CI.
+- Sonraki adım: Oğuzhan'ın kararları (düşük batarya seçeneği, `sim-v0.1` aday commit); kararsız kalan zamanda yeni kanıt ve kod incelemesi.
+
 ## 2026-11-24 - R12 üçüncü dilim: LiDAR kaybı (EXP_SURVEY_006 3/3) ve dedektör sessizliği (EXP_SURVEY_007 3/3)
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")

@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R12-ACCEPTANCE-049 — `sim-v0.1` ilk tam Gazebo kabul koşusu, LiDAR dönüşü poz analizi, düşük batarya seçenekleri
+
+- Kayıt durumu: PARTIAL (R12 madde 2 için ilk tam kanıt; aday commit ve terfi Oğuzhan'ın; düşük batarya kararı bekliyor; R12 durumu `TODO`, R hattında tek `IN_PROGRESS` R13)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış"
+- İstek ve kapsam: `R12-SENSOR-LOSS-048`'in açık sonraki adımları: kabul betiğini konteynerde doğrulamak, LiDAR dönüşü sonrası poz hatasının (0.188 m) kaynağını bulmak, tam kabul koşusu; düşük batarya için karar seçenekleri (uygulama değil).
+- Başlangıç durumu: `origin/develop` `d5fdf94` (Zeynep'in GS-EVENTS-RECONNECT / GS-PERCEPTION-VIEW birleştirmesi dahil).
+- Ayrıntılı yapılanlar: (1) Betik ilk konteyner koşusunda hemen düştü: colcon `setup.bash` `set -u` altında tanımsız `COLCON_TRACE` okuyor; kaynak etme `set +u` ile. Tar ile kopyalanan ağaçta eski `.git` yanlış commit yazdırıyordu; `IKA_CANDIDATE_COMMIT` eklendi. (2) Kontrol listesi 3. adımı: düz `colcon test` bütün Gazebo testlerini de başlatır; `--packages-skip rover_bringup`. (3) Poz analizi: 3 ölçüm koşusu, dönüşten sonra 2 s'de bir 90 s. Köprü GLIM'in ilk 1.1–1.3 m sıçramasını reddediyor; 2 s sonra hata kayıp öncesiyle aynı. Damga farkı ≤ 0.044 s. Sapma açısı koşu boyunca sabit (0.0015 / 0.029 / 0.010 rad); hata ≈ açı × başlangıca uzaklık (0.029 × 5.83 m ≈ 0.17, ölçülen 0.179 m). Sonuç: harita çerçevesi açılışta biraz dönük; kayıp etkisi yok, bekleme kuralı eklenmedi. (4) Tarama hedef sayacı bekleme nedenini adlandırır (yalnız günlük). (5) "Proposed" ADR: düşük batarya seçenekleri A (yalnız bildirim), B (yeni görev reddi + kritikte durma ve `partial`), C (B + kendi izinden geri çekilme); öneri B, uyarı %20 (mevcut `LOW_BATTERY`), kritik %10 yer tutucusu. (6) EXP_RELEASE_001.
+- Değiştirilen/oluşturulan dosyalar: `scripts/run_sim_acceptance.sh`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`; `ros2_ws/src/rover_survey/{rover_survey/survey_node.py,test/test_detector_watch.py}`; `DECISIONS.md` (Proposed ADR "R12 Düşük Batarya Politikası: Seçenekler"); `workspaces/rover_core/experiments/{EXP_SURVEY_006.md,EXP_RELEASE_001.md}`; `people/oguzhan_elmas/MVP_PLAN.md` (R12); `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0, `survey-policy-v0.1` değişmedi. Bekleme kuralı veri desteklemediği için eklenmedi. Düşük batarya yalnız öneri; uygulanmadı.
+- Doğrulama: duman paketi 8/8 (~9 dk); `run_sim_acceptance.sh all` 16/16 PASSED (8 627 s, broker ile; normal koşularda "detector silent" 0; EXP_HAZARD_001 anomali hatası 0.17 m); `colcon test --packages-skip rover_bringup` 235 test 0 hata, 2 atlandı (ONNX modeli Git dışında); `rover_survey` 82 test 3 tekrar; etiket Gazebo sessizlik koşusu PASSED (sessiz taramada "goals: detector_silent 1"); doğrulayıcılar ve yerel CI teslim öncesi.
+- Çalıştırılmayanlar: `test_sim_gateway_reconnect` (host düzeneği; son kaydı 2026-11-23 3/3); fiziksel test; Ground Station ile elle uçtan uca gösterim (kontrol listesi 5. adım); harita çerçevesi dönüklüğünün kaynağı ölçülmedi.
+- Git teslimi: `feature/r12-lidar-loss` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Oğuzhan: düşük batarya seçeneği; `sim-v0.1` aday commit ve terfi. Zeynep: seçilecek batarya davranışı için Fake Rover eşitliği (karar sonrası).
+- Açık riskler ve TBD: EXP_RELEASE_001 `e2c1ca1` içindir; sonraki kod commit'leri (hedef sayacı etiketi) kapsamda değil. Gerçek hedefe göre ölçülen hatalar (anomali hatası 0.11–0.17 m) harita çerçevesi dönüklüğünü de içerir.
+- Sonraki adım: Oğuzhan'ın kararlarını beklerken yeni kanıt ve kod incelemesi (R12 kalan parçalar, kontrol listesi 5. adım hazırlığı).
+
 ## 2026-11-24 — R12-SENSOR-LOSS-048 — R12 üçüncü dilim: LiDAR kaybı, dedektör sessizliği ve `sim-v0.1` kontrol listesi taslağı
 
 - Kayıt durumu: PARTIAL (R12 madde 1 kısmi: MQTT kesintisi, durdurma, lokalizasyon, LiDAR ve dedektör sessizliği kabul; düşük batarya politikası sahip kararı, kamera kaybı tarama kararına girmez; madde 2 taslak; R12 durumu `TODO`, R hattında tek `IN_PROGRESS` R13)
