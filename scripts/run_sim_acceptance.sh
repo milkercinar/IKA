@@ -11,8 +11,10 @@
 # One Gazebo simulation at a time: the script refuses to start a test while
 # another Gazebo server runs in this container. The gateway suite needs an MQTT
 # broker at MQTT_HOST:MQTT_PORT (test_sim_gateway_survey.py docstring); without
-# one those tests are reported NOT_RUN. test_sim_gateway_reconnect.py also needs
-# the host-side outage harness and is never part of a suite (see the checklist).
+# one those tests are reported NOT_RUN. test_sim_gateway_reconnect.py (host-side
+# outage harness) and test_sim_ground_station_backend.py (backend dependencies in
+# GS_BACKEND_SITE) need the broker as well and are never part of a suite; run them
+# by name (see the checklist).
 # Simulation evidence only: no detector-performance, safety or clearance claim.
 set -uo pipefail
 
@@ -25,6 +27,8 @@ SMOKE=(test_sim_smoke test_sim_sensors test_sim_drive test_sim_localization test
 SURVEY=(test_sim_survey test_sim_survey_faults test_sim_survey_localization test_sim_survey_lidar
         test_sim_survey_detector_silence test_sim_hazard)
 GATEWAY=(test_sim_gateway_survey test_sim_gateway_stop)
+# Need the broker too but are never part of a suite (extra set-up, see their docstrings).
+BROKER_EXTRA=(test_sim_gateway_reconnect test_sim_ground_station_backend)
 
 declare -A TIMEOUT=(
   [test_sim_smoke]=180 [test_sim_sensors]=240 [test_sim_drive]=300 [test_sim_localization]=300
@@ -33,6 +37,7 @@ declare -A TIMEOUT=(
   [test_sim_survey_localization]=3600 [test_sim_survey_lidar]=3600
   [test_sim_survey_detector_silence]=3600 [test_sim_hazard]=3600
   [test_sim_gateway_survey]=3600 [test_sim_gateway_stop]=2400
+  [test_sim_gateway_reconnect]=3600 [test_sim_ground_station_backend]=3600
 )
 
 tests=()
@@ -96,7 +101,7 @@ for t in "${tests[@]}"; do
   log="$OUT/$t.log"
   if [[ ! -f "$file" ]]; then
     result="MISSING"; secs=0
-  elif [[ " ${GATEWAY[*]} " == *" $t "* ]] && ! broker_up; then
+  elif [[ " ${GATEWAY[*]} ${BROKER_EXTRA[*]} " == *" $t "* ]] && ! broker_up; then
     result="NOT_RUN (no MQTT broker at ${MQTT_HOST:-127.0.0.1}:${MQTT_PORT:-1883})"; secs=0
   elif gazebo_running; then
     result="NOT_RUN (another Gazebo server is running)"; secs=0

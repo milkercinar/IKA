@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R12: Ground Station backend Gazebo Gateway'e karşı uçtan uca (EXP_GCS_001 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-GCS-E2E-050`
+- Yapılanlar: yeni launch testi `rover_bringup/test/test_sim_ground_station_backend.py` (CMake'e kayıtlı değil; sim imajında backend bağımlılıkları yok): sim + Gateway + Zeynep'in değişmemiş backend'i; yalnız HTTP ile tarama, yoklama ve durdurma. `run_sim_acceptance.sh` broker isteyen suit dışı testleri tanır (`BROKER_EXTRA`). Kontrol listesi 5. adımına otomatik ön kontrol satırı. Zeynep'e bilgi notu, ortak WORKLOG.
+- Doğrulama: backend'in kendi testleri konteynerde 42 geçti, 2 atlandı; EXP_GCS_001 3/3 (görev `completed`, madde 7 `partial`, belirti 0.12–0.15 m, reddedilen 0, poz yaşı ≤ 0.50 s, durdurma 0.1 s / 1.6–1.8 s, kayma 0.000 m).
+- Sonraki adım: Oğuzhan'ın düşük batarya ve `sim-v0.1` aday commit kararları; tarayıcıyla elle gösterim (Zeynep).
+
 ## 2026-11-24 - R12: `sim-v0.1` ilk tam kabul koşusu (EXP_RELEASE_001 16/16), LiDAR dönüşü poz analizi, düşük batarya seçenekleri
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")

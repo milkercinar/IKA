@@ -1,5 +1,19 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-24 — Ground Station backend Gazebo Gateway'e karşı uçtan uca sınandı (EXP_GCS_001 3/3) -> Zeynep (Ground Station)
+
+- Durum: OPEN (bilgi; karar gerekmiyor)
+- Koordinatör: Oğuzhan Elmas (`R12-GCS-E2E-050`, deney `EXP_GCS_001`, test `rover_bringup/test/test_sim_ground_station_backend.py`)
+- Zeynep — senin `ground_station/backend`'in (değiştirilmedi, depo kaynağından) Gazebo + Gateway + broker ile tarayıcısız çalıştırıldı. Test arayüzün yaptığını yaptı: `POST /api/missions/survey`, `/api/rover`, `/api/missions` ve `/api/events` yoklaması, `POST /api/missions/{id}/stop`. 3 koşuda:
+  - görev `running` → `completed`, tarama madde 7 `partial`;
+  - belirti hedefe 0.12–0.15 m;
+  - reddedilen mesaj 0, `rover_silent` 0, en büyük poz yaşı 0.50 s;
+  - durdurmada 0.1 s'de `cancelled`, 1.6–1.8 s'de durdu.
+  Olay metinlerin olduğu gibi kayıtta.
+- Nasıl koşulur: sim konteynerinde broker ile `GS_BACKEND_SITE=<uv ortamının site-packages'ı> bash scripts/run_sim_acceptance.sh test_sim_ground_station_backend`. Sim imajında backend bağımlılıkları olmadığı için `GS_BACKEND_SITE` gerekir.
+- Bilgi: madde 7 bitişinde olay kaydı "kısmen bitti, %100" ve "Görev: tamamlandı" gösteriyor (K2 teyidiyle uyumlu). Gateway bazen `created`'ı ayrıca gönderiyor; backend'in olay kaydı bunu "oluşturuldu" diye doğru yazıyor.
+- Kabul: Zeynep notu gördüğünü bildirir; backend API'si değişirse testteki yolların güncellenmesi için Oğuzhan'a haber verir.
+
 ## 2026-11-23 — R12 tarama hata gerekçeleri: lokalizasyon kaybı, LiDAR kaybı, dedektör sessizliği -> Zeynep (Ground Station, Fake Rover)
 
 - Durum: OPEN (bilgi + Fake Rover eşitlik önerisi)

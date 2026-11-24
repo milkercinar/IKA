@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R12-GCS-E2E-050 — Ground Station backend Gazebo Gateway'e karşı uçtan uca (EXP_GCS_001)
+
+- Kayıt durumu: DONE (deney 3/3; `sim-v0.1` kontrol listesi 5. adımın otomatik ön kontrolü; tarayıcıyla elle gösterim açık; R12 durumu `TODO`, R hattında tek `IN_PROGRESS` R13)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI); backend kodu Zeynep Çakır'ın, değiştirilmedi
+- Kişinin bu görevdeki rolü: owner; "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış"
+- İstek ve kapsam: test planının uçtan uca ölçütü (`UI -> backend -> MQTT -> gateway -> ROS2/Gazebo -> telemetry/event -> UI`). Önceki Gateway deneyleri Ground Station yerine düz MQTT istemcisi kullanıyordu.
+- Başlangıç durumu: `origin/develop` `ab52b1a`. Sim imajında ağ ve backend bağımlılıkları yok. Host'tan paket indirme TLS sertifika doğrulamasında düştü ("certificate not valid yet", host saati).
+- Ayrıntılı yapılanlar: makinedeki mevcut `uv sync --locked` ortamının (Python 3.10, fastapi 0.162, paho-mqtt 2.1, jsonschema 4.26) site-packages'ı konteynerde `/tmp/gsdeps`'e kopyalandı; imaj değişmedi. Backend'in kendi testleri bu ortamda 42 geçti. Yeni launch testi sim + Gateway + backend'i açar; backend `GS_EVENT_LOG=off`, rastgele port, kimliksiz broker; yerel `.env` okunmasın diye kimlik değişkenleri boş verilir. Tarama (EXP_HAZARD_001 poligonu) ve durdurma (EXP_SURVEY_001 poligonu) yalnız HTTP ile; eşikler koşudan önce sabit. `run_sim_acceptance.sh` `BROKER_EXTRA` (reconnect ve bu test; suitte değil).
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_bringup/test/test_sim_ground_station_backend.py`; `scripts/run_sim_acceptance.sh`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`; `workspaces/rover_core/experiments/EXP_GCS_001.md`; `workspaces/_shared/{HANDOFF.md,WORKLOG.md}`; `people/oguzhan_elmas/MVP_PLAN.md` (R12); `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi; backend ve Gateway kodu değişmedi. Test CMake'e kayıtlı değil (bağımlılık imajda yok); bilinçli olarak suit dışı.
+- Doğrulama: EXP_GCS_001 g1–g3 3/3: görev `running` → `completed`, tarama madde 7 `partial` (0.08–0.12 m²), belirti 0.12–0.15 m, reddedilen 0, broker kopması 0, `telemetry_status` eskimesi 0, poz yaşı ≤ 0.50 s; durdurma 0.1 s'de `cancelled`, 1.6–1.8 s'de durdu, 10 s kayma 0.000 m, `warn` olayı, operasyon `idle`. Doğrulayıcılar ve yerel CI teslim öncesi.
+- Çalıştırılmayanlar: React arayüzü/tarayıcı; kimlikli/TLS broker; gerçek ağ; aynı testin Fake Rover ile eşitlik koşusu; backend `return_home` ve `navigate` yolları.
+- Git teslimi: `feature/r12-lidar-loss` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep: bilgi notu (`_shared/HANDOFF.md`).
+- Açık riskler ve TBD: Test, backend'in HTTP yollarına bağlı; Zeynep API'yi değiştirirse test güncellenmeli. Bağımlılık dizini imaj dışında; tekrarlanabilirlik için ileride imaja ya da ayrı bir backend konteynerine alınabilir (Oğuzhan/Zeynep kararı).
+- Sonraki adım: Oğuzhan'ın düşük batarya ve `sim-v0.1` aday commit kararları; bu sırada `navigate`/`return_home` yollarının aynı düzenekte sınanması.
+
 ## 2026-11-24 — R12-ACCEPTANCE-049 — `sim-v0.1` ilk tam Gazebo kabul koşusu, LiDAR dönüşü poz analizi, düşük batarya seçenekleri
 
 - Kayıt durumu: PARTIAL (R12 madde 2 için ilk tam kanıt; aday commit ve terfi Oğuzhan'ın; düşük batarya kararı bekliyor; R12 durumu `TODO`, R hattında tek `IN_PROGRESS` R13)

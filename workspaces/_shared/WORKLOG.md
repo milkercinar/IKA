@@ -1,5 +1,12 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-11-24 — R12-GCS-E2E-050 — Ground Station backend + Gazebo Gateway uçtan uca (EXP_GCS_001 3/3)
+
+- İnsan sahibi Oğuzhan Elmas; uygulayan Oğuzhan Elmas. Zeynep'in backend kodu değiştirilmedi, yalnız çalıştırıldı.
+- Zincir: HTTP (arayüz yerine) → GS backend → MQTT → Gateway → ROS 2/Gazebo → telemetri/olay → backend. Tarama `completed` (madde 7 `partial`), belirti 0.12–0.15 m, reddedilen 0, durdurma 0.1 s / 1.6–1.8 s. `sim-v0.1` kontrol listesi 5. adımın otomatik ön kontrolü; tarayıcıyla elle gösterim açık.
+- Çalıştırılmayanlar: React arayüzü/tarayıcı, kimlikli/TLS broker, gerçek ağ, Fake Rover ile aynı testin eşitlik koşusu.
+- Handoff: `_shared/HANDOFF.md` (Zeynep, bilgi).
+
 ## 2026-11-07 — SHARED-AUTHORITY-030 kapanış ve teslim kanıtı
 
 - Feature commit `1855c01`, PR #24, merge commit `e1c4ab8` doğrulanmış `origin/develop` üzerindedir; `main` değişmedi. Başka ekip üyelerinin yerel kopyası `git fetch/pull` yapmadan otomatik güncellenmez.
