@@ -1,4 +1,4 @@
-"""Ground Station backend over the Gazebo Gateway, headless (EXP_GCS_001, MVP R12).
+"""Ground Station backend over the Gazebo Gateway, headless (EXP_GCS_001/002, MVP R12).
 
 The simulation test plan's chain without the browser:
   HTTP (as the UI) -> Ground Station backend -> MQTT -> Gateway -> ROS 2/Gazebo
@@ -7,7 +7,8 @@ sim.launch.py navigation:=true, the ROS-side Gateway (rover_gateway
 telemetry.launch.py) and Zeynep's unmodified FastAPI backend
 (ground_station/backend, started from this repository's source) run together. The
 test only uses the backend's HTTP routes: POST a survey, poll /api/rover,
-/api/missions and /api/events, POST stop.
+/api/missions and /api/events, POST stop (EXP_GCS_001); POST navigate and
+return_home, plus two requests the backend itself refuses (EXP_GCS_002).
 
 Needs, besides the broker of test_sim_gateway_survey.py (MQTT_HOST:MQTT_PORT):
 - the backend's Python dependencies (fastapi, uvicorn, paho-mqtt >= 2.1,
@@ -94,6 +95,11 @@ ZONE_BLOCKED_REASON = "reachable only through a suspected-hazard keep-out zone, 
 FORBIDDEN = re.compile(r"(?i)\b(safe|clear|cleared|mine-free|güvenli|temiz|mayınsız)\b")
 BACKEND_NEGATION = "güvenli demek değil"
 HARD_REJECTIONS = ("invalid_json", "schema_invalid", "rover_id_mismatch")
+# EXP_GCS_002 (navigate / return home through the backend)
+NAV_TARGET = (2.0, -1.5)              # open ground inside the EXP_SURVEY_001 polygon, away from inert_01
+HOME = (0.0, 0.0)                     # Gateway home_xy in this launch
+NAV_WALL_TIMEOUT_S = 300.0
+MAX_ARRIVAL_ERROR_M = 0.45            # Nav2 xy_goal_tolerance 0.3 m + map/world frame offset (EXP_SURVEY_006)
 
 TEARDOWN_ABORTS = ("feedback publisher is invalid", "failed to publish message: failed to publish data")
 
@@ -336,6 +342,59 @@ class TestGroundStationBackend(unittest.TestCase):
         self.assertEqual(survey["phase"], "cancelled")
         self.assertNotEqual(operating, "autonomous")
         self.assertTrue(any(e["level"] == "warn" for e in stop_events), stop_events)
+
+    def drive_mission(self, path, body, goal_xy, label):
+        code, reply = http("POST", path, body)
+        self.assertEqual(code, 202, reply)
+        mission_id = reply["mission_id"]
+        states, operating = [], set()
+        started = time.monotonic()
+        while time.monotonic() - started < NAV_WALL_TIMEOUT_S:
+            self.spin_until(lambda: False, 1.0)
+            state = self.mission(mission_id).get("state")
+            if not states or states[-1] != state:
+                states.append(state)
+            _, snap = http("GET", "/api/rover")
+            operating.add(snap["topics"]["telemetry_status"]["message"]["data"]["operating_state"])
+            if state in ("completed", "failed", "cancelled"):
+                break
+        elapsed = time.monotonic() - started
+        self.spin_until(lambda: False, 10.0)
+        _, snap = http("GET", "/api/rover")
+        after = snap["topics"]["telemetry_status"]["message"]["data"]["operating_state"]
+        x, y = self.position()
+        error = math.hypot(x - goal_xy[0], y - goal_xy[1])
+        _, events = http("GET", "/api/events?limit=500")
+        texts = [e["text"] for e in events if e.get("mission_id") == mission_id]
+        print(f"EXP_GCS_002 {label}: {elapsed:.0f} s wall; states {states}; arrival error {error:.2f} m; "
+              f"operating seen {sorted(operating)}, 10 s after {after}; rejected {snap['rejected']}; "
+              f"events {texts}", flush=True)
+        self.assertEqual(states[-1], "completed", states)
+        self.assertNotIn("failed", states)
+        self.assertLessEqual(error, MAX_ARRIVAL_ERROR_M)
+        self.assertIn("autonomous", operating)
+        self.assertNotEqual(after, "autonomous")
+        for reason in HARD_REJECTIONS:
+            self.assertEqual(snap["rejected"].get(reason, 0), 0, snap["rejected"])
+        self.assertTrue(texts, "no mission events for the command")
+
+    def test_3_navigate_through_the_backend(self):
+        # Refused by the backend itself, nothing reaches the rover.
+        code, reply = http("POST", "/api/missions/navigate",
+                           {"coordinate_system": "wgs84", "target": {"latitude_deg": 39.9, "longitude_deg": 32.8}})
+        print(f"EXP_GCS_002 wgs84 navigate: {code} {reply}", flush=True)
+        self.assertEqual(code, 409, reply)
+        code, reply = http("POST", "/api/missions/survey", {"boundary": [{"x_m": 1.0, "y_m": 1.0},
+                                                                         {"x_m": 2.0, "y_m": 1.0}]})
+        print(f"EXP_GCS_002 two-corner survey: {code}", flush=True)
+        self.assertEqual(code, 422, reply)
+        self.drive_mission("/api/missions/navigate",
+                           {"coordinate_system": "local_map",
+                            "target": {"x_m": NAV_TARGET[0], "y_m": NAV_TARGET[1], "yaw_rad": 0.0}},
+                           NAV_TARGET, "navigate")
+
+    def test_4_return_home_through_the_backend(self):
+        self.drive_mission("/api/missions/return_home", {"reason": "operator_request"}, HOME, "return home")
 
 
 @launch_testing.post_shutdown_test()

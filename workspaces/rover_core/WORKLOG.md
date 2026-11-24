@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R12: Ground Station backend'den git ve eve dön (EXP_GCS_002 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-GCS-NAV-051`
+- Yapılanlar: `test_sim_ground_station_backend.py`'e `test_3` (WGS84 → 409, 2 köşe → 422, `navigate`) ve `test_4` (`return_home`); EXP_GCS_002 kaydı; düşük batarya ADR'sine `command/return_home` `reason: low_battery`'nin sözleşmede zaten olduğu notu.
+- Doğrulama: n1–n3 3/3: varış hatası 0.24–0.26 m (Nav2 toleransı 0.3 m), reddedilen 0; aynı koşularda EXP_GCS_001 tekrar 3/3 (toplam 6/6).
+- Sonraki adım: Oğuzhan'ın düşük batarya ve `sim-v0.1` aday commit kararları.
+
 ## 2026-11-24 - R12: Ground Station backend Gazebo Gateway'e karşı uçtan uca (EXP_GCS_001 3/3)
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")

@@ -7,6 +7,7 @@ Status: Proposed (karar Oğuzhan'ın; uygulanmadı). ROS 1.4.0, MQTT 1.1.0, payl
 Context:
 - MVP R12 kapsamı "low battery (sim)" ister. Bugün `rover_vehicle` simde `config/simulation/vehicle_model.yaml` `battery.percentage` sabitini (100) yayınlar; boşalma modeli yok. Gateway ve Fake Rover %20 altında yalnız `LOW_BATTERY` bayrağı ve `health: warning` gönderir; hiçbir görev eylemi yok. Fake Rover sürüşte bataryayı azaltır, Gazebo azaltmaz (eşitlik açığı).
 - Gerçek paket/BMS kimliği, kapasite ve eşikler TBD (Nisa'nın elektrik kabulü). Simde seçilecek her eşik yalnız yer tutucudur.
+- Sözleşmede hazır olan: `command/return_home` şemasının `reason` listesinde `low_battery` zaten var (`operator_request`, `mission_complete`, `low_battery`, `safety_request`); Gateway'in eve dönüşü Nav2 ile `home_xy`'ye gider (EXP_GCS_002). Operatörün düşük bataryada eve dön demesi bugün de mümkündür; açık olan aracın kendi tepkisidir.
 - Mayın farkındalığı: aracın kendiliğinden eve dönmesi, rota taranmamış zeminden geçerse yeni risk açar. R14'te tarama zaten "kendi izinden geri çekilme" ile yalnız gidilmiş zeminde geri gider.
 
 Options:

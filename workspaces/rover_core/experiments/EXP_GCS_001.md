@@ -61,5 +61,6 @@ PASSED (3/3, 2026-11-24, `feature/r12-lidar-loss`; eşikler değişmedi; backend
 - Reddedilen gelen mesaj her türde 0 (`invalid_json`, `schema_invalid`, `rover_id_mismatch`, `duplicate`, `stale_retained`). Broker kopması 0, `telemetry_status` eskimesi 0, `rover_silent` 0.
 - Operatör olay kaydı (Türkçe, backend'in kendi metni): "Komut gönderildi: Alanı tara, 4 köşe" → "kabul edildi" → "sürüyor" → "Tarama: taranıyor" → "şüpheli nokta sayısı 1 (güvenli demek değil, aday)" → "rota yeniden planlanıyor" → "kısmen bitti, %100" → "Görev: tamamlandı". Durdurmada "sürüyor → iptal edildi (Stopped: operator_request)" (`warn`); operasyon durumu `idle`.
 - Gözlem (Ground Station için): madde 7 bitişinde görev `completed`, tarama `partial` ve ilerleme %100. Olay kaydı bunu "kısmen bitti, %100" diye gösteriyor; Oğuzhan'ın K2'deki "`completed` + `phase: partial`" teyidiyle uyumlu.
+- Ek tekrar (n1–n3, EXP_GCS_002 ile aynı oturumlar, aynı eşikler): 3/3 PASSED; tarama 625–640 s, anomali 0.13–0.16 m, reddedilen 0, durdurma 0.1 s / 1.5–1.7 s, kayma ≤ 0.001 m. Toplam 6/6.
 - g3'te `created` durumu da görüldü (Gateway bazen `created`'ı ayrı gönderiyor); eşikleri etkilemez.
 - Simülasyondur. Gerçek ağ, kimlikli/TLS broker ve tarayıcı arayüzü kapsam dışıdır. Dedektör başarımı, güvenlik veya temizlik iddiası değildir.

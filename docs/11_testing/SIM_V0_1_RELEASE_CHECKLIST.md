@@ -41,7 +41,7 @@ Gateway testleri için broker (yalnız sim konteynerinin ağ alanında, kimlik d
 | R14 | EXP_HAZARD_001 | `test_sim_hazard` | test dosyasında | PASSED (R12 regresyonları) |
 | R9 | EXP_GATEWAY_001 | `test_sim_gateway_survey` (broker) | test dosyasında | 3/3 PASSED |
 | R12 | EXP_GATEWAY_003 (MQTT Durdur) | `test_sim_gateway_stop` (broker) | test dosyasında | 3/3 PASSED |
-| R12 | EXP_GCS_001 (GS backend uçtan uca) | `test_sim_ground_station_backend` (broker + `GS_BACKEND_SITE`; suitte değil) | test dosyasında | 3/3 PASSED |
+| R12 | EXP_GCS_001/002 (GS backend uçtan uca: tarama, durdurma, git, eve dön) | `test_sim_ground_station_backend` (broker + `GS_BACKEND_SITE`; suitte değil) | test dosyasında | 6/6 ve 3/3 PASSED |
 | R12 | EXP_GATEWAY_002 (broker kesintisi) | `test_sim_gateway_reconnect` (broker + host kesinti düzeneği; suitte değil) | test dosyasında | 3/3 PASSED |
 
 - İlk tam koşu: [EXP_RELEASE_001](../../workspaces/rover_core/experiments/EXP_RELEASE_001.md) (2026-11-24, `e2c1ca1`, 16/16 PASSED). Bu, aday seçimi değildir.
@@ -51,7 +51,7 @@ Gateway testleri için broker (yalnız sim konteynerinin ağ alanında, kimlik d
 
 ## 5. Uçtan uca gösterim (elle, Ground Station ile)
 
-- [ ] Otomatik ön kontrol (tarayıcısız): `GS_BACKEND_SITE=<backend bağımlılıkları> bash scripts/run_sim_acceptance.sh test_sim_ground_station_backend` (EXP_GCS_001, 2026-11-24 3/3 PASSED). Zeynep'in değişmemiş backend'i HTTP ile sürülür: tarama, belirti, olay kaydı, durdurma. Elle gösterimin yerini tutmaz.
+- [ ] Otomatik ön kontrol (tarayıcısız): `GS_BACKEND_SITE=<backend bağımlılıkları> bash scripts/run_sim_acceptance.sh test_sim_ground_station_backend` (EXP_GCS_001/002, 2026-11-24 PASSED). Zeynep'in değişmemiş backend'i HTTP ile sürülür: tarama, belirti, olay kaydı, durdurma, git, eve dön. Elle gösterimin yerini tutmaz.
 - [ ] [SIM_MANUAL_CHECKLIST.md](SIM_MANUAL_CHECKLIST.md) ve UI → backend → MQTT → Gateway → ROS 2/Gazebo → telemetri → UI akışı ([simulation_test_plan.md](simulation_test_plan.md)). Zeynep'in Ground Station'ı ile alan seçimi, tarama, belirti, durdurma; ekran kaydı ya da gözlem notu.
 
 ## 6. Kayıt ve açık sınırlar

@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R12-GCS-NAV-051 — Ground Station backend'den git ve eve dön (EXP_GCS_002)
+
+- Kayıt durumu: DONE (deney 3/3; tarayıcıyla elle gösterim açık; R12 durumu `TODO`)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI); backend kodu Zeynep Çakır'ın, değiştirilmedi
+- Kişinin bu görevdeki rolü: owner; "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış"
+- İstek ve kapsam: `R12-GCS-E2E-050`'nin açık bıraktığı backend yolları: `navigate`, `return_home` ve backend'in kendi reddettiği istekler.
+- Başlangıç durumu: `origin/develop` `dfd751a`.
+- Ayrıntılı yapılanlar: Aynı launch testine iki test eklendi (eşikler koşudan önce sabit, EXP_GCS_002). `navigate` hedefi (2.0, −1.5) açık zeminde, `inert_01`'den uzak; eve dönüş Gateway `home_xy` (0, 0). Varış eşiği 0.45 m = Nav2 `xy_goal_tolerance` 0.3 m + çerçeve farkı. Düşük batarya ADR'sine sözleşme notu eklendi.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_bringup/test/test_sim_ground_station_backend.py`; `workspaces/rover_core/experiments/{EXP_GCS_001.md,EXP_GCS_002.md}`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`; `DECISIONS.md` (Proposed ADR notu); `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `people/oguzhan_elmas/MVP_PLAN.md`; bu dosya.
+- Kararlar ve contract etkisi: sözleşmeler, backend, Gateway değişmedi.
+- Doğrulama: n1–n3 3/3: WGS84 → 409 `WGS84_DISABLED`, 2 köşe → 422; `navigate` 34–84 s, varış 0.25–0.26 m; `return_home` 45 s, varış 0.24–0.26 m; reddedilen 0; bitişten 10 s sonra `idle`. Aynı koşularda EXP_GCS_001 3/3 (toplam 6/6). Doğrulayıcılar ve yerel CI teslim öncesi.
+- Çalıştırılmayanlar: tarayıcı/React arayüzü; Fake Rover ile eşitlik koşusu; engel arkasındaki hedef (EXP_NAV_001 kapsamı).
+- Git teslimi: `feature/r12-lidar-loss` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Yok (Zeynep'e önceki bilgi notu yeterli).
+- Açık riskler ve TBD: `navigate` hedefi tolerans sınırında bitiyor (~0.25 m); daha hassas varış gerekiyorsa ayar sahibi kararı. Görev biterken bir an "elle sürüş" görünüyor (Gateway eşlemesi).
+- Sonraki adım: Oğuzhan'ın düşük batarya ve `sim-v0.1` aday commit kararları.
+
 ## 2026-11-24 — R12-GCS-E2E-050 — Ground Station backend Gazebo Gateway'e karşı uçtan uca (EXP_GCS_001)
 
 - Kayıt durumu: DONE (deney 3/3; `sim-v0.1` kontrol listesi 5. adımın otomatik ön kontrolü; tarayıcıyla elle gösterim açık; R12 durumu `TODO`, R hattında tek `IN_PROGRESS` R13)
