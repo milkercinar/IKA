@@ -1,5 +1,16 @@
 # Status - Ground Station
 
+## 2026-11-26 - GS-HARDWARE-GNSS-001 (W06) donanım teslim durumu + düşük GNSS fix koruması
+
+- Sağ sütunda "Donanım teslim durumu" paneli: `config/hardware/bom.yaml` salt okunur; Ölçüldü 0, Geldi (ölçülmedi) 7, Gelecek 0, Gelmedi 16 (2026-10-25 dosyası). Ekrandaki verinin simülasyon olduğu ayrıca yazılır.
+- Düşük GNSS fix koruması: mutlak konum yalnız RTK fixed ile; contract'ta fix alanı olmadığı için şu an hep kapalı. WGS84 konum gelirse sayı gösterilmez ("WGS84 gizlendi" + uyarı), WGS84 hedefi `409 GNSS_FIX_LOW`.
+- Fake regresyonu geçti (navigate, alan taraması, yeniden bağlanma testi). Gazebo regresyonu TURAN açılınca.
+
+## 2026-11-26 - GS-G03-REHEARSAL-001 G03 provası (Ground tarafı)
+
+- Ground Station tarafı G03 akışı uçtan uca çalıştı (Fake Rover): alan seçimi, tarama, şüpheli nokta, görev durumu, olay kaydı, 3B görünüm, broker kesintisinden kendiliğinden dönüş.
+- Gazebo kısmı açık: develop'taki `rover_gateway` ile GS'de kod değişikliği gerekmiyor (yalnız `MQTT_HOST`), ama TURAN 2026-11-26 itibarıyla 10 gündür çevrimdışı.
+
 ## 2026-11-26 - GS-FAKE-RECONNECT-001 Fake Rover yeniden bağlanma
 
 - Fake Rover broker geri gelince en geç ~10 sn'de yeniden bağlanır (önce 22 sn ölçülmüştü; paho varsayılanı 120 sn'ye kadar çıkar). Gateway ve backend ile aynı sınır.

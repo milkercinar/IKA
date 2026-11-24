@@ -13,6 +13,10 @@ command/survey_area -> rover_interfaces SurveyArea (`survey_area`, MVP R13) with
 navigation/survey_route; progress and result -> mission/status.
 R9: /perception/ground_anomalies -> perception/ground_anomalies during a survey. The Gateway never publishes a velocity command: Nav2
 output still passes twist_mux, the smoother, Collision Monitor and rover_vehicle.
+R11: /perception/detections -> perception/detections (ADR 2026-11-24 "R11/R15 Algılama"): the AI
+translation rover_gateway.detections (İlker) with the image size from the front camera_info and the
+version labels read from the detector's read-only parameters (never hard-coded); not retained, the
+newest list at most five times a second; parameter `detections` (default true) turns it off.
 
 Configuration comes from the environment (no secret in parameters or source):
 ROVER_ID (required), ROVER_MODE (gazebo|real; the Fake Rover owns "fake"),
@@ -33,6 +37,7 @@ import time
 
 from action_msgs.msg import GoalStatus
 from action_msgs.srv import CancelGoal
+from rcl_interfaces.srv import GetParameters
 
 from ament_index_python.packages import get_package_share_directory
 from diagnostic_msgs.msg import DiagnosticArray
@@ -48,10 +53,12 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rover_interfaces.action import SurveyArea
 from rover_interfaces.msg import GroundAnomalyArray, SurveyStatus
-from sensor_msgs.msg import BatteryState
+from sensor_msgs.msg import BatteryState, CameraInfo
+from vision_msgs.msg import Detection2DArray
 import yaml
 
 from rover_gateway import commands, telemetry
+from rover_gateway.detections import detections_data
 from rover_gateway.commands import Command, Rejection
 from rover_gateway.contract import Contract, envelope
 
@@ -60,8 +67,15 @@ from rover_gateway.contract import Contract, envelope
 REFRESHED = ("mission_status", "mission_survey_status", "navigation_survey_route")
 RECONNECT_MAX_DELAY_S = 5
 MIN_ANOMALY_PERIOD_S = 0.95  # perception/ground_anomalies at most once a second (1 s flush timer, jitter)
+MIN_DETECTION_PERIOD_S = 0.19  # perception/detections at most five times a second (newest list wins)
+DETECTOR_NODE = "/perception_detector"  # rover_perception detections.launch.py
+VERSION_PARAMETERS = ["model_version", "dataset_version"]
 
-# compatibility/qos_profiles.yaml state_reliable
+# compatibility/qos_profiles.yaml sensor_stream (camera_info) and state_reliable
+SENSOR_STREAM = QoSProfile(
+    depth=5, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.BEST_EFFORT,
+    durability=DurabilityPolicy.VOLATILE,
+)
 STATE_RELIABLE = QoSProfile(
     depth=10, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE,
     durability=DurabilityPolicy.VOLATILE,
@@ -139,6 +153,21 @@ class TelemetryGateway(Node):
         self.resync = threading.Event()  # set by the paho thread on (re)connect
         self.last_anomaly_data: dict | None = None
         self.create_timer(1.0, self.refresh_retained, clock=Clock())
+        # R11: front-camera detections.
+        self.detections_enabled = bool(self.declare_parameter("detections", True).value)
+        self.image_size: tuple[int, int] | None = None
+        self.detector_versions: tuple[str, str] | None = None
+        self.version_request = None
+        self.pending_detections: dict | None = None
+        self.last_detection_time = 0.0
+        if self.detections_enabled:
+            self.create_subscription(Detection2DArray, "/perception/detections", self.on_detections, STATE_RELIABLE)
+            self.create_subscription(CameraInfo, "/sensors/camera/front/camera_info", self.on_camera_info,
+                                     SENSOR_STREAM)
+            self.detector_parameters = self.create_client(GetParameters, f"{DETECTOR_NODE}/get_parameters")
+            self.create_timer(0.1, self.flush_detections, clock=Clock())
+            # Re-read: a restarted detector may run another model card.
+            self.create_timer(5.0, self.refresh_detector_versions, clock=Clock())
 
     def keep(self, name: str):
         def callback(msg):
@@ -392,6 +421,52 @@ class TelemetryGateway(Node):
         else:
             with self.lock:  # not connected yet: keep it unless a newer list arrived
                 self.pending_anomalies = self.pending_anomalies or data
+
+    def on_camera_info(self, msg: CameraInfo):
+        self.image_size = (int(msg.width), int(msg.height))
+
+    def refresh_detector_versions(self):
+        """Ask the detector for its version labels; forget them while it is gone."""
+        if not self.detector_parameters.service_is_ready():
+            self.detector_versions = None
+            return
+        if self.version_request is not None and not self.version_request.done():
+            return
+        self.version_request = self.detector_parameters.call_async(GetParameters.Request(names=VERSION_PARAMETERS))
+        self.version_request.add_done_callback(self.on_detector_versions)
+
+    def on_detector_versions(self, future):
+        response = future.result()
+        values = [v.string_value for v in response.values] if response is not None else []
+        versions = tuple(values) if len(values) == 2 and all(values) else None
+        if versions != self.detector_versions:
+            self.get_logger().info(f"detector version labels: {versions}")
+        self.detector_versions = versions
+
+    def on_detections(self, msg: Detection2DArray):
+        if self.detector_versions is None and self.detector_parameters.service_is_ready() and \
+                self.version_request is None:
+            self.refresh_detector_versions()  # first message: do not wait for the 5 s tick
+        if self.image_size is None or self.detector_versions is None:
+            self.get_logger().warn("detections not sent: no camera_info image size or no detector version labels yet",
+                                   throttle_duration_sec=10.0)
+            return
+        data = detections_data(msg, *self.image_size, *self.detector_versions)
+        if data is None:
+            self.get_logger().warn(f"detections in frame '{msg.header.frame_id}' not sent (contract frame only)",
+                                   throttle_duration_sec=10.0)
+            return
+        with self.lock:
+            self.pending_detections = data  # the newest list wins
+
+    def flush_detections(self):
+        now = time.monotonic()
+        with self.lock:
+            if self.pending_detections is None or now - self.last_detection_time < MIN_DETECTION_PERIOD_S:
+                return
+            data, self.pending_detections = self.pending_detections, None
+        if self.send("perception_detections", data):  # QoS 0, not retained: an unsent list is not kept
+            self.last_detection_time = now
 
     def on_survey_result(self, mission: dict, future):
         if mission is not self.mission:

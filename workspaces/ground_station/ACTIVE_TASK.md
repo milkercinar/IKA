@@ -1,16 +1,15 @@
 # Aktif Görev - Ground Station
 
-Status: IN_REVIEW
+Status: IN_PROGRESS
 
 - Son güncelleme: 2026-11-26
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testi ve kayıt taslaklarını yazdı, önce bulutta çalıştırdı). Zeynep değişikliği betikle ekledi ve testleri kendi Mac'inde çalıştırdı.
-- Görev kimliği: GS-FAKE-RECONNECT-001
-- Branch: `feature/fake-rover-reconnect` (develop `c5e6118` üzerinden)
-- Amaç: Fake Rover broker geri gelince en geç ~10 sn'de yeniden bağlansın (Gateway ve backend ile aynı sınır).
-- Ortak bileşen: MQTT contract yalnız okunur, değiştirilmedi.
-- Değişen dosyalar: `ros2_ws/src/rover_mock/standalone/src/rover_mock_gateway/fake_rover.py`, `ros2_ws/src/rover_mock/standalone/tests/test_reconnect.py` (yeni); bu kayıtlar.
-- Son doğrulama: 2026-11-26 macOS: Fake Rover 21 passed.
-- Blokaj notu: Yok. Sıradaki G03 simülasyon provası TURAN'ın açılmasını (10 gündür çevrimdışı) ya da Oğuzhan'ın bilgisayarını bekliyor.
-- Sonraki adım: PR incelemesi ve merge; ardından G03 provası.
+- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları; önce bulutta çalıştırıldı). Zeynep betikle ekledi, testleri ve canlı denemeyi Mac'inde yaptı.
+- Görev kimliği: GS-HARDWARE-GNSS-001 (W06, 30 Kas - 06 Ara)
+- Branch: `feature/ground-station-hardware-gnss` (develop `1b47ed9` üzerinden)
+- Amaç: Donanım teslim durumunu ölçüldü / geldi / gelecek / gelmedi olarak ayrı göstermek; GNSS fix kalitesi düşükken mutlak konum iddiasını engellemek; Fake/Gazebo regresyonu.
+- Ortak bileşen: `config/hardware/bom.yaml` ve MQTT contract yalnız okunur.
+- Son doğrulama: 2026-11-26 bulut + macOS, Fake Rover ile (testler ve canlı deneme).
+- Blokaj notu: Gazebo regresyonu TURAN (100.116.115.40) çevrimdışı olduğu için bekliyor. Fix alanı için Oğuzhan'ın kararı bekleniyor.
+- Sonraki adım: PR merge; TURAN açılınca Gazebo regresyonu; W07.

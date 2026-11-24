@@ -1,5 +1,20 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R11: Gateway tespit bağlantısı; ikinci tam kabul koşusu
+
+- İnsan sorumlu: Oğuzhan Elmas (İlker'in isteğini iletti; "tamam sen devam et")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R11-GATEWAY-DETECTIONS-059`
+- Yapılanlar:
+  - PR #36 (İlker, `rover_gateway/detections.py` + 5 test) incelendi, dala birleştirildi.
+  - `telemetry_node.py`: `/perception/detections`, `camera_info` (`sensor_stream`), `/perception_detector/get_parameters` (5 s'de bir), en çok 5/s gönderim, `detections` parametresi. `telemetry.launch.py detections:=true`.
+  - `test_gateway_detections.py` (5 birim testi); `test_sim_gateway_detections.py` (EXP_GATEWAY_004; GATEWAY paketine eklendi).
+  - EXP_RELEASE_002'ye ikinci tam koşu (18/18).
+- Doğrulama:
+  - Birim 53 test 3/3 (konteynerde ayrı `ROS_DOMAIN_ID` ile, kabul koşusu sürerken).
+  - EXP_GATEWAY_004 e2e 7–9 3/3. Yöntem düzeltmeleri: test aboneliği QoS; sayım penceresi.
+- Sonraki adım: R16 simülasyon testleri.
+
 ## 2026-11-24 - R16: zorlu arazi yönü dokümanlara işlendi
 
 - İnsan sorumlu: Oğuzhan Elmas ("Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek. Şimdi önce bizim dökümanlarımızı buna göre bir güncelle. Sonra adım adım bunu yapıcaz ... Benden onay istemene gerek yok.")

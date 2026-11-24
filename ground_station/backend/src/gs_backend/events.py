@@ -27,6 +27,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
+from .gnss import gnss_guard
+
 log = logging.getLogger("gs_backend.events")
 
 # category -> what the panel filter calls it
@@ -210,6 +212,7 @@ class RoverWatch:
         self._survey: dict[str, tuple[str, int]] = {}
         self._status: tuple[str, str] | None = None
         self._rejected_at: dict[str, float] = {}
+        self._gnss_warned = False  # one "absolute position blocked" warning per data streak
 
     # ---- messages ------------------------------------------------------------
 
@@ -237,6 +240,21 @@ class RoverWatch:
             self._survey_status(data)
         elif topic_key == "telemetry_status":
             self._telemetry_status(data)
+        elif topic_key == "telemetry_pose" and data["coordinate_system"] == "wgs84":
+            self._wgs84_pose(data)
+
+    def _wgs84_pose(self, data: dict) -> None:
+        guard = gnss_guard(data)
+        with self._lock:
+            if guard["absolute_allowed"] or self._gnss_warned:
+                return
+            self._gnss_warned = True
+        self.events.add(
+            "gnss_fix_low",
+            f"WGS84 konum geldi ama kullanılmıyor: {guard['reason']}",
+            category="data",
+            level="warn",
+        )
 
     def _mission_status(self, data: dict) -> None:
         mid, state = data["mission_id"], data["state"]
@@ -319,6 +337,7 @@ class RoverWatch:
             if now - self._last_heard <= self.silent_after:
                 return
             self._silent_since = self._last_heard
+            self._gnss_warned = False  # warn again when data comes back
         self.events.add(
             "rover_silent",
             f"Rover'dan {round(self.silent_after)} sn'dir veri gelmiyor",

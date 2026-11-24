@@ -20,12 +20,17 @@ def generate_launch_description():
     return LaunchDescription(
         [
             DeclareLaunchArgument("home_xy", default_value="", description="return_home target 'x,y' in local_map"),
+            DeclareLaunchArgument(
+                "detections", default_value="true",
+                description="R11: /perception/detections -> MQTT perception/detections (needs the detector running).",
+            ),
             Node(
                 package="rover_gateway",
                 executable="telemetry_gateway",
                 name="rover_gateway_telemetry",
                 output="screen",
-                parameters=[{"home_xy": ParameterValue(LaunchConfiguration("home_xy"), value_type=str)}],
+                parameters=[{"home_xy": ParameterValue(LaunchConfiguration("home_xy"), value_type=str),
+                             "detections": ParameterValue(LaunchConfiguration("detections"), value_type=bool)}],
             ),
         ]
     )

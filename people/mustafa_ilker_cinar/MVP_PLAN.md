@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I16
+Current MVP: I17
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -60,7 +60,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I13 | Model dağıtımı ve takım arkadaşı çalıştırma yolu | BLOCKED | I9 | `fetch_models.sh` (sha256), `ai/models/README.md`; Release yüklemesi Oğuzhan onayıyla |
 | I14 | Hareket halinde algılama, konum ve renklendirme ölçümü (`EXP_FUSION_003`) | DONE | I6, I9, I10 | Ön kayıtlı D1/P1/P2/C1; W09 metrik raporuna girdi |
 | I15 | Dönüşte algılama/renklendirme, yanlış alarmlar ve test kararsızlığı (`EXP_FUSION_004`) | DONE | I14 | Ön kayıtlı; W1-C1 açığını kapatır |
-| I16 | R11 AI payı: `/perception/detections` → MQTT `perception/detections` çeviri fonksiyonu ve testleri (`rover_gateway`) | IN_PROGRESS | I11, I13 | ADR 2026-11-24 iş bölümü; Oğuzhan inceler ve Gateway'e bağlar; W08 kritik yolu |
+| I16 | R11 AI payı: `/perception/detections` → MQTT `perception/detections` çeviri fonksiyonu ve testleri (`rover_gateway`) | DONE | I11, I13 | ADR 2026-11-24 iş bölümü; Oğuzhan inceler ve Gateway'e bağlar; W08 kritik yolu |
+| I17 | W09 metrik raporu taslağı (EXP_AI + EXP_FUSION, sunum tablosu) | NEXT | I14, I15 | İlker "sonra yapacağız" dedi (2026-11-25) |
 | I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -237,14 +238,23 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I16 — R11 AI payı: tespit → MQTT çeviri fonksiyonu
 
-- Durum: IN_PROGRESS
+- Durum: DONE
 - Bağımlılık: I11 (referans payload'lar), I13.
 - Kapsam: ADR 2026-11-24 "R11/R15 Algılama" iş bölümü. İlker `vision_msgs/Detection2DArray` → `perception/detections` (şema 1.0.0) saf çeviri fonksiyonunu ve birim testlerini `rover_gateway`'e PR olarak yazar. Oğuzhan inceler ve Gateway'e bağlar (abonelik, camera_info, sürüm parametreleri, hız, etkinlik); Gazebo uçtan uca testi onun.
 - Kabul kriterleri:
-  - [ ] Örnek paketteki 131 payload ROS mesajına geri çevrilip aynı veriyi ve şemaya uygun sonucu veriyor (Gateway'in kendi yükleyicisiyle).
-  - [ ] Çerçeve/boyut/sürüm yoksa gönderilmiyor; boş dizi "tespit yok" olarak gidiyor; kullanılamaz tespitler atılıyor.
-  - [ ] PR Oğuzhan'ın incelemesine açıldı.
+  - [x] Örnek paketteki 131 payload ROS mesajına geri çevrilip aynı veriyi ve şemaya uygun sonucu veriyor (Gateway'in kendi yükleyicisiyle) (2026-11-26, `test_detections.py`).
+  - [x] Çerçeve/boyut/sürüm yoksa gönderilmiyor; boş dizi "tespit yok" olarak gidiyor; kullanılamaz tespitler atılıyor (5/5 test).
+  - [x] PR Oğuzhan'ın incelemesine açıldı (2026-11-26).
 - Son oturum: 2026-11-26 `AI-R11MAP-001` (AI_WORKLOG).
+
+### I17 — W09 metrik raporu taslağı
+
+- Durum: NEXT
+- Bağımlılık: I14, I15.
+- Kapsam: `deadlines.pdf` AI W09 "EXP_AI ve EXP_FUSION metriklerini sürüm adayıyla birlikte teslim et". Bütün ölçümler tek rapor ve sunum tablosunda; simülasyon/laptop sınırları açık.
+- Kabul kriterleri:
+  - [ ] Rapor taslağı ve sunum tablosu, her sayı bir deney kaydına bağlı.
+- Son oturum: —
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 
