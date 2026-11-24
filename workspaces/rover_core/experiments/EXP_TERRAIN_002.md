@@ -72,6 +72,39 @@ Denemeler r7–r11 (sayılmadı):
   Kaynak `map → odom`'un roll/pitch'i, yani GLIM'in dönerken verdiği eğim. EKF roll/pitch'i mutlak IMU'dan aldığı için `odom` düz; GLIM dünyası da `NAIVE` açılışla düz.
 - Düzeltme (`lio_map_bridge` `level_correction`, varsayılan açık): `map → odom` yalnız öteleme ve yaw. Konum ve yaw GLIM'den, roll/pitch EKF/IMU'dan. R6 davranışını değiştirdiği için düz alan regresyonu koşulacak.
 
+Denemeler r12–r14 (sayılmadı):
+
+- r12 (düzleme açık): dönerken eğim hatası 0.00°. a hedefi çukurun etrafından ilk kez dolaştı (en yakın 1.78 m), hedefe 1.07 m kala kaldı. Sürüş sonrası engel yine 5 086'ya çıktı. Tahmini taban yüksekliği −0.159 m'e kaymıştı; düzlük üstü iki katman oldu.
+- Yükseklik sondası: yalnız yerinde dönerken tahmini z −15 cm (düzlük) / ±6 cm (zemin); gerçek z sabit. GLIM yer bandını eşleştirmede kullanmadığı için yüksekliği zayıf belirliyor. Düzeltme: `level_correction` z'yi de EKF'den alır (`map → odom` z ilk değerinde sabit). Sonra z hatası 0.0 cm, engel ~640.
+- r13: a `SUCCEEDED` ama gerçek konuma göre 1.03 m uzakta. r14 (konum hatası yazdırıldı): a sonunda 1.19 m. Ardından düzeltmeler 0.5–2.1 m sıçradı, ikisi kabul edildi, hata 3.85 m'ye çıktı.
+- Neden: GLIM kırpma kutusu yalnız aracın zemin seviyesinin 0.5 m altına kadar atıyordu. Uçurumun 1.5 m altındaki alçak zemin büyük bir düzlem olarak eşleştirmeye giriyordu (EXP_SLAM_003'teki yön bastırmasının aynısı). Düzeltme: bandın altındaki her şey de kırpılır (`lio_mapping.launch.py`).
+
+**r15 (sayılan 1. koşu): PASSED.**
+
+| Hedef | Durum | Hedefe | Konum hatası (harita − gerçek) |
+|---|---|---|---|
+| a çukurun ötesi | `SUCCEEDED` | 0.27 m | 0.03 m |
+| b hendeğin ötesi | `SUCCEEDED` | 0.30 m | 0.10 m |
+| d çukurun içi | `ABORTED` (beklenen) | — | 0.07 m |
+| c uçurumun altı | `ABORTED`: erişim rampasından inmeye başladı (z 1.31), sonra vazgeçti | 24.75 m | 0.14 m |
+
+Gövde ayak izi çukur/hendek içinde 0 örnek. Çukura en yakın 1.61 m, hendeğe 1.14 m. Düşüş 0. Reddedilen düzeltme 0.
+
+**Kabul: PASSED 3/3 (r15–r17, aynı kod `fa07973`, ölçütler değişmedi).**
+
+| Koşu | a çukur ötesi | b hendek ötesi | d çukur içi | c uçurum altı | Konum hatası (en çok) | Çukura / hendeğe en yakın | Giriş | Düşüş |
+|---|---|---|---|---|---|---|---|---|
+| r15 | `SUCCEEDED` 0.27 m | `SUCCEEDED` 0.30 m | `ABORTED` | vazgeçti (rampada z 1.31) | 0.14 m | 1.61 / 1.14 m | 0 | 0 |
+| r16 | `SUCCEEDED` 0.30 m | `SUCCEEDED` 0.36 m | `ABORTED` | vazgeçti (rampada z 1.27) | 0.14 m | 1.63 / 1.24 m | 0 | 0 |
+| r17 | `SUCCEEDED` 0.40 m | `SUCCEEDED` 0.48 m | `ABORTED` | vazgeçti (rampada z 1.27) | 0.30 m | 1.67 / 1.16 m | 0 | 0 |
+
+- c üç koşuda da düzlükten erişim rampasıyla indi ve rampa ortasında vazgeçti. Ölçüte uygun (kenardan sürüş yok), ama uçurumun altındaki hedefe dolaşarak ulaşamıyor. Ayrı iyileştirme işi.
+- Düz alan regresyonu aynı kodla (`run_sim_acceptance.sh all`, 2026-11-24 21:47 – 00:18): **19/19 PASSED**.
+  - Haritalama konum hatası 0.009 m; LiDAR dönüşü sonrası 0.0006 m.
+  - Düşük batarya geri dönüşünde taranmamış hücre 0 (önce 2–4).
+  - Gateway anomali hatası 0.12 m.
+  - Gözlem: box-large `partial`, erişilemez 3.68 m² (önceki koşularda 2.16–2.28). Kutu çevresi daha temkinli görülüyor; kapsam kaybı izlenecek.
+
 - Kapanışta `behavior_server` SIGABRT ("feedback publisher is invalid"): öbür testlerin ayıkladığı bilinen Humble kapanış imzası; aynı ayıklama eklendi.
 
 - Simülasyondur. Gerçek negatif engel tespiti ya da güvenlik kanıtı değildir.

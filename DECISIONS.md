@@ -1,5 +1,29 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-24 — R16 Zorlu Arazide Konum ve Harita Düzeltmeleri (simülasyon)
+
+Status: Accepted (simülasyon; ekip, Oğuzhan'ın "benden onay istemene gerek yok ... yarın sabaha kadar geliştir ve testler yap" yetkisiyle; Oğuzhan incelemesi açık). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor); 100 artık negatif engelleri de kapsar. Kanıt: EXP_TERRAIN_002 r1–r15.
+
+Context: Zorlu arazi dünyasının düzlüğünde (1.5 m, çukur, hendek, uçurum) Nav2 hiç ilerleyemedi. Katman ve poz dökümleri altı ayrı neden gösterdi. Çoğu düz alanda da vardı ama görünmüyordu.
+
+Decision:
+1. **`lio_map_bridge` `level_correction` (varsayılan açık):** `map → odom` yalnız xy ve yaw. Roll, pitch ve z EKF'den gelir (EKF mutlak IMU roll/pitch'i ve paletin hızını IMU açısıyla birleştirir). GLIM dönerken düzlükte 2–3° eğim (p95) ve 15 cm yükseklik saptırıyordu; düzeltmeden sonra 0.00° ve 0.0 cm.
+2. **GLIM kırpması:** zemin bandının altındaki her nokta da eşleştirmeden çıkar. Uçurumun altındaki alçak zemin büyük bir düzlem olarak yön kestirimini bastırıyordu (EXP_SLAM_003 ile aynı etki); konum hatası 1.2 → 3.9 m'den ≤ 0.14 m'ye indi.
+3. **`map_projection`:**
+   - Zemin oylanır: taramaların en az %10'unun döndüğü en alçak voksel, sapma yoksa gerçek en düşük dönüş (`voted_lowest`).
+   - Ağaç örtüsü geri düşüşü yalnız aracın 0.5 m üstündeki yüzeyler için.
+   - LiDAR halkaları arasındaki tek hücrelik boşluklar doldurulur.
+   - Basamak/düşüş kenarı yalnız ≤ 6 m'deki dönüşlerden.
+   - Yakın görüş gölgesi (1–4 m, ±60°, 3 tarama) ve aracın bastığı zemin.
+   - Tanı için katman dökümü `MAP_PROJECTION_DEBUG_DIR` (varsayılanda kapalı).
+4. **`rover_vehicle` ileri harita kapısı** (`min_forward_check_m` 0.5): durma bölgesinde geçilmez ya da görülmemiş hücre varsa ileri hız sıfır.
+5. **Dünya kuralları:** konum kestirimi için dikey özellik (ağaç, kaya) bulunmalı; çarpışma yüzeyleri (mesh) köşe normalleri içermeli; düzlük gibi yapılar birleşim çizgisi az, büyük kutulardan kurulmalı.
+
+Consequences:
+- R6 haritası ve konum zinciri değişti. Bu yüzden düz alan tam kabul koşusu yeniden yapılır. `sim-v0.1` adayı (`c78ba95`) bu değişikliklerden önceki kod olarak kalır.
+- Eğimli arazide z EKF'den gelir. Uzun yokuşlarda tahmini yükseklik, eğim hatasıyla orantılı yavaş kayar (ölçülmedi; R16 eğim parkuru ölçecek).
+- Gerçek araçta IMU kalitesi roll/pitch/z için belirleyici olur (H hattı).
+
 ## 2026-11-24 — R16 Zorlu Arazi Kapsamı: Dağlık/Taşlık Eğim, Merdiven, Negatif Engeller (simülasyon önce)
 
 Status: Accepted (Oğuzhan Elmas, 2026-11-24: "Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek. Şimdi önce bizim dökümanlarımızı buna göre bir güncelle. Sonra adım adım bunu yapıcaz ... Benden onay istemene gerek yok."). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 bu kararla değişmez.

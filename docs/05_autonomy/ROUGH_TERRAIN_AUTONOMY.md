@@ -75,6 +75,26 @@ Literatürün ortak gözlemi: negatif engel genelde doğrudan görülemez, harit
    - Basamak kenarında kayma ve geriye devrilme bilinen başlıca risklerdir ([IJARS 2013](https://journals.sagepub.com/doi/pdf/10.5772/52850); [JPL otonom merdiven](https://robotics.jpl.nasa.gov/media/documents/IJCV-IJRR-STAIRCLIMBING.pdf)). Simülasyon sürtünmesi ve kütle merkezi doğrulanmadan bu bir simülasyon kanıtıdır.
 5. **Tarama (`rover_survey`):** girilemeyen zemin nedenleri (engel, erim dışı, rota, keep-out) yanına "eğim/negatif engel" eklenir; tarama `partial` ayrıntısında görünür. Dedektörün eğimde zemine yüksekliği ve açısı ayrıca ölçülür. Mayın-farkında kurallar değişmez.
 
+### 4.1 Uygulama durumu (2026-11-24)
+
+Yapıldı (EXP_TERRAIN_002 r15 PASSED, düzlükte çukur/hendek etrafından dolaşma, giriş 0, düşüş 0):
+
+- harita: basamak/düşüş kenarı, yakın görüş gölgesi, aracın bastığı zemin, oylanmış zemin, halka boşluğu doldurma;
+- `rover_vehicle` ileri harita kapısı.
+
+Konum zincirinde bulunan iki temel sorun da düzeltildi (ADR "R16 Zorlu Arazide Konum ve Harita Düzeltmeleri"):
+
+- düzleme: roll/pitch/z EKF'den;
+- GLIM kırpması: zemin bandının altı da eşleştirmeye girmez.
+
+Sırada: devrilme bekçisi, eğim parkurunda otonom gir-çık (P1), merdiven kipi (palet tasarımına bağlı; EXP_TERRAIN_001 C), eğimli tarama, 3B yüzeyli dağ dünyası (P3).
+
+Simülasyon fizik bulgusu (EXP_TERRAIN_001), L1 stadyum palet:
+
+- yokuş ≤ 30° (35° çıkılamaz);
+- basamak ≤ 8 cm;
+- merdiven yok.
+
 ## 5. Yer tutucu araç sınırları (simülasyon)
 
 Gerçek değerler Ahmet Bağcı / Sümeyye Sultan Çetinkaya'nın mekanik verisinden ve fiziksel ölçümden gelir (`_shared/HANDOFF.md`). O zamana kadar aşağıdaki değerler **yalnız simülasyon yer tutucusudur**. Tek kaynakları uygulamada bir yapılandırma dosyası olur; burada kopyası durmaz.
