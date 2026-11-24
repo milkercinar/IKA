@@ -36,6 +36,17 @@ interlocks:
   # behind its mount plane. Checked distance/angle = |speed| x horizon, at least
   # the minimum. map_timeout_s: older grid = no map (reversing blocked; the map
   # comes at ~1 Hz). Simulation placeholders.
+  # MVP R16 tilt guard (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı", RT-5): roll/pitch from
+  # /sensors/imu/data orientation. At warn_deg speeds are capped to slow_factor of the limits;
+  # at stop_deg only reversing is allowed (no forward, no turning: a turn on a steep slope can roll
+  # the rover). A stale or missing IMU caps speeds like warn. Simulation placeholders: warn = the
+  # map's lethal slope (map_projection max_slope_deg), stop below the 30 deg the L1 tracks climbed
+  # in EXP_TERRAIN_001; real limits come from the mechanical data.
+  tilt_guard:
+    warn_deg: 20.0
+    stop_deg: 28.0
+    slow_factor: 0.5
+    imu_timeout_s: 0.5
   map_gate:
     horizon_s: 1.5
     min_reverse_check_m: 0.3

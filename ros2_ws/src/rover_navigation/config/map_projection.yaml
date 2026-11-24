@@ -21,6 +21,7 @@ map_projection:
     min_obstacle_scans: 3        # band must be returned in at least this many scans
     obstacle_scan_ratio: 0.3     # ... and in this share of the scans that observed the cell
     min_voxel_scans: 2           # voxels in the live 3D map (/mapping/points)
+    slope_cost_scale: 0.5        # R16: slope cost = scale * slope / max_slope below the lethal slope
     max_slope_deg: 20.0          # placeholder: lethal ground slope
     rough_cost: 0.3              # placeholder: cost share of repeated sub-obstacle steps (clods, small stones)
     rough_min_height_m: 0.10     # placeholder: lower bound of the roughness band
@@ -31,12 +32,14 @@ map_projection:
     # shadow (drop or hole, 100); cells under the past body box count as drivable ground.
     max_step_m: 0.2
     overhead_above_base_m: 0.5   # canopy fallback only for local ground this far above base_link (R16)
+    ground_max_slope_deg: 40.0   # local ground follows surfaces up to this slope (R16: ramps are not obstacles)
     ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)
     step_range_m: 6.0            # step hazards only from returns this close (tilt errors grow with range)
     shadow_range_min_m: 1.0
     shadow_range_max_m: 4.0
     shadow_half_fov_deg: 60.0
     shadow_min_views: 3
+    ground_below_base_m: 0.12    # shadows only beyond observed ground at or below the rover's level (+ max_step)
     # Single unobserved cells between LiDAR rings (striped map beyond ~5 m, EXP_TERRAIN_002 r2) take the
     # mean of >= gap_fill_min_neighbours observed 8-neighbours within gap_fill_max_spread_m (one pass:
     # real holes keep their interior). Traversability only.

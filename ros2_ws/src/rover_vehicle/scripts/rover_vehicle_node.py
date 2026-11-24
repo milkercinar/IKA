@@ -44,6 +44,10 @@ backing away and turning stay allowed. The front scan gate above only sees
 things that stick up; a cliff or a pit has nothing to return. Without any grid
 yet (start-up, before the first map) forward is left to the front scan gate;
 a grid that went stale blocks forward like reverse.
+
+Tilt guard (MVP R16, RT-5): roll and pitch from the /sensors/imu/data orientation. At
+tilt_guard.warn_deg the speeds are capped to slow_factor of the limits; at stop_deg only
+reversing stays allowed (no forward, no turning). A stale or missing IMU caps speeds like warn.
 """
 
 import math
@@ -57,7 +61,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
-from sensor_msgs.msg import BatteryState, LaserScan
+from sensor_msgs.msg import BatteryState, Imu, LaserScan
 from tf2_ros import Buffer, TransformListener
 import yaml
 
@@ -222,6 +226,16 @@ class RoverVehicle(Node):
         self.min_reverse_m = float(gate["min_reverse_check_m"])
         self.min_turn_rad = float(gate["min_turn_check_rad"])
         self.min_forward_m = float(gate["min_forward_check_m"])
+        tilt = model["interlocks"]["tilt_guard"]
+        self.tilt_warn = math.radians(float(tilt["warn_deg"]))
+        self.tilt_stop = math.radians(float(tilt["stop_deg"]))
+        self.tilt_slow = float(tilt["slow_factor"])
+        self.imu_timeout = float(tilt["imu_timeout_s"])
+        if not 0.0 < self.tilt_warn < self.tilt_stop or not 0.0 < self.tilt_slow <= 1.0:
+            raise RuntimeError("tilt_guard needs 0 < warn_deg < stop_deg and 0 < slow_factor <= 1")
+        self.roll = self.pitch = 0.0
+        self.imu_time = None
+        self.tilt_state = "no imu"
         self.forward_blocked = False
         self.check_period = float(gate["check_period_s"])
         self.grid = None
@@ -247,6 +261,7 @@ class RoverVehicle(Node):
         self.battery_pub = self.create_publisher(BatteryState, "/vehicle/battery", STATE_RELIABLE)
         self.create_subscription(Twist, "/cmd_vel", self.on_cmd, STATE_RELIABLE)
         self.create_subscription(LaserScan, "/sensors/lidar/scan", self.on_scan, SENSOR_STREAM)
+        self.create_subscription(Imu, "/sensors/imu/data", self.on_imu, SENSOR_STREAM)
         self.create_subscription(OccupancyGrid, "/mapping/traversability", self.on_grid, MAP_LATCHED)
         self.create_subscription(Odometry, "/sim/vehicle/odometry", self.on_odometry, 10)
         self.create_timer(period, self.drive)
@@ -261,6 +276,21 @@ class RoverVehicle(Node):
     def on_cmd(self, msg: Twist):
         self.last_cmd = msg
         self.last_cmd_time = self.get_clock().now()
+
+    def on_imu(self, msg: Imu):
+        q = msg.orientation
+        if q.w == 0.0 and q.x == 0.0 and q.y == 0.0 and q.z == 0.0:
+            return  # no orientation in this message
+        self.roll = math.atan2(2.0 * (q.w * q.x + q.y * q.z), 1.0 - 2.0 * (q.x * q.x + q.y * q.y))
+        self.pitch = math.asin(max(-1.0, min(1.0, 2.0 * (q.w * q.y - q.z * q.x))))
+        self.imu_time = self.get_clock().now()
+
+    def tilt(self, now: Time) -> str:
+        """'ok' | 'warn' | 'stop' | 'stale' from the newest IMU attitude."""
+        if self.imu_time is None or (now - self.imu_time).nanoseconds * 1e-9 > self.imu_timeout:
+            return "stale"
+        worst = max(abs(self.roll), abs(self.pitch))
+        return "stop" if worst >= self.tilt_stop else "warn" if worst >= self.tilt_warn else "ok"
 
     def on_scan(self, msg: LaserScan):
         self.last_scan_stamp = Time.from_msg(msg.header.stamp, clock_type=self.get_clock().clock_type)
@@ -389,6 +419,16 @@ class RoverVehicle(Node):
         if not (self.stopped_by_watchdog or self.stopped_by_scan):
             linear = clamp(self.last_cmd.linear.x, self.limits["max_linear_mps"])
             angular = clamp(self.last_cmd.angular.z, self.limits["max_angular_rps"])
+            tilt = self.tilt(now)
+            if tilt != self.tilt_state and tilt in ("warn", "stop", "stale"):
+                self.get_logger().warn(f"tilt guard: {tilt} (roll {math.degrees(self.roll):.1f}, pitch "
+                                       f"{math.degrees(self.pitch):.1f} deg)")
+            self.tilt_state = tilt
+            if tilt == "stop":
+                linear, angular = min(linear, 0.0), 0.0  # back off the way it came, no turning
+            elif tilt in ("warn", "stale"):
+                linear = clamp(linear, self.tilt_slow * self.limits["max_linear_mps"])
+                angular = clamp(angular, self.tilt_slow * self.limits["max_angular_rps"])
             if self.front_blocked:
                 linear = min(linear, 0.0)  # back away and turn in place stay allowed
             if linear == 0.0 and self.turn_intent <= abs(angular) < self.min_turn_rps:
@@ -428,6 +468,8 @@ class RoverVehicle(Node):
             level, message = DiagnosticStatus.WARN, "no fresh /cmd_vel: actuator command zeroed"
         elif self.front_blocked:
             level, message = DiagnosticStatus.WARN, "obstacle in front stop zone: forward motion zeroed"
+        elif self.tilt_state == "stop":
+            level, message = DiagnosticStatus.WARN, "tilt guard: roll/pitch at the stop limit, only reversing"
         elif self.reverse_blocked or self.turn_blocked or self.forward_blocked:
             level, message = DiagnosticStatus.WARN, f"map gate: {self.map_reason}: motion zeroed"
         else:
@@ -452,6 +494,9 @@ class RoverVehicle(Node):
                 KeyValue(key="reverse_map_blocked", value=str(self.reverse_blocked)),
                 KeyValue(key="turn_map_blocked", value=str(self.turn_blocked)),
                 KeyValue(key="forward_map_blocked", value=str(self.forward_blocked)),
+                KeyValue(key="tilt_state", value=self.tilt_state),
+                KeyValue(key="roll_deg", value=f"{math.degrees(self.roll):.1f}"),
+                KeyValue(key="pitch_deg", value=f"{math.degrees(self.pitch):.1f}"),
                 KeyValue(key="map_gate", value=self.map_reason),
             ],
         )

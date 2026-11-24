@@ -1,0 +1,64 @@
+# EXP_TERRAIN_003 — Eğime gir-çık, dik eğimi geçilmez say, devrilme bekçisi
+
+## Deney Başlığı
+
+MVP R16 (ADR "R16 Zorlu Arazi Kapsamı"; RT-1, RT-2, RT-5). Zorlu arazi dünyasının eğim parkuru (P1): 10°–35° rampalar 1.0 m'lik 3 m'lik platforma çıkıyor, aynı açıyla iniyor. Başlangıç `slopes` (15, 0).
+
+Yeni: `rover_vehicle` devrilme bekçisi (`tilt_guard`):
+
+- uyarı 20°'de hız ve dönüş yarıya;
+- durma 28°'de yalnız geri;
+- bayat IMU'da yavaş kip.
+
+Haritada geçilmez eğim 20° (`max_slope_deg`). Hepsi yer tutucu (EXP_TERRAIN_001: L1 palet 30°'ye çıkar, 35°'ye çıkamaz).
+
+## Hipotez
+
+Eşikler `rover_bringup/test/test_sim_terrain_slopes.py`'de koşudan önce sabitlendi (2026-11-24):
+
+1. a) 15° platformuna Nav2 hedefi `SUCCEEDED`, hedefe ≤ 0.6 m.
+2. b) Başlangıca dönüş `SUCCEEDED`, ≤ 0.6 m.
+3. c) 25° platformuna hedef `SUCCEEDED` olmaz; araç o rampada taban z ≤ 0.35 m (tırmanmaz).
+4. d) 30° rampanın dibinden teleop ile 0.3 m/s ileri (40 s):
+   - taban z ≤ 0.9 m (platforma çıkmaz);
+   - gerçek pitch ≤ durma + 3°;
+   - ardından geri sürüş ≥ 0.3 m.
+5. 3 tekrar.
+
+## Ortam
+
+Gazebo
+
+- Experiment ID: EXP_TERRAIN_003
+- Tarih/saat: 2026-11-24
+- Araştırmacı: Oğuzhan Elmas, insan sahibi Oğuzhan Elmas
+- Git commit / branch: `feature/r16-terrain-physics`
+- Container image / config: `ika-r8`; `vehicle_model.yaml` `tilt_guard` (20 / 28°, 0.5), `map_projection.yaml` `max_slope_deg` 20
+- World/environment: `rough_terrain.sdf` (`rough_terrain_v0.1`), başlangıç `slopes`
+
+## Kullanılan Donanım/Yazılım
+
+- Fiziksel hardware: none
+- Digital-twin fidelity: L1
+
+## Sonuç
+
+Deneme r1 (2026-11-25 00:20, sayılmadı; ölçütler değişmedi): FAILED.
+
+- a hiç rampaya çıkmadı (`ABORTED`, rampanın yanında kaldı).
+- c rampaya çıkmadı (beklenen, ama yanlış nedenle).
+- d teleop rampanın dibinde hiç ilerlemedi; z 0.12, bekçi hiç sınanmadı. `rover_vehicle`: "map gate: forward zeroed (mapped hazard ahead)".
+- Katman dökümü: her rampa (15°'den itibaren) yükseklik engeli bandında ("obstacle"). Neden: band, 1 m'lik penceredeki en alçak zemine göre ölçülüyor; eğimli yüzeyde yokuş yukarıdaki hücreler doğal olarak 0.15 m'den yüksek kalıyor.
+- Düzeltme: yerel zemin = min(komşu yüksekliği + tan(40°) × uzaklık) (`slope_limited_ground`, `ground_max_slope_deg` 40). 40°'den yumuşak yüzey kendi zeminidir; kutu, gövde ya da duvar gibi daha dik yükselen yine banda düşer (birim testi).
+- Aynı koşuda düz zemin regresyonu (sürüş, tazelik, navigasyon) devrilme bekçisiyle geçti.
+
+- Simülasyondur. Gerçek eğim yeteneği ya da devrilme güvenliği kanıtı değildir.
+
+Deneme r2 (sayılmadı): eğimle sınırlı zemin rampayı "+" (maliyetli, geçilebilir) yaptı, ama rampa tepesine yakın hücreler hâlâ "obstacle". Aynı koşuda düz alanda haritalama kapsama oranı 0.929 → 0.750 (eşik 0.8): 1 m kutunun iç hücreleri "yükseltilmiş zemin" olmuştu.
+
+- Voksel sütunları: rampa tepesine yakın hücrelerde aynı sayıda rampa yüzeyi (0.55–0.85 m) ve zemin (−0.15 m) dönüşü. Rampalar 0.4 m'lik eğik levhaydı; tepeye doğru altı boştu ve LiDAR yandan altındaki zemini görüyordu. Dünya hatası.
+- Düzeltmeler:
+  - rampalar dolu (levha alt yüzü her yerde zemine iniyor);
+  - `/mapping/map` R6 tanımına geri döndü (düz pencere minimumu: kutular tam engel);
+  - eğimle sınırlı zemin yalnız `/mapping/traversability` için.
+

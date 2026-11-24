@@ -39,7 +39,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
-from scipy.ndimage import minimum_filter, uniform_filter
+from scipy.ndimage import label, minimum_filter, uniform_filter
 from sensor_msgs.msg import PointCloud2
 from sensor_msgs_py import point_cloud2
 from std_msgs.msg import Header
@@ -103,9 +103,12 @@ class MapProjection(Node):
         self.shadow_r_max = param("shadow_range_max_m", 4.0)
         self.shadow_half_fov = math.radians(param("shadow_half_fov_deg", 60.0))
         self.shadow_min_views = param("shadow_min_views", 3)
+        self.ground_below_base = param("ground_below_base_m", 0.12)  # base_link above the ground it stands on
         self.step_range = param("step_range_m", 6.0)
         self.ground_min_share = param("ground_min_share", 0.1)
         self.overhead_above_base = param("overhead_above_base_m", 0.5)
+        self.ground_tan = math.tan(math.radians(param("ground_max_slope_deg", 40.0)))
+        self.slope_cost_scale = param("slope_cost_scale", 0.5)
         self.base_z = 0.0  # map z of base_link at the newest placed scan
         self.gap_neighbours = param("gap_fill_min_neighbours", 5)
         self.gap_spread = param("gap_fill_max_spread_m", 0.25)
@@ -231,22 +234,37 @@ class MapProjection(Node):
         # own level is ground: on a plateau that sees the lower ground past its edges and through a
         # pit, the plateau top was taken for a canopy and its cells became obstacles/unknown
         # (EXP_TERRAIN_002 r6: obstacle cells 26 -> 6 556 once the lower ground was seen).
-        ground = minimum_filter(lowest, size=self.ground_window, mode="nearest")
-        above_rover = ground > self.base_z + self.overhead_above_base
-        for window in self.wide_ground_windows:
-            wide = minimum_filter(lowest, size=window, mode="nearest")
-            ground = np.where((ground - wide > self.obstacle_max) & above_rover, wide, ground)
-        ground = np.where(np.isfinite(ground), ground, np.nan)
+        wides = [minimum_filter(lowest, size=window, mode="nearest") for window in self.wide_ground_windows]
+        # R16: a surface reachable from the wide-window ground by slopes up to ground_max_slope_deg is
+        # a hillside, not a canopy (EXP_TERRAIN_004 r1: the flanks above the rover were taken for
+        # canopy and became obstacles/unknown). Only for the traversability classification.
+        wide_slopes = [th.slope_limited_envelope(lowest, window // 2, self.res, self.ground_tan)
+                       for window in self.wide_ground_windows]
 
-        obstacle = self.confirmed(self.band_scans(ground, self.obstacle_min, self.obstacle_max)) & observed
-        rough = self.confirmed(self.band_scans(ground, self.rough_min, self.obstacle_min))
-        # A cell is free only where its own lowest return is ground; cells seen
-        # only from above (under a canopy) stay unknown, never free.
-        ground_seen = observed & (lowest - np.nan_to_num(ground, nan=np.inf) < self.obstacle_min) & ~obstacle
+        def classify(ground, slope_aware=False):
+            above_rover = ground > self.base_z + self.overhead_above_base
+            for wide, wide_slope in zip(wides, wide_slopes):
+                reference = wide_slope if slope_aware else wide
+                ground = np.where((ground - reference > self.obstacle_max) & above_rover, wide, ground)
+            ground = np.where(np.isfinite(ground), ground, np.nan)
+            obstacle = self.confirmed(self.band_scans(ground, self.obstacle_min, self.obstacle_max)) & observed
+            # A cell is free only where its own lowest return is ground; cells seen
+            # only from above (under a canopy) stay unknown, never free.
+            seen = observed & (lowest - np.nan_to_num(ground, nan=np.inf) < self.obstacle_min) & ~obstacle
+            return ground, obstacle, seen
 
+        # /mapping/map keeps the R6 definition (band above the plain window minimum): a ramp or a
+        # hillside shows there as obstacle. /mapping/traversability measures the band from a
+        # slope-limited ground (R16, EXP_TERRAIN_003): surfaces up to ground_max_slope_deg are their
+        # own ground and are judged by slope cost and step hazards instead.
+        _, obstacle_map, seen_map = classify(minimum_filter(lowest, size=self.ground_window, mode="nearest"))
         occupancy = np.full(self.lowest.shape, -1, dtype=np.int8)
-        occupancy[ground_seen] = 0
-        occupancy[obstacle] = 100
+        occupancy[seen_map] = 0
+        occupancy[obstacle_map] = 100
+
+        ground, obstacle, ground_seen = classify(
+            th.slope_limited_ground(lowest, self.ground_window, self.res, self.ground_tan), slope_aware=True)
+        rough = self.confirmed(self.band_scans(ground, self.rough_min, self.obstacle_min))
 
         # R16: single unobserved cells between LiDAR rings take their neighbours' ground
         # (traversability only; /mapping/map keeps them unknown). Wide holes keep their interior.
@@ -260,16 +278,20 @@ class MapProjection(Node):
         smooth = np.where(weight > 0.2, mean / np.maximum(weight, 1e-6), np.nan)
         gy, gx = np.gradient(smooth, self.res)
         slope = np.arctan(np.hypot(np.nan_to_num(gx), np.nan_to_num(gy)))
-        cost = np.maximum(slope / self.max_slope, self.rough_cost * rough)
+        # R16: the slope cost is scaled below 1 (lethal stays at max_slope): at full scale a 15 deg ramp
+        # cost more than a few unknown cells and the planner went round it into an unseen wall
+        # (EXP_TERRAIN_003 r3).
+        cost = np.maximum(self.slope_cost_scale * slope / self.max_slope, self.rough_cost * rough)
         traversability = np.full(self.lowest.shape, -1, dtype=np.int8)
         traversability[ground_seen] = np.clip(np.round(cost[ground_seen] * 99), 0, 99).astype(np.int8)
-        traversability[ground_seen & (cost >= 1.0)] = 100
+        traversability[ground_seen & (slope >= self.max_slope)] = 100
         # R16: never-seen ground under the past footprint is drivable (the body stood
         # there); sharp ground steps and near-view shadows are negative/edge hazards.
         traversability[self.driven & ~observed] = 0
         near_seen = ground_seen & np.isfinite(self.near_lowest)  # seen from within step_range_m
         step = th.step_hazard(lowest, near_seen, self.max_step)
-        shadow = th.shadow_hazard(observed | gap, self.in_view, self.driven, self.shadow_min_views)
+        low_edge = ground_seen & (lowest <= self.base_z - self.ground_below_base + self.max_step)
+        shadow = th.shadow_hazard(observed | gap, self.in_view, self.driven, self.shadow_min_views, low_edge)
         traversability[step] = 100
         traversability[shadow] = 100
         if self.debug_dir:
@@ -277,11 +299,18 @@ class MapProjection(Node):
             np.savez_compressed(os.path.join(self.debug_dir, f"layers_{self.debug_count:04d}.npz"),
                                 lowest=self.lowest, near_lowest=self.near_lowest, ground=ground,
                                 ground_seen=ground_seen, gap=gap, obstacle=obstacle, rough=rough,
-                                slope_cost=cost, step=step, shadow=shadow, driven=self.driven,
+                                slope_cost=np.where(slope >= self.max_slope, 1.0, cost), step=step, shadow=shadow, driven=self.driven,
                                 in_view=self.in_view, cell_scans=self.cell_scans,
                                 info=np.array([self.res, self.origin, self.z_min, self.z_bin, self.base_z]),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         traversability[obstacle] = 100
+        # A /mapping/map obstacle stays lethal unless it is slope-explained ground connected to observed
+        # ground (a ramp or hillside); the flat top of a box is surrounded by its edges and stays lethal.
+        smooth_surface = th.neighbour_max_abs_diff(lowest, observed) <= self.max_step
+        explained = obstacle_map & ~obstacle & smooth_surface
+        components, _ = label(explained | seen_map)
+        connected = np.isin(components, np.unique(components[seen_map & (components > 0)]))
+        traversability[obstacle_map & ~(explained & connected)] = 100
         return occupancy, traversability
 
     def message(self, data):

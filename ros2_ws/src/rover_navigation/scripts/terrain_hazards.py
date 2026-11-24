@@ -20,6 +20,8 @@ Pure numpy helpers used by map_projection.py; no ROS imports (unit-tested on the
 All values are simulation placeholders until vehicle data exists.
 """
 
+from __future__ import annotations
+
 import math
 
 import numpy as np
@@ -40,6 +42,50 @@ def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min: float, 
     # is kept as before (a voxel bottom alone sits up to z_bin below the surface and turned ordinary
     # returns one voxel up into obstacles: flat-field precision 0.998 -> 0.940, r9).
     return np.where(any_ok, np.maximum(voted, raw_lowest), raw_lowest)
+
+
+def slope_limited_ground(height: np.ndarray, window: int, res: float, tan_max: float) -> np.ndarray:
+    """Local ground under each cell: min over the square window of (height_j + tan_max * distance_ij).
+
+    A surface no steeper than the arctan(tan_max) slope stays its own ground, so an obstacle band
+    measured from it no longer turns a ramp or a hillside into obstacles (EXP_TERRAIN_003 r1: every
+    ramp >= 15 deg was 'obstacle' against the plain window minimum). Anything rising faster than that
+    (a box, a trunk, a wall) still stands above its neighbours' ground. Unobserved cells are +inf."""
+    rows, cols = height.shape
+    r = window // 2
+    out = np.full(height.shape, np.inf, dtype=float)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            shifted = np.full(height.shape, np.inf, dtype=float)
+            ys = slice(max(dy, 0), rows + min(dy, 0))
+            yd = slice(max(-dy, 0), rows + min(-dy, 0))
+            xs = slice(max(dx, 0), cols + min(dx, 0))
+            xd = slice(max(-dx, 0), cols + min(-dx, 0))
+            shifted[yd, xd] = height[ys, xs]
+            out = np.minimum(out, shifted + tan_max * res * float(np.hypot(dx, dy)))
+    return out
+
+
+def slope_limited_envelope(height: np.ndarray, radius_cells: int, res: float, tan_max: float) -> np.ndarray:
+    """Like slope_limited_ground over a (2 r + 1)^2 window, computed by r passes of a 3x3 propagation
+    (a chamfer-style weighted distance transform; path length >= straight distance, so it never
+    lowers the ground more than the exact window would). Cheap for wide windows (5 m, 11 m)."""
+    out = np.array(height, dtype=float, copy=True)
+    rows, cols = out.shape
+    steps = [(dy, dx, tan_max * res * float(np.hypot(dx, dy))) for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+             if dx or dy]
+    for _ in range(radius_cells):
+        best = out.copy()
+        for dy, dx, rise in steps:
+            shifted = np.full(out.shape, np.inf)
+            ys = slice(max(dy, 0), rows + min(dy, 0))
+            yd = slice(max(-dy, 0), rows + min(-dy, 0))
+            xs = slice(max(dx, 0), cols + min(dx, 0))
+            xd = slice(max(-dx, 0), cols + min(-dx, 0))
+            shifted[yd, xd] = out[ys, xs]
+            best = np.minimum(best, shifted + rise)
+        out = best
+    return out
 
 
 def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
@@ -117,9 +163,25 @@ def view_sector(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,
     return (r >= r_min) & (r <= r_max) & (np.abs(bearing) <= half_fov)
 
 
-def shadow_hazard(observed: np.ndarray, in_view_scans: np.ndarray, driven: np.ndarray, min_views: int) -> np.ndarray:
-    """Never-returned cells that were inside the near view for at least min_views scans."""
-    return ~observed & ~driven & (in_view_scans >= min_views)
+def shadow_hazard(observed: np.ndarray, in_view_scans: np.ndarray, driven: np.ndarray, min_views: int,
+                  low_edge: np.ndarray | None = None, edge_cells: int = 2) -> np.ndarray:
+    """Never-returned cells that were inside the near view for at least min_views scans and, when
+    low_edge is given, lie within edge_cells of an observed ground cell at or below the rover's level.
+    Ground hidden ABOVE the sensor (a platform top seen from its ramp foot) is occluded, not a drop:
+    without that condition it became a lethal shadow and blocked every elevated goal (EXP_TERRAIN_003)."""
+    hazard = ~observed & ~driven & (in_view_scans >= min_views)
+    if low_edge is not None:
+        near = low_edge.copy()
+        rows, cols = near.shape
+        for dy in range(-edge_cells, edge_cells + 1):
+            for dx in range(-edge_cells, edge_cells + 1):
+                ys = slice(max(dy, 0), rows + min(dy, 0))
+                yd = slice(max(-dy, 0), rows + min(-dy, 0))
+                xs = slice(max(dx, 0), cols + min(dx, 0))
+                xd = slice(max(-dx, 0), cols + min(-dx, 0))
+                near[yd, xd] |= low_edge[ys, xs]
+        hazard &= near
+    return hazard
 
 
 def footprint_cells(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,

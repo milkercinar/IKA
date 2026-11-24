@@ -1,6 +1,6 @@
 schema_version: "1.0"
 status: simulation_only
-revision: rough_terrain_v0.1
+revision: rough_terrain_v0.2   # v0.2 (2026-11-25): solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
 evidence_source: generic_mountainous_rocky_terrain_assumption_not_site_survey
 # MVP R16 rough-terrain test world (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı",
 # docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md). Every course has real
@@ -40,6 +40,17 @@ courses:
     pit: {center: [-27.0, 2.0], size_m: [2.0, 2.0]}       # world xy, through the plateau to the ground
     trench: {x_m: -33.5, y_from_m: -7.0, y_to_m: 1.0, width_m: 1.0}
     access_ramp: {side: east, deg: 10.0, width_m: 3.0, center_y_m: -4.0}
+  mountain:          # P3: smooth hills, a ridge and a valley as one collision mesh (with vertex normals)
+    origin: [-35.0, -40.0]
+    size_m: 30.0
+    grid_m: 0.5
+    seed: 20261126
+    hills:                       # [height_m, sigma_m] ranges for seeded gaussian hills
+      count: 7
+      height_m: [0.35, 0.98]     # max 3.25 m, 28.6 deg steepest, 11 % above 20 deg; top reachable under 12 deg
+      sigma_m: [4.0, 6.5]
+    ridge: {height_m: 0.7, sigma_m: 2.5, from: [-45.0, -50.0], to: [-25.0, -30.0]}
+    edge_taper_m: 6.0            # heights fade to 0 over this band at the border
   rocks:             # P8: seeded rock field on flat ground
     origin: [-30.0, 40.0]
     size_m: [12.0, 12.0]
@@ -64,3 +75,4 @@ starts:                # spawn poses (world x, y, z of the ground under base_lin
   stairs: [15.0, -35.0, 0.0, 0.0]
   plateau_top: [-24.0, -4.0, 1.5, 3.14159]
   rocks: [-40.0, 40.0, 0.0, 0.0]
+  mountain: [-52.0, -40.0, 0.0, 0.0]

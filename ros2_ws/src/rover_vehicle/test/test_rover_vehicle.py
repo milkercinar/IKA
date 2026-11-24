@@ -12,7 +12,7 @@ import pytest
 import rclpy
 from rclpy.duration import Duration
 from rclpy.parameter import Parameter
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import Imu, LaserScan
 import yaml
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "rover_vehicle_node.py"
@@ -40,6 +40,8 @@ def node():
     instance.sent = []
     instance.actuator_pub.publish = instance.sent.append
     set_map(instance)  # observed free ground everywhere unless a test changes it
+    imu(instance)  # level and never stale unless a test changes it (R16 tilt guard)
+    instance.imu_timeout = 1e9
     yield instance
     instance.destroy_node()
     rclpy.shutdown()
@@ -404,6 +406,68 @@ def test_stale_grid_blocks_forward_but_no_grid_yet_does_not(node):
     node.on_cmd(twist(linear=0.3))
     assert drive_until_steady(node).linear.x == 0.0
     assert "no fresh" in node.map_reason
+
+
+def imu(node, roll_deg=0.0, pitch_deg=0.0):
+    r, p = math.radians(roll_deg) / 2, math.radians(pitch_deg) / 2
+    msg = Imu()
+    msg.orientation.w = math.cos(r) * math.cos(p)
+    msg.orientation.x = math.sin(r) * math.cos(p)
+    msg.orientation.y = math.cos(r) * math.sin(p)
+    msg.orientation.z = -math.sin(r) * math.sin(p)
+    node.on_imu(msg)
+
+
+TILT = MODEL["interlocks"]["tilt_guard"]
+MAX_V = MODEL["limits"]["max_linear_mps"]
+MAX_W = MODEL["limits"]["max_angular_rps"]
+
+
+def test_tilt_guard_level_ground_leaves_commands_alone(node):
+    fresh_scan(node)
+    imu(node)
+    node.on_cmd(twist(linear=0.8 * MAX_V))
+    assert drive_until_steady(node).linear.x == pytest.approx(0.8 * MAX_V)
+    assert node.tilt_state == "ok"
+
+
+@pytest.mark.parametrize("axis", ["roll", "pitch"])
+def test_tilt_guard_warn_caps_speeds(node, axis):
+    """R16 RT-5: at warn_deg the rover slows down (both axes, either sign)."""
+    fresh_scan(node)
+    angle = -(TILT["warn_deg"] + 2.0)
+    imu(node, **{f"{axis}_deg": angle})
+    node.on_cmd(twist(linear=MAX_V))
+    out = drive_until_steady(node)
+    assert out.linear.x == pytest.approx(TILT["slow_factor"] * MAX_V)
+    node.on_cmd(twist(angular=MAX_W))
+    assert drive_until_steady(node).angular.z == pytest.approx(TILT["slow_factor"] * MAX_W)
+    assert node.tilt_state == "warn"
+
+
+@pytest.mark.parametrize("axis", ["roll", "pitch"])
+def test_tilt_guard_stop_allows_only_reversing(node, axis):
+    fresh_scan(node)
+    imu(node, **{f"{axis}_deg": TILT["stop_deg"] + 1.0})
+    node.on_cmd(twist(linear=0.3, angular=0.4))
+    out = drive_until_steady(node)
+    assert (out.linear.x, out.angular.z) == (0.0, 0.0)
+    node.on_cmd(twist(linear=-0.2))
+    assert drive_until_steady(node).linear.x == pytest.approx(-0.2)
+    node.status_pub.publish = lambda msg: setattr(node, "status_msg", msg)
+    node.odometry_seen = True
+    node.publish_status()
+    assert "tilt guard" in node.status_msg.status[0].message
+
+
+def test_tilt_guard_stale_imu_caps_like_warn(node):
+    fresh_scan(node)
+    imu(node)
+    node.imu_timeout = TILT["imu_timeout_s"]
+    node.imu_time = node.get_clock().now() - Duration(seconds=TILT["imu_timeout_s"] + 1.0)
+    node.on_cmd(twist(linear=MAX_V))
+    assert drive_until_steady(node).linear.x == pytest.approx(TILT["slow_factor"] * MAX_V)
+    assert node.tilt_state == "stale"
 
 
 def test_swept_points_exclude_current_footprint():

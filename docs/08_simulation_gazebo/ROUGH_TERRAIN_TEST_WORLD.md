@@ -50,6 +50,14 @@ Sonuç değerleri araç sınırlarının simülasyon yer tutucusu olur; gerçek 
 
 Her tehlike için tür (`slope`, `side_slope`, `pit`, `trench`, `cliff_edge`, `stair`, `stair_open_side`, `step`, `rock_field`), `map`/dünya poligonu, yükseklik ya da derinlik ve parkur kimliği. Testler gövde ayak izini bu poligonlarla karşılaştırır. Başlangıç noktaları da manifesttedir; `map` başlangıçta `base_link`'e bağlıdır (EXP_SLAM_004), test bunu dikkate alır.
 
+## 4.1 Dünya kuralları (deneylerden)
+
+- **Dikey özellik bulunmalı.** Konum kestirimi (GLIM) zemin bandını eşleştirmede kullanmaz. 20 m içinde dikey yüzey yoksa takip çöker (EXP_TERRAIN_002 r1). Dünya tohumlu ağaç ve kaya serpiştirir, parkurlardan 2.5 m uzakta.
+- **Çarpışma yüzeyleri (mesh) köşe normalleri içermeli.** Aksi halde DART + ODE çöker (EXP_TERRAIN_001 deneme 0).
+- **Büyük yapılar az ve büyük kutudan kurulmalı.** 1 m şeritlerin birleşimleri LiDAR'a sahte alçak dönüşler verdi (r10/r11).
+- **Rota ve hedeflere yakın rastgele engel konmaz.** Düzlük kayaları sabit noktalarda (r2).
+- Uygulama: `rover_simulation/config/rough_terrain.yaml` → `scripts/generate_rough_terrain.py` (derlemede) → `worlds/rough_terrain.sdf` + `config/rough_terrain_manifest.yaml`. Şimdilik P1 (eğimler), P4/P5 (düzlük: çukur, hendek, uçurum, erişim rampası), P6 (merdiven, açık yan + duvar), P7 (basamaklar), P8 (kayalık) var. P2/P3/P9 (3B yüzeyli dağ, yan eğim, eğimli tarama) sırada.
+
 ## 5. Yürütme
 
 - Dünya üretici betikle (`rover_simulation/scripts`) yapılandırmadan üretilir. Elle düzenlenmiş büyük SDF tutulmaz.
