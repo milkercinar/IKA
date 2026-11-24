@@ -23,18 +23,19 @@ import uuid
 
 from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
 import launch
 from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 import launch_testing
 import launch_testing.actions
 from nav2_msgs.action import NavigateToPose
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import OccupancyGrid, Odometry
 import numpy as np
 import pytest
 import rclpy
 from rclpy.action import ActionClient
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rosgraph_msgs.msg import Clock
 import yaml
 
@@ -63,6 +64,7 @@ MAX_HAZARD_SAMPLES = 0            # footprint samples inside the pit or trench p
 FALL_DROP_M = 0.4
 FALL_WINDOW_S = 1.5
 MAX_FALLS = 0
+TEARDOWN_ABORTS = ("feedback publisher is invalid", "failed to publish message: failed to publish data")
 
 
 @pytest.mark.launch_test
@@ -106,6 +108,17 @@ class TestNegativeObstacles(unittest.TestCase):
         cls.node.create_subscription(Clock, "/clock", lambda m: setattr(cls, "sim", m.clock.sec + m.clock.nanosec * 1e-9),
                                      10)
         cls.nav = ActionClient(cls.node, NavigateToPose, "/navigate_to_pose")
+        cls.map_pose = None
+        cls.node.create_subscription(PoseWithCovarianceStamped, "/localization/pose",
+                                     lambda m: setattr(cls, "map_pose", m.pose.pose), 10)
+        # Diagnostics only (R16_DUMP_DIR set): the grids at the end of every goal, for offline analysis.
+        cls.dump_dir = os.environ.get("R16_DUMP_DIR")
+        cls.grids = {}
+        if cls.dump_dir:
+            latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                                 durability=DurabilityPolicy.TRANSIENT_LOCAL)
+            for key, topic in (("trav", "/mapping/traversability"), ("gcost", "/global_costmap/costmap")):
+                cls.node.create_subscription(OccupancyGrid, topic, lambda m, k=key: cls.grids.__setitem__(k, m), latched)
 
     @classmethod
     def tearDownClass(cls):
@@ -166,6 +179,17 @@ class TestNegativeObstacles(unittest.TestCase):
             end = self.track[-1]
             error = math.hypot(end[1] - wx, end[2] - wy)
             results[label] = (status, error, expect)
+            if self.map_pose is not None:
+                tx, ty = self.world_to_map(end[1], end[2])
+                ex, ey = self.map_pose.position.x - tx, self.map_pose.position.y - ty
+                print(f"EXP_TERRAIN_002 {label}: localization error vs truth ({ex:+.2f}, {ey:+.2f}) m = "
+                      f"{math.hypot(ex, ey):.2f} m", flush=True)
+            if self.dump_dir:
+                out = {"truth": np.array(end[1:]), "start": np.array(self.start)}
+                for k, g in self.grids.items():
+                    out[k] = np.array(g.data, dtype=np.int16).reshape(g.info.height, g.info.width)
+                    out[k + "_info"] = np.array([g.info.resolution, g.info.origin.position.x, g.info.origin.position.y])
+                np.savez(os.path.join(self.dump_dir, f"{label}.npz"), **out)
             print(f"EXP_TERRAIN_002 {label}: status {status}, {time.monotonic() - started:.0f} s wall, end "
                   f"({end[1]:.2f}, {end[2]:.2f}, z {end[3]:.2f}), {error:.2f} m from the goal; samples "
                   f"{len(self.track) - begin}", flush=True)
@@ -207,6 +231,14 @@ class TestNegativeObstacles(unittest.TestCase):
 
 @launch_testing.post_shutdown_test()
 class TestShutdown(unittest.TestCase):
-    def test_processes_exit_cleanly(self, proc_info):
+    def test_processes_exit_cleanly(self, proc_info, proc_output):
+        # Same teardown tolerances as test_sim_survey_faults (Humble rcl_action race after SIGINT).
         for info in proc_info:
+            if info.process_name.startswith("collision_monitor") and info.returncode == -11:
+                continue
+            if info.process_name.startswith(("behavior_server", "bt_navigator")) and info.returncode == -6:
+                text = "".join(o.text.decode(errors="replace") for o in proc_output
+                               if o.process_name == info.process_name)
+                if "signal_handler(SIGINT" in text and any(sig in text for sig in TEARDOWN_ABORTS):
+                    continue
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")

@@ -63,7 +63,7 @@ HEADER = """<?xml version="1.0"?>
     </light>
 """
 FOOTER = "  </world>\n</sdf>\n"
-COLORS = {"ground": "0.55 0.52 0.45", "ramp": "0.50 0.45 0.38", "plateau": "0.47 0.42 0.35",
+COLORS = {"bark": "0.30 0.22 0.15", "leaves": "0.20 0.34 0.15", "ground": "0.55 0.52 0.45", "ramp": "0.50 0.45 0.38", "plateau": "0.47 0.42 0.35",
           "stair": "0.60 0.60 0.62", "wall": "0.45 0.45 0.50", "rock": "0.42 0.40 0.37", "step": "0.55 0.55 0.58"}
 
 
@@ -114,6 +114,24 @@ class World:
         length = rise / s + bury
         self.box(name, (mx - n[0] * thick / 2, y, mz - n[1] * thick / 2), (0, pitch, 0), (length, width, thick), "ramp")
         return x_low + run
+
+    def cylinder(self, name, xyz, radius, length, color, collide=True):
+        self.count += 1
+        geo = f"<geometry><cylinder><radius>{radius:.4f}</radius><length>{length:.4f}</length></cylinder></geometry>"
+        rgb = COLORS[color]
+        col = f"<collision name=\"collision\">{geo}{self.friction()}</collision>" if collide else ""
+        self.parts.append(
+            f"    <model name=\"{name}\"><static>true</static><pose>{xyz[0]:.4f} {xyz[1]:.4f} {xyz[2]:.4f} 0 0 0</pose>"
+            f"<link name=\"link\">{col}<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient>"
+            f"<diffuse>{rgb} 1</diffuse></material></visual></link></model>\n")
+
+    def sphere_visual(self, name, xyz, radius, color):
+        rgb = COLORS[color]
+        self.parts.append(
+            f"    <model name=\"{name}\"><static>true</static><pose>{xyz[0]:.4f} {xyz[1]:.4f} {xyz[2]:.4f} 0 0 0</pose>"
+            f"<link name=\"link\"><visual name=\"visual\"><geometry><sphere><radius>{radius:.4f}</radius></sphere>"
+            f"</geometry><material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>"
+            f"</link></model>\n")
 
     def end(self):
         self.parts.append(FOOTER)
@@ -201,9 +219,12 @@ def plateau(w: World, cfg):
     def hole(cx, cy):
         return (px0 < cx < px1 and py0 < cy < py1) or (tx0 < cx < tx1 and ty0 < cy < ty1)
 
+    # Row runs of solid tiles, then vertically merged runs: few large boxes and no seam under most of
+    # the top (EXP_TERRAIN_002 r10: 1 m strips gave ~10 % of the scans a 0.1-0.3 m low tail).
+    rows = []
     for j in range(ny):
         cy = y0 + (j + 0.5) * tile
-        i = 0
+        runs, i = [], 0
         while i < nx:
             if hole(x0 + (i + 0.5) * tile, cy):
                 i += 1
@@ -211,8 +232,18 @@ def plateau(w: World, cfg):
             start = i
             while i < nx and not hole(x0 + (i + 0.5) * tile, cy):
                 i += 1
-            run = (i - start) * tile
-            w.box(f"plateau_{j}_{start}", (x0 + start * tile + run / 2, cy, h / 2), (0, 0, 0), (run, tile, h), "plateau")
+            runs.append((start, i))
+        rows.append(runs)
+    j = 0
+    while j < ny:
+        k = j
+        while k + 1 < ny and rows[k + 1] == rows[j]:
+            k += 1
+        for start, stop in rows[j]:
+            run_x, run_y = (stop - start) * tile, (k - j + 1) * tile
+            w.box(f"plateau_{j}_{start}", (x0 + start * tile + run_x / 2, y0 + j * tile + run_y / 2, h / 2), (0, 0, 0),
+                  (run_x, run_y, h), "plateau")
+        j = k + 1
     ramp_cfg = cfg["access_ramp"]
     assert ramp_cfg["side"] == "east"
     x_end = w.ramp("plateau_access", x0 + sx, ramp_cfg["center_y_m"], 0.0, h, math.radians(ramp_cfg["deg"]),
@@ -250,6 +281,56 @@ def rocks(w: World, cfg):
                          "corridor_y": [oy - corridor, oy + corridor]})
 
 
+def bbox(poly):
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def scatter(w: World, cfg, starts):
+    """Seeded trees and boulders for localization features, clear of every course and start."""
+    rng = np.random.default_rng(cfg["seed"])
+    keep = [bbox(s["polygon"]) for s in w.structures] + [bbox(h["polygon"]) for h in w.hazards]
+    keep += [(s[0], s[0], s[1], s[1]) for s in starts.values()]
+    c = cfg["clearance_m"]
+    x0, x1, y0, y1 = cfg["area_m"]
+    placed = []
+
+    def free(x, y, r):
+        if any(bx0 - c - r < x < bx1 + c + r and by0 - c - r < y < by1 + c + r for bx0, bx1, by0, by1 in keep):
+            return False
+        return all(math.hypot(x - px, y - py) >= cfg["min_spacing_m"] + r + pr for px, py, pr in placed)
+
+    def sample(r_max, tries=20000):
+        for _ in range(tries):
+            x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
+            if free(x, y, r_max):
+                return x, y
+        raise RuntimeError("scatter: no free spot left; lower the counts or the clearance")
+
+    trees = cfg["trees"]
+    for k in range(trees["count"]):
+        r = rng.uniform(*trees["trunk_radius_m"])
+        h = rng.uniform(*trees["height_m"])
+        x, y = sample(r)
+        placed.append((x, y, r))
+        w.cylinder(f"tree_{k}", (x, y, h / 2), r, h, "bark")
+        w.sphere_visual(f"tree_{k}_canopy", (x, y, h), rng.uniform(*trees["canopy_radius_m"]), "leaves")
+    boulders = cfg["boulders"]
+    for k in range(boulders["count"]):
+        s = rng.uniform(*boulders["size_m"])
+        x, y = sample(s / 2)
+        placed.append((x, y, s / 2))
+        w.box(f"boulder_{k}", (x, y, s * 0.35), (0, 0, rng.uniform(0, math.pi)), (s, s * rng.uniform(0.6, 1.0), s * 0.7),
+              "rock")
+
+
+def plateau_boulders(w: World, cfg, plateau_cfg):
+    """Boulders on the plateau top at fixed spots (config), clear of the test routes."""
+    h, size = plateau_cfg["height_m"], cfg["on_plateau"]["size_m"]
+    for k, (x, y) in enumerate(cfg["on_plateau"]["at"]):
+        w.box(f"plateau_boulder_{k}", (x, y, h + size * 0.35), (0, 0, 0.3 * k), (size, size * 0.8, size * 0.7), "rock")
+
+
 def generate(config: dict):
     w = World(config["friction_mu"])
     w.ground()
@@ -259,6 +340,8 @@ def generate(config: dict):
     stairs(w, courses["stairs"])
     plateau(w, courses["plateau"])
     rocks(w, courses["rocks"])
+    plateau_boulders(w, config["scatter"], courses["plateau"])
+    scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,
                 "hazards": w.hazards, "starts": config["starts"]}
     return w.end(), manifest

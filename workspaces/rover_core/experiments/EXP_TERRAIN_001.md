@@ -73,4 +73,33 @@ Normaller eklendi. Deneme ikiye bölündü: A (rampa, basamak, merdiven, yan eğ
 - Simülasyon yer tutucusu (L1): yokuş ≤ 30° tırmanılır, 35° tırmanılamaz; basamak ≤ 8 cm. Yan eğim sürtünme yüzünden sınırlanmıyor.
 - Sahip gereksinimi "tank merdiven çıkabilecek" ile L1 stadyum palet uyuşmuyor. Deneme C: aynı 1.3 m boy içinde önü kalkık palet (35° ön eğim, ön makara ekseni 0.27 m yukarıda) ve ön gövde alt kısmı yerden 0.33 m. Yalnız denemedir; gerçek palet profili Ahmet'in tasarımından gelir.
 
+### Deneme C (2026-11-24 19:26 ve 19:42): önü kalkık palet (yalnız deneme URDF'si)
+
+Aynı 1.3 m boy. Zemin teması arka makaradan x = 0.15'e kadar, sonra 35° yükselen kayış ve ön makara (ekseni 0.27 m yukarıda). Ön gövdenin alt kısmı yerden 0.33 m'de. Kanonik model değişmedi.
+
+| Şerit | A (stadyum) | C (önü kalkık) |
+|---|---|---|
+| Basamak 12 / 16 / 20 cm | çıkamadı | çıktı ve geçti (pitch 33–36°) |
+| Basamak 25 cm | çıkamadı | üstüne çıktı, takıldı |
+| Merdiven 15/35 (23°) | çıkamadı | ilk basamakta ~60 s takıldı, sonra çıktı ve indi |
+| Merdiven 17/30 (29.5°) | çıkamadı | çıktı ve indi |
+| Merdiven 20/25 (38.7°) | çıkamadı | çıkamadı |
+| Rampa 20° / 30° | geçti, pitch 20.7° / 30.7° | geçti, ama pitch 57.0° / 71.1° |
+| Yerinde 90° dönüş komutu (yan eğim 30°) | 124° | 174°, 0.16 m kayma |
+
+- Büyük yatma açıları hep **platformdan inişe geçilen kenarda** (rampa 20°: x 26.36, kenar 25.75; rampa 30°: x 25.45, kenar 24.73; merdiven sahanlık sonu). 45°'nin üstünde 1.2–4.0 s.
+- Neden: zemine değen palet boyu kısaldı (≈ 0.68 m, stadyumda 1.06 m). Tepe aşılırken burnu taşıyan bir temas kalmıyor; kütle merkezi kenarı geçince araç öne devriliyor.
+
+### Sonuç ve karar
+
+1. Fizik: DART + `TrackedVehicle` gerçek eğim, basamak, merdiven ve 3B yüzey/yükseklik haritası tepelerinde çalışıyor. 3B yüzey çarpışmasında köşe normalleri zorunlu.
+2. Kanonik L1 araç (stadyum palet) için simülasyon yer tutucuları:
+   - tırmanılan yokuş ≤ 30° (35° değil);
+   - basamak ≤ 8 cm;
+   - merdiven yok;
+   - yan eğim 30°'ye kadar kaymadan (sürtünme 1.0; gerçek gevşek zemin değil).
+3. Merdiven çıkmayı yalnız palet geometrisi değiştiriyor. Basit bir önü kalkık profil merdiveni açıyor ama kenar geçişinde öne devrilme getiriyor. Bu yüzden deneme profili kanonik modele alınmadı. Otonomi merdiveni geçilmez saymaya devam eder (güvenli taraf). Merdiven kipi gerçek palet tasarımı gelince açılır.
+4. Mekanik ekibe çıkan gereksinimler (`_shared/HANDOFF.md`): öndeki yaklaşma açısı ya da flipper; en az iki basamak burnunu kapsayan zemin temas boyu (17/30 merdivende ≥ 0.69 m); kenar geçişinde öne devrilmeyi önleyecek kütle merkezi konumu.
+5. Gerçek zaman oranı: A denemesi 18 şerit 1 332 s duvar; ölçüm ayrı yapılmadı.
+
 - Simülasyondur. Gerçek aracın eğim/basamak/merdiven yeteneğinin kanıtı değildir.

@@ -30,6 +30,7 @@ At a fixed rate the node publishes:
 """
 
 import math
+import os
 
 from nav_msgs.msg import OccupancyGrid
 import numpy as np
@@ -102,12 +103,24 @@ class MapProjection(Node):
         self.shadow_r_max = param("shadow_range_max_m", 4.0)
         self.shadow_half_fov = math.radians(param("shadow_half_fov_deg", 60.0))
         self.shadow_min_views = param("shadow_min_views", 3)
+        self.step_range = param("step_range_m", 6.0)
+        self.ground_min_share = param("ground_min_share", 0.1)
+        self.overhead_above_base = param("overhead_above_base_m", 0.5)
+        self.base_z = 0.0  # map z of base_link at the newest placed scan
+        self.gap_neighbours = param("gap_fill_min_neighbours", 5)
+        self.gap_spread = param("gap_fill_max_spread_m", 0.25)
         rate = param("publish_rate_hz", 1.0)
+        # Diagnostics only: MAP_PROJECTION_DEBUG_DIR set -> the rule layers are saved on every publish.
+        self.debug_dir = os.environ.get("MAP_PROJECTION_DEBUG_DIR")
+        self.debug_count = 0
 
         self.cells = int(round(size / self.res))
         self.origin = -size / 2.0
         self.bins = int(round((z_max - self.z_min) / self.z_bin))
         self.lowest = np.full((self.cells, self.cells), np.inf, dtype=np.float32)
+        # R16: lowest return seen from within step_range_m (step/drop-off hazards use only these: a
+        # small tilt error while turning moved far returns by more than max_step_m, EXP_TERRAIN_002 r4).
+        self.near_lowest = np.full((self.cells, self.cells), np.inf, dtype=np.float32)
         self.voxel_scans = np.zeros((self.cells, self.cells, self.bins), dtype=np.uint16)
         self.cell_scans = np.zeros((self.cells, self.cells), dtype=np.uint16)
         self.in_view = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with the cell in the near view
@@ -162,13 +175,16 @@ class MapProjection(Node):
             xyz = xyz[self.rng.choice(len(xyz), self.max_points, replace=False)]
         map_from_base = map_from_sensor @ np.linalg.inv(base_from_sensor)
         bx, by, byaw = map_from_base[0, 3], map_from_base[1, 3], th.yaw_of(map_from_base[:3, :3])
+        self.base_z = float(map_from_base[2, 3])
         view = th.view_sector(self.cx, self.cy, bx, by, byaw, self.shadow_r_min, self.shadow_r_max, self.shadow_half_fov)
         self.in_view[view] = np.minimum(self.in_view[view].astype(np.int32) + 1, 65000)
         self.driven |= th.footprint_cells(self.cx, self.cy, bx, by, byaw, self.self_box_min[:2], self.self_box_max[:2])
         in_base = xyz @ base_from_sensor[:3, :3].T + base_from_sensor[:3, 3]
         own_body = np.all((in_base >= self.self_box_min) & (in_base <= self.self_box_max), axis=1)
         near = np.hypot(in_base[:, 0], in_base[:, 1]) <= self.max_range
-        xyz = xyz[~own_body & near]
+        kept = ~own_body & near
+        xyz = xyz[kept]
+        close = np.hypot(in_base[kept, 0], in_base[kept, 1]) <= self.step_range
         in_map = xyz @ map_from_sensor[:3, :3].T + map_from_sensor[:3, 3]
 
         ix = np.floor((in_map[:, 0] - self.origin) / self.res).astype(int)
@@ -177,6 +193,8 @@ class MapProjection(Node):
         keep = (ix >= 0) & (ix < self.cells) & (iy >= 0) & (iy < self.cells) & (iz >= 0) & (iz < self.bins)
         ix, iy, iz, z = ix[keep], iy[keep], iz[keep], in_map[keep, 2].astype(np.float32)
         np.minimum.at(self.lowest, (iy, ix), z)
+        close = close[keep]
+        np.minimum.at(self.near_lowest, (iy[close], ix[close]), z[close])
         # One count per scan for each voxel and each cell it touched.
         voxels = np.unique((iy * self.cells + ix) * self.bins + iz)
         cells = np.unique(voxels // self.bins)
@@ -200,33 +218,45 @@ class MapProjection(Node):
 
     def _grids(self):
         observed = np.isfinite(self.lowest)
+        # R16: the ground surface is voted (lowest voxel seen in enough scans), not the raw minimum.
+        lowest = th.voted_lowest(self.voxel_scans, self.cell_scans, self.z_min, self.z_bin, self.min_voxel_scans,
+                                 self.ground_min_share, self.lowest)
         # Local ground is the lowest return in a small window. Where that is more
         # than the obstacle band above the lowest return in a wider window, the
         # small window saw only overhead returns (e.g. under a canopy), so the
         # wider window's ground is used. The widest window still reaches observed
         # ground at the edge of the scanned area, where nearby cells lie beyond
         # the range limit. Real slopes (the ramp) stay local.
-        ground = minimum_filter(self.lowest, size=self.ground_window, mode="nearest")
+        # R16: only a surface clearly above the rover can be such an overhead (a canopy). The rover's
+        # own level is ground: on a plateau that sees the lower ground past its edges and through a
+        # pit, the plateau top was taken for a canopy and its cells became obstacles/unknown
+        # (EXP_TERRAIN_002 r6: obstacle cells 26 -> 6 556 once the lower ground was seen).
+        ground = minimum_filter(lowest, size=self.ground_window, mode="nearest")
+        above_rover = ground > self.base_z + self.overhead_above_base
         for window in self.wide_ground_windows:
-            wide = minimum_filter(self.lowest, size=window, mode="nearest")
-            ground = np.where(ground - wide > self.obstacle_max, wide, ground)
+            wide = minimum_filter(lowest, size=window, mode="nearest")
+            ground = np.where((ground - wide > self.obstacle_max) & above_rover, wide, ground)
         ground = np.where(np.isfinite(ground), ground, np.nan)
 
         obstacle = self.confirmed(self.band_scans(ground, self.obstacle_min, self.obstacle_max)) & observed
         rough = self.confirmed(self.band_scans(ground, self.rough_min, self.obstacle_min))
         # A cell is free only where its own lowest return is ground; cells seen
         # only from above (under a canopy) stay unknown, never free.
-        ground_seen = observed & (self.lowest - np.nan_to_num(ground, nan=np.inf) < self.obstacle_min) & ~obstacle
+        ground_seen = observed & (lowest - np.nan_to_num(ground, nan=np.inf) < self.obstacle_min) & ~obstacle
 
         occupancy = np.full(self.lowest.shape, -1, dtype=np.int8)
         occupancy[ground_seen] = 0
         occupancy[obstacle] = 100
 
+        # R16: single unobserved cells between LiDAR rings take their neighbours' ground
+        # (traversability only; /mapping/map keeps them unknown). Wide holes keep their interior.
+        gap, lowest = th.fill_gaps(lowest, ground_seen, self.gap_neighbours, self.gap_spread)
+        ground_seen = ground_seen | gap
         # Ground slope over the local ground window (a nan-aware mean of the
         # ground cells), so cm-scale clods do not read as slope; repeated small
         # steps below the obstacle band add a fixed roughness cost.
         weight = uniform_filter(ground_seen.astype(float), size=self.ground_window, mode="nearest")
-        mean = uniform_filter(np.where(ground_seen, self.lowest, 0.0), size=self.ground_window, mode="nearest")
+        mean = uniform_filter(np.where(ground_seen, lowest, 0.0), size=self.ground_window, mode="nearest")
         smooth = np.where(weight > 0.2, mean / np.maximum(weight, 1e-6), np.nan)
         gy, gx = np.gradient(smooth, self.res)
         slope = np.arctan(np.hypot(np.nan_to_num(gx), np.nan_to_num(gy)))
@@ -237,8 +267,20 @@ class MapProjection(Node):
         # R16: never-seen ground under the past footprint is drivable (the body stood
         # there); sharp ground steps and near-view shadows are negative/edge hazards.
         traversability[self.driven & ~observed] = 0
-        traversability[th.step_hazard(self.lowest, ground_seen, self.max_step)] = 100
-        traversability[th.shadow_hazard(observed, self.in_view, self.driven, self.shadow_min_views)] = 100
+        near_seen = ground_seen & np.isfinite(self.near_lowest)  # seen from within step_range_m
+        step = th.step_hazard(lowest, near_seen, self.max_step)
+        shadow = th.shadow_hazard(observed | gap, self.in_view, self.driven, self.shadow_min_views)
+        traversability[step] = 100
+        traversability[shadow] = 100
+        if self.debug_dir:
+            self.debug_count += 1
+            np.savez_compressed(os.path.join(self.debug_dir, f"layers_{self.debug_count:04d}.npz"),
+                                lowest=self.lowest, near_lowest=self.near_lowest, ground=ground,
+                                ground_seen=ground_seen, gap=gap, obstacle=obstacle, rough=rough,
+                                slope_cost=cost, step=step, shadow=shadow, driven=self.driven,
+                                in_view=self.in_view, cell_scans=self.cell_scans,
+                                info=np.array([self.res, self.origin, self.z_min, self.z_bin, self.base_z]),
+                                **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         traversability[obstacle] = 100
         return occupancy, traversability
 

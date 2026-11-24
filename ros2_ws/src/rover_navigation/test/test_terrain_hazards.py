@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 SPEC = importlib.util.spec_from_file_location(
     "terrain_hazards", Path(__file__).resolve().parents[1] / "scripts" / "terrain_hazards.py")
@@ -92,3 +93,36 @@ def test_footprint_rotates_with_the_pose():
     left = th.footprint_cells(cx, cy, 0.0, 0.0, math.pi / 2, (-0.7, -0.44), (0.9, 0.44))
     assert ahead.sum() == left.sum()
     assert cx[ahead].max() > 0.7 and cy[left].max() > 0.7 and cx[left].max() < 0.5
+
+
+def test_ring_gaps_are_filled_but_holes_keep_their_interior():
+    ground, seen = grid()
+    ground[:] = np.tile(np.arange(40) * RES * math.tan(math.radians(25.0)), (40, 1))  # 25 deg slope
+    seen[::3, :] = False                                         # single-row gaps between rings
+    filled, height = th.fill_gaps(ground, seen)
+    assert filled[3:37:3, 1:39].all()
+    assert np.allclose(height[filled], ground[filled], atol=0.02)
+    pit_seen = np.ones((40, 40), dtype=bool)
+    pit_seen[15:25, 15:25] = False                               # 2 m hole, nothing returned inside
+    filled, _ = th.fill_gaps(np.zeros((40, 40)), pit_seen)
+    assert not filled[16:24, 16:24].any()                        # interior stays unknown
+    cliff, cliff_seen = grid()
+    cliff[:, 20:] = -1.5
+    cliff_seen[::3, :] = False
+    filled, _ = th.fill_gaps(cliff, cliff_seen)
+    assert not filled[3:37:3, 19:21].any()                       # gaps across the edge: spread too big
+
+
+def test_ground_is_voted_so_one_low_outlier_does_not_move_it():
+    """EXP_TERRAIN_002 r8 cell: 1 scan at -0.35, 9 at -0.25, 120 at -0.15, 9 at -0.05 (130 scans)."""
+    z_min, z_bin = -3.0, 0.1
+    vox = np.zeros((1, 1, 80), dtype=np.uint16)
+    for z, n in ((-0.35, 1), (-0.25, 9), (-0.15, 120), (-0.05, 9)):
+        vox[0, 0, int(np.floor((z - z_min) / z_bin))] = n
+    cells = np.array([[130]], dtype=np.uint16)
+    raw = np.array([[-0.38]], dtype=np.float32)
+    voted = th.voted_lowest(vox, cells, z_min, z_bin, 2, 0.1, raw)
+    assert voted[0, 0] == pytest.approx(-0.2, abs=1e-4)          # bottom of the -0.15 bin
+    sparse = np.zeros((1, 1, 80), dtype=np.uint16)
+    sparse[0, 0, 20] = 1                                          # one return only: raw value kept
+    assert th.voted_lowest(sparse, np.array([[1]]), z_min, z_bin, 2, 0.1, raw)[0, 0] == pytest.approx(-0.38)

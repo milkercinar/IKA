@@ -47,6 +47,17 @@ courses:
     count: 45
     size_range_m: [0.10, 0.60]
     keep_clear_corridor_m: 1.6   # a straight free corridor along +x through the field
+scatter:               # trees and boulders for localization features (EXP_TERRAIN_002 r1: GLIM jumped 2.7 m on
+                       # the bare plateau, no vertical surface within 20 m); kept clear of every course
+  seed: 20261125
+  area_m: [-60.0, 60.0, -60.0, 70.0]   # xmin, xmax, ymin, ymax
+  clearance_m: 2.5                     # around every course polygon and start
+  trees: {count: 110, trunk_radius_m: [0.12, 0.3], height_m: [3.0, 7.0], canopy_radius_m: [1.0, 2.0]}
+  boulders: {count: 60, size_m: [0.4, 1.2]}
+  min_spacing_m: 2.0
+  on_plateau:                          # boulders on the plateau top (obstacles + features), fixed spots clear of the
+    size_m: 0.6                        # test routes (r2: a random one sat 1.4 m from goal a and blocked it)
+    at: [[-37.5, 5.5], [-23.0, 5.5], [-30.5, -6.0]]
 starts:                # spawn poses (world x, y, z of the ground under base_link, yaw)
   origin: [0.0, 0.0, 0.0, 0.0]
   slopes: [15.0, 0.0, 0.0, 0.0]

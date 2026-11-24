@@ -25,6 +25,23 @@ import math
 import numpy as np
 
 
+def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min: float, z_bin: float,
+                 min_scans: int, min_share: float, raw_lowest: np.ndarray) -> np.ndarray:
+    """Per cell, the bottom of the lowest voxel returned in at least min_scans scans and in at least
+    min_share of the scans that observed the cell; the raw lowest return where no voxel qualifies
+    (sparse far cells stay observed). A single low outlier no longer becomes the ground: it had put
+    the plateau top 0.2 m above its "ground" and made it an obstacle (EXP_TERRAIN_002 r7/r8)."""
+    need = np.maximum(min_scans, min_share * cell_scans.astype(float))[:, :, None]
+    ok = voxel_scans >= need
+    any_ok = ok.any(axis=2)
+    first = ok.argmax(axis=2)
+    voted = (z_min + first * z_bin).astype(np.float32)
+    # The raw lowest return when it lies in (or above) the voted voxel: no outlier, the exact height
+    # is kept as before (a voxel bottom alone sits up to z_bin below the surface and turned ordinary
+    # returns one voxel up into obstacles: flat-field precision 0.998 -> 0.940, r9).
+    return np.where(any_ok, np.maximum(voted, raw_lowest), raw_lowest)
+
+
 def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
     """Per cell, the largest |height difference| to a valid 8-neighbour (0 where none)."""
     h = np.where(valid, height, np.nan)
@@ -44,6 +61,38 @@ def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
                 diff = np.abs(h - shifted)
             out = np.fmax(out, np.nan_to_num(diff, nan=0.0))
     return out
+
+
+def fill_gaps(height: np.ndarray, valid: np.ndarray, min_neighbours: int = 5, max_spread_m: float = 0.25):
+    """Single unobserved cells between LiDAR rings: an invalid cell with at least min_neighbours valid
+    8-neighbours whose heights differ by at most max_spread_m takes their mean. One pass only, so a
+    real hole (pit, cliff shadow) keeps its interior: its inner cells have few valid neighbours.
+    Returns (filled mask, heights with the filled cells set)."""
+    h = np.where(valid, height, 0.0)
+    rows, cols = h.shape
+    count = np.zeros(h.shape)
+    total = np.zeros(h.shape)
+    hi = np.full(h.shape, -np.inf)
+    lo = np.full(h.shape, np.inf)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dx == 0 and dy == 0:
+                continue
+            ys = slice(max(dy, 0), rows + min(dy, 0))
+            yd = slice(max(-dy, 0), rows + min(-dy, 0))
+            xs = slice(max(dx, 0), cols + min(dx, 0))
+            xd = slice(max(-dx, 0), cols + min(-dx, 0))
+            v = np.zeros(h.shape, dtype=bool)
+            v[yd, xd] = valid[ys, xs]
+            hv = np.zeros(h.shape)
+            hv[yd, xd] = h[ys, xs]
+            count += v
+            total += np.where(v, hv, 0.0)
+            hi = np.where(v, np.maximum(hi, hv), hi)
+            lo = np.where(v, np.minimum(lo, hv), lo)
+    filled = ~valid & (count >= min_neighbours) & (hi - lo <= max_spread_m)
+    out = np.where(filled, total / np.maximum(count, 1), height)
+    return filled, out
 
 
 def step_hazard(ground: np.ndarray, ground_seen: np.ndarray, max_step_m: float) -> np.ndarray:

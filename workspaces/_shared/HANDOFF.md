@@ -28,6 +28,10 @@
   5. Palet ve zemin: palet genişliği, temas uzunluğu, tırnak/kauçuk tipi (simülasyonda sürtünme için).
 - Nisa (bilgi): eğim ve merdivende motor akımı ve batarya tüketimi artar; düşük batarya (R12) eşikleri bu yüzden yeniden değerlendirilebilir.
 - Şimdilik: değerler gelene kadar simülasyon etiketli yer tutucularla ilerler. Gerçek değer gibi sunulmaz.
+- Simülasyon bulgusu (EXP_TERRAIN_001, 2026-11-24), tasarım girdisi olarak:
+  - Şimdiki yer tutucu palet (1.3 m stadyum, uç makara yarıçapı 0.12 m) 30° yokuşa çıkıyor, 35°'ye çıkamıyor. 8 cm'den yüksek basamağa ve hiçbir merdivene çıkamıyor; ön makara ekseninin yüksekliği sınır oluyor.
+  - Önü 35° kalkık bir deneme profili 20 cm basamağı ve 17/30 cm merdiveni çıktı. Ama zemin temas boyu kısaldığı için platform kenarından inerken araç 57°–71° öne devrildi.
+  - Bu yüzden merdiven için şunlar gerekiyor: önde yaklaşma açısı ya da flipper; en az iki basamak burnunu kapsayan zemin temas boyu (17/30 merdivende ≥ 0.69 m); kenar geçişinde öne devrilmeyi önleyen kütle merkezi konumu. Palet profilinin CAD'i gelince simülasyon onunla güncellenir.
 - Kabul: mekanik ekip değerleri (ya da "bilinmiyor" diye) bu kayda yazar; Rover Core yapılandırmayı ve testleri günceller.
 
 ## 2026-11-24 — R12 düşük batarya davranışı (Gazebo) -> Zeynep (Ground Station, Fake Rover)
