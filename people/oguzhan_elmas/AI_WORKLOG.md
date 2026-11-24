@@ -4,6 +4,40 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R16-DOCS-058 — Zorlu arazi (eğim, merdiven, negatif engeller) dokümanlara ve plana işlendi
+
+- Kayıt durumu: DONE (doküman dilimi; uygulama R16 dilimlerinde)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner ve karar veren.
+  - Önceki mesajı: "Biz şu an simülasyonda düz alanda hareket ettiriyoruz ... önünde bir çukur var, ya da uçurum bunu tespit edip düşebileceğini bilip oraya gitmemeli ... merdiven çıkıyorsa merdiven boşluğuna düşmemeli."
+  - Kararı: "Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek. Şimdi önce bizim dökümanlarımızı buna göre bir güncelle. Sonra adım adım bunu yapıcaz ... Benden onay istemene gerek yok."
+- İstek ve kapsam: zorlu arazi yönünü dokümanlara, karar kaydına ve plana işlemek. Sonra dilim dilim, bol testle uygulamak.
+- Başlangıç durumu: `origin/develop` `c78ba95`. Doğrulanan boşluklar:
+  - fizik zemini düz;
+  - planlayıcı bilinmeyenden geçebiliyor;
+  - ileri harita kapısı yok;
+  - uçurum ötesi −1 kalıyor;
+  - devrilme bekçisi yok;
+  - eğim/basamak değerleri yer tutucu.
+- Ayrıntılı yapılanlar:
+  - ADR "R16 Zorlu Arazi Kapsamı".
+  - Gereksinim belgesi RT-1…RT-10 ve test dünyası belgesi P1…P9.
+  - MVP R16; kapsam/vizyon/sadakat/test planı güncellemeleri.
+  - Mekanik değerler için handoff.
+  - Web araştırması kaynakları belgede.
+- Değiştirilen/oluşturulan dosyalar: `DECISIONS.md`; `docs/05_autonomy/{ROUGH_TERRAIN_AUTONOMY.md,README.md,autonomy_scope.md}`; `docs/08_simulation_gazebo/{ROUGH_TERRAIN_TEST_WORLD.md,README.md,DIGITAL_TWIN_FIDELITY_PLAN.md}`; `docs/00_overview/vision_and_scope.md`; `docs/11_testing/simulation_test_plan.md`; `people/oguzhan_elmas/MVP_PLAN.md`; `workspaces/_shared/HANDOFF.md`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi. Araç sınırları etiketli simülasyon yer tutucusu. R13 tek `IN_PROGRESS` kalır; R16 `TODO` ile dilim dilim ilerler.
+- Doğrulama: doğrulayıcılar ve yerel CI.
+- Çalıştırılmayanlar: kod/test yok (doküman dilimi). İkinci tam kabul koşusu arka planda sürüyor.
+- Git teslimi: `feature/r16-rough-terrain-docs` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Ahmet/Sümeyye: eğim, yan eğim, basamak, merdiven, kütle merkezi, palet değerleri; Nisa: bilgi.
+- Açık riskler ve TBD:
+  - DART + TrackedVehicle'ın eğim ve merdivende davranışı bilinmiyor (EXP_TERRAIN_001).
+  - Merdiven tırmanma simülasyonu sürtünme ve kütle merkezine çok duyarlı; sonuç yalnız simülasyon kanıtı.
+  - Yeni dünya RTF'yi düşürebilir.
+- Sonraki adım: EXP_TERRAIN_001 fizik denemesi.
+
 ## 2026-11-24 — R12-RELEASE-NONSUITE-057 — Suit dışı uçtan uca testler GLIM `NAIVE` ile
 
 - Kayıt durumu: DONE

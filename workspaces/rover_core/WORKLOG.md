@@ -1,5 +1,18 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R16: zorlu arazi yönü dokümanlara işlendi
+
+- İnsan sorumlu: Oğuzhan Elmas ("Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek. Şimdi önce bizim dökümanlarımızı buna göre bir güncelle. Sonra adım adım bunu yapıcaz ... Benden onay istemene gerek yok.")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-DOCS-058`
+- Yapılanlar:
+  - Mevcut durum ölçümü (kod okuma): fizik zemini düz (kabartı yalnız görsel); `allow_unknown: true`; `rover_vehicle` yalnız geride görülmemiş zemini kesiyor; uçurum ötesi −1; devrilme bekçisi yok; `max_slope_deg` 20 ve engel bandı ≥ 0.15 m yer tutucu.
+  - Web araştırması: negatif engelin haritadaki boşluktan çıkarılması, tespit mesafesinin durma mesafesine kadar kısalması; merdivende geriye devrilme ve kenar kayması riskleri; Gazebo yükseklik haritası çarpışması. Kaynaklar belgede.
+  - ADR "R16 Zorlu Arazi Kapsamı"; `docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md` (RT-1…RT-10, tehlike türleri, tasarım, yer tutucular, ölçütler); `docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md` (P1…P9, fizik denemesi EXP_TERRAIN_001, manifest).
+  - MVP R16 (tablo, sıra, bölüm); kapsam, vizyon, sadakat planı, test planı, indeksler; `_shared/HANDOFF.md` mekanik değerler.
+- Doğrulama: doğrulayıcılar ve yerel CI. Kod koşulmadı.
+- Sonraki adım: EXP_TERRAIN_001.
+
 ## 2026-11-24 - R12: suit dışı uçtan uca testler GLIM `NAIVE` ile
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet")

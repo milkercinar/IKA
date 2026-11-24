@@ -10,7 +10,7 @@ Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edil
 
 Root [deadlines.pdf](../../deadlines.pdf) Otonom W01-W14 ve ortak G01-G12 kontrol kapıları için **hedef takvimdir**; kutu ancak ölçüm/test/dosya kanıtıyla işaretlenir. Bu plan, o hedeflere giden teknik bağımlılık ve kabul sırasıdır. Takvim tarihi bir MVP'yi `DONE` yapmaz; gecikme varsa gerçek durum/engel kaydedilir, bitmemiş MVP atlanmaz. Yazılım/simülasyon için hedef **31 Aralık 2026** (W10 içi), koşullu fiziksel teslim için **31 Ocak 2027**'dir. Büyük sensörlerin Aralık başında gelişi varsayımdır, envanter kanıtı değildir.
 
-**Şu anki Rover Core işi R13:** R1-R5 2026-10-28/29'da, R6 (GLIM 3B harita + 2D/2.5D projeksiyon, `EXP_SLAM_001`) ve R7 (`rover_vehicle` tazelik kilidi) 2026-11-07'de, R8 (Nav2 + teleop komut zinciri, `EXP_NAV_001`) 2026-11-11'de Gazebo'da tamamlandı. Kalan zorunlu sıra `R13 → R14 → R9 → R15 → R10 → R11 → R12`'dir. R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R hattını bloke etmez.
+**Şu anki Rover Core işi R13:** R1-R5 2026-10-28/29'da, R6 (GLIM 3B harita + 2D/2.5D projeksiyon, `EXP_SLAM_001`) ve R7 (`rover_vehicle` tazelik kilidi) 2026-11-07'de, R8 (Nav2 + teleop komut zinciri, `EXP_NAV_001`) 2026-11-11'de Gazebo'da tamamlandı. Kalan zorunlu sıra `R13 → R14 → R9 → R15 → R10 → R11 → R12 → R16`'dır (R16 zorlu arazi, sahip kararı 2026-11-24; dilimleri R12 sonrası ana iş olarak hemen başlar). R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R hattını bloke etmez.
 
 ## TURAN ürün yönü (2026-11-04) ile ilişki
 
@@ -70,6 +70,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R10 | Ground Station ile survey uçtan uca sim entegrasyonu | TODO | R9, R15, Zeynep handoff | UI polygon -> 3D map/coverage/anomaly/replan/route/status görünür |
 | R11 | Visual + ground-anomaly perception bağlantısı | TODO | R9, AI handoff | camera detections and detector anomaly evidence -> MQTT -> UI |
 | R12 | Hata senaryoları ve `sim-v0.1` sürümü | TODO | R10, R11 | detector/localization/network faults + safe partial/fail; yazılım kabulü ve ayrı release kararı |
+| R16 | Zorlu arazi: eğim, merdiven, negatif engeller (sim) | TODO | R6, R8, R13 | Fiziksel eğimli/merdivenli test dünyası; çukur/uçurum/merdiven boşluğuna giriş 0; eğim gir-çık; merdiven çık-in; devrilme bekçisi (`EXP_TERRAIN_*`) |
 | T1 | Airy 96 aday LiDAR geometrisi sim fixture'ı | TODO | R6, R7, H1 Airy aday kaydı | Datasheet revizyonlu aday profil; ön-yatay yarımküre, kör alan/modül örtmesi raporu; generic varsayılan korunur |
 | T2 | Modül durum/kimlik/profil sözleşmesi + sim tak/çıkar | TODO | R8, R13, Nisa/Ahmet modül girdisi | ADR + ROS/MQTT contract; modülsüz temel navigasyon, modülsüz survey disabled, profil geçişi duruşla |
 | T3 | Genişletilmiş görev komutları tel sözleşmesi | TODO | R9, Zeynep UI ihtiyacı | Pause/resume/cancel, set home, no-go için ADR + schema/example + Fake/Gazebo parity |
@@ -301,6 +302,22 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 ## TURAN Ürün Dilimleri (T hattı)
 
 Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDATION.md) "sonraki kod görevleri". Her T maddesi önce ayrı ADR ile başlar; uygulama aynı görevde canonical docs + `compatibility/` + schema/example + Fake/Gazebo/Physical parity testleriyle birlikte gelir. Varsayılan sıra R12'den sonradır; öne çekme Oğuzhan'ın açık onayıyla yapılır ve R hattını geciktirmez.
+
+### R16 — Zorlu arazi: eğim, merdiven, negatif engeller (sim)
+
+- Durum: TODO
+- Takvim hedefi: R12 sonrası ana iş; dilimler 2026-11-24'te başladı. Fiziksel doğrulama H hattında.
+- Hedef: Dağlık, taşlık, eğimli arazide ve merdivende otonom hareket; çukur, hendek, uçurum ve merdiven boşluğu gibi negatif engellere hiç girmemek.
+- Kapsam: [ROUGH_TERRAIN_AUTONOMY.md](../../docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md) RT-1…RT-10 ve [ROUGH_TERRAIN_TEST_WORLD.md](../../docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md) P1…P9. Araç sınırları mekanik veri gelene kadar simülasyon yer tutucusu. Sözleşme değişmez (gerekirse ADR).
+- Dilimler: (0) fizik denemesi EXP_TERRAIN_001; (1) test dünyası ve gerçek geometri manifesti; (2) harita: adım, yön bilgili eğim, negatif engel ve gölge; (3) `rover_vehicle` ileri harita kapısı ve devrilme bekçisi; (4) Nav2 politikası ve görüş mesafesine bağlı hız; (5) merdiven kipi; (6) eğimli arazide tarama.
+- Kabul kriterleri:
+  - [ ] Eğim parkurunda sınır altı eğimlere girip çıkıyor, sınır üstünü geçilmez sayıyor (3/3).
+  - [ ] Çukur, hendek, uçurum ve merdiven boşluğu poligonlarına gövde girişi 0; hedef ötedeyse dolaşma ya da gerekçeli sonuç (3/3).
+  - [ ] Merdiven çıkış ve iniş, açık kenara giriş 0, roll sınır altında (3/3).
+  - [ ] Devrilme bekçisi ve ileri harita kapısı testleri (3/3).
+  - [ ] Eğimli alanda tarama; erişilemez zemin gerekçesiyle, "safe/clear" yok (3/3).
+  - [ ] Düz alan regresyonu her dilimden sonra geçiyor.
+- Son oturum: 2026-11-24 — `R16-DOCS-058`: sahip kararı ADR'ye işlendi, gereksinim ve test dünyası belgeleri yazıldı, mekanik değerler için handoff açıldı. Tek sonraki adım: EXP_TERRAIN_001 fizik denemesi.
 
 ### T1 — Airy 96 aday LiDAR geometrisi sim fixture'ı
 

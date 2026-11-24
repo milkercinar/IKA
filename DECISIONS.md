@@ -1,5 +1,27 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-24 — R16 Zorlu Arazi Kapsamı: Dağlık/Taşlık Eğim, Merdiven, Negatif Engeller (simülasyon önce)
+
+Status: Accepted (Oğuzhan Elmas, 2026-11-24: "Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek. Şimdi önce bizim dökümanlarımızı buna göre bir güncelle. Sonra adım adım bunu yapıcaz ... Benden onay istemene gerek yok."). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 bu kararla değişmez.
+
+Context:
+- Gerçek kullanım ve yarışma: dağlık, taşlık, eğimli arazi; bazı yarışmalar merdiven ister. Sahip: tank merdiven çıkabilecek (tasarım gereksinimi; ölçülmüş yetenek değil).
+- Ölçülen boşluklar (2026-11-24): Gazebo fizik zemini düz (kabartı yalnız görsel); planlayıcı bilinmeyenden geçebiliyor; ileri harekette görülmemiş zemin kapısı yok; uçurum ötesi "bilinmiyor" kalıyor; devrilme bekçisi yok; eğim/basamak değerleri yer tutucu ve merdiveni duvar sayıyor.
+
+Decision:
+1. Yeni MVP **R16 "Zorlu arazi: eğim, merdiven, negatif engeller (sim)"**. Gereksinimler RT-1…RT-10 [ROUGH_TERRAIN_AUTONOMY.md](docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md)'de, test dünyası [ROUGH_TERRAIN_TEST_WORLD.md](docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md)'de.
+2. Sıra: önce fizik denemesi (EXP_TERRAIN_001: paletli araç gerçek eğim, basamak, merdiven, yükseklik haritası/mesh DART'ta), sonra test dünyası, sonra harita (negatif engel, adım, yön bilgili eğim), `rover_vehicle` ileri harita kapısı ve devrilme bekçisi, Nav2 politikası, merdiven kipi, eğimde tarama. Her dilim kendi deneyi ve 3 tekrar kabulüyle.
+3. Mevcut düz `ika_survey_field` regresyon dünyası olarak kalır. Zorlu arazi ayrı dünyadır.
+4. Araç sınırları (eğim, yan eğim, devrilme, basamak, merdiven, durma mesafesi, kütle merkezi) mekanik veri gelene kadar **etiketli simülasyon yer tutucusudur**. Gerçek değer gibi sunulmaz. Mekanik ekibe handoff.
+5. Negatif engel kuralı: görülmemiş hücrenin tamamı engel yapılmaz; gözlenen aşağı kenara komşu görülmemiş bant ve aşağı adım geçilmez olur; ileri hareket durma bölgesinde görülmemiş/geçilmez zeminde durur.
+6. Sahip, R16 dilimleri için ayrıca onay istenmemesini söyledi; plan değişiklikleri günlüğe yazılır. R hattında tek `IN_PROGRESS` kuralı (R13) korunur. R16 dilimleri R12 dilimleri gibi `TODO` durumunda ilerler, kabulü tamamlanınca durum değişir.
+
+Consequences:
+- Dünya, harita ve araç kapıları değişeceği için her dilimden sonra düz alan regresyonu (`run_sim_acceptance.sh`) koşulur.
+- Simülasyon kanıtı palet-zemin, gevşek toprak ve gerçek durma mesafesini doğrulamaz; fiziksel kapı (H2/H3) kapalı kalır.
+- `sim-v0.1` (R12) düz zemin sınırı açıkça yazılarak ayrı karar olarak kalır; zorlu arazi bir sonraki sürümün ana işidir.
+- Fake Rover yalnız dış sözleşmeyi taklit eder; arazi fiziği taklit etmesi beklenmez.
+
 ## 2026-11-24 — R6/R12 GLIM Açılışı `NAIVE`: Harita Yönü Aracın Başlangıç Yönü (simülasyon)
 
 Status: Accepted (simülasyon; ekip, Oğuzhan'ın "Ben gelene kadar durma ... Benim onayımı almana gerek yok" yetkisiyle; Oğuzhan'ın incelemesi açık). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; `map` tanımı (`lio_map_bridge`: GLIM dünyası, başlangıç `base_link`'e kaydırılmış) aynı kalır.

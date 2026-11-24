@@ -1,5 +1,20 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-24 — R16 zorlu arazi: aracın eğim/basamak/merdiven sınırları gerekiyor -> Ahmet, Sümeyye Sultan (Mekanik), Nisa (bilgi)
+
+- Durum: OPEN
+- Koordinatör: Oğuzhan Elmas (`R16-DOCS-058`; ADR "R16 Zorlu Arazi Kapsamı"; [ROUGH_TERRAIN_AUTONOMY.md](../../docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md) §5)
+- Bağlam: araç dağlık, taşlık, eğimli arazide çalışacak; bazı yarışmalar merdiven istiyor ve tankın merdiven çıkabilmesi tasarım gereksinimi. Otonomi bu sınırlara göre eğimi, basamağı ve merdiveni "geçilebilir" ya da "geçilmez" sayacak, devrilme bekçisi bu açılarda yavaşlatıp durduracak.
+- Ahmet / Sümeyye — istenen değerler (CAD ya da hesap; ölçülmediyse "tahmin" diye işaretleyerek):
+  1. Tırmanılabilir en büyük yokuş ve inilebilir en büyük iniş (derece).
+  2. Devrilmeden dayanılabilir yan eğim (derece); kütle merkezinin yüksekliği ve yeri (`base_link`'e göre).
+  3. Aşılabilir en büyük basamak yüksekliği (palet ön yüksekliği, varsa flipper).
+  4. Merdiven: en büyük basamak yüksekliği, en küçük basamak derinliği, en büyük merdiven açısı; yarışma kuralında yazan değerler varsa kaynağıyla.
+  5. Palet ve zemin: palet genişliği, temas uzunluğu, tırnak/kauçuk tipi (simülasyonda sürtünme için).
+- Nisa (bilgi): eğim ve merdivende motor akımı ve batarya tüketimi artar; düşük batarya (R12) eşikleri bu yüzden yeniden değerlendirilebilir.
+- Şimdilik: değerler gelene kadar simülasyon etiketli yer tutucularla ilerler. Gerçek değer gibi sunulmaz.
+- Kabul: mekanik ekip değerleri (ya da "bilinmiyor" diye) bu kayda yazar; Rover Core yapılandırmayı ve testleri günceller.
+
 ## 2026-11-24 — R12 düşük batarya davranışı (Gazebo) -> Zeynep (Ground Station, Fake Rover)
 
 - Durum: OPEN (bilgi + Fake Rover eşitlik önerisi)
