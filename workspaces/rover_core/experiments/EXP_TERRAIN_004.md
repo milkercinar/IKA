@@ -40,6 +40,11 @@ Gazebo
 
 ## Sonuç
 
-Koşulmadı.
+Henüz geçmedi (2026-11-25 01:06–02:40, 5 deneme, sayılmadı).
+
+- r1 (dünya v0.1, 4.65 m dağ): yamaçlar "obstacle/unknown". Ağaç örtüsü geri düşüşü aracın üstündeki yamaçları örtü sandı. Düzeltme: örtü testi eğimle sınırlı zarfla (`slope_limited_envelope`, 40°).
+- r2–r3: harita temiz. Gerçek ızgara üzerinde çevrimdışı arama: doruğa 18° altı bir yolla zar zor ulaşılıyor, 15° altı yolla ulaşılamıyor (20° sınırla dar koridor).
+- Dünya v0.2: dağ 0.7 ölçekli. En yüksek 3.25 m, en dik 28.6°, %11'i 20°'nin üstünde, doruğa 12° altı koridor var. Ölçüt "gerçek eğim ≤ 30°" anlamsızlaştığı için yeni dünyanın ilk koşusundan önce 22°'ye sabitlendi.
+- r4–r5 (v0.2): araç 1.36–1.46 m'ye tırmandı. Gerçek eğim ≤ 18.8°, roll/pitch ≤ 18.4° (bekçi sınırının altında). Ama dönüş taraması kesildi ve `ABORTED`. Muhtemel neden eğim parkurundakiyle aynı (kenar ardı karışık noktalar ve yan eğimlerde dar koridor); incelenecek.
 
 - Simülasyondur. Gerçek dağ arazisi yeteneği değildir; zemin sürtünmesi 1.0, gevşek zemin yok.

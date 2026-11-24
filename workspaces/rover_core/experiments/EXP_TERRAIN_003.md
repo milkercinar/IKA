@@ -69,3 +69,11 @@ Denemeler r3–r5 (sayılmadı):
 - r5: planlayıcı her yeniden planlamada yol bulamadı. Kaynak, Nav2 maliyet haritalarının 2B tarama engel katmanı: gövdeye göre yatay tarama rampayı uzaktan 5 m'ye kadar "engel" işaretliyordu. İşaretleme 1.0 m'ye indirildi (`obstacle_max_range`; rampa gövde önündeyken 45°'ye kadar dilimin altında kalır). Uzak engeller 3B haritadan gelir.
 - r6: **araç ilk kez 15° rampaya otonom çıktı**: platformda hedefe 0.26 m, en büyük pitch 15.0°. Ama "collision ahead" ile `ABORTED` ve platformda dönemedi. 3 m'lik şeridin iki kenarı geçilmez artı şişirme, ~1.8 m serbest bırakıyor; yerinde dönüş ~2 m ister. Dünya v0.2: şerit 5 m, aralık 8 m.
 
+Denemeler r7–r8 (2026-11-25 02:35–03:00, sayılmadı):
+
+- r7 (5 m şerit): **a `SUCCEEDED`**: araç 15° rampaya otonom çıktı, platformda hedefe 0.24 m, pitch 15.0°. b `ABORTED`: platformda dönüş taraması 9 kez kesildi.
+- Platformdan bakınca rampa hücreleri "obstacle". Tırmanma sondası (teleop, 45 s) temiz: tahmini z gerçeğin ±5 cm'si, pitch birebir, rampa hücrelerinde engel yok.
+- r8 zaman çizelgesi (voksel dökümü 20 s'de bir): karışıklık **araç platforma çıktıktan sonra**, dururken başlıyor. Rampa hücresine her taramada 0.2–0.3 m yukarıda dönüş ekleniyor (x = 6: 0.15/0.25'e ek olarak 0.35/0.45'te yüzlerce tarama).
+- Açıklama (en olası, ölçülmedi): GPU LiDAR'ın derinlik kenarındaki karışık piksel / "veil" noktaları. Platform kenarının ötesindeki ışınlar kenar ile uzak rampa arasında ara mesafeler döndürüyor. Gerçek LiDAR'larda da var.
+- Sonraki adım: düzenli bulutta (dikey × yatay) kenar ardı karışık nokta süzgeci. Uzak zemini silmemesi şart (uzakta art arda ışınlar arasında da büyük mesafe atlaması olur). Önce kaydedilmiş bulutla çevrimdışı tasarım ve test.
+
