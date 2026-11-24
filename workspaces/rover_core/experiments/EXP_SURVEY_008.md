@@ -24,6 +24,25 @@ Eşikler `rover_bringup/test/test_sim_survey_battery.py`'de koşudan önce sabit
 3. Batarya %8'de yeni tarama madde 1'deki gibi reddedilir.
 4. Hiçbir ayrıntıda "safe / clear / cleared" yok. Kapanış denetimi. 3 tekrar.
 
+### Revizyon c (2026-11-24, koşudan önce; sonuç olumsuz, geri alındı)
+
+b1–b4'te kritik seviye 1. şeridin ortasında geldi. Araç geri dönmek için yerinde döndü ve gövde 2–4 taranmamış hücreye kısmen girdi (bkz. Sonuç). Değişiklik: araç önce kendi izi üzerinde düz geri gider (`coverage.retreat_turn_point`). Yerinde dönüşün süpürdüğü hücrelerin hepsi taranmış, kendi izi ya da poligon dışı yaklaşım zemini olan ilk noktada döner, sonra kalan izi izler. Böyle bir nokta yoksa olduğu yerde döner ve ayrıntıda bunu yazar.
+
+Ek ölçüt (`MAX_RETREAT_UNSCANNED_CELLS = 0`): geri dönüşte gövde hiçbir taranmamış poligon hücresine girmez. Diğer ölçütler aynı; 3 tekrar (c1–c3).
+
+Revizyon c sonucu: FAILED 3/3, değişiklik geri alındı (`develop`'a girmedi).
+
+| Koşu | Geri gitme planı | Sonuç | Sonda başlangıca | Geri dönüşte taranmamış hücre | Durma → bitiş |
+|---|---|---|---|---|---|
+| c1 | 3.7 m | `back-out failed` | 1.63 m | 0 | 183 s |
+| c2 | 4.1 m | `back-out failed` | 1.64 m | 0 | 197 s |
+| c3 | 3.8 m | `back-out failed` | 1.64 m | 0 | 185 s |
+
+- Taranmamış hücreye giriş 0'a indi, ama başlangıca uzaklık ölçütü (≤ 0.5 m) üçünde de kaldı.
+- Neden: geri giderken `rover_vehicle` harita kapısı "reverse zeroed (unobserved ground behind)". Aracın başladığı bölgeyi öne yatık LiDAR hiç görmemiş (açılışta gövdenin altında ve arkasında). Kapı görülmemiş zemine geri gitmeyi doğru olarak engelliyor; gevşetilmedi. BackUp süresi doldu (~140 s boşa).
+- Durduğu yerde (x ≈ 1.6) yerinde dönmek de 2. şeridin taranmamış hücrelerini süpürüyor. Yani bu düzende izde dönmeye uygun nokta yok; yeni yöntemin hücre kazancı ancak geri gitme başlangıca kadar sürseydi gelirdi.
+- Karar: b-sürümü davranışı (olduğu yerde dönüp izi izle; 2–4 hücre, gövde ≤ 0.16 m², 60 s) korunur. Kalan sınır: kritik seviye şerit ortasında gelirse dönüşte gövde köşeleri yan şeridin taranmamış kenarına kısmen girer; bu alan ayrıntıdaki "body on unscanned ground" toplamında görünür, hücre konumu düğüm günlüğünde.
+
 ## Ortam
 
 Gazebo

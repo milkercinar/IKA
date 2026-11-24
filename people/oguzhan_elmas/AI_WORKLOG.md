@@ -4,6 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R12-RETREAT-REVERSE-056 — Batarya geri dönüşünde "önce izde geri git" denemesi (olumsuz, geri alındı)
+
+- Kayıt durumu: DONE (deneme tamamlandı; sonuç olumsuz, kod değişikliği teslim edilmedi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; özerk çalışma yetkisi ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok").
+- İstek ve kapsam: EXP_SURVEY_008'de görülen açığı kapatmak: kritik bataryada geri dönüş başlarken yerinde dönüş, gövdeyi 2–4 taranmamış hücreye kısmen sokuyordu.
+- Başlangıç durumu: `origin/develop` `0b00ffe`. Doğrulanan: hücreler geri dönüşün ilk saniyelerinde, (4.73, −0.45) noktasında 41°→71° dönerken giriliyordu.
+- Ayrıntılı yapılanlar:
+  - `coverage.retreat_turn_point` (önce düz geri gitme, sonra izin verilen yerde dönüş), `spin_allowed(approach_ground=...)`, `back_out(activity=...)`.
+  - 3 birim testi; Gazebo ek ölçütü `MAX_RETREAT_UNSCANNED_CELLS = 0` (koşudan önce).
+  - Sonuç olumsuz çıkınca bu değişiklikler geri alındı. Yalnız EXP_SURVEY_008 "Revizyon c" kaydı ve günlükler kaldı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_SURVEY_008.md`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; bu dosya. Kod dosyaları geri alındı.
+- Kararlar ve contract etkisi: sözleşme etkisi yok. `rover_vehicle` geri gitme kapısı (görülmemiş zemine geri gitmez) gevşetilmedi.
+- Doğrulama:
+  - `rover_survey` 91 test 3/3 (deneme kodu).
+  - Gazebo c1–c3 FAILED 3/3: hücre 0, ama BackUp kapıda durdu ("reverse zeroed (unobserved ground behind)"); başlangıca 1.63–1.64 m; 183–197 s.
+  - Geri alma sonrası konteynerde `rover_survey` 88 test geçti.
+- Çalıştırılmayanlar: başka poligon düzenleri; çok şeritli senaryoda kritik seviye.
+- Git teslimi: yalnız kayıtlar; `feature/r12-retreat-reverse` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: kritik seviye şerit ortasında gelirse dönüşte gövde köşeleri yan şeridin taranmamış kenarına kısmen girer (b-koşularında ≤ 0.16 m² toplam). Başka çözüm (ör. dönüş için taranmış yan şerit beklemek) sahip kararı gerektirir.
+- Sonraki adım: Oğuzhan'ın `sim-v0.1` aday kararı.
+
 ## 2026-11-24 — R12-GLIM-HEADING-055 — `PYTHONPATH` temizliği, GLIM açılış yönü (`NAIVE`), ikinci tam kabul koşusu
 
 - Kayıt durumu: PARTIAL (simülasyonda düzeltildi ve doğrulandı; ADR Oğuzhan'ın incelemesini bekliyor; fiziksel açılış doğrulanmadı)

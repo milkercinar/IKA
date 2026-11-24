@@ -1,5 +1,17 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R12: batarya geri dönüşünde "önce izde geri git" denemesi (olumsuz, geri alındı)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-RETREAT-REVERSE-056`
+- Yapılanlar:
+  - EXP_SURVEY_008 b-koşularında geri dönüşte gövdenin 2–4 taranmamış hücreye girdiği bulundu: kritik seviye şerit ortasında geliyor, yerinde 180° dönüş yan şeridi süpürüyor.
+  - Deneme: önce kendi izinde düz geri git, dönüş alanı uygun olunca dön (`retreat_turn_point`). Birim testleri ve yeni Gazebo ölçütü (`MAX_RETREAT_UNSCANNED_CELLS = 0`) koşudan önce yazıldı.
+- Doğrulama: `rover_survey` 91 test 3/3. Gazebo c1–c3 FAILED 3/3: hücre 0'a indi, ama geri gitme `rover_vehicle` harita kapısında ("reverse zeroed (unobserved ground behind)") başlangıca 1.63 m kala durdu. Başlangıç bölgesini LiDAR hiç görmemiş.
+- Karar: kod geri alındı (`develop`'a girmedi). Güvenlik kapısı gevşetilmedi. b-davranışı kalır. Bulgu EXP_SURVEY_008 "Revizyon c"de.
+- Sonraki adım: `sim-v0.1` aday kararı (Oğuzhan).
+
 ## 2026-11-24 - R12/R15: `PYTHONPATH` temizliği, GLIM açılış yönü (`NAIVE`), ikinci tam kabul koşusu
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"); İlker'in isteği (`_shared/HANDOFF.md` 2026-11-23 R15 kaydı: "`perception_pythonpath()` satırlarını kaldırabilirsin")
