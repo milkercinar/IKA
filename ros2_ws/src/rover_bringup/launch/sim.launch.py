@@ -23,12 +23,10 @@ and the launch log says why the detector did not (ADR 2026-11-24 "R11/R15 Algıl
 import importlib.util
 import os
 
-from ament_index_python.packages import get_package_prefix, get_package_share_directory
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
-    AppendEnvironmentVariable,
     DeclareLaunchArgument,
-    GroupAction,
     IncludeLaunchDescription,
     LogInfo,
     OpaqueFunction,
@@ -42,17 +40,6 @@ import yaml
 WORLD_NAME = "ika_survey_field"
 # Drop clearance above the resting height so the tracks settle onto the ground.
 SPAWN_DROP_M = 0.02
-
-
-def perception_pythonpath():
-    """rover_perception scripts import their package; under `colcon build --symlink-install` the
-    script symlink resolves into src/ and the import fails (EXP_COLOR_001 r15c1, handoff to
-    İlker 2026-11-23), so the install directory goes on PYTHONPATH for these includes only."""
-    return AppendEnvironmentVariable(
-        "PYTHONPATH",
-        os.path.join(get_package_prefix("rover_perception"), "lib", "rover_perception"),
-        prepend=True,
-    )
 
 
 def detections(context):
@@ -74,11 +61,8 @@ def detections(context):
     if not os.path.isfile(onnx):
         return [LogInfo(msg=skip.format(f"model file {onnx} missing; run `bash ai/tools/fetch_models.sh` "
                                         "(ai/models/README.md)"))]
-    return [GroupAction([
-        perception_pythonpath(),
-        IncludeLaunchDescription(PythonLaunchDescriptionSource(launch_file),
-                                 launch_arguments={"model": model, "use_sim_time": "true"}.items()),
-    ])]
+    return [IncludeLaunchDescription(PythonLaunchDescriptionSource(launch_file),
+                                     launch_arguments={"model": model, "use_sim_time": "true"}.items())]
 
 
 def spawn_rover(context):
@@ -261,22 +245,15 @@ def generate_launch_description():
                 condition=IfCondition(LaunchConfiguration("navigation")),
             ),
             # R15: core minimum front-camera colorized 3D output (AI node, simulation TF/intrinsics,
-            # not calibration). rover_perception installs its Python module next to the node
-            # script; under `colcon build --symlink-install` (the documented team build) Python
-            # resolves the script symlink into src/.../scripts and cannot import it (EXP_COLOR_001
-            # r15c1). The install directory goes on PYTHONPATH for this include only (scoped group)
-            # until the package fixes the import itself (handoff to İlker, 2026-11-23).
-            GroupAction(
-                [
-                    perception_pythonpath(),
-                    IncludeLaunchDescription(
-                        PythonLaunchDescriptionSource(
-                            os.path.join(get_package_share_directory("rover_perception"), "launch",
-                                         "colorized_points.launch.py")
-                        ),
-                        launch_arguments={"use_sim_time": "true"}.items(),
-                    ),
-                ],
+            # not calibration). The rover_perception scripts put their own install directory on
+            # sys.path, so they start under `colcon build --symlink-install` (AI-BRINGUP-001,
+            # 2026-11-26; EXP_COLOR_001 r15c1 had needed a launch-side PYTHONPATH).
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    os.path.join(get_package_share_directory("rover_perception"), "launch",
+                                 "colorized_points.launch.py")
+                ),
+                launch_arguments={"use_sim_time": "true"}.items(),
                 condition=IfCondition(LaunchConfiguration("colorized_points")),
             ),
             OpaqueFunction(function=detections),
