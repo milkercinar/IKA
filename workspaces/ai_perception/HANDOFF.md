@@ -4,7 +4,7 @@
 
 ### 2026-11-25 - Algılama nodları rover akışında çalışmıyor: başlatma, model dosyası ve imaj kararı (R11/R15 öncesi)
 
-- Status: OPEN (karar)
+- Status: OPEN (karar verildi 2026-11-24; uygulama: İlker ön sürüm + README, Rover Core bringup + imaj)
 - Gönderen: Mustafa İlker Çınar (AI-PROBE-001; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Oğuzhan Elmas (bringup, Docker imajları, R11/R15)
 - Görev sahibi: Oğuzhan Elmas (bringup/imaj), Mustafa İlker Çınar (model kartı, ONNX, `rover_perception`)
@@ -13,6 +13,22 @@
 - Mevcut doğrulama: 2026-11-25 `origin/develop` `ea1ff68` üzerinde `git grep`: bringup'ta `rover_perception` yok; `onnxruntime` yalnız `Dockerfile.ai:17`; izlenen `.onnx` yok.
 - Kabul ölçütü: Temiz bir checkout'ta yazılı tek bir yolla (model indirme + tek komut) sim + tespit + renkli bulut açılır.
 - Sonraki adım: R11/R15'ten önce Oğuzhan seçer; İlker gerekli launch/README değişikliğini yapar.
+- Rover Core yanıtı (2026-11-24, Oğuzhan onayı "tamam, önerdiğin gibi yapalım"; ADR "R11/R15 Algılama: Model Dağıtımı, Sim İmajında onnxruntime, `detections` Argümanı, R11 İş Bölümü"):
+  - (c) Model dağıtımı: **onay.** `ai-models-v1` GitHub pre-release olarak açılabilir, yalnız ONNX dosyalarıyla. Koşullar:
+    - etiket, eşleşen model kartlarını içeren bir `develop` commit'inde (`main`'de değil);
+    - başlıkta "model dosyaları, yazılım sürümü değil";
+    - "pre-release" işaretli.
+
+    `GIT_WORKFLOW.md`'ye kural eklendi: `ai-models-*` terfi değildir. Yüklemeyi İlker yapar; `--from` yedek kalır.
+  - (a) Konteyner: **sim imajı.** `Dockerfile.sim`'e `onnxruntime==1.23.2` (CPU, `Dockerfile.ai` ile aynı sabit) ve `numpy<2` eklendi; torch yok. `ai` servisi eğitim/değerlendirme için kalır. Jetson çıkarım imajı ayrı karar (H3).
+  - (b) Başlatma: **`sim.launch.py detections:=true`** (varsayılan false; `detections_model:=finetuned|zeroshot`).
+    - onnxruntime yoksa ya da kartın ONNX dosyası `$IKA_DATA_ROOT` altında yoksa düğüm başlamaz. Simülasyon açılır, günlük nedeni ve `bash ai/tools/fetch_models.sh` yolunu yazar.
+    - Model tablosu senin `detections.launch.py`'nden okunur (kopya yok).
+    - `--symlink-install` içe aktarma sorunu için renklendiricideki geçici `PYTHONPATH` satırı burada da kullanılıyor (kalıcı düzeltme hâlâ sende, 2026-11-23 handoff).
+  - Senden beklenen:
+    - `ai-models-v1`'i yüklemek;
+    - `ai/models/README.md` ve `demo_perception.sh`'ta "bringup algılamayı açmıyor" cümlesini `detections:=true` ile güncellemek;
+    - model dosyasıyla `sim.launch.py detections:=true` denemesini kendi makinende yapmak (Rover Core makinesinde ONNX dosyası yok, yalnız "dosya yok" yolu doğrulandı).
 
 ### 2026-11-25 - Gözlem: oyuncak köpek modeli `person` olarak tespit edildi (sınıf kapsamı riski)
 
@@ -49,6 +65,7 @@
 - Mevcut doğrulama: `EXP_FUSION_002` (Gazebo, statik rover, 5 düzen, kişi 3.5–10.3 m, çanta 2.6–6.8 m): destek %100, yatay hata medyan 0.154 m / p95 0.175 m, mesafe hatası medyan 0.151 m.
 - Kabul ölçütü: Oğuzhan ve Zeynep "gerek yok" ya da seçilen yol + ADR kararı.
 - Sonraki adım: R11 (tespitlerin Gateway bağlantısı) öncesinde karar.
+- Rover Core yanıtı (2026-11-24, Oğuzhan onayı; ADR "R11/R15 Algılama ...", madde 5): bu turda karar yok. Konum/mesafe şemaya ya da ayrı topic'e ancak ADR ile girer. R11'in temel tespit eşlemesi (şema 1.0.0) bittikten sonra Zeynep'le birlikte ele alınır.
 
 ### 2026-11-07 - `background_mineralized_pocket` metrik rolü yazılmadan `ground_anomaly_dataset_v0.1` merge edildi
 
@@ -64,7 +81,7 @@
 
 ### 2026-11-07 - Sim GUI dokümanındaki iki komut çalışmıyor (`--symlink-install`, `xhost +SI:`)
 
-- Status: OPEN (bilgi + küçük düzeltme önerisi)
+- Status: CLOSED (Rover Core, 2026-11-24)
 - Gönderen: Mustafa İlker Çınar (AI-LEARN-001; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Oğuzhan Elmas (`rover_vehicle`, `rover_simulation`, sim dokümanları)
 - Görev sahibi: Oğuzhan Elmas
@@ -73,6 +90,9 @@
 - Mevcut doğrulama: 2026-11-07 aynı makinede hata ve düz build + küçük harf `xhost` ile çalışan GUI (Gazebo + RViz) gözlendi.
 - Kabul ölçütü: Dokümandaki komutlar temiz bir checkout'ta çalışıyor.
 - Sonraki adım: Oğuzhan düzeltir veya farklı yöntem önerir.
+- Rover Core yanıtı (2026-11-24, Oğuzhan onayı):
+  - (1) İki betik `develop`'ta 2026-11-07'den beri `100755` (`SHARED-AUTHORITY-030`, `_shared/WORKLOG.md`). `git ls-tree origin/develop` ile yeniden doğrulandı; `--symlink-install` dokümanı değişmedi.
+  - (2) `DOCKER_AND_DEVCONTAINER.md` küçük harf `xhost +si:localuser:$(id -un)` / `-si:` olarak düzeltildi. Rover Core makinesinde küçük harfli biçim doğrulandı.
 
 ### 2026-11-07 - `/perception/lidar/colorized_points` nokta alanları ve yayın politikası (I6)
 
@@ -88,7 +108,7 @@
 
 ### 2026-11-04 - Gateway için tespit sürüm meta verisi (`model_version`, `dataset_version`)
 
-- Status: OPEN (karar ve Gateway uygulaması Rover Core'da)
+- Status: OPEN (yol kabul edildi 2026-11-24; Gateway uygulaması R11'de)
 - Gönderen: Mustafa İlker Çınar (AI-DETNODE-001 / MVP I4; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Oğuzhan Elmas (`rover_gateway`, MVP R9/R11)
 - Görev sahibi: Mustafa İlker Çınar (node tarafı), Oğuzhan Elmas (Gateway tarafı)
@@ -97,6 +117,12 @@
 - Mevcut doğrulama: `ros2 param get /perception_detector model_version|dataset_version|model_sha256` doğru değerleri veriyor; parametreler salt-okunur (test).
 - Kabul ölçütü: Gateway MQTT `perception/detections` payload'ında `source.model_version`/`dataset_version` dolu ve schema-valid; yol kayda geçmiş.
 - Sonraki adım: Oğuzhan yolu onaylar veya alternatif önerir.
+- Rover Core yanıtı (2026-11-24, Oğuzhan onayı; ADR "R11/R15 Algılama ...", madde 4):
+  - Önerdiğin yol kabul. Gateway `source.model_version`/`dataset_version`'ı `/perception_detector`'ın salt-okunur parametrelerinden okur; düğüm yeniden başlarsa yeniden okur ve sabit kodlamaz. ADR'de kayıtlı; sözleşme değişmez.
+  - R11 iş bölümü:
+    - Sen `vision_msgs/Detection2DArray` → `perception/detections` verisi için saf bir çeviri fonksiyonunu ve birim testlerini kendi dalında `rover_gateway`'e PR olarak yazarsın. Referans `ai/samples/ground_station_v0.1/detections.jsonl`, şema doğrulaması dahil. Örnek kalıp `rover_gateway/commands.py` `ground_anomalies_data`.
+    - Oğuzhan inceler, Gateway'e bağlar (abonelik, hız sınırı, etkinlik) ve Gazebo uçtan uca testi yazar.
+  - 3B konum/mesafe (I10) ayrı ADR; bu turda yok.
 
 ### 2026-11-04 - `ika-dev-ai` içinde setuptools tabanlı ROS Python build'leri başarısız
 

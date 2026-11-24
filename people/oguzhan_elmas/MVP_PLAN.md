@@ -279,7 +279,13 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Kabul kriterleri:
   - [ ] Sim kamera görüntüsü AI node'una ulaşıyor.
   - [ ] Tespitler şemaya uygun olarak MQTT'de ve UI'da görünüyor.
-- Son oturum: —
+- Karar (2026-11-24, ADR "R11/R15 Algılama ..."):
+  - model dosyaları `ai-models-v1` pre-release ile (İlker yükler);
+  - algılama sim imajında (`onnxruntime` 1.23.2 CPU);
+  - `sim.launch.py detections:=true` (model ya da runtime yoksa sim açılır, neden günlükte);
+  - çeviri fonksiyonu İlker'in PR'ı, Gateway bağlantısı ve uçtan uca test Rover Core'da;
+  - sürüm meta verisi `/perception_detector` parametrelerinden.
+- Son oturum: 2026-11-24 — `R11-PERCEPTION-BRINGUP-053`: `detections` / `detections_model` argümanları, `Dockerfile.sim` onnxruntime katmanı, `test_sim_detections.py` (iki durumu da sınar), `GIT_WORKFLOW` ön sürüm kuralı, `xhost` düzeltmesi, İlker'in HANDOFF kayıtlarına Rover Core yanıtı. Durum `TODO` kalır (R hattında tek `IN_PROGRESS` R13). Tek sonraki adım: İlker'in çeviri fonksiyonu PR'ı ve `ai-models-v1` yüklemesi.
 
 ### R12 — Hata senaryoları ve `sim-v0.1` sürümü
 

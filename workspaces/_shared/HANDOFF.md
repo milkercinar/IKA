@@ -1,5 +1,22 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-24 — R11/R15 algılama kararları verildi -> İlker (AI/Perception)
+
+- Durum: OPEN (İlker'in uygulaması bekleniyor)
+- Koordinatör: Oğuzhan Elmas (`R11-PERCEPTION-BRINGUP-053`; ADR "R11/R15 Algılama: Model Dağıtımı, Sim İmajında onnxruntime, `detections` Argümanı, R11 İş Bölümü"; ayrıntılı yanıtlar `workspaces/ai_perception/HANDOFF.md`'deki kayıtlarında "Rover Core yanıtı")
+- İlker — dört karar da senin önerine yakın onaylandı:
+  - `ai-models-v1` pre-release: yükleyebilirsin. Etiket `develop`'ta, başlık "model dosyaları", pre-release işaretli; kural `GIT_WORKFLOW.md`'de.
+  - Algılama sim imajında. `Dockerfile.sim`'e `onnxruntime==1.23.2` (CPU) eklendi; imaj yeniden derlenmeli.
+  - `sim.launch.py detections:=true` (ve `detections_model:=finetuned|zeroshot`). Model ya da runtime yoksa sim açılır, günlük nedenini ve `fetch_models.sh`'ı yazar.
+  - R11: çeviri fonksiyonu (`Detection2DArray` → `perception/detections` verisi) ve birim testleri senin PR'ın; bağlama ve Gazebo testi Rover Core'da. Sürüm meta verisi senin önerdiğin parametre yolundan.
+- Senden beklenen:
+  1. `ai-models-v1` yüklemesi;
+  2. `ai/models/README.md` / `demo_perception.sh`'ta bringup cümlesinin güncellenmesi;
+  3. model dosyasıyla `test_sim_detections.py`'yi kendi makinende koşman (bu makinede ONNX yok, yalnız "dosya yok" yolu doğrulandı);
+  4. çeviri fonksiyonu PR'ı.
+- Kapandı: 2026-11-07 GUI kaydı (çalıştırma izinleri zaten 100755, `xhost` küçük harfe düzeltildi).
+- Kabul: İlker uygulamaları kendi kayıtlarında bildirir; R11 Gazebo kabulü Rover Core'da.
+
 ## 2026-11-24 — Ground Station backend Gazebo Gateway'e karşı uçtan uca sınandı (EXP_GCS_001 3/3) -> Zeynep (Ground Station)
 
 - Durum: OPEN (bilgi; karar gerekmiyor)

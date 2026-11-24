@@ -33,6 +33,7 @@ Gateway testleri için broker (yalnız sim konteynerinin ağ alanında, kimlik d
 | R7 | tazelik kilidi | `test_freshness_interlock` | test dosyasında | PASSED |
 | R8 | EXP_NAV_001 | `test_sim_navigation` | test dosyasında | PASSED |
 | R15 | EXP_COLOR_001 | `test_sim_colorized_points` | test dosyasında | 3/3 PASSED |
+| R11 | algılama açılış kapısı | `test_sim_detections` | test dosyasında | deney kaydında |
 | R13 | EXP_SURVEY_001/003 | `test_sim_survey` (engelsiz + üç engel düzeni) | test dosyasında | PASSED (R12 regresyonları) |
 | R13 | EXP_SURVEY_004 (bozulmuş dedektör) | `test_sim_survey_faults` | test dosyasında | PASSED |
 | R12 | EXP_SURVEY_005 (lokalizasyon kaybı) | `test_sim_survey_localization` | test dosyasında | 3/3 PASSED |

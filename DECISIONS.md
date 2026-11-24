@@ -1,5 +1,40 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-24 — R11/R15 Algılama: Model Dağıtımı, Sim İmajında onnxruntime, `detections` Argümanı, R11 İş Bölümü
+
+Status: Accepted (Oğuzhan Elmas, 2026-11-24: "tamam, önerdiğin gibi yapalım"; İlker'in `workspaces/ai_perception/HANDOFF.md` 2026-11-25 ve 2026-11-04 kayıtlarındaki karar soruları). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez.
+
+Context:
+- `/perception/detections` ve `/perception/lidar/colorized_points` `rover_perception`'da hazır. `rover_bringup` yalnız renklendiriciyi açabiliyordu (`colorized_points:=true`, R15); tespit düğümünü açmıyordu.
+- Tespit düğümü torch kullanmaz, yalnız onnxruntime (CPU sağlayıcı) kullanır. onnxruntime yalnız `Dockerfile.ai`'da vardı. Sim imajında cv_bridge ve vision_msgs zaten var (renklendirici orada koşuyor).
+- ONNX dosyaları Git'te değil (ince ayarlı model 113 MB > GitHub 100 MB). İlker `ai/tools/fetch_models.sh` yazdı (kart sha256'sıyla doğrular, `--from KLASÖR` ya da GitHub ön sürümü).
+- Tespitlerin MQTT `perception/detections` 1.0.0'a çevrilmesi Gateway'in (Rover Core) işi. Şema `source.model_version`/`dataset_version` ister; ROS mesajı bunları taşımaz.
+
+Decision:
+1. Model dağıtımı: ONNX dosyaları yalnız bunları taşıyan bir GitHub **pre-release** `ai-models-v1` ile dağıtılır.
+   - Etiket, eşleşen model kartlarını içeren bir `develop` commit'indedir.
+   - Başlıkta yazılım sürümü olmadığı yazar.
+   - `main`'i taşımaz ve terfi sayılmaz (`GIT_WORKFLOW.md`'ye eklendi).
+   - Yüklemeyi model sahibi (İlker) yapar.
+   - `--from KLASÖR` yolu yedek olarak kalır.
+2. Algılama simülasyonda sim imajında koşar: `Dockerfile.sim`'e `onnxruntime==1.23.2` (CPU, `Dockerfile.ai` ile aynı sabit) ve `numpy<2` eklenir; torch eklenmez. Ayrı `ai` servisi eğitim/değerlendirme için kalır. Fake/Gazebo/Physical eşitliği dış sözleşme içindir; Jetson çıkarım imajı ayrı karardır (H3).
+3. Başlatma: `sim.launch.py detections:=true|false` (varsayılan false) ve `detections_model:=finetuned|zeroshot`.
+   - Düğüm yalnız onnxruntime içe aktarılabiliyorsa ve kartın ONNX dosyası `$IKA_DATA_ROOT` altında varsa başlar.
+   - Değilse simülasyon yine açılır ve açılış günlüğü nedenini ve `fetch_models.sh` yolunu yazar.
+   - Model tablosu `rover_perception`'ın `detections.launch.py`'sinden okunur (kopyalanmaz).
+   - sha256 uyuşmazlığında düğüm kendini durdurur (mevcut).
+4. R11 iş bölümü (Gateway sahipliği Rover Core'da):
+   - İlker, `vision_msgs/Detection2DArray` → `perception/detections` verisi için saf bir çeviri fonksiyonunu ve birim testlerini kendi dalında `rover_gateway`'e PR olarak yazar. Referans `ai/samples/ground_station_v0.1/detections.jsonl` (131 örnek); Oğuzhan inceler.
+   - Gateway'e bağlama (abonelik, hız sınırı, etkinlik kuralları) ve Gazebo uçtan uca testi Rover Core'dadır.
+   - `source.model_version`/`dataset_version`/`model_sha256`, `/perception_detector`'ın salt-okunur parametrelerinden okunur (İlker'in 2026-11-04 önerisi; sözleşme değişmez). Gateway bu değerleri sabit kodlamaz.
+5. Kapsam dışı: tespitlere 3B konum/mesafe (İlker I10) ayrı ADR ister; R11 temel eşlemesinden sonra.
+
+Consequences:
+- Sim imajı yeniden derlenmelidir (son katman). Eski imajda `detections:=true` açık bir "onnxruntime yok" mesajıyla atlanır.
+- Simülasyon CPU'su tespitle paylaşılır; `detections:=true` açıkken RTF ve tespit hızı R11 kabulünde ölçülür.
+- onnxruntime sürümü iki imajda aynı tutulur; birinde değişirse diğeri de aynı görevde değişir.
+- Ön sürüm sayfası "release" gibi göründüğü için adlandırma ve açıklama kuralı (madde 1) zorunludur.
+
 ## 2026-11-24 — R12 Düşük Batarya Politikası: Seçenekler (simülasyon, sahip kararı bekliyor)
 
 Status: Proposed (karar Oğuzhan'ın; uygulanmadı). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` bu kayıtla değişmez.

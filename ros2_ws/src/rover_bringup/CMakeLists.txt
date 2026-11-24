@@ -50,6 +50,8 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_gateway_stop.py TIMEOUT 2400)
   # Core colorized 3D output in the canonical bringup (MVP R15, EXP_COLOR_001).
   add_launch_test(test/test_sim_colorized_points.py TIMEOUT 900)
+  # R11: detections:=true starts the detector only with onnxruntime + model file, never blocks the sim.
+  add_launch_test(test/test_sim_detections.py TIMEOUT 300)
 endif()
 
 ament_package()

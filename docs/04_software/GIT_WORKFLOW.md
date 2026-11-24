@@ -65,6 +65,8 @@ For rover releases, a static graph test alone is insufficient. The canonical sim
 
 Direct feature pushes to `main` are prohibited. A failed release candidate remains on `develop`, is fixed through a new feature branch and is never force-promoted.
 
+Model-file pre-releases (`ai-models-*`, ADR 2026-11-24 "R11/R15 Algılama") are not promotions. A GitHub pre-release whose tag points at a `develop` commit containing the matching model cards may carry only the ONNX files the cards name (sha256-checked by `ai/tools/fetch_models.sh`); it is titled as model files, not as a software release, never moves `main` and is never presented as a rover release. The model owner (AI/Perception) uploads it.
+
 ## GitHub Protection Target
 
 Repository administrators should protect `main` with:

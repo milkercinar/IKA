@@ -13,8 +13,14 @@ collision_monitor is the only /cmd_vel publisher and operator teleop goes to
 R15: colorized_points:=true adds the AI front-camera RGB-LiDAR colorizer
 (rover_perception colorized_points.launch.py, /perception/lidar/colorized_points
 in map); off by default because it costs CPU (~150 ms per scan, EXP_FUSION_001).
+R11: detections:=true adds the AI front-camera detector (rover_perception
+detections.launch.py, /perception/detections); off by default. It starts only when
+onnxruntime is importable and the model card's ONNX file exists under
+$IKA_DATA_ROOT (ai/tools/fetch_models.sh); otherwise the simulation still starts
+and the launch log says why the detector did not (ADR 2026-11-24 "R11/R15 Algılama").
 """
 
+import importlib.util
 import os
 
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
@@ -24,6 +30,7 @@ from launch.actions import (
     DeclareLaunchArgument,
     GroupAction,
     IncludeLaunchDescription,
+    LogInfo,
     OpaqueFunction,
 )
 from launch.conditions import IfCondition
@@ -35,6 +42,43 @@ import yaml
 WORLD_NAME = "ika_survey_field"
 # Drop clearance above the resting height so the tracks settle onto the ground.
 SPAWN_DROP_M = 0.02
+
+
+def perception_pythonpath():
+    """rover_perception scripts import their package; under `colcon build --symlink-install` the
+    script symlink resolves into src/ and the import fails (EXP_COLOR_001 r15c1, handoff to
+    İlker 2026-11-23), so the install directory goes on PYTHONPATH for these includes only."""
+    return AppendEnvironmentVariable(
+        "PYTHONPATH",
+        os.path.join(get_package_prefix("rover_perception"), "lib", "rover_perception"),
+        prepend=True,
+    )
+
+
+def detections(context):
+    """R11: the detector only with onnxruntime and a model file; never blocks the simulation."""
+    if LaunchConfiguration("detections").perform(context).lower() not in ("true", "1"):
+        return []
+    launch_file = os.path.join(get_package_share_directory("rover_perception"), "launch", "detections.launch.py")
+    model = LaunchConfiguration("detections_model").perform(context)
+    skip = "detections:=true but the detector is NOT started: {}. The simulation runs without /perception/detections."
+    if importlib.util.find_spec("onnxruntime") is None:
+        return [LogInfo(msg=skip.format("onnxruntime is not installed in this image (docker/Dockerfile.sim)"))]
+    spec = importlib.util.spec_from_file_location("rover_perception_detections_launch", launch_file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)  # model -> (card, ONNX path under the data root): rover_perception's table
+    if model not in module.MODELS:
+        return [LogInfo(msg=skip.format(f"detections_model:={model} unknown; choose one of {sorted(module.MODELS)}"))]
+    data_root = os.environ.get("IKA_DATA_ROOT", os.path.expanduser("~/ika_data"))
+    onnx = os.path.join(data_root, *module.MODELS[model][1])
+    if not os.path.isfile(onnx):
+        return [LogInfo(msg=skip.format(f"model file {onnx} missing; run `bash ai/tools/fetch_models.sh` "
+                                        "(ai/models/README.md)"))]
+    return [GroupAction([
+        perception_pythonpath(),
+        IncludeLaunchDescription(PythonLaunchDescriptionSource(launch_file),
+                                 launch_arguments={"model": model, "use_sim_time": "true"}.items()),
+    ])]
 
 
 def spawn_rover(context):
@@ -99,6 +143,17 @@ def generate_launch_description():
                 "colorized_points",
                 default_value="false",
                 description="R15: start the front-camera RGB-LiDAR colorizer (rover_perception).",
+            ),
+            DeclareLaunchArgument(
+                "detections",
+                default_value="false",
+                description="R11: start the front-camera detector (rover_perception; needs onnxruntime and the "
+                            "ONNX file from ai/tools/fetch_models.sh, else skipped with a message).",
+            ),
+            DeclareLaunchArgument(
+                "detections_model",
+                default_value="finetuned",
+                description="R11: detector model card, finetuned | zeroshot (rover_perception detections.launch.py).",
             ),
             DeclareLaunchArgument(
                 "lidar_fault_gate",
@@ -213,11 +268,7 @@ def generate_launch_description():
             # until the package fixes the import itself (handoff to İlker, 2026-11-23).
             GroupAction(
                 [
-                    AppendEnvironmentVariable(
-                        "PYTHONPATH",
-                        os.path.join(get_package_prefix("rover_perception"), "lib", "rover_perception"),
-                        prepend=True,
-                    ),
+                    perception_pythonpath(),
                     IncludeLaunchDescription(
                         PythonLaunchDescriptionSource(
                             os.path.join(get_package_share_directory("rover_perception"), "launch",
@@ -228,6 +279,7 @@ def generate_launch_description():
                 ],
                 condition=IfCondition(LaunchConfiguration("colorized_points")),
             ),
+            OpaqueFunction(function=detections),
             Node(
                 package="rviz2",
                 executable="rviz2",
