@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R12: sağlayıcı eşitliği (EXP_GCS_003), Gateway erken durdurma düzeltmesi, Fake Rover kusuru
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-GCS-PARITY-052`
+- Yapılanlar: `scripts/gcs_backend_drive.py` (sağlayıcıdan bağımsız HTTP sürücüsü, ölçütler koşudan önce sabit); aynı backend Fake Rover'a ve Gazebo Gateway'e bağlandı. Bulgu 1: Fake Rover rota bitince kapsamaya bakmadan `ALL_REACHABLE_CELLS_VISITED` diyor (Zeynep'e handoff, kod değiştirilmedi). Bulgu 2: tarama düğümünün ilk durumundan önce durdurulan taramada Gateway tarama durumu göndermiyordu; düzeltme: geçici `cancelled`/`failed` durumu (`commands.provisional_survey_status_data`, `polygon_area_m2`), 2 yeni birim testi.
+- Doğrulama: `rover_gateway` 42 test 3 tekrar; Gazebo z4–z6 3/3; regresyon EXP_GATEWAY_003 ve EXP_GATEWAY_001 PASSED; Fake f1–f3 Bulgu 1 nedeniyle ölçüt 3'te.
+- Sonraki adım: R11 algılama kararlarının uygulanması (`R11-PERCEPTION-BRINGUP-053`).
+
 ## 2026-11-24 - R12: Ground Station backend'den git ve eve dön (EXP_GCS_002 3/3)
 
 - İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")

@@ -194,7 +194,8 @@ class FakeNav2:
 class FakeSurvey:
     """SurveyArea server: publishes /mission/survey_status and a route like rover_survey.
 
-    First boundary vertex x == 99 runs until cancelled; x == 98 is rejected; else completes."""
+    First boundary vertex x == 99 runs until cancelled; x == 97 also runs until cancelled but
+    never publishes a status (a stop before the first status); x == 98 is rejected; else completes."""
 
     def __init__(self, node):
         self.node = node
@@ -224,6 +225,11 @@ class FakeSurvey:
 
     def execute(self, handle):
         goal = handle.request
+        if goal.boundary.points[0].x == 97.0:
+            while not handle.is_cancel_requested and not self.closed:
+                time.sleep(0.05)
+            handle.canceled() if handle.is_cancel_requested else handle.abort()
+            return SurveyArea.Result()
         path = PathMsg()
         path.header.frame_id = "map"
         for p in goal.boundary.points:
@@ -448,6 +454,35 @@ def test_stop_cancels_a_running_survey(bridge, contract):
     assert wait_for(lambda: surveys(gateway, contract, "sv-hold")[-1]["phase"] == "cancelled")
     final = surveys(gateway, contract, "sv-hold")[-1]
     assert final["state"] == "cancelled" and final["progress_percent"] < 100.0
+
+
+def test_a_survey_stopped_before_its_first_status_still_ends_cancelled(bridge, contract):
+    """R12 (EXP_GCS_003): without any survey node status the Gateway sent no survey status,
+    so a Ground Station kept showing the previous survey as current."""
+    gateway, fake = bridge
+    data = survey_data("sv-early", first_x=97.0)
+    send(gateway, contract, "command_survey_area", data)
+    assert wait_for(lambda: any(m["state"] == "running" for m in missions(gateway, contract, "sv-early")))
+    assert surveys(gateway, contract, "sv-early") == []
+    send(gateway, contract, "command_stop", {"mission_id": "sv-early", "reason": "operator_request"})
+    assert wait_for(lambda: missions(gateway, contract, "sv-early")[-1]["state"] == "cancelled")
+    assert wait_for(lambda: surveys(gateway, contract, "sv-early"))
+    final = surveys(gateway, contract, "sv-early")[-1]
+    assert (final["state"], final["phase"], final["progress_percent"]) == ("cancelled", "cancelled", 0.0)
+    areas = final["areas_m2"]
+    assert areas["valid_scanned"] == 0.0 and areas["unknown"] == areas["requested"] > 0.0
+    assert areas["requested"] == round(commands.polygon_area_m2(data["boundary"]), 2)
+    assert "safe" not in final["detail"] and "clear" not in final["detail"]
+    assert wait_for(lambda: fake.survey.cancels >= 1)
+
+
+def test_polygon_area_and_provisional_status_are_schema_valid(contract):
+    square = [{"x_m": 0.0, "y_m": 0.0}, {"x_m": 4.0, "y_m": 0.0}, {"x_m": 4.0, "y_m": 3.0}, {"x_m": 0.0, "y_m": 3.0}]
+    assert commands.polygon_area_m2(square) == 12.0
+    assert commands.polygon_area_m2(list(reversed(square))) == 12.0
+    for state in ("cancelled", "failed"):
+        data = commands.provisional_survey_status_data("sv-x", 12.0, state, "survey-policy-v0.1")
+        assert contract.errors(contract["mission_survey_status"], envelope(ROVER_ID, data)) == []
 
 
 def test_rejected_survey_polygon_fails(bridge, contract):
