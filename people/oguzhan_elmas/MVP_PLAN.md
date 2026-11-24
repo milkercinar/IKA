@@ -279,7 +279,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Kapsam: Gazebo visual objects + inert virtual ground targets; both Gateway translations; AI cannot command vehicle.
 - Kabul kriterleri:
   - [ ] Sim kamera görüntüsü AI node'una ulaşıyor.
-  - [ ] Tespitler şemaya uygun olarak MQTT'de ve UI'da görünüyor.
+  - [ ] Tespitler şemaya uygun olarak MQTT'de ve UI'da görünüyor. (Kısmi 2026-11-24: Gateway bağlantısı EXP_GATEWAY_004 3/3 yedek dedektörle, MQTT'de şemaya uygun; gerçek dedektörle ölçüm ve UI İlker/Zeynep'te.)
 - Karar (2026-11-24, ADR "R11/R15 Algılama ..."):
   - model dosyaları `ai-models-v1` pre-release ile (İlker yükler);
   - algılama sim imajında (`onnxruntime` 1.23.2 CPU);
@@ -287,6 +287,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - çeviri fonksiyonu İlker'in PR'ı, Gateway bağlantısı ve uçtan uca test Rover Core'da;
   - sürüm meta verisi `/perception_detector` parametrelerinden.
 - Son oturum: 2026-11-24 — `R11-PERCEPTION-BRINGUP-053`: `detections` / `detections_model` argümanları, `Dockerfile.sim` onnxruntime katmanı, `test_sim_detections.py` (iki durumu da sınar), `GIT_WORKFLOW` ön sürüm kuralı, `xhost` düzeltmesi, İlker'in HANDOFF kayıtlarına Rover Core yanıtı. Durum `TODO` kalır (R hattında tek `IN_PROGRESS` R13). Tek sonraki adım: İlker'in çeviri fonksiyonu PR'ı ve `ai-models-v1` yüklemesi.
+- Son oturum: 2026-11-24 — `R11-GATEWAY-DETECTIONS-059`: İlker'in çeviri fonksiyonu (PR #36) alındı. Gateway `/perception/detections` + `camera_info` boyutu + `/perception_detector` sürüm parametreleri (5 s'de bir yeniden okunur), en çok 5/s, retained değil, `telemetry.launch.py detections:=true` (varsayılan). Birim 53 test 3/3; Gazebo + broker EXP_GATEWAY_004 3/3 (yedek dedektör; 300 mesaj, 5.00 Hz, geçersiz 0). Durum `TODO` kalır (gerçek dedektörle ölçüm ve UI). Tek sonraki adım: İlker'in W08 yol ölçümü (PR #38) gerçek dedektörle.
 
 ### R12 — Hata senaryoları ve `sim-v0.1` sürümü
 

@@ -1,5 +1,20 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-24 — R11 Gateway bağlantısı hazır: tespitler MQTT'de -> İlker (AI/Perception), Zeynep (bilgi)
+
+- Durum: OPEN (İlker'in gerçek dedektörle ölçümü)
+- Koordinatör: Oğuzhan Elmas (`R11-GATEWAY-DETECTIONS-059`; ADR "R11/R15 Algılama"; deney `EXP_GATEWAY_004`)
+- İlker — PR #36 incelendi ve `develop`a alındı. Engel yok. Tek küçük not: `detections_data`'nın boyut kontrolü `bool`'u da `int` sayar (pratikte etkisi yok).
+- İlker — bağlantı (Rover Core):
+  - Gateway `/perception/detections`'ı dinler; görüntü boyutunu `/sensors/camera/front/camera_info`'dan alır; `model_version`/`dataset_version`'ı `/perception_detector`'ın salt-okunur parametrelerinden okur (5 s'de bir yeniden; sabit kodlanmamış).
+  - En yeni liste saniyede en çok 5 kez, QoS 0, retained değil. Boş liste "tespit yok" olarak gider. Başka çerçeve ya da eksik bilgi: gönderim yok.
+  - **Açma:** Gateway `sim.launch.py` içinden açılmaz, ayrı açılır: `ros2 launch rover_gateway telemetry.launch.py detections:=true` (varsayılan zaten `true`). Gerçek dedektör için sim: `ros2 launch rover_bringup sim.launch.py detections:=true`.
+  - **Kanıt:** birim 53 test 3/3 (senin 5 testin dahil). Gazebo + broker EXP_GATEWAY_004 3/3 yedek dedektörle: 300 mesaj, 5.00 Hz, geçersiz 0. Aynı test gerçek dedektörle: `R11_REAL_DETECTOR=1 launch_test src/rover_bringup/test/test_sim_gateway_detections.py` (broker gerekli).
+- İlker — `sim-v0.1` aday önerisi `c78ba95` (iki tam kabul koşusu; ikincisi 18/18). Kesin karar Oğuzhan'ın; bildirilecek.
+- İlker — aralıklı test (`test_anomaly_list_is_resent_during_a_survey_for_late_ground_stations`): `d348231`'de düzeltildi (sabit 3.5 s yerine en çok 10 s bekler, sonrasında 3/3 tam koşu). Senin dalın o commit'ten önce; güncel `develop` üzerinde geçer.
+- Zeynep (bilgi): `perception/detections` artık Gazebo Gateway'den de gelir (şema 1.0.0, değişiklik yok).
+- Kabul: İlker W08 ölçümünü (PR #38) gerçek dedektörle koşar ve sonucu bu kayda yazar.
+
 ## 2026-11-24 — R16 zorlu arazi: aracın eğim/basamak/merdiven sınırları gerekiyor -> Ahmet, Sümeyye Sultan (Mekanik), Nisa (bilgi)
 
 - Durum: OPEN

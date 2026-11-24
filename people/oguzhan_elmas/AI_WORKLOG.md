@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R11-GATEWAY-DETECTIONS-059 — Gateway tespit bağlantısı (İlker'in çeviri fonksiyonu) ve ikinci tam kabul
+
+- Kayıt durumu: PARTIAL (bağlantı ve yedek dedektörle uçtan uca test tamam; gerçek dedektörle ölçüm İlker'de, arayüz Zeynep'te; R11 `TODO`)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. İlker'in mesajını iletti (PR #36 inceleme, R11 bağlantı tarihi, `sim-v0.1` adayı, aralıklı test). Önerilen yanıt ve plana "tamam sen devam et".
+- İstek ve kapsam: R11 iş bölümüne göre Rover Core tarafı: abonelik, `camera_info`, dedektör parametreleri, hız sınırı, açma/kapama, Gazebo uçtan uca test. Ayrıca `sim-v0.1` aday kanıtı.
+- Başlangıç durumu: `origin/develop` `e348d06` (Zeynep'in #41'i dahil). PR #36 `e1689e8` tabanlı; İlker'in gördüğü aralıklı test `d348231`'de zaten düzeltilmiş.
+- Ayrıntılı yapılanlar:
+  - PR #36 incelemesi: kurallar açık, sözleşmeye uygun; tek not `bool`'un `int` sayılması.
+  - Gateway bağlantısı ve testleri (yukarıdaki WORKLOG).
+  - Uçtan uca test yedek dedektörle; `R11_REAL_DETECTOR=1` ile gerçek dedektör (İlker'in makinesi).
+  - İkinci tam kabul koşusu `c78ba95` (18/18) kaydı.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_gateway/{rover_gateway/telemetry_node.py,launch/telemetry.launch.py,package.xml,README.md,test/test_gateway_detections.py}`; PR #36'dan `rover_gateway/detections.py`, `test/test_detections.py` ve İlker'in kayıtları; `ros2_ws/src/rover_bringup/{test/test_sim_gateway_detections.py,CMakeLists.txt}`; `scripts/run_sim_acceptance.sh`; `workspaces/rover_core/experiments/{EXP_GATEWAY_004.md,EXP_RELEASE_002.md}`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/MVP_PLAN.md`; bu dosya.
+- Kararlar ve contract etkisi: MQTT 1.1.0 / payload 1.0.0 ve ROS 1.4.0 değişmedi. Hız sınırı 5/s (sözleşmede oran yok; Rover Core seçimi, Gateway README'de).
+- Doğrulama:
+  - Birim 53 test 3/3.
+  - EXP_GATEWAY_004 3/3: 300 mesaj, 5.00 Hz, geçersiz 0, retained 0, görüntü 1280 × 720, etiketler parametrelerden, yanlış çerçeve 0.
+  - İkinci tam kabul 18/18.
+- Çalıştırılmayanlar: gerçek dedektörle Gazebo (onnxruntime/model bu makinede yok); Ground Station arayüzü.
+- Git teslimi: `feature/r11-gateway-detections` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: İlker: W08 ölçümü gerçek dedektörle; Zeynep: bilgi.
+- Açık riskler ve TBD: gerçek dedektörün CPU yükü ve tespit hızı ölçülmedi; 5/s sınırı yer istasyonu 2/3 doğrulama kuralının gecikmesini etkileyebilir (Zeynep ile bakılmalı).
+- Sonraki adım: R16 simülasyon testleri; Oğuzhan'ın `sim-v0.1` aday kararı.
+
 ## 2026-11-24 — R16-DOCS-058 — Zorlu arazi (eğim, merdiven, negatif engeller) dokümanlara ve plana işlendi
 
 - Kayıt durumu: DONE (doküman dilimi; uygulama R16 dilimlerinde)

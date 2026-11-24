@@ -55,6 +55,16 @@ Gazebo
 
 - `test_sim_mapping` aynı kodla yinelendi: 3/3 PASSED, temiz kapanış, konum hatası 0.014 / 0.007 / 0.010 m. Elimdeki bütün kabul ve deneme günlüklerinde bu bellek hatası yalnız bu bir kez geçiyor. `parameter_bridge` hazır `ros_gz` paketidir (proje kodu değil). GLIM ayarıyla bağı görünmüyor: köprü yalnız Gazebo ile ROS arasında konu taşır, GLIM verisi almaz. Tekrar ederse kaynağı ayrıca izlenmeli.
 - Normal koşularda (survey, hazard, faults, gateway_survey) "detector silent" 0.
+
+İkinci tam koşu (aynı kod, `IKA_CANDIDATE_COMMIT=c78ba95` = `origin/develop`, 2026-11-24 16:03–18:38, konteyner `/tmp/naiveacc2/20261124T130346Z/summary.md`): **18/18 PASSED**, kapanış çökmesi yok.
+
+- Harita yönü duruşta +0.0000…+0.0001 rad.
+- LiDAR dönüşünden 30 s sonra poz hatası 0.009 m, sonda 0.030 m.
+- Düşük batarya geri dönüşü başlangıca 0.23 m.
+- Gateway anomali hatası 0.14 m.
+- box-large yine `partial` madde 7 (2 331 s); pillar ve box-small `completed`. Bu, iki koşudur aynı. Düz alanda testin kabul ettiği madde 7 sonucudur, ama EXP_RELEASE_001'deki `completed`'dan farklıdır. Neden: bölge sınırına yakın 0.04 m²'lik zemin; GLIM yön düzeltmesiyle bölge konumu birkaç santim değişti (ölçülmedi, gözlem).
+
+`sim-v0.1` aday önerisi: `c78ba95` (iki tam koşu: 17/18 + yinelemede 3/3, 18/18; suit dışı iki test geçti). Karar Oğuzhan'ındır.
 - Suit dışı iki test aynı GLIM `NAIVE` koduyla ayrıca koşuldu (`origin/develop` `af404cf`, broker ile):
   - `test_sim_ground_station_backend` (EXP_GCS_001/002, `GS_BACKEND_SITE`): 4/4 OK. Belirti hatası 0.13 m, durdurma 0.1 s'de `cancelled`, 1.5 s'de durdu; git/eve dön varış 0.26 / 0.24 m; reddedilen 0.
   - `test_sim_gateway_reconnect` (EXP_GATEWAY_002, 20 s broker kesintisi): OK. Akışlar dönüşten 2.2 s sonra geri geldi, geçersiz 0, belirti hatası 0.13 m.

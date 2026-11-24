@@ -28,6 +28,14 @@ Status: **telemetry slice** (2026-11-08, ADR "Gateway Telemetri Dilimi") and **c
 
 Same consumer rules as the Fake Rover: retained commands are never executed, schema and `rover_id` are checked, a `message_id` runs once. Without Nav2 (bag replay) navigate/return_home fail `NAV2_UNAVAILABLE`. The Gateway never publishes a velocity command. Tests: `test/test_commands.py` (fake NavigateToPose server, no broker).
 
+## Detections slice (R11, ADR 2026-11-24 "R11/R15 Algılama")
+
+| ROS 2 in | MQTT out | Rate |
+| --- | --- | --- |
+| `/perception/detections` (`camera_front_optical_frame`) + `/sensors/camera/front/camera_info` size + `/perception_detector` read-only `model_version`/`dataset_version` | `rover/{id}/perception/detections` (QoS 0, not retained) | newest list, at most 5/s |
+
+The translation is İlker's `rover_gateway/detections.py` (pure function, `test/test_detections.py`). The Gateway adds the image size from `camera_info` and the version labels read from the detector's parameters (re-read every 5 s, so a restarted detector with another model card is followed; never hard-coded). Nothing is sent without both, or for another frame. An empty list is sent as "no detection". Launch argument `detections:=false` (default `true`) turns it off. Tests: `test/test_gateway_detections.py` (stand-in detector, no broker); Gazebo + broker: `rover_bringup/test/test_sim_gateway_detections.py` (EXP_GATEWAY_004; `R11_REAL_DETECTOR=1` with `sim.launch.py detections:=true` uses the real detector). For the real detector start the simulation with `ros2 launch rover_bringup sim.launch.py detections:=true` and the Gateway with `ros2 launch rover_gateway telemetry.launch.py detections:=true`.
+
 Frozen v1 implementation baseline is Python 3.10 with `rclpy`, `paho-mqtt` and executable JSON Schema validation. The Gateway carries bounded mission/state/detection messages only; raw LiDAR and video do not cross MQTT. The anomaly bridge and hazard keep-out come with R14.
 
 Pose policy: continuously publish validated `local_map` pose while localization is active. WGS84 output remains disabled until GNSS/RTK model, quality and georeference policy are accepted; enabling it later must preserve explicit `coordinate_system` separation.
