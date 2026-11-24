@@ -4,6 +4,45 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 — R16-NEGATIVE-OBSTACLES-060 — Zorlu arazi: fizik denemesi, dünya, negatif engeller, konum zinciri düzeltmeleri
+
+- Kayıt durumu: PARTIAL (negatif engel dilimi kabul edildi ve teslim edildi; eğim parkuru, dağ ve devrilme bekçisi `feature/r16-slopes-wip`'te geçmiyor; R16 `TODO`)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - Yön: "Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek."
+  - Yetki: "Benden onay istemene gerek yok" ve "yarın sabaha kadar geliştir ve testler yap."
+- İstek ve kapsam: R16 dilimlerini bol testle uygulamak: fizik, dünya, negatif engeller, araç kapıları, eğim, merdiven, dağ.
+- Başlangıç durumu: `origin/develop` `05ae715`/`c920a0e`. Doğrulanan: fizik zemini düz; ileri kapı yok; uçurum ötesi bilinmiyor; GLIM kırpması yalnız ince bir zemin dilimi.
+- Ayrıntılı yapılanlar:
+  - EXP_TERRAIN_001: rampa, basamak, merdiven, yan eğim, tepeler (A/B/C).
+  - Zorlu arazi dünyası üreticisi ve manifest.
+  - Harita negatif engel kuralları; ileri harita kapısı.
+  - Konum zinciri düzeltmeleri. EXP_TERRAIN_002'nin 15 denemesinde kök nedenler tek tek ölçüldü: konum/katman/poz/voksel dökümleri, eğim ve yükseklik sondaları.
+  - İki ADR, belgeler, mekanik handoff'a bulgu.
+- Değiştirilen/oluşturulan dosyalar: (teslim edilen kod `fa07973`)
+  - `ros2_ws/src/rover_simulation/{config/rough_terrain.yaml,scripts/generate_rough_terrain.py,test/test_rough_terrain.py,CMakeLists.txt}`;
+  - `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,scripts/lio_map_bridge.py,launch/lio_mapping.launch.py,config/map_projection.yaml,test/test_terrain_hazards.py,CMakeLists.txt,package.xml,README.md}`;
+  - `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py}`; `config/simulation/vehicle_model.yaml`;
+  - `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_terrain_negative.py,CMakeLists.txt}`; `scripts/run_sim_acceptance.sh`;
+  - `DECISIONS.md`; `docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md`; `docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`;
+  - `workspaces/rover_core/experiments/{EXP_TERRAIN_001.md,EXP_TERRAIN_002.md}`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/MVP_PLAN.md`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; `/mapping/traversability` 100 negatif engelleri de kapsar. ADR "R16 Zorlu Arazide Konum ve Harita Düzeltmeleri" (Oğuzhan incelemesi açık). `sim-v0.1` adayı `c78ba95` bu değişikliklerden önceki kod.
+- Doğrulama:
+  - EXP_TERRAIN_002 3/3 (a/b dolaşarak `SUCCEEDED` 0.25–0.48 m, d `ABORTED`, c vazgeçti; giriş 0, düşüş 0; konum ≤ 0.30 m).
+  - `run_sim_acceptance.sh all` 19/19 (haritalama konum hatası 0.009 m; LiDAR dönüşü 0.0006 m).
+  - Birim: `rover_navigation` 10, dünya üreticisi 5, `rover_vehicle` 31.
+  - Yerel CI teslim öncesi.
+- Çalıştırılmayanlar: merdiven boşluğu senaryosu; uçurum altına dolaşma; fiziksel hiçbir şey.
+- Git teslimi: `feature/r16-negative-obstacles` → yerel CI → `origin/develop`. Eğim/dağ/bekçi işi `feature/r16-slopes-wip`'te (teslim edilmedi).
+- Handoff ve bağımlılıklar: Ahmet/Sümeyye: palet profili, temas boyu, kütle merkezi (merdiven için); değerler gelince simülasyon güncellenir.
+- Açık riskler ve TBD:
+  - Eğimli arazide z EKF'den gelir; uzun yokuşta kayma ölçülmedi.
+  - Uçurum altındaki hedefe dolaşarak ulaşılamıyor.
+  - box-large taramasında erişilemez alan 2.2 → 3.7 m².
+  - Gölge kuralı yükseltilmiş yüzeyleri de kapatıyor (WIP dalında düzeltme var, geçirilmedi).
+- Sonraki adım: EXP_TERRAIN_003 eğim parkuru, ardından dağ ve devrilme bekçisi.
+
 ## 2026-11-24 — R11-GATEWAY-DETECTIONS-059 — Gateway tespit bağlantısı (İlker'in çeviri fonksiyonu) ve ikinci tam kabul
 
 - Kayıt durumu: PARTIAL (bağlantı ve yedek dedektörle uçtan uca test tamam; gerçek dedektörle ölçüm İlker'de, arayüz Zeynep'te; R11 `TODO`)

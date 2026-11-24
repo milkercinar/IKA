@@ -1,5 +1,28 @@
 # Worklog - Rover Core
 
+## 2026-11-25 - R16: negatif engeller (çukur, hendek, uçurum), fizik denemesi, zorlu arazi dünyası
+
+- İnsan sorumlu: Oğuzhan Elmas ("Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek ... Benden onay istemene gerek yok."; "tamam hadi yap o zaman ... yarın sabaha kadar geliştir ve testler yap.")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-NEGATIVE-OBSTACLES-060`
+- Yapılanlar:
+  - EXP_TERRAIN_001 (kaydedilmemiş deneme dünyası ve testi):
+    - L1 palet rampa 10–30° geçti, 35° kaldı; basamak ≤ 8 cm; merdiven yok;
+    - 3B yüzey ve yükseklik haritası tepeleri çalışıyor;
+    - normalsiz OBJ Gazebo'yu çökertiyor;
+    - önü kalkık deneme paleti 20 cm basamak ve 17/30 merdiveni çıkıyor ama kenarda 57–71° öne devriliyor.
+  - `rover_simulation`: `rough_terrain.yaml` + `generate_rough_terrain.py` (derlemede), dünya + gerçek geometri manifesti, ağaç/kaya serpiştirmesi, birim testleri.
+  - `rover_navigation`: `terrain_hazards.py` (adım, gölge, bastığı zemin, halka boşluğu, oylanan zemin), `map_projection` entegrasyonu ve tanı dökümü; `lio_map_bridge` `level_correction`; GLIM kırpması.
+  - `rover_vehicle`: ileri harita kapısı.
+  - `rover_bringup`: `sim.launch.py` `z`; `test_sim_terrain_negative.py`; kabul betiği `terrain` paketi.
+  - ADR'ler, belgeler, mekanik handoff'a bulgu.
+- Doğrulama:
+  - EXP_TERRAIN_002 r15–r17 3/3;
+  - `run_sim_acceptance.sh all` 19/19;
+  - birim (bu kodla): `rover_navigation` 10, dünya üreticisi 5, `rover_vehicle` 31.
+- Açık: eğim parkuru (EXP_TERRAIN_003), dağ (EXP_TERRAIN_004), devrilme bekçisi `feature/r16-slopes-wip`'te geçmiyor; uçurum altına dolaşarak ulaşma; box-large kapsam kaybı izlenecek.
+- Sonraki adım: EXP_TERRAIN_003.
+
 ## 2026-11-24 - R11: Gateway tespit bağlantısı; ikinci tam kabul koşusu
 
 - İnsan sorumlu: Oğuzhan Elmas (İlker'in isteğini iletti; "tamam sen devam et")
