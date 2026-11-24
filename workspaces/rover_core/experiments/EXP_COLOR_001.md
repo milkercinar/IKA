@@ -55,5 +55,7 @@ Revizyon (Rover Core tarafı, `sim.launch.py`): renklendirici dahil etmesi kapsa
 - Kapanış denetimi temiz. RTF 0.31 (renklendirici açıkken; kapalı headless ~0.35, ölçülmüş karşılaştırma değil).
 - Açık: renklendirici yalnız ön kameranın görüş alanını renkler (tasarım gereği; görüş dışı noktalar yayınlanmaz). Tespit düğümü (`detections.launch.py`) bu argümana dahil değil: ONNX çalışma ortamı ve model dağıtımı Oğuzhan'ın kararı (`workspaces/ai_perception/HANDOFF.md`).
 
+- Tekrar (2026-11-24, `PYTHONPATH` eklemesi kaldırıldıktan sonra, İlker'in içe aktarma düzeltmesiyle): renklendirici `--symlink-install` ile 3/3 açıldı. Bir koşuda kutu ölçütü 0.867 (sınır 0.90). Neden GLIM açılışındaki harita yön hatası (−0.032 rad × ~6 m), renklendirici değil. EXP_SLAM_004 `NAIVE` açılışla 6/6 1.000. Test o tarihten beri duruştaki harita yön hatasını ayrıca denetliyor (≤ 0.005 rad, C0).
+
 
 - Simülasyon TF'i ve kamera iç parametreleri; kalibrasyon iddiası değildir.

@@ -1,5 +1,23 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R12/R15: `PYTHONPATH` temizliği, GLIM açılış yönü (`NAIVE`), ikinci tam kabul koşusu
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"); İlker'in isteği (`_shared/HANDOFF.md` 2026-11-23 R15 kaydı: "`perception_pythonpath()` satırlarını kaldırabilirsin")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-GLIM-HEADING-055`
+- Yapılanlar:
+  - `sim.launch.py`: `perception_pythonpath()` ve iki kullanımı kaldırıldı (İlker'in `sys.path` düzeltmesi `334ec90`). İlker'in handoff'u CLOSED.
+  - Tekrarda bir kutu ölçütü düşüşü (0.867). Teşhis (kaydedilmemiş ölçüm varyantı): araç gerçek açısı 0.0000; `map → base_link` yönü 7 açılışta −0.032…+0.027 rad; bulutu döndürünce kutu 1.000. Kaynak GLIM `initialization_mode: LOOSE`.
+  - `config/glim/config_odometry_cpu.json` `NAIVE` (EXP_SLAM_004 6/6 ≤ 0.0001 rad; ölçüt ≤ 0.005 koşudan önce). ADR "R6/R12 GLIM Açılışı `NAIVE`". README'de açılış koşulu.
+  - `test_sim_colorized_points`: duruşta harita yön hatası ≤ 0.005 rad (C0).
+  - EXP_SLAM_004, EXP_RELEASE_002; EXP_SURVEY_006 ve EXP_COLOR_001'e not; kontrol listesi ve MVP planı.
+- Doğrulama:
+  - `test_sim_colorized_points` 3 koşu (`PYTHONPATH`'siz; renklendirici 3/3 açıldı, 1 kutu düşüşü yukarıdaki neden), `test_sim_detections` PASSED.
+  - Teşhis 7 `LOOSE` + 6 `NAIVE` koşu.
+  - `run_sim_acceptance.sh all` (`1eee0b7`) 17/18: `test_sim_mapping` ölçütleri geçti, kapanışta `parameter_bridge` SIGABRT ("free(): corrupted unsorted chunks", günlüklerde ilk kez). Yinelemede 3/3 temiz.
+- Açık: köprü çökmesi tekrar ederse izlenmeli; fiziksel açılış prosedürü (araç 3 s durur) H hattında; Oğuzhan'ın ADR incelemesi.
+- Sonraki adım: `sim-v0.1` aday kararı (Oğuzhan).
+
 ## 2026-11-24 - R12: düşük batarya politikası (uyarıda yeni tarama reddi, kritikte kendi izinden dönüş)
 
 - İnsan sorumlu: Oğuzhan Elmas ("C, ama A daki uyarı da olsun"; "tamamdır hadi devam et, ama arka planda çalışan bir şey vardı onu unutma, kontrol et.")

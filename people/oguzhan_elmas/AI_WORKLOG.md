@@ -4,6 +4,33 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R12-GLIM-HEADING-055 — `PYTHONPATH` temizliği, GLIM açılış yönü (`NAIVE`), ikinci tam kabul koşusu
+
+- Kayıt durumu: PARTIAL (simülasyonda düzeltildi ve doğrulandı; ADR Oğuzhan'ın incelemesini bekliyor; fiziksel açılış doğrulanmadı)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; yetki "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış". İş, İlker'in isteğiyle başladı (`perception_pythonpath()` kaldırılması).
+- İstek ve kapsam: İlker'in `334ec90` içe aktarma düzeltmesinden sonra Rover Core'daki geçici `PYTHONPATH`'i kaldırmak ve doğrulamak. Doğrulamada çıkan kutu ölçütü düşüşünün nedenini bulup gidermek. `sim-v0.1` için tam kabul koşusunu yinelemek.
+- Başlangıç durumu: `origin/develop` `dd38386` (R12 düşük batarya + İlker'in AI-BRINGUP-001'i). Doğrulanan: EXP_SURVEY_006 ek analizinde harita dönüklüğünün kaynağı açık bırakılmıştı; GLIM `initialization_mode: LOOSE`, pencere 3 s.
+- Ayrıntılı yapılanlar:
+  - `sim.launch.py`: `perception_pythonpath()`, `AppendEnvironmentVariable`/`GroupAction`/`get_package_prefix` içe aktarmaları ve iki grup kaldırıldı.
+  - Teşhis (kaydedilmemiş ölçüm varyantı): TF `map → base_link` yönü ile gerçek açı farkı; kutu ölçütünün döndürülmüş bulutla yeniden hesabı. Gerçek açı 0.0000 rad, hata sabit ve açılışa bağlı. "Araç oturuyor" varsayımı ölçümle reddedildi.
+  - GLIM `NAIVE` önce yalnız konteynerde denendi (ölçüt ≤ 0.005 rad koşudan önce), sonra depoya alındı. ADR, README, test koruması (C0).
+  - EXP_SLAM_004, EXP_RELEASE_002 kayıtları; EXP_SURVEY_006, EXP_COLOR_001 notları; `_shared/HANDOFF.md` İlker'e yanıt ve kapanış; kontrol listesi; MVP planı.
+- Değiştirilen/oluşturulan dosyalar: `DECISIONS.md`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_colorized_points.py}`; `ros2_ws/src/rover_navigation/{config/glim/config_odometry_cpu.json,README.md}`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`; `workspaces/rover_core/experiments/{EXP_SLAM_004.md,EXP_RELEASE_002.md,EXP_SURVEY_006.md,EXP_COLOR_001.md}`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/MVP_PLAN.md`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi; `map` tanımı aynı (başlangıç `base_link`). Yeni işletim koşulu: GLIM açılırken araç 3 s durur. ADR, Oğuzhan'ın verdiği özerk çalışma yetkisiyle Accepted (simülasyon); incelemesi açık.
+- Doğrulama:
+  - `LOOSE` 7 koşu: −0.0108, +0.0272, −0.0084, −0.0074, −0.0318, −0.0314, −0.0081 rad; iki koşuda kutu 0.724/0.725.
+  - `NAIVE` 6 koşu: hepsi ≤ 0.0001 rad, kutu 1.000.
+  - `test_sim_detections` PASSED ("onnxruntime yok" yolu).
+  - EXP_RELEASE_002 (`1eee0b7`): 17/18; `test_sim_mapping` ölçütleri geçti, kapanışta `ros_gz` `parameter_bridge` SIGABRT; yinelemede 3/3. LiDAR dönüşü sonrası poz hatası 0.020 m (önce 0.188 m'ye kadar). Gateway anomali hatası 0.13 m.
+  - Yerel CI teslim öncesi.
+- Çalıştırılmayanlar: `NAIVE` ile hareket halinde açılış; fiziksel GLIM; `test_sim_gateway_reconnect`, `test_sim_ground_station_backend` (suit dışı); tespit düğümüyle (onnxruntime'lı imaj) Gazebo testi bu makinede.
+- Git teslimi: `feature/r15-drop-pythonpath` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: İlker'in 2026-11-23 R15 handoff'u CLOSED. Bilgi: harita yönü artık başlangıç yönüne bağlı; belirti konumlarındaki eski 0.03 rad'a kadar açılış hatası kalktı.
+- Açık riskler ve TBD: `ros_gz` köprü kapanış çökmesi tek sefer (izlenmeli); fiziksel açılış prosedürü H hattında yazılmalı; GLIM hareket halinde yeniden başlarsa yanlış yerçekimi riski.
+- Sonraki adım: Oğuzhan'ın `sim-v0.1` aday commit kararı ve ADR incelemesi.
+
 ## 2026-11-24 — R12-LOW-BATTERY-054 — Düşük batarya: uyarıda yeni tarama reddi, kritikte kendi izinden dönüş
 
 - Kayıt durumu: PARTIAL (simülasyonda uygulandı ve 3/3 kabul edildi; Fake Rover eşitliği Zeynep'te; gerçek eşikler TBD; R12 `TODO`)

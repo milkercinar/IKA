@@ -1,5 +1,23 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-24 — R6/R12 GLIM Açılışı `NAIVE`: Harita Yönü Aracın Başlangıç Yönü (simülasyon)
+
+Status: Accepted (simülasyon; ekip, Oğuzhan'ın "Ben gelene kadar durma ... Benim onayımı almana gerek yok" yetkisiyle; Oğuzhan'ın incelemesi açık). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; `map` tanımı (`lio_map_bridge`: GLIM dünyası, başlangıç `base_link`'e kaydırılmış) aynı kalır.
+
+Context:
+- EXP_SURVEY_006 ek analizi harita çerçevesinin açılışta dünyaya göre 0.0015–0.029 rad dönük kurulduğunu bulmuştu; kaynak açıktı. 2026-11-24'te aynı dönüklük `test_sim_colorized_points` kutu ölçütünü bir koşuda düşürdü.
+- EXP_SLAM_004: duran araçta (gerçek açı 0.0000 rad) GLIM `initialization_mode: LOOSE` 7 açılışta −0.032 ile +0.027 rad yön hatası verdi. Hata duruş boyunca sabit, açılıştan açılışa değişken. `NAIVE` 6/6 açılışta ≤ 0.0001 rad.
+
+Decision:
+1. `config/glim/config_odometry_cpu.json` `initialization_mode: NAIVE`. GLIM yerçekimini ilk `initialization_window_size` (3 s) boyunca ortalama ivmeden kestirir, yönü başlangıç yönü bırakır.
+2. Açılış koşulu: araç ilk 3 s durur. Simülasyonda her açılış böyledir. Fiziksel açılış prosedürü (H hattı) bu koşulu içermelidir; fiziksel doğrulama yoktur.
+3. Koruma: `test_sim_colorized_points` duruştaki harita yön hatasını ≤ 0.005 rad ile denetler.
+
+Consequences:
+- Harita çerçevesindeki konumlar (poligon, belirti, bölge, `/localization/pose`) artık başlangıç yönüne bağlı; açılış başına rastgele 0.03 rad'a kadar dönüklük (6 m'de ~0.19 m) kalktı.
+- Araç hareket halindeyken açılan GLIM yanlış yerçekimi kestirebilir (`LOOSE` bunu tolere ederdi). Hareket halinde yeniden başlatma şimdilik kapsam dışı; gerekirse ayrı karar.
+- Harita yönü coğrafi kuzey değildir; coğrafi yön T4'tür.
+
 ## 2026-11-24 — R11/R15 Algılama: Model Dağıtımı, Sim İmajında onnxruntime, `detections` Argümanı, R11 İş Bölümü
 
 Status: Accepted (Oğuzhan Elmas, 2026-11-24: "tamam, önerdiğin gibi yapalım"; İlker'in `workspaces/ai_perception/HANDOFF.md` 2026-11-25 ve 2026-11-04 kayıtlarındaki karar soruları). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez.

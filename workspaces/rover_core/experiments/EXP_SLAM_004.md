@@ -45,6 +45,6 @@ PASSED (`NAIVE` 6/6). Kaynak GLIM'in `LOOSE` açılış kestirimi; araç dönmü
 - Dönüş sırasında ölçülen ±0.011 rad, TF ile gerçek açının alınış zamanı farkından (0.3 rad/s dönüş). İki kipte de var; tahmin hatası değil.
 - Etki: harita çerçevesinde verilen bütün konumlar (tarama poligonu, belirti ve bölge konumları, `/localization/pose`) gerçek dünyaya göre başlangıca uzaklık × bu açı kadar kayıyordu. Poligonun 6 m'lik köşesinde 0.19 m'ye kadar. Önceki gerçek-hedef hataları (ör. EXP_HAZARD_001, EXP_GATEWAY_001 anomali hatası 0.13–0.17 m, EXP_SURVEY_006 0.188 m) bu payı da içerebilir; EXP_SURVEY_006 için açı × uzaklık hesabı ölçülenle örtüşmüştü.
 - Sınır: `NAIVE` ilk 3 s araç dururken doğrudur. Hareket halinde açılış yanlış yerçekimi kestirebilir. Gerçek araçta açılış prosedürü "araç durur" olmalı (fiziksel doğrulama yok). Harita yönü gerçek kuzey değil, aracın başlangıç yönüdür; coğrafi yön T4 (GNSS heading) işidir.
-- Regresyon: `scripts/run_sim_acceptance.sh all` aynı kodla; sonuç WORKLOG'da.
+- Regresyon: `scripts/run_sim_acceptance.sh all` aynı kodla (`1eee0b7`, EXP_RELEASE_002): 17/18, tek düşüş `test_sim_mapping` kapanışında `ros_gz` köprüsü çökmesi (ölçütler geçti; yinelemede 3/3, konum 0.007–0.014 m, yön ≤ 0.0005 rad). Kabul koşusunda duruşta yön hatası ≤ 0.0001 rad. LiDAR dönüşü sonrası poz hatası 0.020 m (önce 0.188 m’ye kadar).
 
 - Simülasyondur. Güvenlik veya temizlik iddiası değildir.
