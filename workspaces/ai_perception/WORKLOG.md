@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-26 - AI-R11MAP-001 tespit → MQTT çevirisi (R11 AI payı, MVP I16)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-R11MAP-001`, branch `feature/ai-r11-detections-mapping`
+- Yapılanlar: `rover_gateway/detections.py` `detections_data(msg, width_px, height_px, model_version, dataset_version)` (zarfı Gateway ekler); `test/test_detections.py` 5 test (örnek paket 131 payload geri dönüşü + şema, boş dizi, çerçeve/boyut/sürüm yokken gönderme yok, kullanılamaz tespitler ve aralık sıkıştırma, bilinmeyen sınıf).
+- Doğrulama (actually run): sim imajında `test_detections.py` 5/5; `rover_gateway` tam paket 3 koşu: 46/47, 47/47, 47/47 (kalan Oğuzhan'ın `test_anomaly_list_is_resent...`, tek başına 5/5).
+- Çalıştırılmayan: Gateway bağlantısı ve Gazebo uçtan uca (Rover Core'da).
+- Sonuç: I16 DONE.
+- Sonraki adım: Oğuzhan incelemesi.
+- Handoff: Oğuzhan (PR).
+
 ## 2026-11-26 - AI-BRINGUP-001 model ön sürümü, symlink düzeltmesi, `detections:=true` denemesi
 
 - İnsan sorumlu: Mustafa İlker Çınar
