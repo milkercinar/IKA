@@ -408,10 +408,19 @@ class TelemetryGateway(Node):
         elif status == GoalStatus.STATUS_CANCELED:
             state, detail = "cancelled", "Survey cancelled"
         else:
-            state, detail = "failed", (last.detail if last is not None and last.detail else "Survey failed")
+            code = result.completion_code if result is not None else ""
+            state, detail = "failed", (last.detail if last is not None and last.detail
+                                       else f"Survey failed ({code})" if code else "Survey failed")
+        # R12: a survey refused or failed with its own code (e.g. BATTERY_LOW at the battery
+        # warning level) names it in error_code; otherwise the generic SURVEY_FAILED.
+        error_code = (result.completion_code or commands.ERR_SURVEY_FAILED) if result is not None else \
+            commands.ERR_SURVEY_FAILED
         if last is None and state != "completed":
-            self.send("mission_survey_status", commands.provisional_survey_status_data(
-                mission["id"], mission.get("requested_m2", 0.0), state, mission["policy"]))
+            provisional = commands.provisional_survey_status_data(
+                mission["id"], mission.get("requested_m2", 0.0), state, mission["policy"])
+            if state == "failed" and result is not None and result.completion_code:
+                provisional["completion_code"] = result.completion_code
+            self.send("mission_survey_status", provisional)
         if last is not None:
             final = commands.survey_status_data(last, state, mission["policy"])
             if state == "completed":
@@ -421,9 +430,11 @@ class TelemetryGateway(Node):
                 final["phase"] = "cancelled"
             else:
                 final["phase"] = "failed"
+                final["completion_code"] = (result.completion_code if result is not None else "") or \
+                    final["completion_code"]
             self.send("mission_survey_status", final)
         progress = 100.0 if state == "completed" and result.completed else mission["progress"]
-        self.set_mission(state, detail, None if state != "failed" else commands.ERR_SURVEY_FAILED, progress)
+        self.set_mission(state, detail, None if state != "failed" else error_code, progress)
 
     def cancel_survey_status(self, mission: dict):
         """A stopped or replaced survey: its retained survey status must not stay `running`

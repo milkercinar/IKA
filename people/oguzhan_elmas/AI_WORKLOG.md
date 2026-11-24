@@ -4,6 +4,36 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-24 — R12-LOW-BATTERY-054 — Düşük batarya: uyarıda yeni tarama reddi, kritikte kendi izinden dönüş
+
+- Kayıt durumu: PARTIAL (simülasyonda uygulandı ve 3/3 kabul edildi; Fake Rover eşitliği Zeynep'te; gerçek eşikler TBD; R12 `TODO`)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner ve karar veren; seçeneklere "C, ama A daki uyarı da olsun", ayrıntılı tasarıma "tamamdır hadi devam et, ama arka planda çalışan bir şey vardı onu unutma, kontrol et."
+- İstek ve kapsam: R12 "low battery (sim)" hata senaryosu. Uyarı (%20, Gateway'in mevcut `LOW_BATTERY` bayrağıyla aynı) süren taramayı durdurmaz, yalnız yeni taramayı reddeder; git/eve dön serbest. Kritik (%10) taramayı durdurur, araç kendi izinden tarama başlangıcına döner (eve değil), iz yoksa yerinde bekler. Batarya kancası çalışma zamanı parametresi; eşikler simülasyon yer tutucusu; Fake Rover eşitliği Zeynep'e; 3 tekrar, eşikler koşudan önce sabit.
+- Başlangıç durumu: `origin/develop` `694b17c`. Doğrulanan: `rover_vehicle` `/vehicle/battery`'i modelden sabit yayınlıyordu; tarama düğümü bataryayı dinlemiyordu; Gateway `LOW_BATTERY` bayrağını ≤ %20'de veriyor. Arka plandaki iş (önceki koşu zinciri) bitmişti ve sonucu kontrol edildi.
+- Ayrıntılı yapılanlar:
+  - ADR "R12 Düşük Batarya Politikası: Uyarıda Yeni Tarama Reddi, Kritikte Kendi İzinden Dönüş (simülasyon)" Accepted.
+  - `rover_vehicle_node.py`: `battery_percentage` parametresi, doğrulamalı çalışma zamanı değişimi (`battery_parameter_result`); `package.xml` `rcl_interfaces`.
+  - `survey_node.py`: `/vehicle/battery` aboneliği; `battery_critical()`; iz kaydı (≥ 0.25 m adım); `retreat_to_start()` (tersten FollowPath, ≤ 0.3 m ise "already at the survey start"); `watch()` içinde kritik denetimi; `STOP_OUTCOMES`; uyarıda `BATTERY_LOW` reddi; `conclude` kritikte `partial`.
+  - Deneme b1 kusuru: reddedilen taramada geçerli alan 0.08 m² (ızgara kurulduktan sonra, ret denetiminden önce gelen okumalar işleniyordu). Düzeltme `accepting` kapısı; eşik değiştirilmedi; bütün taramaları etkilediği için tam regresyon koşuldu.
+  - `telemetry_node.py`: başarısız taramada düğümün `completion_code`'u (`BATTERY_LOW`) görev hatası ve geçici tarama durumunda.
+  - `test_commands.py`: batarya reddi testi; anomali yineleme testi sabit 3.5 s yerine ≤ 10 s bekler (6 koşuda 1 kez yük altında düşmüştü).
+  - Testler: `test_battery_policy.py` (6), `test_rover_vehicle.py` (+1), `test_sim_survey_battery.py` (EXP_SURVEY_008; CMake 3600 s; SURVEY paketi).
+  - Kayıtlar: EXP_SURVEY_008; `rover_survey/README.md`; kontrol listesi satırı; MVP_PLAN R12; `_shared/HANDOFF.md` Zeynep'e.
+- Değiştirilen/oluşturulan dosyalar: `DECISIONS.md`; `ros2_ws/src/rover_survey/{rover_survey/survey_node.py,config/survey_simulation.yaml,README.md,test/test_battery_policy.py}`; `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,package.xml,test/test_rover_vehicle.py}`; `ros2_ws/src/rover_gateway/{rover_gateway/telemetry_node.py,test/test_commands.py}`; `ros2_ws/src/rover_bringup/{test/test_sim_survey_battery.py,CMakeLists.txt}`; `scripts/run_sim_acceptance.sh`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`; `workspaces/rover_core/{experiments/EXP_SURVEY_008.md,ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/MVP_PLAN.md`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi (`/vehicle/battery` mevcut konu; `BATTERY_LOW` mevcut serbest `error_code` alanında). `survey-policy-v0.1` yapılandırmasına `battery:` eklendi. Yasak ifade yok; ret ayrıntısı "no ground surveyed".
+- Doğrulama:
+  - EXP_SURVEY_008 b2–b4 3/3 PASSED: uyarı reddi (0.00 m², 0.00 m); kritikte dönüş 4.7–5.0 m `succeeded`, sonda başlangıca 0.21–0.24 m, kanıtsız zeminde gövde ≤ 0.16 m²; kritikte yeni tarama reddi.
+  - `run_sim_acceptance.sh survey gateway` 9/9 PASSED (`test_sim_survey` 4 065 s dahil).
+  - Birim: `rover_survey` 88 ve `rover_vehicle` 28 3 tekrar; `rover_gateway` 43, düzeltme sonrası 3/3.
+  - Gateway değişikliğinden sonra Gazebo regresyonu (`gateway` paketi, broker ile): `test_sim_gateway_survey`, `test_sim_gateway_stop` PASSED.
+- Çalıştırılmayanlar: Fake Rover batarya senaryosu (Zeynep'in kodu); gerçek batarya/BMS; MQTT üstünden uçtan uca batarya reddi Gazebo'da (birim testinde sınandı); düzeltme sonrası tam `all` kabul koşusu.
+- Git teslimi: `feature/r12-low-battery` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep: Fake Rover aynı eşiklerle aynı davranış (`R12-LOW-BATTERY-054`, `_shared/HANDOFF.md`); `error_code` artık `BATTERY_LOW` olabilir.
+- Açık riskler ve TBD: geri dönüşte gövde 2–4 taranmamış hücreye kısmen giriyor (iz koridoru payı sonraki iş); eşikler ve gerçek paket TBD; boşalma modeli yok; kritikte araç başlangıçta bekler, eve dönüş operatör kararı.
+- Sonraki adım: `sim-v0.1` aday commit için tam kabul koşusu (`run_sim_acceptance.sh all`) ve Oğuzhan'ın terfi kararı.
+
 ## 2026-11-24 — R11-PERCEPTION-BRINGUP-053 — İlker'in algılama soruları: model dağıtımı, imaj, başlatma, R11 iş bölümü
 
 - Kayıt durumu: PARTIAL (kararlar verildi ve Rover Core tarafı uygulandı; model dosyasıyla tespit denemesi İlker'in makinesinde; R11 `TODO`)

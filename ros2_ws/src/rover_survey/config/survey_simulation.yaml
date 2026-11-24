@@ -98,6 +98,17 @@ transit:
   # reach the global costmap (update 2 Hz) before the goal is sent.
   unscanned_cost: 60
   settle_s: 1.0
+battery:
+  # R12 low-battery policy (ADR 2026-11-24 "R12 Düşük Batarya Politikası", owner decision:
+  # option C plus option A's warning). Simulation placeholders: the real pack/BMS and its
+  # thresholds are TBD (electrical acceptance). Read from /vehicle/battery (percentage).
+  # warning_pct: same level as the Gateway LOW_BATTERY flag; the running survey goes on,
+  #   a new survey is refused (failed, BATTERY_LOW); navigate / return home stay possible.
+  # critical_pct: the running survey stops (partial, reason in the detail) and the rover
+  #   retraces its own path to the survey start (never across ground the body was not on);
+  #   it does not drive home by itself (operator's return_home, reason low_battery).
+  warning_pct: 20.0
+  critical_pct: 10.0
 detector_watch:
   # Mine-aware motion rule (EXP_SURVEY_004): when the last fail_streak readings are
   # all invalid samples (health, quality, pose, height...), the current Nav2 goal is

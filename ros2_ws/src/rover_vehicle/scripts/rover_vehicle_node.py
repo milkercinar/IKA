@@ -41,6 +41,7 @@ import math
 
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
 from geometry_msgs.msg import Twist
+from rcl_interfaces.msg import SetParametersResult
 from nav_msgs.msg import OccupancyGrid, Odometry
 import numpy as np
 import rclpy
@@ -185,6 +186,14 @@ class RoverVehicle(Node):
         self.pose_cov = diagonal_covariance(model["odometry"]["pose_covariance_diagonal"])
         self.twist_cov = diagonal_covariance(model["odometry"]["twist_covariance_diagonal"])
         self.battery_cfg = model["battery"]
+        # R12 test hook (simulation; the only adapter is gazebo): the published pack level can be
+        # set at run time (`ros2 param set /rover_vehicle battery_percentage 8.0`). No discharge
+        # model: real pack/BMS values are TBD (ADR 2026-11-24 "R12 Düşük Batarya Politikası").
+        self.battery_pct = float(self.declare_parameter("battery_percentage",
+                                                        float(self.battery_cfg["percentage"])).value)
+        if not 0.0 <= self.battery_pct <= 100.0:
+            raise RuntimeError("battery_percentage must be within 0..100")
+        self.add_on_set_parameters_callback(self.on_parameters)
         self.revision = model["revision"]
         if not dimensions_file:
             raise RuntimeError("dimensions_file (sandbox_dimensions.yaml) is required for the front obstacle gate")
@@ -231,6 +240,12 @@ class RoverVehicle(Node):
         self.create_subscription(Odometry, "/sim/vehicle/odometry", self.on_odometry, 10)
         self.create_timer(period, self.drive)
         self.create_timer(1.0, self.publish_status)
+
+    def on_parameters(self, params):
+        def apply(value):
+            self.battery_pct = value
+            self.get_logger().warning(f"simulated battery set to {value:.1f}% (R12 test hook)")
+        return battery_parameter_result(params, apply)
 
     def on_cmd(self, msg: Twist):
         self.last_cmd = msg
@@ -419,7 +434,7 @@ class RoverVehicle(Node):
 
         battery = BatteryState()
         battery.header.stamp = now.to_msg()
-        battery.percentage = float(self.battery_cfg["percentage"]) / 100.0
+        battery.percentage = self.battery_pct / 100.0
         battery.present = bool(self.battery_cfg["present"])
         battery.power_supply_status = BatteryState.POWER_SUPPLY_STATUS_DISCHARGING
         battery.power_supply_technology = BatteryState.POWER_SUPPLY_TECHNOLOGY_UNKNOWN
@@ -427,6 +442,17 @@ class RoverVehicle(Node):
         battery.voltage = battery.current = battery.charge = battery.capacity = nan
         battery.design_capacity = nan
         self.battery_pub.publish(battery)
+
+
+def battery_parameter_result(params, apply) -> SetParametersResult:
+    """Validate battery_percentage (0..100) and apply it; other parameters pass unchanged."""
+    for param in params:
+        if param.name == "battery_percentage":
+            value = float(param.value)
+            if not 0.0 <= value <= 100.0:
+                return SetParametersResult(successful=False, reason="battery_percentage must be within 0..100")
+            apply(value)
+    return SetParametersResult(successful=True)
 
 
 def main():

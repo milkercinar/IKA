@@ -1,17 +1,17 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (R11/R15 algılama kararlarının uygulanması; `origin/develop`a teslimde)
+Status: IN_PROGRESS (R12 düşük batarya politikası; `origin/develop`a teslimde)
 
 - Son güncelleme: 2026-11-24
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("ama önce ilkerin sorularını çözelim"; "tamam, önerdiğin gibi yapalım. hadi")
-- Görev kimliği: `R11-PERCEPTION-BRINGUP-053` (önceki `R12-GCS-PARITY-052`, `origin/develop` `eedff14`)
-- Branch: `feature/r11-perception-bringup`
-- Amaç: İlker'in algılama sorularını karara bağlayıp Rover Core tarafını uygulamak: `detections` argümanı, sim imajında onnxruntime, ön sürüm kuralı, R11 iş bölümü.
-- Ortak bileşen: `rover_bringup` (`sim.launch.py`, `test_sim_detections.py`), `docker/Dockerfile.sim`, `docs/04_software`, `workspaces/ai_perception/HANDOFF.md` (yanıt). `rover_perception`/`ai/` değişmedi.
-- Mevcut kontrol noktası: `test_sim_detections` PASSED (onnxruntime yok yolu); imaj derlemesi bu makinede DOĞRULANAMADI (host saati geride: apt "Release file ... not valid yet"; dünkü TLS hatasıyla aynı kök neden; katman `Dockerfile.ai`daki çalışan kurulumla aynı).
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın kararıyla ("C, ama A daki uyarı da olsun"; "tamamdır hadi devam et")
+- Görev kimliği: `R12-LOW-BATTERY-054` (önceki `R11-PERCEPTION-BRINGUP-053`, `origin/develop` `694b17c`)
+- Branch: `feature/r12-low-battery`
+- Amaç: Düşük batarya davranışını simülasyonda uygulamak: %20 uyarıda yeni tarama reddi (süren tarama devam), %10 kritikte tarama durur ve araç kendi izinden tarama başlangıcına döner.
+- Ortak bileşen: `rover_survey` (`survey_node.py`, `survey_simulation.yaml` `battery:`), `rover_vehicle` (`battery_percentage` test kancası), `rover_gateway` (başarısız taramada düğüm kodu), `rover_bringup` (`test_sim_survey_battery.py`, kabul betiği), DECISIONS ADR. ROS/MQTT sözleşmesi değişmedi.
+- Mevcut kontrol noktası: EXP_SURVEY_008 3/3 PASSED; survey+gateway regresyonu 9/9; `rover_survey` 88, `rover_vehicle` 28, `rover_gateway` 43 birim testi geçti.
 - Son doğrulama: doğrulayıcılar ve yerel CI (teslim öncesi).
-- Sahip incelemesi / kararlar açık: düşük batarya (karar: C + A'nın uyarısı; uygulama sırada); `sim-v0.1` aday commit ve terfi; Fake Rover düzeltmeleri (Zeynep); İlker'in uygulamaları.
-- Sonraki adım: düşük batarya politikası (C + A'nın uyarısı) için seçenek ayrıntısı ve uygulama.
+- Sahip incelemesi / kararlar açık: `sim-v0.1` aday commit ve terfi; gerçek batarya eşikleri (TBD); Fake Rover batarya eşitliği ve kusur düzeltmesi (Zeynep); İlker'in `ai-models-v1` yüklemesi, çeviri PR'ı ve imaj derlemesi; host saati.
+- Sonraki adım: `sim-v0.1` aday commit için tam kabul koşusu (`run_sim_acceptance.sh all`).
 - Çakışma kontrolü: `origin/develop` commit öncesi yeniden kontrol edildi (aşağıdaki teslim).

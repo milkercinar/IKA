@@ -25,7 +25,7 @@ OUT="${IKA_ACCEPTANCE_DIR:-$HOME/.ros/ika_acceptance}/$(date -u +%Y%m%dT%H%M%SZ)
 SMOKE=(test_sim_smoke test_sim_sensors test_sim_drive test_sim_localization test_sim_mapping
        test_freshness_interlock test_sim_navigation test_sim_colorized_points test_sim_detections)
 SURVEY=(test_sim_survey test_sim_survey_faults test_sim_survey_localization test_sim_survey_lidar
-        test_sim_survey_detector_silence test_sim_hazard)
+        test_sim_survey_detector_silence test_sim_survey_battery test_sim_hazard)
 GATEWAY=(test_sim_gateway_survey test_sim_gateway_stop)
 # Need the broker too but are never part of a suite (extra set-up, see their docstrings).
 BROKER_EXTRA=(test_sim_gateway_reconnect test_sim_ground_station_backend)
@@ -35,7 +35,7 @@ declare -A TIMEOUT=(
   [test_sim_mapping]=420 [test_freshness_interlock]=120 [test_sim_navigation]=900
   [test_sim_colorized_points]=900 [test_sim_detections]=300 [test_sim_survey]=7800 [test_sim_survey_faults]=3600
   [test_sim_survey_localization]=3600 [test_sim_survey_lidar]=3600
-  [test_sim_survey_detector_silence]=3600 [test_sim_hazard]=3600
+  [test_sim_survey_detector_silence]=3600 [test_sim_survey_battery]=3600 [test_sim_hazard]=3600
   [test_sim_gateway_survey]=3600 [test_sim_gateway_stop]=2400
   [test_sim_gateway_reconnect]=3600 [test_sim_ground_station_backend]=3600
 )

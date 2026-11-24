@@ -47,6 +47,7 @@ from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
 from nav2_msgs.action import BackUp, FollowPath, NavigateToPose, Spin
 from nav2_msgs.msg import CostmapFilterInfo
 from nav_msgs.msg import OccupancyGrid, Odometry, Path
+from sensor_msgs.msg import BatteryState
 import numpy as np
 import rclpy
 from rclpy.action import ActionClient, ActionServer, CancelResponse, GoalResponse
@@ -77,6 +78,10 @@ MAP_LATCHED = QoSProfile(depth=1, history=HistoryPolicy.KEEP_LAST, reliability=R
 TRANSIT_MASK_TOPIC = "/rover_survey/transit_cost_mask"
 TRANSIT_INFO_TOPIC = "/rover_survey/costmap_filter_info"
 DETECTOR_SILENT = "no detector readings"
+ERR_BATTERY_LOW = "BATTERY_LOW"  # R12: survey refused at the battery warning level
+BREADCRUMB_STEP_M = 0.25  # spacing of the recorded own path (battery retreat)
+# Outcomes that end the current drive and the survey's lane/probe loops (stop_code handles them).
+STOP_OUTCOMES = ("cancelled", "detector_failed", "battery_critical")
 
 
 def rounded(legs) -> list:
@@ -121,6 +126,21 @@ class SurveyNode(Node):
         self.detector_silence = float(watch_cfg["silence_s"])
         self.last_reading_at = 0.0  # sim seconds of the last reading this survey (or its start)
         self.detector_stopped_survey = False
+        # R12 low battery (ADR 2026-11-24, owner decision C + A's warning; simulation placeholders).
+        battery_cfg = raw["battery"]
+        self.battery_warning = float(battery_cfg["warning_pct"])
+        self.battery_critical_pct = float(battery_cfg["critical_pct"])
+        if not 0.0 < self.battery_critical_pct < self.battery_warning <= 100.0:
+            raise RuntimeError("battery: need 0 < critical_pct < warning_pct <= 100")
+        self.battery_pct: float | None = None  # unknown until /vehicle/battery reports a present pack
+        self.battery_warned = False
+        self.battery_stopped_survey = False
+        self.retreating = False  # the battery retreat ignores the detector and battery stops
+        self.breadcrumbs: list[tuple[float, float]] = []  # the body's own path this survey
+        # Readings become evidence only while a survey runs (start checks passed, not finished).
+        # Before (R12 EXP_SURVEY_008 b1) a refused survey recorded 0.08 m2 and a finished survey's
+        # grid kept growing from readings during later drives, unlike its result and map archive.
+        self.accepting = False
         self.map_odom_max_age = float(raw["sample_validity"]["map_odom_max_age_s"])
         nav = raw["navigation"]
         self.goal_timeout_base = float(nav["goal_timeout_base_s"])
@@ -193,6 +213,8 @@ class SurveyNode(Node):
         self.last_invalid_reason = ""
         self.create_subscription(PoseWithCovarianceStamped, "/localization/pose", self.on_localization,
                                  STATE_RELIABLE, callback_group=self.group)
+        self.create_subscription(BatteryState, "/vehicle/battery", self.on_battery, STATE_RELIABLE,
+                                 callback_group=self.group)
         self.grid_pub = self.create_publisher(SurveyGrid, "/mapping/survey_state", MAP_LATCHED)
         self.status_pub = self.create_publisher(SurveyStatus, "/mission/survey_status", STATE_RELIABLE)
         self.route_pub = self.create_publisher(Path, "/navigation/survey_route", STATE_RELIABLE)
@@ -356,7 +378,7 @@ class SurveyNode(Node):
         return True, x, y, d.z - (b.z - self.base_height)
 
     def on_reading(self, msg: GroundDetectorReading):
-        if self.grid is None:
+        if self.grid is None or not self.accepting:
             return
         self.last_reading_at = self.sim_now()
         stamp = Time.from_msg(msg.header.stamp, clock_type=self.get_clock().clock_type)
@@ -377,7 +399,7 @@ class SurveyNode(Node):
     def add_reading(self, msg: GroundDetectorReading, stamp: Time, age: float):
         with self.lock:
             grid = self.grid
-        if grid is None:
+        if grid is None or not self.accepting:
             return
         pose_ok, x, y, height = self.detector_height(stamp)
         localization_ok = self.localization_current(stamp)
@@ -427,6 +449,8 @@ class SurveyNode(Node):
                 self.zones_marked = self.zones_seen
                 self.grid.mark_zone_time(self.in_zones, now)
             self.grid.track_body(pose, self.body)
+            if not self.breadcrumbs or math.dist(self.breadcrumbs[-1], pose[:2]) >= BREADCRUMB_STEP_M:
+                self.breadcrumbs.append((pose[0], pose[1]))
             in_zone = self.grid.body_in_keepout(pose, self.body, now, self.keepout_reaction_s)
             # Backing out of a fresh zone is the reaction itself, not survey motion.
             # A forward escape is survey motion (detector leading) and counts.
@@ -615,7 +639,8 @@ class SurveyNode(Node):
         return not self.detector_silent() and len(recent) == self.recover_streak and all(recent)
 
     def wait_for_detector(self, handle) -> str:
-        """Hold still until the detector gives valid samples again: 'recovered' | 'failed' | 'cancelled'."""
+        """Hold still until the detector gives valid samples again:
+        'recovered' | 'failed' | 'cancelled' | 'battery_critical' (R12: the hold ends at the critical level)."""
         if self.detector_silent():
             # Readings from before the silence must not count as a recovery.
             self.recent_valid.clear()
@@ -626,6 +651,8 @@ class SurveyNode(Node):
         while self.sim_now() - start < self.detector_wait:
             if handle.is_cancel_requested or not rclpy.ok():
                 return "cancelled"
+            if self.battery_critical():
+                return "battery_critical"
             if self.detector_recovered():
                 self.get_logger().info(f"survey {self.mission_id}: detector valid again, resuming")
                 return "recovered"
@@ -639,6 +666,74 @@ class SurveyNode(Node):
         if self.last_invalid_reason == coverage.LOCALIZATION_NOT_CURRENT:
             return "map pose not current (localization lost)"
         return "detector samples not valid"
+
+    def on_battery(self, msg: BatteryState):
+        pct = None if math.isnan(msg.percentage) or not msg.present else 100.0 * float(msg.percentage)
+        self.battery_pct = pct
+        if pct is not None and pct <= self.battery_warning and self.grid is not None and not self.battery_warned:
+            self.battery_warned = True
+            self.get_logger().warn(f"survey {self.mission_id}: battery {pct:.0f}% at or below the "
+                                   f"{self.battery_warning:.0f}% warning level; the survey goes on, new surveys are "
+                                   f"refused, at {self.battery_critical_pct:.0f}% it stops and retraces its track")
+
+    def battery_critical(self) -> bool:
+        return (not self.retreating and self.battery_pct is not None
+                and self.battery_pct <= self.battery_critical_pct)
+
+    def retreat_to_start(self, handle) -> str:
+        """Low battery (R12, owner decision C): back to the survey start along the body's own
+        path only (FollowPath over the breadcrumbs in reverse), never across ground the body
+        has not been on. Returns the text for the survey detail."""
+        here = self.rover_pose()
+        with self.lock:
+            crumbs = list(self.breadcrumbs)
+        if here is None or not crumbs:
+            return "no own track to retrace, the rover holds where it stood"
+        points = [(here[0], here[1])]
+        for xy in reversed(crumbs):
+            if math.dist(points[-1], xy) >= 0.05:
+                points.append(xy)
+        length = sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+        if length < 0.3:
+            return "already at the survey start"
+        path = Path()
+        path.header.frame_id = "map"
+        path.header.stamp = self.get_clock().now().to_msg()
+        for k, (x, y) in enumerate(points):
+            a, b = (points[k], points[k + 1]) if k + 1 < len(points) else (points[k - 1], points[k])
+            yaw = math.atan2(b[1] - a[1], b[0] - a[0])
+            pose = PoseStamped()
+            pose.header = path.header
+            pose.pose.position.x, pose.pose.position.y = x, y
+            pose.pose.orientation.z, pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+            path.poses.append(pose)
+        goal = FollowPath.Goal()
+        goal.path = path
+        goal.controller_id = "FollowPath"
+        goal.goal_checker_id = "general_goal_checker"
+        if not self.follow_path.wait_for_server(timeout_sec=5.0):
+            return "retreat not possible (no path follower), the rover holds where it stood"
+        self.get_logger().warn(f"survey {self.mission_id}: battery {self.battery_pct:.0f}% at or below "
+                               f"{self.battery_critical_pct:.0f}%: retracing {length:.1f} m of own track to the "
+                               f"survey start ({crumbs[0][0]:.2f}, {crumbs[0][1]:.2f})")
+        self.activity = "battery retreat"
+        self.retreating = True
+        try:
+            sent = self.follow_path.send_goal_async(goal)
+            while not sent.done():
+                time.sleep(0.05)
+            moving = sent.result()
+            if moving is None or not moving.accepted:
+                return "retreat refused by the path follower, the rover holds where it stood"
+            tip = (crumbs[0][0], crumbs[0][1], math.atan2(points[-1][1] - points[-2][1],
+                                                          points[-1][0] - points[-2][0]))
+            outcome = self.watch(handle, moving, tip, {}, "battery retreat", length=length)
+        finally:
+            self.retreating = False
+        end = self.rover_xy()
+        left = math.dist(end, crumbs[0]) if end else float("nan")
+        return (f"retraced own track towards the survey start ({length:.1f} m, {outcome}, "
+                f"{left:.2f} m from the start)")
 
     def hold_label(self) -> str:
         """Goal-counter label for a survey stopped by an evidence hold (log only, R12)."""
@@ -741,7 +836,7 @@ class SurveyNode(Node):
         guard = (lambda: self.turn_room_free(pose)) if guard_turn else None
         return self.watch(handle, nav, pose, remaining, "goal", guard)
 
-    def watch(self, handle, moving, pose, remaining: dict, label: str, guard=None) -> str:
+    def watch(self, handle, moving, pose, remaining: dict, label: str, guard=None, length=None) -> str:
         """Wait for an accepted Nav2 goal heading to pose; give it up on timeout or no progress.
 
         'succeeded' | 'failed' | 'stuck' | 'timeout' | 'cancelled' | 'map_replan'
@@ -754,7 +849,8 @@ class SurveyNode(Node):
         here = self.rover_xy()
         straight = math.hypot(pose[0] - here[0], pose[1] - here[1]) if here else 0.0
         start = self.sim_now()
-        deadline = start + self.goal_timeout_base + self.goal_timeout_per_m * straight
+        # length: a followed path longer than the straight line (battery retreat).
+        deadline = start + self.goal_timeout_base + self.goal_timeout_per_m * max(straight, length or 0.0)
         best = {"straight": math.inf, "path": math.inf, "yaw": math.inf}
         last_progress = start
         zones_at_start = self.zones_version
@@ -780,7 +876,14 @@ class SurveyNode(Node):
                     while not result.done() and time.monotonic() < wait_until:
                         time.sleep(0.05)
                     return "map_replan"
-            if self.detector_failing():
+            if self.battery_critical():
+                # R12: stop at the critical level; the survey retraces its track (stop_code).
+                moving.cancel_goal_async()
+                wait_until = time.monotonic() + 5.0
+                while not result.done() and time.monotonic() < wait_until:
+                    time.sleep(0.05)
+                return "battery_critical"
+            if not self.retreating and self.detector_failing():
                 # No driving on while the detector gives no valid samples: the body
                 # would follow onto ground with no evidence (EXP_SURVEY_004).
                 moving.cancel_goal_async()
@@ -1018,7 +1121,7 @@ class SurveyNode(Node):
             # Within twice the precise goal tolerance FollowPath would end at once.
             return "too_short"
         forward = self.follow_straight(handle, start, ahead_m)
-        if forward in ("cancelled", "detector_failed"):
+        if forward in STOP_OUTCOMES:
             if forward == "detector_failed":
                 self.detector_stopped_survey = True
             return forward
@@ -1100,6 +1203,7 @@ class SurveyNode(Node):
         return probe.approach, (x + math.cos(yaw) * total, y + math.sin(yaw) * total, yaw)
 
     def finish(self, handle, phase: str, code: str, detail: str, succeeded: bool):
+        self.accepting = False  # the result and the published grid stay this survey's evidence
         self.set_transit_cost(False)  # navigation after the survey plans without it
         with self.lock:
             self.phase, self.completion_code, self.detail = phase, code, detail
@@ -1137,10 +1241,23 @@ class SurveyNode(Node):
             self.localization_age_max = 0.0
             self.last_invalid_reason = ""
             self.detector_stopped_survey = False
+            self.battery_stopped_survey = False
+            self.battery_warned = False
+            here = self.rover_pose()
+            self.breadcrumbs = [(here[0], here[1])] if here else []
             self.recent_valid.clear()
             self.last_reading_at = self.sim_now()
         if not self.navigate.wait_for_server(timeout_sec=5.0) or not self.nav2_is_active():
             return self.finish(handle, "failed", "NAV2_UNAVAILABLE", "Nav2 is not active", False)
+        if self.battery_pct is not None and self.battery_pct <= self.battery_warning:
+            # R12 (owner decision): no new survey at the warning level; navigate/return home stay possible.
+            self.publish_route([])
+            return self.finish(handle, "failed", ERR_BATTERY_LOW,
+                               f"Battery {self.battery_pct:.0f}% at or below the {self.battery_warning:.0f}% "
+                               "warning level: new survey refused; no ground surveyed", False)
+        self.pending.clear()  # readings from before the survey started are not its evidence
+        self.last_reading_at = self.sim_now()
+        self.accepting = True
         start = self.rover_xy() or (poly[0][0], poly[0][1])
         # Lane ends run past the boundary until an in-place turn there sweeps no polygon
         # ground (R13 acceptance 3, ADR R13 dilim 2d); an end whose extension meets an
@@ -1165,7 +1282,7 @@ class SurveyNode(Node):
                 self.classify_unreachable()
                 a = self.grid.areas()
             phase, code = coverage.completion(a, self.max_unknown_fraction)
-            if self.detector_stopped_survey:
+            if self.detector_stopped_survey or self.battery_stopped_survey:
                 phase, code = "partial", coverage.CODE_PARTIAL
             summary = (f"hazard keep-out {a['keepout']:.1f} m2, suspected clusters {self.grid.suspected_clusters()}, "
                        f"obstacle {a['obstacle']:.1f} m2, beyond detector reach {a['inaccessible']:.1f} m2, "
@@ -1193,6 +1310,12 @@ class SurveyNode(Node):
             if outcome == "detector_failed":
                 return conclude(f"{self.invalid_cause()} for {self.detector_wait:.0f} s, survey stopped where "
                                 "it stood; ")
+            if outcome == "battery_critical":
+                self.battery_stopped_survey = True
+                level = self.battery_pct if self.battery_pct is not None else float("nan")
+                retreat = self.retreat_to_start(handle)
+                return conclude(f"battery critical ({level:.0f}% at or below {self.battery_critical_pct:.0f}%), "
+                                f"survey stopped; {retreat}; ")
             return None
 
         def go(pose, label, transit: bool = False) -> str:
@@ -1257,7 +1380,7 @@ class SurveyNode(Node):
                     # (forward to the new piece end, or back along the track just scanned).
                     resumes += 1
                     resumed = self.resume_lane(handle, lane, piece, label)
-                    if resumed in ("cancelled", "detector_failed"):
+                    if resumed in STOP_OUTCOMES:
                         return stop_code(resumed)
                     if isinstance(resumed, list):
                         queue = queue[:piece_index + 1] + resumed
@@ -1282,7 +1405,7 @@ class SurveyNode(Node):
                     probe = (self.run_probe(handle, piece.end, piece.probe_m, piece.probe_m) if ready
                              else "skipped_unscanned")
                     probes_done[f"lane_{probe}"] += 1
-                    if probe in ("cancelled", "detector_failed"):
+                    if probe in STOP_OUTCOMES:
                         return stop_code(probe)
                 self.publish_feedback(handle, f"{label} piece {outcome}")
 
@@ -1298,8 +1421,8 @@ class SurveyNode(Node):
                 # any goal. With no lane piece driven (all blocked) the buffer held fewer
                 # than 5 readings here and a pillar survey stopped after 5 s (r14p1).
                 held = self.wait_for_detector(handle)
-                if held == "cancelled":
-                    return stop_code("cancelled")
+                if held in ("cancelled", "battery_critical"):
+                    return stop_code(held)
                 if held != "recovered":
                     # Revisiting ground with a degraded detector only makes more degraded
                     # evidence; stop and report it (the survey ends partial).
@@ -1351,7 +1474,7 @@ class SurveyNode(Node):
                 if outcome == "succeeded":
                     result = self.run_probe(handle, probe.approach, probe.run_in_m + probe.length_m,
                                             probe.length_m)
-                    if result in ("cancelled", "detector_failed"):
+                    if result in STOP_OUTCOMES:
                         return stop_code(result)
                 elif outcome == "map_replan":
                     # The approach lost its turn room in the newest map: not evidence the

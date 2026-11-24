@@ -1,5 +1,16 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-24 — R12 düşük batarya davranışı (Gazebo) -> Zeynep (Ground Station, Fake Rover)
+
+- Durum: OPEN (bilgi + Fake Rover eşitlik önerisi)
+- Koordinatör: Oğuzhan Elmas (`R12-LOW-BATTERY-054`; ADR "R12 Düşük Batarya Politikası: Uyarıda Yeni Tarama Reddi, Kritikte Kendi İzinden Dönüş"; deney `EXP_SURVEY_008`)
+- Zeynep — Gazebo'nun yeni davranışı (MQTT 1.1.0 / payload 1.0.0 değişmedi; yeni alan yok):
+  - **Batarya ≤ %20 (uyarı):** `telemetry/status` `LOW_BATTERY` + `health: warning` (mevcut). Süren tarama devam eder. Yeni tarama reddedilir: `mission/status` `failed`, `error_code: BATTERY_LOW`; `mission/survey_status` `failed`, `completion_code: BATTERY_LOW`, geçerli alan 0. Git ve eve dön serbest.
+  - **Batarya ≤ %10 (kritik):** süren tarama durur. Araç kendi gittiği yoldan taramanın başladığı noktaya döner. Tarama `partial` biter; ayrıntıda "battery critical ... retraced own track towards the survey start (… m, succeeded, … m from the start)". Araç eve kendiliğinden gitmez; operatör `return_home` (`reason: low_battery`) gönderebilir.
+  - Ayrıca: tarama düğümünün kendi koduyla biten taramalarda `error_code` artık o kod (ör. `BATTERY_LOW`, `NAV2_UNAVAILABLE`); önceden hep `SURVEY_FAILED` idi.
+- Zeynep — Fake Rover eşitliği (senin kararın): Fake Rover bataryayı azaltıyor ve `LOW_BATTERY` bayrağını gönderiyor, ama tarama reddi ve kritik geri dönüş yok. Arayüzün iki sağlayıcıda aynı görünmesi için aynı iki eşik ve tepki önerilir. Eşikler yalnız simülasyon yer tutucusu.
+- Kabul: Zeynep davranışı gördüğünü ve Fake Rover kararını bildirir.
+
 ## 2026-11-24 — R11/R15 algılama kararları verildi -> İlker (AI/Perception)
 
 - Durum: OPEN (İlker'in uygulaması bekleniyor)

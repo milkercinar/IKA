@@ -1,5 +1,25 @@
 # Worklog - Rover Core
 
+## 2026-11-24 - R12: düşük batarya politikası (uyarıda yeni tarama reddi, kritikte kendi izinden dönüş)
+
+- İnsan sorumlu: Oğuzhan Elmas ("C, ama A daki uyarı da olsun"; "tamamdır hadi devam et, ama arka planda çalışan bir şey vardı onu unutma, kontrol et.")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-LOW-BATTERY-054`
+- Yapılanlar:
+  - ADR "R12 Düşük Batarya Politikası" Accepted (eski Proposed seçenek ADR'si yerine).
+  - `rover_vehicle`: `battery_percentage` çalışma zamanı parametresi (0–100 doğrulanır; simülasyon test kancası, boşalma modeli yok).
+  - `rover_survey`: `battery.warning_pct` 20 / `critical_pct` 10. Uyarıda yeni tarama `failed`/`BATTERY_LOW`. Kritikte hedef iptal, kayıtlı iz (0.25 m adım) tersten FollowPath ile tarama başlangıcına, `partial` ve gerekçe. İz yoksa yerinde bekler.
+  - Deneme b1'de bulunan kusur düzeltildi: tarama kabul edilmeden önce gelen okumalar ızgaraya işleniyordu (`accepting` kapısı). Biten taramanın ızgarası da artık büyümez.
+  - `rover_gateway`: başarısız taramada `mission_state.error_code` düğümün kodu (`BATTERY_LOW`); süreye bağlı eski anomali testi sabit bekleme yerine en çok 10 s bekler.
+  - `test_sim_survey_battery.py` (EXP_SURVEY_008), CMake ve SURVEY paketine eklendi; kontrol listesi satırı; `_shared/HANDOFF.md` Zeynep'e Fake Rover eşitliği.
+- Doğrulama:
+  - EXP_SURVEY_008 b2–b4 3/3 (dönüş 4.7–5.0 m `succeeded`, sonda başlangıca 0.21–0.24 m, kanıtsız zeminde gövde ≤ 0.16 m²).
+  - `run_sim_acceptance.sh survey gateway` 9/9 PASSED.
+  - Birim: `rover_survey` 88 ve `rover_vehicle` 28 (3 tekrar); `rover_gateway` 43 (son 3/3; önceki 6 koşuda 1 süre kaynaklı düşüş, test sağlamlaştırıldı).
+  - Gateway değişikliğinden sonra Gazebo regresyonu (broker ile): `test_sim_gateway_survey`, `test_sim_gateway_stop` PASSED.
+- Açık: geri dönüşte gövde 2–4 taranmamış hücreye kısmen giriyor (iz koridoru payı sonraki iş); gerçek eşikler TBD.
+- Sonraki adım: `sim-v0.1` aday commit için tam kabul koşusu.
+
 ## 2026-11-24 - R11/R15: İlker'in algılama soruları kararlaştırıldı ve bringup'a işlendi
 
 - İnsan sorumlu: Oğuzhan Elmas ("C, ama A daki uyarı da olsun. ama önce ilkerin sorularını çözelim"; "tamam, önerdiğin gibi yapalım. hadi")

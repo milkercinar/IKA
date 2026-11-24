@@ -396,3 +396,19 @@ def test_unimplemented_physical_adapter_is_rejected():
             )
     finally:
         rclpy.shutdown()
+
+
+def test_battery_percentage_is_a_validated_runtime_test_hook(node):
+    """R12 low-battery tests set the simulated pack level at run time (0..100 only)."""
+    published = []
+    node.status_pub.publish = lambda msg: None
+    node.battery_pub.publish = published.append
+    node.publish_status()
+    assert published[-1].percentage == pytest.approx(MODEL["battery"]["percentage"] / 100.0)
+    assert node.set_parameters([Parameter("battery_percentage", value=8.0)])[0].successful
+    node.publish_status()
+    assert published[-1].percentage == pytest.approx(0.08)
+    for bad in (-1.0, 100.5):
+        assert not node.set_parameters([Parameter("battery_percentage", value=bad)])[0].successful
+    node.publish_status()
+    assert published[-1].percentage == pytest.approx(0.08)

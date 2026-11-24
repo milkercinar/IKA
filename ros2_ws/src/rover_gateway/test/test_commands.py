@@ -225,6 +225,11 @@ class FakeSurvey:
 
     def execute(self, handle):
         goal = handle.request
+        if goal.boundary.points[0].x == 96.0:  # refused by the survey node itself (battery warning level)
+            handle.abort()
+            result = SurveyArea.Result()
+            result.completed, result.completion_code = False, "BATTERY_LOW"
+            return result
         if goal.boundary.points[0].x == 97.0:
             while not handle.is_cancel_requested and not self.closed:
                 time.sleep(0.05)
@@ -476,6 +481,20 @@ def test_a_survey_stopped_before_its_first_status_still_ends_cancelled(bridge, c
     assert wait_for(lambda: fake.survey.cancels >= 1)
 
 
+def test_a_survey_refused_for_low_battery_names_the_code(bridge, contract):
+    """R12 (EXP_SURVEY_008): the survey node refuses a new survey at the battery warning level."""
+    gateway, _ = bridge
+    send(gateway, contract, "command_survey_area", survey_data("sv-battery", first_x=96.0))
+    assert wait_for(lambda: missions(gateway, contract, "sv-battery")
+                    and missions(gateway, contract, "sv-battery")[-1]["state"] == "failed")
+    last = missions(gateway, contract, "sv-battery")[-1]
+    assert last["error_code"] == "BATTERY_LOW" and "BATTERY_LOW" in last["detail"]
+    assert wait_for(lambda: surveys(gateway, contract, "sv-battery"))
+    final = surveys(gateway, contract, "sv-battery")[-1]
+    assert (final["phase"], final["completion_code"], final["areas_m2"]["valid_scanned"]) == (
+        "failed", "BATTERY_LOW", 0.0)
+
+
 def test_polygon_area_and_provisional_status_are_schema_valid(contract):
     square = [{"x_m": 0.0, "y_m": 0.0}, {"x_m": 4.0, "y_m": 0.0}, {"x_m": 4.0, "y_m": 3.0}, {"x_m": 0.0, "y_m": 3.0}]
     assert commands.polygon_area_m2(square) == 12.0
@@ -611,9 +630,9 @@ def test_anomaly_list_is_resent_during_a_survey_for_late_ground_stations(bridge,
     gateway.refresh_period = 1.0
     send(gateway, contract, "command_survey_area", survey_data("sv-repeat", first_x=99.0))  # runs until stopped
     assert wait_for(lambda: sent_since(gateway, contract, 0, "perception_ground_anomalies"), 15)
-    time.sleep(3.5)
+    # unchanged list, sent again every refresh period (1 s); 10 s bounds a loaded machine
+    assert wait_for(lambda: len(sent_since(gateway, contract, 0, "perception_ground_anomalies")) >= 3, 10)
     sent = sent_since(gateway, contract, 0, "perception_ground_anomalies")
-    assert len(sent) >= 3, len(sent)  # unchanged list, sent again every refresh period
     assert all(r is False and m["data"] == sent[0][0]["data"] for m, r in sent)
     send(gateway, contract, "command_stop", {"mission_id": "sv-repeat", "reason": "operator_request"})
     assert wait_for(lambda: missions(gateway, contract, "sv-repeat")[-1]["state"] == "cancelled")

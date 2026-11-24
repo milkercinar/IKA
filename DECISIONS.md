@@ -35,9 +35,9 @@ Consequences:
 - onnxruntime sürümü iki imajda aynı tutulur; birinde değişirse diğeri de aynı görevde değişir.
 - Ön sürüm sayfası "release" gibi göründüğü için adlandırma ve açıklama kuralı (madde 1) zorunludur.
 
-## 2026-11-24 — R12 Düşük Batarya Politikası: Seçenekler (simülasyon, sahip kararı bekliyor)
+## 2026-11-24 — R12 Düşük Batarya Politikası: Uyarıda Yeni Tarama Reddi, Kritikte Kendi İzinden Dönüş (simülasyon)
 
-Status: Proposed (karar Oğuzhan'ın; uygulanmadı). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` bu kayıtla değişmez.
+Status: Accepted (Oğuzhan Elmas, 2026-11-24: "C, ama A daki uyarı da olsun"; ayrıntılı tasarıma "tamamdır hadi devam et"). Önce seçenekler olarak "Proposed" yazıldı; karar aşağıda. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez. `survey-policy-v0.1` sürümü aynı kalır; yalnız `battery` simülasyon yer tutucuları eklenir.
 
 Context:
 - MVP R12 kapsamı "low battery (sim)" ister. Bugün `rover_vehicle` simde `config/simulation/vehicle_model.yaml` `battery.percentage` sabitini (100) yayınlar; boşalma modeli yok. Gateway ve Fake Rover %20 altında yalnız `LOW_BATTERY` bayrağı ve `health: warning` gönderir; hiçbir görev eylemi yok. Fake Rover sürüşte bataryayı azaltır, Gazebo azaltmaz (eşitlik açığı).
@@ -50,11 +50,25 @@ Options:
 - B. Uyarı + yeni görev reddi: uyarı eşiğinin altında yeni `survey_area`/`navigate` reddedilir (`failed`, gerekçe "battery low"); süren görev devam eder. Kritik eşikte araç yerinde durur, tarama gerekçeli `partial` biter.
 - C. B + kritik eşikte kendi izinden geri çekilme: tarama `partial` biter, araç yalnız gidilmiş izden başlangıca döner; iz bulunamazsa yerinde durur. Daha fazla kod ve test; ama operatör aracı alana yürümeden geri alır.
 
-Önerilen (koşulsuz değil): B. Uyarı eşiği mevcut `LOW_BATTERY` bayrağıyla aynı (%20), kritik %10; ikisi de yalnız simülasyon yer tutucusu. C'nin geri çekilme parçası R14'teki iz mantığıyla sonra eklenebilir. Uygulama aynı görevde şunları içermeli: `rover_vehicle`'e simülasyon boşalma modeli ya da test kancası (`battery.percentage` çalışma zamanı parametresi), tarama ve Gateway tepkisi, Fake Rover eşitliği için Zeynep'e handoff, Gazebo testi (koşudan önce sabit eşikler, 3 tekrar).
+Önerilen (seçenekler yazılırken): B. Sahip C'yi ve A'nın uyarısını seçti.
+
+Decision (C + A'nın uyarısı):
+- Eşikler `rover_survey/config/survey_simulation.yaml` `battery` bölümünde, yalnız simülasyon yer tutucusu: `warning_pct` 20 (Gateway `LOW_BATTERY` bayrağıyla aynı), `critical_pct` 10. Kaynak `/vehicle/battery` (`percentage`; bilinmiyor ya da paket yoksa eylem yok).
+- Uyarı (A): Gateway bayrağı ve `health: warning` sürer. Süren tarama devam eder, tarama düğümü bir kez günlüğe yazar. Yeni tarama reddedilir: tarama düğümü `failed` / `BATTERY_LOW` ile bitirir, ayrıntıda "new survey refused". Git ve eve dön serbesttir.
+- Kritik (C):
+  - Süren hedef iptal edilir, dedektör beklemesi de kesilir.
+  - Araç bu taramada kaydedilen kendi yolunu (0.25 m aralıklı iz) tersten, Nav2 path follower (`FollowPath`, genel hedef denetleyicisi) ile taramanın başladığı noktaya izler. Gövdenin hiç olmadığı zemine girmez; iz yoksa yerinde bekler.
+  - Tarama `partial` / `PARTIAL_UNSCANNED_OR_UNREACHABLE` biter; ayrıntıda "battery critical", geri dönüşün uzunluğu, sonucu ve başlangıca kalan mesafe.
+  - Araç eve kendiliğinden gitmez; o operatörün `return_home` (`reason: low_battery`) kararıdır.
+- Test kancası: `rover_vehicle` `battery_percentage` çalışma zamanı parametresi (0–100 denetimli). Boşalma modeli yok; gerçek değerler uydurulmaz.
+- Gateway: tarama düğümünün kendi koduyla biten taramada `error_code` o kod olur (ör. `BATTERY_LOW`); önceden hep `SURVEY_FAILED` idi.
+- Aynı görevde bulunan kusur da düzeltildi (EXP_SURVEY_008 b1): okumalar yalnız tarama koşarken kanıt sayılır. Reddedilen tarama 0.08 m² kaydediyordu; biten taramanın ızgarası sonraki sürüşlerde büyüyordu (sonuç ve harita arşiviyle çelişki).
 
 Consequences:
-- Karar gelene kadar R12 madde 1'in "low battery" parçası açık kalır.
-- Hangi seçenek seçilirse seçilsin gerekçe metni hiçbir yerde zemini "güvenli / temiz" saymaz; yarım kalan alan `partial` ve bilinmeyen olarak raporlanır.
+- R12 madde 1'in "low battery" parçası EXP_SURVEY_008 ile kapanır.
+- Hiçbir gerekçe metni zemini "güvenli / temiz" saymaz; yarım kalan alan `partial` ve bilinmeyen olarak raporlanır.
+- Fake Rover eşitliği Zeynep'e devredildi (Fake Rover bataryayı azaltıyor ama tepki vermiyor).
+- Gerçek paket/BMS ile eşikler ve tüketim Nisa'nın elektrik kabulüyle yeniden belirlenir.
 
 ## 2026-11-23 — R12 Sensör Kaybı: Simülasyon LiDAR Arıza Kapısı ve Dedektör Sessizliği Bekçisi (simülasyon)
 
