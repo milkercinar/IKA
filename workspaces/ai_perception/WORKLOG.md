@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-25 - AI-GSSAMPLE-001 Ground Station ortak örnek paketi (MVP I11, W07 hazırlığı)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-GSSAMPLE-001`, branch `feature/ai-i11-ground-station-sample`
+- Yapılanlar: Payload üretici ve PLY yazıcı/okuyucu (struct, numpy'siz), ROS kaydedici, headless kayıt script'i (önce nesnelere bakış, sonra 0.3 rad/s dönüş), host validator'ı, 4 birim testi; `ai/samples/ground_station_v0.1` (131 payload, 29 888 + 116 946 nokta, önizleme). Zeynep/Oğuzhan HANDOFF.
+- Doğrulama (actually run): validator (şema 131/131, sha256, PLY); testler konteynerde 3 + 1 atlanan, host'ta 4/4 (şema dahil); repository validator.
+- Çalıştırılmayan: Zeynep'in ekranında gösterim (W07), 3B aktarım protokolü (TBD).
+- Sonuç: I11 DONE.
+- Sonraki adım: Zeynep geri bildirimi; W08.
+- Handoff: Zeynep (+Oğuzhan bilgi).
+
 ## 2026-11-25 - AI-LOCALIZE-001 tespit–LiDAR tutarlılığı ve 3B konum (`EXP_FUSION_002`, MVP I10, W05)
 
 - İnsan sorumlu: Mustafa İlker Çınar

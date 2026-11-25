@@ -9,17 +9,17 @@ Status: ACTIVE
 - Son güncelleme: 2026-11-25
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-LOCALIZE-001 (MVP I10, deadline W05: renkli bulut–tespit tutarlılığı, `EXP_FUSION_002`)
-- Branch: `feature/ai-i10-detection-localization` (PR #22 `feature/ai-learning-guide` üzerine; o da #21 üzerine)
-- Amaç: Tespit kutusunun arkasındaki LiDAR noktalarından nesne konumu/mesafesi; Gazebo'da bilinen konumlarla ölçüm. Yayın yok (ADR/şema önerisi HANDOFF'ta).
-- Ortak bileşen: `ros2_ws/src/rover_perception` (Hat I).
-- Planlanan dosyalar: `ros2_ws/src/rover_perception/{rover_perception/localize.py,test/test_localize.py,CMakeLists.txt}`, `ai/tools/record_detection_scans.py`, `ai/eval/eval_detection_localization.py`, `ai/experiments/EXP_FUSION_002/`, AI workspace kayıtları (Hat I + HANDOFF), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
-- Mevcut kontrol noktası: I10 DONE; teslim `develop`a PR ile (#21, #22'den sonra). Sırada C2 (Zeynep onayı).
-- Son doğrulama: 2026-11-25 `colcon test` 33/0/0; EXP_FUSION_002 kayıt ve değerlendirme; validator'lar.
-- Sonraki adım: PR'lar merge; C2; Baran PR #19 incelemesi; W07 Zeynep ile renkli bulut gösterimi.
-- Çakışma kontrolü: 2026-11-25; `rover_perception` başka aktif görevde yok.
+- Görev kimliği: AI-GSSAMPLE-001 (MVP I11, deadline W07 hazırlığı: Ground Station ortak örnek paketi)
+- Branch: `feature/ai-i11-ground-station-sample`
+- Amaç: Zeynep'in Gazebo açmadan geliştirebilmesi için simülasyon etiketli, şemaya uygun tespit payload'ları ve renkli bulut PLY dosyaları.
+- Ortak bileşen: None (`ai/tools`, `ai/samples`). ROS/contract/şema değişmedi.
+- Planlanan dosyalar: `ai/tools/{ground_station_sample.py,export_ground_station_sample.py,record_ground_station_sample.sh,validate_ground_station_sample.py,test_ground_station_sample.py}`, `ai/samples/ground_station_v0.1/`, AI workspace kayıtları (Hat I + HANDOFF), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Mevcut kontrol noktası: I11 DONE; teslim `develop`a PR ile. Sırada C2 (Zeynep onayı) ve Baran PR #19 takibi; I12 (hayvan sınıfları) İlker'in kararına bağlı.
+- Son doğrulama: 2026-11-25 paket validator'ı, 4 birim testi, repository validator'ları.
+- Sonraki adım: Zeynep geri bildirimi; W08 uçtan uca ölçüm (Oğuzhan R9/R11).
+- Çakışma kontrolü: 2026-11-25; dosyalar Hat I'e ait.
 
-Önceki görevler: `AI-LEARN-001` PR #22 (açık). `AI-COLORIZE-001` (I6) PR #21 (açık). `AI-DEPLOY-001` (I9) PR #20 `930d6e1`. `AI-FINETUNE-002` (I8) PR #18 `320c102`. `AI-DATASET-002` (I5) PR #17 `e37a442`. `AI-OPPOINT-001` PR #16 `b956634`. `AI-SIMLIVE-001` PR #15 `92dfec5`. `AI-DETNODE-001` (I4) PR #14 `329fd6a`. `AI-ONNX-001` (I3) PR #12 `3160473`. `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
+Önceki görevler: `AI-LOCALIZE-001` (I10) PR #27 `3ef0e99`. `AI-LEARN-001` PR #22. `AI-COLORIZE-001` (I6) PR #21 `2c75c33`. `AI-DEPLOY-001` (I9) PR #20 `930d6e1`. `AI-FINETUNE-002` (I8) PR #18 `320c102`. `AI-DATASET-002` (I5) PR #17 `e37a442`. `AI-OPPOINT-001` PR #16 `b956634`. `AI-SIMLIVE-001` PR #15 `92dfec5`. `AI-DETNODE-001` (I4) PR #14 `329fd6a`. `AI-ONNX-001` (I3) PR #12 `3160473`. `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
 
 ## Hat B — Baran Azabağaoğlu (zemin anomalisi)
 
