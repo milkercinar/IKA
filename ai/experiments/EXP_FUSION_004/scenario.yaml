@@ -1,0 +1,18 @@
+# EXP_FUSION_004 placements and runs (same file format as EXP_FUSION_003/scenario.yaml). The rover turns
+# on a small circle near its spawn pose (origin, yaw 0), so the objects are placed around the start at
+# different bearings; every run records more than one full turn. World file unchanged.
+# Clearance check (2026-11-25): person 1.7 m to rock_321, backpack 2.6 m to obstacle_box_large, red box
+# 1.6 m to bush_187; no obstacle on the line of sight from the start to any object.
+models:
+  person: {uri: "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Casual female/4", class_id: person, height_m: 1.7}
+  backpack: {uri: "https://fuel.gazebosim.org/1.0/OpenRobotics/models/JanSport Backpack Red/6", class_id: backpack, height_m: 0.45}
+objects:
+  person: [-4.0, -2.0]     # 4.5 m, bearing -153 deg
+  backpack: [2.5, 2.5]     # 3.5 m, bearing 45 deg
+red_box: {center: [0.0, 3.5, 0.5], size: [1.0, 1.0, 1.0]}   # 3.5 m, bearing 90 deg
+runs:
+  T1: {linear: 0.15, angular: 0.4, drive_s: 40, record: [2, 38]}   # the EXP_FUSION_003 W1 command, longer
+  T2: {linear: 0.3, angular: 0.8, drive_s: 20, record: [2, 18]}    # the velocity smoother's maximum yaw rate
+eligibility:
+  range_m: {person: [2.0, 10.5], backpack: [2.0, 7.0]}
+  edge_margin_px: 10

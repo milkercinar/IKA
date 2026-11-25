@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 17:30 +03 — AI-TURNING-001 — Dönüşte ölçüm, yanlış alarmlar ve açık eksiklerin kapatılması (`EXP_FUSION_004`, MVP I15)
+
+- Kayıt durumu: COMPLETED (I15 DONE; `develop` teslimi PR ile)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker: "dönüş testine başla ve şu ana kadar yaptıklarımızda başka eksikler de varsa onları da gider". Eksik listesi, tasarım, kod, kayıt ve düzeltmeler Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: (1) EXP_FUSION_003 W1-C1 açığı; (2) Mustafa İlker Çınar'ın bulduğu eksikler: yanlış alarm hiç ölçülmemişti, `rover_perception` testlerinde kök sebebi bilinmeyen ara sıra hata, 2026-11-04'ten kalma STATUS, rehberde I10 sonrası yok, yerel eski dallar.
+- Başlangıç durumu: `origin/develop` `06ab6b1` (PR #31 dahil).
+- Ayrıntılı yapılanlar: (1) Nesneler dönüş çemberinin etrafına (−153°, 45°, 90°) engel ve görüş hattı kontrolüyle; T1 40 s, T2 20 s; F1 eşiği hiçbir alarm sayısına bakılmadan yazıldı; ön kayıt `ca6ccca`. (2) Orkestratör `main(here)`; değerlendiriciye yanlış alarm sayımı (EXP_FUSION_003 sonuçları değişmedi). (3) Kayıt: T1 170 tarama/183 bulut, T2 76/75. (4) Sonradan inceleme: her alarmın kutusu görüntü kenarına (x=0/1280) değiyor, nesne merkezi 6–160 px dışarıda; tanım kenarda kesilen nesneyi eşleyemiyor. F1 "kaldı" bırakıldı, kural değiştirilmedi. (5) Test kararsızlığı: 10 tekrarlı koşuda ilk koşuda `test_detection_node[zeroshot]` `assert len(publishers) == 1` → 2; önceki parametrenin (finetuned) yok edilen düğümü DDS grafında kalıyor. Düzeltme: iki node testinde uç nokta sayısı 10 s'ye kadar tek olana dek bekleniyor; `finally`'de düğümler `destroy_node()` ile kapatılıyor. (6) STATUS (Hat I satırları), rehber (Adım 13–18, Ders 9 ve 10), MVP_PLAN I15 (İlker onayı). (7) Yerel eski dallar silindi (hepsi `develop`ta).
+- Değiştirilen/oluşturulan dosyalar: `ai/experiments/EXP_FUSION_004/{README.md,scenario.yaml,run_exp.py,metrics.json,metrics_exp003_false_alarms.json}`, `ai/experiments/EXP_FUSION_003/run_exp.py`, `ai/eval/eval_perception_motion.py`, `ros2_ws/src/rover_perception/test/{test_detection_node.py,test_colorizer_node.py}`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG,OGRENME_REHBERI}.md`. Repo dışı: `~/ika_data/experiments/EXP_FUSION_004/`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: T1 (0.17 m/s, 0.46 rad/s): kişi 39 / çanta 43 uygun tarama, recall 1.000, destek 1.000, yatay hata medyan 0.131 / 0.158 m; kutu recall 0.995, bleed 0.032; yanlış alarm 5 (2.9/100) → F1 kaldı. T2 (0.35 m/s, 0.93 rad/s): kişi 13 / çanta 18 uygun tarama (yeterli veri yok), recall 1.000; destek 1.000; kutu 0.996; yanlış alarm 2 (2.6/100). EXP_FUSION_003 yanlış alarm: V0 0, V1 6, V2 4, W1 1. Testler 12 taze derlemede 33/33. Validatörler geçti.
+- Çalıştırılmayanlar: kenarı dikkate alan yanlış alarm ölçüsü; bulanıklık (simde yok); gerçek donanım.
+- Git teslimi: Branch `feature/ai-exp-fusion-004-turning`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: none.
+- Açık riskler ve TBD: Test düzeltmesi kök sebebi gideriyor, ama tekrarsızlığın kesin kanıtı değil (12/12 temiz).
+- Sonraki adım: W09 metrik raporu; Oğuzhan Release/bringup yanıtı; Zeynep C2.
+
 ## 2026-11-25 16:45 +03 — AI-MOTION-001 — Hareket halinde algılama, konum ve renklendirme (`EXP_FUSION_003`, MVP I14)
 
 - Kayıt durumu: COMPLETED (I14 DONE; `develop` teslimi PR ile)

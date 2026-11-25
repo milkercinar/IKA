@@ -33,6 +33,17 @@ def pick_person_image():
     return cv2.imread(str(DATASET / "raw" / "images" / image["file_name"]), cv2.IMREAD_COLOR)
 
 
+def single_endpoint(lookup, topic: str, executor, timeout_s: float = 10.0) -> list:
+    """Endpoints of a topic once exactly one is visible. A node destroyed by an earlier test (in this or
+    another test process) can stay in the DDS graph briefly; this was the intermittent "assert 2 == 1"."""
+    deadline = time.time() + timeout_s
+    endpoints = lookup(topic)
+    while len(endpoints) != 1 and time.time() < deadline:
+        executor.spin_once(timeout_sec=0.1)
+        endpoints = lookup(topic)
+    return endpoints
+
+
 @pytest.mark.parametrize("card_name,model", CASES)
 def test_detections_contract_and_version_parameters(card_name, model):
     if not model.is_file() or not (DATASET / "annotated" / "test.json").is_file():
@@ -90,7 +101,7 @@ def test_detections_contract_and_version_parameters(card_name, model):
             assert det.bbox.size_x > 0 and det.bbox.size_y > 0
         assert "person" in {d.results[0].hypothesis.class_id for d in out.detections}
 
-        publishers = node.get_publishers_info_by_topic(contract["detections"]["name"])
+        publishers = single_endpoint(node.get_publishers_info_by_topic, contract["detections"]["name"], executor)
         assert len(publishers) == 1
         assert publishers[0].qos_profile.reliability == ReliabilityPolicy.RELIABLE  # state_reliable
         subscriptions = node.get_subscriptions_info_by_topic(contract["camera_front_image"]["name"])
@@ -108,4 +119,7 @@ def test_detections_contract_and_version_parameters(card_name, model):
             pass
         assert node.get_parameter("dataset_version").value == card["dataset_version"]
     finally:
+        for created in (locals().get("probe"), locals().get("node")):
+            if created is not None:
+                created.destroy_node()
         rclpy.shutdown()

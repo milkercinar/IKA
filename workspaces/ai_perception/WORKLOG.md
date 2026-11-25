@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-25 - AI-TURNING-001 dönüşte algılama/renklendirme, yanlış alarmlar, test kararsızlığı (`EXP_FUSION_004`, MVP I15)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-TURNING-001`, branch `feature/ai-exp-fusion-004-turning`
+- Yapılanlar: Ön kayıt `ca6ccca` (15:42). EXP_FUSION_003 orkestratörü yeniden kullanılabilir yapıldı; değerlendiriciye yanlış alarm, `--min-eligible`, `--experiment`. T1 (0.46 rad/s) ve T2 (0.93 rad/s) kaydı. Yanlış alarmların sonradan incelemesi. `rover_perception` testlerindeki ara sıra hata yakalandı ve giderildi. STATUS ve OGRENME_REHBERI güncellendi.
+- Doğrulama (actually run): T1 7/8 hedef (F1 kaldı); T2 P1/P2/C1 geçti, D1 yeterli veri yok (13/18 < 20), F1 kaldı. Kutu recall 0.995/0.996. 18 yanlış alarmın 18'i kenarda yarım görünen gerçek nesne; olmayan nesne 0/560 tarama. Testler: düzeltme öncesi 10 koşunun 1'inde `assert 2 == 1` (test_detection_node, ikinci model), sonrası 12 taze derlemede 33/33. Validatörler geçti.
+- Çalıştırılmayan: kenar farkında yanlış alarm ölçüsü (yeni ön kayıt gerekir); gerçek donanım.
+- Sonuç: I15 DONE.
+- Sonraki adım: W09 raporu.
+- Handoff: none.
+
 ## 2026-11-25 - AI-MOTION-001 hareket halinde algılama/konum/renklendirme (`EXP_FUSION_003`, MVP I14)
 
 - İnsan sorumlu: Mustafa İlker Çınar
