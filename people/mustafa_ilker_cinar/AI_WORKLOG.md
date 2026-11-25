@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 14:30 +03 — AI-GSSAMPLE-001 — Ground Station ortak örnek paketi (MVP I11, deadline W07 hazırlığı)
+
+- Kayıt durumu: COMPLETED (I11 DONE; `develop` teslimi PR ile)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker AskUserQuestion ile "evet ekle ve başla" dedi (I11), PR #19 review'unun kendi hesabından gönderilmesine izin verdi ve hayvan sınıflarını ileride eklemek istediğini, hatırlatılmasını söyledi. Tasarım, kod, kayıt ve doğrulama Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: (1) PR #19 review'unu göndermek; (2) W07 için Zeynep'in Gazebo'suz kullanabileceği örnek paket; (3) hayvan sınıfı hatırlatması. Contract/şema değişikliği yok.
+- Başlangıç durumu: `origin/develop` `3ef0e99` (#21, #22, #27 merge).
+- Ayrıntılı yapılanlar: (1) PR #19: `gh pr review --request-changes` gönderildi; ancak İlker aynı metni 10:50'de zaten göndermişti — Mustafa İlker Çınar göndermeden önce mevcut review'ları kontrol etmedi, ikinci review'un gövdesi yalnız yeni 8. madde (çakışma notu) olacak şekilde düzenlendi (review 6056458776). (2) Plan: I11 (IN_PROGRESS -> DONE) ve I12 hayvan sınıfları (TODO, İlker kararıyla); kalıcı hatırlatma notu. (3) `ai/tools/ground_station_sample.py` (şema 1.0.0 payload, binary PLY yaz/oku), `export_ground_station_sample.py` (ROS'tan kayıt, birleşik harita voxel seyreltme, manifest), `record_ground_station_sample.sh` (headless sim + test nesneleri + nodlar; ilk 12 s nesnelere bakış, sonra 0.3 rad/s dönüş), `validate_ground_station_sample.py` (host; şema, sha256, PLY), `test_ground_station_sample.py`. (4) İlk kayıt reddedildi (dönüş baştan başladığı için 133 mesajın yalnız 14'ünde kişi; harita 8.3 MB); senaryo ve seyreltme (10 cm) düzeltilip yeniden kaydedildi. (5) Paket README (format notu, Zeynep'ten istenen geri bildirim), `preview_map.jpg`; Zeynep/Oğuzhan HANDOFF.
+- Değiştirilen/oluşturulan dosyalar: `ai/tools/{ground_station_sample.py,export_ground_station_sample.py,record_ground_station_sample.sh,validate_ground_station_sample.py,test_ground_station_sample.py}`, `ai/samples/ground_station_v0.1/{README.md,manifest.json,detections.jsonl,detections_index.csv,colorized_scan.ply,colorized_map.ply,preview_map.jpg}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,WORKLOG,HANDOFF}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: Mustafa İlker Çınar kalıcı notu `animal-classes-reminder`.
+- Kararlar ve contract etkisi: none. Payload'larda `timestamp` = alım anı UTC; simülasyon damgası `detections_index.csv`'de (manifest'te belirtildi).
+- Doğrulama: `validate_ground_station_sample.py`: 131 payload şemaya uygun (sınıflar person 72, backpack 62, truck 1), sha256 eşleşiyor, PLY 29 888 / 116 946 nokta; birim testleri konteynerde 3 geçti + 1 atlandı (jsonschema yok), host'ta 4/4; `validate_person_history.py`, `validate_repository.py` geçti. Tek `truck` (0.51) gerçek yanlış alarm, iki kayıtta da dönüş sırasında görüldü; README'de belirtildi.
+- Çalıştırılmayanlar: Zeynep'in UI'ında gösterim, 3B aktarım protokolü, gerçek sensör verisi.
+- Git teslimi: Branch `feature/ai-i11-ground-station-sample`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar. Önceki görevler entegre: #21 `2c75c33`, #22, #27 `3ef0e99`.
+- Handoff ve bağımlılıklar: Zeynep (örnek paket geri bildirimi + C2), Oğuzhan (R11/R15 bilgi), Baran (PR #19 review).
+- Açık riskler ve TBD: Dönüş sırasında tekrarlanan `truck` yanlış alarmı ileride ölçülmeli; 3B aktarım biçimi TBD.
+- Sonraki adım: Zeynep geri bildirimi ve C2; W08 uçtan uca ölçüm; I12 kararı İlker'de.
+
 ## 2026-11-25 14:00 +03 — AI-REVIEW-002 — Baran'ın PR #19'u (B3, `EXP_GROUND_001`) incelemesi ve yeniden üretimi
 
 - Kayıt durumu: COMPLETED (inceleme metni hazır; GitHub'a İlker gönderecek)

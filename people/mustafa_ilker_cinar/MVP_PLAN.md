@@ -24,6 +24,7 @@ Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfil
 - 2026-11-05 — İlker onayıyla ("senin dediğin sırada devam edelim", EXP_AI_007 sonrası öneri): yeni I8 `dataset_v0.2` ile fine-tune (`EXP_AI_008`) I6'dan önce çalışır; eğitim GPU'da arka planda sürerken I6 için yalnız okuma/araştırma yapılır, I8 kapanınca I6 IN_PROGRESS olur. Kabul kriterleri eğitimden önce `EXP_AI_008` içinde sabitlendi.
 - 2026-11-07 — İlker onayıyla ("senin dediğin gibi devam edelim", I8 sonrası öneri): yeni I9 fine-tune modelinin node'a dağıtımı (ONNX + eşdeğerlik + model kartı ile sınıf eşleme + val'de eşik) I6'dan önce; I6 kararı (yalnız renkli noktalar `x,y,z,rgb`) korunur.
 - 2026-11-25 — İlker onayıyla ("senin dediğin sıradan devam edelim"; önerilen sıra: PR'lar, rehber, W05): yeni I10, `deadlines.pdf` AI W05 hedefi "renkli bulut ve görsel tespiti aynı 3B sahnede tutarlılık açısından ölç" (`EXP_FUSION_002`). Yalnız ölçüm; tespit konumunu yayınlamak ADR/şema değişikliği gerektirdiği için kapsam dışı (HANDOFF ile öneri). C2 NEXT olarak kalır.
+- 2026-11-25 — İlker onayıyla (AskUserQuestion: "evet ekle ve başla"): yeni I11 `deadlines.pdf` AI W07 hazırlığı "renkli 3B bulut çıktısını GCS ile ortak örnek üzerinden göster" — Ground Station için şemaya uygun örnek paket (tespit payload'ları + renkli bulut PLY + manifest + format notu). Zeynep'in cevabı beklenmeden; format değişirse güncellenir. Aynı onayda İlker hayvan sınıflarını (ör. `dog`) "ilerleyen süreçte eklemeyi düşünüyorum, hatırlat" dedi: I12 TODO olarak kaydedildi.
 
 ## AI Oturum Kuralları
 
@@ -51,6 +52,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I9 | Fine-tune modelinin `/perception/detections` node'una dağıtımı | DONE | I8 | `EXP_AI_009`: ONNX eşdeğerlik, model kartı, val'de eşik, node testleri ve Gazebo canlı |
 | I6 | Minimum ön kamera RGB–LiDAR renklendirme | DONE | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
 | I10 | Renkli bulut ile tespit tutarlılığı ve 3B konum (W05) | DONE | I6, I9 | `EXP_FUSION_002`: önceden sabitlenmiş destek, konum ve mesafe hedefleri |
+| I11 | Ground Station ortak örnek paketi (W07 hazırlığı) | DONE | I6, I9, I10 | Şemaya uygun tespit payload'ları + renkli bulut PLY + manifest; Zeynep'e HANDOFF |
+| I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
 | C2 | Zeynep'e görsel sınıf listesi handoff | NEXT | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
@@ -171,6 +174,23 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [x] `EXP_FUSION_002` önceden sabitlenmiş T1–T3 hedefleri geçti/kaldı olarak raporlandı. (2026-11-25: üçü de geçti; destek %100, yatay hata medyan 0.154 m / p95 0.175 m, mesafe hatası medyan 0.151 m; hata sabit ön-yüzey sapması.)
   - [x] Konum önerisi (şema/ADR ihtiyacı) Oğuzhan ve Zeynep'e HANDOFF ile iletildi (2026-11-25).
 - Son oturum: 2026-11-25 `AI-LOCALIZE-001` (AI_WORKLOG).
+
+### I11 — Ground Station ortak örnek paketi (W07 hazırlığı)
+
+- Durum: DONE
+- Bağımlılık: I6 (renkli bulut), I9 (dağıtılmış model), I10 (konum).
+- Kapsam: Gazebo demosundan kaydedilmiş, `simulated` etiketli örnek paket: `perception/detections` MQTT payload'ları (şema 1.0.0), renkli bulut tek tarama ve birleşik harita PLY, manifest (sha256, frame, birim). Gateway eşlemesi (R11) Oğuzhan'ın; 3B aktarım protokolü TBD, bu yalnız ortak örnek.
+- Kabul kriterleri:
+  - [x] Payload'ların tamamı `interfaces/schemas/perception_detections.schema.json` ile doğrulanıyor (2026-11-25: 131/131).
+  - [x] PLY dosyaları geri okunup nokta sayısı/renk/frame manifest ile tutarlı (test) (`validate_ground_station_sample.py` + 4 birim testi).
+  - [x] Paket ve format notu Zeynep'e (ve R11 için Oğuzhan'a) HANDOFF ile iletildi (2026-11-25).
+- Son oturum: 2026-11-25 `AI-GSSAMPLE-001` (AI_WORKLOG).
+
+### I12 — Hayvan sınıfları (İlker'in ileride kararıyla)
+
+- Durum: TODO
+- Not: 2026-11-25'te İlker "ilerleyen süreçte eklemeyi düşünüyorum, bana hatırlat" dedi. Model şu an COCO'daki `dog` vb. tespitleri atıyor (yalnız 4 sınıf). Eklemek: ekip kararı, Zeynep'in sınıf listesi, `dataset_v0.3` (Gazebo hayvan modelleri), yeniden fine-tune ve ölçüm (~1 hafta). Başlamadan İlker onayı gerekir.
+- Son oturum: —
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 

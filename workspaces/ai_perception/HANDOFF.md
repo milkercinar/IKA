@@ -2,6 +2,18 @@
 
 ## Açık Teslimler
 
+### 2026-11-25 - Ground Station ortak örnek paketi `ai/samples/ground_station_v0.1` (W07 hazırlığı)
+
+- Status: OPEN (bilgi + geri bildirim)
+- Gönderen: Mustafa İlker Çınar (AI-GSSAMPLE-001 / MVP I11; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Zeynep Çakır (TURAN Ground); bilgi: Oğuzhan Elmas (R11 Gateway tespit eşlemesi, R15 renkli bulut entegrasyonu)
+- Görev sahibi: Mustafa İlker Çınar (paket), Zeynep Çakır (gösterim)
+- İstenen eylem veya karar: Gazebo açmadan geliştirme için simülasyon etiketli örnek: `detections.jsonl` (131 MQTT `perception/detections` 1.0.0 payload'ı, şemaya birebir uygun), `colorized_scan.ply` ve `colorized_map.ply` (`map`, metre, REP-103; binary PLY x,y,z float32 + red,green,blue uchar), `manifest.json` (sha256, sürümler, `simulated: true`), `preview_map.jpg`. Zeynep'ten: (1) PLY düzeni 3B görüntüleyicisine uygun mu, (2) tespitlerde eksik bilgi var mı (konum/mesafe önerisi ayrı HANDOFF'ta). Oğuzhan için: payload'lar R11 eşlemesi için referans; ham bulut MQTT'ye girmez, 3B aktarım TBD.
+- İlgili model/dataset/config/interface: `ai/samples/ground_station_v0.1/README.md`; `ai/tools/{export_ground_station_sample.py,record_ground_station_sample.sh,validate_ground_station_sample.py,ground_station_sample.py}`; `interfaces/schemas/perception_detections.schema.json` 1.0.0.
+- Mevcut doğrulama: `validate_ground_station_sample.py` geçti (131 payload şema, sha256, PLY sayıları); paket içinde bilerek bırakılmış tek bir gerçek yanlış alarm (`truck` 0.51) README'de belirtildi.
+- Kabul ölçütü: Zeynep paketi açıp geri bildirim verir; gerekli biçim değişikliği kayda geçer.
+- Sonraki adım: W07'de (7–13 Ara) Zeynep'in ekranında gösterim denemesi.
+
 ### 2026-11-25 - Öneri: tespitlere 3B konum/mesafe (ADR ve şema kararı)
 
 - Status: OPEN (öneri + karar)
