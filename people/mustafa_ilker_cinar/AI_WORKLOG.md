@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 — AI-LEARN-001 (ek 4) — Rehber ders formatında yeniden yazıldı; branch güncel develop ile doğrulandı
+
+- Kayıt durumu: COMPLETED (aynı PR #22)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker 2026-11-12'de rehberin daha açıklayıcı, biraz daha kısa ve ders gibi anlatılmasını istedi; 2026-11-25'te "senin dediğin sıradan devam edelim" dedi.
+- Kişinin bu görevdeki rolü: owner (öğrenen)
+- İstek ve kapsam: `OGRENME_REHBERI.md`'nin yeniden düzenlenmesi; güncel `develop` ile tutarlılık.
+- Başlangıç durumu: `feature/ai-learning-guide` (`41b216b`); `origin/develop` R7, R8 ve R13 dilimleriyle ilerlemişti.
+- Ayrıntılı yapılanlar: (1) 2026-11-12: `origin/develop` branch'e merge edildi (çakışma yok, `3bec7f6`); `rover_perception` `colcon test` 29/0/0; `demo_perception.sh start` güncel kodla çalıştı (12 s'de 51 mesaj, hepsinde `person` + `backpack`); `/cmd_vel` ile rover 0.81 m ilerleyip durdu; `rover_vehicle` ön engel kapısı (`front_obstacle_blocked`) görüldü. (2) 2026-11-25: Rehber 10 ders + 3 ek olarak yeniden yazıldı (1020 -> ~590 satır); her derste amaç, "Akılda kalsın" özeti ve kendini sınama soruları; eskimiş bilgiler güncellendi (Oğuzhan R6–R8 DONE, R13 sürüyor; ön engel kapısı; W05 takvim durumu; PR #21/#22 açık).
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: Yukarıdaki test ve demo koşuları; `validate_person_history.py`, `validate_repository.py`.
+- Çalıştırılmayanlar: `drive` etkileşimli klavye testi (yerine `/cmd_vel` yayını ile hareket doğrulandı).
+- Git teslimi: `feature/ai-learning-guide` (PR #22, #21 üzerine). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: None yeni.
+- Açık riskler ve TBD: PR #21 ve #22 2026-11-07'den beri açık; I6 `develop`ta değil.
+- Sonraki adım: İlker #21 ve #22'yi merge eder; W05 renkli bulut–tespit tutarlılığı (EXP_FUSION_002).
+
 ## 2026-11-07 — AI-LEARN-001 (ek 3) — Rehberde "Senin rolün ve kararların", eksik görevler ve PR #11 açık işi
 
 - Kayıt durumu: COMPLETED (aynı PR #22)
