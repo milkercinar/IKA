@@ -24,7 +24,7 @@ map_projection:
     slope_cost_scale: 0.5        # R16: slope cost = scale * slope / max_slope below the lethal slope
     slope_comfort_deg: 12.0      # R16: above this, + slope_steep_cost x (slope - comfort) / (max - comfort)
     slope_steep_cost: 0.3        #      (15 deg -> 57/99, 17 deg -> 72/99; flanks near the limit are avoided)
-    slope_hysteresis_deg: 1.5    # R16: a too-steep cell is cleared only below max_slope_deg - this
+    slope_hysteresis_deg: 0.0    # R16: a too-steep cell is cleared only below max_slope_deg - this (off: hm13 showed no gain, and it kept view errors on a summit lethal, hm18)
     max_slope_deg: 18.0          # placeholder: lethal ground slope (R16 EXP_TERRAIN_004: tracks slipped turning on 18-19 deg mesh flanks; climbed 16 deg cleanly)
     rough_cost: 0.3              # placeholder: cost share of repeated sub-obstacle steps (clods, small stones)
     rough_min_height_m: 0.10     # placeholder: lower bound of the roughness band

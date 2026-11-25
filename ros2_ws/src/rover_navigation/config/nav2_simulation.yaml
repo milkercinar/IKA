@@ -236,7 +236,12 @@ global_costmap:
       # between a box and a rock where the front gate cut forward motion and the
       # map gate cut the turn: the rover locked (EXP_SURVEY_003 attempt 13).
       footprint_padding: 0.1
-      plugins: [traversability_layer, obstacle_layer, inflation_layer]
+      # R16 (EXP_TERRAIN_004 hm20): no 2D scan layer in the global costmap. Pitched on a flank, the
+      # base_link-level scan marked the rising ground ahead within 1 m; with lethal steep cells behind,
+      # the start was enclosed and every plan failed while traversability showed open ground. The
+      # 3D map (1 Hz) carries obstacles for planning; local costmap, Collision Monitor and the
+      # vehicle front gate keep the scan for close range.
+      plugins: [traversability_layer, inflation_layer]
       # R14 (ADR R14 dilim 1): suspected-hazard keep-out zones from rover_hazard;
       # the mask is lethal inside each zone, so global plans go around it.
       filters: [keepout_filter, transit_filter]
@@ -294,7 +299,11 @@ planner_server:
     planner_plugins: [GridBased]
     GridBased:
       plugin: nav2_navfn_planner/NavfnPlanner
-      tolerance: 0.5
+      # R16 (EXP_TERRAIN_004 hm18): a summit seen from below at a grazing angle carried view errors
+      # (steps/obstacles above the true top) within 0.4 m of the goal, so no plan was found at 0.5 m.
+      # At 1.0 m the planner leads to the nearest free cell; the goal checker still uses the goal,
+      # and the close view corrects the map.
+      tolerance: 1.0
       use_astar: true
       # The 3D map grows while driving: unobserved cells may be planned through
       # and are replanned once seen. Unobserved is never reported as free.

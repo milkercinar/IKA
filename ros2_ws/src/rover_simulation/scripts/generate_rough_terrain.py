@@ -449,6 +449,50 @@ def mountain_apron_trees(w: World, cfg, starts):
         raise RuntimeError("mountain_apron_trees: not enough free apron cells")
 
 
+def mountain_summit_rocks(w: World, cfg):
+    """Seeded boulders on the dome top, clear of the highest point (the summit goal)."""
+    f = (cfg.get("features") or {}).get("summit_rocks")
+    if not f:
+        return
+    xs, ys, Z = mountain_heights(cfg)
+    step = xs[1] - xs[0]
+    gy, gx = np.gradient(Z, step)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    ti, tj = np.unravel_index(np.argmax(Z), Z.shape)
+    top = (float(xs[tj]), float(ys[ti]))
+    iy, ix = np.nonzero((Z >= f["min_height_share"] * Z.max()) & (slope < f["max_slope_deg"]))
+    rng = np.random.default_rng(cfg["features"]["seed"] + 2)
+    mount = next(s for s in w.structures if s["kind"] == "mountain")
+    taken = [(it["xy"][0], it["xy"][1]) for it in mount.get("features", [])]
+    k = 0
+    for idx in rng.permutation(len(iy)):
+        if k >= f["count"]:
+            break
+        x, y = float(xs[ix[idx]]), float(ys[iy[idx]])
+        if math.hypot(x - top[0], y - top[1]) < f["summit_clearance_m"]:
+            continue
+        if any(math.hypot(x - px, y - py) < f["spacing_m"] for px, py in taken):
+            continue
+        size = rng.uniform(*f["size_m"])
+        sel = (np.abs(xs - x) <= size / 2 + step)[None, :] & (np.abs(ys - y) <= size / 2 + step)[:, None]
+        z0 = float(Z[sel].min())
+        if k < f.get("trees", 0):
+            trees = cfg["features"]["trees"]
+            r, h = rng.uniform(*trees["trunk_radius_m"]), rng.uniform(*trees["height_m"])
+            w.cylinder(f"mountain_summit_tree_{k}", (x, y, z0 + h / 2 - 0.05), r, h, "bark")
+            kind, radius = "summit_tree", r
+        else:
+            w.box(f"mountain_summit_rock_{k}", (x, y, z0 + size * 0.35), (0, 0, rng.uniform(0, math.pi)),
+                  (size, size * rng.uniform(0.6, 1.0), size * 0.7), "rock")
+            kind, radius = "summit_rock", size / 2
+        taken.append((x, y))
+        mount.setdefault("features", []).append({"kind": kind, "xy": [round(x, 2), round(y, 2)],
+                                                 "radius_m": round(radius, 2)})
+        k += 1
+    if k < f["count"]:
+        raise RuntimeError("mountain_summit_rocks: not enough free dome cells")
+
+
 def mountain_features(w: World, cfg):
     """Seeded boulders and trees on the mountain's steep flanks (localization features). Each sits on the
     lowest surface point under its footprint, so it is partly buried on the slope, never floating."""
@@ -507,6 +551,7 @@ def generate(config: dict):
     mountain(w, courses["mountain"])
     mountain_features(w, courses["mountain"])
     mountain_apron_trees(w, courses["mountain"], config["starts"])
+    mountain_summit_rocks(w, courses["mountain"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,

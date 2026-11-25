@@ -106,7 +106,11 @@ def test_mountain_features_sit_on_steep_flanks_only():
     xs, ys, z = gen.mountain_heights(cfg)
     gy, gx = np.gradient(z, xs[1] - xs[0])
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
-    flank = [f for f in mount["features"] if f["kind"] != "apron_tree"]
+    flank = [f for f in mount["features"] if f["kind"] not in ("apron_tree", "summit_rock", "summit_tree")]
+    rocks = [f for f in mount["features"] if f["kind"] in ("summit_rock", "summit_tree")]
+    assert len(rocks) == cfg["features"]["summit_rocks"]["count"]
+    ti, tj = np.unravel_index(np.argmax(z), z.shape)
+    assert min(math.hypot(f["xy"][0] - xs[tj], f["xy"][1] - ys[ti]) for f in rocks) >= 3.0
     apron = [f for f in mount["features"] if f["kind"] == "apron_tree"]
     assert len(flank) == cfg["features"]["boulders"]["count"] + cfg["features"]["trees"]["count"]
     assert len(apron) == cfg["features"]["apron_trees"]["count"]

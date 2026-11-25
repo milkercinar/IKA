@@ -136,3 +136,37 @@ Denemeler hm6–hm9 (2026-11-25 21:00–22:30, sayılmadı):
   - Sonuç: tarama katmanı kapalıyken de 201 kez "collision ahead" (en yüksek z 2.64 m). **2B dilim hipotezi çürütüldü.**
   - Neden: RPP aracın 1.5 × 0.77 m ayak izini yol boyunca denetliyor. NavFn ise yalnız merkezi iç yarıçap (~0.4 m) kadar geçilmez hücreden uzak tutuyor. Eğri yolda ayak izinin önü geçilmez eğim hücrelerinin üstüne taşıyor. Planlayıcı ile kontrolcü farklı biçimleri denetliyor.
 - hm16: Hybrid-A* (ayak izi her yönde) + 18° + IMU 0.5.
+- hm16 (Hybrid-A* + 18°): en yüksek 1.93 m, 151 kez "collision ahead". Daha iyi değil; NavFn'e dönüldü.
+  - Açıklama: RPP, şu anki pozdan havuç noktasına (~1.5 s ileri) bir yay öngörüp ayak izini o yay boyunca denetliyor. Eğri yolda yay köşeyi kesip yolun yanındaki geçilmez hücrelere değiyor. Plan bu hücrelere çok yakın.
+- hm17 (NavFn + global şişirme 1.0 → 1.5 m, azalma 3.0 → 1.5; yerel harita aynı):
+  - **"collision ahead" 0.** Araç map (17.7, −4.7)'ye, 2.63 m'ye çıktı (zirveye ~7 m).
+  - Sonra planlayıcı "failed to create plan": zirveye yol bulamadı. GLIM hatası yavaş 1 m'ye çıktı.
+- Çevrimdışı: gerçek arazide başlangıç–zirve bağlı (16° sınır ve 1 m pay ile bile, güney koridoru). "Yol yok" haritadan geliyor. Şüphe: eğim histerezisi; bir kez > 18° okunan hücre 16.5°'nin altına inmeden temizlenmiyor ve geçitler kalıcı kapanabiliyor.
+- hm18: aynı kod, bütün dökümlerle.
+- hm18 (dökümlerle): harita genel olarak sağlam; zirve (G) düşük maliyetli alanda, batısında geniş geçilmez yamaç bandı, güneyden geçilebilir hücreler var.
+  - Bağlantı denetimi: 0.2 m payla bağlı; **0.4 m payla zirve hedef hücresinin kendisi kapanıyor**. Zirvenin 1 m çevresinde O/S/P hücreleri var; en düşük dönüşleri 3.26–3.42 m, gerçek tepeden (map z ≈ 3.13) yüksek. Aşağıdan sıyırarak görülen tepenin görüş hataları.
+  - NavFn'in 0.5 m toleransı içinde aracın iç yarıçap payını taşıyan boş hücre kalmıyor: "failed to create plan".
+- hm19:
+  - planlayıcı toleransı 0.5 → 1.0 m (en yakın boş hücreye yol; hedef denetimi yine hedefe göre; yakın görüş haritayı düzeltir);
+  - eğim histerezisi kapalı (hm13'te kazanç yoktu, hm18'de zirvedeki hataları yapışkan tutuyordu).
+- hm19 (tolerans 1.0 m, histerezis yok):
+  - plan hatası 0. Araç zirvenin güney-doğusuna yaklaştı (map 25.6, −5.2), en yüksek 2.59 m.
+  - Ama **GLIM erken kaydı**: sim 60–78 s'de zirve kubbesine doğudan yaklaşırken 1.4 m, sonra 7 m. "collision ahead" 207; a `ABORTED`.
+  - GLIM güvenilirliği koşudan koşuya çok değişiyor: hm11/hm13 ≤ 0.4 m, hm19 7 m. Kaydığı yer yüksekte: etek ağaçları aşağıda kalıyor, kubbe üstü özelliksiz.
+- hm20: kubbe üstüne 5 kaya (yükseklik ≥ %55, eğim < 14°, zirveden ≥ 3 m; birim testi), zirveye 4.6–7.8 m.
+- hm20 (kubbe kayaları):
+  - en yüksek 2.41 m; GLIM 0.3–1.7 m;
+  - 13 plan hatası, 76 "collision ahead";
+  - sıkışma yine map (17, −5)'te.
+  Plan hatası anındaki geçilebilirlik haritası açık: zirve geniş "3" bölgesinde, sürülmüş alana bağlı. Neden haritada değil.
+- hm21: global maliyet haritasında 2B tarama katmanı yok (yerel harita, Collision Monitor ve ön kapı taramayı korur).
+  - "collision ahead" 0; plan hatası 26.
+  - GLIM yine (17–18, −4.5)'te 1–2 m kaydı; o hatayla harita tutarsızlaşıyor.
+- Açıklama: GLIM kırpması gövde düzleminin 0.225 m altını atıyor. **Dışbükey** kubbe üstünde öndeki zemin düzlemin altına düşüyor, hepsi kırpılıyor. Geriye yalnız yukarı çıkanlar kalıyor; yarı gömülü 0.5–0.8 m kayalar banda ancak giriyor. İçbükey vadide çok zemin düzlemin üstünde kalıyor; bu yüzden aşağıda GLIM sağlamdı.
+- hm22: kubbe üstünde 4 ağaç (2.5–5 m) + 2 kaya.
+- hm22 (kubbe ağaçları): aynı bölge, aynı belirti. En yüksek 2.51 m, GLIM ~1 m, 14 plan hatası, 140 "collision ahead".
+- Gece değerlendirmesi (hm1–hm22):
+  - araç 1.5 m'den tutarlı ~2.5 m'ye çıkıyor (zirve 3.25 m);
+  - GLIM sapması kaçaklardan (9e8 m) ~1 m'ye indi.
+  - Kalan son 7 m için büyük olasılıkla arazi yönelimli bir GLIM kırpması gerekiyor (gövde düzlemi yerine yerel zemine göre). Ayrı bir tasarım işi.
+  - Genel iyileştirmeler (köprü olabilirlik kapısı, IMU 0.5, 18°, maliyet haritası ve kurtarma ayarları) düz alan regresyonuna giriyor.

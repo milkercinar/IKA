@@ -65,6 +65,15 @@ courses:
         max_slope_deg: 8.0
         spacing_m: 2.5
         start_clearance_m: 3.0
+      summit_rocks:              # boulders on the dome top (height >= min_height_share x max, slope < max_slope_deg),
+        count: 6                 # at least summit_clearance_m from the highest point: GLIM drifted near the bare
+        min_height_share: 0.55   # summit (EXP_TERRAIN_004 hm19, 1.4 -> 7 m)
+        max_slope_deg: 14.0
+        summit_clearance_m: 3.0
+        spacing_m: 2.0
+        size_m: [0.5, 0.8]
+        trees: 4                 # the first ones are trees: on a convex top the crop drops the ground below the
+                                 # body plane, low rocks barely clear the band (hm20/hm21: GLIM 1-2 m)
   rocks:             # P8: seeded rock field on flat ground
     origin: [-30.0, 40.0]
     size_m: [12.0, 12.0]
