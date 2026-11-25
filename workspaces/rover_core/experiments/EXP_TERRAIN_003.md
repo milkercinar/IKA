@@ -77,3 +77,15 @@ Denemeler r7–r8 (2026-11-25 02:35–03:00, sayılmadı):
 - Açıklama (en olası, ölçülmedi): GPU LiDAR'ın derinlik kenarındaki karışık piksel / "veil" noktaları. Platform kenarının ötesindeki ışınlar kenar ile uzak rampa arasında ara mesafeler döndürüyor. Gerçek LiDAR'larda da var.
 - Sonraki adım: düzenli bulutta (dikey × yatay) kenar ardı karışık nokta süzgeci. Uzak zemini silmemesi şart (uzakta art arda ışınlar arasında da büyük mesafe atlaması olur). Önce kaydedilmiş bulutla çevrimdışı tasarım ve test.
 
+
+Bulut sondası ve r9 (2026-11-25, sayılmadı):
+
+- "Veil" açıklaması **desteklenmedi**. Ham düzenli bulut platformdan kaydedildi (`test_jitter.py` sondası, yalnız tanı). Doğuya bakarken r > 2 m'deki iniş rampası noktaları yüzeyin 3–6 cm üstünde; yerinde 180° dönüşten sonra çıkış rampasının 4 641 noktasında p99 5.6 cm, 0.12 m'yi aşan nokta yok.
+- Asıl neden: **tahmini yükseklik kayması**. Nav2 koşusunda araç platformdayken `base_link` z 1.22 m, gerçek (başlangıca göre) 1.00 m. Palet rampada kayıyor; EKF dikey hızı palet hızından aldığı için tırmanışı fazla sayıyor. `level_correction` z'yi ilk değerinde tuttuğundan hata düzelmiyordu. Platformdan görülen rampa 0.22 m yukarıda yerleşip "engel" oldu.
+- Düzeltme (`lio_map_bridge`): `map → odom` z artık GLIM yüksekliğini birinci derece süzgeçle izliyor. Yerinde dönerken (yaw hızı > 0.2 rad/s) ve sonrasında 2 s donuk kalıyor; GLIM z yalnız dönüşte oynuyor (EXP_TERRAIN_002 r12).
+- r9 (zaman sabiti 30 s): platformda z 1.18 → 1.02 m'ye yakınsadı. Ama yakınsama sürerken yeni taramalar aynı zemini alta yerleştirdi; çift yüzey oluştu ve 80. dökümde aracın kendi ayak izi bile engel. b yine `ABORTED`.
+- r10: zaman sabiti 5 s (tırmanışta gecikme hatası birkaç cm).
+- r10 (5 s): b yine `ABORTED`. Platformdan dönüşte ileri kapı "mapped hazard ahead" ve RPP "collision ahead". Kapı artık engelleyen ilk örneğin `map` konumunu da logluyor (`... at (x, y)`; yalnız tanı metni, sözleşme değil).
+- r11: engel hücresi rampanın ortasında (z 0.54, yüzey temiz). Hücreye platformdan ve inişten 0.1–0.25 m yukarıda dönüşler eklendi. Platformda z hâlâ +8 cm; sonda (araç takılı) GLIM'e göre −13 cm. GLIM zemin bandını eşleştirmede kullanmadığı için z zayıf. 0.15 m engel bandı için 0.1–0.15 m'lik tutarsızlık yetiyor.
+- Ayrıca r11 kapanışta `parameter_bridge` −6 ile çöktü (kapanış; izlenecek).
+- r12 düzeltmesi (`map_projection`, zemin teması yükseklik düzeltmesi): her tarama z'de kaydırılıyor; gövde altında haritalanmış zemin palet temas düzlemine oturuyor (ayak izi örneklerinde %75'lik dilim; tepe noktasında gövde en yüksek desteğe oturur). Zemin referansı hücre başına yakın yer dönüşlerinin ortalaması; en düşük dönüş gürültüden ~4 cm aşağıda kalıyor ve zincirlenince aşağı kayardı. Kazanç 0.3 / tarama, 0.25 m'den büyük sıçrama yok sayılıyor. Hepsi simülasyon yer tutucusu.

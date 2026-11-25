@@ -165,3 +165,48 @@ def test_shadow_needs_a_low_edge_so_ground_above_the_sensor_is_not_a_drop():
     assert th.shadow_hazard(observed, views, driven, 3, rim_low)[30, np.argmin(abs(cx[0] - 2.1))]
     no_low = np.zeros_like(observed)                                  # rim above the rover (ramp top)
     assert not th.shadow_hazard(observed, views, driven, 3, no_low).any()
+
+
+def test_plane_residual_keeps_ramps_and_flags_rocks():
+    n = 40
+    ramp = np.tile(np.arange(n) * RES * math.tan(math.radians(25.0)), (n, 1))
+    seen = np.ones((n, n), dtype=bool)
+    res = th.plane_residual(ramp, seen, 5, RES)
+    assert np.all(res[2:-2, 2:-2] < 1e-6)                              # a plane is its own fit
+    crest = np.tile(np.minimum(np.arange(n) * RES, 4.0) * math.tan(math.radians(25.0)), (n, 1))
+    assert th.plane_residual(crest, seen, 5, RES)[20, 18:23].max() < 0.1  # ramp top: a gentle kink
+    rock = np.zeros((n, n))
+    yy, xx = np.indices((n, n))
+    rock += np.clip(0.3 - 0.75 * np.hypot(xx - 20, yy - 20) * RES, 0.0, None)  # 0.3 m round rock, r 0.4 m
+    assert th.plane_residual(rock, seen, 5, RES)[20, 20] > 0.15
+    sparse = np.zeros((n, n), dtype=bool)
+    sparse[20, 20] = True
+    assert np.isinf(th.plane_residual(rock, sparse, 5, RES)[20, 20])  # too few cells to fit
+
+
+def _pose(x, y, z, pitch=0.0):
+    c, s = math.cos(pitch), math.sin(pitch)
+    t = np.eye(4)
+    t[:3, :3] = [[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]]
+    t[:3, 3] = [x, y, z]
+    return t
+
+
+def test_contact_offset_matches_the_mapped_ground_under_the_body():
+    n, origin = 60, -6.0
+    cx, cy = th.cell_centres((n, n), origin, RES)
+    box = ((-0.7, -0.44), (0.9, 0.44))
+    flat = np.full((n, n), 1.0)
+    ok = np.ones((n, n), dtype=bool)
+    # Pose says base_link z 1.34 on ground mapped at 1.0: the pose is 0.22 m too high.
+    off = th.contact_offset(flat, ok, origin, RES, _pose(0.0, 0.0, 1.34), *box, 0.12)
+    assert off == pytest.approx(-0.22, abs=1e-6)
+    tan = math.tan(math.radians(15.0))
+    ramp = cx * tan                                                   # 15 deg ramp rising in +x
+    pitched = _pose(1.0, 0.0, tan + 0.12 / math.cos(math.radians(15.0)), pitch=-math.radians(15.0))
+    assert abs(th.contact_offset(ramp, ok, origin, RES, pitched, *box, 0.12)) < 0.04  # consistent: ~0
+    crest = np.minimum(cx, 0.0) * tan                                 # ramp up to x = 0, then flat
+    level = _pose(-0.1, 0.0, 0.12)                                    # level body over the crest
+    assert th.contact_offset(crest, ok, origin, RES, level, *box, 0.12) == pytest.approx(0.0, abs=0.01)
+    unseen = np.zeros((n, n), dtype=bool)
+    assert th.contact_offset(flat, unseen, origin, RES, level, *box, 0.12) is None

@@ -155,6 +155,15 @@ def grid_values(grid: OccupancyGrid, pose, points):
     return values
 
 
+def where_blocked(pose, points, mask) -> str:
+    """' at (x, y)': map position of the first blocking sample, for the gate's log and diagnostics."""
+    i = int(np.argmax(mask))
+    x, y, yaw = pose
+    c, s = math.cos(yaw), math.sin(yaw)
+    px, py = points[i]
+    return f" at ({x + c * px - s * py:.1f}, {y + s * px + c * py:.1f})"
+
+
 def clamp(value, limit):
     return max(-limit, min(limit, value))
 
@@ -358,13 +367,14 @@ class RoverVehicle(Node):
         else:
             if forward:
                 distance = max(self.min_forward_m, linear * self.horizon)
-                values = grid_values(self.grid, pose, swept_points(self.footprint, self.footprint_samples, linear_m=distance))
+                points = swept_points(self.footprint, self.footprint_samples, linear_m=distance)
+                values = grid_values(self.grid, pose, points)
                 if np.any(values >= LETHAL):
                     forward_blocked = True
-                    reasons.append("mapped hazard ahead")
+                    reasons.append("mapped hazard ahead" + where_blocked(pose, points, values >= LETHAL))
                 elif np.any(values == UNKNOWN):
                     forward_blocked = True
-                    reasons.append("unobserved ground ahead")
+                    reasons.append("unobserved ground ahead" + where_blocked(pose, points, values == UNKNOWN))
             if reversing:
                 distance = max(self.min_reverse_m, abs(linear) * self.horizon)
                 values = grid_values(self.grid, pose, swept_points(self.footprint, self.footprint_samples, linear_m=-distance))
@@ -376,10 +386,11 @@ class RoverVehicle(Node):
                     reasons.append("unobserved ground behind")
             if turning:
                 angle = math.copysign(max(self.min_turn_rad, abs(angular) * self.horizon), angular)
-                values = grid_values(self.grid, pose, swept_points(self.footprint, self.footprint_samples, angle_rad=angle))
+                points = swept_points(self.footprint, self.footprint_samples, angle_rad=angle)
+                values = grid_values(self.grid, pose, points)
                 if np.any(values >= LETHAL):
                     turn_blocked = True
-                    reasons.append("mapped obstacle in the turning sweep")
+                    reasons.append("mapped obstacle in the turning sweep" + where_blocked(pose, points, values >= LETHAL))
         result = (reverse_blocked, turn_blocked, forward_blocked, ", ".join(reasons) or "clear", key)
         self.map_check = (now, result)
         return result[:4]

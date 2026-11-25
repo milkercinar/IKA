@@ -88,6 +88,49 @@ def slope_limited_envelope(height: np.ndarray, radius_cells: int, res: float, ta
     return out
 
 
+def plane_residual(height: np.ndarray, valid: np.ndarray, window: int, res: float,
+                   min_share: float = 0.5, where: np.ndarray | None = None) -> np.ndarray:
+    """Per cell, |height - the least-squares plane fitted to the valid cells of the window around it|
+    (+inf where fewer than min_share of the window is valid or the fit is degenerate). Only cells in
+    `where` (default: all valid cells) are solved; the others are +inf.
+
+    A ramp or a hillside is planar at the scale of the rover's footprint, a rounded rock is not:
+    cell-to-cell smoothness alone let 0.3 m rocks on the flat field pass as "climbable slope" and
+    dropped them from /mapping/map (R16 WIP, test_sim_mapping recall 0.79)."""
+    from scipy.ndimage import uniform_filter  # local import keeps the module importable without scipy
+
+    v = valid.astype(float)
+    z = np.where(valid, height, 0.0)
+    rows, cols = height.shape
+    yy, xx = np.indices((rows, cols), dtype=float)
+    xx *= res
+    yy *= res
+
+    def mean(a):
+        return uniform_filter(a, size=window, mode="constant", cval=0.0)
+
+    out = np.full(height.shape, np.inf)
+    n = mean(v)
+    todo = valid & (n >= min_share) & (where if where is not None else True)
+    if not todo.any():
+        return out
+    # Offsets from each cell would be better conditioned; with x, y in metres over <= 100 m float64 is ample.
+    sx, sy, sz = mean(v * xx)[todo], mean(v * yy)[todo], mean(z)[todo]
+    sxx, syy, sxy = mean(v * xx * xx)[todo], mean(v * yy * yy)[todo], mean(v * xx * yy)[todo]
+    sxz, syz, nn = mean(z * xx)[todo], mean(z * yy)[todo], n[todo]
+    a = np.stack([np.stack([sxx, sxy, sx], -1), np.stack([sxy, syy, sy], -1), np.stack([sx, sy, nn], -1)], -2)
+    rhs = np.stack([sxz, syz, sz], -1)
+    # Degenerate windows (cells on one line): the determinant vanishes against a well-spread window's.
+    ok = np.abs(np.linalg.det(a)) > 1e-6 * nn ** 3 * (res * window) ** 4
+    res_todo = np.full(nn.shape, np.inf)
+    if ok.any():
+        coef = np.linalg.solve(a[ok], rhs[ok][..., None])[..., 0]
+        plane = coef[:, 0] * xx[todo][ok] + coef[:, 1] * yy[todo][ok] + coef[:, 2]
+        res_todo[ok] = np.abs(height[todo][ok] - plane)
+    out[todo] = res_todo
+    return out
+
+
 def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
     """Per cell, the largest |height difference| to a valid 8-neighbour (0 where none)."""
     h = np.where(valid, height, np.nan)
@@ -191,6 +234,33 @@ def footprint_cells(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: flo
     dx, dy = cx - x, cy - y
     u, v = c * dx + s * dy, -s * dx + c * dy
     return (u >= box_min_xy[0]) & (u <= box_max_xy[0]) & (v >= box_min_xy[1]) & (v <= box_max_xy[1])
+
+
+def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float, res: float,
+                   map_from_base: np.ndarray, box_min_xy, box_max_xy, below_base_m: float,
+                   percentile: float = 75.0, min_samples: int = 12, spacing: float = 0.1):
+    """Height correction from the ground the rover stands on: mapped ground under the body minus the
+    track contact plane (base_link - below_base_m, rotated with the body's roll and pitch), as the
+    given percentile over the footprint samples; None with fewer than min_samples mapped samples.
+
+    The body rests on the highest support (a crest under the middle, ground falling away front and
+    back), so a high percentile, not the median. The cells under the body were mapped earlier from
+    in front; matching them keeps the 2.5D map consistent while the pose height drifts (track slip
+    on a 15 deg ramp: +0.22 m, GLIM: -0.13 m, EXP_TERRAIN_003 r8-r11)."""
+    us = np.arange(box_min_xy[0] + spacing / 2, box_max_xy[0], spacing)
+    vs = np.arange(box_min_xy[1] + spacing / 2, box_max_xy[1], spacing)
+    u, v = np.meshgrid(us, vs)
+    pts = np.stack([u.ravel(), v.ravel(), np.full(u.size, -below_base_m)], axis=1)
+    m = pts @ map_from_base[:3, :3].T + map_from_base[:3, 3]
+    ix = np.floor((m[:, 0] - origin) / res).astype(int)
+    iy = np.floor((m[:, 1] - origin) / res).astype(int)
+    rows, cols = ground_mean.shape
+    inside = (ix >= 0) & (iy >= 0) & (ix < cols) & (iy < rows)
+    ix, iy, mz = ix[inside], iy[inside], m[inside, 2]
+    ok = ground_ok[iy, ix]
+    if ok.sum() < min_samples:
+        return None
+    return float(np.percentile(ground_mean[iy[ok], ix[ok]] - mz[ok], percentile))
 
 
 def yaw_of(rotation: np.ndarray) -> float:
