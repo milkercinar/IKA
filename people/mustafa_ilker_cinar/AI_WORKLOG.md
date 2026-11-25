@@ -4,6 +4,96 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 — AI-LEARN-001 (ek 4) — Rehber ders formatında yeniden yazıldı; branch güncel develop ile doğrulandı
+
+- Kayıt durumu: COMPLETED (aynı PR #22)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker 2026-11-12'de rehberin daha açıklayıcı, biraz daha kısa ve ders gibi anlatılmasını istedi; 2026-11-25'te "senin dediğin sıradan devam edelim" dedi.
+- Kişinin bu görevdeki rolü: owner (öğrenen)
+- İstek ve kapsam: `OGRENME_REHBERI.md`'nin yeniden düzenlenmesi; güncel `develop` ile tutarlılık.
+- Başlangıç durumu: `feature/ai-learning-guide` (`41b216b`); `origin/develop` R7, R8 ve R13 dilimleriyle ilerlemişti.
+- Ayrıntılı yapılanlar: (1) 2026-11-12: `origin/develop` branch'e merge edildi (çakışma yok, `3bec7f6`); `rover_perception` `colcon test` 29/0/0; `demo_perception.sh start` güncel kodla çalıştı (12 s'de 51 mesaj, hepsinde `person` + `backpack`); `/cmd_vel` ile rover 0.81 m ilerleyip durdu; `rover_vehicle` ön engel kapısı (`front_obstacle_blocked`) görüldü. (2) 2026-11-25: Rehber 10 ders + 3 ek olarak yeniden yazıldı (1020 -> 783 satır; bir önceki sürümde "~590" yazılmıştı, düzeltildi); her derste amaç, "Akılda kalsın" özeti ve kendini sınama soruları; eskimiş bilgiler güncellendi (Oğuzhan R6–R8 DONE, R13 sürüyor; ön engel kapısı; W05 takvim durumu; PR #21/#22 açık).
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none. Ek: `demo_perception.sh` artık ROS çalışma alanını repo dışında (`$IKA_DATA_ROOT/demo_ws`) derliyor; repo içi `ros2_ws/{build,install,log}` `validate_repository.py`'yi bozuyordu (Git'te yok sayılan dosyaları da tarıyor).
+- Doğrulama: Yukarıdaki test ve demo koşuları; yeni demo derleme yeriyle `start` (3 node + Gazebo GUI + RViz) ve `stop`; repo temiz; `validate_repository.py` exit 0; `validate_person_history.py` geçti.
+- Çalıştırılmayanlar: `drive` etkileşimli klavye testi (yerine `/cmd_vel` yayını ile hareket doğrulandı).
+- Git teslimi: `feature/ai-learning-guide` (PR #22, #21 üzerine). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: None yeni.
+- Açık riskler ve TBD: PR #21 ve #22 2026-11-07'den beri açık; I6 `develop`ta değil.
+- Sonraki adım: İlker #21 ve #22'yi merge eder; W05 renkli bulut–tespit tutarlılığı (EXP_FUSION_002).
+
+## 2026-11-07 — AI-LEARN-001 (ek 3) — Rehberde "Senin rolün ve kararların", eksik görevler ve PR #11 açık işi
+
+- Kayıt durumu: COMPLETED (aynı PR #22)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker şimdiye kadar yapılanların ve kendisinin ne yaptığının rehberde olup olmadığını sordu.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Rehberin kişisel günlükteki 21 kayıtla karşılaştırılması; eksiklerin eklenmesi.
+- Başlangıç durumu: `feature/ai-learning-guide` (`8f56c05`).
+- Ayrıntılı yapılanlar: (1) Rehber 7. bölüm 21 günlük kaydıyla karşılaştırıldı; eksikler: AI-PLAN-001, AI-PLAN-002, AI-LEARN-001 ve İlker'in kendi rolü. (2) Yeni 7.0: İlker'in eliyle yaptıkları (I0 kurulumu, bütün PR'ları açıp merge etmesi — GitHub `mergedBy` ile doğrulandı —, PR #11 review'u) ve tarih sıralı kararları ("İşi yapan" satırlarından). (3) Planlama işleri ve AI-LEARN-001 alt başlıkları. (4) Bulgu: PR #11 İlker'in CHANGES_REQUESTED review'u açıkken Baran tarafından merge edildi; `background_mineralized_pocket` metrik rolü ve PR şablonu yapılmadı (`origin/develop` kontrol edildi) -> rehber 12. bölüm ve Baran'a HANDOFF. (5) Sunum Q&A "senin payın" cevabı Mustafa İlker Çınar kullanımını açıkça içerecek şekilde düzeltildi; okulun AI kullanım kuralının kontrolü önerildi.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`, `workspaces/ai_perception/HANDOFF.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: `gh pr view` ile 17 PR'ın yazarı ve merge eden kişi; `gh api .../pulls/11/reviews`; `git grep mineralized origin/develop`; validator'lar geçti.
+- Çalıştırılmayanlar: Baran ile iletişim (HANDOFF İlker'in ileteceği bilgi).
+- Git teslimi: `feature/ai-learning-guide` (PR #22). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Baran — `background_mineralized_pocket` metrik rolü.
+- Açık riskler ve TBD: None yeni.
+- Sonraki adım: İlker rehberi okur; PR #21 ve #22 merge.
+
+## 2026-11-07 — AI-LEARN-001 (ek 2) — "Algılama neden var" ve hocaya sunum hazırlığı
+
+- Kayıt durumu: COMPLETED (aynı PR #22)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "İKA neden insanı takip edecek" diye sordu; açıklamanın rehbere eklenmesini ve haftaya hocaya yapılacak sunum için AI tarafında ne anlatması gerektiğinin yazılmasını istedi.
+- Kişinin bu görevdeki rolü: owner (sunum yapacak)
+- İstek ve kapsam: Rehbere kavramsal açıklama + sunum rehberi; sunum görselleri. Yeni ölçüm yok; tüm sayılar mevcut EXP kayıtlarından.
+- Başlangıç durumu: `feature/ai-learning-guide` (`2c73b39`, PR #22).
+- Ayrıntılı yapılanlar: (1) Rehber 1. bölüm: görsel algılamanın amacı (durumsal farkındalık, `SYSTEM_ARCHITECTURE.md`), sınıf rolleri, rover'ın algılamaya göre hareket etmediği, renklendirmenin amacı, testlerin neyi kontrol ettiği. (2) Yeni 13. bölüm: ana mesaj, 9 slaytlık akış ve söylenecekler, canlı demo ve yedek video planı, görsel listesi, olası soru-cevaplar, kaçınılacak iddialar; bölüm numaraları ve içindekiler güncellendi. (3) `sunum_gorselleri/`: eski ve yeni model aynı Gazebo karesi (EXP_AI_009 canlı örnekleri), `dataset_v0.2` model önizlemesi, renkli bulut görünümü (EXP_FUSION_001), EXP_AI_008 sonuç grafiği (`exp_ai_003` ortamındaki matplotlib 3.10.9 ile).
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`, `people/mustafa_ilker_cinar/sunum_gorselleri/{1_eski_vs_yeni_model_gazebo.jpg,2_dataset_v02_gazebo_modelleri.jpg,3_renkli_lidar_bulutu.jpg,4_sonuc_grafigi.png}`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: Sunumdaki sayılar EXP_AI_001/002/003/007/008/009 ve EXP_FUSION_001 kayıtlarıyla karşılaştırıldı; görseller açılıp kontrol edildi; `validate_repository.py`, `validate_person_history.py` geçti.
+- Çalıştırılmayanlar: Sunum süresi bilinmiyor (akış 8–10 dk varsayımıyla); ekran kaydı alınmadı; demo başka bilgisayarda denenmedi.
+- Git teslimi: `feature/ai-learning-guide` (PR #22). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: None.
+- Açık riskler ve TBD: Canlı demo laptop ve NVIDIA'ya bağlı; yedek video önerildi.
+- Sonraki adım: İlker sunumdan önce demoyu dener ve kayıt alır; PR #21 ve #22 merge.
+
+## 2026-11-07 — AI-LEARN-001 (ek) — Demo script'ine `start zeroshot` ve `drive`
+
+- Kayıt durumu: COMPLETED (aynı PR #22)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker kendi yaptıklarını Gazebo'da adım adım nasıl test edeceğini sordu.
+- Kişinin bu görevdeki rolü: owner (öğrenen)
+- İstek ve kapsam: Adım adım test anlatımı; karşılaştırma ve sürüşü tek komuta indirmek.
+- Başlangıç durumu: Bilgisayar yeniden başlamıştı (çekirdek 7.0.0-42); demo kapalıydı.
+- Ayrıntılı yapılanlar: Yeniden başlatma sonrası `demo_perception.sh start` baştan sona doğrulandı (Gazebo GUI ve RViz NVIDIA'da). Script'e `start [finetuned|zeroshot]` ve `drive` eklendi; rehber güncellendi.
+- Değiştirilen/oluşturulan dosyalar: `ai/tools/demo_perception.sh`, `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: `start zeroshot` -> `model_version` `rfdetr-nano-coco-zeroshot-onnx-fp32-v0.1`, eşik 0.5; 15 s sayım: 60 mesaj, yalnız `person` 60, `backpack` 0. Önceki `start` (fine-tune) yeniden başlatma sonrası da çalıştı.
+- Çalıştırılmayanlar: `drive` (etkileşimli klavye gerektirir; komut kontrol listesindekiyle aynı).
+- Git teslimi: `feature/ai-learning-guide` (PR #22). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: None.
+- Açık riskler ve TBD: None yeni.
+- Sonraki adım: İlker adımları kendisi uygular; PR #21 ve #22 merge.
+
+## 2026-11-07 12:20 +03 — AI-LEARN-001 — Öğrenme rehberi ve Gazebo algılama demosu
+
+- Kayıt durumu: COMPLETED (`develop` teslimi PR ile, #21'den sonra)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker projede baştan bugüne neler yapıldığını, parçaları, ortamları, ne yapılacağını anlatan ve "her şeyi öğreneceği" bir dosya ile Gazebo'da yapılanları kendi gözüyle görmenin yolunu istedi; ardından Gazebo kullanmayı da öğrenmek istediğini yazdı.
+- Kişinin bu görevdeki rolü: owner (öğrenen)
+- İstek ve kapsam: Kanonik dokümanlara dayalı Türkçe öğrenme rehberi; çalıştığı doğrulanmış Gazebo + algılama + renklendirme demosu. Contract/model/dataset değişikliği yok.
+- Başlangıç durumu: Branch `feature/ai-learning-guide`, PR #21 (`c0f4104`) üzerine.
+- Ayrıntılı yapılanlar: (1) Kaynaklar okundu: `CURRENT_HARDWARE_STATE.md`, `inventory.md`, `TURAN_SENSOR_AND_GNSS_DESIGN.md`, `TURAN_PRODUCT_ARCHITECTURE.md`, `SYSTEM_ARCHITECTURE.md`, `MINE_AWARE_AREA_SURVEY.md`, `registry.yaml`, `SIM_MANUAL_CHECKLIST.md`, `DOCKER_AND_DEVCONTAINER.md`, Oğuzhan ve Baran planları, `deadlines.pdf`. (2) `OGRENME_REHBERI.md`: 14 bölüm (proje, ekip, mimari, sözleşme, parçalar ve durum kelimeleri, laptop, Docker/ROS 2/Gazebo/Git, adım adım Gazebo + RViz kullanımı ve alıştırmalar, sorun giderme, I0–I9 ve I6 kronolojisi, AI kavramları, dosya haritası, kurallar, takvim, açık işler, öğrenme yol haritası, sözlük). (3) Demo araçları: `ai/tools/demo_perception.sh start|stop`, `ai/tools/detection_viewer.py` (yalnız abone olur, yayın yapmaz), `ai/tools/spawn_test_objects.sh` (çalışan dünyaya test-only insan/çanta/kırmızı kutu), `ros2_ws/src/rover_perception/rviz/perception_demo.rviz` (CMake ile kurulur). (4) Yerel `docker/docker-compose.override.yml` (Git dışı): sim için PRIME değişkenleri, ai için ekran. (5) Bulgu: repo çalışma alanında `--symlink-install` ile `sim.launch.py` çalışmıyor (iki Rover Core script'i Git'te izinsiz); kendi oluşturduğum bozuk `ros2_ws/{build,install,log}` silinip düz `colcon build` yapıldı; `xhost +SI:` büyük harfle reddediliyor, `+si:` çalışıyor. İkisi Oğuzhan'a HANDOFF.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/{OGRENME_REHBERI,PROFILE,AI_WORKLOG}.md`, `ai/tools/{demo_perception.sh,detection_viewer.py,spawn_test_objects.sh}`, `ros2_ws/src/rover_perception/{rviz/perception_demo.rviz,CMakeLists.txt}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),WORKLOG,HANDOFF}.md`. Git dışı: `docker/docker-compose.override.yml`, `ros2_ws/{build,install,log}` (yeniden oluşturuldu), `~/ika_data/demo_screen*.jpg`.
+- Kararlar ve contract etkisi: none. Demo araçları yeni topic yayınlamaz; test nesneleri yalnız çalışan simülasyonda.
+- Doğrulama: Gazebo GUI NVIDIA'da çizildi (`nvidia-smi`: `ign gazebo gui`, `ign gazebo server`); ekran görüntüsünde "IKA detections" penceresinde `person` ve `backpack` kutuları, RViz'de renkli noktalar; `demo_perception.sh start` baştan sona çalıştı (5/5, üç node süreci ayakta); `validate_person_history.py`, `validate_repository.py` geçti.
+- Çalıştırılmayanlar: teleop klavye sürüşü bu oturumda denenmedi (komut ekip kontrol listesinden); `demo_perception.sh` başka bir makinede denenmedi; rehberdeki Gazebo fare kısayolları elle tek tek doğrulanmadı.
+- Git teslimi: Branch `feature/ai-learning-guide` (#21 üzerine); `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — sim dokümanındaki `--symlink-install`/izin ve `xhost` komutu.
+- Açık riskler ve TBD: Demo İlker'in laptopuna özel override'a dayanır; rehber kanonik dosyaların yerine geçmez.
+- Sonraki adım: PR #21 ve bu PR merge; İlker'in onayıyla C2 ve W05 (renkli bulut–tespit tutarlılığı).
+
 ## 2026-11-07 11:55 +03 — AI-COLORIZE-001 — Ön kamera RGB–LiDAR renklendirme (`EXP_FUSION_001`, MVP I6)
 
 - Kayıt durumu: COMPLETED (I6 DONE; `develop` teslimi PR ile)

@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-07 - AI-LEARN-001 öğrenme rehberi ve Gazebo algılama demosu
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-LEARN-001`, branch `feature/ai-learning-guide`
+- Yapılanlar: `people/mustafa_ilker_cinar/OGRENME_REHBERI.md` (proje, ekip, mimari, parçalar ve durumları, ortamlar, Gazebo/RViz kullanımı, I0–I9/I6 kronolojisi, AI kavramları, takvim, sözlük). Demo araçları: `ai/tools/demo_perception.sh` (tek komut), `detection_viewer.py` (salt-okunur pencere), `spawn_test_objects.sh` (test-only nesneler), `rover_perception/rviz/perception_demo.rviz`. Yerel override'a PRIME/ekran ayarları (Git dışı).
+- Doğrulama (actually run): Gazebo GUI NVIDIA'da (`nvidia-smi`: `ign gazebo gui`); demo script `start` baştan sona; ekran görüntüsünde tespit penceresi insan+çanta, RViz'de renkli noktalar.
+- Çalıştırılmayan: rehberdeki teleop adımı bu oturumda klavyeyle denenmedi (komut SIM_MANUAL_CHECKLIST'ten).
+- Sonuç: DONE.
+- Sonraki adım: PR merge; İlker'in onayıyla C2/W05.
+- Handoff: Oğuzhan (symlink-install izinleri, xhost komutu).
+
 ## 2026-11-07 - AI-COLORIZE-001 ön kamera RGB–LiDAR renklendirme (`EXP_FUSION_001`, MVP I6)
 
 - İnsan sorumlu: Mustafa İlker Çınar

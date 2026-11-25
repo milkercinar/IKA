@@ -9,12 +9,12 @@ Status: ACTIVE
 - Son güncelleme: 2026-11-07
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-COLORIZE-001 (MVP I6: ön kamera RGB–LiDAR renklendirme, `EXP_FUSION_001`)
-- Branch: `feature/ai-i6-colorized-points`
+- Görev kimliği: AI-LEARN-001 (İlker için öğrenme rehberi + Gazebo algılama demosu araçları); önceki: AI-COLORIZE-001 (MVP I6, PR #21)
+- Branch: `feature/ai-learning-guide` (PR #21 `feature/ai-i6-colorized-points` üzerine kurulu)
 - Amaç: `/perception/lidar/colorized_points` üretici node'u (yalnız renkli noktalar `x,y,z,rgb`), açık geçersiz-girdi politikası ve simülasyon ölçümleri.
 - Ortak bileşen: `ros2_ws/src/rover_perception` (Hat I). Simülasyon paketleri yalnız çalıştırıldı.
 - Planlanan dosyalar: `ros2_ws/src/rover_perception/{CMakeLists.txt,package.xml,README.md,config/colorizer_node.yaml,launch/colorized_points.launch.py,rover_perception/colorize.py,scripts/colorizer_node.py,test/test_colorize.py,test/test_colorizer_node.py,test/test_detection_node.py}`, `ai/eval/eval_colorization.py`, `ai/experiments/EXP_FUSION_001/`, AI workspace kayıtları (Hat I + HANDOFF), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
-- Mevcut kontrol noktası: I6 DONE; teslim `develop`a PR ile.
+- Mevcut kontrol noktası: I6 DONE (PR #21 açık); öğrenme rehberi ve demo araçları (`ai/tools/`, `rover_perception/rviz/perception_demo.rviz`) hazır, teslim PR ile (#21'den sonra).
 - Son doğrulama: 2026-11-07 `colcon test` 29 test (tekrarlı koşular 0 hata; taze konteynerde bir kez 2 hata, tekrarlanamadı), Gazebo canlı (~10 dk), EXP_FUSION_001.
 - Sonraki adım: PR merge; Zeynep/Oğuzhan alan düzeni yanıtı; sonraki plan İlker ile.
 - Çakışma kontrolü: 2026-11-07; `rover_perception` başka aktif görevde yok.

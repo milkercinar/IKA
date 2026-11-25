@@ -2,6 +2,30 @@
 
 ## Açık Teslimler
 
+### 2026-11-07 - `background_mineralized_pocket` metrik rolü yazılmadan `ground_anomaly_dataset_v0.1` merge edildi
+
+- Status: OPEN (karar)
+- Gönderen: Mustafa İlker Çınar (PR #11 reviewer; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Baran Azabağaoğlu (Hat B)
+- Görev sahibi: Baran Azabağaoğlu
+- İstenen eylem veya karar: PR #11 2026-11-04 "CHANGES_REQUESTED" review'u açıkken merge edildi (`90ec6a8`). İstenen iki madde yapılmadı: (1) `background_mineralized_pocket` hedef tipinin recall'a dahil mi yoksa ayrı raporlanan yanlış-alarm kaynağı mı olduğu `metrics_definition.yaml`'da yazılmadı (yalnız `target_types.yaml`'da tip olarak var); (2) PR açıklaması şablonu "TBD" kaldı. Dataset artık değiştirilemez; karar B3 (`EXP_GROUND_001`) metrik tanımında açıkça yazılmalı veya gerekiyorsa yeni dataset sürümünde. Öneri (İlker'in review'u): yanlış-alarm kaynağı olarak ayrı raporlanmalı.
+- İlgili model/dataset/config/interface: `ai/datasets/ground_anomaly_dataset_v0.1/metadata/{metrics_definition,target_types}.yaml`.
+- Mevcut doğrulama: 2026-11-07 `origin/develop`ta `mineralized` yalnız `target_types.yaml:39`'da; PR #11 açıklamasında 3 "TBD".
+- Kabul ölçütü: B3 deney kaydı veya metrik tanımı bu hedefin nasıl sayıldığını açıkça yazar.
+- Sonraki adım: Baran karar verir.
+
+### 2026-11-07 - Sim GUI dokümanındaki iki komut çalışmıyor (`--symlink-install`, `xhost +SI:`)
+
+- Status: OPEN (bilgi + küçük düzeltme önerisi)
+- Gönderen: Mustafa İlker Çınar (AI-LEARN-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (`rover_vehicle`, `rover_simulation`, sim dokümanları)
+- Görev sahibi: Oğuzhan Elmas
+- İstenen eylem veya karar: (1) `ros2_ws/src/rover_vehicle/scripts/rover_vehicle_node.py` ve `ros2_ws/src/rover_simulation/scripts/synthetic_ground_detector.py` Git'te `100644` (çalıştırma izni yok). `docs/08_simulation_gazebo/setup_and_usage.md` ve `docs/11_testing/SIM_MANUAL_CHECKLIST.md` `colcon build --symlink-install` öneriyor; symlink kurulumda izin kaynaktan geldiği için `ros2 launch rover_bringup sim.launch.py` "executable 'rover_vehicle_node.py' not found" ile düşüyor (2026-11-07, İlker'in laptopu). Düz `colcon build` çalışıyor (`install(PROGRAMS)` izni veriyor). Öneri: iki dosyaya `git update-index --chmod=+x` veya dokümanda düz build. (2) `docs/04_software/DOCKER_AND_DEVCONTAINER.md` `xhost +SI:localuser:$(id -un)` diyor; bu host'taki xhost "unknown address family" ile reddediyor, küçük harf `xhost +si:localuser:$(id -un)` çalışıyor. Dosyalar Rover Core'a ait olduğu için değiştirilmedi.
+- İlgili model/dataset/config/interface: yukarıdaki dosyalar.
+- Mevcut doğrulama: 2026-11-07 aynı makinede hata ve düz build + küçük harf `xhost` ile çalışan GUI (Gazebo + RViz) gözlendi.
+- Kabul ölçütü: Dokümandaki komutlar temiz bir checkout'ta çalışıyor.
+- Sonraki adım: Oğuzhan düzeltir veya farklı yöntem önerir.
+
 ### 2026-11-07 - `/perception/lidar/colorized_points` nokta alanları ve yayın politikası (I6)
 
 - Status: OPEN (bilgi + itiraz penceresi; uygulama I6'da sürüyor)
