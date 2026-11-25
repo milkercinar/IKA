@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 16:45 +03 — AI-MOTION-001 — Hareket halinde algılama, konum ve renklendirme (`EXP_FUSION_003`, MVP I14)
+
+- Kayıt durumu: COMPLETED (I14 DONE; `develop` teslimi PR ile)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "modeli daha iyi eğitmemiz gerekmiyor mu" diye sordu; Mustafa İlker Çınar önce modelin hareket halinde iyi olup olmadığını ölçmeyi önerdi; İlker "başla" dedi. Tasarım, kod, kayıt, değerlendirme Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Önceki tüm ölçümler statikti; tank hareket ederken tespit, tespit konumu ve renklendirmenin kalitesi. Yalnız ölçüm; kod yolu/topic/şema değişmedi.
+- Başlangıç durumu: `origin/develop` `8e36c84` (PR #30 dahil).
+- Ayrıntılı yapılanlar: (1) Dünya engelleri ve üretilmiş arazi nesneleri çıkarıldı; +x yönünde 9 m düz yolun |y| ≤ 1 m içinde engel olmadığı doğrulandı; nesneler yolun 1.1+ m yanına (ön durdurma bölgesi 0.49 m dışı). (2) Ön kayıt: 4 koşu ve D1/P1/P2/C1 hedefleri, `a2e65a3` 15:21 push. (3) Plan: I14 (İlker onayı), I13 BLOCKED (tek IN_PROGRESS kuralı). (4) Kayıt aracı düzeltmesi (gerçek poz en yakın damga, ≤ 30 ms), yeni renkli bulut kaydedici, orkestratör, değerlendirici. (5) Koşular ve değerlendirme. (6) W1-C1 başarısızlığı incelendi: tank sola döndü (yaw 26° → ~210°), kutu sağda (−28°) kaldı; 61 bulutun hiçbirinde kutu çevresinde nokta yok. Ön kayda göre "kaldı" yazıldı, yeniden koşulmadı.
+- Değiştirilen/oluşturulan dosyalar: `ai/experiments/EXP_FUSION_003/{README.md,scenario.yaml,run_exp.py,metrics.json}`, `ai/tools/{record_detection_scans.py,record_colorized_clouds.py}`, `ai/eval/eval_perception_motion.py`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/experiments/EXP_FUSION_003/`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: V0 (statik) recall 1.0/1.0, yatay 0.154/0.158 m, kutu 0.997. V1 0.27 m/s ve V2 0.54 m/s: kişi ve çanta recall 1.000, destek 1.000, yatay hata medyan 0.157–0.163 m / p95 ≤ 0.174 m, kutu recall 0.994/0.996, bleed 0.015. W1 0.46 rad/s: D1/P1/P2 geçti (3 + 10 uygun tarama), C1 kaldı (0 kutu noktası). Toplam 21 hedeften 20 geçti. `validate_repository.py`, `validate_person_history.py` geçti.
+- Çalıştırılmayanlar: dönüşte renklendirme; hareket bulanıklığı/rolling shutter (simde yok); gerçek donanım; birden fazla tekrar.
+- Git teslimi: Branch `feature/ai-exp-fusion-003-motion`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: none.
+- Açık riskler ve TBD: Gerçek kamerada bulanıklık algılamayı düşürebilir; sim sonucu üst sınır.
+- Sonraki adım: W09 raporu; isteğe bağlı EXP_FUSION_004; I12 kararı İlker'de.
+
 ## 2026-11-25 16:15 +03 — AI-MODELDIST-001 — Model dağıtımı ve takım arkadaşı çalıştırma yolu (MVP I13)
 
 - Kayıt durumu: IN_PROGRESS (script ve doküman hazır; GitHub Release yüklemesi Oğuzhan onayını bekliyor)
