@@ -82,7 +82,8 @@ def main(here: Path = HERE) -> None:
                           f"{ROS} && source /data/ika/demo_ws/install/setup.bash && ros2 launch rover_bringup sim.launch.py headless:=true"],
                capture_output=True)
             time.sleep(40)
-            spawn_scene(scenario)
+            # A run may override the scene (EXP_FUSION_005); otherwise the scenario defaults are used.
+            spawn_scene({**scenario, **{k: run[k] for k in ("objects", "red_box") if k in run}})
             sh(COMPOSE + ["--profile", "ai", "run", "-d", "--name", AI, "-e", "ROVER_MODE=gazebo", "-e", "IKA_DATA_ROOT=/data/ika",
                           "-v", f"{DATA}:/data/ika", "ai", "bash", "-lc",
                           f"{ROS}; W=$(mktemp -d); cd $W && colcon build --base-paths /workspace/IKA/ros2_ws/src "

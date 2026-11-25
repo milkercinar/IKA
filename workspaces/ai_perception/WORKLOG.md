@@ -1,5 +1,102 @@
 # Worklog - AI / Perception
 
+## 2026-11-27 - AI-GROUND-002 PR #19 review düzeltmeleri ve `origin/develop` senkronizasyonu (MVP B3)
+
+- İnsan sorumlu: Baran Azabağaoğlu
+- Çalışan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Görev: `AI-GROUND-002`, branch `feature/ai-ground-anomaly-baseline`
+- Yapılanlar:
+  - `origin/develop` (`3d95ec3`) güncel dalı merge edildi ve `workspaces/ai_perception/{STATUS,WORKLOG}.md` çakışmaları iki hattın kayıtları da korunarak çözüldü.
+  - İlker'in PR #19 üzerindeki 8 review maddesi tamamlandı:
+    1. `eval_ground_anomaly_baseline.py` içinde `background_mineralized_pocket` doğal jeolojik bozulma / nuisance alarm kaynağı olarak ayrıldı; birincil Recall/Precision yalnız 5 inert hedef sınıfı üzerinde hesaplandı (eski 6-sınıflı karşılaştırma ayrıca korundu).
+    2. Operatör ekranında görünen toplam işaret sayısı (`markers_per_inert_target`) ve mükerrerleri ekstra alarm sayan `operator_screen_precision_with_duplicates` eklendi; B4/B5 durumlu küme birleştirme planı ve `duplicate_cluster_ratio <= 0.10` kabul kriteri belgelendi.
+    3. Parametre seçim yöntemi ($\tau=0.28, \epsilon=0.45$ yalnız `val`; $N_{\min}=4$ `test` spike çiftleri sonrası ayarlandığı için tuned gözlem olduğu) ve tablo hedeflerinin post-hoc olduğu `EXP_GROUND_001/README.md` içine şeffaf biçimde yazıldı.
+    4. Val birleşik belirsizlik kalibrasyonunun (`0.9474 < 0.95`) hedefin hafif altında kaldığı açıkça belirtildi (Inert-only: Val `1.0000`, Test `0.9737`).
+    5. `degraded_rejection_rate` 0/0 durumunda `1.0000` yerine `null` / `N/A (0/0)` raporlanacak şekilde düzeltildi.
+    6. `--data-root` argümanı ve `$IKA_DATA_ROOT` ortam değişkeni desteği eklendi.
+    7. B4'te `ground_clustering.py`'nin `rover_perception` altına paylaşılan modül olarak taşınacağı not edildi.
+- Doğrulama (actually run):
+  - `eval_ground_anomaly_baseline.py --split all`:
+    - Val (inert-only: 16 inert, 3 nuisance): TP 16, FP 4 (0 spurious + 4 nuisance), FN 0, Recall **1.0000**, Precision **0.8000**, F1 **0.8889**, CLE Mean **0.1347 m**, Screen Prec **0.5926** (27 işaret), Degraded **N/A (0/0)**.
+    - Test (inert-only: 38 inert, 5 nuisance): TP 38, FP 6 (1 spurious + 5 nuisance), FN 0, Recall **1.0000**, Precision **0.8636**, F1 **0.9268**, CLE Mean **0.1321 m** (p95 **0.2151 m**), Unc Cal **0.9737**, Screen Prec **0.5758** (66 işaret), Degraded **1.0000 (2004/2004)**.
+  - `--data-root` testi, `validate_repository.py` (115 JSON, 51 YAML, 16 XML, 527 link), `validate_person_history.py` (9 profil) ve `validate_hardware_state.py` 0 hata ile geçti.
+- Çalıştırılmayan: Fiziksel saha testi (donanım henüz mevcut değil), canlı ROS 2 node'u (B4 kapsamında).
+- Sonuç: B3 PR #19 review maddeleri DONE, merge'e hazır.
+- Sonraki adım: PR #19 merge sonrası B4 `/perception/ground_anomalies` ROS 2 node'u.
+- Handoff: None (B4 sonrası Oğuzhan R14 handoff'u).
+
+## 2026-11-27 - AI-GSUI-001 Ground Station ekranında canlı tespit kontrolü
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-GSUI-001`, branch `feature/ai-gs-ui-live-check`
+- Yapılanlar: develop'ta sim + dedektör → Gateway → mosquitto → `gs_backend` → Zeynep'in frontend'i (Node 22 konteyneri, `npm ci && npm run dev`) → başsız Chromium (Playwright 1.49) ekran görüntüsü. Host'a Node kurulmadı (Docker ile).
+- Doğrulama (actually run): "KAMERA TESPİTLERİ" panelinde İnsan %95 ve İşaret nesnesi %91 "doğrulandı", kutular, `simulated` etiketi, model/veri sürümü; reddedilen 0. Görsel `sunum_gorselleri/6_ground_station_canli_tespit.png`.
+- Çalıştırılmayan: insan gözüyle etkileşimli kullanım; 3B bulut sekmesi canlı (aktarım TBD, örnek dosya).
+- Sonuç: develop'ta tespitler operatör ekranına ulaşıyor.
+- Sonraki adım: `sim-v0.2`.
+- Handoff: none.
+
+## 2026-11-27 - AI-W09V01-001 `sim-v0.1` doğrulaması ve Ground Station arka ucuna canlı zincir
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-W09V01-001`, branch `feature/ai-w09-sim-v01`
+- Yapılanlar: `sim-v0.1` etiketinden temiz worktree (`~/ika_data/sim_v01_check/IKA`); Docker dosyaları develop ile aynı. Testler; ayrıca develop'ta sim + dedektör + Gateway + mosquitto + `gs_backend` (Python 3.10 konteyneri, `uv run --locked`). Rapor §6.
+- Doğrulama (actually run): `rover_perception` 33/33 ×3; symlink-install derleme OK; `test_sim_detections` modelli yol OK; `test_sim_colorized_points` OK (108 s). Arka uç: broker bağlı, son `perception_detections` person 0.948 / backpack 0.91, red sayaçları hepsi 0.
+- Çalıştırılmayan: tarayıcı arayüzü (Node/npm yok); `sim-v0.2` (seçilmedi).
+- Sonuç: `sim-v0.1` AI kısmı doğrulandı; R11 `sim-v0.1`'de yok.
+- Sonraki adım: `sim-v0.2`.
+- Handoff: Oğuzhan (sim-v0.2 listesine AI maddeleri önerisi, mesajla).
+
+## 2026-11-27 - AI-EDGEFA-001 kenarı dikkate alan yanlış alarm (`EXP_FUSION_005`, MVP I18)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-EDGEFA-001`, branch `feature/ai-exp-fusion-005-edge-fa`
+- Yapılanlar: Ön kayıt `b98b115` (kural: tespit kutusunun ≥ %50'si aynı sınıftan nesnenin kırpılmış yansıtılmış kutusunda; eski kayıtlar kullanılmadı). Orkestratöre koşu başına sahne; değerlendiriciye `projected_box`/`inside_share`/`edge_false_alarms` + 3 birim testi. E1 düz 0.54 m/s, E2 0.46 rad/s, E3 0.92 rad/s.
+- Doğrulama (actually run): F1e 0/48, 0/149, 0/64 → 3/3 geçti; eski kural aynı kayıtlarda 3/4/2. Recall 1.00. Testler 3/3.
+- Çalıştırılmayan: gerçek kamera, karmaşık sahne.
+- Sonuç: I18 DONE.
+- Sonraki adım: W09 aday commit.
+- Handoff: none.
+
+## 2026-11-27 - AI-W08-001 W08 tespit yolu ölçümü gerçek Gateway ile (`EXP_AI_010`)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-W08-001`, branch `feature/ai-exp-ai-010-w08`
+- Yapılanlar: Oğuzhan R11'i bağladı (`c920a0e`, PR #36 merge). Ön kayıt `b7d296d`; S/T koşuları; eşleştirici sapması teşhis edildi (newest-wins Gateway'de "en eski eşi" seçmek aktarımı şişiriyor) → `match_newest` + test; doğrulama koşuları S2/T2 ön kaydı `d75fb16`; S2/T2. Oğuzhan'ın review notu (bool görüntü boyutu) düzeltildi + test. Koşu script'ine `BRIDGE=gateway`. W09 raporu §4b gerçek sonuçla.
+- Doğrulama (actually run): S 4/4; T 2/4 (G3/G4 eşleştirici yapaylığı); S2 3/4 (G1 %1.33 > %1); T2 4/4. Şema hatası 0/1218. Aktarım p95 147–159 ms; kamera → MQTT p95 0.46–0.48 s; Gateway hızı 4.8–5.0 Hz.
+- Çalıştırılmayan: radyo/Wi-Fi bağlantısı, Ground Station ekran gecikmesi, sürüm adayında tekrar.
+- Sonuç: W08 ölçüldü.
+- Sonraki adım: sürüm adayı.
+- Handoff: Oğuzhan/Zeynep bilgi (sonuçlar).
+
+## 2026-11-26 - AI-W08PROBE-001 W08 tespit yolu ölçüm aracı (MVP I17 parçası)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-W08PROBE-001`, branch `feature/ai-w08-path-probe`
+- Yapılanlar: `ai/tools/detection_path.py` (içerik + sıra eşleştirme, istatistik; 9 birim testi), `measure_detection_path.py` (ROS + MQTT dinleyici, Gateway'in şema yükleyici geri dönüşü), `stand_in_detection_bridge.py` (YALNIZ TEST: R11 çevirisi + çıplak MQTT yayını), `run_detection_path_check.sh` (headless sim + `detections:=true` + mosquitto 2.0.18 + nesneler + köprü + ölçüm; `BRIDGE=none` gerçek Gateway için). Rapor §4b.
+- Doğrulama (actually run): ilk sürümde pencere kayması ve negatif aktarım yüzünden sahte "aktarılmadı/eşleşmedi" (~%5) — ham veriyle teşhis edilip düzeltildi. Son: durağan 379/379, dönüş 275/275, aktarılmayan 0, şema hatası 0, aktarım p50 ~1 ms; gerçek saat uçtan uca ≈ 0.25–0.36 s (durağan) / 0.34 s (dönüş), sim hızı 0.48–0.60×. Script repo sürümüyle 283/283.
+- Çalıştırılmayan: gerçek Gateway ile ölçüm (R11 bağlantısı yok); Ground Station ekran gecikmesi.
+- Sonuç: araç DONE; W08 ölçümü bekliyor.
+- Sonraki adım: Oğuzhan R11'i bağlayınca `BRIDGE=none` ile ölçüm.
+- Handoff: Oğuzhan (Gateway başlatma argümanı bilgisi).
+
+## 2026-11-26 - AI-W09REPORT-001 W09 metrik raporu taslağı (MVP I17)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-W09REPORT-001`, branch `feature/ai-w09-report`
+- Yapılanlar: `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`: çıktılar, model/veri sürümleri, EXP_AI_001–009 ve EXP_FUSION_001–004 sonuçları (her satır kayda bağlı), ön kayıtlı hedef sayıları, köpek gözlemi, mühendislik kontrolleri, gösterilmeyenler, W09 için kalanlar, sunum tablosu. `docs/06_ai_perception/README.md` bağlantısı.
+- Doğrulama (actually run): sayılar deney README'leriyle tek tek karşılaştırıldı; `validate_repository.py`, `validate_person_history.py`.
+- Çalıştırılmayan: sürüm adayı commit'inde yeniden koşu (aday yok); W08 ölçümü (R11 bağlantısı yok).
+- Sonuç: Taslak DONE; I17 IN_PROGRESS.
+- Sonraki adım: aday commit ve W08 ölçümü.
+- Handoff: none.
+
 ## 2026-11-26 - AI-R11MAP-001 tespit → MQTT çevirisi (R11 AI payı, MVP I16)
 
 - İnsan sorumlu: Mustafa İlker Çınar

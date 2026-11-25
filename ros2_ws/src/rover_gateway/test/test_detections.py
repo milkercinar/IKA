@@ -67,6 +67,7 @@ def test_nothing_is_sent_without_frame_size_or_versions():
     assert detections_data(array([("person", 0.9, 600, 300, 60, 240)], frame="base_link"), 1280, 720, MODEL, DATASET) is None
     assert detections_data(msg, 0, 720, MODEL, DATASET) is None
     assert detections_data(msg, 1280, None, MODEL, DATASET) is None
+    assert detections_data(msg, True, 720, MODEL, DATASET) is None   # bool is an int in Python (review note)
     assert detections_data(msg, 1280, 720, "", DATASET) is None
     assert detections_data(msg, 1280, 720, MODEL, "") is None
 

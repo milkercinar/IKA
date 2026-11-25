@@ -24,6 +24,7 @@ Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfil
 - 2026-11-05 — İlker onayıyla ("senin dediğin sırada devam edelim", EXP_AI_007 sonrası öneri): yeni I8 `dataset_v0.2` ile fine-tune (`EXP_AI_008`) I6'dan önce çalışır; eğitim GPU'da arka planda sürerken I6 için yalnız okuma/araştırma yapılır, I8 kapanınca I6 IN_PROGRESS olur. Kabul kriterleri eğitimden önce `EXP_AI_008` içinde sabitlendi.
 - 2026-11-07 — İlker onayıyla ("senin dediğin gibi devam edelim", I8 sonrası öneri): yeni I9 fine-tune modelinin node'a dağıtımı (ONNX + eşdeğerlik + model kartı ile sınıf eşleme + val'de eşik) I6'dan önce; I6 kararı (yalnız renkli noktalar `x,y,z,rgb`) korunur.
 - 2026-11-25 — İlker onayıyla ("senin dediğin sıradan devam edelim"; önerilen sıra: PR'lar, rehber, W05): yeni I10, `deadlines.pdf` AI W05 hedefi "renkli bulut ve görsel tespiti aynı 3B sahnede tutarlılık açısından ölç" (`EXP_FUSION_002`). Yalnız ölçüm; tespit konumunu yayınlamak ADR/şema değişikliği gerektirdiği için kapsam dışı (HANDOFF ile öneri). C2 NEXT olarak kalır.
+- 2026-11-27 — İlker onayıyla ("Kenardaki yarım nesneleri doğru sayan yanlış alarm ölçüsü bunu da yapalım"): yeni I18, `EXP_FUSION_005`; aynı gün DONE.
 - 2026-11-26 — İlker onayıyla ("başla", önerilen 1–5 sıra): yeni I16 — Oğuzhan'ın 2026-11-24 R11 iş bölümüne göre tespit çeviri fonksiyonu (W08 kritik yolu); C2 Zeynep'in PR #33'üyle DONE; I13 ön sürüm yayınlandı, takım arkadaşı denemesi bekleniyor.
 - 2026-11-25 — İlker onayıyla ("dönüş testine başla ve ... başka eksikler varsa onları da gider"): yeni I15 — `EXP_FUSION_004` (dönüşte renklendirme + yanlış alarm), eski "ara sıra kalan test"in kök sebebi, eski STATUS ve öğrenme rehberi.
 - 2026-11-25 — İlker onayıyla ("başla", sürüş testi önerisine): yeni I14 hareket halinde ölçüm (`EXP_FUSION_003`); önceki tüm algılama ölçümleri statikti. Sonuç W09 raporuna girer; I12 sonrasına kalır.
@@ -61,7 +62,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I14 | Hareket halinde algılama, konum ve renklendirme ölçümü (`EXP_FUSION_003`) | DONE | I6, I9, I10 | Ön kayıtlı D1/P1/P2/C1; W09 metrik raporuna girdi |
 | I15 | Dönüşte algılama/renklendirme, yanlış alarmlar ve test kararsızlığı (`EXP_FUSION_004`) | DONE | I14 | Ön kayıtlı; W1-C1 açığını kapatır |
 | I16 | R11 AI payı: `/perception/detections` → MQTT `perception/detections` çeviri fonksiyonu ve testleri (`rover_gateway`) | DONE | I11, I13 | ADR 2026-11-24 iş bölümü; Oğuzhan inceler ve Gateway'e bağlar; W08 kritik yolu |
-| I17 | W09 metrik raporu taslağı (EXP_AI + EXP_FUSION, sunum tablosu) | NEXT | I14, I15 | İlker "sonra yapacağız" dedi (2026-11-25) |
+| I17 | W09 metrik raporu taslağı (EXP_AI + EXP_FUSION, sunum tablosu) | IN_PROGRESS | I14, I15 | İlker "sonra yapacağız" dedi (2026-11-25) |
+| I18 | Kenarı dikkate alan yanlış alarm ölçüsü (`EXP_FUSION_005`) | DONE | I15 | Ön kayıtlı F1e; taze kayıt; 3/3 geçti |
 | I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -249,12 +251,24 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I17 — W09 metrik raporu taslağı
 
-- Durum: NEXT
+- Durum: IN_PROGRESS
 - Bağımlılık: I14, I15.
 - Kapsam: `deadlines.pdf` AI W09 "EXP_AI ve EXP_FUSION metriklerini sürüm adayıyla birlikte teslim et". Bütün ölçümler tek rapor ve sunum tablosunda; simülasyon/laptop sınırları açık.
 - Kabul kriterleri:
-  - [ ] Rapor taslağı ve sunum tablosu, her sayı bir deney kaydına bağlı.
-- Son oturum: —
+  - [x] Rapor taslağı ve sunum tablosu, her sayı bir deney kaydına bağlı (2026-11-26, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`).
+  - [x] Rover Core sürüm adayı commit'i seçince testler o commit'te yeniden koşuldu ve rapora işlendi (2026-11-27: `sim-v0.1` = `c78ba95`: 33/33 ×3, symlink-install derleme, `test_sim_detections` modelli yol OK, `test_sim_colorized_points` OK; rapor §6).
+  - [ ] `sim-v0.2` adayında §6 ve W08 yolu (EXP_AI_010) tekrarlandı (R11 `sim-v0.1`'de yok).
+  - [x] W08 uçtan uca ölçümü (R11 Gateway bağlantısından sonra) rapora eklendi (2026-11-27, `EXP_AI_010`: T2 4/4, S2 3/4 — G1 1.33 % > %1, eşleştirme belirsizliği; şema hatası 0/1218; kamera → MQTT p95 < 0.5 s).
+- Son oturum: 2026-11-26 `AI-W09REPORT-001` (AI_WORKLOG).
+
+### I18 — Kenarı dikkate alan yanlış alarm ölçüsü (`EXP_FUSION_005`)
+
+- Durum: DONE
+- Bağımlılık: I15.
+- Kapsam: EXP_FUSION_004'te kalan F1'in tanım hatasını, kuralı önceden yazıp taze kayıtla ölçmek.
+- Kabul kriterleri:
+  - [x] Ön kayıt `b98b115`; E1/E2/E3 kaydedildi; F1e üçünde de geçti (261 taramada 0 yanlış alarm; eski kural aynı kayıtta 9 sayıyor).
+- Son oturum: 2026-11-27 `AI-EDGEFA-001` (AI_WORKLOG).
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 

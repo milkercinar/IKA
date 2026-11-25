@@ -4,6 +4,114 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-27 18:00 +03 — AI-GSUI-001 — Tespitlerimiz Zeynep'in ekranında canlı (ekran görüntüsüyle)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "zeynep göremiyor mu ... Node.js kuralım burda da test edelim ... sim-v0.1'de yok bunu nasıl halledeceğiz" dedi. Node host'a değil Docker'a (node:22-slim) kuruldu, sudo gerekmedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Arayüzün kendisinde tespitlerin görünüp görünmediğini kanıtlamak; `sim-v0.1` sorusu (cevap: sürüm değişmez; `sim-v0.2` ya da Oğuzhan kararıyla `sim-v0.1.1`; demo için develop).
+- Başlangıç durumu: `feature/ai-w09-sim-v01` (PR #44) üzerine; develop `e348d06` sonrası.
+- Ayrıntılı yapılanlar: (1) Tam zincir betiği `~/ika_data/gs_ui_check/run.sh`. (2) İlk denemede `mcr.microsoft.com/playwright/python:v1.49.0-jammy` indirmesi "connection reset" ile kesildi; ayrıca yeniden indirildi. (3) Ekran görüntüsü ve sayfa metni alındı, görsel incelendi. (4) Rapor §6 satırı, sunum görseli 6.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/sunum_gorselleri/6_ground_station_canli_tespit.png`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/WORKLOG.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Repo dışı: `~/ika_data/gs_ui_check/`; Docker imajları `node:22-slim`, `python:3.10-slim`, Playwright 1.49.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: ekran "KAMERA TESPİTLERİ": İnsan doğrulandı %95, İşaret nesnesi doğrulandı %91, `simulated`, model/veri sürümü; Backend/Broker yeşil; reddedilen 0.
+- Çalıştırılmayanlar: insan gözüyle etkileşim; canlı 3B bulut aktarımı (TBD).
+- Git teslimi: Branch `feature/ai-gs-ui-live-check`; `develop`a PR (#44 sonrasında). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — `sim-v0.2` ya da `sim-v0.1.1` kararı (bilgi).
+- Açık riskler ve TBD: yok.
+- Sonraki adım: `sim-v0.2` adayında tekrar.
+
+## 2026-11-27 17:15 +03 — AI-W09V01-001 — `sim-v0.1` üzerinde doğrulama; tespitler Zeynep'in arka ucuna canlı ulaşıyor
+
+- Kayıt durumu: COMPLETED (I17'de `sim-v0.2` tekrarı kaldı)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "başla ... testleri de yap her şey çalışıyor mu ... zeynebin ekranında bizim yaptığımız değişiklikler ne zaman görünecek, sim-v0.1 nedir" dedi. Ayrıca #42 çakışması soruldu: Mustafa İlker Çınar `origin/develop`ı #42 ve #43 dallarına birleştirdi (gerçek çakışma yoktu), ikisi MERGEABLE CLEAN; Oğuzhan'a mesaj metni verildi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: W09 "metrikleri sürüm adayıyla teslim et": Oğuzhan `sim-v0.1` = `c78ba95` seçip `main`'e aldı (2026-11-25).
+- Başlangıç durumu: `feature/ai-exp-fusion-005-edge-fa` (PR #43) üzerine.
+- Ayrıntılı yapılanlar: (1) Hangi AI commit'lerinin `sim-v0.1`'de olduğu çıkarıldı: algılama/renklendirme, `detections:=true`, model ön sürümü, symlink düzeltmesi, test kararsızlığı düzeltmesi var; R11 çevirisi (`dece489`) ve Gateway bağlantısı (`c920a0e`) yok. (2) Etiketten temiz worktree; Docker dosyaları develop ile aynı → mevcut imajlar geçerli. (3) Testler: `rover_perception` 3 koşu; tam çalışma alanı `--symlink-install`; iki bringup testi model dosyasıyla. (4) develop'ta canlı zincir: Zeynep'in `gs_backend`'i Python 3.10 konteynerinde `uv run --locked` ile; `/api/health`, `/api/rover`. (5) Rapor §6 ve durum satırı; plan I17 kriterleri.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/sim_v01_check/` (worktree, betikler, günlükler).
+- Kararlar ve contract etkisi: none.
+- Doğrulama: 33/33 ×3; `test_sim_detections` OK ("expect detector True"); `test_sim_colorized_points` OK (108 s); arka uç `perception_detections` aldı, red sayaçları 0. Validatörler geçti.
+- Çalıştırılmayanlar: tarayıcı arayüzü (host'ta Node/npm yok); `sim-v0.2`.
+- Git teslimi: Branch `feature/ai-w09-sim-v01`; `develop`a PR (#43 sonrasında). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — `sim-v0.2` kontrol listesine modelli `test_sim_detections` ve EXP_AI_010 önerisi; aday tarihi.
+- Açık riskler ve TBD: yok.
+- Sonraki adım: `sim-v0.2` adayında tekrar; W10.
+
+## 2026-11-27 16:15 +03 — AI-EDGEFA-001 — Kenarı dikkate alan yanlış alarm ölçüsü (`EXP_FUSION_005`, MVP I18)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "Kenardaki yarım nesneleri doğru sayan yanlış alarm ölçüsü bunu da yapalım" dedi; ayrıca #37/#38/#42 linklerini ve W09/W10 adımlarını sordu (sohbette verildi).
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: EXP_FUSION_004'te tanım hatasıyla kalan F1'i doğru tanımla ölçmek. Eski kayıtlara yeni kural uygulamak post-hoc olacağı için taze kayıt.
+- Başlangıç durumu: `feature/ai-exp-ai-010-w08` (PR #42) üzerine.
+- Ayrıntılı yapılanlar: (1) Kural ve hedef ön kayıt `b98b115` 15:11: nesnenin dik kutusu (yarı genişlik kişi 0.35, çanta 0.25 m; yükseklik 1.7/0.45 m) 8 köşesi kameraya yansıtılıp kırpılır; tespit kutusunun ≥ %50'si aynı sınıftan bir nesne kutusundaysa eşleşir; nesne başına en yüksek skorlu tek tespit; gerisi yanlış alarm. F1e ≤ 1/100. (2) Orkestratör koşu başına `objects`/`red_box`; değerlendirici yeni fonksiyonlar + `--edge-false-alarm-target`; `ai/eval/test_edge_false_alarms.py` 3/3. (3) E1/E2/E3 kaydı. (4) Değerlendirme ve rapor (W09 §3.4, sunum tablosu).
+- Değiştirilen/oluşturulan dosyalar: `ai/experiments/EXP_FUSION_005/{README.md,scenario.yaml,run_exp.py,metrics.json}`, `ai/experiments/EXP_FUSION_003/run_exp.py`, `ai/eval/{eval_perception_motion.py,test_edge_false_alarms.py}`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: F1e E1 0/48, E2 0/149, E3 0/64 (hepsi geçti); eski kural 3/4/2; recall kişi/çanta 1.00. E2 kayıt aracı kapanışta "terminate called without an active exception" yazdı, 149 tarama sağlam. E1'de 50 ms kuralıyla atlanan oran %41. Validatörler geçti.
+- Çalıştırılmayanlar: gerçek kamera; çok nesneli/karmaşık sahne.
+- Git teslimi: Branch `feature/ai-exp-fusion-005-edge-fa`; `develop`a PR (#42 sonrasında). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: none.
+- Açık riskler ve TBD: yaklaşık nesne boyutları; sahne basit.
+- Sonraki adım: `sim-v0.1` aday commit'inde W09 tekrar koşusu.
+
+## 2026-11-27 15:30 +03 — AI-W08-001 — W08: tespit yolu ROS → Gateway → MQTT gerçek Gateway ile (`EXP_AI_010`)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker Oğuzhan'ın yanıtını yapıştırdı (#36 onay, R11 bağlantısı, aday `c78ba95`, aralıklı test düzeltmesi) ve "kaldığımız yerden devam edelim" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `deadlines.pdf` AI W08 ölçümü; Oğuzhan'ın review notu.
+- Başlangıç durumu: `origin/develop` `621301a` (R11 `c920a0e` dahil); `feature/ai-w08-path-probe` (PR #38) üzerine merge.
+- Ayrıntılı yapılanlar: (1) Gateway davranışı okundu: en yeni liste kazanır, ≥ 0.19 s aralık, 0.1 s zamanlayıcı. (2) Ön kayıt G1–G4, `b7d296d` 14:40. (3) `detections.py`: bool görüntü boyutu reddi + test (Oğuzhan notu). (4) Koşu script'i `BRIDGE=gateway`. (5) S/T: T'de aktarım 2 s pencereye yapışık; ham veriyle teşhis: newest-wins Gateway + 266/373 boş liste → "en eski eş" eşleştirmesi geriye kayıyor. (6) `match_newest()` + birim testi (10/10); ön kayda sapma ve doğrulama koşuları eklendi, `d75fb16` 14:46. (7) S2/T2. (8) Sahipsiz 6 MQTT mesajı tek tek incelendi: hepsinin 0.19–0.53 s öncesinde aynı içerikli ROS listesi var, komşu eşe harcanmış; eşleştirici yeniden ayarlanmadı, S2-G1 "kaldı". (9) Rapor §4b, plan I17 W08 kriteri.
+- Değiştirilen/oluşturulan dosyalar: `ai/experiments/EXP_AI_010/{README.md,metrics_*.json}`, `ai/tools/{detection_path.py,test_detection_path.py,measure_detection_path.py,run_detection_path_check.sh}`, `ros2_ws/src/rover_gateway/{rover_gateway/detections.py,test/test_detections.py}`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none. Öneri (ADR gerekir, uygulanmadı): payload'a görüntü damgası eklemek kesin eşleştirme sağlar.
+- Doğrulama: yukarıdaki tablolar; `test_detections.py` 5/5; `test_detection_path.py` 10/10; validatörler geçti.
+- Çalıştırılmayanlar: radyo bağlantısı, ekran gecikmesi, sürüm adayında tekrar.
+- Git teslimi: Branch `feature/ai-exp-ai-010-w08`; `develop`a PR (#37, #38 sonrasında). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — aday commit kesinleşince bildirim.
+- Açık riskler ve TBD: eşleştirme dolaylı; tek koşu.
+- Sonraki adım: aday commit'te tekrar; W10 dondurma.
+
+## 2026-11-26 15:30 +03 — AI-W08PROBE-001 — W08 tespit yolu ölçüm aracı (MVP I17 parçası)
+
+- Kayıt durumu: COMPLETED (araç hazır; gerçek W08 ölçümü R11 Gateway bağlantısını bekliyor)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. Mustafa İlker Çınar, Oğuzhan'ı beklerken ölçüm aracını hazırlamayı önerdi; İlker "dediğini yapalım" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `deadlines.pdf` AI W08 "AI çıktılarının ROS/Gateway/GCS dönüşümünü uçtan uca ölç" için ölçüm aracı; Gateway bağlanınca hemen ölçebilmek. Gateway'e dokunulmadı.
+- Başlangıç durumu: `feature/ai-w09-report` (PR #37) üzerine.
+- Ayrıntılı yapılanlar: (1) ROS ve MQTT mesajı ortak kimlik taşımadığı için içerik + sıra eşleştirmesi (Gateway yuvarlamasına tolerans). (2) İlk canlı deneme ~%5 sahte kayıp gösterdi; ham kayıtla teşhis: durağan sahnede 369 mesajda yalnız 8 farklı içerik, ROS dinlemesi MQTT'den geç başlayıp erken bitiyordu, köprü ROS mesajını ölçüm aracından önce alıp MQTT kopyası önce gelebiliyordu. Düzeltmeler: ROS boşaltma süresince de dinleniyor, pencere öncesi MQTT ayrı raporlanıyor, 200 ms negatif tolerans (sayılıyor). (3) Sim gerçek zamandan yavaş (0.48–0.60×) olduğu için görüntü yaşı ölçülen hız oranıyla gerçek saate çevrilen tahmin eklendi. (4) Tek komutlu koşu script'i; `BRIDGE=none` + `SIM_ARGS` gerçek Gateway için. (5) Rapor §4b ve "W09 için kalanlar".
+- Değiştirilen/oluşturulan dosyalar: `ai/tools/{detection_path.py,test_detection_path.py,measure_detection_path.py,stand_in_detection_bridge.py,run_detection_path_check.sh}`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/tmp_w08/`, `~/ika_data/experiments/W08_detection_path/`; imaj `eclipse-mosquitto:2.0.18`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: 9/9 birim testi (sim imajı); canlı: durağan 379/379, dönüş 275/275, repo script'i 283/283; aktarılmayan 0, şema hatası 0. Validatörler geçti.
+- Çalıştırılmayanlar: gerçek Gateway; Ground Station ekran gecikmesi (Zeynep).
+- Git teslimi: Branch `feature/ai-w08-path-probe`; `develop`a PR (#37'den sonra). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — R11 bağlanınca Gateway'i başlatan launch argümanı.
+- Açık riskler ve TBD: Sim hızı laptop yüküne bağlı; uçtan uca gerçek saat tahmini değişken.
+- Sonraki adım: R11 bağlantısı → gerçek W08 ölçümü.
+
+## 2026-11-26 14:00 +03 — AI-W09REPORT-001 — W09 metrik raporu taslağı (MVP I17)
+
+- Kayıt durumu: IN_PROGRESS (taslak hazır; aday commit ve W08 ölçümü bekleniyor)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "başlayalım" dedi (I17) ve Oğuzhan'a mesaj metni istedi (sohbette verildi). Rapor Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `deadlines.pdf` AI W09 "EXP_AI ve EXP_FUSION metriklerini sürüm adayıyla birlikte teslim et" için taslak; sunumun temeli.
+- Başlangıç durumu: `feature/ai-r11-detections-mapping` (PR #36) üzerine; PR #35 merge edilmiş.
+- Ayrıntılı yapılanlar: (1) 13 deneyin sonuç bölümleri okundu. (2) Rapor: çıktılar tablosu, model kartı/sürümler/ön sürüm, seçim–simülasyon–3B sahne–hareket bölümleri, ön kayıtlı hedef sayıları (EXP_AI_008 3/3, EXP_AI_009 4/4, EXP_FUSION_002 3/3, 003 20/21, 004 T1 7/8, T2 5 + 2 yeterli veri yok; F1 iki koşuda kaldı ve nedeni), köpek gözlemi, mühendislik kontrolleri, "gösterilmeyenler", W09 için kalanlar, kısa sunum tablosu. (3) Aday commit seçimi Oğuzhan'ın olduğu açıkça yazıldı.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/{AI_METRICS_REPORT_W09.md,README.md}`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: sayılar kayıtlarla karşılaştırıldı; validatörler geçti.
+- Çalıştırılmayanlar: aday commit'te yeniden koşu; W08 uçtan uca ölçüm.
+- Git teslimi: Branch `feature/ai-w09-report`; `develop`a PR (#36'dan sonra). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — aday commit ve R11 bağlantısı.
+- Açık riskler ve TBD: W08 ölçümü R11 bağlantısının zamanına bağlı.
+- Sonraki adım: Oğuzhan'ın incelemesi; W08 ölçüm aracı.
+
 ## 2026-11-26 13:00 +03 — AI-R11MAP-001 — R11 AI payı: tespit → MQTT çeviri fonksiyonu (MVP I16)
 
 - Kayıt durumu: COMPLETED (PR Oğuzhan'ın incelemesinde)
