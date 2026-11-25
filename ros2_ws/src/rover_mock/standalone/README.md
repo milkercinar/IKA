@@ -21,6 +21,16 @@ uv run --locked --python 3.10 rover-mock-send survey 0,0 12,0 12,8 0,8
 
 Fake-only limits (simulation values, not detector measurements): 0.5 m grid, 2 m lanes, 1 m detector half-swath, 1-2500 m² polygons, self-crossing polygons rejected with `INVALID_SURVEY_POLYGON`. Concave polygons are covered by row min/max, so lanes may leave the polygon. `scanned_no_indication` is never presented as safe or cleared. Still open: degraded scan, localization loss, noisy/duplicate readings, reconnect and the backend/UI survey slice.
 
+## Detections replay (GS-PERCEPTION-VIEW-001)
+
+`rover-mock-detections` publishes the AI team's recorded detections (`ai/samples/ground_station_v0.1/detections.jsonl`, Gazebo = simulated) on `rover/{ROVER_ID}/perception/detections`, so the Ground Station detection panel can be developed without Gazebo. Each line keeps its detections; only `rover_id` (from `.env`), `message_id` (new uuid) and `timestamp` (now) are renewed, and each message is validated before it is sent. Waits follow the recorded simulation clock (`detections_index.csv`), pauses longer than 2 s are shortened.
+
+```bash
+uv run --locked --python 3.10 rover-mock-detections --loop     # Ctrl+C to stop; --speed 2 for twice as fast
+```
+
+It can run next to `rover-mock` (separate MQTT client). It is a test helper, not a perception node.
+
 ## Runtime boundary
 
 - Runs natively on macOS/Linux or in a generic Python container.

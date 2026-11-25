@@ -27,13 +27,23 @@ Behaviour rules:
 - Survey panel: phase, state, progress, one stacked bar of `areas_m2` (scanned with no indication, degraded, not scanned, unreachable) and counts of suspected / uncertain points. Wording never says safe or cleared.
 - Position source row (`src/gnss.ts`): `local_map` received or not, WGS84 shown separately and marked unverified, and "RTK: bilinmiyor" because `telemetry_pose` 1.0.0 has no fix-quality field. When the contract gets one, only `gnss.ts` changes.
 
+## v0.4 scope: AI detections and 3D colored cloud (GS-PERCEPTION-VIEW-001, W07)
+
+- Detection panel (`src/detections.ts`, `src/DetectionPanel.tsx`) shows `perception/detections` 1.0.0: a small 16:9 camera frame with the boxes (`bbox_px`) and one row per object with confidence. Classes: `person` İnsan, `car` Araba, `truck` Kamyon, `backpack` **İşaret nesnesi** (harmless marker object; never shown as mine or hazard, own teal colour). Unknown classes are shown by their id with "tanımsız sınıf".
+- An empty `detections` list shows "Şu an tespit yok"; no message for 3 s shows "Tespit yayını yok" and hides old boxes.
+- One-frame false alarms: an object is "doğrulandı" only when its class is in at least 2 of the last 3 messages (`CONFIRM_MIN`, `CONFIRM_FRAMES`); otherwise it is drawn faded and dashed as "doğrulanıyor". Display rule only, not a safety decision. The sample's single `truck` stays unconfirmed.
+- "simulated" badge on detections and on the 3D view unless `telemetry_status.runtime_mode` is `real`. Model and dataset versions are shown under the panel.
+- 3D view (`src/CloudView.tsx`, Three.js + `PLYLoader` + `OrbitControls`), opened with the "3B bulut" tab next to "2B harita". Loads `colorized_scan.ply` (one scan) or `colorized_map.ply` (117 scans merged) from `GET /api/cloud/{name}`. Frame `map`, REP-103: the camera's up is +z and the grid lies on x-y, axes x red / y green / z blue. The rover marker uses the same `local_map` pose as the 2D map. Three.js is loaded only when the tab is first opened (`React.lazy`).
+- Live 3D transport is TBD; the view shows the AI sample files and says so.
+- Replay without Gazebo: `rover-mock-detections --loop` in `ros2_ws/src/rover_mock/standalone` publishes `ai/samples/ground_station_v0.1/detections.jsonl` with this rover's id.
+
 ## Run (macOS, from this folder)
 
 Start mosquitto, the Fake Rover and the backend first (see the backend README), then:
 
     npm ci          # installs the exact versions in package-lock.json
     npm run dev     # http://127.0.0.1:5173
-    npm test        # vitest: geometry, roverState, survey, gnss (20 tests)
+    npm test        # vitest: geometry, roverState, survey, gnss, detections (29 tests)
     npm run build   # type check + production build
 
 ## Files
@@ -53,7 +63,10 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/StatusPanel.tsx` | Telemetry tiles, operating state, health, rejected count |
 | `src/TopBar.tsx` | Rover id, runtime mode, backend/broker links, clock |
 | `src/styles.css` | Dark theme; all colours in `:root` |
-| `src/App.tsx` | Joins the pieces |
+| `src/detections.ts` | Pure: class labels (backpack = İşaret nesnesi), 2-of-3 confirmation, empty / stale states |
+| `src/DetectionPanel.tsx` | Camera frame with boxes, object list, simulated badge, model version |
+| `src/CloudView.tsx` | Three.js 3D view of the colored .ply cloud, z up, rover marker |
+| `src/App.tsx` | Joins the pieces; 2B harita / 3B bulut tabs |
 
 ## Tested browser behaviour (2026-10-29, macOS Safari, Fake Rover, ROVER_ID ika-dev-zeynep)
 

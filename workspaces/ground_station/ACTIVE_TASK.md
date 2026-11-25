@@ -1,20 +1,16 @@
 # Aktif Görev - Ground Station
 
-## 2026-11-07 yetki ve durum düzeltmesi (Oğuzhan/Zeynep Çakır, Zeynep'in işi adına başarı iddiası değil)
-
-`GS-SURVEY-UI-001` PR #23 ile `origin/develop`a birleşti (`4721810`); aşağıdaki `IN_REVIEW` alanı merge öncesi tarihsel durumdur. `GS-SIM-BRIDGE-001` Zeynep'in ayrı `feature/gs-sim-bridge` işidir; onun branch/test durumunu kendi sohbeti günceller. RTK quality alanı olmadığı için `bilinmiyor` doğrudur; kaptan teyidi nedeniyle UI işi bloklanmaz. Kısmi kapsama `completed/partial/PARTIAL_UNREACHABLE_SUBAREA` olarak gösterilir. Salt okunur dev köprüsü `ground_station/tools` içinde kalabilir; [karar yetkisi](../../docs/01_team/DECISION_AUTHORITY.md) uyarınca Zeynep PR/test/develop teslimini Oğuzhan onayı olmadan tamamlayabilir. Bu kayıt PR'ı otomatik merge etmez.
-
 Status: IN_REVIEW
 
-- Son güncelleme: 2026-11-07
+- Son güncelleme: 2026-11-25
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testleri ve kayıt taslaklarını yazdı, önce bulutta denedi). Zeynep dosyaları kendi Mac'ine ekledi, testleri ve canlı denemeyi kendisi çalıştırdı.
-- Görev kimliği: GS-SURVEY-UI-001 (deadline W03)
-- Branch: `feature/ground-station-survey-ui` (origin/develop `72419ae` üzerinden; sonra güncel develop birleştirildi)
-- Amaç: 2B haritada poligon çizip `command/survey_area` göndermek; tarama durumu, plan rota, geçilen şerit, şüpheli ve belirsiz noktaları ayrı katmanlarda göstermek; RTK/WGS84 kalitesini "bilinmiyor" olarak dürüstçe göstermek.
-- Ortak bileşen: MQTT sözleşmesi (registry 1.1.0, payload 1.0.0) yalnızca okunur, değiştirilmedi.
-- Değişen dosyalar: `ground_station/backend/{src/gs_backend/main.py, tests/test_api.py, README.md}`; `ground_station/frontend/{README.md, src/{types,api,survey,gnss,roverState,App,MapView,MissionPanel,StatusPanel,SurveyPanel,styles}.*, src/*.test.ts}`; bu kayıtlar.
-- Son doğrulama: 2026-11-04 macOS: backend 24 passed + 1 skipped (broker ile 25), frontend 20 passed, `npm run build` temiz; canlı tarama completed.
-- Blokaj notu: Survey JSON gerçek Gateway yerine Fake Rover'a gidiyor; `rover_gateway` Oğuzhan'ın W06 işi. Aynı MQTT sözleşmesi kullanıldığı için Gateway gelince ekran/backend değişmez. RTK fix alanı sözleşmede yok (Oğuzhan'a soruldu).
-- Sonraki adım: PR incelemesi ve develop'a merge; W04 (Fake -> Gazebo geçiş kanıtı, `GS-SIM-BRIDGE-001`).
+- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testleri, ders planını ve kayıt taslaklarını yazdı, önce bulutta AI örnek paketiyle uçtan uca denedi). Zeynep dosyaları kendi Mac'ine kurulum sayfasındaki betiklerle ekledi, testleri ve canlı denemeyi kendisi çalıştırdı.
+- Görev kimliği: GS-PERCEPTION-VIEW-001 (ekip planı AI/Ground W07)
+- Branch: `feature/gs-perception-view` (develop `2cfd074` üzerinden)
+- Amaç: AI ekibinin `ai/samples/ground_station_v0.1` örnek paketiyle Gazebo açmadan (1) `perception/detections` tespitlerini ve (2) renkli 3B LiDAR bulutunu (`/perception/lidar/colorized_points` PLY örneği) Ground Station ekranında göstermek.
+- Ortak bileşen: MQTT registry 1.1.0 / payload 1.0.0 ve `perception_detections.schema.json` yalnız okunur, değiştirilmedi.
+- Değişen dosyalar: `ros2_ws/src/rover_mock/standalone/{pyproject.toml, README.md, src/rover_mock_gateway/replay_detections.py (yeni), tests/test_replay_detections.py (yeni)}`; `ground_station/backend/{README.md, src/gs_backend/{config.py, main.py, cloud.py (yeni)}, tests/{test_cloud.py, test_detections.py} (yeni)}`; `ground_station/frontend/{README.md, package.json, package-lock.json, vite.config.ts, src/{types,api,roverState,roverState.test,App,styles}, src/{detections.ts, detections.test.ts, DetectionPanel.tsx, CloudView.tsx} (yeni)}`; bu kayıtlar.
+- Son doğrulama: 2026-11-25 macOS: Fake Rover 18 passed, backend 30 passed + 1 skipped, frontend 29 passed, build temiz; canlı: mosquitto + Fake Rover + `rover-mock-detections --loop` + backend + ekran.
+- Blokaj notu: Canlı 3B aktarım protokolü TBD (ham bulut MQTT ile gitmez); ekran şimdilik örnek PLY dosyalarını `/api/cloud` üzerinden açar.
+- Sonraki adım: PR incelemesi; İlker'e geri bildirim (PLY uygun; nesne mesafesi opsiyonel şema alanı olarak ADR ile eklensin); 3B aktarım kararı gelince `cloud.py` yerine canlı kaynak.

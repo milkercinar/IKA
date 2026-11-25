@@ -86,4 +86,22 @@ describe("mission path", () => {
     v = applyEvent(v, poseWithMission(5, 5, "s2"), NOW);
     expect(v.path).toEqual({ missionId: "s2", points: [{ x: 5, y: 5 }] });
   });
+
+  it("keeps the last detections messages for the confirmation rule", () => {
+    const det = (classes: string[]): WsEvent => ({
+      type: "rover_message",
+      topic: "perception_detections",
+      message: envelope({
+        source: { sensor: "camera_front", frame_id: "camera_front_optical_frame", model_version: "m", dataset_version: "d" },
+        image: { width_px: 1280, height_px: 720 },
+        detections: classes.map((c) => ({ class_id: c, confidence: 0.9, bbox_px: { center_x: 1, center_y: 1, width: 1, height: 1 } })),
+      }),
+    });
+    let v = start;
+    for (let i = 0; i < 4; i++) v = applyEvent(v, det(i === 3 ? [] : ["person"]), NOW);
+    expect(v.detections).toHaveLength(3);
+    expect(v.detections[2].data.detections).toEqual([]);
+    expect(v.detections[2].receivedMs).toBe(Date.parse(NOW));
+    expect(v.snapshot?.topics.perception_detections).toBeDefined();
+  });
 });
