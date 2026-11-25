@@ -2,6 +2,18 @@
 
 ## Açık Teslimler
 
+### 2026-11-25 - Öneri: tespitlere 3B konum/mesafe (ADR ve şema kararı)
+
+- Status: OPEN (öneri + karar)
+- Gönderen: Mustafa İlker Çınar (AI-LOCALIZE-001 / MVP I10; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (ROS contract, Gateway; ADR), Zeynep Çakır (Ground Station gösterimi)
+- Görev sahibi: Mustafa İlker Çınar (konum hesabı), Oğuzhan Elmas (sözleşme/Gateway), Zeynep Çakır (UI)
+- İstenen eylem veya karar: `EXP_FUSION_002` gösterdi ki kamera tespiti + LiDAR ile nesnenin konumu ve mesafesi simde yaklaşık 0.15 m içinde bulunuyor (283/283 tespit destekli; sabit ön-yüzey sapması). Bugün ne ROS contract'ında ne MQTT `perception/detections` 1.0.0 şemasında konum/mesafe alanı var; bu yüzden hiçbir şey yayınlanmıyor. Karar istenen: (a) gerek var mı (ör. operatöre "insan, 6.6 m önde"); (b) varsa yol: MQTT şemasına isteğe bağlı `range_m` ve `position_m` (`base_link` veya `map`, frame adı alanla birlikte) mı, yoksa ROS tarafında ayrı bir 3B tespit topic'i mi (ikisi de ADR ve contract/şema/örnek/test revizyonu ister). Konum hesabı hazır: `ros2_ws/src/rover_perception/rover_perception/localize.py`.
+- İlgili model/dataset/config/interface: `interfaces/schemas/perception_detections.schema.json` 1.0.0; `compatibility/topic_contract.yaml` (`detections`); `ai/experiments/EXP_FUSION_002/`.
+- Mevcut doğrulama: `EXP_FUSION_002` (Gazebo, statik rover, 5 düzen, kişi 3.5–10.3 m, çanta 2.6–6.8 m): destek %100, yatay hata medyan 0.154 m / p95 0.175 m, mesafe hatası medyan 0.151 m.
+- Kabul ölçütü: Oğuzhan ve Zeynep "gerek yok" ya da seçilen yol + ADR kararı.
+- Sonraki adım: R11 (tespitlerin Gateway bağlantısı) öncesinde karar.
+
 ### 2026-11-07 - `background_mineralized_pocket` metrik rolü yazılmadan `ground_anomaly_dataset_v0.1` merge edildi
 
 - Status: OPEN (karar)
@@ -95,8 +107,9 @@
 - İstenen eylem veya karar: `perception/detections` JSON'undaki `class_id` değerleri için UI etiket/legend hazırlığı. `dataset_v0.1` sınıfları: `person`, `car`, `truck`, `backpack` (inert işaret nesnesi). `source.dataset_version` = `dataset_v0.1`. Schema değişmedi; `class_id` serbest string kalır, UI bilinmeyen sınıfı da göstermelidir.
 - İlgili model/dataset/config/interface: `ai/datasets/dataset_v0.1/metadata/classes.yaml`; `interfaces/schemas/perception_detections.schema.json` 1.0.0.
 - Mevcut doğrulama: Dataset validator geçti; henüz model veya ROS çıktısı yok (`model_version` TBD).
+- Güncelleme 2026-11-25 (I4–I9, I6 sonrası): `class_id` değerleri aynı dört dize (`person`, `car`, `truck`, `backpack`; `dataset_v0.2` de aynı). `/perception/detections` yayında; varsayılan model kartı `ai/models/rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2.yaml`: `source.model_version` = `rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2`, `source.dataset_version` = `dataset_v0.2+dataset_v0.1`, yayın eşiği 0.40 (`confidence` alt sınırı). Görsel önerisi: `backpack` "işaret nesnesi (zararsız)" olarak etiketlenmeli, tehlike/mayın sözcüğü kullanılmamalı. Renkli bulut alan düzeni ayrı HANDOFF'ta (2026-11-07).
 - Kabul ölçütü: Zeynep listeyi aldığını Ground Station kayıtlarına yazar; Fake Rover detection senaryoları bu sınıf adlarını kullanabilir.
-- Sonraki adım: Dataset `develop`a ulaşınca Zeynep'e haber verilir.
+- Sonraki adım: İlker Zeynep'e iletir (dataset 2026-10-21'den beri `develop`ta); Zeynep onayı kaydedince MVP C2 DONE.
 
 ### 2026-10-21 - Offline test-fixture okuma üreteci ile R3 sentetik dedektör hizalaması
 

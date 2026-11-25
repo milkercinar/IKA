@@ -21,7 +21,7 @@ Son güncelleme: 2026-11-04
   - AI-GROUND-001 (B1): Baran Azabağaoğlu Hat B'yi açtı. `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, hedef tipleri, metrik tanımları, `build_ground_anomaly_dataset.py` ve `validate_ground_dataset.py` tamamlandı. PR #11 açıldı. İlker'in review önerileri (config-driven mimari, R3 sensör/hata semantiği hizalaması, mount ofseti tek kaynaktan okuma) incelendi, test edildi ve merge edildi (`3af2988`). Veri kümesi (22 senaryo, 225.726 gözlem, 98 hedef) byte-identical doğrulandı.
 - Devam eden: 
   - Hat B: Baran Azabağaoğlu (MVP B1 PR #11 develop merge sonrası B2 / B3): offline filtreleme ve kümeleme algoritmaları baseline'ı (`EXP_GROUND_001`).
-  - Hat I: İlker hattı `AI-COLORIZE-001` (I6) DONE: `/perception/lidar/colorized_points` (yalnız renkli noktalar `x,y,z,rgb`, `map`, `sensor_stream`); Gazebo'da yayın; `EXP_FUSION_001` simde piksel-kesin (0.009 px), 1°/5 cm dış kalibrasyon hatasında recall 0.97. Deadline: AI W04 hedefi (renklendirme prototipi) W02'de karşılandı.
+  - Hat I: İlker hattı `AI-LOCALIZE-001` (I10, W05) DONE: `EXP_FUSION_002` tespit+LiDAR konumu önceden sabitlenmiş üç hedefi geçti (destek %100, yatay hata medyan 0.15 m; sabit ön-yüzey sapması); konum yayını için ADR/şema önerisi HANDOFF'ta. I6 (#21) ve rehber/demo (#22) merge bekliyor. Takvim: 2026-11-25 W05; yazılım son tarihine 6 hafta.
 - Sıradaki: 
   - Baran: B2/B3 offline deterministik filtre ve uzamsal-zamansal kümeleme baseline'ı (`EXP_GROUND_001`), ardından B4 ROS 2 `/perception/ground_anomalies` node entegrasyonu.
   - İlker: Zeynep/Oğuzhan'dan renkli nokta alan düzeni yanıtı; W05 renkli bulut ile tespit tutarlılığı ve sürüş sırasında ölçüm; sonraki plan İlker ile.

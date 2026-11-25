@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I10
+Current MVP: C2
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -50,7 +50,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I8 | `dataset_v0.2` ile fine-tune (backpack, SUV/truck) | DONE | I5 | `EXP_AI_008`: önceden sabitlenmiş kriterler (v0.2 test AP +0.03, backpack AP +0.10, v0.1 test AP en çok −0.02) |
 | I9 | Fine-tune modelinin `/perception/detections` node'una dağıtımı | DONE | I8 | `EXP_AI_009`: ONNX eşdeğerlik, model kartı, val'de eşik, node testleri ve Gazebo canlı |
 | I6 | Minimum ön kamera RGB–LiDAR renklendirme | DONE | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
-| I10 | Renkli bulut ile tespit tutarlılığı ve 3B konum (W05) | IN_PROGRESS | I6, I9 | `EXP_FUSION_002`: önceden sabitlenmiş destek, konum ve mesafe hedefleri |
+| I10 | Renkli bulut ile tespit tutarlılığı ve 3B konum (W05) | DONE | I6, I9 | `EXP_FUSION_002`: önceden sabitlenmiş destek, konum ve mesafe hedefleri |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
 | C2 | Zeynep'e görsel sınıf listesi handoff | NEXT | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
@@ -164,13 +164,13 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I10 — Renkli bulut ile tespit tutarlılığı ve 3B konum (W05)
 
-- Durum: IN_PROGRESS
+- Durum: DONE
 - Bağımlılık: I6 (renklendirme), I9 (dağıtılmış model).
 - Kapsam: Tespit kutusunun arkasındaki LiDAR noktalarından nesnenin 3B konumu ve mesafesi; Gazebo'da konumu bilinen test nesneleriyle ölçüm. Yeni topic veya şema alanı yok; Gateway'e konum taşımak için öneri HANDOFF ile.
 - Kabul kriterleri:
-  - [ ] `EXP_FUSION_002` önceden sabitlenmiş T1–T3 hedefleri geçti/kaldı olarak raporlandı.
-  - [ ] Konum önerisi (şema/ADR ihtiyacı) Oğuzhan ve Zeynep'e HANDOFF ile iletildi.
-- Son oturum: —
+  - [x] `EXP_FUSION_002` önceden sabitlenmiş T1–T3 hedefleri geçti/kaldı olarak raporlandı. (2026-11-25: üçü de geçti; destek %100, yatay hata medyan 0.154 m / p95 0.175 m, mesafe hatası medyan 0.151 m; hata sabit ön-yüzey sapması.)
+  - [x] Konum önerisi (şema/ADR ihtiyacı) Oğuzhan ve Zeynep'e HANDOFF ile iletildi (2026-11-25).
+- Son oturum: 2026-11-25 `AI-LOCALIZE-001` (AI_WORKLOG).
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 

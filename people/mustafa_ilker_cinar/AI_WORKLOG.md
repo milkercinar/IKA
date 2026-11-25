@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 13:40 +03 — AI-LOCALIZE-001 — Tespit–LiDAR tutarlılığı ve 3B konum (`EXP_FUSION_002`, MVP I10, deadline W05)
+
+- Kayıt durumu: COMPLETED (I10 DONE; `develop` teslimi PR ile, #21 ve #22'den sonra)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker takvimi sordu (W05, yazılıma 6 hafta), "senin dediğin sıradan devam edelim ... biraz geciktik bugün baya ilerlememiz gerekiyor" dedi; önerilen sıra PR'lar -> rehber -> W05 idi. Tasarım, kod, ölçüm ve kayıtlar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `deadlines.pdf` AI W05 "renkli bulut ve görsel tespiti aynı 3B sahnede tutarlılık açısından ölç". Yalnız ölçüm; yeni topic/şema yok.
+- Başlangıç durumu: Branch `feature/ai-i10-detection-localization`, `feature/ai-learning-guide` (`e8f5aaa`, PR #22) üzerine; o da `origin/develop` (R13 dilim 1'e kadar) ile merge edilmiş.
+- Ayrıntılı yapılanlar: (1) Plan revizyonu I10 (İlker onayı plan satırında). (2) Senaryo konumları terrain özellikleri ve keep-clear engellerine karşı hesapla kontrol edildi (≥ 1.4 m açıklık, görüş hattı açık). (3) Yöntem ve T1–T3 hedefleri kayıttan önce commit ve push (`8dbf114`, 13:29). (4) `rover_perception/localize.py`: kutu %25 küçültülür, renklendiriciyle aynı örtülme testi, en yakın yüzey penceresi (5. persentil + 1.0 m), medyan konum, kameradan yatay mesafe; 3 birim testi. (5) `ai/tools/record_detection_scans.py` (tarama + en yakın tespit + TF + sim gerçek pozu). (6) `ai/experiments/EXP_FUSION_002/run_exp.py` (headless sim + `model:=finetuned`, 5 düzen: spawn -> 30 tarama -> remove). (7) `ai/eval/eval_detection_localization.py` (gerçek konum `base_link`'e, izdüşümle eşleme, hata ve işaretli sapma). (8) Konum yayını için ADR/şema önerisi HANDOFF (Oğuzhan, Zeynep). (9) C2 HANDOFF'u güncel `model_version`, `dataset_version` ve 0.40 eşiğiyle yenilendi.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_perception/{rover_perception/localize.py,test/test_localize.py,CMakeLists.txt}`, `ai/tools/record_detection_scans.py`, `ai/eval/eval_detection_localization.py`, `ai/experiments/EXP_FUSION_002/{README.md,scenario.yaml,run_exp.py,metrics.json}`, `workspaces/ai_perception/{ACTIVE_TASK (Hat I),STATUS,WORKLOG,HANDOFF}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/experiments/EXP_FUSION_002/C1…C5` (158 kayıt).
+- Kararlar ve contract etkisi: none; konum yayınlanmıyor (öneri HANDOFF'ta, ADR gerekir).
+- Doğrulama: `colcon test` 33/0/0. Kayıt: C1 30, C2 30, C3 32, C4 33, C5 33 tarama (toplu yazma nedeniyle 30'u aşanlar dahil, seçim yok); atlanan: 50 ms içinde tespit yok 29, TF 3. Değerlendirme: 283 eşleşen tespit, 0 kaçırma, 0 eşleşmeyen; T1 destek %100 (gerekli ≥ %90), T2 yatay hata medyan 0.154 m / p95 0.175 m (gerekli ≤ 0.30 / ≤ 0.60), T3 mesafe hatası medyan 0.151 m (≤ 0.30) — üçü geçti. İşaretli mesafe sapması medyan −0.151 m, 283 değerin hepsi negatif (ön yüzey; gerçek referans model orijini). `validate_person_history.py`, `validate_repository.py` geçti.
+- Çalıştırılmayanlar: sürüş sırasında ölçüm, örtülme, araç sınıfları (referans anlamlı değil), gerçek kalibrasyon hatası, Jetson.
+- Git teslimi: Branch `feature/ai-i10-detection-localization` (`8dbf114` + sonuç commit'i); `develop`a PR. LOCAL_ONLY_NOT_SHARED, PR merge'üne kadar.
+- Handoff ve bağımlılıklar: Oğuzhan + Zeynep — tespit konumu önerisi; Zeynep — C2 sınıf listesi (güncellendi).
+- Açık riskler ve TBD: Üç PR üst üste (#21 -> #22 -> bu); sırayla merge gerekir. Simde kusursuz TF; gerçek kalibrasyonda hata büyür.
+- Sonraki adım: İlker #21, #22 ve bu PR'ı merge eder; Zeynep'e C2 mesajı; Baran PR #19 incelemesi.
+
 ## 2026-11-25 — AI-LEARN-001 (ek 4) — Rehber ders formatında yeniden yazıldı; branch güncel develop ile doğrulandı
 
 - Kayıt durumu: COMPLETED (aynı PR #22)

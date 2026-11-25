@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-25 - AI-LOCALIZE-001 tespit–LiDAR tutarlılığı ve 3B konum (`EXP_FUSION_002`, MVP I10, W05)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-LOCALIZE-001`, branch `feature/ai-i10-detection-localization`
+- Yapılanlar: Yöntem ve hedefler kayıttan önce commit/push (`8dbf114`). `localize.py` (+3 birim testi), `record_detection_scans.py`, `EXP_FUSION_002/run_exp.py` (headless sim + dedektör, 5 düzen spawn/kayıt/kaldır), `eval_detection_localization.py`. Konum yayını için ADR/şema önerisi HANDOFF. C2 HANDOFF'u güncel model/eşik bilgisiyle yenilendi.
+- Doğrulama (actually run): `colcon test` 33/0/0; 158 kayıt, 283 eşleşen tespit; T1 %100, T2 medyan 0.154 / p95 0.175 m, T3 medyan 0.151 m — geçti; sapma işaretli: hep 0.12–0.16 m önde.
+- Çalıştırılmayan: sürüş sırasında, örtülme altında, araç sınıfları, gerçek kalibrasyon.
+- Sonuç: I10 DONE.
+- Sonraki adım: PR merge; C2; Baran #19 incelemesi.
+- Handoff: Oğuzhan + Zeynep (konum önerisi); Zeynep (C2 güncel).
+
 ## 2026-11-07 - AI-LEARN-001 öğrenme rehberi ve Gazebo algılama demosu
 
 - İnsan sorumlu: Mustafa İlker Çınar
