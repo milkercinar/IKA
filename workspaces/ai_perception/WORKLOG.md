@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-25 - AI-PROBE-001 köpek keşif koşusu ve entegrasyon açığı HANDOFF
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-PROBE-001`, branch `feature/ai-dog-probe-integration-handoff`
+- Yapılanlar: Headless sim + fine-tune dedektör; Fuel `GoogleResearch/Dog` (×3) 3.5 m önde. Sonuç: 228/228 karede `person` (maks 0.60); ağaç/kaya/kutu tespit yok. Görsel `sunum_gorselleri/5_...jpg`. Oğuzhan'a algılamanın bringup/imaj/model dağıtımı açığı HANDOFF'u; Zeynep'e gözlem HANDOFF'u; MVP_PLAN I12 notu.
+- Doğrulama (actually run): yukarıdaki canlı koşu; kontrol olarak kişi+çanta eklendiğinde ikisi de her karede.
+- Çalıştırılmayan: gerçekçi köpek modeli, farklı açılar/mesafeler, ön kayıtlı deney.
+- Sonuç: DONE (bilgi + karar HANDOFF'ları).
+- Sonraki adım: Oğuzhan entegrasyon kararı; İlker I12 kararı.
+- Handoff: Oğuzhan, Zeynep.
+
 ## 2026-11-25 - AI-GSSAMPLE-001 Ground Station ortak örnek paketi (MVP I11, W07 hazırlığı)
 
 - İnsan sorumlu: Mustafa İlker Çınar

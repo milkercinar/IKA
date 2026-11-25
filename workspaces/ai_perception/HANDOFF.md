@@ -2,6 +2,30 @@
 
 ## Açık Teslimler
 
+### 2026-11-25 - Algılama nodları rover akışında çalışmıyor: başlatma, model dosyası ve imaj kararı (R11/R15 öncesi)
+
+- Status: OPEN (karar)
+- Gönderen: Mustafa İlker Çınar (AI-PROBE-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (bringup, Docker imajları, R11/R15)
+- Görev sahibi: Oğuzhan Elmas (bringup/imaj), Mustafa İlker Çınar (model kartı, ONNX, `rover_perception`)
+- İstenen eylem veya karar: Bugün biri `ros2 launch rover_bringup sim.launch.py` ile simi açınca tespit (`/perception/detections`) ve renkli bulut (`/perception/lidar/colorized_points`) **yayınlanmıyor**, çünkü: (1) `rover_bringup` launch dosyaları `rover_perception`'ı başlatmıyor; (2) `onnxruntime` yalnız `docker/Dockerfile.ai`'da, `Dockerfile.sim`'de yok; (3) ONNX dosyaları (fine-tune 113 MB, sha256 model kartında) Git'te değil, yalnız İlker'in `$IKA_DATA_ROOT/experiments/EXP_AI_009/onnx/` altında; ortak indirme yeri yazılı değil. Karar istenen: (a) algılama nodları hangi konteynerde koşar (ayrı `ai` servisi mi, sim imajına `onnxruntime` mı); (b) `sim.launch.py`'ye isteğe bağlı `perception:=true` argümanı mı, ayrı launch mı; (c) model dağıtımı: paylaşılan sürücü/release asset + sha256 kontrolü (node zaten sha256 uyuşmazsa başlamıyor). İlker tarafı hazır: `detections.launch.py`, `colorized_points.launch.py`, `ai/tools/demo_perception.sh`.
+- İlgili model/dataset/config/interface: `ros2_ws/src/rover_perception/launch/*`, `ai/models/*.yaml`, `docker/Dockerfile.{ai,sim}`, `ros2_ws/src/rover_bringup/launch/*`.
+- Mevcut doğrulama: 2026-11-25 `origin/develop` `ea1ff68` üzerinde `git grep`: bringup'ta `rover_perception` yok; `onnxruntime` yalnız `Dockerfile.ai:17`; izlenen `.onnx` yok.
+- Kabul ölçütü: Temiz bir checkout'ta yazılı tek bir yolla (model indirme + tek komut) sim + tespit + renkli bulut açılır.
+- Sonraki adım: R11/R15'ten önce Oğuzhan seçer; İlker gerekli launch/README değişikliğini yapar.
+
+### 2026-11-25 - Gözlem: oyuncak köpek modeli `person` olarak tespit edildi (sınıf kapsamı riski)
+
+- Status: OPEN (bilgi)
+- Gönderen: Mustafa İlker Çınar (AI-PROBE-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Zeynep Çakır (UI'da `person` gösterimi), Oğuzhan Elmas (bilgi)
+- Görev sahibi: Mustafa İlker Çınar
+- İstenen eylem veya karar: Yok; bilgi. Canlı Gazebo'da ön kameranın 3.5 m önüne Fuel `GoogleResearch/Dog` (CC-BY 4.0; taranmış peluş oyuncak, ×3 ölçekle ~0.7 m) kondu, başka test nesnesi yokken fine-tune model (eşik 0.40) **228/228 karede bir `person`** yayınladı (en yüksek skor 0.60). Ağaç, kaya, kutu ve duvar aynı karelerde tespit üretmedi (EXP_AI_005 ile uyumlu). Model yalnız 4 sınıf bilir; bilmediği dik duran bir nesneyi en yakın sınıfa benzetebilir. UI'da `person` her zaman "insan kesin" anlamına gelmemeli; skor gösterimi önerilir. Gerçekçi köpek/hayvan modeliyle ölçülmedi; kalıcı çözüm I12 (hayvan sınıfları) veya negatif örneklerle yeniden eğitim. Araç hareketini etkilemez (engel kapısı LiDAR'a bağlı, tespite değil).
+- İlgili model/dataset/config/interface: `ai/models/rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2.yaml`; görsel `people/mustafa_ilker_cinar/sunum_gorselleri/5_oyuncak_kopek_person_yanilgisi.jpg`.
+- Mevcut doğrulama: Tek keşif koşusu (ön kayıtlı deney değil): yalnız köpek 30 s → 228 mesaj, 228 `person`; ardından kişi+çanta eklenince 20 s → 148 mesaj, `person` 148 (0.94), `backpack` 148 (0.90).
+- Kabul ölçütü: I12 veya negatif örnek kararıyla ön kayıtlı deneyde ölçülür.
+- Sonraki adım: İlker I12 kararını verir.
+
 ### 2026-11-25 - Ground Station ortak örnek paketi `ai/samples/ground_station_v0.1` (W07 hazırlığı)
 
 - Status: OPEN (bilgi + geri bildirim)
