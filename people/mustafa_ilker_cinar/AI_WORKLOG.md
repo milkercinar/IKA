@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 14:00 +03 — AI-REVIEW-002 — Baran'ın PR #19'u (B3, `EXP_GROUND_001`) incelemesi ve yeniden üretimi
+
+- Kayıt durumu: COMPLETED (inceleme metni hazır; GitHub'a İlker gönderecek)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "bugün baya ilerlememiz gerekiyor" dedi; önerilen sırada Baran'ın PR #19 incelemesi vardı.
+- Kişinin bu görevdeki rolü: reviewer
+- İstek ve kapsam: PR #19 (`feature/ai-ground-anomaly-baseline`) incelemesi; Baran'ın dosyaları değiştirilmedi.
+- Başlangıç durumu: PR #19 açık, review yok.
+- Ayrıntılı yapılanlar: (1) PR branch'i geçici worktree'de; raw veri `~/ika_data/datasets/ground_anomaly_dataset_v0.1/raw` 44/44 checksum eşleşti. (2) `eval_ground_anomaly_baseline.py --split all` commit edilen val/test metriklerini birebir üretti (yalnız `evaluated_at` ve klasör adı farklı). (3) Bulgular: `background_mineralized_pocket` hedef sayılıyor (nuisance sayılsa test precision ≈ 0.864, val ≈ 0.842); mükerrer kümeler FP sayılmıyor (test 66 küme / 43 hedef; sayılsa precision 0.652); parametre seçim yöntemi ve kabul kriterlerinin ne zaman yazıldığı belirtilmemiş; val kalibrasyonu 0.9474 < 0.95; val bozuk okuma oranı 0/0 için 1.0 yazılmış; veri yolu repo içi `data/raw` (IKA_DATA_ROOT değil); kümeleme modülü B4 için paylaşılan modüle taşınabilir. (4) Worktree silindi.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Repo dışı: inceleme metni (scratchpad).
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki yeniden üretim ve hesaplar.
+- Çalıştırılmayanlar: Baran'ın makinesinde koşu; parametre duyarlılık taraması.
+- Git teslimi: Bu kayıt `feature/ai-i10-detection-localization` (PR #27) ile. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Baran — PR #19 review maddeleri (İlker gönderir).
+- Açık riskler ve TBD: Mineral cebi kararı #11'den beri açık.
+- Sonraki adım: İlker review'u gönderir; Baran düzeltir; onay.
+
 ## 2026-11-25 13:40 +03 — AI-LOCALIZE-001 — Tespit–LiDAR tutarlılığı ve 3B konum (`EXP_FUSION_002`, MVP I10, deadline W05)
 
 - Kayıt durumu: COMPLETED (I10 DONE; `develop` teslimi PR ile, #21 ve #22'den sonra)
