@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-23 — R12-LOCALIZATION-LOSS-047 — R12 ikinci dilim: tarama sırasında lokalizasyon kaybı
+
+- Kayıt durumu: PARTIAL (R12 madde 1 kısmi: MQTT kesintisi, durdurma ve lokalizasyon kaybı kabul; LiDAR/kamera kaybı ve düşük batarya açık; R12 durumu `TODO`, R hattında tek `IN_PROGRESS` R13)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış"
+- İstek ve kapsam: MVP R12 hata senaryosu "localization loss": GLIM düzeltmeleri kesilince taramanın konumu belirsiz zemini kanıt saymaması ve anlaşılır gerekçe vermesi.
+- Başlangıç durumu: `origin/develop` `2cfd074`. Kod incelemesi: `lio_map_bridge` GLIM sustuğunda tutulan `map → odom`'u 20 Hz taze damgayla yayınlamayı sürdürüyor; tarama düğümünün "map → odom eskiyse geçersiz" denetimi bu yüzden hiç tetiklenemiyordu (konum kaybında kanıt geçerli sayılırdı).
+- Ayrıntılı yapılanlar: `survey_node` `/localization/pose`'u (yalnız kabul edilen GLIM düzeltmesinde, GLIM damgasıyla yayınlanır) dinler; örnek damgası ile son düzeltme arası > `map_odom_max_age_s` (2.0 s sim) ise örnek "localization not current" olarak geçersiz ve haritaya girmez. Ön ölçüm (120 s sürüş, 376 örnek): yaş medyan 0.10 s, en fazla 0.20 s; eşik değişmedi. Bekleme günlüğü ve 60 s sonraki `partial` gerekçesi nedeni adlandırır ("map pose not current (localization lost)" / "detector samples not valid"). Test kancası: `lio_map_bridge` çalışma zamanı parametresi `suspend_corrections` (varsayılan kapalı). Eşikler koşudan önce sabitlendi.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_navigation/scripts/lio_map_bridge.py`; `ros2_ws/src/rover_survey/{rover_survey/coverage.py,rover_survey/survey_node.py,test/test_coverage.py}`; `ros2_ws/src/rover_bringup/{test/test_sim_survey_localization.py,CMakeLists.txt}`; `DECISIONS.md` (ADR "R12 Lokalizasyon Kaybı: Kanıt Geçerliliği Son Kabul Edilen GLIM Düzeltmesine Bağlı"); `people/oguzhan_elmas/MVP_PLAN.md` (R12); `workspaces/rover_core/experiments/EXP_SURVEY_005.md`; `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; bu günlük.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` değişmedi (mevcut `map_odom_max_age_s` kullanıldı; yeni neden yalnız ayrıntı metninde). Gateway ve Fake Rover değişmedi.
+- Doğrulama: `rover_survey` 79 birim testi 3 tekrar (temiz konteyner). EXP_SURVEY_005 r12l1–3 3/3: kesintinin 10 s sonrasından kayma 0.00 m, geçerli artış 0.00 m²; düzeltme dönünce `completed` 12.00/12.00 m² (385–389 s), kanıtsız zeminde gövde 0.12–0.24 m²; tam kesintide `partial`, geçerli 0, bilinmeyen 4.0 m², gerekçe "map pose not current (localization lost) for 60 s". Regresyon r12x: EXP_SURVEY_004 2/2, EXP_HAZARD_001 (740 s, keep-out içinde gövde 0.00 m²), EXP_SURVEY_001/003 6/6 (büyük kutu 2002 s) eski eşiklerle geçti; yedi taramada en büyük yaş 0.10 s, yeni nedenle geçersiz örnek 0. Doğrulayıcılar ve yerel CI teslim öncesi.
+- Çalıştırılmayanlar: Fiziksel test; GLIM'in gerçek izleme bozulmaları (sıçrama/sürüklenme; kanca yalnız "düzeltme gelmiyor"u temsil eder); Fake Rover eşitliği; Ground Station UI'da gerekçe metninin gözle kontrolü.
+- Git teslimi: `feature/r12-localization-loss` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Yok (yeni gerekçe metni mevcut `detail` alanında; Zeynep'e bilgi notu).
+- Açık riskler ve TBD: Hedef sayacında bu bitiş `detector_failed` adıyla sayılır (gerekçe ayrıntıda doğru); GLIM yanlış düzeltme verirse (sıçrama) bu denetim yakalamaz; LiDAR/kamera kaybı ve düşük batarya açık.
+- Sonraki adım: R12 LiDAR kaybı senaryosu (simülasyon).
+
 ## 2026-11-23 — R12-GATEWAY-RECONNECT-046 — R12 ilk dilim: Gateway retained tazeliği, broker kesintisi ve operatör durdurması
 
 - Kayıt durumu: PARTIAL (R12 madde 1 kısmi: MQTT kesintisi ve durdurma kabul; lokalizasyon/sensör kaybı ve düşük batarya açık; R12 durumu `TODO`, R hattında tek `IN_PROGRESS` R13)

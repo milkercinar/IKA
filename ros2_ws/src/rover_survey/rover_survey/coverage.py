@@ -1034,6 +1034,10 @@ class Sample:
     height_m: float | None
     pose_ok: bool
     signal: float
+    localization_ok: bool = True  # R12: the last accepted map correction is recent enough
+
+
+LOCALIZATION_NOT_CURRENT = "localization not current"
 
 
 def sample_validity(sample: Sample, policy: Policy) -> tuple[bool, str]:
@@ -1042,6 +1046,8 @@ def sample_validity(sample: Sample, policy: Policy) -> tuple[bool, str]:
         return False, "detector health not OK"
     if sample.quality < policy.min_quality:
         return False, "signal quality below policy"
+    if not sample.localization_ok:
+        return False, LOCALIZATION_NOT_CURRENT
     if not sample.pose_ok:
         return False, "no detector pose in map"
     if not 0.0 <= sample.age_s <= policy.max_reading_age_s:

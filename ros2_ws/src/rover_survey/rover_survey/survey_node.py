@@ -43,7 +43,7 @@ import time
 
 from ament_index_python.packages import get_package_share_directory
 from builtin_interfaces.msg import Duration
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
 from nav2_msgs.action import BackUp, FollowPath, NavigateToPose, Spin
 from nav2_msgs.msg import CostmapFilterInfo
 from nav_msgs.msg import OccupancyGrid, Odometry, Path
@@ -181,6 +181,13 @@ class SurveyNode(Node):
                             if self.anomaly_baseline else None)
         self.create_subscription(Odometry, "/localization/odometry", self.on_odometry, STATE_RELIABLE,
                                  callback_group=self.group)
+        # R12: lio_map_bridge keeps re-stamping the held map -> odom while GLIM is silent, so
+        # the age of the map pose is the stamp of the last accepted correction (/localization/pose).
+        self.last_localization: float | None = None  # sim seconds
+        self.localization_age_max = 0.0  # largest age seen at a reading this survey (diagnosis)
+        self.last_invalid_reason = ""
+        self.create_subscription(PoseWithCovarianceStamped, "/localization/pose", self.on_localization,
+                                 STATE_RELIABLE, callback_group=self.group)
         self.grid_pub = self.create_publisher(SurveyGrid, "/mapping/survey_state", MAP_LATCHED)
         self.status_pub = self.create_publisher(SurveyStatus, "/mission/survey_status", STATE_RELIABLE)
         self.route_pub = self.create_publisher(Path, "/navigation/survey_route", STATE_RELIABLE)
@@ -302,6 +309,19 @@ class SurveyNode(Node):
             out |= coverage.points_in_polygon(xs, ys, polygon)
         return out
 
+    def on_localization(self, msg: PoseWithCovarianceStamped):
+        stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        if self.last_localization is None or stamp > self.last_localization:
+            self.last_localization = stamp
+
+    def localization_current(self, stamp: Time) -> bool:
+        """The last accepted map correction is at most map_odom_max_age_s older than the reading."""
+        if self.last_localization is None:
+            return False
+        age = stamp.nanoseconds * 1e-9 - self.last_localization
+        self.localization_age_max = max(self.localization_age_max, age)
+        return age <= self.map_odom_max_age
+
     def on_odometry(self, msg: Odometry):
         self.speed = math.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y)
 
@@ -309,9 +329,10 @@ class SurveyNode(Node):
         """(pose_ok, x, y, height above the track contact plane) of the detector in map.
 
         odom -> ground_detector_link / base_link at the reading stamp (EKF, current),
-        composed with the newest map -> odom (lio_map_bridge publishes it after GLIM
-        has processed a scan, i.e. later than the reading; it changes slowly). A
-        map -> odom older than map_odom_max_age_s makes the pose invalid.
+        composed with the newest map -> odom (it changes slowly). A map -> odom transform
+        older than map_odom_max_age_s makes the pose invalid; lio_map_bridge re-stamps
+        the held correction, so whether localization is current is checked separately
+        (localization_current, R12).
         """
         try:
             det = self.tf_buffer.lookup_transform("odom", "ground_detector_link", stamp)
@@ -353,7 +374,9 @@ class SurveyNode(Node):
         if grid is None:
             return
         pose_ok, x, y, height = self.detector_height(stamp)
+        localization_ok = self.localization_current(stamp)
         sample = Sample(
+            localization_ok=localization_ok,
             quality=float(msg.signal_quality),
             health_ok=msg.health == GroundDetectorReading.HEALTH_OK,
             age_s=age,
@@ -365,8 +388,10 @@ class SurveyNode(Node):
         valid, reason = coverage.sample_validity(sample, self.policy)
         indication = valid and sample.signal >= self.policy.indication_threshold
         self.recent_valid.append(valid)
-        if not pose_ok:
-            with self.lock:  # no place to put the evidence
+        if not valid:
+            self.last_invalid_reason = reason
+        if not pose_ok or not localization_ok:
+            with self.lock:  # no (trustworthy) place to put the evidence
                 self.invalid_reasons[reason] = self.invalid_reasons.get(reason, 0) + 1
             return
         with self.lock:
@@ -578,7 +603,8 @@ class SurveyNode(Node):
 
     def wait_for_detector(self, handle) -> str:
         """Hold still until the detector gives valid samples again: 'recovered' | 'failed' | 'cancelled'."""
-        self.get_logger().warn(f"survey {self.mission_id}: detector samples not valid, holding position")
+        self.get_logger().warn(f"survey {self.mission_id}: no valid samples ({self.last_invalid_reason}), "
+                               "holding position")
         self.activity = "holding for the detector"
         start = self.sim_now()
         while self.sim_now() - start < self.detector_wait:
@@ -589,6 +615,12 @@ class SurveyNode(Node):
                 return "recovered"
             time.sleep(0.2)
         return "failed"
+
+    def invalid_cause(self) -> str:
+        """Why the recent samples were not valid, for the survey detail (R12: localization named)."""
+        if self.last_invalid_reason == coverage.LOCALIZATION_NOT_CURRENT:
+            return "map pose not current (localization lost)"
+        return "detector samples not valid"
 
     def detector_usable(self) -> bool:
         """At least half of the last readings were valid samples."""
@@ -1061,7 +1093,8 @@ class SurveyNode(Node):
         else:
             handle.abort()
         self.get_logger().info(
-            f"survey {self.mission_id}: {phase} ({code}); samples {self.samples}, invalid {self.invalid_reasons}"
+            f"survey {self.mission_id}: {phase} ({code}); samples {self.samples}, invalid {self.invalid_reasons}, "
+            f"largest localization age {self.localization_age_max:.2f} s"
         )
         return result
 
@@ -1075,6 +1108,8 @@ class SurveyNode(Node):
             self.detail = "Surveying reachable lanes"
             self.samples = {"valid": 0, "invalid": 0, "indication": 0}
             self.invalid_reasons = {}
+            self.localization_age_max = 0.0
+            self.last_invalid_reason = ""
             self.detector_stopped_survey = False
             self.recent_valid.clear()
         if not self.navigate.wait_for_server(timeout_sec=5.0) or not self.nav2_is_active():
@@ -1129,8 +1164,8 @@ class SurveyNode(Node):
             if outcome == "rejected":
                 return self.finish(handle, "failed", "NAV2_REJECTED", "Nav2 rejected a survey goal", False)
             if outcome == "detector_failed":
-                return conclude(f"detector samples not valid for {self.detector_wait:.0f} s, survey stopped "
-                                "where it stood; ")
+                return conclude(f"{self.invalid_cause()} for {self.detector_wait:.0f} s, survey stopped where "
+                                "it stood; ")
             return None
 
         def go(pose, label, transit: bool = False) -> str:
@@ -1241,7 +1276,7 @@ class SurveyNode(Node):
                 if held != "recovered":
                     # Revisiting ground with a degraded detector only makes more degraded
                     # evidence; stop and report it (the survey ends partial).
-                    self.get_logger().warn(f"survey {goal.mission_id}: detector samples not valid, hole pass stopped")
+                    self.get_logger().warn(f"survey {goal.mission_id}: {self.invalid_cause()}, hole pass stopped")
                     detector_stopped = True
                     break
             with self.lock:
@@ -1308,7 +1343,7 @@ class SurveyNode(Node):
                                 self.grid.route_unreachable[iy, ix] = True
                 self.publish_feedback(handle, f"{label} {result}")
 
-        reason = "detector samples not valid, hole pass stopped; " if detector_stopped else ""
+        reason = f"{self.invalid_cause()}, hole pass stopped; " if detector_stopped else ""
         return conclude(reason)
 
     def publish_feedback(self, handle, detail: str):
