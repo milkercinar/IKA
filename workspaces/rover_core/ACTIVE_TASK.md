@@ -1,16 +1,17 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (MVP R13; dilim 1 teslim, dilim 2 sıradaki)
+Status: IN_PROGRESS (MVP R13; dilim 1, 2a, 2b, 2c, 2d teslim; kalan: harita kaydet/geri yükle; R14 dilim 1 `feature/hazard-r14-keepout` Gazebo kabulünde)
 
-- Son güncelleme: 2026-11-11
+- Son güncelleme: 2026-11-22
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("ne yapmamız gerekiyorsa devam edelim")
-- Görev kimliği: `R13-SURVEY-SLICE1-037` (önceki `R8-MAP-GATE-036` `00caab6`)
-- Branch: `feature/r13-survey-slice1`
-- Amaç: Ground Station'ın verdiği local-map poligonunu SurveyArea ile taramak; kanıt ızgarası, durum, rota, alan metrikleri; Gateway köprüsü.
-- Ortak bileşen: yeni `rover_survey`, `rover_gateway`, `rover_bringup` sim launch ve testi; Zeynep'in UI'ı (değişmedi).
-- Mevcut kontrol noktası: Dilim 1 teslim (ADR "R13 Dilim 1", `EXP_SURVEY_001`).
-- Son doğrulama: Tam suit 183 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_survey` 24 birim testi; `rover_gateway` 30 (3 koşu, temiz). `test_sim_survey` iki koşu: 4 × 3 m alan `completed` (`ALL_REACHABLE_CELLS_VISITED`), 12.00/12.00 m² geçerli, bozulmuş/bilinmeyen/erişilemeyen 0, 749 geçerli örnek; geçersiz poligonlar reddedildi. Canlı GUI + `gs-backend` API: aynı alan `partial` (%2.7 kalıntı), `autonomous`, rota revizyon 1, backend reddi 0.
-- Sonraki adım: R13 dilim 2: şerit uçlarında yerinde dönüşün taranmamış zemini süpürmemesi (kabul 3), bozulmuş/erişilemez senaryo metrikleri, görev başına harita kaydet/geri yükle.
-- Çakışma kontrolü: `origin/develop` `00caab6`'dan beri commit öncesi yeniden kontrol edilecek.
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talebiyle ("sabaha kadar çalış ... en iyi hale getir", "en doğru düzeltmeleri ve geliştirmeleri alacaksak öyle ilerleyelim")
+- Görev kimliği: `R13-SURVEY-SLICE2D-042` (önceki `R13-SURVEY-SLICE2C-041` `5489e65`); sıradaki `R14-HAZARD-SLICE1-043` (`feature/hazard-r14-keepout`, push'lu)
+- Branch: `feature/survey-r13-slice2d-lane-turns`
+- Amaç: Şerit ucu yerinde dönüşlerinin poligon içindeki taranmamış zemini süpürmemesi (R13 kabul 3); "erim dışı" sınıflamasının her boşluk turunda yeniden yapılması.
+- Ortak bileşen: `rover_survey`; Gateway/UI değişmedi.
+- Mevcut kontrol noktası: Dilim 2d teslim (ADR "R13 Dilim 2d", EXP_SURVEY_003 2d regresyonu 3/3, EXP_SURVEY_004 2d kabulü 3/3).
+- Son doğrulama: EXP_SURVEY_004 3/3 PASSED; EXP_SURVEY_003 3/3 PASSED (12/12 `completed`); `rover_survey` 44 birim testi; doğrulayıcılar.
+- Sahip incelemesi açık: şerit ucu dönüşleri poligon dışındaki, taramanın doğrulamadığı zeminde (kanonik madde 3 simülasyon yorumu).
+- Sonraki adım: R14 dilim 1 Gazebo kabulü (EXP_HAZARD_001 ×3, R14 koduyla EXP_SURVEY_003/004 regresyonu).
+- Çakışma kontrolü: `origin/develop` commit öncesi yeniden kontrol edildi (aşağıdaki teslim).

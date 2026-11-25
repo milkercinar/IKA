@@ -12,6 +12,45 @@ detector:
   offset_ahead_m: 0.75            # ground_detector_link x in base_link (sandbox_dimensions.yaml)
 lanes:
   overlap: 0.1                    # lane spacing = swath x (1 - overlap)
+  # R13 slice 2: lanes are split at lethal /mapping/traversability cells just
+  # before they are driven. The navigation footprint plus this margin must not
+  # touch a lethal cell (front edge 0.85 m + 0.25 m stays outside the 1.00 m
+  # front stop zone of rover_vehicle). The far side of an obstacle is driven
+  # from the opposite lane end. Pieces shorter than min_segment_m stay unknown.
+  obstacle_clearance_m: 0.25
+  min_segment_m: 0.3
+  # Nav2 goals of a piece need room to turn in place: no lethal cell within the
+  # footprint turn radius + clearance + this margin. Survey goals use Nav2's
+  # precise_goal_checker (nav2_simulation.yaml, 0.1 m; unit test keeps this
+  # >= its xy tolerance); with the general 0.3 m a piece end facing an obstacle
+  # put the front module on a lethal cell (EXP_SURVEY_002 run 1).
+  goal_tolerance_margin_m: 0.1
+  # Past the last turn-free pose the rover probes straight ahead (at most this
+  # far) and backs out along the same, just scanned track (R13 slice 2b).
+  probe_max_m: 2.0
+holes:
+  # After the lanes, reachable unknown cells are revisited with probes (BA*-style
+  # return to uncovered ground): Nav2 to a turn-free approach pose, straight in
+  # with the Nav2 controller along a straight path (FollowPath), back out with backup. A cell that no footprint-clear
+  # pose can put under the detector is "inaccessible" (reported unreachable
+  # under the policy); a probe that fails in the last round marks its cells
+  # route-unreachable (then partial).
+  max_rounds: 3
+  probe_headings: 16
+  probe_speed_mps: 0.25           # back-out speed (< max_speed_mps); the probe itself runs at the RPP speed
+  # Probes covering the fewest cells are skipped while their cells stay within
+  # this share of completion.max_unknown_fraction (they remain reported unknown).
+  skip_budget_of_unknown_limit: 0.5
+navigation:
+  # Per lane goal, in simulation time: give up a goal (it becomes unreachable
+  # around that goal) when it takes longer than base + per_m x straight-line
+  # distance, or when neither the straight-line nor the Nav2 path distance to
+  # it shrank by stuck_progress_m within stuck_window_s. Keeps a survey from
+  # looping in Nav2 recovery at an obstacle; the result is then partial.
+  goal_timeout_base_s: 60.0
+  goal_timeout_per_m_s: 8.0
+  stuck_window_s: 45.0
+  stuck_progress_m: 0.3
 limits:
   min_area_m2: 1.0
   max_area_m2: 2500.0             # keeps the grid and the run bounded in simulation
@@ -25,8 +64,21 @@ sample_validity:
   # The newest map -> odom (published after GLIM processed a scan) may lag the
   # reading by this much; older means no valid map pose for the sample.
   map_odom_max_age_s: 2.0
+detector_watch:
+  # Mine-aware motion rule (EXP_SURVEY_004): when the last fail_streak readings are
+  # all invalid samples (health, quality, pose, height...), the current Nav2 goal is
+  # cancelled and the rover holds position: it does not drive its body onto ground
+  # the detector cannot validate. It resumes after recover_streak valid readings,
+  # or the survey stops (partial, reason in the detail) after wait_s (sim time).
+  # 10 Hz detector: 5 readings = 0.5 s. Simulation placeholders.
+  fail_streak: 5
+  recover_streak: 3
+  wait_s: 60.0
 completion:
-  # "completed" when at most this share of the reachable area is still unknown
-  # after every lane (grid edge slivers); otherwise "partial".
+  # "completed" when at most this share of the reachable area is still without
+  # valid evidence (unknown or degraded; degraded ground is revisited by the hole
+  # pass like unknown) after the lanes and hole passes; otherwise "partial".
+  # Unreachable cells (obstacle, inaccessible under the policy) do not make a
+  # survey partial; route-unreachable cells (the rover tried and failed) do
+  # (ADR 2026-11-22 R13 dilim 2b, AREA_SURVEY_AND_HAZARD_ROUTING).
   max_unknown_fraction: 0.02
-  unreachable_radius_m: 0.6       # unknown cells around a failed lane goal

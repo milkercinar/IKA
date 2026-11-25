@@ -179,6 +179,9 @@ class RoverVehicle(Node):
         period = 1.0 / float(model["watchdog"]["output_rate_hz"])
         self.max_linear_step = float(self.limits["max_linear_accel_mps2"]) * period
         self.max_angular_step = float(self.limits["max_angular_accel_rps2"]) * period
+        drive_cfg = model["drive"]
+        self.min_turn_rps = float(drive_cfg["min_turn_rps"])
+        self.turn_intent = float(drive_cfg["turn_intent_threshold_rps"])
         self.pose_cov = diagonal_covariance(model["odometry"]["pose_covariance_diagonal"])
         self.twist_cov = diagonal_covariance(model["odometry"]["twist_covariance_diagonal"])
         self.battery_cfg = model["battery"]
@@ -349,6 +352,9 @@ class RoverVehicle(Node):
             angular = clamp(self.last_cmd.angular.z, self.limits["max_angular_rps"])
             if self.front_blocked:
                 linear = min(linear, 0.0)  # back away and turn in place stay allowed
+            if linear == 0.0 and self.turn_intent <= abs(angular) < self.min_turn_rps:
+                # In-place turn below the track deadband would not move the rover at all.
+                angular = math.copysign(self.min_turn_rps, angular)
             reverse_blocked, turn_blocked, reason = self.check_map(now, linear, angular)
             if (reverse_blocked, turn_blocked) != (self.reverse_blocked, self.turn_blocked) and (reverse_blocked or turn_blocked):
                 self.get_logger().warn(
