@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: C2
+Current MVP: I10
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -23,6 +23,7 @@ Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfil
 
 - 2026-11-05 — İlker onayıyla ("senin dediğin sırada devam edelim", EXP_AI_007 sonrası öneri): yeni I8 `dataset_v0.2` ile fine-tune (`EXP_AI_008`) I6'dan önce çalışır; eğitim GPU'da arka planda sürerken I6 için yalnız okuma/araştırma yapılır, I8 kapanınca I6 IN_PROGRESS olur. Kabul kriterleri eğitimden önce `EXP_AI_008` içinde sabitlendi.
 - 2026-11-07 — İlker onayıyla ("senin dediğin gibi devam edelim", I8 sonrası öneri): yeni I9 fine-tune modelinin node'a dağıtımı (ONNX + eşdeğerlik + model kartı ile sınıf eşleme + val'de eşik) I6'dan önce; I6 kararı (yalnız renkli noktalar `x,y,z,rgb`) korunur.
+- 2026-11-25 — İlker onayıyla ("senin dediğin sıradan devam edelim"; önerilen sıra: PR'lar, rehber, W05): yeni I10, `deadlines.pdf` AI W05 hedefi "renkli bulut ve görsel tespiti aynı 3B sahnede tutarlılık açısından ölç" (`EXP_FUSION_002`). Yalnız ölçüm; tespit konumunu yayınlamak ADR/şema değişikliği gerektirdiği için kapsam dışı (HANDOFF ile öneri). C2 NEXT olarak kalır.
 
 ## AI Oturum Kuralları
 
@@ -49,6 +50,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I8 | `dataset_v0.2` ile fine-tune (backpack, SUV/truck) | DONE | I5 | `EXP_AI_008`: önceden sabitlenmiş kriterler (v0.2 test AP +0.03, backpack AP +0.10, v0.1 test AP en çok −0.02) |
 | I9 | Fine-tune modelinin `/perception/detections` node'una dağıtımı | DONE | I8 | `EXP_AI_009`: ONNX eşdeğerlik, model kartı, val'de eşik, node testleri ve Gazebo canlı |
 | I6 | Minimum ön kamera RGB–LiDAR renklendirme | DONE | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
+| I10 | Renkli bulut ile tespit tutarlılığı ve 3B konum (W05) | IN_PROGRESS | I6, I9 | `EXP_FUSION_002`: önceden sabitlenmiş destek, konum ve mesafe hedefleri |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
 | C2 | Zeynep'e görsel sınıf listesi handoff | NEXT | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
@@ -159,6 +161,16 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [x] Zaman senkronu ve TF/kalibrasyon geçersizken nokta renklendirilmiyor (açık politika). (`camera_info` yok/geçersiz, 50 ms içinde kare yok, TF yok -> tarama yayınlanmaz ve sayılır; ROS testi 500 ms farkta yayın olmadığını doğruluyor; canlıda taramaların %26'sı bu politikayla atlandı.)
   - [x] `EXP_FUSION_001`: simülasyonda bilinen TF ile reprojection hatası, görünür-nokta kapsaması ve zamanlama farkı raporlandı. (Kutu recall 0.993, ortalama 0.009 px; 1° ya da 5 cm hatada recall 0.97, en çok 14 px; kapsama taramanın %59.8'i; zaman farkı ort. 15.5 ms.)
 - Son oturum: 2026-11-07 `AI-COLORIZE-001` (AI_WORKLOG).
+
+### I10 — Renkli bulut ile tespit tutarlılığı ve 3B konum (W05)
+
+- Durum: IN_PROGRESS
+- Bağımlılık: I6 (renklendirme), I9 (dağıtılmış model).
+- Kapsam: Tespit kutusunun arkasındaki LiDAR noktalarından nesnenin 3B konumu ve mesafesi; Gazebo'da konumu bilinen test nesneleriyle ölçüm. Yeni topic veya şema alanı yok; Gateway'e konum taşımak için öneri HANDOFF ile.
+- Kabul kriterleri:
+  - [ ] `EXP_FUSION_002` önceden sabitlenmiş T1–T3 hedefleri geçti/kaldı olarak raporlandı.
+  - [ ] Konum önerisi (şema/ADR ihtiyacı) Oğuzhan ve Zeynep'e HANDOFF ile iletildi.
+- Son oturum: —
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 
