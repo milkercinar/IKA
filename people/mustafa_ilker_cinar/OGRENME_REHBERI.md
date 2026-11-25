@@ -477,7 +477,42 @@ Bu işlerde **sen hattın sahibisin** (owner), **Mustafa İlker Çınar (yapay z
 **Adım 12 — Öğrenme ve demo (PR #22)**
 - Bu rehber, tek komutluk Gazebo demosu ve sunum görselleri hazırlandı.
 
-> **Akılda kalsın:** Hikâye şu: veri → model seçimi → robotta çalışır hale getirme → simde test → sorun bulma (çanta görünmüyor) → kendi verimizle düzeltme → renkli 3B bulut. Her adım ölçüldü ve kaydedildi.
+**Adım 13 — Nesnenin 3B konumu (I10, 25 Kasım; PR #27, `EXP_FUSION_002`)**
+- Tespit kutusunun içine düşen LiDAR noktalarından nesnenin konumu ve mesafesi hesaplandı. Örnek: "insan, 6,6 m önde".
+- Ölçüm: 283 tespitin 283'ünde LiDAR noktası vardı. Yatay hata yaklaşık **15 cm**; bu hata sabit, çünkü LiDAR nesnenin ön yüzünü görüyor.
+- Henüz yayınlanmıyor. Yayınlamak için sözleşmeye yeni alan eklemek, yani ADR gerekiyor; öneri Oğuzhan ve Zeynep'te.
+
+**Adım 14 — Zeynep'e örnek paket (I11; PR #28)**
+- Şemaya uygun 131 tespit mesajı ve renkli 3B bulut dosyaları (PLY) hazırlandı. Zeynep ekranını Gazebo açmadan geliştirebiliyor.
+
+**Adım 15 — Köpek denemesi (PR #29)**
+- Simde bir oyuncak köpek modeli 228 karenin 228'inde **"insan"** olarak tespit edildi.
+- **Ders:** Model yalnızca 4 sınıf biliyor. Bilmediği dik duran bir şeyi en yakın sınıfa benzetebilir.
+- Tankın hareketini etkilemez, çünkü engelden kaçma LiDAR'a bağlı. Ama operatör ekranında yanlış "insan" görünür. Çözümü I12 (hayvan sınıfları), isteğe bağlı.
+
+**Adım 16 — Modeli herkesle paylaşmak (I13; PR #30)**
+- Model dosyası 113 MB, GitHub'ın 100 MB sınırına sığmıyor.
+- `fetch_models.sh` dosyayı indirir ya da klasörden kopyalar. Parmak izi (sha256) tutmazsa kurmaz.
+- GitHub Release'e yükleme Oğuzhan'ın onayını bekliyor.
+
+**Adım 17 — Hareket halinde ölçüm (I14; PR #31, `EXP_FUSION_003`)**
+- O güne kadar bütün ölçümler tank dururkendi. Tank 0,27 ve 0,54 m/s hızla düz giderken ölçtük. Sonuçlar:
+  - tespit **%100**;
+  - konum hatası yaklaşık **16 cm**;
+  - renklendirme **%99,4–99,6**.
+- Yani dururkenki sonuçlarla aynı. Önceden yazılan 21 hedefin 20'si geçti.
+- Kalan hedef bir tasarım hatasıydı: kırmızı kutu, tankın dönmediği tarafta kaldığı için dönüşte hiç görünmedi.
+
+**Adım 18 — Dönüş ve yanlış alarmlar (I15; `EXP_FUSION_004`)**
+- Kutu dönüş yönüne konup ölçüm tekrarlandı. Dönüşte renklendirme **%99,5**, en hızlı dönüşte de (0,93 rad/s) geçti.
+- **Yanlış alarm** ölçüsü ilk kez eklendi. Önceden yazılan eşleştirme kuralına göre 18 alarm sayıldı, yani hedef kaldı.
+- Alarmlar tek tek incelendi. **18'i de kadrajın kenarında yarım görünen gerçek insan veya çanta.** Olmayan bir şeyin tespit edildiği hiçbir durum yok (560 tarama).
+- **Ders:** Ölçüm kuralı da hatalı olabilir. Sonradan kuralı değiştirip "geçti" yazmıyoruz; hatayı açıkça yazıyoruz.
+- Ayrıca testlerdeki "ara sıra kalan hata" bulundu ve düzeltildi:
+  - **Neden:** Önceki testte kapatılan program, ROS'un ağ haritasında birkaç an daha görünüyordu.
+  - **Sonuç:** Sıfırdan 12 derlemede de 33/33 test geçti.
+
+> **Akılda kalsın:** Hikâye şu: veri → model seçimi → robotta çalışır hale getirme → simde test → sorun bulma (çanta görünmüyor) → kendi verimizle düzeltme → renkli 3B bulut → 3B konum → hareket halinde de ölçme. Her adım ölçüldü ve kaydedildi.
 
 **Kendini sına:**
 1. Model neden ilk fine-tune'da kötüleşti, ikincide iyileşti?
@@ -597,10 +632,10 @@ bash ai/tools/demo_perception.sh stop             # her şeyi kapat
 | Hafta | Tarih | AI hedefi | Durum |
 | --- | --- | --- | --- |
 | W01–W03 | 26 Eki–15 Kas | Veri seti, model, tespit yayını | ✅ |
-| W04 | 16–22 Kas | Renklendirme prototipi | ✅ Kod hazır; PR #21 merge bekliyor |
-| **W05** | **23–29 Kas (şu an)** | Renkli bulut ile tespitin tutarlılığı | ⏳ Bu hafta |
+| W04 | 16–22 Kas | Renklendirme prototipi | ✅ |
+| **W05** | **23–29 Kas (şu an)** | Renkli bulut ile tespitin tutarlılığı | ✅ I10; ayrıca hareket halinde ölçüm (I14, I15) |
 | W06 | 30 Kas–6 Ara | Gelen donanımı parametrelemek | Donanım gelirse |
-| W07 | 7–13 Ara | Renkli bulutu yer istasyonunda göstermek (Zeynep ile) | ⏳ |
+| W07 | 7–13 Ara | Renkli bulutu yer istasyonunda göstermek (Zeynep ile) | Örnek paket hazır (I11); canlı gösterim Zeynep + Oğuzhan R15 |
 | W08 | 14–20 Ara | AI çıktılarının uçtan uca yolu (Gateway, Oğuzhan) | ⏳ |
 | W09 | 21–27 Ara | Metrikleri sürüm adayıyla teslim etmek | ⏳ |
 | W10 | 28 Ara–3 Oca | **31 Aralık:** model, veri seti, demo ve raporu dondurmak | ⏳ |
@@ -615,10 +650,11 @@ Oğuzhan'ın durumu: R6 (harita), R7 (bayat veride durdurma kilidi) ve R8 (Nav2 
 
 ### 9.2 Sıradaki işler (önerilen)
 
-1. **W05:** Tespit kutularını renkli LiDAR noktalarıyla eşleştirip nesnenin 3B konumunu ve mesafesini çıkarmak. Örneğin "5,1 m önde insan".
-2. **C2:** Sınıf listesini Zeynep'e resmi olarak teslim etmek.
-3. **W07–W08:** Zeynep ve Oğuzhan ile yer istasyonunda gösterim.
-4. **Ocak:** Jetson + TensorRT hız ölçümü, gerçek kalibrasyon, gerçek görüntü verisi.
+1. **W09 raporu:** Bütün ölçümleri (EXP_AI, EXP_FUSION) tek bir rapor ve sunum tablosunda toplamak.
+2. **C2:** Zeynep'in sınıf listesi onayı.
+3. **W07–W08:** Zeynep ve Oğuzhan ile yer istasyonunda gösterim. W08'in uçtan uca ölçümü Oğuzhan'ın R11'ine bağlı.
+4. **İsteğe bağlı:** I12 hayvan sınıfları; kenardaki yarım nesneleri de doğru sayan yeni bir yanlış alarm ölçüsü.
+5. **Ocak:** Jetson + TensorRT hız ölçümü, gerçek kalibrasyon, gerçek kamera görüntüleriyle yeniden eğitim.
 
 ### 9.3 Açık konular
 
@@ -628,14 +664,18 @@ Oğuzhan'ın durumu: R6 (harita), R7 (bayat veride durdurma kilidi) ve R8 (Nav2 
 | Tespitlerin model sürüm bilgisinin Gateway'e aktarılması | Oğuzhan |
 | Ekip dokümanındaki `--symlink-install` ve `xhost +SI:` komutları çalışmıyor | Oğuzhan |
 | `background_mineralized_pocket` metrikte nasıl sayılacak? (PR #11 bu karar yazılmadan merge edildi) | Baran |
-| PR #19 (Baran'ın filtreleme işi) incelemesi | Sen |
+| PR #19 (Baran'ın filtreleme işi): review gönderildi, düzeltme bekleniyor | Baran |
+| Model dosyası için GitHub Release onayı; algılamanın ana başlatma komutuna eklenmesi; R11 iş bölümü | Oğuzhan |
+| Tespitlere 3B konum eklensin mi (ADR) | Oğuzhan, Zeynep |
 
 **Riskler:**
-- Testlerde ara sıra tekrar edilemeyen bir hata görülüyor; kök sebebi bilinmiyor.
+- (Çözüldü, 25 Kasım) Testlerdeki ara sıra hata: önceki testin programı ROS ağ haritasında bir an daha görünüyordu.
+- Model bilmediği dik nesneleri (ör. köpek) "insan" sanabiliyor.
+- Simde hareket bulanıklığı yok; gerçek kamerada hareket halindeki başarı daha düşük olabilir.
 - Laptopta hız: tespit yaklaşık 125–130 ms, renklendirme yaklaşık 150 ms.
 - Gerçek kamerada başarı henüz bilinmiyor.
 
-> **Akılda kalsın:** Şu an W05'teyiz. Yazılım için 31 Aralık'a kadar bu hafta dahil 6 hafta var. Bu haftanın işi tespit ile renkli bulutu birleştirmek.
+> **Akılda kalsın:** Şu an W05'teyiz. Yazılım için 31 Aralık'a kadar bu hafta dahil 6 hafta var. W05'in işi bitti. Sırada W09 raporu ve ekip entegrasyonu var.
 
 **Kendini sına:**
 1. Yazılım son tarihi ne ve hangi haftaya denk geliyor?
@@ -668,7 +708,9 @@ Hocanın aklında üç şey kalsın:
 | ⭐6 | Robotta çalışır hale getirme | `sunum_gorselleri/1_eski_vs_yeni_model_gazebo.jpg` | "ONNX'e çevirdik, doğruluk aynı. Model kartıyla model değiştirmek kolay. Gecikmeyi 410'dan 137 ms'ye indirdik." |
 | ⭐7 | Renkli 3B bulut | `sunum_gorselleri/3_renkli_lidar_bulutu.jpg` | "%99,3 doğru renk. 1°/5 cm kalibrasyon hatası doğruluğu %97'ye düşürüyor; bu mekanik ekip için bir gereksinim." |
 | 8 | Çalışma disiplini | Deney klasörleri | "Her iş PR ile, testlerle ve deney kaydıyla." |
-| ⭐9 | Sınırlar ve sıradakiler | Ders 9 takvimi | "Simülasyon ve laptop sonuçları; gerçek kamera ve Jetson henüz yok. Sırada 3B konum ve yer istasyonu entegrasyonu." |
+| ⭐8b | Hareket halinde de çalışıyor mu? | `EXP_FUSION_003/004` tabloları | "Tank en yüksek hızda giderken ve dönerken de insanı her karede buldu, konumu ~16 cm hatayla verdi, renkler %99 doğru. Kriterleri ölçmeden önce yazdık. Bir hedef kendi ölçüm kuralımızın hatası yüzünden kaldı; bunu da yazdık." |
+| 8c | Bilinen zayıflık | `sunum_gorselleri/5_oyuncak_kopek_person_yanilgisi.jpg` | "Model 4 sınıf biliyor; köpeği insan sandı. Araç güvenliğini etkilemez (LiDAR), ama ekranda yanlış bilgi olur; çözümü hayvan sınıfları." |
+| ⭐9 | Sınırlar ve sıradakiler | Ders 9 takvimi | "Simülasyon ve laptop sonuçları; gerçek kamera ve Jetson henüz yok. Sırada yer istasyonu entegrasyonu ve gerçek kamerayla yeniden eğitim." |
 
 ### 10.3 Canlı demo
 
@@ -689,6 +731,8 @@ Hocanın aklında üç şey kalsın:
 | Gerçek dünyada da çalışacak mı? | Bilmiyoruz ve bunu açıkça kaydettik. Gerçek kamera geldiğinde ölçeceğiz. |
 | Neden YOLO kullanmadınız? | Ultralytics YOLO sürümleri AGPL lisanslı. YOLOX-S'i (Apache) denedik; RF-DETR-N daha iyi çıktı. |
 | Eşik nasıl seçildi? | Test setine bakılmadan, val setinde precision–recall dengesine göre. |
+| Köpeği ya da başka hayvanı ne yapıyor? | Simde oyuncak köpeği "insan" sandı; ağaç, kaya ve kutuya hiçbir şey demiyor. Hayvan sınıfı eklemek planda (I12). Engelden kaçmayı LiDAR yaptığı için tank yine durur ya da kaçar. |
+| Tank hareket ederken de çalışıyor mu? | Simde evet: 0,54 m/s düz giderken ve 0,93 rad/s dönerken tespit %100, renklendirme %99. Gerçek kamerada bulanıklık olacağı için tekrar ölçülecek. |
 | Hız yeterli mi? | Laptop CPU'sunda saniyede yaklaşık 7–8 kare. Hedef Jetson'da TensorRT; henüz ölçülmedi. |
 | Senin payın ne? | Görsel hattın sahibiyim: yönü ve kararları verdim, ortamı kurdum, PR'ları teslim ettim, Baran'ın işini inceledim, sonuçları Gazebo'da kendim test ettim. Kod, deney ve kayıtların yazımında **Mustafa İlker Çınar (AI kodlama asistanı)** kullandım; kimin ne yaptığı kayıtlı. |
 

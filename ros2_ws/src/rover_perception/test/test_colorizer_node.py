@@ -42,6 +42,17 @@ def make_messages(stamp, image_stamp):
         transforms.append(t)
     return info, image, cloud, transforms
 
+def single_endpoint(lookup, topic: str, executor, timeout_s: float = 10.0) -> list:
+    """Endpoints of a topic once exactly one is visible. A node destroyed by an earlier test (in this or
+    another test process) can stay in the DDS graph briefly; this was the intermittent "assert 2 == 1"."""
+    deadline = time.time() + timeout_s
+    endpoints = lookup(topic)
+    while len(endpoints) != 1 and time.time() < deadline:
+        executor.spin_once(timeout_sec=0.1)
+        endpoints = lookup(topic)
+    return endpoints
+
+
 
 def test_colorized_points_contract_colours_and_policy():
     import rclpy
@@ -104,11 +115,14 @@ def test_colorized_points_contract_colours_and_policy():
         by_y = {round(float(r["y"])): int(r["rgb"]) for r in records}
         assert by_y == {1: 0xFF0000, -1: 0x000000}                 # left point red, right point black
         assert np.allclose(sorted(records["x"]), [6.0, 6.0])        # map = lidar + 1 m in x
-        publishers = node.get_publishers_info_by_topic(contract["colorized_points"]["name"])
+        publishers = single_endpoint(node.get_publishers_info_by_topic, contract["colorized_points"]["name"], executor)
         assert len(publishers) == 1 and publishers[0].qos_profile.reliability == ReliabilityPolicy.BEST_EFFORT
 
         received.clear()
         assert not run(0.5, 3.0), "a scan whose nearest image is 500 ms away must not be published"
         assert node.counters["no_image_within_offset"] > 0
     finally:
+        for created in (locals().get("probe"), locals().get("node")):
+            if created is not None:
+                created.destroy_node()
         rclpy.shutdown()

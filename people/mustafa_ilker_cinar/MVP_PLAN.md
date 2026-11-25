@@ -24,6 +24,7 @@ Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfil
 - 2026-11-05 — İlker onayıyla ("senin dediğin sırada devam edelim", EXP_AI_007 sonrası öneri): yeni I8 `dataset_v0.2` ile fine-tune (`EXP_AI_008`) I6'dan önce çalışır; eğitim GPU'da arka planda sürerken I6 için yalnız okuma/araştırma yapılır, I8 kapanınca I6 IN_PROGRESS olur. Kabul kriterleri eğitimden önce `EXP_AI_008` içinde sabitlendi.
 - 2026-11-07 — İlker onayıyla ("senin dediğin gibi devam edelim", I8 sonrası öneri): yeni I9 fine-tune modelinin node'a dağıtımı (ONNX + eşdeğerlik + model kartı ile sınıf eşleme + val'de eşik) I6'dan önce; I6 kararı (yalnız renkli noktalar `x,y,z,rgb`) korunur.
 - 2026-11-25 — İlker onayıyla ("senin dediğin sıradan devam edelim"; önerilen sıra: PR'lar, rehber, W05): yeni I10, `deadlines.pdf` AI W05 hedefi "renkli bulut ve görsel tespiti aynı 3B sahnede tutarlılık açısından ölç" (`EXP_FUSION_002`). Yalnız ölçüm; tespit konumunu yayınlamak ADR/şema değişikliği gerektirdiği için kapsam dışı (HANDOFF ile öneri). C2 NEXT olarak kalır.
+- 2026-11-25 — İlker onayıyla ("dönüş testine başla ve ... başka eksikler varsa onları da gider"): yeni I15 — `EXP_FUSION_004` (dönüşte renklendirme + yanlış alarm), eski "ara sıra kalan test"in kök sebebi, eski STATUS ve öğrenme rehberi.
 - 2026-11-25 — İlker onayıyla ("başla", sürüş testi önerisine): yeni I14 hareket halinde ölçüm (`EXP_FUSION_003`); önceki tüm algılama ölçümleri statikti. Sonuç W09 raporuna girer; I12 sonrasına kalır.
 - 2026-11-25 — İlker onayıyla (AskUserQuestion: "Paylaşım hazırlığı (Önerilen)"): yeni I13 model dağıtımı — ONNX dosyalarını herkesin aynı sha256 ile edinmesi ve algılamayı kendi makinesinde açabilmesi; W08 (R11/R15) öncesi engel kaldırma. GitHub Release yüklemesi repo sahibi Oğuzhan onaylayınca.
 - 2026-11-25 — İlker onayıyla (AskUserQuestion: "evet ekle ve başla"): yeni I11 `deadlines.pdf` AI W07 hazırlığı "renkli 3B bulut çıktısını GCS ile ortak örnek üzerinden göster" — Ground Station için şemaya uygun örnek paket (tespit payload'ları + renkli bulut PLY + manifest + format notu). Zeynep'in cevabı beklenmeden; format değişirse güncellenir. Aynı onayda İlker hayvan sınıflarını (ör. `dog`) "ilerleyen süreçte eklemeyi düşünüyorum, hatırlat" dedi: I12 TODO olarak kaydedildi.
@@ -57,6 +58,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I11 | Ground Station ortak örnek paketi (W07 hazırlığı) | DONE | I6, I9, I10 | Şemaya uygun tespit payload'ları + renkli bulut PLY + manifest; Zeynep'e HANDOFF |
 | I13 | Model dağıtımı ve takım arkadaşı çalıştırma yolu | BLOCKED | I9 | `fetch_models.sh` (sha256), `ai/models/README.md`; Release yüklemesi Oğuzhan onayıyla |
 | I14 | Hareket halinde algılama, konum ve renklendirme ölçümü (`EXP_FUSION_003`) | DONE | I6, I9, I10 | Ön kayıtlı D1/P1/P2/C1; W09 metrik raporuna girdi |
+| I15 | Dönüşte algılama/renklendirme, yanlış alarmlar ve test kararsızlığı (`EXP_FUSION_004`) | DONE | I14 | Ön kayıtlı; W1-C1 açığını kapatır |
 | I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -219,6 +221,17 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
   - [x] Yöntem ve hedefler kayıttan önce commit/push (ön kayıt).
   - [x] Dört koşu kaydedildi, D1/P1/P2/C1 geçti/kaldı olarak raporlandı (2026-11-25: 21 hedefin 20'si geçti; W1-C1 kaldı, kutu dönüşte görüş alanına hiç girmedi — dönüşte renklendirme ölçülmedi).
 - Son oturum: 2026-11-25 `AI-MOTION-001` (AI_WORKLOG).
+
+### I15 — Dönüşte algılama/renklendirme, yanlış alarmlar ve açık eksikler (`EXP_FUSION_004`)
+
+- Durum: DONE
+- Bağımlılık: I14.
+- Kapsam: EXP_FUSION_003'ün W1-C1 açığı (dönüşte renklendirme ölçülmedi); yanlış alarm sayımı; `rover_perception` testlerindeki ara sıra hatanın kök sebebi; eski kayıtların güncellenmesi.
+- Kabul kriterleri:
+  - [x] Ön kayıt kayıttan önce push (`ca6ccca`); T1/T2 kaydedildi ve raporlandı (dönüşte kutu recall 0.995/0.996 geçti; F1 tanım gereği kaldı: 18 alarmın hepsi kenarda yarım görünen gerçek nesne, olmayan nesne tespiti 0/560 tarama).
+  - [x] Test kararsızlığı yakalandı (`assert 2 == 1`, önceki testin DDS grafında kalan yayıncısı) ve giderildi; 12 taze derlemede 33/33.
+  - [x] STATUS ve öğrenme rehberi güncel.
+- Son oturum: 2026-11-25 `AI-TURNING-001` (AI_WORKLOG).
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 

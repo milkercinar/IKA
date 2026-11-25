@@ -6,6 +6,7 @@ recording detections (record_detection_scans.py) and colorized clouds (record_co
     python3 ai/experiments/EXP_FUSION_003/run_exp.py            # all runs
     python3 ai/experiments/EXP_FUSION_003/run_exp.py V1         # a subset
 Output: $IKA_DATA_ROOT/experiments/EXP_FUSION_003/<run>/{detections,colorized}/*.npz (outside Git).
+EXP_FUSION_004 reuses main() with its own folder (scenario.yaml and output name).
 """
 
 from __future__ import annotations
@@ -63,8 +64,8 @@ def stop() -> None:
     subprocess.run(["docker", "rm", AI, SIM], cwd=ROOT, capture_output=True)
 
 
-def main() -> None:
-    scenario = yaml.safe_load((HERE / "scenario.yaml").read_text(encoding="utf-8"))
+def main(here: Path = HERE) -> None:
+    scenario = yaml.safe_load((here / "scenario.yaml").read_text(encoding="utf-8"))
     selected = sys.argv[1:] or list(scenario["runs"])
     stop()
     print("building ROS workspace (outside the repository)")
@@ -73,7 +74,7 @@ def main() -> None:
                   "--build-base /data/ika/demo_ws/build --install-base /data/ika/demo_ws/install >/tmp/b.log 2>&1 || tail -20 /tmp/b.log"])
     for name in selected:
         run = scenario["runs"][name]
-        out = f"/data/ika/experiments/EXP_FUSION_003/{name}"
+        out = f"/data/ika/experiments/{here.name}/{name}"
         print(f"{name}: starting headless Gazebo, objects, detector + colorizer")
         try:
             sh(COMPOSE + ["--profile", "sim", "run", "-d", "--name", SIM, "-e", "ROVER_MODE=gazebo",
@@ -106,7 +107,7 @@ def main() -> None:
             time.sleep(max(0, run["drive_s"] - end) + 2)
         finally:
             stop()
-    print(f"done: {DATA}/experiments/EXP_FUSION_003")
+    print(f"done: {DATA}/experiments/{here.name}")
 
 
 if __name__ == "__main__":
