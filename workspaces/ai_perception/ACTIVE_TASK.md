@@ -9,12 +9,12 @@ Status: ACTIVE
 - Son güncelleme: 2026-11-25
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-PROBE-001 (köpek keşif koşusu + Oğuzhan entegrasyon açığı HANDOFF)
-- Branch: `feature/ai-dog-probe-integration-handoff`
+- Görev kimliği: AI-PROBE-001 (köpek keşif koşusu + Oğuzhan entegrasyon açığı HANDOFF) ve AI-MODELDIST-001 (MVP I13 model dağıtımı)
+- Branch: `feature/ai-i13-model-distribution` (AI-PROBE-001: PR #29 `5abb319`)
 - Amaç: "Model köpeği insan sanıyor mu?" sorusunu canlı simde ölçmek; algılamanın rover akışında çalışmaması için Oğuzhan'dan karar istemek.
 - Ortak bileşen: None (`ai/tools`, `ai/samples`). ROS/contract/şema değişmedi.
 - Planlanan dosyalar: `ai/tools/{ground_station_sample.py,export_ground_station_sample.py,record_ground_station_sample.sh,validate_ground_station_sample.py,test_ground_station_sample.py}`, `ai/samples/ground_station_v0.1/`, AI workspace kayıtları (Hat I + HANDOFF), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
-- Mevcut kontrol noktası: AI-PROBE-001 DONE (köpek 228/228 karede `person`); I11 PR #28 ile `ea1ff68`. Sırada C2 (Zeynep onayı) ve Baran PR #19 takibi; I12 (hayvan sınıfları) İlker'in kararına bağlı.
+- Mevcut kontrol noktası: AI-PROBE-001 DONE (köpek 228/228 karede `person`); I13 `fetch_models.sh` + README hazır, Release yüklemesi Oğuzhan onayı bekliyor; I11 PR #28 ile `ea1ff68`. Sırada C2 (Zeynep onayı) ve Baran PR #19 takibi; I12 (hayvan sınıfları) İlker'in kararına bağlı.
 - Son doğrulama: 2026-11-25 paket validator'ı, 4 birim testi, repository validator'ları.
 - Sonraki adım: Zeynep geri bildirimi; W08 uçtan uca ölçüm (Oğuzhan R9/R11).
 - Çakışma kontrolü: 2026-11-25; dosyalar Hat I'e ait.

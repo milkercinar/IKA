@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-25 - AI-MODELDIST-001 model dağıtımı (MVP I13)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-MODELDIST-001`, branch `feature/ai-i13-model-distribution`
+- Yapılanlar: `ai/tools/fetch_models.sh` (release / `--from` / `--export`; kart sha256'sı tutmazsa kurmaz), `ai/models/README.md` (kartlar, sınıf sınırı, dosya edinme, başka makinede çalıştırma), `rover_perception/README.md` işaretçisi, Oğuzhan HANDOFF'una pre-release önerisi.
+- Doğrulama (actually run): 7 durum: yerinde, export, boş kökte `--from` (iki model, sha ok), tekrar (korundu), bozuk dosya (kurulmadı, rc 1), yayınlanmamış release (açık mesaj, rc 1), hatalı argüman (rc 2).
+- Çalıştırılmayan: release'ten gerçek indirme (yayınlanmadı); başka bir makinede uçtan uca açılış.
+- Sonuç: IN_PROGRESS (Release yüklemesi Oğuzhan onayında).
+- Sonraki adım: Oğuzhan onayı -> `gh release create ai-models-v1 --prerelease` + ekler; bir takım arkadaşında deneme.
+- Handoff: Oğuzhan (güncellendi).
+
 ## 2026-11-25 - AI-PROBE-001 köpek keşif koşusu ve entegrasyon açığı HANDOFF
 
 - İnsan sorumlu: Mustafa İlker Çınar

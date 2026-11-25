@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 16:15 +03 — AI-MODELDIST-001 — Model dağıtımı ve takım arkadaşı çalıştırma yolu (MVP I13)
+
+- Kayıt durumu: IN_PROGRESS (script ve doküman hazır; GitHub Release yüklemesi Oğuzhan onayını bekliyor)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "projeyi herkes nasıl çalıştıracak, çözüm bulmamız lazım" dedi; seçenekler (Git, LFS, Drive, Release) anlatıldı; AskUserQuestion'da "Paylaşım hazırlığı (Önerilen)" seçti. Release'in repo sahibine sorulması önerildi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: ONNX dosyalarını takımın doğrulanmış biçimde edinmesi ve algılamayı kendi makinesinde açması. Bringup entegrasyonu Oğuzhan'ın dosyaları, değiştirilmedi.
+- Başlangıç durumu: `origin/develop` `5abb319` (PR #29 merge edilmiş).
+- Ayrıntılı yapılanlar: (1) Seçenek değerlendirmesi: Git'e koymak GitHub 100 MB sınırına takılır (113 MB); Git LFS ücretsiz ~1 GB/ay indirme ~9 indirmede dolar; Drive sürüm/doğrulama vermez; GitHub Release (özel repo, pre-release) seçildi. (2) `ai/tools/fetch_models.sh`. (3) `ai/models/README.md` (kartlar tablosu, 4 sınıf sınırı ve köpek gözlemi, hareketin LiDAR'a bağlı olduğu, dosya edinme, başka makinede çalıştırma adımları). Not: `ai/models/*.yaml` test tarafından kart sayıldığı için dağıtım tablosu YAML yerine script içinde. (4) HANDOFF, MVP_PLAN I13, `rover_perception/README.md`.
+- Değiştirilen/oluşturulan dosyalar: `ai/tools/fetch_models.sh`, `ai/models/README.md`, `ros2_ws/src/rover_perception/README.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG,HANDOFF}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none (yol/isimler mevcut launch varsayılanları).
+- Doğrulama: 7 durum testi (bkz. workspace WORKLOG); `validate_repository.py`, `validate_person_history.py`.
+- Çalıştırılmayanlar: Release'ten indirme; başka makinede açılış.
+- Git teslimi: `feature/ai-i13-model-distribution`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — pre-release onayı ve bringup kararı.
+- Açık riskler ve TBD: Release yüklenmeden takım `--from` (USB/klasör) kullanır.
+- Sonraki adım: Oğuzhan onayı → yükleme; bir takım arkadaşının makinesinde deneme.
+
 ## 2026-11-25 15:30 +03 — AI-PROBE-001 — "Köpeği insan sanıyor mu?" canlı keşif koşusu ve Oğuzhan entegrasyon açığı
 
 - Kayıt durumu: COMPLETED
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: none.
 - Doğrulama: yukarıdaki canlı koşu (tek koşu, ön kayıtlı deney değil).
 - Çalıştırılmayanlar: gerçekçi köpek/hayvan modeli, farklı mesafe/açı, zero-shot model ile karşılaştırma.
-- Git teslimi: Branch `feature/ai-dog-probe-integration-handoff`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Git teslimi: Branch `feature/ai-dog-probe-integration-handoff`; PR #29 ile `develop`ta (`5abb319`).
 - Handoff ve bağımlılıklar: Oğuzhan — bringup/imaj/model dağıtımı kararı (R11/R15 öncesi); Zeynep — bilgi.
 - Açık riskler ve TBD: Bilinmeyen dik nesneler `person` olarak raporlanabilir; operatör ekranında yanlış alarm.
 - Sonraki adım: I12 kararı (İlker); Oğuzhan'ın entegrasyon seçimi; sürüş sırasında tespit testi.
