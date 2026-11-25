@@ -8,8 +8,9 @@ Context: `sim-v0.1` adayı `c78ba95` ikinci tam kabul koşusunda 18/18 geçti (E
 
 Decision:
 1. **`sim-v0.1` = `c78ba95`** (2026-11-24): düz alanda tarama, gezinme, arıza tepkileri, düşük batarya, Gateway/MQTT; R16 içermez.
-2. **`sim-v0.2`** = engebeli arazide hareket edebilen sürüm: `sim-v0.1` kapsamı, R16 negatif engeller (EXP_TERRAIN_002) ve eğimler (EXP_TERRAIN_003). Aday, bugünkü teslimden sonra tam kabul koşusunu (düz alan suiti + `terrain` paketi) geçen `develop` commit'i olur. Ayrı kontrol listesi: [SIM_V0_2_RELEASE_CHECKLIST.md](docs/11_testing/SIM_V0_2_RELEASE_CHECKLIST.md).
-3. Terfi (`main`'e fast-forward ve sürüm etiketi) Oğuzhan'ın kararıdır ([GIT_WORKFLOW.md](docs/04_software/GIT_WORKFLOW.md)). `sim-v0.1`'i Oğuzhan 2026-11-25'te kendisi terfi etti (`main` → `c78ba95`, etiket `sim-v0.1`). Aynı gün ekibe, sürümün kontrol listesi geçtikten sonra bu adımları onun adına yapma yetkisi verdi ("bu adımları sen de yapabilirsin ben sana güveniyorum").
+2. **`sim-v0.2`** = çukur/hendek/uçurum (EXP_TERRAIN_002) ve 20°'ye kadar eğim (EXP_TERRAIN_003) + `sim-v0.1` kapsamı. Aday, tam kabulü (düz alan suiti + `terrain` paketi) ve sayılan koşuları geçen `develop` commit'idir. Kontrol listesi: [SIM_V0_2_RELEASE_CHECKLIST.md](docs/11_testing/SIM_V0_2_RELEASE_CHECKLIST.md).
+2b. **`sim-v0.3`** = `sim-v0.2` + dağ parkuru (EXP_TERRAIN_004). Oğuzhan, 2026-11-25: "v0.2 çukur eğim olsun. v0.3 de dağ da olsun ... eğer olduğuna inandığın zaman v0.2 yi de v0.3ü de bana sormadan çıkar".
+3. v0.2 ve v0.3'ü, kontrol listeleri geçince ekip Oğuzhan'a sormadan terfi eder (Oğuzhan, 2026-11-25). Genel kural: terfi (`main`'e fast-forward ve sürüm etiketi) Oğuzhan'ın kararıdır ([GIT_WORKFLOW.md](docs/04_software/GIT_WORKFLOW.md)). `sim-v0.1`'i Oğuzhan 2026-11-25'te kendisi terfi etti (`main` → `c78ba95`, etiket `sim-v0.1`). Aynı gün ekibe, sürümün kontrol listesi geçtikten sonra bu adımları onun adına yapma yetkisi verdi ("bu adımları sen de yapabilirsin ben sana güveniyorum").
 
 Consequences:
 - `main` önce `c78ba95`'e (v0.1), sonra v0.2 adayına ilerler; ikisi de `develop` geçmişindedir, fast-forward bozulmaz.

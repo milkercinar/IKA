@@ -73,3 +73,15 @@ Denemeler hm1–hm3 (2026-11-25 15:22–15:50, sayılmadı):
   - Yamaçta dönüş taraması komşu geçilmez hücrelere değdi.
   - Dönmeye çalışırken araç 16 cm aşağı kaydı, GLIM ancak o zaman bozuldu (0.2 → 12 m). Bu kez kabul edilen düzeltmeler kendi içinde tutarlıydı.
 - hm4 düzeltmesi: 12°'nin (`slope_comfort_deg`) üstünde eğim maliyetine sınıra doğru +0.5'e kadar ek. 15° → 56/99, 18° → 82/99.
+- hm4: eğim regresyonu geçti. Planlayıcı yine doğrudan yamacı seçti. Araç dönmeye çalışırken 0.5 m aşağı kaydı (z 1.54 → 1.06); GLIM ancak o zaman bozuldu.
+- Çevrimdışı rota analizi (gerçek yükseklik ızgarası):
+  - ≤ 12°'lik koridor dağın güneyinden dolanıyor, ~26 m;
+  - doğrudan yol ~18 m ve 15–18°'lik yamaçtan geçiyor.
+  Koridor başlangıçtan tepelerin arkasında kalıyor (bilinmeyen, en pahalı); planlayıcının doğrudan yolu seçmesi bu yüzden beklenen keşif davranışı.
+- hm4'teki dönüş engeli yeni yerleştirilen bir kayaydı (≥ 20° hücrede ama doğrudan yolun 1 m yanında). Kural sıkılaştırıldı: özellik yalnız 1 m çevresindeki her hücre ≥ 18° ise (6 kaya, 12 ağaç; birim testi).
+- hm5: GLIM 1.5 m'ye kadar ≤ 0.13 m. Araç yine aynı yerde (z ~1.5, 18–19° yamaç) durdu. Dönüş taramasındaki geçilmez hücreler bu kez > 20° eğim hücreleri (~1.4 m). Araç dönmeye çalıştıkça kaydı; GLIM 3–8 m saptı.
+- Durum: zirveye ulaşılamadı.
+- Kalan çözüm adayları:
+  - dik yamaçta yerinde dönmek yerine yay çizerek dönmek (RPP `use_rotate_to_heading`; düz alanda şerit dönüşlerini etkiler, ayrı deneme ister);
+  - dönüş kapısında yalnız eğimden geçilmez olan hücreleri ayırmak (gövde köşesi dik hücrenin üstünden geçerse çarpışma olmaz; sözleşmede tek 100 değeri var, ADR ister);
+  - GLIM'in yamaçta kaymaya dayanıklılığı.
