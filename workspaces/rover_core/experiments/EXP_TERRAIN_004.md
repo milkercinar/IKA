@@ -48,3 +48,13 @@ Henüz geçmedi (2026-11-25 01:06–02:40, 5 deneme, sayılmadı).
 - r4–r5 (v0.2): araç 1.36–1.46 m'ye tırmandı. Gerçek eğim ≤ 18.8°, roll/pitch ≤ 18.4° (bekçi sınırının altında). Ama dönüş taraması kesildi ve `ABORTED`. Muhtemel neden eğim parkurundakiyle aynı (kenar ardı karışık noktalar ve yan eğimlerde dar koridor); incelenecek.
 
 - Simülasyondur. Gerçek dağ arazisi yeteneği değildir; zemin sürtünmesi 1.0, gevşek zemin yok.
+
+Deneme (2026-11-25 12:12, `9f1b3e3`, tanı dökümü, sayılmadı):
+
+- a `ABORTED`: araç 1.59 m'ye çıktı, zirveye 9.46 m kaldı.
+- Sıra:
+  1. İleri harita kapısı (11.5, −1.7)'deki tek bir "obstacle" hücresinde durdu. Hücre 17°'lik temiz yamaçta, çevresi temiz.
+  2. Araç yamaçta yerinde dönmeye çalıştı.
+  3. ~20 s sonra GLIM koptu: `map → odom` düzeltmeleri 2 m'den 30 km'ye sıçradı ve reddedildi. İkinci hedef (58 484, −111 411)'den başladı.
+- Hücre: en düşük dönüş 0.94 (gürültüyle yüzeyin altında), 1.10–1.20 bandında 71 tarama. 0.16 m fark, 0.15 m engel bandını geçiyor. 17°'de bir hücre zaten 6–9 cm yükseklik kapsıyor.
+- Düzeltme adayı: geçilebilirlikte engel bandı hücre içi eğim payı kadar (tan(eğim) × hücre köşegeni) yukarıdan başlar; düz zeminde değişmez. GLIM'in yamaçta dönüşte kopması ayrı risk.

@@ -109,3 +109,11 @@ Eşleme gerilemesi (test_sim_mapping, 2026-11-25 05:05–05:37):
 - Neden: zemin teması düzeltmesi düz alanda +0.008'den +0.022 m'ye tırmandı. %75'lik dilim gürültünün üstünü seçiyor; harita kendi referansı olduğu için yanlılık zincirleniyor. Zemin 1–2 cm yükselince sınırdaki kayalar banda giremiyor.
 - Düzeltme: medyan (`contact_percentile` 50). Düz alanda kayma ±6 mm, eşleme 0.893 / 0.929 (geçti), eğim geçti (platformda kayma −0.225 m).
 - Ayrıca tırmanılabilir hücrede "duran bir şey" olmamalı: kendi en düşük dönüşünün bandı üstünde onaylı dönüş yok. Kaya kenarındaki 49 zemin hücresi "eğim" diye temizleniyordu.
+
+Sayılan koşular ve tam kabul (2026-11-25, `be5de33`, medyan):
+
+- Eğim 3/3 PASSED (a 0.24 / 0.26 / 0.27 m; b 0.21 / 0.23 / 0.25 m; c en yüksek z 0.00; d platforma çıkmadı). Negatif engel 3/3 PASSED (giriş 0, düşme 0). Düz eşleme 3/3 PASSED (recall 0.893 / 0.893 / 0.821).
+- Tam kabul (`run_sim_acceptance.sh all`, 07:06–10:00): 22 testten 20 PASSED. FAILED: `test_sim_terrain_mountain` (biliniyor) ve **`test_sim_survey_lidar`** (yeni gerileme).
+- EXP_SURVEY_006 gerilemesi: LiDAR dönünce GLIM yüksekliği ~0.3 m sıçradı. Köprü ayrıca xy'de 0.9–1.15 m'lik düzeltmeleri önce reddetti, sonra kabul etti. 5 s'lik GLIM z izleyicisi sıçramayı `map → odom`'a taşıdı. Zemin teması düzeltmesi birkaç taramada yetişti (son kayma −3.5 cm), ama aradaki yanlış dönüşler kalıcı oldu: geçilmez hücre 670 → 3 844. Tarama 3.48 m²'de kaldı, eşik 11.9.
+- Düzeltme: GLIM z izleme varsayılanda kapalı (`level_z_time_constant_s` 0, z sabit, önceki karar). Harita tutarlılığını yalnız zemin teması düzeltmesi sağlıyor. Bu düzeltme de artık süren bir sıçramayı (20 tarama) kabul ediyor; önceden 0.25 m üstü her ölçümü sonsuza dek reddederdi.
+- Yeniden sayım (bu kodla): LiDAR kaybı ×3, eğim ×3, negatif ×3, eşleme ×3, ardından tam kabul.
