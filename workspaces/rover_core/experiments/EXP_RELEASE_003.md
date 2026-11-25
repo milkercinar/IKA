@@ -41,6 +41,11 @@ Tam kabul (`run_sim_acceptance.sh all`, 17:59–20:56, `summary.md` `/tmp/r16acc
 - Düzeltme (yalnız test): `rover_bringup/test/shutdown_checks.py`. Yalnız bu süreç, yalnız −6, yalnız kendi çıktısında SIGINT işleyicisi + `free(): corrupted` varsa hoş görülür ve loga yazılır. Başka her çökme testi düşürür. Önceden aynı türde `collision_monitor` (−11) ve `behavior_server`/`bt_navigator` (−6) istisnaları vardı.
 - Yeniden koşu (bu yardımcıyla): `test_sim_navigation` 3/3, `test_sim_detections` 3/3, `test_sim_smoke` 1/1 PASSED; istisna hiç tetiklenmedi.
 
+Teslim öncesi `origin/develop`'a 21 commit gelmişti (İlker/Baran: `ai/` deneyleri, belgeler; ROS tarafında yalnız `rover_gateway/detections.py`'de `bool` boyut reddi, bir satır, ve testi). Birleştirme çakışmasız. Birleşik adayda:
+- `rover_gateway` birim 53/53;
+- `test_sim_gateway_detections` (EXP_GATEWAY_004, broker) 3/3: 300 mesaj, 5.00 Hz, geçersiz 0;
+- yerel CI doğrulayıcıları 6/6.
+
 ## Yorum
 
 - `sim-v0.2` kontrol listesinin 2. bölümü (terrain 3'er tekrar) ve düz alan suiti geçti. Rover kodu tam kabuldekiyle aynı; sonraki değişiklik yalnız test kapanış denetimi ve dağ testinin tanı satırlarıdır.
