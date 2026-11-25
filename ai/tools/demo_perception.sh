@@ -18,13 +18,15 @@ start)
   case "$MODEL" in finetuned|zeroshot) ;; *) echo "model must be finetuned or zeroshot"; exit 2 ;; esac
   xhost +si:localuser:"$(id -un)" >/dev/null
   echo "1/5 building the ROS workspace in the sim container (first time takes a minute)"
-  "${COMPOSE[@]}" --profile sim run --rm -e ROVER_MODE=gazebo sim bash -lc \
-    'source /opt/ros/humble/setup.bash && cd /workspace/IKA/ros2_ws && colcon build >/tmp/build.log 2>&1 || { tail -20 /tmp/build.log; exit 1; }'
+  # Build outside the repository (in the data root) so the checkout stays clean for the validators.
+  "${COMPOSE[@]}" --profile sim run --rm -e ROVER_MODE=gazebo -v "$DATA":/data/ika sim bash -lc \
+    'source /opt/ros/humble/setup.bash && colcon --log-base /data/ika/demo_ws/log build --base-paths /workspace/IKA/ros2_ws/src \
+       --build-base /data/ika/demo_ws/build --install-base /data/ika/demo_ws/install >/tmp/build.log 2>&1 || { tail -20 /tmp/build.log; exit 1; }'
   echo "2/5 starting Gazebo (GUI) with the rover"
   docker rm -f ika-demo-sim ika-demo-ai >/dev/null 2>&1 || true
   "${COMPOSE[@]}" --profile sim run -d --name ika-demo-sim -e ROVER_MODE=gazebo \
     -e IGN_FUEL_CACHE_PATH=/data/ika/fuel_cache -v "$DATA":/data/ika sim bash -lc \
-    'source /opt/ros/humble/setup.bash && source /workspace/IKA/ros2_ws/install/setup.bash && ros2 launch rover_bringup sim.launch.py' >/dev/null
+    'source /opt/ros/humble/setup.bash && source /data/ika/demo_ws/install/setup.bash && ros2 launch rover_bringup sim.launch.py' >/dev/null
   sleep 40
   echo "3/5 adding test objects (person, backpack, red box) and opening RViz"
   docker exec ika-demo-sim bash -lc 'source /opt/ros/humble/setup.bash && bash /workspace/IKA/ai/tools/spawn_test_objects.sh &&

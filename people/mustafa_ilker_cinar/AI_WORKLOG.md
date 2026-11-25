@@ -12,10 +12,10 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kişinin bu görevdeki rolü: owner (öğrenen)
 - İstek ve kapsam: `OGRENME_REHBERI.md`'nin yeniden düzenlenmesi; güncel `develop` ile tutarlılık.
 - Başlangıç durumu: `feature/ai-learning-guide` (`41b216b`); `origin/develop` R7, R8 ve R13 dilimleriyle ilerlemişti.
-- Ayrıntılı yapılanlar: (1) 2026-11-12: `origin/develop` branch'e merge edildi (çakışma yok, `3bec7f6`); `rover_perception` `colcon test` 29/0/0; `demo_perception.sh start` güncel kodla çalıştı (12 s'de 51 mesaj, hepsinde `person` + `backpack`); `/cmd_vel` ile rover 0.81 m ilerleyip durdu; `rover_vehicle` ön engel kapısı (`front_obstacle_blocked`) görüldü. (2) 2026-11-25: Rehber 10 ders + 3 ek olarak yeniden yazıldı (1020 -> ~590 satır); her derste amaç, "Akılda kalsın" özeti ve kendini sınama soruları; eskimiş bilgiler güncellendi (Oğuzhan R6–R8 DONE, R13 sürüyor; ön engel kapısı; W05 takvim durumu; PR #21/#22 açık).
+- Ayrıntılı yapılanlar: (1) 2026-11-12: `origin/develop` branch'e merge edildi (çakışma yok, `3bec7f6`); `rover_perception` `colcon test` 29/0/0; `demo_perception.sh start` güncel kodla çalıştı (12 s'de 51 mesaj, hepsinde `person` + `backpack`); `/cmd_vel` ile rover 0.81 m ilerleyip durdu; `rover_vehicle` ön engel kapısı (`front_obstacle_blocked`) görüldü. (2) 2026-11-25: Rehber 10 ders + 3 ek olarak yeniden yazıldı (1020 -> 783 satır; bir önceki sürümde "~590" yazılmıştı, düzeltildi); her derste amaç, "Akılda kalsın" özeti ve kendini sınama soruları; eskimiş bilgiler güncellendi (Oğuzhan R6–R8 DONE, R13 sürüyor; ön engel kapısı; W05 takvim durumu; PR #21/#22 açık).
 - Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`.
-- Kararlar ve contract etkisi: none.
-- Doğrulama: Yukarıdaki test ve demo koşuları; `validate_person_history.py`, `validate_repository.py`.
+- Kararlar ve contract etkisi: none. Ek: `demo_perception.sh` artık ROS çalışma alanını repo dışında (`$IKA_DATA_ROOT/demo_ws`) derliyor; repo içi `ros2_ws/{build,install,log}` `validate_repository.py`'yi bozuyordu (Git'te yok sayılan dosyaları da tarıyor).
+- Doğrulama: Yukarıdaki test ve demo koşuları; yeni demo derleme yeriyle `start` (3 node + Gazebo GUI + RViz) ve `stop`; repo temiz; `validate_repository.py` exit 0; `validate_person_history.py` geçti.
 - Çalıştırılmayanlar: `drive` etkileşimli klavye testi (yerine `/cmd_vel` yayını ile hareket doğrulandı).
 - Git teslimi: `feature/ai-learning-guide` (PR #22, #21 üzerine). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
 - Handoff ve bağımlılıklar: None yeni.
