@@ -246,6 +246,27 @@ def test_front_obstacle_blocks_forward_but_allows_reverse_and_turning(node):
     assert (out.linear.x, out.angular.z) == (0.0, pytest.approx(0.4))
 
 
+def test_in_place_turn_below_the_deadband_is_raised(node):
+    fresh_scan(node)
+    node.on_cmd(twist(angular=0.05))
+    assert drive_until_steady(node).angular.z == pytest.approx(node.min_turn_rps)
+    node.on_cmd(twist(angular=-0.05))
+    assert drive_until_steady(node).angular.z == pytest.approx(-node.min_turn_rps)
+    node.on_cmd(twist(angular=0.01))  # below the intent threshold: noise, left as it is
+    assert drive_until_steady(node).angular.z == pytest.approx(0.01)
+    node.on_cmd(twist(linear=0.3, angular=0.05))  # driving arc: unchanged
+    out = drive_until_steady(node)
+    assert (out.linear.x, out.angular.z) == (pytest.approx(0.3), pytest.approx(0.05))
+
+
+def test_front_gate_leaves_an_effective_turn(node):
+    """EXP_SURVEY_003: forward zeroed by the gate, the remaining 0.086 rad/s turn did not move the tracks."""
+    fresh_scan(node, wall_x=ZONE_FRONT - 0.05)
+    node.on_cmd(twist(linear=0.2, angular=0.086))
+    out = drive_until_steady(node)
+    assert (out.linear.x, out.angular.z) == (0.0, pytest.approx(node.min_turn_rps))
+
+
 def test_obstacle_beyond_zone_or_cleared_allows_forward(node):
     fresh_scan(node, wall_x=ZONE_FRONT + 0.2)
     assert not node.front_blocked

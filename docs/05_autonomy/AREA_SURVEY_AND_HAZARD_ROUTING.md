@@ -26,16 +26,16 @@ External generic mission states remain the existing v1 enum. Survey-specific `ph
 
 1. Validate a non-self-intersecting local-map polygon; global/WGS84 survey is disabled until georeference quality is accepted.
 2. Build cells/lanes from detector effective swath, required overlap, rover footprint and localization uncertainty. Exact values are config/TBD, never embedded constants.
-3. Prefer forward, large-radius motion. Pivot turns/reverse may sweep unobserved ground and remain disabled unless the full swept path is already validly scanned or the detector geometry covers it.
+3. Prefer forward, large-radius motion. Pivot turns/reverse may sweep unobserved ground and remain disabled unless the full swept path is already validly scanned or the detector geometry covers it. Simulation interpretation (ADR 2026-11-22 R13 dilim 2d, owner review open): lane-end pivots are placed outside the polygon, on the operator-designated approach ground the rover also crosses to reach the area; that ground is never reported as scanned, and the residual risk is the operator's boundary choice, not survey evidence.
 4. A cell becomes `scanned_no_indication` only when pose, detector health, height/terrain and sampling criteria all pass.
 5. On a normalized indication, accumulate observations, create/update a bounded `suspected_hazard` zone and replan around it.
 6. Continue without per-event operator approval when a route exists entirely within allowed traversability and survey policies.
 7. If no valid route exists, do not cross the zone or force the mission. Mark the subarea `unreachable`, continue other reachable regions, then finish `partial` with explicit reason.
-8. Sensor/localization degradation prevents new valid coverage; it never converts unknown ground to scanned.
+8. Sensor/localization degradation prevents new valid coverage; it never converts unknown ground to scanned. Degraded ground is revisited like unknown ground and counts against completion. While the detector gives no valid samples the rover holds position instead of driving onto unscanned ground; it resumes when valid samples return or stops the survey `partial` with the reason (ADR 2026-11-22 R13 dilim 2c).
 
 ## Completion Semantics
 
-`completed` means the planner exhausted all reachable cells under the configured, recorded survey policy. It does **not** mean every mine was found or the land is safe/cleared. The result reports requested, reachable, validly scanned, degraded, unknown and unreachable areas plus anomaly count and configuration revision.
+`completed` means the planner exhausted all reachable cells under the configured, recorded survey policy. Ground occupied by lethal terrain and ground that no footprint-clear pose can bring under the detector under the policy are reported as unreachable (with their cause) and do not by themselves make a survey `partial`; ground the rover tried and failed to reach does (ADR 2026-11-22 R13 dilim 2b). It does **not** mean every mine was found or the land is safe/cleared. The result reports requested, reachable, validly scanned, degraded, unknown and unreachable areas plus anomaly count and configuration revision.
 
 ## Route Output
 

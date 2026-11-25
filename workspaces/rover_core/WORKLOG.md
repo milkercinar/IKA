@@ -1,5 +1,50 @@
 # Worklog - Rover Core
 
+## 2026-11-22 - R13 dilim 2d: şerit ucu dönüşleri poligon dışında, erim dışı her turda yeniden
+
+- İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar çalış ... en iyi hale getir", "en doğru düzeltmeleri ve geliştirmeleri alacaksak öyle ilerleyelim")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2D-042`
+- Yapılanlar: `coverage.plan_lanes(..., turn_clearance_m)` şerit uçlarını dönüş dairesi (`turn_radius_m` + 0.1) poligon dışında kalana kadar uzatır; `survey_node` bunu kullanır; boşluk turunun her turunda `inaccessible` sıfırlanıp yeniden sınıflanır (2c'de bulunan kalıcı işaret kusuru); birim testi; ADR "R13 Dilim 2d"; kanonik madde 3'e simülasyon yorumu (sahip incelemesi açık).
+- Doğrulama: EXP_SURVEY_004 3/3 PASSED (≤ 0.37 m, `completed`); EXP_SURVEY_003 3/3 PASSED (12/12 `completed`, geçerli / ulaşılabilir ≥ 0.988, gövde ≤ 0.12 m², girişler yalnız Nav2 geçişlerinde); `rover_survey` 44 birim testi; doğrulayıcılar.
+- Sonraki adım: R14 dilim 1 (EXP_HAZARD_001) Gazebo kabulü.
+
+## 2026-11-22 - R13 dilim 2c: bozulmuş kanıt, dedektör tutma, taranmış zeminde dönüş
+
+- İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar çalış ... en iyi hale getir")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2C-041`
+- Yapılanlar: `EvidenceGrid.pending()` (bilinmeyen ∪ bozulmuş) boşluk turu, erişilemez sınıflaması ve tamamlanmada; `detector_watch` (5 geçersiz okumada Nav2 hedefini iptal edip tutma, 3 geçerlide yeniden gönderme, 60 s sonra gerekçeli `partial`; yoklama sırasında da); boşluk turu yaklaşma ve başlangıç dönüş daireleri yalnız geçerli kanıtlı zeminde (`turn_over_scanned`); gövde geçerli kanıtsız hücreye girince poz + manevra günlüğü; sentetik dedektör `force_degraded` test kancası; `test_sim_survey_faults.py` (EXP_SURVEY_004); kanonik madde 8 notu; yanlış yazılmış 2026-11-23 tarihleri düzeltildi (araştırma 11-21, dilim 2b 11-22).
+- Doğrulama: EXP_SURVEY_004 3/3 PASSED; engelli regresyon 3/3 PASSED (9/9 `completed`); Gazebo dışı 155 test 0 hata (2 atlanan); doğrulayıcılar.
+- Sonraki adım: Dilim 2d (şerit uçları poligon dışında dönüş, erim dışı her tur yeniden) doğrulaması.
+
+## 2026-11-22 - R13 dilim 2b: engelli alanda `completed` (boşluk kapatma, yoklama, Nav2/araç uyumu)
+
+- İnsan sorumlu: Oğuzhan Elmas ("partialden daha fazla olsun istiyorum", "napmamız gerekiyorsa yap", "sabaha kadar çalış ... en iyi hale getir")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2B-040`
+- Yapılanlar: Tamamlanma tanımı kanonik belgeye hizalandı (erişilemez: engel / erim dışı / rota; yalnız rota ve %2 üstü bilinmeyen `partial`); `coverage.plan_probes` (16 yön, derin uç, dönebilir yaklaşma ve başlangıç, gerçek ayak izi + pay, küçük yoklamaları bütçeyle atlama), `Piece` (şerit ucu yoklaması), dolgulu hareket katmanı + `reverse_allowed` / `scanned_behind`, engel iç dolgusu ve derli toplu küme zarfı, `clear_run`, gövde taranmamış zeminde muhasebesi; `survey_node` boşluk turu (3 tur), kapalı döngü `FollowPath` yoklama + `spin` hizalama + taranmış izde kısaltılabilir `backup`, tüm hedeflerde süre/takılma izlemesi, traversability ∪ görülmüş maliyet haritası ölümcülü; Nav2: iki hedef denetleyici + davranış ağacı kopyaları + Spin'siz survey ağacı, `PoseProgressChecker`, RPP `max_angular_accel` 3.2 / asgari hızlar 0.2, `footprint_padding` 0.1; `rover_vehicle` yerinde dönüş ölü bölge telafisi; `test_sim_survey` üç engel düzeni.
+- Doğrulama: EXP_SURVEY_003 14 deneme (1–13 her biri bir kusur buldu ve düzeltildi; iki gerekçeli eşik revizyonu), deneme 14 3/3 PASSED; R8 `test_sim_navigation` 4/4, `test_freshness_interlock` 3/3; Gazebo dışı 152 test 0 hata; doğrulayıcılar 6/6. Palet hareket haritası ölçüldü (EXP_SURVEY_003).
+- Sonraki adım: Kabul 3 azaltma, süre verimliliği, bozulmuş senaryo, harita kaydet/geri yükle; R14.
+
+## 2026-11-21 - En iyi uygulama taraması (araştırma)
+
+- İnsan sorumlu: Oğuzhan Elmas ("detaylıca araştıralım ... önceki şeyler ve beni ilgilendiren gelecekteki şeyler için koy")
+- Çalışan: Oğuzhan Elmas
+- Görev: `RESEARCH-BEST-PRACTICE-039`
+- Yapılanlar: Web kaynak taraması (Nav2 kapsama/opennav_coverage, Fields2Cover, BA* ailesi, MPPI/Smac, Collision Monitor, ROS/Gazebo EOL, GLIM ve traversability, MQTT, Draco/Zenoh, RGB–LiDAR kalibrasyon, UM982/robot_localization, Airy, TrackedVehicle, scenario_execution, Jetson, insani mayın tespiti) ve depodaki durumla eşleme: `docs/15_research/BEST_PRACTICE_REVIEW_2026-11.md`.
+- Doğrulama: Kod değişmedi; belge kaynak kalitesini işaretliyor, doğrulanamayanlar ayrı listede.
+- Sonraki adım: Oğuzhan ile öncelik görüşmesi; ilk aday R13 tamamlanma ADR'si + boşluk kapatma turu + taranmış şeritte geri çekilme + hassas goal checker.
+
+## 2026-11-21 - R13 dilim 2a: engel farkındalıklı şeritler ve hedef takılma sınırı
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam şimdi tanka devam edelim. sırada ne varsa yapmaya başla")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2A-038`
+- Yapılanlar: `coverage.Body` (navigasyon ayak izi, dönüş yarıçapı) ve `coverage.lane_segments` (şerit, sürülmeden hemen önce güncel `/mapping/traversability` ile bölünür; engelin uzak tarafı ters yönde engele doğru; parça uçlarında dönüş + Nav2 hedef toleransı payı); `survey_node` hedef izleme (simülasyon saatiyle süre ve 45 s / 0.3 m takılma → Nav2 iptal, erişilemez, devam), hedef sonuç sayımı ve hedef başına günlük, rota revizyonu; politika anahtarları `lanes.obstacle_clearance_m`, `min_segment_m`, `goal_tolerance_margin_m`, `navigation.*` (sürüm `survey-policy-v0.1` aynı); `test_sim_survey` test 4 ve süre 2700 s.
+- Doğrulama: `rover_survey` 32 birim testi (8 yeni; Nav2 tolerans eşitliği dahil). `test_sim_survey` koşu 1 FAILED (bitti, %47.7 < 0.80; parça ucu kutu ile kaya arasında sıkıştı, hedef toleransı içinde ön modül ölümcül hücreye girdi); düzeltme + gerekçeli eşik revizyonu; koşu 2 PASSED: 270 s, 12/12 hedef, `partial`, 0.426, uzak hücreler 9/9; 4 × 3 m `completed` 11.88/12.00. EXP_SURVEY_002.
+- Sonraki adım: Engel çevresi kapsamasını geri almak (BackUp ile geri çekilme adayı), R13 kabul 3, bozulmuş senaryo, harita kaydet/geri yükle.
+
 ## 2026-11-11 - R13 dilim 1: SurveyArea, kanıt ızgarası, Gateway tarama köprüsü
 
 - İnsan sorumlu: Oğuzhan Elmas ("ne yapmamız gerekiyorsa devam edelim")

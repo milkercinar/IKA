@@ -66,6 +66,9 @@ class SyntheticGroundDetector(Node):
         super().__init__("synthetic_ground_detector", **kwargs)
         targets_file = self.declare_parameter("targets_file", "").value
         dimensions_file = self.declare_parameter("dimensions_file", "").value
+        # Test hook (runtime-settable): every reading is degraded while true, as if
+        # the head lost ground contact or its signal for a while (EXP_SURVEY_004).
+        self.declare_parameter("force_degraded", False)
         with open(targets_file, encoding="utf-8") as stream:
             scenario = yaml.safe_load(stream)
         with open(dimensions_file, encoding="utf-8") as stream:
@@ -129,6 +132,7 @@ class SyntheticGroundDetector(Node):
             if self.cfg["false_spike_probability"] > 0 and self.rng.random() < self.cfg["false_spike_probability"]:
                 signal += self.cfg["false_spike_amplitude"]
             degraded = self.cfg["degraded_probability"] > 0 and self.rng.random() < self.cfg["degraded_probability"]
+            degraded = degraded or bool(self.get_parameter("force_degraded").value)
             msg.health = GroundDetectorReading.HEALTH_DEGRADED if degraded else GroundDetectorReading.HEALTH_OK
             msg.signal_quality = float(self.cfg["degraded_quality"] if degraded else self.cfg["nominal_quality"])
             msg.normalized_signal = float(min(1.0, max(0.0, signal)))

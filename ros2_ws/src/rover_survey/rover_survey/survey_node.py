@@ -13,24 +13,38 @@ normal safe command chain) and turns detector samples into evidence:
 
 A sample makes cells scanned_no_indication only if detector health, signal
 quality, reading age, map pose, speed and detector height all pass the policy;
-otherwise the cells it touches can only become degraded_scan. Lane goals on
-lethal traversability or that Nav2 cannot reach leave their cells unreachable
-and the survey continues; the result is completed (all reachable cells
-visited) or partial. Not implemented yet (R13 slice 2 / R14): pivot/reverse
-sweep policy at lane ends, hazard keep-out/replanning, map save/restore.
+otherwise the cells it touches can only become degraded_scan.
+
+Driving (R13 slices 2a/2b): each lane is split at lethal traversability cells
+just before it is driven (the far side of an obstacle from the other lane end);
+past the last turn-free pose a straight probe (Nav2 FollowPath) reaches the
+obstacle and the rover backs out (backup) only over ground it just scanned.
+After the lanes, a hole pass (BA*-style) revisits reachable unknown cells with
+probes from turn-free approach poses. Survey goals use a precise Nav2 goal
+checker and a recovery tree without in-place spins. A goal that times out or
+stops making progress (simulation time) is given up.
+
+Result: completed when every reachable cell was visited under the policy
+(obstacle cells and cells no footprint-clear pose can put under the detector
+are reported as unreachable), partial when cells stay unknown above the policy
+share or a probe failed (route-unreachable). Not implemented yet: pivot-sweep
+accounting (R13 acceptance 3), hazard keep-out/replanning (R14), map
+save/restore.
 """
 
 from __future__ import annotations
 
-from collections import deque
+from collections import Counter, deque
 import math
+import os
 from pathlib import Path as FsPath
 import threading
 import time
 
 from ament_index_python.packages import get_package_share_directory
+from builtin_interfaces.msg import Duration
 from geometry_msgs.msg import PoseStamped
-from nav2_msgs.action import NavigateToPose
+from nav2_msgs.action import BackUp, FollowPath, NavigateToPose, Spin
 from nav_msgs.msg import OccupancyGrid, Odometry, Path
 import numpy as np
 import rclpy
@@ -47,7 +61,7 @@ from tf2_ros import Buffer, TransformListener
 import yaml
 
 from rover_survey import coverage
-from rover_survey.coverage import EvidenceGrid, Policy, Sample
+from rover_survey.coverage import Body, EvidenceGrid, Policy, Sample
 
 SENSOR_STREAM = QoSProfile(depth=5, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.BEST_EFFORT,
                            durability=DurabilityPolicy.VOLATILE)
@@ -55,6 +69,11 @@ STATE_RELIABLE = QoSProfile(depth=10, history=HistoryPolicy.KEEP_LAST, reliabili
                             durability=DurabilityPolicy.VOLATILE)
 MAP_LATCHED = QoSProfile(depth=1, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE,
                          durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
+
+def rounded(legs) -> list:
+    """Route legs compared at centimetre level (a tiny map update is not a new route)."""
+    return np.round(np.array(legs, dtype=float), 2).tolist()
 
 
 def yaw_of(q) -> float:
@@ -70,21 +89,40 @@ class SurveyNode(Node):
         raw = yaml.safe_load(FsPath(policy_file).read_text(encoding="utf-8"))
         self.policy = Policy.from_dict(raw)
         self.max_unknown_fraction = float(raw["completion"]["max_unknown_fraction"])
-        self.unreachable_radius = float(raw["completion"]["unreachable_radius_m"])
-        self.base_height = 0.12
+        holes = raw["holes"]
+        self.hole_rounds = int(holes["max_rounds"])
+        self.probe_speed = float(holes["probe_speed_mps"])
+        self.skip_budget_share = float(holes["skip_budget_of_unknown_limit"])
+        if self.probe_speed >= self.policy.max_speed_mps:
+            raise RuntimeError("holes.probe_speed_mps must stay below sample_validity.max_speed_mps")
+        self.survey_tree = str(share / "behavior_trees" / "survey_navigate_to_pose.xml")
+        watch_cfg = raw["detector_watch"]
+        self.fail_streak = int(watch_cfg["fail_streak"])
+        self.recover_streak = int(watch_cfg["recover_streak"])
+        self.detector_wait = float(watch_cfg["wait_s"])
+        self.detector_stopped_survey = False
         self.map_odom_max_age = float(raw["sample_validity"]["map_odom_max_age_s"])
-        if dimensions_file:
-            dims = yaml.safe_load(FsPath(dimensions_file).read_text(encoding="utf-8"))
-            self.base_height = float(dims["tracked_base"]["base_link_height_above_ground_m"])
-            offset = float(dims["sensor_mounts"]["ground_detector_link"]["xyz"][0])
-            if abs(offset - self.policy.detector_offset_m) > 0.05:
-                raise RuntimeError(f"policy detector offset {self.policy.detector_offset_m} != mount {offset}")
+        nav = raw["navigation"]
+        self.goal_timeout_base = float(nav["goal_timeout_base_s"])
+        self.goal_timeout_per_m = float(nav["goal_timeout_per_m_s"])
+        self.stuck_window = float(nav["stuck_window_s"])
+        self.stuck_progress = float(nav["stuck_progress_m"])
+        if not dimensions_file:
+            raise RuntimeError("dimensions_file (sandbox_dimensions.yaml) is required for the footprint")
+        dims = yaml.safe_load(FsPath(dimensions_file).read_text(encoding="utf-8"))
+        self.base_height = float(dims["tracked_base"]["base_link_height_above_ground_m"])
+        self.body = Body.from_footprint(dims["base_envelope"]["navigation_footprint_xy_m"])
+        offset = float(dims["sensor_mounts"]["ground_detector_link"]["xyz"][0])
+        if abs(offset - self.policy.detector_offset_m) > 0.05:
+            raise RuntimeError(f"policy detector offset {self.policy.detector_offset_m} != mount {offset}")
 
         self.group = ReentrantCallbackGroup()
         self.lock = threading.Lock()
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.traversability: OccupancyGrid | None = None
+        self.costmap: OccupancyGrid | None = None
+        self.costmap_seen: np.ndarray | None = None  # lethal cells ever seen in the costmap (static world)
         self.speed = 0.0
         self.grid: EvidenceGrid | None = None
         self.mission_id = ""
@@ -93,10 +131,15 @@ class SurveyNode(Node):
         self.completion_code = ""
         self.samples = {"valid": 0, "invalid": 0, "indication": 0}
         self.invalid_reasons: dict[str, int] = {}
+        self.activity = "idle"  # what the rover is doing (for body-on-unscanned-ground diagnosis)
 
         self.create_subscription(GroundDetectorReading, "/sensors/ground_detector/reading", self.on_reading,
                                  SENSOR_STREAM, callback_group=self.group)
         self.create_subscription(OccupancyGrid, "/mapping/traversability", self.on_traversability, MAP_LATCHED,
+                                 callback_group=self.group)
+        # Nav2's own view (traversability + LiDAR obstacle layer): its behaviors refuse
+        # to move once the footprint touches one of these lethal cells (EXP_SURVEY_003).
+        self.create_subscription(OccupancyGrid, "/global_costmap/costmap", self.on_costmap, MAP_LATCHED,
                                  callback_group=self.group)
         self.create_subscription(Odometry, "/localization/odometry", self.on_odometry, STATE_RELIABLE,
                                  callback_group=self.group)
@@ -104,6 +147,12 @@ class SurveyNode(Node):
         self.status_pub = self.create_publisher(SurveyStatus, "/mission/survey_status", STATE_RELIABLE)
         self.route_pub = self.create_publisher(Path, "/navigation/survey_route", STATE_RELIABLE)
         self.navigate = ActionClient(self, NavigateToPose, "navigate_to_pose", callback_group=self.group)
+        self.backup = ActionClient(self, BackUp, "backup", callback_group=self.group)
+        self.spin = ActionClient(self, Spin, "spin", callback_group=self.group)
+        # Straight probes are followed closed-loop by the Nav2 controller (heading is
+        # corrected); open-loop drive_on_heading drifted 0.09 rad over 3.5 m on the tracks and
+        # put a corner next to the pillar (EXP_SURVEY_003 attempt 7).
+        self.follow_path = ActionClient(self, FollowPath, "follow_path", callback_group=self.group)
         self.nav2_active = self.create_client(Trigger, "/lifecycle_manager_navigation/is_active", callback_group=self.group)
         self.server = ActionServer(
             self, SurveyArea, "survey_area", self.execute, callback_group=self.group,
@@ -113,7 +162,12 @@ class SurveyNode(Node):
         # Readings wait until TF has caught up with their stamp (the EKF odom TF
         # is published a little after the reading), then use the pose at that stamp.
         self.pending: deque = deque(maxlen=200)
+        # Recent detector sample validity: the hole pass only revisits ground while the
+        # detector gives valid samples (EXP_SURVEY_004); otherwise it stops with a reason.
+        self.recent_valid: deque = deque(maxlen=20)
         self.create_timer(0.1, self.process_readings, callback_group=self.group)
+        # R13 acceptance 3: where the body goes onto ground not yet validly scanned.
+        self.create_timer(0.2, self.account_body, callback_group=self.group)
         self.get_logger().info(f"survey_area ready, policy {self.policy.version}, "
                                f"swath {self.policy.swath_m} m, lanes {self.policy.lane_spacing_m:.2f} m apart")
 
@@ -122,6 +176,21 @@ class SurveyNode(Node):
     def on_traversability(self, msg: OccupancyGrid):
         if msg.header.frame_id == "map":
             self.traversability = msg
+
+    def on_costmap(self, msg: OccupancyGrid):
+        """Remember every lethal costmap cell: the LiDAR layer drops a small rock again once
+        the rover drives away (raytrace clearing), and a probe planned then ran into it
+        (EXP_SURVEY_003 attempt 10). The simulated world is static."""
+        if msg.header.frame_id != "map":
+            return
+        lethal = np.asarray(msg.data, dtype=np.int16).reshape(msg.info.height, msg.info.width) >= 100
+        old = self.costmap
+        same = (old is not None and self.costmap_seen is not None and old.info.width == msg.info.width
+                and old.info.height == msg.info.height and old.info.resolution == msg.info.resolution
+                and old.info.origin.position.x == msg.info.origin.position.x
+                and old.info.origin.position.y == msg.info.origin.position.y)
+        self.costmap_seen = (self.costmap_seen | lethal) if same else lethal
+        self.costmap = msg
 
     def on_odometry(self, msg: Odometry):
         self.speed = math.hypot(msg.twist.twist.linear.x, msg.twist.twist.linear.y)
@@ -185,6 +254,7 @@ class SurveyNode(Node):
         )
         valid, reason = coverage.sample_validity(sample, self.policy)
         indication = valid and sample.signal >= self.policy.indication_threshold
+        self.recent_valid.append(valid)
         if not pose_ok:
             with self.lock:  # no place to put the evidence
                 self.invalid_reasons[reason] = self.invalid_reasons.get(reason, 0) + 1
@@ -198,6 +268,19 @@ class SurveyNode(Node):
                 self.samples["indication"] += 1
             if not valid:
                 self.invalid_reasons[reason] = self.invalid_reasons.get(reason, 0) + 1
+
+    def account_body(self):
+        if self.phase != "surveying":
+            return
+        pose = self.rover_pose()
+        if pose is None:
+            return
+        with self.lock:
+            entered = self.grid.body_entered(pose, self.body) if self.grid is not None else 0
+        if entered:
+            self.get_logger().info(f"survey {self.mission_id}: body entered {entered} unscanned cell(s) at "
+                                   f"({pose[0]:.2f}, {pose[1]:.2f}, {math.degrees(pose[2]):.0f} deg) during "
+                                   f"{self.activity}")
 
     # ---------- outputs ----------
 
@@ -233,11 +316,12 @@ class SurveyNode(Node):
         self.grid_pub.publish(grid)
         self.status_pub.publish(status)
 
-    def publish_route(self, lanes):
+    def publish_route(self, legs):
+        """legs: (start, end) pose pairs, drawn in order (lane pieces, probe tracks)."""
         path = Path()
         path.header.stamp = self.get_clock().now().to_msg()
         path.header.frame_id = "map"
-        for start, end in lanes:
+        for start, end in legs:
             for x, y, yaw in (start, end):
                 pose = PoseStamped()
                 pose.header = path.header
@@ -258,25 +342,44 @@ class SurveyNode(Node):
             return GoalResponse.REJECT
         return GoalResponse.ACCEPT
 
-    def lethal(self, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
-        grid = self.traversability
+    @staticmethod
+    def _lethal_in(grid: OccupancyGrid | None, xs: np.ndarray, ys: np.ndarray, mask: np.ndarray | None = None):
+        out = np.zeros(np.shape(xs), dtype=bool)
         if grid is None:
-            return np.zeros(xs.shape, dtype=bool)
+            return out
         info = grid.info
         ix = np.floor((xs - info.origin.position.x) / info.resolution).astype(int)
         iy = np.floor((ys - info.origin.position.y) / info.resolution).astype(int)
         ok = (ix >= 0) & (iy >= 0) & (ix < info.width) & (iy < info.height)
-        data = np.asarray(grid.data, dtype=np.int16).reshape(info.height, info.width)
-        out = np.zeros(xs.shape, dtype=bool)
-        out[ok] = data[iy[ok], ix[ok]] >= 100
+        if mask is None:
+            mask = np.asarray(grid.data, dtype=np.int16).reshape(info.height, info.width) >= 100
+        out[ok] = mask[iy[ok], ix[ok]]
         return out
 
-    def rover_xy(self):
+    def lethal(self, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
+        """Obstacle/too steep in /mapping/traversability, or lethal in Nav2's global costmap.
+
+        A small round rock is only one or two steep cells in the 2.5D map, but the
+        LiDAR obstacle layer sees its whole surface; a probe planned against the
+        traversability alone ended with the footprint on it and Nav2's backup
+        refused to move (EXP_SURVEY_003 attempt 6). Inflated (inscribed) cells are
+        not lethal here: the policy clearance is applied by the planner itself.
+        """
+        xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+        return (self._lethal_in(self.traversability, xs, ys)
+                | self._lethal_in(self.costmap, xs, ys, self.costmap_seen))
+
+    def rover_pose(self):
         try:
             tf = self.tf_buffer.lookup_transform("map", "base_link", Time())
-            return tf.transform.translation.x, tf.transform.translation.y
         except Exception:  # noqa: BLE001
             return None
+        t = tf.transform.translation
+        return t.x, t.y, yaw_of(tf.transform.rotation)
+
+    def rover_xy(self):
+        pose = self.rover_pose()
+        return None if pose is None else (pose[0], pose[1])
 
     def nav2_is_active(self, wait_s: float = 5.0) -> bool:
         """Nav2 lifecycle nodes active (an inactive bt_navigator rejects every goal)."""
@@ -288,25 +391,293 @@ class SurveyNode(Node):
             time.sleep(0.05)
         return future.done() and future.result() is not None and future.result().success
 
+    def detector_failing(self) -> bool:
+        """The last fail_streak readings were all invalid samples."""
+        recent = list(self.recent_valid)[-self.fail_streak:]
+        return len(recent) == self.fail_streak and not any(recent)
+
+    def detector_recovered(self) -> bool:
+        recent = list(self.recent_valid)[-self.recover_streak:]
+        return len(recent) == self.recover_streak and all(recent)
+
+    def wait_for_detector(self, handle) -> str:
+        """Hold still until the detector gives valid samples again: 'recovered' | 'failed' | 'cancelled'."""
+        self.get_logger().warn(f"survey {self.mission_id}: detector samples not valid, holding position")
+        self.activity = "holding for the detector"
+        start = self.sim_now()
+        while self.sim_now() - start < self.detector_wait:
+            if handle.is_cancel_requested or not rclpy.ok():
+                return "cancelled"
+            if self.detector_recovered():
+                self.get_logger().info(f"survey {self.mission_id}: detector valid again, resuming")
+                return "recovered"
+            time.sleep(0.2)
+        return "failed"
+
+    def detector_usable(self) -> bool:
+        """At least half of the last readings were valid samples."""
+        return len(self.recent_valid) >= 5 and sum(self.recent_valid) >= len(self.recent_valid) / 2
+
+    def sim_now(self) -> float:
+        return self.get_clock().now().nanoseconds * 1e-9
+
     def drive_to(self, handle, pose) -> str:
-        """NavigateToPose and wait: 'succeeded' | 'failed' | 'rejected' | 'cancelled'."""
+        """NavigateToPose and wait; re-sent after a detector hold (at most 3 times)."""
+        for _ in range(3):
+            outcome = self._drive_to_once(handle, pose)
+            if outcome != "detector_retry":
+                return outcome
+        return "detector_failed"
+
+    def _drive_to_once(self, handle, pose) -> str:
+        """NavigateToPose and wait.
+
+        'succeeded' | 'failed' | 'stuck' | 'timeout' | 'rejected' | 'cancelled'.
+        stuck/timeout (policy `navigation`, simulation time) cancel the Nav2 goal
+        so a lane cannot keep the survey in Nav2 recovery indefinitely.
+        """
         goal = NavigateToPose.Goal()
         goal.pose.header.frame_id = "map"
         goal.pose.pose.position.x, goal.pose.pose.position.y = pose[0], pose[1]
         goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(pose[2] / 2), math.cos(pose[2] / 2)
-        sent = self.navigate.send_goal_async(goal)
+        goal.behavior_tree = self.survey_tree  # precise goal checker, no spin recovery
+        self.activity = f"Nav2 to ({pose[0]:.2f}, {pose[1]:.2f})"
+        remaining = {"path": None}
+
+        def on_feedback(msg):
+            remaining["path"] = float(msg.feedback.distance_remaining)
+
+        sent = self.navigate.send_goal_async(goal, feedback_callback=on_feedback)
         while not sent.done():
             time.sleep(0.05)
         nav = sent.result()
         if nav is None or not nav.accepted:
             return "rejected"  # Nav2 refused the goal: not evidence that the area is unreachable
-        result = nav.get_result_async()
+        return self.watch(handle, nav, pose, remaining, "goal")
+
+    def watch(self, handle, moving, pose, remaining: dict, label: str) -> str:
+        """Wait for an accepted Nav2 goal heading to pose; give it up on timeout or no progress.
+
+        'succeeded' | 'failed' | 'stuck' | 'timeout' | 'cancelled'. Progress is the
+        straight-line distance, the Nav2 path distance (if reported) and, near the
+        goal, the heading error; all in simulation time.
+        """
+        result = moving.get_result_async()
+        here = self.rover_xy()
+        straight = math.hypot(pose[0] - here[0], pose[1] - here[1]) if here else 0.0
+        start = self.sim_now()
+        deadline = start + self.goal_timeout_base + self.goal_timeout_per_m * straight
+        best = {"straight": math.inf, "path": math.inf, "yaw": math.inf}
+        last_progress = start
         while not result.done():
             if handle.is_cancel_requested or not rclpy.ok():
-                nav.cancel_goal_async()
+                moving.cancel_goal_async()
                 return "cancelled"
+            if self.detector_failing():
+                # No driving on while the detector gives no valid samples: the body
+                # would follow onto ground with no evidence (EXP_SURVEY_004).
+                moving.cancel_goal_async()
+                wait_until = time.monotonic() + 5.0
+                while not result.done() and time.monotonic() < wait_until:
+                    time.sleep(0.05)
+                held = self.wait_for_detector(handle)
+                return {"recovered": "detector_retry", "failed": "detector_failed"}.get(held, held)
+            now = self.sim_now()
+            here = self.rover_pose()
+            straight = math.hypot(pose[0] - here[0], pose[1] - here[1]) if here else None
+            # Near the goal the last centimetres and the turn to the goal heading
+            # are progress too (precise survey goals), at a smaller scale.
+            yaw_error = (abs(math.atan2(math.sin(pose[2] - here[2]), math.cos(pose[2] - here[2])))
+                         if here is not None and straight is not None and straight < self.stuck_progress else None)
+            measures = {"straight": straight, "path": remaining.get("path"), "yaw": yaw_error}
+            for key, value in measures.items():
+                if value is None:
+                    continue
+                needed = 0.1 if key == "yaw" else min(self.stuck_progress, max(0.03, 0.5 * best[key]))
+                if value < best[key] - needed:
+                    best[key], last_progress = value, now
+            outcome = "timeout" if now > deadline else "stuck" if now - last_progress > self.stuck_window else None
+            if outcome:
+                self.get_logger().warn(
+                    f"survey {self.mission_id}: {label} ({pose[0]:.2f}, {pose[1]:.2f}) {outcome} after "
+                    f"{now - start:.0f} s; giving it up")
+                moving.cancel_goal_async()
+                wait_until = time.monotonic() + 5.0
+                while not result.done() and time.monotonic() < wait_until:
+                    time.sleep(0.05)
+                return outcome
             time.sleep(0.1)
         return "succeeded" if result.result().status == 4 else "failed"
+
+    def segments_for(self, lane):
+        return coverage.lane_segments(lane, self.policy, self.body, self.lethal)
+
+    def wait_action(self, handle, client, goal) -> str:
+        """Send a behavior goal and wait: 'succeeded' | 'failed' | 'cancelled'."""
+        if not client.wait_for_server(timeout_sec=5.0):
+            return "failed"
+        sent = client.send_goal_async(goal)
+        while not sent.done():
+            time.sleep(0.05)
+        moving = sent.result()
+        if moving is None or not moving.accepted:
+            return "failed"
+        result = moving.get_result_async()
+        while not result.done():
+            if handle.is_cancel_requested or not rclpy.ok():
+                moving.cancel_goal_async()
+                return "cancelled"
+            time.sleep(0.05)
+        return "succeeded" if result.result().status == 4 else "failed"
+
+    def align(self, handle, yaw: float) -> str:
+        """Turn in place to yaw with the decelerating spin behavior (only at turn-free poses)."""
+        here = self.rover_pose()
+        if here is None:
+            return "failed"
+        delta = math.atan2(math.sin(yaw - here[2]), math.cos(yaw - here[2]))
+        if abs(delta) < 0.03:
+            return "succeeded"
+        self.activity = "align spin"
+        goal = Spin.Goal()
+        goal.target_yaw = float(delta)
+        goal.time_allowance = Duration(sec=int(abs(delta) / 0.3 * 3.0 + 15.0))
+        return self.wait_action(handle, self.spin, goal)
+
+    def back_out(self, handle, distance: float) -> str:
+        """backup behavior for distance at the probe speed: 'succeeded' | 'failed' | 'cancelled'."""
+        if distance <= 0.01:
+            return "succeeded"
+        self.activity = "back-out"
+        goal = BackUp.Goal()
+        goal.target.x = float(distance)
+        goal.speed = float(self.probe_speed)
+        goal.time_allowance = Duration(sec=int(distance / self.probe_speed * 3.0 + 15.0))
+        return self.wait_action(handle, self.backup, goal)
+
+    def follow_straight(self, handle, start, distance: float) -> str:
+        """Nav2 controller (FollowPath, precise goal checker) along a straight line from start."""
+        if distance <= 0.01:
+            return "succeeded"
+        path = Path()
+        path.header.frame_id = "map"
+        path.header.stamp = self.get_clock().now().to_msg()
+        x, y, yaw = start
+        steps = max(int(math.ceil(distance / 0.05)), 1)
+        for k in range(steps + 1):
+            pose = PoseStamped()
+            pose.header = path.header
+            pose.pose.position.x = x + math.cos(yaw) * distance * k / steps
+            pose.pose.position.y = y + math.sin(yaw) * distance * k / steps
+            pose.pose.orientation.z, pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+            path.poses.append(pose)
+        self.activity = "straight probe"
+        goal = FollowPath.Goal()
+        goal.path = path
+        goal.controller_id = "FollowPath"
+        goal.goal_checker_id = "precise_goal_checker"
+        if not self.follow_path.wait_for_server(timeout_sec=5.0):
+            return "failed"
+        sent = self.follow_path.send_goal_async(goal)
+        while not sent.done():
+            time.sleep(0.05)
+        moving = sent.result()
+        if moving is None or not moving.accepted:
+            return "failed"
+        tip = (x + math.cos(yaw) * distance, y + math.sin(yaw) * distance, yaw)
+        # A FollowPath goal that stops moving is given up like any survey goal
+        # (EXP_SURVEY_003 attempt 11: it waited 800 s on a stalled rover).
+        return self.watch(handle, moving, tip, {}, "probe")
+
+    def run_probe(self, handle, yaw: float, ahead_m: float, back_m: float) -> str:
+        """Align to yaw, straight ahead ahead_m, then back out back_m.
+
+        The back-out runs only if the ground it enters holds valid no-indication
+        evidence right now (AREA_SURVEY_AND_HAZARD_ROUTING rule 3); otherwise
+        the rover stays and the outcome is 'reverse_refused'.
+        """
+        aligned = self.align(handle, yaw)
+        if aligned != "succeeded":
+            return aligned if aligned == "cancelled" else "align_failed"
+        start = self.rover_pose()
+        if start is None:
+            return "failed"
+        # Newest map: shorten the probe where the footprint + clearance would touch
+        # an obstacle that was not in the LiDAR layer when it was planned.
+        free_m = coverage.clear_run(start, ahead_m, self.policy, self.body, self.lethal)
+        if free_m < ahead_m - 0.05:
+            self.get_logger().info(f"survey {self.mission_id}: probe shortened {ahead_m:.2f} -> {free_m:.2f} m "
+                                   "(obstacle now in the map)")
+            back_m = max(back_m - (ahead_m - free_m), 0.0)
+            ahead_m = free_m
+        if ahead_m < 0.2:
+            # Within twice the precise goal tolerance FollowPath would end at once.
+            return "too_short"
+        forward = self.follow_straight(handle, start, ahead_m)
+        if forward in ("cancelled", "detector_failed"):
+            if forward == "detector_failed":
+                self.detector_stopped_survey = True
+            return forward
+        time.sleep(0.6)  # the last detector readings of the probe reach the grid
+        here = self.rover_pose()
+        if here is None:
+            return "failed"
+        travelled = (here[0] - start[0]) * math.cos(start[2]) + (here[1] - start[1]) * math.sin(start[2])
+        back = max(min(back_m - (ahead_m - travelled), travelled), 0.0)
+        if back <= 0.05:
+            return "succeeded" if forward == "succeeded" else "partial"  # nothing to back out
+        # Backup runs straight along the current heading; after a closed-loop probe
+        # that heading can differ a little from the probe line, so the full back-out
+        # may leave the scanned strip. Back out as far as it stays on scanned ground.
+        allowed = 0.0
+        with self.lock:
+            for d in np.arange(back, 0.0, -0.1):
+                target = (here[0] - d * math.cos(here[2]), here[1] - d * math.sin(here[2]), here[2])
+                if self.grid.reverse_allowed(here, target, self.body):
+                    allowed = float(d)
+                    break
+        if allowed <= 0.05:
+            self.get_logger().warn(f"survey {self.mission_id}: back-out {back:.2f} m refused, ground behind "
+                                   "is not validly scanned")
+            return "reverse_refused"
+        if allowed < back - 1e-6:
+            self.get_logger().info(f"survey {self.mission_id}: back-out shortened {back:.2f} -> {allowed:.2f} m "
+                                   "(kept on validly scanned ground)")
+        backward = self.back_out(handle, allowed)
+        if backward == "cancelled":
+            return backward
+        if forward == backward == "succeeded":
+            return "succeeded" if allowed >= back - 1e-6 else "back_out_shortened"
+        return "partial"
+
+    def debug_dump(self, name: str):
+        """Test/diagnosis only: SURVEY_DEBUG_DIR set -> evidence layers and the lethal map near the polygon."""
+        directory = os.environ.get("SURVEY_DEBUG_DIR", "")
+        if not directory:
+            return
+        with self.lock:
+            g = self.grid
+            lethal = self.lethal(g.cx, g.cy)
+            np.savez_compressed(
+                os.path.join(directory, f"{name}.npz"), state=g.state, inside=g.inside, obstacle=g.obstacle,
+                inaccessible=g.inaccessible, route=g.route_unreachable, motion=g.motion_scanned,
+                hazard=g.motion_hazard, lethal=lethal, cx=g.cx, cy=g.cy, poly=np.array(g.poly),
+                rover=np.array(self.rover_pose() or (np.nan, np.nan, np.nan)))
+
+    def legs_of(self, pieces) -> list:
+        legs = []
+        for piece in pieces:
+            legs.append((piece.start, piece.end))
+            if piece.probe_m > 0:
+                x, y, yaw = piece.end
+                legs.append((piece.end, (x + math.cos(yaw) * piece.probe_m, y + math.sin(yaw) * piece.probe_m, yaw)))
+        return legs
+
+    @staticmethod
+    def probe_leg(probe) -> tuple:
+        x, y, yaw = probe.approach
+        total = probe.run_in_m + probe.length_m
+        return probe.approach, (x + math.cos(yaw) * total, y + math.sin(yaw) * total, yaw)
 
     def finish(self, handle, phase: str, code: str, detail: str, succeeded: bool):
         with self.lock:
@@ -340,54 +711,166 @@ class SurveyNode(Node):
             self.detail = "Surveying reachable lanes"
             self.samples = {"valid": 0, "invalid": 0, "indication": 0}
             self.invalid_reasons = {}
+            self.detector_stopped_survey = False
+            self.recent_valid.clear()
         if not self.navigate.wait_for_server(timeout_sec=5.0) or not self.nav2_is_active():
             return self.finish(handle, "failed", "NAV2_UNAVAILABLE", "Nav2 is not active", False)
         start = self.rover_xy() or (poly[0][0], poly[0][1])
-        lanes = coverage.plan_lanes(poly, self.policy, start)
-        self.publish_route(lanes)
+        # Lane ends run past the boundary until an in-place turn there sweeps no polygon
+        # ground (R13 acceptance 3, ADR R13 dilim 2d).
+        lanes = coverage.plan_lanes(poly, self.policy, start, turn_clearance_m=self.body.turn_radius_m + 0.1)
         if not lanes:
+            self.publish_route([])
             return self.finish(handle, "failed", coverage.ERR_INVALID_POLYGON, "No lane fits the polygon", False)
-        targets = [pose for lane in lanes for pose in lane]
-        self.get_logger().info(f"survey {goal.mission_id}: {len(lanes)} lanes, {len(targets)} goals")
-        for index, pose in enumerate(targets):
-            if handle.is_cancel_requested:
-                return self.finish(handle, "cancelled", "CANCELLED", "Survey cancelled", False)
+        # Obstacle-aware route from the map known now; each lane is split again
+        # with the newest map right before it is driven (route revision if changed).
+        plan = [self.segments_for(lane) for lane in lanes]
+        self.publish_route(self.legs_of(p for pieces in plan for p in pieces))
+        goals, probes_done = Counter(), Counter()
+        self.get_logger().info(f"survey {goal.mission_id}: {len(lanes)} lanes, "
+                               f"{sum(len(s) for s in plan)} obstacle-free lane pieces")
+
+        def conclude(reason: str = ""):
+            time.sleep(1.0)  # last samples
             with self.lock:
                 self.grid.set_unreachable_from(self.lethal)
-            if self.lethal(np.array([pose[0]]), np.array([pose[1]]))[0]:
-                with self.lock:
-                    self.grid.mark_unreachable_around(pose[0], pose[1], self.unreachable_radius)
-                continue
-            outcome = self.drive_to(handle, pose)
+                a = self.grid.areas()
+            phase, code = coverage.completion(a, self.max_unknown_fraction)
+            if self.detector_stopped_survey:
+                phase, code = "partial", coverage.CODE_PARTIAL
+            summary = (f"obstacle {a['obstacle']:.1f} m2, beyond detector reach {a['inaccessible']:.1f} m2, "
+                       f"route-unreachable {a['route_unreachable']:.1f} m2, unknown {a['unknown']:.1f} m2, "
+                       f"body on unscanned ground {a['body_unscanned']:.2f} m2; "
+                       f"goals: {', '.join(f'{k} {v}' for k, v in sorted(goals.items()))}; "
+                       f"probes: {', '.join(f'{k} {v}' for k, v in sorted(probes_done.items())) or 'none'}")
+            if phase == "completed":
+                return self.finish(handle, phase, code, f"Reachable cells visited under policy; {summary} "
+                                   "(not a safety certification)", True)
+            return self.finish(handle, phase, code, f"Survey ended; {reason}{summary} (not a safety certification)",
+                               True)
+
+        def stop_code(outcome):
             if outcome == "cancelled":
                 return self.finish(handle, "cancelled", "CANCELLED", "Survey cancelled", False)
             if outcome == "rejected":
-                return self.finish(handle, "failed", "NAV2_REJECTED", "Nav2 rejected a lane goal", False)
-            if outcome == "failed":
-                with self.lock:
-                    self.grid.mark_unreachable_around(pose[0], pose[1], self.unreachable_radius)
-            feedback = SurveyArea.Feedback()
+                return self.finish(handle, "failed", "NAV2_REJECTED", "Nav2 rejected a survey goal", False)
+            if outcome == "detector_failed":
+                return conclude(f"detector samples not valid for {self.detector_wait:.0f} s, survey stopped "
+                                "where it stood; ")
+            return None
+
+        def go(pose, label) -> str:
+            if self.lethal(np.array([pose[0]]), np.array([pose[1]]))[0]:
+                outcome = "lethal"
+            else:
+                outcome = self.drive_to(handle, pose)
+            goals[outcome] += 1
+            self.get_logger().info(f"survey {goal.mission_id}: {label} goal "
+                                   f"({pose[0]:.2f}, {pose[1]:.2f}, {math.degrees(pose[2]):.0f} deg) {outcome}")
+            if outcome == "detector_failed":
+                self.detector_stopped_survey = True
+            return outcome
+
+        # ---- lanes ----
+        for lane_index, lane in enumerate(lanes):
+            if handle.is_cancel_requested:
+                return stop_code("cancelled")
             with self.lock:
-                status = self.status_msg()
-            feedback.progress_percent = status.progress_percent
-            feedback.valid_scanned_area_m2 = status.valid_scanned_area_m2
-            feedback.degraded_area_m2 = status.degraded_area_m2
-            feedback.unknown_area_m2 = status.unknown_area_m2
-            feedback.unreachable_area_m2 = status.unreachable_area_m2
-            feedback.suspected_hazard_count = status.suspected_hazard_count
-            feedback.phase = "surveying"
-            feedback.detail = f"lane goal {index + 1}/{len(targets)} {outcome}"
-            handle.publish_feedback(feedback)
-        time.sleep(1.0)  # last samples
+                self.grid.set_unreachable_from(self.lethal)
+            pieces = self.segments_for(lane)
+            if rounded(self.legs_of(pieces)) != rounded(self.legs_of(plan[lane_index])):
+                plan[lane_index] = pieces
+                self.publish_route(self.legs_of(p for ps in plan for p in ps))
+            if not pieces:
+                goals["lane_blocked"] += 1
+            label = f"lane {lane_index + 1}/{len(lanes)}"
+            for piece in pieces:
+                outcome = go(piece.start, label)
+                stopped = stop_code(outcome)
+                if stopped:
+                    return stopped
+                outcome = go(piece.end, label)
+                stopped = stop_code(outcome)
+                if stopped:
+                    return stopped
+                if piece.probe_m > 0 and outcome == "succeeded":
+                    here = self.rover_pose()
+                    with self.lock:
+                        ready = here is not None and self.grid.scanned_behind(here, self.body)
+                    probe = (self.run_probe(handle, piece.end[2], piece.probe_m, piece.probe_m) if ready
+                             else "skipped_unscanned")
+                    probes_done[f"lane_{probe}"] += 1
+                    if probe in ("cancelled", "detector_failed"):
+                        return stop_code(probe)
+                self.publish_feedback(handle, f"{label} piece {outcome}")
+
+        # ---- hole pass: return to reachable unknown cells ----
+        detector_stopped = False
+        for round_index in range(self.hole_rounds):
+            last = round_index == self.hole_rounds - 1
+            time.sleep(1.0)  # last samples of the previous drive
+            if not self.detector_usable():
+                # Revisiting ground with a degraded detector only makes more degraded
+                # evidence; stop and report it (the survey ends partial).
+                self.get_logger().warn(f"survey {goal.mission_id}: detector samples not valid, hole pass stopped")
+                detector_stopped = True
+                break
+            with self.lock:
+                # "Beyond detector reach" is re-judged every round: ground around a hole
+                # scanned by the previous round's probes can make it reachable now.
+                self.grid.inaccessible[:] = False
+                self.grid.set_unreachable_from(self.lethal)
+                reachable_cells = self.grid.areas()["reachable"] / self.policy.cell_m ** 2
+                budget = int(self.skip_budget_share * self.max_unknown_fraction * reachable_cells)
+                probes, inaccessible = coverage.plan_probes(self.grid, self.policy, self.body, self.lethal,
+                                                            self.rover_xy() or start, skip_budget_cells=budget)
+                self.grid.inaccessible |= inaccessible
+            self.get_logger().info(f"survey {goal.mission_id}: hole pass {round_index + 1}: {len(probes)} probes, "
+                                   f"{int(inaccessible.sum())} cells beyond detector reach")
+            self.debug_dump(f"{goal.mission_id}_pass{round_index + 1}")
+            if not probes:
+                break
+            self.publish_route([self.probe_leg(probe) for probe in probes])
+            for k, probe in enumerate(probes):
+                if handle.is_cancel_requested:
+                    return stop_code("cancelled")
+                label = f"hole pass {round_index + 1} probe {k + 1}/{len(probes)}"
+                outcome = go(probe.approach, label)
+                stopped = stop_code(outcome)
+                if stopped:
+                    return stopped
+                if outcome == "succeeded":
+                    result = self.run_probe(handle, probe.approach[2], probe.run_in_m + probe.length_m,
+                                            probe.length_m)
+                    if result in ("cancelled", "detector_failed"):
+                        return stop_code(result)
+                else:
+                    result = "not_reached"
+                probes_done[f"hole_{result}"] += 1
+                if last and result == "not_reached":
+                    with self.lock:  # tried in the last round and could not get there
+                        pending = self.grid.pending()
+                        for iy, ix in probe.targets:
+                            if pending[iy, ix]:
+                                self.grid.route_unreachable[iy, ix] = True
+                self.publish_feedback(handle, f"{label} {result}")
+
+        reason = "detector samples not valid, hole pass stopped; " if detector_stopped else ""
+        return conclude(reason)
+
+    def publish_feedback(self, handle, detail: str):
+        feedback = SurveyArea.Feedback()
         with self.lock:
-            a = self.grid.areas()
-        unknown_share = a["unknown"] / a["reachable"] if a["reachable"] > 0 else 1.0
-        if a["unreachable"] == 0 and unknown_share <= self.max_unknown_fraction:
-            return self.finish(handle, "completed", coverage.CODE_ALL_REACHABLE,
-                               "Reachable cells visited under policy (not a safety certification)", True)
-        return self.finish(handle, "partial", coverage.CODE_PARTIAL,
-                           f"Lanes done; unknown {a['unknown']:.1f} m2, unreachable {a['unreachable']:.1f} m2 "
-                           "(not a safety certification)", True)
+            status = self.status_msg()
+        feedback.progress_percent = status.progress_percent
+        feedback.valid_scanned_area_m2 = status.valid_scanned_area_m2
+        feedback.degraded_area_m2 = status.degraded_area_m2
+        feedback.unknown_area_m2 = status.unknown_area_m2
+        feedback.unreachable_area_m2 = status.unreachable_area_m2
+        feedback.suspected_hazard_count = status.suspected_hazard_count
+        feedback.phase = "surveying"
+        feedback.detail = detail
+        handle.publish_feedback(feedback)
 
 
 def main():

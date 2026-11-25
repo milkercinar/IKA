@@ -42,6 +42,17 @@ interlocks:
     min_turn_check_rad: 0.35
     map_timeout_s: 3.0
     check_period_s: 0.1
+drive:
+  # In-place turn deadband compensation (EXP_SURVEY_003): the simulated tracks do
+  # not turn at all below ~0.08-0.1 rad/s (0.05 -> 0, 0.075 -> 0, 0.1 -> 0.107
+  # rad/s measured). An in-place turn command (no forward/backward motion left
+  # after the gates) of at least intent_threshold is raised to min_turn_rps,
+  # sign kept; the map gate then checks that turn. Below the threshold it is
+  # treated as controller noise. Without it the front gate zeroed forward motion
+  # and the remaining 0.086 rad/s turn never moved the rover. Simulation
+  # placeholder: the physical deadband is measured on the bench (H line).
+  min_turn_rps: 0.12
+  turn_intent_threshold_rps: 0.03
 gazebo_tracks:
   # Fortress TrackedVehicle/TrackController parameters (from the upstream example).
   steering_efficiency: 0.5
