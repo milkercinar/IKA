@@ -109,6 +109,8 @@ class MapProjection(Node):
         self.overhead_above_base = param("overhead_above_base_m", 0.5)
         self.ground_tan = math.tan(math.radians(param("ground_max_slope_deg", 40.0)))
         self.slope_cost_scale = param("slope_cost_scale", 0.5)
+        self.slope_comfort = math.radians(param("slope_comfort_deg", 12.0))
+        self.slope_steep_cost = param("slope_steep_cost", 0.5)
         self.climb_plane_window = param("climb_plane_window", 5)
         self.climb_max_residual = param("climb_max_residual_m", 0.1)
         # R16 ground-contact height correction (simulation placeholders): each scan is shifted in z so
@@ -250,7 +252,9 @@ class MapProjection(Node):
         """Per cell, the most scans any voxel returned in [low_m, high_m) above the local ground."""
         bottom = self.z_min + np.arange(self.bins) * self.z_bin
         height = bottom[None, None, :] - np.nan_to_num(ground, nan=np.inf)[:, :, None]
-        return np.where((height >= low_m) & (height < high_m), self.voxel_scans, 0).max(axis=2)
+        low = np.asarray(low_m, dtype=float)
+        low = low[:, :, None] if low.ndim == 2 else low
+        return np.where((height >= low) & (height < high_m), self.voxel_scans, 0).max(axis=2)
 
     def confirmed(self, scans):
         return (scans >= self.min_scans) & (scans >= self.scan_ratio * self.cell_scans)
@@ -282,13 +286,26 @@ class MapProjection(Node):
         wide_slopes = [th.slope_limited_envelope(lowest, window // 2, self.res, self.ground_tan)
                        for window in self.wide_ground_windows]
 
+        # R16: on a slope one cell already spans tan(slope) x its diagonal in height, and its ground
+        # (lowest return) sits under the surface by the range noise; measured from there the upper side
+        # of a clean 17 deg hillside reached the obstacle band (EXP_TERRAIN_004: a single cell in front
+        # of the rover stopped it, then GLIM lost track while it turned in place on the slope). The band
+        # starts that much higher on traversability; flat ground is unchanged.
+        finite = np.where(observed & np.isfinite(lowest), lowest, 0.0)
+        w0 = uniform_filter(observed.astype(float), size=self.ground_window, mode="nearest")
+        m0 = uniform_filter(finite, size=self.ground_window, mode="nearest")
+        s0 = np.where(w0 > 0.2, m0 / np.maximum(w0, 1e-6), np.nan)
+        g0y, g0x = np.gradient(s0, self.res)
+        span = np.clip(np.nan_to_num(np.hypot(g0x, g0y)), 0.0, self.ground_tan) * self.res * math.sqrt(2.0)
+
         def classify(ground, slope_aware=False):
             above_rover = ground > self.base_z + self.overhead_above_base
             for wide, wide_slope in zip(wides, wide_slopes):
                 reference = wide_slope if slope_aware else wide
                 ground = np.where((ground - reference > self.obstacle_max) & above_rover, wide, ground)
             ground = np.where(np.isfinite(ground), ground, np.nan)
-            obstacle = self.confirmed(self.band_scans(ground, self.obstacle_min, self.obstacle_max)) & observed
+            low = self.obstacle_min + span if slope_aware else self.obstacle_min
+            obstacle = self.confirmed(self.band_scans(ground, low, self.obstacle_max)) & observed
             # A cell is free only where its own lowest return is ground; cells seen
             # only from above (under a canopy) stay unknown, never free.
             seen = observed & (lowest - np.nan_to_num(ground, nan=np.inf) < self.obstacle_min) & ~obstacle
@@ -322,7 +339,12 @@ class MapProjection(Node):
         # R16: the slope cost is scaled below 1 (lethal stays at max_slope): at full scale a 15 deg ramp
         # cost more than a few unknown cells and the planner went round it into an unseen wall
         # (EXP_TERRAIN_003 r3).
-        cost = np.maximum(self.slope_cost_scale * slope / self.max_slope, self.rough_cost * rough)
+        # R16: above slope_comfort_deg the cost rises by up to slope_steep_cost more towards the lethal
+        # slope; linear alone priced an 18 deg flank barely above a 12 deg corridor and the planner
+        # drove straight up the flank, then could not turn there (EXP_TERRAIN_004).
+        steep = np.clip((slope - self.slope_comfort) / max(self.max_slope - self.slope_comfort, 1e-6), 0.0, 1.0)
+        cost = np.maximum(self.slope_cost_scale * slope / self.max_slope + self.slope_steep_cost * steep,
+                          self.rough_cost * rough)
         traversability = np.full(self.lowest.shape, -1, dtype=np.int8)
         traversability[ground_seen] = np.clip(np.round(cost[ground_seen] * 99), 0, 99).astype(np.int8)
         traversability[ground_seen & (slope >= self.max_slope)] = 100
@@ -347,7 +369,7 @@ class MapProjection(Node):
         # band above the cell's own lowest mean something stands in it (a rock edge beside flat ground
         # was cleared as "slope": test_sim_mapping recall 0.75-0.79).
         standing = self.confirmed(self.band_scans(np.where(np.isfinite(lowest), lowest, np.nan),
-                                                  self.obstacle_min, self.obstacle_max))
+                                                  self.obstacle_min + span, self.obstacle_max))
         explained = candidate & planar & ~standing
         components, _ = label(explained | seen_map)
         connected = np.isin(components, np.unique(components[seen_map & (components > 0)]))

@@ -95,3 +95,20 @@ def test_mountain_mesh_has_vertex_normals_and_tapers_to_the_ground():
     h = m["grid"]["heights_m"]
     assert max(abs(x) for x in h[0] + h[-1] + [row[0] for row in h] + [row[-1] for row in h]) < 1e-3
     assert m["max_height_m"] > 1.5 and m["share_above_20_deg"] > 0.0
+
+
+def test_mountain_features_sit_on_steep_flanks_only():
+    """GLIM features (EXP_TERRAIN_004): boulders/trees only where the slope is at least min_slope_deg."""
+    import numpy as np
+    cfg = CONFIG["courses"]["mountain"]
+    _, manifest, _ = gen.generate(CONFIG)
+    mount = next(s for s in manifest["structures"] if s["kind"] == "mountain")
+    xs, ys, z = gen.mountain_heights(cfg)
+    gy, gx = np.gradient(z, xs[1] - xs[0])
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    assert len(mount["features"]) == cfg["features"]["boulders"]["count"] + cfg["features"]["trees"]["count"]
+    for f in mount["features"]:
+        j, i = int(np.argmin(abs(xs - f["xy"][0]))), int(np.argmin(abs(ys - f["xy"][1])))
+        assert slope[i, j] >= cfg["features"]["min_slope_deg"]
+        near = (np.hypot(*np.meshgrid(xs - xs[j], ys - ys[i])) <= cfg["features"]["clear_radius_m"])
+        assert slope[near].min() >= cfg["features"]["clear_min_slope_deg"] - 1e-6

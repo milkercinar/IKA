@@ -1,0 +1,33 @@
+"""Unit tests for lio_map_bridge.consistent (persistent-correction health gate)."""
+
+import importlib.util
+import math
+from pathlib import Path
+
+import numpy as np
+
+SPEC = importlib.util.spec_from_file_location(
+    "lio_map_bridge", Path(__file__).resolve().parents[1] / "scripts" / "lio_map_bridge.py")
+bridge = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(bridge)
+
+
+def pose(x, y, yaw=0.0):
+    t = np.eye(4)
+    t[:2, :2] = [[math.cos(yaw), -math.sin(yaw)], [math.sin(yaw), math.cos(yaw)]]
+    t[:2, 3] = [x, y]
+    return t
+
+
+def test_a_settled_correction_is_consistent():
+    """A loop closure: GLIM moves 1.2 m once and stays there (small jitter)."""
+    run = [pose(1.2 + 0.01 * k, 0.3, 0.002 * k) for k in range(20)]
+    assert bridge.consistent(run, 0.5, 0.17)
+
+
+def test_a_diverging_glim_is_not_consistent():
+    """EXP_TERRAIN_004: the corrections grew 2 m, 31 m, 79 m, ... between accepted ones."""
+    run = [pose(2.0 * 1.5 ** k, 0.0) for k in range(20)]
+    assert not bridge.consistent(run, 0.5, 0.17)
+    spinning = [pose(1.0, 0.0, 0.3 * k) for k in range(20)]
+    assert not bridge.consistent(spinning, 0.5, 0.17)

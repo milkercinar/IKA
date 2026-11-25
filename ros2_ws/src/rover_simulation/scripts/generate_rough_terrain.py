@@ -18,6 +18,7 @@ import math
 from pathlib import Path
 
 import numpy as np
+from scipy.ndimage import minimum_filter
 import yaml
 
 HEADER = """<?xml version="1.0"?>
@@ -414,6 +415,52 @@ def plateau_boulders(w: World, cfg, plateau_cfg):
         w.box(f"plateau_boulder_{k}", (x, y, h + size * 0.35), (0, 0, 0.3 * k), (size, size * 0.8, size * 0.7), "rock")
 
 
+def mountain_features(w: World, cfg):
+    """Seeded boulders and trees on the mountain's steep flanks (localization features). Each sits on the
+    lowest surface point under its footprint, so it is partly buried on the slope, never floating."""
+    f = cfg.get("features")
+    if not f:
+        return
+    xs, ys, Z = mountain_heights(cfg)
+    step = xs[1] - xs[0]
+    gy, gx = np.gradient(Z, step)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    k = 2 * int(round(f.get("clear_radius_m", 0.0) / step)) + 1
+    surroundings = minimum_filter(slope, size=k, mode="nearest")
+    iy, ix = np.nonzero((slope >= f["min_slope_deg"]) & (surroundings >= f.get("clear_min_slope_deg", 0.0)))
+    rng = np.random.default_rng(f["seed"])
+    order = rng.permutation(len(iy))
+    placed, items = [], []
+
+    def ground_under(x, y, r):
+        sel = (np.abs(xs - x) <= r + step)[None, :] & (np.abs(ys - y) <= r + step)[:, None]
+        return float(Z[sel].min())
+
+    wanted = [("boulder", k) for k in range(f["boulders"]["count"])] + [("tree", k) for k in range(f["trees"]["count"])]
+    for kind, k in wanted:
+        if kind == "boulder":
+            size = rng.uniform(*f["boulders"]["size_m"])
+            r = size / 2
+        else:
+            r, height = rng.uniform(*f["trees"]["trunk_radius_m"]), rng.uniform(*f["trees"]["height_m"])
+        for idx in order:
+            x, y = float(xs[ix[idx]]), float(ys[iy[idx]])
+            if all(math.hypot(x - px, y - py) >= f["min_spacing_m"] + r + pr for px, py, pr in placed):
+                break
+        else:
+            raise RuntimeError("mountain_features: no free steep cell left; lower the counts")
+        placed.append((x, y, r))
+        z0 = ground_under(x, y, r)
+        if kind == "boulder":
+            w.box(f"mountain_boulder_{k}", (x, y, z0 + size * 0.35), (0, 0, rng.uniform(0, math.pi)),
+                  (size, size * rng.uniform(0.6, 1.0), size * 0.7), "rock")
+        else:
+            w.cylinder(f"mountain_tree_{k}", (x, y, z0 + height / 2), r, height, "bark")
+        items.append({"kind": kind, "xy": [round(x, 2), round(y, 2)], "radius_m": round(r, 2)})
+    mount = next(s for s in w.structures if s["kind"] == "mountain")
+    mount["features"] = items
+
+
 def generate(config: dict):
     w = World(config["friction_mu"])
     w.ground()
@@ -424,6 +471,7 @@ def generate(config: dict):
     plateau(w, courses["plateau"])
     rocks(w, courses["rocks"])
     mountain(w, courses["mountain"])
+    mountain_features(w, courses["mountain"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,

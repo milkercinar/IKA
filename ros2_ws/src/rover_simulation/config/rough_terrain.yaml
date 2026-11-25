@@ -1,6 +1,6 @@
 schema_version: "1.0"
 status: simulation_only
-revision: rough_terrain_v0.2   # v0.2 (2026-11-25): solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
+revision: rough_terrain_v0.3   # v0.3 (2026-11-25): boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
 evidence_source: generic_mountainous_rocky_terrain_assumption_not_site_survey
 # MVP R16 rough-terrain test world (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı",
 # docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md). Every course has real
@@ -51,6 +51,14 @@ courses:
       sigma_m: [4.0, 6.5]
     ridge: {height_m: 0.7, sigma_m: 2.5, from: [-45.0, -50.0], to: [-25.0, -30.0]}
     edge_taper_m: 6.0            # heights fade to 0 over this band at the border
+    features:                    # localization features on the flanks: GLIM lost track mid-mountain on the
+      seed: 20261127             # bare smooth mesh (EXP_TERRAIN_004, 2026-11-25); only on cells steeper
+      min_slope_deg: 20.0        # than this (the map's lethal slope; not traversable), so the gentle route stays clear
+      clear_radius_m: 1.0        # and only where every cell this close is steeper than clear_min_slope_deg: a boulder
+      clear_min_slope_deg: 18.0  # beside the drivable 18 deg flank blocked the rover's turn (EXP_TERRAIN_004 hm4)
+      boulders: {count: 6, size_m: [0.5, 0.9]}
+      trees: {count: 12, trunk_radius_m: [0.12, 0.25], height_m: [2.5, 5.0]}
+      min_spacing_m: 1.0
   rocks:             # P8: seeded rock field on flat ground
     origin: [-30.0, 40.0]
     size_m: [12.0, 12.0]

@@ -19,7 +19,7 @@ import uuid
 
 from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
 import launch
 from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -31,7 +31,9 @@ import pytest
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.qos import QoSProfile, ReliabilityPolicy
+from rclpy.time import Time
 from rosgraph_msgs.msg import Clock
+from tf2_ros import Buffer, TransformException, TransformListener
 import numpy as np
 import yaml
 
@@ -97,6 +99,33 @@ class TestMountain(unittest.TestCase):
         cls.node.create_subscription(Clock, "/clock", lambda m: setattr(cls, "sim", m.clock.sec + m.clock.nanosec * 1e-9),
                                      10)
         cls.nav = ActionClient(cls.node, NavigateToPose, "/navigate_to_pose")
+        # Diagnostics only: every 10 s the true pose against GLIM's accepted pose and the map pose Nav2
+        # uses (TF map -> base_link), all in map coordinates; thresholds do not use them.
+        cls.start, cls.glim = None, None
+        cls.node.create_subscription(PoseWithCovarianceStamped, "/localization/pose",
+                                     lambda m: setattr(cls, "glim", m.pose.pose.position), 10)
+        cls.tf_buffer = Buffer()
+        cls.tf_listener = TransformListener(cls.tf_buffer, cls.node)
+        cls.node.create_timer(10.0, cls.report_pose)
+
+    @classmethod
+    def report_pose(cls):
+        if cls.start is None or not cls.track:
+            return
+        t = cls.track[-1]
+        x0, y0, yaw0 = cls.start
+        c, s = math.cos(-yaw0), math.sin(-yaw0)
+        tx, ty = c * (t[1] - x0) - s * (t[2] - y0), s * (t[1] - x0) + c * (t[2] - y0)
+        line = f"EXP_TERRAIN_004 pose sim {t[0]:.0f} s: truth ({tx:.2f}, {ty:.2f}, z {t[3]:.2f})"
+        if cls.glim is not None:
+            line += f" glim err {math.hypot(cls.glim.x - tx, cls.glim.y - ty):.2f} m"
+        try:
+            tf = cls.tf_buffer.lookup_transform("map", "base_link", Time())
+            p = tf.transform.translation
+            line += f" map->base err {math.hypot(p.x - tx, p.y - ty):.2f} m (z {p.z:.2f})"
+        except TransformException:
+            line += " map->base n/a"
+        print(line, flush=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -147,7 +176,7 @@ class TestMountain(unittest.TestCase):
         self.assertTrue(self.nav.wait_for_server(timeout_sec=300.0), "no navigate_to_pose")
         self.spin_until(lambda: False, 15.0)
         t = self.track[-1]
-        self.start = (t[1], t[2], t[6])
+        type(self).start = self.start = (t[1], t[2], t[6])  # the class timer reads it too
         (sx, sy, sz), slope = summit_and_slope()
         print(f"EXP_TERRAIN_004 start ({t[1]:.2f}, {t[2]:.2f}); summit goal ({sx:.2f}, {sy:.2f}) at {sz:.2f} m", flush=True)
         results = []

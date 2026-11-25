@@ -16,7 +16,10 @@ T_map_glimmap = T_base_imu. A correction that jumps more than the configured
 limits from the last accepted one is rejected (health gate) and the previous
 `map -> odom` is held, so the EKF-driven `odom -> base_link` stays continuous.
 A correction that persists for `accept_after_rejections` consecutive updates
-(e.g. after a GLIM loop closure) is accepted.
+(e.g. after a GLIM loop closure) is accepted, but only when those rejected candidates agree with
+each other (`consistent`): a diverging GLIM keeps producing new, different corrections and was
+accepted every 20 updates, up to 9e8 m away (R16 EXP_TERRAIN_004, 2026-11-25). The EKF-driven
+`odom -> base_link` with the last good correction then carries the rover instead.
 
 Level correction (R16, default on): `map` (GLIM world, gravity-aligned by the NAIVE start) and
 `odom` (EKF with absolute IMU roll/pitch) are both level, so `map -> odom` is kept to translation
@@ -98,6 +101,16 @@ def yaw_of(rotation):
     return math.atan2(rotation[1, 0], rotation[0, 0])
 
 
+def consistent(candidates, max_m: float, max_rad: float) -> bool:
+    """True when every candidate map -> odom lies within (max_m, max_rad) of the newest one."""
+    newest_inv = np.linalg.inv(candidates[-1])
+    for candidate in candidates[:-1]:
+        delta = newest_inv @ candidate
+        if float(np.linalg.norm(delta[:3, 3])) > max_m or abs(yaw_of(delta[:3, :3])) > max_rad:
+            return False
+    return True
+
+
 class LioMapBridge(Node):
     def __init__(self):
         super().__init__("lio_map_bridge")
@@ -128,6 +141,7 @@ class LioMapBridge(Node):
         self.covariance = None
         self.rejected = 0
         self.consecutive_rejections = 0
+        self.rejected_candidates = []  # the current run of rejected corrections
         self.pending = None  # GLIM pose waiting for odom -> base_link at its stamp
 
         self.tf_buffer = Buffer()
@@ -213,7 +227,10 @@ class LioMapBridge(Node):
             jump_rad = abs(yaw_of(delta[:3, :3]))
             if jump_m > self.max_jump_m or jump_rad > self.max_jump_rad:
                 self.consecutive_rejections += 1
-                if self.consecutive_rejections < self.accept_after:
+                self.rejected_candidates = (self.rejected_candidates + [candidate])[-self.accept_after:]
+                settled = (self.consecutive_rejections >= self.accept_after
+                           and consistent(self.rejected_candidates, self.max_jump_m, self.max_jump_rad))
+                if not settled:
                     self.rejected += 1
                     self.get_logger().warn(
                         f"rejected map -> odom correction ({jump_m:.2f} m, {math.degrees(jump_rad):.1f} deg); "
@@ -223,6 +240,7 @@ class LioMapBridge(Node):
                     return
                 self.get_logger().warn(f"accepting a persistent map -> odom correction ({jump_m:.2f} m)")
         self.consecutive_rejections = 0
+        self.rejected_candidates = []
         self.map_to_odom = candidate
 
         pose = PoseWithCovarianceStamped()

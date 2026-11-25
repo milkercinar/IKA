@@ -58,3 +58,18 @@ Deneme (2026-11-25 12:12, `9f1b3e3`, tanı dökümü, sayılmadı):
   3. ~20 s sonra GLIM koptu: `map → odom` düzeltmeleri 2 m'den 30 km'ye sıçradı ve reddedildi. İkinci hedef (58 484, −111 411)'den başladı.
 - Hücre: en düşük dönüş 0.94 (gürültüyle yüzeyin altında), 1.10–1.20 bandında 71 tarama. 0.16 m fark, 0.15 m engel bandını geçiyor. 17°'de bir hücre zaten 6–9 cm yükseklik kapsıyor.
 - Düzeltme adayı: geçilebilirlikte engel bandı hücre içi eğim payı kadar (tan(eğim) × hücre köşegeni) yukarıdan başlar; düz zeminde değişmez. GLIM'in yamaçta dönüşte kopması ayrı risk.
+
+Denemeler hm1–hm3 (2026-11-25 15:22–15:50, sayılmadı):
+
+- hm1: geçilebilirlikte engel bandı hücre içi eğim payıyla başlıyor (`span` = tan(eğim) × hücre köşegeni). Tek hücre engeli kalktı. Araç yine ~1.5 m'de durdu; GLIM baştan 0.5–0.7 m'lik düzeltmeler üretti. Aynı kodla eğim ve eşleme regresyonu geçti.
+- hm2: teste tanı satırı eklendi: 10 s'de bir gerçek konum, GLIM'in kabul edilen konumu ve Nav2'nin kullandığı `map → base_link` (eşikler kullanmaz).
+  - Ölçüm: GLIM tırmanışta ≤ 0.11 m (z 0.97'ye kadar), sim 43–50 s'de dağın ortasında koptu: 1.3 m → 208 m → 9e8 m.
+  - Köprünün "süren düzeltmeyi kabul et" kuralı bu dağılan değerleri her 20 güncellemede bir kabul etti (güvenlik açığı).
+- Düzeltmeler:
+  - `lio_map_bridge`: süren düzeltme yalnız reddedilen adaylar birbirini tutuyorsa kabul (`consistent`; birim testi). Dağılan GLIM kabul edilmez, araç EKF + son iyi düzeltmeyle sürer.
+  - Dünya v0.3: dağın ≥ 20° yamaçlarına 16 kaya ve 6 ağaç (tohumlu, yüzeye gömülü; birim testi). GLIM'in eşleyeceği dikey özellik. Gerçek "taşlık dağ"a da daha yakın.
+- hm3: GLIM 1.5 m'ye kadar ≤ 0.03 m. Asıl sorun ortaya çıktı:
+  - Planlayıcı ≤ 12°'lik koridoru değil, 18°'lik yamacı doğrudan seçti (doğrusal eğim maliyetinde 18° ≈ 12°'nin 1.5 katı).
+  - Yamaçta dönüş taraması komşu geçilmez hücrelere değdi.
+  - Dönmeye çalışırken araç 16 cm aşağı kaydı, GLIM ancak o zaman bozuldu (0.2 → 12 m). Bu kez kabul edilen düzeltmeler kendi içinde tutarlıydı.
+- hm4 düzeltmesi: 12°'nin (`slope_comfort_deg`) üstünde eğim maliyetine sınıra doğru +0.5'e kadar ek. 15° → 56/99, 18° → 82/99.
