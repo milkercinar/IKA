@@ -18,7 +18,7 @@ Consequences:
 
 ## 2026-11-25 — R16 Eğimler: Eğimle Sınırlı Zemin, Tırmanılabilir Eğim, Yükseklik Düzeltmeleri (simülasyon)
 
-Status: Accepted (simülasyon; ekip yazdı; **Oğuzhan Elmas onayladı, 2026-11-25**: "uygun, ileride farklılık olursa değiştiririz eğim ayarını"; eğim sınırları yer tutucudur ve araç verisiyle değişebilir). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/map` ve `/mapping/traversability` anlamı aynı. Bir önceki R16 kararındaki "z EKF'den, ilk değerinde sabit" maddesinin yerini alır. Kanıt: EXP_TERRAIN_003 r1–r12 ve sayılan koşular, test_sim_mapping A/B koşuları.
+Status: Accepted (simülasyon; ekip yazdı; **Oğuzhan Elmas onayladı, 2026-11-25**: "uygun, ileride farklılık olursa değiştiririz eğim ayarını"; eğim sınırları yer tutucudur ve araç verisiyle değişebilir). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/map` ve `/mapping/traversability` anlamı aynı. Bir önceki R16 kararındaki "z EKF'den, ilk değerinde sabit" maddesi geçerli kalır; harita tutarlılığı madde 4'le eklenir. Kanıt: EXP_TERRAIN_003 r1–r12 ve sayılan koşular, test_sim_mapping A/B koşuları.
 
 Context: Eğim parkurunda (P1) araç önce 15° rampaya çıkamadı, sonra çıktı ama dönemedi ve inemedi. Katman, voksel ve ham bulut dökümleri dört neden gösterdi:
 1. R6 engel bandı düz pencere minimumundan ölçülüyordu; ≥ 15° rampa ve yamaç "engel" oldu.
@@ -34,7 +34,7 @@ Decision:
    - hücrede duran bir şey yok (kendi en düşük dönüşünün engel bandı üstünde onaylı dönüş yok);
    - görülmüş zemine bağlı.
    Kayalar ve kutular engel kalır.
-3. **`lio_map_bridge` `level_correction` z'si GLIM'i izler:** birinci derece süzgeç, 5 s. Yerinde dönerken (> 0.2 rad/s) ve sonrasında 2 s donuk kalır.
+3. **`lio_map_bridge` `level_correction` z'si sabit kalır** (önceki kararla aynı). GLIM yüksekliğini izleme seçeneği (`level_z_time_constant_s` > 0) var ama kapalı. Denendi: 5 s'lik izleyici eğimde yardım etti. Ancak LiDAR kesintisinden sonra GLIM yüksekliği ~0.3 m sıçradı ve bu sıçrama kalıcı harita engeline dönüştü (EXP_SURVEY_006 gerilemesi, 2026-11-25). Haritanın tutarlılığını madde 4 sağlar.
 4. **`map_projection` zemin teması yükseklik düzeltmesi:** her tarama z'de kaydırılır. Gövde altında haritalanmış zemin, palet temas düzlemine oturur:
    - zemin, hücre başına yakın yer dönüşlerinin ortalaması (`ground_band_m` 0.12);
    - ayak izi örneklerinin medyanı alınır;
@@ -52,7 +52,7 @@ Consequences:
 
 ## 2026-11-24 — R16 Zorlu Arazide Konum ve Harita Düzeltmeleri (simülasyon)
 
-Status: Accepted (simülasyon; ekip yazdı; **Oğuzhan Elmas onayladı, 2026-11-25**; z maddesinin yerini 2026-11-25 "R16 Eğimler" kararı aldı). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor); 100 artık negatif engelleri de kapsar. Kanıt: EXP_TERRAIN_002 r1–r15.
+Status: Accepted (simülasyon; ekip yazdı; **Oğuzhan Elmas onayladı, 2026-11-25**; 2026-11-25 "R16 Eğimler" kararı harita yüksekliği tutarlılığını ekler). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor); 100 artık negatif engelleri de kapsar. Kanıt: EXP_TERRAIN_002 r1–r15.
 
 Context: Zorlu arazi dünyasının düzlüğünde (1.5 m, çukur, hendek, uçurum) Nav2 hiç ilerleyemedi. Katman ve poz dökümleri altı ayrı neden gösterdi. Çoğu düz alanda da vardı ama görünmüyordu.
 

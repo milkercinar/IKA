@@ -121,6 +121,8 @@ class MapProjection(Node):
         self.contact_min_returns = param("contact_min_returns", 10)
         self.contact_gain = param("contact_gain", 0.3)
         self.contact_max_jump = param("contact_max_jump_m", 0.25)
+        self.contact_accept_after = param("contact_accept_after", 20)  # consecutive jumps -> adopt (~2 s)
+        self.contact_rejected = 0
         self.ground_band = param("ground_band_m", 0.12)  # returns this close above the near lowest: ground
         self.z_offset = 0.0
         self.base_z = 0.0  # map z of base_link at the newest placed scan (with the contact correction)
@@ -202,8 +204,17 @@ class MapProjection(Node):
             measured = th.contact_offset(mean, ok, self.origin, self.res, map_from_base, self.self_box_min[:2],
                                          self.self_box_max[:2], self.ground_below_base, self.contact_percentile,
                                          self.contact_min_samples)
-            if measured is not None and abs(measured - self.z_offset) <= self.contact_max_jump:
-                self.z_offset += self.contact_gain * (measured - self.z_offset)
+            if measured is not None:
+                if abs(measured - self.z_offset) <= self.contact_max_jump:
+                    self.contact_rejected = 0
+                    self.z_offset += self.contact_gain * (measured - self.z_offset)
+                else:
+                    # A lasting disagreement is a real height jump of the pose, not an outlier.
+                    self.contact_rejected += 1
+                    if self.contact_rejected >= self.contact_accept_after:
+                        self.get_logger().warn(f"ground-contact height offset jumped {self.z_offset:.2f} -> "
+                                               f"{measured:.2f} m (adopted after {self.contact_rejected} scans)")
+                        self.z_offset, self.contact_rejected = measured, 0
         self.base_z = float(map_from_base[2, 3]) + self.z_offset
         view = th.view_sector(self.cx, self.cy, bx, by, byaw, self.shadow_r_min, self.shadow_r_max, self.shadow_half_fov)
         self.in_view[view] = np.minimum(self.in_view[view].astype(np.int32) + 1, 65000)

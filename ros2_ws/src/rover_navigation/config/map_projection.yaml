@@ -51,6 +51,7 @@ map_projection:
     contact_min_returns: 10
     contact_gain: 0.3
     contact_max_jump_m: 0.25
+    contact_accept_after: 20     # consecutive larger jumps: the pose height really moved, adopt it
     ground_band_m: 0.12
     climb_plane_window: 5
     climb_max_residual_m: 0.1

@@ -109,13 +109,13 @@ class LioMapBridge(Node):
         tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
         self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
         self.level = bool(self.declare_parameter("level_correction", True).value)
-        self.level_z = None  # map -> odom z under level_correction (slowly follows GLIM)
-        # GLIM's z corrects the EKF's slow height drift (track slip on slopes made the EKF climb
-        # 0.22 m too high on a 1 m ramp, EXP_TERRAIN_003 r8) but wanders ~0.15 m while the rover
-        # turns in place: follow it with a first-order filter, frozen while turning and shortly after.
-        # A slow follower (30 s) left a 0.2 m transient that doubled the platform surface in the voxel
-        # map (r9); at 5 s the lag during a climb is a few cm.
-        self.level_z_tau = float(self.declare_parameter("level_z_time_constant_s", 5.0).value)
+        self.level_z = None  # map -> odom z under level_correction (held; optionally follows GLIM)
+        # level_z_time_constant_s > 0 makes the z follow GLIM's height with a first-order filter, frozen
+        # while turning and shortly after. Off by default: GLIM's height is weak (the ground band is not
+        # matched) and jumped ~0.3 m after a LiDAR outage; followed, that jump became permanent map
+        # obstacles (R12 EXP_SURVEY_006 regression, 2026-11-25). map_projection's ground-contact
+        # correction keeps the map consistent with the EKF height drift instead (EXP_TERRAIN_003).
+        self.level_z_tau = float(self.declare_parameter("level_z_time_constant_s", 0.0).value)
         self.level_z_max_yaw_rate = float(self.declare_parameter("level_z_max_yaw_rate", 0.2).value)
         self.level_z_turn_hold = float(self.declare_parameter("level_z_turn_hold_s", 2.0).value)
         self.last_glim = None  # (stamp s, yaw) of the previous GLIM pose
@@ -195,7 +195,7 @@ class LioMapBridge(Node):
             base_yaw = yaw_of(map_to_base[:3, :3])  # the rover's heading (map -> odom yaw barely moves)
             if self.level_z is None:
                 self.level_z = glim_z
-            elif self.last_glim is not None and stamp > self.last_glim[0]:
+            elif self.level_z_tau > 0.0 and self.last_glim is not None and stamp > self.last_glim[0]:
                 dt = stamp - self.last_glim[0]
                 dyaw = math.atan2(math.sin(base_yaw - self.last_glim[1]), math.cos(base_yaw - self.last_glim[1]))
                 if abs(dyaw) / dt > self.level_z_max_yaw_rate:
