@@ -46,7 +46,7 @@ map_projection:
     # larger than contact_max_jump_m are ignored). Ground = near returns within ground_band_m of
     # the near lowest (their mean per cell).
     contact_z_correction: true
-    contact_percentile: 75.0
+    contact_percentile: 50.0   # median: a high percentile chained an upward bias (+2 cm per flat run)
     contact_min_samples: 12
     contact_min_returns: 10
     contact_gain: 0.3

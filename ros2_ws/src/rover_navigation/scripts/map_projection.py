@@ -116,7 +116,7 @@ class MapProjection(Node):
         # contact_offset). The pose height drifts on slopes (track slip, weak GLIM z); returns of one
         # cell seen from two heights became "obstacles" on a clean ramp (EXP_TERRAIN_003 r8-r11).
         self.contact_on = bool(param("contact_z_correction", True))
-        self.contact_percentile = param("contact_percentile", 75.0)
+        self.contact_percentile = param("contact_percentile", 50.0)
         self.contact_min_samples = param("contact_min_samples", 12)
         self.contact_min_returns = param("contact_min_returns", 10)
         self.contact_gain = param("contact_gain", 0.3)
@@ -332,7 +332,12 @@ class MapProjection(Node):
         candidate = obstacle_map & ~obstacle & smooth_surface
         planar = th.plane_residual(lowest, observed | gap, self.climb_plane_window, self.res,
                                    where=candidate) <= self.climb_max_residual
-        explained = candidate & planar
+        # ... and the cell's returns lie on its own surface: confirmed returns more than the obstacle
+        # band above the cell's own lowest mean something stands in it (a rock edge beside flat ground
+        # was cleared as "slope": test_sim_mapping recall 0.75-0.79).
+        standing = self.confirmed(self.band_scans(np.where(np.isfinite(lowest), lowest, np.nan),
+                                                  self.obstacle_min, self.obstacle_max))
+        explained = candidate & planar & ~standing
         components, _ = label(explained | seen_map)
         connected = np.isin(components, np.unique(components[seen_map & (components > 0)]))
         climbable = explained & connected
