@@ -1,6 +1,6 @@
 # `sim-v0.2` Sürüm Kontrol Listesi (simülasyon, engebeli arazi)
 
-Durum: TASLAK. Aday commit seçilmedi. Karar: ADR 2026-11-25 "Simülasyon Sürümleri" (Oğuzhan Elmas): `sim-v0.1` = `c78ba95` düz alan; `sim-v0.2` = engebeli arazide hareket edebilen sürüm. Terfi (`main`'e fast-forward ve etiket) yalnız Oğuzhan'ındır; yapay zekâ yapmaz ([GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md)).
+Durum: TASLAK. Aday commit seçilmedi. Karar: ADR 2026-11-25 "Simülasyon Sürümleri" (Oğuzhan Elmas): `sim-v0.1` = `c78ba95` düz alan; `sim-v0.2` = engebeli arazide hareket edebilen sürüm. Terfi (`main`'e fast-forward ve etiket `sim-v0.2`) Oğuzhan'ın kararıdır; 2026-11-25'ten beri liste geçince ekip da onun adına yapabilir ([GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md)).
 
 Kapsam: `SIMULATION_ONLY`. Zorlu arazi dünyası genel bir "dağlık, taşlık, eğimli arazi" varsayımıdır, gerçek bir alanın ölçümü değildir ([ROUGH_TERRAIN_TEST_WORLD.md](../08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md)). Eğim, basamak ve devrilme değerleri simülasyon yer tutucusudur ([ROUGH_TERRAIN_AUTONOMY.md](../05_autonomy/ROUGH_TERRAIN_AUTONOMY.md)). Taranmış zemin hiçbir yerde "güvenli / temiz / mayınsız" diye adlandırılmaz.
 

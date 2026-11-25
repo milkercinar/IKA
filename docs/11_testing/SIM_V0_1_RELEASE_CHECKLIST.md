@@ -1,6 +1,6 @@
 # `sim-v0.1` Sürüm Kontrol Listesi (simülasyon)
 
-Durum: **Aday seçildi: `c78ba95`** (Oğuzhan Elmas, 2026-11-25; ADR "Simülasyon Sürümleri"; kabul kaydı [EXP_RELEASE_002](../../workspaces/rover_core/experiments/EXP_RELEASE_002.md), 18/18). Açık sınır: elle Ground Station gösterimi (madde 5) yapılmadı. `main` terfisi Oğuzhan'ın elinde. Sonraki sürüm: [SIM_V0_2_RELEASE_CHECKLIST.md](SIM_V0_2_RELEASE_CHECKLIST.md). Terfi kararı ve `main`'e fast-forward yalnız Oğuzhan'ındır ([GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md) "Promotion to main"). Bu liste MVP R12 madde 2'nin ("repro demo/test/parametre ve açık sınırlar `develop` üzerinde kayıtlı; release checklist sonucu ayrı kayıtta") girdisidir.
+Durum: **Aday seçildi: `c78ba95`** (Oğuzhan Elmas, 2026-11-25; ADR "Simülasyon Sürümleri"; kabul kaydı [EXP_RELEASE_002](../../workspaces/rover_core/experiments/EXP_RELEASE_002.md), 18/18). Açık sınır: elle Ground Station gösterimi (madde 5) yapılmadı. **Terfi yapıldı (Oğuzhan Elmas, 2026-11-25):** etiket `sim-v0.1` → `c78ba95`; `main` `7b55017..c78ba95` fast-forward. Sonraki sürüm: [SIM_V0_2_RELEASE_CHECKLIST.md](SIM_V0_2_RELEASE_CHECKLIST.md). Terfi kararı ve `main`'e fast-forward yalnız Oğuzhan'ındır ([GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md) "Promotion to main"). Bu liste MVP R12 madde 2'nin ("repro demo/test/parametre ve açık sınırlar `develop` üzerinde kayıtlı; release checklist sonucu ayrı kayıtta") girdisidir.
 
 Kapsam: `SIMULATION_ONLY`. `sim-v0.1` simülasyonda gösterilebilir ilk sürümdür. Fiziksel rover, dedektör başarımı, güvenlik veya temizlik iddiası içermez. Taranmış zemin hiçbir yerde "güvenli / temiz / mayınsız" diye adlandırılmaz ([MINE_AWARE_AREA_SURVEY.md](../00_overview/MINE_AWARE_AREA_SURVEY.md)).
 
@@ -68,4 +68,4 @@ Gateway testleri için broker (yalnız sim konteynerinin ağ alanında, kimlik d
   - tespit düğümü açılışı (İlker'in (a)/(c) soruları) bekliyor.
 - [ ] Rover Core `WORKLOG`/`STATUS`, `_shared/HANDOFF.md` ve Oğuzhan'ın `AI_WORKLOG.md`'si aday commit'i ve `summary.md` sonucunu anar.
 - [ ] Gizli bilgi, yerel `.env`, derleme çıktısı ya da incelenmemiş ikili dosya yok.
-- [ ] Oğuzhan terfi kararını verir ve `develop` commit'ini `main`'e fast-forward eder. Yapay zekâ bu adımı yapmaz.
+- [x] Oğuzhan terfi kararını verir ve `develop` commit'ini `main`'e fast-forward eder (2026-11-25). 2026-11-25'ten itibaren Oğuzhan bu adımı, kontrol listesi geçtikten sonra ekibin da yapmasına izin verdi ("bu adımları sen de yapabilirsin").
