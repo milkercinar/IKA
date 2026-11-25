@@ -1,5 +1,18 @@
 # Worklog - Ground Station
 
+## 2026-11-25 - GS-PERCEPTION-VIEW-001 Tespit paneli ve renkli 3B bulut (W07)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler, ders planı ve bu kaydın taslağı; önce bulutta mosquitto + Fake Rover + replay + backend + ekran ile uçtan uca denendi). Zeynep dosyaları Mac'ine kurulum sayfasındaki betiklerle ekledi, testleri ve canlı denemeyi kendisi çalıştırdı.
+- Görev: `GS-PERCEPTION-VIEW-001`, branch `feature/gs-perception-view`
+- Kaynak: İlker'in `ai/samples/ground_station_v0.1` paketi (131 tespit mesajı, 29 888 noktalık tek tarama, 116 946 noktalık birleşik harita; tamamı simülasyon).
+- Yapılanlar: `replay_detections.py` + 2 test; backend `cloud.py`, iki GET ucu, `test_cloud.py` (4) ve `test_detections.py` (2); frontend `detections.ts` (sınıf adları, 2/3 kare doğrulama, boş/bayat durum) + 6 test, `roverState` son 3 tespit mesajı + 1 test, `DetectionPanel.tsx`, `CloudView.tsx` (Three.js 0.187, lazy yükleme), 2B/3B sekmeleri.
+- Contract etkisi: Yok. Detections şeması 1.0.0 yalnız okundu.
+- Zeynep'in doğrulaması (2026-11-25, macOS, ROVER_ID ika-dev-zeynep): Fake Rover 18 passed, backend 30 passed + 1 skipped, frontend 29 passed, build temiz. Canlı: mosquitto doğrudan çalıştırıldı (`brew services` launchctl hata 5 verdi), replay döngüde; panelde İnsan / İşaret nesnesi kutuları ve boş mesajlarda "Şu an tespit yok" görüldü; tek karelik `truck` doğrulanmadı; 3B sekmesinde PLY bulutu açıldı.
+- Çalıştırılmayanlar: Gazebo'dan canlı tespit; canlı 3B bulut aktarımı (protokol TBD); gerçek kamera görüntüsü üstüne kutu çizimi (video aktarımı TBD).
+- Not: `three` kurulunca `interfaces/tests/validate_repository.py` yerelde `node_modules` içindeki bir README bağlantısına takılabilir (diskteki tüm .md'leri tarıyor); CI temiz checkout'ta etkilenmez.
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+
 ## 2026-11-07 - GS-SURVEY-UI-001 Alan seçip tarama ekranı (W03)
 
 - İnsan sorumlu: Zeynep Çakır

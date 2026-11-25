@@ -52,3 +52,28 @@ export function stop(missionId: string): Promise<CommandAccepted> {
 export function returnHome(): Promise<CommandAccepted> {
   return call("POST", "/api/missions/return_home", { reason: "operator_request" });
 }
+
+// Colored 3D cloud files the backend offers (the AI team's sample until the 3D transport is decided).
+export interface CloudFile {
+  name: string;
+  label: string;
+  size_bytes: number;
+}
+
+export interface CloudInfo {
+  available: boolean;
+  package?: string;
+  simulated?: boolean;
+  frame?: string;
+  axes?: string;
+  transport?: string;
+  files: CloudFile[];
+}
+
+export function getCloud(): Promise<CloudInfo> {
+  return call("GET", "/api/cloud");
+}
+
+export function cloudUrl(name: string): string {
+  return `/api/cloud/${encodeURIComponent(name)}`;
+}

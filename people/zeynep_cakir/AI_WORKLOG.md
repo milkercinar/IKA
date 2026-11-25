@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 — GS-PERCEPTION-VIEW-001 — AI tespit paneli ve renkli 3B bulut görüntüleyici (W07)
+
+- Kayıt durumu: PARTIAL (kod, testler ve Mac canlı deneme tamam; develop'a merge bekliyor)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri, ders planını ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulutta uçtan uca çalıştırdı. Zeynep dosyaları kurulum sayfasındaki betiklerle ekledi, testleri ve canlı denemeyi kendisi çalıştırdı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: İlker'in örnek paketiyle (ai/samples/ground_station_v0.1) tespitleri ve renkli 3B bulutu GS'de göstermek; backpack "işaret nesnesi", boş liste "şu an tespit yok", tek kare yanlış alarm filtresi, "simulated" etiketi. Şema değişikliği ve canlı 3B aktarım kapsam dışı.
+- Başlangıç durumu: develop `2cfd074`; backend `perception_detections`'a abone ama ekranda tespit ya da 3B görünüm yoktu.
+- Ayrıntılı yapılanlar: Fake Rover `rover-mock-detections` replay aracı; backend `cloud.py` + `GET /api/cloud`, `GET /api/cloud/{name}` (izin listesi); frontend `detections.ts`, `DetectionPanel.tsx`, `CloudView.tsx` (Three.js PLYLoader, z yukarı), roverState son 3 tespit mesajı, 2B/3B sekmesi; README'ler.
+- Değiştirilen/oluşturulan dosyalar: ros2_ws/src/rover_mock/standalone/{pyproject.toml, README.md, src/rover_mock_gateway/replay_detections.py, tests/test_replay_detections.py}; ground_station/backend/{README.md, src/gs_backend/config.py, main.py, cloud.py, tests/test_cloud.py, tests/test_detections.py}; ground_station/frontend/{README.md, package.json, package-lock.json, vite.config.ts, src/types.ts, api.ts, roverState.ts, roverState.test.ts, App.tsx, styles.css, detections.ts, detections.test.ts, DetectionPanel.tsx, CloudView.tsx}; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi. Doğrulama kuralı (son 3 mesajın 2'si) yalnız gösterim kuralıdır, güvenlik kararı değildir. backpack zararsız işaret nesnesi olarak ayrı renkte gösterilir. 3B bulut MQTT'den gelmez; canlı aktarım kararı gelene kadar örnek PLY dosyaları backend üzerinden okunur.
+- Doğrulama: 2026-11-25, Zeynep'in MacBook'u: Fake Rover 18 passed, backend 30 passed + 1 skipped, frontend 29 passed, build temiz; canlı replay ile panel ve 3B görünüm. Zeynep Çakır bulutta aynı testler ve uçtan uca deneme (ekran görüntüleri).
+- Çalıştırılmayanlar: Gazebo'dan canlı tespit, canlı 3B aktarım, kamera videosu üstüne kutu çizimi.
+- Git teslimi: Branch feature/gs-perception-view; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: İlker'e geri bildirim: PLY biçimi uygun; nesne mesafesi faydalı, `perception_detections` şemasına opsiyonel alan olarak ADR ile (Oğuzhan) eklenmeli. 3B aktarım protokolü Oğuzhan/İlker ortak kararı.
+- Açık riskler ve TBD: Canlı 3B aktarım biçimi TBD; `validate_repository.py` yerelde node_modules'u taradığı için `three` kurulu makinede yanlış alarm verebilir.
+- Sonraki adım: PR merge; aktarım kararı gelince canlı bulut; mesafe alanı eklenirse panelde "6.6 m önde" gösterimi.
+
 ## 2026-11-07 — GS-SURVEY-UI-001 — Alan seçip tarama ekranı ve tehlike katmanları (W03)
 
 - Kayıt durumu: PARTIAL (kod, testler ve Mac canlı deneme tamam; develop'a merge bekliyor)

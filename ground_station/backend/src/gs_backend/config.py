@@ -38,6 +38,9 @@ def read_env_file(path: Path) -> dict[str, str]:
     return values
 
 
+DEFAULT_CLOUD_DIR = Path("ai/samples/ground_station_v0.1")
+
+
 @dataclass(frozen=True)
 class Settings:
     repo_root: Path
@@ -48,6 +51,9 @@ class Settings:
     mqtt_password: str | None = None
     http_host: str = "127.0.0.1"
     http_port: int = 8000
+    # Folder with the colored 3D cloud (.ply) files the 3D view may load.
+    # Until the 3D transport is decided (TBD) this is the AI team's shared sample.
+    cloud_dir: Path | None = None
 
 
 def load_settings(repo_root: Path | None = None) -> Settings:
@@ -67,4 +73,5 @@ def load_settings(repo_root: Path | None = None) -> Settings:
         mqtt_password=env.get("MQTT_PASSWORD") or None,
         http_host=env.get("GS_HTTP_HOST") or "127.0.0.1",
         http_port=int(env.get("GS_HTTP_PORT") or 8000),
+        cloud_dir=Path(env["GS_CLOUD_DIR"]) if env.get("GS_CLOUD_DIR") else root / DEFAULT_CLOUD_DIR,
     )

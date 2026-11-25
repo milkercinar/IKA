@@ -8,6 +8,8 @@ HTTP (JSON):
   POST /api/missions/survey                -> rover/{id}/command/survey_area
   POST /api/missions/{mission_id}/stop     -> rover/{id}/command/stop
   POST /api/missions/return_home           -> rover/{id}/command/return_home
+  GET  /api/cloud                          colored 3D cloud files on offer (sample, simulated)
+  GET  /api/cloud/{name}                   one .ply file (only names listed in cloud.py)
 WebSocket:
   /ws  first a {"type": "snapshot"} message, then live events.
 
@@ -24,8 +26,10 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from .cloud import cloud_file, cloud_info
 from .config import Settings, load_settings
 from .contract import Contract, ContractError
 from .state import RoverState
@@ -97,6 +101,7 @@ def create_app(settings: Settings | None = None, transport: RoverTransport | Non
     app = FastAPI(title="IKA Ground Station backend", version="0.1.0", lifespan=lifespan)
     app.state.transport = transport
     state = transport.state
+    cloud_dir = transport.settings.cloud_dir
 
     def send(key: str, data: dict) -> dict:
         try:
@@ -165,6 +170,17 @@ def create_app(settings: Settings | None = None, transport: RoverTransport | Non
             "reason": (body or ReturnHomeRequest()).reason,
         }
         return send("command_return_home", data)
+
+    @app.get("/api/cloud")
+    def cloud() -> dict:
+        return cloud_info(cloud_dir)
+
+    @app.get("/api/cloud/{name}")
+    def cloud_download(name: str) -> FileResponse:
+        path = cloud_file(cloud_dir, name)
+        if path is None:
+            raise HTTPException(404, {"error": "CLOUD_FILE_NOT_FOUND"})
+        return FileResponse(path, media_type="application/octet-stream")
 
     @app.websocket("/ws")
     async def websocket(ws: WebSocket) -> None:

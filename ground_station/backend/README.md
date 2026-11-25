@@ -41,6 +41,8 @@ Route names are this task's proposal; MQTT topics and JSON fields are frozen els
 | POST | `/api/missions/survey` | Body `{"boundary": [{"x_m", "y_m"}, ...], "policy_version"?}` (at least 3 corners, default policy `survey-policy-v0.1`). Backend adds `mission_id`, `coordinate_system: local_map`, `frame_id: map`, validates against `command_survey_area.schema.json`, publishes `rover/{rover_id}/command/survey_area`. Polygon shape (self-crossing, area limits) is checked by the rover, which answers on `mission/status` |
 | POST | `/api/missions/{mission_id}/stop` | Body `{"reason"}` (default `operator_request`) -> `command/stop` |
 | POST | `/api/missions/return_home` | Body `{"reason"}` (default `operator_request`) -> `command/return_home` with new `mission_id`, `home_reference: configured_home` |
+| GET | `/api/cloud` | Colored 3D cloud files on offer: `available`, `simulated`, `frame`, `axes`, `transport`, `files[{name, label, size_bytes}]`. Read from `manifest.json` in `GS_CLOUD_DIR` (default `ai/samples/ground_station_v0.1`, the AI team's simulated sample). The 3D transport is TBD; this is a sample-file route, not a stream |
+| GET | `/api/cloud/{name}` | One `.ply` file (`colorized_scan.ply` or `colorized_map.ply` only; any other name 404 `CLOUD_FILE_NOT_FOUND`) |
 
 Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 SCHEMA_INVALID` (with schema error list), `409 WGS84_DISABLED` (WGS84 is schema-reserved but disabled until GNSS/RTK and georeference policy are accepted), `503 BROKER_DISCONNECTED` (commands are never queued for later).
 

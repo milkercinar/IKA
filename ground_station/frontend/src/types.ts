@@ -116,3 +116,30 @@ export interface GroundAnomalies {
   mission_id: string;
   anomalies: GroundAnomaly[];
 }
+
+// ---- AI detections (perception/detections 1.0.0). Field names from interfaces/schemas/. ----
+
+export interface BBoxPx {
+  center_x: number;
+  center_y: number;
+  width: number;
+  height: number;
+}
+
+export interface Detection {
+  class_id: string; // person, car, truck, backpack (backpack = harmless marker object)
+  confidence: number; // 0..1, the model publishes >= 0.40
+  bbox_px: BBoxPx; // in the camera image, pixels
+}
+
+export interface DetectionsData {
+  source: { sensor: string; frame_id: string; model_version: string; dataset_version: string };
+  image: { width_px: number; height_px: number };
+  detections: Detection[]; // an empty list is valid: nothing in view right now
+}
+
+// One received detections message and when it arrived (ms since 1970).
+export interface DetectionFrame {
+  receivedMs: number;
+  data: DetectionsData;
+}
