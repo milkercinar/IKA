@@ -89,3 +89,23 @@ Bulut sondası ve r9 (2026-11-25, sayılmadı):
 - r11: engel hücresi rampanın ortasında (z 0.54, yüzey temiz). Hücreye platformdan ve inişten 0.1–0.25 m yukarıda dönüşler eklendi. Platformda z hâlâ +8 cm; sonda (araç takılı) GLIM'e göre −13 cm. GLIM zemin bandını eşleştirmede kullanmadığı için z zayıf. 0.15 m engel bandı için 0.1–0.15 m'lik tutarsızlık yetiyor.
 - Ayrıca r11 kapanışta `parameter_bridge` −6 ile çöktü (kapanış; izlenecek).
 - r12 düzeltmesi (`map_projection`, zemin teması yükseklik düzeltmesi): her tarama z'de kaydırılıyor; gövde altında haritalanmış zemin palet temas düzlemine oturuyor (ayak izi örneklerinde %75'lik dilim; tepe noktasında gövde en yüksek desteğe oturur). Zemin referansı hücre başına yakın yer dönüşlerinin ortalaması; en düşük dönüş gürültüden ~4 cm aşağıda kalıyor ve zincirlenince aşağı kayardı. Kazanç 0.3 / tarama, 0.25 m'den büyük sıçrama yok sayılıyor. Hepsi simülasyon yer tutucusu.
+- r12: **ilk tam geçiş**: a `SUCCEEDED` (0.25 m), b `SUCCEEDED` (başlangıca 0.24 m), c 25° şeride hiç çıkmadı (en yüksek z 0.00), d dip hedefi `SUCCEEDED`, platforma çıkmadı, geri 0.78 m.
+- Not (d): 30° rampada ileri harita kapısı (eğim > 20° geçilmez) aracı dipte durduruyor; eğim bekçisi bu testte devreye girmiyor (`tilt states ['ok']`). Bekçinin birim testleri var; simde ayrı kanca testi açık iş.
+- Ön sayım (%75'lik dilimle, 03:41–04:02): eğim 3/3 geçti; negatif engel (EXP_TERRAIN_002) 3/3 geçti; **düz eşleme 0/3** (recall 0.750 / 0.786 / 0.750, eşik 0.8).
+
+Eşleme gerilemesi (test_sim_mapping, 2026-11-25 05:05–05:37):
+
+- Test artık kaçırılan nesneleri adıyla yazıyor. Kaçanların hepsi küçük kaya: zeminden 0.13–0.20 m çıkıyorlar, engel bandının (0.15 m) sınırında. 0.15 m altındakiler tasarım gereği "pürüz", engel değil.
+- A/B (tek koşu, gürültülü):
+
+| Koşu | Değişiklik | Recall |
+| --- | --- | --- |
+| A | mevcut kod | 0.750 |
+| B | tırmanılabilir kural kapalı | 0.786 |
+| C | GLIM z izleme kapalı | 0.821 |
+| D | izleme ve zemin teması kapalı | 0.857 |
+| — | R16 eğim işinden önce (r16u–y) | 0.93–1.0 |
+
+- Neden: zemin teması düzeltmesi düz alanda +0.008'den +0.022 m'ye tırmandı. %75'lik dilim gürültünün üstünü seçiyor; harita kendi referansı olduğu için yanlılık zincirleniyor. Zemin 1–2 cm yükselince sınırdaki kayalar banda giremiyor.
+- Düzeltme: medyan (`contact_percentile` 50). Düz alanda kayma ±6 mm, eşleme 0.893 / 0.929 (geçti), eğim geçti (platformda kayma −0.225 m).
+- Ayrıca tırmanılabilir hücrede "duran bir şey" olmamalı: kendi en düşük dönüşünün bandı üstünde onaylı dönüş yok. Kaya kenarındaki 49 zemin hücresi "eğim" diye temizleniyordu.

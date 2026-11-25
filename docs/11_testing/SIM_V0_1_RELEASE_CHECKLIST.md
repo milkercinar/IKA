@@ -1,6 +1,6 @@
 # `sim-v0.1` Sürüm Kontrol Listesi (simülasyon)
 
-Durum: TASLAK. Aday commit seçilmedi; `main` terfisi yapılmadı. Terfi kararı ve `main`'e fast-forward yalnız Oğuzhan'ındır ([GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md) "Promotion to main"). Bu liste MVP R12 madde 2'nin ("repro demo/test/parametre ve açık sınırlar `develop` üzerinde kayıtlı; release checklist sonucu ayrı kayıtta") girdisidir.
+Durum: **Aday seçildi: `c78ba95`** (Oğuzhan Elmas, 2026-11-25; ADR "Simülasyon Sürümleri"; kabul kaydı [EXP_RELEASE_002](../../workspaces/rover_core/experiments/EXP_RELEASE_002.md), 18/18). Açık sınır: elle Ground Station gösterimi (madde 5) yapılmadı. `main` terfisi Oğuzhan'ın elinde. Sonraki sürüm: [SIM_V0_2_RELEASE_CHECKLIST.md](SIM_V0_2_RELEASE_CHECKLIST.md). Terfi kararı ve `main`'e fast-forward yalnız Oğuzhan'ındır ([GIT_WORKFLOW.md](../04_software/GIT_WORKFLOW.md) "Promotion to main"). Bu liste MVP R12 madde 2'nin ("repro demo/test/parametre ve açık sınırlar `develop` üzerinde kayıtlı; release checklist sonucu ayrı kayıtta") girdisidir.
 
 Kapsam: `SIMULATION_ONLY`. `sim-v0.1` simülasyonda gösterilebilir ilk sürümdür. Fiziksel rover, dedektör başarımı, güvenlik veya temizlik iddiası içermez. Taranmış zemin hiçbir yerde "güvenli / temiz / mayınsız" diye adlandırılmaz ([MINE_AWARE_AREA_SURVEY.md](../00_overview/MINE_AWARE_AREA_SURVEY.md)).
 
