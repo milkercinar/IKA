@@ -1,6 +1,6 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (R16 eğim dilimi `origin/develop`a teslimde; dağ parkuru EXP_TERRAIN_004 `feature/r16-slopes-wip`'te sürüyor)
+Status: IN_PROGRESS (`sim-v0.2` çıktı; dağ parkuru EXP_TERRAIN_004 → `sim-v0.3`, `feature/r16-slopes-wip`'te sürüyor)
 
 - Son güncelleme: 2026-11-25
 - Ana sorumlu: Oğuzhan
@@ -20,5 +20,5 @@ Status: IN_PROGRESS (R16 eğim dilimi `origin/develop`a teslimde; dağ parkuru E
 - Son doğrulama: yerel CI doğrulayıcıları 6/6; birim `rover_navigation` + `rover_vehicle`.
 - Sahip kararları (2026-11-25, verildi): `sim-v0.1` = `c78ba95` (terfi edildi); `sim-v0.2` = engebeli arazi sürümü; GLIM `NAIVE` 3 s bekleme; R16 ADR'leri onaylı; terfiyi Oğuzhan Elmas da yapabilir.
 - Açık: dağ parkuru (tek hücre eğim engeli → yamaçta dönüş → GLIM kopuyor); mekanik palet/merdiven girdileri; Zeynep/İlker handoff'ları; host saati.
-- Sonraki adım: EXP_TERRAIN_004 (eğimde engel bandına hücre içi eğim payı, GLIM kopması), sonra `sim-v0.2` kontrol listesi.
+- Sonraki adım: EXP_TERRAIN_004 (dik yamaçta dönüş, ön tarama dilimi), sonra `sim-v0.3`.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edildi.

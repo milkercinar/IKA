@@ -12,6 +12,7 @@ coordinates, converted to `map` with the start pose (EXP_SLAM_004):
 Thresholds fixed here before the first run (2026-11-24). Simulation placeholders only.
 """
 
+import importlib.util
 import math
 import os
 import time
@@ -35,6 +36,11 @@ from rclpy.action import ActionClient
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 from rosgraph_msgs.msg import Clock
 import yaml
+
+_SHUTDOWN_SPEC = importlib.util.spec_from_file_location(
+    "shutdown_checks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shutdown_checks.py"))
+shutdown_checks = importlib.util.module_from_spec(_SHUTDOWN_SPEC)
+_SHUTDOWN_SPEC.loader.exec_module(shutdown_checks)
 
 PARTITION = f"ika_test_{uuid.uuid4().hex[:8]}"
 os.environ["GZ_PARTITION"] = PARTITION
@@ -232,4 +238,6 @@ class TestShutdown(unittest.TestCase):
                                if o.process_name == info.process_name)
                 if "signal_handler(SIGINT" in text and any(sig in text for sig in aborts):
                     continue
+            if shutdown_checks.known_teardown_abort(info, proc_output):
+                continue
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")

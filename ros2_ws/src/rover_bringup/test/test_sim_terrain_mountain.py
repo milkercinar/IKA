@@ -11,6 +11,7 @@ before the first run (2026-11-25):
 Simulation placeholders only; not a terrain capability claim.
 """
 
+import importlib.util
 import math
 import os
 import time
@@ -26,16 +27,22 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 import launch_testing
 import launch_testing.actions
 from nav2_msgs.action import NavigateToPose
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import OccupancyGrid, Odometry
 import pytest
 import rclpy
 from rclpy.action import ActionClient
-from rclpy.qos import QoSProfile, ReliabilityPolicy
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
+from sensor_msgs.msg import LaserScan
 from rclpy.time import Time
 from rosgraph_msgs.msg import Clock
 from tf2_ros import Buffer, TransformException, TransformListener
 import numpy as np
 import yaml
+
+_SHUTDOWN_SPEC = importlib.util.spec_from_file_location(
+    "shutdown_checks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shutdown_checks.py"))
+shutdown_checks = importlib.util.module_from_spec(_SHUTDOWN_SPEC)
+_SHUTDOWN_SPEC.loader.exec_module(shutdown_checks)
 
 PARTITION = f"ika_test_{uuid.uuid4().hex[:8]}"
 os.environ["GZ_PARTITION"] = PARTITION
@@ -107,6 +114,18 @@ class TestMountain(unittest.TestCase):
         cls.tf_buffer = Buffer()
         cls.tf_listener = TransformListener(cls.tf_buffer, cls.node)
         cls.node.create_timer(10.0, cls.report_pose)
+        # Diagnostics only (R16_DUMP_DIR set): grids and the scan at the end of every goal.
+        cls.dump_dir = os.environ.get("R16_DUMP_DIR")
+        cls.grids, cls.scan = {}, None
+        if cls.dump_dir:
+            latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                                 durability=DurabilityPolicy.TRANSIENT_LOCAL)
+            for key, topic, qos in (("trav", "/mapping/traversability", latched),
+                                    ("gcost", "/global_costmap/costmap", latched),
+                                    ("lcost", "/local_costmap/costmap", 10)):
+                cls.node.create_subscription(OccupancyGrid, topic, lambda m, k=key: cls.grids.__setitem__(k, m), qos)
+            cls.node.create_subscription(LaserScan, "/sensors/lidar/scan", lambda m: setattr(cls, "scan", m),
+                                         qos_profile_sensor_data)
 
     @classmethod
     def report_pose(cls):
@@ -184,6 +203,16 @@ class TestMountain(unittest.TestCase):
             started = time.monotonic()
             status = self.go(gx, gy)
             end = self.track[-1]
+            if self.dump_dir:
+                out = {"truth": np.array(end[1:]), "start": np.array(self.start)}
+                for k, g in self.grids.items():
+                    out[k] = np.array(g.data, dtype=np.int16).reshape(g.info.height, g.info.width)
+                    out[k + "_info"] = np.array([g.info.resolution, g.info.origin.position.x, g.info.origin.position.y])
+                if self.scan is not None:
+                    out["scan"] = np.array(self.scan.ranges)
+                    out["scan_info"] = np.array([self.scan.angle_min, self.scan.angle_increment])
+                os.makedirs(self.dump_dir, exist_ok=True)
+                np.savez(os.path.join(self.dump_dir, f"{label}.npz"), **out)
             err = math.hypot(end[1] - gx, end[2] - gy)
             results.append((label, status, err))
             print(f"EXP_TERRAIN_004 {label}: status {status}, {time.monotonic() - started:.0f} s wall, end ({end[1]:.2f}, "
@@ -215,4 +244,6 @@ class TestShutdown(unittest.TestCase):
                                if o.process_name == info.process_name)
                 if "signal_handler(SIGINT" in text and any(sig in text for sig in aborts):
                     continue
+            if shutdown_checks.known_teardown_abort(info, proc_output):
+                continue
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")

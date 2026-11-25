@@ -16,6 +16,7 @@ Thresholds are fixed here before the run. Simulation only: not physical
 navigation, obstacle-detection or safety evidence.
 """
 
+import importlib.util
 import math
 import os
 import time
@@ -37,6 +38,11 @@ import rclpy
 from rclpy.action import ActionClient
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rosgraph_msgs.msg import Clock
+
+_SHUTDOWN_SPEC = importlib.util.spec_from_file_location(
+    "shutdown_checks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shutdown_checks.py"))
+shutdown_checks = importlib.util.module_from_spec(_SHUTDOWN_SPEC)
+_SHUTDOWN_SPEC.loader.exec_module(shutdown_checks)
 
 PARTITION = f"ika_test_{uuid.uuid4().hex[:8]}"
 os.environ["GZ_PARTITION"] = PARTITION
@@ -330,7 +336,7 @@ class TestSafeNavigation(unittest.TestCase):
 
 @launch_testing.post_shutdown_test()
 class TestShutdown(unittest.TestCase):
-    def test_processes_exit_cleanly(self, proc_info):
+    def test_processes_exit_cleanly(self, proc_info, proc_output):
         # Gazebo may exit with SIGINT codes; only flag crashes (negative, not -2/-15).
         # Humble collision_monitor can segfault in its own cleanup after SIGINT
         # (a callback races the destroyed polygons; observed 2026-11-11 after all
@@ -338,5 +344,7 @@ class TestShutdown(unittest.TestCase):
         # the tests above, so only that teardown exit is tolerated, for that node.
         for info in proc_info:
             if info.process_name.startswith("collision_monitor") and info.returncode == -11:
+                continue
+            if shutdown_checks.known_teardown_abort(info, proc_output):
                 continue
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")

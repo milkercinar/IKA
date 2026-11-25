@@ -1,5 +1,21 @@
 # Worklog - Rover Core
 
+## 2026-11-25 - `sim-v0.2` sürümü; dağ denemeleri hm1–hm6; GLIM sağlık kapısı
+
+- İnsan sorumlu: Oğuzhan Elmas ("v0.2 çukur eğim olsun. v0.3 de dağ da olsun ... bana sormadan çıkar ... hiç durma.")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-SLOPES-061` (devam), sürüm `sim-v0.2`
+- Yapılanlar:
+  - `lio_map_bridge.consistent`: süren düzeltme yalnız adaylar birbirini tutuyorsa (birim testi `test_lio_map_bridge.py`).
+  - `map_projection`: engel bandına hücre içi eğim payı; 12° üstü eğime ek maliyet.
+  - Dünya v0.3 dağ özellikleri (birim testi).
+  - Dağ testine konum hatası ve grid/tarama dökümü (tanı).
+  - `rover_bringup/test/shutdown_checks.py`: upstream köprü kapanış hatası için dar istisna (21 test dosyası).
+  - EXP_RELEASE_003; `sim-v0.2` kontrol listesi işaretlendi.
+- Doğrulama: EXP_RELEASE_003 (yukarıdaki tablo); birim `rover_navigation` + `rover_simulation` 289 test 0 hata; yerel CI.
+- Açık: dağ (`sim-v0.3`).
+- Sonraki adım: dağ dökümünün analizi.
+
 ## 2026-11-25 - R16: eğimler (EXP_TERRAIN_003), harita yüksekliği tutarlılığı, sürüm kararları
 
 - İnsan sorumlu: Oğuzhan Elmas ("yarın sabaha kadar geliştir ve testler yap"; sürüm kararları: "dünkü düz alanlarda giden sürüm v0.1 olsun, bugün bitireceğimiz engebeli alanlarda hareket edebilen sürüm v0.2 olsun"; "durma hiç. tam gaz devam et")

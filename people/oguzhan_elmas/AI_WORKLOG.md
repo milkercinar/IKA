@@ -4,6 +4,39 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 — R16-SLOPES-061 (devam) — sim-v0.2 sürümü, dağ denemeleri, GLIM sağlık kapısı
+
+- Kayıt durumu: PARTIAL (`sim-v0.2` çıktı; dağ/`sim-v0.3` sürüyor)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - Kapsam kararı: "v0.2 çukur eğim olsun. v0.3 de dağ da olsun."
+  - Yetki: "eğer olduğuna inandığın zaman v0.2 yi de v0.3ü de bana sormadan çıkar ... hiç durma."
+- İstek ve kapsam: dağ parkurunu düzeltmek; `sim-v0.2`'yi kontrol listesi geçince çıkarmak.
+- Başlangıç durumu: `origin/develop` `c32ddbb` (eğim dilimi). Doğrulanan: dağda araç 1.5 m'de duruyor, GLIM kopuyor.
+- Ayrıntılı yapılanlar:
+  - Dağ hm1–hm6, tanı satırları ve dökümler. Ölçüldü: GLIM düz dağ yüzeyinde koptu.
+  - Köprü dağılan değerleri kabul ediyordu; artık yalnız tutarlı adayları kabul ediyor.
+  - Kaya/ağaç eklenince GLIM ≤ 0.13 m. Kalan sorun 18–19°'lik yamaçta dönüş.
+  - Tam kabulde iki upstream köprü kapanış hatası; dar istisna ve yeniden 3/3.
+  - `sim-v0.2` terfisi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_navigation/{scripts/lio_map_bridge.py,scripts/map_projection.py,config/map_projection.yaml,test/test_lio_map_bridge.py,CMakeLists.txt}`;
+  - `ros2_ws/src/rover_simulation/{config/rough_terrain.yaml,scripts/generate_rough_terrain.py,test/test_rough_terrain.py}`;
+  - `ros2_ws/src/rover_bringup/test/{shutdown_checks.py,test_sim_terrain_mountain.py}` ve 21 launch testinin kapanış denetimi;
+  - `DECISIONS.md`; `docs/11_testing/SIM_V0_2_RELEASE_CHECKLIST.md`;
+  - `workspaces/rover_core/experiments/{EXP_RELEASE_003.md,EXP_TERRAIN_004.md}`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `workspaces/_shared/HANDOFF.md`; bu dosya.
+- Kararlar ve contract etkisi: sözleşmeler değişmedi. Sürüm kapsamı ADR "Simülasyon Sürümleri"ne yazıldı.
+- Doğrulama: EXP_RELEASE_003 (sayılan 3'er/3; tam kabul 19/21 + iki kapanış hatası → yeniden 3/3); birim 289 test 0 hata; yerel CI.
+- Çalıştırılmayanlar: dağ geçmiyor; merdiven; Ground Station ile elle gösterim; fiziksel hiçbir şey.
+- Git teslimi: `feature/r16-slopes-wip` → yerel CI → `origin/develop` → `main` fast-forward + etiket `sim-v0.2` (Oğuzhan'ın yetkisiyle).
+- Handoff ve bağımlılıklar: herkese `sim-v0.2` bilgisi (HANDOFF).
+- Açık riskler ve TBD:
+  - upstream köprü kapanış hatası (~%1);
+  - GLIM düz yüzeylerde kopabilir;
+  - dik yamaçta dönüş kayması.
+- Sonraki adım: dağ (`sim-v0.3`).
+
 ## 2026-11-25 — R16-SLOPES-061 — Eğimler, harita yüksekliği tutarlılığı, sim-v0.1 terfisi ve v0.2 kararı
 
 - Kayıt durumu: PARTIAL (eğim dilimi kabul edildi ve teslim edildi; dağ parkuru EXP_TERRAIN_004 geçmiyor; R16 `TODO`)

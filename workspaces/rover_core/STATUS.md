@@ -7,7 +7,15 @@ Son güncelleme: 2026-11-25
 - Güncel aşama: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`. ROS contract 1.4.0 (2026-11-04) gives `map -> odom` to GLIM via `lio_map_bridge`; 1.3.0 added core front-camera colorized 3D output while preserving survey/command graph; R2 world/spawn/clock, R3 sensors/synthetic detector and R4 real tracked drive + `rover_vehicle` watchdog and R5 local EKF (`odom -> base_link`, `/localization/odometry`) DONE (2026-10-28); R6 3D mapping is next. Partial platform is reported-present/unverified, not motion-ready.
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
-- Güncel (2026-11-25, R16 eğimler):
+- Güncel (2026-11-25 akşam, **`sim-v0.2` çıktı**): çukur/hendek/uçurum + 20°'ye kadar eğim (EXP_RELEASE_003).
+  - Sayılan: LiDAR kaybı, eğim, negatif engel, eşleme 3'er/3. Tam kabul 19/21 + iki upstream `ros_gz_bridge` kapanış hatası; teste özel dar istisnayla yeniden 3/3.
+  - Gün içinde eklenen düzeltmeler:
+    - köprü dağılan GLIM'i "süren düzeltme" diye kabul etmiyor;
+    - eğimde engel bandına hücre içi eğim payı;
+    - sınıra yakın eğim daha pahalı;
+    - dünya v0.3: dağ yamaçlarında kaya/ağaç.
+  - Dağ (EXP_TERRAIN_004, `sim-v0.3`): araç ~1.5 m'ye çıkıyor, 18–19°'lik yamaçta dönüşte takılıyor. Tanı dökümleri alındı.
+- Önceki (2026-11-25, R16 eğimler):
   - EXP_TERRAIN_003 3/3: araç 15° rampaya otonom çıkıp platformda hedefe 0.20–0.27 m, geri başlangıca 0.20–0.25 m; 25° şeride hiç girmedi; 30° rampada dipte durdu.
   - Kök nedenler (r1–r12, katman/voksel/ham bulut dökümleri):
     - rampa düz pencere zemininde "engel" oluyordu (eğimle sınırlı zemin, tırmanılabilir eğim kuralı);

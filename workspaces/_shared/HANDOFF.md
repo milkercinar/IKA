@@ -1,5 +1,14 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-25 — `sim-v0.2` çıktı (engebeli arazi: çukur/hendek/uçurum + eğimler) -> herkes (bilgi)
+
+- Durum: DONE (bilgi)
+- Koordinatör: Oğuzhan Elmas (ADR "Simülasyon Sürümleri"; kayıt EXP_RELEASE_003)
+- Herkes: `main` = `sim-v0.2` etiketi. Kapsam ve açık sınırlar: [SIM_V0_2_RELEASE_CHECKLIST.md](../../docs/11_testing/SIM_V0_2_RELEASE_CHECKLIST.md). Sözleşmeler değişmedi (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0).
+- İlker: W09 tabanı `sim-v0.1` kaldı. İstersen R11 bağlantısı da içeren `sim-v0.2` kullanılabilir.
+- Zeynep: Ground Station tarafında değişiklik yok. Zorlu arazi dünyası `sim.launch.py world:=rough_terrain` ile açılır.
+- Kabul: yok (bilgi).
+
 ## 2026-11-25 — Sürüm kararı: `sim-v0.1` = `c78ba95`, `sim-v0.2` engebeli arazi -> İlker (AI/Perception), Zeynep (Ground Station), herkes (bilgi)
 
 - Durum: OPEN (terfi Oğuzhan'da; `sim-v0.2` adayı henüz seçilmedi)
