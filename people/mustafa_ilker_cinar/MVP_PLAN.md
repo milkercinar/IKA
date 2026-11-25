@@ -55,8 +55,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I6 | Minimum ön kamera RGB–LiDAR renklendirme | DONE | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
 | I10 | Renkli bulut ile tespit tutarlılığı ve 3B konum (W05) | DONE | I6, I9 | `EXP_FUSION_002`: önceden sabitlenmiş destek, konum ve mesafe hedefleri |
 | I11 | Ground Station ortak örnek paketi (W07 hazırlığı) | DONE | I6, I9, I10 | Şemaya uygun tespit payload'ları + renkli bulut PLY + manifest; Zeynep'e HANDOFF |
-| I13 | Model dağıtımı ve takım arkadaşı çalıştırma yolu | IN_PROGRESS | I9 | `fetch_models.sh` (sha256), `ai/models/README.md`; Release yüklemesi Oğuzhan onayıyla |
-| I14 | Hareket halinde algılama, konum ve renklendirme ölçümü (`EXP_FUSION_003`) | IN_PROGRESS | I6, I9, I10 | Ön kayıtlı D1/P1/P2/C1; W09 metrik raporuna girdi |
+| I13 | Model dağıtımı ve takım arkadaşı çalıştırma yolu | BLOCKED | I9 | `fetch_models.sh` (sha256), `ai/models/README.md`; Release yüklemesi Oğuzhan onayıyla |
+| I14 | Hareket halinde algılama, konum ve renklendirme ölçümü (`EXP_FUSION_003`) | DONE | I6, I9, I10 | Ön kayıtlı D1/P1/P2/C1; W09 metrik raporuna girdi |
 | I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -199,7 +199,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I13 — Model dağıtımı ve takım arkadaşı çalıştırma yolu
 
-- Durum: IN_PROGRESS
+- Durum: BLOCKED
+- Engel: GitHub pre-release yüklemesi repo sahibi Oğuzhan'ın onayını bekliyor (HANDOFF 2026-11-25); `--from` yolu çalışıyor.
 - Bağımlılık: I9 (dağıtılmış model kartları).
 - Kapsam: ONNX dosyaları Git dışında (113 MB > GitHub 100 MB sınırı). Takımın aynı dosyayı sha256 doğrulamasıyla edinmesi ve algılamayı kendi makinesinde açması; W08 (Oğuzhan R11/R15) öncesi engel kaldırma. Bringup entegrasyonu Oğuzhan'ın kararı.
 - Kabul kriterleri:
@@ -211,12 +212,12 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I14 — Hareket halinde algılama, konum ve renklendirme (`EXP_FUSION_003`)
 
-- Durum: IN_PROGRESS
+- Durum: DONE
 - Bağımlılık: I6, I9, I10.
 - Kapsam: Gazebo'da düz sürüş (0.25 ve 0.5 m/s) ve dönüş (0.4 rad/s); statik kontrol koşusu. Yalnız ölçüm.
 - Kabul kriterleri:
   - [x] Yöntem ve hedefler kayıttan önce commit/push (ön kayıt).
-  - [ ] Dört koşu kaydedildi, D1/P1/P2/C1 geçti/kaldı olarak raporlandı.
+  - [x] Dört koşu kaydedildi, D1/P1/P2/C1 geçti/kaldı olarak raporlandı (2026-11-25: 21 hedefin 20'si geçti; W1-C1 kaldı, kutu dönüşte görüş alanına hiç girmedi — dönüşte renklendirme ölçülmedi).
 - Son oturum: 2026-11-25 `AI-MOTION-001` (AI_WORKLOG).
 
 ### I7 — Jetson ONNX/TensorRT ölçümü

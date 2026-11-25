@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-25 - AI-MOTION-001 hareket halinde algılama/konum/renklendirme (`EXP_FUSION_003`, MVP I14)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-MOTION-001`, branch `feature/ai-exp-fusion-003-motion`
+- Yapılanlar: Yöntem ve hedefler kayıttan önce commit/push (`a2e65a3`, 15:21). `record_detection_scans.py` sim gerçek pozunu en yakın damgadan alacak şekilde düzeltildi (hareket halinde 5–15 cm hatayı önler); yeni `record_colorized_clouds.py`, `EXP_FUSION_003/run_exp.py`, `ai/eval/eval_perception_motion.py`. Dört koşu: V0 statik, V1 0.25 m/s, V2 0.5 m/s, W1 dönüş.
+- Doğrulama (actually run): V1/V2 tüm hedefler geçti (recall %100, destek %100, yatay hata ~0.16 m, kutu recall ≥ 0.994, bleed 0.015). W1: tespit/konum geçti (az uygun tarama: 3 kişi, 10 çanta), C1 kaldı: kutu hiç görüş alanına girmedi (senaryo tasarım hatası). 21 hedeften 20 geçti.
+- Çalıştırılmayan: dönüşte renklendirme, bulanıklık/rolling shutter (sim yok), gerçek donanım.
+- Sonuç: I14 DONE.
+- Sonraki adım: W09 raporuna tablo; isteğe bağlı EXP_FUSION_004 (dönüşte kutu).
+- Handoff: none.
+
 ## 2026-11-25 - AI-MODELDIST-001 model dağıtımı (MVP I13)
 
 - İnsan sorumlu: Mustafa İlker Çınar
