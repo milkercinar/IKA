@@ -1,10 +1,13 @@
 // Puts the pieces together: live rover state from /ws, mission list from
 // /api/missions, and what the map and buttons share (map mode, picked target,
 // polygon being drawn, last sent target / survey area).
-// The main column switches between the 2D map and the 3D colored cloud.
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+// The main column switches between the 2D map and the 3D colored cloud
+// (both draw the same layers); the event log sits under it.
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import * as api from "./api";
 import DetectionPanel from "./DetectionPanel";
+import EventPanel from "./EventPanel";
+import { mergeEvents } from "./events";
 import MapView, { type MapMode } from "./MapView";
 import MissionPanel from "./MissionPanel";
 import StatusPanel from "./StatusPanel";
@@ -16,6 +19,8 @@ import { useRover } from "./useRover";
 
 // Three.js is large, so the 3D view is downloaded only the first time it is opened.
 const CloudView = lazy(() => import("./CloudView"));
+
+const NONE: Point[] = []; // one shared empty list, so memo checks see "no change"
 
 export default function App() {
   const [missions, setMissions] = useState<Mission[]>([]);
@@ -31,7 +36,8 @@ export default function App() {
   const refreshMissions = useCallback(() => {
     api.getMissions().then(setMissions).catch(() => {});
   }, []);
-  const { view, online } = useRover(refreshMissions);
+  const { view, online, localEvents } = useRover(refreshMissions);
+  const events = useMemo(() => mergeEvents(view.events, localEvents), [view.events, localEvents]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -43,9 +49,25 @@ export default function App() {
   const sentTarget = sent && (!sentMission || isMissionActive(sentMission)) ? sent.point : null;
 
   // Survey layers come from the rover; the passed-over strip only for the survey we sent.
-  const layers = surveyLayers(view.snapshot);
-  const passed = area && view.path.missionId === area.missionId ? view.path.points : [];
+  const layers = useMemo(() => surveyLayers(view.snapshot), [view.snapshot]);
+  const passed = area && view.path.missionId === area.missionId ? view.path.points : NONE;
   const pose = view.snapshot?.pose.local_map?.message.data ?? null;
+
+  // The same layers for the 3D view, so 2D and 3D always agree (scene3d.ts).
+  // Rebuilt when the rover state or a drawing changes, not on the 1 s clock tick.
+  const overlay = useMemo(
+    () => ({
+      boundary: area?.boundary ?? NONE,
+      draft: mode === "area" ? draft : NONE,
+      passed,
+      route: layers.route,
+      trail: view.trail,
+      sentTarget,
+      picked: mode === "target" ? target : null,
+      anomalies: layers.anomalies,
+    }),
+    [area, mode, draft, passed, layers, view.trail, sentTarget, target],
+  );
 
   // Everything is simulated until the physical rover reports runtime_mode "real".
   const runtimeMode = (view.snapshot?.topics.telemetry_status?.message.data as { runtime_mode?: string } | undefined)
@@ -85,9 +107,10 @@ export default function App() {
             />
           ) : (
             <Suspense fallback={<section className="panel map-card">3B görünüm yükleniyor…</section>}>
-              <CloudView pose={pose} />
+              <CloudView pose={pose} overlay={overlay} />
             </Suspense>
           )}
+          <EventPanel events={events} />
         </div>
         <aside className="side">
           <StatusPanel snapshot={view.snapshot} now={now} />

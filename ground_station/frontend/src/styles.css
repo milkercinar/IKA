@@ -53,6 +53,8 @@ h3 { font-size: 11px; margin: 16px 0 6px; text-transform: uppercase; letter-spac
 .link { display: flex; align-items: center; gap: 6px; }
 .link i { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 8px var(--bad); }
 .link.up i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.link.unknown { color: var(--muted); }
+.link.unknown i { background: var(--muted); box-shadow: none; }
 .link.down { color: var(--bad); }
 .meta { color: var(--muted); }
 .clock { font-family: var(--mono); font-size: 14px; padding-left: 14px; border-left: 1px solid var(--line-2); }
@@ -213,10 +215,30 @@ button:disabled { opacity: 0.3; cursor: default; }
 .view-tabs .tab { padding: 6px 14px; }
 .cloud-files { display: flex; gap: 6px; }
 .cloud-files .tab { padding: 6px 10px; font-size: 12px; }
-.cloud-wrap { flex: 1; min-height: 360px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.cloud-wrap canvas { display: block; }
+/* The canvas is taken out of the flow (absolute), so it never pushes the card taller than
+   the space left above the event log; the ResizeObserver sizes it to this box. */
+.cloud-wrap { flex: 1; min-height: 200px; position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.cloud-wrap canvas { display: block; position: absolute; inset: 0; }
 .cloud-foot { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 12px; color: var(--muted); }
 .error-inline { color: var(--bad); }
 .axes-key { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .axes-key i { width: 10px; height: 3px; display: inline-block; }
 .ax-x { background: #ff4040; } .ax-y { background: #40ff40; } .ax-z { background: #4080ff; }
+
+/* Event log (under the map). Newest on top; the level shows as a coloured dot. */
+.main-col > .panel.events { flex: 0 0 auto; height: 190px; display: flex; flex-direction: column; padding: 12px 14px; }
+.events-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.events-head h2 { margin: 0; }
+.events-head h2 span { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 8px; }
+.events-tools { display: flex; gap: 4px; flex-wrap: wrap; }
+.events-tools .tab { padding: 4px 9px; font-size: 12px; }
+.event-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; font-size: 13px; }
+.ev { display: grid; grid-template-columns: 64px 10px 1fr; gap: 8px; align-items: center; line-height: 1.35; padding: 3px 2px; border-bottom: 1px solid var(--line); }
+.ev time { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.ev i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); align-self: center; }
+.ev.warn i { background: var(--warn); }
+.ev.warn span { color: var(--warn); }
+.ev.error i { background: var(--bad); box-shadow: 0 0 6px var(--bad); }
+.ev.error span { color: #ff8a95; }
+.events .empty { color: var(--muted); font-size: 13px; margin: 6px 0; }
+@media (max-width: 960px) { .main-col > .panel.events { height: 260px; } }

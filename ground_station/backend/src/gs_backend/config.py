@@ -39,6 +39,8 @@ def read_env_file(path: Path) -> dict[str, str]:
 
 
 DEFAULT_CLOUD_DIR = Path("ai/samples/ground_station_v0.1")
+# Event log file (one JSON line per event). logs/ is in .gitignore, so it is never committed.
+DEFAULT_EVENT_LOG = Path("ground_station/backend/logs/events.jsonl")
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,8 @@ class Settings:
     # Folder with the colored 3D cloud (.ply) files the 3D view may load.
     # Until the 3D transport is decided (TBD) this is the AI team's shared sample.
     cloud_dir: Path | None = None
+    # Where the event log is appended; None = memory only (tests).
+    event_log: Path | None = None
 
 
 def load_settings(repo_root: Path | None = None) -> Settings:
@@ -74,4 +78,14 @@ def load_settings(repo_root: Path | None = None) -> Settings:
         http_host=env.get("GS_HTTP_HOST") or "127.0.0.1",
         http_port=int(env.get("GS_HTTP_PORT") or 8000),
         cloud_dir=Path(env["GS_CLOUD_DIR"]) if env.get("GS_CLOUD_DIR") else root / DEFAULT_CLOUD_DIR,
+        event_log=event_log_path(root, env.get("GS_EVENT_LOG")),
     )
+
+
+def event_log_path(root: Path, value: str | None) -> Path | None:
+    """GS_EVENT_LOG: empty = default file, "off" = memory only, otherwise a path."""
+    if not value:
+        return root / DEFAULT_EVENT_LOG
+    if value.lower() == "off":
+        return None
+    return Path(value).expanduser()

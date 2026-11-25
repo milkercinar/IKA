@@ -6,6 +6,9 @@
 // Three.js puts "up" on the y axis by default, so the camera is told that z is
 // up (camera.up = 0,0,1) and the grid is turned to lie on the x-y ground.
 // The rover marker uses the same local_map pose as the 2D map, so both views agree.
+// The 2D map layers (survey area, route, passed path, suspicious points, target,
+// trail) are drawn here too, from the same data (scene3d.ts), so 2D and 3D stay in sync.
+// Areas are still drawn on the 2D map; the 3D view only shows them.
 //
 // Mouse: left drag turns, right drag (or two fingers) moves, wheel zooms.
 import { useEffect, useRef, useState } from "react";
@@ -13,6 +16,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import { cloudUrl, getCloud, type CloudInfo } from "./api";
+import { overlayLines, type Overlay } from "./scene3d";
 import type { LocalPose } from "./types";
 
 const POINT_SIZE_M = 0.06;
@@ -23,6 +27,7 @@ interface Scene3D {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   rover: THREE.Group;
+  overlay: THREE.Group; // 2D map layers, rebuilt when they change
   cloud: THREE.Points | null;
 }
 
@@ -53,7 +58,28 @@ function makeRover(): THREE.Group {
   return rover;
 }
 
-export default function CloudView({ pose }: { pose: LocalPose | null }) {
+// Look at the rover from behind-left, about 12 m away.
+function frameRover(s: Scene3D) {
+  if (!s.rover.visible) return;
+  const p = s.rover.position;
+  s.controls.target.copy(p);
+  s.camera.position.copy(p).add(new THREE.Vector3(-8, -6, 7));
+  s.camera.near = 0.05;
+  s.camera.far = 500;
+  s.camera.updateProjectionMatrix();
+  s.controls.update();
+}
+
+function clearGroup(group: THREE.Group) {
+  for (const child of [...group.children]) {
+    group.remove(child);
+    const line = child as THREE.Line;
+    line.geometry.dispose();
+    (line.material as THREE.Material).dispose();
+  }
+}
+
+export default function CloudView({ pose, overlay }: { pose: LocalPose | null; overlay: Overlay }) {
   const holder = useRef<HTMLDivElement>(null);
   const three = useRef<Scene3D | null>(null);
   const [info, setInfo] = useState<CloudInfo | null>(null);
@@ -86,8 +112,10 @@ export default function CloudView({ pose }: { pose: LocalPose | null }) {
     scene.add(new THREE.AxesHelper(2)); // x red (forward), y green (left), z blue (up)
     const rover = makeRover();
     scene.add(rover);
+    const layers = new THREE.Group();
+    scene.add(layers);
 
-    three.current = { renderer, scene, camera, controls, rover, cloud: null };
+    three.current = { renderer, scene, camera, controls, rover, overlay: layers, cloud: null };
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
@@ -108,6 +136,7 @@ export default function CloudView({ pose }: { pose: LocalPose | null }) {
       observer.disconnect();
       controls.dispose();
       three.current?.cloud?.geometry.dispose();
+      clearGroup(layers);
       renderer.dispose();
       el.removeChild(renderer.domElement);
       three.current = null;
@@ -153,6 +182,24 @@ export default function CloudView({ pose }: { pose: LocalPose | null }) {
     }
   }, [pose]);
 
+  // 2D map layers -> 3D lines. Rebuilt on every change (a few hundred points at most).
+  useEffect(() => {
+    const group = three.current?.overlay;
+    if (!group) return;
+    clearGroup(group);
+    for (const l of overlayLines(overlay)) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(l.positions, 3));
+      const material = l.dashed
+        ? new THREE.LineDashedMaterial({ color: l.color, dashSize: 0.4, gapSize: 0.25 })
+        : new THREE.LineBasicMaterial({ color: l.color });
+      const line = new THREE.Line(geometry, material);
+      if (l.dashed) line.computeLineDistances(); // dashes need the length along the line
+      line.name = l.key;
+      group.add(line);
+    }
+  }, [overlay]);
+
   return (
     <section className="panel map-card">
       <div className="map-head">
@@ -167,14 +214,24 @@ export default function CloudView({ pose }: { pose: LocalPose | null }) {
             </button>
           ))}
           <button className="tab" onClick={() => three.current && frameCloud(three.current)}>Ortala</button>
+          <button className="tab" onClick={() => three.current && frameRover(three.current)} disabled={!pose}>Rover</button>
         </div>
+      </div>
+      <div className="legend legend-3d">
+        <span><i className="lg-rover" />rover</span>
+        <span><i className="lg-sent" />hedef</span>
+        <span><i className="lg-area" />tarama alanı</span>
+        <span><i className="lg-passed" />geçilen yol</span>
+        <span><i className="lg-route" />plan rota</span>
+        <span><i className="lg-hazard" />şüpheli</span>
+        <span><i className="lg-uncertain" />belirsiz</span>
       </div>
       <div className="cloud-wrap" ref={holder} />
       <small className="cloud-foot">
         {info && !info.available && "3B bulut dosyası yok (GS_CLOUD_DIR). "}
         {error && <span className="error-inline">{error} </span>}
         {points !== null && `${points.toLocaleString("tr-TR")} nokta · `}
-        örnek dosya {info?.package ?? ""}; canlı 3B aktarım henüz belirlenmedi
+        örnek dosya {info?.package ?? ""}; canlı 3B aktarım henüz belirlenmedi. Katmanlar 2B haritayla aynı veriden çizilir; örnek bulut başka bir simülasyon sahnesinden olabilir, yerleri örtüşmeyebilir.
         <span className="axes-key"><i className="ax-x" />x ileri <i className="ax-y" />y sol <i className="ax-z" />z yukarı</span>
       </small>
     </section>

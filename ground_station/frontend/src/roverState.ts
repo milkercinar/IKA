@@ -1,6 +1,7 @@
 // Pure function: (old state, one /ws event) -> new state. No network, easy to test.
 import { addFrame } from "./detections";
-import type { DetectionFrame, DetectionsData, LocalPose, Point, Snapshot, Stored, WgsPose, WsEvent } from "./types";
+import { addEvent, EVENT_LIMIT } from "./events";
+import type { DetectionFrame, DetectionsData, GsEvent, LocalPose, Point, Snapshot, Stored, WgsPose, WsEvent } from "./types";
 
 export const TRAIL_LENGTH = 300;
 export const TRAIL_MIN_STEP_M = 0.05; // closer points are skipped (rover standing still)
@@ -18,10 +19,11 @@ export interface RoverView {
   trail: Point[]; // last local_map positions, oldest first
   path: MissionPath;
   detections: DetectionFrame[]; // last few perception/detections messages, oldest first
+  events: GsEvent[]; // backend event log, oldest first
 }
 
 export const emptyView: RoverView = {
-  snapshot: null, trail: [], path: { missionId: null, points: [] }, detections: [],
+  snapshot: null, trail: [], path: { missionId: null, points: [] }, detections: [], events: [],
 };
 
 function addToTrail(trail: Point[], pose: LocalPose, max = TRAIL_LENGTH): Point[] {
@@ -48,7 +50,13 @@ export function applyEvent(view: RoverView, event: WsEvent, now: string): RoverV
     // After a (re)connect only the newest detections message is known; confirmation starts again.
     const det = event.snapshot.topics.perception_detections as unknown as Stored<DetectionsData> | undefined;
     const detections = det ? [{ receivedMs: Date.parse(det.received_at), data: det.message.data }] : [];
-    return { snapshot: event.snapshot, trail, path, detections };
+    // The backend sends its whole recent event list with every snapshot, so after a
+    // reconnect the list is complete again (events from the gap are in it too).
+    const events = (event.events ?? []).slice(-EVENT_LIMIT);
+    return { snapshot: event.snapshot, trail, path, detections, events };
+  }
+  if (event.type === "event") {
+    return { ...view, events: addEvent(view.events, event.event) };
   }
   if (!view.snapshot) return view; // nothing to update before the first snapshot
   const snap = view.snapshot;
@@ -67,6 +75,7 @@ export function applyEvent(view: RoverView, event: WsEvent, now: string): RoverV
           trail: addToTrail(view.trail, local.message.data),
           path: addToPath(view.path, local.message.data),
           detections: view.detections,
+          events: view.events,
         };
       }
       // WGS84 is stored separately and never mixed into the local map.

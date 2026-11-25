@@ -1,5 +1,16 @@
 # Worklog - Ground Station
 
+## 2026-11-25 - GS-EVENTS-RECONNECT-001 Olay kaydı, yeniden bağlanma ve 2B/3B senkron (W05)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler ve bu kaydın taslağı; önce bulutta mosquitto + Fake Rover + backend + ekran ile broker ve backend kesintisi denendi). Zeynep dosyaları Mac'ine kurulum sayfasındaki betiklerle ekledi, testleri ve canlı denemeyi kendisi çalıştırdı.
+- Görev: `GS-EVENTS-RECONNECT-001`, branch `feature/gs-events-reconnect` (PR #33 üzerine)
+- Yapılanlar: backend `events.py` (EventLog + RoverWatch), transport ve main bağlantısı, `/api/events`, JSONL dosyası; testler `test_events.py` (12) ve `test_reconnect.py` (gerçek mosquitto kapat/aç). Frontend `events.ts`, `EventPanel.tsx`, `scene3d.ts` + testleri, `useRover` bağlantı olayları, TopBar "Broker ?", MissionPanel Türkçe hata, CloudView 2B katmanları.
+- Contract etkisi: Yok.
+- Zeynep'in doğrulaması (2026-11-25, macOS, ROVER_ID ika-dev-zeynep): backend 44 passed, frontend [2m[22m [1m[32m44 passed[39m[22m[90m, build temiz.
+- Çalıştırılmayanlar: Gazebo Gateway ile kesinti denemesi; uzun süreli (saatlik) kesinti; 3B görünümde alan çizme.
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+
 ## 2026-11-25 - GS-PERCEPTION-VIEW-001 Tespit paneli ve renkli 3B bulut (W07)
 
 - İnsan sorumlu: Zeynep Çakır

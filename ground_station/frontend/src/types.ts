@@ -56,12 +56,27 @@ export interface Mission {
   error_code?: string | null;
 }
 
+// One line of the event log (backend events.py, or made by the screen itself).
+export type EventCategory = "link" | "command" | "mission" | "data" | "system";
+export type EventLevel = "info" | "warn" | "error";
+
+export interface GsEvent {
+  id: string; // backend: "1", "2", ...; screen: "ui-1", "ui-2", ...
+  time: string; // ISO 8601, UTC
+  kind: string; // broker_lost, command_sent, mission_state, ...
+  category: EventCategory;
+  level: EventLevel;
+  text: string; // Turkish, for the operator
+  mission_id?: string;
+}
+
 // Events on /ws
 export type WsEvent =
-  | { type: "snapshot"; snapshot: Snapshot }
+  | { type: "snapshot"; snapshot: Snapshot; events?: GsEvent[] }
   | { type: "rover_message"; topic: string; message: Envelope }
   | { type: "command_sent"; topic: string; message: Envelope }
-  | { type: "broker"; connected: boolean };
+  | { type: "broker"; connected: boolean }
+  | { type: "event"; event: GsEvent };
 
 export interface Point {
   x: number;
