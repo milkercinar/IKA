@@ -85,3 +85,54 @@ Denemeler hm1–hm3 (2026-11-25 15:22–15:50, sayılmadı):
   - dik yamaçta yerinde dönmek yerine yay çizerek dönmek (RPP `use_rotate_to_heading`; düz alanda şerit dönüşlerini etkiler, ayrı deneme ister);
   - dönüş kapısında yalnız eğimden geçilmez olan hücreleri ayırmak (gövde köşesi dik hücrenin üstünden geçerse çarpışma olmaz; sözleşmede tek 100 değeri var, ADR ister);
   - GLIM'in yamaçta kaymaya dayanıklılığı.
+
+Denemeler hm6–hm9 (2026-11-25 21:00–22:30, sayılmadı):
+
+- hm6 (grid + tarama dökümü, `R16_DUMP_DIR`): hedef sonunda yerel maliyet haritası temiz; 1.2 m içinde tarama noktası yok.
+  - Araç (map 11.6, −2.4) bir cepte: 0.2–0.6 m kuzeydoğusunda harita > 20° (geçilmez) bant.
+  - Gerçek eğimle karşılaştırma: bant gerçekten 19–21°. Birkaç hücre ~0.5–1° fazla okunuyor; dönüşü kesenler bunlar (0.7 m'de, gerçek 19.2–19.6°).
+  - Harita doğru; NavFn aracı nokta gibi planlayıp dönemeyeceği cebe sokuyor.
+- hm7: BT geri çekilmesi 0.3 → 1.0 m (0.1 m/s). Geri kapısı önce "mapped obstacle behind", sonra GLIM kayınca "unobserved ground behind" ile engelledi.
+  - Araç kaydıkça GLIM 0.6 → 11.8 m saptı; bu kez birbirini tutan adımlarla, tutarlılık kuralı kabul etti.
+- hm8: köprüye fiziksel olabilirlik kapısı eklendi (`plausible`): büyük süren düzeltme ≤ 0.5 m + 0.5 × kabulden beri EKF'nin gittiği yol. Birim testi; LiDAR kaybı yine geçti.
+  - **Araç ilk kez cepten geri çekildi ve güney rotayı keşfetti** (map 4.4, −7.9 → 14.7, −11.2).
+  - Ama GLIM ~100 s'de, yamaçta dönüp geri giderken bozuldu ve düzelmedi. EKF ile hata yavaş 3 m'ye çıktı. 8 m yol sonra yanlış bir 4.5 m düzeltme olabilirlik sınırını geçti (hata 8–20 m).
+- GLIM'in kırpma kutusu gövdeye bağlı: gövde düzleminin 0.225 m altını atıyor. Yamaçta geriye eğri yamaç ve az ağaç kalıyor; batı yamacında ve güney rotada özellik yok. Hata sıçramıyor, yavaş büyüyor (0.04 → 0.29 → 0.64 → 1.26 m): özellik azlığından kayma.
+- hm9: dağın düz eteğine 20 ağaç (yükseklik < 0.15 m, eğim < 8°, birbirinden 2.5 m, başlangıçtan ≥ 3 m; birim testi).
+- hm9 (etek ağaçlarıyla):
+  - GLIM kopmadı ama kritik anda ~1.4 m kaydı ve öyle kaldı.
+  - b (dönüş) ilk kez `SUCCEEDED`; gerçek konuma göre 1.71 m (eşik 0.6).
+  - a 1500 s sonra iptal: araç aynı dik bölgede (map ~10.8, −0.8) 20 dk denedi.
+- hm10 (deneme: Hybrid-A*, Dubins, ayak izi her yönde denetleniyor): araç daha geniş keşfetti (aşağı indi, kuzeyi denedi) ama zirveye ulaşmadı; manevralarda GLIM yine 0.8 → 5.6 m kaydı. Planlayıcı NavFn'e geri alındı (tek değişken).
+- Sonda `test_glim_turn.py` (kaydedilmedi): yamaçta (dünya −41.5, −44.0; 16°) dur 30 s, yerinde dön 40 s, dur 20 s.
+  - GLIM hatası 0.02–0.05 m, yön ≤ 0.9°.
+  - IMU ivme sıçramaları 16–18 m/s² (9.8'e karşı), dönüş denemesinden sonra durağanken de: palet teması titreşimi (simülasyon).
+  - Dönüş yine kapıyla kesildi (0.6 m'de geçilmez hücre). 1.5 m içindeki ızgara eğimi < 18.8°; harita ~1° fazla okuyor ya da üçgen yüzler ızgaradan dik.
+- Hipotez: GLIM yalnız hareket + titreşimli IMU + az özellik birleşince kayıyor; IMU ivme gürültüsü 0.05 m/s² çok güvenli. hm11: `imu_acc_noise` 0.5.
+- hm11 (NavFn + `imu_acc_noise` 0.5):
+  - **GLIM yamaçtaki 300 s'lik uğraşta ≤ 0.46 m** (önce 1.4–20 m).
+  - b `SUCCEEDED`, gerçek konuma göre 0.70 m (eşik 0.6, kıl payı).
+  - a 1500 s'de iptal: araç aynı cepte (map 10–11.3, −1.5…−3) denedi.
+  - EKF z sabit tutulduğu için `map → base_link` z ~1 m yüksek (palet kayması). Harita tutarlılığını zemin teması düzeltmesi sağlıyor.
+- hm12: aynı IMU ayarıyla Hybrid-A*.
+- hm12 (Hybrid-A* + IMU 0.5): yine aynı bölgede 20 dk; GLIM 0.4–0.8 m. NavFn'den iyi değil; NavFn'e dönüldü.
+- hm13 (NavFn + IMU 0.5 + eğim geçilmezliğinde histerezis 1.5°: hücre 20°'de geçilmez olur, 18.5°'nin altına inince temizlenir):
+  - Sonuç değişmedi: a 1500 s'de iptal, b `SUCCEEDED` 0.69 m.
+  - GLIM 0.2–0.4 m.
+  - **Takılma sırasında hiç uyarı yok** ("collision ahead" yok, kapı durdurması yok, plan hatası yok). Kontrolcü ileri sürüyor, araç ilerlemiyor: gerçek z 0.8–1.2 m arasında gidip geliyor, EKF z 2.0 m (gerçek 0.9).
+  - Yani **palet kayması**: araç bu yamaçta tutunamıyor, geri kayıyor. EXP_TERRAIN_001'de aynı palet kutu rampada 30°'ye çıkıyordu; fark ya mesh yüzeyi ya eğim + yan yatma birleşimi. Ölçülüyor (tırmanma sondası, 12° / 16° / 18.5°).
+- Tırmanma sondası `test_climb.py` (kaydedilmedi; doğrudan yukarı 0.3 m/s, 25 s; tekerlek odometrisi toplamı sondada çalışmadı):
+  - 12°: 4.04 m, +0.68 m;
+  - 16°: 4.17 m, +0.88 m (kayma farkı yok);
+  - 18.5°: ileri harita kapısı durdurdu.
+  Düz tırmanış 16°'de temiz. Takılma 18–19°'lik yamaçta eğri yolda dönerken (yanal kayma).
+- Karar: geçilmez eğim yer tutucusu **20° → 18°** (`max_slope_deg`; Oğuzhan "ileride farklılık olursa değiştiririz eğim ayarını"); sınıra yakın ek maliyet 0.5 → 0.3 (15° yine ~57/99).
+  - Test eşikleri değişmedi: dağ 22°, eğim c 25° şeridi.
+- hm14 (18°):
+  - **araç 2.40 m'ye çıktı** (en yüksek; zirve 3.25 m), gövde altı gerçek eğim ≤ 16.2°;
+  - eğim regresyonu geçti;
+  - a 331 s sonra `ABORTED`: (map 14.6, −3.0)'te 74 kez "collision ahead", dönüş ve geri çekilme başarısız. GLIM o arada 0.5 m kaydı; b 1.24 m'de bitti.
+- hm15 (A/B, yalnız konteyner kopyasında): iki maliyet haritasında 2B tarama engel katmanı kapalı.
+  - Sonuç: tarama katmanı kapalıyken de 201 kez "collision ahead" (en yüksek z 2.64 m). **2B dilim hipotezi çürütüldü.**
+  - Neden: RPP aracın 1.5 × 0.77 m ayak izini yol boyunca denetliyor. NavFn ise yalnız merkezi iç yarıçap (~0.4 m) kadar geçilmez hücreden uzak tutuyor. Eğri yolda ayak izinin önü geçilmez eğim hücrelerinin üstüne taşıyor. Planlayıcı ile kontrolcü farklı biçimleri denetliyor.
+- hm16: Hybrid-A* (ayak izi her yönde) + 18° + IMU 0.5.

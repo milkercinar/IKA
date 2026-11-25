@@ -59,6 +59,12 @@ courses:
       boulders: {count: 6, size_m: [0.5, 0.9]}
       trees: {count: 12, trunk_radius_m: [0.12, 0.25], height_m: [2.5, 5.0]}
       min_spacing_m: 1.0
+      apron_trees:               # trees on the flat apron around the mountain (height < max_height_m, slope
+        count: 20                # < max_slope_deg), visible from the flanks: GLIM still drifted on the west
+        max_height_m: 0.15       # flank and the south route, where the steep-cell features are few (hm8)
+        max_slope_deg: 8.0
+        spacing_m: 2.5
+        start_clearance_m: 3.0
   rocks:             # P8: seeded rock field on flat ground
     origin: [-30.0, 40.0]
     size_m: [12.0, 12.0]

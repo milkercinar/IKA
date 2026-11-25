@@ -111,6 +111,7 @@ class MapProjection(Node):
         self.slope_cost_scale = param("slope_cost_scale", 0.5)
         self.slope_comfort = math.radians(param("slope_comfort_deg", 12.0))
         self.slope_steep_cost = param("slope_steep_cost", 0.5)
+        self.slope_hysteresis = math.radians(param("slope_hysteresis_deg", 1.5))
         self.climb_plane_window = param("climb_plane_window", 5)
         self.climb_max_residual = param("climb_max_residual_m", 0.1)
         # R16 ground-contact height correction (simulation placeholders): each scan is shifted in z so
@@ -146,6 +147,7 @@ class MapProjection(Node):
         self.cell_scans = np.zeros((self.cells, self.cells), dtype=np.uint16)
         self.in_view = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with the cell in the near view
         self.driven = np.zeros((self.cells, self.cells), dtype=bool)       # under the body at some pose
+        self.too_steep = np.zeros((self.cells, self.cells), dtype=bool)    # slope-lethal, with hysteresis
         # Mean height of near ground returns per cell (unbiased, unlike the lowest: range noise put the
         # minimum ~4 cm under the surface, and a correction chained on it would drift down).
         self.ground_sum = np.zeros((self.cells, self.cells), dtype=np.float64)
@@ -347,7 +349,13 @@ class MapProjection(Node):
                           self.rough_cost * rough)
         traversability = np.full(self.lowest.shape, -1, dtype=np.int8)
         traversability[ground_seen] = np.clip(np.round(cost[ground_seen] * 99), 0, 99).astype(np.int8)
-        traversability[ground_seen & (slope >= self.max_slope)] = 100
+        # R16: a cell becomes too steep at max_slope and is cleared only below max_slope - hysteresis.
+        # Near the limit the estimate wobbles by ~1 deg; the lethal band of a 19-21 deg flank opened and
+        # closed, the planner kept aiming for the gap and the rover returned to the same pocket for
+        # 20 min (EXP_TERRAIN_004 hm11/hm12).
+        self.too_steep |= ground_seen & (slope >= self.max_slope)
+        self.too_steep &= ~(ground_seen & (slope < self.max_slope - self.slope_hysteresis))
+        traversability[self.too_steep & ground_seen] = 100
         # R16: never-seen ground under the past footprint is drivable (the body stood
         # there); sharp ground steps and near-view shadows are negative/edge hazards.
         traversability[self.driven & ~observed] = 0

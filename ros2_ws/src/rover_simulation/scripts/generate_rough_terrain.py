@@ -415,6 +415,40 @@ def plateau_boulders(w: World, cfg, plateau_cfg):
         w.box(f"plateau_boulder_{k}", (x, y, h + size * 0.35), (0, 0, 0.3 * k), (size, size * 0.8, size * 0.7), "rock")
 
 
+def mountain_apron_trees(w: World, cfg, starts):
+    """Seeded trees on the mountain's flat apron (inside its square, outside the hills)."""
+    f = (cfg.get("features") or {}).get("apron_trees")
+    if not f:
+        return
+    trees = cfg["features"]["trees"]
+    xs, ys, Z = mountain_heights(cfg)
+    step = xs[1] - xs[0]
+    gy, gx = np.gradient(Z, step)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    iy, ix = np.nonzero((Z < f["max_height_m"]) & (slope < f["max_slope_deg"]))
+    rng = np.random.default_rng(cfg["features"]["seed"] + 1)
+    placed = [tuple(p[:2]) for p in (s for s in starts.values())]
+    mount = next(s for s in w.structures if s["kind"] == "mountain")
+    taken = [(it["xy"][0], it["xy"][1]) for it in mount.get("features", [])]
+    k = 0
+    for idx in rng.permutation(len(iy)):
+        if k >= f["count"]:
+            break
+        x, y = float(xs[ix[idx]]), float(ys[iy[idx]])
+        if any(math.hypot(x - sx, y - sy) < f["start_clearance_m"] for sx, sy in placed):
+            continue
+        if any(math.hypot(x - px, y - py) < f["spacing_m"] for px, py in taken):
+            continue
+        r, h = rng.uniform(*trees["trunk_radius_m"]), rng.uniform(*trees["height_m"])
+        w.cylinder(f"mountain_apron_tree_{k}", (x, y, float(Z[iy[idx], ix[idx]]) + h / 2 - 0.05), r, h, "bark")
+        taken.append((x, y))
+        mount.setdefault("features", []).append({"kind": "apron_tree", "xy": [round(x, 2), round(y, 2)],
+                                                 "radius_m": round(r, 2)})
+        k += 1
+    if k < f["count"]:
+        raise RuntimeError("mountain_apron_trees: not enough free apron cells")
+
+
 def mountain_features(w: World, cfg):
     """Seeded boulders and trees on the mountain's steep flanks (localization features). Each sits on the
     lowest surface point under its footprint, so it is partly buried on the slope, never floating."""
@@ -472,6 +506,7 @@ def generate(config: dict):
     rocks(w, courses["rocks"])
     mountain(w, courses["mountain"])
     mountain_features(w, courses["mountain"])
+    mountain_apron_trees(w, courses["mountain"], config["starts"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,

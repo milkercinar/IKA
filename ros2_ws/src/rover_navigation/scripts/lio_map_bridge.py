@@ -101,6 +101,14 @@ def yaw_of(rotation):
     return math.atan2(rotation[1, 0], rotation[0, 0])
 
 
+def plausible(change_m: float, moved_m: float, base_m: float, per_m: float) -> bool:
+    """A held correction may move by base_m plus per_m per metre the EKF drove since it was accepted:
+    track slip and odometry drift grow with distance, a GLIM failure does not need any. On the
+    mountain GLIM drifted 0.6 -> 11.8 m in consistent steps while the rover only turned and slid
+    in place (EXP_TERRAIN_004 hm7), so consistency alone accepted it."""
+    return change_m <= base_m + per_m * moved_m
+
+
 def consistent(candidates, max_m: float, max_rad: float) -> bool:
     """True when every candidate map -> odom lies within (max_m, max_rad) of the newest one."""
     newest_inv = np.linalg.inv(candidates[-1])
@@ -119,6 +127,9 @@ class LioMapBridge(Node):
         self.max_jump_m = self.declare_parameter("max_correction_jump_m", 0.5).value
         self.max_jump_rad = self.declare_parameter("max_correction_jump_rad", 0.17).value
         self.accept_after = self.declare_parameter("accept_after_rejections", 20).value
+        self.plausible_base_m = float(self.declare_parameter("plausible_correction_base_m", 0.5).value)
+        self.plausible_per_m = float(self.declare_parameter("plausible_correction_per_m", 0.5).value)
+        self.accepted_odom_xy = None  # odom -> base_link xy when the held correction was accepted
         tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
         self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
         self.level = bool(self.declare_parameter("level_correction", True).value)
@@ -228,8 +239,11 @@ class LioMapBridge(Node):
             if jump_m > self.max_jump_m or jump_rad > self.max_jump_rad:
                 self.consecutive_rejections += 1
                 self.rejected_candidates = (self.rejected_candidates + [candidate])[-self.accept_after:]
+                moved = (float(np.linalg.norm(odom_to_base[:2, 3] - self.accepted_odom_xy))
+                         if self.accepted_odom_xy is not None else math.inf)
                 settled = (self.consecutive_rejections >= self.accept_after
-                           and consistent(self.rejected_candidates, self.max_jump_m, self.max_jump_rad))
+                           and consistent(self.rejected_candidates, self.max_jump_m, self.max_jump_rad)
+                           and plausible(jump_m, moved, self.plausible_base_m, self.plausible_per_m))
                 if not settled:
                     self.rejected += 1
                     self.get_logger().warn(
@@ -242,6 +256,7 @@ class LioMapBridge(Node):
         self.consecutive_rejections = 0
         self.rejected_candidates = []
         self.map_to_odom = candidate
+        self.accepted_odom_xy = odom_to_base[:2, 3].copy()
 
         pose = PoseWithCovarianceStamped()
         pose.header.stamp = msg.header.stamp

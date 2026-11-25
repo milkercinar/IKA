@@ -280,8 +280,11 @@ global_costmap:
           raytrace_max_range: 6.0
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
-        cost_scaling_factor: 3.0
-        inflation_radius: 1.0
+        # R16 (EXP_TERRAIN_004 hm14-hm16): wider and slower decay than the local costmap, so global
+        # plans keep turning room from lethal cells where they can; RPP's footprint-on-arc check
+        # stopped the rover 74-201 times on a flank with the plan ~0.5 m from lethal slope cells.
+        cost_scaling_factor: 1.5
+        inflation_radius: 1.5
       always_send_full_costmap: true
 
 planner_server:
