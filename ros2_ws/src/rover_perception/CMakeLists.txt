@@ -22,13 +22,15 @@ install(
   FILES_MATCHING PATTERN "*.yaml"
 )
 
-install(PROGRAMS scripts/detection_node.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/detection_node.py scripts/colorizer_node.py DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_rfdetr_onnx test/test_rfdetr_onnx.py TIMEOUT 60)
   ament_add_pytest_test(test_latest_frame test/test_latest_frame.py TIMEOUT 60)
   ament_add_pytest_test(test_model_card test/test_model_card.py TIMEOUT 60)
+  ament_add_pytest_test(test_colorize test/test_colorize.py TIMEOUT 60)
+  ament_add_pytest_test(test_colorizer_node test/test_colorizer_node.py TIMEOUT 120)
   ament_add_pytest_test(test_detection_node test/test_detection_node.py TIMEOUT 240)
 endif()
 

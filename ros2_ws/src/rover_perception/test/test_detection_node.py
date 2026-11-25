@@ -74,7 +74,7 @@ def test_detections_contract_and_version_parameters(card_name, model):
 
         message = CvBridge().cv2_to_imgmsg(pick_person_image(), encoding="bgr8")
         message.header.frame_id = contract["camera_front_image"]["frame"]
-        deadline = time.time() + 30.0
+        deadline = time.time() + 90.0  # generous for a cold first start (ONNX load, DDS discovery)
         while not received and time.time() < deadline:
             message.header.stamp = probe.get_clock().now().to_msg()
             publisher.publish(message)

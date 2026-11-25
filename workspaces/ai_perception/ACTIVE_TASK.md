@@ -9,17 +9,17 @@ Status: ACTIVE
 - Son güncelleme: 2026-11-07
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-DEPLOY-001 (MVP I9: fine-tune modelinin node'a dağıtımı, `EXP_AI_009`)
-- Branch: `feature/ai-i9-finetune-deploy` (PR #18 `feature/ai-i8-finetune-v0.2` üzerine kurulu)
-- Amaç: EXP_AI_008 adayını model kartı ile `/perception/detections` node'una almak; zero-shot geri dönüş olarak kalır.
-- Ortak bileşen: `ros2_ws/src/rover_perception` (Hat I), yeni `ai/models/`.
-- Planlanan dosyalar: `ai/models/*.yaml`, `ros2_ws/src/rover_perception/{CMakeLists.txt,README.md,config/detection_node.yaml,launch/detections.launch.py,rover_perception/model_card.py,scripts/detection_node.py,test/test_detection_node.py,test/test_model_card.py}`, `ai/eval/eval_rfdetr_onnx.py`, `ai/experiments/EXP_AI_009/`, AI workspace kayıtları (Hat I + HANDOFF notu), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
-- Mevcut kontrol noktası: I9 DONE; teslim `develop`a PR ile (#18'den sonra).
-- Son doğrulama: 2026-11-07 eşdeğerlik, val eşik taraması, `colcon test` 16/0/0, Gazebo canlı (fine-tune ve zero-shot).
-- Sonraki adım: PR merge; I6 RGB–LiDAR renklendirme.
-- Çakışma kontrolü: 2026-11-07; `rover_perception` başka aktif görevde yok; Baran PR #11 `develop`ta (yalnız `ground_anomaly_*`).
+- Görev kimliği: AI-COLORIZE-001 (MVP I6: ön kamera RGB–LiDAR renklendirme, `EXP_FUSION_001`)
+- Branch: `feature/ai-i6-colorized-points`
+- Amaç: `/perception/lidar/colorized_points` üretici node'u (yalnız renkli noktalar `x,y,z,rgb`), açık geçersiz-girdi politikası ve simülasyon ölçümleri.
+- Ortak bileşen: `ros2_ws/src/rover_perception` (Hat I). Simülasyon paketleri yalnız çalıştırıldı.
+- Planlanan dosyalar: `ros2_ws/src/rover_perception/{CMakeLists.txt,package.xml,README.md,config/colorizer_node.yaml,launch/colorized_points.launch.py,rover_perception/colorize.py,scripts/colorizer_node.py,test/test_colorize.py,test/test_colorizer_node.py,test/test_detection_node.py}`, `ai/eval/eval_colorization.py`, `ai/experiments/EXP_FUSION_001/`, AI workspace kayıtları (Hat I + HANDOFF), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Mevcut kontrol noktası: I6 DONE; teslim `develop`a PR ile.
+- Son doğrulama: 2026-11-07 `colcon test` 29 test (tekrarlı koşular 0 hata; taze konteynerde bir kez 2 hata, tekrarlanamadı), Gazebo canlı (~10 dk), EXP_FUSION_001.
+- Sonraki adım: PR merge; Zeynep/Oğuzhan alan düzeni yanıtı; sonraki plan İlker ile.
+- Çakışma kontrolü: 2026-11-07; `rover_perception` başka aktif görevde yok.
 
-Önceki görevler: `AI-FINETUNE-002` (I8) PR #18 (açık). `AI-DATASET-002` (I5) PR #17 `e37a442`. `AI-OPPOINT-001` PR #16 `b956634`. `AI-SIMLIVE-001` PR #15 `92dfec5`. `AI-DETNODE-001` (I4) PR #14 `329fd6a`. `AI-ONNX-001` (I3) PR #12 `3160473`. `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
+Önceki görevler: `AI-DEPLOY-001` (I9) PR #20 `930d6e1`. `AI-FINETUNE-002` (I8) PR #18 `320c102`. `AI-DATASET-002` (I5) PR #17 `e37a442`. `AI-OPPOINT-001` PR #16 `b956634`. `AI-SIMLIVE-001` PR #15 `92dfec5`. `AI-DETNODE-001` (I4) PR #14 `329fd6a`. `AI-ONNX-001` (I3) PR #12 `3160473`. `AI-BASELINE-001` (I2) PR #5/#6/#7. `AI-DATASET-001` (I1) PR #4 `3357ad8`. `AI-ENV-001` PR #1 `7a9beeb`. Ayrıntı `WORKLOG.md`.
 
 ## Hat B — Baran Azabağaoğlu (zemin anomalisi)
 

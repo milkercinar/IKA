@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I6
+Current MVP: C2
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -48,10 +48,10 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I5 | Gazebo kamera canlı testi + `dataset_v0.2` | DONE | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
 | I8 | `dataset_v0.2` ile fine-tune (backpack, SUV/truck) | DONE | I5 | `EXP_AI_008`: önceden sabitlenmiş kriterler (v0.2 test AP +0.03, backpack AP +0.10, v0.1 test AP en çok −0.02) |
 | I9 | Fine-tune modelinin `/perception/detections` node'una dağıtımı | DONE | I8 | `EXP_AI_009`: ONNX eşdeğerlik, model kartı, val'de eşik, node testleri ve Gazebo canlı |
-| I6 | Minimum ön kamera RGB–LiDAR renklendirme | NEXT | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
+| I6 | Minimum ön kamera RGB–LiDAR renklendirme | DONE | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
-| C2 | Zeynep'e görsel sınıf listesi handoff | TODO | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
+| C2 | Zeynep'e görsel sınıf listesi handoff | NEXT | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
 
 ## AI/Perception Görsel MVP'leri
 
@@ -150,15 +150,15 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I6 — Minimum ön kamera RGB–LiDAR renklendirme
 
-- Durum: NEXT
+- Durum: DONE
 - Karar (İlker, 2026-11-07): çıktıda yalnız renklendirilebilen noktalar, alanlar `x,y,z,rgb` (PCL paketli float rgb); geçerli kare/TF/kalibrasyon yoksa o tarama yayınlanmaz ve sayılır. Zeynep/Oğuzhan'a HANDOFF I6 başında.
 - Bağımlılık: I4, I5; Oğuzhan'ın sim LiDAR'ı (R3) ve harita/TF ürünleri (R6). Oğuzhan ile birlikte yürür (`AI_ARCHITECTURE.md` teslim sırası 3, [RGB_LIDAR_FUSION_ADVANCED.md](../../docs/15_research/RGB_LIDAR_FUSION_ADVANCED.md)).
 - Kapsam: `/sensors/camera/front/image_raw` + `camera_info` + `/sensors/lidar/points` + TF -> `/perception/lidar/colorized_points` (`sensor_msgs/msg/PointCloud2`, frame `map`, `sensor_stream`). Görüş alanı dışındaki/örtülen noktalar renksiz kalabilir. Simülasyon TF'i fiziksel kalibrasyon sayılmaz; gerçek intrinsics/extrinsics TBD.
 - Kabul kriterleri:
-  - [ ] Topic ad/tip/frame/QoS registry ile aynı; Gazebo'da yayın yapıyor.
-  - [ ] Zaman senkronu ve TF/kalibrasyon geçersizken nokta renklendirilmiyor (açık politika).
-  - [ ] `EXP_FUSION_001`: simülasyonda bilinen TF ile reprojection hatası, görünür-nokta kapsaması ve zamanlama farkı raporlandı.
-- Son oturum: —
+  - [x] Topic ad/tip/frame/QoS registry ile aynı; Gazebo'da yayın yapıyor. (2026-11-07: `perception_colorizer`, `PointCloud2`, `map`, `sensor_stream`; ~32 bin renkli nokta/tarama.)
+  - [x] Zaman senkronu ve TF/kalibrasyon geçersizken nokta renklendirilmiyor (açık politika). (`camera_info` yok/geçersiz, 50 ms içinde kare yok, TF yok -> tarama yayınlanmaz ve sayılır; ROS testi 500 ms farkta yayın olmadığını doğruluyor; canlıda taramaların %26'sı bu politikayla atlandı.)
+  - [x] `EXP_FUSION_001`: simülasyonda bilinen TF ile reprojection hatası, görünür-nokta kapsaması ve zamanlama farkı raporlandı. (Kutu recall 0.993, ortalama 0.009 px; 1° ya da 5 cm hatada recall 0.97, en çok 14 px; kapsama taramanın %59.8'i; zaman farkı ort. 15.5 ms.)
+- Son oturum: 2026-11-07 `AI-COLORIZE-001` (AI_WORKLOG).
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 
@@ -178,7 +178,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### C2 — Zeynep'e görsel sınıf listesi handoff
 
-- Durum: TODO
+- Durum: NEXT
 - Yapılacaklar:
   - [ ] `dataset_v0.1` sınıf listesi Ground Station etiket/legend için `workspaces/ai_perception/HANDOFF.md` üzerinden Zeynep'e iletildi.
 - Son oturum: 2026-10-21 — HANDOFF kaydı `feature/ai-dataset-v0.1` içinde yazıldı; `develop`a ulaşınca işaretlenecek.

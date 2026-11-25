@@ -2,6 +2,18 @@
 
 ## Açık Teslimler
 
+### 2026-11-07 - `/perception/lidar/colorized_points` nokta alanları ve yayın politikası (I6)
+
+- Status: OPEN (bilgi + itiraz penceresi; uygulama I6'da sürüyor)
+- Gönderen: Mustafa İlker Çınar (AI-COLORIZE-001 / MVP I6; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Zeynep Çakır (3B görüntüleyici / TURAN Ground), Oğuzhan Elmas (haritalama, TF, 3B taşıma)
+- Görev sahibi: Mustafa İlker Çınar (üretici node)
+- İstenen eylem veya karar: Contract 1.4.0 bu topic için ad/tip/frame/QoS'u sabitliyor (`sensor_msgs/msg/PointCloud2`, `map`, `sensor_stream`) ama nokta alanlarını tanımlamıyor. İlker'in kararı (2026-11-07): her LiDAR taraması için **yalnız ön kamerada görünen ve renklendirilebilen noktalar** yayınlanır; alanlar `x,y,z` (float32, `map` çerçevesinde) ve `rgb` (float32 içine paketlenmiş `0x00RRGGBB`, PCL `PointXYZRGB` düzeni). Görüş alanı dışındaki, örtülen veya renklendirilemeyen noktalar mesajda **yer almaz**; tam geometri `/mapping/points`'tedir, bu topic onun üstüne renk katmanıdır. Geçerli kamera karesi (zaman farkı sınırı), `camera_info` veya TF yoksa o tarama **yayınlanmaz** ve node sayacında görünür. Contract'taki "out-of-FOV points may remain uncolored" ifadesi "renksiz noktalar dahil" diye okunduysa lütfen I6 bitmeden itiraz edin; değişiklik o aşamada ucuzdur. Contract dosyası değiştirilmedi.
+- İlgili model/dataset/config/interface: `compatibility/topic_contract.yaml` `colorized_points`; `ros2_ws/src/rover_perception` (yeni renklendirme node'u, I6).
+- Mevcut doğrulama: Uygulandı (I6, 2026-11-07): `perception_colorizer` Gazebo'da `map` çerçevesinde ~32 bin renkli nokta/tarama yayınlıyor; düzen node README'sinde; örnek görünüm `ai/experiments/EXP_FUSION_001/colorized_scan_view.jpg`; ölçümler `EXP_FUSION_001`.
+- Kabul ölçütü: Zeynep ve Oğuzhan alan düzenini kabul eder ya da alternatif önerir; kabul edilen düzen node README'sinde belgelenir.
+- Sonraki adım: I6 PR'ında örnek mesaj ve RViz görüntüsü paylaşılır.
+
 ### 2026-11-04 - Gateway için tespit sürüm meta verisi (`model_version`, `dataset_version`)
 
 - Status: OPEN (karar ve Gateway uygulaması Rover Core'da)
