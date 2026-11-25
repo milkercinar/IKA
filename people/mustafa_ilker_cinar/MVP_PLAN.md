@@ -188,6 +188,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I12 — Hayvan sınıfları (İlker'in ileride kararıyla)
 
+- 2026-11-25 keşif gözlemi (AI-PROBE-001, ön kayıtlı değil): Gazebo'da peluş oyuncak köpek modeli (Fuel `GoogleResearch/Dog`, ×3) fine-tune modelde 228/228 karede `person` (maks 0.60) olarak tespit edildi. Yani hayvan sınıfı yokken sorun "görmemek" değil, insan sanmak olabilir; I12 ya da negatif örneklerle yeniden eğitim bunu ölçmeli.
+
 - Durum: TODO
 - Not: 2026-11-25'te İlker "ilerleyen süreçte eklemeyi düşünüyorum, bana hatırlat" dedi. Model şu an COCO'daki `dog` vb. tespitleri atıyor (yalnız 4 sınıf). Eklemek: ekip kararı, Zeynep'in sınıf listesi, `dataset_v0.3` (Gazebo hayvan modelleri), yeniden fine-tune ve ölçüm (~1 hafta). Başlamadan İlker onayı gerekir.
 - Son oturum: —

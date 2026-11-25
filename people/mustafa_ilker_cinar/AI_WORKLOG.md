@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 15:30 +03 — AI-PROBE-001 — "Köpeği insan sanıyor mu?" canlı keşif koşusu ve Oğuzhan entegrasyon açığı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker sordu: "köpek ağaç kaya gibi şeyleri modelimiz insan olarak mı tanıyor ... oğuzhan kendi bilgisayarında çalıştırdığında bizim modelimiz çalışıyor mu ... oğuzhanın neyini beklememiz gerekiyor". Ölçüm, kayıtlar ve HANDOFF'lar Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Soruyu ölçümle cevaplamak; entegrasyon açığını Oğuzhan'a yazmak. Kod/contract değişikliği yok.
+- Başlangıç durumu: `origin/develop` `ea1ff68` (PR #28 merge edilmiş).
+- Ayrıntılı yapılanlar: (1) Fuel'de hayvan modeli arandı; `GoogleResearch/Dog` (CC-BY 4.0) 23 cm'lik taranmış peluş oyuncak, ×3 ölçekle (~0.7 m) mesh SDF'i olarak 3.5 m öne spawn edildi. (2) Headless sim + `model:=finetuned`; 30 s yalnız köpek: 228 mesaj, 228 `person`, maks skor 0.60. (3) Kontrol: kişi+çanta eklenince 20 s: 148 mesaj, `person` 148 (0.94), `backpack` 148 (0.90). Ağaç/kaya/kutu/duvar hiç tespit üretmedi. (4) `origin/develop` kontrolü: bringup algılamayı başlatmıyor, `onnxruntime` yalnız AI imajında, ONNX Git'te değil. (5) HANDOFF: Oğuzhan (entegrasyon kararı), Zeynep (`person` güvenilirliği bilgisi). (6) MVP_PLAN I12'ye gözlem notu.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/ai_perception/{ACTIVE_TASK (Hat I),WORKLOG,HANDOFF}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`, `people/mustafa_ilker_cinar/sunum_gorselleri/5_oyuncak_kopek_person_yanilgisi.jpg`. Repo dışı: `~/ika_data/tmp_dogtest/{run.sh,count.py,*.jpg}`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki canlı koşu (tek koşu, ön kayıtlı deney değil).
+- Çalıştırılmayanlar: gerçekçi köpek/hayvan modeli, farklı mesafe/açı, zero-shot model ile karşılaştırma.
+- Git teslimi: Branch `feature/ai-dog-probe-integration-handoff`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — bringup/imaj/model dağıtımı kararı (R11/R15 öncesi); Zeynep — bilgi.
+- Açık riskler ve TBD: Bilinmeyen dik nesneler `person` olarak raporlanabilir; operatör ekranında yanlış alarm.
+- Sonraki adım: I12 kararı (İlker); Oğuzhan'ın entegrasyon seçimi; sürüş sırasında tespit testi.
+
 ## 2026-11-25 14:30 +03 — AI-GSSAMPLE-001 — Ground Station ortak örnek paketi (MVP I11, deadline W07 hazırlığı)
 
 - Kayıt durumu: COMPLETED (I11 DONE; `develop` teslimi PR ile)
