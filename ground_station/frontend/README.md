@@ -1,4 +1,4 @@
-# Ground Station frontend (GS-FRONTEND-001, v0.3 survey UI: GS-SURVEY-UI-001)
+# Ground Station frontend (GS-FRONTEND-001, v0.5 event log + reconnect + 2D/3D sync: GS-EVENTS-RECONNECT-001)
 
 Zeynep's operator UI. It talks to the FastAPI backend (`ground_station/backend/`) through its agreed HTTP/WebSocket interface, never directly to ROS/DDS, MQTT or the Fake Rover process. Provider mode (`runtime_mode`) is displayed but does not select separate schemas or UI business paths.
 
@@ -37,6 +37,13 @@ Behaviour rules:
 - Live 3D transport is TBD; the view shows the AI sample files and says so.
 - Replay without Gazebo: `rover-mock-detections --loop` in `ros2_ws/src/rover_mock/standalone` publishes `ai/samples/ground_station_v0.1/detections.jsonl` with this rover's id.
 
+## v0.5 scope: event log, reconnect, 2D/3D sync (GS-EVENTS-RECONNECT-001, W05)
+
+- Event log panel under the map (`src/events.ts`, `src/EventPanel.tsx`): timed list, newest on top, coloured dot per level (info / warn / error), filters Tümü / Bağlantı / Komut / Görev / Veri, "İndir" saves the list as CSV. Backend events come with every `/ws` snapshot and live as `{"type": "event"}`; the screen adds its own link lines ("Ekran ile backend arasındaki bağlantı koptu", "yeniden bağlandı (N sn kesinti)") because the backend cannot report its own absence. Both are merged by time.
+- Reconnect: the WebSocket still retries every 2 s; after it is back, the new snapshot brings the backend's whole recent event list. While the backend is unreachable the top bar shows the broker as grey "Broker ?" (unknown), not the last green value.
+- Command errors are shown in operator words, e.g. `BROKER_DISCONNECTED` -> "broker bağlı değil. Komut bekletilmez; bağlantı gelince yeniden basın."
+- 2D/3D sync (`src/scene3d.ts`): the 3D view draws the same layers as the 2D map from the same data: survey area, polygon being drawn, passed path, planned route (dashed), trail, suspicious points (uncertainty circle; sure = red, uncertain = dashed amber), sent target (ring + 1.5 m pole) and picked target (dashed). Same colours as the 2D legend; layers float a few cm above z = 0. "Rover" button looks at the rover. Areas are still drawn on the 2D map. The AI sample cloud is from another sim scene, so it may not line up with Fake Rover layers.
+
 ## Run (macOS, from this folder)
 
 Start mosquitto, the Fake Rover and the backend first (see the backend README), then:
@@ -53,7 +60,7 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/types.ts` | Shapes of backend snapshot, /ws events, missions |
 | `src/api.ts` | The only HTTP caller (`/api/...`) |
 | `src/roverState.ts` | Pure function: old state + one /ws event -> new state, trail |
-| `src/useRover.ts` | One WebSocket, reconnects every 2 s when it drops |
+| `src/useRover.ts` | One WebSocket, reconnects every 2 s when it drops; writes the screen's own link events |
 | `src/geometry.ts` | local_map metres <-> SVG pixels (y axis flipped) |
 | `src/MapView.tsx` | SVG grid, rover, trail, targets, survey layers, polygon being drawn, scale; click picks a target or adds a corner |
 | `src/MissionPanel.tsx` | Mode tabs, picked target or drawn area, buttons, active mission, history |
@@ -65,8 +72,11 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/styles.css` | Dark theme; all colours in `:root` |
 | `src/detections.ts` | Pure: class labels (backpack = İşaret nesnesi), 2-of-3 confirmation, empty / stale states |
 | `src/DetectionPanel.tsx` | Camera frame with boxes, object list, simulated badge, model version |
-| `src/CloudView.tsx` | Three.js 3D view of the colored .ply cloud, z up, rover marker |
-| `src/App.tsx` | Joins the pieces; 2B harita / 3B bulut tabs |
+| `src/CloudView.tsx` | Three.js 3D view of the colored .ply cloud, z up, rover marker, 2D layers |
+| `src/events.ts` | Pure: add / merge / filter event log lines, screen-side link events, CSV |
+| `src/EventPanel.tsx` | Event log panel with filters and CSV download |
+| `src/scene3d.ts` | Pure: 2D map layers -> 3D line lists (same colours, small z lift) |
+| `src/App.tsx` | Joins the pieces; 2B harita / 3B bulut tabs; event log under the map |
 
 ## Tested browser behaviour (2026-10-29, macOS Safari, Fake Rover, ROVER_ID ika-dev-zeynep)
 
@@ -86,10 +96,16 @@ v0.3 survey UI (2026-11-01, cloud Linux Chromium, mosquitto + Fake Rover `--scen
 - Drew a 4-corner 12 x 10 m area, "Taramayı başlat" -> `survey_area` running; route, passed-over strip and one suspected point appeared; route revision 2 after the detour.
 - Finished `completed` with `ALL_REACHABLE_CELLS_VISITED`: 112 m² scanned with no indication, 8 m² unreachable, 1 suspected point.
 
+v0.5 event log and reconnect (2026-11-25, cloud Linux Chromium, mosquitto + Fake Rover + backend):
+
+- Survey sent -> log shows command, mission accepted -> running, survey phases; 3D view shows the same area, route and trail.
+- mosquitto stopped -> "Broker bağlantısı koptu", "Broker'a ulaşılamıyor", after 10 s "Rover'dan 10 sn'dir veri gelmiyor"; "Hedefe git" -> refused, logged as error, not queued. mosquitto started -> "geri geldi (15 sn kesinti), 8 konuya yeniden abone olundu", rover data back.
+- Backend stopped -> red Backend, grey "Broker ?", "Ekran ile backend arasındaki bağlantı koptu"; backend started -> "yeniden bağlandı (6 sn kesinti)", earlier events read back from `logs/events.jsonl`.
+
 ## Planned views (later tasks)
 
 Explicitly separate GNSS/WGS84 position and RTK quality (W02); target and local-map survey polygon selection; traversability, survey evidence, suspected-hazard and candidate-route layers (W03); 3D/colourized map (Three.js proposal, W04); detection, video and log views. `scanned_no_indication` must not be shown as safe/cleared. Video and full point clouds do not use MQTT payloads.
 
 ## Not done yet
 
-Real RTK fix quality (needs a contract field), WGS84 map, scanned-area geometry from the rover, 3D viewer, authentication, persistent mission log.
+Real RTK fix quality (needs a contract field), WGS84 map, scanned-area geometry from the rover, live 3D cloud transport, drawing areas in the 3D view, authentication.

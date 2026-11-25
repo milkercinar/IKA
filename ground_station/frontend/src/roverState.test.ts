@@ -105,3 +105,26 @@ describe("mission path", () => {
     expect(v.snapshot?.topics.perception_detections).toBeDefined();
   });
 });
+
+describe("event log in the rover view", () => {
+  const e1 = { id: "1", time: NOW, kind: "broker_lost", category: "link" as const, level: "error" as const, text: "koptu" };
+  const e2 = { ...e1, id: "2", kind: "broker_back", level: "info" as const, text: "geri geldi" };
+
+  it("takes the event list from the snapshot and adds live events", () => {
+    const view = applyEvent(emptyView, { type: "snapshot", snapshot: snapshot(), events: [e1] }, NOW);
+    const next = applyEvent(view, { type: "event", event: e2 }, NOW);
+    expect(next.events.map((e) => e.id)).toEqual(["1", "2"]);
+    expect(applyEvent(next, { type: "event", event: e2 }, NOW).events).toHaveLength(2);
+  });
+
+  it("after a reconnect the new snapshot's list replaces the old one", () => {
+    const before = applyEvent(start, { type: "event", event: e1 }, NOW);
+    const after = applyEvent(before, { type: "snapshot", snapshot: snapshot(), events: [e1, e2] }, NOW);
+    expect(after.events.map((e) => e.id)).toEqual(["1", "2"]);
+  });
+
+  it("keeps the event list when a pose arrives", () => {
+    const view = applyEvent(emptyView, { type: "snapshot", snapshot: snapshot(), events: [e1] }, NOW);
+    expect(applyEvent(view, localPose(1, 1), NOW).events).toHaveLength(1);
+  });
+});

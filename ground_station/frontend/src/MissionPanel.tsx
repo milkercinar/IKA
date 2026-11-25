@@ -10,6 +10,15 @@ function commandLabel(m: Mission): string {
   return m.command ? m.command.replace("command_", "") : "dışarıdan";
 }
 
+// Backend error codes in operator words; unknown codes are shown as they are.
+const ERROR_TEXT: Record<string, string> = {
+  BROKER_DISCONNECTED: "broker bağlı değil. Komut bekletilmez; bağlantı gelince yeniden basın.",
+  SCHEMA_INVALID: "komut sözleşmeye uymadı.",
+  WGS84_DISABLED: "WGS84 hedefi henüz kapalı.",
+  "Failed to fetch": "backend'e ulaşılamıyor.", // Chrome
+  "Load failed": "backend'e ulaşılamıyor.", // Safari
+};
+
 function Badge({ m }: { m: Mission }) {
   return <span className={`badge ${m.state ?? "sent"}`}>{m.state ?? "gönderildi"}</span>;
 }
@@ -74,7 +83,7 @@ export default function MissionPanel(props: Props) {
           <button className="link-btn" onClick={props.onClear} disabled={draft.length === 0}>Çizimi temizle</button>
         </>
       )}
-      {error && <p className="error">Komut gönderilemedi: {error}</p>}
+      {error && <p className="error">Komut gönderilemedi: {ERROR_TEXT[error] ?? error}</p>}
 
       {active && (
         <div className="active">

@@ -1,5 +1,12 @@
 # Status - Ground Station
 
+## 2026-11-25 - GS-EVENTS-RECONNECT-001 (W05) olay kaydı, yeniden bağlanma, 2B/3B senkron
+
+- Backend: `events.py` (yalnız değişiklikler olay olur: broker bağlandı/koptu/ulaşılamıyor/geri geldi + kesinti süresi; rover ilk veri/10 sn sessiz/geri; komut gönderildi/broker yokken engellendi/şema hatası; görev durumu, tarama fazı, yeni şüpheli nokta; telemetri durum/sağlık değişimi; reddedilen mesaj 30 sn'de bir). `GET /api/events`, /ws snapshot'ında olay listesi + canlı `event` mesajı. Olaylar `ground_station/backend/logs/events.jsonl` dosyasına da yazılır (git dışı), yeniden açılışta geri okunur. Komutlar broker yokken bekletilmez (503).
+- Frontend v0.5: haritanın altında "Olay kaydı" paneli (filtre, CSV indir); ekran kendi backend bağlantı olaylarını ekler; backend yokken broker "?" gri; Türkçe komut hata metni; 3B görünüm 2B katmanlarını aynı veriden çizer (alan, çizilen poligon, geçilen yol, plan rota, iz, şüpheli/belirsiz noktalar, hedef), "Rover" düğmesi.
+- Yeniden bağlanma testi `tests/test_reconnect.py`: kendi mosquitto'sunu boş bir portta açar, kapatır, aynı portta tekrar açar; backend kendiliğinden bağlanır, abonelikleri yeniler, yeni komut rover'a ulaşır, kesintide reddedilen komut hiç ulaşmaz.
+- Doğrulama 2026-11-25 macOS: backend 44 passed, frontend [2m[22m [1m[32m44 passed[39m[22m[90m, build temiz; canlı: mosquitto ve backend kapatılıp açıldı, olay paneli kesinti sürelerini gösterdi.
+
 ## 2026-11-25 - GS-PERCEPTION-VIEW-001 (W07) AI tespitleri ve renkli 3B bulut
 
 - Fake Rover tarafı: `rover-mock-detections` AI örneğindeki `detections.jsonl` mesajlarını `rover/{ROVER_ID}/perception/detections` üzerine kayıttaki hızda yeniden yayınlar (rover_id, message_id, timestamp yenilenir; tespitlere dokunulmaz; her mesaj gönderilmeden şemayla doğrulanır).

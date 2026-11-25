@@ -9,19 +9,25 @@ the same topics, QoS and schemas are used for all of them.
 - Commands are built from the canonical envelope, validated, then published
   with the registry's QoS and retain=False (commands are never retained).
 - paho-mqtt runs its network loop in a background thread and reconnects by
-  itself; subscriptions are renewed in on_connect after every reconnect.
+  itself (1 s, 2 s, 4 s ... at most 10 s apart); subscriptions are renewed in
+  on_connect after every reconnect. Commands are never queued while the broker
+  is down (see send_command).
+- Connection changes, commands and rover state changes go to the event log
+  (events.py); the log notes how long an outage lasted.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import time
 from typing import Callable
 
 import paho.mqtt.client as mqtt
 
 from .config import Settings
-from .contract import Contract
+from .contract import Contract, ContractError
+from .events import EventLog, RoverWatch, command_text, duration_text
 from .state import RoverState, Verdict
 
 log = logging.getLogger("gs_backend.transport")
@@ -34,11 +40,28 @@ class BrokerUnavailable(RuntimeError):
 
 
 class RoverTransport:
-    def __init__(self, settings: Settings, contract: Contract, state: RoverState):
+    def __init__(
+        self,
+        settings: Settings,
+        contract: Contract,
+        state: RoverState,
+        events: EventLog | None = None,
+        clock=time.time,
+    ):
         self.settings = settings
         self.contract = contract
         self.state = state
+        self.clock = clock
         self.listeners: list[EventListener] = []
+        self.events = events or EventLog(clock=clock)
+        self.events.listeners.append(lambda e: self._emit({"type": "event", "event": e}))
+        # "Rover silent" uses the heartbeat topic's own stale limit from the contract.
+        silent = contract["telemetry_status"].stale_after_seconds or 10
+        self.watch = RoverWatch(self.events, silent_after_seconds=silent, clock=clock)
+        self._down_since: float | None = None  # when the broker link dropped
+        self._unreachable_logged = False  # one "cannot reach" event per outage
+        self._ever_connected = False
+        self._stopping = False
         self.client = mqtt.Client(
             mqtt.CallbackAPIVersion.VERSION2,
             client_id=f"ground-station-{settings.rover_id}",
@@ -48,16 +71,25 @@ class RoverTransport:
         self.client.reconnect_delay_set(min_delay=1, max_delay=10)
         self.client.on_connect = self._on_connect
         self.client.on_disconnect = self._on_disconnect
+        self.client.on_connect_fail = self._on_connect_fail
         self.client.on_message = self._on_message
 
     # ---- lifecycle ---------------------------------------------------------
 
     def start(self) -> None:
         log.info("Connecting to MQTT %s:%s", self.settings.mqtt_host, self.settings.mqtt_port)
+        self.events.add(
+            "backend_started",
+            f"Backend açıldı, broker'a bağlanıyor ({self.settings.mqtt_host}:{self.settings.mqtt_port})",
+            category="system",
+        )
+        self._down_since = self.clock()
         self.client.connect_async(self.settings.mqtt_host, self.settings.mqtt_port)
         self.client.loop_start()
 
     def stop(self) -> None:
+        self._stopping = True
+        self.events.add("backend_stopped", "Backend kapatılıyor", category="system")
         self.client.disconnect()
         self.client.loop_stop()
 
@@ -65,14 +97,24 @@ class RoverTransport:
 
     def send_command(self, key: str, data: dict) -> dict:
         """Validate and publish one command. Raises ContractError or BrokerUnavailable."""
-        message = self.contract.build_command(key, data)
+        label = command_text(key, data).replace("Komut gönderildi: ", "")
+        try:
+            message = self.contract.build_command(key, data)
+        except ContractError:
+            self.events.add("command_rejected", f"Komut şemaya uymadı, gönderilmedi: {label}",
+                            category="command", level="error", mission_id=data.get("mission_id"))
+            raise
         if not self.state.broker_connected:
             # Never queue motion commands for later: a late "navigate" is dangerous.
+            self.events.add("command_blocked", f"Broker bağlı değil, komut gönderilmedi: {label}",
+                            category="command", level="error", mission_id=data.get("mission_id"))
             raise BrokerUnavailable("MQTT broker is not connected")
         topic = self.contract[key]
         self.publish(topic.path, message, topic.qos)
         self.state.record_command(key, message)
         self._emit({"type": "command_sent", "topic": key, "message": message})
+        self.events.add("command_sent", command_text(key, data), category="command",
+                        mission_id=data.get("mission_id"))
         return message
 
     def publish(self, path: str, message: dict, qos: int) -> None:
@@ -89,11 +131,36 @@ class RoverTransport:
         self.state.broker_connected = True
         log.info("MQTT connected, subscribed to %d topics", len(self.contract.inbound_topics()))
         self._emit({"type": "broker", "connected": True})
+        n = len(self.contract.inbound_topics())
+        if self._ever_connected and self._down_since is not None:
+            outage = duration_text(self.clock() - self._down_since)
+            self.events.add("broker_back", f"Broker bağlantısı geri geldi ({outage} kesinti), {n} konuya yeniden abone olundu",
+                            category="link")
+        else:
+            self.events.add("broker_connected", f"Broker'a bağlandı, {n} konuya abone olundu", category="link")
+        self._ever_connected = True
+        self._down_since = None
+        self._unreachable_logged = False
 
     def _on_disconnect(self, client, userdata, flags, reason_code, properties) -> None:
+        was_connected = self.state.broker_connected
         self.state.broker_connected = False
         log.warning("MQTT disconnected: %s", reason_code)
         self._emit({"type": "broker", "connected": False})
+        if was_connected and not self._stopping:
+            self._down_since = self.clock()
+            self.events.add("broker_lost", "Broker bağlantısı koptu, kendiliğinden yeniden denenecek",
+                            category="link", level="error")
+
+    def _on_connect_fail(self, client, userdata) -> None:
+        # paho keeps retrying by itself; tell the operator once per outage, not every try.
+        if not self._unreachable_logged:
+            self._unreachable_logged = True
+            self.events.add(
+                "broker_unreachable",
+                f"Broker'a ulaşılamıyor ({self.settings.mqtt_host}:{self.settings.mqtt_port}), en çok 10 sn arayla deneniyor",
+                category="link", level="warn",
+            )
 
     def _on_message(self, client, userdata, msg: mqtt.MQTTMessage) -> None:
         self.handle_incoming(msg.topic, msg.payload, bool(msg.retain))
@@ -106,8 +173,10 @@ class RoverTransport:
         verdict, message = self.state.ingest(topic, payload, retained)
         if verdict == Verdict.ACCEPTED:
             self._emit({"type": "rover_message", "topic": topic.key, "message": message})
+            self.watch.on_accepted(topic.key, message)
         else:
             log.warning("Rejected %s message: %s", topic.key, verdict.value)
+            self.watch.on_rejected(topic.key, verdict.value)
         return verdict
 
     def _emit(self, event: dict) -> None:
