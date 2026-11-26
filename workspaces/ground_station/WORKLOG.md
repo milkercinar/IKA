@@ -1,5 +1,15 @@
 # Worklog - Ground Station
 
+## 2026-11-26 - GS-HARDWARE-GNSS-001 W06 donanım teslim durumu + düşük GNSS fix koruması
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test ve bu kaydın taslağı; önce bulutta çalıştırıldı). Zeynep değişikliği betikle ekledi, testleri ve canlı denemeyi Mac'inde yaptı.
+- Görev: `GS-HARDWARE-GNSS-001`, branch `feature/ground-station-hardware-gnss`
+- Yapılanlar: `GET /api/hardware` + "Donanım teslim durumu" paneli (Ölçüldü / Geldi, ölçülmedi / Gelecek / Gelmedi, bom.yaml salt okunur). `GET /api/gnss` + düşük fix koruması: RTK fixed yoksa WGS84 sayıları gizlenir, uyarı çıkar, WGS84 hedefi `409 GNSS_FIX_LOW`, olay kaydına `gnss_fix_low`. Fake Rover `--wgs84` deneme seçeneği.
+- Çalıştırılmayanlar: Gazebo regresyonu (TURAN çevrimdışı).
+- Contract etkisi: Yok (fix alanı yok, koruma hep açık).
+- Sonraki adım: PR merge; TURAN açılınca Gazebo regresyonu.
+
 ## 2026-11-26 - GS-G03-REHEARSAL-001 G03 uçtan uca prova (GS + Fake Rover)
 
 - İnsan sorumlu: Zeynep Çakır

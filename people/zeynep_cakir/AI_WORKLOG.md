@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-26 — GS-HARDWARE-GNSS-001 — W06: donanım teslim durumu paneli ve düşük GNSS fix koruması
+
+- Kayıt durumu: PARTIAL (kod, testler ve Mac canlı denemesi tamam; develop'a merge bekliyor; Gazebo regresyonu TURAN çevrimdışı olduğu için yapılamadı)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulutta çalıştırdı. Zeynep değişikliği kurulum sayfasındaki betikle Mac'ine ekledi, testleri ve Fake Rover ile canlı denemeyi kendisi yaptı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: deadlines.pdf W06 Ground: "Donanım teslim durumunu 'gelecek/gelmedi/ölçüldü' olarak ayrı göster. GNSS fix kalitesi düşükken mutlak konum iddiasını engelle; Fake/Gazebo regresyonu koş." Donanım dosyalarını (bom.yaml vb.) değiştirmek ve contract'a fix alanı eklemek kapsam dışı.
+- Başlangıç durumu: develop `1b47ed9`. Ekran WGS84 konumu "(doğrulanmadı)" notuyla sayı olarak gösteriyordu; donanım durumu ekranda yoktu. `telemetry_pose` 1.0.0'da fix kalitesi alanı yok.
+- Ayrıntılı yapılanlar: Backend `hardware.py` (config/hardware/bom.yaml salt okunur; Ölçüldü = verified, Geldi ölçülmedi = received / reported_present_unverified, Gelecek = ordered / selected, Gelmedi = requirement_only / candidate / not_present / not_confirmed, bilinmeyen değer Bilinmiyor, tahmin yok) ve `GET /api/hardware`. Backend `gnss.py`: mutlak konum yalnız `rtk_fixed` ile; fix alanı olmadığı için fix `unknown` ve koruma hep açık; `GET /api/gnss`; WGS84 navigate artık `409 GNSS_FIX_LOW`; olay kaydına `gnss_fix_low` uyarısı (veri akışı başına bir kez). Frontend: `HardwarePanel` (gruplar, sayılar, model/TBD, "Ekranda" kaynağı, simülasyon notu), `gnss.ts` koruması (RTK fixed değilse WGS84 sayıları gösterilmez, "WGS84 gizlendi" + turuncu uyarı). Fake Rover `--wgs84 LAT,LON` seçeneği (varsayılan kapalı; korumayı denemek için fix iddiası olmayan sahte WGS84 konum).
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/{hardware.py, gnss.py} (yeni), main.py, events.py, tests/test_hardware.py (yeni), tests/test_api.py, README.md; ground_station/frontend/src/{hardware.ts, hardware.test.ts, HardwarePanel.tsx} (yeni), gnss.ts, gnss.test.ts, StatusPanel.tsx, MissionPanel.tsx, App.tsx, api.ts, styles.css, README.md; ros2_ws/src/rover_mock/standalone/src/rover_mock_gateway/fake_rover.py, tests/test_fake_rover_behavior.py, README.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi. Kural: alan yoksa iddia yok; RTK fixed dışındaki her durum (bilinmiyor, fix yok, GNSS, RTK float) mutlak konumu kapatır. Fix alanı eklenince yalnız backend `fix_quality()` ve frontend `fixQuality()` değişir. RTK fixed olsa bile WGS84 hedefi georeferans politikası kabul edilene kadar `WGS84_DISABLED` kalır. Donanım durumu ekranda verinin kaynağı değildir; `runtime_mode` "real" olmadıkça ekran simülasyon notu gösterir.
+- Doğrulama: Bulutta 2026-11-26: backend 68 passed (gerçek mosquitto yeniden bağlanma testi dahil), frontend 54 passed + build temiz, Fake Rover 22 passed; canlı: Fake Rover `--wgs84 41.0,29.0` ile ekranda "RTK: bilinmiyor", "WGS84 gizlendi" ve uyarı, olay kaydında tek `gnss_fix_low`, WGS84 navigate 409 GNSS_FIX_LOW, local_map navigate ve alan taraması (completed) bozulmadı; donanım paneli bom.yaml'dan Geldi 7, Gelmedi 16, Ölçüldü 0. Mac doğrulaması: 2026-11-26 17:18-17:24 TR, Zeynep'in MacBook'u: backend 68 passed, arayüz 54 passed + build, Fake Rover 23 passed; Fake Rover `--wgs84 41.0,29.0` ile canlı: "RTK: bilinmiyor", "WGS84 gizlendi" + uyarı, olay kaydında tek gnss_fix_low satırı, donanım paneli Ölçüldü 0 / Geldi 7 / Gelecek 0 / Gelmedi 16; regresyon: navigate (5.7, 5.7) completed, 109 m² alan taraması completed %100 (ALL_REACHABLE_CELLS_VISITED).
+- Çalıştırılmayanlar: Gazebo regresyonu (TURAN çevrimdışı); gerçek GNSS/RTK alıcısı (donanım yok, bom.yaml'da not_present).
+- Git teslimi: Branch feature/ground-station-hardware-gnss; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan'a açık soru: `telemetry_pose`'a fix kalitesi alanı (ör. fix_type: none/gnss/rtk_float/rtk_fixed). Donanım durumu değişince yalnız bom.yaml güncellenir, panel kendiliğinden gösterir.
+- Açık riskler ve TBD: bom.yaml'daki durumlar 2026-10-25 tarihli; panel dosyada ne yazıyorsa onu gösterir.
+- Sonraki adım: TURAN açılınca Gazebo regresyonu (G03 Gazebo kısmıyla birlikte); W07 (AI renkli bulut + dedektör overlay).
+
 ## 2026-11-26 — GS-G03-REHEARSAL-001 — G03 uçtan uca prova: Ground Station tarafı (Fake Rover), Gazebo kısmı bekliyor
 
 - Kayıt durumu: PARTIAL (Ground Station + Fake Rover uçtan uca provası tamam; Gazebo + rover_gateway kısmı TURAN çevrimdışı olduğu için yapılamadı)

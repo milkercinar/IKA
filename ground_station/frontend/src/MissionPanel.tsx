@@ -15,6 +15,7 @@ const ERROR_TEXT: Record<string, string> = {
   BROKER_DISCONNECTED: "broker bağlı değil. Komut bekletilmez; bağlantı gelince yeniden basın.",
   SCHEMA_INVALID: "komut sözleşmeye uymadı.",
   WGS84_DISABLED: "WGS84 hedefi henüz kapalı.",
+  GNSS_FIX_LOW: "GNSS fix düşük/bilinmiyor; mutlak (WGS84) hedef gönderilmez.",
   "Failed to fetch": "backend'e ulaşılamıyor.", // Chrome
   "Load failed": "backend'e ulaşılamıyor.", // Safari
 };
