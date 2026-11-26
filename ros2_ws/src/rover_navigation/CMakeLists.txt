@@ -22,7 +22,7 @@ install(
 )
 
 install(
-  DIRECTORY launch config
+  DIRECTORY launch config behavior_trees
   DESTINATION share/${PROJECT_NAME}
 )
 
@@ -32,6 +32,7 @@ install(
     scripts/demonstrate_humble_stale_scan_fail_open.sh
     scripts/lio_map_bridge.py
     scripts/map_projection.py
+    scripts/navigation_status_relay.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

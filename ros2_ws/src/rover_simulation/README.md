@@ -15,9 +15,11 @@ Status: **R2 world/clock + R3 sensors and synthetic detector implemented** (trac
 | `config/gz_bridge.yaml` | Bridge mappings: `/clock`, R3 LiDAR/GNSS/camera to exact contract names, the IMU to private `/sim/sensors/imu/raw` (R5) and the test-only `/sim/ground_truth/odometry`. Publisher QoS is derived at launch from the installed `contract/topic_contract.yaml` + `qos_profiles.yaml`. |
 | `config/synthetic_ground_targets.yaml` | Test-only ground-truth scenario: seed, detector config/fault injection and inert virtual targets. The launch spawns visual-only markers from it. |
 | `scripts/synthetic_ground_detector.py` | Synthetic ground-detector adapter publishing `/sensors/ground_detector/{reading,status}` (see `docs/08_simulation_gazebo/SYNTHETIC_GROUND_DETECTOR.md`). |
+| `scripts/sim_sensor_fault_gate.py` | R12 test hook, started only with `lidar_fault_gate:=true`: the bridge then publishes the LiDAR on private `/sim/sensors/lidar/points_raw` and the gate forwards the serialized clouds unchanged to `/sensors/lidar/points` until its runtime parameter `suspend` is set (simulated LiDAR loss, EXP_SURVEY_006). |
 | `scripts/sim_imu_adapter.py` | Sim IMU adapter (R5): republishes `/sim/sensors/imu/raw` as contract `/sensors/imu/data` with diagonal covariance from `sensor_models.yaml`, because Fortress bridges zero covariance. |
 | `test/test_synthetic_detector.py` | Unit tests for the detector model and fault handling (no Gazebo). |
 | `test/test_sim_imu_adapter.py` | Unit test for the IMU covariance adapter. |
+| `test/test_sim_sensor_fault_gate.py` | Unit test for the fault gate and its bridge remap (the default bridge stays direct). |
 
 The world loads the Sensors (ogre2), IMU and NavSat systems and a simulation-only georeference copied from `config/simulation/sensor_models.yaml` (CI checks drift). Headless runs add `--headless-rendering` (EGL) for the LiDAR/camera. Sensor plugins live in `rover_description/urdf/gazebo_sensors.xacro`.
 

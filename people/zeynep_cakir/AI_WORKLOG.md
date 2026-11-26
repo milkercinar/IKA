@@ -4,6 +4,42 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 — GS-EVENTS-RECONNECT-001 — Olay kaydı, yeniden bağlanma testi ve 2B/3B senkron (W05)
+
+- Kayıt durumu: PARTIAL (kod, testler ve Mac denemesi tamam; develop'a merge bekliyor)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulutta uçtan uca çalıştırdı. Zeynep dosyaları kurulum sayfasındaki betiklerle ekledi, testleri ve canlı denemeyi kendisi çalıştırdı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: W05 Ground: olay kaydı paneli, backend/ekran yeniden bağlanma testi ve kanıtı, tarama alanı ve rotanın 3B görünümde de çizilmesi. G03 (ilk uçtan uca simülasyon) öncesi.
+- Başlangıç durumu: `feature/gs-perception-view` (PR #33, merge bekliyor); paho kendiliğinden yeniden bağlanıyordu ama bunu gösteren kayıt ya da test yoktu; 3B görünümde yalnız bulut ve rover vardı.
+- Ayrıntılı yapılanlar: Backend `events.py` (yalnız değişiklikler; kesinti süresi; rover 10 sn sessiz; reddedilen mesaj sınırlaması; JSONL dosyası ve geri okuma), `/api/events`, /ws olayları; `test_reconnect.py` gerçek mosquitto kapat/aç. Frontend olay paneli (filtre, CSV), ekran tarafı bağlantı olayları, "Broker ?" gri, Türkçe hata metni, `scene3d.ts` ile 2B katmanların 3B çizimi.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/{README.md, src/gs_backend/{config,main,transport,events}.py, tests/{test_events,test_reconnect}.py}; ground_station/frontend/{README.md, src/{types,events,events.test,roverState,roverState.test,useRover,scene3d,scene3d.test}.ts, src/{EventPanel,TopBar,MissionPanel,CloudView,App}.tsx, src/styles.css}; workspaces/ground_station kayıtları.
+- Kararlar ve contract etkisi: Contract değişmedi. Komutlar broker yokken bekletilmez (gecikmiş hareket komutu tehlikeli). Olay metinleri "güvenli" demez; şüpheli nokta "aday" olarak yazılır. Eski retained mesaj uyarı değil bilgi.
+- Doğrulama: 2026-11-25, Zeynep'in MacBook'u: backend 44 passed, frontend [2m[22m [1m[32m44 passed[39m[22m[90m, build temiz; yeniden bağlanma testi geçti. Zeynep Çakır bulutta aynı akışı ekran görüntüleriyle denedi (broker 15 sn kesinti, backend 6 sn kesinti).
+- Çalıştırılmayanlar: Gazebo Gateway ile kesinti; saatlik kesinti; 3B'de alan çizme.
+- Git teslimi: Branch feature/gs-events-reconnect; develop'a PR açıldı (PR #33'e dayanır); merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan: PR #33 sonra bu PR; G03 provası için Gazebo'da survey_area.
+- Açık riskler ve TBD: Olay dosyası büyür (döndürme yok, şimdilik elle silinir); ekran ve backend saatleri aynı makinede olduğu sürece sıralama doğru.
+- Sonraki adım: G03 Gazebo provası; W06 donanım teslim durumu ve düşük GNSS fix koruması.
+
+## 2026-11-25 — GS-PERCEPTION-VIEW-001 — AI tespit paneli ve renkli 3B bulut görüntüleyici (W07)
+
+- Kayıt durumu: PARTIAL (kod, testler ve Mac canlı deneme tamam; develop'a merge bekliyor)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri, ders planını ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulutta uçtan uca çalıştırdı. Zeynep dosyaları kurulum sayfasındaki betiklerle ekledi, testleri ve canlı denemeyi kendisi çalıştırdı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: İlker'in örnek paketiyle (ai/samples/ground_station_v0.1) tespitleri ve renkli 3B bulutu GS'de göstermek; backpack "işaret nesnesi", boş liste "şu an tespit yok", tek kare yanlış alarm filtresi, "simulated" etiketi. Şema değişikliği ve canlı 3B aktarım kapsam dışı.
+- Başlangıç durumu: develop `2cfd074`; backend `perception_detections`'a abone ama ekranda tespit ya da 3B görünüm yoktu.
+- Ayrıntılı yapılanlar: Fake Rover `rover-mock-detections` replay aracı; backend `cloud.py` + `GET /api/cloud`, `GET /api/cloud/{name}` (izin listesi); frontend `detections.ts`, `DetectionPanel.tsx`, `CloudView.tsx` (Three.js PLYLoader, z yukarı), roverState son 3 tespit mesajı, 2B/3B sekmesi; README'ler.
+- Değiştirilen/oluşturulan dosyalar: ros2_ws/src/rover_mock/standalone/{pyproject.toml, README.md, src/rover_mock_gateway/replay_detections.py, tests/test_replay_detections.py}; ground_station/backend/{README.md, src/gs_backend/config.py, main.py, cloud.py, tests/test_cloud.py, tests/test_detections.py}; ground_station/frontend/{README.md, package.json, package-lock.json, vite.config.ts, src/types.ts, api.ts, roverState.ts, roverState.test.ts, App.tsx, styles.css, detections.ts, detections.test.ts, DetectionPanel.tsx, CloudView.tsx}; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi. Doğrulama kuralı (son 3 mesajın 2'si) yalnız gösterim kuralıdır, güvenlik kararı değildir. backpack zararsız işaret nesnesi olarak ayrı renkte gösterilir. 3B bulut MQTT'den gelmez; canlı aktarım kararı gelene kadar örnek PLY dosyaları backend üzerinden okunur.
+- Doğrulama: 2026-11-25, Zeynep'in MacBook'u: Fake Rover 18 passed, backend 30 passed + 1 skipped, frontend 29 passed, build temiz; canlı replay ile panel ve 3B görünüm. Zeynep Çakır bulutta aynı testler ve uçtan uca deneme (ekran görüntüleri).
+- Çalıştırılmayanlar: Gazebo'dan canlı tespit, canlı 3B aktarım, kamera videosu üstüne kutu çizimi.
+- Git teslimi: Branch feature/gs-perception-view; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: İlker'e geri bildirim: PLY biçimi uygun; nesne mesafesi faydalı, `perception_detections` şemasına opsiyonel alan olarak ADR ile (Oğuzhan) eklenmeli. 3B aktarım protokolü Oğuzhan/İlker ortak kararı.
+- Açık riskler ve TBD: Canlı 3B aktarım biçimi TBD; `validate_repository.py` yerelde node_modules'u taradığı için `three` kurulu makinede yanlış alarm verebilir.
+- Sonraki adım: PR merge; aktarım kararı gelince canlı bulut; mesafe alanı eklenirse panelde "6.6 m önde" gösterimi.
+
 ## 2026-11-11 — GS-BAG-CSV-001 — Bag kayıtlarını CSV/Excel'e çevirme ve Kayıtlar paneli
 
 - Kayıt durumu: PARTIAL (kod, testler ve Mac denemesi tamam; develop'a merge bekliyor)

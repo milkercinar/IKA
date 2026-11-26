@@ -35,6 +35,14 @@ from sensor_msgs.msg import Image
 from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithPose
 import yaml
 
+import os
+import sys
+
+# Under `colcon build --symlink-install` this script is a symlink into src/, and Python puts the resolved
+# scripts/ directory on sys.path; the package is installed next to the link (lib/rover_perception/).
+# abspath keeps the link's own directory (handoff 2026-11-23, EXP_COLOR_001).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from rover_perception.latest_frame import LatestFrameSlot
 from rover_perception.model_card import load_card
 from rover_perception.rfdetr_onnx import RfdetrOnnxDetector

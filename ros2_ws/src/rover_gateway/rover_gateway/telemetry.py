@@ -11,7 +11,9 @@ Mapping rules (Gateway telemetry slice, 2026-11-08):
 - battery: `/vehicle/battery` -> percentage 0-100, NaN -> null.
 Fault codes are Gateway-defined strings (the schema allows any string; no
 registry exists yet): LIDAR_STALE, VEHICLE_ERROR, VEHICLE_STATUS_STALE,
-LOCALIZATION_STALE, LOW_BATTERY.
+LOCALIZATION_STALE, LOW_BATTERY, OBSTACLE_AHEAD (rover_vehicle front gate),
+REVERSE_BLOCKED / TURN_BLOCKED (rover_vehicle map gate: mapped obstacle or
+unobserved ground behind / in the turning sweep).
 """
 
 from __future__ import annotations
@@ -81,6 +83,14 @@ def status_data(vehicle_status, vehicle_status_fresh: bool, pose_fresh: bool, ba
             operating_state = "idle"
         else:
             operating_state = "manual"
+        # R8 gates in rover_vehicle: each blocks one motion, the others stay allowed.
+        for key, code in (("front_obstacle_blocked", "OBSTACLE_AHEAD"),
+                          ("reverse_map_blocked", "REVERSE_BLOCKED"),
+                          ("turn_map_blocked", "TURN_BLOCKED")):
+            if values.get(key) == "True":
+                faults.append(code)
+                if health == "ok":
+                    health = "warning"
     if not pose_fresh:
         faults.append("LOCALIZATION_STALE")
         if health == "ok":

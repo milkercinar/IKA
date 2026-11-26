@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I6
+Current MVP: I16
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -23,6 +23,12 @@ Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfil
 
 - 2026-11-05 — İlker onayıyla ("senin dediğin sırada devam edelim", EXP_AI_007 sonrası öneri): yeni I8 `dataset_v0.2` ile fine-tune (`EXP_AI_008`) I6'dan önce çalışır; eğitim GPU'da arka planda sürerken I6 için yalnız okuma/araştırma yapılır, I8 kapanınca I6 IN_PROGRESS olur. Kabul kriterleri eğitimden önce `EXP_AI_008` içinde sabitlendi.
 - 2026-11-07 — İlker onayıyla ("senin dediğin gibi devam edelim", I8 sonrası öneri): yeni I9 fine-tune modelinin node'a dağıtımı (ONNX + eşdeğerlik + model kartı ile sınıf eşleme + val'de eşik) I6'dan önce; I6 kararı (yalnız renkli noktalar `x,y,z,rgb`) korunur.
+- 2026-11-25 — İlker onayıyla ("senin dediğin sıradan devam edelim"; önerilen sıra: PR'lar, rehber, W05): yeni I10, `deadlines.pdf` AI W05 hedefi "renkli bulut ve görsel tespiti aynı 3B sahnede tutarlılık açısından ölç" (`EXP_FUSION_002`). Yalnız ölçüm; tespit konumunu yayınlamak ADR/şema değişikliği gerektirdiği için kapsam dışı (HANDOFF ile öneri). C2 NEXT olarak kalır.
+- 2026-11-26 — İlker onayıyla ("başla", önerilen 1–5 sıra): yeni I16 — Oğuzhan'ın 2026-11-24 R11 iş bölümüne göre tespit çeviri fonksiyonu (W08 kritik yolu); C2 Zeynep'in PR #33'üyle DONE; I13 ön sürüm yayınlandı, takım arkadaşı denemesi bekleniyor.
+- 2026-11-25 — İlker onayıyla ("dönüş testine başla ve ... başka eksikler varsa onları da gider"): yeni I15 — `EXP_FUSION_004` (dönüşte renklendirme + yanlış alarm), eski "ara sıra kalan test"in kök sebebi, eski STATUS ve öğrenme rehberi.
+- 2026-11-25 — İlker onayıyla ("başla", sürüş testi önerisine): yeni I14 hareket halinde ölçüm (`EXP_FUSION_003`); önceki tüm algılama ölçümleri statikti. Sonuç W09 raporuna girer; I12 sonrasına kalır.
+- 2026-11-25 — İlker onayıyla (AskUserQuestion: "Paylaşım hazırlığı (Önerilen)"): yeni I13 model dağıtımı — ONNX dosyalarını herkesin aynı sha256 ile edinmesi ve algılamayı kendi makinesinde açabilmesi; W08 (R11/R15) öncesi engel kaldırma. GitHub Release yüklemesi repo sahibi Oğuzhan onaylayınca.
+- 2026-11-25 — İlker onayıyla (AskUserQuestion: "evet ekle ve başla"): yeni I11 `deadlines.pdf` AI W07 hazırlığı "renkli 3B bulut çıktısını GCS ile ortak örnek üzerinden göster" — Ground Station için şemaya uygun örnek paket (tespit payload'ları + renkli bulut PLY + manifest + format notu). Zeynep'in cevabı beklenmeden; format değişirse güncellenir. Aynı onayda İlker hayvan sınıflarını (ör. `dog`) "ilerleyen süreçte eklemeyi düşünüyorum, hatırlat" dedi: I12 TODO olarak kaydedildi.
 
 ## AI Oturum Kuralları
 
@@ -48,10 +54,17 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I5 | Gazebo kamera canlı testi + `dataset_v0.2` | DONE | I4 (Oğuzhan R3 DONE) | Sim kamera -> node -> topic; sentetik inert işaret verisi versiyonlu |
 | I8 | `dataset_v0.2` ile fine-tune (backpack, SUV/truck) | DONE | I5 | `EXP_AI_008`: önceden sabitlenmiş kriterler (v0.2 test AP +0.03, backpack AP +0.10, v0.1 test AP en çok −0.02) |
 | I9 | Fine-tune modelinin `/perception/detections` node'una dağıtımı | DONE | I8 | `EXP_AI_009`: ONNX eşdeğerlik, model kartı, val'de eşik, node testleri ve Gazebo canlı |
-| I6 | Minimum ön kamera RGB–LiDAR renklendirme | NEXT | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
+| I6 | Minimum ön kamera RGB–LiDAR renklendirme | DONE | I4, I5, Oğuzhan R3/R6 | `/perception/lidar/colorized_points` (frame `map`, `sensor_stream`); görüş alanı içi noktalar renkli; `EXP_FUSION_001` |
+| I10 | Renkli bulut ile tespit tutarlılığı ve 3B konum (W05) | DONE | I6, I9 | `EXP_FUSION_002`: önceden sabitlenmiş destek, konum ve mesafe hedefleri |
+| I11 | Ground Station ortak örnek paketi (W07 hazırlığı) | DONE | I6, I9, I10 | Şemaya uygun tespit payload'ları + renkli bulut PLY + manifest; Zeynep'e HANDOFF |
+| I13 | Model dağıtımı ve takım arkadaşı çalıştırma yolu | BLOCKED | I9 | `fetch_models.sh` (sha256), `ai/models/README.md`; Release yüklemesi Oğuzhan onayıyla |
+| I14 | Hareket halinde algılama, konum ve renklendirme ölçümü (`EXP_FUSION_003`) | DONE | I6, I9, I10 | Ön kayıtlı D1/P1/P2/C1; W09 metrik raporuna girdi |
+| I15 | Dönüşte algılama/renklendirme, yanlış alarmlar ve test kararsızlığı (`EXP_FUSION_004`) | DONE | I14 | Ön kayıtlı; W1-C1 açığını kapatır |
+| I16 | R11 AI payı: `/perception/detections` → MQTT `perception/detections` çeviri fonksiyonu ve testleri (`rover_gateway`) | IN_PROGRESS | I11, I13 | ADR 2026-11-24 iş bölümü; Oğuzhan inceler ve Gateway'e bağlar; W08 kritik yolu |
+| I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
-| C2 | Zeynep'e görsel sınıf listesi handoff | TODO | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
+| C2 | Zeynep'e görsel sınıf listesi handoff | DONE | I1 | Ground Station etiket/legend için `classes.yaml` teslim edildi |
 
 ## AI/Perception Görsel MVP'leri
 
@@ -150,15 +163,88 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I6 — Minimum ön kamera RGB–LiDAR renklendirme
 
-- Durum: NEXT
+- Durum: DONE
 - Karar (İlker, 2026-11-07): çıktıda yalnız renklendirilebilen noktalar, alanlar `x,y,z,rgb` (PCL paketli float rgb); geçerli kare/TF/kalibrasyon yoksa o tarama yayınlanmaz ve sayılır. Zeynep/Oğuzhan'a HANDOFF I6 başında.
 - Bağımlılık: I4, I5; Oğuzhan'ın sim LiDAR'ı (R3) ve harita/TF ürünleri (R6). Oğuzhan ile birlikte yürür (`AI_ARCHITECTURE.md` teslim sırası 3, [RGB_LIDAR_FUSION_ADVANCED.md](../../docs/15_research/RGB_LIDAR_FUSION_ADVANCED.md)).
 - Kapsam: `/sensors/camera/front/image_raw` + `camera_info` + `/sensors/lidar/points` + TF -> `/perception/lidar/colorized_points` (`sensor_msgs/msg/PointCloud2`, frame `map`, `sensor_stream`). Görüş alanı dışındaki/örtülen noktalar renksiz kalabilir. Simülasyon TF'i fiziksel kalibrasyon sayılmaz; gerçek intrinsics/extrinsics TBD.
 - Kabul kriterleri:
-  - [ ] Topic ad/tip/frame/QoS registry ile aynı; Gazebo'da yayın yapıyor.
-  - [ ] Zaman senkronu ve TF/kalibrasyon geçersizken nokta renklendirilmiyor (açık politika).
-  - [ ] `EXP_FUSION_001`: simülasyonda bilinen TF ile reprojection hatası, görünür-nokta kapsaması ve zamanlama farkı raporlandı.
+  - [x] Topic ad/tip/frame/QoS registry ile aynı; Gazebo'da yayın yapıyor. (2026-11-07: `perception_colorizer`, `PointCloud2`, `map`, `sensor_stream`; ~32 bin renkli nokta/tarama.)
+  - [x] Zaman senkronu ve TF/kalibrasyon geçersizken nokta renklendirilmiyor (açık politika). (`camera_info` yok/geçersiz, 50 ms içinde kare yok, TF yok -> tarama yayınlanmaz ve sayılır; ROS testi 500 ms farkta yayın olmadığını doğruluyor; canlıda taramaların %26'sı bu politikayla atlandı.)
+  - [x] `EXP_FUSION_001`: simülasyonda bilinen TF ile reprojection hatası, görünür-nokta kapsaması ve zamanlama farkı raporlandı. (Kutu recall 0.993, ortalama 0.009 px; 1° ya da 5 cm hatada recall 0.97, en çok 14 px; kapsama taramanın %59.8'i; zaman farkı ort. 15.5 ms.)
+- Son oturum: 2026-11-07 `AI-COLORIZE-001` (AI_WORKLOG).
+
+### I10 — Renkli bulut ile tespit tutarlılığı ve 3B konum (W05)
+
+- Durum: DONE
+- Bağımlılık: I6 (renklendirme), I9 (dağıtılmış model).
+- Kapsam: Tespit kutusunun arkasındaki LiDAR noktalarından nesnenin 3B konumu ve mesafesi; Gazebo'da konumu bilinen test nesneleriyle ölçüm. Yeni topic veya şema alanı yok; Gateway'e konum taşımak için öneri HANDOFF ile.
+- Kabul kriterleri:
+  - [x] `EXP_FUSION_002` önceden sabitlenmiş T1–T3 hedefleri geçti/kaldı olarak raporlandı. (2026-11-25: üçü de geçti; destek %100, yatay hata medyan 0.154 m / p95 0.175 m, mesafe hatası medyan 0.151 m; hata sabit ön-yüzey sapması.)
+  - [x] Konum önerisi (şema/ADR ihtiyacı) Oğuzhan ve Zeynep'e HANDOFF ile iletildi (2026-11-25).
+- Son oturum: 2026-11-25 `AI-LOCALIZE-001` (AI_WORKLOG).
+
+### I11 — Ground Station ortak örnek paketi (W07 hazırlığı)
+
+- Durum: DONE
+- Bağımlılık: I6 (renkli bulut), I9 (dağıtılmış model), I10 (konum).
+- Kapsam: Gazebo demosundan kaydedilmiş, `simulated` etiketli örnek paket: `perception/detections` MQTT payload'ları (şema 1.0.0), renkli bulut tek tarama ve birleşik harita PLY, manifest (sha256, frame, birim). Gateway eşlemesi (R11) Oğuzhan'ın; 3B aktarım protokolü TBD, bu yalnız ortak örnek.
+- Kabul kriterleri:
+  - [x] Payload'ların tamamı `interfaces/schemas/perception_detections.schema.json` ile doğrulanıyor (2026-11-25: 131/131).
+  - [x] PLY dosyaları geri okunup nokta sayısı/renk/frame manifest ile tutarlı (test) (`validate_ground_station_sample.py` + 4 birim testi).
+  - [x] Paket ve format notu Zeynep'e (ve R11 için Oğuzhan'a) HANDOFF ile iletildi (2026-11-25).
+- Son oturum: 2026-11-25 `AI-GSSAMPLE-001` (AI_WORKLOG).
+
+### I12 — Hayvan sınıfları (İlker'in ileride kararıyla)
+
+- Durum: TODO
+- Not: 2026-11-25'te İlker "ilerleyen süreçte eklemeyi düşünüyorum, bana hatırlat" dedi. Model şu an COCO'daki `dog` vb. tespitleri atıyor (yalnız 4 sınıf). Eklemek: ekip kararı, Zeynep'in sınıf listesi, `dataset_v0.3` (Gazebo hayvan modelleri), yeniden fine-tune ve ölçüm (~1 hafta). Başlamadan İlker onayı gerekir. Hareketi etkilemez (Nav2 ve güvenlik katmanı LiDAR kullanır); amaç operatöre doğru bilgi.
+- Gözlem: 2026-11-25 keşif gözlemi (AI-PROBE-001, ön kayıtlı değil): Gazebo'da peluş oyuncak köpek modeli (Fuel `GoogleResearch/Dog`, ×3) fine-tune modelde 228/228 karede `person` (maks 0.60) olarak tespit edildi. Yani hayvan sınıfı yokken sorun "görmemek" değil, insan sanmak olabilir; I12 ya da negatif örneklerle yeniden eğitim bunu ölçmeli.
 - Son oturum: —
+
+### I13 — Model dağıtımı ve takım arkadaşı çalıştırma yolu
+
+- Durum: BLOCKED
+- Engel: son kriter bir takım arkadaşının kendi makinesinde denemesini bekliyor. 2026-11-24 Oğuzhan onayı (ADR "R11/R15 Algılama"); 2026-11-26 ön sürüm yayınlandı.
+- Bağımlılık: I9 (dağıtılmış model kartları).
+- Kapsam: ONNX dosyaları Git dışında (113 MB > GitHub 100 MB sınırı). Takımın aynı dosyayı sha256 doğrulamasıyla edinmesi ve algılamayı kendi makinesinde açması; W08 (Oğuzhan R11/R15) öncesi engel kaldırma. Bringup entegrasyonu Oğuzhan'ın kararı.
+- Kabul kriterleri:
+  - [x] `ai/tools/fetch_models.sh`: kart sha256'sı tutmayan dosyayı kurmaz; `--from` ve `--export` çalışır (2026-11-25, 7 durum testi).
+  - [x] `ai/models/README.md`: başka makinede çalıştırma adımları.
+  - [x] Oğuzhan onayıyla `ai-models-v1` pre-release yüklendi ve release'ten indirme denendi (2026-11-26: boş köke iki dosya, sha256 tutuyor; `sim.launch.py detections:=true` İlker'in makinesinde geçti).
+  - [ ] Bir takım arkadaşının makinesinde algılama açıldı.
+- Son oturum: 2026-11-25 `AI-MODELDIST-001` (AI_WORKLOG).
+
+### I14 — Hareket halinde algılama, konum ve renklendirme (`EXP_FUSION_003`)
+
+- Durum: DONE
+- Bağımlılık: I6, I9, I10.
+- Kapsam: Gazebo'da düz sürüş (0.25 ve 0.5 m/s) ve dönüş (0.4 rad/s); statik kontrol koşusu. Yalnız ölçüm.
+- Kabul kriterleri:
+  - [x] Yöntem ve hedefler kayıttan önce commit/push (ön kayıt).
+  - [x] Dört koşu kaydedildi, D1/P1/P2/C1 geçti/kaldı olarak raporlandı (2026-11-25: 21 hedefin 20'si geçti; W1-C1 kaldı, kutu dönüşte görüş alanına hiç girmedi — dönüşte renklendirme ölçülmedi).
+- Son oturum: 2026-11-25 `AI-MOTION-001` (AI_WORKLOG).
+
+### I15 — Dönüşte algılama/renklendirme, yanlış alarmlar ve açık eksikler (`EXP_FUSION_004`)
+
+- Durum: DONE
+- Bağımlılık: I14.
+- Kapsam: EXP_FUSION_003'ün W1-C1 açığı (dönüşte renklendirme ölçülmedi); yanlış alarm sayımı; `rover_perception` testlerindeki ara sıra hatanın kök sebebi; eski kayıtların güncellenmesi.
+- Kabul kriterleri:
+  - [x] Ön kayıt kayıttan önce push (`ca6ccca`); T1/T2 kaydedildi ve raporlandı (dönüşte kutu recall 0.995/0.996 geçti; F1 tanım gereği kaldı: 18 alarmın hepsi kenarda yarım görünen gerçek nesne, olmayan nesne tespiti 0/560 tarama).
+  - [x] Test kararsızlığı yakalandı (`assert 2 == 1`, önceki testin DDS grafında kalan yayıncısı) ve giderildi; 12 taze derlemede 33/33.
+  - [x] STATUS ve öğrenme rehberi güncel.
+- Son oturum: 2026-11-25 `AI-TURNING-001` (AI_WORKLOG).
+
+### I16 — R11 AI payı: tespit → MQTT çeviri fonksiyonu
+
+- Durum: IN_PROGRESS
+- Bağımlılık: I11 (referans payload'lar), I13.
+- Kapsam: ADR 2026-11-24 "R11/R15 Algılama" iş bölümü. İlker `vision_msgs/Detection2DArray` → `perception/detections` (şema 1.0.0) saf çeviri fonksiyonunu ve birim testlerini `rover_gateway`'e PR olarak yazar. Oğuzhan inceler ve Gateway'e bağlar (abonelik, camera_info, sürüm parametreleri, hız, etkinlik); Gazebo uçtan uca testi onun.
+- Kabul kriterleri:
+  - [ ] Örnek paketteki 131 payload ROS mesajına geri çevrilip aynı veriyi ve şemaya uygun sonucu veriyor (Gateway'in kendi yükleyicisiyle).
+  - [ ] Çerçeve/boyut/sürüm yoksa gönderilmiyor; boş dizi "tespit yok" olarak gidiyor; kullanılamaz tespitler atılıyor.
+  - [ ] PR Oğuzhan'ın incelemesine açıldı.
+- Son oturum: 2026-11-26 `AI-R11MAP-001` (AI_WORKLOG).
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 
@@ -178,7 +264,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### C2 — Zeynep'e görsel sınıf listesi handoff
 
-- Durum: TODO
+- Durum: DONE
 - Yapılacaklar:
-  - [ ] `dataset_v0.1` sınıf listesi Ground Station etiket/legend için `workspaces/ai_perception/HANDOFF.md` üzerinden Zeynep'e iletildi.
+  - [x] `dataset_v0.1` sınıf listesi Ground Station etiket/legend için `workspaces/ai_perception/HANDOFF.md` üzerinden Zeynep'e iletildi (2026-11-26: Zeynep PR #33'te `CLASS_INFO` ile uyguladı; backpack "İşaret nesnesi").
 - Son oturum: 2026-10-21 — HANDOFF kaydı `feature/ai-dataset-v0.1` içinde yazıldı; `develop`a ulaşınca işaretlenecek.

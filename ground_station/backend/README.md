@@ -41,6 +41,9 @@ Route names are this task's proposal; MQTT topics and JSON fields are frozen els
 | POST | `/api/missions/survey` | Body `{"boundary": [{"x_m", "y_m"}, ...], "policy_version"?}` (at least 3 corners, default policy `survey-policy-v0.1`). Backend adds `mission_id`, `coordinate_system: local_map`, `frame_id: map`, validates against `command_survey_area.schema.json`, publishes `rover/{rover_id}/command/survey_area`. Polygon shape (self-crossing, area limits) is checked by the rover, which answers on `mission/status` |
 | POST | `/api/missions/{mission_id}/stop` | Body `{"reason"}` (default `operator_request`) -> `command/stop` |
 | POST | `/api/missions/return_home` | Body `{"reason"}` (default `operator_request`) -> `command/return_home` with new `mission_id`, `home_reference: configured_home` |
+| GET | `/api/cloud` | Colored 3D cloud files on offer: `available`, `simulated`, `frame`, `axes`, `transport`, `files[{name, label, size_bytes}]`. Read from `manifest.json` in `GS_CLOUD_DIR` (default `ai/samples/ground_station_v0.1`, the AI team's simulated sample). The 3D transport is TBD; this is a sample-file route, not a stream |
+| GET | `/api/cloud/{name}` | One `.ply` file (`colorized_scan.ply` or `colorized_map.ply` only; any other name 404 `CLOUD_FILE_NOT_FOUND`) |
+| GET | `/api/events?limit=200` | Event log, oldest first (at most 500). See "Event log" below |
 
 Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 SCHEMA_INVALID` (with schema error list), `409 WGS84_DISABLED` (WGS84 is schema-reserved but disabled until GNSS/RTK and georeference policy are accepted), `503 BROKER_DISCONNECTED` (commands are never queued for later).
 
@@ -48,11 +51,28 @@ Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 
 
 ## WebSocket `/ws`
 
-On connect the server sends `{"type": "snapshot", "snapshot": <same as GET /api/rover>}`, then pushes:
+On connect the server sends `{"type": "snapshot", "snapshot": <same as GET /api/rover>, "events": [<last 200 events>]}`, then pushes:
 
 - `{"type": "rover_message", "topic": "<registry key>", "message": <validated MQTT payload>}`
 - `{"type": "command_sent", "topic": "<registry key>", "message": <published command>}`
 - `{"type": "broker", "connected": true|false}`
+- `{"type": "event", "event": <one event log entry>}`
+
+A browser that reconnects gets a fresh snapshot and event list, so nothing from the gap is missing on screen.
+
+## Event log (events.py, GS-EVENTS-RECONNECT-001, W05)
+
+Only *changes* become events, so the list stays readable: backend start/stop; broker connected / lost / unreachable (once per outage) / back (with outage length); rover first heard / silent (no accepted message for `telemetry_status.stale_after_seconds`, 10 s) / back; command sent / blocked (broker down) / rejected (schema); `mission/status` state change; `mission/survey_status` phase change and new suspected hazards (worded "aday", never "safe"); `telemetry/status` operating state or health change; rejected incoming messages (at most one per reason every 30 s; an old retained message is information, not a warning).
+
+Entry: `{"id", "time" (UTC ISO), "kind", "category": link|command|mission|data|system, "level": info|warn|error, "text" (Turkish, for the operator), "mission_id"?}`.
+
+Every event is also appended as one JSON line to `ground_station/backend/logs/events.jsonl` (`logs/` is git-ignored). On start the backend reads the last 500 lines back, so a restart keeps the history on screen. `GS_EVENT_LOG=off` keeps events in memory only; `GS_EVENT_LOG=/some/file.jsonl` writes elsewhere. A write error never stops the backend.
+
+## Reconnect behaviour and test
+
+paho-mqtt reconnects by itself (1 s doubling to at most 10 s) and `on_connect` subscribes again to every inbound topic. While the broker is down, commands get `503 BROKER_DISCONNECTED` and are **not queued**: a late motion command is dangerous; the operator presses again after the link is back.
+
+`tests/test_reconnect.py` proves it with a real mosquitto it starts on a free port: connect, accept a rover message, stop the broker (backend notices, refuses a command), start it again on the same port (backend reconnects without help, renews subscriptions, accepts a new rover message, a new command reaches the rover, the refused command never arrives). It looks for `mosquitto` on PATH, `/opt/homebrew/sbin`, `/usr/local/sbin`, `/usr/sbin` or `$MOSQUITTO`, and is skipped if not found. Run alone with `uv run --locked pytest -q tests/test_reconnect.py -s` (prints the reconnect time).
 
 ## Consumer rules (state.py)
 
@@ -60,4 +80,4 @@ Incoming messages are processed in this order; a failure drops the message and i
 
 ## Not done in v0.1
 
-Survey command/layers, persistent database, authentication/TLS, video, 3D map transport, Gazebo/Physical provider runs, frontend.
+Persistent database (events go to a JSON-lines file only), authentication/TLS, video, 3D map transport, Gazebo/Physical provider runs, frontend.

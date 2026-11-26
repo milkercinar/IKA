@@ -27,6 +27,33 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_mapping.py TIMEOUT 420)
   # rover_vehicle LiDAR/command freshness interlock vs Humble Collision Monitor fail-open (MVP R7); no Gazebo.
   add_launch_test(test/test_freshness_interlock.py TIMEOUT 120)
+  # Headless Nav2 + teleop command-chain acceptance (MVP R8, EXP_NAV_001).
+  add_launch_test(test/test_sim_navigation.py TIMEOUT 900)
+  # Headless SurveyArea coverage + evidence state (MVP R13 slice 1, EXP_SURVEY_001).
+  add_launch_test(test/test_sim_survey.py TIMEOUT 7800)
+  add_launch_test(test/test_sim_survey_faults.py TIMEOUT 3600)
+  # R12 localization loss during a survey (EXP_SURVEY_005; lio_map_bridge test hook).
+  add_launch_test(test/test_sim_survey_localization.py TIMEOUT 3600)
+  # R12 LiDAR loss (EXP_SURVEY_006; sim.launch.py lidar_fault_gate:=true) and detector silence
+  # (EXP_SURVEY_007; synthetic detector force_silent) during a survey.
+  add_launch_test(test/test_sim_survey_lidar.py TIMEOUT 3600)
+  add_launch_test(test/test_sim_survey_detector_silence.py TIMEOUT 3600)
+  # R12 low battery (EXP_SURVEY_008): warning refuses a new survey, critical retraces the own path.
+  add_launch_test(test/test_sim_survey_battery.py TIMEOUT 3600)
+  # R14 suspected-hazard keep-out and replanning (EXP_HAZARD_001).
+  add_launch_test(test/test_sim_hazard.py TIMEOUT 3600)
+  # Headless end-to-end survey over MQTT through rover_gateway (MVP R9, EXP_GATEWAY_001);
+  # needs a broker at MQTT_HOST:MQTT_PORT (see the test docstring).
+  add_launch_test(test/test_sim_gateway_survey.py TIMEOUT 3600)
+  # Broker outage during a survey (MVP R12, EXP_GATEWAY_002); needs a broker and the outage
+  # harness that stops/starts it on request (see the test docstring).
+  add_launch_test(test/test_sim_gateway_reconnect.py TIMEOUT 3600)
+  # Operator stop over MQTT during a survey (MVP R12, EXP_GATEWAY_003); needs a broker.
+  add_launch_test(test/test_sim_gateway_stop.py TIMEOUT 2400)
+  # Core colorized 3D output in the canonical bringup (MVP R15, EXP_COLOR_001).
+  add_launch_test(test/test_sim_colorized_points.py TIMEOUT 900)
+  # R11: detections:=true starts the detector only with onnxruntime + model file, never blocks the sim.
+  add_launch_test(test/test_sim_detections.py TIMEOUT 300)
 endif()
 
 ament_package()

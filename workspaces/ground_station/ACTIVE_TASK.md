@@ -2,15 +2,15 @@
 
 Status: IN_REVIEW
 
-- Son güncelleme: 2026-11-11
+- Son güncelleme: 2026-11-25
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testleri ve kayıt taslaklarını yazdı, önce bulutta gerçek bag ile denedi). Zeynep dosyaları kendi Mac'ine ekledi, çeviriyi, testleri ve tarayıcı denemesini kendisi çalıştırdı.
-- Görev kimliği: GS-BAG-CSV-001
-- Branch: `feature/gs-bag-csv` (develop `4330338` üzerinden)
-- Amaç: Oğuzhan'ın simülasyon kaydını (`demo_drive_20261108`, rosbag2 sqlite3) ROS kurmadan CSV/Excel'e çevirmek ve Ground Station'da "Kayıtlar" panelinde listeleyip indirtmek.
-- Ortak bileşen: MQTT sözleşmesi ve ROS arayüzleri değişmedi; bag yalnız okunur.
-- Değişen dosyalar: `ground_station/tools/bag_to_csv.py` (yeni); `ground_station/backend/src/gs_backend/{bags.py (yeni), main.py}`, `tests/test_bags.py` (yeni); `ground_station/frontend/src/{bags.ts, bags.test.ts, BagsPanel.tsx (yeni), App.tsx, styles.css}`; bu kayıtlar.
-- Son doğrulama: 2026-11-11 macOS: gerçek bag 14 topic / 33050 mesaj CSV + Excel'e çevrildi; backend 32 passed; frontend testleri ve build temiz; tarayıcıda panel listeledi, Excel indirildi.
-- Blokaj notu: Bag dosyası repoda değil (79 MB), elden verildi; yerel klasör `~/ika_bags` (`GS_BAGS_DIR` ile değişir).
-- Sonraki adım: PR incelemesi; bag'i TURAN'da `ros2 bag play` ile oynatıp GS'de izlemek (SIM_TELEMETRY_DEMO.md C bölümü).
+- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testleri ve kayıt taslaklarını yazdı, önce bulutta mosquitto + Fake Rover + backend + ekran ile broker ve backend kesintisini denedi). Zeynep dosyaları kurulum sayfasındaki betiklerle Mac'ine ekledi, testleri ve canlı denemeyi kendisi çalıştırdı.
+- Görev kimliği: GS-EVENTS-RECONNECT-001 (ekip planı Ground W05)
+- Branch: `feature/gs-events-reconnect` (`feature/gs-perception-view` / PR #33 üzerinden; önce PR #33 merge edilmeli)
+- Amaç: (1) Olay kaydı: bağlantı koptu/geri geldi, komut gitti/engellendi, görev ve tarama durumu değişti, rover sustu gibi olayların zamanlı listesi; (2) broker ve backend kesintisinden sonra kendiliğinden toparlanmanın testi ve kanıtı; (3) 2B/3B senkron: tarama alanı, rota, şüpheli noktalar ve hedef 3B görünümde de.
+- Ortak bileşen: MQTT registry 1.1.0 / payload 1.0.0 yalnız okunur, değiştirilmedi.
+- Değişen dosyalar: `ground_station/backend/{README.md, src/gs_backend/{config.py, main.py, transport.py, events.py (yeni)}, tests/{test_events.py, test_reconnect.py} (yeni)}`; `ground_station/frontend/{README.md, src/{types,roverState,roverState.test,useRover,TopBar,MissionPanel,CloudView,App}.ts(x), styles.css, src/{events.ts, events.test.ts, EventPanel.tsx, scene3d.ts, scene3d.test.ts} (yeni)}`; bu kayıtlar.
+- Son doğrulama: bkz. STATUS.md 2026-11-25 girdisi.
+- Blokaj notu: Yok. Canlı 3B bulut aktarımı hâlâ TBD (örnek PLY ile çalışıyor).
+- Sonraki adım: PR #33 ve bu PR'ın incelemesi; G03 için Gazebo'da "alan seç, tarama başlat" provası (Oğuzhan'ın Gateway survey_area desteğiyle).

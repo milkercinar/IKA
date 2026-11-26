@@ -2,9 +2,9 @@
 
 SLAM/map integration, Nav2 actions and obstacle avoidance.
 
-Status: skeleton. Implement only against the canonical Interface v1 and Architecture Freeze v0.1. Environment-specific adapters may differ; public topic/frame/Gateway semantics may not. Unknown hardware parameters remain TBD.
+Status: R6 mapping and R8 Nav2 command chain implemented in simulation. Implement only against the canonical Interface v1 and Architecture Freeze v0.1. Environment-specific adapters may differ; public topic/frame/Gateway semantics may not. Unknown hardware parameters remain TBD.
 
-Core mapping (MVP R6, ROS 1.4.0): `launch/lio_mapping.launch.py` runs GLIM 1.2.2 (CPU; koide3, MIT) on `/sensors/lidar/points` + `/sensors/imu/data` with private `glim_*` frames and its TF remapped to `/glim_ros/tf`. `scripts/lio_map_bridge.py` alone publishes `map -> odom` (GLIM pose × inverse EKF `odom -> base_link`, with a jump health gate) and `/localization/pose`. The run-time GLIM config (`config/glim/`) gets the LiDAR-IMU extrinsic and ground-band crop from the rover description at launch; `lidar_timing:=frame` for Gazebo. `launch/scan_projection.launch.py` makes the level `base_link` `/sensors/lidar/scan`: `src/lidar_self_filter.cpp` (C++ component composed with `pointcloud_to_laserscan` in `lidar_scan_container`, intra-process: separate Python/C++ nodes lost clouds on the extra DDS hop under load) first drops the rover's own body and front-module box (from `sandbox_dimensions.yaml`, same box as `map_projection`) onto the private `/lidar_self_filter/points`, so the dome-forward LiDAR's view of the detector marker is not a permanent obstacle ahead; the scan keeps the LiDAR stamp, so a stopped filter is a stale scan for the `rover_vehicle` interlock (ADR 2026-11-07 R7). `scripts/map_projection.py` (same launch, `config/map_projection.yaml`) places raw `/sensors/lidar/points` in `map` with the GLIM-corrected TF, drops the rover's own body box and publishes at ~1 Hz the live 3D voxel map `/mapping/points`, `/mapping/map` (100 obstacle 0.15-1.2 m above local ground, 0 ground seen, -1 not observed incl. under canopy) and `/mapping/traversability` (smoothed slope + roughness cost, 100 lethal). Evidence is counted in scans: an obstacle needs its band returned in ≥ 3 scans and in ≥ 30 % of the scans that observed the cell, so transient errors are outvoted; range 20 m; local ground falls back over 5 m and 11 m windows under canopies and at the range edge. Vehicle limits are simulation placeholders. Evidence: `workspaces/rover_core/experiments/EXP_SLAM_003.md`, `rover_bringup/test/test_sim_mapping.py`. Nav2 `/cmd_vel_nav` and local `/cmd_vel_teleop` pass through `twist_mux`, Velocity Smoother and Collision Monitor; only Collision Monitor publishes final `/cmd_vel`.
+Core mapping (MVP R6, ROS 1.4.0): `launch/lio_mapping.launch.py` runs GLIM 1.2.2 (CPU; koide3, MIT) on `/sensors/lidar/points` + `/sensors/imu/data` with private `glim_*` frames and its TF remapped to `/glim_ros/tf`. `scripts/lio_map_bridge.py` alone publishes `map -> odom` (GLIM pose × inverse EKF `odom -> base_link`, with a jump health gate) and `/localization/pose`. The run-time GLIM config (`config/glim/`) gets the LiDAR-IMU extrinsic and ground-band crop from the rover description at launch; `lidar_timing:=frame` for Gazebo. GLIM starts with `initialization_mode: NAIVE` (gravity from the mean IMU acceleration, heading kept): the rover must stand still for the first `initialization_window_size` (3 s). The `LOOSE` mode left the `map` heading off by up to 0.03 rad per start on a standing rover (EXP_SLAM_004). `launch/scan_projection.launch.py` makes the level `base_link` `/sensors/lidar/scan`: `src/lidar_self_filter.cpp` (C++ component composed with `pointcloud_to_laserscan` in `lidar_scan_container`, intra-process: separate Python/C++ nodes lost clouds on the extra DDS hop under load) first drops the rover's own body and front-module box (from `sandbox_dimensions.yaml`, same box as `map_projection`) onto the private `/lidar_self_filter/points`, so the dome-forward LiDAR's view of the detector marker is not a permanent obstacle ahead; the scan keeps the LiDAR stamp, so a stopped filter is a stale scan for the `rover_vehicle` interlock (ADR 2026-11-07 R7). `scripts/map_projection.py` (same launch, `config/map_projection.yaml`) places raw `/sensors/lidar/points` in `map` with the GLIM-corrected TF, drops the rover's own body box and publishes at ~1 Hz the live 3D voxel map `/mapping/points`, `/mapping/map` (100 obstacle 0.15-1.2 m above local ground, 0 ground seen, -1 not observed incl. under canopy) and `/mapping/traversability` (smoothed slope + roughness cost, 100 lethal). Evidence is counted in scans: an obstacle needs its band returned in ≥ 3 scans and in ≥ 30 % of the scans that observed the cell, so transient errors are outvoted; range 20 m; local ground falls back over 5 m and 11 m windows under canopies and at the range edge. Vehicle limits are simulation placeholders. Evidence: `workspaces/rover_core/experiments/EXP_SLAM_003.md`, `rover_bringup/test/test_sim_mapping.py`. Nav2 `/cmd_vel_nav` and local `/cmd_vel_teleop` pass through `twist_mux`, Velocity Smoother and Collision Monitor; only Collision Monitor publishes final `/cmd_vel`.
 
 Mine-aware survey adds a `SurveyArea` orchestrator, `/mapping/survey_state`, `/mapping/hazard_zones` and `/navigation/survey_route`. Suspected zones become keep-outs and trigger replanning; no-indication is not safe/cleared evidence.
 
@@ -57,12 +57,33 @@ ros2 run rover_navigation demonstrate_humble_stale_scan_fail_open.sh
 `PASS` means the expected Humble fail-open behavior was observed; it does not
 mean the rover safety gate passed.
 
-Example syntax (the real project params path remains TBD until the canonical
-digital twin supplies its geometry and limits):
+Project parameters (MVP R8, ADR 2026-11-11): `config/nav2_simulation.yaml`,
+simulation only. Regulated Pure Pursuit (turns in place towards the path, never
+reverses on its own), NavFn planning on `/mapping/traversability` in `map`
+(the local costmap carries the same grid, trinary, so the controller and the
+spin/backup collision checks see mapped obstacles behind the blind LiDAR)
+(unobserved cells may be planned through and are replanned once seen), local
+obstacles from `/sensors/lidar/scan` in `odom` (inf rays never clear: the
+LiDAR is blind behind its mount plane), footprint = hull + front module from
+`sandbox_dimensions.yaml` (`navigation_footprint_xy_m`, CI checks the copy),
+behaviors spin/backup/drive_on_heading/wait (no `assisted_teleop`: teleop only
+enters `/cmd_vel_teleop`). `scripts/navigation_status_relay.py` publishes the
+contract `/navigation/status` from the NavigateToPose action status. Collision
+Monitor zones must reach past the scan self-filter box, or they can never see
+a point. Collision Monitor only slows (`SandboxSlowdown`): Humble's stop zone
+also blocks turning or backing away and its approach zone never triggered, so
+the hard stop is `rover_vehicle`'s direction-aware front gate (ADR 2026-11-11
+"R8 ek").
 
 ```bash
+ros2 launch rover_bringup sim.launch.py navigation:=true   # whole sim + Nav2
 ros2 launch rover_navigation safe_navigation.launch.py \
-  params_file:=/absolute/path/to/project_nav2_params.yaml
+  params_file:=$(ros2 pkg prefix rover_navigation)/share/rover_navigation/config/nav2_simulation.yaml
 ```
 
-Never substitute Nav2's TurtleBot/example parameter file as project tuning.
+Evidence: `rover_bringup/test/test_sim_navigation.py`,
+`workspaces/rover_core/experiments/EXP_NAV_001.md`. Never substitute Nav2's
+TurtleBot/example parameter file as project tuning, and never use these values
+as physical tuning.
+
+Behavior trees (`behavior_trees/`, ADR 2026-11-22 R13 dilim 2b): copies of the Humble default NavigateToPose/NavigateThroughPoses trees whose only change is `goal_checker_id="general_goal_checker"`; `controller_server` loads a second, `precise_goal_checker`, used by SurveyArea goals through rover_survey's own tree.

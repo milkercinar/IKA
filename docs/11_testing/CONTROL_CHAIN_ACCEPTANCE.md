@@ -48,6 +48,32 @@ fixture; they are not project navigation tuning or physical acceptance evidence.
 8. Verify the downstream `rover_vehicle` gate rejects nonzero private actuation when either final command or `/sensors/lidar/scan` freshness is invalid. Exact timeout and physical limits remain TBD until hardware/electrical review.
    Simulation evidence (MVP R7, ADR 2026-11-07): `colcon test --packages-select rover_bringup --ctest-args -R test_freshness_interlock` runs the real Humble Collision Monitor with an old-stamped scan and requires zero actuator output while `/cmd_vel` is nonzero, a ramped resume on fresh scans, and stops within `scan_timeout_s` / `command_timeout_s` plus 0.2 s. Physical/bench acceptance is still open.
 
+## Simulation Evidence (MVP R8, ADR 2026-11-11)
+
+`colcon test --packages-select rover_bringup --ctest-args -R test_sim_navigation`
+runs checks 2-6 in headless Gazebo with the whole stack
+(`sim.launch.py navigation:=true`: GLIM map, EKF, scan, `rover_vehicle`,
+`safe_navigation.launch.py` + `config/nav2_simulation.yaml`): exact publisher
+ownership; NavigateToPose around `obstacle_box_large`; `spin` and `backup`
+through `/cmd_vel_nav`; teleop priority at the mux with smoother limits; no
+direct `/cmd_vel` publisher sampled during any of them. Check 8 is
+`test_freshness_interlock` (R7). Results: `workspaces/rover_core/experiments/EXP_NAV_001.md`.
+
+Humble Collision Monitor zones are not direction-aware: a `stop` zone halts
+every command while a point is inside it, including turning or backing away
+(the rover locked up in front of a box), and the `approach` zone never
+triggered in Nav2 1.1.20 (measured). Since ADR 2026-11-11 "R8 ek" Collision
+Monitor only slows (`SandboxSlowdown`, CI forbids stop zones) and the hard stop
+is `rover_vehicle`'s direction-aware front gate: forward motion is zeroed while
+scan returns lie in `front_stop_zone_xy_m`; reversing and turning in place stay
+allowed. Evidence: `test_freshness_interlock` `test_2` (real Collision Monitor)
+and `rover_vehicle` unit tests. Behind the LiDAR mount plane the scan is blind,
+so reversing and turning in place are checked against the remembered
+`/mapping/traversability` (ADR 2026-11-11 "R8 Harita Kapısı"): a mapped
+obstacle blocks that motion, unobserved ground blocks reversing; the local
+costmap carries the same grid for the spin/backup collision checks. Evidence:
+`test_freshness_interlock` `test_3` and `rover_vehicle` unit tests.
+
 The current `safe_control_simulation.yaml` footprint, timeout and priority values
 are sandbox-only. They cannot be used as physical acceptance evidence.
 The graph-only test proves topology and publisher authority, not navigation,

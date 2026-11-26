@@ -86,4 +86,45 @@ describe("mission path", () => {
     v = applyEvent(v, poseWithMission(5, 5, "s2"), NOW);
     expect(v.path).toEqual({ missionId: "s2", points: [{ x: 5, y: 5 }] });
   });
+
+  it("keeps the last detections messages for the confirmation rule", () => {
+    const det = (classes: string[]): WsEvent => ({
+      type: "rover_message",
+      topic: "perception_detections",
+      message: envelope({
+        source: { sensor: "camera_front", frame_id: "camera_front_optical_frame", model_version: "m", dataset_version: "d" },
+        image: { width_px: 1280, height_px: 720 },
+        detections: classes.map((c) => ({ class_id: c, confidence: 0.9, bbox_px: { center_x: 1, center_y: 1, width: 1, height: 1 } })),
+      }),
+    });
+    let v = start;
+    for (let i = 0; i < 4; i++) v = applyEvent(v, det(i === 3 ? [] : ["person"]), NOW);
+    expect(v.detections).toHaveLength(3);
+    expect(v.detections[2].data.detections).toEqual([]);
+    expect(v.detections[2].receivedMs).toBe(Date.parse(NOW));
+    expect(v.snapshot?.topics.perception_detections).toBeDefined();
+  });
+});
+
+describe("event log in the rover view", () => {
+  const e1 = { id: "1", time: NOW, kind: "broker_lost", category: "link" as const, level: "error" as const, text: "koptu" };
+  const e2 = { ...e1, id: "2", kind: "broker_back", level: "info" as const, text: "geri geldi" };
+
+  it("takes the event list from the snapshot and adds live events", () => {
+    const view = applyEvent(emptyView, { type: "snapshot", snapshot: snapshot(), events: [e1] }, NOW);
+    const next = applyEvent(view, { type: "event", event: e2 }, NOW);
+    expect(next.events.map((e) => e.id)).toEqual(["1", "2"]);
+    expect(applyEvent(next, { type: "event", event: e2 }, NOW).events).toHaveLength(2);
+  });
+
+  it("after a reconnect the new snapshot's list replaces the old one", () => {
+    const before = applyEvent(start, { type: "event", event: e1 }, NOW);
+    const after = applyEvent(before, { type: "snapshot", snapshot: snapshot(), events: [e1, e2] }, NOW);
+    expect(after.events.map((e) => e.id)).toEqual(["1", "2"]);
+  });
+
+  it("keeps the event list when a pose arrives", () => {
+    const view = applyEvent(emptyView, { type: "snapshot", snapshot: snapshot(), events: [e1] }, NOW);
+    expect(applyEvent(view, localPose(1, 1), NOW).events).toHaveLength(1);
+  });
 });

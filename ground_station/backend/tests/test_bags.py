@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -73,6 +75,10 @@ class IdleTransport:
     def __init__(self):
         self.listeners = []
         self.state = None
+        # create_app also reads these (3D cloud folder, event log, silence clock).
+        self.settings = SimpleNamespace(cloud_dir=None)
+        self.events = SimpleNamespace(recent=lambda limit=200: [])
+        self.watch = SimpleNamespace(tick=lambda: None)
 
     def start(self):
         pass

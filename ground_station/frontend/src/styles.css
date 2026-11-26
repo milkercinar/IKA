@@ -53,6 +53,8 @@ h3 { font-size: 11px; margin: 16px 0 6px; text-transform: uppercase; letter-spac
 .link { display: flex; align-items: center; gap: 6px; }
 .link i { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 8px var(--bad); }
 .link.up i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.link.unknown { color: var(--muted); }
+.link.unknown i { background: var(--muted); box-shadow: none; }
 .link.down { color: var(--bad); }
 .meta { color: var(--muted); }
 .clock { font-family: var(--mono); font-size: 14px; padding-left: 14px; border-left: 1px solid var(--line-2); }
@@ -184,6 +186,62 @@ button:disabled { opacity: 0.3; cursor: default; }
 .area-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 .survey-panel .detail { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
 .buttons.wide-first { grid-template-columns: 1.8fr 1fr 1fr; }
+
+/* Detection panel (perception/detections). backpack = harmless marker object, never "hazard" colours. */
+:root { --person: #ff8a3d; --vehicle: #b48cff; --marker: #2fd0c8; }
+.sim-tag { color: var(--warn); border: 1px solid #ffb34066; border-radius: 4px; padding: 0 6px; margin-left: 8px; text-transform: none; letter-spacing: 0.04em; font-family: var(--mono); }
+.det-panel.stale { border-color: #ffb34066; }
+.cam { width: 100%; aspect-ratio: 16 / 9; display: block; background: #0a1017; border: 1px solid var(--line); border-radius: 8px; }
+.cam .box rect { fill: none; stroke-width: 6; }
+.cam .box text { font: 600 34px var(--mono); }
+.cam .box.person rect { stroke: var(--person); } .cam .box.person text { fill: var(--person); }
+.cam .box.vehicle rect { stroke: var(--vehicle); } .cam .box.vehicle text { fill: var(--vehicle); }
+.cam .box.marker rect { stroke: var(--marker); } .cam .box.marker text { fill: var(--marker); }
+.cam .box.unknown rect { stroke: var(--muted); } .cam .box.unknown text { fill: var(--muted); }
+.cam .box.pending { opacity: 0.45; } .cam .box.pending rect { stroke-dasharray: 18 12; }
+.cam-empty { fill: var(--muted); font: 40px var(--mono); text-anchor: middle; dominant-baseline: middle; }
+.det-list { list-style: none; margin: 10px 0 0; padding: 0; font-size: 13px; }
+.det-list li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.det-list li small { color: var(--ok); font-size: 11px; }
+.det-list li.pending { opacity: 0.55; } .det-list li.pending small { color: var(--muted); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--muted); }
+.dot.person { background: var(--person); } .dot.vehicle { background: var(--vehicle); } .dot.marker { background: var(--marker); }
+.det-panel .detail { display: block; margin-top: 8px; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* 2D / 3D view switch and the 3D cloud view */
+.main-col { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
+.main-col > .panel { flex: 1; min-height: 0; }
+.view-tabs { display: flex; gap: 6px; }
+.view-tabs .tab { padding: 6px 14px; }
+.cloud-files { display: flex; gap: 6px; }
+.cloud-files .tab { padding: 6px 10px; font-size: 12px; }
+/* The canvas is taken out of the flow (absolute), so it never pushes the card taller than
+   the space left above the event log; the ResizeObserver sizes it to this box. */
+.cloud-wrap { flex: 1; min-height: 200px; position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.cloud-wrap canvas { display: block; position: absolute; inset: 0; }
+.cloud-foot { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.error-inline { color: var(--bad); }
+.axes-key { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.axes-key i { width: 10px; height: 3px; display: inline-block; }
+.ax-x { background: #ff4040; } .ax-y { background: #40ff40; } .ax-z { background: #4080ff; }
+
+/* Event log (under the map). Newest on top; the level shows as a coloured dot. */
+.main-col > .panel.events { flex: 0 0 auto; height: 190px; display: flex; flex-direction: column; padding: 12px 14px; }
+.events-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.events-head h2 { margin: 0; }
+.events-head h2 span { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 8px; }
+.events-tools { display: flex; gap: 4px; flex-wrap: wrap; }
+.events-tools .tab { padding: 4px 9px; font-size: 12px; }
+.event-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; font-size: 13px; }
+.ev { display: grid; grid-template-columns: 64px 10px 1fr; gap: 8px; align-items: center; line-height: 1.35; padding: 3px 2px; border-bottom: 1px solid var(--line); }
+.ev time { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.ev i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); align-self: center; }
+.ev.warn i { background: var(--warn); }
+.ev.warn span { color: var(--warn); }
+.ev.error i { background: var(--bad); box-shadow: 0 0 6px var(--bad); }
+.ev.error span { color: #ff8a95; }
+.events .empty { color: var(--muted); font-size: 13px; margin: 6px 0; }
+@media (max-width: 960px) { .main-col > .panel.events { height: 260px; } }
 
 /* Kayitlar (rosbag) paneli. Yan sutun panelleri sikismasin; sutun kendisi kayar. */
 .side > .panel { flex-shrink: 0; }

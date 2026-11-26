@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>rover_gateway</name>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
   <description>ROS 2 to MQTT/API boundary; remote clients never require raw DDS.</description>
   <maintainer email="TBD@example.invalid">İKA Team</maintainer>
   <license>TBD</license>
@@ -12,6 +12,8 @@
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>nav2_msgs</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>rover_interfaces</exec_depend>
+  <exec_depend>rover_survey</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>vision_msgs</exec_depend>
   <exec_depend>python3-jsonschema</exec_depend>

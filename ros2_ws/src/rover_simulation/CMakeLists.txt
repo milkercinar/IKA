@@ -16,7 +16,7 @@ install(
 )
 
 install(
-  PROGRAMS scripts/synthetic_ground_detector.py scripts/sim_imu_adapter.py
+  PROGRAMS scripts/synthetic_ground_detector.py scripts/sim_imu_adapter.py scripts/sim_sensor_fault_gate.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -41,6 +41,7 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_synthetic_detector test/test_synthetic_detector.py TIMEOUT 60)
   ament_add_pytest_test(test_sim_imu_adapter test/test_sim_imu_adapter.py TIMEOUT 60)
+  ament_add_pytest_test(test_sim_sensor_fault_gate test/test_sim_sensor_fault_gate.py TIMEOUT 60)
   ament_add_pytest_test(test_terrain test/test_terrain.py TIMEOUT 120)
 endif()
 

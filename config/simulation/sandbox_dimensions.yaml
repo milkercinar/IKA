@@ -1,6 +1,6 @@
 schema_version: "1.2"
 status: simulation_only
-revision: sandbox_v0.5_lidar_ahead_of_hull_front
+revision: sandbox_v0.6_nav_footprint_and_stop_zone
 evidence_source: owner_reported_as_is_envelope_plus_simulation_placeholders
 # Owner-reported as-is outer envelope of the existing tracked tank. These three
 # values are evidence; everything else in this file is a labeled simulation
@@ -19,11 +19,39 @@ base_envelope:
   width_m: 0.772
   hull_height_m: 0.486
   height_m: 0.70
-  collision_monitor_polygon_xy_m:
-    - [0.65, 0.386]
+  # Nav2 footprint (MVP R8): the measured hull plus the future removable front
+  # module around ground_detector_link (x 0.85 = detector origin + 0.1, the
+  # same front edge lidar_self_filter uses; half width 0.20 = the sim marker).
+  # The module values are simulation placeholders, not a module envelope claim.
+  navigation_footprint_xy_m:
+    - [0.85, 0.20]
+    - [0.85, -0.20]
     - [0.65, -0.386]
     - [-0.65, -0.386]
     - [-0.65, 0.386]
+    - [0.65, 0.386]
+  # lidar_self_filter removes every return inside the own-body box (x -0.70..0.90,
+  # |y| <= 0.436, rover_navigation scan_projection.launch.py), so any zone must
+  # reach past that box or it can never see a point (R8 finding).
+  # Front stop zone (rover_vehicle, direction-aware, ADR 2026-11-11 R8 ek): forward
+  # motion is zeroed while scan returns lie here; reversing and turning stay
+  # allowed. 0.10 m past the box ahead; it starts beyond the footprint's
+  # circumscribed radius (0.873 m), so turning in place cannot sweep into a
+  # point it holds. Placeholder distances, not a braking or safety analysis.
+  front_stop_zone_xy_m:
+    - [1.00, 0.486]
+    - [1.00, -0.486]
+    - [0.00, -0.486]
+    - [0.00, 0.486]
+  # Collision Monitor slowdown zone: commands are scaled down while points are
+  # in it. Humble stop zones block backing away too and its approach zone never
+  # triggered (Nav2 1.1.20), so Collision Monitor only slows (0.6 m ahead of the
+  # box edge); the hard stop is the front stop zone above. Placeholder.
+  collision_monitor_slowdown_polygon_xy_m:
+    - [1.50, 0.486]
+    - [1.50, -0.486]
+    - [-0.75, -0.486]
+    - [-0.75, 0.486]
 tracked_base:
   # base_link sits at the track centerline height, centered in x/y.
   base_link_height_above_ground_m: 0.12

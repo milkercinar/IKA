@@ -10,6 +10,7 @@ CURRENT_PATTERN = re.compile(r"^Current MVP:\s*(\S+)\s*$", re.MULTILINE)
 ROW_PATTERN = re.compile(
     r"^\|\s*([A-Z]\d+)\s*\|\s*(.+?)\s*\|\s*([A-Z_]+)\s*\|", re.MULTILINE
 )
+ID_ROW_PATTERN = re.compile(r"^\|\s*[A-Z]\d+\s*\|.*$", re.MULTILINE)
 SECTION_PATTERN = re.compile(r"^###\s+([A-Z]\d+)\s+—\s+(.+)$", re.MULTILINE)
 SECTION_STATUS_PATTERN = re.compile(r"^-\s+Durum:\s*([A-Z_]+)\s*$", re.MULTILINE)
 
@@ -46,6 +47,10 @@ def parse_plan(text: str) -> Plan:
     rows = ROW_PATTERN.findall(text)
     if not rows:
         raise ValueError("MVP plan summary table has no rows")
+    # A row whose status cell carries extra words would silently drop out of every check.
+    for line in ID_ROW_PATTERN.findall(text):
+        if not ROW_PATTERN.match(line):
+            raise ValueError(f"MVP table row does not parse (status cell must be one status word): {line[:80]}")
     sections = {}
     headings = list(SECTION_PATTERN.finditer(text))
     for index, heading in enumerate(headings):

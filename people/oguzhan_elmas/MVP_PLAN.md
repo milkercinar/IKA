@@ -1,7 +1,7 @@
 # Oğuzhan Elmas — MVP Planı
 
-Current MVP: R8
-Son güncelleme: 2026-11-07
+Current MVP: R13
+Son güncelleme: 2026-11-23
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
 Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edilebilir MVP'lere bölünmüş halidir. Hangi AI (AI araçları) açılırsa açılsın **nerede kalındığını ve sıradaki işi buradan okur.** Ayrıntılı geçmiş [AI_WORKLOG.md](AI_WORKLOG.md) içindedir; bu dosya ileriye dönük plandır.
@@ -10,7 +10,7 @@ Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edil
 
 Root [deadlines.pdf](../../deadlines.pdf) Otonom W01-W14 ve ortak G01-G12 kontrol kapıları için **hedef takvimdir**; kutu ancak ölçüm/test/dosya kanıtıyla işaretlenir. Bu plan, o hedeflere giden teknik bağımlılık ve kabul sırasıdır. Takvim tarihi bir MVP'yi `DONE` yapmaz; gecikme varsa gerçek durum/engel kaydedilir, bitmemiş MVP atlanmaz. Yazılım/simülasyon için hedef **31 Aralık 2026** (W10 içi), koşullu fiziksel teslim için **31 Ocak 2027**'dir. Büyük sensörlerin Aralık başında gelişi varsayımdır, envanter kanıtı değildir.
 
-**Şu anki Rover Core işi R8:** R1-R5 2026-10-28/29'da, R6 (GLIM 3B harita + 2D/2.5D projeksiyon, `EXP_SLAM_001`) ve R7 (`rover_vehicle` tazelik kilidi) 2026-11-07'de Gazebo'da tamamlandı. Kalan zorunlu sıra `R8 → R13 → R14 → R9 → R15 → R10 → R11 → R12`'dir. R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R hattını bloke etmez.
+**Şu anki Rover Core işi R13:** R1-R5 2026-10-28/29'da, R6 (GLIM 3B harita + 2D/2.5D projeksiyon, `EXP_SLAM_001`) ve R7 (`rover_vehicle` tazelik kilidi) 2026-11-07'de, R8 (Nav2 + teleop komut zinciri, `EXP_NAV_001`) 2026-11-11'de Gazebo'da tamamlandı. Kalan zorunlu sıra `R13 → R14 → R9 → R15 → R10 → R11 → R12`'dir. R7/R8 güvenli hareket ve Nav2 kabulü, SurveyArea'nın sahte/Gazebo görevinin otonom yürütülmesinden önce gelir. AI/Ground teslimleri kendi branch'lerinde paralel ilerler; Oğuzhan'ın MVP kabulü ilgili handoff kanıtı gelince tamamlanır. H hattı yalnız fiziksel kanıt/güvenlik kapılarıyla paraleldir; R hattını bloke etmez.
 
 ## TURAN ürün yönü (2026-11-04) ile ilişki
 
@@ -62,10 +62,10 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R5 | Lokal EKF (`odom -> base_link`) | DONE | R4 | `/localization/odometry`; `odom -> base_link`'in tek yayıncısı EKF |
 | R6 | Core 3D mapping + Nav map products | DONE | R5 | 3D stack/2.5D derivation ADR; `/mapping/points`, `/mapping/map`, `/mapping/traversability`; `EXP_SLAM_001` |
 | R7 | `rover_vehicle` freshness interlock | DONE | R4, R6 | Bayat `/cmd_vel` veya `/sensors/lidar/scan`'de sıfır hız |
-| R8 | Nav2 + teleop komut zinciri kabulü | NEXT | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
-| R13 | Bounded coverage + survey state | TODO | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
-| R14 | Synthetic anomaly + hazard keep-out/replan | TODO | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`) |
-| R9 | Gateway ROS tarafı v1.3 | TODO | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
+| R8 | Nav2 + teleop komut zinciri kabulü | DONE | R6, R7 | Hedefe gidiş, spin/backup, teleop, bayat girdi testleri (`EXP_NAV_001`) |
+| R13 | Bounded coverage + survey state | IN_PROGRESS | R6, R8 | `SurveyArea`, coverage lanes/state/progress; no safe/cleared inference (`EXP_SURVEY_001`) |
+| R14 | Synthetic anomaly + hazard keep-out/replan | BLOCKED | R3, R8, R13, AI evidence handoff | suspected-hazard zone, autonomous alternate route, unreachable/partial outcome (`EXP_GROUND_001`); dilim 1 sim kabulü 2026-11-23, kalan madde 4 B4'e bağlı |
+| R9 | Gateway ROS tarafı v1.3 | DONE | R8, R14 | Navigate + SurveyArea; telemetry/mission/survey/anomaly/route schema parity |
 | R15 | Ön RGB-LiDAR renkli 3B bulut entegrasyonu | TODO | R3, R6, AI kalibrasyon/çıktı handoff | `/perception/lidar/colorized_points`, sim kalibrasyon ve `EXP_FUSION_001` |
 | R10 | Ground Station ile survey uçtan uca sim entegrasyonu | TODO | R9, R15, Zeynep handoff | UI polygon -> 3D map/coverage/anomaly/replan/route/status görünür |
 | R11 | Visual + ground-anomaly perception bağlantısı | TODO | R9, AI handoff | camera detections and detector anomaly evidence -> MQTT -> UI |
@@ -190,55 +190,60 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### R8 — Nav2 + teleop komut zinciri kabulü
 
-- Durum: NEXT
-- Takvim hedefi: W04 (16-22 Kas), R13/R14 otonom yürütmeden önce.
+- Durum: DONE
+- Takvim hedefi: W04 (16-22 Kas), R13/R14 otonom yürütmeden önce. 2026-11-11 simülasyonda erken tamamlandı.
 - Hedef: `CONTROL_CHAIN_ACCEPTANCE.md`'nin tamamı.
 - Kapsam: Proje Nav2 params dosyası (sim footprint `sandbox_dimensions.yaml` ile uyumlu); `safe_navigation.launch.py` + SLAM/EKF birlikte; `teleop_twist_keyboard` → `/cmd_vel_teleop`; `/navigation/status` adapter'ı.
 - Kabul kriterleri:
-  - [ ] Haritada tek hedefe otonom gidiş; engelden kaçınma (`EXP_NAV_001`).
-  - [ ] Spin/backup recovery sırasında doğrudan `/cmd_vel` yayıncısı oluşmuyor (`check_velocity_authority.py --full-chain`).
-  - [ ] Teleop mux önceliğiyle devralıyor ve yine smoother + Collision Monitor'den geçiyor.
-  - [ ] Bayat girdi testleri R7 ile birlikte geçiyor; `_shared/HANDOFF.md` komut zinciri kaydı kapanıyor.
-- Son oturum: —
+  - [x] Haritada tek hedefe otonom gidiş; engelden kaçınma (`EXP_NAV_001`).
+  - [x] Spin/backup recovery sırasında doğrudan `/cmd_vel` yayıncısı oluşmuyor (`check_velocity_authority.py --full-chain`).
+  - [x] Teleop mux önceliğiyle devralıyor ve yine smoother + Collision Monitor'den geçiyor.
+  - [x] Bayat girdi testleri R7 ile birlikte geçiyor; `_shared/HANDOFF.md` komut zinciri kaydı kapanıyor.
+- Son oturum: 2026-11-11 — `R8-NAV2-CHAIN-034`: proje Nav2 parametreleri `config/nav2_simulation.yaml` (Regulated Pure Pursuit, NavFn, global `/mapping/traversability`, lokal tarama, inf temizlemez, `assisted_teleop` yok); `sim.launch.py navigation:=true`; `/navigation/status` aktarıcısı; ayak izi gövde + ön modül, Collision Monitor bölgesi öz-filtre kutusunun dışına taşındı (eski bölge kutunun içindeydi, hiç tetiklenemezdi), ince son çare bandı (Humble bölgesi yönden bağımsız, dönüş/geri gitmeyi de durdurur); ADR "R8 Nav2 Proje Parametreleri". `test_sim_navigation`: (10, 3.5) hedefi SUCCEEDED, kutuya en az 1.18 m, hata 0.37-0.38 m; spin 1.57-1.59 rad, backup 0.29-0.30 m; teleop önceliği, `/cmd_vel` ≤ 0.80 rad/s, Nav2 devam; direkt `/cmd_vel` yayıncısı 0. Tam suit 124 test, 0 hata. Fiziksel değerler TBD, fiziksel hareket kapısı kapalı. Tek sonraki adım: R13 bounded coverage + survey state.
 
 ### R13 — Bounded coverage + survey state
 
-- Durum: TODO
+- Durum: IN_PROGRESS
 - Takvim hedefi: W05 (23-29 Kas), G03 ilk entegrasyon kesiti; Nav2 hareket kabulü R8'e bağlı.
 - Hedef: Ground Station'ın verdiği local-map polygon içindeki ulaşılabilir alanı audit edilebilir policy ile taramak.
-- Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı. R6'dan taşınan: haritayı (`/mapping/points` + 2D/2.5D ızgaralar) görev başına sürüm/zaman/frame bilgisiyle kaydetme ve geri yükleme.
+- Kapsam: `SurveyArea`, detector swath/overlap/footprint/localization uncertainty config, forward/large-radius lane planning, `/mapping/survey_state`, `/mission/survey_status`; unknown/degraded/unreachable ayrımı. R6'dan taşınan: haritayı (`/mapping/points` + 2D/2.5D ızgaralar) görev başına sürüm/zaman/frame bilgisiyle kaydetme ve geri yükleme. (2026-11-23: `mission_map_recorder`/`mission_map_player`, ADR "R13 Görev Başına Harita Arşivi"; Gazebo EXP_HAZARD_001 R9 regresyonu 3/3 arşiv denetimiyle; arşive yeniden konumlanma açık.)
 - Kabul kriterleri:
-  - [ ] Self-intersecting/invalid/WGS84 polygon rejected; valid local-map polygon accepted.
-  - [ ] Only valid health/pose/height samples create `scanned_no_indication`; terminology tests reject safe/cleared inference.
-  - [ ] Pivot/reverse never sweeps unvalidated ground unless policy proves coverage.
-  - [ ] Requested/reachable/scanned/degraded/unknown/unreachable area metrics recorded in `EXP_SURVEY_001`.
-- Son oturum: —
+  - [x] Self-intersecting/invalid/WGS84 polygon rejected; valid local-map polygon accepted. (dilim 1: `test_coverage.py`, `test_sim_survey` test_1)
+  - [x] Only valid health/pose/height samples create `scanned_no_indication`; terminology tests reject safe/cleared inference. (dilim 1: geçerlilik + terminoloji testleri; yükseklik pozdan türetiliyor, okumada alan yok)
+  - [ ] Pivot/reverse never sweeps unvalidated ground unless policy proves coverage. (Kısmi: geri gitme her zaman denetleniyor (dilim 2b); boşluk turu dönüşleri yalnız taranmış zeminde (dilim 2c); dedektör geçersizken araç tutuluyor; şerit parçası uçlarındaki dönüşler ölçülüyor, en çok 0.16 m² / tarama — dilim 2d: şerit uçlarını dönüş yarıçapı kadar poligon dışına uzatmak)
+  - [x] Requested/reachable/scanned/degraded/unknown/unreachable area metrics recorded in `EXP_SURVEY_001`. (dilim 1 nominal; dilim 2b engelli EXP_SURVEY_003 3 tekrar × 3 düzen; dilim 2c bozulmuş dedektör EXP_SURVEY_004 3 tekrar)
+- Son oturum: 2026-11-23 — `R9-GATEWAY-044` içinde R13 harita arşivi Gazebo'da doğrulandı (tarama sonu arşiv, 5 katman, sağlamalar, kanıt ızgarası son yayınla aynı; 3/3). Açık: arşive yeniden konumlanma, Ground Station'a arşiv aktarımı (R10/T5), Pivot kriterinin sahip incelemesi, büyük kutu süresi.
+- Önceki oturum: 2026-11-22 — `R13-SURVEY-SLICE2D-042` (dilim 2a `R13-SURVEY-SLICE2A-038`, 2b `R13-SURVEY-SLICE2B-040`, 2c `R13-SURVEY-SLICE2C-041`): engelli alanda kilitlenmesiz ve `completed` tarama (boşluk kapatma turu, taranmış izde geri çekilen kapalı döngü yoklamalar, Nav2/araç paletli uyumu), bozulmuş dedektörde yeniden tarama ve araç tutma, şerit ucu dönüşleri poligon dışında (kabul 3: poligon içinde gövde girişleri yalnız Nav2 geçişlerinde, ≤ 0.12 m²). Açık: sınır dışı dönüş zemini için sahip incelemesi, Nav2 geçişleri, harita kaydet/geri yükle, süre verimliliği. Tek sonraki adım: R14 dilim 1 Gazebo kabulü.
+- Önceki oturum: 2026-11-11 — `R13-SURVEY-SLICE1-037`: `rover_survey` SurveyArea (`survey_area`), boustrophedon şeritler, kanıt ızgarası, durum/rota, Gateway tarama köprüsü (ADR "R13 Dilim 1"). Gazebo 4 × 3 m alan `completed` 12/12 m²; canlı UI yolu `partial` (%2.7 kalıntı). Açık: kabul 3 (şerit uçlarında yerinde dönüş taranmamış zemini süpürmemeli), bozulmuş/erişilemez senaryo metrikleri, harita kaydet/geri yükle. Tek sonraki adım: R13 dilim 2.
 
 ### R14 — Synthetic anomaly + hazard keep-out/replan
 
-- Durum: TODO
+- Durum: BLOCKED
+- Durum notu: dilim 1 simülasyonda kabul edildi (2026-11-23); kalan madde 4 AI anomali düğümü B4 ve gerçek EXP_GROUND_001 bağlantısını bekliyor (Baran). R hattında tek `IN_PROGRESS` kuralı için `BLOCKED` (2026-11-23 düzeltme: önceki kayıt durum hücresine açıklama eklemişti ve doğrulayıcı satırı atlıyordu).
 - Takvim hedefi: W05 ilk keep-out/replan, W07 sentetik survey regresyonu; G03 partial olabilir.
 - Hedef: Detector indication'ı haritada suspected-hazard bölgesine dönüştürmek ve kalan reachable coverage'a otonom devam etmek.
 - Bağımlılık: R3/R8/R13 ve İlker/Baran'ın contract-valid anomaly evidence node'u veya açıkça etiketli deterministic baseline.
 - Kapsam: `/perception/ground_anomalies` -> `/mapping/hazard_zones` -> Nav2 keep-out, `/navigation/survey_route`, silent event/audit and route revision.
 - Kabul kriterleri:
-  - [ ] Repeated synthetic observations form stable anomaly ID/uncertainty zone; single event is not called confirmed mine.
-  - [ ] Valid alternate path replans without per-event operator approval and never enters keep-out.
-  - [ ] No valid path marks subarea unreachable and mission partial/failed; no forced crossing.
-  - [ ] `EXP_GROUND_001` and `EXP_NAV_###` record false events/localization/replan/keep-out metrics.
-- Son oturum: —
+  - [x] Repeated synthetic observations form stable anomaly ID/uncertainty zone; single event is not called confirmed mine. (EXP_HAZARD_001 deneme 7: tek kararlı anomali, n 11–17, hata 0.12–0.16 m, `SUSPECTED_HAZARD`; Rover Core'un etiketli geçici üreticisiyle, B4 değil)
+  - [x] Valid alternate path replans without per-event operator approval and never enters keep-out. (`hazard_replan`, keep-out içinde gövde 0.00 m², EXP_HAZARD_001 ve EXP_SURVEY_003 kabul 3, 3/3)
+  - [x] No valid path marks subarea unreachable and mission partial/failed; no forced crossing. (kanonik madde 7: `only through keep-out` alanı erişilemez, tarama gerekçeli `partial`)
+  - [ ] `EXP_GROUND_001` and `EXP_NAV_###` record false events/localization/replan/keep-out metrics. (Kısmi: replan/keep-out/konum hatası EXP_HAZARD_001'de; yanlış olay metrikleri ve EXP_GROUND_001 bağlantısı Baran'ın B4 düğümüyle)
+- Son oturum: 2026-11-23 — `R14-HAZARD-SLICE1-043`: belirti → `/perception/ground_anomalies` (etiketli geçici üretici) → `rover_hazard` bölge + şişirilmiş Nav2 keep-out maskesi → hedef iptali, kendi izinden/yaklaşma zemininden geri çekilme, onaysız yeniden planlama; madde 7 sınıflaması; dönüş noktası denetimi ve şerit sürdürme; sonda planlanan çizgide; boşlukta dedektör beklemesi. Üç kabul zinciri (r14k, r14m geçmedi; r14q 9/9 geçti). Açık: sahip incelemeleri (yaklaşma zemini, kendi iz, sürdürülen şerit ucu poligon içinde), büyük kutu süresi, B4. Tek sonraki adım: R9 Gateway (harita arşivi ve survey/anomali köprüsü).
 
 ### R9 — Gateway ROS tarafı v1.3
 
-- Durum: TODO
+- Durum: DONE
+- Durum notu: 2026-11-23 bütün kriterler simülasyonda geçti; gerçek broker kimlik/TLS ve yeniden bağlanma R12 kapsamında.
 - Takvim hedefi: W06 (30 Kas-06 Ara); G04 için Gazebo dış sınırı.
 - Hedef: Ground Station'ın Gazebo rover'ı Fake Rover ile aynı sözleşmeden sürebilmesi.
 - Kapsam: Existing navigate/stop/return-home plus `command/survey_area` -> `SurveyArea`; telemetry/mission plus survey status, ground anomalies and candidate route; schema validation/dedupe/stale/retained rules. Raw point cloud/video/detector packets never MQTT.
 - Kabul kriterleri:
-  - [ ] `interfaces/examples` ve negatif vakalar Gateway üzerinden geçiyor. (Kısmi: telemetri örnekleri ve negatif şema vakaları `rover_gateway/test/test_telemetry.py`'de; komut örnekleri açık.)
-  - [ ] Yerel broker ile navigate → running → completed akışı gözleniyor.
-  - [ ] Aynı `message_id` iki kez çalışmıyor; bayat retained durum reddediliyor.
-- Son oturum: 2026-11-08 — Plan değişikliği (Oğuzhan, "tamam başla"): 13 Kasım sunumu için yalnız **telemetri dilimi** (`GATEWAY-TELEMETRY-033`) R8'in önüne çekildi; sim/bag → MQTT pose/status/battery → Zeynep'in backend/UI'ı (ADR "Gateway Telemetri Dilimi"). Komut köprüsü, dedupe ve survey kısmı R9'da kalır; R sırası ve Current MVP R8 değişmez.
+  - [x] `interfaces/examples` ve negatif vakalar Gateway üzerinden geçiyor. (telemetri: `test_telemetry.py`; komut örneklerinin hepsi ve zorunlu negatif vakalar alımdan: `test_commands.py`, 2026-11-22 `2683f6c`)
+  - [x] Yerel broker ile navigate → running → completed akışı gözleniyor. (2026-11-11 komut dilimi: canlı GUI sim + mosquitto + `gs-backend`; stop → cancelled, return_home dahil. 2026-11-23 survey_area için otomatik: `test_sim_gateway_survey.py` EXP_GATEWAY_001 3/3, geçersiz mesaj 0.)
+  - [x] Aynı `message_id` iki kez çalışmıyor; bayat retained durum reddediliyor. (komut dedupe ve retained komut reddi `test_commands.py`'de; SurveyArea yolunda aynı `message_id` Gazebo'da tek `accepted`, EXP_GATEWAY_001 3/3)
+- Son oturum: 2026-11-23 — `R9-GATEWAY-044`: `/perception/ground_anomalies` → MQTT `perception/ground_anomalies` (yalnız etkin tarama, tam liste, ≤ 1 Hz, retained değil, şema denetimli); komut örnekleri ve negatif vakalar alımdan; Gazebo + Gateway + broker uçtan uca test EXP_GATEWAY_001 3/3 (geçersiz 0, tek `accepted`, `completed`, anomali hatası 0.13–0.17 m, retained kuralları). R13 harita arşivi aynı dalda Gazebo'da 3/3. MQTT 1.1.0 / payload 1.0.0 değişmedi. Açık (R12): broker yeniden başlayınca retained durumu yeniden gönderme, kimlik/TLS. Tek sonraki adım: R15 renkli bulut açılış argümanı.
+- Önceki oturum: 2026-11-08 — Plan değişikliği (Oğuzhan, "tamam başla"): 13 Kasım sunumu için yalnız **telemetri dilimi** (`GATEWAY-TELEMETRY-033`) R8'in önüne çekildi; sim/bag → MQTT pose/status/battery → Zeynep'in backend/UI'ı (ADR "Gateway Telemetri Dilimi"). Komut köprüsü, dedupe ve survey kısmı R9'da kalır; R sırası ve Current MVP R8 değişmez. 2026-11-11 — Oğuzhan'ın isteğiyle **komut dilimi** de öne çekildi (`GATEWAY-COMMANDS-035`, ADR "Gateway Komut Dilimi"): navigate/stop/return_home → Nav2, `mission/status`, `autonomous`; `survey_area` R13'e kadar `failed SURVEY_NOT_AVAILABLE`. R9'da kalan: SurveyArea, survey_status/route/anomaly köprüsü. R sırası ve Current MVP R13 değişmez.
 
 ### R15 — Ön RGB-LiDAR renkli 3B bulut entegrasyonu
 
@@ -247,10 +252,10 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Hedef: Minimum tek ön RGB kamera ile görünen LiDAR noktalarını renkleyip canonical core 3B çıktıyı Ground Station görüntüleme hattına devretmek.
 - Kapsam: AI/Perception'ın intrinsic/extrinsic/zaman eşleşmesi fixture'ını Rover Core TF ve sim LiDAR/kamera akışıyla doğrulama; `/perception/lidar/colorized_points` tip/frame/QoS'u ve 3B görüntüleme aktarım sınırını koruma. Noktalar kamera FOV dışında renksiz kalabilir; gerçek kamera/LiDAR kalibrasyonu claim edilmez.
 - Kabul kriterleri:
-  - [ ] Sim kalibrasyon dosya revizyonu, TF ve timestamp eşleşmesi kayıtlı; sözleşme dışı frame/topic yok.
-  - [ ] Colorized point cloud canonical topic'te yayınlanıyor; görünür/görünmez noktalar ve reprojection hatası `EXP_FUSION_001` ile ölçülüyor.
-  - [ ] Zeynep'e 3B veri biçimi/örnek/perf handoff'u verildi; UI/Gateway bunu ayrı katmanda tüketebilir.
-- Son oturum: —
+  - [x] Sim kalibrasyon dosya revizyonu, TF ve timestamp eşleşmesi kayıtlı; sözleşme dışı frame/topic yok. (EXP_COLOR_001 3/3: `colorizer_node.yaml` değişmeden, sim TF/kamera bilgisi; damgaların %100'ü bir tarama damgasına eşit; tek yayıncı, `map`, sözleşme alanları)
+  - [x] Colorized point cloud canonical topic'te yayınlanıyor; görünür/görünmez noktalar ve reprojection hatası `EXP_FUSION_001` ile ölçülüyor. (İlker EXP_FUSION_001–003; kanonik açılış `sim.launch.py colorized_points:=true`, EXP_COLOR_001 kutu geometrisi/rengi durma ve dönüşte)
+  - [ ] Zeynep'e 3B veri biçimi/örnek/perf handoff'u verildi; UI/Gateway bunu ayrı katmanda tüketebilir. (Kısmi: İlker'in `ai/samples/ground_station_v0.1` PLY örneği ve handoff'u 2026-11-25; Zeynep'in geri bildirimi ve 3B aktarım sınırı (T5) açık)
+- Son oturum: 2026-11-23 — `R15-COLOR-BRINGUP-045`: `sim.launch.py colorized_points:=true` İlker'in renklendiricisini kanonik simde açar (varsayılan kapalı, CPU). EXP_COLOR_001 deneme 1 entegrasyon kusuru buldu (`--symlink-install` ile düğüm modülünü bulamıyor); açılışta kapsamlı `PYTHONPATH` ile çözüldü, kalıcı düzeltme İlker'e devredildi. Deneme 2 3/3: damga eşleşmesi 1.000, görüşte 1.0000, kutu noktaları kutu üstünde ve kahverengi (durma ve dönüş). Durum `TODO` kalır (R hattında tek `IN_PROGRESS`: R13). Açık: madde 3 (Zeynep), tespit düğümü açılışı (Oğuzhan'ın ONNX/model kararı). Tek sonraki adım: R12 broker yeniden bağlanma ve retained tazeliği.
 
 ### R10 — Ground Station ile survey uçtan uca sim entegrasyonu
 
@@ -274,7 +279,13 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Kabul kriterleri:
   - [ ] Sim kamera görüntüsü AI node'una ulaşıyor.
   - [ ] Tespitler şemaya uygun olarak MQTT'de ve UI'da görünüyor.
-- Son oturum: —
+- Karar (2026-11-24, ADR "R11/R15 Algılama ..."):
+  - model dosyaları `ai-models-v1` pre-release ile (İlker yükler);
+  - algılama sim imajında (`onnxruntime` 1.23.2 CPU);
+  - `sim.launch.py detections:=true` (model ya da runtime yoksa sim açılır, neden günlükte);
+  - çeviri fonksiyonu İlker'in PR'ı, Gateway bağlantısı ve uçtan uca test Rover Core'da;
+  - sürüm meta verisi `/perception_detector` parametrelerinden.
+- Son oturum: 2026-11-24 — `R11-PERCEPTION-BRINGUP-053`: `detections` / `detections_model` argümanları, `Dockerfile.sim` onnxruntime katmanı, `test_sim_detections.py` (iki durumu da sınar), `GIT_WORKFLOW` ön sürüm kuralı, `xhost` düzeltmesi, İlker'in HANDOFF kayıtlarına Rover Core yanıtı. Durum `TODO` kalır (R hattında tek `IN_PROGRESS` R13). Tek sonraki adım: İlker'in çeviri fonksiyonu PR'ı ve `ai-models-v1` yüklemesi.
 
 ### R12 — Hata senaryoları ve `sim-v0.1` sürümü
 
@@ -283,9 +294,9 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Hedef: İlk gösterilebilir simülasyon sürümü.
 - Kapsam: Sensor/detector/localization loss, degraded scan, no valid route, MQTT reconnect, low battery (sim), cancellation; explicit partial/fail and no unsafe claim; release checklist. `develop` -> `main` terfisi ayrı yetkili release adımıdır.
 - Kabul kriterleri:
-  - [ ] Hata senaryolarında sistem güvenli durumda ve anlaşılır hata veriyor.
-  - [ ] Repro demo/test/parametre ve açık sınırlar `develop` üzerinde 31 Aralık kabulü için kayıtlı; release checklist sonucu ve `main` terfisi ayrı kayıtta.
-- Son oturum: —
+  - [ ] Hata senaryolarında sistem güvenli durumda ve anlaşılır hata veriyor. (Kısmi, simülasyon: bozulmuş dedektör EXP_SURVEY_004; geçerli rota yok / bölge arkası madde 7 EXP_HAZARD_001; MQTT broker kesintisi EXP_GATEWAY_002 3/3; operatör durdurması EXP_GATEWAY_003 3/3; lokalizasyon kaybı (GLIM düzeltmesi kesilir) EXP_SURVEY_005 3/3; LiDAR kaybı EXP_SURVEY_006 3/3; dedektör sessizliği (okuma gelmez) EXP_SURVEY_007 3/3. Düşük batarya (sahip kararı 2026-11-24, simülasyon eşikleri %20 uyarı / %10 kritik): uyarıda yeni tarama `BATTERY_LOW` ile reddedilir, kritikte tarama `partial` durur ve araç kendi izinden başlangıca döner, EXP_SURVEY_008 3/3. Açık: kamera kaybı (tarama kararına girmez), Fake Rover batarya eşitliği (Zeynep), gerçek paket eşikleri TBD)
+  - [ ] Repro demo/test/parametre ve açık sınırlar `develop` üzerinde 31 Aralık kabulü için kayıtlı; release checklist sonucu ve `main` terfisi ayrı kayıtta. (Taslak: [SIM_V0_1_RELEASE_CHECKLIST.md](../../docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md) ve `scripts/run_sim_acceptance.sh`; aday commit ve sonuç kaydı henüz yok.)
+- Son oturum: 2026-11-23 — `R12-GATEWAY-RECONNECT-046` (ilk R12 dilimi, R sırasından öne alınmış hata senaryosu işi; durum `TODO` kalır, R hattında tek `IN_PROGRESS` R13): Gateway son görevin retained durumunu 10 s'de bir yeniler (backend 30 s'den eskiyi reddeder), broker yeniden bağlanınca durum/tarama/rota/anomali listesini hemen gönderir, tarama sırasında anomali listesini 10 s'de bir yineler, paho beklemesi ≤ 5 s; durdurulan/değiştirilen taramanın durumu `cancelled` biter. EXP_GATEWAY_002 3/3 (R12 öncesi Gateway karşılaştırması geçmedi), EXP_GATEWAY_003 3/3. İkinci dilim `R12-LOCALIZATION-LOSS-047`: tarama örneği son kabul edilen GLIM düzeltmesinden 2.0 s'den eskiyse geçersiz (köprü tutulan `map → odom`'u taze damgayla yayınladığı için eski denetim hiç tetiklenmiyordu); araç yerinde bekler, 60 s sonra `partial` ve "map pose not current (localization lost)" ile biter. EXP_SURVEY_005 3/3, faults/hazard/survey regresyonu geçti, normal koşuda en büyük yaş 0.10 s. Üçüncü dilim `R12-SENSOR-LOSS-048`: simülasyona özel LiDAR arıza kapısı (`lidar_fault_gate:=true`, varsayılan kapalı) ile LiDAR kaybı EXP_SURVEY_006 3/3 (tazelik kilidi durdurur, tarama "localization not current" ile bekler, LiDAR dönünce `completed`; tamamen kesikte `partial`); kod incelemesinde bulunan dedektör sessizliği açığı kapatıldı (`detector_watch.silence_s` 1.0 s sim, "no detector readings (detector silent)") EXP_SURVEY_007 3/3; faults/hazard/survey regresyonu geçti, normal koşuda "detector silent" 0. `sim-v0.1` kontrol listesi taslağı ve kabul betiği eklendi. LiDAR dönüşü sonrası en büyük poz hatası (0.188 m) ek analizde kayıptan değil, harita çerçevesinin açılıştaki küçük dönüklüğünden (0.0015–0.029 rad × başlangıca uzaklık) geldi (EXP_SURVEY_006). Kabul betiği duman paketiyle konteynerde 8/8 (ilk koşuda bulunan `set -u` kusuru düzeltildi). `R12-ACCEPTANCE-049`: ilk tam kabul koşusu EXP_RELEASE_001 16/16 PASSED (`e2c1ca1`); düşük batarya seçenekleri "Proposed" ADR'de (öneri B, uygulanmadı). `R12-GCS-E2E-050`: Zeynep'in backend'i Gazebo Gateway'e karşı tarayıcısız EXP_GCS_001 3/3 (tarama, belirti, olay kaydı, durdurma); `R12-GCS-NAV-051`: git ve eve dön EXP_GCS_002 3/3. 2026-11-24 — `R12-LOW-BATTERY-054`: sahip kararı "C, ama A daki uyarı da olsun" uygulandı. `rover_vehicle` `battery_percentage` çalışma zamanı parametresi (simülasyon test kancası, boşalma modeli yok); `rover_survey` `battery.warning_pct` 20 / `critical_pct` 10 (yer tutucu). Uyarıda süren tarama devam eder, yeni tarama `failed`/`BATTERY_LOW` (zemin taranmış sayılmaz); kritikte tarama durur, araç kayıtlı kendi izinden (FollowPath, tersten) tarama başlangıcına döner, `partial` biter; eve kendiliğinden gitmez. EXP_SURVEY_008 3/3 (dönüş 4.7–5.0 m, başlangıca 0.21–0.24 m); b1'de bulunan okuma sızıntısı (`accepting` kapısı) düzeltildi, survey+gateway regresyonu 9/9. Gateway başarısız taramada düğümün kodunu (`BATTERY_LOW`) iletir. Fake Rover eşitliği Zeynep'e devredildi. 2026-11-24 — `R12-GLIM-HEADING-055`: İlker'in içe aktarma düzeltmesi sonrası `sim.launch.py` `PYTHONPATH` eklemesi kaldırıldı. Renkli bulut tekrarında bulunan harita yön hatası (GLIM `LOOSE` açılışı, duran araçta −0.032…+0.027 rad) `NAIVE` açılışla ≤ 0.0001 rad oldu (EXP_SLAM_004 6/6). LiDAR dönüşü sonrası poz hatası 0.188 m'den 0.020 m'ye indi. Tam kabul EXP_RELEASE_002 (`1eee0b7`) 17/18; tek düşüş `ros_gz` köprüsünün kapanış çökmesi, yinelemede 3/3. Tek sonraki adım: Oğuzhan'ın `sim-v0.1` aday commit kararı.
 
 ## TURAN Ürün Dilimleri (T hattı)
 

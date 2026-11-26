@@ -4,6 +4,7 @@
 import os
 import shlex
 import shutil
+import tempfile
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -42,17 +43,33 @@ def gazebo(context):
     ]
 
 
-def bridge_qos_overrides(share: str) -> dict:
+# R12 test hook: with lidar_fault_gate:=true the bridge publishes the LiDAR on this
+# simulation-private name and sim_sensor_fault_gate.py forwards it to the contract
+# topic until a test suspends it. The default simulation bridges it directly.
+LIDAR_CONTRACT_TOPIC = "/sensors/lidar/points"
+LIDAR_GATE_INPUT = "/sim/sensors/lidar/points_raw"
+
+
+def load_yaml(*parts):
+    with open(os.path.join(*parts), encoding="utf-8") as stream:
+        return yaml.safe_load(stream)
+
+
+def bridge_entries(share: str, lidar_fault_gate: bool) -> list:
+    entries = load_yaml(share, "config", "gz_bridge.yaml")
+    if lidar_fault_gate:
+        for entry in entries:
+            if entry["ros_topic_name"] == LIDAR_CONTRACT_TOPIC:
+                entry["ros_topic_name"] = LIDAR_GATE_INPUT
+    return entries
+
+
+def bridge_qos_overrides(share: str, entries: list) -> dict:
     """Publisher QoS for each bridged ROS topic, taken from the contract registries."""
-
-    def load(*parts):
-        with open(os.path.join(share, *parts), encoding="utf-8") as stream:
-            return yaml.safe_load(stream)
-
-    contract = {t["name"]: t.get("qos") for t in load("contract", "topic_contract.yaml")["topics"].values()}
-    profiles = load("contract", "qos_profiles.yaml")["profiles"]
+    contract = {t["name"]: t.get("qos") for t in load_yaml(share, "contract", "topic_contract.yaml")["topics"].values()}
+    profiles = load_yaml(share, "contract", "qos_profiles.yaml")["profiles"]
     overrides = {}
-    for entry in load("config", "gz_bridge.yaml"):
+    for entry in entries:
         profile = profiles.get(contract.get(entry["ros_topic_name"]))
         if entry["direction"] != "GZ_TO_ROS" or profile is None:
             continue  # /clock and /sim/* keep the bridge default (reliable)
@@ -66,6 +83,38 @@ def bridge_qos_overrides(share: str) -> dict:
             }
         )
     return overrides
+
+
+def bridge(context):
+    share = get_package_share_directory("rover_simulation")
+    gate = LaunchConfiguration("lidar_fault_gate").perform(context).lower() == "true"
+    config_file = os.path.join(share, "config", "gz_bridge.yaml")
+    entries = bridge_entries(share, gate)
+    actions = []
+    if gate:
+        with tempfile.NamedTemporaryFile("w", prefix="gz_bridge_lidar_gate_", suffix=".yaml", delete=False) as out:
+            yaml.safe_dump(entries, out, sort_keys=False)
+            config_file = out.name
+        actions.append(
+            Node(
+                package="rover_simulation",
+                executable="sim_sensor_fault_gate.py",
+                name="sim_sensor_fault_gate",
+                output="screen",
+                parameters=[{"input_topic": LIDAR_GATE_INPUT, "output_topic": LIDAR_CONTRACT_TOPIC}],
+            )
+        )
+    actions.insert(
+        0,
+        Node(
+            package="ros_gz_bridge",
+            executable="parameter_bridge",
+            name="gz_bridge",
+            output="screen",
+            parameters=[{"config_file": config_file}, bridge_qos_overrides(share, entries)],
+        ),
+    )
+    return actions
 
 
 # The spawn pose comes from `create -x/-y/-z`: a <pose> inside the string is
@@ -115,6 +164,11 @@ def generate_launch_description():
                 description="Test-only inert target scenario (ground truth).",
             ),
             DeclareLaunchArgument(
+                "lidar_fault_gate",
+                default_value="false",
+                description="R12 test hook: route the LiDAR through sim_sensor_fault_gate.py (suspendable).",
+            ),
+            DeclareLaunchArgument(
                 "headless",
                 default_value="false",
                 description="true runs the Gazebo server only (no GUI).",
@@ -127,15 +181,6 @@ def generate_launch_description():
             AppendEnvironmentVariable("IGN_GAZEBO_RESOURCE_PATH", os.path.join(share, "models")),
             OpaqueFunction(function=gazebo),
             OpaqueFunction(function=inert_target_markers),
-            Node(
-                package="ros_gz_bridge",
-                executable="parameter_bridge",
-                name="gz_bridge",
-                output="screen",
-                parameters=[
-                    {"config_file": os.path.join(share, "config", "gz_bridge.yaml")},
-                    bridge_qos_overrides(share),
-                ],
-            ),
+            OpaqueFunction(function=bridge),
         ]
     )
