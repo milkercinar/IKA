@@ -179,3 +179,36 @@ Gece regresyonu (2026-11-26 01:46–06:56, `feature/r16-slopes-wip` gece iyileş
 - A/B (yalnız `imu_acc_noise` 0.05'e geri): eşleme **0.857 / 0.857 / 0.857**. IMU ayarı düz alanda bir sınır kayasını kaybettiriyor; dağda GLIM'i belirgin iyileştiriyordu. Ara değer 0.2 deneniyor (eşleme ×3 + dağ).
 - IMU 0.2: eşleme 0.750 / 0.786 / 0.857 (kararsız); dağda GLIM zirveye yakın yine ~1.4 m.
 - Karar: `imu_acc_noise` **0.05'te kalır** (yalnız o düz alanda kararlı 0.857). Dağdaki faydası zirveye götürmüyordu; zirve sorunu kırpma tasarımı ister. Gece iyileştirmelerinin geri kalanı IMU 0.05 ile yeniden doğrulanıyor.
+
+Zemin seyreltme deneyi (2026-11-26 öğleden sonra, `feature/r16-slopes-wip`):
+
+- `glim_ground_thinning.py` (deney, `lio_mapping.launch.py glim_ground:=thin` ya da `IKA_GLIM_GROUND=thin`):
+  - gövde düzlemi kırpması yerine yerel araziye göre zemin seyreltme: 0.5 m hücrenin en alçak noktasının 0.225 m üstüne kadar her 10 noktadan 1'i; bandın üstü tamamen;
+  - GLIM iç konudan okuyor (`/glim_ros/points_thinned`); birim testi `thin_ground` (tümsek kubbe: zeminin ~%10'u kalıyor, gövde tamamen).
+  - 3×3 hücre minimumu ilk denemede yanlıştı: 1.5 m'de 18°'lik eğim bandı aşıyor. Hücrenin kendisine geçildi.
+- hm24 (seyreltme + WIP gece ayarları):
+  - **GLIM baştan sona ≤ 0.11 m**; kırpmayla aynı noktada 1–2 m sapıyordu.
+  - Araç yine map (17, −4.3)'te, 2.3 m'de takıldı. Plan hatası 0. "collision ahead" 173, kontrolcü sabrı 28 kez doldu; a ve b `ABORTED`.
+- hm25: A/B, yerel maliyet haritasında da 2B tarama katmanı kapalı (yalnız konteyner kopyası).
+- hm25 (yerel tarama katmanı da kapalı): yine 163 kez "collision ahead". Tarama değil.
+- hm26 (dökümler): takılma anında aracın çevresi temiz (maliyet 2–3); en yakın geçilmez lekeler 2 m'de (kubbe ağaçları). Hedef sonunda yerel maliyet haritasında 0 geçilmez hücre; engeller geçici.
+- hm27 (döküme araç pozu eklendi; yalnız tanı): önündeki 0.9–2.0 m'de geçilmez hücreler: engel bandı 484, basamak 95, `/mapping/map` engeli 79, gölge 0.
+  - Örnek hücre: en düşük 1.70; dönüşler 1.75–2.05 arasına yayılmış. Gerçek yüzey ~1.9–2.0; alçak dönüşler başka yükseklikte yerleşmiş eski taramalar. Zemin teması düzeltmesi o anda −0.55 m: EKF yüksekliği palet kaymasıyla hızla kayıyor, düzeltme arkasından geliyor.
+- Kök neden yüksekliğin kendisi. Seyreltmeyle zemin GLIM'de kaldığı için GLIM z'si artık kısıtlı olmalı. hm28: seyreltme + GLIM z izleyicisi (5 s), yalnız konteyner kopyası.
+- hm28 (seyreltme + GLIM z izleme 5 s):
+  - harita yüksekliği gerçeği izliyor; zemin teması düzeltmesi ≤ 0.2 m (önce −0.55);
+  - GLIM ≤ 0.06 m;
+  - **araç 2.69 m'ye, zirveye 5.4 m'ye** geldi (en iyi).
+  - Takıldığı yer map (16.8, −2.4), kubbedeki iki ağacın arasında.
+  - Sıra: kuzeydoğuya iyi gidiyor (yön 10° → 109°), sonra birden −166°'ye dönüyor (kurtarma "spin"i, 90° sola). O andan sonra 1.2 m önünde ağaç var ve "collision ahead" hep onun için.
+- hm29: global plan (`/plan`) dökümle kaydediliyor; neden kuzeydoğuya dönülmediğini görmek için.
+- hm29 (plan dökümü):
+  - global plan doğru: (17, −4.4)'ten kuzeye (17.1, −1.0), sonra kuzeydoğuya zirveye (19.8, 1.4); ağaçlar yolun 1.6–1.9 m yanında.
+  - Araç yolun başında yerinde dönüp duruyor (yön 30° → 63° → 114° → −120° → 158° …).
+  - Her seferinde yakınında birkaç geçici engel hücresi var. Zemin teması düzeltmesi büyüyor (−0.19 → −0.43); yükseklik hâlâ kayıyor.
+  - Neden: GLIM z izleyicisi dönüşte donuyor (> 0.2 rad/s + 2 s). Araç hemen hep döndüğü için izleyici hemen hep donuk.
+- hm30: izleyici 2 s, dönüşte donma yok (yalnız konteyner kopyası). Seyreltmeyle GLIM z'sinin dönüşte oynamaması bekleniyor.
+- hm30 (seyreltme + GLIM z izleyicisi 2 s, dönüşte donma yok):
+  - **a `SUCCEEDED`: araç ilk kez zirveye ulaştı**, hedefe 0.35 m, z 3.36. GLIM yol boyunca ≤ 0.07 m.
+  - b `ABORTED`: iniş temiz (z 0.19'a kadar GLIM ≤ 0.41 m). Ama başlangıç yakınındaki düz etekte (map 2.8, −1.6) GLIM birden 3.26 m sıçradı; planlayıcı başlangıca yol bulamadı; gerçek konuma göre 2.98 m'de kaldı.
+  - Seyreltme düz zeminde de çalışmalı: zemin biraz kaldığı için EXP_SLAM_003'teki yön bastırması geri gelebilir ya da benzer ağaçlar arasında yanlış döngü kapanışı olabilir. Önce düz alan testleri.

@@ -220,6 +220,7 @@ class MapProjection(Node):
                                                f"{measured:.2f} m (adopted after {self.contact_rejected} scans)")
                         self.z_offset, self.contact_rejected = measured, 0
         self.base_z = float(map_from_base[2, 3]) + self.z_offset
+        self.base_pose = (bx, by, byaw)  # diagnostics (debug dump)
         view = th.view_sector(self.cx, self.cy, bx, by, byaw, self.shadow_r_min, self.shadow_r_max, self.shadow_half_fov)
         self.in_view[view] = np.minimum(self.in_view[view].astype(np.int32) + 1, 65000)
         self.driven |= th.footprint_cells(self.cx, self.cy, bx, by, byaw, self.self_box_min[:2], self.self_box_max[:2])
@@ -394,7 +395,7 @@ class MapProjection(Node):
                                 in_view=self.in_view, cell_scans=self.cell_scans,
                                 info=np.array([self.res, self.origin, self.z_min, self.z_bin, self.base_z]),
                                 obstacle_map=obstacle_map, seen_map=seen_map, traversability=traversability,
-                                z_offset=np.array(self.z_offset),
+                                z_offset=np.array(self.z_offset), base_pose=np.array(getattr(self, "base_pose", (0, 0, 0))),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
 

@@ -30,6 +30,7 @@ install(
   PROGRAMS
     scripts/check_velocity_authority.py
     scripts/demonstrate_humble_stale_scan_fail_open.sh
+    scripts/glim_ground_thinning.py
     scripts/lio_map_bridge.py
     scripts/map_projection.py
     scripts/navigation_status_relay.py

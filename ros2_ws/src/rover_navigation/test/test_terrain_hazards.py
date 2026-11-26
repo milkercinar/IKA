@@ -210,3 +210,18 @@ def test_contact_offset_matches_the_mapped_ground_under_the_body():
     assert th.contact_offset(crest, ok, origin, RES, level, *box, 0.12) == pytest.approx(0.0, abs=0.01)
     unseen = np.zeros((n, n), dtype=bool)
     assert th.contact_offset(flat, unseen, origin, RES, level, *box, 0.12) is None
+
+
+def test_thin_ground_keeps_a_tenth_of_the_ground_and_all_of_a_tree():
+    rng = np.random.default_rng(0)
+    gx, gy = np.meshgrid(np.arange(-10, 10, 0.1), np.arange(-10, 10, 0.1))
+    dome = 2.0 - 0.02 * (gx ** 2 + gy ** 2)                       # convex top, like the mountain
+    ground = np.stack([gx.ravel(), gy.ravel(), dome.ravel() + rng.normal(0, 0.01, gx.size)], axis=1)
+    tz = np.arange(0.0, 3.0, 0.05)
+    tree = np.stack([np.full(tz.size, 4.0), np.zeros(tz.size), 2.0 - 0.02 * 16 + tz], axis=1)
+    pts = np.vstack([ground, tree])
+    keep = th.thin_ground(pts, 0.5, 0.225, 10)
+    g, t = keep[:len(ground)], keep[len(ground):]
+    assert 0.08 < g.mean() < 0.12                                   # the dome ground is thinned, not dropped
+    assert t[tz >= 0.3].all()                                       # the trunk above the band is all kept
+    assert th.thin_ground(np.zeros((0, 3)), 0.5, 0.225, 10).size == 0

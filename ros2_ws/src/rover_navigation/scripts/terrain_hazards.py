@@ -263,5 +263,27 @@ def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float
     return float(np.percentile(ground_mean[iy[ok], ix[ok]] - mz[ok], percentile))
 
 
+def thin_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_every: int) -> np.ndarray:
+    """Keep mask for a LiDAR scan in base_link: points within band_m above the local ground keep only
+    every keep_every-th one; everything above the band (trees, rocks, walls) is kept.
+
+    The local ground is the lowest point of each cell_m x cell_m column, so it follows a slope or a
+    dome (a 3x3-cell minimum did not: over 1.5 m an 18 deg slope already rises more than the band).
+    GLIM's body-plane crop dropped everything below the body plane: on a convex mountain top that is
+    the whole visible ground, and GLIM drifted ~1 m (EXP_TERRAIN_004)."""
+    keep = np.ones(len(xyz), dtype=bool)
+    if len(xyz) == 0:
+        return keep
+    ij = np.floor(xyz[:, :2] / cell_m).astype(np.int64)
+    ij -= ij.min(axis=0)
+    shape = tuple(ij.max(axis=0) + 1)
+    local = np.full(shape, np.inf)
+    np.minimum.at(local, (ij[:, 0], ij[:, 1]), xyz[:, 2])
+    ground = xyz[:, 2] < local[ij[:, 0], ij[:, 1]] + band_m
+    idx = np.flatnonzero(ground)
+    keep[idx] = (np.arange(len(idx)) % max(int(keep_every), 1)) == 0
+    return keep
+
+
 def yaw_of(rotation: np.ndarray) -> float:
     return math.atan2(rotation[1, 0], rotation[0, 0])

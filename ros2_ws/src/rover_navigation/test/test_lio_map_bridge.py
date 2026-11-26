@@ -38,3 +38,13 @@ def test_a_large_correction_needs_distance_driven():
     assert bridge.plausible(0.4, 0.0, 0.5, 0.5)          # small, standing: fine
     assert not bridge.plausible(5.0, 0.3, 0.5, 0.5)      # EXP_TERRAIN_004 hm7: metres while turning in place
     assert bridge.plausible(1.2, 20.0, 0.5, 0.5)         # a loop closure after a 20 m drive
+
+
+def test_slip_moves_the_correction_but_not_its_yaw():
+    """EXP_TERRAIN_004 hm30: downhill track slip kept the needed correction moving; yaw agreed."""
+    sliding = [pose(1.4 + 0.04 * k, -0.3, 0.004 * k) for k in range(20)]   # 0.76 m drift, 4 deg
+    assert not bridge.consistent(sliding, 0.5, 0.17)                         # translation would reject it
+    assert bridge.consistent(sliding, math.inf, 0.17)                        # yaw-only accepts it
+    assert bridge.plausible(1.4, 10.0, 0.5, 0.5)                             # 10 m driven downhill
+    turning = [pose(1.0, 0.0, 0.3 * k) for k in range(20)]
+    assert not bridge.consistent(turning, math.inf, 0.17)                    # a spinning GLIM still fails

@@ -27,7 +27,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 import launch_testing
 import launch_testing.actions
 from nav2_msgs.action import NavigateToPose
-from nav_msgs.msg import OccupancyGrid, Odometry
+from nav_msgs.msg import OccupancyGrid, Odometry, Path
 import pytest
 import rclpy
 from rclpy.action import ActionClient
@@ -126,6 +126,9 @@ class TestMountain(unittest.TestCase):
                 cls.node.create_subscription(OccupancyGrid, topic, lambda m, k=key: cls.grids.__setitem__(k, m), qos)
             cls.node.create_subscription(LaserScan, "/sensors/lidar/scan", lambda m: setattr(cls, "scan", m),
                                          qos_profile_sensor_data)
+            cls.plans = []  # (sim s, Nx2 global plan in map)
+            cls.node.create_subscription(Path, "/plan", lambda m: cls.plans.append(
+                (cls.sim, np.array([[p.pose.position.x, p.pose.position.y] for p in m.poses]))), 10)
 
     @classmethod
     def report_pose(cls):
@@ -208,6 +211,10 @@ class TestMountain(unittest.TestCase):
                 for k, g in self.grids.items():
                     out[k] = np.array(g.data, dtype=np.int16).reshape(g.info.height, g.info.width)
                     out[k + "_info"] = np.array([g.info.resolution, g.info.origin.position.x, g.info.origin.position.y])
+                if getattr(self, "plans", None):
+                    for k, (t, xy) in enumerate(self.plans[-60::6]):
+                        out[f"plan_{k}"] = xy
+                        out[f"plan_{k}_t"] = np.array(t)
                 if self.scan is not None:
                     out["scan"] = np.array(self.scan.ranges)
                     out["scan_info"] = np.array([self.scan.angle_min, self.scan.angle_increment])

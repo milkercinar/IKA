@@ -241,8 +241,13 @@ class LioMapBridge(Node):
                 self.rejected_candidates = (self.rejected_candidates + [candidate])[-self.accept_after:]
                 moved = (float(np.linalg.norm(odom_to_base[:2, 3] - self.accepted_odom_xy))
                          if self.accepted_odom_xy is not None else math.inf)
+                # Yaw must agree across the run (the EKF yaw is IMU-based, slip does not bend it); the
+                # translation may drift with the odometry while the tracks slip, so it is judged by the
+                # distance driven instead. Checking both against the newest candidate rejected every
+                # correction on a fast downhill (track slip kept the needed one moving) and the rover
+                # drove on odometry to 3 m error (EXP_TERRAIN_004 hm30).
                 settled = (self.consecutive_rejections >= self.accept_after
-                           and consistent(self.rejected_candidates, self.max_jump_m, self.max_jump_rad)
+                           and consistent(self.rejected_candidates, math.inf, self.max_jump_rad)
                            and plausible(jump_m, moved, self.plausible_base_m, self.plausible_per_m))
                 if not settled:
                     self.rejected += 1
