@@ -89,3 +89,23 @@ def test_unknown_topic_is_ignored(rover):
     ))
     assert rover.mission is None
     assert rover.client.sent == []
+
+
+def test_wgs84_pose_is_off_by_default(rover):
+    rover.publish_pose()
+    poses = [m["data"] for _, m, _, _ in rover.client.sent]
+    assert [p["coordinate_system"] for p in poses] == ["local_map"]
+
+
+def test_wgs84_option_adds_a_schema_valid_pose_without_fix_claim(rover):
+    rover.wgs84_origin = (41.0, 29.0)
+    rover.x, rover.y = 10.0, 0.0
+    rover.publish_pose()
+    poses = [m for _, m, _, _ in rover.client.sent]
+    assert [p["data"]["coordinate_system"] for p in poses] == ["local_map", "wgs84"]
+    wgs = poses[1]
+    assert rover.contract.errors(rover.contract["telemetry_pose"], wgs) == []
+    assert wgs["data"]["pose"]["latitude_deg"] == 41.0
+    assert 29.0 < wgs["data"]["pose"]["longitude_deg"] < 29.001
+    # No fix field exists in the contract, so nothing may claim one.
+    assert "fix" not in json.dumps(wgs["data"])

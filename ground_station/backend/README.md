@@ -44,8 +44,10 @@ Route names are this task's proposal; MQTT topics and JSON fields are frozen els
 | GET | `/api/cloud` | Colored 3D cloud files on offer: `available`, `simulated`, `frame`, `axes`, `transport`, `files[{name, label, size_bytes}]`. Read from `manifest.json` in `GS_CLOUD_DIR` (default `ai/samples/ground_station_v0.1`, the AI team's simulated sample). The 3D transport is TBD; this is a sample-file route, not a stream |
 | GET | `/api/cloud/{name}` | One `.ply` file (`colorized_scan.ply` or `colorized_map.ply` only; any other name 404 `CLOUD_FILE_NOT_FOUND`) |
 | GET | `/api/events?limit=200` | Event log, oldest first (at most 500). See "Event log" below |
+| GET | `/api/hardware` | Hardware delivery status (W06), read-only from `config/hardware/bom.yaml`: `available`, `source`, `status_date`, `groups`, `counts`, `components[{key, name, group, physical_state, selection_state, model, screen_source}]`. Groups: `olculdu` (verified), `geldi` (received / reported_present_unverified), `gelecek` (ordered / selected), `gelmedi` (requirement_only / candidate / not_present / not_confirmed), `bilinmiyor` (any other value, never guessed). See `hardware.py` |
+| GET | `/api/gnss` | Low-GNSS-fix guard (W06): `fix`, `absolute_allowed`, `wgs84_received`, `reason`. Absolute (WGS84) position is allowed only with `rtk_fixed`; contract 1.1.0 has no fix field, so `fix` is `unknown` and the guard is always on. See `gnss.py` |
 
-Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 SCHEMA_INVALID` (with schema error list), `409 WGS84_DISABLED` (WGS84 is schema-reserved but disabled until GNSS/RTK and georeference policy are accepted), `503 BROKER_DISCONNECTED` (commands are never queued for later).
+Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 SCHEMA_INVALID` (with schema error list), `409 GNSS_FIX_LOW` (WGS84 navigate blocked by the low-GNSS-fix guard; today always, because there is no fix field), `409 WGS84_DISABLED` (even with RTK fixed, WGS84 stays disabled until the georeference policy is accepted), `503 BROKER_DISCONNECTED` (commands are never queued for later).
 
 `command/survey_area` and survey layers are a separate acceptance slice and are not exposed yet.
 
@@ -65,6 +67,8 @@ A browser that reconnects gets a fresh snapshot and event list, so nothing from 
 Only *changes* become events, so the list stays readable: backend start/stop; broker connected / lost / unreachable (once per outage) / back (with outage length); rover first heard / silent (no accepted message for `telemetry_status.stale_after_seconds`, 10 s) / back; command sent / blocked (broker down) / rejected (schema); `mission/status` state change; `mission/survey_status` phase change and new suspected hazards (worded "aday", never "safe"); `telemetry/status` operating state or health change; rejected incoming messages (at most one per reason every 30 s; an old retained message is information, not a warning).
 
 Entry: `{"id", "time" (UTC ISO), "kind", "category": link|command|mission|data|system, "level": info|warn|error, "text" (Turkish, for the operator), "mission_id"?}`.
+
+Kind `gnss_fix_low` (category `data`, level `warn`): a WGS84 pose arrived but the low-GNSS-fix guard (`gnss.py`) does not allow absolute position. Written once per data streak (again only after the rover was silent), so a 2 Hz pose stream does not flood the log.
 
 Every event is also appended as one JSON line to `ground_station/backend/logs/events.jsonl` (`logs/` is git-ignored). On start the backend reads the last 500 lines back, so a restart keeps the history on screen. `GS_EVENT_LOG=off` keeps events in memory only; `GS_EVENT_LOG=/some/file.jsonl` writes elsewhere. A write error never stops the backend.
 

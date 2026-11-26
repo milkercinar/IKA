@@ -63,6 +63,8 @@ def test_navigate_wgs84_is_disabled(client, transport):
         json={"coordinate_system": "wgs84", "target": {"latitude_deg": 41, "longitude_deg": 29}},
     )
     assert r.status_code == 409
+    # The low-GNSS-fix guard answers first: the contract has no fix field, so fix is unknown.
+    assert r.json()["detail"] == {"error": "GNSS_FIX_LOW", "fix": "unknown"}
     assert transport.published == []
 
 

@@ -1,5 +1,6 @@
 // The only file that calls the backend over HTTP. Paths start with /api and
 // are forwarded by Vite to the backend (vite.config.ts).
+import type { HardwareStatus } from "./hardware";
 import type { Mission, Point } from "./types";
 
 export class ApiError extends Error {}
@@ -76,4 +77,9 @@ export function getCloud(): Promise<CloudInfo> {
 
 export function cloudUrl(name: string): string {
   return `/api/cloud/${encodeURIComponent(name)}`;
+}
+
+// Hardware delivery status, read from config/hardware/bom.yaml by the backend.
+export function getHardware(): Promise<HardwareStatus> {
+  return call("GET", "/api/hardware");
 }

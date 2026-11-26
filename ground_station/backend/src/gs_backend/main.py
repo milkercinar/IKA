@@ -13,6 +13,8 @@ HTTP (JSON):
   GET  /api/events?limit=200               event log, oldest first (events.py)
   GET  /api/bags                           recorded rosbags in GS_BAGS_DIR (~/ika_bags)
   GET  /api/bags/{name}/files/{filename}   download one CSV/Excel export of a bag
+  GET  /api/hardware                       hardware delivery status from bom.yaml (hardware.py)
+  GET  /api/gnss                           low-GNSS-fix guard: may a WGS84 position be used (gnss.py)
 WebSocket:
   /ws  first a {"type": "snapshot", "snapshot": ..., "events": [...]} message, then
        live messages: rover_message, command_sent, broker, event.
@@ -40,6 +42,8 @@ from .cloud import cloud_file, cloud_info
 from .config import Settings, load_settings
 from .contract import Contract, ContractError
 from .events import EventLog
+from .gnss import gnss_guard
+from .hardware import hardware_status
 from .state import RoverState
 from .transport import BrokerUnavailable, RoverTransport
 
@@ -138,6 +142,10 @@ def create_app(
             "topic": transport.contract[key].path,
         }
 
+    def wgs84_data() -> dict | None:
+        entry = state.snapshot()["pose"]["wgs84"]
+        return entry["message"]["data"] if entry else None
+
     @app.get("/api/health")
     def health() -> dict:
         return {
@@ -158,7 +166,11 @@ def create_app(
     @app.post("/api/missions/navigate", status_code=202)
     def navigate(body: NavigateRequest) -> dict:
         if body.coordinate_system == "wgs84":
-            # Schema-reserved, but disabled until GNSS/RTK + georeference policy are accepted.
+            # 1) Low-GNSS-fix guard: no absolute target without an RTK fixed solution.
+            guard = gnss_guard(wgs84_data())
+            if not guard["absolute_allowed"]:
+                raise HTTPException(409, {"error": "GNSS_FIX_LOW", "fix": guard["fix"]})
+            # 2) Schema-reserved, but disabled until the georeference policy is accepted.
             raise HTTPException(409, {"error": "WGS84_DISABLED"})
         data = {
             "mission_id": str(uuid.uuid4()),
@@ -216,6 +228,14 @@ def create_app(
         # Downloaded name says which bag it came from: demo_drive_..._localization_pose.csv
         download = filename if filename.startswith(bag_name) else f"{bag_name}_{filename}"
         return FileResponse(path, filename=download)
+
+    @app.get("/api/hardware")
+    def hardware() -> dict:
+        return hardware_status(transport.settings.repo_root)
+
+    @app.get("/api/gnss")
+    def gnss() -> dict:
+        return gnss_guard(wgs84_data())
 
     @app.get("/api/events")
     def events(limit: int = 200) -> list[dict]:
