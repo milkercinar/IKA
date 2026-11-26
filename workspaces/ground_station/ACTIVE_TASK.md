@@ -1,16 +1,15 @@
 # Aktif Görev - Ground Station
 
-Status: IN_REVIEW
+Status: IN_PROGRESS
 
 - Son güncelleme: 2026-11-26
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testi ve kayıt taslaklarını yazdı, önce bulutta çalıştırdı). Zeynep değişikliği betikle ekledi ve testleri kendi Mac'inde çalıştırdı.
-- Görev kimliği: GS-FAKE-RECONNECT-001
-- Branch: `feature/fake-rover-reconnect` (develop `c5e6118` üzerinden)
-- Amaç: Fake Rover broker geri gelince en geç ~10 sn'de yeniden bağlansın (Gateway ve backend ile aynı sınır).
-- Ortak bileşen: MQTT contract yalnız okunur, değiştirilmedi.
-- Değişen dosyalar: `ros2_ws/src/rover_mock/standalone/src/rover_mock_gateway/fake_rover.py`, `ros2_ws/src/rover_mock/standalone/tests/test_reconnect.py` (yeni); bu kayıtlar.
-- Son doğrulama: 2026-11-26 macOS: Fake Rover 21 passed.
-- Blokaj notu: Yok. Sıradaki G03 simülasyon provası TURAN'ın açılmasını (10 gündür çevrimdışı) ya da Oğuzhan'ın bilgisayarını bekliyor.
-- Sonraki adım: PR incelemesi ve merge; ardından G03 provası.
+- Çalışan AI/kişi: Zeynep Çakır (prova planı, betikler, kayıt taslakları). Zeynep provayı kendi Mac'inde yürüttü.
+- Görev kimliği: GS-G03-REHEARSAL-001 (G03 ortak kapısı, 29 Kas)
+- Branch: `feature/g03-prova-kaydi` (develop `1ae9db0` üzerinden)
+- Amaç: GS'den alan seçip taramayı başlatmak; Gazebo'daki rover'ın Gateway üzerinden taraması ekranda görünsün.
+- Ortak bileşen: MQTT contract yalnız okunur; Oğuzhan'ın `rover_gateway` ve sim paketlerine dokunulmaz.
+- Son doğrulama: 2026-11-26 macOS, Fake Rover ile uçtan uca prova tamam (tarama completed, 1 şüpheli, broker kesintisinden aynı saniyede dönüş).
+- Blokaj notu: TURAN (100.116.115.40) Tailscale'de 10 gündür çevrimdışı; Gazebo + Gateway kısmı fiziksel erişim bekliyor.
+- Sonraki adım: TURAN açılınca develop'ı çek, sim imajını yeniden kur, headless sim + Gateway, GS `MQTT_HOST=100.116.115.40`.

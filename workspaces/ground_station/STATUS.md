@@ -1,5 +1,10 @@
 # Status - Ground Station
 
+## 2026-11-26 - GS-G03-REHEARSAL-001 G03 provası (Ground tarafı)
+
+- Ground Station tarafı G03 akışı uçtan uca çalıştı (Fake Rover): alan seçimi, tarama, şüpheli nokta, görev durumu, olay kaydı, 3B görünüm, broker kesintisinden kendiliğinden dönüş.
+- Gazebo kısmı açık: develop'taki `rover_gateway` ile GS'de kod değişikliği gerekmiyor (yalnız `MQTT_HOST`), ama TURAN 2026-11-26 itibarıyla 10 gündür çevrimdışı.
+
 ## 2026-11-26 - GS-FAKE-RECONNECT-001 Fake Rover yeniden bağlanma
 
 - Fake Rover broker geri gelince en geç ~10 sn'de yeniden bağlanır (önce 22 sn ölçülmüştü; paho varsayılanı 120 sn'ye kadar çıkar). Gateway ve backend ile aynı sınır.
