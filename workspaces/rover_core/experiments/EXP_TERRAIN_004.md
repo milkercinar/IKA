@@ -170,3 +170,12 @@ Denemeler hm6–hm9 (2026-11-25 21:00–22:30, sayılmadı):
   - GLIM sapması kaçaklardan (9e8 m) ~1 m'ye indi.
   - Kalan son 7 m için büyük olasılıkla arazi yönelimli bir GLIM kırpması gerekiyor (gövde düzlemi yerine yerel zemine göre). Ayrı bir tasarım işi.
   - Genel iyileştirmeler (köprü olabilirlik kapısı, IMU 0.5, 18°, maliyet haritası ve kurtarma ayarları) düz alan regresyonuna giriyor.
+
+Gece regresyonu (2026-11-26 01:46–06:56, `feature/r16-slopes-wip` gece iyileştirmeleri, IMU 0.5):
+
+- Eğim 3/3. Negatif engel 3/3; tehlikeye en yakın mesafe artık 1.28–1.46 m (önce ~1.0–1.25). LiDAR kaybı 3/3.
+- Tam kabul 20/21: yalnız `test_sim_mapping` düştü.
+- **Düz eşleme 2/3** (recall 0.821 / 0.786 / 0.821; tam koşuda 0.786); v0.2 kodunda 0.821–0.857. Konum hatası 0.007 m; kaçanlar sınırdaki küçük kayalar.
+- A/B (yalnız `imu_acc_noise` 0.05'e geri): eşleme **0.857 / 0.857 / 0.857**. IMU ayarı düz alanda bir sınır kayasını kaybettiriyor; dağda GLIM'i belirgin iyileştiriyordu. Ara değer 0.2 deneniyor (eşleme ×3 + dağ).
+- IMU 0.2: eşleme 0.750 / 0.786 / 0.857 (kararsız); dağda GLIM zirveye yakın yine ~1.4 m.
+- Karar: `imu_acc_noise` **0.05'te kalır** (yalnız o düz alanda kararlı 0.857). Dağdaki faydası zirveye götürmüyordu; zirve sorunu kırpma tasarımı ister. Gece iyileştirmelerinin geri kalanı IMU 0.05 ile yeniden doğrulanıyor.
