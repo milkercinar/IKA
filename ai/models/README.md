@@ -19,7 +19,7 @@ bash ai/tools/fetch_models.sh all --from /media/usb # or copy from a folder some
 bash ai/tools/fetch_models.sh all --export DIR      # model owner: write the files for --from or for upload
 ```
 
-- **Release source.** The release tag `ai-models-v1` (a pre-release holding only the ONNX files) is a proposal awaiting the repository owner's approval; see the HANDOFF of 2026-11-25. Until it is published, use `--from`.
+- **Release source.** GitHub pre-release [`ai-models-v1`](https://github.com/oguzhanelmas0/IKA/releases/tag/ai-models-v1), published 2026-11-26. It holds the two ONNX files only and is tagged on `develop` `694b17c`, which has the matching cards. It is not a software release (`docs/04_software/GIT_WORKFLOW.md`; ADR 2026-11-24 "R11/R15 Algılama"). A new model gets a new tag (`ai-models-v2`, …) together with its card. `--from` stays as the offline fallback.
 - **Files to hand over.** The model owner exports them (`--export`). For the GitHub release the asset names are the same.
 
 ## Running detection on another machine (simulation)
@@ -36,4 +36,11 @@ Then, from the repository root:
 
 Without windows, `ai/tools/record_ground_station_sample.sh` runs the same chain headless.
 
-The rover bringup (`rover_bringup sim.launch.py`) does not start the perception nodes yet. The `onnxruntime` package is only in the AI image. How to join these into one launch is an open decision with Rover Core (HANDOFF 2026-11-25).
+**With the rover bringup (no AI container).** Since ADR 2026-11-24 the sim image has `onnxruntime` (rebuild it after pulling: `--profile sim build`), and `sim.launch.py` starts the perception nodes on request:
+
+```bash
+ros2 launch rover_bringup sim.launch.py detections:=true colorized_points:=true   # detections_model:=finetuned|zeroshot
+```
+
+- **Missing model or runtime.** Without the model file or `onnxruntime` the simulation still starts. The launch log says why the detector is not started and points to `fetch_models.sh`.
+- **Defaults.** Both arguments default to `false`.

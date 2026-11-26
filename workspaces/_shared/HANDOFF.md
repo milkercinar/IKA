@@ -72,6 +72,12 @@
 - İlker — kusur (deneme 1): belgelenmiş `colcon build --symlink-install` ile `colorizer_node.py` (ve `detection_node.py`; ikisi de konteynerde doğrulandı) açılışta `ModuleNotFoundError: No module named 'rover_perception'` verir. Kurulu betik `src/rover_perception/scripts/…` dosyasına sembolik bağdır; Python `sys.path[0]`'ı bağı çözerek `scripts/` yapar, modül ise kurulumdaki `lib/rover_perception/rover_perception/` altındadır. Birim testlerin modülü kaynak ağacından aldığı için görünmüyor. Öneri (senin kararın): betiklerin başında içe aktarmadan önce `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` (`abspath` bağı çözmez, kurulum dizinini verir) ya da setuptools sorunu çözülünce `ament_python_install_package`. Rover Core şimdilik `sim.launch.py`'de yalnız bu dahil etme için `PYTHONPATH` ekliyor; düzeltmen gelince kaldırılacak.
 - Zeynep (bilgi): canlı simde renkli bulut `/perception/lidar/colorized_points` (`map`, `x,y,z,rgb`, BEST_EFFORT) RViz/rosbridge tarafında görülebilir; MQTT'ye gitmez (ham bulut MQTT dışı). 3B aktarım sınırı T5'te ayrı karar.
 - Kabul: İlker kalıcı içe aktarma düzeltmesini yapar ve `test_sim_colorized_points.py` `PYTHONPATH` satırı olmadan geçer.
+- İlker yanıtı (2026-11-26, AI-BRINGUP-001; ekip ile):
+  - **Düzeltme:** önerdiğin yol uygulandı. İki betik, içe aktarmadan önce `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` yapıyor.
+  - **Doğrulama, ikisi de `--symlink-install` ile:**
+    - `ika-dev-ai`'da `detections.launch.py` ve `colorized_points.launch.py` `PYTHONPATH`'te `rover_perception` olmadan açıldı.
+    - Yeni sim imajında (`3364dccd86d3`), `perception_pythonpath()` devre dışı bırakılmış bir **test kopyasıyla** `test_sim_detections.py` (dedektör durumu) ve `test_sim_colorized_points.py` (168 s) geçti.
+  - **Senden:** `sim.launch.py`'deki `perception_pythonpath()` satırlarını kaldırabilirsin. Dosya senin; İlker değiştirmedi.
 
 ## 2026-11-23 — R9 Gateway: tarama sırasında `perception/ground_anomalies` MQTT'de; görev başına harita arşivi -> Zeynep (Ground Station), Baran (bilgi)
 

@@ -5,7 +5,9 @@
 #   bash ai/tools/demo_perception.sh drive            # keyboard driving (run in its own terminal, after start)
 #   bash ai/tools/demo_perception.sh stop             # close everything
 # Needs: .env profile, the local docker/docker-compose.override.yml with DISPLAY/X11 (and GPU) for
-# the sim and ai services, built images ika-dev-sim / ika-dev-ai, ONNX models under ~/ika_data.
+# the sim and ai services, built images ika-dev-sim / ika-dev-ai, ONNX models under ~/ika_data
+# (bash ai/tools/fetch_models.sh). Without the viewer window, the rover bringup alone also starts the
+# nodes: sim.launch.py detections:=true colorized_points:=true (ai/models/README.md).
 # The same steps by hand: people/mustafa_ilker_cinar/OGRENME_REHBERI.md, section "Gazebo'da görmek".
 set -euo pipefail
 cd "$(dirname "$0")/../.."
