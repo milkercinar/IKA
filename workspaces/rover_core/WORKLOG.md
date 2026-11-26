@@ -1,5 +1,20 @@
 # Worklog - Rover Core
 
+## 2026-11-26 - GLIM sağlık kapısı (fiziksel olabilirlik), dağ hm6–hm23, eşleme testi recall kapsamı
+
+- İnsan sorumlu: Oğuzhan Elmas ("v0.2 çukur eğim olsun. v0.3 de dağ da olsun ... hiç durma.")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-SLOPES-061` (devam; dağ)
+- Yapılanlar:
+  - `lio_map_bridge.plausible` + parametreler; birim testi.
+  - Dünya v0.4: dağ eteği ağaçları, kubbe ağaç/kayaları; birim testleri.
+  - `test_sim_mapping`: recall adayları ≥ 0.20 m (EXP_SLAM_001 eki).
+  - Dağda 23 deneme, sondalar (`test_glim_turn`, `test_climb`; kaydedilmedi). Bulgular EXP_TERRAIN_004'te.
+  - Gece ayarları WIP dalında kaldı: 18° sınır, global şişirme 1.5 m, tolerans 1 m, global tarama katmanı yok, 1 m geri çekilme. IMU gürültüsü 0.05'te bırakıldı; 0.5 düz eşlemeyi düşürdü.
+- Doğrulama: LiDAR kaybı ×3, lokalizasyon kaybı ×3, eşleme ×3 (1.000), tam kabul 20/21; birim 301 test 0 hata; yerel CI.
+- Açık: dağ (`sim-v0.3`); engel bandı ile palet basamak sınırı tutarsızlığı (mekanik veri).
+- Sonraki adım: arazi yönelimli GLIM kırpması.
+
 ## 2026-11-25 - `sim-v0.2` sürümü; dağ denemeleri hm1–hm6; GLIM sağlık kapısı
 
 - İnsan sorumlu: Oğuzhan Elmas ("v0.2 çukur eğim olsun. v0.3 de dağ da olsun ... bana sormadan çıkar ... hiç durma.")

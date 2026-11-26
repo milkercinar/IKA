@@ -1,8 +1,23 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-26 — R16 GLIM Sağlık Kapısı: Süren Düzeltme Fiziksel Olarak Mümkün Olmalı (simülasyon)
+
+Status: Accepted (simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" yetkisiyle). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. Kanıt: EXP_TERRAIN_004 hm7–hm8; teslim doğrulaması aşağıda.
+
+Context: `lio_map_bridge` 0.5 m'den büyük bir `map → odom` sıçramasını reddeder; 20 güncelleme süren düzeltmeyi kabul eder. `sim-v0.2`'de buna "adaylar birbirini tutmalı" koşulu eklendi. Dağda GLIM, araç yalnız yerinde dönüp kayarken birbirini tutan adımlarla 0.6 → 11.8 m saptı ve bu koşul onu kabul etti.
+
+Decision:
+- Süren bir düzeltme ayrıca **fiziksel olarak mümkün** olmalı: değişim ≤ `plausible_correction_base_m` (0.5) + `plausible_correction_per_m` (0.5) × reddetme süresince EKF'nin gittiği yol (`plausible`, birim testi).
+- Palet kayması ve odometri kayması gidilen yolla büyür; GLIM bozulması gerektirmez. Uzun sürüş sonrası gelen gerçek bir döngü kapanışı (20 m sonra 1.2 m) yine kabul edilir.
+- Ek: dünya `rough_terrain_v0.4`: dağ eteğine 20 ağaç, kubbe üstüne 4 ağaç + 2 kaya (konum için dikey özellik; birim testi).
+- Ek: `test_sim_mapping` recall adayları ≥ 0.20 m nesneler (EXP_SLAM_001 eki; eşik 0.8 aynı).
+
+Consequences:
+- GLIM bozulunca araç EKF ve son iyi düzeltmeyle sürer; konum yavaş kayar, sıçramaz. Tarama kanıtı "localization not current" kuralıyla korunur.
+- Gece denenen diğer dağ ayarları (18° sınır, global şişirme, tolerans 1 m, global tarama katmanının kaldırılması, 1 m geri çekilme, IMU gürültüsü) teslim edilmedi. Düz alanda davranışı değiştirdiler ama dağı geçirmediler (EXP_TERRAIN_004). `feature/r16-slopes-wip`'te `sim-v0.3` işi olarak duruyorlar.
 ## 2026-11-26 — R16 Dağ Hazırlığı: GLIM Sağlık Kapısı, 18° Sınır, Global Plan Payları (simülasyon)
 
-Status: Accepted (simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" yetkisiyle; eğim sınırı için Oğuzhan "ileride farklılık olursa değiştiririz eğim ayarını"). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı; geçilmez eğim yer tutucusu 20° → 18°. Kanıt: EXP_TERRAIN_004 hm1–hm23 ve doğrulama koşuları. `sim-v0.2` (`0cc7b78`) 20° ile kaldı; bu karar sonraki sürüme girer.
+Status: Proposed (WIP, `feature/r16-slopes-wip`; teslim edilmedi — sağlık kapısı ayrı kararla teslim edildi, gerisi `sim-v0.3` işinde doğrulanacak; simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" yetkisiyle; eğim sınırı için Oğuzhan "ileride farklılık olursa değiştiririz eğim ayarını"). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı; geçilmez eğim yer tutucusu 20° → 18°. Kanıt: EXP_TERRAIN_004 hm1–hm23 ve doğrulama koşuları. `sim-v0.2` (`0cc7b78`) 20° ile kaldı; bu karar sonraki sürüme girer.
 
 Context: Dağ parkurunda (EXP_TERRAIN_004) araç zirveye ulaşamadı. Ölçülen nedenler:
 1. GLIM özelliksiz düz yüzeyde koptu; köprü dağılan değerleri "süren düzeltme" diye kabul etti (9e8 m'ye kadar). Birbirini tutan ama fiziksel olarak imkânsız düzeltmeleri de kabul etti (araç yerinde dönerken metrelerce).

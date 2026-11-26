@@ -1,13 +1,17 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-11-25
+Son güncelleme: 2026-11-26
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
 - Güncel aşama: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`. ROS contract 1.4.0 (2026-11-04) gives `map -> odom` to GLIM via `lio_map_bridge`; 1.3.0 added core front-camera colorized 3D output while preserving survey/command graph; R2 world/spawn/clock, R3 sensors/synthetic detector and R4 real tracked drive + `rover_vehicle` watchdog and R5 local EKF (`odom -> base_link`, `/localization/odometry`) DONE (2026-10-28); R6 3D mapping is next. Partial platform is reported-present/unverified, not motion-ready.
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
-- Güncel (2026-11-25 akşam, **`sim-v0.2` çıktı**): çukur/hendek/uçurum + 20°'ye kadar eğim (EXP_RELEASE_003).
+- Güncel (2026-11-26, GLIM sağlık kapısı + dağ denemeleri):
+  - Teslim: köprü süren düzeltmeyi yalnız fiziksel olarak mümkünse kabul ediyor; dünya v0.4 (dağ eteği ve kubbe özellikleri); eşleme testinin recall adayları ≥ 0.20 m.
+  - Doğrulama: LiDAR kaybı, lokalizasyon kaybı, eşleme 3'er/3; tam kabul 20/21 (eşleme recall'u bu düzeltmeden önce); düzeltilmiş eşleme 3/3 (recall 1.000).
+  - Dağ (EXP_TERRAIN_004, hm1–hm23): araç 1.5 → ~2.5 m'ye çıkıyor (zirve 3.25 m), GLIM sapması kaçaklardan ~1 m'ye indi. Tümsek kubbede GLIM kırpması öndeki zemini attığı için zirve geçmiyor; arazi yönelimli kırpma ayrı tasarım işi. Gece denenen diğer ayarlar WIP dalında.
+- Önceki (2026-11-25 akşam, **`sim-v0.2` çıktı**): çukur/hendek/uçurum + 20°'ye kadar eğim (EXP_RELEASE_003).
   - Sayılan: LiDAR kaybı, eğim, negatif engel, eşleme 3'er/3. Tam kabul 19/21 + iki upstream `ros_gz_bridge` kapanış hatası; teste özel dar istisnayla yeniden 3/3.
   - Gün içinde eklenen düzeltmeler:
     - köprü dağılan GLIM'i "süren düzeltme" diye kabul etmiyor;
