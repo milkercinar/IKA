@@ -40,6 +40,10 @@ BATTERY_PERIOD_S = 10.0     # contract: stale after 60 s
 MISSION_PERIOD_S = 2.0      # contract: stale after 30 s
 DETECTION_PERIOD_S = 3.0
 ROUTE_PERIOD_S = 10.0       # contract: survey_route stale after 30 s
+# paho doubles the reconnect wait up to 120 s by default, so after a long broker
+# outage data came back only ~22 s later. Same bound as the Gateway and backend.
+RECONNECT_MIN_DELAY_S = 1
+RECONNECT_MAX_DELAY_S = 10
 DRAIN_MOVING_PCT_S = 0.05
 DRAIN_IDLE_PCT_S = 0.005
 LOW_BATTERY_PCT = 20.0
@@ -427,6 +431,15 @@ def parse_home(text: str | None) -> tuple[float, float] | None:
     return x, y
 
 
+def make_client(rover_id: str, env: dict[str, str]) -> mqtt.Client:
+    """MQTT client with credentials from .env and a bounded reconnect wait."""
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"fake-rover-{rover_id}")
+    if env.get("MQTT_USERNAME"):
+        client.username_pw_set(env["MQTT_USERNAME"], env.get("MQTT_PASSWORD") or None)
+    client.reconnect_delay_set(min_delay=RECONNECT_MIN_DELAY_S, max_delay=RECONNECT_MAX_DELAY_S)
+    return client
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="IKA standalone Fake Rover (MQTT)")
     parser.add_argument("--home", help="configured home in local_map metres, e.g. 0,0")
@@ -455,9 +468,7 @@ def main() -> None:
     rover = FakeRover(contract, rover_id, mode, parse_home(args.home), args.battery,
                       args.scenario, args.seed)
 
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"fake-rover-{rover_id}")
-    if env.get("MQTT_USERNAME"):
-        client.username_pw_set(env["MQTT_USERNAME"], env.get("MQTT_PASSWORD") or None)
+    client = make_client(rover_id, env)
     rover.client = client
 
     command_keys = ("command_navigate", "command_survey_area", "command_stop",
