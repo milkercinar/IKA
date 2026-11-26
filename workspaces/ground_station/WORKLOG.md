@@ -1,5 +1,15 @@
 # Worklog - Ground Station
 
+## 2026-11-26 - GS-FAKE-RECONNECT-001 Fake Rover yeniden bağlanma süresi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test ve bu kaydın taslağı; önce bulutta çalıştırıldı). Zeynep değişikliği betikle ekledi ve testleri Mac'inde çalıştırdı.
+- Görev: `GS-FAKE-RECONNECT-001`, branch `feature/fake-rover-reconnect`
+- Yapılanlar: `fake_rover.py` paho yeniden bağlanma beklemesi en çok 10 sn (`make_client()`); `tests/test_reconnect.py` (gerçek mosquitto ile 35 sn kesinti, dönüş ≤ 12 sn).
+- Contract etkisi: Yok.
+- Zeynep'in doğrulaması (2026-11-26, macOS): Fake Rover 21 passed.
+- Sonraki adım: G03 simülasyon provası.
+
 ## 2026-11-25 - GS-EVENTS-RECONNECT-001 Olay kaydı, yeniden bağlanma ve 2B/3B senkron (W05)
 
 - İnsan sorumlu: Zeynep Çakır

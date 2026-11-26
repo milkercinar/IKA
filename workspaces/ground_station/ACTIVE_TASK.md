@@ -2,15 +2,15 @@
 
 Status: IN_REVIEW
 
-- Son güncelleme: 2026-11-25
+- Son güncelleme: 2026-11-26
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testleri ve kayıt taslaklarını yazdı, önce bulutta mosquitto + Fake Rover + backend + ekran ile broker ve backend kesintisini denedi). Zeynep dosyaları kurulum sayfasındaki betiklerle Mac'ine ekledi, testleri ve canlı denemeyi kendisi çalıştırdı.
-- Görev kimliği: GS-EVENTS-RECONNECT-001 (ekip planı Ground W05)
-- Branch: `feature/gs-events-reconnect` (`feature/gs-perception-view` / PR #33 üzerinden; önce PR #33 merge edilmeli)
-- Amaç: (1) Olay kaydı: bağlantı koptu/geri geldi, komut gitti/engellendi, görev ve tarama durumu değişti, rover sustu gibi olayların zamanlı listesi; (2) broker ve backend kesintisinden sonra kendiliğinden toparlanmanın testi ve kanıtı; (3) 2B/3B senkron: tarama alanı, rota, şüpheli noktalar ve hedef 3B görünümde de.
-- Ortak bileşen: MQTT registry 1.1.0 / payload 1.0.0 yalnız okunur, değiştirilmedi.
-- Değişen dosyalar: `ground_station/backend/{README.md, src/gs_backend/{config.py, main.py, transport.py, events.py (yeni)}, tests/{test_events.py, test_reconnect.py} (yeni)}`; `ground_station/frontend/{README.md, src/{types,roverState,roverState.test,useRover,TopBar,MissionPanel,CloudView,App}.ts(x), styles.css, src/{events.ts, events.test.ts, EventPanel.tsx, scene3d.ts, scene3d.test.ts} (yeni)}`; bu kayıtlar.
-- Son doğrulama: bkz. STATUS.md 2026-11-25 girdisi.
-- Blokaj notu: Yok. Canlı 3B bulut aktarımı hâlâ TBD (örnek PLY ile çalışıyor).
-- Sonraki adım: PR #33 ve bu PR'ın incelemesi; G03 için Gazebo'da "alan seç, tarama başlat" provası (Oğuzhan'ın Gateway survey_area desteğiyle).
+- Çalışan AI/kişi: Zeynep Çakır (AI aracı; kodu, testi ve kayıt taslaklarını yazdı, önce bulutta çalıştırdı). Zeynep değişikliği betikle ekledi ve testleri kendi Mac'inde çalıştırdı.
+- Görev kimliği: GS-FAKE-RECONNECT-001
+- Branch: `feature/fake-rover-reconnect` (develop `c5e6118` üzerinden)
+- Amaç: Fake Rover broker geri gelince en geç ~10 sn'de yeniden bağlansın (Gateway ve backend ile aynı sınır).
+- Ortak bileşen: MQTT contract yalnız okunur, değiştirilmedi.
+- Değişen dosyalar: `ros2_ws/src/rover_mock/standalone/src/rover_mock_gateway/fake_rover.py`, `ros2_ws/src/rover_mock/standalone/tests/test_reconnect.py` (yeni); bu kayıtlar.
+- Son doğrulama: 2026-11-26 macOS: Fake Rover 21 passed.
+- Blokaj notu: Yok. Sıradaki G03 simülasyon provası TURAN'ın açılmasını (10 gündür çevrimdışı) ya da Oğuzhan'ın bilgisayarını bekliyor.
+- Sonraki adım: PR incelemesi ve merge; ardından G03 provası.

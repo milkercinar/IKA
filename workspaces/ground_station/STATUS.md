@@ -1,5 +1,11 @@
 # Status - Ground Station
 
+## 2026-11-26 - GS-FAKE-RECONNECT-001 Fake Rover yeniden bağlanma
+
+- Fake Rover broker geri gelince en geç ~10 sn'de yeniden bağlanır (önce 22 sn ölçülmüştü; paho varsayılanı 120 sn'ye kadar çıkar). Gateway ve backend ile aynı sınır.
+- Doğrulama 2026-11-26 macOS: Fake Rover 21 test (gerçek broker kesinti testi dahil).
+- G03 hazırlığı: develop'taki `rover_gateway` survey_area dahil uçtan uca çalışıyor (EXP_GATEWAY_001); GS'de kod değişikliği gerekmiyor, yalnız `MQTT_HOST`. TURAN 2026-11-26 itibarıyla 10 gündür çevrimdışı; prova TURAN açılınca ya da Oğuzhan'ın bilgisayarında yapılacak.
+
 ## 2026-11-25 - GS-EVENTS-RECONNECT-001 (W05) olay kaydı, yeniden bağlanma, 2B/3B senkron
 
 - Backend: `events.py` (yalnız değişiklikler olay olur: broker bağlandı/koptu/ulaşılamıyor/geri geldi + kesinti süresi; rover ilk veri/10 sn sessiz/geri; komut gönderildi/broker yokken engellendi/şema hatası; görev durumu, tarama fazı, yeni şüpheli nokta; telemetri durum/sağlık değişimi; reddedilen mesaj 30 sn'de bir). `GET /api/events`, /ws snapshot'ında olay listesi + canlı `event` mesajı. Olaylar `ground_station/backend/logs/events.jsonl` dosyasına da yazılır (git dışı), yeniden açılışta geri okunur. Komutlar broker yokken bekletilmez (503).

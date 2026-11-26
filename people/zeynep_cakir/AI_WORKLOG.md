@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-26 — GS-FAKE-RECONNECT-001 — Fake Rover broker dönünce en geç 10 sn'de yeniden bağlanır
+
+- Kayıt durumu: PARTIAL (kod ve testler tamam; develop'a merge bekliyor)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testi ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulutta çalıştırdı. Zeynep değişikliği kurulum sayfasındaki betikle Mac'ine ekledi ve testleri kendisi çalıştırdı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: GS-EVENTS-RECONNECT-001 canlı denemesinde broker geri geldikten sonra Fake Rover verisi ancak 22 sn sonra döndü (paho varsayılan bekleme üst sınırı 120 sn). Bekleme Gateway ve backend ile aynı sınıra (en çok 10 sn) indirilecek. Contract ve davranış değişikliği kapsam dışı.
+- Başlangıç durumu: develop `c5e6118`; `fake_rover.py` paho istemcisini varsayılan yeniden bağlanma ayarıyla kuruyordu.
+- Ayrıntılı yapılanlar: `make_client()` (kimlik bilgisi + `reconnect_delay_set(min_delay=1, max_delay=10)`), `RECONNECT_MIN_DELAY_S` / `RECONNECT_MAX_DELAY_S` sabitleri; `tests/test_reconnect.py`: ayar testi, kimlik testi ve kendi mosquitto'sunu boş portta açıp 35 sn kapatan gerçek broker testi (dönüş ≤ 12 sn; mosquitto yoksa skip).
+- Değiştirilen/oluşturulan dosyalar: ros2_ws/src/rover_mock/standalone/src/rover_mock_gateway/fake_rover.py, tests/test_reconnect.py (yeni); workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi. 10 sn üst sınırı rover_gateway (R12) ve gs-backend ile aynı seçildi.
+- Doğrulama: 2026-11-26, Zeynep'in MacBook'u (macOS, Homebrew mosquitto): `uv run --locked --python 3.10 pytest -q` → 21 passed. Zeynep Çakır bulutta aynı 21 testi çalıştırdı; üst sınır geçici olarak 120 yapıldığında broker testi başarısız oldu (test farkı gerçekten ölçüyor).
+- Çalıştırılmayanlar: Ground Station ekranıyla canlı broker kesintisi denemesi bu görevde tekrarlanmadı.
+- Git teslimi: Branch feature/fake-rover-reconnect; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Yok.
+- Açık riskler ve TBD: Yok.
+- Sonraki adım: G03 uçtan uca simülasyon provası (TURAN 2026-11-26 itibarıyla 10 gündür çevrimdışı; açılınca ya da Oğuzhan'ın bilgisayarında).
+
 ## 2026-11-25 — GS-EVENTS-RECONNECT-001 — Olay kaydı, yeniden bağlanma testi ve 2B/3B senkron (W05)
 
 - Kayıt durumu: PARTIAL (kod, testler ve Mac denemesi tamam; develop'a merge bekliyor)
