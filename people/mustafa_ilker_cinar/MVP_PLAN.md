@@ -61,7 +61,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I14 | Hareket halinde algılama, konum ve renklendirme ölçümü (`EXP_FUSION_003`) | DONE | I6, I9, I10 | Ön kayıtlı D1/P1/P2/C1; W09 metrik raporuna girdi |
 | I15 | Dönüşte algılama/renklendirme, yanlış alarmlar ve test kararsızlığı (`EXP_FUSION_004`) | DONE | I14 | Ön kayıtlı; W1-C1 açığını kapatır |
 | I16 | R11 AI payı: `/perception/detections` → MQTT `perception/detections` çeviri fonksiyonu ve testleri (`rover_gateway`) | DONE | I11, I13 | ADR 2026-11-24 iş bölümü; Oğuzhan inceler ve Gateway'e bağlar; W08 kritik yolu |
-| I17 | W09 metrik raporu taslağı (EXP_AI + EXP_FUSION, sunum tablosu) | NEXT | I14, I15 | İlker "sonra yapacağız" dedi (2026-11-25) |
+| I17 | W09 metrik raporu taslağı (EXP_AI + EXP_FUSION, sunum tablosu) | IN_PROGRESS | I14, I15 | İlker "sonra yapacağız" dedi (2026-11-25) |
 | I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -249,12 +249,14 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I17 — W09 metrik raporu taslağı
 
-- Durum: NEXT
+- Durum: IN_PROGRESS
 - Bağımlılık: I14, I15.
 - Kapsam: `deadlines.pdf` AI W09 "EXP_AI ve EXP_FUSION metriklerini sürüm adayıyla birlikte teslim et". Bütün ölçümler tek rapor ve sunum tablosunda; simülasyon/laptop sınırları açık.
 - Kabul kriterleri:
-  - [ ] Rapor taslağı ve sunum tablosu, her sayı bir deney kaydına bağlı.
-- Son oturum: —
+  - [x] Rapor taslağı ve sunum tablosu, her sayı bir deney kaydına bağlı (2026-11-26, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`).
+  - [ ] Rover Core sürüm adayı commit'i seçince testler o commit'te yeniden koşuldu ve rapora işlendi.
+  - [ ] W08 uçtan uca ölçümü (R11 Gateway bağlantısından sonra) rapora eklendi.
+- Son oturum: 2026-11-26 `AI-W09REPORT-001` (AI_WORKLOG).
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 
