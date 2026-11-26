@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-26 13:00 +03 — AI-R11MAP-001 — R11 AI payı: tespit → MQTT çeviri fonksiyonu (MVP I16)
+
+- Kayıt durumu: COMPLETED (PR Oğuzhan'ın incelemesinde)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "başla" dedi (önerilen sıranın 5. maddesi, W08 kritik yolu). Tasarım, kod ve testler Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner (Gateway bağlantısının sahibi Oğuzhan)
+- İstek ve kapsam: Oğuzhan'ın 2026-11-24 iş bölümü: saf çeviri fonksiyonu + birim testleri, `rover_gateway`'e PR; referans örnek paket, şema doğrulaması dahil.
+- Başlangıç durumu: `feature/ai-bringup-followup` (PR #35) üzerine.
+- Ayrıntılı yapılanlar: (1) Kalıp `ground_anomalies_data` gibi: fonksiyon yalnız `data` üretir; zarfı (`message_id`, `timestamp`, `rover_id`) Gateway'in `envelope()` ekler. (2) Mesajın taşımadığı girdiler (görüntü boyutu: `camera_info`; sürümler: `/perception_detector` salt-okunur parametreleri) parametre; sabit kodlama yok. (3) Kurallar: yanlış çerçeve, boyut veya sürüm yoksa `None`; boş dizi boş liste olarak gider (Zeynep'in "Şu an tespit yok" durumu); en yüksek skorlu hipotez; sınıfı boş, sonlu olmayan veya 0'a yuvarlanan kutu atılır; skor [0,1], merkez ≥ 0. (4) Mevcut `rover_gateway` dosyalarına dokunulmadı (çakışma yok).
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_gateway/{rover_gateway/detections.py,test/test_detections.py}`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none (şema 1.0.0 yalnız okunur).
+- Doğrulama: `test_detections.py` 5/5 (131/131 örnek payload birebir ve Gateway yükleyicisiyle şemaya uygun); `rover_gateway` tam paket 46/47, 47/47, 47/47 — kalan test Oğuzhan'ın (`test_anomaly_list_is_resent_during_a_survey_for_late_ground_stations`), tek başına 5/5, ara sıra. Validatörler geçti.
+- Çalıştırılmayanlar: Gateway aboneliği ve Gazebo uçtan uca test (Rover Core).
+- Git teslimi: Branch `feature/ai-r11-detections-mapping`; `develop`a PR (#35'ten sonra merge). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — inceleme, Gateway bağlantısı, ara sıra kalan anomaly testi notu.
+- Açık riskler ve TBD: Gateway'in hız sınırı ve camera_info aboneliği Oğuzhan'da.
+- Sonraki adım: Oğuzhan bağlar; W08 uçtan uca ölçüm; I17 W09 raporu.
+
 ## 2026-11-26 12:00 +03 — AI-BRINGUP-001 — Oğuzhan'ın R11/R15 kararlarının AI tarafı: model ön sürümü, symlink düzeltmesi, bringup denemesi
 
 - Kayıt durumu: COMPLETED
