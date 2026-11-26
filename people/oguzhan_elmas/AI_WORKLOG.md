@@ -4,6 +4,40 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-26 — R16-SLOPES-061 (devam) — Dağ denemeleri, GLIM sağlık kapısı, eşleme testi düzeltmesi
+
+- Kayıt durumu: PARTIAL (sağlık kapısı ve dünya v0.4 teslim; dağ/`sim-v0.3` geçmiyor)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. "durma hiç. tam gaz devam et"; "hiç durmadan testler yapıp düzeltmeler yap ... v0.2 yi de v0.3ü de bana sormadan çıkar"; iki kez "durum ne".
+- İstek ve kapsam: dağ parkurunu (v0.3) geçirmek; sürekli test ve düzeltme.
+- Başlangıç durumu: `origin/develop` `0cc7b78` (`sim-v0.2`). Doğrulanan: dağda araç ~1.5 m'de takılıyor, GLIM kopuyor.
+- Ayrıntılı yapılanlar:
+  - hm6–hm23: her bulgu ölçüldü:
+    - köprü tutarlı ama imkânsız düzeltmeleri kabul ediyordu → olabilirlik kapısı;
+    - GLIM IMU'ya fazla güveniyordu (simde palet titreşimi) → denendi, düz eşlemeyi düşürdüğü için geri alındı;
+    - palet 18–19°'de dönerken kayıyor (sonda: 16°'de temiz);
+    - NavFn nokta gibi planlıyor, RPP ayak izini yay üstünde denetliyor;
+    - global tarama katmanı eğimde başlangıcı kapatıyordu;
+    - zirvede görüş hataları, plan toleransı.
+  - Hybrid-A* iki kez denendi; NavFn'den iyi değil.
+  - Tümsek kubbede GLIM kırpması öndeki zemini atıyor (kalan kök neden).
+  - Gece ayarlarının doğrulamasında eğim 1 kez ve eşleme 1 kez düştü; teslim daraltıldı.
+  - Eşleme testi: kaçanlar tasarım eşiğinin altındaki kayalar; ölçüm kapsamı ≥ 0.20 m'ye düzeltildi, eşik aynı.
+- Değiştirilen/oluşturulan dosyalar:
+  - teslim: `ros2_ws/src/rover_navigation/{scripts/lio_map_bridge.py,test/test_lio_map_bridge.py}`; `ros2_ws/src/rover_simulation/{config/rough_terrain.yaml,scripts/generate_rough_terrain.py,test/test_rough_terrain.py}`; `ros2_ws/src/rover_bringup/test/test_sim_mapping.py`; `DECISIONS.md`; `workspaces/rover_core/experiments/{EXP_TERRAIN_004.md,EXP_SLAM_001.md}`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; bu dosya.
+  - teslim edilmeyen (WIP dalı): `nav2_simulation.yaml`, `behavior_trees/*.xml`, `map_projection.{py,yaml}` (18°, histerezis, ek maliyet), ADR taslağı.
+- Kararlar ve contract etkisi: sözleşmeler değişmedi. ADR "R16 GLIM Sağlık Kapısı". `sim-v0.2` değişmedi.
+- Doğrulama: LiDAR kaybı 3/3, lokalizasyon kaybı 3/3, eşleme 3/3 (recall 1.000), tam kabul 20/21 (eşleme düzeltmesinden önce); birim 301 test 0 hata; yerel CI.
+- Çalıştırılmayanlar: dağ geçmiyor; teslim edilmeyen gece ayarları için tam doğrulama; fiziksel hiçbir şey.
+- Git teslimi: `feature/r16-glim-plausibility` (`origin/develop`'tan) → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: mekanik: palet basamak sınırı (~8 cm simde) ile 0.15 m engel bandı tutarsız; gerçek değer gerekiyor.
+- Açık riskler ve TBD:
+  - GLIM tümsek arazide kırpma yüzünden zayıf;
+  - simde palet titreşimi IMU'ya sıçrama veriyor;
+  - eşleme testinde küçük kayalar artık ölçülmüyor (bilinçli).
+- Sonraki adım: arazi yönelimli GLIM kırpması tasarımı ve dağ.
+
 ## 2026-11-25 — R16-SLOPES-061 (devam) — sim-v0.2 sürümü, dağ denemeleri, GLIM sağlık kapısı
 
 - Kayıt durumu: PARTIAL (`sim-v0.2` çıktı; dağ/`sim-v0.3` sürüyor)

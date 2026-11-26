@@ -31,3 +31,10 @@ def test_a_diverging_glim_is_not_consistent():
     assert not bridge.consistent(run, 0.5, 0.17)
     spinning = [pose(1.0, 0.0, 0.3 * k) for k in range(20)]
     assert not bridge.consistent(spinning, 0.5, 0.17)
+
+
+def test_a_large_correction_needs_distance_driven():
+    """Slip/drift grows with distance; GLIM failing while the rover turns in place does not."""
+    assert bridge.plausible(0.4, 0.0, 0.5, 0.5)          # small, standing: fine
+    assert not bridge.plausible(5.0, 0.3, 0.5, 0.5)      # EXP_TERRAIN_004 hm7: metres while turning in place
+    assert bridge.plausible(1.2, 20.0, 0.5, 0.5)         # a loop closure after a 20 m drive

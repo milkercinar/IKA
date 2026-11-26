@@ -1,6 +1,6 @@
 schema_version: "1.0"
 status: simulation_only
-revision: rough_terrain_v0.3   # v0.3 (2026-11-25): boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
+revision: rough_terrain_v0.4   # v0.4 (2026-11-26): trees on the mountain apron, trees/rocks on the dome top; v0.3: boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
 evidence_source: generic_mountainous_rocky_terrain_assumption_not_site_survey
 # MVP R16 rough-terrain test world (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı",
 # docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md). Every course has real
@@ -59,6 +59,21 @@ courses:
       boulders: {count: 6, size_m: [0.5, 0.9]}
       trees: {count: 12, trunk_radius_m: [0.12, 0.25], height_m: [2.5, 5.0]}
       min_spacing_m: 1.0
+      apron_trees:               # trees on the flat apron around the mountain (height < max_height_m, slope
+        count: 20                # < max_slope_deg), visible from the flanks: GLIM still drifted on the west
+        max_height_m: 0.15       # flank and the south route, where the steep-cell features are few (hm8)
+        max_slope_deg: 8.0
+        spacing_m: 2.5
+        start_clearance_m: 3.0
+      summit_rocks:              # boulders on the dome top (height >= min_height_share x max, slope < max_slope_deg),
+        count: 6                 # at least summit_clearance_m from the highest point: GLIM drifted near the bare
+        min_height_share: 0.55   # summit (EXP_TERRAIN_004 hm19, 1.4 -> 7 m)
+        max_slope_deg: 14.0
+        summit_clearance_m: 3.0
+        spacing_m: 2.0
+        size_m: [0.5, 0.8]
+        trees: 4                 # the first ones are trees: on a convex top the crop drops the ground below the
+                                 # body plane, low rocks barely clear the band (hm20/hm21: GLIM 1-2 m)
   rocks:             # P8: seeded rock field on flat ground
     origin: [-30.0, 40.0]
     size_m: [12.0, 12.0]
