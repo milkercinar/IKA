@@ -212,3 +212,36 @@ Zemin seyreltme deneyi (2026-11-26 öğleden sonra, `feature/r16-slopes-wip`):
   - **a `SUCCEEDED`: araç ilk kez zirveye ulaştı**, hedefe 0.35 m, z 3.36. GLIM yol boyunca ≤ 0.07 m.
   - b `ABORTED`: iniş temiz (z 0.19'a kadar GLIM ≤ 0.41 m). Ama başlangıç yakınındaki düz etekte (map 2.8, −1.6) GLIM birden 3.26 m sıçradı; planlayıcı başlangıca yol bulamadı; gerçek konuma göre 2.98 m'de kaldı.
   - Seyreltme düz zeminde de çalışmalı: zemin biraz kaldığı için EXP_SLAM_003'teki yön bastırması geri gelebilir ya da benzer ağaçlar arasında yanlış döngü kapanışı olabilir. Önce düz alan testleri.
+- Düz alan, seyreltme + izleyiciyle (yalnız konteyner, WIP ayarlarıyla), tek koşu:
+  - `test_sim_localization` OK (0.006 m);
+  - `test_sim_mapping` ×2 OK (recall 1.000; 0.007 / 0.008 m);
+  - `test_sim_navigation` OK (0.01 m);
+  - `test_sim_survey_localization` OK.
+- hm30 dönüşündeki 3 m: GLIM değil, **köprü reddetti**. Hızlı inişte palet kayması gereken düzeltmeyi sürekli kaydırdı (1.45 m, sonra 0.5–0.78 m). "Adaylar birbirini tutmalı" kuralı hiçbirini kabul etmedi; araç EKF ile 3 m hataya sürdü.
+  - Düzeltme: tutarlılık yalnız yönde (EKF yönü IMU'dan; kayma yönü bükmez); öteleme olabilirlik kuralıyla (yol başına 0.5 m). Birim testi.
+- Seyreltme açıkken GLIM z izleyicisi launch'tan açılıyor (2 s, dönüşte de).
+- hm31–hm32: iki tekrar.
+- hm31–hm32 (seyreltme + izleyici + yön tutarlılığı):
+  - **a iki koşuda da `SUCCEEDED`** (hedefe 0.30 m, z 3.36). Zirve tekrarlanabiliyor.
+  - hm31 b `SUCCEEDED` ama gerçek konuma göre 1.54 m: iniş biter bitmez düz etekte (map 0.2, −4.3) GLIM kendisi 4.2 → 8.2 m saptı; köprü reddetti ama araç 1.8 m hatadaydı.
+  - hm32 b 1500 s'de iptal: araç başlangıca 0.55 m'de duruyor, GLIM tahmini dururken 0.08–0.47 m arasında oynuyor; hedef denetimi tutmuyor.
+  - Şüphe: GLIM global haritası (`/glim_ros/pose` global düzeltmeleri içeriyor). Başlangıca dönünce ilk alt haritalarla "örtük döngü" kuruyor (100 m'ye kadar, %20 örtüşme yeterli). Seyreltmeyle alt haritalarda biraz zemin var; düz zemin her yerde benzer, zayıf yanlış döngüler kolaylaşıyor.
+- hm33–hm34: `min_implicit_loop_overlap` 0.2 → 0.5 (yalnız konteyner).
+- hm33–hm34 (örtüşme 0.5):
+  - a iki koşuda `SUCCEEDED` (0.21 / 0.36 m);
+  - b `SUCCEEDED` ama gerçek konuma göre 0.68 / 0.64 m (eşik 0.6);
+  - diğer bütün ölçütler geçti (gövde altı eğim ≤ 16°, devrilme yok).
+  hm34'te köprü hiç reddetmedi; kalan ~0.5–0.7 m, GLIM'in ~60 m'lik dağ turundaki kendi sapması (~%1). Başlangıca dönünce döngü kapanışı düzeltmeli; 0.5 bunu kısıtlamış olabilir.
+- hm35–hm36: örtüşme 0.35, döngü mesafesi 100 → 30 m (yalnız konteyner).
+- hm35–hm36 (örtüşme 0.35, mesafe 30 m):
+  - a yine `SUCCEEDED` (0.35 / 0.36 m);
+  - b gerçek konuma göre 2.84 / 9.84 m: dağ eteğinde düz zemine inince GLIM 4–10 m sıçradı.
+  Kırpma modundaki dönüşler (hm11–13) bu noktada sorunsuzdu (0.69–0.70 m). Sorunu seyreltme yaratıyor: "her 10 noktadan 1" yakın zemini hâlâ baskın bırakıyor (LiDAR yakın zemini çok sık örnekliyor); düz zeminde EXP_SLAM_003'teki yön bastırması geri geliyor.
+- Değişiklik: alana göre seyreltme, her 0.5 m zemin hücresinden yalnız en alçak nokta (`keep_every` 0, varsayılan). Birim testi: yoğun yakın ve seyrek uzak zemin aynı hücre sayısına iniyor; direk tamamen kalıyor.
+- Döngü ayarları özgün değerlerine döndü (0.2 / 100 m). hm37–hm38.
+- hm37–hm38 (hücre başına 1, 0.5 m):
+  - a hızlı `SUCCEEDED` (136–142 s; 0.24 / 0.29 m);
+  - b `ABORTED`: zirveden inişe başlarken GLIM 0.4 → 1.1 m kaydı, araç map (17, −3.8)'te takıldı.
+  Kubbede zemin az kalıyor.
+  İki uç: "10'da 1" düzde yakın zemini baskın bırakıyor (etekte sıçrama); "0.5 m'de 1" kubbede az zemin bırakıyor (inişte kayma).
+- hm39–hm40: ara yol, 0.25 m'de 1 (`keep_cell_m`; zemin tahmini 0.5 m'de kalıyor). Birim testi.

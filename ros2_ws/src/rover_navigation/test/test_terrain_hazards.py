@@ -225,3 +225,18 @@ def test_thin_ground_keeps_a_tenth_of_the_ground_and_all_of_a_tree():
     assert 0.08 < g.mean() < 0.12                                   # the dome ground is thinned, not dropped
     assert t[tz >= 0.3].all()                                       # the trunk above the band is all kept
     assert th.thin_ground(np.zeros((0, 3)), 0.5, 0.225, 10).size == 0
+
+
+def test_thin_ground_one_point_per_cell_makes_the_ground_area_uniform():
+    rng = np.random.default_rng(1)
+    near = rng.uniform([-2, -2, 0], [2, 2, 0.02], (20000, 3))       # dense near ground
+    far = rng.uniform([8, -2, 0], [12, 2, 0.02], (500, 3))          # sparse far ground
+    pole = np.stack([np.full(40, 10.0), np.zeros(40), np.linspace(0.3, 3.0, 40)], axis=1)
+    pts = np.vstack([near, far, pole])
+    keep = th.thin_ground(pts, 0.5, 0.225, 0)
+    kn, kf = keep[:20000].sum(), keep[20000:20500].sum()
+    assert kn == 64 and 50 <= kf <= 64                                # 8 x 8 cells each, density no longer counts
+    assert keep[20500:].all()
+
+    finer = th.thin_ground(pts, 0.5, 0.225, 0, 0.25)
+    assert finer[:20000].sum() == 256 and finer[20500:].all()        # 16 x 16 keep cells

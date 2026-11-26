@@ -263,9 +263,10 @@ def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float
     return float(np.percentile(ground_mean[iy[ok], ix[ok]] - mz[ok], percentile))
 
 
-def thin_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_every: int) -> np.ndarray:
+def thin_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_every: int,
+                keep_cell_m: float | None = None) -> np.ndarray:
     """Keep mask for a LiDAR scan in base_link: points within band_m above the local ground keep only
-    every keep_every-th one; everything above the band (trees, rocks, walls) is kept.
+    every keep_every-th one (keep_every <= 0: one per cell); everything above the band is kept.
 
     The local ground is the lowest point of each cell_m x cell_m column, so it follows a slope or a
     dome (a 3x3-cell minimum did not: over 1.5 m an 18 deg slope already rises more than the band).
@@ -281,7 +282,21 @@ def thin_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_every: int) 
     np.minimum.at(local, (ij[:, 0], ij[:, 1]), xyz[:, 2])
     ground = xyz[:, 2] < local[ij[:, 0], ij[:, 1]] + band_m
     idx = np.flatnonzero(ground)
-    keep[idx] = (np.arange(len(idx)) % max(int(keep_every), 1)) == 0
+    if keep_every <= 0:
+        # Area-uniform: one ground point per cell (its lowest). The LiDAR samples near ground far denser
+        # than far ground, so a stride (keep_every > 0) still let the near ground dominate on flat
+        # ground and GLIM jumped 4-10 m at the mountain foot (EXP_TERRAIN_004 hm35/hm36).
+        keep[idx] = False
+        kc = keep_cell_m or cell_m
+        kij = np.floor(xyz[idx, :2] / kc).astype(np.int64)
+        kij -= kij.min(axis=0)
+        flat = kij[:, 0] * (int(kij[:, 1].max()) + 1) + kij[:, 1]
+        order = np.lexsort((xyz[idx, 2], flat))
+        first = np.ones(len(order), dtype=bool)
+        first[1:] = flat[order][1:] != flat[order][:-1]
+        keep[idx[order[first]]] = True
+        return keep
+    keep[idx] = (np.arange(len(idx)) % int(keep_every)) == 0
     return keep
 
 

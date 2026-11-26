@@ -44,7 +44,10 @@ class GlimGroundThinning(Node):
         super().__init__("glim_ground_thinning")
         self.cell = float(self.declare_parameter("cell_m", 0.5).value)
         self.band = float(self.declare_parameter("band_m", 0.225).value)
-        self.keep_every = int(self.declare_parameter("keep_every", 10).value)
+        self.keep_every = int(self.declare_parameter("keep_every", 0).value)  # 0: one ground point per keep cell
+        # one ground point per keep_cell_m: 0.5 m left too little ground on the dome (GLIM drifted on the
+        # descent, EXP_TERRAIN_004 hm37/hm38); a stride of 10 left the near ground dominant (hm35/hm36)
+        self.keep_cell = float(self.declare_parameter("keep_cell_m", 0.25).value)
         self.base_from_sensor = None
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -63,7 +66,7 @@ class GlimGroundThinning(Node):
         xyz = np.stack([pts["x"], pts["y"], pts["z"]], axis=1).astype(np.float64)
         xyz = xyz[np.isfinite(xyz).all(axis=1)]
         in_base = xyz @ self.base_from_sensor[:3, :3].T + self.base_from_sensor[:3, 3]
-        keep = th.thin_ground(in_base, self.cell, self.band, self.keep_every)
+        keep = th.thin_ground(in_base, self.cell, self.band, self.keep_every, self.keep_cell)
         out = point_cloud2.create_cloud_xyz32(msg.header, xyz[keep].astype(np.float32))
         self.pub.publish(out)
 

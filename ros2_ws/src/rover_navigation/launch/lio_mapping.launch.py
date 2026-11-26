@@ -192,9 +192,9 @@ def generate_launch_description():
             ),
             DeclareLaunchArgument(
                 "glim_ground",
-                default_value=EnvironmentVariable("IKA_GLIM_GROUND", default_value="crop"),
-                description="'crop' (body-plane ground crop, EXP_SLAM_003) or 'thin' (R16 experiment: terrain-relative "
-                            "ground thinning, glim_ground_thinning.py).",
+                default_value=EnvironmentVariable("IKA_GLIM_GROUND", default_value="thin"),
+                description="'thin' (default, R16: terrain-relative area-uniform ground thinning, glim_ground_thinning.py) or 'crop' "
+                            "(the earlier body-plane ground crop, EXP_SLAM_003).",
             ),
             OpaqueFunction(function=glim_config),
         ]
