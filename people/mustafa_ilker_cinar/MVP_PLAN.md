@@ -255,7 +255,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Kabul kriterleri:
   - [x] Rapor taslağı ve sunum tablosu, her sayı bir deney kaydına bağlı (2026-11-26, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`).
   - [ ] Rover Core sürüm adayı commit'i seçince testler o commit'te yeniden koşuldu ve rapora işlendi.
-  - [ ] W08 uçtan uca ölçümü (R11 Gateway bağlantısından sonra) rapora eklendi.
+  - [ ] W08 uçtan uca ölçümü (R11 Gateway bağlantısından sonra) rapora eklendi. (2026-11-26: ölçüm aracı hazır ve geçici köprüyle denendi — `ai/tools/run_detection_path_check.sh`; gerçek ölçüm Gateway bağlantısını bekliyor.)
 - Son oturum: 2026-11-26 `AI-W09REPORT-001` (AI_WORKLOG).
 
 ### I7 — Jetson ONNX/TensorRT ölçümü

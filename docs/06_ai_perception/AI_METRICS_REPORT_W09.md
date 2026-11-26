@@ -94,6 +94,31 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 | Model distribution | `ai-models-v1`: sha256-checked download into an empty data root, about 40 s. |
 | Processing time on the laptop CPU | Detector about 100 ms per frame (about 10 Hz output); colorizer about 150–180 ms per scan. About 25 % of scans have no image within 50 ms and are not coloured (unsynchronised simulated sensors). |
 
+## 4b. W08 detection path: tool ready, real measurement pending
+
+The W08 target is "measure the ROS → Gateway → GCS conversion of the AI outputs end to end". The real measurement waits for Rover Core to wire the R11 translation into the Gateway (PR #36). The tool is ready.
+
+**Tool.** `ai/tools/run_detection_path_check.sh` and `measure_detection_path.py` listen to `/perception/detections` and to MQTT `perception/detections` on the same machine and match the messages by content and order (`detection_path.py`, 9 unit tests). They report:
+- messages not forwarded;
+- MQTT messages with no ROS source;
+- schema errors;
+- Gateway transit;
+- detector image age;
+- a wall-clock end-to-end estimate.
+
+**Tool check with a test stand-in bridge, not the Gateway** (`stand_in_detection_bridge.py`: the R11 translation plus a bare MQTT publish, with no rate limit). 60 s each, 2026-11-26:
+
+| Run | Matched / ROS messages | Not forwarded | Schema errors | Transit p50 / max | Wall-clock end-to-end p50 / p95 | Simulation speed |
+| --- | --- | --- | --- | --- | --- | --- |
+| Static | 379 / 379 | 0 | 0 | 1.1 / 12.5 ms | ≈ 0.25 / 0.33 s | 0.60 × real time |
+| Turning 0.4 rad/s | 275 / 275 | 0 | 0 | 1.2 / 22.9 ms | ≈ 0.34 / 0.49 s | 0.48 × real time |
+
+**Reading these numbers:**
+- Almost all of the delay is the detector on the laptop CPU. The MQTT hop adds about 1 ms.
+- The wall-clock estimate divides the image age (simulation time) by the measured simulation speed. That speed changes with laptop load: a repeat static run gave 0.48 × real time and about 0.36 s.
+- The probe's transit resolution is a few milliseconds: about 6 % of pairs show a small negative transit, because the bridge can receive a ROS message before the probe does.
+- These are **not** the W08 result: the real Gateway adds a rate limit and its own threading.
+
 ## 5. What these results do not show
 
 - **No real-world claim.** Simulated sensors have no blur, rolling shutter, exposure or LiDAR motion distortion, so the motion results are an upper bound. Real-camera performance is unknown until W12–W13, and retraining with real images is expected.
@@ -109,7 +134,11 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
    - `test_sim_detections`;
    - `test_sim_colorized_points`;
    - the R11 tests.
-2. **W08 end-to-end measurement.** Measure ROS → Gateway → MQTT → Ground Station latency and message loss once Rover Core wires the R11 translation into the Gateway (PR #36), then add it as a new section.
+2. **W08 end-to-end measurement.** Once Rover Core wires R11 into the Gateway (PR #36):
+   - run `BRIDGE=none SIM_ARGS="<Gateway launch argument>" bash ai/tools/run_detection_path_check.sh static` (and a turning run);
+   - replace the tool-check table in §4b with the result.
+
+   The Ground Station display delay is Zeynep's side and is not in this measurement.
 3. **Freeze (W10, 31 December).** Freeze the model card, `dataset_version`, this report and the demo commands.
 
 ## Presentation table (short)
