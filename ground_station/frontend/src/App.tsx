@@ -5,6 +5,7 @@
 // (both draw the same layers); the event log sits under it.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import * as api from "./api";
+import BagsPanel from "./BagsPanel";
 import DetectionPanel from "./DetectionPanel";
 import EventPanel from "./EventPanel";
 import { mergeEvents } from "./events";
@@ -142,6 +143,7 @@ export default function App() {
             onStop={(id) => run(() => api.stop(id))}
             onReturnHome={() => run(api.returnHome)}
           />
+          <BagsPanel />
         </aside>
       </main>
     </div>

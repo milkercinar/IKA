@@ -24,6 +24,17 @@
 - Not: `three` kurulunca `interfaces/tests/validate_repository.py` yerelde `node_modules` içindeki bir README bağlantısına takılabilir (diskteki tüm .md'leri tarıyor); CI temiz checkout'ta etkilenmez.
 - Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
 
+## 2026-11-11 - GS-BAG-CSV-001 Bag kayıtlarını CSV'ye çevirme ve Kayıtlar paneli
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler ve bu kaydın taslağı; bulutta gerçek bag ile çeviri ve sahte backend ile panel denendi). Zeynep dosyaları Mac'ine kopyalama sayfasındaki betikle ekledi, çeviriyi, testleri ve tarayıcı denemesini kendisi çalıştırdı.
+- Görev: `GS-BAG-CSV-001`, branch `feature/gs-bag-csv`
+- Yapılanlar: `bag_to_csv.py` (rosbags ile okuma, iç içe alanları düz sütunlara açma, sabitleri atlama, büyük dizileri `.len` olarak yazma, summary.json, --excel); backend `bags.py` + iki GET ucu + 7 test; frontend `bags.ts` yardımcıları + 4 test, `BagsPanel.tsx`, yan sütunda panellerin sıkışmaması için CSS.
+- Contract etkisi: Yok.
+- Zeynep'in doğrulaması (2026-11-11, macOS): gerçek bag çevrildi (14 CSV + xlsx; konum başta ve sonda ~0, yani başlangıca dönüş görünüyor); backend 32 passed; frontend testleri + build temiz; panel listeledi, Excel indirildi.
+- Çalıştırılmayanlar: UI'dan çevirme (komut satırından yapılıyor); bag'i `ros2 bag play` ile oynatma (TURAN'da yapılacak).
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+
 ## 2026-11-07 - GS-SURVEY-UI-001 Alan seçip tarama ekranı (W03)
 
 - İnsan sorumlu: Zeynep Çakır

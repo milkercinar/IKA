@@ -40,6 +40,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Açık riskler ve TBD: Canlı 3B aktarım biçimi TBD; `validate_repository.py` yerelde node_modules'u taradığı için `three` kurulu makinede yanlış alarm verebilir.
 - Sonraki adım: PR merge; aktarım kararı gelince canlı bulut; mesafe alanı eklenirse panelde "6.6 m önde" gösterimi.
 
+## 2026-11-11 — GS-BAG-CSV-001 — Bag kayıtlarını CSV/Excel'e çevirme ve Kayıtlar paneli
+
+- Kayıt durumu: PARTIAL (kod, testler ve Mac denemesi tamam; develop'a merge bekliyor)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulutta gerçek bag ile çalıştırdı. Zeynep dosyaları kopyalama sayfasındaki betikle ekledi, çeviriyi, testleri ve tarayıcı denemesini kendisi çalıştırdı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Oğuzhan'ın simülasyon bag'ini CSV/Excel'e çevirmek ve GS arayüzünde bag listesini göstermek. Bag'i oynatmak ve ROS tarafı kapsam dışı.
+- Başlangıç durumu: develop `4330338`; GS'de kayıt listesi yok.
+- Ayrıntılı yapılanlar: `ground_station/tools/bag_to_csv.py`; backend `bags.py`, `GET /api/bags`, `GET /api/bags/{bag}/files/{dosya}` (path traversal engelli, yalnız .csv/.xlsx); frontend `bags.ts`, `BagsPanel.tsx`, App/CSS ekleri; testler backend +7, frontend +4.
+- Değiştirilen/oluşturulan dosyalar: ground_station/tools/bag_to_csv.py; ground_station/backend/src/gs_backend/bags.py, main.py, tests/test_bags.py; ground_station/frontend/src/bags.ts, bags.test.ts, BagsPanel.tsx, App.tsx, styles.css; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi. Backend bag içini okumaz, yalnız metadata.yaml ve hazır dosyaları sunar (backend'e rosbags/numpy bağımlılığı eklenmedi). Bag ve CSV'ler repoya konmaz.
+- Doğrulama: 2026-11-11, Zeynep'in MacBook'u: 14 topic / 33050 mesaj çevrildi; backend 32 passed; frontend testleri ve build temiz; panel ve Excel indirme tarayıcıda.
+- Çalıştırılmayanlar: UI'dan çevirme, bag oynatma.
+- Git teslimi: Branch feature/gs-bag-csv; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Bag dosyası repoda yok, Oğuzhan elden verdi (yerelde ~/ika_bags). Canlı oynatma TURAN üzerinde ika-dev-ros imajı ve rover_gateway telemetry.launch.py ile denendi, GS tarafında ek değişiklik gerekmedi. PR incelemesi Oğuzhan.
+- Açık riskler ve TBD: Bag dosyası repoda olmadığı için başka bilgisayarda elden kopyalanmalı. Çok büyük bag dosyalarında Excel çıktısı yavaş olabilir. Canlı oynatma şimdilik yalnız TURAN üzerinde denendi.
+- Sonraki adım: PR merge; TURAN'da bag play ile GS canlı izleme.
+
 ## 2026-11-07 — GS-SURVEY-UI-001 — Alan seçip tarama ekranı ve tehlike katmanları (W03)
 
 - Kayıt durumu: PARTIAL (kod, testler ve Mac canlı deneme tamam; develop'a merge bekliyor)
