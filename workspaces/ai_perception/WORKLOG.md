@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-26 - AI-BRINGUP-001 model ön sürümü, symlink düzeltmesi, `detections:=true` denemesi
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-BRINGUP-001`, branch `feature/ai-bringup-followup`
+- Yapılanlar: Oğuzhan'ın 2026-11-24 kararları (ADR "R11/R15 Algılama") ve Zeynep'in PR #33/#34'ü okundu. `ai-models-v1` pre-release (`694b17c`, iki ONNX) yayınlandı; boş köke indirme denendi. `colorizer_node.py`/`detection_node.py` symlink-safe `sys.path` satırı. Sim imajı yeniden derlendi (`3364dccd86d3`). Dokümanlar `detections:=true`/`colorized_points:=true`. HANDOFF kapanışları: entegrasyon kararı, köpek gözlemi, örnek paket, renkli nokta alanları, C2; `_shared` 2026-11-23 symlink handoff'una yanıt.
+- Doğrulama (actually run): indirme 2/2 sha256 ok (39 s); `ika-dev-ai`'da symlink-install ile iki launch modül hatasız açıldı; test kopyasında `perception_pythonpath()` kapalıyken `test_sim_detections.py` (dedektör çalıştı, `camera_front_optical_frame`) ve `test_sim_colorized_points.py` (168 s) OK.
+- Çalıştırılmayan: takım arkadaşının makinesinde deneme.
+- Sonuç: DONE.
+- Sonraki adım: I16 R11 çevirisi.
+- Handoff: Oğuzhan (`perception_pythonpath()` kaldırılabilir).
+
 ## 2026-11-25 - AI-TURNING-001 dönüşte algılama/renklendirme, yanlış alarmlar, test kararsızlığı (`EXP_FUSION_004`, MVP I15)
 
 - İnsan sorumlu: Mustafa İlker Çınar

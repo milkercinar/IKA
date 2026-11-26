@@ -7,7 +7,7 @@
 #   bash ai/tools/fetch_models.sh all --export DIR                        # owner: write the files for --from / upload
 # Default model: finetuned. Target root: $IKA_DATA_ROOT (default ~/ika_data). An existing file with the
 # right sha256 is kept; a file with a wrong sha256 is never installed (the node would refuse it anyway).
-# The release tag below is a proposal until the repository owner approves it (HANDOFF 2026-11-25).
+# Release: GitHub pre-release ai-models-v1 (model files only, not a software release; ADR 2026-11-24).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DATA="${IKA_DATA_ROOT:-$HOME/ika_data}"
