@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-26 — GS-G03-REHEARSAL-001 — G03 uçtan uca prova: Ground Station tarafı (Fake Rover), Gazebo kısmı bekliyor
+
+- Kayıt durumu: PARTIAL (Ground Station + Fake Rover uçtan uca provası tamam; Gazebo + rover_gateway kısmı TURAN çevrimdışı olduğu için yapılamadı)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Prova planını, kontrol listesini, Mac ve TURAN betiklerini ve bu kaydın taslağını Zeynep Çakır hazırladı. Provayı Zeynep kendi Mac'inde yürüttü (sekmeleri açtı, alanı çizdi, broker kesintisini yaptı, ekran görüntülerini ve kaydı aldı).
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: G03 (29 Kas) ilk uçtan uca simülasyon kapısı için GS'den alan seçip tarama başlatmak; rover'ın taraması, şüpheli nokta, görev durumu, olay kaydı ve 3B görünümün ekranda kanıtı. Oğuzhan'ın Gateway/sim koduna dokunmak kapsam dışı.
+- Başlangıç durumu: develop `1ae9db0` (#33, #34, #26, #39 dahil). develop'taki `rover_gateway` survey_area'yı Nav2/SurveyArea'ya çeviriyor (EXP_GATEWAY_001 3/3 PASSED); GS'de kod değişikliği gerekmiyor, sağlayıcı yalnız `MQTT_HOST` ile değişiyor. TURAN (100.116.115.40) Tailscale'de 10 gündür çevrimdışı.
+- Ayrıntılı yapılanlar: Gateway başlatma yolu incelendi (`ros2 launch rover_gateway telemetry.launch.py home_xy:=0,0`, `sim.launch.py navigation:=true headless:=true`, ROVER_ID ika-dev-zeynep, broker TURAN Docker mosquitto). TURAN için betikler hazırlandı (güncelleme + imaj kurulumu, sim, hız ölçümü, Gateway, kanıt, kapatma). TURAN'a ulaşılamadığı için prova Mac'te Fake Rover ile yapıldı: `repeated_anomaly`, `--time-scale 4`.
+- Değiştirilen/oluşturulan dosyalar: workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya. Kod değişikliği yok.
+- Kararlar ve contract etkisi: Contract değişmedi. 7 Kasım'daki salt okunur konum köprüsü artık kullanılmayacak; yerine Gateway (aynı ROVER_ID ile ikisi birlikte çalışmaz).
+- Doğrulama: 2026-11-26 16:25-16:43 TR, Zeynep'in MacBook'u, mosquitto 127.0.0.1:1883, ROVER_ID ika-dev-zeynep: 60 m² poligon çizildi → görev accepted → running → completed (16:33:43), 1 şüpheli nokta ("güvenli demek değil, aday"), 3B görünümde tarama alanı + rota + rover; broker 16:35:25'te durduruldu, 4 dk 45 sn sonra 16:40:10'da açıldı, backend aynı anda yeniden abone oldu ve rover verisi aynı saniyede döndü (önceki gün 22 sn). Olay dosyası: broker_lost 2, broker_back 2, rover_silent 9, rover_back 9, command_blocked 1, survey_hazard 1, message_rejected 1 (eski retained status atlandı). Ekran görüntüleri ve ekran kaydı alındı.
+- Çalıştırılmayanlar: Gazebo + rover_gateway ile tarama (TURAN çevrimdışı); TURAN sim hızı (RTF) ölçümü.
+- Git teslimi: Branch feature/g03-prova-kaydi; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: TURAN'ın açılması (fiziksel erişim). Açılınca G03 betikleri T1-T9 (develop çekme, sim imajını yeniden kurma, headless sim, Gateway) hazır.
+- Açık riskler ve TBD: TURAN'da Docker GPU kullanamıyor; sim yavaş kalırsa tarama alanı küçültülmeli ya da sim Oğuzhan'ın bilgisayarında koşmalı.
+- Sonraki adım: TURAN açılınca Gazebo provası; W06 (donanım durumu, düşük GNSS fix uyarısı).
+
 ## 2026-11-26 — GS-FAKE-RECONNECT-001 — Fake Rover broker dönünce en geç 10 sn'de yeniden bağlanır
 
 - Kayıt durumu: PARTIAL (kod ve testler tamam; develop'a merge bekliyor)

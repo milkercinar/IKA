@@ -1,5 +1,15 @@
 # Worklog - Ground Station
 
+## 2026-11-26 - GS-G03-REHEARSAL-001 G03 uçtan uca prova (GS + Fake Rover)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (prova planı, betikler, kayıt taslağı). Provayı Zeynep Mac'inde yürüttü.
+- Görev: `GS-G03-REHEARSAL-001`, branch `feature/g03-prova-kaydi`
+- Yapılanlar: Alan çizme → tarama completed, 1 şüpheli, 3B'de alan/rota/rover, broker 4 dk 45 sn kesinti sonrası rover verisi aynı saniyede döndü; olay kaydı ve ekran kaydı alındı.
+- Çalıştırılmayanlar: Gazebo + rover_gateway kısmı (TURAN 10 gündür çevrimdışı).
+- Contract etkisi: Yok.
+- Sonraki adım: TURAN açılınca Gazebo provası.
+
 ## 2026-11-26 - GS-FAKE-RECONNECT-001 Fake Rover yeniden bağlanma süresi
 
 - İnsan sorumlu: Zeynep Çakır
