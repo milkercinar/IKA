@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-27 15:30 +03 — AI-W08-001 — W08: tespit yolu ROS → Gateway → MQTT gerçek Gateway ile (`EXP_AI_010`)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker Oğuzhan'ın yanıtını yapıştırdı (#36 onay, R11 bağlantısı, aday `c78ba95`, aralıklı test düzeltmesi) ve "kaldığımız yerden devam edelim" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `deadlines.pdf` AI W08 ölçümü; Oğuzhan'ın review notu.
+- Başlangıç durumu: `origin/develop` `621301a` (R11 `c920a0e` dahil); `feature/ai-w08-path-probe` (PR #38) üzerine merge.
+- Ayrıntılı yapılanlar: (1) Gateway davranışı okundu: en yeni liste kazanır, ≥ 0.19 s aralık, 0.1 s zamanlayıcı. (2) Ön kayıt G1–G4, `b7d296d` 14:40. (3) `detections.py`: bool görüntü boyutu reddi + test (Oğuzhan notu). (4) Koşu script'i `BRIDGE=gateway`. (5) S/T: T'de aktarım 2 s pencereye yapışık; ham veriyle teşhis: newest-wins Gateway + 266/373 boş liste → "en eski eş" eşleştirmesi geriye kayıyor. (6) `match_newest()` + birim testi (10/10); ön kayda sapma ve doğrulama koşuları eklendi, `d75fb16` 14:46. (7) S2/T2. (8) Sahipsiz 6 MQTT mesajı tek tek incelendi: hepsinin 0.19–0.53 s öncesinde aynı içerikli ROS listesi var, komşu eşe harcanmış; eşleştirici yeniden ayarlanmadı, S2-G1 "kaldı". (9) Rapor §4b, plan I17 W08 kriteri.
+- Değiştirilen/oluşturulan dosyalar: `ai/experiments/EXP_AI_010/{README.md,metrics_*.json}`, `ai/tools/{detection_path.py,test_detection_path.py,measure_detection_path.py,run_detection_path_check.sh}`, `ros2_ws/src/rover_gateway/{rover_gateway/detections.py,test/test_detections.py}`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none. Öneri (ADR gerekir, uygulanmadı): payload'a görüntü damgası eklemek kesin eşleştirme sağlar.
+- Doğrulama: yukarıdaki tablolar; `test_detections.py` 5/5; `test_detection_path.py` 10/10; validatörler geçti.
+- Çalıştırılmayanlar: radyo bağlantısı, ekran gecikmesi, sürüm adayında tekrar.
+- Git teslimi: Branch `feature/ai-exp-ai-010-w08`; `develop`a PR (#37, #38 sonrasında). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — aday commit kesinleşince bildirim.
+- Açık riskler ve TBD: eşleştirme dolaylı; tek koşu.
+- Sonraki adım: aday commit'te tekrar; W10 dondurma.
+
 ## 2026-11-26 15:30 +03 — AI-W08PROBE-001 — W08 tespit yolu ölçüm aracı (MVP I17 parçası)
 
 - Kayıt durumu: COMPLETED (araç hazır; gerçek W08 ölçümü R11 Gateway bağlantısını bekliyor)

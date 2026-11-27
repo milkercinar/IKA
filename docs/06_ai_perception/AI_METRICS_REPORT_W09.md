@@ -94,30 +94,28 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 | Model distribution | `ai-models-v1`: sha256-checked download into an empty data root, about 40 s. |
 | Processing time on the laptop CPU | Detector about 100 ms per frame (about 10 Hz output); colorizer about 150–180 ms per scan. About 25 % of scans have no image within 50 ms and are not coloured (unsynchronised simulated sensors). |
 
-## 4b. W08 detection path: tool ready, real measurement pending
+## 4b. W08 detection path ROS → Gateway → MQTT ([EXP_AI_010](../../ai/experiments/EXP_AI_010/README.md))
 
-The W08 target is "measure the ROS → Gateway → GCS conversion of the AI outputs end to end". The real measurement waits for Rover Core to wire the R11 translation into the Gateway (PR #36). The tool is ready.
+**Setup.**
+- Real Gateway (R11, `c920a0e`) and a local broker.
+- Probe `ai/tools/measure_detection_path.py` (newest-wins matching).
+- 60 s per run; the pre-registered confirmation runs were S2 (static) and T2 (turning).
 
-**Tool.** `ai/tools/run_detection_path_check.sh` and `measure_detection_path.py` listen to `/perception/detections` and to MQTT `perception/detections` on the same machine and match the messages by content and order (`detection_path.py`, 9 unit tests). They report:
-- messages not forwarded;
-- MQTT messages with no ROS source;
-- schema errors;
-- Gateway transit;
-- detector image age;
-- a wall-clock end-to-end estimate.
+| Run | MQTT messages | Schema errors | MQTT rate (detector rate) | Detection → MQTT p50 / p95 | Camera → MQTT, wall-clock estimate p50 / p95 |
+| --- | --- | --- | --- | --- | --- |
+| S2 static | 300 | 0 | 4.83 Hz (5.87) | 72 / 147 ms | 0.33 / 0.46 s |
+| T2 turning | 308 | 0 | 4.96 Hz (5.85) | 79 / 159 ms | 0.34 / 0.48 s |
 
-**Tool check with a test stand-in bridge, not the Gateway** (`stand_in_detection_bridge.py`: the R11 translation plus a bare MQTT publish, with no rate limit). 60 s each, 2026-11-26:
+**Verdicts.**
+- T2 passed all four targets.
+- S2 passed G2–G4 and failed G1: 1.33 % of MQTT messages had no matched source, against a 1 % limit. The post-hoc diagnosis is ambiguity between identical consecutive lists; no message without a source was found.
+- The first two runs used the pre-registered earliest-match tool. It inflated the transit while turning (T failed G3/G4). This was diagnosed, the tool fixed and confirmation runs pre-registered; all of it is in the record.
 
-| Run | Matched / ROS messages | Not forwarded | Schema errors | Transit p50 / max | Wall-clock end-to-end p50 / p95 | Simulation speed |
-| --- | --- | --- | --- | --- | --- | --- |
-| Static | 379 / 379 | 0 | 0 | 1.1 / 12.5 ms | ≈ 0.25 / 0.33 s | 0.60 × real time |
-| Turning 0.4 rad/s | 275 / 275 | 0 | 0 | 1.2 / 22.9 ms | ≈ 0.34 / 0.49 s | 0.48 × real time |
-
-**Reading these numbers:**
-- Almost all of the delay is the detector on the laptop CPU. The MQTT hop adds about 1 ms.
-- The wall-clock estimate divides the image age (simulation time) by the measured simulation speed. That speed changes with laptop load: a repeat static run gave 0.48 × real time and about 0.36 s.
-- The probe's transit resolution is a few milliseconds: about 6 % of pairs show a small negative transit, because the bridge can receive a ROS message before the probe does.
-- These are **not** the W08 result: the real Gateway adds a rate limit and its own threading.
+**Meaning.**
+- All 1 218 MQTT messages over four runs were schema-valid.
+- The Gateway forwards at its designed 5 Hz (newest list wins), adding about 0.15 s at p95.
+- Camera to MQTT is under 0.5 s at p95 on this laptop. Most of it is detector inference.
+- This excludes the radio/Wi-Fi link and the Ground Station display.
 
 ## 5. What these results do not show
 
@@ -134,7 +132,7 @@ The W08 target is "measure the ROS → Gateway → GCS conversion of the AI outp
    - `test_sim_detections`;
    - `test_sim_colorized_points`;
    - the R11 tests.
-2. **W08 end-to-end measurement.** Once Rover Core wires R11 into the Gateway (PR #36):
+2. **W08 end-to-end measurement.** Done in EXP_AI_010 (§4b). Repeat it on the release candidate. The original instructions follow; once Rover Core wired R11 into the Gateway (PR #36):
    - run `BRIDGE=none SIM_ARGS="<Gateway launch argument>" bash ai/tools/run_detection_path_check.sh static` (and a turning run);
    - replace the tool-check table in §4b with the result.
 
@@ -151,4 +149,5 @@ The W08 target is "measure the ROS → Gateway → GCS conversion of the AI outp
 | Colours land on the right pixels | 99.3 % (calibration must stay below 1° / 5 cm) | EXP_FUSION_001 |
 | Detection + LiDAR → position | about 15 cm error | EXP_FUSION_002 |
 | Works while driving and turning | 100 % detection, about 99.5 % colour, up to 0.54 m/s and 0.93 rad/s | EXP_FUSION_003/004 |
+| Reaches the Ground Station link quickly | All MQTT messages schema-valid, 5 Hz, camera → MQTT < 0.5 s (p95, laptop) | EXP_AI_010 |
 | Honest limits | Simulation only; dog seen as person; false-alarm definition failed | §3.5, §5 |

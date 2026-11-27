@@ -54,6 +54,28 @@ def match(ros: list[Observation], mqtt: list[Observation], max_delay_ms: float =
     return pairs
 
 
+def match_newest(ros: list[Observation], mqtt: list[Observation], max_delay_ms: float = 2000.0,
+                 skew_ms: float = 20.0) -> list[tuple[int, int]]:
+    """Pairs for a newest-wins forwarder (the Gateway keeps only the newest list and sends it at most every
+    0.19 s, EXP_AI_010): each MQTT message's source is the LATEST ROS message with the same content received
+    no later than skew_ms after it, and after the previous pair. Matching to the earliest identical message
+    (match()) is right for a forward-everything bridge but inflates the transit when lists are skipped and
+    many consecutive lists are identical (empty lists while turning), as found in EXP_AI_010."""
+    pairs, floor = [], 0
+    for j, m in enumerate(mqtt):
+        best = None
+        for i in range(floor, len(ros)):
+            delay_ms = (m.wall_ns - ros[i].wall_ns) / 1e6
+            if delay_ms < -skew_ms:
+                break
+            if delay_ms <= max_delay_ms and same(ros[i].detections, m.detections):
+                best = i                # keep the latest one
+        if best is not None:
+            pairs.append((best, j))
+            floor = best + 1
+    return pairs
+
+
 def stats(values) -> dict:
     v = sorted(float(x) for x in values if x is not None and math.isfinite(x))
     if not v:
@@ -68,12 +90,14 @@ def stats(values) -> dict:
 
 
 def summarize(ros: list[Observation], mqtt: list[Observation], schema_errors: int, duration_s: float,
-              max_delay_ms: float = 2000.0, skew_ms: float = 200.0, real_time_factor: float | None = None) -> dict:
+              max_delay_ms: float = 2000.0, skew_ms: float = 200.0, real_time_factor: float | None = None,
+              policy: str = "fifo") -> dict:
+    """policy: "fifo" for a bridge that forwards every list (match), "newest" for the Gateway (match_newest)."""
     # MQTT messages that arrived before the first ROS message (the ROS subscription is still being discovered
     # when the broker connection is already up) cannot have their source recorded: reported, not matched.
     before = [m for m in mqtt if ros and m.wall_ns < ros[0].wall_ns]
     mqtt = [m for m in mqtt if not ros or m.wall_ns >= ros[0].wall_ns]
-    pairs = match(ros, mqtt, max_delay_ms, skew_ms)
+    pairs = match(ros, mqtt, max_delay_ms, skew_ms) if policy == "fifo" else match_newest(ros, mqtt, max_delay_ms)
     matched_ros = {i for i, _ in pairs}
     matched_mqtt = {j for _, j in pairs}
     transit = [(mqtt[j].wall_ns - ros[i].wall_ns) / 1e6 for i, j in pairs]
@@ -88,6 +112,7 @@ def summarize(ros: list[Observation], mqtt: list[Observation], schema_errors: in
     settled = [i for i, r in enumerate(ros) if r.wall_ns <= cutoff]
     lost = [i for i in settled if i not in matched_ros]
     return {
+        "matching_policy": policy,
         "duration_s": round(duration_s, 1),
         "ros_messages": len(ros), "mqtt_messages": len(mqtt), "matched": len(pairs),
         "ros_rate_hz": round(len(ros) / duration_s, 2) if duration_s else None,

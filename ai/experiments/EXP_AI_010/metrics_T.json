@@ -1,0 +1,53 @@
+{
+  "duration_s": 62.1,
+  "ros_messages": 373,
+  "mqtt_messages": 305,
+  "matched": 305,
+  "ros_rate_hz": 6.01,
+  "mqtt_rate_hz": 4.91,
+  "not_forwarded": 59,
+  "not_forwarded_share": 0.1639,
+  "unmatched_mqtt": 0,
+  "mqtt_before_ros_window": 2,
+  "schema_errors": 0,
+  "gateway_transit_ms": {
+    "n": 305,
+    "mean": 885.23,
+    "p50": 691.95,
+    "p95": 1972.04,
+    "max": 1999.75
+  },
+  "negative_transit": 1,
+  "detector_image_age_ms": {
+    "n": 305,
+    "mean": 158.92,
+    "p50": 152.0,
+    "p95": 211.2,
+    "max": 252.0
+  },
+  "end_to_end_ms": {
+    "n": 305,
+    "mean": 1044.15,
+    "p50": 861.29,
+    "p95": 2133.5,
+    "max": 2205.77
+  },
+  "end_to_end_wall_ms_estimate": {
+    "n": 305,
+    "mean": 1150.1,
+    "p50": 968.55,
+    "p95": 2250.3,
+    "max": 2358.71
+  },
+  "non_empty_matched": 86,
+  "rover_id": "ika-dev-ilker",
+  "mqtt_topic": "rover/ika-dev-ilker/perception/detections",
+  "real_time_factor": 0.6,
+  "versions_seen": [
+    [
+      "rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2",
+      "dataset_v0.2+dataset_v0.1"
+    ]
+  ],
+  "created_utc": "2026-11-27T11:44:56Z"
+}

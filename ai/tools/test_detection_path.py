@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from detection_path import Observation, match, same, summarize  # noqa: E402
+from detection_path import Observation, match, match_newest, same, summarize  # noqa: E402
 
 P = (("person", 0.9123, 600.12, 300.5, 60.0, 240.0),)
 B = (("backpack", 0.81, 200.0, 500.0, 40.0, 60.0),)
@@ -79,3 +79,15 @@ def test_wall_clock_estimate_scales_simulation_age():
     s = summarize([obs(0, P, age=100.0), obs(3000, (), age=100.0)], [obs(10, P), obs(3010, ())], 0, 3.0,
                   real_time_factor=0.5)
     assert s["end_to_end_ms"]["max"] == 110.0 and s["end_to_end_wall_ms_estimate"]["max"] == 210.0
+
+
+def test_newest_wins_forwarder_is_matched_to_the_latest_identical_list():
+    # ROS lists every 100 ms, all empty; the Gateway sends the newest one every 200 ms (others skipped).
+    ros = [obs(t, ()) for t in range(0, 1000, 100)]
+    mqtt = [obs(t + 5, ()) for t in range(0, 1000, 200)]
+    assert [i for i, _ in match_newest(ros, mqtt)] == [0, 2, 4, 6, 8]
+    fifo = summarize(ros, mqtt, 0, 1.0)
+    newest = summarize(ros, mqtt, 0, 1.0, policy="newest")
+    assert newest["gateway_transit_ms"]["max"] == 5.0
+    assert fifo["gateway_transit_ms"]["max"] > newest["gateway_transit_ms"]["max"]   # earliest-match inflates
+    assert newest["matching_policy"] == "newest"

@@ -38,7 +38,7 @@ def detections_data(msg, width_px: int, height_px: int, model_version: str, data
     """vision_msgs/Detection2DArray -> perception_detections `data`, or None when it must not be sent."""
     if msg.header.frame_id != FRAME_ID:
         return None
-    if not (isinstance(width_px, int) and isinstance(height_px, int) and width_px >= 1 and height_px >= 1):
+    if not all(isinstance(v, int) and not isinstance(v, bool) and v >= 1 for v in (width_px, height_px)):  # bool is an int
         return None
     if not model_version or not dataset_version:
         return None
