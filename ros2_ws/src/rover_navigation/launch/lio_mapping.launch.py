@@ -99,7 +99,10 @@ def glim_config(context):
     # EXP_SLAM_003: with the dome-forward mount, ground points suppress yaw in
     # sparse scenes, so registration ignores the band near the ground plane.
     update("config_preprocess.json", "preprocess", {
-        "crop_bbox_min": [-100.0, -100.0, ground_z_imu - 0.5],
+        # R16 (EXP_TERRAIN_002 r14): everything below the band too. On the rough-terrain plateau the
+        # lower ground 1.5 m below the edges entered the registration as one large plane (the same yaw
+        # suppression as EXP_SLAM_003) and GLIM drifted 1.2 m, then jumped to 3.9 m.
+        "crop_bbox_min": [-100.0, -100.0, ground_z_imu - 100.0],
         "crop_bbox_max": [100.0, 100.0, ground_z_imu + ground_band_m],
     })
     update("config_logging.json", "logging", {"log_dir": str(run_dir)})

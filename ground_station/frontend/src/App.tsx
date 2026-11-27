@@ -5,8 +5,10 @@
 // (both draw the same layers); the event log sits under it.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import * as api from "./api";
+import BagsPanel from "./BagsPanel";
 import DetectionPanel from "./DetectionPanel";
 import EventPanel from "./EventPanel";
+import HardwarePanel from "./HardwarePanel";
 import { mergeEvents } from "./events";
 import MapView, { type MapMode } from "./MapView";
 import MissionPanel from "./MissionPanel";
@@ -142,6 +144,8 @@ export default function App() {
             onStop={(id) => run(() => api.stop(id))}
             onReturnHome={() => run(api.returnHome)}
           />
+          <HardwarePanel simulated={simulated} />
+          <BagsPanel />
         </aside>
       </main>
     </div>

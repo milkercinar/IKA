@@ -1,0 +1,66 @@
+schema_version: "1.0"
+status: simulation_only
+revision: rough_terrain_v0.1
+evidence_source: generic_mountainous_rocky_terrain_assumption_not_site_survey
+# MVP R16 rough-terrain test world (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı",
+# docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md). Every course has real
+# collision geometry and ground-truth hazard polygons written to a manifest for
+# the tests. All sizes are simulation placeholders, not a surveyed site or a
+# vehicle capability. World coordinates; the default spawn pad is at the origin.
+# The Gazebo world keeps the entity name ika_survey_field (spawn/target tools);
+# only the file differs (rough_terrain.sdf).
+friction_mu: 1.0
+courses:
+  slopes:            # P1: up a ramp to a platform, across, down the same angle
+    origin: [20.0, 0.0]
+    lane_spacing_m: 6.0
+    lane_width_m: 3.0
+    height_m: 1.0
+    platform_m: 3.0
+    angles_deg: [10, 15, 20, 25, 30, 35]
+  steps:             # P7: curbs, 3 m long blocks
+    origin: [20.0, 45.0]
+    lane_spacing_m: 6.0
+    lane_width_m: 3.0
+    length_m: 3.0
+    heights_m: [0.10, 0.16, 0.25]
+  stairs:            # P6: stairs up to a landing and down; open (drop) side at -y, wall at +y
+    origin: [20.0, -35.0]
+    width_m: 1.6
+    landing_m: 3.0
+    flights:
+      - {rise_m: 0.17, tread_m: 0.30, steps: 6}
+    wall_height_m: 1.0
+    lane_spacing_m: 8.0
+  plateau:           # P4/P5: raised plateau with a pit, a trench and cliff edges; 10 deg access ramp
+    origin: [-30.0, 0.0]
+    size_m: [18.0, 14.0]
+    height_m: 1.5
+    tile_m: 1.0
+    pit: {center: [-27.0, 2.0], size_m: [2.0, 2.0]}       # world xy, through the plateau to the ground
+    trench: {x_m: -33.5, y_from_m: -7.0, y_to_m: 1.0, width_m: 1.0}
+    access_ramp: {side: east, deg: 10.0, width_m: 3.0, center_y_m: -4.0}
+  rocks:             # P8: seeded rock field on flat ground
+    origin: [-30.0, 40.0]
+    size_m: [12.0, 12.0]
+    seed: 20261124
+    count: 45
+    size_range_m: [0.10, 0.60]
+    keep_clear_corridor_m: 1.6   # a straight free corridor along +x through the field
+scatter:               # trees and boulders for localization features (EXP_TERRAIN_002 r1: GLIM jumped 2.7 m on
+                       # the bare plateau, no vertical surface within 20 m); kept clear of every course
+  seed: 20261125
+  area_m: [-60.0, 60.0, -60.0, 70.0]   # xmin, xmax, ymin, ymax
+  clearance_m: 2.5                     # around every course polygon and start
+  trees: {count: 110, trunk_radius_m: [0.12, 0.3], height_m: [3.0, 7.0], canopy_radius_m: [1.0, 2.0]}
+  boulders: {count: 60, size_m: [0.4, 1.2]}
+  min_spacing_m: 2.0
+  on_plateau:                          # boulders on the plateau top (obstacles + features), fixed spots clear of the
+    size_m: 0.6                        # test routes (r2: a random one sat 1.4 m from goal a and blocked it)
+    at: [[-37.5, 5.5], [-23.0, 5.5], [-30.5, -6.0]]
+starts:                # spawn poses (world x, y, z of the ground under base_link, yaw)
+  origin: [0.0, 0.0, 0.0, 0.0]
+  slopes: [15.0, 0.0, 0.0, 0.0]
+  stairs: [15.0, -35.0, 0.0, 0.0]
+  plateau_top: [-24.0, -4.0, 1.5, 3.14159]
+  rocks: [-40.0, 40.0, 0.0, 0.0]

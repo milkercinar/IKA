@@ -20,6 +20,10 @@ L1 remains the active software baseline. It is canonical for shared integration 
 
 The single L1 envelope registry is `config/simulation/sandbox_dimensions.yaml`. Values copied into Nav2/Xacro/plugin syntax remain derived consumers and must be validated against that file. When the accepted BOM/CAD revision arrives, the team replaces the sandbox revision through an explicit impact review; it does not silently relabel generic dimensions as CAD or measured data.
 
+## Terrain Fidelity (R16)
+
+Until 2026-11-24 the L1 ground was physically flat (`terrain_v0.2` relief visual only). The rough-terrain world ([ROUGH_TERRAIN_TEST_WORLD.md](ROUGH_TERRAIN_TEST_WORLD.md)) makes collision geometry equal to the visual relief: slopes, cross-slopes, heightmap/mesh mountains, pits, cliff edges, stairs and steps. Whether DART + Fortress TrackedVehicle behave plausibly there (climb, slip, step, stairs) is measured first (EXP_TERRAIN_001). Track-soil interaction, loose gravel/soil, rock motion and real stopping distance stay unmodelled; terrain results are simulation evidence, not physical capability.
+
 ## Component Representation
 
 | Physical component | Geometry/CAD responsibility | Simulation behavior responsibility |

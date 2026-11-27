@@ -1,5 +1,35 @@
 # Worklog - Ground Station
 
+## 2026-11-26 - GS-HARDWARE-GNSS-001 W06 donanım teslim durumu + düşük GNSS fix koruması
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test ve bu kaydın taslağı; önce bulutta çalıştırıldı). Zeynep değişikliği betikle ekledi, testleri ve canlı denemeyi Mac'inde yaptı.
+- Görev: `GS-HARDWARE-GNSS-001`, branch `feature/ground-station-hardware-gnss`
+- Yapılanlar: `GET /api/hardware` + "Donanım teslim durumu" paneli (Ölçüldü / Geldi, ölçülmedi / Gelecek / Gelmedi, bom.yaml salt okunur). `GET /api/gnss` + düşük fix koruması: RTK fixed yoksa WGS84 sayıları gizlenir, uyarı çıkar, WGS84 hedefi `409 GNSS_FIX_LOW`, olay kaydına `gnss_fix_low`. Fake Rover `--wgs84` deneme seçeneği.
+- Çalıştırılmayanlar: Gazebo regresyonu (TURAN çevrimdışı).
+- Contract etkisi: Yok (fix alanı yok, koruma hep açık).
+- Sonraki adım: PR merge; TURAN açılınca Gazebo regresyonu.
+
+## 2026-11-26 - GS-G03-REHEARSAL-001 G03 uçtan uca prova (GS + Fake Rover)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (prova planı, betikler, kayıt taslağı). Provayı Zeynep Mac'inde yürüttü.
+- Görev: `GS-G03-REHEARSAL-001`, branch `feature/g03-prova-kaydi`
+- Yapılanlar: Alan çizme → tarama completed, 1 şüpheli, 3B'de alan/rota/rover, broker 4 dk 45 sn kesinti sonrası rover verisi aynı saniyede döndü; olay kaydı ve ekran kaydı alındı.
+- Çalıştırılmayanlar: Gazebo + rover_gateway kısmı (TURAN 10 gündür çevrimdışı).
+- Contract etkisi: Yok.
+- Sonraki adım: TURAN açılınca Gazebo provası.
+
+## 2026-11-26 - GS-FAKE-RECONNECT-001 Fake Rover yeniden bağlanma süresi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test ve bu kaydın taslağı; önce bulutta çalıştırıldı). Zeynep değişikliği betikle ekledi ve testleri Mac'inde çalıştırdı.
+- Görev: `GS-FAKE-RECONNECT-001`, branch `feature/fake-rover-reconnect`
+- Yapılanlar: `fake_rover.py` paho yeniden bağlanma beklemesi en çok 10 sn (`make_client()`); `tests/test_reconnect.py` (gerçek mosquitto ile 35 sn kesinti, dönüş ≤ 12 sn).
+- Contract etkisi: Yok.
+- Zeynep'in doğrulaması (2026-11-26, macOS): Fake Rover 21 passed.
+- Sonraki adım: G03 simülasyon provası.
+
 ## 2026-11-25 - GS-EVENTS-RECONNECT-001 Olay kaydı, yeniden bağlanma ve 2B/3B senkron (W05)
 
 - İnsan sorumlu: Zeynep Çakır
@@ -22,6 +52,17 @@
 - Zeynep'in doğrulaması (2026-11-25, macOS, ROVER_ID ika-dev-zeynep): Fake Rover 18 passed, backend 30 passed + 1 skipped, frontend 29 passed, build temiz. Canlı: mosquitto doğrudan çalıştırıldı (`brew services` launchctl hata 5 verdi), replay döngüde; panelde İnsan / İşaret nesnesi kutuları ve boş mesajlarda "Şu an tespit yok" görüldü; tek karelik `truck` doğrulanmadı; 3B sekmesinde PLY bulutu açıldı.
 - Çalıştırılmayanlar: Gazebo'dan canlı tespit; canlı 3B bulut aktarımı (protokol TBD); gerçek kamera görüntüsü üstüne kutu çizimi (video aktarımı TBD).
 - Not: `three` kurulunca `interfaces/tests/validate_repository.py` yerelde `node_modules` içindeki bir README bağlantısına takılabilir (diskteki tüm .md'leri tarıyor); CI temiz checkout'ta etkilenmez.
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+
+## 2026-11-11 - GS-BAG-CSV-001 Bag kayıtlarını CSV'ye çevirme ve Kayıtlar paneli
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler ve bu kaydın taslağı; bulutta gerçek bag ile çeviri ve sahte backend ile panel denendi). Zeynep dosyaları Mac'ine kopyalama sayfasındaki betikle ekledi, çeviriyi, testleri ve tarayıcı denemesini kendisi çalıştırdı.
+- Görev: `GS-BAG-CSV-001`, branch `feature/gs-bag-csv`
+- Yapılanlar: `bag_to_csv.py` (rosbags ile okuma, iç içe alanları düz sütunlara açma, sabitleri atlama, büyük dizileri `.len` olarak yazma, summary.json, --excel); backend `bags.py` + iki GET ucu + 7 test; frontend `bags.ts` yardımcıları + 4 test, `BagsPanel.tsx`, yan sütunda panellerin sıkışmaması için CSS.
+- Contract etkisi: Yok.
+- Zeynep'in doğrulaması (2026-11-11, macOS): gerçek bag çevrildi (14 CSV + xlsx; konum başta ve sonda ~0, yani başlangıca dönüş görünüyor); backend 32 passed; frontend testleri + build temiz; panel listeledi, Excel indirildi.
+- Çalıştırılmayanlar: UI'dan çevirme (komut satırından yapılıyor); bag'i `ros2 bag play` ile oynatma (TURAN'da yapılacak).
 - Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
 
 ## 2026-11-07 - GS-SURVEY-UI-001 Alan seçip tarama ekranı (W03)

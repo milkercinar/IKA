@@ -1,5 +1,50 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-24 — R11 Gateway bağlantısı hazır: tespitler MQTT'de -> İlker (AI/Perception), Zeynep (bilgi)
+
+- Durum: OPEN (İlker'in gerçek dedektörle ölçümü)
+- Koordinatör: Oğuzhan Elmas (`R11-GATEWAY-DETECTIONS-059`; ADR "R11/R15 Algılama"; deney `EXP_GATEWAY_004`)
+- İlker — PR #36 incelendi ve `develop`a alındı. Engel yok. Tek küçük not: `detections_data`'nın boyut kontrolü `bool`'u da `int` sayar (pratikte etkisi yok).
+- İlker — bağlantı (Rover Core):
+  - Gateway `/perception/detections`'ı dinler; görüntü boyutunu `/sensors/camera/front/camera_info`'dan alır; `model_version`/`dataset_version`'ı `/perception_detector`'ın salt-okunur parametrelerinden okur (5 s'de bir yeniden; sabit kodlanmamış).
+  - En yeni liste saniyede en çok 5 kez, QoS 0, retained değil. Boş liste "tespit yok" olarak gider. Başka çerçeve ya da eksik bilgi: gönderim yok.
+  - **Açma:** Gateway `sim.launch.py` içinden açılmaz, ayrı açılır: `ros2 launch rover_gateway telemetry.launch.py detections:=true` (varsayılan zaten `true`). Gerçek dedektör için sim: `ros2 launch rover_bringup sim.launch.py detections:=true`.
+  - **Kanıt:** birim 53 test 3/3 (senin 5 testin dahil). Gazebo + broker EXP_GATEWAY_004 3/3 yedek dedektörle: 300 mesaj, 5.00 Hz, geçersiz 0. Aynı test gerçek dedektörle: `R11_REAL_DETECTOR=1 launch_test src/rover_bringup/test/test_sim_gateway_detections.py` (broker gerekli).
+- İlker — `sim-v0.1` aday önerisi `c78ba95` (iki tam kabul koşusu; ikincisi 18/18). Kesin karar Oğuzhan'ın; bildirilecek.
+- İlker — aralıklı test (`test_anomaly_list_is_resent_during_a_survey_for_late_ground_stations`): `d348231`'de düzeltildi (sabit 3.5 s yerine en çok 10 s bekler, sonrasında 3/3 tam koşu). Senin dalın o commit'ten önce; güncel `develop` üzerinde geçer.
+- Zeynep (bilgi): `perception/detections` artık Gazebo Gateway'den de gelir (şema 1.0.0, değişiklik yok).
+- Kabul: İlker W08 ölçümünü (PR #38) gerçek dedektörle koşar ve sonucu bu kayda yazar.
+
+## 2026-11-24 — R16 zorlu arazi: aracın eğim/basamak/merdiven sınırları gerekiyor -> Ahmet, Sümeyye Sultan (Mekanik), Nisa (bilgi)
+
+- Durum: OPEN
+- Koordinatör: Oğuzhan Elmas (`R16-DOCS-058`; ADR "R16 Zorlu Arazi Kapsamı"; [ROUGH_TERRAIN_AUTONOMY.md](../../docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md) §5)
+- Bağlam: araç dağlık, taşlık, eğimli arazide çalışacak; bazı yarışmalar merdiven istiyor ve tankın merdiven çıkabilmesi tasarım gereksinimi. Otonomi bu sınırlara göre eğimi, basamağı ve merdiveni "geçilebilir" ya da "geçilmez" sayacak, devrilme bekçisi bu açılarda yavaşlatıp durduracak.
+- Ahmet / Sümeyye — istenen değerler (CAD ya da hesap; ölçülmediyse "tahmin" diye işaretleyerek):
+  1. Tırmanılabilir en büyük yokuş ve inilebilir en büyük iniş (derece).
+  2. Devrilmeden dayanılabilir yan eğim (derece); kütle merkezinin yüksekliği ve yeri (`base_link`'e göre).
+  3. Aşılabilir en büyük basamak yüksekliği (palet ön yüksekliği, varsa flipper).
+  4. Merdiven: en büyük basamak yüksekliği, en küçük basamak derinliği, en büyük merdiven açısı; yarışma kuralında yazan değerler varsa kaynağıyla.
+  5. Palet ve zemin: palet genişliği, temas uzunluğu, tırnak/kauçuk tipi (simülasyonda sürtünme için).
+- Nisa (bilgi): eğim ve merdivende motor akımı ve batarya tüketimi artar; düşük batarya (R12) eşikleri bu yüzden yeniden değerlendirilebilir.
+- Şimdilik: değerler gelene kadar simülasyon etiketli yer tutucularla ilerler. Gerçek değer gibi sunulmaz.
+- Simülasyon bulgusu (EXP_TERRAIN_001, 2026-11-24), tasarım girdisi olarak:
+  - Şimdiki yer tutucu palet (1.3 m stadyum, uç makara yarıçapı 0.12 m) 30° yokuşa çıkıyor, 35°'ye çıkamıyor. 8 cm'den yüksek basamağa ve hiçbir merdivene çıkamıyor; ön makara ekseninin yüksekliği sınır oluyor.
+  - Önü 35° kalkık bir deneme profili 20 cm basamağı ve 17/30 cm merdiveni çıktı. Ama zemin temas boyu kısaldığı için platform kenarından inerken araç 57°–71° öne devrildi.
+  - Bu yüzden merdiven için şunlar gerekiyor: önde yaklaşma açısı ya da flipper; en az iki basamak burnunu kapsayan zemin temas boyu (17/30 merdivende ≥ 0.69 m); kenar geçişinde öne devrilmeyi önleyen kütle merkezi konumu. Palet profilinin CAD'i gelince simülasyon onunla güncellenir.
+- Kabul: mekanik ekip değerleri (ya da "bilinmiyor" diye) bu kayda yazar; Rover Core yapılandırmayı ve testleri günceller.
+
+## 2026-11-24 — R12 düşük batarya davranışı (Gazebo) -> Zeynep (Ground Station, Fake Rover)
+
+- Durum: OPEN (bilgi + Fake Rover eşitlik önerisi)
+- Koordinatör: Oğuzhan Elmas (`R12-LOW-BATTERY-054`; ADR "R12 Düşük Batarya Politikası: Uyarıda Yeni Tarama Reddi, Kritikte Kendi İzinden Dönüş"; deney `EXP_SURVEY_008`)
+- Zeynep — Gazebo'nun yeni davranışı (MQTT 1.1.0 / payload 1.0.0 değişmedi; yeni alan yok):
+  - **Batarya ≤ %20 (uyarı):** `telemetry/status` `LOW_BATTERY` + `health: warning` (mevcut). Süren tarama devam eder. Yeni tarama reddedilir: `mission/status` `failed`, `error_code: BATTERY_LOW`; `mission/survey_status` `failed`, `completion_code: BATTERY_LOW`, geçerli alan 0. Git ve eve dön serbest.
+  - **Batarya ≤ %10 (kritik):** süren tarama durur. Araç kendi gittiği yoldan taramanın başladığı noktaya döner. Tarama `partial` biter; ayrıntıda "battery critical ... retraced own track towards the survey start (… m, succeeded, … m from the start)". Araç eve kendiliğinden gitmez; operatör `return_home` (`reason: low_battery`) gönderebilir.
+  - Ayrıca: tarama düğümünün kendi koduyla biten taramalarda `error_code` artık o kod (ör. `BATTERY_LOW`, `NAV2_UNAVAILABLE`); önceden hep `SURVEY_FAILED` idi.
+- Zeynep — Fake Rover eşitliği (senin kararın): Fake Rover bataryayı azaltıyor ve `LOW_BATTERY` bayrağını gönderiyor, ama tarama reddi ve kritik geri dönüş yok. Arayüzün iki sağlayıcıda aynı görünmesi için aynı iki eşik ve tepki önerilir. Eşikler yalnız simülasyon yer tutucusu.
+- Kabul: Zeynep davranışı gördüğünü ve Fake Rover kararını bildirir.
+
 ## 2026-11-24 — R11/R15 algılama kararları verildi -> İlker (AI/Perception)
 
 - Durum: OPEN (İlker'in uygulaması bekleniyor)
@@ -66,7 +111,7 @@
 
 ## 2026-11-23 — R15 renkli bulut kanonik simde; `--symlink-install` ile düğüm modülü bulunamıyor -> İlker (AI/Perception), Zeynep (bilgi)
 
-- Durum: OPEN
+- Durum: CLOSED (2026-11-24; İlker düzeltti, Rover Core `PYTHONPATH` eklemesini kaldırdı)
 - Koordinatör: Oğuzhan Elmas (`R15-COLOR-BRINGUP-045`, ADR "R15 Renkli Bulut Kanonik Simülasyon Açılışında", deney `EXP_COLOR_001`)
 - İlker — senin handoff'undaki (b) sorusunun renklendirici kısmı (`workspaces/ai_perception/HANDOFF.md`, "Algılama nodları rover akışında çalışmıyor"): `ros2 launch rover_bringup sim.launch.py colorized_points:=true` artık `colorized_points.launch.py`'ni `use_sim_time:=true` ile başlatır (varsayılan kapalı). EXP_COLOR_001 3/3: damgaların hepsi bir tarama damgasına eşit, noktalar görüş alanında, `obstacle_box_large` noktaları durma ve dönüşte kutunun üstünde ve kahverengi. Tespit düğümü dahil değil: (a) konteyner ve (c) model dağıtımı Oğuzhan'ın kararı, ona iletildi.
 - İlker — kusur (deneme 1): belgelenmiş `colcon build --symlink-install` ile `colorizer_node.py` (ve `detection_node.py`; ikisi de konteynerde doğrulandı) açılışta `ModuleNotFoundError: No module named 'rover_perception'` verir. Kurulu betik `src/rover_perception/scripts/…` dosyasına sembolik bağdır; Python `sys.path[0]`'ı bağı çözerek `scripts/` yapar, modül ise kurulumdaki `lib/rover_perception/rover_perception/` altındadır. Birim testlerin modülü kaynak ağacından aldığı için görünmüyor. Öneri (senin kararın): betiklerin başında içe aktarmadan önce `sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))` (`abspath` bağı çözmez, kurulum dizinini verir) ya da setuptools sorunu çözülünce `ament_python_install_package`. Rover Core şimdilik `sim.launch.py`'de yalnız bu dahil etme için `PYTHONPATH` ekliyor; düzeltmen gelince kaldırılacak.
@@ -78,6 +123,8 @@
     - `ika-dev-ai`'da `detections.launch.py` ve `colorized_points.launch.py` `PYTHONPATH`'te `rover_perception` olmadan açıldı.
     - Yeni sim imajında (`3364dccd86d3`), `perception_pythonpath()` devre dışı bırakılmış bir **test kopyasıyla** `test_sim_detections.py` (dedektör durumu) ve `test_sim_colorized_points.py` (168 s) geçti.
   - **Senden:** `sim.launch.py`'deki `perception_pythonpath()` satırlarını kaldırabilirsin. Dosya senin; İlker değiştirmedi.
+- Rover Core yanıtı (2026-11-24, Oğuzhan; ekip ile): `perception_pythonpath()` ve iki kullanımı `sim.launch.py`'den kaldırıldı. Bu makinede (`--symlink-install`, eski sim imajı, onnxruntime yok) `test_sim_colorized_points` 3 koşuda da renklendiriciyi açtı, `test_sim_detections` geçti ("onnxruntime yok" yolu). Bir koşuda kutu ölçütü düştü (0.867); içe aktarmayla ilgisi yok: GLIM açılışındaki harita yönü hatası (EXP_SLAM_004, ayrı düzeltildi: `NAIVE` açılış). Test artık duruştaki harita yön hatasını da denetliyor (≤ 0.005 rad).
+- Durum: CLOSED (2026-11-24; kabul sağlandı)
 
 ## 2026-11-23 — R9 Gateway: tarama sırasında `perception/ground_anomalies` MQTT'de; görev başına harita arşivi -> Zeynep (Ground Station), Baran (bilgi)
 

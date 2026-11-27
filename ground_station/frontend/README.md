@@ -13,7 +13,7 @@ The browser talks only to the Vite dev server (127.0.0.1:5173). `/api` and `/ws`
 Behaviour rules:
 
 - A map click only selects a target. A command is sent only by a button.
-- Results come from `/ws` (`command_sent`, then `mission_status`), not from the button response. A failed command shows the backend error code (`BROKER_DISCONNECTED`, `SCHEMA_INVALID`, `WGS84_DISABLED`) and is never retried automatically.
+- Results come from `/ws` (`command_sent`, then `mission_status`), not from the button response. A failed command shows the backend error code (`BROKER_DISCONNECTED`, `SCHEMA_INVALID`, `GNSS_FIX_LOW`, `WGS84_DISABLED`) and is never retried automatically.
 - `local_map` and WGS84 poses are kept separate and never converted into each other.
 - The WebSocket reconnects every 2 s after a drop.
 - The sent target is drawn only while its mission is active (`isMissionActive`).
@@ -25,7 +25,8 @@ Behaviour rules:
 - Survey layers (`src/survey.ts`), drawn only for the mission in the latest `mission/survey_status`: sent area boundary; passed-over strip (poses whose `mission_id` is the sent survey, drawn 2 m wide: an estimate, the contract has no scanned-area geometry); planned route (`navigation/survey_route`, newest `route_revision`); suspicious points (`perception/ground_anomalies`) with their `position_uncertainty_m` circle.
 - Uncertain state: a point is drawn as "belirsiz" (dashed amber, "?") until it has at least 3 observations and confidence >= 0.7 (`SURE_MIN_OBSERVATIONS`, `SURE_MIN_CONFIDENCE`). These thresholds only change the drawing; they are not a safety decision. Stale survey data dims the layers and shows "eski veri".
 - Survey panel: phase, state, progress, one stacked bar of `areas_m2` (scanned with no indication, degraded, not scanned, unreachable) and counts of suspected / uncertain points. Wording never says safe or cleared.
-- Position source row (`src/gnss.ts`): `local_map` received or not, WGS84 shown separately and marked unverified, and "RTK: bilinmiyor" because `telemetry_pose` 1.0.0 has no fix-quality field. When the contract gets one, only `gnss.ts` changes.
+- Position source row (`src/gnss.ts`, low-GNSS-fix guard, W06): `local_map` received or not, and "RTK: bilinmiyor" because `telemetry_pose` 1.0.0 has no fix-quality field. WGS84 numbers are shown only with RTK fixed; otherwise a received WGS84 pose shows as "WGS84 gizlendi" with an amber warning, and the backend refuses WGS84 targets (`GNSS_FIX_LOW`). When the contract gets a fix field, only `fixQuality()` in `gnss.ts` and `fix_quality()` in backend `gnss.py` change.
+- Hardware delivery panel (`src/HardwarePanel.tsx`, W06): Ölçüldü / Geldi, ölçülmedi / Gelecek / Gelmedi groups from `GET /api/hardware` (read-only `config/hardware/bom.yaml`), model or TBD, and where that hardware's data shows on screen today. A note says screen data is simulated while `runtime_mode` is not `real`.
 
 ## v0.4 scope: AI detections and 3D colored cloud (GS-PERCEPTION-VIEW-001, W07)
 
@@ -66,7 +67,9 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/MissionPanel.tsx` | Mode tabs, picked target or drawn area, buttons, active mission, history |
 | `src/survey.ts` | Pure: polygon checks, survey layers of the current mission, uncertain vs suspected |
 | `src/SurveyPanel.tsx` | Survey phase, progress, area bar, suspected / uncertain counts |
-| `src/gnss.ts` | Pure: position source and RTK fix text (fix is unknown in contract 1.1.0) |
+| `src/gnss.ts` | Pure: low-GNSS-fix guard, position source and RTK fix text (fix is unknown in contract 1.1.0) |
+| `src/hardware.ts` | Pure: hardware delivery groups in fixed order, badge colours |
+| `src/HardwarePanel.tsx` | Hardware delivery status panel (read-only, from bom.yaml) |
 | `src/StatusPanel.tsx` | Telemetry tiles, operating state, health, rejected count |
 | `src/TopBar.tsx` | Rover id, runtime mode, backend/broker links, clock |
 | `src/styles.css` | Dark theme; all colours in `:root` |

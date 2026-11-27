@@ -6,7 +6,8 @@ colorization math (EXP_FUSION_001..004 measure that): one publisher on the
 contract topic with the contract type/QoS/frame/fields, the scan time kept,
 points only inside the front camera's view, and the map-frame geometry of a
 known world object (obstacle_box_large, 1 x 1 x 1 m at world (6, 2), brown
-material) while the rover stands and while it turns in place. Thresholds are
+material) while the rover stands and while it turns in place, and that the map
+frame starts with the rover's true heading (EXP_SLAM_004). Thresholds are
 fixed here before the run. The test reads world ground truth (test code).
 Simulation TF/intrinsics only: no calibration claim.
 """
@@ -31,7 +32,9 @@ import pytest
 import rclpy
 from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from rosgraph_msgs.msg import Clock
+from rclpy.time import Time
 from sensor_msgs.msg import PointCloud2, PointField
+import tf2_ros
 
 PARTITION = f"ika_test_{uuid.uuid4().hex[:8]}"
 os.environ["GZ_PARTITION"] = PARTITION
@@ -53,6 +56,7 @@ BOX_TOL_M = 0.15
 MIN_BOX_POINTS = 50               # per phase
 MIN_ON_BOX_SHARE = 0.90
 MIN_BROWN_SHARE = 0.80            # on-box points with red > blue + 10 (material 0.6 0.3 0.2)
+MAX_MAP_YAW_ERR_RAD = 0.005      # standing rover: map -> base_link yaw vs truth (EXP_SLAM_004, GLIM NAIVE start)
 TURN_RAD_S = 0.3
 TURN_SIM_S = 1.5                  # ~25 deg left, then back
 
@@ -99,6 +103,9 @@ class TestColorizedPoints(unittest.TestCase):
         node.create_subscription(PointCloud2, "/sensors/lidar/points", cls.on_scan, qos_profile_sensor_data)
         node.create_subscription(PointCloud2, TOPIC, cls.on_cloud, qos_profile_sensor_data)
         cls.cmd_pub = node.create_publisher(Twist, "/cmd_vel", RELIABLE)
+        cls.tf_buffer = tf2_ros.Buffer()
+        cls.tf_listener = tf2_ros.TransformListener(cls.tf_buffer, node)
+        cls.map_yaw_errors = []  # (phase, map -> base_link yaw - truth yaw) per cloud
         assert cls.spin_until(lambda: cls.truth is not None and cls.sim_time > 1.0, 240), "simulation did not start"
         assert cls.spin_until(lambda: cls.clouds, 300), f"no message on {TOPIC}"
         cls.started = (time.monotonic(), cls.sim_time)
@@ -125,6 +132,14 @@ class TestColorizedPoints(unittest.TestCase):
         p = cls.truth.pose.pose if cls.truth else None
         pose = (p.position.x, p.position.y, yaw_of(p.orientation)) if p else None
         cls.clouds.append((cls.phase, msg, pose))
+        if pose is None:
+            return
+        try:
+            tf = cls.tf_buffer.lookup_transform("map", "base_link", Time())
+        except tf2_ros.TransformException:
+            return
+        err = yaw_of(tf.transform.rotation) - pose[2]
+        cls.map_yaw_errors.append((cls.phase, math.atan2(math.sin(err), math.cos(err))))
 
     @classmethod
     def spin_until(cls, predicate, wall_timeout):
@@ -175,6 +190,15 @@ class TestColorizedPoints(unittest.TestCase):
         counts = {ph: sum(1 for c in self.clouds if c[0] == ph) for ph in ("static", "turn")}
         print(f"EXP_COLOR_001: clouds per phase {counts}, total {len(self.clouds)}; sim {sim:.1f} s in "
               f"{wall:.1f} s wall (RTF {sim / max(wall, 1e-6):.2f})", flush=True)
+
+        # C0 (EXP_SLAM_004): the map frame starts with the rover's true heading. The box geometry
+        # below is judged in world coordinates, so a start-up map heading error moves it (0.03 rad
+        # at ~6 m is ~0.18 m, more than BOX_TOL_M).
+        standing = [e for ph, e in self.map_yaw_errors if ph == "static"]
+        print(f"EXP_SLAM_004: standing map yaw error vs truth min {min(standing, default=float('nan')):+.4f} "
+              f"max {max(standing, default=float('nan')):+.4f} rad over {len(standing)} clouds", flush=True)
+        self.assertGreaterEqual(len(standing), MIN_CLOUDS)
+        self.assertLessEqual(max(abs(e) for e in standing), MAX_MAP_YAW_ERR_RAD)
 
         # C1: one publisher, the contract type and QoS.
         infos = self.node.get_publishers_info_by_topic(TOPIC)

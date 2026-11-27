@@ -32,20 +32,22 @@ Gateway testleri için broker (yalnız sim konteynerinin ağ alanında, kimlik d
 | R6 | EXP_SLAM_001 | `test_sim_mapping` | 0.20 m / 0.07 rad | PASSED |
 | R7 | tazelik kilidi | `test_freshness_interlock` | test dosyasında | PASSED |
 | R8 | EXP_NAV_001 | `test_sim_navigation` | test dosyasında | PASSED |
-| R15 | EXP_COLOR_001 | `test_sim_colorized_points` | test dosyasında | 3/3 PASSED |
+| R15 | EXP_COLOR_001, EXP_SLAM_004 (duruşta harita yönü, GLIM `NAIVE`) | `test_sim_colorized_points` | test dosyasında | 3/3 PASSED; harita yönü 6/6 ≤ 0.0001 rad |
 | R11 | algılama açılış kapısı | `test_sim_detections` | test dosyasında | deney kaydında |
 | R13 | EXP_SURVEY_001/003 | `test_sim_survey` (engelsiz + üç engel düzeni) | test dosyasında | PASSED (R12 regresyonları) |
 | R13 | EXP_SURVEY_004 (bozulmuş dedektör) | `test_sim_survey_faults` | test dosyasında | PASSED |
 | R12 | EXP_SURVEY_005 (lokalizasyon kaybı) | `test_sim_survey_localization` | test dosyasında | 3/3 PASSED |
 | R12 | EXP_SURVEY_006 (LiDAR kaybı) | `test_sim_survey_lidar` | test dosyasında | 3/3 PASSED |
 | R12 | EXP_SURVEY_007 (dedektör sessizliği) | `test_sim_survey_detector_silence` | test dosyasında | 3/3 PASSED |
+| R12 | EXP_SURVEY_008 (düşük batarya: uyarıda yeni tarama reddi, kritikte kendi izinden dönüş) | `test_sim_survey_battery` | test dosyasında | 3/3 PASSED |
+| R16 | EXP_TERRAIN_002 (zorlu arazi düzlüğü: çukur/hendek/uçurum, giriş 0) | `test_sim_terrain_negative` (`terrain` paketi; `sim-v0.1` kapsamı dışında) | test dosyasında | 3/3 PASSED |
 | R14 | EXP_HAZARD_001 | `test_sim_hazard` | test dosyasında | PASSED (R12 regresyonları) |
 | R9 | EXP_GATEWAY_001 | `test_sim_gateway_survey` (broker) | test dosyasında | 3/3 PASSED |
 | R12 | EXP_GATEWAY_003 (MQTT Durdur) | `test_sim_gateway_stop` (broker) | test dosyasında | 3/3 PASSED |
 | R12 | EXP_GCS_001/002 (GS backend uçtan uca: tarama, durdurma, git, eve dön) | `test_sim_ground_station_backend` (broker + `GS_BACKEND_SITE`; suitte değil) | test dosyasında | 6/6 ve 3/3 PASSED |
 | R12 | EXP_GATEWAY_002 (broker kesintisi) | `test_sim_gateway_reconnect` (broker + host kesinti düzeneği; suitte değil) | test dosyasında | 3/3 PASSED |
 
-- İlk tam koşu: [EXP_RELEASE_001](../../workspaces/rover_core/experiments/EXP_RELEASE_001.md) (2026-11-24, `e2c1ca1`, 16/16 PASSED). Bu, aday seçimi değildir.
+- İlk tam koşu: [EXP_RELEASE_001](../../workspaces/rover_core/experiments/EXP_RELEASE_001.md) (2026-11-24, `e2c1ca1`, 16/16 PASSED). İkinci tam koşu: [EXP_RELEASE_002](../../workspaces/rover_core/experiments/EXP_RELEASE_002.md) (2026-11-24, `1eee0b7`, 18 test: 17 PASSED, `test_sim_mapping` kapanışında `ros_gz` köprüsü çökmesi; ölçütler geçti, yinelemede 3/3; suit dışı GS backend ve broker kesintisi testleri de geçti). Bunlar aday seçimi değildir.
 - [ ] `summary.md`'de bütün satırlar `PASSED`. Tek bir `FAILED` adayı düşürür; düzeltme yeni feature dalıyla `develop`'a gelir, aday yeniden seçilir.
 - [ ] `test_sim_gateway_reconnect` ayrıca koşuldu. Host'taki düzenek test `/tmp/ika_broker_outage.request` yazınca broker'ı `docker stop -t 1` ile durdurur, 20 s bekler, `docker start` ile başlatır ve `/tmp/ika_broker_outage.done` yazar. Broker `--rm` olmadan başlatılır (test docstring'i).
 - [ ] Eşikler testlerde koşudan önce sabittir; sürüm adayı için değiştirilmez. Değişiklik gerekirse gerekçesiyle deney kaydına yazılır.

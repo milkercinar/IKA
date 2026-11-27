@@ -4,6 +4,203 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 — R16-NEGATIVE-OBSTACLES-060 — Zorlu arazi: fizik denemesi, dünya, negatif engeller, konum zinciri düzeltmeleri
+
+- Kayıt durumu: PARTIAL (negatif engel dilimi kabul edildi ve teslim edildi; eğim parkuru, dağ ve devrilme bekçisi `feature/r16-slopes-wip`'te geçmiyor; R16 `TODO`)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - Yön: "Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek."
+  - Yetki: "Benden onay istemene gerek yok" ve "yarın sabaha kadar geliştir ve testler yap."
+- İstek ve kapsam: R16 dilimlerini bol testle uygulamak: fizik, dünya, negatif engeller, araç kapıları, eğim, merdiven, dağ.
+- Başlangıç durumu: `origin/develop` `05ae715`/`c920a0e`. Doğrulanan: fizik zemini düz; ileri kapı yok; uçurum ötesi bilinmiyor; GLIM kırpması yalnız ince bir zemin dilimi.
+- Ayrıntılı yapılanlar:
+  - EXP_TERRAIN_001: rampa, basamak, merdiven, yan eğim, tepeler (A/B/C).
+  - Zorlu arazi dünyası üreticisi ve manifest.
+  - Harita negatif engel kuralları; ileri harita kapısı.
+  - Konum zinciri düzeltmeleri. EXP_TERRAIN_002'nin 15 denemesinde kök nedenler tek tek ölçüldü: konum/katman/poz/voksel dökümleri, eğim ve yükseklik sondaları.
+  - İki ADR, belgeler, mekanik handoff'a bulgu.
+- Değiştirilen/oluşturulan dosyalar: (teslim edilen kod `fa07973`)
+  - `ros2_ws/src/rover_simulation/{config/rough_terrain.yaml,scripts/generate_rough_terrain.py,test/test_rough_terrain.py,CMakeLists.txt}`;
+  - `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,scripts/lio_map_bridge.py,launch/lio_mapping.launch.py,config/map_projection.yaml,test/test_terrain_hazards.py,CMakeLists.txt,package.xml,README.md}`;
+  - `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py}`; `config/simulation/vehicle_model.yaml`;
+  - `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_terrain_negative.py,CMakeLists.txt}`; `scripts/run_sim_acceptance.sh`;
+  - `DECISIONS.md`; `docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md`; `docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`;
+  - `workspaces/rover_core/experiments/{EXP_TERRAIN_001.md,EXP_TERRAIN_002.md}`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/MVP_PLAN.md`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi; `/mapping/traversability` 100 negatif engelleri de kapsar. ADR "R16 Zorlu Arazide Konum ve Harita Düzeltmeleri" (Oğuzhan incelemesi açık). `sim-v0.1` adayı `c78ba95` bu değişikliklerden önceki kod.
+- Doğrulama:
+  - EXP_TERRAIN_002 3/3 (a/b dolaşarak `SUCCEEDED` 0.25–0.48 m, d `ABORTED`, c vazgeçti; giriş 0, düşüş 0; konum ≤ 0.30 m).
+  - `run_sim_acceptance.sh all` 19/19 (haritalama konum hatası 0.009 m; LiDAR dönüşü 0.0006 m).
+  - Birim: `rover_navigation` 10, dünya üreticisi 5, `rover_vehicle` 31.
+  - Yerel CI teslim öncesi.
+- Çalıştırılmayanlar: merdiven boşluğu senaryosu; uçurum altına dolaşma; fiziksel hiçbir şey.
+- Git teslimi: `feature/r16-negative-obstacles` → yerel CI → `origin/develop`. Eğim/dağ/bekçi işi `feature/r16-slopes-wip`'te (teslim edilmedi).
+- Handoff ve bağımlılıklar: Ahmet/Sümeyye: palet profili, temas boyu, kütle merkezi (merdiven için); değerler gelince simülasyon güncellenir.
+- Açık riskler ve TBD:
+  - Eğimli arazide z EKF'den gelir; uzun yokuşta kayma ölçülmedi.
+  - Uçurum altındaki hedefe dolaşarak ulaşılamıyor.
+  - box-large taramasında erişilemez alan 2.2 → 3.7 m².
+  - Gölge kuralı yükseltilmiş yüzeyleri de kapatıyor (WIP dalında düzeltme var, geçirilmedi).
+- Sonraki adım: EXP_TERRAIN_003 eğim parkuru, ardından dağ ve devrilme bekçisi.
+
+## 2026-11-24 — R11-GATEWAY-DETECTIONS-059 — Gateway tespit bağlantısı (İlker'in çeviri fonksiyonu) ve ikinci tam kabul
+
+- Kayıt durumu: PARTIAL (bağlantı ve yedek dedektörle uçtan uca test tamam; gerçek dedektörle ölçüm İlker'de, arayüz Zeynep'te; R11 `TODO`)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. İlker'in mesajını iletti (PR #36 inceleme, R11 bağlantı tarihi, `sim-v0.1` adayı, aralıklı test). Önerilen yanıt ve plana "tamam sen devam et".
+- İstek ve kapsam: R11 iş bölümüne göre Rover Core tarafı: abonelik, `camera_info`, dedektör parametreleri, hız sınırı, açma/kapama, Gazebo uçtan uca test. Ayrıca `sim-v0.1` aday kanıtı.
+- Başlangıç durumu: `origin/develop` `e348d06` (Zeynep'in #41'i dahil). PR #36 `e1689e8` tabanlı; İlker'in gördüğü aralıklı test `d348231`'de zaten düzeltilmiş.
+- Ayrıntılı yapılanlar:
+  - PR #36 incelemesi: kurallar açık, sözleşmeye uygun; tek not `bool`'un `int` sayılması.
+  - Gateway bağlantısı ve testleri (yukarıdaki WORKLOG).
+  - Uçtan uca test yedek dedektörle; `R11_REAL_DETECTOR=1` ile gerçek dedektör (İlker'in makinesi).
+  - İkinci tam kabul koşusu `c78ba95` (18/18) kaydı.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_gateway/{rover_gateway/telemetry_node.py,launch/telemetry.launch.py,package.xml,README.md,test/test_gateway_detections.py}`; PR #36'dan `rover_gateway/detections.py`, `test/test_detections.py` ve İlker'in kayıtları; `ros2_ws/src/rover_bringup/{test/test_sim_gateway_detections.py,CMakeLists.txt}`; `scripts/run_sim_acceptance.sh`; `workspaces/rover_core/experiments/{EXP_GATEWAY_004.md,EXP_RELEASE_002.md}`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/MVP_PLAN.md`; bu dosya.
+- Kararlar ve contract etkisi: MQTT 1.1.0 / payload 1.0.0 ve ROS 1.4.0 değişmedi. Hız sınırı 5/s (sözleşmede oran yok; Rover Core seçimi, Gateway README'de).
+- Doğrulama:
+  - Birim 53 test 3/3.
+  - EXP_GATEWAY_004 3/3: 300 mesaj, 5.00 Hz, geçersiz 0, retained 0, görüntü 1280 × 720, etiketler parametrelerden, yanlış çerçeve 0.
+  - İkinci tam kabul 18/18.
+- Çalıştırılmayanlar: gerçek dedektörle Gazebo (onnxruntime/model bu makinede yok); Ground Station arayüzü.
+- Git teslimi: `feature/r11-gateway-detections` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: İlker: W08 ölçümü gerçek dedektörle; Zeynep: bilgi.
+- Açık riskler ve TBD: gerçek dedektörün CPU yükü ve tespit hızı ölçülmedi; 5/s sınırı yer istasyonu 2/3 doğrulama kuralının gecikmesini etkileyebilir (Zeynep ile bakılmalı).
+- Sonraki adım: R16 simülasyon testleri; Oğuzhan'ın `sim-v0.1` aday kararı.
+
+## 2026-11-24 — R16-DOCS-058 — Zorlu arazi (eğim, merdiven, negatif engeller) dokümanlara ve plana işlendi
+
+- Kayıt durumu: DONE (doküman dilimi; uygulama R16 dilimlerinde)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner ve karar veren.
+  - Önceki mesajı: "Biz şu an simülasyonda düz alanda hareket ettiriyoruz ... önünde bir çukur var, ya da uçurum bunu tespit edip düşebileceğini bilip oraya gitmemeli ... merdiven çıkıyorsa merdiven boşluğuna düşmemeli."
+  - Kararı: "Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek. Şimdi önce bizim dökümanlarımızı buna göre bir güncelle. Sonra adım adım bunu yapıcaz ... Benden onay istemene gerek yok."
+- İstek ve kapsam: zorlu arazi yönünü dokümanlara, karar kaydına ve plana işlemek. Sonra dilim dilim, bol testle uygulamak.
+- Başlangıç durumu: `origin/develop` `c78ba95`. Doğrulanan boşluklar:
+  - fizik zemini düz;
+  - planlayıcı bilinmeyenden geçebiliyor;
+  - ileri harita kapısı yok;
+  - uçurum ötesi −1 kalıyor;
+  - devrilme bekçisi yok;
+  - eğim/basamak değerleri yer tutucu.
+- Ayrıntılı yapılanlar:
+  - ADR "R16 Zorlu Arazi Kapsamı".
+  - Gereksinim belgesi RT-1…RT-10 ve test dünyası belgesi P1…P9.
+  - MVP R16; kapsam/vizyon/sadakat/test planı güncellemeleri.
+  - Mekanik değerler için handoff.
+  - Web araştırması kaynakları belgede.
+- Değiştirilen/oluşturulan dosyalar: `DECISIONS.md`; `docs/05_autonomy/{ROUGH_TERRAIN_AUTONOMY.md,README.md,autonomy_scope.md}`; `docs/08_simulation_gazebo/{ROUGH_TERRAIN_TEST_WORLD.md,README.md,DIGITAL_TWIN_FIDELITY_PLAN.md}`; `docs/00_overview/vision_and_scope.md`; `docs/11_testing/simulation_test_plan.md`; `people/oguzhan_elmas/MVP_PLAN.md`; `workspaces/_shared/HANDOFF.md`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi. Araç sınırları etiketli simülasyon yer tutucusu. R13 tek `IN_PROGRESS` kalır; R16 `TODO` ile dilim dilim ilerler.
+- Doğrulama: doğrulayıcılar ve yerel CI.
+- Çalıştırılmayanlar: kod/test yok (doküman dilimi). İkinci tam kabul koşusu arka planda sürüyor.
+- Git teslimi: `feature/r16-rough-terrain-docs` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Ahmet/Sümeyye: eğim, yan eğim, basamak, merdiven, kütle merkezi, palet değerleri; Nisa: bilgi.
+- Açık riskler ve TBD:
+  - DART + TrackedVehicle'ın eğim ve merdivende davranışı bilinmiyor (EXP_TERRAIN_001).
+  - Merdiven tırmanma simülasyonu sürtünme ve kütle merkezine çok duyarlı; sonuç yalnız simülasyon kanıtı.
+  - Yeni dünya RTF'yi düşürebilir.
+- Sonraki adım: EXP_TERRAIN_001 fizik denemesi.
+
+## 2026-11-24 — R12-RELEASE-NONSUITE-057 — Suit dışı uçtan uca testler GLIM `NAIVE` ile
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; özerk çalışma yetkisi ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok").
+- İstek ve kapsam: GLIM `NAIVE` değişikliği (`1eee0b7`) sonrasında kabul betiğinin suitine girmeyen iki Gazebo testini koşmak.
+- Başlangıç durumu: `origin/develop` `af404cf`; EXP_RELEASE_002'de bu iki test "koşulmadı" diye kayıtlıydı.
+- Ayrıntılı yapılanlar: `test_sim_ground_station_backend` (broker + `GS_BACKEND_SITE=/tmp/gsdeps`, Zeynep'in değişmemiş backend'i) ve `test_sim_gateway_reconnect` (host düzeneği 20 s broker durdurur) birer kez koşuldu; sonuç EXP_RELEASE_002'ye ve kontrol listesine yazıldı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_RELEASE_002.md`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`; `workspaces/rover_core/WORKLOG.md`; bu dosya.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: EXP_GCS_001/002 4/4 OK (belirti 0.13 m; durdurma 0.1 s'de `cancelled`, 1.5 s'de durma, kayma 0.000 m; varış 0.26 / 0.24 m; reddedilen 0). EXP_GATEWAY_002 OK (kesinti 20.8 s, akışlar 2.2 s'de, geçersiz 0, belirti 0.13 m).
+- Çalıştırılmayanlar: bu iki testin 3 tekrarı (önceki kabulleri 3/3; burada değişiklik sonrası regresyon olarak birer koşu).
+- Git teslimi: `feature/r12-release-nonsuite` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: yok (yeni).
+- Sonraki adım: Oğuzhan'ın `sim-v0.1` aday kararı.
+
+## 2026-11-24 — R12-RETREAT-REVERSE-056 — Batarya geri dönüşünde "önce izde geri git" denemesi (olumsuz, geri alındı)
+
+- Kayıt durumu: DONE (deneme tamamlandı; sonuç olumsuz, kod değişikliği teslim edilmedi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; özerk çalışma yetkisi ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok").
+- İstek ve kapsam: EXP_SURVEY_008'de görülen açığı kapatmak: kritik bataryada geri dönüş başlarken yerinde dönüş, gövdeyi 2–4 taranmamış hücreye kısmen sokuyordu.
+- Başlangıç durumu: `origin/develop` `0b00ffe`. Doğrulanan: hücreler geri dönüşün ilk saniyelerinde, (4.73, −0.45) noktasında 41°→71° dönerken giriliyordu.
+- Ayrıntılı yapılanlar:
+  - `coverage.retreat_turn_point` (önce düz geri gitme, sonra izin verilen yerde dönüş), `spin_allowed(approach_ground=...)`, `back_out(activity=...)`.
+  - 3 birim testi; Gazebo ek ölçütü `MAX_RETREAT_UNSCANNED_CELLS = 0` (koşudan önce).
+  - Sonuç olumsuz çıkınca bu değişiklikler geri alındı. Yalnız EXP_SURVEY_008 "Revizyon c" kaydı ve günlükler kaldı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_SURVEY_008.md`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; bu dosya. Kod dosyaları geri alındı.
+- Kararlar ve contract etkisi: sözleşme etkisi yok. `rover_vehicle` geri gitme kapısı (görülmemiş zemine geri gitmez) gevşetilmedi.
+- Doğrulama:
+  - `rover_survey` 91 test 3/3 (deneme kodu).
+  - Gazebo c1–c3 FAILED 3/3: hücre 0, ama BackUp kapıda durdu ("reverse zeroed (unobserved ground behind)"); başlangıca 1.63–1.64 m; 183–197 s.
+  - Geri alma sonrası konteynerde `rover_survey` 88 test geçti.
+- Çalıştırılmayanlar: başka poligon düzenleri; çok şeritli senaryoda kritik seviye.
+- Git teslimi: yalnız kayıtlar; `feature/r12-retreat-reverse` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: kritik seviye şerit ortasında gelirse dönüşte gövde köşeleri yan şeridin taranmamış kenarına kısmen girer (b-koşularında ≤ 0.16 m² toplam). Başka çözüm (ör. dönüş için taranmış yan şerit beklemek) sahip kararı gerektirir.
+- Sonraki adım: Oğuzhan'ın `sim-v0.1` aday kararı.
+
+## 2026-11-24 — R12-GLIM-HEADING-055 — `PYTHONPATH` temizliği, GLIM açılış yönü (`NAIVE`), ikinci tam kabul koşusu
+
+- Kayıt durumu: PARTIAL (simülasyonda düzeltildi ve doğrulandı; ADR Oğuzhan'ın incelemesini bekliyor; fiziksel açılış doğrulanmadı)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; yetki "Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok" ve "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış". İş, İlker'in isteğiyle başladı (`perception_pythonpath()` kaldırılması).
+- İstek ve kapsam: İlker'in `334ec90` içe aktarma düzeltmesinden sonra Rover Core'daki geçici `PYTHONPATH`'i kaldırmak ve doğrulamak. Doğrulamada çıkan kutu ölçütü düşüşünün nedenini bulup gidermek. `sim-v0.1` için tam kabul koşusunu yinelemek.
+- Başlangıç durumu: `origin/develop` `dd38386` (R12 düşük batarya + İlker'in AI-BRINGUP-001'i). Doğrulanan: EXP_SURVEY_006 ek analizinde harita dönüklüğünün kaynağı açık bırakılmıştı; GLIM `initialization_mode: LOOSE`, pencere 3 s.
+- Ayrıntılı yapılanlar:
+  - `sim.launch.py`: `perception_pythonpath()`, `AppendEnvironmentVariable`/`GroupAction`/`get_package_prefix` içe aktarmaları ve iki grup kaldırıldı.
+  - Teşhis (kaydedilmemiş ölçüm varyantı): TF `map → base_link` yönü ile gerçek açı farkı; kutu ölçütünün döndürülmüş bulutla yeniden hesabı. Gerçek açı 0.0000 rad, hata sabit ve açılışa bağlı. "Araç oturuyor" varsayımı ölçümle reddedildi.
+  - GLIM `NAIVE` önce yalnız konteynerde denendi (ölçüt ≤ 0.005 rad koşudan önce), sonra depoya alındı. ADR, README, test koruması (C0).
+  - EXP_SLAM_004, EXP_RELEASE_002 kayıtları; EXP_SURVEY_006, EXP_COLOR_001 notları; `_shared/HANDOFF.md` İlker'e yanıt ve kapanış; kontrol listesi; MVP planı.
+- Değiştirilen/oluşturulan dosyalar: `DECISIONS.md`; `ros2_ws/src/rover_bringup/{launch/sim.launch.py,test/test_sim_colorized_points.py}`; `ros2_ws/src/rover_navigation/{config/glim/config_odometry_cpu.json,README.md}`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`; `workspaces/rover_core/experiments/{EXP_SLAM_004.md,EXP_RELEASE_002.md,EXP_SURVEY_006.md,EXP_COLOR_001.md}`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/MVP_PLAN.md`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi; `map` tanımı aynı (başlangıç `base_link`). Yeni işletim koşulu: GLIM açılırken araç 3 s durur. ADR, Oğuzhan'ın verdiği özerk çalışma yetkisiyle Accepted (simülasyon); incelemesi açık.
+- Doğrulama:
+  - `LOOSE` 7 koşu: −0.0108, +0.0272, −0.0084, −0.0074, −0.0318, −0.0314, −0.0081 rad; iki koşuda kutu 0.724/0.725.
+  - `NAIVE` 6 koşu: hepsi ≤ 0.0001 rad, kutu 1.000.
+  - `test_sim_detections` PASSED ("onnxruntime yok" yolu).
+  - EXP_RELEASE_002 (`1eee0b7`): 17/18; `test_sim_mapping` ölçütleri geçti, kapanışta `ros_gz` `parameter_bridge` SIGABRT; yinelemede 3/3. LiDAR dönüşü sonrası poz hatası 0.020 m (önce 0.188 m'ye kadar). Gateway anomali hatası 0.13 m.
+  - Yerel CI teslim öncesi.
+- Çalıştırılmayanlar: `NAIVE` ile hareket halinde açılış; fiziksel GLIM; `test_sim_gateway_reconnect`, `test_sim_ground_station_backend` (suit dışı); tespit düğümüyle (onnxruntime'lı imaj) Gazebo testi bu makinede.
+- Git teslimi: `feature/r15-drop-pythonpath` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: İlker'in 2026-11-23 R15 handoff'u CLOSED. Bilgi: harita yönü artık başlangıç yönüne bağlı; belirti konumlarındaki eski 0.03 rad'a kadar açılış hatası kalktı.
+- Açık riskler ve TBD: `ros_gz` köprü kapanış çökmesi tek sefer (izlenmeli); fiziksel açılış prosedürü H hattında yazılmalı; GLIM hareket halinde yeniden başlarsa yanlış yerçekimi riski.
+- Sonraki adım: Oğuzhan'ın `sim-v0.1` aday commit kararı ve ADR incelemesi.
+
+## 2026-11-24 — R12-LOW-BATTERY-054 — Düşük batarya: uyarıda yeni tarama reddi, kritikte kendi izinden dönüş
+
+- Kayıt durumu: PARTIAL (simülasyonda uygulandı ve 3/3 kabul edildi; Fake Rover eşitliği Zeynep'te; gerçek eşikler TBD; R12 `TODO`)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner ve karar veren; seçeneklere "C, ama A daki uyarı da olsun", ayrıntılı tasarıma "tamamdır hadi devam et, ama arka planda çalışan bir şey vardı onu unutma, kontrol et."
+- İstek ve kapsam: R12 "low battery (sim)" hata senaryosu. Uyarı (%20, Gateway'in mevcut `LOW_BATTERY` bayrağıyla aynı) süren taramayı durdurmaz, yalnız yeni taramayı reddeder; git/eve dön serbest. Kritik (%10) taramayı durdurur, araç kendi izinden tarama başlangıcına döner (eve değil), iz yoksa yerinde bekler. Batarya kancası çalışma zamanı parametresi; eşikler simülasyon yer tutucusu; Fake Rover eşitliği Zeynep'e; 3 tekrar, eşikler koşudan önce sabit.
+- Başlangıç durumu: `origin/develop` `694b17c`. Doğrulanan: `rover_vehicle` `/vehicle/battery`'i modelden sabit yayınlıyordu; tarama düğümü bataryayı dinlemiyordu; Gateway `LOW_BATTERY` bayrağını ≤ %20'de veriyor. Arka plandaki iş (önceki koşu zinciri) bitmişti ve sonucu kontrol edildi.
+- Ayrıntılı yapılanlar:
+  - ADR "R12 Düşük Batarya Politikası: Uyarıda Yeni Tarama Reddi, Kritikte Kendi İzinden Dönüş (simülasyon)" Accepted.
+  - `rover_vehicle_node.py`: `battery_percentage` parametresi, doğrulamalı çalışma zamanı değişimi (`battery_parameter_result`); `package.xml` `rcl_interfaces`.
+  - `survey_node.py`: `/vehicle/battery` aboneliği; `battery_critical()`; iz kaydı (≥ 0.25 m adım); `retreat_to_start()` (tersten FollowPath, ≤ 0.3 m ise "already at the survey start"); `watch()` içinde kritik denetimi; `STOP_OUTCOMES`; uyarıda `BATTERY_LOW` reddi; `conclude` kritikte `partial`.
+  - Deneme b1 kusuru: reddedilen taramada geçerli alan 0.08 m² (ızgara kurulduktan sonra, ret denetiminden önce gelen okumalar işleniyordu). Düzeltme `accepting` kapısı; eşik değiştirilmedi; bütün taramaları etkilediği için tam regresyon koşuldu.
+  - `telemetry_node.py`: başarısız taramada düğümün `completion_code`'u (`BATTERY_LOW`) görev hatası ve geçici tarama durumunda.
+  - `test_commands.py`: batarya reddi testi; anomali yineleme testi sabit 3.5 s yerine ≤ 10 s bekler (6 koşuda 1 kez yük altında düşmüştü).
+  - Testler: `test_battery_policy.py` (6), `test_rover_vehicle.py` (+1), `test_sim_survey_battery.py` (EXP_SURVEY_008; CMake 3600 s; SURVEY paketi).
+  - Kayıtlar: EXP_SURVEY_008; `rover_survey/README.md`; kontrol listesi satırı; MVP_PLAN R12; `_shared/HANDOFF.md` Zeynep'e.
+- Değiştirilen/oluşturulan dosyalar: `DECISIONS.md`; `ros2_ws/src/rover_survey/{rover_survey/survey_node.py,config/survey_simulation.yaml,README.md,test/test_battery_policy.py}`; `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,package.xml,test/test_rover_vehicle.py}`; `ros2_ws/src/rover_gateway/{rover_gateway/telemetry_node.py,test/test_commands.py}`; `ros2_ws/src/rover_bringup/{test/test_sim_survey_battery.py,CMakeLists.txt}`; `scripts/run_sim_acceptance.sh`; `docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`; `workspaces/rover_core/{experiments/EXP_SURVEY_008.md,ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `workspaces/_shared/HANDOFF.md`; `people/oguzhan_elmas/MVP_PLAN.md`; bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmedi (`/vehicle/battery` mevcut konu; `BATTERY_LOW` mevcut serbest `error_code` alanında). `survey-policy-v0.1` yapılandırmasına `battery:` eklendi. Yasak ifade yok; ret ayrıntısı "no ground surveyed".
+- Doğrulama:
+  - EXP_SURVEY_008 b2–b4 3/3 PASSED: uyarı reddi (0.00 m², 0.00 m); kritikte dönüş 4.7–5.0 m `succeeded`, sonda başlangıca 0.21–0.24 m, kanıtsız zeminde gövde ≤ 0.16 m²; kritikte yeni tarama reddi.
+  - `run_sim_acceptance.sh survey gateway` 9/9 PASSED (`test_sim_survey` 4 065 s dahil).
+  - Birim: `rover_survey` 88 ve `rover_vehicle` 28 3 tekrar; `rover_gateway` 43, düzeltme sonrası 3/3.
+  - Gateway değişikliğinden sonra Gazebo regresyonu (`gateway` paketi, broker ile): `test_sim_gateway_survey`, `test_sim_gateway_stop` PASSED.
+- Çalıştırılmayanlar: Fake Rover batarya senaryosu (Zeynep'in kodu); gerçek batarya/BMS; MQTT üstünden uçtan uca batarya reddi Gazebo'da (birim testinde sınandı); düzeltme sonrası tam `all` kabul koşusu.
+- Git teslimi: `feature/r12-low-battery` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: Zeynep: Fake Rover aynı eşiklerle aynı davranış (`R12-LOW-BATTERY-054`, `_shared/HANDOFF.md`); `error_code` artık `BATTERY_LOW` olabilir.
+- Açık riskler ve TBD: geri dönüşte gövde 2–4 taranmamış hücreye kısmen giriyor (iz koridoru payı sonraki iş); eşikler ve gerçek paket TBD; boşalma modeli yok; kritikte araç başlangıçta bekler, eve dönüş operatör kararı.
+- Sonraki adım: `sim-v0.1` aday commit için tam kabul koşusu (`run_sim_acceptance.sh all`) ve Oğuzhan'ın terfi kararı.
+
 ## 2026-11-24 — R11-PERCEPTION-BRINGUP-053 — İlker'in algılama soruları: model dağıtımı, imaj, başlatma, R11 iş bölümü
 
 - Kayıt durumu: PARTIAL (kararlar verildi ve Rover Core tarafı uygulandı; model dosyasıyla tespit denemesi İlker'in makinesinde; R11 `TODO`)

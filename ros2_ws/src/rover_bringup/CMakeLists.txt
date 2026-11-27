@@ -38,6 +38,9 @@ if(BUILD_TESTING)
   # (EXP_SURVEY_007; synthetic detector force_silent) during a survey.
   add_launch_test(test/test_sim_survey_lidar.py TIMEOUT 3600)
   add_launch_test(test/test_sim_survey_detector_silence.py TIMEOUT 3600)
+  # R12 low battery (EXP_SURVEY_008): warning refuses a new survey, critical retraces the own path.
+  add_launch_test(test/test_sim_survey_battery.py TIMEOUT 3600)
+  add_launch_test(test/test_sim_terrain_negative.py TIMEOUT 4800)
   # R14 suspected-hazard keep-out and replanning (EXP_HAZARD_001).
   add_launch_test(test/test_sim_hazard.py TIMEOUT 3600)
   # Headless end-to-end survey over MQTT through rover_gateway (MVP R9, EXP_GATEWAY_001);
@@ -48,6 +51,8 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_gateway_reconnect.py TIMEOUT 3600)
   # Operator stop over MQTT during a survey (MVP R12, EXP_GATEWAY_003); needs a broker.
   add_launch_test(test/test_sim_gateway_stop.py TIMEOUT 2400)
+  # R11 detections -> MQTT (EXP_GATEWAY_004; stand-in detector unless R11_REAL_DETECTOR=1).
+  add_launch_test(test/test_sim_gateway_detections.py TIMEOUT 900)
   # Core colorized 3D output in the canonical bringup (MVP R15, EXP_COLOR_001).
   add_launch_test(test/test_sim_colorized_points.py TIMEOUT 900)
   # R11: detections:=true starts the detector only with onnxruntime + model file, never blocks the sim.

@@ -1,5 +1,22 @@
 # Status - Ground Station
 
+## 2026-11-26 - GS-HARDWARE-GNSS-001 (W06) donanım teslim durumu + düşük GNSS fix koruması
+
+- Sağ sütunda "Donanım teslim durumu" paneli: `config/hardware/bom.yaml` salt okunur; Ölçüldü 0, Geldi (ölçülmedi) 7, Gelecek 0, Gelmedi 16 (2026-10-25 dosyası). Ekrandaki verinin simülasyon olduğu ayrıca yazılır.
+- Düşük GNSS fix koruması: mutlak konum yalnız RTK fixed ile; contract'ta fix alanı olmadığı için şu an hep kapalı. WGS84 konum gelirse sayı gösterilmez ("WGS84 gizlendi" + uyarı), WGS84 hedefi `409 GNSS_FIX_LOW`.
+- Fake regresyonu geçti (navigate, alan taraması, yeniden bağlanma testi). Gazebo regresyonu TURAN açılınca.
+
+## 2026-11-26 - GS-G03-REHEARSAL-001 G03 provası (Ground tarafı)
+
+- Ground Station tarafı G03 akışı uçtan uca çalıştı (Fake Rover): alan seçimi, tarama, şüpheli nokta, görev durumu, olay kaydı, 3B görünüm, broker kesintisinden kendiliğinden dönüş.
+- Gazebo kısmı açık: develop'taki `rover_gateway` ile GS'de kod değişikliği gerekmiyor (yalnız `MQTT_HOST`), ama TURAN 2026-11-26 itibarıyla 10 gündür çevrimdışı.
+
+## 2026-11-26 - GS-FAKE-RECONNECT-001 Fake Rover yeniden bağlanma
+
+- Fake Rover broker geri gelince en geç ~10 sn'de yeniden bağlanır (önce 22 sn ölçülmüştü; paho varsayılanı 120 sn'ye kadar çıkar). Gateway ve backend ile aynı sınır.
+- Doğrulama 2026-11-26 macOS: Fake Rover 21 test (gerçek broker kesinti testi dahil).
+- G03 hazırlığı: develop'taki `rover_gateway` survey_area dahil uçtan uca çalışıyor (EXP_GATEWAY_001); GS'de kod değişikliği gerekmiyor, yalnız `MQTT_HOST`. TURAN 2026-11-26 itibarıyla 10 gündür çevrimdışı; prova TURAN açılınca ya da Oğuzhan'ın bilgisayarında yapılacak.
+
 ## 2026-11-25 - GS-EVENTS-RECONNECT-001 (W05) olay kaydı, yeniden bağlanma, 2B/3B senkron
 
 - Backend: `events.py` (yalnız değişiklikler olay olur: broker bağlandı/koptu/ulaşılamıyor/geri geldi + kesinti süresi; rover ilk veri/10 sn sessiz/geri; komut gönderildi/broker yokken engellendi/şema hatası; görev durumu, tarama fazı, yeni şüpheli nokta; telemetri durum/sağlık değişimi; reddedilen mesaj 30 sn'de bir). `GET /api/events`, /ws snapshot'ında olay listesi + canlı `event` mesajı. Olaylar `ground_station/backend/logs/events.jsonl` dosyasına da yazılır (git dışı), yeniden açılışta geri okunur. Komutlar broker yokken bekletilmez (503).
@@ -13,6 +30,13 @@
 - Backend: `GET /api/cloud` (manifest özeti, `simulated`), `GET /api/cloud/{name}` (yalnız `colorized_scan.ply` / `colorized_map.ply`; `GS_CLOUD_DIR`, varsayılan AI örnek klasörü). Canlı 3B aktarım TBD.
 - Frontend v0.4: "Kamera tespitleri" paneli (16:9 kamera çerçevesinde kutular, liste, model/veri sürümü); `backpack` = "İşaret nesnesi" (mayın/tehlike yazılmaz); boş liste "Şu an tespit yok", 3 s mesaj yoksa "Tespit yayını yok"; son 3 mesajın en az 2'sinde görülmeyen nesne "doğrulanıyor" (tek karelik yanlış alarm, örnekteki kamyon); `runtime_mode` "real" değilse "simulated" etiketi. "3B bulut" sekmesi: Three.js + PLYLoader, `map` çerçevesi, z yukarı (REP-103), rover işareti local_map pozundan.
 - Doğrulama 2026-11-25 macOS: Fake Rover 18, backend 30 + 1 skipped, frontend 29 test, build temiz; canlı replay ile panel ve 3B görünüm denendi.
+
+## 2026-11-11 - GS-BAG-CSV-001 Bag kayıtları CSV/Excel + Kayıtlar paneli
+
+- `ground_station/tools/bag_to_csv.py`: rosbag2 (sqlite3/mcap) -> her topic için bir CSV, `summary.json`, isteğe bağlı tek Excel. ROS gerekmez (`uv run --no-project --with rosbags --with openpyxl python ...`). Büyük diziler (harita, nokta bulutu) yalnız eleman sayısı olarak yazılır.
+- Backend: `GET /api/bags` (`~/ika_bags` altındaki bag'lerin metadata.yaml özeti + hazır dosyalar), `GET /api/bags/{bag}/files/{dosya}` (yalnız .csv/.xlsx, klasör dışına çıkış engelli). Bag içi backend'de açılmaz.
+- Frontend: sağ sütunda "Kayıtlar" paneli (tarih, süre, boyut, topic ve mesaj sayıları, "CSV hazır"/"çevrilmedi", indirme bağlantıları).
+- Doğrulama 2026-11-11 macOS: `demo_drive_20261108` (101 s, 14 topic, 33050 mesaj) çevrildi; backend 32 passed; frontend testleri ve build temiz; panel ve Excel indirme tarayıcıda denendi.
 
 ## 2026-11-07 — süreç düzeltmesi
 

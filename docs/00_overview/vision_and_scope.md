@@ -10,6 +10,8 @@ Core: physical rover, ROS 2/Gazebo development, 3D SLAM/localization/navigation,
 
 Physical rover is primary. A contract-identical simulation demonstration is the procurement/sponsorship contingency.
 
+Operating terrain (owner decision 2026-11-24): mountainous, rocky ground with slopes the rover must enter and leave; some competitions require stairs, and the tank is designed to climb them. Autonomy must detect negative obstacles (pits, trenches, cliff edges, stairwell gaps) and never drive into them. Simulation tests this on a physically sloped rough-terrain world ([ROUGH_TERRAIN_AUTONOMY.md](../05_autonomy/ROUGH_TERRAIN_AUTONOMY.md), MVP R16). Vehicle slope/step/stair limits are simulation placeholders until mechanical data and measurement exist.
+
 Current execution mode is simulation-primary physical pre-integration. A partial tracked/drive/battery/compute/RC platform is reported present but unverified; major sensors/detector/network remain absent. It must not be described as fully selected, accepted or autonomous-ready.
 
 ## Current Sensor Scope

@@ -1,5 +1,69 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-24 — R16 Zorlu Arazide Konum ve Harita Düzeltmeleri (simülasyon)
+
+Status: Accepted (simülasyon; ekip, Oğuzhan'ın "benden onay istemene gerek yok ... yarın sabaha kadar geliştir ve testler yap" yetkisiyle; Oğuzhan incelemesi açık). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor); 100 artık negatif engelleri de kapsar. Kanıt: EXP_TERRAIN_002 r1–r15.
+
+Context: Zorlu arazi dünyasının düzlüğünde (1.5 m, çukur, hendek, uçurum) Nav2 hiç ilerleyemedi. Katman ve poz dökümleri altı ayrı neden gösterdi. Çoğu düz alanda da vardı ama görünmüyordu.
+
+Decision:
+1. **`lio_map_bridge` `level_correction` (varsayılan açık):** `map → odom` yalnız xy ve yaw. Roll, pitch ve z EKF'den gelir (EKF mutlak IMU roll/pitch'i ve paletin hızını IMU açısıyla birleştirir). GLIM dönerken düzlükte 2–3° eğim (p95) ve 15 cm yükseklik saptırıyordu; düzeltmeden sonra 0.00° ve 0.0 cm.
+2. **GLIM kırpması:** zemin bandının altındaki her nokta da eşleştirmeden çıkar. Uçurumun altındaki alçak zemin büyük bir düzlem olarak yön kestirimini bastırıyordu (EXP_SLAM_003 ile aynı etki); konum hatası 1.2 → 3.9 m'den ≤ 0.14 m'ye indi.
+3. **`map_projection`:**
+   - Zemin oylanır: taramaların en az %10'unun döndüğü en alçak voksel, sapma yoksa gerçek en düşük dönüş (`voted_lowest`).
+   - Ağaç örtüsü geri düşüşü yalnız aracın 0.5 m üstündeki yüzeyler için.
+   - LiDAR halkaları arasındaki tek hücrelik boşluklar doldurulur.
+   - Basamak/düşüş kenarı yalnız ≤ 6 m'deki dönüşlerden.
+   - Yakın görüş gölgesi (1–4 m, ±60°, 3 tarama) ve aracın bastığı zemin.
+   - Tanı için katman dökümü `MAP_PROJECTION_DEBUG_DIR` (varsayılanda kapalı).
+4. **`rover_vehicle` ileri harita kapısı** (`min_forward_check_m` 0.5): durma bölgesinde geçilmez ya da görülmemiş hücre varsa ileri hız sıfır.
+5. **Dünya kuralları:** konum kestirimi için dikey özellik (ağaç, kaya) bulunmalı; çarpışma yüzeyleri (mesh) köşe normalleri içermeli; düzlük gibi yapılar birleşim çizgisi az, büyük kutulardan kurulmalı.
+
+Consequences:
+- R6 haritası ve konum zinciri değişti. Bu yüzden düz alan tam kabul koşusu yeniden yapılır. `sim-v0.1` adayı (`c78ba95`) bu değişikliklerden önceki kod olarak kalır.
+- Eğimli arazide z EKF'den gelir. Uzun yokuşlarda tahmini yükseklik, eğim hatasıyla orantılı yavaş kayar (ölçülmedi; R16 eğim parkuru ölçecek).
+- Gerçek araçta IMU kalitesi roll/pitch/z için belirleyici olur (H hattı).
+
+## 2026-11-24 — R16 Zorlu Arazi Kapsamı: Dağlık/Taşlık Eğim, Merdiven, Negatif Engeller (simülasyon önce)
+
+Status: Accepted (Oğuzhan Elmas, 2026-11-24: "Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek. Şimdi önce bizim dökümanlarımızı buna göre bir güncelle. Sonra adım adım bunu yapıcaz ... Benden onay istemene gerek yok."). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 bu kararla değişmez.
+
+Context:
+- Gerçek kullanım ve yarışma: dağlık, taşlık, eğimli arazi; bazı yarışmalar merdiven ister. Sahip: tank merdiven çıkabilecek (tasarım gereksinimi; ölçülmüş yetenek değil).
+- Ölçülen boşluklar (2026-11-24): Gazebo fizik zemini düz (kabartı yalnız görsel); planlayıcı bilinmeyenden geçebiliyor; ileri harekette görülmemiş zemin kapısı yok; uçurum ötesi "bilinmiyor" kalıyor; devrilme bekçisi yok; eğim/basamak değerleri yer tutucu ve merdiveni duvar sayıyor.
+
+Decision:
+1. Yeni MVP **R16 "Zorlu arazi: eğim, merdiven, negatif engeller (sim)"**. Gereksinimler RT-1…RT-10 [ROUGH_TERRAIN_AUTONOMY.md](docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md)'de, test dünyası [ROUGH_TERRAIN_TEST_WORLD.md](docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md)'de.
+2. Sıra: önce fizik denemesi (EXP_TERRAIN_001: paletli araç gerçek eğim, basamak, merdiven, yükseklik haritası/mesh DART'ta), sonra test dünyası, sonra harita (negatif engel, adım, yön bilgili eğim), `rover_vehicle` ileri harita kapısı ve devrilme bekçisi, Nav2 politikası, merdiven kipi, eğimde tarama. Her dilim kendi deneyi ve 3 tekrar kabulüyle.
+3. Mevcut düz `ika_survey_field` regresyon dünyası olarak kalır. Zorlu arazi ayrı dünyadır.
+4. Araç sınırları (eğim, yan eğim, devrilme, basamak, merdiven, durma mesafesi, kütle merkezi) mekanik veri gelene kadar **etiketli simülasyon yer tutucusudur**. Gerçek değer gibi sunulmaz. Mekanik ekibe handoff.
+5. Negatif engel kuralı: görülmemiş hücrenin tamamı engel yapılmaz; gözlenen aşağı kenara komşu görülmemiş bant ve aşağı adım geçilmez olur; ileri hareket durma bölgesinde görülmemiş/geçilmez zeminde durur.
+6. Sahip, R16 dilimleri için ayrıca onay istenmemesini söyledi; plan değişiklikleri günlüğe yazılır. R hattında tek `IN_PROGRESS` kuralı (R13) korunur. R16 dilimleri R12 dilimleri gibi `TODO` durumunda ilerler, kabulü tamamlanınca durum değişir.
+
+Consequences:
+- Dünya, harita ve araç kapıları değişeceği için her dilimden sonra düz alan regresyonu (`run_sim_acceptance.sh`) koşulur.
+- Simülasyon kanıtı palet-zemin, gevşek toprak ve gerçek durma mesafesini doğrulamaz; fiziksel kapı (H2/H3) kapalı kalır.
+- `sim-v0.1` (R12) düz zemin sınırı açıkça yazılarak ayrı karar olarak kalır; zorlu arazi bir sonraki sürümün ana işidir.
+- Fake Rover yalnız dış sözleşmeyi taklit eder; arazi fiziği taklit etmesi beklenmez.
+
+## 2026-11-24 — R6/R12 GLIM Açılışı `NAIVE`: Harita Yönü Aracın Başlangıç Yönü (simülasyon)
+
+Status: Accepted (simülasyon; ekip, Oğuzhan'ın "Ben gelene kadar durma ... Benim onayımı almana gerek yok" yetkisiyle; Oğuzhan'ın incelemesi açık). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; `map` tanımı (`lio_map_bridge`: GLIM dünyası, başlangıç `base_link`'e kaydırılmış) aynı kalır.
+
+Context:
+- EXP_SURVEY_006 ek analizi harita çerçevesinin açılışta dünyaya göre 0.0015–0.029 rad dönük kurulduğunu bulmuştu; kaynak açıktı. 2026-11-24'te aynı dönüklük `test_sim_colorized_points` kutu ölçütünü bir koşuda düşürdü.
+- EXP_SLAM_004: duran araçta (gerçek açı 0.0000 rad) GLIM `initialization_mode: LOOSE` 7 açılışta −0.032 ile +0.027 rad yön hatası verdi. Hata duruş boyunca sabit, açılıştan açılışa değişken. `NAIVE` 6/6 açılışta ≤ 0.0001 rad.
+
+Decision:
+1. `config/glim/config_odometry_cpu.json` `initialization_mode: NAIVE`. GLIM yerçekimini ilk `initialization_window_size` (3 s) boyunca ortalama ivmeden kestirir, yönü başlangıç yönü bırakır.
+2. Açılış koşulu: araç ilk 3 s durur. Simülasyonda her açılış böyledir. Fiziksel açılış prosedürü (H hattı) bu koşulu içermelidir; fiziksel doğrulama yoktur.
+3. Koruma: `test_sim_colorized_points` duruştaki harita yön hatasını ≤ 0.005 rad ile denetler.
+
+Consequences:
+- Harita çerçevesindeki konumlar (poligon, belirti, bölge, `/localization/pose`) artık başlangıç yönüne bağlı; açılış başına rastgele 0.03 rad'a kadar dönüklük (6 m'de ~0.19 m) kalktı.
+- Araç hareket halindeyken açılan GLIM yanlış yerçekimi kestirebilir (`LOOSE` bunu tolere ederdi). Hareket halinde yeniden başlatma şimdilik kapsam dışı; gerekirse ayrı karar.
+- Harita yönü coğrafi kuzey değildir; coğrafi yön T4'tür.
+
 ## 2026-11-24 — R11/R15 Algılama: Model Dağıtımı, Sim İmajında onnxruntime, `detections` Argümanı, R11 İş Bölümü
 
 Status: Accepted (Oğuzhan Elmas, 2026-11-24: "tamam, önerdiğin gibi yapalım"; İlker'in `workspaces/ai_perception/HANDOFF.md` 2026-11-25 ve 2026-11-04 kayıtlarındaki karar soruları). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez.
@@ -35,9 +99,9 @@ Consequences:
 - onnxruntime sürümü iki imajda aynı tutulur; birinde değişirse diğeri de aynı görevde değişir.
 - Ön sürüm sayfası "release" gibi göründüğü için adlandırma ve açıklama kuralı (madde 1) zorunludur.
 
-## 2026-11-24 — R12 Düşük Batarya Politikası: Seçenekler (simülasyon, sahip kararı bekliyor)
+## 2026-11-24 — R12 Düşük Batarya Politikası: Uyarıda Yeni Tarama Reddi, Kritikte Kendi İzinden Dönüş (simülasyon)
 
-Status: Proposed (karar Oğuzhan'ın; uygulanmadı). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 ve `survey-policy-v0.1` bu kayıtla değişmez.
+Status: Accepted (Oğuzhan Elmas, 2026-11-24: "C, ama A daki uyarı da olsun"; ayrıntılı tasarıma "tamamdır hadi devam et"). Önce seçenekler olarak "Proposed" yazıldı; karar aşağıda. ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez. `survey-policy-v0.1` sürümü aynı kalır; yalnız `battery` simülasyon yer tutucuları eklenir.
 
 Context:
 - MVP R12 kapsamı "low battery (sim)" ister. Bugün `rover_vehicle` simde `config/simulation/vehicle_model.yaml` `battery.percentage` sabitini (100) yayınlar; boşalma modeli yok. Gateway ve Fake Rover %20 altında yalnız `LOW_BATTERY` bayrağı ve `health: warning` gönderir; hiçbir görev eylemi yok. Fake Rover sürüşte bataryayı azaltır, Gazebo azaltmaz (eşitlik açığı).
@@ -50,11 +114,25 @@ Options:
 - B. Uyarı + yeni görev reddi: uyarı eşiğinin altında yeni `survey_area`/`navigate` reddedilir (`failed`, gerekçe "battery low"); süren görev devam eder. Kritik eşikte araç yerinde durur, tarama gerekçeli `partial` biter.
 - C. B + kritik eşikte kendi izinden geri çekilme: tarama `partial` biter, araç yalnız gidilmiş izden başlangıca döner; iz bulunamazsa yerinde durur. Daha fazla kod ve test; ama operatör aracı alana yürümeden geri alır.
 
-Önerilen (koşulsuz değil): B. Uyarı eşiği mevcut `LOW_BATTERY` bayrağıyla aynı (%20), kritik %10; ikisi de yalnız simülasyon yer tutucusu. C'nin geri çekilme parçası R14'teki iz mantığıyla sonra eklenebilir. Uygulama aynı görevde şunları içermeli: `rover_vehicle`'e simülasyon boşalma modeli ya da test kancası (`battery.percentage` çalışma zamanı parametresi), tarama ve Gateway tepkisi, Fake Rover eşitliği için Zeynep'e handoff, Gazebo testi (koşudan önce sabit eşikler, 3 tekrar).
+Önerilen (seçenekler yazılırken): B. Sahip C'yi ve A'nın uyarısını seçti.
+
+Decision (C + A'nın uyarısı):
+- Eşikler `rover_survey/config/survey_simulation.yaml` `battery` bölümünde, yalnız simülasyon yer tutucusu: `warning_pct` 20 (Gateway `LOW_BATTERY` bayrağıyla aynı), `critical_pct` 10. Kaynak `/vehicle/battery` (`percentage`; bilinmiyor ya da paket yoksa eylem yok).
+- Uyarı (A): Gateway bayrağı ve `health: warning` sürer. Süren tarama devam eder, tarama düğümü bir kez günlüğe yazar. Yeni tarama reddedilir: tarama düğümü `failed` / `BATTERY_LOW` ile bitirir, ayrıntıda "new survey refused". Git ve eve dön serbesttir.
+- Kritik (C):
+  - Süren hedef iptal edilir, dedektör beklemesi de kesilir.
+  - Araç bu taramada kaydedilen kendi yolunu (0.25 m aralıklı iz) tersten, Nav2 path follower (`FollowPath`, genel hedef denetleyicisi) ile taramanın başladığı noktaya izler. Gövdenin hiç olmadığı zemine girmez; iz yoksa yerinde bekler.
+  - Tarama `partial` / `PARTIAL_UNSCANNED_OR_UNREACHABLE` biter; ayrıntıda "battery critical", geri dönüşün uzunluğu, sonucu ve başlangıca kalan mesafe.
+  - Araç eve kendiliğinden gitmez; o operatörün `return_home` (`reason: low_battery`) kararıdır.
+- Test kancası: `rover_vehicle` `battery_percentage` çalışma zamanı parametresi (0–100 denetimli). Boşalma modeli yok; gerçek değerler uydurulmaz.
+- Gateway: tarama düğümünün kendi koduyla biten taramada `error_code` o kod olur (ör. `BATTERY_LOW`); önceden hep `SURVEY_FAILED` idi.
+- Aynı görevde bulunan kusur da düzeltildi (EXP_SURVEY_008 b1): okumalar yalnız tarama koşarken kanıt sayılır. Reddedilen tarama 0.08 m² kaydediyordu; biten taramanın ızgarası sonraki sürüşlerde büyüyordu (sonuç ve harita arşiviyle çelişki).
 
 Consequences:
-- Karar gelene kadar R12 madde 1'in "low battery" parçası açık kalır.
-- Hangi seçenek seçilirse seçilsin gerekçe metni hiçbir yerde zemini "güvenli / temiz" saymaz; yarım kalan alan `partial` ve bilinmeyen olarak raporlanır.
+- R12 madde 1'in "low battery" parçası EXP_SURVEY_008 ile kapanır.
+- Hiçbir gerekçe metni zemini "güvenli / temiz" saymaz; yarım kalan alan `partial` ve bilinmeyen olarak raporlanır.
+- Fake Rover eşitliği Zeynep'e devredildi (Fake Rover bataryayı azaltıyor ama tepki vermiyor).
+- Gerçek paket/BMS ile eşikler ve tüketim Nisa'nın elektrik kabulüyle yeniden belirlenir.
 
 ## 2026-11-23 — R12 Sensör Kaybı: Simülasyon LiDAR Arıza Kapısı ve Dedektör Sessizliği Bekçisi (simülasyon)
 

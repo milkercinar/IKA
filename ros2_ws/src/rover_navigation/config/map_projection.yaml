@@ -24,4 +24,22 @@ map_projection:
     max_slope_deg: 20.0          # placeholder: lethal ground slope
     rough_cost: 0.3              # placeholder: cost share of repeated sub-obstacle steps (clods, small stones)
     rough_min_height_m: 0.10     # placeholder: lower bound of the roughness band
+    # R16 rough terrain (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı"), simulation placeholders
+    # until vehicle data and EXP_TERRAIN_* evidence: a ground step above max_step_m between
+    # neighbouring cells is a drop-off/wall (both sides 100); a never-returned cell that was
+    # within the near view (range/half-FOV ahead of base_link) in shadow_min_views scans is a
+    # shadow (drop or hole, 100); cells under the past body box count as drivable ground.
+    max_step_m: 0.2
+    overhead_above_base_m: 0.5   # canopy fallback only for local ground this far above base_link (R16)
+    ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)
+    step_range_m: 6.0            # step hazards only from returns this close (tilt errors grow with range)
+    shadow_range_min_m: 1.0
+    shadow_range_max_m: 4.0
+    shadow_half_fov_deg: 60.0
+    shadow_min_views: 3
+    # Single unobserved cells between LiDAR rings (striped map beyond ~5 m, EXP_TERRAIN_002 r2) take the
+    # mean of >= gap_fill_min_neighbours observed 8-neighbours within gap_fill_max_spread_m (one pass:
+    # real holes keep their interior). Traversability only.
+    gap_fill_min_neighbours: 5
+    gap_fill_max_spread_m: 0.25
     publish_rate_hz: 1.0

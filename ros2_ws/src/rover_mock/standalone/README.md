@@ -19,6 +19,8 @@ uv run --locked --python 3.10 rover-mock --home 0,0 --scenario repeated_anomaly 
 uv run --locked --python 3.10 rover-mock-send survey 0,0 12,0 12,8 0,8
 ```
 
+`--wgs84 LAT,LON` (off by default) also publishes a fake `wgs84` `telemetry_pose` around that origin (flat-earth offset, x east, y north). It exists only to test the Ground Station's low-GNSS-fix guard (W06): the contract has no fix field, so this pose claims no fix and the Ground Station must hide it. It is not a georeference.
+
 Fake-only limits (simulation values, not detector measurements): 0.5 m grid, 2 m lanes, 1 m detector half-swath, 1-2500 m² polygons, self-crossing polygons rejected with `INVALID_SURVEY_POLYGON`. Concave polygons are covered by row min/max, so lanes may leave the polygon. `scanned_no_indication` is never presented as safe or cleared. Still open: degraded scan, localization loss, noisy/duplicate readings, reconnect and the backend/UI survey slice.
 
 ## Detections replay (GS-PERCEPTION-VIEW-001)

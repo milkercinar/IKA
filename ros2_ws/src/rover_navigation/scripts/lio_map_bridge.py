@@ -18,6 +18,15 @@ limits from the last accepted one is rejected (health gate) and the previous
 A correction that persists for `accept_after_rejections` consecutive updates
 (e.g. after a GLIM loop closure) is accepted.
 
+Level correction (R16, default on): `map` (GLIM world, gravity-aligned by the NAIVE start) and
+`odom` (EKF with absolute IMU roll/pitch) are both level, so `map -> odom` is kept to translation
+and yaw; GLIM's roll/pitch is dropped and the base attitude stays the EKF/IMU one. On the
+rough-terrain plateau GLIM's roll/pitch wobbled 2-3 deg (p95) while turning in place (0.1 deg on
+open ground) and tilted the far map points into false obstacles (EXP_TERRAIN_002). The height is
+the EKF's too (map -> odom z held at its first value): GLIM's z wandered 15 cm on the plateau
+(6 cm on open ground) while the rover only turned in place (its registration excludes the ground
+band); the EKF integrates the track speed along the IMU attitude, so z changes only on slopes.
+
 `map -> odom` keeps a current stamp while GLIM is silent (the held correction);
 consumers that need a *current* localization (R12: survey evidence) use the stamp
 of the last accepted correction on `/localization/pose` instead. Test hook (R12,
@@ -99,6 +108,8 @@ class LioMapBridge(Node):
         self.accept_after = self.declare_parameter("accept_after_rejections", 20).value
         tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
         self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
+        self.level = bool(self.declare_parameter("level_correction", True).value)
+        self.level_z = None  # map -> odom z held under level_correction
         self.add_on_set_parameters_callback(self.on_parameters)
 
         self.base_to_imu = from_xyz_rpy(imu_xyz, imu_rpy)
@@ -161,6 +172,19 @@ class LioMapBridge(Node):
         t = odom_tf.transform
         odom_to_base = matrix(t.translation, t.rotation)
         candidate = map_to_base @ np.linalg.inv(odom_to_base)
+        if self.level:
+            # Keep GLIM's base position and yaw, take roll/pitch from the EKF: yaw-only map -> odom
+            # whose translation puts base_link where GLIM has it.
+            yaw = yaw_of(candidate[:3, :3])
+            c, s = math.cos(yaw), math.sin(yaw)
+            level = np.eye(4)
+            level[:3, :3] = [[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]
+            level[:3, 3] = map_to_base[:3, 3] - level[:3, :3] @ odom_to_base[:3, 3]
+            if self.level_z is None:
+                self.level_z = float(level[2, 3])
+            level[2, 3] = self.level_z
+            candidate = level
+            map_to_base = candidate @ odom_to_base
 
         if self.map_to_odom is not None:
             delta = np.linalg.inv(self.map_to_odom) @ candidate

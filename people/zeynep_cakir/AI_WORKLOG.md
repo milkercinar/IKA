@@ -4,6 +4,60 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-26 — GS-HARDWARE-GNSS-001 — W06: donanım teslim durumu paneli ve düşük GNSS fix koruması
+
+- Kayıt durumu: PARTIAL (kod, testler ve Mac canlı denemesi tamam; develop'a merge bekliyor; Gazebo regresyonu TURAN çevrimdışı olduğu için yapılamadı)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulutta çalıştırdı. Zeynep değişikliği kurulum sayfasındaki betikle Mac'ine ekledi, testleri ve Fake Rover ile canlı denemeyi kendisi yaptı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: deadlines.pdf W06 Ground: "Donanım teslim durumunu 'gelecek/gelmedi/ölçüldü' olarak ayrı göster. GNSS fix kalitesi düşükken mutlak konum iddiasını engelle; Fake/Gazebo regresyonu koş." Donanım dosyalarını (bom.yaml vb.) değiştirmek ve contract'a fix alanı eklemek kapsam dışı.
+- Başlangıç durumu: develop `1b47ed9`. Ekran WGS84 konumu "(doğrulanmadı)" notuyla sayı olarak gösteriyordu; donanım durumu ekranda yoktu. `telemetry_pose` 1.0.0'da fix kalitesi alanı yok.
+- Ayrıntılı yapılanlar: Backend `hardware.py` (config/hardware/bom.yaml salt okunur; Ölçüldü = verified, Geldi ölçülmedi = received / reported_present_unverified, Gelecek = ordered / selected, Gelmedi = requirement_only / candidate / not_present / not_confirmed, bilinmeyen değer Bilinmiyor, tahmin yok) ve `GET /api/hardware`. Backend `gnss.py`: mutlak konum yalnız `rtk_fixed` ile; fix alanı olmadığı için fix `unknown` ve koruma hep açık; `GET /api/gnss`; WGS84 navigate artık `409 GNSS_FIX_LOW`; olay kaydına `gnss_fix_low` uyarısı (veri akışı başına bir kez). Frontend: `HardwarePanel` (gruplar, sayılar, model/TBD, "Ekranda" kaynağı, simülasyon notu), `gnss.ts` koruması (RTK fixed değilse WGS84 sayıları gösterilmez, "WGS84 gizlendi" + turuncu uyarı). Fake Rover `--wgs84 LAT,LON` seçeneği (varsayılan kapalı; korumayı denemek için fix iddiası olmayan sahte WGS84 konum).
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/{hardware.py, gnss.py} (yeni), main.py, events.py, tests/test_hardware.py (yeni), tests/test_api.py, README.md; ground_station/frontend/src/{hardware.ts, hardware.test.ts, HardwarePanel.tsx} (yeni), gnss.ts, gnss.test.ts, StatusPanel.tsx, MissionPanel.tsx, App.tsx, api.ts, styles.css, README.md; ros2_ws/src/rover_mock/standalone/src/rover_mock_gateway/fake_rover.py, tests/test_fake_rover_behavior.py, README.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi. Kural: alan yoksa iddia yok; RTK fixed dışındaki her durum (bilinmiyor, fix yok, GNSS, RTK float) mutlak konumu kapatır. Fix alanı eklenince yalnız backend `fix_quality()` ve frontend `fixQuality()` değişir. RTK fixed olsa bile WGS84 hedefi georeferans politikası kabul edilene kadar `WGS84_DISABLED` kalır. Donanım durumu ekranda verinin kaynağı değildir; `runtime_mode` "real" olmadıkça ekran simülasyon notu gösterir.
+- Doğrulama: Bulutta 2026-11-26: backend 68 passed (gerçek mosquitto yeniden bağlanma testi dahil), frontend 54 passed + build temiz, Fake Rover 22 passed; canlı: Fake Rover `--wgs84 41.0,29.0` ile ekranda "RTK: bilinmiyor", "WGS84 gizlendi" ve uyarı, olay kaydında tek `gnss_fix_low`, WGS84 navigate 409 GNSS_FIX_LOW, local_map navigate ve alan taraması (completed) bozulmadı; donanım paneli bom.yaml'dan Geldi 7, Gelmedi 16, Ölçüldü 0. Mac doğrulaması: 2026-11-26 17:18-17:24 TR, Zeynep'in MacBook'u: backend 68 passed, arayüz 54 passed + build, Fake Rover 23 passed; Fake Rover `--wgs84 41.0,29.0` ile canlı: "RTK: bilinmiyor", "WGS84 gizlendi" + uyarı, olay kaydında tek gnss_fix_low satırı, donanım paneli Ölçüldü 0 / Geldi 7 / Gelecek 0 / Gelmedi 16; regresyon: navigate (5.7, 5.7) completed, 109 m² alan taraması completed %100 (ALL_REACHABLE_CELLS_VISITED).
+- Çalıştırılmayanlar: Gazebo regresyonu (TURAN çevrimdışı); gerçek GNSS/RTK alıcısı (donanım yok, bom.yaml'da not_present).
+- Git teslimi: Branch feature/ground-station-hardware-gnss; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan'a açık soru: `telemetry_pose`'a fix kalitesi alanı (ör. fix_type: none/gnss/rtk_float/rtk_fixed). Donanım durumu değişince yalnız bom.yaml güncellenir, panel kendiliğinden gösterir.
+- Açık riskler ve TBD: bom.yaml'daki durumlar 2026-10-25 tarihli; panel dosyada ne yazıyorsa onu gösterir.
+- Sonraki adım: TURAN açılınca Gazebo regresyonu (G03 Gazebo kısmıyla birlikte); W07 (AI renkli bulut + dedektör overlay).
+
+## 2026-11-26 — GS-G03-REHEARSAL-001 — G03 uçtan uca prova: Ground Station tarafı (Fake Rover), Gazebo kısmı bekliyor
+
+- Kayıt durumu: PARTIAL (Ground Station + Fake Rover uçtan uca provası tamam; Gazebo + rover_gateway kısmı TURAN çevrimdışı olduğu için yapılamadı)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Prova planını, kontrol listesini, Mac ve TURAN betiklerini ve bu kaydın taslağını Zeynep Çakır hazırladı. Provayı Zeynep kendi Mac'inde yürüttü (sekmeleri açtı, alanı çizdi, broker kesintisini yaptı, ekran görüntülerini ve kaydı aldı).
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: G03 (29 Kas) ilk uçtan uca simülasyon kapısı için GS'den alan seçip tarama başlatmak; rover'ın taraması, şüpheli nokta, görev durumu, olay kaydı ve 3B görünümün ekranda kanıtı. Oğuzhan'ın Gateway/sim koduna dokunmak kapsam dışı.
+- Başlangıç durumu: develop `1ae9db0` (#33, #34, #26, #39 dahil). develop'taki `rover_gateway` survey_area'yı Nav2/SurveyArea'ya çeviriyor (EXP_GATEWAY_001 3/3 PASSED); GS'de kod değişikliği gerekmiyor, sağlayıcı yalnız `MQTT_HOST` ile değişiyor. TURAN (100.116.115.40) Tailscale'de 10 gündür çevrimdışı.
+- Ayrıntılı yapılanlar: Gateway başlatma yolu incelendi (`ros2 launch rover_gateway telemetry.launch.py home_xy:=0,0`, `sim.launch.py navigation:=true headless:=true`, ROVER_ID ika-dev-zeynep, broker TURAN Docker mosquitto). TURAN için betikler hazırlandı (güncelleme + imaj kurulumu, sim, hız ölçümü, Gateway, kanıt, kapatma). TURAN'a ulaşılamadığı için prova Mac'te Fake Rover ile yapıldı: `repeated_anomaly`, `--time-scale 4`.
+- Değiştirilen/oluşturulan dosyalar: workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya. Kod değişikliği yok.
+- Kararlar ve contract etkisi: Contract değişmedi. 7 Kasım'daki salt okunur konum köprüsü artık kullanılmayacak; yerine Gateway (aynı ROVER_ID ile ikisi birlikte çalışmaz).
+- Doğrulama: 2026-11-26 16:25-16:43 TR, Zeynep'in MacBook'u, mosquitto 127.0.0.1:1883, ROVER_ID ika-dev-zeynep: 60 m² poligon çizildi → görev accepted → running → completed (16:33:43), 1 şüpheli nokta ("güvenli demek değil, aday"), 3B görünümde tarama alanı + rota + rover; broker 16:35:25'te durduruldu, 4 dk 45 sn sonra 16:40:10'da açıldı, backend aynı anda yeniden abone oldu ve rover verisi aynı saniyede döndü (önceki gün 22 sn). Olay dosyası: broker_lost 2, broker_back 2, rover_silent 9, rover_back 9, command_blocked 1, survey_hazard 1, message_rejected 1 (eski retained status atlandı). Ekran görüntüleri ve ekran kaydı alındı.
+- Çalıştırılmayanlar: Gazebo + rover_gateway ile tarama (TURAN çevrimdışı); TURAN sim hızı (RTF) ölçümü.
+- Git teslimi: Branch feature/g03-prova-kaydi; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: TURAN'ın açılması (fiziksel erişim). Açılınca G03 betikleri T1-T9 (develop çekme, sim imajını yeniden kurma, headless sim, Gateway) hazır.
+- Açık riskler ve TBD: TURAN'da Docker GPU kullanamıyor; sim yavaş kalırsa tarama alanı küçültülmeli ya da sim Oğuzhan'ın bilgisayarında koşmalı.
+- Sonraki adım: TURAN açılınca Gazebo provası; W06 (donanım durumu, düşük GNSS fix uyarısı).
+
+## 2026-11-26 — GS-FAKE-RECONNECT-001 — Fake Rover broker dönünce en geç 10 sn'de yeniden bağlanır
+
+- Kayıt durumu: PARTIAL (kod ve testler tamam; develop'a merge bekliyor)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testi ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulutta çalıştırdı. Zeynep değişikliği kurulum sayfasındaki betikle Mac'ine ekledi ve testleri kendisi çalıştırdı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: GS-EVENTS-RECONNECT-001 canlı denemesinde broker geri geldikten sonra Fake Rover verisi ancak 22 sn sonra döndü (paho varsayılan bekleme üst sınırı 120 sn). Bekleme Gateway ve backend ile aynı sınıra (en çok 10 sn) indirilecek. Contract ve davranış değişikliği kapsam dışı.
+- Başlangıç durumu: develop `c5e6118`; `fake_rover.py` paho istemcisini varsayılan yeniden bağlanma ayarıyla kuruyordu.
+- Ayrıntılı yapılanlar: `make_client()` (kimlik bilgisi + `reconnect_delay_set(min_delay=1, max_delay=10)`), `RECONNECT_MIN_DELAY_S` / `RECONNECT_MAX_DELAY_S` sabitleri; `tests/test_reconnect.py`: ayar testi, kimlik testi ve kendi mosquitto'sunu boş portta açıp 35 sn kapatan gerçek broker testi (dönüş ≤ 12 sn; mosquitto yoksa skip).
+- Değiştirilen/oluşturulan dosyalar: ros2_ws/src/rover_mock/standalone/src/rover_mock_gateway/fake_rover.py, tests/test_reconnect.py (yeni); workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi. 10 sn üst sınırı rover_gateway (R12) ve gs-backend ile aynı seçildi.
+- Doğrulama: 2026-11-26, Zeynep'in MacBook'u (macOS, Homebrew mosquitto): `uv run --locked --python 3.10 pytest -q` → 21 passed. Zeynep Çakır bulutta aynı 21 testi çalıştırdı; üst sınır geçici olarak 120 yapıldığında broker testi başarısız oldu (test farkı gerçekten ölçüyor).
+- Çalıştırılmayanlar: Ground Station ekranıyla canlı broker kesintisi denemesi bu görevde tekrarlanmadı.
+- Git teslimi: Branch feature/fake-rover-reconnect; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Yok.
+- Açık riskler ve TBD: Yok.
+- Sonraki adım: G03 uçtan uca simülasyon provası (TURAN 2026-11-26 itibarıyla 10 gündür çevrimdışı; açılınca ya da Oğuzhan'ın bilgisayarında).
+
 ## 2026-11-25 — GS-EVENTS-RECONNECT-001 — Olay kaydı, yeniden bağlanma testi ve 2B/3B senkron (W05)
 
 - Kayıt durumu: PARTIAL (kod, testler ve Mac denemesi tamam; develop'a merge bekliyor)
@@ -39,6 +93,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Handoff ve bağımlılıklar: İlker'e geri bildirim: PLY biçimi uygun; nesne mesafesi faydalı, `perception_detections` şemasına opsiyonel alan olarak ADR ile (Oğuzhan) eklenmeli. 3B aktarım protokolü Oğuzhan/İlker ortak kararı.
 - Açık riskler ve TBD: Canlı 3B aktarım biçimi TBD; `validate_repository.py` yerelde node_modules'u taradığı için `three` kurulu makinede yanlış alarm verebilir.
 - Sonraki adım: PR merge; aktarım kararı gelince canlı bulut; mesafe alanı eklenirse panelde "6.6 m önde" gösterimi.
+
+## 2026-11-11 — GS-BAG-CSV-001 — Bag kayıtlarını CSV/Excel'e çevirme ve Kayıtlar paneli
+
+- Kayıt durumu: PARTIAL (kod, testler ve Mac denemesi tamam; develop'a merge bekliyor)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, testleri ve bu kaydın taslağını Zeynep Çakır yazdı ve önce bulutta gerçek bag ile çalıştırdı. Zeynep dosyaları kopyalama sayfasındaki betikle ekledi, çeviriyi, testleri ve tarayıcı denemesini kendisi çalıştırdı. Kod Zeynep'in sıfırdan yazdığı kod olarak gösterilmez.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Oğuzhan'ın simülasyon bag'ini CSV/Excel'e çevirmek ve GS arayüzünde bag listesini göstermek. Bag'i oynatmak ve ROS tarafı kapsam dışı.
+- Başlangıç durumu: develop `4330338`; GS'de kayıt listesi yok.
+- Ayrıntılı yapılanlar: `ground_station/tools/bag_to_csv.py`; backend `bags.py`, `GET /api/bags`, `GET /api/bags/{bag}/files/{dosya}` (path traversal engelli, yalnız .csv/.xlsx); frontend `bags.ts`, `BagsPanel.tsx`, App/CSS ekleri; testler backend +7, frontend +4.
+- Değiştirilen/oluşturulan dosyalar: ground_station/tools/bag_to_csv.py; ground_station/backend/src/gs_backend/bags.py, main.py, tests/test_bags.py; ground_station/frontend/src/bags.ts, bags.test.ts, BagsPanel.tsx, App.tsx, styles.css; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi. Backend bag içini okumaz, yalnız metadata.yaml ve hazır dosyaları sunar (backend'e rosbags/numpy bağımlılığı eklenmedi). Bag ve CSV'ler repoya konmaz.
+- Doğrulama: 2026-11-11, Zeynep'in MacBook'u: 14 topic / 33050 mesaj çevrildi; backend 32 passed; frontend testleri ve build temiz; panel ve Excel indirme tarayıcıda.
+- Çalıştırılmayanlar: UI'dan çevirme, bag oynatma.
+- Git teslimi: Branch feature/gs-bag-csv; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Bag dosyası repoda yok, Oğuzhan elden verdi (yerelde ~/ika_bags). Canlı oynatma TURAN üzerinde ika-dev-ros imajı ve rover_gateway telemetry.launch.py ile denendi, GS tarafında ek değişiklik gerekmedi. PR incelemesi Oğuzhan.
+- Açık riskler ve TBD: Bag dosyası repoda olmadığı için başka bilgisayarda elden kopyalanmalı. Çok büyük bag dosyalarında Excel çıktısı yavaş olabilir. Canlı oynatma şimdilik yalnız TURAN üzerinde denendi.
+- Sonraki adım: PR merge; TURAN'da bag play ile GS canlı izleme.
 
 ## 2026-11-07 — GS-SURVEY-UI-001 — Alan seçip tarama ekranı ve tehlike katmanları (W03)
 

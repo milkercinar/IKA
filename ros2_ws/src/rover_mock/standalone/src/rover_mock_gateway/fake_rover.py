@@ -8,6 +8,7 @@ docs/07_ground_station/FAKE_ROVER_ARCHITECTURE.md. Plain Python, no ROS.
 Run from ros2_ws/src/rover_mock/standalone:
     uv run --python 3.10 rover-mock --home 0,0
     uv run --python 3.10 rover-mock --home 0,0 --scenario repeated_anomaly --time-scale 4
+    uv run --python 3.10 rover-mock --home 0,0 --wgs84 41.0,29.0   # also a fake WGS84 pose
     """
 
 from __future__ import annotations
@@ -40,6 +41,10 @@ BATTERY_PERIOD_S = 10.0     # contract: stale after 60 s
 MISSION_PERIOD_S = 2.0      # contract: stale after 30 s
 DETECTION_PERIOD_S = 3.0
 ROUTE_PERIOD_S = 10.0       # contract: survey_route stale after 30 s
+# paho doubles the reconnect wait up to 120 s by default, so after a long broker
+# outage data came back only ~22 s later. Same bound as the Gateway and backend.
+RECONNECT_MIN_DELAY_S = 1
+RECONNECT_MAX_DELAY_S = 10
 DRAIN_MOVING_PCT_S = 0.05
 DRAIN_IDLE_PCT_S = 0.005
 LOW_BATTERY_PCT = 20.0
@@ -86,6 +91,11 @@ class FakeRover:
         self.operating_state = "idle"
         self.mission: Mission | None = None
 
+        # Optional fake WGS84 origin (lat, lon) for local_map (0, 0). Only to test the
+        # Ground Station's low-GNSS-fix guard: the contract has no fix field, so this
+        # pose never claims a fix and the Ground Station must not trust it.
+        self.wgs84_origin: tuple[float, float] | None = None
+
         self.client: mqtt.Client | None = None
         self.last_mission_pub = 0.0
         self.last_route_pub = 0.0
@@ -111,6 +121,14 @@ class FakeRover:
             "linear_speed_mps": round(self.speed, 3),
             "mission_id": self.mission.mission_id if self.active() else None,
         })
+        if self.wgs84_origin is not None:
+            lat, lon = local_to_wgs84(self.wgs84_origin, self.x, self.y)
+            self.publish("telemetry_pose", {
+                "coordinate_system": "wgs84",
+                "pose": {"latitude_deg": round(lat, 7), "longitude_deg": round(lon, 7)},
+                "linear_speed_mps": round(self.speed, 3),
+                "mission_id": self.mission.mission_id if self.active() else None,
+            })
 
     def publish_status(self) -> None:
         low = self.battery < LOW_BATTERY_PCT
@@ -420,11 +438,28 @@ class FakeRover:
             stop_event.wait(TICK_S)
 
 
+def local_to_wgs84(origin: tuple[float, float], x_m: float, y_m: float) -> tuple[float, float]:
+    """Rough flat-earth offset (x east, y north). Fake only, never a georeference."""
+    lat0, lon0 = origin
+    lat = lat0 + y_m / 111_320.0
+    lon = lon0 + x_m / (111_320.0 * math.cos(math.radians(lat0)))
+    return lat, lon
+
+
 def parse_home(text: str | None) -> tuple[float, float] | None:
     if not text:
         return None
     x, y = (float(v) for v in text.split(","))
     return x, y
+
+
+def make_client(rover_id: str, env: dict[str, str]) -> mqtt.Client:
+    """MQTT client with credentials from .env and a bounded reconnect wait."""
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"fake-rover-{rover_id}")
+    if env.get("MQTT_USERNAME"):
+        client.username_pw_set(env["MQTT_USERNAME"], env.get("MQTT_PASSWORD") or None)
+    client.reconnect_delay_set(min_delay=RECONNECT_MIN_DELAY_S, max_delay=RECONNECT_MAX_DELAY_S)
+    return client
 
 
 def main() -> None:
@@ -437,6 +472,8 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42, help="same seed -> same survey")
     parser.add_argument("--time-scale", type=float, default=1.0,
                         help="run the simulation faster, e.g. 4 = four times faster")
+    parser.add_argument("--wgs84", metavar="LAT,LON",
+                        help="also publish a fake WGS84 pose around this origin (no fix claimed)")
     parser.add_argument("-v", "--verbose", action="store_true", help="log every publish")
     args = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -455,10 +492,13 @@ def main() -> None:
     rover = FakeRover(contract, rover_id, mode, parse_home(args.home), args.battery,
                       args.scenario, args.seed)
 
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"fake-rover-{rover_id}")
-    if env.get("MQTT_USERNAME"):
-        client.username_pw_set(env["MQTT_USERNAME"], env.get("MQTT_PASSWORD") or None)
+    client = make_client(rover_id, env)
     rover.client = client
+    if args.wgs84:
+        lat, lon = parse_home(args.wgs84)
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            raise SystemExit("--wgs84 must be LAT,LON in degrees, e.g. 41.0,29.0")
+        rover.wgs84_origin = (lat, lon)
 
     command_keys = ("command_navigate", "command_survey_area", "command_stop",
                     "command_return_home")
