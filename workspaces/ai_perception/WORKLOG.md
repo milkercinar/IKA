@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-27 - AI-W08-001 W08 tespit yolu ölçümü gerçek Gateway ile (`EXP_AI_010`)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-W08-001`, branch `feature/ai-exp-ai-010-w08`
+- Yapılanlar: Oğuzhan R11'i bağladı (`c920a0e`, PR #36 merge). Ön kayıt `b7d296d`; S/T koşuları; eşleştirici sapması teşhis edildi (newest-wins Gateway'de "en eski eşi" seçmek aktarımı şişiriyor) → `match_newest` + test; doğrulama koşuları S2/T2 ön kaydı `d75fb16`; S2/T2. Oğuzhan'ın review notu (bool görüntü boyutu) düzeltildi + test. Koşu script'ine `BRIDGE=gateway`. W09 raporu §4b gerçek sonuçla.
+- Doğrulama (actually run): S 4/4; T 2/4 (G3/G4 eşleştirici yapaylığı); S2 3/4 (G1 %1.33 > %1); T2 4/4. Şema hatası 0/1218. Aktarım p95 147–159 ms; kamera → MQTT p95 0.46–0.48 s; Gateway hızı 4.8–5.0 Hz.
+- Çalıştırılmayan: radyo/Wi-Fi bağlantısı, Ground Station ekran gecikmesi, sürüm adayında tekrar.
+- Sonuç: W08 ölçüldü.
+- Sonraki adım: sürüm adayı.
+- Handoff: Oğuzhan/Zeynep bilgi (sonuçlar).
+
 ## 2026-11-26 - AI-W08PROBE-001 W08 tespit yolu ölçüm aracı (MVP I17 parçası)
 
 - İnsan sorumlu: Mustafa İlker Çınar
