@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-27 - AI-GSUI-001 Ground Station ekranında canlı tespit kontrolü
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-GSUI-001`, branch `feature/ai-gs-ui-live-check`
+- Yapılanlar: develop'ta sim + dedektör → Gateway → mosquitto → `gs_backend` → Zeynep'in frontend'i (Node 22 konteyneri, `npm ci && npm run dev`) → başsız Chromium (Playwright 1.49) ekran görüntüsü. Host'a Node kurulmadı (Docker ile).
+- Doğrulama (actually run): "KAMERA TESPİTLERİ" panelinde İnsan %95 ve İşaret nesnesi %91 "doğrulandı", kutular, `simulated` etiketi, model/veri sürümü; reddedilen 0. Görsel `sunum_gorselleri/6_ground_station_canli_tespit.png`.
+- Çalıştırılmayan: insan gözüyle etkileşimli kullanım; 3B bulut sekmesi canlı (aktarım TBD, örnek dosya).
+- Sonuç: develop'ta tespitler operatör ekranına ulaşıyor.
+- Sonraki adım: `sim-v0.2`.
+- Handoff: none.
+
 ## 2026-11-27 - AI-W09V01-001 `sim-v0.1` doğrulaması ve Ground Station arka ucuna canlı zincir
 
 - İnsan sorumlu: Mustafa İlker Çınar
