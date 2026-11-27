@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-26 - AI-W09REPORT-001 W09 metrik raporu taslağı (MVP I17)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-W09REPORT-001`, branch `feature/ai-w09-report`
+- Yapılanlar: `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`: çıktılar, model/veri sürümleri, EXP_AI_001–009 ve EXP_FUSION_001–004 sonuçları (her satır kayda bağlı), ön kayıtlı hedef sayıları, köpek gözlemi, mühendislik kontrolleri, gösterilmeyenler, W09 için kalanlar, sunum tablosu. `docs/06_ai_perception/README.md` bağlantısı.
+- Doğrulama (actually run): sayılar deney README'leriyle tek tek karşılaştırıldı; `validate_repository.py`, `validate_person_history.py`.
+- Çalıştırılmayan: sürüm adayı commit'inde yeniden koşu (aday yok); W08 ölçümü (R11 bağlantısı yok).
+- Sonuç: Taslak DONE; I17 IN_PROGRESS.
+- Sonraki adım: aday commit ve W08 ölçümü.
+- Handoff: none.
+
 ## 2026-11-26 - AI-R11MAP-001 tespit → MQTT çevirisi (R11 AI payı, MVP I16)
 
 - İnsan sorumlu: Mustafa İlker Çınar

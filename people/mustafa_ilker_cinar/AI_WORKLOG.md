@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-26 14:00 +03 — AI-W09REPORT-001 — W09 metrik raporu taslağı (MVP I17)
+
+- Kayıt durumu: IN_PROGRESS (taslak hazır; aday commit ve W08 ölçümü bekleniyor)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "başlayalım" dedi (I17) ve Oğuzhan'a mesaj metni istedi (sohbette verildi). Rapor Mustafa İlker Çınar.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `deadlines.pdf` AI W09 "EXP_AI ve EXP_FUSION metriklerini sürüm adayıyla birlikte teslim et" için taslak; sunumun temeli.
+- Başlangıç durumu: `feature/ai-r11-detections-mapping` (PR #36) üzerine; PR #35 merge edilmiş.
+- Ayrıntılı yapılanlar: (1) 13 deneyin sonuç bölümleri okundu. (2) Rapor: çıktılar tablosu, model kartı/sürümler/ön sürüm, seçim–simülasyon–3B sahne–hareket bölümleri, ön kayıtlı hedef sayıları (EXP_AI_008 3/3, EXP_AI_009 4/4, EXP_FUSION_002 3/3, 003 20/21, 004 T1 7/8, T2 5 + 2 yeterli veri yok; F1 iki koşuda kaldı ve nedeni), köpek gözlemi, mühendislik kontrolleri, "gösterilmeyenler", W09 için kalanlar, kısa sunum tablosu. (3) Aday commit seçimi Oğuzhan'ın olduğu açıkça yazıldı.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/{AI_METRICS_REPORT_W09.md,README.md}`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: sayılar kayıtlarla karşılaştırıldı; validatörler geçti.
+- Çalıştırılmayanlar: aday commit'te yeniden koşu; W08 uçtan uca ölçüm.
+- Git teslimi: Branch `feature/ai-w09-report`; `develop`a PR (#36'dan sonra). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — aday commit ve R11 bağlantısı.
+- Açık riskler ve TBD: W08 ölçümü R11 bağlantısının zamanına bağlı.
+- Sonraki adım: Oğuzhan'ın incelemesi; W08 ölçüm aracı.
+
 ## 2026-11-26 13:00 +03 — AI-R11MAP-001 — R11 AI payı: tespit → MQTT çeviri fonksiyonu (MVP I16)
 
 - Kayıt durumu: COMPLETED (PR Oğuzhan'ın incelemesinde)
