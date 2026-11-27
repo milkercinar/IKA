@@ -256,7 +256,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Kapsam: `deadlines.pdf` AI W09 "EXP_AI ve EXP_FUSION metriklerini sürüm adayıyla birlikte teslim et". Bütün ölçümler tek rapor ve sunum tablosunda; simülasyon/laptop sınırları açık.
 - Kabul kriterleri:
   - [x] Rapor taslağı ve sunum tablosu, her sayı bir deney kaydına bağlı (2026-11-26, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`).
-  - [ ] Rover Core sürüm adayı commit'i seçince testler o commit'te yeniden koşuldu ve rapora işlendi.
+  - [x] Rover Core sürüm adayı commit'i seçince testler o commit'te yeniden koşuldu ve rapora işlendi (2026-11-27: `sim-v0.1` = `c78ba95`: 33/33 ×3, symlink-install derleme, `test_sim_detections` modelli yol OK, `test_sim_colorized_points` OK; rapor §6).
+  - [ ] `sim-v0.2` adayında §6 ve W08 yolu (EXP_AI_010) tekrarlandı (R11 `sim-v0.1`'de yok).
   - [x] W08 uçtan uca ölçümü (R11 Gateway bağlantısından sonra) rapora eklendi (2026-11-27, `EXP_AI_010`: T2 4/4, S2 3/4 — G1 1.33 % > %1, eşleştirme belirsizliği; şema hatası 0/1218; kamera → MQTT p95 < 0.5 s).
 - Son oturum: 2026-11-26 `AI-W09REPORT-001` (AI_WORKLOG).
 

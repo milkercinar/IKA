@@ -1,8 +1,10 @@
 # AI / Perception metrics report — W09 draft (visual line)
 
-**Status: DRAFT, 2026-11-26.** This draft covers the visual line (front-camera detection, colorized cloud, detection position) owned by Mustafa İlker Çınar. The ground-anomaly line (Baran Azabağaoğlu, `EXP_GROUND_*`) reports separately.
+**Status: DRAFT, updated 2026-11-27: verified on `sim-v0.1`; the `sim-v0.2` part is pending.** This draft covers the visual line (front-camera detection, colorized cloud, detection position) owned by Mustafa İlker Çınar. The ground-anomaly line (Baran Azabağaoğlu, `EXP_GROUND_*`) reports separately.
 
-The W09 deliverable in `deadlines.pdf` is "deliver the EXP_AI and EXP_FUSION metrics together with the release candidate". **No release-candidate commit has been chosen yet**: choosing it and promoting it to `main` is Oğuzhan Elmas's decision (`docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`). When the candidate is chosen, this report gets its commit and the re-runs listed in [What is still needed for W09](#what-is-still-needed-for-w09).
+The W09 deliverable in `deadlines.pdf` is "deliver the EXP_AI and EXP_FUSION metrics together with the release candidate".
+- **`sim-v0.1`.** Rover Core chose and promoted `sim-v0.1` = `c78ba95` (2026-11-25; tag `sim-v0.1`, `main`). The visual-line parts it contains were re-verified on that commit (§6).
+- **`sim-v0.2`.** The R11 detection path to the Ground Station came after `c78ba95`. It is verified on today's `develop` (§4b, §6) and will be re-run on the `sim-v0.2` candidate.
 
 **Limits that apply to every number below:**
 - All results come from simulation (Gazebo) or internet photos (COCO 2017), measured on one laptop (RTX 3050 Ti GPU, i7-11800H CPU).
@@ -130,9 +132,31 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 - **Small scenes.** The simulated scenes have one object per class, flat ground and no occlusion. Car and truck results rest on very few 3D models.
 - **No ground-truth calibration.** Simulation TF is exact; the physical intrinsics and extrinsics are TBD.
 
+## 6. Release verification
+
+### `sim-v0.1` = `c78ba95` (2026-11-27, clean worktree of the tag; images `ika-dev-sim` `3364dccd86d3`, `ika-dev-ai` `78d93752f309`; Docker files identical to `develop`)
+
+**Contents of `sim-v0.1`.**
+- It contains the detector and colorizer nodes, `sim.launch.py detections:=true` and `colorized_points:=true`, the `ai-models-v1` model cards and the symlink-safe scripts.
+- It does **not** contain the R11 Gateway translation (`dece489`, `c920a0e`). In `sim-v0.1` detections therefore stay inside ROS and do not reach the Ground Station.
+
+| Check | Result |
+| --- | --- |
+| `rover_perception` unit and ROS tests (`colcon test`, 3 runs) | 33/33, 33/33, 33/33 |
+| Build `colcon build --symlink-install` (the release checklist's form), full workspace | OK |
+| `test_sim_detections.py`, with the model file present | OK. "onnxruntime True, model True; expect detector True": the detector ran and published in `camera_front_optical_frame`. |
+| `test_sim_colorized_points.py` | OK (108 s) |
+
+### `develop` after R11 (2026-11-27; the input to `sim-v0.2`)
+
+| Check | Result |
+| --- | --- |
+| Detection path ROS → Gateway → MQTT | EXP_AI_010 (§4b): 0 schema errors in 1 218 messages, 5 Hz, camera → MQTT p95 < 0.5 s |
+| **Ground Station backend receives live detections** | Live chain: simulation + detector → Gateway → broker → `gs_backend` (Zeynep, `uv run --locked gs-backend`, Python 3.10 container). Results: `/api/health` reports the broker connected; `/api/rover` holds the latest `perception_detections` (person 0.948, backpack 0.91…, model and dataset versions); every rejection counter is 0 (invalid JSON, schema, rover id, duplicate, stale). The browser UI itself was not opened in this check. |
+
 ## What is still needed for W09
 
-1. **Release candidate.** When Rover Core chooses the candidate commit, re-run on it and record the commit here:
+1. **Release candidate.** Done for `sim-v0.1` (§6). For **`sim-v0.2`**, repeat §6 together with the W08 path (EXP_AI_010) when Rover Core chooses the candidate. The original list:
    - `rover_perception` tests;
    - `test_sim_detections`;
    - `test_sim_colorized_points`;
