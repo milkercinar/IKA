@@ -1,9 +1,9 @@
 # Status - AI / Perception
 
-Son güncelleme: 2026-11-25 (Hat I satırları; Hat B satırları Baran'ın 2026-11-04 kaydı)
+Son güncelleme: 2026-11-27
 
 - Ana sorumlular: Mustafa İlker Çınar + Baran Azabağaoğlu
-- Genel durum: IN_PROGRESS. Hat I (İlker): yazılım takvimine göre W05'te; tespit, renkli bulut, tespit konumu ve hareket halinde ölçüm simde tamam (I0–I11, I14, I15); model dağıtımı (I13) Oğuzhan onayında. Hat B (Baran): B1 merge edildi, B3 PR #19 review düzeltmesinde.
+- Genel durum: IN_PROGRESS. Hat I (İlker): yazılım takvimine göre W05'te; tespit, renkli bulut, tespit konumu ve hareket halinde ölçüm simde tamam (I0–I11, I14, I15); model dağıtımı (I13) ve W08/W09 canlı zinciri tamamlandı. Hat B (Baran): B1 merge edildi, B3 `EXP_GROUND_001` PR #19 review düzeltmeleri tamamlandı ve merge'e hazır.
 - Güncel aşama: SIMULATION/DATA-ONLY. Exact camera input, detection output, QoS/frame, Gateway ownership and laptop-vs-Jetson boundary documented; no camera, Jetson or other project hardware is selected, ordered, received or available.
 - Tamamlanan: 
   - Role onboarding, `CONTRACT_USAGE.md`, detection JSON Schema/example and mandatory model/dataset metadata rules.
@@ -24,16 +24,17 @@ Son güncelleme: 2026-11-25 (Hat I satırları; Hat B satırları Baran'ın 2026
   - AI-MODELDIST-001 (I13): `ai/tools/fetch_models.sh` + `ai/models/README.md`, PR #30; Release yüklemesi Oğuzhan onayında.
   - AI-MOTION-001 (I14): `EXP_FUSION_003` hareket halinde; düz sürüş 0.27/0.54 m/s'de tespit, konum ve renklendirme statikle aynı (21 hedefin 20'si), PR #31.
   - AI-TURNING-001 (I15): `EXP_FUSION_004` dönüşte renklendirme %99.5 (ölçüldü, geçti); sayılan 18 yanlış alarmın hepsi kenarda yarım görünen gerçek nesne (tanım hatası, F1 kaldı); test kararsızlığının kök sebebi (DDS grafında kalan uç nokta) bulunup giderildi.
-  - AI-GROUND-001 (B1): Baran Azabağaoğlu Hat B'yi açtı. `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, hedef tipleri, metrik tanımları, `build_ground_anomaly_dataset.py` ve `validate_ground_dataset.py` tamamlandı. PR #11 açıldı. İlker'in review önerileri (config-driven mimari, R3 sensör/hata semantiği hizalaması, mount ofseti tek kaynaktan okuma) incelendi, test edildi ve merge edildi (`3af2988`). Veri kümesi (22 senaryo, 225.726 gözlem, 98 hedef) byte-identical doğrulandı.
+  - AI-GROUND-001 (B1): Baran Azabağaoğlu Hat B'yi açtı. `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, hedef tipleri, metrik tanımları, `build_ground_anomaly_dataset.py` ve `validate_ground_dataset.py` tamamlandı. PR #11 develop dalına merge edildi (`90ec6a8`).
+  - AI-GROUND-002 (B3): Baran Azabağaoğlu Hat B deterministik filtreleme ve uzamsal-zamansal kümeleme baseline'ını (`ground_clustering.py` ve `eval_ground_anomaly_baseline.py`) geliştirdi. PR #19 review düzeltmeleri tamamlandı: inert-only birincil metrikler (Val: Recall 1.0000, Prec 0.8000, F1 0.8889; Test: Recall 1.0000 [38/38], Prec 0.8636, F1 0.9268, CLE 0.1321 m), `background_mineralized_pocket` nuisance ayrımı, operatör ekranı işaret metriği (1.69 / 1.74 işaret/hedef), 0/0 `N/A`, `--data-root`/`$IKA_DATA_ROOT` desteği ve `origin/develop` senkronizasyonu.
 - Devam eden: 
-  - Hat B: Baran Azabağaoğlu (MVP B1 PR #11 develop merge sonrası B2 / B3): offline filtreleme ve kümeleme algoritmaları baseline'ı (`EXP_GROUND_001`).
+  - Hat B: Baran Azabağaoğlu B4 `/perception/ground_anomalies` ROS 2 node'u (`rover_perception`) ve contract testleri (PR #19 merge sonrası).
   - Hat I: Oğuzhan'dan model Release onayı ve bringup/R11 kararı; Zeynep'ten C2 ve örnek paket geri bildirimi.
 - Sıradaki: 
-  - Baran: B2/B3 offline deterministik filtre ve uzamsal-zamansal kümeleme baseline'ı (`EXP_GROUND_001`), ardından B4 ROS 2 `/perception/ground_anomalies` node entegrasyonu.
+  - Baran: PR #19 merge sonrası B4 `/perception/ground_anomalies` ROS 2 node'u ve Oğuzhan R14 handoff'u; B5 Gazebo canlı dedektör testi.
   - İlker: W09 metrik raporu taslağı (EXP_AI + EXP_FUSION); W07/W08 entegrasyon desteği; isteğe bağlı I12 hayvan sınıfları.
 - Engeller: Camera/Jetson/ground-detector exact models, visual/anomaly label policy, physical signal behavior and actual JetPack stack TBD. Current AI work uses public/synthetic/Gazebo/replay/inert data plus laptop tooling.
 - Son doğrulama (Hat I): 2026-11-25 `rover_perception` testleri 12 taze derlemede 33/33; `validate_repository.py`, `validate_person_history.py`.
-- Son doğrulama (Hat B): 2026-11-04 `validate_ground_dataset.py` ve `validate_repository.py` tam geçti: 22 senaryo, 225.726 okuma, 98 hedef, %100 ayrık split'ler, SHA-256 bütünlüğü ve güvenlik sınırları geçerli.
+- Son doğrulama (Hat B): 2026-11-27 `eval_ground_anomaly_baseline.py --split all`, `--data-root`, `validate_repository.py` (115 JSON, 51 YAML, 16 XML, 527 link), `validate_person_history.py` ve `validate_hardware_state.py` tam geçti.
 
 Not: 2026-10-16 sonrası aktif AI/Perception owners İlker + Baran'dır. 2026-10-14 geçici rol kaydı superseded edilmiştir.
 Not: A future camera/Jetson requirement does not mean Oğuzhan selected, ordered or received that hardware.
