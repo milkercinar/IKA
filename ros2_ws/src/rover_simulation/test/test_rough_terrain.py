@@ -28,8 +28,8 @@ def boxes(sdf):
 
 
 def test_output_is_deterministic_and_valid_xml():
-    a, ma = gen.generate(CONFIG)
-    b, mb = gen.generate(CONFIG)
+    a, ma = gen.generate(CONFIG)[:2]
+    b, mb = gen.generate(CONFIG)[:2]
     assert a == b and ma == mb
     root = ET.fromstring(a)
     assert root.find("world").get("name") == "ika_survey_field"
@@ -39,7 +39,7 @@ def test_output_is_deterministic_and_valid_xml():
 
 
 def test_every_box_has_collision_equal_to_its_visual():
-    sdf, _ = gen.generate(CONFIG)
+    sdf, _ = gen.generate(CONFIG)[:2]
     for model in ET.fromstring(sdf).iter("model"):
         col = model.find("link/collision/geometry/box/size")
         vis = model.find("link/visual/geometry/box/size")
@@ -48,7 +48,7 @@ def test_every_box_has_collision_equal_to_its_visual():
 
 
 def test_pit_and_trench_are_real_holes_in_the_plateau():
-    sdf, manifest = gen.generate(CONFIG)
+    sdf, manifest = gen.generate(CONFIG)[:2]
     hazards = {h["id"]: h for h in manifest["hazards"]}
     for hid in ("plateau_pit", "plateau_trench"):
         (x0, y0), _, (x1, y1), _ = hazards[hid]["polygon"]
@@ -61,7 +61,7 @@ def test_pit_and_trench_are_real_holes_in_the_plateau():
 
 
 def test_ramp_tops_reach_the_platform_height_at_the_stated_angle():
-    sdf, manifest = gen.generate(CONFIG)
+    sdf, manifest = gen.generate(CONFIG)[:2]
     found = {b[0]: b for b in boxes(sdf)}
     for lane in (s for s in manifest["structures"] if s["kind"] == "ramp_lane"):
         name, x, y, z, pitch, sx, sy, sz = found[f"slope_{lane['deg']}_up"]
@@ -75,8 +75,23 @@ def test_ramp_tops_reach_the_platform_height_at_the_stated_angle():
 
 
 def test_stairs_have_an_open_side_hazard_and_a_wall():
-    sdf, manifest = gen.generate(CONFIG)
+    sdf, manifest = gen.generate(CONFIG)[:2]
     names = {b[0] for b in boxes(sdf)}
     assert "stair0_wall" in names
     open_side = [h for h in manifest["hazards"] if h["kind"] == "stair_open_side"]
     assert open_side and open_side[0]["drop_m"] > 0.5
+
+
+def test_mountain_mesh_has_vertex_normals_and_tapers_to_the_ground():
+    """EXP_TERRAIN_001 deneme 0: a DART/ODE collision mesh without normals crashed Gazebo."""
+    _, manifest, files = gen.generate(CONFIG)
+    obj = files["models/ika_rough_mountain/meshes/mountain.obj"]
+    v = sum(1 for line in obj.splitlines() if line.startswith("v "))
+    vn = sum(1 for line in obj.splitlines() if line.startswith("vn "))
+    assert v == vn > 100
+    face = next(line for line in obj.splitlines() if line.startswith("f "))
+    assert "//" in face
+    m = next(s for s in manifest["structures"] if s["kind"] == "mountain")
+    h = m["grid"]["heights_m"]
+    assert max(abs(x) for x in h[0] + h[-1] + [row[0] for row in h] + [row[-1] for row in h]) < 1e-3
+    assert m["max_height_m"] > 1.5 and m["share_above_20_deg"] > 0.0

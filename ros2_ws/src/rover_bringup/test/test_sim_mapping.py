@@ -335,7 +335,7 @@ class TestLioMapping(unittest.TestCase):
         near_precision = float((distance[near] <= PRECISION_TOLERANCE_M).mean()) if near.any() else 0.0
         # Recall: true objects near the start whose surroundings were observed.
         observed_world = occupancy >= 0
-        recalled, candidates = 0, 0
+        recalled, candidates, missed = 0, 0, []
         for footprint in footprints:
             _, x, y, *_ = footprint
             if math.hypot(x - tx, y - ty) > RECALL_RANGE_M:
@@ -344,8 +344,13 @@ class TestLioMapping(unittest.TestCase):
             if not around.any():
                 continue  # never observed from the drive
             candidates += 1
-            recalled += bool((distance_to([footprint], wx[occupied], wy[occupied]) <= 0.3).any())
+            nearest = float(distance_to([footprint], wx[occupied], wy[occupied]).min()) if occupied.any() else math.inf
+            recalled += nearest <= 0.3
+            if nearest > 0.3:
+                missed.append(f"{footprint[0]} ({x:.1f}, {y:.1f}) nearest occupied {nearest:.2f} m")
         recall = recalled / candidates if candidates else 0.0
+        if missed:
+            print("EXP_SLAM_001 recall misses: " + "; ".join(missed), flush=True)
         box = [f for f in footprints if f[0] == "obstacle_box_large"]
         box_cells = int((distance_to(box, wx[occupied], wy[occupied]) <= 0.3).sum())
         near_start = np.hypot(wx - tx, wy - ty) <= START_RADIUS_M

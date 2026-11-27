@@ -1,5 +1,27 @@
 # Worklog - Rover Core
 
+## 2026-11-25 - R16: eğimler (EXP_TERRAIN_003), harita yüksekliği tutarlılığı, sürüm kararları
+
+- İnsan sorumlu: Oğuzhan Elmas ("yarın sabaha kadar geliştir ve testler yap"; sürüm kararları: "dünkü düz alanlarda giden sürüm v0.1 olsun, bugün bitireceğimiz engebeli alanlarda hareket edebilen sürüm v0.2 olsun"; "durma hiç. tam gaz devam et")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-SLOPES-061`
+- Yapılanlar:
+  - `map_projection`: eğimle sınırlı zemin (yalnız geçilebilirlik); tırmanılabilir eğim (düzgün, ayak izi ölçeğinde düzlemsel, hücrede duran bir şey yok, görülmüş zemine bağlı); zemin teması yükseklik düzeltmesi (`contact_*`, medyan, süren sıçramayı 20 taramada kabul); tanı dökümüne katmanlar ve `z_offset`.
+  - `terrain_hazards`: `slope_limited_ground`, `slope_limited_envelope`, `plane_residual`, `contact_offset`, gölgede alçak kenar koşulu; birim testleri 16.
+  - `lio_map_bridge`: GLIM z izleme seçeneği (varsayılan kapalı).
+  - Nav2: tarama engel katmanı 1 m.
+  - `rover_vehicle`: devrilme bekçisi (`tilt_guard`); kapı nedeni engelleyen konumu yazar.
+  - Dünya v0.2: dolu rampalar, 5 m şerit, dağ (0.7 ölçek).
+  - Testler: `test_sim_terrain_slopes`, `test_sim_terrain_mountain`; eşleme testi kaçırılan nesneleri yazar; kabul betiği `terrain` = negatif + eğim (dağ geçince eklenecek).
+  - Kayıtlar: ADR "R16 Eğimler" ve "Simülasyon Sürümleri"; önceki ADR'ler onaylı işaretlendi; `SIM_V0_2_RELEASE_CHECKLIST.md`; fiziksel açılışta 3 s bekleme; `GIT_WORKFLOW.md` terfi yetkisi; HANDOFF (İlker/herkes).
+- Doğrulama:
+  - EXP_TERRAIN_003 3/3 (`9f1b3e3`); önceki kodda da 3/3 + 3/3.
+  - EXP_SURVEY_006 (LiDAR kaybı) 3/3, EXP_TERRAIN_002 3/3, eşleme 3/3 (recall 0.893 / 0.857 / 0.929).
+  - `run_sim_acceptance.sh all` 21/21 (dağ hariç, `9f1b3e3`); ilk tam koşu (`be5de33`) 20/22: LiDAR kaybı gerilemesi bulundu, düzeltildi.
+  - Birim: `rover_navigation` 16, `rover_vehicle` dahil 277 test 0 hata; yerel CI doğrulayıcıları 6/6.
+- Açık: EXP_TERRAIN_004 dağ; devrilme bekçisinin sim senaryo testi; merdiven (mekanik girdi).
+- Sonraki adım: EXP_TERRAIN_004.
+
 ## 2026-11-25 - R16: negatif engeller (çukur, hendek, uçurum), fizik denemesi, zorlu arazi dünyası
 
 - İnsan sorumlu: Oğuzhan Elmas ("Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek ... Benden onay istemene gerek yok."; "tamam hadi yap o zaman ... yarın sabaha kadar geliştir ve testler yap.")

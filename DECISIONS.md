@@ -1,8 +1,58 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-25 — Simülasyon Sürümleri: `sim-v0.1` Düz Alan (`c78ba95`), `sim-v0.2` Engebeli Arazi
+
+Status: Accepted (Oğuzhan Elmas, 2026-11-25: "dünkü düz alanlarda giden sürüm v0.1 olsun, bugün bitireceğimiz engebeli alanlarda hareket edebilen sürüm v0.2 olsun"). Sözleşmeler değişmez (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0, `survey-policy-v0.1`).
+
+Context: `sim-v0.1` adayı `c78ba95` ikinci tam kabul koşusunda 18/18 geçti (EXP_RELEASE_002). Ondan sonra `develop`'a R16 zorlu arazi işi geldi: negatif engeller ve eğimler. Bu iş konum ve harita zincirini değiştirdi. İlker W09 için sabit bir aday istiyor.
+
+Decision:
+1. **`sim-v0.1` = `c78ba95`** (2026-11-24): düz alanda tarama, gezinme, arıza tepkileri, düşük batarya, Gateway/MQTT; R16 içermez.
+2. **`sim-v0.2`** = engebeli arazide hareket edebilen sürüm: `sim-v0.1` kapsamı, R16 negatif engeller (EXP_TERRAIN_002) ve eğimler (EXP_TERRAIN_003). Aday, bugünkü teslimden sonra tam kabul koşusunu (düz alan suiti + `terrain` paketi) geçen `develop` commit'i olur. Ayrı kontrol listesi: [SIM_V0_2_RELEASE_CHECKLIST.md](docs/11_testing/SIM_V0_2_RELEASE_CHECKLIST.md).
+3. Terfi (`main`'e fast-forward ve sürüm etiketi) Oğuzhan'ın kararıdır ([GIT_WORKFLOW.md](docs/04_software/GIT_WORKFLOW.md)). `sim-v0.1`'i Oğuzhan 2026-11-25'te kendisi terfi etti (`main` → `c78ba95`, etiket `sim-v0.1`). Aynı gün ekibe, sürümün kontrol listesi geçtikten sonra bu adımları onun adına yapma yetkisi verdi ("bu adımları sen de yapabilirsin ben sana güveniyorum").
+
+Consequences:
+- `main` önce `c78ba95`'e (v0.1), sonra v0.2 adayına ilerler; ikisi de `develop` geçmişindedir, fast-forward bozulmaz.
+- `sim-v0.1` kontrol listesinin elle Ground Station gösterimi (madde 5) yapılmadı; v0.1 bu açık sınırla işaretlenir.
+- Hiçbir sürüm fiziksel yetenek, güvenlik ya da temizlik iddiası değildir.
+
+## 2026-11-25 — R16 Eğimler: Eğimle Sınırlı Zemin, Tırmanılabilir Eğim, Yükseklik Düzeltmeleri (simülasyon)
+
+Status: Accepted (simülasyon; ekip yazdı; **Oğuzhan Elmas onayladı, 2026-11-25**: "uygun, ileride farklılık olursa değiştiririz eğim ayarını"; eğim sınırları yer tutucudur ve araç verisiyle değişebilir). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/map` ve `/mapping/traversability` anlamı aynı. Bir önceki R16 kararındaki "z EKF'den, ilk değerinde sabit" maddesi geçerli kalır; harita tutarlılığı madde 4'le eklenir. Kanıt: EXP_TERRAIN_003 r1–r12 ve sayılan koşular, test_sim_mapping A/B koşuları.
+
+Context: Eğim parkurunda (P1) araç önce 15° rampaya çıkamadı, sonra çıktı ama dönemedi ve inemedi. Katman, voksel ve ham bulut dökümleri dört neden gösterdi:
+1. R6 engel bandı düz pencere minimumundan ölçülüyordu; ≥ 15° rampa ve yamaç "engel" oldu.
+2. Palet rampada kayıyor. EKF dikey hızı palet hızından aldığı için 1 m'lik tırmanışı 1.22 m saydı. `map → odom` z sabit tutulduğundan hata düzelmedi. Platformdan görülen rampa 0.22 m yukarı yerleşip "engel" oldu.
+3. GLIM'in z'si zayıf: zemin bandı eşleştirmeye girmiyor. Dönüşte 15 cm oynuyor; eğimde 13 cm sapma ölçüldü.
+4. Haritayı kendi referansı yapan bir düzeltme yanlılığı zincirliyor. Gürültüde en düşük dönüş yüzeyin ~4 cm altında; %75'lik dilim düz alanda her koşuda +2 cm yukarı kaydı.
+
+Decision:
+1. **Eğimle sınırlı zemin** (yalnız `/mapping/traversability`): bir hücrenin zemini, penceredeki komşuların zemini artı `ground_max_slope_deg` (40°) eğimle mesafe. Rampa ve yamaç kendi zeminidir; eğim maliyeti (`slope_cost_scale` 0.5) ve basamak kuralıyla yargılanır. Geçilmez eğim sınırı (20°, yer tutucu) değişmez. `/mapping/map` R6 tanımında kalır.
+2. **Tırmanılabilir eğim:** bir `/mapping/map` engeli, iki haritada da yalnız şu koşullarda serbest olur:
+   - yüzey düzgün;
+   - ayak izi ölçeğinde düzlemsel (`climb_plane_window` 5 hücre, artık ≤ `climb_max_residual_m` 0.1 m);
+   - hücrede duran bir şey yok (kendi en düşük dönüşünün engel bandı üstünde onaylı dönüş yok);
+   - görülmüş zemine bağlı.
+   Kayalar ve kutular engel kalır.
+3. **`lio_map_bridge` `level_correction` z'si sabit kalır** (önceki kararla aynı). GLIM yüksekliğini izleme seçeneği (`level_z_time_constant_s` > 0) var ama kapalı. Denendi: 5 s'lik izleyici eğimde yardım etti. Ancak LiDAR kesintisinden sonra GLIM yüksekliği ~0.3 m sıçradı ve bu sıçrama kalıcı harita engeline dönüştü (EXP_SURVEY_006 gerilemesi, 2026-11-25). Haritanın tutarlılığını madde 4 sağlar.
+4. **`map_projection` zemin teması yükseklik düzeltmesi:** her tarama z'de kaydırılır. Gövde altında haritalanmış zemin, palet temas düzlemine oturur:
+   - zemin, hücre başına yakın yer dönüşlerinin ortalaması (`ground_band_m` 0.12);
+   - ayak izi örneklerinin medyanı alınır;
+   - kazanç tarama başına 0.3; 0.25 m'den büyük sıçrama yok sayılır.
+   Konum hatası olduğu gibi kalır; düzeltme yalnız haritanın kendi içinde tutarlı olmasını sağlar. Düz alanda kayma ±6 mm, eğimde platformda −0.22 m (kaymayı karşılıyor).
+5. **Nav2 tarama engel katmanı** `obstacle_max_range` 1.0 m (iki maliyet haritası). Gövdeye göre yatay tarama, rampayı uzaktan "engel" işaretliyordu. Uzak engeller 3B haritadan gelir.
+6. **`rover_vehicle` harita kapısı** engelleyen ilk örneğin `map` konumunu nedene ekler (`... at (x, y)`). Yalnız tanı metnidir, sözleşme değildir.
+7. **Eğim bekçisi** (`tilt_guard`, yer tutucu 20°/28°, yavaşlatma 0.5, IMU zaman aşımı 0.5 s).
+
+Consequences:
+- R6 harita kuralları ve konum zinciri yine değişti. Düz alan tam kabulü yeniden koşulur.
+- Zemin teması düzeltmesi, gövdenin daha önce önden görülmüş zemine bastığını varsayar. Başlangıçta ve hiç görülmemiş zeminde düzeltme yoktur (0). Uzun yolda haritanın mutlak yüksekliği yavaş kayabilir; 2.5B harita için önemli olan yerel tutarlılıktır.
+- 30° teleop denemesinde (d) ileri harita kapısı aracı rampa dibinde durduruyor. Bu yüzden eğim bekçisi bu testte devreye girmiyor; birim testleri var, simde ayrı bir kanca testi açık.
+- Gerçek araçta palet kayması ve IMU kalitesi yükseklik zincirini belirler (H hattı). Değerlerin hepsi simülasyon yer tutucusudur.
+
 ## 2026-11-24 — R16 Zorlu Arazide Konum ve Harita Düzeltmeleri (simülasyon)
 
-Status: Accepted (simülasyon; ekip, Oğuzhan'ın "benden onay istemene gerek yok ... yarın sabaha kadar geliştir ve testler yap" yetkisiyle; Oğuzhan incelemesi açık). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor); 100 artık negatif engelleri de kapsar. Kanıt: EXP_TERRAIN_002 r1–r15.
+Status: Accepted (simülasyon; ekip yazdı; **Oğuzhan Elmas onayladı, 2026-11-25**; 2026-11-25 "R16 Eğimler" kararı harita yüksekliği tutarlılığını ekler). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor); 100 artık negatif engelleri de kapsar. Kanıt: EXP_TERRAIN_002 r1–r15.
 
 Context: Zorlu arazi dünyasının düzlüğünde (1.5 m, çukur, hendek, uçurum) Nav2 hiç ilerleyemedi. Katman ve poz dökümleri altı ayrı neden gösterdi. Çoğu düz alanda da vardı ama görünmüyordu.
 
@@ -48,7 +98,7 @@ Consequences:
 
 ## 2026-11-24 — R6/R12 GLIM Açılışı `NAIVE`: Harita Yönü Aracın Başlangıç Yönü (simülasyon)
 
-Status: Accepted (simülasyon; ekip, Oğuzhan'ın "Ben gelene kadar durma ... Benim onayımı almana gerek yok" yetkisiyle; Oğuzhan'ın incelemesi açık). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; `map` tanımı (`lio_map_bridge`: GLIM dünyası, başlangıç `base_link`'e kaydırılmış) aynı kalır.
+Status: Accepted (simülasyon; ekip yazdı; **Oğuzhan Elmas onayladı, 2026-11-25**: "3 sn beklemesi olur" — fiziksel açılış talimatı ilk 3 s hareketsiz kalmayı içerir). ROS 1.4.0, MQTT 1.1.0, payload 1.0.0 değişmez; `map` tanımı (`lio_map_bridge`: GLIM dünyası, başlangıç `base_link`'e kaydırılmış) aynı kalır.
 
 Context:
 - EXP_SURVEY_006 ek analizi harita çerçevesinin açılışta dünyaya göre 0.0015–0.029 rad dönük kurulduğunu bulmuştu; kaynak açıktı. 2026-11-24'te aynı dönüklük `test_sim_colorized_points` kutu ölçütünü bir koşuda düşürdü.

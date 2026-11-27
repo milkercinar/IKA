@@ -1,5 +1,14 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-25 — Sürüm kararı: `sim-v0.1` = `c78ba95`, `sim-v0.2` engebeli arazi -> İlker (AI/Perception), Zeynep (Ground Station), herkes (bilgi)
+
+- Durum: OPEN (terfi Oğuzhan'da; `sim-v0.2` adayı henüz seçilmedi)
+- Koordinatör: Oğuzhan Elmas (ADR 2026-11-25 "Simülasyon Sürümleri")
+- İlker — W09 için baz: **`sim-v0.1` = `c78ba95`** (2026-11-24; düz alan; EXP_RELEASE_002 18/18). Senin R11 bağlantın (`c920a0e`) bu commit'ten sonra; W09'da R11 gerekiyorsa güncel `develop` kullan.
+- Herkes — `sim-v0.2` = engebeli arazide hareket edebilen sürüm (çukur/hendek/uçurum, eğimler; dağ parkuru hedefte). Aday, R16 eğim teslimi ve tam kabulden sonra seçilecek: [SIM_V0_2_RELEASE_CHECKLIST.md](../../docs/11_testing/SIM_V0_2_RELEASE_CHECKLIST.md).
+- Herkes — fiziksel açılış: araç açıldıktan sonra **ilk 3 s hareketsiz** kalır (GLIM `NAIVE`, Oğuzhan onayı 2026-11-25). Harita yönü aracın başlangıç yönüdür, coğrafi kuzey değildir.
+- Kabul: Oğuzhan `c78ba95`'i `main`'e alır; ilgili kişiler bu kaydı okuduğunu yazar.
+
 ## 2026-11-24 — R11 Gateway bağlantısı hazır: tespitler MQTT'de -> İlker (AI/Perception), Zeynep (bilgi)
 
 - Durum: OPEN (İlker'in gerçek dedektörle ölçümü)
@@ -10,7 +19,7 @@
   - En yeni liste saniyede en çok 5 kez, QoS 0, retained değil. Boş liste "tespit yok" olarak gider. Başka çerçeve ya da eksik bilgi: gönderim yok.
   - **Açma:** Gateway `sim.launch.py` içinden açılmaz, ayrı açılır: `ros2 launch rover_gateway telemetry.launch.py detections:=true` (varsayılan zaten `true`). Gerçek dedektör için sim: `ros2 launch rover_bringup sim.launch.py detections:=true`.
   - **Kanıt:** birim 53 test 3/3 (senin 5 testin dahil). Gazebo + broker EXP_GATEWAY_004 3/3 yedek dedektörle: 300 mesaj, 5.00 Hz, geçersiz 0. Aynı test gerçek dedektörle: `R11_REAL_DETECTOR=1 launch_test src/rover_bringup/test/test_sim_gateway_detections.py` (broker gerekli).
-- İlker — `sim-v0.1` aday önerisi `c78ba95` (iki tam kabul koşusu; ikincisi 18/18). Kesin karar Oğuzhan'ın; bildirilecek.
+- İlker — `sim-v0.1` aday önerisi `c78ba95` (iki tam kabul koşusu; ikincisi 18/18). **Karar verildi (2026-11-25): `sim-v0.1` = `c78ba95`**, yukarıdaki kayıt.
 - İlker — aralıklı test (`test_anomaly_list_is_resent_during_a_survey_for_late_ground_stations`): `d348231`'de düzeltildi (sabit 3.5 s yerine en çok 10 s bekler, sonrasında 3/3 tam koşu). Senin dalın o commit'ten önce; güncel `develop` üzerinde geçer.
 - Zeynep (bilgi): `perception/detections` artık Gazebo Gateway'den de gelir (şema 1.0.0, değişiklik yok).
 - Kabul: İlker W08 ölçümünü (PR #38) gerçek dedektörle koşar ve sonucu bu kayda yazar.

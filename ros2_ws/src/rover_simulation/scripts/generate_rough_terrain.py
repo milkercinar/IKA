@@ -67,9 +67,21 @@ COLORS = {"bark": "0.30 0.22 0.15", "leaves": "0.20 0.34 0.15", "ground": "0.55 
           "stair": "0.60 0.60 0.62", "wall": "0.45 0.45 0.50", "rock": "0.42 0.40 0.37", "step": "0.55 0.55 0.58"}
 
 
+MOUNTAIN = "ika_rough_mountain"
+MODEL_CONFIG = """<?xml version="1.0"?>
+<model>
+  <name>{name}</name>
+  <version>1.0</version>
+  <sdf version="1.8">model.sdf</sdf>
+  <description>Simulation-only rough-terrain mountain (rover_simulation/config/rough_terrain.yaml).</description>
+</model>
+"""
+
+
 class World:
     def __init__(self, mu: float):
         self.parts = [HEADER]
+        self.files = {}        # relative path -> text (extra model files)
         self.mu = mu
         self.count = 0
         self.structures = []   # traversable raised surfaces (for reference)
@@ -101,11 +113,15 @@ class World:
             f"<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>"
             "</link></model>\n")
 
-    def ramp(self, name, x_low, y, z_low, rise, theta, width, ascending=True, thick=0.4, bury=0.3):
-        """Slab whose top face goes from (x_low, z_low) up (or down, ascending=False) by rise over
-        rise/tan(theta) along +x. Returns the x where it ends."""
+    def ramp(self, name, x_low, y, z_low, rise, theta, width, ascending=True, thick=None, bury=0.3):
+        """Solid wedge-like slab whose top face goes from (x_low, z_low) up (or down, ascending=False)
+        by rise over rise/tan(theta) along +x. Returns the x where it ends. The slab is thick enough
+        that its underside meets the ground everywhere: a thin slab left a hollow under the high end
+        and the LiDAR saw the ground beneath the ramp (EXP_TERRAIN_003 r2: ramp cells 'obstacle')."""
         run = rise / math.tan(theta)
         c, s = math.cos(theta), math.sin(theta)
+        if thick is None:
+            thick = (rise + z_low) * c + 0.3
         if ascending:
             a, b, n, pitch = (x_low - bury * c, z_low - bury * s), (x_low + run, z_low + rise), (-s, c), -theta
         else:
@@ -281,6 +297,73 @@ def rocks(w: World, cfg):
                          "corridor_y": [oy - corridor, oy + corridor]})
 
 
+def mountain_heights(cfg):
+    """Seeded smooth hills + a ridge, tapered to 0 at the border. Returns (xs, ys, Z) world grid."""
+    ox, oy = cfg["origin"]
+    half = cfg["size_m"] / 2
+    n = int(round(cfg["size_m"] / cfg["grid_m"])) + 1
+    xs = np.linspace(ox - half, ox + half, n)
+    ys = np.linspace(oy - half, oy + half, n)
+    X, Y = np.meshgrid(xs, ys)
+    rng = np.random.default_rng(cfg["seed"])
+    Z = np.zeros_like(X)
+    hills = cfg["hills"]
+    for _ in range(hills["count"]):
+        cx, cy = rng.uniform(ox - half * 0.6, ox + half * 0.6), rng.uniform(oy - half * 0.6, oy + half * 0.6)
+        h, s = rng.uniform(*hills["height_m"]), rng.uniform(*hills["sigma_m"])
+        Z += h * np.exp(-((X - cx) ** 2 + (Y - cy) ** 2) / (2 * s * s))
+    r = cfg["ridge"]
+    (ax, ay), (bx, by) = r["from"], r["to"]
+    abx, aby = bx - ax, by - ay
+    t = np.clip(((X - ax) * abx + (Y - ay) * aby) / (abx * abx + aby * aby), 0, 1)
+    d2 = (X - (ax + t * abx)) ** 2 + (Y - (ay + t * aby)) ** 2
+    Z += r["height_m"] * np.exp(-d2 / (2 * r["sigma_m"] ** 2))
+    edge = np.minimum.reduce([X - xs[0], xs[-1] - X, Y - ys[0], ys[-1] - Y])
+    taper = np.clip(edge / cfg["edge_taper_m"], 0, 1)
+    Z *= taper * taper * (3 - 2 * taper)   # smoothstep to 0 at the border
+    return xs, ys, Z
+
+
+def mountain(w: World, cfg):
+    xs, ys, Z = mountain_heights(cfg)
+    step = xs[1] - xs[0]
+    gy, gx = np.gradient(Z, step)
+    norm = np.sqrt(gx * gx + gy * gy + 1.0)
+    n = len(xs)
+    lines = ["o mountain"]
+    for i in range(n):
+        for j in range(n):
+            lines.append(f"v {xs[j]:.3f} {ys[i]:.3f} {Z[i, j]:.4f}")
+    for i in range(n):
+        for j in range(n):
+            lines.append(f"vn {-gx[i, j] / norm[i, j]:.5f} {-gy[i, j] / norm[i, j]:.5f} {1 / norm[i, j]:.5f}")
+    for i in range(n - 1):
+        for j in range(n - 1):
+            a = i * n + j + 1
+            b, c, d = a + 1, a + n, a + n + 1
+            lines.append(f"f {a}//{a} {b}//{b} {c}//{c}")
+            lines.append(f"f {b}//{b} {d}//{d} {c}//{c}")
+    geo = f"<geometry><mesh><uri>model://{MOUNTAIN}/meshes/mountain.obj</uri></mesh></geometry>"
+    rgb = COLORS["plateau"]
+    w.files[f"models/{MOUNTAIN}/meshes/mountain.obj"] = "\n".join(lines) + "\n"
+    w.files[f"models/{MOUNTAIN}/model.config"] = MODEL_CONFIG.format(name=MOUNTAIN)
+    w.files[f"models/{MOUNTAIN}/model.sdf"] = (
+        f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{MOUNTAIN}\"><static>true</static>"
+        f"<link name=\"link\"><collision name=\"collision\">{geo}{w.friction()}</collision>"
+        f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
+        f"</visual></link></model></sdf>\n")
+    w.parts.append(f"    <include><uri>model://{MOUNTAIN}</uri><name>mountain</name></include>\n")
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    half = cfg["size_m"] / 2
+    ox, oy = cfg["origin"]
+    w.structures.append({"id": "mountain", "kind": "mountain", "polygon": rect(ox - half, ox + half, oy - half, oy + half),
+                         "max_height_m": round(float(Z.max()), 3), "max_slope_deg": round(float(slope.max()), 1),
+                         "share_above_20_deg": round(float((slope > 20).mean()), 3),
+                         "share_above_30_deg": round(float((slope > 30).mean()), 3),
+                         "grid": {"x0": round(float(xs[0]), 3), "y0": round(float(ys[0]), 3), "step_m": round(float(step), 3),
+                                  "n": n, "heights_m": [[round(float(v), 3) for v in row] for row in Z]}})
+
+
 def bbox(poly):
     xs, ys = [p[0] for p in poly], [p[1] for p in poly]
     return min(xs), max(xs), min(ys), max(ys)
@@ -340,11 +423,12 @@ def generate(config: dict):
     stairs(w, courses["stairs"])
     plateau(w, courses["plateau"])
     rocks(w, courses["rocks"])
+    mountain(w, courses["mountain"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,
                 "hazards": w.hazards, "starts": config["starts"]}
-    return w.end(), manifest
+    return w.end(), manifest, w.files
 
 
 def main():
@@ -353,11 +437,15 @@ def main():
     parser.add_argument("out_dir")
     args = parser.parse_args()
     config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
-    sdf, manifest = generate(config)
+    sdf, manifest, files = generate(config)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "rough_terrain.sdf").write_text(sdf, encoding="utf-8")
     (out / "rough_terrain_manifest.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
+    for rel, text in files.items():
+        path = out / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

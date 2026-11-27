@@ -20,6 +20,8 @@ Pure numpy helpers used by map_projection.py; no ROS imports (unit-tested on the
 All values are simulation placeholders until vehicle data exists.
 """
 
+from __future__ import annotations
+
 import math
 
 import numpy as np
@@ -40,6 +42,93 @@ def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min: float, 
     # is kept as before (a voxel bottom alone sits up to z_bin below the surface and turned ordinary
     # returns one voxel up into obstacles: flat-field precision 0.998 -> 0.940, r9).
     return np.where(any_ok, np.maximum(voted, raw_lowest), raw_lowest)
+
+
+def slope_limited_ground(height: np.ndarray, window: int, res: float, tan_max: float) -> np.ndarray:
+    """Local ground under each cell: min over the square window of (height_j + tan_max * distance_ij).
+
+    A surface no steeper than the arctan(tan_max) slope stays its own ground, so an obstacle band
+    measured from it no longer turns a ramp or a hillside into obstacles (EXP_TERRAIN_003 r1: every
+    ramp >= 15 deg was 'obstacle' against the plain window minimum). Anything rising faster than that
+    (a box, a trunk, a wall) still stands above its neighbours' ground. Unobserved cells are +inf."""
+    rows, cols = height.shape
+    r = window // 2
+    out = np.full(height.shape, np.inf, dtype=float)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            shifted = np.full(height.shape, np.inf, dtype=float)
+            ys = slice(max(dy, 0), rows + min(dy, 0))
+            yd = slice(max(-dy, 0), rows + min(-dy, 0))
+            xs = slice(max(dx, 0), cols + min(dx, 0))
+            xd = slice(max(-dx, 0), cols + min(-dx, 0))
+            shifted[yd, xd] = height[ys, xs]
+            out = np.minimum(out, shifted + tan_max * res * float(np.hypot(dx, dy)))
+    return out
+
+
+def slope_limited_envelope(height: np.ndarray, radius_cells: int, res: float, tan_max: float) -> np.ndarray:
+    """Like slope_limited_ground over a (2 r + 1)^2 window, computed by r passes of a 3x3 propagation
+    (a chamfer-style weighted distance transform; path length >= straight distance, so it never
+    lowers the ground more than the exact window would). Cheap for wide windows (5 m, 11 m)."""
+    out = np.array(height, dtype=float, copy=True)
+    rows, cols = out.shape
+    steps = [(dy, dx, tan_max * res * float(np.hypot(dx, dy))) for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+             if dx or dy]
+    for _ in range(radius_cells):
+        best = out.copy()
+        for dy, dx, rise in steps:
+            shifted = np.full(out.shape, np.inf)
+            ys = slice(max(dy, 0), rows + min(dy, 0))
+            yd = slice(max(-dy, 0), rows + min(-dy, 0))
+            xs = slice(max(dx, 0), cols + min(dx, 0))
+            xd = slice(max(-dx, 0), cols + min(-dx, 0))
+            shifted[yd, xd] = out[ys, xs]
+            best = np.minimum(best, shifted + rise)
+        out = best
+    return out
+
+
+def plane_residual(height: np.ndarray, valid: np.ndarray, window: int, res: float,
+                   min_share: float = 0.5, where: np.ndarray | None = None) -> np.ndarray:
+    """Per cell, |height - the least-squares plane fitted to the valid cells of the window around it|
+    (+inf where fewer than min_share of the window is valid or the fit is degenerate). Only cells in
+    `where` (default: all valid cells) are solved; the others are +inf.
+
+    A ramp or a hillside is planar at the scale of the rover's footprint, a rounded rock is not:
+    cell-to-cell smoothness alone let 0.3 m rocks on the flat field pass as "climbable slope" and
+    dropped them from /mapping/map (R16 WIP, test_sim_mapping recall 0.79)."""
+    from scipy.ndimage import uniform_filter  # local import keeps the module importable without scipy
+
+    v = valid.astype(float)
+    z = np.where(valid, height, 0.0)
+    rows, cols = height.shape
+    yy, xx = np.indices((rows, cols), dtype=float)
+    xx *= res
+    yy *= res
+
+    def mean(a):
+        return uniform_filter(a, size=window, mode="constant", cval=0.0)
+
+    out = np.full(height.shape, np.inf)
+    n = mean(v)
+    todo = valid & (n >= min_share) & (where if where is not None else True)
+    if not todo.any():
+        return out
+    # Offsets from each cell would be better conditioned; with x, y in metres over <= 100 m float64 is ample.
+    sx, sy, sz = mean(v * xx)[todo], mean(v * yy)[todo], mean(z)[todo]
+    sxx, syy, sxy = mean(v * xx * xx)[todo], mean(v * yy * yy)[todo], mean(v * xx * yy)[todo]
+    sxz, syz, nn = mean(z * xx)[todo], mean(z * yy)[todo], n[todo]
+    a = np.stack([np.stack([sxx, sxy, sx], -1), np.stack([sxy, syy, sy], -1), np.stack([sx, sy, nn], -1)], -2)
+    rhs = np.stack([sxz, syz, sz], -1)
+    # Degenerate windows (cells on one line): the determinant vanishes against a well-spread window's.
+    ok = np.abs(np.linalg.det(a)) > 1e-6 * nn ** 3 * (res * window) ** 4
+    res_todo = np.full(nn.shape, np.inf)
+    if ok.any():
+        coef = np.linalg.solve(a[ok], rhs[ok][..., None])[..., 0]
+        plane = coef[:, 0] * xx[todo][ok] + coef[:, 1] * yy[todo][ok] + coef[:, 2]
+        res_todo[ok] = np.abs(height[todo][ok] - plane)
+    out[todo] = res_todo
+    return out
 
 
 def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
@@ -117,9 +206,25 @@ def view_sector(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,
     return (r >= r_min) & (r <= r_max) & (np.abs(bearing) <= half_fov)
 
 
-def shadow_hazard(observed: np.ndarray, in_view_scans: np.ndarray, driven: np.ndarray, min_views: int) -> np.ndarray:
-    """Never-returned cells that were inside the near view for at least min_views scans."""
-    return ~observed & ~driven & (in_view_scans >= min_views)
+def shadow_hazard(observed: np.ndarray, in_view_scans: np.ndarray, driven: np.ndarray, min_views: int,
+                  low_edge: np.ndarray | None = None, edge_cells: int = 2) -> np.ndarray:
+    """Never-returned cells that were inside the near view for at least min_views scans and, when
+    low_edge is given, lie within edge_cells of an observed ground cell at or below the rover's level.
+    Ground hidden ABOVE the sensor (a platform top seen from its ramp foot) is occluded, not a drop:
+    without that condition it became a lethal shadow and blocked every elevated goal (EXP_TERRAIN_003)."""
+    hazard = ~observed & ~driven & (in_view_scans >= min_views)
+    if low_edge is not None:
+        near = low_edge.copy()
+        rows, cols = near.shape
+        for dy in range(-edge_cells, edge_cells + 1):
+            for dx in range(-edge_cells, edge_cells + 1):
+                ys = slice(max(dy, 0), rows + min(dy, 0))
+                yd = slice(max(-dy, 0), rows + min(-dy, 0))
+                xs = slice(max(dx, 0), cols + min(dx, 0))
+                xd = slice(max(-dx, 0), cols + min(-dx, 0))
+                near[yd, xd] |= low_edge[ys, xs]
+        hazard &= near
+    return hazard
 
 
 def footprint_cells(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,
@@ -129,6 +234,33 @@ def footprint_cells(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: flo
     dx, dy = cx - x, cy - y
     u, v = c * dx + s * dy, -s * dx + c * dy
     return (u >= box_min_xy[0]) & (u <= box_max_xy[0]) & (v >= box_min_xy[1]) & (v <= box_max_xy[1])
+
+
+def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float, res: float,
+                   map_from_base: np.ndarray, box_min_xy, box_max_xy, below_base_m: float,
+                   percentile: float = 75.0, min_samples: int = 12, spacing: float = 0.1):
+    """Height correction from the ground the rover stands on: mapped ground under the body minus the
+    track contact plane (base_link - below_base_m, rotated with the body's roll and pitch), as the
+    given percentile over the footprint samples; None with fewer than min_samples mapped samples.
+
+    The body rests on the highest support (a crest under the middle, ground falling away front and
+    back), so a high percentile, not the median. The cells under the body were mapped earlier from
+    in front; matching them keeps the 2.5D map consistent while the pose height drifts (track slip
+    on a 15 deg ramp: +0.22 m, GLIM: -0.13 m, EXP_TERRAIN_003 r8-r11)."""
+    us = np.arange(box_min_xy[0] + spacing / 2, box_max_xy[0], spacing)
+    vs = np.arange(box_min_xy[1] + spacing / 2, box_max_xy[1], spacing)
+    u, v = np.meshgrid(us, vs)
+    pts = np.stack([u.ravel(), v.ravel(), np.full(u.size, -below_base_m)], axis=1)
+    m = pts @ map_from_base[:3, :3].T + map_from_base[:3, 3]
+    ix = np.floor((m[:, 0] - origin) / res).astype(int)
+    iy = np.floor((m[:, 1] - origin) / res).astype(int)
+    rows, cols = ground_mean.shape
+    inside = (ix >= 0) & (iy >= 0) & (ix < cols) & (iy < rows)
+    ix, iy, mz = ix[inside], iy[inside], m[inside, 2]
+    ok = ground_ok[iy, ix]
+    if ok.sum() < min_samples:
+        return None
+    return float(np.percentile(ground_mean[iy[ok], ix[ok]] - mz[ok], percentile))
 
 
 def yaw_of(rotation: np.ndarray) -> float:

@@ -51,7 +51,7 @@ An AI must not claim a task is shared or finished while its required commits exi
 
 ## Promotion to main
 
-`main` is not the daily integration branch. Only Oğuzhan or an explicitly named release coordinator promotes `develop` to `main`, by fast-forward pushing an already CI-green `develop` commit so both branches keep the same commit IDs (see Verified GitHub State). A promotion requires:
+`main` is not the daily integration branch. Only Oğuzhan or an explicitly named release coordinator promotes `develop` to `main`, by fast-forward pushing an already CI-green `develop` commit so both branches keep the same commit IDs (see Verified GitHub State). Since 2026-11-25 Oğuzhan has authorised ekip to perform the promotion (fast-forward and release tag) on his behalf once the release's checklist has passed; the decision of which commit becomes a release stays his (ADR 2026-11-25 "Simülasyon Sürümleri"). A promotion requires:
 
 - `develop` is synchronized and the worktree is clean;
 - contract/schema/repository/profile/Compose checks pass;
