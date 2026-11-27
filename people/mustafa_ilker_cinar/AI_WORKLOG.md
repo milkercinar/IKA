@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-27 18:00 +03 — AI-GSUI-001 — Tespitlerimiz Zeynep'in ekranında canlı (ekran görüntüsüyle)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "zeynep göremiyor mu ... Node.js kuralım burda da test edelim ... sim-v0.1'de yok bunu nasıl halledeceğiz" dedi. Node host'a değil Docker'a (node:22-slim) kuruldu, sudo gerekmedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Arayüzün kendisinde tespitlerin görünüp görünmediğini kanıtlamak; `sim-v0.1` sorusu (cevap: sürüm değişmez; `sim-v0.2` ya da Oğuzhan kararıyla `sim-v0.1.1`; demo için develop).
+- Başlangıç durumu: `feature/ai-w09-sim-v01` (PR #44) üzerine; develop `e348d06` sonrası.
+- Ayrıntılı yapılanlar: (1) Tam zincir betiği `~/ika_data/gs_ui_check/run.sh`. (2) İlk denemede `mcr.microsoft.com/playwright/python:v1.49.0-jammy` indirmesi "connection reset" ile kesildi; ayrıca yeniden indirildi. (3) Ekran görüntüsü ve sayfa metni alındı, görsel incelendi. (4) Rapor §6 satırı, sunum görseli 6.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/sunum_gorselleri/6_ground_station_canli_tespit.png`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/WORKLOG.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Repo dışı: `~/ika_data/gs_ui_check/`; Docker imajları `node:22-slim`, `python:3.10-slim`, Playwright 1.49.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: ekran "KAMERA TESPİTLERİ": İnsan doğrulandı %95, İşaret nesnesi doğrulandı %91, `simulated`, model/veri sürümü; Backend/Broker yeşil; reddedilen 0.
+- Çalıştırılmayanlar: insan gözüyle etkileşim; canlı 3B bulut aktarımı (TBD).
+- Git teslimi: Branch `feature/ai-gs-ui-live-check`; `develop`a PR (#44 sonrasında). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — `sim-v0.2` ya da `sim-v0.1.1` kararı (bilgi).
+- Açık riskler ve TBD: yok.
+- Sonraki adım: `sim-v0.2` adayında tekrar.
+
 ## 2026-11-27 17:15 +03 — AI-W09V01-001 — `sim-v0.1` üzerinde doğrulama; tespitler Zeynep'in arka ucuna canlı ulaşıyor
 
 - Kayıt durumu: COMPLETED (I17'de `sim-v0.2` tekrarı kaldı)

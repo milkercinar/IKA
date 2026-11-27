@@ -152,7 +152,10 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 | Check | Result |
 | --- | --- |
 | Detection path ROS → Gateway → MQTT | EXP_AI_010 (§4b): 0 schema errors in 1 218 messages, 5 Hz, camera → MQTT p95 < 0.5 s |
-| **Ground Station backend receives live detections** | Live chain: simulation + detector → Gateway → broker → `gs_backend` (Zeynep, `uv run --locked gs-backend`, Python 3.10 container). Results: `/api/health` reports the broker connected; `/api/rover` holds the latest `perception_detections` (person 0.948, backpack 0.91…, model and dataset versions); every rejection counter is 0 (invalid JSON, schema, rover id, duplicate, stale). The browser UI itself was not opened in this check. |
+| **Ground Station backend receives live detections** | Live chain: simulation + detector → Gateway → broker → `gs_backend` (Zeynep, `uv run --locked gs-backend`, Python 3.10 container). Results: `/api/health` reports the broker connected; `/api/rover` holds the latest `perception_detections` (person 0.948, backpack 0.91…, model and dataset versions); every rejection counter is 0 (invalid JSON, schema, rover id, duplicate, stale). The browser UI was checked separately (next row). |
+
+
+| **Ground Station screen shows live detections** | Same chain plus Zeynep's frontend (`npm ci && npm run dev`, Node 22 container), opened in a headless Chromium (Playwright 1.49). The "Kamera tespitleri" panel shows İnsan (doğrulandı, %95) and İşaret nesnesi (doğrulandı, %91) with boxes, the `simulated` badge and the model/dataset versions; "reddedilen: 0". Screenshot: `people/mustafa_ilker_cinar/sunum_gorselleri/6_ground_station_canli_tespit.png` (2026-11-27). |
 
 ## What is still needed for W09
 
