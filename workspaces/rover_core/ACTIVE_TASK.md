@@ -1,24 +1,24 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (R16 negatif engel dilimi `origin/develop`a teslimde; eğim/dağ/devrilme bekçisi `feature/r16-slopes-wip`'te sürüyor)
+Status: IN_PROGRESS (R16 eğim dilimi `origin/develop`a teslimde; dağ parkuru EXP_TERRAIN_004 `feature/r16-slopes-wip`'te sürüyor)
 
 - Son güncelleme: 2026-11-25
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talimatıyla ("tamam hadi yap o zaman. benden unay istemene gerek yok bunun için. yarın sabaha kadar geliştir ve testler yap.")
-- Görev kimliği: `R16-NEGATIVE-OBSTACLES-060` (önceki `R11-GATEWAY-DETECTIONS-059`, `origin/develop` `c920a0e`)
-- Branch: `feature/r16-negative-obstacles` (kod `fa07973`)
-- Amaç: Zorlu arazide çukur, hendek ve uçurum gibi negatif engellere hiç girmemek; bunun için konum ve harita zincirini zorlu arazide sağlamlaştırmak.
+- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talimatıyla ("yarın sabaha kadar geliştir ve testler yap"; "durma hiç. tam gaz devam et. testlere ve sonuçlarına göre aksiyonlara devam").
+- Görev kimliği: `R16-SLOPES-061` (önceki `R16-NEGATIVE-OBSTACLES-060`, `origin/develop` `621301a`)
+- Branch: `feature/r16-slopes-wip`
+- Amaç: Araç 20°'ye kadar eğime otonom çıkıp insin, daha dikine girmesin; zorlu arazide harita ve yükseklik tutarlı kalsın; `sim-v0.2` (engebeli arazi) hazırlığı.
 - Ortak bileşen:
-  - `rover_simulation` (zorlu arazi dünyası üreticisi, manifest);
-  - `rover_navigation` (`map_projection`, `terrain_hazards`, `lio_map_bridge`, `lio_mapping.launch.py`);
-  - `rover_vehicle` (ileri harita kapısı);
-  - `rover_bringup` (`sim.launch.py` `z`, `test_sim_terrain_negative.py`, kabul betiği `terrain`);
-  - DECISIONS (iki ADR).
+  - `rover_navigation` (`map_projection`: eğimle sınırlı zemin, tırmanılabilir eğim, zemin teması yükseklik düzeltmesi; `terrain_hazards`; `lio_map_bridge`; Nav2 tarama katmanı 1 m);
+  - `rover_vehicle` (devrilme bekçisi, kapı nedeninde konum);
+  - `rover_simulation` (dünya v0.2: dolu rampalar, 5 m şeritler, dağ);
+  - `rover_bringup` (`test_sim_terrain_slopes`, `test_sim_terrain_mountain`, eşleme testinde kaçan nesne adları; kabul betiği).
 
   ROS/MQTT sözleşmesi değişmedi.
-- Mevcut kontrol noktası: EXP_TERRAIN_002 3/3; `run_sim_acceptance.sh all` 19/19 (aynı kod).
-- Son doğrulama: doğrulayıcılar ve yerel CI (teslim öncesi).
-- Sahip incelemesi / kararlar açık: ADR "R16 Zorlu Arazide Konum ve Harita Düzeltmeleri" ve GLIM `NAIVE` ADR'si; `sim-v0.1` aday (`c78ba95`); mekanik palet/merdiven girdileri; Zeynep/İlker handoff'ları; host saati.
-- Sonraki adım: EXP_TERRAIN_003 eğim parkuru (`feature/r16-slopes-wip`).
-- Çakışma kontrolü: `origin/develop` commit öncesi yeniden kontrol edildi (aşağıdaki teslim).
+- Mevcut kontrol noktası: EXP_TERRAIN_003 3/3; LiDAR kaybı, negatif engel, eşleme 3'er/3; `run_sim_acceptance.sh all` 21/21 (dağ hariç; aynı kod `9f1b3e3`).
+- Son doğrulama: yerel CI doğrulayıcıları 6/6; birim `rover_navigation` + `rover_vehicle`.
+- Sahip kararları (2026-11-25, verildi): `sim-v0.1` = `c78ba95` (terfi edildi); `sim-v0.2` = engebeli arazi sürümü; GLIM `NAIVE` 3 s bekleme; R16 ADR'leri onaylı; terfiyi Oğuzhan Elmas da yapabilir.
+- Açık: dağ parkuru (tek hücre eğim engeli → yamaçta dönüş → GLIM kopuyor); mekanik palet/merdiven girdileri; Zeynep/İlker handoff'ları; host saati.
+- Sonraki adım: EXP_TERRAIN_004 (eğimde engel bandına hücre içi eğim payı, GLIM kopması), sonra `sim-v0.2` kontrol listesi.
+- Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edildi.

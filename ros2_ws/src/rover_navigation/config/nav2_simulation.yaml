@@ -207,7 +207,11 @@ local_costmap:
           # Scan points lie at base_link height; odom z drifts around 0.
           min_obstacle_height: -1.0
           max_obstacle_height: 2.0
-          obstacle_max_range: 5.0
+          # R16 (EXP_TERRAIN_003): the base_link-level scan saw ramps and hillsides ahead as
+          # obstacles from a distance and closed them in both costmaps. Mark only within 1.0 m
+          # (a ramp at the hull front stays below the slice up to ~45 deg); farther obstacles come
+          # from the 3D map (traversability layer). Clearing keeps raytrace_max_range.
+          obstacle_max_range: 1.0
           raytrace_max_range: 6.0
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
@@ -268,7 +272,11 @@ global_costmap:
           inf_is_valid: false
           min_obstacle_height: -1.0
           max_obstacle_height: 2.0
-          obstacle_max_range: 5.0
+          # R16 (EXP_TERRAIN_003): the base_link-level scan saw ramps and hillsides ahead as
+          # obstacles from a distance and closed them in both costmaps. Mark only within 1.0 m
+          # (a ramp at the hull front stays below the slice up to ~45 deg); farther obstacles come
+          # from the 3D map (traversability layer). Clearing keeps raytrace_max_range.
+          obstacle_max_range: 1.0
           raytrace_max_range: 6.0
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer

@@ -1,13 +1,23 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-11-24
+Son güncelleme: 2026-11-25
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
 - Güncel aşama: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`. ROS contract 1.4.0 (2026-11-04) gives `map -> odom` to GLIM via `lio_map_bridge`; 1.3.0 added core front-camera colorized 3D output while preserving survey/command graph; R2 world/spawn/clock, R3 sensors/synthetic detector and R4 real tracked drive + `rover_vehicle` watchdog and R5 local EKF (`odom -> base_link`, `/localization/odometry`) DONE (2026-10-28); R6 3D mapping is next. Partial platform is reported-present/unverified, not motion-ready.
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
-- Güncel (2026-11-25, R16 negatif engeller):
+- Güncel (2026-11-25, R16 eğimler):
+  - EXP_TERRAIN_003 3/3: araç 15° rampaya otonom çıkıp platformda hedefe 0.20–0.27 m, geri başlangıca 0.20–0.25 m; 25° şeride hiç girmedi; 30° rampada dipte durdu.
+  - Kök nedenler (r1–r12, katman/voksel/ham bulut dökümleri):
+    - rampa düz pencere zemininde "engel" oluyordu (eğimle sınırlı zemin, tırmanılabilir eğim kuralı);
+    - palet kayması EKF yüksekliğini 1 m'lik tırmanışta +0.22 m şişirdi; platformdan görülen rampa "engel" oldu (zemin teması yükseklik düzeltmesi, medyan);
+    - GLIM yüksekliği LiDAR kesintisinden sonra ~0.3 m sıçradı (izleme kapalı, z sabit);
+    - Nav2 tarama katmanı rampayı uzaktan işaretliyordu (1 m).
+  - Kabul (aynı kod `9f1b3e3`): LiDAR kaybı, negatif engel, düz eşleme 3'er/3; `run_sim_acceptance.sh all` 21/21.
+  - Sahip kararları: `sim-v0.1` = `c78ba95` (Oğuzhan terfi etti), `sim-v0.2` = engebeli arazi; GLIM `NAIVE` 3 s; R16 ADR'leri onaylı.
+  - Açık: dağ parkuru (EXP_TERRAIN_004) geçmiyor; tek hücre eğim engeli araç durduruyor, yamaçta dönerken GLIM kopuyor.
+- Önceki (2026-11-25, R16 negatif engeller):
   - EXP_TERRAIN_001: Gazebo gerçek eğimde çalışıyor; L1 palet 30°'ye çıkar, 35°'ye, 8 cm'den yüksek basamağa ve merdivene çıkamaz. Önü kalkık palet merdiveni açar ama kenarda öne devrilir; mekanik girdi.
   - Zorlu arazi dünyası üretiliyor.
   - EXP_TERRAIN_002 3/3: 1.5 m düzlükte çukur ve hendeğin etrafından dolaşma, giriş 0, düşüş 0, konum ≤ 0.30 m.

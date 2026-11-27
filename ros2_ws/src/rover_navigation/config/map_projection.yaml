@@ -21,6 +21,7 @@ map_projection:
     min_obstacle_scans: 3        # band must be returned in at least this many scans
     obstacle_scan_ratio: 0.3     # ... and in this share of the scans that observed the cell
     min_voxel_scans: 2           # voxels in the live 3D map (/mapping/points)
+    slope_cost_scale: 0.5        # R16: slope cost = scale * slope / max_slope below the lethal slope
     max_slope_deg: 20.0          # placeholder: lethal ground slope
     rough_cost: 0.3              # placeholder: cost share of repeated sub-obstacle steps (clods, small stones)
     rough_min_height_m: 0.10     # placeholder: lower bound of the roughness band
@@ -31,12 +32,30 @@ map_projection:
     # shadow (drop or hole, 100); cells under the past body box count as drivable ground.
     max_step_m: 0.2
     overhead_above_base_m: 0.5   # canopy fallback only for local ground this far above base_link (R16)
+    ground_max_slope_deg: 40.0   # local ground follows surfaces up to this slope (R16: ramps are not obstacles)
     ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)
     step_range_m: 6.0            # step hazards only from returns this close (tilt errors grow with range)
     shadow_range_min_m: 1.0
     shadow_range_max_m: 4.0
     shadow_half_fov_deg: 60.0
     shadow_min_views: 3
+    # A /mapping/map obstacle counts as climbable slope only where the surface lies within
+    # climb_max_residual_m of the plane fitted over climb_plane_window cells (~footprint scale).
+    # Ground-contact height correction (R16): scans are shifted in z so the ground mapped under the
+    # body matches the track contact plane (percentile over the footprint; gain per scan; jumps
+    # larger than contact_max_jump_m are ignored). Ground = near returns within ground_band_m of
+    # the near lowest (their mean per cell).
+    contact_z_correction: true
+    contact_percentile: 50.0   # median: a high percentile chained an upward bias (+2 cm per flat run)
+    contact_min_samples: 12
+    contact_min_returns: 10
+    contact_gain: 0.3
+    contact_max_jump_m: 0.25
+    contact_accept_after: 20     # consecutive larger jumps: the pose height really moved, adopt it
+    ground_band_m: 0.12
+    climb_plane_window: 5
+    climb_max_residual_m: 0.1
+    ground_below_base_m: 0.12    # shadows only beyond observed ground at or below the rover's level (+ max_step)
     # Single unobserved cells between LiDAR rings (striped map beyond ~5 m, EXP_TERRAIN_002 r2) take the
     # mean of >= gap_fill_min_neighbours observed 8-neighbours within gap_fill_max_spread_m (one pass:
     # real holes keep their interior). Traversability only.

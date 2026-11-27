@@ -109,7 +109,17 @@ class LioMapBridge(Node):
         tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
         self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
         self.level = bool(self.declare_parameter("level_correction", True).value)
-        self.level_z = None  # map -> odom z held under level_correction
+        self.level_z = None  # map -> odom z under level_correction (held; optionally follows GLIM)
+        # level_z_time_constant_s > 0 makes the z follow GLIM's height with a first-order filter, frozen
+        # while turning and shortly after. Off by default: GLIM's height is weak (the ground band is not
+        # matched) and jumped ~0.3 m after a LiDAR outage; followed, that jump became permanent map
+        # obstacles (R12 EXP_SURVEY_006 regression, 2026-11-25). map_projection's ground-contact
+        # correction keeps the map consistent with the EKF height drift instead (EXP_TERRAIN_003).
+        self.level_z_tau = float(self.declare_parameter("level_z_time_constant_s", 0.0).value)
+        self.level_z_max_yaw_rate = float(self.declare_parameter("level_z_max_yaw_rate", 0.2).value)
+        self.level_z_turn_hold = float(self.declare_parameter("level_z_turn_hold_s", 2.0).value)
+        self.last_glim = None  # (stamp s, yaw) of the previous GLIM pose
+        self.last_turn = -math.inf  # stamp of the last GLIM pose seen turning
         self.add_on_set_parameters_callback(self.on_parameters)
 
         self.base_to_imu = from_xyz_rpy(imu_xyz, imu_rpy)
@@ -180,8 +190,19 @@ class LioMapBridge(Node):
             level = np.eye(4)
             level[:3, :3] = [[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]
             level[:3, 3] = map_to_base[:3, 3] - level[:3, :3] @ odom_to_base[:3, 3]
+            stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+            glim_z = float(level[2, 3])
+            base_yaw = yaw_of(map_to_base[:3, :3])  # the rover's heading (map -> odom yaw barely moves)
             if self.level_z is None:
-                self.level_z = float(level[2, 3])
+                self.level_z = glim_z
+            elif self.level_z_tau > 0.0 and self.last_glim is not None and stamp > self.last_glim[0]:
+                dt = stamp - self.last_glim[0]
+                dyaw = math.atan2(math.sin(base_yaw - self.last_glim[1]), math.cos(base_yaw - self.last_glim[1]))
+                if abs(dyaw) / dt > self.level_z_max_yaw_rate:
+                    self.last_turn = stamp
+                elif stamp - self.last_turn >= self.level_z_turn_hold:
+                    self.level_z += min(1.0, dt / self.level_z_tau) * (glim_z - self.level_z)
+            self.last_glim = (stamp, base_yaw)
             level[2, 3] = self.level_z
             candidate = level
             map_to_base = candidate @ odom_to_base

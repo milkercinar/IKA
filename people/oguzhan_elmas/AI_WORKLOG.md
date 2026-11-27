@@ -4,6 +4,55 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-25 — R16-SLOPES-061 — Eğimler, harita yüksekliği tutarlılığı, sim-v0.1 terfisi ve v0.2 kararı
+
+- Kayıt durumu: PARTIAL (eğim dilimi kabul edildi ve teslim edildi; dağ parkuru EXP_TERRAIN_004 geçmiyor; R16 `TODO`)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - Yetki: "yarın sabaha kadar geliştir ve testler yap"; "durma hiç. tam gaz devam et. testlere ve sonuçlarına göre aksiyonlara devam".
+  - Kararlar: "dünkü düz alanlarda giden sürüm v0.1 olsun, bugün bitireceğimiz engebeli alanlarda hareket edebilen sürüm v0.2 olsun"; "2. madde de uygun, 3 sn beklemsi olur"; "3. madde uygun, ileride farklılık olursa değiştiririz eğim ayarını"; "bu adımları sen de yapabilirsin ben sana güveniyorum".
+  - `sim-v0.1` etiketini ve `main` terfisini (`7b55017..c78ba95`) kendisi yaptı.
+  - Onay konularının sade anlatılmasını istedi.
+- İstek ve kapsam: Eğim parkurunu geçirmek; bol test ve sonuca göre düzeltme; sürüm ve açılış kararlarını kayda geçirmek.
+- Başlangıç durumu: `origin/develop` `621301a`. Doğrulanan: araç 15° rampaya çıkıp platformda dönemiyordu; düz eşleme recall'u WIP kodunda 0.786'ya düşmüştü.
+- Ayrıntılı yapılanlar:
+  - Kök neden analizi (r8–r12): "LiDAR kenar noktası" hipotezi ham bulut kaydıyla çürütüldü; asıl neden palet kaymasıyla şişen yükseklik (+0.22 m).
+  - Zemin teması yükseklik düzeltmesi. Medyana geçildi: %75'lik dilim düz alanda her koşuda +2 cm yanlılık zincirliyordu.
+  - GLIM z izleyicisi denendi. LiDAR kesintisinde sıçradığı için kapatıldı (tam kabulde yakalanan EXP_SURVEY_006 gerilemesi).
+  - Tırmanılabilir eğim kuralı düzlemsellik ve "duran bir şey yok" koşullarıyla sıkılaştırıldı. A/B eşleme koşuları yapıldı.
+  - Sürüm/ADR/kontrol listesi kayıtları.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_navigation/{scripts/map_projection.py,scripts/terrain_hazards.py,scripts/lio_map_bridge.py,config/map_projection.yaml,config/nav2_simulation.yaml,test/test_terrain_hazards.py,README.md}`;
+  - `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py}`; `config/simulation/vehicle_model.yaml`;
+  - `ros2_ws/src/rover_simulation/{config/rough_terrain.yaml,scripts/generate_rough_terrain.py,test/test_rough_terrain.py,CMakeLists.txt}`;
+  - `ros2_ws/src/rover_bringup/{test/test_sim_terrain_slopes.py,test/test_sim_terrain_mountain.py,test/test_sim_mapping.py,CMakeLists.txt}`; `scripts/run_sim_acceptance.sh`;
+  - `DECISIONS.md`; `docs/11_testing/{SIM_V0_1_RELEASE_CHECKLIST.md,SIM_V0_2_RELEASE_CHECKLIST.md}`; `docs/04_software/GIT_WORKFLOW.md`; `docs/03_hardware/PHYSICAL_PLATFORM_INTEGRATION_ARCHITECTURE.md`;
+  - `workspaces/rover_core/experiments/{EXP_TERRAIN_003.md,EXP_TERRAIN_004.md}`; `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`; `workspaces/_shared/HANDOFF.md`; bu dosya.
+- Kararlar ve contract etkisi:
+  - ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+  - ADR "R16 Eğimler" ve "Simülasyon Sürümleri" eklendi. GLIM `NAIVE` ve R16 konum ADR'leri Oğuzhan onaylı.
+  - Eğim sınırları simülasyon yer tutucusu; araç verisiyle değişebilir.
+- Doğrulama:
+  - EXP_TERRAIN_003 3/3; EXP_SURVEY_006 3/3; EXP_TERRAIN_002 3/3; düz eşleme 3/3 (aynı kod `9f1b3e3`).
+  - `run_sim_acceptance.sh all` 21/21 (dağ hariç).
+  - Birim 277 test 0 hata; yerel CI doğrulayıcıları 6/6.
+- Çalıştırılmayanlar:
+  - dağ parkuru geçmiyor;
+  - devrilme bekçisinin Gazebo senaryo testi (30° denemesinde harita kapısı önce durduruyor);
+  - merdiven; fiziksel hiçbir şey;
+  - Ground Station ile elle gösterim.
+- Git teslimi: `feature/r16-slopes-wip` → yerel CI → `origin/develop` (fast-forward). `sim-v0.1` terfisini Oğuzhan yaptı.
+- Handoff ve bağımlılıklar:
+  - İlker: W09 tabanı `sim-v0.1` = `c78ba95`;
+  - herkes: fiziksel açılışta 3 s bekleme;
+  - mekanik: palet ve merdiven girdileri (açık).
+- Açık riskler ve TBD:
+  - Gerçek araçta palet kayması ve IMU kalitesi harita yüksekliğini belirler.
+  - GLIM yamaçta dönüşte ve LiDAR kesintisinde kopabiliyor.
+  - Küçük kayalar (≤ 0.15 m) tasarım gereği engel değil.
+- Sonraki adım: EXP_TERRAIN_004 dağ (hücre içi eğim payı denenecek), ardından `sim-v0.2` kontrol listesi.
+
 ## 2026-11-25 — R16-NEGATIVE-OBSTACLES-060 — Zorlu arazi: fizik denemesi, dünya, negatif engeller, konum zinciri düzeltmeleri
 
 - Kayıt durumu: PARTIAL (negatif engel dilimi kabul edildi ve teslim edildi; eğim parkuru, dağ ve devrilme bekçisi `feature/r16-slopes-wip`'te geçmiyor; R16 `TODO`)

@@ -40,7 +40,8 @@ install(DIRECTORY ${TERRAIN_MODELS_DIR}/ DESTINATION share/${PROJECT_NAME}/model
 # MVP R16 rough-terrain test world + ground-truth manifest, generated from
 # config/rough_terrain.yaml at build time (simulation only).
 set(ROUGH_DIR ${CMAKE_CURRENT_BINARY_DIR}/rough_terrain)
-set(ROUGH_OUTPUTS ${ROUGH_DIR}/rough_terrain.sdf ${ROUGH_DIR}/rough_terrain_manifest.yaml)
+set(ROUGH_OUTPUTS ${ROUGH_DIR}/rough_terrain.sdf ${ROUGH_DIR}/rough_terrain_manifest.yaml
+  ${ROUGH_DIR}/models/ika_rough_mountain/meshes/mountain.obj)
 add_custom_command(
   OUTPUT ${ROUGH_OUTPUTS}
   COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_rough_terrain.py
@@ -51,6 +52,7 @@ add_custom_command(
 add_custom_target(rough_terrain_world ALL DEPENDS ${ROUGH_OUTPUTS})
 install(FILES ${ROUGH_DIR}/rough_terrain.sdf DESTINATION share/${PROJECT_NAME}/worlds)
 install(FILES ${ROUGH_DIR}/rough_terrain_manifest.yaml DESTINATION share/${PROJECT_NAME}/config)
+install(DIRECTORY ${ROUGH_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)

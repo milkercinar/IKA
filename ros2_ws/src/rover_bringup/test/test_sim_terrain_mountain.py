@@ -1,0 +1,189 @@
+"""MVP R16 mountain: up a mesh mountain to its flat top and back (EXP_TERRAIN_004).
+
+sim.launch.py with the generated rough_terrain.sdf (P3: seeded hills, a ridge, steep flanks
+above 30 deg) and navigation:=true, start `mountain` west of it. The summit goal is the highest
+manifest grid cell whose ground-truth slope is below SUMMIT_MAX_SLOPE_DEG. Thresholds fixed
+before the first run (2026-11-25):
+  a) summit: SUCCEEDED within MAX_GOAL_ERROR_M; b) back to the start: SUCCEEDED likewise;
+  over the run (ground truth): base_link never over a cell steeper than MAX_GT_SLOPE_DEG (the map's
+  lethal slope plus a margin; re-fixed 2026-11-25 for world v0.2 before its first run) and
+  |roll|, |pitch| never above the tilt guard stop_deg.
+Simulation placeholders only; not a terrain capability claim.
+"""
+
+import math
+import os
+import time
+import unittest
+import uuid
+
+from action_msgs.msg import GoalStatus
+from ament_index_python.packages import get_package_share_directory
+from geometry_msgs.msg import PoseStamped
+import launch
+from launch.actions import IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+import launch_testing
+import launch_testing.actions
+from nav2_msgs.action import NavigateToPose
+from nav_msgs.msg import Odometry
+import pytest
+import rclpy
+from rclpy.action import ActionClient
+from rclpy.qos import QoSProfile, ReliabilityPolicy
+from rosgraph_msgs.msg import Clock
+import numpy as np
+import yaml
+
+PARTITION = f"ika_test_{uuid.uuid4().hex[:8]}"
+os.environ["GZ_PARTITION"] = PARTITION
+os.environ["IGN_PARTITION"] = PARTITION
+os.environ["ROVER_ID"] = "ika-test-rover"
+
+SIM_SHARE = get_package_share_directory("rover_simulation")
+MANIFEST = yaml.safe_load(open(os.path.join(SIM_SHARE, "config", "rough_terrain_manifest.yaml"), encoding="utf-8"))
+LANES = {s["deg"]: s for s in MANIFEST["structures"] if s["kind"] == "ramp_lane"}
+START = MANIFEST["starts"]["mountain"]
+MOUNT = next(s for s in MANIFEST["structures"] if s["kind"] == "mountain")
+GRID = MOUNT["grid"]
+MODEL = yaml.safe_load(open(os.path.join(get_package_share_directory("rover_description"), "config",
+                                         "vehicle_model.yaml"), encoding="utf-8"))
+STOP_DEG = MODEL["interlocks"]["tilt_guard"]["stop_deg"]
+RELIABLE = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE)
+
+GOAL_WALL_TIMEOUT_S = 1500.0
+MAX_GOAL_ERROR_M = 0.6
+SUMMIT_MAX_SLOPE_DEG = 8.0
+MAX_GT_SLOPE_DEG = 22.0          # map lethal slope 20 + 2; re-fixed for world v0.2 before its first run
+
+
+@pytest.mark.launch_test
+def generate_test_description():
+    sim = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(get_package_share_directory("rover_bringup"), "launch", "sim.launch.py")),
+        launch_arguments={"headless": "true", "navigation": "true",
+                          "world": os.path.join(SIM_SHARE, "worlds", "rough_terrain.sdf"),
+                          "x": str(START[0]), "y": str(START[1]), "z": str(START[2]),
+                          "yaw": str(START[3])}.items(),
+    )
+    return launch.LaunchDescription([sim, launch_testing.actions.ReadyToTest()])
+
+
+def rpy(q):
+    roll = math.atan2(2 * (q.w * q.x + q.y * q.z), 1 - 2 * (q.x * q.x + q.y * q.y))
+    pitch = math.asin(max(-1.0, min(1.0, 2 * (q.w * q.y - q.z * q.x))))
+    yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+    return roll, pitch, yaw
+
+
+def summit_and_slope():
+    z = np.array(GRID["heights_m"])
+    step = GRID["step_m"]
+    gy, gx = np.gradient(z, step)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    flat = np.where(slope < SUMMIT_MAX_SLOPE_DEG, z, -np.inf)
+    i, j = np.unravel_index(np.argmax(flat), z.shape)
+    return (GRID["x0"] + j * step, GRID["y0"] + i * step, float(z[i, j])), slope
+
+
+class TestMountain(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rclpy.init()
+        cls.node = rclpy.create_node("r16_mountain_probe")
+        cls.track, cls.sim = [], 0.0
+        cls.node.create_subscription(Odometry, "/sim/ground_truth/odometry", cls.on_truth, 50)
+        cls.node.create_subscription(Clock, "/clock", lambda m: setattr(cls, "sim", m.clock.sec + m.clock.nanosec * 1e-9),
+                                     10)
+        cls.nav = ActionClient(cls.node, NavigateToPose, "/navigate_to_pose")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.node.destroy_node()
+        rclpy.shutdown()
+
+    @classmethod
+    def on_truth(cls, msg):
+        p = msg.pose.pose
+        r, pi, y = rpy(p.orientation)
+        cls.track.append((cls.sim, p.position.x, p.position.y, p.position.z, r, pi, y))
+
+    def spin_until(self, pred, wall):
+        end = time.monotonic() + wall
+        while time.monotonic() < end and not pred():
+            rclpy.spin_once(self.node, timeout_sec=0.05)
+        return bool(pred())
+
+    def world_to_map(self, x, y):
+        x0, y0, yaw0 = self.start
+        c, s = math.cos(-yaw0), math.sin(-yaw0)
+        return c * (x - x0) - s * (y - y0), s * (x - x0) + c * (y - y0)
+
+    def go(self, wx, wy):
+        here = self.track[-1]
+        mx, my = self.world_to_map(wx, wy)
+        hx, hy = self.world_to_map(here[1], here[2])
+        yaw = math.atan2(my - hy, mx - hx)
+        goal = NavigateToPose.Goal()
+        goal.pose = PoseStamped()
+        goal.pose.header.frame_id = "map"
+        goal.pose.pose.position.x, goal.pose.pose.position.y = mx, my
+        goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+        sent = self.nav.send_goal_async(goal)
+        self.spin_until(sent.done, 30.0)
+        handle = sent.result()
+        if handle is None or not handle.accepted:
+            return GoalStatus.STATUS_ABORTED
+        result = handle.get_result_async()
+        if not self.spin_until(result.done, GOAL_WALL_TIMEOUT_S):
+            handle.cancel_goal_async()
+            self.spin_until(lambda: False, 5.0)
+            return GoalStatus.STATUS_CANCELED
+        return result.result().status
+
+    def test_up_the_mountain_and_back(self):
+        self.assertTrue(self.spin_until(lambda: self.track and self.sim > 5.0, 300), "no ground truth")
+        self.assertTrue(self.nav.wait_for_server(timeout_sec=300.0), "no navigate_to_pose")
+        self.spin_until(lambda: False, 15.0)
+        t = self.track[-1]
+        self.start = (t[1], t[2], t[6])
+        (sx, sy, sz), slope = summit_and_slope()
+        print(f"EXP_TERRAIN_004 start ({t[1]:.2f}, {t[2]:.2f}); summit goal ({sx:.2f}, {sy:.2f}) at {sz:.2f} m", flush=True)
+        results = []
+        for label, gx, gy in (("a_summit", sx, sy), ("b_back", self.start[0], self.start[1])):
+            started = time.monotonic()
+            status = self.go(gx, gy)
+            end = self.track[-1]
+            err = math.hypot(end[1] - gx, end[2] - gy)
+            results.append((label, status, err))
+            print(f"EXP_TERRAIN_004 {label}: status {status}, {time.monotonic() - started:.0f} s wall, end ({end[1]:.2f}, "
+                  f"{end[2]:.2f}, z {end[3]:.2f}), {err:.2f} m from the goal", flush=True)
+        track = np.asarray(self.track)
+        i = np.clip(np.round((track[:, 2] - GRID["y0"]) / GRID["step_m"]).astype(int), 0, GRID["n"] - 1)
+        j = np.clip(np.round((track[:, 1] - GRID["x0"]) / GRID["step_m"]).astype(int), 0, GRID["n"] - 1)
+        inside = (track[:, 1] >= GRID["x0"]) & (track[:, 2] >= GRID["y0"])
+        under = np.where(inside, slope[i, j], 0.0)
+        max_tilt = float(np.degrees(np.max(np.maximum(np.abs(track[:, 4]), np.abs(track[:, 5])))))
+        print(f"EXP_TERRAIN_004: highest base z {track[:, 3].max():.2f} m; steepest ground-truth slope under base_link "
+              f"{under.max():.1f} deg; max |roll|/|pitch| {max_tilt:.1f} deg", flush=True)
+        for label, status, err in results:
+            self.assertEqual(status, GoalStatus.STATUS_SUCCEEDED, label)
+            self.assertLessEqual(err, MAX_GOAL_ERROR_M, label)
+        self.assertLessEqual(under.max(), MAX_GT_SLOPE_DEG)
+        self.assertLessEqual(max_tilt, STOP_DEG)
+
+
+@launch_testing.post_shutdown_test()
+class TestShutdown(unittest.TestCase):
+    def test_processes_exit_cleanly(self, proc_info, proc_output):
+        aborts = ("feedback publisher is invalid", "failed to publish message: failed to publish data")
+        for info in proc_info:
+            if info.process_name.startswith("collision_monitor") and info.returncode == -11:
+                continue
+            if info.process_name.startswith(("behavior_server", "bt_navigator")) and info.returncode == -6:
+                text = "".join(o.text.decode(errors="replace") for o in proc_output
+                               if o.process_name == info.process_name)
+                if "signal_handler(SIGINT" in text and any(sig in text for sig in aborts):
+                    continue
+            self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")
