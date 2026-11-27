@@ -5,21 +5,21 @@ eval_ground_anomaly_baseline.py — Evaluation benchmark for EXP_GROUND_001.
 Evaluates deterministic filtering and spatial-temporal clustering baseline
 on ground_anomaly_dataset_v0.1 splits (val, test, train).
 
-Metrics computed strictly per metadata/metrics_definition.yaml:
+Metrics computed per metadata/metrics_definition.yaml:
 - Matching radius: 0.50 m (greedy minimum distance assignment)
-- True Positives (TP): Ground-truth target matched by at least one estimated cluster within match_radius_m
-- False Positives (FP): Estimated anomaly cluster with no ground-truth target within match_radius_m
-- False Negatives (FN): Ground-truth target with zero matching anomaly clusters
-- Duplicate Clusters: Additional clusters matching an already-matched target
-- Event Precision: TP / (TP + FP)
-- Event Recall: TP / (TP + FN)
-- Event F1: 2 * (Precision * Recall) / (Precision + Recall)
+- Separates inert targets from natural geological disturbance
+  (`background_mineralized_pocket`, reported as nuisance alarms).
+- Reports both:
+  1. Inert-only metrics (primary): Inert Recall, Inert Precision (treating
+     unmatched clusters and mineralized-pocket clusters as FP), Inert F1,
+     Nuisance Alarm Rate, and Operator-Screen Precision (treating duplicate
+     clusters as extra operator markers).
+  2. Combined (all 6 target types) metrics for backward-compatible comparison.
 - Centroid Localization Error (mean, median, p95, max)
-- Uncertainty Calibration Ratio: count(error <= reported_uncertainty) / count(total_matched)
-- Duplicate Cluster Ratio: (total_matched_clusters - TP) / max(TP, 1)
-- False Positive Density: FP / surveyed_area_m2
-- Degraded Reading Rejection Rate: rejected_degraded / total_injected_degraded
-- Per-target-type detection statistics
+- Uncertainty Calibration Ratio
+- Duplicate Cluster Ratio
+- False Positive Density (FP / m^2)
+- Degraded Reading Rejection Rate ("N/A" when 0 degraded readings injected)
 
 Safety invariant: All detections are strictly classified as "suspected_hazard".
 Never uses or implies "mine", "cleared", or "safe".
@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -42,8 +43,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from ai.eval.ground_clustering import (
-    HEALTH_DEGRADED,
-    HEALTH_FAULT,
     HEALTH_OK,
     DeterministicGroundFilter,
     GroundAnomalyCluster,
@@ -51,6 +50,36 @@ from ai.eval.ground_clustering import (
     SpatialTemporalClusterer,
     build_perception_payload,
 )
+
+NUISANCE_TARGET_TYPE = "background_mineralized_pocket"
+
+
+def resolve_raw_dir(dataset_dir: Path, data_root: Optional[Path]) -> Path:
+    """Resolves raw/ scenario directory via --data-root, $IKA_DATA_ROOT, or dataset_dir/data."""
+    candidates: List[Path] = []
+    if data_root is not None:
+        candidates.append(data_root / "datasets" / dataset_dir.name / "raw")
+        candidates.append(data_root / dataset_dir.name / "raw")
+        candidates.append(data_root / "raw")
+        candidates.append(data_root)
+
+    env_root = os.environ.get("IKA_DATA_ROOT")
+    if env_root:
+        env_path = Path(env_root)
+        candidates.append(env_path / "datasets" / dataset_dir.name / "raw")
+        candidates.append(env_path / dataset_dir.name / "raw")
+
+    candidates.append(dataset_dir / "data" / "raw")
+
+    for cand in candidates:
+        if cand.is_dir() and any(cand.glob("*.jsonl")):
+            return cand
+
+    searched = ", ".join(str(c) for c in candidates)
+    raise FileNotFoundError(
+        f"Could not locate raw/ scenario JSONL directory. Searched: {searched}. "
+        f"Pass --data-root or set IKA_DATA_ROOT."
+    )
 
 
 def load_scenario(scenario_jsonl: Path) -> List[GroundReading]:
@@ -73,44 +102,17 @@ def load_ground_truth(gt_path: Path) -> Dict[str, Any]:
         return json.load(f)
 
 
-def evaluate_scenario(
-    readings: List[GroundReading],
-    gt_data: Dict[str, Any],
-    filter_stage: DeterministicGroundFilter,
-    clusterer: SpatialTemporalClusterer,
-    scenario_id: str,
-    match_radius_m: float = 0.50,
-) -> Dict[str, Any]:
-    """Runs pipeline on a single scenario and matches against ground truth targets."""
-    # 1. Preprocessing filter
-    passed_readings: List[GroundReading] = []
-    total_degraded_injected = 0
-    rejected_degraded = 0
-
-    for r in readings:
-        is_degraded = (r.health != HEALTH_OK) or (r.signal_quality < 0.50)
-        if is_degraded:
-            total_degraded_injected += 1
-
-        if filter_stage.process(r):
-            passed_readings.append(r)
-        else:
-            if is_degraded:
-                rejected_degraded += 1
-
-    # 2. Spatial-temporal clustering
-    predicted_clusters = clusterer.cluster(passed_readings, scenario_prefix=scenario_id)
-
-    # 3. Ground truth matching strictly per metadata/metrics_definition.yaml
-    gt_targets = gt_data.get("ground_truth_targets", [])
-    survey_area_m2 = float(gt_data.get("survey_area_m2", 144.0))
-
-    # Identify which clusters have at least one ground-truth target within match_radius_m
+def _greedy_match(
+    clusters: List[GroundAnomalyCluster],
+    targets: List[Dict[str, Any]],
+    match_radius_m: float,
+) -> Tuple[set[int], set[int], List[Dict[str, Any]]]:
+    """Matches clusters to a target subset using greedy minimum distance."""
     matched_cluster_indices: set[int] = set()
     candidate_pairs: List[Tuple[float, int, int]] = []
 
-    for c_idx, cluster in enumerate(predicted_clusters):
-        for g_idx, target in enumerate(gt_targets):
+    for c_idx, cluster in enumerate(clusters):
+        for g_idx, target in enumerate(targets):
             tgt_pos = target["position_map"]
             dx = cluster.x_m - tgt_pos["x_m"]
             dy = cluster.y_m - tgt_pos["y_m"]
@@ -119,7 +121,6 @@ def evaluate_scenario(
                 matched_cluster_indices.add(c_idx)
                 candidate_pairs.append((dist, c_idx, g_idx))
 
-    # Greedy minimum distance assignment for 1-to-1 TP pairing
     candidate_pairs.sort(key=lambda x: x[0])
     assigned_targets: set[int] = set()
     assigned_clusters: set[int] = set()
@@ -129,8 +130,8 @@ def evaluate_scenario(
         if g_idx not in assigned_targets and c_idx not in assigned_clusters:
             assigned_targets.add(g_idx)
             assigned_clusters.add(c_idx)
-            cluster = predicted_clusters[c_idx]
-            target = gt_targets[g_idx]
+            cluster = clusters[c_idx]
+            target = targets[g_idx]
             matched_pairs.append({
                 "cluster_id": cluster.anomaly_id,
                 "target_id": target["target_id"],
@@ -148,20 +149,74 @@ def evaluate_scenario(
                 "obs_count": cluster.observation_count,
             })
 
-    # Exact definitions per metadata/metrics_definition.yaml
-    tp_count = len(assigned_targets)
-    fn_count = len(gt_targets) - tp_count
-    fp_count = len(predicted_clusters) - len(matched_cluster_indices)
-    duplicate_count = len(matched_cluster_indices) - tp_count
+    return assigned_targets, matched_cluster_indices, matched_pairs
+
+
+def evaluate_scenario(
+    readings: List[GroundReading],
+    gt_data: Dict[str, Any],
+    filter_stage: DeterministicGroundFilter,
+    clusterer: SpatialTemporalClusterer,
+    scenario_id: str,
+    match_radius_m: float = 0.50,
+) -> Dict[str, Any]:
+    """Runs pipeline on a single scenario and matches against inert & nuisance targets."""
+    passed_readings: List[GroundReading] = []
+    total_degraded_injected = 0
+    rejected_degraded = 0
+
+    for r in readings:
+        is_degraded = (r.health != HEALTH_OK) or (r.signal_quality < 0.50)
+        if is_degraded:
+            total_degraded_injected += 1
+
+        if filter_stage.process(r):
+            passed_readings.append(r)
+        elif is_degraded:
+            rejected_degraded += 1
+
+    predicted_clusters = clusterer.cluster(passed_readings, scenario_prefix=scenario_id)
+
+    all_targets = gt_data.get("ground_truth_targets", [])
+    inert_targets = [t for t in all_targets if t.get("target_type") != NUISANCE_TARGET_TYPE]
+    nuisance_targets = [t for t in all_targets if t.get("target_type") == NUISANCE_TARGET_TYPE]
+    survey_area_m2 = float(gt_data.get("survey_area_m2", 144.0))
+
+    # 1. Inert-only matching (primary)
+    inert_assigned_t, inert_matched_c, inert_pairs = _greedy_match(
+        predicted_clusters, inert_targets, match_radius_m
+    )
+    # 2. Nuisance (mineralized pocket) matching on remaining clusters
+    nuisance_assigned_t, nuisance_matched_c, _ = _greedy_match(
+        predicted_clusters, nuisance_targets, match_radius_m
+    )
+    nuisance_only_c = nuisance_matched_c - inert_matched_c
+
+    # 3. Combined (all 6 types) matching for backward comparison
+    all_assigned_t, all_matched_c, all_pairs = _greedy_match(
+        predicted_clusters, all_targets, match_radius_m
+    )
+
+    tp_inert = len(inert_assigned_t)
+    fn_inert = len(inert_targets) - tp_inert
+    dups_inert = len(inert_matched_c) - tp_inert
+    fp_spurious = len(predicted_clusters) - len(all_matched_c)
+    nuisance_clusters = len(nuisance_only_c)
+    fp_inert_total = fp_spurious + nuisance_clusters
+
+    tp_all = len(all_assigned_t)
+    fn_all = len(all_targets) - tp_all
+    fp_all = fp_spurious
+    dups_all = len(all_matched_c) - tp_all
 
     # Per-target-type breakdown
     target_type_stats: Dict[str, Dict[str, int]] = {}
-    for g_idx, target in enumerate(gt_targets):
+    for g_idx, target in enumerate(all_targets):
         ttype = target.get("target_type", "unknown")
         if ttype not in target_type_stats:
             target_type_stats[ttype] = {"total": 0, "detected": 0}
         target_type_stats[ttype]["total"] += 1
-        if g_idx in assigned_targets:
+        if g_idx in all_assigned_t:
             target_type_stats[ttype]["detected"] += 1
 
     return {
@@ -171,15 +226,45 @@ def evaluate_scenario(
         "total_degraded_injected": total_degraded_injected,
         "rejected_degraded": rejected_degraded,
         "survey_area_m2": survey_area_m2,
-        "ground_truth_target_count": len(gt_targets),
+        "inert_target_count": len(inert_targets),
+        "nuisance_pocket_count": len(nuisance_targets),
+        "ground_truth_target_count": len(all_targets),
         "predicted_cluster_count": len(predicted_clusters),
-        "tp": tp_count,
-        "fp": fp_count,
-        "fn": fn_count,
-        "duplicates": duplicate_count,
-        "matched_pairs": matched_pairs,
+        "tp_inert": tp_inert,
+        "fp_inert_total": fp_inert_total,
+        "fn_inert": fn_inert,
+        "duplicates_inert": dups_inert,
+        "nuisance_pockets_triggered": len(nuisance_assigned_t),
+        "nuisance_clusters": nuisance_clusters,
+        "fp_spurious": fp_spurious,
+        "tp_all": tp_all,
+        "fp_all": fp_all,
+        "fn_all": fn_all,
+        "duplicates_all": dups_all,
+        "inert_pairs": inert_pairs,
+        "all_pairs": all_pairs,
         "target_type_stats": target_type_stats,
         "predicted_clusters": predicted_clusters,
+    }
+
+
+def _loc_stats(pairs: List[Dict[str, Any]]) -> Dict[str, float]:
+    errs = [p["distance_error_m"] for p in pairs]
+    if not errs:
+        return {
+            "centroid_localization_error_mean_m": 0.0,
+            "centroid_localization_error_median_m": 0.0,
+            "centroid_localization_error_p95_m": 0.0,
+            "centroid_localization_error_max_m": 0.0,
+            "uncertainty_calibration_ratio": 0.0,
+        }
+    calib = sum(1 for p in pairs if p["uncertainty_calibrated"])
+    return {
+        "centroid_localization_error_mean_m": round(float(np.mean(errs)), 4),
+        "centroid_localization_error_median_m": round(float(np.median(errs)), 4),
+        "centroid_localization_error_p95_m": round(float(np.percentile(errs, 95)), 4),
+        "centroid_localization_error_max_m": round(float(np.max(errs)), 4),
+        "uncertainty_calibration_ratio": round(float(calib / len(errs)), 4),
     }
 
 
@@ -190,45 +275,50 @@ def compute_aggregate_metrics(
     config_params: Dict[str, Any],
 ) -> Dict[str, Any]:
     """Aggregates scenario evaluations into unified benchmark metrics."""
-    total_tp = sum(r["tp"] for r in scenario_results)
-    total_fp = sum(r["fp"] for r in scenario_results)
-    total_fn = sum(r["fn"] for r in scenario_results)
-    total_gt = sum(r["ground_truth_target_count"] for r in scenario_results)
     total_clusters = sum(r["predicted_cluster_count"] for r in scenario_results)
     total_area_m2 = sum(r["survey_area_m2"] for r in scenario_results)
-    total_duplicates = sum(r["duplicates"] for r in scenario_results)
     total_degraded_injected = sum(r["total_degraded_injected"] for r in scenario_results)
     total_degraded_rejected = sum(r["rejected_degraded"] for r in scenario_results)
 
-    precision = float(total_tp / (total_tp + total_fp)) if (total_tp + total_fp) > 0 else 0.0
-    recall = float(total_tp / (total_tp + total_fn)) if (total_tp + total_fn) > 0 else 0.0
-    f1 = float(2.0 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
+    # Inert-only primary aggregates
+    total_inert = sum(r["inert_target_count"] for r in scenario_results)
+    total_pockets = sum(r["nuisance_pocket_count"] for r in scenario_results)
+    tp_inert = sum(r["tp_inert"] for r in scenario_results)
+    fp_inert = sum(r["fp_inert_total"] for r in scenario_results)
+    fn_inert = sum(r["fn_inert"] for r in scenario_results)
+    dups_inert = sum(r["duplicates_inert"] for r in scenario_results)
+    pockets_triggered = sum(r["nuisance_pockets_triggered"] for r in scenario_results)
+    nuisance_clusters = sum(r["nuisance_clusters"] for r in scenario_results)
+    fp_spurious = sum(r["fp_spurious"] for r in scenario_results)
 
+    prec_inert = float(tp_inert / (tp_inert + fp_inert)) if (tp_inert + fp_inert) > 0 else 0.0
+    rec_inert = float(tp_inert / (tp_inert + fn_inert)) if (tp_inert + fn_inert) > 0 else 0.0
+    f1_inert = float(2.0 * prec_inert * rec_inert / (prec_inert + rec_inert)) if (prec_inert + rec_inert) > 0 else 0.0
+    op_prec_inert = float(tp_inert / total_clusters) if total_clusters > 0 else 0.0
+    nuisance_rate = float(pockets_triggered / total_pockets) if total_pockets > 0 else None
+
+    # Combined (all 6 types) aggregates
+    total_all = sum(r["ground_truth_target_count"] for r in scenario_results)
+    tp_all = sum(r["tp_all"] for r in scenario_results)
+    fp_all = sum(r["fp_all"] for r in scenario_results)
+    fn_all = sum(r["fn_all"] for r in scenario_results)
+    dups_all = sum(r["duplicates_all"] for r in scenario_results)
+
+    prec_all = float(tp_all / (tp_all + fp_all)) if (tp_all + fp_all) > 0 else 0.0
+    rec_all = float(tp_all / (tp_all + fn_all)) if (tp_all + fn_all) > 0 else 0.0
+    f1_all = float(2.0 * prec_all * rec_all / (prec_all + rec_all)) if (prec_all + rec_all) > 0 else 0.0
+    op_prec_all = float(tp_all / total_clusters) if total_clusters > 0 else 0.0
+
+    inert_pairs: List[Dict[str, Any]] = []
     all_pairs: List[Dict[str, Any]] = []
     for r in scenario_results:
-        all_pairs.extend(r["matched_pairs"])
+        inert_pairs.extend(r["inert_pairs"])
+        all_pairs.extend(r["all_pairs"])
 
-    distance_errors = [p["distance_error_m"] for p in all_pairs]
-    if distance_errors:
-        cle_mean = float(np.mean(distance_errors))
-        cle_median = float(np.median(distance_errors))
-        cle_p95 = float(np.percentile(distance_errors, 95))
-        cle_max = float(np.max(distance_errors))
-        calibrated_count = sum(1 for p in all_pairs if p["uncertainty_calibrated"])
-        calib_ratio = float(calibrated_count / len(distance_errors))
-    else:
-        cle_mean = 0.0
-        cle_median = 0.0
-        cle_p95 = 0.0
-        cle_max = 0.0
-        calib_ratio = 0.0
-
-    duplicate_ratio = float(total_duplicates / max(total_tp, 1))
-    fp_density_per_m2 = float(total_fp / total_area_m2) if total_area_m2 > 0 else 0.0
-    degraded_rejection_rate = (
-        float(total_degraded_rejected / total_degraded_injected)
+    degraded_rejection_rate: Optional[float] = (
+        round(float(total_degraded_rejected / total_degraded_injected), 4)
         if total_degraded_injected > 0
-        else 1.0
+        else None
     )
 
     target_type_breakdown: Dict[str, Dict[str, Any]] = {}
@@ -242,10 +332,16 @@ def compute_aggregate_metrics(
     for ttype, stats in target_type_breakdown.items():
         tot = stats["total"]
         det = stats["detected"]
-        stats["recall"] = float(round(det / tot, 4)) if tot > 0 else 0.0
+        rate = float(round(det / tot, 4)) if tot > 0 else 0.0
+        if ttype == NUISANCE_TARGET_TYPE:
+            stats["nuisance_trigger_rate"] = rate
+            stats["role"] = "geological_disturbance_nuisance"
+        else:
+            stats["recall"] = rate
+            stats["role"] = "inert_target"
 
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "experiment_id": experiment_id,
         "split": split_name,
         "evaluated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -253,29 +349,47 @@ def compute_aggregate_metrics(
         "summary": {
             "total_scenarios": len(scenario_results),
             "surveyed_area_total_m2": round(total_area_m2, 2),
-            "ground_truth_targets_total": total_gt,
+            "inert_targets_total": total_inert,
+            "nuisance_pockets_total": total_pockets,
+            "ground_truth_targets_total_all_types": total_all,
             "predicted_clusters_total": total_clusters,
-            "true_positives": total_tp,
-            "false_positives": total_fp,
-            "false_negatives": total_fn,
-            "duplicate_clusters": total_duplicates,
+            "markers_per_inert_target": round(float(total_clusters / max(total_inert, 1)), 4),
+            "markers_per_all_target": round(float(total_clusters / max(total_all, 1)), 4),
+            "true_positives_inert": tp_inert,
+            "false_positives_inert_total": fp_inert,
+            "false_positives_spurious_only": fp_spurious,
+            "nuisance_clusters_mineralized_pocket": nuisance_clusters,
+            "false_negatives_inert": fn_inert,
+            "duplicate_clusters_inert": dups_inert,
         },
         "primary_metrics": {
-            "event_precision": round(precision, 4),
-            "event_recall": round(recall, 4),
-            "event_f1": round(f1, 4),
+            "evaluation_scope": "inert_targets_only (background_mineralized_pocket counted as nuisance FP)",
+            "event_precision": round(prec_inert, 4),
+            "event_recall": round(rec_inert, 4),
+            "event_f1": round(f1_inert, 4),
+            "operator_screen_precision_with_duplicates": round(op_prec_inert, 4),
+            "nuisance_alarm_trigger_rate": round(nuisance_rate, 4) if nuisance_rate is not None else None,
+            "nuisance_pockets_triggered": pockets_triggered,
         },
-        "localization_metrics": {
-            "centroid_localization_error_mean_m": round(cle_mean, 4),
-            "centroid_localization_error_median_m": round(cle_median, 4),
-            "centroid_localization_error_p95_m": round(cle_p95, 4),
-            "centroid_localization_error_max_m": round(cle_max, 4),
-            "uncertainty_calibration_ratio": round(calib_ratio, 4),
+        "combined_all_6_types_metrics": {
+            "note": "Includes background_mineralized_pocket as positive target for backward comparison",
+            "tp": tp_all,
+            "fp": fp_all,
+            "fn": fn_all,
+            "duplicate_clusters": dups_all,
+            "event_precision": round(prec_all, 4),
+            "event_recall": round(rec_all, 4),
+            "event_f1": round(f1_all, 4),
+            "operator_screen_precision_with_duplicates": round(op_prec_all, 4),
         },
+        "localization_metrics": _loc_stats(inert_pairs),
+        "localization_metrics_all_6_types": _loc_stats(all_pairs),
         "operational_metrics": {
-            "duplicate_cluster_ratio": round(duplicate_ratio, 4),
-            "false_positive_density_per_m2": round(fp_density_per_m2, 6),
-            "degraded_rejection_rate": round(degraded_rejection_rate, 4),
+            "duplicate_cluster_ratio_inert": round(float(dups_inert / max(tp_inert, 1)), 4),
+            "duplicate_cluster_ratio_all": round(float(dups_all / max(tp_all, 1)), 4),
+            "false_positive_density_inert_per_m2": round(float(fp_inert / total_area_m2), 6) if total_area_m2 > 0 else 0.0,
+            "false_positive_density_spurious_per_m2": round(float(fp_spurious / total_area_m2), 6) if total_area_m2 > 0 else 0.0,
+            "degraded_rejection_rate": degraded_rejection_rate,
             "total_degraded_injected": total_degraded_injected,
             "total_degraded_rejected": total_degraded_rejected,
         },
@@ -283,11 +397,13 @@ def compute_aggregate_metrics(
         "scenarios": [
             {
                 "scenario_id": r["scenario_id"],
-                "tp": r["tp"],
-                "fp": r["fp"],
-                "fn": r["fn"],
-                "duplicates": r["duplicates"],
-                "gt_count": r["ground_truth_target_count"],
+                "tp_inert": r["tp_inert"],
+                "fp_inert": r["fp_inert_total"],
+                "fn_inert": r["fn_inert"],
+                "duplicates_inert": r["duplicates_inert"],
+                "nuisance_triggered": r["nuisance_pockets_triggered"],
+                "inert_count": r["inert_target_count"],
+                "pocket_count": r["nuisance_pocket_count"],
                 "pred_count": r["predicted_cluster_count"],
             }
             for r in scenario_results
@@ -300,6 +416,7 @@ def run_benchmark(
     split_name: str,
     experiment_id: str,
     output_dir: Path,
+    data_root: Optional[Path] = None,
     signal_threshold: float = 0.28,
     eps_m: float = 0.45,
     min_samples: int = 4,
@@ -311,7 +428,7 @@ def run_benchmark(
         raise FileNotFoundError(f"Split file not found: {splits_file}")
 
     scenario_ids = [line.strip() for line in splits_file.read_text(encoding="utf-8").splitlines() if line.strip()]
-    raw_dir = dataset_dir / "data" / "raw"
+    raw_dir = resolve_raw_dir(dataset_dir, data_root)
 
     filter_stage = DeterministicGroundFilter(
         signal_threshold=signal_threshold,
@@ -333,7 +450,7 @@ def run_benchmark(
         gt_path = raw_dir / f"{sc_id}_ground_truth.json"
 
         if not jsonl_path.exists() or not gt_path.exists():
-            raise FileNotFoundError(f"Scenario files missing for {sc_id}")
+            raise FileNotFoundError(f"Scenario files missing for {sc_id} in {raw_dir}")
 
         readings = load_scenario(jsonl_path)
         gt_data = load_ground_truth(gt_path)
@@ -373,7 +490,6 @@ def run_benchmark(
     with open(metrics_file, "w", encoding="utf-8", newline="\n") as f:
         json.dump(metrics, f, indent=2)
 
-    # Save an example canonical ROS / Ground Station perception payload
     if all_predicted_clusters:
         example_payload = build_perception_payload(
             anomalies=all_predicted_clusters[:10],
@@ -393,7 +509,13 @@ def main() -> None:
         "--dataset",
         type=Path,
         default=ROOT / "ai" / "datasets" / "ground_anomaly_dataset_v0.1",
-        help="Path to ground anomaly dataset directory",
+        help="Path to ground anomaly dataset metadata/splits directory",
+    )
+    parser.add_argument(
+        "--data-root",
+        type=Path,
+        default=None,
+        help="Optional data root containing datasets/ground_anomaly_dataset_v0.1/raw (or falls back to $IKA_DATA_ROOT and dataset/data/raw)",
     )
     parser.add_argument(
         "--split",
@@ -442,10 +564,11 @@ def main() -> None:
 
     splits = ["val", "test"] if args.split == "all" else [args.split]
 
-    print(f"==================================================")
-    print(f"=== EXP_GROUND_001 Ground Baseline Evaluation ===")
-    print(f"==================================================")
+    print("==================================================")
+    print("=== EXP_GROUND_001 Ground Baseline Evaluation ===")
+    print("==================================================")
     print(f"Dataset:          {args.dataset}")
+    print(f"Data Root:        {args.data_root or os.environ.get('IKA_DATA_ROOT') or 'repo-local'}")
     print(f"Experiment ID:    {args.experiment}")
     print(f"Signal threshold: {args.signal_threshold}")
     print(f"Clustering (eps): {args.eps} m")
@@ -460,6 +583,7 @@ def main() -> None:
             split_name=sp,
             experiment_id=args.experiment,
             output_dir=args.output_dir,
+            data_root=args.data_root,
             signal_threshold=args.signal_threshold,
             eps_m=args.eps,
             min_samples=args.min_samples,
@@ -467,23 +591,34 @@ def main() -> None:
         )
 
         p = metrics["primary_metrics"]
+        comb = metrics["combined_all_6_types_metrics"]
         loc = metrics["localization_metrics"]
         op = metrics["operational_metrics"]
         summ = metrics["summary"]
 
-        print(f"\n[Split: {sp.upper()}] (Scenarios: {summ['total_scenarios']}, GT Targets: {summ['ground_truth_targets_total']})")
-        print(f"  TP: {summ['true_positives']} | FP: {summ['false_positives']} | FN: {summ['false_negatives']} | Duplicates: {summ['duplicate_clusters']}")
-        print(f"  Event Precision: {p['event_precision']:.4f}")
-        print(f"  Event Recall:    {p['event_recall']:.4f}")
-        print(f"  Event F1:        {p['event_f1']:.4f}")
-        print(f"  CLE Mean:        {loc['centroid_localization_error_mean_m']:.4f} m (Median: {loc['centroid_localization_error_median_m']:.4f} m, p95: {loc['centroid_localization_error_p95_m']:.4f} m)")
-        print(f"  Uncertainty Cal: {loc['uncertainty_calibration_ratio']:.4f}")
-        print(f"  Duplicate Ratio: {op['duplicate_cluster_ratio']:.4f}")
-        print(f"  FP Density:      {op['false_positive_density_per_m2']:.6f} / m^2")
-        print(f"  Degraded Reject: {op['degraded_rejection_rate']:.4f} ({op['total_degraded_rejected']}/{op['total_degraded_injected']})")
+        deg_str = (
+            f"{op['degraded_rejection_rate']:.4f} ({op['total_degraded_rejected']}/{op['total_degraded_injected']})"
+            if op["degraded_rejection_rate"] is not None
+            else "N/A (0/0)"
+        )
+
+        print(f"\n[Split: {sp.upper()}] (Scenarios: {summ['total_scenarios']}, Inert Targets: {summ['inert_targets_total']}, Nuisance Pockets: {summ['nuisance_pockets_total']})")
+        print(f"  [Inert-Only Primary]")
+        print(f"    TP: {summ['true_positives_inert']} | FP (spurious+nuisance): {summ['false_positives_inert_total']} ({summ['false_positives_spurious_only']}+{summ['nuisance_clusters_mineralized_pocket']}) | FN: {summ['false_negatives_inert']} | Dups: {summ['duplicate_clusters_inert']}")
+        print(f"    Event Precision: {p['event_precision']:.4f} | Event Recall: {p['event_recall']:.4f} | Event F1: {p['event_f1']:.4f}")
+        print(f"    Operator Screen: {summ['predicted_clusters_total']} markers ({summ['markers_per_inert_target']:.2f}/inert target) -> Screen Precision: {p['operator_screen_precision_with_duplicates']:.4f}")
+        print(f"  [Combined 6-Type] TP: {comb['tp']}, FP: {comb['fp']}, Prec: {comb['event_precision']:.4f}, Rec: {comb['event_recall']:.4f}, F1: {comb['event_f1']:.4f}")
+        print(f"  [Localization (Inert)] CLE Mean: {loc['centroid_localization_error_mean_m']:.4f} m (Median: {loc['centroid_localization_error_median_m']:.4f} m, p95: {loc['centroid_localization_error_p95_m']:.4f} m)")
+        print(f"  [Uncertainty Cal]  {loc['uncertainty_calibration_ratio']:.4f}")
+        print(f"  [Duplicate Ratio]  {op['duplicate_cluster_ratio_inert']:.4f} (inert) / {op['duplicate_cluster_ratio_all']:.4f} (all)")
+        print(f"  [FP Density]       {op['false_positive_density_inert_per_m2']:.6f} / m^2 (inert) | {op['false_positive_density_spurious_per_m2']:.6f} / m^2 (spurious)")
+        print(f"  [Degraded Reject]  {deg_str}")
         print("\n  Target Type Breakdown:")
         for ttype, stats in metrics["target_type_breakdown"].items():
-            print(f"    - {ttype:32s}: {stats['detected']}/{stats['total']} (Recall: {stats['recall']:.2f})")
+            if "recall" in stats:
+                print(f"    - {ttype:32s}: {stats['detected']}/{stats['total']} (Recall: {stats['recall']:.2f})")
+            else:
+                print(f"    - {ttype:32s}: {stats['detected']}/{stats['total']} (Nuisance Trigger Rate: {stats['nuisance_trigger_rate']:.2f})")
 
     print("\nBenchmark completed successfully.")
 

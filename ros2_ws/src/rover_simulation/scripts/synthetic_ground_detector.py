@@ -66,6 +66,12 @@ class SyntheticGroundDetector(Node):
         super().__init__("synthetic_ground_detector", **kwargs)
         targets_file = self.declare_parameter("targets_file", "").value
         dimensions_file = self.declare_parameter("dimensions_file", "").value
+        # Test hook (runtime-settable): every reading is degraded while true, as if
+        # the head lost ground contact or its signal for a while (EXP_SURVEY_004).
+        self.declare_parameter("force_degraded", False)
+        # Test hook (runtime-settable): no reading is published while true, as if the
+        # head's driver or cable failed (R12, EXP_SURVEY_007). Status reports ERROR.
+        self.declare_parameter("force_silent", False)
         with open(targets_file, encoding="utf-8") as stream:
             scenario = yaml.safe_load(stream)
         with open(dimensions_file, encoding="utf-8") as stream:
@@ -108,6 +114,9 @@ class SyntheticGroundDetector(Node):
         now = self.get_clock().now()
         if now.nanoseconds == 0:
             return  # sim clock not started yet
+        if bool(self.get_parameter("force_silent").value):
+            self.last_health = GroundDetectorReading.HEALTH_UNKNOWN
+            return
         if self.cfg["dropout_probability"] > 0 and self.rng.random() < self.cfg["dropout_probability"]:
             return
 
@@ -129,6 +138,7 @@ class SyntheticGroundDetector(Node):
             if self.cfg["false_spike_probability"] > 0 and self.rng.random() < self.cfg["false_spike_probability"]:
                 signal += self.cfg["false_spike_amplitude"]
             degraded = self.cfg["degraded_probability"] > 0 and self.rng.random() < self.cfg["degraded_probability"]
+            degraded = degraded or bool(self.get_parameter("force_degraded").value)
             msg.health = GroundDetectorReading.HEALTH_DEGRADED if degraded else GroundDetectorReading.HEALTH_OK
             msg.signal_quality = float(self.cfg["degraded_quality"] if degraded else self.cfg["nominal_quality"])
             msg.normalized_signal = float(min(1.0, max(0.0, signal)))
@@ -168,6 +178,11 @@ def main():
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
+    except RuntimeError:
+        # Humble rclpy can fail to take a message while the SIGINT handler tears
+        # the context down; only that shutdown race is ignored.
+        if rclpy.ok():
+            raise
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

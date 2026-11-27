@@ -1,5 +1,20 @@
 # Aktif Görev - Ortak Entegrasyon
 
+## 2026-11-07 — SHARED-AUTHORITY-030 kapanış
+
+- Status: DONE; PR #24 merge commit `e1c4ab8` `origin/develop` üzerindedir. Aşağıdaki `IN_PROGRESS` satırı entegrasyon öncesi kayıttır.
+- Feature CI: GitHub Actions `validate` run `42385448569` yeşil; `main` değişmedi.
+- Sonraki adım: Zeynep `feature/gs-sim-bridge` işini kendi test/PR akışıyla sürdürür; ekip yeni oturumda `origin/develop`ı çeker.
+
+## 2026-11-07 — SHARED-AUTHORITY-030
+
+- Status: IN_PROGRESS (CI ve `origin/develop` teslimi bekleniyor)
+- İnsan sahibi: Oğuzhan Elmas; işi yapan: Oğuzhan Elmas (AI)
+- Kapsam: Oğuzhan'ın kişisel mikro-onay kapısını kaldırmak; Zeynep'in sim köprüsü/RTK/kısmi tarama/GPU sorularını kayda bağlamak; iki ROS betiğinin execute bit'ini düzeltmek.
+- Branch: `feature/shared-delegated-ownership` (ayrı worktree, `origin/develop` tabanı `4721810`).
+- Contract: ROS/MQTT/schema sürümleri değişmez; yeni topic/frame/API eklenmez.
+- Sonraki adım: repo doğrulamalarını çalıştır, feature CI sonrası `origin/develop`a entegre et.
+
 ## 2026-11-04 — TURAN-MVP-ROUTE-025
 
 - Status: DONE (teslim Git satırında)

@@ -1,0 +1,44 @@
+{
+  "matching_policy": "newest",
+  "duration_s": 62.1,
+  "ros_messages": 373,
+  "mqtt_messages": 305,
+  "matched": 303,
+  "ros_rate_hz": 6.01,
+  "mqtt_rate_hz": 4.91,
+  "not_forwarded": 68,
+  "not_forwarded_share": 0.1889,
+  "unmatched_mqtt": 2,
+  "mqtt_before_ros_window": 2,
+  "schema_errors": 0,
+  "gateway_transit_ms": {
+    "n": 303,
+    "mean": 68.98,
+    "p50": 69.8,
+    "p95": 150.07,
+    "max": 192.73
+  },
+  "negative_transit": 28,
+  "detector_image_age_ms": {
+    "n": 303,
+    "mean": 159.41,
+    "p50": 156.0,
+    "p95": 211.6,
+    "max": 252.0
+  },
+  "end_to_end_ms": {
+    "n": 303,
+    "mean": 228.38,
+    "p50": 221.12,
+    "p95": 327.47,
+    "max": 386.23
+  },
+  "end_to_end_wall_ms_estimate": {
+    "n": 303,
+    "mean": 334.66,
+    "p50": 327.79,
+    "p95": 465.1,
+    "max": 554.23
+  },
+  "non_empty_matched": 86
+}

@@ -7,8 +7,10 @@ Kısa özet:
 ```text
 develop'tan feature branch aç -> çalış/test et -> feature branch'i push et
 -> CI (validate) yeşil -> develop'a PR -> merge -> feature branch silinir
-main'e yalnız Oğuzhan develop'tan terfi ettirir
+main'e yalnız Oğuzhan veya yazılı atanmış release coordinator, release kabulünden sonra terfi ettirir
 ```
+
+Her alan sahibi yeşil CI sonrası kendi feature PR'ını `develop`a onay beklemeden entegre edebilir. Bu, `main` release yetkisi değildir. Ayrıntı: [DECISION_AUTHORITY.md](../01_team/DECISION_AUTHORITY.md).
 
 ## 1. İlk Kurulum (her bilgisayarda bir kez)
 

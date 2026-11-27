@@ -1,0 +1,149 @@
+{
+  "experiment": "EXP_FUSION_001",
+  "created_utc": "2026-11-07T08:40:45+00:00",
+  "scans": 42,
+  "timing_offset_ms": {
+    "n": 42,
+    "mean": 15.524,
+    "p50": 16.0,
+    "p95": 28.0,
+    "max": 40.0
+  },
+  "coverage": {
+    "points": 2243388,
+    "in_front": 1992919,
+    "in_image": 1366175,
+    "visible": 1341793,
+    "visible_share_of_scan": 0.5981,
+    "visible_share_of_in_image": 0.9822,
+    "visible_points_per_scan": {
+      "n": 42,
+      "mean": 31947.452,
+      "p50": 31946.0,
+      "p95": 31958.0,
+      "max": 31960.0
+    }
+  },
+  "target": {
+    "center_base_link_m": [
+      4.0,
+      0.0,
+      0.38
+    ],
+    "size_m": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "colour": "red",
+    "surface_tolerance_m": 0.05,
+    "surround_m": 1.0,
+    "by_perturbation": {
+      "0:0": {
+        "box_points_coloured": 438725,
+        "box_recall_as_target": 0.9932,
+        "surround_points_coloured": 155581,
+        "surround_bleed_as_target": 0.0567,
+        "box_points_projected": 438725,
+        "on_target_pixel_share": 0.9932,
+        "pixel_distance_to_target": {
+          "n": 438725,
+          "mean": 0.009,
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 2.0
+        }
+      },
+      "0.5:0": {
+        "box_points_coloured": 438725,
+        "box_recall_as_target": 0.9813,
+        "surround_points_coloured": 155717,
+        "surround_bleed_as_target": 0.0592,
+        "box_points_projected": 438725,
+        "on_target_pixel_share": 0.9813,
+        "pixel_distance_to_target": {
+          "n": 438725,
+          "mean": 0.069,
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 8.0
+        }
+      },
+      "1:0": {
+        "box_points_coloured": 438725,
+        "box_recall_as_target": 0.9714,
+        "surround_points_coloured": 155660,
+        "surround_bleed_as_target": 0.0639,
+        "box_points_projected": 438725,
+        "on_target_pixel_share": 0.9714,
+        "pixel_distance_to_target": {
+          "n": 438725,
+          "mean": 0.2,
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 14.0
+        }
+      },
+      "2:0": {
+        "box_points_coloured": 438725,
+        "box_recall_as_target": 0.9452,
+        "surround_points_coloured": 155889,
+        "surround_bleed_as_target": 0.0731,
+        "box_points_projected": 438725,
+        "on_target_pixel_share": 0.9452,
+        "pixel_distance_to_target": {
+          "n": 438725,
+          "mean": 0.698,
+          "p50": 0.0,
+          "p95": 3.0,
+          "max": 25.0
+        }
+      },
+      "0:0.02": {
+        "box_points_coloured": 438725,
+        "box_recall_as_target": 0.9841,
+        "surround_points_coloured": 155581,
+        "surround_bleed_as_target": 0.0575,
+        "box_points_projected": 438725,
+        "on_target_pixel_share": 0.9841,
+        "pixel_distance_to_target": {
+          "n": 438725,
+          "mean": 0.046,
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 7.0
+        }
+      },
+      "0:0.05": {
+        "box_points_coloured": 438725,
+        "box_recall_as_target": 0.972,
+        "surround_points_coloured": 155708,
+        "surround_bleed_as_target": 0.0629,
+        "box_points_projected": 438725,
+        "on_target_pixel_share": 0.972,
+        "pixel_distance_to_target": {
+          "n": 438725,
+          "mean": 0.19,
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 13.0
+        }
+      },
+      "0:0.10": {
+        "box_points_coloured": 438725,
+        "box_recall_as_target": 0.9462,
+        "surround_points_coloured": 155990,
+        "surround_bleed_as_target": 0.0684,
+        "box_points_projected": 438725,
+        "on_target_pixel_share": 0.9462,
+        "pixel_distance_to_target": {
+          "n": 438725,
+          "mean": 0.654,
+          "p50": 0.0,
+          "p95": 2.0,
+          "max": 25.0
+        }
+      }
+    }
+  }
+}

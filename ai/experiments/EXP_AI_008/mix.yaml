@@ -1,0 +1,15 @@
+# Training input for EXP_AI_008 (built by ai/datasets/tools/export_rfdetr_mix.py).
+# v0.2 sim train is used in full; a seeded v0.1 photo subset keeps the photo domain in training
+# so the model does not forget it. Validation weights both domains equally (200 + 200).
+name: exp_ai_008_v02_plus_v01subset
+seed: 20261105
+output_dir: experiments/EXP_AI_008/rfdetr_mix
+folders:
+  train:
+    - {definition: ai/datasets/dataset_v0.2, split: train, take: all}
+    - {definition: ai/datasets/dataset_v0.1, split: train, take: 2000}
+  valid:
+    - {definition: ai/datasets/dataset_v0.2, split: val, take: all}
+    - {definition: ai/datasets/dataset_v0.1, split: val, take: 200}
+  test:
+    - {definition: ai/datasets/dataset_v0.2, split: test, take: all}

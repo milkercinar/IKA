@@ -1,5 +1,55 @@
 # Status - Ground Station
 
+## 2026-11-26 - GS-HARDWARE-GNSS-001 (W06) donanım teslim durumu + düşük GNSS fix koruması
+
+- Sağ sütunda "Donanım teslim durumu" paneli: `config/hardware/bom.yaml` salt okunur; Ölçüldü 0, Geldi (ölçülmedi) 7, Gelecek 0, Gelmedi 16 (2026-10-25 dosyası). Ekrandaki verinin simülasyon olduğu ayrıca yazılır.
+- Düşük GNSS fix koruması: mutlak konum yalnız RTK fixed ile; contract'ta fix alanı olmadığı için şu an hep kapalı. WGS84 konum gelirse sayı gösterilmez ("WGS84 gizlendi" + uyarı), WGS84 hedefi `409 GNSS_FIX_LOW`.
+- Fake regresyonu geçti (navigate, alan taraması, yeniden bağlanma testi). Gazebo regresyonu TURAN açılınca.
+
+## 2026-11-26 - GS-G03-REHEARSAL-001 G03 provası (Ground tarafı)
+
+- Ground Station tarafı G03 akışı uçtan uca çalıştı (Fake Rover): alan seçimi, tarama, şüpheli nokta, görev durumu, olay kaydı, 3B görünüm, broker kesintisinden kendiliğinden dönüş.
+- Gazebo kısmı açık: develop'taki `rover_gateway` ile GS'de kod değişikliği gerekmiyor (yalnız `MQTT_HOST`), ama TURAN 2026-11-26 itibarıyla 10 gündür çevrimdışı.
+
+## 2026-11-26 - GS-FAKE-RECONNECT-001 Fake Rover yeniden bağlanma
+
+- Fake Rover broker geri gelince en geç ~10 sn'de yeniden bağlanır (önce 22 sn ölçülmüştü; paho varsayılanı 120 sn'ye kadar çıkar). Gateway ve backend ile aynı sınır.
+- Doğrulama 2026-11-26 macOS: Fake Rover 21 test (gerçek broker kesinti testi dahil).
+- G03 hazırlığı: develop'taki `rover_gateway` survey_area dahil uçtan uca çalışıyor (EXP_GATEWAY_001); GS'de kod değişikliği gerekmiyor, yalnız `MQTT_HOST`. TURAN 2026-11-26 itibarıyla 10 gündür çevrimdışı; prova TURAN açılınca ya da Oğuzhan'ın bilgisayarında yapılacak.
+
+## 2026-11-25 - GS-EVENTS-RECONNECT-001 (W05) olay kaydı, yeniden bağlanma, 2B/3B senkron
+
+- Backend: `events.py` (yalnız değişiklikler olay olur: broker bağlandı/koptu/ulaşılamıyor/geri geldi + kesinti süresi; rover ilk veri/10 sn sessiz/geri; komut gönderildi/broker yokken engellendi/şema hatası; görev durumu, tarama fazı, yeni şüpheli nokta; telemetri durum/sağlık değişimi; reddedilen mesaj 30 sn'de bir). `GET /api/events`, /ws snapshot'ında olay listesi + canlı `event` mesajı. Olaylar `ground_station/backend/logs/events.jsonl` dosyasına da yazılır (git dışı), yeniden açılışta geri okunur. Komutlar broker yokken bekletilmez (503).
+- Frontend v0.5: haritanın altında "Olay kaydı" paneli (filtre, CSV indir); ekran kendi backend bağlantı olaylarını ekler; backend yokken broker "?" gri; Türkçe komut hata metni; 3B görünüm 2B katmanlarını aynı veriden çizer (alan, çizilen poligon, geçilen yol, plan rota, iz, şüpheli/belirsiz noktalar, hedef), "Rover" düğmesi.
+- Yeniden bağlanma testi `tests/test_reconnect.py`: kendi mosquitto'sunu boş bir portta açar, kapatır, aynı portta tekrar açar; backend kendiliğinden bağlanır, abonelikleri yeniler, yeni komut rover'a ulaşır, kesintide reddedilen komut hiç ulaşmaz.
+- Doğrulama 2026-11-25 macOS: backend 44 passed, frontend [2m[22m [1m[32m44 passed[39m[22m[90m, build temiz; canlı: mosquitto ve backend kapatılıp açıldı, olay paneli kesinti sürelerini gösterdi.
+
+## 2026-11-25 - GS-PERCEPTION-VIEW-001 (W07) AI tespitleri ve renkli 3B bulut
+
+- Fake Rover tarafı: `rover-mock-detections` AI örneğindeki `detections.jsonl` mesajlarını `rover/{ROVER_ID}/perception/detections` üzerine kayıttaki hızda yeniden yayınlar (rover_id, message_id, timestamp yenilenir; tespitlere dokunulmaz; her mesaj gönderilmeden şemayla doğrulanır).
+- Backend: `GET /api/cloud` (manifest özeti, `simulated`), `GET /api/cloud/{name}` (yalnız `colorized_scan.ply` / `colorized_map.ply`; `GS_CLOUD_DIR`, varsayılan AI örnek klasörü). Canlı 3B aktarım TBD.
+- Frontend v0.4: "Kamera tespitleri" paneli (16:9 kamera çerçevesinde kutular, liste, model/veri sürümü); `backpack` = "İşaret nesnesi" (mayın/tehlike yazılmaz); boş liste "Şu an tespit yok", 3 s mesaj yoksa "Tespit yayını yok"; son 3 mesajın en az 2'sinde görülmeyen nesne "doğrulanıyor" (tek karelik yanlış alarm, örnekteki kamyon); `runtime_mode` "real" değilse "simulated" etiketi. "3B bulut" sekmesi: Three.js + PLYLoader, `map` çerçevesi, z yukarı (REP-103), rover işareti local_map pozundan.
+- Doğrulama 2026-11-25 macOS: Fake Rover 18, backend 30 + 1 skipped, frontend 29 test, build temiz; canlı replay ile panel ve 3B görünüm denendi.
+
+## 2026-11-11 - GS-BAG-CSV-001 Bag kayıtları CSV/Excel + Kayıtlar paneli
+
+- `ground_station/tools/bag_to_csv.py`: rosbag2 (sqlite3/mcap) -> her topic için bir CSV, `summary.json`, isteğe bağlı tek Excel. ROS gerekmez (`uv run --no-project --with rosbags --with openpyxl python ...`). Büyük diziler (harita, nokta bulutu) yalnız eleman sayısı olarak yazılır.
+- Backend: `GET /api/bags` (`~/ika_bags` altındaki bag'lerin metadata.yaml özeti + hazır dosyalar), `GET /api/bags/{bag}/files/{dosya}` (yalnız .csv/.xlsx, klasör dışına çıkış engelli). Bag içi backend'de açılmaz.
+- Frontend: sağ sütunda "Kayıtlar" paneli (tarih, süre, boyut, topic ve mesaj sayıları, "CSV hazır"/"çevrilmedi", indirme bağlantıları).
+- Doğrulama 2026-11-11 macOS: `demo_drive_20261108` (101 s, 14 topic, 33050 mesaj) çevrildi; backend 32 passed; frontend testleri ve build temiz; panel ve Excel indirme tarayıcıda denendi.
+
+## 2026-11-07 — süreç düzeltmesi
+
+`GS-SURVEY-UI-001` PR #23 `4721810` ile `origin/develop` üzerindedir; eski `PR'a hazır/IN_REVIEW` ve “Oğuzhan teyidi bekleniyor” satırları tarihsel kesittir. Fake Rover'ın `completed + partial` semantiği geçerlidir; RTK kalite alanı yokken `bilinmiyor` gösterimi doğrudur. `GS-SIM-BRIDGE-001` ayrı feature dalında Zeynep'in geliştirme işi olarak kalır; bu kayıt onun doğrulama veya merge kanıtı değildir. [Yetki kararı](../../docs/01_team/DECISION_AUTHORITY.md) uyarınca Ground iç işler ve CI-yeşil `develop` teslimi kaptan onayı beklemez.
+
+## 2026-11-07 - GS-SURVEY-UI-001 (W03) PR'a hazır
+
+- Backend `POST /api/missions/survey` (202): poligonu `command/survey_area` olarak (local_map/map, `survey-policy-v0.1`) şemayla doğrulayıp gönderir; 3 köşeden az poligon 422.
+- Frontend v0.3: "Hedef" / "Alan tarama" sekmeleri; haritada poligon çizme, geri al, temizle; kendini kesen, 3 köşeden az ya da 1 m²'den küçük poligon gönderilmez. Ayrı katmanlar: tarama alanı, geçilen şerit, plan rota (kesik), şüpheli (kırmızı elmas + belirsizlik çemberi) ve belirsiz ("?") noktalar; tarama paneli (faz, alan çubuğu, sayılar, route revizyonu, bitiş kodu, eski veri etiketi). Durum panelinde konum kaynağı: local_map, "RTK: bilinmiyor", WGS84 doğrulanmadı.
+- Terimler: "suspected_hazard" ve "scanned_no_indication"; ekran hiçbir yere "güvenli" demez.
+- Doğrulama 2026-11-04 macOS: backend 25 (broker ile), frontend 20 test, build temiz; canlı Fake Rover taraması completed (24 m² istenen, 14 m² tarandı, 6 m² ulaşılamaz, 1 şüpheli nokta, route rev 2).
+- Ayrıca 2026-11-07: Oğuzhan'ın Gazebo simülasyonu TURAN'da salt okunur köprüyle (`GS-SIM-BRIDGE-001`, ayrı dal `feature/gs-sim-bridge`) bu ekrana bağlandı; ekran koduna dokunmadan yalnız `MQTT_HOST` değişti (W04 ilk madde için ön kanıt).
+
 ## 2026-11-04 Git durum düzeltmesi (Oğuzhan/Zeynep Çakır doküman incelemesi)
 
 `GS-FAKE-002` PR #10 `c998a41` ile `develop`a birleşmiştir; aşağıdaki 2026-11-01 `IN_REVIEW` satırları merge öncesi tarihsel kayıt olarak korunur. Backend v0.1, frontend v0.2 ve Fake Rover v0.2 provider kodu vardır. Survey backend/UI, Gazebo switch, full parity, panorama/RTK/modül/3B stream hâlâ açık; bu düzeltme Zeynep adına yeni uygulama/test iddiası değildir. Güncel ürün hedefi [TURAN Ground](../../docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md) içindedir.

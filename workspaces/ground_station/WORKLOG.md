@@ -1,5 +1,84 @@
 # Worklog - Ground Station
 
+## 2026-11-26 - GS-HARDWARE-GNSS-001 W06 donanım teslim durumu + düşük GNSS fix koruması
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test ve bu kaydın taslağı; önce bulutta çalıştırıldı). Zeynep değişikliği betikle ekledi, testleri ve canlı denemeyi Mac'inde yaptı.
+- Görev: `GS-HARDWARE-GNSS-001`, branch `feature/ground-station-hardware-gnss`
+- Yapılanlar: `GET /api/hardware` + "Donanım teslim durumu" paneli (Ölçüldü / Geldi, ölçülmedi / Gelecek / Gelmedi, bom.yaml salt okunur). `GET /api/gnss` + düşük fix koruması: RTK fixed yoksa WGS84 sayıları gizlenir, uyarı çıkar, WGS84 hedefi `409 GNSS_FIX_LOW`, olay kaydına `gnss_fix_low`. Fake Rover `--wgs84` deneme seçeneği.
+- Çalıştırılmayanlar: Gazebo regresyonu (TURAN çevrimdışı).
+- Contract etkisi: Yok (fix alanı yok, koruma hep açık).
+- Sonraki adım: PR merge; TURAN açılınca Gazebo regresyonu.
+
+## 2026-11-26 - GS-G03-REHEARSAL-001 G03 uçtan uca prova (GS + Fake Rover)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (prova planı, betikler, kayıt taslağı). Provayı Zeynep Mac'inde yürüttü.
+- Görev: `GS-G03-REHEARSAL-001`, branch `feature/g03-prova-kaydi`
+- Yapılanlar: Alan çizme → tarama completed, 1 şüpheli, 3B'de alan/rota/rover, broker 4 dk 45 sn kesinti sonrası rover verisi aynı saniyede döndü; olay kaydı ve ekran kaydı alındı.
+- Çalıştırılmayanlar: Gazebo + rover_gateway kısmı (TURAN 10 gündür çevrimdışı).
+- Contract etkisi: Yok.
+- Sonraki adım: TURAN açılınca Gazebo provası.
+
+## 2026-11-26 - GS-FAKE-RECONNECT-001 Fake Rover yeniden bağlanma süresi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test ve bu kaydın taslağı; önce bulutta çalıştırıldı). Zeynep değişikliği betikle ekledi ve testleri Mac'inde çalıştırdı.
+- Görev: `GS-FAKE-RECONNECT-001`, branch `feature/fake-rover-reconnect`
+- Yapılanlar: `fake_rover.py` paho yeniden bağlanma beklemesi en çok 10 sn (`make_client()`); `tests/test_reconnect.py` (gerçek mosquitto ile 35 sn kesinti, dönüş ≤ 12 sn).
+- Contract etkisi: Yok.
+- Zeynep'in doğrulaması (2026-11-26, macOS): Fake Rover 21 passed.
+- Sonraki adım: G03 simülasyon provası.
+
+## 2026-11-25 - GS-EVENTS-RECONNECT-001 Olay kaydı, yeniden bağlanma ve 2B/3B senkron (W05)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler ve bu kaydın taslağı; önce bulutta mosquitto + Fake Rover + backend + ekran ile broker ve backend kesintisi denendi). Zeynep dosyaları Mac'ine kurulum sayfasındaki betiklerle ekledi, testleri ve canlı denemeyi kendisi çalıştırdı.
+- Görev: `GS-EVENTS-RECONNECT-001`, branch `feature/gs-events-reconnect` (PR #33 üzerine)
+- Yapılanlar: backend `events.py` (EventLog + RoverWatch), transport ve main bağlantısı, `/api/events`, JSONL dosyası; testler `test_events.py` (12) ve `test_reconnect.py` (gerçek mosquitto kapat/aç). Frontend `events.ts`, `EventPanel.tsx`, `scene3d.ts` + testleri, `useRover` bağlantı olayları, TopBar "Broker ?", MissionPanel Türkçe hata, CloudView 2B katmanları.
+- Contract etkisi: Yok.
+- Zeynep'in doğrulaması (2026-11-25, macOS, ROVER_ID ika-dev-zeynep): backend 44 passed, frontend [2m[22m [1m[32m44 passed[39m[22m[90m, build temiz.
+- Çalıştırılmayanlar: Gazebo Gateway ile kesinti denemesi; uzun süreli (saatlik) kesinti; 3B görünümde alan çizme.
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+
+## 2026-11-25 - GS-PERCEPTION-VIEW-001 Tespit paneli ve renkli 3B bulut (W07)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler, ders planı ve bu kaydın taslağı; önce bulutta mosquitto + Fake Rover + replay + backend + ekran ile uçtan uca denendi). Zeynep dosyaları Mac'ine kurulum sayfasındaki betiklerle ekledi, testleri ve canlı denemeyi kendisi çalıştırdı.
+- Görev: `GS-PERCEPTION-VIEW-001`, branch `feature/gs-perception-view`
+- Kaynak: İlker'in `ai/samples/ground_station_v0.1` paketi (131 tespit mesajı, 29 888 noktalık tek tarama, 116 946 noktalık birleşik harita; tamamı simülasyon).
+- Yapılanlar: `replay_detections.py` + 2 test; backend `cloud.py`, iki GET ucu, `test_cloud.py` (4) ve `test_detections.py` (2); frontend `detections.ts` (sınıf adları, 2/3 kare doğrulama, boş/bayat durum) + 6 test, `roverState` son 3 tespit mesajı + 1 test, `DetectionPanel.tsx`, `CloudView.tsx` (Three.js 0.187, lazy yükleme), 2B/3B sekmeleri.
+- Contract etkisi: Yok. Detections şeması 1.0.0 yalnız okundu.
+- Zeynep'in doğrulaması (2026-11-25, macOS, ROVER_ID ika-dev-zeynep): Fake Rover 18 passed, backend 30 passed + 1 skipped, frontend 29 passed, build temiz. Canlı: mosquitto doğrudan çalıştırıldı (`brew services` launchctl hata 5 verdi), replay döngüde; panelde İnsan / İşaret nesnesi kutuları ve boş mesajlarda "Şu an tespit yok" görüldü; tek karelik `truck` doğrulanmadı; 3B sekmesinde PLY bulutu açıldı.
+- Çalıştırılmayanlar: Gazebo'dan canlı tespit; canlı 3B bulut aktarımı (protokol TBD); gerçek kamera görüntüsü üstüne kutu çizimi (video aktarımı TBD).
+- Not: `three` kurulunca `interfaces/tests/validate_repository.py` yerelde `node_modules` içindeki bir README bağlantısına takılabilir (diskteki tüm .md'leri tarıyor); CI temiz checkout'ta etkilenmez.
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+
+## 2026-11-11 - GS-BAG-CSV-001 Bag kayıtlarını CSV'ye çevirme ve Kayıtlar paneli
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler ve bu kaydın taslağı; bulutta gerçek bag ile çeviri ve sahte backend ile panel denendi). Zeynep dosyaları Mac'ine kopyalama sayfasındaki betikle ekledi, çeviriyi, testleri ve tarayıcı denemesini kendisi çalıştırdı.
+- Görev: `GS-BAG-CSV-001`, branch `feature/gs-bag-csv`
+- Yapılanlar: `bag_to_csv.py` (rosbags ile okuma, iç içe alanları düz sütunlara açma, sabitleri atlama, büyük dizileri `.len` olarak yazma, summary.json, --excel); backend `bags.py` + iki GET ucu + 7 test; frontend `bags.ts` yardımcıları + 4 test, `BagsPanel.tsx`, yan sütunda panellerin sıkışmaması için CSS.
+- Contract etkisi: Yok.
+- Zeynep'in doğrulaması (2026-11-11, macOS): gerçek bag çevrildi (14 CSV + xlsx; konum başta ve sonda ~0, yani başlangıca dönüş görünüyor); backend 32 passed; frontend testleri + build temiz; panel listeledi, Excel indirildi.
+- Çalıştırılmayanlar: UI'dan çevirme (komut satırından yapılıyor); bag'i `ros2 bag play` ile oynatma (TURAN'da yapılacak).
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+
+## 2026-11-07 - GS-SURVEY-UI-001 Alan seçip tarama ekranı (W03)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, testler, ders planı ve bu kaydın taslağı; önce bulut kopyasında Fake Rover + backend ile uçtan uca denendi). Zeynep dosyaları kendi Mac'ine ekledi, testleri ve tarayıcıda canlı denemeyi kendisi çalıştırdı.
+- Görev: `GS-SURVEY-UI-001`, branch `feature/ground-station-survey-ui`
+- Yapılanlar: Backend `SurveyRequest` + `POST /api/missions/survey` (2 yeni test). Frontend `survey.ts` (poligon alanı, kendini kesme, gönderim engelleri, şüpheli/belirsiz ayrımı: en az 3 gözlem ve 0.7 güven = şüpheli, altı belirsiz; son survey_status'un mission_id'sine göre katman süzme), `gnss.ts` (RTK bilinmiyor görünümü), `SurveyPanel.tsx`, MapView katmanları ve lejant, MissionPanel sekmeleri, `roverState.ts` görev yolu (pose.mission_id ile).
+- Contract etkisi: Yok. MQTT registry 1.1.0 / payload 1.0.0 yalnız kullanıldı.
+- Zeynep'in doğrulaması (2026-11-04, macOS, mosquitto 127.0.0.1:1883, ROVER_ID ika-dev-zeynep, Fake Rover): backend 24 passed + 1 skipped (broker ile 25), frontend 20 passed, build temiz; tarayıcıda poligon çizilip tarama başlatıldı -> completed, 14 m² tarandı, 6 m² ulaşılamaz, 1 şüpheli nokta, route rev 2, RTK bilinmiyor.
+- Çalıştırılmayanlar: Gerçek Gateway (yok, W06); Gazebo üzerinde tarama (sim görev komutu uygulamıyor); WGS84 poligon.
+- Bilinen küçük eksikler: Biten taramada "eski veri" etiketi görünebilir; sayfa yenilenince çizilen sınır ve şerit kaybolur (yalnız React durumu).
+- Blokaj notu: JSON Gateway yerine Fake Rover'a gidiyor (Gateway Oğuzhan W06). Kısmi bitiş `completed + partial` mi `failed` mı, Oğuzhan teyidi bekleniyor.
+- Sonuç: PR ile develop'a gönderilecek; merge commit TBD.
+- Sonraki adım: W04 Fake -> Gazebo geçiş kanıtı (`GS-SIM-BRIDGE-001`).
+
 ## 2026-11-01 - GS-FAKE-002 Fake Rover alan taraması v0.2
 
 - İnsan sorumlu: Zeynep Çakır

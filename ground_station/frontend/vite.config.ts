@@ -7,6 +7,8 @@ const BACKEND = "127.0.0.1:8000";
 
 export default defineConfig({
   plugins: [react()],
+  // Three.js alone is ~700 kB; it is in its own file, loaded only when the 3D view opens.
+  build: { chunkSizeWarningLimit: 800 },
   server: {
     host: "127.0.0.1",
     port: 5173,

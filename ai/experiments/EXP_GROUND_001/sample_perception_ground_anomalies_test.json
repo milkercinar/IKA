@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "message_id": "3870d113-9d52-481a-8604-868283bbf0b7",
+  "message_id": "610dee32-3f9f-4ac8-83b0-7ad5924a7840",
   "rover_id": "01",
-  "timestamp": "2026-11-07T07:47:31Z",
+  "timestamp": "2026-11-27T17:17:55Z",
   "data": {
     "mission_id": "benchmark-test",
     "coordinate_system": "local_map",

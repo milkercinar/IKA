@@ -4,6 +4,43 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-27 20:20 +03 — AI-GROUND-002 — PR #19 review düzeltmeleri ve origin/develop senkronizasyonu (MVP B3)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Baran Azabağaoğlu
+- İşi yapan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Baran'ın "başlayalım" onayıyla `feature/ai-ground-anomaly-baseline` dalını güncel `origin/develop` (`3d95ec3`) ile birleştirmek ve İlker'in PR #19 üzerindeki 8 maddelik review talebini eksiksiz çözüp doğrulamak.
+- Başlangıç durumu: PR #19 OPEN durumdaydı; `origin/develop` 20+ yeni PR ile ilerlemiş (`sim-v0.1` `main`de yayınlanmış) ve `workspaces/ai_perception/{STATUS,WORKLOG}.md` dosyalarında merge çakışması oluşmuştu.
+- Ayrıntılı yapılanlar:
+  - `origin/develop` (`3d95ec3`) merge edildi; `workspaces/ai_perception/STATUS.md` ve `WORKLOG.md` çakışmaları Hat I ve Hat B kayıtlarının tamamı korunarak çözüldü.
+  - `ai/eval/eval_ground_anomaly_baseline.py` güncellendi:
+    - `--data-root` ve `$IKA_DATA_ROOT/datasets/ground_anomaly_dataset_v0.1/raw` çözümlemesi (`resolve_raw_dir`) eklendi.
+    - `background_mineralized_pocket` (jeolojik bozulma) nuisance alarm olarak ayrıldı; birincil Recall/Precision/F1/CLE yalnız 5 inert hedef sınıfı üzerinden, geriye dönük 6-sınıflı karşılaştırma ise ayrı blokta raporlandı.
+    - Operatör ekranında görünen toplam işaret sayısı (`markers_per_inert_target`) ve mükerrerleri ekstra alarm sayan `operator_screen_precision_with_duplicates` metriği eklendi.
+    - `total_degraded_injected == 0` durumunda `degraded_rejection_rate` `null` / `N/A (0/0)` olarak düzeltildi.
+  - `ai/experiments/EXP_GROUND_001/README.md` güncellendi: parametre seçim gerekçesi ($N_{\min}=4$'ün test spike çiftleri sonrası seçildiği notu dahil), post-hoc hedef notu, Val birleşik belirsizlik kalibrasyonunun 0.9474 < 0.95 olduğu, B4/B5 mükerrer birleştirme planı (`duplicate_cluster_ratio <= 0.10`) ve B4 paylaşılan modül planı eklendi.
+  - Benchmark yeniden koşturularak `metrics_ground_baseline_{val,test}.json` ve örnek payload'lar güncellendi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ai/eval/eval_ground_anomaly_baseline.py`
+  - `ai/experiments/EXP_GROUND_001/{README.md,metrics_ground_baseline_val.json,metrics_ground_baseline_test.json,sample_perception_ground_anomalies_val.json,sample_perception_ground_anomalies_test.json}`
+  - `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`
+  - `people/baran_azabagaoglu/AI_WORKLOG.md`
+- Kararlar ve contract etkisi: none (ROS/MQTT/JSON contract değişmedi).
+- Doğrulama:
+  - `python ai/eval/eval_ground_anomaly_baseline.py --split all` (exit 0):
+    - Val (inert-only: 16 inert, 3 nuisance): TP 16, FP 4 (0 spurious + 4 nuisance), FN 0, Recall 1.0000, Prec 0.8000, F1 0.8889, CLE Mean 0.1347 m, Screen Prec 0.5926 (27 işaret), Degraded N/A (0/0).
+    - Test (inert-only: 38 inert, 5 nuisance): TP 38, FP 6 (1 spurious + 5 nuisance), FN 0, Recall 1.0000, Prec 0.8636, F1 0.9268, CLE Mean 0.1321 m (p95 0.2151 m), Unc Cal 0.9737, Screen Prec 0.5758 (66 işaret), Degraded 1.0000 (2004/2004).
+  - `python ai/eval/eval_ground_anomaly_baseline.py --data-root ai/datasets/ground_anomaly_dataset_v0.1/data --split val` (exit 0).
+  - `python interfaces/tests/validate_repository.py` (exit 0; 115 JSON, 51 YAML, 16 XML, 527 link).
+  - `python interfaces/tests/validate_person_history.py` (exit 0; 9 profil).
+  - `python interfaces/tests/validate_hardware_state.py` (exit 0).
+- Çalıştırılmayanlar: Fiziksel sensör/saha testi ve canlı ROS 2 node'u (B4 kapsamında).
+- Git teslimi: `feature/ai-ground-anomaly-baseline` dalına merge + düzeltme commit'i hazırlanıyor ve `origin/feature/ai-ground-anomaly-baseline` üzerine pushlanacak (PR #19).
+- Handoff ve bağımlılıklar: Mustafa İlker Çınar (PR #19 review taleplerinin tamamı karşılandı, yeniden onay bekleniyor).
+- Açık riskler ve TBD: Mineral ceplerinin tek eşikle inert hedeften ayrışamaması (B6/ML konusu); çoklu şerit geçişi mükerrerleri (B4/B5 durumlu küme birleştirme ile çözülecek).
+- Sonraki adım: PR #19 merge sonrası B4 `/perception/ground_anomalies` ROS 2 node'u (`rover_perception`) ve Oğuzhan R14 handoff'u.
+
 ## 2026-11-07 10:45 +03 — AI-GROUND-002 — Deterministik filtreleme ve uzamsal-zamansal kümeleme baseline'ı (EXP_GROUND_001, MVP B3)
 
 - Kayıt durumu: COMPLETED

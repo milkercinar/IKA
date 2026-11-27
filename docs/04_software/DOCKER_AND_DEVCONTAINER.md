@@ -22,16 +22,18 @@ Both Linux devcontainer definitions declare `hostRequirements.gpu="optional"`. T
 Before reopening the Rover Core container, check that `DISPLAY` is non-empty and the matching `/tmp/.X11-unix` socket exists. If the X server rejects the connection, permit only the current local user:
 
 ```bash
-xhost +SI:localuser:$(id -un)
+xhost +si:localuser:$(id -un)
 ```
 
-Do not use broad `xhost +`. Revoke the entry with the matching `xhost -SI:localuser:$(id -un)` when it is no longer needed. macOS Ground Station development does not use this X11/Gazebo path.
+The server-interpreted family is lowercase `si` (xhost(1)); some xhost builds reject `+SI:` with "unknown address family" (İlker's host, 2026-11-07). Do not use broad `xhost +`. Revoke the entry with the matching `xhost -si:localuser:$(id -un)` when it is no longer needed. macOS Ground Station development does not use this X11/Gazebo path.
 
 After **Reopen in Container**, confirm the same `DISPLAY` value and mounted X11 socket before launching Gazebo/RViz. A socket-visible check proves only transport setup; the first real GUI launch must still be recorded in the Rover Core worklog. If GUI forwarding fails, headless simulation remains valid for automated tests but is not evidence that the GUI path works.
 
+`Dockerfile.sim` also installs CPU `onnxruntime` 1.23.2 (same pin as `Dockerfile.ai`, `numpy<2`) for the optional front-camera detector `sim.launch.py detections:=true` (ADR 2026-11-24 "R11/R15 Algılama"); the ONNX model files come from `ai/tools/fetch_models.sh` (`ai/models/README.md`), not from the image.
+
 `Dockerfile.sim` also compiles upstream DART 6.13.2 and rebuilds the ign-physics 5.4.0 dartsim plugin against it so Gazebo Fortress tracked vehicles actually move (ADR 2026-10-28). This adds roughly 10-15 minutes to a clean image build; the build stops if the installed ign-physics version or the contact-surface detection changes. After pulling this change, rebuild the sim image (`docker compose ... --profile sim build` or **Rebuild Container**); an older image starts but the rover's tracks do not propel it.
 
-Hybrid-graphics laptops (Intel iGPU drives the display, NVIDIA dGPU present): without PRIME offload, Gazebo/RViz inside the container fall back to software OpenGL (`libGL error ... iris`). On such a host add `gpus: all` plus `NVIDIA_DRIVER_CAPABILITIES=all`, `__NV_PRIME_RENDER_OFFLOAD=1` and `__GLX_VENDOR_LIBRARY_NAME=nvidia` in the **local** override (see `docker/docker-compose.override.example.yml`); with `docker run` pass the same `--gpus all -e ...` flags. These variables break OpenGL on hosts without an NVIDIA driver, so they never go into the shared devcontainer or Compose file. Verified 2026-10-28 on the reference HP Victus: `nvidia-smi` lists `ign gazebo gui` as a graphics process. After a host NVIDIA driver update, reboot before using `--gpus all` (a driver/library version mismatch makes container GPU startup fail).
+Hybrid-graphics laptops (Intel iGPU drives the display, NVIDIA dGPU present): without PRIME offload, Gazebo/RViz inside the container fall back to software OpenGL (`libGL error ... iris`). On such a host add `gpus: all` plus `NVIDIA_DRIVER_CAPABILITIES=all`, `__NV_PRIME_RENDER_OFFLOAD=1` and `__GLX_VENDOR_LIBRARY_NAME=nvidia` in the **local** override (see `docker/docker-compose.override.example.yml`); with `docker run` pass the same `--gpus all -e ...` flags. These variables break OpenGL on hosts without an NVIDIA driver, so they never go into the shared devcontainer or Compose file. Verified 2026-10-28 on the reference HP Victus: `nvidia-smi` listed `ign gazebo gui` as a graphics process. On 2026-11-07 this agent session found `nvidia-container-cli 1.20.0` but `nvidia-smi` could not communicate with the driver; this is not a current GPU acceptance result. Host owner should verify host `nvidia-smi`, then container `nvidia-smi`, then Gazebo render process before claiming acceleration. After a host NVIDIA driver update, reboot before using `--gpus all` (a driver/library version mismatch makes container GPU startup fail).
 
 Shared images create/use non-root user `ika` (UID/GID build args default 1000) so bind-mounted source/build files do not become root-owned. If a host uses a different UID/GID, pass matching build args in a local override; do not change the team default silently.
 

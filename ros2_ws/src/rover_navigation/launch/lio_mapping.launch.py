@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Core 3D LiDAR-inertial mapping (MVP R6): GLIM + lio_map_bridge.
+"""Core 3D LiDAR-inertial mapping (MVP R6): GLIM + lio_map_bridge + map_projection.
 
 GLIM always broadcasts its own map -> odom -> imu TF, so it runs with private
 `glim_*` frame names and its TF remapped to `/glim_ros/tf`; `/glim_ros/*` is an
 internal implementation namespace (ADR 2026-11-04). `lio_map_bridge` alone turns
 the GLIM pose into the canonical `map -> odom` edge, `/localization/pose` and
-`/mapping/points`. The local EKF keeps `odom -> base_link`.
+`/mapping/points`; `map_projection` makes `/mapping/map` and
+`/mapping/traversability`. The local EKF keeps `odom -> base_link`.
 
 The run-time GLIM config is the package's `config/glim/` plus values derived at
 launch: the LiDAR-IMU extrinsic and the ground-band crop box come from the
@@ -98,12 +99,23 @@ def glim_config(context):
     # EXP_SLAM_003: with the dome-forward mount, ground points suppress yaw in
     # sparse scenes, so registration ignores the band near the ground plane.
     update("config_preprocess.json", "preprocess", {
-        "crop_bbox_min": [-100.0, -100.0, ground_z_imu - 0.5],
+        # R16 (EXP_TERRAIN_002 r14): everything below the band too. On the rough-terrain plateau the
+        # lower ground 1.5 m below the edges entered the registration as one large plane (the same yaw
+        # suppression as EXP_SLAM_003) and GLIM drifted 1.2 m, then jumped to 3.9 m.
+        "crop_bbox_min": [-100.0, -100.0, ground_z_imu - 100.0],
         "crop_bbox_max": [100.0, 100.0, ground_z_imu + ground_band_m],
     })
     update("config_logging.json", "logging", {"log_dir": str(run_dir)})
 
     imu = mounts["imu_link"]
+    # Own-body box in base_link for the projection: measured envelope plus the
+    # front module (ground detector origin) and a small margin; ground excluded.
+    # Same formula as the lidar_self_filter box in scan_projection.launch.py.
+    envelope = dims["base_envelope"]
+    base_height = dims["tracked_base"]["base_link_height_above_ground_m"]
+    front = max(envelope["length_m"] / 2.0, mounts["ground_detector_link"]["xyz"][0] + 0.1)
+    self_box_min = [-envelope["length_m"] / 2.0 - 0.05, -envelope["width_m"] / 2.0 - 0.05, -base_height + 0.03]
+    self_box_max = [front + 0.05, envelope["width_m"] / 2.0 + 0.05, envelope["height_m"] - base_height + 0.05]
     return [
         Node(
             package="glim_ros",
@@ -127,6 +139,16 @@ def glim_config(context):
                 "imu_rpy": [float(v) for v in imu["rpy"]],
                 "use_sim_time": use_sim_time,
             }],
+        ),
+        Node(
+            package="rover_navigation",
+            executable="map_projection.py",
+            name="map_projection",
+            output="screen",
+            parameters=[
+                str(Path(get_package_share_directory("rover_navigation")) / "config" / "map_projection.yaml"),
+                {"self_box_min": self_box_min, "self_box_max": self_box_max, "use_sim_time": use_sim_time},
+            ],
         ),
     ]
 

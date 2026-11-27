@@ -23,12 +23,19 @@ export interface LocalPose {
   mission_id?: string | null;
 }
 
+export interface WgsPose {
+  coordinate_system: "wgs84";
+  pose: { latitude_deg: number; longitude_deg: number; altitude_m?: number; heading_deg?: number };
+  linear_speed_mps: number;
+  mission_id?: string | null;
+}
+
 export interface Snapshot {
   rover_id: string;
   contract_version: string;
   broker_connected: boolean;
   generated_at: string;
-  pose: { local_map: Stored<LocalPose> | null; wgs84: Stored | null };
+  pose: { local_map: Stored<LocalPose> | null; wgs84: Stored<WgsPose> | null };
   topics: Record<string, Stored>;
   rejected: Record<string, number>;
 }
@@ -49,14 +56,105 @@ export interface Mission {
   error_code?: string | null;
 }
 
+// One line of the event log (backend events.py, or made by the screen itself).
+export type EventCategory = "link" | "command" | "mission" | "data" | "system";
+export type EventLevel = "info" | "warn" | "error";
+
+export interface GsEvent {
+  id: string; // backend: "1", "2", ...; screen: "ui-1", "ui-2", ...
+  time: string; // ISO 8601, UTC
+  kind: string; // broker_lost, command_sent, mission_state, ...
+  category: EventCategory;
+  level: EventLevel;
+  text: string; // Turkish, for the operator
+  mission_id?: string;
+}
+
 // Events on /ws
 export type WsEvent =
-  | { type: "snapshot"; snapshot: Snapshot }
+  | { type: "snapshot"; snapshot: Snapshot; events?: GsEvent[] }
   | { type: "rover_message"; topic: string; message: Envelope }
   | { type: "command_sent"; topic: string; message: Envelope }
-  | { type: "broker"; connected: boolean };
+  | { type: "broker"; connected: boolean }
+  | { type: "event"; event: GsEvent };
 
 export interface Point {
   x: number;
   y: number;
+}
+
+// ---- Survey (mine-aware area scan). Field names from interfaces/schemas/. ----
+
+export interface MapXY {
+  x_m: number;
+  y_m: number;
+  z_m?: number;
+}
+
+export interface SurveyStatus {
+  mission_id: string;
+  state: string;
+  phase: string; // created, mapping_boundary, surveying, replanning, completed, partial, failed, cancelled
+  progress_percent: number;
+  areas_m2: {
+    requested: number;
+    reachable: number;
+    valid_scanned: number;
+    degraded: number;
+    unknown: number;
+    unreachable: number;
+  };
+  suspected_hazard_count: number;
+  detail: string;
+  completion_code?: string | null;
+  policy_version?: string;
+}
+
+export interface SurveyRoute {
+  mission_id: string;
+  route_revision: number;
+  classification: string; // always "candidate_hazard_avoiding_route_not_safety_certification"
+  points: MapXY[];
+}
+
+export interface GroundAnomaly {
+  anomaly_id: string;
+  position: MapXY;
+  position_uncertainty_m: number;
+  confidence: number; // 0..1
+  detector_id: string;
+  observation_count: number;
+  classification: "suspected_hazard";
+}
+
+export interface GroundAnomalies {
+  mission_id: string;
+  anomalies: GroundAnomaly[];
+}
+
+// ---- AI detections (perception/detections 1.0.0). Field names from interfaces/schemas/. ----
+
+export interface BBoxPx {
+  center_x: number;
+  center_y: number;
+  width: number;
+  height: number;
+}
+
+export interface Detection {
+  class_id: string; // person, car, truck, backpack (backpack = harmless marker object)
+  confidence: number; // 0..1, the model publishes >= 0.40
+  bbox_px: BBoxPx; // in the camera image, pixels
+}
+
+export interface DetectionsData {
+  source: { sensor: string; frame_id: string; model_version: string; dataset_version: string };
+  image: { width_px: number; height_px: number };
+  detections: Detection[]; // an empty list is valid: nothing in view right now
+}
+
+// One received detections message and when it arrived (ms since 1970).
+export interface DetectionFrame {
+  receivedMs: number;
+  data: DetectionsData;
 }

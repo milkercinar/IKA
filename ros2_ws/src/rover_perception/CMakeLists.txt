@@ -7,9 +7,9 @@ find_package(ament_cmake REQUIRED)
 # pip setuptools 84 (pulled by torch) with Jammy packaging 21.3, which fails with a canonicalize_version error.
 install(DIRECTORY ${PROJECT_NAME} DESTINATION lib/${PROJECT_NAME} PATTERN "__pycache__" EXCLUDE)
 
-install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY config launch rviz DESTINATION share/${PROJECT_NAME})
 
-# Topic names/frames/QoS and the dataset class map are installed from their single sources, not copied.
+# Topic names/frames/QoS and the model cards are installed from their single sources, not copied.
 install(
   FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../compatibility/topic_contract.yaml
@@ -17,17 +17,22 @@ install(
   DESTINATION share/${PROJECT_NAME}/contract
 )
 install(
-  FILES ${CMAKE_CURRENT_SOURCE_DIR}/../../../ai/datasets/dataset_v0.1/metadata/classes.yaml
-  DESTINATION share/${PROJECT_NAME}/datasets/dataset_v0.1
+  DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../../ai/models/
+  DESTINATION share/${PROJECT_NAME}/models
+  FILES_MATCHING PATTERN "*.yaml"
 )
 
-install(PROGRAMS scripts/detection_node.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/detection_node.py scripts/colorizer_node.py DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_rfdetr_onnx test/test_rfdetr_onnx.py TIMEOUT 60)
   ament_add_pytest_test(test_latest_frame test/test_latest_frame.py TIMEOUT 60)
-  ament_add_pytest_test(test_detection_node test/test_detection_node.py TIMEOUT 120)
+  ament_add_pytest_test(test_model_card test/test_model_card.py TIMEOUT 60)
+  ament_add_pytest_test(test_colorize test/test_colorize.py TIMEOUT 60)
+  ament_add_pytest_test(test_localize test/test_localize.py TIMEOUT 60)
+  ament_add_pytest_test(test_colorizer_node test/test_colorizer_node.py TIMEOUT 120)
+  ament_add_pytest_test(test_detection_node test/test_detection_node.py TIMEOUT 240)
 endif()
 
 ament_package()

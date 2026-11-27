@@ -58,6 +58,11 @@ def main():
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
+    except RuntimeError:
+        # Humble rclpy can fail to take a message while the SIGINT handler tears
+        # the context down; only that shutdown race is ignored.
+        if rclpy.ok():
+            raise
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

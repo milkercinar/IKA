@@ -5,8 +5,11 @@ GLIM runs on private `glim_*` frames and topics. This node is the only producer 
 
 - TF `map -> odom`: T_map_base (from GLIM) * inverse(T_odom_base) (from the local
   EKF on /tf), republished at a fixed rate with the latest accepted correction;
-- `/localization/pose`: base_link pose in `map` with GLIM's covariance;
-- `/mapping/points`: GLIM's global map re-expressed in `map`.
+- `/localization/pose`: base_link pose in `map` with GLIM's covariance.
+
+The live 3D map (/mapping/points) comes from map_projection; GLIM's own corrected
+global map stays on the private /glim_ros/map (published only when a submap
+completes, at most every 10 s).
 
 `map` is GLIM's world frame shifted so its origin is the base_link start pose:
 T_map_glimmap = T_base_imu. A correction that jumps more than the configured
@@ -14,6 +17,21 @@ limits from the last accepted one is rejected (health gate) and the previous
 `map -> odom` is held, so the EKF-driven `odom -> base_link` stays continuous.
 A correction that persists for `accept_after_rejections` consecutive updates
 (e.g. after a GLIM loop closure) is accepted.
+
+Level correction (R16, default on): `map` (GLIM world, gravity-aligned by the NAIVE start) and
+`odom` (EKF with absolute IMU roll/pitch) are both level, so `map -> odom` is kept to translation
+and yaw; GLIM's roll/pitch is dropped and the base attitude stays the EKF/IMU one. On the
+rough-terrain plateau GLIM's roll/pitch wobbled 2-3 deg (p95) while turning in place (0.1 deg on
+open ground) and tilted the far map points into false obstacles (EXP_TERRAIN_002). The height is
+the EKF's too (map -> odom z held at its first value): GLIM's z wandered 15 cm on the plateau
+(6 cm on open ground) while the rover only turned in place (its registration excludes the ground
+band); the EKF integrates the track speed along the IMU attitude, so z changes only on slopes.
+
+`map -> odom` keeps a current stamp while GLIM is silent (the held correction);
+consumers that need a *current* localization (R12: survey evidence) use the stamp
+of the last accepted correction on `/localization/pose` instead. Test hook (R12,
+EXP_SURVEY_005): the runtime parameter `suspend_corrections` drops GLIM poses as
+if GLIM had stopped tracking; default false.
 """
 
 import math
@@ -21,24 +39,16 @@ import math
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, TransformStamped
 import numpy as np
 import rclpy
+from rcl_interfaces.msg import SetParametersResult
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
-from sensor_msgs.msg import PointCloud2
-from sensor_msgs_py import point_cloud2
 from tf2_ros import Buffer, ExtrapolationException, TransformBroadcaster, TransformException, TransformListener
 
 # compatibility/qos_profiles.yaml
-SENSOR_STREAM = QoSProfile(
-    reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST, depth=5
-)
 STATE_RELIABLE = QoSProfile(
     reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST, depth=10
-)
-# GLIM publishes its map latched (reliable, transient local, depth 1).
-GLIM_MAP = QoSProfile(
-    reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL, history=HistoryPolicy.KEEP_LAST, depth=1
 )
 
 
@@ -97,6 +107,20 @@ class LioMapBridge(Node):
         self.max_jump_rad = self.declare_parameter("max_correction_jump_rad", 0.17).value
         self.accept_after = self.declare_parameter("accept_after_rejections", 20).value
         tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
+        self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
+        self.level = bool(self.declare_parameter("level_correction", True).value)
+        self.level_z = None  # map -> odom z under level_correction (held; optionally follows GLIM)
+        # level_z_time_constant_s > 0 makes the z follow GLIM's height with a first-order filter, frozen
+        # while turning and shortly after. Off by default: GLIM's height is weak (the ground band is not
+        # matched) and jumped ~0.3 m after a LiDAR outage; followed, that jump became permanent map
+        # obstacles (R12 EXP_SURVEY_006 regression, 2026-11-25). map_projection's ground-contact
+        # correction keeps the map consistent with the EKF height drift instead (EXP_TERRAIN_003).
+        self.level_z_tau = float(self.declare_parameter("level_z_time_constant_s", 0.0).value)
+        self.level_z_max_yaw_rate = float(self.declare_parameter("level_z_max_yaw_rate", 0.2).value)
+        self.level_z_turn_hold = float(self.declare_parameter("level_z_turn_hold_s", 2.0).value)
+        self.last_glim = None  # (stamp s, yaw) of the previous GLIM pose
+        self.last_turn = -math.inf  # stamp of the last GLIM pose seen turning
+        self.add_on_set_parameters_callback(self.on_parameters)
 
         self.base_to_imu = from_xyz_rpy(imu_xyz, imu_rpy)
         self.imu_to_base = np.linalg.inv(self.base_to_imu)
@@ -110,16 +134,23 @@ class LioMapBridge(Node):
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.tf_broadcaster = TransformBroadcaster(self)
         self.pose_pub = self.create_publisher(PoseWithCovarianceStamped, "/localization/pose", STATE_RELIABLE)
-        self.points_pub = self.create_publisher(PointCloud2, "/mapping/points", SENSOR_STREAM)
         self.create_subscription(PoseStamped, "/glim_ros/pose", self.on_pose, 10)
         self.create_subscription(PoseWithCovarianceStamped, "/glim_ros/pose_corrected_with_cov", self.on_covariance, 10)
-        self.create_subscription(PointCloud2, "/glim_ros/map", self.on_map, GLIM_MAP)
         self.create_timer(1.0 / tf_rate_hz, self.on_timer)
+
+    def on_parameters(self, parameters):
+        for parameter in parameters:
+            if parameter.name == "suspend_corrections":
+                self.suspended = bool(parameter.value)
+                self.get_logger().warn(f"test hook: GLIM corrections {'suspended' if self.suspended else 'resumed'}")
+        return SetParametersResult(successful=True)
 
     def on_covariance(self, msg):
         self.covariance = list(msg.pose.covariance)
 
     def on_pose(self, msg):
+        if self.suspended:
+            return  # test hook: as if GLIM had stopped tracking (map -> odom held, no /localization/pose)
         self.pending = msg
         self.process_pending()
 
@@ -151,6 +182,30 @@ class LioMapBridge(Node):
         t = odom_tf.transform
         odom_to_base = matrix(t.translation, t.rotation)
         candidate = map_to_base @ np.linalg.inv(odom_to_base)
+        if self.level:
+            # Keep GLIM's base position and yaw, take roll/pitch from the EKF: yaw-only map -> odom
+            # whose translation puts base_link where GLIM has it.
+            yaw = yaw_of(candidate[:3, :3])
+            c, s = math.cos(yaw), math.sin(yaw)
+            level = np.eye(4)
+            level[:3, :3] = [[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]
+            level[:3, 3] = map_to_base[:3, 3] - level[:3, :3] @ odom_to_base[:3, 3]
+            stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+            glim_z = float(level[2, 3])
+            base_yaw = yaw_of(map_to_base[:3, :3])  # the rover's heading (map -> odom yaw barely moves)
+            if self.level_z is None:
+                self.level_z = glim_z
+            elif self.level_z_tau > 0.0 and self.last_glim is not None and stamp > self.last_glim[0]:
+                dt = stamp - self.last_glim[0]
+                dyaw = math.atan2(math.sin(base_yaw - self.last_glim[1]), math.cos(base_yaw - self.last_glim[1]))
+                if abs(dyaw) / dt > self.level_z_max_yaw_rate:
+                    self.last_turn = stamp
+                elif stamp - self.last_turn >= self.level_z_turn_hold:
+                    self.level_z += min(1.0, dt / self.level_z_tau) * (glim_z - self.level_z)
+            self.last_glim = (stamp, base_yaw)
+            level[2, 3] = self.level_z
+            candidate = level
+            map_to_base = candidate @ odom_to_base
 
         if self.map_to_odom is not None:
             delta = np.linalg.inv(self.map_to_odom) @ candidate
@@ -192,14 +247,6 @@ class LioMapBridge(Node):
         tf.transform.rotation.x, tf.transform.rotation.y, tf.transform.rotation.z, tf.transform.rotation.w = q
         self.tf_broadcaster.sendTransform(tf)
 
-    def on_map(self, msg):
-        points = point_cloud2.read_points(msg, field_names=("x", "y", "z"), skip_nans=True)
-        xyz = np.stack([points["x"], points["y"], points["z"]], axis=1).astype(np.float64)
-        xyz = xyz @ self.base_to_imu[:3, :3].T + self.base_to_imu[:3, 3]
-        header = msg.header
-        header.frame_id = "map"
-        self.points_pub.publish(point_cloud2.create_cloud_xyz32(header, xyz.astype(np.float32)))
-
 
 def main():
     rclpy.init()
@@ -208,6 +255,11 @@ def main():
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    except RuntimeError:
+        # Humble rclpy can fail to take a message while the SIGINT handler tears
+        # the context down; only that shutdown race is ignored.
+        if rclpy.ok():
+            raise
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

@@ -18,6 +18,7 @@
 
 ### 2026-10-16 - Fake/Gazebo mine-aware survey UI
 
+- 2026-11-07 güncellemesi: `GS-SURVEY-UI-001` ile backend survey route'u ve UI katmanları (poligon, tarama alanı, şerit, plan rota, şüpheli/belirsiz) tamamlandı, Fake Rover ile Mac'te doğrulandı, PR açıldı. Gazebo'ya geçiş için salt okunur köprü `GS-SIM-BRIDGE-001` ayrı dalda; kalan Fake senaryoları (degraded, konum kaybı, gürültü, kopma) açık.
 - Status: OPEN_WAITING_ZEYNEP_TASK
 - 2026-11-01 güncellemesi: Fake tarafı `GS-FAKE-002` ile başladı (survey_area + 3 deterministik senaryo, Mac'te broker-backed doğrulandı, PR bekliyor). UI katmanları, backend route'u ve kalan senaryolar açık.
 - Gönderen: Shared mine-aware architecture

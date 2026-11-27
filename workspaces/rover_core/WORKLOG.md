@@ -1,5 +1,373 @@
 # Worklog - Rover Core
 
+## 2026-11-25 - R16: eğimler (EXP_TERRAIN_003), harita yüksekliği tutarlılığı, sürüm kararları
+
+- İnsan sorumlu: Oğuzhan Elmas ("yarın sabaha kadar geliştir ve testler yap"; sürüm kararları: "dünkü düz alanlarda giden sürüm v0.1 olsun, bugün bitireceğimiz engebeli alanlarda hareket edebilen sürüm v0.2 olsun"; "durma hiç. tam gaz devam et")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-SLOPES-061`
+- Yapılanlar:
+  - `map_projection`: eğimle sınırlı zemin (yalnız geçilebilirlik); tırmanılabilir eğim (düzgün, ayak izi ölçeğinde düzlemsel, hücrede duran bir şey yok, görülmüş zemine bağlı); zemin teması yükseklik düzeltmesi (`contact_*`, medyan, süren sıçramayı 20 taramada kabul); tanı dökümüne katmanlar ve `z_offset`.
+  - `terrain_hazards`: `slope_limited_ground`, `slope_limited_envelope`, `plane_residual`, `contact_offset`, gölgede alçak kenar koşulu; birim testleri 16.
+  - `lio_map_bridge`: GLIM z izleme seçeneği (varsayılan kapalı).
+  - Nav2: tarama engel katmanı 1 m.
+  - `rover_vehicle`: devrilme bekçisi (`tilt_guard`); kapı nedeni engelleyen konumu yazar.
+  - Dünya v0.2: dolu rampalar, 5 m şerit, dağ (0.7 ölçek).
+  - Testler: `test_sim_terrain_slopes`, `test_sim_terrain_mountain`; eşleme testi kaçırılan nesneleri yazar; kabul betiği `terrain` = negatif + eğim (dağ geçince eklenecek).
+  - Kayıtlar: ADR "R16 Eğimler" ve "Simülasyon Sürümleri"; önceki ADR'ler onaylı işaretlendi; `SIM_V0_2_RELEASE_CHECKLIST.md`; fiziksel açılışta 3 s bekleme; `GIT_WORKFLOW.md` terfi yetkisi; HANDOFF (İlker/herkes).
+- Doğrulama:
+  - EXP_TERRAIN_003 3/3 (`9f1b3e3`); önceki kodda da 3/3 + 3/3.
+  - EXP_SURVEY_006 (LiDAR kaybı) 3/3, EXP_TERRAIN_002 3/3, eşleme 3/3 (recall 0.893 / 0.857 / 0.929).
+  - `run_sim_acceptance.sh all` 21/21 (dağ hariç, `9f1b3e3`); ilk tam koşu (`be5de33`) 20/22: LiDAR kaybı gerilemesi bulundu, düzeltildi.
+  - Birim: `rover_navigation` 16, `rover_vehicle` dahil 277 test 0 hata; yerel CI doğrulayıcıları 6/6.
+- Açık: EXP_TERRAIN_004 dağ; devrilme bekçisinin sim senaryo testi; merdiven (mekanik girdi).
+- Sonraki adım: EXP_TERRAIN_004.
+
+## 2026-11-25 - R16: negatif engeller (çukur, hendek, uçurum), fizik denemesi, zorlu arazi dünyası
+
+- İnsan sorumlu: Oğuzhan Elmas ("Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek ... Benden onay istemene gerek yok."; "tamam hadi yap o zaman ... yarın sabaha kadar geliştir ve testler yap.")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-NEGATIVE-OBSTACLES-060`
+- Yapılanlar:
+  - EXP_TERRAIN_001 (kaydedilmemiş deneme dünyası ve testi):
+    - L1 palet rampa 10–30° geçti, 35° kaldı; basamak ≤ 8 cm; merdiven yok;
+    - 3B yüzey ve yükseklik haritası tepeleri çalışıyor;
+    - normalsiz OBJ Gazebo'yu çökertiyor;
+    - önü kalkık deneme paleti 20 cm basamak ve 17/30 merdiveni çıkıyor ama kenarda 57–71° öne devriliyor.
+  - `rover_simulation`: `rough_terrain.yaml` + `generate_rough_terrain.py` (derlemede), dünya + gerçek geometri manifesti, ağaç/kaya serpiştirmesi, birim testleri.
+  - `rover_navigation`: `terrain_hazards.py` (adım, gölge, bastığı zemin, halka boşluğu, oylanan zemin), `map_projection` entegrasyonu ve tanı dökümü; `lio_map_bridge` `level_correction`; GLIM kırpması.
+  - `rover_vehicle`: ileri harita kapısı.
+  - `rover_bringup`: `sim.launch.py` `z`; `test_sim_terrain_negative.py`; kabul betiği `terrain` paketi.
+  - ADR'ler, belgeler, mekanik handoff'a bulgu.
+- Doğrulama:
+  - EXP_TERRAIN_002 r15–r17 3/3;
+  - `run_sim_acceptance.sh all` 19/19;
+  - birim (bu kodla): `rover_navigation` 10, dünya üreticisi 5, `rover_vehicle` 31.
+- Açık: eğim parkuru (EXP_TERRAIN_003), dağ (EXP_TERRAIN_004), devrilme bekçisi `feature/r16-slopes-wip`'te geçmiyor; uçurum altına dolaşarak ulaşma; box-large kapsam kaybı izlenecek.
+- Sonraki adım: EXP_TERRAIN_003.
+
+## 2026-11-24 - R11: Gateway tespit bağlantısı; ikinci tam kabul koşusu
+
+- İnsan sorumlu: Oğuzhan Elmas (İlker'in isteğini iletti; "tamam sen devam et")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R11-GATEWAY-DETECTIONS-059`
+- Yapılanlar:
+  - PR #36 (İlker, `rover_gateway/detections.py` + 5 test) incelendi, dala birleştirildi.
+  - `telemetry_node.py`: `/perception/detections`, `camera_info` (`sensor_stream`), `/perception_detector/get_parameters` (5 s'de bir), en çok 5/s gönderim, `detections` parametresi. `telemetry.launch.py detections:=true`.
+  - `test_gateway_detections.py` (5 birim testi); `test_sim_gateway_detections.py` (EXP_GATEWAY_004; GATEWAY paketine eklendi).
+  - EXP_RELEASE_002'ye ikinci tam koşu (18/18).
+- Doğrulama:
+  - Birim 53 test 3/3 (konteynerde ayrı `ROS_DOMAIN_ID` ile, kabul koşusu sürerken).
+  - EXP_GATEWAY_004 e2e 7–9 3/3. Yöntem düzeltmeleri: test aboneliği QoS; sayım penceresi.
+- Sonraki adım: R16 simülasyon testleri.
+
+## 2026-11-24 - R16: zorlu arazi yönü dokümanlara işlendi
+
+- İnsan sorumlu: Oğuzhan Elmas ("Gerçek arazide bir eğime girip çıkması isteniyor, dağlık taşlık bir arazi. Merdiven isteyen yarışmalar da var ve tankımız çıkabilecek. Şimdi önce bizim dökümanlarımızı buna göre bir güncelle. Sonra adım adım bunu yapıcaz ... Benden onay istemene gerek yok.")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-DOCS-058`
+- Yapılanlar:
+  - Mevcut durum ölçümü (kod okuma): fizik zemini düz (kabartı yalnız görsel); `allow_unknown: true`; `rover_vehicle` yalnız geride görülmemiş zemini kesiyor; uçurum ötesi −1; devrilme bekçisi yok; `max_slope_deg` 20 ve engel bandı ≥ 0.15 m yer tutucu.
+  - Web araştırması: negatif engelin haritadaki boşluktan çıkarılması, tespit mesafesinin durma mesafesine kadar kısalması; merdivende geriye devrilme ve kenar kayması riskleri; Gazebo yükseklik haritası çarpışması. Kaynaklar belgede.
+  - ADR "R16 Zorlu Arazi Kapsamı"; `docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md` (RT-1…RT-10, tehlike türleri, tasarım, yer tutucular, ölçütler); `docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md` (P1…P9, fizik denemesi EXP_TERRAIN_001, manifest).
+  - MVP R16 (tablo, sıra, bölüm); kapsam, vizyon, sadakat planı, test planı, indeksler; `_shared/HANDOFF.md` mekanik değerler.
+- Doğrulama: doğrulayıcılar ve yerel CI. Kod koşulmadı.
+- Sonraki adım: EXP_TERRAIN_001.
+
+## 2026-11-24 - R12: suit dışı uçtan uca testler GLIM `NAIVE` ile
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-RELEASE-NONSUITE-057`
+- Yapılanlar: `origin/develop` `af404cf` ile `test_sim_ground_station_backend` (EXP_GCS_001/002) ve `test_sim_gateway_reconnect` (EXP_GATEWAY_002) koşuldu; EXP_RELEASE_002 ve kontrol listesine eklendi. Kod değişmedi.
+- Doğrulama: GS backend 4/4 OK (belirti hatası 0.13 m, durdurma 0.1 s, varış 0.24–0.26 m). Broker kesintisi OK (dönüşten 2.2 s sonra akışlar, geçersiz 0).
+- Sonraki adım: `sim-v0.1` aday kararı (Oğuzhan).
+
+## 2026-11-24 - R12: batarya geri dönüşünde "önce izde geri git" denemesi (olumsuz, geri alındı)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-RETREAT-REVERSE-056`
+- Yapılanlar:
+  - EXP_SURVEY_008 b-koşularında geri dönüşte gövdenin 2–4 taranmamış hücreye girdiği bulundu: kritik seviye şerit ortasında geliyor, yerinde 180° dönüş yan şeridi süpürüyor.
+  - Deneme: önce kendi izinde düz geri git, dönüş alanı uygun olunca dön (`retreat_turn_point`). Birim testleri ve yeni Gazebo ölçütü (`MAX_RETREAT_UNSCANNED_CELLS = 0`) koşudan önce yazıldı.
+- Doğrulama: `rover_survey` 91 test 3/3. Gazebo c1–c3 FAILED 3/3: hücre 0'a indi, ama geri gitme `rover_vehicle` harita kapısında ("reverse zeroed (unobserved ground behind)") başlangıca 1.63 m kala durdu. Başlangıç bölgesini LiDAR hiç görmemiş.
+- Karar: kod geri alındı (`develop`'a girmedi). Güvenlik kapısı gevşetilmedi. b-davranışı kalır. Bulgu EXP_SURVEY_008 "Revizyon c"de.
+- Sonraki adım: `sim-v0.1` aday kararı (Oğuzhan).
+
+## 2026-11-24 - R12/R15: `PYTHONPATH` temizliği, GLIM açılış yönü (`NAIVE`), ikinci tam kabul koşusu
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"); İlker'in isteği (`_shared/HANDOFF.md` 2026-11-23 R15 kaydı: "`perception_pythonpath()` satırlarını kaldırabilirsin")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-GLIM-HEADING-055`
+- Yapılanlar:
+  - `sim.launch.py`: `perception_pythonpath()` ve iki kullanımı kaldırıldı (İlker'in `sys.path` düzeltmesi `334ec90`). İlker'in handoff'u CLOSED.
+  - Tekrarda bir kutu ölçütü düşüşü (0.867). Teşhis (kaydedilmemiş ölçüm varyantı): araç gerçek açısı 0.0000; `map → base_link` yönü 7 açılışta −0.032…+0.027 rad; bulutu döndürünce kutu 1.000. Kaynak GLIM `initialization_mode: LOOSE`.
+  - `config/glim/config_odometry_cpu.json` `NAIVE` (EXP_SLAM_004 6/6 ≤ 0.0001 rad; ölçüt ≤ 0.005 koşudan önce). ADR "R6/R12 GLIM Açılışı `NAIVE`". README'de açılış koşulu.
+  - `test_sim_colorized_points`: duruşta harita yön hatası ≤ 0.005 rad (C0).
+  - EXP_SLAM_004, EXP_RELEASE_002; EXP_SURVEY_006 ve EXP_COLOR_001'e not; kontrol listesi ve MVP planı.
+- Doğrulama:
+  - `test_sim_colorized_points` 3 koşu (`PYTHONPATH`'siz; renklendirici 3/3 açıldı, 1 kutu düşüşü yukarıdaki neden), `test_sim_detections` PASSED.
+  - Teşhis 7 `LOOSE` + 6 `NAIVE` koşu.
+  - `run_sim_acceptance.sh all` (`1eee0b7`) 17/18: `test_sim_mapping` ölçütleri geçti, kapanışta `parameter_bridge` SIGABRT ("free(): corrupted unsorted chunks", günlüklerde ilk kez). Yinelemede 3/3 temiz.
+- Açık: köprü çökmesi tekrar ederse izlenmeli; fiziksel açılış prosedürü (araç 3 s durur) H hattında; Oğuzhan'ın ADR incelemesi.
+- Sonraki adım: `sim-v0.1` aday kararı (Oğuzhan).
+
+## 2026-11-24 - R12: düşük batarya politikası (uyarıda yeni tarama reddi, kritikte kendi izinden dönüş)
+
+- İnsan sorumlu: Oğuzhan Elmas ("C, ama A daki uyarı da olsun"; "tamamdır hadi devam et, ama arka planda çalışan bir şey vardı onu unutma, kontrol et.")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-LOW-BATTERY-054`
+- Yapılanlar:
+  - ADR "R12 Düşük Batarya Politikası" Accepted (eski Proposed seçenek ADR'si yerine).
+  - `rover_vehicle`: `battery_percentage` çalışma zamanı parametresi (0–100 doğrulanır; simülasyon test kancası, boşalma modeli yok).
+  - `rover_survey`: `battery.warning_pct` 20 / `critical_pct` 10. Uyarıda yeni tarama `failed`/`BATTERY_LOW`. Kritikte hedef iptal, kayıtlı iz (0.25 m adım) tersten FollowPath ile tarama başlangıcına, `partial` ve gerekçe. İz yoksa yerinde bekler.
+  - Deneme b1'de bulunan kusur düzeltildi: tarama kabul edilmeden önce gelen okumalar ızgaraya işleniyordu (`accepting` kapısı). Biten taramanın ızgarası da artık büyümez.
+  - `rover_gateway`: başarısız taramada `mission_state.error_code` düğümün kodu (`BATTERY_LOW`); süreye bağlı eski anomali testi sabit bekleme yerine en çok 10 s bekler.
+  - `test_sim_survey_battery.py` (EXP_SURVEY_008), CMake ve SURVEY paketine eklendi; kontrol listesi satırı; `_shared/HANDOFF.md` Zeynep'e Fake Rover eşitliği.
+- Doğrulama:
+  - EXP_SURVEY_008 b2–b4 3/3 (dönüş 4.7–5.0 m `succeeded`, sonda başlangıca 0.21–0.24 m, kanıtsız zeminde gövde ≤ 0.16 m²).
+  - `run_sim_acceptance.sh survey gateway` 9/9 PASSED.
+  - Birim: `rover_survey` 88 ve `rover_vehicle` 28 (3 tekrar); `rover_gateway` 43 (son 3/3; önceki 6 koşuda 1 süre kaynaklı düşüş, test sağlamlaştırıldı).
+  - Gateway değişikliğinden sonra Gazebo regresyonu (broker ile): `test_sim_gateway_survey`, `test_sim_gateway_stop` PASSED.
+- Açık: geri dönüşte gövde 2–4 taranmamış hücreye kısmen giriyor (iz koridoru payı sonraki iş); gerçek eşikler TBD.
+- Sonraki adım: `sim-v0.1` aday commit için tam kabul koşusu.
+
+## 2026-11-24 - R11/R15: İlker'in algılama soruları kararlaştırıldı ve bringup'a işlendi
+
+- İnsan sorumlu: Oğuzhan Elmas ("C, ama A daki uyarı da olsun. ama önce ilkerin sorularını çözelim"; "tamam, önerdiğin gibi yapalım. hadi")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R11-PERCEPTION-BRINGUP-053`
+- Yapılanlar:
+  - ADR "R11/R15 Algılama: Model Dağıtımı, Sim İmajında onnxruntime, `detections` Argümanı, R11 İş Bölümü".
+  - `sim.launch.py detections:=true|false` ve `detections_model`: onnxruntime ya da model dosyası yoksa sim açılır, neden günlükte; model tablosu `rover_perception`'dan okunur.
+  - `Dockerfile.sim` son katmanı `onnxruntime==1.23.2` (CPU) + `numpy<2`.
+  - `GIT_WORKFLOW.md` `ai-models-*` ön sürüm kuralı; `DOCKER_AND_DEVCONTAINER.md` `xhost +si:` düzeltmesi.
+  - `test_sim_detections.py` (iki durumu da sınar), duman paketine eklendi.
+  - İlker'in HANDOFF kayıtlarına Rover Core yanıtı (2026-11-25 algılama, 2026-11-07 GUI kapandı, 2026-11-04 meta veri, I10 ertelendi); `_shared/HANDOFF.md` İlker'e özet.
+- Doğrulama: `test_sim_detections` PASSED (mevcut imajda "onnxruntime yok" yolu); imaj derlemesi bu makinede DOĞRULANAMADI (host saati geride: apt "Release file ... not valid yet"; dünkü TLS hatasıyla aynı kök neden; katman `Dockerfile.ai`daki çalışan kurulumla aynı); doğrulayıcılar ve yerel CI.
+- Sonraki adım: İlker'in `ai-models-v1` yüklemesi ve çeviri fonksiyonu PR'ı; Rover Core'da düşük batarya (C + A'nın uyarısı).
+
+## 2026-11-24 - R12: sağlayıcı eşitliği (EXP_GCS_003), Gateway erken durdurma düzeltmesi, Fake Rover kusuru
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-GCS-PARITY-052`
+- Yapılanlar: `scripts/gcs_backend_drive.py` (sağlayıcıdan bağımsız HTTP sürücüsü, ölçütler koşudan önce sabit); aynı backend Fake Rover'a ve Gazebo Gateway'e bağlandı. Bulgu 1: Fake Rover rota bitince kapsamaya bakmadan `ALL_REACHABLE_CELLS_VISITED` diyor (Zeynep'e handoff, kod değiştirilmedi). Bulgu 2: tarama düğümünün ilk durumundan önce durdurulan taramada Gateway tarama durumu göndermiyordu; düzeltme: geçici `cancelled`/`failed` durumu (`commands.provisional_survey_status_data`, `polygon_area_m2`), 2 yeni birim testi.
+- Doğrulama: `rover_gateway` 42 test 3 tekrar; Gazebo z4–z6 3/3; regresyon EXP_GATEWAY_003 ve EXP_GATEWAY_001 PASSED; Fake f1–f3 Bulgu 1 nedeniyle ölçüt 3'te.
+- Sonraki adım: R11 algılama kararlarının uygulanması (`R11-PERCEPTION-BRINGUP-053`).
+
+## 2026-11-24 - R12: Ground Station backend'den git ve eve dön (EXP_GCS_002 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-GCS-NAV-051`
+- Yapılanlar: `test_sim_ground_station_backend.py`'e `test_3` (WGS84 → 409, 2 köşe → 422, `navigate`) ve `test_4` (`return_home`); EXP_GCS_002 kaydı; düşük batarya ADR'sine `command/return_home` `reason: low_battery`'nin sözleşmede zaten olduğu notu.
+- Doğrulama: n1–n3 3/3: varış hatası 0.24–0.26 m (Nav2 toleransı 0.3 m), reddedilen 0; aynı koşularda EXP_GCS_001 tekrar 3/3 (toplam 6/6).
+- Sonraki adım: Oğuzhan'ın düşük batarya ve `sim-v0.1` aday commit kararları.
+
+## 2026-11-24 - R12: Ground Station backend Gazebo Gateway'e karşı uçtan uca (EXP_GCS_001 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-GCS-E2E-050`
+- Yapılanlar: yeni launch testi `rover_bringup/test/test_sim_ground_station_backend.py` (CMake'e kayıtlı değil; sim imajında backend bağımlılıkları yok): sim + Gateway + Zeynep'in değişmemiş backend'i; yalnız HTTP ile tarama, yoklama ve durdurma. `run_sim_acceptance.sh` broker isteyen suit dışı testleri tanır (`BROKER_EXTRA`). Kontrol listesi 5. adımına otomatik ön kontrol satırı. Zeynep'e bilgi notu, ortak WORKLOG.
+- Doğrulama: backend'in kendi testleri konteynerde 42 geçti, 2 atlandı; EXP_GCS_001 3/3 (görev `completed`, madde 7 `partial`, belirti 0.12–0.15 m, reddedilen 0, poz yaşı ≤ 0.50 s, durdurma 0.1 s / 1.6–1.8 s, kayma 0.000 m).
+- Sonraki adım: Oğuzhan'ın düşük batarya ve `sim-v0.1` aday commit kararları; tarayıcıyla elle gösterim (Zeynep).
+
+## 2026-11-24 - R12: `sim-v0.1` ilk tam kabul koşusu (EXP_RELEASE_001 16/16), LiDAR dönüşü poz analizi, düşük batarya seçenekleri
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-ACCEPTANCE-049`
+- Yapılanlar: `run_sim_acceptance.sh` ilk konteyner koşusunda düşen `set -u`/colcon kusuru ve kopyalanmış ağaçta yanlış commit yazma düzeltildi (`IKA_CANDIDATE_COMMIT`); kontrol listesi 3. adımı `--packages-skip rover_bringup` (bütün bringup testleri Gazebo), süre ~2.5 sa; EXP_SURVEY_006'ya LiDAR dönüşü sonrası poz analizi (hata kayıptan değil, harita çerçevesinin açılış dönüklüğünden; "poz oturana kadar bekle" kuralı gereksiz); tarama hedef sayacı bekleme nedenine göre etiketlenir (`detector_silent` / `localization_lost` / `detector_failed`, yalnız günlük); "Proposed" ADR "R12 Düşük Batarya Politikası: Seçenekler" (uygulanmadı); EXP_RELEASE_001.
+- Doğrulama: duman paketi 8/8; tam paket `all` 16/16 PASSED (8 627 s, broker ile); `colcon test --packages-skip rover_bringup` 235 test 0 hata (2 atlandı: ONNX modeli Git dışında); `rover_survey` 82 test 3 tekrar; poz analizi için 3 ölçüm koşusu (kaydedilmemiş varyant); etiket için Gazebo sessizlik koşusu PASSED (sessiz taramada "goals: detector_silent 1"); doğrulayıcılar ve yerel CI.
+- Sonraki adım: Oğuzhan'ın kararları (düşük batarya seçeneği, `sim-v0.1` aday commit); kararsız kalan zamanda yeni kanıt ve kod incelemesi.
+
+## 2026-11-24 - R12 üçüncü dilim: LiDAR kaybı (EXP_SURVEY_006 3/3) ve dedektör sessizliği (EXP_SURVEY_007 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-SENSOR-LOSS-048`
+- Yapılanlar: simülasyona özel LiDAR arıza kapısı (`rover_simulation/sim_sensor_fault_gate.py`, `world.launch.py`/`sim.launch.py` `lidar_fault_gate`, varsayılan kapalı); tarama düğümünde dedektör sessizliği bekçisi (`detector_watch.silence_s` 1.0 s sim, gerekçe "no detector readings (detector silent)"); sentetik dedektör `force_silent` test kancası; yeni Gazebo testleri EXP_SURVEY_006 ve EXP_SURVEY_007; ADR "R12 Sensör Kaybı: Simülasyon LiDAR Arıza Kapısı ve Dedektör Sessizliği Bekçisi (simülasyon)"; `sim-v0.1` kontrol listesi taslağı (`docs/11_testing/SIM_V0_1_RELEASE_CHECKLIST.md`) ve `scripts/run_sim_acceptance.sh`; Zeynep'e bilgi/eşitlik notu.
+- Doğrulama: `rover_survey` 82 ve `rover_simulation` 21 birim testi 3 tekrar; EXP_SURVEY_006 3/3 (r12d1 sessizlik düzeltmesinden önceki kodla); EXP_SURVEY_007 3/3; regresyon r12y: EXP_SURVEY_004, EXP_HAZARD_001, EXP_SURVEY_001/003 6/6, EXP_SURVEY_005 r12y PASSED (10 s sonra kayma 0.00 m, artış 0.00 m²; `completed` 12/12; tamamen kayıpta `partial`); normal koşuda "detector silent" 0; doğrulayıcılar ve yerel CI.
+- Gözlem: LiDAR dönünce GLIM'in ilk düzeltmesi 1.0–1.2 m sıçrıyor (yalnız IMU ile kayma); `lio_map_bridge` sağlık kapısı bunu reddediyor, sonrakiler kabul ediliyor. Dönüşten 30 s sonra kalan hata en çok 0.188 m (sınır 0.20).
+- Sonraki adım: kabul betiğini konteynerde duman paketiyle doğrulamak; LiDAR dönüşü sonrası poz oturma payını ölçmek.
+
+## 2026-11-23 - R12 ikinci dilim: tarama sırasında lokalizasyon kaybı (EXP_SURVEY_005 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-LOCALIZATION-LOSS-047`
+- Yapılanlar: tarama örneği son kabul edilen GLIM düzeltmesinin yaşıyla denetlenir (`map_odom_max_age_s`, politika değişmedi); yeni geçersizlik nedeni "localization not current", bekleme ve bitiş gerekçesi nedeni adlandırır; `lio_map_bridge` test kancası `suspend_corrections`; yeni Gazebo testi EXP_SURVEY_005; ADR "R12 Lokalizasyon Kaybı: Kanıt Geçerliliği Son Kabul Edilen GLIM Düzeltmesine Bağlı".
+- Doğrulama: `rover_survey` 79 birim testi 3 tekrar; ön ölçüm (yaş medyan 0.10 s, en fazla 0.20 s); EXP_SURVEY_005 3/3; EXP_SURVEY_004 2/2, EXP_HAZARD_001, EXP_SURVEY_001/003 6/6 regresyon; doğrulayıcılar ve yerel CI.
+- Sonraki adım: R12 LiDAR kaybı senaryosu.
+
+## 2026-11-23 - R12 ilk dilim: Gateway retained tazeliği, broker kesintisi, operatör durdurması
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R12-GATEWAY-RECONNECT-046`
+- Yapılanlar: Gateway retained yenileme + yeniden bağlanma geri yüklemesi + anomali yinelemesi + paho bekleme sınırı (ADR "R12 Gateway: Retained Görev Durumunun Tazeliği ve Broker Yeniden Bağlanması"); durdurulan/değiştirilen taramanın durumu `cancelled`; yeni Gazebo testleri EXP_GATEWAY_002 (host'ta kesinti düzeneği) ve EXP_GATEWAY_003; Zeynep'e davranış ve Fake Rover eşitlik notu.
+- Doğrulama: `rover_gateway` 40 birim testi 3 tekrar; EXP_GATEWAY_002 3/3 (+ R12 öncesi karşılaştırma FAILED); EXP_GATEWAY_003 3/3; son kodla regresyon (kayıtta).
+- Sonraki adım: R12 lokalizasyon/sensör kaybı senaryoları.
+
+## 2026-11-23 - R15: renkli bulut kanonik simülasyon açılışında (EXP_COLOR_001 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R15-COLOR-BRINGUP-045`
+- Yapılanlar: `sim.launch.py colorized_points:=true` (kapsamlı `PYTHONPATH` ile, ADR "R15 Renkli Bulut Kanonik Simülasyon Açılışında"); `test_sim_colorized_points.py`; İlker'e içe aktarma kusuru handoff'u.
+- Doğrulama: EXP_COLOR_001 deneme 1 geçmedi (kusur), deneme 2 3/3; doğrulayıcılar ve yerel CI adımları.
+- Sonraki adım: R12 Gateway retained tazeliği ve broker yeniden bağlanma.
+
+## 2026-11-23 - R9 Gateway: tarama MQTT'de uçtan uca, anomali köprüsü, harita arşivi Gazebo'da (3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R9-GATEWAY-044`
+- Yapılanlar: `/perception/ground_anomalies` → MQTT (ADR "R9 Gateway Tarama Köprüsü"); komut örnekleri/negatif vakalar alımdan; R13 harita arşivi (ADR "R13 Görev Başına Harita Arşivi"); yeni `test_sim_gateway_survey.py` (EXP_GATEWAY_001, broker yalnız sim konteynerinin ağ alanında); MVP planı (R9 DONE, R14 BLOCKED) ve `scripts/mvp_plan.py` artık durum hücresi ayrışmayan satırı reddediyor (önceden sessizce atlıyordu).
+- Doğrulama: EXP_HAZARD_001 arşivli 3/3, EXP_SURVEY_001/003 4/4, EXP_SURVEY_004 2/2, EXP_GATEWAY_001 3/3; `rover_survey` 78, `rover_gateway` 34 birim testi; doğrulayıcılar ve yerel CI adımları.
+- Sonraki adım: R15 renkli bulut açılış argümanı (EXP_COLOR_001), ardından R12 broker yeniden bağlanma.
+
+## 2026-11-23 - R14 dilim 1: şüpheli bölge → keep-out → onaysız yeniden planlama (kabul 3/3)
+
+- İnsan sorumlu: Oğuzhan Elmas ("Ben gelene kadar durma, testler yap projeyi ilerlet ... Benim onayımı almana gerek yok"; "perşembe sabaha kadar durmadan test yapıp analiz edip projeyi en iyi seviyeye getirmeye çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R14-HAZARD-SLICE1-043`
+- Yapılanlar: Etiketli geçici anomali üreticisi (`rover_survey.anomaly`), `rover_hazard` (bölge, büyüme toleransı, şişirilmiş KeepoutFilter maskesi), Nav2 global maliyet haritasında keep-out ve taranmamış zemin geçiş maliyeti; tarama tepkisi (iptal, kendi izinden / yaklaşma zemininden geri çekilme, ileri kaçış, şerit yeniden denemesi, kesilen boşluk turunun yenilenmesi, sonda sırası); madde 7 sınıflaması; geri çıkıştan önce hatta dönüş; sondalar planlanan çizgide; dönüş noktası denetimi (`map_replan`) ve şerit sürdürme; tek harita anlık görüntüsü ve maliyet haritası taşıma; boşluk turunda dedektör beklemesi; `test_sim_hazard` ve iki testin R14 ölçütleri; ADR'ler "R14 Dilim 1", "R13/R14 Geçiş Maliyeti", "R14 Bölge Tepkisi"; EXP_SURVEY_005 (dönüş payı küçültme) koşudan önce geri çekildi.
+- Doğrulama: Kabul 1 (r14k) ve 2 (r14m) geçmedi, her biri kusur buldu ve düzeltildi; r14n ve r14p erken durduruldu (iki kusur daha). Kabul 3 (r14q1–3, `c42f082`) 9/9 PASSED. `rover_survey` 71, `rover_hazard` 10 birim testi; doğrulayıcılar ve yerel CI adımları.
+- Sonraki adım: R9 Gateway dalı (harita arşivi Gazebo doğrulaması, survey/anomali köprüsü).
+
+## 2026-11-22 - R13 dilim 2d: şerit ucu dönüşleri poligon dışında, erim dışı her turda yeniden
+
+- İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar çalış ... en iyi hale getir", "en doğru düzeltmeleri ve geliştirmeleri alacaksak öyle ilerleyelim")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2D-042`
+- Yapılanlar: `coverage.plan_lanes(..., turn_clearance_m)` şerit uçlarını dönüş dairesi (`turn_radius_m` + 0.1) poligon dışında kalana kadar uzatır; `survey_node` bunu kullanır; boşluk turunun her turunda `inaccessible` sıfırlanıp yeniden sınıflanır (2c'de bulunan kalıcı işaret kusuru); birim testi; ADR "R13 Dilim 2d"; kanonik madde 3'e simülasyon yorumu (sahip incelemesi açık).
+- Doğrulama: EXP_SURVEY_004 3/3 PASSED (≤ 0.37 m, `completed`); EXP_SURVEY_003 3/3 PASSED (12/12 `completed`, geçerli / ulaşılabilir ≥ 0.988, gövde ≤ 0.12 m², girişler yalnız Nav2 geçişlerinde); `rover_survey` 44 birim testi; doğrulayıcılar.
+- Sonraki adım: R14 dilim 1 (EXP_HAZARD_001) Gazebo kabulü.
+
+## 2026-11-22 - R13 dilim 2c: bozulmuş kanıt, dedektör tutma, taranmış zeminde dönüş
+
+- İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar çalış ... en iyi hale getir")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2C-041`
+- Yapılanlar: `EvidenceGrid.pending()` (bilinmeyen ∪ bozulmuş) boşluk turu, erişilemez sınıflaması ve tamamlanmada; `detector_watch` (5 geçersiz okumada Nav2 hedefini iptal edip tutma, 3 geçerlide yeniden gönderme, 60 s sonra gerekçeli `partial`; yoklama sırasında da); boşluk turu yaklaşma ve başlangıç dönüş daireleri yalnız geçerli kanıtlı zeminde (`turn_over_scanned`); gövde geçerli kanıtsız hücreye girince poz + manevra günlüğü; sentetik dedektör `force_degraded` test kancası; `test_sim_survey_faults.py` (EXP_SURVEY_004); kanonik madde 8 notu; yanlış yazılmış 2026-11-23 tarihleri düzeltildi (araştırma 11-21, dilim 2b 11-22).
+- Doğrulama: EXP_SURVEY_004 3/3 PASSED; engelli regresyon 3/3 PASSED (9/9 `completed`); Gazebo dışı 155 test 0 hata (2 atlanan); doğrulayıcılar.
+- Sonraki adım: Dilim 2d (şerit uçları poligon dışında dönüş, erim dışı her tur yeniden) doğrulaması.
+
+## 2026-11-22 - R13 dilim 2b: engelli alanda `completed` (boşluk kapatma, yoklama, Nav2/araç uyumu)
+
+- İnsan sorumlu: Oğuzhan Elmas ("partialden daha fazla olsun istiyorum", "napmamız gerekiyorsa yap", "sabaha kadar çalış ... en iyi hale getir")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2B-040`
+- Yapılanlar: Tamamlanma tanımı kanonik belgeye hizalandı (erişilemez: engel / erim dışı / rota; yalnız rota ve %2 üstü bilinmeyen `partial`); `coverage.plan_probes` (16 yön, derin uç, dönebilir yaklaşma ve başlangıç, gerçek ayak izi + pay, küçük yoklamaları bütçeyle atlama), `Piece` (şerit ucu yoklaması), dolgulu hareket katmanı + `reverse_allowed` / `scanned_behind`, engel iç dolgusu ve derli toplu küme zarfı, `clear_run`, gövde taranmamış zeminde muhasebesi; `survey_node` boşluk turu (3 tur), kapalı döngü `FollowPath` yoklama + `spin` hizalama + taranmış izde kısaltılabilir `backup`, tüm hedeflerde süre/takılma izlemesi, traversability ∪ görülmüş maliyet haritası ölümcülü; Nav2: iki hedef denetleyici + davranış ağacı kopyaları + Spin'siz survey ağacı, `PoseProgressChecker`, RPP `max_angular_accel` 3.2 / asgari hızlar 0.2, `footprint_padding` 0.1; `rover_vehicle` yerinde dönüş ölü bölge telafisi; `test_sim_survey` üç engel düzeni.
+- Doğrulama: EXP_SURVEY_003 14 deneme (1–13 her biri bir kusur buldu ve düzeltildi; iki gerekçeli eşik revizyonu), deneme 14 3/3 PASSED; R8 `test_sim_navigation` 4/4, `test_freshness_interlock` 3/3; Gazebo dışı 152 test 0 hata; doğrulayıcılar 6/6. Palet hareket haritası ölçüldü (EXP_SURVEY_003).
+- Sonraki adım: Kabul 3 azaltma, süre verimliliği, bozulmuş senaryo, harita kaydet/geri yükle; R14.
+
+## 2026-11-21 - En iyi uygulama taraması (araştırma)
+
+- İnsan sorumlu: Oğuzhan Elmas ("detaylıca araştıralım ... önceki şeyler ve beni ilgilendiren gelecekteki şeyler için koy")
+- Çalışan: Oğuzhan Elmas
+- Görev: `RESEARCH-BEST-PRACTICE-039`
+- Yapılanlar: Web kaynak taraması (Nav2 kapsama/opennav_coverage, Fields2Cover, BA* ailesi, MPPI/Smac, Collision Monitor, ROS/Gazebo EOL, GLIM ve traversability, MQTT, Draco/Zenoh, RGB–LiDAR kalibrasyon, UM982/robot_localization, Airy, TrackedVehicle, scenario_execution, Jetson, insani mayın tespiti) ve depodaki durumla eşleme: `docs/15_research/BEST_PRACTICE_REVIEW_2026-11.md`.
+- Doğrulama: Kod değişmedi; belge kaynak kalitesini işaretliyor, doğrulanamayanlar ayrı listede.
+- Sonraki adım: Oğuzhan ile öncelik görüşmesi; ilk aday R13 tamamlanma ADR'si + boşluk kapatma turu + taranmış şeritte geri çekilme + hassas goal checker.
+
+## 2026-11-21 - R13 dilim 2a: engel farkındalıklı şeritler ve hedef takılma sınırı
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam şimdi tanka devam edelim. sırada ne varsa yapmaya başla")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE2A-038`
+- Yapılanlar: `coverage.Body` (navigasyon ayak izi, dönüş yarıçapı) ve `coverage.lane_segments` (şerit, sürülmeden hemen önce güncel `/mapping/traversability` ile bölünür; engelin uzak tarafı ters yönde engele doğru; parça uçlarında dönüş + Nav2 hedef toleransı payı); `survey_node` hedef izleme (simülasyon saatiyle süre ve 45 s / 0.3 m takılma → Nav2 iptal, erişilemez, devam), hedef sonuç sayımı ve hedef başına günlük, rota revizyonu; politika anahtarları `lanes.obstacle_clearance_m`, `min_segment_m`, `goal_tolerance_margin_m`, `navigation.*` (sürüm `survey-policy-v0.1` aynı); `test_sim_survey` test 4 ve süre 2700 s.
+- Doğrulama: `rover_survey` 32 birim testi (8 yeni; Nav2 tolerans eşitliği dahil). `test_sim_survey` koşu 1 FAILED (bitti, %47.7 < 0.80; parça ucu kutu ile kaya arasında sıkıştı, hedef toleransı içinde ön modül ölümcül hücreye girdi); düzeltme + gerekçeli eşik revizyonu; koşu 2 PASSED: 270 s, 12/12 hedef, `partial`, 0.426, uzak hücreler 9/9; 4 × 3 m `completed` 11.88/12.00. EXP_SURVEY_002.
+- Sonraki adım: Engel çevresi kapsamasını geri almak (BackUp ile geri çekilme adayı), R13 kabul 3, bozulmuş senaryo, harita kaydet/geri yükle.
+
+## 2026-11-11 - R13 dilim 1: SurveyArea, kanıt ızgarası, Gateway tarama köprüsü
+
+- İnsan sorumlu: Oğuzhan Elmas ("ne yapmamız gerekiyorsa devam edelim")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R13-SURVEY-SLICE1-037`
+- Yapılanlar: Yeni `rover_survey` (poligon doğrulama, boustrophedon şeritler, Nav2 ile yürütme, örnek geçerliliği, kanıt ızgarası, durum/rota, alan metrikleri); Gateway `survey_area` → SurveyArea, `mission/survey_status`, `navigation/survey_route`, durdurmada tarama iptali; sim launch; Gazebo testi; ADR, `EXP_SURVEY_001`. Testlerle bulunan kusurlar: Nav2 reddi erişilemez sayılıyordu; dedektör pozu TF gecikmesi yüzünden hiç bulunamıyordu; şeritler bir kenarda 0.25 m bant bırakıyordu.
+- Doğrulama: Tam suit 183 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_survey` 24 birim testi; `rover_gateway` 30 (3 koşu, temiz). `test_sim_survey` iki koşu: 4 × 3 m alan `completed` (`ALL_REACHABLE_CELLS_VISITED`), 12.00/12.00 m² geçerli, bozulmuş/bilinmeyen/erişilemeyen 0, 749 geçerli örnek; geçersiz poligonlar reddedildi. Canlı GUI + `gs-backend` API: aynı alan `partial` (%2.7 kalıntı), `autonomous`, rota revizyon 1, backend reddi 0.
+- Sonraki adım: R13 dilim 2.
+
+## 2026-11-11 - R8 harita kapısı: geri gitme ve dönüş hatırlanan haritaya göre
+
+- İnsan sorumlu: Oğuzhan Elmas ("arkasında döneceği zaman haritaladığı bulutta ... kontrol etmeli")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R8-MAP-GATE-036`
+- Yapılanlar: `rover_vehicle` harita kapısı (ayak izinin geri/dönüşte yeni kaplayacağı alan, TF `map -> base_link`, `/mapping/traversability`; engel o hareketi, gözlenmemiş zemin geriyi keser; harita/poz yoksa geri kapalı); Nav2 lokal maliyet haritasına üç değerli traversability katmanı; Gateway `REVERSE_BLOCKED`/`TURN_BLOCKED`; navigasyon testinin hedef ölçümü ayrıldı (harita çerçevesi + başlangıca hizalı harita-gerçek); Humble `collision_monitor` kapanış çöküşü yalnız o düğüm için kabul; tarama kontrolü numpy. ADR "R8 Harita Kapısı".
+- Doğrulama: Tam suit 150 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `rover_vehicle` 24 birim testi (harita kapısı +7). `test_freshness_interlock` `test_3`: arkada haritalı engel → aktüatör 0 (Collision Monitor −0.20 geçirir), engel kalkınca serbest. `test_sim_navigation` (revize ölçüm) iki koşu: harita hatası 0.26 m, harita-gerçek 0.01/0.00 m, backup 0.30 m. `rover_gateway` 27 test. Canlı GUI: açılışta geri kapalı (gözlenmemiş), kutuya doğru geri 0.27 m kala durdu (haritalı engel arkada), dönüş/ileri serbest; işlemci %29.3 → %33.2.
+- Sonraki adım: R13.
+
+## 2026-11-11 - R8 ek ön engel kapısı ve Gateway komut dilimi
+
+- İnsan sorumlu: Oğuzhan Elmas (GUI simde kilitlenmeyi buldu; "sırayla yapman gerekenleri yap, önceki gateway köprüsünü de yap, burada düzeltmen gerekenleri de düzelt")
+- Çalışan: Oğuzhan Elmas
+- Görev: `GATEWAY-COMMANDS-035`
+- Yapılanlar: Kilitlenmiş simdeki aracı doğrudan `/cmd_vel` ile 0.5 m geri çektim (sim kurtarma, zinciri bilerek atlar). Humble Collision Monitor stop/approach/slowdown izole ölçüldü. `rover_vehicle` yöne duyarlı ön kapı (`front_stop_zone_xy_m`, `front_stop_min_points`), Collision Monitor `SandboxSlowdown`, CI stop bölgesini yasaklar. Gateway komut dilimi (`commands.py`, düğümde NavigateToPose istemcisi, cancel-all, `home_xy`, `mission/status`, `autonomous`, `OBSTACLE_AHEAD`). Sahte Nav2 sunucusu testlerdeki kapanış takılması (gerçek Nav2 gibi önalımda sonlandırma) düzeltildi. ADR ×2, belgeler, Zeynep handoff.
+- Doğrulama: Tam suit 142 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `test_sim_navigation` koşu 3: SUCCEEDED, hata 0.26 m, kutuya en az 1.12 m, spin 1.59 rad, backup 0.30 m, teleop önceliği ≤ 0.80 rad/s. `test_freshness_interlock` `test_2`: duvar önde Collision Monitor 0.10 m/s (yavaşlatma), aktüatör 0, geri −0.10 m/s. `rover_gateway` 26 test, 10 ardışık koşu kararlı. İzole Collision Monitor ölçümü: stop kilitler, approach tetiklenmez, slowdown oranlar. Canlı GUI sim: kutuya teleop → 0.17 m'de durdu, geri 0.26 m ve dönüş çalıştı; Ground Station API → (10, 3.5) `completed` 41 s, durdur 1 s'de `cancelled`, eve dönüş `completed`, survey `failed SURVEY_NOT_AVAILABLE`, `autonomous`, backend reddi 0.
+- Sonraki adım: Sunum provası; R13.
+
+## 2026-11-11 - R8 Nav2 + teleop komut zinciri kabulü
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam devam edelim")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R8-NAV2-CHAIN-034`
+- Yapılanlar: Proje Nav2 parametreleri (RPP, NavFn, global traversability + tarama, lokal tarama, inf temizlemez, `assisted_teleop` yok, smoother 0.5 m/s / 0.8 rad/s); `sim.launch.py navigation:=true`; `navigation_status_relay.py`; RViz hedef aracı/plan/ayak izi/bölge; ayak izi = gövde + ön modül; Collision Monitor bölgesi öz-filtre kutusunun dışına (eski bölge kutunun içindeydi, tetiklenemezdi); ilk elle denemede kayaya takılıp kilitlenme bulundu → bölge ince son çare bandı, test hedefi engellerden ≥ 1.8 m; doğrulayıcıya Nav2 sapma kontrolleri; `test_sim_navigation.py`; ADR, EXP_NAV_001, kontrol listesi 20-23.
+- Doğrulama: `test_sim_navigation` iki koşu (yalnız + tam suit): yayıncılar tam; (10, 3.5) hedefi SUCCEEDED, kutuya en az 1.18 m (eşik 0.873), hata 0.37/0.38 m (eşik 0.5); spin 1.59/1.57 rad, backup 0.29/0.30 m; teleop 123/124 örnek mux'ta öncelikli, `/cmd_vel` ≤ 0.80 rad/s, bırakınca Nav2 devam; direkt `/cmd_vel` yayıncısı 0. Tam suit 124 test, 0 hata, 2 atlanan (İlker'in Git dışı model testleri). `check_velocity_authority.py --full-chain` canlı simde 4 PASS. Doğrulayıcı ayak izi ve `inf_is_valid` sapmalarını yakaladı (negatif deneme).
+- Sonraki adım: R13.
+
+## 2026-11-11 - Gateway telemetri handoff'u kapandı (Zeynep provası)
+
+- İnsan sorumlu: Oğuzhan Elmas (Zeynep'in ekran görüntülerini iletti: "zeynepin son durumu bu")
+- Çalışan: Oğuzhan Elmas
+- Görev: `GATEWAY-TELEMETRY-033` kapanışı
+- Yapılanlar: Zeynep'in ekran görüntüleri kabul ölçütüne göre incelendi; `_shared/HANDOFF.md` kaydı Kapanan Teslimler'e taşındı. Zeynep'in ayrı PR #26'sı (`feature/gs-bag-csv`, bag → CSV/Excel + Kayıtlar paneli) okundu; inceleme notları Oğuzhan'a verildi, PR'a yorum yazılmadı.
+- Doğrulama: Yalnız ekran görüntüsü ve PR diff'i; bu bilgisayarda kod çalıştırılmadı. UI: `ika-dev-zeynep`, `GAZEBO`, sözleşme 1.1.0, konum x -3.99 y -2.97 (kayıttaki (-4, -3) hedefi), `manual`, sağlık ok, reddedilen 0. PR #26 CI `validate` yeşil.
+- Sonraki adım: R8.
+
+## 2026-11-08 - Gateway telemetri dilimi ve sim kayıt/tekrar oynatma gösterimi
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam başla"; Emir Bey'in 13 Kasım sunumu için rosbag→UI isteği)
+- Çalışan: Oğuzhan Elmas
+- Görev: `GATEWAY-TELEMETRY-033`
+- Yapılanlar: `rover_gateway` telemetri düğümü (pose/status/battery → MQTT, yayın öncesi şema doğrulama, duvar saati tazeliği, durum ve hata kodu eşlemesi); `record_demo_bag.sh`; kullanım belgesi; ADR; Zeynep handoff'u. Komut köprüsü yok.
+- Doğrulama: `rover_gateway` 14 birim testi; tam build + smoke/freshness 25 test, 0 hata; canlı headless sim → mosquitto 2.0.18 → Gateway → `gs-backend` v0.1 → frontend: konum/durum/batarya alındı, backend reddi 0; sürüşte `idle → manual → idle`, LiDAR kesilince `stopped/LIDAR_STALE`; 26 s kayıt 5.4 MB; `Dockerfile.ros` tabanlı imajda (yerel saat sorunu yüzünden apt tarih kontrolü kapalı doğrulama kopyası) yalnız `rover_gateway` derlenip bag tekrar oynatıldı, reddi 0; kayıt betiği ve üzerine yazma koruması; altı repo validatörü (node_modules hariç kopyada).
+- Sonraki adım: Oğuzhan GUI simülasyonla gösterim kaydını alır; Zeynep kendi Ubuntu makinesinde tekrar oynatır. Sonra R8.
+
+## 2026-11-07 - R7 rover_vehicle tazelik kilidi; tarama öz-filtresi ve Gazebo kapanış sızıntısı
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam devam edelim ozaman")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R7-FRESHNESS-INTERLOCK-032`
+- Yapılanlar: `rover_vehicle` `/sensors/lidar/scan` başlık damgası tazelik kilidi (sim 0.3 s) + mevcut komut bekçisi; durdurma anında, devam ivme sınırlı; durum anahtarları ve duruş logu (`actuator zeroed: scan not fresh` WARN). Gerçek Humble Collision Monitor'lü Gazebo'suz launch testi. Tam suit iki gizli kusur buldu: (1) LiDAR ön dedektör işaretini taramada ~0.7 m önde kalıcı engel görüyordu (`develop`'ta da) → `lidar_self_filter` C++ bileşeni, `pointcloud_to_laserscan` ile süreç içi; (2) her Gazebo testi sunucusunu yetim bırakıyordu (`ros_gz_sim` `shell=True`), mapping testi sırasında 5 sunucu → `world.launch.py` `shell=False`, smoke testine sızıntı regresyonu. Python ve ayrı C++ filtre denemeleri bulut kaybettirip kilidi düşürdüğü için bileşene geçildi (ölçümler ADR'de). Mapping testine "nominal sürüşte kilit duruşu ≤ %1" eşiği eklendi.
+- Doğrulama: tam suit 103 test, 0 hata, 2 atlanan; R7 testi tarama kaybı 0.19-0.26 s / komut kaybı 0.45-0.46 s; mapping 0/1472 duruş, harita pozu 0.008 m, kesinlik 1.000, duyarlılık 0.893; canlı Gazebo GUI 0.22 s durma / 0.58 s devam, headless konteyner 0.50 / 1.28 s.
+- Sonraki adım: R8.
+
+## 2026-11-07 - R6 harita denetimi: canlı 3B harita, tarama-sayısı kanıtı, kapanış yarışı
+
+- İnsan sorumlu: Oğuzhan Elmas ("lidar bulutu anlık gösteriyordu ama gördüğü şeyleri haritalamıyordu ... adam akıllı kontrol edelim")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-MAP-AUDIT-031`
+- Denetim (ölçüldü): `/mapping/points` 40 s'de 0 güncelleme (GLIM global haritası seyrek); 2D ~1.1 s; `map -> odom` ≤ 0.8 cm adım; TF zamanlaması doğru (ofset 0: 2.4 cm); roll/pitch ≤ 0.1°; yanlış dolu hücreler geçici dönüşlerin kalıcı izi + menzil kenarında taç altı zemin; inert işaretler orijindeydi.
+- Düzeltmeler: canlı voksel `/mapping/points` (`map_projection`; köprü artık yayınlamaz); tarama sayısı + oran kanıtı; 20 m menzil; 5/11 m zemin geri dönüşleri; işaret pozu `create -x/-y/-z`; Rover Core Python düğümlerinde yalnız kapanışta `RuntimeError` yutma; `map` yokken sessiz atlama; `inf` uyarıları.
+- Test güçlendirme: `test_sim_mapping.py` canlılık (`/mapping/points` 3 sim-s'de ≥ 2), 15 m içi kesinlik ≥ 0.95, 10 m içi duyarlılık ≥ 0.80.
+- Doğrulama: stres sürüşü kesinlik 0.976 (mesafeye göre 1.000/0.996/0.959/0.907), duyarlılık 0-10 m 0.89; tam suit (sonuç ACTIVE_TASK'ta); kapanış avı düzeltme öncesi 2-4 koşuda bir hata, sonrası 6/6 temiz.
+- Sonraki adım: R7.
+
+## 2026-11-07 - R6 son dilim: 2D/2.5D projeksiyon, LiDAR öz-dönüş düzeltmesi, R6 DONE
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam devam edelim"; RViz görüntüsü: "hatalı gibi buna bir bak ve düzelt")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R6-MAP-PROJECTION-030`
+- Yapılanlar: `rover_navigation/scripts/map_projection.py` + `config/map_projection.yaml` (ham bulut, GLIM-düzeltmeli TF, gövde kutusu, dikey bant sayaçları, iki ölçekli zemin, taç altı bilinmiyor, yumuşatılmış eğim + pürüz maliyeti); mapping launch'a eklendi; RViz 2D harita katmanları; `test_sim_mapping.py` test_5/test_6 ve tarama öz-dönüş kontrolü; contract'ta üretici adı; ADR; `EXP_SLAM_001` tamamlandı; smoke handoff kapandı.
+- Geliştirme ölçümleri (GUI, gerçek nesnelere göre kesinlik): ilk 0.71 → iki ölçekli zemin 0.93 → koşudan bağımsız değerlendirme için hizalama eklenince 0.95-0.97; hizasız düşük değer haritanın uzun turda ~0.034 rad yaw kaymasından.
+- Hata ve düzeltme: Oğuzhan'ın gördüğü dikey levha LiDAR'ın kendi gövde üstü/kamerasıydı (0.10-0.30 m, tarama başına ~5300 nokta; taramada ~0.6 m önde kalıcı sahte engel → R8'de Collision Monitor'ü durdururdu). LiDAR x 0.55 → 0.68 (gövde ön kenarının önü); bu kez mast kameranın önüne düştü (görüntüde siyah bant) → kamera mast üstüne (0.64, 0, 0.54). Önündeki yoğun kırmızı alan doğru düz zemin.
+- Doğrulama: tam suit 94/94 (2 atlanan); `EXP_SLAM_001` 0.011 m / 0.0013 rad, kesinlik 0.956; CPU: GLIM ~%177, `map_projection` ~%51, `lio_map_bridge` ~%30.
+- Sonraki adım: R7.
+
 ## 2026-11-04 - R6 dördüncü dilim: GLIM entegrasyonu ve ROS contract 1.4.0
 
 - İnsan sorumlu: Oğuzhan Elmas ("şimdi ne yapman gerekiyorsa onu yap"; contract için "gerekiyorsa yap")

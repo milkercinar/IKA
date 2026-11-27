@@ -1,0 +1,11 @@
+# RF-DETR-Nano fine-tuned on dataset_v0.2 train + a dataset_v0.1 train subset (EXP_AI_008),
+# ONNX FP32 export and deployment checks in EXP_AI_009.
+model_version: rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2
+# Training data; the exact mix is ai/experiments/EXP_AI_008/mix_manifest.json.
+dataset_version: dataset_v0.2+dataset_v0.1
+onnx_sha256: 3d5ab2c911571fc2b7cfddfdc96571fc8b064ed51944a3a93f2e6727504488dd
+source: {weights: "EXP_AI_008 checkpoint_best_total.pth sha256 1b21e3a6f75ff2a8cc89c5fc736598b78f23fa948caf52281748ef3aefbd67d4", export: EXP_AI_009, license: Apache-2.0}
+# Fine-tuned head: 5 logits, index 0..3 = class_names order; index 4 is not a class (EXP_AI_009).
+logit_index_to_class: {0: person, 1: car, 2: truck, 3: backpack}
+# EXP_AI_009 rule 2: best mean micro-F1 over v0.2 val + v0.1 val at 0.40 (0.826 vs 0.811 at 0.5).
+score_threshold: 0.4

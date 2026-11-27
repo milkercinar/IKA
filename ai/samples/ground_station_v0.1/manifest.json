@@ -1,0 +1,40 @@
+{
+  "package": "ground_station_v0.1",
+  "simulated": true,
+  "source": "Gazebo canonical world + test-only objects (ai/tools/demo_perception.sh); not real sensor data",
+  "created_utc": "2026-11-25T11:14:29+00:00",
+  "rover_id": "ika-dev-ilker",
+  "model_version": "rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2",
+  "dataset_version": "dataset_v0.2+dataset_v0.1",
+  "detections": {
+    "schema": "interfaces/schemas/perception_detections.schema.json",
+    "schema_version": "1.0.0",
+    "messages": 131,
+    "classes_seen": [
+      "backpack",
+      "person",
+      "truck"
+    ],
+    "timestamp": "wall-clock UTC at reception; simulation stamp in detections_index.csv"
+  },
+  "colorized_cloud": {
+    "ros_topic": "/perception/lidar/colorized_points",
+    "frame": "map",
+    "units": "metres",
+    "axes": "REP-103 (x forward at start, y left, z up)",
+    "content": "only camera-visible, coloured LiDAR points (HANDOFF 2026-11-07)",
+    "ply": "binary_little_endian; x y z float32, red green blue uchar",
+    "scan_points": 29888,
+    "scans_recorded": 117,
+    "map_points": 116946,
+    "map_voxel_m": 0.1
+  },
+  "transport": "TBD (non-MQTT 3D transport not yet frozen); these files are a shared example only",
+  "sha256": {
+    "detections.jsonl": "21febc9f72eb286fda66e73d1a6cb355bb4701808b40a2e257d13039f7c7aa55",
+    "detections_index.csv": "42f5a1dbf0657dd01d6556e8e5e05228bdcf5c870707208fb7f9790d068c5917",
+    "colorized_scan.ply": "04726d2ff55e0f5443d7eb91c7a31abbae08634dfe06428c4f34ccb6b77857e2",
+    "colorized_map.ply": "ae39326793fc04691adad1da4531d6ee5b5d0699f320bb2320e134856916aebf",
+    "preview_map.jpg": "95ddd8dc17c96552b9db6f7e814f98a7040668f3574194edbaa3ed22c42f04c4"
+  }
+}

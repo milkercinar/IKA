@@ -1,5 +1,6 @@
 // The only file that calls the backend over HTTP. Paths start with /api and
 // are forwarded by Vite to the backend (vite.config.ts).
+import type { HardwareStatus } from "./hardware";
 import type { Mission, Point } from "./types";
 
 export class ApiError extends Error {}
@@ -36,6 +37,13 @@ export function navigate(target: Point): Promise<CommandAccepted> {
   });
 }
 
+// Survey polygon in local_map metres; the backend adds mission_id and policy_version.
+export function survey(boundary: Point[]): Promise<CommandAccepted> {
+  return call("POST", "/api/missions/survey", {
+    boundary: boundary.map((p) => ({ x_m: p.x, y_m: p.y })),
+  });
+}
+
 export function stop(missionId: string): Promise<CommandAccepted> {
   return call("POST", `/api/missions/${encodeURIComponent(missionId)}/stop`, {
     reason: "operator_request",
@@ -44,4 +52,34 @@ export function stop(missionId: string): Promise<CommandAccepted> {
 
 export function returnHome(): Promise<CommandAccepted> {
   return call("POST", "/api/missions/return_home", { reason: "operator_request" });
+}
+
+// Colored 3D cloud files the backend offers (the AI team's sample until the 3D transport is decided).
+export interface CloudFile {
+  name: string;
+  label: string;
+  size_bytes: number;
+}
+
+export interface CloudInfo {
+  available: boolean;
+  package?: string;
+  simulated?: boolean;
+  frame?: string;
+  axes?: string;
+  transport?: string;
+  files: CloudFile[];
+}
+
+export function getCloud(): Promise<CloudInfo> {
+  return call("GET", "/api/cloud");
+}
+
+export function cloudUrl(name: string): string {
+  return `/api/cloud/${encodeURIComponent(name)}`;
+}
+
+// Hardware delivery status, read from config/hardware/bom.yaml by the backend.
+export function getHardware(): Promise<HardwareStatus> {
+  return call("GET", "/api/hardware");
 }

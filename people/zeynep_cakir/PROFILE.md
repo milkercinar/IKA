@@ -1,5 +1,7 @@
 # Zeynep Çakır — Kişi Profili
 
+2026-11-07 sürekli yetki: Ground UI/backend/Fake Rover ve salt okunur sim köprüsü dahil alan içi çalışma, test, yerel ortam ve yeşil CI sonrası `develop` teslimi için Oğuzhan onayı bekleme. Paylaşılan Gateway/ROS/MQTT değişikliğinde etkilenen owner'larla ADR yürüt. [Karar matrisi](../../docs/01_team/DECISION_AUTHORITY.md).
+
 - Person ID: `zeynep_cakir`
 - Rol: Ground Station / Backend / IoT / Remote Communication; tek teknik sorumlu
 - Teknik alan: `workspaces/ground_station/`

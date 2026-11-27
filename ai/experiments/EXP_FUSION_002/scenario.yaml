@@ -1,0 +1,14 @@
+# EXP_FUSION_002 placements: test-only Fuel models spawned into the running canonical world (world
+# coordinates, metres). The rover stays at its spawn pose (origin, yaw 0). Positions were checked
+# beforehand against the generated terrain features and keep-clear obstacles (>= 1.4 m clearance,
+# line of sight from the camera clear of trees/bushes).
+models:
+  person: {uri: "https://fuel.gazebosim.org/1.0/OpenRobotics/models/Casual female/4", class_id: person}
+  backpack: {uri: "https://fuel.gazebosim.org/1.0/OpenRobotics/models/JanSport Backpack Red/6", class_id: backpack}
+configurations:
+  C1: {person: [4.0, 1.0], backpack: [3.0, -1.0]}
+  C2: {person: [7.0, -1.5], backpack: [6.5, 3.5]}
+  C3: {person: [9.0, 6.0], backpack: [7.0, -0.5]}
+  C4: {person: [5.5, 4.5], backpack: [4.0, -2.5]}
+  C5: {person: [10.0, 1.5]}
+scans_per_configuration: 30

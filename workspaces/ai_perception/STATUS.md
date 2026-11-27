@@ -1,9 +1,9 @@
 # Status - AI / Perception
 
-Son güncelleme: 2026-11-07
+Son güncelleme: 2026-11-27
 
 - Ana sorumlular: Mustafa İlker Çınar + Baran Azabağaoğlu
-- Genel durum: IN_PROGRESS (İlker Hat I I5 tamamlandı, I6 renklendirme sırada; Baran Hat B B1 PR #11 merge edildi, B3 baseline `EXP_GROUND_001` tamamlandı, B4 anomaly node sırada)
+- Genel durum: IN_PROGRESS. Hat I (İlker): yazılım takvimine göre W05'te; tespit, renkli bulut, tespit konumu ve hareket halinde ölçüm simde tamam (I0–I11, I14, I15); model dağıtımı (I13) ve W08/W09 canlı zinciri tamamlandı. Hat B (Baran): B1 merge edildi, B3 `EXP_GROUND_001` PR #19 review düzeltmeleri tamamlandı ve merge'e hazır.
 - Güncel aşama: SIMULATION/DATA-ONLY. Exact camera input, detection output, QoS/frame, Gateway ownership and laptop-vs-Jetson boundary documented; no camera, Jetson or other project hardware is selected, ordered, received or available.
 - Tamamlanan: 
   - Role onboarding, `CONTRACT_USAGE.md`, detection JSON Schema/example and mandatory model/dataset metadata rules.
@@ -15,16 +15,26 @@ Son güncelleme: 2026-11-07
   - AI-SIMLIVE-001 (I5 ilk dilim): Gazebo canlı test ve en yeni kare politikası (`EXP_AI_005`), PR #15 ile `92dfec5`.
   - AI-OPPOINT-001: Eşik değerinde precision/recall (`EXP_AI_006`), PR #16 ile `b956634`.
   - AI-DATASET-002 (I5 ikinci dilim): `dataset_v0.2` Gazebo render ve `EXP_AI_007`, PR #17 ile `e37a442`.
+  - AI-COLORIZE-001 (I6): ön kamera RGB–LiDAR renklendirme node'u ve `EXP_FUSION_001`.
+  - AI-DEPLOY-001 (I9): fine-tune modeli node'da (model kartları `ai/models/`, `EXP_AI_009`).
+  - AI-FINETUNE-002 (I8): `dataset_v0.2` ile fine-tune (`EXP_AI_008`); önceden sabitlenmiş üç kriter geçti (v0.2 test AP 0.607→0.681, backpack AP 0.392→0.712, backpack recall@0.5 0.18→0.90; v0.1 test AP 0.404→0.391); bedeli simde araç precision düşüşü. I9'dan beri node'un varsayılan modeli.
+  - AI-LOCALIZE-001 (I10): tespit + LiDAR ile 3B konum (`EXP_FUSION_002`, yatay hata medyan 0.154 m), PR #27. Yayın için ADR önerisi HANDOFF'ta.
+  - AI-GSSAMPLE-001 (I11): Ground Station örnek paketi `ai/samples/ground_station_v0.1`, PR #28.
+  - AI-PROBE-001: oyuncak köpek modeli 228/228 karede `person` (keşif), PR #29.
+  - AI-MODELDIST-001 (I13): `ai/tools/fetch_models.sh` + `ai/models/README.md`, PR #30; Release yüklemesi Oğuzhan onayında.
+  - AI-MOTION-001 (I14): `EXP_FUSION_003` hareket halinde; düz sürüş 0.27/0.54 m/s'de tespit, konum ve renklendirme statikle aynı (21 hedefin 20'si), PR #31.
+  - AI-TURNING-001 (I15): `EXP_FUSION_004` dönüşte renklendirme %99.5 (ölçüldü, geçti); sayılan 18 yanlış alarmın hepsi kenarda yarım görünen gerçek nesne (tanım hatası, F1 kaldı); test kararsızlığının kök sebebi (DDS grafında kalan uç nokta) bulunup giderildi.
   - AI-GROUND-001 (B1): Baran Azabağaoğlu Hat B'yi açtı. `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, hedef tipleri, metrik tanımları, `build_ground_anomaly_dataset.py` ve `validate_ground_dataset.py` tamamlandı. PR #11 develop dalına merge edildi (`90ec6a8`).
-  - AI-GROUND-002 (B3): Baran Azabağaoğlu Hat B deterministik filtreleme ve uzamsal-zamansal kümeleme baseline'ını (`ground_clustering.py` ve `eval_ground_anomaly_baseline.py`) geliştirdi. `EXP_GROUND_001` deneyi tamamlandı: Val splitinde Recall 1.0000, Precision 1.0000, F1 1.0000, CLE ortalama 0.1413 m; Test splitinde Recall 1.0000 (43/43 hedef), Precision 0.9773, F1 0.9885, CLE ortalama 0.1332 m, 95. persentil 0.2153 m; Belirsizlik kalibrasyon oranı %95.35; Bozulmuş okuma reddi %100.0 (2004/2004). Çıktı payload'ı `perception_ground_anomalies.schema.json` ile tam uyumlu doğrulandı.
+  - AI-GROUND-002 (B3): Baran Azabağaoğlu Hat B deterministik filtreleme ve uzamsal-zamansal kümeleme baseline'ını (`ground_clustering.py` ve `eval_ground_anomaly_baseline.py`) geliştirdi. PR #19 review düzeltmeleri tamamlandı: inert-only birincil metrikler (Val: Recall 1.0000, Prec 0.8000, F1 0.8889; Test: Recall 1.0000 [38/38], Prec 0.8636, F1 0.9268, CLE 0.1321 m), `background_mineralized_pocket` nuisance ayrımı, operatör ekranı işaret metriği (1.69 / 1.74 işaret/hedef), 0/0 `N/A`, `--data-root`/`$IKA_DATA_ROOT` desteği ve `origin/develop` senkronizasyonu.
 - Devam eden: 
-  - Hat B: Baran Azabağaoğlu B4 `/perception/ground_anomalies` ROS 2 node'u (`rover_perception`) ve contract testleri.
-  - Hat I: İlker hattı `dataset_v0.2` sonrası I6 renklendirme hazırlığı. Deadline: AI W01–W03 karşılandı.
+  - Hat B: Baran Azabağaoğlu B4 `/perception/ground_anomalies` ROS 2 node'u (`rover_perception`) ve contract testleri (PR #19 merge sonrası).
+  - Hat I: Oğuzhan'dan model Release onayı ve bringup/R11 kararı; Zeynep'ten C2 ve örnek paket geri bildirimi.
 - Sıradaki: 
-  - Baran: B4 `/perception/ground_anomalies` ROS 2 node'u ve Oğuzhan R14 handoff'u; B5 Gazebo canlı dedektör testi.
-  - İlker: I6 RGB–LiDAR renklendirme (W04, 16–22 Kas; Oğuzhan ile); isteğe bağlı v0.2 train ile fine-tune.
+  - Baran: PR #19 merge sonrası B4 `/perception/ground_anomalies` ROS 2 node'u ve Oğuzhan R14 handoff'u; B5 Gazebo canlı dedektör testi.
+  - İlker: W09 metrik raporu taslağı (EXP_AI + EXP_FUSION); W07/W08 entegrasyon desteği; isteğe bağlı I12 hayvan sınıfları.
 - Engeller: Camera/Jetson/ground-detector exact models, visual/anomaly label policy, physical signal behavior and actual JetPack stack TBD. Current AI work uses public/synthetic/Gazebo/replay/inert data plus laptop tooling.
-- Son doğrulama: 2026-11-07 `eval_ground_anomaly_baseline.py --split all` ile EXP_GROUND_001 tamamlandı; `validate_repository.py` ve `validate_person_history.py` tam geçti.
+- Son doğrulama (Hat I): 2026-11-25 `rover_perception` testleri 12 taze derlemede 33/33; `validate_repository.py`, `validate_person_history.py`.
+- Son doğrulama (Hat B): 2026-11-27 `eval_ground_anomaly_baseline.py --split all`, `--data-root`, `validate_repository.py` (115 JSON, 51 YAML, 16 XML, 527 link), `validate_person_history.py` ve `validate_hardware_state.py` tam geçti.
 
 Not: 2026-10-16 sonrası aktif AI/Perception owners İlker + Baran'dır. 2026-10-14 geçici rol kaydı superseded edilmiştir.
 Not: A future camera/Jetson requirement does not mean Oğuzhan selected, ordered or received that hardware.

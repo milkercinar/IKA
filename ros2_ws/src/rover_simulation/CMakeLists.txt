@@ -16,7 +16,7 @@ install(
 )
 
 install(
-  PROGRAMS scripts/synthetic_ground_detector.py scripts/sim_imu_adapter.py
+  PROGRAMS scripts/synthetic_ground_detector.py scripts/sim_imu_adapter.py scripts/sim_sensor_fault_gate.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -37,11 +37,30 @@ add_custom_command(
 add_custom_target(terrain_models ALL DEPENDS ${TERRAIN_OUTPUTS})
 install(DIRECTORY ${TERRAIN_MODELS_DIR}/ DESTINATION share/${PROJECT_NAME}/models)
 
+# MVP R16 rough-terrain test world + ground-truth manifest, generated from
+# config/rough_terrain.yaml at build time (simulation only).
+set(ROUGH_DIR ${CMAKE_CURRENT_BINARY_DIR}/rough_terrain)
+set(ROUGH_OUTPUTS ${ROUGH_DIR}/rough_terrain.sdf ${ROUGH_DIR}/rough_terrain_manifest.yaml
+  ${ROUGH_DIR}/models/ika_rough_mountain/meshes/mountain.obj)
+add_custom_command(
+  OUTPUT ${ROUGH_OUTPUTS}
+  COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_rough_terrain.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/config/rough_terrain.yaml ${ROUGH_DIR}
+  DEPENDS scripts/generate_rough_terrain.py config/rough_terrain.yaml
+  COMMENT "Generating the simulation-only rough-terrain world"
+)
+add_custom_target(rough_terrain_world ALL DEPENDS ${ROUGH_OUTPUTS})
+install(FILES ${ROUGH_DIR}/rough_terrain.sdf DESTINATION share/${PROJECT_NAME}/worlds)
+install(FILES ${ROUGH_DIR}/rough_terrain_manifest.yaml DESTINATION share/${PROJECT_NAME}/config)
+install(DIRECTORY ${ROUGH_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
+
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_synthetic_detector test/test_synthetic_detector.py TIMEOUT 60)
   ament_add_pytest_test(test_sim_imu_adapter test/test_sim_imu_adapter.py TIMEOUT 60)
+  ament_add_pytest_test(test_sim_sensor_fault_gate test/test_sim_sensor_fault_gate.py TIMEOUT 60)
   ament_add_pytest_test(test_terrain test/test_terrain.py TIMEOUT 120)
+  ament_add_pytest_test(test_rough_terrain test/test_rough_terrain.py TIMEOUT 120)
 endif()
 
 ament_package()

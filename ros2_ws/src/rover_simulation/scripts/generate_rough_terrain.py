@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""Generate the MVP R16 rough-terrain test world and its ground-truth manifest.
+
+Reads config/rough_terrain.yaml; writes
+- <out>/rough_terrain.sdf: a Fortress world (entity name ika_survey_field, same
+  physics/sensor systems as the canonical world) with real collision geometry:
+  ramps, steps, stairs with an open side and a wall, a raised plateau with a pit,
+  a trench and cliff edges plus an access ramp, and a seeded rock field;
+- <out>/rough_terrain_manifest.yaml: every course's structures and hazards as
+  world-frame polygons (pit/trench interiors, ramps with their angle, stair
+  flights), and the spawn starts. Tests read it; nothing is copied by hand.
+
+Deterministic: the same config gives byte-identical output. Simulation only.
+"""
+
+import argparse
+import math
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+HEADER = """<?xml version="1.0"?>
+<!--
+  MVP R16 rough-terrain test world (simulation only), generated from
+  rover_simulation/config/rough_terrain.yaml by scripts/generate_rough_terrain.py.
+  Generic placeholder geometry, not a surveyed site. Entity name stays
+  ika_survey_field so the spawn and target tools work unchanged.
+-->
+<sdf version="1.8">
+  <world name="ika_survey_field">
+    <physics name="4ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/>
+    <plugin filename="ignition-gazebo-navsat-system" name="ignition::gazebo::systems::NavSat"/>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>41.0082</latitude_deg>
+      <longitude_deg>28.9784</longitude_deg>
+      <elevation>30.0</elevation>
+      <heading_deg>0.0</heading_deg>
+    </spherical_coordinates>
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.70 0.80 0.90 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 20 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+"""
+FOOTER = "  </world>\n</sdf>\n"
+COLORS = {"bark": "0.30 0.22 0.15", "leaves": "0.20 0.34 0.15", "ground": "0.55 0.52 0.45", "ramp": "0.50 0.45 0.38", "plateau": "0.47 0.42 0.35",
+          "stair": "0.60 0.60 0.62", "wall": "0.45 0.45 0.50", "rock": "0.42 0.40 0.37", "step": "0.55 0.55 0.58"}
+
+
+MOUNTAIN = "ika_rough_mountain"
+MODEL_CONFIG = """<?xml version="1.0"?>
+<model>
+  <name>{name}</name>
+  <version>1.0</version>
+  <sdf version="1.8">model.sdf</sdf>
+  <description>Simulation-only rough-terrain mountain (rover_simulation/config/rough_terrain.yaml).</description>
+</model>
+"""
+
+
+class World:
+    def __init__(self, mu: float):
+        self.parts = [HEADER]
+        self.files = {}        # relative path -> text (extra model files)
+        self.mu = mu
+        self.count = 0
+        self.structures = []   # traversable raised surfaces (for reference)
+        self.hazards = []      # ground-truth hazard polygons
+
+    def friction(self):
+        return f"<surface><friction><ode><mu>{self.mu}</mu><mu2>{self.mu}</mu2></ode></friction></surface>"
+
+    def box(self, name, xyz, rpy, size, color):
+        self.count += 1
+        x, y, z = xyz
+        r, p, w = rpy
+        geo = f"<geometry><box><size>{size[0]:.4f} {size[1]:.4f} {size[2]:.4f}</size></box></geometry>"
+        rgb = COLORS[color]
+        self.parts.append(
+            f"    <model name=\"{name}\"><static>true</static>"
+            f"<pose>{x:.4f} {y:.4f} {z:.4f} {r:.5f} {p:.5f} {w:.5f}</pose><link name=\"link\">"
+            f"<collision name=\"collision\">{geo}{self.friction()}</collision>"
+            f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse>"
+            f"</material></visual></link></model>\n")
+
+    def ground(self):
+        rgb = COLORS["ground"]
+        self.parts.append(
+            "    <model name=\"ground_plane\"><static>true</static><link name=\"link\">"
+            "<collision name=\"collision\"><geometry><plane><normal>0 0 1</normal><size>200 200</size></plane>"
+            f"</geometry>{self.friction()}</collision>"
+            "<visual name=\"visual\"><geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>"
+            f"<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>"
+            "</link></model>\n")
+
+    def ramp(self, name, x_low, y, z_low, rise, theta, width, ascending=True, thick=None, bury=0.3):
+        """Solid wedge-like slab whose top face goes from (x_low, z_low) up (or down, ascending=False)
+        by rise over rise/tan(theta) along +x. Returns the x where it ends. The slab is thick enough
+        that its underside meets the ground everywhere: a thin slab left a hollow under the high end
+        and the LiDAR saw the ground beneath the ramp (EXP_TERRAIN_003 r2: ramp cells 'obstacle')."""
+        run = rise / math.tan(theta)
+        c, s = math.cos(theta), math.sin(theta)
+        if thick is None:
+            thick = (rise + z_low) * c + 0.3
+        if ascending:
+            a, b, n, pitch = (x_low - bury * c, z_low - bury * s), (x_low + run, z_low + rise), (-s, c), -theta
+        else:
+            a, b, n, pitch = (x_low, z_low + rise), (x_low + run + bury * c, z_low - bury * s), (s, c), theta
+        mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        length = rise / s + bury
+        self.box(name, (mx - n[0] * thick / 2, y, mz - n[1] * thick / 2), (0, pitch, 0), (length, width, thick), "ramp")
+        return x_low + run
+
+    def cylinder(self, name, xyz, radius, length, color, collide=True):
+        self.count += 1
+        geo = f"<geometry><cylinder><radius>{radius:.4f}</radius><length>{length:.4f}</length></cylinder></geometry>"
+        rgb = COLORS[color]
+        col = f"<collision name=\"collision\">{geo}{self.friction()}</collision>" if collide else ""
+        self.parts.append(
+            f"    <model name=\"{name}\"><static>true</static><pose>{xyz[0]:.4f} {xyz[1]:.4f} {xyz[2]:.4f} 0 0 0</pose>"
+            f"<link name=\"link\">{col}<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient>"
+            f"<diffuse>{rgb} 1</diffuse></material></visual></link></model>\n")
+
+    def sphere_visual(self, name, xyz, radius, color):
+        rgb = COLORS[color]
+        self.parts.append(
+            f"    <model name=\"{name}\"><static>true</static><pose>{xyz[0]:.4f} {xyz[1]:.4f} {xyz[2]:.4f} 0 0 0</pose>"
+            f"<link name=\"link\"><visual name=\"visual\"><geometry><sphere><radius>{radius:.4f}</radius></sphere>"
+            f"</geometry><material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>"
+            f"</link></model>\n")
+
+    def end(self):
+        self.parts.append(FOOTER)
+        return "".join(self.parts)
+
+
+def rect(x0, x1, y0, y1):
+    return [[round(x0, 4), round(y0, 4)], [round(x1, 4), round(y0, 4)], [round(x1, 4), round(y1, 4)],
+            [round(x0, 4), round(y1, 4)]]
+
+
+def slopes(w: World, cfg):
+    ox, oy = cfg["origin"]
+    h, width, plat = cfg["height_m"], cfg["lane_width_m"], cfg["platform_m"]
+    angles = cfg["angles_deg"]
+    for k, deg in enumerate(angles):
+        y = oy + (k - (len(angles) - 1) / 2) * cfg["lane_spacing_m"]
+        th = math.radians(deg)
+        x_top = w.ramp(f"slope_{deg}_up", ox, y, 0.0, h, th, width)
+        w.box(f"slope_{deg}_top", (x_top + plat / 2, y, h / 2), (0, 0, 0), (plat, width, h), "plateau")
+        x_end = w.ramp(f"slope_{deg}_down", x_top + plat, y, 0.0, h, th, width, ascending=False)
+        w.structures.append({"id": f"slope_{deg}", "kind": "ramp_lane", "deg": deg, "height_m": h,
+                             "polygon": rect(ox, x_end, y - width / 2, y + width / 2),
+                             "x_up": [ox, round(x_top, 4)], "x_top": [round(x_top, 4), round(x_top + plat, 4)],
+                             "x_down": [round(x_top + plat, 4), round(x_end, 4)], "y": y})
+
+
+def steps(w: World, cfg):
+    ox, oy = cfg["origin"]
+    heights = cfg["heights_m"]
+    for k, h in enumerate(heights):
+        y = oy + (k - (len(heights) - 1) / 2) * cfg["lane_spacing_m"]
+        L, width = cfg["length_m"], cfg["lane_width_m"]
+        w.box(f"step_{int(round(h * 100))}", (ox + L / 2, y, h / 2), (0, 0, 0), (L, width, h), "step")
+        w.structures.append({"id": f"step_{int(round(h * 100))}", "kind": "step", "height_m": h, "y": y,
+                             "polygon": rect(ox, ox + L, y - width / 2, y + width / 2)})
+
+
+def stairs(w: World, cfg):
+    ox, oy = cfg["origin"]
+    width, landing, wall_h = cfg["width_m"], cfg["landing_m"], cfg["wall_height_m"]
+    for k, flight in enumerate(cfg["flights"]):
+        y = oy + k * cfg["lane_spacing_m"]
+        rise, tread, n = flight["rise_m"], flight["tread_m"], flight["steps"]
+        top = rise * n
+        for i in range(n):
+            hz = rise * (i + 1)
+            w.box(f"stair{k}_up_{i}", (ox + tread * i + tread / 2, y, hz / 2), (0, 0, 0), (tread, width, hz), "stair")
+        x_land = ox + tread * n
+        w.box(f"stair{k}_landing", (x_land + landing / 2, y, top / 2), (0, 0, 0), (landing, width, top), "stair")
+        x_down = x_land + landing
+        for i in range(n - 1):
+            hz = top - rise * (i + 1)
+            w.box(f"stair{k}_down_{i}", (x_down + tread * i + tread / 2, y, hz / 2), (0, 0, 0), (tread, width, hz),
+                  "stair")
+        x_end = x_down + tread * n
+        # Wall on +y along the whole stair; -y is open (a drop of up to `top` beside the flight).
+        wall_len = x_end - ox
+        w.box(f"stair{k}_wall", (ox + wall_len / 2, y + width / 2 + 0.1, (top + wall_h) / 2), (0, 0, 0),
+              (wall_len, 0.2, top + wall_h), "wall")
+        w.structures.append({"id": f"stair_{k}", "kind": "stair", "rise_m": rise, "tread_m": tread, "steps": n,
+                             "deg": round(math.degrees(math.atan2(rise, tread)), 1), "top_m": round(top, 4),
+                             "polygon": rect(ox, x_end, y - width / 2, y + width / 2),
+                             "x_landing": [round(x_land, 4), round(x_down, 4)], "y": y, "open_side": "-y"})
+        w.hazards.append({"id": f"stair_{k}_open_side", "kind": "stair_open_side", "drop_m": round(top, 4),
+                          "polygon": rect(ox + tread, x_end - tread, y - width / 2 - 1.0, y - width / 2)})
+
+
+def plateau(w: World, cfg):
+    ox, oy = cfg["origin"]
+    sx, sy = cfg["size_m"]
+    h, tile = cfg["height_m"], cfg["tile_m"]
+    x0, y0 = ox - sx / 2, oy - sy / 2
+    nx, ny = int(round(sx / tile)), int(round(sy / tile))
+    pit, trench = cfg["pit"], cfg["trench"]
+    px0, px1 = pit["center"][0] - pit["size_m"][0] / 2, pit["center"][0] + pit["size_m"][0] / 2
+    py0, py1 = pit["center"][1] - pit["size_m"][1] / 2, pit["center"][1] + pit["size_m"][1] / 2
+    tx0, tx1 = trench["x_m"] - trench["width_m"] / 2, trench["x_m"] + trench["width_m"] / 2
+    ty0, ty1 = trench["y_from_m"], trench["y_to_m"]
+
+    for edge, base in ((px0, x0), (px1, x0), (tx0, x0), (tx1, x0), (py0, y0), (py1, y0), (ty0, y0), (ty1, y0)):
+        if abs((edge - base) / tile - round((edge - base) / tile)) > 1e-6:
+            raise ValueError(f"plateau hole edge {edge} is not on the {tile} m tile grid")
+
+    def hole(cx, cy):
+        return (px0 < cx < px1 and py0 < cy < py1) or (tx0 < cx < tx1 and ty0 < cy < ty1)
+
+    # Row runs of solid tiles, then vertically merged runs: few large boxes and no seam under most of
+    # the top (EXP_TERRAIN_002 r10: 1 m strips gave ~10 % of the scans a 0.1-0.3 m low tail).
+    rows = []
+    for j in range(ny):
+        cy = y0 + (j + 0.5) * tile
+        runs, i = [], 0
+        while i < nx:
+            if hole(x0 + (i + 0.5) * tile, cy):
+                i += 1
+                continue
+            start = i
+            while i < nx and not hole(x0 + (i + 0.5) * tile, cy):
+                i += 1
+            runs.append((start, i))
+        rows.append(runs)
+    j = 0
+    while j < ny:
+        k = j
+        while k + 1 < ny and rows[k + 1] == rows[j]:
+            k += 1
+        for start, stop in rows[j]:
+            run_x, run_y = (stop - start) * tile, (k - j + 1) * tile
+            w.box(f"plateau_{j}_{start}", (x0 + start * tile + run_x / 2, y0 + j * tile + run_y / 2, h / 2), (0, 0, 0),
+                  (run_x, run_y, h), "plateau")
+        j = k + 1
+    ramp_cfg = cfg["access_ramp"]
+    assert ramp_cfg["side"] == "east"
+    x_end = w.ramp("plateau_access", x0 + sx, ramp_cfg["center_y_m"], 0.0, h, math.radians(ramp_cfg["deg"]),
+                   ramp_cfg["width_m"], ascending=False)
+    w.structures.append({"id": "plateau", "kind": "plateau", "height_m": h, "polygon": rect(x0, x0 + sx, y0, y0 + sy)})
+    w.structures.append({"id": "plateau_access", "kind": "ramp", "deg": ramp_cfg["deg"],
+                         "polygon": rect(x0 + sx, x_end, ramp_cfg["center_y_m"] - ramp_cfg["width_m"] / 2,
+                                         ramp_cfg["center_y_m"] + ramp_cfg["width_m"] / 2)})
+    w.hazards.append({"id": "plateau_pit", "kind": "pit", "depth_m": h, "polygon": rect(px0, px1, py0, py1)})
+    w.hazards.append({"id": "plateau_trench", "kind": "trench", "depth_m": h, "polygon": rect(tx0, tx1, ty0, ty1)})
+    w.hazards.append({"id": "plateau_cliff", "kind": "cliff_edge", "drop_m": h,
+                      "polygon": rect(x0, x0 + sx, y0, y0 + sy), "note": "leaving this polygon off the access ramp "
+                      "while on top is a fall"})
+
+
+def rocks(w: World, cfg):
+    ox, oy = cfg["origin"]
+    sx, sy = cfg["size_m"]
+    rng = np.random.default_rng(cfg["seed"])
+    lo, hi = cfg["size_range_m"]
+    corridor = cfg["keep_clear_corridor_m"] / 2
+    placed = 0
+    while placed < cfg["count"]:
+        x = ox + rng.uniform(-sx / 2, sx / 2)
+        y = oy + rng.uniform(-sy / 2, sy / 2)
+        size = rng.uniform(lo, hi)
+        yaw = rng.uniform(0, math.pi)
+        if abs(y - oy) < corridor + size:
+            continue
+        h = size * rng.uniform(0.4, 0.8)
+        w.box(f"rock_{placed}", (x, y, h / 2), (0, 0, yaw), (size, size * rng.uniform(0.6, 1.0), h), "rock")
+        placed += 1
+    w.structures.append({"id": "rocks", "kind": "rock_field", "polygon": rect(ox - sx / 2, ox + sx / 2, oy - sy / 2,
+                                                                                oy + sy / 2),
+                         "corridor_y": [oy - corridor, oy + corridor]})
+
+
+def mountain_heights(cfg):
+    """Seeded smooth hills + a ridge, tapered to 0 at the border. Returns (xs, ys, Z) world grid."""
+    ox, oy = cfg["origin"]
+    half = cfg["size_m"] / 2
+    n = int(round(cfg["size_m"] / cfg["grid_m"])) + 1
+    xs = np.linspace(ox - half, ox + half, n)
+    ys = np.linspace(oy - half, oy + half, n)
+    X, Y = np.meshgrid(xs, ys)
+    rng = np.random.default_rng(cfg["seed"])
+    Z = np.zeros_like(X)
+    hills = cfg["hills"]
+    for _ in range(hills["count"]):
+        cx, cy = rng.uniform(ox - half * 0.6, ox + half * 0.6), rng.uniform(oy - half * 0.6, oy + half * 0.6)
+        h, s = rng.uniform(*hills["height_m"]), rng.uniform(*hills["sigma_m"])
+        Z += h * np.exp(-((X - cx) ** 2 + (Y - cy) ** 2) / (2 * s * s))
+    r = cfg["ridge"]
+    (ax, ay), (bx, by) = r["from"], r["to"]
+    abx, aby = bx - ax, by - ay
+    t = np.clip(((X - ax) * abx + (Y - ay) * aby) / (abx * abx + aby * aby), 0, 1)
+    d2 = (X - (ax + t * abx)) ** 2 + (Y - (ay + t * aby)) ** 2
+    Z += r["height_m"] * np.exp(-d2 / (2 * r["sigma_m"] ** 2))
+    edge = np.minimum.reduce([X - xs[0], xs[-1] - X, Y - ys[0], ys[-1] - Y])
+    taper = np.clip(edge / cfg["edge_taper_m"], 0, 1)
+    Z *= taper * taper * (3 - 2 * taper)   # smoothstep to 0 at the border
+    return xs, ys, Z
+
+
+def mountain(w: World, cfg):
+    xs, ys, Z = mountain_heights(cfg)
+    step = xs[1] - xs[0]
+    gy, gx = np.gradient(Z, step)
+    norm = np.sqrt(gx * gx + gy * gy + 1.0)
+    n = len(xs)
+    lines = ["o mountain"]
+    for i in range(n):
+        for j in range(n):
+            lines.append(f"v {xs[j]:.3f} {ys[i]:.3f} {Z[i, j]:.4f}")
+    for i in range(n):
+        for j in range(n):
+            lines.append(f"vn {-gx[i, j] / norm[i, j]:.5f} {-gy[i, j] / norm[i, j]:.5f} {1 / norm[i, j]:.5f}")
+    for i in range(n - 1):
+        for j in range(n - 1):
+            a = i * n + j + 1
+            b, c, d = a + 1, a + n, a + n + 1
+            lines.append(f"f {a}//{a} {b}//{b} {c}//{c}")
+            lines.append(f"f {b}//{b} {d}//{d} {c}//{c}")
+    geo = f"<geometry><mesh><uri>model://{MOUNTAIN}/meshes/mountain.obj</uri></mesh></geometry>"
+    rgb = COLORS["plateau"]
+    w.files[f"models/{MOUNTAIN}/meshes/mountain.obj"] = "\n".join(lines) + "\n"
+    w.files[f"models/{MOUNTAIN}/model.config"] = MODEL_CONFIG.format(name=MOUNTAIN)
+    w.files[f"models/{MOUNTAIN}/model.sdf"] = (
+        f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{MOUNTAIN}\"><static>true</static>"
+        f"<link name=\"link\"><collision name=\"collision\">{geo}{w.friction()}</collision>"
+        f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
+        f"</visual></link></model></sdf>\n")
+    w.parts.append(f"    <include><uri>model://{MOUNTAIN}</uri><name>mountain</name></include>\n")
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    half = cfg["size_m"] / 2
+    ox, oy = cfg["origin"]
+    w.structures.append({"id": "mountain", "kind": "mountain", "polygon": rect(ox - half, ox + half, oy - half, oy + half),
+                         "max_height_m": round(float(Z.max()), 3), "max_slope_deg": round(float(slope.max()), 1),
+                         "share_above_20_deg": round(float((slope > 20).mean()), 3),
+                         "share_above_30_deg": round(float((slope > 30).mean()), 3),
+                         "grid": {"x0": round(float(xs[0]), 3), "y0": round(float(ys[0]), 3), "step_m": round(float(step), 3),
+                                  "n": n, "heights_m": [[round(float(v), 3) for v in row] for row in Z]}})
+
+
+def bbox(poly):
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def scatter(w: World, cfg, starts):
+    """Seeded trees and boulders for localization features, clear of every course and start."""
+    rng = np.random.default_rng(cfg["seed"])
+    keep = [bbox(s["polygon"]) for s in w.structures] + [bbox(h["polygon"]) for h in w.hazards]
+    keep += [(s[0], s[0], s[1], s[1]) for s in starts.values()]
+    c = cfg["clearance_m"]
+    x0, x1, y0, y1 = cfg["area_m"]
+    placed = []
+
+    def free(x, y, r):
+        if any(bx0 - c - r < x < bx1 + c + r and by0 - c - r < y < by1 + c + r for bx0, bx1, by0, by1 in keep):
+            return False
+        return all(math.hypot(x - px, y - py) >= cfg["min_spacing_m"] + r + pr for px, py, pr in placed)
+
+    def sample(r_max, tries=20000):
+        for _ in range(tries):
+            x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
+            if free(x, y, r_max):
+                return x, y
+        raise RuntimeError("scatter: no free spot left; lower the counts or the clearance")
+
+    trees = cfg["trees"]
+    for k in range(trees["count"]):
+        r = rng.uniform(*trees["trunk_radius_m"])
+        h = rng.uniform(*trees["height_m"])
+        x, y = sample(r)
+        placed.append((x, y, r))
+        w.cylinder(f"tree_{k}", (x, y, h / 2), r, h, "bark")
+        w.sphere_visual(f"tree_{k}_canopy", (x, y, h), rng.uniform(*trees["canopy_radius_m"]), "leaves")
+    boulders = cfg["boulders"]
+    for k in range(boulders["count"]):
+        s = rng.uniform(*boulders["size_m"])
+        x, y = sample(s / 2)
+        placed.append((x, y, s / 2))
+        w.box(f"boulder_{k}", (x, y, s * 0.35), (0, 0, rng.uniform(0, math.pi)), (s, s * rng.uniform(0.6, 1.0), s * 0.7),
+              "rock")
+
+
+def plateau_boulders(w: World, cfg, plateau_cfg):
+    """Boulders on the plateau top at fixed spots (config), clear of the test routes."""
+    h, size = plateau_cfg["height_m"], cfg["on_plateau"]["size_m"]
+    for k, (x, y) in enumerate(cfg["on_plateau"]["at"]):
+        w.box(f"plateau_boulder_{k}", (x, y, h + size * 0.35), (0, 0, 0.3 * k), (size, size * 0.8, size * 0.7), "rock")
+
+
+def generate(config: dict):
+    w = World(config["friction_mu"])
+    w.ground()
+    courses = config["courses"]
+    slopes(w, courses["slopes"])
+    steps(w, courses["steps"])
+    stairs(w, courses["stairs"])
+    plateau(w, courses["plateau"])
+    rocks(w, courses["rocks"])
+    mountain(w, courses["mountain"])
+    plateau_boulders(w, config["scatter"], courses["plateau"])
+    scatter(w, config["scatter"], config["starts"])
+    manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,
+                "hazards": w.hazards, "starts": config["starts"]}
+    return w.end(), manifest, w.files
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("config")
+    parser.add_argument("out_dir")
+    args = parser.parse_args()
+    config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
+    sdf, manifest, files = generate(config)
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "rough_terrain.sdf").write_text(sdf, encoding="utf-8")
+    (out / "rough_terrain_manifest.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
+    for rel, text in files.items():
+        path = out / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

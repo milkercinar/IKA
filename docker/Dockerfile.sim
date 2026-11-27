@@ -79,6 +79,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg \
     && ldconfig \
     && rm -rf /var/lib/apt/lists/*
 
+# Front-camera detector runtime for `sim.launch.py detections:=true` (MVP R11, ADR
+# 2026-11-24 "R11/R15 Algılama"). CPU onnxruntime only, the same pin as
+# docker/Dockerfile.ai (no torch: inference needs only onnxruntime). numpy stays
+# below 2 so the Jammy/Humble binary modules keep working. Separate last layer so
+# the GLIM/DART layers above are not rebuilt.
+ARG ONNXRUNTIME_VERSION=1.23.2
+RUN apt-get update && apt-get install -y --no-install-recommends python3-pip \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m pip install --no-cache-dir "numpy<2" "onnxruntime==${ONNXRUNTIME_VERSION}" \
+    && python3 -c "import onnxruntime; assert onnxruntime.__version__ == '${ONNXRUNTIME_VERSION}'"
+
 ARG USERNAME=ika
 ARG USER_UID=1000
 ARG USER_GID=1000

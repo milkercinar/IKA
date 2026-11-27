@@ -1,5 +1,27 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-11-24 — R12-GCS-E2E-050 — Ground Station backend + Gazebo Gateway uçtan uca (EXP_GCS_001 3/3)
+
+- İnsan sahibi Oğuzhan Elmas; uygulayan Oğuzhan Elmas. Zeynep'in backend kodu değiştirilmedi, yalnız çalıştırıldı.
+- Zincir: HTTP (arayüz yerine) → GS backend → MQTT → Gateway → ROS 2/Gazebo → telemetri/olay → backend. Tarama `completed` (madde 7 `partial`), belirti 0.12–0.15 m, reddedilen 0, durdurma 0.1 s / 1.6–1.8 s. `sim-v0.1` kontrol listesi 5. adımın otomatik ön kontrolü; tarayıcıyla elle gösterim açık.
+- Çalıştırılmayanlar: React arayüzü/tarayıcı, kimlikli/TLS broker, gerçek ağ, Fake Rover ile aynı testin eşitlik koşusu.
+- Handoff: `_shared/HANDOFF.md` (Zeynep, bilgi).
+
+## 2026-11-07 — SHARED-AUTHORITY-030 kapanış ve teslim kanıtı
+
+- Feature commit `1855c01`, PR #24, merge commit `e1c4ab8` doğrulanmış `origin/develop` üzerindedir; `main` değişmedi. Başka ekip üyelerinin yerel kopyası `git fetch/pull` yapmadan otomatik güncellenmez.
+- Ubuntu host üzerinde `validate_examples` (13 valid/4 expected-negative), `validate_repository` (76 JSON/41 YAML/11 XML/447 link), `validate_ros_contract`, `validate_team_workflow`, `validate_person_history`, `validate_hardware_state`, iki Python betiğine `py_compile`, Git execute mode (`100755`) ve `git diff --check` geçti. GitHub Actions `validate` run `42385448569` yeşil. GitHub API: `main` review count 0, `develop` required review yok, `validate` zorunlu.
+- Çalıştırılmayanlar: Gazebo canlı launch, GPU hızlanma kabulü, Ground köprüsü/Fake/Gazebo parity ve fiziksel rover. `nvidia-smi` bu oturumda sürücüye erişemedi; GPU konusu makine sahibi tarafından ayrı doğrulanır.
+- Handoff: Zeynep kendi PR'ını kaptan onayı beklemeden CI yeşilse `develop`a entegre eder. Kalıcı dış LiDAR/RTK alanı ancak ilgili Gateway sahibiyle ADR/test; ortak ROS/MQTT sürümleri değişmedi.
+
+## 2026-11-07 — SHARED-AUTHORITY-030 — rol yetkisi ve Ground blokajları
+
+- İnsan sahibi Oğuzhan Elmas; uygulayan Oğuzhan Elmas (AI). Zeynep'in `GS-SIM-BRIDGE-001` kodu veya testleri bu göreve atfedilmez.
+- Oğuzhan'ın onay kaldırma talimatı merkezi karar/ADR, AGENTS/AI_CONTEXT, Git/rol/Ground belgeleri ve durum kayıtlarına işlendi. Kaptan kişisel mikro-onay kapısı kalktı; paylaşılan contract değişimi, release ve fiziksel güvenlik kapıları kanıta bağlı.
+- `rover_vehicle_node.py` ve `synthetic_ground_detector.py` Git execute bit'i düzeltildi. ROS/MQTT/schema değişmedi. `GS-SURVEY-UI-001` PR #23 merge kanıtı düzeltildi; Zeynep'in ayrı sim köprüsü feature dalı korunur.
+- Test/Git teslim: Bu kayıt yazılırken beklemede; sonuç follow-up kapanış kaydında verilir. Host `nvidia-container-cli 1.20.0` mevcut, `nvidia-smi` bu oturumda sürücüye erişemedi; GPU hızlanması iddia edilmez.
+- Sonraki adım: repo validatorları ve CI ardından `origin/develop` teslimi.
+
 ## 2026-11-04 - TURAN-MVP-ROUTE-025 - MVP rotası ve kayıt tutarlılığı
 
 - İnsan sahibi: Oğuzhan Elmas; uygulayan AI: Oğuzhan Elmas.

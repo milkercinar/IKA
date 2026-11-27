@@ -149,6 +149,7 @@ No discipline silently changes another discipline's interface. Component substit
 - Signed/reviewed electrical schematic and power budget.
 - Key-off, E-stop and charge-interlock behavior verified without ROS dependency.
 - Manual low-speed control and physical observer procedure.
+- Power-on procedure keeps the rover still for the first 3 s (GLIM `NAIVE` gravity/heading initialisation; ADR 2026-11-24 "R6/R12 GLIM Açılışı `NAIVE`", approved by Oğuzhan 2026-11-25). The map heading is the start heading, not geographic north.
 - Motor-driver private adapter, velocity limits and watchdog verified.
 - `rover_vehicle` command/LiDAR freshness interlocks verified.
 - Sensor mount/as-built coordinates and cable retention verified.

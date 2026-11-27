@@ -153,6 +153,15 @@ def generate_launch_description():
             parameters=[control_params],
             arguments=["--ros-args", "--log-level", log_level],
         ),
+        # Contract /navigation/status (GoalStatusArray) from NavigateToPose; forwards only.
+        Node(
+            package="rover_navigation",
+            executable="navigation_status_relay.py",
+            name="navigation_status_relay",
+            output="screen",
+            parameters=[{"use_sim_time": use_sim_time}],
+            arguments=["--ros-args", "--log-level", log_level],
+        ),
         Node(
             package="nav2_lifecycle_manager",
             executable="lifecycle_manager",

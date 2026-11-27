@@ -2,10 +2,11 @@
 // (browser -> backend -> broker) is up. Visible at a glance from a distance.
 import type { Snapshot } from "./types";
 
-function Link({ label, up }: { label: string; up: boolean }) {
+// "unknown": the screen cannot know (e.g. the broker while the backend is unreachable).
+function Link({ label, state }: { label: string; state: "up" | "down" | "unknown" }) {
   return (
-    <span className={up ? "link up" : "link down"}>
-      <i /> {label}
+    <span className={`link ${state}`} title={state === "unknown" ? "backend'e ulaşılamadığı için bilinmiyor" : undefined}>
+      <i /> {label}{state === "unknown" && " ?"}
     </span>
   );
 }
@@ -35,8 +36,9 @@ export default function TopBar({ snapshot, online, now }: Props) {
         {status?.runtime_mode && <span className="chip mode">{status.runtime_mode}</span>}
       </div>
       <div className="links">
-        <Link label="Backend" up={online} />
-        <Link label="Broker" up={!!snapshot?.broker_connected} />
+        <Link label="Backend" state={online ? "up" : "down"} />
+        {/* The broker flag comes from the backend; with the backend gone it is only an old value. */}
+        <Link label="Broker" state={!online ? "unknown" : snapshot?.broker_connected ? "up" : "down"} />
         <span className="meta">sözleşme {snapshot?.contract_version ?? "-"}</span>
         <span className="clock">{clock}</span>
       </div>

@@ -32,6 +32,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ros2_ws" / "src" / "rover_perception"))
 from eval_torchvision_coco import STAT_NAMES, git_state, per_class_ap, sha256_file  # noqa: E402
+from rover_perception.model_card import load_card  # noqa: E402
 from rover_perception.rfdetr_onnx import postprocess as _postprocess, preprocess  # noqa: E402
 
 MAX_DETECTIONS = 100
@@ -82,13 +83,22 @@ def main() -> None:
     parser.add_argument("--warmup", type=int, default=10)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--compare-torch", type=int, default=0, help="compare raw outputs with PyTorch on N images")
+    parser.add_argument("--model-card", type=Path, help="ai/models/<model_version>.yaml; default: COCO ids from classes.yaml")
+    parser.add_argument("--torch-weights", type=Path, help="checkpoint for --compare-torch (default: COCO weights)")
     args = parser.parse_args()
 
     repo = Path(__file__).resolve().parents[2]
     root = Path(args.data_root).expanduser()
     config = yaml.safe_load((args.dataset / "build_config.yaml").read_text(encoding="utf-8"))
     classes = yaml.safe_load((args.dataset / "metadata" / "classes.yaml").read_text(encoding="utf-8"))["classes"]
-    source_to_dataset = {item["source"]["category_id"]: item["id"] for item in classes}
+    if args.model_card:
+        card = load_card(args.model_card)
+        if sha256_file(args.onnx) != card["onnx_sha256"]:
+            raise SystemExit(f"{args.onnx} sha256 does not match {args.model_card}")
+        name_to_dataset = {item["class_id"]: item["id"] for item in classes}
+        source_to_dataset = {index: name_to_dataset[name] for index, name in card["logit_index_to_class"].items()}
+    else:
+        source_to_dataset = {item["source"]["category_id"]: item["id"] for item in classes}
     dataset_dir = root / config["output"]["dataset_dir"]
     annotation_path = dataset_dir / "annotated" / f"{args.split}.json"
     image_dir = dataset_dir / "raw" / "images"
@@ -109,7 +119,8 @@ def main() -> None:
     if args.compare_torch:
         import rfdetr
         import torch
-        torch_model = rfdetr.RFDETRNano().model.model.eval().to("cpu")
+        wrapper = rfdetr.RFDETRNano(pretrain_weights=str(args.torch_weights)) if args.torch_weights else rfdetr.RFDETRNano()
+        torch_model = wrapper.model.model.eval().to("cpu")
 
     detections, latencies_ms = [], []
     for position, image_id in enumerate(image_ids):

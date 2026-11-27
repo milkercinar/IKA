@@ -2,6 +2,8 @@
 
 Status: Canonical team workflow. Applies to every person and every AI-assisted session.
 
+Role owners may complete and merge their own CI-green feature PRs into `develop` without Oğuzhan's personal approval. The standing authority and limits are in [DECISION_AUTHORITY.md](../01_team/DECISION_AUTHORITY.md); GitHub repository access and required CI still apply.
+
 Machine setup, per-session commands, delivery commands and the AI checklist are in [TEAM_MACHINE_SETUP.md](TEAM_MACHINE_SETUP.md). Run the read-only preflight `bash scripts/check_dev_setup.sh` at the start of every session.
 
 ## Branch Roles
@@ -49,7 +51,7 @@ An AI must not claim a task is shared or finished while its required commits exi
 
 ## Promotion to main
 
-`main` is not the daily integration branch. Only Oğuzhan or an explicitly named release coordinator promotes `develop` to `main`, by fast-forward pushing an already CI-green `develop` commit so both branches keep the same commit IDs (see Verified GitHub State). A promotion requires:
+`main` is not the daily integration branch. Only Oğuzhan or an explicitly named release coordinator promotes `develop` to `main`, by fast-forward pushing an already CI-green `develop` commit so both branches keep the same commit IDs (see Verified GitHub State). Since 2026-11-25 Oğuzhan has authorised ekip to perform the promotion (fast-forward and release tag) on his behalf once the release's checklist has passed; the decision of which commit becomes a release stays his (ADR 2026-11-25 "Simülasyon Sürümleri"). A promotion requires:
 
 - `develop` is synchronized and the worktree is clean;
 - contract/schema/repository/profile/Compose checks pass;
@@ -62,6 +64,8 @@ An AI must not claim a task is shared or finished while its required commits exi
 For rover releases, a static graph test alone is insufficient. The canonical simulation smoke and scenario-level acceptance required by that release must pass. Until the digital twin exists, `main` can contain a documentation/platform release but must not be described as a working rover release.
 
 Direct feature pushes to `main` are prohibited. A failed release candidate remains on `develop`, is fixed through a new feature branch and is never force-promoted.
+
+Model-file pre-releases (`ai-models-*`, ADR 2026-11-24 "R11/R15 Algılama") are not promotions. A GitHub pre-release whose tag points at a `develop` commit containing the matching model cards may carry only the ONNX files the cards name (sha256-checked by `ai/tools/fetch_models.sh`); it is titled as model files, not as a software release, never moves `main` and is never presented as a rover release. The model owner (AI/Perception) uploads it.
 
 ## GitHub Protection Target
 
@@ -76,6 +80,8 @@ Repository administrators should protect `main` with:
 `develop` should require the same CI check before merge while still allowing normal integration PRs. Protection settings are external GitHub state; their actual enabled/disabled status must be checked rather than inferred from this document.
 
 ### Verified GitHub State (2026-10-09)
+
+Rechecked 2026-11-07 via GitHub API: `main` still requires **0** approving reviews; `develop` has no required PR review rule and still requires `validate`. GitHub is not asking for Oğuzhan's personal review to deliver a role PR to `develop`.
 
 Read back through the GitHub API after Oğuzhan applied the settings:
 

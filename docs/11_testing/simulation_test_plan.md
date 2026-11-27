@@ -27,6 +27,7 @@ Gazebo ve fake data ile gerçek donanım olmadan sistem parçalarını test etme
 - TF ağacının `map -> odom -> base_link -> sensor frames` boyunca tutarlılığı.
 - Sensör kesintisi, bağlantı kaybı ve eski timestamp senaryoları.
 - Simülasyon kaynağı gerçek driver ile değiştirildiğinde üst seviye interface'in korunması.
+- Zorlu arazi (R16, [ROUGH_TERRAIN_TEST_WORLD.md](../08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md)): eğime gir/çık, sınır üstü eğim ve yan eğim, çukur/hendek/uçurum/merdiven boşluğuna giriş 0, merdiven çık/in, basamak, taşlık, devrilme bekçisi, eğimli alanda tarama. Her biri 3 tekrar, eşikler koşudan önce.
 
 ## Başarı Kriteri
 
