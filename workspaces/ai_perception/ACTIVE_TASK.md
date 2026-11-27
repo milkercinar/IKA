@@ -9,12 +9,12 @@ Status: ACTIVE
 - Son güncelleme: 2026-11-27
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-W08-001 (`EXP_AI_010`, MVP I17 W08 kriteri)
-- Branch: `feature/ai-exp-ai-010-w08` (PR #38 üzerine, `origin/develop` R11 bağlantısı `c920a0e` dahil)
+- Görev kimliği: AI-EDGEFA-001 (MVP I18, `EXP_FUSION_005`); I17 aday commit bekliyor
+- Branch: `feature/ai-exp-fusion-005-edge-fa` (PR #42 `feature/ai-exp-ai-010-w08` üzerine)
 - Amaç: Görsel hattın bütün EXP_AI/EXP_FUSION sonuçlarını tek raporda ve sunum tablosunda toplamak; sürüm adayı ve W08 ölçümü gelince tamamlamak.
 - Ortak bileşen: None (`docs/06_ai_perception/`).
 - Planlanan dosyalar: `ai/tools/{ground_station_sample.py,export_ground_station_sample.py,record_ground_station_sample.sh,validate_ground_station_sample.py,test_ground_station_sample.py}`, `ai/samples/ground_station_v0.1/`, AI workspace kayıtları (Hat I + HANDOFF), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
-- Mevcut kontrol noktası: W08 ölçüldü (EXP_AI_010). I17'de kalan: sürüm adayı `sim-v0.1` (Oğuzhan `c78ba95` öneriyor, kesinleşince) commit'inde yeniden koşu.
+- Mevcut kontrol noktası: I18 DONE (F1e 3/3, 0/261). W08 ölçüldü (EXP_AI_010). I17'de kalan: `sim-v0.1` aday commit'inde yeniden koşu.
 - Son doğrulama: 2026-11-25 paket validator'ı, 4 birim testi, repository validator'ları.
 - Sonraki adım: Oğuzhan aday commit'i kesinleştirince testler + EXP_AI_010 tekrar; W10 dondurma.
 - Çakışma kontrolü: 2026-11-25; dosyalar Hat I'e ait.

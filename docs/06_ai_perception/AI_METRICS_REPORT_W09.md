@@ -77,6 +77,11 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 
 **What the false alarms were.** A check made after the counts were seen found that all 18 counted false alarms were real people or backpacks partly outside the image at its edge. Across 560 scans there was **no detection of an object that was not there**. The definition, not the detector, failed; the result stays "failed".
 
+**Edge-aware re-measurement** ([EXP_FUSION_005](../../ai/experiments/EXP_FUSION_005/README.md)).
+- **Rule.** Fixed in advance: a detection is correct when ≥ 50 % of its box lies inside a same-class object's projected box, clipped to the image.
+- **Data.** Fresh recordings of the same three conditions: straight 0.54 m/s, turning 0.46 and 0.92 rad/s.
+- **Result.** **0 false alarms in 261 scans; the target ≤ 1 per 100 passed in all three runs.** The old reference-point rule counted 9 on the same recordings.
+
 ### 3.5 Known weakness (exploratory, not pre-registered)
 
 - **Unknown objects.** A toy-dog model in Gazebo was reported as `person` in 228 of 228 frames (maximum score 0.60). Trees, rocks, boxes and walls produce no detections (also 0 in EXP_AI_005).
@@ -150,4 +155,5 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 | Detection + LiDAR → position | about 15 cm error | EXP_FUSION_002 |
 | Works while driving and turning | 100 % detection, about 99.5 % colour, up to 0.54 m/s and 0.93 rad/s | EXP_FUSION_003/004 |
 | Reaches the Ground Station link quickly | All MQTT messages schema-valid, 5 Hz, camera → MQTT < 0.5 s (p95, laptop) | EXP_AI_010 |
-| Honest limits | Simulation only; dog seen as person; false-alarm definition failed | §3.5, §5 |
+| No phantom detections while moving | 0 false alarms in 261 scans (edge-aware rule) | EXP_FUSION_005 |
+| Honest limits | Simulation only; dog seen as person; the first false-alarm definition failed and was replaced in advance | §3.5, §5 |

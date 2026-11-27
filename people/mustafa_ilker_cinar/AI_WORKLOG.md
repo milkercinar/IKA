@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-27 16:15 +03 — AI-EDGEFA-001 — Kenarı dikkate alan yanlış alarm ölçüsü (`EXP_FUSION_005`, MVP I18)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "Kenardaki yarım nesneleri doğru sayan yanlış alarm ölçüsü bunu da yapalım" dedi; ayrıca #37/#38/#42 linklerini ve W09/W10 adımlarını sordu (sohbette verildi).
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: EXP_FUSION_004'te tanım hatasıyla kalan F1'i doğru tanımla ölçmek. Eski kayıtlara yeni kural uygulamak post-hoc olacağı için taze kayıt.
+- Başlangıç durumu: `feature/ai-exp-ai-010-w08` (PR #42) üzerine.
+- Ayrıntılı yapılanlar: (1) Kural ve hedef ön kayıt `b98b115` 15:11: nesnenin dik kutusu (yarı genişlik kişi 0.35, çanta 0.25 m; yükseklik 1.7/0.45 m) 8 köşesi kameraya yansıtılıp kırpılır; tespit kutusunun ≥ %50'si aynı sınıftan bir nesne kutusundaysa eşleşir; nesne başına en yüksek skorlu tek tespit; gerisi yanlış alarm. F1e ≤ 1/100. (2) Orkestratör koşu başına `objects`/`red_box`; değerlendirici yeni fonksiyonlar + `--edge-false-alarm-target`; `ai/eval/test_edge_false_alarms.py` 3/3. (3) E1/E2/E3 kaydı. (4) Değerlendirme ve rapor (W09 §3.4, sunum tablosu).
+- Değiştirilen/oluşturulan dosyalar: `ai/experiments/EXP_FUSION_005/{README.md,scenario.yaml,run_exp.py,metrics.json}`, `ai/experiments/EXP_FUSION_003/run_exp.py`, `ai/eval/{eval_perception_motion.py,test_edge_false_alarms.py}`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: F1e E1 0/48, E2 0/149, E3 0/64 (hepsi geçti); eski kural 3/4/2; recall kişi/çanta 1.00. E2 kayıt aracı kapanışta "terminate called without an active exception" yazdı, 149 tarama sağlam. E1'de 50 ms kuralıyla atlanan oran %41. Validatörler geçti.
+- Çalıştırılmayanlar: gerçek kamera; çok nesneli/karmaşık sahne.
+- Git teslimi: Branch `feature/ai-exp-fusion-005-edge-fa`; `develop`a PR (#42 sonrasında). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: none.
+- Açık riskler ve TBD: yaklaşık nesne boyutları; sahne basit.
+- Sonraki adım: `sim-v0.1` aday commit'inde W09 tekrar koşusu.
+
 ## 2026-11-27 15:30 +03 — AI-W08-001 — W08: tespit yolu ROS → Gateway → MQTT gerçek Gateway ile (`EXP_AI_010`)
 
 - Kayıt durumu: COMPLETED
