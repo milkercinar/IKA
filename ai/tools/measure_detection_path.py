@@ -53,6 +53,8 @@ def main() -> None:
     parser.add_argument("--duration-s", type=float, default=60.0)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--max-delay-ms", type=float, default=2000.0)
+    parser.add_argument("--policy", choices=("fifo", "newest"), default="newest",
+                        help="newest: the Gateway (newest list wins, rate limited); fifo: a forward-everything bridge")
     parser.add_argument("--raw", type=Path, help="also write every observation (for auditing the matching)")
     parser.add_argument("--rover-id", default=os.environ.get("ROVER_ID", ""))
     parser.add_argument("--mqtt-host", default=os.environ.get("MQTT_HOST", "127.0.0.1"))
@@ -154,7 +156,8 @@ def main() -> None:
         if sim_clock[1] and sim_clock[2] and sim_clock[2][0] > sim_clock[1][0]:
             rtf = round((sim_clock[2][1] - sim_clock[1][1]) / (sim_clock[2][0] - sim_clock[1][0]), 3)
         result = summarize(sorted(ros_obs, key=lambda o: o.wall_ns), sorted(mqtt_obs, key=lambda o: o.wall_ns),
-                           schema_errors[0], end - start, args.max_delay_ms, real_time_factor=rtf)
+                           schema_errors[0], end - start, args.max_delay_ms, real_time_factor=rtf,
+                           policy=args.policy)
         result.update({"rover_id": args.rover_id, "mqtt_topic": topic, "real_time_factor": rtf,
                        "versions_seen": sorted([list(v) for v in versions]),
                        "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})

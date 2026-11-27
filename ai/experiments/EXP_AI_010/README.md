@@ -49,3 +49,19 @@ ROS lists not forwarded are reported and attributed to the rate limit when G2 ho
 - Laptop CPU, simulation slower than real time; image age is converted with the measured real-time factor.
 - One machine, local broker: there are no network hops between the rover and the Ground Station. The Wi-Fi or radio link is TBD and not measured.
 - The probe's transit resolution is a few milliseconds.
+
+---
+
+*Added 2026-11-27 after runs S and T, before any confirmation run. The sections above are unchanged since `b7d296d`.*
+
+## Tool deviation found in runs S and T, and pre-registered confirmation runs
+
+**What happened.** In run T the transit came out at median 0.69 s and maximum 1.9997 s, pinned at the matcher's 2 s window. The raw recordings explain it:
+- The pre-registered matcher pairs each MQTT message with the **earliest** unmatched ROS list of the same content. That is right for a bridge that forwards every list.
+- The Gateway is a **newest-wins** forwarder. It skips lists, and during the turn 266 of 373 lists were identical (empty). Pairing with the earliest identical list therefore drifts back in time and inflates the transit.
+
+**Change.** `ai/tools/detection_path.py` adds `match_newest()`: the source is the **latest** ROS list of the same content received no more than 20 ms after the MQTT message. It is covered by a new unit test (10/10). `measure_detection_path.py --policy newest` is now the default; the stand-in bridge keeps `fifo`.
+
+**How S and T are reported.** Runs S and T keep their pre-registered (fifo) verdicts in the results. The newest-policy re-analysis of their recordings is reported as post-hoc only.
+
+**Pre-registered confirmation.** Two new runs, S2 (static) and T2 (turning), with the same setup, duration and targets G1–G4, analysed with `--policy newest`. Their verdict is the W08 result for the newest-wins Gateway.
