@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-26 - AI-W08PROBE-001 W08 tespit yolu ölçüm aracı (MVP I17 parçası)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-W08PROBE-001`, branch `feature/ai-w08-path-probe`
+- Yapılanlar: `ai/tools/detection_path.py` (içerik + sıra eşleştirme, istatistik; 9 birim testi), `measure_detection_path.py` (ROS + MQTT dinleyici, Gateway'in şema yükleyici geri dönüşü), `stand_in_detection_bridge.py` (YALNIZ TEST: R11 çevirisi + çıplak MQTT yayını), `run_detection_path_check.sh` (headless sim + `detections:=true` + mosquitto 2.0.18 + nesneler + köprü + ölçüm; `BRIDGE=none` gerçek Gateway için). Rapor §4b.
+- Doğrulama (actually run): ilk sürümde pencere kayması ve negatif aktarım yüzünden sahte "aktarılmadı/eşleşmedi" (~%5) — ham veriyle teşhis edilip düzeltildi. Son: durağan 379/379, dönüş 275/275, aktarılmayan 0, şema hatası 0, aktarım p50 ~1 ms; gerçek saat uçtan uca ≈ 0.25–0.36 s (durağan) / 0.34 s (dönüş), sim hızı 0.48–0.60×. Script repo sürümüyle 283/283.
+- Çalıştırılmayan: gerçek Gateway ile ölçüm (R11 bağlantısı yok); Ground Station ekran gecikmesi.
+- Sonuç: araç DONE; W08 ölçümü bekliyor.
+- Sonraki adım: Oğuzhan R11'i bağlayınca `BRIDGE=none` ile ölçüm.
+- Handoff: Oğuzhan (Gateway başlatma argümanı bilgisi).
+
 ## 2026-11-26 - AI-W09REPORT-001 W09 metrik raporu taslağı (MVP I17)
 
 - İnsan sorumlu: Mustafa İlker Çınar

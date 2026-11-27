@@ -10,11 +10,11 @@ Status: ACTIVE
 - Görev sahibi: Mustafa İlker Çınar
 - Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
 - Görev kimliği: AI-W09REPORT-001 (MVP I17, W09 metrik raporu taslağı)
-- Branch: `feature/ai-w09-report` (PR #36 `feature/ai-r11-detections-mapping` üzerine)
+- Branch: `feature/ai-w08-path-probe` (PR #37 `feature/ai-w09-report` üzerine)
 - Amaç: Görsel hattın bütün EXP_AI/EXP_FUSION sonuçlarını tek raporda ve sunum tablosunda toplamak; sürüm adayı ve W08 ölçümü gelince tamamlamak.
 - Ortak bileşen: None (`docs/06_ai_perception/`).
 - Planlanan dosyalar: `ai/tools/{ground_station_sample.py,export_ground_station_sample.py,record_ground_station_sample.sh,validate_ground_station_sample.py,test_ground_station_sample.py}`, `ai/samples/ground_station_v0.1/`, AI workspace kayıtları (Hat I + HANDOFF), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
-- Mevcut kontrol noktası: Taslak hazır (`docs/06_ai_perception/AI_METRICS_REPORT_W09.md`); sürüm adayı (Oğuzhan) ve W08 ölçümü (R11 bağlantısı) bekleniyor.
+- Mevcut kontrol noktası: W09 taslağı (PR #37) ve W08 ölçüm aracı hazır; geçici köprüyle denendi (379/379, 275/275 aktarıldı, şema hatası 0, aktarım ~1 ms). Gerçek W08 ölçümü R11 Gateway bağlantısını, rapor sürüm adayını bekliyor.
 - Son doğrulama: 2026-11-25 paket validator'ı, 4 birim testi, repository validator'ları.
 - Sonraki adım: Oğuzhan #36'yı inceleyip bağlar → W08 ölçümü; sürüm adayı seçilince yeniden koşu.
 - Çakışma kontrolü: 2026-11-25; dosyalar Hat I'e ait.

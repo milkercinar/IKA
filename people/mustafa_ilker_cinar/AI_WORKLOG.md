@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-26 15:30 +03 — AI-W08PROBE-001 — W08 tespit yolu ölçüm aracı (MVP I17 parçası)
+
+- Kayıt durumu: COMPLETED (araç hazır; gerçek W08 ölçümü R11 Gateway bağlantısını bekliyor)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. Mustafa İlker Çınar, Oğuzhan'ı beklerken ölçüm aracını hazırlamayı önerdi; İlker "dediğini yapalım" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `deadlines.pdf` AI W08 "AI çıktılarının ROS/Gateway/GCS dönüşümünü uçtan uca ölç" için ölçüm aracı; Gateway bağlanınca hemen ölçebilmek. Gateway'e dokunulmadı.
+- Başlangıç durumu: `feature/ai-w09-report` (PR #37) üzerine.
+- Ayrıntılı yapılanlar: (1) ROS ve MQTT mesajı ortak kimlik taşımadığı için içerik + sıra eşleştirmesi (Gateway yuvarlamasına tolerans). (2) İlk canlı deneme ~%5 sahte kayıp gösterdi; ham kayıtla teşhis: durağan sahnede 369 mesajda yalnız 8 farklı içerik, ROS dinlemesi MQTT'den geç başlayıp erken bitiyordu, köprü ROS mesajını ölçüm aracından önce alıp MQTT kopyası önce gelebiliyordu. Düzeltmeler: ROS boşaltma süresince de dinleniyor, pencere öncesi MQTT ayrı raporlanıyor, 200 ms negatif tolerans (sayılıyor). (3) Sim gerçek zamandan yavaş (0.48–0.60×) olduğu için görüntü yaşı ölçülen hız oranıyla gerçek saate çevrilen tahmin eklendi. (4) Tek komutlu koşu script'i; `BRIDGE=none` + `SIM_ARGS` gerçek Gateway için. (5) Rapor §4b ve "W09 için kalanlar".
+- Değiştirilen/oluşturulan dosyalar: `ai/tools/{detection_path.py,test_detection_path.py,measure_detection_path.py,stand_in_detection_bridge.py,run_detection_path_check.sh}`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/tmp_w08/`, `~/ika_data/experiments/W08_detection_path/`; imaj `eclipse-mosquitto:2.0.18`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: 9/9 birim testi (sim imajı); canlı: durağan 379/379, dönüş 275/275, repo script'i 283/283; aktarılmayan 0, şema hatası 0. Validatörler geçti.
+- Çalıştırılmayanlar: gerçek Gateway; Ground Station ekran gecikmesi (Zeynep).
+- Git teslimi: Branch `feature/ai-w08-path-probe`; `develop`a PR (#37'den sonra). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — R11 bağlanınca Gateway'i başlatan launch argümanı.
+- Açık riskler ve TBD: Sim hızı laptop yüküne bağlı; uçtan uca gerçek saat tahmini değişken.
+- Sonraki adım: R11 bağlantısı → gerçek W08 ölçümü.
+
 ## 2026-11-26 14:00 +03 — AI-W09REPORT-001 — W09 metrik raporu taslağı (MVP I17)
 
 - Kayıt durumu: IN_PROGRESS (taslak hazır; aday commit ve W08 ölçümü bekleniyor)
