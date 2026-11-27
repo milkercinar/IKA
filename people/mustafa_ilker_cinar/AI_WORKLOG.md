@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-27 17:15 +03 — AI-W09V01-001 — `sim-v0.1` üzerinde doğrulama; tespitler Zeynep'in arka ucuna canlı ulaşıyor
+
+- Kayıt durumu: COMPLETED (I17'de `sim-v0.2` tekrarı kaldı)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "başla ... testleri de yap her şey çalışıyor mu ... zeynebin ekranında bizim yaptığımız değişiklikler ne zaman görünecek, sim-v0.1 nedir" dedi. Ayrıca #42 çakışması soruldu: Mustafa İlker Çınar `origin/develop`ı #42 ve #43 dallarına birleştirdi (gerçek çakışma yoktu), ikisi MERGEABLE CLEAN; Oğuzhan'a mesaj metni verildi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: W09 "metrikleri sürüm adayıyla teslim et": Oğuzhan `sim-v0.1` = `c78ba95` seçip `main`'e aldı (2026-11-25).
+- Başlangıç durumu: `feature/ai-exp-fusion-005-edge-fa` (PR #43) üzerine.
+- Ayrıntılı yapılanlar: (1) Hangi AI commit'lerinin `sim-v0.1`'de olduğu çıkarıldı: algılama/renklendirme, `detections:=true`, model ön sürümü, symlink düzeltmesi, test kararsızlığı düzeltmesi var; R11 çevirisi (`dece489`) ve Gateway bağlantısı (`c920a0e`) yok. (2) Etiketten temiz worktree; Docker dosyaları develop ile aynı → mevcut imajlar geçerli. (3) Testler: `rover_perception` 3 koşu; tam çalışma alanı `--symlink-install`; iki bringup testi model dosyasıyla. (4) develop'ta canlı zincir: Zeynep'in `gs_backend`'i Python 3.10 konteynerinde `uv run --locked` ile; `/api/health`, `/api/rover`. (5) Rapor §6 ve durum satırı; plan I17 kriterleri.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/sim_v01_check/` (worktree, betikler, günlükler).
+- Kararlar ve contract etkisi: none.
+- Doğrulama: 33/33 ×3; `test_sim_detections` OK ("expect detector True"); `test_sim_colorized_points` OK (108 s); arka uç `perception_detections` aldı, red sayaçları 0. Validatörler geçti.
+- Çalıştırılmayanlar: tarayıcı arayüzü (host'ta Node/npm yok); `sim-v0.2`.
+- Git teslimi: Branch `feature/ai-w09-sim-v01`; `develop`a PR (#43 sonrasında). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — `sim-v0.2` kontrol listesine modelli `test_sim_detections` ve EXP_AI_010 önerisi; aday tarihi.
+- Açık riskler ve TBD: yok.
+- Sonraki adım: `sim-v0.2` adayında tekrar; W10.
+
 ## 2026-11-27 16:15 +03 — AI-EDGEFA-001 — Kenarı dikkate alan yanlış alarm ölçüsü (`EXP_FUSION_005`, MVP I18)
 
 - Kayıt durumu: COMPLETED

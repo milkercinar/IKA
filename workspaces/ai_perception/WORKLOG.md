@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-27 - AI-W09V01-001 `sim-v0.1` doğrulaması ve Ground Station arka ucuna canlı zincir
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-W09V01-001`, branch `feature/ai-w09-sim-v01`
+- Yapılanlar: `sim-v0.1` etiketinden temiz worktree (`~/ika_data/sim_v01_check/IKA`); Docker dosyaları develop ile aynı. Testler; ayrıca develop'ta sim + dedektör + Gateway + mosquitto + `gs_backend` (Python 3.10 konteyneri, `uv run --locked`). Rapor §6.
+- Doğrulama (actually run): `rover_perception` 33/33 ×3; symlink-install derleme OK; `test_sim_detections` modelli yol OK; `test_sim_colorized_points` OK (108 s). Arka uç: broker bağlı, son `perception_detections` person 0.948 / backpack 0.91, red sayaçları hepsi 0.
+- Çalıştırılmayan: tarayıcı arayüzü (Node/npm yok); `sim-v0.2` (seçilmedi).
+- Sonuç: `sim-v0.1` AI kısmı doğrulandı; R11 `sim-v0.1`'de yok.
+- Sonraki adım: `sim-v0.2`.
+- Handoff: Oğuzhan (sim-v0.2 listesine AI maddeleri önerisi, mesajla).
+
 ## 2026-11-27 - AI-EDGEFA-001 kenarı dikkate alan yanlış alarm (`EXP_FUSION_005`, MVP I18)
 
 - İnsan sorumlu: Mustafa İlker Çınar
