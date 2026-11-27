@@ -1,5 +1,26 @@
 # Worklog - AI / Perception
 
+## 2026-11-27 - AI-GROUND-003 `/perception/ground_anomalies` ROS 2 node'u ve paylaşılan modül (MVP B4)
+
+- İnsan sorumlu: Baran Azabağaoğlu
+- Çalışan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Görev: `AI-GROUND-003`, branch `feature/ai-ground-anomaly-node`
+- Yapılanlar:
+  - `ai/eval/ground_clustering.py` içindeki deterministik filtreleme/kümeleme mantığı `ros2_ws/src/rover_perception/rover_perception/ground_clustering.py` altına paylaşılan modül olarak taşındı; `ai/eval/ground_clustering.py` geriye dönük re-export sarmalayıcısı olarak korundu (sıfır kod tekrarı).
+  - Paylaşılan modüle canlı akış için durumlu (stateful) `IncrementalAnomalyTracker` sınıfı eklendi (kararlı `anomaly_id`, sinyal karesi ağırlıklı merkez, 2-sigma belirsizlik, `suspected_hazard` değişmezi).
+  - `ros2_ws/src/rover_perception/scripts/ground_anomaly_node.py` yazıldı: `topic_contract.yaml` ve `qos_profiles.yaml` üzerinden `/sensors/ground_detector/reading` (`GroundDetectorReading`) dinler, TF2 ile `map <- ground_detector_link` dönüşümünü alır ve onaylanan kümeleri `/perception/ground_anomalies` (`GroundAnomalyArray`, `frame_id: map`) üzerinden yayınlar.
+  - `config/ground_anomaly_node.yaml`, `launch/ground_anomalies.launch.py`, `CMakeLists.txt` ve `package.xml` güncellendi.
+  - `test/test_ground_clustering.py` (saf Python birim testleri) ve `test/test_ground_anomaly_node.py` (ROS 2 in-process contract testi) eklendi.
+- Doğrulama (actually run):
+  - `test_ground_clustering.py`: 3/3 birim test geçti (filtre reddi, spike bastırma + kararlı ID, payload şema/`suspected_hazard` kontrolü).
+  - `py_compile`: `ground_anomaly_node.py`, `ground_anomalies.launch.py`, `test_ground_anomaly_node.py` sözdizimi kontrolü geçti.
+  - `eval_ground_anomaly_baseline.py --split val`: re-export sarmalayıcısıyla birebir aynı metrikleri üretti.
+  - `validate_repository.py` (115 JSON, 52 YAML, 16 XML, 524 link), `validate_person_history.py` (9 profil) ve `validate_hardware_state.py` tam geçti.
+- Çalıştırılmayan: Jammy/Humble ROS 2 konteynerinde `colcon build/test`, `test_ground_anomaly_node.py` (`rclpy` Windows hostta yok) ve Gazebo R3/R14 canlı entegrasyon testi (B5 kapsamında).
+- Sonuç: B4 kod ve birim/sözleşme altyapısı DONE.
+- Sonraki adım: PR merge ve Jammy/Humble konteynerinde B5 Gazebo canlı dedektör + R14 keep-out entegrasyonu.
+- Handoff: Oğuzhan Elmas (`HANDOFF.md` üzerinden `/perception/ground_anomalies` R14 geçişi için bildirim).
+
 ## 2026-11-27 - AI-GROUND-002 PR #19 review düzeltmeleri ve `origin/develop` senkronizasyonu (MVP B3)
 
 - İnsan sorumlu: Baran Azabağaoğlu
