@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-27 - AI-MANUALTEST-001 elle test rehberi, Ground Station demo betiği, köpek betiği
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-MANUALTEST-001`, branch `feature/ai-manual-test-guide`
+- Yapılanlar: `ai/tools/demo_ground_station.sh` (çalışan demoya mosquitto + Gateway + `gs_backend` + frontend; konteyner IP adresinden tarayıcı), `ai/tools/spawn_test_dog.sh`, `demo_perception.sh stop` bunları da kapatır. OGRENME_REHBERI Ders 7: 7.5 yer istasyonu ekranı, 7.6 köpek, 7.7 kontrol listesi, sorun giderme.
+- Doğrulama (actually run): headless `ika-demo-sim` + `detections:=true` + nesneler; `demo_ground_station.sh start` 55 s; host'tan `http://172.18.0.2:5173` sayfa ve `/api/rover` (person 0.948, backpack 0.914, red 0); köpek spawn OK; köpek insanın önündeyken köpek tespiti yok (3 okuma); `stop` ile tüm konteynerler kapandı.
+- Çalıştırılmayan: GUI'li `demo_perception.sh start` (kullanıcı ekranında pencere açmamak için); insan gözüyle tarayıcı.
+- Sonuç: DONE.
+- Sonraki adım: İlker elle dener.
+- Handoff: none (köpek HANDOFF'una güncelleme satırı).
+
 ## 2026-11-27 - AI-GSUI-001 Ground Station ekranında canlı tespit kontrolü
 
 - İnsan sorumlu: Mustafa İlker Çınar

@@ -86,7 +86,7 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 
 ### 3.5 Known weakness (exploratory, not pre-registered)
 
-- **Unknown objects.** A toy-dog model in Gazebo was reported as `person` in 228 of 228 frames (maximum score 0.60). Trees, rocks, boxes and walls produce no detections (also 0 in EXP_AI_005).
+- **Unknown objects.** A toy-dog model in Gazebo, alone in front of the rover, was reported as `person` in 228 of 228 frames (maximum score 0.60). The behaviour depends on the scene: placed 1.5 m in front of the test person on 2026-11-27, the same dog produced no detection at all (exploratory). Trees, rocks, boxes and walls produce no detections (also 0 in EXP_AI_005).
 - **Effect.** This is wrong operator information, not a vehicle-safety issue.
 - **How the Ground Station shows detections.** It displays the score and confirms a detection only after it appears in 2 of 3 frames.
 - **Planned fix.** Animal classes (MVP I12), possibly using COCO animal photos; not started.
