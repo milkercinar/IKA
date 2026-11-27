@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-11-27 - AI-EDGEFA-001 kenarı dikkate alan yanlış alarm (`EXP_FUSION_005`, MVP I18)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-EDGEFA-001`, branch `feature/ai-exp-fusion-005-edge-fa`
+- Yapılanlar: Ön kayıt `b98b115` (kural: tespit kutusunun ≥ %50'si aynı sınıftan nesnenin kırpılmış yansıtılmış kutusunda; eski kayıtlar kullanılmadı). Orkestratöre koşu başına sahne; değerlendiriciye `projected_box`/`inside_share`/`edge_false_alarms` + 3 birim testi. E1 düz 0.54 m/s, E2 0.46 rad/s, E3 0.92 rad/s.
+- Doğrulama (actually run): F1e 0/48, 0/149, 0/64 → 3/3 geçti; eski kural aynı kayıtlarda 3/4/2. Recall 1.00. Testler 3/3.
+- Çalıştırılmayan: gerçek kamera, karmaşık sahne.
+- Sonuç: I18 DONE.
+- Sonraki adım: W09 aday commit.
+- Handoff: none.
+
 ## 2026-11-27 - AI-W08-001 W08 tespit yolu ölçümü gerçek Gateway ile (`EXP_AI_010`)
 
 - İnsan sorumlu: Mustafa İlker Çınar

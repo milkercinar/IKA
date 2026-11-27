@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate EXP_FUSION_003/004: detection recall, position, colorization and false alarms while the rover moves.
+"""Evaluate EXP_FUSION_003/004/005: detection recall, position, colorization and false alarms while the rover moves.
 
 Inputs: $root/<run>/detections/scan_*.npz (record_detection_scans.py) and $root/<run>/colorized/cloud_*.npz
 (record_colorized_clouds.py), plus the experiment's scenario.yaml. Metrics and targets are those
@@ -57,11 +57,51 @@ def motion(poses: list[tuple[int, np.ndarray, float]]) -> dict:
     return {"speed_mps": stats(speed), "yaw_rate_radps": stats(rate)}
 
 
+def projected_box(ground: np.ndarray, half_width: float, height: float, base_to_camera: np.ndarray, intr):
+    """Image box (x1, y1, x2, y2) of an upright object box at `ground` (base_link), clipped to the image;
+    None when no corner is in front of the camera or the clipped box is empty (EXP_FUSION_005)."""
+    corners = np.array([ground + [dx, dy, dz] for dx in (-half_width, half_width) for dy in (-half_width, half_width)
+                        for dz in (0.0, height)])
+    cam = transform(base_to_camera, corners)
+    front = cam[:, 2] > 0.1
+    if not front.any():
+        return None
+    k = intr.k
+    u = k[0, 0] * cam[front, 0] / cam[front, 2] + k[0, 2]
+    v = k[1, 1] * cam[front, 1] / cam[front, 2] + k[1, 2]
+    x1, x2 = max(u.min(), 0.0), min(u.max(), intr.width)
+    y1, y2 = max(v.min(), 0.0), min(v.max(), intr.height)
+    return (x1, y1, x2, y2) if x2 > x1 and y2 > y1 else None
+
+
+def inside_share(det, box) -> float:
+    """Share of the detection box area that lies inside `box`."""
+    w = max(0.0, min(det[2], box[2]) - max(det[0], box[0]))
+    h = max(0.0, min(det[3], box[3]) - max(det[1], box[1]))
+    area = (det[2] - det[0]) * (det[3] - det[1])
+    return w * h / area if area > 0 else 0.0
+
+
+def edge_false_alarms(boxes, classes, scores, objects: dict, min_share: float, width: int, height: int) -> list[dict]:
+    """objects: class -> projected box or None. Each object takes its highest-score matching detection;
+    every other detection is a false alarm (no same-class object box holds >= min_share of it, or a duplicate)."""
+    taken, matched = set(), set()
+    for i in sorted(range(len(boxes)), key=lambda i: -scores[i]):
+        box = objects.get(classes[i])
+        if box is not None and classes[i] not in taken and inside_share(boxes[i], box) >= min_share:
+            taken.add(classes[i])
+            matched.add(i)
+    return [{"class": classes[i], "score": round(scores[i], 3),
+             "touches_edge": bool(boxes[i][0] <= 1 or boxes[i][1] <= 1 or boxes[i][2] >= width - 1 or boxes[i][3] >= height - 1)}
+            for i in range(len(boxes)) if i not in matched]
+
+
 def detection_run(folder: Path, scenario: dict) -> dict:
     margin = scenario["eligibility"]["edge_margin_px"]
     ranges = scenario["eligibility"]["range_m"]
     per_class = {c: {"eligible": 0, "hits": 0, "rows": []} for c in scenario["objects"]}
-    poses, false_alarms = [], []
+    poses, false_alarms, edge_fa = [], [], []
+    edge_cfg = scenario.get("edge_fa")
     files = sorted(folder.glob("scan_*.npz"))
     for path in files:
         rec = np.load(path, allow_pickle=False)
@@ -108,10 +148,21 @@ def detection_run(folder: Path, scenario: dict) -> dict:
             entry["rows"].append(row)
         false_alarms += [{"class": classes[i], "score": round(scores[i], 3), "scan": path.name}
                          for i in range(len(classes)) if i not in matched]
+        if edge_cfg:
+            projected = {cls: projected_box(transform(world_to_base, np.array([[x, y, 0.0]]))[0],
+                                            scenario["models"][cls]["half_width_m"], scenario["models"][cls]["height_m"],
+                                            base_to_camera, intr)
+                         for cls, (x, y) in scenario["objects"].items()}
+            edge_fa += [{**fa, "scan": path.name} for fa in edge_false_alarms(
+                boxes, classes, scores, projected, edge_cfg["min_inside_share"], intr.width, intr.height)]
     result = {"scans": len(files), "motion": motion(poses), "by_class": {},
               "false_alarms": {"count": len(false_alarms),
                                "per_100_scans": round(100 * len(false_alarms) / len(files), 2) if files else None,
                                "items": false_alarms}}
+    if edge_cfg:
+        result["edge_false_alarms"] = {"count": len(edge_fa),
+                                       "per_100_scans": round(100 * len(edge_fa) / len(files), 2) if files else None,
+                                       "items": edge_fa}
     for cls, entry in per_class.items():
         rows = entry["rows"]
         supported = [r for r in rows if r["supported"]]
@@ -157,6 +208,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--experiment", default="EXP_FUSION_003")
     parser.add_argument("--min-eligible", type=int, default=0, help="D1 needs this many eligible scans (EXP_FUSION_004: 20)")
+    parser.add_argument("--edge-false-alarm-target", type=float, help="F1e: max edge-aware false alarms per 100 scans (EXP_FUSION_005: 1)")
     parser.add_argument("--false-alarm-target", type=float, help="F1: max false alarms per 100 scans (EXP_FUSION_004: 1)")
     args = parser.parse_args()
     scenario = yaml.safe_load(args.scenario.read_text(encoding="utf-8"))
@@ -166,8 +218,9 @@ def main() -> None:
         folder = args.root / name
         if not folder.exists():
             continue
-        det = detection_run(folder / "detections", scenario)
-        col = colorization_run(folder / "colorized", scenario)
+        scene = {**scenario, **{k: command[k] for k in ("objects", "red_box") if k in command}}
+        det = detection_run(folder / "detections", scene)
+        col = colorization_run(folder / "colorized", scene)
         achieved = det["motion"]["yaw_rate_radps" if command["angular"] else "speed_mps"].get("median", 0.0)
         commanded = abs(command["angular"] or command["linear"])
         runs[name] = {"command": command, "detections": det, "colorization": col,
@@ -186,6 +239,9 @@ def main() -> None:
             t[f"P2_{cls}_horizontal_median_le_0.30_p95_le_0.60"] = bool(h.get("n")) and h["median"] <= 0.30 and h["p95"] <= 0.60
         t["C1_box_recall_ge_0.95_bleed_le_0.10"] = (col["box"] >= 100 and col["box_recall"] >= 0.95
                                                      and col["bleed"] is not None and col["bleed"] <= 0.10)
+        if args.edge_false_alarm_target is not None:
+            rate = det["edge_false_alarms"]["per_100_scans"]
+            t[f"F1e_edge_false_alarms_per_100_le_{args.edge_false_alarm_target:g}"] = rate is not None and rate <= args.edge_false_alarm_target
         if args.false_alarm_target is not None:
             rate = det["false_alarms"]["per_100_scans"]
             t[f"F1_false_alarms_per_100_le_{args.false_alarm_target:g}"] = rate is not None and rate <= args.false_alarm_target
