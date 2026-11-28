@@ -111,7 +111,7 @@ class MapProjection(Node):
         self.slope_cost_scale = param("slope_cost_scale", 0.5)
         self.slope_comfort = math.radians(param("slope_comfort_deg", 12.0))
         self.slope_steep_cost = param("slope_steep_cost", 0.5)
-        self.slope_hysteresis = math.radians(param("slope_hysteresis_deg", 1.5))
+        self.slope_hysteresis = math.radians(param("slope_hysteresis_deg", 0.0))
         self.climb_plane_window = param("climb_plane_window", 5)
         self.climb_max_residual = param("climb_max_residual_m", 0.1)
         # R16 ground-contact height correction (simulation placeholders): each scan is shifted in z so

@@ -245,3 +245,25 @@ Zemin seyreltme deneyi (2026-11-26 öğleden sonra, `feature/r16-slopes-wip`):
   Kubbede zemin az kalıyor.
   İki uç: "10'da 1" düzde yakın zemini baskın bırakıyor (etekte sıçrama); "0.5 m'de 1" kubbede az zemin bırakıyor (inişte kayma).
 - hm39–hm40: ara yol, 0.25 m'de 1 (`keep_cell_m`; zemin tahmini 0.5 m'de kalıyor). Birim testi.
+- **hm39–hm40 (0.25 m'de 1): EXP_TERRAIN_004 ilk kez iki kez arka arkaya geçti.**
+  - hm39: a 0.31 m, b 0.41 m;
+  - hm40: a 0.32 m, b 0.13 m.
+  GLIM yol boyunca çoğunlukla ≤ 0.3 m (etekte bir an 0.92 m, sonra düzeldi).
+- `sim-v0.3` aday yapılandırması (`7ac86d5`, WIP dalı):
+  - seyreltme varsayılan (`glim_ground` thin, `keep_cell_m` 0.25) + GLIM z izleyicisi;
+  - köprüde yön tutarlılığı + olabilirlik;
+  - 18° sınır, ek maliyet 0.3, global şişirme 1.5 m, tolerans 1 m, global tarama katmanı yok, geri çekilme 1 m;
+  - IMU 0.05; dünya v0.4.
+  Dağ testi `terrain` paketinde. Sayılan doğrulama başlıyor.
+
+`sim-v0.3` aday doğrulaması (`7ac86d5`, 2026-11-26 14:12–~18:30; bilgisayar kapandı, kayıtlar konteynerden kurtarıldı):
+
+- Dağ ×3: a hep `SUCCEEDED` (0.32–0.36 m), **b 0.61 / 1.03 / 3.64 m (0/3)**. hm39/hm40'taki iki geçiş şanslıymış; dönüşte konum güvenilir değil.
+- Eğim 2/3: bir koşu yine başlangıçta takıldı (gece ayarlarındaki gibi).
+- Negatif 3/3; eşleme 3/3 (recall 1.000).
+- LiDAR kaybı 2/3: biri kayıpta 0.52 m ilerledi (sınır 0.5).
+- Tam kabul (kapanmadan önce): düz alan 9/9; **tarama paketi düştü**.
+  - `test_sim_survey`: pillar `partial`, box-small 2400 s'de bitmedi.
+  - `test_sim_survey_faults` ve `test_sim_survey_localization`: simülasyon başlamadı + `controller_server` −6; sistem sorunu (kapanış öncesi) olabilir.
+  - `test_sim_survey_lidar`: kayıpta geçerli artış 0.28 m² (sınır 0.05).
+- Karar: aday reddedildi. Gece eklenen planlama ayarları (18°, global şişirme 1.5 m, tolerans 1 m, global tarama katmanı yok, geri çekilme 1 m) v0.2 değerlerine döndü. Konum değişiklikleri (seyreltme, z izleme, köprü yön tutarlılığı + olabilirlik) kalıyor. Yeniden ölçülüyor.
