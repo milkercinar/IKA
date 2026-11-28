@@ -328,6 +328,20 @@ Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDA
   - Eğim parkuru, dağ (3B yüzey) ve devrilme bekçisi `feature/r16-slopes-wip` dalında, henüz geçmiyor.
   - Tek sonraki adım: EXP_TERRAIN_003 eğim parkuru.
 
+### R17 — Yarım küre çoklu RGB renklendirme: gerçek renkli 3B harita (sim önce)
+
+- Durum: TODO
+- Takvim hedefi: R16 (`sim-v0.3`) sonrası; mekanik kamera montajı girdisine bağlı. Fiziksel doğrulama H hattında.
+- Hedef: LiDAR'ın gördüğü yarım küreyi çoklu RGB kamerayla kapsayıp 3B haritayı gerçek renginde üretmek; kalibrasyonu koddan ayrı bir araçtan yapmak (sim ve gerçek tank ayrı dosya).
+- Kapsam: [HEMISPHERE_RGB_COLORIZATION.md](../../docs/15_research/HEMISPHERE_RGB_COLORIZATION.md); ADR 2026-11-28 "Yarım Küre RGB Renklendirme". Renklendirme kayıt sonrası (canlı değil); kalibrasyon yalnız montaj değişince; İlker renkli harita üzerinde tanıma yapar.
+- Dilimler: R17.1 sim kamera düzeni ve konu ADR'si; R17.2 kayıt sonrası renklendirici (görünürlük, en iyi kamera); R17.3 renk tutarlılığı; R17.4 kalibrasyon aracı (iç, otomatik ilk tahmin, elle ayar, doğrulama); R17.5 renkli harita parçaları ve T5 aktarımı; R17.6 gerçek platform.
+- Kabul kriterleri:
+  - [ ] Simde yarım küre kapsama ve renk doğruluğu ölçümü (nesne renkleriyle), eşikler deneyde koşudan önce sabit (3/3).
+  - [ ] Kalibrasyon aracında bilerek bozulan dış dönüşüm düzeltiliyor; dönme/öteleme hatası sim gerçeğine göre ölçülüyor (3/3).
+  - [ ] Kalibrasyon dosyası platform başına; kod değişmeden sim ve gerçek dosya seçiliyor.
+  - [ ] Düz alan ve arazi regresyonu geçiyor.
+- Son oturum: 2026-11-28 — `R17-HEMISPHERE-RGB-PLAN-062`: sahiple kapsam kararları, literatür ve proje taraması, tasarım belgesi ve plan. Kod yok. Tek sonraki adım: R17.1 (R16 sonrası).
+
 ### T1 — Airy 96 aday LiDAR geometrisi sim fixture'ı
 
 - Durum: TODO
