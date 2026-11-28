@@ -20,7 +20,7 @@ Root [deadlines.pdf](../../deadlines.pdf) Otonom W01-W14 ve ortak G01-G12 kontro
 - **R6 gerçek tanka hizalanır (Oğuzhan kararı, 2026-11-04):** C yolu (LiDAR-inertial, GLIM); sim LiDAR Airy 96 aday datasheet profili ve öne yatay montaj, gövde zarfı Oğuzhan'ın as-is ölçüleri. T1'in çekirdeği böylece R6'ya taşındı; T1 datasheet/CAD sonrası doğrulama dilimi olarak kalır.
 - **Yeni T hattı (TURAN ürün dilimleri):** T1 Airy aday FoV fixture'ı, T2 modül durum/profil sözleşmesi, T3 genişletilmiş görev komutları, T4 GNSS heading/RTK/georeference, T5 3B harita parça aktarımı. Her biri önce ADR + contract/schema/parity paketi ister; mevcut ROS 1.3.0 / MQTT 1.1.0 / payload 1.0.0 bu plan değişikliğiyle değişmez. T hattı R12'ye kadar R sırasını geciktirmez; bir T maddesinin öne çekilmesi Oğuzhan'ın açık onayıyla yapılır.
 - **H1 genişler:** Airy 96/UM982 aday kayıtlarının BOM `candidate` alanlarıyla açılması ve düşük seviye MCU (ESP32/STM32) rolünün netleşmesi H1 kanıt işidir.
-- Çoklu RGB/panorama ve renk yükü İlker/Baran, panorama/3B görüntüleme UI'ı Zeynep sahipliğindedir; Oğuzhan'ın payı T5 ve R15 arayüz kapılarıdır.
+- **Güncelleme (Oğuzhan kararı, 2026-11-28):** yarım küre çoklu RGB renklendirme (kamera düzeni, kayıt sonrası renklendirme, kalibrasyon aracı) **Rover Core** işidir (R17). İlker renkli 3B harita üzerinde görüntü tanıma yapar (girdi). Panorama/3B görüntüleme UI'ı Zeynep'te kalır. Önceki kayıt: "Çoklu RGB/panorama ve renk yükü İlker/Baran ... Oğuzhan'ın payı T5 ve R15 arayüz kapılarıdır." Tasarım: [HEMISPHERE_RGB_COLORIZATION.md](../../docs/15_research/HEMISPHERE_RGB_COLORIZATION.md).
 
 | Otonom PDF haftası / ortak kapı | Hedeflenen teknik çıktı | MVP bağlantısı ve kapı |
 | --- | --- | --- |
@@ -71,6 +71,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R11 | Visual + ground-anomaly perception bağlantısı | TODO | R9, AI handoff | camera detections and detector anomaly evidence -> MQTT -> UI |
 | R12 | Hata senaryoları ve `sim-v0.1` sürümü | TODO | R10, R11 | detector/localization/network faults + safe partial/fail; yazılım kabulü ve ayrı release kararı |
 | R16 | Zorlu arazi: eğim, merdiven, negatif engeller (sim) | TODO | R6, R8, R13 | Fiziksel eğimli/merdivenli test dünyası; çukur/uçurum/merdiven boşluğuna giriş 0; eğim gir-çık; merdiven çık-in; devrilme bekçisi (`EXP_TERRAIN_*`) |
+| R17 | Yarım küre çoklu RGB renklendirme: gerçek renkli 3B harita (sim önce) | TODO | R6, R15, R16, T5; mekanik kamera montajı | Sim'de çoklu kamera düzeni; kayıt sonrası renklendirici (görünürlük, en iyi kamera, renk tutarlılığı); ayrı kalibrasyon aracı (iç, otomatik ilk tahmin, elle ayar, doğrulama; platform başına dosya); simde boz-düzelt ve renk doğruluğu ölçümü; çoklu kamera konuları ADR ile ([tasarım](../../docs/15_research/HEMISPHERE_RGB_COLORIZATION.md)) |
 | T1 | Airy 96 aday LiDAR geometrisi sim fixture'ı | TODO | R6, R7, H1 Airy aday kaydı | Datasheet revizyonlu aday profil; ön-yatay yarımküre, kör alan/modül örtmesi raporu; generic varsayılan korunur |
 | T2 | Modül durum/kimlik/profil sözleşmesi + sim tak/çıkar | TODO | R8, R13, Nisa/Ahmet modül girdisi | ADR + ROS/MQTT contract; modülsüz temel navigasyon, modülsüz survey disabled, profil geçişi duruşla |
 | T3 | Genişletilmiş görev komutları tel sözleşmesi | TODO | R9, Zeynep UI ihtiyacı | Pause/resume/cancel, set home, no-go için ADR + schema/example + Fake/Gazebo parity |
@@ -326,6 +327,20 @@ Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDA
   - EXP_TERRAIN_002 3/3 (çukur/hendek etrafından dolaşma, giriş 0, düşüş 0, konum ≤ 0.30 m); düz alan 19/19.
   - Eğim parkuru, dağ (3B yüzey) ve devrilme bekçisi `feature/r16-slopes-wip` dalında, henüz geçmiyor.
   - Tek sonraki adım: EXP_TERRAIN_003 eğim parkuru.
+
+### R17 — Yarım küre çoklu RGB renklendirme: gerçek renkli 3B harita (sim önce)
+
+- Durum: TODO
+- Takvim hedefi: R16 (`sim-v0.3`) sonrası; mekanik kamera montajı girdisine bağlı. Fiziksel doğrulama H hattında.
+- Hedef: LiDAR'ın gördüğü yarım küreyi çoklu RGB kamerayla kapsayıp 3B haritayı gerçek renginde üretmek; kalibrasyonu koddan ayrı bir araçtan yapmak (sim ve gerçek tank ayrı dosya).
+- Kapsam: [HEMISPHERE_RGB_COLORIZATION.md](../../docs/15_research/HEMISPHERE_RGB_COLORIZATION.md); ADR 2026-11-28 "Yarım Küre RGB Renklendirme". Renklendirme kayıt sonrası (canlı değil); kalibrasyon yalnız montaj değişince; İlker renkli harita üzerinde tanıma yapar.
+- Dilimler: R17.1 sim kamera düzeni ve konu ADR'si; R17.2 kayıt sonrası renklendirici (görünürlük, en iyi kamera); R17.3 renk tutarlılığı; R17.4 kalibrasyon aracı (iç, otomatik ilk tahmin, elle ayar, doğrulama); R17.5 renkli harita parçaları ve T5 aktarımı; R17.6 gerçek platform.
+- Kabul kriterleri:
+  - [ ] Simde yarım küre kapsama ve renk doğruluğu ölçümü (nesne renkleriyle), eşikler deneyde koşudan önce sabit (3/3).
+  - [ ] Kalibrasyon aracında bilerek bozulan dış dönüşüm düzeltiliyor; dönme/öteleme hatası sim gerçeğine göre ölçülüyor (3/3).
+  - [ ] Kalibrasyon dosyası platform başına; kod değişmeden sim ve gerçek dosya seçiliyor.
+  - [ ] Düz alan ve arazi regresyonu geçiyor.
+- Son oturum: 2026-11-28 — `R17-HEMISPHERE-RGB-PLAN-062`: sahiple kapsam kararları, literatür ve proje taraması, tasarım belgesi ve plan. Kod yok. Tek sonraki adım: R17.1 (R16 sonrası).
 
 ### T1 — Airy 96 aday LiDAR geometrisi sim fixture'ı
 

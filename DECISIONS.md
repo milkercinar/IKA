@@ -1,5 +1,23 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-28 — Yarım Küre RGB Renklendirme: Kapsam, Uygulamadan Kalibrasyon, Kayıt Sonrası, Rover Core (planlama)
+
+Status: Accepted (Oğuzhan Elmas, 2026-11-28; kapsam ve sahiplik kararı). Uygulanmadı. ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 bu kararla değişmez; çoklu kamera konuları ve kalibrasyon dosyası biçimi uygulama (R17.1) sırasında ayrı ADR ile açılır.
+
+Context: Bugün tek ön kamera ile renkli bulut var (R15, `/perception/lidar/colorized_points`). TURAN hedefi çoklu RGB/panoramaydı ama uygulama ve sahiplik belirsizdi. Simülasyondaki tank ile gerçek tank farklı olacak; kamera kalibrasyonu koda gömülemez.
+
+Decision:
+1. Kapsama: LiDAR'ın yarım küresi (Airy adayı 360° × 90°). Çoklu kamera, kameralar LiDAR'a yakın aynı direkte. Sayı, açı ve lensler sim yer tutucusu; gerçek seçim mekanik/elektrik ekibinin.
+2. Kalibrasyon ayrı bir araçtan yapılır (Ground Station'ın parçası değil), platform başına sürümlü bir dosyaya yazılır; renklendirme bu dosyayı çalışırken okur. Yalnız montaj değişince yeniden kalibre edilir.
+3. Renklendirme canlı değil, kayıt sonrası: her nokta en uygun kameradan, görünürlük ve renk tutarlılığı düzeltmesiyle. Yer istasyonuna canlı renkli bulut gönderilmez; harita parça parça yüklenir (T5).
+4. Sahiplik Rover Core (R17). İlker renkli 3B harita üzerinde görüntü tanıma yapar. Panorama/3B görüntüleme UI'ı Zeynep'te.
+5. Simülasyonda baştan sona denenir: bilinen gerçek kalibrasyonla boz-düzelt testi ve nesne renkleriyle renk doğruluğu ölçümü.
+
+Consequences:
+- MVP planında R17 açıldı. Önceki "çoklu RGB İlker/Baran" sahipliği değişti.
+- Literatür ve hazır araç taraması: [HEMISPHERE_RGB_COLORIZATION.md](docs/15_research/HEMISPHERE_RGB_COLORIZATION.md).
+- Kamera ve montaj seçimi mekanik girdi bekler; fiziksel doğrulama H hattında.
+
 ## 2026-11-26 — R16 GLIM Sağlık Kapısı: Süren Düzeltme Fiziksel Olarak Mümkün Olmalı (simülasyon)
 
 Status: Accepted (simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" yetkisiyle). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. Kanıt: EXP_TERRAIN_004 hm7–hm8; teslim doğrulaması aşağıda.

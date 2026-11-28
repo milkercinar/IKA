@@ -14,7 +14,7 @@ LiDAR'ın kendi IMU veri akışı üretici kılavuzunda tanımlıdır; bunun `im
 
 ## RGB kameralar ve renklendirme
 
-Ürün hedefi çoklu RGB görüş ve ileride 360° panoramik operatör deneyimidir. 3-4 ön kamera, ön-alt/ön-üst ile yan/arka görüş tasarım seçenekleridir, kesin sayı/ürün/lens/ROS frame değildir. Bugünkü aktif sözleşme tek ön RGB kamera ve `/perception/lidar/colorized_points` minimum core çıktısıdır; çoklu kamera için yeni topic/frame ve kalibrasyon matrisi ancak ADR ile açılır.
+Ürün hedefi çoklu RGB görüş ve ileride 360° panoramik operatör deneyimidir (2026-11-28: LiDAR'ın yarım küresini kapsayan çoklu kamera renklendirme tasarımı ve sırası [HEMISPHERE_RGB_COLORIZATION.md](../15_research/HEMISPHERE_RGB_COLORIZATION.md), Rover Core R17). 3-4 ön kamera, ön-alt/ön-üst ile yan/arka görüş tasarım seçenekleridir, kesin sayı/ürün/lens/ROS frame değildir. Bugünkü aktif sözleşme tek ön RGB kamera ve `/perception/lidar/colorized_points` minimum core çıktısıdır; çoklu kamera için yeni topic/frame ve kalibrasyon matrisi ancak ADR ile açılır.
 
 Renkli bulut için her kamera intrinsic, LiDAR-kamera extrinsic, ortak zaman ve görünürlük/örtülme testi gerekir. Jetson hedef işlem yeridir; çoklu kamera kaynak tüketimi ölçülmeden sayı dondurulmaz. Kameranın görmediği nokta renksiz kalır; yanlış kameradan renk atanmaz. SLAM, obstacle avoidance ve güvenli sürüş renkli bulut üretimine bağımlı değildir. Ham video MQTT'ye girmez.
 
