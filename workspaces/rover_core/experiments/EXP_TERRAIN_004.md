@@ -267,3 +267,14 @@ Zemin seyreltme deneyi (2026-11-26 öğleden sonra, `feature/r16-slopes-wip`):
   - `test_sim_survey_faults` ve `test_sim_survey_localization`: simülasyon başlamadı + `controller_server` −6; sistem sorunu (kapanış öncesi) olabilir.
   - `test_sim_survey_lidar`: kayıpta geçerli artış 0.28 m² (sınır 0.05).
 - Karar: aday reddedildi. Gece eklenen planlama ayarları (18°, global şişirme 1.5 m, tolerans 1 m, global tarama katmanı yok, geri çekilme 1 m) v0.2 değerlerine döndü. Konum değişiklikleri (seyreltme, z izleme, köprü yön tutarlılığı + olabilirlik) kalıyor. Yeniden ölçülüyor.
+- v0.2 planlama ayarları + yeni konum (seyreltme, z izleme, köprü), 2026-11-28 akşam:
+  - dağ ×2: a `ABORTED` (zirveye 5.6 / 8.8 m). Gece planlama ayarları dağda gerçekten işe yarıyordu.
+  - Eğim geçti (başlangıç takılması yok).
+  - **Tarama: box-large 2400 s'de bitmedi** (v0.2 planlama ayarlarıyla bile). Şerit 2–4 "no piece fits"; şüpheli tehlike bölgesi 7.52 m büyüdü; 17 sonda hedefi ~100 s'şer.
+  - Tarama gerilemesi konum değişikliğinden. Tek değişken: seyreltme açık, z izleyici kapalı (wsv2).
+- wsv2 (seyreltme açık, z izleyici kapalı): tarama **geçti** (pillar, box-small, box-large dahil).
+- Eski kayıtlarla karşılaştırma: box-large'daki "şeritlere sığmama" ve "bölge ~7.5 m büyüdü" olayları v0.2 kodunda da var. O düzen v0.2'de de süre sınırına yakın (1915–2144 s, sınır 2400 s). Sonda sayısı bölgenin ne zaman büyüdüğüne göre 17–34 arasında değişiyor. wsv1'deki aşım izleyiciden değil, bu oynaklıktan. Gece ayarlarındaki "pillar `partial`" ise gerçek bir gerileme.
+- Değişiklik: genel global şişirme yerine **yalnız eğimden geçilmez hücrelerin çevresine maliyet halesi** (`steep_halo_m` 0.8, `steep_halo_cost` 0.9: yanında 89/99, 0.8 m'de 44/99). Kutu ve direkler etkilenmez. Planlama ayarları v0.2.
+- x1–x2: dağ ×2 (hale + seyreltme + izleyici).
+- x1–x2 (hale + 20°): a `ABORTED` / 1500 s'de iptal. Araç yine yamaç cebinde (map 12.6, −2.2), 184 kez "collision ahead". Hale tek başına yetmiyor. Belirleyici olan büyük olasılıkla 18° sınırı: 20°'de 18–19°'lik doğrudan yamaç "geçilebilir" sayılıp cebe giriliyor; 18°'de yamaç geçilmez olup baştan dolaşılıyor.
+- y1–y2 / ys1–ys2: hale + 18° (öteki planlama ayarları v0.2); dağ ×2, eğim ×2.

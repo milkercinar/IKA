@@ -39,7 +39,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
-from scipy.ndimage import label, minimum_filter, uniform_filter
+from scipy.ndimage import distance_transform_edt, label, minimum_filter, uniform_filter
 from sensor_msgs.msg import PointCloud2
 from sensor_msgs_py import point_cloud2
 from std_msgs.msg import Header
@@ -112,6 +112,9 @@ class MapProjection(Node):
         self.slope_comfort = math.radians(param("slope_comfort_deg", 12.0))
         self.slope_steep_cost = param("slope_steep_cost", 0.5)
         self.slope_hysteresis = math.radians(param("slope_hysteresis_deg", 0.0))
+        # R16: cost halo around too-steep cells only (not around obstacles): turning room on a flank.
+        self.steep_halo_m = param("steep_halo_m", 0.8)
+        self.steep_halo_cost = param("steep_halo_cost", 0.9)
         self.climb_plane_window = param("climb_plane_window", 5)
         self.climb_max_residual = param("climb_max_residual_m", 0.1)
         # R16 ground-contact height correction (simulation placeholders): each scan is shifted in z so
@@ -357,6 +360,16 @@ class MapProjection(Node):
         self.too_steep |= ground_seen & (slope >= self.max_slope)
         self.too_steep &= ~(ground_seen & (slope < self.max_slope - self.slope_hysteresis))
         traversability[self.too_steep & ground_seen] = 100
+        # R16: the planner kept the rover's centre an inscribed radius from lethal slope cells and drove it
+        # into pockets on a mountain flank where it could not turn (EXP_TERRAIN_004); a global inflation
+        # radius of 1.5 m fixed that but also kept survey routes off boxes and pillars (pillar `partial`).
+        # Only too-steep ground gets the halo: cost rises to steep_halo_cost within steep_halo_m.
+        steep = self.too_steep & ground_seen
+        if steep.any() and self.steep_halo_m > 0.0:
+            dist = distance_transform_edt(~steep) * self.res
+            halo = ground_seen & ~steep & (dist < self.steep_halo_m)
+            ramp = np.round(99 * self.steep_halo_cost * (1.0 - 0.5 * dist[halo] / self.steep_halo_m))
+            traversability[halo] = np.maximum(traversability[halo], ramp.astype(np.int8))
         # R16: never-seen ground under the past footprint is drivable (the body stood
         # there); sharp ground steps and near-view shadows are negative/edge hazards.
         traversability[self.driven & ~observed] = 0
