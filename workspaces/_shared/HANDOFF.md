@@ -1,5 +1,15 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-28 — Yarım küre RGB renklendirme planı (R17) -> İlker (AI/Perception), Zeynep (Ground Station), Ahmet/Sümeyye (Mekanik), herkes (bilgi)
+
+- Durum: OPEN (planlama; uygulama sırası R17)
+- Koordinatör: Oğuzhan Elmas (ADR 2026-11-28 "Yarım Küre RGB Renklendirme")
+- Herkes: LiDAR'ın yarım küresini kapsayan çoklu kamerayla **gerçek renkli 3B harita**. Renklendirme kayıt sonrası; kalibrasyon ayrı bir araçtan, platform başına dosya. Tasarım ve kaynaklar: [HEMISPHERE_RGB_COLORIZATION.md](../../docs/15_research/HEMISPHERE_RGB_COLORIZATION.md).
+- İlker: renkli 3B harita senin görüntü tanıma işinin girdisi olacak. Biçim R17.5'te netleşir; o zamana kadar R15 tek kamera çıktısı geçerli. Önceki "çoklu RGB/panorama İlker/Baran" sahipliği Rover Core'a geçti.
+- Zeynep: canlı renkli bulut gelmeyecek; harita parça parça yüklenir (T5). Panorama/3B görüntüleme UI'ı sende.
+- Ahmet/Sümeyye: kameralar LiDAR'a olabildiğince yakın, aynı direkte olmalı (paralaks). Sayı, açı ve lens için girdi gerekecek; şimdilik sim yer tutucusu.
+- Kabul: ilgililer okuduğunu bu kayda yazar.
+
 ## 2026-11-25 — `sim-v0.2` çıktı (engebeli arazi: çukur/hendek/uçurum + eğimler) -> herkes (bilgi)
 
 - Durum: DONE (bilgi)

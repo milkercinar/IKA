@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-28 — R17-HEMISPHERE-RGB-PLAN-062 — Yarım küre çoklu RGB renklendirme planı ve literatür taraması
+
+- Kayıt durumu: DONE (planlama ve belgeler; uygulama R17 sırası)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - Fikir: "lidar bulutumuzun gördüğü o yarım küreyi gören bir rgb görüntüsü oluşturup bulutun üzerine oturtacağız".
+  - Kararlar: "1- bizim lidar gibi yarım küre olsun. 2- bence de. 3- canlı olmasın ... 4- yalnız montaj değişince. 5 rover core, ilker bu renkli 3d harita üzerinde görüntü tanıma ...".
+- İstek ve kapsam: önce konuşma, sonra detaylı proje/literatür taraması, sonra belgelere iş olarak ekleme.
+- Başlangıç durumu: `origin/develop`. Doğrulanan: tek ön kamera renkli bulut (R15); çoklu RGB yalnız TURAN hedefi, sahibi İlker/Baran görünüyordu.
+- Ayrıntılı yapılanlar:
+  - Öneri: panoramayı birleştirip oturtmak yerine her noktayı en uygun kameradan boyamak (paralaks); kalibrasyon dosyası koddan ayrı; elle ayar aracı + otomatik ilk tahmin; simde boz-düzelt ve renk doğruluğu ölçümü.
+  - 7 web araması: kalibrasyon araçları, renklendirme yöntemleri, renk tutarlılığı, Gazebo değerlendirme, Airy görüş alanı.
+  - Tasarım belgesi ve plan.
+- Değiştirilen/oluşturulan dosyalar: `docs/15_research/HEMISPHERE_RGB_COLORIZATION.md`; `docs/15_research/RGB_LIDAR_FUSION_ADVANCED.md`; `docs/03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md`; `DECISIONS.md`; `people/oguzhan_elmas/MVP_PLAN.md`; `workspaces/_shared/HANDOFF.md`; `workspaces/rover_core/WORKLOG.md`; bu dosya.
+- Kararlar ve contract etkisi: ADR "Yarım Küre RGB Renklendirme" (kapsam ve sahiplik). Sözleşmeler değişmedi; çoklu kamera konuları uygulama ADR'siyle.
+- Doğrulama: yerel CI doğrulayıcıları.
+- Çalıştırılmayanlar: kod ve simülasyon yok; araçların lisans/bakım durumu kullanmadan önce yeniden doğrulanacak.
+- Git teslimi: `feature/r17-hemisphere-rgb-plan` → yerel CI → `origin/develop`.
+- Handoff ve bağımlılıklar: İlker (renkli harita girdisi), Zeynep (UI, T5 yükleme), Ahmet/Sümeyye (kamera montajı).
+- Açık riskler ve TBD: kamera zaman eşitlemesi; kameralar arası renk farkı; az örtüşmeli kameraların kalibrasyonu; Jetson yükü.
+- Sonraki adım: R16 dağ (`sim-v0.3`) işine devam; R17.1 sırası geldiğinde sim kamera düzeni.
+
 ## 2026-11-26 — R16-SLOPES-061 (devam) — Dağ denemeleri, GLIM sağlık kapısı, eşleme testi düzeltmesi
 
 - Kayıt durumu: PARTIAL (sağlık kapısı ve dünya v0.4 teslim; dağ/`sim-v0.3` geçmiyor)

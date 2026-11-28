@@ -1,5 +1,23 @@
 # Worklog - Rover Core
 
+## 2026-11-28 - R17 planı: yarım küre çoklu RGB renklendirme (tasarım ve literatür)
+
+- İnsan sorumlu: Oğuzhan Elmas ("lidar bulutumuzun gördüğü o yarım küreyi gören bir rgb görüntüsü oluşturup bulutun üzerine oturtacağız ... kalibre edip lidar görüntüsünü renklendirme işini uygulamadan yapabilmek istiyoruz ... simülasyonda da deneyip görebilmek istiyorum")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R17-HEMISPHERE-RGB-PLAN-062`
+- Yapılanlar:
+  - Sahiple görüşme ve kararlar: yarım küre; ayrı kalibrasyon aracı; kayıt sonrası (canlı değil); yalnız montaj değişince kalibrasyon; Rover Core sahipliği, İlker tanıma.
+  - Literatür/proje taraması:
+    - kalibrasyon araçları: koide3 direct_visual_lidar_calibration, ros2_calib, OpenCalib, IOSB multisensor_calibration, Autoware/TIER IV, Kalibr;
+    - renklendirme yöntemleri: Sensors 2025, OmniColor, PaintCloud, R3LIVE/FAST-LIVO2, Omni-LIVO;
+    - renk düzeltme;
+    - Gazebo kalibrasyon değerlendirmesi.
+  - `docs/15_research/HEMISPHERE_RGB_COLORIZATION.md` (mimari, kalibrasyon aracı, sim testi, ölçütler, R17.1–R17.6 sırası, riskler, kaynaklar).
+  - ADR, MVP planında R17 ve sahiplik güncellemesi; RGB ve TURAN belgelerine bağlantı; HANDOFF.
+- Doğrulama: yerel CI doğrulayıcıları.
+- Açık: kamera/lens/montaj (mekanik); çoklu kamera konuları için uygulama ADR'si.
+- Sonraki adım: R16 dağ işine dönüş; R17.1 sırası geldiğinde sim kamera düzeni.
+
 ## 2026-11-26 - GLIM sağlık kapısı (fiziksel olabilirlik), dağ hm6–hm23, eşleme testi recall kapsamı
 
 - İnsan sorumlu: Oğuzhan Elmas ("v0.2 çukur eğim olsun. v0.3 de dağ da olsun ... hiç durma.")
