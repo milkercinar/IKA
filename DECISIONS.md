@@ -1,5 +1,34 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-29 — R16 Dağ: Arazi Göreli GLIM Girişi, Başlangıca Sabit `map`, Karma Poz Kaynağı (simülasyon)
+
+Status: Proposed (WIP, `feature/r16-slopes-wip`, aday `4586fa2`; `sim-v0.3` kontrol listesi geçince Accepted yazılır; simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" ve "v0.3 de dağ da olsun ... bana sormadan çıkar" yetkisiyle; eğim sınırı için Oğuzhan "ileride farklılık olursa değiştiririz eğim ayarını"). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez: yeni konu, çerçeve ya da şema yok; `/glim_ros/*` GLIM'in iç ad alanıdır (ADR 2026-11-04).
+
+Context: Dağ parkurunda (EXP_TERRAIN_004) araç zirveye ve geri dönemiyordu. Ölçülen nedenler:
+1. GLIM'in gövde düzlemi kırpması tümsek doruğun bütün görünen zeminini atıyordu; GLIM doruğa yakın ~1 m sapıyordu.
+2. GLIM'in ilk pozu, araç yerinde dururken ±1.6–1.8° rastgele yönle başlıyor. Köprü `map`'i GLIM dünyasına eşitlediği için bütün harita bu kadar dönüktü: 20 m ötedeki hedef gerçekte ~0.6 m yanlış yerdeydi (kayıt + tekrar oynatma ile bulundu).
+3. İnişte GLIM'in global pozu yanlış döngü düzeltmeleriyle 0.6–1 m kayarken odometrisi 0.02–0.1 m'de kaldı. Odometri tek başına LiDAR kesintisinden sonra yeniden konumlanmıyor (5 → 145 m).
+4. Başlangıç noktası nesne serpme alanının kenarına 8 m uzaktaydı, batısı boştu. Dönüşte araç batıya bakarken GLIM düz zeminde 1.5–14 m kaçıyordu.
+5. Palet 16°'de temiz tırmanıyor, 18–19°'de dönerken kayıyor.
+
+Decision:
+1. GLIM girişi `glim_ground:=thin` (`glim_ground_thinning.py`, `terrain_hazards.thin_ground`): her 0.5 m sütunun en alçak noktasından 0.225 m'lik bant zemin sayılır ve 0.25 m'de bir noktaya seyreltilir; üstü olduğu gibi kalır. `crop` (eski kırpma) ve `fall` (yalnız düşen zemini tutan deney) seçenek olarak kalır.
+2. `lio_map_bridge`:
+   - `anchor_map_to_start` (açık): ilk GLIM pozundaki yön ve konum farkı bir kez alınır, bütün GLIM pozlarına uygulanır; `map` başlangıç pozu ve yönündedir, yerçekimi hizası değişmez;
+   - `glim_pose_source: hybrid` (seyreltme modunda varsayılan, `OdomAnchor`): poz = oturmuş global pozdan alınan sabit hizalama × GLIM odometrisi. Hizalama başlangıçta, GLIM 2 s'den uzun sustuktan sonra ve odometri global pozdan 20 güncelleme boyunca 2 m'den uzak kalınca yeniden alınır; oturana kadar global poz kullanılır;
+   - güncelleme başına hız sınırı (0.02 m + 0.25 × EKF yolu, 0.02 rad); GLIM sessizliğinden sonra yeniden kilitlenme (hız sınırı yok; tutarlılık ve yol orantılılığı şart);
+   - yükseklik takibi (τ 2 s) GLIM yüksekliğinin değişimini izler, 0.1 m üstü sıçramaları ve sessizlik boyunca olan değişimi bir ofsete yutar, yalnız kabul edilen düzeltmeyle güncellenir.
+3. `map_projection`: geçilmez eğim yer tutucusu 18° (`sim-v0.2`'de 20°); dik hücre çevresinde 0.8 m maliyet halesi (0.9).
+4. Dünya `rough_terrain_v0.5`: dağ eteği, yamaç ve kubbe üstü nesneleri (v0.3–v0.4) ve serpme alanının batısına ayrı tohumlu bir şerit (x −90…−60; 27 ağaç, 15 kaya). Var olan nesnelerin yeri değişmedi.
+5. Gece denenen global maliyet haritası ve kurtarma ayarları (şişirme 1.5, tarama katmanı yok, tolerans 1.0, geri çekilme 1.0 m) geri alındı: düz alan taramasını ve eğim başlangıcını bozdular.
+
+Consequences:
+- Dağ 3/3 (zirve 0.24–0.31 m, dönüş 0.15–0.23 m, `ika-r8`). LiDAR kesintisinden kurtulma korunur (`test_sim_survey_lidar`).
+- Bütün sim harita çerçevesi artık başlangıç yönünde; önceki testlerde rastgele ~1.7° dönüktü.
+- Ekranlı `ika-gui-test` konteyneri GLIM'in yalnız IMU ile kaymasını büyütüyor; LiDAR kesintisi ve kabul ölçümleri `ika-r8`'de sayılır.
+- Açık risk: özniteliksiz düz sahnede GLIM kaçışı gerçek arazide de olabilir. Dünya şeridi simdeki boşluğu kapatır, riski değil. Bir dejenerasyon bekçisi (ör. dikey yüzey bilgisinden yatay gözlenebilirlik) ayrı iş.
+- Değerler simülasyon yer tutucusudur; gerçek palet, zemin ve LiDAR ölçülmedi.
+
 ## 2026-11-28 — Yarım Küre RGB Renklendirme: Kapsam, Uygulamadan Kalibrasyon, Kayıt Sonrası, Rover Core (planlama)
 
 Status: Accepted (Oğuzhan Elmas, 2026-11-28; kapsam ve sahiplik kararı). Uygulanmadı. ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 bu kararla değişmez; çoklu kamera konuları ve kalibrasyon dosyası biçimi uygulama (R17.1) sırasında ayrı ADR ile açılır.
@@ -33,34 +62,6 @@ Decision:
 Consequences:
 - GLIM bozulunca araç EKF ve son iyi düzeltmeyle sürer; konum yavaş kayar, sıçramaz. Tarama kanıtı "localization not current" kuralıyla korunur.
 - Gece denenen diğer dağ ayarları (18° sınır, global şişirme, tolerans 1 m, global tarama katmanının kaldırılması, 1 m geri çekilme, IMU gürültüsü) teslim edilmedi. Düz alanda davranışı değiştirdiler ama dağı geçirmediler (EXP_TERRAIN_004). `feature/r16-slopes-wip`'te `sim-v0.3` işi olarak duruyorlar.
-## 2026-11-26 — R16 Dağ Hazırlığı: GLIM Sağlık Kapısı, 18° Sınır, Global Plan Payları (simülasyon)
-
-Status: Proposed (WIP, `feature/r16-slopes-wip`; teslim edilmedi — sağlık kapısı ayrı kararla teslim edildi, gerisi `sim-v0.3` işinde doğrulanacak; simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" yetkisiyle; eğim sınırı için Oğuzhan "ileride farklılık olursa değiştiririz eğim ayarını"). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı; geçilmez eğim yer tutucusu 20° → 18°. Kanıt: EXP_TERRAIN_004 hm1–hm23 ve doğrulama koşuları. `sim-v0.2` (`0cc7b78`) 20° ile kaldı; bu karar sonraki sürüme girer.
-
-Context: Dağ parkurunda (EXP_TERRAIN_004) araç zirveye ulaşamadı. Ölçülen nedenler:
-1. GLIM özelliksiz düz yüzeyde koptu; köprü dağılan değerleri "süren düzeltme" diye kabul etti (9e8 m'ye kadar). Birbirini tutan ama fiziksel olarak imkânsız düzeltmeleri de kabul etti (araç yerinde dönerken metrelerce).
-2. Palet 16°'de kaymadan tırmanıyor; 18–19°'lik eğri yamaçta dönerken yana kayıyor (tırmanma sondası).
-3. NavFn aracı nokta gibi planlıyor; RPP ise ayak izini yay boyunca denetliyor. Yol geçilmez eğim hücrelerine ~0.5 m yakın geçince "collision ahead" (74–201 kez).
-4. Global maliyet haritasındaki 2B tarama katmanı, eğimde öndeki yükselen zemini işaretleyip başlangıcı kapattı; harita açıkken her plan düştü.
-5. Aşağıdan sıyırarak görülen zirvenin görüş hataları hedefin 0.4 m'sinde geçilmez hücre bıraktı; 0.5 m toleransta plan yok.
-
-Decision:
-1. `lio_map_bridge`: süren düzeltme yalnız (a) reddedilen adaylar birbirini tutuyorsa (`consistent`) ve (b) değişim ≤ 0.5 m + 0.5 × reddetme süresince EKF'nin gittiği yol ise kabul edilir (`plausible`). Birim testleri.
-2. `max_slope_deg` 18 (yer tutucu). Sınıra yakın ek maliyet `slope_steep_cost` 0.3 (15° ≈ 57/99). Histerezis parametresi var, kapalı (0).
-3. Global maliyet haritası:
-   - şişirme yarıçapı 1.5 m, azalma 1.5 (yerel harita 1.0 / 3.0 kalır);
-   - 2B tarama katmanı yok (yerel harita, Collision Monitor ve ön kapı taramayı korur);
-   - NavFn toleransı 1.0 m.
-4. Kurtarma ağacında geri çekilme 0.3 → 1.0 m (0.1 m/s); geri harita kapısı korur.
-5. Dünya v0.3: dağın dik yamaçlarına, düz eteğine ve kubbe üstüne tohumlu kaya ve ağaçlar. Konum için dikey özellik; birim testleri.
-6. GLIM `imu_acc_noise` 0.05'te kalır. 0.5 dağda GLIM'i iyileştirdi ama düz eşlemede bir sınır kayasını kaybettirdi (0.786–0.821'e karşı 0.857).
-
-Consequences:
-- Araç düz alanda tehlikelerden daha uzak durur: çukur/hendekte en yakın 1.0–1.25 → 1.28–1.46 m.
-- GLIM bozulunca araç EKF ve son iyi düzeltmeyle sürer; uzun bozulmada konum yavaş kayar. Tarama kanıtı "localization not current" kuralıyla korunur.
-- Dağ hâlâ geçmiyor: araç ~2.5 m'ye çıkıyor (zirve 3.25 m). Tümsek kubbe üstünde GLIM kırpması öndeki zemini atıyor ve ~1 m sapıyor. Arazi yönelimli kırpma ayrı tasarım işi (`sim-v0.3`).
-- Değerler simülasyon yer tutucusudur; gerçek palet ve zemin ölçülmedi.
-
 ## 2026-11-25 — Simülasyon Sürümleri: `sim-v0.1` Düz Alan (`c78ba95`), `sim-v0.2` Engebeli Arazi
 
 Status: Accepted (Oğuzhan Elmas, 2026-11-25: "dünkü düz alanlarda giden sürüm v0.1 olsun, bugün bitireceğimiz engebeli alanlarda hareket edebilen sürüm v0.2 olsun"). Sözleşmeler değişmez (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0, `survey-policy-v0.1`).
