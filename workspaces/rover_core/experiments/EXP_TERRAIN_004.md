@@ -320,3 +320,14 @@ Ekranlı koşular ve GLIM ayrımı (2026-11-29 11:40–, yeni test konteyneri `i
 - Varsayılan kaynak yine `global` (`IKA_GLIM_POSE_SOURCE=odom` deney seçeneği). Global + sıkı hız sınırı da LiDAR kaybında düştü: GLIM'in LiDAR dönüşündeki yeniden konumlanma sıçramasını hız sınırı reddediyor. g11 (global + sınır): a 0.19 m, b `ABORTED`.
 - Sonuç: hız sınırı ve odometri kaynağı dağda yardım ediyor ama LiDAR kesintisinden kurtulmayı bozuyor. `develop`'a gönderilmedi.
 - Sonraki adım: GLIM sustuktan (kesinti) sonra gelen ilk düzeltmeleri "yeniden kilitlenme" olarak ayrı değerlendirmek (hız sınırı yok, yalnız ardışık adayların tutarlılığı); ya da normalde odometri, sapınca global poz. Ardından dağ ×3 + LiDAR kaybı ×3 + tarama.
+- Yeniden kilitlenme kuralı (köprü, `relock_gap_s` 2.0): GLIM 2 s'den uzun sustuysa, sonraki düzeltmelere hız ve yol sınırı uygulanmaz; 20 ardışık aday öteleme ve yönde tutarlı olmalı.
+  - LiDAR kaybı: köprü bu kez kabul etti (2 kez), ama kabul edilen poz 2.05 m yanlış (sınır 0.2 m). **Seyreltme açıkken GLIM'in LiDAR dönüşündeki yeniden konumlanması yanlış**; kırpma modunda 0.001 m'ydi. Aynı kök neden adayı: alt haritalardaki düz zemin eşleşmeyi yanıltıyor.
+  - Dağ g12: a 0.16 m (en iyi), b 0.69 m.
+- Gün sonu durumu (2026-11-29 13:05):
+  - zirve 12/12 (ekranlı koşular), dönüş 3/12 geçti;
+  - LiDAR kesintisinden kurtulma seyreltmeyle bozuluyor;
+  - `develop` etkilenmedi (orada kırpma varsayılan).
+- Sonraki adım (planlı):
+  1. GLIM'e kayıt (odometri) için seyreltilmiş, global harita ve yeniden konumlanma için zeminsiz bulut verme yolu (iki ayrı girdi mümkün mü, GLIM yapılandırması incelenecek).
+  2. Olmazsa seyreltmeyi yalnız tümsek arazide açmak (aracın altındaki zemin düzlemin altına düşüyorsa).
+  3. Sonra dağ ×3 + LiDAR kaybı ×3 + tarama + tam kabul.

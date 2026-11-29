@@ -138,6 +138,13 @@ class LioMapBridge(Node):
         self.rate_base_m = float(self.declare_parameter("correction_rate_base_m", 0.02).value)
         self.rate_per_m = float(self.declare_parameter("correction_rate_per_m", 0.25).value)
         self.rate_yaw_rad = float(self.declare_parameter("correction_rate_yaw_rad", 0.02).value)  # EKF yaw is IMU-based
+        # Re-lock: after GLIM was silent longer than relock_gap_s (LiDAR outage), its first corrections are a
+        # fresh fix, not a drift: the rate and distance limits do not apply, only a consistent run of
+        # accept_after candidates (translation and yaw). The rate limit alone rejected the relocalisation
+        # and the survey stayed "localization not current" (EXP_SURVEY_006 regression, 2026-11-29).
+        self.relock_gap = float(self.declare_parameter("relock_gap_s", 2.0).value)
+        self.relocking = False
+        self.last_glim_stamp = None
         tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
         self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
         self.level = bool(self.declare_parameter("level_correction", True).value)
@@ -225,6 +232,10 @@ class LioMapBridge(Node):
             self.get_logger().warn(f"no odom -> base_link at GLIM stamp: {error}", throttle_duration_sec=5.0)
             return
         self.pending = None
+        glim_stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        if self.last_glim_stamp is not None and glim_stamp - self.last_glim_stamp > self.relock_gap:
+            self.relocking = True
+        self.last_glim_stamp = glim_stamp
         map_to_base = self.base_to_imu @ matrix(msg.pose.position, msg.pose.orientation) @ self.imu_to_base
         t = odom_tf.transform
         odom_to_base = matrix(t.translation, t.rotation)
@@ -260,8 +271,8 @@ class LioMapBridge(Node):
             jump_rad = abs(yaw_of(delta[:3, :3]))
             step_moved = (float(np.linalg.norm(odom_to_base[:2, 3] - self.accepted_odom_xy))
                           if self.accepted_odom_xy is not None else math.inf)
-            too_fast = (jump_m > self.rate_base_m + self.rate_per_m * step_moved
-                        or jump_rad > self.rate_yaw_rad)
+            too_fast = not self.relocking and (jump_m > self.rate_base_m + self.rate_per_m * step_moved
+                                               or jump_rad > self.rate_yaw_rad)
             if jump_m > self.max_jump_m or jump_rad > self.max_jump_rad or too_fast:
                 self.consecutive_rejections += 1
                 self.rejected_candidates = (self.rejected_candidates + [candidate])[-self.accept_after:]
@@ -272,9 +283,13 @@ class LioMapBridge(Node):
                 # distance driven instead. Checking both against the newest candidate rejected every
                 # correction on a fast downhill (track slip kept the needed one moving) and the rover
                 # drove on odometry to 3 m error (EXP_TERRAIN_004 hm30).
-                settled = (self.consecutive_rejections >= self.accept_after
-                           and consistent(self.rejected_candidates, math.inf, self.max_jump_rad)
-                           and plausible(jump_m, moved, self.plausible_base_m, self.plausible_per_m))
+                if self.relocking:
+                    settled = (self.consecutive_rejections >= self.accept_after
+                               and consistent(self.rejected_candidates, self.max_jump_m, self.max_jump_rad))
+                else:
+                    settled = (self.consecutive_rejections >= self.accept_after
+                               and consistent(self.rejected_candidates, math.inf, self.max_jump_rad)
+                               and plausible(jump_m, moved, self.plausible_base_m, self.plausible_per_m))
                 if not settled:
                     self.rejected += 1
                     self.get_logger().warn(
@@ -286,6 +301,7 @@ class LioMapBridge(Node):
                 self.get_logger().warn(f"accepting a persistent map -> odom correction ({jump_m:.2f} m)")
         self.consecutive_rejections = 0
         self.rejected_candidates = []
+        self.relocking = False
         self.map_to_odom = candidate
         self.accepted_odom_xy = odom_to_base[:2, 3].copy()
 
