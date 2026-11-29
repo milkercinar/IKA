@@ -287,7 +287,7 @@ class RoverWatch:
         if hazards > old_hazards:
             self.events.add(
                 "survey_hazard",
-                f"Tarama {short_id(mid)}: şüpheli nokta sayısı {hazards} (güvenli demek değil, aday)",
+                f"Tarama {short_id(mid)}: şüpheli bölge sayısı {hazards} (güvenli demek değil, aday)",
                 category="mission",
                 level="warn",
                 mission_id=mid,

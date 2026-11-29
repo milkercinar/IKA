@@ -106,7 +106,7 @@ def test_survey_phase_and_new_hazards():
     texts = [e["text"] for e in log.recent() if e["category"] == "mission"]
     assert texts == [
         "Tarama s1: taranıyor",
-        "Tarama s1: şüpheli nokta sayısı 1 (güvenli demek değil, aday)",
+        "Tarama s1: şüpheli bölge sayısı 1 (güvenli demek değil, aday)",
         "Tarama s1: kısmen bitti, %40",
     ]
     assert all("güvenli" not in t or "değil" in t for t in texts)  # never "safe"

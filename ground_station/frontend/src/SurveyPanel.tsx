@@ -37,10 +37,18 @@ export default function SurveyPanel({ layers }: { layers: SurveyLayers }) {
         <li className="total">istenen<code>{s.areas_m2.requested.toFixed(0)} m²</code></li>
       </ul>
       <div className="states">
-        <span className={sure.length ? "state bad" : "state"}>şüpheli: {sure.length}</span>
-        <span className={unsure.length ? "state warn" : "state"}>belirsiz: {unsure.length}</span>
+        <span className={s.suspected_hazard_count ? "state bad" : "state"} title="Rover'ın kendi saydığı şüpheli bölge sayısı">
+          şüpheli bölge: {s.suspected_hazard_count}
+        </span>
+        <span className={sure.length ? "state bad" : "state"} title="Haritaya gelen nokta: en az 3 gözlem ve %70 güven">kesin nokta: {sure.length}</span>
+        <span className={unsure.length ? "state warn" : "state"}>belirsiz nokta: {unsure.length}</span>
         {layers.routeRevision !== null && <span className="state">rota rev. {layers.routeRevision}</span>}
       </div>
+      {s.suspected_hazard_count > 0 && layers.anomalies.length === 0 && (
+        <small className="detail warn-note">
+          Rover şüpheli bölge bildirdi ama konum listesi (nokta) gelmedi; haritada işaret yok, bölge yine de aday sayılır.
+        </small>
+      )}
       <small className="detail">{s.completion_code ? `${s.completion_code} · ` : ""}{s.detail}</small>
     </section>
   );

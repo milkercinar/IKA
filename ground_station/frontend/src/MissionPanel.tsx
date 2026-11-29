@@ -21,6 +21,7 @@ const ERROR_TEXT: Record<string, string> = {
 };
 
 function Badge({ m }: { m: Mission }) {
+  if (m.superseded_by) return <span className="badge unknown" title={`son durum: ${m.state ?? "-"}`}>sonuç gelmedi</span>;
   return <span className={`badge ${m.state ?? "sent"}`}>{m.state ?? "gönderildi"}</span>;
 }
 
@@ -104,7 +105,7 @@ export default function MissionPanel(props: Props) {
         {history.map((m) => (
           <li key={m.mission_id} title={m.mission_id}>
             <span>{commandLabel(m)}</span>
-            <small>{m.error_code ?? m.detail ?? ""}</small>
+            <small>{m.superseded_by ? `yerine ${m.superseded_by.slice(0, 8)} başladı` : (m.error_code ?? m.detail ?? "")}</small>
             <Badge m={m} />
           </li>
         ))}

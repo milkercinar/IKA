@@ -43,7 +43,10 @@ export interface Snapshot {
 // mission_status.state values after which a mission no longer moves the rover.
 export const FINISHED_STATES = ["completed", "failed", "cancelled"];
 
+// superseded_by: the backend saw the rover run a newer mission while this one never got a
+// final state (e.g. the sim was restarted). It is no longer active; its result is unknown.
 export function isMissionActive(m: Mission): boolean {
+  if (m.superseded_by) return false;
   return m.state === null || !FINISHED_STATES.includes(m.state);
 }
 
@@ -54,6 +57,7 @@ export interface Mission {
   progress_percent?: number;
   detail?: string;
   error_code?: string | null;
+  superseded_by?: string;
 }
 
 // One line of the event log (backend events.py, or made by the screen itself).
