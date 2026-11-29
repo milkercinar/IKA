@@ -35,6 +35,11 @@ class Verdict(str, Enum):
     STALE_RETAINED = "stale_retained"
 
 
+# mission_status.state values (interfaces/schemas/mission_status.schema.json).
+FINISHED_STATES = ("completed", "failed", "cancelled")
+RUNNING_STATES = ("accepted", "running")
+
+
 class RoverState:
     def __init__(
         self,
@@ -101,6 +106,18 @@ class RoverState:
                 error_code=data.get("error_code"),
                 updated_at=message["timestamp"],
             )
+            mission.pop("superseded_by", None)  # the rover spoke about it again
+            if data["state"] in RUNNING_STATES:
+                self._supersede_others(data["mission_id"])
+
+    def _supersede_others(self, current_id: str) -> None:
+        """The rover runs one mission at a time. When it reports another mission as
+        running, an older mission that never got a final state (e.g. the sim was
+        restarted) is no longer active. Its rover state is kept as it was; only the
+        GS-side note superseded_by is added, so the screen can show "no result"."""
+        for mission_id, mission in self.missions.items():
+            if mission_id != current_id and mission.get("state") not in FINISHED_STATES:
+                mission["superseded_by"] = current_id
 
     def _age_seconds(self, message: dict) -> float:
         sent = parse_timestamp(message["timestamp"])

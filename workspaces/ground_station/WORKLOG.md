@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-11-30 - GS-SURVEY-FIXES-001 şüpheli sayacı ve asılı görev kartı
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-SURVEY-FIXES-001`, branch `feature/gs-survey-mission-fixes`
+- Yapılanlar: Tarama paneli rover'ın şüpheli bölge sayısını ve haritaya gelen noktaları ayrı gösteriyor; sim yeniden başlayınca kalan eski görev `superseded_by` ile aktif sayılmıyor ("sonuç gelmedi").
+- Contract etkisi: Yok.
+- Sonraki adım: W07.
+
 ## 2026-11-30 - GS-G03-GAZEBO-001 G03 Gazebo taraması
 
 - İnsan sorumlu: Zeynep Çakır

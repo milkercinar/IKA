@@ -1,5 +1,10 @@
 # Status - Ground Station
 
+## 2026-11-30 - GS-SURVEY-FIXES-001 G03 takip düzeltmeleri
+
+- Panelde "şüpheli: 0" ile rapordaki 1 küme çelişkisi giderildi (bölge sayısı ve nokta sayısı ayrı).
+- Yeniden başlatılan simden kalan eski görev artık aktif görünmüyor.
+
 ## 2026-11-30 - GS-G03-GAZEBO-001 G03 Gazebo kısmı tamam
 
 - GS'den çizilen alan Gazebo'da rover_gateway üzerinden tarandı: completed %100, 8/10 m², ulaşılamayan 0, 1 şüpheli küme. G03 (29 Kas) kapısının Gazebo kısmı kapandı.

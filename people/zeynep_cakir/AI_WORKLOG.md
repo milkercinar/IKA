@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-30 — GS-SURVEY-FIXES-001 — G03 Gazebo'da görülen iki GS ekran hatası düzeltildi
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (Zeynep'in develop `5832bf3` zip'i üzerinde). Zeynep Mac'te betikle uyguladı, testleri koşturdu ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: GS-G03-GAZEBO-001 sırasında görülen iki ekran hatası. Yalnız ground_station.
+- Başlangıç durumu: develop `5832bf3`.
+- Ayrıntılı yapılanlar: (1) Alan tarama panelinde "şüpheli: 0" yazarken rapor 1 şüpheli küme diyordu. Sebep: panel yalnız `perception/ground_anomalies` noktalarını sayıyordu; rover'ın saydığı küme (`suspected_hazard_count`, kapsama ızgarası) ayrı. Survey'in temel anomali yayıncısı bir kümeyi ancak 4 gözlemden sonra nokta olarak yayınlıyor, bu yüzden nokta listesi boş kalabiliyor (TURAN'da konu kaydı yok, kod okumasına dayalı). Panel artık "şüpheli bölge" (rover sayısı), "kesin nokta" ve "belirsiz nokta"yı ayrı gösteriyor; bölge var ama nokta yoksa uyarı satırı çıkıyor. Olay kaydı metni "şüpheli bölge sayısı" oldu. (2) Sim yeniden başlayınca yarım kalan eski görev "running %3" olarak aktif kalıyordu. Backend artık rover başka bir görevi accepted/running bildirince bitmemiş eski görevlere `superseded_by` notu ekliyor (rover durumu değiştirilmiyor); ekran o görevi aktif saymıyor, geçmişte "sonuç gelmedi" gösteriyor.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/state.py, events.py; backend/tests/test_state.py, test_events.py; frontend/src/types.ts, MissionPanel.tsx, SurveyPanel.tsx, styles.css, missions.test.ts (yeni); workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi (1.1.0). `superseded_by` yalnız GS'nin iç API alanı.
+- Doğrulama: Bulutta backend 69 passed 2 skipped, frontend 57 passed, build OK. Mac'te aynı testler betikte koştu.
+- Çalıştırılmayanlar: Canlı Gazebo ile yeniden deneme (bir sonraki taramada bakılacak).
+- Git teslimi: Branch feature/gs-survey-mission-fixes; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan'a bilgi: rover özetinde suspected clusters 1 iken `/perception/ground_anomalies` boş kalabiliyor; istenirse kontrol edilir.
+- Açık riskler ve TBD: Yok.
+- Sonraki adım: W07 dedektör tehlike overlay.
+
 ## 2026-11-30 — GS-G03-GAZEBO-001 — G03 Gazebo kısmı: GS'den çizilen alan Gazebo'da Gateway ile tarandı
 
 - Kayıt durumu: DONE
