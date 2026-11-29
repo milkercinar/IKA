@@ -2,7 +2,7 @@
 
 ## 2026-11-29 — R16 Dağ: Arazi Göreli GLIM Girişi, Başlangıca Sabit `map`, Karma Poz Kaynağı (simülasyon)
 
-Status: Proposed (WIP, `feature/r16-slopes-wip`, aday `4586fa2`; `sim-v0.3` kontrol listesi geçince Accepted yazılır; simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" ve "v0.3 de dağ da olsun ... bana sormadan çıkar" yetkisiyle; eğim sınırı için Oğuzhan "ileride farklılık olursa değiştiririz eğim ayarını"). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez: yeni konu, çerçeve ya da şema yok; `/glim_ros/*` GLIM'in iç ad alanıdır (ADR 2026-11-04).
+Status: Accepted (2026-11-30, `sim-v0.3` kontrol listesi geçti: EXP_RELEASE_004; aday `4586fa2`; simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" ve "v0.3 de dağ da olsun ... bana sormadan çıkar" yetkisiyle; eğim sınırı için Oğuzhan "ileride farklılık olursa değiştiririz eğim ayarını"). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez: yeni konu, çerçeve ya da şema yok; `/glim_ros/*` GLIM'in iç ad alanıdır (ADR 2026-11-04).
 
 Context: Dağ parkurunda (EXP_TERRAIN_004) araç zirveye ve geri dönemiyordu. Ölçülen nedenler:
 1. GLIM'in gövde düzlemi kırpması tümsek doruğun bütün görünen zeminini atıyordu; GLIM doruğa yakın ~1 m sapıyordu.

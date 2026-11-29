@@ -1,8 +1,8 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (`sim-v0.2` çıktı; dağ/`sim-v0.3` `feature/r16-slopes-wip`'te: zirve 12/12, dönüş 3/12; seyreltme LiDAR kesintisinden kurtulmayı bozuyor; R17 planı `develop`'ta)
+Status: DONE (`sim-v0.3` çıktı 2026-11-30: dağ dahil kabul geçti, EXP_RELEASE_004; sonraki iş R17.1 ya da dejenerasyon bekçisi, sahip seçer)
 
-- Son güncelleme: 2026-11-29 (öğleden sonra)
+- Son güncelleme: 2026-11-30 (gece)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talimatıyla ("yarın sabaha kadar geliştir ve testler yap"; "durma hiç. tam gaz devam et. testlere ve sonuçlarına göre aksiyonlara devam").
@@ -16,9 +16,9 @@ Status: IN_PROGRESS (`sim-v0.2` çıktı; dağ/`sim-v0.3` `feature/r16-slopes-wi
   - `rover_bringup` (`test_sim_terrain_slopes`, `test_sim_terrain_mountain`, eşleme testinde kaçan nesne adları; kabul betiği).
 
   ROS/MQTT sözleşmesi değişmedi.
-- Mevcut kontrol noktası: EXP_TERRAIN_003 3/3; LiDAR kaybı, negatif engel, eşleme 3'er/3; `run_sim_acceptance.sh all` 21/21 (dağ hariç; aynı kod `9f1b3e3`).
-- Son doğrulama: yerel CI doğrulayıcıları 6/6; birim `rover_navigation` + `rover_vehicle`.
+- Mevcut kontrol noktası: `sim-v0.3` (aday `4586fa2`): tam kabul 21/22 + `test_sim_survey_lidar` altyapı hatası, ayrı 3/3; dağ, eğim, çukur/hendek, eşleme, LiDAR kaybı 3'er/3; birim 308/0.
+- Son doğrulama: yerel CI doğrulayıcıları 6/6, beş çalışma profili, compose; `colcon test` (bringup ve değişmeyen interfaces hariç) 308 test 0 hata.
 - Sahip kararları (2026-11-25, verildi): `sim-v0.1` = `c78ba95` (terfi edildi); `sim-v0.2` = engebeli arazi sürümü; GLIM `NAIVE` 3 s bekleme; R16 ADR'leri onaylı; terfiyi Oğuzhan Elmas da yapabilir.
-- Açık: dağ parkuru (tek hücre eğim engeli → yamaçta dönüş → GLIM kopuyor); mekanik palet/merdiven girdileri; Zeynep/İlker handoff'ları; host saati.
-- Sonraki adım: GLIM'e kayıt için seyreltilmiş, global harita ve yeniden konumlanma için zeminsiz bulut (ya da seyreltmeyi yalnız tümsek arazide açmak); sonra dağ ×3, LiDAR kaybı ×3, tarama, tam kabul. Ekranlı test konteyneri `ika-gui-test` (GPU, X11, `IKA_SIM_GUI=1`).
+- Açık: özniteliksiz düz sahnede GLIM kaçışı (dejenerasyon bekçisi yok); 18° yer tutucu; merdiven/yan eğim/taşlık testleri; elle GS gösterimi; Zeynep/İlker handoff'ları.
+- Sonraki adım: Oğuzhan'ın seçimi: R17.1 (sim kamera düzeni + konu ADR'si) ya da GLIM dejenerasyon bekçisi. Ekranlı konteyner `ika-gui-test` yalnız izlemek için; LiDAR kesintisi ve kabul ölçümleri `ika-r8`'de.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edildi.

@@ -1,5 +1,26 @@
 # Worklog - Rover Core
 
+## 2026-11-29/30 (akşam–gece) - Dağ çözüldü, `sim-v0.3` çıktı
+
+- İnsan sorumlu: Oğuzhan Elmas ("devam et"; 2026-11-25 sürüm yetkisi "bana sormadan çıkar")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-SLOPES-061` (dağ, `sim-v0.3`)
+- Yapılanlar (`feature/r16-slopes-wip` → `develop` → `main`):
+  - GLIM tek giriş alıyor; kayda ve global haritaya ayrı bulut verilemiyor.
+  - `fall` zemin modu denendi: LiDAR kaybı geçti, zirve yaklaşımı düştü; seçenek olarak kaldı.
+  - Ekranlı konteynerin LiDAR kesintisi ölçümünü bozduğu bulundu; ölçümler `ika-r8`'e taşındı.
+  - Köprü:
+    - yükseklik takibi yalnız kabulde ve sıçrama yutarak;
+    - yeniden kilitlenmede yol orantılılığı;
+    - `hybrid` poz kaynağı (`OdomAnchor`);
+    - `anchor_map_to_start`.
+  - Tanı: damga eşleşmeli GLIM hatası ve IMU tepeleri; kayıt + tekrar oynatma düzeneği.
+  - Kök neden: GLIM'in ilk pozu ±1.6–1.8° yönle başlıyordu, `map` dönüktü.
+  - Dünya v0.5: batı nesne şeridi; başlangıcın batısı boştu, GLIM kaçıyordu.
+  - Sayılı doğrulama (EXP_RELEASE_004), terfi.
+- Sonuç: dağ 3/3; tam kabul 21/22 (+ LiDAR kaybı altyapı hatası, ayrı 3/3); terrain, eşleme, LiDAR kaybı 3'er/3; birim 308/0.
+- Sonraki adım: R17.1 ya da dejenerasyon bekçisi (Oğuzhan seçer).
+
 ## 2026-11-29 (öğleden sonra) - Ekranlı dağ koşuları, GLIM global/odometri ayrımı, köprü kilit kuralları
 
 - İnsan sorumlu: Oğuzhan Elmas ("simülasyonu falan da çalıştırabilirsen ben de izlemiş olurum ... öğleden sonra 2 gibi falan giderim o saate kalmasın")

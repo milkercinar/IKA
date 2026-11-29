@@ -1,5 +1,20 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-30 — `sim-v0.3` çıktı (engebeli arazi + dağ) -> herkes (bilgi)
+
+- Durum: DONE (bilgi)
+- Koordinatör: Oğuzhan Elmas (ADR "Simülasyon Sürümleri", "R16 Dağ"; kayıt EXP_RELEASE_004)
+- Herkes:
+  - `main` = `sim-v0.3` etiketi; kapsam ve açık sınırlar: [SIM_V0_3_RELEASE_CHECKLIST.md](../../docs/11_testing/SIM_V0_3_RELEASE_CHECKLIST.md);
+  - sözleşmeler değişmedi (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0).
+- Bilinmesi gereken davranış değişikliği: `map` çerçevesi artık aracın başlangıç pozu ve yönünde.
+  - Önceden GLIM'in rastgele ilk yönüyle ~1.7° dönüktü.
+  - Konu, çerçeve adı ya da şema değişmedi.
+  - `map`'te kayıtlı eski haritalar yeni koşularla bu kadar dönük görünebilir.
+- İlker: renkli bulut ve haritalar `map`'te. R17 renklendirmesi ve tanıma işi aynı çerçeveyi kullanır.
+- Zeynep: Ground Station tarafında değişiklik yok. Zorlu arazi dünyası `sim.launch.py world:=rough_terrain` ile açılır (`rough_terrain_v0.5`).
+- Kabul: yok (bilgi).
+
 ## 2026-11-28 — Yarım küre RGB renklendirme planı (R17) -> İlker (AI/Perception), Zeynep (Ground Station), Ahmet/Sümeyye (Mekanik), herkes (bilgi)
 
 - Durum: OPEN (planlama; uygulama sırası R17)

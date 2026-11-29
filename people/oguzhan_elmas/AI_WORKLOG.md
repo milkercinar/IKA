@@ -4,6 +4,57 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-29/30 (akşam–gece) — R16-SLOPES-061 (son) — Dağ çözüldü, `sim-v0.3` çıktı
+
+- Kayıt durumu: DONE (`sim-v0.3` terfi edildi; EXP_RELEASE_004)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - "devam et" (2026-11-29 16:59);
+  - sürüm yetkisi (2026-11-25): "v0.3 de dağ da olsun ... eğer olduğuna inandığın zaman v0.2 yi de v0.3ü de bana sormadan çıkar".
+- İstek ve kapsam: dağ dönüşünü ve LiDAR kesintisinden kurtulmayı çözmek; liste geçerse `sim-v0.3`'ü çıkarmak.
+- Başlangıç durumu: `origin/develop` `2ea4d30`; WIP `8774080`; `main` `sim-v0.2`. Dağ zirvesi güvenilir, dönüş 3/12; seyreltme LiDAR kesintisini bozuyor sanılıyordu.
+- Ayrıntılı yapılanlar:
+  - GLIM yapılandırması incelendi: tek nokta bulutu girişi; ayrı girdi yok.
+  - `fall` modu (düşen zemini tutan kırpma) yazıldı, birim testi; zirve yaklaşımında düştü.
+  - `ika-gui-test` ile `develop` kodu da LiDAR kesintisinde düştü: ekranlı konteyner GLIM'in IMU kaymasını büyütüyor. Ölçümler `ika-r8`'e taşındı; seyreltme orada geçti.
+  - Köprü:
+    - yükseklik takibi sağlık kapısından önce çalışıyordu; yalnız kabulde güncelleniyor, sıçramaları yutuyor;
+    - yeniden kilitlenmeye yol orantılılığı;
+    - `hybrid` poz kaynağı;
+    - `anchor_map_to_start`. Birim testleri.
+  - GLIM ayar denemeleri (yineleme, örnekleme) gürültüden ayrılamadı; geri alındı.
+  - Kayıt + tekrar oynatma düzeneğiyle kök neden bulundu: GLIM'in ilk pozu ±1.6–1.8° yönle başlıyor ve bütün haritayı döndürüyordu.
+  - Başlangıcın batısı nesnesizdi; dünya v0.5'e ayrı tohumlu batı şeridi (var olan nesneler aynı).
+  - Dağ 3/3; sayılı doğrulama; kayıtlar; terfi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_navigation/{scripts/lio_map_bridge.py,scripts/terrain_hazards.py,scripts/glim_ground_thinning.py,launch/lio_mapping.launch.py,test/test_lio_map_bridge.py,test/test_terrain_hazards.py}`;
+  - `ros2_ws/src/rover_simulation/{scripts/generate_rough_terrain.py,config/rough_terrain.yaml}`;
+  - `ros2_ws/src/rover_bringup/test/test_sim_terrain_mountain.py` (yalnız tanı);
+  - `DECISIONS.md` (ADR 2026-11-29 "R16 Dağ", Accepted);
+  - `docs/11_testing/SIM_V0_3_RELEASE_CHECKLIST.md`;
+  - `workspaces/rover_core/experiments/{EXP_TERRAIN_004.md,EXP_RELEASE_004.md}`;
+  - `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`, `workspaces/_shared/HANDOFF.md`, bu dosya.
+- Kararlar ve contract etkisi:
+  - ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi;
+  - `map`'in yönü artık başlangıç yönü (köprü içi; HANDOFF'ta duyuruldu).
+- Doğrulama: aday `4586fa2`;
+  - tam kabul 21/22 + `test_sim_survey_lidar` (DDS açılış hatası) ayrı 3/3;
+  - dağ, eğim, çukur/hendek, eşleme 3'er/3;
+  - birim 308 test 0 hata;
+  - yerel CI doğrulayıcıları, beş profil, compose.
+- Çalıştırılmayanlar:
+  - `test_sim_gateway_reconnect`, `test_sim_ground_station_backend` (ilgili kod `sim-v0.2`'den beri değişmedi);
+  - `rover_interfaces` birim testleri (değişmedi; konteyner derleme çakışması);
+  - elle GS gösterimi; fiziksel hiçbir şey.
+- Git teslimi: `feature/r16-slopes-wip` → `origin/develop` (fast-forward) → `origin/main` (fast-forward) + etiket `sim-v0.3`.
+- Handoff ve bağımlılıklar: HANDOFF 2026-11-30 (`map` yönü; herkes bilgi).
+- Açık riskler ve TBD:
+  - özniteliksiz düz sahnede GLIM kaçışı gerçek arazide de olabilir (dejenerasyon bekçisi yok);
+  - 18° yer tutucu;
+  - ekranlı konteyner ölçüm için güvenilmez.
+- Sonraki adım: Oğuzhan seçer: R17.1 (sim kamera düzeni + konu ADR'si) ya da GLIM dejenerasyon bekçisi.
+
 ## 2026-11-29 (öğleden sonra) — R16-SLOPES-061 (devam) — Ekranlı dağ koşuları, GLIM ayrımı, köprü kilit kuralları
 
 - Kayıt durumu: PARTIAL (dağ dönüşü ve LiDAR kesintisinden kurtulma açık; `sim-v0.3` çıkmadı)
