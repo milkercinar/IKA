@@ -300,5 +300,29 @@ def thin_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_every: int,
     return keep
 
 
+def falling_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_cell_m: float,
+                   plane_z: float, fall_m: float) -> np.ndarray:
+    """Keep mask for a LiDAR scan in base_link: GLIM's body-plane crop (drop everything below
+    plane_z + band_m), except where the terrain falls away below the body plane (the lowest point of
+    the cell_m column below plane_z - fall_m). There the ground is thinned to one point per
+    keep_cell_m (thin_ground) and everything else is kept.
+
+    Thinning everywhere (thin_ground) kept GLIM on the convex mountain top, but the flat ground it also
+    kept misplaced GLIM's relocalisation after a LiDAR outage by 2.05 m and let GLIM's odometry run
+    away at the mountain foot (EXP_TERRAIN_004 g5-g12); on flat or rising ground this is the crop."""
+    keep = np.ones(len(xyz), dtype=bool)
+    if len(xyz) == 0:
+        return keep
+    cropped = xyz[:, 2] < plane_z + band_m
+    ij = np.floor(xyz[:, :2] / cell_m).astype(np.int64)
+    ij -= ij.min(axis=0)
+    local = np.full(tuple(ij.max(axis=0) + 1), np.inf)
+    np.minimum.at(local, (ij[:, 0], ij[:, 1]), xyz[:, 2])
+    falls = local[ij[:, 0], ij[:, 1]] < plane_z - fall_m
+    thinned = thin_ground(xyz, cell_m, band_m, 0, keep_cell_m)
+    keep[cropped] = (thinned & falls)[cropped]
+    return keep
+
+
 def yaw_of(rotation: np.ndarray) -> float:
     return math.atan2(rotation[1, 0], rotation[0, 0])

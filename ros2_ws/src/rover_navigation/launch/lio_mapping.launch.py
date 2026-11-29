@@ -70,8 +70,8 @@ def glim_config(context):
         raise RuntimeError("lidar_timing must be 'frame' or 'per_point'")
     ground_band_m = float(LaunchConfiguration("ground_band_m").perform(context))
     glim_ground = LaunchConfiguration("glim_ground").perform(context)
-    if glim_ground not in ("crop", "thin"):
-        raise RuntimeError("glim_ground must be 'crop' or 'thin'")
+    if glim_ground not in ("crop", "thin", "fall"):
+        raise RuntimeError("glim_ground must be 'crop', 'thin' or 'fall'")
     use_sim_time = LaunchConfiguration("use_sim_time").perform(context).lower() == "true"
 
     dims_file = Path(get_package_share_directory("rover_description")) / "config" / "sandbox_dimensions.yaml"
@@ -146,8 +146,11 @@ def glim_config(context):
             executable="glim_ground_thinning.py",
             name="glim_ground_thinning",
             output="screen",
-            parameters=[{"band_m": ground_band_m, "use_sim_time": use_sim_time}],
-        )] if glim_ground == "thin" else []),
+            parameters=[{"band_m": ground_band_m, "use_sim_time": use_sim_time,
+                         # 'fall': the crop, but ground falling > 0.3 m below the body plane is thinned
+                         **({"fall_m": 0.3, "plane_z": -dims["tracked_base"]["base_link_height_above_ground_m"]}
+                            if glim_ground == "fall" else {})}],
+        )] if glim_ground != "crop" else []),
         Node(
             package="rover_navigation",
             executable="lio_map_bridge.py",
@@ -160,9 +163,11 @@ def glim_config(context):
                 # With the ground thinned (not cropped) GLIM's height is constrained by the ground, so
                 # map -> odom z follows it (2 s, also while turning): the EKF height drifted with track
                 # slip and smeared the map near the mountain top (EXP_TERRAIN_004 hm28-hm30).
-                **({"level_z_time_constant_s": 2.0, "level_z_max_yaw_rate": 100.0,
+                **({"level_z_time_constant_s": float(EnvironmentVariable(
+                        "IKA_GLIM_LEVEL_Z_TAU", default_value="2.0").perform(context)),
+                    "level_z_max_yaw_rate": 100.0,
                     "glim_pose_source": EnvironmentVariable("IKA_GLIM_POSE_SOURCE", default_value="global").perform(context)}
-                   if glim_ground == "thin" else {}),
+                   if glim_ground != "crop" else {}),
             }],
         ),
         Node(

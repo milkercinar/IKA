@@ -48,6 +48,11 @@ class GlimGroundThinning(Node):
         # one ground point per keep_cell_m: 0.5 m left too little ground on the dome (GLIM drifted on the
         # descent, EXP_TERRAIN_004 hm37/hm38); a stride of 10 left the near ground dominant (hm35/hm36)
         self.keep_cell = float(self.declare_parameter("keep_cell_m", 0.25).value)
+        # fall_m > 0 (glim_ground:=fall): body-plane crop except where the terrain falls more than fall_m
+        # below the body ground plane (plane_z in base_link); only there the ground is thinned
+        # (terrain_hazards.falling_ground, EXP_TERRAIN_004 g13-)
+        self.fall = float(self.declare_parameter("fall_m", 0.0).value)
+        self.plane_z = float(self.declare_parameter("plane_z", 0.0).value)
         self.base_from_sensor = None
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -66,7 +71,10 @@ class GlimGroundThinning(Node):
         xyz = np.stack([pts["x"], pts["y"], pts["z"]], axis=1).astype(np.float64)
         xyz = xyz[np.isfinite(xyz).all(axis=1)]
         in_base = xyz @ self.base_from_sensor[:3, :3].T + self.base_from_sensor[:3, 3]
-        keep = th.thin_ground(in_base, self.cell, self.band, self.keep_every, self.keep_cell)
+        if self.fall > 0.0:
+            keep = th.falling_ground(in_base, self.cell, self.band, self.keep_cell, self.plane_z, self.fall)
+        else:
+            keep = th.thin_ground(in_base, self.cell, self.band, self.keep_every, self.keep_cell)
         out = point_cloud2.create_cloud_xyz32(msg.header, xyz[keep].astype(np.float32))
         self.pub.publish(out)
 

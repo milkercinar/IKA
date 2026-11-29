@@ -240,3 +240,20 @@ def test_thin_ground_one_point_per_cell_makes_the_ground_area_uniform():
 
     finer = th.thin_ground(pts, 0.5, 0.225, 0, 0.25)
     assert finer[:20000].sum() == 256 and finer[20500:].all()        # 16 x 16 keep cells
+
+
+def test_falling_ground_crops_flat_ground_and_thins_ground_that_falls_away():
+    rng = np.random.default_rng(2)
+    plane = -0.12                                                    # body ground plane in base_link
+    flat = rng.uniform([-4, -2, plane], [4, 2, plane + 0.02], (20000, 3))
+    drop = rng.uniform([6, -2, plane - 1.5], [8, 2, plane - 1.48], (5000, 3))   # 1.5 m below, beyond a crest
+    rise = rng.uniform([-8, -2, plane + 0.5], [-6, 2, plane + 0.52], (5000, 3))  # ground rising above the band
+    rock = np.stack([np.full(20, 7.0), np.zeros(20), np.linspace(plane - 1.2, plane - 0.5, 20)], axis=1)
+    pole = np.stack([np.full(40, 3.0), np.zeros(40), np.linspace(0.3, 3.0, 40)], axis=1)
+    pts = np.vstack([flat, drop, rise, rock, pole])
+    keep = th.falling_ground(pts, 0.5, 0.225, 0.25, plane, 0.3)
+    k = np.split(keep, np.cumsum([len(flat), len(drop), len(rise), len(rock)]))
+    assert not k[0].any()                                            # flat ground: cropped as before
+    assert 100 <= k[1].sum() <= 128                                  # fallen ground: one per 0.25 m cell
+    assert k[2].all() and k[3][5:].all() and k[4].all()              # above the band / standing: all kept
+    assert th.falling_ground(np.zeros((0, 3)), 0.5, 0.225, 0.25, plane, 0.3).size == 0

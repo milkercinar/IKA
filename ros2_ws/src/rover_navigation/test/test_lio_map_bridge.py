@@ -48,3 +48,34 @@ def test_slip_moves_the_correction_but_not_its_yaw():
     assert bridge.plausible(1.4, 10.0, 0.5, 0.5)                             # 10 m driven downhill
     turning = [pose(1.0, 0.0, 0.3 * k) for k in range(20)]
     assert not bridge.consistent(turning, math.inf, 0.17)                    # a spinning GLIM still fails
+
+
+def test_odom_anchor_holds_the_odometry_while_the_global_pose_drifts():
+    a = bridge.OdomAnchor(gap_s=2.0, reanchor_m=2.0, settle_n=5, settle_m=0.05)
+    t = 0.0
+    for i in range(5):  # start: follow the global pose until it settles, then anchor
+        t += 0.1
+        out, _ = a.update(t, pose(0.1 * i, 0.0), pose(0.1 * i, 0.0))
+    assert a.anchor is not None
+    for i in range(50):  # descent: the global pose drifts 1 m, the odometry holds
+        t += 0.1
+        truth = pose(0.5 + 0.1 * i, 0.0)
+        out, _ = a.update(t, pose(0.5 + 0.1 * i, 0.02 * i), truth)
+    assert np.allclose(out, truth)
+
+
+def test_odom_anchor_follows_the_global_pose_after_a_silence_and_a_runaway():
+    a = bridge.OdomAnchor(gap_s=2.0, reanchor_m=2.0, settle_n=5, settle_m=0.05)
+    for i in range(5):
+        a.update(0.1 * (i + 1), pose(0.0, 0.0), pose(0.0, 0.0))
+    assert a.anchor is not None
+    # LiDAR outage: the odometry drifted 30 m on the IMU alone, GLIM relocalised its global pose
+    out, message = a.update(42.0, pose(1.0, 0.0), pose(31.0, 0.0))
+    assert "silence" in message and np.allclose(out, pose(1.0, 0.0))
+    for i in range(4):  # with the first one after the silence: settle_n settled alignments
+        out, message = a.update(42.1 + 0.1 * i, pose(1.0, 0.0), pose(31.0, 0.0))
+    assert "anchored" in message and np.allclose(a.anchor @ pose(31.0, 0.0), pose(1.0, 0.0))
+    # odometry runaway: 3 m away from the global pose for settle_n updates -> global pose again
+    for i in range(5):
+        out, message = a.update(43.0 + 0.1 * i, pose(1.0, 0.0), pose(34.0, 0.0))
+    assert "left the global pose" in message and np.allclose(out, pose(1.0, 0.0))

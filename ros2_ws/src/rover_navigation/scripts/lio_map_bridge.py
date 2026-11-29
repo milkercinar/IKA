@@ -120,6 +120,53 @@ def consistent(candidates, max_m: float, max_rad: float) -> bool:
     return True
 
 
+class OdomAnchor:
+    """glim_pose_source "hybrid": GLIM's odometry held on GLIM's global pose by a fixed alignment.
+
+    On the mountain descent the global pose drifted ~1 m with wrong loop corrections while the
+    odometry held (EXP_TERRAIN_004 thin_m1: global-odom 0.27 -> 1.01 m); the odometry alone never
+    relocalises after a LiDAR outage (5 -> 145 m, flat_f4). So the pose is anchor x odometry, and the
+    anchor (global <- odometry) is re-taken only from a settled global pose: at the start, after a GLIM
+    silence longer than gap_s, and when the anchored odometry stays more than reanchor_m away from
+    the global pose for settle_n updates (an odometry runaway). Until the global pose has settled
+    (settle_n consecutive alignments within settle_m) the global pose itself is used."""
+
+    def __init__(self, gap_s: float = 2.0, reanchor_m: float = 2.0, settle_n: int = 20, settle_m: float = 0.05):
+        self.gap_s, self.reanchor_m, self.settle_n, self.settle_m = gap_s, reanchor_m, settle_n, settle_m
+        self.anchor = None
+        self.last_stamp = None
+        self.settling = []   # recent global <- odometry alignments while following the global pose
+        self.apart = 0       # consecutive updates with the anchored odometry far from the global pose
+        self.reason = "start"
+
+    def update(self, stamp: float, global_pose: np.ndarray, odom_pose: np.ndarray):
+        """Returns (pose to use, message or None)."""
+        message = None
+        if self.anchor is not None and self.last_stamp is not None and stamp - self.last_stamp > self.gap_s:
+            self.anchor, self.settling, self.reason = None, [], "GLIM silence"
+            message = f"hybrid: following the global pose after {stamp - self.last_stamp:.1f} s of GLIM silence"
+        self.last_stamp = stamp
+        if self.anchor is not None:
+            anchored = self.anchor @ odom_pose
+            if float(np.linalg.norm(anchored[:3, 3] - global_pose[:3, 3])) > self.reanchor_m:
+                self.apart += 1
+                if self.apart >= self.settle_n:
+                    self.anchor, self.settling, self.apart, self.reason = None, [], 0, "odometry runaway"
+                    message = "hybrid: odometry left the global pose; following the global pose"
+            else:
+                self.apart = 0
+            if self.anchor is not None:
+                return anchored, message
+        alignment = global_pose @ np.linalg.inv(odom_pose)
+        self.settling = (self.settling + [alignment])[-self.settle_n:]
+        if len(self.settling) >= self.settle_n and all(
+                float(np.linalg.norm(a[:3, 3] - alignment[:3, 3])) <= self.settle_m
+                and abs(yaw_of(np.linalg.inv(alignment) @ a)) <= 0.01 for a in self.settling):
+            self.anchor, self.settling = alignment, []
+            message = f"hybrid: anchored the odometry on the settled global pose ({self.reason})"
+        return global_pose, message
+
+
 class LioMapBridge(Node):
     def __init__(self):
         super().__init__("lio_map_bridge")
@@ -159,6 +206,15 @@ class LioMapBridge(Node):
         self.level_z_turn_hold = float(self.declare_parameter("level_z_turn_hold_s", 2.0).value)
         self.last_glim = None  # (stamp s, yaw) of the previous GLIM pose
         self.last_turn = -math.inf  # stamp of the last GLIM pose seen turning
+        # The follower tracks GLIM's height changes, not its absolute height: a step larger than
+        # level_z_max_step_m between consecutive GLIM poses, or any change across a GLIM silence (LiDAR
+        # outage), is absorbed into level_z_offset instead of moving the map. The follower also moved
+        # while the gate rejected the correction (it ran first), so it now commits only on acceptance
+        # (EXP_TERRAIN_004 evening: with the follower on, 4.1 m2 false obstacles after a LiDAR outage;
+        # with it off the mountain map was 0.45 m high and the rover stopped below the summit).
+        self.level_z_max_step = float(self.declare_parameter("level_z_max_step_m", 0.1).value)
+        self.level_z_offset = 0.0
+        self.last_glim_z = None
         self.add_on_set_parameters_callback(self.on_parameters)
 
         self.base_to_imu = from_xyz_rpy(imu_xyz, imu_rpy)
@@ -181,6 +237,12 @@ class LioMapBridge(Node):
         self.pose_source = self.declare_parameter("glim_pose_source", "global").value
         if self.pose_source == "odom":
             self.create_subscription(Odometry, "/glim_ros/odom", self.on_odom, 10)
+        elif self.pose_source == "hybrid":
+            self.anchor = OdomAnchor(gap_s=self.relock_gap,
+                                     reanchor_m=float(self.declare_parameter("hybrid_reanchor_m", 2.0).value))
+            self.hybrid_global, self.hybrid_odom = {}, {}  # stamp ns -> (msg, matrix) awaiting the other one
+            self.create_subscription(Odometry, "/glim_ros/odom", self.on_hybrid_odom, 10)
+            self.create_subscription(PoseStamped, "/glim_ros/pose", self.on_hybrid_global, 10)
         else:
             self.create_subscription(PoseStamped, "/glim_ros/pose", self.on_pose, 10)
         self.create_subscription(PoseWithCovarianceStamped, "/glim_ros/pose_corrected_with_cov", self.on_covariance, 10)
@@ -200,6 +262,35 @@ class LioMapBridge(Node):
         pose = PoseStamped()
         pose.header = msg.header
         pose.pose = msg.pose.pose
+        self.on_pose(pose)
+
+    def on_hybrid_global(self, msg):
+        self.hybrid_pair(msg.header, global_msg=msg)
+
+    def on_hybrid_odom(self, msg):
+        self.hybrid_pair(msg.header, odom_msg=msg)
+
+    def hybrid_pair(self, header, global_msg=None, odom_msg=None):
+        key = header.stamp.sec * 1_000_000_000 + header.stamp.nanosec
+        if global_msg is not None:
+            self.hybrid_global[key] = global_msg
+        if odom_msg is not None:
+            self.hybrid_odom[key] = odom_msg
+        for store in (self.hybrid_global, self.hybrid_odom):  # GLIM publishes both per frame
+            for old in [k for k in store if k < key - 2_000_000_000]:
+                del store[old]
+        if key not in self.hybrid_global or key not in self.hybrid_odom:
+            return
+        g, o = self.hybrid_global.pop(key), self.hybrid_odom.pop(key)
+        pose_matrix, message = self.anchor.update(
+            key * 1e-9, matrix(g.pose.position, g.pose.orientation), matrix(o.pose.pose.position, o.pose.pose.orientation))
+        if message:
+            self.get_logger().warn(message)
+        pose = PoseStamped()
+        pose.header = g.header
+        pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = map(float, pose_matrix[:3, 3])
+        q = quaternion(pose_matrix[:3, :3])
+        pose.pose.orientation.x, pose.pose.orientation.y, pose.pose.orientation.z, pose.pose.orientation.w = q
         self.on_pose(pose)
 
     def on_pose(self, msg):
@@ -233,7 +324,8 @@ class LioMapBridge(Node):
             return
         self.pending = None
         glim_stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
-        if self.last_glim_stamp is not None and glim_stamp - self.last_glim_stamp > self.relock_gap:
+        silent = self.last_glim_stamp is not None and glim_stamp - self.last_glim_stamp > self.relock_gap
+        if silent:
             self.relocking = True
         self.last_glim_stamp = glim_stamp
         map_to_base = self.base_to_imu @ matrix(msg.pose.position, msg.pose.orientation) @ self.imu_to_base
@@ -251,17 +343,21 @@ class LioMapBridge(Node):
             stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
             glim_z = float(level[2, 3])
             base_yaw = yaw_of(map_to_base[:3, :3])  # the rover's heading (map -> odom yaw barely moves)
-            if self.level_z is None:
-                self.level_z = glim_z
-            elif self.level_z_tau > 0.0 and self.last_glim is not None and stamp > self.last_glim[0]:
+            if self.last_glim_z is not None and (silent or abs(glim_z - self.last_glim_z) > self.level_z_max_step):
+                self.level_z_offset += self.last_glim_z - glim_z  # a GLIM height jump, not EKF drift
+            self.last_glim_z = glim_z
+            new_level_z = self.level_z if self.level_z is not None else glim_z
+            if self.level_z is not None and self.level_z_tau > 0.0 and self.last_glim is not None \
+                    and stamp > self.last_glim[0]:
                 dt = stamp - self.last_glim[0]
                 dyaw = math.atan2(math.sin(base_yaw - self.last_glim[1]), math.cos(base_yaw - self.last_glim[1]))
                 if abs(dyaw) / dt > self.level_z_max_yaw_rate:
                     self.last_turn = stamp
                 elif stamp - self.last_turn >= self.level_z_turn_hold:
-                    self.level_z += min(1.0, dt / self.level_z_tau) * (glim_z - self.level_z)
+                    target = glim_z + self.level_z_offset
+                    new_level_z += min(1.0, dt / self.level_z_tau) * (target - new_level_z)
             self.last_glim = (stamp, base_yaw)
-            level[2, 3] = self.level_z
+            level[2, 3] = new_level_z
             candidate = level
             map_to_base = candidate @ odom_to_base
 
@@ -284,8 +380,11 @@ class LioMapBridge(Node):
                 # correction on a fast downhill (track slip kept the needed one moving) and the rover
                 # drove on odometry to 3 m error (EXP_TERRAIN_004 hm30).
                 if self.relocking:
+                    # plausible too: GLIM came back 4-9 m wrong after an outage in ika-gui-test and the
+                    # re-lock accepted it (EXP_TERRAIN_004 evening); develop rejected it and held
                     settled = (self.consecutive_rejections >= self.accept_after
-                               and consistent(self.rejected_candidates, self.max_jump_m, self.max_jump_rad))
+                               and consistent(self.rejected_candidates, self.max_jump_m, self.max_jump_rad)
+                               and plausible(jump_m, moved, self.plausible_base_m, self.plausible_per_m))
                 else:
                     settled = (self.consecutive_rejections >= self.accept_after
                                and consistent(self.rejected_candidates, math.inf, self.max_jump_rad)
@@ -303,6 +402,8 @@ class LioMapBridge(Node):
         self.rejected_candidates = []
         self.relocking = False
         self.map_to_odom = candidate
+        if self.level:
+            self.level_z = float(candidate[2, 3])
         self.accepted_odom_xy = odom_to_base[:2, 3].copy()
 
         pose = PoseWithCovarianceStamped()

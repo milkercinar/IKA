@@ -331,3 +331,30 @@ Ekranlı koşular ve GLIM ayrımı (2026-11-29 11:40–, yeni test konteyneri `i
   1. GLIM'e kayıt (odometri) için seyreltilmiş, global harita ve yeniden konumlanma için zeminsiz bulut verme yolu (iki ayrı girdi mümkün mü, GLIM yapılandırması incelenecek).
   2. Olmazsa seyreltmeyi yalnız tümsek arazide açmak (aracın altındaki zemin düzlemin altına düşüyorsa).
   3. Sonra dağ ×3 + LiDAR kaybı ×3 + tarama + tam kabul.
+
+Akşam (2026-11-29 17:00–), "düşen zemin" modu ve konteyner farkı:
+
+- GLIM tek nokta bulutu girişi alıyor; global harita odometri karelerinden kurulan alt haritaları kullanıyor. Kayda ve global haritaya ayrı bulut vermek mümkün değil (planın 1. seçeneği düştü).
+- Yeni mod `glim_ground:=fall` (`IKA_GLIM_GROUND=fall`, `terrain_hazards.falling_ground`): gövde düzlemi kırpması, ama arazinin gövde zemin düzleminin 0.3 m'den fazla altına düştüğü sütunlarda zemin 0.25 m'de bir nokta olarak tutuluyor (doruk kenarı, iniş). Düz ve yükselen arazide kırpma ile aynı. Birim testi eklendi.
+- `ika-gui-test`'te LiDAR kesintisi (`test_sim_survey_lidar`) üç yapılandırmada da düştü:
+  - `fall` + yeniden kilitlenme: GLIM dönüşte 8.8–9.7 m yanlış; yeniden kilitlenme bunu kabul etti, son hata 5.18 m;
+  - `crop` + WIP köprüsü: aynı, 8.9 m;
+  - **`develop` kodu**: GLIM 4.0 m yanlış kaldı; köprü reddetti (konum doğru, 0.003 m), ama 60 s "localization not current" ile tarama `partial`.
+- Aynı test `ika-r8`'de (`develop` koduyla daha önce 6/6 geçmişti) GLIM'in dönüş sapması 1.2 m ve birkaç saniyede düzeliyor. **Ekranlı konteyner (gerçek GPU, farklı zamanlama) GLIM'in yalnız IMU ile kaymasını büyütüyor**; öğleden sonraki "seyreltme yeniden konumlanmayı bozuyor" sonucu (2.05 m) bu yüzden kesin değil. LiDAR kesintisi ölçümleri yalnız `ika-r8`'de sayılır.
+- `ika-r8`, `fall`:
+  - l1 (yükseklik takibi açık, τ 2 s): konum 0.001 m, ama tarama `partial` (erişilebilir yalnız 3.1 m², 4.1 m² sahte engel). Aday: kesinti sonrası GLIM yükseklik sıçramasının takip edilmesi (önceki gözlemle aynı).
+  - l2 (`IKA_GLIM_LEVEL_Z_TAU=0`): **geçti**; tarama `completed`, 12/12 m², son hata 0.02 m.
+  - m1 (`fall`, τ 0, dağ): a `ABORTED` zirveye 7.1 m kala; harita yüksekliği gerçeğin 0.45 m üstünde. Yükseklik takibi dağda gerekli.
+- Köprüde yükseklik takibi düzeltmesi:
+  - takip, sağlık kapısından önce çalışıyordu; köprü düzeltmeyi reddetse de yükseklik GLIM'e kayıyordu; artık yalnız kabul edilen düzeltmeyle güncelleniyor;
+  - takip GLIM yüksekliğinin değişimini izliyor; ardışık iki GLIM pozu arasında `level_z_max_step_m` (0.1 m) üstü sıçrama ve GLIM sessizliği boyunca olan değişim bir ofsete yutuluyor;
+  - yeniden kilitlenmeye de yol orantılılık (`plausible`) şartı eklendi.
+  - r3 (`fall`, τ 2 s, yeni köprü): LiDAR kaybı **geçti** (0.006 m, 12/12 m²).
+  - m2 (`fall`, dağ): a `ABORTED`, yine 7.1 m kala. Konum iyi (≤ 0.15 m), kontrolcü 195 kez "collision ahead". `fall` zirve yaklaşımında başarısız; bu konteynerde `thin` ile zirve önceki koşularda başarılıydı.
+- `thin` + yeni köprü (`ika-r8`):
+  - r1: LiDAR kaybı **geçti** (0.001 m, 12/12 m²). Öğleden sonraki "seyreltme yeniden konumlanmayı bozuyor" sonucu ekranlı konteynerin etkisiydi.
+  - m1: a 0.18 m; b 1.02 m (eşik 0.6). İnişte global poz odometriden ayrıldı (0.27 → 1.01 m), odometri çoğunlukla 0.02–0.1 m.
+- Karma poz kaynağı (`glim_pose_source: hybrid`, `IKA_GLIM_POSE_SOURCE=hybrid`, köprüde `OdomAnchor`):
+  - poz = sabit hizalama × GLIM odometrisi;
+  - hizalama yalnız oturmuş global pozdan alınıyor (20 ardışık hizalama 0.05 m içinde): başlangıçta, GLIM 2 s'den uzun sustuktan sonra ve hizalanmış odometri global pozdan 20 güncelleme boyunca 2 m'den uzak kalınca (kaçış);
+  - oturana kadar global poz kullanılıyor. Birim testleri eklendi.
