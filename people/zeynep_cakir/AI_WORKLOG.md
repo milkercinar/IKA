@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-30 — GS-G03-GAZEBO-001 — G03 Gazebo kısmı: GS'den çizilen alan Gazebo'da Gateway ile tarandı
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Adımları, başlatma komutlarını ve bu kaydın taslağını Zeynep Çakır hazırladı. Zeynep TURAN'da simülasyonu ve Gateway'i başlattı, Mac'teki Ground Station'dan alanı çizip taramayı gönderdi ve izledi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: GS-G03-REHEARSAL-001'de açık kalan Gazebo + rover_gateway kısmı. Kod değişikliği yok.
+- Başlangıç durumu: TURAN develop `2ea4d30`, imaj 29 Kas'ta yeniden kuruldu, colcon 12/12. Mac develop `dffee6a`.
+- Ayrıntılı yapılanlar: Kap `sim.launch.py headless:=true navigation:=true` (ROVER_ID ika-dev-zeynep, MQTT_HOST 100.116.115.40), aynı kapta `telemetry.launch.py home_xy:=0,0`. Mac GS `MQTT_HOST=100.116.115.40`; 2B haritada ~(1,0)-(4.5,2.8) civarı 10 m² alan çizilip Alan tarama gönderildi.
+- Değiştirilen/oluşturulan dosyalar: workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi (1.1.0). GS'de kod değişikliği gerekmedi.
+- Doğrulama: 2026-11-30 TR. İlk deneme (01:23, `detections:=true` ile) takıldı: `controller_server` follow_path tekrar tekrar abort, "missed its desired rate" 32 kez, LIDAR_STALE; Nav2 geri gitme kurtarmasını `rover_vehicle` map gate engelledi ("reverse zeroed (unobserved ground behind)", backup failed) — güvenlik kuralı doğru çalıştı. İkinci deneme modelsiz: görev b3bf2917 01:27:53 kabul → sürüyor, 01:34 civarı completed %100; 8 m² tarandı / 10 m² istendi, ulaşılamayan 0, ALL_REACHABLE_CELLS_VISITED, goals succeeded 7, suspected clusters 1, body on unscanned ground 1.60 m². Ekran görüntüleri alındı.
+- Çalıştırılmayanlar: Tarama + model aynı anda (TURAN'da Docker GPU yok, işlemci yetişmiyor). Canlı 3B bulut (aktarım tanımlı değil; 3B görünüm örnek dosyayı gösterdi).
+- Git teslimi: Branch feature/g03-gazebo-kaydi; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan'a bilgi: TURAN CPU'da survey + detections birlikte kararsız; GPU için NVIDIA Container Toolkit kararı.
+- Açık riskler ve TBD: GS takip işleri: (1) rapor suspected clusters 1 iken panel sayacı "şüpheli: 0"; (2) sim yeniden başlayınca yarım kalan eski görev kartı "running %3" olarak asılı kalıyor.
+- Sonraki adım: GS takip işleri; W07 dedektör tehlike overlay.
+
 ## 2026-11-30 — GS-LIVE-DETECTIONS-001 — Gerçek model tespitleri Ground Station ekranında doğrulandı (TURAN Gazebo)
 
 - Kayıt durumu: DONE

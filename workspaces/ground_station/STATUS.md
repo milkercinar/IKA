@@ -1,5 +1,10 @@
 # Status - Ground Station
 
+## 2026-11-30 - GS-G03-GAZEBO-001 G03 Gazebo kısmı tamam
+
+- GS'den çizilen alan Gazebo'da rover_gateway üzerinden tarandı: completed %100, 8/10 m², ulaşılamayan 0, 1 şüpheli küme. G03 (29 Kas) kapısının Gazebo kısmı kapandı.
+- TURAN CPU'da tarama + model birlikte kararsız (GPU yok); tarama modelsiz koşuldu.
+
 ## 2026-11-30 - GS-LIVE-DETECTIONS-001 Canlı tespitler doğrulandı
 
 - Gerçek model tespitleri (TURAN Gazebo + RF-DETR → Gateway → broker) Ground Station ekranında görüldü: İnsan %94, İşaret nesnesi %92 doğrulandı, reddedilen 0. GS kod değişikliği gerekmedi.
