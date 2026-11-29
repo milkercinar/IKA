@@ -278,3 +278,17 @@ Zemin seyreltme deneyi (2026-11-26 öğleden sonra, `feature/r16-slopes-wip`):
 - x1–x2: dağ ×2 (hale + seyreltme + izleyici).
 - x1–x2 (hale + 20°): a `ABORTED` / 1500 s'de iptal. Araç yine yamaç cebinde (map 12.6, −2.2), 184 kez "collision ahead". Hale tek başına yetmiyor. Belirleyici olan büyük olasılıkla 18° sınırı: 20°'de 18–19°'lik doğrudan yamaç "geçilebilir" sayılıp cebe giriliyor; 18°'de yamaç geçilmez olup baştan dolaşılıyor.
 - y1–y2 / ys1–ys2: hale + 18° (öteki planlama ayarları v0.2); dağ ×2, eğim ×2.
+- y1–y2 (hale + 18°, öteki planlama ayarları v0.2): **a iki koşuda `SUCCEEDED`** (0.30 / 0.26 m). Eğim ×2 geçti (başlangıç takılması yok).
+  - b: y1 1.62 m (düz eteğe inince GLIM 1.9 → 6.1 m sıçradı; köprü reddetti, EKF ile 1.38 m kaldı); y2 inişte GLIM 0.4 → 0.8 m kaydı, araç 1.92 m'de takıldı.
+  - Etekte sıçrama aynı noktada tekrarlıyor (hm30, hm31, hm35, hm36, y1).
+  - Açıklama adayı: GLIM global haritası döngüyü alt haritaların **örtüşme oranıyla** kabul ediyor. Seyreltmede alt haritalarda zemin var; düz zemin her yerde örtüştüğü için oran yüksek çıkıyor ve başlangıç alt haritalarıyla yanlış döngü kuruluyor. Kırpmada oran ağaç ve kayayla ölçülüyordu.
+- z1–z2: döngü örtüşmesi 0.5 (yalnız konteyner).
+- z1–z2 (örtüşme 0.5): a iki koşuda `SUCCEEDED` (0.34 / 0.31 m). b 13.27 / 0.77 m.
+  - z1: etekte GLIM 1.2 → 13 m (yine aynı nokta).
+  - z2: inişte 0.3 m'den eteğe gelince 1.1 m.
+  Örtüşme eşiği tek başına çözmüyor.
+- Durum (2026-11-29 06:30): **zirve güvenilir** (hale + 18° + seyreltme + izleyici: son 6 koşu 6/6, 0.26–0.34 m); eğim 2/2; düz tarama geçiyor (izleyici kapalı koşuda). **Dönüş geçmiyor:** dağdan düz eteğe inişte GLIM sapıyor ya da sıçrıyor.
+- Sonraki adım (planlı):
+  1. GLIM'in global haritası ve döngü kapanışı ayrı ölçülecek: `/glim_ros/pose` ile yalnız odometri pozu (`/glim_ros/odom`) karşılaştırılıyor; sıçrama global düzeltmeden mi, odometriden mi?
+  2. Global düzeltme ise: döngü adaylarını zemin dışı noktalarla değerlendirmek (seyreltilmiş zemini global haritaya vermemek) ya da köprünün yalnız odometri + uzun pencereli döngü düzeltmesi alması.
+  3. Odometriyse: eteğe geçişteki eğim değişiminde IMU sıçraması ve zemin oranı.
