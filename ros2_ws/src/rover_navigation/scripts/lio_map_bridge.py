@@ -131,6 +131,13 @@ class LioMapBridge(Node):
         self.plausible_base_m = float(self.declare_parameter("plausible_correction_base_m", 0.5).value)
         self.plausible_per_m = float(self.declare_parameter("plausible_correction_per_m", 0.5).value)
         self.accepted_odom_xy = None  # odom -> base_link xy when the held correction was accepted
+        # Per-update rate limit: at 10 Hz a 0.5 m per-update jump limit let a runaway GLIM odometry move
+        # the correction 4-7 m in 7 s in small steps (EXP_TERRAIN_004 g5/g6, mountain foot).
+        # 0.1 m + 0.5 x moved per update (1.2 m/s at 10 Hz) still let it through (g7/g8); with GLIM
+        # odometry as the source a real correction changes by millimetres per update (slip ~0.1 m/s).
+        self.rate_base_m = float(self.declare_parameter("correction_rate_base_m", 0.02).value)
+        self.rate_per_m = float(self.declare_parameter("correction_rate_per_m", 0.25).value)
+        self.rate_yaw_rad = float(self.declare_parameter("correction_rate_yaw_rad", 0.02).value)  # EKF yaw is IMU-based
         tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
         self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
         self.level = bool(self.declare_parameter("level_correction", True).value)
@@ -251,7 +258,11 @@ class LioMapBridge(Node):
             delta = np.linalg.inv(self.map_to_odom) @ candidate
             jump_m = float(np.linalg.norm(delta[:3, 3]))
             jump_rad = abs(yaw_of(delta[:3, :3]))
-            if jump_m > self.max_jump_m or jump_rad > self.max_jump_rad:
+            step_moved = (float(np.linalg.norm(odom_to_base[:2, 3] - self.accepted_odom_xy))
+                          if self.accepted_odom_xy is not None else math.inf)
+            too_fast = (jump_m > self.rate_base_m + self.rate_per_m * step_moved
+                        or jump_rad > self.rate_yaw_rad)
+            if jump_m > self.max_jump_m or jump_rad > self.max_jump_rad or too_fast:
                 self.consecutive_rejections += 1
                 self.rejected_candidates = (self.rejected_candidates + [candidate])[-self.accept_after:]
                 moved = (float(np.linalg.norm(odom_to_base[:2, 3] - self.accepted_odom_xy))

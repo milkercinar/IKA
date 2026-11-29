@@ -303,3 +303,14 @@ Ekranlı koşular ve GLIM ayrımı (2026-11-29 11:40–, yeni test konteyneri `i
   - etekte (map 3.0, −2.5) odometri de ~3.3 m sıçradı (global–odom farkı yalnız 0.31 m);
   - b `ABORTED` 3.88 m.
 - Köprüye `glim_pose_source` (global | odom) parametresi; seyreltme modunda `IKA_GLIM_POSE_SOURCE` ile seçiliyor (varsayılan global). g4: odom.
+- g4 (odometri kaynağı): **geçti** (a 0.31 m, b 0.16 m); kabul edilen poz yol boyunca ≤ 0.09 m, global poz aynı anda 0.35–0.49 m. Odometri kaynağı seyreltme modunda varsayılan yapıldı.
+- g5–g6: b 2.14 / 2.39 m. Etekte (map x 3.5 → 1, araç batıya dönerken) **GLIM odometrisi** ~7 s'de 4–7 m ve 12–16° kaçtı. Köprü büyük adımları reddetti, ama güncelleme başına 0.5 m sınırı (10 Hz'de 5 m/s) kaçışın küçük adımlarla girmesine izin verdi.
+- Köprüye güncelleme başına hız sınırı: öteleme ≤ `correction_rate_base_m` + `correction_rate_per_m` × o arada EKF'nin gittiği yol; yön ≤ `correction_rate_yaw_rad` (0.02).
+  - g7–g8 (0.1 + 0.5 × yol): b 0.63 / 1.06 m. İyileşti ama 1.2 m/s hâlâ gevşek.
+  - g9–g10: 0.02 + 0.25 × yol (~0.3 m/s); odometri kaynağında gerçek düzeltme güncelleme başına milimetre.
+  - g9: **geçti** (a 0.29, b 0.21 m; en büyük konum hatası 0.34 m). g10: b 0.64 m (eşik 0.6; en büyük 1.70 m).
+  - Sıkı sınır kaçışı büyük ölçüde durduruyor. Kalan sapma, kaçış sırasında araç EKF ile giderken birikiyor.
+- Durum (2026-11-29 12:40), ekranlı dağ koşularının toplamı:
+  - zirve 10/10;
+  - dönüş geçen: g2, g4, g9 (3/10; son yapılandırmayla 1/2).
+- Sonraki adım: GLIM odometrisinin etekte neden kaçtığı. Araç düz zemine varıp batıya dönerken oluyor. Adaylar: eğim geçişindeki IMU sıçraması; yakın etek ağacı ve seyreltilmiş zemin; dönüş sırasında yön bozulması.
