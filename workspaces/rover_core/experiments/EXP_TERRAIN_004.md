@@ -179,3 +179,116 @@ Gece regresyonu (2026-11-26 01:46–06:56, `feature/r16-slopes-wip` gece iyileş
 - A/B (yalnız `imu_acc_noise` 0.05'e geri): eşleme **0.857 / 0.857 / 0.857**. IMU ayarı düz alanda bir sınır kayasını kaybettiriyor; dağda GLIM'i belirgin iyileştiriyordu. Ara değer 0.2 deneniyor (eşleme ×3 + dağ).
 - IMU 0.2: eşleme 0.750 / 0.786 / 0.857 (kararsız); dağda GLIM zirveye yakın yine ~1.4 m.
 - Karar: `imu_acc_noise` **0.05'te kalır** (yalnız o düz alanda kararlı 0.857). Dağdaki faydası zirveye götürmüyordu; zirve sorunu kırpma tasarımı ister. Gece iyileştirmelerinin geri kalanı IMU 0.05 ile yeniden doğrulanıyor.
+
+Zemin seyreltme deneyi (2026-11-26 öğleden sonra, `feature/r16-slopes-wip`):
+
+- `glim_ground_thinning.py` (deney, `lio_mapping.launch.py glim_ground:=thin` ya da `IKA_GLIM_GROUND=thin`):
+  - gövde düzlemi kırpması yerine yerel araziye göre zemin seyreltme: 0.5 m hücrenin en alçak noktasının 0.225 m üstüne kadar her 10 noktadan 1'i; bandın üstü tamamen;
+  - GLIM iç konudan okuyor (`/glim_ros/points_thinned`); birim testi `thin_ground` (tümsek kubbe: zeminin ~%10'u kalıyor, gövde tamamen).
+  - 3×3 hücre minimumu ilk denemede yanlıştı: 1.5 m'de 18°'lik eğim bandı aşıyor. Hücrenin kendisine geçildi.
+- hm24 (seyreltme + WIP gece ayarları):
+  - **GLIM baştan sona ≤ 0.11 m**; kırpmayla aynı noktada 1–2 m sapıyordu.
+  - Araç yine map (17, −4.3)'te, 2.3 m'de takıldı. Plan hatası 0. "collision ahead" 173, kontrolcü sabrı 28 kez doldu; a ve b `ABORTED`.
+- hm25: A/B, yerel maliyet haritasında da 2B tarama katmanı kapalı (yalnız konteyner kopyası).
+- hm25 (yerel tarama katmanı da kapalı): yine 163 kez "collision ahead". Tarama değil.
+- hm26 (dökümler): takılma anında aracın çevresi temiz (maliyet 2–3); en yakın geçilmez lekeler 2 m'de (kubbe ağaçları). Hedef sonunda yerel maliyet haritasında 0 geçilmez hücre; engeller geçici.
+- hm27 (döküme araç pozu eklendi; yalnız tanı): önündeki 0.9–2.0 m'de geçilmez hücreler: engel bandı 484, basamak 95, `/mapping/map` engeli 79, gölge 0.
+  - Örnek hücre: en düşük 1.70; dönüşler 1.75–2.05 arasına yayılmış. Gerçek yüzey ~1.9–2.0; alçak dönüşler başka yükseklikte yerleşmiş eski taramalar. Zemin teması düzeltmesi o anda −0.55 m: EKF yüksekliği palet kaymasıyla hızla kayıyor, düzeltme arkasından geliyor.
+- Kök neden yüksekliğin kendisi. Seyreltmeyle zemin GLIM'de kaldığı için GLIM z'si artık kısıtlı olmalı. hm28: seyreltme + GLIM z izleyicisi (5 s), yalnız konteyner kopyası.
+- hm28 (seyreltme + GLIM z izleme 5 s):
+  - harita yüksekliği gerçeği izliyor; zemin teması düzeltmesi ≤ 0.2 m (önce −0.55);
+  - GLIM ≤ 0.06 m;
+  - **araç 2.69 m'ye, zirveye 5.4 m'ye** geldi (en iyi).
+  - Takıldığı yer map (16.8, −2.4), kubbedeki iki ağacın arasında.
+  - Sıra: kuzeydoğuya iyi gidiyor (yön 10° → 109°), sonra birden −166°'ye dönüyor (kurtarma "spin"i, 90° sola). O andan sonra 1.2 m önünde ağaç var ve "collision ahead" hep onun için.
+- hm29: global plan (`/plan`) dökümle kaydediliyor; neden kuzeydoğuya dönülmediğini görmek için.
+- hm29 (plan dökümü):
+  - global plan doğru: (17, −4.4)'ten kuzeye (17.1, −1.0), sonra kuzeydoğuya zirveye (19.8, 1.4); ağaçlar yolun 1.6–1.9 m yanında.
+  - Araç yolun başında yerinde dönüp duruyor (yön 30° → 63° → 114° → −120° → 158° …).
+  - Her seferinde yakınında birkaç geçici engel hücresi var. Zemin teması düzeltmesi büyüyor (−0.19 → −0.43); yükseklik hâlâ kayıyor.
+  - Neden: GLIM z izleyicisi dönüşte donuyor (> 0.2 rad/s + 2 s). Araç hemen hep döndüğü için izleyici hemen hep donuk.
+- hm30: izleyici 2 s, dönüşte donma yok (yalnız konteyner kopyası). Seyreltmeyle GLIM z'sinin dönüşte oynamaması bekleniyor.
+- hm30 (seyreltme + GLIM z izleyicisi 2 s, dönüşte donma yok):
+  - **a `SUCCEEDED`: araç ilk kez zirveye ulaştı**, hedefe 0.35 m, z 3.36. GLIM yol boyunca ≤ 0.07 m.
+  - b `ABORTED`: iniş temiz (z 0.19'a kadar GLIM ≤ 0.41 m). Ama başlangıç yakınındaki düz etekte (map 2.8, −1.6) GLIM birden 3.26 m sıçradı; planlayıcı başlangıca yol bulamadı; gerçek konuma göre 2.98 m'de kaldı.
+  - Seyreltme düz zeminde de çalışmalı: zemin biraz kaldığı için EXP_SLAM_003'teki yön bastırması geri gelebilir ya da benzer ağaçlar arasında yanlış döngü kapanışı olabilir. Önce düz alan testleri.
+- Düz alan, seyreltme + izleyiciyle (yalnız konteyner, WIP ayarlarıyla), tek koşu:
+  - `test_sim_localization` OK (0.006 m);
+  - `test_sim_mapping` ×2 OK (recall 1.000; 0.007 / 0.008 m);
+  - `test_sim_navigation` OK (0.01 m);
+  - `test_sim_survey_localization` OK.
+- hm30 dönüşündeki 3 m: GLIM değil, **köprü reddetti**. Hızlı inişte palet kayması gereken düzeltmeyi sürekli kaydırdı (1.45 m, sonra 0.5–0.78 m). "Adaylar birbirini tutmalı" kuralı hiçbirini kabul etmedi; araç EKF ile 3 m hataya sürdü.
+  - Düzeltme: tutarlılık yalnız yönde (EKF yönü IMU'dan; kayma yönü bükmez); öteleme olabilirlik kuralıyla (yol başına 0.5 m). Birim testi.
+- Seyreltme açıkken GLIM z izleyicisi launch'tan açılıyor (2 s, dönüşte de).
+- hm31–hm32: iki tekrar.
+- hm31–hm32 (seyreltme + izleyici + yön tutarlılığı):
+  - **a iki koşuda da `SUCCEEDED`** (hedefe 0.30 m, z 3.36). Zirve tekrarlanabiliyor.
+  - hm31 b `SUCCEEDED` ama gerçek konuma göre 1.54 m: iniş biter bitmez düz etekte (map 0.2, −4.3) GLIM kendisi 4.2 → 8.2 m saptı; köprü reddetti ama araç 1.8 m hatadaydı.
+  - hm32 b 1500 s'de iptal: araç başlangıca 0.55 m'de duruyor, GLIM tahmini dururken 0.08–0.47 m arasında oynuyor; hedef denetimi tutmuyor.
+  - Şüphe: GLIM global haritası (`/glim_ros/pose` global düzeltmeleri içeriyor). Başlangıca dönünce ilk alt haritalarla "örtük döngü" kuruyor (100 m'ye kadar, %20 örtüşme yeterli). Seyreltmeyle alt haritalarda biraz zemin var; düz zemin her yerde benzer, zayıf yanlış döngüler kolaylaşıyor.
+- hm33–hm34: `min_implicit_loop_overlap` 0.2 → 0.5 (yalnız konteyner).
+- hm33–hm34 (örtüşme 0.5):
+  - a iki koşuda `SUCCEEDED` (0.21 / 0.36 m);
+  - b `SUCCEEDED` ama gerçek konuma göre 0.68 / 0.64 m (eşik 0.6);
+  - diğer bütün ölçütler geçti (gövde altı eğim ≤ 16°, devrilme yok).
+  hm34'te köprü hiç reddetmedi; kalan ~0.5–0.7 m, GLIM'in ~60 m'lik dağ turundaki kendi sapması (~%1). Başlangıca dönünce döngü kapanışı düzeltmeli; 0.5 bunu kısıtlamış olabilir.
+- hm35–hm36: örtüşme 0.35, döngü mesafesi 100 → 30 m (yalnız konteyner).
+- hm35–hm36 (örtüşme 0.35, mesafe 30 m):
+  - a yine `SUCCEEDED` (0.35 / 0.36 m);
+  - b gerçek konuma göre 2.84 / 9.84 m: dağ eteğinde düz zemine inince GLIM 4–10 m sıçradı.
+  Kırpma modundaki dönüşler (hm11–13) bu noktada sorunsuzdu (0.69–0.70 m). Sorunu seyreltme yaratıyor: "her 10 noktadan 1" yakın zemini hâlâ baskın bırakıyor (LiDAR yakın zemini çok sık örnekliyor); düz zeminde EXP_SLAM_003'teki yön bastırması geri geliyor.
+- Değişiklik: alana göre seyreltme, her 0.5 m zemin hücresinden yalnız en alçak nokta (`keep_every` 0, varsayılan). Birim testi: yoğun yakın ve seyrek uzak zemin aynı hücre sayısına iniyor; direk tamamen kalıyor.
+- Döngü ayarları özgün değerlerine döndü (0.2 / 100 m). hm37–hm38.
+- hm37–hm38 (hücre başına 1, 0.5 m):
+  - a hızlı `SUCCEEDED` (136–142 s; 0.24 / 0.29 m);
+  - b `ABORTED`: zirveden inişe başlarken GLIM 0.4 → 1.1 m kaydı, araç map (17, −3.8)'te takıldı.
+  Kubbede zemin az kalıyor.
+  İki uç: "10'da 1" düzde yakın zemini baskın bırakıyor (etekte sıçrama); "0.5 m'de 1" kubbede az zemin bırakıyor (inişte kayma).
+- hm39–hm40: ara yol, 0.25 m'de 1 (`keep_cell_m`; zemin tahmini 0.5 m'de kalıyor). Birim testi.
+- **hm39–hm40 (0.25 m'de 1): EXP_TERRAIN_004 ilk kez iki kez arka arkaya geçti.**
+  - hm39: a 0.31 m, b 0.41 m;
+  - hm40: a 0.32 m, b 0.13 m.
+  GLIM yol boyunca çoğunlukla ≤ 0.3 m (etekte bir an 0.92 m, sonra düzeldi).
+- `sim-v0.3` aday yapılandırması (`7ac86d5`, WIP dalı):
+  - seyreltme varsayılan (`glim_ground` thin, `keep_cell_m` 0.25) + GLIM z izleyicisi;
+  - köprüde yön tutarlılığı + olabilirlik;
+  - 18° sınır, ek maliyet 0.3, global şişirme 1.5 m, tolerans 1 m, global tarama katmanı yok, geri çekilme 1 m;
+  - IMU 0.05; dünya v0.4.
+  Dağ testi `terrain` paketinde. Sayılan doğrulama başlıyor.
+
+`sim-v0.3` aday doğrulaması (`7ac86d5`, 2026-11-26 14:12–~18:30; bilgisayar kapandı, kayıtlar konteynerden kurtarıldı):
+
+- Dağ ×3: a hep `SUCCEEDED` (0.32–0.36 m), **b 0.61 / 1.03 / 3.64 m (0/3)**. hm39/hm40'taki iki geçiş şanslıymış; dönüşte konum güvenilir değil.
+- Eğim 2/3: bir koşu yine başlangıçta takıldı (gece ayarlarındaki gibi).
+- Negatif 3/3; eşleme 3/3 (recall 1.000).
+- LiDAR kaybı 2/3: biri kayıpta 0.52 m ilerledi (sınır 0.5).
+- Tam kabul (kapanmadan önce): düz alan 9/9; **tarama paketi düştü**.
+  - `test_sim_survey`: pillar `partial`, box-small 2400 s'de bitmedi.
+  - `test_sim_survey_faults` ve `test_sim_survey_localization`: simülasyon başlamadı + `controller_server` −6; sistem sorunu (kapanış öncesi) olabilir.
+  - `test_sim_survey_lidar`: kayıpta geçerli artış 0.28 m² (sınır 0.05).
+- Karar: aday reddedildi. Gece eklenen planlama ayarları (18°, global şişirme 1.5 m, tolerans 1 m, global tarama katmanı yok, geri çekilme 1 m) v0.2 değerlerine döndü. Konum değişiklikleri (seyreltme, z izleme, köprü yön tutarlılığı + olabilirlik) kalıyor. Yeniden ölçülüyor.
+- v0.2 planlama ayarları + yeni konum (seyreltme, z izleme, köprü), 2026-11-28 akşam:
+  - dağ ×2: a `ABORTED` (zirveye 5.6 / 8.8 m). Gece planlama ayarları dağda gerçekten işe yarıyordu.
+  - Eğim geçti (başlangıç takılması yok).
+  - **Tarama: box-large 2400 s'de bitmedi** (v0.2 planlama ayarlarıyla bile). Şerit 2–4 "no piece fits"; şüpheli tehlike bölgesi 7.52 m büyüdü; 17 sonda hedefi ~100 s'şer.
+  - Tarama gerilemesi konum değişikliğinden. Tek değişken: seyreltme açık, z izleyici kapalı (wsv2).
+- wsv2 (seyreltme açık, z izleyici kapalı): tarama **geçti** (pillar, box-small, box-large dahil).
+- Eski kayıtlarla karşılaştırma: box-large'daki "şeritlere sığmama" ve "bölge ~7.5 m büyüdü" olayları v0.2 kodunda da var. O düzen v0.2'de de süre sınırına yakın (1915–2144 s, sınır 2400 s). Sonda sayısı bölgenin ne zaman büyüdüğüne göre 17–34 arasında değişiyor. wsv1'deki aşım izleyiciden değil, bu oynaklıktan. Gece ayarlarındaki "pillar `partial`" ise gerçek bir gerileme.
+- Değişiklik: genel global şişirme yerine **yalnız eğimden geçilmez hücrelerin çevresine maliyet halesi** (`steep_halo_m` 0.8, `steep_halo_cost` 0.9: yanında 89/99, 0.8 m'de 44/99). Kutu ve direkler etkilenmez. Planlama ayarları v0.2.
+- x1–x2: dağ ×2 (hale + seyreltme + izleyici).
+- x1–x2 (hale + 20°): a `ABORTED` / 1500 s'de iptal. Araç yine yamaç cebinde (map 12.6, −2.2), 184 kez "collision ahead". Hale tek başına yetmiyor. Belirleyici olan büyük olasılıkla 18° sınırı: 20°'de 18–19°'lik doğrudan yamaç "geçilebilir" sayılıp cebe giriliyor; 18°'de yamaç geçilmez olup baştan dolaşılıyor.
+- y1–y2 / ys1–ys2: hale + 18° (öteki planlama ayarları v0.2); dağ ×2, eğim ×2.
+- y1–y2 (hale + 18°, öteki planlama ayarları v0.2): **a iki koşuda `SUCCEEDED`** (0.30 / 0.26 m). Eğim ×2 geçti (başlangıç takılması yok).
+  - b: y1 1.62 m (düz eteğe inince GLIM 1.9 → 6.1 m sıçradı; köprü reddetti, EKF ile 1.38 m kaldı); y2 inişte GLIM 0.4 → 0.8 m kaydı, araç 1.92 m'de takıldı.
+  - Etekte sıçrama aynı noktada tekrarlıyor (hm30, hm31, hm35, hm36, y1).
+  - Açıklama adayı: GLIM global haritası döngüyü alt haritaların **örtüşme oranıyla** kabul ediyor. Seyreltmede alt haritalarda zemin var; düz zemin her yerde örtüştüğü için oran yüksek çıkıyor ve başlangıç alt haritalarıyla yanlış döngü kuruluyor. Kırpmada oran ağaç ve kayayla ölçülüyordu.
+- z1–z2: döngü örtüşmesi 0.5 (yalnız konteyner).
+- z1–z2 (örtüşme 0.5): a iki koşuda `SUCCEEDED` (0.34 / 0.31 m). b 13.27 / 0.77 m.
+  - z1: etekte GLIM 1.2 → 13 m (yine aynı nokta).
+  - z2: inişte 0.3 m'den eteğe gelince 1.1 m.
+  Örtüşme eşiği tek başına çözmüyor.
+- Durum (2026-11-29 06:30): **zirve güvenilir** (hale + 18° + seyreltme + izleyici: son 6 koşu 6/6, 0.26–0.34 m); eğim 2/2; düz tarama geçiyor (izleyici kapalı koşuda). **Dönüş geçmiyor:** dağdan düz eteğe inişte GLIM sapıyor ya da sıçrıyor.
+- Sonraki adım (planlı):
+  1. GLIM'in global haritası ve döngü kapanışı ayrı ölçülecek: `/glim_ros/pose` ile yalnız odometri pozu (`/glim_ros/odom`) karşılaştırılıyor; sıçrama global düzeltmeden mi, odometriden mi?
+  2. Global düzeltme ise: döngü adaylarını zemin dışı noktalarla değerlendirmek (seyreltilmiş zemini global haritaya vermemek) ya da köprünün yalnız odometri + uzun pencereli döngü düzeltmesi alması.
+  3. Odometriyse: eteğe geçişteki eğim değişiminde IMU sıçraması ve zemin oranı.

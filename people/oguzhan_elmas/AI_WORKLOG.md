@@ -4,6 +4,35 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-28/29 — R16-SLOPES-061 (devam) — Dağ denemeleri, sim-v0.3 adayının reddi
+
+- Kayıt durumu: PARTIAL (dağ zirvesi güvenilir, dönüş geçmiyor; `sim-v0.3` çıkmadı)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - "son işlemde yanlışlıkla bilgisayar kapandı ... devam et napman gerekiyosa durma";
+  - "tamam devam et";
+  - "sabah 7ye kadar devam et durma";
+  - "ne oldu api error ... 7.30-8 arası bilgisayarı kapatacağım".
+- İstek ve kapsam: dağı (v0.3) sağlamlaştırmak; sonuçlara göre düzeltmek.
+- Başlangıç durumu: `origin/develop` `58acea9`; WIP `7ac86d5` (aday). Bilgisayar kapanmıştı; scratchpad silinmişti; test kayıtları konteynerden kurtarıldı.
+- Ayrıntılı yapılanlar:
+  - Aday doğrulaması incelendi ve reddedildi (dağ dönüş 0/3, tarama paketi düştü, eğim 2/3).
+  - Gece planlama ayarları geri alındı.
+  - Tek değişkenli A/B koşuları: izleyici kapalıyken tarama geçti; box-large v0.2'de de süreye yakın.
+  - Eğimden geçilmez hücre halesi eklendi; 18° ile zirve 6/6.
+  - Döngü örtüşmesi denemesi (0.5) dönüşü çözmedi.
+- Değiştirilen/oluşturulan dosyalar:
+  - WIP: `ros2_ws/src/rover_navigation/{scripts/map_projection.py,config/map_projection.yaml,config/nav2_simulation.yaml,behavior_trees/*.xml}`;
+  - bu teslim: `workspaces/rover_core/experiments/EXP_TERRAIN_004.md`, `docs/11_testing/SIM_V0_3_RELEASE_CHECKLIST.md`, `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`, bu dosya.
+- Kararlar ve contract etkisi: sözleşmeler değişmedi; `sim-v0.3` çıkmadı (liste geçmedi).
+- Doğrulama: yukarıdaki koşular (EXP_TERRAIN_004); yerel CI doğrulayıcıları.
+- Çalıştırılmayanlar: v0.3 tam kabulü (aday reddedildi); fiziksel hiçbir şey.
+- Git teslimi: dağ kodu `feature/r16-slopes-wip`'te (teslim edilmedi); kayıtlar `feature/r16-night-records` → `origin/develop`.
+- Handoff ve bağımlılıklar: yok (yeni).
+- Açık riskler ve TBD: GLIM'in dağ dönüşünde sapması; tarama box-large süre sınırına yakın; 18° yer tutucu (`sim-v0.2`'de 20°).
+- Sonraki adım: GLIM global düzeltme ile odometrinin ayrı ölçümü, sonra `sim-v0.3` listesi.
+
 ## 2026-11-28 — R17-HEMISPHERE-RGB-PLAN-062 — Yarım küre çoklu RGB renklendirme planı ve literatür taraması
 
 - Kayıt durumu: DONE (planlama ve belgeler; uygulama R17 sırası)

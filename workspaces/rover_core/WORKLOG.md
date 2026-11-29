@@ -1,5 +1,20 @@
 # Worklog - Rover Core
 
+## 2026-11-28/29 - Dağ (sim-v0.3) denemeleri: seyreltme, hale, 18°; aday doğrulaması reddedildi
+
+- İnsan sorumlu: Oğuzhan Elmas ("hiç durmadan testler yapıp düzeltmeler yap"; bilgisayar kapanmasından sonra "devam et napman gerekiyosa durma"; "sabah 7ye kadar devam et")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-SLOPES-061` (dağ)
+- Yapılanlar (`feature/r16-slopes-wip`):
+  - `glim_ground_thinning.py` + `terrain_hazards.thin_ground` (alana göre seyreltme, `keep_cell_m` 0.25); `lio_mapping.launch.py glim_ground` (varsayılan thin) ve thin modunda GLIM z izleme.
+  - Köprü: yön tutarlılığı + olabilirlik.
+  - `map_projection`: eğimden geçilmez hücrelere maliyet halesi; 18° sınır.
+  - Dağ testi `terrain` paketinde; plan/grid/tarama dökümleri.
+  - `sim-v0.3` aday doğrulaması (`7ac86d5`) reddedildi: dağ b 0/3, tarama paketi düştü. Gece planlama ayarları geri alındı.
+- Doğrulama: zirve 6/6 (son), eğim 2/2, düz tarama (izleyici kapalı) geçti; dönüş geçmiyor. Bilgisayar kapanması nedeniyle aday zincirinin bir kısmı konteynerden kurtarıldı.
+- Açık: dönüşte GLIM; tarama box-large süre sınırına yakın (v0.2'de de 1915–2144 s / 2400 s).
+- Sonraki adım: GLIM global düzeltme / odometri ayrımı.
+
 ## 2026-11-28 - R17 planı: yarım küre çoklu RGB renklendirme (tasarım ve literatür)
 
 - İnsan sorumlu: Oğuzhan Elmas ("lidar bulutumuzun gördüğü o yarım küreyi gören bir rgb görüntüsü oluşturup bulutun üzerine oturtacağız ... kalibre edip lidar görüntüsünü renklendirme işini uygulamadan yapabilmek istiyoruz ... simülasyonda da deneyip görebilmek istiyorum")
