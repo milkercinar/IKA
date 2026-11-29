@@ -1,8 +1,8 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (`sim-v0.2` çıktı; dağ/`sim-v0.3` `feature/r16-slopes-wip`'te: zirve güvenilir, dönüşte GLIM sapıyor; R17 planı `develop`'ta)
+Status: IN_PROGRESS (`sim-v0.2` çıktı; dağ/`sim-v0.3` `feature/r16-slopes-wip`'te: zirve 12/12, dönüş 3/12; seyreltme LiDAR kesintisinden kurtulmayı bozuyor; R17 planı `develop`'ta)
 
-- Son güncelleme: 2026-11-29
+- Son güncelleme: 2026-11-29 (öğleden sonra)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talimatıyla ("yarın sabaha kadar geliştir ve testler yap"; "durma hiç. tam gaz devam et. testlere ve sonuçlarına göre aksiyonlara devam").
@@ -20,5 +20,5 @@ Status: IN_PROGRESS (`sim-v0.2` çıktı; dağ/`sim-v0.3` `feature/r16-slopes-wi
 - Son doğrulama: yerel CI doğrulayıcıları 6/6; birim `rover_navigation` + `rover_vehicle`.
 - Sahip kararları (2026-11-25, verildi): `sim-v0.1` = `c78ba95` (terfi edildi); `sim-v0.2` = engebeli arazi sürümü; GLIM `NAIVE` 3 s bekleme; R16 ADR'leri onaylı; terfiyi Oğuzhan Elmas da yapabilir.
 - Açık: dağ parkuru (tek hücre eğim engeli → yamaçta dönüş → GLIM kopuyor); mekanik palet/merdiven girdileri; Zeynep/İlker handoff'ları; host saati.
-- Sonraki adım: EXP_TERRAIN_004 dönüşü — GLIM global düzeltme mi odometri mi ayrımı (`/glim_ros/pose` ve `/glim_ros/odom`), ardından `sim-v0.3` kontrol listesi ([SIM_V0_3_RELEASE_CHECKLIST.md](../../docs/11_testing/SIM_V0_3_RELEASE_CHECKLIST.md)).
+- Sonraki adım: GLIM'e kayıt için seyreltilmiş, global harita ve yeniden konumlanma için zeminsiz bulut (ya da seyreltmeyi yalnız tümsek arazide açmak); sonra dağ ×3, LiDAR kaybı ×3, tarama, tam kabul. Ekranlı test konteyneri `ika-gui-test` (GPU, X11, `IKA_SIM_GUI=1`).
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edildi.
