@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-30 — GS-LIVE-DETECTIONS-001 — Gerçek model tespitleri Ground Station ekranında doğrulandı (TURAN Gazebo)
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Adımları, başlatma komutlarını ve bu kaydın taslağını Zeynep Çakır hazırladı. Zeynep TURAN'ı ssh ile hazırladı, simülasyonu/modeli/Gateway'i başlattı, Mac'te backend ve arayüzü açtı, sonucu ekranda doğruladı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: İlker'in develop'a aldığı canlı tespit zincirini (Gazebo + RF-DETR → Gateway → broker → GS backend → UI) kendi ekranında doğrulamak ve sunum için ekran görüntüsü almak. Kod değişikliği yok.
+- Başlangıç durumu: Mac develop `0cc7b78`; `ground_station/` altında #45'ten sonra değişiklik yok. TURAN 16 Kas'tan beri kapalıydı; 29 Kas'ta Oğuzhan açtı ve uyku ayarını kapattı.
+- Ayrıntılı yapılanlar: TURAN develop `2ea4d30`'a çekildi; `ika-dev-sim` imajı yeniden kuruldu; `ai/tools/fetch_models.sh` ile `rfdetr-nano` (finetuned, sha256 ok) `~/ika_data` altına indi; kapta `colcon build` 12/12 paket. Sim kabı `IKA_DATA_ROOT=/ika_data` + `-v ~/ika_data:/ika_data`, `ROVER_ID=ika-dev-zeynep`, `MQTT_HOST=100.116.115.40` ile `sim.launch.py headless:=true detections:=true`; aynı kapta `telemetry.launch.py detections:=true`. Test nesneleri `ai/tools/spawn_test_objects.sh` ile kondu. Mac'te `MQTT_HOST=100.116.115.40 uv run --locked gs-backend` + `npm run dev`.
+- Değiştirilen/oluşturulan dosyalar: workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi (Gateway contract 1.1.0). GS'de kod değişikliği gerekmedi; sağlayıcı yalnız `MQTT_HOST` ile değişti.
+- Doğrulama: 2026-11-30 00:52-01:04 TR. Model `rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2` (dataset_v0.2+dataset_v0.1), CPU'da kare başına ortalama 65.5 ms, 100/100 kare işlendi. Gateway: `MQTT connected; telemetry and commands for rover 'ika-dev-zeynep'`. GS "Kamera tespitleri": İnsan %94 doğrulandı, İşaret nesnesi %92 doğrulandı, doğrulanan 2, reddedilen 0; kırmızı test kutusu tespit edilmedi (model sınıfı değil). Ekran görüntüsü alındı.
+- Çalıştırılmayanlar: Docker'da GPU (NVIDIA Container Toolkit yok, `--gpus all` hata verdi); `navigation:=true` ve tarama bu çalıştırmada açılmadı. Üst durum çubuğunda sağlık "warning" göründü, nedeni incelenmedi.
+- Git teslimi: Branch feature/gs-live-detections-check; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: İlker'e sonuç ve ekran görüntüsü iletilecek. TURAN'da GPU için NVIDIA Container Toolkit kararı Oğuzhan'da.
+- Açık riskler ve TBD: Sağlık "warning" nedeninin navigation kapalıyken beklenen durum olup olmadığı.
+- Sonraki adım: G03 Gazebo provası (tarama + Gateway) TURAN'da; W07 tehlike overlay.
+
 ## 2026-11-26 — GS-HARDWARE-GNSS-001 — W06: donanım teslim durumu paneli ve düşük GNSS fix koruması
 
 - Kayıt durumu: PARTIAL (kod, testler ve Mac canlı denemesi tamam; develop'a merge bekliyor; Gazebo regresyonu TURAN çevrimdışı olduğu için yapılamadı)
