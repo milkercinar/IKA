@@ -7,7 +7,17 @@ Son güncelleme: 2026-11-26
 - Güncel aşama: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`. ROS contract 1.4.0 (2026-11-04) gives `map -> odom` to GLIM via `lio_map_bridge`; 1.3.0 added core front-camera colorized 3D output while preserving survey/command graph; R2 world/spawn/clock, R3 sensors/synthetic detector and R4 real tracked drive + `rover_vehicle` watchdog and R5 local EKF (`odom -> base_link`, `/localization/odometry`) DONE (2026-10-28); R6 3D mapping is next. Partial platform is reported-present/unverified, not motion-ready.
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
-- Güncel (2026-11-29, dağ ve R17 planı):
+- Güncel (2026-11-29 öğleden sonra, ekranlı dağ koşuları):
+  - Ekranlı test konteyneri `ika-gui-test` (GPU, X11, ağsız, `cyclonedds.xml`); `IKA_SIM_GUI=1` Gazebo penceresini açar. `ika-sim-gui` açılışta demo başlattığı için test için kullanılmaz.
+  - GLIM ayrımı: inişte global poz 0.3–0.5 m sapıyor, odometri ≤ 0.1 m; etekte odometri de kaçabiliyor (4–7 m).
+  - Köprü (WIP):
+    - `glim_pose_source` (global | odom);
+    - güncelleme başına hız sınırı;
+    - sessizlik sonrası yeniden kilitlenme.
+  - Dağ: zirve 12/12, dönüş 3/12.
+  - LiDAR kaybı seyreltmeyle bozuluyor: odometri kaynağında kurtulmuyor; global kaynakta yeniden konumlanma 2.05 m yanlış.
+  - `develop` etkilenmedi.
+- Önceki (2026-11-29, dağ ve R17 planı):
   - Dağ (`feature/r16-slopes-wip`): zemin seyreltme (GLIM girişi, 0.25 m'de bir zemin noktası), GLIM z izleme, köprü yön tutarlılığı, eğimden geçilmez hücrelere hale, 18° sınır. **Zirve son 6 koşuda 6/6**; eğim 2/2.
   - Dönüş geçmiyor: düz eteğe inişte GLIM sapıyor ya da sıçrıyor (0.6–13 m).
   - Reddedilen aday: gece planlama ayarları (global şişirme 1.5 m, tolerans 1 m, global tarama katmanı yok, 1 m geri çekilme) düz alan taramasını ve eğimi bozdu. v0.2 ayarlarına dönüldü, yerine yalnız eğim hücrelerine hale.

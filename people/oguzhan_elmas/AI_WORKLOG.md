@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-29 (öğleden sonra) — R16-SLOPES-061 (devam) — Ekranlı dağ koşuları, GLIM ayrımı, köprü kilit kuralları
+
+- Kayıt durumu: PARTIAL (dağ dönüşü ve LiDAR kesintisinden kurtulma açık; `sim-v0.3` çıkmadı)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - "şimdi yapman gerekenlere devam et. öğleden sonra 2 gibi falan giderim o saate kalmasın. ayrıca simülasyonu falan da çalıştırabilirsen ben de izlemiş olurum".
+  - Hesap değiştirme sorusu: yanıtlandı; sohbetler yerelde, `/login` ve `AI CLI --resume` ile sürer; otomatik hesap döndürme önerilmedi.
+- İstek ve kapsam: dağ işine devam; simülasyonu ekranlı çalıştırmak; 14:00'ten önce bitirmek.
+- Başlangıç durumu: `origin/develop` `a8b0378`; WIP `fadb168`. Doğrulanan: zirve güvenilir, dönüş etekte sapıyor.
+- Ayrıntılı yapılanlar:
+  - Ekranlı test konteyneri kuruldu; Gazebo penceresi açık koşular.
+  - Tanı: GLIM global–odometri farkı.
+  - Köprü: odometri kaynağı (dağda en iyi dönüş 0.16 m, ama LiDAR kesintisinden kurtulmuyor); hız sınırı; yeniden kilitlenme (kabul ediyor ama seyreltmede yeniden konumlanma 2.05 m yanlış).
+- Değiştirilen/oluşturulan dosyalar:
+  - WIP: `ros2_ws/src/rover_navigation/{scripts/lio_map_bridge.py,launch/lio_mapping.launch.py}`, `ros2_ws/src/rover_bringup/test/test_sim_terrain_mountain.py`;
+  - bu teslim: `workspaces/rover_core/experiments/EXP_TERRAIN_004.md`, `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`, bu dosya.
+- Kararlar ve contract etkisi: sözleşmeler değişmedi; kod `develop`'a gönderilmedi.
+- Doğrulama: EXP_TERRAIN_004 g1–g12; düz alan tek koşular (konum, eşleme, navigasyon geçti; LiDAR kaybı düştü).
+- Çalıştırılmayanlar: tam kabul; 3'er tekrar.
+- Git teslimi: kod `feature/r16-slopes-wip`; kayıtlar `feature/r16-gui-day-records` → `origin/develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: seyreltmenin LiDAR kesintisi ve global haritayla uyumu; etekte odometri kaçışı.
+- Sonraki adım: kayıt için seyreltilmiş, global için zeminsiz bulut (ya da arazi koşullu seyreltme); sonra sayılı doğrulama.
+
 ## 2026-11-28/29 — R16-SLOPES-061 (devam) — Dağ denemeleri, sim-v0.3 adayının reddi
 
 - Kayıt durumu: PARTIAL (dağ zirvesi güvenilir, dönüş geçmiyor; `sim-v0.3` çıkmadı)

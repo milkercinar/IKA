@@ -292,3 +292,42 @@ Zemin seyreltme deneyi (2026-11-26 öğleden sonra, `feature/r16-slopes-wip`):
   1. GLIM'in global haritası ve döngü kapanışı ayrı ölçülecek: `/glim_ros/pose` ile yalnız odometri pozu (`/glim_ros/odom`) karşılaştırılıyor; sıçrama global düzeltmeden mi, odometriden mi?
   2. Global düzeltme ise: döngü adaylarını zemin dışı noktalarla değerlendirmek (seyreltilmiş zemini global haritaya vermemek) ya da köprünün yalnız odometri + uzun pencereli döngü düzeltmesi alması.
   3. Odometriyse: eteğe geçişteki eğim değişiminde IMU sıçraması ve zemin oranı.
+
+Ekranlı koşular ve GLIM ayrımı (2026-11-29 11:40–, yeni test konteyneri `ika-gui-test`: GPU, X11, ağsız, `cyclonedds.xml`, `ROS_DOMAIN_ID` 58; `IKA_SIM_GUI=1` testi ekranlı açar):
+
+- `ika-sim-gui` açılışta kendiliğinden ana dal kodunu kopyalayıp RViz'li demo başlatıyordu (paralel Gazebo); kullanılmadı. Yeni konteynerin ilk açılışında CycloneDDS ayarı yoktu ("Failed to find a free participant index"); `ika-r8` ile aynı ayarla düzeldi.
+- Teste tanı eklendi: GLIM global pozu (`/glim_ros/pose`) ile odometri pozu (`/glim_ros/odom`) farkı ve yaklaşık yalnız odometri hatası.
+- g2: **EXP_TERRAIN_004 geçti** (a 0.29 m, b 0.60 m). Global ile odometri farkı çıkışta 0.00–0.03 m, inişte 0.30–0.46 m, etekte 1.75 → 3.85 m.
+- g3:
+  - inişte (sim 131–144 s) yalnız odometri gerçeğe 0.00–0.04 m, global poz 0.30 m: **global düzeltme inişte zarar veriyor**;
+  - etekte (map 3.0, −2.5) odometri de ~3.3 m sıçradı (global–odom farkı yalnız 0.31 m);
+  - b `ABORTED` 3.88 m.
+- Köprüye `glim_pose_source` (global | odom) parametresi; seyreltme modunda `IKA_GLIM_POSE_SOURCE` ile seçiliyor (varsayılan global). g4: odom.
+- g4 (odometri kaynağı): **geçti** (a 0.31 m, b 0.16 m); kabul edilen poz yol boyunca ≤ 0.09 m, global poz aynı anda 0.35–0.49 m. Odometri kaynağı seyreltme modunda varsayılan yapıldı.
+- g5–g6: b 2.14 / 2.39 m. Etekte (map x 3.5 → 1, araç batıya dönerken) **GLIM odometrisi** ~7 s'de 4–7 m ve 12–16° kaçtı. Köprü büyük adımları reddetti, ama güncelleme başına 0.5 m sınırı (10 Hz'de 5 m/s) kaçışın küçük adımlarla girmesine izin verdi.
+- Köprüye güncelleme başına hız sınırı: öteleme ≤ `correction_rate_base_m` + `correction_rate_per_m` × o arada EKF'nin gittiği yol; yön ≤ `correction_rate_yaw_rad` (0.02).
+  - g7–g8 (0.1 + 0.5 × yol): b 0.63 / 1.06 m. İyileşti ama 1.2 m/s hâlâ gevşek.
+  - g9–g10: 0.02 + 0.25 × yol (~0.3 m/s); odometri kaynağında gerçek düzeltme güncelleme başına milimetre.
+  - g9: **geçti** (a 0.29, b 0.21 m; en büyük konum hatası 0.34 m). g10: b 0.64 m (eşik 0.6; en büyük 1.70 m).
+  - Sıkı sınır kaçışı büyük ölçüde durduruyor. Kalan sapma, kaçış sırasında araç EKF ile giderken birikiyor.
+- Durum (2026-11-29 12:40), ekranlı dağ koşularının toplamı:
+  - zirve 10/10;
+  - dönüş geçen: g2, g4, g9 (3/10; son yapılandırmayla 1/2).
+- Sonraki adım: GLIM odometrisinin etekte neden kaçtığı. Araç düz zemine varıp batıya dönerken oluyor. Adaylar: eğim geçişindeki IMU sıçraması; yakın etek ağacı ve seyreltilmiş zemin; dönüş sırasında yön bozulması.
+- Düz alan kontrolü (odometri kaynağı + sıkı hız sınırı, `ika-gui-test`, tek koşu):
+  - `test_sim_localization` OK (0.007 m); `test_sim_mapping` OK (recall 1.000); `test_sim_navigation` OK (0.00 m).
+  - **`test_sim_survey_lidar` düştü** (`partial`): LiDAR 40 s kesikken GLIM odometrisi yalnız IMU ile 5 → 145 m kaydı. Odometri yeniden konumlanmıyor; köprü hepsini reddetti, 60 s "localization not current".
+- Varsayılan kaynak yine `global` (`IKA_GLIM_POSE_SOURCE=odom` deney seçeneği). Global + sıkı hız sınırı da LiDAR kaybında düştü: GLIM'in LiDAR dönüşündeki yeniden konumlanma sıçramasını hız sınırı reddediyor. g11 (global + sınır): a 0.19 m, b `ABORTED`.
+- Sonuç: hız sınırı ve odometri kaynağı dağda yardım ediyor ama LiDAR kesintisinden kurtulmayı bozuyor. `develop`'a gönderilmedi.
+- Sonraki adım: GLIM sustuktan (kesinti) sonra gelen ilk düzeltmeleri "yeniden kilitlenme" olarak ayrı değerlendirmek (hız sınırı yok, yalnız ardışık adayların tutarlılığı); ya da normalde odometri, sapınca global poz. Ardından dağ ×3 + LiDAR kaybı ×3 + tarama.
+- Yeniden kilitlenme kuralı (köprü, `relock_gap_s` 2.0): GLIM 2 s'den uzun sustuysa, sonraki düzeltmelere hız ve yol sınırı uygulanmaz; 20 ardışık aday öteleme ve yönde tutarlı olmalı.
+  - LiDAR kaybı: köprü bu kez kabul etti (2 kez), ama kabul edilen poz 2.05 m yanlış (sınır 0.2 m). **Seyreltme açıkken GLIM'in LiDAR dönüşündeki yeniden konumlanması yanlış**; kırpma modunda 0.001 m'ydi. Aynı kök neden adayı: alt haritalardaki düz zemin eşleşmeyi yanıltıyor.
+  - Dağ g12: a 0.16 m (en iyi), b 0.69 m.
+- Gün sonu durumu (2026-11-29 13:05):
+  - zirve 12/12 (ekranlı koşular), dönüş 3/12 geçti;
+  - LiDAR kesintisinden kurtulma seyreltmeyle bozuluyor;
+  - `develop` etkilenmedi (orada kırpma varsayılan).
+- Sonraki adım (planlı):
+  1. GLIM'e kayıt (odometri) için seyreltilmiş, global harita ve yeniden konumlanma için zeminsiz bulut verme yolu (iki ayrı girdi mümkün mü, GLIM yapılandırması incelenecek).
+  2. Olmazsa seyreltmeyi yalnız tümsek arazide açmak (aracın altındaki zemin düzlemin altına düşüyorsa).
+  3. Sonra dağ ×3 + LiDAR kaybı ×3 + tarama + tam kabul.

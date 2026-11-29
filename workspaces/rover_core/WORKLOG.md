@@ -1,5 +1,23 @@
 # Worklog - Rover Core
 
+## 2026-11-29 (öğleden sonra) - Ekranlı dağ koşuları, GLIM global/odometri ayrımı, köprü kilit kuralları
+
+- İnsan sorumlu: Oğuzhan Elmas ("simülasyonu falan da çalıştırabilirsen ben de izlemiş olurum ... öğleden sonra 2 gibi falan giderim o saate kalmasın")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R16-SLOPES-061` (dağ)
+- Yapılanlar (`feature/r16-slopes-wip`):
+  - `ika-gui-test` konteyneri (GPU, X11, ağsız, DDS ayarı); dağ testinde `IKA_SIM_GUI=1`.
+  - Teste GLIM global–odometri farkı ve yalnız odometri hatası tanısı.
+  - Köprü: `glim_pose_source`, güncelleme başına hız sınırı (0.02 m + 0.25 × yol, 0.02 rad), sessizlik sonrası yeniden kilitlenme.
+  - 12 ekranlı dağ koşusu, düz alan kontrolleri.
+- Doğrulama:
+  - dağ: zirve 12/12, dönüş 3/12;
+  - düz alan: konum, eşleme, navigasyon geçti; LiDAR kaybı düştü (seyreltmeyle).
+  - Kod `develop`'a gönderilmedi.
+- Hata (benim): ilk betik kopyalamada `docker cp /dev/stdin` betiği bozuk bağlantıya çevirdi; ilk konteynerde DDS ayarı unutuldu. İkisi de düzeltildi.
+- Açık: seyreltmede LiDAR kesintisinden kurtulma; etekte GLIM odometri kaçışı.
+- Sonraki adım: kayıt ve global harita için ayrı bulut ya da arazi koşullu seyreltme.
+
 ## 2026-11-28/29 - Dağ (sim-v0.3) denemeleri: seyreltme, hale, 18°; aday doğrulaması reddedildi
 
 - İnsan sorumlu: Oğuzhan Elmas ("hiç durmadan testler yapıp düzeltmeler yap"; bilgisayar kapanmasından sonra "devam et napman gerekiyosa durma"; "sabah 7ye kadar devam et")
