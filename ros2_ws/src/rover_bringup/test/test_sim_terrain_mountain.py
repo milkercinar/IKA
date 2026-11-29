@@ -32,7 +32,7 @@ import pytest
 import rclpy
 from rclpy.action import ActionClient
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import Imu, LaserScan
 from rclpy.time import Time
 from rosgraph_msgs.msg import Clock
 from tf2_ros import Buffer, TransformException, TransformListener
@@ -118,6 +118,17 @@ class TestMountain(unittest.TestCase):
                                      lambda m: setattr(cls, "glim_global", m.pose.position), 10)
         cls.node.create_subscription(Odometry, "/glim_ros/odom",
                                      lambda m: setattr(cls, "glim_odom", m.pose.pose.position), 10)
+        # The same at the GLIM stamp (the latest-message errors above include GLIM's latency while
+        # driving): GLIM's frame is the start imu frame, 0.105 m above base_link, so xy compare directly.
+        cls.stamped = {}
+        for key, topic, kind, pick in (("global", "/glim_ros/pose", PoseStamped, lambda m: m.pose.position),
+                                       ("odom", "/glim_ros/odom", Odometry, lambda m: m.pose.pose.position)):
+            cls.node.create_subscription(kind, topic, lambda m, k=key, f=pick: cls.stamped.__setitem__(
+                k, (m.header.stamp.sec + m.header.stamp.nanosec * 1e-9, f(m))), 10)
+        # IMU peaks (diagnostics only): the largest |acceleration| - g and |angular rate| per report,
+        # with the true map xy at the acceleration peak (GLIM ran away at the same spot, map x 1-4 m).
+        cls.imu_peak = [0.0, 0.0, None]
+        cls.node.create_subscription(Imu, "/sensors/imu/data", cls.on_imu, qos_profile_sensor_data)
         cls.tf_buffer = Buffer()
         cls.tf_listener = TransformListener(cls.tf_buffer, cls.node)
         cls.node.create_timer(10.0, cls.report_pose)
@@ -136,6 +147,14 @@ class TestMountain(unittest.TestCase):
             cls.plans = []  # (sim s, Nx2 global plan in map)
             cls.node.create_subscription(Path, "/plan", lambda m: cls.plans.append(
                 (cls.sim, np.array([[p.pose.position.x, p.pose.position.y] for p in m.poses]))), 10)
+
+    @classmethod
+    def on_imu(cls, msg):
+        a, w = msg.linear_acceleration, msg.angular_velocity
+        dev = abs(math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - 9.81)
+        if dev > cls.imu_peak[0]:
+            cls.imu_peak[0], cls.imu_peak[2] = dev, (cls.track[-1] if cls.track else None)
+        cls.imu_peak[1] = max(cls.imu_peak[1], math.sqrt(w.x * w.x + w.y * w.y + w.z * w.z))
 
     @classmethod
     def report_pose(cls):
@@ -160,6 +179,18 @@ class TestMountain(unittest.TestCase):
             if cls.glim is not None:  # odometry-only pose in map, approx.: accepted pose minus the global offset
                 ox, oy = cls.glim.x + (o.x - g.x), cls.glim.y + (o.y - g.y)
                 line += f" odom-only err {math.hypot(ox - tx, oy - ty):.2f} m"
+        acc, rate, at = cls.imu_peak
+        if at is not None:
+            px, py = c * (at[1] - x0) - s * (at[2] - y0), s * (at[1] - x0) + c * (at[2] - y0)
+            line += f" | imu peak {acc:.1f} m/s2 at ({px:.1f}, {py:.1f}) rate {rate:.2f} rad/s"
+        cls.imu_peak = [0.0, 0.0, None]
+        for key in ("global", "odom"):
+            if key in cls.stamped:
+                stamp, q = cls.stamped[key]
+                near = min(cls.track, key=lambda e: abs(e[0] - stamp))
+                if abs(near[0] - stamp) < 0.2:
+                    ax, ay = c * (near[1] - x0) - s * (near[2] - y0), s * (near[1] - x0) + c * (near[2] - y0)
+                    line += f" | stamped {key} err {math.hypot(q.x - ax, q.y - ay):.2f} m"
         print(line, flush=True)
 
     @classmethod

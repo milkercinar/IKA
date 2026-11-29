@@ -79,3 +79,16 @@ def test_odom_anchor_follows_the_global_pose_after_a_silence_and_a_runaway():
     for i in range(5):
         out, message = a.update(43.0 + 0.1 * i, pose(1.0, 0.0), pose(34.0, 0.0))
     assert "left the global pose" in message and np.allclose(out, pose(1.0, 0.0))
+
+
+def test_start_anchor_removes_glim_s_initial_yaw():
+    glim_first = pose(0.02, -0.01, math.radians(1.7))
+    glim_first[:3, :3] = glim_first[:3, :3] @ np.array([[1, 0, 0], [0, math.cos(0.05), -math.sin(0.05)],
+                                                         [0, math.sin(0.05), math.cos(0.05)]])  # some roll
+    odom_first = pose(0.0, 0.0, 0.0)
+    fix = bridge.start_anchor(glim_first, odom_first)
+    anchored = fix @ glim_first
+    assert abs(bridge.yaw_of(anchored[:3, :3])) < 1e-9 and np.allclose(anchored[:2, 3], 0.0)
+    assert np.isclose(anchored[2, 1], glim_first[2, 1])          # roll/pitch (gravity) untouched
+    later = fix @ (glim_first @ pose(20.0, 0.0))                 # 20 m straight ahead of the start
+    assert np.allclose(later[:2, 3], [20.0, 0.0], atol=0.03)

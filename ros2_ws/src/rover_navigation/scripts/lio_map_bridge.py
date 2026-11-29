@@ -102,6 +102,25 @@ def yaw_of(rotation):
     return math.atan2(rotation[1, 0], rotation[0, 0])
 
 
+def heading_pose(pose: np.ndarray) -> np.ndarray:
+    """The pose's translation and yaw only (roll and pitch dropped)."""
+    c, s = math.cos(yaw_of(pose[:3, :3])), math.sin(yaw_of(pose[:3, :3]))
+    out = np.eye(4)
+    out[:2, :2] = [[c, -s], [s, c]]
+    out[:3, 3] = pose[:3, 3]
+    return out
+
+
+def start_anchor(first_map_to_base: np.ndarray, first_odom_to_base: np.ndarray) -> np.ndarray:
+    """Fixed map <- GLIM-world transform (yaw about z and translation) that puts the first GLIM pose
+    where the EKF has the rover: map then starts at the start pose and heading.
+
+    GLIM's world frame is gravity-aligned, but its first pose came with a random yaw of +-1.6-1.8 deg
+    while the rover stood still at yaw 0 (EXP_TERRAIN_004 bag replays); the whole map was rotated by it
+    and a goal 20 m away landed ~0.6 m off."""
+    return heading_pose(first_odom_to_base) @ np.linalg.inv(heading_pose(first_map_to_base))
+
+
 def plausible(change_m: float, moved_m: float, base_m: float, per_m: float) -> bool:
     """A held correction may move by base_m plus per_m per metre the EKF drove since it was accepted:
     track slip and odometry drift grow with distance, a GLIM failure does not need any. On the
@@ -195,6 +214,8 @@ class LioMapBridge(Node):
         tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
         self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
         self.level = bool(self.declare_parameter("level_correction", True).value)
+        self.anchor_to_start = bool(self.declare_parameter("anchor_map_to_start", True).value)
+        self.start_fix = None  # start_anchor(), taken from the first GLIM pose
         self.level_z = None  # map -> odom z under level_correction (held; optionally follows GLIM)
         # level_z_time_constant_s > 0 makes the z follow GLIM's height with a first-order filter, frozen
         # while turning and shortly after. Off by default: GLIM's height is weak (the ground band is not
@@ -230,8 +251,8 @@ class LioMapBridge(Node):
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.tf_broadcaster = TransformBroadcaster(self)
         self.pose_pub = self.create_publisher(PoseWithCovarianceStamped, "/localization/pose", STATE_RELIABLE)
-        # glim_pose_source: "global" (GLIM's globally corrected pose, loop closures included) or "odom"
-        # (its odometry estimate only). With the ground thinned, the global map closed wrong loops on flat
+        # glim_pose_source: "global" (GLIM's globally corrected pose, loop closures included), "odom"
+        # (its odometry estimate only) or "hybrid" (the odometry on a settled global anchor, OdomAnchor). With the ground thinned, the global map closed wrong loops on flat
         # ground (submap overlap counted the ground) and moved the pose 2-4 m at the mountain foot while
         # the odometry held (EXP_TERRAIN_004, 2026-11-29).
         self.pose_source = self.declare_parameter("glim_pose_source", "global").value
@@ -331,6 +352,13 @@ class LioMapBridge(Node):
         map_to_base = self.base_to_imu @ matrix(msg.pose.position, msg.pose.orientation) @ self.imu_to_base
         t = odom_tf.transform
         odom_to_base = matrix(t.translation, t.rotation)
+        if self.anchor_to_start:
+            if self.start_fix is None:
+                self.start_fix = start_anchor(map_to_base, odom_to_base)
+                self.get_logger().info(
+                    f"map anchored to the start pose: GLIM's first pose had yaw "
+                    f"{math.degrees(yaw_of(map_to_base[:3, :3]) - yaw_of(odom_to_base[:3, :3])):+.2f} deg")
+            map_to_base = self.start_fix @ map_to_base
         candidate = map_to_base @ np.linalg.inv(odom_to_base)
         if self.level:
             # Keep GLIM's base position and yaw, take roll/pitch from the EKF: yaw-only map -> odom

@@ -370,8 +370,13 @@ def bbox(poly):
     return min(xs), max(xs), min(ys), max(ys)
 
 
-def scatter(w: World, cfg, starts):
-    """Seeded trees and boulders for localization features, clear of every course and start."""
+def scatter(w: World, cfg, starts, prefix=""):
+    """Seeded trees and boulders for localization features, clear of every course and start.
+
+    cfg["margins"]: further areas with their own seed and counts (names prefixed), so a margin does not
+    move the features already placed."""
+    for k, margin in enumerate(cfg.get("margins", [])):
+        scatter(w, {**cfg, **margin, "margins": []}, starts, prefix=f"{prefix}margin{k}_")
     rng = np.random.default_rng(cfg["seed"])
     keep = [bbox(s["polygon"]) for s in w.structures] + [bbox(h["polygon"]) for h in w.hazards]
     keep += [(s[0], s[0], s[1], s[1]) for s in starts.values()]
@@ -397,14 +402,14 @@ def scatter(w: World, cfg, starts):
         h = rng.uniform(*trees["height_m"])
         x, y = sample(r)
         placed.append((x, y, r))
-        w.cylinder(f"tree_{k}", (x, y, h / 2), r, h, "bark")
-        w.sphere_visual(f"tree_{k}_canopy", (x, y, h), rng.uniform(*trees["canopy_radius_m"]), "leaves")
+        w.cylinder(f"{prefix}tree_{k}", (x, y, h / 2), r, h, "bark")
+        w.sphere_visual(f"{prefix}tree_{k}_canopy", (x, y, h), rng.uniform(*trees["canopy_radius_m"]), "leaves")
     boulders = cfg["boulders"]
     for k in range(boulders["count"]):
         s = rng.uniform(*boulders["size_m"])
         x, y = sample(s / 2)
         placed.append((x, y, s / 2))
-        w.box(f"boulder_{k}", (x, y, s * 0.35), (0, 0, rng.uniform(0, math.pi)), (s, s * rng.uniform(0.6, 1.0), s * 0.7),
+        w.box(f"{prefix}boulder_{k}", (x, y, s * 0.35), (0, 0, rng.uniform(0, math.pi)), (s, s * rng.uniform(0.6, 1.0), s * 0.7),
               "rock")
 
 

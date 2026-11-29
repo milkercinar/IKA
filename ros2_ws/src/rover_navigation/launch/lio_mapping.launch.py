@@ -166,7 +166,10 @@ def glim_config(context):
                 **({"level_z_time_constant_s": float(EnvironmentVariable(
                         "IKA_GLIM_LEVEL_Z_TAU", default_value="2.0").perform(context)),
                     "level_z_max_yaw_rate": 100.0,
-                    "glim_pose_source": EnvironmentVariable("IKA_GLIM_POSE_SOURCE", default_value="global").perform(context)}
+                    # hybrid: GLIM odometry anchored on the settled global pose (lio_map_bridge.OdomAnchor):
+                    # the global pose drifted 0.6-1 m on the mountain descent while the odometry held, and
+                    # the odometry alone never relocalised after a LiDAR outage (EXP_TERRAIN_004 evening)
+                    "glim_pose_source": EnvironmentVariable("IKA_GLIM_POSE_SOURCE", default_value="hybrid").perform(context)}
                    if glim_ground != "crop" else {}),
             }],
         ),

@@ -358,3 +358,12 @@ Akşam (2026-11-29 17:00–), "düşen zemin" modu ve konteyner farkı:
   - poz = sabit hizalama × GLIM odometrisi;
   - hizalama yalnız oturmuş global pozdan alınıyor (20 ardışık hizalama 0.05 m içinde): başlangıçta, GLIM 2 s'den uzun sustuktan sonra ve hizalanmış odometri global pozdan 20 güncelleme boyunca 2 m'den uzak kalınca (kaçış);
   - oturana kadar global poz kullanılıyor. Birim testleri eklendi.
+  - hyb_m1 (`thin` + `hybrid`): LiDAR kaybı **geçti** (sessizlikte global poza geçti, oturunca yeniden odometriye bağlandı); dağ a 0.23 m, b 1.96 m.
+- GLIM odometri ayarı (`max_iterations` 8 → 16, `target_downsampling_rate` 0.1 → 0.25): dağ b 0.43 / 0.36 / 1.06 m (2/3). 20 / 0.5 ile 0/3 (5.87 / 0.89 / 0.67 m). Fark koşular arası oynamadan küçük; ayar geri alındı.
+- Tanıya damga eşleşmeli GLIM hatası (en son mesaj, GLIM'in sürüşteki gecikmesini de hata sayıyordu) ve IMU tepeleri eklendi:
+  - dönüşte GLIM odometrisi iniş boyunca iyi (0.06–0.2 m), global poz 0.6 m'ye kayıyor; başlangıca son ~14 m'de, düz zeminde IMU sakinken (0.1–2 m/s²) odometri 0.2 → 1.5 m kayıyor; bir koşuda 12–13 m kaçtı;
+  - IMU tepeleri dağ ağı üzerinde 7–54 m/s² (0.5 m ızgaralı ağ temasında sarsıntı); kaçışın IMU sıçramasından olmadığı görüldü.
+- Kayıt + tekrar oynatma düzeneği (`ros2 bag` ile LiDAR, IMU, gerçek konum; GLIM ve seyreltme düğümü kayıt üzerinde `use_sim_time:=false` ile; damga eşleşmeli hata). İlk 100 s'de çevrimiçi eğriyi tekrarlıyor (0.07 / 0.24 / 0.43 / 0.50 m, çevrimiçi 0.07 / 0.26 / 0.45 / 0.50 m). Kayıt yükü koşuyu biraz bozuyor (iki kayıt koşusunda da araç zirvede takıldı).
+  - Aynı kayıtta `thin`, `crop`, `fall` ve 16 yineleme: çıkışta hepsi aynı (40 s 0.25–0.29 m, 60 s 0.40–0.47 m). Hata başlangıçtan uzaklıkla orantılı.
+  - **Kök neden: GLIM'in ilk pozu, araç yerinde dururken (gerçek yön 0.00°), ±1.6–1.8° rastgele yönle başlıyor** (iki kayıtta −1.62° ve +1.75°, sonra sabit). Köprü map'i GLIM dünyasına eşitlediği için bütün harita bu kadar dönük; 20 m ötedeki zirve hedefi gerçekte ~0.6 m yanlış yerde. Zirvede ölçülen 0.3–0.6 m "hata"nın büyük kısmı kayma değil bu dönüklük. Kırpma modunda (`develop`) de aynı başlatma var.
+- Köprüye `anchor_map_to_start` (varsayılan açık, `start_anchor`): ilk GLIM pozunda yön ve konum farkı bir kez ölçülüyor ve bundan sonra bütün GLIM pozlarına uygulanıyor. Map aracın başlangıç pozu ve yönünde başlıyor; yerçekimi hizası (roll/pitch) değişmiyor. Konu, çerçeve, şema değişmedi; yalnız `map`'in yönü artık başlangıç yönü. Birim testi eklendi.
