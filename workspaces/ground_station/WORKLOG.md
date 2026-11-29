@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-11-30 - GS-G03-GAZEBO-001 G03 Gazebo taraması
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (adımlar, komutlar, kayıt taslağı). Zeynep TURAN ve Mac'te çalıştırdı.
+- Görev: `GS-G03-GAZEBO-001`, branch `feature/g03-gazebo-kaydi`
+- Yapılanlar: TURAN Gazebo + Nav2 + Gateway (home 0,0), Mac GS'den 10 m² alan; görev completed %100, 8 m² tarandı, ulaşılamayan 0, 1 şüpheli küme, ~7 dk. Model açıkken işlemci yetişmedi (missed rate 32, abort), modelsiz geçti.
+- Contract etkisi: Yok.
+- Sonraki adım: Şüpheli sayacı ve asılı görev kartı düzeltmesi; W07.
+
 ## 2026-11-30 - GS-LIVE-DETECTIONS-001 Canlı model tespitleri GS ekranında
 
 - İnsan sorumlu: Zeynep Çakır
