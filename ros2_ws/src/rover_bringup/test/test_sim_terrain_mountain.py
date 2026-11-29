@@ -71,7 +71,7 @@ def generate_test_description():
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(get_package_share_directory("rover_bringup"), "launch", "sim.launch.py")),
-        launch_arguments={"headless": "true", "navigation": "true",
+        launch_arguments={"headless": "false" if os.environ.get("IKA_SIM_GUI") else "true", "navigation": "true",
                           "world": os.path.join(SIM_SHARE, "worlds", "rough_terrain.sdf"),
                           "x": str(START[0]), "y": str(START[1]), "z": str(START[2]),
                           "yaw": str(START[3])}.items(),
@@ -111,6 +111,13 @@ class TestMountain(unittest.TestCase):
         cls.start, cls.glim = None, None
         cls.node.create_subscription(PoseWithCovarianceStamped, "/localization/pose",
                                      lambda m: setattr(cls, "glim", m.pose.pose.position), 10)
+        # GLIM's globally corrected pose against its odometry-only pose: a jump in their difference is a
+        # global-map correction (loop closure), not odometry (diagnostics only).
+        cls.glim_global, cls.glim_odom = None, None
+        cls.node.create_subscription(PoseStamped, "/glim_ros/pose",
+                                     lambda m: setattr(cls, "glim_global", m.pose.position), 10)
+        cls.node.create_subscription(Odometry, "/glim_ros/odom",
+                                     lambda m: setattr(cls, "glim_odom", m.pose.pose.position), 10)
         cls.tf_buffer = Buffer()
         cls.tf_listener = TransformListener(cls.tf_buffer, cls.node)
         cls.node.create_timer(10.0, cls.report_pose)
@@ -147,6 +154,12 @@ class TestMountain(unittest.TestCase):
             line += f" map->base err {math.hypot(p.x - tx, p.y - ty):.2f} m (z {p.z:.2f})"
         except TransformException:
             line += " map->base n/a"
+        if cls.glim_global is not None and cls.glim_odom is not None:
+            g, o = cls.glim_global, cls.glim_odom
+            line += f" | glim global-odom {math.hypot(g.x - o.x, g.y - o.y):.2f} m"
+            if cls.glim is not None:  # odometry-only pose in map, approx.: accepted pose minus the global offset
+                ox, oy = cls.glim.x + (o.x - g.x), cls.glim.y + (o.y - g.y)
+                line += f" odom-only err {math.hypot(ox - tx, oy - ty):.2f} m"
         print(line, flush=True)
 
     @classmethod

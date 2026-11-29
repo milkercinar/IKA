@@ -160,7 +160,9 @@ def glim_config(context):
                 # With the ground thinned (not cropped) GLIM's height is constrained by the ground, so
                 # map -> odom z follows it (2 s, also while turning): the EKF height drifted with track
                 # slip and smeared the map near the mountain top (EXP_TERRAIN_004 hm28-hm30).
-                **({"level_z_time_constant_s": 2.0, "level_z_max_yaw_rate": 100.0} if glim_ground == "thin" else {}),
+                **({"level_z_time_constant_s": 2.0, "level_z_max_yaw_rate": 100.0,
+                    "glim_pose_source": EnvironmentVariable("IKA_GLIM_POSE_SOURCE", default_value="odom").perform(context)}
+                   if glim_ground == "thin" else {}),
             }],
         ),
         Node(

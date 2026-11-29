@@ -40,6 +40,7 @@ if GLIM had stopped tracking; default false.
 import math
 
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, TransformStamped
+from nav_msgs.msg import Odometry
 import numpy as np
 import rclpy
 from rcl_interfaces.msg import SetParametersResult
@@ -159,7 +160,15 @@ class LioMapBridge(Node):
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.tf_broadcaster = TransformBroadcaster(self)
         self.pose_pub = self.create_publisher(PoseWithCovarianceStamped, "/localization/pose", STATE_RELIABLE)
-        self.create_subscription(PoseStamped, "/glim_ros/pose", self.on_pose, 10)
+        # glim_pose_source: "global" (GLIM's globally corrected pose, loop closures included) or "odom"
+        # (its odometry estimate only). With the ground thinned, the global map closed wrong loops on flat
+        # ground (submap overlap counted the ground) and moved the pose 2-4 m at the mountain foot while
+        # the odometry held (EXP_TERRAIN_004, 2026-11-29).
+        self.pose_source = self.declare_parameter("glim_pose_source", "global").value
+        if self.pose_source == "odom":
+            self.create_subscription(Odometry, "/glim_ros/odom", self.on_odom, 10)
+        else:
+            self.create_subscription(PoseStamped, "/glim_ros/pose", self.on_pose, 10)
         self.create_subscription(PoseWithCovarianceStamped, "/glim_ros/pose_corrected_with_cov", self.on_covariance, 10)
         self.create_timer(1.0 / tf_rate_hz, self.on_timer)
 
@@ -172,6 +181,12 @@ class LioMapBridge(Node):
 
     def on_covariance(self, msg):
         self.covariance = list(msg.pose.covariance)
+
+    def on_odom(self, msg):
+        pose = PoseStamped()
+        pose.header = msg.header
+        pose.pose = msg.pose.pose
+        self.on_pose(pose)
 
     def on_pose(self, msg):
         if self.suspended:

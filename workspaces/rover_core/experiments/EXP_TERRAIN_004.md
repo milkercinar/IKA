@@ -292,3 +292,14 @@ Zemin seyreltme deneyi (2026-11-26 öğleden sonra, `feature/r16-slopes-wip`):
   1. GLIM'in global haritası ve döngü kapanışı ayrı ölçülecek: `/glim_ros/pose` ile yalnız odometri pozu (`/glim_ros/odom`) karşılaştırılıyor; sıçrama global düzeltmeden mi, odometriden mi?
   2. Global düzeltme ise: döngü adaylarını zemin dışı noktalarla değerlendirmek (seyreltilmiş zemini global haritaya vermemek) ya da köprünün yalnız odometri + uzun pencereli döngü düzeltmesi alması.
   3. Odometriyse: eteğe geçişteki eğim değişiminde IMU sıçraması ve zemin oranı.
+
+Ekranlı koşular ve GLIM ayrımı (2026-11-29 11:40–, yeni test konteyneri `ika-gui-test`: GPU, X11, ağsız, `cyclonedds.xml`, `ROS_DOMAIN_ID` 58; `IKA_SIM_GUI=1` testi ekranlı açar):
+
+- `ika-sim-gui` açılışta kendiliğinden ana dal kodunu kopyalayıp RViz'li demo başlatıyordu (paralel Gazebo); kullanılmadı. Yeni konteynerin ilk açılışında CycloneDDS ayarı yoktu ("Failed to find a free participant index"); `ika-r8` ile aynı ayarla düzeldi.
+- Teste tanı eklendi: GLIM global pozu (`/glim_ros/pose`) ile odometri pozu (`/glim_ros/odom`) farkı ve yaklaşık yalnız odometri hatası.
+- g2: **EXP_TERRAIN_004 geçti** (a 0.29 m, b 0.60 m). Global ile odometri farkı çıkışta 0.00–0.03 m, inişte 0.30–0.46 m, etekte 1.75 → 3.85 m.
+- g3:
+  - inişte (sim 131–144 s) yalnız odometri gerçeğe 0.00–0.04 m, global poz 0.30 m: **global düzeltme inişte zarar veriyor**;
+  - etekte (map 3.0, −2.5) odometri de ~3.3 m sıçradı (global–odom farkı yalnız 0.31 m);
+  - b `ABORTED` 3.88 m.
+- Köprüye `glim_pose_source` (global | odom) parametresi; seyreltme modunda `IKA_GLIM_POSE_SOURCE` ile seçiliyor (varsayılan global). g4: odom.
