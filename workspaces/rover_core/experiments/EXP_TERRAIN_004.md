@@ -314,3 +314,9 @@ Ekranlı koşular ve GLIM ayrımı (2026-11-29 11:40–, yeni test konteyneri `i
   - zirve 10/10;
   - dönüş geçen: g2, g4, g9 (3/10; son yapılandırmayla 1/2).
 - Sonraki adım: GLIM odometrisinin etekte neden kaçtığı. Araç düz zemine varıp batıya dönerken oluyor. Adaylar: eğim geçişindeki IMU sıçraması; yakın etek ağacı ve seyreltilmiş zemin; dönüş sırasında yön bozulması.
+- Düz alan kontrolü (odometri kaynağı + sıkı hız sınırı, `ika-gui-test`, tek koşu):
+  - `test_sim_localization` OK (0.007 m); `test_sim_mapping` OK (recall 1.000); `test_sim_navigation` OK (0.00 m).
+  - **`test_sim_survey_lidar` düştü** (`partial`): LiDAR 40 s kesikken GLIM odometrisi yalnız IMU ile 5 → 145 m kaydı. Odometri yeniden konumlanmıyor; köprü hepsini reddetti, 60 s "localization not current".
+- Varsayılan kaynak yine `global` (`IKA_GLIM_POSE_SOURCE=odom` deney seçeneği). Global + sıkı hız sınırı da LiDAR kaybında düştü: GLIM'in LiDAR dönüşündeki yeniden konumlanma sıçramasını hız sınırı reddediyor. g11 (global + sınır): a 0.19 m, b `ABORTED`.
+- Sonuç: hız sınırı ve odometri kaynağı dağda yardım ediyor ama LiDAR kesintisinden kurtulmayı bozuyor. `develop`'a gönderilmedi.
+- Sonraki adım: GLIM sustuktan (kesinti) sonra gelen ilk düzeltmeleri "yeniden kilitlenme" olarak ayrı değerlendirmek (hız sınırı yok, yalnız ardışık adayların tutarlılığı); ya da normalde odometri, sapınca global poz. Ardından dağ ×3 + LiDAR kaybı ×3 + tarama.
