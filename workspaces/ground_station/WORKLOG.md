@@ -1,5 +1,15 @@
 # Worklog - Ground Station
 
+## 2026-11-30 - GS-LIVE-DETECTIONS-001 Canlı model tespitleri GS ekranında
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (adımlar, komutlar, kayıt taslağı). Zeynep TURAN ve Mac'te çalıştırdı.
+- Görev: `GS-LIVE-DETECTIONS-001`, branch `feature/gs-live-detections-check`
+- Yapılanlar: TURAN'da Gazebo + RF-DETR + Gateway (`detections:=true`), Mac GS `MQTT_HOST=100.116.115.40`. Panelde İnsan %94 ve İşaret nesnesi %92 doğrulandı, reddedilen 0.
+- Çalıştırılmayanlar: Docker GPU (toolkit yok), navigation/tarama.
+- Contract etkisi: Yok.
+- Sonraki adım: G03 Gazebo provası TURAN'da.
+
 ## 2026-11-26 - GS-HARDWARE-GNSS-001 W06 donanım teslim durumu + düşük GNSS fix koruması
 
 - İnsan sorumlu: Zeynep Çakır
