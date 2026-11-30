@@ -50,19 +50,25 @@ METRICS = {
         ("max_glim_odom_err_m", rf"GLIM odometry err {NUM} m", "max", True),
         ("min_observability", rf"observability min {NUM}", "min", False),
     ],
-    "test_sim_terrain_rough": [
-        ("lane_end_goal_m", rf"a_lane_end: status \d+.*?{NUM} m from the goal", "last", True),
-        ("back_goal_m", rf"EXP_ROBUST_003 b_back: status \d+.*?{NUM} m from the goal", "last", True),
-        ("relief_false_lethal", rf"micro_relief {NUM} of", "last", True),
-        ("gravel_false_lethal", rf"gravel {NUM} of", "last", True),
-        ("max_map_err_m", rf"max map pose error {NUM} m", "last", True),
-        ("max_tilt_deg", rf"max \|roll\|/\|pitch\| {NUM} deg", "last", True),
-    ],
     "test_sim_survey": [
         ("areas_completed", r"EXP_SURVEY_001: status \d+ phase (completed)", "count", False),
         ("areas_reported", r"EXP_SURVEY_001: status \d+ phase (\w+)", "count", False),
     ],
 }
+
+
+def lane_metrics(tag, patches):
+    """R18 lane tests (lane_course.py)."""
+    out = [("lane_end_goal_m", rf"{tag} a_lane_end: status \d+.*?{NUM} m from the goal", "last", True),
+           ("back_goal_m", rf"{tag} b_back: status \d+.*?{NUM} m from the goal", "last", True)]
+    out += [(f"{p}_lethal_share", rf"{tag} lethal share: .*?{p} {NUM} of", "last", True) for p in patches]
+    return out + [("max_map_err_m", rf"{tag}: max map pose error {NUM} m", "last", True),
+                  ("max_tilt_deg", rf"{tag}: .*?max \|roll\|/\|pitch\| {NUM} deg", "last", True)]
+
+
+METRICS["test_sim_terrain_rough"] = lane_metrics("EXP_ROBUST_003", ("micro_relief", "gravel"))
+METRICS["test_sim_terrain_grass"] = lane_metrics("EXP_ROBUST_004", ("grass",))
+METRICS["test_sim_terrain_slippery"] = lane_metrics("EXP_ROBUST_005", ("slippery",))
 
 
 def extract(text, regex, how):
