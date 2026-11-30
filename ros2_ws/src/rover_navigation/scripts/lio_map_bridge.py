@@ -167,6 +167,18 @@ def glim_still_plausible(glim_map_to_base: np.ndarray, held_map_to_base: np.ndar
             and abs(yaw_of(delta[:3, :3])) <= max_rad)
 
 
+def returning(before: np.ndarray, candidate: np.ndarray, moved_m: float, base_m: float, per_m: float,
+              max_m: float, max_rad: float) -> bool:
+    """Is candidate back at the correction held before the last persistent jump (within the health limits
+    max_m / max_rad and what slip over moved_m explains)? A persistent GLIM excursion of 0.74 m near the
+    rough lane's start was accepted; GLIM came back 1.05-1.37 m away from it while the rover stood
+    (blocked by the misplaced map), the plausibility budget had restarted at the jump and every return
+    was rejected: the rover stayed 0.9 m off and the goal aborted (EXP_ROBUST_003 explore 5)."""
+    delta = np.linalg.inv(before) @ candidate
+    change_m = float(np.linalg.norm(delta[:3, 3]))
+    return change_m <= max_m and abs(yaw_of(delta[:3, :3])) <= max_rad and plausible(change_m, moved_m, base_m, per_m)
+
+
 def consistent(candidates, max_m: float, max_rad: float) -> bool:
     """True when every candidate map -> odom lies within (max_m, max_rad) of the newest one."""
     newest_inv = np.linalg.inv(candidates[-1])
@@ -279,6 +291,10 @@ class LioMapBridge(Node):
         self.slew_on = bool(self.declare_parameter("slew_rate_limited_corrections", True).value)
         self.prev_odom_xy = None  # odom -> base_link xy at the previous GLIM pose (per-update motion)
         self.slewed = 0
+        # R18: the correction (and odom xy) accepted before the last persistent jump; a candidate back at it is
+        # slewed to (returning()) for return_window_m of driving after the jump. 0 disables it.
+        self.return_window_m = float(self.declare_parameter("return_window_m", 10.0).value)
+        self.before_jump = None
         # Per-update rate limit: at 10 Hz a 0.5 m per-update jump limit let a runaway GLIM odometry move
         # the correction 4-7 m in 7 s in small steps (EXP_TERRAIN_004 g5/g6, mountain foot).
         # 0.1 m + 0.5 x moved per update (1.2 m/s at 10 Hz) still let it through (g7/g8); with GLIM
@@ -551,9 +567,18 @@ class LioMapBridge(Node):
                     settled = (self.consecutive_rejections >= self.accept_after
                                and consistent(self.rejected_candidates, math.inf, self.max_jump_rad)
                                and plausible(anchor_m, moved, self.plausible_base_m, self.plausible_per_m))
-                if not settled and (self.slew_on and not self.relocking and jump_m <= self.max_jump_m
-                                    and jump_rad <= self.max_jump_rad
-                                    and plausible(anchor_m, moved, self.plausible_base_m, self.plausible_per_m)):
+                back = False
+                if self.before_jump is not None:
+                    before, before_xy = self.before_jump
+                    since_m = float(np.linalg.norm(odom_to_base[:2, 3] - before_xy))
+                    if since_m > self.return_window_m:
+                        self.before_jump = None
+                    else:
+                        back = returning(before, candidate, since_m, self.plausible_base_m, self.plausible_per_m,
+                                         self.max_jump_m, self.max_jump_rad)
+                if not settled and self.slew_on and not self.relocking and (
+                        back or (jump_m <= self.max_jump_m and jump_rad <= self.max_jump_rad
+                                 and plausible(anchor_m, moved, self.plausible_base_m, self.plausible_per_m))):
                     # follow at the rate limit; the run of rejections still counts toward accepting it
                     self.map_to_odom = slew(self.map_to_odom, candidate,
                                             self.rate_base_m + self.rate_per_m * update_moved, self.rate_yaw_rad)
@@ -562,7 +587,8 @@ class LioMapBridge(Node):
                     self.slewed += 1
                     self.get_logger().warn(
                         f"slewing toward a too-fast map -> odom correction ({jump_m:.2f} m, "
-                        f"{math.degrees(jump_rad):.1f} deg) at the rate limit ({self.slewed} slewed)",
+                        f"{math.degrees(jump_rad):.1f} deg) at the rate limit ({self.slewed} slewed"
+                        + (", back to the correction before the last jump)" if back else ")"),
                         throttle_duration_sec=2.0)
                     self.publish_pose(msg.header.stamp, self.map_to_odom @ odom_to_base)
                     return
@@ -575,6 +601,8 @@ class LioMapBridge(Node):
                     )
                     return
                 self.get_logger().warn(f"accepting a persistent map -> odom correction ({jump_m:.2f} m)")
+                if self.return_window_m > 0.0 and self.accepted_map_to_odom is not None:
+                    self.before_jump = (self.accepted_map_to_odom, self.accepted_odom_xy.copy())
         self.consecutive_rejections = 0
         self.rejected_candidates = []
         self.relocking = False

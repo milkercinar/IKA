@@ -57,6 +57,34 @@ Keşif (sayılmaz):
 - Hızlı dünyada (`68e9803`, tek ağ, bekçi 2.5): araç çakılın ortasında (x 160.8) takıldı.
 - Kök neden: kayıt (bag_gravel2), araca 0.4 m/s komut gidiyor, palet odometrisi de 0.4 m/s gösteriyor, gerçek hız 0; iki ayrı sürüşte aynı noktada (x 158.27). Dik yüzlü durağan kutu taşlar Gazebo palet modelini kilitliyor: temas normali hareketin tersine, palet itme üretemiyor. Konum doğru kaldı (GLIM, harita hatası ~0.1 m).
 - Düzeltme (`6677152`): taşlar yarı gömük yuvarlak kubbeler (aynı tohum, aynı boy ve yerleşim; gerçek çakıl da yuvarlak ve gömüktür). Aynı sürüş çakılı 0.4 m/s'de durmadan geçti.
+- `e8a94ce` keşfi: 4 koşunun 3'ü geçti. Kalan hata GLIM'in düz seyrek şeritteki doğruluğu: hareket yönünde sürekli 0.2–0.3 m geri kalma; dönüşlerde ve başta 0.8–1.3 m sıçramalar. Yalnız EKF: rms 0.37 m, en büyük 0.87 m.
+
+GLIM ayarı, kayıt + tekrar oynatma (2026-12-01; tam şerit kaydı `bag_rough2`, her ayar 2 kez; gerçek konuma katı hizalı hata, m):
+
+| Ayar (tek değişken) | rms (1 / 2) | p95 (1 / 2) | en büyük (1 / 2) |
+|---|---|---|---|
+| taban (mevcut) | 0.475 / 0.535 | 0.891 / 1.174 | 1.397 / 1.643 |
+| `downsample_resolution` 0.15 | 0.481 / 0.448 | 0.949 / 0.859 | 1.461 / 1.436 |
+| `random_downsample_target` 20000 | 0.502 / 0.502 | 0.946 / 0.916 | 1.453 / 1.477 |
+| `registration_type` VGICP | 0.954 / 0.939 | 1.595 / 1.588 | 1.919 / 2.039 |
+| `max_iterations` 16 | 0.764 / 0.474 | 1.269 / 0.862 | 1.837 / 1.583 |
+
+- Sıklaştırma ve yineleme: **etkisiz** (fark, tabanın iki oynatması arasındaki oynamadan küçük).
+- VGICP: açıkça kötü.
+- GLIM ayarı değişmedi.
+- Kısa vadeli gürültü: 0.5 s'lik adımlarda GLIM ile gerçek arasındaki fark rms 0.105 m (adım 0.2 m); EKF'de 2 s'de 0.03 m. Köprü çıkışına çevrimdışı alçak geçiren süzgeç (τ 2–10 s, hız terimli ve terimsiz): **etkisiz** (en büyük 1.39 → 1.29–1.56). Hata, onlarca saniye süren GLIM sapmalarından geliyor; süzgeç bunu gideremez.
+
+`e8a94ce` keşif 5, koşu 1 düşüşünün nedeni (kilitlenme):
+
+1. Dönüşte, başlangıca yaklaşırken GLIM 0.74 m'lik geçici bir sapma yaptı. Köprü bunu 20 güncelleme tutarlı gördü ve "kalıcı düzeltme" olarak kabul etti; harita hatası 0.17 → 0.91 m oldu.
+2. GLIM birkaç saniye sonra geri döndü. Kabul edilen sapmadan 1.05–1.37 m uzaktı. Araç yanlış haritada önünü kapalı gördü ve durdu; yol alınmadığı için akla yatkınlık payı (0.5 m + 0.5 × yol) yetmedi ve bütün geri dönüşler reddedildi.
+3. Araç 0.9 m hatayla kaldı, hedef `ABORTED`.
+
+Düzeltme (bu commit, sayılı koşulardan sonra ayrıca ölçülecek): köprü kalıcı bir sıçramayı kabul edince bir önceki düzeltmeyi saklar. Sonraki 10 m sürüş içinde GLIM, sağlık sınırları (0.5 m, 0.17 rad) ve kayma payı içinde o düzeltmeye dönerse, köprü hız sınırıyla geri kayar (`returning()`, `return_window_m`).
+
+- Sentetik sınama: eski kod 0.74 m hatada kalıyor, yeni kod 3.5 s'de doğruya dönüyor.
+- `bag_rough2` üzerinde çevrimdışı köprü: değişmedi (rms 0.605 → 0.604, en büyük 1.386).
+- Sayılı koşu planı: gece zinciri `e8a94ce` (A); ardından bu commit ile pürüz ×10 (B). Eşikler değişmedi.
 
 ## Yorum
 

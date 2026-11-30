@@ -33,6 +33,15 @@ def test_a_diverging_glim_is_not_consistent():
     assert not bridge.consistent(spinning, 0.5, 0.17)
 
 
+def test_a_return_to_the_correction_before_a_jump_is_recognised():
+    """EXP_ROBUST_003 explore 5: a persistent 0.74 m GLIM excursion was accepted, the return was rejected."""
+    before = pose(0.0, 0.0, 0.0)
+    assert bridge.returning(before, pose(0.1, 0.0, 0.01), 1.0, 0.5, 0.5, 0.5, 0.17)    # back within 0.1 m
+    assert not bridge.returning(before, pose(0.0, 0.74, 0.0), 1.0, 0.5, 0.5, 0.5, 0.17)  # still at the jump
+    assert not bridge.returning(before, pose(0.1, 0.0, 0.3), 1.0, 0.5, 0.5, 0.5, 0.17)   # turned 0.3 rad
+    assert not bridge.returning(before, pose(0.45, 0.0, 0.0), 0.0, 0.2, 0.5, 0.5, 0.17)  # not explained by slip
+
+
 def test_a_large_correction_needs_distance_driven():
     """Slip/drift grows with distance; GLIM failing while the rover turns in place does not."""
     assert bridge.plausible(0.4, 0.0, 0.5, 0.5)          # small, standing: fine
