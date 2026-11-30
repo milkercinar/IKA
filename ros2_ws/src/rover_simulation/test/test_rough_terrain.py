@@ -121,3 +121,34 @@ def test_mountain_features_sit_on_steep_flanks_only():
         assert slope[i, j] >= cfg["features"]["min_slope_deg"]
         near = (np.hypot(*np.meshgrid(xs - xs[j], ys - ys[i])) <= cfg["features"]["clear_radius_m"])
         assert slope[near].min() >= cfg["features"]["clear_min_slope_deg"] - 1e-6
+
+
+def test_r18_lanes_rough_soil_gravel_grass_and_slippery_slab():
+    sdf, manifest, files = gen.generate(CONFIG)
+    root = ET.fromstring(sdf)
+    s = {x["id"]: x for x in manifest["structures"]}
+    rf = CONFIG["courses"]["rough_field"]
+    mr = rf["micro_relief"]
+    xs, ys, z = gen.micro_relief_heights(mr, 0.0, mr["length_m"], -rf["lane_width_m"] / 2, rf["lane_width_m"] / 2)
+    # the border lies sink_m below the ground plane (never coplanar), the inside is lifted >= 0
+    assert abs(z[0, :].max() + mr["sink_m"]) < 1e-9 and abs(z[:, -1].max() + mr["sink_m"]) < 1e-9
+    assert z.max() <= 2 * sum(a for _, a in mr["waves"]) + 1e-9
+    assert s["micro_relief"]["max_slope_deg"] < CONFIG["courses"]["rough_field"].get("max_slope_deg", 18.0)
+    assert "models/ika_micro_relief/meshes/ika_micro_relief.obj" in files
+    # gravel: one static model, every stone inside the patch and below the 0.15 m obstacle band
+    gravel = root.find("world/model[@name='gravel_patch']")
+    (gx0, gy0), (gx1, _), (_, gy1) = s["gravel"]["polygon"][0], s["gravel"]["polygon"][1], s["gravel"]["polygon"][2]
+    stones = gravel.findall("link/collision")
+    assert len(stones) == s["gravel"]["stones"] > 0
+    for c in stones:
+        x, y, zc = map(float, c.find("pose").text.split()[:3])
+        size = max(map(float, c.find("geometry/box/size").text.split()))
+        assert gx0 <= x <= gx1 and gy0 <= y <= gy1 and zc + size < 0.15
+    # grass: visuals only, nothing the tracks can touch
+    grass = root.find("world/model[@name='grass_patch']")
+    assert grass.findall("link/collision") == [] and len(grass.findall("link/visual")) > 0
+    # slippery slab: its own low friction, thin, rim below the ground
+    slab = files["models/ika_slippery_lane/model.sdf"]
+    assert f"<mu>{CONFIG['courses']['slippery_field']['mu']}</mu>" in slab
+    for key in ("rough_field", "grass_field", "slippery_field", "plain"):
+        assert key in manifest["starts"]
