@@ -104,13 +104,15 @@ class World:
             f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse>"
             f"</material></visual></link></model>\n")
 
-    def ground(self):
+    def ground(self, size_m=200.0):
+        """Flat ground plane; its visual must cover every course (the GPU LiDAR sees visuals only)."""
         rgb = COLORS["ground"]
         self.parts.append(
             "    <model name=\"ground_plane\"><static>true</static><link name=\"link\">"
-            "<collision name=\"collision\"><geometry><plane><normal>0 0 1</normal><size>200 200</size></plane>"
+            f"<collision name=\"collision\"><geometry><plane><normal>0 0 1</normal><size>{size_m:g} {size_m:g}</size></plane>"
             f"</geometry>{self.friction()}</collision>"
-            "<visual name=\"visual\"><geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>"
+            "<visual name=\"visual\"><geometry><plane><normal>0 0 1</normal>"
+            f"<size>{size_m:g} {size_m:g}</size></plane></geometry>"
             f"<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>"
             "</link></model>\n")
 
@@ -546,7 +548,7 @@ def mountain_features(w: World, cfg):
 
 def generate(config: dict):
     w = World(config["friction_mu"])
-    w.ground()
+    w.ground(config.get("ground_size_m", 200.0))
     courses = config["courses"]
     slopes(w, courses["slopes"])
     steps(w, courses["steps"])

@@ -1,6 +1,6 @@
 schema_version: "1.0"
 status: simulation_only
-revision: rough_terrain_v0.5   # v0.5 (2026-11-29): a feature margin west of the scatter area; v0.4 (2026-11-26): trees on the mountain apron, trees/rocks on the dome top; v0.3: boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
+revision: rough_terrain_v0.6   # v0.6 (2026-11-30): ground 800 m, featureless plain start (Z6, R18.2); v0.5 (2026-11-29): a feature margin west of the scatter area; v0.4 (2026-11-26): trees on the mountain apron, trees/rocks on the dome top; v0.3: boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
 evidence_source: generic_mountainous_rocky_terrain_assumption_not_site_survey
 # MVP R16 rough-terrain test world (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı",
 # docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md). Every course has real
@@ -10,6 +10,7 @@ evidence_source: generic_mountainous_rocky_terrain_assumption_not_site_survey
 # The Gazebo world keeps the entity name ika_survey_field (spawn/target tools);
 # only the file differs (rough_terrain.sdf).
 friction_mu: 1.0
+ground_size_m: 800.0   # R18 Z courses east of x 100 (the scatter area ends at x 60; LiDAR range 60 m)
 courses:
   slopes:            # P1: up a ramp to a platform, across, down the same angle
     origin: [20.0, 0.0]
@@ -104,3 +105,4 @@ starts:                # spawn poses (world x, y, z of the ground under base_lin
   plateau_top: [-24.0, -4.0, 1.5, 3.14159]
   rocks: [-40.0, 40.0, 0.0, 0.0]
   mountain: [-52.0, -40.0, 0.0, 0.0]
+  plain: [220.0, 0.0, 0.0, 0.0]   # Z6 featureless plain (R18.2): nothing within 160 m, bare ground only

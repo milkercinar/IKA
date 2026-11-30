@@ -17,6 +17,7 @@ import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+from geometry_msgs.msg import Vector3Stamped
 from sensor_msgs.msg import PointCloud2
 from sensor_msgs_py import point_cloud2
 from tf2_ros import Buffer, TransformException, TransformListener
@@ -57,6 +58,17 @@ class GlimGroundThinning(Node):
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.pub = self.create_publisher(PointCloud2, "/glim_ros/points_thinned", SENSOR_STREAM)
+        # R18.2: every n-th scan, how well the scan pins x, y and yaw (terrain_hazards.planar_observability,
+        # eigenvalues ascending) on the internal /glim_ros/observability, stamped like the scan; the
+        # bridge holds GLIM's corrections while the smallest one is low (0: off). ~30-80 ms per scan.
+        self.obs_every = int(self.declare_parameter("observability_every", 5).value)
+        # R18.1: the rover's own body (same box as lidar_self_filter) is dropped before GLIM: ~5 % of a
+        # scan (front module, 0.40-0.53 m from the LiDAR) came through GLIM's 0.3 m near limit and,
+        # moving with the rover, pulls its registration towards "no motion". Empty: off.
+        self.box_min = np.array(self.declare_parameter("self_box_min", [0.0]).value, dtype=float)
+        self.box_max = np.array(self.declare_parameter("self_box_max", [0.0]).value, dtype=float)
+        self.obs_pub = self.create_publisher(Vector3Stamped, "/glim_ros/observability", 10)
+        self.scans = 0
         self.create_subscription(PointCloud2, "/sensors/lidar/points", self.on_points, SENSOR_STREAM)
 
     def on_points(self, msg):
@@ -71,12 +83,22 @@ class GlimGroundThinning(Node):
         xyz = np.stack([pts["x"], pts["y"], pts["z"]], axis=1).astype(np.float64)
         xyz = xyz[np.isfinite(xyz).all(axis=1)]
         in_base = xyz @ self.base_from_sensor[:3, :3].T + self.base_from_sensor[:3, 3]
+        if len(self.box_min) == 3 and len(self.box_max) == 3:
+            body = np.all((in_base > self.box_min) & (in_base < self.box_max), axis=1)
+            xyz, in_base = xyz[~body], in_base[~body]
         if self.fall > 0.0:
             keep = th.falling_ground(in_base, self.cell, self.band, self.keep_cell, self.plane_z, self.fall)
         else:
             keep = th.thin_ground(in_base, self.cell, self.band, self.keep_every, self.keep_cell)
         out = point_cloud2.create_cloud_xyz32(msg.header, xyz[keep].astype(np.float32))
         self.pub.publish(out)
+        self.scans += 1
+        if self.obs_every > 0 and self.scans % self.obs_every == 0:
+            ev = th.planar_observability(in_base)
+            obs = Vector3Stamped()
+            obs.header = msg.header
+            obs.vector.x, obs.vector.y, obs.vector.z = (float(v) for v in ev)
+            self.obs_pub.publish(obs)
 
 
 def main():

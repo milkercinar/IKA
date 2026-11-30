@@ -1,0 +1,63 @@
+# EXP_ROBUST_002 — GLIM girdisinden gövde süzgeci, Z6 nesnesiz düzlük ve dejenerasyon bekçisi
+
+## Deney Başlığı
+
+MVP R18.2 ([ROBUSTNESS_AND_REALISTIC_GROUND.md](../../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)).
+
+Üç değişiklik, ayrı ayrı ölçülür (tek değişken):
+
+1. **Gövde süzgeci** (`glim_ground_thinning`, `IKA_GLIM_SELF_FILTER`, varsayılan açık).
+   - Ham `/sensors/lidar/points` bulutunun ~%5'i (bir kayıtta 54 639 noktanın 2 632'si) aracın kendi gövde kutusunda, LiDAR'a 0.40–0.53 m uzakta.
+   - GLIM'in yakın mesafe sınırı 0.3 m olduğu için bu noktalar GLIM'e gidiyordu; kırpma modunda da böyleydi.
+   - Gövde araçla birlikte hareket eder; kayıt eşleşmesini "hareket yok" yönüne çeker.
+   - Kutu `lidar_self_filter` ile aynı formül (`lio_mapping.launch.py`).
+2. **Z6 nesnesiz düzlük parkuru:**
+   - dünya `rough_terrain_v0.6`: zemin 800 m, başlangıç `plain` (220, 0), 160 m içinde nesne yok, LiDAR menzili 60 m;
+   - test `test_sim_terrain_plain` (suite `robust`).
+3. **Dejenerasyon bekçisi:**
+   - `terrain_hazards.planar_observability`: taramadaki yüzey normallerinden x, y, yön için bilgi matrisinin özdeğerleri;
+   - `glim_ground_thinning` her 5 taramada bir yayınlar (`/glim_ros/observability`, iç ad alanı);
+   - `lio_map_bridge` `DegeneracyGate`: en küçük özdeğer eşiğin altına inerse GLIM düzeltmesi tutulur ve araç EKF ile en çok `degeneracy_dead_reckoning_m` (10 m, yer tutucu) konum yayınlar. Eşiğin 1.5 katında 3 ardışık ölçümle bekçi açılır ve GLIM, EKF tahminine yeniden bağlanır;
+   - `IKA_GLIM_DEGENERACY_MIN` (0: kapalı).
+
+## Hipotez
+
+Koşudan önce sabit (2026-11-30):
+
+- Z6 eşikleri (`test_sim_terrain_plain.py`):
+  - 12 m'lik karenin dört köşesi `SUCCEEDED`;
+  - her köşede `|map->base_link − gerçek| ≤ 1.0 m`.
+- Bekçi eşiği `IKA_GLIM_DEGENERACY_MIN=5`.
+  - Kayıttaki dağ koşusunda (bag_m2) en küçük özdeğer yol boyunca 13.8–70, başlangıçta ~60.
+  - Yapay nesnesiz düzlükte < 1.
+- Karşılaştırmalar ve sayılar:
+  - A) gövde süzgeci: `test_sim_terrain_mountain` 10 koşu (süzgeç açık), EXP_ROBUST_001 temel çizgisiyle (süzgeç yok);
+  - B) Z6 bekçi kapalı 5 koşu, açık 5 koşu (ikisinde de gövde süzgeci açık);
+  - C) bekçi açıkken regresyon: dağ, eğim, çukur/hendek, LiDAR kaybı, eşleme, tarama; her biri ≥10 koşu (EXP_ROBUST_001 ile aynı ölçüt). Bekçinin bu parkurlarda yanlışlıkla kapanması sayılır (köprü günlüğünde "GLIM degenerate").
+- Beklentiler (eşik değil):
+  - gövde süzgeci dağ dönüş hatasını düşürür ya da etkisizdir;
+  - Z6'da bekçi kapalıyken GLIM kayar, açıkken konum EKF kaymasıyla sınırlı kalır.
+
+## Ortam
+
+Gazebo
+
+- Experiment ID: EXP_ROBUST_002
+- Tarih/saat: 2026-11-30 –
+- Araştırmacı: Oğuzhan Elmas, insan sahibi Oğuzhan Elmas
+- Git commit / branch: `feature/robustness-r18-1-multirun`
+- Container image / config: `ika-r8` (ekransız), her koşudan önce yeniden başlatma; `scripts/run_sim_repeats.sh`, `scripts/sim_repeat_report.py`.
+- World/environment: `rough_terrain_v0.6`, `ika_survey_field`.
+
+## Kullanılan Donanım/Yazılım
+
+- Fiziksel hardware: none
+- Simülasyon: Gazebo Fortress, ROS 2 Humble, GLIM 1.2.2, Nav2.
+
+## Sonuçlar
+
+(koşular EXP_ROBUST_001 temel çizgisinden sonra)
+
+## Yorum
+
+## Karar

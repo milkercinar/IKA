@@ -324,5 +324,42 @@ def falling_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_cell_m: f
     return keep
 
 
+def planar_observability(xyz: np.ndarray, voxel_m: float = 0.5, min_points: int = 6,
+                         max_thickness: float = 0.3, lever_m: float = 5.0, max_range_m: float = 40.0) -> np.ndarray:
+    """How well a scan (in base_link) pins the rover's x, y and yaw: eigenvalues (ascending) of the
+    3x3 information matrix sum(J J^T), J = [n_x, n_y, (p x n)_z / lever_m], over the surface normals
+    n of the planar voxels (point-to-plane registration, Zhang & Singh 2016 degeneracy; X-ICP).
+
+    Flat ground has vertical normals and adds nothing; a single wall pins one direction only; trees,
+    rocks, walls around and slopes pin all three. The smallest eigenvalue is roughly the number of
+    voxels pinning the weakest direction (EXP_TERRAIN_004: GLIM ran away 1.5-14 m on a bare plain
+    where it was near zero). Voxels thicker than max_thickness x their extent (not a surface) are skipped."""
+    if len(xyz) == 0:
+        return np.zeros(3)
+    xyz = xyz[np.hypot(xyz[:, 0], xyz[:, 1]) < max_range_m]
+    if len(xyz) < min_points:
+        return np.zeros(3)
+    key = np.floor(xyz / voxel_m).astype(np.int64)
+    _, inv, counts = np.unique(key, axis=0, return_inverse=True, return_counts=True)
+    inv = inv.reshape(-1)
+    n_vox = len(counts)
+    s1 = np.zeros((n_vox, 3))
+    np.add.at(s1, inv, xyz)
+    s2 = np.zeros((n_vox, 3, 3))
+    np.add.at(s2, inv, xyz[:, :, None] * xyz[:, None, :])
+    ok = counts >= min_points
+    if not ok.any():
+        return np.zeros(3)
+    c = counts[ok][:, None]
+    mean = s1[ok] / c
+    cov = s2[ok] / c[:, :, None] - mean[:, :, None] * mean[:, None, :]
+    w, v = np.linalg.eigh(cov)                      # ascending; v[:, :, 0] is the normal
+    planar = w[:, 0] <= (max_thickness ** 2) * np.maximum(w[:, 2], 1e-12)
+    n = v[planar][:, :, 0]
+    p = mean[planar]
+    jac = np.stack([n[:, 0], n[:, 1], (p[:, 0] * n[:, 1] - p[:, 1] * n[:, 0]) / lever_m], axis=1)
+    return np.linalg.eigvalsh(jac.T @ jac)
+
+
 def yaw_of(rotation: np.ndarray) -> float:
     return math.atan2(rotation[1, 0], rotation[0, 0])

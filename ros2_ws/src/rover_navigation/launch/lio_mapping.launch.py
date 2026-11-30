@@ -147,6 +147,10 @@ def glim_config(context):
             name="glim_ground_thinning",
             output="screen",
             parameters=[{"band_m": ground_band_m, "use_sim_time": use_sim_time,
+                         # IKA_GLIM_SELF_FILTER=0 keeps the rover's own body in GLIM's input (R18.1 A/B)
+                         **({"self_box_min": self_box_min, "self_box_max": self_box_max}
+                            if EnvironmentVariable("IKA_GLIM_SELF_FILTER", default_value="1").perform(context) != "0"
+                            else {}),
                          # 'fall': the crop, but ground falling > 0.3 m below the body plane is thinned
                          **({"fall_m": 0.3, "plane_z": -dims["tracked_base"]["base_link_height_above_ground_m"]}
                             if glim_ground == "fall" else {})}],
@@ -169,7 +173,11 @@ def glim_config(context):
                     # hybrid: GLIM odometry anchored on the settled global pose (lio_map_bridge.OdomAnchor):
                     # the global pose drifted 0.6-1 m on the mountain descent while the odometry held, and
                     # the odometry alone never relocalised after a LiDAR outage (EXP_TERRAIN_004 evening)
-                    "glim_pose_source": EnvironmentVariable("IKA_GLIM_POSE_SOURCE", default_value="hybrid").perform(context)}
+                    "glim_pose_source": EnvironmentVariable("IKA_GLIM_POSE_SOURCE", default_value="hybrid").perform(context),
+                    # R18.2 degeneracy gate (0: off): smallest observability eigenvalue below which GLIM's
+                    # corrections are held (glim_ground_thinning publishes it)
+                    "degeneracy_min_eig": float(EnvironmentVariable(
+                        "IKA_GLIM_DEGENERACY_MIN", default_value="0").perform(context))}
                    if glim_ground != "crop" else {}),
             }],
         ),
@@ -203,8 +211,9 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "glim_ground",
                 default_value=EnvironmentVariable("IKA_GLIM_GROUND", default_value="thin"),
-                description="'thin' (default, R16: terrain-relative area-uniform ground thinning, glim_ground_thinning.py) or 'crop' "
-                            "(the earlier body-plane ground crop, EXP_SLAM_003).",
+                description="'thin' (default, R16: terrain-relative area-uniform ground thinning, "
+                            "glim_ground_thinning.py), 'crop' (the earlier body-plane ground crop, EXP_SLAM_003) or "
+                            "'fall' (the crop, but ground falling > 0.3 m below the body plane thinned; experiment).",
             ),
             OpaqueFunction(function=glim_config),
         ]

@@ -92,3 +92,15 @@ def test_start_anchor_removes_glim_s_initial_yaw():
     assert np.isclose(anchored[2, 1], glim_first[2, 1])          # roll/pitch (gravity) untouched
     later = fix @ (glim_first @ pose(20.0, 0.0))                 # 20 m straight ahead of the start
     assert np.allclose(later[:2, 3], [20.0, 0.0], atol=0.03)
+
+
+def test_degeneracy_gate_closes_below_the_threshold_and_reopens_with_hysteresis():
+    g = bridge.DegeneracyGate(min_eig=5.0, clear_factor=1.5, clear_n=3)
+    assert g.observe(0.0, 40.0) is None and not g.degenerate
+    assert g.observe(0.5, 2.0) == "entered" and g.degenerate
+    for t, v in ((1.0, 6.0), (1.5, 9.0), (2.0, 4.0), (2.5, 8.0), (3.0, 8.0)):  # 6 < 7.5 and 4 reset the run
+        assert g.observe(t, v) is None and g.degenerate
+    assert g.observe(3.5, 8.0) == "recovered" and not g.degenerate
+    assert g.pop_recovered() and not g.pop_recovered()
+    off = bridge.DegeneracyGate(min_eig=0.0)
+    assert off.observe(0.0, 0.0) is None and not off.degenerate

@@ -39,7 +39,7 @@ if GLIM had stopped tracking; default false.
 
 import math
 
-from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, TransformStamped
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, TransformStamped, Vector3Stamped
 from nav_msgs.msg import Odometry
 import numpy as np
 import rclpy
@@ -139,6 +139,44 @@ def consistent(candidates, max_m: float, max_rad: float) -> bool:
     return True
 
 
+class DegeneracyGate:
+    """R18.2: GLIM's corrections are held while the scans do not pin x, y and yaw.
+
+    observe() takes the smallest eigenvalue of terrain_hazards.planar_observability per evaluated scan
+    (glim_ground_thinning, /glim_ros/observability). Below min_eig the gate closes; it reopens after
+    clear_n consecutive scans at or above clear_factor x min_eig (hysteresis), and reports the reopening
+    once (pop_recovered) so the bridge can re-anchor instead of taking the drift GLIM collected meanwhile
+    (EXP_TERRAIN_004: on a bare plain GLIM ran away 1.5-14 m). min_eig <= 0 disables it."""
+
+    def __init__(self, min_eig: float, clear_factor: float = 1.5, clear_n: int = 3):
+        self.min_eig, self.clear_factor, self.clear_n = min_eig, clear_factor, clear_n
+        self.degenerate = False
+        self.good = 0
+        self.recovered = False
+        self.since = None
+        self.last = None
+
+    def observe(self, stamp: float, smallest: float):
+        self.last = smallest
+        if self.min_eig <= 0.0:
+            return None
+        if smallest < self.min_eig:
+            self.good = 0
+            if not self.degenerate:
+                self.degenerate, self.since = True, stamp
+                return "entered"
+        elif self.degenerate:
+            self.good = self.good + 1 if smallest >= self.clear_factor * self.min_eig else 0
+            if self.good >= self.clear_n:
+                self.degenerate, self.recovered, self.good = False, True, 0
+                return "recovered"
+        return None
+
+    def pop_recovered(self) -> bool:
+        out, self.recovered = self.recovered, False
+        return out
+
+
 class OdomAnchor:
     """glim_pose_source "hybrid": GLIM's odometry held on GLIM's global pose by a fixed alignment.
 
@@ -215,6 +253,12 @@ class LioMapBridge(Node):
         self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
         self.level = bool(self.declare_parameter("level_correction", True).value)
         self.anchor_to_start = bool(self.declare_parameter("anchor_map_to_start", True).value)
+        self.degeneracy = DegeneracyGate(float(self.declare_parameter("degeneracy_min_eig", 0.0).value))
+        if self.degeneracy.min_eig > 0.0:
+            self.create_subscription(Vector3Stamped, "/glim_ros/observability", self.on_observability, 10)
+        # simulation placeholder: how far the EKF alone carries the map pose while GLIM is degenerate
+        self.dead_reckoning_max_m = float(self.declare_parameter("degeneracy_dead_reckoning_m", 10.0).value)
+        self.dead_reckoning_from, self.dead_reckoned_m = None, 0.0
         self.start_fix = None  # start_anchor(), taken from the first GLIM pose
         self.level_z = None  # map -> odom z under level_correction (held; optionally follows GLIM)
         # level_z_time_constant_s > 0 makes the z follow GLIM's height with a first-order filter, frozen
@@ -252,7 +296,8 @@ class LioMapBridge(Node):
         self.tf_broadcaster = TransformBroadcaster(self)
         self.pose_pub = self.create_publisher(PoseWithCovarianceStamped, "/localization/pose", STATE_RELIABLE)
         # glim_pose_source: "global" (GLIM's globally corrected pose, loop closures included), "odom"
-        # (its odometry estimate only) or "hybrid" (the odometry on a settled global anchor, OdomAnchor). With the ground thinned, the global map closed wrong loops on flat
+        # (its odometry estimate only) or "hybrid" (the odometry on a settled global anchor, OdomAnchor).
+        # With the ground thinned, the global map closed wrong loops on flat
         # ground (submap overlap counted the ground) and moved the pose 2-4 m at the mountain foot while
         # the odometry held (EXP_TERRAIN_004, 2026-11-29).
         self.pose_source = self.declare_parameter("glim_pose_source", "global").value
@@ -275,6 +320,14 @@ class LioMapBridge(Node):
                 self.suspended = bool(parameter.value)
                 self.get_logger().warn(f"test hook: GLIM corrections {'suspended' if self.suspended else 'resumed'}")
         return SetParametersResult(successful=True)
+
+    def on_observability(self, msg):
+        change = self.degeneracy.observe(msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9, msg.vector.x)
+        if change == "entered":
+            self.get_logger().warn(f"GLIM degenerate (smallest observability {msg.vector.x:.1f} < "
+                                   f"{self.degeneracy.min_eig:.1f}): holding map -> odom, EKF dead reckoning")
+        elif change == "recovered":
+            self.get_logger().warn(f"GLIM observability back ({msg.vector.x:.1f}): re-anchoring on the next pose")
 
     def on_covariance(self, msg):
         self.covariance = list(msg.pose.covariance)
@@ -352,6 +405,28 @@ class LioMapBridge(Node):
         map_to_base = self.base_to_imu @ matrix(msg.pose.position, msg.pose.orientation) @ self.imu_to_base
         t = odom_tf.transform
         odom_to_base = matrix(t.translation, t.rotation)
+        if self.degeneracy.degenerate and self.map_to_odom is not None:
+            # Dead reckoning on the held map -> odom and the EKF, for a bounded distance only; beyond it no
+            # /localization/pose (consumers see "localization not current" and stop with a reason).
+            xy = odom_to_base[:2, 3]
+            if self.dead_reckoning_from is None:
+                self.dead_reckoning_from, self.dead_reckoned_m = xy.copy(), 0.0
+            self.dead_reckoned_m += float(np.linalg.norm(xy - self.dead_reckoning_from))
+            self.dead_reckoning_from = xy.copy()
+            if self.dead_reckoned_m <= self.dead_reckoning_max_m:
+                self.publish_pose(msg.header.stamp, self.map_to_odom @ odom_to_base)
+            self.get_logger().warn(
+                f"GLIM degenerate: correction held, EKF dead reckoning {self.dead_reckoned_m:.1f} m"
+                + ("" if self.dead_reckoned_m <= self.dead_reckoning_max_m else " (over the limit: no pose)"),
+                throttle_duration_sec=5.0)
+            return
+        self.dead_reckoning_from = None
+        if self.degeneracy.pop_recovered() and self.map_to_odom is not None:
+            # Whatever GLIM collected while degenerate is not taken: its current pose is re-anchored where
+            # the held map -> odom and the EKF put the rover (yaw and translation; gravity untouched).
+            self.start_fix = start_anchor(map_to_base, self.map_to_odom @ odom_to_base)
+            self.consecutive_rejections, self.rejected_candidates, self.relocking = 0, [], False
+            self.get_logger().warn("re-anchored GLIM on the EKF estimate after degeneracy")
         if self.anchor_to_start:
             if self.start_fix is None:
                 self.start_fix = start_anchor(map_to_base, odom_to_base)
@@ -434,8 +509,11 @@ class LioMapBridge(Node):
             self.level_z = float(candidate[2, 3])
         self.accepted_odom_xy = odom_to_base[:2, 3].copy()
 
+        self.publish_pose(msg.header.stamp, map_to_base)
+
+    def publish_pose(self, stamp, map_to_base):
         pose = PoseWithCovarianceStamped()
-        pose.header.stamp = msg.header.stamp
+        pose.header.stamp = stamp
         pose.header.frame_id = "map"
         pose.pose.pose.position.x, pose.pose.pose.position.y, pose.pose.pose.position.z = map(float, map_to_base[:3, 3])
         q = quaternion(map_to_base[:3, :3])

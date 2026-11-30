@@ -257,3 +257,32 @@ def test_falling_ground_crops_flat_ground_and_thins_ground_that_falls_away():
     assert 100 <= k[1].sum() <= 128                                  # fallen ground: one per 0.25 m cell
     assert k[2].all() and k[3][5:].all() and k[4].all()              # above the band / standing: all kept
     assert th.falling_ground(np.zeros((0, 3)), 0.5, 0.225, 0.25, plane, 0.3).size == 0
+
+
+def _ground(rng, half=15.0, n=20000):
+    return rng.uniform([-half, -half, -0.12], [half, half, -0.11], (n, 3))
+
+
+def _tree(x, y, r=0.2, h=3.0, n=300, rng=None):
+    a = rng.uniform(0, 2 * np.pi, n)
+    z = rng.uniform(0.0, h, n)
+    return np.stack([x + r * np.cos(a), y + r * np.sin(a), z], axis=1)
+
+
+def test_planar_observability_flat_ground_pins_nothing_trees_pin_everything():
+    rng = np.random.default_rng(3)
+    flat = th.planar_observability(_ground(rng))
+    assert flat[0] < 1.0                                               # bare plain: degenerate
+    trees = np.vstack([_ground(rng)] + [_tree(8 * np.cos(t), 8 * np.sin(t), rng=rng)
+                                        for t in np.linspace(0, 2 * np.pi, 8, endpoint=False)])
+    around = th.planar_observability(trees)
+    assert around[0] > 10.0 * max(flat[0], 0.1)                         # trees all around: pinned
+
+
+def test_planar_observability_one_wall_leaves_the_along_wall_direction_free():
+    rng = np.random.default_rng(4)
+    wall = np.stack([rng.uniform(-10, 10, 8000), np.full(8000, 5.0) + rng.normal(0, 0.01, 8000),
+                     rng.uniform(0, 2, 8000)], axis=1)                  # wall along x at y = 5
+    ev = th.planar_observability(np.vstack([_ground(rng), wall]))
+    assert ev[0] < 1.0 and ev[2] > 20.0                                # y pinned, x free
+    assert th.planar_observability(np.zeros((0, 3))).tolist() == [0.0, 0.0, 0.0]

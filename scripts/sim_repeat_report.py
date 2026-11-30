@@ -44,6 +44,12 @@ METRICS = {
         ("recall", rf"recall={NUM}", "last", False),
         ("precision", rf" precision={NUM}", "last", False),
     ],
+    "test_sim_terrain_plain": [
+        ("max_corner_err_m", rf"EXP_ROBUST_002 corner_\d+: .*?map->base err {NUM} m", "max", True),
+        ("end_err_m", rf"EXP_ROBUST_002 corner_3: .*?map->base err {NUM} m", "last", True),
+        ("max_glim_odom_err_m", rf"GLIM odometry err {NUM} m", "max", True),
+        ("min_observability", rf"observability min {NUM}", "min", False),
+    ],
     "test_sim_survey": [
         ("areas_completed", r"EXP_SURVEY_001: status \d+ phase (completed)", "count", False),
         ("areas_reported", r"EXP_SURVEY_001: status \d+ phase (\w+)", "count", False),
@@ -60,6 +66,8 @@ def extract(text, regex, how):
     values = [float(v) for v in found]
     if how == "max":
         return max(values)
+    if how == "min":
+        return min(values)
     return values[-1]
 
 
