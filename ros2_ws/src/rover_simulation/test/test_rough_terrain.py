@@ -5,6 +5,8 @@ import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+import numpy as np
+
 import yaml
 
 PKG = Path(__file__).resolve().parents[1]
@@ -135,18 +137,18 @@ def test_r18_lanes_rough_soil_gravel_grass_and_slippery_slab():
     assert z.max() <= 2 * sum(a for _, a in mr["waves"]) + 1e-9
     assert s["micro_relief"]["max_slope_deg"] < CONFIG["courses"]["rough_field"].get("max_slope_deg", 18.0)
     assert "models/ika_micro_relief/meshes/ika_micro_relief.obj" in files
-    # gravel: one static model, every stone inside the patch and below the 0.15 m obstacle band
-    gravel = root.find("world/model[@name='gravel_patch']")
+    # gravel: one static mesh model, every stone vertex inside the patch and below the 0.15 m obstacle band
+    assert root.find("world/include[name='gravel_patch']") is not None
     (gx0, gy0), (gx1, _), (_, gy1) = s["gravel"]["polygon"][0], s["gravel"]["polygon"][1], s["gravel"]["polygon"][2]
-    stones = gravel.findall("link/collision")
-    assert len(stones) == s["gravel"]["stones"] > 0
-    for c in stones:
-        x, y, zc = map(float, c.find("pose").text.split()[:3])
-        size = max(map(float, c.find("geometry/box/size").text.split()))
-        assert gx0 <= x <= gx1 and gy0 <= y <= gy1 and zc + size < 0.15
-    # grass: visuals only, nothing the tracks can touch
-    grass = root.find("world/model[@name='grass_patch']")
-    assert grass.findall("link/collision") == [] and len(grass.findall("link/visual")) > 0
+    v = np.array([list(map(float, ln.split()[1:])) for ln in files["models/ika_gravel/meshes/ika_gravel.obj"].splitlines()
+                  if ln.startswith("v ")])
+    assert len(v) == 36 * s["gravel"]["stones"] > 0                     # 12 triangles per stone
+    assert v[:, 0].min() >= gx0 - 0.05 and v[:, 0].max() <= gx1 + 0.05
+    assert v[:, 1].min() >= gy0 - 0.05 and v[:, 1].max() <= gy1 + 0.05 and v[:, 2].max() < 0.15
+    assert "<collision" in files["models/ika_gravel/model.sdf"]
+    # grass: one visual mesh only, nothing the tracks can touch
+    assert root.find("world/include[name='grass_patch']") is not None
+    assert "<collision" not in files["models/ika_grass/model.sdf"] and "<visual" in files["models/ika_grass/model.sdf"]
     # slippery slab: its own low friction, thin, rim below the ground
     slab = files["models/ika_slippery_lane/model.sdf"]
     assert f"<mu>{CONFIG['courses']['slippery_field']['mu']}</mu>" in slab

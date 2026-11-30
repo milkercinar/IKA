@@ -361,6 +361,58 @@ def heightfield(w: World, model: str, xs, ys, Z, color: str, mu=None):
     return gx, gy
 
 
+def rot_xyz(roll: float, pitch: float, yaw: float) -> np.ndarray:
+    """SDF pose rotation (fixed-axis roll, pitch, yaw): Rz @ Ry @ Rx."""
+    cr, sr, cp, sp, cy, sy = math.cos(roll), math.sin(roll), math.cos(pitch), math.sin(pitch), math.cos(yaw), math.sin(yaw)
+    return (np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]]) @ np.array([[cp, 0, sp], [0, 1, 0], [-sp, 0, cp]])
+            @ np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]]))
+
+
+BOX_TRIS = np.array([[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4],
+                     [2, 6, 3], [3, 6, 7], [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]])
+
+
+def box_triangles(size, pose) -> np.ndarray:
+    """(12, 3, 3) triangles of an SDF box of `size` at `pose` (x y z roll pitch yaw)."""
+    corners = np.array([[sx, sy, sz] for sx in (-0.5, 0.5) for sy in (-0.5, 0.5) for sz in (-0.5, 0.5)]) * size
+    pts = corners @ rot_xyz(*pose[3:]).T + np.asarray(pose[:3])
+    return pts[BOX_TRIS]
+
+
+def prism_triangles(radius: float, length: float, pose) -> np.ndarray:
+    """(6, 3, 3) side triangles of a triangular prism (a thin blade) along z, centred at `pose`."""
+    ang = np.array([0.0, 2 * math.pi / 3, 4 * math.pi / 3])
+    ring = np.stack([radius * np.cos(ang), radius * np.sin(ang), np.zeros(3)], axis=1)
+    lo, hi = ring - [0, 0, length / 2], ring + [0, 0, length / 2]
+    tris = []
+    for i in range(3):
+        j = (i + 1) % 3
+        tris += [[lo[i], lo[j], hi[i]], [lo[j], hi[j], hi[i]]]
+    return np.asarray(tris) @ rot_xyz(*pose[3:]).T + np.asarray(pose[:3])
+
+
+def mesh_model(w: World, model: str, tris: np.ndarray, color: str, collision: bool, mu=None):
+    """A static model of one triangle-soup OBJ mesh (flat face normals). One mesh renders and collides
+    far faster than many small shapes: 2016 blade cylinders and 720 stone boxes as separate shapes cut
+    the real-time factor of the whole world from ~0.44 to 0.13 (R18, 2026-11-30)."""
+    v = tris.reshape(-1, 3)
+    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    lines = [f"o {model}"] + [f"v {x:.4f} {y:.4f} {z:.4f}" for x, y, z in v]
+    lines += [f"vn {x:.4f} {y:.4f} {z:.4f}" for x, y, z in n]
+    lines += [f"f {3 * k + 1}//{k + 1} {3 * k + 2}//{k + 1} {3 * k + 3}//{k + 1}" for k in range(len(tris))]
+    geo = f"<geometry><mesh><uri>model://{model}/meshes/{model}.obj</uri></mesh></geometry>"
+    rgb = COLORS[color]
+    friction = w.friction() if mu is None else World(mu).friction()
+    w.files[f"models/{model}/meshes/{model}.obj"] = "\n".join(lines) + "\n"
+    w.files[f"models/{model}/model.config"] = MODEL_CONFIG.format(name=model)
+    w.files[f"models/{model}/model.sdf"] = (
+        f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{model}\"><static>true</static><link name=\"link\">"
+        + (f"<collision name=\"collision\">{geo}{friction}</collision>" if collision else "")
+        + f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
+        f"</visual></link></model></sdf>\n")
+
+
 def mountain(w: World, cfg):
     xs, ys, Z = mountain_heights(cfg)
     step = xs[1] - xs[0]
@@ -417,19 +469,15 @@ def rough_field(w: World, cfg):
     g1 = g0 + gr["length_m"]
     rng = np.random.default_rng(gr["seed"])
     n = int(round(gr["density_per_m2"] * gr["length_m"] * cfg["lane_width_m"]))
-    rgb = COLORS["gravel"]
-    parts = []
-    for k in range(n):
-        s = rng.uniform(*gr["size_m"])
+    tris = []
+    for _ in range(n):
+        st = rng.uniform(*gr["size_m"])
         x, y = rng.uniform(g0, g1), rng.uniform(oy - half, oy + half)
-        size = f"{s:.4f} {s * rng.uniform(0.6, 1.0):.4f} {s * rng.uniform(0.4, 0.7):.4f}"
-        pose = f"{x:.4f} {y:.4f} {s * 0.15:.4f} {rng.uniform(-0.3, 0.3):.4f} {rng.uniform(-0.3, 0.3):.4f} {rng.uniform(0, math.pi):.4f}"
-        geo = f"<geometry><box><size>{size}</size></box></geometry>"
-        parts.append(f"<collision name=\"c{k}\"><pose>{pose}</pose>{geo}{w.friction()}</collision>"
-                     f"<visual name=\"v{k}\"><pose>{pose}</pose>{geo}<material><ambient>{rgb} 1</ambient>"
-                     f"<diffuse>{rgb} 1</diffuse></material></visual>")
-    w.parts.append("    <model name=\"gravel_patch\"><static>true</static><link name=\"link\">"
-                   + "".join(parts) + "</link></model>\n")
+        size = np.array([st, st * rng.uniform(0.6, 1.0), st * rng.uniform(0.4, 0.7)])
+        pose = (x, y, st * 0.15, rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, math.pi))
+        tris.append(box_triangles(size, pose))
+    mesh_model(w, "ika_gravel", np.concatenate(tris), "gravel", collision=True)
+    w.parts.append("    <include><uri>model://ika_gravel</uri><name>gravel_patch</name></include>\n")
     w.structures.append({"id": "gravel", "kind": "gravel", "polygon": rect(g0, g1, oy - half, oy + half),
                          "stones": n, "size_m": gr["size_m"]})
     gx_end = g1 + cfg["goal_beyond_m"]
@@ -446,20 +494,17 @@ def grass_field(w: World, cfg):
     x1 = ox + cfg["length_m"]
     rng = np.random.default_rng(cfg["seed"])
     n = int(round(cfg["tufts_per_m2"] * cfg["length_m"] * cfg["lane_width_m"]))
-    rgb = COLORS["grass"]
-    parts = []
-    for k in range(n):
+    tris = []
+    for _ in range(n):
         tx, ty = rng.uniform(ox, x1), rng.uniform(oy - half, oy + half)
         h = rng.uniform(*cfg["height_m"])
-        for b in range(cfg["blades_per_tuft"]):
+        for _ in range(cfg["blades_per_tuft"]):
             bx, by = tx + rng.normal(0, cfg["tuft_radius_m"]), ty + rng.normal(0, cfg["tuft_radius_m"])
             bh = h * rng.uniform(0.6, 1.0)
             lean_r, lean_p = rng.normal(0, 0.15), rng.normal(0, 0.15)
-            parts.append(f"<visual name=\"g{k}_{b}\"><pose>{bx:.3f} {by:.3f} {bh / 2:.3f} {lean_r:.3f} {lean_p:.3f} 0</pose>"
-                         f"<geometry><cylinder><radius>{cfg['blade_radius_m']}</radius><length>{bh:.3f}</length></cylinder>"
-                         f"</geometry><material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>")
-    w.parts.append("    <model name=\"grass_patch\"><static>true</static><link name=\"link\">"
-                   + "".join(parts) + "</link></model>\n")
+            tris.append(prism_triangles(cfg["blade_radius_m"], bh, (bx, by, bh / 2, lean_r, lean_p, 0.0)))
+    mesh_model(w, "ika_grass", np.concatenate(tris), "grass", collision=False)
+    w.parts.append("    <include><uri>model://ika_grass</uri><name>grass_patch</name></include>\n")
     w.structures.append({"id": "grass", "kind": "grass", "polygon": rect(ox, x1, oy - half, oy + half),
                          "tufts": n, "height_m": cfg["height_m"], "collision": False})
     gx_end = x1 + cfg["goal_beyond_m"]
