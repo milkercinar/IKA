@@ -42,6 +42,11 @@ Gazebo
 
 ## Sonuçlar
 
+Keşif (sayılmaz):
+
+- Yavaş dünyada (`b681f62`, RTF 0.13): gidiş 0.54 m; dönüş 0.79 m (> 0.6, düştü), en büyük harita konum hatası 1.09 m. Köprü hızlı düzeltmeleri 2 s tutup 0.25–0.58 m sıçratıyordu.
+- Hızlı dünyada (`68e9803`, düzeltme kaydırma açık, bekçi 2.5): gidiş 0.38 m, dönüş 0.30 m, en büyük harita konum hatası 0.55 m; geçti.
+
 ## Yorum
 
 ## Karar

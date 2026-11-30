@@ -25,6 +25,20 @@ Mayın kuralı: ot belirti gizleyebilir. Otun altındaki "belirti yok" zemin asl
    `test_sim_terrain_grass` yalnız hedef hatası sınırını uygular, geçilmez payını yalnız yazar.
 2. **İstenen davranış ve eşikler**, keşiften sonra ve sayılı koşulardan önce bu kayda yazılır. Kural ([plan](../../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ot geçilebilir ama belirsiz örtüdür; ayrım yapılamıyorsa "belirsiz", asla "güvenli".
 
+### Aşama 2 tanımı (2026-11-30 22:00, keşiften sonra, sayılı koşulardan önce)
+
+Keşif (sayılmaz):
+
+- Yavaş dünyada (RTF 0.13, ayrı şekiller): gidiş geçti (0.07 m), dönüş sıkıştı (`ABORTED`); ot hücrelerinin %5.5'i geçilmez.
+- Hızlı dünyada (tek ağ, RTF 0.42; `68e9803`, bekçi 2.5): gidiş 0.11 m, dönüş 0.11 m, geçilmez pay %5.6, en büyük harita konum hatası 0.66 m.
+
+Tanım:
+
+- İstenen davranış: araç seyrek ot şeridini geçip döner. En uzun demetlerin bir kısmının geçilmez sayılması kabul edilir (ihtiyatlı). Tek ince demetler 10–40 cm'lik kazıktan LiDAR geometrisiyle ayrılamaz; bu yüzden "ot/engel ayrımı" bu deneyde iddia edilmez ve açık iş olarak kalır.
+- Eşikler (`test_sim_terrain_grass.py`, değişmedi): a) şerit sonu ve b) dönüş `SUCCEEDED`, hedefe ≤ 0.6 m. Geçilmez pay yalnız raporlanır.
+- 10 koşu; R18 ölçütü ≥ 9 `PASSED`.
+- Mayın kuralı değişmez: otun altındaki "belirti yok" zemin asla "güvenli / temiz / mayınsız" değildir.
+
 ## Ortam
 
 Gazebo

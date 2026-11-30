@@ -8,7 +8,7 @@
 #   IKA_SIM_CONTAINER  sim container with the built workspace in /tmp/IKA (default ika-r8)
 #   IKA_REPEAT_DIR     host directory for the logs (default $HOME/ika_r18_runs/<UTC stamp>)
 #   IKA_GLIM_*         passed into the container (A/B switches of lio_mapping.launch.py, e.g.
-#                      IKA_GLIM_DEGENERACY_MIN=5, IKA_GLIM_SELF_FILTER=0); recorded in runs.tsv.header
+#                      IKA_GLIM_DEGENERACY_MIN=0, IKA_GLIM_SELF_FILTER=0); recorded in runs.tsv.header
 #
 # Every run starts from a freshly restarted container: leftover processes of the previous run made
 # CycloneDDS fail at start-up ("rmw_create_node: failed to create domain", EXP_RELEASE_004). Gateway

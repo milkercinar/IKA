@@ -18,7 +18,7 @@ MVP R18.2 ([ROBUSTNESS_AND_REALISTIC_GROUND.md](../../../docs/11_testing/ROBUSTN
    - `terrain_hazards.planar_observability`: taramadaki yüzey normallerinden x, y, yön için bilgi matrisinin özdeğerleri;
    - `glim_ground_thinning` her 5 taramada bir yayınlar (`/glim_ros/observability`, iç ad alanı);
    - `lio_map_bridge` `DegeneracyGate`: en küçük özdeğer eşiğin altına inerse GLIM düzeltmesi tutulur ve araç EKF ile en çok `degeneracy_dead_reckoning_m` (10 m, yer tutucu) konum yayınlar. Eşiğin 1.5 katında 3 ardışık ölçümle bekçi açılır ve GLIM, EKF tahminine yeniden bağlanır;
-   - `IKA_GLIM_DEGENERACY_MIN` (0: kapalı).
+   - `IKA_GLIM_DEGENERACY_MIN` (0: kapalı; 2026-11-30 akşamdan beri varsayılan 2.5).
 
 ## Hipotez
 

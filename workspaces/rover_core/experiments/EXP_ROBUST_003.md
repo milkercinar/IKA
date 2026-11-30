@@ -51,7 +51,12 @@ Gazebo
 
 ## Sonuçlar
 
-(koşular EXP_ROBUST_001'den sonra)
+Keşif (sayılmaz):
+
+- Yavaş dünyada (`b681f62`, RTF 0.13): gidiş 0.49 m, yamalarda geçilmez pay 0; dönüşte araç çakılın doğu ucunda takıldı (`CANCELED`).
+- Hızlı dünyada (`68e9803`, tek ağ, bekçi 2.5): araç çakılın ortasında (x 160.8) takıldı.
+- Kök neden: kayıt (bag_gravel2), araca 0.4 m/s komut gidiyor, palet odometrisi de 0.4 m/s gösteriyor, gerçek hız 0; iki ayrı sürüşte aynı noktada (x 158.27). Dik yüzlü durağan kutu taşlar Gazebo palet modelini kilitliyor: temas normali hareketin tersine, palet itme üretemiyor. Konum doğru kaldı (GLIM, harita hatası ~0.1 m).
+- Düzeltme (`6677152`): taşlar yarı gömük yuvarlak kubbeler (aynı tohum, aynı boy ve yerleşim; gerçek çakıl da yuvarlak ve gömüktür). Aynı sürüş çakılı 0.4 m/s'de durmadan geçti.
 
 ## Yorum
 
