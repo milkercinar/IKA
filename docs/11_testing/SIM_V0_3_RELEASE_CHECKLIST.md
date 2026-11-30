@@ -46,3 +46,4 @@ Kapsam: `SIMULATION_ONLY`.
 - Merdiven (P6), eğimli tarama (P9), yan eğim (P2), taşlık geçit (P8) otonom testleri yok.
 - Engel bandı (0.15 m) ile paletin simde ölçülen basamak sınırı (~8 cm) tutarsız.
 - Elle Ground Station gösterimi yapılmadı.
+- Sağlamlık 3 koşuyla gösterildi; hata dağılımı ve gerçekçi zemin (çakıl, ot, pürüz, kaygan) R18'de ([ROBUSTNESS_AND_REALISTIC_GROUND.md](ROBUSTNESS_AND_REALISTIC_GROUND.md)).

@@ -1,5 +1,17 @@
 # Worklog - Rover Core
 
+## 2026-11-30 - R18 planı: sağlamlık ve gerçekçi zemin, R17'den önce
+
+- İnsan sorumlu: Oğuzhan Elmas ("bence hata payı çok ... gerçek testlerde yer de dümdüz olmayabilir. çakıllı, otlu ... renkli lidardan önce bu gelsin")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R18-ROBUSTNESS-PLAN-063` (planlama, kod yok)
+- Yapılanlar:
+  - `docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md`: ölçüm kuralları, Z1–Z6 zemin parkurları, yazılım işleri, dilimler, kabul;
+  - MVP planına R18 (NEXT, `Current MVP`), R17 R18'e bağlandı;
+  - ADR 2026-11-30 "Öncelik";
+  - HANDOFF (İlker bilgi).
+- Sonraki adım: R18.1 çok koşulu ölçüm ve `sim-v0.3` temel çizgisi.
+
 ## 2026-11-29/30 (akşam–gece) - Dağ çözüldü, `sim-v0.3` çıktı
 
 - İnsan sorumlu: Oğuzhan Elmas ("devam et"; 2026-11-25 sürüm yetkisi "bana sormadan çıkar")

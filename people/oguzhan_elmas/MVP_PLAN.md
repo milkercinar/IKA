@@ -1,7 +1,7 @@
 # Oğuzhan Elmas — MVP Planı
 
-Current MVP: R13
-Son güncelleme: 2026-11-23
+Current MVP: R18
+Son güncelleme: 2026-11-30
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION` ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
 Bu dosya Oğuzhan'ın bütün işlerinin sıralı, küçük ve tek tek test edilebilir MVP'lere bölünmüş halidir. Hangi AI (AI araçları) açılırsa açılsın **nerede kalındığını ve sıradaki işi buradan okur.** Ayrıntılı geçmiş [AI_WORKLOG.md](AI_WORKLOG.md) içindedir; bu dosya ileriye dönük plandır.
@@ -71,7 +71,8 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | R11 | Visual + ground-anomaly perception bağlantısı | TODO | R9, AI handoff | camera detections and detector anomaly evidence -> MQTT -> UI |
 | R12 | Hata senaryoları ve `sim-v0.1` sürümü | TODO | R10, R11 | detector/localization/network faults + safe partial/fail; yazılım kabulü ve ayrı release kararı |
 | R16 | Zorlu arazi: eğim, merdiven, negatif engeller (sim) | TODO | R6, R8, R13 | Fiziksel eğimli/merdivenli test dünyası; çukur/uçurum/merdiven boşluğuna giriş 0; eğim gir-çık; merdiven çık-in; devrilme bekçisi (`EXP_TERRAIN_*`) |
-| R17 | Yarım küre çoklu RGB renklendirme: gerçek renkli 3B harita (sim önce) | TODO | R6, R15, R16, T5; mekanik kamera montajı | Sim'de çoklu kamera düzeni; kayıt sonrası renklendirici (görünürlük, en iyi kamera, renk tutarlılığı); ayrı kalibrasyon aracı (iç, otomatik ilk tahmin, elle ayar, doğrulama; platform başına dosya); simde boz-düzelt ve renk doğruluğu ölçümü; çoklu kamera konuları ADR ile ([tasarım](../../docs/15_research/HEMISPHERE_RGB_COLORIZATION.md)) |
+| R18 | Sağlamlık kampanyası ve gerçekçi zemin: çok koşulu ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi (sim) | NEXT | R16 (`sim-v0.3`) | Her parkur ≥10 koşuda ≥9 geçme, ortalama/p95/en kötü hata; Z1–Z6 zemin parkurları; nesnesiz düzlükte kaçış yok; otta "safe/clear" yok; iki dünya tohumunda aynı sonuç ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)) |
+| R17 | Yarım küre çoklu RGB renklendirme: gerçek renkli 3B harita (sim önce) | TODO | R6, R15, R16, R18, T5; mekanik kamera montajı | Sim'de çoklu kamera düzeni; kayıt sonrası renklendirici (görünürlük, en iyi kamera, renk tutarlılığı); ayrı kalibrasyon aracı (iç, otomatik ilk tahmin, elle ayar, doğrulama; platform başına dosya); simde boz-düzelt ve renk doğruluğu ölçümü; çoklu kamera konuları ADR ile ([tasarım](../../docs/15_research/HEMISPHERE_RGB_COLORIZATION.md)) |
 | T1 | Airy 96 aday LiDAR geometrisi sim fixture'ı | TODO | R6, R7, H1 Airy aday kaydı | Datasheet revizyonlu aday profil; ön-yatay yarımküre, kör alan/modül örtmesi raporu; generic varsayılan korunur |
 | T2 | Modül durum/kimlik/profil sözleşmesi + sim tak/çıkar | TODO | R8, R13, Nisa/Ahmet modül girdisi | ADR + ROS/MQTT contract; modülsüz temel navigasyon, modülsüz survey disabled, profil geçişi duruşla |
 | T3 | Genişletilmiş görev komutları tel sözleşmesi | TODO | R9, Zeynep UI ihtiyacı | Pause/resume/cancel, set home, no-go için ADR + schema/example + Fake/Gazebo parity |
@@ -327,11 +328,35 @@ Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDA
   - EXP_TERRAIN_002 3/3 (çukur/hendek etrafından dolaşma, giriş 0, düşüş 0, konum ≤ 0.30 m); düz alan 19/19.
   - Eğim parkuru, dağ (3B yüzey) ve devrilme bekçisi `feature/r16-slopes-wip` dalında, henüz geçmiyor.
   - Tek sonraki adım: EXP_TERRAIN_003 eğim parkuru.
+- Sonraki oturumlar (2026-11-25 – 2026-11-30, `R16-SLOPES-061`): eğimler (EXP_TERRAIN_003) ve dağ (EXP_TERRAIN_004) geçti; `sim-v0.2` (2026-11-25) ve `sim-v0.3` (2026-11-30, EXP_RELEASE_004) çıktı. Merdiven, eğimli tarama ve devrilme bekçisinin senaryo testi açık. Sağlamlık R18'e taşındı.
+
+### R18 — Sağlamlık kampanyası ve gerçekçi zemin (sim)
+
+- Durum: NEXT
+- Takvim hedefi: `sim-v0.3` sonrası ilk iş; R17'den önce (Oğuzhan kararı 2026-11-30). Oğuzhan 2026-12-01 (salı) akşamına kadar başka bir Oğuzhan Elmas oturumunda test yaptıracak. Fiziksel doğrulama H hattında.
+- Hedef: hata payını ölçmek ve düşürmek; gerçek arazinin dümdüz olmayacağını öngörmek (çakıl, ot, tümsek, kaygan zemin, karışık).
+- Kapsam: [ROBUSTNESS_AND_REALISTIC_GROUND.md](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md). Zemin değerleri sim yer tutucusu. Sözleşme değişmez (gerekirse ADR). Ot ve çakıl belirti gizleyebilir; "belirti yok" asla "temiz" değil.
+- Dilimler:
+  - R18.1 çok koşulu ölçüm altyapısı + mevcut parkurların ≥10 koşuluk temel çizgisi;
+  - R18.2 GLIM dejenerasyon bekçisi + Z6 nesnesiz düzlük;
+  - R18.3 Z1 pürüz + Z2 çakıl;
+  - R18.4 Z3 ot ve örtü ayrımı;
+  - R18.5 Z4 kaygan zemin;
+  - R18.6 Z5 karışık parkur + dünya tohumu taraması;
+  - R18.7 sürüm kararı (`sim-v0.4`, Oğuzhan).
+- Kabul kriterleri:
+  - [ ] Mevcut parkurlar (dağ, eğim, çukur/hendek, LiDAR kaybı, eşleme, tarama) her biri ≥10 koşuda ≥9 geçiyor; ortalama, p95, en kötü hata kayıtlı.
+  - [ ] Z6'da kaçış yok (eşik altı konum hatası ya da gerekçeli durma).
+  - [ ] Z1–Z5'te çıkış-dönüş ve tarama ≥10 koşuda ≥9 geçiyor; çakılda sahte engel yok; otta "safe/clear" yok.
+  - [ ] İki farklı dünya tohumunda aynı sonuç.
+  - [ ] Düz alan ve `sim-v0.3` regresyonu geçiyor.
+- Çalışma kuralları: ölçüm yalnız `ika-r8`'de; her koşu öncesi konteyner yeniden başlatılır; eşikler koşudan önce; tek değişken; GLIM ayarları kayıt + tekrar oynatmayla (EXP_TERRAIN_004).
+- Son oturum: 2026-11-30 — `R18-ROBUSTNESS-PLAN-063`: Oğuzhan'ın kararıyla plan ve belge. Kod yok. Tek sonraki adım: R18.1 (çok koşulu çalıştırıcı + `sim-v0.3` temel çizgisi).
 
 ### R17 — Yarım küre çoklu RGB renklendirme: gerçek renkli 3B harita (sim önce)
 
 - Durum: TODO
-- Takvim hedefi: R16 (`sim-v0.3`) sonrası; mekanik kamera montajı girdisine bağlı. Fiziksel doğrulama H hattında.
+- Takvim hedefi: R18 (sağlamlık, Oğuzhan kararı 2026-11-30) sonrası; mekanik kamera montajı girdisine bağlı. Fiziksel doğrulama H hattında.
 - Hedef: LiDAR'ın gördüğü yarım küreyi çoklu RGB kamerayla kapsayıp 3B haritayı gerçek renginde üretmek; kalibrasyonu koddan ayrı bir araçtan yapmak (sim ve gerçek tank ayrı dosya).
 - Kapsam: [HEMISPHERE_RGB_COLORIZATION.md](../../docs/15_research/HEMISPHERE_RGB_COLORIZATION.md); ADR 2026-11-28 "Yarım Küre RGB Renklendirme". Renklendirme kayıt sonrası (canlı değil); kalibrasyon yalnız montaj değişince; İlker renkli harita üzerinde tanıma yapar.
 - Dilimler: R17.1 sim kamera düzeni ve konu ADR'si; R17.2 kayıt sonrası renklendirici (görünürlük, en iyi kamera); R17.3 renk tutarlılığı; R17.4 kalibrasyon aracı (iç, otomatik ilk tahmin, elle ayar, doğrulama); R17.5 renkli harita parçaları ve T5 aktarımı; R17.6 gerçek platform.
@@ -340,7 +365,7 @@ Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDA
   - [ ] Kalibrasyon aracında bilerek bozulan dış dönüşüm düzeltiliyor; dönme/öteleme hatası sim gerçeğine göre ölçülüyor (3/3).
   - [ ] Kalibrasyon dosyası platform başına; kod değişmeden sim ve gerçek dosya seçiliyor.
   - [ ] Düz alan ve arazi regresyonu geçiyor.
-- Son oturum: 2026-11-28 — `R17-HEMISPHERE-RGB-PLAN-062`: sahiple kapsam kararları, literatür ve proje taraması, tasarım belgesi ve plan. Kod yok. Tek sonraki adım: R17.1 (R16 sonrası).
+- Son oturum: 2026-11-28 — `R17-HEMISPHERE-RGB-PLAN-062`: sahiple kapsam kararları, literatür ve proje taraması, tasarım belgesi ve plan. Kod yok. Tek sonraki adım: R17.1 (R18 sonrası).
 
 ### T1 — Airy 96 aday LiDAR geometrisi sim fixture'ı
 

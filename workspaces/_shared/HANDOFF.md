@@ -1,5 +1,15 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-30 — Öncelik değişti: önce sağlamlık ve gerçekçi zemin (R18), renkli LiDAR (R17) sonra -> İlker (AI/Perception), herkes (bilgi)
+
+- Durum: DONE (bilgi)
+- Koordinatör: Oğuzhan Elmas (ADR 2026-11-30 "Öncelik")
+- Herkes:
+  - Rover Core sıradaki iş R18 ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): her parkur ≥10 koşu, çakıl/ot/pürüz/kaygan zemin, GLIM dejenerasyon bekçisi;
+  - sözleşmeler değişmedi.
+- İlker: R17 yarım küre renkli harita R18'den sonra başlar; renkli harita girdisi gecikir. Ot ve çakıllı zemin parkurlarının kamera ve LiDAR verisi tanıma işinde de kullanılabilir (istersen haber ver).
+- Kabul: yok (bilgi).
+
 ## 2026-11-30 — `sim-v0.3` çıktı (engebeli arazi + dağ) -> herkes (bilgi)
 
 - Durum: DONE (bilgi)

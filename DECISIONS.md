@@ -1,5 +1,27 @@
 # Decisions - Architecture Decision Log
 
+## 2026-11-30 — Öncelik: R18 Sağlamlık ve Gerçekçi Zemin, R17 Renkli LiDAR'dan Önce (planlama)
+
+Status: Accepted (Oğuzhan Elmas, 2026-11-30: "bence hata payı çok. ayriyetten şunu öngörmemiz lazım. gerçek testlerde yer de dümdüz olmayabilir. çakıllı, otlu, ya da başka şekilde. ... renkli lidardan önce bu gelsin"). Sözleşmeler değişmez (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0).
+
+Context:
+- `sim-v0.3` 3 tekrarla geçti, ama koşular arası oynama büyük (dağ dönüşü geliştirme koşularında 0.15–1.96 m).
+- Bulunan kök nedenler (GLIM ilk yönü, nesnesiz düzlükte kaçış) başka yerde de çıkabilir.
+- Sim zemini ideal: pürüzsüz düzlem, düzgün ağ, belirgin nesneler.
+
+Decision:
+1. Yeni MVP R18 ([ROBUSTNESS_AND_REALISTIC_GROUND.md](docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)):
+   - her parkur ≥10 koşu ve hata dağılımı;
+   - Z1–Z6 zemin parkurları (pürüz, çakıl, ot, kaygan, karışık, nesnesiz düzlük);
+   - GLIM dejenerasyon bekçisi, örtü/zemin ayrımı, sensör gerçekçiliği.
+2. R18, R17'den önce gelir; R17 R18'e bağlanır. `Current MVP` R18.
+3. Ölçüm kuralları: yalnız `ika-r8`; her koşu öncesi konteyner yeniden başlatılır; eşikler koşudan önce; tek değişken; GLIM ayarları kayıt + tekrar oynatmayla.
+
+Consequences:
+- R17 (yarım küre renklendirme) takvimi kayar; İlker'e bilgi (HANDOFF 2026-11-30).
+- Zemin değerleri sim yer tutucusu; Gazebo ot ve çakıl fiziğini tam taklit etmez, sınır her deneyde yazılır.
+- Ot ve çakıl belirti gizleyebilir; "belirti yok" asla "temiz" değildir.
+
 ## 2026-11-29 — R16 Dağ: Arazi Göreli GLIM Girişi, Başlangıca Sabit `map`, Karma Poz Kaynağı (simülasyon)
 
 Status: Accepted (2026-11-30, `sim-v0.3` kontrol listesi geçti: EXP_RELEASE_004; aday `4586fa2`; simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" ve "v0.3 de dağ da olsun ... bana sormadan çıkar" yetkisiyle; eğim sınırı için Oğuzhan "ileride farklılık olursa değiştiririz eğim ayarını"). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez: yeni konu, çerçeve ya da şema yok; `/glim_ros/*` GLIM'in iç ad alanıdır (ADR 2026-11-04).

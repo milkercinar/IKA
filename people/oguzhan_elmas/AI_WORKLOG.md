@@ -4,6 +4,39 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-30 — R18-ROBUSTNESS-PLAN-063 — Sağlamlık ve gerçekçi zemin planı, R17'den önce
+
+- Kayıt durumu: DONE (planlama; kod yok)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; plan değişikliğini o onayladı.
+  - "diğer Oğuzhan Elmas a geçeceğim. orada da salı akşamına kadar testler yaptıracağım. çünkü bence hata payı çok."
+  - "gerçek testlerde yer de dümdüz olmayabilir. çakıllı, otlu, ya da başka şekilde."
+  - "dökümanları buna göre güncelle, mesela renkli lidardan önce bu gelsin."
+- İstek ve kapsam: belgeleri, sonraki oturum (başka hesap) sağlamlık testleriyle başlayacak şekilde güncellemek; gerçekçi zemini plana almak; R17'nin önüne koymak.
+- Başlangıç durumu: `origin/develop` `8443c65` (`main` `5832bf3`, `sim-v0.3`).
+- Ayrıntılı yapılanlar:
+  - Plan belgesi yazıldı:
+    - neden (3 koşu istatistik değil; GLIM kök nedenleri; ideal sim zemini);
+    - ölçüm kuralları (≥10 koşu, p95, en kötü; yalnız `ika-r8`; kayıt + tekrar oynatma);
+    - Z1–Z6 zemin parkurları (pürüz, çakıl, ot, kaygan, karışık, nesnesiz düzlük);
+    - yazılım işleri (dejenerasyon bekçisi, örtü/zemin ayrımı, sensör gerçekçiliği);
+    - R18.1–R18.7 dilimleri ve kabul.
+  - MVP planı: R18 NEXT ve `Current MVP`; R17 R18'e bağlı; R16 son durum notu.
+  - ADR, test dizini, Rover Core kayıtları, HANDOFF.
+- Değiştirilen/oluşturulan dosyalar:
+  - `docs/11_testing/{ROBUSTNESS_AND_REALISTIC_GROUND.md,README.md}`;
+  - `people/oguzhan_elmas/MVP_PLAN.md`;
+  - `DECISIONS.md`;
+  - `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md}`, `workspaces/_shared/HANDOFF.md`, bu dosya.
+- Kararlar ve contract etkisi: ADR 2026-11-30 "Öncelik" (Accepted, Oğuzhan). Sözleşmeler değişmedi.
+- Doğrulama: yerel CI doğrulayıcıları; `show_person_history.py` `Current MVP: R18` gösteriyor.
+- Çalıştırılmayanlar: Gazebo testleri (belge işi).
+- Git teslimi: `feature/r18-robustness-plan` → `origin/develop`.
+- Handoff ve bağımlılıklar: HANDOFF 2026-11-30 "Öncelik değişti" (İlker bilgi).
+- Açık riskler ve TBD: zemin değerleri yer tutucu; Gazebo ot ve çakıl fiziğini tam taklit etmez.
+- Sonraki adım: R18.1 çok koşulu çalıştırıcı + `sim-v0.3` parkurlarının ≥10 koşuluk temel çizgisi.
+
 ## 2026-11-29/30 (akşam–gece) — R16-SLOPES-061 (son) — Dağ çözüldü, `sim-v0.3` çıktı
 
 - Kayıt durumu: DONE (`sim-v0.3` terfi edildi; EXP_RELEASE_004)

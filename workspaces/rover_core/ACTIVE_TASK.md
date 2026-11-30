@@ -1,8 +1,8 @@
 # Aktif Görev - Rover Core
 
-Status: DONE (`sim-v0.3` çıktı 2026-11-30: dağ dahil kabul geçti, EXP_RELEASE_004; sonraki iş R17.1 ya da dejenerasyon bekçisi, sahip seçer)
+Status: NEXT (R18 sağlamlık ve gerçekçi zemin; `sim-v0.3` çıktı 2026-11-30; R17 renkli LiDAR R18'den sonra)
 
-- Son güncelleme: 2026-11-30 (gece)
+- Son güncelleme: 2026-11-30
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talimatıyla ("yarın sabaha kadar geliştir ve testler yap"; "durma hiç. tam gaz devam et. testlere ve sonuçlarına göre aksiyonlara devam").
@@ -20,5 +20,5 @@ Status: DONE (`sim-v0.3` çıktı 2026-11-30: dağ dahil kabul geçti, EXP_RELEA
 - Son doğrulama: yerel CI doğrulayıcıları 6/6, beş çalışma profili, compose; `colcon test` (bringup ve değişmeyen interfaces hariç) 308 test 0 hata.
 - Sahip kararları (2026-11-25, verildi): `sim-v0.1` = `c78ba95` (terfi edildi); `sim-v0.2` = engebeli arazi sürümü; GLIM `NAIVE` 3 s bekleme; R16 ADR'leri onaylı; terfiyi Oğuzhan Elmas da yapabilir.
 - Açık: özniteliksiz düz sahnede GLIM kaçışı (dejenerasyon bekçisi yok); 18° yer tutucu; merdiven/yan eğim/taşlık testleri; elle GS gösterimi; Zeynep/İlker handoff'ları.
-- Sonraki adım: Oğuzhan'ın seçimi: R17.1 (sim kamera düzeni + konu ADR'si) ya da GLIM dejenerasyon bekçisi. Ekranlı konteyner `ika-gui-test` yalnız izlemek için; LiDAR kesintisi ve kabul ölçümleri `ika-r8`'de.
+- Sonraki adım: R18.1 ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): çok koşulu çalıştırıcı + özet tablo, sonra `sim-v0.3` parkurlarının (dağ, eğim, çukur/hendek, LiDAR kaybı, eşleme, tarama) ≥10 koşuluk temel çizgisi. Oğuzhan 2026-12-01 (salı) akşamına kadar başka bir Oğuzhan Elmas oturumunda test yaptıracak. Ölçüm yalnız `ika-r8`; her koşu öncesi konteyner yeniden başlatılır.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edildi.
