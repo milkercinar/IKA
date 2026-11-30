@@ -1,5 +1,17 @@
 # Worklog - Rover Core
 
+## 2026-12-01 (gece) - R18 sayılı koşular; sahte engelin kök nedeni yükseklik düzeltmesi
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam hiç durmadan devam et")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R18-ROBUSTNESS-064`
+- Yapılanlar (`feature/robustness-r18-1-multirun`):
+  - GLIM ayar tekrar oynatmaları (sıklaştırma, VGICP, yineleme): etkisiz. Oynatma betiği `lidar_timing` yanlıştı, düzeltildi.
+  - Köprü: kalıcı sanılan GLIM sapmasından sonra geri dönüş reddediliyordu (araç 0.9 m hatayla takıldı); artık hız sınırıyla geri kayıyor (`4c24f02`).
+  - Sayılı A (`e8a94ce`) pürüz düşüşleri: haritada sahte engel. Çevrimdışı harita yeniden üretimi: yer-temas düzeltmesi kendi haritasına göre ölçtüğü için pürüzlü zeminde kayıyor; dönüşte aynı zemin 0.1–0.2 m alçakta. Zemin-çapalı yükseklik hizalaması (`99ff898`): şeritte sahte engel 62 → 0, dağda ideale eşit.
+- Sonuç: birim 35/35; A koşuları sürüyor, B planı sırada.
+- Sonraki adım: A özeti, B koşuları, R18 kararı.
+
 ## 2026-11-30 (gün–akşam) - R18.1 temel çizgi 50/50, keşifte dört kök neden
 
 - İnsan sorumlu: Oğuzhan Elmas ("sonuçlar geldikçe düzeltmeler yap. bu böyle en iyi şekline gelene kadar devam et"; "hiç durmadan devam et")

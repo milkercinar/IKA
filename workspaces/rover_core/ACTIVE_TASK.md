@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (R18 sağlamlık ve gerçekçi zemin; R17 renkli LiDAR R18 "en iyi hal" kararından sonra)
 
-- Son güncelleme: 2026-11-30 (akşam)
+- Son güncelleme: 2026-12-01 (gece)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talimatıyla ("sonuçlar geldikçe düzeltmeler yap. bu böyle en iyi şekline gelene kadar devam et ... Emin olduğun anda ... lidar renklendirmeye geçelim"; "hiç durmadan devam et").
@@ -16,8 +16,8 @@ Status: IN_PROGRESS (R18 sağlamlık ve gerçekçi zemin; R17 renkli LiDAR R18 "
   - `rover_bringup` (`test_sim_terrain_plain`, `lane_course.py` + `test_sim_terrain_{rough,grass,slippery}`, suite `robust`).
 
   ROS/MQTT sözleşmesi değişmedi; yeni konu yalnız iç ad alanında (`/glim_ros/observability`).
-- Mevcut kontrol noktası: EXP_ROBUST_001 temel çizgisi (`sim-v0.3`) beş testte 50/50; tarama ×10 bekliyor. Keşifte dört kök neden bulundu ve üçü düzeltildi (EXP_ROBUST_002 değişiklik notu, WORKLOG).
-- Son doğrulama: `rover_navigation` birim 31/31, `rover_simulation` dünya testi 8/8; Z6 bekçi açık keşif koşusu geçti (köşe hatası ≤ 0.65 m).
+- Mevcut kontrol noktası: sayılı A koşuları (`e8a94ce`) sürüyor; pürüzde 3/6 düşüş analiz edildi. Düzeltmeler `4c24f02` (köprü geri dönüş) ve `99ff898` (zemin-çapalı yükseklik hizalaması); B planı sırada (EXP_ROBUST_003).
+- Son doğrulama: `rover_navigation` birim 35/35 (ana makinede, ROS taklitli); çevrimdışı harita yeniden üretimi (dört kayıt); A koşuları `ika-r8`'de.
 - Açık: ot örtüsü haritada (EXP_ROBUST_004 davranış tanımı); dağ, pürüz, kaygan zeminin hızlı dünyada yeniden keşfi; sayılı A/B ve regresyon koşuları; tarama ×10 temel çizgisi.
-- Sonraki adım: keşif 3 sonuçları → sayılı koşular (EXP_ROBUST_002 A/B/C, 003, 005), ot için harita kuralı → `develop` teslimi.
+- Sonraki adım: A özetini EXP_ROBUST_002–005'e yaz → B koşuları → R18 kararı → `develop` teslimi.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

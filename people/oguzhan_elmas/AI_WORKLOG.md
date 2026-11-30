@@ -4,6 +4,32 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-01 (gece) — R18-ROBUSTNESS-064 — Sayılı koşular, sahte engel ve köprü kilitlenmesi kök nedenleri
+
+- Kayıt durumu: IN_PROGRESS (`feature/robustness-r18-1-multirun`, henüz `develop`'a gitmedi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. "tamam hiç durmadan devam et"
+- İstek ve kapsam: R18'i ölç, düzelt, yeniden ölç; en iyi hal kararından sonra R17.
+- Başlangıç durumu: dal `e8a94ce` (bekçi 1.0, kaydırma, çakıl kubbe).
+- Ayrıntılı yapılanlar:
+  - GLIM ayar tekrar oynatmaları (5 ayar × 2): etkisiz; VGICP kötü. Oynatma betiği canlıdan farklı `lidar_timing` kullanıyordu; düzeltildi ve kayda sınır olarak yazıldı.
+  - Köprü kilitlenmesi: GLIM'in 0.74 m'lik geçici sapması kalıcı sanılıp kabul edildi, geri dönüşü reddedildi, araç 0.9 m hatayla takıldı. Düzeltme: sıçramadan önceki düzeltmeye dönüş hız sınırıyla izleniyor (`returning()`).
+  - Gece sayılı A koşuları başladı (pürüz, kaygan, ot, dağ ×10; düzlük bekçi açık/kapalı ×5).
+  - Pürüz düşüşlerinin ikisi haritada sahte engel. Kayıtlı taramalardan haritayı çevrimdışı yeniden üreten düzenek kuruldu. Kök neden yer-temas yükseklik düzeltmesinin kendi haritasına göre ölçmesi: pürüzlü zeminde kusursuz konumla bile 28 m'de −0.12 m kayıyor.
+  - Zemin-çapalı yükseklik hizalaması: hücre zemini ilk 3 taramada sabitlenir, her tarama bu sabit zemine göre dikeyde kaydırılır. Pürüz şeridinde sahte engel 62 → 0; dağda yapay kaymayla 1080 (ideal 1094, eski 1270); iki çakıl kaydında 8/17/3 → 0.
+  - Seyrek açık alanda GLIM'in hareket yönü hatası (şerit sonunda 0.79 m) açık sınır olarak kaydedildi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_navigation/{scripts/{lio_map_bridge.py,map_projection.py,terrain_hazards.py},config/map_projection.yaml,test/{test_lio_map_bridge.py,test_terrain_hazards.py}}`;
+  - `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md,experiments/EXP_ROBUST_003.md}`, bu dosya.
+- Kararlar ve contract etkisi: sözleşme değişmedi. `map_projection` yer-temas düzeltmesi kapatıldı, yerine çapalı hizalama (yapılandırma). Test eşikleri değişmedi.
+- Doğrulama: `rover_navigation` birim 35/35 (ana makine, ROS taklitli); çevrimdışı harita ve köprü yeniden üretimi.
+- Çalıştırılmayanlar: yeni kodla sim koşuları (B planı, A bitince otomatik); konteynerde `colcon test`; yerel CI doğrulayıcıları.
+- Git teslimi: feature dalında `4c24f02`, `99ff898`, `3988d05`; `develop` bekliyor.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: çapalı hizalama eğim, çukur ve tarama parkurlarında henüz koşulmadı (B planında); seyrek alanda GLIM hatası.
+- Sonraki adım: A özeti, B koşuları, R18 kararı, `develop` teslimi.
+
 ## 2026-11-30 (gün–akşam) — R18-ROBUSTNESS-064 — Temel çizgi 50/50, yeni zeminde dört kök neden
 
 - Kayıt durumu: IN_PROGRESS (`feature/robustness-r18-1-multirun`, henüz `develop`'a gitmedi)
