@@ -81,6 +81,14 @@ Oğuzhan, 2026-11-30: "bence hata payı çok. ayriyetten şunu öngörmemiz laz�
    - palet kayması.
 
    Değerler aday donanım verisi gelene kadar yer tutucu (uydurma kalibrasyon yok).
+
+   - Bugünkü simülasyon sensörleri iyimser (2026-11-30):
+     - IMU'da sapma yok, jiroskop gürültüsü çok düşük (0.0002);
+     - LiDAR'da hareket bozulması (taramanın dönerken kayması) yok.
+
+     Simülasyonda geçen bir parkur, gerçek sensörde daha kötü sonuç verebilir.
+   - İleride ayrı bir "MEMS yer tutucu" sensör profili (sapma ve gürültü açık) ile aynı parkurlar yeniden ölçülebilir; değerler aday IMU veri sayfası gelince sabitlenir.
+   - Açık arazide asıl çözüm GNSS'tir (UM982 aday; envanter kanıtı değil). Dejenerasyon bekçisi simülasyonda yalnız zararı sınırlar; GNSS füzyonu ayrı bir iştir ve sözleşme değişikliği gerekiyorsa ADR ister.
 5. **Regresyon:** bulunan kök nedenler için test.
    - `map` başlangıç yönünde (GLIM ilk yönü);
    - LiDAR kesintisinden kurtulma;

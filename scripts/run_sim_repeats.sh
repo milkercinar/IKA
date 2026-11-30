@@ -7,6 +7,8 @@
 # Env:
 #   IKA_SIM_CONTAINER  sim container with the built workspace in /tmp/IKA (default ika-r8)
 #   IKA_REPEAT_DIR     host directory for the logs (default $HOME/ika_r18_runs/<UTC stamp>)
+#   IKA_GLIM_*         passed into the container (A/B switches of lio_mapping.launch.py, e.g.
+#                      IKA_GLIM_DEGENERACY_MIN=5, IKA_GLIM_SELF_FILTER=0); recorded in runs.tsv.header
 #
 # Every run starts from a freshly restarted container: leftover processes of the previous run made
 # CycloneDDS fail at start-up ("rmw_create_node: failed to create domain", EXP_RELEASE_004). Gateway
@@ -25,7 +27,9 @@ for spec in "$@"; do
   [[ "$spec" =~ ^test_[a-z0-9_]+:[0-9]+$ ]] || { echo "bad spec '$spec' (want test_name:count)" >&2; exit 2; }
 done
 mkdir -p "$OUT"
-echo "candidate $CANDIDATE container $CONTAINER" > "$OUT/runs.tsv.header"
+PASS_ENV=()
+for name in $(compgen -e | grep -E '^IKA_GLIM_' | sort); do PASS_ENV+=(-e "$name=${!name}"); done
+echo "candidate $CANDIDATE container $CONTAINER env ${PASS_ENV[*]:-none}" > "$OUT/runs.tsv.header"
 echo "logs: $OUT"
 
 for spec in "$@"; do
@@ -40,7 +44,7 @@ for spec in "$@"; do
     fi
     sleep 3
     start=$(date +%s)
-    line=$(docker exec "$CONTAINER" bash -c "cd /tmp/IKA && IKA_CANDIDATE_COMMIT=$CANDIDATE \
+    line=$(docker exec "${PASS_ENV[@]}" "$CONTAINER" bash -c "cd /tmp/IKA && IKA_CANDIDATE_COMMIT=$CANDIDATE \
       IKA_ACCEPTANCE_DIR=/tmp/ika_repeats/$test/$i bash scripts/run_sim_acceptance.sh $test 2>&1 \
       | grep -E '^$test: '" | tail -1)
     wall=$(( $(date +%s) - start ))
