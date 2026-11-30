@@ -45,6 +45,8 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_terrain_mountain.py TIMEOUT 4800)
   # R18.2 Z6 featureless plain (EXP_ROBUST_002); not in the release suites yet.
   add_launch_test(test/test_sim_terrain_plain.py TIMEOUT 2400)
+  # R18.3 Z1 micro relief + Z2 gravel lane (EXP_ROBUST_003).
+  add_launch_test(test/test_sim_terrain_rough.py TIMEOUT 2400)
   # R14 suspected-hazard keep-out and replanning (EXP_HAZARD_001).
   add_launch_test(test/test_sim_hazard.py TIMEOUT 3600)
   # Headless end-to-end survey over MQTT through rover_gateway (MVP R9, EXP_GATEWAY_001);

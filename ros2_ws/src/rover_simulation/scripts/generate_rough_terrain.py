@@ -65,7 +65,8 @@ HEADER = """<?xml version="1.0"?>
 """
 FOOTER = "  </world>\n</sdf>\n"
 COLORS = {"bark": "0.30 0.22 0.15", "leaves": "0.20 0.34 0.15", "ground": "0.55 0.52 0.45", "ramp": "0.50 0.45 0.38", "plateau": "0.47 0.42 0.35",
-          "stair": "0.60 0.60 0.62", "wall": "0.45 0.45 0.50", "rock": "0.42 0.40 0.37", "step": "0.55 0.55 0.58"}
+          "stair": "0.60 0.60 0.62", "wall": "0.45 0.45 0.50", "rock": "0.42 0.40 0.37", "step": "0.55 0.55 0.58",
+          "soil": "0.50 0.44 0.36", "gravel": "0.58 0.56 0.52"}
 
 
 MOUNTAIN = "ika_rough_mountain"
@@ -327,34 +328,44 @@ def mountain_heights(cfg):
     return xs, ys, Z
 
 
-def mountain(w: World, cfg):
-    xs, ys, Z = mountain_heights(cfg)
+def heightfield(w: World, model: str, xs, ys, Z, color: str, mu=None):
+    """A static triangle-mesh surface (OBJ with vertex normals) as its own model; returns (gx, gy)."""
     step = xs[1] - xs[0]
     gy, gx = np.gradient(Z, step)
     norm = np.sqrt(gx * gx + gy * gy + 1.0)
-    n = len(xs)
-    lines = ["o mountain"]
-    for i in range(n):
-        for j in range(n):
+    nx, ny = len(xs), len(ys)
+    lines = [f"o {'mountain' if model == MOUNTAIN else model}"]
+    for i in range(ny):
+        for j in range(nx):
             lines.append(f"v {xs[j]:.3f} {ys[i]:.3f} {Z[i, j]:.4f}")
-    for i in range(n):
-        for j in range(n):
+    for i in range(ny):
+        for j in range(nx):
             lines.append(f"vn {-gx[i, j] / norm[i, j]:.5f} {-gy[i, j] / norm[i, j]:.5f} {1 / norm[i, j]:.5f}")
-    for i in range(n - 1):
-        for j in range(n - 1):
-            a = i * n + j + 1
-            b, c, d = a + 1, a + n, a + n + 1
+    for i in range(ny - 1):
+        for j in range(nx - 1):
+            a = i * nx + j + 1
+            b, c, d = a + 1, a + nx, a + nx + 1
             lines.append(f"f {a}//{a} {b}//{b} {c}//{c}")
             lines.append(f"f {b}//{b} {d}//{d} {c}//{c}")
-    geo = f"<geometry><mesh><uri>model://{MOUNTAIN}/meshes/mountain.obj</uri></mesh></geometry>"
-    rgb = COLORS["plateau"]
-    w.files[f"models/{MOUNTAIN}/meshes/mountain.obj"] = "\n".join(lines) + "\n"
-    w.files[f"models/{MOUNTAIN}/model.config"] = MODEL_CONFIG.format(name=MOUNTAIN)
-    w.files[f"models/{MOUNTAIN}/model.sdf"] = (
-        f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{MOUNTAIN}\"><static>true</static>"
-        f"<link name=\"link\"><collision name=\"collision\">{geo}{w.friction()}</collision>"
+    mesh = "mountain.obj" if model == MOUNTAIN else f"{model}.obj"
+    geo = f"<geometry><mesh><uri>model://{model}/meshes/{mesh}</uri></mesh></geometry>"
+    rgb = COLORS[color]
+    friction = w.friction() if mu is None else World(mu).friction()
+    w.files[f"models/{model}/meshes/{mesh}"] = "\n".join(lines) + "\n"
+    w.files[f"models/{model}/model.config"] = MODEL_CONFIG.format(name=model)
+    w.files[f"models/{model}/model.sdf"] = (
+        f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{model}\"><static>true</static>"
+        f"<link name=\"link\"><collision name=\"collision\">{geo}{friction}</collision>"
         f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
         f"</visual></link></model></sdf>\n")
+    return gx, gy
+
+
+def mountain(w: World, cfg):
+    xs, ys, Z = mountain_heights(cfg)
+    step = xs[1] - xs[0]
+    n = len(xs)
+    gx, gy = heightfield(w, MOUNTAIN, xs, ys, Z, "plateau")
     w.parts.append(f"    <include><uri>model://{MOUNTAIN}</uri><name>mountain</name></include>\n")
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
     half = cfg["size_m"] / 2
@@ -365,6 +376,65 @@ def mountain(w: World, cfg):
                          "share_above_30_deg": round(float((slope > 30).mean()), 3),
                          "grid": {"x0": round(float(xs[0]), 3), "y0": round(float(ys[0]), 3), "step_m": round(float(step), 3),
                                   "n": n, "heights_m": [[round(float(v), 3) for v in row] for row in Z]}})
+
+
+def micro_relief_heights(cfg, x0, x1, y0, y1):
+    """Seeded rough soil: per [wavelength, amplitude] scale, six random-direction plane waves (normalised
+    to that amplitude), summed; lifted to >= 0, tapered to the ground at the border and sunk sink_m so
+    no surface lies coplanar with the ground plane (EXP_TERRAIN_004 mesh-border lesson)."""
+    g = cfg["grid_m"]
+    xs = np.arange(x0, x1 + g / 2, g)
+    ys = np.arange(y0, y1 + g / 2, g)
+    X, Y = np.meshgrid(xs, ys)
+    rng = np.random.default_rng(cfg["seed"])
+    Z = np.zeros_like(X)
+    for wavelength, amplitude in cfg["waves"]:
+        part = np.zeros_like(X)
+        for _ in range(6):
+            a = rng.uniform(0, math.pi)
+            part += np.sin(2 * math.pi / wavelength * (X * math.cos(a) + Y * math.sin(a)) + rng.uniform(0, 2 * math.pi))
+        Z += amplitude * part / np.abs(part).max()
+    edge = np.minimum.reduce([X - xs[0], xs[-1] - X, Y - ys[0], ys[-1] - Y])
+    taper = np.clip(edge / cfg["edge_taper_m"], 0, 1)
+    return xs, ys, taper * taper * (3 - 2 * taper) * (Z - Z.min()) - cfg["sink_m"]
+
+
+def rough_field(w: World, cfg):
+    """R18.3 Z1 + Z2 lane along +x from origin (lane centre, west end): micro-relief soil, a gap, then
+    gravel (small static stones in one model). Simulation placeholders, not a site survey."""
+    ox, oy = cfg["origin"]
+    half = cfg["lane_width_m"] / 2
+    mr, gr = cfg["micro_relief"], cfg["gravel"]
+    x1 = ox + mr["length_m"]
+    xs, ys, Z = micro_relief_heights(mr, ox, x1, oy - half, oy + half)
+    gx, gy = heightfield(w, "ika_micro_relief", xs, ys, Z, "soil")
+    w.parts.append("    <include><uri>model://ika_micro_relief</uri><name>micro_relief</name></include>\n")
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    w.structures.append({"id": "micro_relief", "kind": "micro_relief", "polygon": rect(ox, x1, oy - half, oy + half),
+                         "edge_taper_m": mr["edge_taper_m"], "peak_to_peak_m": round(float(Z.max() - Z.min()), 3),
+                         "max_slope_deg": round(float(slope.max()), 1)})
+    g0 = x1 + cfg["gap_m"]
+    g1 = g0 + gr["length_m"]
+    rng = np.random.default_rng(gr["seed"])
+    n = int(round(gr["density_per_m2"] * gr["length_m"] * cfg["lane_width_m"]))
+    rgb = COLORS["gravel"]
+    parts = []
+    for k in range(n):
+        s = rng.uniform(*gr["size_m"])
+        x, y = rng.uniform(g0, g1), rng.uniform(oy - half, oy + half)
+        size = f"{s:.4f} {s * rng.uniform(0.6, 1.0):.4f} {s * rng.uniform(0.4, 0.7):.4f}"
+        pose = f"{x:.4f} {y:.4f} {s * 0.15:.4f} {rng.uniform(-0.3, 0.3):.4f} {rng.uniform(-0.3, 0.3):.4f} {rng.uniform(0, math.pi):.4f}"
+        geo = f"<geometry><box><size>{size}</size></box></geometry>"
+        parts.append(f"<collision name=\"c{k}\"><pose>{pose}</pose>{geo}{w.friction()}</collision>"
+                     f"<visual name=\"v{k}\"><pose>{pose}</pose>{geo}<material><ambient>{rgb} 1</ambient>"
+                     f"<diffuse>{rgb} 1</diffuse></material></visual>")
+    w.parts.append("    <model name=\"gravel_patch\"><static>true</static><link name=\"link\">"
+                   + "".join(parts) + "</link></model>\n")
+    w.structures.append({"id": "gravel", "kind": "gravel", "polygon": rect(g0, g1, oy - half, oy + half),
+                         "stones": n, "size_m": gr["size_m"]})
+    gx_end = g1 + cfg["goal_beyond_m"]
+    w.structures.append({"id": "rough_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
+                         "polygon": rect(g1, gx_end + 1.0, oy - half, oy + half)})
 
 
 def bbox(poly):
@@ -559,6 +629,8 @@ def generate(config: dict):
     mountain_features(w, courses["mountain"])
     mountain_apron_trees(w, courses["mountain"], config["starts"])
     mountain_summit_rocks(w, courses["mountain"])
+    if "rough_field" in courses:
+        rough_field(w, courses["rough_field"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,

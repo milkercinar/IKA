@@ -1,6 +1,6 @@
 schema_version: "1.0"
 status: simulation_only
-revision: rough_terrain_v0.6   # v0.6 (2026-11-30): ground 800 m, featureless plain start (Z6, R18.2); v0.5 (2026-11-29): a feature margin west of the scatter area; v0.4 (2026-11-26): trees on the mountain apron, trees/rocks on the dome top; v0.3: boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
+revision: rough_terrain_v0.6   # v0.6 (2026-11-30): ground 800 m, featureless plain start (Z6, R18.2), rough field lane (Z1 micro relief + Z2 gravel, R18.3); v0.5 (2026-11-29): a feature margin west of the scatter area; v0.4 (2026-11-26): trees on the mountain apron, trees/rocks on the dome top; v0.3: boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
 evidence_source: generic_mountainous_rocky_terrain_assumption_not_site_survey
 # MVP R16 rough-terrain test world (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı",
 # docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md). Every course has real
@@ -75,6 +75,23 @@ courses:
         size_m: [0.5, 0.8]
         trees: 4                 # the first ones are trees: on a convex top the crop drops the ground below the
                                  # body plane, low rocks barely clear the band (hm20/hm21: GLIM 1-2 m)
+  rough_field:       # R18.3 Z1 + Z2 (ROBUSTNESS_AND_REALISTIC_GROUND.md): one lane along +x, placeholders
+    origin: [140.0, 150.0]       # lane centre, west end; 165 m from the Z6 plain start, own features around
+    lane_width_m: 6.0
+    micro_relief:                # Z1 rough soil: seeded plane waves [wavelength m, amplitude m]
+      length_m: 12.0
+      grid_m: 0.1
+      seed: 20261130
+      waves: [[1.0, 0.015], [2.5, 0.025], [5.0, 0.03]]
+      edge_taper_m: 0.8
+      sink_m: 0.01
+    gap_m: 2.0
+    gravel:                      # Z2: small static stones (one model), half buried
+      length_m: 10.0
+      seed: 20261131
+      density_per_m2: 12.0
+      size_m: [0.02, 0.06]
+    goal_beyond_m: 2.0
   rocks:             # P8: seeded rock field on flat ground
     origin: [-30.0, 40.0]
     size_m: [12.0, 12.0]
@@ -95,6 +112,10 @@ scatter:               # trees and boulders for localization features (EXP_TERRA
       area_m: [-90.0, -60.0, -60.0, 70.0]   # ran away 1.5-14 m (EXP_TERRAIN_004, 2026-11-29); same density
       trees: {count: 27, trunk_radius_m: [0.12, 0.3], height_m: [3.0, 7.0], canopy_radius_m: [1.0, 2.0]}
       boulders: {count: 15, size_m: [0.4, 1.2]}
+    - seed: 20261132                   # R18.3 rough field (x 140-166, y 147-153): localization features
+      area_m: [115.0, 195.0, 120.0, 180.0]   # around it at the scatter density, so the lane measures the
+      trees: {count: 34, trunk_radius_m: [0.12, 0.3], height_m: [3.0, 7.0], canopy_radius_m: [1.0, 2.0]}  # ground
+      boulders: {count: 18, size_m: [0.4, 1.2]}
   on_plateau:                          # boulders on the plateau top (obstacles + features), fixed spots clear of the
     size_m: 0.6                        # test routes (r2: a random one sat 1.4 m from goal a and blocked it)
     at: [[-37.5, 5.5], [-23.0, 5.5], [-30.5, -6.0]]
@@ -105,4 +126,5 @@ starts:                # spawn poses (world x, y, z of the ground under base_lin
   plateau_top: [-24.0, -4.0, 1.5, 3.14159]
   rocks: [-40.0, 40.0, 0.0, 0.0]
   mountain: [-52.0, -40.0, 0.0, 0.0]
+  rough_field: [137.0, 150.0, 0.0, 0.0]   # R18.3: 3 m west of the micro-relief lane
   plain: [220.0, 0.0, 0.0, 0.0]   # Z6 featureless plain (R18.2): nothing within 160 m, bare ground only

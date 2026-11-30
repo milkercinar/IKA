@@ -50,6 +50,14 @@ METRICS = {
         ("max_glim_odom_err_m", rf"GLIM odometry err {NUM} m", "max", True),
         ("min_observability", rf"observability min {NUM}", "min", False),
     ],
+    "test_sim_terrain_rough": [
+        ("lane_end_goal_m", rf"a_lane_end: status \d+.*?{NUM} m from the goal", "last", True),
+        ("back_goal_m", rf"EXP_ROBUST_003 b_back: status \d+.*?{NUM} m from the goal", "last", True),
+        ("relief_false_lethal", rf"micro_relief {NUM} of", "last", True),
+        ("gravel_false_lethal", rf"gravel {NUM} of", "last", True),
+        ("max_map_err_m", rf"max map pose error {NUM} m", "last", True),
+        ("max_tilt_deg", rf"max \|roll\|/\|pitch\| {NUM} deg", "last", True),
+    ],
     "test_sim_survey": [
         ("areas_completed", r"EXP_SURVEY_001: status \d+ phase (completed)", "count", False),
         ("areas_reported", r"EXP_SURVEY_001: status \d+ phase (\w+)", "count", False),
