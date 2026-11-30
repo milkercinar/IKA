@@ -66,7 +66,7 @@ HEADER = """<?xml version="1.0"?>
 FOOTER = "  </world>\n</sdf>\n"
 COLORS = {"bark": "0.30 0.22 0.15", "leaves": "0.20 0.34 0.15", "ground": "0.55 0.52 0.45", "ramp": "0.50 0.45 0.38", "plateau": "0.47 0.42 0.35",
           "stair": "0.60 0.60 0.62", "wall": "0.45 0.45 0.50", "rock": "0.42 0.40 0.37", "step": "0.55 0.55 0.58",
-          "soil": "0.50 0.44 0.36", "gravel": "0.58 0.56 0.52"}
+          "soil": "0.50 0.44 0.36", "gravel": "0.58 0.56 0.52", "grass": "0.36 0.48 0.20", "mud": "0.38 0.31 0.24"}
 
 
 MOUNTAIN = "ika_rough_mountain"
@@ -437,6 +437,58 @@ def rough_field(w: World, cfg):
                          "polygon": rect(g1, gx_end + 1.0, oy - half, oy + half)})
 
 
+def grass_field(w: World, cfg):
+    """R18.4 Z3: a grass lane. Tufts of thin blades as visuals only (no collision): the GPU LiDAR sees
+    them, the tracks drive through. Gazebo cannot bend or part grass; this only approximates the
+    returns of a porous cover. Simulation placeholders."""
+    ox, oy = cfg["origin"]
+    half = cfg["lane_width_m"] / 2
+    x1 = ox + cfg["length_m"]
+    rng = np.random.default_rng(cfg["seed"])
+    n = int(round(cfg["tufts_per_m2"] * cfg["length_m"] * cfg["lane_width_m"]))
+    rgb = COLORS["grass"]
+    parts = []
+    for k in range(n):
+        tx, ty = rng.uniform(ox, x1), rng.uniform(oy - half, oy + half)
+        h = rng.uniform(*cfg["height_m"])
+        for b in range(cfg["blades_per_tuft"]):
+            bx, by = tx + rng.normal(0, cfg["tuft_radius_m"]), ty + rng.normal(0, cfg["tuft_radius_m"])
+            bh = h * rng.uniform(0.6, 1.0)
+            lean_r, lean_p = rng.normal(0, 0.15), rng.normal(0, 0.15)
+            parts.append(f"<visual name=\"g{k}_{b}\"><pose>{bx:.3f} {by:.3f} {bh / 2:.3f} {lean_r:.3f} {lean_p:.3f} 0</pose>"
+                         f"<geometry><cylinder><radius>{cfg['blade_radius_m']}</radius><length>{bh:.3f}</length></cylinder>"
+                         f"</geometry><material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>")
+    w.parts.append("    <model name=\"grass_patch\"><static>true</static><link name=\"link\">"
+                   + "".join(parts) + "</link></model>\n")
+    w.structures.append({"id": "grass", "kind": "grass", "polygon": rect(ox, x1, oy - half, oy + half),
+                         "tufts": n, "height_m": cfg["height_m"], "collision": False})
+    gx_end = x1 + cfg["goal_beyond_m"]
+    w.structures.append({"id": "grass_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
+                         "polygon": rect(x1, gx_end + 1.0, oy - half, oy + half)})
+
+
+def slippery_field(w: World, cfg):
+    """R18.5 Z4: a low-friction lane (mud / wet grass placeholder): a flat mesh slab cfg['raise_m'] above the
+    ground with a tapered rim and friction cfg['mu'], so the tracks slip on it. Simulation placeholder."""
+    ox, oy = cfg["origin"]
+    half = cfg["lane_width_m"] / 2
+    x1 = ox + cfg["length_m"]
+    g = cfg["grid_m"]
+    xs = np.arange(ox, x1 + g / 2, g)
+    ys = np.arange(oy - half, oy + half + g / 2, g)
+    X, Y = np.meshgrid(xs, ys)
+    edge = np.minimum.reduce([X - xs[0], xs[-1] - X, Y - ys[0], ys[-1] - Y])
+    taper = np.clip(edge / cfg["edge_taper_m"], 0, 1)
+    Z = taper * (cfg["raise_m"] + cfg["sink_m"]) - cfg["sink_m"]
+    heightfield(w, "ika_slippery_lane", xs, ys, Z, "mud", mu=cfg["mu"])
+    w.parts.append("    <include><uri>model://ika_slippery_lane</uri><name>slippery_lane</name></include>\n")
+    w.structures.append({"id": "slippery", "kind": "slippery", "polygon": rect(ox, x1, oy - half, oy + half),
+                         "mu": cfg["mu"], "raise_m": cfg["raise_m"], "edge_taper_m": cfg["edge_taper_m"]})
+    gx_end = x1 + cfg["goal_beyond_m"]
+    w.structures.append({"id": "slippery_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
+                         "polygon": rect(x1, gx_end + 1.0, oy - half, oy + half)})
+
+
 def bbox(poly):
     xs, ys = [p[0] for p in poly], [p[1] for p in poly]
     return min(xs), max(xs), min(ys), max(ys)
@@ -631,6 +683,10 @@ def generate(config: dict):
     mountain_summit_rocks(w, courses["mountain"])
     if "rough_field" in courses:
         rough_field(w, courses["rough_field"])
+    if "grass_field" in courses:
+        grass_field(w, courses["grass_field"])
+    if "slippery_field" in courses:
+        slippery_field(w, courses["slippery_field"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,

@@ -92,6 +92,27 @@ courses:
       density_per_m2: 12.0
       size_m: [0.02, 0.06]
     goal_beyond_m: 2.0
+  grass_field:       # R18.4 Z3: grass lane 12 m south of the rough lane, visual-only tufts (LiDAR sees, tracks pass)
+    origin: [140.0, 138.0]
+    lane_width_m: 6.0
+    length_m: 14.0
+    seed: 20261133
+    tufts_per_m2: 3.0
+    blades_per_tuft: 8
+    tuft_radius_m: 0.05
+    blade_radius_m: 0.006
+    height_m: [0.10, 0.40]
+    goal_beyond_m: 2.0
+  slippery_field:    # R18.5 Z4: low-friction lane 12 m north of the rough lane (mud / wet grass placeholder)
+    origin: [140.0, 162.0]
+    lane_width_m: 6.0
+    length_m: 14.0
+    grid_m: 0.25
+    raise_m: 0.02
+    sink_m: 0.01
+    edge_taper_m: 0.6
+    mu: 0.3
+    goal_beyond_m: 2.0
   rocks:             # P8: seeded rock field on flat ground
     origin: [-30.0, 40.0]
     size_m: [12.0, 12.0]
@@ -113,7 +134,7 @@ scatter:               # trees and boulders for localization features (EXP_TERRA
       trees: {count: 27, trunk_radius_m: [0.12, 0.3], height_m: [3.0, 7.0], canopy_radius_m: [1.0, 2.0]}
       boulders: {count: 15, size_m: [0.4, 1.2]}
     - seed: 20261132                   # R18.3 rough field (x 140-166, y 147-153): localization features
-      area_m: [115.0, 195.0, 120.0, 180.0]   # around it at the scatter density, so the lane measures the
+      area_m: [115.0, 195.0, 120.0, 180.0]   # around it (and the R18.4/R18.5 lanes) at the scatter density, so the lane measures the
       trees: {count: 34, trunk_radius_m: [0.12, 0.3], height_m: [3.0, 7.0], canopy_radius_m: [1.0, 2.0]}  # ground
       boulders: {count: 18, size_m: [0.4, 1.2]}
   on_plateau:                          # boulders on the plateau top (obstacles + features), fixed spots clear of the
@@ -127,4 +148,6 @@ starts:                # spawn poses (world x, y, z of the ground under base_lin
   rocks: [-40.0, 40.0, 0.0, 0.0]
   mountain: [-52.0, -40.0, 0.0, 0.0]
   rough_field: [137.0, 150.0, 0.0, 0.0]   # R18.3: 3 m west of the micro-relief lane
+  grass_field: [137.0, 138.0, 0.0, 0.0]   # R18.4: 3 m west of the grass lane
+  slippery_field: [137.0, 162.0, 0.0, 0.0]   # R18.5: 3 m west of the slippery lane
   plain: [220.0, 0.0, 0.0, 0.0]   # Z6 featureless plain (R18.2): nothing within 160 m, bare ground only
