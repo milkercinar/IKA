@@ -72,6 +72,7 @@ GLIM ayarı, kayıt + tekrar oynatma (2026-12-01; tam şerit kaydı `bag_rough2`
 - Sıklaştırma ve yineleme: **etkisiz** (fark, tabanın iki oynatması arasındaki oynamadan küçük).
 - VGICP: açıkça kötü.
 - GLIM ayarı değişmedi.
+- **Sınır (sonradan bulundu):** tekrar oynatma betiği GLIM'i `lidar_timing` varsayılanıyla (`per_point`, nokta zamanları uydurulur) başlatıyordu. Canlı sim `frame` kullanıyor (Gazebo taraması anlık). Tablo canlı yapılandırmayı temsil etmez; canlı kaydın GLIM hatası daha düşük (rms 0.352). Betik düzeltildi (`lidar_timing:=frame`); karşılaştırma gerekirse yeniden yapılacak.
 - Kısa vadeli gürültü: 0.5 s'lik adımlarda GLIM ile gerçek arasındaki fark rms 0.105 m (adım 0.2 m); EKF'de 2 s'de 0.03 m. Köprü çıkışına çevrimdışı alçak geçiren süzgeç (τ 2–10 s, hız terimli ve terimsiz): **etkisiz** (en büyük 1.39 → 1.29–1.56). Hata, onlarca saniye süren GLIM sapmalarından geliyor; süzgeç bunu gideremez.
 
 `e8a94ce` keşif 5, koşu 1 düşüşünün nedeni (kilitlenme):
@@ -109,7 +110,9 @@ Düzeltme: zemin-çapalı yükseklik hizalaması (`ground_anchor_registration`).
 
 - Gerçek pozla pürüz şeridinde kalan 229 hücre çevredeki ağaç ve kayalar.
 - Dağda yeni yöntem ideale eşit; eskisi kaymada 176 hücre fazla.
-- Sayılı koşu planı (A'dan sonra, eşikler aynı): pürüz ×10 ve dağ ×10; regresyon eğim, çukur/hendek, eşleme ve tarama.
+- Sayılı koşu planı B (`99ff898`, A'dan sonra; eşikler ve sayılar koşudan önce sabit):
+  - pürüz ×10, dağ ×10;
+  - regresyon: eşleme ×10, eğim ×10, LiDAR'lı tarama ×10, çukur/hendek ×10 (EXP_ROBUST_001 ölçütleriyle).
 
 ## Yorum
 
