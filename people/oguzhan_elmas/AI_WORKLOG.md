@@ -4,6 +4,40 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-30 (gün–akşam) — R18-ROBUSTNESS-064 — Temel çizgi 50/50, yeni zeminde dört kök neden
+
+- Kayıt durumu: IN_PROGRESS (`feature/robustness-r18-1-multirun`, henüz `develop`'a gitmedi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - "sonuçlar geldikçe düzeltmeler yap. bu böyle en iyi şekline gelene kadar devam et. sonra lidar renklendirmeye geçebiliriz."
+  - "tamam hiç durmadan devam et"
+- İstek ve kapsam: R18'i ölç, düzelt, yeniden ölç; en iyi hal kararından sonra R17. Sürüm, sözleşme ve eşik gevşetme onayı Oğuzhan'da.
+- Başlangıç durumu: `origin/develop` `f4dfe9f` (`sim-v0.3` kodu `4586fa2`).
+- Ayrıntılı yapılanlar:
+  - Çok koşulu çalıştırıcı (`run_sim_repeats.sh`) ve rapor (`sim_repeat_report.py`).
+  - EXP_ROBUST_001: beş test × 10 koşu, 50/50 (dağ dönüşü en kötü 0.22 m; çukur/hendek düşme 0).
+  - Dünya v0.6 (Z6 düzlük, pürüz + çakıl, ot, kaygan) ve testleri; keşif koşuları dördü de düştü. Kök nedenler:
+    - gözlenebilirlik ölçüsü tek LiDAR halkasını yüzey sanıyordu: düzlükte 19 → düzeltmeyle 0.8; bekçi eşiği 2.5 (kayıtta gerekçeli değişiklik);
+    - köprü hızlı düzeltmeyi 2 s tutup 0.3–0.6 m sıçrıyordu: hız sınırında kaydırma;
+    - 2700 ayrı ot/taş şekli tüm dünyayı yavaşlatmıştı: tek ağla RTF 0.13 → 0.42;
+    - ot hücrelerinin %5.5'i engel, dönüşte sıkışma: açık.
+  - Z6 bekçi açık keşif: dört köşe geçti, hata ≤ 0.65 m (bekçisiz 30 m kaçış).
+- Değiştirilen/oluşturulan dosyalar:
+  - `scripts/{run_sim_repeats.sh,sim_repeat_report.py}`;
+  - `ros2_ws/src/rover_navigation/{scripts/{terrain_hazards.py,glim_ground_thinning.py,lio_map_bridge.py},launch/lio_mapping.launch.py,test/*}`;
+  - `ros2_ws/src/rover_simulation/{scripts/generate_rough_terrain.py,config/rough_terrain.yaml,test/test_rough_terrain.py}`;
+  - `ros2_ws/src/rover_bringup/{test/{lane_course.py,test_sim_terrain_*.py},CMakeLists.txt}`, `scripts/run_sim_acceptance.sh`;
+  - `docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md`;
+  - `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md,experiments/EXP_ROBUST_00{1..5}.md}`, bu dosya.
+- Kararlar ve contract etkisi: sözleşme değişmedi; iç konu `/glim_ros/observability`. Bekçi eşiği 5 → 2.5 (yazılım ayarı, test eşiği değil, sayılı koşudan önce).
+- Doğrulama: `rover_navigation` birim 31/31; `rover_simulation` 8/8; temel çizgi 50/50 (`ika-r8`); Z6 keşif geçti.
+- Çalıştırılmayanlar: sayılı A/B ve regresyon; tarama ×10 temel çizgisi (geceye ertelendi); yerel CI doğrulayıcıları (teslimde).
+- Git teslimi: yalnız feature dalında commit'ler; `develop`'a teslim bekliyor.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: simülasyon sensörleri iyimser (IMU sapması yok); ot ve çakıl Gazebo'da yaklaşık; 10 m dead reckoning yer tutucu.
+- Sonraki adım: hızlı dünyada keşif, ot harita kuralı, sayılı koşular, `develop` teslimi.
+
 ## 2026-11-30 — R18-ROBUSTNESS-PLAN-063 — Sağlamlık ve gerçekçi zemin planı, R17'den önce
 
 - Kayıt durumu: DONE (planlama; kod yok)

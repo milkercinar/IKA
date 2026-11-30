@@ -8,6 +8,9 @@ Son güncelleme: 2026-11-30
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-11-30 akşam, R18 sürüyor, `feature/robustness-r18-1-multirun`):
+  - EXP_ROBUST_001 temel çizgisi (`sim-v0.3`): eşleme, dağ, eğim, LiDAR kaybı, çukur/hendek 10'ar koşu, 50/50.
+  - Yeni zemin şeritlerinde keşif: gözlenebilirlik ölçüsü hatası (düzeltildi, Z6 bekçi açık geçti), köprü tut-sıçra gecikmesi (kaydırmaya çevrildi), dünya yavaşlığı (RTF 0.13 → 0.42), ot örtüsü engel sayılıyor (açık).
 - Güncel (2026-11-30, **`sim-v0.3` çıktı**, EXP_RELEASE_004):
   - Dağ 3/3 (zirve 0.24–0.31 m, dönüş 0.15–0.23 m); tam kabul ve 3'er tekrar geçti (aday `4586fa2`).
   - Kök nedenler (ADR 2026-11-29 "R16 Dağ"):

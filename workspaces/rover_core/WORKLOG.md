@@ -1,5 +1,22 @@
 # Worklog - Rover Core
 
+## 2026-11-30 (gün–akşam) - R18.1 temel çizgi 50/50, keşifte dört kök neden
+
+- İnsan sorumlu: Oğuzhan Elmas ("sonuçlar geldikçe düzeltmeler yap. bu böyle en iyi şekline gelene kadar devam et"; "hiç durmadan devam et")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R18-ROBUSTNESS-064`
+- Yapılanlar (`feature/robustness-r18-1-multirun`):
+  - Çok koşulu çalıştırıcı ve rapor; `IKA_GLIM_*` anahtarları konteynere geçiyor.
+  - EXP_ROBUST_001: `sim-v0.3` eşleme, dağ, eğim, LiDAR kaybı, çukur/hendek 10'ar koşu, 50/50; dağ dönüşü en kötü 0.22 m.
+  - Dünya v0.6 şeritleri ve testleri; keşif koşuları dördü de düştü. Kök nedenler:
+    - gözlenebilirlik ölçüsü düzlükte tek LiDAR halkasını yüzey sanıyordu (19 → 0.8); bekçi eşiği 2.5;
+    - köprü hızlı düzeltmeyi 2 s tutup sıçrıyordu; artık hız sınırında kaydırıyor;
+    - 2700 ayrı ot/taş şekli tüm dünyayı yavaşlatmıştı (RTF 0.13 → tek ağla 0.42);
+    - ot hücrelerinin %5.5'i engel; dönüşte sıkışma (açık).
+  - Z6 bekçi açık: dört köşe, hata ≤ 0.65 m (bekçisiz 30 m kaçış).
+- Sonuç: birim 31/31 + 8/8; sim keşif sürüyor.
+- Sonraki adım: hızlı dünyada keşif, sayılı A/B, ot harita kuralı.
+
 ## 2026-11-30 - R18 planı: sağlamlık ve gerçekçi zemin, R17'den önce
 
 - İnsan sorumlu: Oğuzhan Elmas ("bence hata payı çok ... gerçek testlerde yer de dümdüz olmayabilir. çakıllı, otlu ... renkli lidardan önce bu gelsin")

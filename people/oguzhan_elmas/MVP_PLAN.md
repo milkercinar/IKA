@@ -351,7 +351,7 @@ Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDA
   - [ ] İki farklı dünya tohumunda aynı sonuç.
   - [ ] Düz alan ve `sim-v0.3` regresyonu geçiyor.
 - Çalışma kuralları: ölçüm yalnız `ika-r8`'de; her koşu öncesi konteyner yeniden başlatılır; eşikler koşudan önce; tek değişken; GLIM ayarları kayıt + tekrar oynatmayla (EXP_TERRAIN_004).
-- Son oturum: 2026-11-30 — `R18-ROBUSTNESS-PLAN-063`: Oğuzhan'ın kararıyla plan ve belge. Kod yok. Tek sonraki adım: R18.1 (çok koşulu çalıştırıcı + `sim-v0.3` temel çizgisi).
+- Son oturum: 2026-11-30 (akşam) — `R18-ROBUSTNESS-064`: çok koşulu çalıştırıcı; EXP_ROBUST_001 temel çizgisi beş testte 50/50; dünya v0.6 şeritleri; keşifte dört kök neden (gözlenebilirlik ölçüsü, köprü tut-sıçra, dünya yavaşlığı düzeltildi; ot örtüsü açık); Z6 bekçi açık geçti. Kalan: ot harita kuralı, sayılı A/B ve regresyon, tarama ×10. Tek sonraki adım: hızlı dünyada keşif sonuçlarına göre sayılı koşular.
 
 ### R17 — Yarım küre çoklu RGB renklendirme: gerçek renkli 3B harita (sim önce)
 
