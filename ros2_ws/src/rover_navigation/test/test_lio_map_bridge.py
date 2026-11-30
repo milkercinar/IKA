@@ -104,3 +104,18 @@ def test_degeneracy_gate_closes_below_the_threshold_and_reopens_with_hysteresis(
     assert g.pop_recovered() and not g.pop_recovered()
     off = bridge.DegeneracyGate(min_eig=0.0)
     assert off.observe(0.0, 0.0) is None and not off.degenerate
+
+
+def test_slew_moves_by_at_most_the_rate_limit_and_lands_on_the_target():
+    current, target = pose(0.0, 0.0, 0.0), pose(0.3, 0.4, 0.1)
+    step = bridge.slew(current, target, 0.05, 0.02)
+    assert abs(np.linalg.norm(step[:3, 3]) - 0.05) < 1e-9     # translation-bound: f = 0.1 of 0.5 m
+    assert abs(bridge.yaw_of(step[:3, :3]) - 0.01) < 1e-9     # same fraction of the 0.1 rad
+    for _ in range(100):
+        current = bridge.slew(current, target, 0.05, 0.02)
+    assert np.allclose(current, target, atol=1e-9)
+
+
+def test_slew_without_rotation_is_a_translation_clamp():
+    step = bridge.slew(pose(1.0, 1.0, 0.5), pose(2.0, 1.0, 0.5), 0.1, 0.02)
+    assert np.allclose(step[:2, 3], [1.1, 1.0]) and abs(bridge.yaw_of(step[:3, :3]) - 0.5) < 1e-9

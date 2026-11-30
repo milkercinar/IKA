@@ -177,7 +177,10 @@ def glim_config(context):
                     # R18.2 degeneracy gate (0: off): smallest observability eigenvalue below which GLIM's
                     # corrections are held (glim_ground_thinning publishes it)
                     "degeneracy_min_eig": float(EnvironmentVariable(
-                        "IKA_GLIM_DEGENERACY_MIN", default_value="0").perform(context))}
+                        "IKA_GLIM_DEGENERACY_MIN", default_value="0").perform(context)),
+                    # R18: follow a too-fast but plausible correction at the rate limit (0: hold and jump)
+                    "slew_rate_limited_corrections": EnvironmentVariable(
+                        "IKA_GLIM_SLEW", default_value="1").perform(context) != "0"}
                    if glim_ground != "crop" else {}),
             }],
         ),

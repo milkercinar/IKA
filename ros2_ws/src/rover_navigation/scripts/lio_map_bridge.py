@@ -129,6 +129,31 @@ def plausible(change_m: float, moved_m: float, base_m: float, per_m: float) -> b
     return change_m <= base_m + per_m * moved_m
 
 
+def slew(current: np.ndarray, target: np.ndarray, max_m: float, max_rad: float) -> np.ndarray:
+    """current moved toward target by at most max_m (translation) and max_rad (rotation angle): the
+    rate-limited correction follows a plausible GLIM correction instead of holding it and jumping once
+    accept_after rejections agree. On slipping tracks the EKF ran ahead of GLIM faster than the rate
+    limit, the held correction jumped 0.3-0.6 m every ~2 s and the rover stopped 0.79 m off its goal
+    (EXP_ROBUST_005 explore). Translation is interpolated in `current`'s parent frame, rotation by
+    scaling the axis-angle of current^-1 target."""
+    step = np.linalg.inv(current) @ target
+    rot = step[:3, :3]
+    angle = math.acos(max(-1.0, min(1.0, (float(np.trace(rot)) - 1.0) / 2.0)))
+    dist = float(np.linalg.norm(target[:3, 3] - current[:3, 3]))
+    f = min(1.0, max_m / dist if dist > 1e-9 else 1.0, max_rad / angle if angle > 1e-9 else 1.0)
+    out = np.eye(4)
+    if angle > 1e-9:
+        axis = np.array([rot[2, 1] - rot[1, 2], rot[0, 2] - rot[2, 0], rot[1, 0] - rot[0, 1]])
+        axis /= 2 * math.sin(angle)
+        a = f * angle
+        k = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+        out[:3, :3] = current[:3, :3] @ (np.eye(3) + math.sin(a) * k + (1 - math.cos(a)) * k @ k)
+    else:
+        out[:3, :3] = current[:3, :3]
+    out[:3, 3] = current[:3, 3] + f * (target[:3, 3] - current[:3, 3])
+    return out
+
+
 def consistent(candidates, max_m: float, max_rad: float) -> bool:
     """True when every candidate map -> odom lies within (max_m, max_rad) of the newest one."""
     newest_inv = np.linalg.inv(candidates[-1])
@@ -235,6 +260,12 @@ class LioMapBridge(Node):
         self.plausible_base_m = float(self.declare_parameter("plausible_correction_base_m", 0.5).value)
         self.plausible_per_m = float(self.declare_parameter("plausible_correction_per_m", 0.5).value)
         self.accepted_odom_xy = None  # odom -> base_link xy when the held correction was accepted
+        self.accepted_map_to_odom = None  # the correction accepted then (slew plausibility is judged from it)
+        # R18: a too-fast but plausible correction is slewed toward at the rate limit instead of held
+        # (slew()); off reproduces the hold-then-jump behaviour of sim-v0.3.
+        self.slew_on = bool(self.declare_parameter("slew_rate_limited_corrections", True).value)
+        self.prev_odom_xy = None  # odom -> base_link xy at the previous GLIM pose (per-update motion)
+        self.slewed = 0
         # Per-update rate limit: at 10 Hz a 0.5 m per-update jump limit let a runaway GLIM odometry move
         # the correction 4-7 m in 7 s in small steps (EXP_TERRAIN_004 g5/g6, mountain foot).
         # 0.1 m + 0.5 x moved per update (1.2 m/s at 10 Hz) still let it through (g7/g8); with GLIM
@@ -464,6 +495,9 @@ class LioMapBridge(Node):
             candidate = level
             map_to_base = candidate @ odom_to_base
 
+        update_moved = (float(np.linalg.norm(odom_to_base[:2, 3] - self.prev_odom_xy))
+                        if self.prev_odom_xy is not None else 0.0)
+        self.prev_odom_xy = odom_to_base[:2, 3].copy()
         if self.map_to_odom is not None:
             delta = np.linalg.inv(self.map_to_odom) @ candidate
             jump_m = float(np.linalg.norm(delta[:3, 3]))
@@ -477,6 +511,9 @@ class LioMapBridge(Node):
                 self.rejected_candidates = (self.rejected_candidates + [candidate])[-self.accept_after:]
                 moved = (float(np.linalg.norm(odom_to_base[:2, 3] - self.accepted_odom_xy))
                          if self.accepted_odom_xy is not None else math.inf)
+                # plausibility is judged from the last accepted correction (slewing moves map_to_odom)
+                anchor = self.accepted_map_to_odom if self.accepted_map_to_odom is not None else self.map_to_odom
+                anchor_m = float(np.linalg.norm((np.linalg.inv(anchor) @ candidate)[:3, 3]))
                 # Yaw must agree across the run (the EKF yaw is IMU-based, slip does not bend it); the
                 # translation may drift with the odometry while the tracks slip, so it is judged by the
                 # distance driven instead. Checking both against the newest candidate rejected every
@@ -487,11 +524,26 @@ class LioMapBridge(Node):
                     # re-lock accepted it (EXP_TERRAIN_004 evening); develop rejected it and held
                     settled = (self.consecutive_rejections >= self.accept_after
                                and consistent(self.rejected_candidates, self.max_jump_m, self.max_jump_rad)
-                               and plausible(jump_m, moved, self.plausible_base_m, self.plausible_per_m))
+                               and plausible(anchor_m, moved, self.plausible_base_m, self.plausible_per_m))
                 else:
                     settled = (self.consecutive_rejections >= self.accept_after
                                and consistent(self.rejected_candidates, math.inf, self.max_jump_rad)
-                               and plausible(jump_m, moved, self.plausible_base_m, self.plausible_per_m))
+                               and plausible(anchor_m, moved, self.plausible_base_m, self.plausible_per_m))
+                if not settled and (self.slew_on and not self.relocking and jump_m <= self.max_jump_m
+                                    and jump_rad <= self.max_jump_rad
+                                    and plausible(anchor_m, moved, self.plausible_base_m, self.plausible_per_m)):
+                    # follow at the rate limit; the run of rejections still counts toward accepting it
+                    self.map_to_odom = slew(self.map_to_odom, candidate,
+                                            self.rate_base_m + self.rate_per_m * update_moved, self.rate_yaw_rad)
+                    if self.level:
+                        self.level_z = float(self.map_to_odom[2, 3])
+                    self.slewed += 1
+                    self.get_logger().warn(
+                        f"slewing toward a too-fast map -> odom correction ({jump_m:.2f} m, "
+                        f"{math.degrees(jump_rad):.1f} deg) at the rate limit ({self.slewed} slewed)",
+                        throttle_duration_sec=2.0)
+                    self.publish_pose(msg.header.stamp, self.map_to_odom @ odom_to_base)
+                    return
                 if not settled:
                     self.rejected += 1
                     self.get_logger().warn(
@@ -508,6 +560,7 @@ class LioMapBridge(Node):
         if self.level:
             self.level_z = float(candidate[2, 3])
         self.accepted_odom_xy = odom_to_base[:2, 3].copy()
+        self.accepted_map_to_odom = candidate
 
         self.publish_pose(msg.header.stamp, map_to_base)
 

@@ -79,7 +79,7 @@ def make(lane):
         def setUpClass(cls):
             rclpy.init()
             cls.node = rclpy.create_node(f"r18_{lane['start']}_probe")
-            cls.track, cls.sim, cls.trav, cls.loc_err, cls.start = [], 0.0, None, [], None
+            cls.track, cls.sim, cls.trav, cls.loc_err, cls.start, cls.trace = [], 0.0, None, [], None, []
             cls.node.create_subscription(Odometry, "/sim/ground_truth/odometry", cls.on_truth, 50)
             cls.node.create_subscription(Clock, "/clock",
                                          lambda m: setattr(cls, "sim", m.clock.sec + m.clock.nanosec * 1e-9), 10)
@@ -117,6 +117,7 @@ def make(lane):
             try:
                 p = cls.tf_buffer.lookup_transform("map", "base_link", Time()).transform.translation
                 cls.loc_err.append(math.hypot(p.x - tx, p.y - ty))
+                cls.trace.append((cls.sim, tx, ty, p.x - tx, p.y - ty))
             except TransformException:
                 pass
 
@@ -186,6 +187,12 @@ def make(lane):
                     lethal = self.lethal_shares()
                     print(f"{tag} lethal share: " + ", ".join(
                         f"{k} {v[0]:.3f} of {v[1]} cells" for k, v in lethal.items()), flush=True)
+            # diagnostics: map-frame truth and map pose error every ~10 s (sim time)
+            last = -math.inf
+            for t, tx, ty, ex, ey in self.trace:
+                if t - last >= 10.0:
+                    last = t
+                    print(f"{tag} trace t {t:.0f} truth ({tx:.2f}, {ty:.2f}) map err ({ex:+.2f}, {ey:+.2f})", flush=True)
             track = np.asarray(self.track)
             max_tilt = float(np.degrees(np.max(np.maximum(np.abs(track[:, 4]), np.abs(track[:, 5])))))
             print(f"{tag}: max map pose error {max(self.loc_err) if self.loc_err else math.nan:.2f} m; "
