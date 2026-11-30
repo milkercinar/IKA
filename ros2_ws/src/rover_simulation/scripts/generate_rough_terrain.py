@@ -368,15 +368,28 @@ def rot_xyz(roll: float, pitch: float, yaw: float) -> np.ndarray:
             @ np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]]))
 
 
-BOX_TRIS = np.array([[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4],
-                     [2, 6, 3], [3, 6, 7], [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]])
-
-
-def box_triangles(size, pose) -> np.ndarray:
-    """(12, 3, 3) triangles of an SDF box of `size` at `pose` (x y z roll pitch yaw)."""
-    corners = np.array([[sx, sy, sz] for sx in (-0.5, 0.5) for sy in (-0.5, 0.5) for sz in (-0.5, 0.5)]) * size
-    pts = corners @ rot_xyz(*pose[3:]).T + np.asarray(pose[:3])
-    return pts[BOX_TRIS]
+def dome_triangles(a: float, b: float, c: float, x: float, y: float, yaw: float, sink: float = 0.01,
+                   n_az: int = 8, n_el: int = 3) -> np.ndarray:
+    """A half-buried rounded stone: the upper half of an ellipsoid (semi-axes a, b along its yaw, height c)
+    on the ground at (x, y), its rim sink below the ground. Smooth contact normals: static boxes with
+    vertical faces jammed the TrackedVehicle tracks (contact normal against the motion, no drive), the
+    rover stood still for minutes on 2-6 cm gravel with full track command (EXP_ROBUST_003 explore)."""
+    az = np.linspace(0, 2 * math.pi, n_az, endpoint=False)
+    rings = []
+    for el in np.linspace(0, math.pi / 2, n_el + 1)[:-1]:
+        rings.append(np.stack([a * math.cos(el) * np.cos(az), b * math.cos(el) * np.sin(az),
+                               np.full(n_az, c * math.sin(el))], axis=1))
+    rings[0][:, 2] = -sink
+    top = np.array([0.0, 0.0, c])
+    tris = []
+    for lo, hi in zip(rings[:-1], rings[1:]):
+        for i in range(n_az):
+            j = (i + 1) % n_az
+            tris += [[lo[i], lo[j], hi[i]], [lo[j], hi[j], hi[i]]]
+    for i in range(n_az):
+        tris.append([rings[-1][i], rings[-1][(i + 1) % n_az], top])
+    rot = np.array([[math.cos(yaw), -math.sin(yaw), 0], [math.sin(yaw), math.cos(yaw), 0], [0, 0, 1]])
+    return np.asarray(tris) @ rot.T + [x, y, 0.0]
 
 
 def prism_triangles(radius: float, length: float, pose) -> np.ndarray:
@@ -453,7 +466,7 @@ def micro_relief_heights(cfg, x0, x1, y0, y1):
 
 def rough_field(w: World, cfg):
     """R18.3 Z1 + Z2 lane along +x from origin (lane centre, west end): micro-relief soil, a gap, then
-    gravel (small static stones in one model). Simulation placeholders, not a site survey."""
+    gravel (small static half-buried rounded stones in one mesh). Simulation placeholders, not a site survey."""
     ox, oy = cfg["origin"]
     half = cfg["lane_width_m"] / 2
     mr, gr = cfg["micro_relief"], cfg["gravel"]
@@ -473,9 +486,10 @@ def rough_field(w: World, cfg):
     for _ in range(n):
         st = rng.uniform(*gr["size_m"])
         x, y = rng.uniform(g0, g1), rng.uniform(oy - half, oy + half)
-        size = np.array([st, st * rng.uniform(0.6, 1.0), st * rng.uniform(0.4, 0.7)])
-        pose = (x, y, st * 0.15, rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, math.pi))
-        tris.append(box_triangles(size, pose))
+        width, height = st * rng.uniform(0.6, 1.0), st * rng.uniform(0.4, 0.7)
+        rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3)       # former box tilt: drawn to keep the seed stream
+        yaw = rng.uniform(0, math.pi)
+        tris.append(dome_triangles(st / 2, width / 2, st * 0.15 + height / 2, x, y, yaw))
     mesh_model(w, "ika_gravel", np.concatenate(tris), "gravel", collision=True)
     w.parts.append("    <include><uri>model://ika_gravel</uri><name>gravel_patch</name></include>\n")
     w.structures.append({"id": "gravel", "kind": "gravel", "polygon": rect(g0, g1, oy - half, oy + half),

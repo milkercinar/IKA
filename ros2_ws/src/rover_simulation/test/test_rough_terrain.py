@@ -142,9 +142,9 @@ def test_r18_lanes_rough_soil_gravel_grass_and_slippery_slab():
     (gx0, gy0), (gx1, _), (_, gy1) = s["gravel"]["polygon"][0], s["gravel"]["polygon"][1], s["gravel"]["polygon"][2]
     v = np.array([list(map(float, ln.split()[1:])) for ln in files["models/ika_gravel/meshes/ika_gravel.obj"].splitlines()
                   if ln.startswith("v ")])
-    assert len(v) == 36 * s["gravel"]["stones"] > 0                     # 12 triangles per stone
+    assert len(v) == 120 * s["gravel"]["stones"] > 0                    # 40 triangles per rounded stone
     assert v[:, 0].min() >= gx0 - 0.05 and v[:, 0].max() <= gx1 + 0.05
-    assert v[:, 1].min() >= gy0 - 0.05 and v[:, 1].max() <= gy1 + 0.05 and v[:, 2].max() < 0.15
+    assert v[:, 1].min() >= gy0 - 0.05 and v[:, 1].max() <= gy1 + 0.05 and v[:, 2].max() < 0.15 and v[:, 2].min() >= -0.011
     assert "<collision" in files["models/ika_gravel/model.sdf"]
     # grass: one visual mesh only, nothing the tracks can touch
     assert root.find("world/include[name='grass_patch']") is not None
