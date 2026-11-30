@@ -47,7 +47,7 @@ map_projection:
     # body matches the track contact plane (percentile over the footprint; gain per scan; jumps
     # larger than contact_max_jump_m are ignored). Ground = near returns within ground_band_m of
     # the near lowest (their mean per cell).
-    contact_z_correction: true
+    contact_z_correction: false  # R18: replaced by ground_anchor_registration (it chained on its own map)
     contact_percentile: 50.0   # median: a high percentile chained an upward bias (+2 cm per flat run)
     contact_min_samples: 12
     contact_min_returns: 10
@@ -55,6 +55,16 @@ map_projection:
     contact_max_jump_m: 0.25
     contact_accept_after: 20     # consecutive larger jumps: the pose height really moved, adopt it
     ground_band_m: 0.12
+    # R18 (EXP_ROBUST_003): ground-anchored height registration. Each cell's near ground is frozen after
+    # anchor_scans scans; every scan moves in z by anchor_gain x the median difference to the frozen cells
+    # (at least anchor_min_cells); a difference above anchor_max_jump_m is adopted after
+    # contact_accept_after consecutive scans. The contact correction walked down ~4 mm/m on rough ground
+    # and the returning rover mapped the same ground 0.1-0.2 m lower: false obstacles.
+    ground_anchor_registration: true
+    anchor_scans: 3
+    anchor_min_cells: 20
+    anchor_gain: 0.3
+    anchor_max_jump_m: 0.25
     climb_plane_window: 5
     climb_max_residual_m: 0.1
     ground_below_base_m: 0.12    # shadows only beyond observed ground at or below the rover's level (+ max_step)

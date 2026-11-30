@@ -263,6 +263,47 @@ def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float
     return float(np.percentile(ground_mean[iy[ok], ix[ok]] - mz[ok], percentile))
 
 
+def scan_ground(xyz_map: np.ndarray, origin: float, res: float, cells: int, band_m: float):
+    """One scan's ground per cell: (flat cell indices, mean height of the returns within band_m above the
+    scan's own lowest return in that cell). Points outside the grid are dropped."""
+    ix = np.floor((xyz_map[:, 0] - origin) / res).astype(np.int64)
+    iy = np.floor((xyz_map[:, 1] - origin) / res).astype(np.int64)
+    ok = (ix >= 0) & (ix < cells) & (iy >= 0) & (iy < cells)
+    flat, z = iy[ok] * cells + ix[ok], xyz_map[ok, 2]
+    if len(flat) == 0:
+        return np.zeros(0, dtype=np.int64), np.zeros(0)
+    ids, inv = np.unique(flat, return_inverse=True)
+    lowest = np.full(len(ids), np.inf)
+    np.minimum.at(lowest, inv, z)
+    band = z <= lowest[inv] + band_m
+    total, count = np.zeros(len(ids)), np.zeros(len(ids))
+    np.add.at(total, inv[band], z[band])
+    np.add.at(count, inv[band], 1)
+    return ids, total / np.maximum(count, 1)
+
+
+def anchor_residual(ids: np.ndarray, ground: np.ndarray, anchor_sum: np.ndarray, anchor_n: np.ndarray,
+                    anchor_scans: int, min_cells: int):
+    """Median of (scan ground - frozen anchor) over the cells anchored in at least anchor_scans earlier
+    scans, and how many cells it used; (None, n) below min_cells. Also returns the mask of the scan's
+    cells that are not frozen yet (their ground still feeds the anchor).
+
+    R18: the 2.5D map needs one consistent height. The ground-contact correction (contact_offset) chained
+    on the map it corrected: on rough ground the tracks rest on crests above the mean ground, the offset
+    walked down ~4 mm per metre (-0.12 m over a 28 m lane even with the true pose), and on the way back
+    the same ground came in 0.1-0.2 m lower than mapped. The lower returns became the cell's ground and
+    the real surface an obstacle (EXP_ROBUST_003). A cell's anchor is frozen after its first
+    anchor_scans scans, so a later scan is compared with how the ground was first mapped, not with
+    itself."""
+    flat_sum, flat_n = anchor_sum.reshape(-1), anchor_n.reshape(-1)
+    frozen = flat_n[ids] >= anchor_scans
+    used = int(frozen.sum())
+    if used < min_cells:
+        return None, used, ~frozen
+    residual = ground[frozen] - flat_sum[ids[frozen]] / flat_n[ids[frozen]]
+    return float(np.median(residual)), used, ~frozen
+
+
 def thin_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_every: int,
                 keep_cell_m: float | None = None) -> np.ndarray:
     """Keep mask for a LiDAR scan in base_link: points within band_m above the local ground keep only

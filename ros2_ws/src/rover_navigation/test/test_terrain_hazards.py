@@ -300,3 +300,37 @@ def test_planar_observability_ignores_single_ring_arcs_on_bare_ground():
         ring = np.stack([rng_m * np.cos(az), rng_m * np.sin(az), np.full(az.size, -0.5)], axis=1)
         rings.append(ring + rng.normal(0, 0.01, ring.shape))           # ~1 cm noise, as in the Z6 scan
     assert th.planar_observability(np.vstack(rings))[0] < 1.0
+
+
+def test_scan_ground_is_the_low_band_mean_per_cell():
+    # one cell: ground returns at 0.00-0.04 and a grass blade at 0.30; another cell at 1.0
+    pts = np.array([[0.05, 0.05, 0.00], [0.10, 0.10, 0.04], [0.15, 0.05, 0.30], [1.05, 0.05, 1.00]])
+    ids, ground = th.scan_ground(pts, 0.0, RES, 10, 0.12)
+    assert list(ids) == [0, 5]
+    assert ground[0] == pytest.approx(0.02)
+    assert ground[1] == pytest.approx(1.0)
+
+
+def test_anchor_residual_measures_a_height_drift_against_the_first_scans_only():
+    """EXP_ROBUST_003: the cells are anchored by their first scans; a later scan 0.15 m lower is measured
+    as -0.15 m and the anchors do not follow it."""
+    rng = np.random.default_rng(0)
+    cells = 30
+    anchor_sum, anchor_n = np.zeros((cells, cells)), np.zeros((cells, cells), dtype=np.uint8)
+    xy = rng.uniform(0.0, cells * RES, size=(4000, 2))
+    surface = 0.04 * np.sin(xy[:, 0] * 2.0)  # gentle micro-relief
+
+    def scan(dz):
+        pts = np.column_stack([xy, surface + dz + rng.normal(0, 0.005, len(xy))])
+        return th.scan_ground(pts, 0.0, RES, cells, 0.12)
+
+    for _ in range(3):
+        ids, ground = scan(0.0)
+        residual, used, fresh = th.anchor_residual(ids, ground, anchor_sum, anchor_n, 3, 20)
+        assert residual is None
+        anchor_sum.reshape(-1)[ids[fresh]] += ground[fresh]
+        anchor_n.reshape(-1)[ids[fresh]] += 1
+    ids, ground = scan(-0.15)
+    residual, used, fresh = th.anchor_residual(ids, ground, anchor_sum, anchor_n, 3, 20)
+    assert used > 500 and not fresh.any()
+    assert residual == pytest.approx(-0.15, abs=0.01)

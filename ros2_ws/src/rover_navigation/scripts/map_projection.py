@@ -129,6 +129,16 @@ class MapProjection(Node):
         self.contact_max_jump = param("contact_max_jump_m", 0.25)
         self.contact_accept_after = param("contact_accept_after", 20)  # consecutive jumps -> adopt (~2 s)
         self.contact_rejected = 0
+        # R18 ground-anchored height registration (replaces the contact correction when on): each scan is
+        # shifted in z by gain x the median difference between its near ground and the ground frozen per
+        # cell after anchor_scans scans (terrain_hazards.anchor_residual); a difference beyond
+        # anchor_max_jump_m is adopted only after contact_accept_after consecutive scans agree.
+        self.anchor_on = bool(param("ground_anchor_registration", False))
+        self.anchor_scans = int(param("anchor_scans", 3))
+        self.anchor_min_cells = int(param("anchor_min_cells", 20))
+        self.anchor_gain = float(param("anchor_gain", 0.3))
+        self.anchor_max_jump = float(param("anchor_max_jump_m", 0.25))
+        self.anchor_rejected = 0
         self.ground_band = param("ground_band_m", 0.12)  # returns this close above the near lowest: ground
         self.z_offset = 0.0
         self.base_z = 0.0  # map z of base_link at the newest placed scan (with the contact correction)
@@ -155,6 +165,9 @@ class MapProjection(Node):
         # minimum ~4 cm under the surface, and a correction chained on it would drift down).
         self.ground_sum = np.zeros((self.cells, self.cells), dtype=np.float64)
         self.ground_count = np.zeros((self.cells, self.cells), dtype=np.uint32)
+        # ground-anchored registration: per cell, the sum and number of the scan grounds that formed its anchor
+        self.anchor_sum = np.zeros((self.cells, self.cells), dtype=np.float64)
+        self.anchor_n = np.zeros((self.cells, self.cells), dtype=np.uint8)
         self.cx, self.cy = th.cell_centres((self.cells, self.cells), self.origin, self.res)
         self.rng = np.random.default_rng(0)
         self.pending = None
@@ -234,6 +247,8 @@ class MapProjection(Node):
         xyz = xyz[kept]
         close = np.hypot(in_base[kept, 0], in_base[kept, 1]) <= self.step_range
         in_map = xyz @ map_from_sensor[:3, :3].T + map_from_sensor[:3, 3]
+        if self.anchor_on:
+            self.register_height(in_map[close])
         in_map[:, 2] += self.z_offset
 
         ix = np.floor((in_map[:, 0] - self.origin) / self.res).astype(int)
@@ -253,6 +268,31 @@ class MapProjection(Node):
         flat_voxels, flat_cells = self.voxel_scans.reshape(-1), self.cell_scans.reshape(-1)
         flat_voxels[voxels] = np.minimum(flat_voxels[voxels].astype(np.int32) + 1, 65000)
         flat_cells[cells] = np.minimum(flat_cells[cells].astype(np.int32) + 1, 65000)
+
+    def register_height(self, near_map):
+        """Ground-anchored height registration (R18): moves z_offset so this scan's near ground (in map,
+        before the offset) meets the frozen anchors, then feeds the cells not frozen yet."""
+        shifted = near_map.copy()
+        shifted[:, 2] += self.z_offset
+        ids, ground = th.scan_ground(shifted, self.origin, self.res, self.cells, self.ground_band)
+        residual, used, fresh = th.anchor_residual(ids, ground, self.anchor_sum, self.anchor_n,
+                                                   self.anchor_scans, self.anchor_min_cells)
+        step = 0.0
+        if residual is not None:
+            if abs(residual) <= self.anchor_max_jump:
+                self.anchor_rejected = 0
+                step = -self.anchor_gain * residual
+            else:
+                # a lasting disagreement is a real height jump of the pose, not an outlier
+                self.anchor_rejected += 1
+                if self.anchor_rejected >= self.contact_accept_after:
+                    self.get_logger().warn(f"ground-anchored height offset jumped by {-residual:+.2f} m "
+                                           f"(adopted after {self.anchor_rejected} scans, {used} cells)")
+                    step, self.anchor_rejected = -residual, 0
+        self.z_offset += step
+        flat_sum, flat_n = self.anchor_sum.reshape(-1), self.anchor_n.reshape(-1)
+        flat_sum[ids[fresh]] += ground[fresh] + step
+        flat_n[ids[fresh]] += 1
 
     def band_scans(self, ground, low_m, high_m):
         """Per cell, the most scans any voxel returned in [low_m, high_m) above the local ground."""

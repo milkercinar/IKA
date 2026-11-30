@@ -86,6 +86,31 @@ Düzeltme (bu commit, sayılı koşulardan sonra ayrıca ölçülecek): köprü 
 - `bag_rough2` üzerinde çevrimdışı köprü: değişmedi (rms 0.605 → 0.604, en büyük 1.386).
 - Sayılı koşu planı: gece zinciri `e8a94ce` (A); ardından bu commit ile pürüz ×10 (B). Eşikler değişmedi.
 
+Sayılı A koşu 1 ve 5 düşüşü (2026-12-01 gece, `e8a94ce`): konum doğru (0.19 m), ama dönüşte haritada sahte engeller çıktı. Araç onlardan kaçarken şerit kenarına ya da başlangıç yakınında sıkıştı (`map gate`, "Collision Ahead").
+
+Kök neden (çevrimdışı harita yeniden üretimi, `bag_rough2`, `map_projection` kayıtlı taramalar ve TF ile):
+
+1. Sahte engel hücrelerinde birkaç taramanın dönüşleri gerçek zeminin 0.1–0.2 m altında. "En alçak zemin" oylaması bunları zemin sayıyor; gerçek yüzey 0.23 m yukarıda kalıp engel bandına giriyor.
+2. Bu alçak dönüşler yer-temas yükseklik düzeltmesinden geliyor. Düzeltme, haritanın kendi düzelttiği zemine göre ölçüyor; pürüzlü zeminde palet tepelerde durduğu için her adımda küçük bir sapma birikiyor. Kusursuz konumla bile 28 m'de 0 → −0.12 m kaydı.
+3. Canlı konumda buna GLIM yüksekliğinin −0.2 m kayması ekleniyor.
+4. Eğim hatası değil: kusursuz konumda uzak zemin hatası 20 m'de p95 3.5 cm.
+
+Düzeltme: zemin-çapalı yükseklik hizalaması (`ground_anchor_registration`). Her hücrenin yakın zemini ilk 3 taramada sabitlenir. Her tarama, sabit hücrelere göre ortanca farkın 0.3 katı kadar dikeyde kaydırılır. Yer-temas düzeltmesi kapatıldı.
+
+Çevrimdışı karşılaştırma (geçilmez hücre; şerit içi pürüz / çakıl / bütün harita):
+
+| Kayıt, poz | Yer-temas (eski) | Çapalı (yeni) |
+|---|---|---|
+| Pürüz şeridi, canlı poz | 62 / 0 / 684 | 0 / 0 / 437 |
+| Pürüz şeridi, gerçek poz | 28 / 0 / 649 | 0 / 0 / 229 |
+| Pürüz, gerçek poz + yapay kayma −0.01 m/m | 75 / 0 / 1289 | 0 / 0 / 250 |
+| Dağ, gerçek poz (düzeltmesiz ideal: 1094) | 1125 | 1091 |
+| Dağ, gerçek poz + yapay kayma −0.03 m/m | 1270 | 1080 |
+
+- Gerçek pozla pürüz şeridinde kalan 229 hücre çevredeki ağaç ve kayalar.
+- Dağda yeni yöntem ideale eşit; eskisi kaymada 176 hücre fazla.
+- Sayılı koşu planı (A'dan sonra, eşikler aynı): pürüz ×10 ve dağ ×10; regresyon eğim, çukur/hendek, eşleme ve tarama.
+
 ## Yorum
 
 ## Karar
