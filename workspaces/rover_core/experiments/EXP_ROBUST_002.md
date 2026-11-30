@@ -18,7 +18,7 @@ MVP R18.2 ([ROBUSTNESS_AND_REALISTIC_GROUND.md](../../../docs/11_testing/ROBUSTN
    - `terrain_hazards.planar_observability`: taramadaki yüzey normallerinden x, y, yön için bilgi matrisinin özdeğerleri;
    - `glim_ground_thinning` her 5 taramada bir yayınlar (`/glim_ros/observability`, iç ad alanı);
    - `lio_map_bridge` `DegeneracyGate`: en küçük özdeğer eşiğin altına inerse GLIM düzeltmesi tutulur ve araç EKF ile en çok `degeneracy_dead_reckoning_m` (10 m, yer tutucu) konum yayınlar. Eşiğin 1.5 katında 3 ardışık ölçümle bekçi açılır ve GLIM, EKF tahminine yeniden bağlanır;
-   - `IKA_GLIM_DEGENERACY_MIN` (0: kapalı; 2026-11-30 akşamdan beri varsayılan 2.5).
+   - `IKA_GLIM_DEGENERACY_MIN` (0: kapalı; 2026-11-30 22:20'den beri varsayılan 1.0).
 
 ## Hipotez
 
@@ -46,6 +46,14 @@ Koşudan önce sabit (2026-11-30):
 - Kayıtlarda yeni değerler: düzlük 0.8 (önce 19.3); dağ kaydı (bag_m2) en düşük 4.9, %10'luk 8.9, ortanca 26.6 (önce en düşük 13.8).
 - Bu yüzden bekçi eşiği **5 → 2.5** (düzlüğün ~3 katı, dağ en düşüğünün yarısı). Testlerin geçme eşikleri (köşe ≤ 1.0 m) değişmedi; bekçi açık hiçbir sayılı koşu yapılmamıştı.
 - Dead reckoning sınırı (10 m, yer tutucu) yalnız `/localization/pose` içindir: aşılınca görev katmanı "localization not current" görüp gerekçeyle durur. `map->odom` TF'i tutulan düzeltmeyle yayınlanmaya devam eder, Nav2 EKF ile sürer. Z6 testi `map->base` hatasını ölçer: kaçış var mı yok mu.
+
+### Değişiklik 2026-11-30 22:20 (sayılı koşulardan önce)
+
+- Keşif (`6677152`, eşik 2.5, pürüzlü şerit ×2): bekçi şeritte de tetiklendi. Başlangıçta, şeride bakarken ölçü 1.8'e indi; dönüşte, ileri bakan LiDAR seyrek batıyı görürken 1.1–2.1'e. Her kurtuluşta GLIM, kayan paletlerin odometrisine yeniden bağlandı ve hata kalıcı oldu: en büyük harita hatası 1.49 ve 0.88 m, bir dönüş 0.99 m.
+- Ölçü değerleri: Z6 düzlükte sürüşte 0.0–0.3 (dururken 0.8), şeritlerde en düşük 1.1, dağ kaydında en düşük 4.9; çakıl yamasında 20–56.
+- Değişiklik 1: kurtuluşta GLIM'in pozu, tutulan düzeltme + EKF dead reckoning ile karşılaştırılır (`glim_still_plausible`: yol orantılılık sınırı ve yön sınırı). Makulse GLIM korunur, hız sınırlı kapı haritayı ona geri getirir. Değilse, Z6'daki gibi, yeniden bağlanır.
+- Değişiklik 2: eşik **2.5 → 1.0** (düzlükte sürüş değerinin ~3 katı, şeritlerin en düşüğünün altında); varsayılan da 1.0.
+- Testlerin geçme eşikleri değişmedi.
 
 ## Ortam
 

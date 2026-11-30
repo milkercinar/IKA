@@ -175,10 +175,10 @@ def glim_config(context):
                     # the odometry alone never relocalised after a LiDAR outage (EXP_TERRAIN_004 evening)
                     "glim_pose_source": EnvironmentVariable("IKA_GLIM_POSE_SOURCE", default_value="hybrid").perform(context),
                     # R18.2 degeneracy gate (0: off): smallest observability eigenvalue below which GLIM's
-                    # corrections are held (glim_ground_thinning publishes it). 2.5: Z6 bare plain 0.8,
-                    # mountain recording >= 4.9 (EXP_ROBUST_002)
+                    # corrections are held (glim_ground_thinning publishes it). 1.0: Z6 bare plain 0.0-0.3
+                    # driving (0.8 standing), R18 lanes >= 1.1, mountain recording >= 4.9 (EXP_ROBUST_002)
                     "degeneracy_min_eig": float(EnvironmentVariable(
-                        "IKA_GLIM_DEGENERACY_MIN", default_value="2.5").perform(context)),
+                        "IKA_GLIM_DEGENERACY_MIN", default_value="1.0").perform(context)),
                     # R18: follow a too-fast but plausible correction at the rate limit (0: hold and jump)
                     "slew_rate_limited_corrections": EnvironmentVariable(
                         "IKA_GLIM_SLEW", default_value="1").perform(context) != "0"}

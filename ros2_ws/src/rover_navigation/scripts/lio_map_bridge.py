@@ -154,6 +154,19 @@ def slew(current: np.ndarray, target: np.ndarray, max_m: float, max_rad: float) 
     return out
 
 
+def glim_still_plausible(glim_map_to_base: np.ndarray, held_map_to_base: np.ndarray, dead_reckoned_m: float,
+                         base_m: float, per_m: float, max_rad: float) -> bool:
+    """After a degenerate stretch: does GLIM's pose still agree with the held correction + EKF dead reckoning
+    within what slip over dead_reckoned_m explains (plausible()) and max_rad of yaw? Then GLIM did not run
+    away and is kept; re-anchoring it on the dead-reckoned pose would make the EKF's slip error permanent.
+    Sparse but sufficient features near the R18 lanes (smallest observability 1.1-2.1) triggered the gate,
+    the re-anchor baked 1.0-1.5 m of track-slip error in (EXP_ROBUST_003 explore 4). On the Z6 plain GLIM
+    stood still while the rover drove, which is implausible after a metre or two, and is re-anchored."""
+    delta = np.linalg.inv(held_map_to_base) @ glim_map_to_base
+    return (plausible(float(np.linalg.norm(delta[:2, 3])), dead_reckoned_m, base_m, per_m)
+            and abs(yaw_of(delta[:3, :3])) <= max_rad)
+
+
 def consistent(candidates, max_m: float, max_rad: float) -> bool:
     """True when every candidate map -> odom lies within (max_m, max_rad) of the newest one."""
     newest_inv = np.linalg.inv(candidates[-1])
@@ -453,11 +466,20 @@ class LioMapBridge(Node):
             return
         self.dead_reckoning_from = None
         if self.degeneracy.pop_recovered() and self.map_to_odom is not None:
-            # Whatever GLIM collected while degenerate is not taken: its current pose is re-anchored where
-            # the held map -> odom and the EKF put the rover (yaw and translation; gravity untouched).
-            self.start_fix = start_anchor(map_to_base, self.map_to_odom @ odom_to_base)
-            self.consecutive_rejections, self.rejected_candidates, self.relocking = 0, [], False
-            self.get_logger().warn("re-anchored GLIM on the EKF estimate after degeneracy")
+            held = self.map_to_odom @ odom_to_base
+            anchored = self.start_fix @ map_to_base if (self.anchor_to_start and self.start_fix is not None) \
+                else map_to_base
+            if glim_still_plausible(anchored, held, self.dead_reckoned_m, self.plausible_base_m,
+                                    self.plausible_per_m, self.max_jump_rad):
+                # GLIM did not run away: keep it; the rate-limited gate brings the map back onto it
+                self.get_logger().warn(f"GLIM agrees with {self.dead_reckoned_m:.1f} m of dead reckoning "
+                                       f"after degeneracy: kept, not re-anchored")
+            else:
+                # GLIM drifted while degenerate: its current pose is re-anchored where the held
+                # map -> odom and the EKF put the rover (yaw and translation; gravity untouched).
+                self.start_fix = start_anchor(map_to_base, held)
+                self.consecutive_rejections, self.rejected_candidates, self.relocking = 0, [], False
+                self.get_logger().warn("re-anchored GLIM on the EKF estimate after degeneracy")
         if self.anchor_to_start:
             if self.start_fix is None:
                 self.start_fix = start_anchor(map_to_base, odom_to_base)

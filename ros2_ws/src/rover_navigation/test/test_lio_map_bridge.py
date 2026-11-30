@@ -119,3 +119,12 @@ def test_slew_moves_by_at_most_the_rate_limit_and_lands_on_the_target():
 def test_slew_without_rotation_is_a_translation_clamp():
     step = bridge.slew(pose(1.0, 1.0, 0.5), pose(2.0, 1.0, 0.5), 0.1, 0.02)
     assert np.allclose(step[:2, 3], [1.1, 1.0]) and abs(bridge.yaw_of(step[:3, :3]) - 0.5) < 1e-9
+
+
+def test_after_degeneracy_glim_is_kept_when_slip_explains_the_difference():
+    # 5 m dead reckoned, GLIM 0.6 m from the held pose: slip can explain it (0.5 + 0.5 x 5 = 3 m)
+    assert bridge.glim_still_plausible(pose(5.6, 0.0), pose(5.0, 0.0), 5.0, 0.5, 0.5, 0.17)
+    # Z6: GLIM stood still at the start while the rover dead-reckoned 10 m -> re-anchor
+    assert not bridge.glim_still_plausible(pose(0.2, 0.0), pose(10.0, 0.0), 10.0, 0.5, 0.5, 0.17)
+    # yaw disagreement beyond the jump limit -> re-anchor
+    assert not bridge.glim_still_plausible(pose(5.0, 0.0, 0.3), pose(5.0, 0.0), 5.0, 0.5, 0.5, 0.17)
