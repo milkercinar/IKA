@@ -27,7 +27,7 @@ Koşudan önce sabit (2026-11-30):
 - Z6 eşikleri (`test_sim_terrain_plain.py`):
   - 12 m'lik karenin dört köşesi `SUCCEEDED`;
   - her köşede `|map->base_link − gerçek| ≤ 1.0 m`.
-- Bekçi eşiği `IKA_GLIM_DEGENERACY_MIN=5`.
+- Bekçi eşiği `IKA_GLIM_DEGENERACY_MIN=5` (19:40'ta 2.5'e değişti, aşağıya bkz.).
   - Kayıttaki dağ koşusunda (bag_m2) en küçük özdeğer yol boyunca 13.8–70, başlangıçta ~60.
   - Yapay nesnesiz düzlükte < 1.
 - Karşılaştırmalar ve sayılar:
@@ -37,6 +37,15 @@ Koşudan önce sabit (2026-11-30):
 - Beklentiler (eşik değil):
   - gövde süzgeci dağ dönüş hatasını düşürür ya da etkisizdir;
   - Z6'da bekçi kapalıyken GLIM kayar, açıkken konum EKF kaymasıyla sınırlı kalır.
+
+### Değişiklik 2026-11-30 19:40 (sayılı koşulardan önce)
+
+- Keşif koşusu (sayılmaz; bekçi kapalı, gövde süzgeci açık, `b681f62`): Z6'da GLIM aracı duruyor sandı, araç 30 m gitti; köprü bunu kabul etti (`map->base` hatası 29.7–30.7 m). Gözlenebilirlik ölçüsü düzlükte 18.9–19.3 çıktı: eşik 5 bekçiyi açsa bile tetiklemezdi.
+- Kök neden: düzlükte uzakta 0.5 m'lik bir voksel tek LiDAR halkası tutar, yani yüzey değil, gürültülü bir çizgi (yay). Çizginin "normali" çizgiye dik herhangi bir yöndür ve 1 cm gürültü onu yana yatırır. Kayıttaki bir taramada (bag_plain) 248 sahte "dik yüzey" vardı.
+- Düzeltme: `planar_observability` çizgi gibi vokselleri de atar (orta yayılım < 0.3 × en büyük). Birim testi: halkalı düzlük, eski kodda 2.15, yeni kodda < 1.
+- Kayıtlarda yeni değerler: düzlük 0.8 (önce 19.3); dağ kaydı (bag_m2) en düşük 4.9, %10'luk 8.9, ortanca 26.6 (önce en düşük 13.8).
+- Bu yüzden bekçi eşiği **5 → 2.5** (düzlüğün ~3 katı, dağ en düşüğünün yarısı). Testlerin geçme eşikleri (köşe ≤ 1.0 m) değişmedi; bekçi açık hiçbir sayılı koşu yapılmamıştı.
+- Dead reckoning sınırı (10 m, yer tutucu) yalnız `/localization/pose` içindir: aşılınca görev katmanı "localization not current" görüp gerekçeyle durur. `map->odom` TF'i tutulan düzeltmeyle yayınlanmaya devam eder, Nav2 EKF ile sürer. Z6 testi `map->base` hatasını ölçer: kaçış var mı yok mu.
 
 ## Ortam
 

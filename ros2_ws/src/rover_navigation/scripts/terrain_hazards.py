@@ -325,7 +325,8 @@ def falling_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_cell_m: f
 
 
 def planar_observability(xyz: np.ndarray, voxel_m: float = 0.5, min_points: int = 6,
-                         max_thickness: float = 0.3, lever_m: float = 5.0, max_range_m: float = 40.0) -> np.ndarray:
+                         max_thickness: float = 0.3, lever_m: float = 5.0, max_range_m: float = 40.0,
+                         min_spread: float = 0.3) -> np.ndarray:
     """How well a scan (in base_link) pins the rover's x, y and yaw: eigenvalues (ascending) of the
     3x3 information matrix sum(J J^T), J = [n_x, n_y, (p x n)_z / lever_m], over the surface normals
     n of the planar voxels (point-to-plane registration, Zhang & Singh 2016 degeneracy; X-ICP).
@@ -333,7 +334,10 @@ def planar_observability(xyz: np.ndarray, voxel_m: float = 0.5, min_points: int 
     Flat ground has vertical normals and adds nothing; a single wall pins one direction only; trees,
     rocks, walls around and slopes pin all three. The smallest eigenvalue is roughly the number of
     voxels pinning the weakest direction (EXP_TERRAIN_004: GLIM ran away 1.5-14 m on a bare plain
-    where it was near zero). Voxels thicker than max_thickness x their extent (not a surface) are skipped."""
+    where it was near zero). Voxels thicker than max_thickness x their extent (not a surface) are skipped,
+    and so are voxels narrower than min_spread x their extent (a line, not a surface): a voxel of bare
+    ground far out holds one LiDAR ring, an arc whose "normal" is any direction across it, and the ring
+    noise tilted 248 of them sideways on the Z6 plain (smallest eigenvalue 19 instead of ~0, EXP_ROBUST_002)."""
     if len(xyz) == 0:
         return np.zeros(3)
     xyz = xyz[np.hypot(xyz[:, 0], xyz[:, 1]) < max_range_m]
@@ -354,7 +358,8 @@ def planar_observability(xyz: np.ndarray, voxel_m: float = 0.5, min_points: int 
     mean = s1[ok] / c
     cov = s2[ok] / c[:, :, None] - mean[:, :, None] * mean[:, None, :]
     w, v = np.linalg.eigh(cov)                      # ascending; v[:, :, 0] is the normal
-    planar = w[:, 0] <= (max_thickness ** 2) * np.maximum(w[:, 2], 1e-12)
+    extent = np.maximum(w[:, 2], 1e-12)
+    planar = (w[:, 0] <= (max_thickness ** 2) * extent) & (w[:, 1] >= (min_spread ** 2) * extent)
     n = v[planar][:, :, 0]
     p = mean[planar]
     jac = np.stack([n[:, 0], n[:, 1], (p[:, 0] * n[:, 1] - p[:, 1] * n[:, 0]) / lever_m], axis=1)

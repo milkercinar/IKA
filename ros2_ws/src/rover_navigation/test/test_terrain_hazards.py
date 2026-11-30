@@ -286,3 +286,17 @@ def test_planar_observability_one_wall_leaves_the_along_wall_direction_free():
     ev = th.planar_observability(np.vstack([_ground(rng), wall]))
     assert ev[0] < 1.0 and ev[2] > 20.0                                # y pinned, x free
     assert th.planar_observability(np.zeros((0, 3))).tolist() == [0.0, 0.0, 0.0]
+
+
+def test_planar_observability_ignores_single_ring_arcs_on_bare_ground():
+    # A spinning LiDAR on a bare plain: concentric rings with range noise. Far out a 0.5 m voxel holds
+    # one ring only, a noisy arc whose smallest-variance direction is any direction across it; those
+    # read as sideways "walls" (Z6 plain, smallest eigenvalue 19 instead of ~0, EXP_ROBUST_002).
+    rng = np.random.default_rng(5)
+    rings = []
+    for elev in np.radians(np.linspace(-15.0, -1.0, 32)):
+        rng_m = 0.5 / np.tan(-elev)
+        az = np.radians(np.arange(0.0, 360.0, 0.2))
+        ring = np.stack([rng_m * np.cos(az), rng_m * np.sin(az), np.full(az.size, -0.5)], axis=1)
+        rings.append(ring + rng.normal(0, 0.01, ring.shape))           # ~1 cm noise, as in the Z6 scan
+    assert th.planar_observability(np.vstack(rings))[0] < 1.0
