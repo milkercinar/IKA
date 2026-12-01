@@ -1,5 +1,10 @@
 # Status - Ground Station
 
+## 2026-12-01 - GS-HAZARD-OVERLAY-001 W07 dedektör tehlike overlay'i
+
+- W07 tamamlandı: renkli bulut + tespitler (PR #33) ve şimdi tehlike overlay'i.
+- Gazebo denemesi TURAN uyanınca yapılacak.
+
 ## 2026-11-30 - GS-SURVEY-FIXES-001 G03 takip düzeltmeleri
 
 - Panelde "şüpheli: 0" ile rapordaki 1 küme çelişkisi giderildi (bölge sayısı ve nokta sayısı ayrı).

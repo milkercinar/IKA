@@ -37,6 +37,10 @@ LEVELS = ("info", "warn", "error")
 
 EventListener = Callable[[dict], None]
 
+# A suspected point's confidence must move at least this much to become an event
+# (smaller wiggles would flood the log during a long survey).
+CONFIDENCE_STEP = 0.10
+
 
 def iso_time(seconds: float) -> str:
     when = datetime.fromtimestamp(seconds, timezone.utc)
@@ -213,6 +217,8 @@ class RoverWatch:
         self._status: tuple[str, str] | None = None
         self._rejected_at: dict[str, float] = {}
         self._gnss_warned = False  # one "absolute position blocked" warning per data streak
+        # mission_id -> {anomaly_id: (confidence, listed)}; points are never forgotten (W07)
+        self._anomalies: dict[str, dict[str, tuple[float, bool]]] = {}
 
     # ---- messages ------------------------------------------------------------
 
@@ -240,6 +246,8 @@ class RoverWatch:
             self._survey_status(data)
         elif topic_key == "telemetry_status":
             self._telemetry_status(data)
+        elif topic_key == "perception_ground_anomalies":
+            self._ground_anomalies(data)
         elif topic_key == "telemetry_pose" and data["coordinate_system"] == "wgs84":
             self._wgs84_pose(data)
 
@@ -290,6 +298,48 @@ class RoverWatch:
                 f"Tarama {short_id(mid)}: şüpheli bölge sayısı {hazards} (güvenli demek değil, aday)",
                 category="mission",
                 level="warn",
+                mission_id=mid,
+            )
+
+    def _ground_anomalies(self, data: dict) -> None:
+        """Audit trail for suspected points (W07). The rover sends its whole list each
+        time; only changes become events: a new point, a confidence change of at least
+        CONFIDENCE_STEP, a point the rover dropped from its list, a dropped point back.
+        Nothing is deleted: the screen keeps dropped points too (frontend hazards.ts)."""
+        mid = data["mission_id"]
+        changes: list[tuple[str, str, str]] = []  # (kind, level, text)
+        with self._lock:
+            known = self._anomalies.setdefault(mid, {})
+            listed_now = set()
+            for a in data["anomalies"]:
+                aid, conf = a["anomaly_id"], float(a["confidence"])
+                listed_now.add(aid)
+                pos = a["position"]
+                where = f"x {pos['x_m']:.1f}, y {pos['y_m']:.1f} m, ±{a['position_uncertainty_m']:.1f} m"
+                old = known.get(aid)
+                if old is None:
+                    known[aid] = (conf, True)
+                    changes.append(("hazard_new", "warn",
+                                    f"yeni şüpheli nokta {aid} ({where}, güven %{conf * 100:.0f})"))
+                    continue
+                old_conf, was_listed = old
+                if not was_listed:
+                    known[aid] = (conf, True)
+                    changes.append(("hazard_back", "warn", f"{aid} yeniden listede (güven %{conf * 100:.0f})"))
+                elif abs(conf - old_conf) >= CONFIDENCE_STEP:
+                    known[aid] = (conf, True)
+                    changes.append(("hazard_revised", "info",
+                                    f"{aid} güven %{old_conf * 100:.0f} → %{conf * 100:.0f}"))
+            for aid, (conf, was_listed) in known.items():
+                if was_listed and aid not in listed_now:
+                    known[aid] = (conf, False)
+                    changes.append(("hazard_dropped", "info", f"{aid} rover listesinden çıktı (kayıt silinmedi)"))
+        for kind, level, text in changes:
+            self.events.add(
+                kind,
+                f"Tarama {short_id(mid)}: {text}; aday, doğrulanmış mayın değil",
+                category="mission",
+                level=level,
                 mission_id=mid,
             )
 

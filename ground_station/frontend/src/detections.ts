@@ -9,7 +9,7 @@
 //   is in at least CONFIRM_MIN of the last CONFIRM_FRAMES messages. Until then
 //   it is shown faded as "doğrulanıyor". This only changes the drawing; it is
 //   not a safety decision.
-import type { BBoxPx, DetectionFrame, DetectionsData } from "./types";
+import type { BBoxPx, DetectionFrame, DetectionsData, LocalPose, Point } from "./types";
 
 export const CONFIRM_FRAMES = 3;
 export const CONFIRM_MIN = 2;
@@ -73,4 +73,57 @@ export function detectionView(frames: DetectionFrame[], nowMs: number): Detectio
     .sort((a, b) => Number(b.confirmed) - Number(a.confirmed) || b.confidence - a.confidence);
 
   return { state: items.length ? "objects" : "empty", ageS, data: latest.data, items };
+}
+
+// ---- camera directions on the map (W07 detector overlay) ---------------------
+//
+// The detections message has only a box in the camera image, no distance.
+// So the map can show only the DIRECTION of each object, as a ray from the
+// camera, never a position. The rays are RAY_M long only so they are visible.
+//
+// Camera numbers come from the simulation config (camera_front):
+// - config/simulation/sensor_models.yaml: horizontal_fov_rad 1.5708 (90°)
+// - config/simulation/sandbox_dimensions.yaml: 0.64 m in front of base_link, looking forward
+// The physical camera may differ; then only these two numbers change.
+export const CAMERA_HFOV_RAD = 1.5708;
+export const CAMERA_FORWARD_M = 0.64;
+export const RAY_M = 8;
+
+// Angle of a box centre from the camera's forward axis, radians, + = to the left.
+// Pinhole camera: focal length in pixels f = (width / 2) / tan(hfov / 2).
+export function bearingRad(bbox: BBoxPx, imageWidthPx: number, hfovRad = CAMERA_HFOV_RAD): number {
+  const f = imageWidthPx / 2 / Math.tan(hfovRad / 2);
+  return Math.atan((imageWidthPx / 2 - bbox.center_x) / f); // image x grows to the right = rover's -y
+}
+
+export interface CameraRay {
+  from: Point;
+  to: Point;
+  label: string;
+  kind: ClassKind;
+  confirmed: boolean;
+}
+
+export interface CameraOverlay {
+  fov: Point[]; // triangle: camera, left edge end, right edge end
+  rays: CameraRay[];
+}
+
+// null when there is no rover position or the detection stream is not alive.
+export function cameraOverlay(view: DetectionView, pose: LocalPose | null, hfovRad = CAMERA_HFOV_RAD): CameraOverlay | null {
+  if (!pose || view.state === "none" || view.state === "stale") return null;
+  const { x_m, y_m, yaw_rad } = pose.pose;
+  const cam = { x: x_m + CAMERA_FORWARD_M * Math.cos(yaw_rad), y: y_m + CAMERA_FORWARD_M * Math.sin(yaw_rad) };
+  const at = (angle: number) => ({ x: cam.x + RAY_M * Math.cos(angle), y: cam.y + RAY_M * Math.sin(angle) });
+  const width = view.data?.image.width_px ?? 1280;
+  return {
+    fov: [cam, at(yaw_rad + hfovRad / 2), at(yaw_rad - hfovRad / 2)],
+    rays: view.items.map((item) => ({
+      from: cam,
+      to: at(yaw_rad + bearingRad(item.bbox, width, hfovRad)),
+      label: item.label,
+      kind: item.kind,
+      confirmed: item.confirmed,
+    })),
+  };
 }

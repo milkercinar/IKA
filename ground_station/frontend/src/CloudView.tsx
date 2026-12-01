@@ -225,6 +225,8 @@ export default function CloudView({ pose, overlay }: { pose: LocalPose | null; o
         <span><i className="lg-route" />plan rota</span>
         <span><i className="lg-hazard" />şüpheli</span>
         <span><i className="lg-uncertain" />belirsiz</span>
+        <span><i className="lg-dropped" />listeden çıkan</span>
+        <span><i className="lg-ray" />kamera yönü</span>
       </div>
       <div className="cloud-wrap" ref={holder} />
       <small className="cloud-foot">

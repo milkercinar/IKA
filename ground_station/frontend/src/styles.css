@@ -283,3 +283,37 @@ button.ghost { padding: 4px 10px; font-size: 12px; background: transparent; colo
 .hw-list small { color: var(--muted); font-size: 12px; }
 .hw-list .hw-source { color: var(--accent); }
 .hw-foot { color: var(--muted); font-size: 11px; margin: 8px 0 0; }
+
+/* W07: detector hazard overlay. Layer switches, camera directions, dropped points, point list. */
+.layer-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-left: auto; font-size: 12px; color: var(--muted); }
+.layer-toggles .lt-title { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
+.layer-toggles label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.layer-toggles label.on { color: var(--text); }
+.layer-toggles input { accent-color: var(--accent); margin: 0; }
+.camera .fov { fill: #8796a812; stroke: #8796a866; stroke-width: 1; stroke-dasharray: 4 4; }
+.camera .ray line { stroke-width: 2; stroke-dasharray: 8 5; }
+.camera .ray text { font: 600 11px var(--mono); }
+.camera .ray.pending { opacity: 0.45; }
+.camera .ray.person line { stroke: var(--person); } .camera .ray.person text { fill: var(--person); }
+.camera .ray.vehicle line { stroke: var(--vehicle); } .camera .ray.vehicle text { fill: var(--vehicle); }
+.camera .ray.marker line { stroke: var(--marker); } .camera .ray.marker text { fill: var(--marker); }
+.camera .ray.unknown line { stroke: var(--muted); } .camera .ray.unknown text { fill: var(--muted); }
+.hazard.dropped .unc { fill: none; stroke: var(--muted); stroke-dasharray: 3 3; }
+.hazard.dropped .mark { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.hazard .pick-ring { fill: none; stroke: #fff; stroke-width: 2; animation: pick 1.2s ease-in-out infinite; }
+@keyframes pick { 50% { opacity: 0.3; } }
+.lg-dropped { border: 2px dashed var(--muted); }
+.lg-ray { height: 0 !important; width: 14px !important; border-radius: 0 !important; border-top: 2px dashed var(--person); }
+.hz-list { list-style: none; margin: 10px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.hz-list button { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; text-align: left; font: inherit; font-size: 12px; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; cursor: pointer; }
+.hz-list li.on button { border-color: #ffffffaa; }
+.hz-list li.dropped button { color: var(--muted); }
+.hz-list .hz-id { font-family: var(--mono); font-weight: 600; }
+.hz-list small { color: var(--muted); }
+.hz-list code { color: var(--muted); font-size: 11px; }
+.hz-list .hz-time { flex-basis: 100%; font-size: 11px; }
+.hz-dot { width: 9px; height: 9px; display: inline-block; transform: rotate(45deg); }
+.hz-dot.suspected { background: var(--bad); }
+.hz-dot.uncertain { border: 2px solid var(--warn); }
+.hz-dot.dropped { border: 1.5px dashed var(--muted); }
+.view-tabs { align-items: center; flex-wrap: wrap; }
