@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-01 (gece)
+Son güncelleme: 2026-12-01 (öğle)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,7 +8,12 @@ Son güncelleme: 2026-12-01 (gece)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
-- Güncel (2026-12-01 gece, R18 sürüyor, `feature/robustness-r18-1-multirun`):
+- Güncel (2026-12-01 öğle, R18 sürüyor, `feature/robustness-r18-1-multirun`):
+  - Sayılı A: kaygan 10/10, Z6 bekçi 5/5, pürüz 6/10, ot 6/10, dağ 7/10; B pürüz 7/10 (harita temiz, kalan GLIM hatası).
+  - **ROS 1.5.0** (ADR 2026-12-01, Oğuzhan onayı, `0624768`): Nav2 taban çerçevesi `base_footprint` (dağda RPP'nin eğik çerçevede kısa ölçtüğü uzaklık zirvede sonsuz dönüşe yol açıyordu) ve `/sensors/gnss/fix` ile GLIM kayma sınırı (köprü tek `map -> odom` sahibi).
+  - Ot kilitlenmesi (`088c7c6`), RPP dönüş kenetlenmesi (`d4ab3a4`), yerinde dönüşte düzeltme tutma (`4e56738`).
+  - Sayılı plan C koşuyor (EXP_ROBUST_003).
+- Önceki (2026-12-01 gece, R18 sürüyor, `feature/robustness-r18-1-multirun`):
   - Sayılı A koşuları (`e8a94ce`): pürüz şeridinde ilk 6 koşunun 3'ü düştü. İki düşüş haritada sahte engel, biri şerit sonunda GLIM'in 0.79 m hatası.
   - Sahte engelin kök nedeni yer-temas yükseklik düzeltmesi: kendi haritasına göre ölçtüğü için pürüzlü zeminde kayıyor (kusursuz konumla bile 28 m'de −0.12 m). Yerine zemin-çapalı yükseklik hizalaması (`99ff898`). Çevrimdışı: şeritte sahte engel 62 → 0; dağda yapay kaymayla ideale eşit.
   - Köprü: kalıcı sanılan GLIM sapmasından sonra geri dönüş artık reddedilmiyor (`4c24f02`).

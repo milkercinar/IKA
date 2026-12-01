@@ -4,6 +4,45 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-01 (sabah–öğle) — R18-ROBUSTNESS-064 — Sayılı A/B, dağ ve ot kök nedenleri, ROS 1.5.0 (`base_footprint`, GNSS)
+
+- Kayıt durumu: IN_PROGRESS (`feature/robustness-r18-1-multirun`; sayılı plan C koşuyor; henüz `develop`'a gitmedi)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner ve onaylayan. 2026-12-01 kararları: `base_footprint` için "Evet, ADR yaz"; GNSS için "GNSS ADR'sini şimdi hazırla".
+- İstek ve kapsam: R18'i ölç, düzelt, yeniden ölç; sözleşme değişikliği yalnız onayla.
+- Başlangıç durumu: dal `41a5e46`; A gece koşuları sürüyordu.
+- Ayrıntılı yapılanlar:
+  - Sayılı A (`e8a94ce`): kaygan 10/10, Z6 bekçi açık 5/5 (kapalı 1/5, ~120 m kaçış), pürüz 6/10, ot 6/10, dağ 7/10 (`sim-v0.3`'te 10/10).
+  - Sayılı B pürüz (`3988d05`, çapalı yükseklik): 7/10; sahte engel kalmadı (dönüş en kötü 14.69 → 0.63 m); kalan düşüşler GLIM'in seyrek şeritte hareket yönü hatası.
+  - Ot: kilitlenme kök nedeni, araç gövde izindeki demeti engel sanıyor; Nav2'nin Spin, BackUp ve RPP'si "çarpışmada" kalıyor. Düzeltme `088c7c6`: gövde kutusu + 0.1 m altındaki geçilmez hücreler 99 yayınlanıyor.
+  - Dağ: kayıtlı teşhis koşuları; dört kat:
+    - GLIM zirvede bellek tükenmesiyle öldü (10.8 GB, çekirdek kaydı);
+    - RPP yerinde dönüş komutunu ölçülen hıza kenetliyor, simde dönüş kazancı 1.8: sonsuz dönüş (`d4ab3a4`, `max_angular_accel` 3.2 → 20);
+    - yerinde dönerken GLIM 0.1–0.2 m oynuyor ve köprü kabul ediyordu (`4e56738`, dönüşte tutma);
+    - asıl neden: RPP z = 0 planı eğik ve yüksek `base_link`'te ölçüyor, yatay uzaklık 0.15–0.6 m kısa.
+  - Deney dalı `exp/r18-level-base-frame` (teslim yok): dağ 2/2, eğim 1/1, ot 1/1.
+  - ADR 2026-12-01, ROS 1.5.0 (`0624768`):
+    - `base_footprint_publisher` (`rover_localization`);
+    - Nav2 taban çerçevesi;
+    - `GnssAnchor` (doğu/kuzey → `map` hizalaması + Kalman ötelemesi);
+    - sözleşme, doğrulayıcı ve TF belgesi güncellendi.
+  - Keşif `0624768`: pürüz 2/2 (0.11/0.47 m), Z6 1/1, dağ 1/1 (181 s; GNSS'in ödünleşimi zirvede +0.15 m), ot sürüyor.
+  - Plan C koşudan önce sabitlendi (EXP_ROBUST_003) ve başladı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_navigation/{scripts/{lio_map_bridge.py,map_projection.py,terrain_hazards.py},config/{map_projection.yaml,nav2_simulation.yaml},launch/lio_mapping.launch.py,test/*}`;
+  - `ros2_ws/src/rover_localization/{scripts/base_footprint_publisher.py,test/test_base_footprint.py,launch/local_ekf.launch.py,CMakeLists.txt,package.xml}`, `ros2_ws/src/rover_description/README.md`;
+  - `compatibility/{frames.yaml,topic_contract.yaml,versions.yaml}`, `interfaces/tests/validate_ros_contract.py`;
+  - `DECISIONS.md`, `docs/10_interfaces_protocols/TF_FRAME_CONVENTION.md`, `docs/05_autonomy/localization_sensor_fusion.md`;
+  - `workspaces/rover_core/{ACTIVE_TASK.md,experiments/EXP_ROBUST_00{2..5}.md}`, `people/oguzhan_elmas/MVP_PLAN.md`, bu dosya.
+- Kararlar ve contract etkisi: ROS 1.4.0 → 1.5.0 (Oğuzhan onayı; yeni çerçeve `base_footprint`, `/sensors/gnss/fix` köprüye girdi; `map -> odom` sahipliği değişmedi). MQTT 1.1.0 ve payload 1.0.0 değişmedi. Test eşikleri değişmedi.
+- Doğrulama: `rover_navigation` birim 40/40 ve `rover_localization` `test_base_footprint` 3/3 (ana makine, ROS taklitli); yerel CI doğrulayıcıları 6/6; çevrimdışı köprü + sentetik GNSS (`bag_rough2`, rms 0.40 → 0.26 m); keşif koşuları `ika-r8`'de.
+- Çalıştırılmayanlar: konteynerde `colcon test`; `test_sim_survey` ×10; plan C (koşuyor).
+- Git teslimi: feature dalında `088c7c6`, `d4ab3a4`, `4e56738`, `0624768`; deney dalı `d749bfb` (teslim edilmeyecek); `develop` bekliyor.
+- Handoff ve bağımlılıklar: ROS 1.5.0 diğer ekiplere duyurulacak (yeni çerçeve yalnız Nav2'nin iç kullanımı; `/localization/pose`, MQTT değişmez).
+- Açık riskler ve TBD: ot demetleri sert engel (planlayıcı yer yer yol bulamıyor); GNSS'in nesne zengin arazide ~0.15 m bedeli; dejenere sürüşte GNSS kullanılmıyor; Nav2 Humble kapanışında nadir `behavior_server` çökmesi.
+- Sonraki adım: plan C sonuçları → R18 kararı → `develop` teslimi.
+
 ## 2026-12-01 (gece) — R18-ROBUSTNESS-064 — Sayılı koşular, sahte engel ve köprü kilitlenmesi kök nedenleri
 
 - Kayıt durumu: IN_PROGRESS (`feature/robustness-r18-1-multirun`, henüz `develop`'a gitmedi)

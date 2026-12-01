@@ -149,6 +149,27 @@ Sayılı koşular B, pürüz (2026-12-01 sabah, `3988d05`: zemin-çapalı yükse
 - Sonuç: pürüz şeridinde ≥9/10 bugünkü konum mimarisiyle (yalnız LiDAR + IMU + palet odometrisi) erişilemiyor. Yanıt GNSS'nin konuma katılması (`map -> odom` sahipliği değişir, ADR gerekir; `docs/05_autonomy/localization_sensor_fusion.md`). Karar Oğuzhan'da.
 - `~/ika_r18_runs/b_mountain` yalnız durdurulan B'nin yarım kalmış ilk koşusu; sayılmaz.
 
+Keşif `0624768` (ROS 1.5.0: `base_footprint` + GNSS kayma sınırı; sayılmaz, 2026-12-01 öğle):
+
+- Pürüz 2/2: şerit sonu 0.11 ve 0.47 m, dönüş 0.25 ve 0.06 m. GNSS hizalaması 10.0–10.2 m yoldan sonra kuruldu (dönüş −0.1 / −0.3°); hizalamadan sonra harita konum hatası 0.03–0.4 m (önce 0.6–1.5 m).
+- Z6 düzlük 1/1 (köşe 0–0.54 m). GNSS hizalanmadı: GLIM dejenere olduğu için köprü GLIM pozu biriktirmiyor (açık iyileştirme: dejenere sürüşte yalnız GNSS).
+- Dağ 1/1: 181 s, zirve 0.42 m, dönüş 0.34 m. Bedel: GLIM'in zaten iyi olduğu dağda GNSS (σ 0.5 m beyaz, RTK'sız yer tutucu) harita hatasını zirvede 0.02–0.05'ten 0.17–0.19 m'ye çıkardı.
+- Denenen ve geri alınan: GNSS ötelemesinin hızını GLIM gözlenebilirliğine bağlamak. Çakıl yamasında gözlenebilirlik yüksek (20–56) ama GLIM yine kayıyor; çevrimdışı pürüz rms 0.26 → 0.31 m kötüleşti. Öteleme hızı taraması 0.02/0.03/0.05/0.1/0.2: 0.05 en iyi.
+
+**Sayılı plan C** (2026-12-01 11:30, koşulardan önce sabit; aday `0624768`; `ika-r8`, her koşudan önce yeniden başlatma; eşikler her testin kendi dosyasında, değişmedi; R18 ölçütü ≥ 9/10, düzlük 5/5):
+
+| Test | Sayı | Kayıt |
+|---|---|---|
+| `test_sim_terrain_rough` | 10 | EXP_ROBUST_003 |
+| `test_sim_terrain_grass` | 10 | EXP_ROBUST_004 |
+| `test_sim_terrain_slippery` | 10 | EXP_ROBUST_005 |
+| `test_sim_terrain_plain` (bekçi açık) | 5 | EXP_ROBUST_002 |
+| `test_sim_terrain_mountain` | 10 | EXP_ROBUST_002 (EXP_ROBUST_001 ölçütü) |
+| `test_sim_mapping`, `test_sim_terrain_slopes`, `test_sim_survey_lidar`, `test_sim_terrain_negative` | 10'ar | EXP_ROBUST_001 ölçütleriyle regresyon |
+
+- Bir koşu düşerse kök neden kayda yazılır; kod değişirse etkilenen testler yeni adayla baştan 10 koşulur.
+- `test_sim_survey` ×10 (koşu başına ~77 dk) ayrı karar: C'den sonra.
+
 ## Yorum
 
 ## Karar

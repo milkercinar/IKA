@@ -104,6 +104,8 @@ Keşif `d4ab3a4` ve `4e56738` (sayılmaz, kayıtlı):
 - **Asıl kök neden:** Nav2 planı z = 0'da; RPP plan noktalarını eğik `base_link`'e (zirvede 3.36 m yükseklikte) çevirip yatay uzaklığı orada ölçüyor. Kayıtta bu uzaklık gerçek yatay uzaklıktan 0.15–0.60 m kısa: yükseklik × eğim (zirvede 3.36 m × sin 2.5° ≈ 0.15 m; yamaçta 2.5 m × sin 11° ≈ 0.5 m). Hedef denetleyicisi ise `odom` çerçevesinde doğru uzaklığı görüyor. Sonuç: RPP "toleranstayım" deyip hedef yönüne dönüyor, denetleyici xy'yi hiç kabul etmiyor, araç sonsuza dek dönüyor. Yamaçtaki salınım da aynı bozulmadan (taşıma noktası 0.5 m kayık).
 - `sim-v0.3`'ün 10/10'u bu bakımdan şanstı: zirve hatası hep sınırdaydı (0.24–0.30 m).
 - Çözüm adayı: Nav2'ye eğimi atılmış bir taban çerçevesi (REP-120 `base_footprint`). Sözleşmede yok (`rover_description/README.md`): **ADR ve Oğuzhan onayı gerekir.** Kanıt için teslim edilmeyecek deney dalı `exp/r18-level-base-frame` (`d749bfb`): dağ ×2, eğim ×1, ot ×1.
+- Deney dalı sonucu (`d749bfb`, sayılmaz): dağ 2/2 (zirve 0.25 ve 0.24 m, 188 ve 184 s; dönüş 0.15 ve 0.13 m; GLIM en çok 0.48 GB), eğim 1/1 (15° tepe 0.34 m), ot 1/1 (0.16 / 0.10 m).
+- Karar (Oğuzhan, 2026-12-01): `base_footprint` için ADR onaylandı; GNSS kayma sınırı için ADR hazırlanıp R18 içinde uygulanacak. ADR 2026-12-01, ROS 1.5.0, `0624768`.
 
 ## Yorum
 

@@ -30,6 +30,7 @@ Consequences:
 - Sınırlar:
   - Sim GNSS gürültüsü beyaz; gerçekte çok yollu yansıma ve atmosfer ilintilidir, ortalamayla daha az azalır. RTK FIX / tek nokta ayrımı ve kalite eşikleri fiziksel alıcıyla (UM982 adayı) ayrıca ölçülür.
   - Gökyüzü kapalıyken (ağaç altı) GNSS yok: GLIM'in kendi sınırları geçerli.
+  - Ödünleşim (keşif, sim GNSS σ 0.5 m): GLIM'in iyi olduğu nesne zengin arazide (dağ) GNSS harita hatasına ~0.15 m ekledi (zirve 0.02–0.05 → 0.17–0.19 m); seyrek alanda 0.6–1.5 m'lik kaymayı 0.03–0.4 m'ye indirdi. Gözlenebilirliğe bağlı öteleme hızı denendi, çakılda GLIM kayarken gözlenebilirlik yüksek kaldığı için geri alındı. RTK sınıfı alıcıda bu bedel cm düzeyine iner.
   - `base_footprint` yüksekliği sim değeri; fiziksel ölçü CAD/ölçümle.
 - Fake/Gazebo/Physical: `base_footprint_publisher` her modda EKF ile çalışır; GNSS bağlanınca fiziksel modda da aynı kod çalışır, bağlanmazsa etkisizdir.
 - Diğer ekipler: `/localization/pose`, `map`, MQTT değişmez; yeni çerçeve yalnız Nav2'nin iç kullanımı.

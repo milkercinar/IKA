@@ -1,5 +1,18 @@
 # Worklog - Rover Core
 
+## 2026-12-01 (sabah–öğle) - R18 A/B sonuçları, dağ ve ot kök nedenleri, ROS 1.5.0
+
+- İnsan sorumlu: Oğuzhan Elmas (onay: `base_footprint` ADR'si ve GNSS ADR'si, 2026-12-01)
+- Çalışan: Oğuzhan Elmas
+- Görev: `R18-ROBUSTNESS-064`
+- Yapılanlar (`feature/robustness-r18-1-multirun`):
+  - Sayılı A: kaygan 10/10, Z6 bekçi 5/5 (kapalı 1/5), pürüz 6/10, ot 6/10, dağ 7/10. B pürüz 7/10 (sahte engel yok, kalan GLIM hareket yönü hatası).
+  - Ot kilitlenmesi: gövde altı hücreler artık geçilmez yayınlanmıyor (`088c7c6`).
+  - Dağ teşhisi (kayıtlı koşular): GLIM bellek tükenmesi; RPP dönüş kenetlenmesi (`d4ab3a4`); yerinde dönüşte GLIM oynaması (`4e56738`); asıl neden RPP'nin eğik `base_link`'te kısa ölçtüğü uzaklık.
+  - ROS 1.5.0 (`0624768`, ADR 2026-12-01): `base_footprint` (Nav2 taban çerçevesi) ve GNSS kayma sınırı (`GnssAnchor`).
+  - Keşif: pürüz 2/2 (0.11/0.47 m), Z6 1/1, dağ 1/1 (181 s). Plan C sabitlendi ve başladı.
+- Sonuç: birim 40/40 + 3/3, CI doğrulayıcıları 6/6; plan C koşuyor.
+
 ## 2026-12-01 (gece) - R18 sayılı koşular; sahte engelin kök nedeni yükseklik düzeltmesi
 
 - İnsan sorumlu: Oğuzhan Elmas ("tamam hiç durmadan devam et")
