@@ -1,4 +1,4 @@
-# Ground Station frontend (GS-FRONTEND-001, v0.6 detector hazard overlay: GS-HAZARD-OVERLAY-001)
+# Ground Station frontend (GS-FRONTEND-001, v0.7 live front camera: GS-LIVE-CAMERA-001)
 
 Zeynep's operator UI. It talks to the FastAPI backend (`ground_station/backend/`) through its agreed HTTP/WebSocket interface, never directly to ROS/DDS, MQTT or the Fake Rover process. Provider mode (`runtime_mode`) is displayed but does not select separate schemas or UI business paths.
 
@@ -51,6 +51,14 @@ Behaviour rules:
 - Camera directions (`cameraOverlay()` in `src/detections.ts`): the camera's field of view as a faint triangle and one dashed ray per detected object, in the class colour (unconfirmed = faded). `perception/detections` has no distance, so a ray is a direction only ("mesafe ?"), never a position. Camera numbers from the sim config: 90° HFOV, 0.64 m in front of base_link, looking forward.
 - Layer switches (`src/LayerToggles.tsx`): Tarama / Şüpheli noktalar / Kamera yönleri, for 2D and 3D together. Hidden, never deleted.
 - Point list in the survey panel: level, confidence, observations, ±m, last seen, revisions. A click highlights the point (white ring in 2D, ring + pole in 3D).
+
+## v0.7 scope: live front-camera video (GS-LIVE-CAMERA-001, W08)
+
+- Path of a frame: camera -> RTSP -> MediaMTX -> WebRTC -> browser. The backend only says where the video is (`GET /api/video`); the video never passes through the backend and never through MQTT. MediaMTX settings: `ground_station/video/` (README there).
+- `src/video.ts` (pure, tested with a stand-in RTCPeerConnection): WHEP player. Receive-only offer, `POST` with `Content-Type: application/sdp`, 201 + answer. Any failure (MediaMTX not running, no camera yet = 404, connection lost) closes the connection, drops the picture (no frozen frame shown as live), tells MediaMTX goodbye (`DELETE` the session) and tries again every 2 s.
+- `src/useVideo.ts`: asks `/api/video` when the backend link comes up, keeps one connection while the page is open, measures fps and picture size once a second.
+- The detection panel is now "Ön kamera ve tespitler": the live video sits behind the detection boxes in the same 16:9 frame. A line under it says `Video canlı · 1280×720 · 15 fps · WebRTC`, "Bağlanıyor…", "Kamera yayını yok, 2 sn'de bir yeniden deneniyor" or why video is off (`VIDEO_TRANSPORT=TBD`, RTSP not playable in a browser, bad `GS_VIDEO_URL`). The boxes come from the newest detections message, not from the video frame itself, so they can lag the picture a little; the panel says so. "Büyüt" makes the panel large over the page (same connection).
+- Fake camera without Gazebo: `rover-mock-camera` in `ros2_ws/src/rover_mock/standalone` (ffmpeg test picture, clearly not a real camera).
 
 ## Run (macOS, from this folder)
 
@@ -116,7 +124,7 @@ v0.5 event log and reconnect (2026-11-25, cloud Linux Chromium, mosquitto + Fake
 
 ## Planned views (later tasks)
 
-Explicitly separate GNSS/WGS84 position and RTK quality (W02); target and local-map survey polygon selection; traversability, survey evidence, suspected-hazard and candidate-route layers (W03); 3D/colourized map (Three.js proposal, W04); detection, video and log views. `scanned_no_indication` must not be shown as safe/cleared. Video and full point clouds do not use MQTT payloads.
+Explicitly separate GNSS/WGS84 position and RTK quality (W02); target and local-map survey polygon selection; traversability, survey evidence, suspected-hazard and candidate-route layers (W03); 3D/colourized map (Three.js proposal, W04); detection and log views (video: v0.7). `scanned_no_indication` must not be shown as safe/cleared. Video and full point clouds do not use MQTT payloads.
 
 ## Not done yet
 

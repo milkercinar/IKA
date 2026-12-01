@@ -1,5 +1,10 @@
 # Status - Ground Station
 
+## 2026-12-01 - GS-LIVE-CAMERA-001 W08 canlı ön kamera
+
+- Ekranda canlı ön kamera var (MediaMTX ile WebRTC); Mac'te sahte kamerayla doğrulandı.
+- Gazebo kamerası için rover tarafında RTSP yayıncısı ve VIDEO_TRANSPORT ADR'ı bekleniyor (Oğuzhan).
+
 ## 2026-12-01 - GS-HAZARD-OVERLAY-001 W07 dedektör tehlike overlay'i
 
 - W07 tamamlandı: renkli bulut + tespitler (PR #33) ve şimdi tehlike overlay'i.

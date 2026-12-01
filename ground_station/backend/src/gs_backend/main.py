@@ -15,6 +15,8 @@ HTTP (JSON):
   GET  /api/bags/{name}/files/{filename}   download one CSV/Excel export of a bag
   GET  /api/hardware                       hardware delivery status from bom.yaml (hardware.py)
   GET  /api/gnss                           low-GNSS-fix guard: may a WGS84 position be used (gnss.py)
+  GET  /api/video                          where the browser plays the front camera (video.py);
+                                           the video itself never passes through the backend
 WebSocket:
   /ws  first a {"type": "snapshot", "snapshot": ..., "events": [...]} message, then
        live messages: rover_message, command_sent, broker, event.
@@ -46,6 +48,7 @@ from .gnss import gnss_guard
 from .hardware import hardware_status
 from .state import RoverState
 from .transport import BrokerUnavailable, RoverTransport
+from .video import video_info
 
 log = logging.getLogger("gs_backend")
 
@@ -236,6 +239,10 @@ def create_app(
     @app.get("/api/gnss")
     def gnss() -> dict:
         return gnss_guard(wgs84_data())
+
+    @app.get("/api/video")
+    def video() -> dict:
+        return video_info(transport.settings.video_transport, transport.settings.video_url)
 
     @app.get("/api/events")
     def events(limit: int = 200) -> list[dict]:

@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-01 — GS-LIVE-CAMERA-001 — W08 canlı ön kamera
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (Zeynep'in develop `e8e7ab6` zip'i üzerinde). Video yolunu Zeynep seçti (MediaMTX ile WebRTC). Zeynep Mac'e mediamtx ve ffmpeg kurdu, betikle uyguladı, testleri koşturdu, canlı denedi ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: W08 (G05, 13 Ara 2026): Ground Station'da canlı ön kamera görüntüsü. Ground Station + Fake Rover sahte kamerası; rover/Gateway tarafı kapsam dışı.
+- Başlangıç durumu: develop `e8e7ab6`. Repo kuralı "video WebRTC/RTSP, MQTT değil"; `VIDEO_TRANSPORT=TBD`; ekranda video yoktu.
+- Ayrıntılı yapılanlar: (1) Yol: kamera RTSP ile MediaMTX'e, MediaMTX tarayıcıya WebRTC (WHEP) ile verir; tarayıcı RTSP oynatamadığı için. Ayar dosyası `ground_station/video/mediamtx.yml` (yalnız uzun süredir değişmeyen anahtarlar) ve README. (2) Backend `video.py` + `GET /api/video`: videoyu taşımaz, yalnız adresi söyler. `.env` `VIDEO_TRANSPORT=webrtc` + `GS_VIDEO_URL` (varsayılan `http://127.0.0.1:8889/front/whep`); `TBD`, `rtsp`, geçersiz adres ve bilinmeyen değer için açık sebep. (3) Fake Rover `rover-mock-camera` (`fake_camera.py`): ffmpeg test görüntüsü, sim kamerasıyla aynı 1280×720 15 fps, tarayıcı uyumlu H.264 (baseline, düşük gecikme, saniyede bir anahtar kare), `rtsp://127.0.0.1:8554/front`; ffmpeg durursa 2 sn'de bir yeniden başlar. (4) Ekran: `video.ts` WHEP oynatıcı (yalnız alma teklifi, 201 + cevap; hata, 404 ya da kopmada eski kareyi göstermez, MediaMTX oturumunu kapatır, 2 sn'de bir yeniden dener), `useVideo.ts` (adres, tek bağlantı, fps ve çözünürlük), tespit paneli "Ön kamera ve tespitler": video kutuların arkasında, durum satırı (canlı / bağlanıyor / yayın yok / neden kapalı), "Büyüt". Kutular son tespit mesajından geldiği için videoyla kare kare eşleşmeyebileceği panelde yazıyor.
+- Değiştirilen/oluşturulan dosyalar: ground_station/README.md; backend/README.md, src/gs_backend/config.py, main.py, video.py (yeni), tests/test_video.py (yeni); frontend/README.md (v0.7), src/App.tsx, DetectionPanel.tsx, api.ts, styles.css, useVideo.ts (yeni), video.ts (yeni), video.test.ts (yeni); ground_station/video/mediamtx.yml (yeni), README.md (yeni); ros2_ws/src/rover_mock/standalone/README.md, pyproject.toml, src/rover_mock_gateway/fake_camera.py (yeni), tests/test_fake_camera.py (yeni); workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: MQTT contract ve şemalar değişmedi; video MQTT'ye girmedi, backend video taşımıyor. Ortak `.env.example` `VIDEO_TRANSPORT=TBD` olarak bırakıldı: ekip genelinde webrtc kararı ve ADR Oğuzhan'ın onayına bağlı. Zeynep kendi `.env`inde webrtc açtı (commit edilmez).
+- Doğrulama: Bulutta backend 79 passed 2 skipped, Fake Rover 26 passed 1 skipped, frontend 81 passed, build OK, repo denetimleri OK; tarayıcı tarafı (Chromium) MediaMTX yerine aynı WHEP el sıkışmasını yapan test sunucusuyla: canlı görüntü, sunucu kapanınca "Kamera yayını yok", açılınca kendiliğinden geri geldi. Mac (mediamtx v1.21.4, ffmpeg 9.1): backend 81 passed, Fake Rover 27 passed, frontend 81 passed, build OK. Canlı deneme (sahte kamera, MediaMTX): görüntü panelde oynadı, Büyüt çalıştı, MediaMTX durdurulunca "Kamera yayını yok", yeniden başlatılınca görüntü kendiliğinden geri geldi.
+- Çalıştırılmayanlar: Gazebo kamerasıyla deneme (TURAN uykuda; rover tarafında RTSP yayıncısı da henüz yok). Gecikme ölçümü W09'da.
+- Git teslimi: Branch feature/gs-live-camera; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan (Rover Core/Gateway): `/sensors/camera/front/image_raw` görüntüsünü H.264 olarak `rtsp://<rover>:8554/front` adresine yayınlayan yayıncı ve `VIDEO_TRANSPORT=webrtc` ADR'ı. Tailscale üzerinden 8889/tcp ve 8189/udp gerekir.
+- Açık riskler ve TBD: Fiziksel kamera ve saha ağında bant genişliği ölçülmedi; kimlik doğrulama yok (MediaMTX yalnız özel ağda/Tailscale'de açılmalı).
+- Sonraki adım: W09 yer istasyonu eşitliği ve gecikme ölçümü; TURAN uyanınca Gazebo kamerası.
+
 ## 2026-12-01 — GS-HAZARD-OVERLAY-001 — W07 ikinci yarı: dedektör tehlike overlay'i
 
 - Kayıt durumu: DONE

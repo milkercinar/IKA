@@ -14,6 +14,7 @@ dependencies = [
 rover-mock = "rover_mock_gateway.fake_rover:main"
 rover-mock-send = "rover_mock_gateway.send_command:main"
 rover-mock-detections = "rover_mock_gateway.replay_detections:main"
+rover-mock-camera = "rover_mock_gateway.fake_camera:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

@@ -5,6 +5,7 @@
 // (both draw the same layers); the event log sits under it.
 // W07: layer switches above both views, the camera directions of detected
 // objects, and the memory of every suspicious point (hazards.ts).
+// W08: live front-camera video under the detection boxes (useVideo.ts).
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import * as api from "./api";
 import BagsPanel from "./BagsPanel";
@@ -23,6 +24,7 @@ import { surveyLayers } from "./survey";
 import type { TrackedHazard } from "./hazards";
 import { isMissionActive, type Mission, type Point } from "./types";
 import { useRover } from "./useRover";
+import { useVideo } from "./useVideo";
 
 // Three.js is large, so the 3D view is downloaded only the first time it is opened.
 const CloudView = lazy(() => import("./CloudView"));
@@ -48,6 +50,7 @@ export default function App() {
   }, []);
   const { view, online, localEvents } = useRover(refreshMissions);
   const events = useMemo(() => mergeEvents(view.events, localEvents), [view.events, localEvents]);
+  const video = useVideo(online);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -150,7 +153,7 @@ export default function App() {
         </div>
         <aside className="side">
           <StatusPanel snapshot={view.snapshot} now={now} />
-          <DetectionPanel frames={view.detections} now={now} simulated={simulated} />
+          <DetectionPanel frames={view.detections} now={now} simulated={simulated} video={video} />
           <SurveyPanel layers={layers} hazards={hazards} selected={selectedHazard} onSelect={setSelectedHazard} />
           <MissionPanel
             mode={mode}
