@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-01 - GS-HAZARD-OVERLAY-001 dedektör tehlike overlay'i (W07)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı ve Fake Rover ile canlı denedi.
+- Görev: `GS-HAZARD-OVERLAY-001`, branch `feature/gs-hazard-overlay`
+- Yapılanlar: Şüpheli noktalar silinmiyor (listeden çıkan gri/kesikli); kamera görüş üçgeni ve nesne yön çizgileri (mesafe yok); Tarama / Şüpheli / Kamera katman düğmeleri (2B+3B); nokta listesi ve vurgu; backend olay kaydında nokta denetim izi.
+- Contract etkisi: Yok.
+- Sonraki adım: W08 canlı kamera.
+
 ## 2026-11-30 - GS-SURVEY-FIXES-001 şüpheli sayacı ve asılı görev kartı
 
 - İnsan sorumlu: Zeynep Çakır

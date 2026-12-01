@@ -2,10 +2,15 @@
 // the picked target (dashed) and the sent target (solid, with a route line).
 // Survey layers, bottom to top: area boundary, passed-over strip, planned
 // route, suspicious points with their uncertainty circle.
+// W07 detector overlay: the camera's field of view (faint triangle) and one
+// dashed ray per detected object (direction only, the distance is unknown).
+// Points the rover dropped from its list stay, grey and dashed (hazards.ts).
 // A click picks a target (target mode) or adds a polygon corner (area mode); nothing is sent yet.
 import type { MouseEvent } from "react";
 import { mapToScreen, screenToMap, yawToSvgDegrees, type View } from "./geometry";
-import { anomalyLevel, type SurveyLayers } from "./survey";
+import type { CameraOverlay } from "./detections";
+import { hazardLevel, LEVEL_LABELS, type TrackedHazard } from "./hazards";
+import type { SurveyLayers } from "./survey";
 import type { LocalPose, Point } from "./types";
 
 const VIEW: View = { sizePx: 600, extentM: 15 };
@@ -26,6 +31,9 @@ interface Props {
   boundary: Point[]; // polygon of the last sent survey
   passed: Point[]; // where the rover drove during that survey
   layers: SurveyLayers;
+  hazards: TrackedHazard[]; // suspicious points, also the dropped ones
+  selectedHazard: string | null; // picked in the survey panel list
+  camera: CameraOverlay | null; // field of view + object directions
   onPick: (p: Point) => void;
 }
 
@@ -34,7 +42,7 @@ function toPoints(points: Point[]): string {
 }
 
 export default function MapView(props: Props) {
-  const { mode, pose, trail, target, sentTarget, draft, boundary, passed, layers, onPick } = props;
+  const { mode, pose, trail, target, sentTarget, draft, boundary, passed, layers, hazards, selectedHazard, camera, onPick } = props;
   function handleClick(e: MouseEvent<SVGSVGElement>) {
     const box = e.currentTarget.getBoundingClientRect();
     const px = ((e.clientX - box.left) / box.width) * VIEW.sizePx;
@@ -74,6 +82,8 @@ export default function MapView(props: Props) {
           <span><i className="lg-route" />plan rota</span>
           <span><i className="lg-hazard" />şüpheli</span>
           <span><i className="lg-uncertain" />belirsiz</span>
+          <span><i className="lg-dropped" />listeden çıkan</span>
+          <span><i className="lg-ray" />kamera yönü</span>
         </div>
       </div>
       <div className="map-wrap">
@@ -87,16 +97,20 @@ export default function MapView(props: Props) {
               <polyline className="passed" points={toPoints(passed)} strokeWidth={PASS_WIDTH_M * SCALE} />
             )}
             {layers.route.length >= 2 && <polyline className="plan" points={toPoints(layers.route)} />}
-            {layers.anomalies.map((a) => {
+            {hazards.map((h) => {
+              const a = h.anomaly;
               const c = mapToScreen({ x: a.position.x_m, y: a.position.y_m }, VIEW);
-              const level = anomalyLevel(a);
+              const level = hazardLevel(h);
+              const picked = a.anomaly_id === selectedHazard;
+              const r = Math.max(4, a.position_uncertainty_m * SCALE);
               return (
-                <g key={a.anomaly_id} className={`hazard ${level}`} transform={`translate(${c.x} ${c.y})`}>
+                <g key={a.anomaly_id} className={`hazard ${level}${picked ? " picked" : ""}`} transform={`translate(${c.x} ${c.y})`}>
                   <title>
-                    {`${a.anomaly_id}: ${level === "suspected" ? "şüpheli tehlike" : "belirsiz aday"} · ` +
-                      `güven ${a.confidence.toFixed(2)} · ${a.observation_count} okuma · ±${a.position_uncertainty_m} m`}
+                    {`${a.anomaly_id}: ${LEVEL_LABELS[level]} · güven ${a.confidence.toFixed(2)} · ` +
+                      `${a.observation_count} okuma · ±${a.position_uncertainty_m} m · aday, doğrulanmış mayın değil`}
                   </title>
-                  <circle className="unc" r={Math.max(4, a.position_uncertainty_m * SCALE)} />
+                  {picked && <circle className="pick-ring" r={r + 8} />}
+                  <circle className="unc" r={r} />
                   <polygon className="mark" points="0,-8 8,0 0,8 -8,0" />
                   {level === "uncertain" && <text className="q" x={11} y={-9}>?</text>}
                 </g>
@@ -109,6 +123,24 @@ export default function MapView(props: Props) {
               {draft.map((p, i) => {
                 const c = mapToScreen(p, VIEW);
                 return <circle key={i} cx={c.x} cy={c.y} r={4} />;
+              })}
+            </g>
+          )}
+          {camera && (
+            <g className="camera">
+              <polygon className="fov" points={toPoints(camera.fov)} />
+              {camera.rays.map((ray, i) => {
+                const a = mapToScreen(ray.from, VIEW);
+                const b = mapToScreen(ray.to, VIEW);
+                // Label a little past the middle of the ray, so it stays inside the map.
+                const t = { x: a.x + 0.45 * (b.x - a.x), y: a.y + 0.45 * (b.y - a.y) };
+                return (
+                  <g key={i} className={`ray ${ray.kind}${ray.confirmed ? "" : " pending"}`}>
+                    <title>{`${ray.label}: yön var, mesafe bilinmiyor`}</title>
+                    <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+                    <text x={t.x + 4} y={t.y - 6}>{ray.label} · mesafe ?</text>
+                  </g>
+                );
               })}
             </g>
           )}

@@ -112,6 +112,49 @@ def test_survey_phase_and_new_hazards():
     assert all("güvenli" not in t or "değil" in t for t in texts)  # never "safe"
 
 
+def anomalies(*points: tuple[str, float]) -> dict:
+    return {
+        "mission_id": "s1",
+        "coordinate_system": "local_map",
+        "frame_id": "map",
+        "anomalies": [
+            {
+                "anomaly_id": aid,
+                "position": {"x_m": 3.0, "y_m": -1.25, "z_m": 0.0},
+                "position_uncertainty_m": 0.5,
+                "confidence": conf,
+                "detector_id": "ground_detector",
+                "observation_count": 4,
+                "classification": "suspected_hazard",
+            }
+            for aid, conf in points
+        ],
+    }
+
+
+def test_suspected_points_leave_an_audit_trail():
+    """W07: new / revised / dropped / back points become events; nothing is deleted."""
+    log = EventLog()
+    watch = RoverWatch(log)
+    watch.on_accepted("perception_ground_anomalies", message(anomalies(("a1", 0.55))))
+    watch.on_accepted("perception_ground_anomalies", message(anomalies(("a1", 0.60))))  # small change: quiet
+    watch.on_accepted("perception_ground_anomalies", message(anomalies(("a1", 0.80), ("a2", 0.4))))
+    watch.on_accepted("perception_ground_anomalies", message(anomalies(("a2", 0.4))))  # a1 dropped
+    watch.on_accepted("perception_ground_anomalies", message(anomalies(("a2", 0.4))))  # still dropped: quiet
+    watch.on_accepted("perception_ground_anomalies", message(anomalies(("a1", 0.80), ("a2", 0.4))))
+    hz = [e for e in log.recent() if e["kind"].startswith("hazard_")]
+    assert [e["kind"] for e in hz] == [
+        "hazard_new", "hazard_revised", "hazard_new", "hazard_dropped", "hazard_back",
+    ]
+    assert hz[0]["text"] == (
+        "Tarama s1: yeni şüpheli nokta a1 (x 3.0, y -1.2 m, ±0.5 m, güven %55); aday, doğrulanmış mayın değil"
+    )
+    assert "güven %55 → %80" in hz[1]["text"]
+    assert "kayıt silinmedi" in hz[3]["text"]
+    assert all(e["mission_id"] == "s1" and e["category"] == "mission" for e in hz)
+    assert all("güvenli" not in e["text"] for e in hz)
+
+
 def test_rejected_messages_do_not_flood():
     clock = FakeClock()
     log = EventLog(clock=clock)

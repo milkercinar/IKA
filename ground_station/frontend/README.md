@@ -1,4 +1,4 @@
-# Ground Station frontend (GS-FRONTEND-001, v0.5 event log + reconnect + 2D/3D sync: GS-EVENTS-RECONNECT-001)
+# Ground Station frontend (GS-FRONTEND-001, v0.6 detector hazard overlay: GS-HAZARD-OVERLAY-001)
 
 Zeynep's operator UI. It talks to the FastAPI backend (`ground_station/backend/`) through its agreed HTTP/WebSocket interface, never directly to ROS/DDS, MQTT or the Fake Rover process. Provider mode (`runtime_mode`) is displayed but does not select separate schemas or UI business paths.
 
@@ -45,6 +45,13 @@ Behaviour rules:
 - Command errors are shown in operator words, e.g. `BROKER_DISCONNECTED` -> "broker bağlı değil. Komut bekletilmez; bağlantı gelince yeniden basın."
 - 2D/3D sync (`src/scene3d.ts`): the 3D view draws the same layers as the 2D map from the same data: survey area, polygon being drawn, passed path, planned route (dashed), trail, suspicious points (uncertainty circle; sure = red, uncertain = dashed amber), sent target (ring + 1.5 m pole) and picked target (dashed). Same colours as the 2D legend; layers float a few cm above z = 0. "Rover" button looks at the rover. Areas are still drawn on the 2D map. The AI sample cloud is from another sim scene, so it may not line up with Fake Rover layers.
 
+## v0.6 scope: detector hazard overlay (GS-HAZARD-OVERLAY-001, W07)
+
+- Suspected-point memory (`src/hazards.ts`): every point the rover reported in the current survey mission is kept. A point missing from a newer `perception/ground_anomalies` list is not deleted: it is drawn grey and dashed as "rover listeden çıkardı" (GROUND_SURVEY_UI.md: never silently delete a hazard event). Value changes count as revisions; a new survey mission starts a new list. The backend writes the same changes to the event log (`hazard_new`, `hazard_revised` for a confidence change of at least 0.10, `hazard_dropped`, `hazard_back`), so the audit trail survives a page reload.
+- Camera directions (`cameraOverlay()` in `src/detections.ts`): the camera's field of view as a faint triangle and one dashed ray per detected object, in the class colour (unconfirmed = faded). `perception/detections` has no distance, so a ray is a direction only ("mesafe ?"), never a position. Camera numbers from the sim config: 90° HFOV, 0.64 m in front of base_link, looking forward.
+- Layer switches (`src/LayerToggles.tsx`): Tarama / Şüpheli noktalar / Kamera yönleri, for 2D and 3D together. Hidden, never deleted.
+- Point list in the survey panel: level, confidence, observations, ±m, last seen, revisions. A click highlights the point (white ring in 2D, ring + pole in 3D).
+
 ## Run (macOS, from this folder)
 
 Start mosquitto, the Fake Rover and the backend first (see the backend README), then:
@@ -73,13 +80,15 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/StatusPanel.tsx` | Telemetry tiles, operating state, health, rejected count |
 | `src/TopBar.tsx` | Rover id, runtime mode, backend/broker links, clock |
 | `src/styles.css` | Dark theme; all colours in `:root` |
-| `src/detections.ts` | Pure: class labels (backpack = İşaret nesnesi), 2-of-3 confirmation, empty / stale states |
+| `src/detections.ts` | Pure: class labels (backpack = İşaret nesnesi), 2-of-3 confirmation, empty / stale states, camera directions on the map |
 | `src/DetectionPanel.tsx` | Camera frame with boxes, object list, simulated badge, model version |
 | `src/CloudView.tsx` | Three.js 3D view of the colored .ply cloud, z up, rover marker, 2D layers |
 | `src/events.ts` | Pure: add / merge / filter event log lines, screen-side link events, CSV |
 | `src/EventPanel.tsx` | Event log panel with filters and CSV download |
 | `src/scene3d.ts` | Pure: 2D map layers -> 3D line lists (same colours, small z lift) |
-| `src/App.tsx` | Joins the pieces; 2B harita / 3B bulut tabs; event log under the map |
+| `src/hazards.ts` | Pure: memory of every suspected point of the current survey (dropped ones too), list order |
+| `src/LayerToggles.tsx` | Layer switches above the map (survey, suspected points, camera directions) |
+| `src/App.tsx` | Joins the pieces; 2B harita / 3B bulut tabs; layer switches; event log under the map |
 
 ## Tested browser behaviour (2026-10-29, macOS Safari, Fake Rover, ROVER_ID ika-dev-zeynep)
 

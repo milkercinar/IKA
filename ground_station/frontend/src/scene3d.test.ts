@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { circle, lift, overlayLines, type Overlay } from "./scene3d";
+import type { TrackedHazard } from "./hazards";
 import type { GroundAnomaly } from "./types";
 
 const empty: Overlay = {
-  boundary: [], draft: [], passed: [], route: [], trail: [], sentTarget: null, picked: null, anomalies: [],
+  boundary: [], draft: [], passed: [], route: [], trail: [], sentTarget: null, picked: null,
+  hazards: [], selectedHazard: null, camera: null,
 };
 const square = [{ x: 0, y: 0 }, { x: 6, y: 0 }, { x: 6, y: 4 }, { x: 0, y: 4 }];
 
-function hazard(confidence: number, observations: number): GroundAnomaly {
-  return {
+function hazard(confidence: number, observations: number, listed = true): TrackedHazard {
+  const anomaly: GroundAnomaly = {
     anomaly_id: `a${confidence}`, position: { x_m: 3, y_m: 2 }, position_uncertainty_m: 0.5,
     confidence, detector_id: "d", observation_count: observations, classification: "suspected_hazard",
   };
+  return { anomaly, firstSeenMs: 0, lastSeenMs: 0, revisions: 0, listed };
 }
 
 describe("3D layers from the 2D map data", () => {
@@ -41,12 +44,38 @@ describe("3D layers from the 2D map data", () => {
   });
 
   it("colours suspicious points like the 2D map (sure = red, uncertain = dashed amber)", () => {
-    const lines = overlayLines({ ...empty, anomalies: [hazard(0.9, 4), hazard(0.4, 1)] });
+    const lines = overlayLines({ ...empty, hazards: [hazard(0.9, 4), hazard(0.4, 1)] });
     const sure = lines.find((l) => l.key === "hz-a0.9")!;
     const unsure = lines.find((l) => l.key === "hz-a0.4")!;
     expect(sure.color).toBe(0xff4d5e);
     expect(sure.dashed).toBe(false);
     expect(unsure.dashed).toBe(true);
+  });
+
+  it("keeps a point the rover dropped, grey and dashed", () => {
+    const [ring] = overlayLines({ ...empty, hazards: [hazard(0.9, 4, false)] });
+    expect(ring.color).toBe(0x8796a8);
+    expect(ring.dashed).toBe(true);
+  });
+
+  it("adds a white ring and a pole to the point picked in the list", () => {
+    const keys = overlayLines({ ...empty, hazards: [hazard(0.9, 4)], selectedHazard: "a0.9" }).map((l) => l.key);
+    expect(keys).toContain("hz-a0.9-sel");
+    expect(keys).toContain("hz-a0.9-pole");
+  });
+
+  it("draws the camera view edges and one ray per object, unconfirmed ones dashed", () => {
+    const cam = { x: 0, y: 0 };
+    const lines = overlayLines({
+      ...empty,
+      camera: {
+        fov: [cam, { x: 5, y: 5 }, { x: 5, y: -5 }],
+        rays: [{ from: cam, to: { x: 8, y: 0 }, label: "İnsan", kind: "person", confirmed: false }],
+      },
+    });
+    expect(lines.map((l) => l.key)).toEqual(["fov-left", "fov-right", "ray-0"]);
+    expect(lines[2].color).toBe(0xff8a3d);
+    expect(lines[2].dashed).toBe(true);
   });
 
   it("marks a sent target with a ring and a pole", () => {

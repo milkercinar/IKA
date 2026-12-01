@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-01 — GS-HAZARD-OVERLAY-001 — W07 ikinci yarı: dedektör tehlike overlay'i
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (Zeynep'in develop `f4dfe9f` zip'i üzerinde). Zeynep Mac'te betikle uyguladı, testleri koşturdu, Fake Rover ile canlı denedi ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: W07 ikinci yarısı (G05, 13 Ara 2026): dedektör tehlike overlay'i. Yalnız ground_station.
+- Başlangıç durumu: develop `f4dfe9f`.
+- Ayrıntılı yapılanlar: (1) Şüpheli nokta hafızası (`frontend/src/hazards.ts`): taramada bildirilen her nokta tutulur; rover yeni listesinde göndermediği noktayı ekran silmez, gri ve kesikli "rover listeden çıkardı" diye gösterir (GROUND_SURVEY_UI.md: hazard event sessizce silinmez); değer değişiklikleri revizyon olarak sayılır; yeni görev yeni liste. (2) Kamera yönleri (`detections.ts` `cameraOverlay`): kameranın görüş üçgeni ve her tespit için sınıf renginde yön çizgisi. `perception/detections` mesajında mesafe olmadığı için yalnız yön çizilir, ekranda "mesafe ?" yazar. Kamera sayıları sim ayarından (90° HFOV, base_link'in 0.64 m önü, ileri bakıyor). (3) Katman düğmeleri (`LayerToggles.tsx`): Tarama / Şüpheli noktalar / Kamera yönleri; 2B ve 3B birlikte, gizler, silmez. (4) Tarama panelinde nokta listesi (güven, okuma, ±m, son görülme, güncelleme sayısı); satıra tıklayınca nokta 2B'de beyaz halka, 3B'de halka + direk ile vurgulanır; "nokta gelmedi" uyarısı artık yalnız ekranda hiç nokta yokken çıkıyor. (5) Backend denetim izi (`events.py`): yeni nokta, güven en az 0.10 değişimi, listeden çıkma (kayıt silinmedi), yeniden listede olayları; olay kaydı dosyada kalır.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/events.py, backend/tests/test_events.py; frontend/src/hazards.ts (yeni), hazards.test.ts (yeni), LayerToggles.tsx (yeni), App.tsx, MapView.tsx, SurveyPanel.tsx, CloudView.tsx, scene3d.ts, scene3d.test.ts, detections.ts, detections.test.ts, roverState.ts, roverState.test.ts, styles.css, frontend/README.md (v0.6); workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi (MQTT 1.1.0, şemalar 1.0.0). Kamera yönü yalnız gösterim; mesafe alanı istenirse şemaya isteğe bağlı alan olarak ADR ile eklenir (Oğuzhan). Kelimeler DECISIONS.md'ye uygun: "şüpheli / aday", asla "mayın" ya da "güvenli".
+- Doğrulama: Bulutta backend 70 passed 2 skipped, frontend 73 passed, build OK, Fake Rover canlı uçtan uca. Mac'te backend 72 passed, frontend 73 passed, build OK; Fake Rover `repeated_anomaly` + `rover-mock-detections --loop` ile canlı: kamera üçgeni ve yön çizgileri, şüpheli nokta listesi ve vurgu, katman düğmeleri, 3B, güven değişimi olayları, listeden çıkarma denemesi.
+- Çalıştırılmayanlar: Gazebo ile canlı deneme (TURAN 2026-12-01 uykuda, uzaktan uyandırılamadı).
+- Git teslimi: Branch feature/gs-hazard-overlay; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: İlker/Baran'a bilgi: haritada yalnız yön var; mesafe (ya da derinlik) gelirse nokta çizilebilir. rover_mock'ta GROUND_SURVEY_UI.md'deki "noisy/duplicate reading" senaryosu yok; listeden çıkma canlı olarak elle gönderilen mesajla denendi.
+- Açık riskler ve TBD: Fiziksel kameranın açısı ve yeri sim ile farklıysa `detections.ts` içindeki iki sabit güncellenir.
+- Sonraki adım: W08 canlı kamera.
+
 ## 2026-11-30 — GS-SURVEY-FIXES-001 — G03 Gazebo'da görülen iki GS ekran hatası düzeltildi
 
 - Kayıt durumu: DONE
