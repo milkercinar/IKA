@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-01 — GS-PARITY-LATENCY-001 — W09 yer istasyonu eşitliği ve gecikme ölçümü
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, ölçüm aracını, testleri ve betikleri Zeynep Çakır yazdı (Zeynep'in develop zip'i üzerinde, bulutta mosquitto + Fake Rover + backend ile denendi). Zeynep Mac'te betikle uyguladı, testleri ve ölçümleri koşturdu, PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: W09 (Ground EXP_GCS eşitlik ve gecikme). Ground Station backend + Fake Rover; Gazebo tarafı TURAN uyanınca.
+- Başlangıç durumu: develop `d743f8b`. Oğuzhan'ın EXP_GCS_003 Bulgu 1'i (Fake Rover taranmamış zeminle "hepsi ziyaret edildi") ve düşük batarya eşitlik önerisi Zeynep'e açıktı; gecikme hiç ölçülmemişti.
+- Ayrıntılı yapılanlar: (1) Fake Rover tarama: tamamlama kuralı Gazebo `coverage.completion` ile aynı (ada ya da bilinmeyen > %2 -> `partial` `PARTIAL_UNSCANNED_OR_UNREACHABLE` + gerekçe); keep-out içindeki rota noktaları silinmeyip kenara taşınıyor, araç içerideyse önce çıkıyor; şeritler poligonun iki kenarına yetişecek şekilde eşit aralıklı. (2) Fake Rover batarya: ≤ %20 yeni tarama `BATTERY_LOW` reddi, ≤ %10 tarama durur ve araç kendi izinden başlangıca döner (`partial`), Gazebo ADR'ıyla aynı. (3) `ground_station/tools/gcs_latency.py`: broker ve `/ws`'yi aynı anda dinleyip eşitlik, süreklilik, gecikme ve komut gidiş-dönüşünü ölçer; eşikler dosyada sabit. (4) Bulgu: ~40 ms bekleme TCP Nagle'dan; backend ve Fake Rover MQTT soketinde `TCP_NODELAY`, geliştirme broker ayarı `ground_station/tools/mosquitto_dev.conf` (`set_tcp_nodelay true`). (5) Deneyler EXP_GCS_004 (Fake eşitlik yeniden koşusu) ve EXP_GCS_005 (gecikme) kaydedildi, ilgili iki handoff'a Zeynep yanıtı yazıldı.
+- Değiştirilen/oluşturulan dosyalar: ros2_ws/src/rover_mock/standalone/README.md, src/rover_mock_gateway/survey.py, fake_rover.py, tests/test_survey.py; ground_station/README.md, backend/README.md, backend/src/gs_backend/transport.py, backend/tests/test_gcs_latency.py (yeni), tools/gcs_latency.py (yeni), tools/mosquitto_dev.conf (yeni); workspaces/ground_station/experiments/EXP_GCS_004.md, EXP_GCS_005.md, raw/*.json (yeni), CONTRACT_USAGE.md, ACTIVE_TASK.md, STATUS.md, WORKLOG.md; workspaces/_shared/HANDOFF.md (iki Zeynep yanıtı); bu dosya.
+- Kararlar ve contract etkisi: MQTT contract ve şemalar değişmedi. Fake-local tamamlama kodu `PARTIAL_UNREACHABLE_SUBAREA` yerine Gazebo'nun `PARTIAL_UNSCANNED_OR_UNREACHABLE`'ı (ekran bu koda göre dallanmıyor). TURAN broker ayarına dokunulmadı.
+- Doğrulama: EXP_GCS_004 3/3; EXP_GCS_005 A PASSED (rover->ekran p95 10.1 ms, durdur p95 10.0 ms), B PASSED (p95 9.6 ms, durdur p95 11.2 ms), 673 mesajda kayıp/değişen 0. Testler Mac'te: betik çıktısında.
+- Çalıştırılmayanlar: Gazebo Gateway'e karşı gecikme ölçümü (TURAN uykuda); tarayıcı çizim süresi; Tailscale/saha ağı.
+- Git teslimi: Branch feature/gs-parity-latency; develop'a PR açıldı; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan: Bulgu 1 ve batarya handoff'larını kapatma; TURAN `ika-mqtt` ayarına `set_tcp_nodelay true` (karar onun); TURAN uyanınca `gcs_latency.py --label gazebo`.
+- Açık riskler ve TBD: Eşikler geçici (ekip hedefi yok); saha ağı gecikmesi ölçülmedi.
+- Sonraki adım: W10 yazılım dondurma öncesi hata düzeltme ve teslim belgeleri.
+
 ## 2026-12-01 — GS-LIVE-CAMERA-001 — W08 canlı ön kamera
 
 - Kayıt durumu: DONE

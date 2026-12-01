@@ -9,8 +9,12 @@ The scenario is provider configuration chosen when the process starts; the Groun
 | `--scenario` | What happens | Final `state` / `phase` |
 | --- | --- | --- |
 | `no_indication` (default) | Lawnmower lanes over the polygon, no synthetic indication. | `completed` / `completed` |
-| `repeated_anomaly` | One hidden synthetic target near the middle. Every observation updates the same `anomaly_id`; the first one adds a keep-out, publishes `route_revision` 2 and the rover drives around it. | `completed` / `completed`, keep-out area counted as `unreachable` |
-| `unreachable_island` | A corner subarea is unreachable from the start; the rover covers the rest. | `completed` / `partial`, `completion_code` `PARTIAL_UNREACHABLE_SUBAREA` |
+| `repeated_anomaly` | One hidden synthetic target near the middle. Every observation updates the same `anomaly_id`; the first one adds a keep-out, publishes `route_revision` 2 and the rover drives around it. Route points inside the keep-out move to its edge; a rover that is inside when the keep-out appears leaves it first. | `completed` / `completed` if the ground around the keep-out was covered, else `partial`; keep-out area counted as `unreachable` |
+| `unreachable_island` | A corner subarea is unreachable from the start; the rover covers the rest. | `completed` / `partial`, `completion_code` `PARTIAL_UNSCANNED_OR_UNREACHABLE` |
+
+Completion rule (same as Gazebo `rover_survey` `coverage.completion`, GS-PARITY-LATENCY-001): when the route is used up, `completed` + `ALL_REACHABLE_CELLS_VISITED` only if no subarea was unreachable and unscanned reachable ground is at most 2 % of the reachable area; otherwise `partial` + `PARTIAL_UNSCANNED_OR_UNREACHABLE` with the reason in `detail`. Before this fix the Fake Rover said "all visited" with unscanned ground left (EXP_GCS_003 finding 1).
+
+Battery (same reaction as Gazebo, R12 low-battery ADR; thresholds are simulation placeholders): at or below 20 % `telemetry/status` has `LOW_BATTERY` and a new survey is refused (`failed`, `error_code`/`completion_code` `BATTERY_LOW`, nothing scanned) while a running one continues; at or below 10 % a running survey stops, the rover drives back along its own track to the survey start and the survey ends `partial` with "retraced own track" in `detail`. It does not go home by itself. Try it with `--battery 21` (one survey, then the next one is refused) or `--battery 10.5`.
 
 Example, from this directory with a broker running:
 
@@ -21,7 +25,7 @@ uv run --locked --python 3.10 rover-mock-send survey 0,0 12,0 12,8 0,8
 
 `--wgs84 LAT,LON` (off by default) also publishes a fake `wgs84` `telemetry_pose` around that origin (flat-earth offset, x east, y north). It exists only to test the Ground Station's low-GNSS-fix guard (W06): the contract has no fix field, so this pose claims no fix and the Ground Station must hide it. It is not a georeference.
 
-Fake-only limits (simulation values, not detector measurements): 0.5 m grid, 2 m lanes, 1 m detector half-swath, 1-2500 m² polygons, self-crossing polygons rejected with `INVALID_SURVEY_POLYGON`. Concave polygons are covered by row min/max, so lanes may leave the polygon. `scanned_no_indication` is never presented as safe or cleared. Still open: degraded scan, localization loss, noisy/duplicate readings, reconnect and the backend/UI survey slice.
+Fake-only limits (simulation values, not detector measurements): 0.5 m grid, lanes at most 2 m apart and spread to reach both edges, 1 m detector half-swath, 1-2500 m² polygons, self-crossing polygons rejected with `INVALID_SURVEY_POLYGON`. Each lane runs as wide as the cells its swath can reach, so lanes may leave a concave or slanted polygon. `scanned_no_indication` is never presented as safe or cleared. Still open: degraded scan, localization loss, noisy/duplicate readings, reconnect and the backend/UI survey slice.
 
 ## Detections replay (GS-PERCEPTION-VIEW-001)
 

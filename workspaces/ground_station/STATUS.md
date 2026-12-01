@@ -1,5 +1,11 @@
 # Status - Ground Station
 
+## 2026-12-01 - GS-PARITY-LATENCY-001 W09 eşitlik ve gecikme
+
+- Fake Rover artık Gazebo ile aynı tamamlama kodunu ve batarya tepkisini veriyor; EXP_GCS_003'ün Fake tarafı yeniden koşuldu (EXP_GCS_004).
+- Gecikme ölçüldü (EXP_GCS_005, tek bilgisayar): EXP_GCS_004 3/3; EXP_GCS_005 A PASSED (rover->ekran p95 10.1 ms, durdur p95 10.0 ms), B PASSED (p95 9.6 ms, durdur p95 11.2 ms), 673 mesajda kayıp/değişen 0.
+- Gazebo ölçümü TURAN uyanınca.
+
 ## 2026-12-01 - GS-LIVE-CAMERA-001 W08 canlı ön kamera
 
 - Ekranda canlı ön kamera var (MediaMTX ile WebRTC); Mac'te sahte kamerayla doğrulandı.
