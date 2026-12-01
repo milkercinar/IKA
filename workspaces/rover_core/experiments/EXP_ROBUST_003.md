@@ -170,6 +170,12 @@ Keşif `0624768` (ROS 1.5.0: `base_footprint` + GNSS kayma sınırı; sayılmaz,
 - Bir koşu düşerse kök neden kayda yazılır; kod değişirse etkilenen testler yeni adayla baştan 10 koşulur.
 - `test_sim_survey` ×10 (koşu başına ~77 dk) ayrı karar: C'den sonra.
 
+**Plan C2** (2026-12-01 12:40, C'nin pürüz dışındaki hiçbir koşusu başlamadan):
+
+- C pürüz koşu 9'da yeni bir kök neden: GNSS hizalaması yalnız 10 m'den kurulup ~0.6° yanlış çıktı; yeniden hizalamalar düzeltilmiş konumlara yapıldığı için bu hata kendini doğruladı ve şerit sonunda 0.6 m yan hataya yol açtı.
+- Düzeltme `6a1509a`: hizalama GLIM'in kendi konumlarına yapılır. Çevrimdışı, 6 sentetik GNSS tohumu: en kötü rms 0.44 → 0.27 m.
+- GNSS her parkurda etkin olduğu için C'nin kalanı `0624768` üzerinde koşulmaz. C pürüz ×10 tamamlanır ve kayda geçer. **C2** aynı listeyi, aynı sayı ve eşiklerle `6a1509a` üzerinde koşar (`~/ika_r18_runs/c2_*`).
+
 ## Yorum
 
 ## Karar
