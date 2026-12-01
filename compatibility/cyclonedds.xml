@@ -7,8 +7,11 @@
     <Discovery>
       <ParticipantIndex>auto</ParticipantIndex>
       <!-- Humble's bundled CycloneDDS defaults this to 9. The canonical Nav2
-           graph plus acceptance tooling uses more than ten OS processes. -->
-      <MaxAutoParticipantIndex>32</MaxAutoParticipantIndex>
+           graph plus acceptance tooling uses more than ten OS processes.
+           2026-12-01 (ROS 1.5.0): 32 -> 64. The survey tests ran 32 processes
+           plus the test node; base_footprint_publisher made it 34 and
+           survey_manager failed with "rmw handle is invalid". -->
+      <MaxAutoParticipantIndex>64</MaxAutoParticipantIndex>
     </Discovery>
     <Internal>
       <Watermarks>

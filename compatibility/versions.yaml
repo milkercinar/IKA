@@ -47,7 +47,7 @@ validation:
   rover_navigation_safe_launch_build: passed
   ros_command_authority_graph_test: passed_global_namespace
   unsupported_namespace_fail_fast_guard: passed
-  cyclonedds_max_auto_participant_index: 32
+  cyclonedds_max_auto_participant_index: 64  # 2026-12-01: survey test graph reached 34 participants (ROS 1.5.0)
   cyclonedds_multi_process_nav2_graph: passed
   team_git_workflow_guard: passed
   devcontainer_optional_gpu_guard: passed

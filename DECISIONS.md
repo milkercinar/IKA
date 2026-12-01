@@ -34,6 +34,7 @@ Consequences:
   - `base_footprint` yüksekliği sim değeri; fiziksel ölçü CAD/ölçümle.
 - Fake/Gazebo/Physical: `base_footprint_publisher` her modda EKF ile çalışır; GNSS bağlanınca fiziksel modda da aynı kod çalışır, bağlanmazsa etkisizdir.
 - Diğer ekipler: `/localization/pose`, `map`, MQTT değişmez; yeni çerçeve yalnız Nav2'nin iç kullanımı.
+- `base_footprint_publisher` bir ROS süreci daha ekler: tarama testlerinin grafiği 34 DDS katılımcısına çıktı ve 32'lik sınırda `survey_manager` açılamadı. Ortak `compatibility/cyclonedds.xml` `MaxAutoParticipantIndex` 32 → 64.
 
 ## 2026-11-30 — Öncelik: R18 Sağlamlık ve Gerçekçi Zemin, R17 Renkli LiDAR'dan Önce (planlama)
 
