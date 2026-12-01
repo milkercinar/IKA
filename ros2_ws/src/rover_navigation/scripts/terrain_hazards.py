@@ -236,6 +236,20 @@ def footprint_cells(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: flo
     return (u >= box_min_xy[0]) & (u <= box_max_xy[0]) & (v >= box_min_xy[1]) & (v <= box_max_xy[1])
 
 
+def release_own_footprint(traversability: np.ndarray, cx: np.ndarray, cy: np.ndarray, pose, box_min_xy,
+                          box_max_xy, margin_m: float) -> np.ndarray:
+    """Lethal (100) cells under the body box grown by margin_m at pose (x, y, yaw) set to 99, in place.
+
+    The body stands there, so nothing rigid of obstacle height does; a cell voted lethal only once it was
+    under the hull (a grass tuft, EXP_ROBUST_004) must not leave Nav2's footprint "in collision" with
+    nowhere to go. Cost stays the highest passable one: navigation only, no safety statement."""
+    lo = np.asarray(box_min_xy, dtype=float) - margin_m
+    hi = np.asarray(box_max_xy, dtype=float) + margin_m
+    here = footprint_cells(cx, cy, pose[0], pose[1], pose[2], lo, hi) & (traversability >= 100)
+    traversability[here] = 99
+    return here
+
+
 def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float, res: float,
                    map_from_base: np.ndarray, box_min_xy, box_max_xy, below_base_m: float,
                    percentile: float = 75.0, min_samples: int = 12, spacing: float = 0.1):

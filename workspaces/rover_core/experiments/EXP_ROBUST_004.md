@@ -57,6 +57,25 @@ Gazebo
 
 ## Sonuçlar
 
+Sayılı koşular A (2026-12-01 gece, `e8a94ce`; eşikler değişmedi): **6/10 `PASSED`** (R18 ölçütü ≥ 9 sağlanmadı).
+
+| Ölçü | ortalama | p95 | en kötü |
+|---|---|---|---|
+| şerit sonu hedef hatası | 1.77 m | 9.12 m | 16.40 m |
+| dönüş hedef hatası | 2.81 m | 12.16 m | 17.33 m |
+| ot hücrelerinde geçilmez pay | %5.8 | %7.0 | %7.6 |
+| en büyük harita konum hatası | 0.62 m | 0.74 m | 0.75 m |
+
+Düşüşler:
+
+- Koşu 1 (gidişte), 3 ve 7 (dönüşte) aynı kilitlenme. Örnek, koşu 1:
+  - araç otun kenarında durdu; geçilmez sayılan bir demet aracın kendi gövde izinin içinde, ön sağda (gövde ekseninde ~0.67 m ileride);
+  - demet ancak çok yakından yeterli oy aldı ve engel oldu;
+  - Nav2 aracın ayak izini "çarpışmada" gördü: RPP "collision ahead", Spin ve BackUp anında "Collision Ahead";
+  - araç düğümünün harita kapısı da dönüşü kesti ("mapped obstacle in the turning sweep");
+  - hiçbir hareket mümkün olmadı.
+- Koşu 9: iki hedef de geçti (0.18 / 0.08 m). Test sonunda kapanırken Nav2 `behavior_server` çöktü: "feedback publisher is invalid", çıkış −6. Bu, Nav2 Humble'ın kapanıştaki bir yarış hatası; ~70 koşuda bir kez görüldü. Ölçüt (çöken süreç yok) değişmedi, düşüş sayılır.
+
 ## Yorum
 
 ## Karar

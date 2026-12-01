@@ -25,7 +25,8 @@ At a fixed rate the node publishes:
   max_step_m (drop-offs and walls) and near-view shadows (never-returned ground
   the LiDAR should have seen: a drop or hole, R16); otherwise a 0-99 cost from
   local slope and small (below obstacle band) steps; 0 under the rover's own
-  past footprint when the LiDAR never saw it (the body stood there); -1 unknown.
+  past footprint when the LiDAR never saw it (the body stood there); at most 99
+  (never lethal) under the current body box (the body stands there, R18); -1 unknown.
 "Free" is navigation occupancy only, never a survey or safety statement.
 """
 
@@ -142,6 +143,12 @@ class MapProjection(Node):
         self.ground_band = param("ground_band_m", 0.12)  # returns this close above the near lowest: ground
         self.z_offset = 0.0
         self.base_z = 0.0  # map z of base_link at the newest placed scan (with the contact correction)
+        # R18: lethal cells under the rover's current body box grown by this margin are published as the
+        # highest passable cost (99): the body stands there, so nothing rigid of obstacle height does, and
+        # Nav2 must be able to drive out. A grass tuft voted lethal only once it was under the hull front
+        # left Spin, BackUp and the controller all in "collision" (EXP_ROBUST_004). Negative: off.
+        self.clear_own_margin = float(param("clear_own_footprint_margin_m", -1.0))
+        self.base_pose = None  # (x, y, yaw) of base_link in map at the newest placed scan
         self.gap_neighbours = param("gap_fill_min_neighbours", 5)
         self.gap_spread = param("gap_fill_max_spread_m", 0.25)
         rate = param("publish_rate_hz", 1.0)
@@ -236,7 +243,7 @@ class MapProjection(Node):
                                                f"{measured:.2f} m (adopted after {self.contact_rejected} scans)")
                         self.z_offset, self.contact_rejected = measured, 0
         self.base_z = float(map_from_base[2, 3]) + self.z_offset
-        self.base_pose = (bx, by, byaw)  # diagnostics (debug dump)
+        self.base_pose = (bx, by, byaw)
         view = th.view_sector(self.cx, self.cy, bx, by, byaw, self.shadow_r_min, self.shadow_r_max, self.shadow_half_fov)
         self.in_view[view] = np.minimum(self.in_view[view].astype(np.int32) + 1, 65000)
         self.driven |= th.footprint_cells(self.cx, self.cy, bx, by, byaw, self.self_box_min[:2], self.self_box_max[:2])
@@ -439,6 +446,9 @@ class MapProjection(Node):
         traversability[obstacle_map & ~climbable] = 100
         # /mapping/map follows: a climbable slope is ground there too, so every mapped obstacle is lethal.
         occupancy[climbable] = 0
+        if self.clear_own_margin >= 0.0 and self.base_pose is not None:
+            th.release_own_footprint(traversability, self.cx, self.cy, self.base_pose, self.self_box_min[:2],
+                                     self.self_box_max[:2], self.clear_own_margin)
         if self.debug_dir:
             self.debug_count += 1
             np.savez_compressed(os.path.join(self.debug_dir, f"layers_{self.debug_count:04d}.npz"),
@@ -448,7 +458,7 @@ class MapProjection(Node):
                                 in_view=self.in_view, cell_scans=self.cell_scans,
                                 info=np.array([self.res, self.origin, self.z_min, self.z_bin, self.base_z]),
                                 obstacle_map=obstacle_map, seen_map=seen_map, traversability=traversability,
-                                z_offset=np.array(self.z_offset), base_pose=np.array(getattr(self, "base_pose", (0, 0, 0))),
+                                z_offset=np.array(self.z_offset), base_pose=np.array(self.base_pose or (0.0, 0.0, 0.0)),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
 

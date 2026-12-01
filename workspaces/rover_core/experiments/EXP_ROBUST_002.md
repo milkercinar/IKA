@@ -73,7 +73,17 @@ Gazebo
 
 ## Sonuçlar
 
-(koşular EXP_ROBUST_001 temel çizgisinden sonra)
+Sayılı koşular A (2026-12-01 gece, `e8a94ce`, `ika-r8`, her koşudan önce yeniden başlatma; eşikler değişmedi):
+
+| Karşılaştırma | Geçen | Ana ölçü (ortalama / en kötü) |
+|---|---|---|
+| B) Z6 bekçi açık (eşik 1.0) | 5/5 | köşede harita hatası 0.50 / 0.62 m |
+| B) Z6 bekçi kapalı | 1/5 | köşede harita hatası 96 / 121 m (4 koşuda GLIM kaçtı) |
+| A) dağ, gövde süzgeci + bekçi açık | 7/10 | zirve 0.74 / 4.10 m; harita hatası 0.16 / 0.35 m |
+
+- Bekçi Z6'yı çözüyor: kapalıyken 4/5 koşuda GLIM aracı duruyor sandı, araç ~120 m kaydı. Açıkken 5/5.
+- Dağda bekçi hiç kapanmadı (günlükte "GLIM degenerate" yok); konum hatası düşük (en kötü 0.35 m).
+- **Gerileme:** `sim-v0.3` temel çizgisinde dağ 10/10 idi, A'da 7/10. Üç düşüş de zirvede: araç zirvenin 0.4–4.1 m yakınında takılıyor (RPP "collision ahead", Spin "Collision Ahead", ilerleme yok). Konum hatası küçük olduğundan neden konum değil, zirvedeki harita/plan davranışı. Koşu 4 zirvede 1505 s oyalandı; test zaman aşımında süreçler kapandığı için dönüş hiç başlamadı. Kök neden araştırılıyor (EXP_ROBUST_003 B koşularıyla birlikte).
 
 ## Yorum
 

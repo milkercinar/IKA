@@ -87,6 +87,21 @@ Düzeltme (bu commit, sayılı koşulardan sonra ayrıca ölçülecek): köprü 
 - `bag_rough2` üzerinde çevrimdışı köprü: değişmedi (rms 0.605 → 0.604, en büyük 1.386).
 - Sayılı koşu planı: gece zinciri `e8a94ce` (A); ardından bu commit ile pürüz ×10 (B). Eşikler değişmedi.
 
+Sayılı koşular A (2026-12-01 gece, `e8a94ce`; eşikler değişmedi): **6/10 `PASSED`** (R18 ölçütü ≥ 9 sağlanmadı).
+
+| Ölçü | ortalama | p95 | en kötü |
+|---|---|---|---|
+| şerit sonu hedef hatası | 0.41 m | 0.76 m | 0.79 m |
+| dönüş hedef hatası | 2.05 m | 9.23 m | 14.69 m |
+| yamada geçilmez pay (pürüz / çakıl) | 0 / 0 | | |
+| en büyük harita konum hatası | 1.03 m | 1.40 m | 1.45 m |
+| en büyük eğim | 4.2° | | 4.7° |
+
+- Yamalarda hiç sahte geçilmez hücre yok: zemin modeli tümsek ve taşı doğru sınıfladı.
+- Düşüşler:
+  - koşu 1, 5 ve 8 (dönüş): başlangıca yakın, dönüş taramasında sahte engel; araç sıkıştı (aşağıda kök neden);
+  - koşu 6 ve 8 (gidiş): şerit sonunda GLIM hareket yönünde geri kaldı (0.79 ve 0.72 m > 0.6). Açık seyrek şeritte GLIM sınırı (yukarıda); gerçekte yanıt GNSS.
+
 Sayılı A koşu 1 ve 5 düşüşü (2026-12-01 gece, `e8a94ce`): konum doğru (0.19 m), ama dönüşte haritada sahte engeller çıktı. Araç onlardan kaçarken şerit kenarına ya da başlangıç yakınında sıkıştı (`map gate`, "Collision Ahead").
 
 Kök neden (çevrimdışı harita yeniden üretimi, `bag_rough2`, `map_projection` kayıtlı taramalar ve TF ile):

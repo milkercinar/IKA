@@ -334,3 +334,27 @@ def test_anchor_residual_measures_a_height_drift_against_the_first_scans_only():
     residual, used, fresh = th.anchor_residual(ids, ground, anchor_sum, anchor_n, 3, 20)
     assert used > 500 and not fresh.any()
     assert residual == pytest.approx(-0.15, abs=0.01)
+
+
+def test_release_own_footprint_frees_only_the_cells_under_the_grown_body_box():
+    """EXP_ROBUST_004: a grass tuft voted lethal under the hull front left Nav2 with no move."""
+    res, n = 0.1, 40
+    cx, cy = th.cell_centres((n, n), -2.0, res)
+    trav = np.zeros((n, n), dtype=np.int8)
+    under = (np.abs(cx - 0.65) < 0.05) & (np.abs(cy - 0.15) < 0.05)      # under the hull front
+    pad = (np.abs(cx - 0.95) < 0.05) & (np.abs(cy - 0.05) < 0.05)        # in the 0.1 m margin only
+    ahead = (np.abs(cx - 1.35) < 0.05) & (np.abs(cy - 0.05) < 0.05)      # in front of the rover
+    unknown = (np.abs(cx + 0.35) < 0.05) & (np.abs(cy + 0.05) < 0.05)
+    trav[under | pad | ahead] = 100
+    trav[unknown] = -1
+    released = th.release_own_footprint(trav, cx, cy, (0.0, 0.0, 0.0), [-0.75, -0.49], [0.9, 0.49], 0.1)
+    assert released.sum() == 2 and (trav[under] == 99).all() and (trav[pad] == 99).all()
+    assert (trav[ahead] == 100).all() and (trav[unknown] == -1).all()     # unknown stays unknown
+    trav2 = np.zeros((n, n), dtype=np.int8)
+    trav2[pad] = 100
+    th.release_own_footprint(trav2, cx, cy, (0.0, 0.0, 0.0), [-0.75, -0.49], [0.9, 0.49], 0.0)
+    assert (trav2[pad] == 100).all()                                     # without the margin it stays
+    turned = np.zeros((n, n), dtype=np.int8)
+    turned[ahead] = 100
+    th.release_own_footprint(turned, cx, cy, (0.5, 0.0, math.pi / 2), [-0.75, -0.49], [0.9, 0.49], 0.1)
+    assert (turned[ahead] == 100).all()                                  # yawed body box: ahead is beside it

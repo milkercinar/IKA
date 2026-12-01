@@ -47,6 +47,12 @@ Keşif (sayılmaz):
 - Yavaş dünyada (`b681f62`, RTF 0.13): gidiş 0.54 m; dönüş 0.79 m (> 0.6, düştü), en büyük harita konum hatası 1.09 m. Köprü hızlı düzeltmeleri 2 s tutup 0.25–0.58 m sıçratıyordu.
 - Hızlı dünyada (`68e9803`, düzeltme kaydırma açık, bekçi 2.5): gidiş 0.38 m, dönüş 0.30 m, en büyük harita konum hatası 0.55 m; geçti.
 
+Sayılı koşular (2026-12-01 gece, `e8a94ce`; eşikler değişmedi): **10/10 `PASSED`**.
+
+- Şerit sonu: ortalama 0.26 m, en kötü 0.52 m; dönüş: ortalama 0.43 m, en kötü 0.59 m (eşik 0.6).
+- Levhada geçilmez pay 0; en büyük eğim 1.7°.
+- En büyük harita konum hatası ortalama 0.77 m, en kötü 1.02 m: konum, açık seyrek şeritte GLIM sınırına dayanıyor (EXP_ROBUST_003). Dönüş payı eşiğe yakın; kayganlık değil konum doğruluğu sınırlıyor.
+
 ## Yorum
 
 ## Karar
