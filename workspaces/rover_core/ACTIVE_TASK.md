@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (R18 sağlamlık ve gerçekçi zemin; R17 renkli LiDAR R18 "en iyi hal" kararından sonra)
 
-- Son güncelleme: 2026-12-01 (gece)
+- Son güncelleme: 2026-12-01 (sabah)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talimatıyla ("sonuçlar geldikçe düzeltmeler yap. bu böyle en iyi şekline gelene kadar devam et ... Emin olduğun anda ... lidar renklendirmeye geçelim"; "hiç durmadan devam et").
@@ -16,8 +16,8 @@ Status: IN_PROGRESS (R18 sağlamlık ve gerçekçi zemin; R17 renkli LiDAR R18 "
   - `rover_bringup` (`test_sim_terrain_plain`, `lane_course.py` + `test_sim_terrain_{rough,grass,slippery}`, suite `robust`).
 
   ROS/MQTT sözleşmesi değişmedi; yeni konu yalnız iç ad alanında (`/glim_ros/observability`).
-- Mevcut kontrol noktası: sayılı A koşuları (`e8a94ce`) sürüyor; pürüzde 3/6 düşüş analiz edildi. Düzeltmeler `4c24f02` (köprü geri dönüş) ve `99ff898` (zemin-çapalı yükseklik hizalaması); B planı sırada (EXP_ROBUST_003).
-- Son doğrulama: `rover_navigation` birim 35/35 (ana makinede, ROS taklitli); çevrimdışı harita yeniden üretimi (dört kayıt); A koşuları `ika-r8`'de.
-- Açık: ot örtüsü haritada (EXP_ROBUST_004 davranış tanımı); dağ, pürüz, kaygan zeminin hızlı dünyada yeniden keşfi; sayılı A/B ve regresyon koşuları; tarama ×10 temel çizgisi.
-- Sonraki adım: A özetini EXP_ROBUST_002–005'e yaz → B koşuları → R18 kararı → `develop` teslimi.
+- Mevcut kontrol noktası: sayılı A bitti (kaygan 10/10, Z6 bekçi 5/5, pürüz 6/10, ot 6/10, dağ 7/10). Düzeltmeler `4c24f02` (köprü geri dönüş), `99ff898` (zemin-çapalı yükseklik), `088c7c6` (araç gövdesi altı hiç geçilmez yayınlanmaz). B pürüz ×10 koşuyor; ardından dağ teşhis koşuları (`088c7c6`, kayıtlı), sonra plan C.
+- Son doğrulama: `rover_navigation` birim 36/36 (ana makinede, ROS taklitli); yerel CI doğrulayıcıları 6/6; çevrimdışı harita yeniden üretimi; A koşuları `ika-r8`'de.
+- Açık: dağ zirvesinde oyalanma ve GLIM bellek büyümesi (A koşu 4'te 10.8 GB, çekirdek öldürdü); sayılı C ve regresyon; tarama ×10 temel çizgisi; konteynerde `colcon test`.
+- Sonraki adım: dağ teşhisi → plan C'yi sabitle ve koş → R18 kararı → `develop` teslimi.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

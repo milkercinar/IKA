@@ -128,6 +128,26 @@ Düzeltme: zemin-çapalı yükseklik hizalaması (`ground_anchor_registration`).
 - Sayılı koşu planı B (`99ff898`, A'dan sonra; eşikler ve sayılar koşudan önce sabit):
   - pürüz ×10, dağ ×10;
   - regresyon: eşleme ×10, eğim ×10, LiDAR'lı tarama ×10, çukur/hendek ×10 (EXP_ROBUST_001 ölçütleriyle).
+- **Plan B değişikliği (2026-12-01 07:30, B'nin pürüz dışındaki hiçbir koşusu başlamadan):**
+  - B pürüz ×10 tamamlanır.
+  - B'nin kalanı (dağ ve regresyon) `3988d05` üzerinde koşulmaz. Neden: `088c7c6`, aracın altındaki hücreleri hiç geçilmez yayınlamıyor (EXP_ROBUST_004) ve bütün parkurların sürüşünü değiştiriyor; regresyon son aday kodda ölçülmeli.
+  - Yerine sayılmayan 2 dağ teşhis koşusu (`088c7c6`; komut, plan ve maliyet haritası kaydı, ızgara dökümü, bellek izi). Neden: A'daki dağ düşüşleri (zirvede oyalanma, GLIM'in bellek tükenmesiyle ölmesi).
+  - Ardından plan C, koşudan önce burada sabitlenecek.
+
+Sayılı koşular B, pürüz (2026-12-01 sabah, `3988d05`: zemin-çapalı yükseklik + köprü geri dönüşü; eşikler değişmedi): **7/10 `PASSED`** (A: 6/10).
+
+| Ölçü | A ortalama / en kötü | B ortalama / en kötü |
+|---|---|---|
+| şerit sonu hedef hatası | 0.41 / 0.79 m | 0.45 / 1.00 m |
+| dönüş hedef hatası | 2.05 / 14.69 m | 0.38 / 0.63 m |
+| yamada geçilmez pay (pürüz / çakıl) | 0 / 0 | 0 / 0 |
+| en büyük harita konum hatası | 1.03 / 1.45 m | 1.01 / 1.50 m |
+
+- Harita düzeltmesi doğrulandı: hiçbir koşuda sahte engel ya da sıkışma yok, dönüş en kötü 14.69 → 0.63 m.
+- Üç düşüşün üçü de yalnız konum: şerit sonunda 0.63 ve 1.00 m (koşu 3, 7), dönüşte 0.63 m (koşu 9). Harita konum hatası sürüşte 0.5–1.5 m'ye çıkıyor, durunca 0.1–0.2 m'ye iniyor.
+- Gecikme değil: `bag_rough2`'de GLIM adımlarını gerçeğe −0.6…+0.2 s kaydırmak hiçbir şeyi değiştirmedi. 0.2 m'lik adımda GLIM'in gürültüsü rms 0.1 m. Hata, seyrek şeritte LiDAR eşleşmesinin hareket yönünde zayıf kalmasından birikiyor.
+- Sonuç: pürüz şeridinde ≥9/10 bugünkü konum mimarisiyle (yalnız LiDAR + IMU + palet odometrisi) erişilemiyor. Yanıt GNSS'nin konuma katılması (`map -> odom` sahipliği değişir, ADR gerekir; `docs/05_autonomy/localization_sensor_fusion.md`). Karar Oğuzhan'da.
+- `~/ika_r18_runs/b_mountain` yalnız durdurulan B'nin yarım kalmış ilk koşusu; sayılmaz.
 
 ## Yorum
 
