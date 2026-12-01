@@ -79,6 +79,18 @@ paho-mqtt reconnects by itself (1 s doubling to at most 10 s) and `on_connect` s
 
 `tests/test_reconnect.py` proves it with a real mosquitto it starts on a free port: connect, accept a rover message, stop the broker (backend notices, refuses a command), start it again on the same port (backend reconnects without help, renews subscriptions, accepts a new rover message, a new command reaches the rover, the refused command never arrives). It looks for `mosquitto` on PATH, `/opt/homebrew/sbin`, `/usr/local/sbin`, `/usr/sbin` or `$MOSQUITTO`, and is skipped if not found. Run alone with `uv run --locked pytest -q tests/test_reconnect.py -s` (prints the reconnect time).
 
+## Parity and latency (GS-PARITY-LATENCY-001, W09)
+
+`ground_station/tools/gcs_latency.py` listens to the same rover on the broker and on `/ws` at once and compares them: every rover message must reach the WebSocket with the same `message_id` and the same JSON (parity), per-topic latency (rover timestamp -> MQTT -> WebSocket) and gaps (continuity, against `stale_after_seconds`), then navigate + stop pairs through HTTP (command -> first `mission_status`, stop -> `cancelled`). Thresholds are fixed in the file. From the repository root, with broker, rover and backend running:
+
+```bash
+uv run --project ground_station/backend python ground_station/tools/gcs_latency.py --survey "0,0 12,0 12,8 0,8"
+```
+
+If the rover runs on another computer (Gazebo over Tailscale) the rover-timestamp numbers include the clock difference; the tool warns, and the backend share and the command round trip stay valid.
+
+Finding (EXP_GCS_005): with a default mosquitto, retained QoS 1 messages (status, mission) waited ~40 ms (Nagle + delayed ACK) and stop -> `cancelled` p95 was ~90 ms. The backend and the Fake Rover now set `TCP_NODELAY` on their MQTT socket; the broker needs `set_tcp_nodelay true` too (`ground_station/tools/mosquitto_dev.conf`). Both together: rover -> WebSocket p95 ~5 ms on one computer.
+
 ## Consumer rules (state.py)
 
 Incoming messages are processed in this order; a failure drops the message and increments a counter in the snapshot: invalid JSON, schema-invalid, foreign `rover_id`, duplicate `message_id` (last 1000 kept), retained message older than the topic's `stale_after_seconds`. The snapshot also marks stored state `stale` when it ages past that limit. Local-map and WGS84 poses are stored under separate keys and never converted.

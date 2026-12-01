@@ -19,10 +19,11 @@ import logging
 import math
 import random
 import signal
+import socket
 import threading
 import time
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import paho.mqtt.client as mqtt
 
@@ -47,7 +48,11 @@ RECONNECT_MIN_DELAY_S = 1
 RECONNECT_MAX_DELAY_S = 10
 DRAIN_MOVING_PCT_S = 0.05
 DRAIN_IDLE_PCT_S = 0.005
-LOW_BATTERY_PCT = 20.0
+LOW_BATTERY_PCT = 20.0      # warning: running survey continues, a new survey is refused
+CRITICAL_BATTERY_PCT = 10.0 # critical: survey stops, rover retraces its track to the survey start
+TRACK_STEP_M = 0.25         # survey track point spacing used for the retrace
+# Battery thresholds are simulation placeholders, the same as Gazebo (DECISIONS.md,
+# "R12 Düşük Batarya Politikası"); not a measured battery model.
 DEDUPE_WINDOW = 1000
 
 # Fake-rover-local error codes published in mission_status.error_code.
@@ -56,6 +61,7 @@ ERR_ROVER_ID_MISMATCH = "ROVER_ID_MISMATCH"
 ERR_WGS84_UNSUPPORTED = "WGS84_NOT_SUPPORTED_BY_FAKE_ROVER"
 ERR_HOME_NOT_CONFIGURED = "HOME_NOT_CONFIGURED"
 ERR_PREEMPTED = "PREEMPTED_BY_NEW_MISSION"
+ERR_BATTERY_LOW = "BATTERY_LOW"    # same code as Gazebo
 
 
 @dataclass
@@ -70,6 +76,9 @@ class Mission:
     survey: SurveyRun | None = None     # set only for survey_area missions
     phase: str = "created"              # survey phase (mission_survey_status)
     policy_version: str = ""
+    track: list = field(default_factory=list)   # survey: where the rover drove (for the retrace)
+    retracing: bool = False                     # survey: battery critical, driving back
+    retrace_m: float = 0.0
 
 
 class FakeRover:
@@ -131,7 +140,7 @@ class FakeRover:
             })
 
     def publish_status(self) -> None:
-        low = self.battery < LOW_BATTERY_PCT
+        low = self.battery <= LOW_BATTERY_PCT
         self.publish("telemetry_status", {
             "operating_state": self.operating_state,
             "health": "warning" if low else "ok",
@@ -321,7 +330,13 @@ class FakeRover:
         run = SurveyRun(boundary, self.scenario, self.seed, (self.x, self.y))
         self.mission = Mission(data["mission_id"], self.x, self.y, None, 0.0,
                                "accepted", "Survey accepted", survey=run,
-                               policy_version=data["policy_version"])
+                               policy_version=data["policy_version"], track=[(self.x, self.y)])
+        if self.battery <= LOW_BATTERY_PCT:   # same reaction as Gazebo: refuse, nothing scanned
+            self.mission.state, self.mission.phase = "failed", "failed"
+            self.publish_survey_status(
+                "failed", f"Battery low ({self.battery:.0f} % <= {LOW_BATTERY_PCT:.0f} %): new survey refused",
+                ERR_BATTERY_LOW, ERR_BATTERY_LOW)
+            return
         log.info("survey %s: %.1f m2, scenario %s, seed %s",
                  data["mission_id"], run.requested_m2, self.scenario, self.seed)
         self.publish_survey_status("accepted", "Survey polygon accepted")
@@ -387,10 +402,20 @@ class FakeRover:
         if target is None:  # route used up
             self.speed = 0.0
             m.phase, code, detail = run.finish_phase()
+            if m.retracing:
+                start = m.track[0] if m.track else (self.x, self.y)
+                m.phase, code = "partial", "PARTIAL_UNSCANNED_OR_UNREACHABLE"
+                detail = (f"Battery critical ({self.battery:.0f} % <= {CRITICAL_BATTERY_PCT:.0f} %): survey stopped; "
+                          f"retraced own track towards the survey start ({m.retrace_m:.1f} m, succeeded, "
+                          f"{math.hypot(start[0] - self.x, start[1] - self.y):.1f} m from the start) "
+                          "(not a safety certification)")
             m.state = "completed"
             self.operating_state = "idle"
             self.publish_survey_status("completed", detail, code)
             self.publish_status()
+            return
+        if not m.retracing and self.battery <= CRITICAL_BATTERY_PCT:
+            self.start_retrace()
             return
         dx, dy = target[0] - self.x, target[1] - self.y
         self.yaw = math.atan2(dy, dx)
@@ -398,6 +423,11 @@ class FakeRover:
         self.x += move * math.cos(self.yaw)
         self.y += move * math.sin(self.yaw)
         self.speed = SPEED_MPS
+        if m.retracing:
+            m.retrace_m += move
+            return   # driving back over its own track: no new scanning or replanning
+        if math.hypot(self.x - m.track[-1][0], self.y - m.track[-1][1]) >= TRACK_STEP_M:
+            m.track.append((self.x, self.y))
         anomaly = run.update(self.x, self.y, dt)
         if anomaly is None:
             return
@@ -409,6 +439,15 @@ class FakeRover:
             m.phase = "surveying"
             m.detail = "Continuing reachable coverage around keep-out"
             self.publish_survey_status("running", m.detail)
+
+    def start_retrace(self) -> None:
+        """Battery critical: stop surveying and drive back along the own track."""
+        m = self.mission
+        m.retracing, m.retrace_m = True, 0.0
+        m.survey.route = list(reversed(m.track))
+        m.detail = "Battery critical: survey stopped, retracing own track to the survey start"
+        self.publish_survey_status("running", m.detail)
+        self.publish_route()
 
     def run(self, stop_event: threading.Event, time_scale: float = 1.0) -> None:
         last = {"pose": 0.0, "status": 0.0, "battery": 0.0, "det": 0.0}
@@ -459,7 +498,17 @@ def make_client(rover_id: str, env: dict[str, str]) -> mqtt.Client:
     if env.get("MQTT_USERNAME"):
         client.username_pw_set(env["MQTT_USERNAME"], env.get("MQTT_PASSWORD") or None)
     client.reconnect_delay_set(min_delay=RECONNECT_MIN_DELAY_S, max_delay=RECONNECT_MAX_DELAY_S)
+    client.on_socket_open = no_delay
     return client
+
+
+def no_delay(_client, _userdata, sock) -> None:
+    """Send small MQTT packets at once. Without TCP_NODELAY, a message published
+    right after another one could wait ~40 ms (Nagle + delayed ACK, EXP_GCS_005)."""
+    try:
+        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    except (OSError, AttributeError):
+        pass   # not a TCP socket (e.g. websockets transport): nothing to tune
 
 
 def main() -> None:

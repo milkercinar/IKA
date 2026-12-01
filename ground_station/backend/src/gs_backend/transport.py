@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
+import socket
 import time
 from typing import Callable
 
@@ -73,6 +74,7 @@ class RoverTransport:
         self.client.on_disconnect = self._on_disconnect
         self.client.on_connect_fail = self._on_connect_fail
         self.client.on_message = self._on_message
+        self.client.on_socket_open = _no_delay
 
     # ---- lifecycle ---------------------------------------------------------
 
@@ -182,3 +184,12 @@ class RoverTransport:
     def _emit(self, event: dict) -> None:
         for listener in self.listeners:
             listener(event)
+
+
+def _no_delay(_client, _userdata, sock) -> None:
+    """Send commands at once. Without TCP_NODELAY a small packet sent right after
+    another one could wait ~40 ms (Nagle + delayed ACK, EXP_GCS_005)."""
+    try:
+        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    except (OSError, AttributeError):
+        pass  # not a TCP socket: nothing to tune

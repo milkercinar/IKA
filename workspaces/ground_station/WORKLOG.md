@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-01 - GS-PARITY-LATENCY-001 eşitlik ve gecikme ölçümü (W09)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, ölçüm aracı, test, kayıt taslağı). Zeynep Mac'te uyguladı ve ölçümleri koşturdu.
+- Görev: `GS-PARITY-LATENCY-001`, branch `feature/gs-parity-latency`
+- Yapılanlar: Fake Rover tamamlama kuralı ve keep-out yeniden planlaması Gazebo ile eşitlendi (EXP_GCS_003 Bulgu 1); düşük batarya tepkisi eşitlendi; `gcs_latency.py` ölçüm aracı; MQTT soketlerinde `TCP_NODELAY` ve geliştirme broker ayarı. EXP_GCS_004 3/3; EXP_GCS_005 A PASSED (rover->ekran p95 10.1 ms, durdur p95 10.0 ms), B PASSED (p95 9.6 ms, durdur p95 11.2 ms), 673 mesajda kayıp/değişen 0.
+- Contract etkisi: Yok.
+- Sonraki adım: TURAN uyanınca Gazebo ölçümü; W10.
+
 ## 2026-12-01 - GS-LIVE-CAMERA-001 canlı ön kamera (W08)
 
 - İnsan sorumlu: Zeynep Çakır
