@@ -41,6 +41,8 @@ def read_env_file(path: Path) -> dict[str, str]:
 DEFAULT_CLOUD_DIR = Path("ai/samples/ground_station_v0.1")
 # Event log file (one JSON line per event). logs/ is in .gitignore, so it is never committed.
 DEFAULT_EVENT_LOG = Path("ground_station/backend/logs/events.jsonl")
+# Where the browser plays the front camera when VIDEO_TRANSPORT=webrtc (MediaMTX on this computer).
+DEFAULT_VIDEO_URL = "http://127.0.0.1:8889/front/whep"
 
 
 @dataclass(frozen=True)
@@ -58,12 +60,16 @@ class Settings:
     cloud_dir: Path | None = None
     # Where the event log is appended; None = memory only (tests).
     event_log: Path | None = None
+    # Front-camera video (W08): VIDEO_TRANSPORT from .env ("TBD" = no video yet)
+    # and the WebRTC (WHEP) address the browser plays. The backend never relays video.
+    video_transport: str = "TBD"
+    video_url: str = DEFAULT_VIDEO_URL
 
 
 def load_settings(repo_root: Path | None = None) -> Settings:
     root = repo_root or find_repo_root()
     env = read_env_file(root / ".env")
-    env.update({k: v for k, v in os.environ.items() if k.startswith(("ROVER_", "MQTT_", "GS_"))})
+    env.update({k: v for k, v in os.environ.items() if k.startswith(("ROVER_", "MQTT_", "GS_", "VIDEO_"))})
 
     rover_id = env.get("ROVER_ID")
     if not rover_id:
@@ -79,6 +85,8 @@ def load_settings(repo_root: Path | None = None) -> Settings:
         http_port=int(env.get("GS_HTTP_PORT") or 8000),
         cloud_dir=Path(env["GS_CLOUD_DIR"]) if env.get("GS_CLOUD_DIR") else root / DEFAULT_CLOUD_DIR,
         event_log=event_log_path(root, env.get("GS_EVENT_LOG")),
+        video_transport=env.get("VIDEO_TRANSPORT") or "TBD",
+        video_url=env.get("GS_VIDEO_URL") or DEFAULT_VIDEO_URL,
     )
 
 

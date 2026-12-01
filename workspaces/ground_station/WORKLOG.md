@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-01 - GS-LIVE-CAMERA-001 canlı ön kamera (W08)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep video yolunu seçti, Mac'te uyguladı ve sahte kamerayla canlı denedi.
+- Görev: `GS-LIVE-CAMERA-001`, branch `feature/gs-live-camera`
+- Yapılanlar: Kamera -> RTSP -> MediaMTX -> WebRTC -> tarayıcı; backend `GET /api/video` yalnız adres verir; `rover-mock-camera` sahte kamera; tespit paneli videonun üstüne kutu çiziyor, kopmada "Kamera yayını yok" ve kendiliğinden yeniden bağlanma.
+- Contract etkisi: Yok. `VIDEO_TRANSPORT` ortak şablonda TBD, ekip kararı Oğuzhan'da.
+- Sonraki adım: W09 eşitlik ve gecikme ölçümü.
+
 ## 2026-12-01 - GS-HAZARD-OVERLAY-001 dedektör tehlike overlay'i (W07)
 
 - İnsan sorumlu: Zeynep Çakır

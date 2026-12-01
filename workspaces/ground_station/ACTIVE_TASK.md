@@ -6,10 +6,10 @@ Status: DONE
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
 - Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı ve canlı denedi.
-- Görev kimliği: GS-HAZARD-OVERLAY-001 (W07 ikinci yarı)
-- Branch: `feature/gs-hazard-overlay`
-- Amaç: Zemin dedektörü noktalarını ve kamera tespitlerinin yönünü haritada ayrı, açılıp kapanan katman olarak göstermek; tehlike kayıtlarını silmemek.
-- Ortak bileşen: MQTT contract yalnız okunur; rover paketlerine dokunulmadı.
-- Son doğrulama: 2026-12-01 backend ve frontend testleri, build, Fake Rover canlı deneme.
-- Blokaj notu: TURAN uykuda; Gazebo denemesi bekliyor.
-- Sonraki adım: W08 canlı kamera.
+- Görev kimliği: GS-LIVE-CAMERA-001 (W08)
+- Branch: `feature/gs-live-camera`
+- Amaç: Ön kameranın canlı görüntüsünü yer istasyonunda, tespit kutularıyla birlikte göstermek; video MQTT'ye girmez.
+- Ortak bileşen: MQTT contract yalnız okunur; Fake Rover'a sahte kamera eklendi; ortak `.env.example` değişmedi.
+- Son doğrulama: 2026-12-01 backend, Fake Rover ve frontend testleri, build, Mac'te MediaMTX + sahte kamera ile canlı deneme.
+- Blokaj notu: Gazebo kamerası için rover tarafında RTSP yayıncısı yok; TURAN uykuda.
+- Sonraki adım: W09 eşitlik ve gecikme ölçümü.

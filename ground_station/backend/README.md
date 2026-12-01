@@ -45,6 +45,7 @@ Route names are this task's proposal; MQTT topics and JSON fields are frozen els
 | GET | `/api/cloud/{name}` | One `.ply` file (`colorized_scan.ply` or `colorized_map.ply` only; any other name 404 `CLOUD_FILE_NOT_FOUND`) |
 | GET | `/api/events?limit=200` | Event log, oldest first (at most 500). See "Event log" below |
 | GET | `/api/hardware` | Hardware delivery status (W06), read-only from `config/hardware/bom.yaml`: `available`, `source`, `status_date`, `groups`, `counts`, `components[{key, name, group, physical_state, selection_state, model, screen_source}]`. Groups: `olculdu` (verified), `geldi` (received / reported_present_unverified), `gelecek` (ordered / selected), `gelmedi` (requirement_only / candidate / not_present / not_confirmed), `bilinmiyor` (any other value, never guessed). See `hardware.py` |
+| GET | `/api/video` | Where the browser plays the live front camera (W08, `video.py`). Only an address, never video bytes. `VIDEO_TRANSPORT=webrtc` in `.env` -> `{"available": true, "transport": "webrtc", "protocol": "whep", "url": GS_VIDEO_URL, "relay": "mediamtx"}` (default URL `http://127.0.0.1:8889/front/whep`). Otherwise `{"available": false, "transport", "reason"}` with `VIDEO_TRANSPORT_TBD` (shared default), `RTSP_NOT_PLAYABLE_IN_BROWSER`, `VIDEO_URL_INVALID` or `VIDEO_TRANSPORT_UNKNOWN` |
 | GET | `/api/gnss` | Low-GNSS-fix guard (W06): `fix`, `absolute_allowed`, `wgs84_received`, `reason`. Absolute (WGS84) position is allowed only with `rtk_fixed`; contract 1.1.0 has no fix field, so `fix` is `unknown` and the guard is always on. See `gnss.py` |
 
 Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 SCHEMA_INVALID` (with schema error list), `409 GNSS_FIX_LOW` (WGS84 navigate blocked by the low-GNSS-fix guard; today always, because there is no fix field), `409 WGS84_DISABLED` (even with RTK fixed, WGS84 stays disabled until the georeference policy is accepted), `503 BROKER_DISCONNECTED` (commands are never queued for later).
@@ -84,4 +85,4 @@ Incoming messages are processed in this order; a failure drops the message and i
 
 ## Not done in v0.1
 
-Persistent database (events go to a JSON-lines file only), authentication/TLS, video, 3D map transport, Gazebo/Physical provider runs, frontend.
+Persistent database (events go to a JSON-lines file only), authentication/TLS, video relay (by design: the browser plays MediaMTX directly), 3D map transport, Gazebo/Physical provider runs, frontend.

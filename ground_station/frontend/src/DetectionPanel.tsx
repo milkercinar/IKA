@@ -1,16 +1,25 @@
-// What the front camera's AI model sees right now (perception/detections).
-// Top: a small 16:9 frame with the boxes where they are in the camera image.
+// The front camera: live video (W08) with what the AI model sees drawn on top
+// (perception/detections).
+// Top: a 16:9 frame. Behind: the live video from MediaMTX (useVideo.ts), when
+// VIDEO_TRANSPORT=webrtc. In front: the boxes where they are in the camera image.
 // Below: one row per object. Faded rows are "doğrulanıyor" (seen in fewer
 // than 2 of the last 3 messages), see detections.ts.
+// The boxes come from the newest detections message, not from the video frame
+// itself, so they can lag the picture a little; the panel says so.
 // The data is simulated until the physical rover exists: the "simulated"
 // badge is shown unless the rover reports runtime_mode "real".
+// "Büyüt" makes the panel large over the page; the same connection keeps playing.
+import { useState } from "react";
 import { CONFIRM_FRAMES, CONFIRM_MIN, detectionView } from "./detections";
 import type { DetectionFrame } from "./types";
+import type { LiveVideo } from "./useVideo";
+import { offText, PHASE_TEXT } from "./video";
 
 interface Props {
   frames: DetectionFrame[];
   now: number;
   simulated: boolean;
+  video: LiveVideo;
 }
 
 const EMPTY_TEXT = {
@@ -19,33 +28,70 @@ const EMPTY_TEXT = {
   empty: "Şu an tespit yok",
 } as const;
 
-export default function DetectionPanel({ frames, now, simulated }: Props) {
+export default function DetectionPanel({ frames, now, simulated, video }: Props) {
+  const [big, setBig] = useState(false);
   const view = detectionView(frames, now);
   const image = view.data?.image ?? { width_px: 1280, height_px: 720 };
   const confirmed = view.items.filter((i) => i.confirmed).length;
+  const live = video.phase === "live";
+
+  const classes = ["panel", "det-panel"];
+  if (view.state === "stale") classes.push("stale");
+  if (big) classes.push("big");
 
   return (
-    <section className={view.state === "stale" ? "panel det-panel stale" : "panel det-panel"}>
+    <section className={classes.join(" ")}>
       <h2>
-        Kamera tespitleri
+        Ön kamera ve tespitler
         {simulated && <span className="sim-tag">simulated</span>}
         {view.state === "stale" && <span className="stale-tag">{view.ageS?.toFixed(0)} sn önce</span>}
+        <button className="cam-size" onClick={() => setBig((b) => !b)}>{big ? "Küçült" : "Büyüt"}</button>
       </h2>
 
-      <svg className="cam" viewBox={`0 0 ${image.width_px} ${image.height_px}`} aria-label="ön kamera görüntüsündeki kutular">
-        {view.items.map((item, i) => {
-          const b = item.bbox;
-          return (
-            <g key={i} className={`box ${item.kind}${item.confirmed ? "" : " pending"}`}>
-              <rect x={b.center_x - b.width / 2} y={b.center_y - b.height / 2} width={b.width} height={b.height} />
-              <text x={b.center_x - b.width / 2} y={b.center_y - b.height / 2 - 10}>{item.label}</text>
-            </g>
-          );
-        })}
-        {view.state !== "objects" && (
-          <text className="cam-empty" x={image.width_px / 2} y={image.height_px / 2}>{EMPTY_TEXT[view.state]}</text>
+      <div className="cam-wrap">
+        <video
+          ref={video.videoRef}
+          className={live ? "cam-video" : "cam-video hidden"}
+          autoPlay
+          muted
+          playsInline
+        />
+        <svg className="cam" viewBox={`0 0 ${image.width_px} ${image.height_px}`} aria-label="ön kamera görüntüsündeki kutular">
+          {view.items.map((item, i) => {
+            const b = item.bbox;
+            return (
+              <g key={i} className={`box ${item.kind}${item.confirmed ? "" : " pending"}`}>
+                <rect x={b.center_x - b.width / 2} y={b.center_y - b.height / 2} width={b.width} height={b.height} />
+                <text x={b.center_x - b.width / 2} y={b.center_y - b.height / 2 - 10}>{item.label}</text>
+              </g>
+            );
+          })}
+          {view.state !== "objects" &&
+            (live ? (
+              // Over a live picture the note goes to the corner, not over the middle.
+              <text className="cam-note" x={24} y={52}>{EMPTY_TEXT[view.state]}</text>
+            ) : (
+              <text className="cam-empty" x={image.width_px / 2} y={image.height_px / 2}>{EMPTY_TEXT[view.state]}</text>
+            ))}
+        </svg>
+      </div>
+
+      <div className={`video-line ${video.phase}`}>
+        <i />
+        {video.phase === "off" ? (
+          <span>{offText(video.info)}</span>
+        ) : live ? (
+          <span>
+            Video canlı
+            {video.size && ` · ${video.size.width}×${video.size.height}`}
+            {video.fps !== null && ` · ${video.fps} fps`}
+            {" · WebRTC"}
+          </span>
+        ) : (
+          <span>{PHASE_TEXT[video.phase]}</span>
         )}
-      </svg>
+      </div>
+      {live && <small className="detail">Kutular son tespit mesajından; videoyla kare kare eşleşmeyebilir.</small>}
 
       {view.state === "objects" && (
         <ul className="det-list">

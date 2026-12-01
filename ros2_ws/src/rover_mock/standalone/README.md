@@ -33,6 +33,14 @@ uv run --locked --python 3.10 rover-mock-detections --loop     # Ctrl+C to stop;
 
 It can run next to `rover-mock` (separate MQTT client). It is a test helper, not a perception node.
 
+## Fake front camera (GS-LIVE-CAMERA-001)
+
+`rover-mock-camera` plays the camera for the Ground Station video panel without Gazebo: ffmpeg draws a moving test picture (colour bars, clock, counter; clearly not a real camera) at the sim camera's size and rate (1280×720, 15 fps) and publishes it as browser-friendly H.264 (baseline, low latency, one key frame per second) over RTSP to MediaMTX (`rtsp://127.0.0.1:8554/front`). Video never goes over MQTT. If ffmpeg stops (MediaMTX not running yet or restarted) it is started again every 2 s. Needs `ffmpeg` (`brew install ffmpeg`) and MediaMTX running with `ground_station/video/mediamtx.yml`.
+
+```bash
+uv run --locked --python 3.10 rover-mock-camera     # Ctrl+C to stop; --url rtsp://host:8554/front
+```
+
 ## Runtime boundary
 
 - Runs natively on macOS/Linux or in a generic Python container.

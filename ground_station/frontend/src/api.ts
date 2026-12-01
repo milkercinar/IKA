@@ -2,6 +2,7 @@
 // are forwarded by Vite to the backend (vite.config.ts).
 import type { HardwareStatus } from "./hardware";
 import type { Mission, Point } from "./types";
+import type { VideoInfo } from "./video";
 
 export class ApiError extends Error {}
 
@@ -82,4 +83,10 @@ export function cloudUrl(name: string): string {
 // Hardware delivery status, read from config/hardware/bom.yaml by the backend.
 export function getHardware(): Promise<HardwareStatus> {
   return call("GET", "/api/hardware");
+}
+
+// Where the front-camera video can be watched (W08). Only the address: the
+// video itself comes straight from MediaMTX over WebRTC, never via the backend.
+export function getVideo(): Promise<VideoInfo> {
+  return call("GET", "/api/video");
 }
