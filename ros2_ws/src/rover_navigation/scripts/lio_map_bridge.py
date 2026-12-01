@@ -345,10 +345,14 @@ class GnssAnchor:
     def fit(self):
         """Rotation from all pairs; translation from the pairs where GLIM stood still when there are
         enough of them: GLIM's error grows while driving (along-track) and shrinks at rest, and a
-        translation fitted over a drive took up part of that error (synthetic lane: +0.5 m bias)."""
+        translation fitted over a drive took up part of that error (synthetic lane: +0.5 m bias).
+        Fitted to GLIM's own positions, never to the corrected ones: refitting to the corrected
+        positions kept the first fit's rotation error (10 m of fixes, ~0.6 deg) and the rover ended a
+        29 m lane 0.6 m to the side (EXP_ROBUST_003 plan C run 9). GLIM's heading is good; its error is
+        mostly along the track, which does not tilt the fit."""
         pairs = self.pairs
         source = np.array([pr[1] for pr in pairs])
-        target = np.array([pr[2] + pr[3] for pr in pairs])
+        target = np.array([pr[2] for pr in pairs])
         self.theta, self.t = fit_rigid_2d(source, target)
         still = np.array([pr[4] for pr in pairs])
         if still.sum() >= self.min_still:
