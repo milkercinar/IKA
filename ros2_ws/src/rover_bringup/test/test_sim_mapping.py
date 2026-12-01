@@ -241,7 +241,8 @@ class TestLioMapping(unittest.TestCase):
         self.assertTrue(self.map_edges, "no map -> odom transform observed")
         self.assertEqual(set(self.map_edges), {("map", "odom")})
         publishers = {p.node_name for p in self.node.get_publishers_info_by_topic("/tf")}
-        self.assertEqual(publishers, {"robot_state_publisher", "local_ekf", "lio_map_bridge"})
+        # ROS 1.5.0 (ADR 2026-12-01): base_footprint_publisher adds only base_link -> base_footprint.
+        self.assertEqual(publishers, {"robot_state_publisher", "local_ekf", "lio_map_bridge", "base_footprint_publisher"})
         # GLIM's own TF stays private.
         glim_tf = {p.node_name for p in self.node.get_publishers_info_by_topic("/glim_ros/tf")}
         self.assertEqual(glim_tf, {"glim_ros"})

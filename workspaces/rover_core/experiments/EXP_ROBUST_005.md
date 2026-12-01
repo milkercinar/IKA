@@ -53,6 +53,12 @@ Sayılı koşular (2026-12-01 gece, `e8a94ce`; eşikler değişmedi): **10/10 `P
 - Levhada geçilmez pay 0; en büyük eğim 1.7°.
 - En büyük harita konum hatası ortalama 0.77 m, en kötü 1.02 m: konum, açık seyrek şeritte GLIM sınırına dayanıyor (EXP_ROBUST_003). Dönüş payı eşiğe yakın; kayganlık değil konum doğruluğu sınırlıyor.
 
+Sayılı C2 (`6a1509a`, ROS 1.5.0; 2026-12-01 16:02–16:54): **10/10 `PASSED`**.
+
+- Şerit sonu: ortalama 0.20 m, en kötü 0.45 m (A: 0.26 / 0.52 m).
+- Dönüş: ortalama 0.34 m, en kötü 0.49 m (A: 0.43 / 0.59 m); eşik payı arttı.
+- En büyük harita konum hatası ortalama 0.70 m, en kötü 1.10 m (GNSS hizalanmadan önceki ilk 10 m).
+
 ## Yorum
 
 ## Karar

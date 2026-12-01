@@ -107,6 +107,20 @@ Keşif `d4ab3a4` ve `4e56738` (sayılmaz, kayıtlı):
 - Deney dalı sonucu (`d749bfb`, sayılmaz): dağ 2/2 (zirve 0.25 ve 0.24 m, 188 ve 184 s; dönüş 0.15 ve 0.13 m; GLIM en çok 0.48 GB), eğim 1/1 (15° tepe 0.34 m), ot 1/1 (0.16 / 0.10 m).
 - Karar (Oğuzhan, 2026-12-01): `base_footprint` için ADR onaylandı; GNSS kayma sınırı için ADR hazırlanıp R18 içinde uygulanacak. ADR 2026-12-01, ROS 1.5.0, `0624768`.
 
+Sayılı C2 dağ (`6a1509a`, ROS 1.5.0; 2026-12-01 14:58–16:02): **10/10 `PASSED`** (A 7/10; `sim-v0.3` 10/10).
+
+| Ölçü | ortalama | p95 | en kötü | `sim-v0.3` (EXP_ROBUST_001) |
+|---|---|---|---|---|
+| zirve hedef hatası | 0.27 m | 0.42 m | 0.42 m | 0.28 / 0.30 m |
+| dönüş hedef hatası | 0.26 m | 0.33 m | 0.34 m | en kötü 0.22 m |
+| en büyük harita konum hatası | 0.33 m | 0.49 m | 0.51 m | |
+| duvar süresi | 372 s | | 391 s | 512 / 795 s |
+
+- Zirvede dönüş ve GLIM bellek tükenmesi bir daha görülmedi; koşular 364–391 s'de, sabit.
+- Bedel: GNSS (σ 0.5 m yer tutucu) zirve ve dönüş hatasını `sim-v0.3`'e göre ~0.1 m artırdı (en kötü 0.42 / 0.34 m, eşik 0.6).
+
+Sayılı C2 Z6 düzlük, bekçi açık (`6a1509a`; 16:54–17:22): **5/5 `PASSED`**; köşede en büyük harita hatası ortalama 0.58 m, en kötü 0.62 m (eşik 1.0; A: 0.50 / 0.62 m). GNSS burada hizalanmıyor (GLIM dejenere, köprü dead reckoning'de); açık iyileştirme.
+
 ## Yorum
 
 ## Karar

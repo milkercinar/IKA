@@ -76,6 +76,19 @@ Düşüşler:
   - hiçbir hareket mümkün olmadı.
 - Koşu 9: iki hedef de geçti (0.18 / 0.08 m). Test sonunda kapanırken Nav2 `behavior_server` çöktü: "feedback publisher is invalid", çıkış −6. Bu, Nav2 Humble'ın kapanıştaki bir yarış hatası; ~70 koşuda bir kez görüldü. Ölçüt (çöken süreç yok) değişmedi, düşüş sayılır.
 
+Sayılı C2 (`6a1509a`, ROS 1.5.0 + gövde altı serbest; 2026-12-01 13:58–14:58): **8/10 `PASSED`** (A 6/10; R18 ölçütü sağlanmadı).
+
+| Ölçü | ortalama | p95 | en kötü |
+|---|---|---|---|
+| şerit sonu hedef hatası | 0.21 m | 0.36 m | 0.40 m |
+| dönüş hedef hatası | 2.43 m | 12.08 m | 17.18 m |
+| ot hücrelerinde geçilmez pay | %5.7 | %6.1 | %6.2 |
+| en büyük harita konum hatası | 0.66 m | 0.89 m | 0.99 m |
+
+- Gidiş 10/10. İki düşüş de dönüşte (koşu 4 ve 5): araç ot şeridinin kenarından dolaşırken demetlerin arasında kaldı. Dönüş taramasında demet var (gövdenin dışında, 0.75 m), Spin ve BackUp "Collision Ahead"; gövde altı serbest bırakma burada yetmiyor.
+- Kök neden aynı: tek ince demetler LiDAR geometrisiyle kazıktan ayrılamıyor ve sert engel sayılıyor (yalnız 3B harita değil, 2B tarama katmanı da 1 m içinde işaretliyor).
+- Açık karar (Oğuzhan): ot/örtü ayrımı kamerayla (R17 renkli harita) ya da LiDAR gözeneklilik kuralıyla (ışın arkadaki zemini görüyorsa "pahalı ama geçilebilir"; ince sert direği de geçilebilir sayma riski) yapılmadıkça bu parkurda ≥ 9/10 beklenmez.
+
 ## Yorum
 
 ## Karar

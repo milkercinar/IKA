@@ -170,11 +170,36 @@ Keşif `0624768` (ROS 1.5.0: `base_footprint` + GNSS kayma sınırı; sayılmaz,
 - Bir koşu düşerse kök neden kayda yazılır; kod değişirse etkilenen testler yeni adayla baştan 10 koşulur.
 - `test_sim_survey` ×10 (koşu başına ~77 dk) ayrı karar: C'den sonra.
 
+Sayılı C pürüz (`0624768`, ROS 1.5.0): **8/10 `PASSED`** (A 6/10, B 7/10).
+
+| Ölçü | ortalama | p95 | en kötü |
+|---|---|---|---|
+| şerit sonu hedef hatası | 0.29 m | 0.53 m | 0.65 m |
+| dönüş hedef hatası | 0.29 m | 0.55 m | 0.65 m |
+| yamada geçilmez pay | 0 / 0 | | |
+| en büyük harita konum hatası | 0.92 m | 1.24 m | 1.31 m |
+
+- Koşu 6: dönüşün son metrelerinde GLIM hatası hızla büyüdü, GNSS ötelemesi (τ ~4–5 s) yetişemedi (0.65 m).
+- Koşu 9: GNSS hizalaması kendi hatasını doğruladı (yan 0.6 m) → `6a1509a`.
+
 **Plan C2** (2026-12-01 12:40, C'nin pürüz dışındaki hiçbir koşusu başlamadan):
 
 - C pürüz koşu 9'da yeni bir kök neden: GNSS hizalaması yalnız 10 m'den kurulup ~0.6° yanlış çıktı; yeniden hizalamalar düzeltilmiş konumlara yapıldığı için bu hata kendini doğruladı ve şerit sonunda 0.6 m yan hataya yol açtı.
 - Düzeltme `6a1509a`: hizalama GLIM'in kendi konumlarına yapılır. Çevrimdışı, 6 sentetik GNSS tohumu: en kötü rms 0.44 → 0.27 m.
+- **C2 değişikliği (17:27):** `test_sim_mapping` ilk koşuda düştü: test `/tf` yayıncı kümesini 1.4.0'a göre sabit tutuyordu, ROS 1.5.0'ın `base_footprint_publisher`'ı yoktu (sözleşme güncellemesinde atlanan test). Ürün kodu değişmedi; yalnız `test_sim_mapping.py` ve `test_sim_localization.py` kümesi güncellendi (bir sonraki commit). Eşleme aşaması durduruldu (koşu 1 sayılmaz), C2 eğim, tarama ve çukurla sürer; eşleme ×10 test düzeltmesiyle en sonda koşulur.
 - GNSS her parkurda etkin olduğu için C'nin kalanı `0624768` üzerinde koşulmaz. C pürüz ×10 tamamlanır ve kayda geçer. **C2** aynı listeyi, aynı sayı ve eşiklerle `6a1509a` üzerinde koşar (`~/ika_r18_runs/c2_*`).
+
+Sayılı C2 pürüz (`6a1509a`; 2026-12-01 12:41–13:58): **10/10 `PASSED`** — R18 ölçütü sağlandı.
+
+| Ölçü | ortalama | p95 | en kötü |
+|---|---|---|---|
+| şerit sonu hedef hatası | 0.24 m | 0.42 m | 0.43 m |
+| dönüş hedef hatası | 0.25 m | 0.44 m | 0.46 m |
+| yamada geçilmez pay (pürüz / çakıl) | 0 / 0 | | |
+| en büyük harita konum hatası | 0.90 m | 1.20 m | 1.33 m |
+
+- En büyük harita hatası hâlâ GNSS hizalamasından önceki ilk 10 m'de (GLIM tek başına).
+- Seyir: A 6/10 → B 7/10 (çapalı yükseklik) → C 8/10 (ROS 1.5.0) → C2 10/10 (GNSS hizalaması GLIM'e).
 
 ## Yorum
 
