@@ -41,6 +41,7 @@ import math
 
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, TransformStamped, Vector3Stamped
 from nav_msgs.msg import Odometry
+from sensor_msgs.msg import NavSatFix, NavSatStatus
 import numpy as np
 import rclpy
 from rcl_interfaces.msg import SetParametersResult
@@ -53,6 +54,9 @@ from tf2_ros import Buffer, ExtrapolationException, TransformBroadcaster, Transf
 # compatibility/qos_profiles.yaml
 STATE_RELIABLE = QoSProfile(
     reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST, depth=10
+)
+SENSOR_STREAM = QoSProfile(
+    reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST, depth=5
 )
 
 
@@ -283,6 +287,120 @@ class OdomAnchor:
         return global_pose, message
 
 
+def enu_of(lat_deg: float, lon_deg: float, lat0_deg: float, lon0_deg: float) -> np.ndarray:
+    """Local east/north metres of a WGS84 fix around a reference fix (equirectangular; < 0.1 % error within
+    a few km). Only differences are used: the result is never presented as a georeference."""
+    r = 6378137.0
+    return np.array([math.radians(lon_deg - lon0_deg) * r * math.cos(math.radians(lat0_deg)),
+                     math.radians(lat_deg - lat0_deg) * r])
+
+
+def fit_rigid_2d(source: np.ndarray, target: np.ndarray):
+    """(theta, t) minimising sum |R(theta) source_i + t - target_i|^2 (2D Kabsch)."""
+    a = source - source.mean(axis=0)
+    b = target - target.mean(axis=0)
+    theta = math.atan2(float(np.sum(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0])), float(np.sum(a[:, 0] * b[:, 0] + a[:, 1] * b[:, 1])))
+    c, s = math.cos(theta), math.sin(theta)
+    rot = np.array([[c, -s], [s, c]])
+    return theta, target.mean(axis=0) - rot @ source.mean(axis=0)
+
+
+class GnssAnchor:
+    """GNSS bound on GLIM drift (ROS 1.5.0, ADR 2026-12-01): a slowly varying map-frame offset.
+
+    On the sparse open rough lane GLIM's along-track error reached 0.6-1.5 m while driving (EXP_ROBUST_003,
+    7/10). Pairs (antenna position from GNSS in local east/north, antenna position from the bridge's GLIM pose
+    in `map`) are collected; once the antenna positions span min_extent_m the rigid east/north -> map
+    alignment is fitted (Kabsch, refitted every refit_s on the corrected positions), and a 2D random-walk
+    Kalman filter estimates offset = GNSS-in-map - GLIM. A fix whose innovation fails the chi-square gate is
+    skipped; reset_after consecutive failures re-open the filter (a real step, e.g. a relocalised GLIM).
+    Before the alignment the offset is zero: GNSS never moves `map` without enough geometry. White
+    simulated GNSS noise averages out; real multipath/atmosphere is correlated and averages less."""
+
+    def __init__(self, sigma_m: float = 0.5, drift_m_per_sqrt_s: float = 0.05, min_extent_m: float = 10.0,
+                 min_pairs: int = 50, gate_chi2: float = 13.8, reset_after: int = 25, refit_s: float = 5.0,
+                 max_pairs: int = 5000, initial_sigma_m: float = 0.3, still_mps: float = 0.05, min_still: int = 25):
+        self.sigma2 = sigma_m ** 2
+        self.q = drift_m_per_sqrt_s ** 2
+        self.min_extent, self.min_pairs = min_extent_m, min_pairs
+        self.gate, self.reset_after, self.refit_s, self.max_pairs = gate_chi2, reset_after, refit_s, max_pairs
+        self.p0 = initial_sigma_m ** 2
+        self.still_mps, self.min_still = still_mps, min_still
+        self.pairs = []  # (t, east/north, glim antenna xy in map, offset at t)
+        self.theta, self.t = None, None
+        self.offset = np.zeros(2)
+        self.p = np.full(2, self.p0)
+        self.last_t = None
+        self.last_fit = None
+        self.failed = 0
+
+    @property
+    def aligned(self) -> bool:
+        return self.theta is not None
+
+    def to_map(self, en: np.ndarray) -> np.ndarray:
+        c, s = math.cos(self.theta), math.sin(self.theta)
+        return np.array([[c, -s], [s, c]]) @ en + self.t
+
+    def fit(self):
+        """Rotation from all pairs; translation from the pairs where GLIM stood still when there are
+        enough of them: GLIM's error grows while driving (along-track) and shrinks at rest, and a
+        translation fitted over a drive took up part of that error (synthetic lane: +0.5 m bias)."""
+        pairs = self.pairs
+        source = np.array([pr[1] for pr in pairs])
+        target = np.array([pr[2] + pr[3] for pr in pairs])
+        self.theta, self.t = fit_rigid_2d(source, target)
+        still = np.array([pr[4] for pr in pairs])
+        if still.sum() >= self.min_still:
+            c, s = math.cos(self.theta), math.sin(self.theta)
+            rot = np.array([[c, -s], [s, c]])
+            self.t = np.mean(target[still] - source[still] @ rot.T, axis=0)
+
+    def add(self, t: float, en: np.ndarray, glim_xy: np.ndarray, variance=None):
+        """One fix (antenna east/north) against the GLIM antenna position in map at the same time.
+        Returns an event message (aligned / reset) or None."""
+        glim_xy = np.asarray(glim_xy, float)
+        still = False
+        if self.pairs and t > self.pairs[-1][0]:
+            still = float(np.linalg.norm(glim_xy - self.pairs[-1][2])) / (t - self.pairs[-1][0]) < self.still_mps
+        self.pairs.append((t, np.asarray(en, float), glim_xy, self.offset.copy(), still))
+        if len(self.pairs) > self.max_pairs:
+            self.pairs = self.pairs[::2]  # keep the geometry, halve the density
+        event = None
+        if not self.aligned:
+            points = np.array([pr[1] for pr in self.pairs])
+            extent = float(np.max(np.linalg.norm(points - points.mean(axis=0), axis=1)))
+            if len(self.pairs) < self.min_pairs or extent < self.min_extent:
+                return None
+            self.fit()
+            self.last_fit, self.last_t = t, t
+            return f"GNSS aligned to map: rotation {math.degrees(self.theta):+.1f} deg from {len(self.pairs)} fixes " \
+                   f"spanning {extent:.1f} m"
+        if t - self.last_fit >= self.refit_s:
+            self.fit()
+            self.last_fit = t
+        dt = max(0.0, t - self.last_t)
+        self.last_t = t
+        self.p = self.p + self.q * dt
+        r = self.sigma2 if variance is None else max(float(variance), 1e-4)
+        innovation = self.to_map(np.asarray(en, float)) - np.asarray(glim_xy, float) - self.offset
+        s = self.p + r
+        if float(np.sum(innovation ** 2 / s)) > self.gate:
+            self.failed += 1
+            if self.failed < self.reset_after:
+                return None
+            self.p = np.full(2, self.p0 + float(np.sum(innovation ** 2)) / 2.0)
+            event = f"GNSS disagreed for {self.failed} fixes: offset filter re-opened"
+            self.failed = 0
+            s = self.p + r
+        else:
+            self.failed = 0
+        gain = self.p / s
+        self.offset = self.offset + gain * innovation
+        self.p = (1.0 - gain) * self.p
+        return event
+
+
 class LioMapBridge(Node):
     def __init__(self):
         super().__init__("lio_map_bridge")
@@ -370,6 +488,22 @@ class LioMapBridge(Node):
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.tf_broadcaster = TransformBroadcaster(self)
         self.pose_pub = self.create_publisher(PoseWithCovarianceStamped, "/localization/pose", STATE_RELIABLE)
+        # ROS 1.5.0 (ADR 2026-12-01): /sensors/gnss/fix bounds GLIM's drift (GnssAnchor). The bridge stays the
+        # sole map -> odom owner; the offset is added to the published map -> odom and /localization/pose only,
+        # the health gate keeps working on GLIM's own correction. No fix, no geometry yet: no correction.
+        self.gnss = None
+        self.gnss_offset = np.zeros(2)       # applied (rate-limited) offset
+        self.gnss_ref = None                 # (lat0, lon0) of the first fix: east/north origin
+        self.gnss_lever = None               # gnss_link in base_link (static TF), metres
+        self.glim_history = []               # (stamp s, map -> base_link before the GNSS offset)
+        self.gnss_last = None
+        if bool(self.declare_parameter("gnss_correction", False).value):
+            self.gnss = GnssAnchor(
+                sigma_m=float(self.declare_parameter("gnss_sigma_m", 0.5).value),
+                drift_m_per_sqrt_s=float(self.declare_parameter("gnss_drift_m_per_sqrt_s", 0.05).value),
+                min_extent_m=float(self.declare_parameter("gnss_min_extent_m", 10.0).value))
+            self.gnss_max_rate = float(self.declare_parameter("gnss_max_rate_mps", 0.2).value)
+            self.create_subscription(NavSatFix, "/sensors/gnss/fix", self.on_gnss, SENSOR_STREAM)
         # glim_pose_source: "global" (GLIM's globally corrected pose, loop closures included), "odom"
         # (its odometry estimate only) or "hybrid" (the odometry on a settled global anchor, OdomAnchor).
         # With the ground thinned, the global map closed wrong loops on flat
@@ -387,7 +521,8 @@ class LioMapBridge(Node):
         else:
             self.create_subscription(PoseStamped, "/glim_ros/pose", self.on_pose, 10)
         self.create_subscription(PoseWithCovarianceStamped, "/glim_ros/pose_corrected_with_cov", self.on_covariance, 10)
-        self.create_timer(1.0 / tf_rate_hz, self.on_timer)
+        self.timer_period = 1.0 / tf_rate_hz
+        self.create_timer(self.timer_period, self.on_timer)
 
     def on_parameters(self, parameters):
         for parameter in parameters:
@@ -450,7 +585,43 @@ class LioMapBridge(Node):
 
     def on_timer(self):
         self.process_pending()
+        if self.gnss is not None:
+            step = self.gnss.offset - self.gnss_offset
+            limit = self.gnss_max_rate * self.timer_period
+            norm = float(np.linalg.norm(step))
+            self.gnss_offset = self.gnss_offset + (step if norm <= limit else step * (limit / norm))
         self.publish_tf()
+
+    def on_gnss(self, msg):
+        if msg.status.status < NavSatStatus.STATUS_FIX or not (math.isfinite(msg.latitude) and math.isfinite(msg.longitude)):
+            return
+        stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        if self.gnss_lever is None:
+            try:
+                tf = self.tf_buffer.lookup_transform("base_link", msg.header.frame_id or "gnss_link", Time())
+            except TransformException as error:
+                self.get_logger().warn(f"GNSS fix without base_link -> gnss_link: {error}", throttle_duration_sec=5.0)
+                return
+            t = tf.transform.translation
+            self.gnss_lever = np.array([t.x, t.y, t.z, 1.0])
+        if self.gnss_ref is None:
+            self.gnss_ref = (msg.latitude, msg.longitude)
+        if not self.glim_history:
+            return
+        stamps = np.array([h[0] for h in self.glim_history])
+        i = int(np.argmin(np.abs(stamps - stamp)))
+        if abs(stamps[i] - stamp) > 0.15:
+            return  # no GLIM pose at this time (silence, start): skip the fix
+        antenna = (self.glim_history[i][1] @ self.gnss_lever)[:2]
+        en = enu_of(msg.latitude, msg.longitude, *self.gnss_ref)
+        variance = None
+        if msg.position_covariance_type != NavSatFix.COVARIANCE_TYPE_UNKNOWN:
+            variance = 0.5 * (msg.position_covariance[0] + msg.position_covariance[4])
+            variance = variance if variance > 0.0 else None
+        event = self.gnss.add(stamp, en, antenna, variance)
+        if event:
+            self.get_logger().warn(event)
+        self.gnss_last = stamp
 
     def process_pending(self):
         # Never block in a callback: a waiting lookup starves /tf processing in
@@ -645,6 +816,10 @@ class LioMapBridge(Node):
         self.publish_pose(msg.header.stamp, map_to_base)
 
     def publish_pose(self, stamp, map_to_base):
+        if self.gnss is not None:
+            self.glim_history = (self.glim_history + [(stamp.sec + stamp.nanosec * 1e-9, map_to_base.copy())])[-100:]
+            map_to_base = map_to_base.copy()
+            map_to_base[:2, 3] += self.gnss_offset
         pose = PoseWithCovarianceStamped()
         pose.header.stamp = stamp
         pose.header.frame_id = "map"
@@ -662,8 +837,10 @@ class LioMapBridge(Node):
         tf.header.stamp = self.get_clock().now().to_msg()
         tf.header.frame_id = "map"
         tf.child_frame_id = "odom"
-        tf.transform.translation.x, tf.transform.translation.y, tf.transform.translation.z = map(float, self.map_to_odom[:3, 3])
-        q = quaternion(self.map_to_odom[:3, :3])
+        map_to_odom = self.map_to_odom.copy()
+        map_to_odom[:2, 3] += self.gnss_offset  # zero without GNSS
+        tf.transform.translation.x, tf.transform.translation.y, tf.transform.translation.z = map(float, map_to_odom[:3, 3])
+        q = quaternion(map_to_odom[:3, :3])
         tf.transform.rotation.x, tf.transform.rotation.y, tf.transform.rotation.z, tf.transform.rotation.w = q
         self.tf_broadcaster.sendTransform(tf)
 

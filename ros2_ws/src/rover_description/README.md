@@ -18,7 +18,7 @@ base_link            chassis box (collision + visual)
 ```
 
 - Tracked locomotion is simulated in Gazebo Fortress with `TrackedVehicle` + `TrackController` (R2/R4). Tracks move by contact surface velocity, so there are **no rotating joints**; every transform is static and `joint_state_publisher` is not needed.
-- `base_link` is centered in x/y at the track centerline height. There is no `base_footprint` frame (not in the frame contract).
+- `base_link` is centered in x/y at the track centerline height. `base_footprint` (ROS 1.5.0) is not in the URDF: it is derived at runtime by `rover_localization/base_footprint_publisher` (level ground point, Nav2's base frame).
 - Track joints carry `<preserveFixedJoint>` so the track links stay separate in SDF for `TrackController`.
 - Frame names follow [`compatibility/frames.yaml`](../../../compatibility/frames.yaml); `left_track`/`right_track` are structural frames (ADR 2026-10-09).
 

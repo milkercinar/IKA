@@ -164,6 +164,9 @@ def glim_config(context):
                 "imu_xyz": [float(v) for v in imu["xyz"]],
                 "imu_rpy": [float(v) for v in imu["rpy"]],
                 "use_sim_time": use_sim_time,
+                # ROS 1.5.0 (ADR 2026-12-01): /sensors/gnss/fix bounds GLIM's drift (lio_map_bridge.GnssAnchor);
+                # without fixes nothing changes. 0 turns it off (A/B runs).
+                "gnss_correction": EnvironmentVariable("IKA_GLIM_GNSS", default_value="1").perform(context) != "0",
                 # With the ground thinned (not cropped) GLIM's height is constrained by the ground, so
                 # map -> odom z follows it (2 s, also while turning): the EKF height drifted with track
                 # slip and smeared the map near the mountain top (EXP_TERRAIN_004 hm28-hm30).

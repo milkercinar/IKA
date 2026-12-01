@@ -52,7 +52,7 @@ def main() -> None:
     cyclone_root = ET.parse(CYCLONEDDS_CONFIG).getroot()
     cyclone_ns = {"cdds": "https://cdds.io/config"}
 
-    require(topics["contract_version"] == "1.4.0", "ROS contract must be 1.4.0")
+    require(topics["contract_version"] == "1.5.0", "ROS contract must be 1.5.0")
     require(
         topics["contract_version"] == versions["ros_contract_version"],
         "versions.yaml ROS contract drift",
@@ -246,9 +246,20 @@ def main() -> None:
     )
     frames = load_yaml(ROOT / "compatibility" / "frames.yaml")
     require(
-        set(sandbox["sensor_mounts"]) | set(frames["structural_frames"])
+        set(sandbox["sensor_mounts"]) | set(frames["structural_frames"]) | set(frames["navigation_frames"])
         == set(frames["tree"]["base_link"]["children"]),
-        "sensor mounts/structural frames drifted from compatibility/frames.yaml",
+        "sensor mounts/structural/navigation frames drifted from compatibility/frames.yaml",
+    )
+    # ROS 1.5.0 (ADR 2026-12-01): Nav2 works in the level base_footprint, published only by
+    # base_footprint_publisher from the local EKF orientation, in every mode (the EKF launch).
+    nav2_text = (ROOT / "ros2_ws" / "src" / "rover_navigation" / "config" / "nav2_simulation.yaml").read_text(encoding="utf-8")
+    ekf_launch = (ROOT / "ros2_ws" / "src" / "rover_localization" / "launch" / "local_ekf.launch.py").read_text(encoding="utf-8")
+    require(
+        frames["navigation_frames"] == ["base_footprint"]
+        and frames["ownership"]["base_link_to_base_footprint"]["all_modes"] == "base_footprint_publisher"
+        and '"base_footprint_publisher.py"' in ekf_launch
+        and "robot_base_frame: base_link" not in nav2_text and nav2_text.count("robot_base_frame: base_footprint") == 4,
+        "base_footprint must be Nav2's robot_base_frame and come only from base_footprint_publisher",
     )
 
     # R3 simulation sensors: placeholders stay labeled, the world georeference
@@ -413,6 +424,13 @@ def main() -> None:
         "map -> odom must belong to lio_map_bridge in mapping modes and be disabled in GNSS-global mode",
     )
     require(
+        frames["mode_rules"]["mapping"]["gnss_role"] == frames["mode_rules"]["slam_localization"]["gnss_role"]
+        == "drift_bound_input_to_lio_map_bridge_not_tf_owner_not_georeference"
+        and topics["topics"]["gnss_fix"]["consumers"] == ["lio_map_bridge"]
+        and '"/sensors/gnss/fix"' in (ROOT / "ros2_ws" / "src" / "rover_navigation" / "scripts" / "lio_map_bridge.py").read_text(encoding="utf-8"),
+        "GNSS must only bound GLIM drift inside lio_map_bridge (ROS 1.5.0)",
+    )
+    require(
         '("/tf", "/glim_ros/tf")' in lio_launch and '("/tf_static", "/glim_ros/tf_static")' in lio_launch
         and "/glim_ros" in topics["namespace_policy"]["private_namespaces"],
         "GLIM TF must stay on the private /glim_ros namespace",
@@ -426,7 +444,7 @@ def main() -> None:
     )
 
     print(
-        "validated ROS contract 1.4.0 command/survey/color-map/LIO-map authority, global namespace and "
+        "validated ROS contract 1.5.0 command/survey/color-map/LIO-map/GNSS-bound/base_footprint authority, global namespace and "
         "Humble stale-source boundary; MQTT registry 1.1.0 / payload schema 1.0.0"
     )
 

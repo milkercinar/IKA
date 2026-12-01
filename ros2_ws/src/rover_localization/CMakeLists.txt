@@ -7,6 +7,11 @@ install(
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(
+  PROGRAMS scripts/base_footprint_publisher.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 # Frame/topic ownership is checked against the frozen contract registries.
 install(
   FILES
@@ -18,6 +23,7 @@ install(
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_local_ekf_config test/test_local_ekf_config.py TIMEOUT 60)
+  ament_add_pytest_test(test_base_footprint test/test_base_footprint.py TIMEOUT 60)
 endif()
 
 ament_package()

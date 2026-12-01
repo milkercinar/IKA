@@ -145,3 +145,64 @@ def test_turning_in_place_holds_only_after_a_turn_without_driving():
     assert not bridge.turning_in_place(0.2, 0.05, 0.5, 0.3)    # standing, hardly turned: normal gate
     assert not bridge.turning_in_place(1.2, 0.8, 0.5, 0.3)     # turned while driving a curve: normal gate
     assert not bridge.turning_in_place(1.2, 0.05, 0.0, 0.3)    # disabled
+
+
+def lane_drive(seed=1):
+    """Truth of an out-and-back 30 m lane at 0.4 m/s and a GLIM lagging along-track while it drives
+    (EXP_ROBUST_003: up to ~1 m, recovering when the rover stops), both in map; GNSS in east/north
+    rotated 30 deg from map with 0.5 m white noise at 5 Hz."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(0.0, 200.0, 0.2)
+    x = np.interp(t, [0, 15, 90, 100, 175, 200], [0, 0, 30, 30, 0, 0])
+    truth = np.stack([x, 0.3 * np.sin(t / 20.0)], axis=1)
+    velocity = np.gradient(truth, t, axis=0)
+    error = np.zeros_like(truth)  # GLIM - truth: lags while driving, decays at rest, never jumps
+    for i in range(1, len(t)):
+        moving = np.linalg.norm(velocity[i]) > 0.1
+        error[i] = error[i - 1] + (-0.05 * velocity[i] if moving else -0.1 * error[i - 1]) * 0.2
+        norm = np.linalg.norm(error[i])
+        if norm > 1.2:
+            error[i] *= 1.2 / norm  # ~1 m over a 30 m leg, back to ~0.1-0.2 m within ~10 s of rest, as measured
+    glim = truth + error
+    rot = np.array([[math.cos(-0.52), -math.sin(-0.52)], [math.sin(-0.52), math.cos(-0.52)]])
+    en = truth @ rot.T + np.array([12.0, -7.0]) + rng.normal(0.0, 0.5, (len(t), 2))
+    return t, truth, glim, en
+
+
+def test_gnss_anchor_bounds_glim_along_track_drift():
+    t, truth, glim, en = lane_drive()
+    anchor = bridge.GnssAnchor()
+    corrected, raw, aligned_at = [], [], None
+    for k in range(len(t)):
+        message = anchor.add(t[k], en[k], glim[k])
+        if message and aligned_at is None:
+            aligned_at = t[k]
+        if not anchor.aligned:
+            assert np.allclose(anchor.offset, 0.0)           # no geometry, no correction
+        elif t[k] > aligned_at + 10.0:
+            corrected.append(np.linalg.norm(glim[k] + anchor.offset - truth[k]))
+            raw.append(np.linalg.norm(glim[k] - truth[k]))
+    assert aligned_at is not None and aligned_at < 60.0
+    raw, corrected = np.array(raw), np.array(corrected)
+    assert raw.max() > 0.7                                    # the drift the test is about
+    assert np.sqrt(np.mean(corrected ** 2)) < min(0.25, np.sqrt(np.mean(raw ** 2)) / 3.0) and corrected.max() < 0.5
+    assert abs(math.degrees(anchor.theta) - 30.0) < 2.0      # recovered east/north -> map rotation
+
+
+def test_gnss_anchor_skips_an_outlier_fix_and_reopens_on_a_lasting_step():
+    t, truth, glim, en = lane_drive(seed=2)
+    anchor = bridge.GnssAnchor()
+    for k in range(600):
+        anchor.add(t[k], en[k], glim[k])
+    assert anchor.aligned
+    before = anchor.offset.copy()
+    anchor.add(t[600], en[600] + np.array([25.0, 0.0]), glim[600])   # one multipath spike
+    assert np.linalg.norm(anchor.offset - before) < 0.05
+    events = [anchor.add(t[k], en[k], glim[k] - np.array([3.0, 0.0])) for k in range(601, 700)]  # GLIM relocalised 3 m off
+    assert any(e and "re-opened" in e for e in events)
+    assert abs(anchor.offset[0] - 3.0) < 0.6
+
+
+def test_east_north_of_a_fix():
+    e, n = bridge.enu_of(41.0082 + 1e-5, 28.9784 + 1e-5, 41.0082, 28.9784)
+    assert abs(n - 1.113) < 0.01 and abs(e - 0.840) < 0.01

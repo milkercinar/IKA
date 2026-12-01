@@ -97,6 +97,14 @@ Dağ teşhisi (2026-12-01 sabah, sayılmaz; `088c7c6`, komut/plan/TF kaydı + be
 - Düzeltme (`d4ab3a4`): RPP `max_angular_accel` 3.2 → 20. İvme sınırını açık çevrimli `velocity_smoother` (1.5 / −2.0 rad/s²) zaten uyguluyor; RPP'nin ölçüme bağlı sıkıştırması artık ±0.8 rad/s içinde hiç bağlamıyor ve kaçan dönüşü tersine çevirebiliyor.
 - Simdeki 1.8 kat dönüş kazancı fizik modelinin özelliği; gerçek palette kazanç bilinmiyor. Düzeltme, kazançtan bağımsız olarak geri beslemeyi kırıyor.
 
+Keşif `d4ab3a4` ve `4e56738` (sayılmaz, kayıtlı):
+
+- `d4ab3a4`: sonsuz dönüş bitti, ama araç hedef yönü etrafında sağa sola salındı (0.33 m, zaman aşımı, GLIM yine bellekten öldü). Bu sırada köprü GLIM'in her dönüşteki 0.1–0.2 m'lik oynamasını kabul ediyordu: `map -> odom` 125 s'de 11.2 m yol aldı, EKF ve gerçek konum sabitti.
+- `4e56738` (yerinde dönüşte düzeltmeyi tut): oynama büyük ölçüde kesildi (1 s pencerede yayılma ortanca 0.06 → 0, p95 0.18 → 0.07 m), ama araç yine 0.31–0.35 m'de salındı (0.53 m, zaman aşımı).
+- **Asıl kök neden:** Nav2 planı z = 0'da; RPP plan noktalarını eğik `base_link`'e (zirvede 3.36 m yükseklikte) çevirip yatay uzaklığı orada ölçüyor. Kayıtta bu uzaklık gerçek yatay uzaklıktan 0.15–0.60 m kısa: yükseklik × eğim (zirvede 3.36 m × sin 2.5° ≈ 0.15 m; yamaçta 2.5 m × sin 11° ≈ 0.5 m). Hedef denetleyicisi ise `odom` çerçevesinde doğru uzaklığı görüyor. Sonuç: RPP "toleranstayım" deyip hedef yönüne dönüyor, denetleyici xy'yi hiç kabul etmiyor, araç sonsuza dek dönüyor. Yamaçtaki salınım da aynı bozulmadan (taşıma noktası 0.5 m kayık).
+- `sim-v0.3`'ün 10/10'u bu bakımdan şanstı: zirve hatası hep sınırdaydı (0.24–0.30 m).
+- Çözüm adayı: Nav2'ye eğimi atılmış bir taban çerçevesi (REP-120 `base_footprint`). Sözleşmede yok (`rover_description/README.md`): **ADR ve Oğuzhan onayı gerekir.** Kanıt için teslim edilmeyecek deney dalı `exp/r18-level-base-frame` (`d749bfb`): dağ ×2, eğim ×1, ot ×1.
+
 ## Yorum
 
 ## Karar

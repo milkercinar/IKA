@@ -16,7 +16,7 @@ bt_navigator:
   ros__parameters:
     use_sim_time: true
     global_frame: map
-    robot_base_frame: base_link
+    robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
     odom_topic: /localization/odometry
     bt_loop_duration: 10
     default_server_timeout: 20
@@ -170,7 +170,7 @@ local_costmap:
       update_frequency: 5.0
       publish_frequency: 2.0
       global_frame: odom
-      robot_base_frame: base_link
+      robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
       transform_tolerance: 0.3
       rolling_window: true
       width: 6
@@ -233,7 +233,7 @@ global_costmap:
       update_frequency: 2.0
       publish_frequency: 1.0
       global_frame: map
-      robot_base_frame: base_link
+      robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
       transform_tolerance: 0.3
       resolution: 0.2
       track_unknown_space: true
@@ -331,7 +331,7 @@ behavior_server:
     wait:
       plugin: nav2_behaviors/Wait
     global_frame: odom
-    robot_base_frame: base_link
+    robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
     transform_tolerance: 0.3
     simulate_ahead_time: 2.0
     max_rotational_vel: 0.6

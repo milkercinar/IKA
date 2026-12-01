@@ -1,5 +1,39 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-01 — ROS 1.5.0: Nav2 Taban Çerçevesi `base_footprint`, GNSS ile GLIM Kayma Sınırı (simülasyon önce)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-01: `base_footprint` için "Evet, ADR yaz"; GNSS için "GNSS ADR'sini şimdi hazırla", R18 içinde uygulanır). ROS sözleşmesi 1.4.0 → **1.5.0**. MQTT 1.1.0 ve payload 1.0.0 değişmez.
+
+Context:
+- Dağ (EXP_ROBUST_002): `sim-v0.3`'te 10/10, R18 A koşularında 7/10. Araç zirve hedefinin 0.3–0.5 m yakınında dakikalarca yerinde döndü; GLIM belleği dakikada ~1 GB büyüdü ve çekirdek GLIM'i öldürdü.
+  - Nav2'nin planları ve hedefleri `map`'te z = 0'da. RPP bunları eğik `base_link`'e çevirip yatay uzaklığı orada ölçüyor; kayıtta bu uzaklık gerçek yatay uzaklıktan 0.15–0.60 m kısa çıktı (yükseklik × eğim; zirvede 3.36 m × sin 2.5°).
+  - RPP "toleranstayım" deyip hedef yönüne döndü, hedef denetleyicisi (`odom`'da, doğru uzaklık) xy'yi kabul etmedi.
+  - Eğimli her parkuru etkileyen gizli bir hata; `sim-v0.3`'ün zirve hatası hep sınırdaydı (0.24–0.30 m).
+- Pürüz şeridi (EXP_ROBUST_003): harita düzeltmesinden sonra 7/10. Kalan bütün düşüşler konum: seyrek açık alanda GLIM hareket yönünde 0.6–1.5 m geride kalıyor, durunca toparlıyor (gecikme değil, adım gürültüsü 0.2 m'de rms 0.1 m). LiDAR + IMU + palet odometrisi bu alanda yetmiyor.
+
+Decision:
+1. **`base_footprint`** (REP-120): `base_link`'in yer noktası (`base_link_height_above_ground_m` kadar yerçekimi yönünde aşağı), yuvarlanma ve yunuslama atılmış; x aracın yönünde, z yukarı.
+   - Sahibi `base_footprint_publisher` (`rover_localization`); yerel EKF ile aynı başlatmada, bütün modlarda; yönelimi `/localization/odometry`'den alır. `base_link -> base_footprint` tek kenarıdır; `odom`/`base_link` sahipliği değişmez.
+   - Nav2 `robot_base_frame` (yerel ve genel maliyet haritası, BT, davranışlar): `base_footprint`. Ayak izi aynı yatay çokgen.
+   - URDF'te yok; algılayıcı çerçeveleri değişmez.
+2. **GNSS kayma sınırı** (`lio_map_bridge.GnssAnchor`):
+   - `mapping` ve `slam_localization` modlarında `lio_map_bridge` `/sensors/gnss/fix`'i tüketir; `map -> odom`'un tek sahibi olarak kalır. `outdoor_gnss_global` modu (ayrı küresel süzgeç) değişmez, kullanılmaz.
+   - Anten konumu (kaldıraç kolu `base_link -> gnss_link`) yerel doğu/kuzey metreye çevrilir. Antenler 10 m'lik bir yayılıma ulaşınca doğu/kuzey → `map` katı hizalaması (2B Kabsch; dönüş bütün çiftlerden, öteleme GLIM'in durduğu çiftlerden) kurulur ve 5 s'de bir yenilenir.
+   - Sonra 2B rastgele yürüyüşlü Kalman süzgeci `GNSS − GLIM` ötelemesini izler; ki-kare kapısı (99.9 %) tek tük sapmaları atar, 25 ardışık red süzgeci yeniden açar. Öteleme yalnız yayınlanan `map -> odom` ve `/localization/pose`'a eklenir (en çok 0.2 m/s); sağlık kapısı GLIM'in kendi düzeltmesinde çalışmaya devam eder.
+   - Fix yoksa ya da geometri yetmiyorsa öteleme sıfır: davranış 1.4.0 ile aynı. Hiçbir WGS84 coğrafi konum iddiası yok.
+   - Anahtar `IKA_GLIM_GNSS` (varsayılan açık); sim gürültü yer tutucusu σ 0.5 m, 5 Hz (`sensor_models.yaml`).
+3. Sözleşme: `compatibility/frames.yaml` (`navigation_frames`, `base_link_to_base_footprint` sahipliği, `gnss_role`), `topic_contract.yaml` (`gnss_fix.consumers`, sürüm 1.5.0), `versions.yaml`, `TF_FRAME_CONVENTION.md`, `validate_ros_contract.py`.
+
+Consequences:
+- Deney dalında (`exp/r18-level-base-frame`, yalnız kanıt): dağ 2/2 (zirve 0.24–0.25 m, ~3 dk; GLIM ≤ 0.5 GB), eğim 1/1, ot 1/1.
+- Çevrimdışı (`bag_rough2`, gerçek konumdan sentetik GNSS σ 0.5 m, 3 tohum): harita konum hatası rms 0.40 → 0.26 m, p95 0.76 → 0.44–0.49 m, şerit sonunda 0.07–0.13 m.
+- Sınırlar:
+  - Sim GNSS gürültüsü beyaz; gerçekte çok yollu yansıma ve atmosfer ilintilidir, ortalamayla daha az azalır. RTK FIX / tek nokta ayrımı ve kalite eşikleri fiziksel alıcıyla (UM982 adayı) ayrıca ölçülür.
+  - Gökyüzü kapalıyken (ağaç altı) GNSS yok: GLIM'in kendi sınırları geçerli.
+  - `base_footprint` yüksekliği sim değeri; fiziksel ölçü CAD/ölçümle.
+- Fake/Gazebo/Physical: `base_footprint_publisher` her modda EKF ile çalışır; GNSS bağlanınca fiziksel modda da aynı kod çalışır, bağlanmazsa etkisizdir.
+- Diğer ekipler: `/localization/pose`, `map`, MQTT değişmez; yeni çerçeve yalnız Nav2'nin iç kullanımı.
+
 ## 2026-11-30 — Öncelik: R18 Sağlamlık ve Gerçekçi Zemin, R17 Renkli LiDAR'dan Önce (planlama)
 
 Status: Accepted (Oğuzhan Elmas, 2026-11-30: "bence hata payı çok. ayriyetten şunu öngörmemiz lazım. gerçek testlerde yer de dümdüz olmayabilir. çakıllı, otlu, ya da başka şekilde. ... renkli lidardan önce bu gelsin"). Sözleşmeler değişmez (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0).
