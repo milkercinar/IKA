@@ -83,7 +83,19 @@ Sayılı koşular A (2026-12-01 gece, `e8a94ce`, `ika-r8`, her koşudan önce ye
 
 - Bekçi Z6'yı çözüyor: kapalıyken 4/5 koşuda GLIM aracı duruyor sandı, araç ~120 m kaydı. Açıkken 5/5.
 - Dağda bekçi hiç kapanmadı (günlükte "GLIM degenerate" yok); konum hatası düşük (en kötü 0.35 m).
-- **Gerileme:** `sim-v0.3` temel çizgisinde dağ 10/10 idi, A'da 7/10. Üç düşüş de zirvede: araç zirvenin 0.4–4.1 m yakınında takılıyor (RPP "collision ahead", Spin "Collision Ahead", ilerleme yok). Konum hatası küçük olduğundan neden konum değil, zirvedeki harita/plan davranışı. Koşu 4 zirvede 1505 s oyalandı; test zaman aşımında süreçler kapandığı için dönüş hiç başlamadı. Kök neden araştırılıyor (EXP_ROBUST_003 B koşularıyla birlikte).
+- **Gerileme:** `sim-v0.3` temel çizgisinde dağ 10/10 idi, A'da 7/10. Üç düşüş de zirvede: araç zirvenin 0.4–4.1 m yakınında takılıyor (RPP "collision ahead", Spin "Collision Ahead", ilerleme yok). Konum hatası küçük olduğundan neden konum değil, zirvedeki harita/plan davranışı. Koşu 4 zirvede 1505 s oyalandı; test zaman aşımında süreçler kapandığı için dönüş hiç başlamadı. Kök neden aşağıda.
+
+Dağ teşhisi (2026-12-01 sabah, sayılmaz; `088c7c6`, komut/plan/TF kaydı + bellek izi):
+
+- Koşu A'daki gibi düştü: zirve hedefine 0.35 m'de kaldı, 1016 s sonra `ABORTED`; GLIM belleği 12 dakikada 0.18 → 8.5 GB, çekirdek GLIM'i öldürdü.
+- Kayıt:
+  - araç 79. saniyede hedefin 0.35 m yakınına geldi (harita pozuyla 0.33–0.40 m; genel hedef toleransı 0.3);
+  - RPP yerinde dönüşe geçti ve 250 s boyunca hiç durmadan döndü: komut 0.8 rad/s (yumuşatıcı sınırı), gerçek dönüş 1.4–1.9 rad/s;
+  - yerinde dönüşte simüle paletler komutun 1.8 katı hızla döndü (zirvede eğim ~2°).
+- Mekanizma: Humble RPP yerinde dönüş komutunu *ölçülen* dönüş hızının ± `max_angular_accel` / denetim frekansı (3.2 / 10 = 0.32 rad/s) içine sıkıştırıyor. Ölçülen hız 1.4 olunca her komut ≥ 1.08 rad/s ve hep aynı işarette kaldı: araç hedef yönünü geçip durmadan döndü (pozitif geri besleme).
+- Bellek: sürekli dönen taramalar GLIM'e durmadan yeni anahtar kare ve alt harita ekletiyor (~1 GB/dk).
+- Düzeltme (`d4ab3a4`): RPP `max_angular_accel` 3.2 → 20. İvme sınırını açık çevrimli `velocity_smoother` (1.5 / −2.0 rad/s²) zaten uyguluyor; RPP'nin ölçüme bağlı sıkıştırması artık ±0.8 rad/s içinde hiç bağlamıyor ve kaçan dönüşü tersine çevirebiliyor.
+- Simdeki 1.8 kat dönüş kazancı fizik modelinin özelliği; gerçek palette kazanç bilinmiyor. Düzeltme, kazançtan bağımsız olarak geri beslemeyi kırıyor.
 
 ## Yorum
 

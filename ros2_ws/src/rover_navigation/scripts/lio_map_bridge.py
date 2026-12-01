@@ -129,6 +129,15 @@ def plausible(change_m: float, moved_m: float, base_m: float, per_m: float) -> b
     return change_m <= base_m + per_m * moved_m
 
 
+def turning_in_place(turned_rad: float, moved_m: float, turn_rad: float, hold_m: float) -> bool:
+    """The rover turned at least turn_rad (summed |yaw change| of the EKF) but drove less than hold_m since
+    the last accepted correction. GLIM then wobbles 0.1-0.2 m with every turn while the EKF and the truth
+    stand still: on the mountain summit the bridge accepted those wobbles every ~2 s, the map pose
+    crossed Nav2's 0.3 m goal tolerance back and forth and the rover turned on the spot for minutes
+    (EXP_ROBUST_002 diagnosis). turn_rad <= 0 disables it."""
+    return turn_rad > 0.0 and turned_rad >= turn_rad and moved_m < hold_m
+
+
 def slew(current: np.ndarray, target: np.ndarray, max_m: float, max_rad: float) -> np.ndarray:
     """current moved toward target by at most max_m (translation) and max_rad (rotation angle): the
     rate-limited correction follows a plausible GLIM correction instead of holding it and jumping once
@@ -295,6 +304,12 @@ class LioMapBridge(Node):
         # slewed to (returning()) for return_window_m of driving after the jump. 0 disables it.
         self.return_window_m = float(self.declare_parameter("return_window_m", 10.0).value)
         self.before_jump = None
+        # R18: corrections beyond the rate limit are held while the rover turns in place (turning_in_place()).
+        self.turn_hold_rad = float(self.declare_parameter("turn_hold_rad", 0.5).value)
+        self.turn_hold_m = float(self.declare_parameter("turn_hold_m", 0.3).value)
+        self.turned_rad = 0.0  # summed |EKF yaw change| since the last accepted correction
+        self.prev_odom_yaw = None
+        self.turn_held = 0
         # Per-update rate limit: at 10 Hz a 0.5 m per-update jump limit let a runaway GLIM odometry move
         # the correction 4-7 m in 7 s in small steps (EXP_TERRAIN_004 g5/g6, mountain foot).
         # 0.1 m + 0.5 x moved per update (1.2 m/s at 10 Hz) still let it through (g7/g8); with GLIM
@@ -536,6 +551,11 @@ class LioMapBridge(Node):
         update_moved = (float(np.linalg.norm(odom_to_base[:2, 3] - self.prev_odom_xy))
                         if self.prev_odom_xy is not None else 0.0)
         self.prev_odom_xy = odom_to_base[:2, 3].copy()
+        odom_yaw = yaw_of(odom_to_base[:3, :3])
+        if self.prev_odom_yaw is not None:
+            self.turned_rad += abs(math.atan2(math.sin(odom_yaw - self.prev_odom_yaw),
+                                              math.cos(odom_yaw - self.prev_odom_yaw)))
+        self.prev_odom_yaw = odom_yaw
         if self.map_to_odom is not None:
             delta = np.linalg.inv(self.map_to_odom) @ candidate
             jump_m = float(np.linalg.norm(delta[:3, 3]))
@@ -567,6 +587,15 @@ class LioMapBridge(Node):
                     settled = (self.consecutive_rejections >= self.accept_after
                                and consistent(self.rejected_candidates, math.inf, self.max_jump_rad)
                                and plausible(anchor_m, moved, self.plausible_base_m, self.plausible_per_m))
+                if not self.relocking and turning_in_place(self.turned_rad, moved, self.turn_hold_rad,
+                                                           self.turn_hold_m):
+                    # held, neither slewed nor accepted: the run of rejections continues after the turn
+                    self.turn_held += 1
+                    self.get_logger().warn(
+                        f"holding map -> odom while turning in place ({jump_m:.2f} m, "
+                        f"{math.degrees(jump_rad):.1f} deg; {self.turn_held} held)", throttle_duration_sec=2.0)
+                    self.publish_pose(msg.header.stamp, self.map_to_odom @ odom_to_base)
+                    return
                 back = False
                 if self.before_jump is not None:
                     before, before_xy = self.before_jump
@@ -611,6 +640,7 @@ class LioMapBridge(Node):
             self.level_z = float(candidate[2, 3])
         self.accepted_odom_xy = odom_to_base[:2, 3].copy()
         self.accepted_map_to_odom = candidate
+        self.turned_rad = 0.0
 
         self.publish_pose(msg.header.stamp, map_to_base)
 

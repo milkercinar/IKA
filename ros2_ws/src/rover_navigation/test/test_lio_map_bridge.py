@@ -137,3 +137,11 @@ def test_after_degeneracy_glim_is_kept_when_slip_explains_the_difference():
     assert not bridge.glim_still_plausible(pose(0.2, 0.0), pose(10.0, 0.0), 10.0, 0.5, 0.5, 0.17)
     # yaw disagreement beyond the jump limit -> re-anchor
     assert not bridge.glim_still_plausible(pose(5.0, 0.0, 0.3), pose(5.0, 0.0), 5.0, 0.5, 0.5, 0.17)
+
+
+def test_turning_in_place_holds_only_after_a_turn_without_driving():
+    """EXP_ROBUST_002 diagnosis: GLIM wobbled 0.1-0.2 m with every turn on the summit, EKF and truth still."""
+    assert bridge.turning_in_place(1.2, 0.05, 0.5, 0.3)        # spun on the spot
+    assert not bridge.turning_in_place(0.2, 0.05, 0.5, 0.3)    # standing, hardly turned: normal gate
+    assert not bridge.turning_in_place(1.2, 0.8, 0.5, 0.3)     # turned while driving a curve: normal gate
+    assert not bridge.turning_in_place(1.2, 0.05, 0.0, 0.3)    # disabled
