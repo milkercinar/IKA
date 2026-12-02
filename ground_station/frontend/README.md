@@ -1,4 +1,4 @@
-# Ground Station frontend (GS-FRONTEND-001, v0.8 TURAN Ground layout: GS-TURAN-GROUND-LAYOUT-001)
+# Ground Station frontend (GS-FRONTEND-001, v0.9 voice/typed request drafts: GS-VOICE-DRAFTS-001)
 
 Zeynep's operator UI. It talks to the FastAPI backend (`ground_station/backend/`) through its agreed HTTP/WebSocket interface, never directly to ROS/DDS, MQTT or the Fake Rover process. Provider mode (`runtime_mode`) is displayed but does not select separate schemas or UI business paths.
 
@@ -140,6 +140,12 @@ v0.5 event log and reconnect (2026-11-25, cloud Linux Chromium, mosquitto + Fake
 ## Planned views (later tasks)
 
 Explicitly separate GNSS/WGS84 position and RTK quality (W02); target and local-map survey polygon selection; traversability, survey evidence, suspected-hazard and candidate-route layers (W03); 3D/colourized map (Three.js proposal, W04); detection and log views (video: v0.7). `scanned_no_indication` must not be shown as safe/cleared. Video and full point clouds do not use MQTT payloads.
+
+## v0.9 scope: voice/typed requests as drafts (GS-VOICE-DRAFTS-001, W08)
+
+- New "Sesli İstek" tab in the mission commands (`VoiceRequest.tsx`, helpers + tests in `voice.ts`). The microphone button uses the browser's Web Speech API (`tr-TR`; Safari and Chrome; greyed out where missing). The browser turns speech into text (Safari/Chrome may use Apple/Google servers for that); the backend gets text only. Typing works the same way.
+- The backend returns a draft (see backend README). The card shows its status (Onaya hazır / Eksik bilgi / Gönderilemez), the action, a Turkish summary, what was heard/typed, problems, warnings and a 2-minute countdown. The draft's target or rectangle is previewed on the 2D map and in 3D while the tab is open; map clicks are ignored there.
+- "Onayla ve gönder" sends the draft once (`/api/drafts/{id}/approve`); "Reddet" discards it. Driving commands and safety bypass are refused with the reason. Every step is in the event log (`draft_created`, `draft_approved`, `draft_rejected`).
 
 ## Not done yet
 

@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-02 - GS-VOICE-DRAFTS-001 sesli/yazılı istekten görev taslağı (W08)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı ve ekranda denedi.
+- Görev: `GS-VOICE-DRAFTS-001`, branch `feature/gs-voice-drafts`
+- Yapılanlar: Backend `drafts.py` (kural tabanlı Türkçe ayrıştırıcı, 2 dk ömür, tek onay) ve `/api/drafts` uçları; olay kaydına taslak oluşturma/onay/ret. Frontend "Sesli İstek" sekmesi (Web Speech API mikrofonu, yazı kutusu, taslak kartı, harita önizlemesi). Backend 136 (+2 broker), frontend 92 test; Fake Rover ile uçtan uca denendi. Mac Safari mikrofonu Türkçe tanıdı; "X5Y3" gibi bitişik yazımı ayıran düzeltme eklendi.
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; W09 tam simülasyonda sesli görev açıklaması.
+
 ## 2026-12-01 - GS-TURAN-GROUND-LAYOUT-001 TURAN Ground ekran düzeni (W10)
 
 - İnsan sorumlu: Zeynep Çakır

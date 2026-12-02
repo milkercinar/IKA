@@ -2,14 +2,14 @@
 
 Status: REVIEW
 
-- Son güncelleme: 2026-12-01
+- Son güncelleme: 2026-12-02
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı ve Fake Rover ile ekrana baktı.
-- Görev kimliği: GS-TURAN-GROUND-LAYOUT-001 (W10, yazılım dondurma öncesi)
-- Branch: `feature/gs-turan-ground-layout`
-- Amaç: Ekranı TURAN Ground referans tasarımına yaklaştırmak: 6 sekme, tek ekranlık Operasyon düzeni, yalnız sözleşmedeki veriler; eksik kutular "yok/TBD" ve nedeni.
-- Ortak bileşen: Yok. Yalnız `ground_station/frontend`; MQTT contract, backend ve Fake Rover değişmedi.
-- Son doğrulama: 2026-12-01 frontend 87 test + build; Fake Rover ile 6 sekme ve alan taraması ekranda denendi.
-- Blokaj notu: RTK kalitesi, panorama, duraklat, manuel kontrol, modül, şerit aralığı/hız için sözleşme kararı (Oğuzhan, ADR) gerekir.
-- Sonraki adım: PR incelemesi ve merge; W10 hata toplama.
+- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı ve ekranda denedi.
+- Görev kimliği: GS-VOICE-DRAFTS-001 (W08)
+- Branch: `feature/gs-voice-drafts`
+- Amaç: Sesli veya yazılı operatör isteğini, operatörün onaylayacağı tek bir üst düzey görev taslağına çevirmek (git, tara, dur, eve dön). Taslak kendisi hiçbir şey göndermez; motor/hız komutu ve güvenlik atlatma reddedilir.
+- Ortak bileşen: MQTT contract yalnız okunur; değişmedi. Fake Rover değişmedi.
+- Son doğrulama: 2026-12-02 backend 136 (+2 broker) test, frontend 92 test + build; Mac Safari mikrofonu çalıştı; bulutta Fake Rover ile git/tara/acil dur taslakları onaylanıp çalıştı, sürüş komutu reddedildi.
+- Blokaj notu: Yok. Fotoğraf/incele/rapor eylemleri sözleşmede komut bekliyor (TBD).
+- Sonraki adım: PR incelemesi ve merge; W09 tam simülasyonda deneme.

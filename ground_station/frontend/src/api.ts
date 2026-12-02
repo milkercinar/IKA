@@ -3,6 +3,7 @@
 import type { HardwareStatus } from "./hardware";
 import type { Mission, Point } from "./types";
 import type { VideoInfo } from "./video";
+import type { Draft } from "./voice";
 
 export class ApiError extends Error {}
 
@@ -89,4 +90,17 @@ export function getHardware(): Promise<HardwareStatus> {
 // video itself comes straight from MediaMTX over WebRTC, never via the backend.
 export function getVideo(): Promise<VideoInfo> {
   return call("GET", "/api/video");
+}
+
+// W08: operator request -> draft (sends nothing) -> approve (sends once) / reject.
+export function createDraft(text: string, source: "voice" | "typed"): Promise<Draft> {
+  return call("POST", "/api/drafts", { text, source });
+}
+
+export function approveDraft(draftId: string): Promise<CommandAccepted & { draft_id: string; action: string }> {
+  return call("POST", `/api/drafts/${encodeURIComponent(draftId)}/approve`);
+}
+
+export function rejectDraft(draftId: string): Promise<{ draft_id: string; decision: string }> {
+  return call("POST", `/api/drafts/${encodeURIComponent(draftId)}/reject`);
 }

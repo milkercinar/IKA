@@ -46,6 +46,10 @@ Route names are this task's proposal; MQTT topics and JSON fields are frozen els
 | GET | `/api/events?limit=200` | Event log, oldest first (at most 500). See "Event log" below |
 | GET | `/api/hardware` | Hardware delivery status (W06), read-only from `config/hardware/bom.yaml`: `available`, `source`, `status_date`, `groups`, `counts`, `components[{key, name, group, physical_state, selection_state, model, screen_source}]`. Groups: `olculdu` (verified), `geldi` (received / reported_present_unverified), `gelecek` (ordered / selected), `gelmedi` (requirement_only / candidate / not_present / not_confirmed), `bilinmiyor` (any other value, never guessed). See `hardware.py` |
 | GET | `/api/video` | Where the browser plays the live front camera (W08, `video.py`). Only an address, never video bytes. `VIDEO_TRANSPORT=webrtc` in `.env` -> `{"available": true, "transport": "webrtc", "protocol": "whep", "url": GS_VIDEO_URL, "relay": "mediamtx"}` (default URL `http://127.0.0.1:8889/front/whep`). Otherwise `{"available": false, "transport", "reason"}` with `VIDEO_TRANSPORT_TBD` (shared default), `RTSP_NOT_PLAYABLE_IN_BROWSER`, `VIDEO_URL_INVALID` or `VIDEO_TRANSPORT_UNKNOWN` |
+| POST | `/api/drafts` | W08 operator request -> high-level **draft**, sends nothing (`drafts.py`). Body `{"text" (1..300 chars), "source": "voice"|"typed"}`; speech becomes text in the browser, audio never reaches the backend. Answer 201: `draft_id`, `action` (`navigate_to`, `survey_area`, `stop`, `return_home`; or `not_allowed`, `unknown`, `capture_image`/`inspect`/`generate_report` = no contract command yet), `status` (`ready`, `needs_input`, `rejected`), Turkish `summary`, `params`, `problems`, `warnings`, `expires_at` (2 min). Event `draft_created` |
+| GET | `/api/drafts` | Last 20 drafts, newest first (memory only) |
+| POST | `/api/drafts/{draft_id}/approve` | The operator approves: the draft's command is built by the same code as the mission routes, schema-checked and published **once**. 202 like the mission routes. Errors: 404 `DRAFT_NOT_FOUND`, 409 `DRAFT_NOT_READY` / `DRAFT_ALREADY_DECIDED`, 410 `DRAFT_EXPIRED`; if the broker is down (503) the draft stays approvable. Event `draft_approved` |
+| POST | `/api/drafts/{draft_id}/reject` | Operator discards the draft; nothing is sent. Event `draft_rejected` |
 | GET | `/api/gnss` | Low-GNSS-fix guard (W06): `fix`, `absolute_allowed`, `wgs84_received`, `reason`. Absolute (WGS84) position is allowed only with `rtk_fixed`; contract 1.1.0 has no fix field, so `fix` is `unknown` and the guard is always on. See `gnss.py` |
 
 Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 SCHEMA_INVALID` (with schema error list), `409 GNSS_FIX_LOW` (WGS84 navigate blocked by the low-GNSS-fix guard; today always, because there is no fix field), `409 WGS84_DISABLED` (even with RTK fixed, WGS84 stays disabled until the georeference policy is accepted), `503 BROKER_DISCONNECTED` (commands are never queued for later).
@@ -98,3 +102,12 @@ Incoming messages are processed in this order; a failure drops the message and i
 ## Not done in v0.1
 
 Persistent database (events go to a JSON-lines file only), authentication/TLS, video relay (by design: the browser plays MediaMTX directly), 3D map transport, Gazebo/Physical provider runs, frontend.
+
+## Voice / typed requests as drafts (GS-VOICE-DRAFTS-001, W08)
+
+`deadlines.pdf` W08 (Ground Station): voice requests are first handled as a high-level draft under operator control. AGENTS.md: voice/LLM layers use high-level actions only, never motors, never bypass Nav2/safety/E-stop.
+
+- `drafts.py` is a small rule-based Turkish parser (no LLM, offline, deterministic, tested in `tests/test_drafts.py`). It maps one request to one of the four contract commands. Numbers are only taken from the text ("x 5 y 3", "5, 3", "beş üç", "eksi 2,5"); a missing value makes the draft `needs_input`, never a guess. Heading "yönü 90 derece" -> `yaw_rad`, default 0 with a warning. Survey: two opposite corners "0 0 ile 10 8 arasını tara" -> rectangle; other shapes are drawn on the map. `stop` targets the newest unfinished mission ("acil" -> `safety_request`, "iptal" -> `mission_cancel`).
+- Refused (`rejected`): driving words (ileri/geri git, sola/sağa dön, hız, motor, manuel, teleop), safety bypass (E-stop, Nav2, engel/çarpışma kapat), WGS84 targets (`WGS84_DISABLED`), and actions without a contract command. Two actions in one sentence -> `needs_input` (one draft = one action); "dur" always wins.
+- A draft lives 2 minutes and can be approved once. Approval is the only path that sends.
+- An LLM could later produce the same draft shape behind the same approval step; the boundary does not change.

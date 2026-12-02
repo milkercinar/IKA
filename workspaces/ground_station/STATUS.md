@@ -1,5 +1,10 @@
 # Status - Ground Station
 
+## 2026-12-02 - GS-VOICE-DRAFTS-001 W08 sesli/yazılı istekten görev taslağı
+
+- Görev komutlarında "Sesli İstek" sekmesi: operatör konuşur veya yazar, backend bunu tek bir üst düzey taslağa çevirir (git, tara, dur, eve dön); taslak haritada önizlenir, yalnız "Onayla ve gönder" ile bir kez gider.
+- Sürüş komutları (ileri git, sola dön, hız, motor) ve güvenlik atlatma reddedilir; eksik koordinat tahmin edilmez. Contract değişmedi.
+
 ## 2026-12-01 - GS-TURAN-GROUND-LAYOUT-001 W10 TURAN Ground ekran düzeni
 
 - Ekran TURAN Ground tasarımına taşındı: üstte 6 sekme; Operasyon tek ekranda rover kartı, hızlı komutlar, kamera, harita + görev komutları, 3B harita, görev durumu, katmanlar ve uyarılar.
