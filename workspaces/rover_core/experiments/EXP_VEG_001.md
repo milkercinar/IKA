@@ -49,6 +49,26 @@ Keşif 1 (`a3df756`, açık şerit, 2 koşu, `ika-r8gpu`):
 - Kazık hücrelerinin çoğunu (5/7) "sert" yakalayan eşik (0.4), ot hücrelerinin %32'sini de sert sayıyor. 10 cm vokselde ot daha da "sert" görünüyor (0.3 eşiğinde %85).
 - Ara sonuç: ince (3–6 cm) sert kazık ile sık ot demeti, LiDAR geometrisi ve geçirgenliğiyle güvenilir ayrılmıyor (literatürle uyumlu). Kalın sert engellerin (gövde, kaya) ayrımı ayrı ölçülüyor.
 
+Keşif 2 (kapalı şerit, 1 koşu, kayıt `bag2`):
+
+- `ABORTED`: plan bulunamadı. Ot hücrelerinin %42.5'i geçilmez; duvarlar kapalı olduğu için başka yol yok.
+- Sonuç (taban çizgisi): bugünkü sistem yüksek otun içinden geçemiyor.
+
+Geniş sert yüzey kuralı (`terrain_hazards.wide_solid_cells`, `bag2` üzerinde seçildi):
+
+- Voksel "sert": ≥ 3 çarpma ve çarpma oranı ≥ 0.8.
+- Hücre (0.2 m) sert engel: içinde yatay bir yönde (x, y ya da köşegen) en az 2 voksel (10 cm) genişliğinde sert yüzey var.
+- `bag2`: ot hücrelerinin 19/2177'si (%0.9) sert; gözlenen ağaç hücrelerinin 8/9'u sert; kazık hücrelerinin 0/7'si sert.
+- İnce sert kazık (3–6 cm) bu kuralla ottan ayrılmıyor. Belgeli sınır: kamera (V4) ya da temas (V5) gerekir. Güvenlik zinciri kararı açık (araştırma belgesi §4).
+
+Engel geri çağırma denetimi (2026-12-02, haritalama dünyası, ot yok; kayıt `veg3/bag1`, 267 tarama, `74c37ec`):
+
+- Amaç: kural `bag2`'de seçildikten sonra değiştirilmeden uygulandı. Gerçek engeller kaçıyor mu?
+- Aday: üstü ≥ 0.20 m, yolun 10 m içinde ve gözlenmiş 33 çarpışma nesnesi.
+- Seçilen kural (oran 0.8, genişlik 2): **33/33** engel 0.3 m içinde sert hücre aldı. Nesnelerden 0.5 m'den uzakta sert hücre **0** (düz "≥ 3 çarpma" kuralında 71).
+- Duyarlılık (yalnız bilgi): oran 0.7 / 0.9 ile genişlik 2 yine 33/33. Genişlik 3 ile 30–31/33: `bush_189` (küre 0.54 m), `rock_269` (küre 0.48 m, üstü 0.21 m), oran 0.9'da `rock_276` kaçıyor. Genişlik 2 korunur.
+- Araç: `~/ika_r18_runs/scratch_backup_2026-12-01/veg_recall.py`.
+
 ## Yorum
 
 ## Karar

@@ -423,3 +423,66 @@ def planar_observability(xyz: np.ndarray, voxel_m: float = 0.5, min_points: int 
 
 def yaw_of(rotation: np.ndarray) -> float:
     return math.atan2(rotation[1, 0], rotation[0, 0])
+
+
+class RayVoxelCounter:
+    """Fine voxel ray statistics for permeable cover (V1, docs/15_research/VEGETATION_TRAVERSABILITY.md).
+
+    Per voxel of a fixed world box: in how many scans a ray ended in it (hit) and in how many a ray passed
+    through it to end farther away (pass), each counted once per scan. Grass lets most rays through, a
+    rock or trunk stops them. EXP_VEG_001 (sim, 5 cm voxels): ot median hit ratio 0.13, a 3-6 cm stake 0.35."""
+
+    def __init__(self, origin_xyz, size_xyz, voxel_m: float = 0.05, step_m: float = 0.025, max_range_m: float = 10.0):
+        self.origin = np.asarray(origin_xyz, dtype=float)
+        self.vox = float(voxel_m)
+        self.shape = tuple(int(round(s / self.vox)) for s in size_xyz)
+        self.step, self.max_range = float(step_m), float(max_range_m)
+        self.hits = np.zeros(self.shape, np.int32)
+        self.passes = np.zeros(self.shape, np.int32)
+
+    def _lin(self, p):
+        ijk = np.floor((p - self.origin) / self.vox).astype(np.int64)
+        ok = np.all((ijk >= 0) & (ijk < np.asarray(self.shape)), axis=1)
+        return np.ravel_multi_index(tuple(ijk[ok].T), self.shape)
+
+    def add_scan(self, sensor_xyz, points_xyz, chunk: int = 2000):
+        """One scan: sensor origin and its returns, both in the box's frame (map)."""
+        origin = np.asarray(sensor_xyz, dtype=float)
+        pts = np.asarray(points_xyz, dtype=float)
+        d = np.linalg.norm(pts - origin, axis=1)
+        keep = (d > 0.3) & (d < self.max_range)
+        pts, d = pts[keep], d[keep]
+        if not len(pts):
+            return
+        self.hits.reshape(-1)[np.unique(self._lin(pts))] += 1
+        u = (pts - origin) / d[:, None]
+        steps = np.arange(1, int(self.max_range / self.step) + 1) * self.step
+        passed = []
+        for k in range(0, len(pts), chunk):
+            uu, dd = u[k:k + chunk], d[k:k + chunk]
+            samples = origin + uu[:, None, :] * steps[None, :, None]
+            samples = samples[steps[None, :] < dd[:, None] - 1.5 * self.vox]
+            passed.append(self._lin(samples))
+        if passed:
+            self.passes.reshape(-1)[np.unique(np.concatenate(passed))] += 1
+
+
+def wide_solid_cells(hits: np.ndarray, passes: np.ndarray, cell_vox: int, min_hits: int = 3,
+                     min_ratio: float = 0.8, width_vox: int = 2) -> np.ndarray:
+    """(nx/cell, ny/cell) cells that hold a solid surface at least width_vox voxels wide in some horizontal
+    direction (x, y or a diagonal): a rock or a box seen from one side shows only its front face, one voxel
+    deep, so the width is measured along the surface, not as a square block.
+
+    A voxel is solid when rays ended in it in at least min_hits scans and in at least min_ratio of the scans
+    that reached it (hits / (hits + passes)). Thin rigid objects (a 3-6 cm stake) are not found this way and
+    need another cue (EXP_VEG_001)."""
+    from scipy.ndimage import binary_dilation, binary_erosion
+    total = hits + passes
+    solid = (hits >= min_hits) & (hits >= min_ratio * np.maximum(total, 1))
+    column = solid.any(axis=2)
+    wide = np.zeros_like(column)
+    for block in (np.ones((width_vox, 1), bool), np.ones((1, width_vox), bool), np.eye(width_vox, dtype=bool),
+                  np.fliplr(np.eye(width_vox, dtype=bool))):
+        wide |= binary_dilation(binary_erosion(column, structure=block, border_value=0), structure=block)
+    nx, ny = column.shape[0] // cell_vox, column.shape[1] // cell_vox
+    return wide[: nx * cell_vox, : ny * cell_vox].reshape(nx, cell_vox, ny, cell_vox).any(axis=(1, 3))

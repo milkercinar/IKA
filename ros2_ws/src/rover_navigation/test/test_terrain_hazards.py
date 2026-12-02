@@ -358,3 +358,42 @@ def test_release_own_footprint_frees_only_the_cells_under_the_grown_body_box():
     turned[ahead] = 100
     th.release_own_footprint(turned, cx, cy, (0.5, 0.0, math.pi / 2), [-0.75, -0.49], [0.9, 0.49], 0.1)
     assert (turned[ahead] == 100).all()                                  # yawed body box: ahead is beside it
+
+
+def test_ray_counter_and_wide_solid_tell_a_box_from_thin_blades():
+    """V1: a 0.3 m box stops the rays, a patch of 4 mm blades lets most through (EXP_VEG_001)."""
+    rng = np.random.default_rng(0)
+    counter = th.RayVoxelCounter((0.0, -2.0, 0.0), (8.0, 4.0, 1.0), voxel_m=0.05)
+    box = (4.0, 4.3, -0.65, -0.35)                                   # x0, x1, y0, y1; up to 0.6 m high
+    blades = np.column_stack([rng.uniform(4.0, 5.5, 60), rng.uniform(0.4, 1.6, 60)])   # 4 mm stalks
+    for k in range(12):
+        sensor = np.array([-3.0 + 0.4 * k, 0.3 * (k - 6) / 6.0, 0.6])     # approaching, as the rover drives
+        ang = np.linspace(-0.6, 0.6, 900)
+        el = np.linspace(-0.12, -0.02, 6)
+        A, E = np.meshgrid(ang, el)
+        dirs = np.column_stack([np.cos(E.ravel()) * np.cos(A.ravel()), np.cos(E.ravel()) * np.sin(A.ravel()), np.sin(E.ravel())])
+        t_ground = -sensor[2] / dirs[:, 2]                           # every ray reaches the ground eventually
+        ends = []
+        for d, tg in zip(dirs, t_ground):
+            t_end = tg
+            # box faces (x = 4.0 front face), only below 0.6 m
+            tb = (box[0] - sensor[0]) / d[0]
+            p = sensor + tb * d
+            if 0 < tb < t_end and box[2] <= p[1] <= box[3] and p[2] <= 0.6:
+                t_end = tb
+            # blades: vertical 4 mm cylinders, 0.9 m high
+            rel = blades - sensor[:2]
+            tb_ = rel @ d[:2] / (d[:2] @ d[:2])
+            closest = sensor[:2] + tb_[:, None] * d[:2] - blades
+            hit = (np.linalg.norm(closest, axis=1) < 0.004 + 0.002) & (tb_ > 0)
+            for t in tb_[hit]:
+                if t < t_end and sensor[2] + t * d[2] <= 0.9:
+                    t_end = t
+            ends.append(sensor + t_end * d)
+        counter.add_scan(sensor, np.array(ends))
+    cells = th.wide_solid_cells(counter.hits, counter.passes, cell_vox=4)
+    cy = lambda y: int((y + 2.0) / 0.2)
+    assert cells[int(4.1 / 0.2), cy(-0.5)]                           # the box is a solid obstacle
+    # the blades are mostly cover. Static synthetic blades at ~33/m2 occasionally line up two voxels wide
+    # (0.14 here at the pre-registered width_vox=2; width 3 gives 0 but would miss 10-15 cm objects).
+    assert cells[int(4.5 / 0.2):int(5.5 / 0.2), cy(0.4):cy(1.6)].mean() < 0.2

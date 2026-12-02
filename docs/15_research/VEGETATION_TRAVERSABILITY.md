@@ -48,6 +48,12 @@ Her dilim ayrı deney kaydıyla; eşikler koşudan önce.
 
 ## 4. Karar noktaları (Oğuzhan)
 
+- **Güvenlik zinciri (ADR gerekir):** Otu haritada geçilebilir yapmak yetmez. Otu engel sayan iki katman daha var:
+  - Nav2 2B tarama katmanı (`/sensors/lidar/scan`, 1 m içinde): iç bir süzgeçli tarama ile beslenebilir ya da kaldırılıp haritaya bırakılabilir.
+  - `rover_vehicle` ön durdurma bölgesi (R8 kilidi, ADR 2026-11-11): önündeki tarama noktalarında ileri hareketi keser; yüksek otta araç hiç ilerleyemez.
+
+  Seçenekler: (a) haritada "geçirgen örtü" sayılan hücrelerdeki noktaları ön bölge sayımından düşmek; (b) örtüde düşük hız + uzun duruş mesafesi ile ön bölgeyi daraltmak; (c) ön bölgeyi yalnız "sert" sınıflı noktalara uygulamak. Her biri ince sert nesneyi kaçırma riskini güvenlik kilidine taşır; karar Oğuzhan'ın, ADR ile.
+
 - V1'in geçilebilir örtü yükseklik sınırı: aracın gövde altı yüksekliği ve önündeki modülün (zemin dedektörü) çarpma payı CAD/ölçümle gelmeli; gelene kadar sim yer tutucusu açıkça etiketli.
 - Sert kazık/tel için kabul edilebilir "yanlış geçilebilir" oranı (koşudan önce).
 - V4'ün R17 ile birleştirilmesi.
