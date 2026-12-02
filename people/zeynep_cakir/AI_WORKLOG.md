@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-03 — GS-HANDOFF-001 — W14 teslim paketi: kaynak etiketleri, UI/backend şeması, metrikler, açık hatalar, kullanım kılavuzu, bağlantı kopması ekran kaydı
+## 2026-12-03 — GS-H1-ORPHANED-001 — H1 düzeltmesi: yeniden başlayan roverın unuttuğu görev ekranda aktif kalmasın
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR #58 merge'ü sonrası develop üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile EXP_GCS_008 yeniden koşuldu). Zeynep Mac'te betikle uyguladı, testleri ve EXP_GCS_008'i çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `ground_station/TESLIM.md` H1 (EXP_GCS_008 ilk koşusunda bulundu): Fake Rover yeniden başlayınca görevi unutuyor, rover kartı "Beklemede" derken görev durumu paneli eski görevi "running" göstermeye devam ediyordu. Dondurma sonrası hata düzeltmesi.
+- Başlangıç durumu: develop `8a4e467` (PR #58 dahil). Yalnız yeni bir görev eskisinin yerine geçince (`superseded_by`) ya da hiç yanıt gelmezse (`no_answer_after_s`) Ground Station notu vardı.
+- Ayrıntılı yapılanlar: (1) `state.py`: roverın `operating_state` `idle` olduğu an (`_idle_since`) ve her görev için son `mission_status` anı tutulur; `flag_orphaned()`: rover 5 s'den uzun `idle` ve son `accepted`/`running` durumundan beri görevden söz etmiyorsa göreve bir kez `orphaned_after_s` notu; roverın son durumu korunur; görevle ilgili yeni `mission_status` notu siler. (2) `main.py`: saniyede bir `check_orphaned()`, `mission_orphaned` uyarı olayı (`ORPHANED_AFTER_S = 5`). (3) Frontend: `orphaned_after_s` olan görev aktif sayılmaz, listede "sonuç gelmedi" (açıklamalı), olay gelince görev listesi yenilenir. (4) `gs_screen_record.py` S3b: unutulan görev ekranda aktif kalmıyor. (5) TESLIM.md H1 KAPANDI, kılavuza satır.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/state.py, main.py, tests/test_orphaned.py (yeni); ground_station/frontend/src/types.ts, MissionList.tsx, useRover.ts, missions.test.ts; ground_station/tools/gs_screen_record.py; ground_station/TESLIM.md, KULLANIM_KILAVUZU.md, DEMO_PAKETI.md; workspaces/ground_station/experiments/EXP_GCS_008.md ve raw/EXP_GCS_008_*; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya (GS-HANDOFF-001 kaydı DONE + merge commit).
+- Kararlar ve contract etkisi: MQTT contract değişmedi. `orphaned_after_s` görev nesnesinde Ground Station notu (geriye uyumlu ek alan, `superseded_by`/`no_answer_after_s` gibi); UI_CONTRACT_FREEZE sabit alanları değişmedi. Gazebo Gateway görev sürerken `autonomous` bildirdiği için (telemetry_node.py) Gazebo görevleri etkilenmez.
+- Doğrulama: backend 207 passed; frontend 104 passed + build. EXP_GCS_008 Mac yeniden koşusu: PASSED, 11/11 kontrol geçti (S0–S8 ve H1 için S3b: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü, unutulan görev aktif kalmadı).
+- Çalıştırılmayanlar: Gazebo (TURAN) ile yeniden başlatma denemesi; fiziksel rover.
+- Git teslimi: Branch feature/gs-h1-orphaned-mission; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Fiziksel roverın yeniden başlayınca görevi nasıl bildireceği Rover Core ile netleşmeli.
+- Açık riskler ve TBD: Bir sağlayıcı görev sürerken `idle` bildirirse görev 5 s sonra "sonuç gelmedi" olur; bugünkü Fake ve Gazebo bunu yapmıyor.
+- Sonraki adım: PR merge; TURAN uyanınca EXP_GCS_005/006/008 Gazebo tekrarı; W11 fiziksel Gateway.
+
+## 2026-12-03 — GS-HANDOFF-001 — W14 teslim paketi: kaynak etiketleri, UI/backend şeması, metrikler, açık hatalar, kullanım kılavuzu, bağlantı kopması ekran kaydı
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu, belgeleri, ekran kaydı aracını ve testleri Zeynep Çakır yazdı (Zeynep'in develop `d0511b5` zip'i üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile denendi). Zeynep Mac'te betikle uyguladı, testleri ve EXP_GCS_008 ekran kaydını çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: MQTT contract ve şemalar değişmedi. Olay nesnesine `source` alanı eklemesi geriye uyumlu (UI_CONTRACT_FREEZE.md "Additive changes" bölümüne yazıldı); sabit alanlar değişmedi. Kaynak hiçbir yerde tahmin edilmez ("bilinmiyor"). Video ve resimler boyut yüzünden git'e girmez; teslim klasöründe (`~/Desktop/TURAN_Ground_teslim`) ve proje dosyalarında saklanır.
 - Doğrulama: backend 203 passed; frontend 103 passed + build (A'da geçti). EXP_GCS_008 Mac koşusu: PASSED, 10/10 kontrol geçti (S0–S8: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü). Ayrıntı `workspaces/ground_station/experiments/EXP_GCS_008.md`.
 - Çalıştırılmayanlar: Gazebo (TURAN) ve fiziksel rover ile ekran kaydı; gerçek ağ (Tailscale/saha). Safari ile otomatik kayıt (kayıt Chrome/Chromium ile; ekran Safari'de W08'de elle denenmişti).
-- Git teslimi: Branch feature/gs-handoff-package; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-handoff-package; PR #58, merge commit `8a4e467`.
 - Handoff ve bağımlılıklar: Açık hatalar TESLIM.md H1–H11; H1 (rover yeniden başlayınca görev "sürüyor" kalıyor) Ground Station'da ayrı düzeltme görevi; H7 Gazebo kamerası ve H10 fiziksel Gateway değerleri Rover Core'da.
 - Açık riskler ve TBD: Tek bilgisayar kaydı; Gazebo tekrarı TURAN uyanınca aynı araçla (`GS_GATEWAY=gazebo`).
 - Sonraki adım: PR merge; H1 düzeltmesi; TURAN uyanınca EXP_GCS_005/006/008 Gazebo tekrarı; W11 fiziksel Gateway değerleri gelince `gateway_check.py check`.

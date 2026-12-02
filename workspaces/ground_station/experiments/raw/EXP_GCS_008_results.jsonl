@@ -1,10 +1,11 @@
-{"phase": "rec", "id": "S0", "title": "Rover verisi geldi, broker bağlı, ekranda 'KAYNAK: FAKE' etiketi", "ok": true, "detail": "0.3 sn, etiket fake"}
+{"phase": "rec", "id": "S0", "title": "Rover verisi geldi, broker bağlı, ekranda 'KAYNAK: FAKE' etiketi", "ok": true, "detail": "0.7 sn, etiket fake"}
 {"phase": "rec", "id": "S1", "title": "Görev rovera ulaştı ve ekranda görünüyor", "ok": true, "detail": "HTTP 202, durum running"}
-{"phase": "rec", "id": "S2", "title": "Rover sessizliği ekranda (olay kaydı) görünüyor", "ok": true, "detail": "10.4 sn"}
+{"phase": "rec", "id": "S2", "title": "Rover sessizliği ekranda (olay kaydı) görünüyor", "ok": true, "detail": "10.3 sn"}
 {"phase": "rec", "id": "S3", "title": "Rover dönüşü ekranda görünüyor", "ok": true, "detail": "0.8 sn"}
-{"phase": "rec", "id": "S4a", "title": "Üst çubukta Broker kırmızı", "ok": true, "detail": "0.4 sn"}
+{"phase": "rec", "id": "S3b", "title": "Unutulan görev ekranda artık aktif değil (H1)", "ok": true, "detail": "5.6 sn"}
+{"phase": "rec", "id": "S4a", "title": "Üst çubukta Broker kırmızı", "ok": true, "detail": "0.3 sn"}
 {"phase": "rec", "id": "S4b", "title": "Broker yokken komut bekletilmeden reddedildi (503)", "ok": true, "detail": "HTTP 503 BROKER_DISCONNECTED"}
 {"phase": "rec", "id": "S5", "title": "Broker kendiliğinden geri geldi, üst çubuk yeşil", "ok": true, "detail": "1.3 sn"}
 {"phase": "rec", "id": "S6", "title": "Üst çubukta Backend kırmızı, Broker bilinmiyor (?)", "ok": true, "detail": "0.3 sn"}
 {"phase": "rec", "id": "S7", "title": "Ekran backend'e yeniden bağlandı, kaynak yine FAKE", "ok": true, "detail": "0.9 sn"}
-{"phase": "rec", "id": "S8", "title": "Olay kaydındaki her satırda kaynak 'fake'", "ok": true, "detail": "19 olay, kaynaklar fake"}
+{"phase": "rec", "id": "S8", "title": "Olay kaydındaki her satırda kaynak 'fake'", "ok": true, "detail": "20 olay, kaynaklar fake"}

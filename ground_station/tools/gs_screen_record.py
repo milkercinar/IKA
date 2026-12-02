@@ -16,7 +16,8 @@ and then plays these steps, with a caption on the screen for each one:
     S0  Hazırlık          screen up, source label "KAYNAK: FAKE", rover heard
     S1  Görev             a navigate mission is sent (HTTP API, like the button)
     S2  Rover kapandı     the Fake Rover process is killed (sudden loss)
-    S3  Rover geri        the Fake Rover is started again
+    S3  Rover geri        the Fake Rover is started again; it forgot the mission, so the
+                          screen must stop showing it as active (H1)
     S4  Broker kapandı    mosquitto is killed; a command is refused (503)
     S5  Broker geri       mosquitto is started again on the same port
     S6  Backend kapandı   the backend is killed; the screen says so itself
@@ -62,6 +63,7 @@ SCREEN_UP_S = 40.0        # Vite + first page load
 ROVER_SEEN_S = 45.0       # first rover data + source label on the screen (first run also installs the Fake Rover)
 SILENT_SEEN_S = 16.0      # rover killed -> "veri gelmiyor" on the screen (backend says it after 10 s)
 ROVER_BACK_S = 25.0       # rover restarted -> "yeniden geliyor" on the screen
+ORPHAN_SEEN_S = 12.0      # H1: restarted rover idle -> old mission no longer active on the screen (backend: 5 s idle)
 BROKER_DOWN_SEEN_S = 6.0  # broker killed -> top bar "Broker" red
 BROKER_BACK_S = 20.0      # broker restarted -> top bar green again (reconnect is <= ~10 s)
 BACKEND_DOWN_SEEN_S = 6.0  # backend killed -> top bar "Backend" red (screen retries every 2 s)
@@ -359,6 +361,10 @@ def record(args) -> int:
             stack.rover()
             ok, waited = rec.hold(ROVER_BACK_S, lambda: "yeniden geliyor" in screen_text(page))
             run.check("S3", "Rover dönüşü ekranda görünüyor", ok, f"{waited:.1f} sn")
+            # H1 (found in the first EXP_GCS_008 run): the restarted rover forgot the mission.
+            ok, waited = rec.hold(ORPHAN_SEEN_S, lambda: "Aktif görev yok" in screen_text(page)
+                                  and (api.mission(mid) or {}).get("orphaned_after_s") is not None)
+            run.check("S3b", "Unutulan görev ekranda artık aktif değil (H1)", ok, f"{waited:.1f} sn")
             rec.hold(AFTER_S)
             rec.keep("S3_rover_geri")
 

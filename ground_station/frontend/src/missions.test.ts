@@ -15,6 +15,9 @@ describe("isMissionActive", () => {
   it("a mission superseded by a newer one is not active, even if its last state was running", () => {
     expect(isMissionActive(m("running", { superseded_by: "m2" }))).toBe(false);
   });
+  it("H1: a mission the restarted rover forgot is not active", () => {
+    expect(isMissionActive(m("running", { orphaned_after_s: 5 }))).toBe(false);
+  });
 });
 
 describe("W09 user errors", () => {
