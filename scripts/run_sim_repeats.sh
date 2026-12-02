@@ -9,6 +9,10 @@
 #                      give it the GPU (--gpus all, NVIDIA_DRIVER_CAPABILITIES=all): without it the sensors
 #                      render on the CPU, 1.4-2.9x slower (EXP_PERF_001); record which one a run used
 #   IKA_REPEAT_DIR     host directory for the logs (default $HOME/ika_r18_runs/<UTC stamp>)
+#   IKA_SIM_NATIVE=1   native Ubuntu 22.04 + Humble (ADR 2026-12-02): runs in this checkout after
+#                      `source scripts/native_env.sh` and a colcon build; no container; leftover ROS/Gazebo
+#                      processes of this user are killed before every run instead of a container restart,
+#                      gateway tests get a broker container on 127.0.0.1:1883
 #   IKA_GLIM_*         passed into the container (A/B switches of lio_mapping.launch.py, e.g.
 #                      IKA_GLIM_DEGENERACY_MIN=0, IKA_GLIM_SELF_FILTER=0); recorded in runs.tsv.header
 #
@@ -31,6 +35,12 @@ done
 mkdir -p "$OUT"
 PASS_ENV=()
 for name in $(compgen -e | grep -E '^IKA_GLIM_' | sort); do PASS_ENV+=(-e "$name=${!name}"); done
+NATIVE="${IKA_SIM_NATIVE:-0}"
+if [[ "$NATIVE" == "1" ]]; then
+  ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  command -v launch_test >/dev/null || { echo "native: source scripts/native_env.sh first" >&2; exit 2; }
+  CONTAINER="native:$(hostname)"
+fi
 echo "candidate $CANDIDATE container $CONTAINER env ${PASS_ENV[*]:-none}" > "$OUT/runs.tsv.header"
 echo "logs: $OUT"
 
@@ -38,6 +48,26 @@ for spec in "$@"; do
   test="${spec%%:*}"; count="${spec##*:}"
   mkdir -p "$OUT/$test"
   for i in $(seq 1 "$count"); do
+    if [[ "$NATIVE" == "1" ]]; then
+      # The container restart's job: no process of the previous run may survive (CycloneDDS start-up).
+      pkill -INT -u "$USER" -f "ros2 launch|launch_test|ign gazebo|_ros2_daemon" 2>/dev/null; sleep 5
+      pkill -KILL -u "$USER" -f "ign gazebo|/opt/ros/humble/lib/|$ROOT/ros2_ws/install/" 2>/dev/null; sleep 1
+      docker rm -f "$BROKER" >/dev/null 2>&1
+      if [[ "$test" == test_sim_gateway_* ]]; then
+        docker run --rm -d --name "$BROKER" -p 127.0.0.1:1883:1883 eclipse-mosquitto:2.0.18 \
+          mosquitto -c /mosquitto-no-auth.conf >/dev/null
+      fi
+      start=$(date +%s)
+      dir="$HOME/.ros/ika_repeats/$test/$i"
+      line=$(cd "$ROOT" && env IKA_CANDIDATE_COMMIT="$CANDIDATE" IKA_ACCEPTANCE_DIR="$dir" \
+        bash scripts/run_sim_acceptance.sh "$test" 2>&1 | grep -E "^$test: " | tail -1)
+      wall=$(( $(date +%s) - start ))
+      result="${line#*: }"; result="${result:-NO_RESULT}"
+      src=$(ls -td "$dir"/*/ 2>/dev/null | head -1)
+      [[ -n "$src" ]] && cp "${src}${test}.log" "$OUT/$test/$i.log" 2>/dev/null
+      printf '%s\t%s\t%s\t%s\t%s\n' "$test" "$i" "$result" "$wall" "$(date +%H:%M)" | tee -a "$OUT/runs.tsv"
+      continue
+    fi
     docker rm -f "$BROKER" >/dev/null 2>&1
     docker restart "$CONTAINER" >/dev/null || { echo "cannot restart $CONTAINER" >&2; exit 1; }
     if [[ "$test" == test_sim_gateway_* ]]; then

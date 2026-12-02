@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-02 — Geliştirme Platformu: Sim Kapsayıcısına Ekran Kartı, Ubuntu 22.04'te Doğrudan Humble, Tank Bilgisayarı Jetson Orin NX 16 GB
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-02: "A ve B ile devam edelim"; "Tanktaki bilgisayar Jetson Orin NX 16GB"; "ubuntuyu siler yeni 22.04 modelini kurarım"). 2026-10-02 "Linux Host Ubuntu 24.04.4 LTS, Humble Runtime Jammy Container" kararını Oğuzhan'ın makinesi için değiştirir; diğer ekip üyelerinin kapsayıcı yolu geçerli kalır. ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez.
+
+Context:
+- "Sistemi çalıştırdığımızda bilgisayarı çok yoruyor." EXP_PERF_001: başsız sim kapsayıcısı ekran kartsızdı, Gazebo LiDAR ve kamerayı işlemcide yazılımla çiziyordu. Ekran kartıyla aynı test düz dünyada 2.9 kat hızlı ve 4 kat az işlemci işiyle, engebeli dünyada 1.4 kat hızlı ve %20–40 az işlemci işiyle bitti. Kapsayıcının kendi yükü ölçülemedi.
+- Tank bilgisayarı Jetson Orin NX 16 GB (JetPack 6 = Ubuntu 22.04, Humble doğrudan). Geliştirme makinesi Ubuntu 24.04'te; Humble ikili paketleri yalnız 22.04 için.
+- Jazzy'ye taşıma (Nav2, Gazebo Harmonic, palet fiziği, GLIM) tank tarafıyla ayrışacağı için reddedildi.
+
+Decision:
+1. **A:** Bütün sim kapsayıcıları, başsızlar dahil, ekran kartıyla çalışır (`--gpus all`, `NVIDIA_DRIVER_CAPABILITIES=all`); sayılı koşular ekran kartlı kapsayıcıda. Belgeler: `docker/docker-compose.override.example.yml`, `docs/04_software/DEVELOPMENT_ENVIRONMENT.md`.
+2. **B:** Oğuzhan'ın makinesi Ubuntu 22.04.5'e geçer, ROS tarafı doğrudan çalışır: `scripts/setup_native_humble.sh` (Dockerfile.sim ile aynı yığın; palet fiziği eklentisi ve GLIM sabitlenir), `scripts/native_env.sh`, `IKA_SIM_NATIVE=1` tekrar koşucusu, [NATIVE_HUMBLE.md](docs/04_software/NATIVE_HUMBLE.md). Docker yalnız yapay zekâ çıkarımı, yer istasyonu ve geçici broker için.
+3. Paket sürüm referansı `compatibility/native_humble_versions.yaml` (imajdan); sapma deney kaydına yazılır.
+4. Tank bilgisayarı: Jetson Orin NX 16 GB, Oğuzhan'ın seçimi; envanterde alınmış/doğrulanmış değil, JetPack sürümü kurulumda kaydedilir.
+
+Consequences:
+- Doğrudan kurulumdan sonraki ilk sayılı sonuçlar kapsayıcı sonuçlarıyla karşılaştırılmadan önce duman ×1 ve dağ/pürüz/eşleme ×3 ile doğrulanır (NATIVE_HUMBLE.md §4).
+- Ubuntu 22.04 bu dizüstünde (HP Victus 15-fa2, RTX 5060, Realtek RTL8852BE-VT) yeni çekirdek ya da ayrı Wi-Fi sürücüsü ve NVIDIA "open" sürücü isteyebilir; kurulumdan önce canlı USB ile denenir.
+- `compatibility/versions.yaml` ana makine kaydı kurulum doğrulandıktan sonra güncellenir.
+- Simde kalan yük ROS yığınının kendisi (Gazebo fiziği, GLIM, ~10 Python düğümü); ayrı iyileştirme işi, sim/gerçek parametre profilleriyle birlikte.
+
 ## 2026-12-01 — ROS 1.5.0: Nav2 Taban Çerçevesi `base_footprint`, GNSS ile GLIM Kayma Sınırı (simülasyon önce)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-01: `base_footprint` için "Evet, ADR yaz"; GNSS için "GNSS ADR'sini şimdi hazırla", R18 içinde uygulanır). ROS sözleşmesi 1.4.0 → **1.5.0**. MQTT 1.1.0 ve payload 1.0.0 değişmez.
