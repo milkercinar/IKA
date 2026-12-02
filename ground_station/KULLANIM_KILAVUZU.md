@@ -92,6 +92,7 @@ Tarama sonucu dili: yalnız **"şüpheli"** (suspected hazard) ve **"belirti yok
 | Olay | Ekranda | Ne yapmalı |
 |---|---|---|
 | Rover sustu | Rover kartında "Bağlantı · N sn" turuncu; 10 sn sonra olay kaydında "Rover'dan 10 sn'dir veri gelmiyor" | Rover/Gateway açık mı, `ROVER_ID` aynı mı bak. Geri gelince "veri yeniden geliyor (N sn kesinti)" |
+| Rover yeniden başladı, görevi unuttu | Rover 5 sn boşta (idle) kalıp görevden söz etmezse görev "sonuç gelmedi" olur ve aktif görünmez; olay kaydında uyarı | Gerekirse görevi yeniden gönder |
 | Komuta yanıt yok | 10 sn sonra görevde "yanıt yok" rozeti ve uyarı | Rover açık mı, `rover_id` ve broker doğru mu. Görev aktif kalır, Durdur kullanılabilir |
 | Broker koptu | Üst çubukta Broker kırmızı, olay "Broker bağlantısı koptu" | Komutlar **bekletilmez**, hemen reddedilir (`BROKER_DISCONNECTED`). Broker açılınca backend en geç ~10 sn'de kendiliğinden bağlanır |
 | Backend kapandı | Üst çubukta Backend kırmızı, Broker `?`; olay "Ekran ile backend arasındaki bağlantı koptu" | Backend'i yeniden aç; ekran 2 sn'de bir dener ve kendiliğinden bağlanır, listeyi yeniler |

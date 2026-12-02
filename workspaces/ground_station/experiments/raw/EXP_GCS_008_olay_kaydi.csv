@@ -1,20 +1,21 @@
 time,source,level,category,kind,mission_id,text
-2026-12-02T21:44:57.659Z,fake,info,system,backend_started,,"Backend açıldı, broker'a bağlanıyor (127.0.0.1:59791, Gateway fake-record)"
-2026-12-02T21:44:57.667Z,fake,info,link,broker_connected,,"Broker'a bağlandı, 8 konuya abone olundu"
-2026-12-02T21:44:57.668Z,fake,info,link,rover_heard,,Rover'dan ilk veri geldi (ika-dev-record)
-2026-12-02T21:44:57.668Z,fake,info,data,rover_status,,"Rover durumu: beklemede, sağlık iyi"
-2026-12-02T21:45:07.492Z,fake,info,command,command_sent,55307cca-5386-4edf-8d4a-f50fdef2ad64,"Komut gönderildi: Hedefe git (6, 4) · görev 55307cca"
-2026-12-02T21:45:07.494Z,fake,info,mission,mission_state,55307cca-5386-4edf-8d4a-f50fdef2ad64,Görev 55307cca: kabul edildi
-2026-12-02T21:45:07.495Z,fake,info,mission,mission_state,55307cca-5386-4edf-8d4a-f50fdef2ad64,Görev 55307cca: kabul edildi → sürüyor
-2026-12-02T21:45:07.495Z,fake,info,data,rover_status,,"Rover durumu: otonom, sağlık iyi"
-2026-12-02T21:45:23.690Z,fake,warn,link,rover_silent,,Rover'dan 10 sn'dir veri gelmiyor
-2026-12-02T21:45:29.639Z,fake,info,link,rover_back,,Rover'dan veri yeniden geliyor (17 sn kesinti)
-2026-12-02T21:45:29.640Z,fake,info,data,rover_status,,"Rover durumu: beklemede, sağlık iyi"
-2026-12-02T21:45:35.872Z,fake,error,link,broker_lost,,"Broker bağlantısı koptu, kendiliğinden yeniden denenecek"
-2026-12-02T21:45:36.321Z,fake,error,command,command_blocked,2db3c762-6deb-4907-b670-01a7b67460ae,"Broker bağlı değil, komut gönderilmedi: Eve dön · görev 2db3c762"
-2026-12-02T21:45:36.875Z,fake,warn,link,broker_unreachable,,"Broker'a ulaşılamıyor (127.0.0.1:59791), en çok 10 sn arayla deneniyor"
-2026-12-02T21:45:42.884Z,fake,info,link,broker_back,,"Broker bağlantısı geri geldi (7 sn kesinti), 8 konuya yeniden abone olundu"
-2026-12-02T21:45:55.392Z,fake,info,system,backend_started,,"Backend açıldı, broker'a bağlanıyor (127.0.0.1:59791, Gateway fake-record)"
-2026-12-02T21:45:55.396Z,fake,info,link,broker_connected,,"Broker'a bağlandı, 8 konuya abone olundu"
-2026-12-02T21:45:55.396Z,fake,info,link,rover_heard,,Rover'dan ilk veri geldi (ika-dev-record)
-2026-12-02T21:45:55.397Z,fake,info,data,rover_status,,"Rover durumu: beklemede, sağlık iyi"
+2026-12-02T21:56:34.695Z,fake,info,system,backend_started,,"Backend açıldı, broker'a bağlanıyor (127.0.0.1:60203, Gateway fake-record)"
+2026-12-02T21:56:34.702Z,fake,info,link,broker_connected,,"Broker'a bağlandı, 8 konuya abone olundu"
+2026-12-02T21:56:34.703Z,fake,info,link,rover_heard,,Rover'dan ilk veri geldi (ika-dev-record)
+2026-12-02T21:56:34.703Z,fake,info,data,rover_status,,"Rover durumu: beklemede, sağlık iyi"
+2026-12-02T21:56:43.125Z,fake,info,command,command_sent,f66b01ce-2508-4cd0-910b-bbfe8fe116b4,"Komut gönderildi: Hedefe git (6, 4) · görev f66b01ce"
+2026-12-02T21:56:43.127Z,fake,info,mission,mission_state,f66b01ce-2508-4cd0-910b-bbfe8fe116b4,Görev f66b01ce: kabul edildi
+2026-12-02T21:56:43.128Z,fake,info,mission,mission_state,f66b01ce-2508-4cd0-910b-bbfe8fe116b4,Görev f66b01ce: kabul edildi → sürüyor
+2026-12-02T21:56:43.128Z,fake,info,data,rover_status,,"Rover durumu: otonom, sağlık iyi"
+2026-12-02T21:56:58.723Z,fake,warn,link,rover_silent,,Rover'dan 10 sn'dir veri gelmiyor
+2026-12-02T21:57:05.158Z,fake,info,link,rover_back,,Rover'dan veri yeniden geliyor (17 sn kesinti)
+2026-12-02T21:57:05.159Z,fake,info,data,rover_status,,"Rover durumu: beklemede, sağlık iyi"
+2026-12-02T21:57:10.736Z,fake,warn,mission,mission_orphaned,f66b01ce-2508-4cd0-910b-bbfe8fe116b4,"Görev f66b01ce: rover 5 sn'dir boşta (idle) ve bu görevden söz etmiyor; rover yeniden başlamış olabilir. Görev artık aktif sayılmıyor, sonucu gelmedi."
+2026-12-02T21:57:16.844Z,fake,error,link,broker_lost,,"Broker bağlantısı koptu, kendiliğinden yeniden denenecek"
+2026-12-02T21:57:17.190Z,fake,error,command,command_blocked,9d50452a-9b56-4335-8823-9427c2330ed7,"Broker bağlı değil, komut gönderilmedi: Eve dön · görev 9d50452a"
+2026-12-02T21:57:17.845Z,fake,warn,link,broker_unreachable,,"Broker'a ulaşılamıyor (127.0.0.1:60203), en çok 10 sn arayla deneniyor"
+2026-12-02T21:57:23.857Z,fake,info,link,broker_back,,"Broker bağlantısı geri geldi (7 sn kesinti), 8 konuya yeniden abone olundu"
+2026-12-02T21:57:35.994Z,fake,info,system,backend_started,,"Backend açıldı, broker'a bağlanıyor (127.0.0.1:60203, Gateway fake-record)"
+2026-12-02T21:57:35.999Z,fake,info,link,broker_connected,,"Broker'a bağlandı, 8 konuya abone olundu"
+2026-12-02T21:57:36.000Z,fake,info,link,rover_heard,,Rover'dan ilk veri geldi (ika-dev-record)
+2026-12-02T21:57:36.000Z,fake,info,data,rover_status,,"Rover durumu: beklemede, sağlık iyi"

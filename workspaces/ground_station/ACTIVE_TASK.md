@@ -5,11 +5,11 @@ Status: REVIEW
 - Son güncelleme: 2026-12-03
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (kod, belgeler, ekran kaydı aracı, test, kayıt taslakları). Zeynep Mac'te uyguladı ve EXP_GCS_008 ekran kaydını koşturdu.
-- Görev kimliği: GS-HANDOFF-001 (W14, W13 ikinci satırın Fake kısmı)
-- Branch: `feature/gs-handoff-package`
-- Amaç: Demo paketinde Fake/Gazebo/Physical kaynaklarını açıkça etiketlemek (ekran, olay kaydı, kayıtlar); UI/backend şeması, metrikler, açık hatalar ve kullanım kılavuzunu teslim etmek; bağlantı kopması testlerinin ekran kaydını saklamak.
-- Ortak bileşen: MQTT contract ve şemalar yalnız okunur; değişmedi. Olay nesnesine geriye uyumlu `source` alanı.
-- Son doğrulama: 2026-12-03 backend 203 passed; frontend 103 passed + build (A'da geçti). EXP_GCS_008: PASSED, 10/10 kontrol geçti (S0–S8: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü).
-- Blokaj notu: Gazebo ve fiziksel kayıt TURAN/W11 sonrası; açık hatalar `ground_station/TESLIM.md` H1–H11.
-- Sonraki adım: PR incelemesi ve merge; H1 düzeltmesi; Gazebo tekrarları TURAN uyanınca.
+- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı ve EXP_GCS_008'i yeniden koşturdu.
+- Görev kimliği: GS-H1-ORPHANED-001 (W14 teslim sonrası hata düzeltmesi, TESLIM.md H1)
+- Branch: `feature/gs-h1-orphaned-mission`
+- Amaç: Yeniden başlayıp görevi unutan roverın görevi ekranda aktif kalmasın.
+- Ortak bileşen: MQTT contract yalnız okunur; değişmedi.
+- Son doğrulama: 2026-12-03 backend 207 passed; frontend 104 passed + build. EXP_GCS_008: PASSED, 11/11 kontrol geçti (S0–S8 ve H1 için S3b: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü, unutulan görev aktif kalmadı).
+- Blokaj notu: Gazebo tekrarı TURAN uyanınca.
+- Sonraki adım: PR incelemesi ve merge; W11 fiziksel Gateway değerleri gelince `gateway_check.py check`.

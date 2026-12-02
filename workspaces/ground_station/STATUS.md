@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-03 - GS-H1-ORPHANED-001 H1 düzeltildi
+
+- Yeniden başlayan rover görevi unutursa (5 sn `idle` ve görevden söz yok) ekran o görevi artık "sürüyor" göstermiyor: "sonuç gelmedi", olay kaydında uyarı. EXP_GCS_008 yeniden: PASSED, 11/11 kontrol geçti (S0–S8 ve H1 için S3b: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü, unutulan görev aktif kalmadı).
+
 ## 2026-12-03 - GS-HANDOFF-001 W14 teslim paketi ve kaynak etiketleri
 
 - Ekranın her panelinde veri kaynağı yazıyor: üst çubukta `KAYNAK: FAKE / GAZEBO / FİZİKSEL`, rover kartı, kamera (`KAMERA`, `TESPİT`), 3B harita (`ÖRNEK`), Ayarlar'da "Veri kaynakları". Olay kaydının her satırında `source` var (CSV'de de).

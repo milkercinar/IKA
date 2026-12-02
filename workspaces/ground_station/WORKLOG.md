@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-03 - GS-H1-ORPHANED-001 H1: yeniden başlayan roverın unuttuğu görev
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı ve EXP_GCS_008'i yeniden koşturdu.
+- Görev: `GS-H1-ORPHANED-001`, branch `feature/gs-h1-orphaned-mission`
+- Yapılanlar: Rover 5 sn `idle` bildirip görevden söz etmezse görev `orphaned_after_s` notu alır, `mission_orphaned` uyarısı, ekranda "sonuç gelmedi", aktif sayılmaz. EXP_GCS_008'e S3b. backend 207 passed; frontend 104 passed + build. EXP_GCS_008: PASSED, 11/11 kontrol geçti (S0–S8 ve H1 için S3b: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü, unutulan görev aktif kalmadı).
+- Contract etkisi: Yok (görev nesnesine Ground Station notu).
+- Sonraki adım: PR merge; Gazebo tekrarları TURAN uyanınca.
+
 ## 2026-12-03 - GS-HANDOFF-001 teslim paketi (W14) ve bağlantı kopması ekran kaydı (W13)
 
 - İnsan sorumlu: Zeynep Çakır

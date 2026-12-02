@@ -65,6 +65,7 @@ log = logging.getLogger("gs_backend")
 # W09: a mission command with no mission_status after this many seconds gets a
 # "no answer" warning (rover off, wrong rover_id, wrong broker).
 NO_ANSWER_AFTER_S = 10.0
+ORPHANED_AFTER_S = 5.0  # H1 (W14): rover idle this long and silent about a running mission -> not active
 
 # Survey policy name sent with every survey_area command (same default as rover-mock-send).
 DEFAULT_SURVEY_POLICY = "survey-policy-v0.1"
@@ -145,12 +146,25 @@ def create_app(
                 mission_id=mission["mission_id"],
             )
 
+    def check_orphaned() -> None:
+        # H1 (W14): the rover restarted and forgot the mission (state.flag_orphaned).
+        for mission in transport.state.flag_orphaned(ORPHANED_AFTER_S):
+            transport.events.add(
+                "mission_orphaned",
+                f"Görev {mission['mission_id'][:8]}: rover {round(ORPHANED_AFTER_S)} sn'dir boşta (idle) ve bu "
+                "görevden söz etmiyor; rover yeniden başlamış olabilir. Görev artık aktif sayılmıyor, sonucu gelmedi.",
+                category="mission",
+                level="warn",
+                mission_id=mission["mission_id"],
+            )
+
     async def watch_clock() -> None:
         # Once a second: notice when the rover has gone quiet (RoverWatch.tick).
         while True:
             await asyncio.sleep(1)
             transport.watch.tick()
             check_unanswered()
+            check_orphaned()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

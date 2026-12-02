@@ -39,7 +39,7 @@ export function useRover(onMissionEvent: () => void) {
         setView((old) => applyEvent(old, event, new Date().toISOString()));
         if (event.type === "command_sent" || event.type === "snapshot" ||
             (event.type === "rover_message" && event.topic === "mission_status") ||
-            (event.type === "event" && event.event.kind === "command_no_answer")) {
+            (event.type === "event" && (event.event.kind === "command_no_answer" || event.event.kind === "mission_orphaned"))) {
           onMissionEvent();
         }
       };

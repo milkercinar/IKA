@@ -58,7 +58,7 @@ Hepsi kayıtlı eşiklerle, eşikler koşudan önce sabitlendi. Kaynak sütunu [
 | EXP_GCS_005 | FAKE, tek bilgisayar | Rover -> ekran gecikmesi, komut yanıtı, süreklilik | PASSED; rover -> WS p95 10.1 ms (A) / 9.6 ms (B nodelay), durdur -> cancelled p95 10.0 / 11.2 ms, 673 mesajda kayıp 0 |
 | EXP_GCS_006 | FAKE, tek bilgisayar | Uçtan uca demo, kullanıcı hataları, rover/broker kesintisi, video | PASSED 46/46 |
 | EXP_GCS_007 | FAKE (fiziksel uç provası) | Gateway adres ayarı, TLS + şifre, hareket kilidi, UI sözleşmesi | PASSED 24/24 |
-| EXP_GCS_008 | FAKE, tek bilgisayar | Bağlantı kopması operatör görünürlüğü, ekran kaydı | PASSED 10/10; rover/broker/backend kesintisi ve dönüşü ekranda görüldü |
+| EXP_GCS_008 | FAKE, tek bilgisayar | Bağlantı kopması operatör görünürlüğü, ekran kaydı | PASSED 11/11; rover/broker/backend kesintisi, dönüşü ve unutulan görev (H1) ekranda görüldü |
 
 Fiziksel rover ile ölçüm yoktur (W11–W13).
 
@@ -68,7 +68,7 @@ Numara sabittir; kapanan satır silinmez, "kapandı" yazılır.
 
 | No | Konu | Etki | Durum / sahibi |
 |---|---|---|---|
-| H1 | Rover yeniden başlayıp görevi unutursa (Fake Rover süreci kapandı ve açıldı) Ground Station o görevi "sürüyor" göstermeye devam eder; rover kartı aynı anda "Beklemede" der. EXP_GCS_008 S3'te görüldü | Operatör çelişkili iki bilgi görür; görev Durdur ile kapatılabilir | AÇIK, Ground Station (Zeynep). Öneri: rover `idle` bildirip görev N sn güncellenmezse "rover bu görevi bildirmiyor" uyarısı; fiziksel roverın yeniden başlama davranışı Rover Core ile netleşmeli |
+| H1 | Rover yeniden başlayıp görevi unutursa (Fake Rover süreci kapandı ve açıldı) Ground Station o görevi "sürüyor" göstermeye devam eder; rover kartı aynı anda "Beklemede" der. EXP_GCS_008 S3'te görüldü | Operatör çelişkili iki bilgi görür | KAPANDI (GS-H1-ORPHANED-001): rover 5 sn `idle` bildirip görevden söz etmezse görev "sonuç gelmedi" olur, aktif sayılmaz, olay kaydında uyarı; EXP_GCS_008 S3b. Fiziksel roverın yeniden başlama davranışı Rover Core ile netleşmeli |
 | H2 | Komuta 10 sn'de yanıt gelmezse "yanıt yok" uyarısı; Gazebo'nun görev yanıtı 10 sn'yi aşarsa erken görünebilir | Yanlış alarm (geç yanıt notu siler) | AÇIK, Gazebo ölçümü TURAN uyanınca |
 | H3 | Görev geçmişi yalnız bellekte; backend yeniden açılınca görev listesi boşalır (olay kaydı dosyada kalır) | Uzun sahada geçmiş kaybı | AÇIK, veritabanı kararı TBD |
 | H4 | HTTP/WS'de kimlik doğrulama ve rol yok; backend varsayılan olarak yalnız 127.0.0.1'i dinler | Başka bilgisayardan erişim açılırsa herkes komut gönderebilir | AÇIK, rol/yetki TBD; `GS_HTTP_HOST`'u değiştirmeden önce karar gerekir |
