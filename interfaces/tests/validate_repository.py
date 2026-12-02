@@ -26,9 +26,17 @@ EXTERNAL_PREFIXES = (
 )
 
 
+# colcon output of an in-tree (native, ADR 2026-12-02) build: generated and git-ignored.
+COLCON_OUTPUT = ("ros2_ws/build/", "ros2_ws/install/", "ros2_ws/log/")
+
+
 def active(path: Path) -> bool:
     relative = path.relative_to(ROOT).as_posix()
-    return ".git" not in path.parts and not relative.startswith("docs/99_archive/")
+    return (
+        ".git" not in path.parts
+        and not relative.startswith("docs/99_archive/")
+        and not relative.startswith(COLCON_OUTPUT)
+    )
 
 
 def validate_structured_files() -> tuple[int, int, int]:

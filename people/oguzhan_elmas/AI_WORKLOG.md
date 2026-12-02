@@ -4,6 +4,40 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-02 (gece) — PLATFORM-VEG-065 — Ubuntu 22.04.5'e geçiş: programlar, sürücüler, yerli ROS Humble
+
+- Kayıt durumu: IN_PROGRESS (`feature/platform-gpu-native-humble`; kabul koşuları yeniden başlatma sonrasına kaldı)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. "yedek dosyasına ... ai ım okuduğunda şu anki linuxumda olan bütün her şeyi kursun"; "Oradaki her şeyi hallet ve kur"; "hiç durmadan gereken bütün sürücüleri, nvidia, ros falan filan önemli olan her şeyi benden onay beklemeden kur". Geçici şifresiz sudo'yu Oğuzhan seçti (iş bitince kaldırılacak).
+- İstek ve kapsam: eski 24.04'teki her programı, sürücüleri ve IKA'nın yerli ROS yığınını yeni 22.04'e kurmak.
+- Başlangıç durumu: temiz 22.04.5; ev dizini SSD'deki tar yedeğinden Oğuzhan tarafından açılmış; yalnız Ethernet var.
+- Ayrıntılı yapılanlar:
+  - Kurulmadan önce (24.04'te): yedek exFAT SSD'ye tar olarak taşındı (307 322 kayıt, kaynakla aynı). Envanterden `kurulum_22.04/{yeniden_kur.sh,KURULUM_TALIMATI.md,listeler,keyrings}` yazıldı; `GERI_YUKLEME.md` ve `BENI_OKU_YAPAY_ZEKA.md` tar düzenine göre güncellendi.
+  - `yeniden_kur.sh` 1–3. aşamalar:
+    - Kurulanlar: NVIDIA 595.112.07 open, CUDA 13.0, Docker + NVIDIA CTK, gh, Chrome, AI masaüstü uygulaması, AI sohbet uygulaması, Zoom, Parsec, Sunshine, Tailscale, ZeroTier, snap'ler, VS Code ve AI IDE eklentileri, Node CLI'ları, pip --user, PlatformIO, GNOME ayarları; drone-ai venv'i (uv ile Python 3.12, PyTorch 2.14 cu130, YOLO, MAVSDK).
+    - Betik düzeltmeleri: `sudo -v` → `sudo true`, `cppzmq-dev` → `libzmq3-dev`, Sunshine paket adı.
+  - Wi-Fi: RTL8852BE-VT için `morrownr/rtw89` DKMS sürücüsü. Kaynakta HP alt kimliği `103C:88E9` doğrulandı. Kurulumu Oğuzhan kendi terminalinde yaptı (otomatik denetim engelledi).
+  - Yerli ROS: `setup_native_humble.sh` çıkışı 0.
+    - OOM: takassız makinede DART derlemesi belleği bitirdi; VS Code, AI IDE ve NVIDIA sürücüsü düştü (Xid 154). 16 GB `/swapfile` eklendi; betikte iş sayısı belleğe göre sınırlandı.
+    - `set -u` altında ROS `setup.bash` hatası düzeltildi.
+  - `colcon build` 12/12. EXP_PLATFORM_001 koşudan önce açıldı; deneme 1 ekran kartı çalışmadığı için geçersiz.
+- Değiştirilen/oluşturulan dosyalar:
+  - `scripts/setup_native_humble.sh`, `docs/04_software/NATIVE_HUMBLE.md` (takas, Wi-Fi, doğrulayıcı venv notları), `interfaces/tests/validate_repository.py` (repo içi colcon çıktısı taranmaz);
+  - `workspaces/rover_core/{ACTIVE_TASK,WORKLOG}.md`, `experiments/EXP_PLATFORM_001.md`, `people/oguzhan_elmas/MVP_PLAN.md`, bu dosya.
+  - Repo dışında: SSD `yedek/kurulum_22.04/*`, `~/kurulum_22.04/yeniden_kur.sh`, `/swapfile` + `/etc/fstab`, `/etc/sudoers.d/90-ai-gecici` (geçici).
+- Kararlar ve contract etkisi: sözleşmeler (ROS 1.5.0, MQTT 1.1.0, payload 1.0.0) değişmedi; test eşikleri değişmedi; güvenlik zincirine dokunulmadı.
+- Doğrulama: yerel CI doğrulayıcıları 6/6 (`~/venvs/ika-ci`); `setup_native_humble.sh` çıkışı 0 (paket kayması raporu); `colcon build` 12/12; `bash -n` ve shellcheck (kurulum betiği); `nvidia-smi` (Xid 154'ten önce); SSD tar kayıt sayısı karşılaştırması.
+- Çalıştırılmayanlar: EXP_PLATFORM_001 kabul koşuları (deneme 1 geçersiz; yeniden başlatma bekleniyor); `colcon test`; Wi-Fi bağlantısı (yeniden başlatma bekleniyor); drone projesinin 22.04/Humble uyarlaması (Oğuzhan'a sorulacak).
+- Git teslimi: `feature/platform-gpu-native-humble` → `origin` (bu kayıt). `develop` teslimi kabul koşularından sonra.
+- Handoff ve bağımlılıklar: diğer ekiplerin Docker akışı değişmedi.
+- Açık riskler ve TBD:
+  - Xid 154 bellek baskısı olmadan da tekrar ederse ekran kartının çalışırken uykuya geçmesi (runtime D3) incelenecek.
+  - Kullanıcı alanında `numpy` 1.26.4 ile sistem SciPy arasında uyarı var.
+  - Drone projesi Jazzy + Harmonic'ti; 22.04'te uyarlanması gerekiyor.
+  - Geçici şifresiz sudo iş bitince kaldırılacak.
+- Sonraki adım: yeniden başlatma → `nvidia-smi` + Wi-Fi kontrolü → EXP_PLATFORM_001 kabul koşuları.
+
 ## 2026-12-02 (gün boyu) — PLATFORM-VEG-065 — Ekran kartı, yerli 22.04 yolu, profil tasarımı, yedek, ot/engel ayrımı V1
 
 - Kayıt durumu: IN_PROGRESS (`feature/platform-gpu-native-humble`, `origin`'e gönderildi; henüz `develop`'ta değil)

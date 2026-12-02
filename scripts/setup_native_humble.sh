@@ -12,6 +12,11 @@ IGN_PHYSICS_VERSION=5.4.0
 GLIM_VERSION=1.2.2
 ONNXRUNTIME_VERSION=1.23.2
 step() { printf '\n== %s\n' "$*"; }
+# Parallel compile jobs bounded by memory (~2.5 GB per DART translation unit): with nproc on a 16-thread,
+# 15 GB laptop without swap the DART build ran out of memory and took the NVIDIA driver down (EXP_PLATFORM_001).
+JOBS=$(( $(awk '/MemTotal/ {print int($2/1024/1024)}' /proc/meminfo) * 2 / 5 ))
+(( JOBS < 1 )) && JOBS=1
+(( JOBS > $(nproc) )) && JOBS=$(nproc)
 
 step "0. checks"
 . /etc/os-release
@@ -55,13 +60,13 @@ else
   git clone -q --depth 1 --branch "${DART_TAG}" https://github.com/dartsim/dart.git
   cmake -S dart -B dart/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/dart613 \
     -DDART_BUILD_DARTPY=OFF -DDART_BUILD_EXTRAS=OFF -DDART_BUILD_GUI_OSG=OFF -DDART_ENABLE_SIMD=OFF -DBUILD_TESTING=OFF
-  cmake --build dart/build -j"$(nproc)" && sudo cmake --install dart/build
+  cmake --build dart/build -j"${JOBS}" && sudo cmake --install dart/build
   test -f /opt/dart613/include/dart/constraint/ContactSurface.hpp
   git clone -q --depth 1 --branch "ignition-physics5_${IGN_PHYSICS_VERSION}" https://github.com/gazebosim/gz-physics.git
   cmake -S gz-physics -B gz-physics/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/opt/dart613 \
     -DBUILD_TESTING=OFF -DSKIP_bullet=ON -DSKIP_tpe=ON | tee configure.log
   grep -q "dart/constraint/ContactSurface.hpp - found" configure.log
-  cmake --build gz-physics/build --target ignition-physics5-dartsim-plugin -j"$(nproc)"
+  cmake --build gz-physics/build --target ignition-physics5-dartsim-plugin -j"${JOBS}"
   test -f "${plugin}"
   sudo cp "${plugin}" "${plugin}.jammy-orig" 2>/dev/null || true
   sudo cp "gz-physics/build/lib/libignition-physics5-dartsim-plugin.so.${IGN_PHYSICS_VERSION}" "${plugin}"
@@ -89,7 +94,8 @@ step "5. detector runtime (detections:=true; user site, numpy < 2 for the Humble
 python3 -m pip install --user --quiet "numpy<2" "onnxruntime==${ONNXRUNTIME_VERSION}"
 
 step "6. workspace dependencies"
-source /opt/ros/humble/setup.bash
+# ROS setup files read unset variables (AMENT_TRACE_SETUP_FILES): source them without nounset.
+set +u; source /opt/ros/humble/setup.bash; set -u
 rosdep install --from-paths "${ROOT}/ros2_ws/src" --ignore-src -r -y --rosdistro humble \
   --skip-keys "glim_ros rover_interfaces" || echo "rosdep reported missing keys (see above)"
 

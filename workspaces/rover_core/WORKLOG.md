@@ -1,5 +1,22 @@
 # Worklog - Rover Core
 
+## 2026-12-02 (gece) - Yerli Ubuntu 22.04 kurulumu (platform B), ilk kabul denemesi
+
+- İnsan sorumlu: Oğuzhan Elmas ("Oradaki her şeyi hallet ve kur"; "hiç durmadan gereken bütün sürücüleri, nvidia, ros falan filan ... benden onay beklemeden kur")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` (dal `feature/platform-gpu-native-humble`)
+- Yapılanlar:
+  - Makine Ubuntu 22.04.5'e geçti (çekirdek 6.8.0-149). Ev dizini SSD'deki tar yedeğinden geri yüklendi (Oğuzhan).
+  - Programlar yedekteki `kurulum_22.04/yeniden_kur.sh` ile kuruldu: NVIDIA 595.112.07 open, CUDA 13.0, Docker + NVIDIA Container Toolkit, Chrome, AI masaüstü uygulaması, AI sohbet uygulaması, VS Code + eklentiler, AI IDE, Zoom, Parsec, Sunshine, Tailscale, ZeroTier, CLI'lar.
+  - Wi-Fi (RTL8852BE-VT `10ec:b520`): 6.8 çekirdeğinde yok. Çekirdek dışı `morrownr/rtw89` DKMS ile kuruldu (Oğuzhan kendi terminalinde; otomatik denetim yönetici yetkili çekirdek modülü kurulumunu engelledi).
+  - `setup_native_humble.sh` ilk kez gerçek makinede çalıştı:
+    - DART derlemesi 16 paralel işle belleği bitirdi (takas yoktu). OOM, VS Code'u ve AI IDE'yi kapattı, NVIDIA sürücüsü de düştü (Xid 154).
+    - 16 GB `/swapfile` eklendi. Betik artık derleme iş sayısını belleğe göre sınırlıyor (15 GB → 6).
+    - 6. adımda ROS `setup.bash` `set -u` altında düşüyordu (`AMENT_TRACE_SETUP_FILES`); düzeltildi. Çıkış 0, 10 ROS paketinde yama düzeyinde kayma.
+  - `colcon build` 12/12.
+  - EXP_PLATFORM_001 açıldı (plan ve ölçüt koşudan önce). Deneme 1 geçersiz: ekran kartı Xid 154 sonrası çalışmıyordu, duman testi zaman aşımı. Yeniden başlatmadan sonra aynı planla tekrar.
+- Sonuç: yığın kurulu ve derleniyor. Kabul koşuları yeniden başlatma sonrasına kaldı.
+
 ## 2026-12-02 (gün boyu) - Platform A/B, sim/gerçek profil tasarımı, yedek, ot/engel ayrımı V1
 
 - İnsan sorumlu: Oğuzhan Elmas ("Yazılım dockerdan çıkarılacak ..."; "Otu engelden ayırma işi çok önemli"; "Benden haber bekleme akşama kadar çalış")

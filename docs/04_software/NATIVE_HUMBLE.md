@@ -9,6 +9,8 @@ Performance note: running natively does not by itself lower the CPU load; the co
 1. Before wiping anything: boot the 22.04.5 live USB, try Wi-Fi, display, audio, touchpad. Newer laptops can need a newer kernel or an out-of-tree Wi-Fi driver; keep an Ethernet cable at hand.
 2. NVIDIA: RTX 50-series laptops are reported to work on 22.04 only with the open driver (`nvidia-driver-570-open` or newer from `ppa:graphics-drivers/ppa`). Check with `nvidia-smi`.
 3. Docker (for AI/frontend) and the NVIDIA Container Toolkit as in the vendor instructions.
+4. Swap: the 22.04 desktop installer can leave a machine without swap. With 15 GB RAM and no swap the DART build ran out of memory and the NVIDIA driver went down with it (`Xid 154`, GPU reset required until reboot; EXP_PLATFORM_001). Add a swap file before building (`sudo fallocate -l 16G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile`, plus `/swapfile none swap sw 0 0` in `/etc/fstab`). `setup_native_humble.sh` now also bounds compile jobs by memory.
+5. Wi-Fi on the HP Victus 15-fa2 (Realtek RTL8852BE-VT, `10ec:b520`): not supported by the 22.04 HWE 6.8 kernel. The out-of-tree driver https://github.com/morrownr/rtw89 (DKMS) lists it; install it from a root terminal yourself, per its README.
 
 ## 2. ROS stack (same as `docker/Dockerfile.sim`)
 
@@ -24,6 +26,8 @@ cd ros2_ws && colcon build --symlink-install
 - `native_env.sh` exports the same variables the containers get from `compatibility/env/<profile>.env.example`, with `CYCLONEDDS_URI` pointing to this checkout and `IGN_PARTITION=GZ_PARTITION`.
 
 ## 3. Tests
+
+- Local CI validators (`interfaces/tests/validate_*.py`) need `jsonschema` 4.x; Jammy's `python3-jsonschema` is 3.2 and is what the ROS nodes use. Keep them apart: `uv venv --python 3.10 ~/venvs/ika-ci && VIRTUAL_ENV=~/venvs/ika-ci uv pip install jsonschema PyYAML`, then `for v in interfaces/tests/validate_*.py; do ~/venvs/ika-ci/bin/python "$v" || break; done` (same packages as `.github/workflows/contracts.yml`). `validate_repository.py` skips the in-tree colcon output.
 
 ```bash
 bash scripts/run_sim_acceptance.sh test_sim_smoke                     # one test
