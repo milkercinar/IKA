@@ -93,6 +93,8 @@ Aday `6a1509a` (eğim, çukur/hendek koşu 1) ve ürün kodu aynı `b788e51` (ya
 - `test_sim_survey` 1/1 (4795 s; 12.00 m² istenen = ulaşılabilir = geçerli, bozulmuş/bilinmeyen/erişilemeyen 0, `ALL_REACHABLE_CELLS_VISITED`).
 - `test_sim_hazard`, `test_sim_survey_localization`, `test_sim_survey_detector_silence`, `test_sim_survey_battery`, `test_sim_gateway_stop`, `test_sim_gateway_detections`: 6/6.
 - Konteynerde `colcon test` `rover_navigation` + `rover_localization`: hata 0, başarısız 0.
+- `test_sim_survey_faults` 1/1, `test_sim_gateway_survey` 1/1.
+- `test_sim_gateway_reconnect` çalıştırıcıda koşulamadı: broker kesinti düzeneği (dosya protokolü, test belgesinde) çok koşulu çalıştırıcıda yok; test açık iletiyle düştü ("no broker outage harness"). Kod regresyonu değil; teslimden önce düzenekle ayrıca koşulacak.
 
 ## Yorum
 

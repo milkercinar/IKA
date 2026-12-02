@@ -26,7 +26,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
   - `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md,experiments/EXP_ROBUST_00{1..5}.md}`, `people/oguzhan_elmas/MVP_PLAN.md`, bu dosya.
 - Kararlar ve contract etkisi: ROS 1.5.0 içinde kaldı (ADR 2026-12-01'e DDS sonucu eklendi). Ortak CycloneDDS ayarı 32 → 64 (diğer ekiplerin konteynerleri dosyayı ana kopyadan okur; `develop`'a gidince geçerli olur). Test eşikleri değişmedi.
 - Doğrulama: sayılı C2 `ika-r8`'de (yukarıda); duman 8/8; `test_sim_survey` 1/1; konteynerde `colcon test` (`rover_navigation`, `rover_localization`) hata 0; yerel CI doğrulayıcıları 6/6.
-- Çalıştırılmayanlar: `test_sim_survey` ×10; ağ geçidi survey/reconnect ve yer istasyonu arka uç testleri; `test_sim_survey_faults` (sabah sırası, sonucu ayrı kayıtta).
+- Çalıştırılmayanlar: `test_sim_survey` ×10; `test_sim_gateway_reconnect` (broker kesinti düzeneği gerekiyor; çalıştırıcıda yok, açık iletiyle düştü); `test_sim_ground_station_backend`. `test_sim_survey_faults` ve `test_sim_gateway_survey` 1/1 geçti.
 - Git teslimi: feature dalında `6a1509a`, `6afd582`, `b52e9a4`, `b788e51`, `a6b7ffe`, `8bf2301`, `7ed111e` ve bu kayıt; `develop` bekliyor; dal `origin`'e gönderilmedi.
 - Handoff ve bağımlılıklar: ROS 1.5.0 ve CycloneDDS sınırı diğer ekiplere duyurulacak (teslimde HANDOFF).
 - Açık riskler ve TBD: ot/örtü ayrımı (8/10); GNSS σ 0.5 m bedeli; dejenere sürüşte GNSS yok; eşleme recall'u 3 koşuda 0.947; Nav2 Humble kapanışında nadir çökme.
