@@ -1,5 +1,10 @@
 # Status - Ground Station
 
+## 2026-12-01 - GS-TURAN-GROUND-LAYOUT-001 W10 TURAN Ground ekran düzeni
+
+- Ekran TURAN Ground tasarımına taşındı: üstte 6 sekme; Operasyon tek ekranda rover kartı, hızlı komutlar, kamera, harita + görev komutları, 3B harita, görev durumu, katmanlar ve uyarılar.
+- Sözleşmede olmayan kutular (RTK kalitesi, sıcaklık, duraklat, manuel kontrol, panorama, modül, şerit aralığı/hız, tahmini süre) "yok/TBD" yazıyor; referans görseldeki sayılar gösterilmiyor. Ekrandaki Durdur fiziksel E-stop değildir notu eklendi.
+
 ## 2026-12-01 - GS-PARITY-LATENCY-001 W09 eşitlik ve gecikme
 
 - Fake Rover artık Gazebo ile aynı tamamlama kodunu ve batarya tepkisini veriyor; EXP_GCS_003'ün Fake tarafı yeniden koşuldu (EXP_GCS_004).

@@ -1,15 +1,15 @@
 # Aktif Görev - Ground Station
 
-Status: DONE
+Status: REVIEW
 
 - Son güncelleme: 2026-12-01
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (kod, ölçüm aracı, test, kayıt taslakları). Zeynep Mac'te uyguladı ve ölçtü.
-- Görev kimliği: GS-PARITY-LATENCY-001 (W09)
-- Branch: `feature/gs-parity-latency`
-- Amaç: Yer istasyonunun eşitliğini (ekrana giden = roverın gönderdiği; Fake ve Gazebo aynı davranış) ve gecikmesini ölçmek, `EXP_GCS_###` olarak kaydetmek.
-- Ortak bileşen: MQTT contract yalnız okunur; Fake Rover ve backend'de küçük değişiklik; `_shared/HANDOFF.md`'ye iki yanıt.
-- Son doğrulama: 2026-12-01 EXP_GCS_004 3/3; EXP_GCS_005 A PASSED (rover->ekran p95 10.1 ms, durdur p95 10.0 ms), B PASSED (p95 9.6 ms, durdur p95 11.2 ms), 673 mesajda kayıp/değişen 0.
-- Blokaj notu: Gazebo ölçümü için TURAN uyanmalı.
-- Sonraki adım: W10 yazılım dondurma.
+- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı ve Fake Rover ile ekrana baktı.
+- Görev kimliği: GS-TURAN-GROUND-LAYOUT-001 (W10, yazılım dondurma öncesi)
+- Branch: `feature/gs-turan-ground-layout`
+- Amaç: Ekranı TURAN Ground referans tasarımına yaklaştırmak: 6 sekme, tek ekranlık Operasyon düzeni, yalnız sözleşmedeki veriler; eksik kutular "yok/TBD" ve nedeni.
+- Ortak bileşen: Yok. Yalnız `ground_station/frontend`; MQTT contract, backend ve Fake Rover değişmedi.
+- Son doğrulama: 2026-12-01 frontend 87 test + build; Fake Rover ile 6 sekme ve alan taraması ekranda denendi.
+- Blokaj notu: RTK kalitesi, panorama, duraklat, manuel kontrol, modül, şerit aralığı/hız için sözleşme kararı (Oğuzhan, ADR) gerekir.
+- Sonraki adım: PR incelemesi ve merge; W10 hata toplama.

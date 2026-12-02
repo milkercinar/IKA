@@ -1,5 +1,7 @@
-// Top bar: which rover, which mode, and whether every link in the chain
-// (browser -> backend -> broker) is up. Visible at a glance from a distance.
+// Top bar (W10, TURAN Ground design): name, the six section tabs, and the
+// connection state of every link in the chain (browser -> backend -> broker),
+// with the clock and date. Readable at a glance from a distance.
+import { clockParts, TABS, type TabKey } from "./operation";
 import type { Snapshot } from "./types";
 
 // "unknown": the screen cannot know (e.g. the broker while the backend is unreachable).
@@ -11,15 +13,28 @@ function Link({ label, state }: { label: string; state: "up" | "down" | "unknown
   );
 }
 
+// Simple line icons for the tabs, drawn in a 24x24 box.
+const ICONS: Record<TabKey, string> = {
+  ops: "M4 5h16v11H4zM9 20h6M12 16v4",
+  plan: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14",
+  map3d: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5",
+  modules: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  data: "M4 20V10M10 20V4M16 20v-8M22 20H2",
+  settings: "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2",
+};
+
 interface Props {
   snapshot: Snapshot | null;
   online: boolean;
   now: number;
+  tab: TabKey;
+  onTab: (tab: TabKey) => void;
 }
 
-export default function TopBar({ snapshot, online, now }: Props) {
-  const status = snapshot?.topics.telemetry_status?.message.data as { runtime_mode?: string } | undefined;
-  const clock = new Date(now).toLocaleTimeString("tr-TR", { hour12: false });
+export default function TopBar({ snapshot, online, now, tab, onTab }: Props) {
+  const { time, date } = clockParts(now);
+  const broker = !online ? "unknown" : snapshot?.broker_connected ? "up" : "down";
+  const allUp = online && broker === "up";
 
   return (
     <header className="topbar">
@@ -28,19 +43,27 @@ export default function TopBar({ snapshot, online, now }: Props) {
           <path d="M12 2 21 7v10l-9 5-9-5V7z" />
           <path d="M8 15l4-7 4 7-4-2z" />
         </svg>
-        <strong>İKA</strong>
-        <span>Ground Station</span>
+        <strong>TURAN</strong>
+        <span>Ground</span>
       </div>
-      <div className="chips">
-        <span className="chip">{snapshot?.rover_id ?? "rover yok"}</span>
-        {status?.runtime_mode && <span className="chip mode">{status.runtime_mode}</span>}
-      </div>
+      <nav className="nav-tabs" aria-label="bölümler">
+        {TABS.map((t) => (
+          <button key={t.key} className={t.key === tab ? "nav-tab on" : "nav-tab"} onClick={() => onTab(t.key)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[t.key]} /></svg>
+            {t.label}
+          </button>
+        ))}
+      </nav>
       <div className="links">
-        <Link label="Backend" state={online ? "up" : "down"} />
-        {/* The broker flag comes from the backend; with the backend gone it is only an old value. */}
-        <Link label="Broker" state={!online ? "unknown" : snapshot?.broker_connected ? "up" : "down"} />
-        <span className="meta">sözleşme {snapshot?.contract_version ?? "-"}</span>
-        <span className="clock">{clock}</span>
+        <span className={allUp ? "conn up" : "conn down"} title={`sözleşme ${snapshot?.contract_version ?? "-"}`}>
+          <Link label="Backend" state={online ? "up" : "down"} />
+          {/* The broker flag comes from the backend; with the backend gone it is only an old value. */}
+          <Link label="Broker" state={broker} />
+        </span>
+        <span className="clock">
+          <strong>{time}</strong>
+          <small>{date}</small>
+        </span>
       </div>
     </header>
   );

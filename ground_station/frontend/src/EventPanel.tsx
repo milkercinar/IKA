@@ -17,13 +17,25 @@ function download(list: GsEvent[]) {
   URL.revokeObjectURL(a.href);
 }
 
-export default function EventPanel({ events }: { events: GsEvent[] }) {
+// compact (W10, Operasyon page): "Uyarılar ve olaylar", no filter row, a
+// "Tümü" link that opens the full log in "Veri & Raporlar".
+export default function EventPanel({ events, compact = false, onAll }: {
+  events: GsEvent[];
+  compact?: boolean;
+  onAll?: () => void;
+}) {
   const [filter, setFilter] = useState<"all" | EventCategory>("all");
-  const shown = filterEvents(events, filter);
+  const shown = filterEvents(events, compact ? "all" : filter);
   const problems = events.filter((e) => e.level !== "info").length;
 
   return (
-    <section className="panel events">
+    <section className={compact ? "panel events compact" : "panel events"}>
+      {compact ? (
+        <div className="events-head">
+          <h2>Uyarılar ve olaylar {problems > 0 && <span>{problems} uyarı/hata</span>}</h2>
+          {onAll && <button className="link-btn" onClick={onAll}>Tümü</button>}
+        </div>
+      ) : (
       <div className="events-head">
         <h2>
           Olay kaydı <span>{events.length} olay{problems > 0 && ` · ${problems} uyarı/hata`}</span>
@@ -37,6 +49,7 @@ export default function EventPanel({ events }: { events: GsEvent[] }) {
           <button className="tab" onClick={() => download(events)} disabled={events.length === 0}>İndir</button>
         </div>
       </div>
+      )}
       {shown.length === 0 ? (
         <p className="empty">Henüz olay yok</p>
       ) : (
@@ -45,7 +58,7 @@ export default function EventPanel({ events }: { events: GsEvent[] }) {
             <li key={e.id} className={`ev ${e.level}`}>
               <time dateTime={e.time}>{clockText(e.time)}</time>
               <i title={LEVEL_WORD[e.level]} />
-              <span>{e.text}</span>
+              <span title={e.text}>{e.text}</span>
             </li>
           ))}
         </ol>
