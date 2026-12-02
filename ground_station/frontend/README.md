@@ -1,4 +1,4 @@
-# Ground Station frontend (GS-FRONTEND-001, v0.7 live front camera: GS-LIVE-CAMERA-001)
+# Ground Station frontend (GS-FRONTEND-001, v0.8 TURAN Ground layout: GS-TURAN-GROUND-LAYOUT-001)
 
 Zeynep's operator UI. It talks to the FastAPI backend (`ground_station/backend/`) through its agreed HTTP/WebSocket interface, never directly to ROS/DDS, MQTT or the Fake Rover process. Provider mode (`runtime_mode`) is displayed but does not select separate schemas or UI business paths.
 
@@ -60,6 +60,16 @@ Behaviour rules:
 - The detection panel is now "Ön kamera ve tespitler": the live video sits behind the detection boxes in the same 16:9 frame. A line under it says `Video canlı · 1280×720 · 15 fps · WebRTC`, "Bağlanıyor…", "Kamera yayını yok, 2 sn'de bir yeniden deneniyor" or why video is off (`VIDEO_TRANSPORT=TBD`, RTSP not playable in a browser, bad `GS_VIDEO_URL`). The boxes come from the newest detections message, not from the video frame itself, so they can lag the picture a little; the panel says so. "Büyüt" makes the panel large over the page (same connection).
 - Fake camera without Gazebo: `rover-mock-camera` in `ros2_ws/src/rover_mock/standalone` (ffmpeg test picture, clearly not a real camera).
 
+## v0.8 scope: TURAN Ground layout (GS-TURAN-GROUND-LAYOUT-001, W10)
+
+- The screen follows the TURAN Ground reference design (`docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md`): top bar with six tabs (Operasyon, Görev Planlama, 3B Harita, Modüller, Veri & Raporlar, Ayarlar), connection pill, clock and date. The last open tab is remembered per browser (`localStorage`, optional).
+- **Operasyon** is one screen without page scroll on a laptop (>= 1280 px wide; narrower windows stack and scroll): rover card, module card, quick commands (left); front camera with camera list, map with tool column and zoom, mission commands (centre); compact 3D map with an info box (bottom); mission status, map layers, alerts and events (right).
+- **Görev Planlama**: big map + mission commands, mission status, survey panel, mission list. **3B Harita**: big 3D view + layers, status, survey panel. **Modüller**: what the module page will show (all TBD) + hardware delivery list. **Veri & Raporlar**: full event log + mission list + rosbag records. **Ayarlar**: read-only connection, video and 3D settings.
+- Only contract data is shown. Boxes of the design without a contract field say "yok"/"TBD" with the reason as a tooltip (`src/operation.ts` `MISSING`): RTK quality, temperatures, pause, manual control, route follow, lane spacing / speed limit, ETA, panorama and side/rear cameras, modules, satellite/terrain base map, no-go layer, 3D export. The reference image's numbers (48 V, RTK FIX, cm accuracy) are not shown.
+- The red strip under the quick commands is a note, not a button: the physical E-stop is on the rover; the on-screen "Durdur" is a software `command/stop`.
+- Map zoom: `+`/`−` step through ±5, 10, 15, 25, 40 m (grid every 5 m when far).
+- All state stays in `App.tsx`, so switching tabs never loses a drawn polygon, picked target or layer choice.
+
 ## Run (macOS, from this folder)
 
 Start mosquitto, the Fake Rover and the backend first (see the backend README), then:
@@ -79,14 +89,19 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/useRover.ts` | One WebSocket, reconnects every 2 s when it drops; writes the screen's own link events |
 | `src/geometry.ts` | local_map metres <-> SVG pixels (y axis flipped) |
 | `src/MapView.tsx` | SVG grid, rover, trail, targets, survey layers, polygon being drawn, scale; click picks a target or adds a corner |
-| `src/MissionPanel.tsx` | Mode tabs, picked target or drawn area, buttons, active mission, history |
+| `src/MissionCommands.tsx` | Command tabs (Bölge Taraması, Noktasal Git, Rota Takip Et = TBD, Eve Dön), drawn area or picked target, TBD fields, send buttons, error text |
+| `src/MissionList.tsx` | Active mission and history |
+| `src/MissionStatus.tsx` | Progress, requested / scanned / left / unreachable area, ETA = yok |
+| `src/QuickCommands.tsx` | Quick command grid (pause and manual greyed out), E-stop note, module card |
+| `src/RoverCard.tsx` | Rover card: state, speed (km/h), battery (+ V if sent), RTK = unknown, local pose, heading, temperatures = yok, link, health |
+| `src/InfoPages.tsx` | Modüller and Ayarlar pages (read-only) |
+| `src/operation.ts` | Pure: tabs, "why missing" texts, state words, km/h, battery text, mission area summary, clock |
 | `src/survey.ts` | Pure: polygon checks, survey layers of the current mission, uncertain vs suspected |
 | `src/SurveyPanel.tsx` | Survey phase, progress, area bar, suspected / uncertain counts |
 | `src/gnss.ts` | Pure: low-GNSS-fix guard, position source and RTK fix text (fix is unknown in contract 1.1.0) |
 | `src/hardware.ts` | Pure: hardware delivery groups in fixed order, badge colours |
 | `src/HardwarePanel.tsx` | Hardware delivery status panel (read-only, from bom.yaml) |
-| `src/StatusPanel.tsx` | Telemetry tiles, operating state, health, rejected count |
-| `src/TopBar.tsx` | Rover id, runtime mode, backend/broker links, clock |
+| `src/TopBar.tsx` | Brand, six tabs, backend/broker pill, clock and date |
 | `src/styles.css` | Dark theme; all colours in `:root` |
 | `src/detections.ts` | Pure: class labels (backpack = İşaret nesnesi), 2-of-3 confirmation, empty / stale states, camera directions on the map |
 | `src/DetectionPanel.tsx` | Camera frame with boxes, object list, simulated badge, model version |
@@ -95,8 +110,8 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/EventPanel.tsx` | Event log panel with filters and CSV download |
 | `src/scene3d.ts` | Pure: 2D map layers -> 3D line lists (same colours, small z lift) |
 | `src/hazards.ts` | Pure: memory of every suspected point of the current survey (dropped ones too), list order |
-| `src/LayerToggles.tsx` | Layer switches above the map (survey, suspected points, camera directions) |
-| `src/App.tsx` | Joins the pieces; 2B harita / 3B bulut tabs; layer switches; event log under the map |
+| `src/LayerToggles.tsx` | "Harita katmanları" list: trail, planned route, scanned strip, mission area, suspected points, camera directions (+ no-go = TBD) |
+| `src/App.tsx` | Joins the pieces; six tabs; shared state for map, commands and layers |
 
 ## Tested browser behaviour (2026-10-29, macOS Safari, Fake Rover, ROVER_ID ika-dev-zeynep)
 

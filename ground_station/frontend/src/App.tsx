@@ -1,11 +1,13 @@
 // Puts the pieces together: live rover state from /ws, mission list from
-// /api/missions, and what the map and buttons share (map mode, picked target,
-// polygon being drawn, last sent target / survey area).
-// The main column switches between the 2D map and the 3D colored cloud
-// (both draw the same layers); the event log sits under it.
-// W07: layer switches above both views, the camera directions of detected
+// /api/missions, and what the map and buttons share (command tab, picked
+// target, polygon being drawn, last sent target / survey area).
+// W07: layer switches for 2D and 3D, the camera directions of detected
 // objects, and the memory of every suspicious point (hazards.ts).
 // W08: live front-camera video under the detection boxes (useVideo.ts).
+// W10: the TURAN Ground layout. Six tabs in the top bar; "Operasyon" is the
+// one-screen operator view (rover, camera, map + commands, 3D, status, layers,
+// alerts). The other tabs show the same panels larger. All state lives here,
+// so switching tabs never loses a drawing or a selection.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import * as api from "./api";
 import BagsPanel from "./BagsPanel";
@@ -13,14 +15,19 @@ import DetectionPanel from "./DetectionPanel";
 import { cameraOverlay, detectionView } from "./detections";
 import EventPanel from "./EventPanel";
 import HardwarePanel from "./HardwarePanel";
+import { ModulesInfo, SettingsInfo } from "./InfoPages";
 import LayerToggles, { ALL_LAYERS, type LayerKey, type VisibleLayers } from "./LayerToggles";
 import { mergeEvents } from "./events";
 import MapView, { type MapMode } from "./MapView";
-import MissionPanel from "./MissionPanel";
-import StatusPanel from "./StatusPanel";
+import MissionCommands, { type CommandTab } from "./MissionCommands";
+import MissionList from "./MissionList";
+import MissionStatus from "./MissionStatus";
+import { missionSummary, TABS, type TabKey } from "./operation";
+import QuickCommands, { ModuleCard } from "./QuickCommands";
+import RoverCard from "./RoverCard";
 import SurveyPanel from "./SurveyPanel";
 import TopBar from "./TopBar";
-import { surveyLayers } from "./survey";
+import { polygonProblem, surveyLayers } from "./survey";
 import type { TrackedHazard } from "./hazards";
 import { isMissionActive, type Mission, type Point } from "./types";
 import { useRover } from "./useRover";
@@ -31,19 +38,41 @@ const CloudView = lazy(() => import("./CloudView"));
 
 const NONE: Point[] = []; // one shared empty list, so memo checks see "no change"
 const NO_HAZARDS: TrackedHazard[] = [];
+const TAB_KEY = "gs.tab"; // the last open tab, remembered per browser only
+
+function savedTab(): TabKey {
+  try {
+    const t = localStorage.getItem(TAB_KEY);
+    return TABS.some((x) => x.key === t) ? (t as TabKey) : "ops";
+  } catch {
+    return "ops";
+  }
+}
 
 export default function App() {
+  const [tab, setTab] = useState<TabKey>(savedTab);
   const [missions, setMissions] = useState<Mission[]>([]);
-  const [mode, setMode] = useState<MapMode>("target");
+  const [cmdTab, setCmdTab] = useState<CommandTab>("goto");
   const [target, setTarget] = useState<Point | null>(null);
   const [draft, setDraft] = useState<Point[]>([]);
   const [sent, setSent] = useState<{ point: Point; missionId: string } | null>(null);
   const [area, setArea] = useState<{ boundary: Point[]; missionId: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [screen, setScreen] = useState<"2d" | "3d">("2d");
   const [visible, setVisible] = useState<VisibleLayers>(ALL_LAYERS);
   const [selectedHazard, setSelectedHazard] = useState<string | null>(null);
+
+  // A map click draws a polygon corner only on the "Bölge Taraması" tab.
+  const mode: MapMode = cmdTab === "survey" ? "area" : "target";
+
+  const openTab = (t: TabKey) => {
+    setTab(t);
+    try {
+      localStorage.setItem(TAB_KEY, t);
+    } catch {
+      // private window: the tab is simply not remembered
+    }
+  };
 
   const refreshMissions = useCallback(() => {
     api.getMissions().then(setMissions).catch(() => {});
@@ -56,6 +85,8 @@ export default function App() {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const active = missions.find(isMissionActive) ?? null;
 
   // The sent target is drawn only while its mission is still active.
   const sentMission = sent && missions.find((m) => m.mission_id === sent.missionId);
@@ -78,9 +109,10 @@ export default function App() {
 
   // A layer switched off is simply not passed on: hidden in 2D and 3D alike, never deleted.
   const shown = {
-    boundary: visible.survey ? area?.boundary ?? NONE : NONE,
-    passed: visible.survey ? passed : NONE,
-    layers: visible.survey ? layers : { ...layers, route: NONE },
+    trail: visible.trail ? view.trail : NONE,
+    boundary: visible.area ? area?.boundary ?? NONE : NONE,
+    passed: visible.passed ? passed : NONE,
+    layers: visible.route ? layers : { ...layers, route: NONE },
     hazards: visible.hazards ? hazards : NO_HAZARDS,
     camera: visible.camera ? camera : null,
   };
@@ -94,14 +126,14 @@ export default function App() {
       draft: mode === "area" ? draft : NONE,
       passed: shown.passed,
       route: shown.layers.route,
-      trail: view.trail,
+      trail: shown.trail,
       sentTarget,
       picked: mode === "target" ? target : null,
       hazards: shown.hazards,
       selectedHazard,
       camera: shown.camera,
     }),
-    [shown.boundary, mode, draft, shown.passed, shown.layers.route, view.trail, sentTarget, target, shown.hazards, selectedHazard, shown.camera],
+    [shown.boundary, mode, draft, shown.passed, shown.layers.route, shown.trail, sentTarget, target, shown.hazards, selectedHazard, shown.camera],
   );
 
   // Everything is simulated until the physical rover reports runtime_mode "real".
@@ -118,73 +150,162 @@ export default function App() {
     }
   }
 
+  const navigate = () =>
+    target &&
+    run(async () => {
+      const accepted = await api.navigate(target);
+      setSent({ point: target, missionId: accepted.mission_id });
+    });
+  const survey = () =>
+    run(async () => {
+      const accepted = await api.survey(draft);
+      setArea({ boundary: draft, missionId: accepted.mission_id });
+      setDraft([]);
+    });
+  const stop = (id: string) => run(() => api.stop(id));
+  const returnHome = () => run(api.returnHome);
+
+  // "Görevi Başlat" sends what the command tab is set up for.
+  const surveyReady = mode === "area" && polygonProblem(draft) === null;
+  const startReady = surveyReady || (mode === "target" && target !== null);
+
+  const mapTools = (
+    <>
+      <button className={mode === "target" ? "tool on" : "tool"} title="Hedef seç (Noktasal Git)" onClick={() => setCmdTab("goto")}>◎</button>
+      <button className={mode === "area" ? "tool on" : "tool"} title="Alan çiz (Bölge Taraması)" onClick={() => setCmdTab("survey")}>⬠</button>
+      <button className="tool" title="Son köşeyi geri al" onClick={() => setDraft((d) => d.slice(0, -1))} disabled={draft.length === 0}>↶</button>
+      <button className="tool" title="Çizimi ve seçili hedefi temizle" onClick={() => { setDraft([]); setTarget(null); }} disabled={draft.length === 0 && !target}>✕</button>
+    </>
+  );
+
+  const map = (
+    <MapView
+      mode={mode}
+      pose={pose}
+      trail={shown.trail}
+      target={mode === "target" ? target : null}
+      sentTarget={sentTarget}
+      draft={mode === "area" ? draft : []}
+      boundary={shown.boundary}
+      passed={shown.passed}
+      layers={shown.layers}
+      hazards={shown.hazards}
+      selectedHazard={selectedHazard}
+      camera={shown.camera}
+      tools={mapTools}
+      onPick={(p) => (mode === "target" ? setTarget(p) : setDraft((d) => [...d, p]))}
+    />
+  );
+
+  const commands = (
+    <MissionCommands
+      tab={cmdTab}
+      mode={mode}
+      target={target}
+      draft={draft}
+      error={error}
+      onTab={setCmdTab}
+      onNavigate={navigate}
+      onSurvey={survey}
+      onUndo={() => setDraft((d) => d.slice(0, -1))}
+      onClear={() => setDraft([])}
+      onReturnHome={returnHome}
+    />
+  );
+
+  const status = <MissionStatus active={active} layers={layers} />;
+  const layerList = <LayerToggles visible={visible} onToggle={toggle} />;
+  const surveyPanel = <SurveyPanel layers={layers} hazards={hazards} selected={selectedHazard} onSelect={setSelectedHazard} />;
+  const loading = <section className="panel map-card">3B görünüm yükleniyor…</section>;
+  const scanned = missionSummary(layers.status)?.scanned ?? null;
+
   return (
     <div className="app">
-      <TopBar snapshot={view.snapshot} online={online} now={now} />
-      <main className="layout">
-        <div className="main-col">
-          <div className="view-tabs">
-            <button className={screen === "2d" ? "tab on" : "tab"} onClick={() => setScreen("2d")}>2B harita</button>
-            <button className={screen === "3d" ? "tab on" : "tab"} onClick={() => setScreen("3d")}>3B bulut</button>
-            <LayerToggles visible={visible} onToggle={toggle} />
-          </div>
-          {screen === "2d" ? (
-            <MapView
-              mode={mode}
-              pose={pose}
-              trail={view.trail}
-              target={mode === "target" ? target : null}
-              sentTarget={sentTarget}
-              draft={mode === "area" ? draft : []}
-              boundary={shown.boundary}
-              passed={shown.passed}
-              layers={shown.layers}
-              hazards={shown.hazards}
-              selectedHazard={selectedHazard}
-              camera={shown.camera}
-              onPick={(p) => (mode === "target" ? setTarget(p) : setDraft((d) => [...d, p]))}
+      <TopBar snapshot={view.snapshot} online={online} now={now} tab={tab} onTab={openTab} />
+
+      {tab === "ops" && (
+        <main className="ops">
+          <div className="col a-left">
+            <RoverCard snapshot={view.snapshot} now={now} online={online} missionRunning={active !== null} />
+            <ModuleCard />
+            <QuickCommands
+              startLabel={surveyReady ? "alan taraması (survey_area)" : "noktaya git (navigate)"}
+              canStart={startReady}
+              canGo={target !== null}
+              activeId={active?.mission_id ?? null}
+              onStart={surveyReady ? survey : navigate}
+              onGo={navigate}
+              onStop={stop}
+              onReturnHome={returnHome}
             />
-          ) : (
-            <Suspense fallback={<section className="panel map-card">3B görünüm yükleniyor…</section>}>
+          </div>
+          <div className="a-camera">
+            <DetectionPanel frames={view.detections} now={now} simulated={simulated} video={video} />
+          </div>
+          <div className="a-map">{map}</div>
+          <div className="a-cmd">{commands}</div>
+          <div className="a-cloud">
+            <Suspense fallback={loading}>
+              <CloudView pose={pose} overlay={overlay} compact scannedM2={scanned} />
+            </Suspense>
+          </div>
+          <div className="col a-right">
+            {status}
+            {layerList}
+            <EventPanel events={events} compact onAll={() => openTab("data")} />
+          </div>
+        </main>
+      )}
+
+      {tab === "plan" && (
+        <main className="page">
+          <div className="page-main">{map}</div>
+          <aside className="side">
+            {commands}
+            {status}
+            {surveyPanel}
+            <MissionList missions={missions} />
+          </aside>
+        </main>
+      )}
+
+      {tab === "map3d" && (
+        <main className="page">
+          <div className="page-main">
+            <Suspense fallback={loading}>
               <CloudView pose={pose} overlay={overlay} />
             </Suspense>
-          )}
-          <EventPanel events={events} />
-        </div>
-        <aside className="side">
-          <StatusPanel snapshot={view.snapshot} now={now} />
-          <DetectionPanel frames={view.detections} now={now} simulated={simulated} video={video} />
-          <SurveyPanel layers={layers} hazards={hazards} selected={selectedHazard} onSelect={setSelectedHazard} />
-          <MissionPanel
-            mode={mode}
-            target={target}
-            draft={draft}
-            missions={missions}
-            error={error}
-            onMode={setMode}
-            onNavigate={() =>
-              target &&
-              run(async () => {
-                const accepted = await api.navigate(target);
-                setSent({ point: target, missionId: accepted.mission_id });
-              })
-            }
-            onSurvey={() =>
-              run(async () => {
-                const accepted = await api.survey(draft);
-                setArea({ boundary: draft, missionId: accepted.mission_id });
-                setDraft([]);
-              })
-            }
-            onUndo={() => setDraft((d) => d.slice(0, -1))}
-            onClear={() => setDraft([])}
-            onStop={(id) => run(() => api.stop(id))}
-            onReturnHome={() => run(api.returnHome)}
-          />
-          <HardwarePanel simulated={simulated} />
-          <BagsPanel />
-        </aside>
-      </main>
+          </div>
+          <aside className="side">
+            {layerList}
+            {status}
+            {surveyPanel}
+          </aside>
+        </main>
+      )}
+
+      {tab === "modules" && (
+        <main className="page">
+          <div className="page-main"><ModulesInfo /></div>
+          <aside className="side"><HardwarePanel simulated={simulated} /></aside>
+        </main>
+      )}
+
+      {tab === "data" && (
+        <main className="page">
+          <div className="page-main"><EventPanel events={events} /></div>
+          <aside className="side">
+            <MissionList missions={missions} />
+            <BagsPanel />
+          </aside>
+        </main>
+      )}
+
+      {tab === "settings" && (
+        <main className="page">
+          <div className="page-main"><SettingsInfo snapshot={view.snapshot} online={online} /></div>
+        </main>
+      )}
     </div>
   );
 }

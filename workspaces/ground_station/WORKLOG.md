@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-01 - GS-TURAN-GROUND-LAYOUT-001 TURAN Ground ekran düzeni (W10)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep referans tasarımı seçti, Mac'te uyguladı ve Fake Rover ile denedi.
+- Görev: `GS-TURAN-GROUND-LAYOUT-001`, branch `feature/gs-turan-ground-layout`
+- Yapılanlar: Üst çubukta 6 sekme ve bağlantı kutusu; Operasyon ızgarası; yeni paneller RoverCard, QuickCommands (+ modül kartı, E-stop notu), MissionCommands, MissionStatus, MissionList, Harita katmanları listesi, Modüller ve Ayarlar sayfaları; harita araç sütunu ve yakınlaştırma; kamera kaynak listesi; küçük 3B panel ve bilgi kutusu; kısa uyarı listesi. Eksik veri için tek yerde neden metni (`operation.ts`).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; W10 hata toplama ve teslim belgeleri.
+
 ## 2026-12-01 - GS-PARITY-LATENCY-001 eşitlik ve gecikme ölçümü (W09)
 
 - İnsan sorumlu: Zeynep Çakır

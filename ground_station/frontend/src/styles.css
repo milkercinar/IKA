@@ -331,3 +331,228 @@ button.ghost { padding: 4px 10px; font-size: 12px; background: transparent; colo
 .hz-dot.uncertain { border: 2px solid var(--warn); }
 .hz-dot.dropped { border: 1.5px dashed var(--muted); }
 .view-tabs { align-items: center; flex-wrap: wrap; }
+
+/* ---------- W10: TURAN Ground layout ----------
+   Top bar with six tabs. "Operasyon" is one screen without page scroll on a
+   laptop: left column (rover, module, quick commands), centre (camera, map +
+   commands, 3D), right column (status, layers, alerts). Below 1280 px wide the
+   grid becomes two columns and the page scrolls. */
+:root { --na: #6b7a8c; --panel-hi: #121a24; }
+.topbar { gap: 14px; padding: 6px 14px; background: linear-gradient(180deg, #0d141d, #0a0f16); }
+.brand strong { font-size: 18px; letter-spacing: 0.08em; }
+.brand span { color: var(--text); font-size: 18px; font-weight: 300; }
+.nav-tabs { display: flex; gap: 4px; flex: 1; justify-content: center; flex-wrap: wrap; }
+.nav-tab { display: flex; align-items: center; gap: 8px; padding: 9px 16px; background: transparent; border: 1px solid transparent; color: var(--muted); font-weight: 600; font-size: 14px; border-radius: 8px; }
+.nav-tab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.nav-tab:hover { color: var(--text); background: var(--panel-2); filter: none; }
+.nav-tab.on { color: #fff; background: linear-gradient(180deg, #2b8ef0, #1d6fd0); border-color: #3ea6ff; box-shadow: 0 0 16px #3ea6ff44; }
+.conn { display: flex; gap: 12px; padding: 5px 10px; border-radius: 8px; border: 1px solid #2fd08a55; background: #2fd08a10; }
+.conn.down { border-color: #ff4d5e66; background: #ff4d5e10; }
+.clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.clock strong { font-size: 15px; font-weight: 600; }
+.clock small { font-size: 11px; color: var(--muted); font-family: inherit; }
+.na { color: var(--na) !important; font-style: normal; }
+.live-tag { margin-left: 8px; padding: 1px 7px; border-radius: 4px; background: #2fd08a; color: #04121f; font-size: 10px; letter-spacing: 0.06em; }
+.panel { padding: 12px 14px; }
+.panel h2 { margin-bottom: 10px; }
+
+/* Operasyon grid */
+.ops {
+  flex: 1; min-height: 0; padding: 10px; gap: 10px; display: grid;
+  grid-template-columns: 290px minmax(0, 1fr) 300px 280px;
+  grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 0.7fr);
+  grid-template-areas: "left camera camera right" "left map cmd right" "left cloud cloud right";
+}
+.ops > div { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.ops > div > .panel { flex: 1; min-height: 0; }
+.ops .col { gap: 10px; overflow-y: auto; }
+.ops .col > .panel { flex: 0 0 auto; }
+.a-left { grid-area: left; } .a-right { grid-area: right; } .a-camera { grid-area: camera; }
+.a-map { grid-area: map; } .a-cmd { grid-area: cmd; } .a-cloud { grid-area: cloud; }
+.ops .a-right > .events { flex: 1 1 auto; min-height: 160px; }
+@media (max-width: 1280px) {
+  .app { height: auto; min-height: 100vh; }
+  .ops { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto;
+    grid-template-areas: "camera camera" "map cmd" "cloud cloud" "left right"; }
+  .a-map { height: 520px; } .a-camera { height: auto; } .a-cloud { height: 360px; }
+  .ops .col { overflow: visible; }
+}
+@media (max-width: 760px) {
+  .ops { grid-template-columns: minmax(0, 1fr); grid-template-areas: "camera" "map" "cmd" "cloud" "left" "right"; }
+  .topbar { flex-wrap: wrap; } .nav-tab { padding: 6px 10px; font-size: 13px; }
+}
+
+/* Other tabs: big main panel + side column */
+.page { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; padding: 12px; }
+.page-main { min-height: 0; display: flex; flex-direction: column; }
+.page-main > .panel { flex: 1; min-height: 0; }
+.page .side > .mission { flex: 0 0 auto; }
+@media (max-width: 960px) { .page { grid-template-columns: 1fr; } .page-main { min-height: 70vh; } }
+
+/* Rover card */
+.rover-card { display: flex; flex-direction: column; gap: 6px; }
+.rc-head { display: flex; align-items: center; gap: 8px; }
+.rc-head strong { font-size: 15px; letter-spacing: 0.02em; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-head .sim-tag { font-size: 11px; margin: 0; white-space: nowrap; }
+.dot-live { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.dot-live.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.rc-pic { width: 100%; height: 46px; }
+.rc-pic rect, .rc-pic circle, .rc-pic line { fill: #1b2532; stroke: #4c6075; stroke-width: 1.5; }
+.rc-pic .track { fill: #121a24; }
+.rc-pic .tool { fill: #2a3644; }
+.rc-state { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1px solid; }
+.rc-state.ok { color: var(--ok); border-color: #2fd08a77; background: #2fd08a14; }
+.rc-state.warn { color: var(--warn); border-color: #ffb34077; background: #ffb34012; }
+.rc-state.bad { color: var(--bad); border-color: #ff4d5e77; background: #ff4d5e12; }
+.rc-rows { display: flex; flex-direction: column; }
+.rc-row { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.rc-row svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.rc-row > span { color: var(--muted); }
+.rc-row strong { font-family: var(--mono); font-size: 13px; font-weight: 600; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.rc-row strong small { font-size: 11px; color: var(--muted); font-weight: 400; }
+.rc-row.warn strong { color: var(--warn); }
+.rc-row .bar { display: block; width: 110px; height: 4px; margin: 0; }
+.rc-row .bar span { display: block; height: 100%; background: var(--ok); border-radius: 2px; }
+.rc-row.warn .bar span { background: var(--warn); }
+.rover-card .states { margin-top: 4px; }
+
+/* Module card + quick commands */
+.mod-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; }
+.mod-row svg { width: 26px; height: 26px; fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
+.mod-row div { display: flex; flex-direction: column; font-size: 13px; }
+.mod-row small { font-size: 12px; }
+.qc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.qc { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px; font-size: 12px; font-weight: 600; background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); }
+.qc svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.qc.start { color: var(--ok); border-color: #2fd08a77; background: #2fd08a14; }
+.qc.start svg { fill: var(--ok); }
+.qc.halt { color: var(--bad); border-color: #ff4d5e77; background: #ff4d5e12; }
+.qc.halt svg { fill: var(--bad); }
+.estop-note { margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1.5px solid #ff4d5e99; background: #ff4d5e14; display: flex; flex-direction: column; gap: 2px; }
+.estop-note strong { color: var(--bad); font-size: 12px; letter-spacing: 0.02em; }
+.estop-note small { color: var(--muted); font-size: 11px; }
+
+/* Camera with the source list on the right */
+.det-panel { display: flex; flex-direction: column; overflow: hidden; }
+.cam-row { flex: 1; min-height: 0; display: flex; gap: 8px; }
+.cam-row .cam-wrap { flex: 1; min-width: 0; aspect-ratio: auto; min-height: 140px; }
+.cam-sources { list-style: none; margin: 0; padding: 0; width: 96px; display: flex; flex-direction: column; gap: 4px; }
+.cam-sources li { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); color: var(--na); }
+.cam-sources li small { font-weight: 400; font-size: 10px; }
+.cam-sources li.on { color: var(--text); border-color: var(--accent); box-shadow: 0 0 10px #3ea6ff33; }
+.cam-sources li.on small { color: var(--ok); }
+.ops .det-panel .det-list { max-height: 72px; overflow-y: auto; }
+.ops .det-panel .states, .ops .det-panel .detail { display: none; }
+.det-panel.big .states, .det-panel.big .detail { display: flex; }
+
+/* Map: tools on the left, base-map chips in the head */
+.map-wrap { position: relative; gap: 8px; }
+.map-tools { display: flex; flex-direction: column; gap: 6px; align-self: flex-start; }
+.tool { width: 34px; height: 34px; padding: 0; font-size: 16px; background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); }
+.tool.on { border-color: var(--accent); color: var(--accent); background: #3ea6ff1a; }
+.basemap { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line-2); font-size: 12px; cursor: help; }
+.basemap span { padding: 3px 10px; border-radius: 6px; color: var(--na); }
+.basemap span small { font-size: 10px; }
+.basemap span.on { background: var(--accent); color: #04121f; font-weight: 600; }
+
+/* Mission commands */
+.mcommands { display: flex; flex-direction: column; overflow-y: auto; }
+.mc-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 10px; }
+.mc-tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; font-size: 11px; font-weight: 600; background: var(--panel-2); color: var(--muted); border: 1px solid var(--line-2); }
+.mc-tab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.mc-tab.on { color: #fff; border-color: var(--accent); background: #3ea6ff22; }
+.mc-body { display: flex; flex-direction: column; gap: 4px; }
+.mc-body > strong { font-size: 14px; }
+.mc-field { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; padding: 2px 0 3px; border-bottom: 1px solid var(--line); }
+.mc-field > span { color: var(--muted); }
+.mc-field em { color: var(--muted); font-style: normal; }
+.mc-field code { padding: 2px 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line-2); font-size: 12px; }
+.mc-field code.accent { color: var(--accent); }
+.mc-tools { display: flex; gap: 6px; }
+button.wide { width: 100%; margin-top: 4px; }
+.mcommands .detail { color: var(--muted); font-size: 12px; margin: 0; }
+
+/* Mission status */
+.ms-head { display: flex; justify-content: space-between; align-items: baseline; }
+.ms-head h2 { margin: 0; }
+.ms-head code { font-size: 15px; color: var(--text); }
+.mstatus .bar { margin: 8px 0 10px; height: 6px; }
+.mstatus .bar div { background: linear-gradient(90deg, var(--ok), #6ee7b7); }
+.mstatus.stale { border-color: #ffb34066; }
+.ms-name { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.ms-name strong { flex: 1; }
+.ms-name em { flex: 1; color: var(--muted); font-style: normal; }
+.ms-line { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 0; }
+.ms-line > span { color: var(--muted); }
+.ms-line strong { font-family: var(--mono); font-weight: 600; font-size: 13px; text-align: right; overflow-wrap: anywhere; }
+.ms-line strong.ok { color: var(--ok); } .ms-line strong.bad { color: var(--bad); }
+.mstatus .detail { display: block; font-size: 12px; color: var(--muted); }
+
+/* Layers list */
+.layer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.layer-list label { display: grid; grid-template-columns: 16px 1fr 26px; gap: 8px; align-items: center; font-size: 13px; padding: 4px 0; cursor: pointer; color: var(--muted); }
+.layer-list li.on label { color: var(--text); }
+.layer-list li.off label { cursor: help; }
+.layer-list input { accent-color: var(--accent); margin: 0; }
+.layer-list i { height: 12px; width: 26px; border-radius: 3px; display: inline-block; }
+.lg-trail { background: var(--accent); height: 3px !important; }
+.lg-nogo { background: repeating-linear-gradient(45deg, #ff4d5e55 0 3px, transparent 3px 6px); border: 1px solid #ff4d5e88; }
+.layer-list .lg-hazard { width: 10px !important; height: 10px !important; justify-self: center; }
+.layer-list .lg-route { height: 0 !important; }
+.layer-list .lg-ray { width: 26px !important; }
+
+/* Compact event list on Operasyon */
+.events.compact { display: flex; flex-direction: column; }
+.events.compact .events-head { margin-bottom: 6px; flex-wrap: nowrap; }
+@media (max-width: 1280px) { .ops .a-right > .events { max-height: 380px; } }
+.events.compact .link-btn { padding: 0; color: var(--accent); text-decoration: none; font-size: 12px; }
+.events.compact .ev { grid-template-columns: 10px 1fr auto; font-size: 12px; }
+.events.compact .ev time { order: 3; }
+.page-main > .panel.events { display: flex; flex-direction: column; }
+
+/* Compact 3D panel: cloud + info box */
+.cloud-body { flex: 1; min-height: 0; display: flex; gap: 10px; }
+.cloud-body .cloud-wrap { flex: 1; min-width: 0; }
+.cloud-compact .map-head { margin-bottom: 6px; }
+.cloud-compact .cloud-wrap { min-height: 120px; }
+.cloud-info { width: 220px; margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-content: start; font-size: 12px; }
+.cloud-info dt { color: var(--muted); }
+.cloud-info dd { margin: 0; text-align: right; font-family: var(--mono); overflow-wrap: anywhere; }
+.cloud-info button { grid-column: 1 / -1; margin-top: 4px; }
+
+/* Modules + settings pages */
+.info-page h3 { margin-top: 4px; }
+.na-banner { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--line-2); color: var(--muted); font-size: 13px; }
+.todo-list { list-style: none; margin: 0; padding: 0; }
+.todo-list li { display: grid; grid-template-columns: 180px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.todo-list li span { color: var(--muted); }
+.info-page .detail { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 900px; }
+
+/* W10 fit fixes (Mac Safari, shorter window): the send button never scrolls
+   away, the map head stays on one line, the left column drops the rover
+   drawing on short screens, and alert lines stay one line each (full text on hover). */
+.mcommands button.wide { position: sticky; bottom: 0; box-shadow: 0 -8px 12px var(--panel); }
+.ops .map-head { flex-wrap: nowrap; margin-bottom: 6px; }
+.ops .map-head h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ops .map-head h2 span { display: none; }
+.ops .map-card { padding: 10px 12px; }
+.ops .mc-tabs { margin-bottom: 6px; }
+.ops .mc-tab { padding: 4px 2px; }
+.ops .rover-card { gap: 4px; }
+.ops .rc-row { padding: 4px 0; }
+.ops .quick h2, .ops .module-card h2 { margin-bottom: 6px; }
+.ops .qc { padding: 6px 4px; }
+.ops .estop-note { margin-top: 6px; padding: 6px 10px; }
+@media (max-height: 980px) {
+  .ops .rc-pic { display: none; }
+  .ops .module-card .mod-row { padding: 5px 8px; }
+  .ops .estop-note small { display: none; }
+}
+.events.compact .ev span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ops .det-panel:not(.big) .det-list { display: none; }
+.ops .det-panel:not(.big) .cam-row .cam-wrap { min-height: 0; }
+.ops .det-panel:not(.big) .cam-sources li { font-size: 10px; min-height: 0; overflow: hidden; }
+.ops .det-panel:not(.big) .video-line { margin-top: 4px; }
+.ops .cloud-info { gap: 3px 10px; }
+@media (max-height: 980px) { .ops .det-panel:not(.big) .cam-sources li small { display: none; } }

@@ -16,6 +16,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import { cloudUrl, getCloud, type CloudInfo } from "./api";
+import { MISSING } from "./operation";
 import { overlayLines, type Overlay } from "./scene3d";
 import type { LocalPose } from "./types";
 
@@ -79,7 +80,14 @@ function clearGroup(group: THREE.Group) {
   }
 }
 
-export default function CloudView({ pose, overlay }: { pose: LocalPose | null; overlay: Overlay }) {
+// compact (W10, Operasyon page): smaller head, no colour key, and an info box on the
+// right like the design's "3B Harita Bilgisi". Values the source does not give say "yok".
+export default function CloudView({ pose, overlay, compact = false, scannedM2 = null }: {
+  pose: LocalPose | null;
+  overlay: Overlay;
+  compact?: boolean;
+  scannedM2?: number | null;
+}) {
   const holder = useRef<HTMLDivElement>(null);
   const three = useRef<Scene3D | null>(null);
   const [info, setInfo] = useState<CloudInfo | null>(null);
@@ -200,15 +208,16 @@ export default function CloudView({ pose, overlay }: { pose: LocalPose | null; o
     }
   }, [overlay]);
 
+  const files = compact ? [] : info?.files ?? [];
   return (
-    <section className="panel map-card">
+    <section className={compact ? "panel map-card cloud-compact" : "panel map-card"}>
       <div className="map-head">
         <h2>
-          3B renkli bulut <span>map · z yukarı</span>
+          {compact ? "3B harita" : "3B renkli bulut"} <span>{compact ? "LiDAR + kamera · örnek" : "map · z yukarı"}</span>
           {info?.simulated !== false && <span className="sim-tag">simulated</span>}
         </h2>
         <div className="cloud-files">
-          {info?.files.map((f) => (
+          {files.map((f) => (
             <button key={f.name} className={f.name === file ? "tab on" : "tab"} onClick={() => setFile(f.name)}>
               {f.label}
             </button>
@@ -217,18 +226,39 @@ export default function CloudView({ pose, overlay }: { pose: LocalPose | null; o
           <button className="tab" onClick={() => three.current && frameRover(three.current)} disabled={!pose}>Rover</button>
         </div>
       </div>
-      <div className="legend legend-3d">
-        <span><i className="lg-rover" />rover</span>
-        <span><i className="lg-sent" />hedef</span>
-        <span><i className="lg-area" />tarama alanı</span>
-        <span><i className="lg-passed" />geçilen yol</span>
-        <span><i className="lg-route" />plan rota</span>
-        <span><i className="lg-hazard" />şüpheli</span>
-        <span><i className="lg-uncertain" />belirsiz</span>
-        <span><i className="lg-dropped" />listeden çıkan</span>
-        <span><i className="lg-ray" />kamera yönü</span>
-      </div>
+      {!compact && (
+        <div className="legend legend-3d">
+          <span><i className="lg-rover" />rover</span>
+          <span><i className="lg-sent" />hedef</span>
+          <span><i className="lg-area" />tarama alanı</span>
+          <span><i className="lg-passed" />geçilen yol</span>
+          <span><i className="lg-route" />plan rota</span>
+          <span><i className="lg-hazard" />şüpheli</span>
+          <span><i className="lg-uncertain" />belirsiz</span>
+          <span><i className="lg-dropped" />listeden çıkan</span>
+          <span><i className="lg-ray" />kamera yönü</span>
+        </div>
+      )}
+      <div className="cloud-body">
       <div className="cloud-wrap" ref={holder} />
+      {compact && (
+        <dl className="cloud-info">
+          <dt>Dosya</dt><dd>{info?.available ? file : "yok"}</dd>
+          <dt>Nokta sayısı</dt><dd>{points !== null ? points.toLocaleString("tr-TR") : "-"}</dd>
+          <dt>Kapsanan alan</dt><dd>{scannedM2 !== null ? `${scannedM2.toFixed(0)} m²` : "-"}</dd>
+          <dt>Çözünürlük</dt><dd className="na">yok</dd>
+          <dt>Aktarım</dt><dd className="na">canlı aktarım TBD</dd>
+          <button className="ghost" disabled title={MISSING.export3d}>Haritayı dışa aktar</button>
+        </dl>
+      )}
+      </div>
+      {compact ? (
+        <small className="cloud-foot">
+          {info && !info.available && "3B bulut dosyası yok (GS_CLOUD_DIR). "}
+          {error && <span className="error-inline">{error} </span>}
+          Örnek bulut; katmanlar 2B haritayla aynı veriden.
+        </small>
+      ) : (
       <small className="cloud-foot">
         {info && !info.available && "3B bulut dosyası yok (GS_CLOUD_DIR). "}
         {error && <span className="error-inline">{error} </span>}
@@ -236,6 +266,7 @@ export default function CloudView({ pose, overlay }: { pose: LocalPose | null; o
         örnek dosya {info?.package ?? ""}; canlı 3B aktarım henüz belirlenmedi. Katmanlar 2B haritayla aynı veriden çizilir; örnek bulut başka bir simülasyon sahnesinden olabilir, yerleri örtüşmeyebilir.
         <span className="axes-key"><i className="ax-x" />x ileri <i className="ax-y" />y sol <i className="ax-z" />z yukarı</span>
       </small>
+      )}
     </section>
   );
 }

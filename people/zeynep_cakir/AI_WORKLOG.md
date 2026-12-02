@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-01 — GS-TURAN-GROUND-LAYOUT-001 — W10 ekranı TURAN Ground tasarımına yaklaştırma
+
+- Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (Zeynep'in develop `107ab74` zip'i üzerinde, bulutta mosquitto + Fake Rover + backend + tarayıcı ile denendi). Hedef tasarımı Zeynep verdi; Mac'te betikle uyguladı, testleri koşturdu, ekrana Fake Rover ile baktı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: W10 öncesi ekranın TURAN Ground referans tasarımına (docs/07_ground_station/TURAN_GROUND_REQUIREMENTS.md) yaklaştırılması. Yalnız frontend.
+- Başlangıç durumu: develop `107ab74` (PR #53 dahil). Ekran tek sayfa: solda harita/3B sekmesi ve olay kaydı, sağda uzun panel sütunu.
+- Ayrıntılı yapılanlar: (1) Üst çubuk: TURAN Ground adı, Operasyon / Görev Planlama / 3B Harita / Modüller / Veri & Raporlar / Ayarlar sekmeleri, Backend/Broker kutusu, saat ve tarih. (2) Operasyon tek ekran: rover kartı (durum, km/sa hız, batarya + varsa volt, RTK = bilinmiyor, local_map konum, yön, sıcaklık = yok, bağlantı), modül kartı, hızlı komutlar (Görevi Başlat, Durdur, Eve Dön, Noktaya Git; Duraklat ve Manuel Kontrol gri), E-stop notu; ön kamera + kamera listesi; harita + araç sütunu + yakınlaştırma; görev komutları sekmeleri (Bölge Taraması, Noktasal Git, Rota Takip Et = TBD, Eve Dön; şerit aralığı ve hız limiti TBD); küçük 3B harita + bilgi kutusu; görev durumu (alan/taranan/kalan/ulaşılamadı, tahmini süre = yok); harita katmanları listesi (iz, rota, şerit, alan, şüpheli, kamera; yasak bölge = TBD); kısa uyarı listesi. (3) Diğer sekmeler aynı panelleri büyük gösterir; Modüller ve Ayarlar salt okunur. (4) Neden-yok metinleri `src/operation.ts` içinde tek yerde, testli.
+- Değiştirilen/oluşturulan dosyalar: ground_station/frontend/README.md; src/App.tsx, TopBar.tsx, MapView.tsx, CloudView.tsx, DetectionPanel.tsx, EventPanel.tsx, LayerToggles.tsx, styles.css; yeni src/operation.ts, operation.test.ts, RoverCard.tsx, QuickCommands.tsx, MissionCommands.tsx, MissionStatus.tsx, MissionList.tsx, InfoPages.tsx; silinen src/StatusPanel.tsx, MissionPanel.tsx; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: MQTT contract, backend ve Fake Rover değişmedi. Referans görseldeki değerler (48 V, RTK FIX, cm doğruluk, panorama) gösterilmez; kaynağı olmayan alan "yok/TBD". Ekrandaki Durdur yazılımsal `command/stop`'tur, fiziksel E-stop yerine geçmez.
+- Doğrulama: frontend 87 test + build (Mac çıktısı betikte). Fake Rover ile 6 sekme ve alan taraması ekranda denendi.
+- Çalıştırılmayanlar: Gazebo ile (TURAN uykuda); gerçek kamera ile canlı video bu görevde yeniden denenmedi.
+- Git teslimi: Branch feature/gs-turan-ground-layout; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan: RTK fix alanı, duraklat/rota takibi/yasak bölge komutları, şerit aralığı/hız, modül protokolü için ADR/sözleşme kararı.
+- Açık riskler ve TBD: 1280 px altı ekranda düzen kaydırmalı; uydu/arazi altlığı WGS84 + RTK kararına bağlı.
+- Sonraki adım: W10 hata toplama ve teslim belgeleri.
+
 ## 2026-12-01 — GS-PARITY-LATENCY-001 — W09 yer istasyonu eşitliği ve gecikme ölçümü
 
 - Kayıt durumu: DONE

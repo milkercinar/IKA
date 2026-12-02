@@ -9,7 +9,10 @@
 // The data is simulated until the physical rover exists: the "simulated"
 // badge is shown unless the rover reports runtime_mode "real".
 // "Büyüt" makes the panel large over the page; the same connection keeps playing.
+// W10 (TURAN Ground design): a camera list on the right. Only the front camera
+// exists in the contract; panorama and the other cameras say "yok".
 import { useState } from "react";
+import { MISSING } from "./operation";
 import { CONFIRM_FRAMES, CONFIRM_MIN, detectionView } from "./detections";
 import type { DetectionFrame } from "./types";
 import type { LiveVideo } from "./useVideo";
@@ -43,11 +46,13 @@ export default function DetectionPanel({ frames, now, simulated, video }: Props)
     <section className={classes.join(" ")}>
       <h2>
         Ön kamera ve tespitler
+        {live && <span className="live-tag">CANLI</span>}
         {simulated && <span className="sim-tag">simulated</span>}
         {view.state === "stale" && <span className="stale-tag">{view.ageS?.toFixed(0)} sn önce</span>}
         <button className="cam-size" onClick={() => setBig((b) => !b)}>{big ? "Küçült" : "Büyüt"}</button>
       </h2>
 
+      <div className="cam-row">
       <div className="cam-wrap">
         <video
           ref={video.videoRef}
@@ -74,6 +79,14 @@ export default function DetectionPanel({ frames, now, simulated, video }: Props)
               <text className="cam-empty" x={image.width_px / 2} y={image.height_px / 2}>{EMPTY_TEXT[view.state]}</text>
             ))}
         </svg>
+      </div>
+      <ul className="cam-sources" title={MISSING.panorama}>
+        <li className="na">Panoramik 360°<small>yok</small></li>
+        <li className="on">Ön kamera<small>{live ? "canlı" : "aktif"}</small></li>
+        <li className="na">Sol<small>yok</small></li>
+        <li className="na">Sağ<small>yok</small></li>
+        <li className="na">Arka<small>yok</small></li>
+      </ul>
       </div>
 
       <div className={`video-line ${video.phase}`}>
