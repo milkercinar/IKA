@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import logging
 import shutil
+import signal
 import subprocess
 import time
 
@@ -66,12 +67,40 @@ def main() -> None:
         raise SystemExit("ffmpeg not found. On the Mac: brew install ffmpeg")
     command = ffmpeg_command(args.url, fps=args.fps, ffmpeg=ffmpeg)
     log.info("fake camera -> %s (%dx%d, %d fps, TEST PICTURE, simulated)", args.url, WIDTH, HEIGHT, args.fps)
+    # A plain `kill` (SIGTERM, e.g. from a test script) stops the camera like Ctrl+C,
+    # and ffmpeg is always stopped with it: otherwise an orphan ffmpeg keeps
+    # publishing and a "camera lost" test would still see a picture (W09).
+    signal.signal(signal.SIGTERM, _stop)
+    proc: subprocess.Popen | None = None
     try:
         while True:
             started = time.monotonic()
-            code = subprocess.call(command)
+            proc = subprocess.Popen(command)
+            code = proc.wait()
             log.warning("ffmpeg stopped (code %s); is MediaMTX running? trying again in %.0f s", code, RESTART_S)
             # Do not spin if ffmpeg fails instantly.
             time.sleep(max(0.0, RESTART_S - (time.monotonic() - started)) or RESTART_S)
     except KeyboardInterrupt:
         log.info("fake camera stopped")
+    finally:
+        stop_child(proc)
+
+
+def _stop(_signum, _frame) -> None:
+    raise KeyboardInterrupt
+
+
+def stop_child(proc: subprocess.Popen | None, wait_s: float = 3.0) -> None:
+    """Stop ffmpeg if it is still running (terminate, then kill)."""
+    if proc is None or proc.poll() is not None:
+        return
+    proc.terminate()
+    try:
+        proc.wait(wait_s)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+
+
+if __name__ == "__main__":
+    main()

@@ -38,7 +38,8 @@ export function useRover(onMissionEvent: () => void) {
         const event = JSON.parse(msg.data) as WsEvent;
         setView((old) => applyEvent(old, event, new Date().toISOString()));
         if (event.type === "command_sent" || event.type === "snapshot" ||
-            (event.type === "rover_message" && event.topic === "mission_status")) {
+            (event.type === "rover_message" && event.topic === "mission_status") ||
+            (event.type === "event" && event.event.kind === "command_no_answer")) {
           onMissionEvent();
         }
       };

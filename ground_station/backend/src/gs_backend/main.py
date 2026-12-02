@@ -52,11 +52,16 @@ from .drafts import COMMAND_KEYS, DraftError, DraftStore
 from .events import EventLog
 from .gnss import gnss_guard
 from .hardware import hardware_status
+from .polygon import polygon_problem
 from .state import FINISHED_STATES, RoverState
 from .transport import BrokerUnavailable, RoverTransport
 from .video import video_info
 
 log = logging.getLogger("gs_backend")
+
+# W09: a mission command with no mission_status after this many seconds gets a
+# "no answer" warning (rover off, wrong rover_id, wrong broker).
+NO_ANSWER_AFTER_S = 10.0
 
 # Survey policy name sent with every survey_area command (same default as rover-mock-send).
 DEFAULT_SURVEY_POLICY = "survey-policy-v0.1"
@@ -124,11 +129,23 @@ def create_app(
     hub = WebSocketHub()
     transport.listeners.append(hub.publish_from_thread)
 
+    def check_unanswered() -> None:
+        for mission in transport.state.flag_unanswered(NO_ANSWER_AFTER_S):
+            transport.events.add(
+                "command_no_answer",
+                f"Görev {mission['mission_id'][:8]}: {round(NO_ANSWER_AFTER_S)} sn'dir rover yanıt vermedi "
+                "(rover açık mı, rover_id ve broker doğru mu?)",
+                category="command",
+                level="warn",
+                mission_id=mission["mission_id"],
+            )
+
     async def watch_clock() -> None:
         # Once a second: notice when the rover has gone quiet (RoverWatch.tick).
         while True:
             await asyncio.sleep(1)
             transport.watch.tick()
+            check_unanswered()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -168,6 +185,14 @@ def create_app(
         }
 
     def survey_data(boundary: list[dict], policy_version: str = DEFAULT_SURVEY_POLICY) -> dict:
+        # W09: the screen's polygon rule, also for API calls and approved drafts.
+        # Fewer than 3 corners is left to the schema (SCHEMA_INVALID), as before.
+        problem = polygon_problem(boundary) if len(boundary) >= 3 else None
+        if problem:
+            transport.events.add(
+                "command_refused", f"Tarama alanı gönderilmedi: {problem}", category="command", level="warn"
+            )
+            raise HTTPException(422, {"error": "POLYGON_INVALID", "reason": problem})
         return {
             "mission_id": str(uuid.uuid4()),
             "coordinate_system": "local_map",
@@ -303,6 +328,9 @@ def create_app(
             key, data = draft_command(draft)
         except DraftError as exc:
             raise HTTPException(exc.status, {"error": exc.code})
+        except HTTPException:
+            drafts.release(draft_id)  # e.g. POLYGON_INVALID: nothing went out
+            raise
         try:
             result = send(key, data)
         except HTTPException:

@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-02 — GS-VOICE-DRAFTS-001 — W08 sesli/yazılı istekleri üst düzey görev taslağına çevirme
+## 2026-12-02 — GS-E2E-DEMO-001 — W09 uçtan uca simülasyon demosu, kullanıcı hata durumları ve video taşıması
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, ölçüm aracını ve testleri Zeynep Çakır yazdı (Zeynep'in develop `1bcf6ec` zip'i üzerinde; bulutta mosquitto + Fake Rover + backend + MediaMTX + sahte kamera + tarayıcı ile denendi). Zeynep Mac'te betikle uyguladı, testleri ve EXP_GCS_006 koşusunu çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: deadlines.pdf W09 Ground Station ikinci satırı: "Uçtan uca simülasyon demo, kullanıcı hata durumları ve video taşımasını doğrula." Fake Rover (L0) ile tek bilgisayar; Gazebo (TURAN) kısmı açık.
+- Başlangıç durumu: develop `1bcf6ec` (PR #55 dahil). Uçtan uca akışın tek seferde doğrulandığı bir araç yoktu; kesişen alan yalnız ekranda engelleniyordu; kapalı rovera giden komut sonsuza kadar "gönderildi" kalıyordu; düğmeye iki kez hızlı basmak iki görev gönderebiliyordu; sahte kamera `kill` ile durunca ffmpeg arkada yayına devam ediyordu.
+- Ayrıntılı yapılanlar: (1) `ground_station/tools/gs_e2e_check.py`: operatör gibi yalnız HTTP API ile çalışır, broker'ı yandan dinleyip gerçekten ne gittiğini sayar; aşamalar demo, hatalar, rover kapalı/geri, broker kapalı/geri, video/kesinti/geri, rapor; eşikler dosyada sabit. Video, aiortc ile tarayıcının yaptığı gibi WebRTC/WHEP üzerinden gerçekten oynatılır. (2) Backend: `polygon.py` ile kesişen ya da 1 m²'den küçük alan `422 POLYGON_INVALID` (onaylı taslak dahil); 10 sn içinde hiç `mission_status` gelmeyen görev komutuna `no_answer_after_s` notu ve tek `command_no_answer` uyarısı; sesli istekte "engeli yok say" güvenlik atlatma olarak reddedilir; çok küçük sesli alan taslağı hazır olmaz. (3) Frontend: görev başlatan düğmeler istek bitene kadar kilitli ("Gönderiliyor…"), Durdur hiç kilitlenmez; yanıtsız görevde "yanıt yok" rozeti ve Görev durumunda açıklama; `POLYGON_INVALID` operatör diliyle. (4) Fake kamera: SIGTERM'de ffmpeg de durur (arkada yetim yayın kalmaz).
+- Değiştirilen/oluşturulan dosyalar: ground_station/tools/gs_e2e_check.py (yeni); ground_station/backend/src/gs_backend/polygon.py (yeni), main.py, state.py, drafts.py, tests/test_user_errors.py (yeni), tests/test_gs_e2e_check.py (yeni), tests/test_drafts.py, README.md; ground_station/frontend/src/App.tsx, MissionCommands.tsx, QuickCommands.tsx, MissionList.tsx, MissionStatus.tsx, types.ts, useRover.ts, styles.css, missions.test.ts, README.md; ros2_ws/src/rover_mock/standalone/src/rover_mock_gateway/fake_camera.py, tests/test_fake_camera.py, README.md; workspaces/ground_station/experiments/EXP_GCS_006.md (yeni) ve raw/EXP_GCS_006_results.jsonl (yeni); workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: MQTT contract değişmedi. Yeni hata kodu ve görev notu yalnız Ground Station'ın kendi HTTP uçlarında (alan kararı, DECISION_AUTHORITY). Yanıtsız görev aktif kalır, Durdur hep kullanılabilir; komutlar asla bekletilmez veya kendiliğinden yeniden gönderilmez.
+- Doğrulama: backend 159 passed, Fake Rover 34 test (A'da geçti), frontend  + build. EXP_GCS_006 Mac koşusu: 46/46 kontrol geçti (uçtan uca demo 12/12, kullanıcı hataları 12/12, rover kesintisi 5/5, broker kesintisi 7/7, video 10/10). Ayrıntı `workspaces/ground_station/experiments/EXP_GCS_006.md`.
+- Çalıştırılmayanlar: Gazebo Gateway ve gerçek Gazebo kamerası ile (TURAN uykuda; Gazebo kamerası için RTSP yayıncısı Rover Core'da bekliyor); Safari'nin kendisiyle otomatik oynatma (aynı WHEP ucu aiortc ile oynatıldı; Safari W08'de elle doğrulanmıştı).
+- Git teslimi: Branch feature/gs-e2e-demo; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan: TURAN uyanınca aynı araçla Gazebo koşusu (`MQTT_HOST` TURAN, video aşamaları RTSP yayıncısı gelince); VIDEO_TRANSPORT ADR'ı.
+- Açık riskler ve TBD: Tek bilgisayar ölçümü; Tailscale/saha ağı yok. Gazebo'nun görev yanıt süresi 10 sn'yi aşarsa "yanıt yok" erken görünebilir (geç yanıt notu siler).
+- Sonraki adım: PR merge; W10 fiziksel Gateway için endpoint konfigürasyonu (UI contract değişmeden), ardından yazılım dondurma.
+
+## 2026-12-02 — GS-VOICE-DRAFTS-001 — W08 sesli/yazılı istekleri üst düzey görev taslağına çevirme
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (Zeynep'in develop `05b9313` zip'i üzerinde, bulutta mosquitto + Fake Rover + backend + tarayıcı ile denendi). Zeynep Mac'te betikle uyguladı, testleri koşturdu, ekranda denedi ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Contract değişmedi. Ses yalnız tarayıcıda metne çevrilir (Safari/Chrome bunun için Apple/Google sunucusu kullanabilir); backend'e yalnız metin gelir. LLM kullanılmadı; ileride LLM aynı taslak biçimini doldurabilir, onay adımı değişmez. Ekrandaki Durdur fiziksel E-stop değildir.
 - Doğrulama: backend 136 test (+2 broker testi; Mac'te mosquitto açıkken 138), frontend 92 test + build. Bulutta Fake Rover ile uçtan uca: "x 5 y 3 noktasına git" -> onay -> görev tamamlandı; "0 0 ile 10 8 arasını tara" -> onay -> tarama başladı; "acil dur" -> onay -> görev iptal (safety_request); "ileri git 2 metre" reddedildi; "alanı tara" eksik bilgi. Mac çıktısı betikte.
 - Çalıştırılmayanlar: Gazebo ile (TURAN); gerçek mikrofonla konuşma tanıma bulutta denenemedi, Mac'te Safari/Chrome ile denenir.
-- Git teslimi: Branch feature/gs-voice-drafts; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-voice-drafts; commit `f5a5475`; PR #55, merge commit `1bcf6ec`.
 - Handoff ve bağımlılıklar: Oğuzhan/İlker: capture_image, inspect, generate_report için sözleşme komutu gelirse ayrıştırıcıya eklenir. W13: onaylı üst düzey eylemin Otonom ile denenmesi.
 - Açık riskler ve TBD: Ayrıştırıcı kurallı; beklenmedik cümle "anlaşılmadı" der (güvenli taraf). Konuşma tanıma doğruluğu tarayıcıya bağlı; operatör her zaman özeti ve haritadaki önizlemeyi görüp onaylar.
 - Sonraki adım: PR merge; W09 tam simülasyonda sesli görev açıklaması denemesi.

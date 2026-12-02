@@ -11,6 +11,9 @@
 // "Büyüt" makes the panel large over the page; the same connection keeps playing.
 // W10 (TURAN Ground design): a camera list on the right. Only the front camera
 // exists in the contract; panorama and the other cameras say "yok".
+// The frame always has the picture's own shape (16:9 for 1280x720), so the video
+// fills it with no black bars and nothing is cut off; the boxes stay on their
+// objects. The free space next to the frame shows the object list.
 import { useState } from "react";
 import { MISSING } from "./operation";
 import { CONFIRM_FRAMES, CONFIRM_MIN, detectionView } from "./detections";
@@ -37,6 +40,8 @@ export default function DetectionPanel({ frames, now, simulated, video }: Props)
   const image = view.data?.image ?? { width_px: 1280, height_px: 720 };
   const confirmed = view.items.filter((i) => i.confirmed).length;
   const live = video.phase === "live";
+  // The frame takes the real picture's shape once the video plays.
+  const shape = video.size ?? { width: image.width_px, height: image.height_px };
 
   const classes = ["panel", "det-panel"];
   if (view.state === "stale") classes.push("stale");
@@ -53,7 +58,7 @@ export default function DetectionPanel({ frames, now, simulated, video }: Props)
       </h2>
 
       <div className="cam-row">
-      <div className="cam-wrap">
+      <div className="cam-wrap" style={{ aspectRatio: `${shape.width} / ${shape.height}` }}>
         <video
           ref={video.videoRef}
           className={live ? "cam-video" : "cam-video hidden"}
@@ -71,14 +76,28 @@ export default function DetectionPanel({ frames, now, simulated, video }: Props)
               </g>
             );
           })}
-          {view.state !== "objects" &&
-            (live ? (
-              // Over a live picture the note goes to the corner, not over the middle.
-              <text className="cam-note" x={24} y={52}>{EMPTY_TEXT[view.state]}</text>
-            ) : (
-              <text className="cam-empty" x={image.width_px / 2} y={image.height_px / 2}>{EMPTY_TEXT[view.state]}</text>
-            ))}
+          {view.state !== "objects" && !live && (
+            // Over a live picture the note is in the list next to the frame instead.
+            <text className="cam-empty" x={image.width_px / 2} y={image.height_px / 2}>{EMPTY_TEXT[view.state]}</text>
+          )}
         </svg>
+      </div>
+      <div className="cam-side">
+        <div className="cam-side-title">Tespitler · doğrulanan {confirmed}</div>
+        {view.state === "objects" ? (
+          <ul className="det-list">
+            {view.items.map((item, i) => (
+              <li key={i} className={item.confirmed ? "" : "pending"}>
+                <i className={`dot ${item.kind}`} />
+                <span>{item.label}</span>
+                <small>{item.confirmed ? "doğrulandı" : "doğrulanıyor"}</small>
+                <code>%{(item.confidence * 100).toFixed(0)}</code>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="det-none">{EMPTY_TEXT[view.state]}</p>
+        )}
       </div>
       <ul className="cam-sources" title={MISSING.panorama}>
         <li className="na">Panoramik 360°<small>yok</small></li>
@@ -105,19 +124,6 @@ export default function DetectionPanel({ frames, now, simulated, video }: Props)
         )}
       </div>
       {live && <small className="detail">Kutular son tespit mesajından; videoyla kare kare eşleşmeyebilir.</small>}
-
-      {view.state === "objects" && (
-        <ul className="det-list">
-          {view.items.map((item, i) => (
-            <li key={i} className={item.confirmed ? "" : "pending"}>
-              <i className={`dot ${item.kind}`} />
-              <span>{item.label}</span>
-              <small>{item.confirmed ? "doğrulandı" : "doğrulanıyor"}</small>
-              <code>%{(item.confidence * 100).toFixed(0)}</code>
-            </li>
-          ))}
-        </ul>
-      )}
 
       <div className="states">
         <span className={confirmed ? "state ok" : "state"}>doğrulanan: {confirmed}</span>

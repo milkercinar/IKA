@@ -129,7 +129,7 @@ def numbers(t: str) -> list[float]:
 
 _SAFETY_BYPASS = re.compile(
     r"e-?stop|acil (stop|durdurma)\w* (kapat|devre)|güvenli\w* (kapat|devre|atla|kaldır)"
-    r"|engel\w* (algı\w* )?(kapat|atla|yoksay)|nav2|collision|çarpışma\w* (kapat|atla)"
+    r"|engel\w* (algı\w* )?(kapat|atla|yok ?say)|nav2|collision|çarpışma\w* (kapat|atla)"
 )
 _STOP = re.compile(r"\b(dur|durdur|durun|stop|iptal|vazgeç|kes)\b")
 _RETURN = re.compile(
@@ -318,6 +318,10 @@ def _survey(draft: dict, norm: str) -> dict:
         draft["problems"].append("İki köşenin x'leri ve y'leri farklı olmalı; yoksa alan bir çizgi olur.")
         return draft
     lo_x, hi_x, lo_y, hi_y = min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
+    if (hi_x - lo_x) * (hi_y - lo_y) < 1:
+        draft["summary"] = "Alan çok küçük."
+        draft["problems"].append("Alan 1 m²'den küçük; köşeleri en az 1 m² olacak şekilde söyleyin.")
+        return draft
     boundary = [
         {"x_m": lo_x, "y_m": lo_y},
         {"x_m": hi_x, "y_m": lo_y},

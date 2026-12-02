@@ -31,6 +31,7 @@ interface Props {
   canStart: boolean;
   canGo: boolean;
   activeId: string | null;
+  sending: boolean; // W09: a mission command is on its way (Stop is never locked)
   onStart: () => void;
   onGo: () => void;
   onStop: (missionId: string) => void;
@@ -48,7 +49,7 @@ export default function QuickCommands(props: Props) {
         <Cmd icon="pause" label="Duraklat" disabled title={MISSING.pause} />
         <Cmd icon="stop" label="Durdur" cls="halt" onClick={() => activeId && props.onStop(activeId)} disabled={!activeId}
           title="Aktif görevi durdurur (command/stop). Yazılımsal komuttur." />
-        <Cmd icon="home" label="Eve Dön" onClick={props.onReturnHome} />
+        <Cmd icon="home" label="Eve Dön" onClick={props.onReturnHome} disabled={props.sending} />
         <Cmd icon="target" label="Noktaya Git" onClick={props.onGo} disabled={!props.canGo}
           title={props.canGo ? "Seçili hedefe navigate gönderir" : "Önce haritada hedef seçin"} />
         <Cmd icon="manual" label="Manuel Kontrol" disabled title={MISSING.manual} />

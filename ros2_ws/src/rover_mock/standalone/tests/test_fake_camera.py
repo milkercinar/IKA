@@ -38,3 +38,39 @@ def test_ffmpeg_accepts_the_encoder_settings(tmp_path):
     cmd = ffmpeg_command(fps=5)[:-5] + ["-t", "1", "-f", "mp4", str(tmp_path / "x.mp4")]
     assert subprocess.call(cmd) == 0
     assert (tmp_path / "x.mp4").stat().st_size > 0
+
+
+def test_sigterm_also_stops_ffmpeg(tmp_path):
+    """W09: `kill` on the camera must not leave an orphan ffmpeg that keeps publishing."""
+    import os
+    import signal
+    import subprocess
+    import sys
+    import time
+
+    pid_file = tmp_path / "ffmpeg.pid"
+    fake = tmp_path / "ffmpeg"
+    fake.write_text(f"#!/bin/sh\necho $$ > {pid_file}\nexec sleep 60\n")
+    fake.chmod(0o755)
+    env = {**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}"}
+    cam = subprocess.Popen([sys.executable, "-m", "rover_mock_gateway.fake_camera"], env=env)
+    try:
+        for _ in range(100):
+            if pid_file.exists() and pid_file.read_text().strip():
+                break
+            time.sleep(0.05)
+        child = int(pid_file.read_text())
+        cam.send_signal(signal.SIGTERM)
+        cam.wait(10)
+        for _ in range(100):
+            try:
+                os.kill(child, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.05)
+        else:
+            os.kill(child, signal.SIGKILL)
+            raise AssertionError("ffmpeg was left running after SIGTERM")
+    finally:
+        if cam.poll() is None:
+            cam.kill()

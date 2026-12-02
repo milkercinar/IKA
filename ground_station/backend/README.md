@@ -36,9 +36,9 @@ Route names are this task's proposal; MQTT topics and JSON fields are frozen els
 | --- | --- | --- |
 | GET | `/api/health` | `status`, `rover_id`, `broker_connected`, `contract_version` |
 | GET | `/api/rover` | Snapshot: `pose.local_map`, `pose.wgs84` (kept separate), latest message per topic with `received_at` and `stale`, rejected-message counters |
-| GET | `/api/missions` | Missions sent or seen in this process, newest first (memory only; DB TBD) |
+| GET | `/api/missions` | Missions sent or seen in this process, newest first (memory only; DB TBD). GS-side notes: `superseded_by` (a newer mission ran), `no_answer_after_s` (W09: no `mission_status` within 10 s) |
 | POST | `/api/missions/navigate` | Body `{"coordinate_system": "local_map", "target": {"x_m", "y_m", "yaw_rad", "z_m"?}}`. Backend adds `mission_id` and `frame_id: map`, validates against `command_navigate.schema.json`, publishes `rover/{rover_id}/command/navigate` |
-| POST | `/api/missions/survey` | Body `{"boundary": [{"x_m", "y_m"}, ...], "policy_version"?}` (at least 3 corners, default policy `survey-policy-v0.1`). Backend adds `mission_id`, `coordinate_system: local_map`, `frame_id: map`, validates against `command_survey_area.schema.json`, publishes `rover/{rover_id}/command/survey_area`. Polygon shape (self-crossing, area limits) is checked by the rover, which answers on `mission/status` |
+| POST | `/api/missions/survey` | Body `{"boundary": [{"x_m", "y_m"}, ...], "policy_version"?}` (at least 3 corners, default policy `survey-policy-v0.1`). Backend adds `mission_id`, `coordinate_system: local_map`, `frame_id: map`, validates against `command_survey_area.schema.json`, publishes `rover/{rover_id}/command/survey_area`. W09: a self-crossing polygon or one under 1 m² is refused here with `422 POLYGON_INVALID` (same rule as the map, `polygon.py`); other limits (e.g. maximum area) are checked by the rover, which answers on `mission/status` |
 | POST | `/api/missions/{mission_id}/stop` | Body `{"reason"}` (default `operator_request`) -> `command/stop` |
 | POST | `/api/missions/return_home` | Body `{"reason"}` (default `operator_request`) -> `command/return_home` with new `mission_id`, `home_reference: configured_home` |
 | GET | `/api/cloud` | Colored 3D cloud files on offer: `available`, `simulated`, `frame`, `axes`, `transport`, `files[{name, label, size_bytes}]`. Read from `manifest.json` in `GS_CLOUD_DIR` (default `ai/samples/ground_station_v0.1`, the AI team's simulated sample). The 3D transport is TBD; this is a sample-file route, not a stream |
@@ -52,7 +52,7 @@ Route names are this task's proposal; MQTT topics and JSON fields are frozen els
 | POST | `/api/drafts/{draft_id}/reject` | Operator discards the draft; nothing is sent. Event `draft_rejected` |
 | GET | `/api/gnss` | Low-GNSS-fix guard (W06): `fix`, `absolute_allowed`, `wgs84_received`, `reason`. Absolute (WGS84) position is allowed only with `rtk_fixed`; contract 1.1.0 has no fix field, so `fix` is `unknown` and the guard is always on. See `gnss.py` |
 
-Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 SCHEMA_INVALID` (with schema error list), `409 GNSS_FIX_LOW` (WGS84 navigate blocked by the low-GNSS-fix guard; today always, because there is no fix field), `409 WGS84_DISABLED` (even with RTK fixed, WGS84 stays disabled until the georeference policy is accepted), `503 BROKER_DISCONNECTED` (commands are never queued for later).
+Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 SCHEMA_INVALID` (with schema error list), `409 GNSS_FIX_LOW` (WGS84 navigate blocked by the low-GNSS-fix guard; today always, because there is no fix field), `409 WGS84_DISABLED` (even with RTK fixed, WGS84 stays disabled until the georeference policy is accepted), `503 BROKER_DISCONNECTED` (commands are never queued for later). `422 POLYGON_INVALID` (W09: a survey polygon whose edges cross or whose area is under 1 m², the same rule the map uses; also for approved drafts; `reason` says which).
 
 `command/survey_area` and survey layers are a separate acceptance slice and are not exposed yet.
 
@@ -94,6 +94,19 @@ uv run --project ground_station/backend python ground_station/tools/gcs_latency.
 If the rover runs on another computer (Gazebo over Tailscale) the rover-timestamp numbers include the clock difference; the tool warns, and the backend share and the command round trip stay valid.
 
 Finding (EXP_GCS_005): with a default mosquitto, retained QoS 1 messages (status, mission) waited ~40 ms (Nagle + delayed ACK) and stop -> `cancelled` p95 was ~90 ms. The backend and the Fake Rover now set `TCP_NODELAY` on their MQTT socket; the broker needs `set_tcp_nodelay true` too (`ground_station/tools/mosquitto_dev.conf`). Both together: rover -> WebSocket p95 ~5 ms on one computer.
+
+## End-to-end demo, operator errors, video (GS-E2E-DEMO-001, W09)
+
+`ground_station/tools/gs_e2e_check.py` acts like the operator: it only uses the HTTP API and reads the answers back (missions, rover snapshot, event log); a side listener on the broker counts what really left the Ground Station. One call = one phase; between phases the B script stops/starts a program (rover, broker, camera, MediaMTX). Phases: `demo` (connect, navigate, survey with suspected points, typed/voice draft -> approve, stop, return home, event log, no video on MQTT), `errors` (bow-tie / tiny / 2-corner polygon, WGS84 target, missing field, driving words, safety bypass, missing coordinates, double approve, approve after reject, unknown draft: each refused and nothing reaches the broker; a too-large area is refused by the rover and its reason is shown), `rover_off` / `rover_back`, `broker_off` / `broker_back`, `video` / `video_lost` / `video_back` (RTSP stream, a real WebRTC/WHEP playback with aiortc like the browser, camera and MediaMTX loss and recovery). `report` prints the table. Thresholds are fixed in the file. Results: `workspaces/ground_station/experiments/EXP_GCS_006.md`.
+
+```bash
+uv run --project ground_station/backend --with aiortc==1.9.0 python ground_station/tools/gs_e2e_check.py demo --out /tmp/e2e.jsonl
+```
+
+Two backend rules came out of it:
+
+- `POST /api/missions/survey` (and an approved survey draft) refuses a polygon the map would refuse: `422 POLYGON_INVALID` (`polygon.py`). Fewer than 3 corners stays `422 SCHEMA_INVALID`.
+- A navigate / survey / return-home command that gets no `mission_status` at all within 10 s (`NO_ANSWER_AFTER_S`) gets the GS-side note `no_answer_after_s` in `/api/missions` and one `command_no_answer` warning event (rover off, wrong `rover_id` or broker). The mission stays active, so Stop stays available; a late answer clears the note.
 
 ## Consumer rules (state.py)
 

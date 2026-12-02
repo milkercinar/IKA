@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-02 - GS-E2E-DEMO-001 uçtan uca demo, kullanıcı hataları ve video (W09)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, ölçüm aracı, test, kayıt taslağı). Zeynep Mac'te uyguladı ve EXP_GCS_006'yı koşturdu.
+- Görev: `GS-E2E-DEMO-001`, branch `feature/gs-e2e-demo`
+- Yapılanlar: `ground_station/tools/gs_e2e_check.py` (demo, hatalar, rover/broker/kamera/MediaMTX kesintileri; aiortc ile gerçek WebRTC oynatma). Backend `POLYGON_INVALID`, yanıtsız görev uyarısı, "yok say" güvenlik atlatma reddi; frontend düğme kilidi ve "yanıt yok" rozeti; fake kamera SIGTERM'de ffmpeg'i durdurur. backend 159 passed, Fake Rover 34 test (A'da geçti), frontend  + build. EXP_GCS_006: 46/46 kontrol geçti (uçtan uca demo 12/12, kullanıcı hataları 12/12, rover kesintisi 5/5, broker kesintisi 7/7, video 10/10).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; TURAN uyanınca Gazebo koşusu; W10 fiziksel Gateway endpoint konfigürasyonu.
+
 ## 2026-12-02 - GS-VOICE-DRAFTS-001 sesli/yazılı istekten görev taslağı (W08)
 
 - İnsan sorumlu: Zeynep Çakır

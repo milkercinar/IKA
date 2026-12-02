@@ -1,5 +1,11 @@
 # Status - Ground Station
 
+## 2026-12-02 - GS-E2E-DEMO-001 W09 uçtan uca demo, hata durumları, video
+
+- Tek araç (`gs_e2e_check.py`) operatör gibi tüm akışı dener: bağlantı, noktaya git, tarama + şüpheli nokta, yazılı/sesli taslak onayı, durdur, eve dön; operatör hataları; rover ve broker kesintisi; kamera ve MediaMTX kesintisi. EXP_GCS_006 (Fake, Mac): 46/46 kontrol geçti (uçtan uca demo 12/12, kullanıcı hataları 12/12, rover kesintisi 5/5, broker kesintisi 7/7, video 10/10).
+- Kapatılan açıklar: kesişen/küçük alan backend'de de reddediliyor (`POLYGON_INVALID`); kapalı rovera giden komut 10 sn sonra "yanıt yok" uyarısı veriyor; düğmeye çift basış tek görev gönderiyor; "engeli yok say" sesli isteği reddediliyor; sahte kamera durunca ffmpeg de duruyor.
+- Video MQTT'ye hiç girmiyor (en büyük MQTT mesajı birkaç KB); WebRTC oynatma ve kesintiden kendiliğinden dönüş ölçüldü. Gazebo kısmı TURAN uyanınca.
+
 ## 2026-12-02 - GS-VOICE-DRAFTS-001 W08 sesli/yazılı istekten görev taslağı
 
 - Görev komutlarında "Sesli İstek" sekmesi: operatör konuşur veya yazar, backend bunu tek bir üst düzey taslağa çevirir (git, tara, dur, eve dön); taslak haritada önizlenir, yalnız "Onayla ve gönder" ile bir kez gider.

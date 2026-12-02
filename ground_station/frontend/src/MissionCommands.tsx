@@ -20,6 +20,7 @@ export type CommandTab = "survey" | "goto" | "home" | "voice";
 const ERROR_TEXT: Record<string, string> = {
   BROKER_DISCONNECTED: "broker bağlı değil. Komut bekletilmez; bağlantı gelince yeniden basın.",
   SCHEMA_INVALID: "komut sözleşmeye uymadı.",
+  POLYGON_INVALID: "alan geçersiz (kenarlar kesişiyor ya da alan 1 m²'den küçük). Alanı yeniden çizin.",
   WGS84_DISABLED: "WGS84 hedefi henüz kapalı.",
   GNSS_FIX_LOW: "GNSS fix düşük/bilinmiyor; mutlak (WGS84) hedef gönderilmez.",
   "Failed to fetch": "backend'e ulaşılamıyor.", // Chrome
@@ -54,6 +55,7 @@ interface Props {
   target: Point | null;
   draft: Point[];
   error: string | null;
+  sending: boolean; // a mission command is on its way: start buttons are locked (W09)
   onTab: (tab: CommandTab) => void;
   onNavigate: () => void;
   onSurvey: () => void;
@@ -71,7 +73,7 @@ interface Props {
 }
 
 export default function MissionCommands(props: Props) {
-  const { tab, target, draft, error } = props;
+  const { tab, target, draft, error, sending } = props;
   const problem = polygonProblem(draft);
 
   const tabButton = (key: CommandTab, label: string) => (
@@ -113,7 +115,9 @@ export default function MissionCommands(props: Props) {
             <button className="ghost" onClick={props.onUndo} disabled={draft.length === 0}>↶ Geri al</button>
             <button className="ghost" onClick={props.onClear} disabled={draft.length === 0}>Temizle</button>
           </div>
-          <button className="go wide" onClick={props.onSurvey} disabled={problem !== null}>▶ Görevi Oluştur ve Başlat</button>
+          <button className="go wide" onClick={props.onSurvey} disabled={problem !== null || sending}>
+            {sending ? "Gönderiliyor…" : "▶ Görevi Oluştur ve Başlat"}
+          </button>
         </div>
       )}
 
@@ -125,7 +129,9 @@ export default function MissionCommands(props: Props) {
             {target ? <code className="accent">x {target.x} · y {target.y} m</code> : <em>haritaya tıklayın</em>}
           </div>
           <Field label="Koordinat" value="local_map (m)" title={MISSING.basemap} />
-          <button className="go wide" onClick={props.onNavigate} disabled={!target}>▶ Hedefe Git</button>
+          <button className="go wide" onClick={props.onNavigate} disabled={!target || sending}>
+            {sending ? "Gönderiliyor…" : "▶ Hedefe Git"}
+          </button>
         </div>
       )}
 
@@ -133,7 +139,9 @@ export default function MissionCommands(props: Props) {
         <div className="mc-body">
           <strong>Eve dön</strong>
           <p className="detail">Rover kayıtlı ev noktasına döner. Varış garantisi değildir; durumu Görev durumu kutusundan izleyin.</p>
-          <button className="go wide" onClick={props.onReturnHome}>⌂ Eve Dön</button>
+          <button className="go wide" onClick={props.onReturnHome} disabled={sending}>
+            {sending ? "Gönderiliyor…" : "⌂ Eve Dön"}
+          </button>
         </div>
       )}
 
