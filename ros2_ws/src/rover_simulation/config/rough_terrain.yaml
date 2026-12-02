@@ -127,6 +127,12 @@ courses:
       radius_m: [0.015, 0.03]
       height_m: [0.4, 0.8]
       xy: [[144.5, 102.0], [148.5, 105.8], [151.5, 103.2], [154.5, 105.5]]   # world; lane x 140-156, y 101-107
+    enclosure:                   # low walls round lane, start and goal: the only way to the goal is through the grass
+      west_m: 4.5                # start at x 137 (lane starts at 140): wall at x 135.5
+      east_m: 1.5                # goal at x 158: wall at x 159.5
+      side_gap_m: 0.0            # walls on the lane's long sides (y 101 / 107)
+      thickness_m: 0.2
+      height_m: 0.6
     goal_beyond_m: 2.0
   rocks:             # P8: seeded rock field on flat ground
     origin: [-30.0, 40.0]

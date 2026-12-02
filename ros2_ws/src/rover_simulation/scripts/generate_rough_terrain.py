@@ -559,6 +559,20 @@ def tall_grass_field(w: World, cfg):
     gx_end = x1 + cfg["goal_beyond_m"]
     w.structures.append({"id": "tall_grass_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
                          "polygon": rect(x1, gx_end + 1.0, oy - half, oy + half)})
+    enc = cfg.get("enclosure")
+    if enc:
+        # Low walls around the lane, the start and the goal: going round the grass is impossible, the only way
+        # to the goal is through it (in a real meadow the grass is wider than any detour).
+        ex0, ex1 = ox - enc["west_m"], gx_end + enc["east_m"]
+        ey0, ey1 = oy - half - enc["side_gap_m"], oy + half + enc["side_gap_m"]
+        t, h = enc["thickness_m"], enc["height_m"]
+        for name, cx, cy, sx, sy in (("s", (ex0 + ex1) / 2, ey0 - t / 2, ex1 - ex0 + 2 * t, t),
+                                     ("n", (ex0 + ex1) / 2, ey1 + t / 2, ex1 - ex0 + 2 * t, t),
+                                     ("w", ex0 - t / 2, (ey0 + ey1) / 2, t, ey1 - ey0),
+                                     ("e", ex1 + t / 2, (ey0 + ey1) / 2, t, ey1 - ey0)):
+            w.box(f"tall_grass_wall_{name}", (cx, cy, h / 2), (0.0, 0.0, 0.0), (sx, sy, h), "wall")
+        w.structures.append({"id": "tall_grass_enclosure", "kind": "enclosure", "height_m": h,
+                             "polygon": rect(ex0 - t, ex1 + t, ey0 - t, ey1 + t)})
 
 
 def slippery_field(w: World, cfg):

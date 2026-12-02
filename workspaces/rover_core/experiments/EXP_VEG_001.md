@@ -37,6 +37,18 @@ Gazebo
 
 ## Sonuçlar
 
+Keşif 1 (`a3df756`, açık şerit, 2 koşu, `ika-r8gpu`):
+
+- İki koşu da `PASSED` (şerit sonu 0.16 m, dönüş 0.23 m), ama araç otun **içinden değil kenarından** dolaştı: ot hücrelerinin %34'ü geçilmez; kazıklara en yakın gövde açıklığı 2.1 m.
+- Kazıkların dördü de geçilmez işaretli.
+- Sonuç: açık şerit "otun içinden geçebiliyor mu" sorusunu ölçmüyor. Parkur dört yandan 0.6 m'lik duvarla kapatıldı (`a3df756` sonrası); başlangıç ve hedef içeride, tek yol otun içinden.
+
+Çevrimdışı geçirgenlik (kayıt `bag1`, gerçek konum, 5 cm voksel; her voksel için ışının bittiği ve içinden geçtiği tarama sayısı):
+
+- Çarpma oranı (çarpma / (çarpma + geçiş)), ortanca ve %90: kazık 0.35 / 0.75, ot 0.13 / 0.32.
+- Kazık hücrelerinin çoğunu (5/7) "sert" yakalayan eşik (0.4), ot hücrelerinin %32'sini de sert sayıyor. 10 cm vokselde ot daha da "sert" görünüyor (0.3 eşiğinde %85).
+- Ara sonuç: ince (3–6 cm) sert kazık ile sık ot demeti, LiDAR geometrisi ve geçirgenliğiyle güvenilir ayrılmıyor (literatürle uyumlu). Kalın sert engellerin (gövde, kaya) ayrımı ayrı ölçülüyor.
+
 ## Yorum
 
 ## Karar

@@ -188,3 +188,15 @@ def test_v07_keeps_every_v06_object_in_place():
     models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
     before, after = models(gen.generate(old_cfg)[0]), models(gen.generate(CONFIG)[0])
     assert before and all(after.get(k) == v for k, v in before.items())
+
+
+def test_tall_grass_enclosure_leaves_only_the_way_through_the_grass():
+    sdf, manifest, _ = gen.generate(CONFIG)
+    root = ET.fromstring(sdf)
+    walls = [m for m in root.iter("model") if m.get("name", "").startswith("tall_grass_wall_")]
+    assert len(walls) == 4 and all(m.find("link/collision/geometry/box") is not None for m in walls)
+    enc = next(s for s in manifest["structures"] if s["id"] == "tall_grass_enclosure")
+    xs, ys = [p[0] for p in enc["polygon"]], [p[1] for p in enc["polygon"]]
+    start, goal = manifest["starts"]["tall_grass_field"], next(s for s in manifest["structures"] if s["id"] == "tall_grass_field_goal")["xy"]
+    for x, y in (start[:2], goal):
+        assert min(xs) < x < max(xs) and min(ys) < y < max(ys)       # both inside the walls
