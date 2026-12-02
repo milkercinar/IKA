@@ -17,6 +17,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import { cloudUrl, getCloud, type CloudInfo } from "./api";
 import { MISSING } from "./operation";
+import { cloudSource } from "./sources";
+import SourceTag from "./SourceTag";
 import { overlayLines, type Overlay } from "./scene3d";
 import type { LocalPose } from "./types";
 
@@ -214,7 +216,7 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
       <div className="map-head">
         <h2>
           {compact ? "3B harita" : "3B renkli bulut"} <span>{compact ? "LiDAR + kamera · örnek" : "map · z yukarı"}</span>
-          {info?.simulated !== false && <span className="sim-tag">simulated</span>}
+          <SourceTag source={cloudSource(info?.simulated)} />
         </h2>
         <div className="cloud-files">
           {files.map((f) => (

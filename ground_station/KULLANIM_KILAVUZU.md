@@ -1,0 +1,132 @@
+# TURAN Ground — Kullanım Kılavuzu
+
+Sürüm: W14 teslim (2026-12). Sahibi: Zeynep Çakır (Ground Station).
+Bu kılavuz operatör ve sonraki geliştirici içindir: Ground Station'ı açmak, ekranı okumak, görev vermek, bir şey ters gittiğinde ne göreceğini bilmek.
+
+> Önemli: Ekrandaki veriler bugün **simülasyondan** gelir (Fake Rover ya da Gazebo). Her panelin başlığında bir **kaynak etiketi** vardır: `FAKE`, `GAZEBO`, `FİZİKSEL`, `ÖRNEK`. Etiketi okumadan bir ekran görüntüsünü kanıt olarak kullanma. Ekrandaki **Durdur fiziksel E-stop değildir**; fiziksel rover için acil durdurma rover üstündeki E-stop'tur.
+
+## 1. Ne nedir (bir bakışta)
+
+```text
+Tarayıcı (ekran, 5173) -> Backend (FastAPI, 8000) -> MQTT broker (mosquitto, 1883) -> Fake Rover | Gazebo Gateway | Fiziksel Gateway
+Kamera: MediaMTX (WebRTC) -> tarayıcı doğrudan (MQTT'ye video girmez)
+```
+
+- **Ekran (frontend):** `ground_station/frontend`, React + Vite. Tarayıcı yalnız bununla konuşur.
+- **Backend:** `ground_station/backend`, tek `RoverTransport` ile broker'a bağlanır; komutları şemaya göre doğrular, rover mesajlarını ekrana iletir, olay kaydını tutar.
+- **Rover tarafı:** üç kaynaktan biri. Ekran ve backend kodu kaynağa göre **değişmez**; yalnız Gateway dosyası değişir (`GS_GATEWAY=fake|gazebo|physical`).
+
+## 2. Kurulum (bir kez, Mac)
+
+1. Homebrew ile: `brew install mosquitto uv node ffmpeg mediamtx`
+2. Depo: `~/Projects/IKA` (develop dalı). Depo kökünde `.env` yoksa: `cp compatibility/env/zeynep.env.example .env`
+3. Backend bağımlılıkları: `ground_station/backend` klasöründe `uv sync --locked`
+4. Ekran bağımlılıkları: `ground_station/frontend` klasöründe `npm ci`
+
+## 3. Başlatma (her seferinde)
+
+Her satır ayrı bir Terminal sekmesinde. Yeni sekme önceki klasörde açılır; o yüzden tam yolla başla.
+
+| Sıra | Ne | Klasör | Komut |
+|---|---|---|---|
+| 1 | Broker | herhangi | `$(brew --prefix)/sbin/mosquitto -p 1883 -v` ("Address already in use" = zaten açık, sorun değil) |
+| 2 | Fake Rover | `~/Projects/IKA/ros2_ws/src/rover_mock/standalone` | `uv run --locked rover-mock --home 0,0` |
+| 3 | Backend | `~/Projects/IKA/ground_station/backend` | `GS_GATEWAY=fake uv run --locked gs-backend` |
+| 4 | Ekran | `~/Projects/IKA/ground_station/frontend` | `npm run dev`, sonra tarayıcıda `http://127.0.0.1:5173` |
+| 5 (isteğe bağlı) | Kamera sunucusu | `~/Projects/IKA` | `mediamtx ground_station/video/mediamtx.yml` |
+| 6 (isteğe bağlı) | Sahte kamera | `~/Projects/IKA/ros2_ws/src/rover_mock/standalone` | `uv run --locked --python 3.10 rover-mock-camera` |
+
+- Kamera için `.env`'de ya da Gateway dosyasında `VIDEO_TRANSPORT=webrtc` olmalı.
+- **Gazebo'ya geçmek:** 2 numarayı açma (Gazebo TURAN'da çalışır). `ground_station/gateways/gazebo.env.example` dosyasını `gazebo.env` olarak kopyala, `MQTT_HOST`'a TURAN'ın adresini yaz, backend'i `GS_GATEWAY=gazebo uv run --locked gs-backend` ile aç.
+- **Fiziksel rover (W11 sonrası):** `physical.env.example` -> `physical.env`, değerleri Rover Core verir. Önce ön kontrol: depo kökünde `GS_GATEWAY=physical uv run --project ground_station/backend python ground_station/tools/gateway_check.py check` (hiç komut göndermez). Hareket komutları güvenlik kabulüne kadar kilitlidir (bkz. 7).
+- Adresi boş bir Gateway dosyasıyla backend **açılmaz** ve nedenini yazar; adres tahmin edilmez.
+
+Kapatma: her sekmede `Ctrl+C`.
+
+## 4. Ekran turu
+
+Üst çubuk: altı sekme, bağlantı zinciri ve saat.
+
+- **Backend / Broker noktaları:** yeşil = bağlı, kırmızı = kopuk, `?` = bilinmiyor (backend yokken broker'ın durumu bilinemez).
+- **`KAYNAK:` etiketi:** verinin nereden geldiği. Rover kendi `runtime_mode`'unu bildirince o geçerlidir; rover henüz duyulmadıysa Gateway dosyasının adı kullanılır; ikisi de yoksa `KAYNAK ?` yazar.
+- **Gateway etiketi:** hangi Gateway dosyasına bağlı olunduğu (adresin ayrıntısı üzerine gelince görünür, şifre asla). Fiziksel uçta turuncu **"hareket kilitli"**.
+
+Sekmeler:
+
+| Sekme | Ne var |
+|---|---|
+| Operasyon | Tek ekranda her şey: rover kartı, hızlı komutlar, ön kamera + tespitler, 2B harita + görev komutları, 3B harita, görev durumu, katmanlar, uyarılar |
+| Görev Planlama | Büyük harita, görev komutları, tarama paneli (şüpheli noktalar), görev listesi |
+| 3B Harita | 3B renkli bulut ve 2B ile aynı katmanlar (alan, rota, iz, şüpheli noktalar) |
+| Modüller | Modül bilgisi (tanıma protokolü TBD) ve donanım teslim durumu (`config/hardware/bom.yaml`) |
+| Veri & Raporlar | Tam olay kaydı (filtre, CSV indir), görev geçmişi, bag kayıtları (CSV/Excel) |
+| Ayarlar | Bağlantı, Gateway, video, **veri kaynakları** listesi. Ayarlar ekrandan değiştirilmez |
+
+Panel etiketleri:
+
+| Etiket | Anlamı |
+|---|---|
+| `FAKE · sim` | Fake Rover (yazılım simülasyonu, tek bilgisayar) |
+| `GAZEBO · sim` | Gazebo simülasyonu (TURAN, `rover_gateway`) |
+| `FİZİKSEL` | Fiziksel rover (`runtime_mode: real`) |
+| `ÖRNEK` | Kayıtlı örnek dosya (3B bulut bugün hep böyle; canlı 3B aktarım yok) |
+| `KAMERA …` | Kamera görüntüsünün kaynağı (Fake'te test görüntüsü) |
+| `TESPİT …` | Kamera tespitlerinin kaynağı |
+
+"yok" ya da "TBD" yazan kutular (RTK kalitesi, sıcaklık, panorama, duraklat, manuel kontrol vb.) sözleşmede alanı olmayan değerlerdir; ekran bunları uydurmaz.
+
+## 5. Görev vermek
+
+Harita tıklaması **komut göndermez**; yalnız seçer. Komut yalnız düğmeyle gider ve düğmeye çift basmak tek görev gönderir.
+
+- **Noktaya git:** "Noktasal Git" sekmesi -> haritada hedefe tıkla -> "Hedefe Git".
+- **Alan taraması:** "Bölge Taraması" sekmesi -> haritada köşelere tıkla (en az 3) -> "Görevi Başlat". Kendini kesen ya da 1 m²'den küçük alan gönderilmez (backend de reddeder: `POLYGON_INVALID`).
+- **Sesli/yazılı istek:** "Sesli İstek" sekmesi -> konuş ya da yaz ("5'e 3'e git", "şu alanı tara" gibi) -> backend bir **taslak** yapar, haritada önizlenir -> yalnız "Onayla ve gönder" gönderir. Taslak 2 dakikada düşer. Sürüş komutları (ileri git, sola dön, hız, motor) ve güvenlik atlatma istekleri reddedilir; eksik koordinat tahmin edilmez.
+- **Durdur:** görev sürerken her zaman çalışır, hiçbir kilit onu engellemez.
+- **Eve dön:** rover'ın bildiği eve döner (ev tanımlı değilse rover reddeder).
+
+Tarama sonucu dili: yalnız **"şüpheli"** (suspected hazard) ve **"belirti yok"** (scanned, no indication). Ekran hiçbir alana "güvenli" demez; taranmış olmak o alanın tehlikesiz olduğu anlamına gelmez.
+
+## 6. Bir şey koptuğunda ne görürsün
+
+| Olay | Ekranda | Ne yapmalı |
+|---|---|---|
+| Rover sustu | Rover kartında "Bağlantı · N sn" turuncu; 10 sn sonra olay kaydında "Rover'dan 10 sn'dir veri gelmiyor" | Rover/Gateway açık mı, `ROVER_ID` aynı mı bak. Geri gelince "veri yeniden geliyor (N sn kesinti)" |
+| Komuta yanıt yok | 10 sn sonra görevde "yanıt yok" rozeti ve uyarı | Rover açık mı, `rover_id` ve broker doğru mu. Görev aktif kalır, Durdur kullanılabilir |
+| Broker koptu | Üst çubukta Broker kırmızı, olay "Broker bağlantısı koptu" | Komutlar **bekletilmez**, hemen reddedilir (`BROKER_DISCONNECTED`). Broker açılınca backend en geç ~10 sn'de kendiliğinden bağlanır |
+| Backend kapandı | Üst çubukta Backend kırmızı, Broker `?`; olay "Ekran ile backend arasındaki bağlantı koptu" | Backend'i yeniden aç; ekran 2 sn'de bir dener ve kendiliğinden bağlanır, listeyi yeniler |
+| Kamera yayını yok | Kamera panelinde "Kamera yayını yok, 2 sn'de bir yeniden deneniyor" | MediaMTX ve kamera yayıncısı açık mı. Geri gelince görüntü kendiliğinden döner |
+| Fiziksel uçta hareket | "Fiziksel hareket kilitli" hatası (`PHYSICAL_MOTION_BLOCKED`) | Beklenen davranış: güvenlik kabulüne kadar yalnız Durdur gider |
+| WGS84 hedefi | `GNSS_FIX_LOW` / `WGS84_DISABLED` | Sözleşmede RTK fix alanı yok; mutlak konum kapalı, local_map kullan |
+
+Bu davranışların ekran kaydı: `ground_station/tools/gs_screen_record.py` (EXP_GCS_008), bkz. `DEMO_PAKETI.md`.
+
+## 7. Fiziksel rover kuralı
+
+- Gateway adı `physical` ile başlıyorsa ya da rover `runtime_mode: real` bildiriyorsa git / tara / eve dön ve onaylı taslaklar Ground Station'da **reddedilir** (409). Durdur serbesttir.
+- Kilit yalnız elektrik/araç güvenlik kabulünden sonra, kabukta `GS_PHYSICAL_MOTION=allowed` ile açılır (dosyaya yazılmaz).
+- Bu kilit rover tarafındaki güvenlik kapılarının yerine geçmez; ek bir kilittir.
+
+## 8. Kanıt toplamak
+
+- **Olay kaydı:** "Veri & Raporlar" -> "İndir" (CSV). Her satırda `source` sütunu var (`fake` / `gazebo` / `physical` / `unknown`, ekranın kendi satırları `ekran`). Backend ayrıca `ground_station/backend/logs/events.jsonl` dosyasına yazar (git dışı).
+- **Bag kayıtları:** `~/ika_bags` altındaki rosbag'ler "Veri & Raporlar"da listelenir; CSV/Excel'e çevirmek: `ground_station/tools/bag_to_csv.py`.
+- **Ölçümler:** `tools/gs_e2e_check.py` (EXP_GCS_006), `tools/gcs_latency.py` (EXP_GCS_004/005), `tools/gateway_check.py` (EXP_GCS_007), `tools/gs_screen_record.py` (EXP_GCS_008). Sonuçlar `workspaces/ground_station/experiments/`.
+
+## 9. Sık sorunlar
+
+| Belirti | Neden / çözüm |
+|---|---|
+| `localhost` ile broker'a bağlanmıyor | Mac'te `MQTT_HOST=127.0.0.1` kullan |
+| `brew services start mosquitto` error 5 | Broker'ı ayrı sekmede elle aç (3. bölüm, 1. satır) |
+| Fake Rover "No .env found" | Depo kökünde `.env` yok: `cp compatibility/env/zeynep.env.example .env` |
+| Aynı rover iki kez açık, mesajlar karışık | `ps aux | grep rover-mock`, fazlasını kapat |
+| Ekran açılıyor ama hep "Backend ?" | Backend sekmesi kapalı ya da 8000 portu başka bir şeyde |
+| Kamera siyah | `VIDEO_TRANSPORT=webrtc` değil, MediaMTX ya da sahte kamera kapalı |
+| 3B bulut boş | `GS_CLOUD_DIR` örnek klasörü yok; canlı 3B aktarım henüz TBD |
+
+## 10. Geliştirici notları
+
+- Testler: backend `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked pytest -q` (`ground_station/backend`), Fake Rover `uv run --locked pytest -q` (`ros2_ws/src/rover_mock/standalone`), ekran `npx vitest run` + `npm run build` (`ground_station/frontend`).
+- HTTP şeması: `ground_station/backend/openapi.json` (rota değişince `uv run --locked python -m gs_backend.schema_export`). UI sözleşmesi dondu: `ground_station/UI_CONTRACT_FREEZE.md`.
+- Teslim özeti, metrikler ve açık hatalar: `ground_station/TESLIM.md`. Demo kanıtları ve kaynakları: `ground_station/DEMO_PAKETI.md`.

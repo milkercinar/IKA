@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-03 - GS-HANDOFF-001 teslim paketi (W14) ve bağlantı kopması ekran kaydı (W13)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, belgeler, kayıt aracı, test, kayıt taslağı). Zeynep Mac'te uyguladı ve EXP_GCS_008'i koşturdu.
+- Görev: `GS-HANDOFF-001`, branch `feature/gs-handoff-package`
+- Yapılanlar: Kaynak etiketleri (frontend `sources.ts`, `SourceTag.tsx`; backend olaylarında `source`; CSV `source` sütunu). `backend/openapi.json` + `schema_export.py` + `test_handoff.py`. `tools/gs_screen_record.py` (EXP_GCS_008). `KULLANIM_KILAVUZU.md`, `TESLIM.md`, `DEMO_PAKETI.md`. backend 203 passed; frontend 103 passed + build (A'da geçti). EXP_GCS_008: PASSED, 10/10 kontrol geçti (S0–S8: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü).
+- Contract etkisi: Yok (MQTT/şema aynı; olay nesnesine geriye uyumlu `source` alanı).
+- Sonraki adım: PR merge; H1 düzeltmesi; Gazebo tekrarları TURAN uyanınca.
+
 ## 2026-12-02 - GS-GATEWAY-ENDPOINT-001 fiziksel Gateway adres ayarı (W10)
 
 - İnsan sorumlu: Zeynep Çakır

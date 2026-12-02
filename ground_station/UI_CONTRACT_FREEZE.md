@@ -26,6 +26,14 @@ changes, so the change has to be written down here in the same PR.
 - **Configuration keys:** repository `.env` (`ROVER_ID`, `MQTT_*`, `GS_*`, `VIDEO_TRANSPORT`) and the
   Gateway endpoint files (`ground_station/gateways/README.md`).
 
+## Additive changes after the freeze
+
+- **W14 (GS-HANDOFF-001):** every event object (`GET /api/events`, `/ws` `event`, `events.jsonl`) gets a
+  `source` field: `fake` / `gazebo` / `physical` / `unknown` (the rover's runtime_mode, else the Gateway
+  endpoint name). Additive; no field was removed or renamed, the pinned fields are unchanged.
+  The HTTP schema is now written to `ground_station/backend/openapi.json` (`tests/test_handoff.py`
+  keeps it equal to the code and checks every route is listed above).
+
 ## Not frozen (still TBD, outside the Ground Station)
 
 Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`
@@ -37,5 +45,6 @@ Filling these in is configuration (an endpoint file), not a UI contract change.
 - `ground_station/tools/gs_e2e_check.py` (EXP_GCS_006): end-to-end demo, operator errors, outages, video.
 - `ground_station/tools/gcs_latency.py` (EXP_GCS_004/005): parity and latency.
 - `ground_station/tools/gateway_check.py` (EXP_GCS_007): Gateway endpoint check and rehearsal.
+- `ground_station/tools/gs_screen_record.py` (EXP_GCS_008): screen recording of the disconnect tests.
 - Unit/integration tests: `ground_station/backend` (pytest), `ros2_ws/src/rover_mock/standalone`
   (pytest), `ground_station/frontend` (vitest + build).

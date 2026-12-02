@@ -1,0 +1,20 @@
+time,source,level,category,kind,mission_id,text
+2026-12-02T21:44:57.659Z,fake,info,system,backend_started,,"Backend açıldı, broker'a bağlanıyor (127.0.0.1:59791, Gateway fake-record)"
+2026-12-02T21:44:57.667Z,fake,info,link,broker_connected,,"Broker'a bağlandı, 8 konuya abone olundu"
+2026-12-02T21:44:57.668Z,fake,info,link,rover_heard,,Rover'dan ilk veri geldi (ika-dev-record)
+2026-12-02T21:44:57.668Z,fake,info,data,rover_status,,"Rover durumu: beklemede, sağlık iyi"
+2026-12-02T21:45:07.492Z,fake,info,command,command_sent,55307cca-5386-4edf-8d4a-f50fdef2ad64,"Komut gönderildi: Hedefe git (6, 4) · görev 55307cca"
+2026-12-02T21:45:07.494Z,fake,info,mission,mission_state,55307cca-5386-4edf-8d4a-f50fdef2ad64,Görev 55307cca: kabul edildi
+2026-12-02T21:45:07.495Z,fake,info,mission,mission_state,55307cca-5386-4edf-8d4a-f50fdef2ad64,Görev 55307cca: kabul edildi → sürüyor
+2026-12-02T21:45:07.495Z,fake,info,data,rover_status,,"Rover durumu: otonom, sağlık iyi"
+2026-12-02T21:45:23.690Z,fake,warn,link,rover_silent,,Rover'dan 10 sn'dir veri gelmiyor
+2026-12-02T21:45:29.639Z,fake,info,link,rover_back,,Rover'dan veri yeniden geliyor (17 sn kesinti)
+2026-12-02T21:45:29.640Z,fake,info,data,rover_status,,"Rover durumu: beklemede, sağlık iyi"
+2026-12-02T21:45:35.872Z,fake,error,link,broker_lost,,"Broker bağlantısı koptu, kendiliğinden yeniden denenecek"
+2026-12-02T21:45:36.321Z,fake,error,command,command_blocked,2db3c762-6deb-4907-b670-01a7b67460ae,"Broker bağlı değil, komut gönderilmedi: Eve dön · görev 2db3c762"
+2026-12-02T21:45:36.875Z,fake,warn,link,broker_unreachable,,"Broker'a ulaşılamıyor (127.0.0.1:59791), en çok 10 sn arayla deneniyor"
+2026-12-02T21:45:42.884Z,fake,info,link,broker_back,,"Broker bağlantısı geri geldi (7 sn kesinti), 8 konuya yeniden abone olundu"
+2026-12-02T21:45:55.392Z,fake,info,system,backend_started,,"Backend açıldı, broker'a bağlanıyor (127.0.0.1:59791, Gateway fake-record)"
+2026-12-02T21:45:55.396Z,fake,info,link,broker_connected,,"Broker'a bağlandı, 8 konuya abone olundu"
+2026-12-02T21:45:55.396Z,fake,info,link,rover_heard,,Rover'dan ilk veri geldi (ika-dev-record)
+2026-12-02T21:45:55.397Z,fake,info,data,rover_status,,"Rover durumu: beklemede, sağlık iyi"

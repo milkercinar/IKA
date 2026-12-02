@@ -60,8 +60,12 @@ export function clockText(iso: string): string {
 // CSV for the "İndir" button (evidence after a test run). Oldest first, like a logbook.
 export function toCsv(list: GsEvent[]): string {
   const quote = (v: string) => `"${v.replace(/"/g, '""')}"`;
+  // W14: "source" says where each line's data came from (fake / gazebo / physical /
+  // unknown, from the backend); the screen's own link events are "ekran".
   const rows = [...list].reverse().map((e) =>
-    [e.time, e.level, e.category, e.kind, e.mission_id ?? "", e.text].map(quote).join(","),
+    [e.time, e.source ?? (e.id.startsWith("ui-") ? "ekran" : ""), e.level, e.category, e.kind, e.mission_id ?? "", e.text]
+      .map(quote)
+      .join(","),
   );
-  return ["time,level,category,kind,mission_id,text", ...rows].join("\n") + "\n";
+  return ["time,source,level,category,kind,mission_id,text", ...rows].join("\n") + "\n";
 }
