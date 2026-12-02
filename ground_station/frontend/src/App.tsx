@@ -8,6 +8,9 @@
 // one-screen operator view (rover, camera, map + commands, 3D, status, layers,
 // alerts). The other tabs show the same panels larger. All state lives here,
 // so switching tabs never loses a drawing or a selection.
+// W08: "Sesli İstek" command tab. A spoken/typed request becomes a draft
+// (backend, sends nothing); its target/area is previewed on the map and 3D;
+// only "Onayla ve gönder" sends it, once.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import * as api from "./api";
 import BagsPanel from "./BagsPanel";
@@ -32,6 +35,7 @@ import type { TrackedHazard } from "./hazards";
 import { isMissionActive, type Mission, type Point } from "./types";
 import { useRover } from "./useRover";
 import { useVideo } from "./useVideo";
+import { draftPreview, type Draft } from "./voice";
 
 // Three.js is large, so the 3D view is downloaded only the first time it is opened.
 const CloudView = lazy(() => import("./CloudView"));
@@ -61,9 +65,16 @@ export default function App() {
   const [now, setNow] = useState(Date.now());
   const [visible, setVisible] = useState<VisibleLayers>(ALL_LAYERS);
   const [selectedHazard, setSelectedHazard] = useState<string | null>(null);
+  const [voiceDraft, setVoiceDraft] = useState<Draft | null>(null);
+  const [voiceBusy, setVoiceBusy] = useState(false);
 
   // A map click draws a polygon corner only on the "Bölge Taraması" tab.
   const mode: MapMode = cmdTab === "survey" ? "area" : "target";
+  // On the voice tab the map shows the draft (not yet decided) instead of clicks.
+  const voiceTab = cmdTab === "voice";
+  const preview = draftPreview(voiceDraft && voiceDraft.decision === null ? voiceDraft : null);
+  const mapTarget = voiceTab ? preview.target : mode === "target" ? target : null;
+  const mapDraft = voiceTab ? preview.area : mode === "area" ? draft : NONE;
 
   const openTab = (t: TabKey) => {
     setTab(t);
@@ -123,17 +134,17 @@ export default function App() {
   const overlay = useMemo(
     () => ({
       boundary: shown.boundary,
-      draft: mode === "area" ? draft : NONE,
+      draft: mapDraft,
       passed: shown.passed,
       route: shown.layers.route,
       trail: shown.trail,
       sentTarget,
-      picked: mode === "target" ? target : null,
+      picked: mapTarget,
       hazards: shown.hazards,
       selectedHazard,
       camera: shown.camera,
     }),
-    [shown.boundary, mode, draft, shown.passed, shown.layers.route, shown.trail, sentTarget, target, shown.hazards, selectedHazard, shown.camera],
+    [shown.boundary, mapDraft, shown.passed, shown.layers.route, shown.trail, sentTarget, mapTarget, shown.hazards, selectedHazard, shown.camera],
   );
 
   // Everything is simulated until the physical rover reports runtime_mode "real".
@@ -165,6 +176,30 @@ export default function App() {
   const stop = (id: string) => run(() => api.stop(id));
   const returnHome = () => run(api.returnHome);
 
+  const voiceStep = (step: () => Promise<void>) => {
+    setVoiceBusy(true);
+    run(step).finally(() => setVoiceBusy(false));
+  };
+  const createDraft = (text: string, source: "voice" | "typed") =>
+    voiceStep(async () => setVoiceDraft(await api.createDraft(text, source)));
+  const approveDraft = () =>
+    voiceDraft &&
+    voiceStep(async () => {
+      const d = voiceDraft;
+      const accepted = await api.approveDraft(d.draft_id);
+      setVoiceDraft({ ...d, decision: "approved" });
+      const p = draftPreview(d);
+      if (d.action === "navigate_to" && p.target) setSent({ point: p.target, missionId: accepted.mission_id });
+      if (d.action === "survey_area") setArea({ boundary: p.area, missionId: accepted.mission_id });
+      refreshMissions();
+    });
+  const rejectDraft = () =>
+    voiceDraft &&
+    voiceStep(async () => {
+      await api.rejectDraft(voiceDraft.draft_id);
+      setVoiceDraft({ ...voiceDraft, decision: "rejected" });
+    });
+
   // "Görevi Başlat" sends what the command tab is set up for.
   const surveyReady = mode === "area" && polygonProblem(draft) === null;
   const startReady = surveyReady || (mode === "target" && target !== null);
@@ -183,9 +218,9 @@ export default function App() {
       mode={mode}
       pose={pose}
       trail={shown.trail}
-      target={mode === "target" ? target : null}
+      target={mapTarget}
       sentTarget={sentTarget}
-      draft={mode === "area" ? draft : []}
+      draft={mapDraft}
       boundary={shown.boundary}
       passed={shown.passed}
       layers={shown.layers}
@@ -193,7 +228,7 @@ export default function App() {
       selectedHazard={selectedHazard}
       camera={shown.camera}
       tools={mapTools}
-      onPick={(p) => (mode === "target" ? setTarget(p) : setDraft((d) => [...d, p]))}
+      onPick={(p) => (voiceTab ? undefined : mode === "target" ? setTarget(p) : setDraft((d) => [...d, p]))}
     />
   );
 
@@ -210,6 +245,7 @@ export default function App() {
       onUndo={() => setDraft((d) => d.slice(0, -1))}
       onClear={() => setDraft([])}
       onReturnHome={returnHome}
+      voice={{ draft: voiceDraft, busy: voiceBusy, now, onCreate: createDraft, onApprove: approveDraft, onReject: rejectDraft }}
     />
   );
 

@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-01 — GS-TURAN-GROUND-LAYOUT-001 — W10 ekranı TURAN Ground tasarımına yaklaştırma
+## 2026-12-02 — GS-VOICE-DRAFTS-001 — W08 sesli/yazılı istekleri üst düzey görev taslağına çevirme
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (Zeynep'in develop `05b9313` zip'i üzerinde, bulutta mosquitto + Fake Rover + backend + tarayıcı ile denendi). Zeynep Mac'te betikle uyguladı, testleri koşturdu, ekranda denedi ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: deadlines.pdf W08 Ground Station: "Sesli istekleri önce yüksek seviyeli taslak/operatör kontrolü olarak ele al." Backend + frontend; MQTT contract ve Fake Rover değişmedi.
+- Başlangıç durumu: develop `05b9313` (PR #54 dahil). Sesli/yazılı istek yolu yoktu; komutlar yalnız düğmelerle gidiyordu.
+- Ayrıntılı yapılanlar: (1) Backend `drafts.py`: kural tabanlı Türkçe ayrıştırıcı; tek istek -> tek taslak (navigate_to, survey_area, stop, return_home). Sayılar yalnız metinden; eksikse `needs_input`, tahmin yok. Sürüş sözcükleri, güvenlik atlatma ve WGS84 hedef reddedilir; sözleşmede komutu olmayan eylemler (fotoğraf, incele, rapor) "TBD". Taslak 2 dk yaşar, bir kez onaylanır. (2) API: `POST /api/drafts` (göndermez), `GET /api/drafts`, `POST /api/drafts/{id}/approve` (tek yol, aynı şema denetimi), `.../reject`; olay kaydına draft_created/approved/rejected. (3) Frontend: Görev komutlarında "Sesli İstek" sekmesi; mikrofon (Web Speech API, tr-TR) veya yazı; taslak kartı (durum, eylem, özet, duyulan metin, sorunlar, uyarılar, geri sayım), Onayla ve gönder / Reddet; taslağın hedefi/alanı 2B ve 3B haritada önizlenir.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/drafts.py (yeni), main.py, tests/test_drafts.py (yeni), README.md; ground_station/frontend/src/voice.ts, voice.test.ts, VoiceRequest.tsx (yeni), MissionCommands.tsx, App.tsx, api.ts, styles.css, README.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Contract değişmedi. Ses yalnız tarayıcıda metne çevrilir (Safari/Chrome bunun için Apple/Google sunucusu kullanabilir); backend'e yalnız metin gelir. LLM kullanılmadı; ileride LLM aynı taslak biçimini doldurabilir, onay adımı değişmez. Ekrandaki Durdur fiziksel E-stop değildir.
+- Doğrulama: backend 136 test (+2 broker testi; Mac'te mosquitto açıkken 138), frontend 92 test + build. Bulutta Fake Rover ile uçtan uca: "x 5 y 3 noktasına git" -> onay -> görev tamamlandı; "0 0 ile 10 8 arasını tara" -> onay -> tarama başladı; "acil dur" -> onay -> görev iptal (safety_request); "ileri git 2 metre" reddedildi; "alanı tara" eksik bilgi. Mac çıktısı betikte.
+- Çalıştırılmayanlar: Gazebo ile (TURAN); gerçek mikrofonla konuşma tanıma bulutta denenemedi, Mac'te Safari/Chrome ile denenir.
+- Git teslimi: Branch feature/gs-voice-drafts; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan/İlker: capture_image, inspect, generate_report için sözleşme komutu gelirse ayrıştırıcıya eklenir. W13: onaylı üst düzey eylemin Otonom ile denenmesi.
+- Açık riskler ve TBD: Ayrıştırıcı kurallı; beklenmedik cümle "anlaşılmadı" der (güvenli taraf). Konuşma tanıma doğruluğu tarayıcıya bağlı; operatör her zaman özeti ve haritadaki önizlemeyi görüp onaylar.
+- Sonraki adım: PR merge; W09 tam simülasyonda sesli görev açıklaması denemesi.
+
+## 2026-12-01 — GS-TURAN-GROUND-LAYOUT-001 — W10 ekranı TURAN Ground tasarımına yaklaştırma
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (Zeynep'in develop `107ab74` zip'i üzerinde, bulutta mosquitto + Fake Rover + backend + tarayıcı ile denendi). Hedef tasarımı Zeynep verdi; Mac'te betikle uyguladı, testleri koşturdu, ekrana Fake Rover ile baktı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: MQTT contract, backend ve Fake Rover değişmedi. Referans görseldeki değerler (48 V, RTK FIX, cm doğruluk, panorama) gösterilmez; kaynağı olmayan alan "yok/TBD". Ekrandaki Durdur yazılımsal `command/stop`'tur, fiziksel E-stop yerine geçmez.
 - Doğrulama: frontend 87 test + build (Mac çıktısı betikte). Fake Rover ile 6 sekme ve alan taraması ekranda denendi.
 - Çalıştırılmayanlar: Gazebo ile (TURAN uykuda); gerçek kamera ile canlı video bu görevde yeniden denenmedi.
-- Git teslimi: Branch feature/gs-turan-ground-layout; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-turan-ground-layout; commit `1bf7bb0`; PR #54, merge commit `05b9313`.
 - Handoff ve bağımlılıklar: Oğuzhan: RTK fix alanı, duraklat/rota takibi/yasak bölge komutları, şerit aralığı/hız, modül protokolü için ADR/sözleşme kararı.
 - Açık riskler ve TBD: 1280 px altı ekranda düzen kaydırmalı; uydu/arazi altlığı WGS84 + RTK kararına bağlı.
 - Sonraki adım: W10 hata toplama ve teslim belgeleri.

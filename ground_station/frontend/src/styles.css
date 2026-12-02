@@ -457,7 +457,7 @@ button.ghost { padding: 4px 10px; font-size: 12px; background: transparent; colo
 
 /* Mission commands */
 .mcommands { display: flex; flex-direction: column; overflow-y: auto; }
-.mc-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 10px; }
+.mc-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 10px; }
 .mc-tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; font-size: 11px; font-weight: 600; background: var(--panel-2); color: var(--muted); border: 1px solid var(--line-2); }
 .mc-tab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .mc-tab.on { color: #fff; border-color: var(--accent); background: #3ea6ff22; }
@@ -556,3 +556,26 @@ button.wide { width: 100%; margin-top: 4px; }
 .ops .det-panel:not(.big) .video-line { margin-top: 4px; }
 .ops .cloud-info { gap: 3px 10px; }
 @media (max-height: 980px) { .ops .det-panel:not(.big) .cam-sources li small { display: none; } }
+
+/* W08 Sesli İstek (VoiceRequest.tsx) */
+.voice .vr-input { display: flex; gap: 6px; align-items: center; }
+.voice .vr-input input { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-size: 13px; }
+.voice .vr-input button.ghost { padding: 7px 10px; }
+.vr-mic { width: 36px; height: 34px; padding: 0; display: grid; place-items: center; background: var(--panel-2); border-color: var(--line-2); color: var(--text); }
+.vr-mic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.vr-mic.on { background: var(--bad); border-color: var(--bad); color: #fff; animation: vr-pulse 1s infinite; }
+@keyframes vr-pulse { 50% { box-shadow: 0 0 0 6px #ff4d5e33; } }
+.vr-examples code { cursor: pointer; margin: 0 4px 2px 0; display: inline-block; padding: 1px 6px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line-2); font-size: 11px; }
+.vr-draft { border: 1px solid var(--line-2); border-left-width: 3px; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 3px; }
+.vr-draft.ok { border-left-color: var(--ok); }
+.vr-draft.warn { border-left-color: var(--warn); }
+.vr-draft.bad { border-left-color: var(--bad); }
+.vr-head { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+.vr-head small { margin-left: auto; color: var(--muted); }
+.vr-summary { margin: 0; font-size: 13px; font-weight: 600; }
+.vr-said { color: var(--muted); font-size: 11px; }
+.vr-draft .hint { margin: 0; }
+.vr-warn { margin: 0; font-size: 11px; color: var(--muted); }
+.vr-done { margin: 0; font-size: 12px; color: var(--ok); }
+.vr-draft .mc-tools button.go { flex: 1; }
+.ops .mc-tab { font-size: 10px; }
