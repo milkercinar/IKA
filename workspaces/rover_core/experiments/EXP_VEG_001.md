@@ -79,6 +79,16 @@ Geniş sert yüzey kuralı (`wide_solid_cells`, `8036bc8`) — **düzeltme (2026
 - Tarama başına maliyet (bu dizüstü): 4000 ışın ≈ 40 ms, tüm ışınlar (59 bin) ≈ 550 ms. Orin NX bütçesi P3'te ölçülecek.
 - Uzak ot ayrıca bir sorun: pencere ±6–8 m, menzil 10 m. Daha uzaktaki ot hücreleri incelenmemiş kalıyor; "incelenmemiş = geçilmez" politikasında planlayıcı yine yol bulamaz. Seçenek `cover_uninspected_cost`: incelenmemiş engel hücresini pahalı ama açık yapar. Bu bir navigasyon politikası kararıdır; araştırma belgesi §4'e eklendi.
 
+Keşif 3 (`c63ef3b`, kapalı şerit, 1 koşu, sayılmaz; yalnız kapsayıcı kopyasında `permeable_cover: true`, `cover_uninspected_cost: 0.95`; kayıt `veg4/bag1` + harita katmanları):
+
+- Ot hücrelerinin geçilmez payı %42.5 → **%6.7**. Planlayıcı otun içinden yol buldu, araç hareket etti.
+- Araç şeridin girişinde (x ≈ 139) kaldı. 97 sn sonra `ABORTED` (planlayıcı: geçerli yol yok); dönüş hedefi 0.27 m.
+- İki engel:
+  - `rover_vehicle` ön durdurma bölgesi 5 kez ileri hareketi kesti (3–14 tarama noktası). Güvenlik zinciri kararı gerekiyor.
+  - Haritada aracın 3–5 m önünde dağınık "sert" kümeler kaldı: şeritte 140 hücre LETHAL, 239 COVER, 626 incelenmemiş. Aralarındaki koridor gövdeye dar.
+- Kök neden (katman incelemesi): yakındaki demetler çok ışın alıyor. Sapların vokselleri "sert" sayılıyor ve demet 0.25 m'lik bir kümeye bağlanıyor. Kayıtlı çevrimdışı veride araç otun dibine hiç gelmemişti; bu yüzden görünmedi.
+- Sonraki: kümenin kapladığı bölgedeki çarpma payıyla örtme ölçüsü (kaya ışını keser, demetin arasından ışın geçer). Bu kayıt ve haritalama dünyasıyla çevrimdışı denenecek.
+
 ## Yorum
 
 ## Karar

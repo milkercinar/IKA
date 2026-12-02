@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-02 (sabah)
+Son güncelleme: 2026-12-02 (öğleden sonra)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,13 @@ Son güncelleme: 2026-12-02 (sabah)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-02 öğleden sonra, `PLATFORM-VEG-065`, `feature/platform-gpu-native-humble`, henüz `develop`'ta değil):
+  - Sim kapsayıcısına ekran kartı (EXP_PERF_001): düz dünyada CPU işi 4 kat az, engebeli dünyada %20–40 az. Kalan yük ROS yığını; Docker'ın kendi payı ihmal edilebilir.
+  - Yerli Ubuntu 22.04 + Humble yolu (ADR 2026-12-02): kurulum betiği, sürüm bildirimi, `IKA_SIM_NATIVE=1` tekrar koşucusu. Oğuzhan bu akşam kuruyor; yedek alındı.
+  - Sim/gerçek profil tasarımı (`PLATFORM_PROFILES.md`): uydurma değer yok, gerçekte ölçülmemiş = `TBD` ve hareket yok.
+  - Ot: araştırma (`VEGETATION_TRAVERSABILITY.md`), yüksek ot şeridi + gizli kazıklar (dünya v0.7), V1 geçirgen örtü kuralı `map_projection`'da bayrak arkasında (varsayılan kapalı). Çevrimdışı: şerit 0.30 m payla geçilebilir; haritalama dünyasında hiçbir engel açılmadı. İnce kazık ayrılmıyor.
+  - `8036bc8` kaydındaki "otun %0.9'u sert" yanlıştı (%9.7); `c63ef3b`'de düzeltildi ve kural değişti.
+  - Bekleyen kararlar (Oğuzhan): güvenlik zinciri (tarama katmanı, ön durdurma bölgesi), incelenmemiş engel politikası, R18 teslimi ve `sim-v0.4`.
 - Güncel (2026-12-02 sabah, R18 sayılı koşular bitti, `feature/robustness-r18-1-multirun`, henüz `develop`'ta değil):
   - Sayılı C2 (ROS 1.5.0): pürüz 10/10, dağ 10/10, kaygan 10/10, Z6 5/5; regresyon eşleme, eğim, LiDAR'lı tarama, çukur/hendek 50/50. Ot 8/10 (ölçüt 9): ince demetler sert engel, kenarda sıkışma.
   - Duman takımı 8/8, tam alan tarama 1/1, tarama ve ağ geçidi testleri ×1 geçti.
