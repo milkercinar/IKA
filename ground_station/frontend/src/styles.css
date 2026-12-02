@@ -193,16 +193,15 @@ button:disabled { opacity: 0.3; cursor: default; }
 :root { --person: #ff8a3d; --vehicle: #b48cff; --marker: #2fd0c8; }
 .sim-tag { color: var(--warn); border: 1px solid #ffb34066; border-radius: 4px; padding: 0 6px; margin-left: 8px; text-transform: none; letter-spacing: 0.04em; font-family: var(--mono); }
 .det-panel.stale { border-color: #ffb34066; }
-/* W08: the live video sits behind the boxes, both fill the same 16:9 frame. */
+/* W08: the live video sits behind the boxes, both fill the same frame. The frame has the picture's own shape (set in DetectionPanel), so no black bars. */
 .cam-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0a1017; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .cam-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .cam-video.hidden { visibility: hidden; }
 .cam { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cam text { paint-order: stroke; stroke: #000a; stroke-width: 6px; }
-.cam-note { fill: var(--text); font: 30px var(--mono); }
 .cam-size { float: right; font: 11px var(--mono); text-transform: none; letter-spacing: 0; padding: 2px 8px; border-radius: 6px; background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); cursor: pointer; }
 .det-panel.big { position: fixed; z-index: 50; inset: 4vh 4vw; overflow: auto; box-shadow: 0 0 0 100vmax #000b; }
-.det-panel.big .cam-wrap { max-height: 70vh; aspect-ratio: auto; height: 70vh; }
+.det-panel.big .cam-row { flex: none; height: min(70vh, calc((92vw - 400px) * 9 / 16)); }
 .video-line { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted); }
 .video-line i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
 .video-line.live { color: var(--text); }
@@ -361,7 +360,7 @@ button.ghost { padding: 4px 10px; font-size: 12px; background: transparent; colo
 .ops {
   flex: 1; min-height: 0; padding: 10px; gap: 10px; display: grid;
   grid-template-columns: 290px minmax(0, 1fr) 300px 280px;
-  grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.5fr) minmax(0, 0.7fr);
+  grid-template-rows: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 0.6fr);
   grid-template-areas: "left camera camera right" "left map cmd right" "left cloud cloud right";
 }
 .ops > div { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
@@ -436,13 +435,19 @@ button.ghost { padding: 4px 10px; font-size: 12px; background: transparent; colo
 /* Camera with the source list on the right */
 .det-panel { display: flex; flex-direction: column; overflow: hidden; }
 .cam-row { flex: 1; min-height: 0; display: flex; gap: 8px; }
-.cam-row .cam-wrap { flex: 1; min-width: 0; aspect-ratio: auto; min-height: 140px; }
+.cam-row .cam-wrap { flex: none; height: 100%; width: auto; max-width: calc(100% - 260px); min-height: 0; }
+.cam-side { flex: 1; min-width: 0; overflow-y: auto; }
+.cam-side-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.cam-side .det-list { margin: 0; }
+.cam-side .det-list li:first-child { border-top: 0; }
+.cam-side .det-list li { grid-template-columns: auto 1fr auto; }
+.cam-side .det-list li small { display: none; }
+.det-none { margin: 0; padding: 6px 0; font-size: 12px; color: var(--muted); }
 .cam-sources { list-style: none; margin: 0; padding: 0; width: 96px; display: flex; flex-direction: column; gap: 4px; }
 .cam-sources li { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; text-align: center; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); color: var(--na); }
 .cam-sources li small { font-weight: 400; font-size: 10px; }
 .cam-sources li.on { color: var(--text); border-color: var(--accent); box-shadow: 0 0 10px #3ea6ff33; }
 .cam-sources li.on small { color: var(--ok); }
-.ops .det-panel .det-list { max-height: 72px; overflow-y: auto; }
 .ops .det-panel .states, .ops .det-panel .detail { display: none; }
 .det-panel.big .states, .det-panel.big .detail { display: flex; }
 
@@ -551,8 +556,8 @@ button.wide { width: 100%; margin-top: 4px; }
   .ops .estop-note small { display: none; }
 }
 .events.compact .ev span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ops .det-panel:not(.big) .det-list { display: none; }
-.ops .det-panel:not(.big) .cam-row .cam-wrap { min-height: 0; }
+.ops .det-panel:not(.big) .det-list { font-size: 12px; }
+.ops .det-panel:not(.big) .det-list li { padding: 4px 0; }
 .ops .det-panel:not(.big) .cam-sources li { font-size: 10px; min-height: 0; overflow: hidden; }
 .ops .det-panel:not(.big) .video-line { margin-top: 4px; }
 .ops .cloud-info { gap: 3px 10px; }
@@ -580,3 +585,8 @@ button.wide { width: 100%; margin-top: 4px; }
 .vr-done { margin: 0; font-size: 12px; color: var(--ok); }
 .vr-draft .mc-tools button.go { flex: 1; }
 .ops .mc-tab { font-size: 10px; }
+/* Narrow screens: the frame gets its own full-width row, the list goes under it. */
+@media (max-width: 1280px) {
+  .det-panel:not(.big) .cam-row { flex-wrap: wrap; }
+  .det-panel:not(.big) .cam-row .cam-wrap { width: 100%; height: auto; max-width: none; }
+}
