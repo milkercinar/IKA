@@ -115,6 +115,15 @@ Keşif 4 sonuçları (`5f9b707` + yalnız kapsayıcı kopyasında örtü açık,
   - Otun girişinde aracı Nav2 tarama katmanı (1 m içi) ve ön durdurma bölgesi durduruyor. Bunlar güvenlik zinciri kararıdır (Oğuzhan, ADR).
   - İkisi kapalıyken bile harita, araç otun içine girince yakın demetleri sert sayıyor. Bu V1'in açık işi.
 
+Çevrimdışı, keşif 4 kayıtlarıyla (2026-12-02 akşam; `veg_node_eval.py`, gövde süzgeci eklendi — önceki çalıştırmalarda aracın kendi gövdesi yol üstünde sahte engel üretiyordu):
+
+- Reddedildi: en az N voksellik küme şartı (bir engel açılıyor).
+- Eklendi (`low_top_max_share` 0.05): tepe yüksekliği < 0.25 m olan hücre, ancak dönüşlerin ulaştığı yüksekliğe kadar ışınları gerçekten durduruyorsa (pay > 0.05) alçak kaya kuralına kalır. Birkaç alçak isabetin çok sayıda geçişle birlikte olduğu ot dipleri örtü olur.
+- Son durum (gövde süzgeçli):
+  - Haritalama dünyasında örtüyle açılan engel 0; uzak örtü hücresi 0.
+  - Ot: başlangıç kaydında şerit 0.30 m payla geçilebilir. Araç otun içindeyken (`veg5/baga`) 0.30 m'de geçilebilir, 0.45 m'de değil; kesin geçilmez 554.
+- Açık iş: otun içindeki geçilmez hücrelerin kaynağı; sonraki oturumda hücre dökümüyle.
+
 ## Yorum
 
 ## Karar

@@ -476,9 +476,10 @@ class RayVoxelCounter:
 
 
 def cover_classify(hits: np.ndarray, passes: np.ndarray, pass_cols: np.ndarray, band: np.ndarray, top_m: np.ndarray,
-                   cell_vox: int, eval_band: np.ndarray | None = None,
+                   cell_vox: int, eval_band: np.ndarray | None = None, under_top: np.ndarray | None = None,
                    min_hits: int = 2, min_ratio: float = 0.8, min_extent_vox: int = 6, halo_cells: int = 2,
-                   max_hit_share: float = 0.3, min_passes: int = 20, min_pass_scans: int = 3, min_top_m: float = 0.25):
+                   max_hit_share: float = 0.3, min_passes: int = 20, min_pass_scans: int = 3, min_top_m: float = 0.25,
+                   low_top_max_share: float = 0.05):
     """Rigid, permeable-cover and decided cells from fine voxel ray counts (V1, EXP_VEG_001).
 
     hits, passes, band: (x, y, z) voxels; band marks the voxels inside the obstacle height band above the
@@ -496,7 +497,9 @@ def cover_classify(hits: np.ndarray, passes: np.ndarray, pass_cols: np.ndarray, 
     - cover: not rigid, enough evidence (rays passed through the cell's band in at least min_passes voxel
       counts, and through its column in at least min_pass_scans scans), at most max_hit_share of its band
       counts are hits (positive evidence of permeability), and the returns
-      reach at least min_top_m: lower returns cannot be told from a low rock and stay with the plain rule.
+      reach at least min_top_m, or at most low_top_max_share of the counts in the band voxels up to each
+      column's top (under_top) are hits, over at least min_passes passes: lower returns that do stop the
+      rays cannot be told from a low rock and stay with the plain rule.
     - decided: rigid, or enough evidence as above (either way).
 
     Offline (EXP_VEG_001): tall grass lane crossable for a 0.45 m radius; no mapping-world object loses all
@@ -531,7 +534,14 @@ def cover_classify(hits: np.ndarray, passes: np.ndarray, pass_cols: np.ndarray, 
     evidence = (band_passes >= min_passes) & (per_cell(pass_cols, "maxint") >= min_pass_scans)
     permeable = evidence & (band_hits <= max_hit_share * np.maximum(band_hits + band_passes, 1))
     top = per_cell(top_m, "max")
-    cover = ~rigid & permeable & (top >= min_top_m)
+    # A low top only marks a low rock when the rays are actually stopped there, so the share is taken over
+    # the voxels up to each column's top (air above a low rock would dilute it); a few low hits among many
+    # passes are grass bases or ground roughness (EXP_VEG_001 exploration 4).
+    under = band if under_top is None else under_top
+    low_hits = per_cell(np.where(under, hits, 0).sum(axis=2), "sum")
+    low_passes = per_cell(np.where(under, passes, 0).sum(axis=2), "sum")
+    low_share = low_hits / np.maximum(low_hits + low_passes, 1)
+    cover = ~rigid & permeable & ((top >= min_top_m) | ((low_share <= low_top_max_share) & (low_passes >= min_passes)))
     decided = rigid | evidence
     return rigid, cover, decided
 
@@ -620,7 +630,9 @@ class PermeableCover:
         # the obstacle itself is confirmed by the map's own band rule; one fine hit places its top
         kz = np.where(band & (hits > 0), np.arange(self.nz)[None, None, :], -1).max(axis=2)
         top = np.where(kz >= 0, (self.kz0 + kz + 1) * self.vox - g[:, :, 0], np.nan)
-        _, cover, decided = cover_classify(hits, passes, self.counter.pass_cols, band, top, cv, eval_band, **rule)
+        under_top = band & (np.arange(self.nz)[None, None, :] <= kz[:, :, None])
+        _, cover, decided = cover_classify(hits, passes, self.counter.pass_cols, band, top, cv, eval_band, under_top,
+                                           **rule)
         evidence = (np.where(band, hits + passes, 0).reshape(w, cv, w, cv, -1).sum(axis=(1, 3, 4)) > 0).T
         cover, decided = cover.T, decided.T
         rows, cols = slice(self.iy0, self.iy0 + w), slice(self.ix0, self.ix0 + w)
