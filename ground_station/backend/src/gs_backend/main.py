@@ -52,7 +52,7 @@ from .config import Settings, load_settings
 from .contract import Contract, ContractError
 from .drafts import COMMAND_KEYS, DraftError, DraftStore
 from .events import EventLog
-from .gateway import gateway_info, motion_block
+from .gateway import endpoint_kind, gateway_info, motion_block
 from .gnss import gnss_guard
 from .hardware import hardware_status
 from .polygon import polygon_problem
@@ -131,6 +131,8 @@ def create_app(
         transport = RoverTransport(settings, contract, RoverState(contract), events)
     hub = WebSocketHub()
     transport.listeners.append(hub.publish_from_thread)
+    # W14: events say which source (fake / gazebo / physical) they came from.
+    transport.events.gateway_kind = endpoint_kind(getattr(transport.settings, "gateway", ""))
 
     def check_unanswered() -> None:
         for mission in transport.state.flag_unanswered(NO_ANSWER_AFTER_S):

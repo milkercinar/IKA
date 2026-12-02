@@ -1,0 +1,98 @@
+# TURAN Ground — Teslim paketi (W14)
+
+deadlines.pdf Ground W14: "UI/backend şeması, metrikler, açık hatalar ve kullanım kılavuzunu teslim et."
+Sahibi: Zeynep Çakır. Durum tarihi: 2026-12 (W10 yazılım dondurmasından sonra). Bu sayfa teslimin giriş noktasıdır.
+
+| Teslim | Dosya |
+|---|---|
+| Kullanım kılavuzu | [KULLANIM_KILAVUZU.md](KULLANIM_KILAVUZU.md) |
+| Demo paketi ve kaynak etiketleri | [DEMO_PAKETI.md](DEMO_PAKETI.md) |
+| HTTP şeması (OpenAPI 3) | [backend/openapi.json](backend/openapi.json) |
+| UI sözleşmesi (dondurulmuş) | [UI_CONTRACT_FREEZE.md](UI_CONTRACT_FREEZE.md), `backend/tests/test_ui_contract.py` |
+| Rota ve gövde ayrıntısı | [backend/README.md](backend/README.md), ekran: [frontend/README.md](frontend/README.md) |
+| Gateway (Fake / Gazebo / fiziksel) | [gateways/README.md](gateways/README.md) |
+| Deney kayıtları | `workspaces/ground_station/experiments/EXP_GCS_004…008.md` + `raw/` |
+
+## 1. Mimari (kısa)
+
+```text
+Tarayıcı (React + Vite) --HTTP /api, WebSocket /ws--> Backend (FastAPI, tek RoverTransport)
+    --MQTT (registry 1.1.0, şemalar 1.0.0)--> Fake Rover | Gazebo rover_gateway | fiziksel rover_gateway
+Kamera: MediaMTX WHEP (WebRTC) -> tarayıcı; video MQTT'ye girmez.
+```
+
+- Sağlayıcı değişimi yalnız ayardır: `GS_GATEWAY=<ad>` -> `ground_station/gateways/<ad>.env`. Kod, rota ve ekran aynı kalır (EXP_GCS_003 backend yarısı, EXP_GCS_007).
+- Backend ROS/DDS kullanmaz. MQTT sözleşmesi ve şemalar Ground Station'ın değil, yalnız okunur (`compatibility/mqtt_contract.yaml`, `interfaces/schemas/`).
+
+## 2. UI/backend şeması
+
+**HTTP:** 19 rota, `backend/openapi.json` içinde (parametreler, istek gövdeleri, hata gövdeleri). Dosya koddan üretilir ve `tests/test_handoff.py` kodla aynı olduğunu, her rotanın `UI_CONTRACT_FREEZE.md`'de yazdığını denetler. Yeniden üretmek: `ground_station/backend` klasöründe `uv run --locked python -m gs_backend.schema_export`. Çalışan backend aynı şemayı `http://127.0.0.1:8000/docs` adresinde gösterir.
+
+**WebSocket `/ws`** (OpenAPI'de yok, burada ve `test_ui_contract.py`'de sabit):
+
+| Mesaj | Alanlar | Ne zaman |
+|---|---|---|
+| `snapshot` | `snapshot` (= `GET /api/rover`), `events` (son 200 olay) | Bağlanınca ve her yeniden bağlanışta ilk mesaj |
+| `rover_message` | `topic` (konu anahtarı, ör. `telemetry_status`), `message` (şemadan geçmiş tam rover mesajı) | Her kabul edilen rover mesajında |
+| `command_sent` | `topic` (ör. `command_navigate`), `message` (yayınlanan komut zarfı) | Backend bir komut yayınlayınca |
+| `broker` | `connected` (true / false) | Broker bağlantısı değişince |
+| `event` | `event` (aşağıdaki olay nesnesi) | Her yeni olayda |
+
+**Olay nesnesi** (`GET /api/events`, `/ws event`, `backend/logs/events.jsonl`):
+`id`, `time` (ISO 8601 UTC), `kind`, `category` (`link` / `command` / `mission` / `data` / `system`), `level` (`info` / `warn` / `error`), `text` (Türkçe), isteğe bağlı `mission_id`, ve W14'te eklenen `source` (`fake` / `gazebo` / `physical` / `unknown`). `source` eklemesi geriye uyumludur (eski satırlarda yoktur); UI sözleşmesindeki sabit alanlar değişmedi.
+
+**Hata kodları** (gövde `{"detail": {"error": KOD, ...}}`): `SCHEMA_INVALID`, `POLYGON_INVALID`, `BROKER_DISCONNECTED` (503, komut bekletilmez), `GNSS_FIX_LOW`, `WGS84_DISABLED`, `PHYSICAL_MOTION_BLOCKED` (409), `DRAFT_NOT_FOUND`, `DRAFT_NOT_READY`, `DRAFT_ALREADY_DECIDED`, `DRAFT_EXPIRED`, `CLOUD_FILE_NOT_FOUND`, `BAG_FILE_NOT_FOUND`.
+
+**Ayar anahtarları:** depo kökü `.env` (`ROVER_ID`, `MQTT_*`, `GS_*`, `VIDEO_TRANSPORT`) ve Gateway dosyaları (yalnız `ROVER_ID`, `MQTT_HOST/PORT/USERNAME/PASSWORD/TLS/CA_FILE/TLS_INSECURE`, `VIDEO_TRANSPORT`, `GS_VIDEO_URL`).
+
+## 3. Metrikler
+
+Hepsi kayıtlı eşiklerle, eşikler koşudan önce sabitlendi. Kaynak sütunu [DEMO_PAKETI.md](DEMO_PAKETI.md) sözlüğündedir.
+
+| Deney | Kaynak | Ne ölçüldü | Sonuç |
+|---|---|---|---|
+| EXP_GCS_001 | GAZEBO | Backend'den alan taraması (tarayıcısız) | PASSED 6/6; tarama 625–640 s, anomali hatası 0.13–0.16 m, reddedilen 0 |
+| EXP_GCS_002 | GAZEBO | Backend'den git / eve dön | PASSED 3/3 |
+| EXP_GCS_003 | FAKE + GAZEBO | Aynı backend iki sağlayıcıda | Backend kodu değişmeden iki sağlayıcı; Gazebo PASSED, Fake Bulgu 1 -> EXP_GCS_004 |
+| EXP_GCS_004 | FAKE | Fake eşitlik düzeltmesi, EXP_GCS_003 ölçütleri | PASSED 3/3 |
+| EXP_GCS_005 | FAKE, tek bilgisayar | Rover -> ekran gecikmesi, komut yanıtı, süreklilik | PASSED; rover -> WS p95 10.1 ms (A) / 9.6 ms (B nodelay), durdur -> cancelled p95 10.0 / 11.2 ms, 673 mesajda kayıp 0 |
+| EXP_GCS_006 | FAKE, tek bilgisayar | Uçtan uca demo, kullanıcı hataları, rover/broker kesintisi, video | PASSED 46/46 |
+| EXP_GCS_007 | FAKE (fiziksel uç provası) | Gateway adres ayarı, TLS + şifre, hareket kilidi, UI sözleşmesi | PASSED 24/24 |
+| EXP_GCS_008 | FAKE, tek bilgisayar | Bağlantı kopması operatör görünürlüğü, ekran kaydı | PASSED 10/10; rover/broker/backend kesintisi ve dönüşü ekranda görüldü |
+
+Fiziksel rover ile ölçüm yoktur (W11–W13).
+
+## 4. Açık hatalar ve sınırlar
+
+Numara sabittir; kapanan satır silinmez, "kapandı" yazılır.
+
+| No | Konu | Etki | Durum / sahibi |
+|---|---|---|---|
+| H1 | Rover yeniden başlayıp görevi unutursa (Fake Rover süreci kapandı ve açıldı) Ground Station o görevi "sürüyor" göstermeye devam eder; rover kartı aynı anda "Beklemede" der. EXP_GCS_008 S3'te görüldü | Operatör çelişkili iki bilgi görür; görev Durdur ile kapatılabilir | AÇIK, Ground Station (Zeynep). Öneri: rover `idle` bildirip görev N sn güncellenmezse "rover bu görevi bildirmiyor" uyarısı; fiziksel roverın yeniden başlama davranışı Rover Core ile netleşmeli |
+| H2 | Komuta 10 sn'de yanıt gelmezse "yanıt yok" uyarısı; Gazebo'nun görev yanıtı 10 sn'yi aşarsa erken görünebilir | Yanlış alarm (geç yanıt notu siler) | AÇIK, Gazebo ölçümü TURAN uyanınca |
+| H3 | Görev geçmişi yalnız bellekte; backend yeniden açılınca görev listesi boşalır (olay kaydı dosyada kalır) | Uzun sahada geçmiş kaybı | AÇIK, veritabanı kararı TBD |
+| H4 | HTTP/WS'de kimlik doğrulama ve rol yok; backend varsayılan olarak yalnız 127.0.0.1'i dinler | Başka bilgisayardan erişim açılırsa herkes komut gönderebilir | AÇIK, rol/yetki TBD; `GS_HTTP_HOST`'u değiştirmeden önce karar gerekir |
+| H5 | MQTT sözleşmesinde RTK fix alanı yok; mutlak (WGS84) konum hep kapalı, WGS84 hedefi 409 | Sahada yalnız local_map | AÇIK, Rover Core / ADR |
+| H6 | Canlı 3B harita aktarımı yok; 3B bulut örnek dosya, yeri sahneyle örtüşmeyebilir | 3B sekmesi canlı değil | AÇIK, aktarım kararı TBD |
+| H7 | Gazebo kamerası yok (RTSP yayıncısı ve VIDEO_TRANSPORT ADR'ı) | Gazebo demosunda kamera paneli boş | AÇIK, Rover Core (Oğuzhan) |
+| H8 | TURAN'da (GPU yok) model + Nav2 birlikte kararsız; tarama modelsiz koşuldu | Gazebo'da canlı tespit + tarama birlikte gösterilemiyor | AÇIK, donanım |
+| H9 | Gecikme ve kesinti ölçümleri tek bilgisayarda; Tailscale/saha ağı ölçülmedi | Gerçek ağ gecikmesi bilinmiyor | AÇIK, W11–W13 |
+| H10 | Fiziksel Gateway değerleri (adres, TLS/şifre, ROVER_ID, video) yok | Fiziksel bağlantı denenemez | AÇIK, Rover Core (HANDOFF 2026-12-02) |
+| H11 | EXP_GCS_005/006/008'in Gazebo tekrarı yapılmadı | Gazebo için yalnız EXP_GCS_001–003 kanıtı | AÇIK, TURAN uyanınca aynı araçlarla |
+
+Bilinen ama hata olmayan davranışlar: ekrandaki Durdur fiziksel E-stop değildir; fiziksel uçta hareket komutları güvenlik kabulüne kadar bilerek reddedilir; "güvenli" sözcüğü bilerek hiç kullanılmaz.
+
+## 5. Testler
+
+| Paket | Komut (klasörü) | Durum |
+|---|---|---|
+| Backend | `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked pytest -q` (`ground_station/backend`) | W14 PR kaydında |
+| Fake Rover | `uv run --locked pytest -q` (`ros2_ws/src/rover_mock/standalone`) | W14 PR kaydında |
+| Ekran | `npx vitest run` ve `npm run build` (`ground_station/frontend`) | W14 PR kaydında |
+| Demo araçları | `gs_e2e_check.py`, `gcs_latency.py`, `gateway_check.py`, `gs_screen_record.py` (`ground_station/tools`) | EXP kayıtlarında |
+
+## 6. Sonraki sahip için
+
+- Önce [KULLANIM_KILAVUZU.md](KULLANIM_KILAVUZU.md) 3. bölümle Fake Rover'da her şeyi aç, sonra Ayarlar sekmesindeki "Veri kaynakları"na bak.
+- Değişiklik kuralı: UI sözleşmesi yalnız hata düzeltmesi ya da kabul edilmiş ADR ile değişir; değişiklik aynı PR'da `UI_CONTRACT_FREEZE.md`'ye yazılır ve `openapi.json` yeniden üretilir.
+- Her görevde `workspaces/ground_station/ACTIVE_TASK.md`, `STATUS.md`, `WORKLOG.md` ve `people/zeynep_cakir/AI_WORKLOG.md` güncellenir (depo kuralı).

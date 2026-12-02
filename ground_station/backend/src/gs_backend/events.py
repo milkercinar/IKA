@@ -47,6 +47,21 @@ def iso_time(seconds: float) -> str:
     return when.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+# The rover's runtime_mode (telemetry/status) -> the source word used in events and exports.
+RUNTIME_SOURCE = {"fake": "fake", "gazebo": "gazebo", "real": "physical"}
+SOURCES = ("fake", "gazebo", "physical", "unknown")
+
+
+def data_source(runtime_mode: str | None, gateway_kind: str = "") -> str:
+    """fake / gazebo / physical / unknown. The rover's own runtime_mode wins; before the
+    rover is heard the Gateway endpoint name is used (fake.env -> fake); otherwise unknown."""
+    if runtime_mode in RUNTIME_SOURCE:
+        return RUNTIME_SOURCE[runtime_mode]
+    if gateway_kind in ("fake", "gazebo", "physical"):
+        return gateway_kind
+    return "unknown"
+
+
 class EventLog:
     def __init__(
         self,
@@ -61,6 +76,12 @@ class EventLog:
         self._lock = threading.Lock()
         self.listeners: list[EventListener] = []
         self._file_ok = True
+        # W14: every event says where the data came from (fake / gazebo / physical /
+        # unknown), so an exported log can never be mistaken for another source.
+        # gateway_kind is set once by the app; runtime_mode by RoverWatch as soon as
+        # the rover reports it (the rover's own word wins over the endpoint name).
+        self.gateway_kind = ""
+        self.runtime_mode: str | None = None
         self._load_previous()
 
     def _load_previous(self) -> None:
@@ -97,6 +118,7 @@ class EventLog:
                 "category": category,
                 "level": level,
                 "text": text,
+                "source": data_source(self.runtime_mode, self.gateway_kind),
             }
             if mission_id:
                 event["mission_id"] = mission_id
@@ -224,6 +246,9 @@ class RoverWatch:
 
     def on_accepted(self, topic_key: str, message: dict) -> None:
         now = self.clock()
+        if topic_key == "telemetry_status":
+            # Before any event of this message, so they carry the right source (W14).
+            self.events.runtime_mode = message["data"].get("runtime_mode")
         with self._lock:
             back_after = None
             if self._silent_since is not None:

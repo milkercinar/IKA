@@ -594,3 +594,17 @@ button.wide { width: 100%; margin-top: 4px; }
   .det-panel:not(.big) .cam-row { flex-wrap: wrap; }
   .det-panel:not(.big) .cam-row .cam-wrap { width: 100%; height: auto; max-width: none; }
 }
+
+/* W14: data source labels (sources.ts). Colour by source; the word is always written too. */
+.src-tag { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 7px; border-radius: 4px; border: 1px solid var(--line-2); color: var(--muted); margin-left: 8px; white-space: nowrap; text-transform: none; vertical-align: middle; }
+.src-tag small { font-size: 10px; opacity: 0.8; }
+.src-fake { color: #8fd3ff; border-color: #8fd3ff66; background: #8fd3ff12; }
+.src-gazebo { color: #c6a8ff; border-color: #c6a8ff66; background: #c6a8ff12; }
+.src-physical { color: var(--ok); border-color: #2fd08a66; background: #2fd08a12; }
+.src-sample { color: var(--warn); border-color: #ffb34066; }
+.src-unknown { color: var(--muted); border-style: dashed; }
+.links .src-tag { font-size: 12px; padding: 5px 10px; border-radius: 8px; margin-left: 0; }
+.rc-head .src-tag { margin: 0; }
+.sources .ms-line strong { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; font-weight: 400; }
+.sources .ms-line .src-tag { margin-left: 0; }
+.sources .note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }

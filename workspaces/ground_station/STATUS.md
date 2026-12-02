@@ -1,5 +1,12 @@
 # Status - Ground Station
 
+## 2026-12-03 - GS-HANDOFF-001 W14 teslim paketi ve kaynak etiketleri
+
+- Ekranın her panelinde veri kaynağı yazıyor: üst çubukta `KAYNAK: FAKE / GAZEBO / FİZİKSEL`, rover kartı, kamera (`KAMERA`, `TESPİT`), 3B harita (`ÖRNEK`), Ayarlar'da "Veri kaynakları". Olay kaydının her satırında `source` var (CSV'de de).
+- Teslim belgeleri: `ground_station/KULLANIM_KILAVUZU.md`, `TESLIM.md` (HTTP şeması `backend/openapi.json`, WebSocket mesajları, EXP_GCS_001–008 metrikleri, H1–H11 açık hatalar), `DEMO_PAKETI.md` (17 kanıt kaynağıyla; fiziksel kanıt henüz yok).
+- Bağlantı kopması ekran kaydı (EXP_GCS_008, Fake Rover, tek bilgisayar): PASSED, 10/10 kontrol geçti (S0–S8: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü). Video ve adım resimleri teslim klasöründe (git dışı).
+- Bulgu H1: rover yeniden başlayıp görevi unutunca Ground Station görevi "sürüyor" göstermeye devam ediyor (Durdur ile kapanıyor); ayrı düzeltme.
+
 ## 2026-12-02 - GS-GATEWAY-ENDPOINT-001 W10 fiziksel Gateway adres ayarı ve UI contract dondurma
 
 - Gateway değiştirmek artık yalnız ayar: `GS_GATEWAY=fake|gazebo|physical` -> `ground_station/gateways/<ad>.env` (broker adresi, şifre, TLS, video adresi). Ekran, HTTP uçları ve WebSocket aynı kalıyor; üst çubukta ve Ayarlar'da hangi Gateway'e bağlı olunduğu görünüyor.

@@ -1,10 +1,12 @@
 // Top bar (W10, TURAN Ground design): name, the six section tabs, and the
 // connection state of every link in the chain (browser -> backend -> broker),
 // with the clock and date. Readable at a glance from a distance.
-import { useEffect, useState } from "react";
-import { getGateway } from "./api";
+// W14: a source chip (FAKE / GAZEBO / FİZİKSEL) next to the Gateway tag, so every
+// screenshot and recording says where the data comes from.
 import { addressText, gatewayLabel, type GatewayInfo } from "./gateway";
 import { clockParts, TABS, type TabKey } from "./operation";
+import type { Source } from "./sources";
+import SourceTag from "./SourceTag";
 import type { Snapshot } from "./types";
 
 // "unknown": the screen cannot know (e.g. the broker while the backend is unreachable).
@@ -32,19 +34,14 @@ interface Props {
   now: number;
   tab: TabKey;
   onTab: (tab: TabKey) => void;
+  gateway: GatewayInfo | null; // W10, asked by App (useGateway)
+  source: Source;
 }
 
-export default function TopBar({ snapshot, online, now, tab, onTab }: Props) {
+export default function TopBar({ snapshot, online, now, tab, onTab, gateway, source }: Props) {
   const { time, date } = clockParts(now);
   const broker = !online ? "unknown" : snapshot?.broker_connected ? "up" : "down";
   const allUp = online && broker === "up";
-  // W10: which Gateway (fake / gazebo / physical); asked again when a link changes.
-  const [gateway, setGateway] = useState<GatewayInfo | null>(null);
-  const mode = (snapshot?.topics.telemetry_status?.message.data as { runtime_mode?: string } | undefined)?.runtime_mode;
-  useEffect(() => {
-    if (!online) return;
-    getGateway().then(setGateway).catch(() => setGateway(null));
-  }, [online, snapshot?.broker_connected, mode]);
 
   return (
     <header className="topbar">
@@ -70,6 +67,7 @@ export default function TopBar({ snapshot, online, now, tab, onTab }: Props) {
           {/* The broker flag comes from the backend; with the backend gone it is only an old value. */}
           <Link label="Broker" state={broker} />
         </span>
+        <SourceTag source={source} prefix="KAYNAK:" />
         {online && (
           <span
             className={gateway?.physical_motion === "blocked" ? "gw-tag locked" : gateway?.physical ? "gw-tag phys" : "gw-tag"}

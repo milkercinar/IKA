@@ -80,6 +80,7 @@ export interface GsEvent {
   level: EventLevel;
   text: string; // Turkish, for the operator
   mission_id?: string;
+  source?: string; // W14: fake / gazebo / physical / unknown (backend events only)
 }
 
 // Events on /ws

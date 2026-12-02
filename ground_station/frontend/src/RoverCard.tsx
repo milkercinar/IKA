@@ -5,7 +5,9 @@
 // low-fix guard in gnss.ts: no WGS84 numbers without RTK fixed.
 import type { ReactNode } from "react";
 import { gnssView } from "./gnss";
-import { batteryText, MISSING, operatingLabel, operatingTone, RUNTIME_TEXT, speedText } from "./operation";
+import { batteryText, MISSING, operatingLabel, operatingTone, speedText } from "./operation";
+import type { Source } from "./sources";
+import SourceTag from "./SourceTag";
 import type { LocalPose, Snapshot, Stored } from "./types";
 
 function Row({ icon, label, children, warn, title }: {
@@ -35,9 +37,10 @@ interface Props {
   now: number;
   online: boolean;
   missionRunning: boolean;
+  source: Source; // W14: FAKE / GAZEBO / FİZİKSEL label
 }
 
-export default function RoverCard({ snapshot, now, online, missionRunning }: Props) {
+export default function RoverCard({ snapshot, now, online, missionRunning, source }: Props) {
   const status = snapshot?.topics.telemetry_status;
   const battery = snapshot?.topics.telemetry_battery;
   const local = snapshot?.pose.local_map as Stored<LocalPose> | null | undefined;
@@ -57,7 +60,7 @@ export default function RoverCard({ snapshot, now, online, missionRunning }: Pro
       <div className="rc-head">
         <i className={snapshot ? "dot-live on" : "dot-live"} />
         <strong>{snapshot?.rover_id ?? "rover yok"}</strong>
-        {s?.runtime_mode && <span className="sim-tag">{RUNTIME_TEXT[s.runtime_mode] ?? s.runtime_mode}</span>}
+        <SourceTag source={source} />
       </div>
       <svg className="rc-pic" viewBox="0 0 200 80" aria-hidden="true">
         <rect x="40" y="18" width="110" height="26" rx="6" />

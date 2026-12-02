@@ -6,8 +6,8 @@
 // than 2 of the last 3 messages), see detections.ts.
 // The boxes come from the newest detections message, not from the video frame
 // itself, so they can lag the picture a little; the panel says so.
-// The data is simulated until the physical rover exists: the "simulated"
-// badge is shown unless the rover reports runtime_mode "real".
+// W14: two source labels: the detections' (the rover's runtime_mode) and the
+// camera picture's (the Gateway's video), e.g. "KAMERA FAKE" + "TESPİT FAKE".
 // "Büyüt" makes the panel large over the page; the same connection keeps playing.
 // W10 (TURAN Ground design): a camera list on the right. Only the front camera
 // exists in the contract; panorama and the other cameras say "yok".
@@ -17,6 +17,8 @@
 import { useState } from "react";
 import { MISSING } from "./operation";
 import { CONFIRM_FRAMES, CONFIRM_MIN, detectionView } from "./detections";
+import type { Source } from "./sources";
+import SourceTag from "./SourceTag";
 import type { DetectionFrame } from "./types";
 import type { LiveVideo } from "./useVideo";
 import { offText, PHASE_TEXT } from "./video";
@@ -24,7 +26,8 @@ import { offText, PHASE_TEXT } from "./video";
 interface Props {
   frames: DetectionFrame[];
   now: number;
-  simulated: boolean;
+  source: Source; // detections
+  camera: Source; // the video picture
   video: LiveVideo;
 }
 
@@ -34,7 +37,7 @@ const EMPTY_TEXT = {
   empty: "Şu an tespit yok",
 } as const;
 
-export default function DetectionPanel({ frames, now, simulated, video }: Props) {
+export default function DetectionPanel({ frames, now, source, camera, video }: Props) {
   const [big, setBig] = useState(false);
   const view = detectionView(frames, now);
   const image = view.data?.image ?? { width_px: 1280, height_px: 720 };
@@ -52,7 +55,8 @@ export default function DetectionPanel({ frames, now, simulated, video }: Props)
       <h2>
         Ön kamera ve tespitler
         {live && <span className="live-tag">CANLI</span>}
-        {simulated && <span className="sim-tag">simulated</span>}
+        {live && <SourceTag source={camera} prefix="KAMERA" />}
+        <SourceTag source={source} prefix="TESPİT" />
         {view.state === "stale" && <span className="stale-tag">{view.ageS?.toFixed(0)} sn önce</span>}
         <button className="cam-size" onClick={() => setBig((b) => !b)}>{big ? "Küçült" : "Büyüt"}</button>
       </h2>

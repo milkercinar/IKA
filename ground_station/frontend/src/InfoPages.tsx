@@ -4,9 +4,11 @@
 // delivery list. Settings: what this screen is connected to, read from the
 // backend; changing it is done in .env files, not here (roles/permissions TBD).
 import { useEffect, useState } from "react";
-import { getCloud, getGateway, getVideo, type CloudInfo } from "./api";
+import { getCloud, getVideo, type CloudInfo } from "./api";
 import { addressText, KIND_TEXT, LOCK_TEXT, type GatewayInfo } from "./gateway";
 import { MISSING, RUNTIME_TEXT } from "./operation";
+import { cloudSource, type Source } from "./sources";
+import SourceTag from "./SourceTag";
 import type { Snapshot } from "./types";
 import type { VideoInfo } from "./video";
 
@@ -35,15 +37,31 @@ function Item({ label, value, na }: { label: string; value: string; na?: boolean
   );
 }
 
-export function SettingsInfo({ snapshot, online }: { snapshot: Snapshot | null; online: boolean }) {
+interface SettingsProps {
+  snapshot: Snapshot | null;
+  online: boolean;
+  gateway: GatewayInfo | null;
+  source: Source; // W14: rover data source
+  camera: Source; // W14: camera picture source
+}
+
+function SourceRow({ label, source }: { label: string; source: Source | null }) {
+  return (
+    <div className="ms-line">
+      <span>{label}</span>
+      {source ? <strong><SourceTag source={source} /> {source.text}</strong> : <strong className="na">yok</strong>}
+    </div>
+  );
+}
+
+export function SettingsInfo({ snapshot, online, gateway, source, camera }: SettingsProps) {
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [cloud, setCloud] = useState<CloudInfo | null>(null);
-  const [gateway, setGateway] = useState<GatewayInfo | null>(null);
   useEffect(() => {
     getVideo().then(setVideo).catch(() => setVideo(null));
     getCloud().then(setCloud).catch(() => setCloud(null));
-    getGateway().then(setGateway).catch(() => setGateway(null));
   }, [online, snapshot?.broker_connected]);
+  const cloudSrc = cloudSource(cloud?.simulated);
   const mode = (snapshot?.topics.telemetry_status?.message.data as { runtime_mode?: string } | undefined)?.runtime_mode;
 
   return (
@@ -73,6 +91,14 @@ export function SettingsInfo({ snapshot, online }: { snapshot: Snapshot | null; 
           <Item label="3B bulut" value={cloud?.available ? `${cloud.files.length} dosya` : "yok"} na={!cloud?.available} />
           <Item label="Konum" value="local_map (WGS84 kapalı)" />
           <Item label="Görünüm" value="koyu tema" />
+        </div>
+        <div className="sources">
+          <h3>Veri kaynakları (W14)</h3>
+          <SourceRow label="Rover, harita, görevler" source={source} />
+          <SourceRow label="Kamera tespitleri" source={source} />
+          <SourceRow label="Kamera görüntüsü" source={video?.available ? camera : null} />
+          <SourceRow label="3B bulut" source={cloud?.available ? cloudSrc : null} />
+          <p className="note">Rover kendi runtime_mode'unu bildirince o geçerlidir; önce Gateway dosyasının adı kullanılır. Olay kaydı CSV'sinde her satırda kaynak sütunu vardır.</p>
         </div>
       </div>
     </section>

@@ -11,6 +11,8 @@
 // W08: "Sesli İstek" command tab. A spoken/typed request becomes a draft
 // (backend, sends nothing); its target/area is previewed on the map and 3D;
 // only "Onayla ve gönder" sends it, once.
+// W14: every panel says where its data comes from (Fake / Gazebo / physical /
+// sample file), so a screenshot or recording of the demo is never ambiguous.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as api from "./api";
 import BagsPanel from "./BagsPanel";
@@ -28,11 +30,13 @@ import MissionStatus from "./MissionStatus";
 import { missionSummary, TABS, type TabKey } from "./operation";
 import QuickCommands, { ModuleCard } from "./QuickCommands";
 import RoverCard from "./RoverCard";
+import { cameraSource, roverSource } from "./sources";
 import SurveyPanel from "./SurveyPanel";
 import TopBar from "./TopBar";
 import { polygonProblem, surveyLayers } from "./survey";
 import type { TrackedHazard } from "./hazards";
 import { isMissionActive, type Mission, type Point } from "./types";
+import { useGateway } from "./useGateway";
 import { useRover } from "./useRover";
 import { useVideo } from "./useVideo";
 import { draftPreview, type Draft } from "./voice";
@@ -151,6 +155,9 @@ export default function App() {
   const runtimeMode = (view.snapshot?.topics.telemetry_status?.message.data as { runtime_mode?: string } | undefined)
     ?.runtime_mode;
   const simulated = runtimeMode !== "real";
+  const gateway = useGateway(online, view.snapshot?.broker_connected, runtimeMode);
+  const source = roverSource(runtimeMode, gateway?.kind);
+  const camSource = cameraSource(gateway?.kind, runtimeMode);
 
   async function run(command: () => Promise<unknown>) {
     setError(null);
@@ -276,12 +283,12 @@ export default function App() {
 
   return (
     <div className="app">
-      <TopBar snapshot={view.snapshot} online={online} now={now} tab={tab} onTab={openTab} />
+      <TopBar snapshot={view.snapshot} online={online} now={now} tab={tab} onTab={openTab} gateway={gateway} source={source} />
 
       {tab === "ops" && (
         <main className="ops">
           <div className="col a-left">
-            <RoverCard snapshot={view.snapshot} now={now} online={online} missionRunning={active !== null} />
+            <RoverCard snapshot={view.snapshot} now={now} online={online} missionRunning={active !== null} source={source} />
             <ModuleCard />
             <QuickCommands
               startLabel={surveyReady ? "alan taraması (survey_area)" : "noktaya git (navigate)"}
@@ -296,7 +303,7 @@ export default function App() {
             />
           </div>
           <div className="a-camera">
-            <DetectionPanel frames={view.detections} now={now} simulated={simulated} video={video} />
+            <DetectionPanel frames={view.detections} now={now} source={source} camera={camSource} video={video} />
           </div>
           <div className="a-map">{map}</div>
           <div className="a-cmd">{commands}</div>
@@ -359,7 +366,7 @@ export default function App() {
 
       {tab === "settings" && (
         <main className="page">
-          <div className="page-main"><SettingsInfo snapshot={view.snapshot} online={online} /></div>
+          <div className="page-main"><SettingsInfo snapshot={view.snapshot} online={online} gateway={gateway} source={source} camera={camSource} /></div>
         </main>
       )}
     </div>
