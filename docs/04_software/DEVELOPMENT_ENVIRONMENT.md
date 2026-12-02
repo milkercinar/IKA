@@ -42,6 +42,10 @@ DDS remains inside rover/dev LAN/container network. Do not expose ROS 2 to publi
 
 The shared `compatibility/cyclonedds.xml` uses automatic participant selection with `MaxAutoParticipantIndex=64` (32 until 2026-12-01; ROS 1.5.0's `base_footprint_publisher` pushed the survey test graph past 32 processes). Humble's bundled CycloneDDS default of 9 is too small for the canonical multi-process Nav2 graph plus acceptance tooling. Keep this common file in every ROS container; do not solve participant exhaustion by changing canonical topic names or adding launch namespaces.
 
+## Simulation GPU (2026-12-02)
+
+Give every simulation container the NVIDIA GPU, headless ones included (`--gpus all` and `NVIDIA_DRIVER_CAPABILITIES=all`; see `docker/docker-compose.override.example.yml`). Gazebo renders the LiDAR and camera through EGL; without the GPU it falls back to Mesa software rendering on the CPU. [EXP_PERF_001](../../workspaces/rover_core/experiments/EXP_PERF_001.md): the same test ran 2.9x slower with 4x the CPU work on the flat world and 1.4x slower with 20-40 % more CPU work on the rough-terrain world; the container itself added no measurable overhead. Check inside the container: `nvidia-smi` lists the GPU and `/usr/share/glvnd/egl_vendor.d/10_nvidia.json` exists.
+
 ## Jetson
 
 Laptop AI container and Jetson deployment image are different products. Jetson is ARM64 and must use an NVIDIA base matching the board's finalized JetPack/CUDA/TensorRT. Until that image is known, `Dockerfile.jetson` remains a documented placeholder.

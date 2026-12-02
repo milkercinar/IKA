@@ -5,10 +5,13 @@ services:
       DISPLAY: ${DISPLAY}
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
-    # Optional after NVIDIA Container Toolkit is installed:
+    # Strongly recommended after NVIDIA Container Toolkit is installed (also headless):
     # gpus: all
-    # Hybrid-graphics laptops only (NVIDIA dGPU + iGPU display), add to environment:
+    # and in environment (EGL headless rendering of the LiDAR/camera needs the graphics capability):
     #   NVIDIA_DRIVER_CAPABILITIES: all
+    # Without the GPU, Gazebo renders the sensors in software on the CPU: EXP_PERF_001 (2026-12-02) measured
+    # the same test 2.9x slower with 4x the CPU work on the flat world, 1.4x / +20-40 % on the rough terrain.
+    # Hybrid-graphics laptops (NVIDIA dGPU + iGPU display) with a GUI, also:
     #   __NV_PRIME_RENDER_OFFLOAD: "1"
     #   __GLX_VENDOR_LIBRARY_NAME: nvidia
 

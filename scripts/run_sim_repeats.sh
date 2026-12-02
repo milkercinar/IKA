@@ -6,6 +6,8 @@
 #   e.g. IKA_CANDIDATE_COMMIT=f4dfe9f bash scripts/run_sim_repeats.sh test_sim_terrain_mountain:10 test_sim_mapping:10
 # Env:
 #   IKA_SIM_CONTAINER  sim container with the built workspace in /tmp/IKA (default ika-r8)
+#                      give it the GPU (--gpus all, NVIDIA_DRIVER_CAPABILITIES=all): without it the sensors
+#                      render on the CPU, 1.4-2.9x slower (EXP_PERF_001); record which one a run used
 #   IKA_REPEAT_DIR     host directory for the logs (default $HOME/ika_r18_runs/<UTC stamp>)
 #   IKA_GLIM_*         passed into the container (A/B switches of lio_mapping.launch.py, e.g.
 #                      IKA_GLIM_DEGENERACY_MIN=0, IKA_GLIM_SELF_FILTER=0); recorded in runs.tsv.header
