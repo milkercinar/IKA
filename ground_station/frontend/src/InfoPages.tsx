@@ -4,7 +4,8 @@
 // delivery list. Settings: what this screen is connected to, read from the
 // backend; changing it is done in .env files, not here (roles/permissions TBD).
 import { useEffect, useState } from "react";
-import { getCloud, getVideo, type CloudInfo } from "./api";
+import { getCloud, getGateway, getVideo, type CloudInfo } from "./api";
+import { addressText, KIND_TEXT, LOCK_TEXT, type GatewayInfo } from "./gateway";
 import { MISSING, RUNTIME_TEXT } from "./operation";
 import type { Snapshot } from "./types";
 import type { VideoInfo } from "./video";
@@ -37,16 +38,18 @@ function Item({ label, value, na }: { label: string; value: string; na?: boolean
 export function SettingsInfo({ snapshot, online }: { snapshot: Snapshot | null; online: boolean }) {
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [cloud, setCloud] = useState<CloudInfo | null>(null);
+  const [gateway, setGateway] = useState<GatewayInfo | null>(null);
   useEffect(() => {
     getVideo().then(setVideo).catch(() => setVideo(null));
     getCloud().then(setCloud).catch(() => setCloud(null));
-  }, [online]);
+    getGateway().then(setGateway).catch(() => setGateway(null));
+  }, [online, snapshot?.broker_connected]);
   const mode = (snapshot?.topics.telemetry_status?.message.data as { runtime_mode?: string } | undefined)?.runtime_mode;
 
   return (
     <section className="panel info-page">
       <h2>Ayarlar</h2>
-      <p className="na-banner">Ayarlar bu ekrandan değiştirilmez. Backend ayarları ground_station/backend/.env dosyasındadır; rol/yetki TBD.</p>
+      <p className="na-banner">Ayarlar bu ekrandan değiştirilmez. Backend ayarları depo kökündeki .env dosyasında, Gateway adresi ground_station/gateways/&lt;ad&gt;.env dosyasındadır (GS_GATEWAY=&lt;ad&gt;); rol/yetki TBD.</p>
       <div className="settings-grid">
         <div>
           <h3>Bağlantı</h3>
@@ -55,6 +58,14 @@ export function SettingsInfo({ snapshot, online }: { snapshot: Snapshot | null; 
           <Item label="Rover" value={snapshot?.rover_id ?? "-"} />
           <Item label="Çalışma modu" value={mode ? RUNTIME_TEXT[mode] ?? mode : "-"} />
           <Item label="Sözleşme" value={snapshot?.contract_version ?? "-"} />
+        </div>
+        <div>
+          <h3>Gateway</h3>
+          <Item label="Gateway" value={gateway ? `${gateway.name} (${KIND_TEXT[gateway.kind]})` : "-"} na={!gateway} />
+          <Item label="Dosya" value={gateway?.file ?? "-"} />
+          <Item label="Broker adresi" value={gateway ? addressText(gateway) : "-"} />
+          <Item label="Fiziksel hareket" value={gateway ? LOCK_TEXT[gateway.physical_motion] : "-"} na={gateway?.physical_motion === "blocked"} />
+          {gateway?.mismatch && <Item label="Uyarı" value={gateway.mismatch} na />}
         </div>
         <div>
           <h3>Video ve 3B</h3>

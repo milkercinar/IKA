@@ -26,7 +26,7 @@ uv run --locked gs-backend            # http://127.0.0.1:8000, docs at /docs
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked pytest -q
 ```
 
-Settings come from the repository root `.env` (`ROVER_ID`, `MQTT_HOST`, `MQTT_PORT`, optional `MQTT_USERNAME`/`MQTT_PASSWORD`, optional `GS_HTTP_HOST`/`GS_HTTP_PORT`). The HTTP server binds to `127.0.0.1` by default; there is no authentication yet, so it must not be exposed publicly.
+Settings come from the repository root `.env` (`ROVER_ID`, `MQTT_HOST`, `MQTT_PORT`, optional `MQTT_USERNAME`/`MQTT_PASSWORD`, optional `GS_HTTP_HOST`/`GS_HTTP_PORT`), or from a Gateway endpoint file with `GS_GATEWAY=<name>` (W10, see below). The HTTP server binds to `127.0.0.1` by default; there is no authentication yet, so it must not be exposed publicly.
 
 ## HTTP interface v0.1
 
@@ -46,13 +46,14 @@ Route names are this task's proposal; MQTT topics and JSON fields are frozen els
 | GET | `/api/events?limit=200` | Event log, oldest first (at most 500). See "Event log" below |
 | GET | `/api/hardware` | Hardware delivery status (W06), read-only from `config/hardware/bom.yaml`: `available`, `source`, `status_date`, `groups`, `counts`, `components[{key, name, group, physical_state, selection_state, model, screen_source}]`. Groups: `olculdu` (verified), `geldi` (received / reported_present_unverified), `gelecek` (ordered / selected), `gelmedi` (requirement_only / candidate / not_present / not_confirmed), `bilinmiyor` (any other value, never guessed). See `hardware.py` |
 | GET | `/api/video` | Where the browser plays the live front camera (W08, `video.py`). Only an address, never video bytes. `VIDEO_TRANSPORT=webrtc` in `.env` -> `{"available": true, "transport": "webrtc", "protocol": "whep", "url": GS_VIDEO_URL, "relay": "mediamtx"}` (default URL `http://127.0.0.1:8889/front/whep`). Otherwise `{"available": false, "transport", "reason"}` with `VIDEO_TRANSPORT_TBD` (shared default), `RTSP_NOT_PLAYABLE_IN_BROWSER`, `VIDEO_URL_INVALID` or `VIDEO_TRANSPORT_UNKNOWN` |
+| GET | `/api/gateway` | W10 (`gateway.py`): which Gateway endpoint is in use: `name`, `kind` (`env`, `fake`, `gazebo`, `physical`, `custom`), `file`, `rover_id`, `mqtt{host, port, tls, tls_verify_host, login, connected}` (never the user name or password), `video{transport, url}`, `rover_runtime_mode`, `expected_runtime_mode`, `mismatch` (endpoint name vs the rover's own `runtime_mode`), `physical`, `physical_motion` (`n/a`, `blocked`, `allowed`). See "Gateway endpoints" below |
 | POST | `/api/drafts` | W08 operator request -> high-level **draft**, sends nothing (`drafts.py`). Body `{"text" (1..300 chars), "source": "voice"|"typed"}`; speech becomes text in the browser, audio never reaches the backend. Answer 201: `draft_id`, `action` (`navigate_to`, `survey_area`, `stop`, `return_home`; or `not_allowed`, `unknown`, `capture_image`/`inspect`/`generate_report` = no contract command yet), `status` (`ready`, `needs_input`, `rejected`), Turkish `summary`, `params`, `problems`, `warnings`, `expires_at` (2 min). Event `draft_created` |
 | GET | `/api/drafts` | Last 20 drafts, newest first (memory only) |
 | POST | `/api/drafts/{draft_id}/approve` | The operator approves: the draft's command is built by the same code as the mission routes, schema-checked and published **once**. 202 like the mission routes. Errors: 404 `DRAFT_NOT_FOUND`, 409 `DRAFT_NOT_READY` / `DRAFT_ALREADY_DECIDED`, 410 `DRAFT_EXPIRED`; if the broker is down (503) the draft stays approvable. Event `draft_approved` |
 | POST | `/api/drafts/{draft_id}/reject` | Operator discards the draft; nothing is sent. Event `draft_rejected` |
 | GET | `/api/gnss` | Low-GNSS-fix guard (W06): `fix`, `absolute_allowed`, `wgs84_received`, `reason`. Absolute (WGS84) position is allowed only with `rtk_fixed`; contract 1.1.0 has no fix field, so `fix` is `unknown` and the guard is always on. See `gnss.py` |
 
-Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 SCHEMA_INVALID` (with schema error list), `409 GNSS_FIX_LOW` (WGS84 navigate blocked by the low-GNSS-fix guard; today always, because there is no fix field), `409 WGS84_DISABLED` (even with RTK fixed, WGS84 stays disabled until the georeference policy is accepted), `503 BROKER_DISCONNECTED` (commands are never queued for later). `422 POLYGON_INVALID` (W09: a survey polygon whose edges cross or whose area is under 1 m², the same rule the map uses; also for approved drafts; `reason` says which).
+Command responses are `202 {"mission_id", "message_id", "topic"}`. Errors: `422 SCHEMA_INVALID` (with schema error list), `409 GNSS_FIX_LOW` (WGS84 navigate blocked by the low-GNSS-fix guard; today always, because there is no fix field), `409 WGS84_DISABLED` (even with RTK fixed, WGS84 stays disabled until the georeference policy is accepted), `503 BROKER_DISCONNECTED` (commands are never queued for later). `409 PHYSICAL_MOTION_BLOCKED` (W10: motion command to a physical rover before the safety acceptance; Stop is never blocked). `422 POLYGON_INVALID` (W09: a survey polygon whose edges cross or whose area is under 1 m², the same rule the map uses; also for approved drafts; `reason` says which).
 
 `command/survey_area` and survey layers are a separate acceptance slice and are not exposed yet.
 
@@ -107,6 +108,19 @@ Two backend rules came out of it:
 
 - `POST /api/missions/survey` (and an approved survey draft) refuses a polygon the map would refuse: `422 POLYGON_INVALID` (`polygon.py`). Fewer than 3 corners stays `422 SCHEMA_INVALID`.
 - A navigate / survey / return-home command that gets no `mission_status` at all within 10 s (`NO_ANSWER_AFTER_S`) gets the GS-side note `no_answer_after_s` in `/api/missions` and one `command_no_answer` warning event (rover off, wrong `rover_id` or broker). The mission stays active, so Stop stays available; a late answer clears the note.
+
+## Gateway endpoints (GS-GATEWAY-ENDPOINT-001, W10)
+
+Moving to the physical Rover Gateway is a configuration change only: `GS_GATEWAY=<name>` reads `ground_station/gateways/<name>.env` (broker host/port, optional user/password and TLS, video address, optional `ROVER_ID`). Shell variables > endpoint file > `.env`; with an endpoint chosen, `.env`'s broker/video values are ignored. An empty `MQTT_HOST` stops the start (never guessed). Rules and the file list: [`ground_station/gateways/README.md`](../gateways/README.md).
+
+```bash
+GS_GATEWAY=gazebo uv run --locked gs-backend
+GS_GATEWAY=physical uv run --project ground_station/backend python ground_station/tools/gateway_check.py check   # from the repository root
+```
+
+Physical motion lock: when the endpoint name starts with `physical` or the rover reports `runtime_mode: real`, navigate / survey / return-home (and approved drafts) answer `409 PHYSICAL_MOTION_BLOCKED` with a Turkish `reason` and a `command_refused` event; nothing is published. Stop always goes out. `GS_PHYSICAL_MOTION=allowed` (shell only, after the electrical/vehicle safety acceptance) opens it.
+
+`gateway_check.py rehearsal` (EXP_GCS_007) starts a mosquitto with a plain local listener for the rover side and a TLS + password listener for the Ground Station, then runs the real backend with different endpoint files: fake, physical (TLS + password, lock on), physical with the lock opened, wrong password, wrong CA, empty address; and compares what the screen receives. The routes and fields the screen relies on are pinned in `tests/test_ui_contract.py` (`ground_station/UI_CONTRACT_FREEZE.md`).
 
 ## Consumer rules (state.py)
 

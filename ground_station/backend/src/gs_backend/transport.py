@@ -36,6 +36,27 @@ log = logging.getLogger("gs_backend.transport")
 EventListener = Callable[[dict], None]
 
 
+def endpoint_text(settings: Settings) -> str:
+    """'host:port' plus the endpoint name and TLS, e.g. '10.0.0.5:8883, Gateway physical, TLS'."""
+    parts = [f"{settings.mqtt_host}:{settings.mqtt_port}"]
+    if settings.gateway:
+        parts.append(f"Gateway {settings.gateway}")
+    if settings.mqtt_tls:
+        parts.append("TLS")
+    return ", ".join(parts)
+
+
+def setup_tls(client: mqtt.Client, settings: Settings) -> None:
+    """TLS to the broker. MQTT_CA_FILE = the lab CA (else the system's trusted CAs).
+    MQTT_TLS_INSECURE=true only skips the host name check (self-signed lab broker)."""
+    import ssl
+
+    client.tls_set(ca_certs=str(settings.mqtt_ca_file) if settings.mqtt_ca_file else None,
+                   cert_reqs=ssl.CERT_REQUIRED)
+    if settings.mqtt_tls_insecure:
+        client.tls_insecure_set(True)
+
+
 class BrokerUnavailable(RuntimeError):
     """A command was requested while the broker connection is down."""
 
@@ -69,6 +90,8 @@ class RoverTransport:
         )
         if settings.mqtt_username:
             self.client.username_pw_set(settings.mqtt_username, settings.mqtt_password)
+        if settings.mqtt_tls:
+            setup_tls(self.client, settings)
         self.client.reconnect_delay_set(min_delay=1, max_delay=10)
         self.client.on_connect = self._on_connect
         self.client.on_disconnect = self._on_disconnect
@@ -79,10 +102,10 @@ class RoverTransport:
     # ---- lifecycle ---------------------------------------------------------
 
     def start(self) -> None:
-        log.info("Connecting to MQTT %s:%s", self.settings.mqtt_host, self.settings.mqtt_port)
+        log.info("Connecting to MQTT %s", endpoint_text(self.settings))
         self.events.add(
             "backend_started",
-            f"Backend açıldı, broker'a bağlanıyor ({self.settings.mqtt_host}:{self.settings.mqtt_port})",
+            f"Backend açıldı, broker'a bağlanıyor ({endpoint_text(self.settings)})",
             category="system",
         )
         self._down_since = self.clock()

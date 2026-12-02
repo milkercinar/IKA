@@ -1,5 +1,6 @@
 // The only file that calls the backend over HTTP. Paths start with /api and
 // are forwarded by Vite to the backend (vite.config.ts).
+import type { GatewayInfo } from "./gateway";
 import type { HardwareStatus } from "./hardware";
 import type { Mission, Point } from "./types";
 import type { VideoInfo } from "./video";
@@ -90,6 +91,11 @@ export function getHardware(): Promise<HardwareStatus> {
 // video itself comes straight from MediaMTX over WebRTC, never via the backend.
 export function getVideo(): Promise<VideoInfo> {
   return call("GET", "/api/video");
+}
+
+// W10: which Gateway endpoint the backend uses (never the password).
+export function getGateway(): Promise<GatewayInfo> {
+  return call("GET", "/api/gateway");
 }
 
 // W08: operator request -> draft (sends nothing) -> approve (sends once) / reject.

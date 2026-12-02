@@ -2,6 +2,17 @@
 
 ## Açık Teslimler
 
+### 2026-12-02 - Fiziksel Gateway değerleri -> Oğuzhan (Rover Core)
+
+- Status: OPEN_WAITING_ROVER_CORE
+- Gönderen: Zeynep Çakır (GS-GATEWAY-ENDPOINT-001, W10)
+- Beklenen alıcı: Oğuzhan Elmas
+- İstenen eylem veya karar: W11 fiziksel Gateway denemesi için Ground Station'ın `ground_station/gateways/physical.env` dosyasına yazılacak değerler: saha/özel ağda broker host ve port; TLS mi düz mü (TLS ise CA dosyası); Ground Station kullanıcı adı/şifresi (dosyaya yerelde yazılır, commit edilmez); fiziksel `ROVER_ID`; video ADR'ından sonra kamera WHEP adresi. Fiziksel `rover_gateway` `runtime_mode: real` yayınlamalı.
+- İlgili API/topic/schema: `ground_station/gateways/README.md`, `docs/07_ground_station/real_hardware_migration.md`, `compatibility/mqtt_contract.yaml` (değişmedi)
+- Mevcut doğrulama: EXP_GCS_007 tek bilgisayar provası (TLS + şifreli broker, Fake Rover).
+- Kabul ölçütü: `GS_GATEWAY=physical gateway_check.py check` ağ, giriş, rover (`runtime_mode real`) ve video adımlarını geçer; Ground Station kodu değişmez. Hareket komutları elektrik/araç güvenlik kabulüne kadar Ground Station'da kilitli kalır (Dur serbest).
+- Sonraki adım: Değerler gelince Zeynep `physical.env`'i doldurur ve ön kontrolü koşturur.
+
 ### 2026-10-26 - Backend konumu ve Fake v0.1 -> Zeynep
 
 - 2026-10-29 güncellemesi: Backend kısmı `GS-BACKEND-001` ile başladı (FastAPI + tek RoverTransport, Fake Rover ile Mac'te broker-backed doğrulandı, PR bekliyor). Frontend, survey senaryoları ve Fake -> Gazebo geçiş testi hâlâ açık.

@@ -23,6 +23,7 @@ const ERROR_TEXT: Record<string, string> = {
   POLYGON_INVALID: "alan geçersiz (kenarlar kesişiyor ya da alan 1 m²'den küçük). Alanı yeniden çizin.",
   WGS84_DISABLED: "WGS84 hedefi henüz kapalı.",
   GNSS_FIX_LOW: "GNSS fix düşük/bilinmiyor; mutlak (WGS84) hedef gönderilmez.",
+  PHYSICAL_MOTION_BLOCKED: "fiziksel roverda hareket kilitli (güvenlik kabulü bekleniyor). Dur her zaman çalışır.",
   "Failed to fetch": "backend'e ulaşılamıyor.", // Chrome
   "Load failed": "backend'e ulaşılamıyor.", // Safari
   ...DRAFT_ERROR_TEXT,

@@ -17,6 +17,8 @@ HTTP (JSON):
   GET  /api/gnss                           low-GNSS-fix guard: may a WGS84 position be used (gnss.py)
   GET  /api/video                          where the browser plays the front camera (video.py);
                                            the video itself never passes through the backend
+  GET  /api/gateway                        W10: which Gateway endpoint (GS_GATEWAY), broker
+                                           host:port, TLS, video address, physical motion lock
   POST /api/drafts                         operator request text (voice/typed) -> high-level
                                            mission DRAFT (drafts.py). Sends NOTHING.
   GET  /api/drafts                         last drafts (memory only)
@@ -50,6 +52,7 @@ from .config import Settings, load_settings
 from .contract import Contract, ContractError
 from .drafts import COMMAND_KEYS, DraftError, DraftStore
 from .events import EventLog
+from .gateway import gateway_info, motion_block
 from .gnss import gnss_guard
 from .hardware import hardware_status
 from .polygon import polygon_problem
@@ -162,7 +165,17 @@ def create_app(
     cloud_dir = transport.settings.cloud_dir
     drafts = DraftStore()
 
+    def runtime_mode() -> str | None:
+        entry = state.snapshot()["topics"].get("telemetry_status")
+        return (entry or {}).get("message", {}).get("data", {}).get("runtime_mode")
+
     def send(key: str, data: dict) -> dict:
+        # W10: physical motion lock (gateway.py). Stop is never blocked.
+        blocked = motion_block(transport.settings, key, runtime_mode())
+        if blocked:
+            transport.events.add("command_refused", blocked, category="command", level="warn",
+                                 mission_id=data.get("mission_id"))
+            raise HTTPException(409, {"error": "PHYSICAL_MOTION_BLOCKED", "reason": blocked})
         try:
             message = transport.send_command(key, data)
         except ContractError as exc:
@@ -304,6 +317,10 @@ def create_app(
     @app.get("/api/video")
     def video() -> dict:
         return video_info(transport.settings.video_transport, transport.settings.video_url)
+
+    @app.get("/api/gateway")
+    def gateway() -> dict:
+        return gateway_info(transport.settings, runtime_mode(), state.broker_connected)
 
     @app.post("/api/drafts", status_code=201)
     def create_draft(body: DraftRequest) -> dict:

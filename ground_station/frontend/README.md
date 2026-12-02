@@ -97,6 +97,7 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/QuickCommands.tsx` | Quick command grid (pause and manual greyed out), E-stop note, module card |
 | `src/RoverCard.tsx` | Rover card: state, speed (km/h), battery (+ V if sent), RTK = unknown, local pose, heading, temperatures = yok, link, health |
 | `src/InfoPages.tsx` | Modüller and Ayarlar pages (read-only) |
+| `src/gateway.ts` | W10: Gateway endpoint label, address text and physical motion lock text (`GET /api/gateway`) |
 | `src/operation.ts` | Pure: tabs, "why missing" texts, state words, km/h, battery text, mission area summary, clock |
 | `src/survey.ts` | Pure: polygon checks, survey layers of the current mission, uncertain vs suspected |
 | `src/SurveyPanel.tsx` | Survey phase, progress, area bar, suspected / uncertain counts |
@@ -152,3 +153,9 @@ Explicitly separate GNSS/WGS84 position and RTK quality (W02); target and local-
 ## Not done yet
 
 Real RTK fix quality (needs a contract field), WGS84 map, scanned-area geometry from the rover, live 3D cloud transport, drawing areas in the 3D view, authentication.
+
+## v0.9: Gateway endpoint (GS-GATEWAY-ENDPOINT-001, W10)
+
+- The top bar shows which Gateway the backend uses (Fake Rover / Gazebo / Fiziksel); amber "hareket kilitli" while the physical motion lock is on. Hover shows host:port, TLS, file.
+- Ayarlar has a Gateway column: name, file, broker address (TLS, şifreli; never the password), physical motion lock and a warning when the rover's `runtime_mode` does not fit the endpoint name.
+- `PHYSICAL_MOTION_BLOCKED` is explained in operator words; Stop is never blocked. Nothing else changed: same routes, same WebSocket messages.
