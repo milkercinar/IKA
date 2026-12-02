@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (R18 sağlamlık ve gerçekçi zemin; R17 renkli LiDAR R18 "en iyi hal" kararından sonra)
 
-- Son güncelleme: 2026-12-01 (akşam)
+- Son güncelleme: 2026-12-02 (sabah)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talimatıyla ("sonuçlar geldikçe düzeltmeler yap. bu böyle en iyi şekline gelene kadar devam et ... Emin olduğun anda ... lidar renklendirmeye geçelim"; "hiç durmadan devam et").
@@ -16,8 +16,8 @@ Status: IN_PROGRESS (R18 sağlamlık ve gerçekçi zemin; R17 renkli LiDAR R18 "
   - `rover_bringup` (`test_sim_terrain_plain`, `lane_course.py` + `test_sim_terrain_{rough,grass,slippery}`, suite `robust`).
 
   ROS/MQTT sözleşmesi değişmedi; yeni konu yalnız iç ad alanında (`/glim_ros/observability`).
-- Mevcut kontrol noktası: sayılı A bitti (kaygan 10/10, Z6 bekçi 5/5, pürüz 6/10, ot 6/10, dağ 7/10). Düzeltmeler `4c24f02` (köprü geri dönüş), `99ff898` (zemin-çapalı yükseklik), `088c7c6` (araç gövdesi altı hiç geçilmez yayınlanmaz). B pürüz ×10 koşuyor; ardından dağ teşhis koşuları (`088c7c6`, kayıtlı), sonra plan C.
-- Son doğrulama: `rover_navigation` birim 36/36 (ana makinede, ROS taklitli); yerel CI doğrulayıcıları 6/6; çevrimdışı harita yeniden üretimi; A koşuları `ika-r8`'de.
-- Açık: dağ zirvesinde oyalanma ve GLIM bellek büyümesi (A koşu 4'te 10.8 GB, çekirdek öldürdü); sayılı C ve regresyon; tarama ×10 temel çizgisi; konteynerde `colcon test`.
-- Sonraki adım: C2'nin kalanını koş (çukur/hendek 9, eşleme ×10, tarama ×10 `b788e51` + `CYCLONEDDS_URI` aday ağacına, duman ×1; betikler `~/ika_r18_runs/scratch_backup_2026-12-01`) → Oğuzhan kararları (ot sınırı, GNSS bedeli, `sim-v0.4`) → `develop` teslimi → R17.1.
+- Mevcut kontrol noktası: sayılı C2 bitti (`6a1509a`/`b788e51`, ROS 1.5.0): pürüz 10/10, dağ 10/10, kaygan 10/10, Z6 5/5, eşleme/eğim/tarama/çukur-hendek 10'ar 10/10; ot 8/10 (ölçüt 9). Duman 8/8, tam tarama 1/1, tarama/ağ geçidi ×1 geçti; konteynerde `colcon test` temiz.
+- Son doğrulama: `ika-r8` sayılı C2 (yukarıda); yerel CI doğrulayıcıları 6/6; konteynerde `rover_navigation` + `rover_localization` testleri.
+- Açık: ot/örtü ayrımı (ot 8/10; kamera ya da LiDAR gözeneklilik kuralı, Oğuzhan kararı); GNSS bedeli (nesne zengin arazide ~0.1 m); dejenere sürüşte GNSS kullanılmıyor; eşleme recall'u 3 koşuda 0.947.
+- Sonraki adım: Oğuzhan kararları (ot sınırı, GNSS bedeli kabulü, `sim-v0.4`) → `develop` teslimi (`origin/develop` yeniden kontrol, `&&` zinciri) → R18 'en iyi hal' kaydı → R17.1.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

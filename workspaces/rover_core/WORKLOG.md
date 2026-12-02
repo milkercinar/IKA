@@ -1,5 +1,19 @@
 # Worklog - Rover Core
 
+## 2026-12-01 (akşam) – 2026-12-02 (sabah) - R18 sayılı C2 ve ROS 1.5.0 regresyonu
+
+- İnsan sorumlu: Oğuzhan Elmas ("ne yapıyorsan devam et ... sabah 7ye kadar yap")
+- Çalışan: Oğuzhan Elmas
+- Görev: `R18-ROBUSTNESS-064`
+- Yapılanlar:
+  - Sayılı C pürüz 8/10; koşu 9'da GNSS hizalaması kendi hatasını doğruluyordu → hizalama GLIM'e (`6a1509a`); plan C2 koşudan önce kaydedildi.
+  - C2: pürüz 10/10, ot 8/10, dağ 10/10, kaygan 10/10, Z6 5/5, eşleme/eğim/tarama/çukur-hendek 10/10.
+  - C2 sırasında iki ROS 1.5.0 yan etkisi: `/tf` yayıncı test kümeleri (`b52e9a4`) ve CycloneDDS katılımcı sınırı 32 → 64 (`b788e51`).
+  - Bilgisayar kapatma arası: koşular güvenle durduruldu, geçici betikler `~/ika_r18_runs/scratch_backup_2026-12-01`'e yedeklendi (yeniden başlatmada `/tmp` silindi).
+  - Oğuzhan için GUI sim + yer istasyonu (R18 engebeli dünya, ayrı `ika-gui-r18` kapsayıcısı; `ika-sim-gui` açılışta kendi simini başlatıp çakışıyordu).
+  - Duman 8/8, tam tarama 1/1, tarama/ağ geçidi ×1, konteynerde `colcon test`.
+- Sonuç: R18 ölçütü ot dışında her parkurda sağlandı; kararlar Oğuzhan'da.
+
 ## 2026-12-01 (sabah–öğle) - R18 A/B sonuçları, dağ ve ot kök nedenleri, ROS 1.5.0
 
 - İnsan sorumlu: Oğuzhan Elmas (onay: `base_footprint` ADR'si ve GNSS ADR'si, 2026-12-01)

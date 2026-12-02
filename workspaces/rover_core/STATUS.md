@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-01 (öğle)
+Son güncelleme: 2026-12-02 (sabah)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,7 +8,12 @@ Son güncelleme: 2026-12-01 (öğle)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
-- Güncel (2026-12-01 öğle, R18 sürüyor, `feature/robustness-r18-1-multirun`):
+- Güncel (2026-12-02 sabah, R18 sayılı koşular bitti, `feature/robustness-r18-1-multirun`, henüz `develop`'ta değil):
+  - Sayılı C2 (ROS 1.5.0): pürüz 10/10, dağ 10/10, kaygan 10/10, Z6 5/5; regresyon eşleme, eğim, LiDAR'lı tarama, çukur/hendek 50/50. Ot 8/10 (ölçüt 9): ince demetler sert engel, kenarda sıkışma.
+  - Duman takımı 8/8, tam alan tarama 1/1, tarama ve ağ geçidi testleri ×1 geçti.
+  - Ek düzeltmeler: GNSS hizalaması GLIM'e (`6a1509a`), `/tf` yayıncı test kümeleri (`b52e9a4`), CycloneDDS katılımcı sınırı 64 (`b788e51`).
+  - Bekleyen kararlar (Oğuzhan): ot sınırı, GNSS bedeli, `sim-v0.4`.
+- Önceki (2026-12-01 öğle, R18 sürüyor, `feature/robustness-r18-1-multirun`):
   - Sayılı A: kaygan 10/10, Z6 bekçi 5/5, pürüz 6/10, ot 6/10, dağ 7/10; B pürüz 7/10 (harita temiz, kalan GLIM hatası).
   - **ROS 1.5.0** (ADR 2026-12-01, Oğuzhan onayı, `0624768`): Nav2 taban çerçevesi `base_footprint` (dağda RPP'nin eğik çerçevede kısa ölçtüğü uzaklık zirvede sonsuz dönüşe yol açıyordu) ve `/sensors/gnss/fix` ile GLIM kayma sınırı (köprü tek `map -> odom` sahibi).
   - Ot kilitlenmesi (`088c7c6`), RPP dönüş kenetlenmesi (`d4ab3a4`), yerinde dönüşte düzeltme tutma (`4e56738`).

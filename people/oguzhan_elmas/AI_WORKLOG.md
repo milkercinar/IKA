@@ -4,6 +4,34 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-01 (öğleden sonra) – 2026-12-02 (sabah) — R18-ROBUSTNESS-064 — Sayılı C2, ROS 1.5.0 yan etkileri, GUI demo
+
+- Kayıt durumu: IN_PROGRESS (`feature/robustness-r18-1-multirun`; sayılı koşular bitti; `develop` teslimi Oğuzhan kararlarından sonra)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. "tamam devam et"; "simülasyonu ve yer istasyonunu falan çalıştır deneyeceğim"; "bana eğimli parkurlu yeni sistem lazım"; "ne yapıyorsan devam et ... sabah 7ye kadar yap".
+- İstek ve kapsam: R18 sayılı doğrulama, düzeltme; araya Oğuzhan için GUI sim + yer istasyonu gösterimi.
+- Başlangıç durumu: `3d5e5c4` (ROS 1.5.0 `0624768`), plan C başlamıştı.
+- Ayrıntılı yapılanlar:
+  - Plan C pürüz 8/10. Koşu 9 kök nedeni: GNSS hizalaması 10 m'den ~0.6° yanlış kuruluyor ve düzeltilmiş konumlara yeniden hizalandığı için hata kalıcıydı (yan 0.6 m). Düzeltme `6a1509a` (hizalama GLIM'in kendi konumlarına); çevrimdışı 6 tohumda en kötü rms 0.44 → 0.27 m. Plan C2 koşudan önce kaydedildi.
+  - C2 sonuçları: pürüz 10/10 (şerit sonu en kötü 0.43 m), ot 8/10 (dönüşte demetler arasında sıkışma), dağ 10/10 (372 s, zirve en kötü 0.42 m), kaygan 10/10, Z6 5/5, eşleme 10/10, eğim 10/10, LiDAR'lı tarama 10/10, çukur/hendek 10/10 (düşme 0).
+  - ROS 1.5.0'ın iki yan etkisi C2'de çıktı ve düzeltildi: `/tf` yayıncı kümesini sabitleyen testler (`b52e9a4`); tarama grafiği 34 DDS katılımcısına çıkınca `survey_manager` açılamadı → `compatibility/cyclonedds.xml` `MaxAutoParticipantIndex` 32 → 64 (`b788e51`).
+  - Oğuzhan bilgisayarı kapatırken koşular güvenle durduruldu; geçici betikler `~/ika_r18_runs/scratch_backup_2026-12-01`'e yedeklendi (yeniden başlatmada `/tmp` silindi, yedekten devam edildi).
+  - GUI gösterim: `ika-sim-gui` açılışta ana çalışma kopyasından (R13 dalı) kendi simini başlatıp benimkiyle çakıştı (araç git-gel). Ayrı `ika-gui-r18` kapsayıcısında R18 kodu, önce düz dünya, Oğuzhan'ın isteğiyle `rough_terrain_v0.6` (eğim başlangıcı); ağ geçidi + `gs-backend` + arayüz (5173) bağlandı, telemetri doğrulandı; sonra kapatıldı.
+  - Duman takımı 8/8, `test_sim_survey` 1/1, tehlike/tarama/ağ geçidi testleri ×1 geçti; konteynerde `colcon test` temiz.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_navigation/{scripts/lio_map_bridge.py,test/test_lio_map_bridge.py}`;
+  - `ros2_ws/src/rover_bringup/test/{test_sim_mapping.py,test_sim_localization.py}`;
+  - `compatibility/{cyclonedds.xml,versions.yaml}`, `docs/04_software/DEVELOPMENT_ENVIRONMENT.md`, `DECISIONS.md`;
+  - `workspaces/rover_core/{ACTIVE_TASK.md,STATUS.md,WORKLOG.md,experiments/EXP_ROBUST_00{1..5}.md}`, `people/oguzhan_elmas/MVP_PLAN.md`, bu dosya.
+- Kararlar ve contract etkisi: ROS 1.5.0 içinde kaldı (ADR 2026-12-01'e DDS sonucu eklendi). Ortak CycloneDDS ayarı 32 → 64 (diğer ekiplerin konteynerleri dosyayı ana kopyadan okur; `develop`'a gidince geçerli olur). Test eşikleri değişmedi.
+- Doğrulama: sayılı C2 `ika-r8`'de (yukarıda); duman 8/8; `test_sim_survey` 1/1; konteynerde `colcon test` (`rover_navigation`, `rover_localization`) hata 0; yerel CI doğrulayıcıları 6/6.
+- Çalıştırılmayanlar: `test_sim_survey` ×10; ağ geçidi survey/reconnect ve yer istasyonu arka uç testleri; `test_sim_survey_faults` (sabah sırası, sonucu ayrı kayıtta).
+- Git teslimi: feature dalında `6a1509a`, `6afd582`, `b52e9a4`, `b788e51`, `a6b7ffe`, `8bf2301`, `7ed111e` ve bu kayıt; `develop` bekliyor; dal `origin`'e gönderilmedi.
+- Handoff ve bağımlılıklar: ROS 1.5.0 ve CycloneDDS sınırı diğer ekiplere duyurulacak (teslimde HANDOFF).
+- Açık riskler ve TBD: ot/örtü ayrımı (8/10); GNSS σ 0.5 m bedeli; dejenere sürüşte GNSS yok; eşleme recall'u 3 koşuda 0.947; Nav2 Humble kapanışında nadir çökme.
+- Sonraki adım: Oğuzhan kararları (ot, GNSS bedeli, `sim-v0.4`) → `develop` teslimi → R17.1.
+
 ## 2026-12-01 (sabah–öğle) — R18-ROBUSTNESS-064 — Sayılı A/B, dağ ve ot kök nedenleri, ROS 1.5.0 (`base_footprint`, GNSS)
 
 - Kayıt durumu: IN_PROGRESS (`feature/robustness-r18-1-multirun`; sayılı plan C koşuyor; henüz `develop`'a gitmedi)

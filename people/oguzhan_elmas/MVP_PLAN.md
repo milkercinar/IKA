@@ -351,7 +351,7 @@ Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDA
   - [ ] İki farklı dünya tohumunda aynı sonuç.
   - [ ] Düz alan ve `sim-v0.3` regresyonu geçiyor.
 - Çalışma kuralları: ölçüm yalnız `ika-r8`'de; her koşu öncesi konteyner yeniden başlatılır; eşikler koşudan önce; tek değişken; GLIM ayarları kayıt + tekrar oynatmayla (EXP_TERRAIN_004).
-- Son oturum: 2026-12-01 (sabah) — `R18-ROBUSTNESS-064`: sayılı A (`e8a94ce`): kaygan 10/10, Z6 bekçi açık 5/5 (kapalı 1/5), pürüz 6/10, ot 6/10, dağ 7/10 (`sim-v0.3`'te 10/10). Kök nedenler: haritanın yükseklik düzeltmesi kendi haritasına zincirleniyordu (zemin-çapalı hizalama `99ff898`); köprü geri dönüşü reddediyordu (`4c24f02`); araç gövde izindeki ot demetini engel sanıp kilitleniyordu (`088c7c6`); dağda GLIM zirvede bellek tükenmesiyle öldü ve araç zirve hedefinin 0.3–0.45 m yakınında oyalandı (teşhis sürüyor). Kalan: dağ teşhisi, sayılı C ve regresyon, tarama ×10, `develop` teslimi. Tek sonraki adım: dağ teşhis koşularını çözümleyip plan C'yi sabitlemek.
+- Son oturum: 2026-12-02 (sabah) — `R18-ROBUSTNESS-064`: ROS 1.5.0 (ADR 2026-12-01: `base_footprint`, GNSS kayma sınırı). Sayılı C2: pürüz 10/10, dağ 10/10, kaygan 10/10, Z6 5/5, regresyon 50/50; ot 8/10 (ölçüt 9). Duman 8/8, tam tarama 1/1. Kalan: ot/örtü ayrımı kararı, GNSS bedeli kabulü, `sim-v0.4`, `develop` teslimi. Tek sonraki adım: Oğuzhan kararları, ardından teslim ve R17.1.
 
 ### R17 — Yarım küre çoklu RGB renklendirme: gerçek renkli 3B harita (sim önce)
 

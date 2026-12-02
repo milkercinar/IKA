@@ -87,6 +87,13 @@ Aday `6a1509a` (eğim, çukur/hendek koşu 1) ve ürün kodu aynı `b788e51` (ya
 - Eşleme recall'u 3 koşuda 0.947 (19 nesneden 18'i): `sim-v0.3`'te 1.000; ölçüt içinde, izlenecek.
 - Çukur/hendek konum hatası ve tarama sonu konum hatası `sim-v0.3`'ten iyi.
 
+### ROS 1.5.0 duman ve tarama regresyonu ×1 (sayılmaz; `b788e51`; 2026-12-02 03:11–)
+
+- Duman takımı 8/8: `test_sim_smoke`, `test_sim_sensors`, `test_sim_drive`, `test_sim_localization`, `test_freshness_interlock`, `test_sim_navigation`, `test_sim_colorized_points`, `test_sim_detections`.
+- `test_sim_survey` 1/1 (4795 s; 12.00 m² istenen = ulaşılabilir = geçerli, bozulmuş/bilinmeyen/erişilemeyen 0, `ALL_REACHABLE_CELLS_VISITED`).
+- `test_sim_hazard`, `test_sim_survey_localization`, `test_sim_survey_detector_silence`, `test_sim_survey_battery`, `test_sim_gateway_stop`, `test_sim_gateway_detections`: 6/6.
+- Konteynerde `colcon test` `rover_navigation` + `rover_localization`: hata 0, başarısız 0.
+
 ## Yorum
 
 - `sim-v0.3` mevcut parkurlarda 50/50 geçti; R18 kabul önerisi (≥9/10) bu beş testte sağlandı.
