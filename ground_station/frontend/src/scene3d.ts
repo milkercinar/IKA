@@ -109,3 +109,77 @@ export function overlayLines(o: Overlay): Line3D[] {
   if (o.picked) lines.push(...targetLines("picked", o.picked, true));
   return lines;
 }
+
+// ---- Camera framing for the point cloud (2026-12 layout fix) ----
+// A few far, lonely points (a wall 40 m away, a stray reflection) make the
+// cloud's bounding sphere much bigger than the part worth looking at, so the
+// view used to sit far away and the cloud ended up small and low in the box.
+// Here we use the 3rd..97th percentile box of the points instead and move the
+// camera just far enough that this box fits the window, whatever its shape.
+
+export interface Box3 { min: [number, number, number]; max: [number, number, number] }
+
+// Percentile box of x, y, z (positions = x, y, z, x, y, z, ...). Big clouds are
+// sampled (at most maxSamples points), which is plenty for a percentile.
+export function robustBox(positions: ArrayLike<number>, lo = 0.03, hi = 0.97, maxSamples = 20000): Box3 | null {
+  const count = Math.floor(positions.length / 3);
+  if (count === 0) return null;
+  const step = Math.max(1, Math.floor(count / maxSamples));
+  const axes: number[][] = [[], [], []];
+  for (let i = 0; i < count; i += step) {
+    for (let k = 0; k < 3; k++) {
+      const v = positions[i * 3 + k];
+      if (Number.isFinite(v)) axes[k].push(v);
+    }
+  }
+  if (axes[0].length === 0) return null;
+  const pick = (values: number[], q: number) => values[Math.min(values.length - 1, Math.max(0, Math.round(q * (values.length - 1))))];
+  const min = [0, 0, 0] as [number, number, number];
+  const max = [0, 0, 0] as [number, number, number];
+  axes.forEach((values, k) => {
+    values.sort((a, b) => a - b);
+    min[k] = pick(values, lo);
+    max[k] = pick(values, hi);
+  });
+  return { min, max };
+}
+
+export interface Framing {
+  target: [number, number, number]; // the point the camera looks at (orbit centre)
+  position: [number, number, number];
+  near: number;
+  far: number;
+}
+
+// Look from behind-left and above (REP-103: -x behind, +y left, +z up), about 40° down.
+const VIEW_DIR = (() => {
+  const d = [-0.55, -0.5, 0.6];
+  const n = Math.hypot(d[0], d[1], d[2]);
+  return d.map((v) => v / n) as [number, number, number];
+})();
+
+// fovDeg = vertical field of view, aspect = width / height of the 3D box.
+export function frameBox(box: Box3, fovDeg: number, aspect: number): Framing {
+  const size = box.max.map((v, k) => v - box.min[k]);
+  const target: [number, number, number] = [
+    (box.min[0] + box.max[0]) / 2,
+    (box.min[1] + box.max[1]) / 2,
+    // Look a bit below the middle of the height: the ground is what matters.
+    box.min[2] + size[2] * 0.35,
+  ];
+  // Radius of the box, at least 2 m so a tiny cloud is not zoomed into.
+  const r = Math.max(2, Math.hypot(size[0], size[1], size[2]) / 2);
+  const vFov = (fovDeg * Math.PI) / 180;
+  const a = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * a);
+  const fit = Math.min(vFov, hFov);
+  // The ground seen at ~40° looks flatter than the sphere, so 0.7 of the
+  // "whole sphere fits" distance still keeps the box inside the window.
+  const dist = (r / Math.sin(fit / 2)) * 0.7;
+  const position: [number, number, number] = [
+    target[0] + VIEW_DIR[0] * dist,
+    target[1] + VIEW_DIR[1] * dist,
+    target[2] + VIEW_DIR[2] * dist,
+  ];
+  return { target, position, near: Math.max(0.05, dist / 200), far: dist * 20 + r * 4 };
+}

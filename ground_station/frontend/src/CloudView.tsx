@@ -19,7 +19,7 @@ import { cloudUrl, getCloud, type CloudInfo } from "./api";
 import { MISSING } from "./operation";
 import { cloudSource } from "./sources";
 import SourceTag from "./SourceTag";
-import { overlayLines, type Overlay } from "./scene3d";
+import { frameBox, overlayLines, robustBox, type Box3, type Overlay } from "./scene3d";
 import type { LocalPose } from "./types";
 
 const POINT_SIZE_M = 0.06;
@@ -32,20 +32,22 @@ interface Scene3D {
   rover: THREE.Group;
   overlay: THREE.Group; // 2D map layers, rebuilt when they change
   cloud: THREE.Points | null;
+  box: Box3 | null; // percentile box of the cloud (scene3d.ts robustBox)
+  moved: boolean; // the operator turned / moved / zoomed the view by hand
 }
 
-// Put the camera behind-left of the cloud's middle, looking down at it.
-// A few far, lonely points make the bounding sphere big, so we go a bit closer than it.
+// Put the camera behind-left of the cloud, looking down at it, just far enough
+// that the cloud fills the window (scene3d.ts frameBox; far stray points are ignored).
 function frameCloud(s: Scene3D) {
-  if (!s.cloud) return;
-  const sphere = s.cloud.geometry.boundingSphere ?? new THREE.Sphere();
-  const r = Math.max(sphere.radius, 2);
-  s.controls.target.copy(sphere.center);
-  s.camera.position.copy(sphere.center).add(new THREE.Vector3(-r * 0.55, -r * 0.5, r * 0.4));
-  s.camera.near = r / 200;
-  s.camera.far = r * 20;
+  if (!s.cloud || !s.box) return;
+  const f = frameBox(s.box, s.camera.fov, s.camera.aspect);
+  s.controls.target.set(...f.target);
+  s.camera.position.set(...f.position);
+  s.camera.near = f.near;
+  s.camera.far = f.far;
   s.camera.updateProjectionMatrix();
   s.controls.update();
+  s.moved = false;
 }
 
 function makeRover(): THREE.Group {
@@ -71,6 +73,7 @@ function frameRover(s: Scene3D) {
   s.camera.far = 500;
   s.camera.updateProjectionMatrix();
   s.controls.update();
+  s.moved = true; // keep this view when the window changes shape
 }
 
 function clearGroup(group: THREE.Group) {
@@ -125,13 +128,18 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
     const layers = new THREE.Group();
     scene.add(layers);
 
-    three.current = { renderer, scene, camera, controls, rover, overlay: layers, cloud: null };
+    const s3: Scene3D = { renderer, scene, camera, controls, rover, overlay: layers, cloud: null, box: null, moved: false };
+    three.current = s3;
+    controls.addEventListener("start", () => { s3.moved = true; });
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
+      if (w === 0 || h === 0) return; // hidden or not laid out yet
       renderer.setSize(w, h);
-      camera.aspect = w / Math.max(h, 1);
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      // The window changed shape: fit the cloud again, unless the operator moved the view.
+      if (!s3.moved) frameCloud(s3);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(el);
@@ -171,6 +179,7 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
         }
         const material = new THREE.PointsMaterial({ size: POINT_SIZE_M, vertexColors: true });
         s.cloud = new THREE.Points(geometry, material);
+        s.box = robustBox(geometry.getAttribute("position").array);
         s.scene.add(s.cloud);
         setPoints(geometry.getAttribute("position").count);
         frameCloud(s);
@@ -255,11 +264,14 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
       )}
       </div>
       {compact ? (
-        <small className="cloud-foot">
-          {info && !info.available && "3B bulut dosyası yok (GS_CLOUD_DIR). "}
-          {error && <span className="error-inline">{error} </span>}
-          Örnek bulut; katmanlar 2B haritayla aynı veriden.
-        </small>
+        // Operasyon: only a problem gets a line here, so the 3D view keeps its height.
+        // "örnek" is already in the head; the full note is on the 3B Harita tab.
+        ((info && !info.available) || error) && (
+          <small className="cloud-foot">
+            {info && !info.available && "3B bulut dosyası yok (GS_CLOUD_DIR). "}
+            {error && <span className="error-inline">{error} </span>}
+          </small>
+        )
       ) : (
       <small className="cloud-foot">
         {info && !info.available && "3B bulut dosyası yok (GS_CLOUD_DIR). "}

@@ -71,7 +71,9 @@ export default function TopBar({ snapshot, online, now, tab, onTab, gateway, sou
         {online && (
           <span
             className={gateway?.physical_motion === "blocked" ? "gw-tag locked" : gateway?.physical ? "gw-tag phys" : "gw-tag"}
-            title={gateway ? `${addressText(gateway)} · ${gateway.file}${gateway.mismatch ? ` · ${gateway.mismatch}` : ""}` : undefined}
+            title={gateway
+              ? `Bağlı Rover Gateway: ${addressText(gateway)} · ${gateway.file}${gateway.mismatch ? ` · ${gateway.mismatch}` : ""}`
+              : "Backend hangi Gateway'e bağlı olduğunu henüz söylemedi (GET /api/gateway). Birkaç saniyede bir yeniden soruluyor."}
           >
             {gatewayLabel(gateway)}
           </span>

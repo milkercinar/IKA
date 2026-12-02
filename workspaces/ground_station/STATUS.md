@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-03 - GS-OPS-LAYOUT-FIX-001 Operasyon ekranı düzeltildi
+
+- 1440 px laptop ekranında Operasyon sayfası pencereye sığıyor: sekmeler tek satır, 3B bulut ortada ve kesik değil, 2B harita kutuyu dolduruyor, Gateway etiketi anlaşılır. Uçlar değişmedi. frontend 111 passed + build (Mac).
+
 ## 2026-12-03 - GS-H1-ORPHANED-001 H1 düzeltildi
 
 - Yeniden başlayan rover görevi unutursa (5 sn `idle` ve görevden söz yok) ekran o görevi artık "sürüyor" göstermiyor: "sonuç gelmedi", olay kaydında uyarı. EXP_GCS_008 yeniden: PASSED, 11/11 kontrol geçti (S0–S8 ve H1 için S3b: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü, unutulan görev aktif kalmadı).

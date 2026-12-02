@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-03 — GS-H1-ORPHANED-001 — H1 düzeltmesi: yeniden başlayan roverın unuttuğu görev ekranda aktif kalmasın
+## 2026-12-03 — GS-OPS-LAYOUT-FIX-001 — Operasyon ekranı görünüm düzeltmesi: 3B harita, sekmeler, 2B harita, Gateway etiketi
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR #59 merge'ü sonrası develop üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile 1440×813, 1512×900, 1920×1080 ekran görüntüleri ve EXP_GCS_008 kontrolü). Zeynep Mac'te betikle uyguladı, ekranı kendi tarayıcısında kontrol etti ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep'in Mac ekran görüntüsü (Safari, ~1440 px genişlik): 3B nokta bulutu kutunun altına kaymış ve kesik; üstteki altı sekme iki satıra bölünüp "Operasyon" yukarıda kesiliyor; 2B harita küçük bir kare, çevresinde boşluk; "Gateway ?" ne demek belli değil. Yalnız görünüm; UI sözleşmesi (UI_CONTRACT_FREEZE.md) dondurulmuş, uçlar aynı kalmalı.
+- Başlangıç durumu: develop `320ad08` (PR #59 dahil). Sekmeler `flex-wrap: wrap` ile ikinci satıra iniyor, sayfa pencereden uzun oluyor, 3B satırı 120 px'e sıkışıp paneli taşıyordu; 3B kamera bulutun sınır küresine göre (birkaç uzak nokta yüzünden çok büyük) yerleşiyordu.
+- Ayrıntılı yapılanlar: (1) Üst çubuk tek satır: sekmeler sarılmaz, dar ekranda küçülür, 1360 px altında simgeler gizlenir, gerekirse yana kayar. (2) Operasyon satır oranları 0.95/1.25/0.95; 3B satırında alt not yalnız hata/eksik dosya varsa görünür. (3) `scene3d.ts` `robustBox` (yüzde 3–97 kutusu, uzak tek tük noktaları yok sayar) ve `frameBox` (kutuyu pencerenin en/boy oranına göre sığdıran kamera); `CloudView` yüklenince ve pencere şekli değişince (operatör elle çevirmediyse) ortalar, "Ortala" aynı hesabı kullanır. (4) 2B harita kutuyu doldurur: `geometry.ts` `mapViewBox`/`boxToSvg`; 2·kapsam metrelik kare ve tüm çizimler aynı kalır, uzun kenarda fazladan metre gösterilir, ızgara kenara kadar çizilir, tıklama yeni viewBox'a göre çevrilir. (5) Gateway etiketi: yanıt yoksa "Gateway bilinmiyor" + açıklama; `useGateway` yanıt yokken 5 sn, sonra 30 sn'de bir yeniden sorar (önce yalnız bağlantı değişince soruyordu, bir kez kaçarsa "Gateway ?" kalıyordu).
+- Değiştirilen/oluşturulan dosyalar: ground_station/frontend/src/CloudView.tsx, MapView.tsx, TopBar.tsx, gateway.ts, gateway.test.ts, geometry.ts, geometry.test.ts, scene3d.ts, scene3d.test.ts, styles.css, useGateway.ts; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya (GS-H1-ORPHANED-001 kaydı DONE + merge commit).
+- Kararlar ve contract etkisi: Yalnız görünüm. HTTP/WS uçları, alanlar, hata kodları, MQTT contract değişmedi; `GET /api/gateway` aynı uç, yalnız daha sık soruluyor. UI_CONTRACT_FREEZE.md'ye ek gerekmedi.
+- Doğrulama: frontend 111 passed + build (Mac). Bulut: 1440×813'te sayfa pencereye sığıyor (kaydırma yok), üst çubuk 52 px tek satır, 3B kutu 594×161 ve bulut ortada; 2B harita 452×231 kutuyu dolduruyor; haritaya tıklama doğru koordinatı veriyor (x 10 · y 4 m). EXP_GCS_008 bulutta 11/11 (üst çubuk metinleri değişmedi).
+- Çalıştırılmayanlar: Gazebo ve fiziksel rover ile görünüm; 1280 px ve altı (iki sütunlu, kaydırmalı düzen) bu görevde değişmedi.
+- Git teslimi: Branch feature/gs-ops-layout-fix; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Yok.
+- Açık riskler ve TBD: Çok geniş/kısa 3B kutularda bulut küçük görünebilir; "Ortala" ve fare ile yakınlaştırma çalışır.
+- Sonraki adım: PR merge; TURAN uyanınca Gazebo tekrarları; W11 fiziksel Gateway.
+
+## 2026-12-03 — GS-H1-ORPHANED-001 — H1 düzeltmesi: yeniden başlayan roverın unuttuğu görev ekranda aktif kalmasın
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR #58 merge'ü sonrası develop üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile EXP_GCS_008 yeniden koşuldu). Zeynep Mac'te betikle uyguladı, testleri ve EXP_GCS_008'i çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: MQTT contract değişmedi. `orphaned_after_s` görev nesnesinde Ground Station notu (geriye uyumlu ek alan, `superseded_by`/`no_answer_after_s` gibi); UI_CONTRACT_FREEZE sabit alanları değişmedi. Gazebo Gateway görev sürerken `autonomous` bildirdiği için (telemetry_node.py) Gazebo görevleri etkilenmez.
 - Doğrulama: backend 207 passed; frontend 104 passed + build. EXP_GCS_008 Mac yeniden koşusu: PASSED, 11/11 kontrol geçti (S0–S8 ve H1 için S3b: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü, unutulan görev aktif kalmadı).
 - Çalıştırılmayanlar: Gazebo (TURAN) ile yeniden başlatma denemesi; fiziksel rover.
-- Git teslimi: Branch feature/gs-h1-orphaned-mission; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-h1-orphaned-mission; PR #59, merge commit `320ad08`.
 - Handoff ve bağımlılıklar: Fiziksel roverın yeniden başlayınca görevi nasıl bildireceği Rover Core ile netleşmeli.
 - Açık riskler ve TBD: Bir sağlayıcı görev sürerken `idle` bildirirse görev 5 s sonra "sonuç gelmedi" olur; bugünkü Fake ve Gazebo bunu yapmıyor.
 - Sonraki adım: PR merge; TURAN uyanınca EXP_GCS_005/006/008 Gazebo tekrarı; W11 fiziksel Gateway.
