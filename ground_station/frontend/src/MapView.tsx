@@ -10,14 +10,18 @@
 // as "tools"), base-map chips in the header (only the local grid exists; the
 // satellite/terrain base maps need WGS84 + RTK fixed), and the colour key moved
 // to the "Harita katmanları" panel.
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { MISSING } from "./operation";
-import { mapToScreen, screenToMap, yawToSvgDegrees, type View } from "./geometry";
+import { boxToSvg, mapToScreen, mapViewBox, screenToMap, yawToSvgDegrees, type View } from "./geometry";
 import type { CameraOverlay } from "./detections";
 import { hazardLevel, LEVEL_LABELS, type TrackedHazard } from "./hazards";
 import type { SurveyLayers } from "./survey";
 import type { LocalPose, Point } from "./types";
 
+// 2026-12 (layout fix): the map fills its whole box, not only a square in the middle.
+// The square of side SIZE_PX (= 2 * extent metres) stays the same, so every drawing
+// below is unchanged; the SVG viewBox just shows extra metres on the long side
+// (padX / padY px), and the grid lines are drawn out to the edges.
 // W10: the map can zoom. extentM is how many metres the map shows from the
 // centre to each edge; "+" halves nothing fancy, it just steps through ZOOMS.
 const SIZE_PX = 600;
@@ -53,6 +57,20 @@ function toPoints(points: Point[], VIEW: View): string {
 export default function MapView(props: Props) {
   const { mode, pose, trail, target, sentTarget, draft, boundary, passed, layers, hazards, selectedHazard, camera, tools, onPick } = props;
   const [extent, setExtent] = useState(START_ZOOM);
+  // Width / height of the box the map sits in (1 = square until it is measured).
+  const box = useRef<HTMLDivElement>(null);
+  const [aspect, setAspect] = useState(1);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      const { clientWidth: w, clientHeight: h } = el;
+      if (w > 0 && h > 0) setAspect(w / h);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const vb = mapViewBox(SIZE_PX, aspect);
   const VIEW: View = { sizePx: SIZE_PX, extentM: extent };
   const SCALE = SIZE_PX / (2 * extent); // pixels per metre
   const step = (dir: 1 | -1) => setExtent((e) => ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, ZOOMS.indexOf(e) + dir))]);
@@ -60,22 +78,25 @@ export default function MapView(props: Props) {
   const every = extent > 20 ? 5 : 1;
   const bar = extent > 20 ? 10 : extent <= 5 ? 1 : 5; // scale bar length in metres
   function handleClick(e: MouseEvent<SVGSVGElement>) {
-    const box = e.currentTarget.getBoundingClientRect();
-    const px = ((e.clientX - box.left) / box.width) * VIEW.sizePx;
-    const py = ((e.clientY - box.top) / box.height) * VIEW.sizePx;
-    const p = screenToMap({ x: px, y: py }, VIEW);
+    const rect = e.currentTarget.getBoundingClientRect();
+    const p = screenToMap(boxToSvg((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height, vb), VIEW);
     onPick({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
   }
 
+  // Metres shown from the centre to the left/right and top/bottom edges.
+  const extX = extent - vb.x / SCALE;
+  const extY = extent - vb.y / SCALE;
   const lines = [];
-  for (let m = -VIEW.extentM; m <= VIEW.extentM; m += every) {
-    const a = mapToScreen({ x: m, y: -VIEW.extentM }, VIEW);
-    const b = mapToScreen({ x: m, y: VIEW.extentM }, VIEW);
-    const c = mapToScreen({ x: -VIEW.extentM, y: m }, VIEW);
-    const d = mapToScreen({ x: VIEW.extentM, y: m }, VIEW);
-    const cls = m === 0 ? "axis" : m % (5 * every) === 0 ? "grid major" : "grid";
-    lines.push(<line key={`v${m}`} className={cls} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />);
-    lines.push(<line key={`h${m}`} className={cls} x1={c.x} y1={c.y} x2={d.x} y2={d.y} />);
+  const gridClass = (m: number) => (m === 0 ? "axis" : m % (5 * every) === 0 ? "grid major" : "grid");
+  for (let m = -Math.floor(extX / every) * every; m <= extX; m += every) {
+    const a = mapToScreen({ x: m, y: -extY }, VIEW);
+    const b = mapToScreen({ x: m, y: extY }, VIEW);
+    lines.push(<line key={`v${m}`} className={gridClass(m)} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />);
+  }
+  for (let m = -Math.floor(extY / every) * every; m <= extY; m += every) {
+    const c = mapToScreen({ x: -extX, y: m }, VIEW);
+    const d = mapToScreen({ x: extX, y: m }, VIEW);
+    lines.push(<line key={`h${m}`} className={gridClass(m)} x1={c.x} y1={c.y} x2={d.x} y2={d.y} />);
   }
 
   const trailPoints = trail.map((p) => mapToScreen(p, VIEW)).map((p) => `${p.x},${p.y}`).join(" ");
@@ -101,10 +122,11 @@ export default function MapView(props: Props) {
           <button className="tool" title="Yakınlaştır" onClick={() => step(-1)} disabled={extent === ZOOMS[0]}>+</button>
           <button className="tool" title="Uzaklaştır" onClick={() => step(1)} disabled={extent === ZOOMS[ZOOMS.length - 1]}>−</button>
         </div>
-        <svg className="map" viewBox={`0 0 ${VIEW.sizePx} ${VIEW.sizePx}`} onClick={handleClick}>
+        <div className="map-box" ref={box}>
+        <svg className="map" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} preserveAspectRatio="xMidYMid meet" onClick={handleClick}>
           {lines}
-          <text className="axis-label" x={VIEW.sizePx - 22} y={origin.y - 6}>+x</text>
-          <text className="axis-label" x={origin.x + 6} y={16}>+y</text>
+          <text className="axis-label" x={vb.x + vb.w - 22} y={origin.y - 6}>+x</text>
+          <text className="axis-label" x={origin.x + 6} y={vb.y + 16}>+y</text>
           <g className={layers.stale ? "survey stale" : "survey"}>
             {boundary.length >= 3 && <polygon className="area" points={toPoints(boundary, VIEW)} />}
             {passed.length >= 2 && (
@@ -183,13 +205,14 @@ export default function MapView(props: Props) {
               <polygon className="rover" points="14,0 -9,-9 -5,0 -9,9" />
             </g>
           )}
-          <g className="scale" transform={`translate(16 ${VIEW.sizePx - 18})`}>
+          <g className="scale" transform={`translate(${vb.x + 16} ${vb.y + vb.h - 18})`}>
             <line x1={0} y1={0} x2={bar * SCALE} y2={0} />
             <line x1={0} y1={-4} x2={0} y2={4} />
             <line x1={bar * SCALE} y1={-4} x2={bar * SCALE} y2={4} />
             <text x={bar * SCALE + 8} y={4}>{bar} m</text>
           </g>
         </svg>
+        </div>
       </div>
     </section>
   );

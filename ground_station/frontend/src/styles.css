@@ -608,3 +608,63 @@ button.wide { width: 100%; margin-top: 4px; }
 .sources .ms-line strong { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; font-weight: 400; }
 .sources .ms-line .src-tag { margin-left: 0; }
 .sources .note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+
+/* ---------- 2026-12: Operasyon layout fix (view only) ----------
+   Zeynep's 1440 px laptop screen: the six tabs broke into two rows ("Operasyon"
+   cut at the top), the page got taller than the window, the 3D box was pushed
+   below the edge, and the 2D map was a small square with empty space around it. */
+/* Top bar: one row. Tabs get smaller instead of wrapping; if they still do not fit
+   (narrow window) they scroll sideways instead of making a second row. */
+.topbar { flex-wrap: nowrap; min-height: 52px; }
+.brand { flex: 0 0 auto; }
+.nav-tabs { flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; justify-content: center; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab { white-space: nowrap; flex: 0 0 auto; }
+.links { flex: 0 0 auto; gap: 10px; }
+@media (max-width: 1680px) {
+  .nav-tab { padding: 7px 11px; gap: 6px; font-size: 13px; }
+  .nav-tab svg { width: 16px; height: 16px; }
+  .brand strong, .brand span { font-size: 16px; }
+  .conn { gap: 8px; padding: 5px 8px; }
+  .links .src-tag { padding: 5px 8px; }
+}
+@media (max-width: 1360px) {
+  .nav-tab { padding: 7px 8px; font-size: 12px; }
+  .nav-tab svg { display: none; }
+}
+@media (max-width: 760px) { .topbar { flex-wrap: wrap; } .nav-tabs { order: 3; flex-basis: 100%; justify-content: flex-start; } }
+
+/* Operasyon rows: the camera row needed less, the 3D row more (it was squeezed to
+   its 120 px minimum and spilled out of its panel). */
+.ops { grid-template-rows: minmax(0, 0.95fr) minmax(0, 1.25fr) minmax(0, 0.95fr); }
+.ops .a-cloud > .panel { overflow: hidden; }
+.cloud-compact .cloud-wrap { min-height: 0; }
+.ops .cloud-info { width: 230px; }
+.ops .cloud-info dd { font-size: 11px; }
+
+/* 2D map fills its box (MapView mapViewBox): no square with empty space beside it. */
+.map-wrap { align-items: stretch; justify-content: flex-start; }
+.map-box { flex: 1; min-width: 0; min-height: 0; position: relative; }
+.map-box .map { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; }
+@media (max-width: 960px) {
+  .map-box { min-height: 360px; }
+  .map-box .map { height: 100%; }
+}
+.ops .cloud-info dd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 2026-12 fix 2: Safari draws text a little wider, so at ~1440 px the tabs still
+   overflowed, and "justify-content: center" cut the FIRST tab ("Operasyon") on the
+   left. Centre with auto margins instead (an overflowing row then starts at the
+   left edge and scrolls), and drop the tab icons earlier. */
+.nav-tabs { justify-content: flex-start; }
+.nav-tabs > .nav-tab:first-child { margin-left: auto; }
+.nav-tabs > .nav-tab:last-child { margin-right: auto; }
+@media (max-width: 1560px) {
+  .nav-tab { padding: 7px 10px; font-size: 13px; }
+  .nav-tab svg { display: none; }
+  .topbar { gap: 10px; }
+  .links { gap: 8px; }
+  .links .src-tag, .gw-tag { font-size: 11px; padding: 4px 8px; }
+  .conn { font-size: 12px; }
+  .clock { padding-left: 10px; }
+}
+@media (max-width: 1360px) { .nav-tab { padding: 6px 7px; font-size: 12px; } .brand span { display: none; } }

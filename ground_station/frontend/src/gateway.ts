@@ -29,7 +29,8 @@ export const KIND_TEXT: Record<GatewayInfo["kind"], string> = {
 
 // Short label for the top bar, e.g. "Fiziksel · kilitli".
 export function gatewayLabel(info: GatewayInfo | null): string {
-  if (!info) return "Gateway ?";
+  // No answer from GET /api/gateway yet (useGateway asks again every few seconds).
+  if (!info) return "Gateway bilinmiyor";
   const base = info.kind === "custom" ? info.name : KIND_TEXT[info.kind];
   if (info.physical_motion === "blocked") return `${base} · hareket kilitli`;
   if (info.physical_motion === "allowed") return `${base} · hareket açık`;

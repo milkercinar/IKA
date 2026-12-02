@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-03 - GS-OPS-LAYOUT-FIX-001 Operasyon ekranı görünüm düzeltmesi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı ve ekranı kontrol etti.
+- Görev: `GS-OPS-LAYOUT-FIX-001`, branch `feature/gs-ops-layout-fix`
+- Yapılanlar: Üst sekmeler tek satır; 3B bulut ortalanıp kutuya sığıyor (uzak tek tük noktalar yok sayılır); 2B harita kutuyu dolduruyor; "Gateway ?" yerine "Gateway bilinmiyor" ve otomatik yeniden sorma. frontend 111 passed + build (Mac).
+- Contract etkisi: Yok (yalnız görünüm).
+- Sonraki adım: PR merge.
+
 ## 2026-12-03 - GS-H1-ORPHANED-001 H1: yeniden başlayan roverın unuttuğu görev
 
 - İnsan sorumlu: Zeynep Çakır

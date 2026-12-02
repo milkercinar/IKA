@@ -18,7 +18,7 @@ const base: GatewayInfo = {
 
 describe("gateway", () => {
   it("names the endpoint and shows the lock", () => {
-    expect(gatewayLabel(null)).toBe("Gateway ?");
+    expect(gatewayLabel(null)).toBe("Gateway bilinmiyor");
     expect(gatewayLabel(base)).toBe("Fake Rover");
     expect(gatewayLabel({ ...base, kind: "physical", physical: true, physical_motion: "blocked" })).toBe("Fiziksel · hareket kilitli");
     expect(gatewayLabel({ ...base, kind: "custom", name: "lab" })).toBe("lab");
