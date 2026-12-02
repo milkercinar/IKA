@@ -139,6 +139,7 @@ button:disabled { opacity: 0.3; cursor: default; }
 .badge.completed { color: var(--ok); border-color: #2fd08a55; background: #2fd08a10; }
 .badge.failed { color: var(--bad); border-color: #ff4d5e66; background: #ff4d5e12; }
 .badge.cancelled { color: var(--warn); border-color: #ffb34055; background: #ffb34010; }
+.badge.noanswer { color: var(--warn); border-color: #ffb34055; background: #ffb34010; }
 
 /* GNSS / RTK row (W02): fix quality is unknown until the contract has a field */
 .fix { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: var(--muted); cursor: help; }

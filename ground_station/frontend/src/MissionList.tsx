@@ -1,6 +1,6 @@
 // Mission list (W10): the active mission and the history, as the old "Görev"
 // panel showed them. Lives in "Görev Planlama" and "Veri & Raporlar".
-import { isMissionActive, type Mission } from "./types";
+import { isMissionActive, NO_ANSWER_HINT, type Mission } from "./types";
 
 // "command_navigate" -> "navigate"; a mission started outside this screen has no command.
 function commandLabel(m: Mission): string {
@@ -9,6 +9,9 @@ function commandLabel(m: Mission): string {
 
 function Badge({ m }: { m: Mission }) {
   if (m.superseded_by) return <span className="badge unknown" title={`son durum: ${m.state ?? "-"}`}>sonuç gelmedi</span>;
+  if (m.no_answer_after_s !== undefined && m.state === null) {
+    return <span className="badge noanswer" title={NO_ANSWER_HINT}>yanıt yok</span>;
+  }
   return <span className={`badge ${m.state ?? "sent"}`}>{m.state ?? "gönderildi"}</span>;
 }
 

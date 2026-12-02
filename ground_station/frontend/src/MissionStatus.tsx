@@ -4,7 +4,7 @@
 // field, so it says "yok".
 import { areaText, missionSummary, MISSING } from "./operation";
 import { PHASE_LABELS, type SurveyLayers } from "./survey";
-import type { Mission } from "./types";
+import { NO_ANSWER_HINT, type Mission } from "./types";
 
 function Line({ label, value, cls, title }: { label: string; value: string; cls?: string; title?: string }) {
   return (
@@ -32,6 +32,9 @@ export default function MissionStatus({ active, layers }: { active: Mission | nu
       <div className="ms-name">
         {name ? <strong>{name}</strong> : <em>Aktif görev yok</em>}
         {active?.state && <span className={`badge ${active.state}`}>{active.state}</span>}
+        {active && !active.state && active.no_answer_after_s !== undefined && (
+          <span className="badge noanswer" title={NO_ANSWER_HINT}>yanıt yok</span>
+        )}
         {!active && s && <span className={`badge ${s.state}`}>{PHASE_LABELS[s.phase] ?? s.phase}</span>}
       </div>
       {sum ? (
@@ -45,6 +48,9 @@ export default function MissionStatus({ active, layers }: { active: Mission | nu
         <small className="detail">Alan bilgisi tarama görevinde gelir.</small>
       )}
       <Line label="Tahmini süre" value="yok" cls="na" title={MISSING.eta} />
+      {active && !active.state && active.no_answer_after_s !== undefined && (
+        <small className="detail warn-note">Rover {active.no_answer_after_s} sn'dir yanıt vermedi.</small>
+      )}
       {layers.stale && <small className="detail warn-note">Tarama durumu eski veri.</small>}
     </section>
   );

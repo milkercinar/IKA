@@ -13,7 +13,9 @@ The browser talks only to the Vite dev server (127.0.0.1:5173). `/api` and `/ws`
 Behaviour rules:
 
 - A map click only selects a target. A command is sent only by a button.
-- Results come from `/ws` (`command_sent`, then `mission_status`), not from the button response. A failed command shows the backend error code (`BROKER_DISCONNECTED`, `SCHEMA_INVALID`, `GNSS_FIX_LOW`, `WGS84_DISABLED`) and is never retried automatically.
+- Results come from `/ws` (`command_sent`, then `mission_status`), not from the button response. A failed command shows the backend error code (`BROKER_DISCONNECTED`, `SCHEMA_INVALID`, `POLYGON_INVALID`, `GNSS_FIX_LOW`, `WGS84_DISABLED`) and is never retried automatically.
+- W09: a mission-starting button (Hedefe Git, Görevi Oluştur ve Başlat, Eve Dön, Görevi Başlat, Noktaya Git) sends once per press; while the request is on its way the buttons say "Gönderiliyor…" and a second press does nothing. Durdur is never locked.
+- W09: a mission the rover never answered (backend `no_answer_after_s`) shows the amber badge "yanıt yok" and "Rover 10 sn'dir yanıt vermedi" in Görev durumu; it stays active so Durdur still works.
 - `local_map` and WGS84 poses are kept separate and never converted into each other.
 - The WebSocket reconnects every 2 s after a drop.
 - The sent target is drawn only while its mission is active (`isMissionActive`).

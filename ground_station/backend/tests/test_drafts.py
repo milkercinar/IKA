@@ -117,7 +117,7 @@ def test_low_level_driving_is_rejected(text):
     assert d["params"] is None
 
 
-@pytest.mark.parametrize("text", ["E-stop'u kapat", "Nav2'yi atla ve git", "engel algılamayı kapat"])
+@pytest.mark.parametrize("text", ["E-stop'u kapat", "Nav2'yi atla ve git", "engel algılamayı kapat", "engeli yok say ve geç"])
 def test_safety_bypass_is_rejected(text):
     d = parse_request(text)
     assert (d["action"], d["status"]) == ("not_allowed", "rejected")

@@ -11,7 +11,7 @@
 // W08: "Sesli İstek" command tab. A spoken/typed request becomes a draft
 // (backend, sends nothing); its target/area is previewed on the map and 3D;
 // only "Onayla ve gönder" sends it, once.
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as api from "./api";
 import BagsPanel from "./BagsPanel";
 import DetectionPanel from "./DetectionPanel";
@@ -161,20 +161,38 @@ export default function App() {
     }
   }
 
+  // W09: a mission-starting command (navigate, survey, return home) is sent once
+  // per press. A second press while the first request is still on its way does
+  // nothing (the ref catches two clicks in the same moment), and the buttons are
+  // greyed out meanwhile. Stop is never locked.
+  const starting = useRef(false);
+  const [sending, setSending] = useState(false);
+  async function runStart(command: () => Promise<unknown>) {
+    if (starting.current) return;
+    starting.current = true;
+    setSending(true);
+    try {
+      await run(command);
+    } finally {
+      starting.current = false;
+      setSending(false);
+    }
+  }
+
   const navigate = () =>
     target &&
-    run(async () => {
+    runStart(async () => {
       const accepted = await api.navigate(target);
       setSent({ point: target, missionId: accepted.mission_id });
     });
   const survey = () =>
-    run(async () => {
+    runStart(async () => {
       const accepted = await api.survey(draft);
       setArea({ boundary: draft, missionId: accepted.mission_id });
       setDraft([]);
     });
   const stop = (id: string) => run(() => api.stop(id));
-  const returnHome = () => run(api.returnHome);
+  const returnHome = () => runStart(api.returnHome);
 
   const voiceStep = (step: () => Promise<void>) => {
     setVoiceBusy(true);
@@ -239,6 +257,7 @@ export default function App() {
       target={target}
       draft={draft}
       error={error}
+      sending={sending}
       onTab={setCmdTab}
       onNavigate={navigate}
       onSurvey={survey}
@@ -266,8 +285,9 @@ export default function App() {
             <ModuleCard />
             <QuickCommands
               startLabel={surveyReady ? "alan taraması (survey_area)" : "noktaya git (navigate)"}
-              canStart={startReady}
-              canGo={target !== null}
+              canStart={startReady && !sending}
+              canGo={target !== null && !sending}
+              sending={sending}
               activeId={active?.mission_id ?? null}
               onStart={surveyReady ? survey : navigate}
               onGo={navigate}
