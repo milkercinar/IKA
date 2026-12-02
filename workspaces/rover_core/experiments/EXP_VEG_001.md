@@ -54,20 +54,30 @@ Keşif 2 (kapalı şerit, 1 koşu, kayıt `bag2`):
 - `ABORTED`: plan bulunamadı. Ot hücrelerinin %42.5'i geçilmez; duvarlar kapalı olduğu için başka yol yok.
 - Sonuç (taban çizgisi): bugünkü sistem yüksek otun içinden geçemiyor.
 
-Geniş sert yüzey kuralı (`terrain_hazards.wide_solid_cells`, `bag2` üzerinde seçildi):
+Engel geri çağırma denetimi (haritalama dünyası, ot yok; kayıt `veg3/bag1`, 267 tarama, `74c37ec`, `veg_recall.py`):
 
-- Voksel "sert": ≥ 3 çarpma ve çarpma oranı ≥ 0.8.
-- Hücre (0.2 m) sert engel: içinde yatay bir yönde (x, y ya da köşegen) en az 2 voksel (10 cm) genişliğinde sert yüzey var.
-- `bag2`: ot hücrelerinin 19/2177'si (%0.9) sert; gözlenen ağaç hücrelerinin 8/9'u sert; kazık hücrelerinin 0/7'si sert.
-- İnce sert kazık (3–6 cm) bu kuralla ottan ayrılmıyor. Belgeli sınır: kamera (V4) ya da temas (V5) gerekir. Güvenlik zinciri kararı açık (araştırma belgesi §4).
-
-Engel geri çağırma denetimi (2026-12-02, haritalama dünyası, ot yok; kayıt `veg3/bag1`, 267 tarama, `74c37ec`):
-
-- Amaç: kural `bag2`'de seçildikten sonra değiştirilmeden uygulandı. Gerçek engeller kaçıyor mu?
 - Aday: üstü ≥ 0.20 m, yolun 10 m içinde ve gözlenmiş 33 çarpışma nesnesi.
-- Seçilen kural (oran 0.8, genişlik 2): **33/33** engel 0.3 m içinde sert hücre aldı. Nesnelerden 0.5 m'den uzakta sert hücre **0** (düz "≥ 3 çarpma" kuralında 71).
-- Duyarlılık (yalnız bilgi): oran 0.7 / 0.9 ile genişlik 2 yine 33/33. Genişlik 3 ile 30–31/33: `bush_189` (küre 0.54 m), `rock_269` (küre 0.48 m, üstü 0.21 m), oran 0.9'da `rock_276` kaçıyor. Genişlik 2 korunur.
-- Araç: `~/ika_r18_runs/scratch_backup_2026-12-01/veg_recall.py`.
+- `8036bc8` kuralı (oran 0.8, yatay genişlik 2): **33/33** engel 0.3 m içinde sert hücre aldı. Nesnelerden 0.5 m'den uzakta sert hücre **0** (düz "≥ 3 çarpma" kuralında 71). Genişlik 3 ile 30–31/33.
+
+Geniş sert yüzey kuralı (`wide_solid_cells`, `8036bc8`) — **düzeltme (2026-12-02 13:20):**
+
+- `8036bc8` kaydı "ot hücrelerinin %0.9'u sert" diyordu. Bu sayı kuralın eski 2×2 blok sürümüne aitti. Commit'lenen yönlü sürüm (x, y, köşegen; 2 voksel) aynı kayıtta otun **212/2177'sini (%9.7)** sert sayıyor. Kural bu yüzden değiştirildi (aşağıda); `wide_solid_cells` kaldırıldı.
+- Kayıtlar: ot şeridi `veg1/bag2` (kapalı şerit, araç başlangıçta kaldı), haritalama dünyası `veg3/bag1` (ot yok, 267 tarama, `74c37ec`).
+- Kural çeşitleri (araçlar `veg_rules.py`, `veg_comp.py`, `veg_hybrid*.py`; tüm ışınlar, gerçek konum, düz zemin):
+  - Yalnız yatay genişlik (2 voksel): ot %7–10 sert, engeller korunuyor.
+  - Dikey yüz (2×2, 2×3, 3×2 voksel): ot %0–3 sert, ama 0.2–0.45 m'lik kubbe kayalar ve çalılar kaçıyor (geri çağırma 23–28/37). Güvenlik nedeniyle elendi.
+  - 3B bağlı küme genişliği (≥ 5 voksel = 0.25 m): ot %0.8 sert. Kaçırılan engellerin hepsi alçak (üstü ≤ 0.43 m).
+- Seçilen kural (V1, `terrain_hazards.cover_classify` + `PermeableCover`; simülasyon yer tutucusu):
+  - Hücre ancak geometrik kuralla engel bandındaysa açılabilir.
+  - **Sert:** bant içinde 26-komşulu sert voksel kümesi (≥ 2 çarpma, oran ≥ 0.8) yatayda ≥ 5 voksel; çevresine 2 hücre (0.4 m) pay. Pay, kubbe kenarlarının "geçirgen" okunmasını önlüyor.
+  - **Örtü:** sert değil, olumlu geçirgenlik kanıtı var (gövde yüksekliğine kadar bantta ≥ 20 geçiş ve sütundan ≥ 3 ayrı taramada geçiş; çarpma payı ≤ 0.3) ve dönüşlerin üstü ≥ 0.25 m. Daha alçak şeyler bugünkü kuralla kalır.
+  - **Kararsız / görülmemiş:** kanıt yetersiz. `cover_uninspected_cost < 0` ise bugünkü gibi geçilmez.
+- Düğüm ayarlarıyla (tarama başına 4000 ışın, 12 m kayan pencere; düğüm varsayılanı 16 m; `veg_node_eval.py`):
+  - Ot şeridi: 1682 geometrik engel hücresinin 1439'u örtü, 139'u sert/örtü değil, 104'ü kararsız; kazıklar 0/5 sert. 0.30 m gövde payıyla şerit geçilebilir, 0.45 m ile geçilemez.
+  - Haritalama dünyası: örtü kuralı **hiçbir engeli tamamen açmadı**; engellerden 0.5 m'den uzakta örtü hücresi 0.
+  - Kalan risk: 2 engelin kenarında 2'şer hücre örtü oldu. Biri büyük kutunun yalnız sıyırma açısıyla görülen güney yüzü, öteki 0.25 m'lik kubbe kaya. Kutu yüzü doğrudan görülünce sertleşir; kayıt bunu göstermiyor.
+- Tarama başına maliyet (bu dizüstü): 4000 ışın ≈ 40 ms, tüm ışınlar (59 bin) ≈ 550 ms. Orin NX bütçesi P3'te ölçülecek.
+- Uzak ot ayrıca bir sorun: pencere ±6–8 m, menzil 10 m. Daha uzaktaki ot hücreleri incelenmemiş kalıyor; "incelenmemiş = geçilmez" politikasında planlayıcı yine yol bulamaz. Seçenek `cover_uninspected_cost`: incelenmemiş engel hücresini pahalı ama açık yapar. Bu bir navigasyon politikası kararıdır; araştırma belgesi §4'e eklendi.
 
 ## Yorum
 

@@ -149,6 +149,29 @@ class MapProjection(Node):
         # left Spin, BackUp and the controller all in "collision" (EXP_ROBUST_004). Negative: off.
         self.clear_own_margin = float(param("clear_own_footprint_margin_m", -1.0))
         self.base_pose = None  # (x, y, yaw) of base_link in map at the newest placed scan
+        # V1 permeable cover (EXP_VEG_001, docs/15_research/VEGETATION_TRAVERSABILITY.md), off by default.
+        # A fine voxel window around the rover counts, per voxel, the scans whose rays ended in it or passed
+        # through it (terrain_hazards.PermeableCover). An obstacle-band cell with no rigid surface nearby and
+        # positive evidence that rays pass through it is permeable cover (tall grass): /mapping/traversability
+        # gives it cover_cost instead of lethal. /mapping/map keeps the geometric obstacle. Cover is only a
+        # movement permission: the ground under it is never "safe/cleared" (MINE_AWARE_AREA_SURVEY.md).
+        # cover_uninspected_cost >= 0 also opens obstacle cells the window has not decided yet (seen only from
+        # afar) at that cost, so the planner may approach and inspect them; < 0 keeps them lethal (as today).
+        # Simulation placeholders; thin rigid stakes are not found by this rule (EXP_VEG_001).
+        self.cover_cost = float(param("cover_cost", 0.8))
+        self.uninspected_cost = float(param("cover_uninspected_cost", -1.0))
+        # permeability is judged up to the hull top (self_box_max z): rays over a box are no evidence
+        self.cover_eval_top = float(param("cover_eval_top_m", float(self.self_box_max[2])))
+        self.cover_rule = dict(
+            min_hits=int(param("cover_min_hits", 2)), min_ratio=float(param("cover_min_ratio", 0.8)),
+            min_extent_vox=int(param("cover_min_extent_vox", 5)), halo_cells=int(param("cover_halo_cells", 2)),
+            max_hit_share=float(param("cover_max_hit_share", 0.3)), min_passes=int(param("cover_min_passes", 20)),
+            min_pass_scans=int(param("cover_min_pass_scans", 3)),
+            min_top_m=float(param("cover_min_top_m", 0.25)))
+        cover_on = bool(param("permeable_cover", False))
+        cover_args = dict(window_m=float(param("cover_window_m", 16.0)), z_span_m=float(param("cover_z_span_m", 2.5)),
+                          voxel_m=float(param("cover_voxel_m", 0.05)), max_range_m=float(param("cover_max_range_m", 10.0)),
+                          max_rays=int(param("cover_max_rays", 4000)), recenter_m=float(param("cover_recenter_m", 3.0)))
         self.gap_neighbours = param("gap_fill_min_neighbours", 5)
         self.gap_spread = param("gap_fill_max_spread_m", 0.25)
         rate = param("publish_rate_hz", 1.0)
@@ -178,6 +201,7 @@ class MapProjection(Node):
         self.cx, self.cy = th.cell_centres((self.cells, self.cells), self.origin, self.res)
         self.rng = np.random.default_rng(0)
         self.pending = None
+        self.cover = th.PermeableCover(self.origin, self.res, self.cells, **cover_args) if cover_on else None
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -257,6 +281,9 @@ class MapProjection(Node):
         if self.anchor_on:
             self.register_height(in_map[close])
         in_map[:, 2] += self.z_offset
+        if self.cover is not None:
+            sensor = map_from_sensor[:3, 3] + np.array([0.0, 0.0, self.z_offset])
+            self.cover.add_scan(sensor, in_map, (bx, by, self.base_z))
 
         ix = np.floor((in_map[:, 0] - self.origin) / self.res).astype(int)
         iy = np.floor((in_map[:, 1] - self.origin) / self.res).astype(int)
@@ -446,6 +473,16 @@ class MapProjection(Node):
         traversability[obstacle_map & ~climbable] = 100
         # /mapping/map follows: a climbable slope is ground there too, so every mapped obstacle is lethal.
         occupancy[climbable] = 0
+        cover_state = None
+        if self.cover is not None:
+            # Only cells made lethal by the obstacle band can open; steps, shadows and steep slopes stay lethal.
+            band_lethal = (obstacle | (obstacle_map & ~climbable)) & ~step & ~shadow & ~(self.too_steep & ground_seen)
+            cover_state = self.cover.classify(ground, self.obstacle_min, self.obstacle_max, self.cover_eval_top,
+                                              **self.cover_rule)
+            traversability[band_lethal & (cover_state == th.PermeableCover.COVER)] = int(round(99 * self.cover_cost))
+            if self.uninspected_cost >= 0.0:
+                pending = (cover_state == th.PermeableCover.UNSEEN) | (cover_state == th.PermeableCover.UNDECIDED)
+                traversability[band_lethal & pending] = int(round(99 * self.uninspected_cost))
         if self.clear_own_margin >= 0.0 and self.base_pose is not None:
             th.release_own_footprint(traversability, self.cx, self.cy, self.base_pose, self.self_box_min[:2],
                                      self.self_box_max[:2], self.clear_own_margin)
@@ -459,6 +496,7 @@ class MapProjection(Node):
                                 info=np.array([self.res, self.origin, self.z_min, self.z_bin, self.base_z]),
                                 obstacle_map=obstacle_map, seen_map=seen_map, traversability=traversability,
                                 z_offset=np.array(self.z_offset), base_pose=np.array(self.base_pose or (0.0, 0.0, 0.0)),
+                                **({"cover_state": cover_state} if cover_state is not None else {}),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
 

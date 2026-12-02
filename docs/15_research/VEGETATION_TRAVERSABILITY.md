@@ -28,6 +28,7 @@ Ortak sonuç: yalnız geometri yüksek otu engel sanar; en sağlam sistemler **g
 Her dilim ayrı deney kaydıyla; eşikler koşudan önce.
 
 **V1. Geçirgenlik ve destek yüzeyi (yalnız LiDAR, sim + gerçek):**
+- Uygulama (2026-12-02, `map_projection`, `permeable_cover: false` varsayılan): kural ve çevrimdışı sonuçlar [EXP_VEG_001](../../workspaces/rover_core/experiments/EXP_VEG_001.md). Hücre örtü sayılırsa `/mapping/traversability` ona `cover_cost` verir. `/mapping/map` geometrik engeli korur. Basamak, gölge ve dik eğim hücreleri hiç açılmaz.
 - `map_projection` her taramada ışın yolu üzerindeki vokselleri sayar: *içinden geçti* (ışın daha ileride döndü) ve *çarptı*. Sayım, LiDAR'a yakın (≤ 6–8 m) bölgede ve seyreltilmiş ışınlarla yapılır (maliyet).
 - Engel bandındaki bir hücre: çarpma oranı yüksek ve geçiş az → **sert engel** (bugünkü gibi geçilmez). Çarpma oranı düşük, ışınlar sürekli içinden geçiyor ve altında zemin görülüyor → **geçirgen örtü**: pahalı ama geçilebilir maliyet, yükseklik sınırıyla (örn. ≤ gövde altı + itme payı, araç ölçüsüyle belirlenir, uydurulmaz).
 - Zemin, örtünün altından sızan dönüşlerden ve çevreden kestirilir: çukur/hendek ve basamak kuralları otun altında da çalışmaya devam eder.
@@ -54,6 +55,7 @@ Her dilim ayrı deney kaydıyla; eşikler koşudan önce.
 
   Seçenekler: (a) haritada "geçirgen örtü" sayılan hücrelerdeki noktaları ön bölge sayımından düşmek; (b) örtüde düşük hız + uzun duruş mesafesi ile ön bölgeyi daraltmak; (c) ön bölgeyi yalnız "sert" sınıflı noktalara uygulamak. Her biri ince sert nesneyi kaçırma riskini güvenlik kilidine taşır; karar Oğuzhan'ın, ADR ile.
 
+- **İncelenmemiş engel politikası (navigasyon kararı):** V1 otu yalnız aracın ~6–8 m yakınında inceleyebiliyor (ince voksel penceresi, LiDAR yoğunluğu). Uzaktaki ot bugünkü gibi geçilmez kalırsa, geniş otlu alanda planlayıcı hiç yol bulamaz. `map_projection` parametresi `cover_uninspected_cost` (varsayılan kapalı, `< 0`): incelenmemiş engel hücresini pahalı ama açık yapar. Planlayıcı yaklaşır; araç yakına gelince hücre ya örtü olur ya da sert kalır (yeniden plan). Bedeli: uzaktaki gerçek engeller de geçici olarak "açık" planlanır; yakın güvenliği yerel harita ve güvenlik zinciri sağlar. Karar Oğuzhan'ın.
 - V1'in geçilebilir örtü yükseklik sınırı: aracın gövde altı yüksekliği ve önündeki modülün (zemin dedektörü) çarpma payı CAD/ölçümle gelmeli; gelene kadar sim yer tutucusu açıkça etiketli.
 - Sert kazık/tel için kabul edilebilir "yanlış geçilebilir" oranı (koşudan önce).
 - V4'ün R17 ile birleştirilmesi.

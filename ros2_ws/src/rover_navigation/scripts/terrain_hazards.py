@@ -439,6 +439,7 @@ class RayVoxelCounter:
         self.step, self.max_range = float(step_m), float(max_range_m)
         self.hits = np.zeros(self.shape, np.int32)
         self.passes = np.zeros(self.shape, np.int32)
+        self.pass_cols = np.zeros(self.shape[:2], np.int32)  # per (x, y) column: scans that passed through it
 
     def _lin(self, p):
         ijk = np.floor((p - self.origin) / self.vox).astype(np.int64)
@@ -454,35 +455,177 @@ class RayVoxelCounter:
         pts, d = pts[keep], d[keep]
         if not len(pts):
             return
-        self.hits.reshape(-1)[np.unique(self._lin(pts))] += 1
+        # Passes once per scan per voxel: mark, count the marks, clear (no sort of millions of samples).
+        if not hasattr(self, "_mark"):
+            self._mark = np.zeros(self.hits.size, dtype=bool)
+        mark, flat_hits, flat_passes = self._mark, self.hits.reshape(-1), self.passes.reshape(-1)
+        flat_hits[np.unique(self._lin(pts))] += 1
         u = (pts - origin) / d[:, None]
         steps = np.arange(1, int(self.max_range / self.step) + 1) * self.step
-        passed = []
         for k in range(0, len(pts), chunk):
             uu, dd = u[k:k + chunk], d[k:k + chunk]
             samples = origin + uu[:, None, :] * steps[None, :, None]
             samples = samples[steps[None, :] < dd[:, None] - 1.5 * self.vox]
-            passed.append(self._lin(samples))
-        if passed:
-            self.passes.reshape(-1)[np.unique(np.concatenate(passed))] += 1
+            mark[self._lin(samples)] = True
+        passed = np.flatnonzero(mark)
+        flat_passes[passed] += 1
+        mark[passed] = False
+        cols = np.zeros(self.pass_cols.size, dtype=bool)
+        cols[passed // self.shape[2]] = True
+        self.pass_cols.reshape(-1)[cols] += 1
 
 
-def wide_solid_cells(hits: np.ndarray, passes: np.ndarray, cell_vox: int, min_hits: int = 3,
-                     min_ratio: float = 0.8, width_vox: int = 2) -> np.ndarray:
-    """(nx/cell, ny/cell) cells that hold a solid surface at least width_vox voxels wide in some horizontal
-    direction (x, y or a diagonal): a rock or a box seen from one side shows only its front face, one voxel
-    deep, so the width is measured along the surface, not as a square block.
+def cover_classify(hits: np.ndarray, passes: np.ndarray, pass_cols: np.ndarray, band: np.ndarray, top_m: np.ndarray,
+                   cell_vox: int, eval_band: np.ndarray | None = None,
+                   min_hits: int = 2, min_ratio: float = 0.8, min_extent_vox: int = 5, halo_cells: int = 2,
+                   max_hit_share: float = 0.3, min_passes: int = 20, min_pass_scans: int = 3, min_top_m: float = 0.25):
+    """Rigid, permeable-cover and decided cells from fine voxel ray counts (V1, EXP_VEG_001).
 
-    A voxel is solid when rays ended in it in at least min_hits scans and in at least min_ratio of the scans
-    that reached it (hits / (hits + passes)). Thin rigid objects (a 3-6 cm stake) are not found this way and
-    need another cue (EXP_VEG_001)."""
-    from scipy.ndimage import binary_dilation, binary_erosion
+    hits, passes, band: (x, y, z) voxels; band marks the voxels inside the obstacle height band above the
+    local ground; eval_band (default band) the part whose hits and passes measure permeability (up to the
+    hull height: rays passing over a 1 m box are no evidence that the hull can pass). pass_cols: (x, y)
+    scans whose rays passed through each voxel column (any height). top_m: (x, y) height above the ground
+    of the top of each column's highest band voxel with a hit (nan: none). Returns three
+    (x/cell_vox, y/cell_vox) bool grids:
+
+    - rigid: within halo_cells of a cell holding a connected (26-neighbour) set of solid band voxels that
+      spans at least min_extent_vox voxels horizontally. A voxel is solid when rays ended in it in at least
+      min_hits scans and in at least min_ratio of the scans that reached it. A rock or bush face forms one
+      large set; grass blades form small scattered ones. The halo keeps the curved edges of a rigid object,
+      whose own voxels are partly passed, from reading as cover.
+    - cover: not rigid, enough evidence (rays passed through the cell's band in at least min_passes voxel
+      counts, and through its column in at least min_pass_scans scans), at most max_hit_share of its band
+      counts are hits (positive evidence of permeability), and the returns
+      reach at least min_top_m: lower returns cannot be told from a low rock and stay with the plain rule.
+    - decided: rigid, or enough evidence as above (either way).
+
+    Offline (EXP_VEG_001): tall grass lane crossable for a 0.45 m radius; no mapping-world object loses all
+    its lethal cells. Thin rigid stakes (3-6 cm) are not found (need camera V4 or contact V5)."""
+    from scipy.ndimage import binary_dilation, find_objects, label
     total = hits + passes
-    solid = (hits >= min_hits) & (hits >= min_ratio * np.maximum(total, 1))
-    column = solid.any(axis=2)
-    wide = np.zeros_like(column)
-    for block in (np.ones((width_vox, 1), bool), np.ones((1, width_vox), bool), np.eye(width_vox, dtype=bool),
-                  np.fliplr(np.eye(width_vox, dtype=bool))):
-        wide |= binary_dilation(binary_erosion(column, structure=block, border_value=0), structure=block)
-    nx, ny = column.shape[0] // cell_vox, column.shape[1] // cell_vox
-    return wide[: nx * cell_vox, : ny * cell_vox].reshape(nx, cell_vox, ny, cell_vox).any(axis=(1, 3))
+    solid = band & (hits >= min_hits) & (hits >= min_ratio * np.maximum(total, 1))
+    labels, n = label(solid, structure=np.ones((3, 3, 3), bool))
+    big = np.zeros(n + 1, dtype=bool)
+    for k, sl in enumerate(find_objects(labels), start=1):
+        big[k] = max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start) >= min_extent_vox
+    nx, ny = hits.shape[0] // cell_vox, hits.shape[1] // cell_vox
+
+    def per_cell(a, how):
+        a = a[: nx * cell_vox, : ny * cell_vox].reshape(nx, cell_vox, ny, cell_vox)
+        if how == "any":
+            return a.any(axis=(1, 3))
+        if how == "sum":
+            return a.sum(axis=(1, 3))
+        if how == "maxint":
+            return a.max(axis=(1, 3))
+        return np.where(np.isfinite(a), a, -np.inf).max(axis=(1, 3))
+
+    rigid = per_cell((big[labels] & solid).any(axis=2), "any")
+    if halo_cells > 0 and rigid.any():
+        r = int(halo_cells)
+        yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+        rigid = binary_dilation(rigid, structure=(xx * xx + yy * yy) <= r * r + 0.5)
+    eval_band = band if eval_band is None else eval_band
+    band_hits = per_cell(np.where(eval_band, hits, 0).sum(axis=2), "sum")
+    band_passes = per_cell(np.where(eval_band, passes, 0).sum(axis=2), "sum")
+    evidence = (band_passes >= min_passes) & (per_cell(pass_cols, "maxint") >= min_pass_scans)
+    permeable = evidence & (band_hits <= max_hit_share * np.maximum(band_hits + band_passes, 1))
+    top = per_cell(top_m, "max")
+    cover = ~rigid & permeable & (top >= min_top_m)
+    decided = rigid | evidence
+    return rigid, cover, decided
+
+
+class PermeableCover:
+    """Rolling fine voxel window around the rover for the V1 cover rule, on the map's cell grid.
+
+    The window (window_m square, z_span_m tall, voxel_m voxels) is aligned to the map cells and recentred
+    when the rover moves recenter_m from its centre; counts in the overlap are kept. Each scan adds up to
+    max_rays rays (random subset). classify() writes the window's cells into a persistent map grid
+    (indexed [iy, ix] like the map) of UNSEEN / LETHAL / COVER / UNDECIDED: cells outside the window keep
+    their last state, and a decided cell (LETHAL or COVER) never falls back to UNDECIDED (a cell that
+    re-enters the window starts counting again)."""
+
+    UNSEEN, LETHAL, COVER, UNDECIDED = 0, 1, 2, 3
+
+    def __init__(self, map_origin: float, res: float, cells: int, window_m: float = 12.0, z_span_m: float = 3.0,
+                 voxel_m: float = 0.05, step_m: float = 0.025, max_range_m: float = 10.0, max_rays: int = 4000,
+                 recenter_m: float = 3.0, seed: int = 0):
+        self.map_origin, self.res, self.cells = float(map_origin), float(res), int(cells)
+        self.cell_vox = int(round(res / voxel_m))
+        self.vox = self.res / self.cell_vox
+        self.win_cells = int(round(window_m / res))
+        self.nz = int(round(z_span_m / self.vox))
+        self.step, self.max_range, self.max_rays = float(step_m), float(max_range_m), int(max_rays)
+        self.recenter = float(recenter_m)
+        self.rng = np.random.default_rng(seed)
+        self.counter = None
+        self.ix0 = self.iy0 = self.kz0 = 0  # window origin: map cell (x, y) and voxel z index (z = kz * vox)
+        self.state = np.zeros((cells, cells), dtype=np.int8)
+
+    def _origin(self):
+        return (self.map_origin + self.ix0 * self.res, self.map_origin + self.iy0 * self.res, self.kz0 * self.vox)
+
+    def _place(self, base_xyz):
+        half = self.win_cells // 2
+        ix = int(np.floor((base_xyz[0] - self.map_origin) / self.res)) - half
+        iy = int(np.floor((base_xyz[1] - self.map_origin) / self.res)) - half
+        ix = int(np.clip(ix, 0, max(self.cells - self.win_cells, 0)))
+        iy = int(np.clip(iy, 0, max(self.cells - self.win_cells, 0)))
+        kz = int(np.floor(base_xyz[2] / self.vox)) - self.nz // 2
+        if self.counter is None:
+            self.ix0, self.iy0, self.kz0 = ix, iy, kz
+            size = (self.win_cells * self.res, self.win_cells * self.res, self.nz * self.vox)
+            self.counter = RayVoxelCounter(self._origin(), size, self.vox, self.step, self.max_range)
+            return
+        cx = self.map_origin + (self.ix0 + half + 0.5) * self.res
+        cy = self.map_origin + (self.iy0 + half + 0.5) * self.res
+        cz = (self.kz0 + self.nz // 2) * self.vox
+        if math.hypot(base_xyz[0] - cx, base_xyz[1] - cy) < self.recenter and abs(base_xyz[2] - cz) < self.recenter:
+            return
+        shift = ((ix - self.ix0) * self.cell_vox, (iy - self.iy0) * self.cell_vox, kz - self.kz0)
+        for name in ("hits", "passes", "pass_cols"):
+            old = getattr(self.counter, name)
+            new = np.zeros_like(old)
+            src = tuple(slice(max(s, 0), n + min(s, 0)) for s, n in zip(shift, old.shape))
+            dst = tuple(slice(max(-s, 0), n - max(s, 0)) for s, n in zip(shift, old.shape))
+            if all(a.stop > a.start for a in src):
+                new[dst] = old[src]
+            setattr(self.counter, name, new)
+        self.ix0, self.iy0, self.kz0 = ix, iy, kz
+        self.counter.origin = np.asarray(self._origin(), dtype=float)
+
+    def add_scan(self, sensor_xyz, points_xyz, base_xyz):
+        """One scan in map coordinates (after any height correction) with the base position."""
+        self._place(base_xyz)
+        pts = np.asarray(points_xyz, dtype=float)
+        if len(pts) > self.max_rays:
+            pts = pts[self.rng.choice(len(pts), self.max_rays, replace=False)]
+        self.counter.add_scan(sensor_xyz, pts)
+
+    def classify(self, ground: np.ndarray, band_low_m: float, band_high_m: float, eval_top_m: float = np.inf, **rule):
+        """ground: (cells, cells) map ground height [iy, ix], nan unknown. Returns the persistent state grid
+        after updating the window's cells that hold band observations."""
+        if self.counter is None:
+            return self.state
+        w, cv = self.win_cells, self.cell_vox
+        g = ground[self.iy0:self.iy0 + w, self.ix0:self.ix0 + w].T            # (x, y) cells
+        g = np.repeat(np.repeat(g, cv, axis=0), cv, axis=1)[:, :, None]       # (x, y, 1) voxels
+        zc = (self.kz0 + np.arange(self.nz) + 0.5) * self.vox
+        with np.errstate(invalid="ignore"):
+            height = zc[None, None, :] - g
+            band = (height >= band_low_m) & (height < band_high_m)            # (x, y, z); nan ground -> False
+            eval_band = band & (height < eval_top_m)
+        hits, passes = self.counter.hits, self.counter.passes
+        # the obstacle itself is confirmed by the map's own band rule; one fine hit places its top
+        kz = np.where(band & (hits > 0), np.arange(self.nz)[None, None, :], -1).max(axis=2)
+        top = np.where(kz >= 0, (self.kz0 + kz + 1) * self.vox - g[:, :, 0], np.nan)
+        _, cover, decided = cover_classify(hits, passes, self.counter.pass_cols, band, top, cv, eval_band, **rule)
+        evidence = (np.where(band, hits + passes, 0).reshape(w, cv, w, cv, -1).sum(axis=(1, 3, 4)) > 0).T
+        cover, decided = cover.T, decided.T
+        rows, cols = slice(self.iy0, self.iy0 + w), slice(self.ix0, self.ix0 + w)
+        old = self.state[rows, cols]
+        kept = (old == self.LETHAL) | (old == self.COVER)
+        new = np.where(decided, np.where(cover, self.COVER, self.LETHAL), np.where(kept, old, self.UNDECIDED))
+        self.state[rows, cols] = np.where(evidence, new, old).astype(np.int8)
+        return self.state

@@ -360,40 +360,69 @@ def test_release_own_footprint_frees_only_the_cells_under_the_grown_body_box():
     assert (turned[ahead] == 100).all()                                  # yawed body box: ahead is beside it
 
 
-def test_ray_counter_and_wide_solid_tell_a_box_from_thin_blades():
-    """V1: a 0.3 m box stops the rays, a patch of 4 mm blades lets most through (EXP_VEG_001)."""
+BOX = (4.0, 4.3, -0.65, -0.35)  # x0, x1, y0, y1 of a 0.6 m high box (front face at x = 4.0)
+
+
+def synthetic_scan(sensor, blades):
+    """Rays of a forward fan to the flat ground (z = 0), stopped by the box or by 4 mm, 0.9 m high blades."""
+    ang = np.linspace(-0.6, 0.6, 600)
+    el = np.linspace(-0.2, -0.02, 16)
+    A, E = np.meshgrid(ang, el)
+    dirs = np.column_stack([np.cos(E.ravel()) * np.cos(A.ravel()), np.cos(E.ravel()) * np.sin(A.ravel()), np.sin(E.ravel())])
+    ends = []
+    for d in dirs:
+        t_end = -sensor[2] / d[2]
+        tb = (BOX[0] - sensor[0]) / d[0]
+        p = sensor + tb * d
+        if 0 < tb < t_end and BOX[2] <= p[1] <= BOX[3] and p[2] <= 0.6:
+            t_end = tb
+        rel = blades - sensor[:2]
+        tb_ = rel @ d[:2] / (d[:2] @ d[:2])
+        closest = sensor[:2] + tb_[:, None] * d[:2] - blades
+        for t in tb_[(np.linalg.norm(closest, axis=1) < 0.006) & (tb_ > 0)]:
+            if t < t_end and sensor[2] + t * d[2] <= 0.9:
+                t_end = t
+        ends.append(sensor + t_end * d)
+    return np.array(ends)
+
+
+def test_permeable_cover_tells_a_box_from_thin_blades():
+    """V1 (EXP_VEG_001): the box is rigid (lethal), a patch of 4 mm blades is permeable cover."""
     rng = np.random.default_rng(0)
-    counter = th.RayVoxelCounter((0.0, -2.0, 0.0), (8.0, 4.0, 1.0), voxel_m=0.05)
-    box = (4.0, 4.3, -0.65, -0.35)                                   # x0, x1, y0, y1; up to 0.6 m high
-    blades = np.column_stack([rng.uniform(4.0, 5.5, 60), rng.uniform(0.4, 1.6, 60)])   # 4 mm stalks
+    blades = np.column_stack([rng.uniform(4.0, 5.5, 60), rng.uniform(0.4, 1.6, 60)])
+    pc = th.PermeableCover(-10.0, 0.2, 100, window_m=12.0, max_rays=10000)
     for k in range(12):
         sensor = np.array([-3.0 + 0.4 * k, 0.3 * (k - 6) / 6.0, 0.6])     # approaching, as the rover drives
-        ang = np.linspace(-0.6, 0.6, 900)
-        el = np.linspace(-0.12, -0.02, 6)
-        A, E = np.meshgrid(ang, el)
-        dirs = np.column_stack([np.cos(E.ravel()) * np.cos(A.ravel()), np.cos(E.ravel()) * np.sin(A.ravel()), np.sin(E.ravel())])
-        t_ground = -sensor[2] / dirs[:, 2]                           # every ray reaches the ground eventually
-        ends = []
-        for d, tg in zip(dirs, t_ground):
-            t_end = tg
-            # box faces (x = 4.0 front face), only below 0.6 m
-            tb = (box[0] - sensor[0]) / d[0]
-            p = sensor + tb * d
-            if 0 < tb < t_end and box[2] <= p[1] <= box[3] and p[2] <= 0.6:
-                t_end = tb
-            # blades: vertical 4 mm cylinders, 0.9 m high
-            rel = blades - sensor[:2]
-            tb_ = rel @ d[:2] / (d[:2] @ d[:2])
-            closest = sensor[:2] + tb_[:, None] * d[:2] - blades
-            hit = (np.linalg.norm(closest, axis=1) < 0.004 + 0.002) & (tb_ > 0)
-            for t in tb_[hit]:
-                if t < t_end and sensor[2] + t * d[2] <= 0.9:
-                    t_end = t
-            ends.append(sensor + t_end * d)
-        counter.add_scan(sensor, np.array(ends))
-    cells = th.wide_solid_cells(counter.hits, counter.passes, cell_vox=4)
-    cy = lambda y: int((y + 2.0) / 0.2)
-    assert cells[int(4.1 / 0.2), cy(-0.5)]                           # the box is a solid obstacle
-    # the blades are mostly cover. Static synthetic blades at ~33/m2 occasionally line up two voxels wide
-    # (0.14 here at the pre-registered width_vox=2; width 3 gives 0 but would miss 10-15 cm objects).
-    assert cells[int(4.5 / 0.2):int(5.5 / 0.2), cy(0.4):cy(1.6)].mean() < 0.2
+        pc.add_scan(sensor, synthetic_scan(sensor, blades), (sensor[0], sensor[1], 0.3))
+    state = pc.classify(np.zeros((100, 100)), 0.15, 1.2)
+    cell = lambda v: int((v + 10.0) / 0.2)
+    assert state[cell(-0.5), cell(4.1)] == th.PermeableCover.LETHAL      # [iy, ix]: the box face
+    blade_cells = state[[cell(y) for y in blades[:, 1]], [cell(x) for x in blades[:, 0]]]
+    assert (blade_cells == th.PermeableCover.COVER).mean() > 0.8          # the blades (cells holding one)
+    assert state[cell(-5.0), cell(4.0)] == th.PermeableCover.UNSEEN        # outside every ray
+
+
+def test_permeable_cover_window_keeps_counts_when_recentred():
+    pc = th.PermeableCover(-10.0, 0.2, 100, window_m=8.0, max_rays=10000, recenter_m=2.0)
+    sensor = np.array([0.0, 0.0, 0.6])
+    pc.add_scan(sensor, synthetic_scan(sensor, np.empty((0, 2))), (0.0, 0.0, 0.3))
+    el, az = np.linspace(-0.2, -0.02, 16)[8], np.linspace(-0.6, 0.6, 600)[300]   # reaches the ground at 5.7 m
+    d = np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
+    probe = (sensor + 3.02 * d)[None, :]                                 # inside a voxel on one ray of the fan
+    before = pc.counter.passes.reshape(-1)[pc.counter._lin(probe)]
+    assert before.size == 1 and before[0] == 1
+    pc._place((2.5, 0.0, 0.3))                                           # 2.5 m > recenter_m: shift
+    assert pc.ix0 > 0
+    after = pc.counter.passes.reshape(-1)[pc.counter._lin(probe)]
+    assert after.size == 1 and after[0] == 1
+
+
+def test_permeable_cover_decided_cell_does_not_fall_back():
+    pc = th.PermeableCover(-10.0, 0.2, 100, window_m=12.0, max_rays=10000)
+    sensor = np.array([0.0, 0.0, 0.6])
+    pc.add_scan(sensor, synthetic_scan(sensor, np.empty((0, 2))), (0.0, 0.0, 0.3))
+    cell = lambda v: int((v + 10.0) / 0.2)
+    pc.state[cell(0.0), cell(3.0)] = th.PermeableCover.COVER             # decided earlier
+    state = pc.classify(np.zeros((100, 100)), 0.15, 1.2)
+    assert state[cell(0.0), cell(3.0)] == th.PermeableCover.COVER        # one scan is not enough to undo it
+    assert state[cell(0.0), cell(2.0)] == th.PermeableCover.UNDECIDED    # seen once, nothing decided yet
