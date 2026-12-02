@@ -348,6 +348,10 @@ button.ghost { padding: 4px 10px; font-size: 12px; background: transparent; colo
 .nav-tab.on { color: #fff; background: linear-gradient(180deg, #2b8ef0, #1d6fd0); border-color: #3ea6ff; box-shadow: 0 0 16px #3ea6ff44; }
 .conn { display: flex; gap: 12px; padding: 5px 10px; border-radius: 8px; border: 1px solid #2fd08a55; background: #2fd08a10; }
 .conn.down { border-color: #ff4d5e66; background: #ff4d5e10; }
+/* W10: which Gateway; amber while the physical motion lock is on */
+.gw-tag { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line-2); color: var(--muted); font-size: 12px; }
+.gw-tag.phys { color: var(--ok); border-color: #2fd08a55; }
+.gw-tag.locked { color: #ffb020; border-color: #ffb02066; background: #ffb02010; }
 .clock { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
 .clock strong { font-size: 15px; font-weight: 600; }
 .clock small { font-size: 11px; color: var(--muted); font-family: inherit; }
@@ -533,7 +537,7 @@ button.wide { width: 100%; margin-top: 4px; }
 .todo-list li { display: grid; grid-template-columns: 180px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .todo-list li span { color: var(--muted); }
 .info-page .detail { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; }
-.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 900px; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 1180px; }
 
 /* W10 fit fixes (Mac Safari, shorter window): the send button never scrolls
    away, the map head stays on one line, the left column drops the rover

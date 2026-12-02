@@ -1,6 +1,9 @@
 // Top bar (W10, TURAN Ground design): name, the six section tabs, and the
 // connection state of every link in the chain (browser -> backend -> broker),
 // with the clock and date. Readable at a glance from a distance.
+import { useEffect, useState } from "react";
+import { getGateway } from "./api";
+import { addressText, gatewayLabel, type GatewayInfo } from "./gateway";
 import { clockParts, TABS, type TabKey } from "./operation";
 import type { Snapshot } from "./types";
 
@@ -35,6 +38,13 @@ export default function TopBar({ snapshot, online, now, tab, onTab }: Props) {
   const { time, date } = clockParts(now);
   const broker = !online ? "unknown" : snapshot?.broker_connected ? "up" : "down";
   const allUp = online && broker === "up";
+  // W10: which Gateway (fake / gazebo / physical); asked again when a link changes.
+  const [gateway, setGateway] = useState<GatewayInfo | null>(null);
+  const mode = (snapshot?.topics.telemetry_status?.message.data as { runtime_mode?: string } | undefined)?.runtime_mode;
+  useEffect(() => {
+    if (!online) return;
+    getGateway().then(setGateway).catch(() => setGateway(null));
+  }, [online, snapshot?.broker_connected, mode]);
 
   return (
     <header className="topbar">
@@ -60,6 +70,14 @@ export default function TopBar({ snapshot, online, now, tab, onTab }: Props) {
           {/* The broker flag comes from the backend; with the backend gone it is only an old value. */}
           <Link label="Broker" state={broker} />
         </span>
+        {online && (
+          <span
+            className={gateway?.physical_motion === "blocked" ? "gw-tag locked" : gateway?.physical ? "gw-tag phys" : "gw-tag"}
+            title={gateway ? `${addressText(gateway)} · ${gateway.file}${gateway.mismatch ? ` · ${gateway.mismatch}` : ""}` : undefined}
+          >
+            {gatewayLabel(gateway)}
+          </span>
+        )}
         <span className="clock">
           <strong>{time}</strong>
           <small>{date}</small>

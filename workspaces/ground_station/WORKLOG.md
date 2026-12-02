@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-02 - GS-GATEWAY-ENDPOINT-001 fiziksel Gateway adres ayarı (W10)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, prova aracı, test, kayıt taslağı). Zeynep Mac'te uyguladı ve EXP_GCS_007'yi koşturdu.
+- Görev: `GS-GATEWAY-ENDPOINT-001`, branch `feature/gs-gateway-endpoint`
+- Yapılanlar: Backend `GS_GATEWAY` + `ground_station/gateways/*.env` (fake.env, gazebo/physical örnekleri; yerel kopyalar git dışı), isteğe bağlı MQTT TLS (CA dosyası), boş adreste açılmama, `gateway.py` + `GET /api/gateway`, fiziksel hareket kilidi (`PHYSICAL_MOTION_BLOCKED`, Dur serbest, `GS_PHYSICAL_MOTION=allowed` yalnız kabuktan). `ground_station/tools/gateway_check.py` (check / rehearsal / report). Frontend üst çubukta Gateway etiketi, Ayarlar'da Gateway sütunu. UI contract dondurma belgesi ve testi. backend 190 passed; frontend 97 passed + build (A'da geçti). EXP_GCS_007: PASSED, 24/24 kontrol geçti (fake 5/5, fiziksel prova TLS+şifre 8/8, kilit açık 3/3, yanlış şifre 3/3, yanlış sertifika 3/3, adres boş 1/1, UI contract aynı 1/1).
+- Contract etkisi: Yok (MQTT/şema aynı; yeni uç ve hata kodu yalnız Ground Station HTTP'sinde).
+- Sonraki adım: PR merge; W11 fiziksel Gateway değerleri gelince `physical.env` + `gateway_check.py check`.
+
 ## 2026-12-02 - GS-E2E-DEMO-001 uçtan uca demo, kullanıcı hataları ve video (W09)
 
 - İnsan sorumlu: Zeynep Çakır

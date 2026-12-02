@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-02 — GS-E2E-DEMO-001 — W09 uçtan uca simülasyon demosu, kullanıcı hata durumları ve video taşıması
+## 2026-12-02 — GS-GATEWAY-ENDPOINT-001 — W10 fiziksel Gateway için adres (endpoint) ayarı, UI contract değişmeden
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu, prova aracını ve testleri Zeynep Çakır yazdı (Zeynep'in develop `6181da9` zip'i üzerinde; bulutta mosquitto (düz + TLS/şifreli dinleyici) + Fake Rover + backend + tarayıcı ile denendi). Zeynep Mac'te betikle uyguladı, testleri ve EXP_GCS_007 provasını çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: deadlines.pdf W10 Ground Station: "Fiziksel Gateway'e geçiş için endpoint konfigürasyonu; UI contract değişmesin" ve "31 Aralık'a kadar UI/backend/broker şemalarını, demo ve testleri dondur". Gerçek fiziksel Gateway yok (W11); prova tek bilgisayarda Fake Rover ile.
+- Başlangıç durumu: develop `6181da9` (PR #56 dahil). Gateway değiştirmek `.env` içindeki `MQTT_HOST`/`MQTT_PORT`'u elle değiştirmek demekti; TLS yoktu; ekranda hangi Gateway'e bağlı olunduğu görünmüyordu; fiziksel rovera Ground Station'dan hareket komutu gitmesini engelleyen bir şey yoktu; UI contract hiçbir yerde sabitlenmemişti.
+- Ayrıntılı yapılanlar: (1) `config.py`: `GS_GATEWAY=<ad>` -> `ground_station/gateways/<ad>.env`; sıra kabuk > uç dosyası > `.env`; uç seçilince `.env`'in broker/video değerleri kullanılmaz; uç dosyasında yalnız adres anahtarları; boş `MQTT_HOST` veya bulunamayan CA dosyasında backend açılmaz (Türkçe neden). İsteğe bağlı `MQTT_TLS`, `MQTT_CA_FILE`, `MQTT_TLS_INSECURE` (`transport.py` `setup_tls`). (2) `gateway.py` + `GET /api/gateway`: uç adı/türü, host:port, TLS, giriş var/yok (şifre asla), video adresi, roverın `runtime_mode`'u ve uyuşmazlık uyarısı. (3) Fiziksel hareket kilidi: uç adı `physical` ile başlıyorsa ya da rover `runtime_mode: real` bildiriyorsa navigate/survey/return_home ve onaylı taslak `409 PHYSICAL_MOTION_BLOCKED`, `command_refused` olayı, broker'a hiçbir şey gitmez; Dur hiç kilitlenmez; `GS_PHYSICAL_MOTION=allowed` yalnız kabuktan okunur. (4) `ground_station/tools/gateway_check.py`: `check` (komut göndermeden ağ, giriş, TLS, rover, video, çalışan backend), `rehearsal` (kendi mosquitto'su: rover için düz yerel dinleyici, Ground Station için TLS + şifreli dinleyici; gerçek backend'i farklı uç dosyalarıyla açıp R1-R7 kontrolleri), `report`. (5) Frontend: üst çubukta Gateway etiketi (kilitliyken turuncu), Ayarlar'da Gateway sütunu, kilit hatası operatör diliyle. (6) UI contract dondurma: `ground_station/UI_CONTRACT_FREEZE.md` ve her uç türü için uçları/alanları sabitleyen `tests/test_ui_contract.py`.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/config.py, gateway.py (yeni), main.py, transport.py, tests/test_gateway.py (yeni), tests/test_ui_contract.py (yeni), README.md; ground_station/gateways/README.md, fake.env, gazebo.env.example, physical.env.example (yeni); ground_station/tools/gateway_check.py (yeni); ground_station/UI_CONTRACT_FREEZE.md (yeni); ground_station/frontend/src/gateway.ts, gateway.test.ts (yeni), TopBar.tsx, InfoPages.tsx, MissionCommands.tsx, api.ts, styles.css, README.md; docs/07_ground_station/real_hardware_migration.md; .gitignore; workspaces/ground_station/experiments/EXP_GCS_007.md (yeni) ve raw/EXP_GCS_007_results.jsonl (yeni); workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md, HANDOFF.md; bu dosya (GS-E2E-DEMO-001 kaydı DONE + merge commit).
+- Kararlar ve contract etkisi: MQTT contract ve şemalar değişmedi. `/api/gateway`, `PHYSICAL_MOTION_BLOCKED` ve uç dosyaları yalnız Ground Station'ın kendi alanında (DECISION_AUTHORITY). Fiziksel değerler (adres, TLS/şifre, ROVER_ID, video) tahmin edilmedi, örnek dosyalarda boş/TBD. Ground Station'daki kilit, rover tarafındaki güvenlik kapılarının yerine geçmez; ek bir kilittir. Ekrandaki Dur fiziksel E-stop değildir.
+- Doğrulama: backend 190 passed; frontend 97 passed + build (A'da geçti). EXP_GCS_007 Mac provası: PASSED, 24/24 kontrol geçti (fake 5/5, fiziksel prova TLS+şifre 8/8, kilit açık 3/3, yanlış şifre 3/3, yanlış sertifika 3/3, adres boş 1/1, UI contract aynı 1/1). Ayrıntı `workspaces/ground_station/experiments/EXP_GCS_007.md`.
+- Çalıştırılmayanlar: Gerçek fiziksel Gateway ve saha/özel ağ (W11, güvenlik kabulü sonrası); Gazebo (TURAN) üzerinden `gazebo.env` ile bağlantı bu görevde koşulmadı; gerçek kamera WHEP adresi (video ADR'ı bekleniyor).
+- Git teslimi: Branch feature/gs-gateway-endpoint; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan: fiziksel Gateway değerleri (HANDOFF.md 2026-12-02), fiziksel `rover_gateway`'in `runtime_mode: real` yayınlaması, broker TLS/kimlik kararı.
+- Açık riskler ve TBD: Tek bilgisayar provası; gerçek ağ gecikmesi ve TLS sertifika dağıtımı sahada denenmedi. Kilit, uç adına ve roverın kendi bildirdiği moda dayanır; yanlış adlandırılmış bir uçta rover `real` bildirince yine kilitlenir.
+- Sonraki adım: PR merge; W11 fiziksel Gateway değerleri gelince `physical.env` + `gateway_check.py check`; Aralık ortasına kadar kalan GS işleri yalnız hata düzeltme (dondurma).
+
+## 2026-12-02 — GS-E2E-DEMO-001 — W09 uçtan uca simülasyon demosu, kullanıcı hata durumları ve video taşıması
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu, ölçüm aracını ve testleri Zeynep Çakır yazdı (Zeynep'in develop `1bcf6ec` zip'i üzerinde; bulutta mosquitto + Fake Rover + backend + MediaMTX + sahte kamera + tarayıcı ile denendi). Zeynep Mac'te betikle uyguladı, testleri ve EXP_GCS_006 koşusunu çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: MQTT contract değişmedi. Yeni hata kodu ve görev notu yalnız Ground Station'ın kendi HTTP uçlarında (alan kararı, DECISION_AUTHORITY). Yanıtsız görev aktif kalır, Durdur hep kullanılabilir; komutlar asla bekletilmez veya kendiliğinden yeniden gönderilmez.
 - Doğrulama: backend 159 passed, Fake Rover 34 test (A'da geçti), frontend  + build. EXP_GCS_006 Mac koşusu: 46/46 kontrol geçti (uçtan uca demo 12/12, kullanıcı hataları 12/12, rover kesintisi 5/5, broker kesintisi 7/7, video 10/10). Ayrıntı `workspaces/ground_station/experiments/EXP_GCS_006.md`.
 - Çalıştırılmayanlar: Gazebo Gateway ve gerçek Gazebo kamerası ile (TURAN uykuda; Gazebo kamerası için RTSP yayıncısı Rover Core'da bekliyor); Safari'nin kendisiyle otomatik oynatma (aynı WHEP ucu aiortc ile oynatıldı; Safari W08'de elle doğrulanmıştı).
-- Git teslimi: Branch feature/gs-e2e-demo; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-e2e-demo; commit `04fa374`; PR #56, merge commit `6181da9`.
 - Handoff ve bağımlılıklar: Oğuzhan: TURAN uyanınca aynı araçla Gazebo koşusu (`MQTT_HOST` TURAN, video aşamaları RTSP yayıncısı gelince); VIDEO_TRANSPORT ADR'ı.
 - Açık riskler ve TBD: Tek bilgisayar ölçümü; Tailscale/saha ağı yok. Gazebo'nun görev yanıt süresi 10 sn'yi aşarsa "yanıt yok" erken görünebilir (geç yanıt notu siler).
 - Sonraki adım: PR merge; W10 fiziksel Gateway için endpoint konfigürasyonu (UI contract değişmeden), ardından yazılım dondurma.

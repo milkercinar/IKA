@@ -1,5 +1,12 @@
 # Status - Ground Station
 
+## 2026-12-02 - GS-GATEWAY-ENDPOINT-001 W10 fiziksel Gateway adres ayarı ve UI contract dondurma
+
+- Gateway değiştirmek artık yalnız ayar: `GS_GATEWAY=fake|gazebo|physical` -> `ground_station/gateways/<ad>.env` (broker adresi, şifre, TLS, video adresi). Ekran, HTTP uçları ve WebSocket aynı kalıyor; üst çubukta ve Ayarlar'da hangi Gateway'e bağlı olunduğu görünüyor.
+- Fiziksel roverda hareket komutları güvenlik kabulüne kadar kilitli (`409 PHYSICAL_MOTION_BLOCKED`), Dur her zaman gider. Adres boşsa backend açılmaz, tahmin edilmez.
+- `gateway_check.py check` fiziksel Gateway'e ilk bağlantıdan önce ağ, giriş, TLS, rover ve video adresini komut göndermeden dener. EXP_GCS_007 provası (TLS + şifreli broker, Fake Rover): PASSED, 24/24 kontrol geçti (fake 5/5, fiziksel prova TLS+şifre 8/8, kilit açık 3/3, yanlış şifre 3/3, yanlış sertifika 3/3, adres boş 1/1, UI contract aynı 1/1).
+- UI contract dondu: `ground_station/UI_CONTRACT_FREEZE.md`, `test_ui_contract.py`. Fiziksel değerler (adres, TLS/şifre, ROVER_ID, video) Rover Core'dan bekleniyor.
+
 ## 2026-12-02 - GS-E2E-DEMO-001 W09 uçtan uca demo, hata durumları, video
 
 - Tek araç (`gs_e2e_check.py`) operatör gibi tüm akışı dener: bağlantı, noktaya git, tarama + şüpheli nokta, yazılı/sesli taslak onayı, durdur, eve dön; operatör hataları; rover ve broker kesintisi; kamera ve MediaMTX kesintisi. EXP_GCS_006 (Fake, Mac): 46/46 kontrol geçti (uçtan uca demo 12/12, kullanıcı hataları 12/12, rover kesintisi 5/5, broker kesintisi 7/7, video 10/10).

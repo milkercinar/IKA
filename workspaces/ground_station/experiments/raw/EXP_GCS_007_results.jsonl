@@ -1,0 +1,24 @@
+{"phase": "R1", "id": "R1.1", "title": "Backend açıldı (GS_GATEWAY=fake-rehearsal)", "ok": true, "detail": ""}
+{"phase": "R1", "id": "R1.2", "title": "Broker'a bağlandı", "ok": true, "detail": "0.0 sn"}
+{"phase": "R1", "id": "R1.3", "title": "Rover ekranda (telemetry/status)", "ok": true, "detail": "0.0 sn"}
+{"phase": "R1", "id": "R1.4", "title": "/api/gateway doğru", "ok": true, "detail": "fake-rehearsal 127.0.0.1:58926"}
+{"phase": "R1", "id": "R1.5", "title": "Hedef komutu rovera ulaştı ve yanıt geldi", "ok": true, "detail": "HTTP 202, rover durumu running"}
+{"phase": "R2", "id": "R2.1", "title": "Backend açıldı (GS_GATEWAY=physical-rehearsal)", "ok": true, "detail": ""}
+{"phase": "R2", "id": "R2.2", "title": "TLS + şifre ile broker'a bağlandı", "ok": true, "detail": "0.0 sn"}
+{"phase": "R2", "id": "R2.3", "title": "Aynı rover ekranda", "ok": true, "detail": "0.0 sn"}
+{"phase": "R2", "id": "R2.4", "title": "/api/gateway: fiziksel, TLS, şifre, kilit", "ok": true, "detail": "physical-rehearsal, TLS True, kilit blocked, uyarı: Gateway adı 'physical-rehearsal' ama rover runtime_mode 'fake' bildiriyor"}
+{"phase": "R2", "id": "R2.5", "title": "Hareket komutları kilitli (409), rovera hiçbir şey gitmedi", "ok": true, "detail": "[(409, 'PHYSICAL_MOTION_BLOCKED'), (409, 'PHYSICAL_MOTION_BLOCKED'), (409, 'PHYSICAL_MOTION_BLOCKED')], rovera giden 0"}
+{"phase": "R2", "id": "R2.6", "title": "Onaylanan taslak da kilitli", "ok": true, "detail": "taslak 201/ready, onay 409 PHYSICAL_MOTION_BLOCKED"}
+{"phase": "R2", "id": "R2.7", "title": "Dur komutu kilitli değil, rovera ulaştı", "ok": true, "detail": "HTTP 202"}
+{"phase": "R2", "id": "R2.8", "title": "Olay kaydında Türkçe kilit nedeni", "ok": true, "detail": "Fiziksel hareket kilitli: Gateway 'physical-rehearsal' fiziksel bir rover. Elektrik/araç g"}
+{"phase": "R3", "id": "R3.1", "title": "Backend açıldı (GS_PHYSICAL_MOTION=allowed)", "ok": true, "detail": ""}
+{"phase": "R3", "id": "R3.2", "title": "/api/gateway: kilit açık", "ok": true, "detail": "allowed"}
+{"phase": "R3", "id": "R3.3", "title": "Hedef komutu TLS üzerinden rovera ulaştı, yanıt geldi", "ok": true, "detail": "HTTP 202, rover durumu running"}
+{"phase": "R4", "id": "R4.1", "title": "Backend açıldı (yanlış şifre)", "ok": true, "detail": ""}
+{"phase": "R4", "id": "R4.2", "title": "Bağlanmadı, komut gönderilmedi", "ok": true, "detail": "broker_connected False, komut HTTP 409"}
+{"phase": "R4", "id": "R4.3", "title": "Ön kontrol nedeni açıkça söylüyor", "ok": true, "detail": "Not authorized"}
+{"phase": "R5", "id": "R5.1", "title": "Backend açıldı (yanlış sertifika (başka ca))", "ok": true, "detail": ""}
+{"phase": "R5", "id": "R5.2", "title": "Bağlanmadı, komut gönderilmedi", "ok": true, "detail": "broker_connected False, komut HTTP 409"}
+{"phase": "R5", "id": "R5.3", "title": "Ön kontrol nedeni açıkça söylüyor", "ok": true, "detail": "TLS/sertifika hatası: CERTIFICATE_VERIFY_FAILED"}
+{"phase": "R6", "id": "R6.1", "title": "Adres boşken backend açılmadı, nedeni yazdı", "ok": true, "detail": "çıkış kodu 1; ground_station/gateways/physical-empty.env içinde MQTT_HOST boş: bu Gateway'in adresi henüz belli değil (TBD)."}
+{"phase": "R7", "id": "R7.1", "title": "Ekranın aldığı veri yapısı iki Gateway'de aynı", "ok": true, "detail": "/api/rover, /api/health ve /api/gateway alanları aynı"}
