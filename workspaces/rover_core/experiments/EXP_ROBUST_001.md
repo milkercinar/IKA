@@ -68,6 +68,25 @@ Koşular 2026-11-30 08:44–17:44, `ika-r8`, her koşudan önce yeniden başlatm
 - 25° rampa: araç her koşuda tırmanmayı reddetti (hedef `ABORTED`, beklenen davranış).
 - Dağ duvar süresi 372–795 s oynadı. Kurtarma davranışı ya da plan hatası yok. Yavaş koşularda kontrol döngüsü kaçırma ve çarpışma bekçisi yavaşlatması daha çok (ör. 795 s'lik koşuda 43 kaçırma, 11 yavaşlatma; 372 s'lik koşuda 16 ve 0). Ana makine yükü 16 çekirdekte ~20; süre ölçüt değil.
 
+### Regresyon C2 (ROS 1.5.0; 2026-12-01 17:27 – 2026-12-02 03:10)
+
+Aday `6a1509a` (eğim, çukur/hendek koşu 1) ve ürün kodu aynı `b788e51` (yalnız `/tf` yayıncı test kümesi ve CycloneDDS `MaxAutoParticipantIndex` 64; `CYCLONEDDS_URI` aday ağacına). Eşikler değişmedi. Günlükler `~/ika_r18_runs/c2_*`.
+
+| Test | Geçen | Ölçüm | Ortalama | p95 | En kötü | `sim-v0.3` (ort / en kötü) |
+|---|---|---|---|---|---|---|
+| `test_sim_mapping` | 10/10 | konum hatası | 0.008 m | 0.014 m | 0.015 m | 0.006 / 0.011 m |
+| | | recall / precision | 0.984 / 0.998 | | 0.947 / 0.995 | 1.000 / 0.998 |
+| `test_sim_terrain_mountain` | 10/10 | zirve / dönüş hedefine uzaklık | 0.27 / 0.26 m | 0.42 / 0.33 m | 0.42 / 0.34 m | 0.28 / 0.30; 0.14 / 0.22 m |
+| `test_sim_terrain_slopes` | 10/10 | 15° tepe / başlangıca dönüş | 0.24 / 0.25 m | 0.31 / 0.44 m | 0.31 / 0.51 m | 0.12 / 0.22; 0.22 / 0.27 m |
+| `test_sim_survey_lidar` | 10/10 | dönüşten sonra / sonda konum hatası | 0.005 / 0.015 m | 0.013 / 0.023 m | 0.014 / 0.026 m | 0.007 / 0.019; 0.021 / 0.038 m |
+| `test_sim_terrain_negative` | 10/10 | en büyük yerelleşme hatası | 0.15 m | 0.19 m | 0.20 m | 0.19 / 0.41 m |
+| | | çukura / hendeğe en yakın; düşme | 1.25 / 1.03 m; 0 | | 1.18 / 0.84 m; 0 | 1.25 / 1.01; 1.16 / 0.90 m; 0 |
+
+- Beş regresyon testi 50/50; R18 ölçütü (≥ 9/10) hepsinde sağlandı.
+- Dağ ve eğimde hedef hatası ~0.1 m arttı (GNSS σ 0.5 m yer tutucusunun bedeli, ADR 2026-12-01); hepsi eşiğin (0.6 m) altında. Dağ duvar süresi 512 → 372 s ve sabit.
+- Eşleme recall'u 3 koşuda 0.947 (19 nesneden 18'i): `sim-v0.3`'te 1.000; ölçüt içinde, izlenecek.
+- Çukur/hendek konum hatası ve tarama sonu konum hatası `sim-v0.3`'ten iyi.
+
 ## Yorum
 
 - `sim-v0.3` mevcut parkurlarda 50/50 geçti; R18 kabul önerisi (≥9/10) bu beş testte sağlandı.
