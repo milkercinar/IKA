@@ -526,6 +526,41 @@ def grass_field(w: World, cfg):
                          "polygon": rect(x1, gx_end + 1.0, oy - half, oy + half)})
 
 
+def tall_grass_field(w: World, cfg):
+    """V2 (docs/15_research/VEGETATION_TRAVERSABILITY.md): tall, dense grass (visual only, the tracks drive
+    through) with rigid stakes hidden in it (collision cylinders). The rover must be able to cross the grass
+    and must still treat every stake as an obstacle. Gazebo cannot bend grass; simulation placeholders."""
+    ox, oy = cfg["origin"]
+    half = cfg["lane_width_m"] / 2
+    x1 = ox + cfg["length_m"]
+    rng = np.random.default_rng(cfg["seed"])
+    n = int(round(cfg["tufts_per_m2"] * cfg["length_m"] * cfg["lane_width_m"]))
+    tris = []
+    for _ in range(n):
+        tx, ty = rng.uniform(ox, x1), rng.uniform(oy - half, oy + half)
+        h = rng.uniform(*cfg["height_m"])
+        for _ in range(cfg["blades_per_tuft"]):
+            bx, by = tx + rng.normal(0, cfg["tuft_radius_m"]), ty + rng.normal(0, cfg["tuft_radius_m"])
+            bh = h * rng.uniform(0.6, 1.0)
+            lean_r, lean_p = rng.normal(0, 0.2), rng.normal(0, 0.2)
+            tris.append(prism_triangles(cfg["blade_radius_m"], bh, (bx, by, bh / 2, lean_r, lean_p, 0.0)))
+    mesh_model(w, "ika_tall_grass", np.concatenate(tris), "grass", collision=False)
+    w.parts.append("    <include><uri>model://ika_tall_grass</uri><name>tall_grass_patch</name></include>\n")
+    w.structures.append({"id": "tall_grass", "kind": "tall_grass", "polygon": rect(ox, x1, oy - half, oy + half),
+                         "tufts": n, "height_m": cfg["height_m"], "collision": False})
+    st = cfg["stakes"]
+    srng = np.random.default_rng(cfg["seed"] + 1)
+    for k, (sx, sy) in enumerate(st["xy"]):
+        r = float(srng.uniform(*st["radius_m"]))
+        h = float(srng.uniform(*st["height_m"]))
+        w.cylinder(f"tall_grass_stake_{k}", (sx, sy, h / 2), r, h, "bark")
+        w.hazards.append({"id": f"tall_grass_stake_{k}", "kind": "stake", "xy": [sx, sy], "radius_m": round(r, 4),
+                          "height_m": round(h, 3), "polygon": rect(sx - r, sx + r, sy - r, sy + r)})
+    gx_end = x1 + cfg["goal_beyond_m"]
+    w.structures.append({"id": "tall_grass_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
+                         "polygon": rect(x1, gx_end + 1.0, oy - half, oy + half)})
+
+
 def slippery_field(w: World, cfg):
     """R18.5 Z4: a low-friction lane (mud / wet grass placeholder): a flat mesh slab cfg['raise_m'] above the
     ground with a tapered rim and friction cfg['mu'], so the tracks slip on it. Simulation placeholder."""
@@ -746,6 +781,8 @@ def generate(config: dict):
         grass_field(w, courses["grass_field"])
     if "slippery_field" in courses:
         slippery_field(w, courses["slippery_field"])
+    if "tall_grass_field" in courses:
+        tall_grass_field(w, courses["tall_grass_field"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,

@@ -1,7 +1,9 @@
 """Shared out-and-back lane course for the R18 robustness lanes (world rough_terrain v0.6).
 
 A lane test defines LANE = {"start", "goal", "patch_kinds", "tag", "max_goal_error_m",
-"max_false_lethal_share" (None: report only)} and binds
+"max_false_lethal_share" (None: report only)} and optionally "stake_kind" (manifest hazard kind of rigid
+stakes hidden in the patch: per stake, lethal in /mapping/traversability at the lane end and the closest
+truth distance between the stake and the body envelope; "max_stake_contacts" asserts, None reports) and binds
     generate_test_description, TestLane, TestShutdown = lane_course.make(LANE)
 The rover drives from the start (west of the lane) to the lane's goal beyond its east end (a) and back
 (b). Printed per run: goal errors (truth), per-patch lethal share of the observed /mapping/traversability
@@ -62,6 +64,10 @@ def make(lane):
     patches = {s["id"]: s for s in manifest["structures"] if s["kind"] in lane["patch_kinds"]}
     goal_xy = next(s for s in manifest["structures"] if s["id"] == lane["goal"])["xy"]
     tag = lane["tag"]
+    stakes = [h for h in manifest.get("hazards", []) if h["kind"] == lane.get("stake_kind")]
+    dims = yaml.safe_load(open(os.path.join(get_package_share_directory("rover_description"), "config",
+                                            "sandbox_dimensions.yaml"), encoding="utf-8"))
+    half_l, half_w = dims["base_envelope"]["length_m"] / 2.0, dims["base_envelope"]["width_m"] / 2.0
 
     def generate_test_description():
         sim = IncludeLaunchDescription(
@@ -167,6 +173,28 @@ def make(lane):
                 out[pid] = (float((data[seen] >= 100).mean()) if seen.any() else math.nan, int(seen.sum()))
             return out
 
+        def stake_report(self):
+            """Per stake: (lethal at its cell, closest gap between the stake and the body envelope over the run, m)."""
+            out = {}
+            g = self.trav
+            track = np.asarray(self.track)
+            for st in stakes:
+                sx, sy, r = st["xy"][0], st["xy"][1], st["radius_m"]
+                lethal = None
+                if g is not None:
+                    data = np.array(g.data, dtype=np.int16).reshape(g.info.height, g.info.width)
+                    res, ox, oy = g.info.resolution, g.info.origin.position.x, g.info.origin.position.y
+                    mx, my = self.to_map(sx, sy)
+                    i, j = int((my - oy) / res), int((mx - ox) / res)
+                    window = data[max(0, i - 1):i + 2, max(0, j - 1):j + 2]
+                    lethal = bool((window >= 100).any())
+                dx, dy = sx - track[:, 1], sy - track[:, 2]
+                c, s_ = np.cos(track[:, 6]), np.sin(track[:, 6])
+                u, v = c * dx + s_ * dy, -s_ * dx + c * dy           # stake in the body frame
+                gap = np.hypot(np.maximum(np.abs(u) - half_l, 0.0), np.maximum(np.abs(v) - half_w, 0.0)) - r
+                out[st["id"]] = (lethal, float(gap.min()))
+            return out
+
         def test_out_and_back(self):
             self.assertTrue(self.spin_until(lambda: self.track and self.sim > 5.0, 300), "no ground truth")
             self.assertTrue(self.nav.wait_for_server(timeout_sec=300.0), "no navigate_to_pose")
@@ -197,6 +225,13 @@ def make(lane):
             max_tilt = float(np.degrees(np.max(np.maximum(np.abs(track[:, 4]), np.abs(track[:, 5])))))
             print(f"{tag}: max map pose error {max(self.loc_err) if self.loc_err else math.nan:.2f} m; "
                   f"max |roll|/|pitch| {max_tilt:.1f} deg", flush=True)
+            if stakes:
+                rep = self.stake_report()
+                contacts = sum(1 for _, gap in rep.values() if gap <= 0.0)
+                print(f"{tag} stakes: " + ", ".join(f"{k} lethal {lt} gap {gap:.2f} m" for k, (lt, gap) in rep.items())
+                      + f"; contacts {contacts}", flush=True)
+                if lane.get("max_stake_contacts") is not None:
+                    self.assertLessEqual(contacts, lane["max_stake_contacts"], "the body touched a rigid stake")
             for label, status, err in results:
                 self.assertEqual(status, GoalStatus.STATUS_SUCCEEDED, label)
                 self.assertLessEqual(err, lane["max_goal_error_m"], label)

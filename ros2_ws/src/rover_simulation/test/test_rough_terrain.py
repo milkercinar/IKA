@@ -154,3 +154,37 @@ def test_r18_lanes_rough_soil_gravel_grass_and_slippery_slab():
     assert f"<mu>{CONFIG['courses']['slippery_field']['mu']}</mu>" in slab
     for key in ("rough_field", "grass_field", "slippery_field", "plain"):
         assert key in manifest["starts"]
+
+
+def test_tall_grass_lane_is_see_through_cover_with_rigid_stakes_hidden_in_it():
+    """V2 (docs/15_research/VEGETATION_TRAVERSABILITY.md): grass the tracks pass, stakes they must not."""
+    sdf, manifest, files = gen.generate(CONFIG)
+    root = ET.fromstring(sdf)
+    cfg = CONFIG["courses"]["tall_grass_field"]
+    s = {x["id"]: x for x in manifest["structures"]}
+    assert root.find("world/include[name='tall_grass_patch']") is not None
+    grass = files["models/ika_tall_grass/model.sdf"]
+    assert "<collision" not in grass and "<visual" in grass
+    v = np.array([list(map(float, ln.split()[1:])) for ln in files["models/ika_tall_grass/meshes/ika_tall_grass.obj"].splitlines()
+                  if ln.startswith("v ")])
+    assert 0.6 * cfg["height_m"][0] * 0.9 < v[:, 2].max() <= cfg["height_m"][1] * 1.01   # blades lean a little
+    (x0, y0), (x1, _), (_, y1) = s["tall_grass"]["polygon"][0], s["tall_grass"]["polygon"][1], s["tall_grass"]["polygon"][2]
+    stakes = [h for h in manifest["hazards"] if h["kind"] == "stake"]
+    assert len(stakes) == len(cfg["stakes"]["xy"])
+    for st in stakes:
+        model = root.find(f"world/model[@name='{st['id']}']")
+        assert model is not None and model.find("link/collision/geometry/cylinder") is not None   # rigid
+        assert x0 < st["xy"][0] < x1 and y0 < st["xy"][1] < y1                                  # hidden in the grass
+        assert cfg["stakes"]["height_m"][0] <= st["height_m"] <= cfg["stakes"]["height_m"][1]
+    assert "tall_grass_field" in manifest["starts"]
+
+
+def test_v07_keeps_every_v06_object_in_place():
+    """Adding the tall grass lane (v0.7) must not move any earlier object (R18 results stay comparable)."""
+    old = {k: v for k, v in CONFIG["courses"].items() if k != "tall_grass_field"}
+    old_cfg = {**CONFIG, "courses": old,
+               "starts": {k: v for k, v in CONFIG["starts"].items() if k != "tall_grass_field"},
+               "scatter": {**CONFIG["scatter"], "margins": CONFIG["scatter"]["margins"][:2]}}
+    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
+    before, after = models(gen.generate(old_cfg)[0]), models(gen.generate(CONFIG)[0])
+    assert before and all(after.get(k) == v for k, v in before.items())

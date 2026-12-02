@@ -1,6 +1,6 @@
 schema_version: "1.0"
 status: simulation_only
-revision: rough_terrain_v0.6   # v0.6 (2026-11-30): ground 800 m, featureless plain start (Z6, R18.2), rough field lane (Z1 micro relief + Z2 gravel, R18.3); v0.5 (2026-11-29): a feature margin west of the scatter area; v0.4 (2026-11-26): trees on the mountain apron, trees/rocks on the dome top; v0.3: boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
+revision: rough_terrain_v0.7   # v0.7 (2026-12-02): tall grass lane with hidden rigid stakes (V2, VEGETATION_TRAVERSABILITY.md), south of the R18 lanes, own feature margin; existing objects unchanged; v0.6 (2026-11-30): ground 800 m, featureless plain start (Z6, R18.2), rough field lane (Z1 micro relief + Z2 gravel, R18.3); v0.5 (2026-11-29): a feature margin west of the scatter area; v0.4 (2026-11-26): trees on the mountain apron, trees/rocks on the dome top; v0.3: boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
 evidence_source: generic_mountainous_rocky_terrain_assumption_not_site_survey
 # MVP R16 rough-terrain test world (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı",
 # docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md). Every course has real
@@ -113,6 +113,21 @@ courses:
     edge_taper_m: 0.6
     mu: 0.3
     goal_beyond_m: 2.0
+  tall_grass_field:  # V2 (docs/15_research/VEGETATION_TRAVERSABILITY.md): tall dense grass, visual only (tracks pass),
+    origin: [140.0, 104.0]       # with rigid stakes hidden in it; 22 m south of the grass lane, outside every
+    lane_width_m: 6.0            # existing scatter area so the v0.6 objects keep their places. Placeholders.
+    length_m: 16.0
+    seed: 20261202
+    tufts_per_m2: 6.0
+    blades_per_tuft: 10
+    tuft_radius_m: 0.06
+    blade_radius_m: 0.004
+    height_m: [0.4, 1.0]
+    stakes:                      # rigid (collision) stakes hidden in the grass: must stay obstacles
+      radius_m: [0.015, 0.03]
+      height_m: [0.4, 0.8]
+      xy: [[144.5, 102.0], [148.5, 105.8], [151.5, 103.2], [154.5, 105.5]]   # world; lane x 140-156, y 101-107
+    goal_beyond_m: 2.0
   rocks:             # P8: seeded rock field on flat ground
     origin: [-30.0, 40.0]
     size_m: [12.0, 12.0]
@@ -137,6 +152,10 @@ scatter:               # trees and boulders for localization features (EXP_TERRA
       area_m: [115.0, 195.0, 120.0, 180.0]   # around it (and the R18.4/R18.5 lanes) at the scatter density, so the lane measures the
       trees: {count: 34, trunk_radius_m: [0.12, 0.3], height_m: [3.0, 7.0], canopy_radius_m: [1.0, 2.0]}  # ground
       boulders: {count: 18, size_m: [0.4, 1.2]}
+    - seed: 20261203                   # V2 tall grass lane (x 140-158, y 101-107): features around it at the same
+      area_m: [115.0, 195.0, 85.0, 118.0]   # density, below the R18 lanes' area (y >= 120) so that one is unchanged
+      trees: {count: 19, trunk_radius_m: [0.12, 0.3], height_m: [3.0, 7.0], canopy_radius_m: [1.0, 2.0]}
+      boulders: {count: 10, size_m: [0.4, 1.2]}
   on_plateau:                          # boulders on the plateau top (obstacles + features), fixed spots clear of the
     size_m: 0.6                        # test routes (r2: a random one sat 1.4 m from goal a and blocked it)
     at: [[-37.5, 5.5], [-23.0, 5.5], [-30.5, -6.0]]
@@ -150,4 +169,5 @@ starts:                # spawn poses (world x, y, z of the ground under base_lin
   rough_field: [137.0, 150.0, 0.0, 0.0]   # R18.3: 3 m west of the micro-relief lane
   grass_field: [137.0, 138.0, 0.0, 0.0]   # R18.4: 3 m west of the grass lane
   slippery_field: [137.0, 162.0, 0.0, 0.0]   # R18.5: 3 m west of the slippery lane
+  tall_grass_field: [137.0, 104.0, 0.0, 0.0]   # V2: 3 m west of the tall grass lane
   plain: [220.0, 0.0, 0.0, 0.0]   # Z6 featureless plain (R18.2): nothing within 160 m, bare ground only
