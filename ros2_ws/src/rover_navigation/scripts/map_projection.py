@@ -164,7 +164,7 @@ class MapProjection(Node):
         self.cover_eval_top = float(param("cover_eval_top_m", float(self.self_box_max[2])))
         self.cover_rule = dict(
             min_hits=int(param("cover_min_hits", 2)), min_ratio=float(param("cover_min_ratio", 0.8)),
-            min_extent_vox=int(param("cover_min_extent_vox", 5)), halo_cells=int(param("cover_halo_cells", 2)),
+            min_extent_vox=int(param("cover_min_extent_vox", 6)), halo_cells=int(param("cover_halo_cells", 2)),
             max_hit_share=float(param("cover_max_hit_share", 0.3)), min_passes=int(param("cover_min_passes", 20)),
             min_pass_scans=int(param("cover_min_pass_scans", 3)),
             min_top_m=float(param("cover_min_top_m", 0.25)))

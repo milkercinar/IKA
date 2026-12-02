@@ -89,6 +89,21 @@ Keşif 3 (`c63ef3b`, kapalı şerit, 1 koşu, sayılmaz; yalnız kapsayıcı kop
 - Kök neden (katman incelemesi): yakındaki demetler çok ışın alıyor. Sapların vokselleri "sert" sayılıyor ve demet 0.25 m'lik bir kümeye bağlanıyor. Kayıtlı çevrimdışı veride araç otun dibine hiç gelmemişti; bu yüzden görünmedi.
 - Sonraki: kümenin kapladığı bölgedeki çarpma payıyla örtme ölçüsü (kaya ışını keser, demetin arasından ışın geçer). Bu kayıt ve haritalama dünyasıyla çevrimdışı denenecek.
 
+Çevrimdışı ayar, keşif 3 kaydıyla (`veg4/bag1`, araç otun dibinde; `veg_node_eval.py`):
+
+- Örtme ölçüsü (kümenin kutusunda çarpma payı ≥ eşik): **reddedildi**. Haritalama dünyasında örtüye dönen engel hücreleri arttı, 0.6'da bir kaya tamamen açıldı; otta kazanç küçük.
+- En küçük sert küme genişliği 5 → **6 voksel (0.30 m)**:
+  - Ot (`veg4/bag1`): kesin geçilmez 188 → 103; incelenmemiş açık politikada şerit 0.45 m payla geçilebilir.
+  - Haritalama dünyasında örtüyle açılan engel 0. 7 vokselde 1 kaya açılıyor; bu yüzden 7 reddedildi.
+  - Ot (`veg1/bag2`): değişmedi.
+- İnce ama sert nesneler (< 0.30 m) küme kuralına değil, hücre çarpma payı kuralına kalıyor: ışını kesen bir direk hücresi geçirgen sayılmaz.
+
+Keşif 4 (sayılmaz, ölçüm; 2026-12-02 akşam): engelin haritada mı yoksa güvenlik zincirinde mi olduğunu ayırmak için yalnız kapsayıcı kopyasında:
+
+- 4a: örtü açık + ön durdurma bölgesi kapalı (`front_stop_min_points` çok büyük) + Nav2 tarama katmanı kapalı.
+- 4b: örtü açık + ön durdurma kapalı + tarama katmanı açık.
+- Ürün değişikliği değildir; güvenlik zinciri kararı (Oğuzhan, ADR) için veri. Eşik yok.
+
 ## Yorum
 
 ## Karar

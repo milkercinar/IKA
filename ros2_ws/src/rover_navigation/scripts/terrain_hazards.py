@@ -477,7 +477,7 @@ class RayVoxelCounter:
 
 def cover_classify(hits: np.ndarray, passes: np.ndarray, pass_cols: np.ndarray, band: np.ndarray, top_m: np.ndarray,
                    cell_vox: int, eval_band: np.ndarray | None = None,
-                   min_hits: int = 2, min_ratio: float = 0.8, min_extent_vox: int = 5, halo_cells: int = 2,
+                   min_hits: int = 2, min_ratio: float = 0.8, min_extent_vox: int = 6, halo_cells: int = 2,
                    max_hit_share: float = 0.3, min_passes: int = 20, min_pass_scans: int = 3, min_top_m: float = 0.25):
     """Rigid, permeable-cover and decided cells from fine voxel ray counts (V1, EXP_VEG_001).
 
