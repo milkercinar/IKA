@@ -104,6 +104,17 @@ Keşif 4 (sayılmaz, ölçüm; 2026-12-02 akşam): engelin haritada mı yoksa g�
 - 4b: örtü açık + ön durdurma kapalı + tarama katmanı açık.
 - Ürün değişikliği değildir; güvenlik zinciri kararı (Oğuzhan, ADR) için veri. Eşik yok.
 
+Keşif 4 sonuçları (`5f9b707` + yalnız kapsayıcı kopyasında örtü açık, incelenmemiş 0.95, ön durdurma kapalı):
+
+- 4a (tarama katmanı da kapalı):
+  - Araç otun içinde 13.7 m ilerledi (x 150.7 / 156). Hedefe 7.4 m kala `ABORTED`; dönüş de `ABORTED` (sıkıştı).
+  - Kazık teması 0. Kazık 2'ye gövde açıklığı 0.14 m; kazık haritada sert küme olarak göründü.
+  - Son katman: şeritteki engel hücrelerinin 541'i kesin geçilmez, 941'i örtü. Araç otun içindeyken yakın demetler yine sert kümeye bağlanıyor.
+- 4b (tarama katmanı açık): araç şeridin girişinde (x 140.0) kaldı; dönüş 0.25 m.
+- Sonuç:
+  - Otun girişinde aracı Nav2 tarama katmanı (1 m içi) ve ön durdurma bölgesi durduruyor. Bunlar güvenlik zinciri kararıdır (Oğuzhan, ADR).
+  - İkisi kapalıyken bile harita, araç otun içine girince yakın demetleri sert sayıyor. Bu V1'in açık işi.
+
 ## Yorum
 
 ## Karar

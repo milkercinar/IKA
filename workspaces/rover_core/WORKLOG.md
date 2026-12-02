@@ -1,5 +1,22 @@
 # Worklog - Rover Core
 
+## 2026-12-02 (gün boyu) - Platform A/B, sim/gerçek profil tasarımı, yedek, ot/engel ayrımı V1
+
+- İnsan sorumlu: Oğuzhan Elmas ("Yazılım dockerdan çıkarılacak ..."; "Otu engelden ayırma işi çok önemli"; "Benden haber bekleme akşama kadar çalış")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` (dal `feature/platform-gpu-native-humble`)
+- Yapılanlar:
+  - A: sim kapsayıcısına ekran kartı; EXP_PERF_001 (düz dünyada CPU işi 4 kat az, engebelide %20–40 az) (`de52dc9`, `965034b`, `227792c`).
+  - B: yerli Ubuntu 22.04 + Humble yolu, ADR 2026-12-02 (`1685d4e`): kurulum betiği, sürüm bildirimi, `IKA_SIM_NATIVE=1`.
+  - Sim/gerçek profil tasarımı (`a72598b`); P1 R13 ile çakışmasın diye bekliyor.
+  - Yedek: `~/IKA_YEDEK_ARACLARI` + `~/Desktop/yedek` (65 GB; Ubuntu 22.04.5 ISO doğrulandı, Rufus notu).
+  - Ot: araştırma; yüksek ot şeridi + gizli kazıklar (dünya v0.7, `a3df756`, `74c37ec`); V1 geçirgen örtü kuralı ve `map_projection` bayrağı (`8036bc8`, `c63ef3b`, `5f9b707`).
+    - `8036bc8`'deki "%0.9" yanlıştı (%9.7); `c63ef3b`'de düzeltildi.
+  - Keşif koşuları (yalnız kapsayıcı kopyasında bayraklar):
+    - Örtü açık: ot geçilmez payı %42.5 → %6.7, araç girişte kaldı.
+    - Ön durdurma ve tarama katmanı da kapalı: araç otun içinde 13.7 m ilerledi.
+- Sonuç: V1 haritada otu büyük ölçüde açıyor. Girişte güvenlik zinciri durduruyor (karar Oğuzhan'da). Otun içinde yakın demetler hâlâ sert okunuyor (açık iş).
+
 ## 2026-12-01 (akşam) – 2026-12-02 (sabah) - R18 sayılı C2 ve ROS 1.5.0 regresyonu
 
 - İnsan sorumlu: Oğuzhan Elmas ("ne yapıyorsan devam et ... sabah 7ye kadar yap")

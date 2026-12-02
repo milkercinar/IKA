@@ -172,6 +172,10 @@ class MapProjection(Node):
         cover_args = dict(window_m=float(param("cover_window_m", 16.0)), z_span_m=float(param("cover_z_span_m", 2.5)),
                           voxel_m=float(param("cover_voxel_m", 0.05)), max_range_m=float(param("cover_max_range_m", 10.0)),
                           max_rays=int(param("cover_max_rays", 4000)), recenter_m=float(param("cover_recenter_m", 3.0)))
+        # every cover_scan_stride-th scan feeds the window (Orin NX budget, PLATFORM_PROFILES.md P3; ~40 ms per
+        # 4000 rays on the development laptop)
+        self.cover_stride = max(1, int(param("cover_scan_stride", 1)))
+        self.cover_scans = 0
         self.gap_neighbours = param("gap_fill_min_neighbours", 5)
         self.gap_spread = param("gap_fill_max_spread_m", 0.25)
         rate = param("publish_rate_hz", 1.0)
@@ -282,8 +286,10 @@ class MapProjection(Node):
             self.register_height(in_map[close])
         in_map[:, 2] += self.z_offset
         if self.cover is not None:
-            sensor = map_from_sensor[:3, 3] + np.array([0.0, 0.0, self.z_offset])
-            self.cover.add_scan(sensor, in_map, (bx, by, self.base_z))
+            self.cover_scans += 1
+            if self.cover_scans % self.cover_stride == 0:
+                sensor = map_from_sensor[:3, 3] + np.array([0.0, 0.0, self.z_offset])
+                self.cover.add_scan(sensor, in_map, (bx, by, self.base_z))
 
         ix = np.floor((in_map[:, 0] - self.origin) / self.res).astype(int)
         iy = np.floor((in_map[:, 1] - self.origin) / self.res).astype(int)

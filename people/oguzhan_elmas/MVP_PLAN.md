@@ -351,7 +351,8 @@ Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDA
   - [ ] İki farklı dünya tohumunda aynı sonuç.
   - [ ] Düz alan ve `sim-v0.3` regresyonu geçiyor.
 - Çalışma kuralları: ölçüm yalnız `ika-r8`'de; her koşu öncesi konteyner yeniden başlatılır; eşikler koşudan önce; tek değişken; GLIM ayarları kayıt + tekrar oynatmayla (EXP_TERRAIN_004).
-- Son oturum: 2026-12-02 (sabah) — `R18-ROBUSTNESS-064`: ROS 1.5.0 (ADR 2026-12-01: `base_footprint`, GNSS kayma sınırı). Sayılı C2: pürüz 10/10, dağ 10/10, kaygan 10/10, Z6 5/5, regresyon 50/50; ot 8/10 (ölçüt 9). Duman 8/8, tam tarama 1/1. Kalan: ot/örtü ayrımı kararı, GNSS bedeli kabulü, `sim-v0.4`, `develop` teslimi. Tek sonraki adım: Oğuzhan kararları, ardından teslim ve R17.1.
+- Son oturum: 2026-12-02 (akşam) — `PLATFORM-VEG-065`: sim kapsayıcısına ekran kartı (EXP_PERF_001), yerli 22.04 + Humble yolu (ADR 2026-12-02), sim/gerçek profil tasarımı, R18.4 için V1 geçirgen örtü (`map_projection` bayrağı, varsayılan kapalı). Keşif: harita otu açıyor; girişte tarama katmanı ve ön durdurma bölgesi durduruyor; otun içinde yakın demetler hâlâ sert okunuyor. Tek sonraki adım: Oğuzhan'ın güvenlik zinciri ve incelenmemiş engel kararları; 22.04 kurulumunda yerli doğrulama.
+- Önceki oturum: 2026-12-02 (sabah) — `R18-ROBUSTNESS-064`: ROS 1.5.0 (ADR 2026-12-01: `base_footprint`, GNSS kayma sınırı). Sayılı C2: pürüz 10/10, dağ 10/10, kaygan 10/10, Z6 5/5, regresyon 50/50; ot 8/10 (ölçüt 9). Duman 8/8, tam tarama 1/1. Kalan: ot/örtü ayrımı kararı, GNSS bedeli kabulü, `sim-v0.4`, `develop` teslimi. Tek sonraki adım: Oğuzhan kararları, ardından teslim ve R17.1.
 
 ### R17 — Yarım küre çoklu RGB renklendirme: gerçek renkli 3B harita (sim önce)
 

@@ -4,6 +4,57 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-02 (gün boyu) — PLATFORM-VEG-065 — Ekran kartı, yerli 22.04 yolu, profil tasarımı, yedek, ot/engel ayrımı V1
+
+- Kayıt durumu: IN_PROGRESS (`feature/platform-gpu-native-humble`, `origin`'e gönderildi; henüz `develop`'ta değil)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. "Yazılım dockerdan çıkarılacak ... parametreleri sim ve real olarak inşaa edeceğiz"; "A ve B ile devam edelim"; "Otu engelden ayırma işi çok önemli ... bunları çözeceğiz"; "yedek klasörünün içine bir dosya koy"; "Benden haber bekleme akşama kadar çalış"; "bittikten sonra devam et durmadan projeyi geliştirmeye".
+- İstek ve kapsam:
+  - Sim kapsayıcısına ekran kartı (A) ve ROS'u doğrudan 22.04'te çalıştırma (B).
+  - Sim/gerçek parametre profilleri.
+  - Yüksek otun içinden sürüş.
+  - Bilgisayar silinmeden önce eksiksiz yedek ve 22.04 ISO'su.
+- Başlangıç durumu: R18 dalı `227792c` (sayılı C2 bitti; ot 8/10).
+- Ayrıntılı yapılanlar:
+  - EXP_PERF_001: ekran kartlı kapsayıcı, düz dünyada CPU işini 4 kat, engebeli dünyada %20–40 azaltıyor. Docker'ın kendi payı ihmal edilebilir; kalan yük ROS yığını.
+  - ADR 2026-12-02 (geliştirme platformu): yerli Ubuntu 22.04 + Humble; Docker yalnız çıkarım ve ön yüz için.
+    - `scripts/setup_native_humble.sh`: DART 6.13.2 + ign-physics dartsim yeniden derleme, GLIM PPA sabit.
+    - `native_env.sh`, `compatibility/native_humble_versions.yaml`, `docs/04_software/NATIVE_HUMBLE.md`, `IKA_SIM_NATIVE=1` tekrar koşucusu.
+  - `PLATFORM_PROFILES.md`: `config/platform/{common,sim,real}`, `core.launch.py`. Gerçekte ölçülmemiş değer `TBD` ve hareket yok; dilimler P1–P4.
+  - Yedek: `~/IKA_YEDEK_ARACLARI/{yedek_al.sh,GERI_YUKLEME.md,BENI_OKU_YAPAY_ZEKA.md}` → `~/Desktop/yedek` (65 GB): ev dizini, bütün git dalları, sistem envanteri, Oğuzhan Elmas sohbeti. Ubuntu 22.04.5 ISO'su SHA-256 ile doğrulandı; `RUFUS_NOTU.md`.
+  - Ot araştırması `docs/15_research/VEGETATION_TRAVERSABILITY.md`: geçirgenlik, destek yüzeyi, yoğunluk, çift dönüş, kamera, etkileşim.
+  - Dünya v0.7: yüksek ot şeridi (0.4–1.0 m), içinde 4 sert kazık, duvarla kapalı; `test_sim_terrain_tall_grass`.
+  - V1 (`terrain_hazards.RayVoxelCounter`, `cover_classify`, `PermeableCover`; `map_projection` bayrağı `permeable_cover`, varsayılan kapalı).
+    - Sert: ≥ 0.30 m genişliğinde bağlı sert voksel kümesi, artı 0.4 m pay.
+    - Örtü: olumlu geçirgenlik kanıtı; dönüşlerin üstü ≥ 0.25 m.
+    - Basamak, gölge ve dik eğim hiç açılmaz. `/mapping/map` değişmez.
+  - Düzeltme: `8036bc8` kaydındaki "otun %0.9'u sert" yanlıştı; gerçek değer %9.7 (eski kural sürümü). `c63ef3b`'de kayıt düzeltildi ve kural değişti.
+  - Keşif koşuları (sayılmaz, bayraklar yalnız kapsayıcı kopyasında):
+    - Örtü açık: ot geçilmez payı %42.5 → %6.7, araç girişte durdu.
+    - Ön durdurma ve tarama katmanı kapalı: araç otun içinde 13.7 m ilerledi, kazık teması 0.
+    - Yalnız tarama katmanı açık: girişte durdu.
+- Değiştirilen/oluşturulan dosyalar:
+  - `DECISIONS.md`, `docker/docker-compose.override.example.yml`;
+  - `docs/04_software/{DEVELOPMENT_ENVIRONMENT,NATIVE_HUMBLE,PLATFORM_PROFILES}.md`, `docs/15_research/VEGETATION_TRAVERSABILITY.md`;
+  - `scripts/{run_sim_repeats.sh,setup_native_humble.sh,native_env.sh,run_sim_acceptance.sh}`, `compatibility/native_humble_versions.yaml`;
+  - `ros2_ws/src/rover_simulation/{config/rough_terrain.yaml,scripts/generate_rough_terrain.py,test/test_rough_terrain.py}`;
+  - `ros2_ws/src/rover_bringup/{CMakeLists.txt,test/lane_course.py,test/test_sim_terrain_tall_grass.py}`;
+  - `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}`;
+  - `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `experiments/EXP_PERF_001.md`, `experiments/EXP_VEG_001.md`, `people/oguzhan_elmas/MVP_PLAN.md`, bu dosya.
+- Kararlar ve contract etkisi: ADR 2026-12-02 (platform). ROS 1.5.0, MQTT 1.1.0 ve payload 1.0.0 değişmedi. Yeni parametreler yalnız `map_projection` içinde ve varsayılanlar bugünkü davranışı koruyor. Test eşikleri değişmedi. Güvenlik zincirine dokunulmadı (keşif koşularındaki kapatmalar commit'lenmedi).
+- Doğrulama: `test_terrain_hazards` 27/27; `test_rough_terrain` 11/11; yerel CI doğrulayıcıları 6/6; EXP_PERF_001; EXP_VEG_001 çevrimdışı (ot şeridi, haritalama dünyası) ve keşif 1–4; ISO SHA-256 OK.
+- Çalıştırılmayanlar: yerli 22.04 kurulumu (Oğuzhan bu akşam kuracak); duman takımı ve R18 regresyonu `permeable_cover` kapalıyken yeniden koşulmadı (varsayılan davranış değişmedi); sayılı ot koşuları (V1 bitmedi); `colcon test` bu dalda yeniden koşulmadı.
+- Git teslimi: `feature/platform-gpu-native-humble` → `origin` (`de52dc9` … bu kayıt). `develop` teslimi R18 dalıyla birlikte, Oğuzhan kararlarından sonra.
+- Handoff ve bağımlılıklar: profil P1, R13'ün tarama ayarı değişiklikleriyle eşgüdüm ister; yerli kurulum diğer ekiplerin Docker akışını değiştirmez.
+- Açık riskler ve TBD:
+  - Otun içinde yakın demetler sert okunuyor.
+  - İnce sert kazık LiDAR ile ayrılmıyor.
+  - Sıyırma açısıyla görülen yüzlerde kenar hücreleri örtü olabiliyor.
+  - Orin NX maliyeti ölçülmedi (bu dizüstünde 4000 ışın ≈ 40 ms; `cover_scan_stride` eklendi).
+  - Örtü yalnız hareket izni; ot altı zemin asla "temiz" değil.
+- Sonraki adım: Oğuzhan kararları (güvenlik zinciri: tarama katmanı ve ön durdurma bölgesi; incelenmemiş engel politikası) → yakın demet sorununa çözüm → 22.04'te yerli doğrulama.
+
 ## 2026-12-01 (öğleden sonra) – 2026-12-02 (sabah) — R18-ROBUSTNESS-064 — Sayılı C2, ROS 1.5.0 yan etkileri, GUI demo
 
 - Kayıt durumu: IN_PROGRESS (`feature/robustness-r18-1-multirun`; sayılı koşular bitti; `develop` teslimi Oğuzhan kararlarından sonra)

@@ -53,6 +53,8 @@ Her dilim ayrı deney kaydıyla; eşikler koşudan önce.
   - Nav2 2B tarama katmanı (`/sensors/lidar/scan`, 1 m içinde): iç bir süzgeçli tarama ile beslenebilir ya da kaldırılıp haritaya bırakılabilir.
   - `rover_vehicle` ön durdurma bölgesi (R8 kilidi, ADR 2026-11-11): önündeki tarama noktalarında ileri hareketi keser; yüksek otta araç hiç ilerleyemez.
 
+  Ölçüm (EXP_VEG_001 keşif 3, örtü açık): harita otu açtı (geçilmez pay %42.5 → %6.7). Ama ön durdurma bölgesi 97 sn içinde 5 kez ileri hareketi kesti; araç şeridin girişinde kaldı. Keşif 4 (yalnız sim kopyası): ikisi kapalıyken araç otun içinde 13.7 m ilerledi; tarama katmanı açıkken yine girişte kaldı. Ön durdurma bölgesi ve tarama katmanı otun girişinde birlikte engel oluyor.
+
   Seçenekler: (a) haritada "geçirgen örtü" sayılan hücrelerdeki noktaları ön bölge sayımından düşmek; (b) örtüde düşük hız + uzun duruş mesafesi ile ön bölgeyi daraltmak; (c) ön bölgeyi yalnız "sert" sınıflı noktalara uygulamak. Her biri ince sert nesneyi kaçırma riskini güvenlik kilidine taşır; karar Oğuzhan'ın, ADR ile.
 
 - **İncelenmemiş engel politikası (navigasyon kararı):** V1 otu yalnız aracın ~6–8 m yakınında inceleyebiliyor (ince voksel penceresi, LiDAR yoğunluğu). Uzaktaki ot bugünkü gibi geçilmez kalırsa, geniş otlu alanda planlayıcı hiç yol bulamaz. `map_projection` parametresi `cover_uninspected_cost` (varsayılan kapalı, `< 0`): incelenmemiş engel hücresini pahalı ama açık yapar. Planlayıcı yaklaşır; araç yakına gelince hücre ya örtü olur ya da sert kalır (yeniden plan). Bedeli: uzaktaki gerçek engeller de geçici olarak "açık" planlanır; yakın güvenliği yerel harita ve güvenlik zinciri sağlar. Karar Oğuzhan'ın.
