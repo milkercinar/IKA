@@ -43,6 +43,10 @@ changes, so the change has to be written down here in the same PR.
   map. The map (~320 kB) is not in `/api/rover`, not on `/ws` and not in the event log (one
   `live_map_first` event per backend run). Additive; no route, field, WebSocket type or error code was
   removed or renamed.
+- **GS-FAILURE-REASONS-001 (2026-12-03):** screen texts only. A failed mission's `error_code` is shown in
+  Turkish (`frontend/src/failures.ts`, `backend/src/gs_backend/failures.py`; codes from ADR 2026-12-03
+  "Navigasyon Başarısızlık Nedenleri"), and the detection label of `backpack` is "Sırt çantası" (plus
+  "(test işaret nesnesi)" in simulation). No route, field, error code or contract changed.
 
 ## Not frozen (still TBD, outside the Ground Station)
 

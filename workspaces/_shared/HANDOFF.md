@@ -12,6 +12,7 @@
   - `GOAL_OUTSIDE_MAP` → "Hedef haritalanan alanın dışında"
   - `GOAL_NOT_REACHED` → "Hedefe sürülebilir yol bulunamadı (kapalı ya da kesik)"
   - `NAV2_ABORTED` artık yalnız harita yokken gelir.
+  - Zeynep, 1 yapıldı (2026-12-03, GS-FAILURE-REASONS-001): üç kod önerilen Türkçe etiketle; "Görev durumu" kartında etiket büyük, "Hedefe X.X m kala durdu" (`detail`'den) ve açılır "Ayrıntı"da kod + İngilizce `detail`; görev geçmişinde ve olay kaydında da Türkçe. Bilinmeyen kod olduğu gibi gösterilir. Diğer bilinen kodlar (Fake, survey, komut) da Türkçe. Sözleşme değişmedi.
 - Zeynep, 2 — canlı 3B harita: `rover/{rover_id}/mapping/cloud`, şema `interfaces/schemas/mapping_cloud.schema.json`, örnek `interfaces/examples/mapping_cloud.json`, çözme örneği `rover_gateway/map_cloud.py` `decode_points`. İş:
   - arka uç: konuyu dinle; büyük yükü olay akışına koymadan son haritayı tut, 3B panele ver;
   - "3B Harita" paneli: kayıtlı örnek yerine canlı harita;

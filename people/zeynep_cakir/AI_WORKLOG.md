@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03 — GS-FAILURE-REASONS-001 — Görev başarısızlık sebepleri Türkçe; backpack "Sırt çantası"
+
+- Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (develop `c12202b` üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile ekran kontrolü). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: (1) Oğuzhan, `workspaces/_shared/HANDOFF.md` 2026-12-03 "Zeynep, 1": görev başarısız olunca gelen `error_code` değerlerini (`GOAL_NOT_TRAVERSABLE`, `GOAL_OUTSIDE_MAP`, `GOAL_NOT_REACHED`) ekranda Türkçe göster; sözleşme değişmiyor. (2) İlker: tespit panelinde `backpack` "İşaret nesnesi" yerine "Sırt çantası" olsun (sahada gerçek çanta test nesnesi sanılmasın); testlerde yanına "(test işaret nesnesi)" notu. Canlı 3B harita (aynı HANDOFF kaydının 2. işi) ayrı görevde.
+- Başlangıç durumu: develop `c12202b`. Görev geçmişinde ve olay kaydında `error_code` İngilizce kod olarak görünüyordu; başarısız görev "Görev durumu" kartından hemen kayboluyordu.
+- Ayrıntılı yapılanlar: (1) `frontend/src/failures.ts`: kod → Türkçe etiket tablosu (HANDOFF'taki üç navigasyon kodu Oğuzhan'ın önerdiği metinle; Gateway, survey ve Fake Rover'ın diğer kodları da), `detail`'deki "Stopped X.X m from the goal." mesafesi; bilinmeyen kod olduğu gibi. (2) "Görev durumu" kartı: en yeni görev başarısızsa ve aktif görev yoksa kırmızı kutuda Türkçe sebep büyük, "Hedefe X.X m kala durdu", açılır "Ayrıntı"da kod ve İngilizce `detail`. (3) Görev geçmişi: Türkçe sebep + mesafe, üstüne gelince kod ve `detail`. (4) Backend `failures.py` (aynı tablo, `test_failures.py` ikisini eşit tutar); olay kaydı: "başarısız (Hedef haritalanan alanın dışında, kod GOAL_OUTSIDE_MAP)". (5) `CLASS_INFO` `backpack` = "Sırt çantası"; kaynak simülasyonsa (Fake / Gazebo) "Sırt çantası (test işaret nesnesi)", fiziksel roverda yalnız "Sırt çantası"; tür `marker` kaldı. (6) `tools/failure_reasons_demo.py`: Gazebo olmadan ekranda görmek için broker'a dört kısa başarısız görev yayınlar (sözleşmeye göre doğrulanmış, retain false).
+- Değiştirilen/oluşturulan dosyalar: ground_station/frontend/src/failures.ts, failures.test.ts (yeni), MissionStatus.tsx, MissionList.tsx, App.tsx, DetectionPanel.tsx, detections.ts, detections.test.ts, styles.css, README.md; ground_station/backend/src/gs_backend/failures.py, tests/test_failures.py (yeni), events.py, README.md; ground_station/tools/failure_reasons_demo.py (yeni); ground_station/UI_CONTRACT_FREEZE.md; workspaces/_shared/HANDOFF.md, workspaces/ai_perception/HANDOFF.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız ekran metinleri. MQTT contract, şemalar, HTTP/WS uçları, alanlar ve GS hata kodları değişmedi (`error_code` zaten serbest metin). UI_CONTRACT_FREEZE.md "Additive changes" altına not düşüldü. Navigasyon sebepleri sürüş maliyetidir, güvenlik ya da tarama ifadesi değildir; etiketlerde "mayın/tehlike" yok (testli).
+- Doğrulama: backend 219 passed; frontend 128 passed + build (Mac). Bulut: `failure_reasons_demo.py` ile kartta "Hedef geçilmez zeminde ...", "Hedefe 3.4 m kala durdu", Ayrıntı'da `GOAL_NOT_TRAVERSABLE`; geçmişte dört satır Türkçe (bilinmeyen `DEMO_NEW_CODE` olduğu gibi); olay kaydında Türkçe. Tespit panelinde AI örnek tekrarıyla "Sırt çantası (test işaret nesnesi)".
+- Çalıştırılmayanlar: Gazebo'da gerçek ulaşılamayan hedef (TURAN uyanınca); fiziksel rover.
+- Git teslimi: Branch feature/gs-failure-reasons; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Oğuzhan'ın HANDOFF 2026-12-03 kaydının 1. işi; Gateway yeni kod eklerse `failures.ts` ve `failures.py` tablosuna satır eklenir (eklenmezse kod olduğu gibi görünür).
+- Açık riskler ve TBD: Mesafe yalnız `detail` İngilizce cümlesinden okunuyor; Gateway cümleyi değiştirirse mesafe görünmez, sebep yine görünür.
+- Sonraki adım: PR merge; canlı 3B harita (MQTT 1.2.0) ayrı PR.
+
 ## 2026-12-04 — GS-LIVE-MAP-001 — Canlı 3B harita paneli ve MQTT sözleşmesi 1.2.0 (`mapping_cloud`)
 
 - Kayıt durumu: REVIEW

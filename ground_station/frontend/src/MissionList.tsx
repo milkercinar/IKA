@@ -1,5 +1,6 @@
 // Mission list (W10): the active mission and the history, as the old "Görev"
 // panel showed them. Lives in "Görev Planlama" and "Veri & Raporlar".
+import { failureLine, failureReason, failureTitle } from "./failures";
 import { isMissionActive, NO_ANSWER_HINT, ORPHANED_HINT, type Mission } from "./types";
 
 // "command_navigate" -> "navigate"; a mission started outside this screen has no command.
@@ -14,6 +15,17 @@ function Badge({ m }: { m: Mission }) {
     return <span className="badge noanswer" title={NO_ANSWER_HINT}>yanıt yok</span>;
   }
   return <span className={`badge ${m.state ?? "sent"}`}>{m.state ?? "gönderildi"}</span>;
+}
+
+// A failed or cancelled mission's code in Turkish; the code and English detail on hover.
+function reasonText(m: Mission): string {
+  if (m.superseded_by) return `yerine ${m.superseded_by.slice(0, 8)} başladı`;
+  if (m.error_code) return failureLine(failureReason(m.error_code, m.detail));
+  return m.detail ?? "";
+}
+
+function reasonTitle(m: Mission): string | undefined {
+  return m.error_code ? failureTitle(failureReason(m.error_code, m.detail)) : undefined;
 }
 
 export default function MissionList({ missions }: { missions: Mission[] }) {
@@ -40,7 +52,7 @@ export default function MissionList({ missions }: { missions: Mission[] }) {
         {history.map((m) => (
           <li key={m.mission_id} title={m.mission_id}>
             <span>{commandLabel(m)}</span>
-            <small>{m.superseded_by ? `yerine ${m.superseded_by.slice(0, 8)} başladı` : (m.error_code ?? m.detail ?? "")}</small>
+            <small title={reasonTitle(m)}>{reasonText(m)}</small>
             <Badge m={m} />
           </li>
         ))}

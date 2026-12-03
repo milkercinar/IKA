@@ -79,6 +79,9 @@ Kind `gnss_fix_low` (category `data`, level `warn`): a WGS84 pose arrived but th
 
 Every event is also appended as one JSON line to `ground_station/backend/logs/events.jsonl` (`logs/` is git-ignored). On start the backend reads the last 500 lines back, so a restart keeps the history on screen. `GS_EVENT_LOG=off` keeps events in memory only; `GS_EVENT_LOG=/some/file.jsonl` writes elsewhere. A write error never stops the backend.
 
+
+Mission failure reasons (GS-FAILURE-REASONS-001): a `failed` / `cancelled` mission event names the reason in Turkish with the code, e.g. `Görev 1a2b3c4d: sürüyor → başarısız (Hedef haritalanan alanın dışında, kod GOAL_OUTSIDE_MAP)`. Table: `src/gs_backend/failures.py`, equal to the screen's `frontend/src/failures.ts` (`tests/test_failures.py`). An unknown code is shown as it is. The MQTT contract is unchanged (`error_code` is free text). To see the reasons on screen without Gazebo, with broker and backend running: `uv run --project ground_station/backend python ground_station/tools/failure_reasons_demo.py` (publishes four short made-up failed missions, retain false).
+
 ## Reconnect behaviour and test
 
 paho-mqtt reconnects by itself (1 s doubling to at most 10 s) and `on_connect` subscribes again to every inbound topic. While the broker is down, commands get `503 BROKER_DISCONNECTED` and are **not queued**: a late motion command is dangerous; the operator presses again after the link is back.

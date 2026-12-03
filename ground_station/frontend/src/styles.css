@@ -496,6 +496,15 @@ button.wide { width: 100%; margin-top: 4px; }
 .ms-line > span { color: var(--muted); }
 .ms-line strong { font-family: var(--mono); font-weight: 600; font-size: 13px; text-align: right; overflow-wrap: anywhere; }
 .ms-line strong.ok { color: var(--ok); } .ms-line strong.bad { color: var(--bad); }
+/* GS-FAILURE-REASONS-001: why the last mission failed (MissionStatus) */
+.ms-fail { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 8px; padding: 8px 10px; border: 1px solid var(--bad); border-radius: 8px; font-size: 12px; }
+.ms-fail > small { color: var(--muted); }
+.ms-fail strong { color: var(--bad); font-size: 13px; line-height: 1.35; }
+.ms-fail details { color: var(--muted); }
+.ms-fail summary { cursor: pointer; font-size: 11px; }
+.ms-fail details code { display: block; margin-top: 4px; font-family: var(--mono); font-size: 11px; }
+.ms-fail details small { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.ms-fail-head { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .mstatus .detail { display: block; font-size: 12px; color: var(--muted); }
 
 /* Layers list */
