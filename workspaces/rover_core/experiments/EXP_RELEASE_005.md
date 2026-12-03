@@ -61,3 +61,17 @@ Sıra (tek Gazebo; koşu sırasında derleme/eşitleme yok):
 - Ölçütler, sıra ve altyapı kuralı yukarıdaki ön kayıtla aynı; değişmez.
 - Bu serinin `test_sim_terrain_slopes` ve `test_sim_terrain_mountain` ×10 koşuları ile bütün ×10 günlükleri EXP_TERRAIN_006'nın da sayılan serisidir (ölçüt 3: koşu başına atlanan tarama ≤ 40).
 - Koşulardan önce makinede ROS/Gazebo süreci kalmaz (yerli koşucu temizliği).
+
+### Deneme 2 (2026-12-03 18:35–21:32, aday `5b6217f`) — BAŞARISIZ, seri durduruldu
+
+Aşama 1'in ilk üç parkuru koşuldu (30 koşu); her biri ölçütün tam sınırında kaldı:
+
+| Parkur | Sonuç | Düşen koşu ve sebep |
+|---|---|---|
+| `test_sim_terrain_slopes` ×10 | **9/10** | Koşu 4: (e) 25° platformdan doğu rampasıyla inerken takıldı (26.59, 4.90). Sebep: rampa tepesinde ve kenarında tek tük 27–29° okunan hücreler → güvenlik kapısı dönüşü kesti. EXP_TERRAIN_007 açıldı. |
+| `test_sim_terrain_mountain` ×10 | **9/10** | Koşu 4: aynı mekanizma (tek tük dik hücre, 138 "collision ahead"). |
+| `test_sim_terrain_rough` ×10 | **9/10** | Koşu 8: sürüş ölçütleri geçti; kapanışta `component_container` −11 (SIGSEGV). Kök sebep çözüldü (çekirdek günlüğü + `rclcpp` hata ayıklama sembolleri). EXP_SHUTDOWN_001 açıldı. |
+
+- EXP_TERRAIN_006 ölçüt 3 (koşu başına atlanan tarama ≤ 40): eğimde en çok 1, dağ ve pürüzde 0.
+- Seri burada durduruldu. Üç parkur sınırdaydı ve iki kök sebep için düzeltme hazırdı; yeni bir adayla baştan koşmak daha anlamlı.
+- Sonraki aday: EXP_TERRAIN_007 + EXP_SHUTDOWN_001 (ve gece işleri) birlikte. `sim-v0.4` yükseltmesi Oğuzhan'ın onayını bekler.
