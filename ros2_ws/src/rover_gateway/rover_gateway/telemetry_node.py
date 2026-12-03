@@ -11,6 +11,8 @@ command/return_home -> NavigateToPose to the configured home (never invented);
 command/survey_area -> rover_interfaces SurveyArea (`survey_area`, MVP R13) with
 /mission/survey_status -> mission/survey_status and /navigation/survey_route ->
 navigation/survey_route; progress and result -> mission/status.
+Failure reasons (ADR 2026-12-03): when Nav2 aborts an operator goal, the /mapping/traversability
+value at the goal and the rover's distance to it name the reason in mission/status error_code/detail.
 R9: /perception/ground_anomalies -> perception/ground_anomalies during a survey. The Gateway never publishes a velocity command: Nav2
 output still passes twist_mux, the smoother, Collision Monitor and rover_vehicle.
 R11: /perception/detections -> perception/detections (ADR 2026-11-24 "R11/R15 Algılama"): the AI
@@ -43,7 +45,7 @@ from ament_index_python.packages import get_package_share_directory
 from diagnostic_msgs.msg import DiagnosticArray
 from geometry_msgs.msg import Point32, PoseWithCovarianceStamped
 from nav2_msgs.action import NavigateToPose
-from nav_msgs.msg import Odometry, Path as PathMsg
+from nav_msgs.msg import OccupancyGrid, Odometry, Path as PathMsg
 import paho.mqtt.client as mqtt
 import rclpy
 from rclpy.action import ActionClient
@@ -79,6 +81,11 @@ SENSOR_STREAM = QoSProfile(
 STATE_RELIABLE = QoSProfile(
     depth=10, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE,
     durability=DurabilityPolicy.VOLATILE,
+)
+# compatibility/qos_profiles.yaml map_latched (/mapping/traversability)
+MAP_LATCHED = QoSProfile(
+    depth=1, history=HistoryPolicy.KEEP_LAST, reliability=ReliabilityPolicy.RELIABLE,
+    durability=DurabilityPolicy.TRANSIENT_LOCAL,
 )
 
 
@@ -126,6 +133,10 @@ class TelemetryGateway(Node):
         self.survey = ActionClient(self, SurveyArea, "survey_area")
         self.cancel_surveys = self.create_client(CancelGoal, "survey_area/_action/cancel_goal")
         self.survey_policy = self.read_survey_policy()
+        # ADR 2026-12-03: the newest traversability grid, read only to explain a Nav2 abort.
+        self.traversability: OccupancyGrid | None = None
+        self.create_subscription(OccupancyGrid, "/mapping/traversability",
+                                 lambda msg: setattr(self, "traversability", msg), MAP_LATCHED)
         self.route_revision = 0
         self.last_survey_publish = 0.0
         self.create_subscription(SurveyStatus, "/mission/survey_status", self.on_survey_status, STATE_RELIABLE)
@@ -563,7 +574,7 @@ class TelemetryGateway(Node):
         goal.pose.pose.position.x, goal.pose.pose.position.y = float(x), float(y)
         goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(yaw / 2.0), math.cos(yaw / 2.0)
         self.mission = {"id": mission_id, "kind": "navigate", "state": "created", "progress": 0.0, "detail": detail,
-                        "error_code": None, "goal": None, "initial_m": None}
+                        "error_code": None, "goal": None, "initial_m": None, "target": (float(x), float(y))}
         mission = self.mission
         future = self.navigate.send_goal_async(goal, feedback_callback=lambda fb: self.on_feedback(mission, fb))
         future.add_done_callback(lambda f: self.on_goal_response(mission, f))
@@ -599,7 +610,26 @@ class TelemetryGateway(Node):
         elif status == GoalStatus.STATUS_CANCELED:
             self.set_mission("cancelled", "Nav2 goal cancelled")
         else:
-            self.set_mission("failed", f"Nav2 ended the goal (status {status})", commands.ERR_NAV2_ABORTED)
+            code, detail = self.abort_reason(mission["target"])
+            self.get_logger().warn(f"mission {mission['id']}: Nav2 status {status}, {code}: {detail}")
+            self.set_mission("failed", detail, code)
+
+    def abort_reason(self, target: tuple[float, float]) -> tuple[str, str]:
+        """ADR 2026-12-03: why Nav2 gave up, from the traversability grid at the goal and the rover pose."""
+        grid = self.traversability
+        value = None
+        if grid is not None:
+            o = grid.info.origin
+            yaw = math.atan2(2.0 * (o.orientation.w * o.orientation.z + o.orientation.x * o.orientation.y),
+                             1.0 - 2.0 * (o.orientation.y ** 2 + o.orientation.z ** 2))
+            value = commands.grid_value((o.position.x, o.position.y, yaw), grid.info.resolution, grid.info.width,
+                                        grid.info.height, grid.data, target[0], target[1])
+        distance = None
+        with self.lock:
+            if self.fresh("pose") and self.pose.header.frame_id == "map":
+                p = self.pose.pose.pose.position
+                distance = math.hypot(p.x - target[0], p.y - target[1])
+        return commands.nav_abort_reason(grid is not None, value, distance)
 
     # ---------- MQTT callbacks (paho network thread) ----------
 

@@ -6,6 +6,7 @@ no Nav2, no Gazebo); mission_status payloads are schema-checked.
 """
 
 import json
+import math
 from pathlib import Path
 import threading
 import time
@@ -13,7 +14,7 @@ import uuid
 
 from action_msgs.srv import CancelGoal
 from nav2_msgs.action import NavigateToPose
-from nav_msgs.msg import Path as PathMsg
+from nav_msgs.msg import OccupancyGrid, Path as PathMsg
 from geometry_msgs.msg import PoseStamped
 from rover_interfaces.action import SurveyArea
 from rover_interfaces.msg import GroundAnomaly, GroundAnomalyArray, SurveyStatus
@@ -387,6 +388,41 @@ def test_nav2_abort_is_a_failed_mission(bridge, contract):
     send(gateway, contract, "command_navigate", navigate_data("nav-bad", x=98.0))
     assert wait_for(lambda: any(m["state"] == "failed" for m in missions(gateway, contract, "nav-bad")))
     assert missions(gateway, contract, "nav-bad")[-1]["error_code"] == commands.ERR_NAV2_ABORTED
+
+
+def test_nav2_abort_names_the_reason_from_the_traversability_grid(bridge, contract):
+    """ADR 2026-12-03: an abort at a lethal goal cell is GOAL_NOT_TRAVERSABLE, with a readable detail."""
+    gateway, _ = bridge
+    grid = OccupancyGrid()
+    grid.info.resolution, grid.info.width, grid.info.height = 1.0, 20, 20
+    grid.info.origin.position.x, grid.info.origin.position.y = 90.0, -5.0
+    grid.info.origin.orientation.w = 1.0
+    data = [0] * 400
+    data[7 * 20 + 8] = 100  # the cell holding (98, 2)
+    grid.data = data
+    gateway.traversability = grid
+    send(gateway, contract, "command_navigate", navigate_data("nav-steep", x=98.0, y=2.0))
+    assert wait_for(lambda: any(m["state"] == "failed" for m in missions(gateway, contract, "nav-steep")))
+    last = missions(gateway, contract, "nav-steep")[-1]
+    assert last["error_code"] == commands.ERR_GOAL_NOT_TRAVERSABLE
+    assert "impassable" in last["detail"]
+
+
+def test_grid_value_and_abort_reasons():
+    data = list(range(12))  # 4 x 3, row-major
+    assert commands.grid_value((0.0, 0.0, 0.0), 0.5, 4, 3, data, 0.1, 0.1) == 0
+    assert commands.grid_value((0.0, 0.0, 0.0), 0.5, 4, 3, data, 1.9, 1.4) == 11
+    assert commands.grid_value((0.0, 0.0, 0.0), 0.5, 4, 3, data, 2.1, 0.1) is None
+    assert commands.grid_value((0.0, 0.0, 0.0), 0.5, 4, 3, data, -0.1, 0.1) is None
+    # rotated grid: +90 deg, the grid x axis points along map +y
+    assert commands.grid_value((0.0, 0.0, math.pi / 2), 0.5, 4, 3, data, -0.1, 1.9) == 3
+    assert commands.nav_abort_reason(False, None, 2.0)[0] == commands.ERR_NAV2_ABORTED
+    assert commands.nav_abort_reason(True, None, None)[0] == commands.ERR_GOAL_OUTSIDE_MAP
+    code, detail = commands.nav_abort_reason(True, 100, 1.64)
+    assert code == commands.ERR_GOAL_NOT_TRAVERSABLE and detail.endswith("Stopped 1.6 m from the goal.")
+    code, detail = commands.nav_abort_reason(True, 40, None)
+    assert code == commands.ERR_GOAL_NOT_REACHED and "not observed" not in detail
+    assert "not observed" in commands.nav_abort_reason(True, -1, 3.0)[1]
 
 
 def test_unsupported_commands_fail_explicitly(bridge, contract):

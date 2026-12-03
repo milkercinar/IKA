@@ -1,0 +1,47 @@
+# EXP_NAV_002 — Ulaşılamayan hedefte ısrar: en yakın ulaşılabilir nokta, gerekçeli bitiş
+
+## Deney Başlığı
+
+Oğuzhan Elmas, 2026-12-03: "başka yol bulamaması ve olduğu yerde kalması çok garip. Başka yollar denemesi gerekiyor, gerekirse çevreyi şöyle gezip oraya gidebilecek bir alternatif var mı ona bakması gerekiyor ... bu bir operasyonel bir tank, bu kadar çabuk pes edemez."
+
+Gözlem (demo, 2026-12-03): hedef (20.9, 2.9) 25° rampanın üstündeydi, o sırada geçilmezdi.
+
+- Akış: `GridBased` "failed to create plan with tolerance 0.50" → kurtarma (temizle, 90° dönüş, bekle, geri) → 6 deneme → `NAV2_ABORTED`.
+- Araç başladığı yerde kaldı. Yer istasyonu sebebi göstermedi.
+
+Araştırma (`docs/15_research/ROUGH_TERRAIN_GOAL_PERSISTENCE.md`): Nav2'nin hazır ağaçları planlayıcı düşünce yalnız haritayı temizleyip yeniden dener. "En yakın ulaşılabilir nokta" hazır değil; yaygın çözüm ağaca bir geri dönüş dalı eklemek. Humble NavFn, hedef ulaşılamazsa tolerans karesi içindeki en yakın ulaşılabilir hücreye planlar (kaynak: `navfn_planner.cpp` `makePlan`).
+
+## Değişiklik (tek değişken: operatör hedefi ağacı)
+
+- `navigate_to_pose.xml` (yer istasyonu hedefi, eve dönüş ve RViz hedefleri; tarama ağacı değişmez):
+  - `GridBased` yol bulamazsa `GridBasedApproach` (NavFn, tolerans 5 m) hedefe en yakın ulaşılabilir hücreye planlar.
+  - Araç oraya gider ve hedef alanına yakından bakar. Her saniyelik yeniden planlamada önce asıl hedef denenir.
+  - `GoalReached` (0.4 m): oraya varmak başarı değildir. Kurtarma turu ve yeni deneme gelir; 6 denemeden sonra Nav2 vazgeçer, araç en yakın noktada durur.
+- `rover_gateway`: Nav2 vazgeçince sebep `mission/status` `error_code`/`detail`'de görünür (ADR 2026-12-03, şema değişmez). Kodlar:
+  - `GOAL_NOT_TRAVERSABLE`
+  - `GOAL_OUTSIDE_MAP`
+  - `GOAL_NOT_REACHED`
+  - `NAV2_ABORTED` (harita yoksa)
+
+## Hipotez ve kabul ölçütleri
+
+Koşudan önce sabit (2026-12-03 12:20). Koşu sonrası değişmez.
+
+1. `test_sim_terrain_slopes` ×3, üçü de `PASSED`. Bu deneyin ölçütü (e): 30° platformunun ortasına hedef (geçilmez eğim 27°'nin üstü):
+   - `SUCCEEDED` değil, `ABORTED` biter (askıda kalmaz; test duvar süresi 900 s);
+   - araç o rampada gerçek z ≤ 0.35 m (tırmanmaz);
+   - araç hedefe **≤ 4.0 m**'de durur. 4.0'ın hesabı: platform ortasından en yakın ulaşılabilir zemine 3.2–3.7 m (1 m'lik kenar basamağı + aracın iç yarıçapı). Başlangıçta mesafe ~8.5 m.
+2. `test_sim_navigation` ×1 `PASSED` (düz alan; normal hedefler `GoalReached` ile bozulmuyor).
+3. `rover_gateway` birim testleri geçer: 29 test, yeni sebep testleri dahil.
+4. (e) koşularında `GoalReached` ile ilgili hata ya da BT yükleme hatası günlükte yok.
+
+## Ortam
+
+- Experiment ID: EXP_NAV_002
+- Tarih: 2026-12-03
+- Araştırmacı: Oğuzhan Elmas; insan sahibi Oğuzhan Elmas
+- Ana makine ve kod: EXP_TERRAIN_005 ile aynı; aynı eğim koşuları.
+
+## Sonuçlar
+
+(koşudan sonra)

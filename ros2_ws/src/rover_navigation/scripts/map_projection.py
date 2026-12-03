@@ -94,6 +94,13 @@ class MapProjection(Node):
         self.scan_ratio = param("obstacle_scan_ratio", 0.3)
         self.min_voxel_scans = param("min_voxel_scans", 2)
         self.max_slope = math.radians(param("max_slope_deg", 20.0))
+        # Direction-blind 2.5D grid: slopes from flank_slope_deg up to the lethal max_slope_deg are passable at
+        # the highest cost (99), so the planner uses them only where no gentler route exists (a ramp straight
+        # up), not across a hillside (tracks slipped turning on 18-19 deg mesh flanks, EXP_TERRAIN_004). The
+        # slope cost is normalised to flank_slope_deg. Default: equal to max_slope_deg (no flank band).
+        self.flank_slope = math.radians(param("flank_slope_deg", math.degrees(self.max_slope)))
+        if not 0.0 < self.flank_slope <= self.max_slope:
+            raise RuntimeError("map_projection needs 0 < flank_slope_deg <= max_slope_deg")
         self.rough_cost = param("rough_cost", 0.3)
         self.rough_min = param("rough_min_height_m", 0.10)
         self.self_box_min = np.array(param("self_box_min", [-0.7, -0.44, -0.09]))
@@ -428,8 +435,10 @@ class MapProjection(Node):
         # R16: above slope_comfort_deg the cost rises by up to slope_steep_cost more towards the lethal
         # slope; linear alone priced an 18 deg flank barely above a 12 deg corridor and the planner
         # drove straight up the flank, then could not turn there (EXP_TERRAIN_004).
-        steep = np.clip((slope - self.slope_comfort) / max(self.max_slope - self.slope_comfort, 1e-6), 0.0, 1.0)
-        cost = np.maximum(self.slope_cost_scale * slope / self.max_slope + self.slope_steep_cost * steep,
+        # 2026-12-03: normalised to flank_slope_deg (the former lethal slope), so the cost below it is unchanged and
+        # every cell from the flank slope up to the lethal slope costs 99.
+        steep = np.clip((slope - self.slope_comfort) / max(self.flank_slope - self.slope_comfort, 1e-6), 0.0, 1.0)
+        cost = np.maximum(self.slope_cost_scale * slope / self.flank_slope + self.slope_steep_cost * steep,
                           self.rough_cost * rough)
         traversability = np.full(self.lowest.shape, -1, dtype=np.int8)
         traversability[ground_seen] = np.clip(np.round(cost[ground_seen] * 99), 0, 99).astype(np.int8)
@@ -444,7 +453,8 @@ class MapProjection(Node):
         # into pockets on a mountain flank where it could not turn (EXP_TERRAIN_004); a global inflation
         # radius of 1.5 m fixed that but also kept survey routes off boxes and pillars (pillar `partial`).
         # Only too-steep ground gets the halo: cost rises to steep_halo_cost within steep_halo_m.
-        steep = self.too_steep & ground_seen
+        # 2026-12-03: flank-band ground (flank_slope_deg and steeper) gets it too, as when that was lethal.
+        steep = (self.too_steep | (slope >= self.flank_slope)) & ground_seen
         if steep.any() and self.steep_halo_m > 0.0:
             dist = distance_transform_edt(~steep) * self.res
             halo = ground_seen & ~steep & (dist < self.steep_halo_m)

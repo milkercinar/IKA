@@ -21,10 +21,16 @@ map_projection:
     min_obstacle_scans: 3        # band must be returned in at least this many scans
     obstacle_scan_ratio: 0.3     # ... and in this share of the scans that observed the cell
     min_voxel_scans: 2           # voxels in the live 3D map (/mapping/points)
-    slope_cost_scale: 0.5        # R16: slope cost = scale * slope / max_slope below the lethal slope
-    slope_comfort_deg: 12.0      # R16: above this, + slope_steep_cost x (slope - comfort) / (max - comfort)
-    slope_steep_cost: 0.5        #      (15 deg -> 56/99, 18 deg -> 82/99; flanks near the limit are avoided)
-    max_slope_deg: 18.0          # placeholder: lethal ground slope (R16 EXP_TERRAIN_004: tracks slipped turning on 18-19 deg mesh flanks; climbed 16 deg cleanly; at 20 the rover entered a flank pocket)
+    slope_cost_scale: 0.5        # R16: slope cost = scale * slope / flank_slope below the flank slope
+    slope_comfort_deg: 12.0      # R16: above this, + slope_steep_cost x (slope - comfort) / (flank - comfort)
+    slope_steep_cost: 0.5        #      (normalised to flank_slope_deg: 15 deg -> 66/99, flank band -> 99/99)
+    # 2026-12-03 (Oğuzhan: "normalde tankın çıkabileceği bir eğim seviyesi 25"; owner design value, NOT measured on
+    # the tank; the simulated L1 tracks climbed 10-30 deg ramps, EXP_TERRAIN_001): lethal = 25 deg climb + 2 deg
+    # map-estimate margin (~1 deg wobble near the limit, EXP_TERRAIN_004 hm11). From flank_slope_deg (the former
+    # lethal 18 deg: tracks slipped turning on 18-19 deg mesh flanks, EXP_TERRAIN_004) up to the lethal slope the
+    # cost is 99 (passable, highest) with the steep halo: used only where no gentler route exists (EXP_TERRAIN_005).
+    max_slope_deg: 27.0
+    flank_slope_deg: 18.0
     rough_cost: 0.3              # placeholder: cost share of repeated sub-obstacle steps (clods, small stones)
     rough_min_height_m: 0.10     # placeholder: lower bound of the roughness band
     # R16 rough terrain (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı"), simulation placeholders
