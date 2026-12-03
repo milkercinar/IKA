@@ -523,12 +523,13 @@ Bu işlerde **sen hattın sahibisin** (owner), **Mustafa İlker Çınar (yapay z
 
 ## Ders 7 — Gazebo'da kendin dene
 
-**Bu derste:** yaptığımız her şeyi kendi ekranında görmeyi ve Gazebo'yu kullanmayı öğreneceksin. Bu adımlar 25 Kasım'da güncel `develop` üzerinde denendi.
+**Bu derste:** yaptığımız her şeyi kendi ekranında görmeyi ve Gazebo'yu kullanmayı öğreneceksin. Bu adımlar 25 Kasım'da güncel `develop` üzerinde denendi; 7.5, 7.6 ve 7.7 bölümleri 27 Kasım'da eklendi ve denendi.
 
 ### 7.1 Hazırlık
 
 - **Docker ayarı:** `docker/docker-compose.override.yml` dosyası senin bilgisayarına özel ve hazır. NVIDIA ve ekran ayarlarını içeriyor; Git'e girmez.
-- **Modeller:** `~/ika_data` altında hazır.
+- **Modeller:** `~/ika_data` altında hazır. Başka bir bilgisayarda önce `bash ai/tools/fetch_models.sh` çalıştır.
+- **Güncel kod:** `git checkout develop && git pull`.
 
 ### 7.2 Başlat ve kapat
 
@@ -580,7 +581,52 @@ bash ai/tools/demo_perception.sh stop             # her şeyi kapat
 
 **Not:** Oğuzhan'ın araç katmanında artık önde engel varsa aracı durduran bir kapı var. Kırmızı kutuya doğru sürerken rover durursa bu normaldir.
 
-### 7.5 Sorun giderme
+### 7.5 Tespitleri yer istasyonu ekranında görmek (R11 + Zeynep'in ekranı)
+
+Demo açıkken (`start`), **yeni bir terminalde**:
+
+```bash
+bash ai/tools/demo_ground_station.sh start   # MQTT sunucusu + Gateway + Zeynep'in backend'i ve ekranı (ilk sefer 1-2 dk)
+```
+
+Komutun en sonda yazdığı adresi (örneğin `http://172.18.0.2:5173`) tarayıcında aç.
+
+| Ne yap | Ne görmelisin |
+| --- | --- |
+| Sağdaki **KAMERA TESPİTLERİ** paneline bak | "İnsan, doğrulandı, %9x" ve "İşaret nesnesi, doğrulandı, %9x"; kutular, `simulated` etiketi ve en altta model sürümü |
+| Üst çubuğa bak | Backend ve Broker yeşil, "reddedilen: 0" |
+| Gazebo'da insanı `T` ile kameranın dışına taşı | Panelde insan kaybolur; hiçbir şey kalmazsa "Şu an tespit yok" yazar |
+| **3B bulut** sekmesi | Örnek paketteki renkli harita. Canlı 3B aktarım henüz yok (TBD) |
+
+Kapatmak için `bash ai/tools/demo_ground_station.sh stop`. Demonun `stop` komutu da bunları kapatır. Node.js ya da Python bilgisayarına kurulmaz; hepsi Docker içinde çalışır.
+
+### 7.6 Bilinen zayıflığı kendi gözünle görmek: köpek
+
+```bash
+docker exec ika-demo-sim bash -lc 'source /opt/ros/humble/setup.bash && bash /workspace/IKA/ai/tools/spawn_test_dog.sh'
+```
+
+- Köpek (oyuncak modeli, ~0,7 m) rover'ın 3,5 m önüne konur.
+- **Önemli:** Köpeği "insan" sanma durumu **sahneye bağlı**.
+  - 25 Kasım denemesinde sahnede **yalnızca köpek** vardı ve 228 karenin hepsinde `person` dendi.
+  - 27 Kasım'da köpek test insanının önüne konduğunda ise köpek için hiçbir tespit çıkmadı; yalnızca insan ve çanta görüldü.
+- Zayıflığı görmek için Gazebo'da test insanını ve çantayı uzaklaştır (`T` ile taşı), ya da demoyu nesneler eklenmeden aç.
+- Kaldırmak için Gazebo'da **Entity Tree**'de `test_dog`'a sağ tıkla → **Delete**.
+
+### 7.7 Kontrol listesi: hangi işin nasıl test edilir?
+
+| İş | Test | Bölüm |
+| --- | --- | --- |
+| Tespit (I4, I9) | Tespit penceresinde kutular | 7.4 Test 1 |
+| En yeni kare (I5) | İnsanı taşı, kutu gecikmeden takip etsin | 7.4 Test 2 |
+| Fine-tune (I8) | `start zeroshot`: eski model çantayı görmez | 7.4 Test 3 |
+| Renklendirme (I6) | RViz'de kırmızı kutunun noktaları kırmızı | 7.4 Test 4 |
+| Hareket halinde (I14, I15) | `drive` ile sür ve dön | 7.4 Test 5 |
+| Yer istasyonuna gidiş (I16, R11, W08) | Tarayıcıda Kamera tespitleri paneli | 7.5 |
+| Bilinen zayıflık | Köpek tek başınayken `person` | 7.6 |
+| Otomatik testler (isteğe bağlı) | `bash ai/tools/run_detection_path_check.sh` (W08 ölçümü), `colcon test` | Ek A |
+
+### 7.8 Sorun giderme
 
 | Belirti | Çözüm |
 | --- | --- |
@@ -589,7 +635,9 @@ bash ai/tools/demo_perception.sh stop             # her şeyi kapat
 | `already in use` hatası | Önce `stop` |
 | Tespit penceresi boş | 30 saniye bekle; olmazsa `stop` ve `start` |
 | RViz'de renkli nokta yok | 10–20 saniye bekle; harita kendini başlatıyor |
-| `executable ... not found` | `--symlink-install` kullanma; düz `colcon build` yap (demo script'i zaten öyle yapıyor) |
+| `executable ... not found` ya da `No module named rover_perception` | `git pull` ile `develop`ı güncelle; 26 Kasım'dan beri `--symlink-install` de çalışıyor |
+| Yer istasyonu adresi açılmıyor | 1–2 dakika bekle. Olmazsa: `docker exec ika-demo-gs-frontend tail /tmp/vite.log` ve `docker exec ika-demo-gs-backend tail /tmp/gs.log` |
+| Panelde tespit yok ama Gazebo'da insan var | Gateway sürüm bilgisini 5 saniyede bir yeniler; 10 saniye bekle |
 
 > **Akılda kalsın:** `start` → izle → `start zeroshot` ile karşılaştır → `drive` ile sür → `stop`. En güçlü kanıt Test 3: eski model çantayı görmüyor, yeni model görüyor.
 

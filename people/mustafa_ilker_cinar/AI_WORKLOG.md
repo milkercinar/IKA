@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-11-27 19:00 +03 — AI-MANUALTEST-001 — Elle Gazebo test rehberi; yer istasyonu ekranı ve köpek için betikler
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "ben yaptıklarımı nasıl test edebilirim elle gazeboda bana detaylıca nasıl yapacağımı açıklar mısın" dedi; ayrıca her şeyin GitHub'a gidip gitmediği, VS Code Source Control görünümü ve dallar soruldu (Mustafa İlker Çınar yerel develop'a geçti, merge edilmiş 8 yerel dalı sildi; gönderilmemiş commit yok).
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: İlker'in kendi gözüyle her işi deneyebileceği adımlar; eksik araçlar (Ground Station'ı tarayıcıda açmak, köpeği sahneye koymak).
+- Başlangıç durumu: `origin/develop` `3d95ec3`.
+- Ayrıntılı yapılanlar: (1) Konteynerler host ağında değil; frontend `--host 0.0.0.0` ile sim konteynerinin ağında, tarayıcı konteyner IP'sinden. (2) `demo_ground_station.sh` start/stop; `spawn_test_dog.sh`; demo `stop` genişletildi. (3) Headless deneme ve köpek gözlemi: köpek insanın önündeyken tespit edilmedi → davranış sahneye bağlı, rehber ve rapor buna göre. (4) Rehber Ders 7 bölümleri.
+- Değiştirilen/oluşturulan dosyalar: `ai/tools/{demo_ground_station.sh,spawn_test_dog.sh,demo_perception.sh}`, `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/{WORKLOG,HANDOFF}.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki headless deneme; validatörler geçti.
+- Çalıştırılmayanlar: GUI demo (kullanıcının ekranında pencere açmamak için), insan gözüyle tarayıcı.
+- Git teslimi: Branch `feature/ai-manual-test-guide`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: none.
+- Açık riskler ve TBD: konteyner IP'si makineye göre değişir (betik yazdırır).
+- Sonraki adım: İlker rehberle dener; `sim-v0.2`.
+
 ## 2026-11-27 18:00 +03 — AI-GSUI-001 — Tespitlerimiz Zeynep'in ekranında canlı (ekran görüntüsüyle)
 
 - Kayıt durumu: COMPLETED

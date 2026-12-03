@@ -45,6 +45,7 @@
   - bilinmeyen sınıfı "(tanımsız sınıf)" olarak etiketliyor.
 
   Kalıcı çözüm MVP I12'de (İlker'in kararıyla).
+- Güncelleme 2026-11-27 (AI-MANUALTEST-001): davranış sahneye bağlı. Aynı köpek, test insanının 1.5 m önüne konduğunda (insan ve çanta da sahnedeyken) köpek için hiçbir tespit çıkmadı; yalnız insan %94 ve çanta %90 göründü (3 Ground Station okuması). 25 Kasım'daki 228/228 `person` yalnız köpekli sahnedeydi. İkisi de keşif gözlemi, ön kayıtlı değil.
 - Gönderen: Mustafa İlker Çınar (AI-PROBE-001; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Zeynep Çakır (UI'da `person` gösterimi), Oğuzhan Elmas (bilgi)
 - Görev sahibi: Mustafa İlker Çınar
