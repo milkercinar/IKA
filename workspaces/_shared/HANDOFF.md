@@ -20,6 +20,23 @@
   - `compatibility/mqtt_contract.yaml` 1.2.0'a aynı teslimde (topic `mapping_cloud`, qos 0, retain false).
   Araç tarafı hazır: ağ geçidi, sözleşmede konu görünce yayına başlar.
 - Kabul: Zeynep okuduğunu ve takvimini bu kayda yazar. Sözleşme 1.2.0 commit'i Zeynep'in tüketicisiyle birlikte.
+- Zeynep için uygulama ayrıntıları (2026-12-03 akşam; Oğuzhan Zeynep'e iletecek):
+  - **Sebep kodları nerede gelir:** `rover/{rover_id}/mission/status` (qos 1, retain). Görev biterken `state: "failed"`; kod `error_code`'da, açıklama `detail`'de. `detail` İngilizce ve şu cümleyle biter: "Stopped X.X m from the goal." (araç pozu yoksa bu cümle yok).
+  - **Öneri:** kartta Türkçe etiket büyük, `detail` küçük ya da açılır "ayrıntı" olarak; mesafe ayrı gösterilecekse `detail`'deki sayı okunabilir. Bilinmeyen yeni bir kod gelirse kodun kendisini göster (ileride kod eklenebilir).
+  - Bu kodlar için sözleşme ya da şema değişmez; bugün yapılabilir.
+  - **Canlı harita veri biçimi** (`data` alanları; şema `mapping_cloud.schema.json`):
+    - `frame_id` `"map"`, `map_stamp` (haritanın zamanı), `voxel_size_m` (0.2), `point_count`, `source_point_count`, `truncated`;
+    - `encoding`: her nokta 3 × uint16 little-endian (6 bayt, x y z sırasıyla), `points_b64` içinde base64;
+    - gerçek koordinat = `origin.{x_m,y_m,z_m}` + değer × `scale_m` (0.01 m). Renk yok (ADR 2026-11-28: canlı renkli bulut yok).
+    - Python karşılığı `rover_gateway/map_cloud.py` `decode_points`; tarayıcıda `Uint16Array` + `DataView` (little-endian) ile aynı hesap.
+  - **Boyut ve sıklık:** 5 s'de bir, en fazla 40 000 nokta: ham ~240 kB, base64 ile ~320 kB/mesaj (~64 kB/s). Mesaj olay akışına/günlüğe yazılmamalı. Arka uç yalnız sonuncuyu tutsun, panele ayrı uç noktadan ya da yalnız değiştiğinde versin.
+  - **qos 0, retain false:** yeni bağlanan istemci ilk haritayı en geç 5 s sonra alır. Panelde `map_stamp`'ten "harita yaşı" gösterilmesi önerilir; 15 s'den eski haritayı "bayat" diye işaretle (öneri, eşik sizin).
+  - **Nasıl denenir:**
+    1. `compatibility/mqtt_contract.yaml`'a `mapping_cloud` konusu eklenir (`path: "rover/{rover_id}/mapping/cloud"`, qos 0, retain false, şema yolu);
+    2. `sim.launch.py` ile sim + ağ geçidi açılır; ağ geçidi bu konuyu sözleşmede görünce kendiliğinden yayına başlar (araç tarafında ek ayar yok);
+    3. `interfaces/examples/mapping_cloud.json` sahte araç ve birim testleri için hazır örnek.
+  - Sözleşme 1.2.0 commit'i panel ve testlerle aynı teslimde olsun ki ağ geçidi yayına başlayıp tüketicisiz kalmasın. 1.2.0'ı da sen yazarsın (sözleşme değişikliği, ADR 2026-12-03 kabul edildi).
+  - Sorun olursa Rover Core (Oğuzhan) tarafı: ağ geçidi parametreleri `map_cloud_voxel_m`, `map_cloud_max_points`, `map_cloud_period_s` gerekirse ayarlanır.
 
 ## 2026-11-30 — Öncelik değişti: önce sağlamlık ve gerçekçi zemin (R18), renkli LiDAR (R17) sonra -> İlker (AI/Perception), herkes (bilgi)
 
