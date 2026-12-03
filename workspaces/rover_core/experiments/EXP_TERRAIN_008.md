@@ -37,6 +37,7 @@ Koşudan önce sabit (2026-12-03 22:00). Koşu sonrası değişmez. Eşikler tes
 2. `test_sim_terrain_slopes` ×10: **≥ 9 `PASSED`** (a 15°, b dönüş, c 25°, e 30° tırmanış, f 35° ret, d 35° operatör).
 3. `test_sim_terrain_mountain` ×10: **≥ 9 `PASSED`**, `MAX_GT_SLOPE_DEG` 22° dahil eşikler aynı. 32° sınırı aracı dağın dik yamaçlarına sokmamalı (en dik 28.6°).
 4. `test_sim_terrain_negative` ×5: **≥ 4/5 `PASSED`** (uçurum ve çukur kenarları yine kaçınılıyor).
+   - **Sapma (2026-12-04 00:50, koşudan önce):** çukur koşusu ~19 dk sürüyor. Bu ölçüt, 008'i de içeren son adayda EXP_TERRAIN_009 ölçüt 3 ile birlikte bir kez sınanır (×5, ≥ 4/5).
 
 Düşerse:
 

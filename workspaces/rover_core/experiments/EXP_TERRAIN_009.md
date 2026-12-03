@@ -60,7 +60,7 @@ Koşudan önce sabit (2026-12-03 23:00). Keşif koşuları sayılmaz; en çok 3 
 
 1. Birim testleri: `rover_navigation` (köprü dahil 30 test) ve `rover_simulation` dünya testleri hatasız.
 2. `test_sim_terrain_ditch` ×5: **≥ 4/5 `PASSED`**.
-3. `test_sim_terrain_negative` ×5: **≥ 4/5 `PASSED`**. Köprü, plato çukurunu (2 m), 1 m hendeği ve uçurumları açmamalı; testin gövde-çukur örtüşme ve düşme ölçütleri aynı.
+3. `test_sim_terrain_negative` ×5: **≥ 4/5 `PASSED`**. Bu aday 007/010/008'i de içerir; çukur kenarı denetimi bu üçü için de buradan sayılır (EXP_TERRAIN_007 ve 008'deki sapma notları). Köprü, plato çukurunu (2 m), 1 m hendeği ve uçurumları açmamalı; testin gövde-çukur örtüşme ve düşme ölçütleri aynı.
 4. Bilgi amaçlı (eşik değil): sayılan ditch koşularında hendek geçişindeki en büyük yunuslama ve çukur tabanındaki en düşük gerçek z.
 
 Düşerse:
