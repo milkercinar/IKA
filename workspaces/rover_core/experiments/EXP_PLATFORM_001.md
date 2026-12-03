@@ -32,3 +32,19 @@ Koşudan önce sabit (2026-12-02 23:10). Sonradan değişmez:
 - Sürücü (595.112.07 open) bu açılışta yeniden başlatmadan yüklenmişti.
 - Karar: deneme 1 sayılmaz. Aynı plan ve aynı ölçütle yeniden başlatmadan sonra baştan koşulur. Ölçüt değişmedi. Günlükler `~/ika_r18_runs/native1`.
 - İzlenecek: Xid 154 bellek baskısı olmadan da tekrar ederse sebep, ekran kartının çalışırken uykuya geçmesi (runtime D3) olabilir. O zaman `NVreg_DynamicPowerManagement` ayarı ayrı bir deneyle ele alınır.
+
+### Deneme 2 (2026-12-02 23:21–23:50, yeniden başlatma sonrası): 9/10, ölçüt karşılanmadı
+
+Ekran kartı çalışıyor (Xid yok; Gazebo `--headless-rendering` NVIDIA'da). Aday `91864b7`. Günlükler `~/ika_r18_runs/native2`.
+
+| Test | Sonuç | Süre (yerli) | EXP_PERF_001 ekran kartlı kapsayıcı | Ana ölçüler (ortalama / en kötü) | R18 C2 kapsayıcı (en kötü) |
+|---|---|---|---|---|---|
+| duman | 1/1 | 16 s | | | |
+| dağ | 3/3 | 233 / 221 / 223 s | 214 / 216 s | zirve 0.26 / 0.39 m, dönüş 0.15 / 0.21 m, harita hatası 0.28 / 0.40 m | zirve 0.42 m |
+| pürüz | 3/3 | 258 / 257 / 257 s | | şerit sonu 0.17 / 0.27 m, dönüş 0.30 / 0.47 m, harita hatası 0.75 / 1.03 m, geçilmez pay 0 | 0.43 / 0.46 / 1.33 m |
+| eşleme | **2/3** | 61 / 60 / 61 s | 56 / 56 s | konum hatası 0.010 / 0.015 m, geri çağırma 0.965, kesinlik 0.999 | |
+
+- Düşen koşu (eşleme 1): `test_4`, "/mapping/points is not updating live". Sürüş sonrası 3 sim-saniyede ≥2 harita yayını bekleniyor (yaklaşık 1 Hz); 1 geldi. Konum hatası 7 mm, harita doğru: düşen yalnız yayın sıklığı kontrolü.
+- Aynı dakikalarda süreç örneklemesi: `map_projection.py` ~%125, `glim_ground_thinning.py` ~%530 (26 iş parçacığı), `lio_map_bridge.py` ~%140 işlemci. Yayını yapan `map_projection` zamanlayıcısının bu yük altında gecikmesi olası sebep (doğrulanmadı). EXP_PERF_002 bunu ölçüyor.
+- Kapsayıcıdaki sonuçlarla parite: dağ ve pürüzün hata ölçüleri R18 C2 aralığında veya altında. Süreler ekran kartlı kapsayıcıya yakın (dağ +%5, eşleme +%8). Sim gerçek zaman oranıyla sınırlı, yerli kurulum hızı tek başına artırmıyor.
+- Karar: ölçüt (her koşu `PASSED`) karşılanmadı. Eşik değişmez. Yük düzeltmesinden (EXP_PERF_002) sonra aynı planla deneme 3.
