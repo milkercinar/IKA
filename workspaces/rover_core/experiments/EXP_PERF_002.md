@@ -31,7 +31,7 @@ Koşudan önce sabit (2026-12-02 23:35):
 
 ## Sonuçlar
 
-Koşu 2026-12-03 00:00–02:10 (dönüşümlü A/B, aynı anda tek Gazebo). Günlükler ve örnekler `~/ika_r18_runs/perf2` (`perf.tsv`, `*.top`, `*.gpu`).
+Koşu 2026-12-02 23:50 – 2026-12-03 00:20 (dönüşümlü A/B, aynı anda tek Gazebo). Günlükler ve örnekler `~/ika_r18_runs/perf2` (`perf.tsv`, `*.top`, `*.gpu`).
 
 | Test | Kol | Sonuç | Süre (s) | Meşgul çekirdek-s | 16 çekirdeğin % |
 |---|---|---|---|---|---|

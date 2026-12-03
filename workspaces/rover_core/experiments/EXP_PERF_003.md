@@ -6,7 +6,7 @@ EXP_PERF_002'de `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1` makinenin meşgul çe
 
 ## Hipotez ve karar ölçütü
 
-Koşudan önce sabit (2026-12-03 07:52). EXP_PERF_002 ile aynı:
+Koşudan önce sabit (2026-12-03 07:43). EXP_PERF_002 ile aynı:
 
 - Tek değişken: `OPENBLAS_NUM_THREADS=1` ve `OMP_NUM_THREADS=1` (B). A: değişken yok. İki kolda da `compatibility/cyclonedds.xml` 8 MiB ve `net.core.rmem_max=8388608` (EXP_NET_001).
 - Koşular: `test_sim_terrain_mountain` ×3 ve `test_sim_mapping` ×3 her kol, dönüşümlü A, B, A, B, A, B (önce dağ, sonra eşleme). Aynı anda tek Gazebo. Araç `~/ika_r18_runs/perf_tools/perf_runs.sh`.
@@ -25,7 +25,7 @@ Koşudan önce sabit (2026-12-03 07:52). EXP_PERF_002 ile aynı:
 
 ## Sonuçlar
 
-Koşu 2026-12-03 07:53–08:30. Günlükler `~/ika_r18_runs/perf3` (`perf.tsv`, `*.top`, `*.gpu`, `repeat_*`).
+Koşu 2026-12-03 07:43–08:13. Günlükler `~/ika_r18_runs/perf3` (`perf.tsv`, `*.top`, `*.gpu`, `repeat_*`).
 
 | Test | Kol | Sonuç | Süre (s) | Meşgul çekirdek-s | 16 çekirdeğin % |
 |---|---|---|---|---|---|

@@ -4,6 +4,36 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03 (sabah) — PLATFORM-VEG-065 — Sim yükü yarıya indi, harita yayını kaybı düzeldi, yerli 22.04 kabulü 10/10
+
+- Kayıt durumu: IN_PROGRESS (`feature/platform-gpu-native-humble`; `develop` teslimi sırada)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. "Performans testleri yap ve bu sistemin çok yormasını çöz, gerekiyorsa komple dockerdan çıkarabilirsin ... önceliğimiz bu sana attığım performans ve çalışma sistemi testleri"; "tamam devam et, durmadan hallet".
+- İstek ve kapsam: yerli kurulumun kabul testleri ve sim yükünü düşürmek. Lidar renklendirme (R17) ikincil, başlanmadı.
+- Başlangıç durumu: EXP_PLATFORM_001 deneme 2 9/10 (`test_4`); süreç örneklemesinde `glim_ground_thinning` ~5 çekirdek.
+- Ayrıntılı yapılanlar:
+  - EXP_PERF_002: OpenBLAS tek iş parçacığı; yük düştü ama B'de bir `test_4` düşüşü → ölçüt 1 karşılanmadı, benimsenmedi.
+  - Tanı: dinleyiciyle `/mapping/map` (güvenilir) ve `/mapping/points` (en iyi çaba) karşılaştırıldı; noktalar %7 kayboluyor, yayıncı zamanında.
+  - EXP_NET_001: 8 MiB DDS alım tamponu; kayıp 0/168 (A 3/169). Bu makinede `/etc/sysctl.d/60-ika-dds.conf` uygulandı.
+  - EXP_PERF_003: OpenBLAS tek iş parçacığı yeniden; 12/12, dağ −%43, eşleme −%59 çekirdek-s, süreler biraz kısa.
+  - EXP_PLATFORM_001 deneme 3: 10/10; ölçüler R18 C2 aralığında; makine %75 → %46.
+- Değiştirilen/oluşturulan dosyalar:
+  - `compatibility/cyclonedds.xml`, `scripts/native_env.sh`, `scripts/setup_native_humble.sh` (adım 5b), `docker/Dockerfile.sim`, `docker/Dockerfile.ros`;
+  - `docs/04_software/NATIVE_HUMBLE.md`, `docs/04_software/DEVELOPMENT_ENVIRONMENT.md`;
+  - `workspaces/rover_core/experiments/{EXP_PLATFORM_001,EXP_PERF_002,EXP_NET_001,EXP_PERF_003}.md`, `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `people/oguzhan_elmas/MVP_PLAN.md`, bu dosya.
+  - Repo dışında: `/etc/sysctl.d/60-ika-dds.conf`; tanı araçları `~/ika_r18_runs/perf_tools/` (`map_probe.py`, `probe_gaps.py`, zincir betikleri).
+- Kararlar ve contract etkisi: sözleşmeler (ROS 1.5.0, MQTT 1.1.0, payload 1.0.0), konu adları ve QoS değişmedi; test eşikleri değişmedi; güvenlik zincirine dokunulmadı. Her değişiklik koşudan önce yazılmış ölçütle benimsendi.
+- Doğrulama: EXP_PLATFORM_001 deneme 3 10/10; EXP_NET_001 4+4 (B kayıp 0); EXP_PERF_003 12/12; tanı 4/4; yerel CI doğrulayıcıları 6/6 (`~/venvs/ika-ci`); `bash -n` (`native_env.sh`, `setup_native_humble.sh`).
+- Çalıştırılmayanlar: sim kapsayıcısında yeni `ENV` ile koşu (imaj yeniden derlenmedi; yerli kurulum asıl yol); `colcon test`; Jetson'da sysctl; R17.
+- Git teslimi: `462da61`, `5709287`, `39d661e` ve bu kayıt `feature/platform-gpu-native-humble`'da; `origin` ve `develop` teslimi sırada.
+- Handoff ve bağımlılıklar: Docker kullanan ekip üyeleri ana makinede `net.core.rmem_max=8388608` ayarlamalı (yapmazlarsa hata yok, yalnız büyük bulutlar ara sıra kaybolur); sim imajı bir sonraki derlemede `ENV`'i alır.
+- Açık riskler ve TBD:
+  - EXP_PERF_002 zinciri 00:20'de bitti, oturum gece kesildi; sonuçlar 07:23'te işlendi.
+  - Geçici şifresiz sudo (`/etc/sudoers.d/90-ai-gecici`) hâlâ duruyor; kaldırılacak.
+  - Kullanıcı alanında `numpy` 1.26.4 ile sistem SciPy uyarısı; drone projesinin Humble uyarlaması.
+- Sonraki adım: `develop` teslimi → Oğuzhan kararları (güvenlik zinciri, incelenmemiş engel, `sim-v0.4`) → profiller P1–P4 → R17.
+
 ## 2026-12-02 (gece) — PLATFORM-VEG-065 — Ubuntu 22.04.5'e geçiş: programlar, sürücüler, yerli ROS Humble
 
 - Kayıt durumu: IN_PROGRESS (`feature/platform-gpu-native-humble`; kabul koşuları yeniden başlatma sonrasına kaldı)

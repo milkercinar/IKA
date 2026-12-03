@@ -48,3 +48,20 @@ Ekran kartı çalışıyor (Xid yok; Gazebo `--headless-rendering` NVIDIA'da). A
 - Aynı dakikalarda süreç örneklemesi: `map_projection.py` ~%125, `glim_ground_thinning.py` ~%530 (26 iş parçacığı), `lio_map_bridge.py` ~%140 işlemci. Yayını yapan `map_projection` zamanlayıcısının bu yük altında gecikmesi olası sebep (doğrulanmadı). EXP_PERF_002 bunu ölçüyor.
 - Kapsayıcıdaki sonuçlarla parite: dağ ve pürüzün hata ölçüleri R18 C2 aralığında veya altında. Süreler ekran kartlı kapsayıcıya yakın (dağ +%5, eşleme +%8). Sim gerçek zaman oranıyla sınırlı, yerli kurulum hızı tek başına artırmıyor.
 - Karar: ölçüt (her koşu `PASSED`) karşılanmadı. Eşik değişmez. Yük düzeltmesinden (EXP_PERF_002) sonra aynı planla deneme 3.
+
+### Deneme 3 (2026-12-03, yük ve DDS düzeltmeleriyle): plan
+
+Aynı plan, aynı ölçüt (her koşu `PASSED`; eşik gevşetilmez). Aday `39d661e`: EXP_NET_001 (8 MiB DDS alım tamponu, `net.core.rmem_max=8388608` bu makinede uygulandı) ve EXP_PERF_003 (`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`, `native_env.sh`). Her koşuda meşgul çekirdek-s de ölçülür (`perf_runs.sh`). Günlükler `~/ika_r18_runs/native3`.
+
+### Deneme 3 (2026-12-03 08:14–08:41): 10/10, ölçüt karşılandı
+
+| Test | Sonuç | Süre | Meşgul çekirdek-s (16 çekirdeğin %) | Ana ölçüler (her koşu) | Deneme 2 (aynı makine, düzeltmesiz) |
+|---|---|---|---|---|---|
+| duman | 1/1 | 23 s | 83 (%23) | | 1/1 |
+| dağ | 3/3 | 219 / 220 / 219 s | 1560 / 1587 / 1557 (%46) | zirve 0.42 / 0.36 / 0.47 m, dönüş 0.20 / 0.05 / 0.24 m, en büyük harita hatası 0.29 / 0.25 / 0.30 m | 3/3, ~%75 (EXP_PERF_002 A) |
+| pürüz | 3/3 | 262 / 259 / 256 s | 1867 / 1836 / 1825 (%46) | şerit sonu 0.38 / 0.03 / 0.26 m, dönüş 0.21 / 0.45 / 0.22 m, en büyük harita hatası 0.27 / 0.47 / 0.37 m, geçilmez pay 0 | 3/3 |
+| eşleme | 3/3 | 63 / 63 / 63 s | 322 / 318 / 320 (%32) | konum hatası 0.003 / 0.010 / 0.009 m, kesinlik 0.997–0.998, geri çağırma 1.000 | **2/3** (`test_4`), ~%72 |
+
+- Karar: ölçüt (her koşu `PASSED`) **karşılandı**. Yerli Ubuntu 22.04 + Humble kurulumu kapsayıcıyla aynı testleri geçiyor. Hata ölçüleri R18 C2 kapsayıcı aralığında (zirve en kötü 0.42 m'ye karşı 0.47 m; pürüz 0.43 / 0.46 / 1.33 m'ye karşı 0.38 / 0.45 / 0.47 m).
+- Yük: EXP_PERF_001'deki ekran kartlı kapsayıcı dağda ~%55 idi. Yerli kurulum + EXP_PERF_003 ile %46, süreler aynı. Kalan yükün büyüğü Gazebo (`ruby`/fizik) ve GLIM.
+- Deneme 2'deki `test_4` düşüşünün sebebi EXP_NET_001'de bulundu (DDS alım tamponu) ve düzeltildi. Günlükler `~/ika_r18_runs/native3`.

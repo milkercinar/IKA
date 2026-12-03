@@ -34,7 +34,7 @@ Koşudan önce sabit (2026-12-03 07:32):
 
 ## Sonuçlar
 
-Koşu 2026-12-03 07:33–07:46. Günlükler `~/ika_r18_runs/net1` (`results.tsv`, `probe_*.log`, `repeat_*`).
+Koşu 2026-12-03 07:33–07:43. Günlükler `~/ika_r18_runs/net1` (`results.tsv`, `probe_*.log`, `repeat_*`).
 
 | Kol | Sonuç | Süre (s) | Meşgul çekirdek-s | Kayıp `/mapping/points` (dinleyici) |
 |---|---|---|---|---|

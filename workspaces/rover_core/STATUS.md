@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-02 (öğleden sonra)
+Son güncelleme: 2026-12-03 (sabah)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-02 (öğleden sonra)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-03 sabah, `PLATFORM-VEG-065`, `feature/platform-gpu-native-humble`, henüz `develop`'ta değil):
+  - Makine Ubuntu 22.04.5 + yerli Humble. Kabul EXP_PLATFORM_001 deneme 3: duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3; ölçüler R18 C2 kapsayıcı aralığında.
+  - Yük (EXP_PERF_003): `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1` (`native_env.sh`, `Dockerfile.sim`, `Dockerfile.ros`). Dağ 2755 → 1579, eşleme 780 → 317 çekirdek-s; makine %75 → %46.
+  - `/mapping/points` kaybı (EXP_NET_001): 208 kB UDP alım tamponunda %7 örnek kaybı, `test_4` aralıklı düşüyordu. `cyclonedds.xml` 8 MiB ister; ana makinede `net.core.rmem_max=8388608` (`/etc/sysctl.d/60-ika-dds.conf`, Jetson ve kapsayıcı ana makineleri dahil).
 - Güncel (2026-12-02 öğleden sonra, `PLATFORM-VEG-065`, `feature/platform-gpu-native-humble`, henüz `develop`'ta değil):
   - Sim kapsayıcısına ekran kartı (EXP_PERF_001): düz dünyada CPU işi 4 kat az, engebeli dünyada %20–40 az. Kalan yük ROS yığını; Docker'ın kendi payı ihmal edilebilir.
   - Yerli Ubuntu 22.04 + Humble yolu (ADR 2026-12-02): kurulum betiği, sürüm bildirimi, `IKA_SIM_NATIVE=1` tekrar koşucusu. Oğuzhan bu akşam kuruyor; yedek alındı.

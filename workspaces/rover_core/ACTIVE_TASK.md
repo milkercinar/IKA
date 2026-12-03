@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-02 (gece)
+- Son güncelleme: 2026-12-03 (sabah)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -18,14 +18,14 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Yüksek otun içinden sürüş: V1 geçirgen örtü (EXP_VEG_001).
 - Mevcut kontrol noktası:
   - A bitti ve belgelendi.
-  - B: makine Ubuntu 22.04.5'te; `setup_native_humble.sh` çıkışı 0 (iki düzeltmeyle: bellek sınırlı derleme, `set -u`), `colcon build` 12/12. EXP_PLATFORM_001 deneme 1 geçersiz (ekran kartı Xid 154, yeniden başlatma gerekli).
+  - B: makine Ubuntu 22.04.5'te, yerli Humble. EXP_PLATFORM_001 deneme 3 10/10 (2026-12-03). Yük yarıya indi (EXP_PERF_003, OpenBLAS tek iş parçacığı); `test_4` aralıklı düşüşü DDS alım tamponuyla düzeldi (EXP_NET_001).
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
-- Son doğrulama: `test_terrain_hazards` 27/27; yerel CI doğrulayıcıları 6/6; çevrimdışı EXP_VEG_001 (ot şeridi + haritalama dünyası).
+- Son doğrulama: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
 - Açık:
   - Güvenlik zinciri kararı: Nav2 tarama katmanı ve ön durdurma bölgesi otu engel görüyor.
   - İncelenmemiş engel politikası (`cover_uninspected_cost`).
   - İnce sert kazık LiDAR ile ayrılmıyor.
   - R18 açıkları (GNSS bedeli, `sim-v0.4`).
-- Sonraki adım: yeniden başlatma → EXP_PLATFORM_001 (duman ×1; dağ, pürüz, eşleme ×3) → keşif 3 sonucu → Oğuzhan kararları (güvenlik zinciri, incelenmemiş engel) → 22.04 kurulumunda yerli doğrulama (duman ×1; dağ, pürüz, eşleme ×3) → profiller P1–P4 → R18 + platform teslimi → R17.
+- Sonraki adım: `develop` teslimi (yerel CI) → Oğuzhan kararları (güvenlik zinciri, incelenmemiş engel, `sim-v0.4`) → profiller P1–P4 → R18 teslimi → R17. Geçici şifresiz sudo kaldırılacak.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

@@ -1,5 +1,20 @@
 # Worklog - Rover Core
 
+## 2026-12-03 (sabah) - Sim yükü yarıya indi, `/mapping/points` kaybı düzeldi, yerli kabul 10/10
+
+- İnsan sorumlu: Oğuzhan Elmas ("Performans testleri yap ve bu sistemin çok yormasını çöz ... bu gücü elimizden geldiğince optimize edelim"; "tamam devam et, durmadan hallet")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` (dal `feature/platform-gpu-native-humble`)
+- Yapılanlar:
+  - EXP_PLATFORM_001 deneme 2 (yeniden başlatma sonrası): 9/10. Eşleme 1 `test_4` ("/mapping/points is not updating live") düştü.
+  - EXP_PERF_002 (OpenBLAS tek iş parçacığı): yük −%41 / −%58, ama B'nin bir eşleme koşusu aynı `test_4`'ten düştü → önceden yazılan ölçütle benimsenmedi.
+  - Tanı (`map_probe.py`): aynı zamanlayıcıda yayınlanan güvenilir `/mapping/map` hiç kaybolmuyor, en iyi çaba `/mapping/points` (750 kB'a kadar) %7 kayboluyor. Yayıncı zamanında; kayıp taşımada.
+  - EXP_NET_001: 8 MiB DDS alım tamponu (`cyclonedds.xml` + `net.core.rmem_max`). B 0/168 kayıp, A 3/169; benimsendi (`5709287`).
+  - EXP_PERF_003: OpenBLAS tek iş parçacığı yeniden, 12/12, dağ −%43, eşleme −%59; benimsendi (`39d661e`, `native_env.sh`, `Dockerfile.sim`, `Dockerfile.ros`).
+  - EXP_PLATFORM_001 deneme 3: duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3. Makine yükü %75 → %46.
+- Sonuç: yerli 22.04 + Humble kabul edildi; sim yarı yükle aynı sonuçları veriyor.
+- Not: EXP_PERF_002 zinciri 00:20'de bitti; oturum gece kesildiği için sonuç 07:23'te işlendi (07:00'ye kadar kesintisiz çalışma sözü tutulamadı).
+
 ## 2026-12-02 (gece) - Yerli Ubuntu 22.04 kurulumu (platform B), ilk kabul denemesi
 
 - İnsan sorumlu: Oğuzhan Elmas ("Oradaki her şeyi hallet ve kur"; "hiç durmadan gereken bütün sürücüleri, nvidia, ros falan filan ... benden onay beklemeden kur")
