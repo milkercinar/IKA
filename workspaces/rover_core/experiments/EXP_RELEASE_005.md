@@ -41,4 +41,13 @@ Sıra (tek Gazebo; koşu sırasında derleme/eşitleme yok):
 
 ## Sonuçlar
 
-(koşular sürüyor)
+### Deneme 1 (2026-12-03 15:02–16:13, aday `627be7e`) — BAŞARISIZ, seri durduruldu
+
+- `test_sim_terrain_slopes` ×10: **8/10** (ölçüt ≥ 9). Seri bu adayla geçemeyeceği için aşama 1'in kalanı koşulmadan durduruldu.
+- Koşu 7, (e): araç 25° platformdan doğu rampasıyla inerken (yunuslama 20.7°, yalpa 13.9°) RPP "collision ahead" verdi. Geri gitme de "Collision Ahead" ile durdu. Nav2 38 s'de vazgeçti; araç (26.18, 4.57), hedefe 7.99 m. Sonraki (d) adımı bu konumdan başladığı için o da bozuldu.
+- Koşu 8, (e): `ABORTED`, tırmanma yok, araç (19.21, 12.28), hedefe **4.03 m** (sınır 4.0).
+- (e)'nin on koşudaki bitiş mesafeleri: 3.91, 3.75, 3.79, 3.85, 3.90, 3.96, (7.99), 4.03, 3.99, 3.79 m.
+  - Kuzey/güney tarafı 3.75–3.90 m.
+  - Doğu/batı tarafı 3.91–4.03 m: rampa ucu platform ortasından 3.23 m, araç gövdesi uzunlamasına ~0.7 m daha.
+  - EXP_NAV_002'nin 4.0 m sınırı ön kayıtta 3.2–3.7 m hesabıyla konmuştu; doğu/batıdaki gövde payı hesaba katılmamıştı. Sınır değişikliği Oğuzhan onayı ister.
+- Diğer (a)–(d) adımları koşu 7 dışında hepsinde geçti; 25° tırmanış 10/10.

@@ -65,3 +65,12 @@ Koşudan önce sabit (2026-12-03 12:20). Koşu sonrası değişmez.
 4. Eğim, düz seyir, çukur, tarama ve pürüzlü zemin günlüklerinde `GoalReached`/BT yükleme hatası 0.
 
 Karar: operatör hedefi ağacı (en yakın ulaşılabilir nokta + `GoalReached`) ve gerekçeli bitiş kodları benimsendi.
+
+### Ek: (e) sınırı 4.0 → 4.5 m (Oğuzhan onayı, 2026-12-03 akşam)
+
+- Gerekçe: EXP_RELEASE_005 deneme 1'de (e) on koşuda 3.75–4.03 m bitti.
+  - Kuzey/güney tarafı 3.75–3.90 m.
+  - Doğu/batı tarafı 3.91–4.03 m: rampa ucu platform ortasından 3.23 m, araç gövdesi uzunlamasına ~0.7 m daha.
+  - 4.0 m sınırı ön kayıtta gövde payı hesaba katılmadan konmuştu.
+- Değişiklik: `test_sim_terrain_slopes.py` `APPROACH_MAX_M = 4.5`. Oğuzhan "4.5 m'ye çıkar" diye onayladı. Davranış değişmedi; yalnız ölçüt düzeltildi.
+- Bu ek, sınırın sonraki sayılı serilerden (EXP_RELEASE_005 deneme 2) **önce** konduğunu kaydeder.

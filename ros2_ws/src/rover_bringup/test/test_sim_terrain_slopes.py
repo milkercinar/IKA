@@ -64,7 +64,8 @@ GOAL_WALL_TIMEOUT_S = 900.0
 MAX_GOAL_ERROR_M = 0.6
 MIN_TOP_Z_M = 1.0              # truth base z on a 1.0 m platform (base_link 0.12 above it)
 STEEP_MAX_CLIMB_Z_M = 0.35     # e) never higher than this on the 30 deg lane
-APPROACH_MAX_M = 4.0           # e) ends at most this far from the 30 deg platform goal (EXP_NAV_002)
+APPROACH_MAX_M = 4.5           # e) ends at most this far from the 30 deg platform goal (EXP_NAV_002). Oğuzhan 2026-12-03
+#   approved 4.0 -> 4.5: the ramp ends 3.23 m from the goal and the hull adds ~0.7 m lengthwise (EXP_RELEASE_005)
 TELEOP_SPEED = 0.3
 TELEOP_WALL_S = 40.0
 TILT_STOP_MARGIN_DEG = 3.0     # d) truth pitch never beyond stop_deg + margin

@@ -147,6 +147,11 @@ class MapProjection(Node):
         self.anchor_gain = float(param("anchor_gain", 0.3))
         self.anchor_max_jump = float(param("anchor_max_jump_m", 0.25))
         self.anchor_rejected = 0
+        # EXP_TERRAIN_006: a scan whose anchor residual exceeds this is neither written into the map nor
+        # used for new anchors (its heights are off by about the residual; a few such scans won the
+        # lowest-voxel vote on the 25 deg down ramp and made it lethal). 0 = write every scan.
+        self.anchor_write_max = float(param("anchor_write_max_m", 0.0))
+        self.unregistered_skipped = 0
         self.ground_band = param("ground_band_m", 0.12)  # returns this close above the near lowest: ground
         self.z_offset = 0.0
         self.base_z = 0.0  # map z of base_link at the newest placed scan (with the contact correction)
@@ -189,6 +194,7 @@ class MapProjection(Node):
         # Diagnostics only: MAP_PROJECTION_DEBUG_DIR set -> the rule layers are saved on every publish.
         self.debug_dir = os.environ.get("MAP_PROJECTION_DEBUG_DIR")
         self.debug_count = 0
+        self.debug_registration = []  # (time, z_offset, residual, anchor cells) per scan, debug dumps only
 
         self.cells = int(round(size / self.res))
         self.origin = -size / 2.0
@@ -289,8 +295,12 @@ class MapProjection(Node):
         xyz = xyz[kept]
         close = np.hypot(in_base[kept, 0], in_base[kept, 1]) <= self.step_range
         in_map = xyz @ map_from_sensor[:3, :3].T + map_from_sensor[:3, 3]
-        if self.anchor_on:
-            self.register_height(in_map[close])
+        if self.anchor_on and not self.register_height(in_map[close]):
+            self.unregistered_skipped += 1
+            self.get_logger().warn(f"scan not written: its height disagrees with the ground anchors by more than "
+                                   f"{self.anchor_write_max:.2f} m ({self.unregistered_skipped} skipped so far)",
+                                   throttle_duration_sec=5.0)
+            return
         in_map[:, 2] += self.z_offset
         if self.cover is not None:
             self.cover_scans += 1
@@ -318,7 +328,8 @@ class MapProjection(Node):
 
     def register_height(self, near_map):
         """Ground-anchored height registration (R18): moves z_offset so this scan's near ground (in map,
-        before the offset) meets the frozen anchors, then feeds the cells not frozen yet."""
+        before the offset) meets the frozen anchors, then feeds the cells not frozen yet. False when the
+        scan's residual exceeds anchor_write_max_m: it must not be written and feeds no anchors."""
         shifted = near_map.copy()
         shifted[:, 2] += self.z_offset
         ids, ground = th.scan_ground(shifted, self.origin, self.res, self.cells, self.ground_band)
@@ -337,9 +348,15 @@ class MapProjection(Node):
                                            f"(adopted after {self.anchor_rejected} scans, {used} cells)")
                     step, self.anchor_rejected = -residual, 0
         self.z_offset += step
+        if self.debug_dir:
+            self.debug_registration.append((self.get_clock().now().nanoseconds * 1e-9, self.z_offset,
+                                            np.nan if residual is None else residual, used))
+        if self.anchor_write_max > 0 and residual is not None and abs(residual) > self.anchor_write_max:
+            return False
         flat_sum, flat_n = self.anchor_sum.reshape(-1), self.anchor_n.reshape(-1)
         flat_sum[ids[fresh]] += ground[fresh] + step
         flat_n[ids[fresh]] += 1
+        return True
 
     def band_scans(self, ground, low_m, high_m):
         """Per cell, the most scans any voxel returned in [low_m, high_m) above the local ground."""
@@ -514,6 +531,7 @@ class MapProjection(Node):
                                 slope_deg=np.degrees(slope), climbable=climbable, too_steep=self.too_steep,
                                 z_offset=np.array(self.z_offset), base_pose=np.array(self.base_pose or (0.0, 0.0, 0.0)),
                                 **({"cover_state": cover_state} if cover_state is not None else {}),
+                                registration=np.array(self.debug_registration, dtype=np.float64).reshape(-1, 4),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
 
