@@ -200,3 +200,33 @@ def test_tall_grass_enclosure_leaves_only_the_way_through_the_grass():
     start, goal = manifest["starts"]["tall_grass_field"], next(s for s in manifest["structures"] if s["id"] == "tall_grass_field_goal")["xy"]
     for x, y in (start[:2], goal):
         assert min(xs) < x < max(xs) and min(ys) < y < max(ys)       # both inside the walls
+
+
+def test_v09_ditch_lane_keeps_every_earlier_object_and_has_a_narrow_trench_and_a_walled_dip():
+    """EXP_TERRAIN_009: the ditch lane adds models only; the trench is a real gap down to the ground of the
+    configured width, the dip walls reach the deck height, and the only access to the deck is its ramp."""
+    old_cfg = {**CONFIG, "courses": {k: v for k, v in CONFIG["courses"].items() if k != "ditch_field"},
+               "starts": {k: v for k, v in CONFIG["starts"].items() if k != "ditch_field"}}
+    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
+    before, (sdf, manifest, _) = models(gen.generate(old_cfg)[0]), gen.generate(CONFIG)
+    after = models(sdf)
+    assert before and all(after.get(k) == v for k, v in before.items())
+    added = set(after) - set(before)
+    assert added and all(k.startswith("ditch_") for k in added)
+    cfg = CONFIG["courses"]["ditch_field"]
+    b = {name: (x, z, sx, sz) for name, x, y, z, p, sx, sy, sz in boxes(sdf) if name.startswith("ditch_deck")}
+    a_east = b["ditch_deck_a"][0] + b["ditch_deck_a"][2] / 2
+    b_west = b["ditch_deck_b"][0] - b["ditch_deck_b"][2] / 2
+    assert math.isclose(b_west - a_east, cfg["trench_width_m"], abs_tol=1e-3)
+    for x, z, sx, sz in b.values():
+        assert math.isclose(z + sz / 2, cfg["deck_height_m"], abs_tol=1e-3)
+    s = {x["id"]: x for x in manifest["structures"]}
+    dip = s["ditch_dip"]
+    run = cfg["deck_height_m"] / math.tan(math.radians(cfg["dip"]["deg"]))
+    assert math.isclose(dip["x_down"][1] - dip["x_down"][0], run, abs_tol=1e-3)
+    assert math.isclose(dip["x_bottom"][1] - dip["x_bottom"][0], cfg["dip"]["bottom_m"], abs_tol=1e-3)
+    walls = [(z, sz) for name, x, y, z, p, sx, sy, sz in boxes(sdf) if name.startswith("ditch_dip_wall_")]
+    assert len(walls) == 2 and all(math.isclose(z + sz / 2, cfg["deck_height_m"], abs_tol=1e-3) for z, sz in walls)
+    assert "ditch_field" in manifest["starts"]
+    goal = s["ditch_field_goal"]["xy"]
+    assert dip["x_up"][1] < goal[0] < s["ditch_deck"]["polygon"][1][0]

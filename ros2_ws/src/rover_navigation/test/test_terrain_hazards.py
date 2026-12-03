@@ -453,3 +453,64 @@ def test_restore_edges_keeps_the_corners_of_a_steep_area_and_drops_isolated_cell
     assert plain.sum() == 12 and not plain[2, 2] and not plain[5, 5]
     kept = th.supported_steep(over, 5, restore_edges=True)
     assert kept[2:6, 2:6].all() and kept.sum() == 16
+def test_narrow_trench_is_bridged_but_wide_trench_pit_and_cliff_are_not():
+    """EXP_TERRAIN_009: a 2-3 cell trench across a level deck is bridged at deck height; a 5-cell trench, a
+    10-cell pit, a cliff (lower ground on one side) and a raised box are not."""
+    deck = np.full((20, 30), 0.5)
+    valid = np.ones(deck.shape, dtype=bool)
+    narrow = deck.copy()
+    narrow[:, 10:12] = 0.0                        # 2 cells deep
+    narrow[:, 20:22] = np.nan                     # 2 cells never returned
+    v = valid.copy()
+    v[:, 20:22] = False
+    bridged, out = th.bridge_narrow_gaps(narrow, v, 3, 0.2)
+    assert bridged[:, 10:12].all() and bridged[:, 20:22].all()
+    assert np.allclose(out[:, 10:12], 0.5) and np.allclose(out[:, 20:22], 0.5)
+    assert bridged.sum() == 4 * 20
+
+    wide = deck.copy()
+    wide[:, 10:15] = 0.0
+    assert not th.bridge_narrow_gaps(wide, valid, 3, 0.2)[0].any()
+
+    pit = deck.copy()
+    pit[5:15, 10:20] = 0.0
+    assert not th.bridge_narrow_gaps(pit, valid, 3, 0.2)[0].any()
+
+    cliff = deck.copy()
+    cliff[:, 12:] = 0.0                           # deck edge, lower ground beyond
+    cliff[:, 10:12] = np.nan
+    v = valid.copy()
+    v[:, 10:12] = False
+    assert not th.bridge_narrow_gaps(cliff, v, 3, 0.2)[0].any()
+
+    box = deck.copy()
+    box[:, 10:12] = 1.2                           # higher, not a gap
+    assert not th.bridge_narrow_gaps(box, valid, 3, 0.2)[0].any()
+    assert not th.bridge_narrow_gaps(narrow, v, 0, 0.2)[0].any()
+
+
+def test_bridge_needs_close_level_ends_below_canopy_and_a_floor_below_the_rover():
+    """EXP_TERRAIN_009: ground between two boulders (floor not below the rover's level), a gap under a canopy,
+    a gap whose ends were not seen from close by and a never-returned run outside the near view stay as they are."""
+    ground = np.zeros((10, 30))
+    valid = np.ones(ground.shape, dtype=bool)
+    boulders = ground.copy()
+    boulders[:, 8:10] = 0.5
+    boulders[:, 12:14] = 0.5                      # 2 ground cells between two boulder tops
+    assert th.bridge_narrow_gaps(boulders, valid, 3, 0.2)[0][:, 10:12].all()          # unconstrained
+    assert not th.bridge_narrow_gaps(boulders, valid, 3, 0.2, floor_max=0.0 - 0.2)[0].any()
+    canopy = ground.copy()
+    canopy[:, 8:10] = 4.0
+    canopy[:, 12:14] = 4.0
+    assert not th.bridge_narrow_gaps(canopy, valid, 3, 0.2, end_max=0.5)[0].any()
+    deck = np.full((10, 30), 0.5)
+    deck[:, 10:12] = 0.0
+    far = np.ones(deck.shape, dtype=bool)
+    far[:, 9] = False                             # one end not seen from close by
+    assert not th.bridge_narrow_gaps(deck, valid, 3, 0.2, end_ok=far)[0].any()
+    assert th.bridge_narrow_gaps(deck, valid, 3, 0.2, end_ok=np.ones_like(far), end_max=1.0, floor_max=0.3)[0][:, 10:12].all()
+    unobserved = valid.copy()
+    unobserved[:, 10:12] = False
+    out_of_view = np.zeros(deck.shape, dtype=bool)
+    assert not th.bridge_narrow_gaps(deck, unobserved, 3, 0.2, unseen_ok=out_of_view)[0].any()
+    assert th.bridge_narrow_gaps(deck, unobserved, 3, 0.2, unseen_ok=~out_of_view)[0][:, 10:12].all()

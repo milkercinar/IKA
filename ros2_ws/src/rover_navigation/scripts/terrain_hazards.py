@@ -206,6 +206,68 @@ def fill_gaps(height: np.ndarray, valid: np.ndarray, min_neighbours: int = 5, ma
     return filled, out
 
 
+def _shift(a: np.ndarray, k: int, axis: int, fill):
+    """b[i] = a[i + k] along axis; fill where i + k is outside the grid."""
+    out = np.full(a.shape, fill, dtype=a.dtype)
+    n = a.shape[axis]
+    if abs(k) >= n:
+        return out
+    src, dst = [slice(None)] * a.ndim, [slice(None)] * a.ndim
+    if k >= 0:
+        src[axis], dst[axis] = slice(k, None), slice(0, n - k)
+    else:
+        src[axis], dst[axis] = slice(0, n + k), slice(-k, None)
+    out[tuple(dst)] = a[tuple(src)]
+    return out
+
+
+def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, max_step_m: float,
+                       end_ok: np.ndarray | None = None, unseen_ok: np.ndarray | None = None,
+                       end_max: float = np.inf, floor_max: float = np.inf):
+    """EXP_TERRAIN_009: a narrow gap the tracks span. Along a grid row or column, a run of at most max_cells
+    gap cells between two end cells is bridged: its cells take the mean end height.
+    - ends: valid, end_ok (e.g. seen from close by), not above end_max (a canopy), heights within max_step_m;
+    - gap cells: valid and lower than both ends by more than max_step_m and below floor_max (deeper than the
+      rover's own level: the ground between two boulders is not a gap), or not valid and unseen_ok (never
+      returned although in the near view).
+    A wider run (a pit, a wide trench), unequal ends (a cliff edge, a drop to lower ground) or any end that is
+    itself in a hole keep the gap. Returns (bridged mask, heights with the bridged cells set)."""
+    bridged = np.zeros(height.shape, dtype=bool)
+    out = np.array(height, dtype=float, copy=True)
+    if max_cells <= 0:
+        return bridged, out
+    h = np.where(valid, height, np.nan)
+    ends = valid & (np.ones(valid.shape, dtype=bool) if end_ok is None else end_ok)
+    with np.errstate(invalid="ignore"):
+        ends &= ~(h > end_max)
+    unseen = ~valid & (np.ones(valid.shape, dtype=bool) if unseen_ok is None else unseen_ok)
+    with np.errstate(invalid="ignore"):
+        deep = valid & (h < floor_max)
+    for axis in (0, 1):
+        ends_b = {d: (_shift(ends, -d, axis, False), _shift(h, -d, axis, np.nan)) for d in range(1, max_cells + 1)}
+        ends_f = {d: (_shift(ends, d, axis, False), _shift(h, d, axis, np.nan)) for d in range(1, max_cells + 1)}
+        gap_cells = {j: (_shift(unseen, j, axis, False), _shift(deep, j, axis, False), _shift(h, j, axis, np.nan))
+                     for j in range(-max_cells + 1, max_cells)}
+        level = np.full(height.shape, np.nan)
+        for back in range(1, max_cells + 1):
+            for fwd in range(1, max_cells + 2 - back):
+                vb, hb = ends_b[back]
+                vf, hf = ends_f[fwd]
+                with np.errstate(invalid="ignore"):
+                    ok = vb & vf & (np.abs(hb - hf) <= max_step_m)
+                    floor = np.fmin(hb, hf) - max_step_m
+                    # every cell of the run (offsets -back+1 .. fwd-1, this one included) is in the gap
+                    for j in range(-back + 1, fwd):
+                        uj, dj, hj = gap_cells[j]
+                        ok &= uj | (dj & (hj < floor))
+                new = ok & np.isnan(level)
+                level[new] = ((hb + hf) / 2.0)[new]
+        hit = np.isfinite(level)
+        out[hit & ~bridged] = level[hit & ~bridged]
+        bridged |= hit
+    return bridged, out
+
+
 def step_hazard(ground: np.ndarray, ground_seen: np.ndarray, max_step_m: float) -> np.ndarray:
     """Cells on either side of a ground step higher than max_step_m."""
     return ground_seen & (neighbour_max_abs_diff(ground, ground_seen) > max_step_m)

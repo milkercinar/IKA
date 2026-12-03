@@ -576,6 +576,50 @@ def tall_grass_field(w: World, cfg, name="tall_grass"):
                              "polygon": rect(ex0 - t, ex1 + t, ey0 - t, ey1 + t)})
 
 
+def ditch_field(w: World, cfg):
+    """EXP_TERRAIN_009 (Oğuzhan 2026-12-03: "çukuru da aynı şekilde", as far as the rover can): a raised deck lane
+    (access ramp up from the ground) cut by a narrow trench the 1.3 m tracks bridge and by a dip with sloped walls
+    the rover drives down into and up out of. Both reach the ground plane (deck height deep). The deck ends in a
+    drop-off beyond the goal, the dip is walled at its sides (no way in from the ground): the only way to the goal
+    is across the trench and through the dip. Simulation placeholders, not a vehicle capability claim."""
+    ox, oy = cfg["origin"]
+    h, width = cfg["deck_height_m"], cfg["lane_width_m"]
+    half = width / 2
+    x = w.ramp("ditch_access", ox, oy, 0.0, h, math.radians(cfg["access_ramp_deg"]), width)
+    w.structures.append({"id": "ditch_access", "kind": "ramp", "deg": cfg["access_ramp_deg"],
+                         "polygon": rect(ox, x, oy - half, oy + half)})
+    a1 = x + cfg["deck_a_m"]
+    w.box("ditch_deck_a", ((x + a1) / 2, oy, h / 2), (0, 0, 0), (a1 - x, width, h), "plateau")
+    t1 = a1 + cfg["trench_width_m"]
+    w.hazards.append({"id": "ditch_trench", "kind": "narrow_trench", "depth_m": h, "width_m": cfg["trench_width_m"],
+                      "polygon": rect(a1, t1, oy - half, oy + half)})
+    w.structures.append({"id": "ditch_trench", "kind": "ditch_trench", "polygon": rect(a1, t1, oy - half, oy + half)})
+    b1 = t1 + cfg["deck_b_m"]
+    w.box("ditch_deck_b", ((t1 + b1) / 2, oy, h / 2), (0, 0, 0), (b1 - t1, width, h), "plateau")
+    dip = cfg["dip"]
+    theta = math.radians(dip["deg"])
+    run = h / math.tan(theta)
+    # down: the slab's top face falls from deck height at b1 to the ground; up: rises from the bottom back to the deck
+    w.ramp("ditch_dip_down", b1, oy, 0.0, h, theta, width, ascending=False)
+    bottom1 = b1 + run + dip["bottom_m"]
+    c0 = w.ramp("ditch_dip_up", bottom1, oy, 0.0, h, theta, width)
+    wt = dip["wall_thickness_m"]
+    for side, sy in (("s", oy - half - wt / 2), ("n", oy + half + wt / 2)):
+        w.box(f"ditch_dip_wall_{side}", ((b1 + c0) / 2, sy, h / 2), (0, 0, 0), (c0 - b1, wt, h), "wall")
+    w.structures.append({"id": "ditch_dip", "kind": "ditch_dip", "deg": dip["deg"], "depth_m": h,
+                         "polygon": rect(b1, c0, oy - half, oy + half),
+                         "x_down": [round(b1, 4), round(b1 + run, 4)], "x_bottom": [round(b1 + run, 4), round(bottom1, 4)],
+                         "x_up": [round(bottom1, 4), round(c0, 4)]})
+    c1 = c0 + cfg["deck_c_m"]
+    w.box("ditch_deck_c", ((c0 + c1) / 2, oy, h / 2), (0, 0, 0), (c1 - c0, width, h), "plateau")
+    w.structures.append({"id": "ditch_deck", "kind": "deck", "height_m": h, "polygon": rect(x, c1, oy - half, oy + half)})
+    w.structures.append({"id": "ditch_field_goal", "kind": "goal", "xy": [round(c1 - cfg["goal_from_end_m"], 3), oy],
+                         "polygon": rect(c0, c1, oy - half, oy + half)})
+    w.hazards.append({"id": "ditch_deck_edge", "kind": "cliff_edge", "drop_m": h,
+                      "polygon": rect(x, c1, oy - half, oy + half),
+                      "note": "leaving the deck sideways or past its east end is a fall"})
+
+
 def slippery_field(w: World, cfg):
     """R18.5 Z4: a low-friction lane (mud / wet grass placeholder): a flat mesh slab cfg['raise_m'] above the
     ground with a tapered rim and friction cfg['mu'], so the tracks slip on it. Simulation placeholder."""
@@ -800,6 +844,8 @@ def generate(config: dict):
         tall_grass_field(w, courses["tall_grass_field"])
     if "low_grass_field" in courses:
         tall_grass_field(w, courses["low_grass_field"], name="low_grass")
+    if "ditch_field" in courses:
+        ditch_field(w, courses["ditch_field"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,

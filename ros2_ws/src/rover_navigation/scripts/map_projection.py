@@ -107,6 +107,10 @@ class MapProjection(Node):
         self.self_box_max = np.array(param("self_box_max", [0.9, 0.44, 0.75]))
         # R16 rough terrain (ADR 2026-11-24), simulation placeholders.
         self.max_step = param("max_step_m", 0.2)
+        # EXP_TERRAIN_009: a gap of at most bridge_max_gap_m between level ground (a narrow trench) is bridged at
+        # bridge_cost; 0 = off (every gap is a step/shadow hazard as before).
+        self.bridge_cells = int(math.floor(param("bridge_max_gap_m", 0.0) / self.res + 1e-6))
+        self.bridge_cost = float(param("bridge_cost", 0.9))
         self.shadow_r_min = param("shadow_range_min_m", 1.0)
         self.shadow_r_max = param("shadow_range_max_m", 4.0)
         self.shadow_half_fov = math.radians(param("shadow_half_fov_deg", 60.0))
@@ -383,6 +387,18 @@ class MapProjection(Node):
         # R16: the ground surface is voted (lowest voxel seen in enough scans), not the raw minimum.
         lowest = th.voted_lowest(self.voxel_scans, self.cell_scans, self.z_min, self.z_bin, self.min_voxel_scans,
                                  self.ground_min_share, self.lowest)
+        # EXP_TERRAIN_009: narrow gaps the tracks span become ground at the level of their edges before anything
+        # else, so neither their edges (steps, an obstacle band measured from the gap floor) nor their interior
+        # (shadow, slope) is lethal; they get bridge_cost below.
+        # Ends seen from close by and below a canopy; the gap floor deeper than the rover's own ground (not the
+        # ground between two boulders); never-returned gap cells only where the near view looked (shadows).
+        rover_ground = self.base_z - self.ground_below_base
+        bridged, lowest = th.bridge_narrow_gaps(lowest, observed, self.bridge_cells, self.max_step,
+                                                end_ok=np.isfinite(self.near_lowest),
+                                                unseen_ok=(self.in_view >= self.shadow_min_views) & ~self.driven,
+                                                end_max=self.base_z + self.overhead_above_base,
+                                                floor_max=rover_ground - self.max_step)
+        observed = observed | bridged
         # Local ground is the lowest return in a small window. Where that is more
         # than the obstacle band above the lowest return in a wider window, the
         # small window saw only overhead returns (e.g. under a canopy), so the
@@ -491,6 +507,8 @@ class MapProjection(Node):
         shadow = th.shadow_hazard(observed | gap, self.in_view, self.driven, self.shadow_min_views, low_edge)
         traversability[step] = 100
         traversability[shadow] = 100
+        bridge = bridged & (traversability >= 0) & (traversability < 100)
+        traversability[bridge] = np.maximum(traversability[bridge], int(round(99 * self.bridge_cost)))
         traversability[obstacle] = 100
         # A /mapping/map obstacle stays lethal unless it is slope-explained ground connected to observed
         # ground (a ramp or hillside); the flat top of a box is surrounded by its edges and stays lethal.
@@ -536,6 +554,7 @@ class MapProjection(Node):
                                 slope_deg=np.degrees(slope), climbable=climbable, too_steep=self.too_steep,
                                 z_offset=np.array(self.z_offset), base_pose=np.array(self.base_pose or (0.0, 0.0, 0.0)),
                                 **({"cover_state": cover_state} if cover_state is not None else {}),
+                                bridged=bridged,
                                 registration=np.array(self.debug_registration, dtype=np.float64).reshape(-1, 4),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
