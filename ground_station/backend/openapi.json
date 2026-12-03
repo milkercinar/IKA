@@ -558,6 +558,54 @@
         "summary": "Health"
       }
     },
+    "/api/map/live": {
+      "get": {
+        "operationId": "live_map_api_map_live_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "known",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Known"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Live Map Api Map Live Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Live Map"
+      }
+    },
     "/api/missions": {
       "get": {
         "operationId": "missions_api_missions_get",

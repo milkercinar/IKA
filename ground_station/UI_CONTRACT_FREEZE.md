@@ -9,11 +9,12 @@ changes, so the change has to be written down here in the same PR.
 ## Frozen
 
 - **Wire contract (not owned by the Ground Station):** MQTT registry `compatibility/mqtt_contract.yaml`
-  1.1.0, payload schemas `interfaces/schemas/` 1.0.0. The Ground Station only reads them.
+  1.2.0 (was 1.1.0 at the freeze; see "Additive changes"), payload schemas `interfaces/schemas/` 1.0.0.
+  The Ground Station only reads them.
 - **HTTP routes** (`ground_station/backend/README.md` has the bodies and answers):
   `GET /api/health`, `GET /api/rover`, `GET /api/missions`, `POST /api/missions/navigate`,
   `POST /api/missions/survey`, `POST /api/missions/{mission_id}/stop`, `POST /api/missions/return_home`,
-  `GET /api/cloud`, `GET /api/cloud/{name}`, `GET /api/bags`, `GET /api/bags/{bag_name}/files/{filename}`,
+  `GET /api/cloud`, `GET /api/cloud/{name}`, `GET /api/map/live`, `GET /api/bags`, `GET /api/bags/{bag_name}/files/{filename}`,
   `GET /api/hardware`, `GET /api/gnss`, `GET /api/video`, `GET /api/gateway`, `POST /api/drafts`,
   `GET /api/drafts`, `POST /api/drafts/{draft_id}/approve`, `POST /api/drafts/{draft_id}/reject`,
   `GET /api/events`.
@@ -34,10 +35,19 @@ changes, so the change has to be written down here in the same PR.
   The HTTP schema is now written to `ground_station/backend/openapi.json` (`tests/test_handoff.py`
   keeps it equal to the code and checks every route is listed above).
 
+- **MQTT 1.2.0 live 3D map (GS-LIVE-MAP-001, ADR 2026-12-03 "Canlı 3B Harita Yer İstasyonunda"):** the
+  registry gets one inbound topic, `mapping_cloud` (`rover/{rover_id}/mapping/cloud`, qos 0, not retained,
+  `interfaces/schemas/mapping_cloud.schema.json`). One new route, `GET /api/map/live?known=<message_id>`:
+  the newest map's facts (`in_contract`, `available`, `message_id`, `map_stamp`, `age_s`, `stale`,
+  `stale_after_s` = 15, counts, `origin`, `scale_m`) and `points_b64` only when `known` is not the newest
+  map. The map (~320 kB) is not in `/api/rover`, not on `/ws` and not in the event log (one
+  `live_map_first` event per backend run). Additive; no route, field, WebSocket type or error code was
+  removed or renamed.
+
 ## Not frozen (still TBD, outside the Ground Station)
 
 Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`
-ADR and the Gazebo camera publisher, 3D map transport, database, roles/permissions.
+ADR and the Gazebo camera publisher, colorized 3D map upload (T5, R17.5), database, roles/permissions.
 Filling these in is configuration (an endpoint file), not a UI contract change.
 
 ## Demo and tests kept green

@@ -101,6 +101,8 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/operation.ts` | Pure: tabs, "why missing" texts, state words, km/h, battery text, mission area summary, clock |
 | `src/survey.ts` | Pure: polygon checks, survey layers of the current mission, uncertain vs suspected |
 | `src/SurveyPanel.tsx` | Survey phase, progress, area bar, suspected / uncertain counts |
+| `src/liveMap.ts` | Pure: live 3D map (MQTT 1.2.0 `mapping_cloud`): unpack `points_b64` (uint16 LE x y z cm + origin), height colours, live/stale/waiting state, Turkish texts |
+| `src/useLiveMap.ts` | Polls `GET /api/map/live` every 2 s while a 3D panel is open; downloads the points only when the map changed |
 | `src/gnss.ts` | Pure: low-GNSS-fix guard, position source and RTK fix text (fix is unknown in contract 1.1.0) |
 | `src/hardware.ts` | Pure: hardware delivery groups in fixed order, badge colours |
 | `src/HardwarePanel.tsx` | Hardware delivery status panel (read-only, from bom.yaml) |

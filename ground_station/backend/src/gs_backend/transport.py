@@ -29,6 +29,7 @@ import paho.mqtt.client as mqtt
 from .config import Settings
 from .contract import Contract, ContractError
 from .events import EventLog, RoverWatch, command_text, duration_text
+from .live_map import TOPIC_KEY as LIVE_MAP_KEY
 from .state import RoverState, Verdict
 
 log = logging.getLogger("gs_backend.transport")
@@ -196,7 +197,19 @@ class RoverTransport:
             log.warning("Ignoring message on unexpected topic %s", path)
             return Verdict.SCHEMA_INVALID
         verdict, message = self.state.ingest(topic, payload, retained)
-        if verdict == Verdict.ACCEPTED:
+        if verdict == Verdict.ACCEPTED and topic.key == LIVE_MAP_KEY:
+            # MQTT 1.2.0 live 3D map: ~320 kB, so it is not pushed on the WebSocket;
+            # the 3D panel fetches it from GET /api/map/live (live_map.py).
+            self.watch.on_accepted(topic.key, message)
+            if self.state.live_map.count == 1:
+                data = message["data"]
+                self.events.add(
+                    "live_map_first",
+                    f"Canlı 3B harita gelmeye başladı ({data['point_count']} nokta, "
+                    f"{data['voxel_size_m']:g} m voksel{', kırpılmış' if data['truncated'] else ''})",
+                    category="data",
+                )
+        elif verdict == Verdict.ACCEPTED:
             self._emit({"type": "rover_message", "topic": topic.key, "message": message})
             self.watch.on_accepted(topic.key, message)
         else:

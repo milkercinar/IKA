@@ -668,3 +668,11 @@ button.wide { width: 100%; margin-top: 4px; }
   .clock { padding-left: 10px; }
 }
 @media (max-width: 1360px) { .nav-tab { padding: 6px 7px; font-size: 12px; } .brand span { display: none; } }
+
+/* MQTT 1.2.0 live 3D map (GS-LIVE-MAP-001): state chip in the 3D panel head. */
+.live-chip { display: inline-block; font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 4px; margin-left: 8px; white-space: nowrap; text-transform: none; letter-spacing: 0.02em; vertical-align: middle; border: 1px solid var(--line-2); color: var(--muted); }
+.live-chip.live-live { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.live-chip.live-live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); margin-right: 5px; vertical-align: 1px; }
+.live-chip.live-stale { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
+.live-chip.live-error, .live-chip.live-no_contract { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
+.ops .map-head h2 .live-chip { display: inline-block; }
