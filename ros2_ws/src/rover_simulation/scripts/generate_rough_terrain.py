@@ -18,6 +18,7 @@ import math
 from pathlib import Path
 
 import numpy as np
+from scipy.ndimage import minimum_filter
 import yaml
 
 HEADER = """<?xml version="1.0"?>
@@ -64,7 +65,8 @@ HEADER = """<?xml version="1.0"?>
 """
 FOOTER = "  </world>\n</sdf>\n"
 COLORS = {"bark": "0.30 0.22 0.15", "leaves": "0.20 0.34 0.15", "ground": "0.55 0.52 0.45", "ramp": "0.50 0.45 0.38", "plateau": "0.47 0.42 0.35",
-          "stair": "0.60 0.60 0.62", "wall": "0.45 0.45 0.50", "rock": "0.42 0.40 0.37", "step": "0.55 0.55 0.58"}
+          "stair": "0.60 0.60 0.62", "wall": "0.45 0.45 0.50", "rock": "0.42 0.40 0.37", "step": "0.55 0.55 0.58",
+          "soil": "0.50 0.44 0.36", "gravel": "0.58 0.56 0.52", "grass": "0.36 0.48 0.20", "mud": "0.38 0.31 0.24"}
 
 
 MOUNTAIN = "ika_rough_mountain"
@@ -103,13 +105,15 @@ class World:
             f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse>"
             f"</material></visual></link></model>\n")
 
-    def ground(self):
+    def ground(self, size_m=200.0):
+        """Flat ground plane; its visual must cover every course (the GPU LiDAR sees visuals only)."""
         rgb = COLORS["ground"]
         self.parts.append(
             "    <model name=\"ground_plane\"><static>true</static><link name=\"link\">"
-            "<collision name=\"collision\"><geometry><plane><normal>0 0 1</normal><size>200 200</size></plane>"
+            f"<collision name=\"collision\"><geometry><plane><normal>0 0 1</normal><size>{size_m:g} {size_m:g}</size></plane>"
             f"</geometry>{self.friction()}</collision>"
-            "<visual name=\"visual\"><geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>"
+            "<visual name=\"visual\"><geometry><plane><normal>0 0 1</normal>"
+            f"<size>{size_m:g} {size_m:g}</size></plane></geometry>"
             f"<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>"
             "</link></model>\n")
 
@@ -324,34 +328,109 @@ def mountain_heights(cfg):
     return xs, ys, Z
 
 
-def mountain(w: World, cfg):
-    xs, ys, Z = mountain_heights(cfg)
+def heightfield(w: World, model: str, xs, ys, Z, color: str, mu=None):
+    """A static triangle-mesh surface (OBJ with vertex normals) as its own model; returns (gx, gy)."""
     step = xs[1] - xs[0]
     gy, gx = np.gradient(Z, step)
     norm = np.sqrt(gx * gx + gy * gy + 1.0)
-    n = len(xs)
-    lines = ["o mountain"]
-    for i in range(n):
-        for j in range(n):
+    nx, ny = len(xs), len(ys)
+    lines = [f"o {'mountain' if model == MOUNTAIN else model}"]
+    for i in range(ny):
+        for j in range(nx):
             lines.append(f"v {xs[j]:.3f} {ys[i]:.3f} {Z[i, j]:.4f}")
-    for i in range(n):
-        for j in range(n):
+    for i in range(ny):
+        for j in range(nx):
             lines.append(f"vn {-gx[i, j] / norm[i, j]:.5f} {-gy[i, j] / norm[i, j]:.5f} {1 / norm[i, j]:.5f}")
-    for i in range(n - 1):
-        for j in range(n - 1):
-            a = i * n + j + 1
-            b, c, d = a + 1, a + n, a + n + 1
+    for i in range(ny - 1):
+        for j in range(nx - 1):
+            a = i * nx + j + 1
+            b, c, d = a + 1, a + nx, a + nx + 1
             lines.append(f"f {a}//{a} {b}//{b} {c}//{c}")
             lines.append(f"f {b}//{b} {d}//{d} {c}//{c}")
-    geo = f"<geometry><mesh><uri>model://{MOUNTAIN}/meshes/mountain.obj</uri></mesh></geometry>"
-    rgb = COLORS["plateau"]
-    w.files[f"models/{MOUNTAIN}/meshes/mountain.obj"] = "\n".join(lines) + "\n"
-    w.files[f"models/{MOUNTAIN}/model.config"] = MODEL_CONFIG.format(name=MOUNTAIN)
-    w.files[f"models/{MOUNTAIN}/model.sdf"] = (
-        f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{MOUNTAIN}\"><static>true</static>"
-        f"<link name=\"link\"><collision name=\"collision\">{geo}{w.friction()}</collision>"
+    mesh = "mountain.obj" if model == MOUNTAIN else f"{model}.obj"
+    geo = f"<geometry><mesh><uri>model://{model}/meshes/{mesh}</uri></mesh></geometry>"
+    rgb = COLORS[color]
+    friction = w.friction() if mu is None else World(mu).friction()
+    w.files[f"models/{model}/meshes/{mesh}"] = "\n".join(lines) + "\n"
+    w.files[f"models/{model}/model.config"] = MODEL_CONFIG.format(name=model)
+    w.files[f"models/{model}/model.sdf"] = (
+        f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{model}\"><static>true</static>"
+        f"<link name=\"link\"><collision name=\"collision\">{geo}{friction}</collision>"
         f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
         f"</visual></link></model></sdf>\n")
+    return gx, gy
+
+
+def rot_xyz(roll: float, pitch: float, yaw: float) -> np.ndarray:
+    """SDF pose rotation (fixed-axis roll, pitch, yaw): Rz @ Ry @ Rx."""
+    cr, sr, cp, sp, cy, sy = math.cos(roll), math.sin(roll), math.cos(pitch), math.sin(pitch), math.cos(yaw), math.sin(yaw)
+    return (np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]]) @ np.array([[cp, 0, sp], [0, 1, 0], [-sp, 0, cp]])
+            @ np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]]))
+
+
+def dome_triangles(a: float, b: float, c: float, x: float, y: float, yaw: float, sink: float = 0.01,
+                   n_az: int = 8, n_el: int = 3) -> np.ndarray:
+    """A half-buried rounded stone: the upper half of an ellipsoid (semi-axes a, b along its yaw, height c)
+    on the ground at (x, y), its rim sink below the ground. Smooth contact normals: static boxes with
+    vertical faces jammed the TrackedVehicle tracks (contact normal against the motion, no drive), the
+    rover stood still for minutes on 2-6 cm gravel with full track command (EXP_ROBUST_003 explore)."""
+    az = np.linspace(0, 2 * math.pi, n_az, endpoint=False)
+    rings = []
+    for el in np.linspace(0, math.pi / 2, n_el + 1)[:-1]:
+        rings.append(np.stack([a * math.cos(el) * np.cos(az), b * math.cos(el) * np.sin(az),
+                               np.full(n_az, c * math.sin(el))], axis=1))
+    rings[0][:, 2] = -sink
+    top = np.array([0.0, 0.0, c])
+    tris = []
+    for lo, hi in zip(rings[:-1], rings[1:]):
+        for i in range(n_az):
+            j = (i + 1) % n_az
+            tris += [[lo[i], lo[j], hi[i]], [lo[j], hi[j], hi[i]]]
+    for i in range(n_az):
+        tris.append([rings[-1][i], rings[-1][(i + 1) % n_az], top])
+    rot = np.array([[math.cos(yaw), -math.sin(yaw), 0], [math.sin(yaw), math.cos(yaw), 0], [0, 0, 1]])
+    return np.asarray(tris) @ rot.T + [x, y, 0.0]
+
+
+def prism_triangles(radius: float, length: float, pose) -> np.ndarray:
+    """(6, 3, 3) side triangles of a triangular prism (a thin blade) along z, centred at `pose`."""
+    ang = np.array([0.0, 2 * math.pi / 3, 4 * math.pi / 3])
+    ring = np.stack([radius * np.cos(ang), radius * np.sin(ang), np.zeros(3)], axis=1)
+    lo, hi = ring - [0, 0, length / 2], ring + [0, 0, length / 2]
+    tris = []
+    for i in range(3):
+        j = (i + 1) % 3
+        tris += [[lo[i], lo[j], hi[i]], [lo[j], hi[j], hi[i]]]
+    return np.asarray(tris) @ rot_xyz(*pose[3:]).T + np.asarray(pose[:3])
+
+
+def mesh_model(w: World, model: str, tris: np.ndarray, color: str, collision: bool, mu=None):
+    """A static model of one triangle-soup OBJ mesh (flat face normals). One mesh renders and collides
+    far faster than many small shapes: 2016 blade cylinders and 720 stone boxes as separate shapes cut
+    the real-time factor of the whole world from ~0.44 to 0.13 (R18, 2026-11-30)."""
+    v = tris.reshape(-1, 3)
+    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    lines = [f"o {model}"] + [f"v {x:.4f} {y:.4f} {z:.4f}" for x, y, z in v]
+    lines += [f"vn {x:.4f} {y:.4f} {z:.4f}" for x, y, z in n]
+    lines += [f"f {3 * k + 1}//{k + 1} {3 * k + 2}//{k + 1} {3 * k + 3}//{k + 1}" for k in range(len(tris))]
+    geo = f"<geometry><mesh><uri>model://{model}/meshes/{model}.obj</uri></mesh></geometry>"
+    rgb = COLORS[color]
+    friction = w.friction() if mu is None else World(mu).friction()
+    w.files[f"models/{model}/meshes/{model}.obj"] = "\n".join(lines) + "\n"
+    w.files[f"models/{model}/model.config"] = MODEL_CONFIG.format(name=model)
+    w.files[f"models/{model}/model.sdf"] = (
+        f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{model}\"><static>true</static><link name=\"link\">"
+        + (f"<collision name=\"collision\">{geo}{friction}</collision>" if collision else "")
+        + f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
+        f"</visual></link></model></sdf>\n")
+
+
+def mountain(w: World, cfg):
+    xs, ys, Z = mountain_heights(cfg)
+    step = xs[1] - xs[0]
+    n = len(xs)
+    gx, gy = heightfield(w, MOUNTAIN, xs, ys, Z, "plateau")
     w.parts.append(f"    <include><uri>model://{MOUNTAIN}</uri><name>mountain</name></include>\n")
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
     half = cfg["size_m"] / 2
@@ -364,13 +443,172 @@ def mountain(w: World, cfg):
                                   "n": n, "heights_m": [[round(float(v), 3) for v in row] for row in Z]}})
 
 
+def micro_relief_heights(cfg, x0, x1, y0, y1):
+    """Seeded rough soil: per [wavelength, amplitude] scale, six random-direction plane waves (normalised
+    to that amplitude), summed; lifted to >= 0, tapered to the ground at the border and sunk sink_m so
+    no surface lies coplanar with the ground plane (EXP_TERRAIN_004 mesh-border lesson)."""
+    g = cfg["grid_m"]
+    xs = np.arange(x0, x1 + g / 2, g)
+    ys = np.arange(y0, y1 + g / 2, g)
+    X, Y = np.meshgrid(xs, ys)
+    rng = np.random.default_rng(cfg["seed"])
+    Z = np.zeros_like(X)
+    for wavelength, amplitude in cfg["waves"]:
+        part = np.zeros_like(X)
+        for _ in range(6):
+            a = rng.uniform(0, math.pi)
+            part += np.sin(2 * math.pi / wavelength * (X * math.cos(a) + Y * math.sin(a)) + rng.uniform(0, 2 * math.pi))
+        Z += amplitude * part / np.abs(part).max()
+    edge = np.minimum.reduce([X - xs[0], xs[-1] - X, Y - ys[0], ys[-1] - Y])
+    taper = np.clip(edge / cfg["edge_taper_m"], 0, 1)
+    return xs, ys, taper * taper * (3 - 2 * taper) * (Z - Z.min()) - cfg["sink_m"]
+
+
+def rough_field(w: World, cfg):
+    """R18.3 Z1 + Z2 lane along +x from origin (lane centre, west end): micro-relief soil, a gap, then
+    gravel (small static half-buried rounded stones in one mesh). Simulation placeholders, not a site survey."""
+    ox, oy = cfg["origin"]
+    half = cfg["lane_width_m"] / 2
+    mr, gr = cfg["micro_relief"], cfg["gravel"]
+    x1 = ox + mr["length_m"]
+    xs, ys, Z = micro_relief_heights(mr, ox, x1, oy - half, oy + half)
+    gx, gy = heightfield(w, "ika_micro_relief", xs, ys, Z, "soil")
+    w.parts.append("    <include><uri>model://ika_micro_relief</uri><name>micro_relief</name></include>\n")
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    w.structures.append({"id": "micro_relief", "kind": "micro_relief", "polygon": rect(ox, x1, oy - half, oy + half),
+                         "edge_taper_m": mr["edge_taper_m"], "peak_to_peak_m": round(float(Z.max() - Z.min()), 3),
+                         "max_slope_deg": round(float(slope.max()), 1)})
+    g0 = x1 + cfg["gap_m"]
+    g1 = g0 + gr["length_m"]
+    rng = np.random.default_rng(gr["seed"])
+    n = int(round(gr["density_per_m2"] * gr["length_m"] * cfg["lane_width_m"]))
+    tris = []
+    for _ in range(n):
+        st = rng.uniform(*gr["size_m"])
+        x, y = rng.uniform(g0, g1), rng.uniform(oy - half, oy + half)
+        width, height = st * rng.uniform(0.6, 1.0), st * rng.uniform(0.4, 0.7)
+        rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3)       # former box tilt: drawn to keep the seed stream
+        yaw = rng.uniform(0, math.pi)
+        tris.append(dome_triangles(st / 2, width / 2, st * 0.15 + height / 2, x, y, yaw))
+    mesh_model(w, "ika_gravel", np.concatenate(tris), "gravel", collision=True)
+    w.parts.append("    <include><uri>model://ika_gravel</uri><name>gravel_patch</name></include>\n")
+    w.structures.append({"id": "gravel", "kind": "gravel", "polygon": rect(g0, g1, oy - half, oy + half),
+                         "stones": n, "size_m": gr["size_m"]})
+    gx_end = g1 + cfg["goal_beyond_m"]
+    w.structures.append({"id": "rough_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
+                         "polygon": rect(g1, gx_end + 1.0, oy - half, oy + half)})
+
+
+def grass_field(w: World, cfg):
+    """R18.4 Z3: a grass lane. Tufts of thin blades as visuals only (no collision): the GPU LiDAR sees
+    them, the tracks drive through. Gazebo cannot bend or part grass; this only approximates the
+    returns of a porous cover. Simulation placeholders."""
+    ox, oy = cfg["origin"]
+    half = cfg["lane_width_m"] / 2
+    x1 = ox + cfg["length_m"]
+    rng = np.random.default_rng(cfg["seed"])
+    n = int(round(cfg["tufts_per_m2"] * cfg["length_m"] * cfg["lane_width_m"]))
+    tris = []
+    for _ in range(n):
+        tx, ty = rng.uniform(ox, x1), rng.uniform(oy - half, oy + half)
+        h = rng.uniform(*cfg["height_m"])
+        for _ in range(cfg["blades_per_tuft"]):
+            bx, by = tx + rng.normal(0, cfg["tuft_radius_m"]), ty + rng.normal(0, cfg["tuft_radius_m"])
+            bh = h * rng.uniform(0.6, 1.0)
+            lean_r, lean_p = rng.normal(0, 0.15), rng.normal(0, 0.15)
+            tris.append(prism_triangles(cfg["blade_radius_m"], bh, (bx, by, bh / 2, lean_r, lean_p, 0.0)))
+    mesh_model(w, "ika_grass", np.concatenate(tris), "grass", collision=False)
+    w.parts.append("    <include><uri>model://ika_grass</uri><name>grass_patch</name></include>\n")
+    w.structures.append({"id": "grass", "kind": "grass", "polygon": rect(ox, x1, oy - half, oy + half),
+                         "tufts": n, "height_m": cfg["height_m"], "collision": False})
+    gx_end = x1 + cfg["goal_beyond_m"]
+    w.structures.append({"id": "grass_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
+                         "polygon": rect(x1, gx_end + 1.0, oy - half, oy + half)})
+
+
+def tall_grass_field(w: World, cfg):
+    """V2 (docs/15_research/VEGETATION_TRAVERSABILITY.md): tall, dense grass (visual only, the tracks drive
+    through) with rigid stakes hidden in it (collision cylinders). The rover must be able to cross the grass
+    and must still treat every stake as an obstacle. Gazebo cannot bend grass; simulation placeholders."""
+    ox, oy = cfg["origin"]
+    half = cfg["lane_width_m"] / 2
+    x1 = ox + cfg["length_m"]
+    rng = np.random.default_rng(cfg["seed"])
+    n = int(round(cfg["tufts_per_m2"] * cfg["length_m"] * cfg["lane_width_m"]))
+    tris = []
+    for _ in range(n):
+        tx, ty = rng.uniform(ox, x1), rng.uniform(oy - half, oy + half)
+        h = rng.uniform(*cfg["height_m"])
+        for _ in range(cfg["blades_per_tuft"]):
+            bx, by = tx + rng.normal(0, cfg["tuft_radius_m"]), ty + rng.normal(0, cfg["tuft_radius_m"])
+            bh = h * rng.uniform(0.6, 1.0)
+            lean_r, lean_p = rng.normal(0, 0.2), rng.normal(0, 0.2)
+            tris.append(prism_triangles(cfg["blade_radius_m"], bh, (bx, by, bh / 2, lean_r, lean_p, 0.0)))
+    mesh_model(w, "ika_tall_grass", np.concatenate(tris), "grass", collision=False)
+    w.parts.append("    <include><uri>model://ika_tall_grass</uri><name>tall_grass_patch</name></include>\n")
+    w.structures.append({"id": "tall_grass", "kind": "tall_grass", "polygon": rect(ox, x1, oy - half, oy + half),
+                         "tufts": n, "height_m": cfg["height_m"], "collision": False})
+    st = cfg["stakes"]
+    srng = np.random.default_rng(cfg["seed"] + 1)
+    for k, (sx, sy) in enumerate(st["xy"]):
+        r = float(srng.uniform(*st["radius_m"]))
+        h = float(srng.uniform(*st["height_m"]))
+        w.cylinder(f"tall_grass_stake_{k}", (sx, sy, h / 2), r, h, "bark")
+        w.hazards.append({"id": f"tall_grass_stake_{k}", "kind": "stake", "xy": [sx, sy], "radius_m": round(r, 4),
+                          "height_m": round(h, 3), "polygon": rect(sx - r, sx + r, sy - r, sy + r)})
+    gx_end = x1 + cfg["goal_beyond_m"]
+    w.structures.append({"id": "tall_grass_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
+                         "polygon": rect(x1, gx_end + 1.0, oy - half, oy + half)})
+    enc = cfg.get("enclosure")
+    if enc:
+        # Low walls around the lane, the start and the goal: going round the grass is impossible, the only way
+        # to the goal is through it (in a real meadow the grass is wider than any detour).
+        ex0, ex1 = ox - enc["west_m"], gx_end + enc["east_m"]
+        ey0, ey1 = oy - half - enc["side_gap_m"], oy + half + enc["side_gap_m"]
+        t, h = enc["thickness_m"], enc["height_m"]
+        for name, cx, cy, sx, sy in (("s", (ex0 + ex1) / 2, ey0 - t / 2, ex1 - ex0 + 2 * t, t),
+                                     ("n", (ex0 + ex1) / 2, ey1 + t / 2, ex1 - ex0 + 2 * t, t),
+                                     ("w", ex0 - t / 2, (ey0 + ey1) / 2, t, ey1 - ey0),
+                                     ("e", ex1 + t / 2, (ey0 + ey1) / 2, t, ey1 - ey0)):
+            w.box(f"tall_grass_wall_{name}", (cx, cy, h / 2), (0.0, 0.0, 0.0), (sx, sy, h), "wall")
+        w.structures.append({"id": "tall_grass_enclosure", "kind": "enclosure", "height_m": h,
+                             "polygon": rect(ex0 - t, ex1 + t, ey0 - t, ey1 + t)})
+
+
+def slippery_field(w: World, cfg):
+    """R18.5 Z4: a low-friction lane (mud / wet grass placeholder): a flat mesh slab cfg['raise_m'] above the
+    ground with a tapered rim and friction cfg['mu'], so the tracks slip on it. Simulation placeholder."""
+    ox, oy = cfg["origin"]
+    half = cfg["lane_width_m"] / 2
+    x1 = ox + cfg["length_m"]
+    g = cfg["grid_m"]
+    xs = np.arange(ox, x1 + g / 2, g)
+    ys = np.arange(oy - half, oy + half + g / 2, g)
+    X, Y = np.meshgrid(xs, ys)
+    edge = np.minimum.reduce([X - xs[0], xs[-1] - X, Y - ys[0], ys[-1] - Y])
+    taper = np.clip(edge / cfg["edge_taper_m"], 0, 1)
+    Z = taper * (cfg["raise_m"] + cfg["sink_m"]) - cfg["sink_m"]
+    heightfield(w, "ika_slippery_lane", xs, ys, Z, "mud", mu=cfg["mu"])
+    w.parts.append("    <include><uri>model://ika_slippery_lane</uri><name>slippery_lane</name></include>\n")
+    w.structures.append({"id": "slippery", "kind": "slippery", "polygon": rect(ox, x1, oy - half, oy + half),
+                         "mu": cfg["mu"], "raise_m": cfg["raise_m"], "edge_taper_m": cfg["edge_taper_m"]})
+    gx_end = x1 + cfg["goal_beyond_m"]
+    w.structures.append({"id": "slippery_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
+                         "polygon": rect(x1, gx_end + 1.0, oy - half, oy + half)})
+
+
 def bbox(poly):
     xs, ys = [p[0] for p in poly], [p[1] for p in poly]
     return min(xs), max(xs), min(ys), max(ys)
 
 
-def scatter(w: World, cfg, starts):
-    """Seeded trees and boulders for localization features, clear of every course and start."""
+def scatter(w: World, cfg, starts, prefix=""):
+    """Seeded trees and boulders for localization features, clear of every course and start.
+
+    cfg["margins"]: further areas with their own seed and counts (names prefixed), so a margin does not
+    move the features already placed."""
+    for k, margin in enumerate(cfg.get("margins", [])):
+        scatter(w, {**cfg, **margin, "margins": []}, starts, prefix=f"{prefix}margin{k}_")
     rng = np.random.default_rng(cfg["seed"])
     keep = [bbox(s["polygon"]) for s in w.structures] + [bbox(h["polygon"]) for h in w.hazards]
     keep += [(s[0], s[0], s[1], s[1]) for s in starts.values()]
@@ -396,14 +634,14 @@ def scatter(w: World, cfg, starts):
         h = rng.uniform(*trees["height_m"])
         x, y = sample(r)
         placed.append((x, y, r))
-        w.cylinder(f"tree_{k}", (x, y, h / 2), r, h, "bark")
-        w.sphere_visual(f"tree_{k}_canopy", (x, y, h), rng.uniform(*trees["canopy_radius_m"]), "leaves")
+        w.cylinder(f"{prefix}tree_{k}", (x, y, h / 2), r, h, "bark")
+        w.sphere_visual(f"{prefix}tree_{k}_canopy", (x, y, h), rng.uniform(*trees["canopy_radius_m"]), "leaves")
     boulders = cfg["boulders"]
     for k in range(boulders["count"]):
         s = rng.uniform(*boulders["size_m"])
         x, y = sample(s / 2)
         placed.append((x, y, s / 2))
-        w.box(f"boulder_{k}", (x, y, s * 0.35), (0, 0, rng.uniform(0, math.pi)), (s, s * rng.uniform(0.6, 1.0), s * 0.7),
+        w.box(f"{prefix}boulder_{k}", (x, y, s * 0.35), (0, 0, rng.uniform(0, math.pi)), (s, s * rng.uniform(0.6, 1.0), s * 0.7),
               "rock")
 
 
@@ -414,9 +652,133 @@ def plateau_boulders(w: World, cfg, plateau_cfg):
         w.box(f"plateau_boulder_{k}", (x, y, h + size * 0.35), (0, 0, 0.3 * k), (size, size * 0.8, size * 0.7), "rock")
 
 
+def mountain_apron_trees(w: World, cfg, starts):
+    """Seeded trees on the mountain's flat apron (inside its square, outside the hills)."""
+    f = (cfg.get("features") or {}).get("apron_trees")
+    if not f:
+        return
+    trees = cfg["features"]["trees"]
+    xs, ys, Z = mountain_heights(cfg)
+    step = xs[1] - xs[0]
+    gy, gx = np.gradient(Z, step)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    iy, ix = np.nonzero((Z < f["max_height_m"]) & (slope < f["max_slope_deg"]))
+    rng = np.random.default_rng(cfg["features"]["seed"] + 1)
+    placed = [tuple(p[:2]) for p in (s for s in starts.values())]
+    mount = next(s for s in w.structures if s["kind"] == "mountain")
+    taken = [(it["xy"][0], it["xy"][1]) for it in mount.get("features", [])]
+    k = 0
+    for idx in rng.permutation(len(iy)):
+        if k >= f["count"]:
+            break
+        x, y = float(xs[ix[idx]]), float(ys[iy[idx]])
+        if any(math.hypot(x - sx, y - sy) < f["start_clearance_m"] for sx, sy in placed):
+            continue
+        if any(math.hypot(x - px, y - py) < f["spacing_m"] for px, py in taken):
+            continue
+        r, h = rng.uniform(*trees["trunk_radius_m"]), rng.uniform(*trees["height_m"])
+        w.cylinder(f"mountain_apron_tree_{k}", (x, y, float(Z[iy[idx], ix[idx]]) + h / 2 - 0.05), r, h, "bark")
+        taken.append((x, y))
+        mount.setdefault("features", []).append({"kind": "apron_tree", "xy": [round(x, 2), round(y, 2)],
+                                                 "radius_m": round(r, 2)})
+        k += 1
+    if k < f["count"]:
+        raise RuntimeError("mountain_apron_trees: not enough free apron cells")
+
+
+def mountain_summit_rocks(w: World, cfg):
+    """Seeded boulders on the dome top, clear of the highest point (the summit goal)."""
+    f = (cfg.get("features") or {}).get("summit_rocks")
+    if not f:
+        return
+    xs, ys, Z = mountain_heights(cfg)
+    step = xs[1] - xs[0]
+    gy, gx = np.gradient(Z, step)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    ti, tj = np.unravel_index(np.argmax(Z), Z.shape)
+    top = (float(xs[tj]), float(ys[ti]))
+    iy, ix = np.nonzero((Z >= f["min_height_share"] * Z.max()) & (slope < f["max_slope_deg"]))
+    rng = np.random.default_rng(cfg["features"]["seed"] + 2)
+    mount = next(s for s in w.structures if s["kind"] == "mountain")
+    taken = [(it["xy"][0], it["xy"][1]) for it in mount.get("features", [])]
+    k = 0
+    for idx in rng.permutation(len(iy)):
+        if k >= f["count"]:
+            break
+        x, y = float(xs[ix[idx]]), float(ys[iy[idx]])
+        if math.hypot(x - top[0], y - top[1]) < f["summit_clearance_m"]:
+            continue
+        if any(math.hypot(x - px, y - py) < f["spacing_m"] for px, py in taken):
+            continue
+        size = rng.uniform(*f["size_m"])
+        sel = (np.abs(xs - x) <= size / 2 + step)[None, :] & (np.abs(ys - y) <= size / 2 + step)[:, None]
+        z0 = float(Z[sel].min())
+        if k < f.get("trees", 0):
+            trees = cfg["features"]["trees"]
+            r, h = rng.uniform(*trees["trunk_radius_m"]), rng.uniform(*trees["height_m"])
+            w.cylinder(f"mountain_summit_tree_{k}", (x, y, z0 + h / 2 - 0.05), r, h, "bark")
+            kind, radius = "summit_tree", r
+        else:
+            w.box(f"mountain_summit_rock_{k}", (x, y, z0 + size * 0.35), (0, 0, rng.uniform(0, math.pi)),
+                  (size, size * rng.uniform(0.6, 1.0), size * 0.7), "rock")
+            kind, radius = "summit_rock", size / 2
+        taken.append((x, y))
+        mount.setdefault("features", []).append({"kind": kind, "xy": [round(x, 2), round(y, 2)],
+                                                 "radius_m": round(radius, 2)})
+        k += 1
+    if k < f["count"]:
+        raise RuntimeError("mountain_summit_rocks: not enough free dome cells")
+
+
+def mountain_features(w: World, cfg):
+    """Seeded boulders and trees on the mountain's steep flanks (localization features). Each sits on the
+    lowest surface point under its footprint, so it is partly buried on the slope, never floating."""
+    f = cfg.get("features")
+    if not f:
+        return
+    xs, ys, Z = mountain_heights(cfg)
+    step = xs[1] - xs[0]
+    gy, gx = np.gradient(Z, step)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    k = 2 * int(round(f.get("clear_radius_m", 0.0) / step)) + 1
+    surroundings = minimum_filter(slope, size=k, mode="nearest")
+    iy, ix = np.nonzero((slope >= f["min_slope_deg"]) & (surroundings >= f.get("clear_min_slope_deg", 0.0)))
+    rng = np.random.default_rng(f["seed"])
+    order = rng.permutation(len(iy))
+    placed, items = [], []
+
+    def ground_under(x, y, r):
+        sel = (np.abs(xs - x) <= r + step)[None, :] & (np.abs(ys - y) <= r + step)[:, None]
+        return float(Z[sel].min())
+
+    wanted = [("boulder", k) for k in range(f["boulders"]["count"])] + [("tree", k) for k in range(f["trees"]["count"])]
+    for kind, k in wanted:
+        if kind == "boulder":
+            size = rng.uniform(*f["boulders"]["size_m"])
+            r = size / 2
+        else:
+            r, height = rng.uniform(*f["trees"]["trunk_radius_m"]), rng.uniform(*f["trees"]["height_m"])
+        for idx in order:
+            x, y = float(xs[ix[idx]]), float(ys[iy[idx]])
+            if all(math.hypot(x - px, y - py) >= f["min_spacing_m"] + r + pr for px, py, pr in placed):
+                break
+        else:
+            raise RuntimeError("mountain_features: no free steep cell left; lower the counts")
+        placed.append((x, y, r))
+        z0 = ground_under(x, y, r)
+        if kind == "boulder":
+            w.box(f"mountain_boulder_{k}", (x, y, z0 + size * 0.35), (0, 0, rng.uniform(0, math.pi)),
+                  (size, size * rng.uniform(0.6, 1.0), size * 0.7), "rock")
+        else:
+            w.cylinder(f"mountain_tree_{k}", (x, y, z0 + height / 2), r, height, "bark")
+        items.append({"kind": kind, "xy": [round(x, 2), round(y, 2)], "radius_m": round(r, 2)})
+    mount = next(s for s in w.structures if s["kind"] == "mountain")
+    mount["features"] = items
+
+
 def generate(config: dict):
     w = World(config["friction_mu"])
-    w.ground()
+    w.ground(config.get("ground_size_m", 200.0))
     courses = config["courses"]
     slopes(w, courses["slopes"])
     steps(w, courses["steps"])
@@ -424,6 +786,17 @@ def generate(config: dict):
     plateau(w, courses["plateau"])
     rocks(w, courses["rocks"])
     mountain(w, courses["mountain"])
+    mountain_features(w, courses["mountain"])
+    mountain_apron_trees(w, courses["mountain"], config["starts"])
+    mountain_summit_rocks(w, courses["mountain"])
+    if "rough_field" in courses:
+        rough_field(w, courses["rough_field"])
+    if "grass_field" in courses:
+        grass_field(w, courses["grass_field"])
+    if "slippery_field" in courses:
+        slippery_field(w, courses["slippery_field"])
+    if "tall_grass_field" in courses:
+        tall_grass_field(w, courses["tall_grass_field"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,

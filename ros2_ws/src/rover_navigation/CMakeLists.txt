@@ -30,6 +30,7 @@ install(
   PROGRAMS
     scripts/check_velocity_authority.py
     scripts/demonstrate_humble_stale_scan_fail_open.sh
+    scripts/glim_ground_thinning.py
     scripts/lio_map_bridge.py
     scripts/map_projection.py
     scripts/navigation_status_relay.py
@@ -41,6 +42,7 @@ install(FILES scripts/terrain_hazards.py DESTINATION lib/${PROJECT_NAME})
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_terrain_hazards test/test_terrain_hazards.py TIMEOUT 120)
+  ament_add_pytest_test(test_lio_map_bridge test/test_lio_map_bridge.py TIMEOUT 120)
 endif()
 
 ament_package()

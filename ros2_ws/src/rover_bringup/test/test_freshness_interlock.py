@@ -9,6 +9,7 @@ come from config/simulation/vehicle_model.yaml (simulation-only); measured stop
 latencies are printed.
 """
 
+import importlib.util
 import math
 import os
 import time
@@ -29,6 +30,11 @@ from nav_msgs.msg import OccupancyGrid
 from rclpy.qos import DurabilityPolicy
 from sensor_msgs.msg import LaserScan
 import yaml
+
+_SHUTDOWN_SPEC = importlib.util.spec_from_file_location(
+    "shutdown_checks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shutdown_checks.py"))
+shutdown_checks = importlib.util.module_from_spec(_SHUTDOWN_SPEC)
+_SHUTDOWN_SPEC.loader.exec_module(shutdown_checks)
 
 MODEL_FILE = os.path.join(get_package_share_directory("rover_description"), "config", "vehicle_model.yaml")
 DIMENSIONS_FILE = os.path.join(get_package_share_directory("rover_description"), "config", "sandbox_dimensions.yaml")
@@ -268,6 +274,8 @@ class TestFreshnessInterlock(unittest.TestCase):
 
 @launch_testing.post_shutdown_test()
 class TestShutdown(unittest.TestCase):
-    def test_processes_exit_cleanly(self, proc_info):
+    def test_processes_exit_cleanly(self, proc_info, proc_output):
         for info in proc_info:
+            if shutdown_checks.known_teardown_abort(info, proc_output):
+                continue
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")

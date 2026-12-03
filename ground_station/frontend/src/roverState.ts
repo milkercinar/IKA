@@ -1,7 +1,8 @@
 // Pure function: (old state, one /ws event) -> new state. No network, easy to test.
 import { addFrame } from "./detections";
 import { addEvent, EVENT_LIMIT } from "./events";
-import type { DetectionFrame, DetectionsData, GsEvent, LocalPose, Point, Snapshot, Stored, WgsPose, WsEvent } from "./types";
+import { emptyTrack, trackHazards, type HazardTrack } from "./hazards";
+import type { DetectionFrame, DetectionsData, GroundAnomalies, GsEvent, LocalPose, Point, Snapshot, Stored, WgsPose, WsEvent } from "./types";
 
 export const TRAIL_LENGTH = 300;
 export const TRAIL_MIN_STEP_M = 0.05; // closer points are skipped (rover standing still)
@@ -20,10 +21,11 @@ export interface RoverView {
   path: MissionPath;
   detections: DetectionFrame[]; // last few perception/detections messages, oldest first
   events: GsEvent[]; // backend event log, oldest first
+  hazards: HazardTrack; // every suspected point of the current survey, also the ones the rover dropped
 }
 
 export const emptyView: RoverView = {
-  snapshot: null, trail: [], path: { missionId: null, points: [] }, detections: [], events: [],
+  snapshot: null, trail: [], path: { missionId: null, points: [] }, detections: [], events: [], hazards: emptyTrack,
 };
 
 function addToTrail(trail: Point[], pose: LocalPose, max = TRAIL_LENGTH): Point[] {
@@ -53,7 +55,10 @@ export function applyEvent(view: RoverView, event: WsEvent, now: string): RoverV
     // The backend sends its whole recent event list with every snapshot, so after a
     // reconnect the list is complete again (events from the gap are in it too).
     const events = (event.events ?? []).slice(-EVENT_LIMIT);
-    return { snapshot: event.snapshot, trail, path, detections, events };
+    // The point list is kept across a reconnect (same mission); the newest list is merged in.
+    const found = event.snapshot.topics.perception_ground_anomalies as unknown as Stored<GroundAnomalies> | undefined;
+    const hazards = found ? trackHazards(view.hazards, found.message.data, Date.parse(found.received_at)) : view.hazards;
+    return { snapshot: event.snapshot, trail, path, detections, events, hazards };
   }
   if (event.type === "event") {
     return { ...view, events: addEvent(view.events, event.event) };
@@ -76,6 +81,7 @@ export function applyEvent(view: RoverView, event: WsEvent, now: string): RoverV
           path: addToPath(view.path, local.message.data),
           detections: view.detections,
           events: view.events,
+          hazards: view.hazards,
         };
       }
       // WGS84 is stored separately and never mixed into the local map.
@@ -86,6 +92,9 @@ export function applyEvent(view: RoverView, event: WsEvent, now: string): RoverV
     if (event.topic === "perception_detections") {
       const data = event.message.data as unknown as DetectionsData;
       next.detections = addFrame(view.detections, { receivedMs: Date.parse(now), data });
+    }
+    if (event.topic === "perception_ground_anomalies") {
+      next.hazards = trackHazards(view.hazards, event.message.data as unknown as GroundAnomalies, Date.parse(now));
     }
     return next;
   }

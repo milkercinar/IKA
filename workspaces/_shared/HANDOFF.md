@@ -1,5 +1,49 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-11-30 — Öncelik değişti: önce sağlamlık ve gerçekçi zemin (R18), renkli LiDAR (R17) sonra -> İlker (AI/Perception), herkes (bilgi)
+
+- Durum: DONE (bilgi)
+- Koordinatör: Oğuzhan Elmas (ADR 2026-11-30 "Öncelik")
+- Herkes:
+  - Rover Core sıradaki iş R18 ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): her parkur ≥10 koşu, çakıl/ot/pürüz/kaygan zemin, GLIM dejenerasyon bekçisi;
+  - sözleşmeler değişmedi.
+- İlker: R17 yarım küre renkli harita R18'den sonra başlar; renkli harita girdisi gecikir. Ot ve çakıllı zemin parkurlarının kamera ve LiDAR verisi tanıma işinde de kullanılabilir (istersen haber ver).
+- Kabul: yok (bilgi).
+
+## 2026-11-30 — `sim-v0.3` çıktı (engebeli arazi + dağ) -> herkes (bilgi)
+
+- Durum: DONE (bilgi)
+- Koordinatör: Oğuzhan Elmas (ADR "Simülasyon Sürümleri", "R16 Dağ"; kayıt EXP_RELEASE_004)
+- Herkes:
+  - `main` = `sim-v0.3` etiketi; kapsam ve açık sınırlar: [SIM_V0_3_RELEASE_CHECKLIST.md](../../docs/11_testing/SIM_V0_3_RELEASE_CHECKLIST.md);
+  - sözleşmeler değişmedi (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0).
+- Bilinmesi gereken davranış değişikliği: `map` çerçevesi artık aracın başlangıç pozu ve yönünde.
+  - Önceden GLIM'in rastgele ilk yönüyle ~1.7° dönüktü.
+  - Konu, çerçeve adı ya da şema değişmedi.
+  - `map`'te kayıtlı eski haritalar yeni koşularla bu kadar dönük görünebilir.
+- İlker: renkli bulut ve haritalar `map`'te. R17 renklendirmesi ve tanıma işi aynı çerçeveyi kullanır.
+- Zeynep: Ground Station tarafında değişiklik yok. Zorlu arazi dünyası `sim.launch.py world:=rough_terrain` ile açılır (`rough_terrain_v0.5`).
+- Kabul: yok (bilgi).
+
+## 2026-11-28 — Yarım küre RGB renklendirme planı (R17) -> İlker (AI/Perception), Zeynep (Ground Station), Ahmet/Sümeyye (Mekanik), herkes (bilgi)
+
+- Durum: OPEN (planlama; uygulama sırası R17)
+- Koordinatör: Oğuzhan Elmas (ADR 2026-11-28 "Yarım Küre RGB Renklendirme")
+- Herkes: LiDAR'ın yarım küresini kapsayan çoklu kamerayla **gerçek renkli 3B harita**. Renklendirme kayıt sonrası; kalibrasyon ayrı bir araçtan, platform başına dosya. Tasarım ve kaynaklar: [HEMISPHERE_RGB_COLORIZATION.md](../../docs/15_research/HEMISPHERE_RGB_COLORIZATION.md).
+- İlker: renkli 3B harita senin görüntü tanıma işinin girdisi olacak. Biçim R17.5'te netleşir; o zamana kadar R15 tek kamera çıktısı geçerli. Önceki "çoklu RGB/panorama İlker/Baran" sahipliği Rover Core'a geçti.
+- Zeynep: canlı renkli bulut gelmeyecek; harita parça parça yüklenir (T5). Panorama/3B görüntüleme UI'ı sende.
+- Ahmet/Sümeyye: kameralar LiDAR'a olabildiğince yakın, aynı direkte olmalı (paralaks). Sayı, açı ve lens için girdi gerekecek; şimdilik sim yer tutucusu.
+- Kabul: ilgililer okuduğunu bu kayda yazar.
+
+## 2026-11-25 — `sim-v0.2` çıktı (engebeli arazi: çukur/hendek/uçurum + eğimler) -> herkes (bilgi)
+
+- Durum: DONE (bilgi)
+- Koordinatör: Oğuzhan Elmas (ADR "Simülasyon Sürümleri"; kayıt EXP_RELEASE_003)
+- Herkes: `main` = `sim-v0.2` etiketi. Kapsam ve açık sınırlar: [SIM_V0_2_RELEASE_CHECKLIST.md](../../docs/11_testing/SIM_V0_2_RELEASE_CHECKLIST.md). Sözleşmeler değişmedi (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0).
+- İlker: W09 tabanı `sim-v0.1` kaldı. İstersen R11 bağlantısı da içeren `sim-v0.2` kullanılabilir.
+- Zeynep: Ground Station tarafında değişiklik yok. Zorlu arazi dünyası `sim.launch.py world:=rough_terrain` ile açılır.
+- Kabul: yok (bilgi).
+
 ## 2026-11-25 — Sürüm kararı: `sim-v0.1` = `c78ba95`, `sim-v0.2` engebeli arazi -> İlker (AI/Perception), Zeynep (Ground Station), herkes (bilgi)
 
 - Durum: OPEN (terfi Oğuzhan'da; `sim-v0.2` adayı henüz seçilmedi)
@@ -45,7 +89,7 @@
 
 ## 2026-11-24 — R12 düşük batarya davranışı (Gazebo) -> Zeynep (Ground Station, Fake Rover)
 
-- Durum: OPEN (bilgi + Fake Rover eşitlik önerisi)
+- Durum: ANSWERED (2026-12-01; Fake Rover'a aynı eşikler eklendi, `GS-PARITY-LATENCY-001`; Oğuzhan kapatır)
 - Koordinatör: Oğuzhan Elmas (`R12-LOW-BATTERY-054`; ADR "R12 Düşük Batarya Politikası: Uyarıda Yeni Tarama Reddi, Kritikte Kendi İzinden Dönüş"; deney `EXP_SURVEY_008`)
 - Zeynep — Gazebo'nun yeni davranışı (MQTT 1.1.0 / payload 1.0.0 değişmedi; yeni alan yok):
   - **Batarya ≤ %20 (uyarı):** `telemetry/status` `LOW_BATTERY` + `health: warning` (mevcut). Süren tarama devam eder. Yeni tarama reddedilir: `mission/status` `failed`, `error_code: BATTERY_LOW`; `mission/survey_status` `failed`, `completion_code: BATTERY_LOW`, geçerli alan 0. Git ve eve dön serbest.
@@ -53,6 +97,7 @@
   - Ayrıca: tarama düğümünün kendi koduyla biten taramalarda `error_code` artık o kod (ör. `BATTERY_LOW`, `NAV2_UNAVAILABLE`); önceden hep `SURVEY_FAILED` idi.
 - Zeynep — Fake Rover eşitliği (senin kararın): Fake Rover bataryayı azaltıyor ve `LOW_BATTERY` bayrağını gönderiyor, ama tarama reddi ve kritik geri dönüş yok. Arayüzün iki sağlayıcıda aynı görünmesi için aynı iki eşik ve tepki önerilir. Eşikler yalnız simülasyon yer tutucusu.
 - Kabul: Zeynep davranışı gördüğünü ve Fake Rover kararını bildirir.
+- Zeynep yanıtı (2026-12-01, `GS-PARITY-LATENCY-001`): Gördüm; Fake Rover'a aynı iki eşik ve tepki eklendi: ≤ %20 yeni tarama `failed` `BATTERY_LOW` (geçerli alan 0), süren tarama sürer; ≤ %10 süren tarama durur, araç kendi izinden tarama başlangıcına döner, tarama `partial` ("retraced own track ..."), eve kendiliğinden gitmez. Eşikler yalnız simülasyon yer tutucusu.
 
 ## 2026-11-24 — R11/R15 algılama kararları verildi -> İlker (AI/Perception)
 
@@ -72,8 +117,9 @@
 - Kabul: İlker uygulamaları kendi kayıtlarında bildirir; R11 Gazebo kabulü Rover Core'da.
 ## 2026-11-24 — Fake Rover taramayı kanıtsız zemin kalmışken "completed / ALL_REACHABLE_CELLS_VISITED" bitiriyor -> Zeynep (Fake Rover)
 
-- Durum: OPEN (kusur; düzeltme Zeynep'in)
+- Durum: ANSWERED (2026-12-01; Zeynep düzeltti, `GS-PARITY-LATENCY-001`, Fake tarafı yeniden koşuldu: `workspaces/ground_station/experiments/EXP_GCS_004.md`; Oğuzhan kapatır)
 - Koordinatör: Oğuzhan Elmas (`R12-GCS-PARITY-052`, deney `EXP_GCS_003`; Fake Rover kodu değiştirilmedi)
+- Zeynep yanıtı (2026-12-01): Öneri uygulandı. Tamamlama kuralı Gazebo'nun `coverage.completion`'ı ile aynı (ada ya da ulaşılabilir alanın %2'sinden fazlası bilinmeyen -> `partial` + `PARTIAL_UNSCANNED_OR_UNREACHABLE`, gerekçe `detail`'de). Keep-out içindeki rota noktaları silinmiyor, kenarına taşınıyor; araç keep-out içindeyse önce dışarı çıkıyor. Şeritler poligonun üst kenarına kadar yayılıyor. Aynı poligonda ikinci tarama artık 0.1 s'de değil ~45 s'de bitiyor, tutarlı kodla.
 - Bulgu: `repeated_anomaly` senaryosunda keep-out yeniden planlaması rotadaki noktaları siliyor. Rota bitince `SurveyRun.finish_phase()` kapsama bakmadan `completed` + `ALL_REACHABLE_CELLS_VISITED` döndürüyor. Gazebo aynı durumu `partial` ve gerekçeyle bitiriyor. Mayın farkındalıklı anlamda bu, taranmamış ulaşılabilir zemini "hepsi ziyaret edildi" diye raporlamak demek.
 - Yeniden üretme (`ros2_ws/src/rover_mock/standalone/src` PYTHONPATH'te; `SurveyRun`'ı Fake Rover'ın `step_survey` döngüsü gibi 0.5 m/s, varış toleransı 0.2 m ile sürmek yeter): poligon `(1,0) (4.5,0) (4.5,2.8) (1,2.8)`, `repeated_anomaly`, seed 42.
   - Tarama 1 (0,0)'dan: `completed` `ALL_REACHABLE_CELLS_VISITED`, ama `areas()` = ulaşılabilir 4.0, geçerli 3.3, bilinmeyen 0.7 m², ilerleme %82.5.

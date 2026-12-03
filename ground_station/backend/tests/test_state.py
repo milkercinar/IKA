@@ -81,3 +81,30 @@ def test_mission_status_updates_history(contract):
     state = RoverState(contract)
     state.ingest(contract["mission_status"], raw(message(mission_status_data("m1", "completed"))), False)
     assert state.mission_list()[0]["state"] == "completed"
+
+
+def test_new_running_mission_supersedes_unfinished_old_one(contract):
+    # Sim restarted mid-survey: m1 never gets a final state, then m2 runs.
+    state = RoverState(contract)
+    state.ingest(contract["mission_status"], raw(message(mission_status_data("m1", "running"))), False)
+    state.ingest(contract["mission_status"], raw(message(mission_status_data("m2", "running"))), False)
+    missions = {m["mission_id"]: m for m in state.mission_list()}
+    assert missions["m1"]["superseded_by"] == "m2"
+    assert missions["m1"]["state"] == "running"  # rover's last word is kept as it was
+    assert "superseded_by" not in missions["m2"]
+
+
+def test_finished_mission_is_not_superseded(contract):
+    state = RoverState(contract)
+    state.ingest(contract["mission_status"], raw(message(mission_status_data("m1", "completed"))), False)
+    state.ingest(contract["mission_status"], raw(message(mission_status_data("m2", "running"))), False)
+    assert "superseded_by" not in state.mission_list()[1]
+
+
+def test_superseded_mission_that_reports_again_is_active_again(contract):
+    state = RoverState(contract)
+    for mid in ("m1", "m2"):
+        state.ingest(contract["mission_status"], raw(message(mission_status_data(mid, "running"))), False)
+    state.ingest(contract["mission_status"], raw(message(mission_status_data("m1", "cancelled"))), False)
+    m1 = next(m for m in state.mission_list() if m["mission_id"] == "m1")
+    assert m1["state"] == "cancelled" and "superseded_by" not in m1

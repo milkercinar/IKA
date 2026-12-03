@@ -1,13 +1,81 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-11-25
+Son güncelleme: 2026-12-03 (sabah)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
 - Güncel aşama: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`. ROS contract 1.4.0 (2026-11-04) gives `map -> odom` to GLIM via `lio_map_bridge`; 1.3.0 added core front-camera colorized 3D output while preserving survey/command graph; R2 world/spawn/clock, R3 sensors/synthetic detector and R4 real tracked drive + `rover_vehicle` watchdog and R5 local EKF (`odom -> base_link`, `/localization/odometry`) DONE (2026-10-28); R6 3D mapping is next. Partial platform is reported-present/unverified, not motion-ready.
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
-- Güncel (2026-11-25, R16 eğimler):
+- Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-03 sabah, `PLATFORM-VEG-065`, `feature/platform-gpu-native-humble`, henüz `develop`'ta değil):
+  - Makine Ubuntu 22.04.5 + yerli Humble. Kabul EXP_PLATFORM_001 deneme 3: duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3; ölçüler R18 C2 kapsayıcı aralığında.
+  - Yük (EXP_PERF_003): `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1` (`native_env.sh`, `Dockerfile.sim`, `Dockerfile.ros`). Dağ 2755 → 1579, eşleme 780 → 317 çekirdek-s; makine %75 → %46.
+  - `/mapping/points` kaybı (EXP_NET_001): 208 kB UDP alım tamponunda %7 örnek kaybı, `test_4` aralıklı düşüyordu. `cyclonedds.xml` 8 MiB ister; ana makinede `net.core.rmem_max=8388608` (`/etc/sysctl.d/60-ika-dds.conf`, Jetson ve kapsayıcı ana makineleri dahil).
+- Güncel (2026-12-02 öğleden sonra, `PLATFORM-VEG-065`, `feature/platform-gpu-native-humble`, henüz `develop`'ta değil):
+  - Sim kapsayıcısına ekran kartı (EXP_PERF_001): düz dünyada CPU işi 4 kat az, engebeli dünyada %20–40 az. Kalan yük ROS yığını; Docker'ın kendi payı ihmal edilebilir.
+  - Yerli Ubuntu 22.04 + Humble yolu (ADR 2026-12-02): kurulum betiği, sürüm bildirimi, `IKA_SIM_NATIVE=1` tekrar koşucusu. Oğuzhan bu akşam kuruyor; yedek alındı.
+  - Sim/gerçek profil tasarımı (`PLATFORM_PROFILES.md`): uydurma değer yok, gerçekte ölçülmemiş = `TBD` ve hareket yok.
+  - Ot: araştırma (`VEGETATION_TRAVERSABILITY.md`), yüksek ot şeridi + gizli kazıklar (dünya v0.7), V1 geçirgen örtü kuralı `map_projection`'da bayrak arkasında (varsayılan kapalı). Çevrimdışı: şerit 0.30 m payla geçilebilir; haritalama dünyasında hiçbir engel açılmadı. İnce kazık ayrılmıyor.
+  - `8036bc8` kaydındaki "otun %0.9'u sert" yanlıştı (%9.7); `c63ef3b`'de düzeltildi ve kural değişti.
+  - Bekleyen kararlar (Oğuzhan): güvenlik zinciri (tarama katmanı, ön durdurma bölgesi), incelenmemiş engel politikası, R18 teslimi ve `sim-v0.4`.
+- Güncel (2026-12-02 sabah, R18 sayılı koşular bitti, `feature/robustness-r18-1-multirun`, henüz `develop`'ta değil):
+  - Sayılı C2 (ROS 1.5.0): pürüz 10/10, dağ 10/10, kaygan 10/10, Z6 5/5; regresyon eşleme, eğim, LiDAR'lı tarama, çukur/hendek 50/50. Ot 8/10 (ölçüt 9): ince demetler sert engel, kenarda sıkışma.
+  - Duman takımı 8/8, tam alan tarama 1/1, tarama ve ağ geçidi testleri ×1 geçti.
+  - Ek düzeltmeler: GNSS hizalaması GLIM'e (`6a1509a`), `/tf` yayıncı test kümeleri (`b52e9a4`), CycloneDDS katılımcı sınırı 64 (`b788e51`).
+  - Bekleyen kararlar (Oğuzhan): ot sınırı, GNSS bedeli, `sim-v0.4`.
+- Önceki (2026-12-01 öğle, R18 sürüyor, `feature/robustness-r18-1-multirun`):
+  - Sayılı A: kaygan 10/10, Z6 bekçi 5/5, pürüz 6/10, ot 6/10, dağ 7/10; B pürüz 7/10 (harita temiz, kalan GLIM hatası).
+  - **ROS 1.5.0** (ADR 2026-12-01, Oğuzhan onayı, `0624768`): Nav2 taban çerçevesi `base_footprint` (dağda RPP'nin eğik çerçevede kısa ölçtüğü uzaklık zirvede sonsuz dönüşe yol açıyordu) ve `/sensors/gnss/fix` ile GLIM kayma sınırı (köprü tek `map -> odom` sahibi).
+  - Ot kilitlenmesi (`088c7c6`), RPP dönüş kenetlenmesi (`d4ab3a4`), yerinde dönüşte düzeltme tutma (`4e56738`).
+  - Sayılı plan C koşuyor (EXP_ROBUST_003).
+- Önceki (2026-12-01 gece, R18 sürüyor, `feature/robustness-r18-1-multirun`):
+  - Sayılı A koşuları (`e8a94ce`): pürüz şeridinde ilk 6 koşunun 3'ü düştü. İki düşüş haritada sahte engel, biri şerit sonunda GLIM'in 0.79 m hatası.
+  - Sahte engelin kök nedeni yer-temas yükseklik düzeltmesi: kendi haritasına göre ölçtüğü için pürüzlü zeminde kayıyor (kusursuz konumla bile 28 m'de −0.12 m). Yerine zemin-çapalı yükseklik hizalaması (`99ff898`). Çevrimdışı: şeritte sahte engel 62 → 0; dağda yapay kaymayla ideale eşit.
+  - Köprü: kalıcı sanılan GLIM sapmasından sonra geri dönüş artık reddedilmiyor (`4c24f02`).
+  - GLIM ayar tekrar oynatmaları etkisiz; oynatma betiği `lidar_timing` yanlıştı, düzeltildi.
+  - Seyrek açık alanda (20 m içinde 3–9 ağaç/kaya) GLIM'in hareket yönü hatası açık sınır; gerçek arazide çözüm GNSS.
+  - Sırada: B planı sayılı koşular (pürüz, dağ, eşleme, eğim, tarama, çukur/hendek ×10).
+- Önceki (2026-11-30 akşam, R18 sürüyor, `feature/robustness-r18-1-multirun`):
+  - EXP_ROBUST_001 temel çizgisi (`sim-v0.3`): eşleme, dağ, eğim, LiDAR kaybı, çukur/hendek 10'ar koşu, 50/50.
+  - Yeni zemin şeritlerinde keşif: gözlenebilirlik ölçüsü hatası (düzeltildi, Z6 bekçi açık geçti), köprü tut-sıçra gecikmesi (kaydırmaya çevrildi), dünya yavaşlığı (RTF 0.13 → 0.42), ot örtüsü engel sayılıyor (açık).
+- Güncel (2026-11-30, **`sim-v0.3` çıktı**, EXP_RELEASE_004):
+  - Dağ 3/3 (zirve 0.24–0.31 m, dönüş 0.15–0.23 m); tam kabul ve 3'er tekrar geçti (aday `4586fa2`).
+  - Kök nedenler (ADR 2026-11-29 "R16 Dağ"):
+    - GLIM'in ilk pozu rastgele ±1.6–1.8° yönle başlıyordu; `map` artık başlangıç yönüne sabit (`anchor_map_to_start`);
+    - inişte global poz kayıyordu; karma poz kaynağı (odometri + oturmuş global hizalama);
+    - başlangıcın batısı nesnesizdi; dünya v0.5 batı şeridi.
+  - Köprü yükseklik takibi yalnız kabul edilen düzeltmeyle güncelleniyor ve GLIM sıçramalarını yutuyor.
+  - Kayıt + tekrar oynatma düzeneği (GLIM'i aynı veride farklı ayarlarla karşılaştırma) EXP_TERRAIN_004'te.
+  - Ekranlı `ika-gui-test` GLIM'in yalnız IMU ile kaymasını büyütüyor; ölçümler `ika-r8`'de.
+- Önceki (2026-11-29 öğleden sonra, ekranlı dağ koşuları):
+  - Ekranlı test konteyneri `ika-gui-test` (GPU, X11, ağsız, `cyclonedds.xml`); `IKA_SIM_GUI=1` Gazebo penceresini açar. `ika-sim-gui` açılışta demo başlattığı için test için kullanılmaz.
+  - GLIM ayrımı: inişte global poz 0.3–0.5 m sapıyor, odometri ≤ 0.1 m; etekte odometri de kaçabiliyor (4–7 m).
+  - Köprü (WIP):
+    - `glim_pose_source` (global | odom);
+    - güncelleme başına hız sınırı;
+    - sessizlik sonrası yeniden kilitlenme.
+  - Dağ: zirve 12/12, dönüş 3/12.
+  - LiDAR kaybı seyreltmeyle bozuluyor: odometri kaynağında kurtulmuyor; global kaynakta yeniden konumlanma 2.05 m yanlış.
+  - `develop` etkilenmedi.
+- Önceki (2026-11-29, dağ ve R17 planı):
+  - Dağ (`feature/r16-slopes-wip`): zemin seyreltme (GLIM girişi, 0.25 m'de bir zemin noktası), GLIM z izleme, köprü yön tutarlılığı, eğimden geçilmez hücrelere hale, 18° sınır. **Zirve son 6 koşuda 6/6**; eğim 2/2.
+  - Dönüş geçmiyor: düz eteğe inişte GLIM sapıyor ya da sıçrıyor (0.6–13 m).
+  - Reddedilen aday: gece planlama ayarları (global şişirme 1.5 m, tolerans 1 m, global tarama katmanı yok, 1 m geri çekilme) düz alan taramasını ve eğimi bozdu. v0.2 ayarlarına dönüldü, yerine yalnız eğim hücrelerine hale.
+  - R17 (yarım küre çoklu RGB renklendirme) planı ve literatür taraması `develop`'ta.
+- Önceki (2026-11-26, GLIM sağlık kapısı + dağ denemeleri):
+  - Teslim: köprü süren düzeltmeyi yalnız fiziksel olarak mümkünse kabul ediyor; dünya v0.4 (dağ eteği ve kubbe özellikleri); eşleme testinin recall adayları ≥ 0.20 m.
+  - Doğrulama: LiDAR kaybı, lokalizasyon kaybı, eşleme 3'er/3; tam kabul 20/21 (eşleme recall'u bu düzeltmeden önce); düzeltilmiş eşleme 3/3 (recall 1.000).
+  - Dağ (EXP_TERRAIN_004, hm1–hm23): araç 1.5 → ~2.5 m'ye çıkıyor (zirve 3.25 m), GLIM sapması kaçaklardan ~1 m'ye indi. Tümsek kubbede GLIM kırpması öndeki zemini attığı için zirve geçmiyor; arazi yönelimli kırpma ayrı tasarım işi. Gece denenen diğer ayarlar WIP dalında.
+- Önceki (2026-11-25 akşam, **`sim-v0.2` çıktı**): çukur/hendek/uçurum + 20°'ye kadar eğim (EXP_RELEASE_003).
+  - Sayılan: LiDAR kaybı, eğim, negatif engel, eşleme 3'er/3. Tam kabul 19/21 + iki upstream `ros_gz_bridge` kapanış hatası; teste özel dar istisnayla yeniden 3/3.
+  - Gün içinde eklenen düzeltmeler:
+    - köprü dağılan GLIM'i "süren düzeltme" diye kabul etmiyor;
+    - eğimde engel bandına hücre içi eğim payı;
+    - sınıra yakın eğim daha pahalı;
+    - dünya v0.3: dağ yamaçlarında kaya/ağaç.
+  - Dağ (EXP_TERRAIN_004, `sim-v0.3`): araç ~1.5 m'ye çıkıyor, 18–19°'lik yamaçta dönüşte takılıyor. Tanı dökümleri alındı.
+- Önceki (2026-11-25, R16 eğimler):
   - EXP_TERRAIN_003 3/3: araç 15° rampaya otonom çıkıp platformda hedefe 0.20–0.27 m, geri başlangıca 0.20–0.25 m; 25° şeride hiç girmedi; 30° rampada dipte durdu.
   - Kök nedenler (r1–r12, katman/voksel/ham bulut dökümleri):
     - rampa düz pencere zemininde "engel" oluyordu (eğimle sınırlı zemin, tırmanılabilir eğim kuralı);

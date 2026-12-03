@@ -12,6 +12,31 @@
 - Sonraki adım: İlker elle dener.
 - Handoff: none (köpek HANDOFF'una güncelleme satırı).
 
+## 2026-11-27 - AI-GROUND-002 PR #19 review düzeltmeleri ve `origin/develop` senkronizasyonu (MVP B3)
+
+- İnsan sorumlu: Baran Azabağaoğlu
+- Çalışan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Görev: `AI-GROUND-002`, branch `feature/ai-ground-anomaly-baseline`
+- Yapılanlar:
+  - `origin/develop` (`3d95ec3`) güncel dalı merge edildi ve `workspaces/ai_perception/{STATUS,WORKLOG}.md` çakışmaları iki hattın kayıtları da korunarak çözüldü.
+  - İlker'in PR #19 üzerindeki 8 review maddesi tamamlandı:
+    1. `eval_ground_anomaly_baseline.py` içinde `background_mineralized_pocket` doğal jeolojik bozulma / nuisance alarm kaynağı olarak ayrıldı; birincil Recall/Precision yalnız 5 inert hedef sınıfı üzerinde hesaplandı (eski 6-sınıflı karşılaştırma ayrıca korundu).
+    2. Operatör ekranında görünen toplam işaret sayısı (`markers_per_inert_target`) ve mükerrerleri ekstra alarm sayan `operator_screen_precision_with_duplicates` eklendi; B4/B5 durumlu küme birleştirme planı ve `duplicate_cluster_ratio <= 0.10` kabul kriteri belgelendi.
+    3. Parametre seçim yöntemi ($\tau=0.28, \epsilon=0.45$ yalnız `val`; $N_{\min}=4$ `test` spike çiftleri sonrası ayarlandığı için tuned gözlem olduğu) ve tablo hedeflerinin post-hoc olduğu `EXP_GROUND_001/README.md` içine şeffaf biçimde yazıldı.
+    4. Val birleşik belirsizlik kalibrasyonunun (`0.9474 < 0.95`) hedefin hafif altında kaldığı açıkça belirtildi (Inert-only: Val `1.0000`, Test `0.9737`).
+    5. `degraded_rejection_rate` 0/0 durumunda `1.0000` yerine `null` / `N/A (0/0)` raporlanacak şekilde düzeltildi.
+    6. `--data-root` argümanı ve `$IKA_DATA_ROOT` ortam değişkeni desteği eklendi.
+    7. B4'te `ground_clustering.py`'nin `rover_perception` altına paylaşılan modül olarak taşınacağı not edildi.
+- Doğrulama (actually run):
+  - `eval_ground_anomaly_baseline.py --split all`:
+    - Val (inert-only: 16 inert, 3 nuisance): TP 16, FP 4 (0 spurious + 4 nuisance), FN 0, Recall **1.0000**, Precision **0.8000**, F1 **0.8889**, CLE Mean **0.1347 m**, Screen Prec **0.5926** (27 işaret), Degraded **N/A (0/0)**.
+    - Test (inert-only: 38 inert, 5 nuisance): TP 38, FP 6 (1 spurious + 5 nuisance), FN 0, Recall **1.0000**, Precision **0.8636**, F1 **0.9268**, CLE Mean **0.1321 m** (p95 **0.2151 m**), Unc Cal **0.9737**, Screen Prec **0.5758** (66 işaret), Degraded **1.0000 (2004/2004)**.
+  - `--data-root` testi, `validate_repository.py` (115 JSON, 51 YAML, 16 XML, 527 link), `validate_person_history.py` (9 profil) ve `validate_hardware_state.py` 0 hata ile geçti.
+- Çalıştırılmayan: Fiziksel saha testi (donanım henüz mevcut değil), canlı ROS 2 node'u (B4 kapsamında).
+- Sonuç: B3 PR #19 review maddeleri DONE, merge'e hazır.
+- Sonraki adım: PR #19 merge sonrası B4 `/perception/ground_anomalies` ROS 2 node'u.
+- Handoff: None (B4 sonrası Oğuzhan R14 handoff'u).
+
 ## 2026-11-27 - AI-GSUI-001 Ground Station ekranında canlı tespit kontrolü
 
 - İnsan sorumlu: Mustafa İlker Çınar

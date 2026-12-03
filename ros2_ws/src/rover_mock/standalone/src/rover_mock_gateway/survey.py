@@ -14,13 +14,15 @@ import random
 from dataclasses import dataclass
 
 CELL_M = 0.5                 # grid cell edge (m)
-LANE_SPACING_M = 2.0         # distance between lawnmower lanes (m)
+LANE_SPACING_M = 2.0         # largest distance between lawnmower lanes (m)
 SWATH_HALF_M = 1.0           # cells this close to the rover count as scanned
 DETECT_RADIUS_M = 2.5        # fake detector notices a target this close
 OBSERVE_PERIOD_S = 1.0       # at most one observation per second
 KEEP_OUT_BASE_M = 1.0        # keep-out radius before adding uncertainty
 DETOUR_FACTOR = 1.2          # detour box is a little wider than the keep-out
 MAX_AREA_M2 = 2500.0         # Fake Rover limit, keeps the grid small
+EXIT_MARGIN_M = 0.05         # route points pushed this far outside a keep-out
+MAX_UNKNOWN_FRACTION = 0.02  # same share Gazebo allows before calling it partial
 
 SCENARIOS = ("no_indication", "repeated_anomaly", "unreachable_island")
 
@@ -28,9 +30,10 @@ SCENARIOS = ("no_indication", "repeated_anomaly", "unreachable_island")
 ERR_BAD_POLYGON = "INVALID_SURVEY_POLYGON"
 ERR_AREA_LIMIT = "SURVEY_AREA_OUT_OF_FAKE_LIMITS"
 CODE_ALL_REACHABLE = "ALL_REACHABLE_CELLS_VISITED"
-CODE_PARTIAL = "PARTIAL_UNREACHABLE_SUBAREA"
+CODE_PARTIAL = "PARTIAL_UNSCANNED_OR_UNREACHABLE"   # same code as Gazebo
 
 UNKNOWN, SCANNED, UNREACHABLE = "unknown", "scanned_no_indication", "unreachable"
+KEEP_OUT = "keep_out"   # inside a suspected-hazard keep-out: not entered, reported as unreachable
 
 
 # ---------- geometry ----------
@@ -138,6 +141,7 @@ class SurveyRun:
         self.x0, self.y0 = min(xs), min(ys)
         cols = math.ceil((max(xs) - self.x0) / CELL_M)
         rows = math.ceil((max(ys) - self.y0) / CELL_M)
+        self.extent_y = max(ys) - self.y0
         self.cells: dict[tuple[int, int], str] = {}
         for i in range(cols):
             for j in range(rows):
@@ -169,27 +173,46 @@ class SurveyRun:
     # ---------- planning ----------
 
     def plan_lanes(self, start: tuple[float, float]) -> list[tuple[float, float]]:
-        """Lawnmower route: horizontal lanes, every other lane reversed."""
+        """Lawnmower route: horizontal lanes, every other lane reversed.
+
+        Lanes are spread evenly so the swaths reach the top and bottom edge
+        (spacing at most LANE_SPACING_M). Each lane runs as wide as the cells it
+        can scan, so slanted edges are covered too.
+        """
         route = [start]
-        lane_y = self.y0 + LANE_SPACING_M / 2
+        lanes = max(1, math.ceil(self.extent_y / LANE_SPACING_M - 1e-9))
+        spacing = self.extent_y / lanes
         left_to_right = True
-        while lane_y < self.y0 + self.height:
-            j = int((lane_y - self.y0) / CELL_M)
-            row = [self.center(i, jj)[0] for (i, jj), s in self.cells.items()
-                   if jj == j and s != UNREACHABLE]
-            if row:
-                a, b = (min(row), max(row)) if left_to_right else (max(row), min(row))
+        for k in range(lanes):
+            lane_y = self.y0 + (k + 0.5) * spacing
+            band = [self.center(i, j)[0] for (i, j), s in self.cells.items()
+                    if s != UNREACHABLE and abs(self.center(i, j)[1] - lane_y) <= SWATH_HALF_M]
+            if band:
+                a, b = (min(band), max(band)) if left_to_right else (max(band), min(band))
                 route += [(a, lane_y), (b, lane_y)]
                 left_to_right = not left_to_right
-            lane_y += LANE_SPACING_M
         return route
 
     def replan_around(self, anomaly: Anomaly, here: tuple[float, float]) -> None:
-        """Remove waypoints inside the keep-out and drive a box around it."""
+        """Keep the route out of the keep-out and drive a box around it.
+
+        Waypoints inside the keep-out are moved to its edge (not deleted, so the
+        lanes around it are still driven). If the rover itself is inside, it
+        first leaves the zone straight away from the centre.
+        """
         c = (anomaly.zone_x, anomaly.zone_y)
         r = anomaly.keep_out_m * DETOUR_FACTOR
-        points = [here] + [p for p in self.route if math.dist(p, c) > anomaly.keep_out_m]
-        new_route = [here]
+
+        def push_out(p):
+            d = math.dist(p, c)
+            if d > anomaly.keep_out_m:
+                return p
+            ux, uy = ((p[0] - c[0]) / d, (p[1] - c[1]) / d) if d > 1e-6 else (1.0, 0.0)
+            return (c[0] + ux * (r + EXIT_MARGIN_M), c[1] + uy * (r + EXIT_MARGIN_M))
+
+        start = push_out(here)
+        new_route = [here] if start == here else [here, start]
+        points = [start] + [push_out(p) for p in self.route]
         for a, b in zip(points, points[1:]):
             if _dist_point_segment(c, a, b) < r:
                 length = math.dist(a, b) or 1.0
@@ -247,7 +270,7 @@ class SurveyRun:
             anomaly.keep_out_m = KEEP_OUT_BASE_M + anomaly.as_message()["position_uncertainty_m"]
             for key in self.cells:
                 if math.dist(self.center(*key), (anomaly.zone_x, anomaly.zone_y)) <= anomaly.keep_out_m:
-                    self.cells[key] = UNREACHABLE
+                    self.cells[key] = KEEP_OUT
             self.replan_around(anomaly, here)
         return anomaly
 
@@ -255,19 +278,20 @@ class SurveyRun:
 
     def areas(self) -> dict:
         cell_area = CELL_M * CELL_M
-        count = {UNKNOWN: 0, SCANNED: 0, UNREACHABLE: 0}
+        count = {UNKNOWN: 0, SCANNED: 0, UNREACHABLE: 0, KEEP_OUT: 0}
         for state in self.cells.values():
             count[state] += 1
+        count[UNREACHABLE] += count[KEEP_OUT]   # keep-out ground is reported as unreachable
         grid_m2 = len(self.cells) * cell_area
         scale = self.requested_m2 / grid_m2 if grid_m2 else 0.0   # grid area -> polygon area
         unreachable = count[UNREACHABLE] * cell_area * scale
         scanned = count[SCANNED] * cell_area * scale
-        return {
+        return {   # max(0.0, ...) keeps rounding noise from showing as -0.0
             "requested": round(self.requested_m2, 1),
-            "reachable": round(self.requested_m2 - unreachable, 1),
+            "reachable": max(0.0, round(self.requested_m2 - unreachable, 1)),
             "valid_scanned": round(scanned, 1),
             "degraded": 0.0,
-            "unknown": round(self.requested_m2 - unreachable - scanned, 1),
+            "unknown": max(0.0, round(self.requested_m2 - unreachable - scanned, 1)),
             "unreachable": round(unreachable, 1),
         }
 
@@ -276,9 +300,26 @@ class SurveyRun:
         return 0.0 if a["reachable"] <= 0 else min(100.0, 100.0 * a["valid_scanned"] / a["reachable"])
 
     def finish_phase(self) -> tuple[str, str, str]:
-        """(phase, completion_code, detail) when the route is used up."""
-        if self.scenario == "unreachable_island":
-            return ("partial", CODE_PARTIAL,
-                    "Reachable cells visited; an unreachable subarea was not surveyed")
-        return ("completed", CODE_ALL_REACHABLE,
-                "Reachable cells visited under policy (not a safety certification)")
+        """(phase, completion_code, detail) when the route is used up.
+
+        Same rule as Gazebo (rover_survey coverage.completion): `completed` only
+        if no subarea was unreachable and unscanned reachable ground is at most
+        MAX_UNKNOWN_FRACTION of the reachable area. The keep-out itself does not
+        make it partial, but ground left unscanned behind it does.
+        """
+        states = list(self.cells.values())
+        unknown = states.count(UNKNOWN)
+        reachable = unknown + states.count(SCANNED)
+        open_share = unknown / reachable if reachable else 1.0
+        island = UNREACHABLE in states
+        if not island and open_share <= MAX_UNKNOWN_FRACTION:
+            return ("completed", CODE_ALL_REACHABLE,
+                    "Reachable cells visited under policy (not a safety certification)")
+        reasons = []
+        if island:
+            reasons.append("an unreachable subarea was not surveyed")
+        if open_share > MAX_UNKNOWN_FRACTION:
+            why = " (behind a suspected-hazard keep-out, not entered)" if KEEP_OUT in states else ""
+            reasons.append(f"{self.areas()['unknown']:.1f} m2 of reachable ground left unscanned{why}")
+        return ("partial", CODE_PARTIAL,
+                "Route finished; " + "; ".join(reasons) + " (not a safety certification)")

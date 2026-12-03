@@ -1,5 +1,123 @@
 # Worklog - Ground Station
 
+## 2026-12-03 - GS-OPS-LAYOUT-FIX-001 Operasyon ekranı görünüm düzeltmesi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı ve ekranı kontrol etti.
+- Görev: `GS-OPS-LAYOUT-FIX-001`, branch `feature/gs-ops-layout-fix`
+- Yapılanlar: Üst sekmeler tek satır; 3B bulut ortalanıp kutuya sığıyor (uzak tek tük noktalar yok sayılır); 2B harita kutuyu dolduruyor; "Gateway ?" yerine "Gateway bilinmiyor" ve otomatik yeniden sorma. frontend 111 passed + build (Mac).
+- Contract etkisi: Yok (yalnız görünüm).
+- Sonraki adım: PR merge.
+
+## 2026-12-03 - GS-H1-ORPHANED-001 H1: yeniden başlayan roverın unuttuğu görev
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı ve EXP_GCS_008'i yeniden koşturdu.
+- Görev: `GS-H1-ORPHANED-001`, branch `feature/gs-h1-orphaned-mission`
+- Yapılanlar: Rover 5 sn `idle` bildirip görevden söz etmezse görev `orphaned_after_s` notu alır, `mission_orphaned` uyarısı, ekranda "sonuç gelmedi", aktif sayılmaz. EXP_GCS_008'e S3b. backend 207 passed; frontend 104 passed + build. EXP_GCS_008: PASSED, 11/11 kontrol geçti (S0–S8 ve H1 için S3b: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü, unutulan görev aktif kalmadı).
+- Contract etkisi: Yok (görev nesnesine Ground Station notu).
+- Sonraki adım: PR merge; Gazebo tekrarları TURAN uyanınca.
+
+## 2026-12-03 - GS-HANDOFF-001 teslim paketi (W14) ve bağlantı kopması ekran kaydı (W13)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, belgeler, kayıt aracı, test, kayıt taslağı). Zeynep Mac'te uyguladı ve EXP_GCS_008'i koşturdu.
+- Görev: `GS-HANDOFF-001`, branch `feature/gs-handoff-package`
+- Yapılanlar: Kaynak etiketleri (frontend `sources.ts`, `SourceTag.tsx`; backend olaylarında `source`; CSV `source` sütunu). `backend/openapi.json` + `schema_export.py` + `test_handoff.py`. `tools/gs_screen_record.py` (EXP_GCS_008). `KULLANIM_KILAVUZU.md`, `TESLIM.md`, `DEMO_PAKETI.md`. backend 203 passed; frontend 103 passed + build (A'da geçti). EXP_GCS_008: PASSED, 10/10 kontrol geçti (S0–S8: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü).
+- Contract etkisi: Yok (MQTT/şema aynı; olay nesnesine geriye uyumlu `source` alanı).
+- Sonraki adım: PR merge; H1 düzeltmesi; Gazebo tekrarları TURAN uyanınca.
+
+## 2026-12-02 - GS-GATEWAY-ENDPOINT-001 fiziksel Gateway adres ayarı (W10)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, prova aracı, test, kayıt taslağı). Zeynep Mac'te uyguladı ve EXP_GCS_007'yi koşturdu.
+- Görev: `GS-GATEWAY-ENDPOINT-001`, branch `feature/gs-gateway-endpoint`
+- Yapılanlar: Backend `GS_GATEWAY` + `ground_station/gateways/*.env` (fake.env, gazebo/physical örnekleri; yerel kopyalar git dışı), isteğe bağlı MQTT TLS (CA dosyası), boş adreste açılmama, `gateway.py` + `GET /api/gateway`, fiziksel hareket kilidi (`PHYSICAL_MOTION_BLOCKED`, Dur serbest, `GS_PHYSICAL_MOTION=allowed` yalnız kabuktan). `ground_station/tools/gateway_check.py` (check / rehearsal / report). Frontend üst çubukta Gateway etiketi, Ayarlar'da Gateway sütunu. UI contract dondurma belgesi ve testi. backend 190 passed; frontend 97 passed + build (A'da geçti). EXP_GCS_007: PASSED, 24/24 kontrol geçti (fake 5/5, fiziksel prova TLS+şifre 8/8, kilit açık 3/3, yanlış şifre 3/3, yanlış sertifika 3/3, adres boş 1/1, UI contract aynı 1/1).
+- Contract etkisi: Yok (MQTT/şema aynı; yeni uç ve hata kodu yalnız Ground Station HTTP'sinde).
+- Sonraki adım: PR merge; W11 fiziksel Gateway değerleri gelince `physical.env` + `gateway_check.py check`.
+
+## 2026-12-02 - GS-E2E-DEMO-001 uçtan uca demo, kullanıcı hataları ve video (W09)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, ölçüm aracı, test, kayıt taslağı). Zeynep Mac'te uyguladı ve EXP_GCS_006'yı koşturdu.
+- Görev: `GS-E2E-DEMO-001`, branch `feature/gs-e2e-demo`
+- Yapılanlar: `ground_station/tools/gs_e2e_check.py` (demo, hatalar, rover/broker/kamera/MediaMTX kesintileri; aiortc ile gerçek WebRTC oynatma). Backend `POLYGON_INVALID`, yanıtsız görev uyarısı, "yok say" güvenlik atlatma reddi; frontend düğme kilidi ve "yanıt yok" rozeti; fake kamera SIGTERM'de ffmpeg'i durdurur. backend 159 passed, Fake Rover 34 test (A'da geçti), frontend  + build. EXP_GCS_006: 46/46 kontrol geçti (uçtan uca demo 12/12, kullanıcı hataları 12/12, rover kesintisi 5/5, broker kesintisi 7/7, video 10/10).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; TURAN uyanınca Gazebo koşusu; W10 fiziksel Gateway endpoint konfigürasyonu.
+
+## 2026-12-02 - GS-VOICE-DRAFTS-001 sesli/yazılı istekten görev taslağı (W08)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı ve ekranda denedi.
+- Görev: `GS-VOICE-DRAFTS-001`, branch `feature/gs-voice-drafts`
+- Yapılanlar: Backend `drafts.py` (kural tabanlı Türkçe ayrıştırıcı, 2 dk ömür, tek onay) ve `/api/drafts` uçları; olay kaydına taslak oluşturma/onay/ret. Frontend "Sesli İstek" sekmesi (Web Speech API mikrofonu, yazı kutusu, taslak kartı, harita önizlemesi). Backend 136 (+2 broker), frontend 92 test; Fake Rover ile uçtan uca denendi. Mac Safari mikrofonu Türkçe tanıdı; "X5Y3" gibi bitişik yazımı ayıran düzeltme eklendi.
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; W09 tam simülasyonda sesli görev açıklaması.
+
+## 2026-12-01 - GS-TURAN-GROUND-LAYOUT-001 TURAN Ground ekran düzeni (W10)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep referans tasarımı seçti, Mac'te uyguladı ve Fake Rover ile denedi.
+- Görev: `GS-TURAN-GROUND-LAYOUT-001`, branch `feature/gs-turan-ground-layout`
+- Yapılanlar: Üst çubukta 6 sekme ve bağlantı kutusu; Operasyon ızgarası; yeni paneller RoverCard, QuickCommands (+ modül kartı, E-stop notu), MissionCommands, MissionStatus, MissionList, Harita katmanları listesi, Modüller ve Ayarlar sayfaları; harita araç sütunu ve yakınlaştırma; kamera kaynak listesi; küçük 3B panel ve bilgi kutusu; kısa uyarı listesi. Eksik veri için tek yerde neden metni (`operation.ts`).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; W10 hata toplama ve teslim belgeleri.
+
+## 2026-12-01 - GS-PARITY-LATENCY-001 eşitlik ve gecikme ölçümü (W09)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, ölçüm aracı, test, kayıt taslağı). Zeynep Mac'te uyguladı ve ölçümleri koşturdu.
+- Görev: `GS-PARITY-LATENCY-001`, branch `feature/gs-parity-latency`
+- Yapılanlar: Fake Rover tamamlama kuralı ve keep-out yeniden planlaması Gazebo ile eşitlendi (EXP_GCS_003 Bulgu 1); düşük batarya tepkisi eşitlendi; `gcs_latency.py` ölçüm aracı; MQTT soketlerinde `TCP_NODELAY` ve geliştirme broker ayarı. EXP_GCS_004 3/3; EXP_GCS_005 A PASSED (rover->ekran p95 10.1 ms, durdur p95 10.0 ms), B PASSED (p95 9.6 ms, durdur p95 11.2 ms), 673 mesajda kayıp/değişen 0.
+- Contract etkisi: Yok.
+- Sonraki adım: TURAN uyanınca Gazebo ölçümü; W10.
+
+## 2026-12-01 - GS-LIVE-CAMERA-001 canlı ön kamera (W08)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep video yolunu seçti, Mac'te uyguladı ve sahte kamerayla canlı denedi.
+- Görev: `GS-LIVE-CAMERA-001`, branch `feature/gs-live-camera`
+- Yapılanlar: Kamera -> RTSP -> MediaMTX -> WebRTC -> tarayıcı; backend `GET /api/video` yalnız adres verir; `rover-mock-camera` sahte kamera; tespit paneli videonun üstüne kutu çiziyor, kopmada "Kamera yayını yok" ve kendiliğinden yeniden bağlanma.
+- Contract etkisi: Yok. `VIDEO_TRANSPORT` ortak şablonda TBD, ekip kararı Oğuzhan'da.
+- Sonraki adım: W09 eşitlik ve gecikme ölçümü.
+
+## 2026-12-01 - GS-HAZARD-OVERLAY-001 dedektör tehlike overlay'i (W07)
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı ve Fake Rover ile canlı denedi.
+- Görev: `GS-HAZARD-OVERLAY-001`, branch `feature/gs-hazard-overlay`
+- Yapılanlar: Şüpheli noktalar silinmiyor (listeden çıkan gri/kesikli); kamera görüş üçgeni ve nesne yön çizgileri (mesafe yok); Tarama / Şüpheli / Kamera katman düğmeleri (2B+3B); nokta listesi ve vurgu; backend olay kaydında nokta denetim izi.
+- Contract etkisi: Yok.
+- Sonraki adım: W08 canlı kamera.
+
+## 2026-11-30 - GS-SURVEY-FIXES-001 şüpheli sayacı ve asılı görev kartı
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-SURVEY-FIXES-001`, branch `feature/gs-survey-mission-fixes`
+- Yapılanlar: Tarama paneli rover'ın şüpheli bölge sayısını ve haritaya gelen noktaları ayrı gösteriyor; sim yeniden başlayınca kalan eski görev `superseded_by` ile aktif sayılmıyor ("sonuç gelmedi").
+- Contract etkisi: Yok.
+- Sonraki adım: W07.
+
+## 2026-11-30 - GS-G03-GAZEBO-001 G03 Gazebo taraması
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (adımlar, komutlar, kayıt taslağı). Zeynep TURAN ve Mac'te çalıştırdı.
+- Görev: `GS-G03-GAZEBO-001`, branch `feature/g03-gazebo-kaydi`
+- Yapılanlar: TURAN Gazebo + Nav2 + Gateway (home 0,0), Mac GS'den 10 m² alan; görev completed %100, 8 m² tarandı, ulaşılamayan 0, 1 şüpheli küme, ~7 dk. Model açıkken işlemci yetişmedi (missed rate 32, abort), modelsiz geçti.
+- Contract etkisi: Yok.
+- Sonraki adım: Şüpheli sayacı ve asılı görev kartı düzeltmesi; W07.
+
+## 2026-11-30 - GS-LIVE-DETECTIONS-001 Canlı model tespitleri GS ekranında
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (adımlar, komutlar, kayıt taslağı). Zeynep TURAN ve Mac'te çalıştırdı.
+- Görev: `GS-LIVE-DETECTIONS-001`, branch `feature/gs-live-detections-check`
+- Yapılanlar: TURAN'da Gazebo + RF-DETR + Gateway (`detections:=true`), Mac GS `MQTT_HOST=100.116.115.40`. Panelde İnsan %94 ve İşaret nesnesi %92 doğrulandı, reddedilen 0.
+- Çalıştırılmayanlar: Docker GPU (toolkit yok), navigation/tarama.
+- Contract etkisi: Yok.
+- Sonraki adım: G03 Gazebo provası TURAN'da.
+
 ## 2026-11-26 - GS-HARDWARE-GNSS-001 W06 donanım teslim durumu + düşük GNSS fix koruması
 
 - İnsan sorumlu: Zeynep Çakır

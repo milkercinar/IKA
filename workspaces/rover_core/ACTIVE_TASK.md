@@ -1,24 +1,32 @@
 # Aktif Görev - Rover Core
 
-Status: IN_PROGRESS (R16 eğim dilimi `origin/develop`a teslimde; dağ parkuru EXP_TERRAIN_004 `feature/r16-slopes-wip`'te sürüyor)
+Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-11-25
+- Son güncelleme: 2026-12-03 (sabah)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
-- Çalışan AI/kişi: Oğuzhan Elmas; Oğuzhan'ın talimatıyla ("yarın sabaha kadar geliştir ve testler yap"; "durma hiç. tam gaz devam et. testlere ve sonuçlarına göre aksiyonlara devam").
-- Görev kimliği: `R16-SLOPES-061` (önceki `R16-NEGATIVE-OBSTACLES-060`, `origin/develop` `621301a`)
-- Branch: `feature/r16-slopes-wip`
-- Amaç: Araç 20°'ye kadar eğime otonom çıkıp insin, daha dikine girmesin; zorlu arazide harita ve yükseklik tutarlı kalsın; `sim-v0.2` (engebeli arazi) hazırlığı.
-- Ortak bileşen:
-  - `rover_navigation` (`map_projection`: eğimle sınırlı zemin, tırmanılabilir eğim, zemin teması yükseklik düzeltmesi; `terrain_hazards`; `lio_map_bridge`; Nav2 tarama katmanı 1 m);
-  - `rover_vehicle` (devrilme bekçisi, kapı nedeninde konum);
-  - `rover_simulation` (dünya v0.2: dolu rampalar, 5 m şeritler, dağ);
-  - `rover_bringup` (`test_sim_terrain_slopes`, `test_sim_terrain_mountain`, eşleme testinde kaçan nesne adları; kabul betiği).
-
-  ROS/MQTT sözleşmesi değişmedi.
-- Mevcut kontrol noktası: EXP_TERRAIN_003 3/3; LiDAR kaybı, negatif engel, eşleme 3'er/3; `run_sim_acceptance.sh all` 21/21 (dağ hariç; aynı kod `9f1b3e3`).
-- Son doğrulama: yerel CI doğrulayıcıları 6/6; birim `rover_navigation` + `rover_vehicle`.
-- Sahip kararları (2026-11-25, verildi): `sim-v0.1` = `c78ba95` (terfi edildi); `sim-v0.2` = engebeli arazi sürümü; GLIM `NAIVE` 3 s bekleme; R16 ADR'leri onaylı; terfiyi Oğuzhan Elmas da yapabilir.
-- Açık: dağ parkuru (tek hücre eğim engeli → yamaçta dönüş → GLIM kopuyor); mekanik palet/merdiven girdileri; Zeynep/İlker handoff'ları; host saati.
-- Sonraki adım: EXP_TERRAIN_004 (eğimde engel bandına hücre içi eğim payı, GLIM kopması), sonra `sim-v0.2` kontrol listesi.
-- Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edildi.
+- Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
+  - "Yazılım dockerdan çıkarılacak ... parametreleri sim ve real olarak inşa edeceğiz";
+  - "Otu engelden ayırma işi çok önemli ... bunları çözeceğiz";
+  - "tamam devam et. Benden haber bekleme akşama kadar çalış".
+- Görev kimliği: `PLATFORM-VEG-065` (önceki `R18-ROBUSTNESS-064`, dal `feature/robustness-r18-1-multirun` `227792c`, henüz `develop`'ta değil)
+- Branch: `feature/platform-gpu-native-humble` (worktree `IKA-wt-r12`, `origin`'e gönderildi)
+- Amaç:
+  - A: sim kapsayıcısına ekran kartı (EXP_PERF_001).
+  - B: ROS'u doğrudan Ubuntu 22.04 + Humble'da çalıştırmak (ADR 2026-12-02); Docker yalnız yapay zekâ çıkarımı ve ön yüz için.
+  - Sim/gerçek parametre profilleri (tasarım).
+  - Yüksek otun içinden sürüş: V1 geçirgen örtü (EXP_VEG_001).
+- Mevcut kontrol noktası:
+  - A bitti ve belgelendi.
+  - B: makine Ubuntu 22.04.5'te, yerli Humble. EXP_PLATFORM_001 deneme 3 10/10 (2026-12-03). Yük yarıya indi (EXP_PERF_003, OpenBLAS tek iş parçacığı); `test_4` aralıklı düşüşü DDS alım tamponuyla düzeldi (EXP_NET_001).
+  - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
+  - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
+- Son doğrulama: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Açık:
+  - Güvenlik zinciri kararı: Nav2 tarama katmanı ve ön durdurma bölgesi otu engel görüyor.
+  - İncelenmemiş engel politikası (`cover_uninspected_cost`).
+  - İnce sert kazık LiDAR ile ayrılmıyor.
+  - R18 açıkları (GNSS bedeli, `sim-v0.4`).
+- Karar (Oğuzhan, 2026-12-03): güvenlik zinciri ot için gevşetilmez ("şimdilik otu gevşetmeyelim, ileride belki görüntü işleme ile 3b renkli lidar içinden bir çözüm buluruz"). Ot/kazık ayrımı R17 renkli 3B bulutla yeniden ele alınacak. `develop` teslimi onaylandı.
+- Sonraki adım: Oğuzhan kararları (incelenmemiş engel, `sim-v0.4`) → profiller P1–P4 → R18 teslimi → R17.
+- Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

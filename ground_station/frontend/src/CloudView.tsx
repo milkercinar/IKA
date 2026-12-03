@@ -16,7 +16,10 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import { cloudUrl, getCloud, type CloudInfo } from "./api";
-import { overlayLines, type Overlay } from "./scene3d";
+import { MISSING } from "./operation";
+import { cloudSource } from "./sources";
+import SourceTag from "./SourceTag";
+import { frameBox, overlayLines, robustBox, type Box3, type Overlay } from "./scene3d";
 import type { LocalPose } from "./types";
 
 const POINT_SIZE_M = 0.06;
@@ -29,20 +32,22 @@ interface Scene3D {
   rover: THREE.Group;
   overlay: THREE.Group; // 2D map layers, rebuilt when they change
   cloud: THREE.Points | null;
+  box: Box3 | null; // percentile box of the cloud (scene3d.ts robustBox)
+  moved: boolean; // the operator turned / moved / zoomed the view by hand
 }
 
-// Put the camera behind-left of the cloud's middle, looking down at it.
-// A few far, lonely points make the bounding sphere big, so we go a bit closer than it.
+// Put the camera behind-left of the cloud, looking down at it, just far enough
+// that the cloud fills the window (scene3d.ts frameBox; far stray points are ignored).
 function frameCloud(s: Scene3D) {
-  if (!s.cloud) return;
-  const sphere = s.cloud.geometry.boundingSphere ?? new THREE.Sphere();
-  const r = Math.max(sphere.radius, 2);
-  s.controls.target.copy(sphere.center);
-  s.camera.position.copy(sphere.center).add(new THREE.Vector3(-r * 0.55, -r * 0.5, r * 0.4));
-  s.camera.near = r / 200;
-  s.camera.far = r * 20;
+  if (!s.cloud || !s.box) return;
+  const f = frameBox(s.box, s.camera.fov, s.camera.aspect);
+  s.controls.target.set(...f.target);
+  s.camera.position.set(...f.position);
+  s.camera.near = f.near;
+  s.camera.far = f.far;
   s.camera.updateProjectionMatrix();
   s.controls.update();
+  s.moved = false;
 }
 
 function makeRover(): THREE.Group {
@@ -68,6 +73,7 @@ function frameRover(s: Scene3D) {
   s.camera.far = 500;
   s.camera.updateProjectionMatrix();
   s.controls.update();
+  s.moved = true; // keep this view when the window changes shape
 }
 
 function clearGroup(group: THREE.Group) {
@@ -79,7 +85,14 @@ function clearGroup(group: THREE.Group) {
   }
 }
 
-export default function CloudView({ pose, overlay }: { pose: LocalPose | null; overlay: Overlay }) {
+// compact (W10, Operasyon page): smaller head, no colour key, and an info box on the
+// right like the design's "3B Harita Bilgisi". Values the source does not give say "yok".
+export default function CloudView({ pose, overlay, compact = false, scannedM2 = null }: {
+  pose: LocalPose | null;
+  overlay: Overlay;
+  compact?: boolean;
+  scannedM2?: number | null;
+}) {
   const holder = useRef<HTMLDivElement>(null);
   const three = useRef<Scene3D | null>(null);
   const [info, setInfo] = useState<CloudInfo | null>(null);
@@ -115,13 +128,18 @@ export default function CloudView({ pose, overlay }: { pose: LocalPose | null; o
     const layers = new THREE.Group();
     scene.add(layers);
 
-    three.current = { renderer, scene, camera, controls, rover, overlay: layers, cloud: null };
+    const s3: Scene3D = { renderer, scene, camera, controls, rover, overlay: layers, cloud: null, box: null, moved: false };
+    three.current = s3;
+    controls.addEventListener("start", () => { s3.moved = true; });
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
+      if (w === 0 || h === 0) return; // hidden or not laid out yet
       renderer.setSize(w, h);
-      camera.aspect = w / Math.max(h, 1);
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      // The window changed shape: fit the cloud again, unless the operator moved the view.
+      if (!s3.moved) frameCloud(s3);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(el);
@@ -161,6 +179,7 @@ export default function CloudView({ pose, overlay }: { pose: LocalPose | null; o
         }
         const material = new THREE.PointsMaterial({ size: POINT_SIZE_M, vertexColors: true });
         s.cloud = new THREE.Points(geometry, material);
+        s.box = robustBox(geometry.getAttribute("position").array);
         s.scene.add(s.cloud);
         setPoints(geometry.getAttribute("position").count);
         frameCloud(s);
@@ -200,15 +219,16 @@ export default function CloudView({ pose, overlay }: { pose: LocalPose | null; o
     }
   }, [overlay]);
 
+  const files = compact ? [] : info?.files ?? [];
   return (
-    <section className="panel map-card">
+    <section className={compact ? "panel map-card cloud-compact" : "panel map-card"}>
       <div className="map-head">
         <h2>
-          3B renkli bulut <span>map · z yukarı</span>
-          {info?.simulated !== false && <span className="sim-tag">simulated</span>}
+          {compact ? "3B harita" : "3B renkli bulut"} <span>{compact ? "LiDAR + kamera · örnek" : "map · z yukarı"}</span>
+          <SourceTag source={cloudSource(info?.simulated)} />
         </h2>
         <div className="cloud-files">
-          {info?.files.map((f) => (
+          {files.map((f) => (
             <button key={f.name} className={f.name === file ? "tab on" : "tab"} onClick={() => setFile(f.name)}>
               {f.label}
             </button>
@@ -217,16 +237,42 @@ export default function CloudView({ pose, overlay }: { pose: LocalPose | null; o
           <button className="tab" onClick={() => three.current && frameRover(three.current)} disabled={!pose}>Rover</button>
         </div>
       </div>
-      <div className="legend legend-3d">
-        <span><i className="lg-rover" />rover</span>
-        <span><i className="lg-sent" />hedef</span>
-        <span><i className="lg-area" />tarama alanı</span>
-        <span><i className="lg-passed" />geçilen yol</span>
-        <span><i className="lg-route" />plan rota</span>
-        <span><i className="lg-hazard" />şüpheli</span>
-        <span><i className="lg-uncertain" />belirsiz</span>
-      </div>
+      {!compact && (
+        <div className="legend legend-3d">
+          <span><i className="lg-rover" />rover</span>
+          <span><i className="lg-sent" />hedef</span>
+          <span><i className="lg-area" />tarama alanı</span>
+          <span><i className="lg-passed" />geçilen yol</span>
+          <span><i className="lg-route" />plan rota</span>
+          <span><i className="lg-hazard" />şüpheli</span>
+          <span><i className="lg-uncertain" />belirsiz</span>
+          <span><i className="lg-dropped" />listeden çıkan</span>
+          <span><i className="lg-ray" />kamera yönü</span>
+        </div>
+      )}
+      <div className="cloud-body">
       <div className="cloud-wrap" ref={holder} />
+      {compact && (
+        <dl className="cloud-info">
+          <dt>Dosya</dt><dd>{info?.available ? file : "yok"}</dd>
+          <dt>Nokta sayısı</dt><dd>{points !== null ? points.toLocaleString("tr-TR") : "-"}</dd>
+          <dt>Kapsanan alan</dt><dd>{scannedM2 !== null ? `${scannedM2.toFixed(0)} m²` : "-"}</dd>
+          <dt>Çözünürlük</dt><dd className="na">yok</dd>
+          <dt>Aktarım</dt><dd className="na">canlı aktarım TBD</dd>
+          <button className="ghost" disabled title={MISSING.export3d}>Haritayı dışa aktar</button>
+        </dl>
+      )}
+      </div>
+      {compact ? (
+        // Operasyon: only a problem gets a line here, so the 3D view keeps its height.
+        // "örnek" is already in the head; the full note is on the 3B Harita tab.
+        ((info && !info.available) || error) && (
+          <small className="cloud-foot">
+            {info && !info.available && "3B bulut dosyası yok (GS_CLOUD_DIR). "}
+            {error && <span className="error-inline">{error} </span>}
+          </small>
+        )
+      ) : (
       <small className="cloud-foot">
         {info && !info.available && "3B bulut dosyası yok (GS_CLOUD_DIR). "}
         {error && <span className="error-inline">{error} </span>}
@@ -234,6 +280,7 @@ export default function CloudView({ pose, overlay }: { pose: LocalPose | null; o
         örnek dosya {info?.package ?? ""}; canlı 3B aktarım henüz belirlenmedi. Katmanlar 2B haritayla aynı veriden çizilir; örnek bulut başka bir simülasyon sahnesinden olabilir, yerleri örtüşmeyebilir.
         <span className="axes-key"><i className="ax-x" />x ileri <i className="ax-y" />y sol <i className="ax-z" />z yukarı</span>
       </small>
+      )}
     </section>
   );
 }

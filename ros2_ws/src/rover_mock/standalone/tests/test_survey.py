@@ -122,7 +122,7 @@ def test_unreachable_island_finishes_partial():
     run_to_end(rover)
     final = sent(rover, "mission_survey_status")[-1]
     assert (final["state"], final["phase"]) == ("completed", "partial")
-    assert final["completion_code"] == "PARTIAL_UNREACHABLE_SUBAREA"
+    assert final["completion_code"] == "PARTIAL_UNSCANNED_OR_UNREACHABLE"
     areas = final["areas_m2"]
     assert areas["unreachable"] > 0
     assert areas["reachable"] + areas["unreachable"] == pytest.approx(areas["requested"], abs=0.2)
@@ -151,3 +151,90 @@ def test_same_seed_gives_same_anomaly():
         return sent(rover, "perception_ground_anomalies")[-1]["anomalies"]
     assert first_report(7) == first_report(7)
     assert first_report(7) != first_report(8)
+
+
+# ---------- EXP_GCS_003 finding 1: completion code must match the areas ----------
+
+SMALL = [(1, 0), (4.5, 0), (4.5, 2.8), (1, 2.8)]   # the EXP_GCS_003 polygon
+
+
+def assert_code_matches_areas(final):
+    areas = final["areas_m2"]
+    if final["completion_code"] == "ALL_REACHABLE_CELLS_VISITED":
+        assert final["phase"] == "completed"
+        assert areas["unknown"] <= 0.02 * areas["reachable"] + 0.05
+    else:
+        assert (final["phase"], final["completion_code"]) == ("partial", "PARTIAL_UNSCANNED_OR_UNREACHABLE")
+    assert areas["unknown"] >= 0
+
+
+def test_lanes_reach_the_top_edge():
+    rover = make_rover("no_indication")
+    send_survey(rover, SMALL)
+    run_to_end(rover)
+    final = sent(rover, "mission_survey_status")[-1]
+    assert (final["phase"], final["completion_code"]) == ("completed", "ALL_REACHABLE_CELLS_VISITED")
+    assert final["areas_m2"]["unknown"] == 0
+
+
+def test_second_survey_from_where_the_first_ended_is_not_instant():
+    rover = make_rover("repeated_anomaly")
+    send_survey(rover, SMALL, "first")
+    run_to_end(rover)
+    assert_code_matches_areas(sent(rover, "mission_survey_status")[-1])
+    rover.client.sent.clear()
+    send_survey(rover, SMALL, "second")
+    steps = 0
+    while rover.active() and steps < 20000:
+        rover.step(0.1)
+        steps += 1
+    assert steps * 0.1 > 5.0            # was 0.1 s: the replan deleted every waypoint
+    assert_code_matches_areas(sent(rover, "mission_survey_status")[-1])
+
+
+def test_rover_inside_keep_out_leaves_it_first():
+    from rover_mock_gateway.survey import Anomaly, SurveyRun
+    run = SurveyRun(SMALL, "no_indication", 42, (1.0, 0.0))
+    zone = Anomaly("anomaly-0001", 2.0, 1.0, est_x=2.0, est_y=1.0, observation_count=1,
+                   keep_out_m=1.0, zone_x=2.0, zone_y=1.0)
+    run.replan_around(zone, (2.2, 1.0))
+    assert len(run.route) > 3                                     # lanes kept
+    assert math.dist(run.route[1], (2.0, 1.0)) > zone.keep_out_m  # first step: out of the zone
+    assert all(math.dist(p, (2.0, 1.0)) > zone.keep_out_m for p in run.route[1:])
+
+
+def test_unscanned_ground_left_is_partial():
+    rover = make_rover("no_indication")
+    send_survey(rover, FIELD)
+    rover.mission.survey.route = rover.mission.survey.route[:3]   # route ends after one lane
+    run_to_end(rover)
+    final = sent(rover, "mission_survey_status")[-1]
+    assert (final["phase"], final["completion_code"]) == ("partial", "PARTIAL_UNSCANNED_OR_UNREACHABLE")
+    assert "left unscanned" in final["detail"]
+    assert final["areas_m2"]["unknown"] > 0
+
+
+# ---------- low battery: same reaction as Gazebo (R12 low-battery ADR) ----------
+
+def test_low_battery_refuses_a_new_survey():
+    rover = make_rover("no_indication")
+    rover.battery = 18.0
+    send_survey(rover, SMALL)
+    final = sent(rover, "mission_survey_status")[-1]
+    assert (final["state"], final["phase"], final["completion_code"]) == ("failed", "failed", "BATTERY_LOW")
+    assert final["areas_m2"]["valid_scanned"] == 0
+    assert sent(rover, "mission_status")[-1]["error_code"] == "BATTERY_LOW"
+    assert not rover.active()
+
+
+def test_critical_battery_stops_and_retraces_to_the_start():
+    rover = make_rover("no_indication")
+    send_survey(rover, FIELD)
+    rover.battery = 10.3            # drains 0.05 %/s while moving -> critical after ~6 s
+    run_to_end(rover)
+    final = sent(rover, "mission_survey_status")[-1]
+    assert (final["state"], final["phase"], final["completion_code"]) == (
+        "completed", "partial", "PARTIAL_UNSCANNED_OR_UNREACHABLE")
+    assert "retraced own track" in final["detail"]
+    assert math.hypot(rover.x, rover.y) <= 0.3          # back near the survey start (0, 0)
+    assert final["areas_m2"]["unknown"] > 0

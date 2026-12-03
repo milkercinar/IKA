@@ -1,15 +1,15 @@
 # Aktif Görev - Ground Station
 
-Status: IN_PROGRESS
+Status: REVIEW
 
-- Son güncelleme: 2026-11-26
+- Son güncelleme: 2026-12-03
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları; önce bulutta çalıştırıldı). Zeynep betikle ekledi, testleri ve canlı denemeyi Mac'inde yaptı.
-- Görev kimliği: GS-HARDWARE-GNSS-001 (W06, 30 Kas - 06 Ara)
-- Branch: `feature/ground-station-hardware-gnss` (develop `1b47ed9` üzerinden)
-- Amaç: Donanım teslim durumunu ölçüldü / geldi / gelecek / gelmedi olarak ayrı göstermek; GNSS fix kalitesi düşükken mutlak konum iddiasını engellemek; Fake/Gazebo regresyonu.
-- Ortak bileşen: `config/hardware/bom.yaml` ve MQTT contract yalnız okunur.
-- Son doğrulama: 2026-11-26 bulut + macOS, Fake Rover ile (testler ve canlı deneme).
-- Blokaj notu: Gazebo regresyonu TURAN (100.116.115.40) çevrimdışı olduğu için bekliyor. Fix alanı için Oğuzhan'ın kararı bekleniyor.
-- Sonraki adım: PR merge; TURAN açılınca Gazebo regresyonu; W07.
+- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı ve ekranı kontrol etti.
+- Görev kimliği: GS-OPS-LAYOUT-FIX-001 (dondurma sonrası görünüm hatası düzeltmesi)
+- Branch: `feature/gs-ops-layout-fix`
+- Amaç: Operasyon ekranı laptopta pencereye sığsın; 3B harita ortada, 2B harita kutuyu doldursun, sekmeler tek satır, Gateway etiketi anlaşılır olsun.
+- Ortak bileşen: MQTT contract ve HTTP/WS uçları yalnız okunur; değişmedi.
+- Son doğrulama: 2026-12-03 frontend 111 passed + build (Mac).
+- Blokaj notu: Gazebo tekrarı TURAN uyanınca.
+- Sonraki adım: PR incelemesi ve merge; W11 fiziksel Gateway değerleri gelince `gateway_check.py check`.

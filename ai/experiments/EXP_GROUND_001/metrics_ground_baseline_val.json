@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.1",
+  "experiment_id": "EXP_GROUND_001",
+  "split": "val",
+  "evaluated_at": "2026-11-27T17:18:29Z",
+  "config": {
+    "dataset_name": "ground_anomaly_dataset_v0.1",
+    "signal_threshold": 0.28,
+    "eps_m": 0.45,
+    "min_samples": 4,
+    "match_radius_m": 0.5,
+    "min_signal_quality": 0.5,
+    "required_health": "HEALTH_OK",
+    "weighting_power": 2.0,
+    "min_uncertainty_m": 0.2
+  },
+  "summary": {
+    "total_scenarios": 4,
+    "surveyed_area_total_m2": 576.0,
+    "inert_targets_total": 16,
+    "nuisance_pockets_total": 3,
+    "ground_truth_targets_total_all_types": 19,
+    "predicted_clusters_total": 27,
+    "markers_per_inert_target": 1.6875,
+    "markers_per_all_target": 1.4211,
+    "true_positives_inert": 16,
+    "false_positives_inert_total": 4,
+    "false_positives_spurious_only": 0,
+    "nuisance_clusters_mineralized_pocket": 4,
+    "false_negatives_inert": 0,
+    "duplicate_clusters_inert": 7
+  },
+  "primary_metrics": {
+    "evaluation_scope": "inert_targets_only (background_mineralized_pocket counted as nuisance FP)",
+    "event_precision": 0.8,
+    "event_recall": 1.0,
+    "event_f1": 0.8889,
+    "operator_screen_precision_with_duplicates": 0.5926,
+    "nuisance_alarm_trigger_rate": 1.0,
+    "nuisance_pockets_triggered": 3
+  },
+  "combined_all_6_types_metrics": {
+    "note": "Includes background_mineralized_pocket as positive target for backward comparison",
+    "tp": 19,
+    "fp": 0,
+    "fn": 0,
+    "duplicate_clusters": 8,
+    "event_precision": 1.0,
+    "event_recall": 1.0,
+    "event_f1": 1.0,
+    "operator_screen_precision_with_duplicates": 0.7037
+  },
+  "localization_metrics": {
+    "centroid_localization_error_mean_m": 0.1347,
+    "centroid_localization_error_median_m": 0.144,
+    "centroid_localization_error_p95_m": 0.2108,
+    "centroid_localization_error_max_m": 0.2251,
+    "uncertainty_calibration_ratio": 1.0
+  },
+  "localization_metrics_all_6_types": {
+    "centroid_localization_error_mean_m": 0.1413,
+    "centroid_localization_error_median_m": 0.146,
+    "centroid_localization_error_p95_m": 0.2252,
+    "centroid_localization_error_max_m": 0.226,
+    "uncertainty_calibration_ratio": 0.9474
+  },
+  "operational_metrics": {
+    "duplicate_cluster_ratio_inert": 0.4375,
+    "duplicate_cluster_ratio_all": 0.4211,
+    "false_positive_density_inert_per_m2": 0.006944,
+    "false_positive_density_spurious_per_m2": 0.0,
+    "degraded_rejection_rate": null,
+    "total_degraded_injected": 0,
+    "total_degraded_rejected": 0
+  },
+  "target_type_breakdown": {
+    "background_mineralized_pocket": {
+      "total": 3,
+      "detected": 3,
+      "nuisance_trigger_rate": 1.0,
+      "role": "geological_disturbance_nuisance"
+    },
+    "deep_weak_anomaly": {
+      "total": 4,
+      "detected": 4,
+      "recall": 1.0,
+      "role": "inert_target"
+    },
+    "shallow_anomaly": {
+      "total": 4,
+      "detected": 4,
+      "recall": 1.0,
+      "role": "inert_target"
+    },
+    "inert_metallic_cylinder": {
+      "total": 3,
+      "detected": 3,
+      "recall": 1.0,
+      "role": "inert_target"
+    },
+    "inert_subsurface_void": {
+      "total": 4,
+      "detected": 4,
+      "recall": 1.0,
+      "role": "inert_target"
+    },
+    "inert_metallic_sphere": {
+      "total": 1,
+      "detected": 1,
+      "recall": 1.0,
+      "role": "inert_target"
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "scen_val_01",
+      "tp_inert": 3,
+      "fp_inert": 2,
+      "fn_inert": 0,
+      "duplicates_inert": 2,
+      "nuisance_triggered": 1,
+      "inert_count": 3,
+      "pocket_count": 1,
+      "pred_count": 7
+    },
+    {
+      "scenario_id": "scen_val_02",
+      "tp_inert": 4,
+      "fp_inert": 0,
+      "fn_inert": 0,
+      "duplicates_inert": 1,
+      "nuisance_triggered": 0,
+      "inert_count": 4,
+      "pocket_count": 0,
+      "pred_count": 5
+    },
+    {
+      "scenario_id": "scen_val_03",
+      "tp_inert": 5,
+      "fp_inert": 1,
+      "fn_inert": 0,
+      "duplicates_inert": 1,
+      "nuisance_triggered": 1,
+      "inert_count": 5,
+      "pocket_count": 1,
+      "pred_count": 7
+    },
+    {
+      "scenario_id": "scen_val_04",
+      "tp_inert": 4,
+      "fp_inert": 1,
+      "fn_inert": 0,
+      "duplicates_inert": 3,
+      "nuisance_triggered": 1,
+      "inert_count": 4,
+      "pocket_count": 1,
+      "pred_count": 8
+    }
+  ]
+}

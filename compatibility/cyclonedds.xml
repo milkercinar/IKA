@@ -7,13 +7,22 @@
     <Discovery>
       <ParticipantIndex>auto</ParticipantIndex>
       <!-- Humble's bundled CycloneDDS defaults this to 9. The canonical Nav2
-           graph plus acceptance tooling uses more than ten OS processes. -->
-      <MaxAutoParticipantIndex>32</MaxAutoParticipantIndex>
+           graph plus acceptance tooling uses more than ten OS processes.
+           2026-12-01 (ROS 1.5.0): 32 -> 64. The survey tests ran 32 processes
+           plus the test node; base_footprint_publisher made it 34 and
+           survey_manager failed with "rmw handle is invalid". -->
+      <MaxAutoParticipantIndex>64</MaxAutoParticipantIndex>
     </Discovery>
     <Internal>
       <Watermarks>
         <WhcHigh>500kB</WhcHigh>
       </Watermarks>
+      <!-- 2026-12-03 (EXP_NET_001): ask for 8 MiB UDP receive buffers. /mapping/points
+           (best effort, up to ~750 kB) lost ~7 % of samples in 208 kB buffers and
+           test_sim_mapping test_4 failed intermittently. min="default" never fails:
+           the kernel caps the size at net.core.rmem_max, so set that host sysctl too
+           (scripts/setup_native_humble.sh; docs/04_software/NATIVE_HUMBLE.md). -->
+      <SocketReceiveBufferSize min="default" max="8MiB"/>
     </Internal>
   </Domain>
 </CycloneDDS>

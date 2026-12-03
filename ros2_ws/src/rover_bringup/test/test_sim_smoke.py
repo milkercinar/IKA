@@ -7,6 +7,7 @@ the rover rests at the sandbox height, and robot_state_publisher publishes the
 canonical static TF on sim time.
 """
 
+import importlib.util
 import os
 import re
 import subprocess
@@ -26,6 +27,11 @@ from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rosgraph_msgs.msg import Clock
 from tf2_msgs.msg import TFMessage
 import yaml
+
+_SHUTDOWN_SPEC = importlib.util.spec_from_file_location(
+    "shutdown_checks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shutdown_checks.py"))
+shutdown_checks = importlib.util.module_from_spec(_SHUTDOWN_SPEC)
+_SHUTDOWN_SPEC.loader.exec_module(shutdown_checks)
 
 PARTITION = f"ika_test_{uuid.uuid4().hex[:8]}"
 ROVER_NAME = "ika-test-rover"
@@ -173,9 +179,11 @@ class TestSimulationSmoke(unittest.TestCase):
 
 @launch_testing.post_shutdown_test()
 class TestShutdown(unittest.TestCase):
-    def test_processes_exit_cleanly(self, proc_info):
+    def test_processes_exit_cleanly(self, proc_info, proc_output):
         # Gazebo may exit with SIGINT codes; only flag crashes (negative, not -2/-15).
         for info in proc_info:
+            if shutdown_checks.known_teardown_abort(info, proc_output):
+                continue
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")
 
     def test_no_gazebo_left_in_test_partition(self):

@@ -22,7 +22,9 @@ map_projection:
     obstacle_scan_ratio: 0.3     # ... and in this share of the scans that observed the cell
     min_voxel_scans: 2           # voxels in the live 3D map (/mapping/points)
     slope_cost_scale: 0.5        # R16: slope cost = scale * slope / max_slope below the lethal slope
-    max_slope_deg: 20.0          # placeholder: lethal ground slope
+    slope_comfort_deg: 12.0      # R16: above this, + slope_steep_cost x (slope - comfort) / (max - comfort)
+    slope_steep_cost: 0.5        #      (15 deg -> 56/99, 18 deg -> 82/99; flanks near the limit are avoided)
+    max_slope_deg: 18.0          # placeholder: lethal ground slope (R16 EXP_TERRAIN_004: tracks slipped turning on 18-19 deg mesh flanks; climbed 16 deg cleanly; at 20 the rover entered a flank pocket)
     rough_cost: 0.3              # placeholder: cost share of repeated sub-obstacle steps (clods, small stones)
     rough_min_height_m: 0.10     # placeholder: lower bound of the roughness band
     # R16 rough terrain (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı"), simulation placeholders
@@ -45,7 +47,7 @@ map_projection:
     # body matches the track contact plane (percentile over the footprint; gain per scan; jumps
     # larger than contact_max_jump_m are ignored). Ground = near returns within ground_band_m of
     # the near lowest (their mean per cell).
-    contact_z_correction: true
+    contact_z_correction: false  # R18: replaced by ground_anchor_registration (it chained on its own map)
     contact_percentile: 50.0   # median: a high percentile chained an upward bias (+2 cm per flat run)
     contact_min_samples: 12
     contact_min_returns: 10
@@ -53,6 +55,20 @@ map_projection:
     contact_max_jump_m: 0.25
     contact_accept_after: 20     # consecutive larger jumps: the pose height really moved, adopt it
     ground_band_m: 0.12
+    # R18 (EXP_ROBUST_003): ground-anchored height registration. Each cell's near ground is frozen after
+    # anchor_scans scans; every scan moves in z by anchor_gain x the median difference to the frozen cells
+    # (at least anchor_min_cells); a difference above anchor_max_jump_m is adopted after
+    # contact_accept_after consecutive scans. The contact correction walked down ~4 mm/m on rough ground
+    # and the returning rover mapped the same ground 0.1-0.2 m lower: false obstacles.
+    ground_anchor_registration: true
+    anchor_scans: 3
+    anchor_min_cells: 20
+    anchor_gain: 0.3
+    anchor_max_jump_m: 0.25
+    # R18 (EXP_ROBUST_004): lethal cells under the current body box grown by this margin are published as
+    # 99 (passable, highest cost): the rover stands there and must be able to drive out. 0.1 = Nav2
+    # footprint_padding (nav2_simulation.yaml). Navigation cost only, never a survey/safety statement.
+    clear_own_footprint_margin_m: 0.1
     climb_plane_window: 5
     climb_max_residual_m: 0.1
     ground_below_base_m: 0.12    # shadows only beyond observed ground at or below the rover's level (+ max_step)
@@ -61,4 +77,9 @@ map_projection:
     # real holes keep their interior). Traversability only.
     gap_fill_min_neighbours: 5
     gap_fill_max_spread_m: 0.25
+    # V1 permeable cover (EXP_VEG_001, docs/15_research/VEGETATION_TRAVERSABILITY.md): off until the
+    # safety-chain and uninspected-obstacle decisions (Oğuzhan, ADR). Simulation placeholders; the other
+    # cover_* parameters keep their defaults in map_projection.py.
+    permeable_cover: false
+    cover_uninspected_cost: -1.0   # < 0: obstacle cells not yet inspected at close range stay lethal
     publish_rate_hz: 1.0

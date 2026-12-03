@@ -5,6 +5,8 @@ import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+import numpy as np
+
 import yaml
 
 PKG = Path(__file__).resolve().parents[1]
@@ -95,3 +97,106 @@ def test_mountain_mesh_has_vertex_normals_and_tapers_to_the_ground():
     h = m["grid"]["heights_m"]
     assert max(abs(x) for x in h[0] + h[-1] + [row[0] for row in h] + [row[-1] for row in h]) < 1e-3
     assert m["max_height_m"] > 1.5 and m["share_above_20_deg"] > 0.0
+
+
+def test_mountain_features_sit_on_steep_flanks_only():
+    """GLIM features (EXP_TERRAIN_004): boulders/trees only where the slope is at least min_slope_deg."""
+    import numpy as np
+    cfg = CONFIG["courses"]["mountain"]
+    _, manifest, _ = gen.generate(CONFIG)
+    mount = next(s for s in manifest["structures"] if s["kind"] == "mountain")
+    xs, ys, z = gen.mountain_heights(cfg)
+    gy, gx = np.gradient(z, xs[1] - xs[0])
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    flank = [f for f in mount["features"] if f["kind"] not in ("apron_tree", "summit_rock", "summit_tree")]
+    rocks = [f for f in mount["features"] if f["kind"] in ("summit_rock", "summit_tree")]
+    assert len(rocks) == cfg["features"]["summit_rocks"]["count"]
+    ti, tj = np.unravel_index(np.argmax(z), z.shape)
+    assert min(math.hypot(f["xy"][0] - xs[tj], f["xy"][1] - ys[ti]) for f in rocks) >= 3.0
+    apron = [f for f in mount["features"] if f["kind"] == "apron_tree"]
+    assert len(flank) == cfg["features"]["boulders"]["count"] + cfg["features"]["trees"]["count"]
+    assert len(apron) == cfg["features"]["apron_trees"]["count"]
+    start = CONFIG["starts"]["mountain"]
+    assert min(math.hypot(f["xy"][0] - start[0], f["xy"][1] - start[1]) for f in apron) >= 3.0
+    for f in flank:
+        j, i = int(np.argmin(abs(xs - f["xy"][0]))), int(np.argmin(abs(ys - f["xy"][1])))
+        assert slope[i, j] >= cfg["features"]["min_slope_deg"]
+        near = (np.hypot(*np.meshgrid(xs - xs[j], ys - ys[i])) <= cfg["features"]["clear_radius_m"])
+        assert slope[near].min() >= cfg["features"]["clear_min_slope_deg"] - 1e-6
+
+
+def test_r18_lanes_rough_soil_gravel_grass_and_slippery_slab():
+    sdf, manifest, files = gen.generate(CONFIG)
+    root = ET.fromstring(sdf)
+    s = {x["id"]: x for x in manifest["structures"]}
+    rf = CONFIG["courses"]["rough_field"]
+    mr = rf["micro_relief"]
+    xs, ys, z = gen.micro_relief_heights(mr, 0.0, mr["length_m"], -rf["lane_width_m"] / 2, rf["lane_width_m"] / 2)
+    # the border lies sink_m below the ground plane (never coplanar), the inside is lifted >= 0
+    assert abs(z[0, :].max() + mr["sink_m"]) < 1e-9 and abs(z[:, -1].max() + mr["sink_m"]) < 1e-9
+    assert z.max() <= 2 * sum(a for _, a in mr["waves"]) + 1e-9
+    assert s["micro_relief"]["max_slope_deg"] < CONFIG["courses"]["rough_field"].get("max_slope_deg", 18.0)
+    assert "models/ika_micro_relief/meshes/ika_micro_relief.obj" in files
+    # gravel: one static mesh model, every stone vertex inside the patch and below the 0.15 m obstacle band
+    assert root.find("world/include[name='gravel_patch']") is not None
+    (gx0, gy0), (gx1, _), (_, gy1) = s["gravel"]["polygon"][0], s["gravel"]["polygon"][1], s["gravel"]["polygon"][2]
+    v = np.array([list(map(float, ln.split()[1:])) for ln in files["models/ika_gravel/meshes/ika_gravel.obj"].splitlines()
+                  if ln.startswith("v ")])
+    assert len(v) == 120 * s["gravel"]["stones"] > 0                    # 40 triangles per rounded stone
+    assert v[:, 0].min() >= gx0 - 0.05 and v[:, 0].max() <= gx1 + 0.05
+    assert v[:, 1].min() >= gy0 - 0.05 and v[:, 1].max() <= gy1 + 0.05 and v[:, 2].max() < 0.15 and v[:, 2].min() >= -0.011
+    assert "<collision" in files["models/ika_gravel/model.sdf"]
+    # grass: one visual mesh only, nothing the tracks can touch
+    assert root.find("world/include[name='grass_patch']") is not None
+    assert "<collision" not in files["models/ika_grass/model.sdf"] and "<visual" in files["models/ika_grass/model.sdf"]
+    # slippery slab: its own low friction, thin, rim below the ground
+    slab = files["models/ika_slippery_lane/model.sdf"]
+    assert f"<mu>{CONFIG['courses']['slippery_field']['mu']}</mu>" in slab
+    for key in ("rough_field", "grass_field", "slippery_field", "plain"):
+        assert key in manifest["starts"]
+
+
+def test_tall_grass_lane_is_see_through_cover_with_rigid_stakes_hidden_in_it():
+    """V2 (docs/15_research/VEGETATION_TRAVERSABILITY.md): grass the tracks pass, stakes they must not."""
+    sdf, manifest, files = gen.generate(CONFIG)
+    root = ET.fromstring(sdf)
+    cfg = CONFIG["courses"]["tall_grass_field"]
+    s = {x["id"]: x for x in manifest["structures"]}
+    assert root.find("world/include[name='tall_grass_patch']") is not None
+    grass = files["models/ika_tall_grass/model.sdf"]
+    assert "<collision" not in grass and "<visual" in grass
+    v = np.array([list(map(float, ln.split()[1:])) for ln in files["models/ika_tall_grass/meshes/ika_tall_grass.obj"].splitlines()
+                  if ln.startswith("v ")])
+    assert 0.6 * cfg["height_m"][0] * 0.9 < v[:, 2].max() <= cfg["height_m"][1] * 1.01   # blades lean a little
+    (x0, y0), (x1, _), (_, y1) = s["tall_grass"]["polygon"][0], s["tall_grass"]["polygon"][1], s["tall_grass"]["polygon"][2]
+    stakes = [h for h in manifest["hazards"] if h["kind"] == "stake"]
+    assert len(stakes) == len(cfg["stakes"]["xy"])
+    for st in stakes:
+        model = root.find(f"world/model[@name='{st['id']}']")
+        assert model is not None and model.find("link/collision/geometry/cylinder") is not None   # rigid
+        assert x0 < st["xy"][0] < x1 and y0 < st["xy"][1] < y1                                  # hidden in the grass
+        assert cfg["stakes"]["height_m"][0] <= st["height_m"] <= cfg["stakes"]["height_m"][1]
+    assert "tall_grass_field" in manifest["starts"]
+
+
+def test_v07_keeps_every_v06_object_in_place():
+    """Adding the tall grass lane (v0.7) must not move any earlier object (R18 results stay comparable)."""
+    old = {k: v for k, v in CONFIG["courses"].items() if k != "tall_grass_field"}
+    old_cfg = {**CONFIG, "courses": old,
+               "starts": {k: v for k, v in CONFIG["starts"].items() if k != "tall_grass_field"},
+               "scatter": {**CONFIG["scatter"], "margins": CONFIG["scatter"]["margins"][:2]}}
+    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
+    before, after = models(gen.generate(old_cfg)[0]), models(gen.generate(CONFIG)[0])
+    assert before and all(after.get(k) == v for k, v in before.items())
+
+
+def test_tall_grass_enclosure_leaves_only_the_way_through_the_grass():
+    sdf, manifest, _ = gen.generate(CONFIG)
+    root = ET.fromstring(sdf)
+    walls = [m for m in root.iter("model") if m.get("name", "").startswith("tall_grass_wall_")]
+    assert len(walls) == 4 and all(m.find("link/collision/geometry/box") is not None for m in walls)
+    enc = next(s for s in manifest["structures"] if s["id"] == "tall_grass_enclosure")
+    xs, ys = [p[0] for p in enc["polygon"]], [p[1] for p in enc["polygon"]]
+    start, goal = manifest["starts"]["tall_grass_field"], next(s for s in manifest["structures"] if s["id"] == "tall_grass_field_goal")["xy"]
+    for x, y in (start[:2], goal):
+        assert min(xs) < x < max(xs) and min(ys) < y < max(ys)       # both inside the walls

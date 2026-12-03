@@ -1,4 +1,4 @@
-contract_version: "1.4.0"
+contract_version: "1.5.0"
 status: frozen_unless_adr
 namespace_policy:
   canonical_topics: global_absolute
@@ -18,7 +18,7 @@ topics:
   ground_detector_reading: {name: /sensors/ground_detector/reading, type: rover_interfaces/msg/GroundDetectorReading, frame: ground_detector_link, qos: sensor_stream, producer: fake_gazebo_or_physical_adapter, purpose: normalized_hardware_independent_indication}
   ground_detector_status: {name: /sensors/ground_detector/status, type: diagnostic_msgs/msg/DiagnosticArray, frame: ground_detector_link, qos: state_reliable}
   imu_data: {name: /sensors/imu/data, type: sensor_msgs/msg/Imu, frame: imu_link, qos: sensor_stream}
-  gnss_fix: {name: /sensors/gnss/fix, type: sensor_msgs/msg/NavSatFix, frame: gnss_link, qos: sensor_stream}
+  gnss_fix: {name: /sensors/gnss/fix, type: sensor_msgs/msg/NavSatFix, frame: gnss_link, qos: sensor_stream, consumers: [lio_map_bridge]}
   wheel_odometry: {name: /sensors/odometry/wheel, type: nav_msgs/msg/Odometry, frame: odom, child_frame: base_link, qos: sensor_stream, tf_publish: false}
   camera_front_image: {name: /sensors/camera/front/image_raw, type: sensor_msgs/msg/Image, frame: camera_front_optical_frame, qos: sensor_stream}
   camera_front_info: {name: /sensors/camera/front/camera_info, type: sensor_msgs/msg/CameraInfo, frame: camera_front_optical_frame, qos: sensor_stream}

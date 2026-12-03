@@ -16,6 +16,8 @@ Rover'ın sahada güvenilir konum tahmini üretmesi.
 - Local `robot_localization` EKF consumes wheel/sim odometry and IMU and is the sole `odom -> base_link` publisher.
 - Mapping and SLAM-localization launch modes give `lio_map_bridge` (GLIM) sole `map -> odom` ownership (ROS 1.4.0).
 - A future outdoor GNSS global mode may use `navsat_transform` + a global filter for `map -> odom`; `lio_map_bridge` TF publication must then be disabled.
+- ROS 1.5.0 (ADR 2026-12-01): in mapping/SLAM-localization modes `lio_map_bridge` consumes `/sensors/gnss/fix` to bound GLIM drift (`GnssAnchor`: east/north -> map rigid alignment once the fixes span 10 m, then a random-walk Kalman offset with a chi-square gate); still the only `map -> odom` owner, no georeference. Without fixes nothing changes.
+- `base_footprint_publisher` derives `base_link -> base_footprint` (level ground point) from the EKF orientation in every mode; Nav2 uses it as its base frame.
 - Wheel odometry never publishes a competing TF in integrated bringup.
 
 ## Implementation Status (R5, 2026-10-28)

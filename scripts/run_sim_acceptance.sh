@@ -5,7 +5,7 @@
 # Run INSIDE the sim container (Jammy/Humble/Fortress) after
 #   cd ros2_ws && colcon build --symlink-install
 # Usage: [IKA_CANDIDATE_COMMIT=<sha>] bash scripts/run_sim_acceptance.sh [suite|test ...]
-#   suites: smoke survey gateway terrain all (default: all)
+#   suites: smoke survey gateway terrain robust all (default: all; robust is not in all)
 #   tests:  any rover_bringup/test/test_sim_*.py name, e.g. test_sim_hazard
 #
 # One Gazebo simulation at a time: the script refuses to start a test while
@@ -27,7 +27,9 @@ SMOKE=(test_sim_smoke test_sim_sensors test_sim_drive test_sim_localization test
 SURVEY=(test_sim_survey test_sim_survey_faults test_sim_survey_localization test_sim_survey_lidar
         test_sim_survey_detector_silence test_sim_survey_battery test_sim_hazard)
 GATEWAY=(test_sim_gateway_survey test_sim_gateway_stop test_sim_gateway_detections)
-TERRAIN=(test_sim_terrain_negative test_sim_terrain_slopes)   # R16 rough-terrain world (EXP_TERRAIN_002/003); test_sim_terrain_mountain (EXP_TERRAIN_004) joins once it passes
+TERRAIN=(test_sim_terrain_negative test_sim_terrain_slopes test_sim_terrain_mountain)   # R16 rough-terrain world (EXP_TERRAIN_002/003/004)
+ROBUST=(test_sim_terrain_plain test_sim_terrain_rough test_sim_terrain_grass test_sim_terrain_slippery)   # R18 robustness courses (EXP_ROBUST_*); not part of `all` until accepted
+VEGETATION=(test_sim_terrain_tall_grass)   # V2 tall grass + hidden stakes (EXP_VEG_001); exploratory, not part of `all`
 # Need the broker too but are never part of a suite (extra set-up, see their docstrings).
 BROKER_EXTRA=(test_sim_gateway_reconnect test_sim_ground_station_backend)
 
@@ -38,6 +40,7 @@ declare -A TIMEOUT=(
   [test_sim_survey_localization]=3600 [test_sim_survey_lidar]=3600
   [test_sim_survey_detector_silence]=3600 [test_sim_survey_battery]=3600 [test_sim_hazard]=3600
   [test_sim_gateway_survey]=3600 [test_sim_gateway_stop]=2400 [test_sim_gateway_detections]=900 [test_sim_terrain_negative]=4800 [test_sim_terrain_slopes]=4800 [test_sim_terrain_mountain]=4800
+  [test_sim_terrain_plain]=2400 [test_sim_terrain_rough]=2400 [test_sim_terrain_grass]=2400 [test_sim_terrain_slippery]=2400 [test_sim_terrain_tall_grass]=2400
   [test_sim_gateway_reconnect]=3600 [test_sim_ground_station_backend]=3600
 )
 
@@ -48,6 +51,8 @@ for arg in "${@:-all}"; do
     survey) tests+=("${SURVEY[@]}") ;;
     gateway) tests+=("${GATEWAY[@]}") ;;
     terrain) tests+=("${TERRAIN[@]}") ;;
+    robust) tests+=("${ROBUST[@]}") ;;
+    vegetation) tests+=("${VEGETATION[@]}") ;;
     all) tests+=("${SMOKE[@]}" "${SURVEY[@]}" "${GATEWAY[@]}" "${TERRAIN[@]}") ;;
     test_*) tests+=("${arg%.py}") ;;
     *) echo "unknown suite or test: $arg" >&2; exit 2 ;;

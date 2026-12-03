@@ -7,7 +7,9 @@ Owner: Zeynep Çakır. This directory is the product-code home; `workspaces/grou
 ```text
 ground_station/
 ├── backend/   FastAPI application, one RoverTransport, MQTT client, persistence and WebSocket
-└── frontend/  React/equivalent operator UI, 2D/3D views and mission controls
+├── frontend/  React/equivalent operator UI, 2D/3D views and mission controls
+├── tools/     development-only helpers (bag -> CSV, parity/latency measurement, dev broker config)
+└── video/     MediaMTX settings for the live front camera (RTSP in, WebRTC out)
 
 ros2_ws/src/rover_mock/standalone/  separate Python/MQTT Fake Rover provider
 ros2_ws/src/rover_gateway/          ROS-side Gazebo/physical Gateway
