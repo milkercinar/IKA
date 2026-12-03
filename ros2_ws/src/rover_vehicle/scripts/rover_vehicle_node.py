@@ -46,8 +46,9 @@ yet (start-up, before the first map) forward is left to the front scan gate;
 a grid that went stale blocks forward like reverse.
 
 Tilt guard (MVP R16, RT-5): roll and pitch from the /sensors/imu/data orientation. At
-tilt_guard.warn_deg the speeds are capped to slow_factor of the limits; at stop_deg only
-reversing stays allowed (no forward, no turning). A stale or missing IMU caps speeds like warn.
+tilt_guard.warn_deg the speeds are capped to slow_factor of the limits; at stop_deg (roll) or
+pitch_stop_deg (pitch, default stop_deg) only reversing stays allowed (no forward, no turning).
+A stale or missing IMU caps speeds like warn.
 """
 
 import math
@@ -238,10 +239,14 @@ class RoverVehicle(Node):
         tilt = model["interlocks"]["tilt_guard"]
         self.tilt_warn = math.radians(float(tilt["warn_deg"]))
         self.tilt_stop = math.radians(float(tilt["stop_deg"]))
+        # EXP_TERRAIN_008: pitch (climbing/descending straight) may have its own, higher stop than roll
+        # (sideways); without pitch_stop_deg both axes stop at stop_deg.
+        self.pitch_stop = math.radians(float(tilt.get("pitch_stop_deg", tilt["stop_deg"])))
         self.tilt_slow = float(tilt["slow_factor"])
         self.imu_timeout = float(tilt["imu_timeout_s"])
-        if not 0.0 < self.tilt_warn < self.tilt_stop or not 0.0 < self.tilt_slow <= 1.0:
-            raise RuntimeError("tilt_guard needs 0 < warn_deg < stop_deg and 0 < slow_factor <= 1")
+        if (not 0.0 < self.tilt_warn < min(self.tilt_stop, self.pitch_stop)
+                or not 0.0 < self.tilt_slow <= 1.0):
+            raise RuntimeError("tilt_guard needs 0 < warn_deg < stop_deg, pitch_stop_deg and 0 < slow_factor <= 1")
         self.roll = self.pitch = 0.0
         self.imu_time = None
         self.tilt_state = "no imu"
@@ -298,8 +303,9 @@ class RoverVehicle(Node):
         """'ok' | 'warn' | 'stop' | 'stale' from the newest IMU attitude."""
         if self.imu_time is None or (now - self.imu_time).nanoseconds * 1e-9 > self.imu_timeout:
             return "stale"
-        worst = max(abs(self.roll), abs(self.pitch))
-        return "stop" if worst >= self.tilt_stop else "warn" if worst >= self.tilt_warn else "ok"
+        if abs(self.roll) >= self.tilt_stop or abs(self.pitch) >= self.pitch_stop:
+            return "stop"
+        return "warn" if max(abs(self.roll), abs(self.pitch)) >= self.tilt_warn else "ok"
 
     def on_scan(self, msg: LaserScan):
         self.last_scan_stamp = Time.from_msg(msg.header.stamp, clock_type=self.get_clock().clock_type)

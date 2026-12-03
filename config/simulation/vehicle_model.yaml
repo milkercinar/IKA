@@ -39,12 +39,15 @@ interlocks:
   # MVP R16 tilt guard (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı", RT-5): roll/pitch from
   # /sensors/imu/data orientation. At warn_deg speeds are capped to slow_factor of the limits;
   # at stop_deg only reversing is allowed (no forward, no turning: a turn on a steep slope can roll
-  # the rover). A stale or missing IMU caps speeds like warn. Simulation placeholders: warn = the
-  # map's lethal slope (map_projection max_slope_deg), stop below the 30 deg the L1 tracks climbed
-  # in EXP_TERRAIN_001; real limits come from the mechanical data.
+  # the rover). A stale or missing IMU caps speeds like warn. Simulation placeholders; real limits
+  # come from the mechanical data. EXP_TERRAIN_008 (2026-12-03 night, Oğuzhan: "rampaları çıkabildiği
+  # kadar çıkar"): stop_deg is the roll (sideways) stop; pitch_stop_deg the pitch stop, above the 30 deg
+  # ramp the simulated L1 tracks climb (pitch 30.7 deg) and below the 35 deg they cannot (EXP_TERRAIN_001).
+  # Sideways tipping stays at 28 deg: the centre-of-mass data is missing.
   tilt_guard:
     warn_deg: 20.0
     stop_deg: 28.0
+    pitch_stop_deg: 34.0
     slow_factor: 0.5
     imu_timeout_s: 0.5
   map_gate:

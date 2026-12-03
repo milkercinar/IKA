@@ -33,7 +33,11 @@ map_projection:
     # map-estimate margin (~1 deg wobble near the limit, EXP_TERRAIN_004 hm11). From flank_slope_deg (the former
     # lethal 18 deg: tracks slipped turning on 18-19 deg mesh flanks, EXP_TERRAIN_004) up to the lethal slope the
     # cost is 99 (passable, highest) with the steep halo: used only where no gentler route exists (EXP_TERRAIN_005).
-    max_slope_deg: 27.0
+    # EXP_TERRAIN_008 (2026-12-03 night, Oğuzhan: "rampaları çıkabildiği kadar çıkar"): simulation lethal slope
+    # 27 -> 32 deg = the 30 deg the simulated L1 tracks climb (EXP_TERRAIN_001; 35 deg they cannot) + 2 deg margin.
+    # The rover's pitch stop follows (vehicle_model tilt_guard.pitch_stop_deg 34). Sim only: the real tank's design
+    # climb is 25 deg (owner value), so a physical profile goes back to 27 until the tank is measured.
+    max_slope_deg: 32.0
     flank_slope_deg: 18.0
     # EXP_TERRAIN_007 (Oğuzhan approved 2026-12-03): too steep only where >= 5 of the 3x3 cells are over the lethal
     # slope (a majority); isolated 27-29 deg estimates on the 25 deg ramp crest and edges stopped the descent.
