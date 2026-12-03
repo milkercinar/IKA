@@ -44,4 +44,7 @@ Koşudan önce sabit (2026-12-03 12:20). Koşu sonrası değişmez.
 
 ## Sonuçlar
 
-(koşudan sonra)
+### Deneme 1 (2026-12-03 12:15–12:23, `cbe2dc7`; sayılan seri EXP_TERRAIN_005 ölçütü yüzünden durduruldu)
+
+- (e) 30° platform hedefi: `ABORTED`, 196 s'de (askıda kalmadı); o rampada en yüksek z 0.12 m (tırmanmadı); araç (23.58, 8.13)'te, hedefe **3.89 m** (≤ 4.0): platformun yanındaki en yakın ulaşılabilir zemin. Ölçüt (e) geçti. Seri tamamlanmadığı için sayılmadı.
+- Aynı koşuda (c) 25° de aynı mekanizmayla bitti: araç rampa dibine kadar gitti, denedi, gerekçeyle vazgeçti. O koşunun tırmanamama sebebi EXP_TERRAIN_005 teşhisinde (yakın alan 2B dilimi).

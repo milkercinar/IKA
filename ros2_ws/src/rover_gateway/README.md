@@ -1,6 +1,6 @@
 # rover_gateway
 
-Contract 1.2/registry 1.1 adds `SurveyArea` translation and bounded survey status/anomaly/route messages. The Gateway validates/deduplicates MQTT, calls the internal action and bridges only bounded state/events. Raw detector packets, 3D point clouds and video do not travel over MQTT. Vendor detector protocol stays inside the rover adapter.
+Contract 1.2/registry 1.1 adds `SurveyArea` translation and bounded survey status/anomaly/route messages. The Gateway validates/deduplicates MQTT, calls the internal action and bridges only bounded state/events. Raw detector packets, raw 3D point clouds and video do not travel over MQTT (the thinned live map below is the one ADR exception). Vendor detector protocol stays inside the rover adapter.
 
 ROS 2 to MQTT/API boundary; remote clients never require raw DDS.
 
@@ -20,13 +20,28 @@ Status: **telemetry slice** (2026-11-08, ADR "Gateway Telemetri Dilimi") and **c
 
 | MQTT in | ROS 2 | `mission/status` (retained) |
 | --- | --- | --- |
-| `command/navigate` (`local_map`) | `navigate_to_pose` goal in `map` | `accepted → running` (progress from `distance_remaining`) `→ completed / failed NAV2_ABORTED`; a new goal cancels the old mission (`PREEMPTED_BY_NEW_MISSION`) |
+| `command/navigate` (`local_map`) | `navigate_to_pose` goal in `map` | `accepted → running` (progress from `distance_remaining`) `→ completed / failed` with the reason below; a new goal cancels the old mission (`PREEMPTED_BY_NEW_MISSION`) |
 | `command/navigate` (`wgs84`) | — | `failed WGS84_NOT_SUPPORTED` (no accepted georeference) |
 | `command/stop` | cancel every NavigateToPose and SurveyArea goal (also RViz ones) | active mission `cancelled` |
 | `command/return_home` | goal to parameter `home_xy` (`launch ... home_xy:=0,0`) | as navigate; `failed HOME_NOT_CONFIGURED` if unset (home is never invented) |
 | `command/survey_area` | `survey_area` (SurveyArea) goal, polygon in `map` | `accepted → running → completed / failed / cancelled`; plus `mission/survey_status` (phase `surveying` → `completed`/`partial`, areas, suspected count, `policy_version`, every 2 s) and `navigation/survey_route` (candidate route). `SURVEY_POLICY_MISMATCH`, `SURVEY_REJECTED`, `SURVEY_NOT_AVAILABLE` (no server, e.g. bag replay), `SURVEY_FAILED` |
 
+Failure reasons (ADR 2026-12-03 "Navigasyon başarısızlık nedenleri"; `mission_status.error_code` is a free string, the schema is unchanged). When Nav2 aborts, the Gateway reads `/mapping/traversability` at the goal and the rover's distance to it:
+
+| `error_code` | Meaning | `detail` |
+| --- | --- | --- |
+| `GOAL_NOT_TRAVERSABLE` | goal cell lethal (obstacle, slope above the limit, step or drop) | the rover drove as close as it could; distance to the goal |
+| `GOAL_OUTSIDE_MAP` | goal outside the mapped grid | distance |
+| `GOAL_NOT_REACHED` | goal cell not lethal, no drivable route after the retries (adds "not observed yet" for unknown cells) | distance |
+| `NAV2_ABORTED` | no traversability map to explain it | distance if known |
+
+Before giving up, the operator tree (`rover_navigation/behavior_trees/navigate_to_pose.xml`, EXP_NAV_002) drives to the reachable point nearest the goal and retries; reaching that point is not success. Navigation cost only, never a survey or safety statement.
+
 Same consumer rules as the Fake Rover: retained commands are never executed, schema and `rover_id` are checked, a `message_id` runs once. Without Nav2 (bag replay) navigate/return_home fail `NAV2_UNAVAILABLE`. The Gateway never publishes a velocity command. Tests: `test/test_commands.py` (fake NavigateToPose server, no broker).
+
+## Live 3D map (ADR 2026-12-03 "Canlı 3B Harita Yer İstasyonunda")
+
+`/mapping/points` → `mapping/cloud`: one point per `map_cloud_voxel_m` (0.2) cube, at most `map_cloud_max_points` (40000, `truncated` when cut), every `map_cloud_period_s` (5 s, only when a new map arrived), packed as uint16 little-endian centimetres from `origin`, base64 (`rover_gateway/map_cloud.py`, `decode_points`). Geometry only; the colorized map is not streamed (ADR 2026-11-28). **Off until the loaded contract carries `mapping_cloud`** (MQTT 1.2.0 lands with the Ground Station consumer, handoff 2026-12-03). Bandwidth at the defaults ≈ 64 kB/s, a simulation placeholder. Tests: `test/test_map_cloud.py`, `test/test_gateway_map_cloud.py`.
 
 ## Detections slice (R11, ADR 2026-11-24 "R11/R15 Algılama")
 

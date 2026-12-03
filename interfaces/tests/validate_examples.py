@@ -26,6 +26,7 @@ MAPPING = {
     "perception_ground_anomalies.json": "perception_ground_anomalies.schema.json",
     "mission_survey_status.json": "mission_survey_status.schema.json",
     "navigation_survey_route.json": "navigation_survey_route.schema.json",
+    "mapping_cloud.json": "mapping_cloud.schema.json",  # ADR 2026-12-03, proposed for MQTT 1.2.0
 }
 
 

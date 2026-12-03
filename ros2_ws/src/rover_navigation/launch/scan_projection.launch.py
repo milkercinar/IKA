@@ -2,7 +2,9 @@
 """Project the canonical LiDAR cloud to the level /sensors/lidar/scan (MVP R6).
 
 `lidar_self_filter` first drops the rover's own body and front module from the
-cloud (private /lidar_self_filter/points, ADR 2026-11-07 R7); a stopped filter
+cloud (private /lidar_self_filter/points, ADR 2026-11-07 R7) and the near-field
+ground, a climbable ramp face included (EXP_TERRAIN_005; same lethal slope as
+map_projection.yaml, so a steeper face still reaches the slice); a stopped filter
 stops the scan, which the rover_vehicle freshness interlock treats as stale. Both
 run as components of one container so the ~2.7 MB filtered cloud is passed
 intra-process; a separate DDS hop lost clouds under simulation load.
@@ -38,6 +40,13 @@ def generate_launch_description():
         "lidar_xyz": [float(v) for v in dims["sensor_mounts"]["lidar_link"]["xyz"]],
         "lidar_rpy": [float(v) for v in dims["sensor_mounts"]["lidar_link"]["rpy"]],
     }
+    with open(os.path.join(share, "config", "map_projection.yaml"), encoding="utf-8") as stream:
+        lethal_slope = yaml.safe_load(stream)["map_projection"]["ros__parameters"]["max_slope_deg"]
+    self_filter.update({
+        "ground_filter.enabled": True,
+        "ground_filter.max_slope_deg": float(lethal_slope),
+        "ground_filter.base_height_m": float(base_height),
+    })
     use_sim_time = {"use_sim_time": ParameterValue(LaunchConfiguration("use_sim_time"), value_type=bool)}
     return LaunchDescription(
         [

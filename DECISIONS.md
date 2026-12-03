@@ -1,5 +1,41 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-03 — Canlı 3B Harita Yer İstasyonunda: MQTT `mapping/cloud` (öneri: sözleşme 1.2.0)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-03, ADR önerisi için: "evet ikisini de yapalım"). Araç tarafı uygulandı. Sözleşme yükseltmesi (MQTT 1.1.0 → 1.2.0) Zeynep'in tüketici ve sahte araç işiyle birlikte yapılır; o güne kadar `compatibility/mqtt_contract.yaml` 1.1.0 kalır ve ağ geçidinin yayıncısı kapalıdır. ROS 1.5.0 ve payload 1.0.0 değişmez.
+
+Context:
+- Yer istasyonunun "3B Harita" paneli canlı değil. Simden kaydedilmiş sabit bir dosyayı gösteriyor (`colorized_map.ply`, `GET /api/cloud/{name}`); panelde "canlı aktarım TBD" yazıyor.
+- Canlı 3B harita bugün yalnız RViz'de. Oğuzhan demoda: "ground stationdaki lidar bulutu doğru değil".
+- ADR 2026-11-28 madde 3: renkli harita canlı gönderilmez, kayıttan sonra parça parça yüklenir (T5). Bu karar renksiz canlı geometriyi kapsamaz.
+
+Decision:
+1. Yeni konu `mapping_cloud`. Önerilen tanım:
+   - yol `rover/{rover_id}/mapping/cloud`, qos 0, retain yok;
+   - şema [mapping_cloud.schema.json](interfaces/schemas/mapping_cloud.schema.json), örnek [mapping_cloud.json](interfaces/examples/mapping_cloud.json).
+2. İçerik: `/mapping/points` voksel merkezleri, `map` çerçevesinde.
+   - Seyreltme: `map_cloud_voxel_m` (0.2 m) küpte bir nokta, en çok `map_cloud_max_points` (40 000) nokta. Kırpılırsa `truncated` doğru olur.
+   - Paketleme: en küçük köşeden (`origin`) işaretsiz 16 bit santimetre, little-endian, x y z, base64.
+   - Gönderim: her `map_cloud_period_s`'de (5 s) bir; yeni harita gelmediyse gönderilmez.
+   - Yalnız geometri, renk yok (ADR 2026-11-28 geçerli).
+3. Bant genişliği:
+   - 40 000 nokta ≈ 240 kB ham, ≈ 320 kB base64, 5 s'de bir ≈ 64 kB/s.
+   - Telsiz ağı yok ve ölçülmedi. Değerler sim yer tutucusudur; gerçek bağlantı gelince parametreyle düşürülür.
+4. Anlam: seyrek seyir haritası. Tarama, temizlik ya da güvenlik ürünü değildir; boş görünen yer "boş/güvenli" sayılmaz.
+5. Araç tarafı (Rover Core, uygulandı): `rover_gateway/map_cloud.py` ve `telemetry_node.py`.
+   - Yayıncı yalnız yüklenen sözleşmede `mapping_cloud` varsa açılır.
+   - Testler: `test_map_cloud.py`, `test_gateway_map_cloud.py`.
+6. Yer istasyonu ve sahte araç (Zeynep):
+   - arka uç konuyu dinler; büyük yükü olay akışına koymadan son haritayı tutar ve 3B panele verir;
+   - panel kayıtlı örnekten canlı haritaya geçer;
+   - sahte araç eşdeğerlik için örnek bir bulut yayınlar;
+   - "12 konu" testleri 13'e çıkar.
+   - Sözleşme 1.2.0 bu işle aynı teslimde.
+
+Consequences:
+- Canlı harita yer istasyonunda RViz'siz görülür. Renkli harita yolu (R17.5, T5) ayrı kalır.
+- Sözleşme yükseltmesi Zeynep'in işine bağlı. Handoff: `workspaces/_shared/HANDOFF.md` 2026-12-03.
+
 ## 2026-12-02 — Geliştirme Platformu: Sim Kapsayıcısına Ekran Kartı, Ubuntu 22.04'te Doğrudan Humble, Tank Bilgisayarı Jetson Orin NX 16 GB
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-02: "A ve B ile devam edelim"; "Tanktaki bilgisayar Jetson Orin NX 16GB"; "ubuntuyu siler yeni 22.04 modelini kurarım"). 2026-10-02 "Linux Host Ubuntu 24.04.4 LTS, Humble Runtime Jammy Container" kararını Oğuzhan'ın makinesi için değiştirir; diğer ekip üyelerinin kapsayıcı yolu geçerli kalır. ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez.

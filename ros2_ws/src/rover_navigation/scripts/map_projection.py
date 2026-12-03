@@ -511,6 +511,7 @@ class MapProjection(Node):
                                 in_view=self.in_view, cell_scans=self.cell_scans,
                                 info=np.array([self.res, self.origin, self.z_min, self.z_bin, self.base_z]),
                                 obstacle_map=obstacle_map, seen_map=seen_map, traversability=traversability,
+                                slope_deg=np.degrees(slope), climbable=climbable, too_steep=self.too_steep,
                                 z_offset=np.array(self.z_offset), base_pose=np.array(self.base_pose or (0.0, 0.0, 0.0)),
                                 **({"cover_state": cover_state} if cover_state is not None else {}),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))

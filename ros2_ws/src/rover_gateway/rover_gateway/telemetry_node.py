@@ -4,7 +4,8 @@ The Gazebo/physical side of the one MQTT contract the Fake Rover already speaks,
 so the Ground Station backend switches provider by broker address only.
 Telemetry slice (2026-11-08): reads /localization/pose, /localization/odometry,
 /vehicle/status and /vehicle/battery; validates every payload against
-interfaces/schemas before publishing; never sends point clouds, video or raw DDS.
+interfaces/schemas before publishing; never sends raw point clouds, video or raw DDS (the thinned
+live 3D map below is the one ADR-governed exception).
 Command slice (2026-11-11, R9 pulled forward): command/navigate (local_map) ->
 Nav2 NavigateToPose in `map`; command/stop -> cancel every NavigateToPose goal;
 command/return_home -> NavigateToPose to the configured home (never invented);
@@ -13,6 +14,8 @@ command/survey_area -> rover_interfaces SurveyArea (`survey_area`, MVP R13) with
 navigation/survey_route; progress and result -> mission/status.
 Failure reasons (ADR 2026-12-03): when Nav2 aborts an operator goal, the /mapping/traversability
 value at the goal and the rover's distance to it name the reason in mission/status error_code/detail.
+Live 3D map (ADR 2026-12-03): /mapping/points thinned to map_cloud_voxel_m, at most map_cloud_max_points,
+every map_cloud_period_s -> mapping/cloud. Off unless the loaded MQTT contract has that topic (1.2.0).
 R9: /perception/ground_anomalies -> perception/ground_anomalies during a survey. The Gateway never publishes a velocity command: Nav2
 output still passes twist_mux, the smoother, Collision Monitor and rover_vehicle.
 R11: /perception/detections -> perception/detections (ADR 2026-11-24 "R11/R15 Algılama"): the AI
@@ -55,14 +58,15 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rover_interfaces.action import SurveyArea
 from rover_interfaces.msg import GroundAnomalyArray, SurveyStatus
-from sensor_msgs.msg import BatteryState, CameraInfo
+from sensor_msgs.msg import BatteryState, CameraInfo, PointCloud2
+from sensor_msgs_py import point_cloud2
 from vision_msgs.msg import Detection2DArray
 import yaml
 
-from rover_gateway import commands, telemetry
+from rover_gateway import commands, map_cloud, telemetry
 from rover_gateway.detections import detections_data
 from rover_gateway.commands import Command, Rejection
-from rover_gateway.contract import Contract, envelope
+from rover_gateway.contract import Contract, envelope, utc_now
 
 # R12: retained mission-level topics the Gateway keeps fresh and restores after a reconnect
 # (telemetry_status is re-sent every status_period_s and right after a connect already).
@@ -137,6 +141,15 @@ class TelemetryGateway(Node):
         self.traversability: OccupancyGrid | None = None
         self.create_subscription(OccupancyGrid, "/mapping/traversability",
                                  lambda msg: setattr(self, "traversability", msg), MAP_LATCHED)
+        # ADR 2026-12-03: thinned live 3D map, only when the contract carries mapping_cloud (1.2.0).
+        self.cloud: tuple[PointCloud2, str] | None = None
+        self.cloud_voxel = float(self.declare_parameter("map_cloud_voxel_m", 0.2).value)
+        self.cloud_max_points = int(self.declare_parameter("map_cloud_max_points", 40000).value)
+        cloud_period = float(self.declare_parameter("map_cloud_period_s", 5.0).value)
+        if "mapping_cloud" in contract.topics and cloud_period > 0.0:
+            self.create_subscription(PointCloud2, "/mapping/points",
+                                     lambda msg: setattr(self, "cloud", (msg, utc_now())), SENSOR_STREAM)
+            self.create_timer(cloud_period, self.publish_cloud, clock=Clock())
         self.route_revision = 0
         self.last_survey_publish = 0.0
         self.create_subscription(SurveyStatus, "/mission/survey_status", self.on_survey_status, STATE_RELIABLE)
@@ -203,6 +216,14 @@ class TelemetryGateway(Node):
             return False
         self.client.publish(topic.path, json.dumps(message), qos=topic.qos, retain=topic.retain)
         return True
+
+    def publish_cloud(self):
+        latest, self.cloud = self.cloud, None  # each map once; nothing new, nothing sent
+        if latest is None or not self.connected:
+            return
+        msg, received = latest
+        xyz = point_cloud2.read_points_numpy(msg, field_names=("x", "y", "z"), skip_nans=True)
+        self.send("mapping_cloud", map_cloud.cloud_data(xyz, received, self.cloud_voxel, self.cloud_max_points))
 
     def publish_pose(self):
         with self.lock:

@@ -39,4 +39,49 @@ Düşerse: ölçüt 2 düşerse bant tasarımı (maliyet/hale) yeniden ele alın
 
 ## Sonuçlar
 
-(koşudan sonra)
+### Deneme 1 (2026-12-03 12:15–12:23, `cbe2dc7`, sayılan seri durduruldu): FAILED
+
+- `test_sim_terrain_slopes` koşu 1:
+  - (a) 15° `SUCCEEDED` 0.22 m;
+  - (b) dönüş `SUCCEEDED` 0.26 m;
+  - **(c) 25° `ABORTED`**: araç rampa dibinde (19.28, 2.42) kaldı, hedefe 4.65 m, hiç tırmanmadı;
+  - (e) EXP_NAV_002'nin ölçütü, geçti.
+- Ölçüt 1 düştüğü için kalan seri durduruldu (aynı yerde düşecekti). Dağ koşuları yapılmadı.
+
+Teşhis (sayılmadı, `~/ika_r18_runs/nav2/diag25a`; `MAP_PROJECTION_DEBUG_DIR` dökümü, canlı global maliyet haritası, planlayıcıya doğrudan sorgu):
+
+1. Harita doğru. `/mapping/traversability`'de 25° rampanın orta hattında ölçülen eğim 25.2–25.7°, maliyet 99 (geçilebilir). Platform üstü aşağıdan görünmüyor (−1, planlanabilir). Global maliyet haritasında rampa serbest. `ComputePathToPose` (`GridBased`) rampa boyunca ve platform hedefine `SUCCEEDED`.
+2. Aracı durduran **yakın alan 2B tarama dilimi** (`/sensors/lidar/scan`, zeminden 0.15–1.0 m, `scan_projection.yaml`).
+   - Palet önü x 0.65 m'de rampaya değdiğinde, 25° rampa x 1.0 m'de 0.35 × tan 25° = 0.163 m yükseliyor: dilimin içinde. 20°'de 0.127 m (dışında), 15°'de 0.094 m.
+   - `rover_vehicle` ön durdurma bölgesi (x ≤ 1.0 m, ≥ 3 nokta): "obstacle in front stop zone ... forward motion zeroed".
+   - RPP çarpışma denetimi (yerel maliyet haritası tarama katmanı): "detected collision ahead!" ×136, "Controller patience exceeded" ×14.
+   - Rampa yüzü 2B dilimde duvar gibi görünüyor. 2B dilim eğimi bilmiyor.
+3. Sonuç: 25° tırmanmayı güvenlik zincirinin yakın alan girdisi engelliyor. Bu zincirde değişiklik Oğuzhan'ın onayını ister (yalnız harita değişikliği yetmez).
+
+### Deneme 2: ön kayıt (2026-12-03 12:38, koşudan önce sabit)
+
+Değişiklik (Oğuzhan onayı, 2026-12-03, güvenlik zinciri: "Eğimi tanıyan yakın alan"):
+
+- `lidar_self_filter` (`ray_ground_filter.hpp`), 2B dilimden önce yakın alan zeminini ayıklıyor. Ray ground filter deseni:
+  - her 1°'lik yönde 0.1 m'lik halkalarda araçtan dışa yürünür;
+  - halkanın en alçak dönüşü, son zemin halkasından ve 0.4 m gerisinden en fazla 27° (+0.01 m) yükseliyorsa zemindir (alçalan hep zemin);
+  - zeminin 0.06 m üstüne kadarki dönüşler dilimden çıkar, daha yüksekte duran her şey kalır;
+  - 6 m içinde.
+- Eğim sınırı `map_projection.yaml` `max_slope_deg`'den okunur, iki değer ayrışmaz.
+- Düz zeminde dilim aynıdır: zeminin 0.06 m üstündeki noktalar zaten dilimin alt sınırının (0.15 m) altındaydı.
+- 3B harita ham bulutu kullanır, etkilenmez.
+- Birim testi `test_ray_ground_filter` (4/4):
+  - 10–25° yüz dilimden çıkar;
+  - 30/35/45° yüz kalır;
+  - düz zemindeki kutu, rampa üstündeki kutu ve duvar kalır.
+
+Ölçütler (hepsi; eşikler değişmez):
+
+1. `test_sim_terrain_slopes` ×3 `PASSED`: (a) (b) (c) (d) (e) hepsi. (d) 30° teleopta platforma çıkmama ve bekçi açısı dahil.
+2. `test_sim_terrain_mountain` ×3 `PASSED`, gerçek eğim ≤ 22° değişmeden.
+3. Güvenlik zinciri gerilemesi ×1, her biri `PASSED`:
+   - `test_sim_navigation` (kutudan kaçınma, komut zinciri);
+   - `test_sim_terrain_negative` (çukur/hendek/uçuruma giriş 0);
+   - `test_sim_survey` (engelli tarama);
+   - `test_sim_terrain_rough` (pürüzlü zemin).
+4. (c) koşularında `rover_vehicle` "obstacle in front stop zone" 25° rampa dibinde aracı kalıcı durdurmaz (günlükten).

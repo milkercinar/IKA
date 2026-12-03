@@ -1,5 +1,26 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-12-03 — Navigasyon başarısızlık nedenleri ve canlı 3B harita -> Zeynep (Ground Station), herkes (bilgi)
+
+- Durum: OPEN (Zeynep'in kısmı)
+- Koordinatör: Oğuzhan Elmas (ADR 2026-12-03 "Eğim 25°, Hedefe Israr ve Navigasyon Başarısızlık Nedenleri", ADR 2026-12-03 "Canlı 3B Harita Yer İstasyonunda")
+- Herkes:
+  - Operatör hedefi artık hemen pes etmiyor: ulaşılamazsa en yakın ulaşılabilir noktaya gidip yeniden deniyor, sonra gerekçeyle bitiyor.
+  - Geçilmez eğim 27° (25° tırmanma + 2° pay; sahibin tasarım değeri, ölçülmedi). 18–27° yalnız başka yol yoksa kullanılır.
+- Zeynep, 1 — `mission/status` yeni `error_code` değerleri. Şema değişmedi; `error_code` zaten serbest metin. `detail` İngilizce açıklama taşır. Arayüzde Türkçe etiket önerisi:
+  - `GOAL_NOT_TRAVERSABLE` → "Hedef geçilmez zeminde (engel, dik eğim, basamak veya çukur); araç ulaşabildiği en yakın noktada durdu"
+  - `GOAL_OUTSIDE_MAP` → "Hedef haritalanan alanın dışında"
+  - `GOAL_NOT_REACHED` → "Hedefe sürülebilir yol bulunamadı (kapalı ya da kesik)"
+  - `NAV2_ABORTED` artık yalnız harita yokken gelir.
+- Zeynep, 2 — canlı 3B harita: `rover/{rover_id}/mapping/cloud`, şema `interfaces/schemas/mapping_cloud.schema.json`, örnek `interfaces/examples/mapping_cloud.json`, çözme örneği `rover_gateway/map_cloud.py` `decode_points`. İş:
+  - arka uç: konuyu dinle; büyük yükü olay akışına koymadan son haritayı tut, 3B panele ver;
+  - "3B Harita" paneli: kayıtlı örnek yerine canlı harita;
+  - sahte araç: eşdeğerlik için örnek bir bulut;
+  - "12 konu" testleri 13'e çıkar;
+  - `compatibility/mqtt_contract.yaml` 1.2.0'a aynı teslimde (topic `mapping_cloud`, qos 0, retain false).
+  Araç tarafı hazır: ağ geçidi, sözleşmede konu görünce yayına başlar.
+- Kabul: Zeynep okuduğunu ve takvimini bu kayda yazar. Sözleşme 1.2.0 commit'i Zeynep'in tüketicisiyle birlikte.
+
 ## 2026-11-30 — Öncelik değişti: önce sağlamlık ve gerçekçi zemin (R18), renkli LiDAR (R17) sonra -> İlker (AI/Perception), herkes (bilgi)
 
 - Durum: DONE (bilgi)

@@ -8,6 +8,7 @@ find_package(sensor_msgs REQUIRED)
 # Own-body LiDAR filter composed with pointcloud_to_laserscan (ADR 2026-11-07 R7).
 add_library(lidar_self_filter_component SHARED src/lidar_self_filter.cpp)
 target_compile_features(lidar_self_filter_component PUBLIC cxx_std_17)
+target_include_directories(lidar_self_filter_component PRIVATE include)
 ament_target_dependencies(lidar_self_filter_component rclcpp rclcpp_components sensor_msgs)
 rclcpp_components_register_node(
   lidar_self_filter_component
@@ -43,6 +44,10 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_terrain_hazards test/test_terrain_hazards.py TIMEOUT 120)
   ament_add_pytest_test(test_lio_map_bridge test/test_lio_map_bridge.py TIMEOUT 120)
+  find_package(ament_cmake_gtest REQUIRED)
+  # EXP_TERRAIN_005 near-field ground filter (header-only logic used by lidar_self_filter).
+  ament_add_gtest(test_ray_ground_filter test/test_ray_ground_filter.cpp)
+  target_include_directories(test_ray_ground_filter PRIVATE include)
 endif()
 
 ament_package()
