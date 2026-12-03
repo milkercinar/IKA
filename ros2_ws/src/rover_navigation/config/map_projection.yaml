@@ -31,6 +31,9 @@ map_projection:
     # cost is 99 (passable, highest) with the steep halo: used only where no gentler route exists (EXP_TERRAIN_005).
     max_slope_deg: 27.0
     flank_slope_deg: 18.0
+    # EXP_TERRAIN_007 (Oğuzhan approved 2026-12-03): too steep only where >= 5 of the 3x3 cells are over the lethal
+    # slope (a majority); isolated 27-29 deg estimates on the 25 deg ramp crest and edges stopped the descent.
+    steep_min_cells: 5
     rough_cost: 0.3              # placeholder: cost share of repeated sub-obstacle steps (clods, small stones)
     rough_min_height_m: 0.10     # placeholder: lower bound of the roughness band
     # R16 rough terrain (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı"), simulation placeholders
