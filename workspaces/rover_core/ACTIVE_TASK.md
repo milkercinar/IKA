@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-03 (öğleden sonra)
+- Son güncelleme: 2026-12-03 (akşam)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -27,5 +27,6 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - R18 açıkları (GNSS bedeli, `sim-v0.4`).
 - Karar (Oğuzhan, 2026-12-03): güvenlik zinciri ot için gevşetilmez ("şimdilik otu gevşetmeyelim, ileride belki görüntü işleme ile 3b renkli lidar içinden bir çözüm buluruz"). Ot/kazık ayrımı R17 renkli 3B bulutla yeniden ele alınacak. `develop` teslimi onaylandı.
 - 2026-12-03 öğleden sonra (Oğuzhan: "tankın çıkabileceği bir eğim seviyesi 25", "bu kadar çabuk pes edemez"): eğim 27°/18° bandı, yakın alan zemin ayırma, hedefe ısrar, başarısızlık nedenleri ve canlı 3B harita yayıncısı (MQTT 1.2.0'a kadar kapalı) yapıldı. Yer istasyonu tarafı Zeynep'te (HANDOFF 2026-12-03).
-- Sonraki adım: Oğuzhan kararları (incelenmemiş engel, `sim-v0.4`) → profiller P1–P4 → R18 teslimi → R17.
+- 2026-12-03 akşam: `sim-v0.4` EXP_RELEASE_005 deneme 2 sürüyor (aday `5b6217f`: eğim 9/10, dağ 9/10). İniş takılması için EXP_TERRAIN_006 (develop) ve EXP_TERRAIN_007 (dik hücre 3×3 çoğunluk; Oğuzhan onayı; `feature/steep-majority` `abc3865`, koşulacak). PR #63 yerli sınaması geçti.
+- Sonraki adım: deneme 2 sonucu → EXP_TERRAIN_007 ×10 → aday kararı ve Oğuzhan'dan sürüm onayı → profiller P1–P4 → R17.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

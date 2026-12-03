@@ -4,6 +4,57 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03 (akşam) — PLATFORM-VEG-065 — `sim-v0.4` serisi: iniş takılmasının iki sebebi, PR #63 yerli sınaması
+
+- Kayıt durumu: IN_PROGRESS. `5b6217f` + `f367a2f` `origin/develop`'ta; `abc3865` `feature/steep-majority`'de, henüz `develop`'ta değil; seri sürüyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Söyledikleri ve kararları:
+  - "tamam sen devam et ve durma", "tamam devam et, durma";
+  - (e) sınırı: "4.5 m'ye çıkar (Önerilen)";
+  - dik hücre filtresi: "Onaylıyorum (Önerilen)";
+  - İlker'in PR #63 mesajını iletti.
+- İstek ve kapsam: `sim-v0.4` kontrol listesi; düşen koşuların sebebi; İlker'in PR #63'ü (yerli makinede `ai` konteyneri ↔ host ROS, anahtar listesi, kapanış çökmesi) ve yanıt metni.
+- Başlangıç durumu: EXP_RELEASE_005 deneme 1 eğim 8/10 ile düşmüştü (koşu 7 iniş takılması, koşu 8 (e) 4.03 m).
+- Ayrıntılı yapılanlar:
+  - **İniş takılması 1 (EXP_TERRAIN_006, `5b6217f`):**
+    - `lio_map_bridge`'in 0.27–0.60 m'lik kalıcı düzeltmesi TF yüksekliğini sıçratıyor.
+    - `map_projection` bu taramaları 20 tarama boyunca ~0.3 m alçak yazıyordu; rampa geçilmez oluyordu (d1, d2).
+    - Çözüm: çapa sapması > 0.1 m olan tarama haritaya ve çapalara yazılmaz (`anchor_write_max_m`). Normal sürüşte sapma ≤ 0.1 m.
+  - **İniş takılması 2 (EXP_TERRAIN_007, `abc3865`, onaylı):**
+    - Eğim kestirimi 25° rampanın tepe ve kenar geçişlerinde tek tük hücrelerde 27–29° okuyor; ham yükseklikler 24.3° veriyor.
+    - Dönüş süpürmesindeki tek bir hücre güvenlik kapısını durduruyordu (deneme 1 koşu 7, deneme 2 eğim koşusu 4).
+    - Çözüm: bir hücre yalnız 3×3 komşuluğunun en az 5 hücresi de ≥ 27° ise geçilmez. Çevrimdışı ölçüm: 25° rampalarda 22 → 1 hücre, 30° rampada 196 → 191.
+  - **Tanı:** koşu 7 deseninde çapraz iniş ×10 (f1) temiz geçti.
+  - **(e) sınırı:** 4.0 → 4.5 m, EXP_NAV_002 eki (Oğuzhan onayı).
+  - **PR #63, yerli makinede:**
+    - `ai` konteyneri host ağında 58 konuyu görüyor;
+    - kamera konteynerde 12.4–12.9 Hz, host'ta 13.1–13.3 Hz; LiDAR ~9 Hz;
+    - konteynerin yayını host'ta görünüyor;
+    - tuzak: kabuktaki `ROS_DOMAIN_ID`, compose'da `.env`'i eziyor.
+  - **Kapanış çökmesi:** yerli kurulumda 13 denemede 0. Aday sebep: aynı kaptaki `pointcloud_to_laserscan` dinleyici iş parçacığı. İlker'den geri iz istendi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_navigation/{scripts/map_projection.py, scripts/terrain_hazards.py, config/map_projection.yaml, test/test_terrain_hazards.py}`;
+  - `ros2_ws/src/rover_bringup/test/test_sim_terrain_slopes.py`;
+  - `workspaces/rover_core/experiments/{EXP_TERRAIN_006,EXP_TERRAIN_007,EXP_NAV_002,EXP_RELEASE_005}.md`;
+  - `docs/11_testing/SIM_V0_4_RELEASE_CHECKLIST.md`, `people/oguzhan_elmas/MVP_PLAN.md`, rover_core kayıtları, bu dosya.
+- Kararlar ve contract etkisi:
+  - sözleşmeler değişmedi;
+  - test eşiği yalnız onayla değişti ((e) 4.5 m);
+  - güvenlik zinciri girdisi (dik hücre) onayla değişti, henüz benimsenmedi (EXP_TERRAIN_007 koşulacak).
+- Doğrulama:
+  - `rover_navigation` 50/50 (`5b6217f`);
+  - `test_terrain_hazards` 28/28 (`abc3865`);
+  - yerel CI doğrulayıcıları 6/6;
+  - deneme 2: eğim 9/10, dağ 9/10 (koşu 4: yamaçta harita kapısı); seri sürüyor.
+- Çalıştırılmayanlar: deneme 2'nin kalanı (sürüyor); EXP_TERRAIN_007 koşuları (seriden sonra); kapanış çökmesinin İlker'in konteynerinde yeniden üretimi.
+- Git teslimi: `5b6217f`, `f367a2f` → `origin/develop` (fast-forward, doğrulayıcılar geçti); `abc3865` `origin/feature/steep-majority`. `main` değişmedi.
+- Handoff ve bağımlılıklar: İlker → kapanış çökmesinin geri izi; PR #63 için onay notu (yanıt metni Oğuzhan'da).
+- Açık riskler ve TBD:
+  - tek tük dik hücre sorunu dağda da olabilir (deneme 2 dağ koşusu 4); filtre bunu da hedefliyor;
+  - gerçek tank eğim sınırı ölçülmedi.
+- Sonraki adım: deneme 2 sonucu → EXP_TERRAIN_007 (eğim/dağ/çukur ×10) → aday kararı ve Oğuzhan'dan sürüm onayı → P1.
+
 ## 2026-12-03 (öğleden sonra) — PLATFORM-VEG-065 — Tank 25° tırmanıyor, ulaşılamayan hedefte pes etmiyor, sebebini söylüyor
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (`feature/platform-gpu-native-humble` → `origin/develop` fast-forward)

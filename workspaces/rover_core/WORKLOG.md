@@ -1,5 +1,23 @@
 # Worklog - Rover Core
 
+## 2026-12-03 (akşam) - `sim-v0.4` deneme 2, iniş takılmasının iki sebebi, PR #63 yerli sınaması
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam devam et, durma"; (e) sınırı 4.5 m onayı; dik hücre filtresi onayı)
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı (dal `feature/platform-gpu-native-humble`; filtre `feature/steep-majority`)
+- Yapılanlar:
+  - **EXP_RELEASE_005 deneme 1:** eğim 8/10 ile düştü.
+  - **EXP_TERRAIN_006 (`5b6217f`, develop):** çapa sapması > 0.1 m olan tarama haritaya ve çapalara yazılmaz.
+    - Köprünün kalıcı düzeltme sıçraması rampayı ~0.3 m alçak yazıyordu (d1, d2).
+    - Normal sürüşte sayaç 0.
+  - **EXP_TERRAIN_007 (`abc3865`, onaylı, koşulacak):** fazla dik hücre yalnız 3×3'te en az 5 hücre ≥ 27° ise.
+    - Tek tük 27–29° kestirimleri inişte güvenlik kapısını durduruyordu.
+  - **Deneme 2 (aday `5b6217f`):** eğim 9/10, dağ 9/10; kalan aşamalar sürüyor.
+  - **PR #63, yerli makinede:** `ai` konteyneri ↔ host ROS iki yönde çalışıyor; kamera hızında kayıp yok.
+- Sonuç:
+  - Sürüm serisi sürüyor.
+  - Dik hücre filtresi sonraki aday için hazır.
+
 ## 2026-12-03 (öğleden sonra) - 25° tırmanış, yakın alan zemin ayırma, hedefe ısrar, başarısızlık nedenleri, canlı 3B harita yayıncısı
 
 - İnsan sorumlu: Oğuzhan Elmas ("normalde tankın çıkabileceği bir eğim seviyesi 25 ... bu kadar çabuk pes edemez"; "evet ikisini de yapalım"; güvenlik zinciri için "Eğimi tanıyan yakın alan")
