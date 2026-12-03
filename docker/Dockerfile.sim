@@ -102,6 +102,10 @@ RUN groupadd --gid ${USER_GID} ${USERNAME} \
 
 ENV ROS_DISTRO=humble
 ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+# EXP_PERF_003 (2026-12-03): numpy's OpenBLAS spins one thread per core around every small matrix
+# product in the Python nodes; one thread halved the sim's CPU load with the same results. Same value
+# as scripts/native_env.sh (Fake/Gazebo/Physical parity). GLIM sets its own OpenMP threads in its config.
+ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 WORKDIR /workspace/IKA
 USER ${USERNAME}
 CMD ["bash"]
