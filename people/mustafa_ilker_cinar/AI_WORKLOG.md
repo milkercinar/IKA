@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03 19:15 +03 — AI-SIMV03UI-001 — `sim-v0.3` üzerinde model indirme ve Ground Station ekranı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "oğuzhanın sürümünü test edelim benim yaptıklarım onda çalışıyor mu" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: En son sürüm hâlâ `sim-v0.3` (`5832bf3`, main); W09 testlerine ek olarak model dağıtımı ve operatör ekranı aynı sürümde.
+- Başlangıç durumu: Aynı gün `sim-v0.3` üzerinde 33/33 ×3, symlink-install, R11 5/5, bringup iki test, W08 yolu geçmişti (AI-W09V03-001).
+- Ayrıntılı yapılanlar: (1) `sim-v0.3` worktree; sürümün kendi `fetch_models.sh`'i ile boş köke indirme. (2) Sürümün kendi koduyla sim + dedektör + Gateway + mosquitto + `gs_backend` + frontend + başsız Chromium. (3) Rapor §6 satırları, sunum görseli 7. Worktree temizlendi.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `people/mustafa_ilker_cinar/sunum_gorselleri/7_ground_station_sim_v0_3.png`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: indirme 2/2 sha256 ok; ekranda İnsan %95 ve İşaret nesnesi %91 "doğrulandı", Backend/Broker yeşil, reddedilen 0.
+- Çalıştırılmayanlar: GUI'li Gazebo demosu (kullanıcının ekranında).
+- Git teslimi: `feature/ai-w09-sim-v03` (PR #61).
+- Handoff ve bağımlılıklar: none.
+- Açık riskler ve TBD: yok.
+- Sonraki adım: PR #46 → #61 merge; sunum hazırlığı.
+
 ## 2026-12-03 18:30 +03 — AI-REVIEW-003 — Baran'ın PR #47 (B4 `ground_anomaly_node`) incelemesi
 
 - Kayıt durumu: COMPLETED (2026-12-03 İlker onayıyla "Evet, gönder" — PR #47'ye `CHANGES_REQUESTED` review'u İlker'in hesabından gönderildi; önceden mevcut review yoktu)
