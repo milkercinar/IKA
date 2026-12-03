@@ -50,6 +50,7 @@ drive)
   docker exec -it ika-demo-sim bash -lc 'source /opt/ros/humble/setup.bash && ros2 run teleop_twist_keyboard teleop_twist_keyboard'
   ;;
 stop)
+  docker rm -f ika-demo-gs-frontend ika-demo-gs-backend ika-demo-mqtt >/dev/null 2>&1 || true   # demo_ground_station.sh
   docker stop ika-demo-ai ika-demo-sim >/dev/null 2>&1 || true
   docker rm ika-demo-ai ika-demo-sim >/dev/null 2>&1 || true
   echo "stopped"

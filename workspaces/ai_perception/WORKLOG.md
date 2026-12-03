@@ -1,5 +1,29 @@
 # Worklog - AI / Perception
 
+## 2026-12-03 - AI-W09V03-001 W09 `sim-v0.3` doğrulaması; R17 okundu
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-W09V03-001`, branch `feature/ai-w09-sim-v03`
+- Yapılanlar: Bir haftalık değişiklik incelemesi (Oğuzhan `sim-v0.2`/`sim-v0.3`, R18; Zeynep GS-LIVE-DETECTIONS-001 ve 12 PR; Baran #19 merge, #47 açık). PR #46 develop ile birleştirildi (WORKLOG çakışması iki kayıt korunarak). `sim-v0.3` etiketinden worktree; tam doğrulama; W09 raporu §6; `_shared` R17 HANDOFF'una okundu yanıtı.
+- Doğrulama (actually run): 33/33 ×3; symlink-install; R11 5/5; `test_sim_detections` (dedektör açık) ve `test_sim_colorized_points` OK; W08 durağan 275/277, dönüş 267/273, şema hatası 0, p95 146/151 ms, kamera→MQTT p95 0.55 s; dönüşte 6 sahipsiz boş liste (eşleştirme belirsizliği, teşhis edildi).
+- Çalıştırılmayan: tarayıcı (sürüm üzerinde; develop'ta 27 Kasım'da yapıldı).
+- Sonuç: I17 DONE; I19 (W10) NEXT.
+- Sonraki adım: #47 incelemesi.
+- Handoff: `_shared` R17 okundu.
+
+## 2026-11-27 - AI-MANUALTEST-001 elle test rehberi, Ground Station demo betiği, köpek betiği
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-MANUALTEST-001`, branch `feature/ai-manual-test-guide`
+- Yapılanlar: `ai/tools/demo_ground_station.sh` (çalışan demoya mosquitto + Gateway + `gs_backend` + frontend; konteyner IP adresinden tarayıcı), `ai/tools/spawn_test_dog.sh`, `demo_perception.sh stop` bunları da kapatır. OGRENME_REHBERI Ders 7: 7.5 yer istasyonu ekranı, 7.6 köpek, 7.7 kontrol listesi, sorun giderme.
+- Doğrulama (actually run): headless `ika-demo-sim` + `detections:=true` + nesneler; `demo_ground_station.sh start` 55 s; host'tan `http://172.18.0.2:5173` sayfa ve `/api/rover` (person 0.948, backpack 0.914, red 0); köpek spawn OK; köpek insanın önündeyken köpek tespiti yok (3 okuma); `stop` ile tüm konteynerler kapandı.
+- Çalıştırılmayan: GUI'li `demo_perception.sh start` (kullanıcı ekranında pencere açmamak için); insan gözüyle tarayıcı.
+- Sonuç: DONE.
+- Sonraki adım: İlker elle dener.
+- Handoff: none (köpek HANDOFF'una güncelleme satırı).
+
 ## 2026-11-27 - AI-GROUND-002 PR #19 review düzeltmeleri ve `origin/develop` senkronizasyonu (MVP B3)
 
 - İnsan sorumlu: Baran Azabağaoğlu
