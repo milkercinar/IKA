@@ -45,8 +45,19 @@ export const FINISHED_STATES = ["completed", "failed", "cancelled"];
 
 // superseded_by: the backend saw the rover run a newer mission while this one never got a
 // final state (e.g. the sim was restarted). It is no longer active; its result is unknown.
+// W09: shown when a mission command got no answer from the rover.
+export const NO_ANSWER_HINT =
+  "Rover bu komuta hiç yanıt vermedi. Rover/Fake Rover açık mı, rover_id ve broker adresi doğru mu? " +
+  "Komut bekletilmez; sorun giderilince yeniden gönderin.";
+
+// H1 (W14): the rover reports idle and has stopped mentioning this mission (it was
+// restarted and forgot it). Not active any more; its result never came.
+export const ORPHANED_HINT =
+  "Rover boşta (idle) bildiriyor ve bu görevden artık söz etmiyor; yeniden başlamış olabilir. " +
+  "Görevin sonucu gelmedi. Gerekirse görevi yeniden gönderin.";
+
 export function isMissionActive(m: Mission): boolean {
-  if (m.superseded_by) return false;
+  if (m.superseded_by || m.orphaned_after_s !== undefined) return false;
   return m.state === null || !FINISHED_STATES.includes(m.state);
 }
 
@@ -58,6 +69,11 @@ export interface Mission {
   detail?: string;
   error_code?: string | null;
   superseded_by?: string;
+  // W09: backend note: the rover sent no mission_status for this many seconds
+  // after the command (rover off, wrong rover_id or broker). Cleared by a late answer.
+  no_answer_after_s?: number;
+  // H1 (W14): backend note: rover idle this many seconds and silent about this mission.
+  orphaned_after_s?: number;
 }
 
 // One line of the event log (backend events.py, or made by the screen itself).
@@ -72,6 +88,7 @@ export interface GsEvent {
   level: EventLevel;
   text: string; // Turkish, for the operator
   mission_id?: string;
+  source?: string; // W14: fake / gazebo / physical / unknown (backend events only)
 }
 
 // Events on /ws

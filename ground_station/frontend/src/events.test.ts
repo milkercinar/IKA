@@ -41,8 +41,16 @@ describe("event log helpers", () => {
   it("exports CSV oldest first with quotes escaped", () => {
     const csv = toCsv([ev("2", "2026-11-25T19:00:10Z", "link", 'b "2"'), ev("1", "2026-11-25T19:00:00Z")]);
     const lines = csv.trim().split("\n");
-    expect(lines[0]).toBe("time,level,category,kind,mission_id,text");
+    expect(lines[0]).toBe("time,source,level,category,kind,mission_id,text");
     expect(lines[1].startsWith('"2026-11-25T19:00:00Z"')).toBe(true);
     expect(lines[2].endsWith('"b ""2"""')).toBe(true);
+  });
+
+  it("writes each line's data source (W14)", () => {
+    const backend = { ...ev("1", "2026-12-03T10:00:00Z"), source: "gazebo" };
+    const screen = ev("ui-1", "2026-12-03T10:00:01Z");
+    const lines = toCsv([screen, backend]).trim().split("\n");
+    expect(lines[1].split(",")[1]).toBe('"gazebo"');
+    expect(lines[2].split(",")[1]).toBe('"ekran"');
   });
 });

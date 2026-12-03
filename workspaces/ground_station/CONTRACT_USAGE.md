@@ -36,7 +36,7 @@ Current provider mode is simulation-primary through Fake Rover/Gazebo Gateway. A
 
 Pose v1 requires continuous `local_map` state. WGS84 is reserved/disabled until GNSS quality and georeference policy are accepted; UI/backend models keep coordinate systems explicit and separate.
 
-RTK kalite alanı mevcut v1 pose şemasında yoktur. Kanıtlı kaynak gelene kadar `bilinmiyor` göster; `no_fix/float/fixed` eklemek için Rover Core/Gateway ile ADR ve schema/test hazırlarken Ground UI çalışmasını sürdür. Kısmi kapsama için mevcut Fake Rover semantiği `completed` + `partial` + `PARTIAL_UNREACHABLE_SUBAREA`dır; ulaşılamayan alan ayrı gösterilir, güvenli/temiz ilan edilmez.
+RTK kalite alanı mevcut v1 pose şemasında yoktur. Kanıtlı kaynak gelene kadar `bilinmiyor` göster; `no_fix/float/fixed` eklemek için Rover Core/Gateway ile ADR ve schema/test hazırlarken Ground UI çalışmasını sürdür. Kısmi kapsama için Fake Rover ve Gazebo aynı semantiği kullanır: `completed` + `partial` + `PARTIAL_UNSCANNED_OR_UNREACHABLE` (2026-12-01, GS-PARITY-LATENCY-001; önceki Fake kodu `PARTIAL_UNREACHABLE_SUBAREA` idi); ulaşılamayan alan ayrı gösterilir, güvenli/temiz ilan edilmez.
 
 `ground_station/tools` altında development-only, salt okunur Gazebo köprüsü bulunabilir: ROS'u Linux sim tarafında tüketir, Ground'a mevcut MQTT/API sınırından veri verir; kalıcı provider veya komut yolu değildir. Gateway hazır olduğunda config/adapter değişimi ve parity testiyle çıkar. ROS `/sensors/lidar/scan`'in seyreltilmiş önizlemesini yalnız lokal/dev HTTP/WebSocket üzerinden deneyebilirsin; kalıcı MQTT topic'i ADR'siz açma. Nokta bulutu/video MQTT payload'ı değildir.
 

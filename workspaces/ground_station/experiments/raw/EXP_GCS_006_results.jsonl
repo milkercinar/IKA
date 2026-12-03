@@ -1,0 +1,46 @@
+{"phase": "demo", "id": "D1", "title": "Backend açık, broker bağlı", "ok": true, "detail": "rover_id ika-dev-zeynep, sözleşme 1.1.0"}
+{"phase": "demo", "id": "D2", "title": "Rover verisi ekranda (taze durum mesajı)", "ok": true, "detail": "0.0 s, mod fake"}
+{"phase": "demo", "id": "D3", "title": "Noktaya git (2, 1) tamamlandı ve rover hedefte", "ok": true, "detail": "HTTP 202, durum completed, 4.4 s, konum (1.819, 0.909)"}
+{"phase": "demo", "id": "D4", "title": "Alan taraması kabul edildi (24 m²)", "ok": true, "detail": "HTTP 202"}
+{"phase": "demo", "id": "D5", "title": "Tarama rotası ve şüpheli nokta ekranda", "ok": true, "detail": "şüpheli nokta 1 (1. s), rota var"}
+{"phase": "demo", "id": "D6", "title": "Tarama son durumu geldi (completed/partial)", "ok": true, "detail": "completed, %100, şüpheli bölge 1, 33 s"}
+{"phase": "demo", "id": "D7", "title": "Tespit mesajları geliyor (kamera kutuları)", "ok": true, "detail": ""}
+{"phase": "demo", "id": "D8", "title": "Yazılı/sesli istek -> taslak -> onay -> görev tamamlandı", "ok": true, "detail": "taslak Yerel haritada x=1 m, y=2 m noktasına git., onay HTTP 202, durum completed"}
+{"phase": "demo", "id": "D9", "title": "Durdur: giden görev iptal oldu", "ok": true, "detail": "durdur -> cancelled 7 ms (sınır 2000)", "ms": 7}
+{"phase": "demo", "id": "D10", "title": "Eve dön tamamlandı, rover evde", "ok": true, "detail": "durum completed, 4.2 s, konum (0.137, 0.275)"}
+{"phase": "demo", "id": "D11", "title": "Olay kaydı demo adımlarını yazdı", "ok": true, "detail": "eksik: yok"}
+{"phase": "demo", "id": "D12", "title": "MQTT'de video yok: yalnız sözleşme konuları, küçük mesajlar", "ok": true, "detail": "12 konu, en büyük mesaj 788 B (sınır 65536), sözleşme dışı: yok", "max_payload_b": 788}
+{"phase": "errors", "id": "E1", "title": "Kesişen (papyon) alan reddedildi", "ok": true, "detail": "HTTP 422 POLYGON_INVALID, broker'a giden komut: 0"}
+{"phase": "errors", "id": "E2", "title": "1 m²'den küçük alan reddedildi", "ok": true, "detail": "HTTP 422 POLYGON_INVALID, broker'a giden komut: 0"}
+{"phase": "errors", "id": "E3", "title": "2 köşeli alan reddedildi", "ok": true, "detail": "HTTP 422 SCHEMA_INVALID, broker'a giden komut: 0"}
+{"phase": "errors", "id": "E4", "title": "WGS84 (GPS) hedefi reddedildi (RTK fix yok)", "ok": true, "detail": "HTTP 409 GNSS_FIX_LOW, broker'a giden komut: 0"}
+{"phase": "errors", "id": "E5", "title": "Eksik hedef (y yok) reddedildi", "ok": true, "detail": "HTTP 422 SCHEMA_INVALID, broker'a giden komut: 0"}
+{"phase": "errors", "id": "E6", "title": "Sesli sürüş komutu ('ileri git 2 metre') reddedildi", "ok": true, "detail": "taslak rejected: Ground Station motoru, hızı veya yönü doğrudan sürmez. Bir hedef nokta; onay HTTP 409, broker'a giden komut: 0"}
+{"phase": "errors", "id": "E7", "title": "Güvenlik atlatma ('engeli yok say') reddedildi", "ok": true, "detail": "taslak rejected: E-stop, Nav2 ya da engel güvenliği sesle/yazıyla kapatılamaz veya atla; onay HTTP 409, broker'a giden komut: 0"}
+{"phase": "errors", "id": "E8", "title": "Koordinatsız 'noktaya git' tahmin edilmedi", "ok": true, "detail": "taslak needs_input: Hedefin x ve y değerini metre olarak söyleyin (ör. 'x 5 y 3 noktasına ; onay HTTP 409, broker'a giden komut: 0"}
+{"phase": "errors", "id": "E9", "title": "Aynı taslak iki kez onaylanınca tek komut gitti", "ok": true, "detail": "1. onay 202, 2. onay 409 DRAFT_ALREADY_DECIDED, giden 1"}
+{"phase": "errors", "id": "E10", "title": "Reddedilen taslak sonradan onaylanamadı", "ok": true, "detail": "ret 200, onay 409 DRAFT_ALREADY_DECIDED, broker'a giden komut: 0"}
+{"phase": "errors", "id": "E11", "title": "Olmayan taslak: 404", "ok": true, "detail": "HTTP 404"}
+{"phase": "errors", "id": "E12", "title": "Rover'ın reddi (3000 m² alan) ekranda nedeniyle görünüyor", "ok": true, "detail": "durum failed, kod SURVEY_AREA_OUT_OF_FAKE_LIMITS, olay: Görev 3e6f8c4a: başarısız (SURVEY_AREA_OUT_OF_FAKE_LIMITS)"}
+{"phase": "rover_off", "id": "R1", "title": "Rover susunca 'veri gelmiyor' uyarısı", "ok": true, "detail": "8.7 s (sınır 15)"}
+{"phase": "rover_off", "id": "R2", "title": "Kapalı rovera komut: gönderildi ama 'yanıt yok' uyarısı çıktı", "ok": true, "detail": "HTTP 202, giden 1, uyarı 10.7 s (sınır 14), görev hâlâ aktif: True"}
+{"phase": "rover_back", "id": "R3", "title": "Rover geri gelince 'veri yeniden geliyor'", "ok": true, "detail": "0.0 s"}
+{"phase": "rover_back", "id": "R4", "title": "Yeni komut yine yanıtlandı", "ok": true, "detail": "7 ms"}
+{"phase": "rover_back", "id": "R5", "title": "Yanıtsız eski görev artık aktif sayılmıyor", "ok": true, "detail": "eski görev: durum None, yerine 54abc0f2"}
+{"phase": "broker_off", "id": "B1", "title": "Broker kapanınca backend 'bağlı değil' diyor", "ok": true, "detail": "0.0 s"}
+{"phase": "broker_off", "id": "B2", "title": "Olay kaydında 'broker bağlantısı koptu'", "ok": true, "detail": ""}
+{"phase": "broker_off", "id": "B3", "title": "Komut 503 ile reddedildi, bekletilmedi", "ok": true, "detail": "HTTP 503 BROKER_DISCONNECTED"}
+{"phase": "broker_off", "id": "B4", "title": "Taslak onayı 503; taslak yeniden onaylanabilir kaldı", "ok": true, "detail": "oluştur 201, onay 503 BROKER_DISCONNECTED"}
+{"phase": "broker_back", "id": "B5", "title": "Broker geri gelince backend kendiliğinden bağlandı", "ok": true, "detail": "0.4 s"}
+{"phase": "broker_back", "id": "B6", "title": "Rover verisi yeniden ekranda", "ok": true, "detail": "0.0 s (sınır 20)"}
+{"phase": "broker_back", "id": "B7", "title": "Kesintide bekleyen taslak şimdi onaylanıp gitti", "ok": true, "detail": "HTTP 202"}
+{"phase": "video", "id": "V1", "title": "Backend yalnız video adresini veriyor (WebRTC)", "ok": true, "detail": "webrtc http://127.0.0.1:8889/front/whep"}
+{"phase": "video", "id": "V2", "title": "Kamera yayını MediaMTX'te (RTSP)", "ok": true, "detail": "h264 1280x720 15/1"}
+{"phase": "video", "id": "V3", "title": "WebRTC (WHEP) ile görüntü oynatıldı, tarayıcının yaptığı gibi", "ok": true, "detail": "ilk kare 5.8 s, 1280x720, 15.2 fps (en az 8)", "frames": 77, "first_frame_s": 5.8, "width": 1280, "height": 720, "fps": 15.2}
+{"phase": "video_lost", "id": "K1", "title": "Kamera kapanınca yayın yok", "ok": true, "detail": "0.0 s"}
+{"phase": "video_lost", "id": "K2", "title": "Video kesintisi kontrolü etkilemedi (rover verisi taze, broker bağlı)", "ok": true, "detail": ""}
+{"phase": "video_back", "id": "K3", "title": "Kamera açılınca yayın kendiliğinden döndü, WebRTC yine oynuyor", "ok": true, "detail": "2.3 s (sınır 15); 15.5 fps", "seconds": 2.3}
+{"phase": "video_lost", "id": "S1", "title": "MediaMTX kapanınca yayın yok", "ok": true, "detail": "0.0 s"}
+{"phase": "video_lost", "id": "S2", "title": "WHEP ucu kapalı (ekran 'kamera yayını yok' der)", "ok": true, "detail": "HTTP None"}
+{"phase": "video_lost", "id": "S3", "title": "Video kesintisi kontrolü etkilemedi (rover verisi taze, broker bağlı)", "ok": true, "detail": ""}
+{"phase": "video_back", "id": "S4", "title": "MediaMTX açılınca yayın kendiliğinden döndü, WebRTC yine oynuyor", "ok": true, "detail": "3.9 s (sınır 15); 15.0 fps", "seconds": 3.9}

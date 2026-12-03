@@ -1,15 +1,15 @@
 # Aktif Görev - Ground Station
 
-Status: DONE
+Status: REVIEW
 
-- Son güncelleme: 2026-11-30
+- Son güncelleme: 2026-12-03
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı.
-- Görev kimliği: GS-SURVEY-FIXES-001 (G03 takip düzeltmeleri)
-- Branch: `feature/gs-survey-mission-fixes`
-- Amaç: Tarama panelindeki şüpheli sayacı çelişkisini ve asılı kalan eski görev kartını düzeltmek.
-- Ortak bileşen: MQTT contract yalnız okunur; rover paketlerine dokunulmadı.
-- Son doğrulama: 2026-11-30 backend ve frontend testleri, build.
-- Blokaj notu: Yok.
-- Sonraki adım: W07 dedektör tehlike overlay.
+- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı ve ekranı kontrol etti.
+- Görev kimliği: GS-OPS-LAYOUT-FIX-001 (dondurma sonrası görünüm hatası düzeltmesi)
+- Branch: `feature/gs-ops-layout-fix`
+- Amaç: Operasyon ekranı laptopta pencereye sığsın; 3B harita ortada, 2B harita kutuyu doldursun, sekmeler tek satır, Gateway etiketi anlaşılır olsun.
+- Ortak bileşen: MQTT contract ve HTTP/WS uçları yalnız okunur; değişmedi.
+- Son doğrulama: 2026-12-03 frontend 111 passed + build (Mac).
+- Blokaj notu: Gazebo tekrarı TURAN uyanınca.
+- Sonraki adım: PR incelemesi ve merge; W11 fiziksel Gateway değerleri gelince `gateway_check.py check`.

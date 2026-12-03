@@ -1,5 +1,59 @@
 # Status - Ground Station
 
+## 2026-12-03 - GS-OPS-LAYOUT-FIX-001 Operasyon ekranı düzeltildi
+
+- 1440 px laptop ekranında Operasyon sayfası pencereye sığıyor: sekmeler tek satır, 3B bulut ortada ve kesik değil, 2B harita kutuyu dolduruyor, Gateway etiketi anlaşılır. Uçlar değişmedi. frontend 111 passed + build (Mac).
+
+## 2026-12-03 - GS-H1-ORPHANED-001 H1 düzeltildi
+
+- Yeniden başlayan rover görevi unutursa (5 sn `idle` ve görevden söz yok) ekran o görevi artık "sürüyor" göstermiyor: "sonuç gelmedi", olay kaydında uyarı. EXP_GCS_008 yeniden: PASSED, 11/11 kontrol geçti (S0–S8 ve H1 için S3b: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü, unutulan görev aktif kalmadı).
+
+## 2026-12-03 - GS-HANDOFF-001 W14 teslim paketi ve kaynak etiketleri
+
+- Ekranın her panelinde veri kaynağı yazıyor: üst çubukta `KAYNAK: FAKE / GAZEBO / FİZİKSEL`, rover kartı, kamera (`KAMERA`, `TESPİT`), 3B harita (`ÖRNEK`), Ayarlar'da "Veri kaynakları". Olay kaydının her satırında `source` var (CSV'de de).
+- Teslim belgeleri: `ground_station/KULLANIM_KILAVUZU.md`, `TESLIM.md` (HTTP şeması `backend/openapi.json`, WebSocket mesajları, EXP_GCS_001–008 metrikleri, H1–H11 açık hatalar), `DEMO_PAKETI.md` (17 kanıt kaynağıyla; fiziksel kanıt henüz yok).
+- Bağlantı kopması ekran kaydı (EXP_GCS_008, Fake Rover, tek bilgisayar): PASSED, 10/10 kontrol geçti (S0–S8: rover, broker ve backend kesintisi ve dönüşü ekranda görüldü). Video ve adım resimleri teslim klasöründe (git dışı).
+- Bulgu H1: rover yeniden başlayıp görevi unutunca Ground Station görevi "sürüyor" göstermeye devam ediyor (Durdur ile kapanıyor); ayrı düzeltme.
+
+## 2026-12-02 - GS-GATEWAY-ENDPOINT-001 W10 fiziksel Gateway adres ayarı ve UI contract dondurma
+
+- Gateway değiştirmek artık yalnız ayar: `GS_GATEWAY=fake|gazebo|physical` -> `ground_station/gateways/<ad>.env` (broker adresi, şifre, TLS, video adresi). Ekran, HTTP uçları ve WebSocket aynı kalıyor; üst çubukta ve Ayarlar'da hangi Gateway'e bağlı olunduğu görünüyor.
+- Fiziksel roverda hareket komutları güvenlik kabulüne kadar kilitli (`409 PHYSICAL_MOTION_BLOCKED`), Dur her zaman gider. Adres boşsa backend açılmaz, tahmin edilmez.
+- `gateway_check.py check` fiziksel Gateway'e ilk bağlantıdan önce ağ, giriş, TLS, rover ve video adresini komut göndermeden dener. EXP_GCS_007 provası (TLS + şifreli broker, Fake Rover): PASSED, 24/24 kontrol geçti (fake 5/5, fiziksel prova TLS+şifre 8/8, kilit açık 3/3, yanlış şifre 3/3, yanlış sertifika 3/3, adres boş 1/1, UI contract aynı 1/1).
+- UI contract dondu: `ground_station/UI_CONTRACT_FREEZE.md`, `test_ui_contract.py`. Fiziksel değerler (adres, TLS/şifre, ROVER_ID, video) Rover Core'dan bekleniyor.
+
+## 2026-12-02 - GS-E2E-DEMO-001 W09 uçtan uca demo, hata durumları, video
+
+- Tek araç (`gs_e2e_check.py`) operatör gibi tüm akışı dener: bağlantı, noktaya git, tarama + şüpheli nokta, yazılı/sesli taslak onayı, durdur, eve dön; operatör hataları; rover ve broker kesintisi; kamera ve MediaMTX kesintisi. EXP_GCS_006 (Fake, Mac): 46/46 kontrol geçti (uçtan uca demo 12/12, kullanıcı hataları 12/12, rover kesintisi 5/5, broker kesintisi 7/7, video 10/10).
+- Kapatılan açıklar: kesişen/küçük alan backend'de de reddediliyor (`POLYGON_INVALID`); kapalı rovera giden komut 10 sn sonra "yanıt yok" uyarısı veriyor; düğmeye çift basış tek görev gönderiyor; "engeli yok say" sesli isteği reddediliyor; sahte kamera durunca ffmpeg de duruyor.
+- Video MQTT'ye hiç girmiyor (en büyük MQTT mesajı birkaç KB); WebRTC oynatma ve kesintiden kendiliğinden dönüş ölçüldü. Gazebo kısmı TURAN uyanınca.
+
+## 2026-12-02 - GS-VOICE-DRAFTS-001 W08 sesli/yazılı istekten görev taslağı
+
+- Görev komutlarında "Sesli İstek" sekmesi: operatör konuşur veya yazar, backend bunu tek bir üst düzey taslağa çevirir (git, tara, dur, eve dön); taslak haritada önizlenir, yalnız "Onayla ve gönder" ile bir kez gider.
+- Sürüş komutları (ileri git, sola dön, hız, motor) ve güvenlik atlatma reddedilir; eksik koordinat tahmin edilmez. Contract değişmedi.
+
+## 2026-12-01 - GS-TURAN-GROUND-LAYOUT-001 W10 TURAN Ground ekran düzeni
+
+- Ekran TURAN Ground tasarımına taşındı: üstte 6 sekme; Operasyon tek ekranda rover kartı, hızlı komutlar, kamera, harita + görev komutları, 3B harita, görev durumu, katmanlar ve uyarılar.
+- Sözleşmede olmayan kutular (RTK kalitesi, sıcaklık, duraklat, manuel kontrol, panorama, modül, şerit aralığı/hız, tahmini süre) "yok/TBD" yazıyor; referans görseldeki sayılar gösterilmiyor. Ekrandaki Durdur fiziksel E-stop değildir notu eklendi.
+
+## 2026-12-01 - GS-PARITY-LATENCY-001 W09 eşitlik ve gecikme
+
+- Fake Rover artık Gazebo ile aynı tamamlama kodunu ve batarya tepkisini veriyor; EXP_GCS_003'ün Fake tarafı yeniden koşuldu (EXP_GCS_004).
+- Gecikme ölçüldü (EXP_GCS_005, tek bilgisayar): EXP_GCS_004 3/3; EXP_GCS_005 A PASSED (rover->ekran p95 10.1 ms, durdur p95 10.0 ms), B PASSED (p95 9.6 ms, durdur p95 11.2 ms), 673 mesajda kayıp/değişen 0.
+- Gazebo ölçümü TURAN uyanınca.
+
+## 2026-12-01 - GS-LIVE-CAMERA-001 W08 canlı ön kamera
+
+- Ekranda canlı ön kamera var (MediaMTX ile WebRTC); Mac'te sahte kamerayla doğrulandı.
+- Gazebo kamerası için rover tarafında RTSP yayıncısı ve VIDEO_TRANSPORT ADR'ı bekleniyor (Oğuzhan).
+
+## 2026-12-01 - GS-HAZARD-OVERLAY-001 W07 dedektör tehlike overlay'i
+
+- W07 tamamlandı: renkli bulut + tespitler (PR #33) ve şimdi tehlike overlay'i.
+- Gazebo denemesi TURAN uyanınca yapılacak.
+
 ## 2026-11-30 - GS-SURVEY-FIXES-001 G03 takip düzeltmeleri
 
 - Panelde "şüpheli: 0" ile rapordaki 1 küme çelişkisi giderildi (bölge sayısı ve nokta sayısı ayrı).

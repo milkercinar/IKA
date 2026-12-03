@@ -56,6 +56,11 @@ class RoverState:
         self.missions: OrderedDict[str, dict] = OrderedDict()
         self.rejected: dict[str, int] = {v.value: 0 for v in Verdict if v != Verdict.ACCEPTED}
         self._seen_ids: OrderedDict[str, None] = OrderedDict()
+        self._sent_clock: dict[str, float] = {}  # mission_id -> when its first command left (GS clock)
+        # H1 (W14): when the rover last said anything about each mission, and since when
+        # it reports operating_state "idle" (None = not idle). GS clock.
+        self._status_clock: dict[str, float] = {}
+        self._idle_since: float | None = None
         self._lock = threading.Lock()
 
     # ---- incoming messages -------------------------------------------------
@@ -96,8 +101,15 @@ class RoverState:
             self.pose[message["data"]["coordinate_system"]] = entry
         else:
             self.latest[topic.key] = entry
+        if topic.key == "telemetry_status":
+            if message["data"]["operating_state"] == "idle":
+                if self._idle_since is None:
+                    self._idle_since = self.clock()
+            else:
+                self._idle_since = None
         if topic.key == "mission_status":
             data = message["data"]
+            self._status_clock[data["mission_id"]] = self.clock()
             mission = self.missions.setdefault(data["mission_id"], {"mission_id": data["mission_id"]})
             mission.update(
                 state=data["state"],
@@ -107,6 +119,8 @@ class RoverState:
                 updated_at=message["timestamp"],
             )
             mission.pop("superseded_by", None)  # the rover spoke about it again
+            mission.pop("no_answer_after_s", None)  # a late answer clears the warning
+            mission.pop("orphaned_after_s", None)  # the rover still knows this mission
             if data["state"] in RUNNING_STATES:
                 self._supersede_others(data["mission_id"])
 
@@ -132,9 +146,55 @@ class RoverState:
             mission.setdefault("command", command)
             mission.setdefault("created_at", message["timestamp"])
             mission.setdefault("state", None)
+            self._sent_clock.setdefault(data["mission_id"], self.clock())
             mission.setdefault("commands", []).append(
                 {"command": command, "message_id": message["message_id"], "sent_at": message["timestamp"]}
             )
+
+    def flag_unanswered(self, after_seconds: float) -> list[dict]:
+        """W09: a mission command (navigate, survey, return home) that got no
+        mission_status at all within after_seconds, e.g. the rover is off or has
+        another rover_id. Each such mission gets the GS-side note no_answer_after_s
+        once and is returned, so the caller can log one warning. The mission stays
+        active (a late answer may still come, and Stop stays available)."""
+        now = self.clock()
+        found = []
+        with self._lock:
+            for mission_id, sent in self._sent_clock.items():
+                mission = self.missions.get(mission_id)
+                if mission is None or mission.get("state") is not None:
+                    continue
+                if "no_answer_after_s" in mission or mission.get("superseded_by"):
+                    continue
+                if now - sent > after_seconds:
+                    mission["no_answer_after_s"] = round(after_seconds)
+                    found.append(dict(mission))
+        return found
+
+    def flag_orphaned(self, after_seconds: float) -> list[dict]:
+        """H1 (W14, found in EXP_GCS_008): the rover was restarted and forgot its mission.
+        It reports operating_state "idle" for longer than after_seconds, and has said
+        nothing about a mission it last reported as accepted/running since before it
+        went idle. Such a mission gets the GS-side note orphaned_after_s once and is
+        returned, so the caller can log one warning; the screen then stops showing it
+        as active ("sonuç gelmedi"). Its rover state is kept as it was. A later
+        mission_status about it clears the note."""
+        now = self.clock()
+        found = []
+        with self._lock:
+            idle = self._idle_since
+            if idle is None or now - idle <= after_seconds:
+                return found
+            for mission_id, mission in self.missions.items():
+                if mission.get("state") not in RUNNING_STATES:
+                    continue
+                if "orphaned_after_s" in mission or mission.get("superseded_by"):
+                    continue
+                if self._status_clock.get(mission_id, 0.0) > idle:
+                    continue  # the rover spoke about it while idle: not forgotten
+                mission["orphaned_after_s"] = round(after_seconds)
+                found.append(dict(mission))
+        return found
 
     # ---- read model for HTTP / WebSocket -----------------------------------
 

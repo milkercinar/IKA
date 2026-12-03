@@ -1,0 +1,89 @@
+{
+ "base": "http://127.0.0.1:8010",
+ "health": {
+  "status": "ok",
+  "rover_id": "ika-dev-zeynep",
+  "broker_connected": true,
+  "contract_version": "1.1.0"
+ },
+ "wgs84_navigate_http": 409,
+ "two_corner_survey_http": 422,
+ "runs": {
+  "survey": {
+   "http": 202,
+   "states": [
+    null,
+    "running",
+    "completed"
+   ],
+   "wall_s": 52.6,
+   "phase": "completed",
+   "completion_code": "ALL_REACHABLE_CELLS_VISITED",
+   "suspected_hazard_count": 1,
+   "event_kinds": [
+    "command_sent",
+    "hazard_new",
+    "hazard_revised",
+    "mission_state",
+    "survey_hazard",
+    "survey_phase"
+   ]
+  },
+  "survey_stopped": {
+   "http": 202,
+   "states": [
+    null,
+    "running",
+    "cancelled"
+   ],
+   "wall_s": 1.5,
+   "stop_http": 202,
+   "stop_to_terminal_s": 0.5,
+   "phase": "cancelled",
+   "completion_code": null,
+   "suspected_hazard_count": 1,
+   "event_kinds": [
+    "command_sent",
+    "hazard_new",
+    "mission_state",
+    "survey_hazard",
+    "survey_phase"
+   ]
+  },
+  "navigate": {
+   "http": 202,
+   "states": [
+    "accepted",
+    "running",
+    "completed"
+   ],
+   "wall_s": 8.2,
+   "event_kinds": [
+    "command_sent",
+    "mission_state"
+   ]
+  },
+  "return_home": {
+   "http": 202,
+   "states": [
+    "running",
+    "completed"
+   ],
+   "wall_s": 5.1,
+   "event_kinds": [
+    "command_sent",
+    "mission_state"
+   ]
+  }
+ },
+ "rejected": {
+  "invalid_json": 0,
+  "schema_invalid": 0,
+  "rover_id_mismatch": 0,
+  "duplicate": 0,
+  "stale_retained": 0
+ },
+ "forbidden_wording": [],
+ "rover_silent_events": 0,
+ "failures": []
+}
