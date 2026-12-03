@@ -1,0 +1,44 @@
+# EXP_RELEASE_005 — `sim-v0.4` kontrol listesi: sağlamlık ×10, tam kabul ×1
+
+## Deney Başlığı
+
+[SIM_V0_4_RELEASE_CHECKLIST.md](../../../docs/11_testing/SIM_V0_4_RELEASE_CHECKLIST.md).
+
+- Oğuzhan (2026-12-03): "tamam sen devam et ve durma". Sürüm kapsamı ve terfi onayı Oğuzhan'da (R18.7); liste geçince onay istenir.
+- Aday: `develop` `627be7e`.
+
+## Ön kayıt (2026-12-03 15:20, koşudan önce sabit; sonra değişmez)
+
+Eşikler test dosyalarında. Sürüm ölçütleri:
+
+1. ×10 parkurlar, her biri **≥ 9/10 `PASSED`**:
+   - `test_sim_terrain_slopes`, `test_sim_terrain_mountain`, `test_sim_terrain_negative`;
+   - `test_sim_terrain_rough`, `test_sim_terrain_slippery`, `test_sim_terrain_plain`;
+   - `test_sim_mapping`, `test_sim_survey_lidar`.
+2. `test_sim_survey` toplam 3 koşu (biri tam kabulde), **3/3**.
+3. Tam kabul ×1, her satır `PASSED`:
+   - `smoke` (9), `survey` (7), `gateway` (3);
+   - `test_sim_gateway_reconnect` (broker kesinti düzeneği: istek dosyası → broker kapanır, 20 s, yeniden açılır, kalıcı mesaj yok);
+   - `test_sim_ground_station_backend` (`GS_BACKEND_SITE` = backend `.venv` site-packages).
+4. Altyapı kuralı: test adımına gelmeden açılışta düşen koşu ("failed to create domain", sim açılmadı; günlükten gösterilir) en fazla 2 kez yeniden koşulur. Yeniden koşu ve sebebi kayda yazılır. ×10 parkurlarda yeniden koşu yok; düşen sayılır.
+5. Bilgi (eşik değil): `test_sim_terrain_grass` ×1.
+
+Sıra (tek Gazebo; koşu sırasında derleme/eşitleme yok):
+
+1. eğim, dağ, pürüz, kaygan, düzlük, eşleme ×10;
+2. tam kabul ×1 (smoke, survey, gateway, reconnect);
+3. çukur ×10, LiDAR kaybı ×10, tarama ×2;
+4. GS backend ×1, ot ×1.
+
+## Ortam
+
+- Experiment ID: EXP_RELEASE_005
+- Tarih: 2026-12-03 –
+- Araştırmacı: Oğuzhan Elmas; insan sahibi Oğuzhan Elmas
+- Makine: Ubuntu 22.04.5, yerli ROS 2 Humble, Gazebo Fortress, GLIM 1.2.2, Nav2 (ADR 2026-12-02); `IKA_SIM_NATIVE=1`, `scripts/native_env.sh oguzhan`.
+- Broker: `eclipse-mosquitto:2.0.18`, kimlik doğrulamasız, 127.0.0.1:1883 (koşu başına atılır).
+- Fiziksel donanım: yok.
+
+## Sonuçlar
+
+(koşular sürüyor)
