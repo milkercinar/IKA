@@ -169,8 +169,8 @@ def test_tall_grass_lane_is_see_through_cover_with_rigid_stakes_hidden_in_it():
                   if ln.startswith("v ")])
     assert 0.6 * cfg["height_m"][0] * 0.9 < v[:, 2].max() <= cfg["height_m"][1] * 1.01   # blades lean a little
     (x0, y0), (x1, _), (_, y1) = s["tall_grass"]["polygon"][0], s["tall_grass"]["polygon"][1], s["tall_grass"]["polygon"][2]
-    stakes = [h for h in manifest["hazards"] if h["kind"] == "stake"]
-    assert len(stakes) == len(cfg["stakes"]["xy"])
+    stakes = [h for h in manifest["hazards"] if h["kind"] == "stake" and h["id"].startswith("tall_grass_")]
+    assert len(stakes) == len(cfg["stakes"]["xy"])   # the low grass lane (v0.8) hides its own stakes
     for st in stakes:
         model = root.find(f"world/model[@name='{st['id']}']")
         assert model is not None and model.find("link/collision/geometry/cylinder") is not None   # rigid
