@@ -2,7 +2,7 @@
 
 Durum: **KOŞULAR SÜRÜYOR** (2026-12-03). Kayıt: [EXP_RELEASE_005](../../workspaces/rover_core/experiments/EXP_RELEASE_005.md).
 
-- Aday: `develop` `627be7e`. Liste geçerse bu commit (ve yalnız kayıt commit'leri) `main`'e gider; etiket `sim-v0.4`.
+- Aday: `develop` `5b6217f` (deneme 2; deneme 1 `627be7e` eğim 8/10 ile düştü). Liste geçerse bu commit (ve yalnız kayıt commit'leri) `main`'e gider; etiket `sim-v0.4`.
 - Sürüm kapsamı ve terfi kararı Oğuzhan'ındır (R18.7). Liste geçince ekip sonuçları getirir ve onay ister, sormadan terfi etmez.
 - Kapsam: `SIMULATION_ONLY`.
   - Zemin, eğim, ot ve çakıl değerleri simülasyon yer tutucusudur.
@@ -28,7 +28,7 @@ Durum: **KOŞULAR SÜRÜYOR** (2026-12-03). Kayıt: [EXP_RELEASE_005](../../work
 
 ## 1. Ön koşullar
 
-- [x] Birim testleri (`colcon test`, `rover_bringup` ve `rover_interfaces` hariç): 340 test, 0 hata (2026-12-03, aday commit).
+- [x] Birim testleri (`colcon test`, `rover_bringup` ve `rover_interfaces` hariç): 340 test, 0 hata (2026-12-03, `627be7e`); `5b6217f` yalnız `map_projection` değiştirdi, `rover_navigation` 50/50.
 - [x] Yerel CI doğrulayıcıları 6/6 (aday commit).
 - [ ] Sayılı koşular (bölüm 2–4) aday commit'te, yerli 22.04 + Humble'da (`IKA_SIM_NATIVE=1`).
 

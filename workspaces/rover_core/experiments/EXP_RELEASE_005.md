@@ -51,3 +51,13 @@ Sıra (tek Gazebo; koşu sırasında derleme/eşitleme yok):
   - Doğu/batı tarafı 3.91–4.03 m: rampa ucu platform ortasından 3.23 m, araç gövdesi uzunlamasına ~0.7 m daha.
   - EXP_NAV_002'nin 4.0 m sınırı ön kayıtta 3.2–3.7 m hesabıyla konmuştu; doğu/batıdaki gövde payı hesaba katılmamıştı. Sınır değişikliği Oğuzhan onayı ister.
 - Diğer (a)–(d) adımları koşu 7 dışında hepsinde geçti; 25° tırmanış 10/10.
+
+### Deneme 2 ön kaydı (2026-12-03 18:45, koşudan önce sabit)
+
+- Aday: `develop` `5b6217f`. Yalnız kayıt commit'leri eklenebilir.
+- Deneme 1'den farklar:
+  - EXP_TERRAIN_006: tutmayan tarama haritaya yazılmaz (`anchor_write_max_m` 0.1);
+  - (e) sınırı 4.5 m (Oğuzhan onayı, EXP_NAV_002 eki).
+- Ölçütler, sıra ve altyapı kuralı yukarıdaki ön kayıtla aynı; değişmez.
+- Bu serinin `test_sim_terrain_slopes` ve `test_sim_terrain_mountain` ×10 koşuları ile bütün ×10 günlükleri EXP_TERRAIN_006'nın da sayılan serisidir (ölçüt 3: koşu başına atlanan tarama ≤ 40).
+- Koşulardan önce makinede ROS/Gazebo süreci kalmaz (yerli koşucu temizliği).
