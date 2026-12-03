@@ -6,7 +6,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 ## 2026-12-03 (sabah) — PLATFORM-VEG-065 — Sim yükü yarıya indi, harita yayını kaybı düzeldi, yerli 22.04 kabulü 10/10
 
-- Kayıt durumu: IN_PROGRESS (`feature/platform-gpu-native-humble`; `develop` teslimi sırada)
+- Kayıt durumu: DELIVERED_TO_DEVELOP (`feature/platform-gpu-native-humble`, `origin/develop` ile birleştirildi)
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. "Performans testleri yap ve bu sistemin çok yormasını çöz, gerekiyorsa komple dockerdan çıkarabilirsin ... önceliğimiz bu sana attığım performans ve çalışma sistemi testleri"; "tamam devam et, durmadan hallet".
@@ -26,13 +26,14 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: sözleşmeler (ROS 1.5.0, MQTT 1.1.0, payload 1.0.0), konu adları ve QoS değişmedi; test eşikleri değişmedi; güvenlik zincirine dokunulmadı. Her değişiklik koşudan önce yazılmış ölçütle benimsendi.
 - Doğrulama: EXP_PLATFORM_001 deneme 3 10/10; EXP_NET_001 4+4 (B kayıp 0); EXP_PERF_003 12/12; tanı 4/4; yerel CI doğrulayıcıları 6/6 (`~/venvs/ika-ci`); `bash -n` (`native_env.sh`, `setup_native_humble.sh`).
 - Çalıştırılmayanlar: sim kapsayıcısında yeni `ENV` ile koşu (imaj yeniden derlenmedi; yerli kurulum asıl yol); `colcon test`; Jetson'da sysctl; R17.
-- Git teslimi: `462da61`, `5709287`, `39d661e` ve bu kayıt `feature/platform-gpu-native-humble`'da; `origin` ve `develop` teslimi sırada.
+- Git teslimi: `462da61`, `5709287`, `39d661e` ve bu kayıt `feature/platform-gpu-native-humble`'da; `origin/develop` (21 yer istasyonu commit'i, ortak dosya yok) birleştirildi, yerel CI doğrulayıcıları geçti, `origin/develop`'a fast-forward (Oğuzhan: "tamam, gönder"). `main` ve sürüm etiketi değişmedi.
+- Oğuzhan kararı: güvenlik zinciri ot için gevşetilmez; ot/kazık ayrımı ileride renkli 3B LiDAR (R17) üzerinden görüntü işlemeyle aranacak.
 - Handoff ve bağımlılıklar: Docker kullanan ekip üyeleri ana makinede `net.core.rmem_max=8388608` ayarlamalı (yapmazlarsa hata yok, yalnız büyük bulutlar ara sıra kaybolur); sim imajı bir sonraki derlemede `ENV`'i alır.
 - Açık riskler ve TBD:
   - EXP_PERF_002 zinciri 00:20'de bitti, oturum gece kesildi; sonuçlar 07:23'te işlendi.
-  - Geçici şifresiz sudo (`/etc/sudoers.d/90-ai-gecici`) hâlâ duruyor; kaldırılacak.
+  - Geçici şifresiz sudo (`/etc/sudoers.d/90-ai-gecici`) 2026-12-03'te kaldırıldı.
   - Kullanıcı alanında `numpy` 1.26.4 ile sistem SciPy uyarısı; drone projesinin Humble uyarlaması.
-- Sonraki adım: `develop` teslimi → Oğuzhan kararları (güvenlik zinciri, incelenmemiş engel, `sim-v0.4`) → profiller P1–P4 → R17.
+- Sonraki adım: Oğuzhan kararları (incelenmemiş engel, `sim-v0.4`) → profiller P1–P4 → R17 (renkli 3B bulutla ot/kazık ayrımı dahil).
 
 ## 2026-12-02 (gece) — PLATFORM-VEG-065 — Ubuntu 22.04.5'e geçiş: programlar, sürücüler, yerli ROS Humble
 

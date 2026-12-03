@@ -27,5 +27,6 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - İncelenmemiş engel politikası (`cover_uninspected_cost`).
   - İnce sert kazık LiDAR ile ayrılmıyor.
   - R18 açıkları (GNSS bedeli, `sim-v0.4`).
-- Sonraki adım: `develop` teslimi (yerel CI) → Oğuzhan kararları (güvenlik zinciri, incelenmemiş engel, `sim-v0.4`) → profiller P1–P4 → R18 teslimi → R17. Geçici şifresiz sudo kaldırılacak.
+- Karar (Oğuzhan, 2026-12-03): güvenlik zinciri ot için gevşetilmez ("şimdilik otu gevşetmeyelim, ileride belki görüntü işleme ile 3b renkli lidar içinden bir çözüm buluruz"). Ot/kazık ayrımı R17 renkli 3B bulutla yeniden ele alınacak. `develop` teslimi onaylandı.
+- Sonraki adım: Oğuzhan kararları (incelenmemiş engel, `sim-v0.4`) → profiller P1–P4 → R18 teslimi → R17.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.
