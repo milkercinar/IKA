@@ -49,11 +49,28 @@ Düşerse: ölçüt 1'in köşe şartı düşerse mekanizma yanlış; günlükte
 ## Ortam
 
 - Experiment ID: EXP_TERRAIN_010
-- Tarih: 2026-12-03 gece –
+- Tarih: 2026-12-04 00:49–02:56
 - Araştırmacı: Oğuzhan Elmas; insan sahibi Oğuzhan Elmas (gece onaysız çalışma talimatı)
 - Dal: `feature/steep-edges` (`4dde894` üstüne). EXP_TERRAIN_007 serisinden sonra, EXP_TERRAIN_008'den önce.
 - Fiziksel donanım: yok.
 
 ## Sonuçlar
 
-(koşudan sonra)
+Aday `b8fd767` (`feature/steep-edges`), yerli koşucu, `~/ika_r18_runs/night/t010`. **Kabul.**
+
+| Ölçüt | Sonuç |
+|---|---|
+| 1. `test_sim_terrain_slopes` ×10 ≥ 9 | **10/10** |
+| 1. (e) 25° iniş rampasında durma | **0/10** |
+| 1. (e) kuzeydoğu köşesinde biten yaklaşma | **0/10** |
+| 2. `test_sim_terrain_mountain` ×5 ≥ 4 | **5/5** |
+| 3. birim testleri | 29/29 (`test_terrain_hazards`) |
+
+- (e) yaklaşmasının bitişi:
+  - kuzey koridor 3.67–3.88 m (6 koşu);
+  - doğu yüz 3.98–4.07 m (3);
+  - güney koridor 3.95 m (1).
+- (d) etek hedefi 10/10 `SUCCEEDED`; hiçbir koşuda kilitlenme yok.
+- Kapanış: `lidar_scan_container` 15/15 temiz (EXP_SHUTDOWN_001).
+
+Sonuç: EXP_TERRAIN_007 (tek tük dik hücreyi silmek) + EXP_TERRAIN_010 (gerçek dik alanın köşelerini geri koymak) birlikte benimsenir. İkisi birlikte, 25° iniş takılmasını da 30° köşe sıkışmasını da gideriyor.
