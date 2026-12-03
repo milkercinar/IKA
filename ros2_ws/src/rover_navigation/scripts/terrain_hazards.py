@@ -152,17 +152,26 @@ def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
     return out
 
 
-def supported_steep(over: np.ndarray, min_cells: int) -> np.ndarray:
+def supported_steep(over: np.ndarray, min_cells: int, restore_edges: bool = False) -> np.ndarray:
     """Cells over the lethal slope whose 3x3 neighbourhood (themselves included) holds at least min_cells
     such cells. The slope estimate of a single cell overshoots at a crest or an edge: a 25 deg ramp read
     27-29 deg in a few isolated cells and stopped the rover on its way down (EXP_TERRAIN_007); a steeper
-    surface is steep over an area. Steps and drops stay with step_hazard and the obstacle band."""
+    surface is steep over an area. Steps and drops stay with step_hazard and the obstacle band.
+    restore_edges (EXP_TERRAIN_010): over-threshold cells next to a kept cell are kept too. The majority alone
+    also dropped the convex corners and rims of a real steep area; the planner cut the corner of the 30 deg
+    ramp lane and the rover stuck there (EXP_TERRAIN_007 slopes runs 1 and 8). Isolated cells stay dropped."""
     over = over.astype(bool)
     rows, cols = over.shape
-    padded = np.zeros((rows + 2, cols + 2), dtype=np.int16)
-    padded[1:-1, 1:-1] = over
-    count = sum(padded[1 + dy:rows + 1 + dy, 1 + dx:cols + 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1))
-    return over & (count >= min_cells)
+
+    def neighbourhood_count(mask):
+        padded = np.zeros((rows + 2, cols + 2), dtype=np.int16)
+        padded[1:-1, 1:-1] = mask
+        return sum(padded[1 + dy:rows + 1 + dy, 1 + dx:cols + 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+
+    kept = over & (neighbourhood_count(over) >= min_cells)
+    if restore_edges:
+        kept = over & (neighbourhood_count(kept) >= 1)
+    return kept
 
 
 def fill_gaps(height: np.ndarray, valid: np.ndarray, min_neighbours: int = 5, max_spread_m: float = 0.25):

@@ -440,3 +440,16 @@ def test_isolated_steep_estimates_are_not_lethal_but_a_steep_area_is():
     assert not kept[3, 3]         # a corner has only 4 of 9: the area shrinks by its corners at most
     assert kept[3, 5]             # an edge cell has 6 of 9
     assert (th.supported_steep(over, 1) == over).all()   # 1 = former behaviour
+
+
+def test_restore_edges_keeps_the_corners_of_a_steep_area_and_drops_isolated_cells():
+    """EXP_TERRAIN_010: a 4 x 4 steep block keeps all 16 cells (the majority alone drops its 4 corners); an
+    isolated cell and a pair stay dropped."""
+    over = np.zeros((12, 12), dtype=bool)
+    over[2:6, 2:6] = True
+    over[9, 9] = True
+    over[9, 2:4] = True
+    plain = th.supported_steep(over, 5)
+    assert plain.sum() == 12 and not plain[2, 2] and not plain[5, 5]
+    kept = th.supported_steep(over, 5, restore_edges=True)
+    assert kept[2:6, 2:6].all() and kept.sum() == 16

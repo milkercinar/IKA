@@ -123,6 +123,7 @@ class MapProjection(Node):
         # EXP_TERRAIN_007 (Oğuzhan 2026-12-03): a cell turns too steep only with this many cells over the
         # lethal slope in its 3x3 neighbourhood (itself included); 1 = every cell on its own (former behaviour).
         self.steep_min_cells = int(param("steep_min_cells", 1))
+        self.steep_restore_edges = bool(param("steep_restore_edges", False))  # EXP_TERRAIN_010
         # R16: cost halo around too-steep cells only (not around obstacles): turning room on a flank.
         self.steep_halo_m = param("steep_halo_m", 0.8)
         self.steep_halo_cost = param("steep_halo_cost", 0.9)
@@ -466,7 +467,8 @@ class MapProjection(Node):
         # Near the limit the estimate wobbles by ~1 deg; the lethal band of a 19-21 deg flank opened and
         # closed, the planner kept aiming for the gap and the rover returned to the same pocket for
         # 20 min (EXP_TERRAIN_004 hm11/hm12).
-        self.too_steep |= th.supported_steep(ground_seen & (slope >= self.max_slope), self.steep_min_cells)
+        self.too_steep |= th.supported_steep(ground_seen & (slope >= self.max_slope), self.steep_min_cells,
+                                             self.steep_restore_edges)
         self.too_steep &= ~(ground_seen & (slope < self.max_slope - self.slope_hysteresis))
         traversability[self.too_steep & ground_seen] = 100
         # R16: the planner kept the rover's centre an inscribed radius from lethal slope cells and drove it

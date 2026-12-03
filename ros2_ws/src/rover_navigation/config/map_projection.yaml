@@ -38,6 +38,9 @@ map_projection:
     # EXP_TERRAIN_007 (Oğuzhan approved 2026-12-03): too steep only where >= 5 of the 3x3 cells are over the lethal
     # slope (a majority); isolated 27-29 deg estimates on the 25 deg ramp crest and edges stopped the descent.
     steep_min_cells: 5
+    # EXP_TERRAIN_010 (2026-12-03 night): also keep every over-threshold cell next to a majority cell, so a real steep
+    # area keeps its corners and rims (the planner cut the 30 deg lane's corner and the rover stuck there).
+    steep_restore_edges: true
     rough_cost: 0.3              # placeholder: cost share of repeated sub-obstacle steps (clods, small stones)
     rough_min_height_m: 0.10     # placeholder: lower bound of the roughness band
     # R16 rough terrain (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı"), simulation placeholders
