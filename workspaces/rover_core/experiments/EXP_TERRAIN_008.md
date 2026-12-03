@@ -48,7 +48,7 @@ Düşerse:
 - Experiment ID: EXP_TERRAIN_008
 - Tarih: 2026-12-03 gece –
 - Araştırmacı: Oğuzhan Elmas; insan sahibi Oğuzhan Elmas (gece onaysız çalışma talimatı)
-- Dal: `feature/ramp30` (`4dde894` üstüne: EXP_TERRAIN_006/007, EXP_SHUTDOWN_001, EXP_VEG_002 ile birlikte). EXP_TERRAIN_007 serileri bitmeden koşulmaz (tek değişken, tek Gazebo).
+- Dal: `feature/ramp30`. 2026-12-03 23:45'te, koşudan önce, EXP_TERRAIN_010 (`feature/steep-edges`, dik alan köşeleri) üstüne taşındı. Taban: EXP_TERRAIN_006/007/010, EXP_SHUTDOWN_001, EXP_VEG_002. EXP_TERRAIN_010 serisi bitmeden koşulmaz (tek değişken, tek Gazebo). Ölçütler değişmedi.
 - Makine: Ubuntu 22.04.5, yerli Humble, Gazebo Fortress; `IKA_SIM_NATIVE=1 scripts/run_sim_repeats.sh`.
 - Fiziksel donanım: yok.
 
