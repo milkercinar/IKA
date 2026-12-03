@@ -34,6 +34,7 @@ def active(path: Path) -> bool:
     relative = path.relative_to(ROOT).as_posix()
     return (
         ".git" not in path.parts
+        and "node_modules" not in path.parts  # npm install output (git-ignored), e.g. ground_station/frontend
         and not relative.startswith("docs/99_archive/")
         and not relative.startswith(COLCON_OUTPUT)
     )

@@ -23,9 +23,7 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
 - Açık:
-  - Güvenlik zinciri kararı: Nav2 tarama katmanı ve ön durdurma bölgesi otu engel görüyor.
-  - İncelenmemiş engel politikası (`cover_uninspected_cost`).
-  - İnce sert kazık LiDAR ile ayrılmıyor.
+  - **UNUTULMAYACAK — ot problemi çözülecek (Oğuzhan, 2026-12-03: "ileride ot problemini çözmemiz gerektiğini de yaz aklımızdan çıkmasın").** Bugün araç yüksek otun girişinde duruyor (güvenlik zinciri otu engel görüyor), ince sert kazık LiDAR ile ayrılmıyor. Zincir şimdilik gevşetilmez; çözüm yolu R17 renkli 3B bulut + görüntü işleme. İncelenmemiş engel politikası (`cover_uninspected_cost`) da bu işe bağlı, o zamana kadar kapalı.
   - R18 açıkları (GNSS bedeli, `sim-v0.4`).
 - Karar (Oğuzhan, 2026-12-03): güvenlik zinciri ot için gevşetilmez ("şimdilik otu gevşetmeyelim, ileride belki görüntü işleme ile 3b renkli lidar içinden bir çözüm buluruz"). Ot/kazık ayrımı R17 renkli 3B bulutla yeniden ele alınacak. `develop` teslimi onaylandı.
 - Sonraki adım: Oğuzhan kararları (incelenmemiş engel, `sim-v0.4`) → profiller P1–P4 → R18 teslimi → R17.

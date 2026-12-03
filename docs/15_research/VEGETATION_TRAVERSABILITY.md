@@ -62,6 +62,10 @@ Her dilim ayrı deney kaydıyla; eşikler koşudan önce.
 - Sert kazık/tel için kabul edilebilir "yanlış geçilebilir" oranı (koşudan önce).
 - V4'ün R17 ile birleştirilmesi.
 
+## 5. Karar (2026-12-03) ve açık iş
+
+Oğuzhan: "şimdilik otu gevşetmeyelim, ileride belki görüntü işleme ile 3b renkli lidar içinden bir çözüm buluruz"; "ileride ot problemini çözmemiz gerektiğini de yaz aklımızdan çıkmasın". Güvenlik zinciri (Nav2 tarama katmanı, ön durdurma bölgesi) ve `cover_uninspected_cost` olduğu gibi kalır. V1 bayrak arkasında, varsayılan kapalı. **Açık iş:** R17 renkli 3B bulut + görüntü işleme ile ot/kazık ayrımı. Bu çözülmeden araç yüksek otun içine girmez.
+
 ## Kaynaklar
 
 1. ForestTrav: 3D LiDAR-only forest traversability estimation (IEEE Access 2024). https://arxiv.org/abs/2305.12705

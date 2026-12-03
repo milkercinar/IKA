@@ -356,6 +356,8 @@ Kaynak: [TURAN_PRODUCT_VALIDATION.md](../../docs/11_testing/TURAN_PRODUCT_VALIDA
 
 ### R17 — Yarım küre çoklu RGB renklendirme: gerçek renkli 3B harita (sim önce)
 
+> **Unutulmayacak — ot problemi (Oğuzhan, 2026-12-03):** yüksek otun içinden güvenli geçiş çözülmeden bitmiş sayılmaz. Bugün güvenlik zinciri otu engel görüyor ve gevşetilmedi; ince sert kazık LiDAR ile ayrılmıyor. R17'nin renkli 3B bulutu üzerinde görüntü işlemeyle ot/kazık ayrımı denenecek ([ot araştırması](../../docs/15_research/VEGETATION_TRAVERSABILITY.md), EXP_VEG_001).
+
 - Durum: TODO
 - Takvim hedefi: R18 (sağlamlık, Oğuzhan kararı 2026-11-30) sonrası; mekanik kamera montajı girdisine bağlı. Fiziksel doğrulama H hattında.
 - Hedef: LiDAR'ın gördüğü yarım küreyi çoklu RGB kamerayla kapsayıp 3B haritayı gerçek renginde üretmek; kalibrasyonu koddan ayrı bir araçtan yapmak (sim ve gerçek tank ayrı dosya).
