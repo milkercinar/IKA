@@ -61,11 +61,38 @@ Bilgi amaçlı (eşik değil): Z3 ot şeridi (`test_sim_terrain_grass`, 0.10–0
 ## Ortam
 
 - Experiment ID: EXP_VEG_002
-- Tarih: 2026-12-03 –
+- Tarih: 2026-12-03 21:35–22:01
 - Araştırmacı: Oğuzhan Elmas; insan sahibi Oğuzhan Elmas (gece boyunca onaysız çalışma talimatı, 2026-12-03 akşam)
 - Makine: Ubuntu 22.04.5, yerli Humble, Gazebo Fortress; `IKA_SIM_NATIVE=1 scripts/run_sim_repeats.sh`.
 - Fiziksel donanım: yok. Değerler simülasyon yer tutucusu.
 
 ## Sonuçlar
 
-(koşudan sonra)
+Aday `4dde894` (EXP_TERRAIN_006/007, EXP_SHUTDOWN_001 ile birlikte), yerli koşucu, `~/ika_r18_runs/night/veg2`.
+
+### `test_sim_terrain_low_grass` ×5: **5/5 `PASSED`** — kabul (ölçüt ≥ 4/5)
+
+| Koşu | a) hedefe | b) dönüş | Ot hücresi geçilmez | Kazığa en yakın gövde açıklığı | Süre |
+|---|---|---|---|---|---|
+| 1 | 0.40 m | 0.34 m | %0.4 (1904 hücre) | 0.45 m | 244 s |
+| 2 | 0.20 m | 0.25 m | %0.3 | 0.50 m | 260 s |
+| 3 | 0.21 m | 0.60 m | %0.4 | 0.54 m | 258 s |
+| 4 | 0.34 m | 0.28 m | %0.4 | 0.52 m | 241 s |
+| 5 | 0.26 m | 0.40 m | %0.3 | 0.48 m | 253 s |
+
+- Araç her koşuda duvarlarla kapalı şeridin içinden, otun üstünden geçti ve geri döndü. Kazıklara temas 0.
+- Kazıklar şerit sonunda haritada 15 kontrolün 14'ünde geçilmez işaretliydi. Koşu 4'te kazık 0 o anda işaretsizdi, ama araç ona 1.05 m'den fazla yaklaşmadı.
+- Koşu 3'te b) bitişi 0.60 m: sınırın tam üstünde, geçti. Hedef toleransı ile gerçek konum farkı; ot ile ilgisi yok.
+
+### Bilgi: Z3 ot şeridi (`test_sim_terrain_grass`, 0.10–0.40 m) ×1: `PASSED`
+
+- a) 0.40 m, b) 0.18 m.
+- Ot hücrelerinin %5.9'u geçilmez. Bu şerit duvarsız; araç gerekirse uzun otun kenarından dolaşabiliyor.
+- Yüksek (0.15 m üstü) ot bugün hâlâ engel sayılıyor. Bu deney bunu değiştirmedi.
+
+### Sonuç
+
+- **Aşılabilir yükseklik tek ayarla yönetiliyor** (`map_projection.yaml` `obstacle_min_height_m`). Bugünkü 0.15 m'de ~10 cm'lik sık ot sorunsuz geçiliyor, saklı sert kazıklardan kaçınılıyor.
+- **Dikkat (Oğuzhan'a):** simdeki gövde altı açıklığı 0.10 m (`sandbox_dimensions.yaml` `ground_clearance_m`). 0.15 m'lik aşılabilir yükseklik bundan büyük: 0.10–0.15 m'lik sert bir taş paletlerin arasında gövdeye sürtebilir. Bu değer bu deneyden önce de böyleydi. Gerçek değer CAD/ölçüm ile birlikte seçilmeli.
+- **Ayarı 0.15'in üstüne çıkarmak** (daha uzun ot) sert engelleri de "zemin" yapar. Uzun ot için doğru yol V1 geçirgenlik kuralı + güvenlik zinciri kararıdır (EXP_VEG_001) ya da renkli bulut (R17). Bu karar Oğuzhan'da; gece değiştirilmedi.
+- **Mayın kuralı:** otun altı görülmemiş zemindir; "güvenli / temiz / mayınsız" değildir.
