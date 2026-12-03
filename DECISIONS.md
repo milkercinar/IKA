@@ -1,5 +1,38 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-04 — Gece: Simde 30° Tırmanış, Dar Hendek Köprüsü, Tek "Aşılabilir Yükseklik" Ayarı (simülasyon)
+
+Status: Proposed — gece kararı. ekip uyguladı, Oğuzhan'ın 2026-12-03 akşamki onaysız çalışma talimatıyla: "Benden onay isteme ... Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun". Oğuzhan sabah kabul eder, değiştirir ya da geri alır. `sim-v0.4` ve `main` bu karara bağlı değil.
+
+Kanıt: EXP_VEG_002 (sonuçlu), EXP_TERRAIN_007, EXP_TERRAIN_008, EXP_TERRAIN_009 (ön kayıtlı; sonuçlar deney dosyalarında). ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
+
+Context:
+- Simdeki L1 paleti 30°'yi tırmanıyor, 35°'yi tırmanamıyor (EXP_TERRAIN_001). Harita (27°) ve devrilme bekçisi (28°) 30°'yi kapatıyordu.
+- Negatif engellerin hepsi kaçınılıyordu; 1.3 m'lik paletin rahatça aştığı 0.3 m'lik hendek de.
+- Otun aşılabilir yüksekliği iki ayrı dosyada iki ayrı sayıydı (harita ve 2B dilim).
+
+Decision:
+1. **Eğim (yalnız sim):**
+   - `max_slope_deg` 27 → 32 (30° + 2° pay);
+   - devrilme bekçisinde yunuslama durdurma `pitch_stop_deg` 34; yalpa (yan yatma) durdurma 28'de kaldı;
+   - yakın alan zemin süzgeci aynı sınırı okur.
+   - **Fiziksel profil:** tank ölçülene kadar 27° / 28° (sahibin 25° tasarım değeri). Gerçek tankta 30° iddiası yoktur.
+2. **Dar boşluk köprüsü (`bridge_max_gap_m` 0.6, maliyet 89):** bir satır/sütun boyunca en çok 0.6 m'lik boşluk köprülenir. Şartlar:
+   - iki ucu eşit yükseklikte ve yakından görülmüş;
+   - boşluk aracın zemininden derin ya da yakın görüşte hiç dönmemiş;
+   - uçlar ağaç tacı değil.
+   Daha geniş çukur, hendek ve uçurumlar eskisi gibi geçilmez. 20° duvarlı çukura zaten eğim kuralıyla girilip çıkılır.
+3. **Aşılabilir yükseklik tek ayar:** `map_projection.yaml` `obstacle_min_height_m` (bugün 0.15 m).
+   - Haritanın engel bandı, Nav2 tarama katmanı ve ön durdurma bölgesi bundan türer.
+   - ~10 cm sık ot geçiliyor (EXP_VEG_002 5/5).
+   - Daha uzun ot için ayarı yükseltmek sert taşları da açar; o yol V1 geçirgenlik + güvenlik zinciri kararı ya da R17'dir. O karar hâlâ Oğuzhan'da, gece değiştirilmedi.
+
+Consequences:
+- Simde dik rampa ve dar hendek artık "ulaşılamaz" değil; planlayıcı onları en pahalı zemin olarak yalnız gerekirse kullanır.
+- Açık risk 1: simdeki gövde altı açıklığı 0.10 m, aşılabilir yükseklik 0.15 m. Paletler arasındaki 0.10–0.15 m'lik sert taş gövdeye sürtebilir (gece öncesi de böyleydi). Gerçek değerler CAD/ölçümle seçilmeli.
+- Açık risk 2: köprü yalnız satır/sütun yönünde. Izgaraya çapraz dar hendek daha geniş görünür ve köprülenmeyebilir (tutucu taraf).
+- Mayın kuralı değişmez: hendek, çukur ve ot yalnız arazi şeklidir. "Geçilebilir" bir hareket iznidir; güvenli, temiz ya da mayınsız beyanı değildir.
+
 ## 2026-12-03 — Eğim 25°, Yakın Alan Zemin Ayırma, Hedefe Israr ve Navigasyon Başarısızlık Nedenleri (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-03):
