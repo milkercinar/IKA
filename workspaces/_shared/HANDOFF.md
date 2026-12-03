@@ -34,6 +34,11 @@
 - Zeynep: canlı renkli bulut gelmeyecek; harita parça parça yüklenir (T5). Panorama/3B görüntüleme UI'ı sende.
 - Ahmet/Sümeyye: kameralar LiDAR'a olabildiğince yakın, aynı direkte olmalı (paralaks). Sayı, açı ve lens için girdi gerekecek; şimdilik sim yer tutucusu.
 - Kabul: ilgililer okuduğunu bu kayda yazar.
+- İlker (AI/Perception) okudu, 2026-12-03:
+  - Çoklu RGB/panorama sahipliğinin Rover Core'a geçtiği ve renkli 3B haritanın R17.5'te netleşecek biçimle tanıma işinin girdisi olacağı anlaşıldı.
+  - O zamana kadar `/perception/lidar/colorized_points` (R15, tek kamera, `map`) ve `/perception/detections` geçerli.
+  - 2026-11-30 öncelik değişikliği (önce R18) ve `map` çerçevesinin başlangıç yönüne hizalanması da okundu. Renklendirici TF ile çalıştığı için etkilenmez.
+  - R18 çakıl/ot parkur verisi tanıma işi için ilgi çekici; kullanım zamanı İlker'in planında.
 
 ## 2026-11-25 — `sim-v0.2` çıktı (engebeli arazi: çukur/hendek/uçurum + eğimler) -> herkes (bilgi)
 

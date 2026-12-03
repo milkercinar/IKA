@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03 17:30 +03 — AI-W09V03-001 — Bir haftalık değişiklik incelemesi; W09 `sim-v0.3` üzerinde tamamlandı
+
+- Kayıt durumu: COMPLETED (I17 DONE)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "kaldığımız yerden devam edelim projeyi incele ne değişiklik yapılmış bak ... proje güncel mi" dedi; sonra W09'un ne zaman biteceğini ve görevleri sordu.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: develop senkronu ve değişiklik incelemesi; W09'u R11 içeren sürümde tamamlamak; bize açık notlar.
+- Başlangıç durumu: `origin/develop` `d9cd8a2` (2026-12-03); `3d95ec3`'ten beri Oğuzhan 87, Zeynep 27, Baran 3 commit; etiketler `sim-v0.2` `0cc7b78`, `sim-v0.3` `5832bf3` (= main).
+- Ayrıntılı yapılanlar: (1) İnceleme: `sim-v0.2/0.3` R11 ve PR #45'e kadar AI işlerini içeriyor; Oğuzhan R18'de; `_shared` HANDOFF'larında İlker'e R17 (yarım küre RGB, sahiplik Rover Core'a geçti; kabul: okundu yazılması) ve öncelik notu; Zeynep canlı tespitleri kendi Mac'inde doğruladı (İnsan %94, İşaret %92, red 0); Baran #19'u 8 maddeyle düzeltip merge etti, #47 (B4) `rover_perception` paketini değiştiriyor. (2) PR #46'ya develop birleştirildi; WORKLOG çakışması iki kayıt korunarak çözüldü; MERGEABLE CLEAN. (3) `sim-v0.3` worktree (`.env` ve yerel override kopyalandı; Docker dosyaları imajların kaynağıyla aynı). (4) Tüm doğrulama betiği arka planda. (5) Dönüş koşusundaki 6 sahipsiz MQTT mesajı incelendi: hepsi boş liste, 182–256 ms önce aynı boş ROS listesi komşu eşe gitmiş. (6) Rapor §6, durum satırı; R17 HANDOFF yanıtı; plan I17 DONE, I19 W10 NEXT.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `ai/experiments/EXP_AI_010/release_sim_v0.3_{S,T}.json`, `workspaces/_shared/HANDOFF.md` (yalnız okundu satırı), `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/sim_v03_check/`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki; validatörler geçti.
+- Çalıştırılmayanlar: tarayıcı arayüzü sürüm üzerinde.
+- Git teslimi: Branch `feature/ai-w09-sim-v03`; `develop`a PR (#46 sonrasında). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — R17 okundu; Baran — #47 incelenecek.
+- Açık riskler ve TBD: laptop yükü dedektör hızını etkiliyor (4.5 vs 5.9 Hz).
+- Sonraki adım: #47 incelemesi; sunum; I19 (31 Aralık).
+
 ## 2026-11-27 19:00 +03 — AI-MANUALTEST-001 — Elle Gazebo test rehberi; yer istasyonu ekranı ve köpek için betikler
 
 - Kayıt durumu: COMPLETED

@@ -1,10 +1,10 @@
 # AI / Perception metrics report — W09 draft (visual line)
 
-**Status: DRAFT, updated 2026-11-27: verified on `sim-v0.1`; the `sim-v0.2` part is pending.** This draft covers the visual line (front-camera detection, colorized cloud, detection position) owned by Mustafa İlker Çınar. The ground-anomaly line (Baran Azabağaoğlu, `EXP_GROUND_*`) reports separately.
+**Status: W09 DELIVERED, 2026-12-03: verified on the releases `sim-v0.1` and `sim-v0.3` (current `main`). The W10 freeze follows on 31 December.** This draft covers the visual line (front-camera detection, colorized cloud, detection position) owned by Mustafa İlker Çınar. The ground-anomaly line (Baran Azabağaoğlu, `EXP_GROUND_*`) reports separately.
 
 The W09 deliverable in `deadlines.pdf` is "deliver the EXP_AI and EXP_FUSION metrics together with the release candidate".
 - **`sim-v0.1`.** Rover Core chose and promoted `sim-v0.1` = `c78ba95` (2026-11-25; tag `sim-v0.1`, `main`). The visual-line parts it contains were re-verified on that commit (§6).
-- **`sim-v0.2`.** The R11 detection path to the Ground Station came after `c78ba95`. It is verified on today's `develop` (§4b, §6) and will be re-run on the `sim-v0.2` candidate.
+- **`sim-v0.2` and `sim-v0.3`.** Rover Core then released `sim-v0.2` (`0cc7b78`, 2026-11-25) and `sim-v0.3` (`5832bf3`, 2026-11-30, now `main`). Both contain R11 and every visual-line change up to PR #45. The full check, including the W08 path, was repeated on `sim-v0.3` (§6).
 
 **Limits that apply to every number below:**
 - All results come from simulation (Gazebo) or internet photos (COCO 2017), measured on one laptop (RTX 3050 Ti GPU, i7-11800H CPU).
@@ -147,6 +147,25 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 | `test_sim_detections.py`, with the model file present | OK. "onnxruntime True, model True; expect detector True": the detector ran and published in `camera_front_optical_frame`. |
 | `test_sim_colorized_points.py` | OK (108 s) |
 
+### `sim-v0.3` = `5832bf3` (2026-12-03, clean worktree of the tag; its Docker files are identical to those the images were built from)
+
+| Check | Result |
+| --- | --- |
+| `rover_perception` unit and ROS tests (3 runs) | 33/33, 33/33, 33/33 |
+| `colcon build --symlink-install`, full workspace | OK |
+| R11 translation tests (`rover_gateway/test/test_detections.py`) | 5/5 |
+| `test_sim_detections.py`, with the model file present | OK. "onnxruntime True, model True; expect detector True" |
+| `test_sim_colorized_points.py` | OK (47 s) |
+| W08 path with the real Gateway, static (EXP_AI_010 method, `newest`) | 275 of 277 MQTT messages matched; **0 schema errors**; 4.46 Hz (detector 4.58 Hz); detection → MQTT p50 / p95 81 / 146 ms; camera → MQTT, wall-clock estimate, p50 / p95 0.41 / 0.55 s |
+| W08 path, turning 0.4 rad/s | 267 of 273 matched; **0 schema errors**; 4.40 Hz (detector 4.41 Hz); 72 / 151 ms; 0.40 / 0.55 s |
+
+**Against the EXP_AI_010 targets** (for reference: release verification, not a new pre-registered experiment):
+- Static meets G1–G4.
+- Turning meets G2–G4. G1 is above its 1 % line: 6 MQTT messages (2.2 %) had no matched source.
+  - All 6 were **empty lists**, each with an identical empty ROS list 182–256 ms earlier that the neighbouring pair had taken. This is the identical-list ambiguity already diagnosed in EXP_AI_010, not a message without a source.
+- **Why the end-to-end time is a little higher than in EXP_AI_010** (about 0.55 s against 0.46–0.48 s at p95): the detector ran at about 4.5 Hz on the laptop instead of about 5.9 Hz, so each image waits longer for inference.
+- Records: `ai/experiments/EXP_AI_010/release_sim_v0.3_{S,T}.json`.
+
 ### `develop` after R11 (2026-11-27; the input to `sim-v0.2`)
 
 | Check | Result |
@@ -159,7 +178,7 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 
 ## What is still needed for W09
 
-1. **Release candidate.** Done for `sim-v0.1` (§6). For **`sim-v0.2`**, repeat §6 together with the W08 path (EXP_AI_010) when Rover Core chooses the candidate. The original list:
+1. **Release candidate.** Done: `sim-v0.1` and `sim-v0.3` (§6), the latter including the W08 path. The original list:
    - `rover_perception` tests;
    - `test_sim_detections`;
    - `test_sim_colorized_points`;
