@@ -2,6 +2,22 @@
 
 ## Açık Teslimler
 
+### 2026-12-03 - Bilgi: `lidar_scan_container` kapanışta ara sıra çöküyor (SIGSEGV), `test_sim_colorized_points` "exit cleanly" kalıyor
+
+- Status: OPEN (bilgi)
+- Gönderen: Mustafa İlker Çınar (AI-PLATFORM-001 doğrulaması; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (`rover_navigation`)
+- Görev sahibi: Oğuzhan Elmas
+- İstenen eylem veya karar: Güncel `develop` (`90d6be3` + PR #63) ile `--symlink-install` tam derlemede `rover_bringup/test/test_sim_colorized_points.py` çalıştırıldı.
+  - Renklendirme kısmı her koşuda geçiyor.
+  - `TestShutdown.test_processes_exit_cleanly` ara sıra kalıyor: `component_container-17 crashed` (exit −11), yani `lidar_scan_container` (`rover_navigation::LidarSelfFilter` + `pointcloud_to_laserscan`). Çöküş SIGINT sonrası kapanışta oluyor.
+  - Bileşen bugün değişti (`44f038b`, `b882d6b`).
+  - Ağ ayarından bağımsız: host ağında 2 koşunun 1'inde, bridge'de (PR #63 olmadan) 2/2. İlk tam koşuda da görüldü.
+- İlgili model/dataset/config/interface: `ros2_ws/src/rover_navigation/launch/scan_projection.launch.py`, `LidarSelfFilter` bileşeni.
+- Mevcut doğrulama: 5 koşu, 4'ünde çöküş; günlük `~/ika_data/full_check/test_sim_colorized_points.py.log` (İlker'in makinesi).
+- Kabul ölçütü: Kapanış çöküşü giderilir ya da nedeni kayda geçer.
+- Sonraki adım: Oğuzhan bakar.
+
 ### 2026-12-03 - AI konteyneri host ağında + algılama sim/real profil anahtarları -> Rover Core (P1/P2)
 
 - Status: OPEN (inceleme)

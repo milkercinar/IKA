@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03 22:30 +03 — AI-FULLCHECK-001 — PR #63 hali üzerinde tam test; kapanış çöküşü teşhisi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "testleri yapar mısın her şey tam mı oluyor mu ve en son yaptıklarımızı develop branchına mı yollamalıyız" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `feature/ai-host-network-and-profiles` (develop `90d6be3` + host ağı) üzerinde tam doğrulama.
+- Başlangıç durumu: PR #62 merge edilmiş, #63 açık (Oğuzhan incelemesinde).
+- Ayrıntılı yapılanlar: (1) Tam betik `~/ika_data/full_check/run.sh`. (2) `test_sim_colorized_points` kapanış kontrolünde `lidar_scan_container` (LidarSelfFilter) SIGSEGV. (3) A/B: aynı test host ×2, bridge ×2 (compose değişikliği geçici olarak stash edilerek). (4) Oğuzhan'a bilgi HANDOFF'u.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/ai_perception/HANDOFF.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Repo dışı: `~/ika_data/full_check/`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: `rover_perception` 33/33 ×2; araç testleri 16 + 1 atlandı; symlink-install 12 paket; `rover_gateway` 62/62; `test_sim_detections` OK ("expect detector True"); `test_sim_colorized_points` renklendirme OK ama kapanış çöküşü (5 koşuda 4: host 1/2, bridge 2/2, ilk koşu); W08 durağan 261/262, dönüş 248/249, şema hatası 0, aktarım p95 126/103 ms, kamera→MQTT p95 0.57/0.59 s; validatörler geçti.
+- Çalıştırılmayanlar: native ROS ↔ ai konteyneri.
+- Git teslimi: `feature/ai-host-network-and-profiles` (PR #63).
+- Handoff ve bağımlılıklar: Oğuzhan — kapanış çöküşü (bilgi); PR #63 incelemesi.
+- Açık riskler ve TBD: çöküş develop'ta önceden var; PR #63 kaynaklı değil.
+- Sonraki adım: Oğuzhan'ın #63 onayı ve çöküş incelemesi.
+
 ## 2026-12-03 21:00 +03 — AI-PLATFORM-001 — Oğuzhan'ın isteği: AI konteyneri host ağında; algılama sim/real anahtar listesi
 
 - Kayıt durumu: COMPLETED (PR Oğuzhan'ın incelemesinde)
