@@ -93,6 +93,12 @@ sudo ldconfig
 step "5. detector runtime (detections:=true; user site, numpy < 2 for the Humble binaries)"
 python3 -m pip install --user --quiet "numpy<2" "onnxruntime==${ONNXRUNTIME_VERSION}"
 
+step "5b. DDS socket receive buffers (EXP_NET_001)"
+# CycloneDDS asks for 8 MiB (compatibility/cyclonedds.xml); the kernel default cap of 208 kB dropped
+# large best-effort samples such as /mapping/points.
+echo "net.core.rmem_max=8388608" | sudo tee /etc/sysctl.d/60-ika-dds.conf >/dev/null
+sudo sysctl -q -p /etc/sysctl.d/60-ika-dds.conf
+
 step "6. workspace dependencies"
 # ROS setup files read unset variables (AMENT_TRACE_SETUP_FILES): source them without nounset.
 set +u; source /opt/ros/humble/setup.bash; set -u
