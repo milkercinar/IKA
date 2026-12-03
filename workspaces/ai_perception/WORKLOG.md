@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-12-03 - AI-PLATFORM-001 AI konteyneri host ağı; algılama sim/real profil anahtarları
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-PLATFORM-001`, branch `feature/ai-host-network-and-profiles`
+- Yapılanlar: Oğuzhan'ın 2026-12-03 yanıtı üzerine `docker-compose.yml` `x-common` `network_mode: host` + `ipc: host` (ros/sim/ai); `demo_ground_station.sh` host ağı adresi (127.0.0.1) ve 5 dk bekleme; `docs/06_ai_perception/PLATFORM_PROFILE_KEYS.md`; HANDOFF.
+- Doğrulama (actually run): `ika-demo`/`hn-*` konteynerleri host ağında: sim ↔ ai tespit ve renklendirme görünür; GS demosu 127.0.0.1:5173 (person 0.948, backpack 0.914, red 0); `rover_perception` 33/33; A/B host 353 ms / bridge 333 ms işlem süresi. `~/ika_data/demo_ws` eski kurulum artığı (`rover_localization` lib yok) nedeniyle temizlenip yeniden derlendi.
+- Çalıştırılmayan: native ROS ↔ ai konteyneri (İlker'de native ROS yok; Oğuzhan doğrulayacak).
+- Sonuç: PR'da Oğuzhan incelemesine.
+- Sonraki adım: P1 iskeleti.
+- Handoff: Oğuzhan.
+
 ## 2026-12-03 - AI-W09V03-001 W09 `sim-v0.3` doğrulaması; R17 okundu
 
 - İnsan sorumlu: Mustafa İlker Çınar

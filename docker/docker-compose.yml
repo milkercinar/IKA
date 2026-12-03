@@ -2,6 +2,13 @@ name: ika-dev
 
 x-common: &common
   working_dir: /workspace/IKA
+  # ROS on the host network (ADR 2026-12-02 native Humble; Oğuzhan 2026-12-03): containers and a native
+  # ROS graph on the same machine must discover each other (CycloneDDS multicast/shared memory), which the
+  # Compose bridge network prevents. Every ROS-speaking service (ros, sim, ai) shares it, so the container
+  # path (sim + ai containers) and the native path (host ROS + ai container) both keep working.
+  # Isolation stays by ROS_DOMAIN_ID and GZ_PARTITION from the personal profile.
+  network_mode: host
+  ipc: host
   volumes:
     - ..:/workspace/IKA
   environment:

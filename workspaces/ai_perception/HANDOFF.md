@@ -2,6 +2,30 @@
 
 ## Açık Teslimler
 
+### 2026-12-03 - AI konteyneri host ağında + algılama sim/real profil anahtarları -> Rover Core (P1/P2)
+
+- Status: OPEN (inceleme)
+- Gönderen: Mustafa İlker Çınar (AI-PLATFORM-001; Mustafa İlker Çınar ile)
+- Beklenen alıcı: Oğuzhan Elmas (Docker/platform, P1/P2)
+- Görev sahibi: Mustafa İlker Çınar (AI anahtarları), Oğuzhan Elmas (iskelet, doğrulayıcı)
+- İstenen eylem veya karar:
+  - (1) **Oğuzhan'ın isteği uygulandı.** `docker-compose.yml` `x-common`'a `network_mode: host` + `ipc: host` eklendi; böylece `ros`, `sim` ve `ai` servislerinin üçü de host ağında. RMW, `ROS_DOMAIN_ID` ve `CYCLONEDDS_URI` zaten ortaktı.
+    - Yalnız `ai`'yı değil üçünü birden alma gerekçesi: Ubuntu 24.04 kullananlar (İlker) ROS'u `sim` konteynerinde koşuyor. `ai` host ağında, `sim` bridge'de kalırsa birbirlerini göremezler.
+    - Lütfen native makinende `ai` konteyneri ↔ host ROS'u dene. İlker'in makinesinde native ROS yok.
+  - (2) **Algılama sim/real anahtar listesi:** `docs/06_ai_perception/PLATFORM_PROFILE_KEYS.md`. Platforma bağlı anahtarlar:
+    - `perception_detector`: `model_card_file`, `score_threshold`, `execution_provider` (yeni; bugün CPU sabit);
+    - `perception_colorizer`: `max_time_offset_s`;
+    - kamera iç/dış kalibrasyonu `config/calibration/*` ve `platform.yaml` üzerinden.
+  - (3) **TBD kapısı önerisi.** Sözleşmede diagnostics topic'i yok. Bu yüzden düğüm açılır, yayın yapmaz, nedeni günlüğe yazar ve salt-okunur `profile_status` parametresine koyar. Uygun mu?
+- İlgili model/dataset/config/interface: `docker/docker-compose.yml`, `ai/tools/demo_ground_station.sh`, `docs/06_ai_perception/PLATFORM_PROFILE_KEYS.md`, `docs/04_software/PLATFORM_PROFILES.md`.
+- Mevcut doğrulama (2026-12-03, İlker'in makinesi, konteyner yolu):
+  - `sim` ve `ai` host ağında: sim konteynerinden `perception_detector` ve `perception_colorizer` görülüyor; tespitler `person`/`backpack`.
+  - `demo_ground_station.sh` host ağında: `127.0.0.1:5173` üzerinden `/api/rover`, person 0.948 / backpack 0.914, red 0.
+  - `rover_perception` 33/33.
+  - **A/B:** dedektör işlem süresi host ağında 353 ms, bridge'de 333 ms (fark yok). Kasım'a göre ~3× yavaşlama laptop CPU'sunun güncel simle doymasından (%97–98).
+- Kabul ölçütü: Oğuzhan native makinede `ai` ↔ host ROS'u doğrular; anahtar listesi P1'e alınır.
+- Sonraki adım: P1 iskeleti gelince AI değerleri `common/sim/real`'e taşınır ve TBD kapısı testlerle eklenir.
+
 ### 2026-11-25 - Algılama nodları rover akışında çalışmıyor: başlatma, model dosyası ve imaj kararı (R11/R15 öncesi)
 
 - Status: CLOSED (2026-11-26; İlker tarafı uygulandı ve doğrulandı)
