@@ -82,6 +82,8 @@ public:
     gp.bin_m = declare_parameter<double>("ground_filter.bin_m", gp.bin_m);
     gp.sector_deg = declare_parameter<double>("ground_filter.sector_deg", gp.sector_deg);
     gp.base_height_m = declare_parameter<double>("ground_filter.base_height_m", gp.base_height_m);
+    gp.percentile = declare_parameter<double>("ground_filter.percentile", gp.percentile);
+    gp.gap_m = declare_parameter<double>("ground_filter.gap_m", gp.gap_m);
     ground_ = std::make_unique<RayGroundFilter>(gp);
 
     const auto qos = rclcpp::SensorDataQoS();  // contract sensor_stream: best effort, keep last 5

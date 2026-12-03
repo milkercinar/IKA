@@ -85,3 +85,27 @@ Değişiklik (Oğuzhan onayı, 2026-12-03, güvenlik zinciri: "Eğimi tanıyan y
    - `test_sim_survey` (engelli tarama);
    - `test_sim_terrain_rough` (pürüzlü zemin).
 4. (c) koşularında `rover_vehicle` "obstacle in front stop zone" 25° rampa dibinde aracı kalıcı durdurmaz (günlükten).
+
+### Deneme 2: sonuç (sayılmadı, seri ilk koşuda durduruldu)
+
+- `test_sim_terrain_slopes` koşu 1, (c) 25° platform: araç rampa dibinde durdu. `rover_vehicle` günlüğünde "obstacle in front stop zone (5 / 7 / 3 scan points)" tekrar tekrar.
+- Teşhis (sayılmayan sim, `~/ika_r18_runs/nav2/diag25b`; durma anında ham ve süzülmüş bulut kaydı):
+  - Sim LiDAR'ı düz zeminde z std 0.010 m; 0.1 m'lik bir halkadaki dönüşlerin yayılımı ~0.07 m.
+  - Halkanın zemini olarak "en alçak dönüş" gürültünün alt ucunu seçiyor. 0.06 m bant ise üst ucu ve halka içindeki 27°'lik yükselişi (~0.05 m) kapsamıyor. Rampa yüzünün bir kısmı dilimde kalıyor.
+  - Az noktalı tek bir halka zinciri bozunca, o halkanın noktaları dilimde kalıyor.
+  - Araç köşede rampaya çapraz yaklaşıyordu (yön ~57°). Bu tek başına sebep değil.
+
+### Deneme 3: ön kayıt (2026-12-03 13:40, koşudan önce sabit)
+
+Değişiklik (aynı onaylı yöntem, yalnız gürültüye dayanıklılık; Deneme 2'den tek fark `ray_ground_filter.hpp` parametreleri ve halka zemini):
+
+- Halka zemini: en alçak dönüş yerine dönüşlerin 10. yüzdeliği (tek gürültülü noktaya bağlı değil).
+- Eğim toleransı 0.01 → 0.03 m (1 cm gürültünün ~3σ'sı). Pencere 0.4 → 0.6 m.
+- Bant 0.06 → 0.10 m (halka içi 27° yükselişi 0.05 m + gürültü payı). Düz zeminde bu, dilimin alt sınırının (zeminden 0.15 m) hâlâ altında, yani düz zeminde dilim değişmez.
+- Boşluk köprüsü: bir yöndeki iki zemin halkası arasında (≤ 0.5 m) reddedilen veya boş halkalara ara değer zemin verilir. Üstünde duran taş/kutu bandın üstünde kaldığı için dilimde kalır. Dik yüzde zincir bir daha kabul edilmediği için köprü kurulmaz.
+- Birim testi `test_ray_ground_filter` 4/4, artık 1 cm gürültüyle ve 5 tohumla:
+  - 10–25° yüz aracın koridorunda (|y| ≤ 0.5, 3 m) dilimden tamamen çıkar;
+  - ön durdurma bölgesinde 3 noktadan az kalır;
+  - 31/35/45° yüz kalır; düz zemindeki kutu, rampa üstündeki kutu ve duvar kalır.
+
+Ölçütler: Deneme 2'deki 1–4 aynen (eşikler değişmez). EXP_NAV_002 ölçütleri de aynı seride okunur.

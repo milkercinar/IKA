@@ -1,5 +1,53 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-03 — Eğim 25°, Yakın Alan Zemin Ayırma, Hedefe Israr ve Navigasyon Başarısızlık Nedenleri (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-03):
+- "normalde tankın çıkabileceği bir eğim seviyesi 25";
+- "bu kadar çabuk pes edemez";
+- ADR'ler için "evet ikisini de yapalım";
+- güvenlik zinciri değişikliği için seçimi: "Eğimi tanıyan yakın alan".
+
+Kanıt: EXP_TERRAIN_005, EXP_NAV_002 (sonuç aşağıda). ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı. `mission_status.error_code` zaten serbest metin, şema değişmez.
+
+Context:
+- Demo: 25° rampadaki hedef 18° sınırında geçilmezdi. Nav2 hemen vazgeçti, araç yerinde kaldı, yer istasyonu yalnız `NAV2_ABORTED` gösterdi.
+- Sim paleti 30°'ye kadar tırmanıyor (EXP_TERRAIN_001); 18°, dağın yan yamacında dönüşteki kaymadan gelmişti (EXP_TERRAIN_004).
+- EXP_TERRAIN_005 deneme 1: haritayı açmak yetmedi. Yakın alan 2B dilimi (zeminden 0.15–1.0 m) 25° rampa yüzünü duvar gördü:
+  - ön durdurma bölgesi ileri hareketi kesti;
+  - RPP çarpışma denetimi kontrolcüyü durdurdu.
+- Kaynak taraması: [ROUGH_TERRAIN_GOAL_PERSISTENCE.md](docs/15_research/ROUGH_TERRAIN_GOAL_PERSISTENCE.md).
+
+Decision:
+1. **Eğim (`map_projection`):**
+   - geçilmez eğim 27° = 25° tırmanma (sahibin tasarım değeri, tankta ölçülmedi) + 2° tahmin payı;
+   - `flank_slope_deg` 18: 18–27° geçilebilir ama en yüksek maliyet (99), çevresinde dik eğim halesi. Planlayıcı bu zemini yalnız daha yumuşak yol yoksa kullanır;
+   - 18°'nin altındaki maliyet aynı;
+   - devrilme bekçisi aynı (20° yavaşla, 28° dur).
+2. **Yakın alan zemin ayırma (güvenlik zinciri girdisi, `lidar_self_filter`):**
+   - 2B dilimden önce, araçtan dışa yürüyerek, geçilmez eğimden yumuşak yükselen zemin ve rampa yüzü ayıklanır (ray ground filter);
+   - zeminden 0.06 m'den yüksekte duran her şey dilimde kalır;
+   - eğim sınırı `map_projection.yaml`'dan okunur;
+   - düz zeminde dilim aynıdır; 3B harita ham bulutu kullanır.
+3. **Hedefe ısrar (`navigate_to_pose.xml`; yer istasyonu, eve dönüş ve RViz hedefleri):**
+   - `GridBased` yol bulamazsa `GridBasedApproach` (NavFn 5 m) hedefe en yakın ulaşılabilir noktaya planlar;
+   - araç oraya gidip yeniden bakar; her saniye önce asıl hedef denenir;
+   - `GoalReached` (0.4 m): yaklaşmak başarı değildir. 6 denemeden sonra `ABORTED`;
+   - tarama ağacı değişmez.
+4. **Başarısızlık nedeni (`rover_gateway`):** Nav2 vazgeçince hedefteki `/mapping/traversability` değeri ve aracın mesafesi okunur. Kodlar:
+   - `GOAL_NOT_TRAVERSABLE`
+   - `GOAL_OUTSIDE_MAP`
+   - `GOAL_NOT_REACHED`
+   - `NAV2_ABORTED` (harita yokken)
+
+   `detail` mesafeyi de verir. Türkçe etiketler Zeynep'te (handoff 2026-12-03).
+5. Hepsi seyir maliyeti ve hareket iznidir. Tarama, güvenlik ya da "mayınsız" beyanı değildir.
+
+Consequences:
+- Gerçek tankın tırmanma ve yan eğim sınırı mekanik veriyle değişir; yön bilgili maliyet (Hybrid-A*) ve bekçide ayrı roll sınırı aday iştir.
+- Yumuşak yüzlü (≤ 27°) yuvarlak bir taş yakın alan diliminden düşebilir. Onu 3B harita (düzlemsel değil, geçilmez) ve harita kapısı tutar.
+- Sonuç: (koşular sürüyor)
+
 ## 2026-12-03 — Canlı 3B Harita Yer İstasyonunda: MQTT `mapping/cloud` (öneri: sözleşme 1.2.0)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-03, ADR önerisi için: "evet ikisini de yapalım"). Araç tarafı uygulandı. Sözleşme yükseltmesi (MQTT 1.1.0 → 1.2.0) Zeynep'in tüketici ve sahte araç işiyle birlikte yapılır; o güne kadar `compatibility/mqtt_contract.yaml` 1.1.0 kalır ve ağ geçidinin yayıncısı kapalıdır. ROS 1.5.0 ve payload 1.0.0 değişmez.
