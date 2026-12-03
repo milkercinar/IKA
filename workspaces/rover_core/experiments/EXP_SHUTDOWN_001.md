@@ -54,4 +54,16 @@ Düşerse: çekirdek günlüğünden yeni adres çözülür; süreç içi iletim
 
 ## Sonuçlar
 
-(koşudan sonra)
+Ara sonuç, 2026-12-04 00:50. Aday `4dde894` ve sonrası, yerli koşucu:
+
+1. Derleme: `scan_container` derlendi, kuruldu. `rover_navigation` Python birim testleri hatasız (pytest). C++ `colcon test` bu gece ayrıca koşulmadı.
+2. İşlev:
+   - `test_sim_smoke` ×1 ve `test_sim_colorized_points` ×1 `PASSED` (`~/ika_r18_runs/night/n1`);
+   - `test_sim_mapping` ×1 bu gece koşulmadı (eksik).
+3. Kapanış:
+   - EXP_VEG_002 (6) ve EXP_TERRAIN_007 (21) koşularının **27/27**'sinde `lidar_scan_container` "process has finished cleanly";
+   - −11 **0**; çekirdek günlüğünde `scan_container` segfault'u **0**.
+   - Aynı aralıkta 4 kapanışta `collision_monitor` −11 (Humble bilinen kapanış çökmesi, testlerin muaf tuttuğu); bu deneyle ilgisiz.
+4. İlker'in konteynerinde ×5: İlker'de (HANDOFF).
+
+Ölçüt 3 sonraki serilerde (EXP_TERRAIN_010/008/009) sayılmaya devam eder.

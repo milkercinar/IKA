@@ -59,7 +59,7 @@ Sınır ya da eşik değişikliği yapılmaz.
 ## Ortam
 
 - Experiment ID: EXP_TERRAIN_007
-- Tarih: 2026-12-03 –
+- Tarih: 2026-12-03 22:02 – 2026-12-04 00:48
 - Araştırmacı: Oğuzhan Elmas; insan sahibi Oğuzhan Elmas
 - Makine: Ubuntu 22.04.5, yerli Humble, Gazebo Fortress, GLIM 1.2.2; `IKA_SIM_NATIVE=1 scripts/run_sim_repeats.sh`.
 - Dal: `feature/steep-majority` (`f367a2f` üstüne). EXP_RELEASE_005 deneme 2 serisi bitmeden koşulmaz (tek Gazebo).
@@ -67,4 +67,28 @@ Sınır ya da eşik değişikliği yapılmaz.
 
 ## Sonuçlar
 
-(koşudan sonra)
+Aday `4dde894` (`feature/platform-gpu-native-humble`: EXP_TERRAIN_006/007, EXP_SHUTDOWN_001, EXP_VEG_002), yerli koşucu, `~/ika_r18_runs/night/t007`.
+
+| Ölçüt | Sonuç | Karar |
+|---|---|---|
+| 1. `test_sim_terrain_slopes` ×10 ≥ 9 | **8/10** | **düştü** |
+| 1. (e) 25° iniş rampasında durmaz | **0/10 durma** | geçti (asıl hedef) |
+| 2. `test_sim_terrain_mountain` ×10 ≥ 9 | **10/10** | geçti |
+| 3. `test_sim_terrain_negative` ×10 ≥ 9 | 1/1 `PASSED`, seri durduruldu | değerlendirilmedi |
+
+- **Düşen eğim koşuları 1 ve 8: yeni bir mekanizma.**
+  - (e) 30° platform hedefinde araç, 30° şeridin kuzeydoğu köşesinde (27.13, 14.96) / (27.18, 14.83) kaldı; hedefe 4.90 / 4.86 m (sınır 4.5).
+  - Orada kilitlendi:
+    - RPP "collision ahead", ön durdurma bölgesinde 3–5 nokta;
+    - spin ve geri gitme "Collision Ahead";
+    - sonraki (d) etek hedefi `ABORTED`.
+  - Bu köşe, süzgeçten önceki 10 koşunun (EXP_RELEASE_005 deneme 2) hiçbirinde yoktu.
+  - Mekanizma: çoğunluk kuralı dik alanın dışbükey köşe hücrelerini de siliyor (köşede 4/9); planlayıcı köşeyi kesiyor. EXP_TERRAIN_010 bunun için açıldı (ön kayıtlı, çoğunluk + kenar geri yükleme).
+- Kalan 8 koşuda (e) yaklaşması koridorda ya da doğu/güney yüzde 3.79–3.95 m'de bitti; (d) geçti.
+- **Çukur serisi neden durduruldu:**
+  - koşu başına ~19 dakika ((c) adımı 900 s süre sınırına kadar bekliyor); ×10 gecenin geri kalanını yiyordu;
+  - koşu 1 geçti (çukur/hendek ayak izi örneği 0, düşme 0); koşu 2 yarıda kesildi, sayılmadı.
+  - Çukur denetimi, EXP_TERRAIN_007/010/008/009'u birlikte içeren son adayda ×5 yapılacak (EXP_TERRAIN_009 ölçüt 3). O aday 007'yi de içerir; kenarları daha çok değiştiren aday olduğu için daha sıkı bir sınamadır. Ön kayıttan bu sapma burada açıkça yazılı.
+- EXP_TERRAIN_006: hiçbir koşuda "scan not written" sayacı 40'ı aşmadı.
+
+**Karar:** Süzgecin kendisi (tek tük hücreyi silmek) amacına ulaştı: 25° iniş takılması 0/10, dağ 10/10. Ama tek başına benimsenmez; köşe sorunu yüzünden ölçüt 1 düştü. EXP_TERRAIN_010 (kenar geri yükleme) ile birlikte değerlendirilir.
