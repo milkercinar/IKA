@@ -26,7 +26,7 @@ Decision:
    - devrilme bekçisi aynı (20° yavaşla, 28° dur).
 2. **Yakın alan zemin ayırma (güvenlik zinciri girdisi, `lidar_self_filter`):**
    - 2B dilimden önce, araçtan dışa yürüyerek, geçilmez eğimden yumuşak yükselen zemin ve rampa yüzü ayıklanır (ray ground filter);
-   - zeminden 0.06 m'den yüksekte duran her şey dilimde kalır;
+   - her halkanın zemini dönüşlerinin 10. yüzdeliği (1 cm LiDAR gürültüsüne dayanıklı); zeminden 0.10 m'den yüksekte duran her şey dilimde kalır (düz zeminde dilimin alt sınırı 0.15 m, yani düz zeminde değişiklik yok);
    - eğim sınırı `map_projection.yaml`'dan okunur;
    - düz zeminde dilim aynıdır; 3B harita ham bulutu kullanır.
 3. **Hedefe ısrar (`navigate_to_pose.xml`; yer istasyonu, eve dönüş ve RViz hedefleri):**
@@ -46,7 +46,11 @@ Decision:
 Consequences:
 - Gerçek tankın tırmanma ve yan eğim sınırı mekanik veriyle değişir; yön bilgili maliyet (Hybrid-A*) ve bekçide ayrı roll sınırı aday iştir.
 - Yumuşak yüzlü (≤ 27°) yuvarlak bir taş yakın alan diliminden düşebilir. Onu 3B harita (düzlemsel değil, geçilmez) ve harita kapısı tutar.
-- Sonuç: (koşular sürüyor)
+- Sonuç (2026-12-03 14:22, `b882d6b`): seri 10/10 `PASSED`.
+  - 25° platform üç koşuda da tırmanıldı (hedefe 0.03–0.24 m).
+  - 30° platformda araç tırmanmadı; 103–125 s içinde en yakın ulaşılabilir zemine (hedefe 3.72–3.90 m) gidip `ABORTED` ile bitti.
+  - Dağ 3/3; düz seyir, çukur/hendek (giriş 0, düşme 0), engelli tarama ve pürüzlü zemin gerilemedi.
+  - Ayrıntı: EXP_TERRAIN_005 deneme 3, EXP_NAV_002 deneme 2.
 
 ## 2026-12-03 — Canlı 3B Harita Yer İstasyonunda: MQTT `mapping/cloud` (öneri: sözleşme 1.2.0)
 

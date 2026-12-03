@@ -4,6 +4,55 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03 (öğleden sonra) — PLATFORM-VEG-065 — Tank 25° tırmanıyor, ulaşılamayan hedefte pes etmiyor, sebebini söylüyor
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (`feature/platform-gpu-native-humble` → `origin/develop` fast-forward)
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. "evet ikisini de yapalım. Ama bu kabul edilemez, normalde tankın çıkabileceği bir eğim seviyesi 25 ... Başka yollar denemesi gerekiyor ... internette yapılmış örnekler ve kütüphanelere bak önce ... bu bir operasyonel bir tank, bu kadar çabuk pes edemez." Güvenlik zinciri seçimi: "Eğimi tanıyan yakın alan (Önerilen)". Ayrıca: "bu hep hata gönderiyor, önemli bir şeyse çöz" (apport pencereleri).
+- İstek ve kapsam:
+  - 25° tırmanış;
+  - ulaşılamayan hedefte alternatif arama ve ısrar;
+  - iki ADR: canlı 3B harita yer istasyonunda ve başarısızlık nedenleri yer istasyonunda.
+- Başlangıç durumu: geçilmez eğim 18°; Nav2 ilk planlama hatasında 6 kurtarma denemesiyle vazgeçiyor, araç yerinde kalıyor; yer istasyonu yalnız `NAV2_ABORTED` görüyor.
+- Ayrıntılı yapılanlar:
+  - Kaynak taraması (19 kaynak): `docs/15_research/ROUGH_TERRAIN_GOAL_PERSISTENCE.md`.
+  - Eğim: 27° geçilmez (25° + 2° pay), 18–27° pahalı bant.
+  - Hedefe ısrar: asıl hedefe yol yoksa NavFn 5 m toleransla en yakın ulaşılabilir noktaya gider, her saniye asıl hedefi yeniden dener; `GoalReached` olmadan başarı sayılmaz.
+  - Yakın alan zemin ayırma (`ray_ground_filter.hpp`): 2B dilim tırmanılabilir rampa yüzünü artık duvar saymıyor; 10 cm'den yüksekte duran her şey engel kalıyor.
+  - `rover_gateway`: `GOAL_NOT_TRAVERSABLE` / `GOAL_OUTSIDE_MAP` / `GOAL_NOT_REACHED` + mesafe; canlı 3B harita yayıncısı (MQTT 1.2.0'a kadar kapalı).
+  - Apport pencereleri: kapanışta çöken ROS programları kullanıcı yok sayma listesine alındı (`~/.apport-ignore.xml`); çökme dosyaları `~/ika_r18_runs/crash_reports/`.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_navigation/{scripts/map_projection.py, config/map_projection.yaml, config/nav2_simulation.yaml, behavior_trees/navigate_to_pose.xml, include/rover_navigation/ray_ground_filter.hpp, src/lidar_self_filter.cpp, launch/scan_projection.launch.py, test/test_ray_ground_filter.cpp, CMakeLists.txt, package.xml, README.md}`;
+  - `ros2_ws/src/rover_gateway/{rover_gateway/commands.py, rover_gateway/telemetry_node.py, rover_gateway/map_cloud.py, test/test_map_cloud.py, test/test_gateway_map_cloud.py, test/test_commands.py, package.xml, README.md}`;
+  - `interfaces/schemas/mapping_cloud.schema.json`, `interfaces/examples/mapping_cloud.json`, `interfaces/tests/validate_examples.py`;
+  - `ros2_ws/src/rover_bringup/test/test_sim_terrain_slopes.py` ((c) 25° başarı, yeni (e) 30° ısrarlı vazgeçiş);
+  - `DECISIONS.md` (iki ADR), `docs/15_research/ROUGH_TERRAIN_GOAL_PERSISTENCE.md`, `docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md`, `workspaces/_shared/HANDOFF.md`;
+  - `workspaces/rover_core/experiments/{EXP_TERRAIN_005,EXP_NAV_002}.md`, `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, bu dosya.
+- Kararlar ve contract etkisi:
+  - ROS 1.5.0, MQTT 1.1.0 ve payload 1.0.0 değişmedi. `error_code` zaten serbest metin.
+  - `mapping/cloud` önerisi MQTT 1.2.0 ister; sürüm artışı Zeynep'le, o zamana kadar yayıncı kapalı.
+  - Güvenlik zinciri değişikliği Oğuzhan onayıyla yapıldı. Test eşikleri gevşetilmedi; (c) 25° için sıkılaştı.
+- Doğrulama:
+  - EXP_TERRAIN_005 deneme 3 + EXP_NAV_002, ön kayıtlı ölçütlerle 10/10:
+    - eğim 3/3: 25° hedefe 0.03–0.24 m; 30°'de 103–125 s'de `ABORTED`, hedefe 3.72–3.90 m, tırmanma yok;
+    - dağ 3/3;
+    - düz seyir, çukur/hendek (giriş 0, düşme 0), engelli tarama, pürüzlü zemin 1/1.
+  - `test_ray_ground_filter` 4/4; `rover_gateway` 62/62; yerel CI doğrulayıcıları 6/6.
+  - Deneme 1 ve 2 başarısızdı, kayıtlı: dilim rampayı duvar gördü; LiDAR gürültüsü bandı aştı.
+- Çalıştırılmayanlar:
+  - eğim/dağ dışındaki testlerin ×3 tekrarı;
+  - `sim-v0.4` kontrol listesi;
+  - yer istasyonunda canlı harita ve sebep etiketlerinin uçtan uca gösterimi (Zeynep'in kodu);
+  - gerçek LiDAR gürültüsüyle filtre ayarı.
+- Git teslimi: `cbe2dc7`, `44f038b`, `b882d6b` ve bu kayıt; yerel CI doğrulayıcıları geçti, `origin/develop`'a fast-forward. `main` ve sürüm etiketi değişmedi.
+- Handoff ve bağımlılıklar: Zeynep → sebep kodlarının Türkçe etiketleri, canlı 3B harita tüketicisi, MQTT 1.2.0 (HANDOFF 2026-12-03).
+- Açık riskler ve TBD:
+  - gerçek tankın tırmanma ve yan eğim sınırı ile gerçek LiDAR gürültüsü bilinmiyor;
+  - eğim koşularında ön durdurma bölgesi geçici uyarılar veriyor (kalıcı durdurma yok);
+  - uçurum altı hedefi önceki gibi 905 s'de testçe iptal ediliyor (değişmeyen davranış, iyileştirme adayı).
+- Sonraki adım: `sim-v0.4` kontrol listesi ve Oğuzhan'ın sürüm onayı → profiller P1–P4 → R17 (ot/kazık ayrımı dahil).
+
 ## 2026-12-03 (sabah) — PLATFORM-VEG-065 — Sim yükü yarıya indi, harita yayını kaybı düzeldi, yerli 22.04 kabulü 10/10
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (`feature/platform-gpu-native-humble`, `origin/develop` ile birleştirildi)

@@ -48,3 +48,20 @@ Koşudan önce sabit (2026-12-03 12:20). Koşu sonrası değişmez.
 
 - (e) 30° platform hedefi: `ABORTED`, 196 s'de (askıda kalmadı); o rampada en yüksek z 0.12 m (tırmanmadı); araç (23.58, 8.13)'te, hedefe **3.89 m** (≤ 4.0): platformun yanındaki en yakın ulaşılabilir zemin. Ölçüt (e) geçti. Seri tamamlanmadığı için sayılmadı.
 - Aynı koşuda (c) 25° de aynı mekanizmayla bitti: araç rampa dibine kadar gitti, denedi, gerekçeyle vazgeçti. O koşunun tırmanamama sebebi EXP_TERRAIN_005 teşhisinde (yakın alan 2B dilimi).
+
+### Deneme 2 (sayılan seri, 2026-12-03 12:59–14:22, `b882d6b`) — BAŞARILI, benimsendi
+
+1. (e) 30° platform ortası hedefi, üç koşuda:
+
+   | Koşu | Sonuç | Süre | Rampadaki en yüksek z | Hedefe uzaklık |
+   |---|---|---|---|---|
+   | 1 | `ABORTED` | 122 s | 0.12 m | 3.72 m |
+   | 2 | `ABORTED` | 125 s | 0.12 m | 3.76 m |
+   | 3 | `ABORTED` | 103 s | 0.14 m | 3.90 m |
+
+   Hepsi ≤ 4.0 m. Araç başladığı yerde kalmadı, platformun yanındaki en yakın ulaşılabilir zemine gidip vazgeçti. `test_sim_terrain_slopes` 3/3.
+2. `test_sim_navigation` 1/1.
+3. `rover_gateway` birim testleri: 62/62 (sebep testleri dahil; 2026-12-03).
+4. Eğim, düz seyir, çukur, tarama ve pürüzlü zemin günlüklerinde `GoalReached`/BT yükleme hatası 0.
+
+Karar: operatör hedefi ağacı (en yakın ulaşılabilir nokta + `GoalReached`) ve gerekçeli bitiş kodları benimsendi.

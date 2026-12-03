@@ -109,3 +109,35 @@ Değişiklik (aynı onaylı yöntem, yalnız gürültüye dayanıklılık; Denem
   - 31/35/45° yüz kalır; düz zemindeki kutu, rampa üstündeki kutu ve duvar kalır.
 
 Ölçütler: Deneme 2'deki 1–4 aynen (eşikler değişmez). EXP_NAV_002 ölçütleri de aynı seride okunur.
+
+### Deneme 3: sonuç (2026-12-03 12:59–14:22, `b882d6b`, sayıldı) — BAŞARILI, benimsendi
+
+Seri 10/10 `PASSED` (günlükler `~/ika_r18_runs/nav2/runs3`, `~/.ros/ika_repeats`):
+
+| Test | Sonuç | Süre (s) |
+|---|---|---|
+| `test_sim_terrain_slopes` ×3 | 3/3 | 413 / 432 / 440 |
+| `test_sim_terrain_mountain` ×3 | 3/3 | 186 / 197 / 200 |
+| `test_sim_navigation` | 1/1 | 62 |
+| `test_sim_terrain_negative` | 1/1 | 1132 |
+| `test_sim_survey` | 1/1 | 1624 |
+| `test_sim_terrain_rough` | 1/1 | 248 |
+
+1. Eğim (her koşu):
+   - (c) 25° platform: üçünde de `SUCCEEDED`; hedefe 0.10 / 0.03 / 0.24 m; en büyük yunuslama 25.0°, yalpa 14.7 / 8.9 / 6.7°.
+   - (a) 15° tepe ve (b) dönüş: 0.19–0.32 m.
+   - (d) 30° teleop: platforma çıkmadı (z 0.12), bekçi `ok`, 0.74–0.91 m geri.
+   - (e): EXP_NAV_002'de.
+2. Dağ 3/3, ölçüt testin kendi gerçek eğim sınırıyla (≤ 22°) değişmeden.
+3. Güvenlik zinciri gerilemesi yok:
+   - düz seyir (kutudan kaçınma) geçti;
+   - çukur/hendek ayak izi örneği 0, düşme 0, tehlikeye en yakın 0.97–1.11 m;
+   - uçurum altı hedefi (c) önceki 10 koşudaki gibi 905 s'de testçe iptal (değişmeyen davranış);
+   - engelli tarama ve pürüzlü zemin geçti.
+4. Ön durdurma bölgesi: eğim koşularında geçici uyarılar var (23 / 59 / 64 kez, çoğu 3 nokta; (d)'de 30° yüze teleop dahil). 25° rampa dibinde aracı kalıcı durdurmadı, (c) her seferinde tırmandı.
+
+Karar: yakın alan zemin ayırma (Deneme 3 parametreleriyle) ve 27° / 18° eğim bandı benimsendi.
+
+Açık:
+- Gerçek LiDAR'ın gürültüsü (σ) bilinmiyor; sim 1 cm. Gerçek sensörde tolerans ve bant yeniden ölçülecek.
+- Gerçek tankın tırmanma ve yan eğim sınırı mekanik ölçümle değişebilir.

@@ -21,6 +21,14 @@ Sahip kararı (Oğuzhan, 2026-11-24):
 - Devrilme bekçisi yoktu (IMU roll/pitch izlenmiyordu).
 - `max_slope_deg` 20 ve engel bandı ≥ 0.15 m elle yazılmış yer tutuculardı. Bu bantla merdiven basamağı duvar sayılır.
 
+Güncel eğim durumu (2026-12-03, ADR "Eğim 25°, Yakın Alan Zemin Ayırma, Hedefe Israr", EXP_TERRAIN_005, EXP_NAV_002):
+
+- Geçilmez eğim 27°: sahibin 25° tırmanma tasarım değeri + 2° pay. Tankta ölçülmedi.
+- 18–27° geçilebilir ama en pahalı; planlayıcı bu zemini yalnız daha yumuşak yol yoksa kullanır.
+- Yakın alan 2B dilimi tırmanılabilir rampa yüzünü artık duvar saymaz (ray ground filter). Zeminden 0.10 m'den yüksekte duran her şey yine engeldir.
+- Ulaşılamayan operatör hedefinde araç en yakın ulaşılabilir noktaya gider, yeniden dener, sonra gerekçeli kodla (`GOAL_NOT_TRAVERSABLE` vb.) biter (RT-2).
+- Simde 25° platform 3/3 tırmanıldı, 30° platform 3/3 reddedildi.
+
 ## 2. Gereksinimler
 
 Her madde Gazebo'da sınanabilir olmalı. Fiziksel kabul ayrı kapıdır (H hattı).

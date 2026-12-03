@@ -1,5 +1,20 @@
 # Worklog - Rover Core
 
+## 2026-12-03 (öğleden sonra) - 25° tırmanış, yakın alan zemin ayırma, hedefe ısrar, başarısızlık nedenleri, canlı 3B harita yayıncısı
+
+- İnsan sorumlu: Oğuzhan Elmas ("normalde tankın çıkabileceği bir eğim seviyesi 25 ... bu kadar çabuk pes edemez"; "evet ikisini de yapalım"; güvenlik zinciri için "Eğimi tanıyan yakın alan")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı (dal `feature/platform-gpu-native-humble`)
+- Yapılanlar:
+  - Kaynak taraması: `docs/15_research/ROUGH_TERRAIN_GOAL_PERSISTENCE.md` (Nav2 BT, NavFn toleransı, ray ground filter, eğim sınırları).
+  - `map_projection`: geçilmez eğim 27°, 18–27° pahalı bant (`flank_slope_deg`).
+  - `navigate_to_pose.xml`: `GridBased` → `GridBasedApproach` (NavFn 5 m) yedeği + `GoalReached` 0.4 m; tarama ağacı aynı.
+  - `lidar_self_filter` + `ray_ground_filter.hpp`: yakın alan zemin ayırma (10. yüzdelik halka zemini, 0.03 m tolerans, 0.6 m pencere, 0.10 m bant, 0.5 m boşluk köprüsü); gtest 4/4 (1 cm gürültü, 5 tohum).
+  - `rover_gateway`: Nav2 vazgeçince sebep kodu + mesafe; canlı 3B harita yayıncısı (`map_cloud.py`, `mapping_cloud` şeması/örneği; konu sözleşmede yoksa kapalı).
+  - EXP_TERRAIN_005: deneme 1 (2B dilim rampayı duvar gördü) ve deneme 2 (LiDAR gürültüsü bandı aştı) başarısız; deneme 3 10/10.
+  - EXP_NAV_002: 30° hedefte 103–125 s'de, hedefe 3.72–3.90 m'de `ABORTED`.
+- Sonuç: 25° simde tırmanılıyor, 30° reddediliyor; güvenlik zinciri gerilemedi.
+
 ## 2026-12-03 (sabah) - Sim yükü yarıya indi, `/mapping/points` kaybı düzeldi, yerli kabul 10/10
 
 - İnsan sorumlu: Oğuzhan Elmas ("Performans testleri yap ve bu sistemin çok yormasını çöz ... bu gücü elimizden geldiğince optimize edelim"; "tamam devam et, durmadan hallet")
