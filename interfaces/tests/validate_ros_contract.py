@@ -58,7 +58,7 @@ def main() -> None:
         "versions.yaml ROS contract drift",
     )
     require(
-        mqtt["contract_version"] == versions["mqtt_contract_version"] == "1.1.0"
+        mqtt["contract_version"] == versions["mqtt_contract_version"] == "1.2.0"
         and mqtt["payload_schema_version"]
         == versions["payload_schema_version"]
         == "1.0.0",
@@ -445,7 +445,7 @@ def main() -> None:
 
     print(
         "validated ROS contract 1.5.0 command/survey/color-map/LIO-map/GNSS-bound/base_footprint authority, global namespace and "
-        "Humble stale-source boundary; MQTT registry 1.1.0 / payload schema 1.0.0"
+        "Humble stale-source boundary; MQTT registry 1.2.0 / payload schema 1.0.0"
     )
 
 

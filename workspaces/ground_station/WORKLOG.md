@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-04 - GS-LIVE-MAP-001 Canlı 3B harita paneli ve MQTT sözleşmesi 1.2.0
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, belge, kayıt taslağı). Zeynep Mac'te uyguladı, ekranı kontrol etti ve uçtan uca kontrolü koşturdu.
+- Görev: `GS-LIVE-MAP-001`, branch `feature/gs-live-map` (HANDOFF 2026-12-03, Zeynep 2; ADR 2026-12-03)
+- Yapılanlar: Sözleşme 1.2.0: `mapping_cloud` (`rover/{rover_id}/mapping/cloud`, qos 0, retain false). Backend yalnız son haritayı tutar, `GET /api/map/live` ile verir (anlık durum, WebSocket ve olay kaydı dışında). 3B panel varsayılan canlı harita (yüksekliğe göre renk, harita yaşı, 15 sn'den eskiyse "bayat"), istenirse kayıtlı örnek. Fake Rover gittiği yerin çevresini örnek bulut olarak 5 sn'de bir yayınlar. 12 konu testleri 13. `gs_e2e_check.py` D13. backend 215 passed; Fake Rover 43 passed; frontend 120 passed + build (Mac). gs_e2e_check demo 13/13 geçti (Mac, Fake Rover; D13 canlı 3B harita panele geliyor, anlık durumda değil).
+- Contract etkisi: MQTT registry 1.1.0 -> 1.2.0 (ek konu; payload 1.0.0 ve var olan konular aynı). Ground Station HTTP'ye ek uç `GET /api/map/live` (UI_CONTRACT_FREEZE "Additive changes").
+- Sonraki adım: PR merge; Gazebo'da canlı harita denemesi TURAN uyanınca.
+
 ## 2026-12-03 - GS-OPS-LAYOUT-FIX-001 Operasyon ekranı görünüm düzeltmesi
 
 - İnsan sorumlu: Zeynep Çakır

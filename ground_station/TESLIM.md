@@ -17,7 +17,7 @@ Sahibi: Zeynep Çakır. Durum tarihi: 2026-12 (W10 yazılım dondurmasından son
 
 ```text
 Tarayıcı (React + Vite) --HTTP /api, WebSocket /ws--> Backend (FastAPI, tek RoverTransport)
-    --MQTT (registry 1.1.0, şemalar 1.0.0)--> Fake Rover | Gazebo rover_gateway | fiziksel rover_gateway
+    --MQTT (registry 1.2.0, şemalar 1.0.0)--> Fake Rover | Gazebo rover_gateway | fiziksel rover_gateway
 Kamera: MediaMTX WHEP (WebRTC) -> tarayıcı; video MQTT'ye girmez.
 ```
 

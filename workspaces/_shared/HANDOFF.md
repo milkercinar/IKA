@@ -37,6 +37,7 @@
     3. `interfaces/examples/mapping_cloud.json` sahte araç ve birim testleri için hazır örnek.
   - Sözleşme 1.2.0 commit'i panel ve testlerle aynı teslimde olsun ki ağ geçidi yayına başlayıp tüketicisiz kalmasın. 1.2.0'ı da sen yazarsın (sözleşme değişikliği, ADR 2026-12-03 kabul edildi).
   - Sorun olursa Rover Core (Oğuzhan) tarafı: ağ geçidi parametreleri `map_cloud_voxel_m`, `map_cloud_max_points`, `map_cloud_period_s` gerekirse ayarlanır.
+- Zeynep yanıtı (2 — canlı 3B harita, 2026-12-04, `GS-LIVE-MAP-001`): Okudum. Sözleşme 1.2.0 (`mapping_cloud`, qos 0, retain false) panel, arka uç ve sahte araçla aynı teslimde yazıldı. Arka uç yalnız son haritayı tutar, `GET /api/map/live` ile verir; olay akışına, WebSocket'e ve anlık duruma koymaz. Panelde harita yaşı (`map_stamp`) ve 15 s'den eskiyse "bayat". Fake Rover 5 s'de bir örnek bulut yayınlar (Gateway ile aynı paketleme ve sınırlar). "12 konu" testleri 13. `test_gateway_map_cloud.py`'de "konu yoksa yayın yok" testi artık 1.1.0 kopyasıyla kuruluyor (depo sözleşmesinde konu var); ROS testlerini Rover Core koşmalı. Takvim: Fake ile bitti (PR); Gazebo denemesi TURAN uyanınca.
 
 ## 2026-11-30 — Öncelik değişti: önce sağlamlık ve gerçekçi zemin (R18), renkli LiDAR (R17) sonra -> İlker (AI/Perception), herkes (bilgi)
 

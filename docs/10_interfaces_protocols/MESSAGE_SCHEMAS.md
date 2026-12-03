@@ -1,6 +1,6 @@
 # Message Schemas
 
-Canonical MQTT registry version is `1.1.0`; individual external payload schemas remain `1.0.0`. Examples live under `interfaces/examples/`.
+Canonical MQTT registry version is `1.2.0` (2026-12-03: adds `mapping_cloud`, the thinned live 3D map, ADR "Canlı 3B Harita Yer İstasyonunda"); individual external payload schemas remain `1.0.0`. Examples live under `interfaces/examples/`.
 Executable JSON Schemas live under `interfaces/schemas/`; every provider and consumer must pass `interfaces/tests/validate_examples.py`.
 
 ## Envelope

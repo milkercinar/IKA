@@ -2,9 +2,9 @@ architecture_freeze: "0.1"
 status: frozen_unless_adr
 interfaces:
   ros_contract_version: "1.5.0"
-  mqtt_contract_version: "1.1.0"
+  mqtt_contract_version: "1.2.0"
   payload_schema_version: "1.0.0"
-  note: ROS 1.5.0 (2026-12-01) adds the derived navigation frame base_footprint (base_link's level ground point, Nav2 robot_base_frame, owner base_footprint_publisher) and makes /sensors/gnss/fix a drift-bound input of lio_map_bridge (still sole map -> odom owner, no georeference). ROS 1.4.0 (2026-11-04) gives map -> odom to lio_map_bridge (GLIM), names producers for /localization/pose and /mapping/points, moves /sensors/lidar/scan to a level base_link projection and declares the /glim_ros private namespace. ROS 1.3.0 promoted the existing colorized point-cloud topic to minimum front-camera core output; no new camera frames or MQTT payloads were added. MQTT registry and payload shapes remain unchanged.
+  note: MQTT 1.2.0 (2026-12-03, ADR "Canlı 3B Harita Yer İstasyonunda") adds one inbound topic, mapping_cloud (rover/{rover_id}/mapping/cloud, qos 0, not retained, schema mapping_cloud.schema.json); no existing topic or payload changed, payload schemas stay 1.0.0. ROS 1.5.0 (2026-12-01) adds the derived navigation frame base_footprint (base_link's level ground point, Nav2 robot_base_frame, owner base_footprint_publisher) and makes /sensors/gnss/fix a drift-bound input of lio_map_bridge (still sole map -> odom owner, no georeference). ROS 1.4.0 (2026-11-04) gives map -> odom to lio_map_bridge (GLIM), names producers for /localization/pose and /mapping/points, moves /sensors/lidar/scan to a level base_link projection and declares the /glim_ros private namespace. ROS 1.3.0 promoted the existing colorized point-cloud topic to minimum front-camera core output; no new camera frames or MQTT payloads were added. Existing MQTT payload shapes remain unchanged.
 host:
   operating_system: ubuntu
   release: "24.04.4 LTS"
