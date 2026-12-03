@@ -426,3 +426,17 @@ def test_permeable_cover_decided_cell_does_not_fall_back():
     state = pc.classify(np.zeros((100, 100)), 0.15, 1.2)
     assert state[cell(0.0), cell(3.0)] == th.PermeableCover.COVER        # one scan is not enough to undo it
     assert state[cell(0.0), cell(2.0)] == th.PermeableCover.UNDECIDED    # seen once, nothing decided yet
+
+
+def test_isolated_steep_estimates_are_not_lethal_but_a_steep_area_is():
+    over = np.zeros((9, 9), dtype=bool)
+    over[2, 2] = True             # one cell overshooting on a 25 deg ramp
+    over[6, 1:4] = True           # a short row at a crest: 3 of 9 at most
+    assert not th.supported_steep(over, 5).any()
+    area = np.zeros((9, 9), dtype=bool)
+    area[3:8, 3:8] = True         # a steeper surface is steep over an area
+    kept = th.supported_steep(area, 5)
+    assert kept[4:7, 4:7].all()   # interior kept
+    assert not kept[3, 3]         # a corner has only 4 of 9: the area shrinks by its corners at most
+    assert kept[3, 5]             # an edge cell has 6 of 9
+    assert (th.supported_steep(over, 1) == over).all()   # 1 = former behaviour

@@ -152,6 +152,19 @@ def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
     return out
 
 
+def supported_steep(over: np.ndarray, min_cells: int) -> np.ndarray:
+    """Cells over the lethal slope whose 3x3 neighbourhood (themselves included) holds at least min_cells
+    such cells. The slope estimate of a single cell overshoots at a crest or an edge: a 25 deg ramp read
+    27-29 deg in a few isolated cells and stopped the rover on its way down (EXP_TERRAIN_007); a steeper
+    surface is steep over an area. Steps and drops stay with step_hazard and the obstacle band."""
+    over = over.astype(bool)
+    rows, cols = over.shape
+    padded = np.zeros((rows + 2, cols + 2), dtype=np.int16)
+    padded[1:-1, 1:-1] = over
+    count = sum(padded[1 + dy:rows + 1 + dy, 1 + dx:cols + 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+    return over & (count >= min_cells)
+
+
 def fill_gaps(height: np.ndarray, valid: np.ndarray, min_neighbours: int = 5, max_spread_m: float = 0.25):
     """Single unobserved cells between LiDAR rings: an invalid cell with at least min_neighbours valid
     8-neighbours whose heights differ by at most max_spread_m takes their mean. One pass only, so a
