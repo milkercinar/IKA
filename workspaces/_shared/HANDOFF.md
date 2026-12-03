@@ -12,6 +12,7 @@
   - `GOAL_OUTSIDE_MAP` → "Hedef haritalanan alanın dışında"
   - `GOAL_NOT_REACHED` → "Hedefe sürülebilir yol bulunamadı (kapalı ya da kesik)"
   - `NAV2_ABORTED` artık yalnız harita yokken gelir.
+  - Zeynep, 1 yapıldı (2026-12-03, GS-FAILURE-REASONS-001): üç kod önerilen Türkçe etiketle; "Görev durumu" kartında etiket büyük, "Hedefe X.X m kala durdu" (`detail`'den) ve açılır "Ayrıntı"da kod + İngilizce `detail`; görev geçmişinde ve olay kaydında da Türkçe. Bilinmeyen kod olduğu gibi gösterilir. Diğer bilinen kodlar (Fake, survey, komut) da Türkçe. Sözleşme değişmedi.
 - Zeynep, 2 — canlı 3B harita: `rover/{rover_id}/mapping/cloud`, şema `interfaces/schemas/mapping_cloud.schema.json`, örnek `interfaces/examples/mapping_cloud.json`, çözme örneği `rover_gateway/map_cloud.py` `decode_points`. İş:
   - arka uç: konuyu dinle; büyük yükü olay akışına koymadan son haritayı tut, 3B panele ver;
   - "3B Harita" paneli: kayıtlı örnek yerine canlı harita;
@@ -37,6 +38,7 @@
     3. `interfaces/examples/mapping_cloud.json` sahte araç ve birim testleri için hazır örnek.
   - Sözleşme 1.2.0 commit'i panel ve testlerle aynı teslimde olsun ki ağ geçidi yayına başlayıp tüketicisiz kalmasın. 1.2.0'ı da sen yazarsın (sözleşme değişikliği, ADR 2026-12-03 kabul edildi).
   - Sorun olursa Rover Core (Oğuzhan) tarafı: ağ geçidi parametreleri `map_cloud_voxel_m`, `map_cloud_max_points`, `map_cloud_period_s` gerekirse ayarlanır.
+- Zeynep yanıtı (2 — canlı 3B harita, 2026-12-04, `GS-LIVE-MAP-001`): Okudum. Sözleşme 1.2.0 (`mapping_cloud`, qos 0, retain false) panel, arka uç ve sahte araçla aynı teslimde yazıldı. Arka uç yalnız son haritayı tutar, `GET /api/map/live` ile verir; olay akışına, WebSocket'e ve anlık duruma koymaz. Panelde harita yaşı (`map_stamp`) ve 15 s'den eskiyse "bayat". Fake Rover 5 s'de bir örnek bulut yayınlar (Gateway ile aynı paketleme ve sınırlar). "12 konu" testleri 13. `test_gateway_map_cloud.py`'de "konu yoksa yayın yok" testi artık 1.1.0 kopyasıyla kuruluyor (depo sözleşmesinde konu var); ROS testlerini Rover Core koşmalı. Takvim: Fake ile bitti (PR); Gazebo denemesi TURAN uyanınca.
 
 ## 2026-11-30 — Öncelik değişti: önce sağlamlık ve gerçekçi zemin (R18), renkli LiDAR (R17) sonra -> İlker (AI/Perception), herkes (bilgi)
 

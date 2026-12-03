@@ -496,6 +496,15 @@ button.wide { width: 100%; margin-top: 4px; }
 .ms-line > span { color: var(--muted); }
 .ms-line strong { font-family: var(--mono); font-weight: 600; font-size: 13px; text-align: right; overflow-wrap: anywhere; }
 .ms-line strong.ok { color: var(--ok); } .ms-line strong.bad { color: var(--bad); }
+/* GS-FAILURE-REASONS-001: why the last mission failed (MissionStatus) */
+.ms-fail { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 8px; padding: 8px 10px; border: 1px solid var(--bad); border-radius: 8px; font-size: 12px; }
+.ms-fail > small { color: var(--muted); }
+.ms-fail strong { color: var(--bad); font-size: 13px; line-height: 1.35; }
+.ms-fail details { color: var(--muted); }
+.ms-fail summary { cursor: pointer; font-size: 11px; }
+.ms-fail details code { display: block; margin-top: 4px; font-family: var(--mono); font-size: 11px; }
+.ms-fail details small { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.ms-fail-head { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .mstatus .detail { display: block; font-size: 12px; color: var(--muted); }
 
 /* Layers list */
@@ -668,3 +677,11 @@ button.wide { width: 100%; margin-top: 4px; }
   .clock { padding-left: 10px; }
 }
 @media (max-width: 1360px) { .nav-tab { padding: 6px 7px; font-size: 12px; } .brand span { display: none; } }
+
+/* MQTT 1.2.0 live 3D map (GS-LIVE-MAP-001): state chip in the 3D panel head. */
+.live-chip { display: inline-block; font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 4px; margin-left: 8px; white-space: nowrap; text-transform: none; letter-spacing: 0.02em; vertical-align: middle; border: 1px solid var(--line-2); color: var(--muted); }
+.live-chip.live-live { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.live-chip.live-live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); margin-right: 5px; vertical-align: 1px; }
+.live-chip.live-stale { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
+.live-chip.live-error, .live-chip.live-no_contract { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
+.ops .map-head h2 .live-chip { display: inline-block; }

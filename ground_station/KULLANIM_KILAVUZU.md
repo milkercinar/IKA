@@ -57,7 +57,7 @@ Sekmeler:
 |---|---|
 | Operasyon | Tek ekranda her şey: rover kartı, hızlı komutlar, ön kamera + tespitler, 2B harita + görev komutları, 3B harita, görev durumu, katmanlar, uyarılar |
 | Görev Planlama | Büyük harita, görev komutları, tarama paneli (şüpheli noktalar), görev listesi |
-| 3B Harita | 3B renkli bulut ve 2B ile aynı katmanlar (alan, rota, iz, şüpheli noktalar) |
+| 3B Harita | Canlı 3B harita (roverdan 5 sn'de bir, `mapping/cloud`) ya da kayıtlı renkli örnek bulut; 2B ile aynı katmanlar (alan, rota, iz, şüpheli noktalar). "Canlı" yanında harita yaşı yazar; 15 sn'den eskiyse "bayat" ve noktalar soluk. Boş görünen yer haritalanmamış demektir, güvenli değildir |
 | Modüller | Modül bilgisi (tanıma protokolü TBD) ve donanım teslim durumu (`config/hardware/bom.yaml`) |
 | Veri & Raporlar | Tam olay kaydı (filtre, CSV indir), görev geçmişi, bag kayıtları (CSV/Excel) |
 | Ayarlar | Bağlantı, Gateway, video, **veri kaynakları** listesi. Ayarlar ekrandan değiştirilmez |
@@ -69,7 +69,7 @@ Panel etiketleri:
 | `FAKE · sim` | Fake Rover (yazılım simülasyonu, tek bilgisayar) |
 | `GAZEBO · sim` | Gazebo simülasyonu (TURAN, `rover_gateway`) |
 | `FİZİKSEL` | Fiziksel rover (`runtime_mode: real`) |
-| `ÖRNEK` | Kayıtlı örnek dosya (3B bulut bugün hep böyle; canlı 3B aktarım yok) |
+| `ÖRNEK` | Kayıtlı örnek dosya (3B panelde "örnek" seçilince; canlı 3B harita rover verisi gibi FAKE / GAZEBO / FİZİKSEL etiketi taşır) |
 | `KAMERA …` | Kamera görüntüsünün kaynağı (Fake'te test görüntüsü) |
 | `TESPİT …` | Kamera tespitlerinin kaynağı |
 
@@ -124,7 +124,9 @@ Bu davranışların ekran kaydı: `ground_station/tools/gs_screen_record.py` (EX
 | Aynı rover iki kez açık, mesajlar karışık | `ps aux | grep rover-mock`, fazlasını kapat |
 | Ekran açılıyor ama hep "Backend ?" | Backend sekmesi kapalı ya da 8000 portu başka bir şeyde |
 | Kamera siyah | `VIDEO_TRANSPORT=webrtc` değil, MediaMTX ya da sahte kamera kapalı |
-| 3B bulut boş | `GS_CLOUD_DIR` örnek klasörü yok; canlı 3B aktarım henüz TBD |
+| 3B harita "canlı harita bekleniyor" | Rover haritayı 5 sn'de bir gönderir: Fake Rover açık mı (`--no-live-map` verilmedi mi), Gazebo'da ağ geçidi açık mı? "sözleşmede mapping_cloud yok" yazıyorsa backend eski: depoyu güncelle, backend'i yeniden başlat |
+| 3B harita "bayat" | Son harita 15 sn'den eski: rover kapandı ya da harita göndermiyor; ekran son haritayı soluk gösterir |
+| 3B örnek bulut boş | `GS_CLOUD_DIR` örnek klasörü yok |
 
 ## 10. Geliştirici notları
 

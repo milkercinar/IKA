@@ -9,7 +9,8 @@
 //   Without either the source is "unknown"; it is never guessed.
 // - Camera: comes from the same Gateway's video address; with only .env
 //   (no endpoint file) it follows the rover's mode.
-// - 3D cloud: today always a recorded sample file (no live 3D transport yet).
+// - 3D cloud: the recorded sample file is "sample"; the live 3D map (MQTT 1.2.0
+//   mapping_cloud) is rover data, so it follows the rover's mode like the 2D map.
 // A screenshot or recording of any panel therefore says what it shows.
 import type { GatewayInfo } from "./gateway";
 
@@ -57,6 +58,12 @@ export function cameraSource(gatewayKind: GatewayKind, runtimeMode: string | nul
 export function cloudSource(simulated: boolean | undefined): Source {
   if (simulated === false) return { ...ROVER.physical, text: "Canlı 3B harita" };
   return { key: "sample", short: "ÖRNEK", text: "Kayıtlı örnek dosya (AI paketi); canlı 3B aktarım henüz yok", simulated: true };
+}
+
+// Live 3D map (MQTT 1.2.0 mapping_cloud): rover data, labelled like the rest of the rover data.
+export function liveMapSource(runtimeMode: string | null | undefined, gatewayKind?: GatewayKind): Source {
+  const base = roverSource(runtimeMode, gatewayKind);
+  return { ...base, text: `Canlı 3B harita (mapping/cloud) · ${base.text}` };
 }
 
 // One line for an exported file or a caption, e.g. "Kaynak: FAKE · Fake Rover (...)".

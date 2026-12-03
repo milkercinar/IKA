@@ -1,8 +1,9 @@
 """Standalone Fake Rover: emulates the Rover Gateway boundary over MQTT.
 
 Version 0.2 subscribes to four command topics (navigate, survey_area, stop,
-return_home) and publishes eight outward topics from compatibility/mqtt_contract.yaml.
-Survey bookkeeping lives in survey.py. Behaviour follows
+return_home) and publishes the outward topics from compatibility/mqtt_contract.yaml
+(nine since MQTT 1.2.0: the live 3D map `mapping_cloud`, made up in live_map.py, is
+sent every 5 s while the contract has that topic). Survey bookkeeping lives in survey.py. Behaviour follows
 docs/07_ground_station/FAKE_ROVER_ARCHITECTURE.md. Plain Python, no ROS.
 
 Run from ros2_ws/src/rover_mock/standalone:
@@ -27,7 +28,8 @@ from dataclasses import dataclass, field
 
 import paho.mqtt.client as mqtt
 
-from .contract import Contract, envelope, find_repo_root, load_env
+from . import live_map
+from .contract import Contract, envelope, find_repo_root, load_env, utc_now
 from .survey import SCENARIOS, SurveyRun, validate_boundary
 
 log = logging.getLogger("fake_rover")
@@ -105,6 +107,12 @@ class FakeRover:
         # pose never claims a fix and the Ground Station must not trust it.
         self.wgs84_origin: tuple[float, float] | None = None
 
+        # MQTT 1.2.0 live 3D map (ADR 2026-12-03): only when the contract has the topic,
+        # like the Gazebo Gateway. None = off.
+        self.live_map: live_map.FakeLiveMap | None = (
+            live_map.FakeLiveMap() if "mapping_cloud" in contract.topics else None
+        )
+
         self.client: mqtt.Client | None = None
         self.last_mission_pub = 0.0
         self.last_route_pub = 0.0
@@ -167,6 +175,13 @@ class FakeRover:
         })
         self.last_mission_pub = time.monotonic()
         log.info("mission %s -> %s (%s)", mission_id, state, detail)
+
+    def publish_live_map(self) -> None:
+        """mapping_cloud: the whole (made-up) map seen so far, like the Gateway every 5 s."""
+        if self.live_map is None:
+            return
+        self.live_map.maybe_observe(self.x, self.y)
+        self.publish("mapping_cloud", self.live_map.data(utc_now()))
 
     def publish_detection(self) -> None:
         self.publish("perception_detections", {
@@ -390,6 +405,8 @@ class FakeRover:
                 self.x += move * math.cos(self.yaw)
                 self.y += move * math.sin(self.yaw)
                 self.speed = SPEED_MPS
+        if self.live_map is not None:
+            self.live_map.maybe_observe(self.x, self.y)
         drain = DRAIN_MOVING_PCT_S if self.speed > 0 else DRAIN_IDLE_PCT_S
         self.battery = max(0.0, self.battery - drain * dt)
 
@@ -450,7 +467,7 @@ class FakeRover:
         self.publish_route()
 
     def run(self, stop_event: threading.Event, time_scale: float = 1.0) -> None:
-        last = {"pose": 0.0, "status": 0.0, "battery": 0.0, "det": 0.0}
+        last = {"pose": 0.0, "status": 0.0, "battery": 0.0, "det": 0.0, "map": 0.0}
         prev = time.monotonic()
         while not stop_event.is_set():
             now = time.monotonic()
@@ -473,6 +490,8 @@ class FakeRover:
                     self.publish_route()
                 if self.active() and now - last["det"] >= DETECTION_PERIOD_S:
                     self.publish_detection(); last["det"] = now
+                if self.live_map is not None and now - last["map"] >= live_map.PERIOD_S:
+                    self.publish_live_map(); last["map"] = now
             prev = now
             stop_event.wait(TICK_S)
 
@@ -523,6 +542,8 @@ def main() -> None:
                         help="run the simulation faster, e.g. 4 = four times faster")
     parser.add_argument("--wgs84", metavar="LAT,LON",
                         help="also publish a fake WGS84 pose around this origin (no fix claimed)")
+    parser.add_argument("--no-live-map", action="store_true",
+                        help="do not send the live 3D map (mapping_cloud), e.g. to see the screen's 'no map' state")
     parser.add_argument("-v", "--verbose", action="store_true", help="log every publish")
     args = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -541,6 +562,8 @@ def main() -> None:
     rover = FakeRover(contract, rover_id, mode, parse_home(args.home), args.battery,
                       args.scenario, args.seed)
 
+    if args.no_live_map:
+        rover.live_map = None
     client = make_client(rover_id, env)
     rover.client = client
     if args.wgs84:

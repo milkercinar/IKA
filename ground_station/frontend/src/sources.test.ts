@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cameraSource, cloudSource, roverSource, sourceLine } from "./sources";
+import { cameraSource, cloudSource, liveMapSource, roverSource, sourceLine } from "./sources";
 
 describe("data sources (W14)", () => {
   it("uses the rover's own runtime_mode first", () => {
@@ -32,5 +32,14 @@ describe("data sources (W14)", () => {
 
   it("writes one caption line", () => {
     expect(sourceLine(roverSource("fake"))).toBe("Kaynak: FAKE · Fake Rover (yazılım simülasyonu, tek bilgisayar)");
+  });
+});
+
+describe("live 3D map source (MQTT 1.2.0)", () => {
+  it("is labelled like the rest of the rover data", () => {
+    expect(liveMapSource("fake").short).toBe("FAKE");
+    expect(liveMapSource(null, "gazebo").key).toBe("gazebo");
+    expect(liveMapSource(undefined).key).toBe("unknown");
+    expect(liveMapSource("real").text).toContain("mapping/cloud");
   });
 });

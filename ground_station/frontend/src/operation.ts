@@ -29,7 +29,7 @@ export const MISSING = {
   panorama: "360° panorama ve çoklu kamera henüz yok; aktif sözleşme tek ön kamera.",
   module: "Modül tanıma protokolü ve modül donanımı henüz yok.",
   basemap: "Uydu/arazi altlığı için WGS84 + RTK fixed ve çevrimdışı harita kararı gerekir.",
-  export3d: "Canlı 3B aktarım ve dışa aktarma formatı henüz belirlenmedi.",
+  export3d: "3B harita dışa aktarma formatı henüz belirlenmedi (canlı harita yalnız ekranda).",
 } as const;
 
 // operating_state (telemetry_status) in operator words.

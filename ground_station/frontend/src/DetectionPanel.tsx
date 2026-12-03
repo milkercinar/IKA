@@ -16,7 +16,7 @@
 // objects. The free space next to the frame shows the object list.
 import { useState } from "react";
 import { MISSING } from "./operation";
-import { CONFIRM_FRAMES, CONFIRM_MIN, detectionView } from "./detections";
+import { CONFIRM_FRAMES, CONFIRM_MIN, detectionView, itemLabel } from "./detections";
 import type { Source } from "./sources";
 import SourceTag from "./SourceTag";
 import type { DetectionFrame } from "./types";
@@ -76,7 +76,7 @@ export default function DetectionPanel({ frames, now, source, camera, video }: P
             return (
               <g key={i} className={`box ${item.kind}${item.confirmed ? "" : " pending"}`}>
                 <rect x={b.center_x - b.width / 2} y={b.center_y - b.height / 2} width={b.width} height={b.height} />
-                <text x={b.center_x - b.width / 2} y={b.center_y - b.height / 2 - 10}>{item.label}</text>
+                <text x={b.center_x - b.width / 2} y={b.center_y - b.height / 2 - 10}>{itemLabel(item, source.simulated)}</text>
               </g>
             );
           })}
@@ -93,7 +93,7 @@ export default function DetectionPanel({ frames, now, source, camera, video }: P
             {view.items.map((item, i) => (
               <li key={i} className={item.confirmed ? "" : "pending"}>
                 <i className={`dot ${item.kind}`} />
-                <span>{item.label}</span>
+                <span>{itemLabel(item, source.simulated)}</span>
                 <small>{item.confirmed ? "doğrulandı" : "doğrulanıyor"}</small>
                 <code>%{(item.confidence * 100).toFixed(0)}</code>
               </li>

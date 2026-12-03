@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ika.local/schemas/mapping_cloud.schema.json",
-  "title": "Live 3D map, thinned (ADR 2026-12-03, proposed for MQTT contract 1.2.0)",
+  "title": "Live 3D map, thinned (ADR 2026-12-03, MQTT contract 1.2.0)",
   "description": "Voxel centres of /mapping/points in the map frame, one per voxel_size_m cube, packed as unsigned 16-bit little-endian centimetres from origin (x y z per point), base64. Geometry only: the colorized map is not streamed live (ADR 2026-11-28, item 3; piecewise upload T5). A sparse navigation map: never a survey, clearance or safety product.",
   "type": "object",
   "additionalProperties": false,

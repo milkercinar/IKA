@@ -10,6 +10,8 @@ consumer rules from compatibility/mqtt_contract.yaml in this order:
 5. A retained message older than stale_after_seconds is rejected.
 
 Local-map and WGS84 poses are stored separately and never mixed.
+The live 3D map (`mapping_cloud`, MQTT 1.2.0) is kept apart in `live_map` (live_map.py):
+it is big, so it never goes into the snapshot.
 Mission history is kept in memory only (database choice is still TBD).
 """
 
@@ -24,6 +26,8 @@ from enum import Enum
 from typing import Callable
 
 from .contract import Contract, Topic, parse_timestamp, utc_now
+from .live_map import TOPIC_KEY as LIVE_MAP_KEY
+from .live_map import LiveMapStore, points_problem
 
 
 class Verdict(str, Enum):
@@ -61,6 +65,7 @@ class RoverState:
         # it reports operating_state "idle" (None = not idle). GS clock.
         self._status_clock: dict[str, float] = {}
         self._idle_since: float | None = None
+        self.live_map = LiveMapStore(clock)
         self._lock = threading.Lock()
 
     # ---- incoming messages -------------------------------------------------
@@ -82,6 +87,8 @@ class RoverState:
             return Verdict.INVALID_JSON, None
         if self.contract.errors(topic, message):
             return Verdict.SCHEMA_INVALID, None
+        if topic.key == LIVE_MAP_KEY and points_problem(message["data"]):
+            return Verdict.SCHEMA_INVALID, None  # packed points do not match point_count
         if message["rover_id"] != self.contract.rover_id:
             return Verdict.ROVER_ID_MISMATCH, None
         if message["message_id"] in self._seen_ids:
@@ -96,6 +103,9 @@ class RoverState:
             self._seen_ids.popitem(last=False)
 
     def _store(self, topic: Topic, message: dict) -> None:
+        if topic.key == LIVE_MAP_KEY:
+            self.live_map.put(message)  # big: kept apart, never in the snapshot
+            return
         entry = {"message": message, "received_at": utc_now()}
         if topic.key == "telemetry_pose":
             self.pose[message["data"]["coordinate_system"]] = entry

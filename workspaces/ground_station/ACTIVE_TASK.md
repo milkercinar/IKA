@@ -5,11 +5,11 @@ Status: REVIEW
 - Son güncelleme: 2026-12-03
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı ve ekranı kontrol etti.
-- Görev kimliği: GS-OPS-LAYOUT-FIX-001 (dondurma sonrası görünüm hatası düzeltmesi)
-- Branch: `feature/gs-ops-layout-fix`
-- Amaç: Operasyon ekranı laptopta pencereye sığsın; 3B harita ortada, 2B harita kutuyu doldursun, sekmeler tek satır, Gateway etiketi anlaşılır olsun.
+- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı.
+- Görev kimliği: GS-FAILURE-REASONS-001 (HANDOFF 2026-12-03 "Zeynep, 1" + İlker'in etiket isteği)
+- Branch: `feature/gs-failure-reasons`
+- Amaç: Başarısız görevin sebebi operatöre Türkçe görünsün; `backpack` sahada "Sırt çantası" yazsın.
 - Ortak bileşen: MQTT contract ve HTTP/WS uçları yalnız okunur; değişmedi.
-- Son doğrulama: 2026-12-03 frontend 111 passed + build (Mac).
-- Blokaj notu: Gazebo tekrarı TURAN uyanınca.
-- Sonraki adım: PR incelemesi ve merge; W11 fiziksel Gateway değerleri gelince `gateway_check.py check`.
+- Son doğrulama: 2026-12-03 backend 219 passed; frontend 128 passed + build (Mac).
+- Blokaj notu: Gazebo'da gerçek ulaşılamayan hedef denemesi TURAN uyanınca.
+- Sonraki adım: PR incelemesi ve merge; canlı 3B harita (MQTT 1.2.0) ayrı görev.
