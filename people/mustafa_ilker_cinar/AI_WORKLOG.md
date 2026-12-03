@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03 18:30 +03 — AI-REVIEW-003 — Baran'ın PR #47 (B4 `ground_anomaly_node`) incelemesi
+
+- Kayıt durumu: COMPLETED (inceleme metni hazır; GitHub'a gönderim İlker'in onayında)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "tamam ondan devam edelim" dedi (önerilen: #47 `rover_perception` paketini değiştirdiği için incelemek).
+- Kişinin bu görevdeki rolü: reviewer
+- İstek ve kapsam: PR #47 (`feature/ai-ground-anomaly-node`, +991/−288): B4 düğümü, paylaşılan kümeleme modülü, `rover_perception` paket değişiklikleri. Baran'ın dosyaları değiştirilmedi.
+- Başlangıç durumu: PR açık, CI yeşil, inceleyici yok; açıklamada ROS testlerinin "B5'te" koşulacağı yazıyor.
+- Ayrıntılı yapılanlar: (1) Kod incelemesi: sözleşme registry'den, `map`, suspected dili, symlink satırı — uygun. (2) Sim imajı, tam çalışma alanı: `colcon test rover_perception` 39/39. (3) AI imajı: `--packages-select rover_perception` derlemesi `rover_interfaces package.sh` yok diye düşüyor; `--packages-up-to` ile `rover_interfaces` setuptools `canonicalize_version` hatasıyla derlenemiyor → demo/deney/örnek betikleri bozulur. (4) Canlı Gazebo: dedektör ~10 Hz (sim), düğüm "extrapolation into the future" ile 5 sim saniyede 50 okuma düşürüyor (≈ tamamı), araç inert hedefe sürüldü, `/perception/ground_anomalies` mesajı yok; neden: tek thread `spin_once` içinde zaman damgalı `lookup_transform` beklemesi, `TransformListener` ayrı thread'de değil. (5) `eval_ground_anomaly_baseline.py --split all` val/test metrikleri birebir (yalnız `evaluated_at`). (6) Worktree temizlendi; değerlendirmenin yeniden yazdığı dosyalar geri alındı.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Repo dışı: inceleme metni (scratchpad), `~/ika_data/pr47_check/` (derleme/test günlükleri).
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki.
+- Çalıştırılmayanlar: R14 `hazard_zone_manager` ile entegre kabul (B5, Oğuzhan).
+- Git teslimi: Bu kayıt `feature/ai-w09-sim-v03` (PR #61) ile.
+- Handoff ve bağımlılıklar: Baran — iki engelleyici madde (paket ayırma; TF bekleme).
+- Açık riskler ve TBD: #47 bu haliyle merge edilirse `demo_perception.sh` ve deney betikleri AI imajında çalışmaz.
+- Sonraki adım: İlker onaylarsa "request changes" olarak gönderilir; Baran düzeltince tekrar deneme.
+
 ## 2026-12-03 17:30 +03 — AI-W09V03-001 — Bir haftalık değişiklik incelemesi; W09 `sim-v0.3` üzerinde tamamlandı
 
 - Kayıt durumu: COMPLETED (I17 DONE)
