@@ -4,6 +4,42 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03 19:15 +03 — AI-SIMV03UI-001 — `sim-v0.3` üzerinde model indirme ve Ground Station ekranı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "oğuzhanın sürümünü test edelim benim yaptıklarım onda çalışıyor mu" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: En son sürüm hâlâ `sim-v0.3` (`5832bf3`, main); W09 testlerine ek olarak model dağıtımı ve operatör ekranı aynı sürümde.
+- Başlangıç durumu: Aynı gün `sim-v0.3` üzerinde 33/33 ×3, symlink-install, R11 5/5, bringup iki test, W08 yolu geçmişti (AI-W09V03-001).
+- Ayrıntılı yapılanlar: (1) `sim-v0.3` worktree; sürümün kendi `fetch_models.sh`'i ile boş köke indirme. (2) Sürümün kendi koduyla sim + dedektör + Gateway + mosquitto + `gs_backend` + frontend + başsız Chromium. (3) Rapor §6 satırları, sunum görseli 7. Worktree temizlendi.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `people/mustafa_ilker_cinar/sunum_gorselleri/7_ground_station_sim_v0_3.png`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: indirme 2/2 sha256 ok; ekranda İnsan %95 ve İşaret nesnesi %91 "doğrulandı", Backend/Broker yeşil, reddedilen 0.
+- Çalıştırılmayanlar: GUI'li Gazebo demosu (kullanıcının ekranında).
+- Git teslimi: `feature/ai-w09-sim-v03` (PR #61).
+- Handoff ve bağımlılıklar: none.
+- Açık riskler ve TBD: yok.
+- Sonraki adım: PR #46 → #61 merge; sunum hazırlığı.
+
+## 2026-12-03 18:30 +03 — AI-REVIEW-003 — Baran'ın PR #47 (B4 `ground_anomaly_node`) incelemesi
+
+- Kayıt durumu: COMPLETED (2026-12-03 İlker onayıyla "Evet, gönder" — PR #47'ye `CHANGES_REQUESTED` review'u İlker'in hesabından gönderildi; önceden mevcut review yoktu)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "tamam ondan devam edelim" dedi (önerilen: #47 `rover_perception` paketini değiştirdiği için incelemek).
+- Kişinin bu görevdeki rolü: reviewer
+- İstek ve kapsam: PR #47 (`feature/ai-ground-anomaly-node`, +991/−288): B4 düğümü, paylaşılan kümeleme modülü, `rover_perception` paket değişiklikleri. Baran'ın dosyaları değiştirilmedi.
+- Başlangıç durumu: PR açık, CI yeşil, inceleyici yok; açıklamada ROS testlerinin "B5'te" koşulacağı yazıyor.
+- Ayrıntılı yapılanlar: (1) Kod incelemesi: sözleşme registry'den, `map`, suspected dili, symlink satırı — uygun. (2) Sim imajı, tam çalışma alanı: `colcon test rover_perception` 39/39. (3) AI imajı: `--packages-select rover_perception` derlemesi `rover_interfaces package.sh` yok diye düşüyor; `--packages-up-to` ile `rover_interfaces` setuptools `canonicalize_version` hatasıyla derlenemiyor → demo/deney/örnek betikleri bozulur. (4) Canlı Gazebo: dedektör ~10 Hz (sim), düğüm "extrapolation into the future" ile 5 sim saniyede 50 okuma düşürüyor (≈ tamamı), araç inert hedefe sürüldü, `/perception/ground_anomalies` mesajı yok; neden: tek thread `spin_once` içinde zaman damgalı `lookup_transform` beklemesi, `TransformListener` ayrı thread'de değil. (5) `eval_ground_anomaly_baseline.py --split all` val/test metrikleri birebir (yalnız `evaluated_at`). (6) Worktree temizlendi; değerlendirmenin yeniden yazdığı dosyalar geri alındı.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Repo dışı: inceleme metni (scratchpad), `~/ika_data/pr47_check/` (derleme/test günlükleri).
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki.
+- Çalıştırılmayanlar: R14 `hazard_zone_manager` ile entegre kabul (B5, Oğuzhan).
+- Git teslimi: Bu kayıt `feature/ai-w09-sim-v03` (PR #61) ile.
+- Handoff ve bağımlılıklar: Baran — iki engelleyici madde (paket ayırma; TF bekleme).
+- Açık riskler ve TBD: #47 bu haliyle merge edilirse `demo_perception.sh` ve deney betikleri AI imajında çalışmaz.
+- Sonraki adım: Baran düzeltince tekrar deneme (AI imajı derlemesi + canlı Gazebo).
+
 ## 2026-12-03 17:30 +03 — AI-W09V03-001 — Bir haftalık değişiklik incelemesi; W09 `sim-v0.3` üzerinde tamamlandı
 
 - Kayıt durumu: COMPLETED (I17 DONE)
