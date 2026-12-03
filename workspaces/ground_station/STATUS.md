@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-03 - GS-FAILURE-REASONS-001 Başarısızlık sebepleri Türkçe, "Sırt çantası"
+
+- Görev başarısız olunca sebebi Türkçe görünüyor (ör. "Hedef haritalanan alanın dışında", "Hedefe 3.4 m kala durdu"); kod ve İngilizce açıklama "Ayrıntı"da. Tespit panelinde `backpack` artık "Sırt çantası" (simülasyonda "(test işaret nesnesi)"). Sözleşme değişmedi. backend 219 passed; frontend 128 passed + build (Mac).
+
 ## 2026-12-04 - GS-LIVE-MAP-001 Canlı 3B harita ekranda
 
 - 3B harita paneli artık roverın canlı haritasını gösteriyor (MQTT 1.2.0 `mapping/cloud`, 5 sn'de bir, 0.2 m'de bir nokta, renk yok): başlıkta "canlı · N sn", 15 sn'den eskiyse "bayat". Kayıtlı renkli örnek bulut "örnek" düğmesiyle hâlâ açılıyor. Fake Rover da örnek bir canlı harita yayınlıyor. backend 215 passed; Fake Rover 43 passed; frontend 120 passed + build (Mac). gs_e2e_check demo 13/13 geçti (Mac, Fake Rover; D13 canlı 3B harita panele geliyor, anlık durumda değil).

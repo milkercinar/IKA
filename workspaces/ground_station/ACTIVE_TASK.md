@@ -2,14 +2,14 @@
 
 Status: REVIEW
 
-- Son güncelleme: 2026-12-04
+- Son güncelleme: 2026-12-03
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (kod, test, belge, kayıt taslakları). Zeynep Mac'te uyguladı, ekranı kontrol etti ve uçtan uca kontrolü koşturdu.
-- Görev kimliği: GS-LIVE-MAP-001 (HANDOFF 2026-12-03, Zeynep 2; ADR 2026-12-03 "Canlı 3B Harita Yer İstasyonunda")
-- Branch: `feature/gs-live-map`
-- Amaç: 3B harita paneli roverın canlı haritasını göstersin; MQTT sözleşmesi 1.2.0 (`mapping_cloud`) aynı teslimde.
-- Ortak bileşen: MQTT contract 1.1.0 -> 1.2.0 (ek konu); payload şemaları 1.0.0 aynı. Ground Station HTTP'ye ek uç `GET /api/map/live`.
-- Son doğrulama: 2026-12-04 backend 215 passed; Fake Rover 43 passed; frontend 120 passed + build (Mac). gs_e2e_check demo 13/13 geçti (Mac, Fake Rover; D13 canlı 3B harita panele geliyor, anlık durumda değil).
-- Blokaj notu: Gazebo denemesi TURAN uyanınca; `rover_gateway` ROS testleri Rover Core'da.
-- Sonraki adım: PR incelemesi ve merge; Gazebo'da canlı harita denemesi.
+- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı.
+- Görev kimliği: GS-FAILURE-REASONS-001 (HANDOFF 2026-12-03 "Zeynep, 1" + İlker'in etiket isteği)
+- Branch: `feature/gs-failure-reasons`
+- Amaç: Başarısız görevin sebebi operatöre Türkçe görünsün; `backpack` sahada "Sırt çantası" yazsın.
+- Ortak bileşen: MQTT contract ve HTTP/WS uçları yalnız okunur; değişmedi.
+- Son doğrulama: 2026-12-03 backend 219 passed; frontend 128 passed + build (Mac).
+- Blokaj notu: Gazebo'da gerçek ulaşılamayan hedef denemesi TURAN uyanınca.
+- Sonraki adım: PR incelemesi ve merge; canlı 3B harita (MQTT 1.2.0) ayrı görev.

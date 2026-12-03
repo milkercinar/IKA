@@ -1,8 +1,10 @@
 // Pure: what the detection panel shows, from the last few detections messages.
 //
 // Rules (from ai/samples/ground_station_v0.1/README.md):
-// - backpack is our harmless "işaret nesnesi" (marker object). It is never
-//   called a mine or a hazard on screen.
+// - backpack is shown as what it is, "Sırt çantası" (İlker, 2026-12-03): in the
+//   field a real bag must not look like our test object. In a simulated run
+//   (Fake / Gazebo) the label adds "(test işaret nesnesi)", because there the bag
+//   is our harmless marker. It is never called a mine or a hazard on screen.
 // - An empty list is valid and means "şu an tespit yok".
 // - The model can be wrong for a single frame (the sample has one truck that
 //   is not in the scene). An object counts as "doğrulandı" only when its class
@@ -21,11 +23,18 @@ export const CLASS_INFO: Record<string, { label: string; kind: ClassKind }> = {
   person: { label: "İnsan", kind: "person" },
   car: { label: "Araba", kind: "vehicle" },
   truck: { label: "Kamyon", kind: "vehicle" },
-  backpack: { label: "İşaret nesnesi", kind: "marker" },
+  backpack: { label: "Sırt çantası", kind: "marker" },
 };
 
 export function classInfo(classId: string): { label: string; kind: ClassKind } {
   return CLASS_INFO[classId] ?? { label: `${classId} (tanımsız sınıf)`, kind: "unknown" };
+}
+
+// In a simulated run the marker class is our test object; say so next to its name.
+export const MARKER_TEST_NOTE = "(test işaret nesnesi)";
+
+export function itemLabel(item: { label: string; kind: ClassKind }, simulated: boolean): string {
+  return item.kind === "marker" && simulated ? `${item.label} ${MARKER_TEST_NOTE}` : item.label;
 }
 
 // Keep only the newest frames we need for the confirmation rule.

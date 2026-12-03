@@ -276,7 +276,9 @@ export default function App() {
     />
   );
 
-  const status = <MissionStatus active={active} layers={layers} />;
+  const newest = missions[0] ?? null; // /api/missions lists the newest first
+  const lastFailed = !active && newest?.state === "failed" ? newest : null;
+  const status = <MissionStatus active={active} layers={layers} lastFailed={lastFailed} />;
   const layerList = <LayerToggles visible={visible} onToggle={toggle} />;
   const surveyPanel = <SurveyPanel layers={layers} hazards={hazards} selected={selectedHazard} onSelect={setSelectedHazard} />;
   const loading = <section className="panel map-card">3B görünüm yükleniyor…</section>;

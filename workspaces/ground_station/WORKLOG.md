@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-03 - GS-FAILURE-REASONS-001 Türkçe başarısızlık sebepleri ve "Sırt çantası"
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-FAILURE-REASONS-001`, branch `feature/gs-failure-reasons`
+- Yapılanlar: Başarısız görevin `error_code`'u Türkçe (Görev durumu kartı, geçmiş, olay kaydı; "Hedefe X.X m kala durdu", Ayrıntı'da kod + İngilizce detail; bilinmeyen kod olduğu gibi). `backpack` = "Sırt çantası" (simülasyonda "(test işaret nesnesi)"). `tools/failure_reasons_demo.py`. backend 219 passed; frontend 128 passed + build (Mac).
+- Contract etkisi: Yok (yalnız ekran metinleri).
+- Sonraki adım: PR merge.
+
 ## 2026-12-04 - GS-LIVE-MAP-001 Canlı 3B harita paneli ve MQTT sözleşmesi 1.2.0
 
 - İnsan sorumlu: Zeynep Çakır

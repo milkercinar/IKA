@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
+from .failures import failure_text
 from .gnss import gnss_guard
 
 log = logging.getLogger("gs_backend.events")
@@ -301,7 +302,7 @@ class RoverWatch:
         if old:
             text = f"Görev {short_id(mid)}: {MISSION_STATES.get(old, old)} → {word}"
         if state in ("failed", "cancelled") and (data.get("error_code") or data.get("detail")):
-            text += f" ({data.get('error_code') or data.get('detail')})"
+            text += f" ({failure_text(data.get('error_code'), data.get('detail'))})"
         level = "error" if state == "failed" else "warn" if state == "cancelled" else "info"
         self.events.add("mission_state", text, category="mission", level=level, mission_id=mid)
 
