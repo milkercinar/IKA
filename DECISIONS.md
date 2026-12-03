@@ -4,7 +4,7 @@
 
 Status: Proposed — gece kararı. ekip uyguladı, Oğuzhan'ın 2026-12-03 akşamki onaysız çalışma talimatıyla: "Benden onay isteme ... Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun". Oğuzhan sabah kabul eder, değiştirir ya da geri alır. `sim-v0.4` ve `main` bu karara bağlı değil.
 
-Kanıt: EXP_VEG_002 (sonuçlu), EXP_TERRAIN_007, EXP_TERRAIN_008, EXP_TERRAIN_009 (ön kayıtlı; sonuçlar deney dosyalarında). ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
+Kanıt: EXP_VEG_002 (sonuçlu), EXP_TERRAIN_007, EXP_TERRAIN_010, EXP_TERRAIN_008, EXP_TERRAIN_009 (ön kayıtlı; sonuçlar deney dosyalarında). ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
 
 Context:
 - Simdeki L1 paleti 30°'yi tırmanıyor, 35°'yi tırmanamıyor (EXP_TERRAIN_001). Harita (27°) ve devrilme bekçisi (28°) 30°'yi kapatıyordu.
@@ -22,7 +22,8 @@ Decision:
    - boşluk aracın zemininden derin ya da yakın görüşte hiç dönmemiş;
    - uçlar ağaç tacı değil.
    Daha geniş çukur, hendek ve uçurumlar eskisi gibi geçilmez. 20° duvarlı çukura zaten eğim kuralıyla girilip çıkılır.
-3. **Aşılabilir yükseklik tek ayar:** `map_projection.yaml` `obstacle_min_height_m` (bugün 0.15 m).
+3. **Dik alan köşeleri (EXP_TERRAIN_010):** 3×3 çoğunluk süzgeci (Oğuzhan onaylı, EXP_TERRAIN_007) tek tük dik kestirimleri siler. Gece buna, çoğunluk hücrelerine komşu dik hücreleri geri koyma eklendi. Süzgeç gerçek dik alanın köşelerini de siliyordu; araç 30° şeridin köşesine sokulup kilitlendi.
+4. **Aşılabilir yükseklik tek ayar:** `map_projection.yaml` `obstacle_min_height_m` (bugün 0.15 m).
    - Haritanın engel bandı, Nav2 tarama katmanı ve ön durdurma bölgesi bundan türer.
    - ~10 cm sık ot geçiliyor (EXP_VEG_002 5/5).
    - Daha uzun ot için ayarı yükseltmek sert taşları da açar; o yol V1 geçirgenlik + güvenlik zinciri kararı ya da R17'dir. O karar hâlâ Oğuzhan'da, gece değiştirilmedi.
