@@ -157,6 +157,8 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 | `test_sim_detections.py`, with the model file present | OK. "onnxruntime True, model True; expect detector True" |
 | `test_sim_colorized_points.py` | OK (47 s) |
 | W08 path with the real Gateway, static (EXP_AI_010 method, `newest`) | 275 of 277 MQTT messages matched; **0 schema errors**; 4.46 Hz (detector 4.58 Hz); detection → MQTT p50 / p95 81 / 146 ms; camera → MQTT, wall-clock estimate, p50 / p95 0.41 / 0.55 s |
+| Model distribution with the release's own script | `fetch_models.sh all` into an empty data root: 2/2 files from `ai-models-v1`, sha256 ok |
+| **Ground Station screen**, the release's own frontend and backend | Full chain on `sim-v0.3`, in a headless browser: "Kamera tespitleri" shows İnsan (doğrulandı, %95) and İşaret nesnesi (doğrulandı, %91); Backend and Broker green; "reddedilen: 0". Screenshot: `people/mustafa_ilker_cinar/sunum_gorselleri/7_ground_station_sim_v0_3.png` |
 | W08 path, turning 0.4 rad/s | 267 of 273 matched; **0 schema errors**; 4.40 Hz (detector 4.41 Hz); 72 / 151 ms; 0.40 / 0.55 s |
 
 **Against the EXP_AI_010 targets** (for reference: release verification, not a new pre-registered experiment):
