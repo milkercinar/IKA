@@ -15,6 +15,14 @@ rclcpp_components_register_node(
   PLUGIN "rover_navigation::LidarSelfFilter"
   EXECUTABLE lidar_self_filter
 )
+# lidar_scan_container's container: component_container with the executor destroyed before the component
+# libraries are unloaded (shutdown segfault, EXP_SHUTDOWN_001).
+add_executable(scan_container src/scan_container.cpp)
+target_compile_features(scan_container PUBLIC cxx_std_17)
+target_link_libraries(scan_container rclcpp_components::component_manager)
+ament_target_dependencies(scan_container rclcpp rclcpp_components)
+install(TARGETS scan_container DESTINATION lib/${PROJECT_NAME})
+
 install(
   TARGETS lidar_self_filter_component
   ARCHIVE DESTINATION lib

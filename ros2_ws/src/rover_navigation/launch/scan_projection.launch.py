@@ -56,8 +56,9 @@ def generate_launch_description():
             ComposableNodeContainer(
                 name="lidar_scan_container",
                 namespace="",
-                package="rclcpp_components",
-                executable="component_container",
+                # Own container: executor destroyed before the component libraries unload (EXP_SHUTDOWN_001).
+                package="rover_navigation",
+                executable="scan_container",
                 output="log",
                 parameters=[use_sim_time],
                 composable_node_descriptions=[
