@@ -6,7 +6,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 ## 2026-12-03 18:30 +03 — AI-REVIEW-003 — Baran'ın PR #47 (B4 `ground_anomaly_node`) incelemesi
 
-- Kayıt durumu: COMPLETED (inceleme metni hazır; GitHub'a gönderim İlker'in onayında)
+- Kayıt durumu: COMPLETED (2026-12-03 İlker onayıyla "Evet, gönder" — PR #47'ye `CHANGES_REQUESTED` review'u İlker'in hesabından gönderildi; önceden mevcut review yoktu)
 - İnsan sahibi: Mustafa İlker Çınar
 - İşi yapan: Mustafa İlker Çınar. İlker "tamam ondan devam edelim" dedi (önerilen: #47 `rover_perception` paketini değiştirdiği için incelemek).
 - Kişinin bu görevdeki rolü: reviewer
@@ -20,7 +20,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Git teslimi: Bu kayıt `feature/ai-w09-sim-v03` (PR #61) ile.
 - Handoff ve bağımlılıklar: Baran — iki engelleyici madde (paket ayırma; TF bekleme).
 - Açık riskler ve TBD: #47 bu haliyle merge edilirse `demo_perception.sh` ve deney betikleri AI imajında çalışmaz.
-- Sonraki adım: İlker onaylarsa "request changes" olarak gönderilir; Baran düzeltince tekrar deneme.
+- Sonraki adım: Baran düzeltince tekrar deneme (AI imajı derlemesi + canlı Gazebo).
 
 ## 2026-12-03 17:30 +03 — AI-W09V03-001 — Bir haftalık değişiklik incelemesi; W09 `sim-v0.3` üzerinde tamamlandı
 
