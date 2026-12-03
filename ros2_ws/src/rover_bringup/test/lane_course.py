@@ -64,7 +64,12 @@ def make(lane):
     patches = {s["id"]: s for s in manifest["structures"] if s["kind"] in lane["patch_kinds"]}
     goal_xy = next(s for s in manifest["structures"] if s["id"] == lane["goal"])["xy"]
     tag = lane["tag"]
-    stakes = [h for h in manifest.get("hazards", []) if h["kind"] == lane.get("stake_kind")]
+    # Only the stakes inside this lane's patches (the tall and the low grass lane both hide stakes).
+    def in_patch(xy):
+        return any(min(p[0] for p in s["polygon"]) <= xy[0] <= max(p[0] for p in s["polygon"])
+                   and min(p[1] for p in s["polygon"]) <= xy[1] <= max(p[1] for p in s["polygon"])
+                   for s in patches.values())
+    stakes = [h for h in manifest.get("hazards", []) if h["kind"] == lane.get("stake_kind") and in_patch(h["xy"])]
     dims = yaml.safe_load(open(os.path.join(get_package_share_directory("rover_description"), "config",
                                             "sandbox_dimensions.yaml"), encoding="utf-8"))
     half_l, half_w = dims["base_envelope"]["length_m"] / 2.0, dims["base_envelope"]["width_m"] / 2.0

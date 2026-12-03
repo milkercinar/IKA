@@ -16,7 +16,11 @@ map_projection:
     max_points_per_scan: 20000   # random subsample before projection
     ground_window_m: 1.0         # local ground = lowest return in this window
     wide_ground_windows_m: [5.0, 11.0]  # fallbacks when the local window saw only overhead returns (canopy, range edge)
-    obstacle_min_height_m: 0.15  # placeholder: matches the scan slice lower bound
+    # Negotiable height (EXP_VEG_002, Oğuzhan 2026-12-03 "10 cm falan üzerinden geçebilsin ya da bir ayarı olsun"):
+    # grass, stones and clods lower than this above the ground are ground. The /sensors/lidar/scan slice (Nav2 scan
+    # layer, rover_vehicle front stop zone) starts at the same height (scan_projection.launch.py). Simulation
+    # placeholder; the real value follows the hull clearance and the front module (CAD/measurement).
+    obstacle_min_height_m: 0.15
     obstacle_max_height_m: 1.2   # placeholder: returns above this are overhead (canopy)
     min_obstacle_scans: 3        # band must be returned in at least this many scans
     obstacle_scan_ratio: 0.3     # ... and in this share of the scans that observed the cell

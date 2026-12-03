@@ -41,7 +41,12 @@ def generate_launch_description():
         "lidar_rpy": [float(v) for v in dims["sensor_mounts"]["lidar_link"]["rpy"]],
     }
     with open(os.path.join(share, "config", "map_projection.yaml"), encoding="utf-8") as stream:
-        lethal_slope = yaml.safe_load(stream)["map_projection"]["ros__parameters"]["max_slope_deg"]
+        projection = yaml.safe_load(stream)["map_projection"]["ros__parameters"]
+    lethal_slope = projection["max_slope_deg"]
+    # Negotiable height (EXP_VEG_002): the map's obstacle band and this slice start at the same height above
+    # the ground, so grass, stones and clods below it are ground for the map, Nav2's scan layer and the
+    # rover_vehicle front stop zone alike. One knob: map_projection.yaml obstacle_min_height_m.
+    slice_min = {"min_height": float(projection["obstacle_min_height_m"]) - float(base_height)}
     self_filter.update({
         "ground_filter.enabled": True,
         "ground_filter.max_slope_deg": float(lethal_slope),
@@ -73,7 +78,7 @@ def generate_launch_description():
                         package="pointcloud_to_laserscan",
                         plugin="pointcloud_to_laserscan::PointCloudToLaserScanNode",
                         name="pointcloud_to_laserscan",
-                        parameters=[LaunchConfiguration("scan_params_file"), use_sim_time],
+                        parameters=[LaunchConfiguration("scan_params_file"), slice_min, use_sim_time],
                         remappings=[("cloud_in", "/lidar_self_filter/points"), ("scan", "/sensors/lidar/scan")],
                         extra_arguments=[{"use_intra_process_comms": True}],
                     ),
