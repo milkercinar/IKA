@@ -1,0 +1,36 @@
+schema_version: "0.1"
+status: simulation_only
+# R17 camera layout comparison input (2026-12-04, Oğuzhan's layout talk, PERCEPTION_DIRECTION_2026-12.md §5.1).
+# Every number here is a PLACEHOLDER for an offline geometry comparison: no product, lens, resolution or mount is
+# chosen, measured or in inventory. Frames: base_link (x forward, y left, z up; ground at z = -0.12).
+# Camera axis: yaw_deg (+ left), elev_deg (+ up). model: pinhole or fisheye (equidistant, rectangular sensor crop).
+# Same sensor resolution for every camera so pixels per degree compare lens choices, not sensors.
+sensor_px: [1920, 1200]
+edge_margin: 0.05           # a point within this fraction of the image border is not used (lens edge)
+rear_is_not_lidar: true     # the dome-forward LiDAR sees only x >= sensor plane; rear cameras are reported apart
+layouts:
+  A_7_units:
+    title: "A — 7 birim (Oğuzhan'ın düzeni): LiDAR arkasında 4'lü halka + 2 ön köşe + arka stereo"
+    cameras:
+      ring_up:    {xyz: [0.60, 0.00, 0.53], yaw_deg: 0,   elev_deg: 50,  model: pinhole, fov_deg: [110, 85]}
+      ring_down:  {xyz: [0.60, 0.00, 0.41], yaw_deg: 0,   elev_deg: -50, model: pinhole, fov_deg: [110, 85]}
+      ring_left:  {xyz: [0.60, 0.07, 0.47], yaw_deg: 55,  elev_deg: 0,   model: pinhole, fov_deg: [110, 85]}
+      ring_right: {xyz: [0.60, -0.07, 0.47], yaw_deg: -55, elev_deg: 0,   model: pinhole, fov_deg: [110, 85]}
+      corner_left:  {xyz: [0.58, 0.20, 0.40], yaw_deg: 10,  elev_deg: -10, model: pinhole, fov_deg: [90, 60]}
+      corner_right: {xyz: [0.58, -0.20, 0.40], yaw_deg: -10, elev_deg: -10, model: pinhole, fov_deg: [90, 60]}
+      rear_stereo:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -15, model: pinhole, fov_deg: [90, 60], rear: true}
+  B_5_units:
+    title: "B — 5 birim: LiDAR arkasında 2 balıkgözü + 2 ön köşe + arka stereo"
+    cameras:
+      fish_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 65,  elev_deg: 10, model: fisheye, fov_deg: [190, 140]}
+      fish_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -65, elev_deg: 10, model: fisheye, fov_deg: [190, 140]}
+      corner_left:  {xyz: [0.58, 0.20, 0.40], yaw_deg: 10,  elev_deg: -10, model: pinhole, fov_deg: [90, 60]}
+      corner_right: {xyz: [0.58, -0.20, 0.40], yaw_deg: -10, elev_deg: -10, model: pinhole, fov_deg: [90, 60]}
+      rear_stereo:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -15, model: pinhole, fov_deg: [90, 60], rear: true}
+  C_4_units:
+    title: "C — 4 birim: 2 balıkgözü + LiDAR üstünde 1 ön kamera + arka stereo"
+    cameras:
+      fish_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 65,  elev_deg: 10, model: fisheye, fov_deg: [190, 140]}
+      fish_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -65, elev_deg: 10, model: fisheye, fov_deg: [190, 140]}
+      front:      {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -10, model: pinhole, fov_deg: [100, 70]}
+      rear_stereo:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -15, model: pinhole, fov_deg: [90, 60], rear: true}
