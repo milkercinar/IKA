@@ -88,8 +88,9 @@ Literatürde var (OmniColor), ama bu belgede önerilmiyor. Kamera merkezi LiDAR'
 | EXP_COLOR_003, sürüş | Geçti. Hareket düzeltmesi tarama arası renk farkını belirgin düşürüyor. Gövde maskesi düzeltmesiyle p90 fark 18–21'den 8–9'a indi. |
 | EXP_COLOR_004, R15 ile karşılaştırma | Geçti. Tek ön kamerada R17 %98.0, R15 %96.8. Fark, arkada kalan noktaların boyanmamasından. |
 | EXP_COLOR_005, 2° + 5 cm montaj hatası | Geçmedi. 5 cm konum hatası tek başına doğruluğu 3–6 puan düşürüyor. 1–2 cm hata payın içinde. |
+| EXP_COLOR_006, konumu da düzelten seçenek | Geçmedi, benimsenmedi. Yakın nesneli sahnede 5 cm hatayı büyük ölçüde düzeltiyor (8/18 → 16/18), açık arazide konum gözlenemiyor (5–8 cm kalıyor). 2 cm hata düzeltmesiz de 18/18 geçti. |
 
-**Donanım için çıkan şart: kamera montaj konumu ≤ 2 cm doğrulukla bilinmeli** (CAD çizimi ya da ölçüm). Kalibrasyon aracı dönmeyi kendisi düzeltir, konumu düzeltmez.
+**Donanım için çıkan şart: kamera montaj konumu ≤ 2 cm doğrulukla bilinmeli** (CAD çizimi ya da ölçüm). Kalibrasyon aracı dönmeyi kendisi düzeltir, konumu düzeltmez. Konum ancak kameraya 1–3 m yakın, farklı derinlikte yapı varken ölçülebiliyor (EXP_COLOR_006). Kalibrasyon taraması bu yüzden aracın yanına kutu ya da duvar köşesi konmuş bir yerde alınmalı; açık arazide alınmamalı.
 
 Kalibrasyon aracının sınırı: gökyüzüne ya da yalnız düz zemine bakan bir kamerada ne LiDAR silueti ne doku bulunabilir. Araç böyle kamerayı "gözlenemez" diye işaretler ve yerinde bırakır; o kamera elle ya da hedefle (dama tahtası) kalibre edilir.
 

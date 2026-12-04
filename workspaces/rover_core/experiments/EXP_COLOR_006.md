@@ -64,4 +64,48 @@ Karar kuralı:
 
 ## Sonuç
 
-@@R@@
+### Koşu (2026-12-04 20:03–20:11, commit `584752d`) — **geçmedi** (ölçüt 1 ve 4 düştü), benimsenmez
+
+Not: ön kayıt saati başlıkta "~20:30" diye yanlış yazılmıştı. Ön kayıt commit'i `584752d`, koşu ondan sonra 20:03'te başladı. Eşikler değişmedi.
+
+Renk doğruluğu (%), görülmemiş tohumlar 11–16. Pay: gerçek − 3, yani A ≥ 96.13, B ≥ 96.12, C ≥ 96.47.
+
+| Küme | A | B | C | Ölçüt |
+|---|---|---|---|---|
+| (a) 2° + 5 cm, konum açık | 97.0–98.6 | **96.08**–98.95 | **96.40**–99.31 | 1: **16/18, düştü** |
+| (a) aynı, konum kapalı (eşiksiz) | 86.0–97.4 | 89.2–97.7 | 95.4–98.2 | 8/18 payın içinde |
+| (b) 2° + 2 cm, konum açık | 96.7–99.0 | 98.3–98.95 | 97.3–97.7 | 2: 18/18 geçti |
+| (b) aynı, konum kapalı (eşiksiz) | 96.5–98.4 | 97.1–98.9 | 97.2–99.3 | 18/18 |
+| (c) 2° + 0 cm, konum açık | 98.7–99.1 | 97.3–99.1 | 97.8–99.5 | 3: 18/18 geçti |
+| (c) aynı, konum kapalı (eşiksiz) | 97.7–99.1 | 98.9–99.25 | 99.5–99.6 | 18/18 |
+
+Düşen iki koşu:
+
+- B tohum 14: 96.08. Payın 0.04 puan altında.
+- C tohum 16: 96.40. Payın 0.07 puan altında.
+
+(d) Sürüş sahnesi `dde6`, 2° + 5 cm, konum açık:
+
+| Düzen | Gözlenebilir konum hatası medyanı, tohum başına (cm) | Medyanların medyanı | Açı medyanı, en kötü tohum |
+|---|---|---|---|
+| A | 7.65, 5.2, 5.6, 4.6, 5.25, 5.2 | **5.2** | 0.35° |
+| B | 8.05, 7.1, 7.7, 8.15, 8.35, 6.7 | **7.9** | 0.29° |
+| C | 6.1, 4.8, 6.3, 5.6, 5.3, 4.9 | **5.45** | 0.22° |
+
+Ölçüt 4 düştü:
+
+- Açı koşulu geçti (≤ 1.0°).
+- Konum koşulu düştü (≤ 3.0 cm). Sürüş sahnesinde konum hiç düzelmedi, bazı kameralarda büyüdü (en çok 15 cm, A `corner_left`).
+
+### Yorum
+
+- Konum yalnız kameraya yakın, farklı derinlikte yapı varken gözlenebiliyor.
+  - Renk bahçesinde 1–3 m'de nesneler var: konum düzeltmesi 5 cm hatada doğruluğu 8/18'den 16/18'e taşıdı.
+  - Sürüş sahnesi çoğunlukla uzak ve düz zemin. Kenarlar konumu sabitlemiyor; arama dönmeyi doğru tutarken konumu serbestçe kaydırıyor.
+- 0 cm hatada konum seçeneği ölçütü tuttu, ama doğruluğu düşürdü (C %99.5 → %97.8). Gözlenemeyen yönde gereksiz kayma oluyor.
+- **Sonuç:**
+  - Konum düzeltmesi benimsenmez. `position=False` varsayılan kalır; seçenek kodda deneysel olarak durur.
+  - EXP_COLOR_005'in gereksinimi geçerli: gerçek tankta montaj konumu CAD ya da ölçümle ≤ 2 cm bilinmeli. (b)'de 2 cm hata konum düzeltmesi olmadan da 18/18 geçti.
+- **Yeni öneri (kalibrasyon prosedürü):** konum ancak yakın yapılı bir sahnede ölçülebilir. Gerçek kalibrasyon, aracın yanına 1–3 m'de birkaç kutu ya da duvar köşesi konmuş bir yerde yapılmalı. Bu, ileride ayrı bir deneyle sınanabilir: yakın yapılı sahnede konum düzeltmesi açık.
+- Çıktılar: `~/ika_r18_runs/r17/c6/`, zincir `~/ika_r18_runs/night/chain39.log`.
+

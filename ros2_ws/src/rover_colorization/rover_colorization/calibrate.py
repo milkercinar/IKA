@@ -14,7 +14,10 @@ camera with no evidence either way keeps its starting pose ("unobservable").
 Position (refine_rig position=True): a 5 cm mount error costs 3-6.5 colour-accuracy points that rotation alone
 cannot recover (EXP_COLOR_005). Anchors then also free their translation in a second edge search from the
 rotation result (edges at many depths separate translation from rotation), and the other cameras are refined
-photometrically in six degrees of freedom against those anchors.
+photometrically in six degrees of freedom against those anchors. Experimental, off by default and not adopted
+(EXP_COLOR_006): it helps only with near structure (colour yard 8/18 -> 16/18 runs in margin at 5 cm), on the
+open drive scene the translation is not observable and drifts (5-8 cm left, up to 15 cm), and with no mount error
+it costs up to 1.7 points. Know the mount position to <= 2 cm instead (EXP_COLOR_005).
 """
 
 from __future__ import annotations
