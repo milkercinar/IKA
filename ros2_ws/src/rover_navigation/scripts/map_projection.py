@@ -117,6 +117,8 @@ class MapProjection(Node):
         self.shadow_r_max = param("shadow_range_max_m", 4.0)
         self.shadow_half_fov = math.radians(param("shadow_half_fov_deg", 60.0))
         self.shadow_min_views = param("shadow_min_views", 3)
+        # EXP_NAV_005 (candidate): remember shadows until the cell returns or is driven (terrain_hazards.keep_shadows).
+        self.shadow_memory_on = bool(param("shadow_memory", False))
         self.ground_below_base = param("ground_below_base_m", 0.12)  # base_link above the ground it stands on
         self.step_range = param("step_range_m", 6.0)
         self.ground_min_share = param("ground_min_share", 0.1)
@@ -218,6 +220,7 @@ class MapProjection(Node):
         self.in_view = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with the cell in the near view
         self.driven = np.zeros((self.cells, self.cells), dtype=bool)       # under the body at some pose
         self.too_steep = np.zeros((self.cells, self.cells), dtype=bool)    # slope-lethal, with hysteresis
+        self.shadow_memory = np.zeros((self.cells, self.cells), dtype=bool)  # EXP_NAV_005: shadow seen once
         # Mean height of near ground returns per cell (unbiased, unlike the lowest: range noise put the
         # minimum ~4 cm under the surface, and a correction chained on it would drift down).
         self.ground_sum = np.zeros((self.cells, self.cells), dtype=np.float64)
@@ -508,6 +511,8 @@ class MapProjection(Node):
         step = th.step_hazard(lowest, near_seen, self.max_step)
         low_edge = ground_seen & (lowest <= self.base_z - self.ground_below_base + self.max_step)
         shadow = th.shadow_hazard(observed | gap, self.in_view, self.driven, self.shadow_min_views, low_edge)
+        if self.shadow_memory_on:
+            shadow, self.shadow_memory = th.keep_shadows(shadow, self.shadow_memory, observed | gap, self.driven)
         traversability[step] = 100
         traversability[shadow] = 100
         bridge = bridged & (traversability >= 0) & (traversability < 100)

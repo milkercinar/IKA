@@ -71,6 +71,10 @@ map_projection:
     shadow_range_max_m: 4.0
     shadow_half_fov_deg: 60.0
     shadow_min_views: 3
+    # EXP_NAV_005 (candidate): a shadow stays a shadow until its cell returns or is driven. The shadow test depends
+    # on the rover's level, so the far edge of a 25 deg platform was a drop from the top and "occluded" from the
+    # foot; the rover climbed, turned back and climbed again (EXP_NAV_004).
+    shadow_memory: true
     # A /mapping/map obstacle counts as climbable slope only where the surface lies within
     # climb_max_residual_m of the plane fitted over climb_plane_window cells (~footprint scale).
     # Ground-contact height correction (R16): scans are shifted in z so the ground mapped under the
