@@ -54,4 +54,23 @@ Süre yetmezse seri kısa kesilir, kaç koşu yapıldığı yazılır; kesik ser
 
 ## Sonuçlar
 
-(koşudan sonra)
+`~/ika_r18_runs/night/t018`, r12 `1ed55e4`.
+
+### Ölçüt 1
+
+33/33, 16/16, doğrulayıcılar 6/6 (koşudan önce).
+
+### Ölçüt 2: hendek ×5 — **4 koşuda 2/4, seri kesildi** (08:37; 5/5'e ulaşılsa bile en çok 3/5)
+
+| Koşu | a) hedefe | b) geri | En büyük konum hatası | b) düşüşü |
+|---|---|---|---|---|
+| 1 | `SUCCEEDED`, 0.24 m | **`SUCCEEDED`, 0.33 m** | 0.27 m | — |
+| 2 | `SUCCEEDED`, 0.31 m | `ABORTED`, çukurdan çıkarken (x 150.04) | 0.62 m | Konum: GLIM çukurda dejenere oldu, sonra "accepting a persistent map -> odom correction (2.34 m)"; yanal hata 0.4 m, dönüş süpürmesi duvar hücrelerine değdi. |
+| 3 | `SUCCEEDED`, 0.20 m | **`SUCCEEDED`, 0.37 m** | 0.28 m | — |
+| 4 | `SUCCEEDED`, 0.03 m | `ABORTED`, hendekte (x 146.29) | 0.27 m | Harita kapısı "mapped hazard ahead at (8.7, −0.8)": A güvertesi kenar hücresi, köprü hücresi değil. |
+
+- **Gidiş 4/4.** Bu gece 017 + 018'de gidiş 7/7 (tanılar dahil).
+- **İlk tam gidiş-dönüşler:** 2 sayılan koşu (1, 3) ve 017 tanısı.
+- Köprü hafızası dönüşteki hendek takılmasını azalttı (017: 0/2 → 018: 2/4). Ama kenar hücreleri başka bir yoldan geçilmez kalabiliyor (koşu 4).
+- Çukurdaki GLIM dejenerasyonu ayrı bir risk (koşu 2).
+- Ölçüt 3–4 koşulmadı. Aday ön kayıtlı kurala göre **benimsenmedi**. Tanı koşusu `t018diag` (katman dökümü) koşu 4'ün kenar hücresini ayırmak için.
