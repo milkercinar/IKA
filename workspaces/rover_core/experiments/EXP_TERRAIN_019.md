@@ -51,4 +51,28 @@ Süre yetmezse seri kısa kesilir, kaç koşu yapıldığı yazılır; kesik ser
 
 ## Sonuçlar
 
-@@T019@@
+`~/ika_r18_runs/night/t019`, r12 `dc62575`.
+
+### Ölçüt 1
+
+`test_terrain_hazards` 34/34, `rover_navigation` Python 50/50 (koşudan önce). Doğrulayıcılar 6/6 (teslim dalında).
+
+### Ölçüt 2: hendek ×5 — **4/5 `PASSED`, ölçüt tuttu**
+
+Hendek parkurunun ön kayıtlı eşiği ilk kez tuttu: hendeğin üstünden, 20° çukurun içinden hedefe ve geri.
+
+| Koşu | a) hedefe | b) geri | En büyük konum hatası | En büyük yalpa/yunuslama |
+|---|---|---|---|---|
+| 1 | `SUCCEEDED` (0.23 m) | `ABORTED`, 10.07 m kala | 0.26 m | 20.5° |
+| 2 | `SUCCEEDED` | `SUCCEEDED` | 0.32 m | 20.8° |
+| 3 | `SUCCEEDED` | `SUCCEEDED` | 0.20 m | 20.9° |
+| 4 | `SUCCEEDED` | `SUCCEEDED` | 0.32 m | 20.7° |
+| 5 | `SUCCEEDED` | `SUCCEEDED` | 0.25 m | 20.9° |
+
+- Gidiş 5/5 (017–019 boyunca gidiş 12/12).
+- Kalıcı düzeltme kabulü 0 (018 koşu 2'deki 2.34 m'lik çukur düzeltmesi bu seride görülmedi; düzeltme değil, şans olabilir).
+- Koşu 1 dönüşü: araç B güvertesinde, hendeğin doğusunda (x 10.35) kaldı. "map gate: forward zeroed (mapped hazard ahead at (9.2, -0.2))", `GridBased` yol bulamadı, RPP "collision ahead". Bu sefer doğu kenarı (x 9.2) geçilmez göründü. Bu koşuda katman dökümü yok; aynı "duvar yüzü" mekanizmasının doğu tarafı olabilir, doğrulanmadı.
+
+### Ölçüt 3–4 (negatif ×3, eğim ×1)
+
+Koşuluyor (2026-12-04 09:13 başladı). Sonuç gelince bu dosyaya yazılır; o zamana kadar aday benimsenmiş sayılmaz.
