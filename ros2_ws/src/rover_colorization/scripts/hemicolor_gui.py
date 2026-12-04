@@ -5,7 +5,9 @@ Tabs:
   Eşleştirme  - one camera at a time: its image with the LiDAR points projected onto it (coloured by range),
                 six sliders that correct the camera's mounting (rotation deg, translation cm in its own frame),
                 the live alignment score (mean pixel distance of LiDAR silhouettes to image edges; lower is
-                better), "Otomatik ince ayar" (edge alignment, rotation only) and save.
+                better), "Otomatik ince ayar" (edge alignment, rotation only), "Tüm düzeni ayarla" (every camera:
+                edges, then cameras with a flat edge minimum photometrically against the anchors; ticked cameras
+                in the list are the anchors, none ticked = automatic choice) and save.
   360° görünüm - every calibrated camera as one very wide camera around the LiDAR (equirectangular), LiDAR
                 points optionally drawn on top, so a wrong camera shows as a seam or a doubled object.
   Renkli bulut - the LiDAR scan painted from the best camera, with how much of it got a colour.
@@ -112,10 +114,13 @@ class Tool(QtWidgets.QMainWindow):
         side = QtWidgets.QVBoxLayout()
         self.cam_list = QtWidgets.QListWidget()
         for n in self.ds.cameras:
-            self.cam_list.addItem(n)
+            it = QtWidgets.QListWidgetItem(n)
+            it.setFlags(it.flags() | QtCore.Qt.ItemIsUserCheckable)
+            it.setCheckState(QtCore.Qt.Unchecked)
+            self.cam_list.addItem(it)
         self.cam_list.setCurrentRow(0)
         self.cam_list.currentRowChanged.connect(self._camera_changed)
-        side.addWidget(QtWidgets.QLabel("Kamera"))
+        side.addWidget(QtWidgets.QLabel("Kamera (işaretli = dayanak; hiçbiri işaretli değilse otomatik)"))
         side.addWidget(self.cam_list)
         self.sliders = []
         for label, i, rng in SLIDERS:
@@ -131,11 +136,13 @@ class Tool(QtWidgets.QMainWindow):
         side.addWidget(self.score)
         auto = QtWidgets.QPushButton("Otomatik ince ayar (kenar hizalama)")
         auto.clicked.connect(self._auto)
+        rig = QtWidgets.QPushButton("Tüm düzeni ayarla (dayanak + fotometrik)")
+        rig.clicked.connect(self._auto_rig)
         reset = QtWidgets.QPushButton("Sıfırla")
         reset.clicked.connect(self._reset)
         save = QtWidgets.QPushButton("Kalibrasyonu kaydet")
         save.clicked.connect(self._save)
-        for b in (auto, reset, save):
+        for b in (auto, rig, reset, save):
             side.addWidget(b)
         side.addStretch(1)
         self.status = QtWidgets.QLabel("")
@@ -201,11 +208,27 @@ class Tool(QtWidgets.QMainWindow):
         n = self.current()
         cam = self.camera(n)
         fixed, c0, c1 = calibrate.refine(cam, self.edges, self.ds.images[n], mask=self.ds.masks.get(n))
-        D = np.linalg.inv(self.base[n].T_lidar_cam) @ fixed.T_lidar_cam
+        self._set_from(n, fixed)
+        self.status.setText(f"{n}: ince ayar {c0:.2f} → {c1:.2f} px")
+        self._camera_changed()
+
+    def _set_from(self, n, cam):
+        """Slider values (correction in the camera's own frame) that give this camera."""
         from scipy.spatial.transform import Rotation
+        D = np.linalg.inv(self.base[n].T_lidar_cam) @ cam.T_lidar_cam
         self.corr[n][:3] = Rotation.from_matrix(D[:3, :3]).as_euler("ZYX", degrees=True)[::-1]
         self.corr[n][3:] = D[:3, 3]
-        self.status.setText(f"{n}: ince ayar {c0:.2f} → {c1:.2f} px")
+
+    def _auto_rig(self):
+        ticked = [self.cam_list.item(i).text() for i in range(self.cam_list.count())
+                  if self.cam_list.item(i).checkState() == QtCore.Qt.Checked]
+        fixed, rep = calibrate.refine_rig(self.cameras(), self.edges, self.ds.points, self.ds.images,
+                                          masks=self.ds.masks, anchors=ticked or None)
+        for n, cam in fixed.items():
+            self._set_from(n, cam)
+        lines = [f"{n}: {'dayanak' if r['anchor'] else ('fotometrik' if r['method'] == 'photometric' else 'kenar')}"
+                 f" (keskinlik {r['edge_quality']:.3f})" for n, r in rep.items()]
+        self.status.setText("Tüm düzen: " + "; ".join(lines))
         self._camera_changed()
 
     def _reset(self):
@@ -306,6 +329,9 @@ def main():
             tool._auto()
             app.processEvents()
             tool.grab().save(f"{a.screenshot}_pairing_auto.png")
+            tool._auto_rig()
+            app.processEvents()
+            tool.grab().save(f"{a.screenshot}_pairing_rig.png")
         return 0
     return app.exec_()
 
