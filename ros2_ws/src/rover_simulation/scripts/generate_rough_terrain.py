@@ -668,6 +668,22 @@ def walled_ramp(w: World, cfg):
                 ph = float(prng.uniform(*posts["height_m"]))
                 w.box(f"walled_ramp_post_{side}_{k}", (px, sy, hw + ph / 2), (0, 0, 0), (posts["size_m"], ew, ph), "wall")
                 px, k = px + float(prng.uniform(*posts["spacing_m"])), k + 1
+    ribs = cfg.get("ribs")
+    if ribs:
+        # v0.14 (EXP_NAV_006 candidate 1, 2026-12-04): with the v0.13 posts the way out held (3/3), but turning in
+        # the far pocket and climbing back GLIM still slid 0.4-1.0 m along the corridor; the posts stand above the
+        # wall tops, mostly out of the LiDAR's near view. Seeded shallow ribs of irregular width and spacing on the
+        # side walls' inner faces, full height, give features at the sensor's own height along the whole lane.
+        rrng = np.random.default_rng(ribs["seed"])
+        d = ribs["depth_m"]
+        for side, sgn in (("s", -1.0), ("n", 1.0)):
+            px, k = x_w + float(rrng.uniform(*ribs["spacing_m"])) / 2, 0
+            while True:
+                rw = float(rrng.uniform(*ribs["width_m"]))
+                if px + rw / 2 > x_e:
+                    break
+                w.box(f"walled_ramp_rib_{side}_{k}", (px, oy + sgn * (half - d / 2), hw / 2), (0, 0, 0), (rw, d, hw), "wall")
+                px, k = px + float(rrng.uniform(*ribs["spacing_m"])), k + 1
     w.structures.append({"id": "walled_ramp", "kind": "ramp_lane_walled", "deg": cfg["deg"], "height_m": h,
                          "polygon": rect(ox, x_end, oy - half, oy + half),
                          "x_up": [ox, round(x_top, 4)], "x_top": [round(x_top, 4), round(x_top + plat, 4)],

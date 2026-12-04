@@ -264,7 +264,7 @@ def test_v012_walled_ramp_lane_adds_only_its_own_models_and_the_only_way_is_over
             "starts": {k: v for k, v in CONFIG["starts"].items() if k != "walled_ramp"}}
     models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
     v012 = {**CONFIG, "courses": {**CONFIG["courses"], "walled_ramp": {
-        k: v for k, v in CONFIG["courses"]["walled_ramp"].items() if k != "posts"}}}   # v0.13 posts: own test
+        k: v for k, v in CONFIG["courses"]["walled_ramp"].items() if k not in ("posts", "ribs")}}}   # v0.13/14: own tests
     before, (sdf, manifest, _) = models(gen.generate(v010)[0]), gen.generate(v012)
     after = models(sdf)
     assert set(before) <= set(after) and all(after[k] == v for k, v in before.items())
@@ -311,3 +311,25 @@ def test_v013_walled_ramp_posts_stand_on_the_side_walls_outside_the_lane_and_not
         assert abs(y - oy) - sy / 2 >= half - 1e-3                      # outside the lane
         assert math.isclose(z - sz / 2, hw, abs_tol=1e-3) and lo - 1e-3 <= sz <= hi + 1e-3   # stands on the wall top
         assert x_w - 1e-3 <= x - sx / 2 and x + sx / 2 <= x_e + 1e-3
+
+
+def test_v014_walled_ramp_ribs_line_the_inner_wall_faces_shallow_and_nothing_else_changes():
+    """EXP_NAV_006: v0.14 adds only seeded shallow ribs on the walled ramp lane's side walls' inner faces (features
+    at the LiDAR's height along the corridor); every other model is byte-identical."""
+    cfg = CONFIG["courses"]["walled_ramp"]
+    v013 = {**CONFIG, "courses": {**CONFIG["courses"], "walled_ramp": {k: v for k, v in cfg.items() if k != "ribs"}}}
+    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
+    before, sdf = models(gen.generate(v013)[0]), gen.generate(CONFIG)[0]
+    after = models(sdf)
+    assert all(after[k] == v for k, v in before.items())
+    added = set(after) - set(before)
+    assert added and all(name.startswith("walled_ramp_rib_") for name in added)
+    ribs = [b for b in boxes(sdf) if b[0].startswith("walled_ramp_rib_")]
+    assert {name.split("_")[3] for name, *_ in ribs} == {"s", "n"}
+    half, oy, hw, depth = cfg["lane_width_m"] / 2, cfg["origin"][1], cfg["wall_height_m"], cfg["ribs"]["depth_m"]
+    lo, hi = cfg["ribs"]["width_m"]
+    for name, x, y, z, p, sx, sy, sz in ribs:
+        assert math.isclose(abs(y - oy) + sy / 2, half, abs_tol=1e-3)          # flush with the wall's inner face
+        assert math.isclose(sy, depth, abs_tol=1e-3) and lo - 1e-3 <= sx <= hi + 1e-3
+        assert math.isclose(z - sz / 2, 0.0, abs_tol=1e-3) and math.isclose(sz, hw, abs_tol=1e-3)
+    assert cfg["lane_width_m"] - 2 * depth >= 2.5                              # the lane stays wide enough to turn
