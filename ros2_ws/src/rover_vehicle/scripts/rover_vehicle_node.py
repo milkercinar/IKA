@@ -46,8 +46,9 @@ yet (start-up, before the first map) forward is left to the front scan gate;
 a grid that went stale blocks forward like reverse.
 
 Tilt guard (MVP R16, RT-5): roll and pitch from the /sensors/imu/data orientation. At
-tilt_guard.warn_deg the speeds are capped to slow_factor of the limits; at stop_deg (roll) or
-pitch_stop_deg (pitch, default stop_deg) only reversing stays allowed (no forward, no turning).
+tilt_guard.warn_deg the speeds are capped to slow_factor of the limits; at roll_stop_deg (roll,
+default stop_deg) or pitch_stop_deg (pitch, default stop_deg) only reversing stays allowed (no
+forward, no turning).
 A stale or missing IMU caps speeds like warn.
 """
 
@@ -238,15 +239,15 @@ class RoverVehicle(Node):
         self.min_forward_m = float(gate["min_forward_check_m"])
         tilt = model["interlocks"]["tilt_guard"]
         self.tilt_warn = math.radians(float(tilt["warn_deg"]))
-        self.tilt_stop = math.radians(float(tilt["stop_deg"]))
-        # EXP_TERRAIN_008: pitch (climbing/descending straight) may have its own, higher stop than roll
-        # (sideways); without pitch_stop_deg both axes stop at stop_deg.
+        # EXP_TERRAIN_008/011: roll (sideways) and pitch (climbing/descending straight) may each have
+        # their own stop; without roll_stop_deg / pitch_stop_deg that axis stops at stop_deg.
+        self.tilt_stop = math.radians(float(tilt.get("roll_stop_deg", tilt["stop_deg"])))
         self.pitch_stop = math.radians(float(tilt.get("pitch_stop_deg", tilt["stop_deg"])))
         self.tilt_slow = float(tilt["slow_factor"])
         self.imu_timeout = float(tilt["imu_timeout_s"])
         if (not 0.0 < self.tilt_warn < min(self.tilt_stop, self.pitch_stop)
                 or not 0.0 < self.tilt_slow <= 1.0):
-            raise RuntimeError("tilt_guard needs 0 < warn_deg < stop_deg, pitch_stop_deg and 0 < slow_factor <= 1")
+            raise RuntimeError("tilt_guard needs 0 < warn_deg < roll/pitch stop and 0 < slow_factor <= 1")
         self.roll = self.pitch = 0.0
         self.imu_time = None
         self.tilt_state = "no imu"

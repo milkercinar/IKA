@@ -446,9 +446,10 @@ def test_tilt_guard_warn_caps_speeds(node, axis):
 
 
 PITCH_STOP = TILT.get("pitch_stop_deg", TILT["stop_deg"])
+ROLL_STOP = TILT.get("roll_stop_deg", TILT["stop_deg"])
 
 
-@pytest.mark.parametrize("axis,limit", [("roll", TILT["stop_deg"]), ("pitch", PITCH_STOP)])
+@pytest.mark.parametrize("axis,limit", [("roll", ROLL_STOP), ("pitch", PITCH_STOP)])
 def test_tilt_guard_stop_allows_only_reversing(node, axis, limit):
     fresh_scan(node)
     imu(node, **{f"{axis}_deg": limit + 1.0})
@@ -466,10 +467,10 @@ def test_tilt_guard_stop_allows_only_reversing(node, axis, limit):
 def test_tilt_guard_pitch_between_roll_and_pitch_stop_only_slows(node):
     """EXP_TERRAIN_008: climbing a 30 deg ramp straight (pitch above the roll stop, below pitch_stop_deg)
     keeps forward motion at the warn cap; the same angle sideways (roll) stops."""
-    if PITCH_STOP <= TILT["stop_deg"] + 1.0:
+    if PITCH_STOP <= ROLL_STOP + 1.0:
         pytest.skip("no separate pitch stop configured")
     fresh_scan(node)
-    angle = (TILT["stop_deg"] + PITCH_STOP) / 2.0
+    angle = (ROLL_STOP + PITCH_STOP) / 2.0
     imu(node, pitch_deg=angle)
     node.on_cmd(twist(linear=MAX_V))
     assert drive_until_steady(node).linear.x == pytest.approx(TILT["slow_factor"] * MAX_V)
@@ -478,6 +479,20 @@ def test_tilt_guard_pitch_between_roll_and_pitch_stop_only_slows(node):
     node.on_cmd(twist(linear=MAX_V))
     assert drive_until_steady(node).linear.x == 0.0
     assert node.tilt_state == "stop"
+
+
+def test_tilt_guard_roll_between_stop_deg_and_roll_stop_only_slows(node):
+    """EXP_TERRAIN_011: crossing or turning on a 30 deg ramp (roll above stop_deg, below roll_stop_deg,
+    the map's lethal slope) keeps moving at the warn cap instead of locking the rover on the ramp."""
+    if ROLL_STOP <= TILT["stop_deg"] + 1.0:
+        pytest.skip("no separate roll stop configured")
+    fresh_scan(node)
+    imu(node, roll_deg=(TILT["stop_deg"] + ROLL_STOP) / 2.0)
+    node.on_cmd(twist(linear=MAX_V, angular=0.2))
+    out = drive_until_steady(node)
+    assert out.linear.x == pytest.approx(TILT["slow_factor"] * MAX_V)
+    assert out.angular.z != 0.0
+    assert node.tilt_state == "warn"
 
 
 def test_tilt_guard_stale_imu_caps_like_warn(node):

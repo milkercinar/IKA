@@ -43,10 +43,16 @@ interlocks:
   # come from the mechanical data. EXP_TERRAIN_008 (2026-12-03 night, Oğuzhan: "rampaları çıkabildiği
   # kadar çıkar"): stop_deg is the roll (sideways) stop; pitch_stop_deg the pitch stop, above the 30 deg
   # ramp the simulated L1 tracks climb (pitch 30.7 deg) and below the 35 deg they cannot (EXP_TERRAIN_001).
-  # Sideways tipping stays at 28 deg: the centre-of-mass data is missing.
+  # EXP_TERRAIN_011 (2026-12-04 night): roll_stop_deg is the roll (sideways) stop in the simulation,
+  # equal to the map's lethal slope (map_projection max_slope_deg 32): the direction-blind map lets the
+  # rover cross or turn on a 30 deg ramp, and a roll stop below that locked it on the ramp (EXP_TERRAIN_008
+  # run 1). The simulated L1 held a 30 deg side slope without slipping or tipping (EXP_TERRAIN_001); the
+  # sim model's static tipping angle is ~50 deg (placeholder masses). stop_deg 28 stays the nominal
+  # limit (mountain test bound, physical profile): the real tank's centre of mass is not measured.
   tilt_guard:
     warn_deg: 20.0
     stop_deg: 28.0
+    roll_stop_deg: 32.0
     pitch_stop_deg: 34.0
     slow_factor: 0.5
     imu_timeout_s: 0.5
