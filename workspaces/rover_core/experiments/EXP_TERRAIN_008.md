@@ -96,9 +96,14 @@ Kök neden:
 
 Bilgi (eşik değil): geçen koşularda (d) operatör sürüşü 35° rampaya hiç tırmanmadı (en büyük yunuslama 0.0°). İleri hareketi devrilme bekçisinden önce ön durdurma bölgesi kesiyor; 35° rampa yüzü 32° yakın alan süzgecinde engel kalıyor. Test bunu kabul ediyor (rampanın tepesine ulaşmamak).
 
-### 3. `test_sim_terrain_mountain` ×10
+### 3. `test_sim_terrain_mountain` ×10: **9/10 `PASSED`** — ölçüt tuttu (≥ 9/10)
 
-(sürüyor, `t008m`)
+- Rota 32° sınırıyla değişmedi. Her koşuda tepeye çıktı (z 3.36–3.37). Gövde altındaki en dik gerçek eğim 20.3°, en büyük yalpa/yunuslama 19.8–20.1°: EXP_TERRAIN_010 ile aynı.
+- **Koşu 7 düştü (b dönüşü, hedefe 7.53 m).** Sebep eğim değil, "afallama" kilitlenmesi:
+  - inişte, dağın eteğinde (harita (3.9, −10.0)) bir engelin dibinde, konum hatası 0.37 m iken;
+  - kontrolcü "collision ahead" dedi, harita kapısı dönüşü kesti ("mapped obstacle in the turning sweep");
+  - Nav2 `Spin` anında düştü ("Collision Ahead").
+  - Bu mekanizma EXP_NAV_003'te ayrıca ele alındı.
 
 ### 4. Negatif parkur
 
@@ -106,7 +111,7 @@ EXP_TERRAIN_009 ölçüt 3'te sayılır (sapma, yukarıda).
 
 ### Sonuç (ara)
 
-- Simde 30° rampaya **tırmanış çalışıyor** (5/5).
+- Simde 30° rampaya **tırmanış çalışıyor** (5/5). 32° sınırı dağda rotayı değiştirmedi (9/10, düşen koşu eğimle ilgisiz).
 - Ancak 28° yalpa durdurmasıyla birlikte değişiklik bu haliyle **benimsenmez**: araç rampada dönerken kilitlenebiliyor (2/5).
 - Düzeltme adayı: EXP_TERRAIN_011, simde yalpa durdurması = haritanın sınırı (32°).
 - 011 de düşerse:
