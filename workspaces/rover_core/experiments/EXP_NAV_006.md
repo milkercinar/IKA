@@ -103,4 +103,24 @@ Koşudan önce sabit (2026-12-04 14:36).
 
 Hepsi tutarsa aday Oğuzhan'ın onayına sunulur (`develop` varsayılanı değişir). Biri düşerse benimsenmez; hangi ölçüt, neden yazılır.
 
+### Aday 1, seri 1 (`r12` `8c64f5f`, dünya v0.13, 14:54–15:06) — **1/3, seri kesildi; benimsenmez**
+
+| Koşu | a) gidiş (rampanın üstünden) | b) dönüş | En büyük konum hatası |
+|---|---|---|---|
+| 1 | `SUCCEEDED`, 0.26 m | `SUCCEEDED`, 0.30 m | 0.13 m |
+| 2 | `SUCCEEDED`, 0.27 m | `ABORTED`, uzak rampanın eteğinde (x 10.3) | 0.41 m |
+| 3 | `SUCCEEDED`, 0.28 m | `ABORTED`, uzak rampanın eteğinde (x 9.5) | 1.06 m |
+
+- **Gidiş 3/3** (taban v0.12 + v0.13: 0/4). Tepede `GridBased` yine yol bulamadı; 10 m'lik yaklaşma araçı platformun uzak kenarına götürdü (x 8.2–8.6), iniş görüldü, araç indi ve hedefe vardı. Rampanın üstünden geçmeyi engelleyen mekanizma buydu.
+- **Dönüşler konumdan düştü:** uzak cepte dönüp batıya, uzak rampaya tırmanırken GLIM koridor boyunca kaydı (koşu 2: +0.36–0.40 m, koşu 3: +0.98 m; `lio_map_bridge` 0.94–1.00 m'lik düzeltmeleri reddetti). Aynı iniş eteği haritada iki yere yazıldı, x ≈ 10.8'de şeridi enlemesine kesen sahte bir dik/engel çizgisi oluştu; araç onun üstünde "map gate: turn zeroed" ve "Collision Ahead" ile kilitlendi.
+- Ön kayda göre ölçüt 2 düştü, aday **benimsenmez**. Ama düşüş sebebi adayın değiştirdiği şey değil; parkur dönüş yönünde hâlâ konum için zayıf.
+
+### Sapma 2: dünya v0.14 (koşudan önce yazıldı, 2026-12-04 ~15:15)
+
+- Tek değişiklik dünyada: duvarlı rampa şeridinin iki yan duvarının **iç yüzüne**, tohumlu, düzensiz aralıklı, sığ (0.1 m) dikey çıkıntılar (pilastr), tam boy (zeminden duvar üstüne). LiDAR'ın kendi yüksekliğinde koridor boyunca özellik; duvar üstü direkler (v0.13) yalnız yukarıda görünüyordu.
+- Şerit yerel olarak 3.0 m'den 2.8 m'ye daralır (araç izi genişliği ~0.77 m).
+- Davranış kodu değişmez. Sıra:
+  1. taban (`develop` `c37bf8c` davranışı, yaklaşma 5 m) v0.14 ×2, keşif: tepede takılma sürüyor mu;
+  2. aday 1 (yaklaşma 10 m) v0.14, **seri 2**: ölçütler 1–4 yukarıdaki gibi, aynen (≥ 4/5, iki düşüşte kesilir; sonra gerileme).
+
 @@R@@
