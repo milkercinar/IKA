@@ -1,6 +1,15 @@
 # `sim-v0.4` Sürüm Kontrol Listesi (simülasyon: sağlamlık, gerçekçi zemin, 25° eğim, hedefe ısrar)
 
-Durum: **KOŞULAR SÜRÜYOR** (2026-12-03). Kayıt: [EXP_RELEASE_005](../../workspaces/rover_core/experiments/EXP_RELEASE_005.md).
+Durum: **YENİ ADAY BEKLİYOR** (2026-12-04). Kayıt: [EXP_RELEASE_005](../../workspaces/rover_core/experiments/EXP_RELEASE_005.md).
+
+- Deneme 1 ve 2 durduruldu.
+- İki kök sebep düzeltildi: EXP_TERRAIN_006 ve EXP_TERRAIN_007 (+010, dik alan köşeleri). Bunlar ve gece işi `develop`'ta (`night/deliver-1`, `night/deliver-2`, ADR "2026-12-04 — Gece").
+- Yeni aday ve deneme 3 Oğuzhan'ın gece ADR kararından sonra seçilir.
+- Kapsama eklenecekler:
+  - tek aşılabilir yükseklik ayarı ve alçak ot şeridi (`test_sim_terrain_low_grass`);
+  - dünya v0.10;
+  - `scan_container`.
+- Negatif parkurda çukura en yakın `base_link` mesafesi raporlanır (gece bulgusu: köprü açıkken 0.60–0.99 m, kapalıyken 0.97–1.02 m, önce 1.08–1.38 m).
 
 - Aday: `develop` `5b6217f` (deneme 2; deneme 1 `627be7e` eğim 8/10 ile düştü). Liste geçerse bu commit (ve yalnız kayıt commit'leri) `main`'e gider; etiket `sim-v0.4`.
 - Sürüm kapsamı ve terfi kararı Oğuzhan'ındır (R18.7). Liste geçince ekip sonuçları getirir ve onay ister, sormadan terfi etmez.
@@ -63,7 +72,8 @@ Durum: **KOŞULAR SÜRÜYOR** (2026-12-03). Kayıt: [EXP_RELEASE_005](../../work
 ## 5. Açık sınırlar (sürüm notuna yazılır)
 
 - Gerçek tankın tırmanma/yan eğim sınırı ve gerçek LiDAR gürültüsü bilinmiyor. 27° ve yakın alan filtresi ayarları sim içindir.
-- Ot: araç yüksek otun girişinde duruyor; ot/kazık ayrımı R17'de.
+- Ot: ~10 cm sık ot geçiliyor (tek ayar `obstacle_min_height_m`, EXP_VEG_002). Araç yüksek otun girişinde duruyor; ot/kazık ayrımı R17'de.
+- "Afallama": şişirilmiş iz bir geçilmez hücreye değince Nav2 kurtarmaları bulunduğu pozda düşüyor (EXP_NAV_003); düzeltme adayı dalda.
 - Uçurum altı hedefi (`test_sim_terrain_negative` c) inişe yol olmadığı için 905 s'de test tarafından iptal ediliyor; davranış `sim-v0.3`'ten beri aynı.
 - Canlı 3B harita ve sebep etiketleri yer istasyonunda henüz gösterilmiyor (Zeynep, HANDOFF 2026-12-03; MQTT 1.2.0).
 - Merdiven (P6), eğimli tarama (P9), yan eğim (P2), taşlık geçit (P8) otonom testleri yok.

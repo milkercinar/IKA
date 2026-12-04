@@ -2,6 +2,12 @@
 
 Durum: Canonical gereksinim ve tasarım (2026-11-24, ADR "R16 Zorlu Arazi Kapsamı"). Uygulama MVP R16'da dilim dilim yapılır. Bu belgedeki sayıların hepsi **simülasyon yer tutucusudur**; gerçek araç ölçümü değildir.
 
+Güncel (2026-12-04, ADR "2026-12-04 — Gece", Proposed):
+
+- Simde tırmanış sınırı 27°'de kaldı. 30° tırmanış simde çalışıyor ama benimsenmedi: yön bilmeyen harita ile 28° yalpa durdurması rampada çelişiyor, çukura yaklaşma da arttı (EXP_TERRAIN_008).
+- Dar hendek köprüsü (`bridge_max_gap_m`, `bridge_landing_m`) kodda, varsayılan kapalı (EXP_TERRAIN_009, EXP_TERRAIN_013).
+- Duvarlı hendek şeridi dünya v0.10'da.
+
 İlgili: [AREA_SURVEY_AND_HAZARD_ROUTING.md](AREA_SURVEY_AND_HAZARD_ROUTING.md) (mayın-farkında tarama kuralları), [ROUGH_TERRAIN_TEST_WORLD.md](../08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md) (test dünyası), [MINE_AWARE_AREA_SURVEY.md](../00_overview/MINE_AWARE_AREA_SURVEY.md).
 
 ## 1. Neden

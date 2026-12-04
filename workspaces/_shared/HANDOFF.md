@@ -1,5 +1,21 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-12-04 — Kapanış çökmesi düzeltmesi (EXP_SHUTDOWN_001) -> İlker; gece sonuçları -> herkes (bilgi)
+
+- Durum: OPEN (İlker'in denemesi)
+- Koordinatör: Oğuzhan Elmas. Gece çalışmasını ekip yaptı.
+- İlker:
+  - `test_sim_colorized_points` kapanışındaki `component_container` −11 çökmesinin sebebi çözüldü. Hazır kap, bileşen kütüphanelerini yürütücüden önce boşaltıyordu; süreç içi iletim nesnelerinin son bırakılışı boşaltılmış kodda çöküyordu.
+  - Düzeltme `develop`'ta: `rover_navigation/scan_container`, yürütücüyü önce yıkar. `lidar_scan_container` artık bununla açılıyor.
+  - Yerli kurulumda @@SHUT@@ koşuda kapanış temiz, −11 sıfır.
+  - İstenen: kendi konteynerinde `test_sim_colorized_points` ×5. Kapanış temiz mi? Sonucu buraya yaz.
+- Herkes (bilgi):
+  - ~10 cm sık ot artık geçiliyor. Tek ayar: `map_projection.yaml` `obstacle_min_height_m` (0.15 m).
+  - Simde eğim sınırı 27°'de kaldı (30° denendi, benimsenmedi).
+  - Dar hendek köprüsü kodda ama kapalı.
+  - Ayrıntı: `DECISIONS.md` "2026-12-04 — Gece" (Proposed, Oğuzhan'ın kararını bekliyor).
+- Mekanik (Ahmet / Sümeyye Sultan Çetinkaya): aşılabilir yükseklik ve yan eğim sınırı için gövde altı açıklığı ve kütle merkezi gerekiyor. Simde gövde altı 0.10 m, aşılabilir yükseklik 0.15 m; ölçüm gelene kadar bu bir risk.
+
 ## 2026-12-03 — Navigasyon başarısızlık nedenleri ve canlı 3B harita -> Zeynep (Ground Station), herkes (bilgi)
 
 - Durum: OPEN (Zeynep'in kısmı)

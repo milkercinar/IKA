@@ -1,5 +1,24 @@
 # Worklog - Rover Core
 
+## 2026-12-03/04 (gece) - Onaysız gece: ot için tek ayar, dik alan köşeleri; 30° ve hendek köprüsü benimsenmedi; "afallama" yeniden üretildi
+
+- İnsan sorumlu: Oğuzhan Elmas (gece talimatı: "Benden onay isteme ... tank hemen afallayıp hareket edemiyor. Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı (teslim `night/deliver-1`, `night/deliver-2`; adaylar `feature/nav-escape2`, `feature/bridge-landing`, `feature/roll-stop`)
+- Yapılanlar ve sonuçlar:
+  - **Benimsendi, `develop`'ta:**
+    - EXP_VEG_002, tek aşılabilir yükseklik ayarı: alçak ot 5/5;
+    - EXP_TERRAIN_010, dik alan köşeleri: eğim 10/10, dağ 5/5;
+    - EXP_SHUTDOWN_001, `scan_container`: kapanış çökmesi 0.
+  - **Benimsenmedi:**
+    - EXP_TERRAIN_008, simde 30°: tırmanış 5/5 ama rampada yalpa kilidi 2/5 ve çukura 0.97 m. 27°'ye dönüldü.
+    - EXP_TERRAIN_009, dar hendek köprüsü: gövde çukur kenarını 2/4 aştı. Kod var, varsayılan kapalı.
+  - **Koşulmadı (gerekçeli):** EXP_TERRAIN_011 (yalpa = harita sınırı), EXP_TERRAIN_012 (duvarlı hendek kendi adayıyla).
+  - **Sürüyor / aday:**
+    - EXP_TERRAIN_013, köprü + iniş şartı, duvarlı hendek: @@T013@@;
+    - EXP_NAV_003, afallama: taban 0/2 (araç kıpırdamıyor), aday @@NAV@@.
+- Sonuç: Sabah Oğuzhan'ın kararına açık ADR "2026-12-04 — Gece" (Proposed).
+
 ## 2026-12-03 (akşam) - `sim-v0.4` deneme 2, iniş takılmasının iki sebebi, PR #63 yerli sınaması
 
 - İnsan sorumlu: Oğuzhan Elmas ("tamam devam et, durma"; (e) sınırı 4.5 m onayı; dik hücre filtresi onayı)
