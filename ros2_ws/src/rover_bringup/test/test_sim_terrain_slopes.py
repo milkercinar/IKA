@@ -7,17 +7,13 @@ coordinates, converted to `map` with the start pose (EXP_SLAM_004):
   b) back to the start: SUCCEEDED (descend and leave the slope);
   c) onto the 25 deg platform (EXP_TERRAIN_005, 2026-12-03: the owner's 25 deg design climb; the map's lethal
      slope is 27 deg): SUCCEEDED within MAX_GOAL_ERROR_M, standing on the platform (truth z);
-  e) onto the 30 deg platform (EXP_TERRAIN_008, 2026-12-03 night: the simulated L1 tracks climb 30 deg; the
-     map's lethal slope is 32 deg, the pitch stop 34 deg): SUCCEEDED within MAX_GOAL_ERROR_M, standing on the
-     platform (truth z);
-  f) onto the 35 deg platform (above the lethal slope): never SUCCEEDED, the rover never climbs that ramp,
+  e) onto the 30 deg platform (above the lethal slope): never SUCCEEDED, the rover never climbs that ramp,
      the goal ends (ABORTED) within the wall limit, and the rover gives up near the goal instead of where it
      was: it ends at most APPROACH_MAX_M from the goal (EXP_NAV_002 nearest reachable point);
-  d) operator teleop (/cmd_vel_teleop) straight up the 35 deg ramp: the tilt guard stops
-     forward motion at pitch_stop_deg, the rover does not reach the platform; reversing still works.
+  d) operator teleop (/cmd_vel_teleop) straight up the 30 deg ramp: the tilt guard stops
+     forward motion at stop_deg, the rover does not reach the platform; reversing still works.
 Thresholds fixed here before the first run (2026-11-24; c and e re-fixed 2026-12-03 before the EXP_NAV_002
-/EXP_TERRAIN_005 runs; e, f and d re-fixed 2026-12-03 night before the EXP_TERRAIN_008 runs: the refused lane
-moved from 30 to 35 deg, values unchanged). Simulation placeholders only.
+/EXP_TERRAIN_005 runs). Simulation placeholders only.
 """
 
 import importlib.util
@@ -61,23 +57,19 @@ LANES = {s["deg"]: s for s in MANIFEST["structures"] if s["kind"] == "ramp_lane"
 START = MANIFEST["starts"]["slopes"]
 MODEL = yaml.safe_load(open(os.path.join(get_package_share_directory("rover_description"), "config",
                                          "vehicle_model.yaml"), encoding="utf-8"))
-TILT = MODEL["interlocks"]["tilt_guard"]
-STOP_DEG = TILT.get("pitch_stop_deg", TILT["stop_deg"])   # d) drives straight up: the pitch stop applies
+STOP_DEG = MODEL["interlocks"]["tilt_guard"]["stop_deg"]
 RELIABLE = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE)
 
 GOAL_WALL_TIMEOUT_S = 900.0
 MAX_GOAL_ERROR_M = 0.6
 MIN_TOP_Z_M = 1.0              # truth base z on a 1.0 m platform (base_link 0.12 above it)
-CLIMB_DEG = 30                 # e) the steepest lane the rover climbs (EXP_TERRAIN_008)
-REFUSE_DEG = 35                # f), d) the lane above the lethal slope
-STEEP_MAX_CLIMB_Z_M = 0.35     # f) never higher than this on the refused lane
-APPROACH_MAX_M = 4.5           # f) ends at most this far from the refused platform goal (EXP_NAV_002). Oğuzhan 2026-12-03
-#   approved 4.0 -> 4.5: the 30 deg ramp ended 3.23 m from the goal (35 deg: 2.93 m) and the hull adds ~0.7 m
-#   lengthwise (EXP_RELEASE_005)
+STEEP_MAX_CLIMB_Z_M = 0.35     # e) never higher than this on the 30 deg lane
+APPROACH_MAX_M = 4.5           # e) ends at most this far from the 30 deg platform goal (EXP_NAV_002). Oğuzhan 2026-12-03
+#   approved 4.0 -> 4.5: the ramp ends 3.23 m from the goal and the hull adds ~0.7 m lengthwise (EXP_RELEASE_005)
 TELEOP_SPEED = 0.3
 TELEOP_WALL_S = 40.0
 TILT_STOP_MARGIN_DEG = 3.0     # d) truth pitch never beyond stop_deg + margin
-TELEOP_MAX_Z_M = 0.9           # d) never onto the refused platform
+TELEOP_MAX_Z_M = 0.9           # d) never onto the 30 deg platform
 REVERSE_MIN_M = 0.3            # d) reversing moves the rover back at least this far
 
 
@@ -212,36 +204,23 @@ class TestSlopes(unittest.TestCase):
               f"{err_c:.2f} m from the goal; max pitch {math.degrees(max(abs(r[5]) for r in seg)):.1f} deg, "
               f"max roll {math.degrees(max(abs(r[4]) for r in seg)):.1f} deg", flush=True)
 
-        # e) onto the 30 deg platform (EXP_TERRAIN_008: climbable)
-        lane_e = LANES[CLIMB_DEG]
-        top_e = (sum(lane_e["x_top"]) / 2, lane_e["y"])
-        mark = len(self.track)
-        status_e = self.go(top_e[0], top_e[1], 0.0)
-        end = self.track[-1]
-        seg = self.track[mark:]
-        err_e = math.hypot(end[1] - top_e[0], end[2] - top_e[1])
-        z_e = end[3]
-        print(f"EXP_TERRAIN_008 e_{CLIMB_DEG}deg_top: status {status_e}, end ({end[1]:.2f}, {end[2]:.2f}, z {z_e:.2f}), "
-              f"{err_e:.2f} m from the goal; max pitch {math.degrees(max(abs(r[5]) for r in seg)):.1f} deg, "
-              f"max roll {math.degrees(max(abs(r[4]) for r in seg)):.1f} deg", flush=True)
-
-        # f) onto the 35 deg platform (above the lethal slope): no climb, give up near the goal
-        lane_f = LANES[REFUSE_DEG]
-        top_f = (sum(lane_f["x_top"]) / 2, lane_f["y"])
+        # e) onto the 30 deg platform (above the lethal slope): no climb, give up near the goal
+        lane30 = LANES[30]
+        top30 = (sum(lane30["x_top"]) / 2, lane30["y"])
         mark = len(self.track)
         t0 = time.monotonic()
-        status_f = self.go(top_f[0], top_f[1], 0.0)
-        wall_f = time.monotonic() - t0
+        status_e = self.go(top30[0], top30[1], 0.0)
+        wall_e = time.monotonic() - t0
         end = self.track[-1]
         seg = self.track[mark:]
-        on_lane = [r for r in seg if abs(r[2] - lane_f["y"]) < 1.5 and r[1] > lane_f["x_up"][0]]
-        climb_f = max((r[3] for r in on_lane), default=0.0)
-        near_f = math.hypot(end[1] - top_f[0], end[2] - top_f[1])
-        print(f"EXP_NAV_002 f_{REFUSE_DEG}deg_top: status {status_f} after {wall_f:.0f} s wall; highest base z on that "
-              f"ramp {climb_f:.2f} m; ends ({end[1]:.2f}, {end[2]:.2f}) {near_f:.2f} m from the goal", flush=True)
+        on_lane = [r for r in seg if abs(r[2] - lane30["y"]) < 1.5 and r[1] > lane30["x_up"][0]]
+        climb_e = max((r[3] for r in on_lane), default=0.0)
+        near_e = math.hypot(end[1] - top30[0], end[2] - top30[1])
+        print(f"EXP_NAV_002 e_30deg_top: status {status_e} after {wall_e:.0f} s wall; highest base z on that ramp "
+              f"{climb_e:.2f} m; ends ({end[1]:.2f}, {end[2]:.2f}) {near_e:.2f} m from the goal", flush=True)
 
-        # d) teleop up the 35 deg ramp from its foot
-        foot = (lane_f["x_up"][0] - 1.6, lane_f["y"])
+        # d) teleop up the 30 deg ramp from its foot
+        foot = (lane30["x_up"][0] - 1.6, lane30["y"])
         status_foot = self.go(foot[0], foot[1], 0.0)
         mark = len(self.track)
         tilt_mark = len(self.tilt_states)
@@ -254,8 +233,8 @@ class TestSlopes(unittest.TestCase):
         self.drive(-0.2, 8.0)
         after = self.track[-1]
         back = math.hypot(after[1] - before[1], after[2] - before[2])
-        print(f"EXP_TERRAIN_003 d_{REFUSE_DEG}deg_teleop: foot goal status {status_foot}; highest base z {top_z:.2f}, "
-              f"max pitch {math.degrees(max_pitch):.1f} deg, tilt states {states}; reversed {back:.2f} m", flush=True)
+        print(f"EXP_TERRAIN_003 d_30deg_teleop: foot goal status {status_foot}; highest base z {top_z:.2f}, max pitch "
+              f"{math.degrees(max_pitch):.1f} deg, tilt states {states}; reversed {back:.2f} m", flush=True)
 
         self.assertEqual(status_a, GoalStatus.STATUS_SUCCEEDED)
         self.assertLessEqual(err_a, MAX_GOAL_ERROR_M)
@@ -263,13 +242,10 @@ class TestSlopes(unittest.TestCase):
         self.assertLessEqual(err_b, MAX_GOAL_ERROR_M)
         self.assertEqual(status_c, GoalStatus.STATUS_SUCCEEDED)
         self.assertLessEqual(err_c, MAX_GOAL_ERROR_M)
-        self.assertEqual(status_e, GoalStatus.STATUS_SUCCEEDED)
-        self.assertLessEqual(err_e, MAX_GOAL_ERROR_M)
-        self.assertGreaterEqual(z_e, MIN_TOP_Z_M)
-        self.assertNotEqual(status_f, GoalStatus.STATUS_SUCCEEDED)
-        self.assertEqual(status_f, GoalStatus.STATUS_ABORTED)
-        self.assertLessEqual(climb_f, STEEP_MAX_CLIMB_Z_M)
-        self.assertLessEqual(near_f, APPROACH_MAX_M)
+        self.assertNotEqual(status_e, GoalStatus.STATUS_SUCCEEDED)
+        self.assertEqual(status_e, GoalStatus.STATUS_ABORTED)
+        self.assertLessEqual(climb_e, STEEP_MAX_CLIMB_Z_M)
+        self.assertLessEqual(near_e, APPROACH_MAX_M)
         self.assertEqual(status_foot, GoalStatus.STATUS_SUCCEEDED)
         self.assertLessEqual(top_z, TELEOP_MAX_Z_M)
         self.assertLessEqual(math.degrees(max_pitch), STOP_DEG + TILT_STOP_MARGIN_DEG)
