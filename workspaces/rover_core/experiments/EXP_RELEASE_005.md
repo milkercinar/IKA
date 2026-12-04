@@ -75,3 +75,11 @@ Aşama 1'in ilk üç parkuru koşuldu (30 koşu); her biri ölçütün tam sın�
 - EXP_TERRAIN_006 ölçüt 3 (koşu başına atlanan tarama ≤ 40): eğimde en çok 1, dağ ve pürüzde 0.
 - Seri burada durduruldu. Üç parkur sınırdaydı ve iki kök sebep için düzeltme hazırdı; yeni bir adayla baştan koşmak daha anlamlı.
 - Sonraki aday: EXP_TERRAIN_007 + EXP_SHUTDOWN_001 (ve gece işleri) birlikte. `sim-v0.4` yükseltmesi Oğuzhan'ın onayını bekler.
+
+### Deneme 3 ön kaydı (2026-12-04 17:45, koşudan önce sabit)
+
+- Oğuzhan (2026-12-04 ~16:10): "3b lidara kadar bütün testleri vs. yap bitir düzelt ... beni bekleme devam et".
+- Aday: `develop` `c37bf8c`. Deneme 2'den bu yana girenler: dik alan köşeleri (EXP_TERRAIN_010), kapanış düzeltmesi (EXP_SHUTDOWN_001), ot için tek aşılabilir yükseklik ayarı (EXP_VEG_002), gölge hafızası (EXP_NAV_005).
+- Ölçütler, aşamalar ve altyapı kuralı yukarıdaki ön kayıtla **aynı** (ölçüt 1–5). Betik `~/ika_r18_runs/v04c/run.sh` (deneme 2'nin `v04b/run.sh` kopyası).
+- Ağaç tam derlenir (`colcon build --symlink-install`, bütün paketler).
+- Bu deneme yalnız sınamadır. `sim-v0.4` yükseltmesi (main + etiket) liste geçse bile Oğuzhan'ın onayını bekler.
