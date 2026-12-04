@@ -98,11 +98,11 @@ Aday `ee8a593` (`feature/ditch-crossing`), dünya v0.9, yerli koşucu, `~/ika_r1
 | 3 | **`FAILED`** | **0.60 m** | **502** | 1.79 m |
 
 | 4 | **`FAILED`** | **0.79 m** | **195** | 2.28 m |
-| 5 | kesildi (06:14): ölçüt 3 iki düşüşle zaten tutamaz; Gazebo sırası ayırt edici koşulara verildi | | | |
+| 5 | kesildi (06:12): ölçüt 3 iki düşüşle zaten tutamaz; Gazebo sırası ayırt edici koşulara verildi | | | |
 
 **Ölçüt 3 düştü (2/4).** Köprü bu haliyle benimsenmez. EXP_TERRAIN_008'in negatif denetimi de bu seriye bağlıydı.
 
-**Ayırt edici koşular (ön kayıt, 2026-12-04 06:15, koşudan önce):**
+**Ayırt edici koşular (ön kayıt, 2026-12-04 06:11, koşudan önce):**
 
 - Aday `db6ac34` = `ee8a593` + yalnız `bridge_max_gap_m: 0.0` (dal `diag/bridge-off`).
 - `test_sim_terrain_negative` ×2, `~/ika_r18_runs/night/t009off`.
