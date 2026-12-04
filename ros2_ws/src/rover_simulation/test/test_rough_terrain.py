@@ -225,8 +225,33 @@ def test_v09_ditch_lane_keeps_every_earlier_object_and_has_a_narrow_trench_and_a
     run = cfg["deck_height_m"] / math.tan(math.radians(cfg["dip"]["deg"]))
     assert math.isclose(dip["x_down"][1] - dip["x_down"][0], run, abs_tol=1e-3)
     assert math.isclose(dip["x_bottom"][1] - dip["x_bottom"][0], cfg["dip"]["bottom_m"], abs_tol=1e-3)
-    walls = [(z, sz) for name, x, y, z, p, sx, sy, sz in boxes(sdf) if name.startswith("ditch_dip_wall_")]
-    assert len(walls) == 2 and all(math.isclose(z + sz / 2, cfg["deck_height_m"], abs_tol=1e-3) for z, sz in walls)
     assert "ditch_field" in manifest["starts"]
     goal = s["ditch_field_goal"]["xy"]
     assert dip["x_up"][1] < goal[0] < s["ditch_deck"]["polygon"][1][0]
+
+
+def test_v010_ditch_lane_is_walled_so_the_only_ground_route_is_the_start_pocket():
+    """EXP_TERRAIN_012: v0.10 changes only the ditch lane's walls (v0.9's dip walls give way to an enclosure flush
+    with the deck sides and its east end, around the start pocket); every other model is byte-identical."""
+    v09 = {**CONFIG, "courses": {**CONFIG["courses"], "ditch_field": {
+        k: v for k, v in CONFIG["courses"]["ditch_field"].items() if k != "enclosure"}}}
+    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
+    before, (sdf, manifest, _) = models(gen.generate(v09)[0]), gen.generate(CONFIG)
+    after = models(sdf)
+    assert set(before) - set(after) == {"ditch_dip_wall_s", "ditch_dip_wall_n"}
+    assert set(after) - set(before) == {"ditch_wall_s", "ditch_wall_n", "ditch_wall_w", "ditch_wall_e"}
+    assert all(after[k] == v for k, v in before.items() if k in after)
+    cfg = CONFIG["courses"]["ditch_field"]
+    enc, half = cfg["enclosure"], cfg["lane_width_m"] / 2
+    walls = {name: (x, y, z, sx, sy, sz) for name, x, y, z, p, sx, sy, sz in boxes(sdf) if name.startswith("ditch_wall_")}
+    oy = cfg["origin"][1]
+    assert all(math.isclose(z + sz / 2, enc["height_m"], abs_tol=1e-3) for x, y, z, sx, sy, sz in walls.values())
+    assert enc["height_m"] > cfg["deck_height_m"]
+    assert math.isclose(walls["ditch_wall_n"][1] - walls["ditch_wall_n"][4] / 2, oy + half, abs_tol=1e-3)  # flush
+    assert math.isclose(walls["ditch_wall_s"][1] + walls["ditch_wall_s"][4] / 2, oy - half, abs_tol=1e-3)
+    s = {x["id"]: x for x in manifest["structures"]}
+    start, goal = manifest["starts"]["ditch_field"], s["ditch_field_goal"]["xy"]
+    x_w = walls["ditch_wall_w"][0] + walls["ditch_wall_w"][3] / 2
+    x_e = walls["ditch_wall_e"][0] - walls["ditch_wall_e"][3] / 2
+    assert x_w < start[0] < cfg["origin"][0] and goal[0] < x_e          # start in the pocket, goal inside
+    assert goal[0] - cfg["origin"][0] > 5.0 + 1.0                        # pocket ground beyond the 5 m fallback

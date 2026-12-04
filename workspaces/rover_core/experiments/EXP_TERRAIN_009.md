@@ -78,4 +78,17 @@ Düşerse:
 
 ## Sonuçlar
 
-(koşudan sonra)
+Aday `ee8a593` (`feature/ditch-crossing`), dünya v0.9, yerli koşucu, `~/ika_r18_runs/night/t009`.
+
+### Ölçüt 2: `test_sim_terrain_ditch` — **geçersiz parkur, seri 1. koşudan sonra kesildi**
+
+- Koşu 1 (04:58) `FAILED`: araç güverteye hiç çıkmadı.
+  - Zeminden güvertenin yanından dolaştı ve hedefe 2.74 m kala durdu.
+  - Hedefe ısrar kuralı (5 m içindeki en yakın ulaşılabilir nokta) güvertenin yanındaki zemini buldu.
+- v0.9 parkuru "tek yol hendek ve çukurdan" değildi. Köprüyü sınamıyordu; kalan koşular aynı sonucu verirdi.
+- Açık düzlükte GLIM başta dejenere oldu; konum hatası en çok 2.65 m.
+- **Sapma (2026-12-04 05:00):** seri kesildi. Düzeltilmiş (duvarlı) parkur EXP_TERRAIN_012'de ayrı ön kayıtla koşulur. Bu deneyin eşikleri orada aynen kullanılır.
+
+### Ölçüt 3: `test_sim_terrain_negative` ×5
+
+(sürüyor)

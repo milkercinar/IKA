@@ -604,8 +604,9 @@ def ditch_field(w: World, cfg):
     bottom1 = b1 + run + dip["bottom_m"]
     c0 = w.ramp("ditch_dip_up", bottom1, oy, 0.0, h, theta, width)
     wt = dip["wall_thickness_m"]
-    for side, sy in (("s", oy - half - wt / 2), ("n", oy + half + wt / 2)):
-        w.box(f"ditch_dip_wall_{side}", ((b1 + c0) / 2, sy, h / 2), (0, 0, 0), (c0 - b1, wt, h), "wall")
+    if "enclosure" not in cfg:     # v0.9: walls at deck height beside the dip only
+        for side, sy in (("s", oy - half - wt / 2), ("n", oy + half + wt / 2)):
+            w.box(f"ditch_dip_wall_{side}", ((b1 + c0) / 2, sy, h / 2), (0, 0, 0), (c0 - b1, wt, h), "wall")
     w.structures.append({"id": "ditch_dip", "kind": "ditch_dip", "deg": dip["deg"], "depth_m": h,
                          "polygon": rect(b1, c0, oy - half, oy + half),
                          "x_down": [round(b1, 4), round(b1 + run, 4)], "x_bottom": [round(b1 + run, 4), round(bottom1, 4)],
@@ -615,9 +616,24 @@ def ditch_field(w: World, cfg):
     w.structures.append({"id": "ditch_deck", "kind": "deck", "height_m": h, "polygon": rect(x, c1, oy - half, oy + half)})
     w.structures.append({"id": "ditch_field_goal", "kind": "goal", "xy": [round(c1 - cfg["goal_from_end_m"], 3), oy],
                          "polygon": rect(c0, c1, oy - half, oy + half)})
-    w.hazards.append({"id": "ditch_deck_edge", "kind": "cliff_edge", "drop_m": h,
-                      "polygon": rect(x, c1, oy - half, oy + half),
-                      "note": "leaving the deck sideways or past its east end is a fall"})
+    enc = cfg.get("enclosure")
+    if enc is None:
+        w.hazards.append({"id": "ditch_deck_edge", "kind": "cliff_edge", "drop_m": h,
+                          "polygon": rect(x, c1, oy - half, oy + half),
+                          "note": "leaving the deck sideways or past its east end is a fall"})
+        return
+    # v0.10 (EXP_TERRAIN_012): v0.9's open deck sides let the rover drive around the deck on the ground and stop
+    # beside the goal (the 5 m nearest-reachable fallback), and the open plain left GLIM degenerate. Walls
+    # enclose the start pocket and the whole lane flush with the deck sides and its east end: the only ground
+    # the rover reaches is the start pocket, ~17 m from the goal, and the walls give LiDAR features.
+    x_w = ox - enc["pocket_m"]
+    hw, ew = enc["height_m"], enc["thickness_m"]
+    for side, sy in (("s", oy - half - ew / 2), ("n", oy + half + ew / 2)):
+        w.box(f"ditch_wall_{side}", ((x_w + c1) / 2, sy, hw / 2), (0, 0, 0), (c1 - x_w, ew, hw), "wall")
+    for side, sx in (("w", x_w - ew / 2), ("e", c1 + ew / 2)):
+        w.box(f"ditch_wall_{side}", (sx, oy, hw / 2), (0, 0, 0), (ew, width + 2 * ew, hw), "wall")
+    w.structures.append({"id": "ditch_enclosure", "kind": "wall", "height_m": hw,
+                         "polygon": rect(x_w - ew, c1 + ew, oy - half - ew, oy + half + ew)})
 
 
 def slippery_field(w: World, cfg):
