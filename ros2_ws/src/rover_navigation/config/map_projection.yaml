@@ -64,6 +64,9 @@ map_projection:
     # EXP_TERRAIN_009 value.
     bridge_max_gap_m: 0.0
     bridge_cost: 0.9
+    # Proposed fix (2026-12-04, unit-tested, not yet run in the simulation): each edge must continue outwards for
+    # bridge_landing_m at its level, so a lone return inside a wide pit is not a far edge.
+    bridge_landing_m: 0.4
     overhead_above_base_m: 0.5   # canopy fallback only for local ground this far above base_link (R16)
     ground_max_slope_deg: 40.0   # local ground follows surfaces up to this slope (R16: ramps are not obstacles)
     ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)

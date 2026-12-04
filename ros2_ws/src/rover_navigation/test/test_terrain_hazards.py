@@ -514,3 +514,30 @@ def test_bridge_needs_close_level_ends_below_canopy_and_a_floor_below_the_rover(
     out_of_view = np.zeros(deck.shape, dtype=bool)
     assert not th.bridge_narrow_gaps(deck, unobserved, 3, 0.2, unseen_ok=out_of_view)[0].any()
     assert th.bridge_narrow_gaps(deck, unobserved, 3, 0.2, unseen_ok=~out_of_view)[0][:, 10:12].all()
+
+
+def test_bridge_landing_rejects_a_lone_return_inside_a_wide_pit_and_keeps_the_narrow_trench():
+    """2026-12-04 pit-edge finding (EXP_TERRAIN_009 negative runs): a lone deck-level return 3 cells inside a
+    10-cell pit (the far wall's rim seen through the pit) turned the near rim's gap into a "narrow trench" and
+    extended the rim into the pit. With landing_cells each edge must continue outwards at its level: the lone
+    return is not an edge any more, a narrow trench between two decks still is."""
+    deck = np.full((20, 40), 0.5)
+    valid = np.ones(deck.shape, dtype=bool)
+    pit = deck.copy()
+    pit[:, 10:20] = np.nan                        # never returned, 10 cells wide
+    v = valid.copy()
+    v[:, 10:20] = False
+    pit[:, 13] = 0.5                               # lone deck-level return inside the pit
+    v[:, 13] = True
+    assert th.bridge_narrow_gaps(pit, v, 3, 0.2)[0][:, 10:13].all()           # the finding, no landing check
+    assert not th.bridge_narrow_gaps(pit, v, 3, 0.2, landing_cells=2)[0].any()
+
+    trench = deck.copy()
+    trench[:, 10:12] = 0.0
+    bridged, _ = th.bridge_narrow_gaps(trench, valid, 3, 0.2, landing_cells=2)
+    assert bridged[:, 10:12].all() and bridged.sum() == 2 * 20
+    edge = deck.copy()
+    edge[:, 10:12] = 0.0
+    edge[:, 13:] = 0.0                             # only one deck cell beyond the trench: no landing
+    edge[:, 12] = 0.5
+    assert not th.bridge_narrow_gaps(edge, valid, 3, 0.2, landing_cells=2)[0][:, 10:12].any()

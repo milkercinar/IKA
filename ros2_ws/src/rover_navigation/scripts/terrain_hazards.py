@@ -223,7 +223,7 @@ def _shift(a: np.ndarray, k: int, axis: int, fill):
 
 def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, max_step_m: float,
                        end_ok: np.ndarray | None = None, unseen_ok: np.ndarray | None = None,
-                       end_max: float = np.inf, floor_max: float = np.inf):
+                       end_max: float = np.inf, floor_max: float = np.inf, landing_cells: int = 0):
     """EXP_TERRAIN_009: a narrow gap the tracks span. Along a grid row or column, a run of at most max_cells
     gap cells between two end cells is bridged: its cells take the mean end height.
     - ends: valid, end_ok (e.g. seen from close by), not above end_max (a canopy), heights within max_step_m;
@@ -231,7 +231,9 @@ def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, ma
       rover's own level: the ground between two boulders is not a gap), or not valid and unseen_ok (never
       returned although in the near view).
     A wider run (a pit, a wide trench), unequal ends (a cliff edge, a drop to lower ground) or any end that is
-    itself in a hole keep the gap. Returns (bridged mask, heights with the bridged cells set)."""
+    itself in a hole keep the gap. landing_cells > 0 (2026-12-04, pit-edge finding): each end must continue
+    outwards for that many further end cells within max_step_m of it, so a lone return inside a wide pit (the far
+    wall's rim) is not a far edge. Returns (bridged mask, heights with the bridged cells set)."""
     bridged = np.zeros(height.shape, dtype=bool)
     out = np.array(height, dtype=float, copy=True)
     if max_cells <= 0:
@@ -244,8 +246,17 @@ def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, ma
     with np.errstate(invalid="ignore"):
         deep = valid & (h < floor_max)
     for axis in (0, 1):
-        ends_b = {d: (_shift(ends, -d, axis, False), _shift(h, -d, axis, np.nan)) for d in range(1, max_cells + 1)}
-        ends_f = {d: (_shift(ends, d, axis, False), _shift(h, d, axis, np.nan)) for d in range(1, max_cells + 1)}
+        def landed(d):
+            """Ends at offset d whose next landing_cells cells outwards (away from the gap) are ends at its level."""
+            v, hv = _shift(ends, d, axis, False), _shift(h, d, axis, np.nan)
+            step = 1 if d > 0 else -1
+            for k in range(1, landing_cells + 1):
+                vk, hk = _shift(ends, d + step * k, axis, False), _shift(h, d + step * k, axis, np.nan)
+                with np.errstate(invalid="ignore"):
+                    v = v & vk & (np.abs(hk - hv) <= max_step_m)
+            return v, hv
+        ends_b = {d: landed(-d) for d in range(1, max_cells + 1)}
+        ends_f = {d: landed(d) for d in range(1, max_cells + 1)}
         gap_cells = {j: (_shift(unseen, j, axis, False), _shift(deep, j, axis, False), _shift(h, j, axis, np.nan))
                      for j in range(-max_cells + 1, max_cells)}
         level = np.full(height.shape, np.nan)
