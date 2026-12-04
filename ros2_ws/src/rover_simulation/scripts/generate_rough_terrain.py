@@ -636,6 +636,35 @@ def ditch_field(w: World, cfg):
                          "polygon": rect(x_w - ew, c1 + ew, oy - half - ew, oy + half + ew)})
 
 
+def walled_ramp(w: World, cfg):
+    """EXP_NAV_006 (Oğuzhan 2026-12-04: "rampadan geçmesini istediğimde durdu arkasını döndü"): a ramp lane closed
+    by walls on both sides, so the only way to the goal is over it: up cfg['deg'], across a platform, down the same
+    angle into a walled pocket with the goal. From the platform the far descent is hidden until the rover is close
+    to the edge (EXP_NAV_004). Walls also enclose the start pocket. Simulation placeholders, not a capability claim."""
+    ox, oy = cfg["origin"]
+    h, width, plat = cfg["height_m"], cfg["lane_width_m"], cfg["platform_m"]
+    half = width / 2
+    th = math.radians(cfg["deg"])
+    x_top = w.ramp("walled_ramp_up", ox, oy, 0.0, h, th, width)
+    w.box("walled_ramp_top", (x_top + plat / 2, oy, h / 2), (0, 0, 0), (plat, width, h), "plateau")
+    x_end = w.ramp("walled_ramp_down", x_top + plat, oy, 0.0, h, th, width, ascending=False)
+    x_e = x_end + cfg["far_pocket_m"]
+    x_w = ox - cfg["pocket_m"]
+    hw, ew = cfg["wall_height_m"], cfg["wall_thickness_m"]
+    for side, sy in (("s", oy - half - ew / 2), ("n", oy + half + ew / 2)):
+        w.box(f"walled_ramp_wall_{side}", ((x_w + x_e) / 2, sy, hw / 2), (0, 0, 0), (x_e - x_w, ew, hw), "wall")
+    for side, sx in (("w", x_w - ew / 2), ("e", x_e + ew / 2)):
+        w.box(f"walled_ramp_wall_{side}", (sx, oy, hw / 2), (0, 0, 0), (ew, width + 2 * ew, hw), "wall")
+    w.structures.append({"id": "walled_ramp", "kind": "ramp_lane_walled", "deg": cfg["deg"], "height_m": h,
+                         "polygon": rect(ox, x_end, oy - half, oy + half),
+                         "x_up": [ox, round(x_top, 4)], "x_top": [round(x_top, 4), round(x_top + plat, 4)],
+                         "x_down": [round(x_top + plat, 4), round(x_end, 4)], "y": oy})
+    w.structures.append({"id": "walled_ramp_enclosure", "kind": "wall", "height_m": hw,
+                         "polygon": rect(x_w - ew, x_e + ew, oy - half - ew, oy + half + ew)})
+    w.structures.append({"id": "walled_ramp_goal", "kind": "goal", "xy": [round(x_end + cfg["goal_from_foot_m"], 3), oy],
+                         "polygon": rect(x_end, x_e, oy - half, oy + half)})
+
+
 def slippery_field(w: World, cfg):
     """R18.5 Z4: a low-friction lane (mud / wet grass placeholder): a flat mesh slab cfg['raise_m'] above the
     ground with a tapered rim and friction cfg['mu'], so the tracks slip on it. Simulation placeholder."""
@@ -862,6 +891,8 @@ def generate(config: dict):
         tall_grass_field(w, courses["low_grass_field"], name="low_grass")
     if "ditch_field" in courses:
         ditch_field(w, courses["ditch_field"])
+    if "walled_ramp" in courses:
+        walled_ramp(w, courses["walled_ramp"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,

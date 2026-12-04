@@ -255,3 +255,33 @@ def test_v010_ditch_lane_is_walled_so_the_only_ground_route_is_the_start_pocket(
     x_e = walls["ditch_wall_e"][0] - walls["ditch_wall_e"][3] / 2
     assert x_w < start[0] < cfg["origin"][0] and goal[0] < x_e          # start in the pocket, goal inside
     assert goal[0] - cfg["origin"][0] > 5.0 + 1.0                        # pocket ground beyond the 5 m fallback
+
+
+def test_v012_walled_ramp_lane_adds_only_its_own_models_and_the_only_way_is_over_the_ramp():
+    """EXP_NAV_006: v0.12 adds a 25 deg ramp lane walled on both sides (start pocket west, goal pocket east);
+    every earlier model is byte-identical."""
+    v010 = {**CONFIG, "courses": {k: v for k, v in CONFIG["courses"].items() if k != "walled_ramp"},
+            "starts": {k: v for k, v in CONFIG["starts"].items() if k != "walled_ramp"}}
+    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
+    before, (sdf, manifest, _) = models(gen.generate(v010)[0]), gen.generate(CONFIG)
+    after = models(sdf)
+    assert set(before) <= set(after) and all(after[k] == v for k, v in before.items())
+    assert set(after) - set(before) == {"walled_ramp_up", "walled_ramp_top", "walled_ramp_down", "walled_ramp_wall_s",
+                                        "walled_ramp_wall_n", "walled_ramp_wall_w", "walled_ramp_wall_e"}
+    cfg = CONFIG["courses"]["walled_ramp"]
+    half, oy = cfg["lane_width_m"] / 2, cfg["origin"][1]
+    walls = {name: (x, y, z, sx, sy, sz) for name, x, y, z, p, sx, sy, sz in boxes(sdf)
+             if name.startswith("walled_ramp_wall_")}
+    assert all(math.isclose(z + sz / 2, cfg["wall_height_m"], abs_tol=1e-3) for x, y, z, sx, sy, sz in walls.values())
+    assert cfg["wall_height_m"] > cfg["height_m"]
+    assert math.isclose(walls["walled_ramp_wall_n"][1] - walls["walled_ramp_wall_n"][4] / 2, oy + half, abs_tol=1e-3)
+    assert math.isclose(walls["walled_ramp_wall_s"][1] + walls["walled_ramp_wall_s"][4] / 2, oy - half, abs_tol=1e-3)
+    s = {x["id"]: x for x in manifest["structures"]}
+    lane, goal, start = s["walled_ramp"], s["walled_ramp_goal"]["xy"], manifest["starts"]["walled_ramp"]
+    x_w = walls["walled_ramp_wall_w"][0] + walls["walled_ramp_wall_w"][3] / 2
+    x_e = walls["walled_ramp_wall_e"][0] - walls["walled_ramp_wall_e"][3] / 2
+    assert x_w < start[0] < lane["x_up"][0] and lane["x_down"][1] < goal[0] < x_e
+    run = cfg["height_m"] / math.tan(math.radians(cfg["deg"]))
+    assert math.isclose(lane["x_up"][1] - lane["x_up"][0], run, abs_tol=1e-3)
+    assert math.isclose(lane["x_down"][1] - lane["x_down"][0], run, abs_tol=1e-3)
+    assert math.hypot(220.0 - cfg["origin"][0], 0.0 - oy) > 160.0           # far from the Z6 plain start
