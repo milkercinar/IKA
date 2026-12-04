@@ -567,3 +567,32 @@ def test_keep_bridges_holds_a_bridged_trench_when_the_bridge_test_fails_later_an
     h2[0, 3] = deck
     b, out, mem, mem_level = th.keep_bridges(np.zeros_like(later), h2, h2, valid, mem, mem_level, 0.2)
     assert b[0, 2] and not b[0, 3] and np.isclose(out[0, 3], deck)
+
+
+def test_bridge_gap_height_takes_a_wall_face_edge_cell_into_the_gap_and_keeps_flat_ground_and_wide_pits():
+    """EXP_TERRAIN_019 (t018diag, return leg): the trench wall seen face-on lies on a cell border, so the edge cell
+    voted a surface partway down the face (0.20 m under a 0.34 m deck, not 0.2 m lower than the ends) although its
+    raw lowest return is the trench floor. Judged by the raw lowest too, it joins the gap; ends are unchanged, so
+    flat ground with a low noise return and a wide pit are not bridged."""
+    deck = 0.34
+    voted = np.array([[deck, deck, deck, deck, 0.20, -0.15, 0.10, deck, deck, deck, deck]])
+    raw = np.array([[deck, deck, deck, deck, -0.15, -0.16, -0.15, deck, deck, deck, deck]])
+    valid = np.ones_like(voted, dtype=bool)
+    today, _ = th.bridge_narrow_gaps(voted, valid, 3, 0.2, landing_cells=2)
+    assert not today[0, 4]
+    b, out = th.bridge_narrow_gaps(voted, valid, 3, 0.2, landing_cells=2, gap_height=raw)
+    assert b[0, 4:7].all() and not b[0, :4].any() and not b[0, 7:].any()
+    # the bridged surface stays within one step of the deck (the voted face cell may still end a shorter run)
+    assert (out[0, 4:7] >= deck - 0.2).all() and (np.abs(np.diff(out[0, 3:8])) <= 0.2).all()
+    # flat ground: one low raw return in a cell whose voted surface is level is a gap of one cell between level
+    # ends, i.e. a crack the tracks span (bridged at the deck level, never lower than before)
+    flat = np.full((1, 9), deck)
+    noisy = flat.copy()
+    noisy[0, 4] = -0.2
+    fb, fout = th.bridge_narrow_gaps(flat, np.ones_like(flat, dtype=bool), 3, 0.2, landing_cells=2, gap_height=noisy)
+    assert np.allclose(fout, deck)
+    # a wide pit (6 cells) stays a pit whatever its edge cells' raw returns are
+    pit_v = np.array([[deck, deck, deck, 0.20, -1.0, -1.0, -1.0, -1.0, 0.10, deck, deck, deck]])
+    pit_r = np.where(pit_v < deck, -1.0, deck)
+    pb, _ = th.bridge_narrow_gaps(pit_v, np.ones_like(pit_v, dtype=bool), 3, 0.2, landing_cells=2, gap_height=pit_r)
+    assert not pb.any()

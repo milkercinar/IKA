@@ -115,6 +115,10 @@ class MapProjection(Node):
         self.bridge_landing_cells = int(math.ceil(param("bridge_landing_m", 0.0) / self.res - 1e-6))
         # EXP_TERRAIN_018: keep a bridged gap bridged while it still is a gap (terrain_hazards.keep_bridges)
         self.bridge_memory_on = bool(param("bridge_memory", False))
+        # EXP_TERRAIN_019: gap cells judged by the cell's raw lowest return too (terrain_hazards.bridge_narrow_gaps
+        # gap_height): seen face-on on the way back, the trench wall split by a cell border voted a surface partway
+        # down the face (0.20 m under a 0.34 m deck) and that edge cell stayed lethal (t018diag).
+        self.bridge_gap_raw = bool(param("bridge_gap_raw", False))
         self.shadow_r_min = param("shadow_range_min_m", 1.0)
         self.shadow_r_max = param("shadow_range_max_m", 4.0)
         self.shadow_half_fov = math.radians(param("shadow_half_fov_deg", 60.0))
@@ -405,7 +409,8 @@ class MapProjection(Node):
                                                 unseen_ok=(self.in_view >= self.shadow_min_views) & ~self.driven,
                                                 end_max=self.base_z + self.overhead_above_base,
                                                 floor_max=rover_ground - self.max_step,
-                                                landing_cells=self.bridge_landing_cells)
+                                                landing_cells=self.bridge_landing_cells,
+                                                gap_height=self.lowest if self.bridge_gap_raw else None)
         if self.bridge_cells > 0 and self.bridge_memory_on:
             bridged, lowest, self.bridge_memory, self.bridge_level = th.keep_bridges(
                 bridged, lowest, raw_lowest, observed, self.bridge_memory, self.bridge_level, self.max_step)

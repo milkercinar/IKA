@@ -223,7 +223,8 @@ def _shift(a: np.ndarray, k: int, axis: int, fill):
 
 def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, max_step_m: float,
                        end_ok: np.ndarray | None = None, unseen_ok: np.ndarray | None = None,
-                       end_max: float = np.inf, floor_max: float = np.inf, landing_cells: int = 0):
+                       end_max: float = np.inf, floor_max: float = np.inf, landing_cells: int = 0,
+                       gap_height: np.ndarray | None = None):
     """EXP_TERRAIN_009: a narrow gap the tracks span. Along a grid row or column, a run of at most max_cells
     gap cells between two end cells is bridged: its cells take the mean end height.
     - ends: valid, end_ok (e.g. seen from close by), not above end_max (a canopy), heights within max_step_m;
@@ -233,7 +234,10 @@ def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, ma
     A wider run (a pit, a wide trench), unequal ends (a cliff edge, a drop to lower ground) or any end that is
     itself in a hole keep the gap. landing_cells > 0 (2026-12-04, pit-edge finding): each end must continue
     outwards for that many further end cells within max_step_m of it, so a lone return inside a wide pit (the far
-    wall's rim) is not a far edge. Returns (bridged mask, heights with the bridged cells set)."""
+    wall's rim) is not a far edge. gap_height (EXP_TERRAIN_019): gap cells are judged by the lower of height and
+    gap_height (e.g. the cell's raw lowest return); a cell split by a trench wall face votes a surface partway down
+    the face and was neither an end nor a gap. Ends are still judged by height.
+    Returns (bridged mask, heights with the bridged cells set)."""
     bridged = np.zeros(height.shape, dtype=bool)
     out = np.array(height, dtype=float, copy=True)
     if max_cells <= 0:
@@ -243,8 +247,9 @@ def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, ma
     with np.errstate(invalid="ignore"):
         ends &= ~(h > end_max)
     unseen = ~valid & (np.ones(valid.shape, dtype=bool) if unseen_ok is None else unseen_ok)
+    g = h if gap_height is None else np.fmin(h, np.where(valid, gap_height, np.nan))
     with np.errstate(invalid="ignore"):
-        deep = valid & (h < floor_max)
+        deep = valid & (g < floor_max)
     for axis in (0, 1):
         def landed(d):
             """Ends at offset d whose next landing_cells cells outwards (away from the gap) are ends at its level."""
@@ -257,7 +262,7 @@ def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, ma
             return v, hv
         ends_b = {d: landed(-d) for d in range(1, max_cells + 1)}
         ends_f = {d: landed(d) for d in range(1, max_cells + 1)}
-        gap_cells = {j: (_shift(unseen, j, axis, False), _shift(deep, j, axis, False), _shift(h, j, axis, np.nan))
+        gap_cells = {j: (_shift(unseen, j, axis, False), _shift(deep, j, axis, False), _shift(g, j, axis, np.nan))
                      for j in range(-max_cells + 1, max_cells)}
         level = np.full(height.shape, np.nan)
         for back in range(1, max_cells + 1):
