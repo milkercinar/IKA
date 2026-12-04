@@ -56,3 +56,19 @@ Tanı (keşif):
   - Yalnız dönme düzeltilerek bu kapanamıyor. Dönme, konum hatasını ancak bir uzaklık için telafi eder.
 - **Fotometrik keskinlik düştü:** konum yanlışken dayanak renkleri komşu kamerada tutarsız. Köşe kameraları "gözlenemez" eşiğinin altında kaldı ve oynatılmadı. Bu güvenli davranış, ama doğruluk kazandırmıyor.
 - **Sonuç:** montaj konumu santimetre düzeyinde ölçülmeli (CAD ya da ölçüm), ya da yöntem konumu da düzeltmeli. Bir sonraki keşif: fotometrik adımda öteleme de serbest (paralaks, farklı uzaklıktaki noktalardan konum bilgisi verir); ayrıca 1 ve 2 cm hatada aynı ölçüm.
+
+### Keşif: hata büyüklüğü ve 6 serbestlikli fotometrik (2026-12-04 ~19:15, eşiksiz; yöntem değiştirilmedi)
+
+`refine_rig` ile düzeltme sonrası renk doğruluğu (%), 2° + X cm, tohum 7 ve 1–5:
+
+| Düzen (gerçek) | 1 cm | 2 cm | 5 cm | 5 cm, gözlenemezler 6 serbestlikle |
+|---|---|---|---|---|
+| A (99.1) | 96.4–99.0 | 98.3–98.8 | 88.8–97.2 | 96.0–97.8 |
+| B (99.1) | 98.5–99.1 | 98.3–98.8 | 85.8–97.5 | 96.7–97.6 |
+| C (99.5) | 97.7–99.6 | 97.1–99.3 | 95.6–97.8 | 95.6–98.0 |
+
+- 1 ve 2 cm hatada her koşu ölçüt 1'in payında kalıyor (gerçek − 3).
+- 5 cm'de:
+  - Dayanak olmayan kameralarda konumu da serbest bırakmak (6 serbestlikli fotometrik) B'yi payın içine alıyor.
+  - C'de etkisi yok, çünkü C'nin bütün kameraları dayanak ve dayanakların konumu düzeltilmiyor.
+- **Öneri:** gerçek tankta kamera montaj konumu ≤ 2 cm doğrulukla bilinmeli (CAD ya da ölçüm). Konum düzeltmesi yöntem için açık iş; dayanak kameralarda konumu neyin sabitleyeceği çözülmeli (LiDAR paralaksı, çok taramalı veri).
