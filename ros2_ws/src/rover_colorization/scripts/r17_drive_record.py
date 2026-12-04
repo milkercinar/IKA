@@ -17,7 +17,16 @@ from nav_msgs.msg import Odometry
 from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image, PointCloud2
-from sensor_msgs_py import point_cloud2
+
+
+def cloud_xyz(m):
+    """(N, 3) float32 x, y, z of a PointCloud2 with float32 x/y/z fields (other fields may differ in type)."""
+    off = {f.name: f.offset for f in m.fields}
+    dt = np.dtype({"names": ["x", "y", "z"], "formats": ["<f4"] * 3,
+                   "offsets": [off["x"], off["y"], off["z"]], "itemsize": m.point_step})
+    rows = np.frombuffer(bytes(m.data), dtype=np.uint8).reshape(m.height, m.row_step)[:, :m.width * m.point_step]
+    a = np.frombuffer(rows.tobytes(), dtype=dt)
+    return np.stack([a["x"], a["y"], a["z"]], -1).astype(np.float32)
 
 
 def stamp(msg):
@@ -50,7 +59,7 @@ def main():
         if t - last["scan"] < 1.0 / a.scan_hz:
             return
         last["scan"] = t
-        xyz = point_cloud2.read_points_numpy(m, field_names=("x", "y", "z"), skip_nans=False).astype(np.float32)
+        xyz = cloud_xyz(m)
         if m.height > 1:
             xyz = xyz.reshape(m.height, m.width, 3)
         xyz[~np.isfinite(xyz).all(-1)] = np.nan

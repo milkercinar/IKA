@@ -6,7 +6,7 @@ set -u
 OUT="$1"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$OUT/world"
-source /opt/ros/humble/setup.bash
+set +u; source /opt/ros/humble/setup.bash; set -u
 python3 "$HERE/r17_color_yard.py" "$OUT/world" || exit 1
 export IGN_PARTITION="r17_yard_$$" ROS_DOMAIN_ID="${R17_DOMAIN:-87}"
 ruby "$(command -v ign)" gazebo -s -r --headless-rendering -v 2 "$OUT/world/r17_color_yard.sdf" --force-version 6 \
