@@ -45,7 +45,7 @@ Oysa aracın kendi güvenlik zinciri (`rover_vehicle` harita kapısı) tam bu du
 
 ## Hipotez ve kabul ölçütleri
 
-Koşudan önce sabit (2026-12-04 05:05). Koşu sonrası değişmez.
+Koşudan önce sabit (2026-12-04 04:45). Koşu sonrası değişmez.
 
 1. **Taban** (`feature/nav-escape`, test commit'i, davranış sunucusu bugünkü gibi) ×2, keşif, sayılmaz.
    - Beklenen: `ABORTED`, araç yerinden çıkamaz (kilitlenme yeniden üretiliyor).
