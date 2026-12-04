@@ -89,6 +89,27 @@ Aday `ee8a593` (`feature/ditch-crossing`), dünya v0.9, yerli koşucu, `~/ika_r1
 - Açık düzlükte GLIM başta dejenere oldu; konum hatası en çok 2.65 m.
 - **Sapma (2026-12-04 05:00):** seri kesildi. Düzeltilmiş (duvarlı) parkur EXP_TERRAIN_012'de ayrı ön kayıtla koşulur. Bu deneyin eşikleri orada aynen kullanılır.
 
-### Ölçüt 3: `test_sim_terrain_negative` ×5
+### Ölçüt 3: `test_sim_terrain_negative` ×5 (aday `ee8a593`: 007 + 010 + 008 + 009, `~/ika_r18_runs/night/t009n`)
 
-(sürüyor)
+| Koşu | Sonuç | Çukura en yakın `base_link` | Gövde izi çukurda (örnek) | d) çukur içi hedef |
+|---|---|---|---|---|
+| 1 | `PASSED` | 0.86 m | 0 | 2.26 m'de vazgeçti |
+| 2 | `PASSED` | 0.99 m | 0 | 2.17 m |
+| 3 | **`FAILED`** | **0.60 m** | **502** | 1.79 m |
+
+(koşu 4–5 sürüyor)
+
+**Bulgu (2026-12-04 05:55):**
+
+- Önceki ~25 negatif koşuda (R18 ve sürüm serileri, EXP_TERRAIN_007 koşu 1) araç 2 m'lik plato çukuruna en çok 1.08–1.38 m yaklaştı.
+- Bu adayda üç koşunun üçü de daha yakın. Koşu 3'te gövdenin önü çukur kenarının üstüne çıktı; düşme yok.
+- Şüpheli: köprü. Çukurun içindeki seyrek dönüşler (karşı duvarın üst kenarı gibi) uç sayılırsa, kenar ile o hücre arasındaki ≤ 3 hücrelik görülmemiş boşluk köprülenir. Kenar 0.6 m'ye kadar çukura doğru uzar.
+- 008'in 32° sınırı dik kenarı değiştirmez (kenar eğimi çok daha dik ve basamak tehlikesi aynı), ama dışlanmadı.
+
+**Karar (temkinli, ölçüt sonucunu beklemeden):**
+
+- `bridge_max_gap_m` varsayılanı 0.0 (kapalı). Kod ve test duruyor.
+- Ayırt etmek için köprü kapalıyken negatif ×1 koşulur (`~/ika_r18_runs/night/t009off`).
+- Köprü yeniden açılmadan önce:
+  - uçların "gerçek zemin" şartı sıkılaşmalı (örneğin karşı uçta en az 2 hücre aynı yükseklikte devam etmeli);
+  - negatif parkur yeniden ×5 koşulmalı.
