@@ -29,6 +29,7 @@ import MissionList from "./MissionList";
 import MissionStatus from "./MissionStatus";
 import { missionSummary, TABS, type TabKey } from "./operation";
 import QuickCommands, { ModuleCard } from "./QuickCommands";
+import ReportPanel from "./ReportPanel";
 import RoverCard from "./RoverCard";
 import { cameraSource, liveMapSource, roverSource } from "./sources";
 import SurveyPanel from "./SurveyPanel";
@@ -361,6 +362,7 @@ export default function App() {
         <main className="page">
           <div className="page-main"><EventPanel events={events} /></div>
           <aside className="side">
+            <ReportPanel missions={missions} />
             <MissionList missions={missions} />
             <BagsPanel />
           </aside>

@@ -59,7 +59,7 @@ Sekmeler:
 | Görev Planlama | Büyük harita, görev komutları, tarama paneli (şüpheli noktalar), görev listesi |
 | 3B Harita | Canlı 3B harita (roverdan 5 sn'de bir, `mapping/cloud`) ya da kayıtlı renkli örnek bulut; 2B ile aynı katmanlar (alan, rota, iz, şüpheli noktalar). "Canlı" yanında harita yaşı yazar; 15 sn'den eskiyse "bayat" ve noktalar soluk. Boş görünen yer haritalanmamış demektir, güvenli değildir. **Ölç** düğmesi: haritada noktalara tıklayarak mesafe ve alan ölçer (aşağıda) |
 | Modüller | Modül bilgisi (tanıma protokolü TBD) ve donanım teslim durumu (`config/hardware/bom.yaml`) |
-| Veri & Raporlar | Tam olay kaydı (filtre, CSV indir), görev geçmişi, bag kayıtları (CSV/Excel) |
+| Veri & Raporlar | **Görev raporu** (PDF / CSV indir), tam olay kaydı (filtre, CSV indir), görev geçmişi, bag kayıtları (CSV/Excel) |
 | Ayarlar | Bağlantı, Gateway, video, **veri kaynakları** listesi. Ayarlar ekrandan değiştirilmez |
 
 3B haritada ölçme (**Ölç**, Operasyon ve 3B Harita sekmesinde):
@@ -120,6 +120,7 @@ Bu davranışların ekran kaydı: `ground_station/tools/gs_screen_record.py` (EX
 ## 8. Kanıt toplamak
 
 - **Olay kaydı:** "Veri & Raporlar" -> "İndir" (CSV). Her satırda `source` sütunu var (`fake` / `gazebo` / `physical` / `unknown`, ekranın kendi satırları `ekran`). Backend ayrıca `ground_station/backend/logs/events.jsonl` dosyasına yazar (git dışı).
+- **Görev raporu:** "Veri & Raporlar" -> "Görev raporu" kutusunda görevi seç (en üstte sürmekte olan ya da en yeni görev), **PDF indir** ya da **CSV indir**. Rapor şunları içerir: künye (rapor zamanı UTC, veri kaynağı/mod, Gateway, harita çerçevesi `map`, coğrafi referans durumu, yazılım sürümü ve git revizyonu, MQTT/şema sürümü), görev özeti (durum, ilerleme, süre, Türkçe başarısızlık nedeni), komut ayrıntısı (hedef ya da tarama köşeleri, alan, çevre), tarama sonucu (alanlar m², şüpheli bölge sayısı), şüpheli noktalar (aday; rover listesinden çıkanlar da) ve o görevin olayları. Her raporda "Rover kanıtı arazi temizleme sertifikası değildir." cümlesi vardır. Rapor yalnız bu backend çalışmasındaki görevleri bilir (görevler bellekte; backend yeniden başlarsa liste boşalır, olay kaydı dosyada kalır). CSV Excel'de Türkçe harflerle açılır; her satırın ilk sütunu bölüm adıdır.
 - **Bag kayıtları:** `~/ika_bags` altındaki rosbag'ler "Veri & Raporlar"da listelenir; CSV/Excel'e çevirmek: `ground_station/tools/bag_to_csv.py`.
 - **Ölçümler:** `tools/gs_e2e_check.py` (EXP_GCS_006), `tools/gcs_latency.py` (EXP_GCS_004/005), `tools/gateway_check.py` (EXP_GCS_007), `tools/gs_screen_record.py` (EXP_GCS_008). Sonuçlar `workspaces/ground_station/experiments/`.
 

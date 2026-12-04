@@ -14,6 +14,7 @@ changes, so the change has to be written down here in the same PR.
 - **HTTP routes** (`ground_station/backend/README.md` has the bodies and answers):
   `GET /api/health`, `GET /api/rover`, `GET /api/missions`, `POST /api/missions/navigate`,
   `POST /api/missions/survey`, `POST /api/missions/{mission_id}/stop`, `POST /api/missions/return_home`,
+  `GET /api/missions/{mission_id}/report.csv`, `GET /api/missions/{mission_id}/report.pdf`,
   `GET /api/cloud`, `GET /api/cloud/{name}`, `GET /api/map/live`, `GET /api/bags`, `GET /api/bags/{bag_name}/files/{filename}`,
   `GET /api/hardware`, `GET /api/gnss`, `GET /api/video`, `GET /api/gateway`, `POST /api/drafts`,
   `GET /api/drafts`, `POST /api/drafts/{draft_id}/approve`, `POST /api/drafts/{draft_id}/reject`,
@@ -23,7 +24,7 @@ changes, so the change has to be written down here in the same PR.
 - **Top-level fields** of `/api/health`, `/api/rover` and `/api/gateway` (pinned in the test).
 - **Error codes:** `SCHEMA_INVALID`, `POLYGON_INVALID`, `BROKER_DISCONNECTED`, `GNSS_FIX_LOW`,
   `WGS84_DISABLED`, `PHYSICAL_MOTION_BLOCKED`, `DRAFT_NOT_FOUND`, `DRAFT_NOT_READY`,
-  `DRAFT_ALREADY_DECIDED`, `DRAFT_EXPIRED`, `CLOUD_FILE_NOT_FOUND`, `BAG_FILE_NOT_FOUND`.
+  `DRAFT_ALREADY_DECIDED`, `DRAFT_EXPIRED`, `CLOUD_FILE_NOT_FOUND`, `BAG_FILE_NOT_FOUND`, `MISSION_NOT_FOUND`.
 - **Configuration keys:** repository `.env` (`ROVER_ID`, `MQTT_*`, `GS_*`, `VIDEO_TRANSPORT`) and the
   Gateway endpoint files (`ground_station/gateways/README.md`).
 
@@ -50,6 +51,15 @@ changes, so the change has to be written down here in the same PR.
 - **GS-MEASURE-3D-001 (2026-12-04):** screen only. "Ölç" on the 3D view measures distance and top-view
   area between clicked map points (`frontend/src/measure.ts`). Nothing is sent or saved; no route, field,
   error code or contract changed.
+
+- **GS-REPORT-EXPORT-001 (2026-12-04):** "Veri & Raporlar" -> "Görev raporu" downloads one mission's report.
+  Two new read-only routes, `GET /api/missions/{mission_id}/report.csv` and `GET /api/missions/{mission_id}/report.pdf`
+  (`backend/src/gs_backend/report.py`, PDF written by `pdf.py` without a new dependency), and one new error code,
+  `MISSION_NOT_FOUND` (404, the id is not in this backend run). The report is built from what the backend already
+  has (mission, sent command, last survey status, suspected points, event log). Every report carries mode, UTC
+  times, map frame and georeference state, software/contract revision and the statement "Rover kanıtı arazi
+  temizleme sertifikası değildir." (GROUND_SURVEY_UI.md). Additive; MQTT 1.2.0 and the schemas are unchanged,
+  no route, field, WebSocket type or error code was removed or renamed.
 
 ## Not frozen (still TBD, outside the Ground Station)
 
