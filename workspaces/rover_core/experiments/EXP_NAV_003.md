@@ -69,4 +69,35 @@ Gerileme denetimi bu gece yapılamaz (Gazebo sırası: EXP_TERRAIN_009, EXP_TERR
 
 ## Sonuçlar
 
-(koşudan sonra)
+`~/ika_r18_runs/night/t003b` (taban) ve `t003c` (aday). Sapma: taban `37aa94c`'de koşuldu (test commit'i + köprü kapalı). Blokta köprünün rolü yok; aday `9efe7b5` = taban + yalnız `simulate_ahead_time: 0.0`.
+
+### 1. Taban ×2 (keşif): **0/2**, kilitlenme yeniden üretildi
+
+- İki koşuda da araç yerinden hiç kıpırdamadı. Hedef 44–48 s'de `ABORTED`.
+- RPP her döngüde "collision ahead" dedi.
+- `Spin` ve `BackUp` anında "Collision Ahead" ile düştü (koşu başına 5 kez).
+
+### 2. Aday ×5: **0/5 `PASSED`** — ölçüt düştü, aday benimsenmedi
+
+- Nav2 katmanı açıldı: "Collision Ahead" **0** kez; `Spin` ve `BackUp` artık komut verdi.
+- Ama araç yine kıpırdamadı. Bu sefer aracın kendi harita kapısı kesti (her koşuda aynı):
+  - dönüş: `map gate: turn zeroed (mapped obstacle in the turning sweep at (0.8, 0.2))`, 3 kez. Blok önündeki basamak hücreleri dönüş süpürmesinde;
+  - geri: `map gate: reverse zeroed (unobserved ground behind)`, 2 kez. Araç burada doğdu, arkasını hiç görmedi. Görülmemiş zemine geri gitmeye izin yok.
+- `Spin` ve `BackUp` süre aşımıyla düştü; 6 denemede `ABORTED` (koşu başı ~185 s).
+
+### Sonuç
+
+"Afallama" üç katmanlı:
+
+1. Nav2 kurtarmaları bulunduğu pozu denetliyor. Bu aday bunu kaldırıyor.
+2. Aracın harita kapısı dönüş süpürmesinde geçilmez hücre görünce dönüşü kesiyor (doğru davranış: dönerken çarpar).
+3. Aracın harita kapısı görülmemiş zemine geri gitmeyi kesiyor (doğru davranış: arkada çukur olabilir).
+
+Bu testte araç doğduğu yerde başladığı için 3. katman gerçek sürüşten serttir. Gerçekte araç oraya ileri sürerek gelir ve arkası sürülmüş zemin sayılır.
+
+Sonraki deney (Oğuzhan'ın kararıyla):
+
+- **senaryo:** araç oraya sürerek gelsin. Arkası görülmüş olur, 3. katman gerçekçi çalışır. Şişirilmiş izin engele değmesi gerçekte konum kaymasıyla oluyor (dağ koşusu 7: 0.37 m);
+- **davranış:** kilitlenince geldiği yoldan geri çekilen bir kurtarma. Yalnız sürülmüş hücrelerden geçer; harita kapısının mantığıyla uyumlu.
+
+Aday `origin/feature/nav-escape2`'de duruyor; varsayılan değil.
