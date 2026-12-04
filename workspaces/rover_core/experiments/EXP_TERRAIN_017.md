@@ -52,4 +52,18 @@ Süre yetmezse seri kısa kesilir, kaç koşu yapıldığı yazılır; kesik ser
 
 ## Sonuçlar
 
-(koşudan sonra)
+`~/ika_r18_runs/night/t017` (seri) ve `t017diag` (tanı, sayılmaz), r12 `95fce4d`.
+
+### Ölçüt 2: hendek ×5 — **2 koşuda 0/2, seri kesildi** (08:11)
+
+| Koşu | a) hedefe | b) geri | En büyük konum hatası | Not |
+|---|---|---|---|---|
+| 1 | **`SUCCEEDED`, 0.22 m** | `ABORTED`, hendekte (x 146.26) | 0.18 m | Dönüşte harita kapısı "forward zeroed (mapped hazard ahead at (9.2, −0.6))" |
+| 2 | **`SUCCEEDED`, 0.10 m** | `ABORTED`, hendekte (x 146.63) | 0.29 m | Aynı: "(8.7, −0.0)", "(8.6, −0.2)" |
+| tanı | **`SUCCEEDED`, 0.07 m** | **`SUCCEEDED`, 0.31 m** | 0.45 m | sayılmaz |
+
+- **Gidiş çözüldü:** üç koşunun üçünde araç hendeği geçti, çukura inip çıktı, hedefe ulaştı. Plan ucu artık şerit dışına çıkmıyor; şerit dışı dolaşma yok.
+- **Dönüş düştü:** hendeğe B tarafından gelince hendek geçilmez. Tanı dökümü (EXP_TERRAIN_018'in kanıtı):
+  - araç çukur dibindeyken köprü kalkıyor (köprü şartı aracın kendi seviyesine bağlı);
+  - araç hendeğin üstündeyken uçlar örtülü, köprü yine yok.
+- Ölçüt 3–4 koşulmadı. Aday tek başına **benimsenmedi**; EXP_TERRAIN_018'in tabanı.
