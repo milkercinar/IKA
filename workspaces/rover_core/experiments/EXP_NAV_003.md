@@ -1,0 +1,72 @@
+# EXP_NAV_003 — "Afallama": engelin dibinde kalan araç geri çıkabilsin
+
+## Deney Başlığı
+
+Oğuzhan Elmas, 2026-12-03 akşam (gece boyunca onaysız çalışma talimatı): "Sabaha kadar bu otonomiyi düzgünleştirmeye çalış, tank hemen afallayıp hareket edemiyor."
+
+### Kanıt (değişiklikten önce)
+
+İki gece koşusunda aynı kilitlenme görüldü:
+
+- EXP_TERRAIN_008 eğim koşusu 1;
+- EXP_TERRAIN_008 dağ koşusu 7: `~/ika_r18_runs/night/t008m/test_sim_terrain_mountain/7.log`. İnişte, (3.9, −10.0)'daki bir engelin dibinde. Konum hatası o an 0.37 m.
+
+Kilitlenme şöyle oluşuyor. Aracın şişirilmiş gövde izi (0.1 m pay) bir geçilmez hücreye değdiği an:
+
+- Kontrolcü (RPP) her döngüde "collision ahead" diyor. Bu denetim aracın **bulunduğu** konumdan başlıyor.
+- Nav2 kurtarmaları anında düşüyor:
+  - `Spin`: "Collision Ahead - Exiting Spin";
+  - `BackUp`: "Collision Ahead - Exiting DriveOnHeading".
+  - Humble `DriveOnHeading::isCollisionFree` ve `Spin::isCollisionFree` benzetimin ilk adımında aracın bugünkü pozunu denetliyor: `/opt/ros/humble/include/nav2_behaviors/plugins/drive_on_heading.hpp`.
+- Altı deneme sonra hedef `ABORTED`. Araç yerinden hiç oynamıyor.
+
+Oysa aracın kendi güvenlik zinciri (`rover_vehicle` harita kapısı) tam bu durum için tasarlandı. Bir hareketin yalnız **bugünkü gövde izinin dışına** süpürdüğü hücrelere bakar (`swept_points`), dolayısıyla öndeki engelden geri çıkmaya izin verir. Nav2'nin kendi denetimi bu izni kullandırmıyor.
+
+## Değişiklik (tek değişken)
+
+- `nav2_simulation.yaml` `behavior_server.simulate_ahead_time`: 2.0 → **0.0**.
+- Etkisi:
+  - Nav2'nin `Spin` / `BackUp` / `DriveOnHeading` davranışları kendi çarpışma benzetimini yapmaz;
+  - çarpışma denetimini aracın güvenlik zinciri yapar:
+    - harita kapısı: geri ve dönüş süpürmesi, haritadaki geçilmez hücreler;
+    - ön durdurma bölgesi: ileri, tarama;
+    - devrilme bekçisi.
+- Kontrolcü (RPP) çarpışma denetimi, planlayıcı ve maliyet haritaları **değişmez**.
+- Yalnız simülasyon dosyası. Fiziksel profil bu değişikliği almaz; Oğuzhan karar verene kadar varsayılan değildir.
+
+### Yeni test `test_sim_nav_escape.py`
+
+- Dünya değişmedi. Basamak şeridindeki 0.25 m'lik blok `step_25` (x 20–23, y 49.5–52.5).
+- Araç (19.05, 51.0)'da bloğa dönük doğar: gövde burnu bloğa 0.30 m, ön modül yer tutucusu 0.10 m uzakta. Şişirilmiş iz ile basamak tehlikesi örtüşür.
+- a) 4 m arkadaki (15.0, 51.0) hedefe `SUCCEEDED`, gerçek konumla ≤ 0.6 m.
+- `lane_course` yeni seçenekler aldı: `start_pose`, `goal_xy`, `return: False`. Eski şerit testleri değişmedi.
+
+**Mayın kuralı:** blok yalnız bir engel; "geçilebilir / geri çıkılabilir" yalnız hareket iznidir.
+
+## Hipotez ve kabul ölçütleri
+
+Koşudan önce sabit (2026-12-04 05:05). Koşu sonrası değişmez.
+
+1. **Taban** (`feature/nav-escape`, test commit'i, davranış sunucusu bugünkü gibi) ×2, keşif, sayılmaz.
+   - Beklenen: `ABORTED`, araç yerinden çıkamaz (kilitlenme yeniden üretiliyor).
+   - Taban geçerse senaryo kilitlenmeyi üretmiyor demektir. Aday koşulmaz ve bu yazılır.
+2. **Aday** (`simulate_ahead_time: 0.0`) ×5: **≥ 4/5 `PASSED`**.
+3. Bilgi amaçlı: kaç kurtarma denemesinden sonra çıktığı (`backup completed`), ön durdurma ve harita kapısı satırları.
+
+Gerileme denetimi bu gece yapılamaz (Gazebo sırası: EXP_TERRAIN_009, EXP_TERRAIN_011). Bu yüzden:
+
+- aday `develop`'a varsayılan olarak **gitmez**, `origin/feature/nav-escape`'te Oğuzhan'ın kararını bekler;
+- benimsenirse önce gerileme serisi koşulur: negatif parkur (uçurum kenarında geri gitme), eğim, dağ.
+
+## Ortam
+
+- Experiment ID: EXP_NAV_003
+- Tarih: 2026-12-04 sabaha karşı –
+- Araştırmacı: Oğuzhan Elmas; insan sahibi Oğuzhan Elmas (gece onaysız çalışma talimatı)
+- Dal: `feature/nav-escape` (`feature/roll-stop` üstüne): önce test commit'i (taban), sonra parametre commit'i (aday).
+- Makine: Ubuntu 22.04.5, yerli Humble, Gazebo Fortress; `IKA_SIM_NATIVE=1 scripts/run_sim_repeats.sh`. Test kaynak dosyadan koşar, derleme gerekmez.
+- Fiziksel donanım: yok.
+
+## Sonuçlar
+
+(koşudan sonra)

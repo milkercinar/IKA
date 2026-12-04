@@ -52,6 +52,8 @@ if(BUILD_TESTING)
   add_launch_test(test/test_sim_terrain_tall_grass.py TIMEOUT 2400)
   add_launch_test(test/test_sim_terrain_low_grass.py TIMEOUT 2400)
   add_launch_test(test/test_sim_terrain_ditch.py TIMEOUT 2400)
+  # EXP_NAV_003: nose-up against a block, back out to a goal behind.
+  add_launch_test(test/test_sim_nav_escape.py TIMEOUT 1800)
   add_launch_test(test/test_sim_terrain_slippery.py TIMEOUT 2400)
   # R14 suspected-hazard keep-out and replanning (EXP_HAZARD_001).
   add_launch_test(test/test_sim_hazard.py TIMEOUT 3600)
