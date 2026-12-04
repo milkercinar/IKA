@@ -80,6 +80,19 @@ Literatürde var (OmniColor), ama bu belgede önerilmiyor. Kamera merkezi LiDAR'
   - kameralar arası renk eşitleme (Sensors 2025);
   - fotometrik birlikte iyileştirme (OmniColor).
 
+### 5.1 Simülasyon testlerinin sonucu (2026-12-04 gecesi)
+
+| Test | Sonuç |
+|---|---|
+| EXP_COLOR_002, renk sahası | Geçti (deneme 4). Renk doğruluğu %99. Kalibrasyon aracı 2°'lik hatayı 0.1–0.5°'ye indiriyor. Görülmemiş sahne ve tohumlarda da tuttu. |
+| EXP_COLOR_003, sürüş | Geçti. Hareket düzeltmesi tarama arası renk farkını belirgin düşürüyor. Gövde maskesi düzeltmesiyle p90 fark 18–21'den 8–9'a indi. |
+| EXP_COLOR_004, R15 ile karşılaştırma | Geçti. Tek ön kamerada R17 %98.0, R15 %96.8. Fark, arkada kalan noktaların boyanmamasından. |
+| EXP_COLOR_005, 2° + 5 cm montaj hatası | Geçmedi. 5 cm konum hatası tek başına doğruluğu 3–6 puan düşürüyor. 1–2 cm hata payın içinde. |
+
+**Donanım için çıkan şart: kamera montaj konumu ≤ 2 cm doğrulukla bilinmeli** (CAD çizimi ya da ölçüm). Kalibrasyon aracı dönmeyi kendisi düzeltir, konumu düzeltmez.
+
+Kalibrasyon aracının sınırı: gökyüzüne ya da yalnız düz zemine bakan bir kamerada ne LiDAR silueti ne doku bulunabilir. Araç böyle kamerayı "gözlenemez" diye işaretler ve yerinde bırakır; o kamera elle ya da hedefle (dama tahtası) kalibre edilir.
+
 ## 6. Önerim (karar Oğuzhan'ın)
 
 1. **Masa denemesi:** 1–2 USB kamera ile kalibrasyon aracını gerçek görüntüde dene. Ucuz ve hızlı; asıl seçimi bağlamaz.
