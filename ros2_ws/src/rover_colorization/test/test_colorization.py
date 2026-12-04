@@ -204,3 +204,28 @@ def test_balance_recovers_relative_camera_gains():
         assert np.allclose(ratio, g[n] / g["a"], rtol=1e-3), (n, ratio)
     fixed = {n: (vis[n], np.where(vis[n][:, None], true * g[n] / gains[n], np.nan)) for n in g}
     assert balance.seam_error(fixed) < 0.5 < balance.seam_error(samples)
+
+
+def test_unmasked_blocks_points_on_masked_pixels():
+    from rover_colorization.colorize import unmasked
+    m = np.zeros((60, 80), bool)
+    m[40:, 20:60] = True
+    uv = np.array([[40.0, 50.0], [10.0, 10.0]])
+    assert unmasked(np.array([True, True]), uv, m).tolist() == [False, True]
+
+def test_body_mask_covers_a_box_below_a_downward_camera():
+    from rover_colorization import bodymask
+    from rover_colorization.camera import Camera, LINK_FROM_OPTICAL, link_rotation, transform
+    urdf = ('<robot name="r"><link name="base_link"><visual><origin xyz="0 0 0"/><geometry><box size="1 1 0.2"/>'
+            '</geometry></visual></link><link name="m"><visual><geometry><cylinder radius="0.05" length="0.4"/>'
+            '</geometry></visual></link><joint name="j" type="fixed"><parent link="base_link"/><child link="m"/>'
+            '<origin xyz="0.3 0 0.3"/></joint></robot>')
+    shapes = bodymask.shapes_from_urdf(urdf)
+    assert [s[1] for s in shapes] == ["box", "cylinder"] and np.allclose(shapes[1][0][:3, 3], [0.3, 0, 0.3])
+    T_bl = np.eye(4)
+    # camera 1 m above the box centre looking straight down, 90 deg
+    cam = Camera.from_fov("d", "pinhole", 100, 100, 90.0, transform(link_rotation(0, -90) @ LINK_FROM_OPTICAL,
+                                                                    [0, 0, 1.0]))
+    m = bodymask.mask(cam, shapes, T_bl, grow_px=1, step=0.01)
+    assert m[50, 50] and not m[2, 2]
+    assert 0.3 < m.mean() < 0.8

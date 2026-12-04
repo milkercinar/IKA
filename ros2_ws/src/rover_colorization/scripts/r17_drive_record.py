@@ -56,6 +56,8 @@ def main():
 
     def on_scan(m):
         t = stamp(m)
+        if not poses or poses[0][0] > t:            # no pose yet for this scan time: it could not be placed
+            return
         if t - last["scan"] < 1.0 / a.scan_hz:
             return
         last["scan"] = t

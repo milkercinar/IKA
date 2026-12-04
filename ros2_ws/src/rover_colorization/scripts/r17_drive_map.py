@@ -5,7 +5,7 @@ Every scan is colorized with the nearest image of each rig camera (fisheye faces
 moved into the world with the recorded base pose and accumulated in voxels. Reported: painted share of the LiDAR
 voxels (all, and within 4 m of the driven path), and how much the scans disagree about a voxel's colour (spread;
 misalignment and timing errors raise it). Colours are appearance only: never a ground-safety statement.
-Usage: r17_drive_map.py REC_DIR OUT_DIR [--voxel 0.1] [--max-dt 0.3] [--modes comp,nocomp]
+Usage: r17_drive_map.py REC_DIR OUT_DIR [--voxel 0.1] [--max-dt 0.3] [--modes comp,nocomp] [--body-mask URDF]
 """
 
 import argparse
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(HERE, ".."))
 
-from rover_colorization import drive, rig as rigmod  # noqa: E402
+from rover_colorization import bodymask, drive, rig as rigmod  # noqa: E402
 from rover_colorization.camera import rpy_matrix  # noqa: E402
 from rover_colorization.colorize import colorize  # noqa: E402
 
@@ -34,7 +34,18 @@ def load_images(rec, names):
     return out
 
 
-def run(rec, mode, args, cams, T_bl, scans, track, imgs, foot):
+def build_masks(cams, urdf_path, T_bl, out_dir):
+    """Body masks (bodymask.py) from the vehicle URDF: the pixels where each camera sees the rover itself."""
+    os.makedirs(out_dir, exist_ok=True)
+    shapes = bodymask.shapes_from_urdf(open(urdf_path, encoding="utf-8").read())
+    masks = {}
+    for n, cam in cams.items():
+        masks[n] = bodymask.mask(cam, shapes, T_bl)
+        bodymask.save(os.path.join(out_dir, f"{n}_mask.png"), masks[n])
+    return masks
+
+
+def run(rec, mode, args, cams, T_bl, scans, track, imgs, foot, masks=None):
     import cv2
     vox = drive.VoxelColors(args.voxel)
     used, gaps, path = 0, [], []
@@ -61,7 +72,7 @@ def run(rec, mode, args, cams, T_bl, scans, track, imgs, foot):
             T = drive.compensated(cam.T_lidar_cam, T_bl, T_wb, T_wb_img) if mode == "comp" else cam.T_lidar_cam
             sc[n] = cam.with_extrinsic(T)
             si[n] = cv2.imread(files[j])[:, :, ::-1]
-        rgb, src, _, _ = colorize(pts, sc, si)
+        rgb, src, _, _ = colorize(pts, sc, si, masks=masks)
         T_wl = T_wb @ T_bl
         vox.add(pts @ T_wl[:3, :3].T + T_wl[:3, 3], rgb, src >= 0)
         path.append(T_wb[:3, 3])
@@ -99,6 +110,8 @@ def main():
     ap.add_argument("--voxel", type=float, default=0.1)
     ap.add_argument("--max-dt", type=float, default=0.3)
     ap.add_argument("--modes", default="comp,nocomp")
+    ap.add_argument("--body-mask", default=None, metavar="URDF",
+                    help="mask the pixels where each camera sees the rover (bodymask.py) from this URDF")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     dims = yaml.safe_load(open(os.path.join(ROOT, "config/simulation/sandbox_dimensions.yaml"), encoding="utf-8"))
@@ -113,9 +126,12 @@ def main():
     track = drive.PoseTrack(np.load(os.path.join(args.rec, "poses.npy")))
     imgs = load_images(args.rec, cams)
     results = {"layout": rig.get("layout"), "scans": len(scans), "voxel_m": args.voxel, "max_dt_s": args.max_dt}
+    masks = build_masks(cams, args.body_mask, T_bl, os.path.join(args.out, "masks")) if args.body_mask else None
+    if masks is not None:
+        results["body_mask_pct"] = {n: round(100 * float(m.mean()), 1) for n, m in masks.items()}
     for mode in args.modes.split(","):
         (c, rgb, painted, spread, hits), used, gaps, path = run(args.rec, mode, args, cams, T_bl, scans, track,
-                                                                imgs, foot)
+                                                                imgs, foot, masks)
         d = np.min(np.linalg.norm(c[:, None, :2] - path[None, ::5, :2], axis=2), axis=1) if len(path) else \
             np.full(len(c), np.inf)
         near = d <= 4.0

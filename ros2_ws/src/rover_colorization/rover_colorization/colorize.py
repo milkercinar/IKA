@@ -52,7 +52,21 @@ def sample(image: np.ndarray, uv: np.ndarray) -> np.ndarray:
             + im[y0 + 1, x0] * (1 - fx) * fy + im[y0 + 1, x0 + 1] * fx * fy)
 
 
-def colorize(pts: np.ndarray, cameras: dict, images: dict, margin: float = 0.02, **vis_kw):
+def unmasked(vis: np.ndarray, uv: np.ndarray, mask) -> np.ndarray:
+    """Drop points that fall on masked pixels (the camera sees the rover's own body there: self-mask)."""
+    if mask is None or not vis.any():
+        return vis
+    h, w = mask.shape
+    i = np.nonzero(vis)[0]
+    u = np.clip(np.round(uv[i, 0]).astype(int), 0, w - 1)
+    v = np.clip(np.round(uv[i, 1]).astype(int), 0, h - 1)
+    out = vis.copy()
+    out[i[mask[v, u]]] = False
+    return out
+
+
+def colorize(pts: np.ndarray, cameras: dict, images: dict, margin: float = 0.02, masks: dict | None = None,
+             **vis_kw):
     """Return (rgb uint8 (N, 3), source camera index (N,), -1 = uncoloured, camera names, visible count (N,)).
 
     Selection weight: how close to its image centre a camera sees the point (lens edges are softest and least
@@ -65,6 +79,7 @@ def colorize(pts: np.ndarray, cameras: dict, images: dict, margin: float = 0.02,
     for k, name in enumerate(names):
         cam = cameras[name]
         uv, vis = visible(cam, pts, margin, **vis_kw)
+        vis = unmasked(vis, uv, (masks or {}).get(name))
         nvis += vis
         w = np.where(vis, cam.center_weight(uv), -1.0)
         take = w > best_w

@@ -35,4 +35,38 @@ Gazebo
 
 ## Sonuç
 
+### Deneme 1 — **geçmedi** (2026-12-04 16:48–16:55, `~/ika_r18_runs/r17/drive_*`, commit `5ba89bb`)
+
+İlk başlatma (16:46) kaydedicinin LiDAR bulutunu okuyamaması yüzünden boşa gitti: Humble'daki `read_points_numpy` bütün alanların aynı türde olmasını istiyor. Ayrıştırma düzeltildi, sürüşler yeniden koşuldu. Altyapı hatasıdır, deneme sayılmadı.
+
+| Düzen | Tarama (kayıt / kullanılan) | Kamera başına en az görüntü | Yola 4 m içinde boyanan | Yol çevresi yayılım: comp / nocomp | Bütün harita yayılım ortancası: comp / nocomp | p90: comp / nocomp |
+|---|---|---|---|---|---|---|
+| B (13 görüntü) | 90 / **89** | 90 | %95.6 | **22.7** / 23.6 | 1.8 / 7.8 | 26.8 / 48.7 |
+| A (7) | 90 / **89** | 90 | %97.4 | 4.0 / 4.2 | 0.9 / 4.6 | 21.4 / 47.7 |
+| C (12) | 90 / 90 | 90 | %96.9 | **27.2** / 27.2 | 1.3 / 1.3 | 28.0 / 28.0 |
+
+Ölçütler:
+- Ölçüt 1 A ve B'de düştü: ilk tarama ilk konum mesajından 0.024 s önce geldi ve yerleştirilemedi.
+- Ölçüt 2 üç düzende tuttu.
+- Ölçüt 3 B ve C'de düştü.
+- Ölçüt 4 ve 5 tuttu.
+
+Bulgular:
+- **Hareket düzeltmesi işe yarıyor:** görüntü ile tarama arasında 0.2 s fark olan B ve A düzenlerinde bütün haritanın yayılım ortancası 7.8 → 1.8 ve 4.6 → 0.9'a, p90 değeri ~48 → 21–27'ye indi. C'de kamera ve tarama damgaları çakıştığı için iki mod aynı çıktı.
+- **Yol çevresindeki yüksek yayılımın sebebi tankın kendisi.**
+  - Yayılım uzaklığa göre: 0–2.5 m'de 25–30, 4–8 m'de 3, 8 m'den sonra 0.7.
+  - Aşağı bakan balıkgözü yüzleri gövdeyi, paletleri, ön modülü ve tankın gölgesini görüyor. LiDAR gövdenin altını görmediği için gövdenin ardındaki zemin noktaları gövde rengini alıyor.
+  - Gerçek tankta da olacak bir durum. A düzeninde (balıkgözü yok) aynı değer 4.0.
+- **Keşif (sayılmaz), aynı B kaydı üzerinde:**
+  - Zamana dayalı gövde maskesi (sürüş boyunca değişmeyen pikseller) ters çalıştı. Sim zemini tek renk olduğu için maskelendi; gövde dönüşlerde ışığı değiştirdiği için maskelenmedi.
+  - URDF geometrisinden üretilen gövde maskesiyle (`bodymask.py`; aşağı yüzlerin %57'si, yan yüzlerin %27–28'i) yol çevresi yayılımı **22.7 → 4.8** oldu, boyanan pay %95.6'da kaldı.
+
+### Deneme 2 (koşudan önce sabit, 2026-12-04 ~17:05)
+
+Değişiklik (tek değişken, renk tarafı): renkli harita URDF'ten üretilen **gövde maskesiyle** yapılır (`r17_drive_map.py --body-mask`). Kameranın tankı gördüğü piksellere düşen noktalar o kameradan boyanmaz.
+
+Altyapı düzeltmesi (renk ölçülerini etkilemez): kaydedici ilk konum mesajından önceki taramaları yazmaz.
+
+Eşikler ve koşu sayısı deneme 1 ile aynı (yukarıdaki Hipotez 1–5; düzen başına 1 sürüş, B, A, C).
+
 @@R@@

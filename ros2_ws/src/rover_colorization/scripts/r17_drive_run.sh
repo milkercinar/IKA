@@ -10,6 +10,8 @@ mkdir -p "$OUT"
 cd "$WT" || exit 1
 set +u; source scripts/native_env.sh oguzhan > /dev/null 2>&1; set -u
 python3 "$HERE/r17_rig_renders.py" "$LAYOUT" "$OUT/rig.yaml" || exit 1
+# vehicle geometry for the body masks (default description: the camera sensors add no visuals)
+xacro "$(ros2 pkg prefix rover_description)/share/rover_description/urdf/ika_rover.urdf.xacro" > "$OUT/robot.urdf" || exit 1
 FIRST=$(python3 -c "import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))['cameras'][0]['name'])" "$OUT/rig.yaml")
 ros2 launch rover_bringup sim.launch.py headless:=true camera_rig:="$OUT/rig.yaml" > "$OUT/launch.log" 2>&1 &
 LP=$!
@@ -34,4 +36,4 @@ fi
 kill -INT $LP 2>/dev/null; sleep 8
 pkill -INT -u "$USER" -f "[r]os2 launch rover_bringup sim.launch.py|[i]gn gazebo" ; sleep 4
 pkill -KILL -u "$USER" -f "[i]gn gazebo|/opt/ros/humble/lib/|IKA-wt-roll/ros2_ws/[i]nstall/|[g]lim_rosnode"; sleep 1
-[ $ok = 1 ] && python3 "$HERE/r17_drive_map.py" "$OUT/rec" "$OUT/map" 2>&1 | tail -3 | tee -a "$OUT/run.txt"
+[ $ok = 1 ] && python3 "$HERE/r17_drive_map.py" "$OUT/rec" "$OUT/map" --body-mask "$OUT/robot.urdf" 2>&1 | tail -3 | tee -a "$OUT/run.txt"

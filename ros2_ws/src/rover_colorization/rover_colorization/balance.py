@@ -11,16 +11,18 @@ from __future__ import annotations
 
 import numpy as np
 
-from .colorize import sample, visible
+from .colorize import sample, unmasked, visible
 
 
-def shared_samples(pts: np.ndarray, cameras: dict, images: dict, margin: float = 0.05, **vis_kw):
+def shared_samples(pts: np.ndarray, cameras: dict, images: dict, margin: float = 0.05, masks: dict | None = None,
+                   **vis_kw):
     """{name: (visible mask (N,), rgb (N, 3) float, nan where not visible)} for every camera with an image."""
     out = {}
     for n, cam in cameras.items():
         if n not in images:
             continue
         uv, vis = visible(cam, pts, margin, **vis_kw)
+        vis = unmasked(vis, uv, (masks or {}).get(n))
         rgb = np.full((len(pts), 3), np.nan)
         if vis.any():
             rgb[vis] = sample(images[n], uv[vis])
