@@ -4,7 +4,7 @@
 
 Status: Proposed — gece kararları. ekip uyguladı, Oğuzhan'ın 2026-12-03 akşamki onaysız çalışma talimatıyla: "Benden onay isteme ... tank hemen afallayıp hareket edemiyor. Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun". Oğuzhan sabah kabul eder, değiştirir ya da geri alır. `sim-v0.4` ve `main` bu karara bağlı değil.
 
-Kanıt (sonuçlar deney dosyalarında): EXP_VEG_002, EXP_TERRAIN_007, EXP_TERRAIN_010, EXP_TERRAIN_008, EXP_TERRAIN_009, EXP_TERRAIN_011, EXP_TERRAIN_012, EXP_TERRAIN_013, EXP_NAV_003, EXP_SHUTDOWN_001. ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
+Kanıt (sonuçlar deney dosyalarında): EXP_VEG_002, EXP_TERRAIN_007, EXP_TERRAIN_010, EXP_TERRAIN_008, EXP_TERRAIN_009, EXP_TERRAIN_011, EXP_TERRAIN_012, EXP_TERRAIN_013–019, EXP_NAV_003, EXP_SHUTDOWN_001. ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
 
 Context:
 - Simdeki L1 paleti 30°'yi tırmanıyor, 35°'yi tırmanamıyor (EXP_TERRAIN_001). Harita (27°) ve devrilme bekçisi (28°) 30°'yi kapatıyor.
@@ -29,7 +29,14 @@ Decision:
    - Düzeltme `bridge_landing_m: 0.4`: uç dışa doğru aynı yükseklikte sürmeli. EXP_TERRAIN_013 (duvarlı hendek ×5): 2 koşuda 0/2, seri kesildi.
      - Hendek geçildi.
      - Araç 20° çukurun başında kaldı. İniş, LiDAR kenara ~1.6 m'den yakın olmadan görünmüyor (gölge, geçilmez); hedef 5 m'lik yaklaşma karesinin dışında.
-   - Ardılı EXP_TERRAIN_014: aynı aday + yaklaşma toleransı 10 m (`feature/approach-look`). Sonucu deney dosyasında.
+   - Ardıl zincir (her biri tek değişken, önceki adayın üstüne; hepsi aday dallarda, `develop`'ta değil):
+     - EXP_TERRAIN_014, yaklaşma toleransı 10 m (`feature/approach-look`): araç bir kez çukura inip baktı; ama duvarlı düz koridorda GLIM 7.19 m kaydı. 0/2.
+     - EXP_TERRAIN_015, duvar üstüne seyrek direkler (dünya v0.11, `feature/ditch-posts`): kayma azaldı, gidiş bir kez geçti. 0/2.
+     - EXP_TERRAIN_016, tarama ileriye ±60° + sonsuz ışınla temizleme (`feature/scan-clear`): 0/2 ve başlangıçta gerileme. **Reddedildi.**
+     - EXP_TERRAIN_017, yaklaşma yalnız görülmüş zeminden (`allow_unknown: false`, `feature/approach-known`): bilinmeyen alandan dolaşma bitti, **gidiş 3/3**; dönüşte köprü çukurun içinde ve hendeğin üstündeyken düşüyor.
+     - EXP_TERRAIN_018, köprü belleği (`bridge_memory`, `feature/bridge-memory`): **ilk tam gidiş-dönüş 2/4**, gidiş 4/4. Düşen iki koşu: çukurda GLIM'in 2.34 m'lik düzeltmesi; dönüşte A güvertesinin kenar hücresi (8.7, −0.8) geçilmez göründü. Seri kuralıyla kesildi.
+     - EXP_TERRAIN_019, hendek hücresi ham en düşük dönüşle de sınanır (`bridge_gap_raw`, `feature/bridge-face`): dönüşte duvar yüzü hücresi köprüye girdi. **Hendek ×5: 4/5, ön kayıtlı eşik ilk kez tuttu.** Negatif ×3 ve eğim ×1 güvenlik denetimi sonucu deney dosyasında.
+   - Köprü yığını (013 + 014 + 015 + 017 + 018 + 019) bugün varsayılan değil. Benimsemeden önce: 019'un negatif/eğim denetimi, dağ gerilemesi, çukurda GLIM dejenerasyonu ve Oğuzhan'ın kararı.
 5. **"Afallama" düzeltmesi: aday, varsayılan değil** (EXP_NAV_003, `origin/feature/nav-escape2`).
    - Nav2 davranış sunucusu `simulate_ahead_time: 0.0`. Kurtarma hareketlerinin çarpışma denetimi aracın güvenlik zincirine bırakılır:
      - harita kapısı yalnız hareketin bugünkü izin dışına süpürdüğü hücrelere bakar;

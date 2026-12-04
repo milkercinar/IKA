@@ -33,5 +33,6 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - benimsenmeyen: simde 30° (EXP_TERRAIN_008, 27°'de kalındı) ve dar hendek köprüsü (EXP_TERRAIN_009; kod var, kapalı);
   - "afallama" testle yeniden üretildi (EXP_NAV_003, taban 0/2);
   - kararlar ADR "2026-12-04 — Gece" (Proposed) içinde, Oğuzhan'ın onayını bekliyor.
-- Sonraki adım: Oğuzhan'ın gece ADR kararı ve EXP_NAV_003 yönü → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
+- 2026-12-04 sabah: hendek + çukur aday zinciri EXP_TERRAIN_014–018 (aday dallarda, `develop`'ta değil): gidiş 7/7; köprü belleğiyle ilk tam gidiş-dönüş 2/4; duvar yüzü düzeltmesiyle (EXP_TERRAIN_019, `feature/bridge-face`) hendek ×5 **4/5**, eşik ilk kez tuttu. Negatif/eğim denetimi sürüyor; kalan: çukurda GLIM dejenerasyonu.
+- Sonraki adım: Oğuzhan'ın gece ADR kararı, hendek aday dallarının yönü ve EXP_NAV_003 yönü → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

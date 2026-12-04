@@ -1,5 +1,20 @@
 # Worklog - Rover Core
 
+## 2026-12-04 (sabah) - Hendek + çukur: hendek ×5 4/5 ile eşik ilk kez tuttu (EXP_TERRAIN_019, aday dalda; güvenlik denetimi sürüyor)
+
+- İnsan sorumlu: Oğuzhan Elmas (gece talimatı sürüyor: "çukuru da aynı şekilde ... onay bekleme")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı (teslim `night/deliver-2`; adaylar `feature/approach-look` → `feature/ditch-posts` → `feature/scan-clear` (reddedildi) / `feature/approach-known` → `feature/bridge-memory`)
+- Yapılanlar ve sonuçlar (her biri tek değişken, eşikler koşudan önce yazıldı):
+  - EXP_TERRAIN_014, yaklaşma toleransı 10 m: araç bir kez çukura inip baktı; duvarlı düz koridorda GLIM 7.19 m kaydı. 0/2.
+  - EXP_TERRAIN_015, duvar üstüne seyrek direkler (dünya v0.11): kayma azaldı, bir gidiş geçti. 0/2.
+  - EXP_TERRAIN_016, tarama ±60° + sonsuz ışınla temizleme: 0/2, başlangıçta gerileme. Reddedildi.
+  - EXP_TERRAIN_017, yaklaşma yalnız görülmüş zeminden: gidiş 3/3; dönüşte köprü düşüyor (tanı katmanları: çukurdayken `floor_max` aracın seviyesine bağlı, hendeğin üstündeyken uçlar görünmüyor).
+  - EXP_TERRAIN_018, köprü belleği: **ilk tam gidiş-dönüş 2/4**, gidiş 4/4. Düşenler: çukurda GLIM 2.34 m düzeltmesi; dönüşte güverte kenarı hücresi (8.7, −0.8) geçilmez.
+  - Tanı (t018diag, sayılmaz): dönüşte hendeğin batı duvarı karşıdan görülüyor; duvar yüzü hücre sınırında, kenar hücresinin oylanmış zemini yüzün yarısında (0.20 m, güverte 0.34 m). Hücre köprüye girmiyor, engel bandı onu geçilmez yapıyor.
+  - EXP_TERRAIN_019 (`feature/bridge-face`, `dc62575`): hendek hücresi hücrenin ham en düşük dönüşüyle de sınanır (`bridge_gap_raw`). Ön kayıt 08:46. **Hendek ×5: 4/5, eşik ilk kez tuttu**; negatif ×3 ve eğim ×1 10:00'da sürüyor.
+- Sonuç: Köprü yığını aday dallarda; ADR "2026-12-04 — Gece" madde 4 güncellendi (Proposed).
+
 ## 2026-12-03/04 (gece) - Onaysız gece: ot için tek ayar, dik alan köşeleri; 30° ve hendek köprüsü benimsenmedi; "afallama" yeniden üretildi
 
 - İnsan sorumlu: Oğuzhan Elmas (gece talimatı: "Benden onay isteme ... tank hemen afallayıp hareket edemiyor. Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun")

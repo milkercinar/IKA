@@ -12,7 +12,7 @@ Son güncelleme: 2026-12-04 (sabah)
   - ~10 cm sık ot geçiliyor; tek ayar `obstacle_min_height_m` (EXP_VEG_002 5/5).
   - Dik alan köşeleri düzeldi (EXP_TERRAIN_010 10/10 + 5/5). `scan_container` kapanış çökmesi giderildi.
   - Simde 30° tırmanış çalışıyor ama benimsenmedi: yalpa kilidi ve çukura yaklaşma (EXP_TERRAIN_008). Sınır 27°.
-  - Dar hendek köprüsü kodda, varsayılan kapalı (EXP_TERRAIN_009 çukur bulgusu; EXP_TERRAIN_013 hendeği geçti, 20° çukurun gölgesinde kaldı; ardılı EXP_TERRAIN_014 "yaklaşıp bak").
+  - Dar hendek köprüsü kodda, varsayılan kapalı (EXP_TERRAIN_009 çukur bulgusu; EXP_TERRAIN_013 hendeği geçti, 20° çukurun gölgesinde kaldı; ardıl zincir 014–019 aday dallarda: EXP_TERRAIN_019 hendek ×5 4/5 ile ön kayıtlı eşiği ilk kez tuttu, negatif/eğim denetimi sürüyor; 016 reddedildi).
   - "Afallama" testle yeniden üretildi (EXP_NAV_003): araç şişirilmiş izi engele değince kıpırdayamıyor. Aday dalda.
 - Güncel (2026-12-03 öğleden sonra): 25° tırmanış ve hedefe ısrar simde doğrulandı (EXP_TERRAIN_005 deneme 3, EXP_NAV_002; 10/10). Geçilmez eğim 27°, 18–27° pahalı bant; yakın alan 2B dilimi tırmanılabilir rampayı duvar saymaz; ulaşılamayan hedefte en yakın ulaşılabilir noktaya gidip gerekçeli kodla biter (`GOAL_NOT_TRAVERSABLE`, `GOAL_OUTSIDE_MAP`, `GOAL_NOT_REACHED`). Canlı 3B harita yayıncısı hazır, MQTT 1.2.0'a (Zeynep) kadar kapalı.
 - Güncel (2026-12-03 sabah, `PLATFORM-VEG-065`, `feature/platform-gpu-native-humble`, henüz `develop`'ta değil):

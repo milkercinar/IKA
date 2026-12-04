@@ -4,6 +4,54 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-04 (sabah) — PLATFORM-VEG-065 — Hendek + çukur: yaklaşıp bakma, yalnız görülmüş zeminden yaklaşma, köprü belleği, duvar yüzü; hendek ×5 4/5 ilk kez
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (kayıtlar). Kod adayları yalnız aday dallarda (`origin/feature/approach-look`, `ditch-posts`, `scan-clear`, `approach-known`, `bridge-memory`, `bridge-face`); `develop` davranışı değişmedi, `main` değişmedi.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - Gece talimatı sürüyor (2026-12-03 ~21:30): "çukuru da aynı şekilde ... onay bekleme". Sabah 10:00'a kadar Oğuzhan'dan yeni mesaj yok.
+- İstek ve kapsam: duvarlı hendek parkurunda (hendek + 20° çukur) gidiş-dönüş; her adım tek değişken, eşikler koşudan önce yazıldı.
+- Başlangıç durumu:
+  - EXP_TERRAIN_013 0/2: köprü hendeği açtı, araç hendeği aştı.
+  - Ama 20° çukurun başında gölgede kaldı: LiDAR inişi ancak kenara ~1.6 m'den yakınken görüyor.
+- Ayrıntılı yapılanlar:
+  - EXP_TERRAIN_014, yaklaşma toleransı 10 m: araç bir kez çukura inip baktı. Duvarlı düz koridorda GLIM 7.19 m kaydı. 0/2.
+  - EXP_TERRAIN_015, duvar üstüne seyrek direkler (dünya v0.11): kayma azaldı, bir gidiş geçti. 0/2.
+  - EXP_TERRAIN_016, tarama ±60° + sonsuz ışınla temizleme: 0/2, başlangıçta gerileme. **Reddedildi.**
+  - EXP_TERRAIN_017, yaklaşma yalnız görülmüş zeminden: bilinmeyen alandan dolaşma bitti, **gidiş 3/3**. Tanı: dönüşte köprü çukurun dibinde ve hendeğin üstündeyken düşüyor.
+  - EXP_TERRAIN_018, köprü belleği: **ilk tam gidiş-dönüş 2/4**, gidiş 4/4. Düşenler: çukurda GLIM 2.34 m düzeltmesi; dönüşte hendek kenarı hücresi geçilmez.
+  - Tanı (t018diag, sayılmaz): dönüşte batı duvarı karşıdan görülüyor. Duvar yüzü hücre sınırında; kenar hücresinin oylanmış zemini yüzün yarısında kalıyor (0.20 m, güverte 0.34 m). Hücre ne köprü ucu ne hendek hücresi sayılıyor.
+  - EXP_TERRAIN_019, hendek hücresi ham en düşük dönüşle de sınanır (`bridge_gap_raw`, `dc62575`): **hendek ×5: 4/5 `PASSED`, ölçüt tuttu** (parkurun ön kayıtlı eşiği ilk kez tuttu; gidiş 5/5). Düşen koşu 1: dönüşte doğu kenarı (9.2, −0.2) geçilmez. Güvenlik denetimi negatif ×3 ve eğim ×1 10:00'da sürüyor; sonuç gelmeden aday benimsenmiş sayılmaz.
+- Değiştirilen/oluşturulan dosyalar:
+  - aday dallarda: `rover_navigation/{scripts/terrain_hazards.py, scripts/map_projection.py, config/map_projection.yaml, config/nav2_simulation.yaml, launch/scan_projection.launch.py (016), test/test_terrain_hazards.py}`, `rover_simulation/{config/rough_terrain.yaml, scripts/generate_rough_terrain.py, test/test_rough_terrain.py}`, `interfaces/tests/validate_ros_contract.py` (016), `rover_bringup/test/test_sim_mapping.py` (016);
+  - teslimde: `workspaces/rover_core/experiments/EXP_TERRAIN_014.md`–`EXP_TERRAIN_019.md`, `DECISIONS.md` (gece ADR'si madde 4), `workspaces/rover_core/{STATUS,WORKLOG,ACTIVE_TASK}.md`, `docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md`, bu dosya.
+- Kararlar ve contract etkisi:
+  - sözleşmeler değişmedi (ROS 1.5.0, MQTT 1.2.0, payload 1.0.0);
+  - 016 reddedildi; 014/015/017/018/019 aday, varsayılan değil. Gece ADR'si Proposed.
+- Doğrulama:
+  - `rover_navigation` Python 50/50 (`test_terrain_hazards` 34/34, aday dalda);
+  - `rover_simulation` dünya testleri 14/14 (v0.11);
+  - yerel CI doğrulayıcıları 6/6 (teslim dalında);
+  - sim serileri deney dosyalarında (`~/ika_r18_runs/night/t014`–`t019`).
+- Çalıştırılmayanlar:
+  - 014–018 adayları için negatif/eğim/dağ gerilemesi (ölçüt 2 düştüğü için sıra gelmedi);
+  - `colcon build` tüm çalışma alanı (yalnız `rover_simulation`, `rover_bringup`);
+  - C++ `colcon test`.
+- Git teslimi:
+  - kayıtlar `night/deliver-2` → `origin/develop` fast-forward;
+  - aday dallar `origin`'e gönderildi (force yok); `main` ve `sim-v0.4` değişmedi.
+- Handoff ve bağımlılıklar:
+  - yok. Hendek yığını yalnız `rover_navigation` ve sim dünyası.
+  - İlker ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - çukurda GLIM dejenerasyonu ve kalıcı düzeltme kabulü (2.34 m);
+  - köprü gerçek tank için hiçbir hendek beyanı değil;
+  - gövde altı açıklığı 0.10 m < aşılabilir yükseklik 0.15 m (eskiden beri).
+- Sonraki adım:
+  - Oğuzhan: gece ADR'si; hendek aday yığınının `develop`'a gidip gitmeyeceği;
+  - sonra: çukurda GLIM, yığının gerileme serisi, `sim-v0.4`, P1–P4, R17.
+
 ## 2026-12-03/04 (gece) — PLATFORM-VEG-065 — Onaysız gece: ot için tek ayar, dik alan köşeleri, 30° ve hendek köprüsü denendi (benimsenmedi), "afallama" yeniden üretildi
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP. `night/deliver-1` `d844a3c` (gece yarısı) ve `night/deliver-2` (bu kaydı taşıyan commit, 2026-12-04 ~07:35) → `origin/develop` fast-forward. Adaylar `origin/feature/nav-escape2`, `origin/feature/bridge-landing`, `origin/feature/roll-stop` ve `origin/feature/approach-look`'ta; `main` değişmedi. EXP_TERRAIN_014 serisi bu kayıt gönderilirken sürüyordu; sonucu deney dosyasında ve sonraki kayıtta.
