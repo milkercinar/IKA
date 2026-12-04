@@ -83,7 +83,7 @@ Araç tepede bir kez dönüyor, şeridin kuzey yanından düz zeminden dolaşıp
 - Eğim ×1: `PASSED` (657 s).
 - Dağ ×2: **2/2 `PASSED`** (298 s, 291 s).
 - Negatif ×1: `PASSED`; gövde izi çukur/hendekte 0, düşme 0; en yakın `base_link` çukura 1.07 m, hendeğe 1.08 m.
-  - Yan bulgu: `c_below_cliff` (uçurumun altındaki hedef) **599 s'de `SUCCEEDED`**. Önceki koşularda her seferinde 905 s duvar süresinde, hedefe ~24.6 m kala iptal ediliyordu (status 5; ör. EXP_TERRAIN_019 negatif 1–3, köprü kapalı EXP_TERRAIN_009). Aynı gidip gelme orada da varmış.
+  - Yan bulgu: `c_below_cliff` (uçurumun altındaki hedef) **599 s'de `SUCCEEDED`**. Bakılan önceki 5 koşuda hiç başarılı olmamıştı: 4'ünde 905 s duvar süresi doldu, hedefe ~24 m kala (status 5); 1'inde 45 s'de `ABORTED` (EXP_TERRAIN_019 negatif 1–3, köprü kapalı EXP_TERRAIN_009). Aynı gidip gelme orada da varmış.
 
 ## Sonuç
 
