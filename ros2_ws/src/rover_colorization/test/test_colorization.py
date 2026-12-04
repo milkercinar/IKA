@@ -229,3 +229,41 @@ def test_body_mask_covers_a_box_below_a_downward_camera():
     m = bodymask.mask(cam, shapes, T_bl, grow_px=1, step=0.01)
     assert m[50, 50] and not m[2, 2]
     assert 0.3 < m.mean() < 0.8
+
+
+def test_rig_refinement_refines_non_anchor_cameras_photometrically():
+    """The front camera (many silhouettes) is the anchor; a second camera is fixed from the anchor's colours."""
+    true_a = front_cam(width=480, height=360, hfov=90.0)
+    true_b = Camera.from_fov("side", "pinhole", 480, 360, 90.0,
+                             camera_extrinsic([0.55, -0.3, 0.30], -20.0, -10.0, T_BL))
+    images = {"front": render(true_a), "side": render(true_b)}
+    scan, _ = lidar_scan(rings=96, cols=900)
+    pts = scan.reshape(-1, 3)
+    pts = pts[np.isfinite(pts).all(1)]
+    edges = calibrate.lidar_edges(scan)
+    bad = {"front": true_a.with_extrinsic(calibrate.perturb(true_a.T_lidar_cam, [1.0, -1.0, 0.5], [0, 0, 0])),
+           "side": true_b.with_extrinsic(calibrate.perturb(true_b.T_lidar_cam, [2.0, -1.0, 1.5], [0, 0, 0]))}
+    fixed, report = calibrate.refine_rig(bad, edges, pts, images, anchors=["front"])
+    assert report["front"]["method"] == "edge" and report["side"]["method"] == "photometric", report
+    assert report["side"]["shared_points"] >= 200
+    for n, true in (("front", true_a), ("side", true_b)):
+        a0, _ = calibrate.extrinsic_error(bad[n].T_lidar_cam, true.T_lidar_cam)
+        a1, _ = calibrate.extrinsic_error(fixed[n].T_lidar_cam, true.T_lidar_cam)
+        assert a1 < a0 / 2 and a1 < 0.8, (n, a0, a1, report)
+    auto, rep = calibrate.refine_rig(bad, edges, pts, images)          # sharp edge minima here: both anchors
+    assert all(r["anchor"] and r["method"] == "edge" for r in rep.values()), rep
+
+
+def test_photometric_refinement_against_a_true_reference():
+    true_a = front_cam(width=480, height=360, hfov=90.0)
+    true_b = Camera.from_fov("side", "pinhole", 480, 360, 90.0,
+                             camera_extrinsic([0.55, -0.3, 0.30], -20.0, -10.0, T_BL))
+    scan, _ = lidar_scan(rings=96, cols=900)
+    pts = scan.reshape(-1, 3)
+    pts = pts[np.isfinite(pts).all(1)]
+    rgb, src, _, _ = colorize.colorize(pts, {"front": true_a}, {"front": render(true_a)})
+    bad = true_b.with_extrinsic(calibrate.perturb(true_b.T_lidar_cam, [2.0, -1.0, 1.5], [0, 0, 0]))
+    fixed, shared = calibrate.photometric_refine(bad, pts, rgb, src >= 0, render(true_b))
+    a0, _ = calibrate.extrinsic_error(bad.T_lidar_cam, true_b.T_lidar_cam)
+    a1, _ = calibrate.extrinsic_error(fixed.T_lidar_cam, true_b.T_lidar_cam)
+    assert shared >= 200 and a1 < 0.5 and a1 < a0 / 3, (shared, a0, a1)

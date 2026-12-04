@@ -9,7 +9,14 @@ For every layout of docs/15_research/r17_camera_layouts.yaml:
   calibration: every camera's extrinsic rotated by 1 and 2 deg (fixed random axes) -> accuracy; then the edge
               refinement (rotation only) from the 2 deg start -> accuracy and remaining angle error
   pictures:  360 virtual view and a colorized-cloud view per layout
-Usage: r17_evaluate.py CAPTURE_DIR OUT_DIR [--body-mask]
+Options:
+  --body-mask   colorize and refine with the rover body masks
+  --metric colour  accuracy counts the right *colour* (objects of the same colour are one class) and leaves out
+                ground points inside an object's tolerance band but outside its footprint (they could be either);
+                the object metric is still reported (EXP_COLOR_002 attempt 3)
+  --rig-refine  the 2 deg start is fixed by calibrate.refine_rig (edge anchors + photometric) instead of edges only
+  --seeds 1,2,3 more 2 deg perturbation seeds for the refinement (reported per seed; the main seed stays 7)
+Usage: r17_evaluate.py CAPTURE_DIR OUT_DIR [--body-mask] [--metric colour] [--rig-refine] [--seeds LIST]
 """
 
 import json
@@ -34,16 +41,26 @@ def load(p):
     return yaml.safe_load(open(os.path.join(ROOT, p), encoding="utf-8"))
 
 
-def truth_classes(pts_base, yard):
-    """Index into class list (objects..., ground), -1 = neither (excluded)."""
+def truth_classes(pts_base, yard, exclude_ground_band=False):
+    """Index into class list (objects..., ground), -1 = neither (excluded).
+
+    exclude_ground_band: a ground-plane point inside an object's tolerance box but outside its exact footprint
+    (e.g. the soil around a 1 cm tile) is ambiguous and left out (EXP_COLOR_002 attempt 2: 90-97 % of such points
+    were "wrong" while the colour was the soil's)."""
     cls = np.full(len(pts_base), -1)
     tol = 0.04
+    on_ground = np.abs(pts_base[:, 2] + yard["z0"]) <= tol
+    ambiguous = np.zeros(len(pts_base), bool)
     for k, o in enumerate(yard["objects"]):
-        c, s = np.array(o["xyz"]), np.array(o["size"]) / 2 + tol
-        inside = np.all(np.abs(pts_base - c) <= s, axis=1)
+        c, h = np.array(o["xyz"]), np.array(o["size"]) / 2
+        inside = np.all(np.abs(pts_base - c) <= h + tol, axis=1)
+        if exclude_ground_band:
+            off_footprint = np.any(np.abs(pts_base[:, :2] - c[:2]) > h[:2], axis=1)
+            ambiguous |= (cls < 0) & inside & on_ground & off_footprint
         cls = np.where((cls < 0) & inside, k, cls)
-    ground = (cls < 0) & (np.abs(pts_base[:, 2] + yard["z0"]) <= tol)
+    ground = (cls < 0) & on_ground
     cls[ground] = len(yard["objects"])
+    cls[ambiguous] = -1
     return cls
 
 
@@ -116,7 +133,7 @@ def body_shapes(yard, dims):
     return shapes
 
 
-def main(cap, out, use_mask=False):
+def main(cap, out, use_mask=False, metric="object", rig_refine=False, seeds=()):
     import cv2
     os.makedirs(out, exist_ok=True)
     dims = load("config/simulation/sandbox_dimensions.yaml")
@@ -132,13 +149,15 @@ def main(cap, out, use_mask=False):
              & (pts_base_all[:, 1] >= SELF_BOX[1][0]) & (pts_base_all[:, 1] <= SELF_BOX[1][1]))
     keep = valid & ~selfm
     pts, pts_base = pts_all[keep], pts_base_all[keep]
-    cls = truth_classes(pts_base, yard)
+    cls = truth_classes(pts_base, yard, exclude_ground_band=(metric == "colour"))
     use = cls >= 0
     pts, pts_base, cls = pts[use], pts_base[use], cls[use]
     ncls = len(yard["objects"]) + 1
+    colour_of = np.array([o["color"] for o in yard["objects"]] + ["ground"])
     edges = calibrate.lidar_edges(np.where(np.isfinite(scan), scan, np.nan))
     reg = regions(pts_base, T_bl[:3, 3], cls, ncls - 1)
-    results = {"points": int(len(pts)), "body_mask": use_mask, "layouts": {}}
+    results = {"points": int(len(pts)), "body_mask": use_mask, "metric": metric, "rig_refine": rig_refine,
+               "layouts": {}}
     shapes = body_shapes(yard, dims) if use_mask else []
     renders_by_name = {r["name"]: r for r in renders}
     for key, layout in cfg["layouts"].items():
@@ -161,12 +180,14 @@ def main(cap, out, use_mask=False):
             rgb, src, names, nvis = colorize.colorize(pts, cset, imgs, masks=masks)
             pred, _ = classify(rgb, src, cls, ncls)
             painted = src >= 0
-            correct = painted & (pred == cls)
+            correct = painted & ((colour_of[pred] == colour_of[cls]) if metric == "colour" else (pred == cls))
             per = {}
             for rn, m in reg.items():
                 n = int(m.sum())
                 per[rn] = {"n": n, "coverage": float(painted[m].mean()) if n else None,
                            "accuracy": float(correct[m].sum() / max(painted[m].sum(), 1)) if n else None}
+            if metric == "colour":                 # the object-class figure, on the same points, for comparison
+                per["tümü"]["accuracy_object"] = float((painted & (pred == cls)).sum() / max(painted.sum(), 1))
             return per, rgb, src, nvis
 
         per, rgb, src, nvis = score(front)
@@ -175,17 +196,27 @@ def main(cap, out, use_mask=False):
                "overlap_2plus": float((nvis[src >= 0] >= 2).mean())}
         for deg in (1.0, 2.0):
             res[f"rot_{deg:g}deg"] = score(rotate_all(front, deg))[0]["tümü"]
-        bad = rotate_all(front, 2.0)
-        fixed, errs = {}, []
-        for n, c in bad.items():
-            f, c0, c1 = calibrate.refine(c, edges, imgs[n], mask=masks.get(n))
-            a0, _ = calibrate.extrinsic_error(c.T_lidar_cam, front[n].T_lidar_cam)
-            a1, _ = calibrate.extrinsic_error(f.T_lidar_cam, front[n].T_lidar_cam)
-            fixed[n] = f
-            errs.append({"camera": n, "deg_before": round(a0, 2), "deg_after": round(a1, 2),
-                         "cost_before": round(c0, 2), "cost_after": round(c1, 2)})
+        def fix(bad):
+            if rig_refine:
+                fixed, rep = calibrate.refine_rig(bad, edges, pts, imgs, masks=masks)
+            else:
+                fixed, rep = {}, {}
+                for n, c in bad.items():
+                    fixed[n], c0, c1 = calibrate.refine(c, edges, imgs[n], mask=masks.get(n))
+                    rep[n] = {"edge_cost_before": round(c0, 2), "edge_cost_after": round(c1, 2), "method": "edge"}
+            errs = []
+            for n, c in bad.items():
+                a0, _ = calibrate.extrinsic_error(c.T_lidar_cam, front[n].T_lidar_cam)
+                a1, _ = calibrate.extrinsic_error(fixed[n].T_lidar_cam, front[n].T_lidar_cam)
+                errs.append({"camera": n, "deg_before": round(a0, 2), "deg_after": round(a1, 2), **rep[n]})
+            return fixed, errs
+
+        fixed, res["refine"] = fix(rotate_all(front, 2.0))
         res["refined_from_2deg"] = score(fixed)[0]["tümü"]
-        res["refine"] = errs
+        res["seeds"] = {}
+        for sd in seeds:
+            fx, errs = fix(rotate_all(front, 2.0, seed=sd))
+            res["seeds"][str(sd)] = {"refine": errs, "refined_from_2deg": score(fx)[0]["tümü"]}
         results["layouts"][key] = res
         pano, psrc, _ = panorama.render(cams, imgs, T_bl, width=1440, height=720, pts_lidar=pts)
         cv2.imwrite(os.path.join(out, f"{key}_360.png"), pano[:, :, ::-1])
@@ -233,11 +264,27 @@ def write_table(results, path):
                      + f" | {pct(r['overlap_2plus'])} | {pct(r['rot_1deg']['accuracy'])} | {pct(r['rot_2deg']['accuracy'])}"
                      + f" | {pct(r['refined_from_2deg']['accuracy'])} |")
     lines.append("")
-    lines.append("Düzeltme (yalnız dönme, kenar hizalama): kamera başına açı hatası önce → sonra (°)")
+    how = "kenar dayanak + fotometrik (refine_rig)" if results.get("rig_refine") else "kenar hizalama"
+    lines.append(f"Doğruluk ölçüsü: {'renk sınıfı, zemin bandı hariç' if results.get('metric') == 'colour' else 'nesne sınıfı'}")
+    lines.append(f"Düzeltme (yalnız dönme, {how}): kamera başına açı hatası önce → sonra (°); [f] fotometrik")
+    mark = lambda e: "[f]" if e.get("method") == "photometric" else ""
     for key, r in results["layouts"].items():
-        lines.append(f"- {key}: " + ", ".join(f"{e['camera']} {e['deg_before']}→{e['deg_after']}" for e in r["refine"]))
+        lines.append(f"- {key}: " + ", ".join(f"{e['camera']} {e['deg_before']}→{e['deg_after']}{mark(e)}" for e in r["refine"])
+                     + f" (ortanca {np.median([e['deg_after'] for e in r['refine']]):.2f})")
+        for sd, x in r.get("seeds", {}).items():
+            lines.append(f"  - tohum {sd}: " + ", ".join(f"{e['camera']} {e['deg_after']}{mark(e)}" for e in x["refine"])
+                         + f" (ortanca {np.median([e['deg_after'] for e in x['refine']]):.2f}; doğruluk {pct(x['refined_from_2deg']['accuracy'])})")
     open(path, "w").write("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], "--body-mask" in sys.argv[3:])
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("capture")
+    ap.add_argument("out")
+    ap.add_argument("--body-mask", action="store_true")
+    ap.add_argument("--metric", choices=("object", "colour"), default="object")
+    ap.add_argument("--rig-refine", action="store_true")
+    ap.add_argument("--seeds", default="")
+    a = ap.parse_args()
+    main(a.capture, a.out, a.body_mask, a.metric, a.rig_refine, tuple(int(x) for x in a.seeds.split(",") if x))
