@@ -1,5 +1,27 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-04 — R17 Çoklu Kamera: Konu, Çerçeve ve Kalibrasyon Dosyası (ÖNERİ)
+
+Status: Proposed (ekip, 2026-12-04 gece; Oğuzhan'ın onayını bekler). Bu öneri **sözleşmeyi değiştirmez**: ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 aynı kalır. Simülasyon şimdilik yalnız simülasyona özel `/sim/r17/cam/<ad>/image` konularını kullanır (ADR 2026-10-28 `/sim/*` kuralı). Yalnız `camera_rig` verilirse açılır; varsayılan URDF bire bir aynı kalır.
+
+Context:
+- ADR 2026-11-28 çoklu kamera konularını ve kalibrasyon dosyası biçimini uygulama sırasında ayrı bir ADR'ye bıraktı.
+- R17 simülasyonu, kalibrasyon aracı ve renklendirici artık çalışıyor (`rover_colorization`). Gerçek tank için kalıcı adlar gerekecek.
+
+Önerilen (seçenekler):
+1. Konular (A, önerilen): mevcut ön kamerayla aynı kalıp. `/sensors/camera/<kamera_id>/image_raw` ve `/sensors/camera/<kamera_id>/camera_info`; `<kamera_id>` kalibrasyon dosyasındaki adlarla aynı.
+   B: tek bir birleşik konu. Önerilmez: kameralar farklı çözünürlük ve zamanlamada olabilir.
+2. Çerçeveler: `<kamera_id>_optical_frame` (z ileri, x sağ, y aşağı). LiDAR'a göre dönüşüm URDF'ten değil, **kalibrasyon dosyasından** gelir. Montaj değişince yeniden derleme gerekmez.
+3. Kalibrasyon dosyası:
+   - yol: `config/calibration/<platform>/hemisphere_cameras.yaml`;
+   - şema: `ika_hemisphere_calibration_v0` (kamera başına mercek modeli `pinhole | equidistant`, fx fy cx cy, genişlik ve yükseklik, `T_lidar_cam`; `meta.T_base_lidar`);
+   - sim ve gerçek platform ayrı dosyalarda tutulur; dosya sürümlüdür ve kim/ne zaman bilgisi taşır.
+4. Renkli çıktı: mevcut `/perception/lidar/colorized_points` (R15) anlamı değişmez. Yarım küre renkli harita kayıt sonrası üretilir; aktarım T5/R17.5'te ayrı karar.
+
+Consequences (kabul edilirse):
+- ROS sözleşmesi 1.6.0: yeni kamera konuları ve şema dosyası, `validate_ros_contract` güncellemesi.
+- Simülasyondaki `/sim/r17/cam/*` sözleşme adlarına taşınır; kod değişmez, yalnız köprü ve dosya değişir.
+
 ## 2026-12-04 — Gölge Hafızası: Rampa Tepesinde Gidip Gelme Biter (simülasyon, güvenlik zinciri)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-04 öğleden sonra: "1- evet"). ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı.
