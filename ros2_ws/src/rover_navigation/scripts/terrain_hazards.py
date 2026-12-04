@@ -322,6 +322,16 @@ def shadow_hazard(observed: np.ndarray, in_view_scans: np.ndarray, driven: np.nd
     return hazard
 
 
+def keep_shadows(shadow: np.ndarray, memory: np.ndarray, observed: np.ndarray, driven: np.ndarray):
+    """EXP_NAV_005: a shadow (never-returned ground judged a drop from a vantage at or above its edge) stays a
+    shadow until the cell returns or is driven. shadow_hazard depends on the rover's level (low_edge): from a
+    ramp foot the platform's far edge is above the rover and its unseen cells are "occluded", from the platform
+    they are a drop. The planner then sent the rover up, back down and up again (EXP_NAV_004, 25 deg).
+    Returns (shadow now, updated memory)."""
+    memory = (memory | shadow) & ~observed & ~driven
+    return memory.copy(), memory
+
+
 def footprint_cells(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,
                     box_min_xy, box_max_xy) -> np.ndarray:
     """Cells whose centre lies inside the body box (base_link x/y bounds) at pose."""

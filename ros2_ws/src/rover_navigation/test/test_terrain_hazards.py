@@ -541,3 +541,23 @@ def test_bridge_landing_rejects_a_lone_return_inside_a_wide_pit_and_keeps_the_na
     edge[:, 13:] = 0.0                             # only one deck cell beyond the trench: no landing
     edge[:, 12] = 0.5
     assert not th.bridge_narrow_gaps(edge, valid, 3, 0.2, landing_cells=2)[0][:, 10:12].any()
+
+
+def test_keep_shadows_holds_a_drop_seen_from_above_until_the_cell_returns_or_is_driven():
+    """EXP_NAV_005: the far edge of a platform is a shadow from the platform (edge at the rover's level) and not one
+    from the ramp foot (edge above the rover). Remembered, it stays a shadow from the foot; it is released once
+    the cell returns (the drop was seen) or the rover drove over it."""
+    shape = (1, 5)
+    observed = np.zeros(shape, dtype=bool)
+    driven = np.zeros(shape, dtype=bool)
+    memory = np.zeros(shape, dtype=bool)
+    from_top = np.array([[False, False, True, True, False]])
+    now, memory = th.keep_shadows(from_top, memory, observed, driven)
+    assert (now == from_top).all()
+    from_foot = np.zeros(shape, dtype=bool)     # the level-dependent test no longer calls it a drop
+    now, memory = th.keep_shadows(from_foot, memory, observed, driven)
+    assert (now == from_top).all()
+    observed[0, 2] = True                        # the descent returned there
+    driven[0, 3] = True                          # and the rover drove the other cell
+    now, memory = th.keep_shadows(from_foot, memory, observed, driven)
+    assert not now.any() and not memory.any()
