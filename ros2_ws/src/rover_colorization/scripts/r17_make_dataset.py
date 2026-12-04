@@ -41,7 +41,7 @@ def main():
     start = ev.rotate_all(cams, a.perturb) if a.perturb else cams
     yard = yaml.safe_load(open(os.path.join(a.capture, "world", "yard.yaml")))
     shapes = ev.body_shapes(yard, dims)
-    masks = {n: bodymask.mask(c, shapes, T_bl) for n, c in cams.items()}       # mask follows the true mount
+    masks = {n: bodymask.mask(c, shapes, T_bl) for n, c in cams.items()}  # true mount
     dataset.write(a.out, np.load(os.path.join(a.capture, "scan.npy")), imgs, start, T_bl,
                   {"platform": "simulation_r17_color_yard", "layout": a.layout,
                    "start": f"true rotated {a.perturb} deg" if a.perturb else "true",

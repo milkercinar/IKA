@@ -120,38 +120,57 @@ def surface_quads(kind: str, dims, cell: float = 0.02) -> np.ndarray:
 
 
 def mask(cam, shapes: list, T_base_lidar: np.ndarray, grow_px: int = 4, step: float = 0.005,
-         cell: float = 0.02) -> np.ndarray:
+         cell: float = 0.01, near_clip: float = 0.0, cull_back_faces: bool = True) -> np.ndarray:
     """Boolean (H, W) mask, True where the camera sees the vehicle (shapes in the base frame).
 
     Surfaces are filled as small projected quads (a part a few centimetres from the lens covers half the image;
-    point samples alone left it a sparse dot grid, EXP_COLOR_002 attempt 4), plus the point samples for quads that
-    straddle the edge of the field of view."""
+    point samples alone left it a sparse dot grid, EXP_COLOR_002 attempt 4). Back faces are hidden: a camera
+    inside its own housing box looks out (C front sits in the front-camera box). Checked on Gazebo images: dde_A
+    ring_up, a 4 x 10 x 4 cm box 2 cm ahead of the lens, mask = the dark region exactly (56 % of the image, 100 %
+    covered, nothing outside); C front 5.5 %. near_clip drops faces nearer than that (0 = none). Without culling,
+    dense surface points are added too (for quads cut by the field of view)."""
     import cv2
     T_lb = np.linalg.inv(T_base_lidar)
     m = np.zeros((cam.height, cam.width), np.uint8)
     lim = 4 * max(cam.width, cam.height)
+    cam_b = T_base_lidar @ np.append(cam.T_lidar_cam[:3, 3], 1.0)
+
+    def depth(pc):
+        return pc[:, 2] if cam.model == "pinhole" else np.linalg.norm(pc, axis=1)
+
     for T, kind, dims in shapes:
-        p = surface_points(kind, dims, step)
-        p = p @ T[:3, :3].T + T[:3, 3]
-        p = p @ T_lb[:3, :3].T + T_lb[:3, 3]
-        uv, _, inside = cam.project(p)
-        uv = uv[inside]
-        if len(uv):
-            u = np.clip(np.round(uv[:, 0]).astype(int), 0, cam.width - 1)
-            v = np.clip(np.round(uv[:, 1]).astype(int), 0, cam.height - 1)
-            m[v, u] = 1
+        if not cull_back_faces:
+            p = surface_points(kind, dims, step)
+            p = p @ T[:3, :3].T + T[:3, 3]
+            p = p @ T_lb[:3, :3].T + T_lb[:3, 3]
+            uv, _, inside = cam.project(p)
+            inside &= depth(cam.to_camera(p)) > near_clip
+            uv = uv[inside]
+            if len(uv):
+                u = np.clip(np.round(uv[:, 0]).astype(int), 0, cam.width - 1)
+                v = np.clip(np.round(uv[:, 1]).astype(int), 0, cam.height - 1)
+                m[v, u] = 1
         q = surface_quads(kind, dims, cell)
         if not len(q):
             continue
+        if cull_back_faces:
+            n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+            ctr = q.mean(1)
+            n *= np.sign(np.sum(n * ctr, axis=1, keepdims=True) + 1e-12)      # outward (convex, centred shapes)
+            cam_s = (np.linalg.inv(T) @ cam_b)[:3]
+            q = q[np.sum(n * (cam_s - ctr), axis=1) > 0]
+            if not len(q):
+                continue
         qp = q.reshape(-1, 3) @ T[:3, :3].T + T[:3, 3]
         qp = qp @ T_lb[:3, :3].T + T_lb[:3, 3]
         quv, _, _ = cam.project(qp)
         pc = cam.to_camera(qp)
         if cam.model == "pinhole":
-            ok = pc[:, 2] > 1e-3
+            ok = pc[:, 2] > max(near_clip, 0.005)
         else:
             rng = np.linalg.norm(pc, axis=1)
-            ok = (np.arccos(np.clip(pc[:, 2] / np.maximum(rng, 1e-12), -1, 1)) <= cam.max_theta) & (rng > 1e-6)
+            ok = (np.arccos(np.clip(pc[:, 2] / np.maximum(rng, 1e-12), -1, 1)) <= cam.max_theta) & \
+                 (rng > max(near_clip, 0.005))
         ok = ok.reshape(-1, 4).all(1)
         quv = np.clip(quv.reshape(-1, 4, 2), -lim, lim)
         for poly in quv[ok]:

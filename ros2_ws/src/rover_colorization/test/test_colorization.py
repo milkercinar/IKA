@@ -300,3 +300,12 @@ def test_body_mask_fills_a_part_right_in_front_of_the_lens():
     shapes = [(transform(np.eye(3), [0.66, 0.0, 0.55]), "box", [0.02, 0.3, 0.3])]
     m = bodymask.mask(cam, shapes, T_BL, grow_px=1)
     assert m[60:180, 80:240].mean() > 0.99, m.mean()
+
+
+def test_body_mask_ignores_a_box_the_camera_sits_in():
+    """A camera inside a mount box sees none of its faces (back faces are not rendered)."""
+    from rover_colorization import bodymask
+    cam = front_cam(width=320, height=240, hfov=90.0, xyz=(0.60, 0.0, 0.55), elev=0.0)
+    shapes = [(transform(np.eye(3), [0.60, 0.0, 0.55]), "box", [0.1, 0.1, 0.1])]
+    m = bodymask.mask(cam, shapes, T_BL, grow_px=1)
+    assert m.mean() < 0.2, m.mean()

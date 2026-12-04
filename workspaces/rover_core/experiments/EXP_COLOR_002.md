@@ -285,3 +285,16 @@ Sınırlar ve açık işler (sonuç değil, not):
   - Maske bu yakın yüzeyi yalnız seyrek noktalarla örtüyor: yüzey 5 mm'de bir örnekleniyor; çok yakında bu örnekler pikselde 40 px'e açılıyor.
   - Kalibrasyonu etkilemedi: kamera gözlenemez kaldı.
   - Renklendirmede ise o parçanın rengi arkadaki noktalara geçebilir. Düzeltme ayrı yapılır.
+
+### Deneme 4 tekrarı: gövde maskesi düzeltmesinden sonra (koşudan önce sabit, 2026-12-04 ~18:50)
+
+Değişiklik:
+- `bodymask.mask` yüzeyleri küçük dörtgenlerle dolduruyor ve arka yüzleri gizliyor. Önceden yüzey noktaları seyrek kalıyordu.
+- Gazebo görüntüsüyle kontrol edildi (keşif): `dde_A` `ring_up`'ta maske, karanlık bölgeyle tam örtüşüyor (%56). C ön kamerası kendi gövde kutusunun içinde ve %5.5.
+
+Bu yöntem değişikliği yüzünden deneme 4 aynı ölçüt ve kümelerle (a–e, ölçüt 2, 3 ve 6) yeniden koşulur:
+- `dds_*` ve `dde_*` yeni maskelerle yeniden üretilir.
+- Ölçütler ve eşikler deneme 4'teki gibidir.
+- Sonuç tutmazsa deneme 4'ün geçişi bu kodda geçerli sayılmaz.
+
+@@R@@

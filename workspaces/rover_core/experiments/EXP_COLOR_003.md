@@ -85,3 +85,16 @@ Eşikler ve koşu sayısı deneme 1 ile aynı (yukarıdaki Hipotez 1–5; düzen
 - Görseller: `drive2_*/map/view.png` (`r17_map_view.py`), renkli harita `comp_map.ply`.
 
 Sonuç: sim tankında, kameralar araçla giderken yarım küre renkli 3B harita üretildi; hareket düzeltmesi ve gövde maskesi gerekli ve yeterli çıktı. Yalnız simülasyon; gerçek kamera, zamanlama ve ışık farkları ayrıca doğrulanmalı.
+
+### Sonradan gözlem (keşif, eşiksiz; 2026-12-04 ~18:50): gövde maskesi dolgusu
+
+- `drive2_*` kayıtları, yeni gövde maskesiyle (`bodymask`: dolu dörtgenler, arka yüz gizli) çevrimdışı yeniden boyandı (`map_quadmask`, yalnız `comp`).
+- Eski maske, A'nın `ring_up` kamerasının 2 cm önündeki gövde parçasını seyrek noktalarla örtüyordu (%4.7; gerçekte %56). Parçanın rengi arkadaki noktalara bulaşıyordu.
+
+| Düzen | p90 yayılma: eski → yeni | ortanca | yol yakını ortanca | boyanan (yol yakını) |
+|---|---|---|---|---|
+| A | 20.7 → **7.6** | 1.2 → 0.2 | 4.3 → 3.9 | %96.3 → %96.0 |
+| B | 18.1 → **9.3** | 0.9 → 0.3 | 4.8 → 4.0 | %95.5 → %95.5 |
+| C | 17.9 → **8.4** | 0.8 → 0.3 | 4.1 → 3.1 | %94.2 → %94.1 |
+
+Deneme 2 eşikleri (yol yakını ortanca) yeni maskeyle de tutuyor. Bu, yeni bir deneme sonucu değil, gözlemdir. Ölçüt koşusu değildir.
