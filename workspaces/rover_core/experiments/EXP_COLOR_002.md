@@ -156,4 +156,48 @@ Eşikler (değişmedi; ölçüt 4 genişletildi):
 - Ölçüt 6: değişmedi, yeniden koşulur. Arayüze "tüm düzeni ayarla" düğmesi eklenir; o da istisnasız çalışmalı.
 - Koşu sayısı: her küme bir kez (belirlenimli hesap).
 
+### Deneme 3 sonucu (2026-12-04 18:17–18:19, commit `1f3e703`) — **geçmedi** (ölçüt 4b ve 4c)
+
+Renk sahası (`yard3`, `--metric colour --rig-refine --body-mask`):
+
+| Düzen | tümü: kapsama / doğruluk (renk) | nesne-sınıfı doğruluk | yakın nesne | 2°'den düzeltme sonrası doğruluk | düzeltme ortancası, tohum 7 | tohum 1–5 ortancaları |
+|---|---|---|---|---|---|---|
+| A | %99 / %98.2 | %94.3 | %100 | %97.9 | 0.23° | 0.42 / 0.28 / 0.29 / 0.22 / 0.29° |
+| B | %91 / %99.1 | %95.4 | %100 | %99.1 | 0.12° | 0.23 / 0.26 / 0.29 / 0.26 / 0.19° |
+| C | %91 / %98.6 | %94.9 | %100 | %98.3 | 0.32° | 0.26 / 0.27 / 0.29 / 0.31 / 0.34° |
+
+- Tohum 7, kamera başına (önce 2° → sonra; [f] fotometrik):
+  - A: ring_up 0.25, ring_down 0.18 [f], ring_left 0.29, ring_right 0.28, corner_left 0.21 [f], corner_right 0.21 [f].
+  - B: fish 0.17 / 0.40; corner 0.07 [f] / 0.08 [f].
+  - C: fish 0.17 / 0.40; front 0.32.
+- Tohum 1–5'te bozulan tek kamera: A tohum 1, `corner_left` 2.0 → **2.55** [f]. Aynı tohumda `corner_right` dayanak seçildi ama kendisi 0.53° hatalıydı; yanlış dayanak komşusunu da bozdu.
+- C tohum 5: `front` dayanak sayılmadı, fotometrikle 1.28°'de kaldı. Düzeldi ama zayıf.
+
+Ayrı sahne (`ika_survey_field`, sürüş başında araç dururken, t = 15.6–15.7 s; önce 2° → sonra):
+
+| Düzen | Ortanca, tohum 7 / 1 / 2 / 3 / 4 / 5 | Her kamera düzeldi mi |
+|---|---|---|
+| A | 0.43 / 0.42 / 0.45 / 0.48 / 0.45 / 0.46° | **hayır**. `ring_up` 2.31 / 3.14 / 0.83 / 3.69 / 3.22 / 5.13° (hep [f]); `ring_down` 1.09–2.80° |
+| B | 0.48 / 0.47 / 0.48 / **0.53** / 0.42 / 0.46° | evet (hepsi kenarla; fotometrik gerekmedi) |
+| C | 0.49 / **0.63** / **0.56** / **0.66** / 0.48 / **0.65°** | evet |
+
+Ölçütler:
+- 1: deneme 2'den.
+- 2: tuttu (doğruluk %98–99; kapsama A %99, B/C %91).
+- 3: tuttu (%100).
+- 4a: tuttu (ortanca ≤ 0.5°; hepsi düzeldi; doğruluk kaybı ≤ 0.3 puan).
+- 4b: **tutmadı** (A tohum 1 `corner_left`).
+- 4c: **tutmadı** (A'da `ring_up` / `ring_down` kötüleşti ya da kaldı; B tohum 3 ve C'de dört tohum 0.5°'nin üstünde).
+- 5: deneme 2'den, tuttu.
+- 6: tuttu. `ae22797`, 2°'lik bozuk B veri seti; üç sekme, otomatik ince ayar ve "tüm düzeni ayarla" hatasız (`gui4_B.png_*`). Dayanaklar balıkgözleri oldu, köşeler fotometrik düzeltildi, arka kamera kenar hizalamasında kaldı (keskinlik 0).
+
+Tanı (keşif):
+- **Gözlenemeyen kamera:** sürüş sahnesinde `ring_up` gökyüzüne ve ağaç tepelerine bakıyor. Kenar keskinliği 0.002–0.004, yani hiç LiDAR silueti yok. Fotometrik eşleme de tutunacak doku bulamıyor. Yöntem böyle bir kamerayı bırakmak yerine oynatıyor. Doğru davranış "gözlenemez" demek ve çizim değerini korumak olurdu (kazançtaki "bağsız kamera" gibi).
+- **Kenar tabanı:** survey_field'da kenar yöntemi balıkgözü ve önde 0.5–0.65°'de duruyor. Renk sahasında aynı kameralar 0.17–0.40°. Olası kaynaklar:
+  - siluet noktası nesnenin içinde kalan son ışın; yatay adım 0.4°, yani 0.2°'lik yanlılık;
+  - balıkgözünün yarım çözünürlükte yüzlerden oluşturulması;
+  - ağaç taçlarının yumuşak kenarı.
+  Ortanca ölçütü bu tabana takıldı.
+- **Yanlış dayanak:** keskinlik eşiği (0.06) dayanağın doğruluğunu garanti etmiyor (A tohum 1).
+
 @@R@@

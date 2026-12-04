@@ -150,7 +150,7 @@ class Tool(QtWidgets.QMainWindow):
         side.addWidget(self.status)
         panel = QtWidgets.QWidget()
         panel.setLayout(side)
-        panel.setMaximumWidth(330)
+        panel.setMaximumWidth(400)
         lay.addWidget(panel)
         self.pair_view = ImageView()
         lay.addWidget(self.pair_view, 1)
