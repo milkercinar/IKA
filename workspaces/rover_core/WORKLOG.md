@@ -1,5 +1,17 @@
 # Worklog - Rover Core
 
+## 2026-12-04 (akşam) - R17 renklendirme testleri: düzen kalibrasyonu geçti, 5 cm montaj hatası düştü; rampa yaklaşımı benimsenmedi
+
+- İnsan sorumlu: Oğuzhan Elmas ("3b lidara kadar bütün testleri vs. yap bitir düzelt. Sonra benim onayımı beklemeden ... 3b lidar renklendirmek için olan testlerin hepsini test et. Bütün bir yarım küre lidarı renklendirebilen sistemi bul.")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı (dallar `feature/ramp-approach`, `feature/r17-camera-coverage`, `docs/night-2026-12-04`)
+- Yapılanlar:
+  - EXP_NAV_006 aday 3 ölçüldü, benimsenmedi; `develop` çukura 0.98–1.06 m (ölçüt ≥ 1.0 m sınırda).
+  - R17 `refine_rig`: kenar dayanakları + fotometrik inceltme + "gözlenemez" koruması; yarım adım siluet; gövde içi kenar atma; renk ölçütü; dörtgen dolgulu + arka yüz ayıklamalı gövde maskesi; arayüzde "Tüm düzeni ayarla" düğmesi.
+  - EXP_COLOR_002 deneme 4 geçti (+ maske düzeltmesiyle yeniden koşu), EXP_COLOR_004 geçti, EXP_COLOR_005 düştü (5 cm), keşifte 1–2 cm pay içinde.
+  - `sim-v0.4` deneme 3 başlatıldı (eğim 7/8; koşu 7 doğu rampası eteğinde takıldı).
+- Sonuç: R17 aday dalda; `develop` ve `sim-v0.4` için Oğuzhan'ın kararları bekleniyor.
+
 ## 2026-12-04 (öğleden sonra) - Rampa afallaması yeniden üretildi; gölge hafızası adayı tüm ölçütleri geçti
 
 - İnsan sorumlu: Oğuzhan Elmas ("rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti"; "tamam hadi başla o zaman")
