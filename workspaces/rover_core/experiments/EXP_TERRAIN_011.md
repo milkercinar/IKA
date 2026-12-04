@@ -72,4 +72,8 @@ Süre yetmezse seri kısa kesilir ve kaç koşu yapıldığı yazılır. Kesilen
 
 ## Sonuçlar
 
-(koşudan sonra)
+**Koşulmadı (2026-12-04 06:40).**
+
+- Bu deney EXP_TERRAIN_008'in düzeltmesiydi. 008, EXP_TERRAIN_009'un ayırt edici negatif koşularında ön kayıtlı kurala göre temize çıkmadı ve benimsenmedi; 011'in koşulmasının anlamı kalmadı.
+- İlk eğim koşusu 06:39'da başlamıştı, durduruldu; sayılmaz.
+- Kod (`roll_stop_deg`) teslim dalında geri alındı. Bu kayıt ve `feature/roll-stop` dalı yeniden deneme için duruyor.

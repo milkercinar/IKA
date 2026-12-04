@@ -58,4 +58,7 @@ Süre yetmezse seri kısa kesilir; kaç koşu yapıldığı yazılır ve kabul s
 
 ## Sonuçlar
 
-(koşudan sonra)
+**Kendi adayıyla koşulmadı (2026-12-04 06:15).**
+
+- Köprü EXP_TERRAIN_009'un çukur bulgusu yüzünden kapatıldı. Kapalı köprüyle hendek parkuru bir şey sınamazdı.
+- Duvarlı dünya v0.10 teslim dalında duruyor. İlk kez EXP_TERRAIN_013'te (köprü + iniş şartı, 27° tabanı) koşuluyor.

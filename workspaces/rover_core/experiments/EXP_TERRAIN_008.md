@@ -109,12 +109,18 @@ Bilgi (eşik değil): geçen koşularda (d) operatör sürüşü 35° rampaya hi
 
 EXP_TERRAIN_009 ölçüt 3'te sayılır (sapma, yukarıda).
 
-### Sonuç (ara)
+### Sonuç (2026-12-04 06:40): **benimsenmedi**, 27° / tek 28° durdurmaya dönüldü
 
-- Simde 30° rampaya **tırmanış çalışıyor** (5/5). 32° sınırı dağda rotayı değiştirmedi (9/10, düşen koşu eğimle ilgisiz).
-- Ancak 28° yalpa durdurmasıyla birlikte değişiklik bu haliyle **benimsenmez**: araç rampada dönerken kilitlenebiliyor (2/5).
-- Düzeltme adayı: EXP_TERRAIN_011, simde yalpa durdurması = haritanın sınırı (32°).
-- 011 de düşerse:
-  - ya 30° yalnız "düz çık / düz in" sınırlamasıyla kalır (harita yönü bilmediği için şu an bu garanti edilemez);
-  - ya 27°'ye dönülür.
-  - Karar Oğuzhan'ın.
+- Simde 30° rampaya **tırmanış çalışıyor** (5/5).
+- Dağda rota değişmedi (9/10; düşen koşu eğimle ilgisiz).
+- Ama iki güvenlik bulgusu var:
+  1. **Eğim ölçütü düştü:** araç 30° rampada dönerken 28° yalpa durdurmasında kilitlendi (2/5).
+  2. **Negatif denetim:** EXP_TERRAIN_009 ayırt edici koşularında (köprü kapalı, gerisi bu aday) araç çukura 0.97 ve 1.02 m yaklaştı. Ön kayıtlı kural "iki koşuda da ≥ 1.0 m" idi. 0.97 m ile 32° sınırı negatif açıdan temize çıkmadı (önceki ~25 koşuda 1.08–1.38 m).
+- Kurala göre (ölçüt 3/4 düşerse 27°'ye dönülür) `night/deliver-2` `d8b2286` ile kod ve testler 27° hâline döndü. Bu kayıt duruyor.
+- Yalpa düzeltmesi EXP_TERRAIN_011 ön kayıtlıydı. Bu karar yüzünden koşulmadı (1. eğim koşusu 06:39'da başlamışken durduruldu, sayılmaz).
+
+**Yeniden denemek için (Oğuzhan'ın kararı):**
+
+- yönü bilen bir eğim kuralı (yan eğim için ayrı, düşük sınır) ya da EXP_TERRAIN_011 (yalpa durdurma = harita sınırı);
+- negatif parkurda çukura mesafeyi ölçüt alan yeni bir seri (×5, her koşuda ≥ 1.0 m);
+- gerçek tank için ölçüm (kütle merkezi, palet temas boyu). Fiziksel profil her durumda 27° / 28°'de kalır.

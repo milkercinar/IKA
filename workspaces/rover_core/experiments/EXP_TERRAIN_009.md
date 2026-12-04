@@ -110,6 +110,22 @@ Aday `ee8a593` (`feature/ditch-crossing`), dünya v0.9, yerli koşucu, `~/ika_r1
   - iki koşuda da gövde izi çukurda 0 ve en yakın `base_link` ≥ 1.0 m ise sorumlu köprüdür; 008 (32°) negatif açıdan temize çıkar;
   - aksi halde 008 de şüphelidir ve 27°'ye dönülür (EXP_TERRAIN_008 kuralı).
 
+**Ayırt edici sonuç (06:39):**
+
+| Koşu | Sonuç | Çukura en yakın `base_link` | Gövde izi çukurda | d) çukur içi hedef |
+|---|---|---|---|---|
+| 1 | `PASSED` | 0.97 m | 0 | 2.13 m |
+| 2 | `PASSED` | 1.02 m | 0 | 2.39 m |
+
+- Köprü kapalıyken çukura giriş yok. Köprü açıkken 4 koşunun 2'sinde vardı: çukura girişin sebebi köprü.
+- 0.97 m ise kuralın 1.0 m eşiğinin altında. Kurala göre 008 (32°) de temize çıkmadı ve 27°'ye dönüldü (EXP_TERRAIN_008 sonucu).
+
+### Sonuç
+
+- **Köprü bu haliyle benimsenmedi**, varsayılan kapalı (`bridge_max_gap_m: 0.0`).
+- Mekanizma birim testinde gösterildi: çukur içindeki tek bir dönüş uç sayılıyor. Düzeltme `bridge_landing_m` (her uç dışa doğru en az 2 hücre aynı yükseklikte sürmeli) EXP_TERRAIN_013'te sınanıyor.
+- Ölçüt 1 (birim testleri) geçti. Ölçüt 2 geçersiz parkur yüzünden kesildi (EXP_TERRAIN_012).
+
 **Bulgu (2026-12-04 05:55):**
 
 - Önceki ~25 negatif koşuda (R18 ve sürüm serileri, EXP_TERRAIN_007 koşu 1) araç 2 m'lik plato çukuruna en çok 1.08–1.38 m yaklaştı.
