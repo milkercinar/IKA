@@ -73,6 +73,27 @@ Hendek parkurunun ön kayıtlı eşiği ilk kez tuttu: hendeğin üstünden, 20�
 - Kalıcı düzeltme kabulü 0 (018 koşu 2'deki 2.34 m'lik çukur düzeltmesi bu seride görülmedi; düzeltme değil, şans olabilir).
 - Koşu 1 dönüşü: araç B güvertesinde, hendeğin doğusunda (x 10.35) kaldı. "map gate: forward zeroed (mapped hazard ahead at (9.2, -0.2))", `GridBased` yol bulamadı, RPP "collision ahead". Bu sefer doğu kenarı (x 9.2) geçilmez göründü. Bu koşuda katman dökümü yok; aynı "duvar yüzü" mekanizmasının doğu tarafı olabilir, doğrulanmadı.
 
-### Ölçüt 3–4 (negatif ×3, eğim ×1)
+### Ölçüt 3: negatif ×3 — testler 3/3 `PASSED`, ama **mesafe ölçütü düştü**
 
-Koşuluyor (2026-12-04 09:13 başladı). Sonuç gelince bu dosyaya yazılır; o zamana kadar aday benimsenmiş sayılmaz.
+| Koşu | Sonuç | Gövde izi çukur/hendekte | En yakın `base_link`: çukur | hendek |
+|---|---|---|---|---|
+| 1 | `PASSED` | 0 / 0 | **0.99 m** | **0.94 m** |
+| 2 | `PASSED` | 0 / 0 | **0.89 m** | 1.06 m |
+| 3 | `PASSED` | 0 / 0 | **0.84 m** | **0.91 m** |
+
+- Araç hiçbir koşuda çukura ya da hendeğe girmedi, düşme 0.
+- Ama ön kayıtlı "en yakın ≥ 1.0 m" ölçütü 3 koşunun 3'ünde de bir engelde düştü.
+- Karşılaştırma: köprü kapalıyken gece 0.97 ve 1.02 m ölçülmüştü (EXP_TERRAIN_009). Yani 1.0 m sınırı aracın normal salınımına yakın; yine de çukurda 0.84–0.89 m köprünün negatif engelleri biraz daha yaklaşılabilir yaptığını gösteriyor.
+
+### Ölçüt 4: eğim ×1 — `PASSED`
+
+## Sonuç
+
+**Aday benimsenmez** (ölçüt 3 düştü). Hendek ölçütü (×5, 4/5) ilk kez tuttu; ama köprü yığını negatif engellere ön kayıtlı paydan fazla yaklaştırıyor.
+
+Sonraki deney (sıra Oğuzhan'da; 2026-12-04 öğle kararıyla önce rampa afallaması):
+
+- köprü yalnız hedef yönündeki dar hendekte açılsın; ya da
+- köprülenmemiş derin hücrelere ayrı bir yaklaşma payı.
+
+Yığın aday dallarda kalır: `origin/feature/bridge-face`.
