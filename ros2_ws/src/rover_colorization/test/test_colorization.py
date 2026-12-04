@@ -188,3 +188,19 @@ def test_voxel_colors_report_disagreement_between_scans():
     i = int(np.argmin(np.linalg.norm(c, axis=1)))
     assert painted[i] and rgb[i, 0] == 110 and abs(spread[i] - 10.0) < 1e-6 and hits[i] == 2
     assert (~painted).sum() == 1
+
+
+def test_balance_recovers_relative_camera_gains():
+    from rover_colorization import balance
+    rng = np.random.default_rng(3)
+    true = rng.uniform(40, 180, (3000, 3))
+    g = {"a": np.array([1.0, 1.0, 1.0]), "b": np.array([1.2, 0.9, 1.05]), "c": np.array([0.85, 1.1, 1.0])}
+    vis = {"a": np.arange(3000) < 2000, "b": np.arange(3000) >= 1000, "c": (np.arange(3000) % 2) == 0}
+    samples = {n: (vis[n], np.where(vis[n][:, None], true * g[n], np.nan)) for n in g}
+    gains, pairs = balance.solve_gains(samples)
+    assert pairs > 0
+    for n in g:   # recovered up to a common factor (log-mean zero)
+        ratio = gains[n] / gains["a"]
+        assert np.allclose(ratio, g[n] / g["a"], rtol=1e-3), (n, ratio)
+    fixed = {n: (vis[n], np.where(vis[n][:, None], true * g[n] / gains[n], np.nan)) for n in g}
+    assert balance.seam_error(fixed) < 0.5 < balance.seam_error(samples)
