@@ -9,6 +9,8 @@ spawns at (19.05, 51.0) facing it (+x): the hull nose 0.30 m, the front module p
 face, so the padded footprint (0.1 m) and the step hazard in front of the face overlap. a) to a goal 4 m
 behind (15.0, 51.0): SUCCEEDED within 0.6 m (truth). No b): returning nose-up to the block is not the point.
 Thresholds fixed in EXP_NAV_003 before its counted runs. Simulation placeholders only.
+Known to fail on develop today (EXP_NAV_003 baseline 0/2: the rover never moves), so it is not registered in
+colcon test; run it by name: scripts/run_sim_acceptance.sh test_sim_nav_escape.
 """
 
 import importlib.util
