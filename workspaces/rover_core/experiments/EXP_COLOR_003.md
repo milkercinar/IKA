@@ -69,4 +69,19 @@ Altyapı düzeltmesi (renk ölçülerini etkilemez): kaydedici ilk konum mesajı
 
 Eşikler ve koşu sayısı deneme 1 ile aynı (yukarıdaki Hipotez 1–5; düzen başına 1 sürüş, B, A, C).
 
-@@R@@
+### Deneme 2 — **PASSED** (2026-12-04 17:08–17:15, `~/ika_r18_runs/r17/drive2_*`, commit `2277b0b` + `43f1926`)
+
+| Düzen | Tarama (kayıt / kullanılan) | Kamera başına en az görüntü | Yola 4 m içinde boyanan | Yol çevresi yayılım: comp / nocomp | Bütün harita: comp / nocomp | p90: comp / nocomp |
+|---|---|---|---|---|---|---|
+| B | 90 / 90 | 89 | %95.5 | **4.8** / 5.0 | 0.9 / 3.5 | 18.1 / 41.0 |
+| A | 90 / 90 | 90 | %96.3 | **4.3** / 4.6 | 1.2 / 5.2 | 20.7 / 47.7 |
+| C | 90 / 90 | 89 | %94.2 | **4.1** / 4.3 | 0.8 / 3.3 | 17.9 / 41.7 |
+
+- Ölçüt 1–5 üç düzende de tuttu.
+- Gövde maskesinin kapladığı alan: balıkgözü aşağı yüzleri %57, yan yüzleri %27–28, A'nın aşağı halka kamerası %23. Köşe ve arka kameralarda %0.
+- Hareket düzeltmesi bütün haritada yayılımı 3.3–5.2'den 0.8–1.2'ye, p90 değerini 41–48'den 18–21'e indiriyor.
+- Gözlem: kayıtların başında `rover_vehicle` 1–3 kez "scan not fresh" ile sürüşü sıfırladı (kameralar açıkken LiDAR yaşı 0.3 s). Sürüş tamamlandı. Kameralı simde tazelik kilidinin bu davranışı ayrıca izlenmeli.
+- Sim yapaylığı (bulgu): kanonik dünyadaki güneş ışığı (`sun`, konum 0 0 20) `gpu_lidar` tarafından geometri gibi görülüyor. Haritada başlangıcın 20 m üstünde 1.3 m'lik bir kare oluşuyor. Bütün sim LiDAR verisinde olabilir (GLIM haritası dahil). Seyrüseferi etkilemez. Düzeltme kanonik dünyada ayrı işte yapılmalı (`ika_survey_field.sdf`).
+- Görseller: `drive2_*/map/view.png` (`r17_map_view.py`), renkli harita `comp_map.ply`.
+
+Sonuç: sim tankında, kameralar araçla giderken yarım küre renkli 3B harita üretildi; hareket düzeltmesi ve gövde maskesi gerekli ve yeterli çıktı. Yalnız simülasyon; gerçek kamera, zamanlama ve ışık farkları ayrıca doğrulanmalı.
