@@ -146,6 +146,38 @@ Pilastrlar tepedeki takılmayı değiştirmedi (taban v0.12–v0.14 gidiş: **0/
 - En büyük yunuslama 25.8–26.1° (rampa 25°; durdurma sınırı 27°/28°).
 - Aday 1 seri 1 ile birlikte gidiş **8/8**.
 
-### Ölçüt 3: gerileme (koşuluyor)
+### Ölçüt 3: gerileme — **düştü**, seri Oğuzhan'ın isteğiyle durduruldu (2026-12-04 ~16:00)
+
+| Test | Sonuç | Gövde izi çukur / hendek | En yakın `base_link`: çukur / hendek |
+|---|---|---|---|
+| negatif 1 | **`FAILED`** (gövde izi) | **219** / 0 | **0.88 m** / **0.82 m** |
+| negatif 2 | `PASSED` | 0 / 0 | 1.16 m / 1.10 m |
+| negatif 3, eğim, rampa-üstü | koşulmadı (durduruldu) | | |
+
+- Araç düşmedi; ama ön kayıtlı "gövde izi 0, ≥ 1.0 m" kuralı negatif 1'de iki engelde de çiğnendi.
+- Karşılaştırma: `develop` (yaklaşma 5 m) geçmiş koşularında çukura 0.97–1.07 m, gövde izi 0; EXP_TERRAIN_019 yığınında (yaklaşma 10 m dahil) 0.84–0.99 m.
+- Yorum: geniş yaklaşma karesi, hedefi bir kenarın ardında olan her durumda "en yakın ulaşılabilir hücre"yi kenarın iç yarıçap sınırına koyar. Rampa tepesinde istenen budur; çukurda kuralı çiğner.
+
+**Aday 1 benimsenmez.** `develop` değişmedi.
+
+### Aday 2: yaklaşma 10 m + negatif kenar şeridi 0.3 m (koşudan önce sabit, 2026-12-04 ~16:30)
+
+Oğuzhan (2026-12-04 ~16:10): "3b lidara kadar bütün testleri vs. yap bitir düzelt ... beni bekleme".
+
+**Değişiklik (aday 1'e göre tek değişken):** `map_projection.yaml` `negative_halo_m: 0.3`. Gölge ya da basamak hücresine 0.3 m'den yakın, gözlenmiş ve araçça sürülmemiş zemin hücreleri öldürücü olur (`terrain_hazards.negative_halo`, birim testli). Yaklaşma noktası kenardan 0.3 m daha geride kalır. Rampa tepesinde araç yine kenara ~0.6 m kalana dek gelir: LiDAR (gövde merkezinin 0.68 m önünde) inişi görür, gölge kalkar, şerit de kalkar.
+
+Taban: aday 1 (`develop` `c37bf8c` + yaklaşma 10 m) + dünya v0.14. Dal `feature/ramp-approach` `f505210`.
+
+**Kabul ölçütleri** (aday 1 ile aynı; koşu sonrası değişmez):
+
+1. Doğrulayıcılar 6/6; `rover_navigation` Python testleri 50/50; dünya testleri 16/16.
+2. `test_sim_ramp_walled` ×5: **≥ 4/5 `PASSED`**; iki düşüşte seri kesilir.
+3. Gerileme:
+   - `test_sim_terrain_negative` ×3: **3/3 `PASSED`**; gövde izi 0; her negatif engele en yakın `base_link` ≥ 1.0 m (ilk ihlalde seri kesilir);
+   - `test_sim_terrain_slopes` ×1: `PASSED`;
+   - `test_sim_ramp_over` (25°) ×2: **2/2 `PASSED`**.
+4. Kaydedilecekler: tepede kenara en çok yaklaşma, iniş görüldü mü.
+
+Hepsi tutarsa aday Oğuzhan'ın onayına sunulur. Gece talimatı gereği `develop`'a ancak bütün ölçütler tutarsa, ayrı bir ADR maddesiyle ve geri alınabilir tek ayarlar olarak alınır.
 
 @@R@@
