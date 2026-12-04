@@ -4,6 +4,33 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-04 (öğle) — PLATFORM-VEG-065 / R17 hazırlığı — Gece kararı kabul, algı yönü (görüntü işleme), RTK baz istasyonu, renklendirme arayüzü; EXP_TERRAIN_019 benimsenmedi
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (`night/deliver-2` → `origin/develop` fast-forward; bu kaydı taşıyan commit).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; kararları verdi.
+  - "1-tamam" (gece ADR'si).
+  - Afallama: "rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti".
+  - Görüntü işleme: "kesin şu kullanılacak bu kullanılacak deme, ben de bu lidar renklendirme işini falan halledip onlara yardıma koşacağım bilhassa bu sam falan ben de yardım edicem".
+  - RTK: "kendi baz istasyonumuz da olacak yine UM982 base station modeli".
+  - Renklendirme: kameraları birlikte seçmek, önce sayı/yerleşim; aynı yerleşim sim tankına; LiDAR–kamera eşleştirme ve bütün kameraları 360° sanal kamera gibi gösteren arayüz.
+- İstek ve kapsam: konuşulanları dosyalara geçirmek, İlker ve Baran'ın göreceği not, kamera planı konuşması.
+- Başlangıç durumu: EXP_TERRAIN_019 hendek 4/5, negatif/eğim denetimi sürüyordu; gece ADR'si Proposed.
+- Ayrıntılı yapılanlar:
+  - EXP_TERRAIN_019 tamamlandı: negatif 3/3 test geçti, gövde izi 0, ama en yakın çukur 0.99/0.89/0.84 m, hendek 0.94/1.06/0.91 m; ön kayıtlı ≥ 1.0 m ölçütü düştü → benimsenmedi. Eğim 1/1.
+  - Gece ADR'si Accepted; Oğuzhan'ın afallama senaryosu EXP_NAV_003'e yazıldı.
+  - Yeni ADR ve plan belgesi: problem listesi (12 madde, kim çözer), görüntü işleme seçenekleri (SAM ailesi, açık veri setleri, Emir Bey'in hafif YOLO/sınıflandırıcı notu; kesin değil), RTK baz istasyonu, renklendirme arayüzü şartları, iş sırası.
+  - `_shared/HANDOFF.md`: İlker ve Baran'a görüş isteği, Nisa'ya RTK bilgisi, mekaniğe kamera direği bilgisi.
+- Değiştirilen/oluşturulan dosyalar: `DECISIONS.md`, `docs/13_roadmap/{README.md, PERCEPTION_DIRECTION_2026-12.md}`, `workspaces/_shared/HANDOFF.md`, `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `workspaces/rover_core/experiments/{EXP_TERRAIN_019,EXP_NAV_003}.md`, bu dosya.
+- Kararlar ve contract etkisi: sözleşmeler değişmedi (ROS 1.5.0, MQTT 1.2.0, payload 1.0.0). Yeni kamera/algı konuları ileride ayrı ADR ile.
+- Doğrulama: yerel CI doğrulayıcıları 6/6; sim serisi `~/ika_r18_runs/night/t019` (hendek 5, negatif 3, eğim 1).
+- Çalıştırılmayanlar: rampa afallamasının yeniden üretimi (sırada); dağ gerilemesi (019 benimsenmediği için).
+- Git teslimi: kayıtlar `origin/develop`'a fast-forward; `origin/feature/bridge-face` sonuçlarla güncellendi; `main` değişmedi.
+- Handoff ve bağımlılıklar: İlker/Baran görüş (HANDOFF); Nisa baz–araç düzeltme bağlantısı; mekanik kamera direği. Emir Bey'in açacağı dış repoya kod gönderimi Oğuzhan'ın açık onayıyla.
+- Açık riskler ve TBD: kamera envanterde yok; canlı görüntü işleme Jetson yükü ölçülmedi; RTK düzeltme bağlantısı TBD.
+- Sonraki adım: kamera sayısı/yerleşimi konuşması → ürün seçimi → rampa afallaması → R17 (sim kameraları, renklendirici, kalibrasyon + 360° arayüz) → RTK.
+
 ## 2026-12-04 (sabah) — PLATFORM-VEG-065 — Hendek + çukur: yaklaşıp bakma, yalnız görülmüş zeminden yaklaşma, köprü belleği, duvar yüzü; hendek ×5 4/5 ilk kez
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (kayıtlar). Kod adayları yalnız aday dallarda (`origin/feature/approach-look`, `ditch-posts`, `scan-clear`, `approach-known`, `bridge-memory`, `bridge-face`); `develop` davranışı değişmedi, `main` değişmedi.

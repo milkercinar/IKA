@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-04 — Algı Yönü, RTK Baz İstasyonu ve Renklendirme Arayüzü
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-04 öğle). Uygulanmadı. ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; yeni konular ve kalibrasyon dosyası biçimi uygulama sırasında ayrı ADR ile gelir.
+
+Kanıt ve ayrıntı: [PERCEPTION_DIRECTION_2026-12.md](docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md).
+
+Context:
+- Simde yalnız geometriyle (3B LiDAR + SLAM + Nav2) ot/taş ve zemin türü ayrılamıyor; ~11 cm çim engel sayılıyor.
+- Afallama ve kilitlenme gibi sorunlar ise karar mantığında; kamera bunları çözmez.
+
+Decision:
+1. **Görüntü işleme yönü:** ot/zemin türü için kamera tabanlı algı İlker ve Baran'ın alanında geliştirilir. SAM ailesi (etiketleme ve/veya hafif sürüm), açık veri setleri, hafif YOLO/sınıflandırıcılar **seçenektir, kesin seçim değildir**. Oğuzhan LiDAR renklendirmesinden sonra bu işe yardım eder. AI motor komutu vermez, "güvenli" demez; çıktıyı haritaya Rover Core bağlar.
+2. **RTK:** araçta UM982, kendi **UM982 baz istasyonumuz** düzeltme verir. R18 GNSS birleştirme ADR'si RTK'ya göre uyarlanır.
+3. **Renklendirme (R17) şartları:** önce kamera sayısı ve yerleşimi konuşulur, ürünler birlikte seçilir, aynı yerleşim sim tankına konur. Kalibrasyon arayüzü hem LiDAR–kamera eşleştirmesini yapar hem de bütün kameraları tek bir 360° benzeri sanal kamera gibi gösterir; gerçek tankta da aynı arayüz kullanılır.
+4. **Sıra:** Rover Core'un açık işleri → kamera yerleşimi/seçimi → sim kameraları → renklendirici + arayüz → RTK → görüntü işlemeye yardım.
+
+Consequences:
+- 2026-11-28 ADR'sindeki "renklendirme canlı değil" hükmü renkli harita için sürer. Seyir için canlı görüntü işleme gerekirse (en azından ön kamera) ayrı karar olur.
+- Kamera ve baz istasyonu envanter değildir; seçim ve satın alma ayrı kayıt.
+- Mayın kuralı değişmez: model "ot" ya da "toprak" dese de zemin güvenli/temiz/mayınsız sayılmaz.
+
 ## 2026-12-04 — Gece: Tek "Aşılabilir Yükseklik" Ayarı, Dik Alan Köşeleri; 30° ve Hendek Köprüsü Benimsenmedi; "Afallama" Bulgusu (simülasyon)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-04 sabah: "1-tamam"). Kapsam: madde 1–2 `develop`'ta kalır; madde 3–5'in "benimsenmedi / aday" hükümleri de kabul edildi; hendek yığını (EXP_TERRAIN_013–019) yine aday dallarda, ayrı kararla. Gece: ekip uyguladı, Oğuzhan'ın 2026-12-03 akşamki onaysız çalışma talimatıyla: "Benden onay isteme ... tank hemen afallayıp hareket edemiyor. Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun". Oğuzhan sabah kabul eder, değiştirir ya da geri alır. `sim-v0.4` ve `main` bu karara bağlı değil.
@@ -35,8 +56,8 @@ Decision:
      - EXP_TERRAIN_016, tarama ileriye ±60° + sonsuz ışınla temizleme (`feature/scan-clear`): 0/2 ve başlangıçta gerileme. **Reddedildi.**
      - EXP_TERRAIN_017, yaklaşma yalnız görülmüş zeminden (`allow_unknown: false`, `feature/approach-known`): bilinmeyen alandan dolaşma bitti, **gidiş 3/3**; dönüşte köprü çukurun içinde ve hendeğin üstündeyken düşüyor.
      - EXP_TERRAIN_018, köprü belleği (`bridge_memory`, `feature/bridge-memory`): **ilk tam gidiş-dönüş 2/4**, gidiş 4/4. Düşen iki koşu: çukurda GLIM'in 2.34 m'lik düzeltmesi; dönüşte A güvertesinin kenar hücresi (8.7, −0.8) geçilmez göründü. Seri kuralıyla kesildi.
-     - EXP_TERRAIN_019, hendek hücresi ham en düşük dönüşle de sınanır (`bridge_gap_raw`, `feature/bridge-face`): dönüşte duvar yüzü hücresi köprüye girdi. **Hendek ×5: 4/5, ön kayıtlı eşik ilk kez tuttu.** Negatif ×3 ve eğim ×1 güvenlik denetimi sonucu deney dosyasında.
-   - Köprü yığını (013 + 014 + 015 + 017 + 018 + 019) bugün varsayılan değil. Benimsemeden önce: 019'un negatif/eğim denetimi, dağ gerilemesi, çukurda GLIM dejenerasyonu ve Oğuzhan'ın kararı.
+     - EXP_TERRAIN_019, hendek hücresi ham en düşük dönüşle de sınanır (`bridge_gap_raw`, `feature/bridge-face`): dönüşte duvar yüzü hücresi köprüye girdi. **Hendek ×5: 4/5, ön kayıtlı eşik ilk kez tuttu.** Ama negatif ×3'te en yakın mesafe 0.84–0.99 m (kural ≥ 1.0 m): **benimsenmedi**.
+   - Köprü yığını (013 + 014 + 015 + 017 + 018 + 019) bugün varsayılan değil. Sonraki adım: köprünün negatif engellere yaklaşmasını sınırlamak, sonra dağ gerilemesi ve çukurda GLIM dejenerasyonu.
 5. **"Afallama" düzeltmesi: aday, varsayılan değil** (EXP_NAV_003, `origin/feature/nav-escape2`).
    - Nav2 davranış sunucusu `simulate_ahead_time: 0.0`. Kurtarma hareketlerinin çarpışma denetimi aracın güvenlik zincirine bırakılır:
      - harita kapısı yalnız hareketin bugünkü izin dışına süpürdüğü hücrelere bakar;

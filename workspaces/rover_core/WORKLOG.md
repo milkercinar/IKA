@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-12-04 (öğle) - Gece ADR'si kabul; algı yönü, RTK baz istasyonu, renklendirme arayüzü; EXP_TERRAIN_019 benimsenmedi
+
+- İnsan sorumlu: Oğuzhan Elmas ("1-tamam"; "rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti"; görüntü işleme, RTK baz, kamera/arayüz kararları)
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı → R17 hazırlığı
+- Yapılanlar:
+  - EXP_TERRAIN_019 tamamlandı: hendek 4/5; negatif 3/3 test geçti ama en yakın 0.84–0.99 m (kural ≥ 1.0 m) → benimsenmedi; eğim 1/1.
+  - Gece ADR'si Accepted; afallama senaryosu EXP_NAV_003'e eklendi.
+  - Yeni ADR "2026-12-04 — Algı Yönü, RTK Baz İstasyonu ve Renklendirme Arayüzü"; plan `docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md` (problem listesi); İlker/Baran/Nisa için `_shared/HANDOFF.md` notu.
+- Sonuç: sıradaki konuşma kamera sayısı ve yerleşimi; sonra rampa afallaması.
+
 ## 2026-12-04 (sabah) - Hendek + çukur: hendek ×5 4/5 ile eşik ilk kez tuttu (EXP_TERRAIN_019, aday dalda; güvenlik denetimi sürüyor)
 
 - İnsan sorumlu: Oğuzhan Elmas (gece talimatı sürüyor: "çukuru da aynı şekilde ... onay bekleme")

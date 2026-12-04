@@ -1,5 +1,18 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-12-04 — Algı yönü: ot/zemin türü görüntü işlemeyle -> İlker, Baran; RTK baz istasyonu -> Nisa (bilgi), herkes
+
+- Durum: OPEN (okuma ve görüş)
+- Koordinatör: Oğuzhan Elmas. Kayıtları ekip yazdı.
+- Neden: simde yalnız LiDAR + SLAM + Nav2 ile ot taştan ayrılamıyor (~11 cm çim engel sayılıyor). Ayrıntı ve problem listesi: `docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md`, ADR "2026-12-04 — Algı Yönü, RTK Baz İstasyonu ve Renklendirme Arayüzü".
+- İlker, Baran (öneri, kesin seçim değil):
+  - hedef: kameradan "ot / toprak / taş / su-çamur" gibi zemin sınıfı ve güveni. Motor komutu yok, "güvenli" beyanı yok; haritaya bağlamayı Rover Core yapar;
+  - konuşulan seçenekler: SAM ailesi (özellikle etiketlemeyi hızlandırmak için; canlıda MobileSAM gibi hafif sürümler), açık arazi veri setleri (ör. RELLIS-3D, RUGD, GOOSE), Emir Bey'in notu: CPU'da çalışabilen hafif YOLO modelleri ve sınıflandırıcılar;
+  - Oğuzhan LiDAR renklendirmesini bitirince bu işe, özellikle SAM tarafına yardıma gelecek;
+  - istenen: bu yön hakkında görüşünüzü ve hangi seçenekle başlamak istediğinizi buraya yazın. Yeni ROS konusu gerekirse ADR ile birlikte konuşulur.
+- Nisa (bilgi): RTK düzeltmesi kendi UM982 baz istasyonumuzdan gelecek; baz–araç düzeltme bağlantısı (telsiz/ağ) TBD.
+- Mekanik (bilgi): kamera sayısı ve yerleşimi Oğuzhan'la konuşuluyor; LiDAR–kamera direği buna göre çizilecek.
+
 ## 2026-12-04 — Kapanış çökmesi düzeltmesi (EXP_SHUTDOWN_001) -> İlker; gece sonuçları -> herkes (bilgi)
 
 - Durum: OPEN (İlker'in denemesi)
