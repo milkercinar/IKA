@@ -4,9 +4,92 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03/04 (gece) — PLATFORM-VEG-065 — Onaysız gece: ot için tek ayar, dik alan köşeleri, 30° ve hendek köprüsü denendi (benimsenmedi), "afallama" yeniden üretildi
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP. `night/deliver-1` `d844a3c` (gece yarısı) ve `night/deliver-2` (bu kaydı taşıyan commit, 2026-12-04 ~07:35) → `origin/develop` fast-forward. Adaylar `origin/feature/nav-escape2`, `origin/feature/bridge-landing`, `origin/feature/roll-stop` ve `origin/feature/approach-look`'ta; `main` değişmedi. EXP_TERRAIN_014 serisi bu kayıt gönderilirken sürüyordu; sonucu deney dosyasında ve sonraki kayıtta.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - Gece talimatı (2026-12-03 ~21:30): "yarın gelirim sabah 10 gibi. o zamana kadar hiç durmadan çalış ve düzeltmeler yap. Benden onay isteme ... tank hemen afallayıp hareket edemiyor. Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde. Bir de şu ot meselesini çözmeye çalış internetten ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun."
+  - Gece boyunca Oğuzhan'dan yeni mesaj yok. Bütün kararlar deney kayıtlarında ve "Proposed" ADR'de; sabah onun onayına açık.
+- İstek ve kapsam:
+  - otonomi sağlamlığı ("afallama");
+  - rampa ve çukurda kabiliyetin sınırı;
+  - ~10 cm otun içinden geçiş ve bunun bir ayarı.
+- Başlangıç durumu:
+  - Eğim 27° / tek 28° durdurma.
+  - EXP_TERRAIN_007 (3×3 dik süzgeci) onaylı ama koşulmamış.
+  - Negatif engellerin hepsi kaçınılıyor.
+  - Otun aşılabilir yüksekliği iki ayrı dosyada iki ayrı sayı.
+  - `lidar_scan_container` kapanışta ara sıra çöküyor.
+- Ayrıntılı yapılanlar:
+  - **Ot (EXP_VEG_002, benimsendi):**
+    - kaynak taraması, `docs/15_research/VEGETATION_TRAVERSABILITY.md` §6;
+    - tek "aşılabilir yükseklik" ayarı `obstacle_min_height_m` (0.15 m): harita, Nav2 tarama katmanı ve ön durdurma bölgesi bundan türer;
+    - duvarlı alçak ot şeridi (dünya v0.8, gizli sert kazıklar);
+    - **5/5**: ~10 cm sık ot geçildi, kazıklara temas 0.
+  - **Dik alan köşeleri (EXP_TERRAIN_010, benimsendi):** 3×3 çoğunluk süzgeci gerçek dik alanın köşelerini siliyordu; araç 30° şeridin köşesinde kilitlendi (007: eğim 8/10). Köşeler geri kondu: eğim **10/10**, dağ **5/5**.
+  - **Kapanış çökmesi (EXP_SHUTDOWN_001):** `scan_container` yürütücüyü bileşen kütüphanelerinden önce yıkıyor. Bu gece 78/78 koşuda temiz, −11 sıfır.
+  - **Simde 30° (EXP_TERRAIN_008, benimsenmedi):**
+    - tırmanış 5/5 çalıştı, dağ 9/10;
+    - ama araç 30° rampada dönerken 28° yalpa durdurmasında kilitlendi (2/5);
+    - ön kayıtlı negatif denetimde çukura 0.97 m yaklaştı (kural ≥ 1.0 m);
+    - 27°'ye dönüldü (`d8b2286`). Düzeltme adayı EXP_TERRAIN_011 (yalpa = harita sınırı) bu yüzden koşulmadı.
+  - **Dar hendek köprüsü (EXP_TERRAIN_009, benimsenmedi; kod var, varsayılan kapalı):**
+    - hendek parkuru (dünya v0.9) geçersizdi: araç zeminden güvertenin yanına dolaştı. Duvarlı v0.10, EXP_TERRAIN_012;
+    - negatifte gövde 2 m çukurun kenarını aştı (2/4); köprü kapalıyken aşmadı (0.97 ve 1.02 m);
+    - mekanizma birim testinde gösterildi: çukur içindeki tek bir dönüş "karşı uç" sayılıyor;
+    - düzeltme `bridge_landing_m` (uç dışa doğru aynı yükseklikte sürmeli). EXP_TERRAIN_013: 2 koşuda 0/2, seri kesildi. Köprü hendeği açtı ve araç hendeği aştı; ama 20° çukurun başında "gölge" yüzünden takıldı (LiDAR inişi ancak kenara ~1.6 m'den yakınken görüyor; hedef 5 m'lik yaklaşma karesinin dışında). Köprü kapalı kalır. Ardılı EXP_TERRAIN_014 (yaklaşma toleransı 10 m) `feature/approach-look`'ta koşuluyor.
+  - **"Yaklaşıp bak" (EXP_TERRAIN_014, koşuluyor):**
+    - aday: EXP_TERRAIN_013 + `GridBasedApproach.tolerance` 5 → 10 m. Yol yokken araç hedefe en yakın ulaşılabilir noktaya 10 m'lik karede gider, inişi yakından görür;
+    - ölçütler koşudan önce (07:13): hendek ×5 ≥ 4/5, negatif ×3 3/3 ve çukura ≥ 1.0 m, eğim ×1;
+    - dal `feature/approach-look`; varsayılan değil.
+  - **Teslim denetimi (`3b43038`, 07:26):** eğim, alçak ot, haritalama ×1 → 3/3 `PASSED`.
+  - **"Afallama" (EXP_NAV_003):**
+    - 30° koşu 1'de ve dağ koşu 7'de görüldü;
+    - bloğa burnu dayalı başlangıçla yeniden üretildi: taban **0/2**, araç hiç kıpırdamadı. Nav2 `Spin`/`BackUp` bulunduğu pozda "Collision Ahead" ile düşüyor;
+    - aday `simulate_ahead_time: 0.0`: **0/5**. Nav2 katmanı açıldı ("Collision Ahead" 0 kez), ama aracın harita kapısı dönüşü (süpürmede basamak) ve geri gitmeyi (araç orada doğduğu için arkası hiç görülmemiş) kesti;
+    - tıkanma üç katmanlı; aday benimsenmedi, `origin/feature/nav-escape2`'de duruyor.
+- Değiştirilen/oluşturulan dosyalar: (teslim)
+  - `ros2_ws/src/rover_navigation/{scripts/map_projection.py, scripts/terrain_hazards.py, config/map_projection.yaml, test/test_terrain_hazards.py, launch/scan_projection.launch.py, src/scan_container.cpp, CMakeLists.txt}`;
+  - `ros2_ws/src/rover_simulation/{scripts/generate_rough_terrain.py, config/rough_terrain.yaml, test/test_rough_terrain.py}`;
+  - `ros2_ws/src/rover_bringup/{test/lane_course.py, test/test_sim_terrain_low_grass.py, test/test_sim_terrain_ditch.py, test/test_sim_nav_escape.py, CMakeLists.txt}`;
+  - `workspaces/rover_core/experiments/{EXP_VEG_002, EXP_TERRAIN_007, 008, 009, 010, 011, 012, 013, EXP_NAV_003, EXP_SHUTDOWN_001, EXP_RELEASE_005}.md` (EXP_TERRAIN_014 `feature/approach-look`'ta);
+  - `docs/11_testing/SIM_V0_4_RELEASE_CHECKLIST.md`, `docs/05_autonomy/ROUGH_TERRAIN_AUTONOMY.md`;
+  - `DECISIONS.md` (gece ADR'si, Proposed), `docs/15_research/VEGETATION_TRAVERSABILITY.md`, rover_core kayıtları, `_shared/HANDOFF.md`, bu dosya.
+- Kararlar ve contract etkisi:
+  - sözleşmeler değişmedi (ROS 1.5.0, MQTT 1.2.0, payload 1.0.0);
+  - test eşikleri koşudan önce kaydedildi. Seriler yalnız sonuç belli olunca ya da parkur geçersiz çıkınca kesildi; her kesinti deney dosyasında;
+  - güvenlik zinciri varsayılanı değişmedi (EXP_NAV_003 adayı dalda bekliyor).
+- Doğrulama:
+  - yerel CI doğrulayıcıları 6/6 (`night/deliver-2`);
+  - `rover_navigation` Python 48/48 (`test_terrain_hazards` 32/32);
+  - `rover_simulation` dünya testleri 13/13; `rover_vehicle` 37/37 (27° hâli; 008 hâlinde 38/38, 011 hâlinde 39/39);
+  - sim serileri: yukarıda ve deney dosyalarında (`~/ika_r18_runs/night/`).
+- Çalıştırılmayanlar:
+  - EXP_TERRAIN_011 ve EXP_TERRAIN_012 kendi adaylarıyla (gerekçe deney dosyalarında);
+  - EXP_SHUTDOWN_001: C++ `colcon test` (`test_sim_mapping` ×1 07:26'da geçti);
+  - EXP_NAV_003 adayı için gerileme serisi (negatif, eğim, dağ);
+  - `colcon build` tüm çalışma alanı (yalnız `rover_simulation`, `rover_bringup` derlendi).
+- Git teslimi:
+  - `night/deliver-2` → `origin/develop` fast-forward (`origin/develop` birleştirildi, doğrulayıcılar geçti);
+  - aday dallar: `origin/feature/nav-escape2` (afallama adayı), `origin/feature/bridge-landing` (köprü + iniş), `origin/feature/roll-stop` (30° + yalpa, yeniden deneme için), `origin/feature/approach-look` (EXP_TERRAIN_014);
+  - `main` ve `sim-v0.4` değişmedi (terfi Oğuzhan'ın onayıyla).
+- Handoff ve bağımlılıklar:
+  - İlker → EXP_SHUTDOWN_001 düzeltmesi `develop`'ta, kendi konteynerinde ×5 kapanış denemesi;
+  - mekanik → gövde altı açıklığı ve kütle merkezi (aşılabilir yükseklik ve yan eğim sınırı bunlara bağlı).
+- Açık riskler ve TBD:
+  - simde gövde altı açıklığı 0.10 m < aşılabilir yükseklik 0.15 m (eskiden beri);
+  - "afallama" bugün de var (EXP_NAV_003 taban 0/2);
+  - yüksek ot kararı hâlâ Oğuzhan'da (V1 + güvenlik zinciri ya da R17);
+  - gerçek tank için hiçbir eğim / hendek beyanı yok.
+- Sonraki adım:
+  - Oğuzhan: gece ADR'sini kabul/ret; EXP_NAV_003 adayının yönü; "afallama"yı hangi senaryoda gördüğü;
+  - sonra: afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması), köprü/30° yeniden denemeleri, `sim-v0.4` kararı, P1–P4, R17.
+
 ## 2026-12-03 (akşam) — PLATFORM-VEG-065 — `sim-v0.4` serisi: iniş takılmasının iki sebebi, PR #63 yerli sınaması
 
-- Kayıt durumu: IN_PROGRESS. `5b6217f` + `f367a2f` `origin/develop`'ta; `abc3865` `feature/steep-majority`'de, henüz `develop`'ta değil; seri sürüyor.
+- Kayıt durumu: DELIVERED_TO_DEVELOP. `5b6217f` + `f367a2f` `origin/develop`'ta; `abc3865` gece `night/deliver-1` (`d844a3c`) ile `develop`'a ulaştı. EXP_RELEASE_005 deneme 2 durduruldu (ayrıntı gece kaydında, üstte).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Söyledikleri ve kararları:
