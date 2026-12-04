@@ -235,7 +235,8 @@ def test_v010_ditch_lane_is_walled_so_the_only_ground_route_is_the_start_pocket(
     with the deck sides and its east end, around the start pocket); every other model is byte-identical."""
     v09 = {**CONFIG, "courses": {**CONFIG["courses"], "ditch_field": {
         k: v for k, v in CONFIG["courses"]["ditch_field"].items() if k != "enclosure"}}}
-    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
+    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")
+                          if not m.get("name", "").startswith("ditch_post_")}  # v0.11 posts: own test
     before, (sdf, manifest, _) = models(gen.generate(v09)[0]), gen.generate(CONFIG)
     after = models(sdf)
     assert set(before) - set(after) == {"ditch_dip_wall_s", "ditch_dip_wall_n"}
@@ -255,3 +256,31 @@ def test_v010_ditch_lane_is_walled_so_the_only_ground_route_is_the_start_pocket(
     x_e = walls["ditch_wall_e"][0] - walls["ditch_wall_e"][3] / 2
     assert x_w < start[0] < cfg["origin"][0] and goal[0] < x_e          # start in the pocket, goal inside
     assert goal[0] - cfg["origin"][0] > 5.0 + 1.0                        # pocket ground beyond the 5 m fallback
+
+
+def test_v011_ditch_posts_stand_on_the_side_walls_outside_the_lane_and_nothing_else_changes():
+    """EXP_TERRAIN_015: v0.11 adds only seeded posts on the ditch lane's side wall tops (LiDAR features along the
+    walled corridor); every other model is byte-identical and no post reaches into the lane."""
+    cfg = CONFIG["courses"]["ditch_field"]
+    enc = cfg["enclosure"]
+    v010 = {**CONFIG, "courses": {**CONFIG["courses"], "ditch_field": {
+        **cfg, "enclosure": {k: v for k, v in enc.items() if k != "posts"}}}}
+    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
+    before, sdf = models(gen.generate(v010)[0]), gen.generate(CONFIG)[0]
+    after = models(sdf)
+    added = set(after) - set(before)
+    assert set(before) <= set(after) and all(after[k] == v for k, v in before.items())
+    assert added and all(name.startswith("ditch_post_") for name in added)
+    posts = [b for b in boxes(sdf) if b[0].startswith("ditch_post_")]
+    assert {name.split("_")[2] for name, *_ in posts} == {"s", "n"}
+    oy, half, hw, ew = cfg["origin"][1], cfg["lane_width_m"] / 2, enc["height_m"], enc["thickness_m"]
+    for name, x, y, z, p, sx, sy, sz in posts:
+        assert abs(y - oy) - sy / 2 >= half - 1e-3, name                  # outside the lane
+        assert math.isclose(abs(y - oy), half + ew / 2, abs_tol=1e-3), name  # on the wall
+        assert math.isclose(z - sz / 2, hw, abs_tol=1e-3), name             # standing on its top
+        lo, hi = enc["posts"]["height_m"]
+        assert lo - 1e-3 <= sz <= hi + 1e-3, name
+    xs = sorted(x for name, x, *_ in posts if "_s_" in name)
+    gaps = np.diff(xs)
+    lo, hi = enc["posts"]["spacing_m"]
+    assert gaps.min() >= lo - 1e-3 and gaps.max() <= hi + 1e-3 and gaps.std() > 0.05   # irregular

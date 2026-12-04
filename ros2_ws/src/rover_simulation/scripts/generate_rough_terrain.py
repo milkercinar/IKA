@@ -632,6 +632,19 @@ def ditch_field(w: World, cfg):
         w.box(f"ditch_wall_{side}", ((x_w + c1) / 2, sy, hw / 2), (0, 0, 0), (c1 - x_w, ew, hw), "wall")
     for side, sx in (("w", x_w - ew / 2), ("e", c1 + ew / 2)):
         w.box(f"ditch_wall_{side}", (sx, oy, hw / 2), (0, 0, 0), (ew, width + 2 * ew, hw), "wall")
+    posts = enc.get("posts")
+    if posts:
+        # v0.11 (EXP_TERRAIN_015): the flat walls and decks made a featureless corridor; GLIM slid along it and
+        # lio_map_bridge accepted a persistent 7.2 m correction (EXP_TERRAIN_014 ditch run 1). Seeded posts of
+        # irregular spacing and height stand on the side walls' tops (outside the lane), as the scatter's trees
+        # do on the main field: LiDAR features along the corridor, nothing inside the lane.
+        prng = np.random.default_rng(posts["seed"])
+        for side, sy in (("s", oy - half - ew / 2), ("n", oy + half + ew / 2)):
+            px, k = x_w + float(prng.uniform(*posts["spacing_m"])) / 2, 0
+            while px < c1 - posts["size_m"] / 2:
+                ph = float(prng.uniform(*posts["height_m"]))
+                w.box(f"ditch_post_{side}_{k}", (px, sy, hw + ph / 2), (0, 0, 0), (posts["size_m"], ew, ph), "wall")
+                px, k = px + float(prng.uniform(*posts["spacing_m"])), k + 1
     w.structures.append({"id": "ditch_enclosure", "kind": "wall", "height_m": hw,
                          "polygon": rect(x_w - ew, c1 + ew, oy - half - ew, oy + half + ew)})
 
