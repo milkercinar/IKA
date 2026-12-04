@@ -123,4 +123,29 @@ Hepsi tutarsa aday Oğuzhan'ın onayına sunulur (`develop` varsayılanı deği�
   1. taban (`develop` `c37bf8c` davranışı, yaklaşma 5 m) v0.14 ×2, keşif: tepede takılma sürüyor mu;
   2. aday 1 (yaklaşma 10 m) v0.14, **seri 2**: ölçütler 1–4 yukarıdaki gibi, aynen (≥ 4/5, iki düşüşte kesilir; sonra gerileme).
 
+### Taban v0.14 ×2 (keşif, `r12` `da26480`, 15:08–15:15) — tepede takılma sürüyor
+
+| Koşu | a) gidiş | b) dönüş | En büyük konum hatası |
+|---|---|---|---|
+| 1 | `ABORTED`, tepede (z 1.07), hedefe 7.79 m | `SUCCEEDED`, 0.23 m | 0.08 m |
+| 2 | `ABORTED`, tepede (z 1.02), hedefe 7.88 m | `SUCCEEDED`, 0.18 m | 0.08 m |
+
+Pilastrlar tepedeki takılmayı değiştirmedi (taban v0.12–v0.14 gidiş: **0/6**). Takılma planlamadan; dünya değişikliği adayın etkisini gizlemiyor.
+
+### Aday 1, seri 2 (`r12` `995eacb`, dünya v0.14, 15:15–15:35) — ölçüt 2: **5/5 `PASSED`**
+
+| Koşu | a) gidiş | b) dönüş | Platformda en uzak x (kenar 8.14) | En büyük konum hatası |
+|---|---|---|---|---|
+| 1 | `SUCCEEDED`, 0.29 m, 107 s | `SUCCEEDED`, 0.31 m | 8.45 | 0.08 m |
+| 2 | `SUCCEEDED`, 0.33 m, 100 s | `SUCCEEDED`, 0.34 m | 8.61 | 0.11 m |
+| 3 | `SUCCEEDED`, 0.31 m, 130 s | `SUCCEEDED`, 0.42 m | 8.63 | 0.21 m |
+| 4 | `SUCCEEDED`, 0.29 m, 96 s | `SUCCEEDED`, 0.38 m | 8.57 | 0.14 m |
+| 5 | `SUCCEEDED`, 0.30 m, 120 s | `SUCCEEDED`, 0.49 m | 8.58 | 0.35 m |
+
+- Her koşuda aynı yol: tepede tam hedef planlanamıyor → yaklaşma kenara götürüyor → iniş görülüyor → gölge kalkıyor → araç iniyor. Ölçüt 4'teki "bilinmeyenden dolaşan yol" görülmedi (kapalı duvarlar).
+- En büyük yunuslama 25.8–26.1° (rampa 25°; durdurma sınırı 27°/28°).
+- Aday 1 seri 1 ile birlikte gidiş **8/8**.
+
+### Ölçüt 3: gerileme (koşuluyor)
+
 @@R@@
