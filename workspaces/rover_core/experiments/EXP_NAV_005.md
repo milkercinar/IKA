@@ -61,4 +61,34 @@ Taban (karşılaştırma, sayılmaz): `t004c`, düzeltilmiş hedefle `develop` d
 
 ## Sonuçlar
 
-@@R@@
+Klasörler: `~/ika_r18_runs/night/t005a1`–`t005a3` (25°), `t005b` (15°), `t005` (gerileme); r12 `4630356`. Taban `t004c`: 5 tırmanış, 4 geri dönüş, 905 s'de hedefe 9.38 m kala.
+
+### Ölçüt 1
+
+`test_terrain_hazards` 33/33, `rover_navigation` 49/49 (koşudan önce).
+
+### Ölçüt 2: 25° ×3 — **3/3 `PASSED`, her koşuda 1 geri dönüş: tuttu**
+
+| Koşu | Sonuç | Süre | Hedefe | Tırmanış / geri dönüş | En büyük konum hatası |
+|---|---|---|---|---|---|
+| 1 | `SUCCEEDED` | 156 s | 0.17 m | 1 / 1 | 0.24 m |
+| 2 | `SUCCEEDED` | 141 s | 0.07 m | 1 / 1 | 0.42 m |
+| 3 | `SUCCEEDED` | 145 s | 0.07 m | 1 / 1 | 0.31 m |
+
+Araç tepede bir kez dönüyor, şeridin kuzey yanından düz zeminden dolaşıp hedefe gidiyor (koşu 1 izi: tepe (6.6, 0.0, z 1.00) → (3.2, 2.3) → (9.5, 3.8) → (13.2, −1.6)). Rampanın üstünden karşıya geçmiyor (beklenen).
+
+### Ölçüt 3: gerileme
+
+- 15° ×1: `PASSED`, 99 s, rampanın üstünden.
+- Eğim ×1: `PASSED` (657 s).
+- Dağ ×2: **2/2 `PASSED`** (298 s, 291 s).
+- Negatif ×1: `PASSED`; gövde izi çukur/hendekte 0, düşme 0; en yakın `base_link` çukura 1.07 m, hendeğe 1.08 m.
+  - Yan bulgu: `c_below_cliff` (uçurumun altındaki hedef) **599 s'de `SUCCEEDED`**. Önceki koşularda her seferinde 905 s duvar süresinde, hedefe ~24.6 m kala iptal ediliyordu (status 5; ör. EXP_TERRAIN_019 negatif 1–3, köprü kapalı EXP_TERRAIN_009). Aynı gidip gelme orada da varmış.
+
+## Sonuç
+
+**Bütün ölçütler tuttu.** Gölge hafızası rampa tepesindeki gidip gelmeyi bitirdi: 25°'de araç bir kez dönüp yandan dolaşarak hedefe vardı (3/3, ~150 s; tabanda 905 s'de 5–6 tırmanış). Gerileme yok; uçurum altı görevi ilk kez başarılı.
+
+Bu bir güvenlik zinciri değişikliği (bir kez görülen olası düşüş, görülene kadar geçilmez kalır). `develop`'a Oğuzhan'ın onayıyla gider; o zamana kadar `origin/feature/shadow-memory`'de.
+
+Açık kalan: rampanın **üstünden** karşıya geçmek. Bunun için kenara yaklaşıp bakmak gerekiyor; ayrı deney.
