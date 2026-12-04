@@ -50,6 +50,7 @@
   - `compatibility/mqtt_contract.yaml` 1.2.0'a aynı teslimde (topic `mapping_cloud`, qos 0, retain false).
   Araç tarafı hazır: ağ geçidi, sözleşmede konu görünce yayına başlar.
 - Kabul: Zeynep okuduğunu ve takvimini bu kayda yazar. Sözleşme 1.2.0 commit'i Zeynep'in tüketicisiyle birlikte.
+- 2026-12-04 öğleden sonra, Zeynep'in isteği ("Bende ROS yok, test_gateway_map_cloud.py testini sen çalıştırabilir misin?"): Oğuzhan'ın makinesinde, yerli Humble, `develop` `5a6a8d7` kaynağıyla. `test_gateway_map_cloud.py` + `test_map_cloud.py` **7/7 geçti**; `rover_gateway` testlerinin tamamı **62/62**. Gazebo'da birlikte deneme TURAN uyanınca (Zeynep ile).
 - Zeynep için uygulama ayrıntıları (2026-12-03 akşam; Oğuzhan Zeynep'e iletecek):
   - **Sebep kodları nerede gelir:** `rover/{rover_id}/mission/status` (qos 1, retain). Görev biterken `state: "failed"`; kod `error_code`'da, açıklama `detail`'de. `detail` İngilizce ve şu cümleyle biter: "Stopped X.X m from the goal." (araç pozu yoksa bu cümle yok).
   - **Öneri:** kartta Türkçe etiket büyük, `detail` küçük ya da açılır "ayrıntı" olarak; mesafe ayrı gösterilecekse `detail`'deki sayı okunabilir. Bilinmeyen yeni bir kod gelirse kodun kendisini göster (ileride kod eklenebilir).
