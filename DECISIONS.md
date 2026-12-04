@@ -4,7 +4,7 @@
 
 Status: Proposed — gece kararı. ekip uyguladı, Oğuzhan'ın 2026-12-03 akşamki onaysız çalışma talimatıyla: "Benden onay isteme ... Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun". Oğuzhan sabah kabul eder, değiştirir ya da geri alır. `sim-v0.4` ve `main` bu karara bağlı değil.
 
-Kanıt: EXP_VEG_002 (sonuçlu), EXP_TERRAIN_007, EXP_TERRAIN_010, EXP_TERRAIN_008, EXP_TERRAIN_009 (ön kayıtlı; sonuçlar deney dosyalarında). ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
+Kanıt: EXP_VEG_002 (sonuçlu), EXP_TERRAIN_007, EXP_TERRAIN_010, EXP_TERRAIN_008, EXP_TERRAIN_009, EXP_TERRAIN_011 (ön kayıtlı; sonuçlar deney dosyalarında). ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
 
 Context:
 - Simdeki L1 paleti 30°'yi tırmanıyor, 35°'yi tırmanamıyor (EXP_TERRAIN_001). Harita (27°) ve devrilme bekçisi (28°) 30°'yi kapatıyordu.
@@ -14,9 +14,10 @@ Context:
 Decision:
 1. **Eğim (yalnız sim):**
    - `max_slope_deg` 27 → 32 (30° + 2° pay);
-   - devrilme bekçisinde yunuslama durdurma `pitch_stop_deg` 34; yalpa (yan yatma) durdurma 28'de kaldı;
+   - devrilme bekçisinde yunuslama durdurma `pitch_stop_deg` 34;
+   - yalpa (yan yatma) durdurma `roll_stop_deg` 32, haritanın sınırıyla aynı (EXP_TERRAIN_011). 28'de kalınca araç 30° rampada dönerken kilitlendi (EXP_TERRAIN_008 koşu 1). `stop_deg` 28 anma sınırı olarak kalır (dağ testi, fiziksel profil);
    - yakın alan zemin süzgeci aynı sınırı okur.
-   - **Fiziksel profil:** tank ölçülene kadar 27° / 28° (sahibin 25° tasarım değeri). Gerçek tankta 30° iddiası yoktur.
+   - **Fiziksel profil:** tank ölçülene kadar 27° ve tek 28° durdurma (sahibin 25° tasarım değeri). Gerçek tankta 30° iddiası yoktur.
 2. **Dar boşluk köprüsü (`bridge_max_gap_m` 0.6, maliyet 89):** bir satır/sütun boyunca en çok 0.6 m'lik boşluk köprülenir. Şartlar:
    - iki ucu eşit yükseklikte ve yakından görülmüş;
    - boşluk aracın zemininden derin ya da yakın görüşte hiç dönmemiş;
