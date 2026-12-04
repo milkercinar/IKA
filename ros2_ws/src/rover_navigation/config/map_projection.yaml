@@ -58,7 +58,7 @@ map_projection:
     # the 2 m plateau pit than any earlier run (base_link 0.86, 0.99, 0.60 m; 25 earlier runs 1.08-1.38 m) and run 3
     # put the hull over the pit edge. Suspected: sparse returns inside a wide pit act as a far edge. 0.6 = the
     # EXP_TERRAIN_009 value.
-    bridge_max_gap_m: 0.0
+    bridge_max_gap_m: 0.6   # EXP_TERRAIN_013 candidate: on again, with bridge_landing_m below
     bridge_cost: 0.9
     # Proposed fix (2026-12-04, unit-tested, not yet run in the simulation): each edge must continue outwards for
     # bridge_landing_m at its level, so a lone return inside a wide pit is not a far edge.
