@@ -349,7 +349,11 @@ behavior_server:
     global_frame: odom
     robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
     transform_tolerance: 0.3
-    simulate_ahead_time: 2.0
+    # EXP_NAV_003 (2026-12-04 night, Oğuzhan: "tank hemen afallayıp hareket edemiyor"): Humble's Spin/BackUp
+    # simulate from the current pose, so once the padded footprint touches a lethal cell every recovery fails
+    # and the rover locks. 0.0 = no Nav2-side simulation; rover_vehicle's map gate (only the cells a move sweeps
+    # outside today's footprint), front stop zone and tilt guard check every recovery move. Simulation only.
+    simulate_ahead_time: 0.0
     max_rotational_vel: 0.6
     min_rotational_vel: 0.3
     rotational_acc_lim: 1.5
