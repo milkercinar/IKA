@@ -63,6 +63,10 @@ map_projection:
     # Proposed fix (2026-12-04, unit-tested, not yet run in the simulation): each edge must continue outwards for
     # bridge_landing_m at its level, so a lone return inside a wide pit is not a far edge.
     bridge_landing_m: 0.4
+    # EXP_TERRAIN_018 (candidate): a gap once bridged stays bridged while its raw surface is still more than
+    # max_step_m below the remembered level (or never returned). From the dip bottom or with the hull over the
+    # trench the bridge test failed and the trench turned lethal on the way back (t017diag).
+    bridge_memory: true
     overhead_above_base_m: 0.5   # canopy fallback only for local ground this far above base_link (R16)
     ground_max_slope_deg: 40.0   # local ground follows surfaces up to this slope (R16: ramps are not obstacles)
     ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)

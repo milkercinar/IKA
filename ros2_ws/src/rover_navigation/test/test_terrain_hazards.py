@@ -541,3 +541,29 @@ def test_bridge_landing_rejects_a_lone_return_inside_a_wide_pit_and_keeps_the_na
     edge[:, 13:] = 0.0                             # only one deck cell beyond the trench: no landing
     edge[:, 12] = 0.5
     assert not th.bridge_narrow_gaps(edge, valid, 3, 0.2, landing_cells=2)[0][:, 10:12].any()
+
+
+def test_keep_bridges_holds_a_bridged_trench_when_the_bridge_test_fails_later_and_releases_filled_ground():
+    """EXP_TERRAIN_018: a trench bridged from the deck stays bridged when the rover drops into the dip (the bridge
+    test fails: floor no deeper than the rover) while its raw floor is still deep or unseen; a cell whose raw
+    surface came back to the deck level is ground again, not a remembered bridge."""
+    deck = 0.5
+    h = np.full((1, 7), deck)
+    h[0, 3] = 0.0                       # trench floor (observed)
+    valid = np.ones_like(h, dtype=bool)
+    valid[0, 2] = False                 # a never-returned trench cell next to it
+    first, level0 = th.bridge_narrow_gaps(h, valid, 3, 0.2)
+    assert first[0, 2] and first[0, 3]
+    mem, mem_level = np.zeros_like(first), np.full(h.shape, np.nan)
+    b, out, mem, mem_level = th.keep_bridges(first, level0, h, valid, mem, mem_level, 0.2)
+    assert b[0, 2] and b[0, 3] and np.allclose(out[0, 2:4], deck)
+    # later the bridge test fails (rover in the dip: floor_max below the trench floor)
+    later, level1 = th.bridge_narrow_gaps(h, valid, 3, 0.2, floor_max=-0.1)
+    assert not later.any()
+    b, out, mem, mem_level = th.keep_bridges(later, level1, h, valid, mem, mem_level, 0.2)
+    assert b[0, 2] and b[0, 3] and np.allclose(out[0, 2:4], deck)
+    # the floor cell's raw surface came back to the deck level: ground, no longer a kept bridge
+    h2 = h.copy()
+    h2[0, 3] = deck
+    b, out, mem, mem_level = th.keep_bridges(np.zeros_like(later), h2, h2, valid, mem, mem_level, 0.2)
+    assert b[0, 2] and not b[0, 3] and np.isclose(out[0, 3], deck)

@@ -113,6 +113,8 @@ class MapProjection(Node):
         self.bridge_cost = float(param("bridge_cost", 0.9))
         # 2026-12-04 pit-edge finding: each edge must continue outwards this far at its level (0 = no check).
         self.bridge_landing_cells = int(math.ceil(param("bridge_landing_m", 0.0) / self.res - 1e-6))
+        # EXP_TERRAIN_018: keep a bridged gap bridged while it still is a gap (terrain_hazards.keep_bridges)
+        self.bridge_memory_on = bool(param("bridge_memory", False))
         self.shadow_r_min = param("shadow_range_min_m", 1.0)
         self.shadow_r_max = param("shadow_range_max_m", 4.0)
         self.shadow_half_fov = math.radians(param("shadow_half_fov_deg", 60.0))
@@ -218,6 +220,8 @@ class MapProjection(Node):
         self.in_view = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with the cell in the near view
         self.driven = np.zeros((self.cells, self.cells), dtype=bool)       # under the body at some pose
         self.too_steep = np.zeros((self.cells, self.cells), dtype=bool)    # slope-lethal, with hysteresis
+        self.bridge_memory = np.zeros((self.cells, self.cells), dtype=bool)  # EXP_TERRAIN_018: bridged once
+        self.bridge_level = np.full((self.cells, self.cells), np.nan)
         # Mean height of near ground returns per cell (unbiased, unlike the lowest: range noise put the
         # minimum ~4 cm under the surface, and a correction chained on it would drift down).
         self.ground_sum = np.zeros((self.cells, self.cells), dtype=np.float64)
@@ -395,12 +399,16 @@ class MapProjection(Node):
         # Ends seen from close by and below a canopy; the gap floor deeper than the rover's own ground (not the
         # ground between two boulders); never-returned gap cells only where the near view looked (shadows).
         rover_ground = self.base_z - self.ground_below_base
+        raw_lowest = lowest
         bridged, lowest = th.bridge_narrow_gaps(lowest, observed, self.bridge_cells, self.max_step,
                                                 end_ok=np.isfinite(self.near_lowest),
                                                 unseen_ok=(self.in_view >= self.shadow_min_views) & ~self.driven,
                                                 end_max=self.base_z + self.overhead_above_base,
                                                 floor_max=rover_ground - self.max_step,
                                                 landing_cells=self.bridge_landing_cells)
+        if self.bridge_cells > 0 and self.bridge_memory_on:
+            bridged, lowest, self.bridge_memory, self.bridge_level = th.keep_bridges(
+                bridged, lowest, raw_lowest, observed, self.bridge_memory, self.bridge_level, self.max_step)
         observed = observed | bridged
         # Local ground is the lowest return in a small window. Where that is more
         # than the obstacle band above the lowest return in a wider window, the

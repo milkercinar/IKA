@@ -279,6 +279,22 @@ def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, ma
     return bridged, out
 
 
+def keep_bridges(bridged: np.ndarray, height: np.ndarray, raw: np.ndarray, raw_valid: np.ndarray,
+                 memory: np.ndarray, memory_level: np.ndarray, max_step_m: float):
+    """EXP_TERRAIN_018: a gap once bridged stays bridged while it still is a gap below the remembered level (its raw
+    surface more than max_step_m lower, or never returned). The bridge test depends on the rover's own level and on
+    the near view: from the dip bottom the trench floor is no deeper than the rover, and with the hull over the
+    trench its ends are hidden, so the trench turned lethal behind and under the rover on the way back
+    (t017diag dumps). Returns (bridged, heights, memory, memory_level), all new arrays."""
+    with np.errstate(invalid="ignore"):
+        keep = memory & ~bridged & (~raw_valid | (raw < memory_level - max_step_m))
+    out = np.array(height, dtype=float, copy=True)
+    out[keep] = memory_level[keep]
+    now = bridged | keep
+    level = np.where(bridged, height, memory_level)
+    return now, out, memory | bridged, level
+
+
 def step_hazard(ground: np.ndarray, ground_seen: np.ndarray, max_step_m: float) -> np.ndarray:
     """Cells on either side of a ground step higher than max_step_m."""
     return ground_seen & (neighbour_max_abs_diff(ground, ground_seen) > max_step_m)
