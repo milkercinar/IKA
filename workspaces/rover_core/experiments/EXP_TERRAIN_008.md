@@ -55,4 +55,61 @@ Düşerse:
 
 ## Sonuçlar
 
-(koşudan sonra)
+Aday `f4ad957` (`feature/ramp30`, EXP_TERRAIN_010 üstüne), yerli koşucu, `~/ika_r18_runs/night/t008` ve `t008m`.
+
+### 1. `rover_vehicle` birim testleri: 38/38 (koşudan önce)
+
+### 2. `test_sim_terrain_slopes`: 5 koşuda 3 `PASSED`, 2 `FAILED` — **ölçüt düştü** (≥ 9/10 artık tutamaz)
+
+| Koşu | c) 25° | e) 30° tırmanış | f) 35° ret | d) 35° operatör | `tilt guard: stop` |
+|---|---|---|---|---|---|
+| 1 | 0.22 m | **0.08 m, yunuslama 29.6°** | **düştü:** 30° rampada kaldı, hedefe 7.83 m | etek hedefi `ABORTED` (araç hâlâ rampada) | 1 |
+| 2 | 0.48 m | 0.34 m, 29.9° | 3.95 m'de vazgeçti | geçti | 0 |
+| 3 | 0.22 m | 0.08 m, 29.8° | 3.54 m | geçti | 0 |
+| 4 | 0.18 m | 0.33 m, 30.0° | 3.66 m | geçti | 0 |
+| 5 | 0.43 m | 0.22 m, 29.8° | **düştü:** 30° rampada kaldı, hedefe 7.97 m | etek hedefi `ABORTED` | 1 |
+
+**30° tırmanış 5/5 başardı:**
+
+- hedefe 0.08–0.34 m;
+- en büyük yunuslama 29.6–30.0°, yunuslama durdurmanın (34°) altında;
+- en büyük yalpa 13.8–16.9°.
+
+**İki düşüşün sebebi aynı:**
+
+- (f) için araç 30° platformun batı rampasından iniyor ve rampanın üstünde kuzeye dönmeye başlıyor;
+- yalpa 28°'ye çıkıyor: `tilt guard: stop (roll -28.0, pitch 11.2 deg)`;
+- bu durumda yalnız geri gitmeye izin var. Nav2'nin dönüş ve geri gitme kurtarmaları düşüyor ("Collision Ahead", "backup failed"); araç (20.8, 12.4)'te rampada kalıyor.
+- Geçen koşularda araç doğu rampasından düz inip düzlükte döndü.
+
+Kök neden:
+
+- Harita yön bilmiyor: 28–32° eğimli hücreleri her yönde geçilebilir sayıyor.
+- Yalpa durdurması ise 28°'de kaldı.
+- Harita ile devrilme bekçisi çelişiyor; araç arada kilitleniyor.
+
+**Sapma (2026-12-04 04:05):** eğim serisi 5. koşudan sonra kesildi.
+
+- 2 düşüşle ≥ 9/10 artık tutamaz; kalan 5 koşu sonucu değiştiremezdi.
+- Kazanılan süre EXP_TERRAIN_011'e (düzeltme adayı) gitti.
+- Seri kabul sayılmaz.
+
+Bilgi (eşik değil): geçen koşularda (d) operatör sürüşü 35° rampaya hiç tırmanmadı (en büyük yunuslama 0.0°). İleri hareketi devrilme bekçisinden önce ön durdurma bölgesi kesiyor; 35° rampa yüzü 32° yakın alan süzgecinde engel kalıyor. Test bunu kabul ediyor (rampanın tepesine ulaşmamak).
+
+### 3. `test_sim_terrain_mountain` ×10
+
+(sürüyor, `t008m`)
+
+### 4. Negatif parkur
+
+EXP_TERRAIN_009 ölçüt 3'te sayılır (sapma, yukarıda).
+
+### Sonuç (ara)
+
+- Simde 30° rampaya **tırmanış çalışıyor** (5/5).
+- Ancak 28° yalpa durdurmasıyla birlikte değişiklik bu haliyle **benimsenmez**: araç rampada dönerken kilitlenebiliyor (2/5).
+- Düzeltme adayı: EXP_TERRAIN_011, simde yalpa durdurması = haritanın sınırı (32°).
+- 011 de düşerse:
+  - ya 30° yalnız "düz çık / düz in" sınırlamasıyla kalır (harita yönü bilmediği için şu an bu garanti edilemez);
+  - ya 27°'ye dönülür.
+  - Karar Oğuzhan'ın.
