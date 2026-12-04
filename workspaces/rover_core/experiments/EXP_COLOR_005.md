@@ -36,4 +36,23 @@ Kanıtladığı yalnız simülasyondur. Renk görünüştür.
 
 ## Sonuç
 
-@@R@@
+### Koşu (2026-12-04 19:03–19:05, commit `0ca08a6`) — **geçmedi**
+
+Renk doğruluğu (%). Eşik: gerçek − 3 puan (A 96.1, B 96.1, C 96.5).
+
+| Düzen | gerçek | tohum | yalnız 5 cm | 2° + 5 cm | düzeltme sonrası |
+|---|---|---|---|---|---|
+| A | 99.1 | 7 / 1 / 2 / 3 / 4 / 5 | 95.5 / 93.1 / 95.9 / 96.4 / 95.5 / 95.1 | 92.4 / 82.7 / 89.3 / 93.4 / 85.6 / 92.4 | 97.2 / 96.9 / 96.6 / 96.9 / **88.8** / **95.4** |
+| B | 99.1 | 7 / 1 / 2 / 3 / 4 / 5 | 95.1 / 94.7 / 95.2 / 92.9 / 95.8 / 94.6 | 90.7 / 88.2 / 86.4 / 82.2 / 91.3 / 90.8 | **93.1** / 97.4 / 96.9 / **85.8** / **94.9** / 97.5 |
+| C | 99.5 | 7 / 1 / 2 / 3 / 4 / 5 | 94.5 / 93.8 / 95.7 / 95.9 / 93.4 / 96.7 | 93.2 / 87.4 / 89.8 / 84.4 / 90.5 / 91.2 | **96.1** / **95.6** / 97.6 / 97.5 / 96.9 / 97.8 |
+
+- Ölçüt 1 tutmadı. 18 koşunun 7'si eşiğin altında.
+- Kamera başına kalan açı: balıkgözü ve halka kameralarında 0.25–1.9°. Köşe kameralarının çoğu 2.0°'de kaldı: gözlenemez sayılıp yerinde bırakıldı.
+
+Tanı (keşif):
+- **Konum hatası tek başına pahalı:** yalnız 5 cm kaydırma doğruluğu 3–6.5 puan düşürüyor.
+  - Bu kameralar yakın zemini ve 1–2 m'deki nesneleri görüyor.
+  - 1.5 m'de 5 cm yaklaşık 2°'lik paralaks demek.
+  - Yalnız dönme düzeltilerek bu kapanamıyor. Dönme, konum hatasını ancak bir uzaklık için telafi eder.
+- **Fotometrik keskinlik düştü:** konum yanlışken dayanak renkleri komşu kamerada tutarsız. Köşe kameraları "gözlenemez" eşiğinin altında kaldı ve oynatılmadı. Bu güvenli davranış, ama doğruluk kazandırmıyor.
+- **Sonuç:** montaj konumu santimetre düzeyinde ölçülmeli (CAD ya da ölçüm), ya da yöntem konumu da düzeltmeli. Bir sonraki keşif: fotometrik adımda öteleme de serbest (paralaks, farklı uzaklıktaki noktalardan konum bilgisi verir); ayrıca 1 ve 2 cm hatada aynı ölçüm.
