@@ -322,7 +322,11 @@ planner_server:
       plugin: nav2_navfn_planner/NavfnPlanner
       tolerance: 10.0
       use_astar: true
-      allow_unknown: true
+      # EXP_TERRAIN_017 (candidate): the nearest reachable cell is searched over observed ground only. With unknown
+      # allowed, the cell "nearest the goal" lay beyond an unseen wall and the rover turned round on the trench for
+      # a 50 m detour through unknown space (t016diag bag: plan end (19.08, 2.00), 282 poses) instead of driving
+      # 3 m on to look down the dip. GridBased (the exact goal) still plans through unknown space.
+      allow_unknown: false
 
 smoother_server:
   ros__parameters:
