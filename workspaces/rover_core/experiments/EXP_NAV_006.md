@@ -66,4 +66,41 @@ Koşudan önce sabit (2026-12-04 14:36).
 - Birim testi: v0.12'nin bütün modelleri bayt bayt aynı, yalnız `walled_ramp_post_*` eklendi, hiçbiri şeritte değil. Dünya testleri **15/15**.
 - Davranış kodu değişmedi (`develop` `c37bf8c`). Ölçütler 2–4 aynen geçerli: taban v0.13 ×2 (keşif). Yine konumdan düşerse parkur yeniden ele alınır, rampa adayına geçilmez.
 
+### Taban v0.13 ×2 (keşif, `r12` `84ad40b`, 14:47–14:53) — konum tuttu, araç tepede kaldı
+
+| Koşu | a) gidiş | b) dönüş | En büyük konum hatası |
+|---|---|---|---|
+| 1 | `ABORTED`, tepede (x 4.88 başlangıca göre, z 1.01), hedefe 7.92 m | `ABORTED`, kıpırdamadı | 0.10 m |
+| 2 | `ABORTED`, tepede (x 5.11, z 1.00), hedefe 7.93 m | `SUCCEEDED`, 0.19 m | 0.08 m |
+
+- Direkler işe yaradı: konum hatası 1.75–2.79 m'den **0.08–0.10 m**'ye indi. Artık rampa sorusu görülüyor.
+- **Mekanizma** (katman dökümü, koşu 1 döküm 24, araç rampanın tepesinde x 5.04):
+  - platform x 5.2–8.2 görülmüş; platformun uzak kenarında (x ≈ 8.4) şeridin **bütün genişliği boyunca** gölge hücresi (öldürücü);
+  - ötesinde iniş bilinmiyor (x 8.6–11.4), hedef cebi zemini x 11.4'ten sonra görülmüş;
+  - `GridBased` (tam hedef) gölge yüzünden yol bulamıyor.
+  - `GridBasedApproach` (5 m) de bulamıyor: gölgenin şişirme payı (iç yarıçap ~0.49 m) yüzünden en yakın ulaşılabilir hücre x ≈ 7.7. Hedef (x 12.78) oraya **5.08 m**, 5 m'lik karenin hemen dışında.
+- Sonra araç tepede döndü (yön −130°), yalpa 20° uyarısı. Kurtarma "Collision Ahead" ile düştü, görev iptal.
+- Bu, Oğuzhan'ın "durdu arkasını döndü ve işlemi iptal etti" tarifinin aynısı. Yukarıdaki "Not"taki risk (hedef kenara ~4.6 m) şişirme payıyla gerçekleşti.
+
+### Aday 1: yaklaşma karesi 10 m (koşudan önce sabit, 2026-12-04 ~15:05)
+
+**Değişiklik (tek değişken):** `nav2_simulation.yaml` `planner_server.GridBasedApproach.tolerance` 5.0 → **10.0**.
+
+- Yalnız operatör hedefleri (`navigate_to_pose.xml`) etkilenir; tarama hedefleri `GridBased`'te kalır.
+- Beklenen: yol yokken araç platformun kenarına kadar gider, inişi ~1.3 m'den yakın görür, gölge kalkar (gözlenen hücre), tam hedef planlanır.
+- Önceki kanıt: EXP_TERRAIN_014'te aynı değişken araç çukura bir kez inip baktı, ama koşular GLIM kaymasından düştü (0/2, dünya direksiz). EXP_TERRAIN_017: `allow_unknown: true` ile yaklaşma, bilinmeyen alandan dolaşan yollar seçebilir. Burada değişmiyor; koşularda izlenecek.
+- Taban: `develop` `c37bf8c` davranışı + dünya v0.13.
+
+**Kabul ölçütleri** (koşu sonrası değişmez):
+
+1. Doğrulayıcılar 6/6; `rover_simulation` dünya testleri 15/15.
+2. `test_sim_ramp_walled` ×5: **≥ 4/5 `PASSED`** (a) hedefe, b) geri; `SUCCEEDED`, gerçek konumla ≤ 0.6 m). İki düşüşten sonra seri kesilir (4/5 olanaksız).
+3. Ölçüt 2 tutarsa gerileme:
+   - `test_sim_terrain_negative` ×3: **3/3 `PASSED`**; gövde izi çukur/hendekte 0; her negatif engele en yakın `base_link` ≥ 1.0 m;
+   - `test_sim_terrain_slopes` ×1: `PASSED`;
+   - `test_sim_ramp_over` (25°, EXP_NAV_005 senaryosu) ×2: **2/2 `PASSED`**.
+4. Her koşuda kaydedilir: araç kenara ne kadar yaklaştı, iniş görüldü mü, gölge kalktı mı (katman dökümü), bilinmeyenden dolaşan yol oldu mu.
+
+Hepsi tutarsa aday Oğuzhan'ın onayına sunulur (`develop` varsayılanı değişir). Biri düşerse benimsenmez; hangi ölçüt, neden yazılır.
+
 @@R@@
