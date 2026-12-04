@@ -34,7 +34,8 @@ def main():
     pb = pts @ ds.T_base_lidar[:3, :3].T + ds.T_base_lidar[:3, 3]
     (x0, x1), (y0, y1) = ev.SELF_BOX
     pts = pts[~((pb[:, 0] >= x0) & (pb[:, 0] <= x1) & (pb[:, 1] >= y0) & (pb[:, 1] <= y1))]
-    edges = calibrate.lidar_edges(ds.organized())
+    edges = calibrate.lidar_edges(ds.organized(), T_base_lidar=ds.T_base_lidar,
+                                  self_box_xy=ds.meta.get("self_box_xy", ev.SELF_BOX))
     err = lambda c, n: round(calibrate.extrinsic_error(c.T_lidar_cam, true[n].T_lidar_cam)[0], 2)
     out = {"dataset": a.dataset, "layout": ds.meta.get("layout"), "deg": a.deg, "cameras": list(true), "seeds": {}}
     for sd in [int(s) for s in a.seeds.split(",") if s]:
@@ -42,16 +43,23 @@ def main():
         edge = {n: calibrate.refine(c, edges, ds.images[n], mask=ds.masks.get(n))[0] for n, c in bad.items()}
         rig, rep = calibrate.refine_rig(bad, edges, pts, ds.images, masks=ds.masks)
         cams = [{"camera": n, "before": err(bad[n], n), "edge": err(edge[n], n), "rig": err(rig[n], n),
-                 "method": rep[n]["method"], "edge_quality": rep[n]["edge_quality"]} for n in bad]
+                 "method": rep[n]["method"], "edge_quality": rep[n]["edge_quality"],
+                 "photometric_quality": rep[n].get("photometric_quality")} for n in bad]
+        obs = [c for c in cams if c["method"] != "unobservable"]
         r = {"cameras": cams, "median_edge": float(np.median([c["edge"] for c in cams])),
              "median_rig": float(np.median([c["rig"] for c in cams])),
+             "median_rig_observable": float(np.median([c["rig"] for c in obs])) if obs else None,
+             "unobservable": [c["camera"] for c in cams if c["method"] == "unobservable"],
+             "unobservable_unchanged": all(abs(c["rig"] - c["before"]) < 1e-6 for c in cams if c["method"] == "unobservable"),
              "all_improved_rig": all(c["rig"] < c["before"] for c in cams),
+             "all_observable_improved": all(c["rig"] < c["before"] for c in obs),
              "anchors": [n for n in rep if rep[n]["anchor"]]}
         out["seeds"][str(sd)] = r
-        print(f"seed {sd}: median edge {r['median_edge']:.2f} rig {r['median_rig']:.2f} all improved "
-              f"{r['all_improved_rig']} | " + ", ".join(f"{c['camera']} {c['before']}->{c['rig']}"
-                                                    f"{'[f]' if c['method'] == 'photometric' else ''}" for c in cams),
-              flush=True)
+        tag = {"photometric": "[f]", "unobservable": "[g]"}
+        print(f"seed {sd}: median edge {r['median_edge']:.2f} rig {r['median_rig']:.2f} observable "
+              f"{r['median_rig_observable']} all observable improved {r['all_observable_improved']} unobservable "
+              f"{r['unobservable']} | " + ", ".join(f"{c['camera']} {c['before']}->{c['rig']}{tag.get(c['method'], '')}"
+                                                     for c in cams), flush=True)
     json.dump(out, open(a.out, "w"), indent=1)
 
 

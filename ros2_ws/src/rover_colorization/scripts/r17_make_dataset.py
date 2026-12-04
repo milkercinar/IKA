@@ -44,7 +44,9 @@ def main():
     masks = {n: bodymask.mask(c, shapes, T_bl) for n, c in cams.items()}       # mask follows the true mount
     dataset.write(a.out, np.load(os.path.join(a.capture, "scan.npy")), imgs, start, T_bl,
                   {"platform": "simulation_r17_color_yard", "layout": a.layout,
-                   "start": f"true rotated {a.perturb} deg" if a.perturb else "true"}, masks=masks)
+                   "start": f"true rotated {a.perturb} deg" if a.perturb else "true",
+                   "rear": [n for n, c in layout["cameras"].items() if c.get("rear")],
+                   "self_box_xy": [list(v) for v in ev.SELF_BOX]}, masks=masks)
     if a.perturb:
         save_calibration(os.path.join(a.out, "calibration_true.yaml"), cams, {"platform": "simulation_r17_color_yard"})
     print(f"{len(imgs)} cameras -> {a.out}")

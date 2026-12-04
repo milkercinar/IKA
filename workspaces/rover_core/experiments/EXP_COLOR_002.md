@@ -200,4 +200,43 @@ Tanı (keşif):
   Ortanca ölçütü bu tabana takıldı.
 - **Yanlış dayanak:** keskinlik eşiği (0.06) dayanağın doğruluğunu garanti etmiyor (A tohum 1).
 
+### Deneme 4 (koşudan önce sabit, 2026-12-04 ~19:20)
+
+Değişiklik yalnız yöntemde. Ölçü deneme 3'teki gibi (`--metric colour`).
+
+1. **LiDAR siluetleri:**
+   - Kenar noktası yarım sütun dışarı kaydırılır (`half_step`). Gerçek siluet iki ışının arasındadır.
+   - Tankın kendi gövde kutusundaki (`lidar_self_filter` kutusu) siluetler atılır.
+2. **`refine_rig`:**
+   - Dayanak olmayan kameranın kenar sonucu kullanılmaz.
+   - Bu kamera başlangıç pozundan fotometrik olarak düzeltilir. Fotometrik en küçüğü keskinse (`photometric_quality ≥ 0.1`) sonuç alınır.
+   - Değilse kamera başlangıç pozunda bırakılır ve "gözlenemez" diye yazılır.
+
+**Açık uyarı:** üç değişiklik ve eşikler (0.06, 0.1) şu geliştirme verisinde keşifle bulundu:
+- `yard3`, tohum 7 ve 1–5;
+- sürüş başı kareleri (`dds_*`), tohum 7 ve 1–5.
+
+Bu yüzden ölçüte **görülmemiş veri** eklendi:
+- sürüş sonu kareleri `dde_*`: araç 57–58 s'de dururken, farklı yer ve yön; kalibrasyon aracıyla hiç değerlendirilmedi;
+- `yard3`'te yeni tohumlar 11–15.
+
+Ölçüt 4 (her düzende, her koşuda; "gözlenebilir" = gözlenemez denmemiş kamera):
+- Gözlenebilir kameralarda açı hatası ortancası ≤ 0.5°.
+- Her gözlenebilir kamerada sonrası < öncesi.
+- Gözlenemez kamera hiç oynatılmamış olmalı.
+- Gözlenemez kamera sayısı ön kameraların üçte birini aşmamalı (A ≤ 2, B ≤ 1, C ≤ 1).
+- Kümeler:
+  - (a) `yard3`, tohum 7; ayrıca düzeltilmiş doğruluk ≥ gerçek − 3 puan;
+  - (b) `yard3`, tohum 1–5;
+  - (c) `dds_*`, tohum 7 ve 1–5;
+  - (d) **`dde_*`, tohum 7 ve 1–5 (görülmemiş)**;
+  - (e) **`yard3`, tohum 11–15 (görülmemiş)**.
+- Hepsi tutmalı. (d) ve (e) ayrıca ayrı satırda yazılır, çünkü yöntemin genellemesini yalnız onlar gösterir.
+
+Ölçüt 2–3: deneme 3 eşikleri, yeni yöntemle yeniden.
+
+Ölçüt 6: arayüz `ds3_B_5_units_p2` ve `dde_A_7_units` ile açılır. "Tüm düzeni ayarla" istisnasız çalışmalı; ikincisinde gözlenemez kamera durum satırında görünmeli.
+
+Koşu sayısı: her küme bir kez (belirlenimli).
+
 @@R@@

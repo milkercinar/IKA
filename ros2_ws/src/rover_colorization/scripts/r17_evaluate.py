@@ -154,7 +154,7 @@ def main(cap, out, use_mask=False, metric="object", rig_refine=False, seeds=()):
     pts, pts_base, cls = pts[use], pts_base[use], cls[use]
     ncls = len(yard["objects"]) + 1
     colour_of = np.array([o["color"] for o in yard["objects"]] + ["ground"])
-    edges = calibrate.lidar_edges(np.where(np.isfinite(scan), scan, np.nan))
+    edges = calibrate.lidar_edges(np.where(np.isfinite(scan), scan, np.nan), T_base_lidar=T_bl, self_box_xy=SELF_BOX)
     reg = regions(pts_base, T_bl[:3, 3], cls, ncls - 1)
     results = {"points": int(len(pts)), "body_mask": use_mask, "metric": metric, "rig_refine": rig_refine,
                "layouts": {}}
@@ -266,14 +266,16 @@ def write_table(results, path):
     lines.append("")
     how = "kenar dayanak + fotometrik (refine_rig)" if results.get("rig_refine") else "kenar hizalama"
     lines.append(f"Doğruluk ölçüsü: {'renk sınıfı, zemin bandı hariç' if results.get('metric') == 'colour' else 'nesne sınıfı'}")
-    lines.append(f"Düzeltme (yalnız dönme, {how}): kamera başına açı hatası önce → sonra (°); [f] fotometrik")
-    mark = lambda e: "[f]" if e.get("method") == "photometric" else ""
+    lines.append(f"Düzeltme (yalnız dönme, {how}): kamera başına açı hatası önce → sonra (°); [f] fotometrik, "
+                 "[g] gözlenemez (yerinde bırakıldı); ortanca gözlenebilir kameralar üzerinden")
+    mark = lambda e: {"photometric": "[f]", "unobservable": "[g]"}.get(e.get("method"), "")
+    obs_med = lambda es: np.median([e["deg_after"] for e in es if e.get("method") != "unobservable"] or [np.nan])
     for key, r in results["layouts"].items():
         lines.append(f"- {key}: " + ", ".join(f"{e['camera']} {e['deg_before']}→{e['deg_after']}{mark(e)}" for e in r["refine"])
-                     + f" (ortanca {np.median([e['deg_after'] for e in r['refine']]):.2f})")
+                     + f" (ortanca {obs_med(r['refine']):.2f})")
         for sd, x in r.get("seeds", {}).items():
             lines.append(f"  - tohum {sd}: " + ", ".join(f"{e['camera']} {e['deg_after']}{mark(e)}" for e in x["refine"])
-                         + f" (ortanca {np.median([e['deg_after'] for e in x['refine']]):.2f}; doğruluk {pct(x['refined_from_2deg']['accuracy'])})")
+                         + f" (ortanca {obs_med(x['refine']):.2f}; doğruluk {pct(x['refined_from_2deg']['accuracy'])})")
     open(path, "w").write("\n".join(lines) + "\n")
 
 

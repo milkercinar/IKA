@@ -86,7 +86,8 @@ class Tool(QtWidgets.QMainWindow):
         self.ds = ds
         self.base = dict(ds.cameras)                         # calibration as loaded
         self.corr = {n: np.zeros(6) for n in ds.cameras}     # per-camera correction (deg, deg, deg, m, m, m)
-        self.edges = calibrate.lidar_edges(ds.organized())
+        self.edges = calibrate.lidar_edges(ds.organized(), T_base_lidar=ds.T_base_lidar,
+                                           self_box_xy=ds.meta.get("self_box_xy"))
         self.dist = {}
         self.setWindowTitle(f"İKA R17 — LiDAR–kamera kalibrasyonu ve 360° görünüm — {os.path.basename(ds.path)}")
         tabs = QtWidgets.QTabWidget()
@@ -226,7 +227,8 @@ class Tool(QtWidgets.QMainWindow):
                                           masks=self.ds.masks, anchors=ticked or None)
         for n, cam in fixed.items():
             self._set_from(n, cam)
-        lines = [f"{n}: {'dayanak' if r['anchor'] else ('fotometrik' if r['method'] == 'photometric' else 'kenar')}"
+        word = {"photometric": "fotometrik", "unobservable": "gözlenemez (yerinde bırakıldı)", "edge": "kenar"}
+        lines = [f"{n}: {'dayanak' if r['anchor'] else word[r['method']]}"
                  f" (keskinlik {r['edge_quality']:.3f})" for n, r in rep.items()]
         self.status.setText("Tüm düzen: " + "; ".join(lines))
         self._camera_changed()

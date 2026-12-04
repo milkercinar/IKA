@@ -254,6 +254,30 @@ def test_rig_refinement_refines_non_anchor_cameras_photometrically():
     assert all(r["anchor"] and r["method"] == "edge" for r in rep.values()), rep
 
 
+def test_rig_refinement_leaves_a_camera_without_evidence_where_it_was():
+    """A camera that sees only sky (no LiDAR return, nothing shared with the anchor) is not moved."""
+    true_a = front_cam(width=480, height=360, hfov=90.0)
+    sky = Camera.from_fov("sky", "pinhole", 320, 240, 60.0, camera_extrinsic([0.55, 0.0, 0.60], 0.0, 85.0, T_BL))
+    images = {"front": render(true_a), "sky": render(sky)}
+    scan, _ = lidar_scan(rings=96, cols=900)
+    pts = scan.reshape(-1, 3)
+    pts = pts[np.isfinite(pts).all(1)]
+    bad = {"front": true_a.with_extrinsic(calibrate.perturb(true_a.T_lidar_cam, [1.0, -1.0, 0.5], [0, 0, 0])),
+           "sky": sky.with_extrinsic(calibrate.perturb(sky.T_lidar_cam, [1.5, 1.0, -1.0], [0, 0, 0]))}
+    fixed, report = calibrate.refine_rig(bad, calibrate.lidar_edges(scan), pts, images, anchors=["front"])
+    assert report["sky"]["method"] == "unobservable", report
+    assert np.allclose(fixed["sky"].T_lidar_cam, bad["sky"].T_lidar_cam)
+
+
+def test_half_step_silhouette_lies_outside_the_last_beam_on_the_object():
+    scan, idx = lidar_scan(rings=32, cols=360)
+    plain = calibrate.lidar_edges(scan, half_step=False)
+    half = calibrate.lidar_edges(scan)
+    assert len(half) >= len(plain) > 0
+    r = lambda p: np.linalg.norm(p, axis=1)
+    assert np.allclose(np.sort(r(half))[:5], np.sort(r(plain))[:5], atol=1e-4)  # same ranges, moved direction
+
+
 def test_photometric_refinement_against_a_true_reference():
     true_a = front_cam(width=480, height=360, hfov=90.0)
     true_b = Camera.from_fov("side", "pinhole", 480, 360, 90.0,

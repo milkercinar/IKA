@@ -8,7 +8,8 @@ user's slider setting). The same cost is the live "alignment score" the GUI show
 
 Rig step (refine_rig): edge alignment is reliable only where the LiDAR sees many silhouettes near the camera; low
 corner cameras over flat ground drifted to 2.5-3.9 deg (EXP_COLOR_002). Cameras with a sharp edge minimum become
-anchors, the others are refined photometrically against the colours the anchors give the shared points.
+anchors, the others are refined photometrically against the colours the anchors give the shared points, and a
+camera with no evidence either way keeps its starting pose ("unobservable").
 """
 
 from __future__ import annotations
@@ -21,22 +22,45 @@ from .camera import Camera, rpy_matrix, transform
 
 
 def lidar_edges(pts_rings: np.ndarray, jump_m: float = 0.3, rel: float = 0.1,
-                max_range_m: float | None = None) -> np.ndarray:
+                max_range_m: float | None = None, half_step: bool = True, T_base_lidar: np.ndarray | None = None,
+                self_box_xy=None) -> np.ndarray:
     """Silhouette points of an organized scan (rings x columns x 3, nan = no return): the nearer side of each
-    range jump along a ring. With max_range_m, farther points are dropped: at grazing angles far ground returns thin out
-    and the "no return" neighbours make false edges along the horizon that no image edge matches (EXP_COLOR_002);
-    far edges also carry little pixel precision. Off by default: in EXP_COLOR_002 exploration a 12 m cap helped
+    range jump along a ring.
+
+    half_step: the true silhouette lies between the last beam on the object and the first beam past it, so the
+    point is moved half a column outward (same range). Without it the silhouette sits on average half a beam
+    step inside every object: EXP_COLOR_002 exploration, fisheye error floor 0.6 -> 0.45 deg, ring 0.5 -> 0.27 deg.
+    self_box_xy ((x0, x1), (y0, y1) in base_link, with T_base_lidar): silhouettes on the rover's own body (the
+    lidar_self_filter box) are dropped; they are the edge of the LiDAR's self-occlusion, not of the scene, and
+    made a downward camera a confident but wrong anchor (EXP_COLOR_002 attempt 3).
+    max_range_m: farther points are dropped. Off by default: in EXP_COLOR_002 exploration a 12 m cap helped
     some cameras and hurt others (sparse edges make the search unstable)."""
     r = np.linalg.norm(pts_rings, axis=2)
-    edge = np.zeros(r.shape, bool)
+    out = []
     for shift in (1, -1):
         nb = np.roll(r, shift, axis=1)
-        jump = (nb - r) > np.maximum(jump_m, rel * r)
-        edge |= jump | (np.isfinite(r) & ~np.isfinite(nb))
-    edge &= np.isfinite(r)
-    if max_range_m is not None:
-        edge &= r <= max_range_m
-    return pts_rings[edge]
+        jump = ((nb - r) > np.maximum(jump_m, rel * r)) | (np.isfinite(r) & ~np.isfinite(nb))
+        jump &= np.isfinite(r)
+        if max_range_m is not None:
+            jump &= r <= max_range_m
+        p = pts_rings[jump]
+        if half_step and len(p):
+            q = np.roll(pts_rings, -shift, axis=1)[jump]          # the neighbour on the object's side
+            ok = np.isfinite(q).all(1)
+            d = p / np.linalg.norm(p, axis=1, keepdims=True)
+            dq = np.where(ok[:, None], q, p)
+            dq = dq / np.linalg.norm(dq, axis=1, keepdims=True)
+            nd = d + 0.5 * (d - dq)
+            p = nd / np.linalg.norm(nd, axis=1, keepdims=True) * np.linalg.norm(p, axis=1, keepdims=True)
+        out.append(p)
+    e = np.concatenate(out) if out else np.zeros((0, 3))
+    if half_step is False:
+        e = np.unique(e, axis=0)                                    # a thin object is an edge on both sides
+    if self_box_xy is not None and T_base_lidar is not None and len(e):
+        b = e @ T_base_lidar[:3, :3].T + T_base_lidar[:3, 3]
+        (x0, x1), (y0, y1) = self_box_xy
+        e = e[~((b[:, 0] >= x0) & (b[:, 0] <= x1) & (b[:, 1] >= y0) & (b[:, 1] <= y1))]
+    return e
 
 
 def edge_distance(image: np.ndarray, low: int = 50, high: int = 150, mask=None) -> np.ndarray:
@@ -175,18 +199,48 @@ def photometric_refine(cam: Camera, pts: np.ndarray, ref_rgb: np.ndarray, have_r
     return cam.with_extrinsic(perturb(cam.T_lidar_cam, x, [0, 0, 0])), len(idx)
 
 
+def photometric_quality(cam: Camera, pts: np.ndarray, ref_rgb: np.ndarray, have_ref: np.ndarray, image: np.ndarray,
+                        mask=None, sigma: float = 3.0, probe_deg: float = 0.5) -> float:
+    """Like edge_quality, for the photometric cost: mean cost rise for a probe_deg turn about each axis (both
+    signs) over the cost at this pose, with the image blurred by sigma. Near 0: the shared points carry no
+    usable texture (sky, uniform soil) and the photometric fit is not evidence."""
+    import cv2
+    from .colorize import unmasked, visible
+    uv, vis = visible(cam, pts)
+    idx = np.nonzero(unmasked(vis, uv, mask) & have_ref)[0]
+    if len(idx) < 200:
+        return 0.0
+    img = image.astype(np.float32)
+    if sigma > 0:
+        img = cv2.GaussianBlur(img, (0, 0), sigma)
+    p, ref = pts[idx], ref_rgb[idx].astype(float)
+    c0 = photometric_cost(cam, p, ref, img, mask=mask)
+    rises = []
+    for i in range(3):
+        for s in (-1.0, 1.0):
+            d = np.zeros(3)
+            d[i] = s * probe_deg
+            rises.append(photometric_cost(cam.with_extrinsic(perturb(cam.T_lidar_cam, d, [0, 0, 0])), p, ref, img,
+                                          mask=mask) - c0)
+    return float(np.mean(rises) / max(c0, 1e-6))
+
+
 def refine_rig(cameras: dict, edge_pts: np.ndarray, pts: np.ndarray, images: dict, masks: dict | None = None,
-               quality_min: float = 0.06, anchors: list | None = None):
+               quality_min: float = 0.06, anchors: list | None = None, photo_quality_min: float = 0.1):
     """Calibrate a whole camera rig from one scan (R17 calibration tool, automatic step).
 
-    1. Every camera: edge alignment (refine).
-    2. Cameras whose edge minimum is sharp (edge_quality >= quality_min) are anchors; a given anchors list (the
-       user's choice in the calibration tool) replaces this rule.
-    3. Every other camera: photometric refinement against the colours the anchors give the shared points.
-    No anchor, or a camera with fewer than 200 shared points: the edge result stays. Anchoring matters:
-    photometric consistency alone does not fix the absolute rotation, and bad references pull good cameras off
-    (leave-one-out against all other cameras failed in EXP_COLOR_002 exploration).
-    Returns (cameras, report per camera)."""
+    1. Every camera: edge alignment (refine). Use lidar_edges with the self box, so the rover's own body gives
+       no silhouettes.
+    2. Cameras whose edge minimum is sharp (edge_quality >= quality_min) are anchors and keep the edge result; a
+       given anchors list (the user's choice in the calibration tool) replaces this rule.
+    3. Every other camera: its edge result is not trusted. It is refined photometrically from its *starting*
+       pose against the colours the anchors give the shared points, and the result is kept only if that
+       minimum is sharp (photometric_quality >= photo_quality_min); otherwise the camera keeps its starting
+       pose and is reported "unobservable" (no evidence in this scene: sky, uniform soil, nothing shared).
+       Moving a camera without evidence made it worse (EXP_COLOR_002 attempt 3: an upward camera 2 -> 5 deg).
+    Anchoring matters: photometric consistency alone does not fix the absolute rotation, and bad references pull
+    good cameras off (leave-one-out against all other cameras failed in EXP_COLOR_002 exploration).
+    Returns (cameras, report per camera; method "edge" | "photometric" | "unobservable")."""
     from .colorize import colorize
     masks = masks or {}
     out, report = {}, {}
@@ -199,16 +253,21 @@ def refine_rig(cameras: dict, edge_pts: np.ndarray, pts: np.ndarray, images: dic
         out[n] = f
         report[n] = {"edge_cost_before": round(c0, 2), "edge_cost_after": round(c1, 2), "edge_quality": round(q, 3),
                      "anchor": bool(q >= quality_min) if anchors is None else n in anchors, "method": "edge"}
-    anchors = {n: out[n] for n in out if report[n]["anchor"]}
-    if not anchors:
-        return out, report
-    rgb, src, _, _ = colorize(pts, anchors, images, masks=masks)
+    good = {n: out[n] for n in out if report[n]["anchor"]}
+    rgb, src = None, None
+    if good:
+        rgb, src, _, _ = colorize(pts, good, images, masks=masks)
     for n in out:
         if report[n]["anchor"]:
             continue
-        f, shared = photometric_refine(out[n], pts, rgb, src >= 0, images[n], mask=masks.get(n))
-        report[n]["shared_points"] = int(shared)
-        if shared >= 200:
+        out[n], report[n]["method"] = cameras[n], "unobservable"
+        if rgb is None:
+            continue
+        f, shared = photometric_refine(cameras[n], pts, rgb, src >= 0, images[n], mask=masks.get(n))
+        pq = photometric_quality(f, pts, rgb, src >= 0, images[n], mask=masks.get(n), sigma=0.0) if shared >= 200 \
+            else 0.0
+        report[n].update(shared_points=int(shared), photometric_quality=round(pq, 3))
+        if pq >= photo_quality_min:
             out[n], report[n]["method"] = f, "photometric"
     return out, report
 
