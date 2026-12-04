@@ -26,7 +26,10 @@ Decision:
 4. **Dar hendek köprüsü: kod var, varsayılan kapalı** (`bridge_max_gap_m: 0.0`).
    - EXP_TERRAIN_009'da gövde 2 m'lik çukurun kenarını aştı (2/4); köprü kapalıyken aşmadı.
    - Mekanizma: çukurun içindeki tek bir dönüş "karşı uç" sayıldı.
-   - Düzeltme `bridge_landing_m: 0.4`: uç dışa doğru aynı yükseklikte sürmeli. EXP_TERRAIN_013 (duvarlı hendek ×5, negatif ×3, çukura ≥ 1.0 m) ile sınanıyor; geçerse ayrıca açılır.
+   - Düzeltme `bridge_landing_m: 0.4`: uç dışa doğru aynı yükseklikte sürmeli. EXP_TERRAIN_013 (duvarlı hendek ×5): 2 koşuda 0/2, seri kesildi.
+     - Hendek geçildi.
+     - Araç 20° çukurun başında kaldı. İniş, LiDAR kenara ~1.6 m'den yakın olmadan görünmüyor (gölge, geçilmez); hedef 5 m'lik yaklaşma karesinin dışında.
+   - Ardılı EXP_TERRAIN_014: aynı aday + yaklaşma toleransı 10 m (`feature/approach-look`). Sonucu deney dosyasında.
 5. **"Afallama" düzeltmesi: aday, varsayılan değil** (EXP_NAV_003, `origin/feature/nav-escape2`).
    - Nav2 davranış sunucusu `simulate_ahead_time: 0.0`. Kurtarma hareketlerinin çarpışma denetimi aracın güvenlik zincirine bırakılır:
      - harita kapısı yalnız hareketin bugünkü izin dışına süpürdüğü hücrelere bakar;

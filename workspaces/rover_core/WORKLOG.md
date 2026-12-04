@@ -15,7 +15,7 @@
     - EXP_TERRAIN_009, dar hendek köprüsü: gövde çukur kenarını 2/4 aştı. Kod var, varsayılan kapalı.
   - **Koşulmadı (gerekçeli):** EXP_TERRAIN_011 (yalpa = harita sınırı), EXP_TERRAIN_012 (duvarlı hendek kendi adayıyla).
   - **Sürüyor / aday:**
-    - EXP_TERRAIN_013, köprü + iniş şartı, duvarlı hendek: @@T013@@;
+    - EXP_TERRAIN_013, köprü + iniş şartı, duvarlı hendek: 2 koşuda 0/2, seri kesildi. Köprü hendeği açtı ve araç hendeği aştı; ama 20° çukurun başında "gölge" yüzünden takıldı (LiDAR inişi ancak kenara ~1.6 m'den yakınken görüyor; hedef 5 m'lik yaklaşma karesinin dışında). Köprü kapalı kalır. Ardılı EXP_TERRAIN_014 (yaklaşma toleransı 10 m) `feature/approach-look`'ta koşuluyor;
     - EXP_NAV_003, afallama: taban 0/2 (araç kıpırdamıyor), aday `simulate_ahead_time: 0.0` 0/5 (Nav2 katmanı açıldı; aracın harita kapısı dönüşü ve görülmemiş zemine geri gitmeyi kesti).
 - Sonuç: Sabah Oğuzhan'ın kararına açık ADR "2026-12-04 — Gece" (Proposed).
 
