@@ -60,4 +60,29 @@ Süre yetmezse seri kısa kesilir, kaç koşu yapıldığı yazılır; kesik ser
 
 ## Sonuçlar
 
-(koşudan sonra)
+`~/ika_r18_runs/night/t014diag` (tanı) ve `t014` (seri), r12 `8ebee2e`, dünya v0.10.
+
+### 0. Tanı koşusu ×1 (sayılmaz): `ABORTED`, araç hendeğin üstünde (x 146.27)
+
+- Yaklaşma planlayıcısı yol verdi ("failed with tolerance 10" 0 kez).
+- Araç hendeğin üstündeyken **ön durdurma bölgesi** 97 kez tetiklendi; ilki "obstacle in front stop zone (28 scan points)". En büyük yunuslama 17.4°.
+- Kurtarma dönüşü (90°) aracı hendeğin üstünde yan çevirdi; araç orada kaldı (z 0.56).
+- Katman dökümü (`t014diag/layers`, 180 dosya):
+  - hendek köprülü (maliyet 89);
+  - B güvertesi serbest (0–8);
+  - çukur inişi x 13.0–13.2'de (harita) gölge (100).
+  - Harita doğru; durduran şey taramadan gelen engel.
+- EXP_TERRAIN_013 koşu 2'deki b) bulgusu bu dökümle ayrılamadı (o koşunun dökümü yok).
+
+### 1. Hendek ×5: **2 koşuda 0/2, seri kesildi** (07:40)
+
+| Koşu | a) | Durduğu yer | Sebep |
+|---|---|---|---|
+| 1 | `ABORTED`, hedefe 5.18 m | x 150.90, z 0.23: **çukurun iniş yüzeyinde** | "Yaklaşıp bak" çalıştı: kenara geldi, inişi gördü, indi. Sonra `lio_map_bridge` "accepting a persistent map -> odom correction (7.19 m)": GLIM duvarlı düz koridorda kaydı, harita aracı 7.6 m geride sandı. |
+| 2 | `ABORTED`, hedefe 9.38 m | x 146.70, B güvertesi, hendeğin hemen ötesi | Konum doğru (0.03 m), ön durdurma yok, yaklaşma yol verdi. Planlayıcı ileriyi ulaşılamaz gördü, araç geri döndü; harita kapısı hendeğe doğru ileriyi kesti ("mapped hazard ahead at (8.8, −0.6)"). |
+
+- Ölçüt 1 tutamaz hale geldi. Kalan koşular ve negatif/eğim koşulmadı. Tolerans **benimsenmedi**.
+- İki yeni bulgu ayrı deneylere ayrıldı:
+  - EXP_TERRAIN_015: duvarlı koridorda konum kayması → duvar üstü direkler (dünya v0.11);
+  - EXP_TERRAIN_016: hendek/tepe aşımında eğilen tarama diliminin bıraktığı silinmeyen hayalet engel → tarama ±60°, sonsuz ışın siler.
+- Koşu 1, "yaklaşıp bak"ın çukur gölgesini açtığını gösterdi: araç ilk kez çukura indi.
