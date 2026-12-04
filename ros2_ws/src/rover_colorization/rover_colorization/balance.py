@@ -31,7 +31,9 @@ def shared_samples(pts: np.ndarray, cameras: dict, images: dict, margin: float =
 
 
 def solve_gains(samples: dict, lo: float = 12.0, hi: float = 243.0, max_pairs: int = 20000, seed: int = 0):
-    """Per-camera gains (dict name -> (3,) array) and the pair count used. Cameras without overlap keep gain 1."""
+    """(gains {name: (3,) array}, pairs used, linked camera names). Gains are relative within the linked set
+    (cameras joined by shared points); a camera without overlap keeps gain 1 and is not linked: its gain is
+    not observable from the data."""
     names = list(samples)
     k = {n: i for i, n in enumerate(names)}
     rows, rhs = [], []
@@ -54,7 +56,7 @@ def solve_gains(samples: dict, lo: float = 12.0, hi: float = 243.0, max_pairs: i
             pairs += len(ca)
     gains = {n: np.ones(3) for n in names}
     if not rows:
-        return gains, 0
+        return gains, 0, []
     linked = sorted({r[0] for r in rows} | {r[1] for r in rows})
     col = {c: j for j, c in enumerate(linked)}
     A = np.zeros((len(rows) + 1, len(linked)))
@@ -68,7 +70,7 @@ def solve_gains(samples: dict, lo: float = 12.0, hi: float = 243.0, max_pairs: i
     g, *_ = np.linalg.lstsq(A * w[:, None], B * w[:, None], rcond=None)
     for c, j in col.items():
         gains[names[c]] = np.exp(g[j])
-    return gains, pairs
+    return gains, pairs, [names[c] for c in linked]
 
 
 def apply(images: dict, gains: dict) -> dict:

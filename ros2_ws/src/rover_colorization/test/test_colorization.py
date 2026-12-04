@@ -197,8 +197,8 @@ def test_balance_recovers_relative_camera_gains():
     g = {"a": np.array([1.0, 1.0, 1.0]), "b": np.array([1.2, 0.9, 1.05]), "c": np.array([0.85, 1.1, 1.0])}
     vis = {"a": np.arange(3000) < 2000, "b": np.arange(3000) >= 1000, "c": (np.arange(3000) % 2) == 0}
     samples = {n: (vis[n], np.where(vis[n][:, None], true * g[n], np.nan)) for n in g}
-    gains, pairs = balance.solve_gains(samples)
-    assert pairs > 0
+    gains, pairs, linked = balance.solve_gains(samples)
+    assert pairs > 0 and sorted(linked) == ["a", "b", "c"]
     for n in g:   # recovered up to a common factor (log-mean zero)
         ratio = gains[n] / gains["a"]
         assert np.allclose(ratio, g[n] / g["a"], rtol=1e-3), (n, ratio)

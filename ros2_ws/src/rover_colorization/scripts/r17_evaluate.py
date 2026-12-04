@@ -9,7 +9,7 @@ For every layout of docs/15_research/r17_camera_layouts.yaml:
   calibration: every camera's extrinsic rotated by 1 and 2 deg (fixed random axes) -> accuracy; then the edge
               refinement (rotation only) from the 2 deg start -> accuracy and remaining angle error
   pictures:  360 virtual view and a colorized-cloud view per layout
-Usage: r17_evaluate.py CAPTURE_DIR OUT_DIR
+Usage: r17_evaluate.py CAPTURE_DIR OUT_DIR [--body-mask]
 """
 
 import json
@@ -24,7 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 
-from rover_colorization import calibrate, colorize, panorama, rig as rigmod, virtual  # noqa: E402
+from rover_colorization import bodymask, calibrate, colorize, panorama, rig as rigmod, virtual  # noqa: E402
+from rover_colorization.camera import rpy_matrix, transform  # noqa: E402
 
 SELF_BOX = ((-0.70, 0.90), (-0.436, 0.436))       # lidar_self_filter own-body box (x, y) in base_link
 
@@ -103,7 +104,19 @@ def rotate_all(cams, deg, seed=7):
     return out
 
 
-def main(cap, out):
+def body_shapes(yard, dims):
+    """Rover body of the yard rig as bodymask shapes (base_link), from yard.yaml or regenerated."""
+    if "body" in yard:
+        body, lb = [(b["name"], None, b["xyz"], b["size"]) for b in yard["body"]], yard["lidar_body"]
+    else:
+        import r17_color_yard as cy
+        body, lb = cy.body_parts(dims, load("ros2_ws/src/rover_description/config/visual_assets.yaml"), yard["z0"])
+    shapes = [(transform(np.eye(3), xyz), "box", list(size)) for _, _, xyz, size in body]
+    shapes.append((transform(rpy_matrix(0.0, math.pi / 2, 0.0), lb["xyz"]), "cylinder", [lb["radius"], lb["length"]]))
+    return shapes
+
+
+def main(cap, out, use_mask=False):
     import cv2
     os.makedirs(out, exist_ok=True)
     dims = load("config/simulation/sandbox_dimensions.yaml")
@@ -125,7 +138,8 @@ def main(cap, out):
     ncls = len(yard["objects"]) + 1
     edges = calibrate.lidar_edges(np.where(np.isfinite(scan), scan, np.nan))
     reg = regions(pts_base, T_bl[:3, 3], cls, ncls - 1)
-    results = {"points": int(len(pts)), "layouts": {}}
+    results = {"points": int(len(pts)), "body_mask": use_mask, "layouts": {}}
+    shapes = body_shapes(yard, dims) if use_mask else []
     renders_by_name = {r["name"]: r for r in renders}
     for key, layout in cfg["layouts"].items():
         cams, _, _ = rigmod.build(layout, cfg, dims)
@@ -141,9 +155,10 @@ def main(cap, out):
                 rmap.append({**r, "camera": cam, "name": r["name"]})
         imgs = images_for(cams, rmap, cap, T_bl)
         front = {n: c for n, c in cams.items() if not layout["cameras"][n].get("rear")}
+        masks = {n: bodymask.mask(c, shapes, T_bl) for n, c in front.items()} if use_mask else {}
 
         def score(cset):
-            rgb, src, names, nvis = colorize.colorize(pts, cset, imgs)
+            rgb, src, names, nvis = colorize.colorize(pts, cset, imgs, masks=masks)
             pred, _ = classify(rgb, src, cls, ncls)
             painted = src >= 0
             correct = painted & (pred == cls)
@@ -156,13 +171,14 @@ def main(cap, out):
 
         per, rgb, src, nvis = score(front)
         res = {"cameras": len(cams), "front_cameras": len(front), "true": per,
+               "body_mask_pct": {n: round(100 * float(m.mean()), 1) for n, m in masks.items()},
                "overlap_2plus": float((nvis[src >= 0] >= 2).mean())}
         for deg in (1.0, 2.0):
             res[f"rot_{deg:g}deg"] = score(rotate_all(front, deg))[0]["tümü"]
         bad = rotate_all(front, 2.0)
         fixed, errs = {}, []
         for n, c in bad.items():
-            f, c0, c1 = calibrate.refine(c, edges, imgs[n])
+            f, c0, c1 = calibrate.refine(c, edges, imgs[n], mask=masks.get(n))
             a0, _ = calibrate.extrinsic_error(c.T_lidar_cam, front[n].T_lidar_cam)
             a1, _ = calibrate.extrinsic_error(f.T_lidar_cam, front[n].T_lidar_cam)
             fixed[n] = f
@@ -224,4 +240,4 @@ def write_table(results, path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], "--body-mask" in sys.argv[3:])

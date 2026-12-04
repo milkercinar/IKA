@@ -5,6 +5,8 @@ Simulation cameras are identical, so the test gives each camera a known random g
 +-SPREAD), then measures the seam error (median colour difference between two cameras on shared points) for:
 original images, mis-balanced images and balanced (balance.py) images, plus how well the relative gains are
 recovered. On real data (--no-perturb) it reports the seam error before and after balancing only.
+Gain error is measured over the cameras linked by shared points; a camera that shares no point with another
+(e.g. the rear unit) is listed as not observable.
 Usage: r17_balance_eval.py DATASET_DIR OUT.json [--spread 0.2] [--seed 1] [--no-perturb]
 """
 
@@ -43,14 +45,17 @@ def main():
         imgs = {n: np.clip(im.astype(float) * true[n], 0, 255).astype(np.uint8) for n, im in ds.images.items()}
         res["seam_misbalanced"] = round(balance.seam_error(balance.shared_samples(pts, ds.cameras, imgs)), 2)
     samples = balance.shared_samples(pts, ds.cameras, imgs)
-    gains, pairs = balance.solve_gains(samples)
+    gains, pairs, linked = balance.solve_gains(samples)
     fixed = balance.apply(imgs, gains)
     res["pairs"] = int(pairs)
     res["seam_balanced"] = round(balance.seam_error(balance.shared_samples(pts, ds.cameras, fixed)), 2)
     res["gains"] = {n: [round(float(v), 4) for v in g] for n, g in gains.items()}
-    if true:
-        ref = np.exp(np.mean([np.log(true[n]) for n in true], axis=0))     # gains are relative (log-mean zero)
-        err = {n: float(np.max(np.abs(gains[n] / (true[n] / ref) - 1))) for n in true}
+    res["linked"] = sorted(linked)
+    res["not_observable"] = sorted(set(ds.images) - set(linked))      # no shared points with any other camera
+    if true and linked:
+        # gains are relative within the linked set (log-mean zero over it)
+        ref = np.exp(np.mean([np.log(true[n]) for n in linked], axis=0))
+        err = {n: float(np.max(np.abs(gains[n] / (true[n] / ref) - 1))) for n in linked}
         res["gain_error_max_pct"] = round(100 * max(err.values()), 2)
         res["gain_error_per_camera_pct"] = {n: round(100 * e, 2) for n, e in err.items()}
     json.dump(res, open(a.out, "w"), indent=2)

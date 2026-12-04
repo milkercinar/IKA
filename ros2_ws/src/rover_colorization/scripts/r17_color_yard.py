@@ -26,7 +26,9 @@ from rover_colorization import rig as rigmod  # noqa: E402
 # Distinct flat colours (RGB 0-255); the evaluator classifies painted points by nearest chromaticity.
 PALETTE = {"red": (210, 40, 40), "green": (40, 170, 60), "blue": (40, 80, 220), "yellow": (230, 200, 30),
            "magenta": (200, 50, 200), "cyan": (30, 190, 200), "orange": (240, 120, 20), "white": (235, 235, 235)}
-GROUND = (110, 110, 110)
+# Soil brown (EXP_COLOR_002 attempt 2): the earlier gray ground rendered ~190 and could not be told from the white
+# objects by colour, which made the accuracy metric count correct ground colours as "white".
+GROUND = (110, 85, 55)
 
 # (name, colour, centre xyz in base_link with ground at z = -0.12, size xyz, yaw deg). Distances from the rover's
 # centre; the LiDAR sits at x 0.68.
@@ -76,6 +78,31 @@ def rpy_from_R(R):
     return roll, pitch, yaw
 
 
+def body_parts(dims, vis, z0):
+    """The static rover body of the yard rig (boxes in base_link: name, colour, xyz, size) and the LiDAR body
+    cylinder (xyz, radius, length; axis along +x). Also used for the body masks (bodymask.py)."""
+    tb = dims["tracked_base"]
+    ch, tr = tb["chassis"], tb["track"]
+    gray, dark = (70, 75, 70), (30, 30, 30)
+    body = []
+    hull_z = -z0 + ch["ground_clearance_m"] + ch["height_m"] / 2
+    body.append(("hull", gray, (0, 0, hull_z), (ch["length_m"], ch["width_m"], ch["height_m"])))
+    for s in (1, -1):
+        body.append((f"track{'l' if s > 0 else 'r'}", dark, (0, s * tr["separation_m"] / 2, -z0 + tr["height_m"] / 2),
+                     (tr["length_m"], tr["width_m"], tr["height_m"])))
+    m = dims["sensor_mounts"]
+    gd, gs = m["ground_detector_link"]["xyz"], vis["sensor_markers"]["ground_detector"]["size"]
+    body.append(("front_module", dark, tuple(gd), tuple(gs)))
+    lx, ly, lz = m["lidar_link"]["xyz"]
+    lm = vis["sensor_markers"]["lidar"]
+    top = -z0 + ch["ground_clearance_m"] + ch["height_m"]
+    mast_len = lz - lm["radius"] - top
+    body.append(("lidar_mast", dark, (lx, ly, top + mast_len / 2), (2 * lm["mast_radius"], 2 * lm["mast_radius"], mast_len)))
+
+    lidar_body = {"xyz": [lx, ly, lz], "radius": lm["radius"], "length": lm["height"]}
+    return body, lidar_body
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     load = lambda p: yaml.safe_load(open(os.path.join(ROOT, p), encoding="utf-8"))
@@ -97,23 +124,11 @@ def main(out):
             seen.add(sig)
             renders.append(r)
 
-    tb = dims["tracked_base"]
-    ch, tr = tb["chassis"], tb["track"]
+    body, lidar_body = body_parts(dims, vis, z0)
     gray, dark = (70, 75, 70), (30, 30, 30)
-    body = []
-    hull_z = -z0 + ch["ground_clearance_m"] + ch["height_m"] / 2
-    body.append(("hull", gray, (0, 0, hull_z), (ch["length_m"], ch["width_m"], ch["height_m"])))
-    for s in (1, -1):
-        body.append((f"track{'l' if s > 0 else 'r'}", dark, (0, s * tr["separation_m"] / 2, -z0 + tr["height_m"] / 2),
-                     (tr["length_m"], tr["width_m"], tr["height_m"])))
-    m = dims["sensor_mounts"]
-    gd, gs = m["ground_detector_link"]["xyz"], vis["sensor_markers"]["ground_detector"]["size"]
-    body.append(("front_module", dark, tuple(gd), tuple(gs)))
-    lx, ly, lz = m["lidar_link"]["xyz"]
+    lx, ly, lz = dims["sensor_mounts"]["lidar_link"]["xyz"]
     lm = vis["sensor_markers"]["lidar"]
-    top = -z0 + ch["ground_clearance_m"] + ch["height_m"]
-    mast_len = lz - lm["radius"] - top
-    body.append(("lidar_mast", dark, (lx, ly, top + mast_len / 2), (2 * lm["mast_radius"], 2 * lm["mast_radius"], mast_len)))
+    m = dims["sensor_mounts"]
 
     L = models["lidar"]
     parts = []
@@ -175,7 +190,11 @@ def main(out):
     yaml.safe_dump(bridge, open(os.path.join(out, "bridge.yaml"), "w"), sort_keys=False)
     yaml.safe_dump({"z0": z0, "palette": {k: list(v) for k, v in PALETTE.items()}, "ground": list(GROUND),
                     "objects": [{"name": n, "color": c, "xyz": list(xyz), "size": list(size), "yaw_deg": yaw}
-                                for n, c, xyz, size, yaw in OBJECTS]},
+                                for n, c, xyz, size, yaw in OBJECTS],
+                    "body": [{"name": n, "xyz": [float(v) for v in xyz], "size": [float(v) for v in size]}
+                             for n, _, xyz, size in body],
+                    "lidar_body": {k: ([float(x) for x in v] if isinstance(v, (list, tuple)) else float(v))
+                                   for k, v in lidar_body.items()}},
                    open(os.path.join(out, "yard.yaml"), "w"), sort_keys=False)
     yaml.safe_dump([{**{k: v for k, v in r.items() if k != "R"}, "R": [[float(a) for a in row] for row in r["R"]]}
                     for r in renders], open(os.path.join(out, "renders.yaml"), "w"), sort_keys=False)
