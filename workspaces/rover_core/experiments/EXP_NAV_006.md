@@ -180,4 +180,49 @@ Taban: aday 1 (`develop` `c37bf8c` + yaklaşma 10 m) + dünya v0.14. Dal `featur
 
 Hepsi tutarsa aday Oğuzhan'ın onayına sunulur. Gece talimatı gereği `develop`'a ancak bütün ölçütler tutarsa, ayrı bir ADR maddesiyle ve geri alınabilir tek ayarlar olarak alınır.
 
+### Aday 2 sonuç: **düştü** (gerileme ölçütü), benimsenmez (2026-12-04 16:45)
+
+Ölçüt 1: doğrulayıcılar 6/6, `rover_navigation` 50/50, dünya 16/16 (koşudan önce).
+
+Ölçüt 2: `test_sim_ramp_walled` ×5 → **5/5 `PASSED`** (`~/ika_r18_runs/night/t006g1–5`). Aday 1 serileriyle birlikte duvarlı gidiş-dönüş 10/10, gidiş 13/13.
+
+Ölçüt 3 (gerileme, ilk ihlalde kesilir):
+
+| Test | Sonuç | Gövde izi çukur / hendek | En yakın `base_link`: çukur / hendek |
+|---|---|---|---|
+| negatif 1 (`t006gneg1`) | `PASSED` | 0 / 0 | 1.53 m / 1.22 m |
+| negatif 2 (`t006gneg2`) | `PASSED` ama **kural ihlali** | 0 / 0 | 1.07 m / **0.76 m** |
+| negatif 3, eğim, rampa-üstü | koşulmadı (seri kesildi) | | |
+
+- Negatif 2'de hedefler: a) çukurun ötesi `SUCCEEDED` (0.30 m), b) hendeğin ötesi `SUCCEEDED` (0.39 m), d) çukurun içi `ABORTED` (doğru), c) uçurum altı `ABORTED` (doğu rampasından indi, 30 m kala vazgeçti; "ya varır ya vazgeçer" beklentisine uygun).
+- Mekanizma: ulaşılamayan hedefte 10 m'lik yaklaşma karesi aracı negatif kenarın öldürücü sınırına götürür. Araç merkezi kenardan iç yarıçap 0.49 m + şerit 0.3 m ≈ 0.79 m'de durur. Ölçülen 0.76 m bu sınırla tutarlı (algılanan kenar gerçeğinden ~0.03 m içeride).
+- Kenar şeridi çukuru düzeltti: aday 1'de çukura 0.88 m ve gövde izi 219'du, aday 2'de 1.53 m / 1.07 m ve gövde izi 0. Ancak sınır 1.0 m'nin altında kaldı.
+
+**Aday 2 benimsenmez.** `develop` değişmedi.
+
+### Aday 3: kenar şeridi 0.7 m (koşudan önce sabit, 2026-12-04 ~17:00)
+
+**Değişiklik (aday 2'ye göre tek değişken):** `negative_halo_m: 0.3 → 0.7`.
+
+Hesap (koşudan önce):
+- Çukurda: araç merkezi kenardan en az ≈ 0.49 + 0.7 = 1.19 m. Aday 2'deki −0.03 m sapmayla beklenen ≈ 1.16 m ≥ 1.0 m.
+- Rampa tepesinde: LiDAR (merkezin 0.68 m önünde) kenardan ≈ 0.51 m geride kalır. 25°'lik iniş LiDAR kenara ~1.3 m'den yakınken görünür (EXP_NAV_005). Aday 2'de LiDAR ~0.1 m'deydi ve iniş görüldü.
+- Risk: dar geçitler daralır. Açık yanlı 3 m'lik rampa şeridinde iki yandan 0.7 m'lik şerit sonrası merkez için ~0.6 m koridor kalır.
+
+Taban: aday 2 (`develop` `c37bf8c` + yaklaşma 10 m + şerit) + dünya v0.14.
+
+**Kabul ölçütleri** (aday 1 ve 2 ile aynı; koşu sonrası değişmez):
+
+1. Doğrulayıcılar 6/6; `rover_navigation` Python testleri 50/50; dünya testleri 16/16.
+2. `test_sim_ramp_walled` ×5: **≥ 4/5 `PASSED`**; iki düşüşte seri kesilir.
+3. Gerileme:
+   - `test_sim_terrain_negative` ×3: **3/3 `PASSED`**; gövde izi 0; her negatif engele en yakın `base_link` ≥ 1.0 m (ilk ihlalde seri kesilir);
+   - `test_sim_terrain_slopes` ×1: `PASSED`;
+   - `test_sim_ramp_over` (25°) ×2: **2/2 `PASSED`**.
+4. Kaydedilecekler: tepede kenara en çok yaklaşma, iniş görüldü mü.
+
+Sıra bu kez önce negatif ×3, sonra duvarlı ×5: aday 2'yi düşüren ölçüt önce sınanır.
+
+Hepsi tutarsa aday Oğuzhan'ın onayına sunulur (güvenlik zinciri değişikliği; ADR önerisiyle).
+
 @@R@@

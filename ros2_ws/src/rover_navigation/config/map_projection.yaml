@@ -75,9 +75,9 @@ map_projection:
     # on the rover's level, so the far edge of a 25 deg platform was a drop from the top and "occluded" from the
     # foot; the rover climbed, turned back and climbed again (EXP_NAV_004).
     shadow_memory: true
-    # EXP_NAV_006 candidate 2 (2026-12-04): lethal band around shadow / step cells, so the approach planner's
+    # EXP_NAV_006 candidate 3 (2026-12-04; 0.3 in candidate 2): lethal band around shadow / step cells, so the approach planner's
     # nearest reachable cell stays this much further from a pit or drop edge (0 = off).
-    negative_halo_m: 0.3
+    negative_halo_m: 0.7
     # A /mapping/map obstacle counts as climbable slope only where the surface lies within
     # climb_max_residual_m of the plane fitted over climb_plane_window cells (~footprint scale).
     # Ground-contact height correction (R16): scans are shifted in z so the ground mapped under the
