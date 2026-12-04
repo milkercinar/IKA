@@ -33,6 +33,7 @@ Decision:
      - ön durdurma bölgesi;
      - devrilme bekçisi.
    - Bu bir güvenlik zinciri kararıdır. Gerileme serisi (negatif parkurda geri gitme, eğim, dağ) koşulmadan `develop`'a girmez.
+   - Gece sonucu: aday tek başına yetmedi (0/5). Nav2 katmanı açıldı, ama aracın harita kapısı da dönüşü (süpürmede engel) ve geri gitmeyi (görülmemiş zemin) kesti. Sonraki adım EXP_NAV_003 sonucunda: sürerek yaklaşma senaryosu ve geldiği yoldan geri çekilen kurtarma.
 
 Consequences:
 - Ot için tek ayar ve dik alan köşeleri simde benimsendi. 30° ve hendek köprüsü bugünkü davranışı değiştirmedi.

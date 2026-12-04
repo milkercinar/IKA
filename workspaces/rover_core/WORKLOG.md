@@ -16,7 +16,7 @@
   - **Koşulmadı (gerekçeli):** EXP_TERRAIN_011 (yalpa = harita sınırı), EXP_TERRAIN_012 (duvarlı hendek kendi adayıyla).
   - **Sürüyor / aday:**
     - EXP_TERRAIN_013, köprü + iniş şartı, duvarlı hendek: @@T013@@;
-    - EXP_NAV_003, afallama: taban 0/2 (araç kıpırdamıyor), aday @@NAV@@.
+    - EXP_NAV_003, afallama: taban 0/2 (araç kıpırdamıyor), aday `simulate_ahead_time: 0.0` 0/5 (Nav2 katmanı açıldı; aracın harita kapısı dönüşü ve görülmemiş zemine geri gitmeyi kesti).
 - Sonuç: Sabah Oğuzhan'ın kararına açık ADR "2026-12-04 — Gece" (Proposed).
 
 ## 2026-12-03 (akşam) - `sim-v0.4` deneme 2, iniş takılmasının iki sebebi, PR #63 yerli sınaması
