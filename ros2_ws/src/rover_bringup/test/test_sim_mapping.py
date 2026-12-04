@@ -259,12 +259,14 @@ class TestLioMapping(unittest.TestCase):
         publishers = self.node.get_publishers_info_by_topic("/sensors/lidar/scan")
         self.assertEqual([p.node_name for p in publishers], ["pointcloud_to_laserscan"])
         self.assertEqual(publishers[0].qos_profile.reliability, ReliabilityPolicy.BEST_EFFORT)
-        # Directly behind the dome-forward LiDAR nothing is observed: +inf, never "free".
+        # Directly behind the dome-forward LiDAR nothing is observed: +inf, never "free". EXP_TERRAIN_016
+        # (candidate): a forward-only scan (within +-90 deg) leaves the blind zone out of the scan altogether.
         rear = [
             r for i, r in enumerate(scan.ranges)
             if abs(math.atan2(math.sin(scan.angle_min + i * scan.angle_increment), math.cos(scan.angle_min + i * scan.angle_increment))) > 2.8
         ]
-        self.assertTrue(rear and all(math.isinf(r) for r in rear))
+        forward_only = scan.angle_min >= -math.pi / 2 and scan.angle_min + (len(scan.ranges) - 1) * scan.angle_increment <= math.pi / 2
+        self.assertTrue(forward_only or (rear and all(math.isinf(r) for r in rear)))
         # No self-returns: nothing may lie inside the hull envelope or the front module ahead
         # of it (the dome-forward LiDAR sees the detector marker; lidar_self_filter, ADR 2026-11-07 R7).
         dims = yaml.safe_load(DIMENSIONS.read_text())

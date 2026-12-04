@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fail CI when the frozen ROS 1.3 command/survey/color-map contracts drift."""
 
+import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -364,10 +365,16 @@ def main() -> None:
             str(yaml.safe_load(params["footprint"])) == footprint,
             f"{costmap} footprint drifted from navigation_footprint_xy_m",
         )
+        # EXP_TERRAIN_016 (candidate, ADR pending): clearing on inf is allowed only when the scan excludes the blind
+        # zone behind the dome-forward LiDAR (angles within +-90 deg); a 360 deg scan must not clear on inf.
+        scan_params = load_yaml(ROOT / "ros2_ws" / "src" / "rover_navigation" / "config" / "scan_projection.yaml")[
+            "pointcloud_to_laserscan"]["ros__parameters"]
+        forward_only = scan_params["angle_min"] >= -math.pi / 2 and scan_params["angle_max"] <= math.pi / 2
         require(
             params["obstacle_layer"]["scan"]["topic"] == topics["topics"]["lidar_scan_2d"]["name"]
-            and params["obstacle_layer"]["scan"]["inf_is_valid"] is False,
-            f"{costmap} obstacle source must be the contract scan without clearing on inf (blind zone)",
+            and (params["obstacle_layer"]["scan"]["inf_is_valid"] is False or forward_only),
+            f"{costmap} obstacle source must be the contract scan, clearing on inf only for a forward-only scan "
+            "(blind zone)",
         )
     local_params = nav2["local_costmap"]["local_costmap"]["ros__parameters"]
     require(

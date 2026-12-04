@@ -11,8 +11,14 @@ pointcloud_to_laserscan:
     transform_tolerance: 0.05
     min_height: 0.03          # 0.15 m above flat ground; overridden by the launch from map_projection obstacle_min_height_m
     max_height: 0.88          # 1.0 m above flat ground
-    angle_min: -3.14159265
-    angle_max: 3.14159265
+    # EXP_TERRAIN_016 (candidate): only the forward +-60 deg. The dome LiDAR (x 0.68, facing +x) never sees behind
+    # its mount plane; there the scan was always +inf, so the costmaps could not clear on inf (blind zone). Within
+    # 1.0 m (obstacle_max_range) past the self box (x 0.9) only +-26 deg can be marked at all, so nothing
+    # markable is lost, and inside +-60 deg an inf ray means "no return in the slice": the costmaps clear on it
+    # (nav2_simulation.yaml inf_is_valid true). Phantom marks of a pitched base_link slice (ground ahead seen as an
+    # obstacle while the body tips over a trench edge or a crest) no longer stay forever.
+    angle_min: -1.0471976
+    angle_max: 1.0471976
     angle_increment: 0.0069813  # 0.4 deg
     scan_time: 0.1
     range_min: 0.1
