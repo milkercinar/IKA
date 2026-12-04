@@ -5,6 +5,7 @@ Durum: **YENİ ADAY BEKLİYOR** (2026-12-04). Kayıt: [EXP_RELEASE_005](../../wo
 - Deneme 1 ve 2 durduruldu.
 - İki kök sebep düzeltildi: EXP_TERRAIN_006 ve EXP_TERRAIN_007 (+010, dik alan köşeleri). Bunlar ve gece işi `develop`'ta (`night/deliver-1`, `night/deliver-2`, ADR "2026-12-04 — Gece").
 - Yeni aday ve deneme 3 Oğuzhan'ın gece ADR kararından sonra seçilir.
+- Teslim hâli (`3b43038`) için tek koşuluk denetim (2026-12-04 07:26, sürüm koşusu değil): eğim, alçak ot, haritalama 3/3 `PASSED` (`~/ika_r18_runs/night/tdel`).
 - Kapsama eklenecekler:
   - tek aşılabilir yükseklik ayarı ve alçak ot şeridi (`test_sim_terrain_low_grass`);
   - dünya v0.10;

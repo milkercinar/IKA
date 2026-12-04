@@ -67,3 +67,13 @@ Ara sonuç, 2026-12-04 00:50. Aday `4dde894` ve sonrası, yerli koşucu:
 4. İlker'in konteynerinde ×5: İlker'de (HANDOFF).
 
 Ölçüt 3 sonraki serilerde (EXP_TERRAIN_010/008/009) sayılmaya devam eder.
+
+### Son durum (2026-12-04 07:26)
+
+- `test_sim_mapping` ×1 `PASSED` (`~/ika_r18_runs/night/tdel`, `night/deliver-2` `3b43038`). Ölçüt 2'nin eksiği kapandı.
+- Kapanış, gece boyunca `~/ika_r18_runs/night/` altındaki bütün koşular (t*, veg2, n1, diag):
+  - **78/78**'inde `lidar_scan_container` "process has finished cleanly";
+  - −11 ve segfault 0;
+  - seriler: EXP_VEG_002, EXP_TERRAIN_007 / 010 / 008 / 009 / 013, EXP_NAV_003, tanı koşuları ve teslim denetimi.
+- C++ `colcon test` ayrıca koşulmadı.
+- İlker'in konteynerinde ×5 denemesi İlker'de (HANDOFF).

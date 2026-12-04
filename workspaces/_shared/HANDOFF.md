@@ -7,7 +7,7 @@
 - İlker:
   - `test_sim_colorized_points` kapanışındaki `component_container` −11 çökmesinin sebebi çözüldü. Hazır kap, bileşen kütüphanelerini yürütücüden önce boşaltıyordu; süreç içi iletim nesnelerinin son bırakılışı boşaltılmış kodda çöküyordu.
   - Düzeltme `develop`'ta: `rover_navigation/scan_container`, yürütücüyü önce yıkar. `lidar_scan_container` artık bununla açılıyor.
-  - Yerli kurulumda @@SHUT@@ koşuda kapanış temiz, −11 sıfır.
+  - Yerli kurulumda 78/78 koşuda kapanış temiz, −11 sıfır.
   - İstenen: kendi konteynerinde `test_sim_colorized_points` ×5. Kapanış temiz mi? Sonucu buraya yaz.
 - Herkes (bilgi):
   - ~10 cm sık ot artık geçiliyor. Tek ayar: `map_projection.yaml` `obstacle_min_height_m` (0.15 m).
