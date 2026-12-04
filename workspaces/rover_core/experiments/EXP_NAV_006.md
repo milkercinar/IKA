@@ -225,4 +225,23 @@ Sıra bu kez önce negatif ×3, sonra duvarlı ×5: aday 2'yi düşüren ölçü
 
 Hepsi tutarsa aday Oğuzhan'ın onayına sunulur (güvenlik zinciri değişikliği; ADR önerisiyle).
 
+### Aday 3 sonuç: **düştü** (gerileme ölçütü), benimsenmez (2026-12-04 17:06)
+
+| Test | Sonuç | Gövde izi çukur / hendek | En yakın `base_link`: çukur / hendek |
+|---|---|---|---|
+| negatif 1 (`t006hneg1`) | `PASSED` ama **kural ihlali** | 0 / 0 | **0.98 m** / 1.38 m |
+| negatif 2–3, duvarlı, eğim, rampa-üstü | koşulmadı (ilk ihlalde kesildi) | | |
+
+- Şerit 0.7 m'yle yaklaşma sınırı ≈ 1.19 m olmalıydı. Hendekte 1.38 m bununla tutarlı.
+- Çukura 0.98 m ise yaklaşma mekanizmasıyla açıklanmıyor. `develop`'un geçmiş koşularındaki aralığın (0.97–1.07 m) içinde. Olası kaynaklar: konum hatası (bu koşularda 0.04–0.13 m), denetleyicinin köşe kesmesi ya da yolu izlerken çukur kenarından geçiş.
+- Soru: "≥ 1.0 m" ölçütünü `develop` kendisi güvenilir tutuyor mu? Ölçüt EXP_TERRAIN_019'da kondu; o zamandan beri tabanda 0.97 m de görüldü.
+
+### Ölçüm (keşif, eşiksiz; koşudan önce yazıldı 2026-12-04 17:10)
+
+Amaç: taban ile aday arasında çukur/hendek mesafesinin dağılımını eşit koşulda görmek. Karar ölçütü değildir; hiçbir aday bu ölçümle benimsenmez. Sonuç Oğuzhan'a, ölçütün nasıl okunacağı sorusuyla sunulur.
+
+- `develop` (`origin/develop` tepesi) `test_sim_terrain_negative` ×3.
+- Aday 3 (`497c5eb`) `test_sim_terrain_negative` ×3 (`t006hneg1` dahil değil; yeni üç koşu).
+- Yazılır: gövde izi, en yakın mesafe, hedef sonuçları.
+
 @@R@@
