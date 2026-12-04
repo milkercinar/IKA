@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-04 - GS-REPORT-EXPORT-001 Görev raporu PDF/CSV
+
+- "Veri & Raporlar" -> "Görev raporu": görevi seç, PDF ya da CSV indir. Raporda künye (mod, UTC zaman, harita çerçevesi, coğrafi referans, yazılım ve sözleşme sürümü), görev özeti, tarama sonucu, şüpheli noktalar (aday) ve olaylar; her raporda "Rover kanıtı arazi temizleme sertifikası değildir." MQTT sözleşmesi değişmedi; iki salt-okunur HTTP ucu eklendi. backend 226 passed; frontend 145 passed + build (bulut).
+
 ## 2026-12-04 - GS-MEASURE-3D-001 3B haritada ölçme
 
 - 3B haritada (Operasyon ve 3B Harita) "Ölç" ile noktalara tıklayarak mesafe ve alan ölçülüyor: toplam/yatay uzunluk, yükseklik farkı, üstten alan (m²) ve çevre. Yalnız ekranda; sözleşme değişmedi. backend 219 passed (değişmedi); frontend 141 passed + build (Mac).

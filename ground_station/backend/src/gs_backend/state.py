@@ -66,6 +66,12 @@ class RoverState:
         self._status_clock: dict[str, float] = {}
         self._idle_since: float | None = None
         self.live_map = LiveMapStore(clock)
+        # Mission report (GS-REPORT-EXPORT-001), GS memory only, never in the snapshot:
+        # the data of the command the screen sent, the last survey status and every
+        # suspected point the rover listed for each mission (dropped points are kept).
+        self._command_data: dict[str, dict] = {}
+        self._survey: dict[str, dict] = {}
+        self._anomalies: dict[str, OrderedDict[str, dict]] = {}
         self._lock = threading.Lock()
 
     # ---- incoming messages -------------------------------------------------
@@ -117,6 +123,16 @@ class RoverState:
                     self._idle_since = self.clock()
             else:
                 self._idle_since = None
+        if topic.key == "mission_survey_status":
+            self._survey[message["data"]["mission_id"]] = {"data": message["data"], "timestamp": message["timestamp"]}
+        if topic.key == "perception_ground_anomalies":
+            known = self._anomalies.setdefault(message["data"]["mission_id"], OrderedDict())
+            listed = {a["anomaly_id"] for a in message["data"]["anomalies"]}
+            for a in message["data"]["anomalies"]:
+                known[a["anomaly_id"]] = {**a, "listed": True}
+            for aid, a in known.items():
+                if aid not in listed:
+                    a["listed"] = False
         if topic.key == "mission_status":
             data = message["data"]
             self._status_clock[data["mission_id"]] = self.clock()
@@ -157,6 +173,8 @@ class RoverState:
             mission.setdefault("created_at", message["timestamp"])
             mission.setdefault("state", None)
             self._sent_clock.setdefault(data["mission_id"], self.clock())
+            if command != "command_stop":
+                self._command_data.setdefault(data["mission_id"], dict(data))
             mission.setdefault("commands", []).append(
                 {"command": command, "message_id": message["message_id"], "sent_at": message["timestamp"]}
             )
@@ -227,6 +245,19 @@ class RoverState:
                 "pose": dict(self.pose),
                 "topics": topics,
                 "rejected": dict(self.rejected),
+            }
+
+    def mission_record(self, mission_id: str) -> dict | None:
+        """Everything the mission report needs about one mission (report.py); None = unknown id."""
+        with self._lock:
+            mission = self.missions.get(mission_id)
+            if mission is None:
+                return None
+            return {
+                "mission": json.loads(json.dumps(mission)),
+                "command_data": self._command_data.get(mission_id),
+                "survey": self._survey.get(mission_id),
+                "anomalies": [dict(a) for a in self._anomalies.get(mission_id, {}).values()],
             }
 
     def mission_list(self) -> list[dict]:

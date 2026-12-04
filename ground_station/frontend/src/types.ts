@@ -74,6 +74,9 @@ export interface Mission {
   no_answer_after_s?: number;
   // H1 (W14): backend note: rover idle this many seconds and silent about this mission.
   orphaned_after_s?: number;
+  // Backend times (ISO, UTC): when this screen sent the command / the rover's last status.
+  created_at?: string;
+  updated_at?: string;
 }
 
 // One line of the event log (backend events.py, or made by the screen itself).

@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-04 - GS-REPORT-EXPORT-001 Görev raporu CSV/PDF dışa aktarma
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-REPORT-EXPORT-001`, branch `feature/gs-report-export`
+- Yapılanlar: Backend `report.py` (rapor yapısı, CSV) + `pdf.py` (bağımlılıksız Türkçe PDF), `GET /api/missions/{id}/report.csv|pdf`, `MISSION_NOT_FOUND`; ekranda `ReportPanel` (görev seç, PDF/CSV indir). Kılavuz, README'ler, openapi.json, UI_CONTRACT_FREEZE.md güncellendi. backend 226 passed; frontend 145 passed + build (bulut).
+- Contract etkisi: MQTT yok. HTTP'ye eklemeli iki salt-okunur uç + bir hata kodu.
+- Sonraki adım: PR merge; Gazebo göreviyle rapor denemesi.
+
 ## 2026-12-04 - GS-MEASURE-3D-001 3B haritada mesafe ve alan ölçme
 
 - İnsan sorumlu: Zeynep Çakır

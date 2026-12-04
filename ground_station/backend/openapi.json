@@ -756,6 +756,80 @@
         "summary": "Survey"
       }
     },
+    "/api/missions/{mission_id}/report.csv": {
+      "get": {
+        "operationId": "mission_report_csv_api_missions__mission_id__report_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mission_id",
+            "required": true,
+            "schema": {
+              "title": "Mission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mission Report Csv"
+      }
+    },
+    "/api/missions/{mission_id}/report.pdf": {
+      "get": {
+        "operationId": "mission_report_pdf_api_missions__mission_id__report_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mission_id",
+            "required": true,
+            "schema": {
+              "title": "Mission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mission Report Pdf"
+      }
+    },
     "/api/missions/{mission_id}/stop": {
       "post": {
         "operationId": "stop_api_missions__mission_id__stop_post",

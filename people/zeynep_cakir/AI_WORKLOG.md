@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-04 — GS-MEASURE-3D-001 — 3B haritada mesafe ve alan ölçme aracı
+## 2026-12-04 — GS-REPORT-EXPORT-001 — Görev raporu CSV/PDF dışa aktarma
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (develop `df24624` üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile tarama görevi çalıştırılıp rapor ekrandan indirildi). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep'in onaylı Aralık planının 2. adımı: "Veri & Raporlar"da görev raporu CSV ve PDF olarak indirilebilsin. MQTT sözleşmesi (1.2.0) ve şemalar değişmez.
+- Başlangıç durumu: develop `df24624` (PR #66 sonrası). "Veri & Raporlar"da yalnız olay kaydı CSV'si ve bag CSV/Excel'i vardı; bir görevin künyeli, tek dosyalık raporu yoktu.
+- Ayrıntılı yapılanlar: (1) Backend `report.py`: bir görevin raporu tek yapıda (künye, görev özeti, komut ayrıntısı, tarama köşeleri, tarama sonucu, şüpheli noktalar, olaylar, uyarı cümlesi); CSV (UTF-8 BOM, ilk sütun bölüm) ve PDF aynı yapıdan çizilir. (2) `pdf.py`: bağımlılıksız küçük PDF yazıcı (A4, Helvetica, Türkçe harfler cp1254 + Differences ile, satır kaydırma, sayfa numarası, tablo başlığı her sayfada). (3) `state.py`: görev başına gönderilen komut verisi, son tarama durumu ve şüpheli noktalar (listeden çıkan da) bellekte tutulur; anlık duruma girmez. (4) İki yeni uç: `GET /api/missions/{mission_id}/report.csv` ve `.pdf`, yeni hata kodu `MISSION_NOT_FOUND` (404). (5) Ekran: `ReportPanel.tsx` + `reports.ts` (görev seçimi, PDF/CSV indir), "Veri & Raporlar" yan sütununun başında. (6) `openapi.json`, UI_CONTRACT_FREEZE.md, kılavuz ve README'ler.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/report.py, pdf.py (yeni), state.py, main.py, tests/test_report.py (yeni), tests/test_ui_contract.py, openapi.json, README.md; ground_station/frontend/src/ReportPanel.tsx, reports.ts, reports.test.ts (yeni), App.tsx, types.ts, styles.css, README.md; ground_station/KULLANIM_KILAVUZU.md, ground_station/UI_CONTRACT_FREEZE.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: MQTT contract ve şemalar değişmedi. HTTP'ye iki salt-okunur uç ve bir hata kodu eklendi (eklemeli; hiçbir uç, alan, WS tipi ya da hata kodu silinmedi/yeniden adlandırılmadı), UI_CONTRACT_FREEZE.md ve test_ui_contract.py aynı PR'da güncellendi. GROUND_SURVEY_UI.md gereği her raporda mod, UTC zamanlar, harita çerçevesi/coğrafi referans durumu, yazılım/sözleşme sürümü ve "Rover kanıtı arazi temizleme sertifikası değildir." cümlesi var; şüpheli noktalar "aday" yazılır, işaretsiz bölge için tehlikesiz denmez (testli). PDF için yeni Python paketi ya da font dosyası eklenmedi.
+- Doğrulama: backend 226 passed (bulut); frontend 145 passed + build (bulut). Bulut uçtan uca: Fake Rover'da 4 köşeli tarama tamamlandı; "Veri & Raporlar" -> "Görev raporu" PDF ve CSV indirildi (`gorev_raporu_<id8>_<zaman>.pdf/.csv`), PDF 2 sayfa, Türkçe harfler doğru (pdftotext ve göz kontrolü). Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo ve fiziksel rover görevleriyle rapor (TURAN uyanınca); Excel/Preview'de Mac'te açma Zeynep'te.
+- Git teslimi: Branch feature/gs-report-export; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Yok (yalnız GS; sözleşme değişmedi).
+- Açık riskler ve TBD: Görevler bellekte (veritabanı TBD): backend yeniden başlarsa eski görevlerin raporu alınamaz, olay kaydı `events.jsonl`'de kalır. Olay bölümü son 500 olaydan seçilir. PDF fontu gömülü değil (standart Helvetica; her görüntüleyicide var).
+- Sonraki adım: PR merge; Gazebo görevinde rapor denemesi (TURAN uyanınca).
+
+## 2026-12-04 — GS-MEASURE-3D-001 — 3B haritada mesafe ve alan ölçme aracı
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (develop `8d593f0` üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile ekranda tıklayarak denendi). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Yalnız frontend. Hiçbir şey rovera gönderilmez, kaydedilmez, backend'e eklenmez. MQTT contract, şemalar, HTTP/WS uçları, alanlar ve hata kodları değişmedi; UI_CONTRACT_FREEZE.md "Additive changes" altına not düşüldü. Alan üstten bakış (x-y) alanıdır; tarama poligonunun kapladığı zemin alanıyla aynı anlamda.
 - Doğrulama: backend 219 passed (değişmedi); frontend 141 passed + build (Mac). Bulut (1440x900, Fake Rover canlı harita 5462 nokta): Operasyon'da iki tıkla "Toplam 11,30 m, yükseklik farkı −0,07 m"; 3B Harita'da üç tık mesafe, sonra Alan'a geçip dört köşe "27,1 m², çevre 22,26 m"; sürükleme nokta eklemedi.
 - Çalıştırılmayanlar: Gazebo canlı haritasıyla ve fiziksel roverla ölçüm (TURAN uyanınca); gerçek bir nesnenin bilinen boyuyla karşılaştırma.
-- Git teslimi: Branch feature/gs-measure-3d; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-measure-3d; PR #66 (merge edildi, 2026-12-04, develop `df24624`).
 - Handoff ve bağımlılıklar: Yok (yalnız GS).
 - Açık riskler ve TBD: Hassasiyet harita çözünürlüğüyle sınırlı (canlı harita 0,2 m voksel). Seyrek yerde nokta en yakın voksele oturur; nokta yoksa z = 0'a konur ve kutu bunu yazar.
 - Sonraki adım: PR merge; Veri & Raporlar görev raporu dışa aktarma (CSV/PDF) ayrı görev.
