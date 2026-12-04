@@ -47,6 +47,9 @@ changes, so the change has to be written down here in the same PR.
   Turkish (`frontend/src/failures.ts`, `backend/src/gs_backend/failures.py`; codes from ADR 2026-12-03
   "Navigasyon Başarısızlık Nedenleri"), and the detection label of `backpack` is "Sırt çantası" (plus
   "(test işaret nesnesi)" in simulation). No route, field, error code or contract changed.
+- **GS-MEASURE-3D-001 (2026-12-04):** screen only. "Ölç" on the 3D view measures distance and top-view
+  area between clicked map points (`frontend/src/measure.ts`). Nothing is sent or saved; no route, field,
+  error code or contract changed.
 
 ## Not frozen (still TBD, outside the Ground Station)
 

@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-04 - GS-MEASURE-3D-001 3B haritada mesafe ve alan ölçme
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-MEASURE-3D-001`, branch `feature/gs-measure-3d`
+- Yapılanlar: 3B görünümde "Ölç" düğmesi: tıklanan harita noktaları arasında mesafe (toplam, son parça, yatay, yükseklik farkı) ve alan (üstten m², çevre, kesişme uyarısı); Geri al / Temizle / Kapat. `frontend/src/measure.ts` + testleri. Kılavuz güncellendi. backend 219 passed (değişmedi); frontend 141 passed + build (Mac).
+- Contract etkisi: Yok (yalnız ekran, hiçbir şey gönderilmez).
+- Sonraki adım: PR merge; görev raporu dışa aktarma.
+
 ## 2026-12-03 - GS-FAILURE-REASONS-001 Türkçe başarısızlık sebepleri ve "Sırt çantası"
 
 - İnsan sorumlu: Zeynep Çakır
