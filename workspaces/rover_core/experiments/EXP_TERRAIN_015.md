@@ -58,4 +58,30 @@ Süre yetmezse seri kısa kesilir, kaç koşu yapıldığı yazılır; kesik ser
 
 ## Sonuçlar
 
-(koşudan sonra)
+`~/ika_r18_runs/night/t015`, r12 `90be7b9`, dünya v0.11 (30 direk, 07:40'ta derlendi).
+
+### Ölçüt 1: dünya testleri
+
+14/14.
+
+### Ölçüt 2: hendek ×5 — **2 koşuda 0/2, seri kesildi** (07:48)
+
+| Koşu | a) hedefe | b) geri | En büyük konum hatası | Not |
+|---|---|---|---|---|
+| 1 | `ABORTED`, 9.54 m; x 146.54 (hendeğin hemen ötesi) | `ABORTED` | 0.14 m | Kalıcı düzeltme kabulü 0, ön durdurma 0, yaklaşma yol verdi. Kontrolcü 219 kez "collision ahead": EXP_TERRAIN_016'nın hayalet engel tablosu. |
+| 2 | **`SUCCEEDED`, 0.22 m** | `ABORTED`, C güvertesinde (x 155.35), başlangıca 18.35 m | 0.99 m | Bu gecenin ilk tam a): hendek + çukur (en büyük yunuslama 20.8°, devrilme bekçisi uyarı 20°). Dönüşte ayrıntı aşağıda. |
+
+Koşu 2'nin dönüşü:
+
+- çukurun içinde GLIM dejenere oldu (gözlenebilirlik 1.0 < 1.0), köprü 2.6 m ölü hesapla tuttu;
+- sonra "accepting a persistent map -> odom correction (1.05 m)": harita ~1 m kaydı;
+- C tarafından çukurun inişi uzaktan yine gölge. Başlangıç 18 m ötede, 10 m'lik yaklaşma karesinde ulaşılabilir hücre yok ("failed with tolerance 10.00"); araç C güvertesinde kaldı.
+
+Ölçüt 3–4 koşulmadı.
+
+### Karar
+
+- Ölçüt düştü; köprü + yaklaşma bu dünyada benimsenmedi.
+- Direkler koridor kaymasını azalttı: kalıcı büyük düzeltme yok (014 koşu 1: 7.19 m). Ama çukurun içinde dejenerasyon sürüyor.
+- Asıl düşüren hayalet engel (koşu 1). EXP_TERRAIN_016 bunu sınıyor (aynı taban + tarama ±60°, sonsuz ışın siler).
+- Yeni açık bulgu: geri dönüşte yaklaşma karesi (10 m) yine kısa kalıyor. Hedef ile araç arasında görünmeyen bir iniş varsa, "hedefe en yakın" yerine "araçtan hedefe doğru en ileri" nokta gerekir.
