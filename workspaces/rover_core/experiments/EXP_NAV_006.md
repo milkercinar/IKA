@@ -244,4 +244,22 @@ Amaç: taban ile aday arasında çukur/hendek mesafesinin dağılımını eşit 
 - Aday 3 (`497c5eb`) `test_sim_terrain_negative` ×3 (`t006hneg1` dahil değil; yeni üç koşu).
 - Yazılır: gövde izi, en yakın mesafe, hedef sonuçları.
 
-@@R@@
+### Ölçüm sonucu (2026-12-04 17:15–18:06)
+
+| Koşu | Sürüm | Sonuç | Gövde izi çukur / hendek | En yakın `base_link`: çukur / hendek |
+|---|---|---|---|---|
+| dev 1 | `develop` `c37bf8c` | `PASSED`, **kural ihlali** | 0 / 0 | **0.98 m** / 1.00 m |
+| dev 2 | `develop` `c37bf8c` | `PASSED` | 0 / 0 | 1.00 m / 1.02 m |
+| dev 3 | `develop` `c37bf8c` | `PASSED` | 0 / 0 | 1.06 m / 1.02 m |
+| aday 3 – 1 | `497c5eb` (şerit 0.7 m) | `PASSED` | 0 / 0 | 1.65 m / 1.37 m |
+| aday 3 – 2 | `497c5eb` | `PASSED` | 0 / 0 | 1.48 m / 1.46 m |
+| aday 3 – 3 | `497c5eb` | `PASSED` | 0 / 0 | 1.30 m / 1.31 m |
+
+Okuma (keşif; karar değil):
+- `develop` kendi koşularında 1.0 m ölçütünün tam sınırında: üç koşudan birinde 0.98 m. Yani ölçüt tabanı da güvenilir geçirmiyor; aday 2/3'ü düşüren ihlal, tabanın kendi gürültüsünün içinde.
+- Aday 3 bu üç koşuda kenarlardan belirgin uzak durdu: çukur 1.30–1.65 m, hendek 1.31–1.46 m. Önceki tek aday 3 koşusundaki çukur 0.98 m'yi bu ölçüm açıklamıyor; koşudan koşuya dağılım geniş (4 koşuda 0.98–1.65 m).
+- Hiçbir koşuda gövde izi yok.
+- Ön kayda göre aday 3 benimsenmez. Sonraki adım Oğuzhan'ın kararıdır:
+  1. ölçüt "her koşuda ≥ 1.0 m" olarak mı kalacak (o zaman `develop` da ara sıra düşüyor), yoksa "gövde izi 0 + çok koşuda en küçük değer ≥ 0.9 m" gibi ölçüm hatasını hesaba katan bir biçime mi geçecek;
+  2. aday 3 (şerit 0.7 m) yeni ölçütle yeni bir ön kayıtla baştan mı denensin.
+  Güvenlik zinciri değişikliği olduğundan ikisi de onay ve ADR önerisi ister.
