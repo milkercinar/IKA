@@ -179,22 +179,28 @@ class Tool(QtWidgets.QMainWindow):
         img = self.ds.images[n]
         pts = self.ds.points
         uv, rng, inside = cam.project(pts)
-        view = overlay(img, uv[inside], range_colors(rng[inside]), radius=max(1, img.shape[1] // 900))
+        view = img
+        m = self.ds.masks.get(n)
+        if m is not None:                                    # rover body: tinted, not used for colours or fit
+            view = img.copy()
+            view[m] = (0.5 * view[m] + 0.5 * np.array([255, 0, 255])).astype(np.uint8)
+        view = overlay(view, uv[inside], range_colors(rng[inside]), radius=max(1, img.shape[1] // 900))
         euv, _, ein = cam.project(self.edges)
         view = overlay(view, euv[ein], np.tile(np.array([[255, 255, 255]], np.uint8), (int(ein.sum()), 1)),
                        radius=max(1, img.shape[1] // 600))
         self.pair_view.set_image(view)
         if n not in self.dist:
-            self.dist[n] = calibrate.edge_distance(img)
-        cost = calibrate.alignment_cost(cam, self.edges, self.dist[n])
+            self.dist[n] = calibrate.edge_distance(img, mask=self.ds.masks.get(n))
+        cost = calibrate.alignment_cost(cam, self.edges, self.dist[n], mask=self.ds.masks.get(n))
         self.score.setText(f"<b>{n}</b><br>Hizalama puanı: <b>{cost:.2f} px</b> (LiDAR siluetinin görüntü kenarına "
                            f"ortalama uzaklığı; küçük iyi)<br>Görüntüye düşen LiDAR noktası: {int(inside.sum())}<br>"
-                           "Noktalar uzaklığa göre renkli (yakın kırmızı, uzak mavi); beyaz = LiDAR silueti.")
+                           "Noktalar uzaklığa göre renkli (yakın kırmızı, uzak mavi); beyaz = LiDAR silueti; "
+                           "mor = araç gövdesi maskesi (renk ve hizalamada kullanılmaz).")
 
     def _auto(self):
         n = self.current()
         cam = self.camera(n)
-        fixed, c0, c1 = calibrate.refine(cam, self.edges, self.ds.images[n])
+        fixed, c0, c1 = calibrate.refine(cam, self.edges, self.ds.images[n], mask=self.ds.masks.get(n))
         D = np.linalg.inv(self.base[n].T_lidar_cam) @ fixed.T_lidar_cam
         from scipy.spatial.transform import Rotation
         self.corr[n][:3] = Rotation.from_matrix(D[:3, :3]).as_euler("ZYX", degrees=True)[::-1]
@@ -260,7 +266,7 @@ class Tool(QtWidgets.QMainWindow):
 
     def _update_cloud(self):
         pts = self.ds.points
-        rgb, src, names, nvis = colorize.colorize(pts, self.cameras(), self.ds.images)
+        rgb, src, names, nvis = colorize.colorize(pts, self.cameras(), self.ds.images, masks=self.ds.masks)
         d = pts @ self.ds.T_base_lidar[:3, :3].T
         r = np.linalg.norm(d, axis=1)
         az = np.degrees(np.arctan2(d[:, 1], d[:, 0]))
