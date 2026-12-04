@@ -15,7 +15,7 @@ Hepsi simülasyonda görüldü; gerçek tankta hiçbiri ölçülmedi.
 
 | # | Problem | Kanıt | Kim / nasıl |
 |---|---|---|---|
-| 1 | Rampaya hedef verilince durup dönüyor, görevi iptal ediyor | Yeniden üretildi (EXP_NAV_004): gölge kuralı aracın yüksekliğine göre değişiyor, planlayıcı iki yol arasında gidip geliyor. Düzeltme adayı gölge hafızası (EXP_NAV_005): 25° 3/3, gerileme yok; Oğuzhan'ın onayını bekliyor | Rover Core; sonraki adım: kenara yaklaşıp bakarak rampanın üstünden geçmek |
+| 1 | Rampaya hedef verilince durup dönüyor, görevi iptal ediyor | Yeniden üretildi (EXP_NAV_004): gölge kuralı aracın yüksekliğine göre değişiyor, planlayıcı iki yol arasında gidip geliyor. Düzeltme gölge hafızası (EXP_NAV_005): 25° 3/3, gerileme yok; `develop`'ta (Oğuzhan onayı) | Rover Core; sonraki adım: kenara yaklaşıp bakarak rampanın üstünden geçmek |
 | 2 | Engelin dibinde kilitlenme | EXP_NAV_003: Nav2 kurtarmaları bulunduğu pozu denetliyor; harita kapısı dönüşü ve görülmemiş zemine geri gitmeyi kesiyor | Rover Core |
 | 3 | 30° rampada dönerken yalpa kilidi | EXP_TERRAIN_008; sınır 27° | Rover Core + mekanik (kütle merkezi) |
 | 4 | Hendek yığını negatif engellere fazla yaklaşıyor | EXP_TERRAIN_019: hendek 4/5, ama negatif parkurda en yakın 0.84 m (kural ≥ 1.0 m) | Rover Core (aday dallarda) |

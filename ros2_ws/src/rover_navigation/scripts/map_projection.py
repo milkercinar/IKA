@@ -117,7 +117,7 @@ class MapProjection(Node):
         self.shadow_r_max = param("shadow_range_max_m", 4.0)
         self.shadow_half_fov = math.radians(param("shadow_half_fov_deg", 60.0))
         self.shadow_min_views = param("shadow_min_views", 3)
-        # EXP_NAV_005 (candidate): remember shadows until the cell returns or is driven (terrain_hazards.keep_shadows).
+        # EXP_NAV_005 (adopted 2026-12-04): remember shadows until the cell returns or is driven (terrain_hazards.keep_shadows).
         self.shadow_memory_on = bool(param("shadow_memory", False))
         self.ground_below_base = param("ground_below_base_m", 0.12)  # base_link above the ground it stands on
         self.step_range = param("step_range_m", 6.0)

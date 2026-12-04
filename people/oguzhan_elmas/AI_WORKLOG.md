@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-04 (öğleden sonra, teslim) — PLATFORM-VEG-065 — Gölge hafızası develop'ta; Zeynep'in canlı harita testi yerli makinede koşuldu
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (bu kaydı taşıyan commit, `night/deliver-2` → `origin/develop` fast-forward).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - Onay: "1- evet, 2- evet" (gölge hafızası `develop`'a; sonra rampanın üstünden geçiş).
+  - Zeynep'in mesajını iletti: "Bende ROS yok, test_gateway_map_cloud.py testini sen çalıştırabilir misin?"
+- İstek ve kapsam: EXP_NAV_005'i `develop`'a almak; Zeynep'in testini koşmak; sonra rampanın üstünden geçiş.
+- Başlangıç durumu: gölge hafızası yalnız `origin/feature/shadow-memory`'de; Zeynep'in PR #64/#65'i `develop`'ta, ROS testi koşulmamış.
+- Ayrıntılı yapılanlar:
+  - `test_gateway_map_cloud.py` + `test_map_cloud.py` 7/7; `rover_gateway` 62/62 (yerli Humble, `develop` `5a6a8d7` kaynağı). Sonuç `_shared/HANDOFF.md`'de Zeynep'in kaydında.
+  - Gölge hafızası (`shadow_memory: true`) ve `test_sim_ramp_over` `develop`'a cherry-pick edildi; ADR "2026-12-04 — Gölge Hafızası" Accepted.
+- Değiştirilen/oluşturulan dosyalar: `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py, scripts/map_projection.py, config/map_projection.yaml, test/test_terrain_hazards.py}`, `ros2_ws/src/rover_bringup/test/test_sim_ramp_over.py`, `DECISIONS.md`, `docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md`, `workspaces/_shared/HANDOFF.md`, `workspaces/rover_core/{ACTIVE_TASK,STATUS}.md`, bu dosya.
+- Kararlar ve contract etkisi: güvenlik zinciri değişikliği Oğuzhan'ın onayıyla; sözleşmeler değişmedi.
+- Doğrulama: `rover_navigation` Python testleri ve yerel CI doğrulayıcıları 6/6 (teslimden önce); sim kanıtı EXP_NAV_005.
+- Çalıştırılmayanlar: hendek/ot/düz şerit gerilemesi gölge hafızasıyla; Zeynep'le Gazebo'da canlı harita denemesi (TURAN uyanınca).
+- Git teslimi: `origin/develop` fast-forward; `main` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep → Gazebo'da birlikte deneme.
+- Açık riskler ve TBD: gölge hafızası dar geçitlerde yol kapatabilir.
+- Sonraki adım: rampanın üstünden geçiş (kenara yaklaşıp bakma), sonra kamera düzenlerinin sim karşılaştırması (R17).
+
 ## 2026-12-04 (öğleden sonra) — PLATFORM-VEG-065 — Rampa "afallaması" yeniden üretildi; gölge hafızası adayı (EXP_NAV_005) tüm ölçütleri geçti
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (kayıtlar). Kod adayı yalnız `origin/feature/shadow-memory`'de; `develop` davranışı değişmedi, Oğuzhan'ın onayı bekleniyor.

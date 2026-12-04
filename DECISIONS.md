@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-04 — Gölge Hafızası: Rampa Tepesinde Gidip Gelme Biter (simülasyon, güvenlik zinciri)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-04 öğleden sonra: "1- evet"). ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı.
+
+Kanıt: EXP_NAV_004 (yeniden üretim), EXP_NAV_005 (aday, bütün ölçütler tuttu).
+
+Context:
+- Oğuzhan: "rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti."
+- 25° rampanın karşısındaki hedefte araç 5–6 kez tepeye çıkıp geri döndü, 905 s'de hedefe varamadı.
+- Gölge (görülmemiş olası düşüş) kuralı aracın seviyesine bağlıydı: tepede iniş tarafı geçilmez, etekte "örtülü/bilinmiyor". Planlayıcı iki yol arasında gidip geliyordu.
+
+Decision:
+- `map_projection.yaml` `shadow_memory: true`. Gölge, hücre dönüş verene ya da üstünden sürülene kadar gölge kalır (`terrain_hazards.keep_shadows`).
+- Sonuç (EXP_NAV_005): 25° 3/3, her koşuda tek geri dönüş, 141–156 s. 15°, eğim, dağ ×2, negatif geçti. Uçurum altı görevi ilk kez başarılı.
+- `test_sim_ramp_over` (keşif testi) depoda; `colcon test`'e kayıtlı değil, adıyla koşulur.
+
+Consequences:
+- Araç 25° rampanın üstünden değil yanından dolaşıyor; yol yoksa gerekçe koduyla biter. Rampanın üstünden geçiş (kenara yaklaşıp bakma) sonraki deney.
+- Risk: bir kez yanlış görülen gölge de görülene kadar tutulur; dar geçitlerde yol kapatabilir (dağ ve eğimde görülmedi).
+- Mayın kuralı değişmez: gölge yalnız "görülmedi, düşüş olabilir" demektir.
+
 ## 2026-12-04 — Algı Yönü, RTK Baz İstasyonu ve Renklendirme Arayüzü
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-04 öğle). Uygulanmadı. ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; yeni konular ve kalibrasyon dosyası biçimi uygulama sırasında ayrı ADR ile gelir.
