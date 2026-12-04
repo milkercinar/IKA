@@ -297,4 +297,22 @@ Bu yöntem değişikliği yüzünden deneme 4 aynı ölçüt ve kümelerle (a–
 - Ölçütler ve eşikler deneme 4'teki gibidir.
 - Sonuç tutmazsa deneme 4'ün geçişi bu kodda geçerli sayılmaz.
 
-@@R@@
+### Deneme 4 tekrarı sonucu (2026-12-04 18:40–18:43, commit `09cfee4`) — **geçti**
+
+| Küme | A ortanca | B ortanca | C ortanca | gözlenemez | düşen koşu |
+|---|---|---|---|---|---|
+| (a) `yard3` tohum 7 | 0.15° | 0.12° | 0.17° | yok | yok |
+| (b) `yard3` tohum 1–5 | ≤ 0.19° | ≤ 0.27° | ≤ 0.20° | yok | yok |
+| (e) `yard3` tohum 11–15 (görülmemiş) | ≤ 0.16° | ≤ 0.26° | ≤ 0.20° | yok | yok |
+| (c) `dds6` tohum 7, 1–5 | 0.22–0.26° | 0.32–0.43° | 0.40–0.45° | A `ring_up` (yerinde) | yok |
+| (d) `dde6` tohum 7, 1–5 (görülmemiş) | 0.15–0.23° | 0.23–0.27° | 0.23–0.35° | yok | yok |
+
+- Renk sahası:
+  - doğruluk (renk ölçüsü) A %99.1, B %99.1, C %99.5;
+  - düzeltme sonrası %99.1 / %99.3 / %99.5;
+  - yakın nesne %100; kapsama A %99, B/C %91.
+- Arayüz: `ds6_B_5_units_p2` ve `dde6_A_7_units` ile hatasız (`gui6_*`).
+- Maskenin etkisi:
+  - Renk sahasında A `ring_down` artık fotometrik olarak düzeltiliyor: 0.13–0.24°. Önce gözlenemezdi.
+  - Sürüş sonunda A `ring_up` ve `ring_down` gözlenebilir oldu. Ama zayıflar: `ring_up` dayanak olarak 0.18–1.11°, `ring_down` fotometrik 0.13–1.22°. Ölçüt tuttu (ortanca ve her biri düzeldi), yine de en zayıf kameralar bunlar.
+- **Sonuç: EXP_COLOR_002, düzeltilmiş maskeyle de geçti.**
