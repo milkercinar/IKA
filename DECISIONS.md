@@ -1,38 +1,43 @@
 # Decisions - Architecture Decision Log
 
-## 2026-12-04 — Gece: Simde 30° Tırmanış, Dar Hendek Köprüsü, Tek "Aşılabilir Yükseklik" Ayarı (simülasyon)
+## 2026-12-04 — Gece: Tek "Aşılabilir Yükseklik" Ayarı, Dik Alan Köşeleri; 30° ve Hendek Köprüsü Benimsenmedi; "Afallama" Bulgusu (simülasyon)
 
-Status: Proposed — gece kararı. ekip uyguladı, Oğuzhan'ın 2026-12-03 akşamki onaysız çalışma talimatıyla: "Benden onay isteme ... Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun". Oğuzhan sabah kabul eder, değiştirir ya da geri alır. `sim-v0.4` ve `main` bu karara bağlı değil.
+Status: Proposed — gece kararları. ekip uyguladı, Oğuzhan'ın 2026-12-03 akşamki onaysız çalışma talimatıyla: "Benden onay isteme ... tank hemen afallayıp hareket edemiyor. Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun". Oğuzhan sabah kabul eder, değiştirir ya da geri alır. `sim-v0.4` ve `main` bu karara bağlı değil.
 
-Kanıt: EXP_VEG_002 (sonuçlu), EXP_TERRAIN_007, EXP_TERRAIN_010, EXP_TERRAIN_008, EXP_TERRAIN_009, EXP_TERRAIN_011 (ön kayıtlı; sonuçlar deney dosyalarında). ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
+Kanıt (sonuçlar deney dosyalarında): EXP_VEG_002, EXP_TERRAIN_007, EXP_TERRAIN_010, EXP_TERRAIN_008, EXP_TERRAIN_009, EXP_TERRAIN_011, EXP_TERRAIN_012, EXP_TERRAIN_013, EXP_NAV_003, EXP_SHUTDOWN_001. ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
 
 Context:
-- Simdeki L1 paleti 30°'yi tırmanıyor, 35°'yi tırmanamıyor (EXP_TERRAIN_001). Harita (27°) ve devrilme bekçisi (28°) 30°'yi kapatıyordu.
-- Negatif engellerin hepsi kaçınılıyordu; 1.3 m'lik paletin rahatça aştığı 0.3 m'lik hendek de.
-- Otun aşılabilir yüksekliği iki ayrı dosyada iki ayrı sayıydı (harita ve 2B dilim).
+- Simdeki L1 paleti 30°'yi tırmanıyor, 35°'yi tırmanamıyor (EXP_TERRAIN_001). Harita (27°) ve devrilme bekçisi (28°) 30°'yi kapatıyor.
+- Negatif engellerin hepsi kaçınılıyor; 1.3 m'lik paletin aştığı 0.3 m'lik hendek de.
+- Otun aşılabilir yüksekliği iki ayrı dosyada iki ayrı sayıydı.
+- "Afallama": aracın şişirilmiş izi bir geçilmez hücreye değince Nav2'nin bütün hareketleri bulunduğu yerde düşüyor.
 
 Decision:
-1. **Eğim (yalnız sim):**
-   - `max_slope_deg` 27 → 32 (30° + 2° pay);
-   - devrilme bekçisinde yunuslama durdurma `pitch_stop_deg` 34;
-   - yalpa (yan yatma) durdurma `roll_stop_deg` 32, haritanın sınırıyla aynı (EXP_TERRAIN_011). 28'de kalınca araç 30° rampada dönerken kilitlendi (EXP_TERRAIN_008 koşu 1). `stop_deg` 28 anma sınırı olarak kalır (dağ testi, fiziksel profil);
-   - yakın alan zemin süzgeci aynı sınırı okur.
-   - **Fiziksel profil:** tank ölçülene kadar 27° ve tek 28° durdurma (sahibin 25° tasarım değeri). Gerçek tankta 30° iddiası yoktur.
-2. **Dar boşluk köprüsü (`bridge_max_gap_m` 0.6, maliyet 89):** bir satır/sütun boyunca en çok 0.6 m'lik boşluk köprülenir. Şartlar:
-   - iki ucu eşit yükseklikte ve yakından görülmüş;
-   - boşluk aracın zemininden derin ya da yakın görüşte hiç dönmemiş;
-   - uçlar ağaç tacı değil.
-   Daha geniş çukur, hendek ve uçurumlar eskisi gibi geçilmez. 20° duvarlı çukura zaten eğim kuralıyla girilip çıkılır.
-3. **Dik alan köşeleri (EXP_TERRAIN_010):** 3×3 çoğunluk süzgeci (Oğuzhan onaylı, EXP_TERRAIN_007) tek tük dik kestirimleri siler. Gece buna, çoğunluk hücrelerine komşu dik hücreleri geri koyma eklendi. Süzgeç gerçek dik alanın köşelerini de siliyordu; araç 30° şeridin köşesine sokulup kilitlendi.
-4. **Aşılabilir yükseklik tek ayar:** `map_projection.yaml` `obstacle_min_height_m` (bugün 0.15 m).
-   - Haritanın engel bandı, Nav2 tarama katmanı ve ön durdurma bölgesi bundan türer.
+1. **Aşılabilir yükseklik tek ayar (benimsendi, `develop`'ta):** `map_projection.yaml` `obstacle_min_height_m` (bugün 0.15 m).
+   - Harita engel bandı, Nav2 tarama katmanı ve ön durdurma bölgesi bundan türer.
    - ~10 cm sık ot geçiliyor (EXP_VEG_002 5/5).
-   - Daha uzun ot için ayarı yükseltmek sert taşları da açar; o yol V1 geçirgenlik + güvenlik zinciri kararı ya da R17'dir. O karar hâlâ Oğuzhan'da, gece değiştirilmedi.
+   - Daha uzun ot için ayarı yükseltmek sert taşları da açar; o yol V1 + güvenlik zinciri kararı ya da R17. Karar Oğuzhan'da.
+2. **Dik alan köşeleri (benimsendi, `develop`'ta, EXP_TERRAIN_010 10/10 + 5/5):** 3×3 çoğunluk süzgecinin sildiği gerçek dik alan köşe ve kenarları geri konur.
+3. **Simde 30° tırmanış: benimsenmedi.** Sınır 27° ve tek 28° durdurmada kaldı (EXP_TERRAIN_008).
+   - Tırmanış 5/5 çalıştı.
+   - Ama araç 30° rampada dönerken 28° yalpa durdurmasında kilitlendi (2/5).
+   - Ön kayıtlı negatif denetimden de temiz çıkmadı (çukura 0.97 m < 1.0 m).
+   - Yeniden deneme yolu EXP_TERRAIN_008 sonucunda.
+4. **Dar hendek köprüsü: kod var, varsayılan kapalı** (`bridge_max_gap_m: 0.0`).
+   - EXP_TERRAIN_009'da gövde 2 m'lik çukurun kenarını aştı (2/4); köprü kapalıyken aşmadı.
+   - Mekanizma: çukurun içindeki tek bir dönüş "karşı uç" sayıldı.
+   - Düzeltme `bridge_landing_m: 0.4`: uç dışa doğru aynı yükseklikte sürmeli. EXP_TERRAIN_013 (duvarlı hendek ×5, negatif ×3, çukura ≥ 1.0 m) ile sınanıyor; geçerse ayrıca açılır.
+5. **"Afallama" düzeltmesi: aday, varsayılan değil** (EXP_NAV_003, `origin/feature/nav-escape2`).
+   - Nav2 davranış sunucusu `simulate_ahead_time: 0.0`. Kurtarma hareketlerinin çarpışma denetimi aracın güvenlik zincirine bırakılır:
+     - harita kapısı yalnız hareketin bugünkü izin dışına süpürdüğü hücrelere bakar;
+     - ön durdurma bölgesi;
+     - devrilme bekçisi.
+   - Bu bir güvenlik zinciri kararıdır. Gerileme serisi (negatif parkurda geri gitme, eğim, dağ) koşulmadan `develop`'a girmez.
 
 Consequences:
-- Simde dik rampa ve dar hendek artık "ulaşılamaz" değil; planlayıcı onları en pahalı zemin olarak yalnız gerekirse kullanır.
+- Ot için tek ayar ve dik alan köşeleri simde benimsendi. 30° ve hendek köprüsü bugünkü davranışı değiştirmedi.
 - Açık risk 1: simdeki gövde altı açıklığı 0.10 m, aşılabilir yükseklik 0.15 m. Paletler arasındaki 0.10–0.15 m'lik sert taş gövdeye sürtebilir (gece öncesi de böyleydi). Gerçek değerler CAD/ölçümle seçilmeli.
-- Açık risk 2: köprü yalnız satır/sütun yönünde. Izgaraya çapraz dar hendek daha geniş görünür ve köprülenmeyebilir (tutucu taraf).
+- Açık risk 2: "afallama" bugün de var. Engelin dibinde kalan araç Nav2 kurtarmalarıyla çıkamıyor (EXP_NAV_003 taban koşusu, dağ koşusu 7).
 - Mayın kuralı değişmez: hendek, çukur ve ot yalnız arazi şeklidir. "Geçilebilir" bir hareket iznidir; güvenli, temiz ya da mayınsız beyanı değildir.
 
 ## 2026-12-03 — Eğim 25°, Yakın Alan Zemin Ayırma, Hedefe Israr ve Navigasyon Başarısızlık Nedenleri (simülasyon)
