@@ -2,7 +2,7 @@
 
 ## 2026-12-04 — Gece: Tek "Aşılabilir Yükseklik" Ayarı, Dik Alan Köşeleri; 30° ve Hendek Köprüsü Benimsenmedi; "Afallama" Bulgusu (simülasyon)
 
-Status: Proposed — gece kararları. ekip uyguladı, Oğuzhan'ın 2026-12-03 akşamki onaysız çalışma talimatıyla: "Benden onay isteme ... tank hemen afallayıp hareket edemiyor. Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun". Oğuzhan sabah kabul eder, değiştirir ya da geri alır. `sim-v0.4` ve `main` bu karara bağlı değil.
+Status: Accepted (Oğuzhan Elmas, 2026-12-04 sabah: "1-tamam"). Kapsam: madde 1–2 `develop`'ta kalır; madde 3–5'in "benimsenmedi / aday" hükümleri de kabul edildi; hendek yığını (EXP_TERRAIN_013–019) yine aday dallarda, ayrı kararla. Gece: ekip uyguladı, Oğuzhan'ın 2026-12-03 akşamki onaysız çalışma talimatıyla: "Benden onay isteme ... tank hemen afallayıp hareket edemiyor. Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun". Oğuzhan sabah kabul eder, değiştirir ya da geri alır. `sim-v0.4` ve `main` bu karara bağlı değil.
 
 Kanıt (sonuçlar deney dosyalarında): EXP_VEG_002, EXP_TERRAIN_007, EXP_TERRAIN_010, EXP_TERRAIN_008, EXP_TERRAIN_009, EXP_TERRAIN_011, EXP_TERRAIN_012, EXP_TERRAIN_013–019, EXP_NAV_003, EXP_SHUTDOWN_001. ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
 

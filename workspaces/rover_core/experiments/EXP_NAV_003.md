@@ -101,3 +101,14 @@ Sonraki deney (Oğuzhan'ın kararıyla):
 - **davranış:** kilitlenince geldiği yoldan geri çekilen bir kurtarma. Yalnız sürülmüş hücrelerden geçer; harita kapısının mantığıyla uyumlu.
 
 Aday `origin/feature/nav-escape2`'de duruyor; varsayılan değil.
+
+## Oğuzhan'ın gördüğü senaryo (2026-12-04 sabah)
+
+Oğuzhan Elmas: "rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti."
+
+- Bu senaryo bu deneyin blok senaryosu değil: araç engelin dibinde değil, rampaya hedef verilince duruyor, dönüyor ve görev iptal oluyor.
+- Olası açıklamalar (henüz yeniden üretilmedi):
+  - rampa başı ya da tepesi haritada geçilmez görünüyor (basamak, gölge ya da dik hücre), plan bulunamıyor;
+  - Nav2 kurtarma ağacı dönüyor (`Spin`) ve vazgeçiyor;
+  - ya da hedefe ısrar kuralı (EXP_NAV_002) "en yakın ulaşılabilir nokta"ya dönüp gerekçe koduyla bitiriyor.
+- Sonraki deney bu senaryoyu yeniden üretir: hangi rampa, hangi yön, gerekçe kodu ne.

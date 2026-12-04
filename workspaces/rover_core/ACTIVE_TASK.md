@@ -34,5 +34,6 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - "afallama" testle yeniden üretildi (EXP_NAV_003, taban 0/2);
   - kararlar ADR "2026-12-04 — Gece" (Proposed) içinde, Oğuzhan'ın onayını bekliyor.
 - 2026-12-04 sabah: hendek + çukur aday zinciri EXP_TERRAIN_014–018 (aday dallarda, `develop`'ta değil): gidiş 7/7; köprü belleğiyle ilk tam gidiş-dönüş 2/4; duvar yüzü düzeltmesiyle (EXP_TERRAIN_019, `feature/bridge-face`) hendek ×5 **4/5**, eşik ilk kez tuttu. Negatif/eğim denetimi sürüyor; kalan: çukurda GLIM dejenerasyonu.
-- Sonraki adım: Oğuzhan'ın gece ADR kararı, hendek aday dallarının yönü ve EXP_NAV_003 yönü → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
+- 2026-12-04 sabah (Oğuzhan): gece ADR'si kabul ("1-tamam"). Afallama senaryosu: "rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti" (EXP_NAV_003 sonuna eklendi). EXP_TERRAIN_019 negatif koşu 1'de çukura 0.99 m, hendeğe 0.94 m: ön kayıtlı ≥ 1.0 m ölçütü düştü, aday benimsenmez.
+- Sonraki adım: rampa afallamasını yeniden üretmek; hendek yığını için negatif mesafe payı → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.
