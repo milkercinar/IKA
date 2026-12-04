@@ -143,6 +143,13 @@ v0.5 event log and reconnect (2026-11-25, cloud Linux Chromium, mosquitto + Fake
 - mosquitto stopped -> "Broker bağlantısı koptu", "Broker'a ulaşılamıyor", after 10 s "Rover'dan 10 sn'dir veri gelmiyor"; "Hedefe git" -> refused, logged as error, not queued. mosquitto started -> "geri geldi (15 sn kesinti), 8 konuya yeniden abone olundu", rover data back.
 - Backend stopped -> red Backend, grey "Broker ?", "Ekran ile backend arasındaki bağlantı koptu"; backend started -> "yeniden bağlandı (6 sn kesinti)", earlier events read back from `logs/events.jsonl`.
 
+## v1.1: 3D map measuring tool (GS-MEASURE-3D-001, 2026-12-04)
+
+- "Ölç" button on the 3D view (Operasyon and 3B Harita). While it is on, a left click that does not move (a drag still turns the view) adds a point: a ray from the camera through the mouse, snapped to the nearest map point near the ray (nearest to the camera wins), else where it meets the z = 0 ground (grey dot, the box says so).
+- "Mesafe": total 3D length, last piece, flat (top view) length, height difference first -> last. "Alan": top-view area (shoelace on x-y) and perimeter, at least 3 corners; warns when edges cross. "Geri al" / "Temizle" / "Kapat".
+- `src/measure.ts` (pure, tested in `measure.test.ts`): `dist3`, `pathLength`, `polygonArea`, `selfIntersects`, `pickPoint`, `rayGround`, Turkish number text. `src/CloudView.tsx` draws dots, line and a light fill on top of the cloud.
+- Screen only: nothing is sent, saved or added to the backend; the UI contract is unchanged. Points stay when the live map refreshes (same `map` frame).
+
 ## Planned views (later tasks)
 
 Explicitly separate GNSS/WGS84 position and RTK quality (W02); target and local-map survey polygon selection; traversability, survey evidence, suspected-hazard and candidate-route layers (W03); 3D/colourized map (Three.js proposal, W04); detection and log views (video: v0.7). `scanned_no_indication` must not be shown as safe/cleared. Video and full point clouds do not use MQTT payloads.

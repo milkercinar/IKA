@@ -15,12 +15,16 @@
 // Areas are still drawn on the 2D map; the 3D view only shows them.
 //
 // Mouse: left drag turns, right drag (or two fingers) moves, wheel zooms.
+// "Ölç" (GS-MEASURE-3D-001): while it is on, a left click (not a drag) puts a measuring
+// point on the map point under the mouse (measure.ts); the box at the top left shows
+// distance or area. Screen only: nothing is sent to the rover or saved.
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import { cloudUrl, getCloud, type CloudInfo } from "./api";
 import { ageText, heightColors, LIVE_TEXT, liveState, pointsText, SPARSE_NOTE } from "./liveMap";
+import { MODE_TEXT, pickPoint, rayGround, readout, type MeasureMode, type MeasurePoint, type Vec3 } from "./measure";
 import { MISSING } from "./operation";
 import { cloudSource, type Source } from "./sources";
 import SourceTag from "./SourceTag";
@@ -32,6 +36,9 @@ const POINT_SIZE_M = 0.06;
 const LIVE_POINT_SIZE_M = 0.12; // live map: one point per 0.2 m voxel
 const LIVE = "live";
 const SAMPLE = "colorized_map.ply";
+const MEASURE_COLOR = 0xffe14d; // yellow: not used by any 2D map layer
+const MEASURE_GROUND = 0x8796a8; // grey: point put on z = 0 (no map point there)
+const CLICK_PX = 5; // a press that moves less than this is a click, not a drag
 
 interface Scene3D {
   renderer: THREE.WebGLRenderer;
@@ -40,6 +47,7 @@ interface Scene3D {
   controls: OrbitControls;
   rover: THREE.Group;
   overlay: THREE.Group; // 2D map layers, rebuilt when they change
+  measure: THREE.Group; // measuring points, line and area, rebuilt when they change
   cloud: THREE.Points | null;
   box: Box3 | null; // percentile box of the cloud (scene3d.ts robustBox)
   moved: boolean; // the operator turned / moved / zoomed the view by hand
@@ -105,12 +113,72 @@ function frameRover(s: Scene3D) {
   s.moved = true; // keep this view when the window changes shape
 }
 
+// Which map point is under the mouse? A ray from the camera through the mouse; the map
+// point nearest to it (measure.ts pickPoint), else where the ray meets the z = 0 ground.
+function pickAt(s: Scene3D, clientX: number, clientY: number): MeasurePoint | null {
+  const rect = s.renderer.domElement.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  const mouse = new THREE.Vector2(
+    ((clientX - rect.left) / rect.width) * 2 - 1,
+    -((clientY - rect.top) / rect.height) * 2 + 1,
+  );
+  const caster = new THREE.Raycaster();
+  caster.setFromCamera(mouse, s.camera);
+  const origin = caster.ray.origin.toArray() as Vec3;
+  const dir = caster.ray.direction.toArray() as Vec3;
+  if (s.cloud) {
+    const hit = pickPoint(s.cloud.geometry.getAttribute("position").array, origin, dir);
+    if (hit) return { p: hit, onCloud: true };
+  }
+  const ground = rayGround(origin, dir);
+  return ground ? { p: ground, onCloud: false } : null;
+}
+
+// Measuring points -> dots, a line through them (closed for an area) and a light fill.
+// Drawn on top of the cloud (depthTest off) so they never hide behind map points.
+function drawMeasure(group: THREE.Group, mode: MeasureMode, points: MeasurePoint[]) {
+  clearGroup(group);
+  if (points.length === 0) return;
+  const flat = points.flatMap((m) => m.p);
+  const colors = points.flatMap((m) => new THREE.Color(m.onCloud ? MEASURE_COLOR : MEASURE_GROUND).toArray());
+  const dotGeometry = new THREE.BufferGeometry();
+  dotGeometry.setAttribute("position", new THREE.Float32BufferAttribute(flat, 3));
+  dotGeometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  const dots = new THREE.Points(
+    dotGeometry,
+    new THREE.PointsMaterial({ size: 9, sizeAttenuation: false, vertexColors: true, depthTest: false }),
+  );
+  dots.renderOrder = 11;
+  group.add(dots);
+  if (points.length < 2) return;
+  const lineGeometry = new THREE.BufferGeometry();
+  lineGeometry.setAttribute("position", new THREE.Float32BufferAttribute(flat, 3));
+  const lineMaterial = new THREE.LineBasicMaterial({ color: MEASURE_COLOR, depthTest: false });
+  const line = mode === "area" && points.length > 2
+    ? new THREE.LineLoop(lineGeometry, lineMaterial)
+    : new THREE.Line(lineGeometry, lineMaterial);
+  line.renderOrder = 10;
+  group.add(line);
+  if (mode === "area" && points.length > 2) {
+    // Fill seen from above, at the corners' average height (the area is a top-view area).
+    const shape = new THREE.Shape(points.map((m) => new THREE.Vector2(m.p[0], m.p[1])));
+    const fillGeometry = new THREE.ShapeGeometry(shape);
+    fillGeometry.translate(0, 0, points.reduce((sum, m) => sum + m.p[2], 0) / points.length);
+    const fill = new THREE.Mesh(
+      fillGeometry,
+      new THREE.MeshBasicMaterial({ color: MEASURE_COLOR, transparent: true, opacity: 0.15, side: THREE.DoubleSide, depthWrite: false, depthTest: false }),
+    );
+    fill.renderOrder = 9;
+    group.add(fill);
+  }
+}
+
 function clearGroup(group: THREE.Group) {
   for (const child of [...group.children]) {
     group.remove(child);
-    const line = child as THREE.Line;
-    line.geometry.dispose();
-    (line.material as THREE.Material).dispose();
+    const item = child as THREE.Line | THREE.Points | THREE.Mesh;
+    item.geometry.dispose();
+    (item.material as THREE.Material).dispose();
   }
 }
 
@@ -135,6 +203,10 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
   const isLive = file === LIVE;
   const state = liveState(live.info, live.error);
   const shownVersion = useRef<string | null>(null); // which live map is in the scene
+  const [measureMode, setMeasureMode] = useState<MeasureMode | null>(null); // null = tool off
+  const [measurePoints, setMeasurePoints] = useState<MeasurePoint[]>([]);
+  const measuring = useRef(false); // read by the click handler set up once below
+  measuring.current = measureMode !== null;
 
   useEffect(() => {
     getCloud().then(setInfo).catch((e) => setError(String(e.message ?? e)));
@@ -163,10 +235,26 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
     scene.add(rover);
     const layers = new THREE.Group();
     scene.add(layers);
+    const measureGroup = new THREE.Group();
+    scene.add(measureGroup);
 
-    const s3: Scene3D = { renderer, scene, camera, controls, rover, overlay: layers, cloud: null, box: null, moved: false };
+    const s3: Scene3D = { renderer, scene, camera, controls, rover, overlay: layers, measure: measureGroup, cloud: null, box: null, moved: false };
     three.current = s3;
     controls.addEventListener("start", () => { s3.moved = true; });
+
+    // Measuring: a left click that did not move (a drag still turns the view).
+    let down: { x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => { down = e.button === 0 ? { x: e.clientX, y: e.clientY } : null; };
+    const onUp = (e: PointerEvent) => {
+      const start = down;
+      down = null;
+      if (!measuring.current || !start || e.button !== 0) return;
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > CLICK_PX) return;
+      const hit = pickAt(s3, e.clientX, e.clientY);
+      if (hit) setMeasurePoints((ps) => [...ps, hit]);
+    };
+    renderer.domElement.addEventListener("pointerdown", onDown);
+    renderer.domElement.addEventListener("pointerup", onUp);
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
@@ -187,10 +275,13 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
 
     return () => {
       renderer.setAnimationLoop(null);
+      renderer.domElement.removeEventListener("pointerdown", onDown);
+      renderer.domElement.removeEventListener("pointerup", onUp);
       observer.disconnect();
       controls.dispose();
       three.current?.cloud?.geometry.dispose();
       clearGroup(layers);
+      clearGroup(measureGroup);
       renderer.dispose();
       el.removeChild(renderer.domElement);
       three.current = null;
@@ -281,6 +372,20 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
     }
   }, [overlay]);
 
+  // Measuring points / line / area in the scene; a cross cursor while the tool is on.
+  useEffect(() => {
+    const s = three.current;
+    if (!s) return;
+    drawMeasure(s.measure, measureMode ?? "distance", measureMode ? measurePoints : []);
+    s.renderer.domElement.style.cursor = measureMode ? "crosshair" : "";
+  }, [measureMode, measurePoints]);
+
+  const toggleMeasure = () => {
+    setMeasureMode((m) => (m ? null : "distance"));
+    setMeasurePoints([]); // turning the tool off (or on) starts clean
+  };
+  const measureText = measureMode ? readout(measureMode, measurePoints) : null;
+
   // Compact (Operasyon): "Canlı" / "Örnek". Full (3B Harita tab): "Canlı" + every sample file.
   const files = compact
     ? info?.available ? [{ name: SAMPLE, label: "örnek" }] : []
@@ -318,6 +423,13 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
           ))}
           <button className="tab" onClick={() => three.current && frameCloud(three.current)}>Ortala</button>
           <button className="tab" onClick={() => three.current && frameRover(three.current)} disabled={!pose}>Rover</button>
+          <button
+            className={measureMode ? "tab on" : "tab"}
+            onClick={toggleMeasure}
+            title="Haritada mesafe ve alan ölç: noktalara tıkla (yalnız ekranda, rovera bir şey gitmez)"
+          >
+            Ölç
+          </button>
         </div>
       </div>
       {!compact && (
@@ -334,7 +446,37 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
         </div>
       )}
       <div className="cloud-body">
-      <div className="cloud-wrap" ref={holder} />
+      <div className="cloud-stage">
+        <div className="cloud-wrap" ref={holder} />
+        {measureMode && measureText && (
+          <div className="measure-box" role="region" aria-label="3B ölçüm">
+            <div className="measure-modes">
+              {(["distance", "area"] as const).map((m) => (
+                <button key={m} className={measureMode === m ? "tab on" : "tab"} onClick={() => setMeasureMode(m)}>
+                  {MODE_TEXT[m]}
+                </button>
+              ))}
+            </div>
+            {measureText.rows.length > 0 && (
+              <dl>
+                {measureText.rows.map((r) => (
+                  <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>
+                ))}
+              </dl>
+            )}
+            <small>{measureText.hint}</small>
+            <div className="measure-actions">
+              <button className="ghost" disabled={measurePoints.length === 0} onClick={() => setMeasurePoints((ps) => ps.slice(0, -1))}>
+                Geri al
+              </button>
+              <button className="ghost" disabled={measurePoints.length === 0} onClick={() => setMeasurePoints([])}>
+                Temizle
+              </button>
+              <button className="ghost" onClick={toggleMeasure}>Kapat</button>
+            </div>
+          </div>
+        )}
+      </div>
       {compact && (
         <dl className="cloud-info">
           {isLive ? (

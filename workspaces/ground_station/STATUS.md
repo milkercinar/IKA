@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-04 - GS-MEASURE-3D-001 3B haritada ölçme
+
+- 3B haritada (Operasyon ve 3B Harita) "Ölç" ile noktalara tıklayarak mesafe ve alan ölçülüyor: toplam/yatay uzunluk, yükseklik farkı, üstten alan (m²) ve çevre. Yalnız ekranda; sözleşme değişmedi. backend 219 passed (değişmedi); frontend 141 passed + build (Mac).
+
 ## 2026-12-03 - GS-FAILURE-REASONS-001 Başarısızlık sebepleri Türkçe, "Sırt çantası"
 
 - Görev başarısız olunca sebebi Türkçe görünüyor (ör. "Hedef haritalanan alanın dışında", "Hedefe 3.4 m kala durdu"); kod ve İngilizce açıklama "Ayrıntı"da. Tespit panelinde `backpack` artık "Sırt çantası" (simülasyonda "(test işaret nesnesi)"). Sözleşme değişmedi. backend 219 passed; frontend 128 passed + build (Mac).

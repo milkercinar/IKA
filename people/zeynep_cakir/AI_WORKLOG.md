@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-03 — GS-FAILURE-REASONS-001 — Görev başarısızlık sebepleri Türkçe; backpack "Sırt çantası"
+## 2026-12-04 — GS-MEASURE-3D-001 — 3B haritada mesafe ve alan ölçme aracı
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (develop `8d593f0` üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile ekranda tıklayarak denendi). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep'in onaylı Aralık planının 1. adımı: 3B haritada operatör mesafe ve alan ölçebilsin. Yalnız ekran; MQTT sözleşmesi (1.2.0), şemalar ve HTTP/WS uçları değişmez. Görev raporu dışa aktarma ayrı görev.
+- Başlangıç durumu: develop `8d593f0`. 3B görünümde (canlı harita ya da örnek bulut) ölçme yoktu; mesafe yalnız ızgaradan göz kararı okunuyordu.
+- Ayrıntılı yapılanlar: (1) `frontend/src/measure.ts`: 3B mesafe, yol uzunluğu (yatay seçenekli), üstten alan (shoelace), kenar kesişme denetimi, tıklama ışınına en yakın harita noktasını seçme (`pickPoint`, kameraya en yakın kazanır), nokta yoksa z = 0 zemini (`rayGround`), Türkçe sayı yazımı ("12,40 m", "1.250 m²"). (2) `CloudView.tsx`: başlıkta "Ölç" düğmesi (Operasyon ve 3B Harita); açıkken sürüklemeden yapılan sol tık nokta ekler (sürükleme yine döndürür), artı imleci; sol üst kutuda Mesafe / Alan seçimi, değerler, sıradaki adım ipucu, Geri al / Temizle / Kapat. Noktalar sarı (harita noktası) ya da gri (zemin), çizgi ve alan dolgusu bulutun üstünde çizilir. Canlı harita yenilenince noktalar kalır (aynı `map` çerçevesi). (3) `styles.css` ölçüm kutusu. (4) Kullanım kılavuzu ve frontend README.
+- Değiştirilen/oluşturulan dosyalar: ground_station/frontend/src/measure.ts, measure.test.ts (yeni), CloudView.tsx, styles.css, ground_station/frontend/README.md, ground_station/KULLANIM_KILAVUZU.md, ground_station/UI_CONTRACT_FREEZE.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız frontend. Hiçbir şey rovera gönderilmez, kaydedilmez, backend'e eklenmez. MQTT contract, şemalar, HTTP/WS uçları, alanlar ve hata kodları değişmedi; UI_CONTRACT_FREEZE.md "Additive changes" altına not düşüldü. Alan üstten bakış (x-y) alanıdır; tarama poligonunun kapladığı zemin alanıyla aynı anlamda.
+- Doğrulama: backend 219 passed (değişmedi); frontend 141 passed + build (Mac). Bulut (1440x900, Fake Rover canlı harita 5462 nokta): Operasyon'da iki tıkla "Toplam 11,30 m, yükseklik farkı −0,07 m"; 3B Harita'da üç tık mesafe, sonra Alan'a geçip dört köşe "27,1 m², çevre 22,26 m"; sürükleme nokta eklemedi.
+- Çalıştırılmayanlar: Gazebo canlı haritasıyla ve fiziksel roverla ölçüm (TURAN uyanınca); gerçek bir nesnenin bilinen boyuyla karşılaştırma.
+- Git teslimi: Branch feature/gs-measure-3d; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Yok (yalnız GS).
+- Açık riskler ve TBD: Hassasiyet harita çözünürlüğüyle sınırlı (canlı harita 0,2 m voksel). Seyrek yerde nokta en yakın voksele oturur; nokta yoksa z = 0'a konur ve kutu bunu yazar.
+- Sonraki adım: PR merge; Veri & Raporlar görev raporu dışa aktarma (CSV/PDF) ayrı görev.
+
+## 2026-12-03 — GS-FAILURE-REASONS-001 — Görev başarısızlık sebepleri Türkçe; backpack "Sırt çantası"
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (develop `c12202b` üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile ekran kontrolü). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,14 +35,14 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Yalnız ekran metinleri. MQTT contract, şemalar, HTTP/WS uçları, alanlar ve GS hata kodları değişmedi (`error_code` zaten serbest metin). UI_CONTRACT_FREEZE.md "Additive changes" altına not düşüldü. Navigasyon sebepleri sürüş maliyetidir, güvenlik ya da tarama ifadesi değildir; etiketlerde "mayın/tehlike" yok (testli).
 - Doğrulama: backend 219 passed; frontend 128 passed + build (Mac). Bulut: `failure_reasons_demo.py` ile kartta "Hedef geçilmez zeminde ...", "Hedefe 3.4 m kala durdu", Ayrıntı'da `GOAL_NOT_TRAVERSABLE`; geçmişte dört satır Türkçe (bilinmeyen `DEMO_NEW_CODE` olduğu gibi); olay kaydında Türkçe. Tespit panelinde AI örnek tekrarıyla "Sırt çantası (test işaret nesnesi)".
 - Çalıştırılmayanlar: Gazebo'da gerçek ulaşılamayan hedef (TURAN uyanınca); fiziksel rover.
-- Git teslimi: Branch feature/gs-failure-reasons; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-failure-reasons; PR #65 (merge edildi, 2026-12-03).
 - Handoff ve bağımlılıklar: Oğuzhan'ın HANDOFF 2026-12-03 kaydının 1. işi; Gateway yeni kod eklerse `failures.ts` ve `failures.py` tablosuna satır eklenir (eklenmezse kod olduğu gibi görünür).
 - Açık riskler ve TBD: Mesafe yalnız `detail` İngilizce cümlesinden okunuyor; Gateway cümleyi değiştirirse mesafe görünmez, sebep yine görünür.
 - Sonraki adım: PR merge; canlı 3B harita (MQTT 1.2.0) ayrı PR.
 
 ## 2026-12-04 — GS-LIVE-MAP-001 — Canlı 3B harita paneli ve MQTT sözleşmesi 1.2.0 (`mapping_cloud`)
 
-- Kayıt durumu: REVIEW
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu, testleri ve belgeleri Zeynep Çakır yazdı (develop `0988dbb` üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile canlı ve bayat harita ekran görüntüleri ve `gs_e2e_check.py demo` 13/13). Zeynep Mac'te betikle uyguladı, ekranı kendi tarayıcısında kontrol etti, uçtan uca demo kontrolünü koşturdu ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -35,7 +53,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: MQTT registry 1.1.0 -> 1.2.0 (ADR 2026-12-03 kabul edildi, Oğuzhan "1.2.0'ı da sen yazarsın"); payload şemaları 1.0.0 ve var olan konular değişmedi; ROS 1.5.0 değişmedi. Ground Station HTTP'ye bir uç eklendi (`GET /api/map/live`), UI_CONTRACT_FREEZE.md'de "Additive changes" altında; sabit alanlar, WebSocket türleri ve hata kodları aynı. Bayat sınırı 15 s (HANDOFF önerisi). Harita yalnız geometri; renk yok (ADR 2026-11-28). Seyrek seyir haritası: tarama, temizlik ya da güvenlik ürünü değildir.
 - Doğrulama: backend 215 passed; Fake Rover 43 passed; frontend 120 passed + build (Mac). Uçtan uca: gs_e2e_check demo 13/13 geçti (Mac, Fake Rover; D13 canlı 3B harita panele geliyor, anlık durumda değil). Bulut: canlı harita Operasyon ve 3B Harita sekmesinde görüldü (Fake Rover, 1512×900), rover durunca 15 s sonra "bayat" ve soluk; en büyük harita mesajı ~75 kB (kırpılmamış), tam boy (40 000 nokta) ~320 kB test edildi.
 - Çalıştırılmayanlar: Gazebo (TURAN) ile canlı harita; `rover_gateway` ROS testleri (`test_gateway_map_cloud.py`, rclpy gerekli) Mac'te ve bulutta koşulmadı, Rover Core'da koşulmalı; fiziksel rover; telsiz bant genişliği ölçümü.
-- Git teslimi: Branch feature/gs-live-map; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-live-map; PR #64 (merge edildi, 2026-12-03).
 - Handoff ve bağımlılıklar: `workspaces/_shared/HANDOFF.md` 2026-12-03 kaydına Zeynep yanıtı (2) yazıldı. Rover Core: `test_gateway_map_cloud.py` değişikliği ve Gazebo'da canlı harita denemesi.
 - Açık riskler ve TBD: Sim yer tutucu bant genişliği (~64 kB/s) gerçek telsizde ölçülmedi. Rover ile Ground Station saatleri farklıysa harita yaşı yanlış görünebilir (diğer konulardaki bayatlık kuralı gibi). 40 000 noktadan büyük haritalar kırpılır (`truncated`); panel bunu yazar.
 - Sonraki adım: PR merge; TURAN uyanınca Gazebo'da `sim.launch.py` + ağ geçidi ile canlı harita denemesi.

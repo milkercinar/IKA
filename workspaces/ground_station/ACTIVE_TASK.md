@@ -2,14 +2,14 @@
 
 Status: REVIEW
 
-- Son güncelleme: 2026-12-03
+- Son güncelleme: 2026-12-04
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
 - Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı.
-- Görev kimliği: GS-FAILURE-REASONS-001 (HANDOFF 2026-12-03 "Zeynep, 1" + İlker'in etiket isteği)
-- Branch: `feature/gs-failure-reasons`
-- Amaç: Başarısız görevin sebebi operatöre Türkçe görünsün; `backpack` sahada "Sırt çantası" yazsın.
+- Görev kimliği: GS-MEASURE-3D-001 (Aralık planı 1. adım)
+- Branch: `feature/gs-measure-3d`
+- Amaç: Operatör 3B haritada mesafe ve alan ölçebilsin.
 - Ortak bileşen: MQTT contract ve HTTP/WS uçları yalnız okunur; değişmedi.
-- Son doğrulama: 2026-12-03 backend 219 passed; frontend 128 passed + build (Mac).
-- Blokaj notu: Gazebo'da gerçek ulaşılamayan hedef denemesi TURAN uyanınca.
-- Sonraki adım: PR incelemesi ve merge; canlı 3B harita (MQTT 1.2.0) ayrı görev.
+- Son doğrulama: 2026-12-04 backend 219 passed (değişmedi); frontend 141 passed + build (Mac).
+- Blokaj notu: Gazebo canlı haritasıyla deneme TURAN uyanınca.
+- Sonraki adım: PR incelemesi ve merge; Veri & Raporlar görev raporu dışa aktarma (CSV/PDF).

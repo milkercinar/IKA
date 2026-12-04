@@ -685,3 +685,20 @@ button.wide { width: 100%; margin-top: 4px; }
 .live-chip.live-stale { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
 .live-chip.live-error, .live-chip.live-no_contract { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
 .ops .map-head h2 .live-chip { display: inline-block; }
+
+/* GS-MEASURE-3D-001: 3D map measuring tool (CloudView "Ölç"). The box sits on the 3D view,
+   top left; the 3D view keeps its size. Yellow = measuring, like the dots and lines. */
+.cloud-stage { flex: 1; min-width: 0; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.cloud-stage .cloud-wrap { flex: 1; }
+.measure-box { position: absolute; top: 8px; left: 8px; z-index: 2; width: 220px; max-width: calc(100% - 16px); max-height: calc(100% - 16px); overflow: auto; padding: 8px 10px; border: 1px solid color-mix(in srgb, #ffe14d 45%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--panel) 92%, transparent); font-size: 12px; }
+.measure-modes { display: flex; gap: 4px; margin-bottom: 6px; }
+.measure-modes .tab { flex: 1; padding: 4px 6px; font-size: 12px; }
+.measure-modes .tab.on { border-color: #ffe14d; }
+.measure-box dl { margin: 0 0 4px; display: grid; gap: 2px; }
+.measure-box dl div { display: flex; justify-content: space-between; gap: 8px; }
+.measure-box dt { color: var(--muted); }
+.measure-box dd { margin: 0; font-family: var(--mono); color: #ffe14d; font-variant-numeric: tabular-nums; }
+.measure-box small { display: block; color: var(--muted); line-height: 1.35; }
+.measure-actions { display: flex; gap: 4px; margin-top: 6px; }
+.measure-actions button.ghost { flex: 1; padding: 3px 4px; font-size: 11px; }
+.ops .measure-box { top: 6px; left: 6px; width: 200px; padding: 6px 8px; }

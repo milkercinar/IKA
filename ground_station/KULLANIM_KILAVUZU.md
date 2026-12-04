@@ -57,10 +57,19 @@ Sekmeler:
 |---|---|
 | Operasyon | Tek ekranda her şey: rover kartı, hızlı komutlar, ön kamera + tespitler, 2B harita + görev komutları, 3B harita, görev durumu, katmanlar, uyarılar |
 | Görev Planlama | Büyük harita, görev komutları, tarama paneli (şüpheli noktalar), görev listesi |
-| 3B Harita | Canlı 3B harita (roverdan 5 sn'de bir, `mapping/cloud`) ya da kayıtlı renkli örnek bulut; 2B ile aynı katmanlar (alan, rota, iz, şüpheli noktalar). "Canlı" yanında harita yaşı yazar; 15 sn'den eskiyse "bayat" ve noktalar soluk. Boş görünen yer haritalanmamış demektir, güvenli değildir |
+| 3B Harita | Canlı 3B harita (roverdan 5 sn'de bir, `mapping/cloud`) ya da kayıtlı renkli örnek bulut; 2B ile aynı katmanlar (alan, rota, iz, şüpheli noktalar). "Canlı" yanında harita yaşı yazar; 15 sn'den eskiyse "bayat" ve noktalar soluk. Boş görünen yer haritalanmamış demektir, güvenli değildir. **Ölç** düğmesi: haritada noktalara tıklayarak mesafe ve alan ölçer (aşağıda) |
 | Modüller | Modül bilgisi (tanıma protokolü TBD) ve donanım teslim durumu (`config/hardware/bom.yaml`) |
 | Veri & Raporlar | Tam olay kaydı (filtre, CSV indir), görev geçmişi, bag kayıtları (CSV/Excel) |
 | Ayarlar | Bağlantı, Gateway, video, **veri kaynakları** listesi. Ayarlar ekrandan değiştirilmez |
+
+3B haritada ölçme (**Ölç**, Operasyon ve 3B Harita sekmesinde):
+
+- **Ölç**'e bas; sol üstte ölçüm kutusu açılır, fare artı imlecine döner. Haritada noktalara **tıkla** (sürüklemek yine görünümü döndürür).
+- **Mesafe:** tıkladığın noktalardan geçen çizgi. Kutu: toplam uzunluk, son parça, yatay (üstten) uzunluk ve ilk ile son nokta arasındaki yükseklik farkı.
+- **Alan:** en az 3 köşe. Kutu: üstten bakış alanı (m²), çevre ve köşe sayısı. Kenarlar kesişirse uyarır.
+- Nokta, fareye en yakın harita noktasına oturur (sarı). Orada harita noktası yoksa z = 0 zeminine konur (gri) ve kutu bunu yazar.
+- **Geri al** son noktayı siler, **Temizle** hepsini, **Kapat** aracı kapatır. Ölçüm yalnız ekrandadır: rovera bir şey gitmez, kaydedilmez. Canlı harita yenilense de noktalar yerinde kalır (aynı `map` çerçevesi).
+- Canlı harita 0,2 m vokseldir: ölçüm de yaklaşık bu kadar hassastır.
 
 Panel etiketleri:
 
