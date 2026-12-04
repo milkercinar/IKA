@@ -97,7 +97,18 @@ Aday `ee8a593` (`feature/ditch-crossing`), dünya v0.9, yerli koşucu, `~/ika_r1
 | 2 | `PASSED` | 0.99 m | 0 | 2.17 m |
 | 3 | **`FAILED`** | **0.60 m** | **502** | 1.79 m |
 
-(koşu 4–5 sürüyor)
+| 4 | **`FAILED`** | **0.79 m** | **195** | 2.28 m |
+| 5 | kesildi (06:14): ölçüt 3 iki düşüşle zaten tutamaz; Gazebo sırası ayırt edici koşulara verildi | | | |
+
+**Ölçüt 3 düştü (2/4).** Köprü bu haliyle benimsenmez. EXP_TERRAIN_008'in negatif denetimi de bu seriye bağlıydı.
+
+**Ayırt edici koşular (ön kayıt, 2026-12-04 06:15, koşudan önce):**
+
+- Aday `db6ac34` = `ee8a593` + yalnız `bridge_max_gap_m: 0.0` (dal `diag/bridge-off`).
+- `test_sim_terrain_negative` ×2, `~/ika_r18_runs/night/t009off`.
+- Yorum kuralı:
+  - iki koşuda da gövde izi çukurda 0 ve en yakın `base_link` ≥ 1.0 m ise sorumlu köprüdür; 008 (32°) negatif açıdan temize çıkar;
+  - aksi halde 008 de şüphelidir ve 27°'ye dönülür (EXP_TERRAIN_008 kuralı).
 
 **Bulgu (2026-12-04 05:55):**
 
