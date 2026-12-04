@@ -126,7 +126,7 @@ def main(out):
                  f"{material(dark, 0.1)}</visual>")
     lr = m["lidar_link"]["rpy"]
     parts.append(f"""<sensor name='lidar' type='gpu_lidar'><pose>{lx} {ly} {lz} {lr[0]} {lr[1]} {lr[2]}</pose>
-      <topic>/r17/lidar/points</topic><update_rate>2</update_rate><always_on>true</always_on>
+      <topic>/r17/lidar</topic><update_rate>2</update_rate><always_on>true</always_on>
       <lidar><scan>
         <horizontal><samples>{L['horizontal']['samples']}</samples><resolution>1</resolution>
           <min_angle>{L['horizontal']['min_angle_rad']}</min_angle><max_angle>{L['horizontal']['max_angle_rad']}</max_angle></horizontal>

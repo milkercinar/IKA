@@ -37,4 +37,10 @@ Gazebo
 
 ## Sonuç
 
+### Çekim aracının kusurları (ölçüm yapılmadı)
+
+- 16:46: `r17_run_yard.sh` `set -u` altında ROS ortam dosyasını yükleyemedi (`AMENT_TRACE_SETUP_FILES: unbound variable`); Gazebo hiç açılmadı.
+- 17:01: 18/18 görüntü geldi, LiDAR taraması gelmedi. Fortress'te `gpu_lidar` bulutu `<topic>/points` konusuna yayınlar; sahada konu `/r17/lidar/points` yazıldığı için bulut `/r17/lidar/points/points`'e gitti (tankta doğru: `/ika/lidar` → `/ika/lidar/points`). Konu `/r17/lidar` yapıldı.
+- İki durumda da araç veri üretemedi, hiçbir ölçü alınmadı. Bu yüzden ön kayıttaki "altyapı hatasında bir kez yeniden çekim" hakkı sayılmadı. Düzeltilmiş araçla ilk geçerli çekim `yard2`'dir (`chain32`). Eşikler değişmedi.
+
 @@R@@
