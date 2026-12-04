@@ -1,0 +1,157 @@
+"""R17 colorization core on synthetic scenes (numpy ray casting; no Gazebo, no ROS)."""
+
+import math
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from rover_colorization import calibrate, colorize, panorama, virtual  # noqa: E402
+from rover_colorization.camera import (Camera, LINK_FROM_OPTICAL, camera_extrinsic, link_rotation,  # noqa: E402
+                                       lidar_pose_in_base, load_calibration, rpy_matrix, save_calibration,
+                                       transform)
+
+T_BL = lidar_pose_in_base([0.68, 0.0, 0.466], [0.0, 1.5707963, 0.0])   # dome-forward LiDAR (sim mount)
+
+# Axis-aligned boxes in base_link: (lo, hi, rgb).
+SCENE = [
+    ((4.0, -3.0, -0.12), (4.3, 3.0, 2.0), (200, 40, 40)),      # red wall 4 m ahead
+    ((2.5, -0.6, -0.12), (2.8, 0.2, 0.9), (40, 180, 60)),      # green box in front of it
+    ((1.5, 1.2, -0.12), (2.2, 1.6, 1.4), (40, 70, 210)),       # blue post front-left
+    ((-5.0, -5.0, -0.17), (8.0, 5.0, -0.12), (120, 120, 120)),  # grey ground slab
+]
+
+
+def cast(origin, dirs):
+    """(range, box index) of the first hit for rays from origin (base_link); inf / -1 for a miss."""
+    best = np.full(len(dirs), np.inf)
+    idx = np.full(len(dirs), -1)
+    for k, (lo, hi, _) in enumerate(SCENE):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t1 = (np.asarray(lo) - origin) / dirs
+            t2 = (np.asarray(hi) - origin) / dirs
+        tmin = np.nanmax(np.minimum(t1, t2), axis=1)
+        tmax = np.nanmin(np.maximum(t1, t2), axis=1)
+        hit = (tmax >= np.maximum(tmin, 1e-6)) & (tmin < best)
+        best = np.where(hit, tmin, best)
+        idx = np.where(hit, k, idx)
+    return best, idx
+
+
+def render(cam: Camera):
+    """RGB image of SCENE for a camera (T_lidar_cam) by ray casting."""
+    v, u = np.mgrid[0:cam.height, 0:cam.width]
+    uv = np.stack([u.ravel() + 0.5, v.ravel() + 0.5], 1)
+    T_base_cam = T_BL @ cam.T_lidar_cam
+    d = cam.rays(uv) @ T_base_cam[:3, :3].T
+    _, idx = cast(T_base_cam[:3, 3], d)
+    col = np.array([s[2] for s in SCENE] + [(0, 0, 0)], np.uint8)
+    return col[idx].reshape(cam.height, cam.width, 3)
+
+
+def lidar_scan(rings=64, cols=720):
+    """Organized dome-forward scan: (rings, cols, 3) LiDAR-frame points, nan where no return; and box index."""
+    el = np.radians(np.linspace(0.5, 89.5, rings))
+    az = np.radians(np.linspace(-180, 180, cols, endpoint=False))
+    A, E = np.meshgrid(az, el)
+    d_l = np.stack([np.cos(E) * np.cos(A), np.cos(E) * np.sin(A), np.sin(E)], -1).reshape(-1, 3)
+    d_b = d_l @ T_BL[:3, :3].T
+    r, idx = cast(T_BL[:3, 3], d_b)
+    r = np.where(r < 40, r, np.nan)
+    return (d_l * r[:, None]).reshape(rings, cols, 3), idx.reshape(rings, cols)
+
+
+def front_cam(width=320, height=240, hfov=90.0, xyz=(0.60, 0.0, 0.55), yaw=0.0, elev=-5.0):
+    return Camera.from_fov("front", "pinhole", width, height, hfov, camera_extrinsic(list(xyz), yaw, elev, T_BL))
+
+
+def test_pinhole_and_fisheye_project_back_their_own_rays():
+    for cam in (front_cam(), Camera.from_fov("fish", "equidistant", 400, 300, 190.0,
+                                             camera_extrinsic([0.6, 0.07, 0.5], 65, 10, T_BL))):
+        uv = np.array([[cam.cx, cam.cy], [30.5, 140.5], [cam.width - 120.5, cam.height - 15.5]])
+        pts_opt = cam.rays(uv) * 3.0
+        pts = pts_opt @ cam.T_lidar_cam[:3, :3].T + cam.T_lidar_cam[:3, 3]
+        uv2, rng, inside = cam.project(pts)
+        assert inside.all() and np.allclose(uv2, uv, atol=1e-6) and np.allclose(rng, 3.0)
+
+
+def test_camera_axis_follows_yaw_and_elevation_in_base_link():
+    T = camera_extrinsic([0.6, 0.0, 0.5], 30.0, 20.0, T_BL)
+    axis_base = (T_BL @ T)[:3, :3] @ np.array([0, 0, 1.0])
+    want = np.array([math.cos(math.radians(20)) * math.cos(math.radians(30)),
+                     math.cos(math.radians(20)) * math.sin(math.radians(30)), math.sin(math.radians(20))])
+    assert np.allclose(axis_base, want, atol=1e-6)
+    right_base = (T_BL @ T)[:3, :3] @ np.array([1.0, 0, 0])
+    assert right_base[2] < 1e-9 and right_base[1] < 0                     # image right is to the rover's right
+
+
+def test_occluded_points_do_not_take_the_occluders_colour():
+    cam = front_cam()
+    scan, idx = lidar_scan()
+    pts, idx = scan.reshape(-1, 3), idx.reshape(-1)
+    ok = np.isfinite(pts).all(1)
+    pts, idx = pts[ok], idx[ok]
+    rgb, src, names, _ = colorize.colorize(pts, {"front": cam}, {"front": render(cam)})
+    painted = src >= 0
+    truth = np.array([s[2] for s in SCENE])[idx]
+    correct = np.all(np.abs(rgb.astype(int) - truth) < 40, axis=1)
+    assert painted.sum() > 500
+    assert correct[painted].mean() > 0.97                  # silhouettes may blend; occlusion must hold
+    wall_behind_box = painted & (idx == 0)
+    assert np.all(np.abs(rgb[wall_behind_box].astype(int) - SCENE[0][2]) < 40, axis=1).mean() > 0.97
+
+
+def test_the_camera_seeing_a_point_nearest_its_centre_wins():
+    left = Camera.from_fov("left", "pinhole", 320, 240, 90.0, camera_extrinsic([0.6, 0.0, 0.55], 40.0, 0.0, T_BL))
+    front = front_cam(elev=0.0)
+    pts_base = np.array([[4.0, 0.0, 0.466], [4.0, 3.3, 0.466]])             # straight ahead; 40 deg left
+    pts = (pts_base - T_BL[:3, 3]) @ T_BL[:3, :3]
+    imgs = {"left": np.full((240, 320, 3), 10, np.uint8), "front": np.full((240, 320, 3), 250, np.uint8)}
+    rgb, src, names, _ = colorize.colorize(pts, {"left": left, "front": front}, imgs, splat_px=0)
+    assert [names[s] for s in src] == ["front", "left"]
+
+
+def test_fisheye_composed_from_faces_matches_a_directly_rendered_fisheye():
+    fish = Camera.from_fov("fish", "equidistant", 200, 150, 190.0, camera_extrinsic([0.6, 0.07, 0.5], 65, 10, T_BL))
+    faces = {}
+    for suffix, dyaw, delev in virtual.FACES:
+        R = link_rotation(65, 10) @ rpy_matrix(0.0, -math.radians(delev), math.radians(dyaw))
+        T = np.linalg.inv(T_BL) @ transform(R @ LINK_FROM_OPTICAL, [0.6, 0.07, 0.5])
+        faces[suffix] = Camera.from_fov(suffix, "pinhole", 256, 256, 90.0, T)
+    composed = virtual.compose(fish, faces, {k: render(c) for k, c in faces.items()})
+    direct = render(fish)
+    x = (np.arange(200) + 0.5 - fish.cx) / fish.fx
+    y = (np.arange(150) + 0.5 - fish.cy) / fish.fy
+    X, Y = np.meshgrid(x, y)
+    inside = np.hypot(X, Y) <= fish.max_theta - 0.05
+    same = np.all(np.abs(composed.astype(int) - direct.astype(int)) < 30, axis=2)
+    assert same[inside].mean() > 0.97                     # differences only on silhouettes (resampling)
+
+
+def test_panorama_puts_the_front_wall_in_the_middle_and_leaves_unseen_directions_black():
+    cam = front_cam(width=320, height=240, hfov=100.0, elev=0.0)
+    pano, src, names = panorama.render({"front": cam}, {"front": render(cam)}, T_BL, width=360, height=180)
+    assert tuple(pano[90, 180]) == SCENE[0][2] or tuple(pano[90, 180]) == SCENE[1][2]
+    assert src[90, 0] == -1 and pano[90, 0].sum() == 0           # straight behind: no camera
+
+
+def test_edge_refinement_recovers_a_perturbed_extrinsic():
+    true = front_cam(width=480, height=360, hfov=90.0)
+    image = render(true)
+    scan, _ = lidar_scan(rings=96, cols=900)
+    edges = calibrate.lidar_edges(scan)
+    bad = true.with_extrinsic(calibrate.perturb(true.T_lidar_cam, [1.5, -1.0, 1.0], [0.02, -0.01, 0.0]))
+    ang0, tr0 = calibrate.extrinsic_error(bad.T_lidar_cam, true.T_lidar_cam)
+    fixed, c0, c1 = calibrate.refine(bad, edges, image)
+    ang1, tr1 = calibrate.extrinsic_error(fixed.T_lidar_cam, true.T_lidar_cam)
+    assert c1 < c0 and ang1 < ang0 / 2 and ang1 < 0.8, (ang0, ang1, c0, c1)
+
+
+def test_calibration_file_round_trip(tmp_path):
+    cams = {"front": front_cam()}
+    p = tmp_path / "cal.yaml"
+    save_calibration(str(p), cams, {"platform": "sim"})
+    back = load_calibration(str(p))
+    assert np.allclose(back["front"].T_lidar_cam, cams["front"].T_lidar_cam) and back["front"].fx == cams["front"].fx
