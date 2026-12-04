@@ -33,9 +33,9 @@ Köprü (EXP_TERRAIN_009) ve harita değişmedi.
 
 ## Hipotez ve kabul ölçütleri
 
-Koşudan önce sabit (2026-12-04 05:20). Koşu sonrası değişmez.
+Koşudan önce sabit (2026-12-04 05:02). Koşu sonrası değişmez.
 
-1. `rover_simulation` dünya birim testleri hatasız (13 test; 05:15'te yerelde 13/13).
+1. `rover_simulation` dünya birim testleri hatasız (13 test; 05:02'de yerelde 13/13).
 2. `test_sim_terrain_ditch` ×5: **≥ 4/5 `PASSED`**:
    - a) hendeğin üstünden ve çukurun içinden hedefe, b) geri başlangıca;
    - `SUCCEEDED`, gerçek konumla ≤ 0.6 m.
