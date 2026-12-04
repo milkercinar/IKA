@@ -52,4 +52,49 @@ Süre yetmezse seri kısa kesilir, kaç koşu yapıldığı yazılır; kesik ser
 
 ## Sonuçlar
 
-(koşudan sonra)
+`~/ika_r18_runs/night/t013` (r12 `a0e326c`'de, dünya v0.10 06:59'da derlendi).
+
+### Ölçüt 1: birim testleri
+
+32/32 ve 13/13, koşudan önce geçti.
+
+### Ölçüt 2: hendek ×5 — **2 koşuda 0/2, ölçüt düştü**. Seri 2. koşudan sonra kesildi (07:10)
+
+- İki düşüş sonrası kalan 3 koşu 4/5'e ulaşamazdı. Bu yüzden sonucu değiştiremezdi.
+- Negatif ×3 (ölçüt 3) koşulmadı. Köprü bu deneyle zaten benimsenmiyor.
+
+| Koşu | a) hedefe | b) geri | Aracın durduğu yer | Konum hatası (en çok) |
+|---|---|---|---|---|
+| 1 | `ABORTED`, hedefe 9.95 m | `SUCCEEDED`, 0.15 m | `base_link` x 146.13: hendeğin (145.84–146.14) tam üstünde | 0.67 m (dönüşte) |
+| 2 | `ABORTED`, hedefe 9.34 m | `ABORTED`, 9.74 m | `base_link` x 146.74: palet ortası B güvertesinde, gövde arka ucu (x −0.7) hendeğin son 0.1 m'sinde | 0.12 m |
+
+**Hendek bu deneyde geçildi; düşüren şey çukur.**
+
+Köprü hendeği açtı:
+
+- planlayıcı hendekten geçen yol verdi;
+- araç hendeği aştı: koşu 2'de palet ortası 0.6 m ötede B güvertesinde, en büyük yunuslama 10°.
+
+Düşüren şey çukurun (20° iniş) başındaki "gölge":
+
+- Her iki koşuda B güvertesindeyken planlayıcı hedefe yol bulamadı. Önce `GridBased` (0.5 m), sonra `GridBasedApproach` (5 m) da düştü ("failed to create plan with tolerance 5.00").
+- Çukur hücrelerinin %17–18'i geçilmez.
+- Görüş geometrisi:
+  - LiDAR güverteden ~0.59 m yüksekte (`sandbox_dimensions.yaml` `lidar_link` z 0.466 + `base_link` 0.12; yer tutucu);
+  - 20°'lik bir iniş ancak LiDAR kenara `0.59 / tan 20° ≈ 1.6 m`'den yakınken görülür;
+  - daha uzaktan iniş yüzeyi hiç dönüş vermez ve **gölge** sayılır (geçilmez; uçurum ile ayırt edilemez).
+- Araç kenara ~2.9 m'deydi (LiDAR ~2.2 m).
+- Hedef (156.08) çukur kenarından (149.64) 6.4 m ötede. "Hedefe en yakın ulaşılabilir nokta" kuralı yalnız 5 m'lik kareye bakıyor. Kenara yaklaşıp bakacak bir hedef bulunamadı; araç yerinde kaldı.
+
+Koşu 2'deki b) düşüşü ayrı bir bulgu:
+
+- B güvertesinde 180° dönerken harita kapısı dönüşü kesti: "turn zeroed (mapped obstacle in the turning sweep at (9.0, 0.4))". Bu nokta hendek hücresi, aracın arka köşesinin süpürdüğü yer.
+- Hendek, araç geçtikten sonra o satırda yeniden geçilmez görünüyor (köprü düştü ya da basamak). Hangisi olduğu günlükten ayrılamadı. Katman dökümüyle (`debug_dir`) bakılacak.
+
+Ölçüt 3 (negatif ×3) koşulmadı.
+
+### Karar
+
+- Ön kayıtlı kurala göre köprü **kapalı kalır** (`night/deliver-2`'de `bridge_max_gap_m: 0.0`).
+- İniş şartı (`bridge_landing_m: 0.4`) birim testli olarak tabanda kalır; köprü kapalıyken etkisiz.
+- Sonraki deney EXP_TERRAIN_014: aynı aday + "yaklaşıp bak" (yaklaşma toleransı 5 → 10 m).
