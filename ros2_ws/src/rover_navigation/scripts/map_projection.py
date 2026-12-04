@@ -111,6 +111,8 @@ class MapProjection(Node):
         # bridge_cost; 0 = off (every gap is a step/shadow hazard as before).
         self.bridge_cells = int(math.floor(param("bridge_max_gap_m", 0.0) / self.res + 1e-6))
         self.bridge_cost = float(param("bridge_cost", 0.9))
+        # 2026-12-04 pit-edge finding: each edge must continue outwards this far at its level (0 = no check).
+        self.bridge_landing_cells = int(math.ceil(param("bridge_landing_m", 0.0) / self.res - 1e-6))
         self.shadow_r_min = param("shadow_range_min_m", 1.0)
         self.shadow_r_max = param("shadow_range_max_m", 4.0)
         self.shadow_half_fov = math.radians(param("shadow_half_fov_deg", 60.0))
@@ -397,7 +399,8 @@ class MapProjection(Node):
                                                 end_ok=np.isfinite(self.near_lowest),
                                                 unseen_ok=(self.in_view >= self.shadow_min_views) & ~self.driven,
                                                 end_max=self.base_z + self.overhead_above_base,
-                                                floor_max=rover_ground - self.max_step)
+                                                floor_max=rover_ground - self.max_step,
+                                                landing_cells=self.bridge_landing_cells)
         observed = observed | bridged
         # Local ground is the lowest return in a small window. Where that is more
         # than the obstacle band above the lowest return in a wider window, the
