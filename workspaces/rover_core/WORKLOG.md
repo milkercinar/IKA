@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-12-04 (öğleden sonra) - Rampa afallaması yeniden üretildi; gölge hafızası adayı tüm ölçütleri geçti
+
+- İnsan sorumlu: Oğuzhan Elmas ("rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti"; "tamam hadi başla o zaman")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı (dallar `feature/ramp-over`, `feature/shadow-memory`)
+- Yapılanlar:
+  - Keşif testi `test_sim_ramp_over` (hedef rampanın karşısında). EXP_NAV_004: 25°'de 5–6 tırmanış, 905 s'de hedefe ulaşmıyor; 15° geçiyor.
+  - Sebep: gölge kuralı aracın seviyesine bağlı; tepede iniş geçilmez, etekte "örtülü/bilinmiyor". Planlayıcı rampa üstü ile yandan dolaşma arasında gidip geliyor.
+  - EXP_NAV_005 gölge hafızası (`shadow_memory`): 25° 3/3 (1 geri dönüş, 141–156 s), 15° 1/1, eğim 1/1, dağ 2/2, negatif 1/1 (en yakın 1.07/1.08 m). Uçurum altı görevi ilk kez başarılı.
+- Sonuç: aday `origin/feature/shadow-memory`'de, `develop` için Oğuzhan'ın onayı bekleniyor.
+
 ## 2026-12-04 (öğle) - Gece ADR'si kabul; algı yönü, RTK baz istasyonu, renklendirme arayüzü; EXP_TERRAIN_019 benimsenmedi
 
 - İnsan sorumlu: Oğuzhan Elmas ("1-tamam"; "rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti"; görüntü işleme, RTK baz, kamera/arayüz kararları)

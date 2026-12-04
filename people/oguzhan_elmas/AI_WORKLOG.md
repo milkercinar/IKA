@@ -4,6 +4,38 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-04 (öğleden sonra) — PLATFORM-VEG-065 — Rampa "afallaması" yeniden üretildi; gölge hafızası adayı (EXP_NAV_005) tüm ölçütleri geçti
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (kayıtlar). Kod adayı yalnız `origin/feature/shadow-memory`'de; `develop` davranışı değişmedi, Oğuzhan'ın onayı bekleniyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - Gözlem: "rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti".
+  - Başlatma: "tamam hadi başla o zaman".
+- İstek ve kapsam: rampa afallamasını yeniden üretmek ve düzeltmek; kamera konuşmasını kayda geçirmek.
+- Başlangıç durumu: mevcut eğim testi hedefi yalnız platformun üstüne koyuyordu; "rampanın karşısına geç" hiç sınanmamıştı.
+- Ayrıntılı yapılanlar:
+  - Keşif testi `test_sim_ramp_over` (EXP_NAV_004). Hedef rampanın karşısında; 25° hedefi bir kayaya düştüğü için 2 m kaydırıldı.
+  - 25°: 905 s'de hedefe ulaşmadı, 5–6 kez tepeye çıkıp geri döndü. Kurtarma yok; planlayıcı iki yol arasında gidip geliyor. 15°: geçti (99 s).
+  - Sebep: gölge (görülmemiş olası düşüş) kuralı aracın seviyesine bağlı. Tepede iniş tarafı geçilmez, etekte aynı yer "örtülü/bilinmiyor".
+  - EXP_NAV_005 gölge hafızası: gölge, hücre görülene ya da üstünden sürülene kadar kalır.
+    - 25° 3/3 `SUCCEEDED`, her koşuda 1 geri dönüş, 141–156 s. Araç yandan dolaşıyor, rampanın üstünden geçmiyor.
+    - 15° 1/1, eğim 1/1, dağ 2/2, negatif 1/1 (en yakın 1.07/1.08 m).
+    - Uçurum altı görevi ilk kez başarılı (önceki 5 koşuda hiç).
+  - Kamera düzeni konuşması plan belgesine (§5.1) geçti.
+- Değiştirilen/oluşturulan dosyalar:
+  - aday dallarda: `rover_bringup/test/test_sim_ramp_over.py`, `rover_navigation/{scripts/terrain_hazards.py, scripts/map_projection.py, config/map_projection.yaml, test/test_terrain_hazards.py}`;
+  - teslimde: `workspaces/rover_core/experiments/{EXP_NAV_004,EXP_NAV_005}.md`, `docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md`, `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, bu dosya.
+- Kararlar ve contract etkisi: sözleşmeler değişmedi. Gölge hafızası bir güvenlik zinciri değişikliği (daha çok hücre geçilmez kalır); `develop` için Oğuzhan'ın onayı gerekir.
+- Doğrulama: `test_terrain_hazards` 33/33, `rover_navigation` Python 49/49 (aday dalda); yerel CI doğrulayıcıları 6/6; sim serileri `~/ika_r18_runs/night/t004a–c`, `t005a1–3`, `t005b`, `t005`.
+- Çalıştırılmayanlar: hendek, ot ve düz/pürüzlü şerit gerilemesi; `colcon test` tamamı.
+- Git teslimi: kayıtlar `origin/develop`'a fast-forward; `origin/feature/ramp-over`, `origin/feature/shadow-memory` gönderildi; `main` değişmedi.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD:
+  - gölge hafızası, bir kez yanlış görülen gölgeyi de görülene kadar tutar; dar geçitlerde yol kapatabilir (dağ ve eğimde görülmedi);
+  - 25° rampanın üstünden geçiş hâlâ yok.
+- Sonraki adım: Oğuzhan'ın EXP_NAV_005 onayı → kenara yaklaşıp bakarak rampanın üstünden geçiş → kamera düzenlerinin sim karşılaştırması (R17).
+
 ## 2026-12-04 (öğle) — PLATFORM-VEG-065 / R17 hazırlığı — Gece kararı kabul, algı yönü (görüntü işleme), RTK baz istasyonu, renklendirme arayüzü; EXP_TERRAIN_019 benimsenmedi
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (`night/deliver-2` → `origin/develop` fast-forward; bu kaydı taşıyan commit).

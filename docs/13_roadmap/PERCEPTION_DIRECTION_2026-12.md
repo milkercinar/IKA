@@ -15,7 +15,7 @@ Hepsi simülasyonda görüldü; gerçek tankta hiçbiri ölçülmedi.
 
 | # | Problem | Kanıt | Kim / nasıl |
 |---|---|---|---|
-| 1 | Rampaya hedef verilince durup dönüyor, görevi iptal ediyor | Oğuzhan'ın gözlemi (EXP_NAV_003 sonu); henüz yeniden üretilmedi | Rover Core: yeniden üret, karar mantığını düzelt |
+| 1 | Rampaya hedef verilince durup dönüyor, görevi iptal ediyor | Yeniden üretildi (EXP_NAV_004): gölge kuralı aracın yüksekliğine göre değişiyor, planlayıcı iki yol arasında gidip geliyor. Düzeltme adayı gölge hafızası (EXP_NAV_005): 25° 3/3, gerileme yok; Oğuzhan'ın onayını bekliyor | Rover Core; sonraki adım: kenara yaklaşıp bakarak rampanın üstünden geçmek |
 | 2 | Engelin dibinde kilitlenme | EXP_NAV_003: Nav2 kurtarmaları bulunduğu pozu denetliyor; harita kapısı dönüşü ve görülmemiş zemine geri gitmeyi kesiyor | Rover Core |
 | 3 | 30° rampada dönerken yalpa kilidi | EXP_TERRAIN_008; sınır 27° | Rover Core + mekanik (kütle merkezi) |
 | 4 | Hendek yığını negatif engellere fazla yaklaşıyor | EXP_TERRAIN_019: hendek 4/5, ama negatif parkurda en yakın 0.84 m (kural ≥ 1.0 m) | Rover Core (aday dallarda) |
@@ -61,6 +61,18 @@ Tasarım: [HEMISPHERE_RGB_COLORIZATION.md](../15_research/HEMISPHERE_RGB_COLORIZ
    - eşleştirilen bütün kameraları **tek, çok geniş açılı (360° benzeri) sanal kamera** gibi görmek;
    - gerçek tankta da aynı arayüzle çalışılır; mekanik ekip yerleşimi buna göre çizer.
 4. Sonra görüntü işleme tarafına (İlker, Baran) yardım.
+
+### 5.1 Kamera yerleşimi konuşması (2026-12-04 öğle, karar değil)
+
+- Oğuzhan'ın düşündüğü düzen (7 birim):
+  - LiDAR'ın hemen arkasında hafif öne eğik 4 kamera: aşağı, yukarı, sağ, sol; tam ön hariç;
+  - gövde üst yüzeyinin ön köşelerinde sol/sağ 2 kamera: ileriyi, LiDAR'ın kapattığı ön ortayı görür;
+  - arkada 1 stereo kamera: arka görüş + derinlik. Gerekçe: arka zaten sürerken haritalanmış oluyor; stereo canlı derinlik ve değişiklik için.
+- Sayıyı azaltma seçenekleri:
+  - ara düzen (5 birim): 4'lü halka yerine LiDAR arkasında 2 balıkgözü + 2 ön köşe + arka stereo; ön köşeler ileriye stereo derinlik de verebilir;
+  - en az düzen (4 birim): 2 balıkgözü + LiDAR üstünde 1 ön kamera + arka stereo.
+- Karar yolu: üç düzen sim tankına ayar dosyasıyla takılır. Ölçülenler: renklenebilen LiDAR noktası oranı (ön orta, yakın zemin, yanlar, yukarı), yakın nesnede renk kayması, ön ortada derece başına piksel. Her düzenin 360° sanal görüntüsü gösterilir. Sayıyı Oğuzhan seçer, ürünler ondan sonra birlikte seçilir.
+- Açık: halka kameralarının yönü (yukarı/aşağı/sol/sağ ya da çapraz); ön kameranın canlı çalışması; Jetson taşıyıcı kartı ve kamera arayüzü (GMSL2/USB3/Ethernet); bütçe; ön modülün köşe kameralarını kapatıp kapatmadığı (CAD).
 
 ## 6. Sıra
 
