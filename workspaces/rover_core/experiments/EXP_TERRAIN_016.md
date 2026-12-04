@@ -69,4 +69,22 @@ Süre yetmezse seri kısa kesilir, kaç koşu yapıldığı yazılır; kesik ser
 
 ## Sonuçlar
 
-(koşudan sonra)
+`~/ika_r18_runs/night/t016`, r12 `901e270`.
+
+### Ölçüt 1
+
+Doğrulayıcılar 6/6 (bu dalda).
+
+### Ölçüt 2: hendek ×5 — **2 koşuda 0/2, seri kesildi** (07:55)
+
+| Koşu | a) | Durduğu yer | Konum hatası | "collision ahead" (başlangıçta / toplam) |
+|---|---|---|---|---|
+| 1 | `ABORTED`, 9.44 m | x 146.64 | 0.17 m | 32 / 214 |
+| 2 | `ABORTED`, 9.41 m | x 146.68 | 0.18 m | 32 / 218 |
+
+- **Hipotez tutmadı.** Takılma, tarama değişikliğiyle de aynı yerde (hendeğin hemen ötesi, aracın arka ucu hendeğin üstünde). Silinmeyen tarama işareti asıl sebep değil.
+  - Koşu 2'de harita kapısı "turn zeroed (mapped obstacle in the turning sweep at (9.2, −0.0))". Bir hendek hücresi `/mapping/traversability`'de yeniden geçilmez. Aynı bulgu 013-2 (9.0, 0.4), 014-2 (8.8, −0.6) ve 015-2 dönüşünde (8.9/9.0, −0.6) de var.
+- **Gerileme:** her iki koşuda da araç başlangıçta kıpırdamadan önce 32 kez "collision ahead" ve bir anlık "spin failed". Önceki serilerin hiçbir koşusunda yok (0/4). Tarama değişikliğinin yan etkisi; nedeni incelenmedi.
+- Ölçüt 3–5 koşulmadı. Aday **benimsenmedi**; ADR önerilmez.
+
+Sonraki adım: aracın arka ucu hendeğin üstündeyken hendek hücrelerinin neden yeniden geçilmez olduğu. EXP_TERRAIN_015 adayıyla, katman dökümü ve maliyet haritası kaydıyla tanı koşusu (`t016diag`).
