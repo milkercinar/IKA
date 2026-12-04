@@ -2,8 +2,8 @@
 
 The LiDAR does not see most of its own vehicle, so the depth buffer cannot stop a ground point behind the hull
 from taking the hull's colour (seen in EXP_COLOR_003: downward fisheye faces see hull, tracks and front module).
-The vehicle's boxes and cylinders (URDF visuals, all fixed joints) are sampled densely on their surfaces,
-projected into the camera and the hit pixels closed and grown. Simulation: from the generated URDF. Real tank:
+The vehicle's boxes and cylinders (URDF visuals, all fixed joints) are filled into the image as small projected
+quads (plus dense surface samples near the edge of the view), then closed and grown. Simulation: from the generated URDF. Real tank:
 the same from the CAD-based URDF or drawn by hand in the calibration tool, saved as <camera>_mask.png.
 """
 
@@ -86,11 +86,50 @@ def surface_points(kind: str, dims, step: float = 0.005) -> np.ndarray:
     return np.concatenate([side] + caps)
 
 
-def mask(cam, shapes: list, T_base_lidar: np.ndarray, grow_px: int = 4, step: float = 0.005) -> np.ndarray:
-    """Boolean (H, W) mask, True where the camera sees the vehicle (shapes in the base frame)."""
+def surface_quads(kind: str, dims, cell: float = 0.02) -> np.ndarray:
+    """(Q, 4, 3) small quads covering the shape's surface (cylinder caps as fan quads)."""
+    quads = []
+    if kind == "box":
+        for ax in range(3):
+            for sgn in (-0.5, 0.5):
+                a, b = [i for i in range(3) if i != ax]
+                na, nb = max(1, math.ceil(dims[a] / cell)), max(1, math.ceil(dims[b] / cell))
+                ua = np.linspace(-dims[a] / 2, dims[a] / 2, na + 1)
+                ub = np.linspace(-dims[b] / 2, dims[b] / 2, nb + 1)
+                for i in range(na):
+                    for j in range(nb):
+                        q = np.zeros((4, 3))
+                        q[:, ax] = sgn * dims[ax]
+                        q[:, a] = [ua[i], ua[i + 1], ua[i + 1], ua[i]]
+                        q[:, b] = [ub[j], ub[j], ub[j + 1], ub[j + 1]]
+                        quads.append(q)
+        return np.array(quads)
+    rad, length = dims
+    nt = max(8, math.ceil(2 * math.pi * rad / cell))
+    nz = max(1, math.ceil(length / cell))
+    th = np.linspace(0, 2 * math.pi, nt + 1)
+    zz = np.linspace(-length / 2, length / 2, nz + 1)
+    c, s_ = np.cos(th), np.sin(th)
+    for i in range(nt):
+        for j in range(nz):
+            quads.append([[rad * c[i], rad * s_[i], zz[j]], [rad * c[i + 1], rad * s_[i + 1], zz[j]],
+                          [rad * c[i + 1], rad * s_[i + 1], zz[j + 1]], [rad * c[i], rad * s_[i], zz[j + 1]]])
+        for z in (-length / 2, length / 2):
+            quads.append([[0, 0, z], [rad * c[i], rad * s_[i], z], [rad * c[i + 1], rad * s_[i + 1], z], [0, 0, z]])
+    return np.array(quads, float)
+
+
+def mask(cam, shapes: list, T_base_lidar: np.ndarray, grow_px: int = 4, step: float = 0.005,
+         cell: float = 0.02) -> np.ndarray:
+    """Boolean (H, W) mask, True where the camera sees the vehicle (shapes in the base frame).
+
+    Surfaces are filled as small projected quads (a part a few centimetres from the lens covers half the image;
+    point samples alone left it a sparse dot grid, EXP_COLOR_002 attempt 4), plus the point samples for quads that
+    straddle the edge of the field of view."""
     import cv2
     T_lb = np.linalg.inv(T_base_lidar)
     m = np.zeros((cam.height, cam.width), np.uint8)
+    lim = 4 * max(cam.width, cam.height)
     for T, kind, dims in shapes:
         p = surface_points(kind, dims, step)
         p = p @ T[:3, :3].T + T[:3, 3]
@@ -101,6 +140,22 @@ def mask(cam, shapes: list, T_base_lidar: np.ndarray, grow_px: int = 4, step: fl
             u = np.clip(np.round(uv[:, 0]).astype(int), 0, cam.width - 1)
             v = np.clip(np.round(uv[:, 1]).astype(int), 0, cam.height - 1)
             m[v, u] = 1
+        q = surface_quads(kind, dims, cell)
+        if not len(q):
+            continue
+        qp = q.reshape(-1, 3) @ T[:3, :3].T + T[:3, 3]
+        qp = qp @ T_lb[:3, :3].T + T_lb[:3, 3]
+        quv, _, _ = cam.project(qp)
+        pc = cam.to_camera(qp)
+        if cam.model == "pinhole":
+            ok = pc[:, 2] > 1e-3
+        else:
+            rng = np.linalg.norm(pc, axis=1)
+            ok = (np.arccos(np.clip(pc[:, 2] / np.maximum(rng, 1e-12), -1, 1)) <= cam.max_theta) & (rng > 1e-6)
+        ok = ok.reshape(-1, 4).all(1)
+        quv = np.clip(quv.reshape(-1, 4, 2), -lim, lim)
+        for poly in quv[ok]:
+            cv2.fillConvexPoly(m, np.round(poly).astype(np.int32), 1)
     k = 2 * grow_px + 1
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
     m = cv2.dilate(m, np.ones((k, k), np.uint8))

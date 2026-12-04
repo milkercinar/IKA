@@ -291,3 +291,12 @@ def test_photometric_refinement_against_a_true_reference():
     a0, _ = calibrate.extrinsic_error(bad.T_lidar_cam, true_b.T_lidar_cam)
     a1, _ = calibrate.extrinsic_error(fixed.T_lidar_cam, true_b.T_lidar_cam)
     assert shared >= 200 and a1 < 0.5 and a1 < a0 / 3, (shared, a0, a1)
+
+
+def test_body_mask_fills_a_part_right_in_front_of_the_lens():
+    """A box 5 cm in front of a camera covers most of the image; the mask must be solid, not a dot grid."""
+    from rover_colorization import bodymask
+    cam = front_cam(width=320, height=240, hfov=90.0, xyz=(0.60, 0.0, 0.55), elev=0.0)
+    shapes = [(transform(np.eye(3), [0.66, 0.0, 0.55]), "box", [0.02, 0.3, 0.3])]
+    m = bodymask.mask(cam, shapes, T_BL, grow_px=1)
+    assert m[60:180, 80:240].mean() > 0.99, m.mean()
