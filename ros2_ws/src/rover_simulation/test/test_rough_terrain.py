@@ -263,7 +263,9 @@ def test_v012_walled_ramp_lane_adds_only_its_own_models_and_the_only_way_is_over
     v010 = {**CONFIG, "courses": {k: v for k, v in CONFIG["courses"].items() if k != "walled_ramp"},
             "starts": {k: v for k, v in CONFIG["starts"].items() if k != "walled_ramp"}}
     models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
-    before, (sdf, manifest, _) = models(gen.generate(v010)[0]), gen.generate(CONFIG)
+    v012 = {**CONFIG, "courses": {**CONFIG["courses"], "walled_ramp": {
+        k: v for k, v in CONFIG["courses"]["walled_ramp"].items() if k != "posts"}}}   # v0.13 posts: own test
+    before, (sdf, manifest, _) = models(gen.generate(v010)[0]), gen.generate(v012)
     after = models(sdf)
     assert set(before) <= set(after) and all(after[k] == v for k, v in before.items())
     assert set(after) - set(before) == {"walled_ramp_up", "walled_ramp_top", "walled_ramp_down", "walled_ramp_wall_s",
@@ -285,3 +287,27 @@ def test_v012_walled_ramp_lane_adds_only_its_own_models_and_the_only_way_is_over
     assert math.isclose(lane["x_up"][1] - lane["x_up"][0], run, abs_tol=1e-3)
     assert math.isclose(lane["x_down"][1] - lane["x_down"][0], run, abs_tol=1e-3)
     assert math.hypot(220.0 - cfg["origin"][0], 0.0 - oy) > 160.0           # far from the Z6 plain start
+
+
+def test_v013_walled_ramp_posts_stand_on_the_side_walls_outside_the_lane_and_nothing_else_changes():
+    """EXP_NAV_006: v0.13 adds only seeded posts on the walled ramp lane's side wall tops (LiDAR features along
+    the walled corridor, as the ditch lane's v0.11); every other model is byte-identical, no post is in the lane."""
+    cfg = CONFIG["courses"]["walled_ramp"]
+    v012 = {**CONFIG, "courses": {**CONFIG["courses"], "walled_ramp": {k: v for k, v in cfg.items() if k != "posts"}}}
+    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
+    before, sdf = models(gen.generate(v012)[0]), gen.generate(CONFIG)[0]
+    after = models(sdf)
+    assert all(after[k] == v for k, v in before.items())
+    added = set(after) - set(before)
+    assert added and all(name.startswith("walled_ramp_post_") for name in added)
+    posts = [b for b in boxes(sdf) if b[0].startswith("walled_ramp_post_")]
+    assert {name.split("_")[3] for name, *_ in posts} == {"s", "n"}
+    half, oy, hw = cfg["lane_width_m"] / 2, cfg["origin"][1], cfg["wall_height_m"]
+    lo, hi = cfg["posts"]["height_m"]
+    walls = {name: (x, sx) for name, x, y, z, p, sx, sy, sz in boxes(sdf) if name.startswith("walled_ramp_wall_")}
+    x_w = walls["walled_ramp_wall_w"][0] + walls["walled_ramp_wall_w"][1] / 2
+    x_e = walls["walled_ramp_wall_e"][0] - walls["walled_ramp_wall_e"][1] / 2
+    for name, x, y, z, p, sx, sy, sz in posts:
+        assert abs(y - oy) - sy / 2 >= half - 1e-3                      # outside the lane
+        assert math.isclose(z - sz / 2, hw, abs_tol=1e-3) and lo - 1e-3 <= sz <= hi + 1e-3   # stands on the wall top
+        assert x_w - 1e-3 <= x - sx / 2 and x + sx / 2 <= x_e + 1e-3

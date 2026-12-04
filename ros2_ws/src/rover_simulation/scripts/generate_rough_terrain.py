@@ -655,6 +655,19 @@ def walled_ramp(w: World, cfg):
         w.box(f"walled_ramp_wall_{side}", ((x_w + x_e) / 2, sy, hw / 2), (0, 0, 0), (x_e - x_w, ew, hw), "wall")
     for side, sx in (("w", x_w - ew / 2), ("e", x_e + ew / 2)):
         w.box(f"walled_ramp_wall_{side}", (sx, oy, hw / 2), (0, 0, 0), (ew, width + 2 * ew, hw), "wall")
+    posts = cfg.get("posts")
+    if posts:
+        # v0.13 (EXP_NAV_006 baseline, 2026-12-04): the smooth walls made a featureless corridor; GLIM slid along
+        # it (map pose error 1.75 m and 2.79 m, many rejected map -> odom corrections) and both baseline runs
+        # failed before the ramp question was asked. As in the ditch lane's v0.11 (EXP_TERRAIN_015), seeded posts
+        # of irregular spacing and height stand on the side walls' tops, outside the lane; nothing inside it.
+        prng = np.random.default_rng(posts["seed"])
+        for side, sy in (("s", oy - half - ew / 2), ("n", oy + half + ew / 2)):
+            px, k = x_w + float(prng.uniform(*posts["spacing_m"])) / 2, 0
+            while px < x_e - posts["size_m"] / 2:
+                ph = float(prng.uniform(*posts["height_m"]))
+                w.box(f"walled_ramp_post_{side}_{k}", (px, sy, hw + ph / 2), (0, 0, 0), (posts["size_m"], ew, ph), "wall")
+                px, k = px + float(prng.uniform(*posts["spacing_m"])), k + 1
     w.structures.append({"id": "walled_ramp", "kind": "ramp_lane_walled", "deg": cfg["deg"], "height_m": h,
                          "polygon": rect(ox, x_end, oy - half, oy + half),
                          "x_up": [ox, round(x_top, 4)], "x_top": [round(x_top, 4), round(x_top + plat, 4)],

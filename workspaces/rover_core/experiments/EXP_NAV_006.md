@@ -18,7 +18,7 @@ Dünya v0.12: yalnız yeni bir parkur eklendi, `walled_ramp` (x 140, y 185):
 - başlangıç cebi rampanın 4.5 m batısında, hedef cebi iniş eteğinin 5 m doğusunda; hedef etekten 2.5 m;
 - tek yol rampanın üstünden.
 
-Birim testi: v0.10'un bütün modelleri bayt bayt aynı, yalnız 7 yeni model. (v0.11 = duvar direkleri, yalnız `feature/ditch-posts` aday dalında.)
+Birim testi: v0.10'un bütün modelleri bayt bayt aynı, yalnız 7 yeni model (o an 14/14; ölçüt 1'deki "15/15" v0.13 testiyle sağlandı, aşağıda). (v0.11 = duvar direkleri, yalnız `feature/ditch-posts` aday dalında.)
 
 Yeni test `test_sim_ramp_walled.py` (lane_course): a) başlangıç → hedef, b) geri; `SUCCEEDED`, gerçek konumla ≤ 0.6 m.
 
@@ -47,5 +47,23 @@ Koşudan önce sabit (2026-12-04 14:36).
 - Fiziksel donanım: yok.
 
 ## Sonuçlar
+
+### Taban v0.12 ×2 (keşif, `r12` `4789cdd`, 2026-12-04 14:10–14:42) — parkur geçersiz
+
+| Koşu | Sonuç | Nerede bitti | En büyük konum hatası (harita, gerçeğe göre) |
+|---|---|---|---|
+| 1 | a) düştü | başlangıç cebinin yakınında; "map gate: forward zeroed (mapped hazard ahead)" | 1.75 m; `base_z` −0.38'e kaydı |
+| 2 | a) `ABORTED` (durum 6), 87 s | rampanın üstünde (z 0.80), hedefe 8.36 m | 2.79 m |
+
+- İki koşuda da `lio_map_bridge` art arda map → odom düzeltmesi reddetti (0.89–1.54 m).
+- Sebep rampa değil, **konum**: düz duvarlı 3 m koridorda GLIM kayıyor. Hendek koridorundaki (EXP_TERRAIN_014 koşu 1, 7.2 m) ile aynı tür bozulma.
+- Rampa sorusu hiç sorulamadı. Bu yüzden iki koşu da sayılmaz.
+
+### Sapma: dünya v0.13 (koşudan önce yazıldı, 2026-12-04 ~15:00)
+
+- Tek değişiklik dünyada: duvarlı rampa şeridinin yan duvarlarının üstüne, **şeridin dışında**, tohumlu direkler.
+  - Tarif hendek şeridinin v0.11 direkleriyle aynı (EXP_TERRAIN_015): 0.25 m kesit, aralık 0.8–2.0 m, yükseklik 0.3–0.9 m, tohum 20261205.
+- Birim testi: v0.12'nin bütün modelleri bayt bayt aynı, yalnız `walled_ramp_post_*` eklendi, hiçbiri şeritte değil. Dünya testleri **15/15**.
+- Davranış kodu değişmedi (`develop` `c37bf8c`). Ölçütler 2–4 aynen geçerli: taban v0.13 ×2 (keşif). Yine konumdan düşerse parkur yeniden ele alınır, rampa adayına geçilmez.
 
 @@R@@

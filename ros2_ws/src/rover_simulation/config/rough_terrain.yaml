@@ -1,6 +1,6 @@
 schema_version: "1.0"
 status: simulation_only
-revision: rough_terrain_v0.12   # v0.12 (2026-12-04, EXP_NAV_006): walled 25 deg ramp lane at x 140, y 185 (over the ramp is the only way; v0.11 = ditch wall posts, candidate branch feature/ditch-posts only), nothing else changed; v0.10 (2026-12-04): ditch lane walled around its start pocket and deck (EXP_TERRAIN_012), nothing else changed; v0.9 (2026-12-03 night): ditch lane (raised deck, 0.3 m trench, 20 deg dip, EXP_TERRAIN_009), 30 m south of the low grass lane, existing objects unchanged; v0.8 (2026-12-03): low grass lane (5-12 cm, dense) with hidden stakes (EXP_VEG_002), south of the tall grass lane, existing objects unchanged; v0.7 (2026-12-02): tall grass lane with hidden rigid stakes (V2, VEGETATION_TRAVERSABILITY.md), south of the R18 lanes, own feature margin; existing objects unchanged; v0.6 (2026-11-30): ground 800 m, featureless plain start (Z6, R18.2), rough field lane (Z1 micro relief + Z2 gravel, R18.3); v0.5 (2026-11-29): a feature margin west of the scatter area; v0.4 (2026-11-26): trees on the mountain apron, trees/rocks on the dome top; v0.3: boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
+revision: rough_terrain_v0.13   # v0.13 (2026-12-04, EXP_NAV_006): seeded posts on the walled ramp lane's side wall tops (baseline failed from GLIM corridor drift), nothing else changed; v0.12 (2026-12-04, EXP_NAV_006): walled 25 deg ramp lane at x 140, y 185 (over the ramp is the only way; v0.11 = ditch wall posts, candidate branch feature/ditch-posts only), nothing else changed; v0.10 (2026-12-04): ditch lane walled around its start pocket and deck (EXP_TERRAIN_012), nothing else changed; v0.9 (2026-12-03 night): ditch lane (raised deck, 0.3 m trench, 20 deg dip, EXP_TERRAIN_009), 30 m south of the low grass lane, existing objects unchanged; v0.8 (2026-12-03): low grass lane (5-12 cm, dense) with hidden stakes (EXP_VEG_002), south of the tall grass lane, existing objects unchanged; v0.7 (2026-12-02): tall grass lane with hidden rigid stakes (V2, VEGETATION_TRAVERSABILITY.md), south of the R18 lanes, own feature margin; existing objects unchanged; v0.6 (2026-11-30): ground 800 m, featureless plain start (Z6, R18.2), rough field lane (Z1 micro relief + Z2 gravel, R18.3); v0.5 (2026-11-29): a feature margin west of the scatter area; v0.4 (2026-11-26): trees on the mountain apron, trees/rocks on the dome top; v0.3: boulders/trees on the steep mountain flanks; v0.2: solid ramps, mountain scaled 0.7 (gentle 12 deg corridor to the top)
 evidence_source: generic_mountainous_rocky_terrain_assumption_not_site_survey
 # MVP R16 rough-terrain test world (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı",
 # docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md). Every course has real
@@ -180,6 +180,9 @@ courses:
     goal_from_foot_m: 2.5
     wall_height_m: 2.0           # 1.0 m above the platform
     wall_thickness_m: 0.3
+    # v0.13 (EXP_NAV_006 baseline invalid: GLIM corridor drift): seeded posts on the side walls' tops, outside the
+    # lane, same recipe as the ditch lane's v0.11 posts (EXP_TERRAIN_015). Placeholders.
+    posts: {seed: 20261205, size_m: 0.25, spacing_m: [0.8, 2.0], height_m: [0.3, 0.9]}
   rocks:             # P8: seeded rock field on flat ground
     origin: [-30.0, 40.0]
     size_m: [12.0, 12.0]
