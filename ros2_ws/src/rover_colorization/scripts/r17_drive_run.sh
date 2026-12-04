@@ -24,9 +24,9 @@ done
 echo "ready=$ok after $((i * 3)) s" | tee "$OUT/run.txt"
 if [ $ok = 1 ]; then
   sleep "${R17_SETTLE:-15}"
-  python3 "$HERE/r17_drive_record.py" "$OUT/rec" "$OUT/rig.yaml" 52 > "$OUT/record.log" 2>&1 &
+  python3 "$HERE/r17_drive_record.py" "$OUT/rec" "$OUT/rig.yaml" 45 > "$OUT/record.log" 2>&1 &
   RP=$!
-  sleep 2
+  sleep 5
   python3 "$HERE/r17_drive_cmd.py" > "$OUT/cmd.log" 2>&1
   wait $RP
   cat "$OUT/record.log" | tee -a "$OUT/run.txt"

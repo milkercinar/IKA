@@ -83,32 +83,37 @@ def compensated(T_lidar_cam: np.ndarray, T_base_lidar: np.ndarray, T_wb_scan: np
 
 
 class VoxelColors:
-    """Running per-voxel colour mean and spread over all scans (spread = how much the scans disagree)."""
+    """Per-voxel colour over all scans: each scan contributes one mean colour per voxel; the spread is the colour
+    standard deviation between scans (misalignment and timing errors raise it)."""
 
     def __init__(self, voxel: float):
         self.voxel = voxel
-        self.acc = {}
+        self.parts = []
 
     def add(self, pts_world: np.ndarray, rgb: np.ndarray, painted: np.ndarray) -> None:
         keys = np.floor(pts_world / self.voxel).astype(np.int64)
-        for k, c, p in zip(map(tuple, keys), rgb.astype(float), painted):
-            a = self.acc.get(k)
-            if a is None:
-                a = self.acc[k] = [0, np.zeros(3), np.zeros(3), 0]   # painted n, sum, sum sq, lidar hits
-            a[3] += 1
-            if p:
-                a[0] += 1
-                a[1] += c
-                a[2] += c * c
+        uk, inv, cnt = np.unique(keys, axis=0, return_inverse=True, return_counts=True)
+        inv = inv.ravel()
+        npaint = np.bincount(inv, weights=painted.astype(float), minlength=len(uk))
+        mean = np.zeros((len(uk), 3))
+        for c in range(3):
+            mean[:, c] = np.bincount(inv, weights=np.where(painted, rgb[:, c].astype(float), 0.0),
+                                     minlength=len(uk))
+        mean /= np.maximum(npaint, 1)[:, None]
+        self.parts.append((uk, mean, npaint > 0, cnt))
 
     def result(self):
         """(centres (M, 3), mean rgb (M, 3) uint8, painted (M,) bool, spread (M,) rgb std, hits (M,))."""
-        keys = np.array(list(self.acc.keys()), float)
-        vals = list(self.acc.values())
-        n = np.array([v[0] for v in vals], float)
-        s = np.array([v[1] for v in vals])
-        ss = np.array([v[2] for v in vals])
-        mean = s / np.maximum(n, 1)[:, None]
-        var = np.maximum(ss / np.maximum(n, 1)[:, None] - mean ** 2, 0).mean(1)
-        return ((keys + 0.5) * self.voxel, np.clip(np.round(mean), 0, 255).astype(np.uint8), n > 0,
-                np.where(n >= 2, np.sqrt(var), np.nan), np.array([v[3] for v in vals]))
+        keys = np.concatenate([p[0] for p in self.parts])
+        mean = np.concatenate([p[1] for p in self.parts])
+        pnt = np.concatenate([p[2] for p in self.parts]).astype(float)
+        hits = np.concatenate([p[3] for p in self.parts]).astype(float)
+        uk, inv = np.unique(keys, axis=0, return_inverse=True)
+        inv = inv.ravel()
+        n = np.bincount(inv, weights=pnt, minlength=len(uk))
+        s = np.stack([np.bincount(inv, weights=mean[:, c] * pnt, minlength=len(uk)) for c in range(3)], 1)
+        ss = np.stack([np.bincount(inv, weights=mean[:, c] ** 2 * pnt, minlength=len(uk)) for c in range(3)], 1)
+        m = s / np.maximum(n, 1)[:, None]
+        var = np.maximum(ss / np.maximum(n, 1)[:, None] - m ** 2, 0).mean(1)
+        return ((uk + 0.5) * self.voxel, np.clip(np.round(m), 0, 255).astype(np.uint8), n > 0,
+                np.where(n >= 2, np.sqrt(var), np.nan), np.bincount(inv, weights=hits, minlength=len(uk)))

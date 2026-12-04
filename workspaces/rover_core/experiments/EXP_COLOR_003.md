@@ -26,6 +26,7 @@ Gazebo
 - Git commit / branch: `feature/r17-camera-coverage`
 - World/environment: `ika_survey_field` (kanonik), headless, `navigation:=false`, kamera düzeni `r17_rig_renders.py` (iğne deliği görüntüleri %50 boyut, balıkgözü yüzleri 512 px, 2 Hz)
 - Komut: `r17_drive_run.sh OUT LAYOUT` (`chain30.sh`)
+- Ön kayıttan sonra, koşudan önce yapılan düzeltmeler (eşikler değişmedi; açıklık için): sürüş deseni ve kayıt süresi duvar saati yerine **simülasyon saatiyle** ölçülür, çünkü RTF ~0.3'te duvar saatiyle 45 s yalnız ~15 s sim eder ve eşik 1 yapı gereği tutmazdı. Kayıt 45 sim-s. Voksel biriktirme vektörel hâle getirildi; yayılım, tarama başına voksel ortalamalarının taramalar arası standart sapmasıdır.
 
 ## Kullanılan Donanım/Yazılım
 

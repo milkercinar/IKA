@@ -4,17 +4,17 @@
 Saves LiDAR scans (organized, LiDAR frame), the extra rig camera images (/sim/r17/cam/<name>/image) and the
 simulation ground-truth base pose. The colorizer later pairs every scan with the nearest image of each camera and
 moves the camera to the scan time with the poses (r17_drive_map.py). Simulation-only topics; nothing is published.
-Usage: r17_drive_record.py OUT_DIR RIG.yaml SECONDS [--scan-hz 2]
+SECONDS are simulation time (/clock). Usage: r17_drive_record.py OUT_DIR RIG.yaml SECONDS [--scan-hz 2]
 """
 
 import argparse
 import os
-import time
 
 import numpy as np
 import rclpy
 import yaml
 from nav_msgs.msg import Odometry
+from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image, PointCloud2
 from sensor_msgs_py import point_cloud2
@@ -37,7 +37,7 @@ def main():
     for c in rig["cameras"]:
         os.makedirs(os.path.join(a.out, "images", c["name"]), exist_ok=True)
     rclpy.init()
-    node = rclpy.create_node("r17_drive_record")
+    node = rclpy.create_node("r17_drive_record", parameter_overrides=[Parameter("use_sim_time", value=True)])
     poses, scans, counts = [], [], {c["name"]: 0 for c in rig["cameras"]}
     last = {"scan": -1e9}
 
@@ -70,8 +70,11 @@ def main():
     node.create_subscription(PointCloud2, "/sensors/lidar/points", on_scan, qos_profile_sensor_data)
     for c in rig["cameras"]:
         node.create_subscription(Image, f"/sim/r17/cam/{c['name']}/image", cam_cb(c["name"]), qos_profile_sensor_data)
-    end = time.monotonic() + a.seconds
-    while rclpy.ok() and time.monotonic() < end:
+    now = lambda: node.get_clock().now().nanoseconds * 1e-9
+    while rclpy.ok() and now() <= 0.0:
+        rclpy.spin_once(node, timeout_sec=0.1)
+    end = now() + a.seconds
+    while rclpy.ok() and now() < end:
         rclpy.spin_once(node, timeout_sec=0.1)
     np.save(os.path.join(a.out, "poses.npy"), np.array(poses, float))
     yaml.safe_dump({"rig": os.path.abspath(a.rig), "scans": len(scans), "poses": len(poses), "images": counts},
