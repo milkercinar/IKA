@@ -119,6 +119,8 @@ class MapProjection(Node):
         self.shadow_min_views = param("shadow_min_views", 3)
         # EXP_NAV_005 (adopted 2026-12-04): remember shadows until the cell returns or is driven (terrain_hazards.keep_shadows).
         self.shadow_memory_on = bool(param("shadow_memory", False))
+        # EXP_NAV_006 candidate 2: lethal band of this width around shadow / step cells (0 = off).
+        self.negative_halo_m = float(param("negative_halo_m", 0.0))
         self.ground_below_base = param("ground_below_base_m", 0.12)  # base_link above the ground it stands on
         self.step_range = param("step_range_m", 6.0)
         self.ground_min_share = param("ground_min_share", 0.1)
@@ -515,6 +517,9 @@ class MapProjection(Node):
             shadow, self.shadow_memory = th.keep_shadows(shadow, self.shadow_memory, observed | gap, self.driven)
         traversability[step] = 100
         traversability[shadow] = 100
+        if self.negative_halo_m > 0.0:
+            traversability[th.negative_halo(step | shadow, ground_seen & ~self.driven, self.res,
+                                            self.negative_halo_m)] = 100
         bridge = bridged & (traversability >= 0) & (traversability < 100)
         traversability[bridge] = np.maximum(traversability[bridge], int(round(99 * self.bridge_cost)))
         traversability[obstacle] = 100

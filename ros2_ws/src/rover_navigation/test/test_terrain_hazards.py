@@ -561,3 +561,18 @@ def test_keep_shadows_holds_a_drop_seen_from_above_until_the_cell_returns_or_is_
     driven[0, 3] = True                          # and the rover drove the other cell
     now, memory = th.keep_shadows(from_foot, memory, observed, driven)
     assert not now.any() and not memory.any()
+
+
+def test_negative_halo_marks_a_thin_band_round_edges_only_on_eligible_ground():
+    """EXP_NAV_006 candidate 2: a lethal band of radius_m round shadow / step cells, never on ineligible cells
+    (driven or unobserved), never the hazard itself; radius 0 is off."""
+    hazard = np.zeros((9, 9), bool)
+    hazard[4, 4] = True
+    eligible = np.ones((9, 9), bool)
+    eligible[4, 2] = False                                     # driven / unobserved stays as it is
+    halo = th.negative_halo(hazard, eligible, 0.2, 0.3)
+    assert not halo[4, 4] and not halo[4, 2]
+    assert halo[4, 5] and halo[5, 5] and halo[3, 4]            # 0.2 m and 0.28 m away
+    assert not halo[4, 6] and not halo[6, 6]                   # 0.4 m and 0.57 m away
+    assert not th.negative_halo(hazard, eligible, 0.2, 0.0).any()
+    assert not th.negative_halo(np.zeros((9, 9), bool), eligible, 0.2, 0.3).any()

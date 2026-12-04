@@ -746,3 +746,16 @@ class PermeableCover:
         new = np.where(decided, np.where(cover, self.COVER, self.LETHAL), np.where(kept, old, self.UNDECIDED))
         self.state[rows, cols] = np.where(evidence, new, old).astype(np.int8)
         return self.state
+
+
+def negative_halo(hazard: np.ndarray, eligible: np.ndarray, res: float, radius_m: float) -> np.ndarray:
+    """EXP_NAV_006 candidate 2: cells within radius_m of a negative-edge hazard (shadow or ground step). With a
+    wide approach square (GridBasedApproach 10 m) the "nearest reachable cell" to a goal behind such an edge is
+    the inscribed-radius limit at the edge itself: on the negative course the rover's body then entered the pit
+    polygon (0.88 m). Marking a thin band lethal keeps the approach point radius_m further back. Only eligible
+    cells (observed ground the rover has not driven) are marked; the hazard cells themselves are not returned."""
+    if radius_m <= 0.0 or not hazard.any():
+        return np.zeros_like(hazard)
+    from scipy.ndimage import distance_transform_edt
+    dist = distance_transform_edt(~hazard) * res
+    return eligible & ~hazard & (dist <= radius_m + 1e-9)
