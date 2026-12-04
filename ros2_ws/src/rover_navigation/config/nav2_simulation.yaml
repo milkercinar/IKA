@@ -314,9 +314,13 @@ planner_server:
     # a wider tolerance there broke flat-area surveys and the slope start (ADR 2026-11-29 R16 Dağ, item 5).
     # 5 m: a goal in the middle of a 1 m high 3 x 5 m platform (rough_terrain slopes) has its nearest reachable
     # ground 3.2-3.7 m away (edge step + inscribed radius), outside a 3 m square.
+    # EXP_TERRAIN_014 (candidate): 10 m. A 20 deg descent returns nothing until the LiDAR is within ~1.6 m of its
+    # edge (placeholder mount ~0.59 m above the ground); farther away it is a lethal shadow. In the ditch lane the
+    # goal lies 6.4 m beyond that edge, so no reachable cell was within 5 m and the rover never went close enough
+    # to look (EXP_TERRAIN_013 runs 1-2). NavFn still picks the reachable cell nearest the goal.
     GridBasedApproach:
       plugin: nav2_navfn_planner/NavfnPlanner
-      tolerance: 5.0
+      tolerance: 10.0
       use_astar: true
       allow_unknown: true
 
