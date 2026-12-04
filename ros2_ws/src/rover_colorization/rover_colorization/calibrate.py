@@ -10,6 +10,11 @@ Rig step (refine_rig): edge alignment is reliable only where the LiDAR sees many
 corner cameras over flat ground drifted to 2.5-3.9 deg (EXP_COLOR_002). Cameras with a sharp edge minimum become
 anchors, the others are refined photometrically against the colours the anchors give the shared points, and a
 camera with no evidence either way keeps its starting pose ("unobservable").
+
+Position (refine_rig position=True): a 5 cm mount error costs 3-6.5 colour-accuracy points that rotation alone
+cannot recover (EXP_COLOR_005). Anchors then also free their translation in a second edge search from the
+rotation result (edges at many depths separate translation from rotation), and the other cameras are refined
+photometrically in six degrees of freedom against those anchors.
 """
 
 from __future__ import annotations
@@ -164,39 +169,42 @@ def photometric_cost(cam: Camera, pts: np.ndarray, ref_rgb: np.ndarray, image: n
 
 
 def photometric_refine(cam: Camera, pts: np.ndarray, ref_rgb: np.ndarray, have_ref: np.ndarray, image: np.ndarray,
-                       mask=None, sigmas=(6.0, 3.0, 1.5, 0.0), steps=(1.0, 0.5, 0.25, 0.125), range_deg: float = 4.0):
+                       mask=None, sigmas=(6.0, 3.0, 1.5, 0.0), steps=(1.0, 0.5, 0.25, 0.125), range_deg: float = 4.0,
+                       trans_steps=None, trans_range_m: float = 0.1):
     """Rotation-only refinement against the colours trusted cameras give the shared LiDAR points (the
     photometric-consistency idea of OmniColor / Sensors 2025, used here only for cameras the edge cost cannot pin
     down). Coarse to fine: the image is blurred with sigma, the step halves. Points: those this camera sees
-    (depth buffer, body mask) at its starting pose and that have a reference colour. Returns (camera, points)."""
+    (depth buffer, body mask) at its starting pose and that have a reference colour. trans_steps (m, one per
+    stage) also frees the translation, bounded by trans_range_m. Returns (camera, points)."""
     import cv2
     from .colorize import unmasked, visible
     uv, vis = visible(cam, pts)
     vis = unmasked(vis, uv, mask)
     idx = np.nonzero(vis & have_ref)[0]
     p, ref = pts[idx], ref_rgb[idx].astype(float)
-    x = np.zeros(3)
+    x = np.zeros(6)
     if len(idx) < 200:
         return cam, len(idx)
-    for sigma, step in zip(sigmas, steps):
+    tsteps = trans_steps if trans_steps is not None else [0.0] * len(steps)
+    for sigma, step, tstep in zip(sigmas, steps, tsteps):
         img = image.astype(np.float32)
         if sigma > 0:
             img = cv2.GaussianBlur(img, (0, 0), sigma)
-        f = lambda r: photometric_cost(cam.with_extrinsic(perturb(cam.T_lidar_cam, r, [0, 0, 0])), p, ref, img,
+        f = lambda r: photometric_cost(cam.with_extrinsic(perturb(cam.T_lidar_cam, r[:3], r[3:])), p, ref, img,
                                        mask=mask)
         best, improved = f(x), True
         while improved:
             improved = False
-            for i in range(3):
+            for i in (range(6) if trans_steps is not None else range(3)):
                 for s in (-1.0, 1.0):
                     y = x.copy()
-                    y[i] += s * step
-                    if np.abs(y).max() > range_deg:
+                    y[i] += s * (step if i < 3 else tstep)
+                    if np.abs(y[:3]).max() > range_deg or np.abs(y[3:]).max() > trans_range_m:
                         continue
                     c = f(y)
                     if c < best - 1e-6:
                         x, best, improved = y, c, True
-    return cam.with_extrinsic(perturb(cam.T_lidar_cam, x, [0, 0, 0])), len(idx)
+    return cam.with_extrinsic(perturb(cam.T_lidar_cam, x[:3], x[3:])), len(idx)
 
 
 def photometric_quality(cam: Camera, pts: np.ndarray, ref_rgb: np.ndarray, have_ref: np.ndarray, image: np.ndarray,
@@ -226,7 +234,8 @@ def photometric_quality(cam: Camera, pts: np.ndarray, ref_rgb: np.ndarray, have_
 
 
 def refine_rig(cameras: dict, edge_pts: np.ndarray, pts: np.ndarray, images: dict, masks: dict | None = None,
-               quality_min: float = 0.06, anchors: list | None = None, photo_quality_min: float = 0.1):
+               quality_min: float = 0.06, anchors: list | None = None, photo_quality_min: float = 0.1,
+               position: bool = False):
     """Calibrate a whole camera rig from one scan (R17 calibration tool, automatic step).
 
     1. Every camera: edge alignment (refine). Use lidar_edges with the self box, so the rover's own body gives
@@ -240,6 +249,9 @@ def refine_rig(cameras: dict, edge_pts: np.ndarray, pts: np.ndarray, images: dic
        Moving a camera without evidence made it worse (EXP_COLOR_002 attempt 3: an upward camera 2 -> 5 deg).
     Anchoring matters: photometric consistency alone does not fix the absolute rotation, and bad references pull
     good cameras off (leave-one-out against all other cameras failed in EXP_COLOR_002 exploration).
+    position=True also corrects the mount translation (module docstring): anchors by a second, six-degree edge
+    search from their rotation result (rotation within 1 deg, translation within 6 cm), the others in step 3 in
+    six degrees (translation steps 2, 1, 0.5, 0.25 cm, within 10 cm).
     Returns (cameras, report per camera; method "edge" | "photometric" | "unobservable")."""
     from .colorize import colorize
     masks = masks or {}
@@ -253,6 +265,12 @@ def refine_rig(cameras: dict, edge_pts: np.ndarray, pts: np.ndarray, images: dic
         out[n] = f
         report[n] = {"edge_cost_before": round(c0, 2), "edge_cost_after": round(c1, 2), "edge_quality": round(q, 3),
                      "anchor": bool(q >= quality_min) if anchors is None else n in anchors, "method": "edge"}
+    if position:
+        for n in out:
+            if report[n]["anchor"]:
+                out[n], _, c2 = refine(out[n], edge_pts, images[n], rot_range_deg=1.0, trans_range_m=0.06, dof="all",
+                                       mask=masks.get(n))
+                report[n].update(edge_cost_after=round(c2, 2), position=True)
     good = {n: out[n] for n in out if report[n]["anchor"]}
     rgb, src = None, None
     if good:
@@ -263,7 +281,8 @@ def refine_rig(cameras: dict, edge_pts: np.ndarray, pts: np.ndarray, images: dic
         out[n], report[n]["method"] = cameras[n], "unobservable"
         if rgb is None:
             continue
-        f, shared = photometric_refine(cameras[n], pts, rgb, src >= 0, images[n], mask=masks.get(n))
+        f, shared = photometric_refine(cameras[n], pts, rgb, src >= 0, images[n], mask=masks.get(n),
+                                       trans_steps=(0.02, 0.01, 0.005, 0.0025) if position else None)
         pq = photometric_quality(f, pts, rgb, src >= 0, images[n], mask=masks.get(n), sigma=0.0) if shared >= 200 \
             else 0.0
         report[n].update(shared_points=int(shared), photometric_quality=round(pq, 3))

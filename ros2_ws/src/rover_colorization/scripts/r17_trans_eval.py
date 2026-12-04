@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """R17.4 boz-düzelt with a mount-position error: every front camera is rotated by DEG and shifted by CM about/along
-seeded random axes, then fixed by calibrate.refine_rig (rotation only; the position stays the drawing's).
+seeded random axes, then fixed by calibrate.refine_rig (rotation only, the position stays the drawing's; with
+--position the rig step also corrects the translation).
 
 Reported per layout and seed, colour yard (r17_evaluate colour metric): accuracy with the true calibration, with
 the position error alone, with both errors, after refine_rig; per-camera rotation error after and the (unchanged)
-position error. Usage: r17_trans_eval.py CAPTURE_DIR OUT.json [--deg 2 --cm 5 --seeds 7,1,2,3,4,5]
+position error. Usage: r17_trans_eval.py CAPTURE_DIR OUT.json [--deg 2 --cm 5 --seeds 7,1,2,3,4,5] [--position]
 """
 
 import argparse
@@ -42,6 +43,7 @@ def main():
     ap.add_argument("--deg", type=float, default=2.0)
     ap.add_argument("--cm", type=float, default=5.0)
     ap.add_argument("--seeds", default="7,1,2,3,4,5")
+    ap.add_argument("--position", action="store_true", help="refine_rig position=True")
     a = ap.parse_args()
     dims = ev.load("config/simulation/sandbox_dimensions.yaml")
     cfg = ev.load("docs/15_research/r17_camera_layouts.yaml")
@@ -62,7 +64,7 @@ def main():
     colour_of = np.array([o["color"] for o in yard["objects"]] + ["ground"])
     edges = calibrate.lidar_edges(np.where(np.isfinite(scan), scan, np.nan), T_base_lidar=T_bl, self_box_xy=ev.SELF_BOX)
     shapes = ev.body_shapes(yard, dims)
-    out = {"deg": a.deg, "cm": a.cm, "layouts": {}}
+    out = {"deg": a.deg, "cm": a.cm, "position": a.position, "layouts": {}}
     for key, layout in cfg["layouts"].items():
         cams, _, _ = rigmod.build(layout, cfg, dims)
         rmap = []
@@ -88,7 +90,7 @@ def main():
         for sd in [int(s) for s in a.seeds.split(",") if s]:
             both = perturb_all(front, a.deg, a.cm, sd)
             pos_only = perturb_all(front, 0.0, a.cm, sd)
-            fixed, rep = calibrate.refine_rig(both, edges, pts, imgs, masks=masks)
+            fixed, rep = calibrate.refine_rig(both, edges, pts, imgs, masks=masks, position=a.position)
             cams_r = []
             for n in front:
                 ang, tr = calibrate.extrinsic_error(fixed[n].T_lidar_cam, front[n].T_lidar_cam)
@@ -99,7 +101,7 @@ def main():
             s = res["seeds"][str(sd)]
             print(f"{key} seed {sd}: true {res['true']:.4f} pos-only {s['acc_position_only']:.4f} both "
                   f"{s['acc_both']:.4f} refined {s['acc_refined']:.4f} | "
-                  + ", ".join(f"{c['camera']} {c['deg_after']} deg" for c in cams_r), flush=True)
+                  + ", ".join(f"{c['camera']} {c['deg_after']} deg {c['cm']} cm" for c in cams_r), flush=True)
         out["layouts"][key] = res
     json.dump(out, open(a.out, "w"), indent=1)
 

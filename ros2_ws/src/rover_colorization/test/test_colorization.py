@@ -309,3 +309,26 @@ def test_body_mask_ignores_a_box_the_camera_sits_in():
     shapes = [(transform(np.eye(3), [0.60, 0.0, 0.55]), "box", [0.1, 0.1, 0.1])]
     m = bodymask.mask(cam, shapes, T_BL, grow_px=1)
     assert m.mean() < 0.2, m.mean()
+
+
+def test_rig_refinement_with_position_frees_the_translation_within_bounds():
+    """position=True: anchors take a second, six-degree edge search and the others a six-degree photometric one.
+    On this synthetic scene the translation is only weakly observable, so the check is that both cameras still
+    improve in rotation, the translation stays within its search bounds, and the anchors are reported."""
+    true_a = front_cam(width=480, height=360, hfov=90.0)
+    true_b = Camera.from_fov("side", "pinhole", 480, 360, 90.0,
+                             camera_extrinsic([0.55, -0.3, 0.30], -20.0, -10.0, T_BL))
+    images = {"front": render(true_a), "side": render(true_b)}
+    scan, _ = lidar_scan(rings=96, cols=900)
+    pts = scan.reshape(-1, 3)
+    pts = pts[np.isfinite(pts).all(1)]
+    bad = {"front": true_a.with_extrinsic(calibrate.perturb(true_a.T_lidar_cam, [1.0, -1.0, 0.5], [0.03, -0.03, 0.02])),
+           "side": true_b.with_extrinsic(calibrate.perturb(true_b.T_lidar_cam, [2.0, -1.0, 1.5], [-0.03, 0.02, 0.03]))}
+    fixed, report = calibrate.refine_rig(bad, calibrate.lidar_edges(scan), pts, images, anchors=["front"],
+                                         position=True)
+    assert report["front"].get("position") and report["side"]["method"] == "photometric", report
+    for n, true in (("front", true_a), ("side", true_b)):
+        a0, t0 = calibrate.extrinsic_error(bad[n].T_lidar_cam, true.T_lidar_cam)
+        a1, t1 = calibrate.extrinsic_error(fixed[n].T_lidar_cam, true.T_lidar_cam)
+        moved = calibrate.extrinsic_error(fixed[n].T_lidar_cam, bad[n].T_lidar_cam)[1]
+        assert a1 < a0 / 1.4 and t1 < t0 + 0.01 and moved <= 0.1 * math.sqrt(3) + 1e-6, (n, a0, a1, t0, t1, report)
