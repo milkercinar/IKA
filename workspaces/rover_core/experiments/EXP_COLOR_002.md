@@ -239,4 +239,49 @@ Bu yüzden ölçüte **görülmemiş veri** eklendi:
 
 Koşu sayısı: her küme bir kez (belirlenimli).
 
-@@R@@
+### Deneme 4 sonucu (2026-12-04 18:27–18:30, commit `a27c56a`) — **geçti**
+
+Renk sahası (`yard3`, `eval5`):
+
+| Düzen | tümü: kapsama / doğruluk | yakın nesne | düzeltilmiş doğruluk (tohum 7) | gözlenebilir ortanca: tohum 7 | tohum 1–5 | **tohum 11–15 (görülmemiş)** | gözlenemez |
+|---|---|---|---|---|---|---|---|
+| A | %99 / %98 | %100 | %98 | 0.14° | 0.12–0.16° | 0.11–0.14° | `ring_down` (her koşuda, yerinde) |
+| B | %91 / %99 | %100 | %99 | 0.12° | 0.15–0.27° | 0.15–0.26° | yok |
+| C | %91 / %99 | %100 | %99 | 0.17° | 0.15–0.19° | 0.16–0.24° | yok |
+
+Her gözlenebilir kamera her koşuda düzeldi. En kötü tek kamera: B tohum 15 `corner_right` 0.42°, A tohum 13 `corner_left` 0.47°.
+
+Sürüş sahnesi (`ika_survey_field`), gözlenebilir ortanca, tohum 7 ve 1–5:
+
+| Düzen | sürüş başı (`dds`, geliştirme) | **sürüş sonu (`dde`, görülmemiş)** | gözlenemez |
+|---|---|---|---|
+| A | 0.22–0.29° | 0.16–0.21° | `ring_up`, `ring_down` (her koşuda, yerinde; sınır 2) |
+| B | 0.31–0.48° | 0.22–0.28° | yok |
+| C | 0.37–0.48° | 0.32–0.36° | yok |
+
+Her gözlenebilir kamera her koşuda düzeldi. Gözlenemez kameralar hiç oynatılmadı.
+
+Arayüz:
+- `ds3_B_5_units_p2` (`gui5_B.png_*`) ve `dde_A_7_units` (`gui5_A.png_*`) ile hatasız.
+- İkincisinin durum satırı `ring_up` ve `ring_down` için "gözlenemez (yerinde bırakıldı)" gösteriyor.
+
+Ölçütler:
+- 2: tuttu.
+- 3: tuttu.
+- 4a–4e: hepsi tuttu.
+- 6: tuttu.
+- 1 ve 5: önceki denemelerden geçerli.
+
+**EXP_COLOR_002 deneme 4 ile geçti.**
+
+Sınırlar ve açık işler (sonuç değil, not):
+- **A düzeninde iki gözlenemez kamera:** sınıra denk.
+  - Yukarı kamera, survey_field'da gökyüzü ve ağaç tepesi görüyor.
+  - Aşağı kamera yalnız gövde ve yakın zemin görüyor.
+  - Bu kameralar bu sahnelerde otomatik kalibre olmuyor. Elle ayar (arayüz kaydırıcıları) ya da hedefli kalibrasyon (dama tahtası) gerekir.
+- **Yöntem yalnız dönmeyi düzeltir.** Konum, montaj çiziminden gelir.
+- **Deneme 4'te bulunan ayrı kusur (gövde maskesi):**
+  - `dde_A` `ring_up` görüntüsünün alt yarısını kameraya çok yakın bir gövde parçası kaplıyor.
+  - Maske bu yakın yüzeyi yalnız seyrek noktalarla örtüyor: yüzey 5 mm'de bir örnekleniyor; çok yakında bu örnekler pikselde 40 px'e açılıyor.
+  - Kalibrasyonu etkilemedi: kamera gözlenemez kaldı.
+  - Renklendirmede ise o parçanın rengi arkadaki noktalara geçebilir. Düzeltme ayrı yapılır.
