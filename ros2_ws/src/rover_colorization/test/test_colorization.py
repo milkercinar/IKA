@@ -155,3 +155,36 @@ def test_calibration_file_round_trip(tmp_path):
     save_calibration(str(p), cams, {"platform": "sim"})
     back = load_calibration(str(p))
     assert np.allclose(back["front"].T_lidar_cam, cams["front"].T_lidar_cam) and back["front"].fx == cams["front"].fx
+
+
+def test_drive_motion_compensation_moves_the_camera_to_the_scan_time():
+    from rover_colorization import drive
+    rows = np.array([[0.0, 0, 0, 0, 0, 0, 0, 1], [1.0, 1.0, 0, 0, 0, 0, 0, 1]])
+    tr = drive.PoseTrack(rows, max_gap=2.0)
+    T = tr.at(0.5)
+    assert np.allclose(T[:3, 3], [0.5, 0, 0]) and tr.at(1.5) is None
+    T_bl = np.eye(4)
+    T_bl[2, 3] = 0.5
+    T_lc = np.eye(4)
+    # the image was taken 1 s after the scan, 1 m further: in the scan frame the camera is 1 m ahead
+    T = drive.compensated(T_lc, T_bl, tr.at(0.0), tr.at(1.0))
+    assert np.allclose(T[:3, 3], [1.0, 0, 0])
+    assert drive.nearest([0.0, 0.5, 1.0], 0.6, 0.2) == 1 and drive.nearest([0.0, 1.0], 0.5, 0.2) is None
+    # quarter turn interpolates through 45 deg
+    q90 = [0, 0, np.sin(np.pi / 4), np.cos(np.pi / 4)]
+    tr = drive.PoseTrack(np.array([[0.0, 0, 0, 0, 0, 0, 0, 1], [1.0, 0, 0, 0, *q90]]), max_gap=2.0)
+    R = tr.at(0.5)[:3, :3]
+    assert abs(np.degrees(np.arctan2(R[1, 0], R[0, 0])) - 45.0) < 1e-6
+
+
+def test_voxel_colors_report_disagreement_between_scans():
+    from rover_colorization import drive
+    v = drive.VoxelColors(0.1)
+    p = np.array([[0.01, 0.01, 0.01]])
+    v.add(p, np.array([[100, 100, 100]]), np.array([True]))
+    v.add(p, np.array([[120, 120, 120]]), np.array([True]))
+    v.add(np.array([[1.0, 1.0, 1.0]]), np.array([[0, 0, 0]]), np.array([False]))
+    c, rgb, painted, spread, hits = v.result()
+    i = int(np.argmin(np.linalg.norm(c, axis=1)))
+    assert painted[i] and rgb[i, 0] == 110 and abs(spread[i] - 10.0) < 1e-6 and hits[i] == 2
+    assert (~painted).sum() == 1

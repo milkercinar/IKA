@@ -22,6 +22,7 @@ and the launch log says why the detector did not (ADR 2026-11-24 "R11/R15 Algıl
 
 import importlib.util
 import os
+import tempfile
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -63,6 +64,38 @@ def detections(context):
                                         "(ai/models/README.md)"))]
     return [IncludeLaunchDescription(PythonLaunchDescriptionSource(launch_file),
                                      launch_arguments={"model": model, "use_sim_time": "true"}.items())]
+
+
+def r17_camera_bridge(context):
+    """R17 (simulation only): bridge the extra rig cameras to the private /sim/r17/cam/<name>/image topics."""
+    rig = LaunchConfiguration("camera_rig").perform(context)
+    if not rig:
+        return []
+    with open(rig, encoding="utf-8") as stream:
+        cameras = yaml.safe_load(stream)["cameras"]
+    entries = [
+        {
+            "ros_topic_name": f"/sim/r17/cam/{c['name']}/image",
+            "gz_topic_name": f"/ika/r17/{c['name']}/image",
+            "ros_type_name": "sensor_msgs/msg/Image",
+            "gz_type_name": "ignition.msgs.Image",
+            "direction": "GZ_TO_ROS",
+        }
+        for c in cameras
+    ]
+    out = os.path.join(tempfile.mkdtemp(prefix="ika_r17_bridge_"), "bridge.yaml")
+    with open(out, "w", encoding="utf-8") as stream:
+        yaml.safe_dump(entries, stream, sort_keys=False)
+    return [
+        LogInfo(msg=f"R17 camera rig: {len(entries)} simulation-only cameras on /sim/r17/cam/*"),
+        Node(
+            package="ros_gz_bridge",
+            executable="parameter_bridge",
+            name="r17_camera_bridge",
+            output="screen",
+            parameters=[{"config_file": out, "use_sim_time": True}],
+        ),
+    ]
 
 
 def spawn_rover(context):
@@ -144,6 +177,12 @@ def generate_launch_description():
                 default_value="false",
                 description="R12 test hook: suspendable LiDAR (rover_simulation sim_sensor_fault_gate.py).",
             ),
+            DeclareLaunchArgument(
+                "camera_rig",
+                default_value="",
+                description="R17 (simulation only): rig file from rover_colorization r17_rig_renders.py; adds "
+                            "camera render sensors and bridges them to /sim/r17/cam/*. Empty = none.",
+            ),
             DeclareLaunchArgument("x", default_value="0.0"),
             DeclareLaunchArgument("y", default_value="0.0"),
             DeclareLaunchArgument(
@@ -166,9 +205,10 @@ def generate_launch_description():
                 PythonLaunchDescriptionSource(
                     os.path.join(description_share, "launch", "description.launch.py")
                 ),
-                launch_arguments={"use_sim_time": "true"}.items(),
+                launch_arguments={"use_sim_time": "true", "camera_rig": LaunchConfiguration("camera_rig")}.items(),
             ),
             OpaqueFunction(function=spawn_rover),
+            OpaqueFunction(function=r17_camera_bridge),
             Node(
                 package="rover_vehicle",
                 executable="rover_vehicle_node.py",
