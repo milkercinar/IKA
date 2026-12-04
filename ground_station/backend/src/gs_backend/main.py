@@ -10,6 +10,9 @@ HTTP (JSON):
   POST /api/missions/return_home           -> rover/{id}/command/return_home
   GET  /api/cloud                          colored 3D cloud files on offer (sample, simulated)
   GET  /api/cloud/{name}                   one .ply file (only names listed in cloud.py)
+  GET  /api/map/live?known=<message_id>    MQTT 1.2.0 live 3D map (live_map.py): newest map's
+                                           facts (age, stale, counts); the packed points only
+                                           when `known` is not the newest message_id
   GET  /api/events?limit=200               event log, oldest first (events.py)
   GET  /api/bags                           recorded rosbags in GS_BAGS_DIR (~/ika_bags)
   GET  /api/bags/{name}/files/{filename}   download one CSV/Excel export of a bag
@@ -55,6 +58,7 @@ from .events import EventLog
 from .gateway import endpoint_kind, gateway_info, motion_block
 from .gnss import gnss_guard
 from .hardware import hardware_status
+from .live_map import TOPIC_KEY as LIVE_MAP_KEY
 from .polygon import polygon_problem
 from .state import FINISHED_STATES, RoverState
 from .transport import BrokerUnavailable, RoverTransport
@@ -308,6 +312,11 @@ def create_app(
         if path is None:
             raise HTTPException(404, {"error": "CLOUD_FILE_NOT_FOUND"})
         return FileResponse(path, media_type="application/octet-stream")
+
+    @app.get("/api/map/live")
+    def live_map(known: str | None = None) -> dict:
+        # ADR 2026-12-03: the big map never rides the WebSocket; the panel polls this.
+        return state.live_map.info(LIVE_MAP_KEY in transport.contract.topics, known)
 
     @app.get("/api/bags")
     def bags() -> list[dict]:

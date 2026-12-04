@@ -30,7 +30,7 @@ import MissionStatus from "./MissionStatus";
 import { missionSummary, TABS, type TabKey } from "./operation";
 import QuickCommands, { ModuleCard } from "./QuickCommands";
 import RoverCard from "./RoverCard";
-import { cameraSource, roverSource } from "./sources";
+import { cameraSource, liveMapSource, roverSource } from "./sources";
 import SurveyPanel from "./SurveyPanel";
 import TopBar from "./TopBar";
 import { polygonProblem, surveyLayers } from "./survey";
@@ -158,6 +158,7 @@ export default function App() {
   const gateway = useGateway(online, view.snapshot?.broker_connected, runtimeMode);
   const source = roverSource(runtimeMode, gateway?.kind);
   const camSource = cameraSource(gateway?.kind, runtimeMode);
+  const mapSource = liveMapSource(runtimeMode, gateway?.kind);
 
   async function run(command: () => Promise<unknown>) {
     setError(null);
@@ -275,7 +276,9 @@ export default function App() {
     />
   );
 
-  const status = <MissionStatus active={active} layers={layers} />;
+  const newest = missions[0] ?? null; // /api/missions lists the newest first
+  const lastFailed = !active && newest?.state === "failed" ? newest : null;
+  const status = <MissionStatus active={active} layers={layers} lastFailed={lastFailed} />;
   const layerList = <LayerToggles visible={visible} onToggle={toggle} />;
   const surveyPanel = <SurveyPanel layers={layers} hazards={hazards} selected={selectedHazard} onSelect={setSelectedHazard} />;
   const loading = <section className="panel map-card">3B görünüm yükleniyor…</section>;
@@ -309,7 +312,7 @@ export default function App() {
           <div className="a-cmd">{commands}</div>
           <div className="a-cloud">
             <Suspense fallback={loading}>
-              <CloudView pose={pose} overlay={overlay} compact scannedM2={scanned} />
+              <CloudView pose={pose} overlay={overlay} compact scannedM2={scanned} liveSource={mapSource} />
             </Suspense>
           </div>
           <div className="col a-right">
@@ -336,7 +339,7 @@ export default function App() {
         <main className="page">
           <div className="page-main">
             <Suspense fallback={loading}>
-              <CloudView pose={pose} overlay={overlay} />
+              <CloudView pose={pose} overlay={overlay} liveSource={mapSource} />
             </Suspense>
           </div>
           <aside className="side">

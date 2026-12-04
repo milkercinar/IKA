@@ -2,6 +2,7 @@
 // are forwarded by Vite to the backend (vite.config.ts).
 import type { GatewayInfo } from "./gateway";
 import type { HardwareStatus } from "./hardware";
+import type { LiveMapInfo } from "./liveMap";
 import type { Mission, Point } from "./types";
 import type { VideoInfo } from "./video";
 import type { Draft } from "./voice";
@@ -80,6 +81,12 @@ export function getCloud(): Promise<CloudInfo> {
 
 export function cloudUrl(name: string): string {
   return `/api/cloud/${encodeURIComponent(name)}`;
+}
+
+// MQTT 1.2.0 live 3D map (liveMap.ts). `known` = message_id the screen already has:
+// then the answer has no points (points_b64 null), only the facts (age, counts).
+export function getLiveMap(known?: string | null): Promise<LiveMapInfo> {
+  return call("GET", known ? `/api/map/live?known=${encodeURIComponent(known)}` : "/api/map/live");
 }
 
 // Hardware delivery status, read from config/hardware/bom.yaml by the backend.

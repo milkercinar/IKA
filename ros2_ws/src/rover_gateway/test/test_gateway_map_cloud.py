@@ -1,8 +1,8 @@
 """ADR 2026-12-03 live 3D map through the Gateway node.
 
-With the repository contract (1.1.0, no mapping_cloud) the publisher stays off; with a contract that
-carries the proposed mapping_cloud topic (1.2.0 draft) a /mapping/points cloud reaches MQTT, validated,
-thinned and decodable.
+With a contract that carries the mapping_cloud topic (the repository contract since 1.2.0) a
+/mapping/points cloud reaches MQTT, validated, thinned and decodable; with a contract without it
+(1.1.0) the publisher stays off.
 """
 
 import time
@@ -30,7 +30,8 @@ SENSOR_STREAM = QoSProfile(depth=5, history=HistoryPolicy.KEEP_LAST, reliability
 
 
 def cloud_contract() -> Contract:
-    """The repository contract plus the ADR 2026-12-03 mapping_cloud topic (1.2.0 draft)."""
+    """The repository contract with the ADR 2026-12-03 mapping_cloud topic (written again, so the test
+    keeps the topic's registered shape even if the repository file is edited)."""
     tmp = SourceTreeContract().tmp
     path = tmp / "mqtt_contract.yaml"
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -80,8 +81,19 @@ def test_cloud_reaches_mqtt_when_the_contract_has_the_topic():
     assert nearest.max() < 0.3  # each source point is represented within its 0.2 m voxel (xy diagonal 0.28)
 
 
+def no_cloud_contract() -> Contract:
+    """The repository contract without mapping_cloud, as it was in 1.1.0."""
+    tmp = SourceTreeContract().tmp
+    path = tmp / "mqtt_contract.yaml"
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    raw["contract_version"] = "1.1.0"
+    raw["topics"].pop("mapping_cloud", None)
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    return Contract(tmp, ROVER_ID)
+
+
 def test_no_cloud_without_the_contract_topic():
-    contract = SourceTreeContract()
+    contract = no_cloud_contract()
     assert "mapping_cloud" not in contract.topics
     published, _ = run_gateway(contract, 1.5, publish=True)
     assert not [t for t, _, _ in published if t.endswith("/mapping/cloud")]
