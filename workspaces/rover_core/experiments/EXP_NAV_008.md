@@ -132,3 +132,36 @@ Yorum:
 - Kısım b, onay kararı için bilgi toplar:
   - `develop` negatif tabanı;
   - P4 (yerel pay 0.05) w130 ×3, w120 ×2, w150 ×2, o150 ×2.
+
+### Kısım b (2026-12-05 12:57–13:40, zincir `chain51b`): onay kararı için bilgi
+
+**Negatif engel, `develop` `7756e3f` ×1:** `PASSED`, gövde izi 0, en yakın çukur 1.11 m / hendek 0.99 m.
+
+P3 ile karşılaştırma:
+
+| | `develop` | P3 | Fark |
+|---|---|---|---|
+| Çukur | 1.11 m | 0.87 m | −0.24 m |
+| Hendek | 0.99 m | 1.05 m | +0.06 m |
+
+Çukur farkı, ölçüt 3'ün izin verdiği −0.10 m'den fazla. P3 bu ölçütten de düşerdi. İnceltme, çukur kenarındaki tehlike hücrelerini de inceltiyor; bu beklenen bir yan etki.
+
+**P4 `0acf2a2`** (P3 + yerel pay 0.05, onay gerektirir):
+
+| Şerit | Sonuç | Geçen |
+|---|---|---|
+| w130 | geçti, hareket yok, geçti | 2/3 |
+| w120 | düştü, düştü | 0/2 |
+| w150 | düştü, geçti | 1/2 |
+| o150 | geçti, geçti | 2/2 |
+
+- Toplam 5/9. Temas 0, en yakın gövde boşluğu 0.15 m.
+- P4 de güvenilir değil. Payı tek başına küçültmek, aralığın içinde kilitlenmeyi çözmüyor.
+
+**Sonuç:** Mevcut navigasyon zinciriyle güvenilir dar geçiş 1.8 m'de.
+
+- 1.5 m ve altı yaklaşık yarı yarıya geçiliyor. İki düşüş biçimi var:
+  - girişte durma (hizalanma);
+  - içeride kilitlenme. Payla büyütülmüş iz ölümcül hücreye değince RPP, spin ve backup davranışlarının hepsi kendini durduruyor.
+- Sıradaki aday, güvenlik zincirine dokunmadan planı ortalayan P6 (P5 + yumuşak genel şişirme): pilot.
+- Kalıcı çözüm büyük olasılıkla bir "dar geçit davranışı" (önce hizalan, sonra düz ve yavaş geç; içeride kilitlenince düz geri çık). Bu, davranış ağacı ve güvenlik zarfı kararıdır; Oğuzhan'a sunulur.
