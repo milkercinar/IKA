@@ -98,3 +98,12 @@ def test_circular_fisheye_images_its_200_deg_circle_and_leaves_the_corners_black
     # and narrower than its half width (820 px) and corners (1026 px): the sides and corners stay black
     radius = cam.fx * cam.max_theta
     assert cam.cy < radius < cam.cx < math.hypot(cam.cx, cam.cy)
+
+
+def test_pov_view_looks_forward_left_and_up():
+    from rover_colorization import panorama
+    d = panorama.view_directions(0.0, 0.0, 90.0, 5, 3)
+    assert np.allclose(d[1, 2], [1.0, 0.0, 0.0])                          # centre pixel: straight ahead
+    assert d[1, 0, 1] > 0.5 and d[0, 2, 2] > 0.3                         # left column looks left, top row up
+    d = panorama.view_directions(90.0, 0.0, 90.0, 5, 3)
+    assert np.allclose(d[1, 2], [0.0, 1.0, 0.0], atol=1e-9)               # yaw +90: to the left

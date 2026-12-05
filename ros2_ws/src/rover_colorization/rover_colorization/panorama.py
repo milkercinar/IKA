@@ -45,11 +45,45 @@ def range_image(pts_base: np.ndarray, origin_base: np.ndarray, width: int, heigh
 def render(cameras: dict, images: dict, T_base_lidar: np.ndarray, width: int = 1440, height: int = 720,
            pts_lidar: np.ndarray | None = None, default_m: float = 20.0, margin: float = 0.0):
     """Return (equirectangular RGB uint8 (height, width, 3), source camera index map (-1 = none), names)."""
+    return _sample(cameras, images, T_base_lidar, directions(width, height).reshape(-1, 3), width, height,
+                   pts_lidar, default_m, margin, (width, height))
+
+
+def view_directions(yaw_deg: float, pitch_deg: float, hfov_deg: float, width: int, height: int) -> np.ndarray:
+    """(height, width, 3) base_link unit directions of a level virtual pinhole camera turned by yaw (left +) and
+    pitch (up +), square pixels, hfov over the width."""
+    f = (width / 2) / np.tan(np.radians(hfov_deg) / 2)
+    u = (np.arange(width) + 0.5 - width / 2) / f
+    v = (np.arange(height) + 0.5 - height / 2) / f
+    U, V = np.meshgrid(u, v)
+    d = np.stack([np.ones_like(U), -U, -V], -1)                    # x forward, y left, z up
+    p, y = np.radians(pitch_deg), np.radians(yaw_deg)
+    Ry = np.array([[np.cos(p), 0, -np.sin(p)], [0, 1, 0], [np.sin(p), 0, np.cos(p)]])
+    Rz = np.array([[np.cos(y), -np.sin(y), 0], [np.sin(y), np.cos(y), 0], [0, 0, 1]])
+    d = d @ (Rz @ Ry).T
+    return d / np.linalg.norm(d, axis=-1, keepdims=True)
+
+
+def view(cameras: dict, images: dict, T_base_lidar: np.ndarray, yaw_deg: float = 0.0, pitch_deg: float = 0.0,
+         hfov_deg: float = 100.0, width: int = 1280, height: int = 720, pts_lidar: np.ndarray | None = None,
+         default_m: float = 20.0, margin: float = 0.0):
+    """Operator POV: a flat (pinhole) virtual camera at the LiDAR origin looking yaw/pitch, drawn from the real
+    (e.g. circular fisheye) camera images like render(). Returns (RGB uint8 (height, width, 3), source map, names)."""
+    return _sample(cameras, images, T_base_lidar, view_directions(yaw_deg, pitch_deg, hfov_deg, width,
+                   height).reshape(-1, 3), width, height, pts_lidar, default_m, margin, (1440, 720))
+
+
+def _sample(cameras, images, T_base_lidar, dirs, width, height, pts_lidar, default_m, margin, range_px):
     origin = T_base_lidar[:3, 3]
-    dirs = directions(width, height).reshape(-1, 3)
     if pts_lidar is not None and len(pts_lidar):
         pts_base = pts_lidar @ T_base_lidar[:3, :3].T + origin
-        rng = range_image(pts_base, origin, width, height, default_m).reshape(-1)
+        rw, rh = range_px                                       # range image on its own equirectangular grid
+        rimg = range_image(pts_base, origin, rw, rh, default_m)
+        az = np.degrees(np.arctan2(dirs[:, 1], dirs[:, 0]))
+        el = np.degrees(np.arcsin(np.clip(dirs[:, 2], -1, 1)))
+        col = np.clip(((180.0 - az) / 360.0 * rw).astype(int), 0, rw - 1)
+        row = np.clip(((90.0 - el) / 180.0 * rh).astype(int), 0, rh - 1)
+        rng = rimg[row, col]
     else:
         rng = np.full(len(dirs), default_m)
     world = origin + dirs * rng[:, None]                        # base_link
