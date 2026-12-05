@@ -33,9 +33,10 @@ def transform(R: np.ndarray, t) -> np.ndarray:
 LINK_FROM_OPTICAL = np.array([[0.0, 0.0, 1.0], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0]])
 
 
-def link_rotation(yaw_deg: float, elev_deg: float) -> np.ndarray:
-    """Rotation of a camera link whose axis has the given yaw (+left) and elevation (+up), no roll."""
-    return rpy_matrix(0.0, -math.radians(elev_deg), math.radians(yaw_deg))
+def link_rotation(yaw_deg: float, elev_deg: float, roll_deg: float = 0.0) -> np.ndarray:
+    """Rotation of a camera link whose axis has the given yaw (+left) and elevation (+up); roll turns the image
+    about the optical axis (90: the long image side vertical)."""
+    return rpy_matrix(math.radians(roll_deg), -math.radians(elev_deg), math.radians(yaw_deg))
 
 
 @dataclass
@@ -125,9 +126,9 @@ def lidar_pose_in_base(lidar_xyz, lidar_rpy) -> np.ndarray:
     return transform(rpy_matrix(*lidar_rpy), lidar_xyz)
 
 
-def camera_extrinsic(cam_xyz, yaw_deg, elev_deg, T_base_lidar: np.ndarray) -> np.ndarray:
-    """Optical frame -> LiDAR frame for a camera link at cam_xyz (base_link) with the given yaw/elevation."""
-    T_base_cam_opt = transform(link_rotation(yaw_deg, elev_deg) @ LINK_FROM_OPTICAL, cam_xyz)
+def camera_extrinsic(cam_xyz, yaw_deg, elev_deg, T_base_lidar: np.ndarray, roll_deg: float = 0.0) -> np.ndarray:
+    """Optical frame -> LiDAR frame for a camera link at cam_xyz (base_link) with the given yaw/elevation/roll."""
+    T_base_cam_opt = transform(link_rotation(yaw_deg, elev_deg, roll_deg) @ LINK_FROM_OPTICAL, cam_xyz)
     return np.linalg.inv(T_base_lidar) @ T_base_cam_opt
 
 

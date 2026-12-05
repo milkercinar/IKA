@@ -24,12 +24,26 @@ budget_tr:
       - {shop: Robotistan, price_try: "1.714,81 KDV dahil", stock: "out of stock", url: https://www.robotistan.com/imx219-160camera-160fov-applicable-to-jetsonnano}
       - {shop: Robocombo, stock: "0", url: https://www.robocombo.com/waveshare-imx219-160-kamera-160-fov-3641}
       - {shop: F1 Depo, price_try: "1.285,20 KDV dahil", stock: "gelince haber ver", url: https://www.f1depo.com/urun/imx219-jetson-nano-kamera-nvidia-jetson-ve-raspberry-pi-uyumlu}
+  waveshare_imx219_170:
+    product: Waveshare IMX219-170 Camera, 170 deg FOV
+    interface: MIPI CSI-2 (as IMX219-160)
+    fov_deg: {d: 170}                    # derived 136 x 102 (equidistant, 1640x1232)
+    stores:
+      - {shop: Robotistan, price_try: "1.725,97 (category list, was 1.941,72)", stock: "listed with price, no stock label", url: https://www.robotistan.com/raspberry-pi-cameras}
   waveshare_imx219_200:
     product: Waveshare IMX219-200 Camera, 200 deg FOV
     interface: MIPI CSI-2 (as IMX219-160)
-    fov_deg: {d: 200}
+    fov_deg: {d: 200}                    # derived 160 x 120 (equidistant, 1640x1232)
     stores:
-      - {shop: Robotistan, price_try: "2.192,18 KDV dahil", stock: "out of stock", url: https://www.robotistan.com/jetson-nano-imx219-200-camera}
+      - {shop: Robotistan, price_try: "2.192,18 KDV dahil; category list 1.948,54", stock: "product page out of stock; category list shows a price", url: https://www.robotistan.com/jetson-nano-imx219-200-camera}
+  waveshare_imx179_usb_a:
+    product: IMX179 8MP HD USB Camera (A), embedded microphone
+    interface: USB 2.0 UVC
+    sensor_px: [3288, 2512]
+    fov_deg: {d: 145}                    # derived 115 x 88 (equidistant, 1644x1256) - lens model not published
+    stores:
+      - {shop: Direnc.net, price_try: "2.950,30 + KDV = 3.540,36 KDV dahil", stock: "add-to-cart shown, no stock text", url: https://www.direnc.net/imx179-8mp-hd-usb-kamera-a-gomulu-mikrofon-en}
+      - {shop: Robotistan, stock: "out of stock", url: https://www.robotistan.com/raspberry-pi-cameras}
   waveshare_imx335_usb_a:
     product: Waveshare IMX335 5MP USB Camera (A)
     interface: USB 2.0 UVC (no driver)
