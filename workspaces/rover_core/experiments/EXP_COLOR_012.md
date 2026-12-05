@@ -103,4 +103,18 @@ Kamera gelince ilk iş iç kalibrasyon olacak. Aracın, izdüşüm modeli bilinm
 
 ## Sonuç
 
-(koşudan sonra)
+### Bölüm A — GEÇTİ (zincir `chain70`, 2026-12-05 21:45, `5a53f42`)
+
+`yard12`: 110 render, eksik yok. Her düzen kendi yüzlerini aldı: C2f 1220 px, C2w 612 px.
+
+| Ölçüt | C2f | C2w (karşılaştırma) | Eşik | Durum |
+|---|---|---|---|---|
+| A1 Kapsama | 0.9967 | 0.9961 | ≥ 0.98 | GEÇTİ |
+| A2 Doğruluk, nokta | **0.9917** | 0.9940 | ≥ 0.98 ve ≥ 0.984 | GEÇTİ |
+| A3 Doğruluk, yoğun | 0.9927 | 0.9932 | ≥ 0.9717 | GEÇTİ |
+| A4 Yoğun / boyanan | **17.4×** | 4.4× | ≥ 5× | GEÇTİ |
+
+- EXP_COLOR_011'deki "açık bulgu" kapandı. `yard11`'de C2f 0.971 / 0.986 çıkmıştı, çünkü başka bir düzenin görüntüleriyle ölçülmüştü. Doğru görüntülerle doğruluk C2w ile aynı düzeyde.
+- Süre (bu masaüstü, tek tarama): nokta 0.13 s, yoğun 0.89 s.
+- Hold-out medyanı 0.003 m.
+
