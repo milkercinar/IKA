@@ -151,7 +151,7 @@ controller_server:
       allow_reversing: false
       use_rotate_to_heading: true
       rotate_to_heading_angular_vel: 0.6
-      rotate_to_heading_min_angle: 0.6
+      rotate_to_heading_min_angle: 0.2  # EXP_NAV_013 candidate P14 (was 0.6): turn in place onto the path before driving, so a narrow opening is entered aligned (the return leg of EXP_NAV_009/012)
       # Nav2 default. RPP ramps an in-place turn from the measured yaw rate by
       # max_angular_accel / controller_frequency per cycle; at 1.5 the first step
       # (0.15 rad/s, halved to 0.075 by the Collision Monitor slowdown) stayed
