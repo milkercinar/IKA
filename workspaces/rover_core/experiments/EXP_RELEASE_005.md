@@ -140,3 +140,13 @@ Karar: `sim-v0.4` yükseltilmez. Sıradaki adımlar:
 Sonra deneme 4.
 
 Kayıtlar: `~/ika_r18_runs/v04c/{s1,s2,s3,s4}`, `run.log`, `slopes7_analysis.md`.
+
+### Deneme 4 ön kaydı (2026-12-06 00:25, koşudan önce sabit)
+
+- Oğuzhan (2026-12-05 ~22:35): "sabah saat 10a kadar durmadan çalış. benden onay bekleme".
+- Aday: `develop` HEAD, bu kayıt commit'i (betik commit karmasını `v04d/run.log`'a yazar). Yalnız kayıt commit'leri eklenebilir.
+- Deneme 3'ten bu yana gezinme/test tarafında giren: LiDAR kaybı pencereleri sim zamanında (EXP_SURVEY_006 deneme 3, `50dc86b`). Diğer girenler renklendirme (yalnız `/sim/r17/*` ve ayrı betikler) ve belgeler.
+- Bilinen açık: EXP_NAV_003 kilitlenmesi (tarama ve eğimde). Kurtarma kararı Oğuzhan'da; bu deneme onu değiştirmez. Tarama ve eğim satırları bu yüzden sınırda olabilir.
+- Ölçütler, aşamalar, altyapı kuralı deneme 1–3 ile **aynı**. Betik `~/ika_r18_runs/v04d/run.sh` (deneme 3'ün `v04c/run.sh` kopyası, yalnız aday ve klasör farklı).
+- Ağaç tam derlenir.
+- Yalnız sınama: `sim-v0.4` yükseltmesi liste geçse bile Oğuzhan'ın onayını bekler.
