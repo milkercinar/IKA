@@ -203,6 +203,9 @@ def main():
         if not todo:
             skipped("no_scan")
             return
+        if len(images) < len(cams):                 # start only once every face sent a frame (EXP_COLOR_013: 2/10)
+            skipped("waiting")
+            return
 
         def nearest(n, t):
             return min(images[n], key=lambda e: abs(e[0] - t))
