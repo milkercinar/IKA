@@ -56,7 +56,7 @@ def main():
     def on_scan(m):
         k = (m.header.stamp.sec, m.header.stamp.nanosec)
         scans[k] = xyz(m)
-        for old in sorted(scans)[:-20]:
+        for old in sorted(scans)[:-60]:      # 6 s at 10 Hz: the colorizer may paint a buffered, older scan
             del scans[old]
 
     def on_col(m):
