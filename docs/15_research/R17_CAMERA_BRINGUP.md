@@ -1,0 +1,109 @@
+# R17 kamera kurulum rehberi: 2 × IMX219-200 → Jetson Orin NX → LiDAR renklendirme
+
+Durum: yalnız rehber (2026-12-06, Oğuzhan Elmas; insan sahibi Oğuzhan Elmas).
+
+- Kameralar henüz alınmadı; envanter değil. Hiçbir adım donanımda denenmedi.
+- Komutlar üretici belgesinden ve NVIDIA forumundan alındı. JetPack sürümüne göre farklılık gösterebilir.
+- Seçim gerekçesi: [HEMISPHERE_SYSTEM_OPTIONS.md](HEMISPHERE_SYSTEM_OPTIONS.md) §0. Simülasyon kanıtı: EXP_COLOR_011–013.
+- Renk yalnız görünüştür. Hiçbir renk zeminin güvenli, temiz ya da mayınsız olduğunu söylemez.
+
+## 0. Siparişten önce
+
+- **Taşıyıcı kart:** Oğuzhan 2 CSI girişi olduğunu bildirdi (2026-12-05, doğrulanmadı). Soket tipine bakılmalı. Orin NX/Nano geliştirme kartı tipindeki kartlarda 22 pin, 0.5 mm aralık var; IMX219-200 üzerinde 15 pin, 1 mm aralık var. Bu yüzden 15→22 kablo ya da çevirici gerekir.
+- **Kablo uzunluğu:** hazır 15→22 kablolar en çok 500 mm. Yaklaşık 1 m için iki yol:
+  - 1 m 15–15 şerit kablo + kısa 15→22 çevirici. Önce masada denenir.
+  - Arducam LAN uzatma kiti (10 m'ye kadar).
+- **Yedek:** bir yedek kamera, masa denemesinde bozulan ya da çalışmayan port için zaman kazandırır. İsteğe bağlı.
+
+## 1. Kamera görüntü veriyor mu? (masa, tek kamera)
+
+1. Jetson kapalıyken kabloyu tak. Waveshare: metal yüz soğutucuya bakar.
+2. Aç. Kamera görünmüyorsa:
+   - `sudo /opt/nvidia/jetson-io/jetson-io.py` → CSI bağlayıcısını yapılandır → uyumlu donanım → "Camera IMX219 Dual" → kaydet ve yeniden başlat.
+   - Seçenek adları karta ve JetPack'e göre değişir.
+3. `ls /dev/video*`: iki kamerada `video0` ve `video1` beklenir.
+4. Ekranlı deneme: `DISPLAY=:0.0 nvgstcapture-1.0 --sensor-id=0`, sonra `--sensor-id=1`.
+5. Görüntü kırmızımsıysa Waveshare'in `camera_overrides.isp` dosyası kullanılır:
+   ```
+   wget https://files.waveshare.com/wiki/common/Camera_overrides.tar.gz
+   tar zxvf Camera_overrides.tar.gz
+   sudo cp camera_overrides.isp /var/nvidia/nvcam/settings/
+   sudo chmod 664 /var/nvidia/nvcam/settings/camera_overrides.isp
+   sudo chown root:root /var/nvidia/nvcam/settings/camera_overrides.isp
+   ```
+6. Forumda bilinen sorunlar:
+   - bazı Orin Nano/NX kartlarında CAM0 çalışmıyor, CAM1 çalışıyor;
+   - kablo yönü ters takılmış;
+   - `nvarguscamerasrc` "no cameras available" hatası veriyor (aygıt ağacı yapılandırılmamış).
+   - Önce iki portu tek tek dene.
+
+## 2. Hangi kipler var, mercek modeli ne? (ilk gün, tek fotoğraf)
+
+- `nvarguscamerasrc` açılışta sensör kiplerini yazar. Simde kullanılan kipler: 3264 × 2464 (~21 fps) ve 1640 × 1232. Gerçek listeyi kayda yaz.
+- Tam kipte tek kare kaydet:
+  ```
+  gst-launch-1.0 nvarguscamerasrc sensor-id=0 num-buffers=30 ! \
+    'video/x-raw(memory:NVMM),width=3264,height=2464,framerate=21/1' ! nvjpegenc ! multifilesink location=cam0_%02d.jpg
+  ```
+- **Mercek modeli bu fotoğraftan anlaşılır (kalibrasyondan önce).** Odak 0.87 mm, piksel 1.12 µm, 200° daire:
+
+| Model | Daire çapı | Tam kip (yükseklik 2464 px) | 1640 × 1232 kipi |
+|---|---|---|---|
+| Eşit uzaklık (r = f·θ) | 3.04 mm | ≈ 2710 px: dairenin **üstü ve altı kesik** | ≈ 1356 px, kesik |
+| Eşit katı açı (r = 2f·sin(θ/2)) | 2.67 mm | ≈ 2380 px: daire **tam sığar**, üstte ve altta ince siyah şerit | ≈ 1190 px, sığar |
+
+  Sim düzeni (C2f) şimdilik eşit uzaklık varsayıyor. Kalibrasyon ikisini de karşılar (EXP_COLOR_012 C).
+- Aydınlık, düz bir duvara bakan bir karede dairenin kenarlarını ölç ve kayda yaz.
+
+## 3. ROS 2'ye bağlama
+
+İki kameranın görüntüsü, sensör zaman damgasıyla ROS 2 Humble'a alınmalı. Seçenekler:
+
+- **Isaac ROS Argus Camera:** NVIDIA'nın Humble/Jetson paketi. Belgelerinde IMX219 modülleri listeleniyor. Kurulumu Isaac ROS deposu ve JetPack sürümüne bağlı. Forumda "nvgstcapture çalışıyor, Argus düğümü çalışmıyor" vakası var.
+- **GStreamer (`nvarguscamerasrc`) + küçük bir yayıncı düğüm:** `gscam2` ya da OpenCV GStreamer ile kendi düğümümüz. Orin + Humble'da `gscam2` için doğrulanmış bir örnek bulunamadı.
+- **Öneri:** önce Argus düğümünü dene. Çalışmazsa kendi küçük düğümünü yaz: iki `nvarguscamerasrc` hattı ve zaman damgası.
+
+**Sözleşme notu:**
+
+- Gerçek kamera konu adları, çerçeveleri ve QoS'u ROS sözleşmesi 1.6.0'da (ADR) tanımlanacak; burada uydurulmaz.
+- Simdeki `/sim/r17/cam/<ad>/image` yalnız simülasyon gösterim konusudur.
+
+## 4. Kalibrasyon
+
+1. **İç kalibrasyon, kamera başına:**
+   - Düz bir dama tahtası kullan. Kare sayısını ve kare boyunu ölçüp yaz; örn. 9 × 6 iç köşe, 5 cm.
+   - Renklendirmede kullanılacak kipte 30 keskin görüntü çek. Tahta 0.3–1.5 m'de olsun; merkez ve **dış halka** dahil, dört yandan, eğik.
+   - Çalıştır: `ros2_ws/src/rover_colorization/scripts/r17_intrinsic_calib.py IMAGES out.yaml --cols 9 --rows 6 --square 0.05`.
+   - Çıktıyı denetle:
+     - RMS ≤ 0.5 px;
+     - k1 ≈ −0.04 ise eşit katı açı, ≈ 0 ise eşit uzaklık;
+     - daire ≈ 200°.
+2. **LiDAR–kamera dış kalibrasyonu:**
+   - Mevcut araçlar: `calibrate.py`, `refine_rig`, GUI'de "bütün rig" düğmesi (EXP_COLOR_002).
+   - Montaj konumu ≤ 2 cm doğrulukla ölçülmeli. 5 cm hatada test düştü (EXP_COLOR_005).
+   - Gökyüzüne ya da yalnız düz zemine bakan kamera kalibre edilemez; yakında yapı gerekir.
+3. **Kayıt:** iç ve dış değerler platforma özgü kalibrasyon dosyasına yazılır, ölçüm tarihiyle. Uydurma değer yazılmaz.
+
+## 5. Zaman ve hareket
+
+- IMX219 rolling shutter'dır; satıcı sayfalarında harici tetik yok.
+- Renklendirici, görüntü ile tarama arasındaki araç hareketini odometriyle telafi ediyor (`drive.compensated`). Kamera başına her taramaya en yakın kareyi seçiyor (EXP_COLOR_013).
+- Damganın sensörden gelmesi önemli. Argus bunu veriyorsa kullanılmalı; ROS alım zamanı gecikme ekler.
+
+## 6. Jetson'da süre (ölçülmedi)
+
+- Bu masaüstünde yoğun renklendirme tarama başına 1.3–1.6 s sürdü (EXP_COLOR_013). Jetson Orin NX'te daha yavaş olabilir.
+- Plan (R17):
+  - asıl ürün görev sonrası renklendirme: kayıttan, süre sınırı yok;
+  - canlı renklendirme gösterim içindir. Gerekirse `--dense 0` (yalnız LiDAR noktaları) ya da düşük `--hz`.
+- İlk ölçüm: bir kayıt dosyasını Jetson'da `r17_live_colorize.py` ile oynatıp tarama süresini yaz.
+
+## Kaynaklar
+
+- Waveshare IMX219-X Jetson kılavuzu: https://docs.waveshare.com/IMX219-X-Camera/Jetson-Guide
+- Arducam Jetson kamera bağlayıcısı ve pin dizilimi: https://docs.arducam.com/Nvidia-Jetson-Camera/type-and-pinout-mipi-csi-2/
+- NVIDIA forum, Orin'de 15→22 kablo: https://forums.developer.nvidia.com/t/does-this-work-as-csi-camera-connector-for-orin-nano/285284
+- NVIDIA forum, Orin Nano CAM0 sorunu: https://forums.developer.nvidia.com/t/cam0-csi-port-on-jetson-orin-nano-not-working-with-imx219-sensor/373796
+- NVIDIA forum, Argus düğümü çalışmıyor ama nvgstcapture çalışıyor: https://forums.developer.nvidia.com/t/isaac-ros-argus-camera-failing-while-nvgstcapture-1-0-working/338257
+- Isaac ROS Argus Camera: https://nvidia-isaac-ros.github.io/v/release-2.1/repositories_and_packages/isaac_ros_argus_camera/index.html
+- Mağaza okumaları ve kablo seçenekleri: `r17_real_cameras.yaml`
