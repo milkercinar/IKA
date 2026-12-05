@@ -240,7 +240,7 @@ global_costmap:
       global_frame: map
       robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
       transform_tolerance: 0.3
-      resolution: 0.2
+      resolution: 0.1  # EXP_NAV_008 pilot P9: plan the narrow passage on a 0.1 m grid (map layer stays 0.2 m)
       track_unknown_space: true
       footprint: "[[0.85, 0.2], [0.85, -0.2], [0.65, -0.386], [-0.65, -0.386], [-0.65, 0.386], [0.65, 0.386]]"
       # Plan with the envelope rover_vehicle enforces: its front stop zone is 0.486 m
@@ -301,10 +301,24 @@ planner_server:
     use_sim_time: true
     expected_planner_frequency: 2.0
     planner_plugins: [GridBased, GridBasedApproach]
+    # EXP_NAV_008 pilot P9 (P8 without the P3 map refinement): Smac 2D A*. NavFn's gradient path broke in the
+    # narrow passage ("Failed to create a plan from potential when a legal potential was found");
+    # cost_travel_multiplier keeps the path off high-cost cells.
     GridBased:
-      plugin: nav2_navfn_planner/NavfnPlanner
+      plugin: nav2_smac_planner/SmacPlanner2D
       tolerance: 0.5
-      use_astar: true
+      downsample_costmap: false
+      downsampling_factor: 1
+      max_iterations: 1000000
+      max_on_approach_iterations: 1000
+      max_planning_time: 2.0
+      cost_travel_multiplier: 2.0
+      use_final_approach_orientation: false
+      smoother:
+        max_iterations: 1000
+        w_smooth: 0.3
+        w_data: 0.2
+        tolerance: 1.0e-10
       # The 3D map grows while driving: unobserved cells may be planned through
       # and are replanned once seen. Unobserved is never reported as free.
       allow_unknown: true
