@@ -8,7 +8,7 @@ Karar Oğuzhan'ındır; bu bölüm satın alma yapılmış ya da envanter olduğ
 
 - **Kamera:** 2 × Waveshare IMX219-200. 200° yuvarlak balıkgözü, 8 MP, rolling shutter, MIPI CSI-2.
   - **Fiyat ve stok:** Robotistan ürün sayfası 2026-12-05 ~22:00'de doğrudan okundu. Stokta, 1.948,54 TL (üstü çizili 2.192,18). Siparişten önce yeniden bakılmalı.
-  - **Görüntü:** yuvarlak, siyah köşeli. Üç bağımsız kaynak aynı şeyi söylüyor: Oğuzhan'ın videosu, satıcı açıklaması, 0.87 mm odak / sensör geometrisi. Üreticinin bu kamerayla çektiği örnek fotoğraf bulunamadı.
+  - **Görüntü:** yuvarlak, siyah köşeli. Oğuzhan'ın masa denemesi (2026-12-05 gece): sola kayan nesne görüntüde sola ve hafifçe yukarı kıvrılarak gidiyor. Bu, normal balıkgözü bükülmesi ve sim modeliyle uyumlu; görüntü dönük değil. Üç bağımsız kaynak aynı şeyi söylüyor: Oğuzhan'ın videosu, satıcı açıklaması, 0.87 mm odak / sensör geometrisi. Üreticinin bu kamerayla çektiği örnek fotoğraf bulunamadı.
   - **Mercek modeli yayımlanmamış:** eşit uzaklık mı, eşit katı açı mı bilinmiyor. Kamera gelince iç kalibrasyon belirleyecek. Renklendirme yazılımı iki modeli de taşıyor (Kannala-Brandt).
 - **Yerleşim (sim düzeni C2f):**
   - Direkte, `base_link`'te x 0.60 m, y ±0.10 m, z 0.50 m; yaw ±45°; tam kip 3264 × 2464.
@@ -35,8 +35,11 @@ Karar Oğuzhan'ındır; bu bölüm satın alma yapılmış ya da envanter olduğ
   - Çıkan k1 modeli söyler: ≈ −0.04 ise eşit katı açı, ≈ 0 ise eşit uzaklık.
 - **Oğuzhan'ın kararları:**
   1. İki kameranın siparişi.
-  2. Orin NX taşıyıcı kartının CSI soket tipi ve iki kamera portu olup olmadığı.
-  3. Direk ile Jetson arası mesafe; kablo seçimi buna bağlı.
+  2. ~~Orin NX taşıyıcı kartında iki kamera portu var mı?~~ Oğuzhan, 2026-12-05 gece: "2 csi girisi var". Doğrulanmadı, envanter kanıtı değil. Soket tipi (22 pin 0.5 mm?) hâlâ bakılacak.
+  3. Direk ile Jetson arası mesafe; kablo seçimi buna bağlı. Oğuzhan: "baya mesafe olacak", ≈ 1 m isteniyor.
+     - 15→22 hazır kablolar en çok 500 mm.
+     - 1 m için iki yol: 1 m 15–15 şerit kablo + 15→22 çevirici (ucuz, sinyal garantisi yok; önce tek kamerayla masada denenir) ya da Arducam LAN uzatma kiti (10 m'ye kadar, kamera başına ~50 USD, yurt dışı).
+     - 1 m'den uzunsa LAN kiti önerilir.
   4. R17 kamera konuları için sözleşme 1.6.0 ADR'si.
 
 Kaynaklar: https://www.robotistan.com/jetson-nano-imx219-200-camera ; https://docs.waveshare.com/IMX219-X-Camera/Jetson-Guide ; ayrıntı ve tüm mağaza okumaları `r17_real_cameras.yaml` `night_check_2026_12_05` ve `budget_tr`.
