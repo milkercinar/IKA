@@ -110,6 +110,9 @@ def make(lane):
                 for name in ("local_costmap", "global_costmap"):
                     cls.node.create_subscription(OccupancyGrid, f"/{name}/costmap",
                                                  lambda m, n=name: cls.costmaps.__setitem__(n, m), 1)
+                # EXP_NAV_013: obstacle-band grid alone, to tell obstacle cells from step/shadow cells
+                cls.node.create_subscription(OccupancyGrid, "/mapping/map",
+                                             lambda m: cls.costmaps.__setitem__("mapping_map", m), latched)
             cls.nav = ActionClient(cls.node, NavigateToPose, "/navigate_to_pose")
             cls.tf_buffer = Buffer()
             cls.tf_listener = TransformListener(cls.tf_buffer, cls.node)
