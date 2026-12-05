@@ -42,7 +42,7 @@ def link_rotation(yaw_deg: float, elev_deg: float, roll_deg: float = 0.0) -> np.
 @dataclass
 class Camera:
     name: str
-    model: str                      # "pinhole" or "equidistant"
+    model: str                      # "pinhole" or "equidistant" (fisheye: Kannala-Brandt, k = 0 is equidistant)
     width: int
     height: int
     fx: float
@@ -51,6 +51,9 @@ class Camera:
     cy: float
     T_lidar_cam: np.ndarray = field(repr=False)   # optical frame -> LiDAR frame
     max_theta: float = math.pi      # equidistant: largest angle off the axis that is imaged
+    # Fisheye distortion, Kannala-Brandt / OpenCV cv2.fisheye: theta_d = theta (1 + k1 t^2 + k2 t^4 + k3 t^6 + k4 t^8),
+    # r_px = f theta_d. All zero: the ideal equidistant lens of the layout file; a calibration file sets them.
+    k: tuple = (0.0, 0.0, 0.0, 0.0)
 
     @staticmethod
     def from_fov(name, model, width, height, hfov_deg, T_lidar_cam, vfov_deg=None):
@@ -63,6 +66,28 @@ class Camera:
         fy = f if vfov_deg is None else (height / 2) / (math.radians(vfov_deg) / 2)
         return Camera(name, model, width, height, f, fy, width / 2, height / 2, T_lidar_cam,
                       max_theta=min(math.pi, h / 2 + 1e-9) if vfov_deg is None else max(h, math.radians(vfov_deg)) / 2)
+
+    def distort(self, theta: np.ndarray) -> np.ndarray:
+        t2 = theta * theta
+        k1, k2, k3, k4 = self.k
+        return theta * (1.0 + t2 * (k1 + t2 * (k2 + t2 * (k3 + t2 * k4))))
+
+    def undistort(self, theta_d: np.ndarray) -> np.ndarray:
+        """theta for theta_d (Newton; exact for k = 0)."""
+        if not any(self.k):
+            return theta_d
+        k1, k2, k3, k4 = self.k
+        th = np.array(theta_d, float)
+        for _ in range(20):
+            t2 = th * th
+            f = th * (1.0 + t2 * (k1 + t2 * (k2 + t2 * (k3 + t2 * k4)))) - theta_d
+            df = 1.0 + t2 * (3 * k1 + t2 * (5 * k2 + t2 * (7 * k3 + t2 * 9 * k4)))
+            th = th - f / np.where(np.abs(df) > 1e-9, df, 1e-9)
+        return th
+
+    def pixel_theta(self, uv: np.ndarray) -> np.ndarray:
+        """Angle off the optical axis for fisheye pixel coordinates (N, 2)."""
+        return self.undistort(np.hypot((uv[:, 0] - self.cx) / self.fx, (uv[:, 1] - self.cy) / self.fy))
 
     def to_camera(self, pts_lidar: np.ndarray) -> np.ndarray:
         T = np.linalg.inv(self.T_lidar_cam)
@@ -82,8 +107,9 @@ class Camera:
             theta = np.arccos(np.clip(p[:, 2] / np.maximum(rng, 1e-12), -1.0, 1.0))
             phi = np.arctan2(p[:, 1], p[:, 0])
             ok = (theta <= self.max_theta) & (rng > 1e-6)
-            u = self.fx * theta * np.cos(phi) + self.cx
-            v = self.fy * theta * np.sin(phi) + self.cy
+            td = self.distort(theta)
+            u = self.fx * td * np.cos(phi) + self.cx
+            v = self.fy * td * np.sin(phi) + self.cy
         mx, my = margin * self.width, margin * self.height
         inside = ok & (u >= mx) & (u <= self.width - 1 - mx) & (v >= my) & (v <= self.height - 1 - my)
         return np.stack([u, v], axis=1), rng, inside
@@ -95,7 +121,7 @@ class Camera:
         if self.model == "pinhole":
             d = np.stack([x, y, np.ones_like(x)], axis=1)
         else:
-            theta = np.hypot(x, y)
+            theta = self.undistort(np.hypot(x, y))
             phi = np.arctan2(y, x)
             d = np.stack([np.sin(theta) * np.cos(phi), np.sin(theta) * np.sin(phi), np.cos(theta)], axis=1)
         return d / np.linalg.norm(d, axis=1, keepdims=True)
@@ -107,19 +133,19 @@ class Camera:
 
     def with_extrinsic(self, T_lidar_cam: np.ndarray) -> "Camera":
         return Camera(self.name, self.model, self.width, self.height, self.fx, self.fy, self.cx, self.cy,
-                      np.array(T_lidar_cam, float), self.max_theta)
+                      np.array(T_lidar_cam, float), self.max_theta, tuple(self.k))
 
     def to_dict(self) -> dict:
         return {"model": self.model, "width": self.width, "height": self.height,
                 "fx": float(self.fx), "fy": float(self.fy), "cx": float(self.cx), "cy": float(self.cy),
-                "max_theta_rad": float(self.max_theta),
+                "max_theta_rad": float(self.max_theta), "kb_k": [float(v) for v in self.k],
                 "T_lidar_cam": [[float(v) for v in row] for row in self.T_lidar_cam]}
 
     @staticmethod
     def from_dict(name: str, d: dict) -> "Camera":
         return Camera(name, d["model"], int(d["width"]), int(d["height"]), float(d["fx"]), float(d["fy"]),
                       float(d["cx"]), float(d["cy"]), np.array(d["T_lidar_cam"], float),
-                      float(d.get("max_theta_rad", math.pi)))
+                      float(d.get("max_theta_rad", math.pi)), tuple(float(v) for v in d.get("kb_k", (0, 0, 0, 0))))
 
 
 def lidar_pose_in_base(lidar_xyz, lidar_rpy) -> np.ndarray:

@@ -332,3 +332,20 @@ def test_rig_refinement_with_position_frees_the_translation_within_bounds():
         a1, t1 = calibrate.extrinsic_error(fixed[n].T_lidar_cam, true.T_lidar_cam)
         moved = calibrate.extrinsic_error(fixed[n].T_lidar_cam, bad[n].T_lidar_cam)[1]
         assert a1 < a0 / 1.4 and t1 < t0 + 0.01 and moved <= 0.1 * math.sqrt(3) + 1e-6, (n, a0, a1, t0, t1, report)
+
+
+def test_kannala_brandt_fisheye_round_trip_and_equisolid_fit():
+    """R17.4: a Kannala-Brandt fisheye (calibration file kb_k) projects and back-projects consistently up to the
+    200 deg circle, and k = (-1/24, 1/1920, ...) reproduces an equisolid lens (r = 2 f sin(theta/2))."""
+    f = 776.8
+    k = (-1 / 24, 1 / 1920, -1 / 322560, 1 / 92897280)            # Taylor series of 2 sin(theta/2) / theta
+    cam = Camera("kb", "equidistant", 3264, 2464, f, f, 1632.0, 1232.0, np.eye(4), math.radians(100.0), k)
+    th = np.radians(np.arange(1.0, 100.0, 1.0))
+    pts = np.stack([np.sin(th), np.zeros_like(th), np.cos(th)], 1) * 5.0
+    uv, _, inside = cam.project(pts)
+    assert np.allclose(np.hypot(uv[:, 0] - 1632.0, uv[:, 1] - 1232.0), 2 * f * np.sin(th / 2), atol=0.05)
+    back = cam.rays(uv)
+    assert np.degrees(np.arccos(np.clip(np.sum(back * pts / 5.0, 1), -1, 1))).max() < 1e-4
+    assert np.allclose(cam.pixel_theta(uv), th, atol=1e-6)
+    again = Camera.from_dict("kb", cam.to_dict())
+    assert again.k == cam.k and again.with_extrinsic(np.eye(4)).k == cam.k

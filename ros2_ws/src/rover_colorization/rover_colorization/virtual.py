@@ -21,9 +21,7 @@ def compose(target, faces: dict, images: dict, seam_px: float = 0.0) -> np.ndarr
     uv = np.stack([u.ravel() + 0.5, v.ravel() + 0.5], axis=1)
     rays_opt = target.rays(uv)
     if target.model != "pinhole":
-        x = (uv[:, 0] - target.cx) / target.fx
-        y = (uv[:, 1] - target.cy) / target.fy
-        outside = np.hypot(x, y) > target.max_theta
+        outside = target.pixel_theta(uv) > target.max_theta
     else:
         outside = np.zeros(len(uv), bool)
     R = target.T_lidar_cam[:3, :3]
