@@ -3,7 +3,8 @@
 
 For every /sim/r17/colorized_scan it finds the LiDAR scan with the same stamp and counts the LiDAR points (range
 R_MIN..R_MAX in the LiDAR frame) that have a coloured point within --near metres: the live colour coverage, overall
-and per 45 deg azimuth sector (the hemisphere around the rover). It also records the colorizer rate per simulation
+and per 45 deg azimuth sector (sectors with fewer than --sector-min points are left out: the dome-forward LiDAR
+sees little behind the rover). It also records the colorizer rate per simulation
 second and the real-time factor (simulation seconds per wall second). After --duration simulation seconds it saves
 the newest /sim/r17/colorized_map (npz) and a top view picture, and writes OUT/probe.json.
 Colours are appearance only: never a traversability or ground-safety statement.
@@ -45,6 +46,7 @@ def main():
     ap.add_argument("--near", type=float, default=0.10)
     ap.add_argument("--rmin", type=float, default=1.5)
     ap.add_argument("--rmax", type=float, default=15.0)
+    ap.add_argument("--sector-min", type=int, default=200, help="LiDAR points for a sector figure")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     rclpy.init()
@@ -70,7 +72,7 @@ def main():
             return
         hit = cKDTree(cp).query(lp, distance_upper_bound=a.near)[0] <= a.near if len(cp) else np.zeros(len(lp), bool)
         az = (np.degrees(np.arctan2(lp[:, 1], lp[:, 0])) + 360.0 + 22.5) % 360.0 // 45.0
-        sectors = [float(hit[az == s].mean()) if (az == s).any() else None for s in range(8)]
+        sectors = [float(hit[az == s].mean()) if (az == s).sum() >= a.sector_min else None for s in range(8)]
         rows.append({"t": k[0] + k[1] * 1e-9, "matched": True, "lidar_points": int(len(lp)),
                      "coloured_points": int(len(cp)), "coverage": float(hit.mean()), "sectors": sectors,
                      "wall": time.time()})
