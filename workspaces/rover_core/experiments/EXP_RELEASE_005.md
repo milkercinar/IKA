@@ -83,3 +83,60 @@ Aşama 1'in ilk üç parkuru koşuldu (30 koşu); her biri ölçütün tam sın�
 - Ölçütler, aşamalar ve altyapı kuralı yukarıdaki ön kayıtla **aynı** (ölçüt 1–5). Betik `~/ika_r18_runs/v04c/run.sh` (deneme 2'nin `v04b/run.sh` kopyası).
 - Ağaç tam derlenir (`colcon build --symlink-install`, bütün paketler).
 - Bu deneme yalnız sınamadır. `sim-v0.4` yükseltmesi (main + etiket) liste geçse bile Oğuzhan'ın onayını bekler.
+
+### Deneme 3 (2026-12-04 18:08 – 12-05 01:58, aday `c37bf8c`, yerli Humble) — BAŞARISIZ (ölçüt 1, 2, 3)
+
+| Test | Sonuç | Ölçüt |
+|---|---|---|
+| `test_sim_terrain_slopes` ×10 | 9/10 | geçti |
+| `test_sim_terrain_mountain` ×10 | 10/10 | geçti |
+| `test_sim_terrain_rough` ×10 | 10/10 | geçti |
+| `test_sim_terrain_slippery` ×10 | 10/10 | geçti |
+| `test_sim_terrain_plain` ×10 | 10/10 | geçti |
+| `test_sim_mapping` ×10 | 10/10 | geçti |
+| `test_sim_terrain_negative` ×10 | 10/10 | geçti |
+| `test_sim_survey_lidar` ×10 (+1 tam kabulde) | **0/10 (0/11)** | **düştü** |
+| `test_sim_survey` 3 koşu | **2/3** | **düştü** |
+| Tam kabul ×1 (smoke, gateway, reconnect, diğerleri) | survey ve survey_lidar dışında hepsi geçti | **düştü** (2 satır) |
+| `test_sim_ground_station_backend` | geçti | geçti |
+| `test_sim_terrain_grass` ×1 (bilgi) | geçti | — |
+
+Yeniden koşu yapılmadı.
+
+**Eğim koşu 7:** EXP_NAV_002 e hedefi, 49 s'de hedefe 7.42 m'de iptal (ölçüt ≤ 4.5 m).
+
+- Araç 25° şeridin doğu iniş rampasının ayağında kaldı: (27.04, 5.63), yunuslama ~20°, şeridin kuzey kenarına (y 6.5) 0.9 m.
+- Kuzeye dönmesi gerekiyordu. Harita kapısı dönmeyi sıfırladı: şeridin yan yüzü dönme süpürmesinin içindeydi.
+- RPP "collision ahead" verdi. Kurtarmalar (dönme, geri gitme) "Collision Ahead" ile düştü.
+- Diğer 9 koşu 3.70–4.00 m'de, 94–185 s'de bitti.
+- EXP_TERRAIN_007 ve EXP_TERRAIN_010 mekanizmalarından farklı.
+
+**LiDAR kaybı 0/11:** kod gerilemesi değil, zaman tabanı farkı (ayrıntı EXP_SURVEY_006 deneme 3).
+
+- Test kaybı 40 s duvar saniyesiyle tanımlıyor. Kapsayıcıda bu ≈ 14 s sim idi; yerli platformda 36 s sim oldu.
+- Bu sürede GLIM yalnız IMU ile kaydı. Köprü, dönüşte gelen 317–3134 m'lik düzeltmeleri reddetti.
+- Sonuç: konum hiç güncellenmedi, tarama `partial` bitti. Sistem güvenli tarafta kaldı.
+- Testin kendi açıklaması "~14 s sim" diyor. Yerli platformun kabul serisi (EXP_PLATFORM_001) bu testi içermiyordu.
+
+**Tarama 1/3 düştü** (tam kabuldeki koşu, aşama 3'teki 2 koşu geçti).
+
+- Sütun ve küçük kutu engelli taramalar `partial` bitti: "hole_not_reached" 14 / 21, kutu çevresinde 4 m² "route-unreachable".
+- Günlük: araç (4.78, −5.92)'de engelin dibinde kaldı.
+  - Her hedefte RPP "collision ahead" verdi, ardından "Controller patience exceeded".
+  - Kurtarmalar düştü; hedefler 7–10 s içinde `failed`.
+- Bu, **EXP_NAV_003 "afallama"** mekanizması. Eğim koşu 7'deki kilitlenme de aynı.
+  - Şişirilmiş iz engele değince Nav2 kurtarmaları bulunduğu pozu denetliyor.
+  - Harita kapısı da dönme süpürmesini kesiyor.
+- Gölge hafızası şüphesi günlükte desteklenmiyor (gölgeyle ilgili satır yok).
+- İki düşüşün çözümü EXP_NAV_003'ün önerdiği iş: kilitlenince geldiği yoldan, yalnız sürülmüş hücrelerden geri çekilen kurtarma. Oğuzhan'ın kararını bekliyor.
+
+**Çukur parkuru 10/10 geçti.** Ama en yakın `base_link` mesafesi çukura 1.00–1.17 m, hendeğe **0.85**–1.10 m. Bu, EXP_NAV_006 ölçüt sorusuyla ilgili: `develop` hendeğe 1.0 m'nin altına inebiliyor.
+
+Karar: `sim-v0.4` yükseltilmez. Sıradaki adımlar:
+
+1. EXP_SURVEY_006 deneme 3 (testin sim zamanına alınması, `feature/survey-lidar-sim-time`).
+2. Afallama kurtarması (EXP_NAV_003'ün önerdiği "geldiği yoldan geri çekil" davranışı): tarama 1/3 ve eğim koşu 7'nin ortak nedeni; Oğuzhan'ın kararıyla.
+
+Sonra deneme 4.
+
+Kayıtlar: `~/ika_r18_runs/v04c/{s1,s2,s3,s4}`, `run.log`, `slopes7_analysis.md`.
