@@ -1,0 +1,81 @@
+"""R17 dense colour (organized-scan mesh) and fisheye lens masks on synthetic data (numpy only; no Gazebo, no ROS)."""
+
+import math
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from rover_colorization import dense, rig  # noqa: E402
+from rover_colorization.camera import Camera, rpy_matrix  # noqa: E402
+
+
+def plane_scan(rings=16, cols=90, z=-1.0, wall_x=None):
+    """Organized scan (rings x cols x 3) of a level plane z below the sensor, optionally cut by a wall x = wall_x."""
+    el = np.radians(np.linspace(-40, -10, rings))[:, None]
+    az = np.radians(np.linspace(-60, 60, cols))[None, :]
+    d = np.stack([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el) * np.ones_like(az)], -1)
+    t = z / d[..., 2]
+    P = d * t[..., None]
+    if wall_x is not None:
+        tw = wall_x / d[..., 0]
+        hit = tw < t
+        P[hit] = d[hit] * tw[hit][:, None]
+    return P
+
+
+def forward_camera(w=160, h=120, hfov=100.0):
+    # optical z forward (= +x), x right (= -y), y down (= -z)
+    T = np.eye(4)
+    T[:3, :3] = np.column_stack([[0, -1, 0], [0, 0, -1], [1, 0, 0]])
+    return Camera.from_fov("f", "pinhole", w, h, hfov, T)
+
+
+def test_grid_mesh_keeps_level_ground_and_drops_the_jump_to_a_wall():
+    flat = plane_scan()
+    _, tris = dense.grid_triangles(flat, edge_abs=0.2, edge_rel=0.03, up=[0, 0, 1], flat_deg=20, flat_max_edge=3.0,
+                                   wrap=False)
+    assert len(tris) == 2 * 15 * 89                      # every quad of a level plane is kept
+    cut = plane_scan(wall_x=2.0)
+    P, tris_c = dense.grid_triangles(cut, edge_abs=0.2, edge_rel=0.03, up=None, wrap=False)
+    e = np.stack([np.linalg.norm(P[tris_c[:, a]] - P[tris_c[:, b]], axis=1) for a, b in ((0, 1), (1, 2), (2, 0))], 1)
+    r = np.linalg.norm(P[tris_c], axis=2).mean(1)
+    assert np.all(e.max(1) <= 0.2 + 0.03 * r + 1e-9)    # no triangle bridges the ground/wall jump
+
+
+def test_rendered_range_matches_the_plane_and_nearest_surface_wins():
+    cam = forward_camera()
+    flat = plane_scan(rings=40, cols=200)
+    P, tris = dense.grid_triangles(flat, up=[0, 0, 1], wrap=False)
+    R = dense.render_range(cam, P, tris, step=2)
+    v, u = np.nonzero(np.isfinite(R))
+    assert len(v) > 500
+    pts, _ = dense.backproject(cam, R, 2)
+    assert np.allclose(pts[:, 2], -1.0, atol=0.02)      # back-projected pixels lie on the plane
+    cut = plane_scan(rings=40, cols=200, wall_x=2.0)
+    P2, t2 = dense.grid_triangles(cut, up=[0, 0, 1], wrap=False)
+    p2, _ = dense.backproject(cam, dense.render_range(cam, P2, t2, step=2), 2)
+    assert p2[:, 0].max() <= 2.0 + 0.02                 # nothing is drawn behind the wall
+
+
+def test_lens_mask_keeps_only_the_narrow_fisheye_image_of_each_face():
+    cfg = {"sensor_px": [1640, 1232], "layouts": {"L": {"cameras": {
+        "c": {"xyz": [0.6, 0.0, 0.5], "yaw_deg": 0, "elev_deg": 0, "model": "fisheye", "fov_deg": [128, 96],
+              "sensor_px": [1640, 1232]}}}}}
+    dims = {"sensor_mounts": {"lidar_link": {"xyz": [0.68, 0.0, 0.466], "rpy": [0.0, 1.5707963, 0.0]}}}
+    _, renders, _ = rig.build(cfg["layouts"]["L"], cfg, dims, face_px=64)
+
+    def rpy(R):
+        return [math.atan2(R[2, 1], R[2, 2]), -math.asin(max(-1.0, min(1.0, R[2, 0]))), math.atan2(R[1, 0], R[0, 0])]
+
+    doc = {"layout": "L", "cameras": [{"name": r["name"], "camera": r["camera"], "xyz": r["xyz"], "rpy": rpy(r["R"]),
+                                       "hfov_deg": r["hfov_deg"], "width": r["width"], "height": r["height"]}
+                                      for r in renders]}
+    m = rig.lens_masks(doc, cfg, dims)
+    keep = {k: 1.0 - v.mean() for k, v in m.items()}
+    assert keep["c_f"] == 1.0                            # the forward face lies inside 128 x 96 deg
+    assert 0.1 < keep["c_l"] < 0.35 and 0.1 < keep["c_r"] < 0.35     # 45..64 deg of the side faces
+    assert keep["c_u"] < keep["c_l"] and keep["c_d"] < keep["c_l"]   # vertical half angle 48 deg
+    assert rig.lens_masks({**doc, "layout": "unknown"}, cfg, dims) == {}
