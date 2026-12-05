@@ -4,6 +4,41 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-05 (akşam) — PLATFORM-VEG-065 — EXP_NAV_009: dar geçit adayı P8 benimsenmedi
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (yalnız belgeler: EXP_NAV_008, EXP_NAV_009, kayıtlar). P8 kodu yalnız `feature/nav-gaps-p8` dalında.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "Dar geçit düzeltmelerine devam et", "Ben bir süre yokum, o yüzden benden haber bekleme".
+- İstek ve kapsam: tankın iki engel arasından geçmesi; ön kayıtlı P8 adayının sayılan koşuları.
+- Başlangıç durumu: P8 (P3 harita inceltmesi + global 0.1 m + Smac 2D) pilotta 1.5 m'de 3/3; ön kayıt `7abbeba`.
+- Ayrıntılı yapılanlar:
+  - `chain60` (2026-12-05 15:43–17:44): P8 derlemesi, `rover_navigation` birim testleri, geçit w150 ×4 / w180 ×2 / o150 ×3, bilgi w130 ×2 / w120 ×1, 11 gerileme testi, negatif P8 ×2, `develop` derlemesi + negatif ×1.
+  - Düşen koşuların loglarından kök neden çıkarımı; sonuç EXP_NAV_009 "Sonuç" bölümüne yazıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/EXP_NAV_009.md` (sonuç; dalda `67f699c`, `develop`'a kopya)
+  - `workspaces/rover_core/experiments/EXP_NAV_008.md` (`feature/nav-gaps-p3`'ten `develop`'a kopya)
+  - `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, bu dosya
+- Kararlar ve contract etkisi:
+  - Ön kayıtlı karar kuralı: ölçüt 1 (7/9 < 8/9) ve 2 (8/11) düştü → P8 benimsenmedi.
+  - Ölçüt 3 geçti: çukur 1.00/0.97, hendek 1.03/0.95; `develop` 1.06/1.02, eşik `develop` − 0.10. Zincirdeki yardımcı betik sabit 1.0 m ile "violation" yazdı; ön kayıtlı ölçüt esas alındı.
+  - Sözleşme bulgusu: P3 `traversability` ızgarasını 0.1 m / 600×600, `map`'i 0.2 m / 300×300 bırakıyor; `test_sim_mapping` `test_5_projection_grids_contract` bunu yakalıyor. Harita inceltmesi ancak iki ızgara birlikte (ve Oğuzhan onayı / ADR ile) yapılabilir.
+  - ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+- Doğrulama:
+  - Geçit 7/9 (w150 3/4, w180 2/2, o150 2/3), duvar teması 0; bilgi w130 1/2, w120 0/1.
+  - Gerileme 8/11: slopes, mountain, survey_lidar, navigation, nav_escape, plain, rough, grass geçti; ditch, mapping, survey düştü.
+  - Negatif P8 ×2 `PASSED`, gövde izi 0; `develop` ×1 `PASSED`.
+  - `rover_navigation` 60/60; yerel CI doğrulayıcıları 6/6 (dal ve `develop` kopyası).
+  - Çıktı: `~/ika_r18_runs/nav009/`, log `~/ika_r18_runs/night/chain60.log`.
+- Çalıştırılmayanlar: düşen gerileme testlerinin tekrarları (kural tek koşu; aday zaten benimsenmedi); fiziksel test yok.
+- Git teslimi: `feature/nav-gaps-p8` `67f699c` gönderildi; belgeler `docs/nav-gaps-results` dalından `origin/develop`'a hızlı ileri.
+- Handoff ve bağımlılıklar: yok (yalnız Rover Core).
+- Açık riskler ve TBD:
+  - Dönüş ayağında hizasız giriş, güvenlik zincirine dokunmadan çözülmeli.
+  - Hendek geçişi ince haritada kapanıyor: harita inceltmesi hendek/negatif sınıfını hariç tutmalı.
+  - o150 #2 kapanışta `collision_monitor` çöktü (exit −11, test sonrasında); tekrar görülürse izlenmeli.
+- Sonraki adım: dönüş hizalaması adayı için yeni ön kayıt ve pilot (RPP/araç kapısı aynı kalır). Oğuzhan'ın kararları: harita inceltmesi (iki ızgara birlikte, hendek hariç), 1.5 m altı güvenlik zarfı, kamera siparişi, önceki bekleyenler.
+
 ## 2026-12-05 (öğle/öğleden sonra) — PLATFORM-VEG-065 — Bütçe kameralarıyla bütün yarım küre (2 × IMX219-200 simde doğrulandı); POV görünümü; dar geçit adayı P8
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (renk kodu, deneyler, kayıtlar). Dar geçit adayları yalnız `feature/nav-gaps-p3`…`-p9` dallarında. EXP_NAV_009 bu kayıt yazılırken koşuyordu.

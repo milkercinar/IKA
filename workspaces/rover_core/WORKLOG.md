@@ -1,5 +1,18 @@
 # Worklog - Rover Core
 
+## 2026-12-05 (akşam) - EXP_NAV_009: dar geçit adayı P8 benimsenmedi
+
+- İnsan sorumlu: Oğuzhan Elmas ("Dar geçit düzeltmelerine devam et", "benden haber bekleme")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı (aday `feature/nav-gaps-p8` `c29a4cc`, sonuç `67f699c`)
+- Yapılanlar: zincir `chain60` (15:43–17:44): P8 geçit ×9 + bilgi ×3, 11 gerileme, negatif P8 ×2 + `develop` ×1; sonuç ve kök nedenler EXP_NAV_009'a yazıldı.
+- Sonuç:
+  - Ölçüt 1 DÜŞTÜ (7/9; w150 3/4, w180 2/2, o150 2/3; temas 0). Ölçüt 2 DÜŞTÜ (8/11: ditch, mapping, survey). Ölçüt 3 GEÇTİ (çukur 1.00/0.97, hendek 1.03/0.95; `develop` 1.06/1.02). Ölçüt 4 GEÇTİ (60/60, 6/6).
+  - Bilgi: w130 1/2, w120 0/1.
+  - Kök nedenler: dönüşte hizasız giriş (RPP + araç kapısı); P3'te `map`/`traversability` ızgara geometrisi ayrışıyor; ince haritada hendek geçişi kapanıyor.
+- Doğrulama: `~/ika_r18_runs/nav009/`; yerel doğrulayıcılar 6/6.
+- Sonraki: güvenlik zincirine dokunmayan dönüş hizalaması adayı; harita inceltmesi ve 1.5 m altı zarf kararı Oğuzhan'da.
+
 ## 2026-12-05 (öğle/öğleden sonra) - Bütçe kameralarıyla bütün yarım küre: 2 × IMX219-200 simde doğrulandı; POV görünümü; dar geçit adayı P8
 
 - İnsan sorumlu: Oğuzhan Elmas ("tanesi maximum 5 bin TL", "Yeter ki bütün yarımküre lidarı renklendir", "Dar geçit düzeltmelerine devam et", "internetten kameraları denemeden önce nasıl görüntüleri olduklarına dikkat et")
