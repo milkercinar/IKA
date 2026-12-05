@@ -35,6 +35,19 @@ def test_a_drop_off_marks_both_sides_of_the_edge():
     assert not hazard[:, :18].any() and not hazard[:, 22:].any()
 
 
+def test_upper_side_only_keeps_the_rim_and_the_curb_top_but_not_the_foot():
+    ground, seen = grid()
+    ground[:, 20:] = -1.0                                       # cliff: rim column 19, foot column 20
+    hazard = th.step_hazard(ground, seen, MAX_STEP, upper_side_only=True)
+    assert hazard[:, 19].all() and not hazard[:, 20:].any() and not hazard[:, :19].any()
+    ground[:, :] = 0.0
+    ground[:, 20:22] = 1.0                                      # a 2-cell wall standing on the ground
+    hazard = th.step_hazard(ground, seen, MAX_STEP, upper_side_only=True)
+    assert hazard[:, 20:22].all() and not hazard[:, :20].any() and not hazard[:, 22:].any()
+    seen[:, 20:22] = False                                      # unseen neighbours do not count
+    assert not th.step_hazard(ground, seen, MAX_STEP, upper_side_only=True).any()
+
+
 def test_a_low_curb_passes_and_a_high_one_is_a_hazard():
     ground, seen = grid()
     ground[:, 20:] = 0.15

@@ -279,9 +279,33 @@ def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, ma
     return bridged, out
 
 
-def step_hazard(ground: np.ndarray, ground_seen: np.ndarray, max_step_m: float) -> np.ndarray:
-    """Cells on either side of a ground step higher than max_step_m."""
-    return ground_seen & (neighbour_max_abs_diff(ground, ground_seen) > max_step_m)
+def neighbour_min(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
+    """Per cell, the lowest valid 8-neighbour height (+inf where none)."""
+    h = np.where(valid, height, np.inf)
+    out = np.full(h.shape, np.inf)
+    rows, cols = h.shape
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dx == 0 and dy == 0:
+                continue
+            shifted = np.full(h.shape, np.inf)
+            shifted[max(-dy, 0):rows + min(-dy, 0), max(-dx, 0):cols + min(-dx, 0)] = \
+                h[max(dy, 0):rows + min(dy, 0), max(dx, 0):cols + min(dx, 0)]
+            out = np.minimum(out, shifted)
+    return out
+
+
+def step_hazard(ground: np.ndarray, ground_seen: np.ndarray, max_step_m: float,
+                upper_side_only: bool = False) -> np.ndarray:
+    """Cells on either side of a ground step higher than max_step_m.
+
+    upper_side_only (EXP_NAV_011 candidate): only the higher cell of the step. The lower cell is the foot of a
+    wall/curb (drivable ground; the wall itself is the obstacle band) or the floor of a pit (behind its marked rim).
+    Marking it thickened every wall by one cell per side: a 1.5 m opening read 1.2-1.3 m (EXP_NAV_010)."""
+    if not upper_side_only:
+        return ground_seen & (neighbour_max_abs_diff(ground, ground_seen) > max_step_m)
+    with np.errstate(invalid="ignore"):
+        return ground_seen & (np.where(ground_seen, ground, -np.inf) - neighbour_min(ground, ground_seen) > max_step_m)
 
 
 def cell_centres(shape, origin: float, res: float):
