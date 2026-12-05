@@ -226,3 +226,28 @@ Pilot 2'nin düzeltmesiyle aynı koşul.
 - 4 koşunun hepsi B1–B7'yi geçerse B geçer. Anlamı: C2f ile canlı renklendirme simde sürüş sırasında kesintisiz çalışıyor (bu masaüstünde; Jetson'da ölçülmedi).
 - Bir koşu düşerse arazisi ve nedeni sınır olarak yazılır, B geçmez.
 - Renk görünüştür; hiçbir zemin güvenli/temiz sayılmaz.
+
+### Bölüm B — DÜŞTÜ (zincir `chain77`, 2026-12-05 23:02–23:14, `a2b4c8a` = kod `8eccdca`)
+
+| Koşu | B1 süre | B2 medyan | B3 p10 | B4 < 0.80 payı | B5 dilim min | B6 yoğun | B7 hız | Durum |
+|---|---|---|---|---|---|---|---|---|
+| pürüzlü (137, 150) | 86.0 s | 0.944 | 0.941 | 0.000 | 0.922 | 36.5× | 0.92 | GEÇTİ |
+| kayalık (−40, 40) | 88.8 s | 0.954 | 0.950 | **0.064** | 0.926 | 36.3× | 0.87 | **DÜŞTÜ (B4)** |
+| merdiven (15, −35) | 86.5 s | 0.966 | 0.961 | 0.014 | 0.944 | 34.0× | 0.82 | GEÇTİ |
+| hendek (137, 44) | 86.7 s | 1.000 | 0.969 | 0.015 | 0.998 | 134.8× | 0.74 | GEÇTİ |
+
+**Karar (ön kayda göre):** B geçmedi. Kayalık koşuda taramaların %6.4'ü 0.80'in altında; eşik ≤ %5.
+
+**Neden:**
+
+- Kötü taramaların hepsi eksik yüz setiyle işlenmiş:
+  - kayalık 78.5 s: "8/10 cameras", sol dilim 0.28;
+  - kayalık 88.0 s: kapsama 0.0, yalnız 99 bin nokta. Yalnız yukarı bakan yüzler kalmış.
+  - merdiven 61.9 s ve hendek 78.6 s: sağ yan 0.
+- Her kameranın 5 yüzü (sanal küp yüzleri) ayrı konularda geliyor. Renklendirici bazı yüzlerin o ana ait karesi henüz gelmeden taramayı işliyor; o yüzler `--max-dt` dışında kalıp atılıyor.
+- Ortalama kapsama yüksek (0.944–1.000), sorun ara sıra oluşan eksik setlerde.
+
+**Düzeltme ve tekrar:**
+
+- Bir yüzün o ana ait karesi henüz gelmemişse renklendirici bekliyor; tarama tampondan düşmek üzereyse eksik setle işliyor.
+- Tekrar ayrı bir deney olarak koşulacak (EXP_COLOR_013), yeni ön kayıtla.
