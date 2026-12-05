@@ -49,3 +49,39 @@ Duvar teması 0.
 - Sonraki aday için olası yollar (koşulmadı, karar Oğuzhan'ın):
   - Ayak izini bilen planlayıcı (Smac Hybrid-A*/State Lattice): ağza hizalı yaklaşan yol üretir. Büyük değişiklik; tüm gezinme gerilemeleri gerekir.
   - Geçide özel ara hedef: ağzın ~1 m önüne hizalı poz. Görev/davranış katmanında, güvenlik zinciri dışında.
+
+## Ek: aday P15 pilotu (Smac Hybrid-A*; zincir `chain73`, 2026-12-05 22:09–22:26, çıktı `~/ika_r18_runs/nav014p/`)
+
+- Dal: `feature/nav-gaps-p15` `8e8e0a4`. P13 + global planlayıcı `SmacPlanner2D` yerine `SmacPlannerHybrid`:
+  - DUBIN;
+  - 72 açı;
+  - en küçük dönüş yarıçapı 0.4 m;
+  - dolgulu ayak izi her pozda denetleniyor.
+- RPP ayarları develop'takiyle aynı (`rotate_to_heading_min_angle` 0.6).
+
+| Koşu | Gidiş | Dönüş | Haritada açıklık | En küçük gövde–duvar boşluğu |
+|---|---|---|---|---|
+| o150 #1 | geçti | **düştü**: (150.10, 286.23) | 1.30 / 1.30 | 0.26 m |
+| o150 #2 | geçti | geçti | 1.30 / 1.30 | 0.20 m |
+| o150 #3 | geçti | geçti | 1.30 / 1.30 | **0.15 m** |
+| w150 #1 | geçti | geçti | 1.30 / 1.30 | 0.31 m |
+| w150 #2 | geçti | **düştü**: (150.37, 250.40) | 1.30 / 1.20 | 0.21 m |
+| w150 #3 | geçti | geçti | 1.30 / 1.20 | 0.28 m |
+
+**Sonuç: 4/6, temas 0.**
+
+- Gidiş ayağı 6/6 geçti.
+- İki düşüş de dönüşte, doğu ağzında (x 150.1–150.4). Bu, P8/P12/P13'teki düşüşlerin aynısı.
+- o150 #3'te gövde duvara 0.15 m'ye kadar yaklaştı; önceki adayların en küçüğü 0.20 m.
+
+**Yorum:**
+
+- P15, P13'ün sayılan sonucundan (5/9: o150 1/3, w150 2/4) ayırt edilemiyor.
+- P12 (8/9) ile P13 (5/9) arasında gezinmeyi etkileyen bir fark yok (P13 yalnız damga eşliyor). Bu yüzden koşudan koşuya dağılım büyük görünüyor: 1.5 m geçitte gerçek başarı oranı ≈ %60–80.
+- 6 koşuluk pilot adayları ayırmaya yetmiyor.
+
+**Karar:**
+
+- P15 için sayılan koşu yapılmaz; kod `feature/nav-gaps-p15`'te kalır.
+- Asıl sorun dönüş ayağında doğu ağzında kalmak. Bunu ayrıştırmadan yeni aday denemek verimsiz.
+- Sonraki adım (Oğuzhan'a soru): 1.5 m geçit bir gereksinim mi, yoksa zarf 1.8 m mi? 1.8 m geçit bütün adaylarda geçti (w180).
