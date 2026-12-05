@@ -58,4 +58,44 @@ Kanıtladığı yalnız simülasyondur; lens değerleri satıcıdan (yuvarlak g�
 
 ## Sonuç
 
-(koşudan sonra)
+Koşu: `chain59`, 15:33–15:43. Kayıtlar Gazebo'da tek tek; değerlendirmeler Gazebo bittikten sonra tek tek (yüksüz). Kod `d0efe99`.
+
+| | Pürüzlü alan | Alçak çim | `yard11` |
+|---|---|---|---|
+| Kapsama medyan / en kötü | 0.998 / 0.998 | 0.999 / 0.997 | 0.997 |
+| Yoğun / boyanan | 17.6× | 16.8× | 16.1× |
+| Hold-out medyan / > 0.2 m | 0.015 m / %2.7 | 0.014 m / %0.9 | 0.003 m / %1.2 |
+| Gök (yoğun) | 0.0001 | 0.0 | — |
+| Doğruluk nokta → yoğun | — | — | 0.971 → 0.986 |
+| Süre medyan (p90) | 0.64 s (0.65) | 0.66 s (0.70) | 0.87 s |
+| 2–8 m zemin, nokta/m² (boyanan → yoğun) | 75 → 971 | 56 → 781 | — |
+
+**Ölçüt değerlendirmesi:** 1–7 hepsi geçti.
+
+**Karar (kayıtlı kurala göre):** 2 × IMX219-200, tam çözünürlük modunda, direkte ±45° yaw, "gerçek lens değerleriyle simülasyonda doğrulandı". Sipariş önerisi budur. Şartları:
+
+1. **Stok:** tek bulunan Türk satıcı Robotistan; stok teyit edilemedi. Yurt dışında yaklaşık 23–41 USD/EUR.
+2. **Taşıyıcı kart:**
+   - 2 CSI girişi;
+   - 22→15 pin kablo;
+   - JetPack'te IMX219 sürücüsü;
+   - 3264 × 2464 modunun `nvarguscamerasrc` listesinde görülmesi.
+3. **Gelince:**
+   - lens kalibrasyonu (200° için Kannala-Brandt ya da double sphere);
+   - LiDAR–kamera dış kalibrasyonu;
+   - montaj konumu ≤ 2 cm bilinmeli (EXP_COLOR_005).
+
+**Açık bulgu (ölçütü değiştirmez):** `yard11`'de doğruluk C2w'den düşük.
+
+| Düzen | Nokta | Yoğun |
+|---|---|---|
+| C2w | 0.994 | 0.993 |
+| C2f | 0.971 | 0.986 |
+
+- Aynı çekimde ölçüldü, yani fark çözünürlükten geliyor.
+- Nokta boyamada örtüşme lekesini 3 → 6 px yapmak yalnız +0.3 puan verdi (0.974). Yoğun boyama leke kullanmadığı halde o da düştü.
+- Neden bulunamadı. Gerçek kamerada kalibrasyondan sonra ölçülmeli.
+
+**Jetson notu:** süreler bu masaüstünde. Orin NX'te tam çözünürlükte iki kamera + yoğun boyama süresi ölçülmedi.
+
+Çıktılar: `~/ika_r18_runs/color011/`.
