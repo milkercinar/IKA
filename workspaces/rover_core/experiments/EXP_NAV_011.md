@@ -76,4 +76,54 @@ Aday: **P12** (`feature/nav-gaps-p12` `4786ce7`).
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: P12 benimsenmedi.** Ölçüt 2 (`test_sim_mapping` gerilemesi) ve ölçüt 3 (çukura en yakın mesafe) düştü. Zincir `chain66`, 2026-12-05 18:47–20:40, aday derlemesi `280a7e9` (kod `4786ce7` ile aynı).
+
+| Ölçüt | Sonuç | Durum |
+|---|---|---|
+| 1. Geçiş ≥ 8/9, duvar teması 0 | **8/9**: w150 4/4, w180 2/2, o150 2/3. Duvar teması 0; gövde–duvar en küçük boşluk 0.20 m | GEÇTİ |
+| 2. Sayılan gerileme 0 | 9/10 geçti. `test_sim_mapping` P12'de düştü, `develop` `53d1527` aynı zincirde geçti, yani **1 sayılan gerileme** | DÜŞTÜ |
+| 3. Negatif engel | P12 ×2 `PASSED`, gövde izi 0/0. Çukur 0.98 / 0.95 m, hendek 0.87 / 1.06 m. `develop`: çukur 1.25, hendek 0.98, yani eşik çukur 1.15, hendek 0.88 | DÜŞTÜ (çukur iki koşuda, hendek 1. koşuda) |
+| 4. Yerel denetimler | `rover_navigation` 61/61; 6/6 doğrulayıcı | GEÇTİ |
+
+### Ayrıntılar
+
+**Geçit koşuları:**
+
+- Düşen sayılan koşu: o150 #1. Gidişte durum 6 (ABORTED), (147.75, 286.20) noktasında, geçidin önünde kaldı. Dönüş başarılı.
+- Haritada açıklık (traversability, x 148.85–149.2, koşu sonu kaydı; gidiş / dönüş):
+
+| Koşu | Gerçek | Haritada |
+|---|---|---|
+| w150 #1–4 | 1.50 m | 1.30/1.20, 1.20/1.20, 1.30/1.30, 1.30/1.30 |
+| w180 #1–2 | 1.80 m | 1.60/1.60, 1.60/1.60 |
+| o150 #1–3 | 1.50 m | 1.30/1.30, 1.40/1.20, 1.30/1.30 |
+| w130 #1–2 (bilgi) | 1.30 m | 1.10/1.10, 1.20/1.10; koşular 0/2 |
+| w120 #1 (bilgi) | 1.20 m | 0.90/1.00; koşu 0/1 |
+
+- Bilgi: `test_sim_terrain_ditch` P12 ile düştü. `develop` da düşüyor (ön kayıt), sayılmaz.
+
+**Gerileme:** slopes, mountain, survey_lidar, survey, navigation, nav_escape, plain, rough, grass `PASSED`.
+
+- `test_sim_mapping` test_6: "obstacle cells must be lethal in traversability".
+- P12 pilotunda (`chain65`) aynı test 6/6 geçmişti.
+- Tek döngü içinde `fine_occ == 100` iken `fine_trav` < 100 olamaz; açılan alt hücreler iki ızgarada da serbest.
+- **Olası neden (hipotez, doğrulanmadı):** test iki ızgaranın en son mesajlarını karşılaştırıyor. `/mapping/map` bir döngü önde olabilir. P12'de mesajlar 4 kat büyük (600×600), bu yüzden iki mesaj arasındaki pencere daha geniş.
+- Aday düzeltme: `feature/nav-gaps-p13` `c5e76f5`.
+  - İki ızgara aynı damgayla yayımlanır.
+  - Test aynı damgalı çifti bekler.
+  - Test, düşüşte ölümcül olmayan hücre sayısını yazar.
+
+**Negatif engel:**
+
+- `develop` çukur mesafesi üç zincirde 1.11 (`chain51b`), 1.06 (`chain60`), 1.25 (`chain66`). P12 0.95–0.98, P8 (EXP_NAV_009) 1.00 / 0.97.
+- 0.1 m ızgara ile çukur kenarına yaklaşık 0.1 m daha yakın geçiliyor. Bu tek bir `develop` koşusunun oynaklığı değil.
+- Gövde izi yine 0; ancak güvenlik payı azalıyor. Bu durum Oğuzhan'ın onayı gerektiren güvenlik zarfı sorusudur.
+- Ön kayıt zayıflığı: `develop` tek koşuyla taban alındı, oysa tabanın kendisi 0.19 m oynuyor. Sonraki ön kayıtta `develop` ≥ 2 koşu ve en küçük değer kullanılmalı.
+
+**`negcheck.py` notu:** sabit 1.0 m eşikle "violation" yazar. Ön kayıttaki kural `develop` − 0.10 m; değerlendirme bu kurala göre yapıldı.
+
+### Sonraki
+
+1. **P13** = P12 + damga eşleme. Yeni ön kayıtla ölçülecek. `develop` tabanı ≥ 2 koşu.
+2. Çukur payı ve harita inceltmesi, 1.5 m'nin altındaki güvenlik zarfıyla birlikte Oğuzhan'a karar olarak götürülecek.
+3. Dönüşte haritanın daralması (o150 1.40 → 1.20) duvarın arka yüzünün yeniden gözlenmesinden geliyor; açık sorun.
