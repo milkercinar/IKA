@@ -4,7 +4,7 @@ status: research_candidates_not_selected_not_in_inventory   # budget_tr is the c
 # özelliklerine göre bir renklendirme yap"). Values are copied from vendor/store pages found by web search on
 # 2026-12-05 (vendor pages, not datasheets checked line by line; prices change). Nothing here is bought, chosen or
 # verified on hardware. The simulation uses only sensor size, field of view, frame rate and shutter type.
-accessed: "2026-12-05"
+accessed: "2026-12-05 (night check added)"
 # 2026-12-05 owner constraints (after the first list): each extra camera <= 5,000 TL, bought from a Turkish seller,
 # connectable to the Jetson Orin NX setup. The rear stereo camera is already owned (model not recorded here).
 # # 2026-12-05 ~15:10 image-shape check (Oğuzhan: "internetten kameraları denemeden önce nasıl görüntüleri olduklarına
@@ -34,7 +34,42 @@ image_shape_check:
     consistent: false         # 2.8 mm on a ~2.85 mm half diagonal: ~117 deg (equidistant), not 145
   conclusion: "only the IMX219-200 has consistent numbers and a documented image shape; simulation results of layouts
     with IMX219-160/170 or IMX179 (H2n, H2m, H4m) rest on unverified lens geometry"
-budget_tr: store pages read 2026-12-05 (prices/stock change; confirm before ordering). Out-of-stock items are kept
+# 2026-12-05 night check (Oğuzhan: "lidar renklendirmeyi de netleştirip bitir ama bunu için internetten gerçek
+# kameraları ve görüntülerini araştırarak yap"). Web search + direct reads; waveshare.com, arducam.com, robotshop.com
+# refused automated reads (HTTP 403), docs.waveshare.com, seeedstudio PDF and probots.co.in were readable.
+night_check_2026_12_05:
+  sample_images:
+    result: "no vendor-published photo taken BY an IMX219-200 was found: Seeed datasheet 114992265 gallery = product
+      photos only; docs.waveshare.com IMX219-X pages = product/connection photos only; Probots = product photos"
+    image_shape_evidence: "owner's video (round image), Probots text ('circle with black corners (a true fisheye)'),
+      0.87 mm vs 3.68 x 2.76 mm sensor geometry; three independent sources agree on a circular image"
+    open: "projection unknown: equidistant (r = f*theta) gives a 3.04 mm circle, cropped top/bottom (simulated);
+      equisolid (r = 2f*sin(theta/2)) gives 2.67 mm, a full circle inside the 2.76 mm height. Settled only by the
+      intrinsic calibration (Kannala-Brandt / double sphere) when the camera arrives; colorization uses the calibration"
+  jetson_orin_nx:
+    support: "docs.waveshare.com/IMX219-X-Camera/Jetson-Guide: IMX219 series compatible with Jetson Orin NX/Orin Nano
+      official kits; two cameras via sensor-id 0/1; jetson-io 'Camera IMX219 Dual'; reddish preview fixed with Waveshare
+      camera_overrides.isp"
+    forum_risks: "NVIDIA forum threads report one-port-only IMX219 problems on Orin NX/Nano (device tree / cable),
+      and a 15-22 pin cable issue; budget bring-up time"
+  cable_to_mast:
+    flat_ffc: "Adafruit: CSI cables designed for ~25 cm, longer not guaranteed; Robotistan sells a 500 mm 15-to-22 pin
+      camera cable; SAMM lists 1 m / 2 m 15 pin FFC (Raspberry Pi side, 15-15)"
+    arducam_lan_extension_u6279: "Arducam LAN Cable Extension Kit for Jetson Orin Nano/NX: up to 10 m, Camera Module V2
+      (IMX219) 3280 x 2464 @ 21 fps listed, includes 1 m LAN cable + Tx/Rx boards; needs a longer 15-22 FPC on Orin;
+      US$49.99 (Arducam), ~US$69 (RobotShop); one camera per kit; Turkish seller not found"
+    note: "mast-to-Jetson distance is unknown until Mechanical CAD; if > ~0.5 m plan one extension kit per camera"
+  stock_tr_2026_12_05_night:
+    waveshare_imx219_200: "Robotistan product page read directly ~22:00: add-to-cart shown, out-of-stock block hidden
+      (d-none), schema InStock, 1.948,54 TL (strikethrough 2.192,18) -> IN STOCK at read time. A web-search snippet
+      said out of stock (older copy). Amazon.com.tr: currently unavailable; Direnc.net: no IMX219-200 listing found"
+    robotistan_cable_15_22_500mm: "Robotistan 'Raspberry Pi Kamera Kablosu Standard-Mini 500mm' 234,97 TL, in stock
+      (same direct-read check). Made for Raspberry Pi 5 (22 pin mini -> 15 pin standard); fit and pinout on the
+      Orin NX carrier board NOT verified (NVIDIA forum reports 15-22 cable problems); check the carrier's CSI type"
+    samm_imx219_160: "SAMM 1.630,90 TL KDV dahil, stockCount 30 (alternative only; lens numbers inconsistent)"
+  gmsl2_note: "Arducam also sells a GMSL2 IMX219 8MP extension kit for Orin Nano/NX (Japanese retailer ~JPY 11,000);
+    owner excluded GMSL2 on 2026-12-05, recorded only"
+# budget_tr: store pages read 2026-12-05 (prices/stock change; confirm before ordering). Out-of-stock items are kept
 # so the owner can watch them. Nothing here is bought or verified on hardware.
 budget_tr:
   waveshare_imx219_160:
