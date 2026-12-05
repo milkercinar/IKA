@@ -85,3 +85,30 @@ Duvar teması 0.
 - P15 için sayılan koşu yapılmaz; kod `feature/nav-gaps-p15`'te kalır.
 - Asıl sorun dönüş ayağında doğu ağzında kalmak. Bunu ayrıştırmadan yeni aday denemek verimsiz.
 - Sonraki adım (Oğuzhan'a soru): 1.5 m geçit bir gereksinim mi, yoksa zarf 1.8 m mi? 1.8 m geçit bütün adaylarda geçti (w180).
+
+## Ek 2: aday P16 pilotu (geri çekilme 0.8 m, 40 s; zincir `chain75`, 2026-12-05 22:29–22:48, çıktı `~/ika_r18_runs/nav016p/`)
+
+- Dal: `feature/nav-gaps-p16` `32c3185`. P15 + operatör hedefi ağacında `BackUp backup_dist="0.80" time_allowance="40"` (önce 0.30 m, 10 s).
+- **Sonuç: 2/6** (o150 1/3, w150 1/3), temas 0.
+- Bütün düşüşler dönüşte, doğu ağzında (x 150.06–150.33).
+- Geri çekilmeler artık çoğunlukla tamamlanıyor; yeniden yaklaşma yine aynı yerde kalıyor.
+- 6 koşunun 5'inde dönüşte haritadaki açıklık 1.20 m.
+- **P16 düşürüldü.**
+
+## Bulgu: dönüş başarısı haritadaki açıklığa bağlı
+
+1.5 m şeritlerde (w150, o150) dönüş ayağı. Kaynak: EXP_NAV_011/012 ve bu dosyadaki pilotlar, toplam 32 koşu.
+
+| Dönüşte haritada açıklık | Geçti | Düştü | Başarı |
+|---|---|---|---|
+| 1.30 m | 15 | 3 | %83 |
+| 1.20 m | 6 | 7 | %46 |
+| 1.10 m | 1 | 0 | — |
+
+- Gidişte açıklık çoğunlukla 1.30 m.
+- Dönüşte duvar bir hücre (0.1 m) büyüyor: hem geçide doğru hem doğuya. Örnek `nav016p/grids_p_w150_2`: kuzey duvarın ucu 250.75'ten 250.65'e iniyor; doğu yüzü 149.15'ten 149.25'e çıkıyor.
+- Olası nedenler:
+  - farklı bakış açısından gelen duvar noktaları;
+  - iki ayak arasındaki küçük konum kayması (izde en büyük harita konum hatası 0.07 m).
+- Sonraki tanı (`chain78`, `feature/nav-gaps-p13-diag2`): ızgara kaydına `/mapping/map` (yalnız engel bandı) eklendi. Daralmanın engel kuralından mı, basamak/gölge kuralından mı geldiği ayrılacak.
+- Harita kuralı değişikliği güvenlik zinciridir; aday çıkarsa Oğuzhan onayı gerekir.
