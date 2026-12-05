@@ -41,7 +41,10 @@
           </Sequence>
           <Spin spin_dist="1.57"/>
           <Wait wait_duration="5"/>
-          <BackUp backup_dist="0.30" backup_speed="0.05"/>
+          <!-- EXP_NAV_013 candidate P16 (was 0.30 m, default 10 s): at a narrow opening the rover arrived 15 deg off and
+               0.15 m beside the centre with its front 0.15 m from the wall; 0.30 m gave no room to realign, and the
+               Collision Monitor slowdown halves 0.05 m/s so the 10 s allowance ran out. -->
+          <BackUp backup_dist="0.80" backup_speed="0.05" time_allowance="40"/>
         </RoundRobin>
       </ReactiveFallback>
     </RecoveryNode>
