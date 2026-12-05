@@ -12,11 +12,20 @@ Yöntem (`rover_colorization/dense.py`):
 - Ağ her kameraya derinlik testiyle çizilir (`render_range`). Her STEP × STEP piksel, kendi rengiyle 3B noktaya geri izdüşürülür (`dense_points_grid`).
 - Renk görünüştür. Hiçbir zemin güvenli/temiz/mayınsız sayılmaz; araç komutu yoktur.
 
-Gerçek kameralar (`docs/15_research/r17_real_cameras.yaml`, kaynaklı, 2026-12-05) ve düzenler (`r17_camera_layouts.yaml`):
+Kameralar: **değişiklik (2026-12-05 ~12:20, hiçbir sayılan koşu yapılmadan önce).**
 
-- **R1_zedgs_4:** 4 × Stereolabs ZED X One GS Wide (AR0234, 1920 × 1200, 110° × 80°, global shutter, GMSL2).
-- **R2_isx031_fish_2:** 2 × Waveshare ISX031 H190 balıkgözü (1920 × 1536, 197° × 162.3°), sol ve sağ.
-- **R3_mixed_4:** iki balıkgözü + ön ve arka ZED.
+İlk liste (ZED X One GS, ISX031 GMSL2) Oğuzhan tarafından reddedildi: "saçma sapan alamayacağımız kameralar bulma ... tanesi maximum 5 bin TL ... türkiyeden alabileceğim ... setupıma bağlayabileceğim". O düzenlerle (R1–R3) hiçbir değerlendirme koşusu yapılmadı. R1 sürüş kaydı yarıda kesildi ve kullanılmayacak.
+
+Yeni düzenler yalnız `r17_real_cameras.yaml` → `budget_tr` ürünlerinden kuruldu (`r17_camera_layouts.yaml`):
+
+- **Waveshare IMX219-160 (CSI).** SAMM'da stokta (30 adet), 1.630,90 TL KDV dahil, erişim 2026-12-05.
+  - Satıcı sayfaları yalnız 160° köşegen veriyor. Yatay/dikey açı 1640 × 1232 kipinde eş-uzaklık modeliyle türetildi: 128° × 96°.
+  - Gerçek kalibrasyonla değişecek.
+- **T1_imx219_2_side:** 2 × IMX219-160, sol + sağ (yaw ±90°), 15° aşağı.
+- **T2_imx219_2_front:** 2 × IMX219-160, ±55°, 15° aşağı.
+- **T3_imx219_2_usb1:** T1 + önde USB Waveshare IMX335 (A) (92.6° yatay, 1920 × 1080). USB kamera stoğa girerse kullanılır.
+
+Orin NX taşıyıcılarında genelde 2 CSI girişi var (taşıyıcı modeli henüz kayıtlı değil). Üçüncü kamera bu yüzden USB'den bağlanır. Arka stereo kamera sahipte mevcut (model kayıtlı değil). Renklendirmeye girmiyor.
 
 Kanıtladığı yalnız simülasyondur (`SIMULATION_ONLY`). Gerçek kamera, gerçek kalibrasyon ve Orin NX süresi kanıtı değildir.
 
@@ -44,18 +53,18 @@ Kanıtladığı yalnız simülasyondur (`SIMULATION_ONLY`). Gerçek kamera, ger�
 
 Veri, yöntemin hiç görmediği veridir:
 
-- `color007/drive_{R1_zedgs_4,R2_isx031_fish_2,R3_mixed_4}`: gerçek görüntü boyutu (`--scale 1.0 --face-px 1024 --rate 2`), aynı sürüş deseni, her düzen bir kez.
-- `color007/yard7`: yeni bahçe çekimi, R1/R2/R3.
+- `color007/drive_{T1_imx219_2_side,T2_imx219_2_front,T3_imx219_2_usb1}`: gerçek görüntü boyutu (`--scale 1.0 --face-px 1024 --rate 2`), aynı sürüş deseni, her düzen bir kez.
+- `color007/yard7`: yeni bahçe çekimi, T1/T2/T3.
 
 Sabit ayarlar:
 
-- `--step 4` (tam boy görüntü; keşifteki yarım boy adım 2'ye denk);
+- `--step 3` (IMX219 1640 px / 128° ile piksel aralığı yaklaşık 0.23°; keşifteki yarım boy adım 2'ye denk);
 - `--edge-abs 0.2 --edge-rel 0.03 --flat-deg 20 --flat-max-edge 3.0`;
 - sürüşte `--every 5 --max-dt 0.3`.
 
 Hesap belirlenimli. Her düzen ve veri bir kez değerlendirilir.
 
-Ölçütler, her düzende ayrı ayrı (R1, R2, R3):
+Ölçütler, her düzende ayrı ayrı (T1, T2, T3):
 
 1. **Yoğunluk (sürüş):** 2–8 m zemin yoğunluğu, yoğun ≥ 5 × nokta boyama.
 2. **Geometri (sürüş, hold-out: çift halkalarla ağ, tek halkalarla karşılaştırma):**
@@ -88,8 +97,8 @@ Karar kuralı:
 - Araştırmacı: Oğuzhan Elmas; insan sahibi Oğuzhan Elmas
 - Git commit / branch: `feature/r17-dense-color` (ön kayıt commit'i bu dosyanın ilk commit'i)
 - Komutlar:
-  - `r17_dense_eval.py drive ~/ika_r18_runs/color007/drive_<L> OUT.json --step 4 --every 5 --max-dt 0.3 --edge-abs 0.2 --edge-rel 0.03 --flat-deg 20 --flat-max-edge 3.0`;
-  - `r17_dense_eval.py yard ~/ika_r18_runs/color007/yard7 OUT.json --layouts R1_zedgs_4,R2_isx031_fish_2,R3_mixed_4 --step 4 (aynı ağ ayarları)`.
+  - `r17_dense_eval.py drive ~/ika_r18_runs/color007/drive_<L> OUT.json --step 3 --every 5 --max-dt 0.3 --edge-abs 0.2 --edge-rel 0.03 --flat-deg 20 --flat-max-edge 3.0`;
+  - `r17_dense_eval.py yard ~/ika_r18_runs/color007/yard7 OUT.json --layouts T1_imx219_2_side,T2_imx219_2_front,T3_imx219_2_usb1 --step 3 (aynı ağ ayarları)`.
 - Fiziksel donanım: yok.
 
 ## Sonuç

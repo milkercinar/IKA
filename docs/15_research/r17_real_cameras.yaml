@@ -1,10 +1,61 @@
 schema_version: "0.1"
-status: research_candidates_not_selected_not_in_inventory
+status: research_candidates_not_selected_not_in_inventory   # budget_tr is the current list; cameras: rejected
 # R17 real camera candidates (Oğuzhan 2026-12-05: "İnternetten gerçekten alabileceğimiz kameraları araştır, bu kameraların
 # özelliklerine göre bir renklendirme yap"). Values are copied from vendor/store pages found by web search on
 # 2026-12-05 (vendor pages, not datasheets checked line by line; prices change). Nothing here is bought, chosen or
 # verified on hardware. The simulation uses only sensor size, field of view, frame rate and shutter type.
 accessed: "2026-12-05"
+# 2026-12-05 owner constraints (after the first list): each extra camera <= 5,000 TL, bought from a Turkish seller,
+# connectable to the Jetson Orin NX setup. The rear stereo camera is already owned (model not recorded here).
+# budget_tr: store pages read 2026-12-05 (prices/stock change; confirm before ordering). Out-of-stock items are kept
+# so the owner can watch them. Nothing here is bought or verified on hardware.
+budget_tr:
+  waveshare_imx219_160:
+    product: Waveshare IMX219-160 Camera, 160 deg FOV (Waveshare 16662)
+    sensor: Sony IMX219, 1/4", 8 MP (3280x2464), colour, rolling shutter; 1640x1232 binned mode used in simulation
+    interface: MIPI CSI-2 2-lane, 15-pin FFC included; Orin NX dev-kit style carriers have 22-pin 0.5 mm connectors
+      -> a 22-to-15 pin camera cable is needed (check the carrier)
+    jetson: IMX219 driver ships with JetPack for Orin NX/Nano dev kits (NVIDIA forum; RidgeRun wiki, JetPack 5.1.1);
+      third-party carriers may lack the device-tree overlay - verify on our carrier before buying more than one
+    fov_deg: {d: 160}                    # store pages; h/v not published - derived 128 x 96 (equidistant) in layouts
+    stores:
+      - {shop: SAMM Market, price_try: "1.359,08 + KDV = 1.630,90 KDV dahil", stock: "30", url: https://market.samm.com/en/imx219-160-camera-160-fov-en}
+      - {shop: Komponentci, price_try: "1.657,80 KDV dahil", stock: "geçici olarak temin edilemiyor", url: https://www.komponentci.net/waveshare-imx219-160-kamera-160-fov-pmu12266}
+      - {shop: Robotistan, price_try: "1.714,81 KDV dahil", stock: "out of stock", url: https://www.robotistan.com/imx219-160camera-160fov-applicable-to-jetsonnano}
+      - {shop: Robocombo, stock: "0", url: https://www.robocombo.com/waveshare-imx219-160-kamera-160-fov-3641}
+      - {shop: F1 Depo, price_try: "1.285,20 KDV dahil", stock: "gelince haber ver", url: https://www.f1depo.com/urun/imx219-jetson-nano-kamera-nvidia-jetson-ve-raspberry-pi-uyumlu}
+  waveshare_imx219_200:
+    product: Waveshare IMX219-200 Camera, 200 deg FOV
+    interface: MIPI CSI-2 (as IMX219-160)
+    fov_deg: {d: 200}
+    stores:
+      - {shop: Robotistan, price_try: "2.192,18 KDV dahil", stock: "out of stock", url: https://www.robotistan.com/jetson-nano-imx219-200-camera}
+  waveshare_imx335_usb_a:
+    product: Waveshare IMX335 5MP USB Camera (A)
+    interface: USB 2.0 UVC (no driver)
+    modes: "2592x1944@20, 1920x1080@30, 1280x720@30"
+    fov_deg: {h: 92.6}                   # store page lists "106(V) / 92.6(H) / 48.6(V)" - inconsistent; h used
+    stores:
+      - {shop: Robotistan, price_try: "3.223,18 KDV dahil", stock: "page shows both out-of-stock and add-to-cart", url: https://www.robotistan.com/imx335-plug-and-play-usb-camera-a-5mp-2k-video-wide-angle}
+  waveshare_ov2710_usb_a:
+    product: Waveshare OV2710 2MP USB Camera (A), low light
+    interface: USB 2.0 UVC
+    sensor_px: [1920, 1080]
+    fov_deg: {d: 145}
+    stores:
+      - {shop: SAMM Market, price_try: "2.089,59 + KDV = 2.507,51 KDV dahil", stock: "out of stock", url: https://market.samm.com/en/ov2710-2mp-usb-camera-a}
+      - {shop: Robotistan, price_try: "3.109,72 KDV dahil", stock: "out of stock", url: https://www.robotistan.com/ov2710-usb-camera-a-2mp-low-light-sensitivity}
+  arducam_imx291_usb_120:
+    product: Arducam 1080P low-light wide-angle USB camera, IMX291, 120 deg (B0201)
+    interface: USB 2.0 UVC; MJPG 1920x1080@30
+    fov_deg: {d: 120}
+    stores:
+      - {shop: SAMM Market, price_try: "3.822,42 + KDV = 4.586,90 KDV dahil", stock: "out of stock", url: https://market.samm.com/en/arducam-1080p-dusuk-isik-genis-acili-usb-kamera-modulu-cmos-imx291-120-derece}
+rejected:
+  over_budget: "ZED X One GS (~110.000 TL) and ISX031 GMSL2 (~43.000 TL) per owner 2026-12-05; GMSL2 also needs a
+    special carrier. Kept below for the record only."
+  svpro_ov2710_170_usb: "Amazon.com.tr ~10.389 TL (import listing) - over budget"
+  arducam_b0268_imx298_usb: "SAMM 9.724,24 TL - over budget"
 cameras:
   zed_x_one_gs_wide:
     vendor: Stereolabs

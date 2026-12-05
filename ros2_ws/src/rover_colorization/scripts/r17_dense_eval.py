@@ -167,6 +167,11 @@ def drive_eval(a, dims, cfg, T_bl):
     if os.path.exists(urdf):
         shapes = bodymask.shapes_from_urdf(open(urdf, encoding="utf-8").read())
         masks = {n: bodymask.mask(c, shapes, T_bl) for n, c in cams.items()}
+    lm = rigmod.lens_masks(rig, cfg, dims)            # fisheye faces: only the part inside the real lens image
+    if lm:
+        masks = masks or {}
+        for n, m in lm.items():
+            masks[n] = m | masks[n] if masks.get(n) is not None else m
     env = dims["base_envelope"]
     fp = np.array(env["navigation_footprint_xy_m"])
     foot = (fp[:, 0].min() - 0.1, fp[:, 0].max() + 0.1, np.abs(fp[:, 1]).max() + 0.1)

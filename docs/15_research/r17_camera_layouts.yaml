@@ -34,26 +34,27 @@ layouts:
       fish_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -65, elev_deg: 10, model: fisheye, fov_deg: [190, 140]}
       front:      {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -10, model: pinhole, fov_deg: [100, 70]}
       rear_stereo:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -15, model: pinhole, fov_deg: [90, 60], rear: true}
-  # 2026-12-05 (Oğuzhan: "gerçekten alabileceğimiz kameralar"): layouts built only from products in
-  # r17_real_cameras.yaml, each camera with that product's sensor size and field of view (sensor_px per camera).
-  # Mount points reuse the placeholder positions above: no mount is designed or measured. Orin NX GMSL2 carriers
-  # take 4 cameras (8-camera carriers exist, HEMISPHERE_SYSTEM_OPTIONS.md S2); all three stay at 4.
-  R1_zedgs_4:
-    title: "R1 — 4 x ZED X One GS Wide (110x80, global shutter, 1920x1200): ön, sol, sağ, arka"
+  # 2026-12-05 (Oğuzhan, after the first real-camera list): "saçma sapan alamayacağımız kameralar bulma ... tanesi
+  # maximum 5 bin TL ... türkiyeden alabileceğim ... setupıma bağlayabileceğim". The GMSL2 layouts R1-R3 (ZED X One GS,
+  # ISX031) are rejected on price and removed. T layouts use only r17_real_cameras.yaml budget_tr products.
+  # Jetson Orin NX carriers usually give 2 CSI ports (exact carrier not yet recorded): 2 CSI cameras, a third only
+  # over USB. The owner's rear stereo camera is present (model not recorded) and is not part of the colorization.
+  # Mount points reuse the placeholder LiDAR-mast positions above: no mount is designed or measured.
+  # IMX219-160: 160 deg diagonal (store pages); horizontal/vertical are DERIVED with an equidistant model on the
+  # 1640x1232 binned mode (f = 1025.6 px / 80 deg -> 128 x 96 deg) - to be replaced by a real calibration.
+  T1_imx219_2_side:
+    title: "T1 — 2 x Waveshare IMX219-160 (CSI): sol + sağ, 15° aşağı"
     cameras:
-      front: {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide}
-      left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide}
-      right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide}
-      rear:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide, rear: true}
-  R2_isx031_fish_2:
-    title: "R2 — 2 x ISX031 H190 balıkgözü (197x162, rolling shutter, 1920x1536): sol + sağ"
+      cam_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      cam_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+  T2_imx219_2_front:
+    title: "T2 — 2 x Waveshare IMX219-160 (CSI): ön-sol + ön-sağ (±55°), 15° aşağı; arka stereo ve haritalanmış iz arkayı kapatır"
     cameras:
-      fish_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: 0, model: fisheye, fov_deg: [197, 162.3], sensor_px: [1920, 1536], product: waveshare_isx031_h190}
-      fish_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: 0, model: fisheye, fov_deg: [197, 162.3], sensor_px: [1920, 1536], product: waveshare_isx031_h190}
-  R3_mixed_4:
-    title: "R3 — 2 x ISX031 H190 balıkgözü + ön ve arka ZED X One GS Wide"
+      cam_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 55,  elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      cam_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -55, elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+  T3_imx219_2_usb1:
+    title: "T3 — T1 + ön USB Waveshare IMX335 USB (A) (92.6° yatay, 1920x1080) — USB kamera stoğa girerse"
     cameras:
-      fish_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: 0, model: fisheye, fov_deg: [197, 162.3], sensor_px: [1920, 1536], product: waveshare_isx031_h190}
-      fish_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: 0, model: fisheye, fov_deg: [197, 162.3], sensor_px: [1920, 1536], product: waveshare_isx031_h190}
-      front: {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide}
-      rear:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide, rear: true}
+      cam_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      cam_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      front:     {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -15, model: pinhole, fov_deg: [92.6, 61], sensor_px: [1920, 1080], product: waveshare_imx335_usb_a}

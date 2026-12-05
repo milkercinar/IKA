@@ -62,3 +62,25 @@ def render_camera(r: dict, T_base_lidar: np.ndarray) -> Camera:
     T_base_opt = transform(r["R"] @ LINK_FROM_OPTICAL, r["xyz"])
     return Camera.from_fov(r["name"], "pinhole", r["width"], r["height"], r["hfov_deg"],
                            np.linalg.inv(T_base_lidar) @ T_base_opt)
+
+
+def lens_masks(rig_doc: dict, cfg: dict, dims: dict) -> dict:
+    """{render name: (H, W) bool, True outside the lens image} for the faces of fisheye cameras. A fisheye renders
+    as five 90 deg faces (about a hemisphere and more); a narrower lens (IMX219-160: 128 x 96 deg) images only part
+    of them, so face pixels outside the lens' equidistant sensor rectangle must not be used (drive data, live node).
+    Rigs of unknown layouts and pinhole renders get no entry."""
+    layout = cfg.get("layouts", {}).get(rig_doc.get("layout"))
+    if layout is None:
+        return {}
+    lens, _, T_bl = build(layout, cfg, dims)
+    out = {}
+    for r in rig_doc["cameras"]:
+        if r["name"] == r["camera"] or r["camera"] not in lens:
+            continue
+        face = render_camera({**r, "R": rpy_matrix(*r["rpy"])}, T_bl)
+        v, u = np.mgrid[0:face.height, 0:face.width]
+        d = face.rays(np.stack([u.ravel(), v.ravel()], axis=1).astype(float))
+        P = (d * 10.0) @ face.T_lidar_cam[:3, :3].T + face.T_lidar_cam[:3, 3]
+        _, _, inside = lens[r["camera"]].project(P)
+        out[r["name"]] = ~inside.reshape(face.height, face.width)
+    return out

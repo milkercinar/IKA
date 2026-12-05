@@ -144,6 +144,8 @@ def main():
     cams = {c["name"]: rigmod.render_camera({**c, "R": rpy_matrix(*c["rpy"])}, T_bl) for c in rig["cameras"]}
     shapes = bodymask.shapes_from_urdf(open(a.urdf, encoding="utf-8").read())
     masks = {n: bodymask.mask(c, shapes, T_bl) for n, c in cams.items()}
+    for n, m in rigmod.lens_masks(rig, load("docs/15_research/r17_camera_layouts.yaml"), dims).items():
+        masks[n] = masks[n] | m                            # fisheye faces: only the real lens image
     up = T_bl[:3, :3].T @ np.array([0.0, 0.0, 1.0])        # vehicle up in the LiDAR frame (level triangles)
     tri_kw = dict(edge_abs=a.edge_abs, edge_rel=a.edge_rel, up=up if a.flat_deg > 0 else None,
                   flat_deg=a.flat_deg, flat_max_edge=a.flat_max_edge)
