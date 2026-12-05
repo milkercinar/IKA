@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-04 (gece/sabah)
+- Son güncelleme: 2026-12-05 (sabah)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -37,5 +37,24 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
 - 2026-12-04 sabah (Oğuzhan): gece ADR'si kabul ("1-tamam"). Afallama senaryosu: "rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti" (EXP_NAV_003 sonuna eklendi). EXP_TERRAIN_019 negatif koşu 1'de çukura 0.99 m, hendeğe 0.94 m: ön kayıtlı ≥ 1.0 m ölçütü düştü, aday benimsenmez.
 - 2026-12-04 öğle (Oğuzhan, ADR "Algı Yönü, RTK Baz İstasyonu ve Renklendirme Arayüzü"): ot/zemin türü görüntü işlemeyle (İlker, Baran; seçenekler kesin değil); RTK kendi UM982 baz istasyonuyla; renklendirmede önce kamera sayısı/yerleşimi, sonra ürün seçimi, sim tankına aynı yerleşim, LiDAR–kamera eşleştirme + 360° sanal kamera arayüzü. Plan: `docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md`. EXP_TERRAIN_019 tamamlandı: hendek 4/5, negatif en yakın 0.84 m → benimsenmedi.
 - 2026-12-04 öğleden sonra: rampa afallaması yeniden üretildi (EXP_NAV_004: 25° üstünden karşıya hedefte 5–6 tırmanış, hedefe ulaşmıyor; 15° geçiyor). Sebep: gölge kuralı aracın seviyesine bağlı, planlayıcı iki yol arasında gidip geliyor. Aday gölge hafızası (EXP_NAV_005, `origin/feature/shadow-memory`): 25° 3/3 (1 geri dönüş, ~150 s), 15°/eğim/dağ ×2/negatif geçti, uçurum altı görevi ilk kez başarılı. Oğuzhan onayladı ("1- evet, 2- evet"), `develop`'ta.
-- Sonraki adım: rampanın üstünden geçiş (kenara yaklaşıp bakma) → kamera düzenlerinin sim karşılaştırması (R17) → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
+- 2026-12-04 akşam (Oğuzhan: "3b lidara kadar bütün testleri vs. yap bitir düzelt ... onayımı beklemeden ... 3b lidar renklendirmek için olan testlerin hepsini test et"):
+  - Rampanın üstünden geçiş EXP_NAV_006: aday 3 (`negative_halo_m` 0.7) benimsenmedi. Ölçümde `develop`'un kendisi de çukura 0.98–1.06 m ile ≥ 1.0 m ölçütünün sınırında (aday 3: 1.30–1.65 m). Ölçüt sorusu Oğuzhan'a (`origin/feature/ramp-approach` `944a5c8`).
+  - R17 yarım küre renklendirme (`origin/feature/r17-camera-coverage` `6e69fe4`, `develop`'ta DEĞİL: yeni sim kamera konu adları + R17 ADR'si Proposed):
+    - EXP_COLOR_002 (düzen kalibrasyonu boz-düzelt) deneme 4 GEÇTİ ve gövde maskesi düzeltmesiyle yeniden koşuda da geçti (renk bahçesi A 0.15°, sürüş sahnesi medyanları 0.15–0.35°, doğruluk %99.1–99.5).
+    - EXP_COLOR_003 gövde maskesi Gazebo görüntüleriyle denetlendi (dörtgen dolgu + arka yüz ayıklama).
+    - EXP_COLOR_004 GEÇTİ: R17 renklendirici R15 ön kamera renklendiricisine eşit/üstün (%98.0 / %96.8).
+    - EXP_COLOR_005 DÜŞTÜ: 5 cm montaj konum hatası 3–6.5 doğruluk puanı kaybettiriyor; 1–2 cm pay içinde → gereksinim: kamera montaj konumu ≤ 2 cm bilinmeli.
+    - Seçenek belgesi `docs/15_research/HEMISPHERE_SYSTEM_OPTIONS.md` §5.1 sim sonuçlarıyla güncellendi.
+  - `sim-v0.4` EXP_RELEASE_005 deneme 3 sürüyor (ön kayıt `fa335c8`, ≥ 9/10): eğim 7/8 tamam. Koşu 7 düştü: 25° doğu rampası eteğinde (27.0, 5.6) harita kapısı dönüşü sıfırladı + RPP önünde çarpışma + sabır aşımı, 49 s sonra hedefe 7.42 m'de iptal; mekanizma EXP_TERRAIN_007'den farklı (o düzeltme `c37bf8c`'de).
+- 2026-12-05 gece/sabah ("devam et, durma"):
+  - `sim-v0.4` deneme 3 (EXP_RELEASE_005) düştü.
+    - Geçenler: eğim 9/10, dağ/pürüz/kaygan/düzlük/eşleme/çukur 10/10, GS backend.
+    - LiDAR kaybı 0/11, tarama 2/3.
+  - LiDAR kaybı sebebi zaman tabanı: test 40 s duvar kesinti istiyordu, yerli platformda bu 36 s sim oldu (kapsayıcıda ~14 s). Test sim zamanına alındı; EXP_SURVEY_006 deneme 3 10/10 geçti, `develop`'ta.
+  - Ayrı bulgu: ≥ ~30 s sim kesintide GLIM toparlanmıyor (güvenli tarafta). Karar Oğuzhan'da.
+  - Tarama 1/3 ve eğim koşu 7: ikisi de EXP_NAV_003 "afallama" kilitlenmesi (engel dibinde RPP "collision ahead" + kurtarmalar düşüyor). Araç oraya sürerek gelmişti; EXP_NAV_003 adayının (`simulate_ahead_time` 0) gerçekçi senaryosu bu. Karar Oğuzhan'da.
+  - R17 (`feature/r17-camera-coverage`):
+    - EXP_COLOR_006 (konum düzeltmesi seçeneği) düştü: konum yalnız yakın nesneli sahnede gözlenebiliyor. Öneri: kalibrasyon taraması kutu/duvar köşesi yanında alınsın.
+    - Renklendirme 3.5 kat hızlandı, çıktı aynı (A 89 ms, C 58 ms / tarama).
+- Sonraki adım: Oğuzhan'ın kararları (afallama kurtarması EXP_NAV_003, uzun LiDAR kesintisinde GLIM toparlanması, EXP_NAV_006 ölçütü, R17 ADR'si) → `sim-v0.4` deneme 4. Önceki: `sim-v0.4` deneme 3 sonuçlarını kaydetmek (eğim koşu 7 incelemesi dahil) → Oğuzhan'ın kararları (EXP_NAV_006 ölçütü, R17 ADR'si ve `develop`'a alınması, `sim-v0.4` terfisi) → R17 konum inceltmesi (çevrimdışı) → rampanın üstünden geçiş → profiller P1–P4. Önceki sıra: rampanın üstünden geçiş (kenara yaklaşıp bakma) → kamera düzenlerinin sim karşılaştırması (R17) → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

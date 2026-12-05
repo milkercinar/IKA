@@ -4,6 +4,80 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-05 (gece/sabah) — PLATFORM-VEG-065 — sim-v0.4 deneme 3 düştü; LiDAR kaybı testi sim zamanına alındı; R17 konum düzeltmesi ve hız
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (test düzeltmesi + kayıtlar). R17 işleri yalnız `origin/feature/r17-camera-coverage`'de.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "3b lidara kadar bütün testleri vs. yap bitir düzelt ... Yarına öğlene kadar hiç durma" (2026-12-04), "devam et, durma" (2026-12-05).
+- İstek ve kapsam: `sim-v0.4` kontrol listesini bitirmek, düşüşleri çözmek; R17 testlerini sürdürmek.
+- Başlangıç durumu: `sim-v0.4` deneme 3 koşuyordu (eğim 7/8); R17'de EXP_COLOR_005 düşmüştü (5 cm montaj hatası).
+- Ayrıntılı yapılanlar:
+  - EXP_RELEASE_005 deneme 3 (aday `c37bf8c`, yerli Humble): eğim 9/10; dağ, pürüz, kaygan, düzlük, eşleme, çukur 10/10; GS backend ve ot geçti; **LiDAR kaybı 0/11, tarama 2/3** → düştü, `sim-v0.4` yükseltilmedi.
+  - LiDAR kaybı analizi:
+    - test kesintiyi 40 s duvar saniyesiyle tanımlıyordu; kapsayıcıda ≈ 14 s sim idi, yerli platformda 36 s sim oldu;
+    - GLIM yalnız IMU ile kaydı, köprü dönüşteki 317–3134 m'lik düzeltmeleri doğru biçimde reddetti, tarama `partial` bitti;
+    - test pencereleri sim zamanına alındı (14 / 3.5 / 10.5 s, kapsayıcıdaki değerler), eşikler aynı; EXP_SURVEY_006 deneme 3 **10/10** (konum hatası dönüşte 0.005–0.018 m).
+  - Tarama 1/3 ve eğim koşu 7 analizi: ikisi de EXP_NAV_003 "afallama" kilitlenmesi.
+    - Engel ya da rampa kenarının dibinde RPP her döngüde "collision ahead" verdi, Nav2 kurtarmaları "Collision Ahead" ile düştü, harita kapısı dönmeyi kesti.
+    - Araç oraya sürerek gelmişti; EXP_NAV_003'ün istediği gerçekçi senaryo bu.
+  - Çukur parkuru 10/10, ama en yakın mesafe hendeğe 0.85–1.10 m. Bu, EXP_NAV_006 ölçüt sorusunu destekliyor.
+  - R17: EXP_COLOR_006 (`refine_rig position=True`) düştü.
+    - Yakın nesneli sahnede 5 cm hatada 8/18 → 16/18 düzeldi.
+    - Açık arazide konum gözlenemedi (5–8 cm kaldı).
+    - Seçenek deneysel, varsayılan kapalı.
+    - Öneri: kalibrasyon taraması kutu/duvar köşesi yanında alınsın.
+  - R17 renklendirme 3.5× hızlandı (derinlik tamponu tek yazım + aşındırma), çıktı bit bit aynı: A 89 ms, C 58 ms / tarama (masaüstü tek çekirdek).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `ros2_ws/src/rover_bringup/test/test_sim_survey_lidar.py`, `workspaces/rover_core/experiments/{EXP_SURVEY_006,EXP_RELEASE_005}.md`, `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, bu dosya;
+  - `feature/r17-camera-coverage`: `rover_colorization/{calibrate.py, colorize.py}`, `scripts/{r17_trans_eval.py, r17_refine_eval.py}`, `test/test_colorization.py`, `EXP_COLOR_006.md`, `HEMISPHERE_SYSTEM_OPTIONS.md`.
+- Kararlar ve contract etkisi: sözleşmeler değişmedi. Güvenlik zinciri ve konum zinciri değişmedi; yalnız testin zaman tabanı düzeltildi (parite).
+- Doğrulama: EXP_SURVEY_006 deneme 3 10/10 (yerli); `test_colorization` 20/20; renklendirme eşitlik denetimi 3/3 düzen; yerel CI doğrulayıcıları 6/6 (teslimden önce).
+- Çalıştırılmayanlar: `sim-v0.4` deneme 4; afallama kurtarması adayının gerçekçi koşuları; uzun kesintide GLIM toparlanması; R17 hızının Jetson'da ölçümü.
+- Git teslimi: `feature/survey-lidar-sim-time` + `docs/morning-2026-12-05` → `origin/develop` fast-forward; `origin/feature/r17-camera-coverage` `f3acbe4`; `main` değişmedi.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD:
+  - afallama kilitlenmesi tarama ve eğimde arada bir görevi bitiriyor;
+  - ≥ ~30 s LiDAR kesintisinden sonra konum kendiliğinden toparlanmıyor;
+  - `parameter_bridge` kapanışta arada −11 ile çöküyor (v04c LiDAR kaybı koşularında).
+- Sonraki adım: Oğuzhan'ın kararları:
+  1. afallama kurtarması (EXP_NAV_003 adayı `simulate_ahead_time` 0, sürerek gelinen senaryoda);
+  2. GLIM toparlanması;
+  3. EXP_NAV_006 ölçütü;
+  4. R17 ADR'si.
+
+  Ardından `sim-v0.4` deneme 4.
+
+## 2026-12-04 (akşam) — PLATFORM-VEG-065 — R17 yarım küre renklendirme testleri; rampa yaklaşımı ölçümü; sim-v0.4 deneme 3 başladı
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (yalnız kayıtlar). R17 kodu ve deneyleri `origin/feature/r17-camera-coverage`'de, EXP_NAV_006 `origin/feature/ramp-approach`'ta; `develop` davranışı değişmedi.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "3b lidara kadar bütün testleri vs. yap bitir düzelt. Sonra benim onayımı beklemeden bahsettiğin 3b lidar renklendirmek için olan testlerin hepsini test et. Bütün bir yarım küre lidarı renklendirebilen sistemi bul. ... Yarına öğlene kadar hiç durma."
+- İstek ve kapsam: Rover Core açık testlerini bitirmek; R17 renklendirme testlerinin tümünü onay beklemeden koşmak; tam yarım küreyi renklendirebilecek sistemi bulmak.
+- Başlangıç durumu: EXP_NAV_006 aday 1 çukur izinde düşmüştü; R17 kapsama değerlendirmesi itilmemiş yerel commit'teydi; kalibrasyon aracı tek kamerayı düzeltiyordu.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_006 aday 3 (`negative_halo_m` 0.7) ölçüldü, benimsenmedi. Ölçümde `develop`'un kendisi de çukura 0.98–1.06 m (ölçüt ≥ 1.0 m sınırda); aday 3 1.30–1.65 m. Ölçütün ne olması gerektiği Oğuzhan'a soruldu.
+  - R17 kalibrasyon (`rover_colorization/calibrate.py`): `refine_rig` tüm düzeni birlikte düzeltiyor. Kenar kalitesi ≥ 0.06 olan kameralar dayanak; diğerleri başlangıç duruşundan dayanakların renklerine karşı fotometrik inceltiliyor; kanıt yoksa (fotometrik kalite < 0.1) kamera "gözlenemez" diye yerinde bırakılıyor. Kullanıcı dayanakları elle seçebiliyor.
+  - Kenar hatası tabanı (~0.5–0.65°) yarım adım siluet kaydırmayla giderildi; aracın kendi gövdesinden gelen kenarlar (`lidar_self_filter` kutusu) atılıyor.
+  - Gövde maskesi (`bodymask.py`) dörtgen dolgu + arka yüz ayıklama; Gazebo görüntüleriyle denetlendi (A ring_up maskesi karanlık bölgeyle aynı).
+  - Arayüz (`hemicolor_gui.py`): kamera listesinde dayanak işaretleri ve "Tüm düzeni ayarla (dayanak + fotometrik)" düğmesi.
+  - Yeni betikler: sürüş sahnesinden veri kümesi (`r17_drive_dataset.py`), inceltme denetimi (`r17_refine_eval.py`), R15 karşılaştırması (`r17_r15_compare.py`), konum hatası boz-düzelt (`r17_trans_eval.py`).
+  - Deneyler: EXP_COLOR_002 deneme 4 GEÇTİ (+ maske düzeltmesiyle yeniden koşu GEÇTİ: A 0.15°, sürüş sahnesi medyanları 0.15–0.35°, doğruluk %99.1–99.5); EXP_COLOR_003 maske gözlemi (p90 A 20.7 → 7.6 px); EXP_COLOR_004 GEÇTİ (R17 %98.0, R15 %96.8); EXP_COLOR_005 DÜŞTÜ (7/18; 5 cm konum hatası 3–6.5 puan kaybettiriyor, 1–2 cm pay içinde).
+  - `HEMISPHERE_SYSTEM_OPTIONS.md` §5.1: sim sonuçları, montaj konumunun ≤ 2 cm bilinmesi gereksinimi, gözlenemez kamera notu.
+  - `sim-v0.4` EXP_RELEASE_005 deneme 3 ön kaydı (`fa335c8`, ≥ 9/10 her test) ve koşusu başladı: eğim 7/8. Koşu 7, 25° doğu rampası eteğinde (27.0, 5.6) harita kapısı dönüşü sıfırlayınca + RPP önde çarpışma + sabır aşımıyla 49 s sonra hedefe 7.42 m'de iptal etti; EXP_TERRAIN_007'den farklı bir mekanizma.
+- Değiştirilen/oluşturulan dosyalar:
+  - `feature/r17-camera-coverage`: `ros2_ws/src/rover_colorization/{rover_colorization/calibrate.py, rover_colorization/bodymask.py, test/test_colorization.py, scripts/r17_evaluate.py, scripts/r17_refine_eval.py, scripts/r17_drive_dataset.py, scripts/r17_make_dataset.py, scripts/r17_r15_compare.py, scripts/r17_trans_eval.py, scripts/hemicolor_gui.py}`, `workspaces/rover_core/experiments/EXP_COLOR_002–005.md`, `docs/15_research/HEMISPHERE_SYSTEM_OPTIONS.md`.
+  - `feature/ramp-approach`: EXP_NAV_006 ölçüm tablosu.
+  - Bu teslimde: `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `workspaces/rover_core/experiments/EXP_RELEASE_005.md` (deneme 3 ön kaydı), bu dosya.
+- Kararlar ve contract etkisi: sözleşmeler değişmedi. R17 yeni sim kamera konu adları getirdiği ve R17 ADR'si Proposed olduğu için `develop`'a alınmadı; karar Oğuzhan'da. Güvenlik zinciri değişmedi.
+- Doğrulama: `test_colorization` 19/19; deneyler EXP_COLOR_002 (deneme 4 + yeniden koşu), 004, 005 (çıktılar `~/ika_r18_runs/r17/`); EXP_NAV_006 koşuları `~/ika_r18_runs/night/`; yerel CI doğrulayıcıları bu teslimden önce.
+- Çalıştırılmayanlar: R17'nin canlı Gazebo düğümü olarak uzun sürüşü; konum (öteleme) inceltmesi; gerçek kamera/LiDAR verisi (donanım yok); `sim-v0.4` deneme 3'ün kalan aşamaları (sürüyor).
+- Git teslimi: kayıtlar `docs/night-2026-12-04` → `origin/develop` fast-forward; `origin/feature/r17-camera-coverage` `6e69fe4`, `origin/feature/ramp-approach` `944a5c8` gönderildi; `main` değişmedi.
+- Handoff ve bağımlılıklar: İlker'in R15 `rover_perception.colorize` kodu yalnız okunarak karşılaştırmada kullanıldı, değiştirilmedi.
+- Açık riskler ve TBD: A düzeninde ring_up/ring_down sürüş sahnesinde zayıf (0.18–1.22°); 5 cm montaj hatası düzeltilemiyor (dayanak kameralar için konum inceltmesi yok); simdeki güneş ışığı artefaktı; kamera ürünü, Jetson taşıyıcı kartı ve bütçe belirsiz.
+- Sonraki adım: `sim-v0.4` deneme 3 sonuçlarını kaydetmek → Oğuzhan'la sabah: EXP_NAV_006 ölçütü, R17 ADR'si ve `develop`'a alınması, A/C düzeni, montaj doğruluğu, `sim-v0.4` terfisi.
+
 ## 2026-12-04 (öğleden sonra, teslim) — PLATFORM-VEG-065 — Gölge hafızası develop'ta; Zeynep'in canlı harita testi yerli makinede koşuldu
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (bu kaydı taşıyan commit, `night/deliver-2` → `origin/develop` fast-forward).
