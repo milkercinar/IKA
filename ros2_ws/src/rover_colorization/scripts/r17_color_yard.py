@@ -116,12 +116,16 @@ def main(out):
     for key, layout in cfg["layouts"].items():
         _, rs, T_bl = rigmod.build(layout, cfg, dims)
         for r in rs:
-            sig = (r["name"], tuple(np.round(r["xyz"], 4)), tuple(np.round(r["R"].ravel(), 4)))
+            # Shared only with an identical unprefixed render (name, pose and image size): a layout must find its
+            # renders unprefixed or under its own prefix. EXP_COLOR_011: C2f (C2w pose, 1220 px) matched C2w's
+            # prefixed 612 px renders, got none of its own and was evaluated on another layout's faces.
+            sig = (r["name"], tuple(np.round(r["xyz"], 4)), tuple(np.round(r["R"].ravel(), 4)), r["width"], r["height"])
             if sig in seen:
                 continue
-            if any(x["name"] == r["name"] for x in renders):      # same name, different pose: keep both apart
+            if any(x["name"] == r["name"] for x in renders):      # same name, different render: keep both apart
                 r = {**r, "name": f"{key}_{r['name']}", "camera": f"{key}_{r['camera']}"}
-            seen.add(sig)
+            else:
+                seen.add(sig)
             renders.append(r)
 
     body, lidar_body = body_parts(dims, vis, z0)

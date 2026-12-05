@@ -67,15 +67,9 @@ def main():
     out = {"deg": a.deg, "cm": a.cm, "position": a.position, "layouts": {}}
     for key, layout in cfg["layouts"].items():
         cams, _, _ = rigmod.build(layout, cfg, dims)
-        rmap = []
-        for r in renders:
-            cam = r["camera"]
-            if cam.startswith(f"{key}_"):
-                cam = cam[len(key) + 1:]
-            elif any(x["camera"] == f"{key}_{cam}" for x in renders):
-                continue
-            if cam in cams:
-                rmap.append({**r, "camera": cam})
+        rmap, rejected = ev.layout_renders(key, layout, cfg, dims, renders)
+        if rejected:
+            print(f"{key}: renders of another pose skipped: {rejected}", flush=True)
         imgs = ev.images_for(cams, rmap, a.capture, T_bl)
         front = {n: c for n, c in cams.items() if not layout["cameras"][n].get("rear") and n in imgs}
         masks = {n: bodymask.mask(c, shapes, T_bl) for n, c in front.items()}

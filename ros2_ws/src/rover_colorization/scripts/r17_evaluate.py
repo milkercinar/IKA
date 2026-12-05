@@ -41,6 +41,32 @@ def load(p):
     return yaml.safe_load(open(os.path.join(ROOT, p), encoding="utf-8"))
 
 
+def layout_renders(key, layout, cfg, dims, renders):
+    """The captured renders of one layout, keyed to its camera names.
+
+    A capture holds layout-prefixed renders ("<key>_<camera>...") and one unprefixed set. An unprefixed render is
+    used only when its pose matches the render this layout expects (rig.build: same xyz and rotation within 1 mm /
+    1e-3): EXP_COLOR_011 found C2f evaluated on another layout's unprefixed faces (other yaw/pitch, 3 cm off).
+    Returns (render list, names of rejected renders)."""
+    _, expected, _ = rigmod.build(layout, cfg, dims)
+    exp = {r["name"]: r for r in expected}
+    rmap, rejected = [], []
+    for r in renders:
+        cam, name = r["camera"], r["name"]
+        if cam.startswith(f"{key}_"):
+            cam, name = cam[len(key) + 1:], name[len(key) + 1:]
+        elif any(x["camera"] == f"{key}_{cam}" for x in renders):
+            continue
+        e = exp.get(name)
+        if e is None or e["camera"] != cam:
+            continue
+        if not (np.allclose(r["xyz"], e["xyz"], atol=1e-3) and np.allclose(np.array(r["R"]), np.array(e["R"]), atol=1e-3)):
+            rejected.append(r["name"])
+            continue
+        rmap.append({**r, "camera": cam})
+    return rmap, rejected
+
+
 def truth_classes(pts_base, yard, exclude_ground_band=False):
     """Index into class list (objects..., ground), -1 = neither (excluded).
 
@@ -163,15 +189,9 @@ def main(cap, out, use_mask=False, metric="object", rig_refine=False, seeds=()):
     for key, layout in cfg["layouts"].items():
         cams, _, _ = rigmod.build(layout, cfg, dims)
         # The yard keeps one copy of cameras shared by layouts; a renamed duplicate carries the layout prefix.
-        rmap = []
-        for r in renders:
-            cam = r["camera"]
-            if cam.startswith(f"{key}_"):
-                cam = cam[len(key) + 1:]
-            elif any(x["camera"] == f"{key}_{cam}" for x in renders):
-                continue
-            if cam in cams:
-                rmap.append({**r, "camera": cam, "name": r["name"]})
+        rmap, rejected = layout_renders(key, layout, cfg, dims, renders)
+        if rejected:
+            print(f"{key}: renders of another pose skipped: {rejected}", flush=True)
         imgs = images_for(cams, rmap, cap, T_bl)
         front = {n: c for n, c in cams.items() if not layout["cameras"][n].get("rear")}
         masks = {n: bodymask.mask(c, shapes, T_bl) for n, c in front.items()} if use_mask else {}
