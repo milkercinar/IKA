@@ -118,3 +118,36 @@ Kamera gelince ilk iş iç kalibrasyon olacak. Aracın, izdüşüm modeli bilinm
 - Süre (bu masaüstü, tek tarama): nokta 0.13 s, yoğun 0.89 s.
 - Hold-out medyanı 0.003 m.
 
+### Bölüm C — GEÇTİ (zincir `chain70`, 2026-12-05 21:49–21:51)
+
+Her mercekte 30 görüntü üretildi. 28'i kullanıldı; 2 aykırı görüntü otomatik atıldı.
+
+| Ölçüt | Eşit katı açı | Eşit uzaklık | Eşik | Durum |
+|---|---|---|---|---|
+| C1 RMS | 0.18 px | 0.16 px | ≤ 0.5 | GEÇTİ |
+| C2 Odak hatası | 388.68 / 388.4 = %0.07 | 388.72 = %0.08 | ≤ %0.5 | GEÇTİ |
+| C3 Açı hatası ≤ 80° | 0.070° | 0.036° | ≤ 0.1° | GEÇTİ |
+| C4 Açı hatası ≤ 90° | 0.110° | 0.054° | ≤ 0.3° | GEÇTİ |
+| C5 Daire | 199.6° | 199.3° | 200 ± 2° | GEÇTİ |
+
+Yalnız yazılanlar:
+
+- Açı hatası 100°'ye kadar: 0.12° / 0.18°.
+- Asal nokta hatası: 0.41 / 0.28 px.
+- KB katsayıları: eşit katı açıda k1 = −0.0426 (kuramsal −1/24 = −0.0417); eşit uzaklıkta k ≈ 0.
+
+**Yorum:**
+
+- Araç, mercek iki modelden hangisi olursa olsun 200° merceği öğreniyor. Gerçek kamerada k1'in değeri hangi model olduğunu da söyleyecek (≈ −0.04 eşit katı açı, ≈ 0 eşit uzaklık).
+- Çekim yönergesi: 30 görüntü, dış halka dahil.
+- 1640 × 1232 kipinde ölçüldü. 3264 × 2464'te piksel hataları iki katına çıkar, açı hataları aynı kalır.
+
+### Bölüm B — pilot (sayılmaz)
+
+`pilot_live_C2f_rough`: pürüzlü alan, görülmemiş başlangıç (137, 150), sürüş deseni.
+
+- **Kapsama (1.5–15 m LiDAR noktası, 0.10 m içinde renkli nokta):** medyan 0.951, en kötü 0.936.
+- **Dilimler (≥ 200 nokta):** en kötü medyan 0.939. Arka iki dilimde LiDAR noktası yok (kubbe öne bakıyor).
+- **Diğer:** yoğun / LiDAR 31×; hız 0.63 tarama / sim s; gerçek zaman oranı 0.70; tarama süresi 1.3–1.5 s; harita 675 bin voksel.
+- **Sorun:** renkli taramalar 90 s yerine yalnız ilk 46 s'yi kapsıyor. Renklendirici hata vermeden durdu. Atlama nedeni (görüntü yaşı?) kaydedilmiyordu.
+  - Sayaç eklendi: "no new scan" / "images older than --max-dt" ve kamera başına görüntü yaşı. Sayılan koşudan önce ikinci pilot koşulacak.

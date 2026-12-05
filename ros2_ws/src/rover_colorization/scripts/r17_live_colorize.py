@@ -181,11 +181,19 @@ def main():
         except Exception:  # noqa: BLE001  (not yet available / extrapolation: skip this pairing)
             return None
 
-    stats = {"n": 0, "t0": time.time()}
+    stats = {"n": 0, "t0": time.time(), "no_scan": 0, "old_images": 0, "last_skip_log": time.time()}
+
+    def skipped(reason, detail=""):
+        stats[reason] += 1
+        if time.time() - stats["last_skip_log"] > 10.0:
+            stats["last_skip_log"] = time.time()
+            log.warn(f"skipping scans: no new scan {stats['no_scan']}, images older than --max-dt "
+                     f"{stats['old_images']} {detail}")
 
     def step():
         m = latest["scan"]
         if m is None:
+            skipped("no_scan")
             return
         latest["scan"] = None
         ts = stamp(m)
@@ -208,6 +216,8 @@ def main():
                 else cam.T_lidar_cam
             sc[n], si[n] = cam.with_extrinsic(T), im
         if not sc:
+            ages = {n: round(ts - images[n][0], 2) for n in cams if n in images}
+            skipped("old_images", f"(image age at scan time per camera: {ages})")
             return
         t0 = time.time()
         if a.dense > 0 and m.height > 1:

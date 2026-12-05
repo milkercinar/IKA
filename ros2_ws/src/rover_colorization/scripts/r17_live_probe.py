@@ -109,6 +109,8 @@ def main():
         "sector_min_of_medians": None,
         "dense_ratio_median": float(np.median([r["coloured_points"] / r["lidar_points"] for r in ok])) if ok else None,
         "near_m": a.near, "range_m": [a.rmin, a.rmax],
+        "first_coloured_t": ok[0]["t"] if ok else None, "last_coloured_t": ok[-1]["t"] if ok else None,
+        "last_clock_t": float(ck[-1, 0]) if len(ck) else None,
     }
     sm = [s for s in res["sector_median"] if s is not None]
     res["sector_min_of_medians"] = min(sm) if sm else None
