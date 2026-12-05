@@ -112,3 +112,19 @@ Duvar teması 0.
   - iki ayak arasındaki küçük konum kayması (izde en büyük harita konum hatası 0.07 m).
 - Sonraki tanı (`chain78`, `feature/nav-gaps-p13-diag2`): ızgara kaydına `/mapping/map` (yalnız engel bandı) eklendi. Daralmanın engel kuralından mı, basamak/gölge kuralından mı geldiği ayrılacak.
 - Harita kuralı değişikliği güvenlik zinciridir; aday çıkarsa Oğuzhan onayı gerekir.
+
+## Ek 3: daralma tanısı (zincir `chain78`, 2026-12-05 22:51–23:02, `feature/nav-gaps-p13-diag2` `0609bee`, çıktı `~/ika_r18_runs/nav013d/`)
+
+P13 + ızgara kaydında `/mapping/map` (yalnız engel bandı). w150 ×3, o150 ×2.
+
+- **Dönüş sonucu:** w150 3/3. o150 #1 dönüşte düştü. o150 #2'de dönüş geçti, test ise başka bir adımda düştü.
+- **Dönüşte açıklık:** w150 #1 ve o150 #1'de 1.20 m, diğerlerinde 1.30 m.
+- **Daralan hücreler:**
+  - Gidişte açık olan, dönüşte kapanan hücreler `/mapping/map`'te de 100 (engel).
+  - w150 #1: 249.3–249.4 sırası. o150 #1: 286.6–286.7 sırası. Ayrıca duvarın doğu yüzünde 149.2–149.3 sütunu.
+  - Yani daralma basamak ya da gölge kuralından değil, **engel bandının alt hücre kuralından** (`refine_obstacles`) geliyor.
+- **Kural:** alt hücre, bant dönüşü ≥ 3 taramaya ulaşınca kalıcı olarak kapanıyor. Büyük hücrelerde ise oran oylaması var: dönüş, hücreyi gören taramaların ≥ %30'unda olmalı.
+- **Aday P17** (`feature/nav-gaps-p17` `201a61d`): alt hücrelere de aynı oylama (`obstacle_refine_ratio: true`).
+  - Birim testi eklendi; `rover_navigation` 54/54.
+  - Pilot `chain79`.
+  - Harita kuralı = güvenlik zinciri; Oğuzhan onayı olmadan `develop`'a girmez.
