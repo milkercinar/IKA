@@ -10,6 +10,9 @@ map_projection:
     # EXP_NAV_008 candidate P3: /mapping/traversability published 2x finer (0.1 m); a sub-cell of an obstacle-band
     # cell opens where it saw ground and (almost) no band return (map_projection.refine_obstacles). 1 = off.
     obstacle_refine: 2
+    # EXP_NAV_013 candidate P17: sub-cells use the cell vote (min_obstacle_scans and obstacle_scan_ratio), so stray
+    # wall-face returns from a second viewpoint no longer close the free half of a wall cell for good.
+    obstacle_refine_ratio: true
     size_m: 60.0                 # square grid centered on the map origin
     z_min_m: -3.0                # vertical bins of every cell (map z)
     z_max_m: 5.0

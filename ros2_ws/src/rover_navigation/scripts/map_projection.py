@@ -238,6 +238,11 @@ class MapProjection(Node):
         # face). Steps, shadows, steep slopes, unknown cells and sub-cells with no ground return keep the cell's
         # value. 1 = off (former behaviour).
         self.refine = max(1, int(param("obstacle_refine", 1)))
+        # EXP_NAV_013 candidate P17: a sub-cell is an obstacle only by the same vote as a cell (confirmed()): band
+        # returns in >= min_obstacle_scans scans AND in >= obstacle_scan_ratio of the scans that returned there at
+        # all. With the plain count a few stray wall-face returns, seen when the rover came back from the other
+        # side, closed the free sub-cell beside a narrow opening for good (1.30 -> 1.20 m). False = plain count.
+        self.refine_ratio = bool(param("obstacle_refine_ratio", False))
         if self.refine > 1:
             self.fcells = self.cells * self.refine
             self.fine_voxels = np.zeros((self.fcells, self.fcells, self.bins), dtype=np.uint8)
@@ -615,7 +620,10 @@ class MapProjection(Node):
         h = bottom[None, None, None, :] - ground[pi, pj][:, None, None, None]
         band = np.where((h >= self.obstacle_min) & (h < self.obstacle_max), vox, 0).max(axis=3)
         floor = np.where((h > -self.obstacle_min) & (h < self.obstacle_min), vox, 0).max(axis=3)
-        opened = (band < self.min_scans) & (floor >= self.min_voxel_scans)
+        confirmed = band >= self.min_scans
+        if getattr(self, "refine_ratio", False):
+            confirmed &= band >= self.scan_ratio * self.fine_scans[FY, FX]
+        opened = ~confirmed & (floor >= self.min_voxel_scans)
         k = np.broadcast_to(neighbour[:, None, None], opened.shape)
         fine[FY[opened], FX[opened]] = k[opened].astype(np.int8)
         self.refined_open = int(opened.sum())
