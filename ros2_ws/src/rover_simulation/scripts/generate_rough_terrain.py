@@ -636,6 +636,39 @@ def ditch_field(w: World, cfg):
                          "polygon": rect(x_w - ew, c1 + ew, oy - half - ew, oy + half + ew)})
 
 
+def gap_field(w: World, cfg):
+    """EXP_NAV_008 (Oğuzhan 2026-12-05: "iki cismin arasından geçemiyor. Bunun geliştirilmesi lazım"): narrow
+    passages. One closed corridor per lane (walls on all four sides, LiDAR features) cut across by a barrier with a
+    single opening of gap_m; the start is west of the barrier, the goal east of it, both offset_m sideways in opposite
+    directions (0 = straight through), so the only route to the goal is through the opening. Every wall is a
+    rigid box with a ground-truth polygon (kind gap_wall) for the body clearance check. Placeholders only, not a
+    vehicle capability or clearance claim."""
+    ox, oy = cfg["origin"]
+    length, width = cfg["corridor_length_m"], cfg["corridor_width_m"]
+    half, t, h = width / 2, cfg["wall_thickness_m"], cfg["wall_height_m"]
+    for k, lane in enumerate(cfg["lanes"]):
+        cy = oy + k * cfg["lane_spacing_m"]
+        lid = lane["id"]
+        walls = {"s": ((ox + length / 2, cy - half - t / 2), (length + 2 * t, t)),
+                 "n": ((ox + length / 2, cy + half + t / 2), (length + 2 * t, t)),
+                 "w": ((ox - t / 2, cy), (t, width)),
+                 "e": ((ox + length + t / 2, cy), (t, width))}
+        bx, bt = ox + cfg["barrier_x_m"], cfg["barrier_thickness_m"]
+        g0, g1 = cy + lane.get("gap_center_m", 0.0) - lane["gap_m"] / 2, cy + lane.get("gap_center_m", 0.0) + lane["gap_m"] / 2
+        walls["barrier_s"] = ((bx, (cy - half + g0) / 2), (bt, g0 - (cy - half)))
+        walls["barrier_n"] = ((bx, (g1 + cy + half) / 2), (bt, cy + half - g1))
+        for name, ((x, y), (sx, sy)) in walls.items():
+            w.box(f"gap_{lid}_{name}", (x, y, h / 2), (0, 0, 0), (sx, sy, h), "wall")
+            w.hazards.append({"id": f"gap_{lid}_{name}", "kind": "gap_wall", "lane": lid,
+                              "polygon": rect(x - sx / 2, x + sx / 2, y - sy / 2, y + sy / 2)})
+        off = lane.get("offset_m", 0.0)
+        w.structures.append({"id": f"gap_{lid}", "kind": "gap_lane", "gap_m": lane["gap_m"], "offset_m": off,
+                             "start": [round(ox + cfg["start_from_west_m"], 3), round(cy + off, 3)],
+                             "goal": [round(ox + length - cfg["goal_from_east_m"], 3), round(cy - off, 3)],
+                             "opening": rect(bx - bt / 2, bx + bt / 2, g0, g1),
+                             "polygon": rect(ox, ox + length, cy - half, cy + half)})
+
+
 def slippery_field(w: World, cfg):
     """R18.5 Z4: a low-friction lane (mud / wet grass placeholder): a flat mesh slab cfg['raise_m'] above the
     ground with a tapered rim and friction cfg['mu'], so the tracks slip on it. Simulation placeholder."""
@@ -862,6 +895,8 @@ def generate(config: dict):
         tall_grass_field(w, courses["low_grass_field"], name="low_grass")
     if "ditch_field" in courses:
         ditch_field(w, courses["ditch_field"])
+    if "gap_field" in courses:
+        gap_field(w, courses["gap_field"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,

@@ -6,7 +6,9 @@ stakes hidden in the patch: per stake, lethal in /mapping/traversability at the 
 truth distance between the stake and the body envelope; "max_stake_contacts" asserts, None reports) and binds
     generate_test_description, TestLane, TestShutdown = lane_course.make(LANE)
 Optional (EXP_NAV_003): "start_pose" [x, y, z, yaw] spawns there instead of a manifest start, "goal_xy" [x, y]
-replaces the manifest goal structure, "return": False skips b).
+replaces the manifest goal structure, "return": False skips b). Optional (EXP_NAV_008): "wall_lane" (gap lane id):
+per run the closest truth distance between that lane's walls (manifest hazards kind gap_wall) and the body (hull
+box plus the front module box of the navigation footprint); "max_wall_contacts" asserts, None reports.
 The rover drives from the start (west of the lane) to the lane's goal beyond its east end (a) and back
 (b). Printed per run: goal errors (truth), per-patch lethal share of the observed /mapping/traversability
 cells inside the patch (shrunk by its edge taper + one cell), the largest map pose error (sampled every
@@ -72,9 +74,12 @@ def make(lane):
                    and min(p[1] for p in s["polygon"]) <= xy[1] <= max(p[1] for p in s["polygon"])
                    for s in patches.values())
     stakes = [h for h in manifest.get("hazards", []) if h["kind"] == lane.get("stake_kind") and in_patch(h["xy"])]
+    walls = [h for h in manifest.get("hazards", []) if h["kind"] == "gap_wall" and h.get("lane") == lane.get("wall_lane")]
     dims = yaml.safe_load(open(os.path.join(get_package_share_directory("rover_description"), "config",
                                             "sandbox_dimensions.yaml"), encoding="utf-8"))
     half_l, half_w = dims["base_envelope"]["length_m"] / 2.0, dims["base_envelope"]["width_m"] / 2.0
+    fp = np.array(dims["base_envelope"]["navigation_footprint_xy_m"])
+    module = (half_l, float(fp[:, 0].max()), float(np.abs(fp[fp[:, 0] > half_l + 1e-6, 1]).max()))  # x0, x1, half y
 
     def generate_test_description():
         sim = IncludeLaunchDescription(
@@ -202,6 +207,31 @@ def make(lane):
                 out[st["id"]] = (lethal, float(gap.min()))
             return out
 
+        def wall_report(self):
+            """Closest truth gap (m) between the lane's walls and the body over the run (<= 0: contact), and where."""
+            pts = []
+            for h in walls:
+                poly = h["polygon"] + h["polygon"][:1]
+                for (x0, y0), (x1, y1) in zip(poly[:-1], poly[1:]):
+                    n = max(2, int(math.hypot(x1 - x0, y1 - y0) / 0.02) + 1)
+                    pts += list(zip(np.linspace(x0, x1, n), np.linspace(y0, y1, n)))
+            if not pts:
+                return None
+            pts = np.asarray(pts)
+            track = np.asarray(self.track)[::5]
+            best = (math.inf, None)
+            for row in track:
+                c, s_ = math.cos(row[6]), math.sin(row[6])
+                dx, dy = pts[:, 0] - row[1], pts[:, 1] - row[2]
+                u, v = c * dx + s_ * dy, -s_ * dx + c * dy
+                hull = np.hypot(np.maximum(np.abs(u) - half_l, 0.0), np.maximum(np.abs(v) - half_w, 0.0))
+                mod = np.hypot(np.maximum(np.maximum(module[0] - u, u - module[1]), 0.0),
+                               np.maximum(np.abs(v) - module[2], 0.0))
+                d = float(np.minimum(hull, mod).min())
+                if d < best[0]:
+                    best = (d, (round(float(row[1]), 2), round(float(row[2]), 2)))
+            return best
+
         def test_out_and_back(self):
             self.assertTrue(self.spin_until(lambda: self.track and self.sim > 5.0, 300), "no ground truth")
             self.assertTrue(self.nav.wait_for_server(timeout_sec=300.0), "no navigate_to_pose")
@@ -240,6 +270,11 @@ def make(lane):
                       + f"; contacts {contacts}", flush=True)
                 if lane.get("max_stake_contacts") is not None:
                     self.assertLessEqual(contacts, lane["max_stake_contacts"], "the body touched a rigid stake")
+            if walls:
+                gap, where = self.wall_report()
+                print(f"{tag} walls: closest body gap {gap:.3f} m at {where}; contact {gap <= 0.0}", flush=True)
+                if lane.get("max_wall_contacts") is not None:
+                    self.assertLessEqual(int(gap <= 0.0), lane["max_wall_contacts"], "the body touched a wall")
             for label, status, err in results:
                 self.assertEqual(status, GoalStatus.STATUS_SUCCEEDED, label)
                 self.assertLessEqual(err, lane["max_goal_error_m"], label)

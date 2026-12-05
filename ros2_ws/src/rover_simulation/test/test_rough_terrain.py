@@ -255,3 +255,33 @@ def test_v010_ditch_lane_is_walled_so_the_only_ground_route_is_the_start_pocket(
     x_e = walls["ditch_wall_e"][0] - walls["ditch_wall_e"][3] / 2
     assert x_w < start[0] < cfg["origin"][0] and goal[0] < x_e          # start in the pocket, goal inside
     assert goal[0] - cfg["origin"][0] > 5.0 + 1.0                        # pocket ground beyond the 5 m fallback
+
+
+def test_v011_gap_lanes_add_models_only_and_each_barrier_has_one_opening_of_the_configured_width():
+    """EXP_NAV_008: v0.11 adds the gap lanes only (every earlier model byte-identical). In each closed corridor the
+    barrier leaves exactly one opening of gap_m between its two boxes; start and goal lie inside the corridor on
+    opposite sides of the barrier, so the opening is the only route."""
+    old_cfg = {**CONFIG, "courses": {k: v for k, v in CONFIG["courses"].items() if k != "gap_field"}}
+    models = lambda sdf: {m.get("name"): ET.tostring(m) for m in ET.fromstring(sdf).iter("model")}
+    before, (sdf, manifest, _) = models(gen.generate(old_cfg)[0]), gen.generate(CONFIG)
+    after = models(sdf)
+    assert before and all(after.get(k) == v for k, v in before.items())
+    added = set(after) - set(before)
+    assert added and all(k.startswith("gap_") for k in added)
+    cfg = CONFIG["courses"]["gap_field"]
+    b = {name: (x, y, sx, sy) for name, x, y, z, p, sx, sy, sz in boxes(sdf) if name.startswith("gap_")}
+    lanes = {s["id"]: s for s in manifest["structures"] if s["kind"] == "gap_lane"}
+    assert len(lanes) == len(cfg["lanes"])
+    bx = cfg["origin"][0] + cfg["barrier_x_m"]
+    for lane in cfg["lanes"]:
+        lid = lane["id"]
+        s_, n_ = b[f"gap_{lid}_barrier_s"], b[f"gap_{lid}_barrier_n"]
+        assert math.isclose((n_[1] - n_[3] / 2) - (s_[1] + s_[3] / 2), lane["gap_m"], abs_tol=1e-3)
+        w_s, w_n = b[f"gap_{lid}_s"], b[f"gap_{lid}_n"]
+        assert math.isclose(s_[1] - s_[3] / 2, w_s[1] + w_s[3] / 2, abs_tol=1e-3)     # barrier meets the walls
+        assert math.isclose(n_[1] + n_[3] / 2, w_n[1] - w_n[3] / 2, abs_tol=1e-3)
+        st = lanes[f"gap_{lid}"]
+        assert st["start"][0] < bx < st["goal"][0]
+        for x, y in (st["start"], st["goal"]):
+            assert w_s[1] + w_s[3] / 2 + 1.0 < y < w_n[1] - w_n[3] / 2 - 1.0
+    assert sum(1 for h in manifest["hazards"] if h["kind"] == "gap_wall") == 6 * len(cfg["lanes"])
