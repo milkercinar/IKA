@@ -187,14 +187,16 @@ def main():
         except Exception:  # noqa: BLE001  (not yet available / extrapolation: skip this pairing)
             return None
 
-    stats = {"n": 0, "t0": time.time(), "no_scan": 0, "old_images": 0, "last_skip_log": time.time()}
+    stats = {"n": 0, "t0": time.time(), "no_scan": 0, "old_images": 0, "waiting": 0, "partial": 0,
+             "last_skip_log": time.time()}
 
     def skipped(reason, detail=""):
         stats[reason] += 1
         if time.time() - stats["last_skip_log"] > 10.0:
             stats["last_skip_log"] = time.time()
             log.warn(f"skipping scans: no new scan {stats['no_scan']}, images older than --max-dt "
-                     f"{stats['old_images']} {detail}")
+                     f"{stats['old_images']}, waiting for late faces {stats['waiting']}, painted with a partial face "
+                     f"set {stats['partial']} {detail}")
 
     def step():
         todo = [(ts, sm) for ts, sm in latest["scans"] if ts > latest["done"]]
@@ -211,6 +213,13 @@ def main():
             ts, m = min(todo, key=lambda c: max(abs(nearest(n, c[0])[0] - c[0]) for n in images))
         else:
             ts, m = todo[-1]
+        # A camera face whose frame for this time has not arrived yet (its newest frame is older than the scan and
+        # outside --max-dt): wait for the next step instead of painting with a partial face set (EXP_COLOR_012 B:
+        # 8/10 or only the upward faces were used). A scan about to leave the buffer is painted with what there is.
+        late = [n for n in cams if n in images and abs(nearest(n, ts)[0] - ts) > a.max_dt and images[n][-1][0] < ts]
+        if late and ts > latest["scans"][-1][0] - a.scan_buffer + 1.0:
+            skipped("waiting")
+            return
         scan = cloud_xyz(m)
         flat = scan.reshape(-1, 3)
         fin = np.isfinite(flat).all(1)
@@ -234,6 +243,8 @@ def main():
             skipped("old_images", f"(image age at scan time per camera: {ages})")
             return
         latest["done"] = ts
+        if len(sc) < len(cams):
+            stats["partial"] += 1
         t0 = time.time()
         if a.dense > 0 and m.height > 1:
             S = scan.copy()
