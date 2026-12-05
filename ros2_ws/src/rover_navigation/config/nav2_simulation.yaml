@@ -292,7 +292,7 @@ global_costmap:
           raytrace_max_range: 6.0
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
-        cost_scaling_factor: 3.0
+        cost_scaling_factor: 1.0  # EXP_NAV_008 candidate P6: flatter cost field centres plans in narrow gaps
         inflation_radius: 1.0
       always_send_full_costmap: true
 
