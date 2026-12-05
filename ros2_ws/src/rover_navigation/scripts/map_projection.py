@@ -107,6 +107,8 @@ class MapProjection(Node):
         self.self_box_max = np.array(param("self_box_max", [0.9, 0.44, 0.75]))
         # R16 rough terrain (ADR 2026-11-24), simulation placeholders.
         self.max_step = param("max_step_m", 0.2)
+        # EXP_NAV_011 candidate: mark only the higher cell of a ground step (default false = both sides).
+        self.step_upper_only = bool(param("step_upper_side_only", False))
         # EXP_TERRAIN_009: a gap of at most bridge_max_gap_m between level ground (a narrow trench) is bridged at
         # bridge_cost; 0 = off (every gap is a step/shadow hazard as before).
         self.bridge_cells = int(math.floor(param("bridge_max_gap_m", 0.0) / self.res + 1e-6))
@@ -529,7 +531,7 @@ class MapProjection(Node):
         # there); sharp ground steps and near-view shadows are negative/edge hazards.
         traversability[self.driven & ~observed] = 0
         near_seen = ground_seen & np.isfinite(self.near_lowest)  # seen from within step_range_m
-        step = th.step_hazard(lowest, near_seen, self.max_step)
+        step = th.step_hazard(lowest, near_seen, self.max_step, self.step_upper_only)
         low_edge = ground_seen & (lowest <= self.base_z - self.ground_below_base + self.max_step)
         shadow = th.shadow_hazard(observed | gap, self.in_view, self.driven, self.shadow_min_views, low_edge)
         if self.shadow_memory_on:
