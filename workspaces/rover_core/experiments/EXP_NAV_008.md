@@ -165,3 +165,27 @@ P3 ile karşılaştırma:
   - içeride kilitlenme. Payla büyütülmüş iz ölümcül hücreye değince RPP, spin ve backup davranışlarının hepsi kendini durduruyor.
 - Sıradaki aday, güvenlik zincirine dokunmadan planı ortalayan P6 (P5 + yumuşak genel şişirme): pilot.
 - Kalıcı çözüm büyük olasılıkla bir "dar geçit davranışı" (önce hizalan, sonra düz ve yavaş geç; içeride kilitlenince düz geri çık). Bu, davranış ağacı ve güvenlik zarfı kararıdır; Oğuzhan'a sunulur.
+### Kısım c (2026-12-05 13:20–14:24, zincirler `chain52`, `chain54`): genel harita ve davranış pilotları (sayılmaz)
+
+Hepsi P3 üzerine, güvenlik zincirine (iz/pay, Collision Monitor, `rover_vehicle`) dokunmadan:
+
+| Aday | Değişiklik | Dal / commit | Sonuç |
+|---|---|---|---|
+| P5 | genel costmap çözünürlüğü 0.1 m | `feature/nav-gaps-p5` `3600ea1` | 1/4 (yalnız w150 geçti; w130, w120, o130 düştü) |
+| P6 | P5 + genel şişirme `cost_scaling_factor: 1.0` | `feature/nav-gaps-p6` `fd917a7` | 1/4 (w150 1/2; o150, w130 düştü) |
+| P7 | P3 + `behavior_server` `simulate_ahead_time: 0.0` (EXP_NAV_003 değişikliği) | `feature/nav-gaps-p7` `08ac58d` | **0/6** |
+
+Düşüş biçimleri:
+
+- **P6, w150:** planlayıcı "Failed to create a plan from potential" hatasıyla yol üretemedi. Yumuşak şişirme potansiyel alanını bozdu.
+- **P6, w130:** geçit içinde kilitlenme; spin ve backup sırayla başarısız.
+- **P7:** araç geçit girişinde (yaklaşık x 4.6 m) durdu, hedef iptal edildi (status 6, `a_lane_end`). Temas yok; en yakın gövde boşluğu 0.34–0.42 m. Nav2 tarafı simülasyon kapatılınca kurtarma davranışları girişte de işe yaramadı.
+
+**Kısım c sonucu:**
+
+- Güvenlik zincirine dokunmayan ayarlarla (P3, P5, P6, P7) 1.5 m ve altı güvenilir geçilemiyor.
+- En iyi sonuç güvenlik zarfını değiştiren P4 (yerel pay 0.05): 5/9, temas 0. O da güvenilir değil.
+- Güvenilir dar geçiş 1.8 m'de kalıyor.
+- Sıradaki gerçek çözüm bir **"dar geçit davranışı"** (önce hizalan, sonra düz ve yavaş geç; içeride kilitlenince düz geri çık) ile pay kararıdır. İkisi de güvenlik zarfı/davranış ağacı değişikliğidir; Oğuzhan'ın onayı ya da ADR gerekir.
+
+Çıktılar: `~/ika_r18_runs/nav008/pilot_p5_*`, `pilot_p6_*`, `pilot_p7_*`.
