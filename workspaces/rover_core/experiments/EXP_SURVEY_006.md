@@ -93,3 +93,12 @@ Ayrı bulgu (bu denemenin konusu değil, karar Oğuzhan'da):
 
 - ≥ ~30 s sim süren LiDAR kesintisinden sonra GLIM IMU ile kayıyor ve geri dönmüyor. Sistem güvenli tarafta kalıyor: araç bekliyor, tarama gerekçesiyle `partial` bitiyor. Ama konum kendiliğinden toparlanmıyor.
 - Aday iş: uzun sessizlikten sonra GLIM'i yeniden başlatmak ya da köprünün odometri üzerinden yeniden çapalaması. Bu konum zinciri değişikliğidir; ADR ve onay gerekir.
+
+### Deneme 3 sonucu (2026-12-05 09:37–10:18, `50dc86b` = `c37bf8c` + test değişikliği, yerli Humble) — **GEÇTİ 10/10**
+
+- Kayıp penceresi her koşuda ölçülen 14.0 s sim; GLIM sessizliği 14.1 s (kapsayıcıdakiyle aynı).
+- LiDAR dönüşünden 10.5 s sim sonra konum hatası 0.005–0.018 m, sonda 0.013–0.036 m (sınır 0.20 m).
+- Her koşuda birinci tarama `completed`, ikinci (LiDAR'sız) tarama gerekçesiyle `partial`. Koşu başı 233–273 s duvar.
+- Kapanış çökmesi (`parameter_bridge` −11) bu seride görülmedi; deneme 3'ün v04c koşularında vardı, ayrı izlenir.
+- Kayıtlar `~/ika_r18_runs/s006c`.
+- Ayrı bulgu geçerli: ≥ ~30 s sim kesintide GLIM toparlanmıyor (sistem güvenli tarafta). Karar Oğuzhan'da.
