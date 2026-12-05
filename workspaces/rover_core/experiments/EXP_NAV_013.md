@@ -148,3 +148,31 @@ Temas 0.
   - Dolgulu iz (0.972 × 1.7 m) 20°'de ≈ 0.972·cos 20° + 1.7·sin 20° ≈ 1.49 m genişlik ister; harita açıklığı 1.30 m.
   - Smac 2D yalnız merkez maliyetine bakıyor, ayak izinin yönüne bakmıyor. Hybrid-A* (P15) bakıyor; P15'te gidiş 6/6 idi.
 - **Aday P18** = P17 + P15 (`feature/nav-gaps-p18` `6b2e72c`). Pilot `chain81`.
+
+## Ek 5: aday P18 pilotu, 12 koşu (P17 + Hybrid-A*; zincirler `chain81` 23:44–23:59 ve `chain82` 23:59–00:15, çıktı `~/ika_r18_runs/nav018p/`, `nav018q/`)
+
+| Seri | o150 | w150 | Düşüşler |
+|---|---|---|---|
+| 1 | 2/3 | 1/3 | o150 #2 gidişte batı ağzı (147.57); w150 #2 geçidi geçti ama hedefe 0.67 m (> 0.6); w150 #3 dönüşte geçidin içinde (148.48) |
+| 2 | 2/3 | 2/3 | o150 #2 dönüşte doğu ağzı (149.86, açıklık 1.30); w150 #1 dönüşte doğu ağzı (150.11, açıklık 1.30) |
+| **Toplam** | **4/6** | **3/6** | **7/12 (%58)**, temas 0 |
+
+- **Açıklık:** dönüşte 12 koşunun 9'unda 1.30–1.40 m kaldı (P17 etkisi). Buna rağmen 1.30 m'de de doğu ağzında düşüş var.
+- **Hedef sapması:** w150 #2'deki 0.67 m'lik hedef sapması Hybrid-A*'ın `tolerance: 0.5` ayarından olabilir; 2D'de aynı değer bu sorunu çıkarmamıştı.
+- **Yerel harita:** w150 #3'te yerel haritada duvar köşesi geçide 0.15–0.25 m taşmış görünüyor. Bu, kaydın odom çerçevesini başlangıçla aynı sayan çözümlemeden; odom kayması kaydedilmediği için doğrulanmadı.
+
+## Genel sonuç (EXP_NAV_009–013, 2026-12-05/06 gecesi)
+
+- Denenen adaylar: P8, P11–P18. 1.5 m geçitte hiçbiri ön kayıtlı ≥ 8/9'u güvenilir biçimde vermiyor. Pilotlarda başarı ≈ %50–80, koşudan koşuya dağılım büyük.
+- Fiziksel pay küçük:
+  - dolgulu iz 0.972 m; 1.5 m geçit haritada 1.30 m. Her yanda 0.16 m.
+  - Harita hücresi 0.1 m, harita konum hatası ≤ 0.08 m, RPP izleme hatası birkaç cm.
+  - Kaydırılmış şeritte açılı yaklaşım (2D planlayıcı) bu payı tüketiyor.
+- **İyileştiren iki değişiklik** (ikisi de güvenlik zinciri ya da gezinme davranışı, `develop`'ta değil):
+  - P17: alt hücre oylaması, dönüşteki 0.1 m daralmayı büyük ölçüde gideriyor.
+  - P15/P18: Hybrid-A*, gidişte ağza hizalı giriş.
+- **Oğuzhan'ın kararı gereken seçenekler:**
+  1. 1.5 m geçidi "en iyi çaba" kabul etmek: araç dener; geçemezse nedenini bildirerek vazgeçer (bugünkü davranış). Güvenilir zarf 1.8 m: w180 bütün adaylarda ve `develop`'ta geçti.
+  2. Güvenlik payını küçültmek: `footprint_padding` 0.1 → 0.05 m. Aynı anda `rover_vehicle` ön durdurma bölgesi de değişmeli (EXP_SURVEY_003 kilitlenmesi). Her yanda +0.05 m kazanılır. Fiziksel araç ölçüsü doğrulanmadan önerilmez.
+  3. P17'yi (`obstacle_refine_ratio`) tek başına benimsemek için sayılan deney. Haritanın gereksiz daralmasını gideriyor; ama alt hücre engel kuralı gevşiyor, yani güvenlik zinciri.
+- Bu gece başka aday denenmeyecek.
