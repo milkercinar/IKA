@@ -1,0 +1,105 @@
+# EXP_NAV_008: İki engel arasından geçiş (dar aralık)
+
+## Deney Başlığı
+
+Oğuzhan Elmas, 2026-12-05 ~11:10, canlı gösterimden sonra: "önünde bir engel varsa yanından dolanıyor evet, ama iki cismin arasından geçemiyor. Bunun geliştirilmesi lazım."
+
+Parkur: `rough_terrain` v0.11 `gap_field` (commit `589cb62`). Kapalı koridorlar var; her birinde tek açıklıklı bir duvar.
+
+| Şerit | Açıklık |
+|---|---|
+| w100 | 1.00 m |
+| w110 | 1.10 m |
+| w120 | 1.20 m |
+| w130 | 1.30 m |
+| w150 | 1.50 m |
+| w180 | 1.80 m |
+| o130 | 1.30 m, 2 m yana kaydırılmış |
+| o150 | 1.50 m, 2 m yana kaydırılmış |
+
+Test `test_sim_terrain_gaps` (`IKA_GAP_LANE`). Araç gidiş-dönüş sürer; duvar teması, gövde dikdörtgeni + modül kutusuyla iz boyunca ölçülür.
+
+Kanıtladığı yalnız simülasyondur.
+
+## Kök neden (hata ayıklama kaydı, w150, `develop` davranışı)
+
+Duvar kenarı gerçekte ±0.75 m'de. Yerel haritada ölümcül hücreler +0.65 / −0.55'te başlıyor. Üç sebep var:
+
+- 0.2 m hücre kuantalaması;
+- yaklaşık 5 cm yanal konum hatası;
+- 5° yön hatası.
+
+Payla büyütülmüş gövde izi (yarı genişlik 0.486) köşede ölümcül hücreye değiyor. Sonra şu zincir işliyor:
+
+1. RPP "collision ahead" veriyor.
+2. Harita kapısı dönüşü kesiyor.
+3. Geri gitme başarısız oluyor.
+4. Hedef bırakılıyor.
+
+Kuram: ön durma bölgesi > 0.972 m aralık ister.
+
+## Pilotlar (sayılmaz, her biri 1 koşu)
+
+| Aday | Değişiklik | w150 | w130 | w120 |
+|---|---|---|---|---|
+| taban `589cb62` | — | duruyor | — | — (w100 hareket yok) |
+| P1 | harita 0.1 m + genel 0.1 m | düştü | — | düştü |
+| P2 | yerel pay 0.05 | düştü | — | hareket yok |
+| **P3 `794ffaa`** | engel alt-hücre inceltmesi: yayın 0.1 m, karar 0.2 m | **geçti** (en yakın 0.24 m) | girişte durdu | girişte durdu |
+| P4 `0acf2a2` | P3 + yerel pay 0.05 | geçti | **geçti** (0.147 m) | gidiş geçti, dönüş düştü |
+| P5 `3600ea1` | P3 + genel harita 0.1 m | — | girişte durdu (ön durma bölgesi + RPP) | (koşuyor) |
+
+Notlar:
+
+- P1 çok sayıda "unobserved ground ahead" ileri kesmesi üretti.
+- Hiçbir pilotta temas olmadı.
+
+Yorum:
+
+- 1.3 m ve altında bağlayıcı sınır güvenlik zinciri: payla büyütülmüş iz ve ön durma bölgesi.
+- P3, güvenlik zincirindeki değerleri değiştirmeden 1.5 m'yi açıyor.
+- Ancak P3 de `rover_vehicle` harita kapısının okuduğu haritayı inceltiyor. Bu yüzden güvenlik zinciri değişikliği sayılır ve **Oğuzhan'ın onayı olmadan `develop`'a gitmez**.
+
+## Hipotez (koşudan önce sabitlendi, 2026-12-05 ~12:35; sonra değişmez)
+
+Aday: **P3** (`feature/nav-gaps-p3`).
+
+1. **Geçiş.** Şu koşular yapılır, toplam 7:
+   - `test_sim_terrain_gaps` w150 ×3;
+   - w180 ×2;
+   - o150 ×2.
+
+   Bir koşu, iki yönde de `SUCCEEDED` ve hedefe ≤ 0.6 m ise geçer. Ölçüt:
+   - **≥ 6/7 koşu geçer**;
+   - **bütün koşularda duvar teması 0**.
+2. **Gerileme (P3), her biri ×1, hepsi `PASSED`:**
+   - `test_sim_terrain_slopes`, `test_sim_terrain_mountain`, `test_sim_terrain_ditch`;
+   - `test_sim_mapping`, `test_sim_survey_lidar`, `test_sim_survey`;
+   - `test_sim_navigation`, `test_sim_nav_escape`;
+   - `test_sim_terrain_plain`, `test_sim_terrain_rough`, `test_sim_terrain_grass`.
+3. **Negatif engel (P3 ×1):**
+   - `PASSED`;
+   - gövde izi çukur/hendekte 0, düşme yok;
+   - en yakın mesafe her tehlikede ≥ aynı zincirdeki `develop` (`7756e3f`) koşusunun değeri − 0.10 m.
+4. **Yerel denetimler:** `rover_navigation` testleri (`test_map_projection_refine` dahil) ve 6 doğrulayıcı geçer.
+
+Yalnız yazılanlar, eşik yok (onay kararı için bilgi): P4 w130 ×3 ve w120 ×2.
+
+Karar kuralı:
+
+- **1–4 geçerse** P3 "simülasyonda doğrulandı" olur. Oğuzhan'a onaya sunulur.
+- **Biri düşerse** benimsenmez; sonuç kaydedilir.
+- **P4** (yerel pay 0.10 → 0.05) ayrıca onay ister. Yalnız veri sunulur.
+
+## Ortam
+
+- Experiment ID: EXP_NAV_008
+- Tarih: 2026-12-05
+- Araştırmacı: Oğuzhan Elmas; insan sahibi Oğuzhan Elmas
+- Dallar: `feature/nav-gaps` (parkur), `feature/nav-gaps-p3` (aday), `-p4`, `-p5` (pilot)
+- Koşu: yerel Humble, `IKA-wt-r12` derlemesi, `run_sim_repeats.sh`; zincir `~/ika_r18_runs/night/chain51.sh`
+- Fiziksel donanım: yok.
+
+## Sonuç
+
+(koşudan sonra)
