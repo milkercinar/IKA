@@ -124,7 +124,9 @@ def yard(a, dims, cfg, T_bl):
         dpred = np.argmin(d, axis=1)
         acc_dense = float((colour_of[dpred] == colour_of[dcls[du]]).mean()) if du.any() else None
         ho = holdout(cams, organized(scan, keep), masks, a.step, mesh_kw(a, T_bl))
-        out[key] = {"points_painted": int((src >= 0).sum()), "dense_points": int(len(dp)),
+        front = {n: c for n, c in cams.items() if not layout["cameras"][n].get("rear")}
+        cov = dense.coverage_mesh(organized(scan, keep), front, step=2, masks=masks, **mesh_kw(a, T_bl))
+        out[key] = {"coverage_mesh": round(float(cov[keep].mean()), 4),"points_painted": int((src >= 0).sum()), "dense_points": int(len(dp)),
                     "ratio": round(len(dp) / max(int((src >= 0).sum()), 1), 2),
                     "accuracy_points": round(acc_pts, 4), "accuracy_dense": round(acc_dense, 4) if acc_dense else None,
                     "dense_points_with_truth": int(du.sum()), "time_points_s": round(t_pts, 3),
@@ -231,6 +233,10 @@ def drive_eval(a, dims, cfg, T_bl):
                "ground_per_m2_dense": round(ground_density(db, z_ground), 1),
                "time_points_s": round(t_pts, 3), "time_dense_s": round(t_dense, 3), "cameras": len(sc),
                "sky_share_points": sky_share(rgb[painted]), "sky_share_dense": sky_share(dc)}
+        if S.ndim == 3:
+            fin_s = np.isfinite(S.reshape(-1, 3)).all(1)
+            row["coverage_mesh"] = round(float(dense.coverage_mesh(S, sc, step=2, masks=sm, **mesh_kw(a, T_bl))[fin_s]
+                                                .mean()), 4)
         ho = holdout(sc, S, sm, a.step, mesh_kw(a, T_bl))
         if ho:
             errs.append(ho[0])
@@ -245,6 +251,8 @@ def drive_eval(a, dims, cfg, T_bl):
            if rows else None,
            "median_ground_per_m2_points": med("ground_per_m2_points"), "median_ground_per_m2_dense": med("ground_per_m2_dense"),
            "median_time_points_s": med("time_points_s"), "median_time_dense_s": med("time_dense_s"),
+           "median_coverage_mesh": med("coverage_mesh") if rows and "coverage_mesh" in rows[0] else None,
+           "min_coverage_mesh": min(r["coverage_mesh"] for r in rows) if rows and "coverage_mesh" in rows[0] else None,
            "median_sky_share_points": med("sky_share_points"), "median_sky_share_dense": med("sky_share_dense"),
            "p90_time_dense_s": float(np.percentile([r["time_dense_s"] for r in rows], 90)) if rows else None,
            "holdout": stats(e), "holdout_coverage": round(float(np.mean(covs)), 3) if covs else None, "rows": rows}

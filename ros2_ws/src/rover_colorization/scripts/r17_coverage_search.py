@@ -80,6 +80,7 @@ def main():
     ap.add_argument("--per-scan", type=int, default=15000, help="random points kept per yard/drive scan")
     ap.add_argument("--scale", type=float, default=0.25)
     ap.add_argument("--yaw-step", type=float, default=15.0)
+    ap.add_argument("--limit", default="", help="per-lens camera limits, e.g. imx219_160:2 (CSI ports)")
     ap.add_argument("--elev", default="-60,-45,-30,-15,0,15,30,45,60")
     a = ap.parse_args()
     dims = yaml.safe_load(open(os.path.join(ROOT, "config/simulation/sandbox_dimensions.yaml"), encoding="utf-8"))
@@ -117,8 +118,11 @@ def main():
             m = bodymask.mask(cam, shapes, T_bl, grow_px=1)
             if m.mean() > 0.6:
                 continue
-            uv, v = visible(cam, P, margin=0.02, splat_px=1)
-            v = unmasked(v, uv, m)
+            v = np.zeros(len(P), bool)
+            for i in range(len(names)):           # one depth buffer per scene: scenes must not hide each other
+                sel = owner == i
+                uv, vi = visible(cam, P[sel], margin=0.02, splat_px=1)
+                v[sel] = unmasked(vi, uv, m)
             if not v.any():
                 continue
             cands.append({"lens": lens, "mount": mount, "xyz": list(MOUNTS[mount]), "yaw_deg": float(yaw),
@@ -135,10 +139,21 @@ def main():
             out["drive"] = round(float(cov[d].mean()), 4)
         return out
 
+    limits = {k: int(v) for k, v in (x.split(":") for x in a.limit.split(",") if x)}
+    lens_of = np.array([c["lens"] for c in cands])
+
+    def allowed(sel):
+        ok = np.ones(len(cands), bool)
+        for lens, lim in limits.items():
+            if sum(cands[j]["lens"] == lens for j in sel) >= lim:
+                ok &= lens_of != lens
+        return ok
+
     chosen, steps = [], []
     covered = np.zeros(len(P), bool)
     for k in range(a.max_cams):
         gain = (V & ~covered) @ w
+        gain[~allowed(chosen)] = -1
         if chosen:
             gain[chosen] = -1
         j = int(np.argmax(gain))
@@ -159,6 +174,7 @@ def main():
                 rest = sel[:i] + sel[i + 1:]
                 base = V[rest].any(0) if rest else np.zeros(len(P), bool)
                 gain = (V | base) @ w
+                gain[~allowed(rest)] = -1
                 j = int(np.argmax(gain))
                 if gain[j] > best + 1e-6 and j not in sel:
                     sel[i], best, improved = j, float(gain[j]), True

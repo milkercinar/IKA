@@ -14,7 +14,8 @@ python3 "$HERE/r17_rig_renders.py" "$LAYOUT" "$OUT/rig.yaml" ${R17_RIG_ARGS:-} |
 # vehicle geometry for the body masks (default description: the camera sensors add no visuals)
 xacro "$(ros2 pkg prefix rover_description)/share/rover_description/urdf/ika_rover.urdf.xacro" > "$OUT/robot.urdf" || exit 1
 FIRST=$(python3 -c "import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))['cameras'][0]['name'])" "$OUT/rig.yaml")
-ros2 launch rover_bringup sim.launch.py headless:=true camera_rig:="$OUT/rig.yaml" > "$OUT/launch.log" 2>&1 &
+# R17_LAUNCH_ARGS: extra sim.launch.py arguments (another world / spawn pose: "world:=... x:=-40 y:=40")
+ros2 launch rover_bringup sim.launch.py headless:=true camera_rig:="$OUT/rig.yaml" ${R17_LAUNCH_ARGS:-} > "$OUT/launch.log" 2>&1 &
 LP=$!
 ok=0
 for i in $(seq 1 60); do

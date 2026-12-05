@@ -339,3 +339,32 @@ def holdout_error_grid(cam: Camera, scan: np.ndarray, step: int, mask=None, **tr
         ok &= ~mm
     cov = ok & np.isfinite(R)
     return np.abs(R[cov] - T[cov]), float(cov.sum() / max(ok.sum(), 1))
+
+
+def coverage_mesh(scan: np.ndarray, cameras: dict, step: int = 2, masks: dict | None = None, margin: float = 0.02,
+                  tol_abs: float = 0.10, tol_rel: float = 0.03, **tri_kw):
+    """Which LiDAR points of an organized scan can a camera colour? (flat bool over scan.reshape(-1, 3); False for
+    NaN returns.) A point counts when some camera images it (inside, margin, not on the body mask) and the scan
+    mesh rendered into that camera is not nearer than the point at its pixel (tol_abs + tol_rel * range): the mesh
+    is the occluder, so far ground seen at a grazing angle is not hidden by splats of nearer points."""
+    P, tris = grid_triangles(scan, **tri_kw)
+    flat = scan.reshape(-1, 3)
+    fin = np.isfinite(flat).all(1)
+    pts = flat[fin]
+    seen = np.zeros(len(pts), bool)
+    for name, cam in cameras.items():
+        uv, rng, inside = cam.project(pts, margin)
+        R = render_range(cam, P, tris, step)
+        gi = np.clip(np.floor(uv[:, 1] / step).astype(int), 0, R.shape[0] - 1)
+        gj = np.clip(np.floor(uv[:, 0] / step).astype(int), 0, R.shape[1] - 1)
+        r_mesh = np.where(inside, R[gi, gj], np.nan)
+        ok = inside & ~(r_mesh < rng - (tol_abs + tol_rel * rng))       # NaN mesh: nothing in front
+        if masks is not None and masks.get(name) is not None:
+            m = masks[name]
+            vi = np.clip(np.round(uv[:, 1]).astype(int), 0, m.shape[0] - 1)
+            ui = np.clip(np.round(uv[:, 0]).astype(int), 0, m.shape[1] - 1)
+            ok &= ~m[vi, ui]
+        seen |= ok
+    out = np.zeros(len(flat), bool)
+    out[fin] = seen
+    return out

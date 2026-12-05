@@ -58,3 +58,22 @@ layouts:
       cam_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
       cam_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
       front:     {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -15, model: pinhole, fov_deg: [92.6, 61], sensor_px: [1920, 1080], product: waveshare_imx335_usb_a}
+  # 2026-12-05 full-hemisphere search (r17_symmetric_search.py, scan-mesh coverage, dev data yard3 + drive2_A):
+  # mirrored pairs on the mast beside the LiDAR; roll 90 = the long image side vertical. EXP_COLOR_008 candidates.
+  H2w_imx219_200_2:
+    title: "H2w — 2 x Waveshare IMX219-200 (CSI, 2 port): direk sol/sağ, ±45° yaw, 0° eğim, 90° döndürülmüş"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 45,  elev_deg: 0, roll_deg: 90,  model: fisheye, fov_deg: [160, 120], sensor_px: [1640, 1232], product: waveshare_imx219_200}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 0, roll_deg: -90, model: fisheye, fov_deg: [160, 120], sensor_px: [1640, 1232], product: waveshare_imx219_200}
+  H4m_imx219_160_2_usb_2:
+    title: "H4m — 2 x IMX219-160 (CSI) ±45° yaw, +15° eğim, 90° döndürülmüş + 2 x IMX179 USB ±30° yaw, −30° eğim"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 45,  elev_deg: 15, roll_deg: 90,  model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 15, roll_deg: -90, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      usb_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 30,  elev_deg: -30, model: fisheye, fov_deg: [115, 88], sensor_px: [1644, 1256], product: waveshare_imx179_usb_a}
+      usb_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -30, elev_deg: -30, model: fisheye, fov_deg: [115, 88], sensor_px: [1644, 1256], product: waveshare_imx179_usb_a}
+  H2n_imx219_160_2:
+    title: "H2n — 2 x IMX219-160 (CSI) ±45° yaw, 0° eğim, 90° döndürülmüş (en ucuz; referans)"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 45,  elev_deg: 0, roll_deg: 90,  model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 0, roll_deg: -90, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
