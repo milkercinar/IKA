@@ -57,4 +57,42 @@ Yalnız simülasyon. Geçit genişlikleri yer tutucudur; araç kabiliyeti iddias
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: P13 benimsenmedi.** Ölçüt 1 düştü.
+
+Zincir `chain67`, 2026-12-05 20:41–21:10, aday `4fccb58` (kod `7895c5e`). Oğuzhan bilgisayarı kapatacağı için zincir 21:12'de durduruldu. Ölçüt 1 o anda kesin düşmüştü; ölçüt 3–4 (gerileme, negatif) koşulmadı.
+
+| Ölçüt | Sonuç | Durum |
+|---|---|---|
+| 1. Geçiş ≥ 8/9, duvar teması 0 | **5/9**: w150 2/4, w180 2/2, o150 1/3. Temas 0; en küçük gövde boşluğu 0.22 m | DÜŞTÜ |
+| 2. `test_sim_mapping` 3/3 | **3/3** `PASSED` (6/6 alt test her koşuda) | GEÇTİ |
+| 3. Gerileme | koşulmadı (zincir durduruldu) | — |
+| 4. Negatif engel | koşulmadı | — |
+| 5. Yerel denetimler | `rover_navigation` 61/61 | kısmen |
+
+### Ayrıntılar
+
+**Damga eşleme düzeltmesi çalıştı.** EXP_NAV_011'de düşen `test_sim_mapping` test_6, iki ızgara aynı döngüden karşılaştırılınca 3/3 geçti. Hipotez (iki farklı döngü karşılaştırılıyordu) destekleniyor.
+
+**Geçit düşüşleri iki türde:**
+
+1. **Gidişte geçidin önünde (w150 #1):** harita açıklığı 1.20 m; RPP "collision ahead" 89 kez. Araç y 249.90'da durdu (merkez 250).
+2. **Dönüşte geçit ağzında (w150 #4, o150 #1, #3):** araç x ≈ 150.2–150.4'te kaldı.
+   - w150 #4'te harita açıklığı dönüşte 1.20 m.
+   - o150'de 1.30 m; burada EXP_NAV_009'daki hizasız dönüş girişi görülüyor.
+
+**Haritada açıklık (gidiş / dönüş):**
+
+| Koşu | Açıklık |
+|---|---|
+| w150 #1–4 | 1.20/1.20, 1.30/1.30, 1.30/1.30, 1.40/1.20 |
+| w180 #1–2 | 1.60/1.60, 1.60/1.60 |
+| o150 #1–3 | 1.30/1.30, 1.40/1.30, 1.30/1.30 |
+
+**P12 ile karşılaştırma:** P12 EXP_NAV_011'de 8/9 geçti, P13 aynı gezinme davranışıyla 5/9 geçti. Bu, 1.5 m geçidin koşudan koşuya çok oynadığını gösteriyor. 0.1 m ızgara ve gerçek 1.5 m açıklıkla geçiş güvenilir değil.
+
+### Sonraki (yeni ön kayıt gerekir)
+
+- Damga eşleme ayrı bir düzeltme olarak `develop`'a alınabilir. Davranışı değiştirmiyor, yalnız iki ızgaraya aynı damgayı veriyor ve testi düzeltiyor. Yine de harita yayıncısına dokunduğu için Oğuzhan'a sorulur.
+- Geçit için iki bağımsız konu var:
+  - Haritadaki açıklığın 1.20'ye düşmesi: harita inceltmesi / zarf, Oğuzhan kararı.
+  - Dönüşte hizasız giriş: güvenlik zincirine dokunmayan yaklaşma pozu adayı.
