@@ -27,6 +27,21 @@ Kanıtladığı yalnız simülasyondur. Lens açıları satıcı değerlerinden 
 - **H2w_imx219_200_2:** 2 × IMX219-200, 2 CSI.
 - **H4m_imx219_160_2_usb_2:** 2 × IMX219-160 + 2 × IMX179 USB.
 
+- **H2m_imx219_170_2:** 2 × IMX219-170, ±40° yaw, 0° eğim, 90° döndürülmüş, 2 CSI.
+  - Neden: IMX219-200'ün tek Türk satıcısında (Robotistan) stok teyit edilemedi; 170° aynı mağazada listeli.
+  - Ön kayda koşudan önce eklendi (14:40, hiçbir EXP_COLOR_009 kaydı alınmamışken).
+  - Seçim keşfi (gerçek lens modeli, pay 0, EXP_COLOR_008 sürüş taramaları + `yard3`, sayılmaz), kayalık medyan / en kötü, dağ medyan / en kötü, bahçe:
+
+| Düzen | Kayalık | Dağ | `yard3` |
+|---|---|---|---|
+| 2 × 200, ±45 0° (H2w) | 0.994 / 0.994 | 0.993 / 0.982 | 0.994 |
+| 2 × 170, ±40 0° (H2m) | 0.992 / 0.991 | 0.990 / 0.980 | 0.986 |
+| 2 × 170, ±40 −5° | 0.995 / 0.994 | 0.994 / 0.980 | 0.979 |
+| 2 × 170, ±45 0° | 0.986 / 0.985 | 0.984 / 0.974 | — |
+| 2 × 170, ±50 + 1 IMX179 yukarı | 0.982 / 0.980 | 0.979 / 0.978 | — |
+
+  Pozitif eğim kapsamayı düşürüyor: kaçan noktalar yakın zeminde.
+
 H2n alınmadı: pay 0 keşfinde de lens açısı yetmedi (dağ en kötü 0.866).
 
 **Veri (hiç kullanılmamış başlangıçlar, `rough_terrain.sdf` `starts`):**
@@ -50,7 +65,7 @@ H2n alınmadı: pay 0 keşfinde de lens açısı yetmedi (dağ en kötü 0.866).
 **Karar kuralı:**
 
 - 1–7 hepsini geçen düzen "simülasyonda doğrulandı" sayılır.
-- Sipariş önerisi geçenlerin en ucuzudur (H2w < H4m).
+- Sipariş önerisi geçenlerin en ucuzudur (H2m < H2w < H4m).
 - Önerinin şartları:
   - satıcıda stok;
   - taşıyıcı kartta 2 CSI girişi + 22→15 kablo + IMX219 sürücüsü teyidi;

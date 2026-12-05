@@ -72,6 +72,11 @@ layouts:
       cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 15, roll_deg: -90, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
       usb_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 30,  elev_deg: -30, model: fisheye, fov_deg: [115, 88], sensor_px: [1644, 1256], product: waveshare_imx179_usb_a}
       usb_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -30, elev_deg: -30, model: fisheye, fov_deg: [115, 88], sensor_px: [1644, 1256], product: waveshare_imx179_usb_a}
+  H2m_imx219_170_2:
+    title: "H2m — 2 x IMX219-170 (CSI) ±40° yaw, 0° eğim, 90° döndürülmüş (IMX219-200 bulunamazsa; EXP_COLOR_009)"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 40,  elev_deg: 0, roll_deg: 90,  model: fisheye, fov_deg: [136, 102], sensor_px: [1640, 1232], product: waveshare_imx219_170}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -40, elev_deg: 0, roll_deg: -90, model: fisheye, fov_deg: [136, 102], sensor_px: [1640, 1232], product: waveshare_imx219_170}
   H2n_imx219_160_2:
     title: "H2n — 2 x IMX219-160 (CSI) ±45° yaw, 0° eğim, 90° döndürülmüş (en ucuz; referans)"
     cameras:
