@@ -103,4 +103,34 @@ Karar kuralı:
 
 ## Sonuç
 
-(koşudan sonra doldurulacak)
+### Koşu (2026-12-05 12:30–12:45)
+
+Kod commit'i `e18c5dc` (eval_commit.txt). Değerlendirilen kod ön kayıttan beri değişmedi; yalnız düzen ve kamera katalog eklemeleri oldu. Veri: `~/ika_r18_runs/color007/` (zincir `chain50`).
+
+| Ölçüt | Eşik | T1 (2 yan) | T2 (2 ön-çapraz) | T3 (2 yan + USB ön) |
+|---|---|---|---|---|
+| 1 Zemin yoğunluğu, 2–8 m (yoğun / nokta) | ≥ 5× | 164.9 / 33.1 = **4.99× düştü** | 228.5 / 69.5 = **3.29× düştü** | 549.3 / 76.8 = 7.15× |
+| 2 Hold-out medyanı / > 0.2 m payı | ≤ 0.05 m / ≤ %5 | 0.016 m / %2.6 | 0.017 m / %2.3 | 0.017 m / %2.9 |
+| 3 Gök sızıntısı (medyan) | ≤ 0.01 | 0.007 | 0.003 | 0.004 |
+| 4 Bahçe doğruluğu, yoğun ≥ nokta − 2 | | %99.59 ≥ %99.16 | %99.70 ≥ %99.56 | %99.69 ≥ %99.46 |
+| 5 Bahçe yoğun / boyanan nokta | ≥ 5× | 6.45× | **4.26× düştü** | 6.74× |
+| 6 Süre medyanı (masaüstü) | ≤ 1.5 s | 0.45 s | 0.52 s | 0.80 s |
+| **Karar** | | **düştü** (1) | **düştü** (1, 5) | **geçti** |
+
+Yalnız yazılan: kapsama, yani boyanan LiDAR noktası / bütün LiDAR noktaları (kendi gövde dahil, kaba).
+
+| Düzen | Bahçe | Sürüş |
+|---|---|---|
+| T1 | ~%34 | ~%37 |
+| T2 | ~%82 | ~%82 |
+| T3 | ~%73 | ~%71 |
+
+### Yorum
+
+- Yoğun renk yöntemi IMX219 ile de çalışıyor:
+  - geometri hatası 1.6–1.7 cm;
+  - renk doğruluğu nokta boyamadan yüksek;
+  - süre bütçenin içinde.
+- Yoğunluk farkı sensörden geliyor. IMX219-160 piksel aralığı yaklaşık 0.08°, LiDAR'ınki 0.4° × 0.95°. Adım 3'te yoğun / nokta oranı yaklaşık 4–7×; T1 eşiğin hemen altında (4.99).
+- **Asıl eksik kapsama.** 2–3 IMX219-160 kamera LiDAR yarım küresinin %37–82'sini görüyor. Oğuzhan'ın hedefi "bütün yarımküre lidarı renklendir". Bu yüzden T1–T3'ün hiçbiri sipariş önerisi değil.
+- Sonraki adım: kapsama aramasıyla (`r17_coverage_search.py`) tam yarım küre için gereken kamera sayısı ve açıları bulunur. Ayrı ön kayıtlı deney: EXP_COLOR_008.
