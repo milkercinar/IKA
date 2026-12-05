@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-05 (akşam)
+- Son güncelleme: 2026-12-05 (gece)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -71,5 +71,11 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
     - EXP_NAV_009 (2026-12-05 akşam) **P8 benimsenmedi:** geçiş 7/9 (ölçüt ≥ 8/9), gerileme 8/11; negatif ve birim/doğrulayıcı geçti. Duvar teması hiç yok.
     - Nedenler: dönüş ayağında geçit ağzına hizasız yaklaşma (RPP "collision ahead" + araç kapısı); P3'ün `traversability` ızgarasını 0.1 m yapıp `map` ızgarasını 0.2 m bırakması `test_sim_mapping` ızgara geometrisi denetimini bozuyor (sözleşme bulgusu); ince haritada hendek geçişi kapanıyor (`test_sim_terrain_ditch`); küçük kutuda bir geri çekilme reddi (`test_sim_survey`).
     - Belgeler `develop`'ta (EXP_NAV_008/009); kod yalnız aday dallarda.
-- Sonraki adım: dar geçitte güvenlik zincirine dokunmayan dönüş hizalaması adayı (yeni ön kayıt); Oğuzhan'a harita inceltmesi (iki ızgara birlikte, hendek hariç) ve 1.5 m altı güvenlik zarfı kararı; kamera siparişi kararı (2 × IMX219-200, stok + taşıyıcı kart teyidi); C2f doğruluk düşüşünün nedeni (`yard11` 0.971). Önceki: Oğuzhan'ın kararları (afallama kurtarması EXP_NAV_003, uzun LiDAR kesintisinde GLIM toparlanması, EXP_NAV_006 ölçütü, R17 ADR'si) → `sim-v0.4` deneme 4. Önceki: `sim-v0.4` deneme 3 sonuçlarını kaydetmek (eğim koşu 7 incelemesi dahil) → Oğuzhan'ın kararları (EXP_NAV_006 ölçütü, R17 ADR'si ve `develop`'a alınması, `sim-v0.4` terfisi) → R17 konum inceltmesi (çevrimdışı) → rampanın üstünden geçiş → profiller P1–P4. Önceki sıra: rampanın üstünden geçiş (kenara yaklaşıp bakma) → kamera düzenlerinin sim karşılaştırması (R17) → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
+    - EXP_NAV_010 (gece, tanı): başarı haritadaki açıklığa bağlı. Gerçek 1.5 m; haritada 1.20 m düşüyor, 1.30–1.40 m geçiyor. EXP_NAV_009'un hendek testi `develop`'ta da düşüyor (ek yazıldı).
+    - EXP_NAV_011 (gece) **P12 benimsenmedi.** P12 = P8 + yalnız üst basamak + `/mapping/map` aynı 0.1 m geometride.
+      - Geçit 8/9, temas 0.
+      - `test_sim_mapping` test_6 düştü (`develop` geçti).
+      - Çukur 0.95–0.98 m; `develop` 1.06–1.25 m.
+    - P13 (+ iki ızgaraya aynı damga, testte aynı döngü çifti) EXP_NAV_012'de koşuyor (`feature/nav-gaps-p13`).
+- Sonraki adım: EXP_NAV_012 sonucu; Oğuzhan'a harita inceltmesi (P12/P13: iki ızgara birlikte, yalnız üst basamak) ve çukur payının ≈ 0.1 m azalması kararı ve 1.5 m altı güvenlik zarfı kararı; kamera siparişi kararı (2 × IMX219-200, stok + taşıyıcı kart teyidi); C2f doğruluk düşüşünün nedeni (`yard11` 0.971). Önceki: Oğuzhan'ın kararları (afallama kurtarması EXP_NAV_003, uzun LiDAR kesintisinde GLIM toparlanması, EXP_NAV_006 ölçütü, R17 ADR'si) → `sim-v0.4` deneme 4. Önceki: `sim-v0.4` deneme 3 sonuçlarını kaydetmek (eğim koşu 7 incelemesi dahil) → Oğuzhan'ın kararları (EXP_NAV_006 ölçütü, R17 ADR'si ve `develop`'a alınması, `sim-v0.4` terfisi) → R17 konum inceltmesi (çevrimdışı) → rampanın üstünden geçiş → profiller P1–P4. Önceki sıra: rampanın üstünden geçiş (kenara yaklaşıp bakma) → kamera düzenlerinin sim karşılaştırması (R17) → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

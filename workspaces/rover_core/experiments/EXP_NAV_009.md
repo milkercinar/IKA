@@ -102,3 +102,11 @@ Not: zincirdeki `negcheck.py` sabit 1.0 m eşiğiyle P8 #2 için "violation" yaz
 - **Dönüş hizalaması (güvenlik zincirine dokunmaz):** geçit ağzından önce eksene hizalı bir ara hedef (yaklaşma pozu). Görev/rota katmanında, RPP ve araç kapısı aynı kalır. Gidiş zaten böyle geçiyor.
 - **Izgara geometrisi:** P3'ün `map` + `traversability` ikisini birlikte inceltmesi ya da yalnız global costmap tarafında inceltme. Hendek düşüşünü önlemek için hendek/negatif engel sınıfı inceltmeden hariç tutulmalı. Her durumda harita değişikliği = Oğuzhan onayı / ADR.
 - 1.5 m altı (w130/w120) yine güvenlik zarfıyla sınırlı (dolgu 0.1 m + araç kapısı): sahibin kararı.
+
+### Ek (2026-12-05 akşam, EXP_NAV_011 bulgusu)
+
+Yukarıda 3. maddede "`develop` aynı testi geçiyordu" yazdık. Bu yanlış: `develop` `53d1527` de `test_sim_terrain_ditch`'te aynı noktada düşüyor (x ≈ 144.9, güverte; hendek köprüsü `develop`'ta kapalı).
+
+- Bu test, ön kayıttaki gerileme listesine `develop` taban koşusu yapılmadan girmişti. Bu bir ön kayıt hatası.
+- Hendek düşüşü P8'e yüklenemez. Karar yine değişmez: ölçüt 1 (7/9) ve `test_sim_mapping` / `test_sim_survey` düşüşleri yeterli.
+- EXP_NAV_011'den itibaren gerileme listesindeki her düşüş için aynı zincirde `develop` koşusu yapılıyor.

@@ -1,5 +1,22 @@
 # Worklog - Rover Core
 
+## 2026-12-05 (gece) - EXP_NAV_010/011: dar geçit tanısı; P12 benimsenmedi; P13 koşuyor
+
+- İnsan sorumlu: Oğuzhan Elmas ("Dar geçit düzeltmelerine devam et", "benden haber bekleme")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı (dallar `feature/nav-gaps-p8-diag`, `-p11`, `-p12`, `-p13`)
+- Yapılanlar:
+  - Tanı (EXP_NAV_010): başarıyı haritadaki açıklık belirliyor (1.20 m düşüyor, 1.30–1.40 m geçiyor).
+  - Adaylar: P11 (yalnız üst basamak), P12 (+ aynı geometride harita), P13 (+ ızgara damga eşleme).
+  - EXP_NAV_009'a hendek tabanı eki.
+- Sonuç (EXP_NAV_011, P12):
+  - Geçit 8/9, temas 0 (GEÇTİ).
+  - Gerileme: `test_sim_mapping` düştü, `develop` geçti (DÜŞTÜ).
+  - Negatif: çukur 0.98 / 0.95 < 1.25 − 0.10 (DÜŞTÜ).
+  - Benimsenmedi.
+- Doğrulama: `~/ika_r18_runs/nav011/`; `rover_navigation` 61/61; doğrulayıcılar 6/6.
+- Sonraki: EXP_NAV_012 (P13, `chain67`); çukur payı ve harita inceltmesi kararı Oğuzhan'da.
+
 ## 2026-12-05 (akşam) - EXP_NAV_009: dar geçit adayı P8 benimsenmedi
 
 - İnsan sorumlu: Oğuzhan Elmas ("Dar geçit düzeltmelerine devam et", "benden haber bekleme")

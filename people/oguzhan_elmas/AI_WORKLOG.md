@@ -4,6 +4,48 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-05 (gece) — PLATFORM-VEG-065 — EXP_NAV_010/011: dar geçit tanısı; aday P12 benimsenmedi; P13 ön kaydı
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (yalnız belgeler: EXP_NAV_010, EXP_NAV_011, EXP_NAV_009 eki, kayıtlar). P11/P12/P13 kodu aday dallarda; güvenlik zinciri değişikliği olduğu için Oğuzhan onayı olmadan `develop`'a girmez.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "Dar geçit düzeltmelerine devam et", "Ben bir süre yokum, o yüzden benden haber bekleme".
+- İstek ve kapsam: tankın iki engel arasından geçmesi; P8 düşüşlerinin tanısı, yeni adaylar ve sayılan koşular.
+- Başlangıç durumu: EXP_NAV_009'da P8 benimsenmemişti (geçiş 7/9, gerileme 8/11).
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_010 (tanı, `feature/nav-gaps-p8-diag`):
+    - geçit testine ızgara kaydı eklendi (`IKA_DUMP_GRIDS`);
+    - başarı haritadaki açıklığa bağlı: gerçek 1.5 m, haritada 1.20 m ise düşüyor, 1.30–1.40 m ise geçiyor;
+    - kayıp nedenleri: basamak kuralının duvar dibini de işaretlemesi, 0.2 m kuantalama, duvarın arkadan yeniden gözlenmesiyle daralma.
+  - P11 (`step_upper_side_only`, basamağın yalnız üst yanı; birim testi eklendi): 0.2 m haritada pilot 0/6.
+  - P12 (P8 + P11 + `/mapping/map` aynı 0.1 m geometride, açılan alt hücreler iki ızgarada serbest): pilot w150 3/3.
+  - Hendek tabanı: `develop` `53d1527` de `test_sim_terrain_ditch`'te düşüyor. EXP_NAV_009'a ek yazıldı (ön kayıt hatası; karar değişmez).
+  - EXP_NAV_011 sayılan zinciri (`chain66`, 18:47–20:40), sonuç dalda `3127fab`.
+  - P13 (`feature/nav-gaps-p13` `7895c5e`): iki ızgara aynı damgayla yayımlanıyor; `test_sim_mapping` test_6 aynı damgalı çifti bekliyor. EXP_NAV_012 ön kaydı `4fccb58`; zincir `chain67` başlatıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `workspaces/rover_core/experiments/EXP_NAV_010.md`, `EXP_NAV_011.md` (yeni), `EXP_NAV_009.md` (ek); `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`; bu dosya.
+  - Aday dallar: `ros2_ws/src/rover_navigation/scripts/{terrain_hazards,map_projection}.py`, `config/map_projection.yaml`, `test/test_terrain_hazards.py`, `ros2_ws/src/rover_bringup/test/{lane_course,test_sim_mapping}.py`, `EXP_NAV_012.md`.
+- Kararlar ve contract etkisi:
+  - Ön kayıtlı kural: P12 benimsenmedi. Ölçüt 2 düştü (`test_sim_mapping` test_6; `develop` aynı zincirde geçti). Ölçüt 3 düştü: çukur 0.98 / 0.95 m, `develop` 1.25 m, eşik 1.15.
+  - Çukur payı bulgusu: `develop` üç zincirde 1.06–1.25 m, P8/P12 0.95–1.00 m. İnce haritayla çukur kenarına ≈ 0.1 m daha yakın geçiliyor; bu bir güvenlik zarfı kararı (Oğuzhan).
+  - EXP_NAV_012'de negatif ölçütü `develop` ×2'nin en küçüğü − 0.10 m. Bu değişiklik EXP_NAV_011 görüldükten sonra yapıldı ve ön kayda açıkça yazıldı.
+  - Izgara çözünürlüğü sözleşmede sabit değil. ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi. `/mapping/map` tüketicisi yalnız `mission_map_node` (Rover Core).
+- Doğrulama:
+  - EXP_NAV_011: geçit 8/9 (w150 4/4, w180 2/2, o150 2/3), duvar teması 0, en küçük gövde boşluğu 0.20 m.
+  - Haritada açıklık: 1.5 m için 1.20–1.40, 1.8 m için 1.60, 1.3 m için 1.10–1.20, 1.2 m için 0.90–1.00.
+  - Bilgi: w130 0/2, w120 0/1, ditch düştü (`develop` de).
+  - Gerileme 9/10. Negatif P12 ×2 `PASSED`, gövde izi 0.
+  - `rover_navigation` 61/61; `test_terrain_hazards` 34/34; yerel CI doğrulayıcıları 6/6.
+  - Çıktılar: `~/ika_r18_runs/{nav010,nav011p,nav011p12,nav011b,nav011}/`.
+- Çalıştırılmayanlar: P13 henüz koşulmadı (`chain67` sürüyor); fiziksel test yok.
+- Git teslimi: `feature/nav-gaps-p8-diag`, `-p11`, `-p12`, `-p13` `origin`'e gönderildi; belgeler `docs/nav-gaps-011` dalından `origin/develop`'a hızlı ileri.
+- Handoff ve bağımlılıklar: yok (yalnız Rover Core).
+- Açık riskler ve TBD:
+  - Duvarın arkadan yeniden gözlenmesiyle haritanın daralması (o150 1.40 → 1.20).
+  - 1.5 m altı geçitler güvenlik zarfıyla sınırlı (dolgulu iz 0.97 m).
+  - `test_sim_mapping` test_6 düşüşünün nedeni hipotez; P13 bunu sınıyor.
+- Sonraki adım: EXP_NAV_012 sonucu. Oğuzhan'a kararlar: harita inceltmesi + yalnız üst basamak (P12/P13), çukur payı ≈ 0.1 m azalması, 1.5 m altı zarf, kamera siparişi, önceki bekleyenler.
+
 ## 2026-12-05 (akşam) — PLATFORM-VEG-065 — EXP_NAV_009: dar geçit adayı P8 benimsenmedi
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (yalnız belgeler: EXP_NAV_008, EXP_NAV_009, kayıtlar). P8 kodu yalnız `feature/nav-gaps-p8` dalında.
