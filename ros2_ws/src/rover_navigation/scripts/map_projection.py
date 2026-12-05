@@ -649,10 +649,14 @@ class MapProjection(Node):
         if not np.isfinite(self.lowest).any():
             return
         occupancy, traversability = self.grids()
-        self.map_pub.publish(self.message(occupancy))
         if self.refine > 1:
+            # EXP_NAV_011 P12: /mapping/map on the same (finer) geometry as /mapping/traversability, as the
+            # projection grids share their geometry (test_sim_mapping test_5; EXP_NAV_009 finding).
+            f = self.refine
+            self.map_pub.publish(self.message(np.repeat(np.repeat(occupancy, f, axis=0), f, axis=1), self.res / f))
             self.trav_pub.publish(self.message(self.fine_trav, self.res / self.refine))
         else:
+            self.map_pub.publish(self.message(occupancy))
             self.trav_pub.publish(self.message(traversability))
         self.points_pub.publish(self.voxel_cloud())
 
