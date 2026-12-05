@@ -83,4 +83,44 @@ H2n alınmadı: pay 0 keşfinde de lens açısı yetmedi (dağ en kötü 0.866).
 
 ## Sonuç
 
-(koşudan sonra)
+Koşu: `chain55`, 14:24–14:55. Kayıtlar Gazebo'da tek tek alındı. Değerlendirmeler Gazebo bittikten sonra tek tek koştu (yüksüz). Kod `96cfa19`; değerlendirme kodu `2ef1b70` ile aynı, aradaki commit'ler yalnız belge.
+
+**Sürüşler:**
+
+| Düzen / sürüş | Kapsama medyan / en kötü | Yoğun / boyanan | Hold-out medyan / > 0.2 m | Gök | Süre |
+|---|---|---|---|---|---|
+| H2m merdiven | 0.994 / **0.957** | 10.5× | 0.016 m / %2.2 | 0.0001 | 0.54 s |
+| H2m uzun çim | 0.989 / **0.959** | 9.7× | 0.014 m / %3.1 | 0.0001 | 0.56 s |
+| H2w merdiven | 0.997 / 0.995 | 10.9× | 0.015 m / %2.1 | 0.0001 | 0.54 s |
+| H2w uzun çim | 0.997 / 0.971 | 10.1× | 0.014 m / %3.0 | 0.0001 | 0.56 s |
+| H4m merdiven | 1.000 / 0.982 | 17.1× | 0.016 m / %2.3 | 0.0001 | 1.00 s |
+| H4m uzun çim | 0.998 / 0.984 | 16.9× | 0.014 m / %3.2 | 0.0001 | 1.06 s |
+
+**`yard9`:**
+
+| Düzen | Kapsama | Yoğun / boyanan | Doğruluk nokta → yoğun |
+|---|---|---|---|
+| H2m | 0.986 | 9.7× | 0.993 → 0.996 |
+| H2w | 0.994 | 7.8× | 0.993 → 0.995 |
+| H4m | 0.994 | 20.3× | 0.993 → 0.996 |
+
+**Ölçüt değerlendirmesi:**
+
+- **H2w:** 1–7 geçti.
+- **H4m:** 1–7 geçti. Yüksüz süre 1.00–1.06 s; EXP_COLOR_008'deki 1.78 s yükten geliyordu.
+- **H2m:** 1 kaldı (en kötü tarama 0.957 / 0.959 < 0.96). Diğerleri geçti.
+
+Kayıtlı kurala göre H2w ve H4m "simülasyonda doğrulandı"; en ucuz geçen H2w.
+
+**Ancak sonuç sipariş için kullanılmaz (koşudan sonra, 14:45, Oğuzhan'ın gözlemi).** Oğuzhan bir IMX219-200 videosunda görüntünün **yuvarlak** olduğunu gösterdi. Satıcı değerleri (0.87 mm odak, 200°) ve IMX219 sensörü (3.68 × 2.76 mm) bunu doğruluyor:
+
+- görüntü dairesi yaklaşık 3.04 mm;
+- sağ ve sol siyah, üst ve alt hafif kesik;
+- yatay 200°, dikey yaklaşık 182°;
+- 1640 × 1232 modunda f ≈ 388 px, yani ~6.8 px/°.
+
+Bu deneyde H2w lensi "dikdörtgeni dolduran 160 × 120°" olarak modellenmişti (~10 px/°). Yani H2w'nin geçtiği model gerçek lens değil. Bu ölçütleri değiştirmez, ama sipariş önerisi EXP_COLOR_010'a (yuvarlak model) kalır.
+
+IMX219-160/170 için satıcının odak değerleri (3.15 mm / 2.2 mm) köşegen açılarıyla tutarsız; gerçek biçimleri kalibrasyonla ya da örnek görüntüyle belirlenmeli.
+
+Çıktılar: `~/ika_r18_runs/color009/`.

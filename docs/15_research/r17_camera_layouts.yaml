@@ -72,6 +72,15 @@ layouts:
       cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 15, roll_deg: -90, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
       usb_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 30,  elev_deg: -30, model: fisheye, fov_deg: [115, 88], sensor_px: [1644, 1256], product: waveshare_imx179_usb_a}
       usb_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -30, elev_deg: -30, model: fisheye, fov_deg: [115, 88], sensor_px: [1644, 1256], product: waveshare_imx179_usb_a}
+  C2w_imx219_200_circ_2:
+    title: "C2w — 2 x IMX219-200 (CSI) yuvarlak balıkgözü (0.87 mm, 200° daire), ±45° yaw, 0° eğim, döndürme yok (EXP_COLOR_010)"
+    # Vendor values (Waveshare: 0.87 mm, F2.0, 200 deg) on IMX219 2x2 binned pixels (2.24 um, 1640 x 1232):
+    # f = 0.87 / 0.00224 = 388.4 px (~6.8 px/deg, equidistant assumed); image circle 200 deg, the sensor height crops
+    # it to ~182 deg. face_px 612 = 388.4 * pi / 2: the 90 deg render faces carry the lens' angular resolution.
+    # Not calibrated: the real lens must be calibrated (Kannala-Brandt / double sphere) when it arrives.
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 45,  elev_deg: 0, roll_deg: 0, model: fisheye, fov_deg: [200, 182], focal_px: 388.4, circle_deg: 200, face_px: 612, sensor_px: [1640, 1232], product: waveshare_imx219_200}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 0, roll_deg: 0, model: fisheye, fov_deg: [200, 182], focal_px: 388.4, circle_deg: 200, face_px: 612, sensor_px: [1640, 1232], product: waveshare_imx219_200}
   H2m_imx219_170_2:
     title: "H2m — 2 x IMX219-170 (CSI) ±40° yaw, 0° eğim, 90° döndürülmüş (IMX219-200 bulunamazsa; EXP_COLOR_009)"
     cameras:

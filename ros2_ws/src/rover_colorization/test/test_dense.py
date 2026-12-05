@@ -79,3 +79,22 @@ def test_lens_mask_keeps_only_the_narrow_fisheye_image_of_each_face():
     assert 0.1 < keep["c_l"] < 0.35 and 0.1 < keep["c_r"] < 0.35     # 45..64 deg of the side faces
     assert keep["c_u"] < keep["c_l"] and keep["c_d"] < keep["c_l"]   # vertical half angle 48 deg
     assert rig.lens_masks({**doc, "layout": "unknown"}, cfg, dims) == {}
+
+
+def test_circular_fisheye_images_its_200_deg_circle_and_leaves_the_corners_black():
+    dims = {"sensor_mounts": {"lidar_link": {"xyz": [0.68, 0.0, 0.466], "rpy": [0.0, 1.5707963, 0.0]}}}
+    cfg = {"sensor_px": [1640, 1232], "layouts": {"c": {"cameras": {"c": {
+        "xyz": [0.6, 0.0, 0.5], "yaw_deg": 0, "elev_deg": 0, "roll_deg": 0, "model": "fisheye", "fov_deg": [200, 182],
+        "focal_px": 388.4, "circle_deg": 200, "face_px": 64, "sensor_px": [1640, 1232]}}}}}
+    cams, renders, _ = rig.build(cfg["layouts"]["c"], cfg, dims)
+    cam = cams["c"]
+    assert abs(cam.fx - 388.4) < 1e-6 and abs(math.degrees(cam.max_theta) - 100.0) < 1e-6
+    assert {r["width"] for r in renders} == {64}
+    # rays in the optical frame (z forward): 95 deg off the axis to the side is imaged, 105 deg is not
+    d = lambda deg: np.array([[math.sin(math.radians(deg)), 0.0, math.cos(math.radians(deg))]]) * 5.0
+    P = lambda v: v @ cam.T_lidar_cam[:3, :3].T + cam.T_lidar_cam[:3, 3]
+    assert cam.project(P(d(95)))[2][0] and not cam.project(P(d(105)))[2][0]
+    # the circle (radius f * 100 deg = 678 px) is wider than the sensor's half height (616 px: top/bottom cropped)
+    # and narrower than its half width (820 px) and corners (1026 px): the sides and corners stay black
+    radius = cam.fx * cam.max_theta
+    assert cam.cy < radius < cam.cx < math.hypot(cam.cx, cam.cy)

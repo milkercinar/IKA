@@ -7,6 +7,7 @@ faces at its centre (virtual.py). Every value is a placeholder from the layout f
 
 from __future__ import annotations
 
+import dataclasses
 import math
 
 import numpy as np
@@ -49,12 +50,21 @@ def build(layout: dict, cfg: dict, dims: dict, face_px: int = 1024, include_rear
             w, h = c.get("sensor_px", cfg["sensor_px"])
             # Square pixels: the lens' horizontal FOV sets f; the sensor height crops the vertical (1920 x 1200 and
             # 190 deg give ~119 deg); corners past the 190 deg image circle stay black.
-            cams[name] = Camera.from_fov(name, "equidistant", w, h, c["fov_deg"][0], T)
+            if "focal_px" in c:
+                # A circular fisheye (IMX219-200: 0.87 mm on 2.24 um binned pixels): f from the lens, the image
+                # circle (circle_deg) limits the angle off the axis; the sensor crops the circle where it is smaller.
+                hfov = math.degrees(w / c["focal_px"])
+                cams[name] = dataclasses.replace(Camera.from_fov(name, "equidistant", w, h, hfov, T),
+                                                 max_theta=math.radians(c["circle_deg"]) / 2)
+            else:
+                cams[name] = Camera.from_fov(name, "equidistant", w, h, c["fov_deg"][0], T)
             Ra = link_rotation(c["yaw_deg"], c["elev_deg"], roll)
             for suffix, dyaw, delev in FACES:
                 Rf = Ra @ rpy_matrix(0.0, -math.radians(delev), math.radians(dyaw))
+                # face_px in the layout: render at the lens' own angular resolution (a 90 deg face of f * pi / 2 px)
+                fp = int(c.get("face_px", face_px))
                 renders.append({"name": f"{name}_{suffix}", "camera": name, "xyz": list(c["xyz"]), "R": Rf,
-                                "hfov_deg": 90.0, "width": face_px, "height": face_px})
+                                "hfov_deg": 90.0, "width": fp, "height": fp})
     return cams, renders, T_bl
 
 
