@@ -1,8 +1,14 @@
 # Decisions - Architecture Decision Log
 
-## 2026-12-04 — R17 Çoklu Kamera: Konu, Çerçeve ve Kalibrasyon Dosyası (ÖNERİ)
+## 2026-12-04 — R17 Çoklu Kamera: Konu, Çerçeve ve Kalibrasyon Dosyası
 
-Status: Proposed (ekip, 2026-12-04 gece; Oğuzhan'ın onayını bekler). Bu öneri **sözleşmeyi değiştirmez**: ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 aynı kalır. Simülasyon şimdilik yalnız simülasyona özel `/sim/r17/cam/<ad>/image` konularını kullanır (ADR 2026-10-28 `/sim/*` kuralı). Yalnız `camera_rig` verilirse açılır; varsayılan URDF bire bir aynı kalır.
+Status: Accepted (Oğuzhan Elmas, 2026-12-05 sabah: "4-tamam"; önerilen seçenekler 1A, 2, 3, 4).
+
+Uygulama iki adımda:
+- **Şimdi:** R17 simülasyonu, kalibrasyon aracı ve renklendirici `develop`'a girer. Yalnız `/sim/r17/cam/*` kullanılır, `camera_rig` verilmezse kapalıdır. Sözleşme değişmez.
+- **Sonra:** ROS sözleşmesi 1.6.0 (gerçek kamera konuları ve kalibrasyon şeması), kamera düzeni (A/C) ve ürün seçilince. `<kamera_id>` adları düzene bağlı olduğundan önceden uydurulmaz.
+
+Önceki not: Bu öneri **sözleşmeyi değiştirmez**: ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 aynı kalır. Simülasyon şimdilik yalnız simülasyona özel `/sim/r17/cam/<ad>/image` konularını kullanır (ADR 2026-10-28 `/sim/*` kuralı). Yalnız `camera_rig` verilirse açılır; varsayılan URDF bire bir aynı kalır.
 
 Context:
 - ADR 2026-11-28 çoklu kamera konularını ve kalibrasyon dosyası biçimini uygulama sırasında ayrı bir ADR'ye bıraktı.
