@@ -160,7 +160,7 @@ def main():
     tfb = Buffer(cache_time=Duration(seconds=30.0))
     TransformListener(tfb, node)
     latest = {"scans": [], "done": -1.0}            # recent scans (stamp, msg); stamp of the last painted scan
-    images = {}
+    images = {}                                     # camera -> last 3 (stamp, image), oldest first
     pub_scan = node.create_publisher(PointCloud2, "/sim/r17/colorized_scan", 2)
     pub_map = node.create_publisher(PointCloud2, "/sim/r17/colorized_map", 1)
     vmap = VoxelMap(a.voxel, a.map_cap)
@@ -170,7 +170,7 @@ def main():
             im = np.frombuffer(m.data, np.uint8).reshape(m.height, m.width, -1)[:, :, :3]
             if m.encoding.lower().startswith("bgr"):
                 im = im[:, :, ::-1]
-            images[name] = (stamp(m), np.ascontiguousarray(im))
+            images[name] = (images.get(name, []) + [(stamp(m), np.ascontiguousarray(im))])[-3:]
         return cb
 
     for n in cams:
@@ -201,9 +201,14 @@ def main():
         if not todo:
             skipped("no_scan")
             return
+
+        def nearest(n, t):
+            return min(images[n], key=lambda e: abs(e[0] - t))
+
         if images:
-            tis = np.array([images[n][0] for n in cams if n in images])
-            ts, m = min(todo, key=lambda c: float(np.median(np.abs(tis - c[0]))))
+            # The scan whose worst camera is closest in time; each camera then uses its own closest image (the
+            # cameras' images arrive separately, so one may already hold the next frame: pilot 3 lost a side).
+            ts, m = min(todo, key=lambda c: max(abs(nearest(n, c[0])[0] - c[0]) for n in images))
         else:
             ts, m = todo[-1]
         scan = cloud_xyz(m)
@@ -217,7 +222,7 @@ def main():
         for n, cam in cams.items():
             if n not in images:
                 continue
-            ti, im = images[n]
+            ti, im = nearest(n, ts)
             if abs(ti - ts) > a.max_dt:
                 continue
             T_ob_img = lookup("odom", "base_link", ti) if T_ob_scan is not None else None
@@ -225,7 +230,7 @@ def main():
                 else cam.T_lidar_cam
             sc[n], si[n] = cam.with_extrinsic(T), im
         if not sc:
-            ages = {n: round(ts - images[n][0], 2) for n in cams if n in images}
+            ages = {n: round(ts - nearest(n, ts)[0], 2) for n in cams if n in images}
             skipped("old_images", f"(image age at scan time per camera: {ages})")
             return
         latest["done"] = ts
