@@ -1,5 +1,20 @@
 # Worklog - Rover Core
 
+## 2026-12-05 (gece, 21:50–22:40) - EXP_NAV_012/013, EXP_COLOR_012 A/C, canlı renklendirme düzeltmeleri, kamera önerisi
+
+- İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar testlere devam et, lidar renklendirmeyi netleştirip bitir", "sabah saat 10a kadar durmadan çalış. benden onay bekleme")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı + R17 (dallar `feature/nav-gaps-p13..p16`, `feature/r17-live-c2`)
+- Yapılanlar:
+  - EXP_NAV_012 sonucu: P13 5/9, benimsenmedi.
+  - EXP_NAV_013: P14 pilotu (o150 0/3, düşürüldü), P15 pilotu (4/6), dönüş takılmasının kök nedeni (yerel maliyet haritası çözümlemesi), P16 adayı.
+  - R17:
+    - EXP_COLOR_012 A (C2f doğruluk 0.992) ve C (200° iç kalibrasyon simde) geçti.
+    - Canlı renklendirme: pilot 1–2'de 46 s'de durma → tarama tamponu; pilot 3 tam pencere → kamera başına kare geçmişi.
+    - Kamera önerisi belgeye yazıldı; Oğuzhan'ın kamera bilgileri işlendi.
+- Doğrulama: `rover_colorization` 26/26; yerel CI doğrulayıcıları 6/6; koşu çıktıları `~/ika_r18_runs/{nav013p,nav014p,color012}/`.
+- Sonraki: P16 ve canlı pilot 4; sayılan canlı koşu (EXP_COLOR_012 B); sabah raporu.
+
 ## 2026-12-05 (gece) - EXP_NAV_010/011: dar geçit tanısı; P12 benimsenmedi; P13 koşuyor
 
 - İnsan sorumlu: Oğuzhan Elmas ("Dar geçit düzeltmelerine devam et", "benden haber bekleme")

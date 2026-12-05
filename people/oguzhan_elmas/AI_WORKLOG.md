@@ -4,6 +4,59 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-05 (gece, 21:50–22:40) — PLATFORM-VEG-065 + R17 — EXP_NAV_012/013, EXP_COLOR_012 A/C, canlı renklendirme düzeltmeleri, kamera önerisi
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP. İçerik:
+  - belgeler;
+  - renklendirme kodu `b749250`'ye kadar: değerlendirme hatası düzeltmesi, KB4 mercek modeli, kalibrasyon aracı, canlı ölçüm aracı.
+  - Canlı renklendirici düzeltmeleri (`6f37095`, `8eccdca`) `feature/r17-live-c2`'de; pilot 4'ten sonra teslim edilecek.
+  - Gezinme adayları P13–P16 aday dallarda; onaysız `develop`'a girmez.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar:
+  - "sabaha kadar testlere falan devam et. lidar renklendirmeyi de netleştirip bitir ama bunu için internetten gerçek kameraları ve görünütlerini araştırarak yap";
+  - "devam et, durma";
+  - "sabah saat 10a kadar durmadan çalış. benden onay bekleme".
+- İstek ve kapsam: dar geçit güvenilirliği; LiDAR renklendirmenin gerçek kamera ile netleştirilmesi; canlı renklendirmenin simde ölçülmesi.
+- Başlangıç durumu: EXP_NAV_012 kapatma nedeniyle yarıda; EXP_COLOR_012 ön kayıtlı, koşulmamış; `develop` `8dd9095`.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_012 sonucu yazıldı (P13 5/9, benimsenmedi) ve `develop`'a alındı.
+  - P14 (RPP yerinde dönüş eşiği 0.2 rad) pilotu: o150 0/3, w150 3/3 → düşürüldü.
+  - P15 (Smac Hybrid-A*) pilotu: 4/6.
+  - Kök neden: dönüşte geçit ağzına 15° açı ve 0.15 m kaymayla geliş, önü duvara 0.15 m. 0.30 m geri çekilme yetmiyor; Collision Monitor yavaşlatmasıyla ikinci geri çekilme 10 s'yi aşıyor. P16 (geri çekilme 0.8 m, 40 s) hazırlandı.
+  - EXP_COLOR_012 A geçti: C2f doğruluk 0.992, yoğun 17.4×. EXP_COLOR_011 bulgusu kapandı.
+  - EXP_COLOR_012 C geçti: iki mercek modelinde 200° kalibrasyon, 90°'ye kadar açı hatası ≤ 0.11°.
+  - Canlı renklendirme pilotları:
+    - 1–2: 46 s'de duruyordu. Neden en yeni tarama–görüntü eşlemesinin 0.4 s farka kilitlenmesi; tarama tamponuyla düzeltildi.
+    - 3: tam pencere renklendi, kapsama medyanı 0.950. Ayrı gelen karelerle bir yan kaybediliyordu; kamera başına 3 kare geçmişiyle düzeltildi.
+  - Kamera önerisi: `HEMISPHERE_SYSTEM_OPTIONS.md` §0. 2 × IMX219-200, Robotistan stokta, 1.948,54 TL; yerleşim, Jetson, kablo, kalibrasyon yönergesi.
+  - Oğuzhan'ın bildirdikleri belgeye işlendi: normal balıkgözü görüntü, 2 CSI girişi, ≈ 1 m kamera–Jetson mesafesi. 1 m kablo seçenekleri internetten araştırıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `workspaces/rover_core/experiments/{EXP_NAV_012,EXP_NAV_013,EXP_COLOR_012}.md`, `docs/15_research/{HEMISPHERE_SYSTEM_OPTIONS.md,r17_real_cameras.yaml}`, `ros2_ws/src/rover_colorization/{rover_colorization/camera.py,rover_colorization/dense.py,rover_colorization/virtual.py,scripts/r17_*.py,scripts/r17_live_eval.sh,test/test_colorization.py}`, `scripts/r17_*eval.py`, kayıtlar, bu dosya.
+  - Aday dallar: `ros2_ws/src/rover_navigation/config/nav2_simulation.yaml` (P14, P15), `ros2_ws/src/rover_navigation/behavior_trees/navigate_to_pose.xml` (P16), `ros2_ws/src/rover_colorization/scripts/{r17_live_colorize,r17_live_probe}.py`.
+- Kararlar ve contract etkisi:
+  - ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+  - `/sim/r17/*` yalnız sim gösterim konuları (ADR Proposed).
+  - Güvenlik zinciri değişmedi.
+  - Kamera seçimi Oğuzhan'ın kararı. Kameralar envanter değil.
+- Doğrulama:
+  - `rover_colorization` 26/26; yerel CI doğrulayıcıları 6/6.
+  - Koşular `~/ika_r18_runs/{nav012,nav013p,nav014p,color012}/`.
+- Çalıştırılmayanlar:
+  - Sayılan canlı renklendirme koşusu (pilot 4 bekleniyor).
+  - P15/P16 için sayılan koşu; gerileme testleri.
+  - Fiziksel test yok.
+- Git teslimi:
+  - `origin/develop` `80b1d12`'ye kadar hızlı ileri: `feature/r17-live-c2` `b749250` + `night/deliver-3`.
+  - Aday dallar `origin`'de: `feature/nav-gaps-p13..p16`, `feature/r17-live-c2` `8eccdca`.
+- Handoff ve bağımlılıklar: yok. Yer istasyonu R17 görünümü sözleşme 1.6.0'ı bekliyor.
+- Açık riskler ve TBD:
+  - 1.5 m geçitte başarı ≈ %60–80, dağılım büyük.
+  - 1 m CSI şerit kablo sinyal garantisi yok.
+  - Orin NX'te iki IMX219'un birlikte çalışması doğrulanmadı.
+  - IMX219-200 mercek modeli kalibrasyonu bekliyor.
+- Sonraki adım: P16 ve canlı pilot 4; sayılan canlı koşu; sabah 10:00'a kadar test; sabah raporu ve kararlar (harita inceltmesi, çukur payı, 1.5 m zarfı, kamera/kablo siparişi, sözleşme 1.6.0).
+
 ## 2026-12-05 (gece) — PLATFORM-VEG-065 — EXP_NAV_010/011: dar geçit tanısı; aday P12 benimsenmedi; P13 ön kaydı
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (yalnız belgeler: EXP_NAV_010, EXP_NAV_011, EXP_NAV_009 eki, kayıtlar). P11/P12/P13 kodu aday dallarda; güvenlik zinciri değişikliği olduğu için Oğuzhan onayı olmadan `develop`'a girmez.

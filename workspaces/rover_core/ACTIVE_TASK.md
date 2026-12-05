@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-05 (gece)
+- Son güncelleme: 2026-12-05 (gece, 22:40)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -77,5 +77,17 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
       - `test_sim_mapping` test_6 düştü (`develop` geçti).
       - Çukur 0.95–0.98 m; `develop` 1.06–1.25 m.
     - P13 (+ iki ızgaraya aynı damga, testte aynı döngü çifti) EXP_NAV_012'de koşuyor (`feature/nav-gaps-p13`).
+- 2026-12-05 gece 21:50–22:40 (Oğuzhan: "sabah saat 10a kadar durmadan çalış. benden onay bekleme"):
+  - EXP_NAV_012 **P13 benimsenmedi** (geçit 5/9; damga eşleme `test_sim_mapping`'i 3/3 düzeltti).
+  - EXP_NAV_013 pilotları:
+    - P14 (`rotate_to_heading_min_angle` 0.2): o150 0/3, düşürüldü.
+    - P15 (Smac Hybrid-A*): 4/6, P13'ten ayırt edilemiyor.
+    - Kök neden: dönüşte araç geçit ağzına 15° açıyla ve 0.15 m kaymış geliyor; önü duvara 0.15 m. 0.30 m geri çekilme hizalanmaya yetmiyor; Collision Monitor yavaşlatması yüzünden ikinci geri çekilme 10 s'de bitmiyor.
+    - P16 (geri çekilme 0.8 m, 40 s) pilotu koşuyor.
+  - R17:
+    - EXP_COLOR_012 A ve C geçti, `develop`'ta.
+    - Kamera önerisi `docs/15_research/HEMISPHERE_SYSTEM_OPTIONS.md` §0'da.
+    - Oğuzhan'ın bildirdikleri: masa görüntüsü normal balıkgözü; taşıyıcıda 2 CSI girişi; kamera–Jetson ≈ 1 m. 2 × IMX219-200 alım listesine yazılıyor.
+    - Canlı renklendirme 46 s'de duruyordu. Neden en yeni tarama–görüntü eşlemesinin 0.4 s'ye kilitlenmesi; düzeltildi (`6f37095`). Pilot 3'te pencerenin tamamı renklendi; tek yan kaybı kamera başına kare geçmişiyle düzeltildi (`8eccdca`, `feature/r17-live-c2`). Pilot 4 sırada.
 - Sonraki adım: EXP_NAV_012 sonucu; Oğuzhan'a harita inceltmesi (P12/P13: iki ızgara birlikte, yalnız üst basamak) ve çukur payının ≈ 0.1 m azalması kararı ve 1.5 m altı güvenlik zarfı kararı; kamera siparişi kararı (2 × IMX219-200, stok + taşıyıcı kart teyidi); C2f doğruluk düşüşünün nedeni (`yard11` 0.971). Önceki: Oğuzhan'ın kararları (afallama kurtarması EXP_NAV_003, uzun LiDAR kesintisinde GLIM toparlanması, EXP_NAV_006 ölçütü, R17 ADR'si) → `sim-v0.4` deneme 4. Önceki: `sim-v0.4` deneme 3 sonuçlarını kaydetmek (eğim koşu 7 incelemesi dahil) → Oğuzhan'ın kararları (EXP_NAV_006 ölçütü, R17 ADR'si ve `develop`'a alınması, `sim-v0.4` terfisi) → R17 konum inceltmesi (çevrimdışı) → rampanın üstünden geçiş → profiller P1–P4. Önceki sıra: rampanın üstünden geçiş (kenara yaklaşıp bakma) → kamera düzenlerinin sim karşılaştırması (R17) → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.
