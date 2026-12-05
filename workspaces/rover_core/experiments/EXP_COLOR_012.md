@@ -186,3 +186,43 @@ Pilot 2'nin düzeltmesiyle aynı koşul.
   - Tarama, en uzak kamerası zamanca en yakın olacak biçimde seçiliyor.
   - Her kamera taramaya kendi en yakın karesini veriyor.
 - Pilot 4 koşulacak; sayılan koşu ondan sonra.
+
+#### Pilot 4 (sayılmaz; zincir `chain76`, 2026-12-05 22:48–22:52, `8eccdca`)
+
+- 83 renkli tarama, pencerenin tamamı (88.3 s); hız 0.93 tarama / sim s.
+- Kapsama medyanı 0.950, p10 0.947, **en kötü 0.935**; 0.80 altı tarama yok.
+- Dilimlerin en kötü medyanı 0.923; yoğun / LiDAR 36×.
+- 4 eşleşmeyen tarama; gerçek zaman oranı 0.70.
+- Yan kaybı düzeldi.
+
+## Hipotez B — canlı renklendirme, sayılan koşular (koşudan önce sabitlendi, 2026-12-05 ~22:55; sonra değişmez)
+
+**Kurulum:**
+
+- Kod: `feature/r17-live-c2` `8eccdca` (pilot 4 ile aynı).
+- Düzen: C2f (2 × IMX219-200, 3264 × 2464). Rig `--scale 1.0 --rate 2`.
+- `r17_live_eval.sh ... 90`: 90 sim s ölçüm, sürüş deseni `r17_drive_cmd.py`.
+- Dünya `rough_terrain`, 4 görülmemiş başlangıç, her biri bir kez (zincir `chain77`):
+  - pürüzlü alan `x:=137 y:=150`;
+  - kayalık `x:=-40 y:=40`;
+  - merdiven `x:=15 y:=-35`;
+  - hendek `x:=137 y:=44`.
+- Ölçüm: `r17_live_probe.py`. 1.5–15 m arası LiDAR noktası, 0.10 m içinde renkli nokta varsa "kaplanmış"; dilimler ≥ 200 nokta.
+
+**Ölçütler (her koşu ayrı ayrı):**
+
+| # | Ölçüt | Eşik |
+|---|---|---|
+| B1 | Renkli taramaların kapsadığı süre | ≥ 81 s (pencerenin %90'ı) |
+| B2 | Kapsama medyanı | ≥ 0.93 |
+| B3 | Kapsama p10 | ≥ 0.90 |
+| B4 | Kapsaması 0.80'in altında kalan taramaların payı | ≤ 0.05 |
+| B5 | Dilim medyanlarının en küçüğü | ≥ 0.88 |
+| B6 | Yoğun / LiDAR noktası (medyan) | ≥ 10× |
+| B7 | Renkli tarama hızı | ≥ 0.5 / sim s |
+
+**Karar:**
+
+- 4 koşunun hepsi B1–B7'yi geçerse B geçer. Anlamı: C2f ile canlı renklendirme simde sürüş sırasında kesintisiz çalışıyor (bu masaüstünde; Jetson'da ölçülmedi).
+- Bir koşu düşerse arazisi ve nedeni sınır olarak yazılır, B geçmez.
+- Renk görünüştür; hiçbir zemin güvenli/temiz sayılmaz.
