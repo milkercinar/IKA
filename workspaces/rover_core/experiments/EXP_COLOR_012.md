@@ -168,3 +168,21 @@ Pilot 1 ile aynı koşul, yeni sayaçlarla.
   - Ölçüm aracı, boyanan eski taramayı eşleyebilsin diye 6 s'lik tarama tutuyor.
   - Renklendirme testleri 26/26.
 - Sayılan koşudan önce pilot 3 koşulacak.
+
+#### Pilot 3 (sayılmaz; zincir `chain74`, 2026-12-05 22:25–22:29, `6f37095`)
+
+Pilot 2'nin düzeltmesiyle aynı koşul.
+
+- **Düzeltme çalıştı:**
+  - 69 renkli tarama, 13.5–101.5 sim s; saat 103.9 s'ye kadar ilerledi. Pencerenin tamamı kaplandı.
+  - Yalnız 1 eşleşmeyen tarama.
+  - Hız 0.77 tarama / sim s; gerçek zaman oranı 0.69.
+- **Kapsama:** medyan 0.950, p10 0.943, **en kötü 0.465**. Dilimlerin en kötü medyanı 0.912; yoğun / LiDAR 36×.
+- **Kötü taramalar (27.5, 87.0, 94.0 s):**
+  - Sağ dilimler (6–7) 0–0.3, kapsama 0.47–0.77.
+  - Neden: kamera görüntüleri renklendiriciye ayrı ayrı ulaşıyor. Bir kamera bir sonraki kareye geçmişken öbürü eskisinde kalıyor. Seçilen tarama bir kameraya 0.5 s uzak kalıyor ve o kamera dışarıda kalıyor.
+- **Düzeltme:**
+  - Kamera başına son 3 kare tutuluyor.
+  - Tarama, en uzak kamerası zamanca en yakın olacak biçimde seçiliyor.
+  - Her kamera taramaya kendi en yakın karesini veriyor.
+- Pilot 4 koşulacak; sayılan koşu ondan sonra.
