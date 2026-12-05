@@ -92,6 +92,20 @@ Literatürde var (OmniColor), ama bu belgede önerilmiyor. Kamera merkezi LiDAR'
 
 **Donanım için çıkan şart: kamera montaj konumu ≤ 2 cm doğrulukla bilinmeli** (CAD çizimi ya da ölçüm). Kalibrasyon aracı dönmeyi kendisi düzeltir, konumu düzeltmez. Konum ancak kameraya 1–3 m yakın, farklı derinlikte yapı varken ölçülebiliyor (EXP_COLOR_006). Kalibrasyon taraması bu yüzden aracın yanına kutu ya da duvar köşesi konmuş bir yerde alınmalı; açık arazide alınmamalı.
 
+**Hız (gözlem, 2026-12-05 gecesi):**
+
+- Ölçüm koşulları: masaüstü, tek çekirdek, Python; Gazebo aynı anda çalışırken, düşük öncelikle. 67 bin noktalı bir tarama.
+- Renklendirme süresi:
+  - A: 316 → 89 ms;
+  - B: 258 → 72 ms;
+  - C: 201 → 58 ms.
+- Hızlanmanın kaynağı:
+  - derinlik tamponu tek yazım + aşındırma (min süzgeci) ile kuruluyor;
+  - örnekleme yalnız gereken pikselleri dönüştürüyor.
+- Çıktı eskisiyle bit bit aynı.
+- 10 Hz LiDAR için 100 ms bütçesinin içinde.
+- Jetson Orin NX'te ölçülmedi.
+
 Kalibrasyon aracının sınırı: gökyüzüne ya da yalnız düz zemine bakan bir kamerada ne LiDAR silueti ne doku bulunabilir. Araç böyle kamerayı "gözlenemez" diye işaretler ve yerinde bırakır; o kamera elle ya da hedefle (dama tahtası) kalibre edilir.
 
 ## 6. Önerim (karar Oğuzhan'ın)

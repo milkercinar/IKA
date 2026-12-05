@@ -30,12 +30,13 @@ def visible(cam: Camera, pts: np.ndarray, margin: float = 0.02, splat_px: int = 
         return uv, vis
     u = np.clip(np.round(uv[idx, 0]).astype(int), 0, cam.width - 1)
     v = np.clip(np.round(uv[idx, 1]).astype(int), 0, cam.height - 1)
+    import cv2
     zbuf = np.full((cam.height, cam.width), np.inf)
     r = rng[idx]
-    for du in range(-splat_px, splat_px + 1):
-        for dv in range(-splat_px, splat_px + 1):
-            uu, vv = np.clip(u + du, 0, cam.width - 1), np.clip(v + dv, 0, cam.height - 1)
-            np.minimum.at(zbuf, (vv, uu), r)
+    np.minimum.at(zbuf, (v, u), r)             # nearest range per pixel, then the splat as a window minimum
+    if splat_px > 0:
+        zbuf = cv2.erode(zbuf, np.ones((2 * splat_px + 1, 2 * splat_px + 1), np.uint8),
+                         borderType=cv2.BORDER_CONSTANT, borderValue=np.inf)
     vis[idx] = r <= zbuf[v, u] * (1.0 + rel_tol) + abs_tol
     return uv, vis
 
@@ -47,9 +48,9 @@ def sample(image: np.ndarray, uv: np.ndarray) -> np.ndarray:
     y = np.clip(uv[:, 1], 0, h - 1.001)
     x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
     fx, fy = (x - x0)[:, None], (y - y0)[:, None]
-    im = image.astype(float)
-    return (im[y0, x0] * (1 - fx) * (1 - fy) + im[y0, x0 + 1] * fx * (1 - fy)
-            + im[y0 + 1, x0] * (1 - fx) * fy + im[y0 + 1, x0 + 1] * fx * fy)
+    g = lambda yy, xx: image[yy, xx].astype(float)  # only the sampled pixels, not the whole image
+    return (g(y0, x0) * (1 - fx) * (1 - fy) + g(y0, x0 + 1) * fx * (1 - fy)
+            + g(y0 + 1, x0) * (1 - fx) * fy + g(y0 + 1, x0 + 1) * fx * fy)
 
 
 def unmasked(vis: np.ndarray, uv: np.ndarray, mask) -> np.ndarray:
