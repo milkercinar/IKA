@@ -151,3 +151,20 @@ Yalnız yazılanlar:
 - **Diğer:** yoğun / LiDAR 31×; hız 0.63 tarama / sim s; gerçek zaman oranı 0.70; tarama süresi 1.3–1.5 s; harita 675 bin voksel.
 - **Sorun:** renkli taramalar 90 s yerine yalnız ilk 46 s'yi kapsıyor. Renklendirici hata vermeden durdu. Atlama nedeni (görüntü yaşı?) kaydedilmiyordu.
   - Sayaç eklendi: "no new scan" / "images older than --max-dt" ve kamera başına görüntü yaşı. Sayılan koşudan önce ikinci pilot koşulacak.
+
+#### Pilot 2 (sayılmaz; zincir `chain72`, 2026-12-05 22:06–22:09)
+
+Pilot 1 ile aynı koşul, yeni sayaçlarla.
+
+- Sonuç pilot 1'in neredeyse aynısı:
+  - 29 renkli tarama, yine 16.9–62.9 sim s arası; saat 107.3 s'ye kadar ilerledi.
+  - Kapsama medyanı 0.949, en kötü 0.934; dilimlerin en kötü medyanı 0.937; yoğun / LiDAR 31×; gerçek zaman oranı 0.69.
+- **Neden bulundu:**
+  - 62.9 s'den sonra her adımda "images older than --max-dt". Görüntü yaşı tarama anında bütün kameralarda **0.4 s**, sınır `--max-dt 0.4`.
+  - Renklendirici her saniye *en yeni* taramayı *en yeni* görüntüyle eşliyordu. Görüntüler 0.5 s'de bir geliyor, çizim gecikmesi var; ikisinin evresi sabit 0.4 s farka kilitlendi ve her tarama atıldı.
+  - Öncesinde de taramaların yarısı aynı nedenle atlanıyordu: yaş 0.4–1.0 s.
+- **Düzeltme:**
+  - Renklendirici son 3 s'lik taramaları tutuyor ve görüntü zamanına en yakın boyanmamış taramayı seçiyor (`--scan-buffer 3`).
+  - Ölçüm aracı, boyanan eski taramayı eşleyebilsin diye 6 s'lik tarama tutuyor.
+  - Renklendirme testleri 26/26.
+- Sayılan koşudan önce pilot 3 koşulacak.

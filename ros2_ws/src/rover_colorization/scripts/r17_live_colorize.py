@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Live R17 hemisphere colorization for the simulation demo (simulation only, display only).
 
-Every LiDAR scan (/sensors/lidar/points) is painted with the newest image of each rig camera
-(/sim/r17/cam/<name>/image, sim.launch.py camera_rig:=RIG.yaml). The camera is moved to the scan time with the
+A LiDAR scan (/sensors/lidar/points) is painted with the newest image of each rig camera
+(/sim/r17/cam/<name>/image, sim.launch.py camera_rig:=RIG.yaml). The last --scan-buffer seconds of scans are kept
+and the unpainted scan closest in time to the images is used: pairing only the newest scan with the newest image
+locked into a constant 0.4 s offset after ~50 s and every scan was skipped (EXP_COLOR_012 pilots). The camera is moved to the scan time with the
 odom->base_link transform (motion compensation), the rover's own body is masked (vehicle URDF), and the nearest
 visible point wins per pixel (rover_colorization.colorize). With --dense STEP (default 2) the organized scan is
 meshed (rings x columns, rover_colorization.dense) and every STEP x STEP camera pixel on the mesh becomes a coloured
@@ -11,7 +13,7 @@ Published, both simulation-only display topics:
   /sim/r17/colorized_scan  PointCloud2 xyz+rgb, the painted points of the newest scan, in the LiDAR frame
   /sim/r17/colorized_map   PointCloud2 xyz+rgb, painted voxels accumulated in the map frame
 Colours are appearance only: never a traversability or ground-safety statement. Nothing commands the vehicle.
-Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--dense 2] [--voxel 0.05] [--max-dt 0.4] [--hz 1.0]
+Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--dense 2] [--voxel 0.05] [--max-dt 0.4] [--hz 1.0] [--scan-buffer 3]
        [--map-frame map] [--map-cap 1500000] [--map-every 2]
 """
 
@@ -128,6 +130,7 @@ def main():
     ap.add_argument("--margin", type=float, default=0.02, help="image-border margin for point painting")
     ap.add_argument("--max-dt", type=float, default=0.4)
     ap.add_argument("--hz", type=float, default=1.0)
+    ap.add_argument("--scan-buffer", type=float, default=3.0, help="seconds of LiDAR scans kept for image pairing")
     ap.add_argument("--map-frame", default="map")
     ap.add_argument("--map-cap", type=int, default=1500000)
     ap.add_argument("--map-every", type=int, default=2, help="publish the map every N coloured scans")
@@ -156,7 +159,7 @@ def main():
     log = node.get_logger()
     tfb = Buffer(cache_time=Duration(seconds=30.0))
     TransformListener(tfb, node)
-    latest = {"scan": None}
+    latest = {"scans": [], "done": -1.0}            # recent scans (stamp, msg); stamp of the last painted scan
     images = {}
     pub_scan = node.create_publisher(PointCloud2, "/sim/r17/colorized_scan", 2)
     pub_map = node.create_publisher(PointCloud2, "/sim/r17/colorized_map", 1)
@@ -172,8 +175,11 @@ def main():
 
     for n in cams:
         node.create_subscription(Image, f"/sim/r17/cam/{n}/image", cam_cb(n), qos_profile_sensor_data)
-    node.create_subscription(PointCloud2, "/sensors/lidar/points", lambda m: latest.__setitem__("scan", m),
-                             qos_profile_sensor_data)
+    def scan_cb(m):
+        t = stamp(m)
+        latest["scans"] = [(ts, sm) for ts, sm in latest["scans"] if ts > t - a.scan_buffer] + [(t, m)]
+
+    node.create_subscription(PointCloud2, "/sensors/lidar/points", scan_cb, qos_profile_sensor_data)
 
     def lookup(target, source, t):
         try:
@@ -191,12 +197,15 @@ def main():
                      f"{stats['old_images']} {detail}")
 
     def step():
-        m = latest["scan"]
-        if m is None:
+        todo = [(ts, sm) for ts, sm in latest["scans"] if ts > latest["done"]]
+        if not todo:
             skipped("no_scan")
             return
-        latest["scan"] = None
-        ts = stamp(m)
+        if images:
+            tis = np.array([images[n][0] for n in cams if n in images])
+            ts, m = min(todo, key=lambda c: float(np.median(np.abs(tis - c[0]))))
+        else:
+            ts, m = todo[-1]
         scan = cloud_xyz(m)
         flat = scan.reshape(-1, 3)
         fin = np.isfinite(flat).all(1)
@@ -219,6 +228,7 @@ def main():
             ages = {n: round(ts - images[n][0], 2) for n in cams if n in images}
             skipped("old_images", f"(image age at scan time per camera: {ages})")
             return
+        latest["done"] = ts
         t0 = time.time()
         if a.dense > 0 and m.height > 1:
             S = scan.copy()
