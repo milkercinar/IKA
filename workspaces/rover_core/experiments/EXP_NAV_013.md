@@ -128,3 +128,23 @@ P13 + ızgara kaydında `/mapping/map` (yalnız engel bandı). w150 ×3, o150 ×
   - Birim testi eklendi; `rover_navigation` 54/54.
   - Pilot `chain79`.
   - Harita kuralı = güvenlik zinciri; Oğuzhan onayı olmadan `develop`'a girmez.
+
+## Ek 4: aday P17 pilotu (alt hücre oylaması; zincir `chain79`, 2026-12-05 23:14–23:30, çıktı `~/ika_r18_runs/nav017p/`)
+
+| Koşu | Gidiş | Dönüş | Haritada açıklık (gidiş/dönüş) | En küçük gövde–duvar boşluğu |
+|---|---|---|---|---|
+| o150 #1 | geçti | **düştü**: (150.21, 285.70) | 1.40 / 1.30 | 0.20 m |
+| o150 #2 | geçti | **düştü**: (150.04, 285.76) | 1.40 / 1.30 | 0.20 m |
+| o150 #3 | geçti | **düştü**: (150.31, 285.82) | 1.40 / 1.10 | 0.21 m |
+| w150 #1–3 | 3/3 | 3/3 | 1.30 / 1.30 (üçü de) | 0.26–0.33 m |
+
+Temas 0.
+
+**Bulgular:**
+
+- **Daralma w150'de giderildi:** dönüşte açıklık üç koşuda da 1.30 m kaldı; P13 ve öncekilerde w150'nin çoğunda 1.20 m'ye düşüyordu. o150 gidişinde açıklık 1.40 m.
+- **o150 dönüşü 0/3:** açıklık 1.30 m olduğu halde araç ağza merkezin 0.2–0.3 m güneyinden geliyor (y 285.70–285.82, geçit merkezi 286.0).
+- **Geometri:** şerit sonu (154.7, 284.1), geçit merkezi (149.6, 286). 2D planlayıcının yolu 5 m'de 2 m yan kayarak ağza ≈ 20° açıyla giriyor.
+  - Dolgulu iz (0.972 × 1.7 m) 20°'de ≈ 0.972·cos 20° + 1.7·sin 20° ≈ 1.49 m genişlik ister; harita açıklığı 1.30 m.
+  - Smac 2D yalnız merkez maliyetine bakıyor, ayak izinin yönüne bakmıyor. Hybrid-A* (P15) bakıyor; P15'te gidiş 6/6 idi.
+- **Aday P18** = P17 + P15 (`feature/nav-gaps-p18` `6b2e72c`). Pilot `chain81`.
