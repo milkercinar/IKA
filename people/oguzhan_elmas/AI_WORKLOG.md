@@ -4,6 +4,88 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-05 (öğle/öğleden sonra) — PLATFORM-VEG-065 — Bütçe kameralarıyla bütün yarım küre (2 × IMX219-200 simde doğrulandı); POV görünümü; dar geçit adayı P8
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (renk kodu, deneyler, kayıtlar). Dar geçit adayları yalnız `feature/nav-gaps-p3`…`-p9` dallarında. EXP_NAV_009 bu kayıt yazılırken koşuyordu.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatları (2026-12-05):
+  - "saçma sapan alamayacağımız kameralar bulma ... tanesi maximum 5 bin TL ... türkiyeden alabileceğim ... setupıma bağlayabileceğim";
+  - "önce sen bu sistemi bir dene ... Başarabilirsen sipariş edicem ... Yeter ki bütün yarımküre lidarı renklendir ... Dar geçit düzeltmelerine devam et";
+  - "senin bu imx219 200 de görüntü yuvarlak değil mi ... lidar ile aynı noktaları eşleştireceğiz ... ground stationdaki pov görüntüsünü nasıl elde edicez";
+  - "internetten kameraları denemeden önce nasıl görüntüleri olduklarına dikkat et. Ben bir süre yokum ... benden haber bekleme".
+- İstek ve kapsam:
+  - Türkiye'den alınabilir, ≤ 5.000 TL, Jetson Orin NX'e bağlanabilir kameralarla bütün LiDAR yarım küresini yoğun renklendirmek ve simde kanıtlamak.
+  - Tankın iki engel arasından geçmesi.
+- Başlangıç durumu:
+  - İlk kamera listesi (ZED X, ISX) bütçe dışı diye reddedilmişti.
+  - Dar geçitte P3 3/7 ile düşmüştü (EXP_NAV_008).
+- Ayrıntılı yapılanlar:
+  - **Katalog.** `docs/15_research/r17_real_cameras.yaml`: IMX219-160/170/200, IMX179/IMX335/OV2710 USB, IMX291; Türk satıcı fiyat ve stokları. Ardından görüntü biçimi denetimi:
+    - IMX219-200: 0.87 mm, yuvarlak 200° görüntü. Satıcı tanımı ve Oğuzhan'ın videosu bunu doğruluyor.
+    - 160/170/IMX179: odak ve açı değerleri fiziksel olarak tutarsız.
+  - **Yoğun renk ve ölçüm.**
+    - Düzenli tarama ağı ile her 2 pikselde bir geri izdüşüm.
+    - Ağ tabanlı kapsama ölçüsü (`dense.coverage_mesh`).
+    - Lens maskeleri; `--margin` seçeneği; döndürülmüş montaj (`roll_deg`).
+    - Yuvarlak balıkgözü modeli (`focal_px`, `circle_deg`) ve lens çözünürlüğünde çizim (`face_px`).
+  - **Deneyler** (hepsi ön kayıtlı, görülmemiş başlangıçlar):
+    - EXP_COLOR_007: T3 geçti, ama kapsama %37–82.
+    - EXP_COLOR_008: hiçbiri geçmedi. Tanı: küp yüzü dikişlerinde %2 kenar payı.
+    - EXP_COLOR_009: H2w ve H4m geçti, H2m en kötü taramada kaldı. H2w lensi yanlış modellenmişti (dolu dikdörtgen).
+    - EXP_COLOR_010: gerçek yuvarlak lensle kapsama ≥ 0.99, ama yoğunluk 3.9–4.6× (eşik 5×) → kaldı. Lens duyarlılığı: kapsama odak/daire değişiminden etkilenmiyor.
+    - **EXP_COLOR_011: 2 × IMX219-200, 3264 × 2464 modu, ±45° yaw → 1–7 geçti.** Kapsama 0.997–0.999, yoğun 16–18×, hold-out 0.014–0.015 m, süre 0.64–0.66 s.
+    - Açık bulgu: `yard11` doğruluğu 0.971 / 0.986 (C2w'de 0.994 / 0.993); neden bulunamadı.
+  - **POV.** `panorama.view` (düz sanal kamera, LiDAR derinliğiyle) ve `r17_pov_demo.py`: yuvarlak lens görüntüleri, ön/yan POV, 360° panorama.
+  - **Dar geçit** (EXP_NAV_008 kısım c, EXP_NAV_009 ön kaydı):
+
+    | Aday | İçerik | Sonuç |
+    |---|---|---|
+    | P5 | global 0.1 m | 1/4 |
+    | P6 | yumuşak şişirme | 1/4 |
+    | P7 | Nav2 simülasyonu kapalı | 0/6 |
+    | P9 | `develop` haritası + Smac | 0/6 |
+    | **P8** | P3 + 0.1 m + Smac 2D | **3/6** (1.5 m'de 3/3) |
+
+    - Kök neden: NavFn dar koridorda yol çıkaramıyor; `develop` haritası 0.2 m.
+    - 1.3/1.2 m'de güvenlik zarfı (RPP çarpışma + araç kapısı) duruyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_colorization/rover_colorization/{camera,dense,rig,panorama,virtual}.py`;
+  - `scripts/{r17_live_colorize,r17_dense_eval,r17_coverage_search,r17_symmetric_search,r17_pov_demo}.py`, `scripts/r17_drive_run.sh`;
+  - `test/test_dense.py` (5 test), `CMakeLists.txt`;
+  - `docs/15_research/{r17_real_cameras,r17_camera_layouts}.yaml`;
+  - `workspaces/rover_core/experiments/EXP_COLOR_007…011.md`;
+  - kayıtlar (`ACTIVE_TASK`, `STATUS`, `WORKLOG`, bu dosya);
+  - aday dallarda: `rover_navigation/config/nav2_simulation.yaml`, `package.xml`, `EXP_NAV_008.md`, `EXP_NAV_009.md`.
+- Kararlar ve contract etkisi:
+  - ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+  - Yeni konular yalnız `/sim/r17/*` altında, simülasyona özel (ADR 2026-10-28 kuralı).
+  - Yer istasyonu POV konusu tanımlanmadı (sözleşme 1.6.0 bekliyor).
+  - Güvenlik zinciri `develop`'ta değişmedi. P8 harita değişikliği içerdiği için onay bekler.
+- Doğrulama:
+  - `rover_colorization` testleri 25/25 (kaynaktan).
+  - Yerel CI doğrulayıcıları 6/6.
+  - EXP_COLOR_007–011 sim koşuları (yerli Humble, tek Gazebo, değerlendirmeler yüksüz).
+  - Dar geçit pilotları 31 koşu.
+- Çalıştırılmayanlar:
+  - EXP_NAV_009 bu kayıtta sürüyordu.
+  - Gerçek kamera ve Jetson'da tam çözünürlük süresi ölçülmedi.
+  - `colcon build` sonrası `rover_colorization` colcon testi bu dalda koşulmadı (testler kaynaktan koşuldu).
+- Git teslimi: `feature/r17-dense-color` → yerel doğrulayıcılar → `origin/develop` fast-forward; aday dallar `origin`'e gönderildi; `main` değişmedi.
+- Handoff ve bağımlılıklar:
+  - Yer istasyonu POV/360 görünümü Zeynep'in tarafı; sözleşme 1.6.0 kamera seçimiyle.
+  - Ot/zemin türü sınıflandırması İlker / Baran.
+- Açık riskler ve TBD:
+  - IMX219-200 stoku tek satıcıda belirsiz.
+  - Taşıyıcı kart modeli kayıtlı değil (2 CSI ve kablo teyidi gerekir).
+  - Satıcı lens değerleri tutarsız (0.87 / 0.9 mm, bozulma %11 / %18.6) → kalibrasyon şart.
+  - `yard11` doğruluk düşüşü açıklanmadı.
+  - Arka stereo kamera modeli kayıtlı değil.
+- Sonraki adım:
+  1. EXP_NAV_009 sonucu.
+  2. Oğuzhan'ın kararları: kamera siparişi; P8 harita inceltmesi; 1.3 m altı için pay/davranış.
+  3. C2f doğruluk farkının nedeni.
+
 ## 2026-12-05 (gece/sabah) — PLATFORM-VEG-065 — sim-v0.4 deneme 3 düştü; LiDAR kaybı testi sim zamanına alındı; R17 konum düzeltmesi ve hız
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (test düzeltmesi + kayıtlar). R17 işleri yalnız `origin/feature/r17-camera-coverage`'de.

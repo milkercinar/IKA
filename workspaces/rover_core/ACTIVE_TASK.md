@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-05 (sabah)
+- Son güncelleme: 2026-12-05 (öğleden sonra)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -56,5 +56,19 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - R17 (`feature/r17-camera-coverage`):
     - EXP_COLOR_006 (konum düzeltmesi seçeneği) düştü: konum yalnız yakın nesneli sahnede gözlenebiliyor. Öneri: kalibrasyon taraması kutu/duvar köşesi yanında alınsın.
     - Renklendirme 3.5 kat hızlandı, çıktı aynı (A 89 ms, C 58 ms / tarama).
-- Sonraki adım: Oğuzhan'ın kararları (afallama kurtarması EXP_NAV_003, uzun LiDAR kesintisinde GLIM toparlanması, EXP_NAV_006 ölçütü, R17 ADR'si) → `sim-v0.4` deneme 4. Önceki: `sim-v0.4` deneme 3 sonuçlarını kaydetmek (eğim koşu 7 incelemesi dahil) → Oğuzhan'ın kararları (EXP_NAV_006 ölçütü, R17 ADR'si ve `develop`'a alınması, `sim-v0.4` terfisi) → R17 konum inceltmesi (çevrimdışı) → rampanın üstünden geçiş → profiller P1–P4. Önceki sıra: rampanın üstünden geçiş (kenara yaklaşıp bakma) → kamera düzenlerinin sim karşılaştırması (R17) → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
+- 2026-12-05 öğle/öğleden sonra (Oğuzhan: "tank iki cismin arasından geçebilmeli", "renklendirmeyi gerçek kameralarla yoğun yap", "tanesi maximum 5 bin TL ... türkiyeden alabileceğim", "önce sen bu sistemi bir dene ... Yeter ki bütün yarımküre lidarı renklendir", "internetten kameraları denemeden önce nasıl görüntüleri olduklarına dikkat et"):
+  - **Kamera önerisi (simde doğrulandı, EXP_COLOR_011):** 2 × Waveshare IMX219-200 (CSI, yuvarlak 200° balıkgözü), direkte ±45° yaw, tam çözünürlük modu 3264 × 2464 @ 21 fps.
+    - Görülmemiş arazide kapsama ≥ 0.997, yoğun / boyanan 16–18×, süre 0.64–0.66 s / tarama (masaüstü).
+    - Fiyat ~1.870–2.190 TL (Robotistan). Stok teyit edilemedi.
+    - Şartlar: taşıyıcıda 2 CSI + 22→15 kablo + IMX219 sürücüsü ve 3264 × 2464 modu; gelince lens + LiDAR–kamera kalibrasyonu.
+  - Lens modeli düzeltmesi:
+    - Oğuzhan IMX219-200'ün görüntüsünün yuvarlak olduğunu gösterdi. Simde gerçek lens modeli kuruldu (`focal_px`, `circle_deg`, `face_px`).
+    - IMX219-160/170 ve IMX179'un satıcı değerleri fiziksel olarak tutarsız; o düzenlerin (H2n/H2m/H4m) sim sonuçları doğrulanmamış lens geometrisine dayanıyor.
+  - POV: `panorama.view` + `r17_pov_demo.py`. Yuvarlak görüntülerden düz ön/yan görüntü ve 360° panorama üretiliyor. Yer istasyonu konusu/biçimi tanımlanmadı (sözleşme 1.6.0 düzen + ürün seçimini bekliyor).
+  - Dar geçit:
+    - Güvenlik zincirine dokunmayan ayarlarla 1.5 m ve altı geçilemiyor (P5/P6/P7/P9).
+    - P8 (P3 harita inceltmesi + global 0.1 m + Smac 2D) pilotta 1.5 m'de 3/3; 1.3/1.2 m'de girişte güvenlik zarfı durduruyor.
+    - EXP_NAV_009 (P8 sayılan koşular + 11 gerileme + negatif) koşuyor.
+    - P3 harita değişikliği olduğu için `develop` Oğuzhan'ın onayını bekler.
+- Sonraki adım: EXP_NAV_009 sonucu → Oğuzhan'a P8 onayı (harita inceltmesi) ve 1.3 m altı için güvenlik zarfı/pay kararı; kamera siparişi kararı (2 × IMX219-200, stok + taşıyıcı kart teyidi); C2f doğruluk düşüşünün nedeni (`yard11` 0.971). Önceki: Oğuzhan'ın kararları (afallama kurtarması EXP_NAV_003, uzun LiDAR kesintisinde GLIM toparlanması, EXP_NAV_006 ölçütü, R17 ADR'si) → `sim-v0.4` deneme 4. Önceki: `sim-v0.4` deneme 3 sonuçlarını kaydetmek (eğim koşu 7 incelemesi dahil) → Oğuzhan'ın kararları (EXP_NAV_006 ölçütü, R17 ADR'si ve `develop`'a alınması, `sim-v0.4` terfisi) → R17 konum inceltmesi (çevrimdışı) → rampanın üstünden geçiş → profiller P1–P4. Önceki sıra: rampanın üstünden geçiş (kenara yaklaşıp bakma) → kamera düzenlerinin sim karşılaştırması (R17) → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

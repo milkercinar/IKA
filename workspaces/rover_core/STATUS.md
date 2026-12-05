@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-05 (sabah)
+Son güncelleme: 2026-12-05 (öğleden sonra)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-05 (sabah)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-05 öğleden sonra):
+  - R17 kamera önerisi simde doğrulandı (EXP_COLOR_011): 2 × IMX219-200 yuvarlak balıkgözü, ±45° yaw, 3264 × 2464; görülmemiş arazide yarım küre kapsaması ≥ 0.997, 16–18× yoğun renk. Gerçek lens modeli (yuvarlak görüntü) Oğuzhan'ın gözlemiyle kuruldu; EXP_COLOR_008–010 düzeltme adımları.
+  - POV görünümü (yuvarlak görüntüden düz görüntü) simde hazır; yer istasyonu konusu sözleşme 1.6.0'ı bekliyor.
+  - Dar geçit: P8 adayı pilotta 1.5 m'de 3/3; EXP_NAV_009 koşuyor. Harita inceltmesi güvenlik zinciri → Oğuzhan onayı.
 - Güncel (2026-12-05 sabah): `sim-v0.4` deneme 3 düştü.
   - LiDAR kaybı testi yerli platformda zaman tabanı yüzünden düşüyordu; test sim zamanına alındı, 10/10 (EXP_SURVEY_006 deneme 3, `develop`).
   - Kalan iki düşüş (tarama 1/3, eğim 1/10) EXP_NAV_003 afallama kilitlenmesi; kurtarma kararı Oğuzhan'da.

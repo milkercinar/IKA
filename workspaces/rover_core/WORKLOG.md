@@ -1,5 +1,25 @@
 # Worklog - Rover Core
 
+## 2026-12-05 (öğle/öğleden sonra) - Bütçe kameralarıyla bütün yarım küre: 2 × IMX219-200 simde doğrulandı; POV görünümü; dar geçit adayı P8
+
+- İnsan sorumlu: Oğuzhan Elmas ("tanesi maximum 5 bin TL", "Yeter ki bütün yarımküre lidarı renklendir", "Dar geçit düzeltmelerine devam et", "internetten kameraları denemeden önce nasıl görüntüleri olduklarına dikkat et")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı (dallar `feature/r17-dense-color`, `feature/nav-gaps-p3` … `-p9`)
+- Yapılanlar:
+  - Türkiye'den alınabilir ≤ 5.000 TL kamera kataloğu (`r17_real_cameras.yaml`).
+  - Yoğun renk (düzenli tarama ağı), ağ tabanlı kapsama ölçüsü, düzen aramaları.
+  - EXP_COLOR_007–011:
+    - 008 hiçbir düzen geçmedi (küp yüzü dikiş payı);
+    - 009 H2w/H4m geçti ama lens modeli yanlıştı;
+    - 010 gerçek lensle kapsama tam, yoğunluk 3.9–4.6× (kaldı);
+    - 011 tam çözünürlük modu 1–7 geçti.
+  - Kamera görüntü biçimi araştırması: yalnız IMX219-200 tutarlı.
+  - POV görünümü + örnek betik.
+  - Dar geçit pilotları P5–P9; EXP_NAV_009 ön kaydı ve koşusu.
+- Sonuç:
+  - Renk işleri `develop`'a teslim (yalnız sim gösterimi, sözleşme aynı).
+  - Dar geçit adayı aday dallarda; harita inceltmesi için Oğuzhan'ın onayı bekleniyor.
+
 ## 2026-12-05 (gece/sabah) - sim-v0.4 deneme 3 düştü; LiDAR kaybı testi sim zamanına alındı (10/10); afallama iki düşüşün ortak nedeni
 
 - İnsan sorumlu: Oğuzhan Elmas ("devam et, durma")
