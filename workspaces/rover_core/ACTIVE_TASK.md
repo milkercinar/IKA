@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-04 (akşam)
+- Son güncelleme: 2026-12-05 (sabah)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -46,5 +46,15 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
     - EXP_COLOR_005 DÜŞTÜ: 5 cm montaj konum hatası 3–6.5 doğruluk puanı kaybettiriyor; 1–2 cm pay içinde → gereksinim: kamera montaj konumu ≤ 2 cm bilinmeli.
     - Seçenek belgesi `docs/15_research/HEMISPHERE_SYSTEM_OPTIONS.md` §5.1 sim sonuçlarıyla güncellendi.
   - `sim-v0.4` EXP_RELEASE_005 deneme 3 sürüyor (ön kayıt `fa335c8`, ≥ 9/10): eğim 7/8 tamam. Koşu 7 düştü: 25° doğu rampası eteğinde (27.0, 5.6) harita kapısı dönüşü sıfırladı + RPP önünde çarpışma + sabır aşımı, 49 s sonra hedefe 7.42 m'de iptal; mekanizma EXP_TERRAIN_007'den farklı (o düzeltme `c37bf8c`'de).
-- Sonraki adım: `sim-v0.4` deneme 3 sonuçlarını kaydetmek (eğim koşu 7 incelemesi dahil) → Oğuzhan'ın kararları (EXP_NAV_006 ölçütü, R17 ADR'si ve `develop`'a alınması, `sim-v0.4` terfisi) → R17 konum inceltmesi (çevrimdışı) → rampanın üstünden geçiş → profiller P1–P4. Önceki sıra: rampanın üstünden geçiş (kenara yaklaşıp bakma) → kamera düzenlerinin sim karşılaştırması (R17) → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
+- 2026-12-05 gece/sabah ("devam et, durma"):
+  - `sim-v0.4` deneme 3 (EXP_RELEASE_005) düştü.
+    - Geçenler: eğim 9/10, dağ/pürüz/kaygan/düzlük/eşleme/çukur 10/10, GS backend.
+    - LiDAR kaybı 0/11, tarama 2/3.
+  - LiDAR kaybı sebebi zaman tabanı: test 40 s duvar kesinti istiyordu, yerli platformda bu 36 s sim oldu (kapsayıcıda ~14 s). Test sim zamanına alındı; EXP_SURVEY_006 deneme 3 10/10 geçti, `develop`'ta.
+  - Ayrı bulgu: ≥ ~30 s sim kesintide GLIM toparlanmıyor (güvenli tarafta). Karar Oğuzhan'da.
+  - Tarama 1/3 ve eğim koşu 7: ikisi de EXP_NAV_003 "afallama" kilitlenmesi (engel dibinde RPP "collision ahead" + kurtarmalar düşüyor). Araç oraya sürerek gelmişti; EXP_NAV_003 adayının (`simulate_ahead_time` 0) gerçekçi senaryosu bu. Karar Oğuzhan'da.
+  - R17 (`feature/r17-camera-coverage`):
+    - EXP_COLOR_006 (konum düzeltmesi seçeneği) düştü: konum yalnız yakın nesneli sahnede gözlenebiliyor. Öneri: kalibrasyon taraması kutu/duvar köşesi yanında alınsın.
+    - Renklendirme 3.5 kat hızlandı, çıktı aynı (A 89 ms, C 58 ms / tarama).
+- Sonraki adım: Oğuzhan'ın kararları (afallama kurtarması EXP_NAV_003, uzun LiDAR kesintisinde GLIM toparlanması, EXP_NAV_006 ölçütü, R17 ADR'si) → `sim-v0.4` deneme 4. Önceki: `sim-v0.4` deneme 3 sonuçlarını kaydetmek (eğim koşu 7 incelemesi dahil) → Oğuzhan'ın kararları (EXP_NAV_006 ölçütü, R17 ADR'si ve `develop`'a alınması, `sim-v0.4` terfisi) → R17 konum inceltmesi (çevrimdışı) → rampanın üstünden geçiş → profiller P1–P4. Önceki sıra: rampanın üstünden geçiş (kenara yaklaşıp bakma) → kamera düzenlerinin sim karşılaştırması (R17) → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.

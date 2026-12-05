@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-04 (akşam)
+Son güncelleme: 2026-12-05 (sabah)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-04 (akşam)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-05 sabah): `sim-v0.4` deneme 3 düştü.
+  - LiDAR kaybı testi yerli platformda zaman tabanı yüzünden düşüyordu; test sim zamanına alındı, 10/10 (EXP_SURVEY_006 deneme 3, `develop`).
+  - Kalan iki düşüş (tarama 1/3, eğim 1/10) EXP_NAV_003 afallama kilitlenmesi; kurtarma kararı Oğuzhan'da.
+  - R17: konum düzeltmesi benimsenmedi (EXP_COLOR_006), renklendirme 3.5× hızlı.
 - Güncel (2026-12-04 akşam): R17 yarım küre renklendirme simde kanıtlandı ama `develop`'ta değil (`origin/feature/r17-camera-coverage`; yeni sim kamera konu adları, ADR Proposed): düzen kalibrasyonu EXP_COLOR_002 geçti, R15'e karşı EXP_COLOR_004 geçti, 5 cm montaj konum hatası EXP_COLOR_005'te düştü (gereksinim ≤ 2 cm). Rampa yaklaşımı EXP_NAV_006 benimsenmedi; `develop` çukur mesafesi ölçüt sınırında (0.98–1.06 m), ölçüt sorusu Oğuzhan'da. `sim-v0.4` deneme 3 sürüyor (eğim 7/8).
 - Güncel (2026-12-04 öğleden sonra): Oğuzhan'ın rampa afallaması yeniden üretildi ve düzeltme (gölge hafızası, EXP_NAV_005) tüm ölçütleri geçti ve Oğuzhan'ın onayıyla `develop`'ta.
 - Güncel (2026-12-04 öğle): yön kararı. Ot ve zemin türü görüntü işlemeyle (AI/Perception), RTK kendi UM982 baz istasyonuyla, sıradaki ana iş LiDAR renklendirme + kalibrasyon/360° arayüzü ([plan](../../docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md)). Gece ADR'si kabul edildi.

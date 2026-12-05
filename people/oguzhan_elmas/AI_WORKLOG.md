@@ -4,6 +4,50 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-05 (gece/sabah) — PLATFORM-VEG-065 — sim-v0.4 deneme 3 düştü; LiDAR kaybı testi sim zamanına alındı; R17 konum düzeltmesi ve hız
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP (test düzeltmesi + kayıtlar). R17 işleri yalnız `origin/feature/r17-camera-coverage`'de.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "3b lidara kadar bütün testleri vs. yap bitir düzelt ... Yarına öğlene kadar hiç durma" (2026-12-04), "devam et, durma" (2026-12-05).
+- İstek ve kapsam: `sim-v0.4` kontrol listesini bitirmek, düşüşleri çözmek; R17 testlerini sürdürmek.
+- Başlangıç durumu: `sim-v0.4` deneme 3 koşuyordu (eğim 7/8); R17'de EXP_COLOR_005 düşmüştü (5 cm montaj hatası).
+- Ayrıntılı yapılanlar:
+  - EXP_RELEASE_005 deneme 3 (aday `c37bf8c`, yerli Humble): eğim 9/10; dağ, pürüz, kaygan, düzlük, eşleme, çukur 10/10; GS backend ve ot geçti; **LiDAR kaybı 0/11, tarama 2/3** → düştü, `sim-v0.4` yükseltilmedi.
+  - LiDAR kaybı analizi:
+    - test kesintiyi 40 s duvar saniyesiyle tanımlıyordu; kapsayıcıda ≈ 14 s sim idi, yerli platformda 36 s sim oldu;
+    - GLIM yalnız IMU ile kaydı, köprü dönüşteki 317–3134 m'lik düzeltmeleri doğru biçimde reddetti, tarama `partial` bitti;
+    - test pencereleri sim zamanına alındı (14 / 3.5 / 10.5 s, kapsayıcıdaki değerler), eşikler aynı; EXP_SURVEY_006 deneme 3 **10/10** (konum hatası dönüşte 0.005–0.018 m).
+  - Tarama 1/3 ve eğim koşu 7 analizi: ikisi de EXP_NAV_003 "afallama" kilitlenmesi.
+    - Engel ya da rampa kenarının dibinde RPP her döngüde "collision ahead" verdi, Nav2 kurtarmaları "Collision Ahead" ile düştü, harita kapısı dönmeyi kesti.
+    - Araç oraya sürerek gelmişti; EXP_NAV_003'ün istediği gerçekçi senaryo bu.
+  - Çukur parkuru 10/10, ama en yakın mesafe hendeğe 0.85–1.10 m. Bu, EXP_NAV_006 ölçüt sorusunu destekliyor.
+  - R17: EXP_COLOR_006 (`refine_rig position=True`) düştü.
+    - Yakın nesneli sahnede 5 cm hatada 8/18 → 16/18 düzeldi.
+    - Açık arazide konum gözlenemedi (5–8 cm kaldı).
+    - Seçenek deneysel, varsayılan kapalı.
+    - Öneri: kalibrasyon taraması kutu/duvar köşesi yanında alınsın.
+  - R17 renklendirme 3.5× hızlandı (derinlik tamponu tek yazım + aşındırma), çıktı bit bit aynı: A 89 ms, C 58 ms / tarama (masaüstü tek çekirdek).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `ros2_ws/src/rover_bringup/test/test_sim_survey_lidar.py`, `workspaces/rover_core/experiments/{EXP_SURVEY_006,EXP_RELEASE_005}.md`, `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`, bu dosya;
+  - `feature/r17-camera-coverage`: `rover_colorization/{calibrate.py, colorize.py}`, `scripts/{r17_trans_eval.py, r17_refine_eval.py}`, `test/test_colorization.py`, `EXP_COLOR_006.md`, `HEMISPHERE_SYSTEM_OPTIONS.md`.
+- Kararlar ve contract etkisi: sözleşmeler değişmedi. Güvenlik zinciri ve konum zinciri değişmedi; yalnız testin zaman tabanı düzeltildi (parite).
+- Doğrulama: EXP_SURVEY_006 deneme 3 10/10 (yerli); `test_colorization` 20/20; renklendirme eşitlik denetimi 3/3 düzen; yerel CI doğrulayıcıları 6/6 (teslimden önce).
+- Çalıştırılmayanlar: `sim-v0.4` deneme 4; afallama kurtarması adayının gerçekçi koşuları; uzun kesintide GLIM toparlanması; R17 hızının Jetson'da ölçümü.
+- Git teslimi: `feature/survey-lidar-sim-time` + `docs/morning-2026-12-05` → `origin/develop` fast-forward; `origin/feature/r17-camera-coverage` `f3acbe4`; `main` değişmedi.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD:
+  - afallama kilitlenmesi tarama ve eğimde arada bir görevi bitiriyor;
+  - ≥ ~30 s LiDAR kesintisinden sonra konum kendiliğinden toparlanmıyor;
+  - `parameter_bridge` kapanışta arada −11 ile çöküyor (v04c LiDAR kaybı koşularında).
+- Sonraki adım: Oğuzhan'ın kararları:
+  1. afallama kurtarması (EXP_NAV_003 adayı `simulate_ahead_time` 0, sürerek gelinen senaryoda);
+  2. GLIM toparlanması;
+  3. EXP_NAV_006 ölçütü;
+  4. R17 ADR'si.
+
+  Ardından `sim-v0.4` deneme 4.
+
 ## 2026-12-04 (akşam) — PLATFORM-VEG-065 — R17 yarım küre renklendirme testleri; rampa yaklaşımı ölçümü; sim-v0.4 deneme 3 başladı
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP (yalnız kayıtlar). R17 kodu ve deneyleri `origin/feature/r17-camera-coverage`'de, EXP_NAV_006 `origin/feature/ramp-approach`'ta; `develop` davranışı değişmedi.

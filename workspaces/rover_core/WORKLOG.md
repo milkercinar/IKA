@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-12-05 (gece/sabah) - sim-v0.4 deneme 3 düştü; LiDAR kaybı testi sim zamanına alındı (10/10); afallama iki düşüşün ortak nedeni
+
+- İnsan sorumlu: Oğuzhan Elmas ("devam et, durma")
+- Çalışan: Oğuzhan Elmas
+- Görev: `PLATFORM-VEG-065` devamı (dallar `feature/survey-lidar-sim-time`, `feature/r17-camera-coverage`, `docs/morning-2026-12-05`)
+- Yapılanlar:
+  - EXP_RELEASE_005 deneme 3 sonuçları ve düşüş analizleri.
+  - `test_sim_survey_lidar` pencereleri sim zamanında; EXP_SURVEY_006 deneme 3 10/10.
+  - R17 EXP_COLOR_006 (düştü), renklendirme hızlandırması (çıktı aynı).
+- Sonuç: test düzeltmesi ve kayıtlar `develop`'ta; afallama kurtarması, GLIM toparlanması ve `sim-v0.4` için Oğuzhan'ın kararı bekleniyor.
+
 ## 2026-12-04 (akşam) - R17 renklendirme testleri: düzen kalibrasyonu geçti, 5 cm montaj hatası düştü; rampa yaklaşımı benimsenmedi
 
 - İnsan sorumlu: Oğuzhan Elmas ("3b lidara kadar bütün testleri vs. yap bitir düzelt. Sonra benim onayımı beklemeden ... 3b lidar renklendirmek için olan testlerin hepsini test et. Bütün bir yarım küre lidarı renklendirebilen sistemi bul.")
