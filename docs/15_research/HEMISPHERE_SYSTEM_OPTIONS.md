@@ -2,6 +2,45 @@
 
 Durum: Araştırma, seçenekler (2026-12-04, Oğuzhan Elmas; insan sahibi Oğuzhan Elmas). **Karar değil, envanter değil, satın alma önerisi değil.** Fiyat ve özellikler web aramasından alınmıştır ve sipariş öncesi üreticiden yeniden doğrulanmalıdır. Kamera, lens ve montaj seçimi mekanik/elektrik ekibiyle birlikte yapılır. Yazılım mimarisi [HEMISPHERE_RGB_COLORIZATION.md](HEMISPHERE_RGB_COLORIZATION.md), düzen karşılaştırması [PERCEPTION_DIRECTION_2026-12.md](../13_roadmap/PERCEPTION_DIRECTION_2026-12.md) §5.2 ve `r17_camera_layouts.yaml`'dadır.
 
+## 0. Güncel öneri (2026-12-05 gece; aşağıdaki S1–S4 ve §6'nın yerine geçer)
+
+Karar Oğuzhan'ındır; bu bölüm satın alma yapılmış ya da envanter olduğu anlamına gelmez. S1–S4'teki GMSL2 ve ZED yolları, Oğuzhan'ın 2026-12-05 bütçe kuralıyla (kamera başı ≤ 5000 TL, Türkiye'den alınabilir, Orin NX uyumlu, GMSL2/ZED yok) dışarıda kaldı.
+
+- **Kamera:** 2 × Waveshare IMX219-200. 200° yuvarlak balıkgözü, 8 MP, rolling shutter, MIPI CSI-2.
+  - **Fiyat ve stok:** Robotistan ürün sayfası 2026-12-05 ~22:00'de doğrudan okundu. Stokta, 1.948,54 TL (üstü çizili 2.192,18). Siparişten önce yeniden bakılmalı.
+  - **Görüntü:** yuvarlak, siyah köşeli. Üç bağımsız kaynak aynı şeyi söylüyor: Oğuzhan'ın videosu, satıcı açıklaması, 0.87 mm odak / sensör geometrisi. Üreticinin bu kamerayla çektiği örnek fotoğraf bulunamadı.
+  - **Mercek modeli yayımlanmamış:** eşit uzaklık mı, eşit katı açı mı bilinmiyor. Kamera gelince iç kalibrasyon belirleyecek. Renklendirme yazılımı iki modeli de taşıyor (Kannala-Brandt).
+- **Yerleşim (sim düzeni C2f):**
+  - Direkte, `base_link`'te x 0.60 m, y ±0.10 m, z 0.50 m; yaw ±45°; tam kip 3264 × 2464.
+  - Bunlar simülasyon değerleridir; mekanik CAD ile kesinleşir.
+- **Simülasyon kanıtı:**
+  - EXP_COLOR_011 ve EXP_COLOR_012 A, görülmemiş arazide: kapsama 0.997, renk doğruluğu 0.992, LiDAR'dan 17× yoğun renkli nokta.
+  - Canlı renklendirme pilotunda kapsama medyanı 0.95. Sayılan koşu henüz yapılmadı.
+  - Kalibrasyon aracı (`r17_intrinsic_calib.py`, EXP_COLOR_012 C) 200° merceği iki modelde de öğrendi: 90°'ye kadar açı hatası ≤ 0.11°.
+- **Jetson Orin NX:**
+  - Waveshare kılavuzu Orin NX'i destekliyor; iki kamera `jetson-io` ile "Camera IMX219 Dual" seçilerek açılıyor.
+  - NVIDIA forumunda tek port ve 15→22 pin kablo sorunları bildirilmiş. Önce tek kamerayla masa denemesi yapılmalı.
+- **Kablo:**
+  - CSI şerit kablo yaklaşık 25 cm için tasarlanmış.
+  - Direk ile Jetson arası uzunsa iki yol var:
+    - Robotistan 500 mm 15→22 pin kablo, 234,97 TL. Orin taşıyıcı kartına uyduğu doğrulanmadı.
+    - Arducam LAN uzatma kiti: 10 m'ye kadar, kamera başına bir kit, yaklaşık 50 USD. Türkiye satıcısı bulunamadı.
+- **Sınırlar:**
+  - Rolling shutter yüzünden hareket halinde görüntü eğilir; sürüş telafisi yazılımda var.
+  - Gece ve düşük ışık test edilmedi.
+  - Kubbe öne bakan LiDAR'ın arka iki diliminde nokta yok. Bu kameradan değil, LiDAR montajından kaynaklanıyor.
+  - Renk yalnız görünüştür; hiçbir renk zeminin güvenli olduğu anlamına gelmez.
+- **Kalibrasyon yönergesi:**
+  - Dama tahtasının 30 görüntüsü çekilir; dış halka da dahil edilir. Sonra `r17_intrinsic_calib.py` çalıştırılır.
+  - Çıkan k1 modeli söyler: ≈ −0.04 ise eşit katı açı, ≈ 0 ise eşit uzaklık.
+- **Oğuzhan'ın kararları:**
+  1. İki kameranın siparişi.
+  2. Orin NX taşıyıcı kartının CSI soket tipi ve iki kamera portu olup olmadığı.
+  3. Direk ile Jetson arası mesafe; kablo seçimi buna bağlı.
+  4. R17 kamera konuları için sözleşme 1.6.0 ADR'si.
+
+Kaynaklar: https://www.robotistan.com/jetson-nano-imx219-200-camera ; https://docs.waveshare.com/IMX219-X-Camera/Jetson-Guide ; ayrıntı ve tüm mağaza okumaları `r17_real_cameras.yaml` `night_check_2026_12_05` ve `budget_tr`.
+
 ## 1. "Bütün yarım küreyi renklendiren sistem" neden tek parça değil
 
 Yarım küre LiDAR (Airy adayı: 360° × 90°) için hazır, tek kutu bir "renkli yarım küre" ürünü bulunamadı. Literatürdeki çalışan örnekler hep aynı beş parçadan kurulur (Sensors 2025 dört kamera; OmniColor 360° kamera; Omni-LIVO çoklu kamera):
