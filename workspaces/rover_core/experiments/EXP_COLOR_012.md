@@ -55,6 +55,44 @@ Canlı ölçüm tam simde yapılacak: Gazebo + LiDAR + 2 × IMX219-200 + `r17_li
 
 Önce bir pilot koşulur (sayılmaz). Eşikler pilottan sonra, sayılan koşudan önce bu dosyaya eklenir.
 
+## Hipotez C — 200° merceğin iç kalibrasyonu (koşudan önce sabitlendi, 2026-12-05 ~21:40; sonra değişmez)
+
+Kamera gelince ilk iş iç kalibrasyon olacak. Aracın, izdüşüm modeli bilinmeyen bir 200° merceği doğru öğrendiği bilinmeli. Bu deney kamera gelmeden önce bunu sınar.
+
+**Araçlar:**
+
+- Kamera modeline Kannala-Brandt (KB4) eklendi (`280a836`).
+- `r17_intrinsic_calib.py`: OpenCV balıkgözü kalibrasyonu, aykırı görüntü eleme, daire ölçümü.
+- `r17_intrinsic_sim.py`: dama tahtasını bilinen bir mercekten ışın izleyerek görüntüler.
+  - Kenar yumuşatma 3×3, bulanıklık 0.6 px, gürültü σ 2.
+  - Asal nokta merkezden (+3.7, −2.1) px kaydırılmış.
+
+**Koşu:** iki doğru mercek; IMX219 2×2 birleştirilmiş kip 1640 × 1232, f = 388.4 px, daire 200°.
+
+- **Eşit katı açı** (`--truth equisolid`): daire görüntüye sığar.
+- **Eşit uzaklık** (`--truth equidistant`): daire üstten/alttan kesilir.
+- Her biri 30 görüntü, tohum 1.
+- 9 × 6 iç köşe, 5 cm kare; 0.3–0.8 m mesafe; tahta merkezi eksenden en çok 85°.
+
+**Ölçütler (her iki mercek için):**
+
+| # | Ölçüt | Eşik |
+|---|---|---|
+| C1 | RMS | ≤ 0.5 px |
+| C2 | Odak uzaklığı hatası | ≤ %0.5 |
+| C3 | Açı hatası, eksenden 80°'ye kadar | ≤ 0.1° |
+| C4 | Açı hatası, 90°'ye kadar | ≤ 0.3° |
+| C5 | Ölçülen daire | 200° ± 2° ("aralık dışı" = düştü) |
+
+**Yalnız yazılanlar:** 100°'ye kadar açı hatası (tahtaların ötesi); asal nokta hatası; atılan aykırı görüntüler.
+
+**Karar:**
+
+- C1–C5 geçerse araç gerçek kamera için hazır sayılır (simde).
+- Biri düşerse çekim yönergesi ya da model (örn. double sphere) yeniden düşünülür.
+
+**Duman testi (sayılmaz, 8 görüntü):** RMS 0.27 px (1 aykırı atıldıktan sonra), f 388.5. Daire "aralık dışı" çıktı: merkeze yakın tahtalarla polinom büyük açıda dönüyor. Çekimde dış halka şart.
+
 ## Ortam
 
 - Experiment ID: EXP_COLOR_012
