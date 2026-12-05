@@ -105,6 +105,11 @@ def make(lane):
                                  durability=DurabilityPolicy.TRANSIENT_LOCAL)
             cls.node.create_subscription(OccupancyGrid, "/mapping/traversability",
                                          lambda m: setattr(cls, "trav", m), latched)
+            cls.costmaps = {}
+            if os.environ.get("IKA_DUMP_GRIDS"):  # EXP_NAV_010 diagnosis: grids the gate / RPP / planner read
+                for name in ("local_costmap", "global_costmap"):
+                    cls.node.create_subscription(OccupancyGrid, f"/{name}/costmap",
+                                                 lambda m, n=name: cls.costmaps.__setitem__(n, m), 1)
             cls.nav = ActionClient(cls.node, NavigateToPose, "/navigate_to_pose")
             cls.tf_buffer = Buffer()
             cls.tf_listener = TransformListener(cls.tf_buffer, cls.node)
@@ -165,6 +170,22 @@ def make(lane):
                 self.spin_until(lambda: False, 5.0)
                 return GoalStatus.STATUS_CANCELED
             return result.result().status
+
+        def dump_grids(self, label):
+            out = os.environ.get("IKA_DUMP_GRIDS")
+            if not out:
+                return
+            self.spin_until(lambda: False, 1.0)
+            os.makedirs(out, exist_ok=True)
+            arrs = {"start": np.asarray(self.start), "track": np.asarray(self.track[-400:])}
+            for name, g in [("traversability", self.trav)] + list(self.costmaps.items()):
+                if g is None:
+                    continue
+                arrs[name] = np.array(g.data, dtype=np.int16).reshape(g.info.height, g.info.width)
+                arrs[name + "_info"] = np.array([g.info.resolution, g.info.origin.position.x,
+                                                 g.info.origin.position.y])
+            np.savez_compressed(os.path.join(out, f"{label}.npz"), **arrs)
+            print(f"{tag} grids dumped: {label} {sorted(arrs)}", flush=True)
 
         def lethal_shares(self):
             out = {}
@@ -248,6 +269,7 @@ def make(lane):
                 results.append((label, status, err))
                 print(f"{tag} {label}: status {status}, {time.monotonic() - started:.0f} s wall, end ({end[1]:.2f}, "
                       f"{end[2]:.2f}, z {end[3]:.2f}), {err:.2f} m from the goal", flush=True)
+                self.dump_grids(label)
                 if label == "a_lane_end":
                     self.spin_until(lambda: False, 3.0)
                     lethal = self.lethal_shares()
