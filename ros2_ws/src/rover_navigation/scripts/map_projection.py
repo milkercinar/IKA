@@ -621,9 +621,9 @@ class MapProjection(Node):
         self.refined_open = int(opened.sum())
         return fine
 
-    def message(self, data, res=None):
+    def message(self, data, res=None, stamp=None):
         grid = OccupancyGrid()
-        grid.header.stamp = self.get_clock().now().to_msg()
+        grid.header.stamp = stamp if stamp is not None else self.get_clock().now().to_msg()
         grid.header.frame_id = "map"
         grid.info.resolution = float(self.res if res is None else res)
         grid.info.width = grid.info.height = data.shape[0]
@@ -649,6 +649,9 @@ class MapProjection(Node):
         if not np.isfinite(self.lowest).any():
             return
         occupancy, traversability = self.grids()
+        # Both grids of one cycle carry one stamp, so a consumer can pair them (EXP_NAV_011: test_sim_mapping
+        # test_6 compared /mapping/map and /mapping/traversability from different cycles).
+        stamp = self.get_clock().now().to_msg()
         if self.refine > 1:
             # EXP_NAV_011 P12: /mapping/map on the same (finer) geometry as /mapping/traversability, as the
             # projection grids share their geometry (test_sim_mapping test_5; EXP_NAV_009 finding).
@@ -657,11 +660,11 @@ class MapProjection(Node):
             f = self.refine
             fine_occ = np.repeat(np.repeat(occupancy, f, axis=0), f, axis=1)
             fine_occ[(fine_occ == 100) & (self.fine_trav >= 0) & (self.fine_trav < 100)] = 0
-            self.map_pub.publish(self.message(fine_occ, self.res / f))
-            self.trav_pub.publish(self.message(self.fine_trav, self.res / self.refine))
+            self.map_pub.publish(self.message(fine_occ, self.res / f, stamp))
+            self.trav_pub.publish(self.message(self.fine_trav, self.res / self.refine, stamp))
         else:
-            self.map_pub.publish(self.message(occupancy))
-            self.trav_pub.publish(self.message(traversability))
+            self.map_pub.publish(self.message(occupancy, stamp=stamp))
+            self.trav_pub.publish(self.message(traversability, stamp=stamp))
         self.points_pub.publish(self.voxel_cloud())
 
 
