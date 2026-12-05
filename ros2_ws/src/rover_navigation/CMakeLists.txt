@@ -52,6 +52,7 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_terrain_hazards test/test_terrain_hazards.py TIMEOUT 120)
   ament_add_pytest_test(test_lio_map_bridge test/test_lio_map_bridge.py TIMEOUT 120)
+  ament_add_pytest_test(test_map_projection_refine test/test_map_projection_refine.py TIMEOUT 120)
   find_package(ament_cmake_gtest REQUIRED)
   # EXP_TERRAIN_005 near-field ground filter (header-only logic used by lidar_self_filter).
   ament_add_gtest(test_ray_ground_filter test/test_ray_ground_filter.cpp)

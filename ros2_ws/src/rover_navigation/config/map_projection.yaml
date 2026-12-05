@@ -7,6 +7,9 @@
 map_projection:
   ros__parameters:
     resolution_m: 0.2
+    # EXP_NAV_008 candidate P3: /mapping/traversability published 2x finer (0.1 m); a sub-cell of an obstacle-band
+    # cell opens where it saw ground and (almost) no band return (map_projection.refine_obstacles). 1 = off.
+    obstacle_refine: 2
     size_m: 60.0                 # square grid centered on the map origin
     z_min_m: -3.0                # vertical bins of every cell (map z)
     z_max_m: 5.0

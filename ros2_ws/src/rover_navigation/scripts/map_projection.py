@@ -40,7 +40,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
-from scipy.ndimage import distance_transform_edt, label, minimum_filter, uniform_filter
+from scipy.ndimage import distance_transform_edt, label, maximum_filter, minimum_filter, uniform_filter
 from sensor_msgs.msg import PointCloud2
 from sensor_msgs_py import point_cloud2
 from std_msgs.msg import Header
@@ -229,6 +229,18 @@ class MapProjection(Node):
         self.anchor_sum = np.zeros((self.cells, self.cells), dtype=np.float64)
         self.anchor_n = np.zeros((self.cells, self.cells), dtype=np.uint8)
         self.cx, self.cy = th.cell_centres((self.cells, self.cells), self.origin, self.res)
+        # EXP_NAV_008 (Oğuzhan 2026-12-05: "iki cismin arasından geçemiyor"): obstacle cells refined. Everything is
+        # still decided on res_m cells; /mapping/traversability is published obstacle_refine times finer, and a
+        # sub-cell of a cell made lethal only by the obstacle band opens when that sub-cell itself saw ground and
+        # fewer than min_obstacle_scans scans ever returned in the band there (the part of the cell beside a wall
+        # face). Steps, shadows, steep slopes, unknown cells and sub-cells with no ground return keep the cell's
+        # value. 1 = off (former behaviour).
+        self.refine = max(1, int(param("obstacle_refine", 1)))
+        if self.refine > 1:
+            self.fcells = self.cells * self.refine
+            self.fine_voxels = np.zeros((self.fcells, self.fcells, self.bins), dtype=np.uint8)
+            self.fine_scans = np.zeros((self.fcells, self.fcells), dtype=np.uint8)
+            self.refined_open = 0
         self.rng = np.random.default_rng(0)
         self.pending = None
         self.cover = th.PermeableCover(self.origin, self.res, self.cells, **cover_args) if cover_on else None
@@ -325,6 +337,15 @@ class MapProjection(Node):
         iy = np.floor((in_map[:, 1] - self.origin) / self.res).astype(int)
         iz = np.floor((in_map[:, 2] - self.z_min) / self.z_bin).astype(int)
         keep = (ix >= 0) & (ix < self.cells) & (iy >= 0) & (iy < self.cells) & (iz >= 0) & (iz < self.bins)
+        if self.refine > 1:
+            fres = self.res / self.refine
+            fx = np.clip(np.floor((in_map[keep, 0] - self.origin) / fres).astype(int), 0, self.fcells - 1)
+            fy = np.clip(np.floor((in_map[keep, 1] - self.origin) / fres).astype(int), 0, self.fcells - 1)
+            fv = np.unique((fy * self.fcells + fx) * self.bins + iz[keep])
+            fc = np.unique(fv // self.bins)
+            flat_fv, flat_fc = self.fine_voxels.reshape(-1), self.fine_scans.reshape(-1)
+            flat_fv[fv] = np.minimum(flat_fv[fv].astype(np.int16) + 1, 255)
+            flat_fc[fc] = np.minimum(flat_fc[fc].astype(np.int16) + 1, 255)
         ix, iy, iz, z = ix[keep], iy[keep], iz[keep], in_map[keep, 2].astype(np.float32)
         np.minimum.at(self.lowest, (iy, ix), z)
         close = close[keep]
@@ -550,6 +571,10 @@ class MapProjection(Node):
         if self.clear_own_margin >= 0.0 and self.base_pose is not None:
             th.release_own_footprint(traversability, self.cx, self.cy, self.base_pose, self.self_box_min[:2],
                                      self.self_box_max[:2], self.clear_own_margin)
+        if self.refine > 1:
+            band_lethal = ((obstacle | (obstacle_map & ~climbable)) & ~step & ~shadow & ~(self.too_steep & ground_seen)
+                           & (traversability == 100))
+            self.fine_trav = self.refine_obstacles(traversability, band_lethal, ground)
         if self.debug_dir:
             self.debug_count += 1
             np.savez_compressed(os.path.join(self.debug_dir, f"layers_{self.debug_count:04d}.npz"),
@@ -567,12 +592,39 @@ class MapProjection(Node):
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
 
-    def message(self, data):
+    def refine_obstacles(self, traversability, band_lethal, ground):
+        """The traversability grid obstacle_refine times finer (see __init__); returns the fine grid."""
+        f = self.refine
+        fine = np.repeat(np.repeat(traversability, f, axis=0), f, axis=1)
+        pi, pj = np.nonzero(band_lethal & np.isfinite(ground))
+        if not len(pi):
+            return fine
+        t = traversability.astype(np.int16)
+        neighbour = maximum_filter(np.where((t >= 0) & (t < 100), t, -1), size=3, mode="constant", cval=-1)[pi, pj]
+        has = neighbour >= 0                       # only beside known drivable ground (not inside a large object)
+        pi, pj, neighbour = pi[has], pj[has], neighbour[has]
+        if not len(pi):
+            return fine
+        a = np.arange(f)
+        FY = np.broadcast_to((pi[:, None] * f + a[None, :])[:, :, None], (len(pi), f, f))
+        FX = np.broadcast_to((pj[:, None] * f + a[None, :])[:, None, :], (len(pi), f, f))
+        vox = self.fine_voxels[FY, FX]                                   # (K, f, f, bins)
+        bottom = self.z_min + np.arange(self.bins) * self.z_bin
+        h = bottom[None, None, None, :] - ground[pi, pj][:, None, None, None]
+        band = np.where((h >= self.obstacle_min) & (h < self.obstacle_max), vox, 0).max(axis=3)
+        floor = np.where((h > -self.obstacle_min) & (h < self.obstacle_min), vox, 0).max(axis=3)
+        opened = (band < self.min_scans) & (floor >= self.min_voxel_scans)
+        k = np.broadcast_to(neighbour[:, None, None], opened.shape)
+        fine[FY[opened], FX[opened]] = k[opened].astype(np.int8)
+        self.refined_open = int(opened.sum())
+        return fine
+
+    def message(self, data, res=None):
         grid = OccupancyGrid()
         grid.header.stamp = self.get_clock().now().to_msg()
         grid.header.frame_id = "map"
-        grid.info.resolution = float(self.res)
-        grid.info.width = grid.info.height = self.cells
+        grid.info.resolution = float(self.res if res is None else res)
+        grid.info.width = grid.info.height = data.shape[0]
         grid.info.origin.position.x = grid.info.origin.position.y = float(self.origin)
         grid.info.origin.orientation.w = 1.0
         grid.data = data.ravel().tolist()
@@ -596,7 +648,10 @@ class MapProjection(Node):
             return
         occupancy, traversability = self.grids()
         self.map_pub.publish(self.message(occupancy))
-        self.trav_pub.publish(self.message(traversability))
+        if self.refine > 1:
+            self.trav_pub.publish(self.message(self.fine_trav, self.res / self.refine))
+        else:
+            self.trav_pub.publish(self.message(traversability))
         self.points_pub.publish(self.voxel_cloud())
 
 
