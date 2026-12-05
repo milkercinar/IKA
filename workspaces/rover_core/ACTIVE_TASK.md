@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-05 (gece, 22:40)
+- Son güncelleme: 2026-12-06 (gece, 00:30)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -77,6 +77,14 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
       - `test_sim_mapping` test_6 düştü (`develop` geçti).
       - Çukur 0.95–0.98 m; `develop` 1.06–1.25 m.
     - P13 (+ iki ızgaraya aynı damga, testte aynı döngü çifti) EXP_NAV_012'de koşuyor (`feature/nav-gaps-p13`).
+- 2026-12-05/06 gece 22:40–00:30:
+  - R17 tamamlandı (simde): EXP_COLOR_012 B düştü (kayalıkta eksik yüz seti, %6.4). Düzeltmeden sonra **EXP_COLOR_013 geçti**: 4 arazi, B1–B7. Renklendirici düzeltmeleri `develop`'ta.
+  - Dar geçit (EXP_NAV_013):
+    - P16 düşürüldü.
+    - Tanı: dönüşte daralma, engel bandının alt hücre kuralından.
+    - P17 (alt hücre oylaması) daralmayı gideriyor; P18 (P17 + Hybrid-A*) 12 koşuda 7/12.
+    - Sonuç: 1.5 m geçit güvenlik payının sınırında (her yanda 0.16 m). Karar seçenekleri EXP_NAV_013 "Genel sonuç"ta.
+  - EXP_RELEASE_005 deneme 4 (güncel `develop` `5fb1a4c`) koşuyor; yalnız sınama.
 - 2026-12-05 gece 21:50–22:40 (Oğuzhan: "sabah saat 10a kadar durmadan çalış. benden onay bekleme"):
   - EXP_NAV_012 **P13 benimsenmedi** (geçit 5/9; damga eşleme `test_sim_mapping`'i 3/3 düzeltti).
   - EXP_NAV_013 pilotları:

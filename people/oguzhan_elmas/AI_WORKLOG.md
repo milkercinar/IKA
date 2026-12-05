@@ -4,6 +4,63 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-06 (gece, 22:40–00:30) — R17 + PLATFORM-VEG-065 — EXP_COLOR_012 B / EXP_COLOR_013 geçti; EXP_NAV_013 P16–P18; sim-v0.4 deneme 4 başladı
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP.
+  - `develop`'ta: renklendirici düzeltmeleri, deney kayıtları ve belgeler.
+  - Aday dallarda kalanlar (güvenlik zinciri ve gezinme değişiklikleri, onaysız `develop`'a girmez): `feature/nav-gaps-p16`, `-p17`, `-p18`, `-p13-diag2`.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "sabah saat 10a kadar durmadan çalış. benden onay bekleme". Kamera bilgileri: "normal bir balıkgözü davranışı yapıyor", "2 csi girisi var", kamera–Jetson "baya mesafe".
+- İstek ve kapsam: LiDAR renklendirmenin bitirilmesi, dar geçit, gece boyunca testler.
+- Başlangıç durumu:
+  - canlı renklendirici düzeltmesi (`6f37095`) yalnız pilot 2'de denenmişti;
+  - P16 pilotu koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Pilot 3:** tam pencere renklendi, ama bir yan eksik kaldı → kamera başına 3 kare (`8eccdca`).
+  - **Pilot 4:** temiz.
+  - **EXP_COLOR_012 B:** sayılan 4 arazi; kayalıkta B4 %6.4 → DÜŞTÜ. Neden eksik yüz setiyle boyama → geç yüz beklemesi (`99f6a32`).
+  - **EXP_COLOR_013:** aynı eşiklerle tekrar → 4/4 GEÇTİ. Ardından başlangıç düzeltmesi (`80230c4`, `develop`).
+  - **Dar geçit:**
+    - P16 (geri çekilme 0.8 m) 2/6, düşürüldü.
+    - 32 koşuluk dönüş–açıklık tablosu.
+    - `/mapping/map` kaydı ile tanı: daralma engel bandının alt hücre kuralından.
+    - P17 (alt hücre oylaması, `obstacle_refine_ratio`, birim testi): w150 dönüşte 3/3, açıklık 1.30; o150 0/3 (açılı giriş).
+    - P18 (P17 + Hybrid-A*) 12 koşuda 7/12.
+    - Genel sonuç ve karar seçenekleri EXP_NAV_013'e yazıldı.
+  - **Kamera:** Oğuzhan'ın bilgileri `HEMISPHERE_SYSTEM_OPTIONS.md` §0'a işlendi; 1 m CSI kablo seçenekleri internetten araştırıldı.
+  - **EXP_RELEASE_005 deneme 4:** ön kayıt (`5fb1a4c`) ve başlatma.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`:
+    - `ros2_ws/src/rover_colorization/scripts/{r17_live_colorize,r17_live_probe}.py`;
+    - `workspaces/rover_core/experiments/{EXP_COLOR_012,EXP_COLOR_013,EXP_NAV_013,EXP_RELEASE_005}.md`;
+    - `docs/15_research/HEMISPHERE_SYSTEM_OPTIONS.md`;
+    - kayıtlar; bu dosya.
+  - Aday dallar:
+    - `ros2_ws/src/rover_navigation/{scripts/map_projection.py,config/map_projection.yaml,config/nav2_simulation.yaml,behavior_trees/navigate_to_pose.xml,test/test_map_projection_refine.py}`;
+    - `ros2_ws/src/rover_bringup/test/lane_course.py`.
+- Kararlar ve contract etkisi:
+  - ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmedi.
+  - Güvenlik zinciri `develop`'ta değişmedi.
+  - EXP_COLOR_012 B ön kayıt kuralıyla "düştü" yazıldı; tekrar ayrı deney (EXP_COLOR_013) olarak ön kaydedildi.
+- Doğrulama:
+  - `rover_colorization` 26/26; `rover_navigation` 54/54 (P17 dalı); yerel CI doğrulayıcıları 6/6.
+  - EXP_COLOR_013 sayılan 4 koşu geçti.
+- Çalıştırılmayanlar:
+  - P17/P18 sayılan deney ve gerilemeleri;
+  - Jetson'da renklendirme süresi;
+  - fiziksel test.
+- Git teslimi:
+  - `origin/develop` `5fb1a4c`'ye kadar hızlı ileri (`night/deliver-3`, renklendirme commit'leri cherry-pick).
+  - Aday dallar `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD:
+  - 1.5 m geçit güvenilir değil.
+  - Görüntü konuları en iyi çaba QoS; kare düşmesi eksik set üretebilir.
+  - 1 m CSI kablo doğrulanmadı.
+  - EXP_NAV_003 kilitlenmesi deneme 4'ü sınırda bırakabilir.
+- Sonraki adım: deneme 4 sonucu ve kaydı; sabah 10:00 raporu (kararlar: 1.5 m geçit seçenekleri, P17, kamera/kablo siparişi, sözleşme 1.6.0, EXP_NAV_003 kurtarması, `sim-v0.4`).
+
 ## 2026-12-05 (gece, 21:50–22:40) — PLATFORM-VEG-065 + R17 — EXP_NAV_012/013, EXP_COLOR_012 A/C, canlı renklendirme düzeltmeleri, kamera önerisi
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP. İçerik:

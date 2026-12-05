@@ -1,5 +1,28 @@
 # Worklog - Rover Core
 
+## 2026-12-06 (gece, 22:40–00:30) - EXP_COLOR_012 B / EXP_COLOR_013, EXP_NAV_013 P16–P18, sim-v0.4 deneme 4
+
+- İnsan sorumlu: Oğuzhan Elmas ("sabah saat 10a kadar durmadan çalış. benden onay bekleme")
+- Çalışan: Oğuzhan Elmas
+- Yapılanlar:
+  - Canlı renklendirme:
+    - pilot 3–4;
+    - EXP_COLOR_012 B sayılan koşu (DÜŞTÜ: kayalık B4);
+    - eksik yüz bekleme düzeltmesi;
+    - EXP_COLOR_013 (GEÇTİ, 4/4);
+    - başlangıç düzeltmesi.
+  - Dar geçit:
+    - P16 pilotu (2/6);
+    - dönüş başarısı–açıklık tablosu (1.30 m %83, 1.20 m %46);
+    - `/mapping/map` tanısı;
+    - P17 (alt hücre oylaması, birim testi);
+    - P18 12 koşu (7/12);
+    - genel sonuç.
+  - Oğuzhan'ın kamera bilgileri (normal balıkgözü, 2 CSI, ≈ 1 m) belgeye işlendi; 1 m kablo araştırıldı.
+  - EXP_RELEASE_005 deneme 4 ön kaydı ve başlatılması.
+- Doğrulama: `rover_colorization` 26/26; `rover_navigation` 54/54 (P17 dalı); doğrulayıcılar 6/6; çıktılar `~/ika_r18_runs/{color012,color013,nav016p,nav013d,nav017p,nav018p,nav018q,v04d}/`.
+- Sonraki: deneme 4 sonucu; sabah raporu.
+
 ## 2026-12-05 (gece, 21:50–22:40) - EXP_NAV_012/013, EXP_COLOR_012 A/C, canlı renklendirme düzeltmeleri, kamera önerisi
 
 - İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar testlere devam et, lidar renklendirmeyi netleştirip bitir", "sabah saat 10a kadar durmadan çalış. benden onay bekleme")
