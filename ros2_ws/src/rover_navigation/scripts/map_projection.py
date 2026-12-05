@@ -652,8 +652,12 @@ class MapProjection(Node):
         if self.refine > 1:
             # EXP_NAV_011 P12: /mapping/map on the same (finer) geometry as /mapping/traversability, as the
             # projection grids share their geometry (test_sim_mapping test_5; EXP_NAV_009 finding).
+            # A sub-cell refine_obstacles opened is free in both grids (an obstacle cell stays lethal in
+            # traversability, test_sim_mapping test_6).
             f = self.refine
-            self.map_pub.publish(self.message(np.repeat(np.repeat(occupancy, f, axis=0), f, axis=1), self.res / f))
+            fine_occ = np.repeat(np.repeat(occupancy, f, axis=0), f, axis=1)
+            fine_occ[(fine_occ == 100) & (self.fine_trav >= 0) & (self.fine_trav < 100)] = 0
+            self.map_pub.publish(self.message(fine_occ, self.res / f))
             self.trav_pub.publish(self.message(self.fine_trav, self.res / self.refine))
         else:
             self.map_pub.publish(self.message(occupancy))
