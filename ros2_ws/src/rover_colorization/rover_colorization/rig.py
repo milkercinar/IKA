@@ -37,13 +37,15 @@ def build(layout: dict, cfg: dict, dims: dict, face_px: int = 1024, include_rear
             continue
         T = camera_extrinsic(c["xyz"], c["yaw_deg"], c["elev_deg"], T_bl)
         if c["model"] == "pinhole":
-            w, h = pinhole_size(cfg["sensor_px"], c["fov_deg"])
+            # A real product (r17_real_cameras.yaml) keeps its own sensor size; square pixels and the horizontal FOV
+            # set f, as Gazebo renders it (ZED X One GS: 1920 x 1200 at 110 deg gives ~83.5 deg vertical vs 80 listed).
+            w, h = c["sensor_px"] if "sensor_px" in c else pinhole_size(cfg["sensor_px"], c["fov_deg"])
             cams[name] = Camera.from_fov(name, "pinhole", w, h, c["fov_deg"][0], T)
             renders.append({"name": name, "camera": name, "xyz": list(c["xyz"]),
                             "R": link_rotation(c["yaw_deg"], c["elev_deg"]), "hfov_deg": c["fov_deg"][0],
                             "width": w, "height": h})
         else:
-            w, h = cfg["sensor_px"]
+            w, h = c.get("sensor_px", cfg["sensor_px"])
             # Square pixels: the lens' horizontal FOV sets f; the sensor height crops the vertical (1920 x 1200 and
             # 190 deg give ~119 deg); corners past the 190 deg image circle stay black.
             cams[name] = Camera.from_fov(name, "equidistant", w, h, c["fov_deg"][0], T)

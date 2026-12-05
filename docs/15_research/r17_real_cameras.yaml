@@ -1,0 +1,72 @@
+schema_version: "0.1"
+status: research_candidates_not_selected_not_in_inventory
+# R17 real camera candidates (Oğuzhan 2026-12-05: "İnternetten gerçekten alabileceğimiz kameraları araştır, bu kameraların
+# özelliklerine göre bir renklendirme yap"). Values are copied from vendor/store pages found by web search on
+# 2026-12-05 (vendor pages, not datasheets checked line by line; prices change). Nothing here is bought, chosen or
+# verified on hardware. The simulation uses only sensor size, field of view, frame rate and shutter type.
+accessed: "2026-12-05"
+cameras:
+  zed_x_one_gs_wide:
+    vendor: Stereolabs
+    product: ZED X One GS (Wide lens, SKU ZED-4120 per store page)
+    sensor: onsemi AR0234, 1/2.6", 3.0 um pixels, colour, global shutter
+    sensor_px: [1920, 1200]
+    fps: 60
+    fov_deg: {h: 110, v: 80, d: 120}     # store pages: 120(D) x 110(H) x 80(V); some regions 120.8 x 110 x 79.6
+    lens_model_for_sim: pinhole          # wide rectilinear-like lens; real distortion not modelled
+    interface: GMSL2
+    price_usd: 399                       # store page "US$399" / category page "From US$380"
+    sources:
+      - https://www.stereolabs.com/store/products/zed-x-one-gs
+      - https://www.stereolabs.com/products/zed-x-one
+      - https://www.mouser.lt/datasheet/3/6026/1/ZED_X_One_Datasheet_v2.pdf
+  waveshare_isx031_h190:
+    vendor: Waveshare
+    product: ISX031-GMSL-Camera-H190
+    sensor: Sony ISX031, 1/2.4", 3.0 um pixels, colour, rolling shutter, HDR, built-in ISP
+    sensor_px: [1920, 1536]
+    fps: 30
+    fov_deg: {h: 197, v: 162.3}
+    lens_model_for_sim: equidistant      # fisheye; equidistant f = 960 px / (197/2 deg) gives ~158 deg over 1536 px
+    interface: GMSL2 (MAX96717 serializer built in, Fakra, 9-12/16 V PoC)
+    protection: IP67
+    jetson: "vendor driver notes list Jetson Orin Nano / Orin NX"
+    price_usd: 469.99                    # shared product-page listing; confirm on the H190 SKU
+    sources:
+      - https://www.waveshare.com/isx031-gmsl-camera-h100.htm?sku=33903
+      - https://docs.waveshare.com/ISX031-GMSL-Camera-HX
+  sensing_sg3s_isx031c_gmsl2f:
+    vendor: SENSING
+    product: SG3S-ISX031C-GMSL2F (190 deg)
+    sensor: Sony ISX031, colour, HDR, built-in ISP, external trigger
+    fov_deg: {h: 196, v: 154}
+    interface: GMSL2
+    operating_temp_c: [-40, 85]
+    price_usd: null                      # not found
+    sources: ["search result summary 2026-12-05 (vendor page); driver repo for Orin Nano/NX, JetPack 6.2"]
+  econ_sturdecam31:
+    vendor: e-con Systems
+    product: STURDeCAM31 (STURDeCAM31_CUONX for Orin NX / Nano)
+    sensor: Sony ISX031, 1/2.42", 120 dB HDR, colour
+    sensor_px: [1920, 1536]
+    fps: 60
+    fov_deg: {h: 54.04, v: 42.86, d: 70.17}   # default lens; wide option 128.7(H) x 98.7(V) x 170.1(D) on request
+    interface: GMSL2, Fakra, up to 15 m coax; "up to four cameras" on Orin NX / Nano per listing
+    protection: IP69K
+    price_usd: null
+    sources:
+      - https://www.e-consystems.com/nvidia-cameras/jetson-orin-nx-cameras/3mp-sony-isx031-120db-hdr-camera.asp
+      - https://e-consystems.com/camera-modules/sony-isx031-ip69k-gmsl2-hdr-camera.asp
+  arducam_imx900_gmsl2:
+    vendor: Arducam
+    product: 3.2MP IMX900 global shutter GMSL2 kit
+    sensor: Sony IMX900, 3.2 MP, colour, global shutter
+    sensor_px: null                      # readout mode / frame rate not confirmed by the pages found
+    fov_deg: {h: 125, d: 152}
+    interface: GMSL2, up to 15 m
+    note: "several listings say pre-release / trial production; contact sales"
+    price_usd: null
+    sources:
+      - https://www.arducam.com/arducam-3-2mp-imx900-4-camera-module-global-shutter-gmsl2-camera-kit.html
+lidar_reference:
+  robosense_airy: "96 ch, 360 x 90 deg, 0.4 deg H, 10 Hz (sensor_models.yaml); ~86 k points per scan in the simulation"

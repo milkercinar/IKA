@@ -34,3 +34,26 @@ layouts:
       fish_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -65, elev_deg: 10, model: fisheye, fov_deg: [190, 140]}
       front:      {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -10, model: pinhole, fov_deg: [100, 70]}
       rear_stereo:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -15, model: pinhole, fov_deg: [90, 60], rear: true}
+  # 2026-12-05 (Oğuzhan: "gerçekten alabileceğimiz kameralar"): layouts built only from products in
+  # r17_real_cameras.yaml, each camera with that product's sensor size and field of view (sensor_px per camera).
+  # Mount points reuse the placeholder positions above: no mount is designed or measured. Orin NX GMSL2 carriers
+  # take 4 cameras (8-camera carriers exist, HEMISPHERE_SYSTEM_OPTIONS.md S2); all three stay at 4.
+  R1_zedgs_4:
+    title: "R1 — 4 x ZED X One GS Wide (110x80, global shutter, 1920x1200): ön, sol, sağ, arka"
+    cameras:
+      front: {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide}
+      left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide}
+      right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide}
+      rear:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide, rear: true}
+  R2_isx031_fish_2:
+    title: "R2 — 2 x ISX031 H190 balıkgözü (197x162, rolling shutter, 1920x1536): sol + sağ"
+    cameras:
+      fish_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: 0, model: fisheye, fov_deg: [197, 162.3], sensor_px: [1920, 1536], product: waveshare_isx031_h190}
+      fish_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: 0, model: fisheye, fov_deg: [197, 162.3], sensor_px: [1920, 1536], product: waveshare_isx031_h190}
+  R3_mixed_4:
+    title: "R3 — 2 x ISX031 H190 balıkgözü + ön ve arka ZED X One GS Wide"
+    cameras:
+      fish_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: 0, model: fisheye, fov_deg: [197, 162.3], sensor_px: [1920, 1536], product: waveshare_isx031_h190}
+      fish_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: 0, model: fisheye, fov_deg: [197, 162.3], sensor_px: [1920, 1536], product: waveshare_isx031_h190}
+      front: {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide}
+      rear:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -20, model: pinhole, fov_deg: [110, 80], sensor_px: [1920, 1200], product: zed_x_one_gs_wide, rear: true}
