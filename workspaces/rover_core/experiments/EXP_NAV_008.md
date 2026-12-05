@@ -102,4 +102,33 @@ Karar kuralı:
 
 ## Sonuç
 
-(koşudan sonra)
+### Koşu, kısım a (2026-12-05 12:30–12:56, P3 `93ab2fe`, zincir `chain51a`) — **geçmedi**, P3 benimsenmez
+
+| Şerit | Koşular | Geçen |
+|---|---|---|
+| w150 | düştü (dönüş), geçti, düştü (aralığın içinde kaldı) | 1/3 |
+| w180 | geçti, geçti | 2/2 |
+| o150 | düştü, düştü (girişte, x ≈ 147.7) | 0/2 |
+| **Toplam** | | **3/7, ölçüt ≥ 6/7 düştü** |
+
+- Duvar teması: bütün koşularda 0. En yakın gövde boşluğu 0.25–0.45 m.
+- Negatif engel (P3 ×1): `PASSED`. Gövde izi çukur/hendekte 0, en yakın 0.87 m / 1.05 m. `develop` karşılaştırması aşağıdaki kısımda.
+- Ölçüt 1 düştüğü için gerileme koşuları (ölçüt 2) karar için gereksiz; koşulmadı.
+
+Düşüş biçimleri:
+
+- **w150 koşu 3:** araç açıklığın içinde (x 148.66) kilitlendi.
+  - RPP "collision ahead" verdi (183 kez).
+  - Spin "Collision Ahead" ile çıktı.
+  - Harita kapısı dönüşü kesti ("mapped obstacle in the turning sweep").
+  - Backup "Collision Ahead - Exiting DriveOnHeading" ile çıktı.
+  - Payla büyütülmüş iz aralığın içinde ölümcül hücreye değdiği için her davranış kendini durdurdu.
+- **o150:** girişte durdu (yana dönerek hizalanma payı yok).
+
+Yorum:
+
+- Mevcut güvenlik zarfıyla (yerel pay 0.10, ön durma bölgesi ±0.486) güvenilir geçiş 1.8 m'de.
+- 1.5 m ara sıra geçiliyor. Daha darı için güvenlik zarfına dokunmak gerekiyor. Bu Oğuzhan'ın kararıdır.
+- Kısım b, onay kararı için bilgi toplar:
+  - `develop` negatif tabanı;
+  - P4 (yerel pay 0.05) w130 ×3, w120 ×2, w150 ×2, o150 ×2.
