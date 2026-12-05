@@ -104,7 +104,7 @@ def yard(a, dims, cfg, T_bl):
         cams = {n: c for n, c in cams.items() if n in imgs}
         masks = {n: bodymask.mask(c, shapes, T_bl) for n, c in cams.items()}
         t = time.time()
-        rgb, src, _, _ = colorize.colorize(pts, cams, imgs, masks=masks)
+        rgb, src, _, _ = colorize.colorize(pts, cams, imgs, margin=a.margin, masks=masks)
         t_pts = time.time() - t
         use = cls_all >= 0
         pred, med = ev.classify(rgb[use], src[use], cls_all[use], ncls)
@@ -125,7 +125,7 @@ def yard(a, dims, cfg, T_bl):
         acc_dense = float((colour_of[dpred] == colour_of[dcls[du]]).mean()) if du.any() else None
         ho = holdout(cams, organized(scan, keep), masks, a.step, mesh_kw(a, T_bl))
         front = {n: c for n, c in cams.items() if not layout["cameras"][n].get("rear")}
-        cov = dense.coverage_mesh(organized(scan, keep), front, step=2, masks=masks, **mesh_kw(a, T_bl))
+        cov = dense.coverage_mesh(organized(scan, keep), front, step=2, masks=masks, margin=a.margin, **mesh_kw(a, T_bl))
         out[key] = {"coverage_mesh": round(float(cov[keep].mean()), 4),"points_painted": int((src >= 0).sum()), "dense_points": int(len(dp)),
                     "ratio": round(len(dp) / max(int((src >= 0).sum()), 1), 2),
                     "accuracy_points": round(acc_pts, 4), "accuracy_dense": round(acc_dense, 4) if acc_dense else None,
@@ -214,7 +214,7 @@ def drive_eval(a, dims, cfg, T_bl):
             continue
         sm = {n: masks[n] for n in sc} if masks else None
         t = time.time()
-        rgb, src, _, _ = colorize.colorize(P, sc, si, masks=sm)
+        rgb, src, _, _ = colorize.colorize(P, sc, si, margin=a.margin, masks=sm)
         t_pts = time.time() - t
         t = time.time()
         dp, dc, _ = dense.dense_points_grid(S, sc, si, step=a.step, masks=sm, **mesh_kw(a, T_bl))
@@ -235,7 +235,7 @@ def drive_eval(a, dims, cfg, T_bl):
                "sky_share_points": sky_share(rgb[painted]), "sky_share_dense": sky_share(dc)}
         if S.ndim == 3:
             fin_s = np.isfinite(S.reshape(-1, 3)).all(1)
-            row["coverage_mesh"] = round(float(dense.coverage_mesh(S, sc, step=2, masks=sm, **mesh_kw(a, T_bl))[fin_s]
+            row["coverage_mesh"] = round(float(dense.coverage_mesh(S, sc, step=2, masks=sm, margin=a.margin, **mesh_kw(a, T_bl))[fin_s]
                                                 .mean()), 4)
         ho = holdout(sc, S, sm, a.step, mesh_kw(a, T_bl))
         if ho:
@@ -277,6 +277,8 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--layouts", default="R1_zedgs_4,R2_isx031_fish_2,R3_mixed_4")
     ap.add_argument("--step", type=int, default=2)
+    ap.add_argument("--margin", type=float, default=0.02,
+                    help="image-border margin for point painting and coverage (0 for cube faces: seams are internal)")
     ap.add_argument("--every", type=int, default=10)
     ap.add_argument("--max-dt", type=float, default=0.3)
     ap.add_argument("--edge-abs", type=float, default=0.2)

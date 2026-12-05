@@ -99,4 +99,57 @@ Düzenler (`r17_camera_layouts.yaml`):
 
 ## Sonuç
 
-(koşudan sonra)
+Koşular: `chain53` (13:40–13:55, Gazebo'da tek tek), değerlendirme `r17_dense_eval.py --step 2` (pay 0.02, kayıtlı ayar).
+
+**Sürüşler (görülmemiş arazi):**
+
+| Düzen / sürüş | Kapsama medyan / en kötü | Yoğun / boyanan | Hold-out medyan / > 0.2 m | Gök (yoğun) | Süre medyan |
+|---|---|---|---|---|---|
+| H2w kayalık | 0.944 / 0.912 | 11.7× | 0.015 m / %2.3 | 0.0001 | 0.82 s |
+| H2w dağ | 0.958 / 0.928 | 12.4× | 0.015 m / %2.0 | 0.0001 | 0.84 s |
+| H4m kayalık | 0.996 / 0.994 | 17.0× | 0.016 m / %2.4 | 0.0002 | **1.78 s** |
+| H4m dağ | 0.993 / 0.985 | 18.5× | 0.016 m / %2.2 | 0.0001 | 1.45 s |
+| H2n kayalık | 0.886 / 0.870 | 10.0× | 0.016 m / %2.5 | 0.0001 | 0.76 s |
+| H2n dağ | 0.907 / 0.784 | 10.5× | 0.015 m / %2.0 | 0.0001 | 0.86 s |
+
+**`yard8`:**
+
+| Düzen | Kapsama | Yoğun / boyanan | Doğruluk nokta → yoğun | Süre |
+|---|---|---|---|---|
+| H2w | 0.9938 | 7.8× | 0.993 → 0.995 | 0.43 s |
+| H4m | 0.9943 | 20.3× | 0.993 → 0.996 | 0.94 s |
+| H2n | 0.930 | 10.2× | 0.988 → 0.990 | 0.56 s |
+
+**Ölçüt değerlendirmesi:**
+
+- **H2w:** 1 kaldı (0.944 / 0.958 < 0.98; en kötü 0.912 / 0.928 < 0.96). 2–7 geçti.
+- **H4m:** 1–6 geçti. 7 kayalıkta kaldı (1.78 s > 1.5 s), dağda geçti (1.45 s).
+  - Not (sapma değil, bağlam): altı değerlendirme üçlü paralel koştu ve aynı anda Gazebo'da P6 gap koşusu vardı. Süre bu yükle ölçüldü. Kayıtlı sonuç yine "kaldı"dır.
+- **H2n:** 1 ve 2 kaldı.
+
+**Karar (kayıtlı kurala göre):** hiçbir düzen 1–7'nin hepsini geçmedi. "Simülasyonda doğrulandı" denmez. Sipariş önerisi bu deneyden çıkmaz.
+
+## Koşu sonrası tanı (eşiksiz; sonuçları değiştirmez)
+
+H2w'nin kaçırdığı noktalar araştırıldı (kayalık sürüşü, 3 tarama):
+
+- Gerçek lens modeliyle (tek görüntü, dikişsiz) aynı taramalarda kapsama **0.993–0.994**.
+- Simülasyonda bir balıkgözü 5 küp yüzüyle (her biri 90°) çiziliyor. Kapsama ölçüsü her yüzün kenarından %2 pay atıyor. Bu, yüzler arası **dikişlerde** 2 × %2 × 90° ≈ 3.6°'lik şeritleri kör sayıyor. Gerçek lenste dikiş yok.
+- İki H2w kamerası yaw ±45'te; ön yüzlerinin dikişi ikisinde de tam ön eksende (yaw 0). Bu yüzden orayı başka kamera da kapatamıyor.
+- Aynı taramalar, yalnız pay değişince:
+
+| Pay | 22.3 s | 34.9 s | 47.4 s |
+|---|---|---|---|
+| 0.02 (kayıtlı) | 0.945 | 0.962 | 0.920 |
+| 0.005 | 0.988 | 0.991 | 0.970 |
+| 0 | 0.996 | 0.996 | 0.996 |
+
+- Yoğun boyama (`dense.dense_points_grid`) zaten pay 0 kullanıyor. Ölçü, boyamanın kendisinden daha katıydı. Nokta boyama (`colorize`) ise 0.02 kullanıyor; canlı görüntüde de dikiş şeritleri boyanmıyordu.
+- Pay 0, bu deneyin kendi sürüş verisinde (keşif olarak, sayılmaz), medyan / en kötü:
+  - H2w: kayalık 0.996 / 0.995, dağ 0.995 / 0.993;
+  - H4m: 0.999 / 0.999, 0.998 / 0.996;
+  - H2n: 0.972 / 0.971, 0.967 / 0.866 (lens açısı gerçekten yetmiyor).
+
+Bu tanı ölçütü geriye dönük değiştirmez. Düzeltme yeni, görülmemiş veriyle EXP_COLOR_009'da sınanır.
+
+Çıktılar: `~/ika_r18_runs/color008/` (`eval_yard8.json`, `eval_drive_*.json`, sürüş kayıtları).

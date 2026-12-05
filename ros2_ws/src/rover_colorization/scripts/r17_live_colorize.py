@@ -125,6 +125,7 @@ def main():
     ap.add_argument("urdf")
     ap.add_argument("--dense", type=int, default=2, help="camera pixel step of the dense mesh colour (0: off)")
     ap.add_argument("--voxel", type=float, default=0.05)
+    ap.add_argument("--margin", type=float, default=0.02, help="image-border margin for point painting")
     ap.add_argument("--max-dt", type=float, default=0.4)
     ap.add_argument("--hz", type=float, default=1.0)
     ap.add_argument("--map-frame", default="map")
@@ -215,7 +216,7 @@ def main():
             cp, cc, _ = dense.dense_points_grid(S, sc, si, step=a.dense, masks={n: masks[n] for n in sc}, **tri_kw)
             share = f"{len(cp)} dense points from {len(pts)} LiDAR points"
         else:
-            rgb, src, _, _ = colorize(pts, sc, si, masks={n: masks[n] for n in sc})
+            rgb, src, _, _ = colorize(pts, sc, si, margin=a.margin, masks={n: masks[n] for n in sc})
             painted = src >= 0
             cp, cc = pts[painted], rgb[painted]
             share = f"painted {100 * painted.mean():.0f}% of {len(pts)} points"
