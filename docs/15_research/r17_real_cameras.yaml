@@ -36,6 +36,9 @@ budget_tr:
     fov_deg: {d: 200}                    # derived 160 x 120 (equidistant, 1640x1232)
     stores:
       - {shop: Robotistan, price_try: "2.192,18 KDV dahil; category list 1.948,54", stock: "product page out of stock; category list shows a price", url: https://www.robotistan.com/jetson-nano-imx219-200-camera}
+      # 2026-12-05 ~14:35 second search: Robotistan is still the only Turkish seller found; a search snippet showed
+      # "1.867,52 KDV dahil" with no stock text (not confirmed on the page). Abroad ~23-41 USD/EUR (RobotShop, Welectron,
+      # Abra) + shipping/customs. Fallback if out of stock: waveshare_imx219_170 (layout H2m_imx219_170_2, EXP_COLOR_009).
   waveshare_imx179_usb_a:
     product: IMX179 8MP HD USB Camera (A), embedded microphone
     interface: USB 2.0 UVC
