@@ -186,7 +186,7 @@ local_costmap:
       # wide each side (hull 0.386). Unpadded, Nav2 routed through a ~1.0 m gap
       # between a box and a rock where the front gate cut forward motion and the
       # map gate cut the turn: the rover locked (EXP_SURVEY_003 attempt 13).
-      footprint_padding: 0.1
+      footprint_padding: 0.05  # EXP_NAV_008 pilot P2 (local only)
       # The LiDAR is blind behind its mount plane: the remembered 2.5D map
       # (/mapping/traversability, map frame) gives the controller and the
       # spin/backup collision checks what lies behind and beside the rover
