@@ -4,11 +4,15 @@
 Every LiDAR scan (/sensors/lidar/points) is painted with the newest image of each rig camera
 (/sim/r17/cam/<name>/image, sim.launch.py camera_rig:=RIG.yaml). The camera is moved to the scan time with the
 odom->base_link transform (motion compensation), the rover's own body is masked (vehicle URDF), and the nearest
-visible point wins per pixel (rover_colorization.colorize). Published, both simulation-only display topics:
+visible point wins per pixel (rover_colorization.colorize). With --dense STEP (default 2) the organized scan is
+meshed (rings x columns, rover_colorization.dense) and every STEP x STEP camera pixel on the mesh becomes a coloured
+point, so the colour has camera density instead of LiDAR density (--dense 0: paint the LiDAR points only).
+Published, both simulation-only display topics:
   /sim/r17/colorized_scan  PointCloud2 xyz+rgb, the painted points of the newest scan, in the LiDAR frame
   /sim/r17/colorized_map   PointCloud2 xyz+rgb, painted voxels accumulated in the map frame
 Colours are appearance only: never a traversability or ground-safety statement. Nothing commands the vehicle.
-Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--voxel 0.1] [--max-dt 0.4] [--hz 1.0] [--map-frame map]
+Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--dense 2] [--voxel 0.05] [--max-dt 0.4] [--hz 1.0]
+       [--map-frame map] [--map-cap 1500000] [--map-every 2]
 """
 
 import argparse
@@ -31,18 +35,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(HERE, ".."))
 
-from rover_colorization import bodymask, drive, rig as rigmod  # noqa: E402
+from rover_colorization import bodymask, dense, drive, rig as rigmod  # noqa: E402
 from rover_colorization.camera import rpy_matrix  # noqa: E402
 from rover_colorization.colorize import colorize  # noqa: E402
 
 
 def cloud_xyz(m):
+    """(height, width, 3) float64: rings x columns for an organized scan, NaN where there is no return."""
     off = {f.name: f.offset for f in m.fields}
     dt = np.dtype({"names": ["x", "y", "z"], "formats": ["<f4"] * 3,
                    "offsets": [off["x"], off["y"], off["z"]], "itemsize": m.point_step})
     rows = np.frombuffer(bytes(m.data), dtype=np.uint8).reshape(m.height, m.row_step)[:, :m.width * m.point_step]
     a = np.frombuffer(rows.tobytes(), dtype=dt)
-    return np.stack([a["x"], a["y"], a["z"]], -1).astype(np.float64)
+    return np.stack([a["x"], a["y"], a["z"]], -1).astype(np.float64).reshape(m.height, m.width, 3)
 
 
 def stamp(msg):
@@ -75,32 +80,42 @@ def xyzrgb_cloud(header, pts, rgb):
 
 
 class VoxelMap:
-    """Running mean colour per voxel (painted points only); the newest scans weigh like the older ones."""
+    """Running mean colour per voxel, vectorised (one int64 key per voxel). Over the cap, the voxels farthest from
+    the newest scan are dropped, so the map is a rolling window around the rover."""
+
+    B = 1 << 20
 
     def __init__(self, voxel, cap):
         self.voxel, self.cap = voxel, cap
-        self.sum, self.cnt = {}, {}
+        self.key = np.zeros(0, np.int64)
+        self.sum = np.zeros((0, 3))
+        self.cnt = np.zeros(0)
 
-    def add(self, pts, rgb):
-        keys = np.floor(pts / self.voxel).astype(np.int64)
-        uk, inv = np.unique(keys, axis=0, return_inverse=True)
-        inv = inv.ravel()
-        cnt = np.bincount(inv, minlength=len(uk))
-        sums = np.stack([np.bincount(inv, weights=rgb[:, c].astype(float), minlength=len(uk)) for c in range(3)], 1)
-        for k, s, c in zip(map(tuple, uk), sums, cnt):
-            if k in self.sum:
-                self.sum[k] += s
-                self.cnt[k] += c
-            elif len(self.sum) < self.cap:
-                self.sum[k], self.cnt[k] = s.copy(), int(c)
+    def __len__(self):
+        return len(self.key)
+
+    def add(self, pts, rgb, centre):
+        v = np.floor(pts / self.voxel).astype(np.int64) + self.B // 2
+        k = (v[:, 0] << 42) | (v[:, 1] << 21) | v[:, 2]
+        k = np.concatenate([self.key, k])
+        s = np.concatenate([self.sum, rgb.astype(float)])
+        c = np.concatenate([self.cnt, np.ones(len(rgb))])
+        uk, inv = np.unique(k, return_inverse=True)
+        self.key = uk
+        self.cnt = np.bincount(inv, weights=c, minlength=len(uk))
+        self.sum = np.stack([np.bincount(inv, weights=s[:, i], minlength=len(uk)) for i in range(3)], 1)
+        if len(uk) > self.cap:
+            d = np.linalg.norm(self.centres() - centre, axis=1)
+            keep = np.sort(np.argpartition(d, self.cap)[:self.cap])
+            self.key, self.sum, self.cnt = self.key[keep], self.sum[keep], self.cnt[keep]
+
+    def centres(self):
+        m = (1 << 21) - 1
+        v = np.stack([(self.key >> 42) & m, (self.key >> 21) & m, self.key & m], 1) - self.B // 2
+        return (v + 0.5) * self.voxel
 
     def arrays(self):
-        if not self.sum:
-            return np.zeros((0, 3)), np.zeros((0, 3), np.uint8)
-        k = np.array(list(self.sum.keys()), float)
-        s = np.array(list(self.sum.values()))
-        c = np.array(list(self.cnt.values()), float)
-        return (k + 0.5) * self.voxel, np.clip(s / c[:, None], 0, 255).astype(np.uint8)
+        return self.centres(), np.clip(np.round(self.sum / np.maximum(self.cnt, 1)[:, None]), 0, 255).astype(np.uint8)
 
 
 def main():
@@ -108,11 +123,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("rig")
     ap.add_argument("urdf")
-    ap.add_argument("--voxel", type=float, default=0.1)
+    ap.add_argument("--dense", type=int, default=2, help="camera pixel step of the dense mesh colour (0: off)")
+    ap.add_argument("--voxel", type=float, default=0.05)
     ap.add_argument("--max-dt", type=float, default=0.4)
     ap.add_argument("--hz", type=float, default=1.0)
     ap.add_argument("--map-frame", default="map")
-    ap.add_argument("--map-cap", type=int, default=600000)
+    ap.add_argument("--map-cap", type=int, default=1500000)
+    ap.add_argument("--map-every", type=int, default=2, help="publish the map every N coloured scans")
+    ap.add_argument("--edge-abs", type=float, default=0.2)
+    ap.add_argument("--edge-rel", type=float, default=0.03)
+    ap.add_argument("--flat-deg", type=float, default=20.0)
+    ap.add_argument("--flat-max-edge", type=float, default=3.0)
     a = ap.parse_args()
     load = lambda p: yaml.safe_load(open(os.path.join(ROOT, p), encoding="utf-8"))
     dims = load("config/simulation/sandbox_dimensions.yaml")
@@ -123,6 +144,9 @@ def main():
     cams = {c["name"]: rigmod.render_camera({**c, "R": rpy_matrix(*c["rpy"])}, T_bl) for c in rig["cameras"]}
     shapes = bodymask.shapes_from_urdf(open(a.urdf, encoding="utf-8").read())
     masks = {n: bodymask.mask(c, shapes, T_bl) for n, c in cams.items()}
+    up = T_bl[:3, :3].T @ np.array([0.0, 0.0, 1.0])        # vehicle up in the LiDAR frame (level triangles)
+    tri_kw = dict(edge_abs=a.edge_abs, edge_rel=a.edge_rel, up=up if a.flat_deg > 0 else None,
+                  flat_deg=a.flat_deg, flat_max_edge=a.flat_max_edge)
 
     rclpy.init()
     node = rclpy.create_node("r17_live_colorize", parameter_overrides=[Parameter("use_sim_time", value=True)])
@@ -162,11 +186,12 @@ def main():
             return
         latest["scan"] = None
         ts = stamp(m)
-        pts = cloud_xyz(m).reshape(-1, 3)
-        pts = pts[np.isfinite(pts).all(1)]
-        pb = pts @ T_bl[:3, :3].T + T_bl[:3, 3]
+        scan = cloud_xyz(m)
+        flat = scan.reshape(-1, 3)
+        fin = np.isfinite(flat).all(1)
+        pb = np.where(fin[:, None], flat, 0.0) @ T_bl[:3, :3].T + T_bl[:3, 3]
         self_hit = (pb[:, 0] > foot[0]) & (pb[:, 0] < foot[1]) & (np.abs(pb[:, 1]) < foot[2]) & (pb[:, 2] > -0.05)
-        pts = pts[~self_hit]
+        pts = flat[fin & ~self_hit]
         T_ob_scan = lookup("odom", "base_link", ts)
         sc, si = {}, {}
         for n, cam in cams.items():
@@ -181,20 +206,30 @@ def main():
             sc[n], si[n] = cam.with_extrinsic(T), im
         if not sc:
             return
-        rgb, src, _, _ = colorize(pts, sc, si, masks={n: masks[n] for n in sc})
-        painted = src >= 0
-        pub_scan.publish(xyzrgb_cloud(m.header, pts[painted], rgb[painted]))
+        t0 = time.time()
+        if a.dense > 0 and m.height > 1:
+            S = scan.copy()
+            S.reshape(-1, 3)[~(fin & ~self_hit)] = np.nan
+            cp, cc, _ = dense.dense_points_grid(S, sc, si, step=a.dense, masks={n: masks[n] for n in sc}, **tri_kw)
+            share = f"{len(cp)} dense points from {len(pts)} LiDAR points"
+        else:
+            rgb, src, _, _ = colorize(pts, sc, si, masks={n: masks[n] for n in sc})
+            painted = src >= 0
+            cp, cc = pts[painted], rgb[painted]
+            share = f"painted {100 * painted.mean():.0f}% of {len(pts)} points"
+        pub_scan.publish(xyzrgb_cloud(m.header, cp, cc))
         T_ml = lookup(a.map_frame, m.header.frame_id, ts)
-        if T_ml is not None and painted.any():
-            vmap.add(pts[painted] @ T_ml[:3, :3].T + T_ml[:3, 3], rgb[painted])
-            c, col = vmap.arrays()
-            h = type(m.header)()
-            h.stamp, h.frame_id = m.header.stamp, a.map_frame
-            pub_map.publish(xyzrgb_cloud(h, c, col))
         stats["n"] += 1
+        if T_ml is not None and len(cp):
+            vmap.add(cp @ T_ml[:3, :3].T + T_ml[:3, 3], cc, T_ml[:3, 3])
+            if stats["n"] % max(a.map_every, 1) == 0:
+                c, col = vmap.arrays()
+                h = type(m.header)()
+                h.stamp, h.frame_id = m.header.stamp, a.map_frame
+                pub_map.publish(xyzrgb_cloud(h, c, col))
         if stats["n"] % 10 == 1:
-            log.info(f"scan {ts:.1f}: {len(sc)}/{len(cams)} cameras, painted {100 * painted.mean():.0f}% of "
-                     f"{len(pts)} points, map {len(vmap.sum)} voxels")
+            log.info(f"scan {ts:.1f}: {len(sc)}/{len(cams)} cameras, {share}, map {len(vmap)} voxels, "
+                     f"{time.time() - t0:.2f} s")
 
     node.create_timer(1.0 / a.hz, step)
     log.info(f"R17 live colorization: {len(cams)} cameras ({rig.get('layout')}), simulation display only")
