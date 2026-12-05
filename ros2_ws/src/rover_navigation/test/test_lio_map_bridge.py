@@ -206,3 +206,13 @@ def test_gnss_anchor_skips_an_outlier_fix_and_reopens_on_a_lasting_step():
 def test_east_north_of_a_fix():
     e, n = bridge.enu_of(41.0082 + 1e-5, 28.9784 + 1e-5, 41.0082, 28.9784)
     assert abs(n - 1.113) < 0.01 and abs(e - 0.840) < 0.01
+
+
+def test_outage_reanchor_only_for_a_consistent_implausible_glim_while_the_rover_stood():
+    # EXP_RELEASE_005 attempt 3: after a 36 s sim outage GLIM tracked consistently but 1.43 m off; the rover
+    # had moved 0.17 m (stopped by the freshness interlock)
+    assert bridge.outage_reanchor(True, 1.43, 0.17, 0.5, 0.5, 1.0)
+    assert not bridge.outage_reanchor(False, 1.43, 0.17, 0.5, 0.5, 1.0)   # GLIM still diverging: hold
+    assert not bridge.outage_reanchor(True, 0.40, 0.17, 0.5, 0.5, 1.0)    # plausible: the normal re-lock accepts it
+    assert not bridge.outage_reanchor(True, 1.43, 2.5, 0.5, 0.5, 1.0)     # drove too far to trust the EKF alone
+    assert not bridge.outage_reanchor(True, 1.43, 0.17, 0.5, 0.5, 0.0)    # off

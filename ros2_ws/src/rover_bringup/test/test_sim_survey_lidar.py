@@ -63,7 +63,9 @@ SUSPEND_AFTER_VALID_M2 = 2.0      # start the loss once this much ground is vali
 # real-time factor was ~0.35; natively the sim runs near real time and the same 40 s wall became a 36 s sim outage,
 # long enough for GLIM to drift on the IMU alone and never return (EXP_RELEASE_005 attempt 3, 0/11). The sim values
 # below are the container windows the test was designed and passed with (EXP_SURVEY_006).
-SUSPEND_SIM_S = 14.0              # loss window, shorter than the node's hold limit (60 s sim)
+# loss window, shorter than the node's hold limit (60 s sim); IKA_TEST_LIDAR_LOSS_SIM_S sets a longer one
+# (36 s: GLIM returns offset, outage re-anchoring, EXP_SLAM_005)
+SUSPEND_SIM_S = float(os.environ.get("IKA_TEST_LIDAR_LOSS_SIM_S", "14.0"))
 STALE_SETTLE_SIM_S = 3.5          # interlock 0.3 s sim, map_odom_max_age_s 2.0 s sim + hold reaction
 MAX_MOVE_DURING_SETTLE_M = 0.5    # vehicle scan-freshness interlock stops the rover (0.42 m/s lanes)
 MAX_MOVE_AFTER_SETTLE_M = 0.3     # the rover holds position while the LiDAR is lost

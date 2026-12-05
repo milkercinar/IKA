@@ -192,6 +192,18 @@ def returning(before: np.ndarray, candidate: np.ndarray, moved_m: float, base_m:
     return change_m <= max_m and abs(yaw_of(delta[:3, :3])) <= max_rad and plausible(change_m, moved_m, base_m, per_m)
 
 
+def outage_reanchor(run_settled: bool, anchor_m: float, moved_m: float, base_m: float, per_m: float,
+                    max_moved_m: float) -> bool:
+    """After a LiDAR outage GLIM came back tracking consistently but offset (run_settled: accept_after
+    consistent candidates) by more than the distance driven explains: it integrated the IMU alone through
+    the outage (36 s sim: 1.4 m, EXP_RELEASE_005 attempt 3) and is wrong, not the held map. Re-anchor GLIM
+    on the held map -> odom and the EKF, but only if the rover moved at most max_moved_m since the last
+    accepted correction (the freshness interlock stops it during an outage, so the EKF is good over that
+    distance). 0 turns it off; otherwise the correction stays held and consumers see "not current"."""
+    return (max_moved_m > 0.0 and run_settled and moved_m <= max_moved_m
+            and not plausible(anchor_m, moved_m, base_m, per_m))
+
+
 def consistent(candidates, max_m: float, max_rad: float) -> bool:
     """True when every candidate map -> odom lies within (max_m, max_rad) of the newest one."""
     newest_inv = np.linalg.inv(candidates[-1])
@@ -444,6 +456,9 @@ class LioMapBridge(Node):
         # accept_after candidates (translation and yaw). The rate limit alone rejected the relocalisation
         # and the survey stayed "localization not current" (EXP_SURVEY_006 regression, 2026-11-29).
         self.relock_gap = float(self.declare_parameter("relock_gap_s", 2.0).value)
+        # After a long outage GLIM can come back consistently offset; re-anchor it on the EKF if the rover
+        # moved at most this far since the last accepted correction (outage_reanchor; 0: off, the default).
+        self.relock_reanchor_max_m = float(self.declare_parameter("relock_reanchor_max_m", 0.0).value)
         self.relocking = False
         self.last_glim_stamp = None
         tf_rate_hz = self.declare_parameter("tf_rate_hz", 20.0).value
@@ -477,6 +492,7 @@ class LioMapBridge(Node):
         self.level_z_max_step = float(self.declare_parameter("level_z_max_step_m", 0.1).value)
         self.level_z_offset = 0.0
         self.last_glim_z = None
+        self.absorb_next_z = False
         self.add_on_set_parameters_callback(self.on_parameters)
 
         self.base_to_imu = from_xyz_rpy(imu_xyz, imu_rpy)
@@ -653,6 +669,7 @@ class LioMapBridge(Node):
             self.relocking = True
         self.last_glim_stamp = glim_stamp
         map_to_base = self.base_to_imu @ matrix(msg.pose.position, msg.pose.orientation) @ self.imu_to_base
+        glim_map_to_base = map_to_base.copy()  # GLIM's own pose, before the start anchor (re-anchoring)
         t = odom_tf.transform
         odom_to_base = matrix(t.translation, t.rotation)
         if self.degeneracy.degenerate and self.map_to_odom is not None:
@@ -705,8 +722,10 @@ class LioMapBridge(Node):
             stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
             glim_z = float(level[2, 3])
             base_yaw = yaw_of(map_to_base[:3, :3])  # the rover's heading (map -> odom yaw barely moves)
-            if self.last_glim_z is not None and (silent or abs(glim_z - self.last_glim_z) > self.level_z_max_step):
+            if self.last_glim_z is not None and (silent or self.absorb_next_z
+                                                 or abs(glim_z - self.last_glim_z) > self.level_z_max_step):
                 self.level_z_offset += self.last_glim_z - glim_z  # a GLIM height jump, not EKF drift
+            self.absorb_next_z = False
             self.last_glim_z = glim_z
             new_level_z = self.level_z if self.level_z is not None else glim_z
             if self.level_z is not None and self.level_z_tau > 0.0 and self.last_glim is not None \
@@ -755,9 +774,23 @@ class LioMapBridge(Node):
                 if self.relocking:
                     # plausible too: GLIM came back 4-9 m wrong after an outage in ika-gui-test and the
                     # re-lock accepted it (EXP_TERRAIN_004 evening); develop rejected it and held
-                    settled = (self.consecutive_rejections >= self.accept_after
-                               and consistent(self.rejected_candidates, self.max_jump_m, self.max_jump_rad)
-                               and plausible(anchor_m, moved, self.plausible_base_m, self.plausible_per_m))
+                    run = (self.consecutive_rejections >= self.accept_after
+                           and consistent(self.rejected_candidates, self.max_jump_m, self.max_jump_rad))
+                    settled = run and plausible(anchor_m, moved, self.plausible_base_m, self.plausible_per_m)
+                    if self.anchor_to_start and self.start_fix is not None and outage_reanchor(
+                            run, anchor_m, moved, self.plausible_base_m, self.plausible_per_m,
+                            self.relock_reanchor_max_m):
+                        held = self.map_to_odom @ odom_to_base
+                        self.start_fix = start_anchor(glim_map_to_base, held)
+                        self.consecutive_rejections, self.rejected_candidates, self.relocking = 0, [], False
+                        self.accepted_odom_xy = odom_to_base[:2, 3].copy()
+                        self.accepted_map_to_odom = self.map_to_odom
+                        self.absorb_next_z = True  # the re-anchored GLIM height is a step, not EKF drift
+                        self.get_logger().warn(
+                            f"re-anchored GLIM on the EKF estimate after an outage (GLIM {anchor_m:.2f} m off, "
+                            f"rover moved {moved:.2f} m)")
+                        self.publish_pose(msg.header.stamp, held)
+                        return
                 else:
                     settled = (self.consecutive_rejections >= self.accept_after
                                and consistent(self.rejected_candidates, math.inf, self.max_jump_rad)

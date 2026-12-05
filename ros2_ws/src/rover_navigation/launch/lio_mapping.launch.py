@@ -182,6 +182,11 @@ def glim_config(context):
                     # driving (0.8 standing), R18 lanes >= 1.1, mountain recording >= 4.9 (EXP_ROBUST_002)
                     "degeneracy_min_eig": float(EnvironmentVariable(
                         "IKA_GLIM_DEGENERACY_MIN", default_value="1.0").perform(context)),
+                    # After a long LiDAR outage GLIM came back 1.4 m off and was held for good (36 s sim,
+                    # EXP_RELEASE_005 attempt 3): re-anchor it on the EKF if the rover moved at most this far
+                    # (lio_map_bridge.outage_reanchor; 0: off). ADR 2026-12-05, EXP_SLAM_005.
+                    "relock_reanchor_max_m": float(EnvironmentVariable(
+                        "IKA_GLIM_RELOCK_REANCHOR_M", default_value="1.0").perform(context)),
                     # R18: follow a too-fast but plausible correction at the rate limit (0: hold and jump)
                     "slew_rate_limited_corrections": EnvironmentVariable(
                         "IKA_GLIM_SLEW", default_value="1").perform(context) != "0"}
