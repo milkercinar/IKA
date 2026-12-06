@@ -111,9 +111,20 @@ public:
     if (nearest_d > p_.on_track_tolerance_m) {
       return out;
     }
+    // The rover may already be past the nearest breadcrumb in the retreat direction (a trail cut back on a
+    // reverse ends at a breadcrumb up to one step ahead of the rover): start from the one before it, so the
+    // retreat never points forward first.
+    std::size_t first = nearest;
+    if (nearest > 0) {
+      const TrackPoint & a = points_[nearest];
+      const TrackPoint & b = points_[nearest - 1];
+      if ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y) > 0.0) {
+        first = nearest - 1;
+      }
+    }
     out.push_back({x, y});
     double covered = 0.0;
-    for (std::size_t k = nearest + 1; k-- > 0; ) {
+    for (std::size_t k = first + 1; k-- > 0; ) {
       const TrackPoint & q = points_[k];
       const double d = dist(out.back(), q.x, q.y);
       if (d < 1e-6) {
