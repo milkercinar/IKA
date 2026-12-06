@@ -24,3 +24,9 @@ Kurulum, ölçüm ve eşikler EXP_COLOR_013/014 ile **aynı**:
 
 - Kod `feature/r17-image-buffer` `8daf2c4` (develop + tek düzeltme). Çalışma kopyası `IKA-wt-roll`.
 - Zincir `~/ika_r18_runs/night/chain89.sh` (tek Gazebo); çıktı `~/ika_r18_runs/color015/`.
+
+## Sapma — deneme 1 altyapı arızası (sayılmaz)
+
+- `chain89` (14:44–15:17): 4 başlangıcın dördünde de `r17_live_eval.sh` 180 s'de "ready=0" verdi; renklendirici ve ölçüm hiç başlamadı, veri yok.
+- Gazebo, 18 köprü ve 10 render kamerası EXP_COLOR_014 ile aynı açıldı (`launch.log`, `rig.yaml` birebir). Hazır olma denetimi `ros2 topic echo --once` ile yapılıyor; en olası neden 14:21'den beri açık kalan ROS 2 daemon'ın konu keşfi. Kod değişikliğiyle ilgisi yok: düzeltme yalnız renklendiricide, renklendirici hiç başlamadı.
+- Çıktı `~/ika_r18_runs/color015_infra1/` olarak saklandı. Aynı ön kayıtla yeniden koşu: `chain91` (EXP_NAV_015'ten sonra, önce `ros2 daemon stop`), çıktı `~/ika_r18_runs/color015/`. Eşikler ve kurulum değişmez.
