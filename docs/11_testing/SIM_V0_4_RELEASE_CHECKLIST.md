@@ -1,6 +1,17 @@
 # `sim-v0.4` Sürüm Kontrol Listesi (simülasyon: sağlamlık, gerçekçi zemin, 25° eğim, hedefe ısrar)
 
-Durum: **YENİ ADAY BEKLİYOR** (2026-12-04). Kayıt: [EXP_RELEASE_005](../../workspaces/rover_core/experiments/EXP_RELEASE_005.md).
+Durum: **GEÇTİ, terfi edildi (2026-12-06)**. Kayıt: [EXP_RELEASE_005](../../workspaces/rover_core/experiments/EXP_RELEASE_005.md) deneme 4 (aday `5fb1a4c`).
+
+- Oğuzhan'ın onayı (2026-12-06): "hepsi tamam devam et".
+- `main` bu listeyi işaretleyen `develop` commit'ine hızlı ileri alındı; etiket `sim-v0.4`. Adaydan sonra yalnız belge ve kayıt commit'leri var, kod farkı yok.
+- **Sürüm notu: açık riskler**
+  - EXP_NAV_003 afallaması: ×10 parkurlarda 2 düşüş (eğim, dağ).
+  - `test_sim_mapping` damga oynaklığı: 1/10.
+  - Hendeğe en yakın geçiş 0.86 m; ölçüt 1.0 m değişmedi.
+  - Dar geçit: 1.5 m "en iyi çaba"; güvenilir zarf 1.8 m (EXP_NAV_013, Oğuzhan kararı 2026-12-06).
+  - Yalnız simülasyon; fiziksel araç doğrulanmadı.
+
+Geçmiş:
 
 - Deneme 1 ve 2 durduruldu.
 - İki kök sebep düzeltildi: EXP_TERRAIN_006 ve EXP_TERRAIN_007 (+010, dik alan köşeleri). Bunlar ve gece işi `develop`'ta (`night/deliver-1`, `night/deliver-2`, ADR "2026-12-04 — Gece").

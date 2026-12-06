@@ -194,3 +194,11 @@ Kayıtlar: `~/ika_r18_runs/v04c/{s1,s2,s3,s4}`, `run.log`, `slopes7_analysis.md`
   - 1.5 m dar geçit "en iyi çaba" (EXP_NAV_013).
 
 Kayıtlar: `~/ika_r18_runs/v04d/{s1,s2,s3,s4}`, `run.log`.
+
+### Terfi (2026-12-06)
+
+- Oğuzhan: "hepsi tamam devam et" (sabah karar listesinin 1. maddesi: `sim-v0.4` yayımı).
+- `main` hızlı ileri, etiket `sim-v0.4`; ayrıntı ve sürüm notu `SIM_V0_4_RELEASE_CHECKLIST.md`.
+- Aynı onayla kayda girenler:
+  - dar geçit 1.5 m "en iyi çaba", güvenilir zarf 1.8 m;
+  - çukur ölçütü 1.0 m olarak kaldı (öneri verilmemişti, değişiklik yok).
