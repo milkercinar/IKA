@@ -31,3 +31,18 @@
 Geçerse aday `develop`'a hızlı ileri alınır. Düşerse alınmaz ve neden yazılır.
 
 - Koşu: yerli Humble, `IKA-wt-r12`, `run_sim_repeats.sh`. Zincir `~/ika_r18_runs/night/chain86.sh`, çıktı `~/ika_r18_runs/slam005/`.
+
+## Sonuç — GEÇTİ (zincirler `chain86` 09:49–10:00 ve `chain86b` 10:01–10:13, aday `b29ddee`)
+
+| Ölçüt | Sonuç | Durum |
+|---|---|---|
+| 1. `test_sim_mapping` ×10 | **10/10** `PASSED` | geçti |
+| 2. `test_sim_navigation` | `PASSED` | geçti |
+| 2. `test_sim_terrain_negative` | `PASSED`; çukura 1.11 m, hendeğe 0.92 m; düşme 0 | geçti |
+| 2. `test_sim_survey_lidar` | `PASSED` | geçti |
+
+- **Ek bilgi:** "occupied cells not lethal" uyarısı 10 koşunun hiçbirinde çıkmadı.
+- **Birim testleri:** `rover_navigation` 49/49.
+- **Sapma:** `chain86`'nın `run()` işlevi yalnız ilk test adını geçiriyordu. Negatif ve LiDAR kaybı testleri bu yüzden aynı derlemeyle `chain86b`'de koşuldu. Ölçüt ve aday değişmedi.
+- **Karar:** aday `develop`'a alındı. Harita kuralı değişmedi.
+- **Kayıtlar:** `~/ika_r18_runs/slam005/{mapping,regress,regress2}`.
