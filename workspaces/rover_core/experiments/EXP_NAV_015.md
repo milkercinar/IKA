@@ -24,3 +24,12 @@ Koşu izleri iki yol gösteriyor (sim ~40 s, x ≈ 9.6):
 - `test_sim_terrain_mountain` ×8. Aynı anda `ros2 bag record`: `/plan`, `/global_costmap/costmap`, `/local_costmap/costmap`, `/mapping/traversability`, `/localization/pose`.
 - Zincir `~/ika_r18_runs/night/chain90.sh` (EXP_COLOR_015'ten sonra, tek Gazebo); çıktı `~/ika_r18_runs/nav015/`.
 - Sonraki aday bu teşhise göre seçilir, ayrı ön kayıtla koşulur. Güvenlik kapıları (`rover_vehicle`, Collision Monitor, devrilme bekçisi) gevşetilmez.
+
+## Sonuç (zincir `chain90`, 2026-12-06 15:17–15:43, `develop` `7e1e7eb`)
+
+- Dağ ×8: **8/8 geçti**, `a_summit` 80–87 s, hedefe 0.16–0.40 m.
+- Sekizinde de araç **güney yolunu** seçti (sim ~56 s'de y −1.4…−1.5). Kuzey yolu ve kilit hiç oluşmadı; bu yüzden 1. ve 2. sorular bu koşuda yanıtlanamadı. Kayıt (211 MB) `~/ika_r18_runs/nav015/bag` içinde saklı.
+- Fark: bu koşular `develop`'ta, yani damga eşleme düzeltmesi (`bab396d`, EXP_SLAM_005) **var**. EXP_NAV_014 (kuzey 3/10) ve sim-v0.4 deneme 4 (kuzey 1/10) bu düzeltmeden önceki koddaydı.
+  - Olası açıklama: eşlenmemiş damgalarla planlayıcı, güney yamacının bir kısmını bir çevrim boyunca bilinmiyor/ölümcül görüp kuzeye sapıyordu.
+  - Kanıt sınırlı: 0/8'in rastlantı olma olasılığı, eski oran %20 ise ≈ 0.17, %30 ise ≈ 0.06.
+- Sonraki: EXP_NAV_016 (kurtarma adayı `develop` üstünde) dağı ×10 kayıtla yeniden ölçer. Kuzey kilidi yine çıkarsa bu kayıt teşhisi tamamlar.
