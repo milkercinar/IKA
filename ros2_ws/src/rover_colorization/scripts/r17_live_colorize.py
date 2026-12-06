@@ -248,6 +248,8 @@ def main():
         latest["done"] = ts
         if len(sc) < len(cams):
             stats["partial"] += 1
+            log.warn(f"scan {ts:.1f} painted with {len(sc)}/{len(cams)} faces; missing (image age s) "
+                     f"{ {n: round(ts - nearest(n, ts)[0], 2) for n in cams if n not in sc and n in images} }")
         t0 = time.time()
         if a.dense > 0 and m.height > 1:
             S = scan.copy()
