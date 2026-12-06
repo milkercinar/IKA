@@ -15,6 +15,34 @@ Durum: yalnız rehber (2026-12-06, Oğuzhan Elmas; insan sahibi Oğuzhan Elmas).
   - Arducam LAN uzatma kiti (10 m'ye kadar).
 - **Yedek:** bir yedek kamera, masa denemesinde bozulan ya da çalışmayan port için zaman kazandırır. İsteğe bağlı.
 
+## 0.1 Montaj önerisi (sim düzeni C2f; mekanik çizimle kesinleşir)
+
+Kaynak: `r17_camera_layouts.yaml` `C2f_imx219_200_circ_full_2` ve `config/simulation/sandbox_dimensions.yaml` `lidar_link`. Hepsi simülasyon değeridir, ölçülmüş montaj değildir.
+
+| | `base_link`'te x | y | z (zemin −0.12) | Yön |
+|---|---|---|---|---|
+| LiDAR (`lidar_link`) | 0.68 m | 0 | 0.466 m | kubbe öne (pitch 90°) |
+| Sol kamera | 0.60 m | +0.10 m | 0.50 m | yaw +45°, eğim 0, döndürme 0 |
+| Sağ kamera | 0.60 m | −0.10 m | 0.50 m | yaw −45°, eğim 0, döndürme 0 |
+
+- **Yer:** kameralar LiDAR'ın ~8 cm arkasında ve ~3–4 cm üstünde. Böylece öne bakan LiDAR kameraları ve tutucuyu görmez.
+- **Görüş:**
+  - Her kamera kendi ekseninden ±100° görür. Sol kamera sağda 55°'den solda 145°'ye kadar; sağ kamera tersine.
+  - Önde ~110°'lik bölgeyi ikisi birlikte görür; LiDAR ekseni bu bölgenin ortasında.
+  - Her kamera LiDAR gövdesini karşı tarafa doğru ~50°'de görür; o kör noktayı öbür kamera örter.
+  - Bu yüzden renklendirme için üçüncü (orta) kamera gerekmez. Canlı renklendirme testinde (EXP_COLOR_013) LiDAR ekseni çevresindeki her dilimde boyanma 0.92–1.00.
+- **Kurallar:**
+  - LiDAR ve iki kamera tek sağlam tutucuda.
+  - Konum ≤ 2 cm doğrulukla bilinmeli. Açı hatasını kalibrasyon düzeltir; konum hatasını düzeltmez.
+  - Görüntünün uzun kenarı yatay kalır: yuvarlak görüntü sensöre sığar.
+  - Önüne pleksi ya da cam konmaz. Siperlik 200° görüşe girer; ilk fotoğrafla karar verilir.
+  - Şerit kablo direk boyunca sabitlenir, keskin katlanmaz.
+- **İsteğe bağlı üçüncü kamera (USB; iki CSI girişi dolu):**
+  - Yalnız operatöre düz canlı ön görüntü ya da önde daha çok ayrıntı için.
+  - Balıkgözü ~13.6 px/°; ~93° USB kamera ortada ~20 px/°.
+  - Sim düzen dosyasında örneği var (T3); yazılım kamera sayısından bağımsız.
+- Konum değişirse yeni değerlerle sim yeniden koşulur.
+
 ## 1. Kamera görüntü veriyor mu? (masa, tek kamera)
 
 1. Jetson kapalıyken kabloyu tak. Waveshare: metal yüz soğutucuya bakar.

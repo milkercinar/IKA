@@ -150,3 +150,47 @@ Kayıtlar: `~/ika_r18_runs/v04c/{s1,s2,s3,s4}`, `run.log`, `slopes7_analysis.md`
 - Ölçütler, aşamalar, altyapı kuralı deneme 1–3 ile **aynı**. Betik `~/ika_r18_runs/v04d/run.sh` (deneme 3'ün `v04c/run.sh` kopyası, yalnız aday ve klasör farklı).
 - Ağaç tam derlenir.
 - Yalnız sınama: `sim-v0.4` yükseltmesi liste geçse bile Oğuzhan'ın onayını bekler.
+
+### Deneme 4 (2026-12-06 00:16–07:54, aday `5fb1a4c`, yerli Humble) — GEÇTİ (bütün ölçütler)
+
+| Test | Sonuç | Ölçüt |
+|---|---|---|
+| `test_sim_terrain_slopes` ×10 | 9/10 | geçti |
+| `test_sim_terrain_mountain` ×10 | 9/10 | geçti |
+| `test_sim_terrain_rough` ×10 | 10/10 | geçti |
+| `test_sim_terrain_slippery` ×10 | 10/10 | geçti |
+| `test_sim_terrain_plain` ×10 | 10/10 | geçti |
+| `test_sim_mapping` ×10 | 9/10 | geçti |
+| `test_sim_terrain_negative` ×10 | 10/10 | geçti |
+| `test_sim_survey_lidar` ×10 (+1 tam kabulde) | 10/10 (11/11) | geçti |
+| `test_sim_survey` 3 koşu | 3/3 (1538 s, 1563 s, 1741 s) | geçti |
+| Tam kabul ×1: 20 satır (smoke 9, survey 7, gateway 3, reconnect) | 20/20 `PASSED` | geçti |
+| `test_sim_ground_station_backend` | `PASSED` | geçti |
+| `test_sim_terrain_grass` ×1 (bilgi) | `PASSED` | — |
+
+- Yeniden koşu yapılmadı; altyapı düşüşü yok.
+- Aday `5fb1a4c`'den sonra `develop`'a yalnız belge ve kayıt commit'leri girdi (`efbd600`, `54d3e16`; kod farkı yok).
+
+**Düşen üç koşu, hepsi bilinen mekanizma:**
+
+- **Eğim koşu 9:** `d_30deg_teleop` ayak hedefi durum 6. RPP "collision ahead" → "Controller patience exceeded"; `DriveOnHeading` "Collision Ahead" ile çıktı. Bu, EXP_NAV_003 afallaması.
+- **Dağ koşu 5:** `a_summit` durum 6, zirve hedefine 5.76 m kala (−37.62, −36.76, z 1.70). Aynı afallama dizisi. Dönüş ayağı `b_back` başarılı (0.57 m).
+- **Eşleme koşu 3:** `test_6_projection_matches_world_geometry`, "obstacle cells must be lethal in traversability". Bilinen damga eşleme oynaklığı; düzeltme adayı P13 (`feature/nav-gaps-p13`) Oğuzhan onayında.
+
+**Çukur parkuru (bilgi):**
+
+- Düşme 0, iz örneği 0.
+- En yakın `base_link` mesafesi: çukura 0.97–1.13 m, hendeğe **0.86**–1.10 m.
+- Deneme 3'teki gibi hendekte 1.0 m altı var (EXP_NAV_006 ölçüt sorusu açık).
+
+**Karar:**
+
+- Sürüm kontrol listesi geçti. `sim-v0.4` adayı `5fb1a4c` (ya da üstündeki yalnız belge commit'i).
+- Ön kayıt gereği `sim-v0.4` etiketi ve `main` ilerletmesi **Oğuzhan'ın onayını bekler**; Oğuzhan Elmas yapmadı.
+- Sürüm notunda açık riskler yazılmalı:
+  - EXP_NAV_003 afallaması (×10 parkurlarda 2 düşüş);
+  - eşleme damga oynaklığı (1/10);
+  - hendek payı 0.86 m;
+  - 1.5 m dar geçit "en iyi çaba" (EXP_NAV_013).
+
+Kayıtlar: `~/ika_r18_runs/v04d/{s1,s2,s3,s4}`, `run.log`.
