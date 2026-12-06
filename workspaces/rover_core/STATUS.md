@@ -15,6 +15,7 @@ Son güncelleme: 2026-12-06 (18:40)
     - Ölçüt kesin düştüğü için zincir durduruldu; dağ, gezinme ve tarama koşulmadı.
     - Kilit yeniden görülürse önerilen yol: yalnız "konum zaten engel hücresinde" durumunda çalışan ayrı bir geri çıkış.
   - **EXP_RELEASE_006** (`sim-v0.5` adayı, `develop` `e563adf`) ön kaydı yapıldı ve 18:37'de başladı (`~/ika_r18_runs/v05`, bitiş ~02:15). Ölçütler EXP_RELEASE_005 ile aynı. Terfi Oğuzhan'ın kararı.
+  - **EXP_NAV_017** (yeni aday `feature/nav-track-retreat` `4751a92`): kilitlenince geldiği yoldan 1.5 m geri çekilme (Nav2 planlayıcı eklentisi + geri süren izleyici; yeni konu yok). Ön kayıt dalda. Derleme, birim testi ve ×10 seriler sürüm koşusundan sonra otomatik başlar (`chain93`).
 - Güncel (2026-12-06, 16:10) — Oğuzhan: "onay veriyorum sana" (12:30), "durmadan devam et, benden onay bekleme. her şeyi en iyi hale getirmeye çalış" (~14:50):
   - **ROS sözleşmesi 1.6.0 kabul edildi ve uygulandı** (`43df76c`): `/sensors/camera/{left,right}/{image_raw,camera_info}`, çerçeveler `lidar_link` → `camera_{left,right}_link` → optik, dönüşüm kalibrasyon dosyasından. Yayıncı `rover_colorization/scripts/hemisphere_tf.py` (`1f9586e`, ROS'ta denendi). MQTT 1.2.0 / payload 1.0.0 değişmedi.
   - **Damga eşleme** (EXP_SLAM_005) `develop`'ta: eşleme 10/10.

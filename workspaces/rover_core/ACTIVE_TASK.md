@@ -25,6 +25,7 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
 - Güncel (2026-12-06, 18:40):
   - EXP_NAV_016 **GEÇMEDİ** (çukurda iz örneği 5, ölçüt 0). Afallama kurtarması `develop`'a alınmadı; ayrıntı deney kaydında.
   - EXP_RELEASE_006 (`sim-v0.5` adayı, `e563adf`) koşuyor: `~/ika_r18_runs/v05/run.log`, bitiş ~02:15. Terfi Oğuzhan'ın onayını bekler.
+  - **EXP_NAV_017** (yeni aday `feature/nav-track-retreat` `4751a92`): kilitlenince geldiği yoldan 1.5 m geri çekilme (Nav2 planlayıcı eklentisi + geri süren izleyici; yeni konu yok). Ön kayıt dalda. Derleme, birim testi ve ×10 seriler sürüm koşusundan sonra otomatik başlar (`chain93`).
   - Sıradaki: sonuçları ölçütlere göre değerlendir; düşen koşuların sebeplerini çıkar.
 - Açık:
   - **UNUTULMAYACAK — ot problemi çözülecek (Oğuzhan, 2026-12-03: "ileride ot problemini çözmemiz gerektiğini de yaz aklımızdan çıkmasın").** Bugün araç yüksek otun girişinde duruyor (güvenlik zinciri otu engel görüyor), ince sert kazık LiDAR ile ayrılmıyor. Zincir şimdilik gevşetilmez; çözüm yolu R17 renkli 3B bulut + görüntü işleme. İncelenmemiş engel politikası (`cover_uninspected_cost`) da bu işe bağlı, o zamana kadar kapalı.

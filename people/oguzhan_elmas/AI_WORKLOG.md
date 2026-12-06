@@ -21,6 +21,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
   - Zincir erken durduruldu (sapma kayda yazıldı). Aday `develop`'a alınmadı.
   - Öneri: kilit yeniden görülürse, yalnız "konum zaten engel hücresinde" durumunda çalışan ayrı bir geri çıkış.
   - **EXP_RELEASE_006** ön kaydı (`sim-v0.5` adayı `e563adf`) yapıldı ve koşu başladı.
+  - **EXP_NAV_017 adayı** (`feature/nav-track-retreat` `4751a92`): `DrivenTrackRetreat` planlayıcı eklentisi + `RetreatPath` (RPP, geri) + ağaçta `BackUp` yerine önce geri çekilme. Kod yazıldı ama henüz derlenmedi: sürüm koşusu sırasında derleme yapılmıyor. `chain93` sürüm koşusundan sonra derleyip birim testleri ve ×10 serileri koşacak.
 - Değiştirilen/oluşturulan dosyalar:
   - `workspaces/rover_core/experiments/{EXP_NAV_016,EXP_RELEASE_006}.md`;
   - `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`;
