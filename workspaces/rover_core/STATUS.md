@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-06 (09:55)
+Son güncelleme: 2026-12-06 (16:10)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,12 @@ Son güncelleme: 2026-12-06 (09:55)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-06, 16:10) — Oğuzhan: "onay veriyorum sana" (12:30), "durmadan devam et, benden onay bekleme. her şeyi en iyi hale getirmeye çalış" (~14:50):
+  - **ROS sözleşmesi 1.6.0 kabul edildi ve uygulandı** (`43df76c`): `/sensors/camera/{left,right}/{image_raw,camera_info}`, çerçeveler `lidar_link` → `camera_{left,right}_link` → optik, dönüşüm kalibrasyon dosyasından. Yayıncı `rover_colorization/scripts/hemisphere_tf.py` (`1f9586e`, ROS'ta denendi). MQTT 1.2.0 / payload 1.0.0 değişmedi.
+  - **Damga eşleme** (EXP_SLAM_005) `develop`'ta: eşleme 10/10.
+  - **Kamera montajı C2q simde doğrulandı** (EXP_COLOR_015, 4/4). EXP_COLOR_014 renklendiricinin son-3-kare tamponu yüzünden düşmüştü; tampon zamana göre yapıldı (`732defe`).
+  - **Afallama kurtarması:** EXP_NAV_014 (sim-v0.4 üstünde) dağda 7/10, alınmadı. Düşüşler "kuzey yolu" kilidi (kurtarmadan bağımsız). EXP_NAV_015 (`develop`, damga düzeltmesiyle) dağ 8/8, hep güney yolu. Aday `develop` üstünde EXP_NAV_016'da koşuyor (`~/ika_r18_runs/nav016`, ~20:30).
+  - Altyapı: 1 saatten uzun açık kalan ROS 2 daemon'ı renklendirme hazır denetimini bozdu (EXP_COLOR_015 deneme 1, sayılmadı). Zincirler artık daemon'ı sıfırlayarak başlıyor.
 - Güncel (2026-12-06, 09:55) — Oğuzhan sabah karar listesine "hepsi tamam devam et" dedi:
   - **`sim-v0.4` yayımlandı:** `main` + etiket, `4a3c667`.
   - **Dar geçit:** 1.5 m "en iyi çaba", güvenilir zarf 1.8 m. Çukur ölçütü 1.0 m değişmedi (öneri verilmemişti).

@@ -4,6 +4,58 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-06 (gündüz, 09:55–16:10) — PLATFORM-VEG-065 + R17 — ROS 1.6.0 uygulandı, C2q montajı doğrulandı, kurtarma ve dağ kilidi incelendi
+
+- Kayıt durumu: IN_PROGRESS. Teslim edilenler `develop`'ta; EXP_NAV_016 koşuyor (~20:30), sonucu ayrı kayıtla eklenecek.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner, karar veren.
+  - "hepsi tamam devam et" (sabah 6 madde);
+  - "tamam beni bekleme ve devam et. onay veriyorum sana" (12:30, ROS 1.6.0 kabulü);
+  - "tamam o zaman durmadan devam et, benden onay bekleme. her şeyi en iyi hale getirmeye çalış." (~14:50).
+- İstek ve kapsam: sabah kararlarının uygulanması (damga eşleme, kurtarma, ROS 1.6.0, C2q montajı); onay beklemeden iyileştirme.
+- Başlangıç durumu: `develop` `e53e32e`; `sim-v0.4` yayımlanmış (`4a3c667`); EXP_NAV_014 ve EXP_COLOR_014 kuyrukta.
+- Ayrıntılı yapılanlar:
+  - **ROS 1.6.0:** ADR Accepted; sözleşme dosyaları, belgeler ve doğrulayıcı güncellendi (`43df76c`).
+  - **Kalibrasyon TF yayıncısı:** `hemisphere_tf.py` (`1f9586e`). Yalnız `left`/`right` kabul eder, dönüşümü kalibrasyon dosyasından alır.
+  - **Kurtarma (EXP_NAV_014):** dağ 7/10 → alınmadı. Neden kayda yazıldı: planlayıcının "kuzey yolu" seçimi ve önde haritalı tehlike; geri çekilme çalışıyor ama aynı yol yeniden planlanıyor.
+  - **Teşhis (EXP_NAV_015):** `develop`'ta dağ 8/8, kuzey yolu hiç seçilmedi. Damga eşleme düzeltmesinin rota seçimini de düzeltmiş olması olası; kanıt sınırlı.
+  - **Renklendirme:** EXP_COLOR_014 düştü (son-3-kare tamponu). Tampon zamana göre yapıldı; EXP_COLOR_015 4/4 geçti. C2q simde doğrulanmış montaj önerisi.
+  - **Altyapı:** bayat ROS 2 daemon bulundu ve zincirlere sıfırlama eklendi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `DECISIONS.md`;
+  - `compatibility/{topic_contract,frames,versions}.yaml`;
+  - `docs/10_interfaces_protocols/{ROS2_INTERFACE_CONTRACT,ROVER_COMMUNICATION_INTERFACE_V1,TF_FRAME_CONVENTION}.md`;
+  - `interfaces/tests/validate_ros_contract.py`;
+  - `ros2_ws/src/rover_colorization/{CMakeLists.txt,package.xml,rover_colorization/tf_frames.py,scripts/hemisphere_tf.py,scripts/r17_live_colorize.py,test/test_hemisphere_tf.py}`;
+  - `docs/15_research/{R17_CAMERA_BRINGUP,HEMISPHERE_SYSTEM_OPTIONS}.md`;
+  - `workspaces/rover_core/experiments/EXP_{NAV_014,NAV_015,NAV_016,COLOR_014,COLOR_015}.md`;
+  - `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`;
+  - bu dosya.
+- Kararlar ve contract etkisi:
+  - ROS 1.5.0 → 1.6.0 (yalnız yeni kamera konuları ve çerçeveleri). MQTT 1.2.0 / payload 1.0.0 değişmedi.
+  - Güvenlik zinciri değişmedi. Kurtarma adayı yalnız sim Nav2 ayarı; `develop`'a henüz girmedi.
+- Doğrulama:
+  - yerel CI doğrulayıcıları 6/6;
+  - `rover_colorization` pytest 33/33 ve `colcon test`;
+  - `hemisphere_tf` ROS'ta (`tf2_echo`);
+  - Gazebo deneyleri (`SIMULATION_ONLY`, yerli Humble): EXP_SLAM_005, EXP_NAV_014/015, EXP_COLOR_014/015.
+- Çalıştırılmayanlar:
+  - fiziksel test;
+  - Jetson ve gerçek kamera;
+  - gerçek kamera sürücüsü (yok);
+  - yer istasyonunda kamera görünümü (ayrı MQTT ADR'si, Zeynep).
+- Git teslimi: `origin/develop` hızlı ileri (`43df76c`, `00ddf53`, `1f9586e`, `c054f0b`, `a3e5361`, `d143ce9`, `7e1e7eb`, `deaa738`, `732defe`, `a64a700`, `66b8b9f` ve bu kayıt). Aday dallar: `feature/nav-retreat-2`, `feature/r17-image-buffer`. `main` dokunulmadı.
+- Handoff ve bağımlılıklar:
+  - Zeynep: yer istasyonunda kamera görünümü için MQTT kararı (ROS 1.6.0 adları hazır).
+  - İlker: değişiklik yok.
+- Açık riskler ve TBD:
+  - dağ "kuzey yolu" kilidi `develop`'ta 0/8 görüldü, ama kesin kapandı denemez;
+  - renklendirmede kare düşünce eksik set boyama kalıyor (eşik içinde);
+  - Jetson performansı ölçülmedi;
+  - gerçek LiDAR konumu ve ön modül yüksekliği bekleniyor.
+- Sonraki adım: EXP_NAV_016 değerlendirmesi; geçerse kurtarma `develop`'a; kuzey kilidi görülürse kayıttan teşhis.
+
 ## 2026-12-06 (sabah, 00:30–08:10) — PLATFORM-VEG-065 + R17 — sim-v0.4 sürüm listesi deneme 4 geçti; kamera kurulum ve montaj rehberi
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP. Kayıt ve belge commit'leri `develop`'ta; kod değişikliği yok. `sim-v0.4` etiketi ve `main` yapılmadı (Oğuzhan onayı).

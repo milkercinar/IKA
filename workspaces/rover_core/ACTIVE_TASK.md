@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-06 (09:55)
+- Son güncelleme: 2026-12-06 (16:10)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -99,3 +99,4 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
     - Canlı renklendirme 46 s'de duruyordu. Neden en yeni tarama–görüntü eşlemesinin 0.4 s'ye kilitlenmesi; düzeltildi (`6f37095`). Pilot 3'te pencerenin tamamı renklendi; tek yan kaybı kamera başına kare geçmişiyle düzeltildi (`8eccdca`, `feature/r17-live-c2`). Pilot 4 sırada.
 - Sonraki adım: EXP_NAV_012 sonucu; Oğuzhan'a harita inceltmesi (P12/P13: iki ızgara birlikte, yalnız üst basamak) ve çukur payının ≈ 0.1 m azalması kararı ve 1.5 m altı güvenlik zarfı kararı; kamera siparişi kararı (2 × IMX219-200, stok + taşıyıcı kart teyidi); C2f doğruluk düşüşünün nedeni (`yard11` 0.971). Önceki: Oğuzhan'ın kararları (afallama kurtarması EXP_NAV_003, uzun LiDAR kesintisinde GLIM toparlanması, EXP_NAV_006 ölçütü, R17 ADR'si) → `sim-v0.4` deneme 4. Önceki: `sim-v0.4` deneme 3 sonuçlarını kaydetmek (eğim koşu 7 incelemesi dahil) → Oğuzhan'ın kararları (EXP_NAV_006 ölçütü, R17 ADR'si ve `develop`'a alınması, `sim-v0.4` terfisi) → R17 konum inceltmesi (çevrimdışı) → rampanın üstünden geçiş → profiller P1–P4. Önceki sıra: rampanın üstünden geçiş (kenara yaklaşıp bakma) → kamera düzenlerinin sim karşılaştırması (R17) → EXP_TERRAIN_019 güvenlik denetimi + dağ gerilemesi → afallama için gerçekçi senaryo (sürerek yaklaşma + konum kayması) → `sim-v0.4` kararı → profiller P1–P4 → R17.
 - Çakışma kontrolü: `origin/develop` teslimden hemen önce yeniden kontrol edilir.
+- 2026-12-06 16:10 (Oğuzhan: "durmadan devam et, benden onay bekleme"): ROS 1.6.0 kabul ve uygulandı; `hemisphere_tf` yayıncısı; C2q montajı EXP_COLOR_015 ile doğrulandı (tampon düzeltmesi `develop`'ta); EXP_NAV_014 düştü (dağ kuzey yolu kilidi), EXP_NAV_015 `develop`'ta dağ 8/8; EXP_NAV_016 (kurtarma adayı `develop` üstünde) koşuyor. Sonraki: EXP_NAV_016 değerlendirmesi; kuzey kilidi yinelerse kayıttan teşhis.

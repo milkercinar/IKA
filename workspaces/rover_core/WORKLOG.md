@@ -1,5 +1,21 @@
 # Worklog - Rover Core
 
+## 2026-12-06 (gündüz, 09:55–16:10) - ROS 1.6.0, hemisphere_tf, C2q doğrulandı, kurtarma ve dağ kilidi
+
+- İnsan sorumlu: Oğuzhan Elmas ("hepsi tamam devam et"; "tamam beni bekleme ve devam et. onay veriyorum sana"; "tamam o zaman durmadan devam et, benden onay bekleme. her şeyi en iyi hale getirmeye çalış.")
+- Çalışan: Oğuzhan Elmas
+- Yapılanlar:
+  - EXP_SLAM_005 (damga eşleme) geçti, `develop`'ta (`bab396d`).
+  - ROS 1.6.0 kabul edildi ve uygulandı (`43df76c`): `topic_contract.yaml`, `frames.yaml`, `versions.yaml`, üç arayüz belgesi, `validate_ros_contract.py`.
+  - `hemisphere_tf.py` + `tf_frames.py` + 7 test (`1f9586e`); `colcon test` geçti; `ros2 run` + `tf2_echo` ile sol kamera 0.08 m solda, 45°.
+  - EXP_NAV_014 GEÇMEDİ: dağ 7/10. Üç düşüş de aynı yerde ("kuzey yolu", yan eğim 20°, önde haritalı tehlike, RPP "collision ahead", aynı yol yeniden planlanıyor). Kurtarma artık komut veriyor ("Collision Ahead - Exiting" 0).
+  - EXP_COLOR_014 GEÇMEDİ: kayalık B4 0.055, hendek B7 0.29. Neden: renklendirici yalnız son 3 kareyi tutuyordu (`cdeaad0` günlük satırı gösterdi, `00ddf53` `develop`'ta).
+  - EXP_COLOR_015: tampon zamana göre (`732defe`). Deneme 1 altyapı (bayat ROS 2 daemon), deneme 2 **4/4 GEÇTİ**. C2q simde doğrulanmış montaj.
+  - EXP_NAV_015 (teşhis, `develop`): dağ 8/8, hep güney yolu, kilit yok (kayıt `~/ika_r18_runs/nav015/bag`).
+  - EXP_NAV_016 ön kaydı ve zinciri (`chain92`, aday `feature/nav-retreat-2` `41d7652`) koşuyor.
+- Doğrulama: yerel CI doğrulayıcıları 6/6; `rover_colorization` pytest 33/33; deney tabloları ilgili kayıtlarda.
+- Sonraki: EXP_NAV_016 sonucu; geçerse kurtarma `develop`'a.
+
 ## 2026-12-06 (sabah, 00:30–08:10) - sim-v0.4 deneme 4 geçti, R17 kurulum rehberi ve montaj notları
 
 - İnsan sorumlu: Oğuzhan Elmas ("sabah saat 10a kadar durmadan çalış. benden onay bekleme"; sabah "imx219 200leri nereye nasıl montajlamamız gerektiğini de anlat. bir de 3. bir kamera yok mu lidarın tam ortasını görmek için")
