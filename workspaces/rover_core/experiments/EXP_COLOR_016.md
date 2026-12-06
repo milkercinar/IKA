@@ -51,6 +51,34 @@ EXP_COLOR_015 geçti; kalan kusurlar:
 - Kod `develop` (`r17_live_colorize.py` EXP_COLOR_015 hâli). Çalışma kopyası `IKA-wt-roll`, `origin/develop`'a alınıp tam derlenir.
 - Zincir `~/ika_r18_runs/night/chain94.sh`. EXP_RELEASE_006'dan sonra, EXP_NAV_017'den önce koşar (tek Gazebo); çıktı `~/ika_r18_runs/color016/`.
 
-## Sonuç
+## Sonuç (2026-12-07 03:05, Oğuzhan Elmas)
 
-(koşu sonrası)
+**GEÇTİ: 4/4 koşu B1–B9'un hepsini sağladı.** Varsayılan `--max-dt` 0.8 oldu (`r17_live_colorize.py`) ve `develop`'a girdi.
+
+Koşular 02:46–02:58 arasında, `ea370eb` üstünde. Çıktı `~/ika_r18_runs/color016/`.
+
+| Koşu | süre s | medyan | p10 | en düşük | <0.80 payı | dilim min | yoğun | hız /s | eksik set |
+|---|---|---|---|---|---|---|---|---|---|
+| pürüzlü | 87.0 | 0.945 | 0.941 | 0.933 | 0.000 | 0.898 | 38.5× | 0.97 | 0 |
+| kayalık | 87.6 | 0.954 | 0.951 | 0.948 | 0.000 | 0.931 | 37.9× | 0.90 | 0 |
+| merdiven | 87.8 | 0.965 | 0.959 | 0.949 | 0.000 | 0.944 | 36.0× | 0.89 | 0 |
+| hendek | 86.4 | 1.000 | 0.970 | 0.948 | 0.000 | 0.999 | 230.8× | 0.71 | 0 |
+
+**Ölçütler:**
+- B8 (eksik setle boyama, 4 koşu toplamı) **0** (≤ 3).
+- B9 (en düşük tarama kapsamı) **0.933–0.949** (≥ 0.5).
+
+**EXP_COLOR_015 ile karşılaştırma (aynı betik, `color_eval.py`):**
+- Eksik setle boyama: 12 → 0. Ön kayıtta "11" yazılmıştı; aynı betikle yeniden sayınca 4+4+4+0 = 12 çıktı. Eşiği etkilemiyor.
+- En düşük kapsam:
+  - pürüzlü 0.785 → 0.933;
+  - kayalık 0.799 → 0.948;
+  - merdiven 0.000 → 0.949.
+- 0.80 altı pay: 0.014–0.038 → 0.
+- Medyanlar aynı ya da biraz yüksek (+0.001…+0.006).
+- Hendek yoğunluk oranı 38× → 231×: tek koşu, bilgi; nedeni incelenmedi.
+
+**Sınır:**
+- Renk konum doğruluğu canlı ölçülmedi. 0.8 s'de telafinin doğru kaldığı, EXP_COLOR_012'deki telafili/telafisiz sürüş karşılaştırmasına dayanan bir varsayımdır.
+- Gerçek kamerada kare düşme oranı bilinmiyor; değer kurulumda yeniden denenmeli.
+- Renk görünüştür; hiçbir zemin güvenli/temiz sayılmaz.

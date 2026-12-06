@@ -13,7 +13,7 @@ Published, both simulation-only display topics:
   /sim/r17/colorized_scan  PointCloud2 xyz+rgb, the painted points of the newest scan, in the LiDAR frame
   /sim/r17/colorized_map   PointCloud2 xyz+rgb, painted voxels accumulated in the map frame
 Colours are appearance only: never a traversability or ground-safety statement. Nothing commands the vehicle.
-Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--dense 2] [--voxel 0.05] [--max-dt 0.4] [--hz 1.0] [--scan-buffer 3]
+Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--dense 2] [--voxel 0.05] [--max-dt 0.8] [--hz 1.0] [--scan-buffer 3]
        [--map-frame map] [--map-cap 1500000] [--map-every 2]
 """
 
@@ -128,7 +128,9 @@ def main():
     ap.add_argument("--dense", type=int, default=2, help="camera pixel step of the dense mesh colour (0: off)")
     ap.add_argument("--voxel", type=float, default=0.05)
     ap.add_argument("--margin", type=float, default=0.02, help="image-border margin for point painting")
-    ap.add_argument("--max-dt", type=float, default=0.4)
+    ap.add_argument("--max-dt", type=float, default=0.8,
+                    help="largest image-scan stamp gap (s); 0.8 bridges one dropped 2 Hz frame, the camera "
+                         "pose is motion compensated to the scan stamp (EXP_COLOR_016: partial sets 12 -> 0)")
     ap.add_argument("--hz", type=float, default=1.0)
     ap.add_argument("--scan-buffer", type=float, default=3.0, help="seconds of LiDAR scans kept for image pairing")
     ap.add_argument("--map-frame", default="map")
