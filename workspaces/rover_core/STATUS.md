@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-06 (19:25)
+Son güncelleme: 2026-12-07 (02:55)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,12 @@ Son güncelleme: 2026-12-06 (19:25)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-07, 02:55) — gece, Oğuzhan yok ("tamam durmadan çalış. ben yokum onayımı bekleme"):
+  - **EXP_RELEASE_006 GEÇMEDİ, `sim-v0.5` terfisi yok.** `main` `sim-v0.4`'te kaldı.
+    - ×10 parkurlar geçti: eğim 9/10, diğer yedisi 10/10. Tam kabul 20/20 ve GS backend geçti.
+    - Düşen ölçüt: tarama 2/3. Kutu alanında bir delik yoklamasından sonra tarama yöneticisi geri çıkışı reddetti (`reverse_refused`). Bu, `sim-v0.4`'ten beri ikinci görülüşü.
+    - Çukur: düşme 0, iz örneği 0. En yakın mesafe çukura 0.96 m, hendeğe 0.83 m.
+  - Sıradaki: EXP_COLOR_016 (koşuyor), EXP_NAV_017, EXP_NAV_018. Tarama geri çıkış reddi için `SURVEY_DEBUG_DIR` dökümlü teşhis serisi gerekiyor.
 - Güncel (2026-12-06, 19:25) — Oğuzhan: "senle en son konuştuğumuz gibi lidar konumu ve kameraların konumu ona göre. sabaha kadar otonomiyi, lidar renklendirmeyi en iyi duruma getir.":
   - **LiDAR konumu benimsendi** (tasarım değeri): ön üst dik plaka, `base_link` (0.68, 0, 0.466) m, kubbe öne; kameralar C2q. Kurulumda ölçülecek. Ön modül yüksekliği hâlâ bilinmiyor.
   - Gece sırası (tek Gazebo):
