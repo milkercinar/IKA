@@ -41,6 +41,26 @@ Kaynak: `r17_camera_layouts.yaml` `C2f_imx219_200_circ_full_2` ve `config/simula
   - Yalnız operatöre düz canlı ön görüntü ya da önde daha çok ayrıntı için.
   - Balıkgözü ~13.6 px/°; ~93° USB kamera ortada ~20 px/°.
   - Sim düzen dosyasında örneği var (T3); yazılım kamera sayısından bağımsız.
+- **Airy çizimine göre güncelleme (2026-12-06 sabah, Oğuzhan'ın çizimi):**
+  - Optik merkez, dip (vida) yüzünden 38.14 mm önde; gövde 63 mm, çap 61.33 mm.
+  - Dip yüzde Ø55 üstünde 3 × M3 (4.5 mm) ve 2 × Ø3 pim deliği var. Doğal montaj: tankın ön üstünde dik plaka, kubbe öne.
+  - **Önerilen düzen C2p** (`r17_camera_layouts.yaml`): kameralar aynı plakada, LiDAR'ın iki yanında; LiDAR merkezinden ±8 cm, aynı yükseklikte, ±45° yaw.
+  - Mercek ucu, LiDAR dip yüzünden en çok ~2.5 cm önde olmalı; yoksa LiDAR kamerayı görür.
+  - **Geometri hesabı** (sim tank ölçüleri):
+    - görüntünün %13'ü tankı görüyor (C2f'de %11);
+    - ama tank, LiDAR görüş düzleminin arkasında kalıyor;
+    - LiDAR'ın önündeki zemin ve 8 m kubbe noktalarının %100'ü en az bir kameradan görünüyor (C2f de %100);
+    - 15° aşağı eğmek kubbeyi %96'ya düşürüyor, önerilmez.
+  - **Canlı renklendirme pilotu** (sayılmaz, 90 s; `~/ika_r18_runs/color014p`):
+
+    | Arazi | Kapsama medyanı C2p | C2f (EXP_COLOR_013) | Dilim en küçüğü C2p | C2f |
+    |---|---|---|---|---|
+    | Pürüzlü | 0.940 | 0.949 | 0.909 | 0.920 |
+    | Kayalık | 0.954 | 0.960 | 0.932 | 0.946 |
+
+    - C2p ile C2f arasında fark ~1 puan.
+    - Kayalıkta 3 taramada kapsama 0. C2f koşusunda da 1 kez vardı, yani düzen değil renklendirici yayın sorunu (yarım nokta sayısı); açık iş.
+  - Gerçek LiDAR konumu, kamera kartı ölçüsü ve ön modül yüksekliği gelince hesap yenilenir.
 - Konum değişirse yeni değerlerle sim yeniden koşulur.
 
 ## 1. Kamera görüntü veriyor mu? (masa, tek kamera)
