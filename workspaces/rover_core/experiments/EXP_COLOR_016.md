@@ -51,7 +51,7 @@ EXP_COLOR_015 geçti; kalan kusurlar:
 - Kod `develop` (`r17_live_colorize.py` EXP_COLOR_015 hâli). Çalışma kopyası `IKA-wt-roll`, `origin/develop`'a alınıp tam derlenir.
 - Zincir `~/ika_r18_runs/night/chain94.sh`. EXP_RELEASE_006'dan sonra, EXP_NAV_017'den önce koşar (tek Gazebo); çıktı `~/ika_r18_runs/color016/`.
 
-## Sonuç (2026-12-07 03:05, Oğuzhan Elmas)
+## Sonuç (2026-12-07 02:59, Oğuzhan Elmas)
 
 **GEÇTİ: 4/4 koşu B1–B9'un hepsini sağladı.** Varsayılan `--max-dt` 0.8 oldu (`r17_live_colorize.py`) ve `develop`'a girdi.
 

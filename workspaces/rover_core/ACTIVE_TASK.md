@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-07 (02:55)
+- Son güncelleme: 2026-12-07 (03:10)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,12 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-07, 03:10):
+  - **EXP_COLOR_016 GEÇTİ** (4/4, B1–B9). Canlı renklendirici varsayılanı artık `--max-dt` 0.8 s; `develop`'ta (`ceca0b6`).
+    - Eksik setle boyama 12 → 0.
+    - En düşük tarama kapsamı merdivende 0.0 → 0.949.
+  - Tarama geri çıkış reddi için yalnız günlüğe yazan teşhis `develop`'ta (`58c5655`). Masa başı deneme: baş 10° üstü saparsa arka köşedeki tek hücre geri çıkışı engelliyor. Kural 3 gevşetilmedi.
+  - **EXP_NAV_017** ölçüt 0'da birim testi düştü: geri çekilme yolu 2 cm ileri noktadan başlıyordu. Sayılan koşudan önce düzeltildi (`dc4c940`), zincir 03:05'te yeniden başladı. Ardından EXP_NAV_018 gelir.
 - Güncel (2026-12-07, 02:55) — gece, Oğuzhan yok ("tamam durmadan çalış. ben yokum onayımı bekleme"):
   - **EXP_RELEASE_006 GEÇMEDİ, `sim-v0.5` terfisi yok.** `main` `sim-v0.4`'te kaldı.
     - ×10 parkurlar geçti: eğim 9/10, diğer yedisi 10/10. Tam kabul 20/20 ve GS backend geçti.

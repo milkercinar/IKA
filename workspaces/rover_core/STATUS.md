@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-07 (02:55)
+Son güncelleme: 2026-12-07 (03:10)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,12 @@ Son güncelleme: 2026-12-07 (02:55)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-07, 03:10):
+  - **EXP_COLOR_016 GEÇTİ** (4/4, B1–B9). Canlı renklendirici varsayılanı artık `--max-dt` 0.8 s; `develop`'ta (`ceca0b6`).
+    - Eksik setle boyama 12 → 0.
+    - En düşük tarama kapsamı merdivende 0.0 → 0.949.
+  - Tarama geri çıkış reddi için yalnız günlüğe yazan teşhis `develop`'ta (`58c5655`). Masa başı deneme: baş 10° üstü saparsa arka köşedeki tek hücre geri çıkışı engelliyor. Kural 3 gevşetilmedi.
+  - **EXP_NAV_017** ölçüt 0'da birim testi düştü: geri çekilme yolu 2 cm ileri noktadan başlıyordu. Sayılan koşudan önce düzeltildi (`dc4c940`), zincir 03:05'te yeniden başladı. Ardından EXP_NAV_018 gelir.
 - Güncel (2026-12-07, 02:55) — gece, Oğuzhan yok ("tamam durmadan çalış. ben yokum onayımı bekleme"):
   - **EXP_RELEASE_006 GEÇMEDİ, `sim-v0.5` terfisi yok.** `main` `sim-v0.4`'te kaldı.
     - ×10 parkurlar geçti: eğim 9/10, diğer yedisi 10/10. Tam kabul 20/20 ve GS backend geçti.
