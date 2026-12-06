@@ -27,7 +27,8 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Gece sırası (tek Gazebo):
     1. EXP_RELEASE_006 (`sim-v0.5`, ~02:15);
     2. EXP_COLOR_016 (renklendirme `--max-dt` 0.8, `chain94`, ~45 dk);
-    3. EXP_NAV_017 (geldiği yoldan geri çekilme, `chain93`, ~4 saat).
+    3. EXP_NAV_017 (geldiği yoldan geri çekilme, `chain93`, ~4 saat);
+    4. EXP_NAV_018 teşhisi (doğuşta afallama, eğim ×10 + harita kaydı, `chain95`, ~1.5 saat).
 - Güncel (2026-12-06, 18:40):
   - EXP_NAV_016 **GEÇMEDİ** (çukurda iz örneği 5, ölçüt 0). Afallama kurtarması `develop`'a alınmadı; ayrıntı deney kaydında.
   - EXP_RELEASE_006 (`sim-v0.5` adayı, `e563adf`) koşuyor: `~/ika_r18_runs/v05/run.log`, bitiş ~02:15. Terfi Oğuzhan'ın onayını bekler.

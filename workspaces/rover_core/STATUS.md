@@ -13,7 +13,8 @@ Son güncelleme: 2026-12-06 (19:25)
   - Gece sırası (tek Gazebo):
     1. EXP_RELEASE_006 (`sim-v0.5`, ~02:15);
     2. EXP_COLOR_016 (renklendirme `--max-dt` 0.8, `chain94`, ~45 dk);
-    3. EXP_NAV_017 (geldiği yoldan geri çekilme, `chain93`, ~4 saat).
+    3. EXP_NAV_017 (geldiği yoldan geri çekilme, `chain93`, ~4 saat);
+    4. EXP_NAV_018 teşhisi (doğuşta afallama, eğim ×10 + harita kaydı, `chain95`, ~1.5 saat).
 - Güncel (2026-12-06, 18:40):
   - **EXP_NAV_016 GEÇMEDİ**, aday (`simulate_ahead_time: 0.0`) `develop`'a alınmadı.
     - Çukur koşusu 10'da testin dikdörtgen izinin ön köşesi çukur sınırına yaklaşık 4 mm girdi (5 örnek, ölçüt 0). En yakın `base_link` 0.93 m; düşme 0.
