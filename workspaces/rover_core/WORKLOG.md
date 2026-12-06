@@ -1,5 +1,19 @@
 # Worklog - Rover Core
 
+## 2026-12-06 (akşam, 16:10–18:40) - EXP_NAV_016 düştü, sim-v0.5 sürüm listesi başladı
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam durmadan devam et"; "benden onay beklemeden devam et")
+- Çalışan: Oğuzhan Elmas
+- Yapılanlar:
+  - EXP_NAV_016 **GEÇMEDİ** (`330d628`):
+    - çukur koşusu 10'da iz örneği 5 (testin dikdörtgen izinin ön köşesi yaklaşık 4 mm girdi; en yakın `base_link` 0.93 m; düşme 0);
+    - eğimde 9 koşudan 1 düşüş.
+  - Ölçüt kesin düştüğü için zincir 18:34'te durduruldu; süreçler temiz kapandı. `simulate_ahead_time: 0.0` yolu bırakıldı.
+  - EXP_RELEASE_006 ön kaydı (`e563adf`, ölçütler EXP_RELEASE_005 ile aynı). Koşu 18:37'de başladı (`~/ika_r18_runs/v05`).
+  - Ön kayıttaki yanlış saatler commit saatine göre düzeltildi (ölçüt değişmedi).
+- Doğrulama: yerel CI doğrulayıcıları 6/6.
+- Sonraki: EXP_RELEASE_006 sonucu (~02:15). Hepsi geçerse `sim-v0.5` terfisi.
+
 ## 2026-12-06 (gündüz, 09:55–16:10) - ROS 1.6.0, hemisphere_tf, C2q doğrulandı, kurtarma ve dağ kilidi
 
 - İnsan sorumlu: Oğuzhan Elmas ("hepsi tamam devam et"; "tamam beni bekleme ve devam et. onay veriyorum sana"; "tamam o zaman durmadan devam et, benden onay bekleme. her şeyi en iyi hale getirmeye çalış.")

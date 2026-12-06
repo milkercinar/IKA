@@ -33,7 +33,7 @@ Hepsi geçerse aday `develop`'a alınır. Biri düşerse alınmaz ve nedeni yaz�
 - Zincir `~/ika_r18_runs/night/chain92.sh` (EXP_COLOR_015 tekrarından sonra, tek Gazebo); çıktı `~/ika_r18_runs/nav016/`.
 - Dağ koşuları sırasında EXP_NAV_015'teki konular kaydedilir.
 
-## Sonuç (2026-12-06, 18:45): **GEÇMEDİ** — aday `develop`'a alınmadı
+## Sonuç (2026-12-06, 18:35): **GEÇMEDİ** — aday `develop`'a alınmadı
 
 | Ölçüt | Sonuç |
 |---|---|
@@ -50,7 +50,7 @@ Hepsi geçerse aday `develop`'a alınır. Biri düşerse alınmaz ve nedeni yaz�
 - Ham iz kaydı tutulmadığı için temasın hangi anda (kurtarma sırasında mı) olduğu bilinmiyor.
 - Bu değer, geçmiş `develop` koşularında (90+ koşu) görülmemişti. Bu yüzden aday değişiklikle ilişkili sayıldı. Aday, kurtarmalarda Nav2'nin önden çarpışma denetimini kapatıyordu.
 
-**Sapma:** Ölçüt 2 kesin düştüğü için zincir 18:35'te, eğim koşusu 10 sırasında durduruldu. Sonucu değiştiremeyecek dağ, gezinme ve tarama koşuları (yaklaşık 2 saat) yapılmadı. Yarım kalan eğim 10 sayılmadı.
+**Sapma:** Ölçüt 2 kesin düştüğü için zincir 18:34'te, eğim koşusu 10 sırasında durduruldu. Sonucu değiştiremeyecek dağ, gezinme ve tarama koşuları (yaklaşık 2 saat) yapılmadı. Yarım kalan eğim 10 sayılmadı.
 
 **Karar:**
 - `simulate_ahead_time: 0.0` yolu bırakıldı. `develop` 2.0 ile kalıyor.

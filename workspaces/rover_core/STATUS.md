@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-06 (16:10)
+Son güncelleme: 2026-12-06 (18:40)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,13 @@ Son güncelleme: 2026-12-06 (16:10)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-06, 18:40):
+  - **EXP_NAV_016 GEÇMEDİ**, aday (`simulate_ahead_time: 0.0`) `develop`'a alınmadı.
+    - Çukur koşusu 10'da testin dikdörtgen izinin ön köşesi çukur sınırına yaklaşık 4 mm girdi (5 örnek, ölçüt 0). En yakın `base_link` 0.93 m; düşme 0.
+    - Eğimde 9 koşudan 1 düşüş (30° etek yaklaşımı).
+    - Ölçüt kesin düştüğü için zincir durduruldu; dağ, gezinme ve tarama koşulmadı.
+    - Kilit yeniden görülürse önerilen yol: yalnız "konum zaten engel hücresinde" durumunda çalışan ayrı bir geri çıkış.
+  - **EXP_RELEASE_006** (`sim-v0.5` adayı, `develop` `e563adf`) ön kaydı yapıldı ve 18:37'de başladı (`~/ika_r18_runs/v05`, bitiş ~02:15). Ölçütler EXP_RELEASE_005 ile aynı. Terfi Oğuzhan'ın kararı.
 - Güncel (2026-12-06, 16:10) — Oğuzhan: "onay veriyorum sana" (12:30), "durmadan devam et, benden onay bekleme. her şeyi en iyi hale getirmeye çalış" (~14:50):
   - **ROS sözleşmesi 1.6.0 kabul edildi ve uygulandı** (`43df76c`): `/sensors/camera/{left,right}/{image_raw,camera_info}`, çerçeveler `lidar_link` → `camera_{left,right}_link` → optik, dönüşüm kalibrasyon dosyasından. Yayıncı `rover_colorization/scripts/hemisphere_tf.py` (`1f9586e`, ROS'ta denendi). MQTT 1.2.0 / payload 1.0.0 değişmedi.
   - **Damga eşleme** (EXP_SLAM_005) `develop`'ta: eşleme 10/10.

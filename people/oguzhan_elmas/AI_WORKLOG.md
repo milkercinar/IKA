@@ -4,6 +4,38 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-06 (akşam, 16:10–18:40) — PLATFORM-VEG-065 — afallama kurtarması adayı düştü; sim-v0.5 sürüm listesi başladı
+
+- Kayıt durumu: IN_PROGRESS. EXP_RELEASE_006 koşuyor (~02:15); sonucu ayrı kayıtla eklenecek.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - "tamam durmadan devam et";
+  - "benden onay beklemeden devam et" (18:40). Liste geçerse `sim-v0.5` terfisini de kapsayacak şekilde okundu; EXP_RELEASE_006'ya ek olarak yazıldı.
+- İstek ve kapsam: EXP_NAV_016 değerlendirmesi; sonraki en yararlı iş.
+- Başlangıç durumu: `develop` `484b4bc`; EXP_NAV_016 (`chain92`) koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_NAV_016 sonucu GEÇMEDİ.**
+    - Çukur 9/10: koşu 10'da testin dikdörtgen izi çukura yaklaşık 4 mm girdi. Gerçek pahlı iz girmezdi, ama ölçüt önceden "0 örnek" diye yazılmıştı.
+    - Eğim 9 koşudan 8.
+  - Zincir erken durduruldu (sapma kayda yazıldı). Aday `develop`'a alınmadı.
+  - Öneri: kilit yeniden görülürse, yalnız "konum zaten engel hücresinde" durumunda çalışan ayrı bir geri çıkış.
+  - **EXP_RELEASE_006** ön kaydı (`sim-v0.5` adayı `e563adf`) yapıldı ve koşu başladı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/{EXP_NAV_016,EXP_RELEASE_006}.md`;
+  - `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`;
+  - bu dosya.
+  - Repo dışı: `~/ika_r18_runs/v05/{run.sh,outage_harness.sh}`.
+- Kararlar ve contract etkisi: contract değişikliği yok. Güvenlik zinciri değişmedi. `simulate_ahead_time` `develop`'ta 2.0 kaldı.
+- Doğrulama: yerel CI doğrulayıcıları 6/6. Gazebo (`SIMULATION_ONLY`, yerli Humble): EXP_NAV_016 çukur ×10 ve eğim ×9.
+- Çalıştırılmayanlar: EXP_NAV_016 dağ, gezinme ve tarama (erken durdurma); fiziksel test.
+- Git teslimi: `origin/develop` hızlı ileri (`330d628`, `e563adf` ve bu kayıt). `main` dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD:
+  - EXP_NAV_003 afallaması hâlâ açık (sim-v0.4'te ×10 parkurlarda 2 düşüş);
+  - testin çukur ölçütü köşeleri kesilmemiş dikdörtgenle ölçüyor (kasıtlı tutucu; değişiklik önerilmedi).
+- Sonraki adım: EXP_RELEASE_006 değerlendirmesi; hepsi geçerse `sim-v0.5` terfisi, düşerse sebep çıkarma.
+
 ## 2026-12-06 (gündüz, 09:55–16:10) — PLATFORM-VEG-065 + R17 — ROS 1.6.0 uygulandı, C2q montajı doğrulandı, kurtarma ve dağ kilidi incelendi
 
 - Kayıt durumu: IN_PROGRESS. Teslim edilenler `develop`'ta; EXP_NAV_016 koşuyor (~20:30), sonucu ayrı kayıtla eklenecek.

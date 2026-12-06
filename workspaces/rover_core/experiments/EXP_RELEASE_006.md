@@ -13,10 +13,13 @@
 **Kim ve hangi dayanakla:**
 - İnsan sahibi: Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas, 2026-12-06.
 - Dayanak: "durmadan devam et, benden onay bekleme. her şeyi en iyi hale getirmeye çalış." (2026-12-06 öğleden sonra).
-- Terfi (`main` + `sim-v0.5` etiketi) R18.7 gereği Oğuzhan'ın kararıdır. Liste geçse de Oğuzhan Elmas terfi etmez; sonucu sade dille getirir ve onay ister.
+- Terfi (`main` + `sim-v0.5` etiketi) R18.7 gereği Oğuzhan'ın kararıdır.
+  - Ek (2026-12-06 18:40, ölçütleri değiştirmez): Oğuzhan koşu başladıktan sonra "benden onay beklemeden devam et" yazdı. Bu, 2026-11-25 iznini ("liste geçince Oğuzhan Elmas terfi edebilir") de kapsıyor.
+  - Buna göre liste **bütün** ölçütleri geçerse Oğuzhan Elmas `main`'i hızlı ileri alır ve `sim-v0.5` etiketini koyar; sonucu sade dille bildirir.
+  - Bir ölçüt bile düşerse terfi yok.
 - Mod: `SIMULATION_ONLY`. Taranmış ya da belirti görülmemiş zemin hiçbir yerde "güvenli / temiz / mayınsız" diye adlandırılmaz.
 
-## Ön kayıt (2026-12-06 19:05, koşudan önce sabit; sonra değişmez)
+## Ön kayıt (2026-12-06 18:36, koşudan önce sabit; sonra değişmez)
 
 - Aday: `develop` HEAD, yani bu kayıt commit'i (betik commit karmasını `~/ika_r18_runs/v05/run.log`'a yazar). Üstüne yalnız kayıt commit'leri eklenebilir.
 - Eşikler test dosyalarında.
