@@ -82,7 +82,10 @@ Kaynak: `r17_camera_layouts.yaml` `C2f_imx219_200_circ_full_2` ve `config/simula
     - **Sayılan doğrulama EXP_COLOR_015 (2026-12-06): 4 arazide 4/4 GEÇTİ** (kapsama medyanı 0.941–1.000, 0.80 altı pay ≤ 0.038, hız 0.68–0.89 tarama/sim s). İlk deneme EXP_COLOR_014 renklendiricinin kare tamponu yüzünden düşmüştü (montajdan değil); tampon düzeltildi.
     - Dikkat: 45° dönük kartın soketli iç kenarı ~1 cm öne gelir. Şerit kablo hemen plakaya kıvrılmalı, lazer düzleminin önüne geçmemeli.
     - Kart ölçüsü: Waveshare tablosu 25 × 24 mm.
-  - Gerçek LiDAR konumu ve ön modül yüksekliği gelince hesap yenilenir.
+  - **LiDAR konumu benimsendi** (Oğuzhan, 2026-12-06 19:05: "senle en son konuştuğumuz gibi lidar konumu ve kameraların konumu ona göre"):
+    - Yer: tankın ön üstünde dik plaka, `base_link` (0.68, 0, 0.466) m, kubbe öne. Kameralar C2q.
+    - Bu bir tasarım değeridir, ölçülmüş montaj değildir. Kurulumda ≤ 2 cm ölçülür; fark çıkarsa yeni değerlerle sim yeniden koşulur.
+    - Ön modül yüksekliği hâlâ bilinmiyor.
 - Konum değişirse yeni değerlerle sim yeniden koşulur.
 
 ## 1. Kamera görüntü veriyor mu? (masa, tek kamera)
