@@ -10,6 +10,7 @@ Karar Oğuzhan'ındır; bu bölüm satın alma yapılmış ya da envanter olduğ
   - **Fiyat ve stok:** Robotistan ürün sayfası 2026-12-05 ~22:00'de doğrudan okundu. Stokta, 1.948,54 TL (üstü çizili 2.192,18). Siparişten önce yeniden bakılmalı.
   - **Görüntü:** yuvarlak, siyah köşeli. Oğuzhan'ın masa denemesi (2026-12-05 gece): sola kayan nesne görüntüde sola ve hafifçe yukarı kıvrılarak gidiyor. Bu, normal balıkgözü bükülmesi ve sim modeliyle uyumlu; görüntü dönük değil. Üç bağımsız kaynak aynı şeyi söylüyor: Oğuzhan'ın videosu, satıcı açıklaması, 0.87 mm odak / sensör geometrisi. Üreticinin bu kamerayla çektiği örnek fotoğraf bulunamadı.
   - **Mercek modeli yayımlanmamış:** eşit uzaklık mı, eşit katı açı mı bilinmiyor. Kamera gelince iç kalibrasyon belirleyecek. Renklendirme yazılımı iki modeli de taşıyor (Kannala-Brandt).
+- **Yerleşim — güncel öneri C2q (2026-12-06, EXP_COLOR_015 4/4):** LiDAR'ın dikey plakasında, LiDAR merkezinin ±8 cm yanında, aynı yükseklikte, yaw ±45°, kart 90° döndürülmüş, soket LiDAR'a doğru (`R17_CAMERA_BRINGUP.md` §0.1). Aşağıdaki C2f önceki öneridir.
 - **Yerleşim (sim düzeni C2f):**
   - Direkte, `base_link`'te x 0.60 m, y ±0.10 m, z 0.50 m; yaw ±45°; tam kip 3264 × 2464.
   - Bunlar simülasyon değerleridir; mekanik CAD ile kesinleşir.

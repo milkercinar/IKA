@@ -79,6 +79,7 @@ Kaynak: `r17_camera_layouts.yaml` `C2f_imx219_200_circ_full_2` ve `config/simula
       | Kayalık | 0.954 | 0.928 | 0.029 |
 
     - C2p ile aynı, C2f'den ~1 puan farklı. **Benimsenen montaj önerisi C2q.**
+    - **Sayılan doğrulama EXP_COLOR_015 (2026-12-06): 4 arazide 4/4 GEÇTİ** (kapsama medyanı 0.941–1.000, 0.80 altı pay ≤ 0.038, hız 0.68–0.89 tarama/sim s). İlk deneme EXP_COLOR_014 renklendiricinin kare tamponu yüzünden düşmüştü (montajdan değil); tampon düzeltildi.
     - Dikkat: 45° dönük kartın soketli iç kenarı ~1 cm öne gelir. Şerit kablo hemen plakaya kıvrılmalı, lazer düzleminin önüne geçmemeli.
     - Kart ölçüsü: Waveshare tablosu 25 × 24 mm.
   - Gerçek LiDAR konumu ve ön modül yüksekliği gelince hesap yenilenir.
