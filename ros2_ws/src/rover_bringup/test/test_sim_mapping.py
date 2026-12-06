@@ -335,6 +335,11 @@ class TestLioMapping(unittest.TestCase):
     def test_6_projection_matches_world_geometry(self):
         self.assertIsNotNone(self.start, "test_4 drive did not run")
         self.wait_sim(2.0)  # newest grids after the drive
+        # One publish cycle: the two grids are separate messages, so the newest map may be a cycle ahead of the
+        # newest traversability grid; map_projection stamps both grids of a cycle alike (EXP_NAV_011/012).
+        self.spin_until(lambda: self.grids["map"].header.stamp == self.grids["traversability"].header.stamp, 30)
+        self.assertEqual(self.grids["map"].header.stamp, self.grids["traversability"].header.stamp,
+                         "no map/traversability pair from one publish cycle")
         grid = self.grids["map"]
         info = grid.info
         occupancy = np.array(grid.data, dtype=np.int8).reshape(info.height, info.width)
@@ -396,6 +401,10 @@ class TestLioMapping(unittest.TestCase):
         self.assertGreaterEqual(box_cells, MIN_BOX_CELLS)
         self.assertGreater(start_free, MIN_START_FREE_SHARE)
         self.assertGreater(low_cost, MIN_START_FREE_SHARE)
+        not_lethal = cost[occupied] != 100
+        if not_lethal.any():
+            print(f"EXP_SLAM_001 occupied cells not lethal: {int(not_lethal.sum())} "
+                  f"values {sorted(set(cost[occupied][not_lethal].tolist()))[:10]}", flush=True)
         self.assertTrue(np.all(cost[occupied] == 100), "obstacle cells must be lethal in traversability")
 
 

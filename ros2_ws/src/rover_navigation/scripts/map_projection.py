@@ -567,9 +567,9 @@ class MapProjection(Node):
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
 
-    def message(self, data):
+    def message(self, data, stamp=None):
         grid = OccupancyGrid()
-        grid.header.stamp = self.get_clock().now().to_msg()
+        grid.header.stamp = stamp if stamp is not None else self.get_clock().now().to_msg()
         grid.header.frame_id = "map"
         grid.info.resolution = float(self.res)
         grid.info.width = grid.info.height = self.cells
@@ -595,8 +595,11 @@ class MapProjection(Node):
         if not np.isfinite(self.lowest).any():
             return
         occupancy, traversability = self.grids()
-        self.map_pub.publish(self.message(occupancy))
-        self.trav_pub.publish(self.message(traversability))
+        # Both grids of one cycle carry one stamp, so a consumer can pair them (EXP_NAV_011/012: test_sim_mapping
+        # test_6 compared /mapping/map and /mapping/traversability from different cycles).
+        stamp = self.get_clock().now().to_msg()
+        self.map_pub.publish(self.message(occupancy, stamp))
+        self.trav_pub.publish(self.message(traversability, stamp))
         self.points_pub.publish(self.voxel_cloud())
 
 
