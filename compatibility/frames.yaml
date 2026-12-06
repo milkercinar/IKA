@@ -48,7 +48,7 @@ ownership:
     all_modes: base_footprint_publisher
     rule: derived_from_local_ekf_orientation_never_a_second_odom_or_base_link_publisher
   sensor_static_transforms: robot_state_publisher_from_urdf
-  hemisphere_camera_static_transforms: rover_colorization_from_hemisphere_calibration_file  # ROS 1.6.0; publisher not yet implemented (R17 hardware step)
+  hemisphere_camera_static_transforms: rover_colorization_from_hemisphere_calibration_file  # ROS 1.6.0; node rover_colorization/hemisphere_tf.py
   structural_static_transforms: robot_state_publisher_from_urdf
 structural_frames:
   # Rigid track links used by Gazebo TrackedVehicle/TrackController (ADR 2026-10-09).

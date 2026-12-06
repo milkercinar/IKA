@@ -4,7 +4,7 @@
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-06 12:30: "tamam beni bekleme ve devam et. onay veriyorum sana"). Taslak: ekip, aynı sabah (karar listesi madde 6). ROS 1.5.0 → **1.6.0**; MQTT 1.2.0 / payload 1.0.0 değişmez.
 
-Uygulama (aynı gün): `topic_contract.yaml`, `frames.yaml`, `versions.yaml`, `ROS2_INTERFACE_CONTRACT.md`, `ROVER_COMMUNICATION_INTERFACE_V1.md`, `TF_FRAME_CONVENTION.md`, `validate_ros_contract.py`. Kalibrasyon statik TF yayıncısı ve gerçek kamera sürücüsü henüz yok (R17 donanım adımı).
+Uygulama (aynı gün): `topic_contract.yaml`, `frames.yaml`, `versions.yaml`, `ROS2_INTERFACE_CONTRACT.md`, `ROVER_COMMUNICATION_INTERFACE_V1.md`, `TF_FRAME_CONVENTION.md`, `validate_ros_contract.py`. Kalibrasyon statik TF yayıncısı `rover_colorization/scripts/hemisphere_tf.py` (aynı gün); gerçek kamera sürücüsü henüz yok (R17 donanım adımı).
 
 **Sade özet (Oğuzhan için):**
 
