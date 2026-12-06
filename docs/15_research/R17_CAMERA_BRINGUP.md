@@ -60,6 +60,15 @@ Kaynak: `r17_camera_layouts.yaml` `C2f_imx219_200_circ_full_2` ve `config/simula
 
     - C2p ile C2f arasında fark ~1 puan.
     - Kayalıkta 3 taramada kapsama 0. C2f koşusunda da 1 kez vardı, yani düzen değil renklendirici yayın sorunu (yarım nokta sayısı); açık iş.
+  - **Kablo soketi yönü** (2026-12-06, Oğuzhan'ın sorusu):
+    - Sensör 4:3; soket yönü görüntünün uzun kenarını belirler.
+    - Beklenen: uzun kenar soket kenarına paralel. İlk fotoğrafla doğrulanmalı.
+    - Hesap (C2p, sim tank, ön modül yok): iki yönde de LiDAR önündeki zemin ve kubbe %100 görülüyor. Tam önde zemin tankın ön kenarından (x 0.62) itibaren görülüyor.
+      - Eşit uzaklık mercekte uzun kenar yatayken LiDAR'ın hemen altında ~4 cm'lik şerit kesiliyor.
+      - Eşit katı açı mercekte daire sensöre sığdığı için yön fark etmiyor.
+    - Öneri: **soket aşağı, tanka doğru** (uzun kenar yatay, sim düzeniyle aynı). Kablo en kısa yoldan aşağı iner ve merceğin önüne geçmez.
+    - Görüntü ters çıkarsa yazılımda çevrilir; kapsama değişmez.
+    - Tankı görmek önü görmeyi engellemez: kamera tankın ön kenarında ya da önünde olduğu sürece tank yalnız arkayı ve altı kapatır.
   - Gerçek LiDAR konumu, kamera kartı ölçüsü ve ön modül yüksekliği gelince hesap yenilenir.
 - Konum değişirse yeni değerlerle sim yeniden koşulur.
 
