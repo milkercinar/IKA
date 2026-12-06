@@ -18,6 +18,12 @@
   <depend>nav2_msgs</depend>
   <depend>nav_msgs</depend>
   <depend>sensor_msgs</depend>
+  <depend>nav2_core</depend>
+  <depend>nav2_costmap_2d</depend>
+  <depend>nav2_util</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>tf2_ros</depend>
   <exec_depend>nav2_bringup</exec_depend>
   <exec_depend>nav2_behaviors</exec_depend>
   <exec_depend>nav2_bt_navigator</exec_depend>
@@ -37,12 +43,14 @@
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>rover_description</exec_depend>
   <exec_depend>sensor_msgs_py</exec_depend>
-  <exec_depend>tf2_ros</exec_depend>
   <exec_depend>slam_toolbox</exec_depend>
   <exec_depend>teleop_twist_keyboard</exec_depend>
   <exec_depend>twist_mux</exec_depend>
   <test_depend>ament_cmake_gtest</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>python3-pytest</test_depend>
-  <export><build_type>ament_cmake</build_type></export>
+  <export>
+    <build_type>ament_cmake</build_type>
+    <nav2_core plugin="${prefix}/driven_track_retreat_plugin.xml"/>
+  </export>
 </package>

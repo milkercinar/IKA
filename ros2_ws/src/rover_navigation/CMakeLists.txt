@@ -4,6 +4,14 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(nav2_core REQUIRED)
+find_package(nav2_costmap_2d REQUIRED)
+find_package(nav2_util REQUIRED)
+find_package(pluginlib REQUIRED)
+find_package(rclcpp_lifecycle REQUIRED)
+find_package(tf2_ros REQUIRED)
 
 # Own-body LiDAR filter composed with pointcloud_to_laserscan (ADR 2026-11-07 R7).
 add_library(lidar_self_filter_component SHARED src/lidar_self_filter.cpp)
@@ -23,8 +31,16 @@ target_link_libraries(scan_container rclcpp_components::component_manager)
 ament_target_dependencies(scan_container rclcpp rclcpp_components)
 install(TARGETS scan_container DESTINATION lib/${PROJECT_NAME})
 
+# EXP_NAV_017: retreat along the own driven track (Nav2 planner plugin, operator-goal recovery only).
+add_library(driven_track_retreat_planner SHARED src/driven_track_retreat_planner.cpp)
+target_compile_features(driven_track_retreat_planner PUBLIC cxx_std_17)
+target_include_directories(driven_track_retreat_planner PRIVATE include)
+ament_target_dependencies(driven_track_retreat_planner
+  rclcpp rclcpp_lifecycle geometry_msgs nav_msgs nav2_core nav2_costmap_2d nav2_util pluginlib tf2_ros)
+pluginlib_export_plugin_description_file(nav2_core driven_track_retreat_plugin.xml)
+
 install(
-  TARGETS lidar_self_filter_component
+  TARGETS lidar_self_filter_component driven_track_retreat_planner
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -56,6 +72,8 @@ if(BUILD_TESTING)
   # EXP_TERRAIN_005 near-field ground filter (header-only logic used by lidar_self_filter).
   ament_add_gtest(test_ray_ground_filter test/test_ray_ground_filter.cpp)
   target_include_directories(test_ray_ground_filter PRIVATE include)
+  ament_add_gtest(test_driven_track test/test_driven_track.cpp)
+  target_include_directories(test_driven_track PRIVATE include)
 endif()
 
 ament_package()

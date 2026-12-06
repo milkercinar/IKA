@@ -1,0 +1,5 @@
+<library path="driven_track_retreat_planner">
+  <class name="rover_navigation/DrivenTrackRetreat" type="rover_navigation::DrivenTrackRetreat" base_class_type="nav2_core::GlobalPlanner">
+    <description>EXP_NAV_017: retreat back along the rover's own driven track (operator-goal recovery only).</description>
+  </class>
+</library>

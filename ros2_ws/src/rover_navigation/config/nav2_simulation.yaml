@@ -95,7 +95,8 @@ controller_server:
     failure_tolerance: 0.3
     progress_checker_plugin: progress_checker
     goal_checker_plugins: [general_goal_checker, precise_goal_checker]
-    controller_plugins: [FollowPath]
+    # RetreatPath (EXP_NAV_017): operator-goal recovery only, reverses along the own driven track.
+    controller_plugins: [FollowPath, RetreatPath]
     # Tracked base: an in-place turn is progress too (PoseProgressChecker, Humble).
     # The simple checker aborted precise survey goals while the rover turned to
     # the goal heading within 0.1 m of it (EXP_SURVEY_003 run 1).
@@ -166,6 +167,30 @@ controller_server:
       # binds inside its +/-0.8 rad/s envelope and can reverse a runaway turn.
       max_angular_accel: 20.0
       max_robot_pose_search_dist: 10.0
+      use_interpolation: true
+    # EXP_NAV_017 (EXP_NAV_003 "afallama", owner: "geldiği yoldan geri çekilme"): follows the DrivenTrackRetreat
+    # plan (the own driven track, backwards) in reverse, the body keeping its heading. Its own collision check is
+    # off: like Nav2 BackUp it refused to move when the rover's present pose already touched a lethal cell, the
+    # very lock it is for. Every reverse command still passes rover_vehicle (reverse only over observed,
+    # non-lethal ground; tilt) and the Collision Monitor, and the path is ground the body has just driven over.
+    RetreatPath:
+      plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+      desired_linear_vel: 0.2
+      lookahead_dist: 0.6
+      min_lookahead_dist: 0.4
+      max_lookahead_dist: 0.8
+      lookahead_time: 1.5
+      use_velocity_scaled_lookahead_dist: false
+      transform_tolerance: 0.3
+      min_approach_linear_velocity: 0.2  # FollowPath: slower does not move the tracks after halving
+      approach_velocity_scaling_dist: 0.4
+      use_collision_detection: false
+      use_regulated_linear_velocity_scaling: false
+      use_cost_regulated_linear_velocity_scaling: false
+      allow_reversing: true
+      use_rotate_to_heading: false  # Humble: exclusive with allow_reversing
+      max_angular_accel: 20.0
+      max_robot_pose_search_dist: 3.0
       use_interpolation: true
 
 local_costmap:
@@ -300,7 +325,7 @@ planner_server:
   ros__parameters:
     use_sim_time: true
     expected_planner_frequency: 2.0
-    planner_plugins: [GridBased, GridBasedApproach]
+    planner_plugins: [GridBased, GridBasedApproach, DrivenTrackRetreat]
     GridBased:
       plugin: nav2_navfn_planner/NavfnPlanner
       tolerance: 0.5
@@ -319,6 +344,13 @@ planner_server:
       tolerance: 5.0
       use_astar: true
       allow_unknown: true
+    # EXP_NAV_017: operator-goal recovery only (navigate_to_pose.xml). Records the rover's own driven track (global
+    # costmap robot pose, map frame) and plans retreat_distance_m back along it; the goal is ignored. Empty plan
+    # (spawn, relocalisation jump, rover off its trail) -> the tree falls back to Nav2 BackUp.
+    DrivenTrackRetreat:
+      plugin: rover_navigation/DrivenTrackRetreat
+      retreat_distance_m: 1.5
+      record_rate_hz: 5.0
 
 smoother_server:
   ros__parameters:

@@ -9,6 +9,9 @@
   - GoalReached after the drive: arriving at that nearest point is NOT success. The recovery round (clear, spin,
     wait, back up) runs and the whole attempt repeats; after the retries Nav2 aborts with the rover at the nearest
     reachable point and rover_gateway reports why (ADR 2026-12-03 navigation failure reasons).
+  - Back-up recovery (EXP_NAV_017, EXP_NAV_003 "afallama", owner: "geldiği yoldan geri çekilme"): first retreat
+    1.5 m back along the rover's own driven track (planner DrivenTrackRetreat, reversing controller RetreatPath,
+    nav2_simulation.yaml); only when there is no own track (spawn, relocalisation) the Humble BackUp.
   SurveyArea goals use their own tree (rover_survey survey_navigate_to_pose.xml); it is unchanged.
 -->
 <root main_tree_to_execute="MainTree">
@@ -41,7 +44,13 @@
           </Sequence>
           <Spin spin_dist="1.57"/>
           <Wait wait_duration="5"/>
-          <BackUp backup_dist="0.30" backup_speed="0.05"/>
+          <Fallback name="RetreatOrBackUp">
+            <Sequence name="RetreatAlongOwnTrack">
+              <ComputePathToPose goal="{goal}" path="{retreat_path}" planner_id="DrivenTrackRetreat"/>
+              <FollowPath path="{retreat_path}" controller_id="RetreatPath" goal_checker_id="general_goal_checker"/>
+            </Sequence>
+            <BackUp backup_dist="0.30" backup_speed="0.05"/>
+          </Fallback>
         </RoundRobin>
       </ReactiveFallback>
     </RecoveryNode>
