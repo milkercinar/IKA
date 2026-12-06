@@ -1,5 +1,59 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-06 — ROS 1.6.0: İki Yarım Küre Kamerası (`left`, `right`) Konuları ve Çerçeveleri (öneri)
+
+Status: Proposed (Oğuzhan Elmas, 2026-12-06; insan sahibi Oğuzhan Elmas). Oğuzhan sabah karar listesinde (madde 6) taslağı istedi: "hepsi tamam devam et". **Kabul ayrıca Oğuzhan'ındır.**
+
+Bu kabul edilene kadar sözleşme değişmez: ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0.
+
+**Sade özet (Oğuzhan için):**
+
+- **Ne:** gerçek tanktaki iki balıkgözü kameranın ROS'taki adlarını sabitlemek.
+  - Sol kameranın görüntüsü `/sensors/camera/left/image_raw`, mercek bilgisi `/sensors/camera/left/camera_info`. Sağ kamera aynı biçimde.
+  - Mevcut ön kamera adlarıyla aynı kalıp.
+- **Neden:** yazılım (renklendirme, yer istasyonu görünümü) bu adları bekleyecek. Kameralar gelince herkes aynı adı kullanmalı.
+- **Ne değişmez:**
+  - mevcut ön kamera konuları;
+  - renkli çıktı `/perception/lidar/colorized_points`;
+  - MQTT;
+  - güvenlik zinciri.
+- **Onaylarsan:** sözleşme dosyaları 1.6.0'a geçer, simdeki `/sim/r17/cam/*` bu adlara köprülenir. Yer istasyonu tarafı (Zeynep) ayrı bir MQTT kararı ister; bu ADR onu kapsamaz.
+
+Context:
+
+- ADR 2026-12-04 "R17 Çoklu Kamera" (Accepted) kalıbı kabul etti:
+  - `/sensors/camera/<kamera_id>/{image_raw,camera_info}`;
+  - `<kamera_id>_optical_frame`;
+  - dönüşüm kalibrasyon dosyasından;
+  - `ika_hemisphere_calibration_v0`.
+- `<kamera_id>` adları düzen ve ürün seçimine bırakılmıştı. Şimdi seçildi (2026-12-06):
+  - 2 × Waveshare IMX219-200;
+  - düzen C2q: LiDAR plakasında sol ve sağ, ±45° yaw, soket LiDAR'a doğru (`R17_CAMERA_BRINGUP.md` §0.1).
+- `compatibility/frames.yaml` bugün `camera_left_link` ve `camera_right_link`'i "yasak (henüz yok)" listesinde tutuyor.
+
+Önerilen:
+
+1. **`<kamera_id>`:** `left`, `right`. Konular (`sensor_msgs/msg/Image`, `sensor_msgs/msg/CameraInfo`, QoS `sensor_stream`):
+   - `/sensors/camera/left/image_raw`, `/sensors/camera/left/camera_info`;
+   - `/sensors/camera/right/image_raw`, `/sensors/camera/right/camera_info`.
+2. **Çerçeveler:**
+   - `camera_left_link` → `camera_left_optical_frame`, `camera_right_link` → `camera_right_optical_frame` (optik: z ileri, x sağ, y aşağı).
+   - İkisi `frames.yaml` yasak listesinden çıkar.
+   - Yerleri URDF'ten değil kalibrasyon dosyasından (`T_lidar_cam`) gelir. Statik TF'yi `rover_colorization`'daki kalibrasyon yayıncısı verir. Sahip Rover Core.
+3. **Mercek modeli:**
+   - `CameraInfo.distortion_model = "equidistant"` (Kannala-Brandt, 4 katsayı; ROS `image_pipeline` adı);
+   - katsayılar platform kalibrasyon dosyasından.
+   - Mercek eşit katı açı çıksa da aynı model katsayılarla karşılanır (EXP_COLOR_012 C).
+4. **Zaman damgası:** görüntü damgası sensör pozlama zamanı. Sürücü bunu vermiyorsa alım zamanı kullanılır ve bu kalibrasyon dosyasına yazılır.
+5. **Açık kalanlar (uydurulmaz, donanımla ölçülür):** çözünürlük ve kare hızı (sim 3264 × 2464, ~21 fps varsayımı), gerçek montaj ölçüleri, Jetson sürücüsü (Argus ya da GStreamer).
+6. **Simülasyon:** `/sim/r17/cam/<ad>/image` simde kalır (küp yüz görüntüleri, ADR 2026-10-28 `/sim/*` kuralı). Sim ile gerçek eşitliği, renklendiricinin iki girişi okumasıyla sağlanır.
+
+Consequences (kabul edilirse):
+
+- `compatibility/topic_contract.yaml` ve `frames.yaml` 1.6.0; `versions.yaml` notu; `ROS2_INTERFACE_CONTRACT.md`; `validate_ros_contract` güncellemesi.
+- Gerçek kamera düğümü (R17 donanım adımı) bu adlarla yayınlar.
+- Yer istasyonu görünümü için MQTT konusu ayrı ADR (Zeynep ile).
+
 ## 2026-12-04 — R17 Çoklu Kamera: Konu, Çerçeve ve Kalibrasyon Dosyası
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-05 sabah: "4-tamam"; önerilen seçenekler 1A, 2, 3, 4).
