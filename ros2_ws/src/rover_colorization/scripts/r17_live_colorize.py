@@ -160,7 +160,7 @@ def main():
     tfb = Buffer(cache_time=Duration(seconds=30.0))
     TransformListener(tfb, node)
     latest = {"scans": [], "done": -1.0}            # recent scans (stamp, msg); stamp of the last painted scan
-    images = {}                                     # camera -> last 3 (stamp, image), oldest first
+    images = {}                                     # camera -> (stamp, image) of the last --scan-buffer + --max-dt s, oldest first
     pub_scan = node.create_publisher(PointCloud2, "/sim/r17/colorized_scan", 2)
     pub_map = node.create_publisher(PointCloud2, "/sim/r17/colorized_map", 1)
     vmap = VoxelMap(a.voxel, a.map_cap)
@@ -170,7 +170,11 @@ def main():
             im = np.frombuffer(m.data, np.uint8).reshape(m.height, m.width, -1)[:, :, :3]
             if m.encoding.lower().startswith("bgr"):
                 im = im[:, :, ::-1]
-            images[name] = (images.get(name, []) + [(stamp(m), np.ascontiguousarray(im))])[-3:]
+            # Keep every frame as long as a buffered scan may still need it (EXP_COLOR_014: with only the last 3
+            # frames, ~1.5 s, a colorizer 1-2 s behind found only frames 0.5-0.7 s newer than its scan).
+            t = stamp(m)
+            images[name] = [e for e in images.get(name, []) if e[0] > t - a.scan_buffer - a.max_dt] + \
+                [(t, np.ascontiguousarray(im))]
         return cb
 
     for n in cams:
