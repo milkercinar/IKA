@@ -93,6 +93,11 @@ layouts:
     cameras:
       cam_left:  {xyz: [0.635, 0.08, 0.466], yaw_deg: 45,  elev_deg: 0, roll_deg: 0, model: fisheye, fov_deg: [200, 182], focal_px: 776.8, circle_deg: 200, face_px: 1220, sensor_px: [3264, 2464], product: waveshare_imx219_200}
       cam_right: {xyz: [0.635, -0.08, 0.466], yaw_deg: -45, elev_deg: 0, roll_deg: 0, model: fisheye, fov_deg: [200, 182], focal_px: 776.8, circle_deg: 200, face_px: 1220, sensor_px: [3264, 2464], product: waveshare_imx219_200}
+  C2q_imx219_200_plate_inward_2:
+    title: "C2q — C2p, kamera 90° döndürülmüş: kablo soketi LiDAR'a doğru (Oğuzhan 2026-12-06: kablolar tek yerden girsin); uzun kenar dikey; yer tutucu"
+    cameras:
+      cam_left:  {xyz: [0.635, 0.08, 0.466], yaw_deg: 45,  elev_deg: 0, roll_deg: 90,  model: fisheye, fov_deg: [200, 182], focal_px: 776.8, circle_deg: 200, face_px: 1220, sensor_px: [3264, 2464], product: waveshare_imx219_200}
+      cam_right: {xyz: [0.635, -0.08, 0.466], yaw_deg: -45, elev_deg: 0, roll_deg: -90, model: fisheye, fov_deg: [200, 182], focal_px: 776.8, circle_deg: 200, face_px: 1220, sensor_px: [3264, 2464], product: waveshare_imx219_200}
   H2m_imx219_170_2:
     title: "H2m — 2 x IMX219-170 (CSI) ±40° yaw, 0° eğim, 90° döndürülmüş (IMX219-200 bulunamazsa; EXP_COLOR_009)"
     cameras:
