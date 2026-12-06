@@ -12,6 +12,7 @@
   - Çukur payları kayda yazıldı: hendeğe en yakın 0.86 m.
   - Belgeler:
     - `docs/15_research/R17_CAMERA_BRINGUP.md` (yeni);
+    - Airy çizimiyle yeniden hesaplanan C2p plaka düzeni ve canlı pilotu (`color014p`);
     - montaj önerisi §0.1: C2f konumları, üçüncü kameranın renklendirme için gerekmediği ve gerekçesi.
 - Doğrulama: deneme 4 tablosu `EXP_RELEASE_005.md`'de; yerel CI doğrulayıcıları 6/6.
 - Sonraki: Oğuzhan'ın kararları (`sim-v0.4`, dar geçit seçenekleri, P13/P17, EXP_NAV_003 kurtarması, sözleşme 1.6.0).

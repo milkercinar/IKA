@@ -32,6 +32,10 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
     - `R17_CAMERA_BRINGUP.md`: Jetson'da açma, mercek modelini tek fotoğraftan anlama, ROS 2 seçenekleri, kalibrasyon.
     - Montaj §0.1: LiDAR'ın 8 cm arkası, 3–4 cm üstü, ±10 cm yan, ±45° yaw, eğim 0.
     - Üçüncü kamera renklendirme için gereksiz: önde ~110° ortak görüş. İsteğe bağlı USB ön kamera yalnız düz canlı görüntü ya da ayrıntı için.
+    - Oğuzhan'ın Airy çizimiyle yeniden hesap ("lidar çizimi böyle ... tekrar hesapla"):
+      - düzen C2p: kameralar LiDAR plakasında, ±8 cm, ±45°;
+      - tankı görme LiDAR düzleminin arkasında, kayıp yok;
+      - canlı pilot C2f'den ~1 puan düşük (`b83f612`, `9ac8bc1`).
 - Değiştirilen/oluşturulan dosyalar:
   - `workspaces/rover_core/experiments/EXP_RELEASE_005.md`;
   - `docs/15_research/{R17_CAMERA_BRINGUP.md,README.md}`;
