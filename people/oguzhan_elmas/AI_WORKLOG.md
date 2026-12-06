@@ -35,7 +35,11 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Açık riskler ve TBD:
   - EXP_NAV_003 afallaması hâlâ açık (sim-v0.4'te ×10 parkurlarda 2 düşüş);
   - testin çukur ölçütü köşeleri kesilmemiş dikdörtgenle ölçüyor (kasıtlı tutucu; değişiklik önerilmedi).
-- Sonraki adım: EXP_RELEASE_006 değerlendirmesi; hepsi geçerse `sim-v0.5` terfisi, düşerse sebep çıkarma.
+- Ek (19:25): Oğuzhan "senle en son konuştuğumuz gibi lidar konumu ve kameraların konumu ona göre. sabaha kadar otonomiyi, lidar renklendirmeyi en iyi duruma getir."
+  - LiDAR tasarım konumu benimsendi (`R17_CAMERA_BRINGUP.md`).
+  - EXP_COLOR_016 ön kaydı (`ea370eb`): `--max-dt` 0.8, ölçütler B1–B9.
+  - Gece sırası: sürüm → renklendirme → geri çekilme.
+- Sonraki adım: EXP_RELEASE_006, EXP_COLOR_016 ve EXP_NAV_017 değerlendirmeleri; ölçütlere göre `sim-v0.5` terfisi ve `develop` teslimleri.
 
 ## 2026-12-06 (gündüz, 09:55–16:10) — PLATFORM-VEG-065 + R17 — ROS 1.6.0 uygulandı, C2q montajı doğrulandı, kurtarma ve dağ kilidi incelendi
 

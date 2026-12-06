@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-06 (18:40)
+- Son güncelleme: 2026-12-06 (19:25)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,12 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-06, 19:25) — Oğuzhan: "senle en son konuştuğumuz gibi lidar konumu ve kameraların konumu ona göre. sabaha kadar otonomiyi, lidar renklendirmeyi en iyi duruma getir.":
+  - **LiDAR konumu benimsendi** (tasarım değeri): ön üst dik plaka, `base_link` (0.68, 0, 0.466) m, kubbe öne; kameralar C2q. Kurulumda ölçülecek. Ön modül yüksekliği hâlâ bilinmiyor.
+  - Gece sırası (tek Gazebo):
+    1. EXP_RELEASE_006 (`sim-v0.5`, ~02:15);
+    2. EXP_COLOR_016 (renklendirme `--max-dt` 0.8, `chain94`, ~45 dk);
+    3. EXP_NAV_017 (geldiği yoldan geri çekilme, `chain93`, ~4 saat).
 - Güncel (2026-12-06, 18:40):
   - EXP_NAV_016 **GEÇMEDİ** (çukurda iz örneği 5, ölçüt 0). Afallama kurtarması `develop`'a alınmadı; ayrıntı deney kaydında.
   - EXP_RELEASE_006 (`sim-v0.5` adayı, `e563adf`) koşuyor: `~/ika_r18_runs/v05/run.log`, bitiş ~02:15. Terfi Oğuzhan'ın onayını bekler.
