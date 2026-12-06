@@ -41,6 +41,20 @@ Karar Oğuzhan'ındır; bu bölüm satın alma yapılmış ya da envanter olduğ
      - 1 m için iki yol: 1 m 15–15 şerit kablo + 15→22 çevirici (ucuz, sinyal garantisi yok; önce tek kamerayla masada denenir) ya da Arducam LAN uzatma kiti (10 m'ye kadar, kamera başına ~50 USD, yurt dışı).
      - 1 m'den uzunsa LAN kiti önerilir.
   4. R17 kamera konuları için sözleşme 1.6.0 ADR'si.
+- **Gece görüşü sorusu** (Oğuzhan, 2026-12-06: "ir olan 160 derecelik modelini seçebilir miyiz ... gerekirse 3 kamera"). ekibin görüşü; karar Oğuzhan'ın:
+  - **IMX219-160IR (filtresiz) renklendirme kamerası olarak önerilmez.**
+    - Gündüz kızılötesi ışık da sensöre girer; renkler bozulur (bitki pembe/soluk). Renklendirme ve ileride görüntüyle ot/zemin ayrımı zarar görür.
+    - 160° köşegen açı, simde 2 kamerayla kapsamayı %93–97'ye düşürüyor (dağda en kötü 0.87); 200° ile %99+ (EXP_COLOR_008).
+  - **Üçüncü CSI girişi yok.** Üçüncü kamera USB olur; çoğullayıcı kart kameraları sırayla açar, hareket halinde uygun değil.
+  - **Gece:**
+    - IR kamera karanlıkta tek başına görmez, IR aydınlatıcı gerekir.
+    - 850 nm LED gözle soluk kırmızı görünür; 940 nm daha gizli ama daha zayıf. İkisi de gece görüş cihazına görünür. Gerçek pasif gece görüşü termal kameradır.
+    - Gece görüntüsü renksizdir. LiDAR ise karanlıkta da çalışır; gece 3B harita ve engel algısı ışığa bağlı değil.
+  - **Öneri:**
+    - renklendirme için 2 × IMX219-200 kalsın;
+    - gece görüşü ileride ayrı bir modül olsun: önde tek kamera (IR-CUT, yani gündüz filtreli/gece filtresiz model, ya da termal) + aydınlatıcı;
+    - USB ya da daha çok CSI girişli taşıyıcıyla eklenir;
+    - plakada LiDAR'ın üstünde bunun için yer bırakılsın.
 
 Kaynaklar: https://www.robotistan.com/jetson-nano-imx219-200-camera ; https://docs.waveshare.com/IMX219-X-Camera/Jetson-Guide ; ayrıntı ve tüm mağaza okumaları `r17_real_cameras.yaml` `night_check_2026_12_05` ve `budget_tr`.
 
