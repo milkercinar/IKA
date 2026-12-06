@@ -35,3 +35,22 @@ Kurulum, ölçüm ve eşikler EXP_COLOR_013 ile **aynı**; yalnız düzen farkl�
 
 - Kod `feature/r17-live-c2` `cdeaad0`: yalnız eksik yüz setini tek tek kaydeden günlük satırı eklendi; davranış `99f6a32` ile aynı.
 - Zincir `chain88` (EXP_NAV_014'ten sonra, tek Gazebo); çıktı `~/ika_r18_runs/color014/`.
+
+## Sonuç — GEÇMEDİ (zincir `chain88`, 2026-12-06 14:21–14:32, kod `cdeaad0`)
+
+| Koşu | B1 süre | B2 medyan | B3 p10 | B4 < 0.80 payı | B5 dilim min | B6 yoğun | B7 hız | Durum |
+|---|---|---|---|---|---|---|---|---|
+| pürüzlü (137, 150) | 86.1 s | 0.944 | 0.939 | 0.026 | 0.908 | 38.8× | 0.87 | geçti |
+| kayalık (−40, 40) | 84.7 s | 0.953 | 0.949 | **0.055** | 0.927 | 38.3× | 0.85 | **düştü (B4)** |
+| merdiven (15, −35) | 87.5 s | 0.967 | 0.958 | 0.015 | 0.944 | 35.7× | 0.75 | geçti |
+| hendek (137, 44) | 85.5 s | 1.000 | 0.966 | 0.000 | 1.000 | 29.4× | **0.29** | **düştü (B7)** |
+
+Gerçek zaman oranı 0.68–0.71; eşleşmeyen tarama 2–3.
+
+**Kayalık B4: neden bulundu.** Kayalıkta 4/73 tarama 0.80 altında (0.80, 0.42, 0.37, 0.00). Hepsi "eksik setle boyama". `cdeaad0` günlük satırı eksik yüzlerin görüntü yaşını veriyor: **−0.5 ile −0.7 s**. Yani o kameranın elinde yalnız taramadan *sonraki* kareler var; taramanın zamanına uyan kare çoktan silinmiş. Renklendirici her yüzden yalnız son **3** kareyi tutuyor (`images[name][-3:]`, ~1.5 s). Bir tarama ~1–2 s sürünce sıradaki taramanın kareleri tampondan düşüyor. Önceki "sıfır kapsama" taramalarının nedeni de bu (C2f ve C2p kayalık).
+
+**Hendek B7: hız.** 26 tarama, 0.29/sim s (C2f'de aynı yerde 0.68). Günlükte "geç yüz bekleme" 8; taramalar bekleme yüzünden atlanıyor. Aynı tampon sorununa bağlı olabilir; ayrıca ölçülmedi.
+
+**Karar (ön kayda göre):** GEÇMEDİ. C2q simde "doğrulanmış montaj önerisi" olmadı. C2f'nin kararı (EXP_COLOR_013) yerinde kalır. Geometrik kapsama C2q'da C2f kadar iyi (pürüzlü/merdiven/hendek medyanları ≥ 0.94). Düşüşler montajdan değil renklendiricinin kare tamponundan geliyor.
+
+**Sonraki:** tek değişken: kare tamponunu kare sayısından zamana çevirmek (`--scan-buffer` + `--max-dt` kadar tutmak), sonra C2q ile aynı 4 başlangıç (EXP_COLOR_015).
