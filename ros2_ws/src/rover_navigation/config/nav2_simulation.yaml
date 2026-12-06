@@ -349,7 +349,10 @@ behavior_server:
     global_frame: odom
     robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
     transform_tolerance: 0.3
-    simulate_ahead_time: 2.0
+    # EXP_NAV_014 (owner approved 2026-12-06): recoveries do not pre-check the pose the rover is already in;
+    # rover_vehicle gates every BackUp/Spin/DriveOnHeading command (reverse only over observed, non-lethal
+    # ground; turn sweep; front stop zone; tilt). EXP_NAV_003 lock: Nav2 refused to back out of its own pose.
+    simulate_ahead_time: 0.0
     max_rotational_vel: 0.6
     min_rotational_vel: 0.3
     rotational_acc_lim: 1.5
