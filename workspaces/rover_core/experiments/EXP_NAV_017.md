@@ -66,7 +66,7 @@ Aday `feature/nav-track-retreat`.
 
 ## Ortam
 
-- Zincir `~/ika_r18_runs/night/chain93.sh`. EXP_RELEASE_006 bittikten sonra başlar (tek Gazebo; sürüm koşusu sırasında derleme yok). Çıktı `~/ika_r18_runs/nav017/`.
+- Zincir `~/ika_r18_runs/night/chain93.sh`. EXP_RELEASE_006 ve EXP_COLOR_016 bittikten sonra başlar (tek Gazebo; sim koşarken derleme yok). Çıktı `~/ika_r18_runs/nav017/`. Sıra değişikliği (19:25) yalnız zamanlamadır; ölçütler değişmedi.
 - Yerli Humble, `IKA-wt-r12`, tam derleme.
 
 ## Sonuçlar
