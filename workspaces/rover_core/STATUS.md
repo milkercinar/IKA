@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-06 (gece, 00:30)
+Son güncelleme: 2026-12-06 (sabah, 08:10)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,13 @@ Son güncelleme: 2026-12-06 (gece, 00:30)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-06 sabah, 08:10):
+  - `sim-v0.4` EXP_RELEASE_005 deneme 4 **GEÇTİ**, bütün ölçütler (aday `5fb1a4c`).
+    - Eğim, dağ ve eşleme 9/10; diğer ×10 parkurlar 10/10.
+    - Tarama 3/3, tam kabul 20/20, yer istasyonu arka ucu geçti.
+  - Etiket ve `main` ilerletmesi Oğuzhan'ın onayını bekliyor.
+  - Düşen üç koşu bilinen mekanizmalar: afallama ×2, eşleme damga oynaklığı ×1.
+  - R17 kamera montaj önerisi `R17_CAMERA_BRINGUP.md` §0.1'de.
 - Güncel (2026-12-06 gece, 00:30):
   - R17 simde bitti: kamera önerisi + doğruluk (EXP_COLOR_012 A) + 200° kalibrasyon (C) + canlı renklendirme 4 arazide (EXP_COLOR_013). Kalan iş gerçek donanımda.
   - Dar geçit: 1.5 m güvenlik payının sınırında; en iyi adaylar P17/P18 (≈ %58–100 pilotlar). Karar Oğuzhan'da.

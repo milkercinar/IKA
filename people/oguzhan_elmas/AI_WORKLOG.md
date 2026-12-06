@@ -4,6 +4,68 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-06 (sabah, 00:30–08:10) — PLATFORM-VEG-065 + R17 — sim-v0.4 sürüm listesi deneme 4 geçti; kamera kurulum ve montaj rehberi
+
+- Kayıt durumu: DELIVERED_TO_DEVELOP. Kayıt ve belge commit'leri `develop`'ta; kod değişikliği yok. `sim-v0.4` etiketi ve `main` yapılmadı (Oğuzhan onayı).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner.
+  - Gece talimatı: "sabah saat 10a kadar durmadan çalış. benden onay bekleme".
+  - Sabah soruları: "durum ne"; "imx219 200leri nereye naasıl montajlamamız gerektiğini de anlat. bir de 3. bir kamera yok mu lidarın tam ortasını görmek için".
+- İstek ve kapsam:
+  - sürüm listesinin bitirilmesi;
+  - kamera kurulum rehberi;
+  - montaj anlatımı.
+- Başlangıç durumu: deneme 4 (aday `5fb1a4c`) 00:16'da başlamıştı; `develop` `54d3e16`.
+- Ayrıntılı yapılanlar:
+  - **Deneme 4, 07:54'te bitti; bütün ölçütler geçti:**
+    - eğim 9/10, dağ 9/10, eşleme 9/10;
+    - pürüz, kaygan, düzlük, çukur, LiDAR kaybı 10/10;
+    - tarama 3/3;
+    - tam kabul 20/20;
+    - GS arka ucu geçti; ot (bilgi) geçti.
+  - **Düşen koşuların günlük incelemesi:**
+    - eğim #9 (`d_30deg_teleop` ayak hedefi) ve dağ #5 (`a_summit`, 5.76 m kala): RPP "collision ahead" → patience → kurtarma "Collision Ahead". EXP_NAV_003 afallaması.
+    - eşleme #3: "obstacle cells must be lethal". Bilinen damga oynaklığı.
+  - **Çukur payları:** çukura 0.97–1.13 m, hendeğe 0.86–1.10 m.
+  - **Kamera:**
+    - `R17_CAMERA_BRINGUP.md`: Jetson'da açma, mercek modelini tek fotoğraftan anlama, ROS 2 seçenekleri, kalibrasyon.
+    - Montaj §0.1: LiDAR'ın 8 cm arkası, 3–4 cm üstü, ±10 cm yan, ±45° yaw, eğim 0.
+    - Üçüncü kamera renklendirme için gereksiz: önde ~110° ortak görüş. İsteğe bağlı USB ön kamera yalnız düz canlı görüntü ya da ayrıntı için.
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/EXP_RELEASE_005.md`;
+  - `docs/15_research/{R17_CAMERA_BRINGUP.md,README.md}`;
+  - `workspaces/rover_core/{ACTIVE_TASK,STATUS,WORKLOG}.md`;
+  - bu dosya.
+- Kararlar ve contract etkisi:
+  - Sözleşmeler değişmedi.
+  - Sürüm listesi geçti, ama `sim-v0.4` ve `main` Oğuzhan onayına bırakıldı (ön kayıt kuralı).
+  - Montaj değerleri sim yer tutucusu; mekanik CAD ile kesinleşir.
+- Doğrulama:
+  - EXP_RELEASE_005 deneme 4 (Gazebo, `SIMULATION_ONLY`, yerli Humble);
+  - yerel CI doğrulayıcıları 6/6.
+- Çalıştırılmayanlar:
+  - fiziksel test;
+  - Jetson ve kamera donanımı;
+  - P13/P17/P18 sayılan deneyleri.
+- Git teslimi: `night/deliver-3` → `origin/develop` hızlı ileri (`54d3e16`, `c2b4897` ve bu kayıt commit'i). `main` dokunulmadı.
+- Handoff ve bağımlılıklar: yer istasyonu R17 görüntü konusu Zeynep'te, sözleşme 1.6.0 ADR'sini bekliyor.
+- Açık riskler ve TBD:
+  - EXP_NAV_003 afallaması (×10'da 2 düşüş);
+  - eşleme damga oynaklığı (1/10);
+  - hendek payı 0.86 m;
+  - 1.5 m dar geçit güvenilir değil;
+  - 1 m CSI kablo doğrulanmadı;
+  - mercek modeli bilinmiyor.
+- Sonraki adım: Oğuzhan'ın kararları:
+  1. `sim-v0.4`;
+  2. dar geçit seçenekleri;
+  3. P13 ve P17;
+  4. EXP_NAV_003 kurtarması;
+  5. EXP_NAV_006 ölçütü;
+  6. sözleşme 1.6.0;
+  7. kamera siparişi ve kablo mesafesi.
+
 ## 2026-12-06 (gece, 22:40–00:30) — R17 + PLATFORM-VEG-065 — EXP_COLOR_012 B / EXP_COLOR_013 geçti; EXP_NAV_013 P16–P18; sim-v0.4 deneme 4 başladı
 
 - Kayıt durumu: DELIVERED_TO_DEVELOP.

@@ -1,5 +1,21 @@
 # Worklog - Rover Core
 
+## 2026-12-06 (sabah, 00:30–08:10) - sim-v0.4 deneme 4 geçti, R17 kurulum rehberi ve montaj notları
+
+- İnsan sorumlu: Oğuzhan Elmas ("sabah saat 10a kadar durmadan çalış. benden onay bekleme"; sabah "imx219 200leri nereye nasıl montajlamamız gerektiğini de anlat. bir de 3. bir kamera yok mu lidarın tam ortasını görmek için")
+- Çalışan: Oğuzhan Elmas
+- Yapılanlar:
+  - EXP_RELEASE_005 deneme 4 (`~/ika_r18_runs/v04d`, 00:16–07:54) koştu ve değerlendirildi: **GEÇTİ**.
+  - Düşen 3 koşunun günlükleri incelendi:
+    - eğim #9 ve dağ #5: EXP_NAV_003 afallaması;
+    - eşleme #3: damga oynaklığı.
+  - Çukur payları kayda yazıldı: hendeğe en yakın 0.86 m.
+  - Belgeler:
+    - `docs/15_research/R17_CAMERA_BRINGUP.md` (yeni);
+    - montaj önerisi §0.1: C2f konumları, üçüncü kameranın renklendirme için gerekmediği ve gerekçesi.
+- Doğrulama: deneme 4 tablosu `EXP_RELEASE_005.md`'de; yerel CI doğrulayıcıları 6/6.
+- Sonraki: Oğuzhan'ın kararları (`sim-v0.4`, dar geçit seçenekleri, P13/P17, EXP_NAV_003 kurtarması, sözleşme 1.6.0).
+
 ## 2026-12-06 (gece, 22:40–00:30) - EXP_COLOR_012 B / EXP_COLOR_013, EXP_NAV_013 P16–P18, sim-v0.4 deneme 4
 
 - İnsan sorumlu: Oğuzhan Elmas ("sabah saat 10a kadar durmadan çalış. benden onay bekleme")
