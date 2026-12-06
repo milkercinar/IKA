@@ -432,6 +432,26 @@ def test_reverse_may_retrace_the_bodys_own_track_but_never_an_indication_or_zone
     assert not grid2.reverse_allowed(here, back, BODY)
 
 
+def test_reverse_refusal_names_the_blocking_cell():
+    """EXP_RELEASE_006 survey run 2: a probe ended 10-15 deg off its line after 'collision
+    ahead'; backing along that heading swings a rear corner over one cell that is neither
+    scanned nor the own track. The diagnosis text names it; reverse_allowed is unchanged."""
+    box_small = [(6.5, -4.5), (9.5, -4.5), (9.5, -1.5), (6.5, -1.5)]
+    grid = EvidenceGrid(box_small, POLICY)
+    for k in range(61):                                  # probe from x 4.75 along yaw 0, nothing scanned
+        grid.track_body((4.75 + 3.41 * k / 60, -1.60 + 0.10 * k / 60, 0.0), BODY)
+    straight = (8.16, -1.50, 0.0)
+    assert grid.reverse_allowed(straight, (8.06, -1.50, 0.0), BODY)
+    assert grid.reverse_refusal(straight, (8.06, -1.50, 0.0), BODY) == "no blocking cell"
+    yaw = math.radians(15.0)
+    turned = (8.16, -1.50, yaw)
+    behind = (8.16 - 0.1 * math.cos(yaw), -1.50 - 0.1 * math.sin(yaw), yaw)
+    assert not grid.reverse_allowed(turned, behind, BODY)
+    why = grid.reverse_refusal(turned, behind, BODY)
+    assert why.startswith("1 of ") and "neither scanned nor own track 1" in why and "body frame u -0.6" in why
+    assert grid.reverse_refusal((-50.0, -1.5, 0.0), (-50.1, -1.5, 0.0), BODY) == "footprint leaves the grid"
+
+
 def probe_strip(grid, start, length):
     """A straight probe from start: the detector scans its swath, the body leaves its track."""
     poses = track(start, length)

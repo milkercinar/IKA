@@ -94,3 +94,17 @@
 - Izgara dolgusu 3 m olduğu için ızgara dışına taşma değil.
 - Ret, geri süpürülen hücrelerin bir kısmının ne taranmış ne de gövde izi olmasından geliyor. Olası neden: çarpışma önünde dururken başın yoklama çizgisinden sapması. Hizalama yalnız 0.02–0.35 rad arasında deneniyor.
 - `SURVEY_DEBUG_DIR` dökümü olmadan kesinleşmez. Aday deneyinden önce bu döküm açık bir teşhis serisi gerekir.
+
+**Masa başı denemesi (03:20, simsiz; `rover_survey.coverage` ile):**
+- Aynı kutu geometrisinde, yalnız gövde izi (hiç tarama yok) ile araç x 4.75 → 8.16 düz sürdü.
+- Baş çizgiden 0–8° saparsa 0.1 m geri adım izinli. 10° (+7 cm kayma), 15°, 20° ve 30°'de reddediliyor.
+- Engelleyen hep tek hücre, arka sağ köşe (gövde çerçevesi u ≈ −0.7, v ≈ −0.35 m, poligon içinde).
+- Hizalama dönüşü 0.35 rad (20°) ile sınırlı ve dönüş süpürmesi de aynı kurala tabi.
+- Hipotez: RPP "collision ahead" ile dururken baş 10° üstü saptı. Bu, iki olayın ortak düzenine uyuyor ama doğrulanmadı.
+
+**Teşhis değişikliği (`feature/survey-backout-diag`, yalnız günlük; davranış değişmez):**
+- Ret satırı artık şunları yazıyor: konum, başın yoklama çizgisinden sapması (derece), 0.1 m adımda engelleyen hücre sayısı ve sebebi (taranmamış/iz dışı, belirti, yasak bölge) ve ilk engelleyen hücrenin gövde çerçevesindeki yeri.
+- `EvidenceGrid.reverse_refusal()` yalnız metin üretir; `reverse_allowed` aynı.
+- Birim testi `test_reverse_refusal_names_the_blocking_cell`. `test_coverage.py` 69/69.
+- Kural 3 (geri gitme yalnız taranmış zemin ya da kendi iz) **gevşetilmedi**.
+- Olası düzeltme (aday deneyi gerekir): düz geri çıkış reddedilince geri çıkışı kendi sürülmüş izi boyunca yapmak (EXP_NAV_017 fikri). Yeni zemine girmez.

@@ -971,6 +971,13 @@ class EvidenceGrid:
         coordinates): only for leaving a keep-out margin (ADR R14 Bölge Tepkisi,
         acceptance r14k1).
         """
+        new = self._reverse_new_cells(from_pose, to_pose, body, step)
+        if not approach_ground and not (self.on_grid(to_pose, body) and self.on_grid(from_pose, body)):
+            return False
+        return bool(np.all(self._retrace_ok(approach_ground)[new]))
+
+    def _reverse_new_cells(self, from_pose, to_pose, body: Body, step: float = 0.1) -> np.ndarray:
+        """Cells the footprint newly covers backing straight from from_pose to to_pose."""
         length = math.hypot(to_pose[0] - from_pose[0], to_pose[1] - from_pose[1])
         n = max(int(math.ceil(length / step)), 1)
         swept = np.zeros(self.state.shape, dtype=bool)
@@ -979,10 +986,32 @@ class EvidenceGrid:
             pose = (from_pose[0] + (to_pose[0] - from_pose[0]) * f,
                     from_pose[1] + (to_pose[1] - from_pose[1]) * f, from_pose[2])
             swept |= self.cells_under(pose, body)
-        new = swept & ~self.cells_under(from_pose, body)
-        if not approach_ground and not (self.on_grid(to_pose, body) and self.on_grid(from_pose, body)):
-            return False
-        return bool(np.all(self._retrace_ok(approach_ground)[new]))
+        return swept & ~self.cells_under(from_pose, body)
+
+    def reverse_refusal(self, from_pose, to_pose, body: Body, step: float = 0.1) -> str:
+        """Diagnosis only (log text): why reverse_allowed(from_pose, to_pose) refuses.
+
+        Counts the newly covered cells by reason and gives the first blocking cell
+        in the body frame at from_pose (u ahead, v left, metres). Never decides.
+        """
+        if not (self.on_grid(to_pose, body) and self.on_grid(from_pose, body)):
+            return "footprint leaves the grid"
+        new = self._reverse_new_cells(from_pose, to_pose, body, step)
+        hazard = new & self.motion_hazard
+        zone = new & np.isfinite(self.zone_since)
+        unseen = new & ~(self.motion_scanned | self.body_track)
+        blocked = hazard | zone | unseen
+        if not blocked.any():
+            return "no blocking cell"
+        j, i = np.argwhere(blocked)[0]
+        x, y, yaw = from_pose
+        dx, dy = self.cx[j, i] - x, self.cy[j, i] - y
+        u = math.cos(yaw) * dx + math.sin(yaw) * dy
+        v = -math.sin(yaw) * dx + math.cos(yaw) * dy
+        return (f"{int(blocked.sum())} of {int(new.sum())} new cell(s) blocked: neither scanned nor own track "
+                f"{int(unseen.sum())}, indication {int(hazard.sum())}, keep-out {int(zone.sum())} "
+                f"(inside polygon {int((blocked & self.inside).sum())}); first at ({self.cx[j, i]:.2f}, "
+                f"{self.cy[j, i]:.2f}), body frame u {u:.2f} v {v:.2f} m")
 
     def spin_allowed(self, pose, yaw_to: float, body: Body, step_rad: float = 0.05) -> bool:
         """An in-place turn from pose to yaw_to (the shorter way) only sweeps cells a
