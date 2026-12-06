@@ -13,6 +13,8 @@ map
 └── odom
     └── base_link
         ├── lidar_link
+        │   ├── camera_left_link  → camera_left_optical_frame   (ROS 1.6.0, from calibration file)
+        │   └── camera_right_link → camera_right_optical_frame  (ROS 1.6.0, from calibration file)
         ├── imu_link
         ├── gnss_link
         ├── camera_front_link
@@ -27,6 +29,7 @@ map
 - In the future `outdoor_gnss_global` mode, the `robot_localization` global filter may be the only `map -> odom` publisher and `lio_map_bridge` TF publication must be disabled. These modes are mutually exclusive.
 - The `robot_localization` local EKF is the only `odom -> base_link` publisher in all integrated modes. Wheel/sim odometry is an input and must not publish a competing TF.
 - `robot_state_publisher`/URDF owns fixed sensor transforms.
+- R17 hemisphere cameras (ROS 1.6.0, ADR 2026-12-06): `camera_left_link` and `camera_right_link` hang from `lidar_link`; their transform `T_lidar_cam` comes from the platform calibration file (`ika_hemisphere_calibration_v0`), not the URDF, and `rover_colorization` publishes it as static TF (publisher not yet implemented; R17 hardware step). The optical frames follow the optical convention above. A mount change needs a new calibration, not a rebuild.
 - `base_footprint` (ROS 1.5.0, ADR 2026-12-01, REP-120): `base_link`'s ground point (`base_link_height_above_ground_m` down along gravity) with roll and pitch removed; x along the heading, z up. Owner `base_footprint_publisher` (rover_localization, launched with the local EKF in every mode), from the EKF orientation; never a second `odom`/`base_link` publisher. Nav2's `robot_base_frame` (costmaps, controller, behaviors, BT navigator): plans and goals live at z = 0 in `map`, and measured in a tilted `base_link` high on a hill their horizontal distances came out 0.15-0.6 m short (EXP_ROBUST_002). Sensor data keep their own frames; the footprint polygon is the same horizontal shape.
 - GNSS (ROS 1.5.0): in `mapping` and `slam_localization` `lio_map_bridge` uses `/sensors/gnss/fix` to bound GLIM's drift (an east/north -> map alignment, then a map-frame offset added to `map -> odom`); it remains the only `map -> odom` publisher and no WGS84 georeference is claimed.
 - `left_track`/`right_track` are structural rigid track links for Gazebo `TrackedVehicle` (ADR 2026-10-09). They are static, owned by `robot_state_publisher`, and are not sensor or consumer-facing frames.

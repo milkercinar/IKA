@@ -1,6 +1,6 @@
 # ROS 2 Interface Contract
 
-ROS contract version: **1.4.0**. MQTT registry version is **1.1.0**; JSON payload schema version remains **1.0.0**.
+ROS contract version: **1.6.0**. MQTT registry version is **1.2.0**; JSON payload schema version remains **1.0.0**.
 
 The authoritative names and types are in [ROVER_COMMUNICATION_INTERFACE_V1.md](ROVER_COMMUNICATION_INTERFACE_V1.md) and machine-readable [topic_contract.yaml](../../compatibility/topic_contract.yaml).
 
@@ -20,6 +20,7 @@ Rules:
 - `/navigation/status` is `action_msgs/msg/GoalStatusArray`; `/vehicle/status` is `diagnostic_msgs/msg/DiagnosticArray` in v1.
 - Core mapping includes 3D `/mapping/points`; `/mapping/map` and `/mapping/traversability` are 2D/2.5D Nav2 products. Raw `/sensors/lidar/points` remains authoritative sensor data and `/sensors/lidar/scan` remains the derived/native incremental 2D input. The 3D SLAM stack is GLIM 1.2.2 LiDAR-inertial mapping (ADR 2026-11-04, ROS 1.4.0; sim evidence `EXP_SLAM_003`), with Jetson and field performance still to be measured. `/glim_ros/*` is a private implementation namespace; only `lio_map_bridge` consumes it and alone publishes `map -> odom` and `/localization/pose`; `map_projection` publishes the live `/mapping/points`, `/mapping/map` and `/mapping/traversability`. `/sensors/lidar/scan` is a level `base_link` slice of the cloud after `lidar_self_filter` removes the rover's own body and front module (private `/lidar_self_filter/*`, consumed only by `pointcloud_to_laserscan`; ADR 2026-11-07 R7).
 - Core minimum RGB–LiDAR output is `/perception/lidar/colorized_points` in `map`, produced from the front camera with calibrated TF/time. Out-of-FOV points may remain uncolored; additional camera frames/topics require ADR.
+- ROS 1.6.0 (ADR 2026-12-06): the R17 hemisphere cameras publish `/sensors/camera/{left,right}/{image_raw,camera_info}` (`sensor_stream`) in `camera_{left,right}_optical_frame`, children of `lidar_link` through the calibration-file transform. Only the physical driver publishes them; Gazebo keeps the private `/sim/r17/cam/*` cube faces and parity comes from the colorizer reading both inputs. Any further camera id still needs an ADR.
 - Mine-aware survey uses `/sensors/ground_detector/reading`, `/perception/ground_anomalies`, `/mapping/survey_state`, `/mapping/hazard_zones`, `/navigation/survey_route`, `/mission/survey_status` and `rover_interfaces/action/SurveyArea` exactly as registered. `rover_hazard` turns `/mapping/hazard_zones` into the Nav2 KeepoutFilter mask and filter info under the private `/rover_hazard/*` namespace (only the Nav2 costmaps consume it; ADR 2026-11-22 R14 Dilim 1, no version change). The custom messages are justified because standard messages do not represent the required evidence states/uncertainty without semantic abuse.
 - `scanned_no_indication` is not safe/cleared; `suspected_hazard` is not a confirmed mine. Fake/Gazebo/Physical adapters keep these semantics.
 - Standard ROS messages are preferred; custom messages require ADR.

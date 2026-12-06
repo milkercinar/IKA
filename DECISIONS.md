@@ -1,10 +1,10 @@
 # Decisions - Architecture Decision Log
 
-## 2026-12-06 — ROS 1.6.0: İki Yarım Küre Kamerası (`left`, `right`) Konuları ve Çerçeveleri (öneri)
+## 2026-12-06 — ROS 1.6.0: İki Yarım Küre Kamerası (`left`, `right`) Konuları ve Çerçeveleri
 
-Status: Proposed (Oğuzhan Elmas, 2026-12-06; insan sahibi Oğuzhan Elmas). Oğuzhan sabah karar listesinde (madde 6) taslağı istedi: "hepsi tamam devam et". **Kabul ayrıca Oğuzhan'ındır.**
+Status: Accepted (Oğuzhan Elmas, 2026-12-06 12:30: "tamam beni bekleme ve devam et. onay veriyorum sana"). Taslak: ekip, aynı sabah (karar listesi madde 6). ROS 1.5.0 → **1.6.0**; MQTT 1.2.0 / payload 1.0.0 değişmez.
 
-Bu kabul edilene kadar sözleşme değişmez: ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0.
+Uygulama (aynı gün): `topic_contract.yaml`, `frames.yaml`, `versions.yaml`, `ROS2_INTERFACE_CONTRACT.md`, `ROVER_COMMUNICATION_INTERFACE_V1.md`, `TF_FRAME_CONVENTION.md`, `validate_ros_contract.py`. Kalibrasyon statik TF yayıncısı ve gerçek kamera sürücüsü henüz yok (R17 donanım adımı).
 
 **Sade özet (Oğuzhan için):**
 
