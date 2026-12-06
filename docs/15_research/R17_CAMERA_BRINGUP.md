@@ -69,7 +69,19 @@ Kaynak: `r17_camera_layouts.yaml` `C2f_imx219_200_circ_full_2` ve `config/simula
     - Öneri: **soket aşağı, tanka doğru** (uzun kenar yatay, sim düzeniyle aynı). Kablo en kısa yoldan aşağı iner ve merceğin önüne geçmez.
     - Görüntü ters çıkarsa yazılımda çevrilir; kapsama değişmez.
     - Tankı görmek önü görmeyi engellemez: kamera tankın ön kenarında ya da önünde olduğu sürece tank yalnız arkayı ve altı kapatır.
-  - Gerçek LiDAR konumu, kamera kartı ölçüsü ve ön modül yüksekliği gelince hesap yenilenir.
+  - **Soket LiDAR'a doğru: düzen C2q** (Oğuzhan, 2026-12-06: kablolar tek yerden tanka girsin; "eskisi gibi devam edelim"):
+    - C2p'nin kartları 90° döndürülmüş hali; uzun kenar dikey.
+    - Canlı pilot (sayılmaz, `~/ika_r18_runs/color015p`):
+
+      | Arazi | Kapsama medyanı | Dilim en küçüğü | < 0.80 payı |
+      |---|---|---|---|
+      | Pürüzlü | 0.946 | 0.916 | 0.013 |
+      | Kayalık | 0.954 | 0.928 | 0.029 |
+
+    - C2p ile aynı, C2f'den ~1 puan farklı. **Benimsenen montaj önerisi C2q.**
+    - Dikkat: 45° dönük kartın soketli iç kenarı ~1 cm öne gelir. Şerit kablo hemen plakaya kıvrılmalı, lazer düzleminin önüne geçmemeli.
+    - Kart ölçüsü: Waveshare tablosu 25 × 24 mm.
+  - Gerçek LiDAR konumu ve ön modül yüksekliği gelince hesap yenilenir.
 - Konum değişirse yeni değerlerle sim yeniden koşulur.
 
 ## 1. Kamera görüntü veriyor mu? (masa, tek kamera)

@@ -36,6 +36,11 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
       - düzen C2p: kameralar LiDAR plakasında, ±8 cm, ±45°;
       - tankı görme LiDAR düzleminin arkasında, kayıp yok;
       - canlı pilot C2f'den ~1 puan düşük (`b83f612`, `9ac8bc1`).
+    - Soket yönü, IR kamera sorusu ve sokete göre montaj:
+      - "ir olan 160" önerilmedi: gündüz renk bozulur, kapsama düşer, 3. CSI yok;
+      - "eskisi gibi devam" kararı;
+      - soket LiDAR'a doğru düzeni C2q, pilot pürüzlü 0.946 / kayalık 0.954;
+      - ayrıntılı montaj anlatımı.
 - Değiştirilen/oluşturulan dosyalar:
   - `workspaces/rover_core/experiments/EXP_RELEASE_005.md`;
   - `docs/15_research/{R17_CAMERA_BRINGUP.md,README.md}`;
