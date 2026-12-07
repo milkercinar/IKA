@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-08 (00:30)
+Son güncelleme: 2026-12-08 (02:00)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,19 @@ Son güncelleme: 2026-12-08 (00:30)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-08, 02:00) — gece devamı ("sabaha kadar düzeltmelere devam et"):
+  - **EXP_NAV_018 sonuçlandı (`develop` `e296a9a`):** doğuşta afallama 0/10, eğim 10/10.
+    - Doğuşta merkez hücre maliyeti hep 0; hipotez desteklenmedi.
+    - NavFn satırları, hedef henüz bilinmeyen bölgedeyken ilk 0.7–1.6 s'de çıkıyor ve kendiliğinden düzeliyor. Aday açılmadı.
+  - **Renk gösterimi hazır:** `start_demo.sh` artık `IKA-wt-int` (`demo/colour-loc3`) kullanıyor: `develop` titreme düzeltmesi + R17 renk dalı.
+    - Canlı kontrol 01:30–01:35 (3 hedef SUCCEEDED, ekran görüntüleri `~/ika_r18_runs/color017/live_demo/`).
+  - **15° tepe kilidinin teşhisi (EXP_LOC_004):**
+    - Tırmanışta palet kayıyor; tepede GLIM düzeltmesi 0.56–0.74 m'de sabit kalıyor.
+    - Tek adım sınırı, makullük bütçesi ve "yerinde dönerken tut" kuralı düzeltmeyi bırakmıyor.
+    - Harita kapısı kaymış konumla platform kenarını dönüş alanında görüyor ve her dönüşü sıfırlıyor.
+  - **Aday `feature/loc-still-accept` (`8e3f792`):** araç 3 s duruyorsa ve son 20 düzeltme 5 cm içinde aynıysa, düzeltme kabul edilir. Üst sınır 1 m; her duruşta bir kez.
+    - Birim testleri 22/22.
+    - Ön kayıt 01:00. `chain16`: eğim ×10 (≥ 9/10, tepe kilidi 0), sonra tam regresyon.
 - Güncel (2026-12-08, 00:30) — Oğuzhan (2026-12-07 14:20): "Lidar renklendirme ve haritalama şu an rezalet durumda ... tank olduğu yerde kımıldıyor ... Benden onay bekleme, git ve düzelt"; sonra "sabaha kadar düzeltmelere devam et":
   - **Titreme düzeltildi ve `develop`'ta (EXP_LOC_003).**
     - Sebep: GNSS hizalandıktan sonra ofset süzgecinin rastgele yürüyüşü. Duran tank 24–27 cm geziniyordu.
