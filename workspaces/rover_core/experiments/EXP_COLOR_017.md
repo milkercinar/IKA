@@ -203,3 +203,22 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
 - Yani bu sonuç büyük olasılıkla `develop`'un kendi seyrek sınır durumu. Ön kayıt gereği yine de renk dalı `develop`'a alınmaz.
 - Dizi sürüyor; kalan koşular `develop` tabanı olarak EXP_NAV_019'a veri sayılır (20:30 ön kaydı).
 - **Gösterim:** renk düzeltmesi `IKA-wt-r12` ile kullanılabilir (`~/ika_r18_runs/demo/start_demo.sh`). `develop`'a alınması sahibin kararına bırakıldı.
+
+**Dizinin tamamı (21:57):**
+
+| Test | Sonuç | Eşik |
+|---|---|---|
+| çukur ×5 | **4/5** (koşu 4 iz 32) | 5/5 |
+| eğim ×5 | 4/5 (koşu 2: 30° etek hedefi `status 6`) | ≥ 4/5 |
+| dağ ×5 | 4/5 (koşu 1: zirve `status 6`) | ≥ 4/5 |
+| tarama ×3 | 3/3 | ≥ 2/3 |
+| konum ×3 | 3/3 | 3/3 |
+| tarama-konum, eşleme, gezinme, pürüz, kaygan, duman, renkli noktalar | geçti | geçer |
+| hendek şeridi | **düştü** (`a_lane_end` `status 6`, araç (7.76, 0.44)) | geçer |
+
+**K6 sonucu: GEÇMEDİ** (çukur 4/5, hendek şeridi). Renk dalı `develop`'a alınmadı.
+- İki düşüş de `develop`'un kendi sonuçlarıyla aynı:
+  - hendek şeridi `develop`'ta sürekli düşüyor (geçmişte 30 koşunun 23'ü; `nav011` `dev_ditch`);
+  - çukurdaki iz değmesi EXP_NAV_019'da inceleniyor.
+- Ön kayıtlı listede hendek şeridinin "geçer" yazılması bir hataydı: `develop` da geçemiyor.
+- **Sahip kararı:** renk dalının testlerde çalışan kodu `develop` ile aynı. Sahip kabul ederse `develop`'a alınabilir (sabah raporunda sade dille).
