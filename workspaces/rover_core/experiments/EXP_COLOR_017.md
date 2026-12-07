@@ -181,5 +181,5 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
   - Koşu 5'in aynısı yüzlerce `develop` eğim koşusunda hiç görülmedi. Büyük olasılıkla EXP_LOC_002 tutmasından (dururken yayımlanan düzeltme iç değerden 0.5 m'ye kadar farklı kalabiliyor); orada incelenir.
 - Kural gereği iki değişiklik ayrı ayrı yeniden koşulur. Dizi 20:01'de durduruldu.
 
-**Renk dalı tek başına (`0e3495c`), aynı liste ve eşikler, `~/ika_r18_runs/color017/reg_alone` (`chain12.sh`), 20:05'te başlar.**
+**Renk dalı tek başına (`0e3495c`; derlenen `b7ddc16` yalnız kayıt farkı), aynı liste ve eşikler, `~/ika_r18_runs/color017/reg_alone` (`chain12.sh`), 20:02'de başladı.**
 - Bu dalda testlerin gördüğü dünya `develop` ile bayt bayt aynı.
