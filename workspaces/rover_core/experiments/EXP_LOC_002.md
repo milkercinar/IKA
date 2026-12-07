@@ -95,3 +95,9 @@ Birleşik dal `integration/loc2-color` (`0126818`), `~/ika_r18_runs/loc002/reg`:
 - **Olası mekanizma (gösterilmedi):** tutma, dururken yayımlanan düzeltmeyi iç değerden 0.5 m'ye (`still_hold_m`) kadar farklı bırakıyor. Harita ve kapılar yayımlanan TF ile çalıştığı için tank haritada yanlış yerde kalabiliyor.
 - Dizi 20:01'de durduruldu. Renk dalı tek başına yeniden koşuluyor (EXP_COLOR_017).
 - Sonraki aday: EXP_LOC_003. Dururken yalnız GNSS ofseti tutulur; GLIM düzeltmesi ve kapıları `develop` gibi kalır.
+
+**Ek not (2026-12-07 23:10, EXP_LOC_003 regresyonundan):**
+- Aynı "15° tepede kilitlenme" örüntüsü EXP_LOC_003 eğim koşusu 2'de de görüldü. LOC_003 köprüsü GNSS hizalanmadan önce `develop` ile birebir aynıdır, ve kilitlenme hizalamadan 24 s önce başladı.
+- Bu koşudaki (koşu 5) kilitlenme de GNSS hizalamasından (717 s) çok önce, 521 s'de başladı.
+- Durum `develop`'un kendisinde var: GLIM düzeltmesi tırmanışın sonunda 0.4–0.7 m büyüyüp reddediliyor, ardından harita kapısı kilitleniyor. Yukarıdaki "olası mekanizma" büyük olasılıkla yanlıştı.
+- Sonuç değişmez: ön kayıt gereği GEÇMEDİ.
