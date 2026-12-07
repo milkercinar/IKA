@@ -136,3 +136,15 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
 - Mesaja çevirme 1.1 M nokta için 1.03 s'den 0.04 s'ye indi (rclpy `bytes` atamasını bayt bayt denetliyor).
 
 **Not (başka sahip):** `rover_perception/scripts/colorizer_node.py` da `out.data = bytes` ile yayımlıyor; büyük bulutlarda aynı yavaşlık olabilir. Bu kod Oğuzhan Elmas'ın dokunma kapsamında değil; perception sahibine öneri olarak iletilmeli.
+
+## Sapma K6 (regresyonun geri kalanı alınmadan önce, 2026-12-07 18:25)
+
+- K6 yalnız renk dalında (`IKA-wt-r12` `bc16c71`, `loc001/reg`) 17:40'ta başladı. Çukur koşuları 1–4 geçti (beşinci sürüyor).
+- Liste 30 koşu, yaklaşık 5–6 saat. Titreme adayı EXP_LOC_002 de aynı liste ile ayrıca sınanırsa toplam 10–12 saat olur; sahip ikisinin de bugün bitmesini istedi.
+- **Değişiklik:**
+  - Renk dalı dizisi beşinci çukur koşusundan sonra durdurulur.
+  - Araya EXP_LOC_002 duruş ölçümü alınır (`loc002/chain8.sh`).
+  - J1–J3 geçerse listenin **tamamı** (çukur ×5 dahil) `develop` + bu renk dalı + EXP_LOC_002 adayı birleşimi üzerinde koşulur. Bu dizi iki değişikliğin K6'sı sayılır.
+  - J1–J3 düşerse renk dalı listenin kalanıyla tamamlanır: çukur ×5 zaten var, diğerleri aynı sayılarla.
+  - Birleşik dizide bir eşik düşerse iki değişiklik ayrı ayrı yeniden koşulur (EXP_LOC_001 sapma 3 kuralı).
+- Liste ve eşikler değişmedi. Renk dalının çukur ×5 sonucu ayrı bilgi olarak yazılır.
