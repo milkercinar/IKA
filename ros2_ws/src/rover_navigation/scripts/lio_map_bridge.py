@@ -192,6 +192,23 @@ def returning(before: np.ndarray, candidate: np.ndarray, moved_m: float, base_m:
     return change_m <= max_m and abs(yaw_of(delta[:3, :3])) <= max_rad and plausible(change_m, moved_m, base_m, per_m)
 
 
+def still_settled(still_s: float, after_s: float, rejections: int, accept_after: int, candidates,
+                  jump_m: float, jump_rad: float, spread_m: float, max_m: float, max_rad: float) -> bool:
+    """Accept a held correction while the rover stands still (EXP_LOC_004, 2026-12-08)?
+
+    Track slip on the 15 deg climb ran the EKF 0.56-0.74 m ahead of GLIM; at the top the correction was over
+    the per-update jump limit, so it was neither slewed nor (plausibility budget: little driven since the last
+    accept) accepted, and the turn-in-place hold kept it too. With the published pose 0.7 m off, the map gate
+    saw the platform edge in the turning sweep and zeroed every turn: the rover stood there until the test
+    timed out and only the teleop step let the correction in (EXP_LOC_002 run 5, EXP_LOC_003 slopes run 2).
+    The gates guard against GLIM drifting while the rover drives, turns or slides (consistent steps, 0.1-0.2 m
+    turn wobble). Standing still for after_s with the last accept_after candidates within spread_m and the jump
+    under max_m / max_rad, GLIM is matching a static scene and the correction is accepted, once per standing
+    period (a slowly drifting GLIM cannot walk the map metres away in 1 m steps). after_s <= 0 disables it."""
+    return (after_s > 0.0 and still_s >= after_s and rejections >= accept_after and len(candidates) >= accept_after
+            and jump_m <= max_m and jump_rad <= max_rad and consistent(candidates, spread_m, max_rad))
+
+
 def consistent(candidates, max_m: float, max_rad: float) -> bool:
     """True when every candidate map -> odom lies within (max_m, max_rad) of the newest one."""
     newest_inv = np.linalg.inv(candidates[-1])
@@ -340,6 +357,10 @@ class GnssStillHold:
             self.still = self.still_since is not None and t - self.still_since >= self.after
         self.prev = (t, xy.copy(), odom_yaw)
         return self.still
+
+    def still_for(self, t: float) -> float:
+        """Seconds the EKF has stood still at t (0 while moving)."""
+        return 0.0 if self.still_since is None else max(0.0, t - self.still_since)
 
     def step(self, applied: np.ndarray, target: np.ndarray, limit_m: float) -> np.ndarray:
         """Next applied offset: toward target by at most limit_m, unless held."""
@@ -567,6 +588,13 @@ class LioMapBridge(Node):
             yaw_radps=float(self.declare_parameter("still_yaw_rate_radps", 0.02).value),
             after_s=float(self.declare_parameter("still_after_s", 1.0).value),
             hold_m=float(self.declare_parameter("gnss_still_hold_m", 0.5).value))
+        # EXP_LOC_004: a held, consistent correction is accepted after the EKF stood still this long
+        # (still_settled()); 0 disables it (old behaviour).
+        self.still_accept_s = float(self.declare_parameter("still_accept_s", 3.0).value)
+        self.still_accept_spread_m = float(self.declare_parameter("still_accept_spread_m", 0.05).value)
+        self.still_accept_max_m = float(self.declare_parameter("still_accept_max_m", 1.0).value)
+        self.still_accepted = 0
+        self.still_accept_episode = None  # still_since of the standing period that already used its accept
         # glim_pose_source: "global" (GLIM's globally corrected pose, loop closures included), "odom"
         # (its odometry estimate only) or "hybrid" (the odometry on a settled global anchor, OdomAnchor).
         # With the ground thinned, the global map closed wrong loops on flat
@@ -820,8 +848,20 @@ class LioMapBridge(Node):
                     settled = (self.consecutive_rejections >= self.accept_after
                                and consistent(self.rejected_candidates, math.inf, self.max_jump_rad)
                                and plausible(anchor_m, moved, self.plausible_base_m, self.plausible_per_m))
-                if not self.relocking and turning_in_place(self.turned_rad, moved, self.turn_hold_rad,
-                                                           self.turn_hold_m):
+                standing = False
+                if not settled and not self.relocking and self.gnss_hold.still_since != self.still_accept_episode \
+                        and still_settled(
+                        self.gnss_hold.still_for(glim_stamp), self.still_accept_s, self.consecutive_rejections,
+                        self.accept_after, self.rejected_candidates, jump_m, jump_rad, self.still_accept_spread_m,
+                        self.still_accept_max_m, self.max_jump_rad):
+                    settled = standing = True
+                    self.still_accepted += 1
+                    self.still_accept_episode = self.gnss_hold.still_since  # once per standing period
+                    self.get_logger().warn(
+                        f"standing still: accepting a steady map -> odom correction ({jump_m:.2f} m, "
+                        f"{math.degrees(jump_rad):.1f} deg; {self.still_accepted} accepted standing)")
+                if not standing and not self.relocking and turning_in_place(self.turned_rad, moved,
+                                                                            self.turn_hold_rad, self.turn_hold_m):
                     # held, neither slewed nor accepted: the run of rejections continues after the turn
                     self.turn_held += 1
                     self.get_logger().warn(
