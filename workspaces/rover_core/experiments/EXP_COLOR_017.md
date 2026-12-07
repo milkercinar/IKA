@@ -112,3 +112,19 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
 - Düzeltme: TF dinleyicisi kendi düğümünde ve iş parçacığında, kuyruk derinliği 2000 (`r17_live_colorize.py`). Canlı doğrulama `live4/` (sonuç aşağıda).
 
 **Live4 (17:00) geçersiz:** Bir önceki ölçüm koşusunu elle durdururken 11 ROS süreci öksüz kaldı (`twist_mux`, `rover_vehicle_node`, IMU adaptörü vb.). Nav2 üç hedefte de "Controller patience exceeded" ile vazgeçti, tank hiç kımıldamadı. Harita 144 bin vokselde kaldı (gökyüzü 0, ama sürüş yok). Öksüzler öldürüldü; zincir artık her koşudan önce kalan ROS/Gazebo süreçlerini temizliyor. Doğrulama `live5/` ile tekrarlanıyor.
+
+**Live5 (17:10, TF düzeltmesiyle, yayın hızlandırmasından önce):**
+- Canlı harita gökyüzü payı **%0.0024** (1.44 M vokselde 35; önceki %0.53).
+- Üç hedef tamam. Adım medyanı 4.02 s (6 günlük satırı).
+- RViz `live5/end.png`: ağaçlarda hilal yok.
+
+**K6 — regresyon (ön kayıt, 2026-12-07 17:25, veri yok):**
+- Dokulu dünya bütün arazi testlerinin dünyası olduğu için, `develop`'a almadan önce `integration/loc-color` dalında EXP_LOC_001 ile aynı liste ve eşiklerle koşulur. Eşikler:
+  - çukur ×5: 5/5, çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz örneği 0;
+  - eğim ×5 ≥ 4/5;
+  - dağ ×5 ≥ 4/5;
+  - tarama ×3 ≥ 2/3;
+  - konum ×3 3/3;
+  - diğer tekli testler geçer (`test_sim_colorized_points` dahil).
+- EXP_LOC_001 adayı J1/J2'de düşerse aynı liste yalnız renk dalında koşulur.
+- Live6 (TF düzeltmesi + yayın hızlandırması) K4 hızını yeniden ölçer.
