@@ -78,4 +78,27 @@ Aday `feature/nav-track-retreat`.
 
 ## Sonuçlar
 
-(koşu sonrası)
+### Ara sonuç (2026-12-07 05:05, Oğuzhan Elmas): **GEÇMEDİ — ölçüt 2 kesin düştü; aday `develop`'a alınmaz.**
+
+- Aday `dc4c940`. Ölçüt 0: derleme + `colcon test rover_navigation` geçti (03:00; `test_driven_track` 8/8).
+- **Çukur ×10:** 10/10 `PASSED`, düşme 0, iz örneği 0. Hendek en yakın 0.94–1.11 m.
+  - **Koşu 4: çukura en yakın `base_link` 0.77 m** (ölçüt ≥ 0.92 m). Diğer dokuz koşu 0.99–1.21 m.
+  - Karşılaştırma: aynı ölçüt `sim-v0.5` adayında (EXP_RELEASE_006) 0.96–1.34 m.
+- **Mekanizma (ölçüt 4) çalıştı:**
+  - geri çekilme kurtarmasının tetiklendiği her koşuda planlayıcı satırı var ("retreat 1.5x m back along the own driven track");
+  - çukurda koşu başına 2–3, eğimde ilk iki koşuda 2;
+  - "no own driven track" hiç yok;
+  - eklenti hatası yok.
+- **Koşu 4 olayları:**
+  - `d_in_pit` hedefi (çukurun içi, reddedilmesi beklenir) sırasında iki geri çekilme oldu: (3.57, −4.08) → (4.99, −3.93) ve (3.31, −3.85) → (4.81, −3.77), harita, ikisi de çukurdan uzaklaşan yönde.
+  - En yakın yaklaşmanın anı günlükte yok; test yalnız en küçük değeri yazıyor.
+  - Hipotezler (doğrulanmadı):
+    - (a) 1.5 m geri çekildikten sonra yeniden planlanan yaklaşma çukura farklı açıdan, yandan geliyor. `BackUp` 0.30 m'de araç çoğunlukla yerinde kalıyordu.
+    - (b) RPP'nin 0.6 m ileri bakışı geri sürüşte iz köşelerini kesiyor ve gövdeyi izin içine, görülmemiş ama geçilebilir zemine taşıyor.
+  - Güvenlik zinciri izi çukurdan dışarıda tuttu (iz örneği 0). Ama sürüm tabanı 0.92 m, ve bu aday o tabanı geriletiyor.
+- **Sapma:** ölçüt 2 kesin düştü. Zincir yine de eğim, dağ ve diğer koşulara bilgi için devam ediyor (karar kuralı erken durdurmaya izin veriyor, zorunlu kılmıyor). Bu koşular adayı kurtarmaz.
+- **Sonraki aday için öneri** (ön kayıt gerekir):
+  - geri çekilme sonrası tekrar yaklaşmayı sınırlamak, ya da kısa geri çekilme (0.5–0.8 m);
+  - ya da RPP yerine izi sıkı izleyen bir denetleyici (ileri bakış ≤ 0.3 m) ve gerçek konum izinin teste eklenmesi (en yakın anın zamanı).
+
+(eğim, dağ ve diğer koşuların bilgisi zincir bitince eklenecek)
