@@ -1,5 +1,31 @@
 # Worklog - Rover Core
 
+## 2026-12-06/07 (gece, 18:40–05:10) - sim-v0.5 düştü, renklendirme --max-dt 0.8 girdi, geri çekilme adayı düştü
+
+- İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar otonomiyi, lidar renklendirmeyi en iyi duruma getir"; "tamam durmadan çalış. ben yokum onayımı bekleme"; "ben 6 gibi çıkıcam o zamaana kadar devam et")
+- Çalışan: Oğuzhan Elmas
+- Yapılanlar:
+  - **EXP_RELEASE_006 GEÇMEDİ** (`2f4ee8f`):
+    - tarama 2/3: kutu alanında yoklama sonrası `reverse_refused`;
+    - diğer bütün ölçütler geçti;
+    - `sim-v0.5` terfisi yok.
+  - Tarama geri çıkış reddi masa başında üretildi: baş çizgiden 10° üstü saparsa tek arka köşe hücresi engelliyor. Yalnız günlüğe neden yazan değişiklik `develop`'ta (`58c5655`, `test_coverage` 69/69). Kural 3 gevşetilmedi.
+  - **EXP_COLOR_016 GEÇTİ** (4/4, B1–B9). Varsayılan `--max-dt` 0.8 `develop`'ta (`ceca0b6`). Eksik setle boyama 12 → 0.
+  - **EXP_NAV_017:**
+    - ölçüt 0'da birim testi düştü; sayılan koşudan önce düzeltildi (`dc4c940`);
+    - sonra çukur koşusu 4'te en yakın mesafe 0.77 m (< 0.92), aday GEÇMEDİ;
+    - zincir bilgi için devam ediyor.
+  - EXP_NAV_018 zinciri, sıra bozulmasın diye sim açılmadan durdurulup EXP_NAV_017'den sonraya yeniden kuruldu.
+- Doğrulama:
+  - yerel CI doğrulayıcıları 6/6;
+  - `rover_survey` `test_coverage` 69/69;
+  - `rover_navigation` `colcon test` (`test_driven_track` 8/8);
+  - Gazebo `SIMULATION_ONLY` serileri yukarıda.
+- Sonraki:
+  - EXP_NAV_017 bilgi koşuları ve EXP_NAV_018 teşhisi;
+  - tarama geri çıkışı için kendi izi boyunca geri çıkma adayı;
+  - `sim-v0.5` için listeyi yeniden koşmak.
+
 ## 2026-12-06 (akşam, 16:10–18:40) - EXP_NAV_016 düştü, sim-v0.5 sürüm listesi başladı
 
 - İnsan sorumlu: Oğuzhan Elmas ("tamam durmadan devam et"; "benden onay beklemeden devam et")

@@ -4,6 +4,71 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-06/07 (gece, 18:40–05:10) — PLATFORM-VEG-065 + R17 — sim-v0.5 listesi düştü; renklendirme `--max-dt` 0.8 girdi; geri çekilme adayı düştü
+
+- Kayıt durumu: IN_PROGRESS. EXP_NAV_017 bilgi koşuları (~08:30) ve EXP_NAV_018 teşhisi (~10:00) sürüyor; sonuçları ek olarak yazılacak.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar:
+  - "senle en son konuştuğumuz gibi lidar konumu ve kameraların konumu ona göre. sabaha kadar otonomiyi, lidar renklendirmeyi en iyi duruma getir." (19:05);
+  - "tamam durmadan çalış. ben yokum onayımı bekleme" (20:10);
+  - "ben 6 gibi çıkıcam o zamaana kadar devam et" (~05:00).
+- İstek ve kapsam: gece kuyruğunu (sürüm, renklendirme, geri çekilme, teşhis) önceden kayıtlı ölçütlere göre koşmak, değerlendirmek ve geçenleri teslim etmek.
+- Başlangıç durumu: `develop` `0f0df1d`; dört zincir sıradaydı.
+- Ayrıntılı yapılanlar:
+  - **EXP_RELEASE_006 (`sim-v0.5` adayı `e563adf`) GEÇMEDİ:**
+    - ×10 parkurlar: eğim 9/10, diğer yedisi 10/10. Tam kabul 20/20, GS backend geçti.
+    - Tarama 2/3: kutu alanında yoklama "collision ahead" ile durdu, ardından geri çıkış reddedildi (`reverse_refused`).
+    - Kural gereği terfi yapılmadı; `main` `sim-v0.4`'te.
+  - **Tarama reddi teşhisi:**
+    - masa başında `rover_survey.coverage` ile üretildi: baş 10° üstü saparsa tek arka köşe hücresi engelliyor;
+    - yalnız günlüğe neden yazan değişiklik `develop`'ta (`58c5655`);
+    - kural 3 gevşetilmedi.
+  - **EXP_COLOR_016 GEÇTİ** (4/4, B1–B9):
+    - varsayılan `--max-dt` 0.8 `develop`'ta (`ceca0b6`);
+    - eksik setle boyama 12 → 0, merdivende en düşük kapsam 0.0 → 0.949.
+  - **EXP_NAV_017 (geldiği yoldan geri çekilme):**
+    - birim testi hatası sayılan koşudan önce düzeltildi (`dc4c940`);
+    - mekanizma çalıştı;
+    - ama çukur koşusu 4'te en yakın mesafe 0.77 m (ölçüt 0.92 m), aday GEÇMEDİ ve alınmadı.
+  - EXP_NAV_018 zinciri, sim açılmadan durdurulup EXP_NAV_017'den sonraya yeniden kuruldu.
+- Değiştirilen/oluşturulan dosyalar:
+  - kod:
+    - `ros2_ws/src/rover_survey/{rover_survey/coverage.py,rover_survey/survey_node.py,test/test_coverage.py}`;
+    - `ros2_ws/src/rover_colorization/scripts/r17_live_colorize.py`;
+  - dalda: `ros2_ws/src/rover_navigation/{include/rover_navigation/driven_track.hpp,...}`;
+  - kayıtlar:
+    - `workspaces/rover_core/experiments/{EXP_RELEASE_006,EXP_COLOR_016,EXP_NAV_017}.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`;
+    - bu dosya.
+- Kararlar ve contract etkisi:
+  - contract değişikliği yok (ROS 1.6.0, MQTT 1.2.0, payload 1.0.0);
+  - güvenlik zinciri değişmedi;
+  - `/sim/r17/*` yalnız sim.
+- Doğrulama:
+  - yerel CI doğrulayıcıları 6/6;
+  - `test_coverage` 69/69;
+  - `rover_navigation` `colcon test` geçti;
+  - Gazebo `SIMULATION_ONLY`: EXP_RELEASE_006 tam liste, EXP_COLOR_016 4 koşu, EXP_NAV_017 çukur ×10 + eğim.
+- Çalıştırılmayanlar:
+  - `rover_survey` `colcon test` (sim sırasında derleme yok; saf Python testleri doğrudan koşuldu);
+  - fiziksel test.
+- Git teslimi:
+  - `origin/develop` hızlı ileri: `2f4ee8f`, `58c5655`, `ceca0b6`, `519dbf6` ve bu kayıt;
+  - dallar `feature/survey-backout-diag`, `feature/color-max-dt-08`, `feature/nav-track-retreat` (`b25ffff`, alınmadı);
+  - `main` dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD:
+  - tarama geri çıkış reddi (seyrek; `sim-v0.5` engeli);
+  - doğuşta afallama (eğim koşusu 7);
+  - afallama kurtarması hâlâ açık;
+  - renk konum doğruluğu canlı ölçülmüyor;
+  - ön modül yüksekliği bilinmiyor.
+- Sonraki adım:
+  1. EXP_NAV_017 bilgi koşularını ve EXP_NAV_018 teşhisini değerlendirmek.
+  2. Tarama için "kendi izi boyunca geri çıkma" aday deneyini ön kayda almak.
+  3. `sim-v0.5` listesini yeniden koşmak.
+
 ## 2026-12-06 (akşam, 16:10–18:40) — PLATFORM-VEG-065 — afallama kurtarması adayı düştü; sim-v0.5 sürüm listesi başladı
 
 - Kayıt durumu: IN_PROGRESS. EXP_RELEASE_006 koşuyor (~02:15); sonucu ayrı kayıtla eklenecek.
