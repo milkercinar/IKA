@@ -215,7 +215,7 @@ def main():
         except Exception:  # noqa: BLE001  (not yet available / extrapolation: skip this pairing)
             return None
 
-    stats = {"n": 0, "t0": time.time(), "no_scan": 0, "old_images": 0, "waiting": 0, "partial": 0,
+    stats = {"n": 0, "t0": time.time(), "no_scan": 0, "old_images": 0, "waiting": 0, "partial": 0, "no_tf": 0,
              "last_skip_log": time.time()}
 
     def skipped(reason, detail=""):
@@ -224,7 +224,7 @@ def main():
             stats["last_skip_log"] = time.time()
             log.warn(f"skipping scans: no new scan {stats['no_scan']}, images older than --max-dt "
                      f"{stats['old_images']}, waiting for late faces {stats['waiting']}, painted with a partial face "
-                     f"set {stats['partial']} {detail}")
+                     f"set {stats['partial']}, no motion-compensation TF yet {stats['no_tf']} {detail}")
 
     def step():
         todo = [(ts, sm) for ts, sm in latest["scans"] if ts > latest["done"]]
@@ -247,9 +247,34 @@ def main():
         # A camera face whose frame for this time has not arrived yet (its newest frame is older than the scan and
         # outside --max-dt): wait for the next step instead of painting with a partial face set (EXP_COLOR_012 B:
         # 8/10 or only the upward faces were used). A scan about to leave the buffer is painted with what there is.
+        leaving = ts <= latest["scans"][-1][0] - a.scan_buffer + 1.0
         late = [n for n in cams if n in images and abs(nearest(n, ts)[0] - ts) > a.max_dt and images[n][-1][0] < ts]
-        if late and ts > latest["scans"][-1][0] - a.scan_buffer + 1.0:
+        if late and not leaving:
             skipped("waiting")
+            return
+        # Motion compensation needs odom -> base_link at the scan and at every image time. A face is never painted
+        # uncompensated (EXP_COLOR_017 live: while turning, a pairing 0.5 s apart is ~14 deg off and painted half a
+        # tree crown with sky): wait for the TF, or leave the face out once the scan is about to leave the buffer.
+        T_ob_scan = lookup("odom", "base_link", ts)
+        if T_ob_scan is None:
+            if leaving:
+                latest["done"] = ts
+            skipped("no_tf", f"(no odom -> base_link at scan {ts:.2f})")
+            return
+        sc, si, no_tf = {}, {}, []
+        for n, cam in cams.items():
+            if n not in images:
+                continue
+            ti, im = nearest(n, ts)
+            if abs(ti - ts) > a.max_dt:
+                continue
+            T_ob_img = lookup("odom", "base_link", ti)
+            if T_ob_img is None:
+                no_tf.append(n)
+                continue
+            sc[n], si[n] = cam.with_extrinsic(drive.compensated(cam.T_lidar_cam, T_bl, T_ob_scan, T_ob_img)), im
+        if no_tf and not leaving:
+            skipped("no_tf", f"(no odom -> base_link at the image time of {no_tf})")
             return
         scan = cloud_xyz(m)
         flat = scan.reshape(-1, 3)
@@ -257,18 +282,6 @@ def main():
         pb = np.where(fin[:, None], flat, 0.0) @ T_bl[:3, :3].T + T_bl[:3, 3]
         self_hit = (pb[:, 0] > foot[0]) & (pb[:, 0] < foot[1]) & (np.abs(pb[:, 1]) < foot[2]) & (pb[:, 2] > -0.05)
         pts = flat[fin & ~self_hit]
-        T_ob_scan = lookup("odom", "base_link", ts)
-        sc, si = {}, {}
-        for n, cam in cams.items():
-            if n not in images:
-                continue
-            ti, im = nearest(n, ts)
-            if abs(ti - ts) > a.max_dt:
-                continue
-            T_ob_img = lookup("odom", "base_link", ti) if T_ob_scan is not None else None
-            T = drive.compensated(cam.T_lidar_cam, T_bl, T_ob_scan, T_ob_img) if T_ob_img is not None \
-                else cam.T_lidar_cam
-            sc[n], si[n] = cam.with_extrinsic(T), im
         if not sc:
             ages = {n: round(ts - nearest(n, ts)[0], 2) for n in cams if n in images}
             skipped("old_images", f"(image age at scan time per camera: {ages})")

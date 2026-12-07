@@ -71,6 +71,30 @@ Plato başlangıcı, 20 s duruş ve üç Nav2 hedefinden oluşan bir sürüş ka
 
 Koşu sırası, sonuç ve sapmalar aşağıya eklenecek.
 
-## Sonuç
+## Sonuç (2026-12-07 16:50)
 
-(henüz yok)
+**Ön kayıtlı karşılaştırma (dokulu kayıt `data_tex`, 260 tarama, aynı rota):**
+
+| Ölçüt | Taban (`pixels`) | Yeni (ön kayıttaki varsayılanlar) | Durum |
+|---|---|---|---|
+| K1 doku korelasyonu | 0.763 | 0.757 | **GEÇMEDİ** (gereken ≥ 0.813) |
+| K2 gökyüzü payı | %0.17 | %0.002 | geçti |
+| K3 kapsama | 0.994 | 0.989 | geçti |
+| K5 birim testleri | | 37 + 16 | geçti |
+
+K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşten **sonra**, keşif olarak yapıldı. Ön kayıtlı sonuç değişmez; yeni değerler bilgi amaçlıdır ve bağımsız bir sayılan koşuyla doğrulanmadı.
+
+**Sapmalar (keşif, K1 düştükten sonra):**
+1. Ağırlık `view_weight` yakın 0.6 / tam 1.2 / uzak 4.0 m (ön kayıtta 1.5 / 3 / 8): en yakın görüş kazanır. K1 0.757 → 0.780.
+2. `--erode` 2 (ön kayıtta 1): ağaç kenarlarında kalan gökyüzü sızıntısı kalktı. K1 → 0.796, gökyüzü %0.003, K3 0.972.
+3. Menzil: nesneler 30 m, düz zemin (`--map-max-range-level`) 25 m (ön kayıtta tek sınır 15 m). 15 m'de ağaçlar ve alt zemin haritaya hiç girmiyordu. Son değerler: K1 0.796, gökyüzü %0.001, K3 0.972, 2.23 M voksel.
+4. Konumu yer gerçeğiyle değiştirince K1 0.79 kaldı: sınır konum değil, görüntü ve voksel çözünürlüğü.
+5. Çevrimdışı araçta görüntü dosyaları alfabetik sıralanıyordu ("110.000.png" "18.500.png"den önce). Bu, bir süre "kameralar ters" diye yanlış bir teşhise yol açtı. Sayısal sıralamayla düzeltildi; canlı düğümü etkilemez.
+
+**K4 canlı (16:05–16:15, dokulu plato, başsız Gazebo, aynı rota, son varsayılanlar):**
+- Tarama başına süre medyanı 3.64 s (en çok 4.39 s, 7 günlük satırı) ≤ 4 s: **geçti**.
+- Harita en çok 1.05 M voksel, sınır 3 M: **geçti**.
+- Bir kez, renklendirici geride kalınca tampondan düşmek üzere olan tarama 3/10 yüzle boyandı (tasarım gereği; renk hatası değil).
+- RViz görüntüleri: `~/ika_r18_runs/color017/live/{still,g1,g2,g3,end}.png`. Beyaz kenar yok, zemin dokulu. Boyanmayan koyu alanlar plato kenarının arkası ve çukur tabanı, yani LiDAR'ın görmediği yerler.
+
+**Canlıdan sonra doku düzeltmesi (yalnız görünüş):** Haritada zemin "bulutlu" görünüyordu. Dokunun 1–5 cm'lik çakılları 5 cm'lik voksellerde ortalamaya karışıyor, geriye yalnız büyük lekeler kalıyordu. Zemin dokularına 4–12 cm taşlar (koyu, orta, açık) ve 6–14 cm kuru ot öbekleri eklendi; büyük ölçekli leke genliği azaltıldı. Geometri yine aynı.

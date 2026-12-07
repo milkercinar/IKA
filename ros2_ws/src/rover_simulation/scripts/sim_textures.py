@@ -57,17 +57,28 @@ def texture(name: str, base_rgb, px: int = 512, seed: int = 0) -> np.ndarray:
     area = (px / 512.0) ** 2                       # spot counts per 512 x 512 pixels (same density at any size)
     img = np.tile(base, (px, px, 1))
     if name in ("ground", "plateau", "ramp", "soil", "mud"):
-        light = _fbm(rng, px, (px / 6, px / 24, px / 96, px / 300), (1.0, 0.7, 0.45, 0.3))
-        img = img * (1.0 + 0.10 * light[..., None])
+        light = _fbm(rng, px, (px / 6, px / 24, px / 96, px / 300), (0.5, 0.7, 0.6, 0.4))
+        img = img * (1.0 + 0.08 * light[..., None])
         hue = _noise(rng, px, px / 8)                                  # warmer / greyer patches
         img = img + 0.03 * hue[..., None] * np.array([0.8, 0.5, 0.1])
-        pebbles = _blobs(rng, px, int((140 if name != "mud" else 40) * area), 1.5, 4.5)
+        pebbles = _blobs(rng, px, int((90 if name != "mud" else 40) * area), 1.5, 4.5)
         img = _mix(img, base * 0.62, np.clip(pebbles * 1.6, 0, 1) * 0.8)
         light_stones = _blobs(rng, px, int((60) * area), 1.0, 3.0)
         img = _mix(img, np.minimum(base * 1.35, 1.0), np.clip(light_stones * 1.6, 0, 1) * 0.7)
         if name in ("ground", "plateau"):                                   # sparse dry tufts
             tufts = _blobs(rng, px, int((18) * area), 6.0, 14.0) * (_noise(rng, px, 2.0) > 0.3)
             img = _mix(img, (0.50, 0.50, 0.28), np.clip(tufts * 1.4, 0, 1) * 0.6)
+        if name in ("ground", "plateau", "ramp", "soil"):
+            # map-scale detail (EXP_COLOR_017 live check): the spots above are 1-5 cm at the default 4 m tile and
+            # average out in the 5 cm colour voxels; stones of ~4-12 cm and dry tufts of ~6-14 cm stay visible.
+            s = px / 1024.0
+            for shade, count in ((0.55, 5), (0.72, 6), (1.3, 5)):          # dark, mid and pale stones
+                stones = np.clip(_blobs(rng, px, int(count * area), 10.0 * s, 30.0 * s) * 3.0, 0, 1)
+                img = _mix(img, np.minimum(base * shade, 1.0), stones * 0.85)
+            if name in ("ground", "plateau"):
+                big = _blobs(rng, px, int(7 * area), 15.0 * s, 35.0 * s)
+                big = np.clip(big * 2.5, 0, 1) * (0.6 + 0.4 * (_noise(rng, px, 1.5) > -0.2))
+                img = _mix(img, (0.47, 0.46, 0.26), big * 0.75)
         if name == "mud":
             wet = np.clip(_noise(rng, px, px / 10) - 0.4, 0, 1)
             img = img * (1.0 - 0.35 * wet[..., None])
