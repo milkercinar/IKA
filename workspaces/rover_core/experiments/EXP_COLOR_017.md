@@ -110,3 +110,5 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
 - Canlı haritada uzak ağaçlar çevrimdışına göre 0.5–1 m daha geniş yayılmış. Gökyüzü vokselleri bu taşan kısımlarda.
 - Sebep: renklendiricinin tek iş parçacığı bir adımda 2–4 s meşgul. Bu sürede `/tf` (~43 mesaj/s) 100 mesajlık kuyruğu taşırıyor. Arabellekteki boşluklar boyunca bakışlar ara değer alıyor; dönüşte yanlış poz çıkıyor. Ağaçlar bulaşıyor, silüet kenarlarının gökyüzü pikselleri yeşil komşusuz tek başına kalıyor. Kayıtta TF eksiksiz olduğu için çevrimdışı görünmüyordu.
 - Düzeltme: TF dinleyicisi kendi düğümünde ve iş parçacığında, kuyruk derinliği 2000 (`r17_live_colorize.py`). Canlı doğrulama `live4/` (sonuç aşağıda).
+
+**Live4 (17:00) geçersiz:** Bir önceki ölçüm koşusunu elle durdururken 11 ROS süreci öksüz kaldı (`twist_mux`, `rover_vehicle_node`, IMU adaptörü vb.). Nav2 üç hedefte de "Controller patience exceeded" ile vazgeçti, tank hiç kımıldamadı. Harita 144 bin vokselde kaldı (gökyüzü 0, ama sürüş yok). Öksüzler öldürüldü; zincir artık her koşudan önce kalan ROS/Gazebo süreçlerini temizliyor. Doğrulama `live5/` ile tekrarlanıyor.

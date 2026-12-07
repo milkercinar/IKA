@@ -23,6 +23,7 @@ Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--mode surface|pixels] [--spaci
 """
 
 import argparse
+import array
 import os
 import sys
 import time
@@ -82,7 +83,7 @@ def xyzrgb_cloud(header, pts, rgb):
     m.fields = [PointField(name=k, offset=4 * i, datatype=PointField.FLOAT32, count=1)
                 for i, k in enumerate(("x", "y", "z", "rgb"))]
     m.is_bigendian, m.point_step, m.row_step, m.is_dense = False, 16, 16 * n, True
-    m.data = buf.tobytes()
+    m.data = array.array("B", buf.tobytes())   # bytes go through a per-byte Python check in rclpy (1 s per 1 M points)
     return m
 
 
