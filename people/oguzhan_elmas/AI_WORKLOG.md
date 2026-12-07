@@ -4,7 +4,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-06/07 (gece, 18:40–05:10) — PLATFORM-VEG-065 + R17 — sim-v0.5 listesi düştü; renklendirme `--max-dt` 0.8 girdi; geri çekilme adayı düştü
+## 2026-12-06/07 (gece, 18:40–04:57) — PLATFORM-VEG-065 + R17 — sim-v0.5 listesi düştü; renklendirme `--max-dt` 0.8 girdi; geri çekilme adayı düştü
 
 - Kayıt durumu: IN_PROGRESS. EXP_NAV_017 bilgi koşuları (~08:30) ve EXP_NAV_018 teşhisi (~10:00) sürüyor; sonuçları ek olarak yazılacak.
 - İnsan sahibi: Oğuzhan Elmas

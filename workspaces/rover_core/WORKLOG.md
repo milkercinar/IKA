@@ -1,6 +1,6 @@
 # Worklog - Rover Core
 
-## 2026-12-06/07 (gece, 18:40–05:10) - sim-v0.5 düştü, renklendirme --max-dt 0.8 girdi, geri çekilme adayı düştü
+## 2026-12-06/07 (gece, 18:40–04:57) - sim-v0.5 düştü, renklendirme --max-dt 0.8 girdi, geri çekilme adayı düştü
 
 - İnsan sorumlu: Oğuzhan Elmas ("sabaha kadar otonomiyi, lidar renklendirmeyi en iyi duruma getir"; "tamam durmadan çalış. ben yokum onayımı bekleme"; "ben 6 gibi çıkıcam o zamaana kadar devam et")
 - Çalışan: Oğuzhan Elmas
