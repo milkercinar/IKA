@@ -69,7 +69,7 @@ Aday `feature/nav-track-retreat`.
 - Zincir `~/ika_r18_runs/night/chain93.sh`. EXP_RELEASE_006 ve EXP_COLOR_016 bittikten sonra başlar (tek Gazebo; sim koşarken derleme yok). Çıktı `~/ika_r18_runs/nav017/`. Sıra değişikliği (19:25) yalnız zamanlamadır; ölçütler değişmedi.
 - Yerli Humble, `IKA-wt-r12`, tam derleme.
 
-## Sapma (2026-12-07 03:05, sayılan koşudan önce)
+## Sapma (2026-12-07 02:59, sayılan koşudan önce)
 
 - Ölçüt 0 ilk denemede düştü (zincir 02:58). `colcon build` geçti; `test_driven_track` 7/8, `ReversingCutsTheTrailBack` düştü: geri çekilme yolunun bir noktası x 2.52, sınır 2.50.
 - **Neden:** geri sürüşte iz, bir adım (≤ 0.1 m) önde kalan bir iz noktasında kesiliyor. `retreat()` en yakın iz noktasından başladığı için yol önce 2 cm ileriyi gösteriyordu.
