@@ -33,7 +33,7 @@ import rclpy.executors
 import yaml
 from rclpy.duration import Duration
 from rclpy.parameter import Parameter
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, qos_profile_sensor_data
 from rclpy.time import Time
 from sensor_msgs.msg import Image, PointCloud2, PointField
 from tf2_ros import Buffer, TransformListener
@@ -182,7 +182,12 @@ def main():
     node = rclpy.create_node("r17_live_colorize", parameter_overrides=[Parameter("use_sim_time", value=True)])
     log = node.get_logger()
     tfb = Buffer(cache_time=Duration(seconds=30.0))
-    TransformListener(tfb, node)
+    # TF on its own node and thread (EXP_COLOR_017 live): a paint step takes 2-4 s; spun by this node's executor,
+    # /tf (~43 msg/s) overflowed the 100-message queue in every step and the lookups interpolated over the gaps,
+    # so far trees were smeared and their silhouettes' sky pixels landed beside the crowns (0.53 % sky voxels live,
+    # 0.003 % replaying the same recording). The buffer is thread safe.
+    tf_listener = TransformListener(tfb, None, spin_thread=True, qos=QoSProfile(
+        depth=2000, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST))
     latest = {"scans": [], "done": -1.0}            # recent scans (stamp, msg); stamp of the last painted scan
     images = {}                                     # camera -> (stamp, image) of the last --scan-buffer + --max-dt s, oldest first
     pub_scan = node.create_publisher(PointCloud2, "/sim/r17/colorized_scan", 2)
@@ -332,6 +337,8 @@ def main():
         rclpy.spin(node)
     except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass
+    finally:
+        tf_listener.executor.shutdown()
 
 
 if __name__ == "__main__":

@@ -98,3 +98,15 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
 - RViz görüntüleri: `~/ika_r18_runs/color017/live/{still,g1,g2,g3,end}.png`. Beyaz kenar yok, zemin dokulu. Boyanmayan koyu alanlar plato kenarının arkası ve çukur tabanı, yani LiDAR'ın görmediği yerler.
 
 **Canlıdan sonra doku düzeltmesi (yalnız görünüş):** Haritada zemin "bulutlu" görünüyordu. Dokunun 1–5 cm'lik çakılları 5 cm'lik voksellerde ortalamaya karışıyor, geriye yalnız büyük lekeler kalıyordu. Zemin dokularına 4–12 cm taşlar (koyu, orta, açık) ve 6–14 cm kuru ot öbekleri eklendi; büyük ölçekli leke genliği azaltıldı. Geometri yine aynı.
+
+**Canlı koşu 2–3 (16:18–16:30, yeni doku):**
+- Zemin harita ölçeğinde çakıllı toprak gibi görünüyor (`live2/`, `live3/`).
+- Ama uzak ağaç tepelerinde gökyüzü renginde hilaller var.
+- İlk düzeltme denemesi: TF yokken hareket düzeltmesiz boyamayı kaldırmak. Tek turda 17 bekleme oldu, ama hilaller kaldı.
+
+**Kök neden (keşif, 16:33–16:58; `liverec/`):**
+- Renklendirici çalışırken alınan kayıtta canlı harita gökyüzü payı **%0.53** (7733 voksel). Aynı kaydın çevrimdışı oynatması **%0.003**.
+- Kamera başına izdüşüm denetimi (`tools/skyhit.py`): ağaç tepesi noktalarının gökyüzüne düşme payı dönüş hızından ve 0.8 s'ye kadar eşleşme farkından bağımsız. Hareket düzeltmesi doğru çalışıyor.
+- Canlı haritada uzak ağaçlar çevrimdışına göre 0.5–1 m daha geniş yayılmış. Gökyüzü vokselleri bu taşan kısımlarda.
+- Sebep: renklendiricinin tek iş parçacığı bir adımda 2–4 s meşgul. Bu sürede `/tf` (~43 mesaj/s) 100 mesajlık kuyruğu taşırıyor. Arabellekteki boşluklar boyunca bakışlar ara değer alıyor; dönüşte yanlış poz çıkıyor. Ağaçlar bulaşıyor, silüet kenarlarının gökyüzü pikselleri yeşil komşusuz tek başına kalıyor. Kayıtta TF eksiksiz olduğu için çevrimdışı görünmüyordu.
+- Düzeltme: TF dinleyicisi kendi düğümünde ve iş parçacığında, kuyruk derinliği 2000 (`r17_live_colorize.py`). Canlı doğrulama `live4/` (sonuç aşağıda).
