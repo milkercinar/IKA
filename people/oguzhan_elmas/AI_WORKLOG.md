@@ -64,8 +64,11 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
   - afallama kurtarması hâlâ açık;
   - renk konum doğruluğu canlı ölçülmüyor;
   - ön modül yüksekliği bilinmiyor.
+- Ek (07:30): EXP_NAV_017 son.
+  - Eğim 10/10, dağ 6/10 (kuzey kilidi; geri çekilme sonrası aynı yola dönüş), çukur 0.77 m. Kesin GEÇMEDİ.
+  - Bilgisayar taşınırken (kablo 06:44) 07:07'de uykuya geçti, 07:14'te yeniden başlatıldı. Tarama ×2, nav_escape ve EXP_NAV_018 koşulmadı.
 - Sonraki adım:
-  1. EXP_NAV_017 bilgi koşularını ve EXP_NAV_018 teşhisini değerlendirmek.
+  1. EXP_NAV_018 teşhisini koşmak (bilgisayar 1.5 saat yerinde ve kapak açık kalmalı).
   2. Tarama için "kendi izi boyunca geri çıkma" aday deneyini ön kayda almak.
   3. `sim-v0.5` listesini yeniden koşmak.
 

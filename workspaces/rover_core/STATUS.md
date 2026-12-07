@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-07 (04:57)
+Son güncelleme: 2026-12-07 (07:30)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,13 @@ Son güncelleme: 2026-12-07 (04:57)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-07, 07:30):
+  - **EXP_NAV_017 son: GEÇMEDİ.**
+    - Eğim 10/10, ama dağ 6/10: dört koşuda kuzey yolu kilidi. Geri çekilme çalıştı; planlayıcı aracı yine aynı yola yolladı.
+    - Çukur 0.77 m.
+    - Tarama ×2 ve nav_escape koşulamadı: bilgisayar taşınırken ağ kablosu 06:44'te çıktı, sistem 07:07'de uykuya geçti, ekran açılmadığı için Oğuzhan 07:14'te yeniden başlattı.
+  - **EXP_NAV_018 teşhisi hiç başlamadı;** bekliyor.
+  - Altyapı dersi: `systemd-inhibit` kilidi kapak kapanınca uykuyu 22 dakika engelledi (06:45–07:07), sonra uyku yine oldu. Uzun koşu sırasında bilgisayar taşınmamalı, kapak açık kalmalı.
 - Güncel (2026-12-07, 04:57) — Oğuzhan: "ben 6 gibi çıkıcam o zamaana kadar devam et":
   - **EXP_NAV_017 GEÇMEDİ** (ara sonuç). Çukur ×10 10/10, düşme 0, iz örneği 0. Ama koşu 4'te çukura en yakın `base_link` 0.77 m; ölçüt ≥ 0.92 m. Aday (`feature/nav-track-retreat`) `develop`'a alınmadı.
   - Mekanizma çalışıyor: her takılmada "geldiği yoldan 1.5 m geri" satırı var, eklenti hatası yok.

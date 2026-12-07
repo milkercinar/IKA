@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-07 (04:57)
+- Son güncelleme: 2026-12-07 (07:30)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,13 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-07, 07:30):
+  - **EXP_NAV_017 son: GEÇMEDİ.**
+    - Eğim 10/10, ama dağ 6/10: dört koşuda kuzey yolu kilidi. Geri çekilme çalıştı; planlayıcı aracı yine aynı yola yolladı.
+    - Çukur 0.77 m.
+    - Tarama ×2 ve nav_escape koşulamadı: bilgisayar taşınırken ağ kablosu 06:44'te çıktı, sistem 07:07'de uykuya geçti, ekran açılmadığı için Oğuzhan 07:14'te yeniden başlattı.
+  - **EXP_NAV_018 teşhisi hiç başlamadı;** bekliyor.
+  - Altyapı dersi: `systemd-inhibit` kilidi kapak kapanınca uykuyu 22 dakika engelledi (06:45–07:07), sonra uyku yine oldu. Uzun koşu sırasında bilgisayar taşınmamalı, kapak açık kalmalı.
 - Güncel (2026-12-07, 04:57) — Oğuzhan: "ben 6 gibi çıkıcam o zamaana kadar devam et":
   - **EXP_NAV_017 GEÇMEDİ** (ara sonuç). Çukur ×10 10/10, düşme 0, iz örneği 0. Ama koşu 4'te çukura en yakın `base_link` 0.77 m; ölçüt ≥ 0.92 m. Aday (`feature/nav-track-retreat`) `develop`'a alınmadı.
   - Mekanizma çalışıyor: her takılmada "geldiği yoldan 1.5 m geri" satırı var, eklenti hatası yok.

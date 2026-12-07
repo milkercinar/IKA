@@ -101,4 +101,26 @@ Aday `feature/nav-track-retreat`.
   - geri çekilme sonrası tekrar yaklaşmayı sınırlamak, ya da kısa geri çekilme (0.5–0.8 m);
   - ya da RPP yerine izi sıkı izleyen bir denetleyici (ileri bakış ≤ 0.3 m) ve gerçek konum izinin teste eklenmesi (en yakın anın zamanı).
 
-(eğim, dağ ve diğer koşuların bilgisi zincir bitince eklenecek)
+### Bilgi koşuları (2026-12-07 07:30, Oğuzhan Elmas)
+
+- **Eğim ×10: 10/10 `PASSED`** (`sim-v0.5` adayında 9/10).
+  - 19 geri çekilme oldu (koşu başına ~2); "Collision Ahead - Exiting" 6.
+  - Bilgi; ölçüt 1'in eğim yarısını tek başına karşılardı.
+- **Dağ ×10: 6/10 — ölçüt 1 de düştü.**
+  - Düşen 1, 3, 4 ve 10'da `a_summit` `ABORTED`.
+  - Dördü de bilinen kuzey yolu kilidi: araç (14.3, 3.1)'de durdu, "mapped hazard ahead at (15.6, 3.4)".
+  - Geri çekilme çalıştı (1.51 m geri, (14.29, 3.07) → (13.02, 2.51)). Ama planlayıcı aracı yine aynı kuzey yoluna gönderdi ve kilit hedef iptal edilene kadar tekrarlandı.
+  - Geçen 6 koşuda geri çekilme hiç tetiklenmedi.
+  - Kilit geri çekilmeden önce oluşuyor; geri çekilme onu yaratmıyor, çözmüyor da.
+  - Kuzey kilidi sıklığı: `sim-v0.5` adayında 0/10, EXP_NAV_014'te 3/10, burada 4/10. 0/10'a karşı 4/10 farkı tek başına anlamlı değil (Fisher p ≈ 0.09).
+- `test_sim_navigation` ×1 ve `test_sim_survey_lidar` ×1 `PASSED`.
+- **Koşulamayanlar:** `test_sim_survey` ×2 ve `test_sim_nav_escape` ×1.
+  - Tarama koşusu 06:37'de başladı ve bitmedi. Bilgisayar taşınırken ağ kablosu 06:44'te çıktı, sistem 07:07'de uykuya geçti, 07:14'te yeniden başlatıldı.
+  - Aday zaten düştüğü için yeniden koşulmayacak.
+
+**Son karar:** GEÇMEDİ (ölçüt 1 dağ 6/10, ölçüt 2 çukur 0.77 m). Aday `develop`'a alınmaz.
+
+**Öğrenilen:**
+- Kendi izinden geri çekilme eğimdeki afallamada işe yarıyor (eğim 10/10).
+- Ama tek başına yetmiyor: geri çekildikten sonra planlayıcı aynı tehlikeye yeniden yöneliyor.
+- Sonraki adayın, geri çekilmeden sonra o yaklaşmayı bir süre pahalı kılması gerekir; örneğin takılma noktasının çevresine geçici maliyet. Ayrıca çukur mesafesini korumalı.
