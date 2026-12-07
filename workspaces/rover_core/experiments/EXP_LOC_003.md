@@ -93,6 +93,21 @@ Koşu `~/ika_r18_runs/loc003/cand` (aday `1454e10`; duruş penceresi 332.7–384
 - Kalan 0.3 cm, GNSS olmadan da görülen GLIM düzeltmesinin kendi gürültüsü (EXP_LOC_001 sapma 2: 0.28 / 0.34 cm).
 - Regresyon `integration/loc3` üzerinde başladı: `origin/develop` + bu aday, `~/ika_r18_runs/loc003/reg`.
 
-## Sonuç (regresyon)
+## Sonuç (regresyon, 2026-12-08 00:12): **GEÇTİ** — `develop`'a alındı
 
-(koşuyor)
+`integration/loc3` (kod `1454e10` = `develop` `8fd3014` + bu aday), `~/ika_r18_runs/loc003/reg`, 22:12–00:12.
+
+| Test | Sonuç | Eşik |
+|---|---|---|
+| çukur ×5 | 5/5; çukur 1.23 / 1.18 / 1.03 / 1.00 / 1.14 m, hendek 0.92 / 1.05 / 0.92 / 0.97 / 1.05 m; düşme 0, iz 0 | 5/5, ≥ 0.92 / ≥ 0.81 m, 0, 0 |
+| eğim ×5 | 4/5 | ≥ 4/5 |
+| dağ ×5 | 4/5 (koşu 3: zirve `status 6`, bilinen) | ≥ 4/5 |
+| tarama ×3 | 3/3 | ≥ 2/3 |
+| konum ×3 | 3/3 | 3/3 |
+| tarama-konum, eşleme, gezinme, pürüz, kaygan, duman, renkli noktalar | geçti | geçer |
+| hendek şeridi | `a_lane_end` `status 6`, (7.88, 0.00); `develop` `nav011b` `dev_ditch` (7.86, 0.00), aynı nokta ve şekil | sapma: `develop` ile aynıysa gerileme değil |
+
+- **Eğim koşusu 2:** 15° tepede kilitlenme. GLIM düzeltmesi 0.56–0.62 m reddedildi, ardından "mapped obstacle in the turning sweep".
+  - Kilitlenme GNSS hizalamasından (577 s) 24 s önce, 553 s'de başladı. Hizalamadan önce bu aday `develop` ile birebir aynıdır (ofset 0).
+  - Bu düşüş adaydan gelmiyor; `develop`'un kendi durumu (EXP_LOC_002 ek notu).
+- Dururken titreme giderildi: uçtan uca 27 cm → 0.3 cm.

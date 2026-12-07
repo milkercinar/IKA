@@ -4,6 +4,75 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-07/08 (14:20–00:30) — R17 renk + konum titremesi: titreme düzeltildi (`develop`), renk düzeltildi ama sahip kararı bekliyor
+
+- Kayıt durumu: DONE (titreme); renk dalı sahip kararı bekliyor. EXP_NAV_018 teşhisi gece koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar:
+  - "Lidar renklendirme ve haritalama şu an rezalet durumda. Beyaz boşluklar var ... renklendirme dokusu çok kötü ... tank olduğu yerde kımıldıyor hareket etmeden. Bu problemlerin bugün çözülmesi lazım ... Benden onay bekleme, git ve düzelt ... Kameraların konumunda ya da modelinde değişiklik yapabilirsin" (14:20);
+  - "ben gidiyorum, benden onay bekleme";
+  - "hiç durma, bitirene kadar çalış ... Benden onay bekleme, ben olmayacağım" (~18:05);
+  - "tamam sabaha kadar düzeltmelere devam et, durma benden haber bekleme" (~20:10).
+- İstek ve kapsam: R17 canlı renkli haritayı ve duran tankın kıpırdamasını düzeltmek; önceden kayıtlı ölçütler ve tam regresyonla teslim etmek.
+- Başlangıç durumu: `develop` `8fd3014`; 14:20 gösteriminde renkli harita çizgili ve dokusuz, ağaç tepelerinde gökyüzü rengi vardı; duran tank kıpırdıyordu.
+- Ayrıntılı yapılanlar:
+  - **Titreme (EXP_LOC_001–003):**
+    - yeniden üretildi: GNSS hizalandıktan sonra duran tankın yayımlanan konumu 24–27 cm uçtan uca geziniyordu. Sebep GNSS ofset süzgecinin rastgele yürüyüşü.
+    - LOC_001 (5 s yumuşatma) düştü (24 cm).
+    - LOC_002 (bütün düzeltmeyi tutma) duruşta 0.00 cm verdi, ama regresyonda eğim 3/5 ile düştü.
+    - **LOC_003:** dururken yalnız GNSS ofseti tutuluyor. Duruşta 0.27 / 0.29 cm. Regresyonun bütün eşikleri geçti: çukur 5/5 (en düşük 1.00 / 0.92 m), eğim 4/5, dağ 4/5, tarama 3/3, konum 3/3, tekliler. **`develop`'ta.**
+  - **Renk (EXP_COLOR_017):**
+    - kök neden: renklendirici meşgulken `/tf` kuyruğu taşıyordu, uzak ağaçlar kayıyordu. TF artık ayrı iş parçacığında; gökyüzü payı %0.53 → %0.003.
+    - bulut yayını 25 kat hızlandı (rclpy `bytes` → `array`); adım 3.6–4.0 → 2.2–2.7 s;
+    - yüzey örneklemeli ve ağırlıklı boyama;
+    - dokulu gösterim dünyası `rough_terrain_textured.sdf`;
+    - son canlı RViz kontrolü temiz (`~/ika_r18_runs/color017/live_final/*.png`);
+    - **kamera konumu ve modeli değişmedi (C2q).**
+    - K6 regresyonu düştü:
+      - dokulu test dünyasıyla çukur 0.90 / hendek 0.75 m;
+      - dokular ayrı dünyaya taşındıktan sonra çukur 4/5 (iz değmesi) ve hendek şeridi.
+      - İkisi de `develop`'un kendi sonuçları; testlerin gördüğü kod `develop` ile aynı.
+    - Ön kayıt gereği **`develop`'a alınmadı**. Dal `feature/r17-color-quality` (`48cd437`).
+  - **EXP_NAV_019 (`develop` tabanı):** çukur kenarında `base_link` yaklaşık 0.9–1.3 m'de duruyor. 0.89 m'de testin dikdörtgen izi değiyor (gerçek pahlı burun 0.873 m, değmiyor). Karar seçenekleri kayıtta.
+  - **Yeni `develop` sorunu:** 15° tepede GLIM düzeltmesi 0.4–0.7 m büyüyüp reddediliyor ve harita kapısı tankı kilitliyor. GNSS'ten bağımsız; bugün iki kez görüldü.
+  - Tarama geri çıkış "daha büyük dönüş" adayı masada bırakıldı (kural 3 gevşetilmeden çözmüyor).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`'ta:
+    - `ros2_ws/src/rover_navigation/{scripts/lio_map_bridge.py,test/test_lio_map_bridge.py}`;
+    - `workspaces/rover_core/experiments/{EXP_LOC_001,EXP_LOC_002,EXP_LOC_003,EXP_COLOR_017,EXP_NAV_018,EXP_NAV_019}.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`;
+    - bu dosya.
+  - renk dalında:
+    - `ros2_ws/src/rover_colorization/{rover_colorization/dense.py,scripts/r17_live_colorize.py,test/test_dense.py}`;
+    - `ros2_ws/src/rover_simulation/{CMakeLists.txt,config/rough_terrain.yaml,scripts/generate_rough_terrain.py,scripts/sim_textures.py,test/test_rough_terrain.py}`;
+    - `docs/08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md`.
+  - repo dışı: `~/ika_r18_runs/demo/start_demo.sh` (dokulu dünya + plato; yedek `start_demo.sh.bak-1207`).
+- Kararlar ve contract etkisi:
+  - contract değişikliği yok (ROS 1.6.0, MQTT 1.2.0, payload 1.0.0); yalnız `lio_map_bridge` iç parametreleri (`gnss_still_hold`, `gnss_still_hold_m`, `still_*`);
+  - güvenlik zinciri değişmedi; ölçütler gevşetilmedi;
+  - LOC_003 için hendek şeridi `develop` tabanıyla karşılaştırıldı (veriden önce kaydedilen sapma);
+  - renkler yalnız görünüştür, hiçbir zemini güvenli göstermez.
+- Doğrulama:
+  - `test_lio_map_bridge` 19/19;
+  - renk dalında `test_rough_terrain` 16/16 ve `test_dense`;
+  - yerel CI doğrulayıcıları 6/6;
+  - Gazebo `SIMULATION_ONLY`: LOC_001/002/003 duruş ölçümleri; dört regresyon dizisi (renk-dokulu, birleşik, renk tek başına = `develop` eşdeğeri, LOC_003); iki canlı RViz kontrolü.
+- Çalıştırılmayanlar:
+  - `rover_navigation` `colcon test` (gece sim koşarken derleme yok; Python testleri doğrudan koşuldu);
+  - fiziksel test.
+- Git teslimi:
+  - `origin/develop` hızlı ileri: `feature/loc-gnss-still-hold` (kod + kayıtlar);
+  - `feature/r17-color-quality` alınmadı (sahip kararı);
+  - `feature/loc-stationary-hold`, `-hold-2`, `integration/*` alınmadı;
+  - `main` dokunulmadı.
+- Açık riskler ve TBD: çukur payı dar (EXP_NAV_019); 15° tepe kilitlenmesi; dizüstü taşınır ya da kapağı kapanırsa gece koşuları durur.
+- Sonraki adım:
+  - sahip kararları: renk dalını `develop`'a almak (önerim: al, testlerin gördüğü kod aynı); çukur payı için (a) `min_forward_check_m` 0.6 ya da (b) testte pahlı iz;
+  - EXP_NAV_018 sonucu;
+  - 15° tepe kilitlenmesinin teşhisi.
+- Handoff ve bağımlılıklar: yok.
+
 ## 2026-12-06/07 (gece, 18:40–04:57) — PLATFORM-VEG-065 + R17 — sim-v0.5 listesi düştü; renklendirme `--max-dt` 0.8 girdi; geri çekilme adayı düştü
 
 - Kayıt durumu: IN_PROGRESS. EXP_NAV_017 bilgi koşuları (~08:30) ve EXP_NAV_018 teşhisi (~10:00) sürüyor; sonuçları ek olarak yazılacak.

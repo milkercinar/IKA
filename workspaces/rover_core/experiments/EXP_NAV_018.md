@@ -33,6 +33,16 @@ Sonuca göre ayrı bir aday deneyi önceden kaydedilir.
 
 - Zincir `~/ika_r18_runs/night/chain95.sh`, EXP_NAV_017'den sonra. Çıktı `~/ika_r18_runs/nav018/` (kayıt `bag/`).
 
+## Sapma (veriden önce, 2026-12-07 22:20)
+
+- 12-07 sabahki `chain95` koşusu (07:25) bir koşudan sonra durdu (gece yarıda kaldı).
+  - Verisi `~/ika_r18_runs/nav018/interrupted_0725/` altında; sayılmaz.
+  - O tek koşu doğuşta afallamadı; 30° yaklaşma ölçütüyle (4.87 m > 4.5 m) düştü.
+- Yeni zincir `~/ika_r18_runs/nav018/chain14.sh`:
+  - aynı commit (`e563adf`), aynı ×10 ve aynı kayıt konuları;
+  - `IKA-wt-r12` yerine `IKA-wt-surv` worktree'sinde, EXP_LOC_003 regresyonundan sonra.
+- Ön kayıt değişmedi.
+
 ## Sonuç
 
 (koşu sonrası)
