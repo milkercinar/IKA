@@ -42,14 +42,16 @@ def test_output_is_deterministic_and_valid_xml():
 
 
 def test_every_box_has_collision_equal_to_its_visual():
-    sdf, _ = gen.generate(CONFIG)[:2]
-    for model in ET.fromstring(sdf).iter("model"):
-        col = model.find("link/collision/geometry/box/size")
-        vis = model.find("link/visual/geometry/box/size")
-        mesh = model.find("link/visual/geometry/mesh/uri")   # textured large box: the same box as a mesh
-        if col is not None:
-            assert (vis is not None and col.text == vis.text) or \
-                (mesh is not None and mesh.text.startswith("model://ika_box_visuals/")), model.get("name")
+    for textured in (False, True):
+        sdf, _ = gen.generate(CONFIG, textured=textured)[:2]
+        for model in ET.fromstring(sdf).iter("model"):
+            col = model.find("link/collision/geometry/box/size")
+            vis = model.find("link/visual/geometry/box/size")
+            mesh = model.find("link/visual/geometry/mesh/uri")   # textured large box: the same box as a mesh
+            if col is not None:
+                assert (vis is not None and col.text == vis.text) or \
+                    (textured and mesh is not None and mesh.text.startswith("model://tex_ika_box_visuals/")), \
+                    model.get("name")
 
 
 def test_pit_and_trench_are_real_holes_in_the_plateau():
@@ -261,27 +263,32 @@ def test_v010_ditch_lane_is_walled_so_the_only_ground_route_is_the_start_pocket(
 
 
 def test_textures_are_matte_tiled_and_leave_the_geometry_unchanged():
-    """R17 colour (2026-12-07): every visual gets a matte texture; collisions and visual shapes stay the same."""
-    flat = dict(CONFIG, textures={"enabled": False})
-    sdf_flat, manifest_flat, files_flat = gen.generate(flat)
-    sdf, manifest, files = gen.generate(CONFIG)
-    assert CONFIG["textures"]["enabled"]
+    """R17 colour (2026-12-07): the textured copy gives every visual a matte texture; collisions, visual shapes and
+    the manifest stay the same. The test world itself stays untextured (EXP_COLOR_017 K6)."""
+    sdf_flat, manifest_flat, files_flat = gen.generate(CONFIG)
+    sdf, manifest, files = gen.generate(CONFIG, textured=True)
+    assert not CONFIG["textures"]["enabled"]
+    assert "albedo_map" not in sdf_flat and "tex_" not in sdf_flat and not any("tex_" in rel for rel in files_flat)
     assert manifest == manifest_flat
     assert boxes(sdf) == boxes(sdf_flat)                       # same collision boxes
     root = ET.fromstring(sdf)
     for vis in root.iter("visual"):
         mat = vis.find("material")
-        assert mat.find("pbr/metal/albedo_map").text.startswith("model://ika_textures/materials/textures/")
+        assert mat.find("pbr/metal/albedo_map").text.startswith("model://tex_ika_textures/materials/textures/")
         assert mat.find("specular").text == "0 0 0 1" and float(mat.find("pbr/metal/roughness").text) == 1.0
+    # every generated model of the textured copy is prefixed, so both worlds install side by side
+    assert files and all(rel.startswith("models/tex_") for rel in files)
+    for uri in root.iter("uri"):
+        assert not uri.text.startswith("model://ika_"), uri.text
     # visual shapes other than the ground are unchanged; large boxes become the same box as a mesh (next test)
 
     def shapes(text):
         return [ET.tostring(v.find("geometry")) for v in ET.fromstring(text).iter("visual")][1:]
     for a, b in zip(shapes(sdf), shapes(sdf_flat)):
-        assert a == b or (b"ika_box_visuals" in a and b"<box>" in b)
+        assert a == b.replace(b"model://ika_", b"model://tex_ika_") or (b"tex_ika_box_visuals" in a and b"<box>" in b)
     # the ground visual: a z = 0 mesh over the same square, texture tiled every tile_m
     assert root.find("world/model[@name='ground_plane']/link/visual/geometry/mesh") is not None
-    obj = files["models/ika_ground/meshes/ika_ground.obj"].splitlines()
+    obj = files["models/tex_ika_ground/meshes/ika_ground.obj"].splitlines()
     v = np.array([list(map(float, ln.split()[1:])) for ln in obj if ln.startswith("v ")])
     vt = np.array([list(map(float, ln.split()[1:])) for ln in obj if ln.startswith("vt ")])
     half = CONFIG["ground_size_m"] / 2
@@ -289,9 +296,11 @@ def test_textures_are_matte_tiled_and_leave_the_geometry_unchanged():
     assert np.allclose(vt, v[:, :2] / CONFIG["textures"]["tile_m"], atol=1e-3)
     # meshes keep their vertices; only texture coordinates are added
     for rel in ("models/ika_gravel/meshes/ika_gravel.obj", "models/ika_rough_mountain/meshes/mountain.obj"):
-        assert [ln for ln in files[rel].splitlines() if ln.startswith("v ")] == \
+        tex_rel = rel.replace("models/", "models/tex_", 1)
+        assert [ln for ln in files[tex_rel].splitlines() if ln.startswith("v ")] == \
             [ln for ln in files_flat[rel].splitlines() if ln.startswith("v ")]
-        assert any(ln.startswith("vt ") for ln in files[rel].splitlines())
+        assert any(ln.startswith("vt ") for ln in files[tex_rel].splitlines())
+        assert not any(ln.startswith("vt ") for ln in files_flat[rel].splitlines())
 
 
 def test_textures_are_deterministic_tileable_pngs():
@@ -307,7 +316,7 @@ def test_textures_are_deterministic_tileable_pngs():
 
 def test_box_visual_meshes_match_their_collision_boxes_and_face_outward():
     """A textured box visual is the same box (the GPU LiDAR sees visuals), every face wound outward."""
-    sdf, _, files = gen.generate(CONFIG)
+    sdf, _, files = gen.generate(CONFIG, textured=True)
     n = 0
     for model in ET.fromstring(sdf).iter("model"):
         uri = model.find("link/visual/geometry/mesh/uri")

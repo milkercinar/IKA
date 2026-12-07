@@ -148,3 +148,25 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
   - J1–J3 düşerse renk dalı listenin kalanıyla tamamlanır: çukur ×5 zaten var, diğerleri aynı sayılarla.
   - Birleşik dizide bir eşik düşerse iki değişiklik ayrı ayrı yeniden koşulur (EXP_LOC_001 sapma 3 kuralı).
 - Liste ve eşikler değişmedi. Renk dalının çukur ×5 sonucu ayrı bilgi olarak yazılır.
+
+## K6 sonucu, renk dalı tek başına (2026-12-07 18:30): **GEÇMEDİ** — dokulu test dünyası alınmadı
+
+`loc001/reg/test_sim_terrain_negative` ×5 (`bc16c71`, dokulu `rough_terrain.sdf`). Testlerin hepsi geçti, düşme 0, iz örneği 0. Ancak ön kayıtlı mesafe eşikleri:
+
+| Koşu | Çukur (≥ 0.92 m) | Hendek (≥ 0.81 m) |
+|---|---|---|
+| 1 | 1.01 | 1.06 |
+| 2 | 1.02 | 1.01 |
+| 3 | 1.28 | 1.01 |
+| 4 | **0.90** | 1.09 |
+| 5 | 1.04 | **0.75** |
+
+- Hendekte 0.75 m, `develop` serilerindeki en düşük değerin (yaklaşık 40 koşuda 0.83 m) altında.
+- Dokulu dünyada çarpışma ve görsel geometri aynı (birim testleri). Fark görsel ağlar ve kaplamalardır: GPU yükü, LiDAR'ın ışınladığı ağ yüzeyi. Sebep gösterilmedi; tek seri dağılım da olabilir.
+- Ön kayıt gereği bu hâli `develop`'a alınmaz.
+
+**Yeni aday (`feature/r17-color-quality`, koşudan önce, 18:35):**
+- Dokular ayrı bir dünyaya taşındı: `rough_terrain_textured.sdf` (`generate_rough_terrain.py --textured`, modeller `tex_` ön ekli).
+- Test dünyası `rough_terrain.sdf` ve bütün modelleri `develop` ile bayt bayt aynı; yalnız manifestteki `revision` satırı değişti. Renk gösterimi dokulu dünyayı kullanır.
+- Bu adayda testlerin gördüğü değişiklik yalnız renklendirici betikleridir (`r17_live_colorize.py`, `dense.py`). Bunlar yalnız `test_sim_colorized_points`'te ve gösterimde çalışır.
+- K6 aynı liste ve eşiklerle, EXP_LOC_002 J1–J3 geçerse birleşik dalda, geçmezse yalnız bu dalda yeniden koşulur ("Sapma K6" kuralı). Eşikler değişmedi.

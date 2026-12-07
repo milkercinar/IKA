@@ -54,6 +54,21 @@ install(FILES ${ROUGH_DIR}/rough_terrain.sdf DESTINATION share/${PROJECT_NAME}/w
 install(FILES ${ROUGH_DIR}/rough_terrain_manifest.yaml DESTINATION share/${PROJECT_NAME}/config)
 install(DIRECTORY ${ROUGH_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
 
+# R17 colour demo (2026-12-07): the same world with matte textures, models prefixed tex_ (simulation only).
+set(ROUGH_TEX_DIR ${CMAKE_CURRENT_BINARY_DIR}/rough_terrain_textured)
+set(ROUGH_TEX_OUTPUTS ${ROUGH_TEX_DIR}/rough_terrain_textured.sdf
+  ${ROUGH_TEX_DIR}/models/tex_ika_rough_mountain/meshes/mountain.obj)
+add_custom_command(
+  OUTPUT ${ROUGH_TEX_OUTPUTS}
+  COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_rough_terrain.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/config/rough_terrain.yaml ${ROUGH_TEX_DIR} --textured
+  DEPENDS scripts/generate_rough_terrain.py scripts/sim_textures.py config/rough_terrain.yaml
+  COMMENT "Generating the textured rough-terrain world (R17 colour demo)"
+)
+add_custom_target(rough_terrain_textured_world ALL DEPENDS ${ROUGH_TEX_OUTPUTS})
+install(FILES ${ROUGH_TEX_DIR}/rough_terrain_textured.sdf DESTINATION share/${PROJECT_NAME}/worlds)
+install(DIRECTORY ${ROUGH_TEX_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
+
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_synthetic_detector test/test_synthetic_detector.py TIMEOUT 60)

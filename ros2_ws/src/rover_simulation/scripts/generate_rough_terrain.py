@@ -10,6 +10,10 @@ Reads config/rough_terrain.yaml; writes
   world-frame polygons (pit/trench interiors, ramps with their angle, stair
   flights), and the spawn starts. Tests read it; nothing is copied by hand.
 
+With --textured (R17 colour demo, 2026-12-07): the same world with matte procedural textures on every surface,
+written as <out>/rough_terrain_textured.sdf. Its generated models carry the prefix TEX_PREFIX so both worlds
+install side by side; the geometry and the manifest are identical. The test world stays untextured.
+
 Deterministic: the same config gives byte-identical output. Simulation only.
 """
 
@@ -921,8 +925,11 @@ def mountain_features(w: World, cfg):
     mount["features"] = items
 
 
-def generate(config: dict):
+def generate(config: dict, textured: bool = False):
+    """(sdf, manifest, files). textured: the R17 colour variant (textures on, models renamed with TEX_PREFIX)."""
     TEXTURES.update({"enabled": False, "px": 512, "tile_m": 2.0, "box_mesh_m": 1.5}, **(config.get("textures") or {}))
+    if textured:
+        TEXTURES["enabled"] = True
     w = World(config["friction_mu"])
     w.ground(config.get("ground_size_m", 200.0))
     courses = config["courses"]
@@ -951,19 +958,43 @@ def generate(config: dict):
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,
                 "hazards": w.hazards, "starts": config["starts"]}
-    return w.end(), manifest, w.files
+    sdf, files = w.end(), w.files
+    if TEXTURES["enabled"]:
+        sdf, files = prefixed(sdf, files)
+    return sdf, manifest, files
+
+
+TEX_PREFIX = "tex_"
+
+
+def prefixed(sdf: str, files: dict):
+    """Rename every generated model (and the texture model) with TEX_PREFIX, in paths and model:// URIs."""
+    names = sorted({rel.split("/")[1] for rel in files} | {sim_textures.TEXTURE_MODEL})
+
+    def rename(text: str) -> str:
+        for n in names:
+            text = text.replace(f"model://{n}/", f"model://{TEX_PREFIX}{n}/").replace(
+                f"model://{n}<", f"model://{TEX_PREFIX}{n}<")
+        return text
+    out = {}
+    for rel, text in files.items():
+        parts = rel.split("/")
+        parts[1] = TEX_PREFIX + parts[1]
+        out["/".join(parts)] = rename(text)
+    return rename(sdf), out
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config")
     parser.add_argument("out_dir")
+    parser.add_argument("--textured", action="store_true", help="the R17 colour variant: rough_terrain_textured.sdf")
     args = parser.parse_args()
     config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
-    sdf, manifest, files = generate(config)
+    sdf, manifest, files = generate(config, textured=args.textured)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "rough_terrain.sdf").write_text(sdf, encoding="utf-8")
+    (out / ("rough_terrain_textured.sdf" if args.textured else "rough_terrain.sdf")).write_text(sdf, encoding="utf-8")
     (out / "rough_terrain_manifest.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
     for rel, text in files.items():
         path = out / rel
@@ -974,10 +1005,11 @@ def main():
 
 
 def write_textures(out: Path, px: int):
-    """One matte texture per world colour (sim_textures), under model://ika_textures."""
-    root = out / "models" / sim_textures.TEXTURE_MODEL
+    """One matte texture per world colour (sim_textures), under model://tex_ika_textures."""
+    root = out / "models" / (TEX_PREFIX + sim_textures.TEXTURE_MODEL)
     (root / "materials" / "textures").mkdir(parents=True, exist_ok=True)
-    (root / "model.config").write_text(MODEL_CONFIG.format(name=sim_textures.TEXTURE_MODEL), encoding="utf-8")
+    (root / "model.config").write_text(MODEL_CONFIG.format(name=TEX_PREFIX + sim_textures.TEXTURE_MODEL),
+                                       encoding="utf-8")
     for name, rgb in COLORS.items():
         img = sim_textures.texture(name, [float(v) for v in rgb.split()], px)
         (root / "materials" / "textures" / f"{name}.png").write_bytes(sim_textures.png_bytes(img))
