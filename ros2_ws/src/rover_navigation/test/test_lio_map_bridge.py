@@ -256,3 +256,37 @@ def test_gnss_still_hold_needs_after_s_of_standing_and_counts_turning_as_motion(
     assert hold.still
     hold.motion(1.3, (1.0, 2.0), 0.3 + 0.05)               # 0.5 rad/s in place
     assert not hold.still
+
+
+def test_still_settled_accepts_a_steady_correction_after_standing():
+    """EXP_LOC_004: at the 15 deg top a 0.70-0.74 m correction stood steady while the rover stood (map gate
+    zeroed its turns); it is accepted after after_s of standing with accept_after steady candidates."""
+    steady = [pose(0.70 + 0.002 * (k % 3), -0.05, 0.003) for k in range(20)]
+    args = dict(rejections=20, accept_after=20, candidates=steady, jump_m=0.71, jump_rad=0.004,
+                spread_m=0.05, max_m=1.0, max_rad=0.17)
+    assert bridge.still_settled(3.2, 3.0, **args)
+    assert not bridge.still_settled(2.5, 3.0, **args)                # not standing long enough
+    assert not bridge.still_settled(5.0, 0.0, **args)                # disabled
+    assert not bridge.still_settled(5.0, 3.0, **{**args, "rejections": 12})
+    assert not bridge.still_settled(5.0, 3.0, **{**args, "jump_m": 1.4})  # over the cap
+
+
+def test_still_settled_refuses_a_drifting_or_turning_glim():
+    """The mountain GLIM drift (consistent steps) and the turn wobble (0.1-0.2 m) are not steady."""
+    drifting = [pose(0.6 + 0.02 * k, 0.0) for k in range(20)]       # 2 cm per update
+    wobble = [pose(0.4 + 0.15 * (k % 2), 0.0) for k in range(20)]
+    turning = [pose(0.7, 0.0, 0.03 * k) for k in range(20)]
+    for run in (drifting, wobble, turning):
+        assert not bridge.still_settled(5.0, 3.0, 20, 20, run, 0.7, 0.0, 0.05, 1.0, 0.17)
+
+
+def test_still_for_counts_seconds_since_the_rover_stopped():
+    hold = bridge.GnssStillHold()
+    for k in range(10):                      # driving 0.5 m/s
+        hold.motion(0.1 * k, (0.05 * k, 0.0), 0.0)
+    assert hold.still_for(0.9) == 0.0
+    for k in range(10, 50):                  # standing from t = 0.9 s
+        hold.motion(0.1 * k, (0.45, 0.0), 0.0)
+    assert abs(hold.still_for(4.9) - 4.0) < 1e-6
+    hold.motion(5.0, (0.6, 0.0), 0.0)        # moves again
+    assert hold.still_for(5.0) == 0.0
