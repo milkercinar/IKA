@@ -206,3 +206,53 @@ def test_gnss_anchor_skips_an_outlier_fix_and_reopens_on_a_lasting_step():
 def test_east_north_of_a_fix():
     e, n = bridge.enu_of(41.0082 + 1e-5, 28.9784 + 1e-5, 41.0082, 28.9784)
     assert abs(n - 1.113) < 0.01 and abs(e - 0.840) < 0.01
+
+
+def _still(hold, t0, t1, rate=10.0, xy=(1.0, 2.0), yaw=0.3):
+    for k in range(int((t1 - t0) * rate) + 1):
+        hold.motion(t0 + k / rate, xy, yaw)
+
+
+def test_gnss_still_hold_keeps_the_applied_offset_through_the_filter_random_walk():
+    """EXP_LOC_003: standing still, the applied GNSS offset does not follow the filter's random walk (the tank
+    shook 24-27 cm in the 2026-12-07 demo); GLIM's correction is not touched by this hold."""
+    hold = bridge.GnssStillHold()
+    _still(hold, 0.0, 2.0)
+    assert hold.still
+    rng = np.random.default_rng(3)
+    applied, target = np.array([0.4, -0.2]), np.array([0.4, -0.2])
+    seen = []
+    for _ in range(600):                                  # 60 s at 10 Hz, ~0.25 m random walk of the filter
+        target = target + rng.normal(0.0, 0.015, 2)
+        target = np.clip(target, [0.25, -0.35], [0.55, -0.05])
+        applied = hold.step(applied, target, 0.2 * 0.1)
+        seen.append(applied.copy())
+    assert np.allclose(np.array(seen), [0.4, -0.2])
+
+
+def test_gnss_still_hold_takes_a_real_step_and_follows_when_moving():
+    hold = bridge.GnssStillHold()
+    _still(hold, 0.0, 2.0)
+    applied, target = np.zeros(2), np.array([0.8, 0.0])     # a re-opened filter: 0.8 m step while still
+    for _ in range(100):
+        applied = hold.step(applied, target, 0.02)
+    assert np.linalg.norm(target - applied) <= 0.02 + 1e-9    # caught up at the normal rate to settle_m, no jump
+    small = target + np.array([0.0, 0.1])
+    assert np.allclose(hold.step(applied, small, 0.02), applied)   # settled: small changes held again
+    hold.motion(2.2, (1.5, 2.0), 0.3)                       # 0.5 m in 0.1 s: moving
+    assert not hold.still
+    moved = hold.step(applied, small, 0.02)
+    assert np.isclose(np.linalg.norm(moved - applied), 0.02)       # follows at the normal rate
+    off = bridge.GnssStillHold(enabled=False)
+    _still(off, 0.0, 2.0)
+    assert np.allclose(off.step(np.zeros(2), np.array([0.01, 0.0]), 0.02), [0.01, 0.0])
+
+
+def test_gnss_still_hold_needs_after_s_of_standing_and_counts_turning_as_motion():
+    hold = bridge.GnssStillHold(after_s=1.0)
+    _still(hold, 0.0, 0.5)
+    assert not hold.still
+    _still(hold, 0.6, 1.2)
+    assert hold.still
+    hold.motion(1.3, (1.0, 2.0), 0.3 + 0.05)               # 0.5 rad/s in place
+    assert not hold.still

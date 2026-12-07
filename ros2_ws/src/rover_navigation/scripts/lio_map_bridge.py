@@ -305,6 +305,58 @@ def fit_rigid_2d(source: np.ndarray, target: np.ndarray):
     return theta, target.mean(axis=0) - rot @ source.mean(axis=0)
 
 
+class GnssStillHold:
+    """Applied GNSS offset while the EKF stands still (EXP_LOC_003, 2026-12-07).
+
+    After the GNSS alignment the offset filter is a random walk: with the rover standing on the plateau the
+    published map -> base_link moved 24-27 cm peak to peak and the tank shook in RViz and on the ground station
+    (owner, 2026-12-07 demo; EXP_LOC_001). GLIM's own correction stood still (0.04 cm without GNSS). Holding the
+    whole published correction instead (EXP_LOC_002) let it differ from the internal one by up to 0.5 m and the
+    map gate saw the 15 deg platform edge in the turning sweep (slopes 3/5). Only the GNSS part is held now:
+    - still (EKF still for after_s): the applied offset stays; only if the filter's offset gets farther than
+      hold_m from it (a real step, e.g. a re-opened filter) it follows at the normal rate until within settle_m;
+    - moving: it follows the filter at the normal rate (gnss_max_rate_mps), as before.
+    GLIM's correction, its gates and the rate limits are unchanged; enabled = False is the old behaviour."""
+
+    def __init__(self, enabled=True, speed_mps=0.02, yaw_radps=0.02, after_s=1.0, hold_m=0.5, settle_m=0.02):
+        self.enabled, self.speed, self.yaw_rate, self.after = enabled, speed_mps, yaw_radps, after_s
+        self.hold_m, self.settle_m = hold_m, settle_m
+        self.prev = None          # (t, odom xy, odom yaw)
+        self.still_since = None
+        self.still = False
+        self.catching_up = False
+
+    def motion(self, t: float, odom_xy, odom_yaw: float) -> bool:
+        """Feed the EKF pose (odom -> base_link) at each GLIM update; returns whether the rover stands still."""
+        xy = np.asarray(odom_xy, float)
+        if self.prev is not None and t > self.prev[0]:
+            dt = t - self.prev[0]
+            moved = float(np.linalg.norm(xy - self.prev[1]))
+            turned = abs(math.atan2(math.sin(odom_yaw - self.prev[2]), math.cos(odom_yaw - self.prev[2])))
+            if moved <= self.speed * dt and turned <= self.yaw_rate * dt:
+                self.still_since = self.prev[0] if self.still_since is None else self.still_since
+            else:
+                self.still_since = None
+            self.still = self.still_since is not None and t - self.still_since >= self.after
+        self.prev = (t, xy.copy(), odom_yaw)
+        return self.still
+
+    def step(self, applied: np.ndarray, target: np.ndarray, limit_m: float) -> np.ndarray:
+        """Next applied offset: toward target by at most limit_m, unless held."""
+        step = np.asarray(target, float) - applied
+        norm = float(np.linalg.norm(step))
+        if self.enabled and self.still:
+            if norm > self.hold_m:
+                self.catching_up = True
+            elif norm <= self.settle_m:
+                self.catching_up = False
+            if not self.catching_up:
+                return applied
+        else:
+            self.catching_up = False
+        return applied + (step if norm <= limit_m else step * (limit_m / norm))
+
+
 class GnssAnchor:
     """GNSS bound on GLIM drift (ROS 1.5.0, ADR 2026-12-01): a slowly varying map-frame offset.
 
@@ -508,6 +560,13 @@ class LioMapBridge(Node):
                 min_extent_m=float(self.declare_parameter("gnss_min_extent_m", 10.0).value))
             self.gnss_max_rate = float(self.declare_parameter("gnss_max_rate_mps", 0.2).value)
             self.create_subscription(NavSatFix, "/sensors/gnss/fix", self.on_gnss, SENSOR_STREAM)
+        # EXP_LOC_003: the applied GNSS offset is held while the EKF stands still (GnssStillHold)
+        self.gnss_hold = GnssStillHold(
+            enabled=bool(self.declare_parameter("gnss_still_hold", True).value),
+            speed_mps=float(self.declare_parameter("still_speed_mps", 0.02).value),
+            yaw_radps=float(self.declare_parameter("still_yaw_rate_radps", 0.02).value),
+            after_s=float(self.declare_parameter("still_after_s", 1.0).value),
+            hold_m=float(self.declare_parameter("gnss_still_hold_m", 0.5).value))
         # glim_pose_source: "global" (GLIM's globally corrected pose, loop closures included), "odom"
         # (its odometry estimate only) or "hybrid" (the odometry on a settled global anchor, OdomAnchor).
         # With the ground thinned, the global map closed wrong loops on flat
@@ -590,10 +649,8 @@ class LioMapBridge(Node):
     def on_timer(self):
         self.process_pending()
         if self.gnss is not None:
-            step = self.gnss.offset - self.gnss_offset
-            limit = self.gnss_max_rate * self.timer_period
-            norm = float(np.linalg.norm(step))
-            self.gnss_offset = self.gnss_offset + (step if norm <= limit else step * (limit / norm))
+            self.gnss_offset = self.gnss_hold.step(self.gnss_offset, self.gnss.offset,
+                                                   self.gnss_max_rate * self.timer_period)
         self.publish_tf()
 
     def on_gnss(self, msg):
@@ -727,6 +784,7 @@ class LioMapBridge(Node):
                         if self.prev_odom_xy is not None else 0.0)
         self.prev_odom_xy = odom_to_base[:2, 3].copy()
         odom_yaw = yaw_of(odom_to_base[:3, :3])
+        self.gnss_hold.motion(glim_stamp, odom_to_base[:2, 3], odom_yaw)
         if self.prev_odom_yaw is not None:
             self.turned_rad += abs(math.atan2(math.sin(odom_yaw - self.prev_odom_yaw),
                                               math.cos(odom_yaw - self.prev_odom_yaw)))

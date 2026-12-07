@@ -1,0 +1,72 @@
+# EXP_LOC_003: Dururken yalnız GNSS ofsetini tutmak (`lio_map_bridge`)
+
+## Deney Başlığı
+
+EXP_LOC_001 ve EXP_LOC_002'nin devamı. Sahibin 2026-12-07 gösterimindeki gözlemi: "şu an tank olduğu yerde kımıldıyor hareket etmeden".
+
+**Kim ve hangi dayanakla:**
+- İnsan sahibi: Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas, 2026-12-07.
+- Dayanak: "Bu problemlerin bugün çözülmesi lazım ... Benden onay bekleme, git ve düzelt"; "hiç durma, bitirene kadar çalış ... Benden onay bekleme, ben olmayacağım."
+- Mod: `SIMULATION_ONLY`.
+- Kontrat değişmez: aynı konu ve çerçeveler. Yalnız `lio_map_bridge` iç parametreleri eklendi.
+
+## Bilinenler
+
+- **Titremenin kaynağı GNSS ofseti** (EXP_LOC_001): GNSS hizalanmadan duruşta oynama 0.04 cm, hizalandıktan sonra 24–27 cm uçtan uca. Ofset süzgeci bir rastgele yürüyüştür.
+- **EXP_LOC_002 bütün düzeltmeyi tuttu ve titremeyi tamamen sildi** (0.00 cm), ama regresyonda eğim 3/5 ile düştü.
+  - 15° tepede yayımlanan konum iç değerden 0.5 m'ye kadar farklı kalabildi; harita kapısı tankı kilitledi (koşu 5).
+  - GLIM düzeltmesi tutulmamalı.
+
+## Değişiklik (`feature/loc-gnss-still-hold`, `develop` üzerine)
+
+`GnssStillHold`: yalnız uygulanan GNSS ofseti (`gnss_offset`) değişir.
+
+**Duruşta** (EKF 1 s duruyorsa):
+- Uygulanan ofset yerinde kalır.
+- Süzgecin ofseti ondan `gnss_still_hold_m` (0.5 m) fazla uzaklaşırsa (gerçek bir adım, örneğin yeniden açılan süzgeç) normal hızla (`gnss_max_rate_mps`, 0.2 m/s) 2 cm içine kadar yetişir.
+
+**Harekette:** eskisi gibi normal hızla izler.
+
+**Değişmeyenler:** GLIM düzeltmesi, ret/kayma kapıları ve hız sınırları `develop` ile aynı. Dururken yayımlanan düzeltme iç değerden yalnız GNSS ofsetinin tutulan farkı kadar ayrılır.
+
+**Parametreler:** `gnss_still_hold` (varsayılan açık), `gnss_still_hold_m`, `still_speed_mps`, `still_yaw_rate_radps`, `still_after_s`. `gnss_still_hold: false` eski davranıştır.
+
+**Birim testleri** (`test_lio_map_bridge.py`, 19/19):
+- 60 s'lik rastgele yürüyüşte uygulanan ofset hiç oynamaz;
+- 0.8 m'lik gerçek adım sıçramasız gelir;
+- harekette normal hız;
+- duruş için 1 s gerekir, yerinde dönüş hareket sayılır;
+- devre dışı = eski davranış.
+
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-07 20:04; sonra değişmez)
+
+**Prosedür:**
+- EXP_LOC_002 ile aynı: `~/ika_r18_runs/loc001/still2.sh` + `gate.py` (270 s bekleme, tam tur, 70 s duruş, ilk 10 s atılır).
+- Taban yeniden koşulmaz (EXP_LOC_001 tabanı).
+
+| # | Ölçüt | Eşik |
+|---|---|---|
+| J1 | Aday, TF `map -> base_link`, duruş penceresi | std x ve y ≤ 1.0 cm, uçtan uca ≤ 3 cm, yaw uçtan uca ≤ 0.3° |
+| J2 | Aday, `/localization/pose` | J1 ile aynı |
+| J3 | GNSS hizalandı ve dört hedef SUCCEEDED | evet |
+| U | `rover_navigation` birim testleri | geçer |
+
+**Regresyon** (J1–J3 geçerse):
+- Dal: o anki `origin/develop` + bu aday (`integration/loc3`, `IKA-wt-int`). Renk değişikliği o ana kadar `develop`'a alındıysa içindedir.
+- Liste ve eşikler EXP_LOC_001/002 ile aynı:
+  - `test_sim_terrain_negative` ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz örneği 0.
+  - `test_sim_terrain_slopes` ×5 ≥ 4/5.
+  - `test_sim_terrain_mountain` ×5 ≥ 4/5.
+  - `test_sim_survey_lidar` ×3 ≥ 2/3.
+  - `test_sim_localization` ×3 3/3.
+  - Birer kez, hepsi geçer: `test_sim_survey_localization`, `test_sim_mapping`, `test_sim_navigation`, `test_sim_terrain_rough`, `test_sim_terrain_slippery`, `test_sim_terrain_ditch`, `test_sim_smoke`, `test_sim_colorized_points`.
+
+Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
+
+## Ortam
+
+- Zincir `~/ika_r18_runs/loc003/chain13.sh`, renk dalının tek başına regresyonundan (`chain12.sh`) sonra. Bir anda tek Gazebo.
+
+## Sonuç
+
+(koşu sonrası)
