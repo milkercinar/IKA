@@ -67,6 +67,16 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 
 - Zincir `~/ika_r18_runs/loc003/chain13.sh`, renk dalının tek başına regresyonundan (`chain12.sh`) sonra. Bir anda tek Gazebo.
 
+## Sapma (regresyon verisi alınmadan önce, 2026-12-07 22:00)
+
+- Ön kayıtlı listede `test_sim_terrain_ditch` ×1 "geçer" diye yazıldı. Ancak bu test `develop`'ta sürekli düşüyor:
+  - geçmişte 30 koşunun 23'ü düştü;
+  - `develop` koşularında (`nav011` `dev_ditch`) ve bu akşamki `develop` eşdeğeri seride (`color017/reg_alone`, 21:56) hep `a_lane_end` `status 6`, araç (7.76, 0.44) çevresinde takılıyor.
+  - Liste EXP_LOC_001'den kopyalanırken bu gözden kaçtı.
+- **Değişiklik:** hendek şeridi testi `develop` tabanıyla karşılaştırılır. Aynı noktada aynı şekilde düşerse gerileme sayılmaz; başka bir ayakta ya da başka bir sebeple düşerse gerileme sayılır.
+- Diğer bütün eşikler aynı. Çukur için 5/5, en kısa mesafe çukurda ≥ 0.92 m, hendekte ≥ 0.81 m, düşme 0, iz örneği 0 değişmedi.
+- Bilgi için: aynı `develop` eşdeğeri seride çukur 4/5 (koşu 4'te iz değdi, EXP_NAV_019). Bu eşik sahibin kuralı olduğu için gevşetilmez.
+
 ## Sonuç
 
 (koşu sonrası)
