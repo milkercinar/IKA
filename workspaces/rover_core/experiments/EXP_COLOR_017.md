@@ -170,3 +170,16 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
 - Test dünyası `rough_terrain.sdf` ve bütün modelleri `develop` ile bayt bayt aynı; yalnız manifestteki `revision` satırı değişti. Renk gösterimi dokulu dünyayı kullanır.
 - Bu adayda testlerin gördüğü değişiklik yalnız renklendirici betikleridir (`r17_live_colorize.py`, `dense.py`). Bunlar yalnız `test_sim_colorized_points`'te ve gösterimde çalışır.
 - K6 aynı liste ve eşiklerle, EXP_LOC_002 J1–J3 geçerse birleşik dalda, geçmezse yalnız bu dalda yeniden koşulur ("Sapma K6" kuralı). Eşikler değişmedi.
+
+## K6 birleşik dizi (`integration/loc2-color` `0126818`, 18:40–20:00): **GEÇMEDİ**, durduruldu
+
+`~/ika_r18_runs/loc002/reg`:
+- Çukur ×5: 5/5. En düşük çukur 0.97 m, en düşük hendek 0.95 m; düşme 0, iz örneği 0 (eşikler geçti).
+- **Eğim ×5: 3/5 (eşik ≥ 4/5).**
+  - Koşu 1: bilinen aralıklı hata, 30° yaklaşma 4.81 m > 4.5 m. Geçmişte 7 kez; bu sabah `e563adf`'de de görüldü.
+  - Koşu 5: yeni hata. 15° tepede konum 0.4–0.7 m saptı, tank inemedi ("mapped obstacle in the turning sweep").
+  - Koşu 5'in aynısı yüzlerce `develop` eğim koşusunda hiç görülmedi. Büyük olasılıkla EXP_LOC_002 tutmasından (dururken yayımlanan düzeltme iç değerden 0.5 m'ye kadar farklı kalabiliyor); orada incelenir.
+- Kural gereği iki değişiklik ayrı ayrı yeniden koşulur. Dizi 20:01'de durduruldu.
+
+**Renk dalı tek başına (`0e3495c`), aynı liste ve eşikler, `~/ika_r18_runs/color017/reg_alone` (`chain12.sh`), 20:05'te başlar.**
+- Bu dalda testlerin gördüğü dünya `develop` ile bayt bayt aynı.
