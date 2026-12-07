@@ -78,7 +78,7 @@ Aday `feature/nav-track-retreat`.
 
 ## Sonuçlar
 
-### Ara sonuç (2026-12-07 05:05, Oğuzhan Elmas): **GEÇMEDİ — ölçüt 2 kesin düştü; aday `develop`'a alınmaz.**
+### Ara sonuç (2026-12-07 04:55, Oğuzhan Elmas): **GEÇMEDİ — ölçüt 2 kesin düştü; aday `develop`'a alınmaz.**
 
 - Aday `dc4c940`. Ölçüt 0: derleme + `colcon test rover_navigation` geçti (03:00; `test_driven_track` 8/8).
 - **Çukur ×10:** 10/10 `PASSED`, düşme 0, iz örneği 0. Hendek en yakın 0.94–1.11 m.
