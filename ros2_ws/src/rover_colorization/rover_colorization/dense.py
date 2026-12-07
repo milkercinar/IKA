@@ -368,3 +368,126 @@ def coverage_mesh(scan: np.ndarray, cameras: dict, step: int = 2, masks: dict | 
     out = np.zeros(len(flat), bool)
     out[fin] = seen
     return out
+
+
+# --- EXP_COLOR_017 (2026-12-07): uniform surface colour -------------------------------------------------------------
+# Owner (2026-12-07 live demo): "beyaz boşluklar var, renklendirme dokusu çok kötü ve anlamsız, seyrek". One coloured
+# point per camera pixel (dense_points_grid) is dense next to the rover but leaves stripes on far ground (a pixel
+# step covers decimetres of ground at a grazing angle), and pixels at an object's silhouette took the sky behind it.
+# Here the scan mesh is sampled uniformly in 3D (about one point per `spacing`), each sample is coloured from the
+# camera that sees it nearest its image centre (visibility against the mesh rendered into that camera), and samples
+# within `erode` grid cells of a silhouette or depth jump are not coloured by that camera.
+
+
+def unreliable(R: np.ndarray, rel: float = 0.05, abs_m: float = 0.1, k: int = 1) -> np.ndarray:
+    """Range-grid cells within k cells of a depth jump or of a cell without surface (silhouette against the sky,
+    body mask): their pixels may show the other side. A jump is a large second difference of the range along a row
+    or a column (> rel * range + abs_m): ground seen at a grazing angle changes range fast but smoothly and is kept
+    (a plain 3x3 range spread flagged every ground cell beyond ~3 m of a wide camera)."""
+    import cv2
+    nan = ~np.isfinite(R)
+    Rf = np.where(nan, 0.0, R).astype(np.float64)
+    jump = np.zeros(R.shape, bool)
+    tol = rel * Rf + abs_m
+    d2 = np.abs(Rf[:, :-2] + Rf[:, 2:] - 2.0 * Rf[:, 1:-1])
+    ok = ~(nan[:, :-2] | nan[:, 2:] | nan[:, 1:-1])
+    jump[:, 1:-1] |= ok & (d2 > tol[:, 1:-1])
+    d2 = np.abs(Rf[:-2] + Rf[2:] - 2.0 * Rf[1:-1])
+    ok = ~(nan[:-2] | nan[2:] | nan[1:-1])
+    jump[1:-1] |= ok & (d2 > tol[1:-1])
+    bad = (jump | nan).astype(np.uint8)
+    if k > 0:
+        bad = cv2.dilate(bad, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1, 2 * k + 1)))
+    return bad.astype(bool)
+
+
+def sample_triangles(P: np.ndarray, tris: np.ndarray, spacing: float, max_n: int = 60, with_index: bool = False):
+    """Points on every triangle about `spacing` apart (barycentric grid with n = ceil(longest edge / spacing)
+    steps); a triangle shorter than `spacing` gives its centroid. (M, 3), and with_index the triangle of each."""
+    if not len(tris):
+        return (np.zeros((0, 3)), np.zeros(0, int)) if with_index else np.zeros((0, 3))
+    A, B, C = P[tris[:, 0]], P[tris[:, 1]], P[tris[:, 2]]
+    L = np.max(np.stack([np.linalg.norm(A - B, axis=1), np.linalg.norm(B - C, axis=1),
+                         np.linalg.norm(C - A, axis=1)], 1), 1)
+    n = np.clip(np.ceil(L / spacing - 1e-9).astype(int), 0, max_n)
+    n[L < spacing] = 0
+    ids = np.arange(len(tris))
+    out, idx = [(A[n == 0] + B[n == 0] + C[n == 0]) / 3.0], [ids[n == 0]]
+    for k in np.unique(n[n > 0]):
+        m = n == k
+        i, j = np.mgrid[0:k + 1, 0:k + 1]
+        ok = i + j <= k
+        u, v = i[ok] / k, j[ok] / k
+        a, b, c = A[m], B[m], C[m]
+        out.append((a[:, None, :] + u[None, :, None] * (b - a)[:, None, :]
+                    + v[None, :, None] * (c - a)[:, None, :]).reshape(-1, 3))
+        idx.append(np.repeat(ids[m], len(u)))
+    pts = np.concatenate(out)
+    return (pts, np.concatenate(idx)) if with_index else pts
+
+
+def surface_points(scan: np.ndarray, cameras: dict, images: dict, step: int = 2, masks: dict | None = None,
+                   spacing: float = 0.04, max_range: float = 30.0, max_range_level: float = 25.0, erode: int = 2,
+                   vis_rel: float = 0.03, vis_abs: float = 0.05, **tri_kw):
+    """Uniformly sampled coloured surface of an organized scan: (xyz (M, 3) LiDAR frame, rgb uint8 (M, 3),
+    range (M,)). Only triangles whose centre is within max_range are sampled, level ones (normal within 30 deg of
+    tri_kw['up']) only within max_range_level: far ground is seen at a grazing angle and coarsely, while trees and
+    walls far away still show. Uncoloured samples are dropped."""
+    from .colorize import sample as bilinear
+    P, tris = grid_triangles(scan, **tri_kw)
+    if len(tris):
+        r = np.linalg.norm(P[tris].mean(1), axis=1)
+        limit = np.full(len(tris), max_range)
+        if tri_kw.get("up") is not None:
+            n = np.cross(P[tris[:, 1]] - P[tris[:, 0]], P[tris[:, 2]] - P[tris[:, 0]])
+            n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+            limit[np.abs(n @ np.asarray(tri_kw["up"], float)) >= math.cos(math.radians(30.0))] = max_range_level
+        tris = tris[r <= limit]
+    S, tri_of = sample_triangles(P, tris, spacing, with_index=True)
+    cen = P[tris].mean(1) if len(tris) else np.zeros((0, 3))
+    best = np.full(len(S), -1.0)
+    rgb = np.zeros((len(S), 3))
+    for name, cam in cameras.items():
+        if name not in images or not len(S):
+            continue
+        R = render_range(cam, P, tris, step)
+        if masks is not None and masks.get(name) is not None:
+            R[masks[name][(step // 2)::step, (step // 2)::step][:R.shape[0], :R.shape[1]]] = np.nan
+        if cam.model != "pinhole":
+            v, u = np.mgrid[0:R.shape[0], 0:R.shape[1]]
+            th = cam.pixel_theta(np.stack([u.ravel() * step, v.ravel() * step], 1)).reshape(u.shape)
+            R[th > cam.max_theta] = np.nan
+        if erode > 0:
+            R[unreliable(R, k=erode)] = np.nan
+        # only samples of triangles near this camera's image (a corner or the centre inside the image with a
+        # margin): each sample is in 1-3 of the 10 faces, so the rest is not projected
+        _, _, v_in = cam.project(P, -0.1)
+        _, _, c_in = cam.project(cen, -0.1)
+        sel = np.nonzero((v_in[tris].any(1) | c_in)[tri_of])[0]
+        if not len(sel):
+            continue
+        uv, rng, inside = cam.project(S[sel], 0.0)
+        gi = np.clip((uv[:, 1] / step).astype(int), 0, R.shape[0] - 1)
+        gj = np.clip((uv[:, 0] / step).astype(int), 0, R.shape[1] - 1)
+        rr = np.where(inside, R[gi, gj], np.nan)
+        vis = inside & (np.abs(rr - rng) <= vis_rel * rng + vis_abs)
+        w = np.where(vis, cam.center_weight(uv), -1.0)
+        take = w > best[sel]
+        if take.any():
+            rgb[sel[take]] = bilinear(images[name], uv[take])
+            best[sel[take]] = w[take]
+    ok = best >= 0
+    col = np.clip(np.round(rgb[ok]), 0, 255).astype(np.uint8)
+    keep = col.sum(1) > 0                                  # black = outside a composed fisheye / no image
+    p = S[ok][keep]
+    return p, col[keep], np.linalg.norm(p, axis=1)
+
+
+def view_weight(rng: np.ndarray, near: float = 0.6, full: float = 1.2, far: float = 4.0) -> np.ndarray:
+    """Fusion weight of a colour seen at range rng: small right at the body (its edges and the steepest look-down),
+    1 from `full` to `far`, then falling as (far / range)^2 (a far pixel covers more ground and grazes it), so the
+    sharpest, nearest views dominate a voxel's colour (EXP_COLOR_017: plateau texture correlation 0.757 with a
+    3-8 m plateau, 0.796 with 1.2-4 m)."""
+    rng = np.asarray(rng, float)
+    ramp = np.clip((rng - near) / max(full - near, 1e-6), 0.05, 1.0)
+    return ramp * np.minimum(1.0, (far / np.maximum(rng, 1e-6)) ** 2)

@@ -16,10 +16,14 @@ Deterministic: the same config gives byte-identical output. Simulation only.
 import argparse
 import math
 from pathlib import Path
+import sys
 
 import numpy as np
 from scipy.ndimage import minimum_filter
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sim_textures  # noqa: E402  (next to this script)
 
 HEADER = """<?xml version="1.0"?>
 <!--
@@ -69,6 +73,23 @@ COLORS = {"bark": "0.30 0.22 0.15", "leaves": "0.20 0.34 0.15", "ground": "0.55 
           "soil": "0.50 0.44 0.36", "gravel": "0.58 0.56 0.52", "grass": "0.36 0.48 0.20", "mud": "0.38 0.31 0.24"}
 
 
+TEXTURES = {"enabled": False, "px": 512, "tile_m": 2.0}  # set from config["textures"] in generate()
+
+
+def material(color: str) -> str:
+    """Visual material of a world colour: a matte texture (sim_textures, R17 2026-12-07) or the flat colour."""
+    if TEXTURES["enabled"]:
+        return sim_textures.material_xml(color)
+    rgb = COLORS[color]
+    return f"<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
+
+
+def uv(x, y):
+    """Planar texture coordinates of a world (or model-frame) point: one texture tile per tile_m."""
+    t = TEXTURES["tile_m"]
+    return x / t, y / t
+
+
 MOUNTAIN = "ika_rough_mountain"
 MODEL_CONFIG = """<?xml version="1.0"?>
 <model>
@@ -97,25 +118,76 @@ class World:
         x, y, z = xyz
         r, p, w = rpy
         geo = f"<geometry><box><size>{size[0]:.4f} {size[1]:.4f} {size[2]:.4f}</size></box></geometry>"
-        rgb = COLORS[color]
         self.parts.append(
             f"    <model name=\"{name}\"><static>true</static>"
             f"<pose>{x:.4f} {y:.4f} {z:.4f} {r:.5f} {p:.5f} {w:.5f}</pose><link name=\"link\">"
             f"<collision name=\"collision\">{geo}{self.friction()}</collision>"
-            f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse>"
-            f"</material></visual></link></model>\n")
+            f"<visual name=\"visual\">{self.box_visual(name, xyz, size, geo)}{material(color)}"
+            f"</visual></link></model>\n")
+
+    def box_visual(self, name, xyz, size, geo):
+        """A box's visual geometry. Textured and larger than TEXTURES['box_mesh_m']: the same box as a mesh with
+        texture coordinates in metres (a <box> stretches one texture over each face: 18 m of plateau per texture).
+        Coordinates are offset by the box position, so neighbouring boxes continue the pattern."""
+        if not TEXTURES["enabled"] or max(size) <= TEXTURES.get("box_mesh_m", 1.5):
+            return geo
+        h = np.asarray(size, float) / 2.0
+        off = np.asarray(xyz, float)
+        lines = [f"o {name}"]
+        faces, k = [], 0
+        for axis in range(3):
+            a, b = [i for i in range(3) if i != axis]
+            for sign in (-1.0, 1.0):
+                quad = []
+                for ua, ub in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    c = np.zeros(3)
+                    c[axis], c[a], c[b] = sign * h[axis], ua * h[a], ub * h[b]
+                    quad.append(c)
+                nrm = np.zeros(3)
+                nrm[axis] = sign
+                if np.dot(np.cross(quad[1] - quad[0], quad[2] - quad[0]), nrm) < 0:
+                    quad = quad[::-1]                       # counter-clockwise seen from outside
+                for c in quad:
+                    lines.append(f"v {c[0]:.4f} {c[1]:.4f} {c[2]:.4f}")
+                    lines.append("vt {:.4f} {:.4f}".format(*uv(c[a] + off[a], c[b] + off[b])))
+                lines.append(f"vn {nrm[0]:.0f} {nrm[1]:.0f} {nrm[2]:.0f}")
+                k += 1
+                i0 = 4 * (k - 1) + 1
+                faces.append(f"f {i0}/{i0}/{k} {i0 + 1}/{i0 + 1}/{k} {i0 + 2}/{i0 + 2}/{k}")
+                faces.append(f"f {i0}/{i0}/{k} {i0 + 2}/{i0 + 2}/{k} {i0 + 3}/{i0 + 3}/{k}")
+        self.files[f"models/ika_box_visuals/meshes/{name}.obj"] = "\n".join(lines + faces) + "\n"
+        self.files["models/ika_box_visuals/model.config"] = MODEL_CONFIG.format(name="ika_box_visuals")
+        return f"<geometry><mesh><uri>model://ika_box_visuals/meshes/{name}.obj</uri></mesh></geometry>"
 
     def ground(self, size_m=200.0):
         """Flat ground plane; its visual must cover every course (the GPU LiDAR sees visuals only)."""
-        rgb = COLORS["ground"]
         self.parts.append(
             "    <model name=\"ground_plane\"><static>true</static><link name=\"link\">"
             f"<collision name=\"collision\"><geometry><plane><normal>0 0 1</normal><size>{size_m:g} {size_m:g}</size></plane>"
             f"</geometry>{self.friction()}</collision>"
-            "<visual name=\"visual\"><geometry><plane><normal>0 0 1</normal>"
-            f"<size>{size_m:g} {size_m:g}</size></plane></geometry>"
-            f"<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>"
+            f"<visual name=\"visual\">{self.ground_visual(size_m)}{material('ground')}</visual>"
             "</link></model>\n")
+
+    def ground_visual(self, size_m):
+        """The ground's visual geometry. Textured: the same z = 0 square as a mesh with tiled texture coordinates
+        (a <plane>'s texture spans the whole plane, 800 m per texture), split into cells so no triangle is huge."""
+        if not TEXTURES["enabled"]:
+            return f"<geometry><plane><normal>0 0 1</normal><size>{size_m:g} {size_m:g}</size></plane></geometry>"
+        n, h = 32, size_m / 2.0
+        xs = np.linspace(-h, h, n + 1)
+        lines = ["o ika_ground"]
+        lines += [f"v {x:.3f} {y:.3f} 0" for y in xs for x in xs]
+        lines += ["vt {:.4f} {:.4f}".format(*uv(x, y)) for y in xs for x in xs]
+        lines.append("vn 0 0 1")
+        for i in range(n):
+            for j in range(n):
+                a = i * (n + 1) + j + 1
+                b, c, d = a + 1, a + n + 1, a + n + 2
+                lines.append(f"f {a}/{a}/1 {b}/{b}/1 {d}/{d}/1")
+                lines.append(f"f {a}/{a}/1 {d}/{d}/1 {c}/{c}/1")
+        self.files["models/ika_ground/meshes/ika_ground.obj"] = "\n".join(lines) + "\n"
+        self.files["models/ika_ground/model.config"] = MODEL_CONFIG.format(name="ika_ground")
+        return "<geometry><mesh><uri>model://ika_ground/meshes/ika_ground.obj</uri></mesh></geometry>"
 
     def ramp(self, name, x_low, y, z_low, rise, theta, width, ascending=True, thick=None, bury=0.3):
         """Solid wedge-like slab whose top face goes from (x_low, z_low) up (or down, ascending=False)
@@ -138,19 +210,17 @@ class World:
     def cylinder(self, name, xyz, radius, length, color, collide=True):
         self.count += 1
         geo = f"<geometry><cylinder><radius>{radius:.4f}</radius><length>{length:.4f}</length></cylinder></geometry>"
-        rgb = COLORS[color]
         col = f"<collision name=\"collision\">{geo}{self.friction()}</collision>" if collide else ""
         self.parts.append(
             f"    <model name=\"{name}\"><static>true</static><pose>{xyz[0]:.4f} {xyz[1]:.4f} {xyz[2]:.4f} 0 0 0</pose>"
-            f"<link name=\"link\">{col}<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient>"
-            f"<diffuse>{rgb} 1</diffuse></material></visual></link></model>\n")
+            f"<link name=\"link\">{col}<visual name=\"visual\">{geo}{material(color)}"
+            f"</visual></link></model>\n")
 
     def sphere_visual(self, name, xyz, radius, color):
-        rgb = COLORS[color]
         self.parts.append(
             f"    <model name=\"{name}\"><static>true</static><pose>{xyz[0]:.4f} {xyz[1]:.4f} {xyz[2]:.4f} 0 0 0</pose>"
             f"<link name=\"link\"><visual name=\"visual\"><geometry><sphere><radius>{radius:.4f}</radius></sphere>"
-            f"</geometry><material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>"
+            f"</geometry>{material(color)}</visual>"
             f"</link></model>\n")
 
     def end(self):
@@ -341,22 +411,28 @@ def heightfield(w: World, model: str, xs, ys, Z, color: str, mu=None):
     for i in range(ny):
         for j in range(nx):
             lines.append(f"vn {-gx[i, j] / norm[i, j]:.5f} {-gy[i, j] / norm[i, j]:.5f} {1 / norm[i, j]:.5f}")
+    tex = TEXTURES["enabled"]
+    if tex:
+        lines += ["vt {:.4f} {:.4f}".format(*uv(xs[j], ys[i])) for i in range(ny) for j in range(nx)]
     for i in range(ny - 1):
         for j in range(nx - 1):
             a = i * nx + j + 1
             b, c, d = a + 1, a + nx, a + nx + 1
-            lines.append(f"f {a}//{a} {b}//{b} {c}//{c}")
-            lines.append(f"f {b}//{b} {d}//{d} {c}//{c}")
+            if tex:
+                lines.append(f"f {a}/{a}/{a} {b}/{b}/{b} {c}/{c}/{c}")
+                lines.append(f"f {b}/{b}/{b} {d}/{d}/{d} {c}/{c}/{c}")
+            else:
+                lines.append(f"f {a}//{a} {b}//{b} {c}//{c}")
+                lines.append(f"f {b}//{b} {d}//{d} {c}//{c}")
     mesh = "mountain.obj" if model == MOUNTAIN else f"{model}.obj"
     geo = f"<geometry><mesh><uri>model://{model}/meshes/{mesh}</uri></mesh></geometry>"
-    rgb = COLORS[color]
     friction = w.friction() if mu is None else World(mu).friction()
     w.files[f"models/{model}/meshes/{mesh}"] = "\n".join(lines) + "\n"
     w.files[f"models/{model}/model.config"] = MODEL_CONFIG.format(name=model)
     w.files[f"models/{model}/model.sdf"] = (
         f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{model}\"><static>true</static>"
         f"<link name=\"link\"><collision name=\"collision\">{geo}{friction}</collision>"
-        f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
+        f"<visual name=\"visual\">{geo}{material(color)}"
         f"</visual></link></model></sdf>\n")
     return gx, gy
 
@@ -413,16 +489,24 @@ def mesh_model(w: World, model: str, tris: np.ndarray, color: str, collision: bo
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
     lines = [f"o {model}"] + [f"v {x:.4f} {y:.4f} {z:.4f}" for x, y, z in v]
     lines += [f"vn {x:.4f} {y:.4f} {z:.4f}" for x, y, z in n]
-    lines += [f"f {3 * k + 1}//{k + 1} {3 * k + 2}//{k + 1} {3 * k + 3}//{k + 1}" for k in range(len(tris))]
+    if TEXTURES["enabled"]:
+        # planar texture coordinates from the dominant axis of each face's normal (blades are vertical)
+        ax = np.argmax(np.abs(n), axis=1)
+        for k, t in enumerate(tris):
+            i0, i1 = [(1, 2), (0, 2), (0, 1)][ax[k]]
+            lines += ["vt {:.4f} {:.4f}".format(*uv(p[i0], p[i1])) for p in t]
+        lines += [f"f {3 * k + 1}/{3 * k + 1}/{k + 1} {3 * k + 2}/{3 * k + 2}/{k + 1} {3 * k + 3}/{3 * k + 3}/{k + 1}"
+                  for k in range(len(tris))]
+    else:
+        lines += [f"f {3 * k + 1}//{k + 1} {3 * k + 2}//{k + 1} {3 * k + 3}//{k + 1}" for k in range(len(tris))]
     geo = f"<geometry><mesh><uri>model://{model}/meshes/{model}.obj</uri></mesh></geometry>"
-    rgb = COLORS[color]
     friction = w.friction() if mu is None else World(mu).friction()
     w.files[f"models/{model}/meshes/{model}.obj"] = "\n".join(lines) + "\n"
     w.files[f"models/{model}/model.config"] = MODEL_CONFIG.format(name=model)
     w.files[f"models/{model}/model.sdf"] = (
         f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{model}\"><static>true</static><link name=\"link\">"
         + (f"<collision name=\"collision\">{geo}{friction}</collision>" if collision else "")
-        + f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
+        + f"<visual name=\"visual\">{geo}{material(color)}"
         f"</visual></link></model></sdf>\n")
 
 
@@ -838,6 +922,7 @@ def mountain_features(w: World, cfg):
 
 
 def generate(config: dict):
+    TEXTURES.update({"enabled": False, "px": 512, "tile_m": 2.0, "box_mesh_m": 1.5}, **(config.get("textures") or {}))
     w = World(config["friction_mu"])
     w.ground(config.get("ground_size_m", 200.0))
     courses = config["courses"]
@@ -884,6 +969,18 @@ def main():
         path = out / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+    if TEXTURES["enabled"]:
+        write_textures(out, TEXTURES["px"])
+
+
+def write_textures(out: Path, px: int):
+    """One matte texture per world colour (sim_textures), under model://ika_textures."""
+    root = out / "models" / sim_textures.TEXTURE_MODEL
+    (root / "materials" / "textures").mkdir(parents=True, exist_ok=True)
+    (root / "model.config").write_text(MODEL_CONFIG.format(name=sim_textures.TEXTURE_MODEL), encoding="utf-8")
+    for name, rgb in COLORS.items():
+        img = sim_textures.texture(name, [float(v) for v in rgb.split()], px)
+        (root / "materials" / "textures" / f"{name}.png").write_bytes(sim_textures.png_bytes(img))
 
 
 if __name__ == "__main__":

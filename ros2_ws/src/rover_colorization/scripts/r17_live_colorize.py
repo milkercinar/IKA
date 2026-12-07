@@ -13,8 +13,13 @@ Published, both simulation-only display topics:
   /sim/r17/colorized_scan  PointCloud2 xyz+rgb, the painted points of the newest scan, in the LiDAR frame
   /sim/r17/colorized_map   PointCloud2 xyz+rgb, painted voxels accumulated in the map frame
 Colours are appearance only: never a traversability or ground-safety statement. Nothing commands the vehicle.
-Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--dense 2] [--voxel 0.05] [--max-dt 0.8] [--hz 1.0] [--scan-buffer 3]
-       [--map-frame map] [--map-cap 1500000] [--map-every 2]
+Default (EXP_COLOR_017, 2026-12-07): --mode surface: the scan mesh is sampled every --spacing m and each sample is
+coloured from the camera that sees it best (rover_colorization.dense.surface_points), silhouettes are not coloured
+(--erode), only colours seen within --map-max-range (ground: --map-max-range-level) enter the map, and they are
+fused by a range weight (dense.view_weight): no stripes on far ground, no sky on tree rims, the nearest views win.
+Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--mode surface|pixels] [--spacing 0.04] [--erode 2]
+       [--map-max-range 30] [--map-max-range-level 25] [--dense 2] [--voxel 0.05] [--max-dt 0.8] [--hz 1.0]
+       [--scan-buffer 3] [--map-frame map] [--map-cap 3000000] [--map-every 2]
 """
 
 import argparse
@@ -82,8 +87,9 @@ def xyzrgb_cloud(header, pts, rgb):
 
 
 class VoxelMap:
-    """Running mean colour per voxel, vectorised (one int64 key per voxel). Over the cap, the voxels farthest from
-    the newest scan are dropped, so the map is a rolling window around the rover."""
+    """Weighted mean colour per voxel, vectorised (one int64 key per voxel); the weight of an observation comes from
+    dense.view_weight (EXP_COLOR_017), all 1 = plain running mean. Over the cap, the voxels farthest from the newest
+    scan are dropped, so the map is a rolling window around the rover."""
 
     B = 1 << 20
 
@@ -96,12 +102,13 @@ class VoxelMap:
     def __len__(self):
         return len(self.key)
 
-    def add(self, pts, rgb, centre):
+    def add(self, pts, rgb, centre, weight=None):
+        w = np.ones(len(rgb)) if weight is None else np.asarray(weight, float)
         v = np.floor(pts / self.voxel).astype(np.int64) + self.B // 2
         k = (v[:, 0] << 42) | (v[:, 1] << 21) | v[:, 2]
         k = np.concatenate([self.key, k])
-        s = np.concatenate([self.sum, rgb.astype(float)])
-        c = np.concatenate([self.cnt, np.ones(len(rgb))])
+        s = np.concatenate([self.sum, rgb.astype(float) * w[:, None]])
+        c = np.concatenate([self.cnt, w])
         uk, inv = np.unique(k, return_inverse=True)
         self.key = uk
         self.cnt = np.bincount(inv, weights=c, minlength=len(uk))
@@ -117,7 +124,8 @@ class VoxelMap:
         return (v + 0.5) * self.voxel
 
     def arrays(self):
-        return self.centres(), np.clip(np.round(self.sum / np.maximum(self.cnt, 1)[:, None]), 0, 255).astype(np.uint8)
+        mean = self.sum / np.maximum(self.cnt, 1e-9)[:, None]
+        return self.centres(), np.clip(np.round(mean), 0, 255).astype(np.uint8)
 
 
 def main():
@@ -125,7 +133,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("rig")
     ap.add_argument("urdf")
-    ap.add_argument("--dense", type=int, default=2, help="camera pixel step of the dense mesh colour (0: off)")
+    ap.add_argument("--mode", choices=["surface", "pixels"], default="surface",
+                    help="surface: the scan mesh sampled every --spacing m and coloured (EXP_COLOR_017); pixels: one "
+                         "point per --dense camera pixel step (EXP_COLOR_012..016)")
+    ap.add_argument("--spacing", type=float, default=0.04, help="surface mode: sample spacing on the mesh (m)")
+    ap.add_argument("--erode", type=int, default=2,
+                    help="surface mode: grid cells around a silhouette / depth jump a camera does not colour")
+    ap.add_argument("--map-max-range", type=float, default=30.0,
+                    help="only colours seen within this range (m) enter the map (trees, walls)")
+    ap.add_argument("--map-max-range-level", type=float, default=25.0,
+                    help="level surfaces (ground) only within this range (m): far ground is grazed and coarse")
+    ap.add_argument("--w-near", type=float, default=0.6, help="fusion weight ramp start (m, dense.view_weight)")
+    ap.add_argument("--w-full", type=float, default=1.2, help="fusion weight 1 from here (m)")
+    ap.add_argument("--w-far", type=float, default=4.0, help="fusion weight falls as (w_far / range)^2 beyond (m)")
+    ap.add_argument("--dense", type=int, default=2, help="camera pixel step of the mesh render (0: LiDAR points only)")
     ap.add_argument("--voxel", type=float, default=0.05)
     ap.add_argument("--margin", type=float, default=0.02, help="image-border margin for point painting")
     ap.add_argument("--max-dt", type=float, default=0.8,
@@ -134,7 +155,8 @@ def main():
     ap.add_argument("--hz", type=float, default=1.0)
     ap.add_argument("--scan-buffer", type=float, default=3.0, help="seconds of LiDAR scans kept for image pairing")
     ap.add_argument("--map-frame", default="map")
-    ap.add_argument("--map-cap", type=int, default=1500000)
+    ap.add_argument("--map-cap", type=int, default=3000000,
+                    help="voxel cap; the demo filled 1.5 M and then dropped mapped areas (EXP_COLOR_017)")
     ap.add_argument("--map-every", type=int, default=2, help="publish the map every N coloured scans")
     ap.add_argument("--edge-abs", type=float, default=0.2)
     ap.add_argument("--edge-rel", type=float, default=0.03)
@@ -257,7 +279,14 @@ def main():
             log.warn(f"scan {ts:.1f} painted with {len(sc)}/{len(cams)} faces; missing (image age s) "
                      f"{ {n: round(ts - nearest(n, ts)[0], 2) for n in cams if n not in sc and n in images} }")
         t0 = time.time()
-        if a.dense > 0 and m.height > 1:
+        if a.mode == "surface" and a.dense > 0 and m.height > 1:
+            S = scan.copy()
+            S.reshape(-1, 3)[~(fin & ~self_hit)] = np.nan
+            cp, cc, rng = dense.surface_points(S, sc, si, step=a.dense, masks={n: masks[n] for n in sc},
+                                               spacing=a.spacing, max_range=a.map_max_range,
+                                               max_range_level=a.map_max_range_level, erode=a.erode, **tri_kw)
+            share = f"{len(cp)} surface points from {len(pts)} LiDAR points"
+        elif a.dense > 0 and m.height > 1:
             S = scan.copy()
             S.reshape(-1, 3)[~(fin & ~self_hit)] = np.nan
             cp, cc, _ = dense.dense_points_grid(S, sc, si, step=a.dense, masks={n: masks[n] for n in sc}, **tri_kw)
@@ -270,8 +299,11 @@ def main():
         pub_scan.publish(xyzrgb_cloud(m.header, cp, cc))
         T_ml = lookup(a.map_frame, m.header.frame_id, ts)
         stats["n"] += 1
-        if T_ml is not None and len(cp):
-            vmap.add(cp @ T_ml[:3, :3].T + T_ml[:3, 3], cc, T_ml[:3, 3])
+        rng = np.linalg.norm(cp, axis=1)
+        near = rng <= a.map_max_range
+        if T_ml is not None and near.any():
+            vmap.add(cp[near] @ T_ml[:3, :3].T + T_ml[:3, 3], cc[near], T_ml[:3, 3],
+                     dense.view_weight(rng[near], a.w_near, a.w_full, a.w_far))
             if stats["n"] % max(a.map_every, 1) == 0:
                 c, col = vmap.arrays()
                 h = type(m.header)()

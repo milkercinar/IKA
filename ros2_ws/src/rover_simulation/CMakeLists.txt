@@ -46,7 +46,7 @@ add_custom_command(
   OUTPUT ${ROUGH_OUTPUTS}
   COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_rough_terrain.py
           ${CMAKE_CURRENT_SOURCE_DIR}/config/rough_terrain.yaml ${ROUGH_DIR}
-  DEPENDS scripts/generate_rough_terrain.py config/rough_terrain.yaml
+  DEPENDS scripts/generate_rough_terrain.py scripts/sim_textures.py config/rough_terrain.yaml
   COMMENT "Generating the simulation-only rough-terrain world"
 )
 add_custom_target(rough_terrain_world ALL DEPENDS ${ROUGH_OUTPUTS})

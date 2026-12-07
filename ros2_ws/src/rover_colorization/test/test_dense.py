@@ -107,3 +107,51 @@ def test_pov_view_looks_forward_left_and_up():
     assert d[1, 0, 1] > 0.5 and d[0, 2, 2] > 0.3                         # left column looks left, top row up
     d = panorama.view_directions(90.0, 0.0, 90.0, 5, 3)
     assert np.allclose(d[1, 2], [0.0, 1.0, 0.0], atol=1e-9)               # yaw +90: to the left
+
+
+def test_triangle_samples_cover_the_mesh_at_the_spacing():
+    P = np.array([[0.0, 0, 0], [2.0, 0, 0], [0.0, 2.0, 0], [0.01, 0, 0], [0.02, 0, 0], [0.01, 0.01, 0]])
+    big = dense.sample_triangles(P, np.array([[0, 1, 2]]), spacing=0.1)
+    assert np.all(big[:, 0] + big[:, 1] <= 2.0 + 1e-9) and np.all(big >= -1e-9)
+    # every point of the big triangle has a sample within the spacing
+    g = np.stack(np.meshgrid(np.linspace(0, 2, 41), np.linspace(0, 2, 41)), -1).reshape(-1, 2)
+    g = g[g.sum(1) <= 2.0]
+    d = np.min(np.linalg.norm(g[:, None, :] - big[None, :, :2], axis=2), axis=1)
+    assert d.max() <= 0.1
+    tiny = dense.sample_triangles(P, np.array([[3, 4, 5]]), spacing=0.1)
+    assert len(tiny) == 1 and np.allclose(tiny[0], P[3:].mean(0))   # a triangle below the spacing: its centroid
+
+
+def test_silhouette_cells_are_unreliable():
+    R = np.full((20, 20), 5.0, np.float32)
+    R[:, :8] = np.nan                                      # sky to the left
+    R[10:, 12:] = 2.0                                      # a nearer object
+    bad = dense.unreliable(R, k=1)
+    assert bad[:, :8].all()                                # no surface
+    assert bad[5, 8] and not bad[5, 10]                    # one-cell rim next to the sky, interior kept
+    assert bad[12, 11] and bad[12, 12] and not bad[3, 15] and not bad[16, 17]   # both sides of the jump
+    # a ramp of ranges (ground at a grazing angle) is no jump
+    G = np.tile(np.linspace(2.0, 20.0, 30, dtype=np.float32) ** 1.5, (10, 1)).T.copy()
+    assert not dense.unreliable(G, k=1)[1:-1, 1:-1].any()
+
+
+def test_surface_points_colour_the_plane_uniformly_and_never_the_sky_rim():
+    cam = forward_camera(w=320, h=240, hfov=100.0)
+    flat = plane_scan(rings=40, cols=200)
+    img = np.zeros((240, 320, 3), np.uint8)
+    img[:120] = (200, 220, 250)                            # sky above the horizon (never on the plane)
+    img[120:] = (120, 100, 80)
+    p, c, r = dense.surface_points(flat, {"f": cam}, {"f": img}, step=2, spacing=0.05, max_range=30.0,
+                                   max_range_level=6.0, erode=1, up=[0, 0, 1], wrap=False)
+    assert len(p) > 1000 and np.allclose(p[:, 2], -1.0, atol=0.02)
+    assert np.all(r <= 6.0 + 0.5) and np.all(c == (120, 100, 80))
+    # density: far samples are as close together as near ones (no grazing stripes)
+    far = p[(r > 4.5) & (r < 5.5)]
+    from scipy.spatial import cKDTree
+    d, _ = cKDTree(far[:, :2]).query(far[:, :2], k=2)
+    assert np.median(d[:, 1]) < 0.06
+
+
+def test_view_weight_prefers_mid_range_views():
+    w = dense.view_weight(np.array([0.5, 1.5, 2.25, 3.0, 8.0, 16.0]), near=1.5, full=3.0, far=8.0)
+    assert w[0] == w[1] == 0.05 and abs(w[2] - 0.5) < 1e-9 and w[3] == w[4] == 1.0 and abs(w[5] - 0.25) < 1e-9

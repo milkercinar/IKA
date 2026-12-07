@@ -1,5 +1,6 @@
 """Unit tests for scripts/generate_rough_terrain.py (MVP R16, simulation only)."""
 
+import importlib
 import importlib.util
 import math
 from pathlib import Path
@@ -45,8 +46,10 @@ def test_every_box_has_collision_equal_to_its_visual():
     for model in ET.fromstring(sdf).iter("model"):
         col = model.find("link/collision/geometry/box/size")
         vis = model.find("link/visual/geometry/box/size")
+        mesh = model.find("link/visual/geometry/mesh/uri")   # textured large box: the same box as a mesh
         if col is not None:
-            assert vis is not None and col.text == vis.text, model.get("name")
+            assert (vis is not None and col.text == vis.text) or \
+                (mesh is not None and mesh.text.startswith("model://ika_box_visuals/")), model.get("name")
 
 
 def test_pit_and_trench_are_real_holes_in_the_plateau():
@@ -92,7 +95,7 @@ def test_mountain_mesh_has_vertex_normals_and_tapers_to_the_ground():
     vn = sum(1 for line in obj.splitlines() if line.startswith("vn "))
     assert v == vn > 100
     face = next(line for line in obj.splitlines() if line.startswith("f "))
-    assert "//" in face
+    assert all(len(c.split("/")) == 3 and c.split("/")[2] for c in face.split()[1:])   # v/[vt]/vn: normals kept
     m = next(s for s in manifest["structures"] if s["kind"] == "mountain")
     h = m["grid"]["heights_m"]
     assert max(abs(x) for x in h[0] + h[-1] + [row[0] for row in h] + [row[-1] for row in h]) < 1e-3
@@ -255,3 +258,71 @@ def test_v010_ditch_lane_is_walled_so_the_only_ground_route_is_the_start_pocket(
     x_e = walls["ditch_wall_e"][0] - walls["ditch_wall_e"][3] / 2
     assert x_w < start[0] < cfg["origin"][0] and goal[0] < x_e          # start in the pocket, goal inside
     assert goal[0] - cfg["origin"][0] > 5.0 + 1.0                        # pocket ground beyond the 5 m fallback
+
+
+def test_textures_are_matte_tiled_and_leave_the_geometry_unchanged():
+    """R17 colour (2026-12-07): every visual gets a matte texture; collisions and visual shapes stay the same."""
+    flat = dict(CONFIG, textures={"enabled": False})
+    sdf_flat, manifest_flat, files_flat = gen.generate(flat)
+    sdf, manifest, files = gen.generate(CONFIG)
+    assert CONFIG["textures"]["enabled"]
+    assert manifest == manifest_flat
+    assert boxes(sdf) == boxes(sdf_flat)                       # same collision boxes
+    root = ET.fromstring(sdf)
+    for vis in root.iter("visual"):
+        mat = vis.find("material")
+        assert mat.find("pbr/metal/albedo_map").text.startswith("model://ika_textures/materials/textures/")
+        assert mat.find("specular").text == "0 0 0 1" and float(mat.find("pbr/metal/roughness").text) == 1.0
+    # visual shapes other than the ground are unchanged; large boxes become the same box as a mesh (next test)
+
+    def shapes(text):
+        return [ET.tostring(v.find("geometry")) for v in ET.fromstring(text).iter("visual")][1:]
+    for a, b in zip(shapes(sdf), shapes(sdf_flat)):
+        assert a == b or (b"ika_box_visuals" in a and b"<box>" in b)
+    # the ground visual: a z = 0 mesh over the same square, texture tiled every tile_m
+    assert root.find("world/model[@name='ground_plane']/link/visual/geometry/mesh") is not None
+    obj = files["models/ika_ground/meshes/ika_ground.obj"].splitlines()
+    v = np.array([list(map(float, ln.split()[1:])) for ln in obj if ln.startswith("v ")])
+    vt = np.array([list(map(float, ln.split()[1:])) for ln in obj if ln.startswith("vt ")])
+    half = CONFIG["ground_size_m"] / 2
+    assert np.allclose(v[:, 2], 0.0) and np.isclose(v[:, 0].min(), -half) and np.isclose(v[:, 0].max(), half)
+    assert np.allclose(vt, v[:, :2] / CONFIG["textures"]["tile_m"], atol=1e-3)
+    # meshes keep their vertices; only texture coordinates are added
+    for rel in ("models/ika_gravel/meshes/ika_gravel.obj", "models/ika_rough_mountain/meshes/mountain.obj"):
+        assert [ln for ln in files[rel].splitlines() if ln.startswith("v ")] == \
+            [ln for ln in files_flat[rel].splitlines() if ln.startswith("v ")]
+        assert any(ln.startswith("vt ") for ln in files[rel].splitlines())
+
+
+def test_textures_are_deterministic_tileable_pngs():
+    tex = importlib.import_module("sim_textures")
+    for name in ("ground", "grass", "bark"):
+        rgb = [float(v) for v in gen.COLORS[name].split()]
+        a, b = tex.texture(name, rgb, 64), tex.texture(name, rgb, 64)
+        assert a.shape == (64, 64, 3) and np.array_equal(a, b)
+        assert abs(a.reshape(-1, 3).mean(0) / 255.0 - rgb).max() < 0.08          # the material's colour on average
+        png = tex.png_bytes(a)
+        assert png.startswith(b"\x89PNG") and png == tex.png_bytes(b)
+
+
+def test_box_visual_meshes_match_their_collision_boxes_and_face_outward():
+    """A textured box visual is the same box (the GPU LiDAR sees visuals), every face wound outward."""
+    sdf, _, files = gen.generate(CONFIG)
+    n = 0
+    for model in ET.fromstring(sdf).iter("model"):
+        uri = model.find("link/visual/geometry/mesh/uri")
+        size = model.find("link/collision/geometry/box/size")
+        if uri is None or size is None:
+            continue
+        n += 1
+        obj = files[uri.text.replace("model://", "models/")].splitlines()
+        v = np.array([list(map(float, ln.split()[1:])) for ln in obj if ln.startswith("v ")])
+        vn = np.array([list(map(float, ln.split()[1:])) for ln in obj if ln.startswith("vn ")])
+        h = np.array(list(map(float, size.text.split()))) / 2
+        assert np.allclose(v.min(0), -h, atol=1e-4) and np.allclose(v.max(0), h, atol=1e-4)
+        for ln in obj:
+            if ln.startswith("f "):
+                idx = [c.split("/") for c in ln.split()[1:]]
+                a, b, c = (v[int(i[0]) - 1] for i in idx)
+                assert np.dot(np.cross(b - a, c - a), vn[int(idx[0][2]) - 1]) > 0
+    assert n > 10
