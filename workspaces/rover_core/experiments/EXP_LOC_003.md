@@ -77,6 +77,22 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 - Diğer bütün eşikler aynı. Çukur için 5/5, en kısa mesafe çukurda ≥ 0.92 m, hendekte ≥ 0.81 m, düşme 0, iz örneği 0 değişmedi.
 - Bilgi için: aynı `develop` eşdeğeri seride çukur 4/5 (koşu 4'te iz değdi, EXP_NAV_019). Bu eşik sahibin kuralı olduğu için gevşetilmez.
 
-## Sonuç
+## Sonuç J1–J3 (2026-12-07 22:11): **GEÇTİ**
 
-(koşu sonrası)
+Koşu `~/ika_r18_runs/loc003/cand` (aday `1454e10`; duruş penceresi 332.7–384.7 s).
+
+| | Taban (EXP_LOC_001) | Aday | Eşik |
+|---|---|---|---|
+| J1 TF std x / y | 6.15 / 5.67 cm | 0.05 / 0.05 cm | ≤ 1.0 cm |
+| J1 uçtan uca x / y | 27.2 / 24.0 cm | 0.27 / 0.29 cm | ≤ 3 cm |
+| J1 yaw uçtan uca | 0.00° | 0.00° | ≤ 0.3° |
+| J2 `/localization/pose` | aynı | aynı | J1 ile aynı |
+| J3 | GNSS hizalandı, 4/4 | GNSS hizalandı (643 fix, 10.5 m), 4/4 SUCCEEDED | evet |
+| U | | 19/19 | geçer |
+
+- Kalan 0.3 cm, GNSS olmadan da görülen GLIM düzeltmesinin kendi gürültüsü (EXP_LOC_001 sapma 2: 0.28 / 0.34 cm).
+- Regresyon `integration/loc3` üzerinde başladı: `origin/develop` + bu aday, `~/ika_r18_runs/loc003/reg`.
+
+## Sonuç (regresyon)
+
+(koşuyor)
