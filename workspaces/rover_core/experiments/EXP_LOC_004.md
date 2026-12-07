@@ -81,3 +81,29 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz; sonuç ve sebep ya
 ## Ortam
 
 - Zincir `~/ika_r18_runs/loc004/chain16.sh`, `chain15` (renk gösterimi canlı kontrolü) bittikten sonra. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-08 02:51): **GEÇMEDİ** (L1), regresyon koşulmadı; `develop`'a alınmadı
+
+`~/ika_r18_runs/loc004/slopes` (aday `8e3f792`, 01:35–02:51).
+
+| # | Sonuç | Eşik |
+|---|---|---|
+| L1 | 8/10 | ≥ 9/10 — **düştü** |
+| L2 | tepe kilidi 0 | 0 — geçti |
+| L3 | `standing still: accepting` 10 koşunun hepsinde 0; `rejected` yalnız koşu 5 ve 7'de birer kez | sayım |
+| U | 22/22 | geçer |
+
+**İki düşüş de 30° bölgesinde:**
+- **Koşu 2:** `e_30deg_top` 4.98 m'de vazgeçti (> 4.5 m); ardından etek hedefi `status 6`.
+- **Koşu 4:** yaklaşma 3.73 m'de doğru vazgeçti. Ardından etek hedefi (3.40, 12.00) `status 6`: araç 30° platformunun yanında sıkıştı.
+  - RPP "collision ahead", `spin` ve `backup` "Collision Ahead" ile kesildi.
+- Her iki koşuda da yayımlanan konum gerçek konumdan yaklaşık 0.1 m farklıydı:
+  - koşu 2: harita (11.83, 15.45), gerçek (11.92, 15.34);
+  - koşu 4: harita (8.86, 15.74), gerçek (8.80, 15.69).
+- Aday kodu hiç devreye girmedi. Bu düşüşler `develop`'un 30° bölgesindeki kendi davranışı.
+  - Aynı tür düşüş son `develop` eşdeğeri serilerde de var: `color017/reg_alone` koşu 2, `loc002/reg` koşu 1.
+  - `nav018` serisinde (`e563adf`) 0/10.
+
+**Ön kayıt hatası (dürüst not):** L1 eşiği `develop`'un 30° düşüş oranını hesaba katmadı. Son 29 `develop` eşdeğeri eğim koşusunda bu oran 4/29; o oranla ≥ 9/10 olasılığı yaklaşık %58. Sonuç değiştirilmez.
+
+**Devam:** aynı kod, standart aday regresyonuyla EXP_LOC_005'te (ön kayıt 02:20, bu sonuçtan önce yazıldı). Bu seride tepe kilidi çıkmadığı için adayın faydası burada gösterilmedi.
