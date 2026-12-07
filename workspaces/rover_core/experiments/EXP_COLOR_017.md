@@ -128,3 +128,11 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
   - diğer tekli testler geçer (`test_sim_colorized_points` dahil).
 - EXP_LOC_001 adayı J1/J2'de düşerse aynı liste yalnız renk dalında koşulur.
 - Live6 (TF düzeltmesi + yayın hızlandırması) K4 hızını yeniden ölçer.
+
+**Live6 (17:15, son kod: TF iş parçacığı + `array.array` yayını):**
+- **K4 hız (yeniden): adım medyanı 2.72 s** (en çok 4.10 s, 11 günlük satırı; önce 3.64–4.02 s). Harita 1.84 M voksel, sınır 3 M: geçti.
+- Gökyüzü payı %0.0034 (62 voksel). Eksik setle boyama 0. TF beklemesi 0. Üç hedef tamam.
+- RViz `live6/{still,g1,g2,g3,end}.png`.
+- Mesaja çevirme 1.1 M nokta için 1.03 s'den 0.04 s'ye indi (rclpy `bytes` atamasını bayt bayt denetliyor).
+
+**Not (başka sahip):** `rover_perception/scripts/colorizer_node.py` da `out.data = bytes` ile yayımlıyor; büyük bulutlarda aynı yavaşlık olabilir. Bu kod Oğuzhan Elmas'ın dokunma kapsamında değil; perception sahibine öneri olarak iletilmeli.
