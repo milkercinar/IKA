@@ -183,3 +183,23 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
 
 **Renk dalı tek başına (`0e3495c`; derlenen `b7ddc16` yalnız kayıt farkı), aynı liste ve eşikler, `~/ika_r18_runs/color017/reg_alone` (`chain12.sh`), 20:02'de başladı.**
 - Bu dalda testlerin gördüğü dünya `develop` ile bayt bayt aynı.
+
+## K6 renk dalı tek başına (`b7ddc16`): **GEÇMEDİ** (2026-12-07 20:24, çukur koşusu 4)
+
+`~/ika_r18_runs/color017/reg_alone`:
+
+| Koşu | Çukur (≥ 0.92 m) | Hendek (≥ 0.81 m) | İz örneği | Sonuç |
+|---|---|---|---|---|
+| 1 | 1.20 | 1.04 | 0 | geçti |
+| 2 | 1.04 | 0.98 | 0 | geçti |
+| 3 | 0.96 | 0.83 | 0 | geçti |
+| 4 | **0.89** | 1.08 | **çukur 32** | **düştü** |
+
+- Koşu 4: `d_in_pit` ayağında (hedef çukurun içinde) araç kenarda durdu; `base_link` çukura 0.89 m. Testin dikdörtgen izi kenara 32 örnek değdi. Düşme yok.
+- **Testlerin gördüğü kod ve dünya `develop` ile aynı:**
+  - kurulu `rough_terrain.sdf`'nin md5'i `develop` üretimiyle aynı;
+  - `rover_bringup` ve gezinme paketlerinde fark yok;
+  - renklendirici bu testte çalışmıyor.
+- Yani bu sonuç büyük olasılıkla `develop`'un kendi seyrek sınır durumu. Ön kayıt gereği yine de renk dalı `develop`'a alınmaz.
+- Dizi sürüyor; kalan koşular `develop` tabanı olarak EXP_NAV_019'a veri sayılır (20:30 ön kaydı).
+- **Gösterim:** renk düzeltmesi `IKA-wt-r12` ile kullanılabilir (`~/ika_r18_runs/demo/start_demo.sh`). `develop`'a alınması sahibin kararına bırakıldı.
