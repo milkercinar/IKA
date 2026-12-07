@@ -222,3 +222,10 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
   - çukurdaki iz değmesi EXP_NAV_019'da inceleniyor.
 - Ön kayıtlı listede hendek şeridinin "geçer" yazılması bir hataydı: `develop` da geçemiyor.
 - **Sahip kararı:** renk dalının testlerde çalışan kodu `develop` ile aynı. Sahip kabul ederse `develop`'a alınabilir (sabah raporunda sade dille).
+
+**Son canlı kontrol (21:58–22:02, `b7ddc16` kodu, dokulu gösterim dünyası `rough_terrain_textured.sdf`):** `~/ika_r18_runs/color017/live_final/{still,g1,g2,g3,end}.png`.
+- Üç hedef SUCCEEDED. Adım 2.18–3.45 s; harita 1.87 M voksel; eksik setle boyama 0.
+- Görüntülerde:
+  - zemin dokusu sürekli;
+  - ağaç tepeleri yeşil, gövdeler kahverengi; gökyüzü bulaşması görülmedi;
+  - koyu alanlar LiDAR'ın görmediği yerler (plato kenarı gölgesi). Renkler yalnız görünüştür; hiçbir zemini güvenli göstermez.
