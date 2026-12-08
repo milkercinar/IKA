@@ -1,5 +1,33 @@
 # Worklog - Rover Core
 
+## 2026-12-08 (00:30–06:00) - gece: EXP_NAV_018 sonuçlandı, renk gösterimi hazır, 15° tepe kilidi teşhis edildi (aday alınmadı), çukur payı (a) teşhisi
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam sabaha kadar düzeltmelere devam et, durma benden haber bekleme")
+- Çalışan: Oğuzhan Elmas
+- Yapılanlar:
+  - **EXP_NAV_018 (`e563adf`, eğim ×10 + kayıt):**
+    - 10/10, doğuşta afallama 0;
+    - doğuşta merkez hücre maliyeti hep 0, hipotez desteklenmedi;
+    - NavFn satırları, hedef bilinmeyen bölgedeyken ilk 0.7–1.6 s'de ve geçici. `develop`'ta.
+  - **Renk gösterimi:** `start_demo.sh` → `IKA-wt-int` `demo/colour-loc3` (`develop` + R17 renk dalı). Canlı kontrol 3/3 hedef, ekran görüntüleri temiz.
+  - **15° tepe kilidi teşhisi (EXP_LOC_004):**
+    - tırmanışta palet kayması; tepede 0.56–0.74 m sabit GLIM düzeltmesi tek adım sınırı, makullük bütçesi ve dönüş tutma kuralıyla reddediliyor;
+    - harita kapısı dönüşleri sıfırlıyor, araç duruyor.
+  - **Aday `feature/loc-still-accept`** (araç 3 s duruyorsa, sabit düzeltme 1 m'ye kadar bir kez kabul):
+    - EXP_LOC_004 L1 düştü (eğim 8/10; iki 30° düşüşü, aday devrede değildi). L1 eşiği `develop`'un 30° düşüş oranını hesaba katmamıştı.
+    - EXP_LOC_005 standart regresyonda yalnız çukur koşusu 1'de 0.87 / 0.80 m ile düştü (`develop` payı).
+    - 28 testte aday hiç devreye girmedi. Alınmadı; dal korunuyor.
+  - **EXP_NAV_020 (teşhis, aday değil):** `min_forward_check_m` 0.6 ile çukur ×5 + eğim ×5, sahip kararı için veri. 05:03'te başladı.
+- Doğrulama:
+  - `test_lio_map_bridge` 22/22;
+  - yerel CI doğrulayıcıları 6/6;
+  - Gazebo `SIMULATION_ONLY`: eğim ×10 (NAV_018), eğim ×10 (LOC_004), LOC_005 tam regresyon (28 test), bir canlı RViz kontrolü.
+- Sonraki:
+  - sahip kararı: çukur payı (EXP_NAV_019 (a)/(b); NAV_020 verisi);
+  - renk dalını `develop`'a almak;
+  - karar sonrası `feature/loc-still-accept`'i aynı listeyle yeniden denemek;
+  - 30° etek sıkışması (`develop`).
+
 ## 2026-12-07/08 (14:20–00:30) - titreme düzeltildi (EXP_LOC_003 develop'ta), renk düzeltildi ama develop'a alınmadı (sahip kararı)
 
 - İnsan sorumlu: Oğuzhan Elmas ("Lidar renklendirme ve haritalama şu an rezalet durumda ... tank olduğu yerde kımıldıyor ... Benden onay bekleme, git ve düzelt"; "hiç durma, bitirene kadar çalış"; "sabaha kadar düzeltmelere devam et, durma benden haber bekleme")

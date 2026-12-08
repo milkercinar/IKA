@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-08 (02:00)
+Son güncelleme: 2026-12-08 (05:15)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,11 @@ Son güncelleme: 2026-12-08 (02:00)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-08, 05:15):
+  - **15° tepe kilidi adayı (`feature/loc-still-accept`) alınmadı:**
+    - EXP_LOC_004 L1 düştü: eğim 8/10, iki 30° düşüşü, aday devrede değildi.
+    - EXP_LOC_005 standart regresyonda yalnız çukur koşusu 1 0.87 / 0.80 m ile düştü (`develop` payı); aday 28 testte hiç devreye girmedi.
+  - **Çukur payı artık ana engel:** sahibin eşiği gevşetilmeden hiçbir aday güvenilir biçimde geçemiyor. EXP_NAV_020 (teşhis, `min_forward_check_m` 0.6) veri topluyor; karar sahibin.
 - Güncel (2026-12-08, 02:00) — gece devamı ("sabaha kadar düzeltmelere devam et"):
   - **EXP_NAV_018 sonuçlandı (`develop` `e296a9a`):** doğuşta afallama 0/10, eğim 10/10.
     - Doğuşta merkez hücre maliyeti hep 0; hipotez desteklenmedi.
