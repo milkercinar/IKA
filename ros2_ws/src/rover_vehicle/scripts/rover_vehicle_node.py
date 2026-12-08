@@ -103,6 +103,12 @@ def footprint_samples(polygon, spacing=SAMPLE_M):
     return np.vstack([inside, np.array(edges)])
 
 
+def pad_footprint(polygon, padding_m):
+    """Nav2's footprint padding (nav2_costmap_2d padFootprint): every vertex moved padding_m outward per axis."""
+    poly = np.asarray(polygon, dtype=float)
+    return poly + np.sign(poly) * padding_m
+
+
 def inside_convex(poly, points, margin=0.0):
     """True for points inside (or within margin of) a convex polygon given counter-/clockwise."""
     sign = 1.0 if np.cross(poly[1] - poly[0], poly[2] - poly[1]) > 0 else -1.0
@@ -234,6 +240,11 @@ class RoverVehicle(Node):
         self.horizon = float(gate["horizon_s"])
         self.min_reverse_m = float(gate["min_reverse_check_m"])
         self.min_turn_rad = float(gate["min_turn_check_rad"])
+        # EXP_NAV_025: the turning sweep uses the footprint padded like Nav2's costmaps. With the bare hull the gate let
+        # the rover turn its nose to within Nav2's padding of a lethal cell; Nav2 then counted the standing pose as a
+        # collision and spin/backup aborted at once ("Collision Ahead"), c_below_cliff gave up (EXP_NAV_022 run 3).
+        self.turn_footprint = pad_footprint(self.footprint, float(gate.get("turn_check_padding_m", 0.0)))
+        self.turn_samples = footprint_samples(self.turn_footprint)
         self.min_forward_m = float(gate["min_forward_check_m"])
         tilt = model["interlocks"]["tilt_guard"]
         self.tilt_warn = math.radians(float(tilt["warn_deg"]))
@@ -386,7 +397,7 @@ class RoverVehicle(Node):
                     reasons.append("unobserved ground behind")
             if turning:
                 angle = math.copysign(max(self.min_turn_rad, abs(angular) * self.horizon), angular)
-                points = swept_points(self.footprint, self.footprint_samples, angle_rad=angle)
+                points = swept_points(self.turn_footprint, self.turn_samples, angle_rad=angle)
                 values = grid_values(self.grid, pose, points)
                 if np.any(values >= LETHAL):
                     turn_blocked = True
