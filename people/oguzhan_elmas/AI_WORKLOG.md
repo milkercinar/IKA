@@ -34,7 +34,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
   - kod ve contract değişikliği yok;
   - 7 cm voksel yalnız gösterim ayarı (bellek);
   - repo varsayılanı (5 cm, 3 M) değişmedi.
-- Doğrulama: canlı gösterim `SIMULATION_ONLY`, 28 hedef, harita kayıtları ve kapsama ölçümü.
+- Doğrulama: canlı gösterim `SIMULATION_ONLY`, 29 görev (27 tamam), harita kayıtları ve kapsama ölçümü.
 - Çalıştırılmayanlar: fiziksel test; regresyon (kod değişmedi).
 - Git teslimi: `origin/develop` yalnız kayıtlar; `main` dokunulmadı.
 - Açık riskler ve TBD:

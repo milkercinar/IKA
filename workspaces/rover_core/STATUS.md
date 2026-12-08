@@ -11,7 +11,7 @@ Son güncelleme: 2026-12-08 (18:20)
 - Güncel (2026-12-08, 18:20) — sahip (~17:30): "haritada gidebileceğin her yere gidip her yeri haritala. akşamki sunuma sunabileceğim bir görüntü oluşsun ... önceden haritalarken eski görüntüleri siliyordu. böyle bir hata olursa bunu düzelt":
   - **Tam alan turu (17:34–18:14):**
     - yol: rampadan iniş, plato dibi iç halka, ~24 m dış halka, dönüş, plato üstü ek tur;
-    - 28 hedefin 26'sı tamamlandı, 2'si hedef yakınında durdu.
+    - 29 görevin (eve dönüşler dahil) 27'si tamamlandı, 2'si hedef yakınında durdu.
   - **Kapsama:**
     - 60 × 60 m harita penceresinin %99.4'ü renkli;
     - LiDAR'ın bildiği hücrelerin %99.7'si renkli;
