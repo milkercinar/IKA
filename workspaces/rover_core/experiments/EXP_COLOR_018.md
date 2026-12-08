@@ -10,7 +10,7 @@ Sahip 2026-12-08 ~16:30'da canlı gösterimde şunu söyledi: "uzak mesafelerde 
 - Mod: `SIMULATION_ONLY`. Renk görünüştür; hiçbir zemin güvenli/temiz/mayınsız sayılmaz. `/sim/r17/*` yalnız sim gösterim konularıdır; kontrat değişmez.
 - Dokunulmayan: `rover_perception/colorizer_node.py`, İlker ve Zeynep'in kodu, güvenlik zinciri, test dünyası.
 
-## Teşhis (keşif, 16:34–17:20; `~/ika_r18_runs/color1208`)
+## Teşhis (keşif, 16:34–16:48; `~/ika_r18_runs/color1208`)
 
 Canlı gösterim (`develop` `ca2f56d`), tur bitti, tank map (0.09, −0.19)'da duruyor.
 
@@ -33,6 +33,7 @@ Canlı gösterim (`develop` `ca2f56d`), tur bitti, tank map (0.09, −0.19)'da d
    - LiDAR yerden ~0.59 m yüksekte, halka aralığı ~0.94°. Platoda ~10 m'de halkalar 3 m'den aralı düşüyor.
    - `flat_max_edge` 3 m bilerek bu aralığı köprülemiyor: köprülense aradaki çukurun üstüne düz zemin boyanırdı.
    - Bu sınır gevşetilmez.
+5. **Ön deneme (keşif, ön kayıttan önce, yalnız tek tarama \`cap_1700.npz\`):** kenar eğimi testi \`level_tol\` 0.03–0.05 m ile platoda boyanan örnek 0.56 M'den 1.65 M'ye çıktı. 0–10 m LiDAR noktası kapsaması 0.90'dan 0.98'e çıktı. Yüzeyden 0.12 m sapan örnek payı %0.07'den %0.03'e düştü. 10 m ötesi değişmedi (madde 4). Ön kayıtlı ölçütler bu tek taramaya değil, 260 taramalık kayda uygulanır.
 
 ## Aday ve ön kayıt (16:48, veri görülmeden önce sabit; sonra değişmez)
 
