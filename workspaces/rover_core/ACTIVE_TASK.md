@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-08 (17:07)
+- Son güncelleme: 2026-12-08 (18:20)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,19 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-08, 18:20) — sahip (~17:30): "haritada gidebileceğin her yere gidip her yeri haritala. akşamki sunuma sunabileceğim bir görüntü oluşsun ... önceden haritalarken eski görüntüleri siliyordu. böyle bir hata olursa bunu düzelt":
+  - **Tam alan turu (17:34–18:14):**
+    - yol: rampadan iniş, plato dibi iç halka, ~24 m dış halka, dönüş, plato üstü ek tur;
+    - 28 hedefin 26'sı tamamlandı, 2'si hedef yakınında durdu.
+  - **Kapsama:**
+    - 60 × 60 m harita penceresinin %99.4'ü renkli;
+    - LiDAR'ın bildiği hücrelerin %99.7'si renkli;
+    - 3.80 M voksel; silme yok.
+  - **Eski bölgenin silinmesi:** sebep renklendiricinin voksel sınırı (`--map-cap`, dolunca araca en uzak vokseller atılıyor). Gösterimde \`--voxel 0.07 --map-cap 6000000 --map-every 3\` (repo dışı \`start_demo.sh\`; 5 cm ile alan ~8–9 M voksel tutar, belleğe sığmaz). Repo varsayılanı değişmedi.
+  - **Sunum görüntüleri:** \`~/ika_r18_runs/color1208/final/\`:
+    - \`top_full_1600.png\` (kuşbakışı, notlu), \`top_full_5cm.png\`;
+    - \`slayt_v1_genel.png\`, \`slayt_v2_plato.png\`, \`slayt_v3_yan.png\`, \`slayt_v4_ust.png\`.
+  - RViz genel görünümde açık.
 - Güncel (2026-12-08, 17:07) — sahip (~16:30): "uzak mesafelerde görüntü nokta nokta oluyor seyrekleşiyor ... hala boş görünen yerler var ... o boşluklar neden var":
   - **"Nokta nokta" = RViz çizimi:** renkli harita sabit 3 piksel noktayla çiziliyordu; veri dolu (görülen yerlerde ≥ %89). Gösterimde `Flat Squares` 0.05 m yapıldı; görüntü kesintisiz, 27–31 fps (`~/ika_r18_runs/demo/cmp_a_points.png` → `cmp_b_squares.png`, `shot_1707_sq.png`).
   - **Boşluklar fiziksel:**

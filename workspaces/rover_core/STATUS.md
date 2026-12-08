@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-08 (17:07)
+Son güncelleme: 2026-12-08 (18:20)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,19 @@ Son güncelleme: 2026-12-08 (17:07)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-08, 18:20) — sahip (~17:30): "haritada gidebileceğin her yere gidip her yeri haritala. akşamki sunuma sunabileceğim bir görüntü oluşsun ... önceden haritalarken eski görüntüleri siliyordu. böyle bir hata olursa bunu düzelt":
+  - **Tam alan turu (17:34–18:14):**
+    - yol: rampadan iniş, plato dibi iç halka, ~24 m dış halka, dönüş, plato üstü ek tur;
+    - 28 hedefin 26'sı tamamlandı, 2'si hedef yakınında durdu.
+  - **Kapsama:**
+    - 60 × 60 m harita penceresinin %99.4'ü renkli;
+    - LiDAR'ın bildiği hücrelerin %99.7'si renkli;
+    - 3.80 M voksel; silme yok.
+  - **Eski bölgenin silinmesi:** sebep renklendiricinin voksel sınırı (`--map-cap`, dolunca araca en uzak vokseller atılıyor). Gösterimde \`--voxel 0.07 --map-cap 6000000 --map-every 3\` (repo dışı \`start_demo.sh\`; 5 cm ile alan ~8–9 M voksel tutar, belleğe sığmaz). Repo varsayılanı değişmedi.
+  - **Sunum görüntüleri:** \`~/ika_r18_runs/color1208/final/\`:
+    - \`top_full_1600.png\` (kuşbakışı, notlu), \`top_full_5cm.png\`;
+    - \`slayt_v1_genel.png\`, \`slayt_v2_plato.png\`, \`slayt_v3_yan.png\`, \`slayt_v4_ust.png\`.
+  - RViz genel görünümde açık.
 - Güncel (2026-12-08, 17:07) — sahip (~16:30): "uzak mesafelerde görüntü nokta nokta oluyor seyrekleşiyor ... hala boş görünen yerler var ... o boşluklar neden var":
   - **"Nokta nokta" = RViz çizimi:** renkli harita sabit 3 piksel noktayla çiziliyordu; veri dolu (görülen yerlerde ≥ %89). Gösterimde `Flat Squares` 0.05 m yapıldı; görüntü kesintisiz, 27–31 fps (`~/ika_r18_runs/demo/cmp_a_points.png` → `cmp_b_squares.png`, `shot_1707_sq.png`).
   - **Boşluklar fiziksel:**

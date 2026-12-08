@@ -4,6 +4,45 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-08 (17:30–18:20) — Sunum için tam alan renkli haritası
+
+- Kayıt durumu: DONE.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~17:30): "haritada gidebileceğin her yere gidip her yeri haritala. akşamki sunuma sunabileceğim bir görüntü oluşsun. ekran görüntüleri alarak her yeri haritaladığından en azından çok yüksek bölümünü haritaladığından emin ol. önceden haritalarken eski görüntüleri siliyordu. böyle bir hata olursa bunu düzelt. devam et şimdi".
+- İstek ve kapsam: gösterim dünyasında erişilebilen her yeri haritalamak, sunum görüntüleri üretmek, eski bölgelerin silinmesini önlemek. Yalnız sim gösterimi.
+- Başlangıç durumu: `develop` `f778f35`; gösterim açık (`demo/develop-1208`), tank evde.
+- Ayrıntılı yapılanlar:
+  - 2B harita penceresi 60 × 60 m (map x, y −30..30) olduğu için rota bu pencereye göre seçildi. Yol: rampa, plato dibi iç halka, ~24 m dış halka, dönüş, plato üstü.
+  - Silme sebebi: `--map-cap` dolunca en uzak vokseller atılıyor.
+    - Gösterimde voksel 7 cm, sınır 6 M, yayın her 3 taramada bir.
+    - Son durum 3.80 M voksel, sınır altında, silme yok.
+  - 5 dakikada bir harita diske alındı; kuşbakışı resimlerle ilerleme ve silme denetlendi.
+  - Kapsama:
+    - pencerenin %99.4'ü renkli;
+    - LiDAR'ın bildiği hücrelerin %99.7'si renkli;
+    - platonun dik kenar gölgesi aşağıdan gezilerek doldu.
+  - Sunum görüntüleri `~/ika_r18_runs/color1208/final/`:
+    - kuşbakışı `top_full_1600.png`;
+    - açılı `slayt_v1_genel.png`, `slayt_v2_plato.png`, `slayt_v3_yan.png`, `slayt_v4_ust.png`.
+- Değiştirilen/oluşturulan dosyalar:
+  - repo dışı:
+    - `~/ika_r18_runs/demo/{start_demo.sh,demo.rviz,tour_full.py,tour_extra.py,pres_*.rviz,shot_rviz.sh}`;
+    - `~/ika_r18_runs/color1208/{snap.sh,render_snap.py,snaps/,final/}`;
+  - `develop`: `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+- Kararlar ve contract etkisi:
+  - kod ve contract değişikliği yok;
+  - 7 cm voksel yalnız gösterim ayarı (bellek);
+  - repo varsayılanı (5 cm, 3 M) değişmedi.
+- Doğrulama: canlı gösterim `SIMULATION_ONLY`, 28 hedef, harita kayıtları ve kapsama ölçümü.
+- Çalıştırılmayanlar: fiziksel test; regresyon (kod değişmedi).
+- Git teslimi: `origin/develop` yalnız kayıtlar; `main` dokunulmadı.
+- Açık riskler ve TBD:
+  - 5 cm çözünürlükte tam alan belleğe sığmıyor. Kalıcı çözüm için uzak ya da eski bölgeyi kabalaştıran bir harita yapısı gerekir (sahip isterse ayrı deney);
+  - sınır dolunca silme davranışı repo kodunda aynı duruyor.
+- Sonraki adım: sahip sunumda görüntüleri kullanır; gösterim açık (kapatmak için `~/ika_r18_runs/demo/stop_demo.sh`).
+- Handoff ve bağımlılıklar: yok.
+
 ## 2026-12-08 (16:30–17:07) — Renkli haritada uzak seyreklik ve boşluklar: teşhis, RViz düzeltmesi, EXP_COLOR_018 (alınmadı)
 
 - Kayıt durumu: DONE.

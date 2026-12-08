@@ -1,5 +1,27 @@
 # Worklog - Rover Core
 
+## 2026-12-08 (17:30–18:20) - Sunum için tam alan renkli haritası
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat (~17:30): "haritada gidebileceğin her yere gidip her yeri haritala ... ekran görüntüleri alarak ... çok yüksek bölümünü haritaladığından emin ol ... eski görüntüleri siliyordu ... düzelt".
+- Çalışan: Oğuzhan Elmas
+- Turlar:
+  - `~/ika_r18_runs/demo/tour_full.py` (22 hedef, 20 tamam);
+  - `tour_extra.py` (plato üstü 6 hedef, hepsi tamam; plato üstündeki sabit kayalardan kaçınıldı).
+- Silme sorunu:
+  - Renklendirici 17:34'te `--map-cap 6000000` ile yeniden başlatıldı.
+  - 17:39 kaydı 5 cm'de ~1170 voksel/m² gösterdi; tam alan 8–9 M voksel tutar, belleğe sığmaz.
+  - 17:41'de `--voxel 0.07` ile yeniden başlatıldı. Son durum 3.80 M voksel; sınıra ulaşılmadı, silme yok.
+  - 5 dakikalık harita kayıtları `color1208/snaps` (dizin `index.log`).
+- Aksaklıklar:
+  - eski renklendirici süreci bir süre ikinci kopya olarak çalıştı, kapatıldı;
+  - kayıt betiği ilk başta yanlış klasöre yazıldı, 17:39'da düzeltildi;
+  - Gazebo arayüzünü kapatmak sunucuyu da düşürme riski taşıdığı için yapılmadı.
+- Sonuç:
+  - 60 × 60 m pencere %99.4 renkli;
+  - LiDAR'ın bildiği hücrelerin %99.7'si renkli;
+  - görüntüler `color1208/final/`.
+- Kod ve contract değişikliği yok (yalnız repo dışı gösterim ayarı). `SIMULATION_ONLY`.
+
 ## 2026-12-08 (16:30–17:07) - Renkli haritada uzak seyreklik ve boşluklar: teşhis, RViz düzeltmesi, EXP_COLOR_018 (alınmadı)
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~16:30): "uzak mesafelerde görüntü nokta nokta oluyor seyrekleşiyor ... ekran resmi alıp inceleye inceleye git ... 8den önce çözmeye çalış ... temkinli ... o boşluklar neden var".
