@@ -43,3 +43,25 @@ Hepsi geçerse `develop`'a alınır ve `DECISIONS.md` madde 4'teki 0.5 değeri g
 ## Ortam
 
 - Zincir `~/ika_r18_runs/nav021/chain19.sh`, EXP_NAV_020 zinciri (`chain18`) bittikten sonra. `IKA-wt-surv`, bir anda tek Gazebo.
+
+## Sonuç (2026-12-08 07:05): **GEÇMEDİ**, `develop`'a alınmadı
+
+`~/ika_r18_runs/nav021/reg` (aday `0403a0b`), 06:29–06:57.
+
+| Çukur koşusu | Çukur | Hendek | İz / düşme |
+|---|---|---|---|
+| 1 | 1.25 m | 1.11 m | 0 / 0 |
+| 2 | 1.19 m | 0.92 m | 0 / 0 |
+| 3 | **0.90 m** | 0.83 m | 0 / 0 |
+
+- Koşu 3'te çukur 0.90 m, eşik 0.92 m. Aday ön kayda göre düştü.
+
+**Sapma (sonuçtan sonra, gerekçeli):**
+- Kalan liste (çukur 4–5, eğim, dağ, tarama, konum, tekliler) 07:00'de durduruldu, çünkü adayın sonucunu değiştiremezdi. Simülasyon zamanı EXP_NAV_022 teşhisine verildi.
+- Durdurma süreç grubuyla yapıldı ve artık süreçler temizlendi.
+
+**Gözlem (koşu 3 günlüğü):**
+- `d_in_pit` ayağında harita kapısı ileri hareketi üç kez durdurdu: "mapped hazard ahead" sırayla (2.6, −4.6), (2.4, −4.6), (2.2, −4.6).
+- Her durdurmadan sonra kapı yeniden izin verdi ve araç her seferinde yaklaşık 0.2 m sokuldu.
+- O ayakta konum hatası 0.10 m.
+- **Yorum (doğrulanmadı):** pay yalnız durma mesafesiyle (0.5 ya da 0.6 m) açılmıyor. Kenara sürünme, kapının bırakmasından geliyor. Olası sebep: çukur kenarı hücrelerinin geçilebilirlik haritasında tehlike ile geçilebilir arasında gidip gelmesi. EXP_NAV_022'de kayıtla incelenecek.
