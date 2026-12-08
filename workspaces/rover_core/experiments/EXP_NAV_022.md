@@ -37,7 +37,7 @@ Sonuca göre ayrı bir aday deneyi önceden kaydedilir. Örnekler: kenarda tehli
 
 - Zincir `~/ika_r18_runs/nav022/chain20.sh`. Bir anda tek Gazebo.
 
-## Sonuç (2026-12-08 07:42): yakın geçiş önden değil yandan; harita kapısı doğru davranıyor
+## Sonuç (2026-12-08 07:24): yakın geçiş önden değil yandan; harita kapısı doğru davranıyor
 
 `develop` `dc40ad6` (0.5 m), `~/ika_r18_runs/nav022` (06:59–07:22), kayıt `nav022/bag`.
 
