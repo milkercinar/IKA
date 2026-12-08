@@ -50,3 +50,15 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 ## Ortam
 
 - Zincir `~/ika_r18_runs/nav023/chain21.sh`, `IKA-wt-pits`. Bir anda tek Gazebo.
+
+## Ek karar kuralı (2026-12-08 08:00; çukur koşusu 3 bitmişti ama `c_below_cliff` sonucuna bakılmadı)
+
+Çukur koşuları 1–2'de mesafeler eşiğin üstündeydi (1.11/1.14, 1.03/1.11 m), ama `c_below_cliff` iki koşuda da `status 6` ile düştü.
+- **Sebep (koşu 1 günlüğü):** `d_in_pit`'ten sonra araç çukurun yanında duruyor. Nav2 `spin` "Collision Ahead" ile çıkıyor, `backup` hemen düşüyor: pay hücreleri yerel maliyet haritasında (trinary) ölümcül ve aracın dönme dairesinde.
+- **`develop` tabanı:** `c_below_cliff` son `develop` eşdeğeri serilerde 17/26 başarılı (`loc003`, `loc005`, `nav020`, `nav021`, `nav022`, `color017`).
+- Test vazgeçmeye izin veriyor (`succeed_or_give_up`), bu yüzden ön kayıttaki eşikler bu yetenek kaybını yakalamıyor. Bu eksik ön kayıtta görülmedi.
+
+**Kural (ön kayda ek, sıkılaştırır):**
+- Çukur ×5'te `c_below_cliff` 5'te 2'den az başarılıysa aday ön kayıt eşiklerini geçse bile alınmaz.
+  - `develop` oranı 0.65 iken 2/5'in altına düşme olasılığı ~%5.
+- Bu durumda kalan liste çukur ×5'ten sonra durdurulur ve simülasyon zamanı EXP_NAV_024'e verilir.
