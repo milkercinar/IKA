@@ -53,3 +53,10 @@ Hepsi geçerse iki değişiklik birlikte `develop`'a alınır. Biri düşerse al
 ## Ortam
 
 - Zincir `~/ika_r18_runs/nav025/chain23.sh`, `IKA-wt-pits`. EXP_NAV_024 zinciri (`chain22`) bittikten ya da durduktan sonra başlar. Bir anda tek Gazebo.
+
+## Not (2026-12-08 10:13, çukur koşusu 1 sürerken; sonuç görülmeden)
+
+EXP_NAV_024 10:13'te `develop`'a alındı: pay + 1.0 m bırakma yarıçapı. Bu aday bırakma yarıçapı olmadan (pay her yerde) ve dolgulu dönüş taramasıyla koşuyor.
+- **Geçerse:** `develop`'ta `negative_hazard_margin_release_m: 0` yapılır ve dolgu eklenir. Böylece koşulan yapılandırmanın aynısı alınır.
+- **Düşerse:** EXP_NAV_024 `develop`'ta kalır.
+- Ölçütler değişmez.
