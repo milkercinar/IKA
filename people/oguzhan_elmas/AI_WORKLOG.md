@@ -4,6 +4,60 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-08 (05:30–07:24) — sabah: renk `develop`'ta; çukur payı teşhisi (yakın geçiş yandan)
+
+- Kayıt durumu: DONE (renk); çukur payı sahip kararı bekliyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam, onaylıyorum. devam et" (~05:30). Oğuzhan Elmas bunu iki öneriye onay olarak okudu ve sahibe söyledi:
+  - renk dalını `develop`'a almak;
+  - EXP_NAV_020 30°'yi bozmazsa çukur payı (a), tam regresyonla.
+- İstek ve kapsam: onaylanan iki öneriyi uygulamak.
+- Başlangıç durumu: `develop` `285e66e`; EXP_NAV_020 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Renk dalı `develop`'a (`58719a2`):**
+    - `origin/develop` birleştirildi, çakışma yok;
+    - kod, 01:30'da canlı kontrol edilen `b25ba13` ile birebir aynı;
+    - `test_rough_terrain` + `rover_colorization` + `test_lio_map_bridge` 72/72;
+    - EXP_COLOR_017'ye sahip kararı yazıldı.
+  - **EXP_NAV_020:** 0.6 m ile çukur 5/5 (en düşük 1.01 / 0.90 m), eğim 5/5, 30° yaklaşma bozulmadı.
+  - **EXP_NAV_021 (0.6 adayı, tam liste):** çukur koşusu 3 0.90 m → alınmadı. Kalan liste sonucu değiştiremeyeceği için durduruldu.
+  - **EXP_NAV_022 (teşhis, kayıtlı çukur ×3):**
+    - ölümcül sınır gerçek kenarın 0.5–0.95 m dışında;
+    - kenar titremesi yok;
+    - en yakın anların 5/6'sı yandan;
+    - pay ≈ 0.5 + 0.386 ≈ 0.9 m.
+  - Kayıtlardaki tahmini saatler gerçek saatlerle düzeltildi. Ön kayıtların verilerden önce yazıldığı korundu.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`'ta:
+    - renk dalının bütün dosyaları (EXP_COLOR_017 ayrıntısında);
+    - `workspaces/rover_core/experiments/{EXP_COLOR_017,EXP_NAV_018,EXP_NAV_020,EXP_NAV_021,EXP_NAV_022,EXP_LOC_004,EXP_LOC_005}.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`;
+    - bu dosya;
+  - dallarda: `config/simulation/vehicle_model.yaml` (`feature/nav-forward-check-06`, alınmadı);
+  - repo dışı: `~/ika_r18_runs/nav022/{analyse_edge.py,rim.py,closest.py}`, `nav021/chain19.sh`, `nav022/chain20.sh`.
+- Kararlar ve contract etkisi:
+  - contract değişikliği yok;
+  - güvenlik zinciri ve eşikler gevşetilmedi;
+  - 0.6 adayı alınmadı.
+- Doğrulama:
+  - birim testleri 72/72;
+  - doğrulayıcılar 6/6;
+  - Gazebo `SIMULATION_ONLY`: NAV_020 çukur ×5 + eğim ×5, NAV_021 çukur ×3, NAV_022 çukur ×3 + kayıt çözümlemesi.
+- Çalıştırılmayanlar:
+  - renk birleştirmesinden sonra tam regresyon (kod `b25ba13` ile aynı; o kod canlı kontrol edildi, test kodu `develop` ile aynı);
+  - fiziksel test.
+- Git teslimi:
+  - `origin/develop` hızlı ileri: renk dalı + kayıtlar;
+  - `feature/nav-forward-check-06` alınmadı;
+  - `main` dokunulmadı.
+- Açık riskler ve TBD:
+  - yandan çukur payı ~0.9 m (sahibin 0.92 m eşiği); karar verilene kadar adaylar rastgele düşebilir;
+  - 15° tepe kilidi (`feature/loc-still-accept` bekliyor);
+  - 30° etek sıkışması.
+- Sonraki adım: sahip kararı, yandan pay için Nav2 şişirmesi (dar geçişlerle ödünleşim) ya da başka yol.
+- Handoff ve bağımlılıklar: yok.
+
 ## 2026-12-08 (00:30–06:00) — gece devamı: EXP_NAV_018 sonucu, renk gösterimi, 15° tepe kilidi adayı (alınmadı), çukur payı teşhisi
 
 - Kayıt durumu: IN_PROGRESS. EXP_NAV_020 teşhisi koşuyor (~06:35); sonucu ek olarak yazılacak.

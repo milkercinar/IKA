@@ -1,5 +1,21 @@
 # Worklog - Rover Core
 
+## 2026-12-08 (05:30–07:24) - sabah: renk develop'ta, çukur payı teşhisi (yakın geçiş yandan)
+
+- İnsan sorumlu: Oğuzhan Elmas ("tamam, onaylıyorum. devam et", ~05:30)
+- Çalışan: Oğuzhan Elmas
+- Yapılanlar:
+  - **R17 renk dalı `develop`'a alındı (`58719a2`).** Birleştirme çakışmasız; kod canlı kontrol edilen `b25ba13` ile aynı; 72/72 birim testi.
+  - **EXP_NAV_020 (teşhis, `min_forward_check_m` 0.6):** çukur ×5 en düşük 1.01 / 0.90 m; eğim ×5 5/5, 30° yaklaşma 3.88–3.99 m.
+  - **EXP_NAV_021 (0.6 adayı):** çukur koşusu 3 0.90 m (< 0.92), alınmadı. Kalan liste durduruldu.
+  - **EXP_NAV_022 (teşhis, kayıtlı):**
+    - eşik altı yakın geçişler yandan;
+    - ölümcül sınır kenarın en az ~0.5 m dışında;
+    - kapı doğru davranıyor.
+  - Kayıtlardaki tahmini saatler gerçek commit saatleriyle düzeltildi (`bd6ca80`).
+- Doğrulama: birim testleri 72/72; doğrulayıcılar 6/6; Gazebo `SIMULATION_ONLY` çukur ×13, eğim ×5.
+- Sonraki: sahip kararı, yandan pay (Nav2 şişirmesi; dar geçiş ödünleşimi).
+
 ## 2026-12-08 (00:30–06:00) - gece: EXP_NAV_018 sonuçlandı, renk gösterimi hazır, 15° tepe kilidi teşhis edildi (aday alınmadı), çukur payı (a) teşhisi
 
 - İnsan sorumlu: Oğuzhan Elmas ("tamam sabaha kadar düzeltmelere devam et, durma benden haber bekleme")
