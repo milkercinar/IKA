@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-08 (12:29)
+Son güncelleme: 2026-12-08 (14:32)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,13 @@ Son güncelleme: 2026-12-08 (12:29)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-08, 14:32) — sahip "tamam durmadan devam et" (~14:15):
+  - **EXP_LOC_006 `develop`'a alındı (15° tepe kilidi adayı `loc-still-accept`).**
+    - 28/29 geçti; hendek bilinen yerde düştü.
+    - Çukur ≥ 0.95 / 1.13 m, `c_below_cliff` 2/5. Eğim 5/5, tepe kilidi 0. Dağ 5/5, tarama 3/3, konum 3/3.
+    - Aday kodu hiç devreye girmedi; kabul gerekçesi mekanizma + birim testleri + gerilemesizlik.
+  - **EXP_NAV_026 (30° etek sıkışması):** 6 eski etek düşüşünün 6'sında da dolgu kilidi izi var. Dolgulu kapıyla 10 eğim koşusunda 0. Ölçüt 15 koşu.
+  - **EXP_NAV_027 (teşhis, kayıtlı çukur ×5) 14:32'de başladı:** dolgulu dönüşe rağmen kilide nasıl giriliyor.
 - Güncel (2026-12-08, 12:29) — sahip "tamam durmadan devam et" (~11:00):
   - **EXP_NAV_025 `develop`'a alındı. Bütün eşikler geçti; uçurum altı 5/5.**
     - **Kök sebep:** `rover_vehicle` harita kapısı dönüşü dolgusuz gövdeyle denetliyordu. Araç burnunu Nav2'nin 0.1 m dolgusunun içine çeviriyordu; Nav2 duran aracı çarpışmada sayıp `spin`/`backup`'ı hemen düşürüyordu.

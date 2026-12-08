@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-08 (12:29)
+- Son güncelleme: 2026-12-08 (14:32)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,13 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-08, 14:32) — sahip "tamam durmadan devam et" (~14:15):
+  - **EXP_LOC_006 `develop`'a alındı (15° tepe kilidi adayı `loc-still-accept`).**
+    - 28/29 geçti; hendek bilinen yerde düştü.
+    - Çukur ≥ 0.95 / 1.13 m, `c_below_cliff` 2/5. Eğim 5/5, tepe kilidi 0. Dağ 5/5, tarama 3/3, konum 3/3.
+    - Aday kodu hiç devreye girmedi; kabul gerekçesi mekanizma + birim testleri + gerilemesizlik.
+  - **EXP_NAV_026 (30° etek sıkışması):** 6 eski etek düşüşünün 6'sında da dolgu kilidi izi var. Dolgulu kapıyla 10 eğim koşusunda 0. Ölçüt 15 koşu.
+  - **EXP_NAV_027 (teşhis, kayıtlı çukur ×5) 14:32'de başladı:** dolgulu dönüşe rağmen kilide nasıl giriliyor.
 - Güncel (2026-12-08, 12:29) — sahip "tamam durmadan devam et" (~11:00):
   - **EXP_NAV_025 `develop`'a alındı. Bütün eşikler geçti; uçurum altı 5/5.**
     - **Kök sebep:** `rover_vehicle` harita kapısı dönüşü dolgusuz gövdeyle denetliyordu. Araç burnunu Nav2'nin 0.1 m dolgusunun içine çeviriyordu; Nav2 duran aracı çarpışmada sayıp `spin`/`backup`'ı hemen düşürüyordu.
