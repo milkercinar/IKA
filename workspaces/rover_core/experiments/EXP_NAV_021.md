@@ -1,0 +1,45 @@
+# EXP_NAV_021: Çukur payı, `min_forward_check_m` 0.5 → 0.6 (aday)
+
+## Deney Başlığı
+
+EXP_NAV_019 seçeneği (a). Harita kapısının en kısa ileri denetimi 0.6 m.
+
+**Kim ve hangi dayanakla:**
+- İnsan sahibi: Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas, 2026-12-08.
+- Dayanak: sahip, gece özetindeki öneriyi "tamam, onaylıyorum. devam et" diye onayladı (~05:30). Öneri: EXP_NAV_020 30° rampayı bozmazsa (a), tam regresyonla.
+- Mod: `SIMULATION_ONLY`.
+- Kontrat değişmez. Yalnız `config/simulation/vehicle_model.yaml`'daki bir yer tutucu değer değişiyor.
+- Güvenlik zinciri gevşemez, sıkılaşır: araç çukur kenarında daha erken durur.
+
+## Bilinenler
+
+- `develop` çukur payı dar: `develop` eşdeğeri koşularda çukur 0.87–0.89 m, hendek 0.80 m görüldü (eşikler 0.92 / 0.81).
+- **EXP_NAV_020 (teşhis, 0.6) çukur ×5:**
+  - çukur 1.16 / 1.01 / 1.25 / 1.09 / 1.04 m;
+  - hendek 0.90 / 0.91 / 0.93 / 1.00 / 1.02 m;
+  - düşme 0, iz 0.
+- `develop` 30° tabanı (37 koşu, tepe kilitleri hariç): yaklaşma çoğunlukla 3.7–4.2 m; 4.5 m üstü 2; etek hedefi düşüşü 4.
+
+## Başlama koşulu (2026-12-08 06:05'te sabit, NAV_020 eğim koşuları 2–5'ten önce)
+
+EXP_NAV_020 eğim ×5 en az 4/5 geçerse aday regresyonu başlar. 30° bölgesindeki düşüşler (yaklaşma > 4.5 m ya da etek hedefi `status 6`) taban oranının üstündeyse, yani 5'te 2 ya da daha fazlaysa, başlamaz ve sahibe sorulur.
+
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-08 06:05; sonra değişmez)
+
+**Dal:** `feature/nav-forward-check-06` = `origin/develop` `58719a2` (renk dalı içinde) + tek satır.
+
+**Liste ve eşikler EXP_LOC_003/005 ile aynı:**
+- `test_sim_terrain_negative` ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz örneği 0.
+- `test_sim_terrain_slopes` ×5 ≥ 4/5.
+- `test_sim_terrain_mountain` ×5 ≥ 4/5.
+- `test_sim_survey_lidar` ×3 ≥ 2/3.
+- `test_sim_localization` ×3 3/3.
+- Birer kez, hepsi geçer: `test_sim_survey_localization`, `test_sim_mapping`, `test_sim_navigation`, `test_sim_terrain_rough`, `test_sim_terrain_slippery`, `test_sim_smoke`, `test_sim_colorized_points`.
+- `test_sim_terrain_ditch` ×1: EXP_LOC_003 sapma kuralı. `a_lane_end` `status 6` (7.8, 0–0.45) çevresinde düşerse gerileme değildir.
+- **Dar geçişler** (ileri denetim büyüyünce en çok etkilenebilecek): `test_sim_terrain_rough` ve `test_sim_survey_lidar` yukarıdaki eşiklerle zaten listede.
+
+Hepsi geçerse `develop`'a alınır ve `DECISIONS.md` madde 4'teki 0.5 değeri güncellenir. Biri düşerse alınmaz.
+
+## Ortam
+
+- Zincir `~/ika_r18_runs/nav021/chain19.sh`, EXP_NAV_020 zinciri (`chain18`) bittikten sonra. `IKA-wt-surv`, bir anda tek Gazebo.
