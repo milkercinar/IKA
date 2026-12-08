@@ -1,5 +1,21 @@
 # Worklog - Rover Core
 
+## 2026-12-08 (16:30–17:07) - Renkli haritada uzak seyreklik ve boşluklar: teşhis, RViz düzeltmesi, EXP_COLOR_018 (alınmadı)
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat (~16:30): "uzak mesafelerde görüntü nokta nokta oluyor seyrekleşiyor ... ekran resmi alıp inceleye inceleye git ... 8den önce çözmeye çalış ... temkinli ... o boşluklar neden var".
+- Çalışan: Oğuzhan Elmas
+- Teşhis:
+  - canlı harita, LiDAR haritası ve 2B harita karşılaştırıldı; tek taramada çevrimdışı neden analizi yapıldı (`~/ika_r18_runs/color1208`);
+  - ayrıntı `experiments/EXP_COLOR_018.md`.
+- Düzeltme: gösterim RViz'i `Flat Squares` (repo dışı `~/ika_r18_runs/demo/demo.rviz`; eski hâli `.bak-1208-points`).
+- Aday: EXP_COLOR_018 (`level_tol`). Ön kayıt 16:48, L1 sapması 16:51 (sonuçtan önce). Sonuç: alınmadı.
+- Hata: 16:51'de `commit -a` aday kodu `develop`'a taşıdı. `6efbcca` ile geri alındı, kayıt yazıldı. Bundan sonra dosyalar tek tek eklenir.
+- Doğrulama:
+  - `rover_colorization` 38/38 (aday dalda);
+  - çevrimdışı oynatma 2×130 + 2×21 tarama;
+  - canlı gösterim tur 4/4, `SIMULATION_ONLY`.
+- Sonraki: sahip isterse tek taramalık canlı görüntü için aday dal.
+
 ## 2026-12-08 (12:29–15:51) - 15° tepe kilidi adayı develop'ta, 30° etek sıkışması giderildi, uçurum altı teşhisi, canlı gösterim
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimatlar:

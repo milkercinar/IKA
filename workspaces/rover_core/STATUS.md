@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-08 (15:51)
+Son güncelleme: 2026-12-08 (17:07)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,18 @@ Son güncelleme: 2026-12-08 (15:51)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-08, 17:07) — sahip (~16:30): "uzak mesafelerde görüntü nokta nokta oluyor seyrekleşiyor ... hala boş görünen yerler var ... o boşluklar neden var":
+  - **"Nokta nokta" = RViz çizimi:** renkli harita sabit 3 piksel noktayla çiziliyordu; veri dolu (görülen yerlerde ≥ %89). Gösterimde `Flat Squares` 0.05 m yapıldı; görüntü kesintisiz, 27–31 fps (`~/ika_r18_runs/demo/cmp_a_points.png` → `cmp_b_squares.png`, `shot_1707_sq.png`).
+  - **Boşluklar fiziksel:**
+    - plato kenarı gölgesi (1.5 m dik kenarın dibini LiDAR da kamera da görmüyor; LiDAR haritası da boş);
+    - ağaç ve kaya gölgeleri;
+    - ~10 m ötesinde halka aralığının 3 m'yi aşması (çukur üstüne sahte zemin boyamamak için bilinçli sınır, gevşetilmedi).
+  - **EXP_COLOR_018 alınmadı:** ince zemin üçgenleri için kenar eğimi testi.
+    - Tek taramada 0–10 m kapsamayı %90'dan %98'e çıkarıyor.
+    - Birikmiş haritada etkisi +0.015; eşik +0.05.
+    - Dal `feature/r17-level-tol` saklandı.
+  - Aday kod 16:51'de `commit -a` ile yanlışlıkla `develop`'a gitti; 16 s sonra normal commit'le geri alındı (`6efbcca`).
+  - Gösterim yeni ayarla açık, tur 4/4.
 - Güncel (2026-12-08, 15:51) — sahip "tamam durmadan devam et" (~14:15), "tamam devam et" (~14:50):
   - **EXP_NAV_026 sonuçlandı: 30° etek sıkışması giderildi.** Dolgulu kapıyla 15 eğim koşusunda etek düşüşü 0 (eskiden 6 düşüşün 6'sında dolgu kilidi). Tepe kilidi 0.
   - **EXP_NAV_027 (teşhis):** `c_below_cliff` düşüşleri karışık.

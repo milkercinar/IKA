@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-08 (15:51)
+- Son güncelleme: 2026-12-08 (17:07)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,18 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-08, 17:07) — sahip (~16:30): "uzak mesafelerde görüntü nokta nokta oluyor seyrekleşiyor ... hala boş görünen yerler var ... o boşluklar neden var":
+  - **"Nokta nokta" = RViz çizimi:** renkli harita sabit 3 piksel noktayla çiziliyordu; veri dolu (görülen yerlerde ≥ %89). Gösterimde `Flat Squares` 0.05 m yapıldı; görüntü kesintisiz, 27–31 fps (`~/ika_r18_runs/demo/cmp_a_points.png` → `cmp_b_squares.png`, `shot_1707_sq.png`).
+  - **Boşluklar fiziksel:**
+    - plato kenarı gölgesi (1.5 m dik kenarın dibini LiDAR da kamera da görmüyor; LiDAR haritası da boş);
+    - ağaç ve kaya gölgeleri;
+    - ~10 m ötesinde halka aralığının 3 m'yi aşması (çukur üstüne sahte zemin boyamamak için bilinçli sınır, gevşetilmedi).
+  - **EXP_COLOR_018 alınmadı:** ince zemin üçgenleri için kenar eğimi testi.
+    - Tek taramada 0–10 m kapsamayı %90'dan %98'e çıkarıyor.
+    - Birikmiş haritada etkisi +0.015; eşik +0.05.
+    - Dal `feature/r17-level-tol` saklandı.
+  - Aday kod 16:51'de `commit -a` ile yanlışlıkla `develop`'a gitti; 16 s sonra normal commit'le geri alındı (`6efbcca`).
+  - Gösterim yeni ayarla açık, tur 4/4.
 - Güncel (2026-12-08, 15:51) — sahip "tamam durmadan devam et" (~14:15), "tamam devam et" (~14:50):
   - **EXP_NAV_026 sonuçlandı: 30° etek sıkışması giderildi.** Dolgulu kapıyla 15 eğim koşusunda etek düşüşü 0 (eskiden 6 düşüşün 6'sında dolgu kilidi). Tepe kilidi 0.
   - **EXP_NAV_027 (teşhis):** `c_below_cliff` düşüşleri karışık.

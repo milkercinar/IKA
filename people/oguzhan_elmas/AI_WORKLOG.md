@@ -4,6 +4,71 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-08 (16:30–17:07) — Renkli haritada uzak seyreklik ve boşluklar: teşhis, RViz düzeltmesi, EXP_COLOR_018 (alınmadı)
+
+- Kayıt durumu: DONE.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~16:30): "simülasyonda gözlemledim, uzak mesafelerde görüntü nokta nokta oluyor seyrekleşiyor. ayrıca hala boş görünen yerler var. ekran resmi alıp inceleye inceleye git ... 8den önce çözmeye çalış. 8-9 arası toplantım var ... temkinli ve inceleye inceleye ilerle. o boşluklar neden var".
+- İstek ve kapsam: R17 renkli haritadaki uzak seyrekliği ve boşlukları açıklamak ve düzeltilebilir olanı düzeltmek. Kapsam yalnız sim gösterimi.
+- Başlangıç durumu: `develop` `0d267ee`; gösterim `demo/develop-1208` açık, tur bitmiş.
+- Ayrıntılı yapılanlar:
+  - **Ekran görüntüsü ve veri:**
+    - RViz görüntüsü (`shot_1636_rviz.png`);
+    - renkli harita, LiDAR 3B haritası ve 2B harita canlı alındı;
+    - kuşbakışı karşılaştırma (`td_1640`, `cmp_lidar.png`, `known_vs_colour.png`).
+  - **Bulgu 1, "nokta nokta":**
+    - RViz `Points` 3 piksel çizimi; veri dolu.
+    - Aynı açıdan iki çekim (`cmp_a_points.png` / `cmp_b_squares.png`): `Flat Squares` 0.05 m kesintisiz, hız aynı.
+    - Gösterim dosyası buna göre değiştirildi.
+  - **Bulgu 2, boşluklar:**
+    - plato dik kenar gölgesi (LiDAR haritasında da boş);
+    - ağaç ve kaya gölgeleri;
+    - LiDAR yerden ~0.59 m yüksekte ve halkalar 0.94° arayla. Platoda ~10 m'de halkalar 3 m'den aralı düşüyor; kod bu aralığı bilerek köprülemiyor.
+    - LiDAR ile kameralar aynı yükseklikte (ilk "kamera alçakta" tahminim yanlıştı).
+  - **Bulgu 3, tek taramada delik:**
+    - Kubbe LiDAR'ın öndeki zemin üçgenleri 1 cm × 1–2 m şeritler. Gürültü bunları 35–40° yatık gösteriyor; üçte ikisi atılıyor.
+    - EXP_COLOR_018 adayı (kenar eğimi testi, `level_tol` 0.05) ön kayıtla sınandı:
+      - L1′ (duruş, 5–10 m) 0.926 → 0.941, eşik +0.05: **geçmedi**;
+      - L2–L5 geçti.
+    - Birikmiş harita gürültü çeşitliliğiyle zaten doluyor. Alınmadı.
+  - **Canlı:** gösterim yeni RViz ayarıyla yeniden açıldı; tur 4/4 ve eve dönüş tamamlandı (`shot_1707_sq.png`).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`:
+    - `workspaces/rover_core/experiments/EXP_COLOR_018.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`;
+    - bu dosya;
+  - `feature/r17-level-tol` (`6a833e8`):
+    - `rover_colorization/dense.py`;
+    - `scripts/r17_live_colorize.py`;
+    - `test/test_dense.py`;
+  - repo dışı:
+    - `~/ika_r18_runs/demo/demo.rviz` (`Flat Squares`);
+    - `~/ika_r18_runs/color1208/*` (analiz ve oynatma araçları).
+- Kararlar ve contract etkisi:
+  - contract değişikliği yok;
+  - `flat_max_edge` 3 m sınırı gevşetilmedi (çukur üstüne sahte zemin boyama riski);
+  - `colorizer_node.py`'ye dokunulmadı.
+- Doğrulama:
+  - birim 38/38 (aday dalda);
+  - çevrimdışı oynatma;
+  - canlı gösterim `SIMULATION_ONLY`.
+- Çalıştırılmayanlar:
+  - L6 canlı hız (L1′ düştü);
+  - `test_sim_colorized_points` (`develop` kodu değişmedi);
+  - fiziksel test.
+- Git teslimi:
+  - `origin/develop`: `aee41eb`, `1a796a6`, `462f70d` (kazayla aday kod), `6efbcca` (geri alma), `f8b39c3`, `3dee30c`, bu kayıtlar;
+  - `feature/r17-level-tol` `origin`'de;
+  - force push yok;
+  - `main` dokunulmadı.
+- Açık riskler ve TBD:
+  - uzak düz zemin (~10 m+) tek konumdan renklenemez; ancak tank yaklaşınca dolar;
+  - plato kenarı dibi ancak tank aşağı inerse görülür;
+  - K1 değerlendirmesi eski dokuyu okuyor (mutlak değer düşük; karşılaştırma geçerli).
+- Sonraki adım: sahip toplantıdan sonra gösterime bakar. İsterse tek taramalık canlı görüntü için aday dal sahip kararıyla alınabilir.
+- Handoff ve bağımlılıklar: yok.
+
 ## 2026-12-08 (12:29–15:51) — 15° tepe kilidi adayı `develop`'ta, 30° etek sıkışması giderildi, uçurum altı teşhisi, canlı gösterim
 
 - Kayıt durumu: DONE (LOC_006, NAV_026); uçurum altı ve hendek şeridi sahip kararı bekliyor.
