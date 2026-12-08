@@ -49,3 +49,27 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 ## Ortam
 
 - Zincir `~/ika_r18_runs/loc005/chain17.sh`, EXP_LOC_004 zinciri (`chain16`) bittikten sonra. `IKA-wt-edges`, bir anda tek Gazebo.
+
+## Sonuç (2026-12-08 05:03): **GEÇMEDİ** (çukur mesafesi), `develop`'a alınmadı
+
+`~/ika_r18_runs/loc005/reg` (kod `3a3590c` = `8e3f792` + yalnız kayıt; 02:51–05:03).
+
+| Test | Sonuç | Eşik |
+|---|---|---|
+| eğim ×5 | 5/5; tepe kilidi 0 (L2) | ≥ 4/5 |
+| çukur ×5 | 5/5 geçti; çukur **0.87** / 1.32 / 1.09 / 1.21 / 1.17 m, hendek **0.80** / 1.07 / 0.97 / 0.98 / 0.98 m; düşme 0, iz örneği 0 | 5/5, ≥ 0.92 / ≥ 0.81 m — **düştü** (koşu 1) |
+| dağ ×5 | 4/5. Koşu 1'de zirve ve dönüş SUCCEEDED, ama kapanışta `parameter_bridge` çöktü (-11) | ≥ 4/5 |
+| tarama ×3 | 3/3 | ≥ 2/3 |
+| konum ×3 | 3/3 | 3/3 |
+| tarama-konum, eşleme, gezinme, pürüz, kaygan, duman, renkli noktalar | geçti | geçer |
+| hendek şeridi | `a_lane_end` `status 6`, harita (8.00, 0.00). `develop` (7.77, 0.38) ve LOC_003 (7.89, 0.00) ile aynı nokta ve şekil | sapma kuralı: gerileme değil |
+| L3 | `standing still: accepting` 28 testin hiçbirinde yok | sayım |
+
+**Yorum:**
+- **Aday kodu bu dizide hiç devreye girmedi** (0 duruşta kabul). Davranış `develop` ile aynıydı.
+- Düşüş, `develop`'un dar çukur payından geliyor (EXP_NAV_019): koşu 1 0.87 / 0.80 m.
+  - Bu, `develop` eşdeğeri serilerde bu eşiğin altında kalan beşinci ölçüm: 0.89, 0.90, 0.96 hendek 0.83, 0.87 / 0.80.
+  - Hendek 0.80 m, şimdiye kadarki en düşük hendek mesafesi. İz örneği yine 0.
+- Bu seride tepe kilidi çıkmadığı için adayın faydası simülasyonda gösterilmedi. EXP_LOC_004 ve 005 boyunca 15 eğim koşusunda kilit 0.
+- **Sonuç:** çukur payı sorunu çözülmeden (sahip kararı, EXP_NAV_019 / EXP_NAV_020) bu ve sonraki adaylar standart regresyonu güvenilir biçimde geçemez.
+- Aday dalı `feature/loc-still-accept` korunuyor. Çukur payı kararından sonra aynı listeyle yeniden denenebilir.
