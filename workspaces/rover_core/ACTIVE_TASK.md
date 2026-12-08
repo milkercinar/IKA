@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-07 (07:30)
+- Son güncelleme: 2026-12-08 (05:15)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,37 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-08, 05:15):
+  - **15° tepe kilidi adayı (`feature/loc-still-accept`) alınmadı:**
+    - EXP_LOC_004 L1 düştü: eğim 8/10, iki 30° düşüşü, aday devrede değildi.
+    - EXP_LOC_005 standart regresyonda yalnız çukur koşusu 1 0.87 / 0.80 m ile düştü (`develop` payı); aday 28 testte hiç devreye girmedi.
+  - **Çukur payı artık ana engel:** sahibin eşiği gevşetilmeden hiçbir aday güvenilir biçimde geçemiyor. EXP_NAV_020 (teşhis, `min_forward_check_m` 0.6) veri topluyor; karar sahibin.
+- Güncel (2026-12-08, 02:00) — gece devamı ("sabaha kadar düzeltmelere devam et"):
+  - **EXP_NAV_018 sonuçlandı (`develop` `e296a9a`):** doğuşta afallama 0/10, eğim 10/10.
+    - Doğuşta merkez hücre maliyeti hep 0; hipotez desteklenmedi.
+    - NavFn satırları, hedef henüz bilinmeyen bölgedeyken ilk 0.7–1.6 s'de çıkıyor ve kendiliğinden düzeliyor. Aday açılmadı.
+  - **Renk gösterimi hazır:** `start_demo.sh` artık `IKA-wt-int` (`demo/colour-loc3`) kullanıyor: `develop` titreme düzeltmesi + R17 renk dalı.
+    - Canlı kontrol 01:30–01:35 (3 hedef SUCCEEDED, ekran görüntüleri `~/ika_r18_runs/color017/live_demo/`).
+  - **15° tepe kilidinin teşhisi (EXP_LOC_004):**
+    - Tırmanışta palet kayıyor; tepede GLIM düzeltmesi 0.56–0.74 m'de sabit kalıyor.
+    - Tek adım sınırı, makullük bütçesi ve "yerinde dönerken tut" kuralı düzeltmeyi bırakmıyor.
+    - Harita kapısı kaymış konumla platform kenarını dönüş alanında görüyor ve her dönüşü sıfırlıyor.
+  - **Aday `feature/loc-still-accept` (`8e3f792`):** araç 3 s duruyorsa ve son 20 düzeltme 5 cm içinde aynıysa, düzeltme kabul edilir. Üst sınır 1 m; her duruşta bir kez.
+    - Birim testleri 22/22.
+    - Ön kayıt 01:00. `chain16`: eğim ×10 (≥ 9/10, tepe kilidi 0), sonra tam regresyon.
+- Güncel (2026-12-08, 00:30) — Oğuzhan (2026-12-07 14:20): "Lidar renklendirme ve haritalama şu an rezalet durumda ... tank olduğu yerde kımıldıyor ... Benden onay bekleme, git ve düzelt"; sonra "sabaha kadar düzeltmelere devam et":
+  - **Titreme düzeltildi ve `develop`'ta (EXP_LOC_003).**
+    - Sebep: GNSS hizalandıktan sonra ofset süzgecinin rastgele yürüyüşü. Duran tank 24–27 cm geziniyordu.
+    - `lio_map_bridge` dururken yalnız GNSS ofsetini tutuyor; duruşta 0.3 cm. GLIM düzeltmesi ve kapılar değişmedi.
+    - Regresyonun bütün eşikleri geçti.
+  - **Renklendirme düzeltildi, `develop`'a alınmadı (sahip kararı, EXP_COLOR_017).**
+    - Dal `feature/r17-color-quality`; gösterim `~/ika_r18_runs/demo/start_demo.sh` (dokulu dünya, plato başlangıcı).
+    - K6 düştü: çukur 4/5 ve hendek şeridi. İkisi de `develop`'un kendi sonuçları; testlerin gördüğü kod `develop` ile aynı.
+    - Kamera konumu ve modeli değişmedi (C2q).
+  - **`develop` taban sorunları:**
+    - çukur payı dar: 0.89 m'de testin dikdörtgen izi değiyor (EXP_NAV_019, karar sahipte);
+    - 15° tepede GLIM düzeltmesinin reddiyle kilitlenme (yeni, teşhis edilecek);
+    - hendek şeridi sürekli düşüyor (bilinen).
 - Güncel (2026-12-07, 07:30):
   - **EXP_NAV_017 son: GEÇMEDİ.**
     - Eğim 10/10, ama dağ 6/10: dört koşuda kuzey yolu kilidi. Geri çekilme çalıştı; planlayıcı aracı yine aynı yola yolladı.
