@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-08 (07:24)
+- Son güncelleme: 2026-12-08 (08:46)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,16 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-08, 08:46) — sahip "Yalnız çukur kenarına pay" (~07:30), "tamam durmadan devam et" (07:46):
+  - **EXP_NAV_023 (0.2 m negatif tehlike payı, ölümcül) alınmadı:**
+    - Çukur 0.97–1.11 m, hendek 1.09–1.25 m; payı açtı.
+    - Ama `c_below_cliff` 1/5 (`develop` 17/26). Ek kural 08:00'de, koşu 3 sonucu okunmadan yazıldı: en az 2/5.
+  - **Kök sebep (EXP_NAV_022 kaydı):**
+    - Araç çukur yanında dururken yerinde döndü. Burnu ölümcül hücreye 0.08 m yaklaştı; bu, Nav2 dolgusunun (0.1 m) içi.
+    - Nav2 duran aracı çarpışmada sayıyor; `spin` ve `backup` hemen düşüyor.
+    - `rover_vehicle` kapısı dönüşü dolgusuz gövdeyle denetliyor. Bu uyumsuzluk `develop`'taki ~%35 `c_below_cliff` düşüşünü de açıklıyor.
+  - **EXP_NAV_024 (pay, aracın 1 m çevresinde eklenmez)** çukur ×5'i geçti: çukur ≥ 0.95, hendek ≥ 0.96, `c_below_cliff` 2/5. Liste sürüyor.
+  - **EXP_NAV_025 (pay + kapıda dolgulu dönüş taraması, ön kayıt 08:26)** sırada. Kapı sıkılaşır, gevşemez.
 - Güncel (2026-12-08, 07:24) — sahip "tamam, onaylıyorum. devam et" (~05:30):
   - **R17 renk dalı `develop`'ta (`58719a2`, sahip kararı).** Kamera düzeni değişmedi (C2q); dokular yalnız gösterim dünyasında.
   - **Çukur payı:**

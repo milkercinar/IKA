@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-08 (07:24)
+Son güncelleme: 2026-12-08 (08:46)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,16 @@ Son güncelleme: 2026-12-08 (07:24)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-08, 08:46) — sahip "Yalnız çukur kenarına pay" (~07:30), "tamam durmadan devam et" (07:46):
+  - **EXP_NAV_023 (0.2 m negatif tehlike payı, ölümcül) alınmadı:**
+    - Çukur 0.97–1.11 m, hendek 1.09–1.25 m; payı açtı.
+    - Ama `c_below_cliff` 1/5 (`develop` 17/26). Ek kural 08:00'de, koşu 3 sonucu okunmadan yazıldı: en az 2/5.
+  - **Kök sebep (EXP_NAV_022 kaydı):**
+    - Araç çukur yanında dururken yerinde döndü. Burnu ölümcül hücreye 0.08 m yaklaştı; bu, Nav2 dolgusunun (0.1 m) içi.
+    - Nav2 duran aracı çarpışmada sayıyor; `spin` ve `backup` hemen düşüyor.
+    - `rover_vehicle` kapısı dönüşü dolgusuz gövdeyle denetliyor. Bu uyumsuzluk `develop`'taki ~%35 `c_below_cliff` düşüşünü de açıklıyor.
+  - **EXP_NAV_024 (pay, aracın 1 m çevresinde eklenmez)** çukur ×5'i geçti: çukur ≥ 0.95, hendek ≥ 0.96, `c_below_cliff` 2/5. Liste sürüyor.
+  - **EXP_NAV_025 (pay + kapıda dolgulu dönüş taraması, ön kayıt 08:26)** sırada. Kapı sıkılaşır, gevşemez.
 - Güncel (2026-12-08, 07:24) — sahip "tamam, onaylıyorum. devam et" (~05:30):
   - **R17 renk dalı `develop`'ta (`58719a2`, sahip kararı).** Kamera düzeni değişmedi (C2q); dokular yalnız gösterim dünyasında.
   - **Çukur payı:**
