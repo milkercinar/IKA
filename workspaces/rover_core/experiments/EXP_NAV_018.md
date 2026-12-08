@@ -43,7 +43,7 @@ Sonuca göre ayrı bir aday deneyi önceden kaydedilir.
   - `IKA-wt-r12` yerine `IKA-wt-surv` worktree'sinde, EXP_LOC_003 regresyonundan sonra.
 - Ön kayıt değişmedi.
 
-## Sonuç (2026-12-08 01:45): doğuşta afallama yeniden çıkmadı (0/10); merkez hücre hipotezi desteklenmedi
+## Sonuç (2026-12-08 01:31): doğuşta afallama yeniden çıkmadı (0/10); merkez hücre hipotezi desteklenmedi
 
 `develop` `e563adf`, `~/ika_r18_runs/nav018/slopes` (00:13–01:30), kayıt `nav018/bag` (627 MB). Çözümleme betiği `nav018/analyse_spawn.py`: günlük zamanları, kayıttaki ilk `/plan`, `/localization/pose` ve `/global_costmap/costmap`.
 

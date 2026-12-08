@@ -18,7 +18,7 @@ Durma mesafesini büyütmek payı tek başına açmadı. Araç kenara her yakla�
 - Dayanak: sahibin "tamam, onaylıyorum. devam et" onayı (~05:30) ve çukur payı kararı.
 - Mod: `SIMULATION_ONLY`.
 
-## Ön kayıt (2026-12-08 07:15, koşulardan önce sabit)
+## Ön kayıt (2026-12-08 06:59, koşulardan önce sabit)
 
 - **Yalnız teşhis; aday yok, karar ölçütü yok.**
 - **Kod:** `origin/develop` (`6470044`; `min_forward_check_m` 0.5, renk dalı içinde). Worktree `IKA-wt-pits`.

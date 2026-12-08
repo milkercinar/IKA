@@ -52,7 +52,7 @@ Araç dururken birkaç cm içinde sabit kalan bir düzeltme, GLIM'in durağan bi
 - kayan (2 cm/güncelleme), sallanan (0.15 m) ve dönen adaylar reddedilir;
 - `still_for` duruş süresini sayar ve harekette sıfırlanır.
 
-## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-08 01:00; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-08 00:49; sonra değişmez)
 
 **Hipotez:** aday, tepe kilidini kaldırır ve başka testlerde gerileme yapmaz.
 
@@ -106,4 +106,4 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz; sonuç ve sebep ya
 
 **Ön kayıt hatası (dürüst not):** L1 eşiği `develop`'un 30° düşüş oranını hesaba katmadı. Son 29 `develop` eşdeğeri eğim koşusunda bu oran 4/29; o oranla ≥ 9/10 olasılığı yaklaşık %58. Sonuç değiştirilmez.
 
-**Devam:** aynı kod, standart aday regresyonuyla EXP_LOC_005'te (ön kayıt 02:20, bu sonuçtan önce yazıldı). Bu seride tepe kilidi çıkmadığı için adayın faydası burada gösterilmedi.
+**Devam:** aynı kod, standart aday regresyonuyla EXP_LOC_005'te (ön kayıt 02:06, bu sonuçtan önce yazıldı). Bu seride tepe kilidi çıkmadığı için adayın faydası burada gösterilmedi.

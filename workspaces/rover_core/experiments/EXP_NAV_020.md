@@ -14,7 +14,7 @@ EXP_NAV_019'un (a) seçeneğinin etkisini ölçmek: harita kapısının en kısa
 - Mod: `SIMULATION_ONLY`.
 - Kontrat değişmez.
 
-## Ön kayıt (2026-12-08 04:05, koşulardan önce sabit)
+## Ön kayıt (2026-12-08 03:46, koşulardan önce sabit)
 
 - **Yalnız teşhis; aday değil, karar ölçütü yok, `develop`'a alınmaz.**
   - EXP_NAV_019'da (a) "güvenlik zincirine dokunur, sahip kararı" diye yazıldı; bu değişmez.
