@@ -36,3 +36,33 @@ Sonuca göre ayrı bir aday deneyi önceden kaydedilir. Örnekler: kenarda tehli
 ## Ortam
 
 - Zincir `~/ika_r18_runs/nav022/chain20.sh`. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-08 07:42): yakın geçiş önden değil yandan; harita kapısı doğru davranıyor
+
+`develop` `dc40ad6` (0.5 m), `~/ika_r18_runs/nav022` (06:59–07:22), kayıt `nav022/bag`.
+
+**Koşular:** çukur ×3 geçti.
+- Çukur 1.15 / 1.28 / 1.11 m, hendek 0.98 / 1.05 / 1.03 m.
+- Bu seride eşik altı yakın geçiş olmadı.
+
+**Çözümleme betikleri:** `nav022/{analyse_edge.py,rim.py,closest.py}`.
+
+**Bulgular:**
+1. **Kenar hücreleri gerçek kenarın dışından başlıyor (`rim.py`).** Çukur ve hendek çevresindeki ölümcül hücrelerin en dıştakisi, gerçek kenarın (manifest poligonu, harita çerçevesi) 0.5–0.95 m dışında.
+   - Hücrelerin yaklaşık %60'ı kenarın dışında.
+   - Harita temkinli; kenar "içeriden" başlamıyor.
+2. **H1 (kenar titremesi) desteklenmedi (`analyse_edge.py`).** Araç dururken önündeki ölümcül hücre mesafeleri harita güncellemeleri (~1.4 s) boyunca büyük ölçüde sabit.
+   - İlk bakışta "0.15 m'de tehlikeye rağmen ileri izin" gibi görünen durum, kapının izinin (yarı genişlik 0.386 m) dışındaki bir hücreydi. Kapı doğru davrandı.
+3. **En yakın an yandan (`closest.py`).** Altı en-yakın-anın beşinde kenar, aracın baş yönüne göre 84–95°'de (yanında); yalnız birinde 26°'de (önünde).
+   - Yayımlanan mesafeler testin gerçek değerleriyle uyumlu: 1.17 / 1.27 / 1.17 m, gerçek 1.15 / 1.28 / 1.11 m.
+4. **Pay hesabı:** yandan geçişte `base_link`–kenar ≈ ölümcül sınırın kenara uzaklığı (en az ~0.5 m) + gövde yarı genişliği (0.386 m) ≈ 0.9 m. Görülen eşik altı değerler 0.87–0.90 m (EXP_NAV_019/021, EXP_LOC_005).
+5. **H2 (konum kayması):** `d_in_pit` konum hataları 0.10 / 0.08 / 0.08 m. Yandan payı birkaç santim etkiler, tek başına açıklamaz.
+6. **H3 (önbellek/rampa):** ileri yöndeki yakın geçişlerle ilgili; bu bulgulara göre asıl yakın geçiş yandan olduğu için ikincil.
+
+**Yorum:**
+- EXP_NAV_021'deki "sürünme" ileri yöndeki yaklaşmalardı. Asıl eşik altı mesafeler yandan geçişlerde oluşuyor. Bu yüzden `min_forward_check_m` (yalnız ileriyi denetler) payı tek başına açmadı.
+- Yandan payı belirleyen ayarlar:
+  - Nav2 maliyet haritası şişirmesi (`inflation_radius`, `cost_scaling_factor`);
+  - ölümcül sınırın kenar dışına taşma miktarı;
+  - planlayıcının hedefi çukurun içinde olduğunda kenar boyunca dolaşması.
+- Bu ayarları değiştirmek dar geçişleri (iki engel arası geçiş, sahibin istediği) zorlaştırabilir. Seçim sahibindir.
