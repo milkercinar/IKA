@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-08 (14:32)
+- Son güncelleme: 2026-12-08 (15:51)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,19 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-08, 15:51) — sahip "tamam durmadan devam et" (~14:15), "tamam devam et" (~14:50):
+  - **EXP_NAV_026 sonuçlandı: 30° etek sıkışması giderildi.** Dolgulu kapıyla 15 eğim koşusunda etek düşüşü 0 (eskiden 6 düşüşün 6'sında dolgu kilidi). Tepe kilidi 0.
+  - **EXP_NAV_027 (teşhis):** `c_below_cliff` düşüşleri karışık.
+    - Kapı dönüşü kesiyor, ya da uçurum bölgesinde plan yok.
+    - Ya da çukur kenarı yakından görülünce sonradan işaretleniyor ve Nav2 dolgusuna değiyor (dolgu kilidi).
+    - Dolgulu kapıyla toplam 9/15 (eski 17/26). Test vazgeçmeye izin veriyor; yeni aday açılmadı.
+  - **Canlı gösterim (15:45–15:50, `demo/develop-1208` = `develop`):**
+    - tur 4/4 tamamlandı;
+    - renkli harita temiz (`~/ika_r18_runs/demo/shot_1208a.png`, `shot_1208b.png`);
+    - duruşta konum 0.1 cm içinde.
+  - **Sahip kararı bekleyenler:**
+    - hendek şeridi (0.3 m dar yarık, paletler aşar ama harita ölümcül sayıyor; geçilebilir saymak güvenlik anlamını değiştirir);
+    - `c_below_cliff` için yaklaşma yolunu kısaltmak (30° yaklaşmayı 4.5 m sınırına iter).
 - Güncel (2026-12-08, 14:32) — sahip "tamam durmadan devam et" (~14:15):
   - **EXP_LOC_006 `develop`'a alındı (15° tepe kilidi adayı `loc-still-accept`).**
     - 28/29 geçti; hendek bilinen yerde düştü.

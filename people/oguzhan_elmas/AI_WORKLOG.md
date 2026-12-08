@@ -4,6 +4,72 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-08 (12:29–15:51) — 15° tepe kilidi adayı `develop`'ta, 30° etek sıkışması giderildi, uçurum altı teşhisi, canlı gösterim
+
+- Kayıt durumu: DONE (LOC_006, NAV_026); uçurum altı ve hendek şeridi sahip kararı bekliyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar:
+  - "tamamdır devam et" (~12:31);
+  - "tamam devam et. durma" (~13:48);
+  - "ne kadar işimiz kaldı. akşam 8e kadar yetişir mi." (~14:14);
+  - "tamam durmadan devam et." (~14:15);
+  - "tamam devam et." (~14:50).
+- İstek ve kapsam: iş sırasını sürdürmek: 15° tepe kilidi, 30° etek sıkışması, kalan açıklar.
+- Başlangıç durumu: `develop` `b175a2d` (EXP_NAV_025 yeni alınmıştı).
+- Ayrıntılı yapılanlar:
+  - **EXP_LOC_006 (ön kayıt 12:30):** `feature/loc-still-accept-2` = `develop` + `8e3f792`.
+    - 28/29 geçti; hendek bilinen yerde düştü.
+    - Çukur ≥ 0.95 m, uçurum altı 2/5, eğim 5/5, dağ 5/5, tarama 3/3, konum 3/3.
+    - Aday hiç devreye girmedi.
+    - `develop`'a alındı (`c2d6ddd`).
+  - **EXP_NAV_026 (ölçüt 12:32'de, veriden önce):**
+    - 30° etek düşüşlerinin 6/6'sında "backup failed" ×3 izi (dolgu kilidi);
+    - dolgulu kapıyla 15 koşuda 0 → giderildi (`878a562`).
+  - **EXP_NAV_027 (ön kayıt 12:41, kayıtlı çukur ×5):**
+    - `c_below_cliff` 2/5;
+    - düşüş yolları: kapının haklı dönüş kesmesi; uçurum bölgesinde plan yok; çukur kenarının yakından sonradan işaretlenip Nav2 dolgusuna değmesi;
+    - dolgulu kapıyla toplam 9/15 (eski 17/26);
+    - aday açılmadı (`ca2f56d`).
+  - **Canlı gösterim:**
+    - `IKA-wt-int` → `demo/develop-1208` (= `develop`), `start_demo.sh` güncellendi;
+    - tur 4/4 tamamlandı;
+    - ekran görüntüleri `~/ika_r18_runs/demo/shot_1208a.png`, `shot_1208b.png`;
+    - duruşta konum 0.1 cm içinde;
+    - gösterim açık bırakıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`'ta:
+    - `ros2_ws/src/rover_navigation/scripts/lio_map_bridge.py`;
+    - `ros2_ws/src/rover_navigation/test/test_lio_map_bridge.py`;
+    - `workspaces/rover_core/experiments/{EXP_LOC_006,EXP_NAV_026,EXP_NAV_027}.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`;
+    - bu dosya;
+  - repo dışı:
+    - `~/ika_r18_runs/{loc006/chain24.sh,nav027/chain25.sh,nav026/chain26.sh}`;
+    - `nav027/ana/{trap.py,source.py}`;
+    - `demo/start_demo.sh`.
+- Kararlar ve contract etkisi:
+  - contract değişikliği yok;
+  - güvenlik zinciri gevşetilmedi;
+  - yaklaşma kısaltma ve dar yarık geçişi bilerek koşulmadı (sahip kararı).
+- Doğrulama:
+  - doğrulayıcılar 6/6; birim 57/57;
+  - Gazebo `SIMULATION_ONLY`: LOC_006 29 test, NAV_027 çukur ×5, NAV_026 eğim ×5, canlı gösterim.
+- Çalıştırılmayanlar:
+  - LOC_006 alımından sonra `develop` üzerinde ayrı tam regresyon (kod aday ile aynı);
+  - fiziksel test.
+- Git teslimi:
+  - `origin/develop` hızlı ileri (`c2d6ddd` → `ca2f56d` → `878a562` → bu kayıtlar);
+  - `feature/loc-still-accept-2` `origin`'de;
+  - `main` dokunulmadı.
+- Açık riskler ve TBD:
+  - `c_below_cliff` ~%60 (test vazgeçmeye izin veriyor);
+  - hendek şeridi her seride düşüyor (tasarım kararı);
+  - hendek dönüşünde odometri birikimi (LOC_006'da 0.5 m);
+  - `parameter_bridge` kapanışta ara sıra çöküyor.
+- Sonraki adım: sahibe iki karar sorusu (hendek şeridi, yaklaşma kısaltma); onaya kadar `parameter_bridge` çökmesi teşhisi.
+- Handoff ve bağımlılıklar: yok.
+
 ## 2026-12-08 (07:24–12:29) — çukur payı ve uçurum altı: EXP_NAV_024 ve EXP_NAV_025 `develop`'ta
 
 - Kayıt durumu: DONE (çukur payı); sıradaki iş 15° tepe kilidi.

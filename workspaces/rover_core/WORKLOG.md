@@ -1,5 +1,23 @@
 # Worklog - Rover Core
 
+## 2026-12-08 (12:29–15:51) - 15° tepe kilidi adayı develop'ta, 30° etek sıkışması giderildi, uçurum altı teşhisi, canlı gösterim
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimatlar:
+  - "tamamdır devam et" (~12:31);
+  - "tamam devam et. durma" (~13:48);
+  - "tamam durmadan devam et." (~14:15);
+  - "tamam devam et." (~14:50).
+- Çalışan: Oğuzhan Elmas
+- Yapılanlar:
+  - **EXP_LOC_006:** `loc-still-accept` yeni `develop` üzerinde standart listeyle. 28/29; aday hiç devreye girmedi. `develop`'a alındı.
+  - **EXP_NAV_026:** 30° etek düşüşlerinin 6'sında da dolgu kilidi izi. Dolgulu kapıyla 15 koşuda 0 → giderildi.
+  - **EXP_NAV_027 (kayıtlı teşhis):** `c_below_cliff` düşüşleri üç farklı yoldan geliyor; biri sonradan işaretlenen kenar hücresiyle dolgu kilidi. Aday açılmadı.
+  - **Canlı gösterim** güncel `develop`'tan: tur 4/4, renk temiz, duruşta 0.1 cm.
+- Doğrulama:
+  - doğrulayıcılar 6/6; `test_lio_map_bridge` + `test_terrain_hazards` 57/57;
+  - Gazebo `SIMULATION_ONLY`: LOC_006 29 test, NAV_027 çukur ×5 + kayıt, NAV_026 eğim ×5, canlı gösterim.
+- Sonraki: sahip kararları (hendek şeridi, yaklaşma kısaltma); `parameter_bridge` kapanış çökmesi.
+
 ## 2026-12-08 (07:24–12:29) - çukur payı ve uçurum altı çözüldü: EXP_NAV_024 ve EXP_NAV_025 develop'ta
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimatlar:

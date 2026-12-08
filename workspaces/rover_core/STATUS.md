@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-08 (14:32)
+Son güncelleme: 2026-12-08 (15:51)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,19 @@ Son güncelleme: 2026-12-08 (14:32)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-08, 15:51) — sahip "tamam durmadan devam et" (~14:15), "tamam devam et" (~14:50):
+  - **EXP_NAV_026 sonuçlandı: 30° etek sıkışması giderildi.** Dolgulu kapıyla 15 eğim koşusunda etek düşüşü 0 (eskiden 6 düşüşün 6'sında dolgu kilidi). Tepe kilidi 0.
+  - **EXP_NAV_027 (teşhis):** `c_below_cliff` düşüşleri karışık.
+    - Kapı dönüşü kesiyor, ya da uçurum bölgesinde plan yok.
+    - Ya da çukur kenarı yakından görülünce sonradan işaretleniyor ve Nav2 dolgusuna değiyor (dolgu kilidi).
+    - Dolgulu kapıyla toplam 9/15 (eski 17/26). Test vazgeçmeye izin veriyor; yeni aday açılmadı.
+  - **Canlı gösterim (15:45–15:50, `demo/develop-1208` = `develop`):**
+    - tur 4/4 tamamlandı;
+    - renkli harita temiz (`~/ika_r18_runs/demo/shot_1208a.png`, `shot_1208b.png`);
+    - duruşta konum 0.1 cm içinde.
+  - **Sahip kararı bekleyenler:**
+    - hendek şeridi (0.3 m dar yarık, paletler aşar ama harita ölümcül sayıyor; geçilebilir saymak güvenlik anlamını değiştirir);
+    - `c_below_cliff` için yaklaşma yolunu kısaltmak (30° yaklaşmayı 4.5 m sınırına iter).
 - Güncel (2026-12-08, 14:32) — sahip "tamam durmadan devam et" (~14:15):
   - **EXP_LOC_006 `develop`'a alındı (15° tepe kilidi adayı `loc-still-accept`).**
     - 28/29 geçti; hendek bilinen yerde düştü.
