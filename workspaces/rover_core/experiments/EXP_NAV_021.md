@@ -62,6 +62,6 @@ Hepsi geçerse `develop`'a alınır ve `DECISIONS.md` madde 4'teki 0.5 değeri g
 
 **Gözlem (koşu 3 günlüğü):**
 - `d_in_pit` ayağında harita kapısı ileri hareketi üç kez durdurdu: "mapped hazard ahead" sırayla (2.6, −4.6), (2.4, −4.6), (2.2, −4.6).
-- Her durdurmadan sonra kapı yeniden izin verdi ve araç her seferinde yaklaşık 0.2 m sokuldu.
+- Aradaki Nav2 kurtarmaları: birinciden sonra `wait` (7 s), ikinciden sonra `backup`. Geri çekildikten sonra bile bir sonraki yaklaşmada kapı aracı yaklaşık 0.2 m daha ileride durdurdu; her yaklaşmada araç biraz daha sokuldu.
 - O ayakta konum hatası 0.10 m.
 - **Yorum (doğrulanmadı):** pay yalnız durma mesafesiyle (0.5 ya da 0.6 m) açılmıyor. Kenara sürünme, kapının bırakmasından geliyor. Olası sebep: çukur kenarı hücrelerinin geçilebilirlik haritasında tehlike ile geçilebilir arasında gidip gelmesi. EXP_NAV_022'de kayıtla incelenecek.
