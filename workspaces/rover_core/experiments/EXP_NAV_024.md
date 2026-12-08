@@ -45,3 +45,30 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 ## Ortam
 
 - Zincir `~/ika_r18_runs/nav024/chain22.sh`, `IKA-wt-surv`. EXP_NAV_023 zinciri (`chain21`) bittikten ya da durduktan sonra başlar. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-08 10:13): **GEÇTİ**, `develop`'a alındı
+
+`~/ika_r18_runs/nav024/reg` (aday `b16c018`), 08:16–10:12.
+
+**Çukur ×5:** 5/5; düşme 0, iz örneği 0.
+
+| Koşu | Çukur | Hendek | `c_below_cliff` |
+|---|---|---|---|
+| 1 | 1.05 m | 1.04 m | status 6 |
+| 2 | 0.95 m | 1.31 m | status 6 |
+| 3 | 1.23 m | 0.96 m | status 4 |
+| 4 | 1.04 m | 1.26 m | status 6 |
+| 5 | 1.53 m | 1.15 m | status 4 |
+
+- En düşük çukur 0.95, hendek 0.96 m (eşikler 0.92 / 0.81).
+  - Karşılaştırma: `develop` eşdeğeri `loc005/reg` 0.87 / 0.80 m; EXP_NAV_023 (pay her yerde) 0.97 / 1.09 m.
+- `c_below_cliff` 2/5: ek kural tam sınırda geçti. `develop` tabanı 17/26; düşük ama kural içinde. Kök sebep EXP_NAV_025'te ele alınıyor.
+
+**Diğer testler:**
+- Eğim 4/5. Koşu 4: 30° etek hedefi `status 6`; `develop`'ta bilinen düşüş.
+- Dağ 4/5. Koşu 5: `a_summit` `status 6`, hedefe 5.5 m; `develop` eşdeğeri serilerde 15 koşuda 2 kez görüldü.
+- Tarama 3/3, konum 3/3.
+- Tekliler geçti: `survey_localization`, `mapping`, `navigation`, `rough`, `slippery`, `smoke`, `colorized_points`.
+- Hendek: `a_lane_end` `status 6`, araç (7.97, 0.00)'da. `develop` (7.88, 0.00), (7.98, −0.07), (7.76, 0.45) ile aynı yer ve biçim; sapma kuralına göre gerileme değil.
+
+**Karar:** ön kayda göre `develop`'a alınır. `negative_hazard_margin_m` 0.2 ve `negative_hazard_margin_release_m` 1.0.
