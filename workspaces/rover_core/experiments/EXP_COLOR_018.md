@@ -70,7 +70,7 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz; sonuç yazılır.
 - Diğer ölçütler (L2–L7) değişmedi; tam kayıtla ölçülür.
 - **Bilinen önyargı:** keşifteki tek taramada (\`cap_1700\`, canlı gösterim, başka bir duruş yeri) 0–10 m kapsamasının 0.90'dan 0.98'e çıktığı görülmüştü. L1′ bu bilgiyle seçildi. Sayı yine de ayrı bir kayıttan ve ayrı bir yerden ölçülüyor.
 
-## Sapma: aday kod yanlışlıkla \`develop\`'a gitti ve geri alındı (16:52)
+## Sapma: aday kod yanlışlıkla \`develop\`'a gitti ve geri alındı (16:51)
 
 - \`462f70d\` yalnız L1 sapma kaydını taşımalıydı. \`git commit -a\` sınanmamış aday kodu da aldı: \`dense.py\` \`level_tol\`, \`r17_live_colorize.py --level-tol 0.05\` ve test.
 - Bir dakika içinde \`6efbcca\` ile geri alındı (normal commit, force push yok). \`develop\`'ta kod \`1a796a6\` ile aynı.
