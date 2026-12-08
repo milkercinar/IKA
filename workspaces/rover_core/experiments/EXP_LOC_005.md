@@ -25,7 +25,7 @@ LOC_004'ün sonucu değiştirilmez: "geçmedi" olarak kalır.
 
 Bu deney, LOC_004'ün eşiğini gevşetmez. Bütün `develop` adaylarına uygulanan standart listeyi kullanır; eşikler LOC_004 verisine göre seçilmedi, EXP_LOC_001–003 ile birebir aynıdır. Ek olarak tepe kilidi ölçütü vardır.
 
-## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-08 02:20; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-08 02:06; sonra değişmez)
 
 **Dal:** `feature/loc-still-accept` (`8e3f792`, `develop` `f5b99d3` + aday). `develop` sonra yalnız kayıt dosyalarıyla ilerledi.
 
