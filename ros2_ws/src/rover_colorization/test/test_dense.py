@@ -45,29 +45,6 @@ def test_grid_mesh_keeps_level_ground_and_drops_the_jump_to_a_wall():
     assert np.all(e.max(1) <= 0.2 + 0.03 * r + 1e-9)    # no triangle bridges the ground/wall jump
 
 
-def sliver_scan(step=0.0, noise=0.015, seed=1):
-    """Ground ahead as the dome LiDAR sees it near its axis (EXP_COLOR_018): rings 1 m apart (x 4..12 m), columns
-    1 cm apart (y), the sensor 0.6 m up, gaussian height noise; optionally a step of `step` m up from x 8 m on."""
-    x = np.arange(4.0, 12.5, 1.0)[:, None] * np.ones((1, 60))
-    y = np.ones((len(x), 1)) * (np.arange(60) * 0.01)[None, :]
-    z = -0.6 + np.where(x >= 8.0, step, 0.0) + np.random.default_rng(seed).normal(0.0, noise, x.shape)
-    return np.stack([x, y, z], -1)
-
-
-def test_level_tol_keeps_noisy_ground_slivers_and_still_drops_steep_ones():
-    kw = dict(edge_abs=0.2, edge_rel=0.03, up=[0, 0, 1], flat_deg=20, flat_max_edge=3.0, wrap=False)
-    scan = sliver_scan()
-    n_all = 2 * (scan.shape[0] - 1) * (scan.shape[1] - 1)
-    _, normal = dense.grid_triangles(scan, **kw)
-    _, edge = dense.grid_triangles(scan, level_tol=0.05, **kw)
-    assert len(normal) < 0.6 * n_all                    # the normal test drops most noisy slivers (the holes)
-    assert len(edge) >= 0.97 * n_all                    # the edge slope test keeps level ground (3 sigma tol)
-    P, t = dense.grid_triangles(sliver_scan(step=0.5), level_tol=0.05, **kw)
-    bridged = (P[t][:, :, 0].min(1) < 8.0) & (P[t][:, :, 0].max(1) >= 8.0)
-    assert not bridged.any()                            # a 0.5 m rise over 1 m (27 deg) is not level ground
-    assert len(t) >= 0.97 * (n_all - 2 * (scan.shape[1] - 1))   # the rest of the ground is kept
-
-
 def test_rendered_range_matches_the_plane_and_nearest_surface_wins():
     cam = forward_camera()
     flat = plane_scan(rings=40, cols=200)

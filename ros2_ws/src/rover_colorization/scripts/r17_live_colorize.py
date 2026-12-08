@@ -19,7 +19,7 @@ coloured from the camera that sees it best (rover_colorization.dense.surface_poi
 fused by a range weight (dense.view_weight): no stripes on far ground, no sky on tree rims, the nearest views win.
 Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--mode surface|pixels] [--spacing 0.04] [--erode 2]
        [--map-max-range 30] [--map-max-range-level 25] [--dense 2] [--voxel 0.05] [--max-dt 0.8] [--hz 1.0]
-       [--scan-buffer 3] [--map-frame map] [--map-cap 3000000] [--map-every 2] [--level-tol 0.05]
+       [--scan-buffer 3] [--map-frame map] [--map-cap 3000000] [--map-every 2]
 """
 
 import argparse
@@ -163,9 +163,6 @@ def main():
     ap.add_argument("--edge-rel", type=float, default=0.03)
     ap.add_argument("--flat-deg", type=float, default=20.0)
     ap.add_argument("--flat-max-edge", type=float, default=3.0)
-    ap.add_argument("--level-tol", type=float, default=0.05,
-                    help="level test per triangle edge with this height tolerance (m, EXP_COLOR_018: thin ground "
-                         "triangles of the dome LiDAR); negative: the triangle normal test")
     a = ap.parse_args()
     load = lambda p: yaml.safe_load(open(os.path.join(ROOT, p), encoding="utf-8"))
     dims = load("config/simulation/sandbox_dimensions.yaml")
@@ -180,8 +177,7 @@ def main():
         masks[n] = masks[n] | m                            # fisheye faces: only the real lens image
     up = T_bl[:3, :3].T @ np.array([0.0, 0.0, 1.0])        # vehicle up in the LiDAR frame (level triangles)
     tri_kw = dict(edge_abs=a.edge_abs, edge_rel=a.edge_rel, up=up if a.flat_deg > 0 else None,
-                  flat_deg=a.flat_deg, flat_max_edge=a.flat_max_edge,
-                  level_tol=a.level_tol if a.level_tol >= 0 else None)
+                  flat_deg=a.flat_deg, flat_max_edge=a.flat_max_edge)
 
     rclpy.init()
     node = rclpy.create_node("r17_live_colorize", parameter_overrides=[Parameter("use_sim_time", value=True)])

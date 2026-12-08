@@ -219,13 +219,9 @@ def holdout_error_mesh(cam: Camera, pts_in: np.ndarray, pts_out: np.ndarray, ste
 
 
 def grid_triangles(scan: np.ndarray, edge_abs: float = 0.3, edge_rel: float = 0.1, up=None, flat_deg: float = 20.0,
-                   flat_max_edge: float = 3.0, wrap: bool = True, level_tol: float | None = None):
+                   flat_max_edge: float = 3.0, wrap: bool = True):
     """Triangles of an organized scan (rings x columns x 3, NaN = no return): every ring/column quad gives two,
-    kept by the same edge rule as mesh_range. Returns (vertices (V, 3), triangles (T, 3) vertex indices).
-    level_tol (m, EXP_COLOR_018): judge "level" by every edge's slope, |dh| <= tan(flat_deg) x horizontal length +
-    level_tol, instead of by the triangle normal. The dome LiDAR sees the ground ahead near its axis: columns ~1 cm
-    apart, rings 0.7-2 m apart, so ground triangles are slivers whose normal the range noise tilts by 35-40 deg on
-    level ground and two thirds of them were dropped (holes in the colour 5-10 m out). None: the normal test."""
+    kept by the same edge rule as mesh_range. Returns (vertices (V, 3), triangles (T, 3) vertex indices)."""
     R, C, _ = scan.shape
     V = scan.reshape(-1, 3)
     ok = np.isfinite(V).all(1)
@@ -238,17 +234,7 @@ def grid_triangles(scan: np.ndarray, edge_abs: float = 0.3, edge_rel: float = 0.
     e = np.stack([np.linalg.norm(P[tris[:, x]] - P[tris[:, y]], axis=1) for x, y in ((0, 1), (1, 2), (2, 0))], 1).max(1)
     rng = np.linalg.norm(P[tris], axis=2).mean(1)
     keep = e <= edge_abs + edge_rel * rng
-    if up is not None and level_tol is not None:
-        u = np.asarray(up, float)
-        u = u / np.linalg.norm(u)
-        level = np.ones(len(tris), bool)
-        for x, y in ((0, 1), (1, 2), (2, 0)):
-            dv = P[tris[:, x]] - P[tris[:, y]]
-            dh = dv @ u
-            level &= np.abs(dh) <= math.tan(math.radians(flat_deg)) * np.linalg.norm(dv - np.outer(dh, u), axis=1) \
-                + level_tol
-        keep |= level & (e <= flat_max_edge)
-    elif up is not None:
+    if up is not None:
         n = np.cross(P[tris[:, 1]] - P[tris[:, 0]], P[tris[:, 2]] - P[tris[:, 0]])
         n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
         keep |= (np.abs(n @ np.asarray(up, float)) >= math.cos(math.radians(flat_deg))) & (e <= flat_max_edge)
