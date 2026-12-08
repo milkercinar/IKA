@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-08 (08:46)
+- Son güncelleme: 2026-12-08 (10:13)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,13 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-08, 10:13) — sahip "tamam devam et, durma benden de haber bekleme" (~10:10):
+  - **EXP_NAV_024 `develop`'a alındı (bütün ön kayıt eşikleri geçti).**
+    - Değişiklik: `map_projection` negatif tehlike (çukur, hendek, uçurum) çevresine 0.2 m ek ölümcül pay. Pay, aracın 1.0 m çevresinde eklenmez.
+    - Çukur ×5: en düşük 0.95 m, hendek 0.96 m (eski `develop` 0.87 / 0.80). Düşme 0, iz 0.
+    - `c_below_cliff` 2/5 (taban 17/26; kural ≥ 2/5).
+    - Eğim 4/5, dağ 4/5, tarama 3/3, konum 3/3, tekliler geçti; hendek bilinen yerde düştü.
+  - **Sırada EXP_NAV_025 (10:13 başladı):** pay her yerde + kapıda Nav2 dolgulu dönüş taraması. Hedef `c_below_cliff` yeteneğini geri kazanmak. Geçerse `develop`'ta bırakma yarıçapı 0 yapılır ve dolgu eklenir.
 - Güncel (2026-12-08, 08:46) — sahip "Yalnız çukur kenarına pay" (~07:30), "tamam durmadan devam et" (07:46):
   - **EXP_NAV_023 (0.2 m negatif tehlike payı, ölümcül) alınmadı:**
     - Çukur 0.97–1.11 m, hendek 1.09–1.25 m; payı açtı.

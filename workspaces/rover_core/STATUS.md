@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-08 (08:46)
+Son güncelleme: 2026-12-08 (10:13)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,13 @@ Son güncelleme: 2026-12-08 (08:46)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-08, 10:13) — sahip "tamam devam et, durma benden de haber bekleme" (~10:10):
+  - **EXP_NAV_024 `develop`'a alındı (bütün ön kayıt eşikleri geçti).**
+    - Değişiklik: `map_projection` negatif tehlike (çukur, hendek, uçurum) çevresine 0.2 m ek ölümcül pay. Pay, aracın 1.0 m çevresinde eklenmez.
+    - Çukur ×5: en düşük 0.95 m, hendek 0.96 m (eski `develop` 0.87 / 0.80). Düşme 0, iz 0.
+    - `c_below_cliff` 2/5 (taban 17/26; kural ≥ 2/5).
+    - Eğim 4/5, dağ 4/5, tarama 3/3, konum 3/3, tekliler geçti; hendek bilinen yerde düştü.
+  - **Sırada EXP_NAV_025 (10:13 başladı):** pay her yerde + kapıda Nav2 dolgulu dönüş taraması. Hedef `c_below_cliff` yeteneğini geri kazanmak. Geçerse `develop`'ta bırakma yarıçapı 0 yapılır ve dolgu eklenir.
 - Güncel (2026-12-08, 08:46) — sahip "Yalnız çukur kenarına pay" (~07:30), "tamam durmadan devam et" (07:46):
   - **EXP_NAV_023 (0.2 m negatif tehlike payı, ölümcül) alınmadı:**
     - Çukur 0.97–1.11 m, hendek 1.09–1.25 m; payı açtı.
