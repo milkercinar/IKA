@@ -69,3 +69,39 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz; sonuç yazılır.
 - **Yerine L1′:** aynı kaydın ilk 20 saniyesi (tank başlangıçta duruyor, \`replay.py --t1 20\`). Başlangıç noktasının (dünya −24, −4) 5–10 m uzağındaki plato üstü 10 cm hücrelerde (çukur/hendek dışı) renkli hücre payı. Ölçüt aynı: ≥ taban + 0.05.
 - Diğer ölçütler (L2–L7) değişmedi; tam kayıtla ölçülür.
 - **Bilinen önyargı:** keşifteki tek taramada (\`cap_1700\`, canlı gösterim, başka bir duruş yeri) 0–10 m kapsamasının 0.90'dan 0.98'e çıktığı görülmüştü. L1′ bu bilgiyle seçildi. Sayı yine de ayrı bir kayıttan ve ayrı bir yerden ölçülüyor.
+
+## Sapma: aday kod yanlışlıkla \`develop\`'a gitti ve geri alındı (16:52)
+
+- \`462f70d\` yalnız L1 sapma kaydını taşımalıydı. \`git commit -a\` sınanmamış aday kodu da aldı: \`dense.py\` \`level_tol\`, \`r17_live_colorize.py --level-tol 0.05\` ve test.
+- Bir dakika içinde \`6efbcca\` ile geri alındı (normal commit, force push yok). \`develop\`'ta kod \`1a796a6\` ile aynı.
+- Aday yalnız \`feature/r17-level-tol\` (\`6a833e8\`) dalında. Bu arada \`develop\`'tan derleme ya da koşu yapılmadı.
+- Bundan sonra kayıt commit'lerinde dosyalar tek tek eklenir.
+
+## Sonuç (17:02): **GEÇMEDİ**, \`develop\`'a alınmadı
+
+\`~/ika_r18_runs/color1208\`, çevrimdışı oynatma, \`data_tex\`, aday \`6a833e8\` çalışma ağacı:
+- tam kayıt: \`rep_base\`, \`rep_new\` (130 tarama);
+- duruş: \`still_base\`, \`still_new\` (ilk 20 s, 21 tarama).
+
+| Ölçüt | Taban | Aday | Eşik | Durum |
+|---|---|---|---|---|
+| L1′ duruş, başlangıçtan 5–10 m plato kapsaması | 0.926 | 0.941 | ≥ taban + 0.05 | **GEÇMEDİ** |
+| L2 doku korelasyonu (K1) | 0.515 | 0.515 | ≥ taban − 0.01 | geçti |
+| L3 gökyüzü payı | %0.001 | %0.001 | ≤ %0.01 | geçti |
+| L4 sahte yüzey payı | %0.129 | %0.162 | ≤ taban + %0.1 | geçti |
+| L5 K3 kapsama | 0.972 | 0.975 | ≥ taban − 0.005 | geçti |
+| L6 canlı hız | | | | koşulmadı (L1′ düştü) |
+| L7 birim testleri | | 38/38 | | geçti |
+
+Bilgi:
+- Oynatma süresi aday 607 s, taban 474 s (×1.28). Harita 2.38 M ve 2.23 M voksel.
+- K1'in mutlak değeri EXP_COLOR_017'deki 0.796'dan düşük. Değerlendirme, \`IKA-wt-r12\` derlemesindeki eski plato dokusunu okuyor. Taban ve aday aynı dokuyla karşılaştırıldı.
+
+**Yorum:**
+- Tank dururken bile her taramada gürültü farklı olduğundan başka şeritler geçiyor. 20 taramada delikler kendiliğinden doluyor: tek taramada 5–10 m %33 kapsama, birikmiş haritada %93.
+- Düzeltme yalnız tek taramalık canlı görüntüyü (\`/sim/r17/colorized_scan\`) belirgin iyileştiriyor. Birikmiş haritaya etkisi küçük.
+- Sahibin gördüğü uzak seyrekliğin asıl sebepleri:
+  - RViz nokta çizimi (gösterim ayarı \`Flat Squares\` 0.05 m ile giderildi);
+  - plato kenarı ve nesne gölgeleri (fiziksel);
+  - ~10 m ötesinde halka aralığının 3 m'yi aşması (bilinçli sınır).
+- Aday dal saklanır. Tek taramalık görüntü sahip için önemliyse karar ondadır.
