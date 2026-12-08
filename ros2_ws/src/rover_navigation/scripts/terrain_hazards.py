@@ -284,6 +284,26 @@ def step_hazard(ground: np.ndarray, ground_seen: np.ndarray, max_step_m: float) 
     return ground_seen & (neighbour_max_abs_diff(ground, ground_seen) > max_step_m)
 
 
+def negative_margin(step: np.ndarray, shadow: np.ndarray, ground: np.ndarray, ground_seen: np.ndarray,
+                    rover_ground_z: float, max_step_m: float, res: float, margin_m: float) -> np.ndarray:
+    """Cells within margin_m of a negative hazard: a step cell whose ground lies more than max_step_m below the
+    rover's ground (the floor side of a pit, trench or cliff edge) or a near-view shadow (a drop the LiDAR could
+    not see into). A wall or box has its low side at the rover's level, so rock and box gaps get no margin.
+    EXP_NAV_022 (2026-12-08): the closest pit passes were side-on; the lethal edge ran >= 0.5 m outside the rim
+    and the 0.386 m half width put base_link ~0.9 m from it (owner rule 0.92 m). margin_m <= 0: none."""
+    if margin_m <= 0.0:
+        return np.zeros_like(step, dtype=bool)
+    from scipy.ndimage import binary_dilation, distance_transform_edt  # local: module importable without scipy
+    below = ground_seen & np.isfinite(ground) & (np.nan_to_num(ground, nan=np.inf) < rover_ground_z - max_step_m)
+    floor_side = step & below
+    # step_hazard marks both sides of a step: take the rim cells beside the floor side too, so the margin
+    # grows outwards from the rim the rover approaches, not only from the pit floor.
+    seed = (step & binary_dilation(floor_side, structure=np.ones((3, 3), dtype=bool))) | shadow
+    if not seed.any():
+        return np.zeros_like(step, dtype=bool)
+    return (distance_transform_edt(~seed) * res <= margin_m + 1e-6) & ~seed
+
+
 def cell_centres(shape, origin: float, res: float):
     rows, cols = shape
     xs = origin + (np.arange(cols) + 0.5) * res

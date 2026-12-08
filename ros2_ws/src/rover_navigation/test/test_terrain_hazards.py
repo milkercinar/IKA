@@ -561,3 +561,31 @@ def test_keep_shadows_holds_a_drop_seen_from_above_until_the_cell_returns_or_is_
     driven[0, 3] = True                          # and the rover drove the other cell
     now, memory = th.keep_shadows(from_foot, memory, observed, driven)
     assert not now.any() and not memory.any()
+
+
+def _flat(n=20, z=0.0):
+    return np.full((n, n), z), np.ones((n, n), dtype=bool)
+
+
+def test_negative_margin_grows_only_around_a_drop():
+    """EXP_NAV_023: a pit (floor 1.5 m below) gets one extra cell of lethal margin on the rover's side; a box
+    (top 0.5 m above the ground) gets none, so gaps between boxes and rocks stay as before."""
+    ground, seen = _flat()
+    ground[8:12, 12:16] = -1.5             # pit
+    ground[8:12, 2:5] = 0.5                # box
+    step = th.step_hazard(ground, seen, 0.2)
+    shadow = np.zeros_like(seen)
+    m = th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.2)
+    assert m[10, 10] and not m[10, 9]      # one cell outside the pit's lit edge cell (col 11), not two
+    assert not m[10, 6] and not m[10, 1]   # nothing around the box
+    assert not (m & step).any()            # hazard cells themselves are not part of the margin
+
+
+def test_negative_margin_from_shadows_and_off_by_default():
+    ground, seen = _flat()
+    step = np.zeros_like(seen)
+    shadow = np.zeros_like(seen)
+    shadow[10, 10] = True
+    m = th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.2)
+    assert m[10, 11] and m[9, 10] and not m[10, 12]
+    assert not th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.0).any()

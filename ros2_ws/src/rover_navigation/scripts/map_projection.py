@@ -172,6 +172,9 @@ class MapProjection(Node):
         # Nav2 must be able to drive out. A grass tuft voted lethal only once it was under the hull front
         # left Spin, BackUp and the controller all in "collision" (EXP_ROBUST_004). Negative: off.
         self.clear_own_margin = float(param("clear_own_footprint_margin_m", -1.0))
+        # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
+        # 0 = off (old behaviour).
+        self.negative_margin = float(param("negative_hazard_margin_m", 0.0))
         self.base_pose = None  # (x, y, yaw) of base_link in map at the newest placed scan
         # V1 permeable cover (EXP_VEG_001, docs/15_research/VEGETATION_TRAVERSABILITY.md), off by default.
         # A fine voxel window around the rover counts, per voxel, the scans whose rays ended in it or passed
@@ -515,6 +518,9 @@ class MapProjection(Node):
             shadow, self.shadow_memory = th.keep_shadows(shadow, self.shadow_memory, observed | gap, self.driven)
         traversability[step] = 100
         traversability[shadow] = 100
+        neg_margin = th.negative_margin(step, shadow, lowest, ground_seen, self.base_z - self.ground_below_base,
+                                        self.max_step, self.res, self.negative_margin) & ~self.driven
+        traversability[neg_margin] = 100
         bridge = bridged & (traversability >= 0) & (traversability < 100)
         traversability[bridge] = np.maximum(traversability[bridge], int(round(99 * self.bridge_cost)))
         traversability[obstacle] = 100
