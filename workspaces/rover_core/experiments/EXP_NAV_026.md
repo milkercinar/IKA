@@ -32,3 +32,18 @@ Dolgu kilidi: araç yerinde dönerken burnunu Nav2'nin 0.1 m dolgusunun içine s
 - **Ölçüt:** "backup failed" izli etek düşüşü 0.
 - Başka sebepli etek düşüşleri (yaklaşma > 4.5 m, tepe kilidi) ayrıca sayılır ve raporlanır.
 - 15 koşuda 0 ise "30° etek sıkışması giderildi" denir. Değilse yeni teşhis açılır.
+
+## Sonuç (2026-12-08 15:45): ölçüt sağlandı, **30° etek sıkışması giderildi**
+
+Dolgulu kapıyla (`develop` `b175a2d` ve sonrası) 15 eğim koşusu:
+
+| Seri | Koşu | Etek düşüşü | Tepe kilidi | 30° yaklaşma |
+|---|---|---|---|---|
+| `nav025/reg` | 5 | 0 | 0 | 3.70–4.03 m |
+| `loc006/reg` | 5 | 0 | 0 | 3.70–3.94 m |
+| `nav026/runs` (`develop` `ca2f56d`, 15:10–15:45) | 5 | 0 | 0 | 3.80–4.01 m |
+
+- "backup failed" izli etek düşüşü 0/15. Ölçüt: 0 / ≥ 15.
+- Dolgusuz kapıyla aynı serilerde düşüşler 6 kez görülmüştü; 6'sında da bu iz vardı.
+- 30° yaklaşma mesafeleri sahibin 4.5 m sınırının altında.
+- Sınır: bu, simülasyondaki aynı rampa için. Başka sebepli etek düşüşü bu 15 koşuda görülmedi.
