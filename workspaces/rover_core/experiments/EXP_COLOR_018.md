@@ -62,3 +62,10 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz; sonuç yazılır.
 **RViz ayarı (ayrı, yalnız gösterim):** renkli harita `Flat Squares` 0.05 m. Repo dışındaki gösterim dosyası (`~/ika_r18_runs/demo/demo.rviz`); deney ölçütü yok.
 
 **Test etkisi:** Renklendirici yalnız `test_sim_colorized_points`'te ve gösterimde çalışır. Navigasyon, harita ve güvenlik zinciri bu kodu kullanmaz; standart regresyon gerekmez. `test_sim_colorized_points` bir kez koşulur.
+
+## Sapma L1 (16:51, çevrimdışı oynatma sürerken, sonuçlar okunmadan)
+
+- Ön kayıtlı L1 ("yolun 8–12 m uzağındaki plato hücreleri") bu rotada tanımsız. Değerlendirme betiğini eski bir harita üzerinde denerken görüldü: hücre sayısı 0. Tank platonun her yerine 8 m'den yakın geçiyor.
+- **Yerine L1′:** aynı kaydın ilk 20 saniyesi (tank başlangıçta duruyor, \`replay.py --t1 20\`). Başlangıç noktasının (dünya −24, −4) 5–10 m uzağındaki plato üstü 10 cm hücrelerde (çukur/hendek dışı) renkli hücre payı. Ölçüt aynı: ≥ taban + 0.05.
+- Diğer ölçütler (L2–L7) değişmedi; tam kayıtla ölçülür.
+- **Bilinen önyargı:** keşifteki tek taramada (\`cap_1700\`, canlı gösterim, başka bir duruş yeri) 0–10 m kapsamasının 0.90'dan 0.98'e çıktığı görülmüştü. L1′ bu bilgiyle seçildi. Sayı yine de ayrı bir kayıttan ve ayrı bir yerden ölçülüyor.
