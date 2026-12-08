@@ -229,3 +229,20 @@ K1'in ön kayıtlı biçimi düştü. Aşağıdaki değişiklikler bu düşüşt
   - zemin dokusu sürekli;
   - ağaç tepeleri yeşil, gövdeler kahverengi; gökyüzü bulaşması görülmedi;
   - koyu alanlar LiDAR'ın görmediği yerler (plato kenarı gölgesi). Renkler yalnız görünüştür; hiçbir zemini güvenli göstermez.
+
+## Sahip kararı (2026-12-08 ~05:30): `develop`'a alındı
+
+**Karar:** Oğuzhan, gece özetinden sonra "tamam, onaylıyorum. devam et" dedi. Önerilen "renk dalını `develop`'a al" kararını onayladı. K6 ön kaydının "alınmaz" sonucu bu sahip kararıyla aşıldı; K6 sonucu kayıtta olduğu gibi kalır.
+
+**Gösterim kontrolü (`demo/colour-loc3` `b25ba13`, 2026-12-08 01:30–01:35):**
+- `develop` titreme düzeltmesi + bu dal birlikte;
+- üç hedef SUCCEEDED;
+- ekran görüntüleri `~/ika_r18_runs/color017/live_demo/`.
+
+**Birleştirme (`origin/develop` `285e66e` bu dala, çakışmasız):**
+- Kod (`ros2_ws`, `config`, `scripts`) `b25ba13` ile birebir aynı; farklar yalnız kayıt dosyalarında.
+- Birim testleri: `test_rough_terrain` + `rover_colorization` + `test_lio_map_bridge` 72/72.
+
+**Değişmeyenler:**
+- Kamera konumu ve modeli değişmedi (C2q).
+- Testler dokusuz `rough_terrain.sdf` ile koşar; dokular yalnız gösterim dünyası `rough_terrain_textured.sdf`'tedir.
