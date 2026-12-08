@@ -69,7 +69,7 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 - **Aday kodu bu dizide hiç devreye girmedi** (0 duruşta kabul). Davranış `develop` ile aynıydı.
 - Düşüş, `develop`'un dar çukur payından geliyor (EXP_NAV_019): koşu 1 0.87 / 0.80 m.
   - `develop` eşdeğeri koşularda eşik altı ölçümler:
-    - dokulu seri: çukur 0.90 m, ayrı koşuda hendek 0.75 m (EXP_COLOR_017);
+    - dokulu test dünyası serisi (dünya `develop`'tan farklıydı, tam eşdeğer değil): çukur 0.90 m, ayrı koşuda hendek 0.75 m (EXP_COLOR_017);
     - renk dalı tek başına: çukur 0.89 m (iz 32, EXP_NAV_019);
     - bu koşu: 0.87 / 0.80 m (iz 0).
 - Bu seride tepe kilidi çıkmadığı için adayın faydası simülasyonda gösterilmedi. EXP_LOC_004 ve 005 boyunca 15 eğim koşusunda kilit 0.
