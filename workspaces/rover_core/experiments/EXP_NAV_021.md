@@ -20,11 +20,11 @@ EXP_NAV_019 seçeneği (a). Harita kapısının en kısa ileri denetimi 0.6 m.
   - düşme 0, iz 0.
 - `develop` 30° tabanı (37 koşu, tepe kilitleri hariç): yaklaşma çoğunlukla 3.7–4.2 m; 4.5 m üstü 2; etek hedefi düşüşü 4.
 
-## Başlama koşulu (2026-12-08 06:05'te sabit, NAV_020 eğim koşuları 2–5'ten önce)
+## Başlama koşulu (2026-12-08 06:04, NAV_020 eğim koşusu 1 görülmüşken yazıldı; koşu 2 aynı dakikada bitti, 2–5 sonuçlarına bakılmadı)
 
 EXP_NAV_020 eğim ×5 en az 4/5 geçerse aday regresyonu başlar. 30° bölgesindeki düşüşler (yaklaşma > 4.5 m ya da etek hedefi `status 6`) taban oranının üstündeyse, yani 5'te 2 ya da daha fazlaysa, başlamaz ve sahibe sorulur.
 
-## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-08 06:05; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-08 06:04; sonra değişmez)
 
 **Dal:** `feature/nav-forward-check-06` = `origin/develop` `58719a2` (renk dalı içinde) + tek satır.
 
@@ -44,7 +44,7 @@ Hepsi geçerse `develop`'a alınır ve `DECISIONS.md` madde 4'teki 0.5 değeri g
 
 - Zincir `~/ika_r18_runs/nav021/chain19.sh`, EXP_NAV_020 zinciri (`chain18`) bittikten sonra. `IKA-wt-surv`, bir anda tek Gazebo.
 
-## Sonuç (2026-12-08 07:05): **GEÇMEDİ**, `develop`'a alınmadı
+## Sonuç (2026-12-08 06:58): **GEÇMEDİ**, `develop`'a alınmadı
 
 `~/ika_r18_runs/nav021/reg` (aday `0403a0b`), 06:29–06:57.
 
@@ -57,7 +57,7 @@ Hepsi geçerse `develop`'a alınır ve `DECISIONS.md` madde 4'teki 0.5 değeri g
 - Koşu 3'te çukur 0.90 m, eşik 0.92 m. Aday ön kayda göre düştü.
 
 **Sapma (sonuçtan sonra, gerekçeli):**
-- Kalan liste (çukur 4–5, eğim, dağ, tarama, konum, tekliler) 07:00'de durduruldu, çünkü adayın sonucunu değiştiremezdi. Simülasyon zamanı EXP_NAV_022 teşhisine verildi.
+- Kalan liste (çukur 4–5, eğim, dağ, tarama, konum, tekliler) 06:58'de durduruldu, çünkü adayın sonucunu değiştiremezdi. Simülasyon zamanı EXP_NAV_022 teşhisine verildi.
 - Durdurma süreç grubuyla yapıldı ve artık süreçler temizlendi.
 
 **Gözlem (koşu 3 günlüğü):**
