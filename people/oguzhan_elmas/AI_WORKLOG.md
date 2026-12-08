@@ -4,6 +4,71 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-08 (07:24–12:29) — çukur payı ve uçurum altı: EXP_NAV_024 ve EXP_NAV_025 `develop`'ta
+
+- Kayıt durumu: DONE (çukur payı); sıradaki iş 15° tepe kilidi.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar:
+  - AskUserQuestion, ~07:30: "Yalnız çukur kenarına pay (Önerilen)";
+  - 07:46: "tamam durmadan devam et, benden haber bekleme";
+  - ~10:10: "tamam devam et, durma benden de haber bekleme";
+  - ~11:00: "tamam durmadan devam et."
+- İstek ve kapsam: yalnız negatif tehlikelerin (çukur, hendek, uçurum) çevresine pay; ön kayıt ve tam regresyonla; geçerse `develop`.
+- Başlangıç durumu:
+  - `develop` `40f2b2e`;
+  - EXP_NAV_023 (`fe560bf`) koşuyordu; ilk iki çukur koşusunda `c_below_cliff` düşmüştü.
+- Ayrıntılı yapılanlar:
+  - **EXP_NAV_023 (pay 0.2 m, ölümcül, her yerde):**
+    - çukur 0.97–1.11 m, hendek 1.09–1.25 m;
+    - `c_below_cliff` 1/5;
+    - ek kural ≥ 2/5 (08:00, koşu 3 sonucu okunmadan) → alınmadı, kalan liste durduruldu.
+  - **Kök sebep (EXP_NAV_022 kaydının yeniden çözümlenmesi):**
+    - araç 50 s kımıldamadan yerinde döndü; burnu ölümcül hücreye 0.08 m yaklaştı;
+    - Nav2 0.1 m dolguyla duran aracı çarpışmada saydı; `spin`/`backup` hemen düştü;
+    - kapı dönüşü dolgusuz gövdeyle denetliyordu. Bu, `develop`'taki ~%35 `c_below_cliff` düşüşünü de açıklıyor.
+  - **99 maliyet seçeneği bırakıldı (koşulmadı):** yerel harita trinary; global haritada pay hücreleri zaten iç yarıçap şişirmesinin içinde, etkisiz olurdu.
+  - **EXP_NAV_024 (ön kayıt 08:01):** pay, aracın 1.0 m çevresinde eklenmez.
+    - Bütün eşikler geçti: çukur ≥ 0.95 m, hendek ≥ 0.96 m, `c_below_cliff` 2/5, eğim 4/5, dağ 4/5, tarama 3/3, konum 3/3, tekliler.
+    - `develop`'a alındı (10:13).
+  - **EXP_NAV_025 (ön kayıt 08:26):** pay her yerde + kapının dönüş taraması Nav2 dolgusuyla (`turn_check_padding_m: 0.1`).
+    - Bütün eşikler geçti: çukur ≥ 1.02 m, hendek ≥ 1.14 m, **`c_below_cliff` 5/5**, eğim 5/5, dağ 5/5, tarama 3/3, konum 3/3, tekliler.
+    - `develop`'a alındı (12:29); bırakma yarıçapı 0.
+- Değiştirilen/oluşturulan dosyalar:
+  - kod ve ayar:
+    - `ros2_ws/src/rover_navigation/scripts/{terrain_hazards.py,map_projection.py}`;
+    - `ros2_ws/src/rover_navigation/config/map_projection.yaml`;
+    - `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`;
+    - `ros2_ws/src/rover_vehicle/scripts/rover_vehicle_node.py`;
+    - `ros2_ws/src/rover_vehicle/test/test_rover_vehicle.py`;
+    - `config/simulation/vehicle_model.yaml`;
+  - kayıtlar:
+    - `workspaces/rover_core/experiments/{EXP_NAV_023,EXP_NAV_024,EXP_NAV_025}.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`;
+    - bu dosya;
+  - repo dışı: `~/ika_r18_runs/nav024/ana/{parked.py,newcells.py}`, `nav024/chain22.sh`, `nav025/chain23.sh`.
+- Kararlar ve contract etkisi:
+  - contract değişikliği yok; yalnız iç parametreler;
+  - güvenlik zinciri sıkılaştı (daha geniş ölümcül pay, daha erken kesilen dönüş); hiçbir eşik gevşetilmedi;
+  - EXP_NAV_023 ön kaydına sonradan sıkılaştırıcı bir kural eklendi (gerekçesi ve saati kayıtta).
+- Doğrulama:
+  - `rover_vehicle` 39/39 (iki eski test yeni davranışa göre güncellendi, bir yeni test; dolgu ~0 iken üçü düşüyor);
+  - `rover_navigation` 54/54;
+  - doğrulayıcılar 6/6;
+  - Gazebo `SIMULATION_ONLY`: NAV_023 çukur ×5 + eğim 1 (durduruldu), NAV_024 29 test, NAV_025 29 test.
+- Çalıştırılmayanlar:
+  - alım sonrası `develop` üzerinde ayrı tam regresyon (kod koşulan adaylarla aynı; NAV_025'te bırakma yolu kapalı);
+  - fiziksel test.
+- Git teslimi:
+  - `origin/develop` hızlı ileri: EXP_NAV_024, sonra EXP_NAV_025 alımı ve kayıtlar;
+  - aday dalları `feature/nav-negative-margin`, `feature/nav-negative-margin-release`, `feature/vehicle-turn-padding`, `feature/nav-margin-turn-padding` `origin`'de;
+  - `main` dokunulmadı.
+- Açık riskler ve TBD:
+  - dolgulu dönüş, gövdeden ~0.1 m yakında engel varken yerinde dönüşü daha erken keser; dar geçiş testi yok (bu listede tarama/dağ/pürüz geçti);
+  - 15° tepe kilidi; 30° etek sıkışması; hendek şeridi (bilinen).
+- Sonraki adım: `feature/loc-still-accept` yeni `develop` üzerinde standart listeyle.
+- Handoff ve bağımlılıklar: yok.
+
 ## 2026-12-08 (05:30–07:24) — sabah: renk `develop`'ta; çukur payı teşhisi (yakın geçiş yandan)
 
 - Kayıt durumu: DONE (renk); çukur payı sahip kararı bekliyor.

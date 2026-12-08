@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-08 (10:13)
+- Son güncelleme: 2026-12-08 (12:29)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,17 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-08, 12:29) — sahip "tamam durmadan devam et" (~11:00):
+  - **EXP_NAV_025 `develop`'a alındı. Bütün eşikler geçti; uçurum altı 5/5.**
+    - **Kök sebep:** `rover_vehicle` harita kapısı dönüşü dolgusuz gövdeyle denetliyordu. Araç burnunu Nav2'nin 0.1 m dolgusunun içine çeviriyordu; Nav2 duran aracı çarpışmada sayıp `spin`/`backup`'ı hemen düşürüyordu.
+    - **Düzeltme:** kapının dönüş taraması Nav2 gibi dolgulu (`turn_check_padding_m: 0.1`). Kapı sıkılaştı, gevşemedi.
+    - Pay artık her yerde: `negative_hazard_margin_release_m: 0`.
+    - **Sonuç:**
+      - çukur ×5: en düşük 1.02 m, hendek 1.14 m; düşme 0, iz 0;
+      - `c_below_cliff` 5/5 (eski `develop` 17/26);
+      - eğim 5/5, dağ 5/5, tarama 3/3, konum 3/3;
+      - tekliler geçti; hendek bilinen yerde düştü.
+  - **Sırada:** `feature/loc-still-accept` (15° tepe kilidi) yeni `develop` üzerinde aynı listeyle yeniden; sonra 30° etek sıkışması.
 - Güncel (2026-12-08, 10:13) — sahip "tamam devam et, durma benden de haber bekleme" (~10:10):
   - **EXP_NAV_024 `develop`'a alındı (bütün ön kayıt eşikleri geçti).**
     - Değişiklik: `map_projection` negatif tehlike (çukur, hendek, uçurum) çevresine 0.2 m ek ölümcül pay. Pay, aracın 1.0 m çevresinde eklenmez.

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-08 (10:13)
+Son güncelleme: 2026-12-08 (12:29)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,17 @@ Son güncelleme: 2026-12-08 (10:13)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-08, 12:29) — sahip "tamam durmadan devam et" (~11:00):
+  - **EXP_NAV_025 `develop`'a alındı. Bütün eşikler geçti; uçurum altı 5/5.**
+    - **Kök sebep:** `rover_vehicle` harita kapısı dönüşü dolgusuz gövdeyle denetliyordu. Araç burnunu Nav2'nin 0.1 m dolgusunun içine çeviriyordu; Nav2 duran aracı çarpışmada sayıp `spin`/`backup`'ı hemen düşürüyordu.
+    - **Düzeltme:** kapının dönüş taraması Nav2 gibi dolgulu (`turn_check_padding_m: 0.1`). Kapı sıkılaştı, gevşemedi.
+    - Pay artık her yerde: `negative_hazard_margin_release_m: 0`.
+    - **Sonuç:**
+      - çukur ×5: en düşük 1.02 m, hendek 1.14 m; düşme 0, iz 0;
+      - `c_below_cliff` 5/5 (eski `develop` 17/26);
+      - eğim 5/5, dağ 5/5, tarama 3/3, konum 3/3;
+      - tekliler geçti; hendek bilinen yerde düştü.
+  - **Sırada:** `feature/loc-still-accept` (15° tepe kilidi) yeni `develop` üzerinde aynı listeyle yeniden; sonra 30° etek sıkışması.
 - Güncel (2026-12-08, 10:13) — sahip "tamam devam et, durma benden de haber bekleme" (~10:10):
   - **EXP_NAV_024 `develop`'a alındı (bütün ön kayıt eşikleri geçti).**
     - Değişiklik: `map_projection` negatif tehlike (çukur, hendek, uçurum) çevresine 0.2 m ek ölümcül pay. Pay, aracın 1.0 m çevresinde eklenmez.

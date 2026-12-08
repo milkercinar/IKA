@@ -1,5 +1,29 @@
 # Worklog - Rover Core
 
+## 2026-12-08 (07:24–12:29) - çukur payı ve uçurum altı çözüldü: EXP_NAV_024 ve EXP_NAV_025 develop'ta
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimatlar:
+  - AskUserQuestion, ~07:30: "Yalnız çukur kenarına pay (Önerilen)";
+  - 07:46: "tamam durmadan devam et, benden haber bekleme";
+  - ~10:10: "tamam devam et, durma benden de haber bekleme";
+  - ~11:00: "tamam durmadan devam et."
+- Çalışan: Oğuzhan Elmas
+- Yapılanlar:
+  - **EXP_NAV_023 (pay 0.2 m, her yerde):**
+    - mesafeler geçti: çukur ≥ 0.97 m, hendek ≥ 1.09 m;
+    - `c_below_cliff` 1/5. Ek kural 08:00'de, koşu 3 sonucu okunmadan yazıldı: ≥ 2/5. Alınmadı.
+  - **Kök sebep (EXP_NAV_022 kaydı, `nav024/ana/parked.py`):**
+    - araç çukur yanında yerinde dönerken burnunu ölümcül hücreye 0.08 m yaklaştırdı (Nav2 dolgusu 0.1 m);
+    - Nav2 duran aracı çarpışmada saydı. Kapı dönüşü dolgusuz gövdeyle denetliyordu.
+  - **Pay hücrelerine 99 maliyet seçeneği koşulmadı:** global haritada pay hücreleri zaten iç yarıçap şişirmesinin içinde, etkisiz olurdu.
+  - **EXP_NAV_024 (pay, aracın 1 m çevresinde yok):** bütün eşikler geçti (çukur ≥ 0.95, hendek ≥ 0.96, uçurum altı 2/5). `develop`'a alındı (10:13).
+  - **EXP_NAV_025 (pay her yerde + kapıda dolgulu dönüş):** bütün eşikler geçti; uçurum altı 5/5, eğim 5/5, dağ 5/5. `develop`'a alındı (12:29).
+- Doğrulama:
+  - `rover_vehicle` 39/39, `rover_navigation` 54/54;
+  - doğrulayıcılar 6/6;
+  - Gazebo `SIMULATION_ONLY`: NAV_023 çukur ×5; NAV_024 tam liste (29 test); NAV_025 tam liste (29 test).
+- Sonraki: `feature/loc-still-accept` (15° tepe kilidi) yeni `develop` üzerinde; 30° etek sıkışması.
+
 ## 2026-12-08 (05:30–07:24) - sabah: renk develop'ta, çukur payı teşhisi (yakın geçiş yandan)
 
 - İnsan sorumlu: Oğuzhan Elmas ("tamam, onaylıyorum. devam et", ~05:30)
