@@ -108,6 +108,9 @@ map_projection:
     # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
     # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.
     negative_hazard_margin_m: 0.2
+    # EXP_NAV_024: no margin within this radius of base_link (turning circle: circumscribed 0.873 m + Nav2 footprint
+    # padding 0.1 m), so the rover beside a pit can still spin/back up; step/shadow cells stay lethal.
+    negative_hazard_margin_release_m: 1.0
     climb_plane_window: 5
     climb_max_residual_m: 0.1
     ground_below_base_m: 0.12    # shadows only beyond observed ground at or below the rover's level (+ max_step)
