@@ -43,3 +43,31 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 ## Ortam
 
 - Zincir `~/ika_r18_runs/loc006/chain24.sh`, `IKA-wt-edges`. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-08 14:32): **GEÇTİ**, `develop`'a alındı
+
+`~/ika_r18_runs/loc006/reg` (aday `ec54c35`), 12:31–14:32. 29 testin 28'i geçti; düşen tek test hendek (sapma kuralı).
+
+| Test | Sonuç | Eşik |
+|---|---|---|
+| çukur ×5 | 5/5; çukur 1.02 / 1.20 / 1.21 / **0.95** / 1.08 m, hendek 1.23 / 1.13 / 1.28 / 1.21 / 1.15 m; düşme 0, iz 0; `c_below_cliff` 2/5 | 5/5, ≥ 0.92 / ≥ 0.81, ≥ 2/5 |
+| eğim ×5 | 5/5; tepe kilidi 0 (L2); 30° etek 5/5; yaklaşma 3.70–3.94 m | ≥ 4/5 |
+| dağ ×5 | 5/5 | ≥ 4/5 |
+| tarama ×3 | 3/3 | ≥ 2/3 |
+| konum ×3 | 3/3 | 3/3 |
+| tarama-konum, eşleme, seyir, pürüz, kaygan, duman, renkli noktalar | geçti | geçer |
+| hendek | `a_lane_end` `status 6`, araç (7.76–7.89, ~0) | sapma kuralı: gerileme değil |
+| L3 | `standing still: accepting` 29 testin hiçbirinde yok | sayım |
+
+**Notlar:**
+- **Aday kodu bu dizide de hiç devreye girmedi.** Davranış `develop` ile aynıydı. Faydası simülasyonda gösterilmedi.
+  - Kabul gerekçesi ön kayıttaki gibi: mekanizma (EXP_LOC_004 teşhisi) + birim testleri + gerilemesizlik.
+  - LOC_004/005/006 boyunca 20 eğim koşusunda tepe kilidi 0.
+- **`c_below_cliff` başarısızlıkları (koşu 1, 2, 5):**
+  - Koşu 1 ve 2'de dolgu kilidi izi var: `backup` anında düşüyor. Dolgulu dönüşe rağmen kilide girildi; EXP_NAV_027 inceliyor.
+  - Koşu 5 farklı: 203 s denedi, `backup failed` yok.
+- **Hendek dönüşünde konum hatası 0.50 m** (öteki serilerde ≤ 0.02).
+  - Bu seride araç `b_back`'te 8 m geri sürdü (öteki serilerde yerinden kımıldamamıştı). Hendek dünyasında GLIM düzeltmeleri her seride reddediliyor (en büyük 7.3–11.2 m), yani dönüş yalnız odometriyle.
+  - Aday hiçbir düzeltme kabul etmedi; hata adaydan değil, `develop` davranışından.
+  - Ayrıca izlenecek.
+- **EXP_NAV_026 sayımı:** dolgulu kapıyla eğim koşuları 10 (NAV_025 5 + bu 5), kilit izli etek düşüşü 0.
