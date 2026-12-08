@@ -4,6 +4,78 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-03 19:15 +03 — AI-SIMV03UI-001 — `sim-v0.3` üzerinde model indirme ve Ground Station ekranı
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "oğuzhanın sürümünü test edelim benim yaptıklarım onda çalışıyor mu" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: En son sürüm hâlâ `sim-v0.3` (`5832bf3`, main); W09 testlerine ek olarak model dağıtımı ve operatör ekranı aynı sürümde.
+- Başlangıç durumu: Aynı gün `sim-v0.3` üzerinde 33/33 ×3, symlink-install, R11 5/5, bringup iki test, W08 yolu geçmişti (AI-W09V03-001).
+- Ayrıntılı yapılanlar: (1) `sim-v0.3` worktree; sürümün kendi `fetch_models.sh`'i ile boş köke indirme. (2) Sürümün kendi koduyla sim + dedektör + Gateway + mosquitto + `gs_backend` + frontend + başsız Chromium. (3) Rapor §6 satırları, sunum görseli 7. Worktree temizlendi.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `people/mustafa_ilker_cinar/sunum_gorselleri/7_ground_station_sim_v0_3.png`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: indirme 2/2 sha256 ok; ekranda İnsan %95 ve İşaret nesnesi %91 "doğrulandı", Backend/Broker yeşil, reddedilen 0.
+- Çalıştırılmayanlar: GUI'li Gazebo demosu (kullanıcının ekranında).
+- Git teslimi: `feature/ai-w09-sim-v03` (PR #61).
+- Handoff ve bağımlılıklar: none.
+- Açık riskler ve TBD: yok.
+- Sonraki adım: PR #46 → #61 merge; sunum hazırlığı.
+
+## 2026-12-03 18:30 +03 — AI-REVIEW-003 — Baran'ın PR #47 (B4 `ground_anomaly_node`) incelemesi
+
+- Kayıt durumu: COMPLETED (2026-12-03 İlker onayıyla "Evet, gönder" — PR #47'ye `CHANGES_REQUESTED` review'u İlker'in hesabından gönderildi; önceden mevcut review yoktu)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "tamam ondan devam edelim" dedi (önerilen: #47 `rover_perception` paketini değiştirdiği için incelemek).
+- Kişinin bu görevdeki rolü: reviewer
+- İstek ve kapsam: PR #47 (`feature/ai-ground-anomaly-node`, +991/−288): B4 düğümü, paylaşılan kümeleme modülü, `rover_perception` paket değişiklikleri. Baran'ın dosyaları değiştirilmedi.
+- Başlangıç durumu: PR açık, CI yeşil, inceleyici yok; açıklamada ROS testlerinin "B5'te" koşulacağı yazıyor.
+- Ayrıntılı yapılanlar: (1) Kod incelemesi: sözleşme registry'den, `map`, suspected dili, symlink satırı — uygun. (2) Sim imajı, tam çalışma alanı: `colcon test rover_perception` 39/39. (3) AI imajı: `--packages-select rover_perception` derlemesi `rover_interfaces package.sh` yok diye düşüyor; `--packages-up-to` ile `rover_interfaces` setuptools `canonicalize_version` hatasıyla derlenemiyor → demo/deney/örnek betikleri bozulur. (4) Canlı Gazebo: dedektör ~10 Hz (sim), düğüm "extrapolation into the future" ile 5 sim saniyede 50 okuma düşürüyor (≈ tamamı), araç inert hedefe sürüldü, `/perception/ground_anomalies` mesajı yok; neden: tek thread `spin_once` içinde zaman damgalı `lookup_transform` beklemesi, `TransformListener` ayrı thread'de değil. (5) `eval_ground_anomaly_baseline.py --split all` val/test metrikleri birebir (yalnız `evaluated_at`). (6) Worktree temizlendi; değerlendirmenin yeniden yazdığı dosyalar geri alındı.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Repo dışı: inceleme metni (scratchpad), `~/ika_data/pr47_check/` (derleme/test günlükleri).
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki.
+- Çalıştırılmayanlar: R14 `hazard_zone_manager` ile entegre kabul (B5, Oğuzhan).
+- Git teslimi: Bu kayıt `feature/ai-w09-sim-v03` (PR #61) ile.
+- Handoff ve bağımlılıklar: Baran — iki engelleyici madde (paket ayırma; TF bekleme).
+- Açık riskler ve TBD: #47 bu haliyle merge edilirse `demo_perception.sh` ve deney betikleri AI imajında çalışmaz.
+- Sonraki adım: Baran düzeltince tekrar deneme (AI imajı derlemesi + canlı Gazebo).
+
+## 2026-12-03 17:30 +03 — AI-W09V03-001 — Bir haftalık değişiklik incelemesi; W09 `sim-v0.3` üzerinde tamamlandı
+
+- Kayıt durumu: COMPLETED (I17 DONE)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "kaldığımız yerden devam edelim projeyi incele ne değişiklik yapılmış bak ... proje güncel mi" dedi; sonra W09'un ne zaman biteceğini ve görevleri sordu.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: develop senkronu ve değişiklik incelemesi; W09'u R11 içeren sürümde tamamlamak; bize açık notlar.
+- Başlangıç durumu: `origin/develop` `d9cd8a2` (2026-12-03); `3d95ec3`'ten beri Oğuzhan 87, Zeynep 27, Baran 3 commit; etiketler `sim-v0.2` `0cc7b78`, `sim-v0.3` `5832bf3` (= main).
+- Ayrıntılı yapılanlar: (1) İnceleme: `sim-v0.2/0.3` R11 ve PR #45'e kadar AI işlerini içeriyor; Oğuzhan R18'de; `_shared` HANDOFF'larında İlker'e R17 (yarım küre RGB, sahiplik Rover Core'a geçti; kabul: okundu yazılması) ve öncelik notu; Zeynep canlı tespitleri kendi Mac'inde doğruladı (İnsan %94, İşaret %92, red 0); Baran #19'u 8 maddeyle düzeltip merge etti, #47 (B4) `rover_perception` paketini değiştiriyor. (2) PR #46'ya develop birleştirildi; WORKLOG çakışması iki kayıt korunarak çözüldü; MERGEABLE CLEAN. (3) `sim-v0.3` worktree (`.env` ve yerel override kopyalandı; Docker dosyaları imajların kaynağıyla aynı). (4) Tüm doğrulama betiği arka planda. (5) Dönüş koşusundaki 6 sahipsiz MQTT mesajı incelendi: hepsi boş liste, 182–256 ms önce aynı boş ROS listesi komşu eşe gitmiş. (6) Rapor §6, durum satırı; R17 HANDOFF yanıtı; plan I17 DONE, I19 W10 NEXT.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `ai/experiments/EXP_AI_010/release_sim_v0.3_{S,T}.json`, `workspaces/_shared/HANDOFF.md` (yalnız okundu satırı), `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/sim_v03_check/`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki; validatörler geçti.
+- Çalıştırılmayanlar: tarayıcı arayüzü sürüm üzerinde.
+- Git teslimi: Branch `feature/ai-w09-sim-v03`; `develop`a PR (#46 sonrasında). LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan — R17 okundu; Baran — #47 incelenecek.
+- Açık riskler ve TBD: laptop yükü dedektör hızını etkiliyor (4.5 vs 5.9 Hz).
+- Sonraki adım: #47 incelemesi; sunum; I19 (31 Aralık).
+
+## 2026-11-27 19:00 +03 — AI-MANUALTEST-001 — Elle Gazebo test rehberi; yer istasyonu ekranı ve köpek için betikler
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "ben yaptıklarımı nasıl test edebilirim elle gazeboda bana detaylıca nasıl yapacağımı açıklar mısın" dedi; ayrıca her şeyin GitHub'a gidip gitmediği, VS Code Source Control görünümü ve dallar soruldu (Mustafa İlker Çınar yerel develop'a geçti, merge edilmiş 8 yerel dalı sildi; gönderilmemiş commit yok).
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: İlker'in kendi gözüyle her işi deneyebileceği adımlar; eksik araçlar (Ground Station'ı tarayıcıda açmak, köpeği sahneye koymak).
+- Başlangıç durumu: `origin/develop` `3d95ec3`.
+- Ayrıntılı yapılanlar: (1) Konteynerler host ağında değil; frontend `--host 0.0.0.0` ile sim konteynerinin ağında, tarayıcı konteyner IP'sinden. (2) `demo_ground_station.sh` start/stop; `spawn_test_dog.sh`; demo `stop` genişletildi. (3) Headless deneme ve köpek gözlemi: köpek insanın önündeyken tespit edilmedi → davranış sahneye bağlı, rehber ve rapor buna göre. (4) Rehber Ders 7 bölümleri.
+- Değiştirilen/oluşturulan dosyalar: `ai/tools/{demo_ground_station.sh,spawn_test_dog.sh,demo_perception.sh}`, `people/mustafa_ilker_cinar/{OGRENME_REHBERI,AI_WORKLOG}.md`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/{WORKLOG,HANDOFF}.md`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki headless deneme; validatörler geçti.
+- Çalıştırılmayanlar: GUI demo (kullanıcının ekranında pencere açmamak için), insan gözüyle tarayıcı.
+- Git teslimi: Branch `feature/ai-manual-test-guide`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: none.
+- Açık riskler ve TBD: konteyner IP'si makineye göre değişir (betik yazdırır).
+- Sonraki adım: İlker rehberle dener; `sim-v0.2`.
+
 ## 2026-11-27 18:00 +03 — AI-GSUI-001 — Tespitlerimiz Zeynep'in ekranında canlı (ekran görüntüsüyle)
 
 - Kayıt durumu: COMPLETED

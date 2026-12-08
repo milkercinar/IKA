@@ -1,6 +1,6 @@
 # Interface Schemas
 
-These JSON Schema 2020-12 files are executable authority for Gateway/MQTT payload version 1.0.0. Topic-to-schema mapping is frozen in MQTT registry 1.1.0 at `compatibility/mqtt_contract.yaml`; the additive registry release does not silently mutate existing payloads.
+These JSON Schema 2020-12 files are executable authority for Gateway/MQTT payload version 1.0.0. Topic-to-schema mapping is frozen in MQTT registry 1.2.0 at `compatibility/mqtt_contract.yaml` (1.2.0 added `mapping_cloud`, ADR 2026-12-03); additive registry releases do not silently mutate existing payloads.
 
 Rules:
 

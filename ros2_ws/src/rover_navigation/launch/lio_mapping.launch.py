@@ -24,7 +24,7 @@ import tempfile
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node
 import numpy as np
 import yaml
@@ -69,6 +69,9 @@ def glim_config(context):
     if timing not in ("frame", "per_point"):
         raise RuntimeError("lidar_timing must be 'frame' or 'per_point'")
     ground_band_m = float(LaunchConfiguration("ground_band_m").perform(context))
+    glim_ground = LaunchConfiguration("glim_ground").perform(context)
+    if glim_ground not in ("crop", "thin", "fall"):
+        raise RuntimeError("glim_ground must be 'crop', 'thin' or 'fall'")
     use_sim_time = LaunchConfiguration("use_sim_time").perform(context).lower() == "true"
 
     dims_file = Path(get_package_share_directory("rover_description")) / "config" / "sandbox_dimensions.yaml"
@@ -98,13 +101,22 @@ def glim_config(context):
     })
     # EXP_SLAM_003: with the dome-forward mount, ground points suppress yaw in
     # sparse scenes, so registration ignores the band near the ground plane.
-    update("config_preprocess.json", "preprocess", {
-        # R16 (EXP_TERRAIN_002 r14): everything below the band too. On the rough-terrain plateau the
-        # lower ground 1.5 m below the edges entered the registration as one large plane (the same yaw
-        # suppression as EXP_SLAM_003) and GLIM drifted 1.2 m, then jumped to 3.9 m.
-        "crop_bbox_min": [-100.0, -100.0, ground_z_imu - 100.0],
-        "crop_bbox_max": [100.0, 100.0, ground_z_imu + ground_band_m],
-    })
+    if glim_ground == "crop":
+        update("config_preprocess.json", "preprocess", {
+            # R16 (EXP_TERRAIN_002 r14): everything below the band too. On the rough-terrain plateau the
+            # lower ground 1.5 m below the edges entered the registration as one large plane (the same yaw
+            # suppression as EXP_SLAM_003) and GLIM drifted 1.2 m, then jumped to 3.9 m.
+            "crop_bbox_min": [-100.0, -100.0, ground_z_imu - 100.0],
+            "crop_bbox_max": [100.0, 100.0, ground_z_imu + ground_band_m],
+        })
+    else:
+        # R16 experiment (EXP_TERRAIN_004): no body-plane crop; glim_ground_thinning thins the ground
+        # relative to the local terrain instead and GLIM reads its output (an empty crop box far away).
+        update("config_preprocess.json", "preprocess", {
+            "crop_bbox_min": [1000.0, 1000.0, 1000.0],
+            "crop_bbox_max": [1000.1, 1000.1, 1000.1],
+        })
+        update("config_ros.json", "glim_ros", {"points_topic": "/glim_ros/points_thinned"})
     update("config_logging.json", "logging", {"log_dir": str(run_dir)})
 
     imu = mounts["imu_link"]
@@ -129,6 +141,20 @@ def glim_config(context):
             }],
             remappings=[("/tf", "/glim_ros/tf"), ("/tf_static", "/glim_ros/tf_static")],
         ),
+        *([Node(
+            package="rover_navigation",
+            executable="glim_ground_thinning.py",
+            name="glim_ground_thinning",
+            output="screen",
+            parameters=[{"band_m": ground_band_m, "use_sim_time": use_sim_time,
+                         # IKA_GLIM_SELF_FILTER=0 keeps the rover's own body in GLIM's input (R18.1 A/B)
+                         **({"self_box_min": self_box_min, "self_box_max": self_box_max}
+                            if EnvironmentVariable("IKA_GLIM_SELF_FILTER", default_value="1").perform(context) != "0"
+                            else {}),
+                         # 'fall': the crop, but ground falling > 0.3 m below the body plane is thinned
+                         **({"fall_m": 0.3, "plane_z": -dims["tracked_base"]["base_link_height_above_ground_m"]}
+                            if glim_ground == "fall" else {})}],
+        )] if glim_ground != "crop" else []),
         Node(
             package="rover_navigation",
             executable="lio_map_bridge.py",
@@ -138,6 +164,28 @@ def glim_config(context):
                 "imu_xyz": [float(v) for v in imu["xyz"]],
                 "imu_rpy": [float(v) for v in imu["rpy"]],
                 "use_sim_time": use_sim_time,
+                # ROS 1.5.0 (ADR 2026-12-01): /sensors/gnss/fix bounds GLIM's drift (lio_map_bridge.GnssAnchor);
+                # without fixes nothing changes. 0 turns it off (A/B runs).
+                "gnss_correction": EnvironmentVariable("IKA_GLIM_GNSS", default_value="1").perform(context) != "0",
+                # With the ground thinned (not cropped) GLIM's height is constrained by the ground, so
+                # map -> odom z follows it (2 s, also while turning): the EKF height drifted with track
+                # slip and smeared the map near the mountain top (EXP_TERRAIN_004 hm28-hm30).
+                **({"level_z_time_constant_s": float(EnvironmentVariable(
+                        "IKA_GLIM_LEVEL_Z_TAU", default_value="2.0").perform(context)),
+                    "level_z_max_yaw_rate": 100.0,
+                    # hybrid: GLIM odometry anchored on the settled global pose (lio_map_bridge.OdomAnchor):
+                    # the global pose drifted 0.6-1 m on the mountain descent while the odometry held, and
+                    # the odometry alone never relocalised after a LiDAR outage (EXP_TERRAIN_004 evening)
+                    "glim_pose_source": EnvironmentVariable("IKA_GLIM_POSE_SOURCE", default_value="hybrid").perform(context),
+                    # R18.2 degeneracy gate (0: off): smallest observability eigenvalue below which GLIM's
+                    # corrections are held (glim_ground_thinning publishes it). 1.0: Z6 bare plain 0.0-0.3
+                    # driving (0.8 standing), R18 lanes >= 1.1, mountain recording >= 4.9 (EXP_ROBUST_002)
+                    "degeneracy_min_eig": float(EnvironmentVariable(
+                        "IKA_GLIM_DEGENERACY_MIN", default_value="1.0").perform(context)),
+                    # R18: follow a too-fast but plausible correction at the rate limit (0: hold and jump)
+                    "slew_rate_limited_corrections": EnvironmentVariable(
+                        "IKA_GLIM_SLEW", default_value="1").perform(context) != "0"}
+                   if glim_ground != "crop" else {}),
             }],
         ),
         Node(
@@ -166,6 +214,13 @@ def generate_launch_description():
                 "ground_band_m",
                 default_value="0.225",
                 description="Height above the ground plane excluded from LiDAR odometry registration (EXP_SLAM_003).",
+            ),
+            DeclareLaunchArgument(
+                "glim_ground",
+                default_value=EnvironmentVariable("IKA_GLIM_GROUND", default_value="thin"),
+                description="'thin' (default, R16: terrain-relative area-uniform ground thinning, "
+                            "glim_ground_thinning.py), 'crop' (the earlier body-plane ground crop, EXP_SLAM_003) or "
+                            "'fall' (the crop, but ground falling > 0.3 m below the body plane thinned; experiment).",
             ),
             OpaqueFunction(function=glim_config),
         ]

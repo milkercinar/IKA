@@ -2,6 +2,12 @@
 
 Durum: Canonical gereksinim ve tasarım (2026-11-24, ADR "R16 Zorlu Arazi Kapsamı"). Uygulama MVP R16'da dilim dilim yapılır. Bu belgedeki sayıların hepsi **simülasyon yer tutucusudur**; gerçek araç ölçümü değildir.
 
+Güncel (2026-12-04, ADR "2026-12-04 — Gece", Proposed):
+
+- Simde tırmanış sınırı 27°'de kaldı. 30° tırmanış simde çalışıyor ama benimsenmedi: yön bilmeyen harita ile 28° yalpa durdurması rampada çelişiyor, çukura yaklaşma da arttı (EXP_TERRAIN_008).
+- Dar hendek köprüsü (`bridge_max_gap_m`, `bridge_landing_m`) kodda, varsayılan kapalı (EXP_TERRAIN_009, EXP_TERRAIN_013). Hendek + çukur için aday yığın (yaklaşıp bakma, yalnız görülmüş zeminden yaklaşma, köprü belleği, duvar yüzü hücresi) aday dallarda: EXP_TERRAIN_014–019.
+- Duvarlı hendek şeridi dünya v0.10'da.
+
 İlgili: [AREA_SURVEY_AND_HAZARD_ROUTING.md](AREA_SURVEY_AND_HAZARD_ROUTING.md) (mayın-farkında tarama kuralları), [ROUGH_TERRAIN_TEST_WORLD.md](../08_simulation_gazebo/ROUGH_TERRAIN_TEST_WORLD.md) (test dünyası), [MINE_AWARE_AREA_SURVEY.md](../00_overview/MINE_AWARE_AREA_SURVEY.md).
 
 ## 1. Neden
@@ -20,6 +26,14 @@ Sahip kararı (Oğuzhan, 2026-11-24):
 - Uçurum kenarının ötesi LiDAR'da "bilinmiyor" (−1) kalıyor ve engel sayılmıyordu.
 - Devrilme bekçisi yoktu (IMU roll/pitch izlenmiyordu).
 - `max_slope_deg` 20 ve engel bandı ≥ 0.15 m elle yazılmış yer tutuculardı. Bu bantla merdiven basamağı duvar sayılır.
+
+Güncel eğim durumu (2026-12-03, ADR "Eğim 25°, Yakın Alan Zemin Ayırma, Hedefe Israr", EXP_TERRAIN_005, EXP_NAV_002):
+
+- Geçilmez eğim 27°: sahibin 25° tırmanma tasarım değeri + 2° pay. Tankta ölçülmedi.
+- 18–27° geçilebilir ama en pahalı; planlayıcı bu zemini yalnız daha yumuşak yol yoksa kullanır.
+- Yakın alan 2B dilimi tırmanılabilir rampa yüzünü artık duvar saymaz (ray ground filter). Zeminden 0.10 m'den yüksekte duran her şey yine engeldir.
+- Ulaşılamayan operatör hedefinde araç en yakın ulaşılabilir noktaya gider, yeniden dener, sonra gerekçeli kodla (`GOAL_NOT_TRAVERSABLE` vb.) biter (RT-2).
+- Simde 25° platform 3/3 tırmanıldı, 30° platform 3/3 reddedildi.
 
 ## 2. Gereksinimler
 

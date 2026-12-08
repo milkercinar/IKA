@@ -3,8 +3,9 @@
 Backward-compatible re-export wrapper for ground_clustering.
 
 The single source of truth lives in
-ros2_ws/src/rover_perception/rover_perception/ground_clustering.py
-so offline evaluation and the live ROS 2 node share one implementation.
+ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_clustering.py
+so offline evaluation and the live ROS 2 node share one implementation while
+keeping rover_perception free of rover_interfaces dependencies.
 """
 
 from __future__ import annotations
@@ -12,11 +13,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-_PERCEPTION_PKG_ROOT = Path(__file__).resolve().parents[2] / "ros2_ws" / "src" / "rover_perception"
-if str(_PERCEPTION_PKG_ROOT) not in sys.path:
-    sys.path.insert(0, str(_PERCEPTION_PKG_ROOT))
+_ANOMALY_PKG_ROOT = Path(__file__).resolve().parents[2] / "ros2_ws" / "src" / "rover_ground_anomaly"
+if str(_ANOMALY_PKG_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ANOMALY_PKG_ROOT))
 
-from rover_perception.ground_clustering import (  # noqa: E402, F401
+from rover_ground_anomaly.ground_clustering import (  # noqa: E402, F401
     HEALTH_DEGRADED,
     HEALTH_FAULT,
     HEALTH_OK,

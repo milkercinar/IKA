@@ -127,4 +127,25 @@ describe("event log in the rover view", () => {
     const view = applyEvent(emptyView, { type: "snapshot", snapshot: snapshot(), events: [e1] }, NOW);
     expect(applyEvent(view, localPose(1, 1), NOW).events).toHaveLength(1);
   });
+
+  it("remembers suspected points across messages and after a reconnect snapshot", () => {
+    const point = (id: string) => ({
+      anomaly_id: id, position: { x_m: 1, y_m: 2, z_m: 0 }, position_uncertainty_m: 0.3, confidence: 0.7,
+      detector_id: "d", observation_count: 3, classification: "suspected_hazard",
+    });
+    const anomalies = (...ids: string[]): WsEvent => ({
+      type: "rover_message",
+      topic: "perception_ground_anomalies",
+      message: envelope({ mission_id: "s1", coordinate_system: "local_map", frame_id: "map", anomalies: ids.map(point) }),
+    });
+    let v = applyEvent(start, anomalies("a", "b"), NOW);
+    v = applyEvent(v, anomalies("b"), NOW);
+    expect(v.hazards.items.map((h) => [h.anomaly.anomaly_id, h.listed])).toEqual([["a", false], ["b", true]]);
+    // Reconnect: the snapshot carries only the newest list; "a" must not disappear.
+    const latest = (anomalies("b") as { message: Envelope }).message;
+    const snap = snapshot();
+    snap.topics.perception_ground_anomalies = { message: latest, received_at: NOW };
+    v = applyEvent(v, { type: "snapshot", snapshot: snap }, NOW);
+    expect(v.hazards.items).toHaveLength(2);
+  });
 });

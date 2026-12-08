@@ -1,0 +1,551 @@
+{
+ "label": "fake-nodelay-broker",
+ "base": "http://127.0.0.1:8010",
+ "survey": "0,0 12,0 12,8 0,8",
+ "mqtt": "127.0.0.1:1884",
+ "rover_id": "ika-dev-zeynep",
+ "started": "2026-12-01T21:18:35",
+ "duration_s": 63.2,
+ "compared": 337,
+ "missing_on_ws": [],
+ "json_mismatch": [],
+ "extra_on_ws": [],
+ "rejected_by_backend": {
+  "rover_id_mismatch": 0,
+  "stale_retained": 0,
+  "invalid_json": 0,
+  "schema_invalid": 0,
+  "duplicate": 0
+ },
+ "latency_ms": {
+  "mission_status": {
+   "rover_to_mqtt": {
+    "n": 84,
+    "p50": 2.1,
+    "p95": 5.4,
+    "max": 7.6,
+    "min": 0.7
+   },
+   "rover_to_ws": {
+    "n": 84,
+    "p50": 4.2,
+    "p95": 9.7,
+    "max": 14.0,
+    "min": 1.5
+   },
+   "backend": {
+    "n": 84,
+    "p50": 2.1,
+    "p95": 5.1,
+    "max": 10.6,
+    "min": 0.6
+   }
+  },
+  "mission_survey_status": {
+   "rover_to_mqtt": {
+    "n": 24,
+    "p50": 2.2,
+    "p95": 6.2,
+    "max": 6.6,
+    "min": 1.2
+   },
+   "rover_to_ws": {
+    "n": 24,
+    "p50": 5.4,
+    "p95": 12.5,
+    "max": 13.0,
+    "min": 2.1
+   },
+   "backend": {
+    "n": 24,
+    "p50": 2.2,
+    "p95": 8.8,
+    "max": 10.3,
+    "min": 0.5
+   }
+  },
+  "navigation_survey_route": {
+   "rover_to_mqtt": {
+    "n": 5,
+    "p50": 2.2,
+    "p95": 3.0,
+    "max": 3.1,
+    "min": 1.4
+   },
+   "rover_to_ws": {
+    "n": 5,
+    "p50": 4.4,
+    "p95": 11.9,
+    "max": 13.4,
+    "min": 3.3
+   },
+   "backend": {
+    "n": 5,
+    "p50": 1.9,
+    "p95": 9.0,
+    "max": 10.3,
+    "min": 1.9
+   }
+  },
+  "perception_detections": {
+   "rover_to_mqtt": {
+    "n": 17,
+    "p50": 1.9,
+    "p95": 3.2,
+    "max": 5.5,
+    "min": 1.0
+   },
+   "rover_to_ws": {
+    "n": 17,
+    "p50": 3.6,
+    "p95": 6.9,
+    "max": 9.5,
+    "min": 2.5
+   },
+   "backend": {
+    "n": 17,
+    "p50": 2.1,
+    "p95": 3.9,
+    "max": 4.0,
+    "min": 0.9
+   }
+  },
+  "perception_ground_anomalies": {
+   "rover_to_mqtt": {
+    "n": 12,
+    "p50": 2.7,
+    "p95": 5.9,
+    "max": 6.2,
+    "min": 1.0
+   },
+   "rover_to_ws": {
+    "n": 12,
+    "p50": 4.9,
+    "p95": 8.7,
+    "max": 10.1,
+    "min": 2.7
+   },
+   "backend": {
+    "n": 12,
+    "p50": 2.1,
+    "p95": 4.4,
+    "max": 4.5,
+    "min": 1.2
+   }
+  },
+  "telemetry_battery": {
+   "rover_to_mqtt": {
+    "n": 6,
+    "p50": 1.7,
+    "p95": 2.3,
+    "max": 2.4,
+    "min": 1.1
+   },
+   "rover_to_ws": {
+    "n": 6,
+    "p50": 3.4,
+    "p95": 4.9,
+    "max": 5.2,
+    "min": 2.6
+   },
+   "backend": {
+    "n": 6,
+    "p50": 2.0,
+    "p95": 2.8,
+    "max": 3.0,
+    "min": 0.2
+   }
+  },
+  "telemetry_pose": {
+   "rover_to_mqtt": {
+    "n": 118,
+    "p50": 2.1,
+    "p95": 5.5,
+    "max": 8.5,
+    "min": 0.9
+   },
+   "rover_to_ws": {
+    "n": 118,
+    "p50": 3.9,
+    "p95": 8.1,
+    "max": 13.8,
+    "min": 2.0
+   },
+   "backend": {
+    "n": 118,
+    "p50": 1.7,
+    "p95": 3.7,
+    "max": 6.5,
+    "min": 0.5
+   }
+  },
+  "telemetry_status": {
+   "rover_to_mqtt": {
+    "n": 71,
+    "p50": 1.8,
+    "p95": 3.9,
+    "max": 6.2,
+    "min": 0.7
+   },
+   "rover_to_ws": {
+    "n": 71,
+    "p50": 4.2,
+    "p95": 8.9,
+    "max": 13.0,
+    "min": 2.0
+   },
+   "backend": {
+    "n": 71,
+    "p50": 2.4,
+    "p95": 4.9,
+    "max": 10.5,
+    "min": 1.0
+   }
+  }
+ },
+ "latency_ms_all_topics": {
+  "rover_to_mqtt": {
+   "n": 337,
+   "p50": 2.1,
+   "p95": 5.5,
+   "max": 8.5,
+   "min": 0.7
+  },
+  "rover_to_ws": {
+   "n": 337,
+   "p50": 4.1,
+   "p95": 9.6,
+   "max": 14.0,
+   "min": 1.5
+  },
+  "backend": {
+   "n": 337,
+   "p50": 2.0,
+   "p95": 4.8,
+   "max": 10.6,
+   "min": 0.2
+  }
+ },
+ "continuity": {
+  "mission_status": {
+   "messages": 84,
+   "rate_hz": 1.33,
+   "max_gap_s": 2.09,
+   "stale_after_s": 30.0,
+   "gaps_over_stale": 0
+  },
+  "mission_survey_status": {
+   "messages": 24,
+   "rate_hz": 0.38,
+   "max_gap_s": 2.09,
+   "stale_after_s": 30.0,
+   "gaps_over_stale": 0
+  },
+  "navigation_survey_route": {
+   "messages": 5,
+   "rate_hz": 0.08,
+   "max_gap_s": 10.09,
+   "stale_after_s": 30.0,
+   "gaps_over_stale": 0
+  },
+  "perception_detections": {
+   "messages": 17,
+   "rate_hz": 0.27,
+   "max_gap_s": 9.83,
+   "stale_after_s": null,
+   "gaps_over_stale": 0
+  },
+  "perception_ground_anomalies": {
+   "messages": 12,
+   "rate_hz": 0.19,
+   "max_gap_s": 18.04,
+   "stale_after_s": null,
+   "gaps_over_stale": 0
+  },
+  "telemetry_battery": {
+   "messages": 6,
+   "rate_hz": 0.09,
+   "max_gap_s": 10.07,
+   "stale_after_s": 60.0,
+   "gaps_over_stale": 0
+  },
+  "telemetry_pose": {
+   "messages": 122,
+   "rate_hz": 1.93,
+   "max_gap_s": 0.54,
+   "stale_after_s": null,
+   "gaps_over_stale": 0
+  },
+  "telemetry_status": {
+   "messages": 72,
+   "rate_hz": 1.14,
+   "max_gap_s": 2.09,
+   "stale_after_s": 10.0,
+   "gaps_over_stale": 0
+  }
+ },
+ "commands": {
+  "sent": 20,
+  "answered": 20,
+  "cancelled": 20,
+  "http_ms": {
+   "n": 20,
+   "p50": 9.0,
+   "p95": 16.3,
+   "max": 20.5,
+   "min": 3.8
+  },
+  "post_to_mqtt_ms": {
+   "n": 20,
+   "p50": 6.3,
+   "p95": 9.0,
+   "max": 11.7,
+   "min": 3.1
+  },
+  "post_to_ack_ms": {
+   "n": 20,
+   "p50": 11.4,
+   "p95": 18.2,
+   "max": 23.3,
+   "min": 5.0
+  },
+  "stop_to_cancelled_ms": {
+   "n": 20,
+   "p50": 8.5,
+   "p95": 11.2,
+   "max": 13.1,
+   "min": 3.5
+  },
+  "cycles": [
+   {
+    "i": 1,
+    "navigate_http": 202,
+    "mission_id": "bec9e021-1856-4dac-9e66-0e783b3828ef",
+    "http_s": 0.0038230419158935547,
+    "to_mqtt_s": 0.003070831298828125,
+    "to_ack_s": 0.0049571990966796875,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.0035278797149658203
+   },
+   {
+    "i": 2,
+    "navigate_http": 202,
+    "mission_id": "7137bc24-0999-4347-b073-ce0313fe98e3",
+    "http_s": 0.008237123489379883,
+    "to_mqtt_s": 0.0059261322021484375,
+    "to_ack_s": 0.00982522964477539,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.008921146392822266
+   },
+   {
+    "i": 3,
+    "navigate_http": 202,
+    "mission_id": "d52022a2-5ec4-40a5-b657-25c70b2f2ed5",
+    "http_s": 0.007882833480834961,
+    "to_mqtt_s": 0.004972696304321289,
+    "to_ack_s": 0.01007390022277832,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.0053632259368896484
+   },
+   {
+    "i": 4,
+    "navigate_http": 202,
+    "mission_id": "deac8808-1abd-4c42-8761-0abfc0e64ad2",
+    "http_s": 0.010403871536254883,
+    "to_mqtt_s": 0.007258892059326172,
+    "to_ack_s": 0.013469934463500977,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.013144731521606445
+   },
+   {
+    "i": 5,
+    "navigate_http": 202,
+    "mission_id": "2a9d95c7-7b30-4ee4-b321-5038f71216a5",
+    "http_s": 0.0064487457275390625,
+    "to_mqtt_s": 0.004148960113525391,
+    "to_ack_s": 0.008249759674072266,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.006036043167114258
+   },
+   {
+    "i": 6,
+    "navigate_http": 202,
+    "mission_id": "38462297-ef6e-469b-99ff-fb7dc4679c94",
+    "http_s": 0.011017084121704102,
+    "to_mqtt_s": 0.008872032165527344,
+    "to_ack_s": 0.01355600357055664,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.01111602783203125
+   },
+   {
+    "i": 7,
+    "navigate_http": 202,
+    "mission_id": "5b9962b0-91b8-437a-a9fa-cbfef80051b7",
+    "http_s": 0.005864143371582031,
+    "to_mqtt_s": 0.004760026931762695,
+    "to_ack_s": 0.008323907852172852,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.0064792633056640625
+   },
+   {
+    "i": 8,
+    "navigate_http": 202,
+    "mission_id": "bc56a69b-65e0-40a4-81b3-734c164df673",
+    "http_s": 0.00916290283203125,
+    "to_mqtt_s": 0.006394863128662109,
+    "to_ack_s": 0.01252603530883789,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.008369922637939453
+   },
+   {
+    "i": 9,
+    "navigate_http": 202,
+    "mission_id": "827bcbb5-7cae-44d7-94da-f266c4664fc4",
+    "http_s": 0.008996009826660156,
+    "to_mqtt_s": 0.006779909133911133,
+    "to_ack_s": 0.011422872543334961,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.00512385368347168
+   },
+   {
+    "i": 10,
+    "navigate_http": 202,
+    "mission_id": "d3aa4e85-c47d-4203-a098-ac6d2b54fbd8",
+    "http_s": 0.008396148681640625,
+    "to_mqtt_s": 0.006214141845703125,
+    "to_ack_s": 0.010784149169921875,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.010720968246459961
+   },
+   {
+    "i": 11,
+    "navigate_http": 202,
+    "mission_id": "a22bf5ee-ff0e-4b3b-9cc7-0a6501774e04",
+    "http_s": 0.011342048645019531,
+    "to_mqtt_s": 0.0073778629302978516,
+    "to_ack_s": 0.013134956359863281,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.008762836456298828
+   },
+   {
+    "i": 12,
+    "navigate_http": 202,
+    "mission_id": "98bd01a0-7564-4959-9e8f-b31d1a7f3afc",
+    "http_s": 0.009042024612426758,
+    "to_mqtt_s": 0.006711244583129883,
+    "to_ack_s": 0.013051986694335938,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.00909113883972168
+   },
+   {
+    "i": 13,
+    "navigate_http": 202,
+    "mission_id": "6deddd23-464b-42ec-8ad9-a91671f989ca",
+    "http_s": 0.014281988143920898,
+    "to_mqtt_s": 0.007931947708129883,
+    "to_ack_s": 0.016930818557739258,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.008414030075073242
+   },
+   {
+    "i": 14,
+    "navigate_http": 202,
+    "mission_id": "955cbb49-95af-4914-8751-a7a36d3b6d8f",
+    "http_s": 0.009112834930419922,
+    "to_mqtt_s": 0.005571842193603516,
+    "to_ack_s": 0.014744758605957031,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.01065683364868164
+   },
+   {
+    "i": 15,
+    "navigate_http": 202,
+    "mission_id": "a6aa0976-b101-47c5-ba2a-b458ddbaba18",
+    "http_s": 0.008033037185668945,
+    "to_mqtt_s": 0.005838155746459961,
+    "to_ack_s": 0.009589910507202148,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.008529186248779297
+   },
+   {
+    "i": 16,
+    "navigate_http": 202,
+    "mission_id": "3fa3237f-f16a-4cb5-8955-20472674f191",
+    "http_s": 0.02052903175354004,
+    "to_mqtt_s": 0.011699914932250977,
+    "to_ack_s": 0.01790904998779297,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.010435819625854492
+   },
+   {
+    "i": 17,
+    "navigate_http": 202,
+    "mission_id": "fd1b69b2-8694-4465-a717-c7482b0c7a94",
+    "http_s": 0.007715940475463867,
+    "to_mqtt_s": 0.004724025726318359,
+    "to_ack_s": 0.010939836502075195,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.006822824478149414
+   },
+   {
+    "i": 18,
+    "navigate_http": 202,
+    "mission_id": "003d0a96-bec5-4d3a-8595-9a4ca72c36e9",
+    "http_s": 0.01607489585876465,
+    "to_mqtt_s": 0.00832676887512207,
+    "to_ack_s": 0.023253917694091797,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.009341955184936523
+   },
+   {
+    "i": 19,
+    "navigate_http": 202,
+    "mission_id": "e911c907-7b7b-432d-be1f-e03462ae3e9d",
+    "http_s": 0.009232759475708008,
+    "to_mqtt_s": 0.007036924362182617,
+    "to_ack_s": 0.010743856430053711,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.008417129516601562
+   },
+   {
+    "i": 20,
+    "navigate_http": 202,
+    "mission_id": "b21fb9a5-c84e-499f-923b-72500f0d0c97",
+    "http_s": 0.007581949234008789,
+    "to_mqtt_s": 0.0059549808502197266,
+    "to_ack_s": 0.011359930038452148,
+    "stop_http": 202,
+    "final_state": "cancelled",
+    "stop_to_end_s": 0.007014274597167969
+   }
+  ]
+ },
+ "criteria": {
+  "rover_to_ws_p95_ms": 250.0,
+  "backend_p95_ms": 100.0,
+  "command_ack_p95_ms": 500.0,
+  "stop_p95_ms": 1000.0
+ },
+ "warnings": [],
+ "failures": [],
+ "verdict": "PASSED"
+}

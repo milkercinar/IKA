@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { addFrame, classInfo, CONFIRM_FRAMES, detectionView, DETECTIONS_STALE_MS } from "./detections";
-import type { DetectionFrame } from "./types";
+import {
+  addFrame, bearingRad, cameraOverlay, CAMERA_FORWARD_M, classInfo,
+  itemLabel, CONFIRM_FRAMES, detectionView, DETECTIONS_STALE_MS, RAY_M,
+} from "./detections";
+import type { DetectionFrame, LocalPose } from "./types";
 
 const box = { center_x: 640, center_y: 360, width: 80, height: 200 };
 
@@ -16,10 +19,15 @@ function frame(receivedMs: number, ...classes: string[]): DetectionFrame {
 }
 
 describe("classInfo", () => {
-  it("calls backpack a marker object, never a mine or hazard", () => {
+  it("calls backpack a backpack (marker kind), never a mine or hazard", () => {
     const info = classInfo("backpack");
-    expect(info).toEqual({ label: "İşaret nesnesi", kind: "marker" });
+    expect(info).toEqual({ label: "Sırt çantası", kind: "marker" });
     expect(info.label.toLowerCase()).not.toMatch(/mayın|tehlike/);
+  });
+  it("adds the test-marker note only in a simulated run", () => {
+    expect(itemLabel(classInfo("backpack"), true)).toBe("Sırt çantası (test işaret nesnesi)");
+    expect(itemLabel(classInfo("backpack"), false)).toBe("Sırt çantası");
+    expect(itemLabel(classInfo("person"), true)).toBe("İnsan");
   });
   it("shows an unknown class by its id instead of hiding it", () => {
     expect(classInfo("dog").label).toBe("dog (tanımsız sınıf)");
@@ -57,5 +65,45 @@ describe("detectionView", () => {
     const byClass = Object.fromEntries(view.items.map((i) => [i.classId, i.confirmed]));
     expect(byClass).toEqual({ person: true, backpack: false });
     expect(view.items[0].classId).toBe("person"); // confirmed first
+  });
+});
+
+describe("camera directions on the map", () => {
+  const at = (x: number) => ({ center_x: x, center_y: 360, width: 80, height: 200 });
+
+  it("a box in the image centre is straight ahead", () => {
+    expect(bearingRad(at(640), 1280)).toBeCloseTo(0);
+  });
+  it("the image edges are half the 90° field of view; left is +", () => {
+    expect(bearingRad(at(0), 1280)).toBeCloseTo(Math.PI / 4);
+    expect(bearingRad(at(1280), 1280)).toBeCloseTo(-Math.PI / 4);
+  });
+
+  function pose(x: number, y: number, yaw: number): LocalPose {
+    return { coordinate_system: "local_map", frame_id: "map", pose: { x_m: x, y_m: y, z_m: 0, yaw_rad: yaw }, linear_speed_mps: 0 };
+  }
+
+  it("draws nothing without a rover position or when the stream stopped", () => {
+    const live = detectionView([frame(0, "person")], 0);
+    expect(cameraOverlay(live, null)).toBeNull();
+    const stale = detectionView([frame(0, "person")], DETECTIONS_STALE_MS + 1);
+    expect(cameraOverlay(stale, pose(0, 0, 0))).toBeNull();
+  });
+
+  it("an empty view still shows the field of view, with no rays", () => {
+    const o = cameraOverlay(detectionView([frame(0)], 0), pose(0, 0, 0))!;
+    expect(o.rays).toEqual([]);
+    expect(o.fov[0]).toEqual({ x: CAMERA_FORWARD_M, y: 0 }); // camera sits in front of the rover centre
+  });
+
+  it("turns the ray with the rover's heading", () => {
+    const view = detectionView([frame(0, "person")], 0); // box in the image centre
+    const o = cameraOverlay(view, pose(1, 1, Math.PI / 2))!; // rover looks along +y
+    const ray = o.rays[0];
+    expect(ray.kind).toBe("person");
+    expect(ray.from.x).toBeCloseTo(1);
+    expect(ray.from.y).toBeCloseTo(1 + CAMERA_FORWARD_M);
+    expect(ray.to.x).toBeCloseTo(1);
+    expect(ray.to.y).toBeCloseTo(1 + CAMERA_FORWARD_M + RAY_M);
   });
 });

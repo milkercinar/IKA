@@ -1,24 +1,37 @@
 <!--
-  IKA copy of the nav2_bt_navigator Humble default tree (navigate_to_pose_w_replanning_and_recovery.xml), unchanged except
-  FollowPath goal_checker_id="general_goal_checker": controller_server loads two goal
-  checkers (general + precise for survey lanes, ADR 2026-11-22 R13 Dilim 2b) and Humble
-  rejects an unnamed checker when more than one is loaded.
+  IKA operator goal tree: the nav2_bt_navigator Humble default (navigate_to_pose_w_replanning_and_recovery.xml)
+  with these changes (EXP_NAV_002, 2026-12-03, Oğuzhan: "bu kadar çabuk pes edemez"):
+  - FollowPath goal_checker_id="general_goal_checker": controller_server loads two goal checkers (general + precise
+    for survey lanes, ADR 2026-11-22 R13 Dilim 2b) and Humble rejects an unnamed checker when more than one is loaded.
+  - Plan fallback: when GridBased finds no path to the goal (goal cell impassable or cut off), GridBasedApproach
+    (NavFn, larger tolerance) plans to the reachable cell nearest the goal. The rover drives as close as it can,
+    observes the goal area from near range and every replanning tick tries the exact goal again first.
+  - GoalReached after the drive: arriving at that nearest point is NOT success. The recovery round (clear, spin,
+    wait, back up) runs and the whole attempt repeats; after the retries Nav2 aborts with the rover at the nearest
+    reachable point and rover_gateway reports why (ADR 2026-12-03 navigation failure reasons).
+  SurveyArea goals use their own tree (rover_survey survey_navigate_to_pose.xml); it is unchanged.
 -->
 <root main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
     <RecoveryNode number_of_retries="6" name="NavigateRecovery">
-      <PipelineSequence name="NavigateWithReplanning">
-        <RateController hz="1.0">
-          <RecoveryNode number_of_retries="1" name="ComputePathToPose">
-            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
-            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+      <Sequence name="NavigateAndArrive">
+        <PipelineSequence name="NavigateWithReplanning">
+          <RateController hz="1.0">
+            <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+              <Fallback name="GoalOrNearestReachable">
+                <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+                <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBasedApproach"/>
+              </Fallback>
+              <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+            </RecoveryNode>
+          </RateController>
+          <RecoveryNode number_of_retries="1" name="FollowPath">
+            <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="general_goal_checker"/>
+            <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
           </RecoveryNode>
-        </RateController>
-        <RecoveryNode number_of_retries="1" name="FollowPath">
-          <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="general_goal_checker"/>
-          <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
-        </RecoveryNode>
-      </PipelineSequence>
+        </PipelineSequence>
+        <GoalReached goal="{goal}" global_frame="map" robot_base_frame="base_footprint"/>
+      </Sequence>
       <ReactiveFallback name="RecoveryFallback">
         <GoalUpdated/>
         <RoundRobin name="RecoveryActions">

@@ -1,6 +1,6 @@
 # RGB–LiDAR Fusion — Core Minimum and Advanced Extensions
 
-Status: minimum front-camera colorized point cloud is core; multi-camera coverage/panorama is the 2026-11-04 TURAN product target but not yet an implemented or frozen interface. Semantic enrichment remains later research. [Sensor/GNSS product design](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md).
+Status: minimum front-camera colorized point cloud is core; multi-camera coverage/panorama is the 2026-11-04 TURAN product target but not yet an implemented or frozen interface. Hemisphere multi-camera design, literature review and plan (R17, Rover Core, owner decision 2026-11-28): [HEMISPHERE_RGB_COLORIZATION.md](HEMISPHERE_RGB_COLORIZATION.md). Semantic enrichment remains later research. [Sensor/GNSS product design](../03_hardware/TURAN_SENSOR_AND_GNSS_DESIGN.md).
 
 ## Scope
 

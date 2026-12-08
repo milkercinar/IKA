@@ -22,6 +22,9 @@ ros2_ws/log/
 .env.*
 !.env.example
 docker/docker-compose.override.yml
+# Ground Station Gateway endpoints (W10): local copies hold private addresses/passwords.
+ground_station/gateways/*.env
+!ground_station/gateways/fake.env
 
 # OS / editor
 .DS_Store

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ika.local/schemas/mapping_cloud.schema.json",
+  "title": "Live 3D map, thinned (ADR 2026-12-03, MQTT contract 1.2.0)",
+  "description": "Voxel centres of /mapping/points in the map frame, one per voxel_size_m cube, packed as unsigned 16-bit little-endian centimetres from origin (x y z per point), base64. Geometry only: the colorized map is not streamed live (ADR 2026-11-28, item 3; piecewise upload T5). A sparse navigation map: never a survey, clearance or safety product.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_id",
+    "rover_id",
+    "timestamp",
+    "data"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "message_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "rover_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame_id",
+        "map_stamp",
+        "voxel_size_m",
+        "source_point_count",
+        "point_count",
+        "truncated",
+        "encoding",
+        "scale_m",
+        "origin",
+        "points_b64"
+      ],
+      "properties": {
+        "frame_id": {
+          "const": "map"
+        },
+        "map_stamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "voxel_size_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "source_point_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "point_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "encoding": {
+          "const": "uint16le_xyz_cm"
+        },
+        "scale_m": {
+          "const": 0.01
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x_m",
+            "y_m",
+            "z_m"
+          ],
+          "properties": {
+            "x_m": {
+              "type": "number"
+            },
+            "y_m": {
+              "type": "number"
+            },
+            "z_m": {
+              "type": "number"
+            }
+          }
+        },
+        "points_b64": {
+          "type": "string",
+          "contentEncoding": "base64"
+        }
+      }
+    }
+  }
+}

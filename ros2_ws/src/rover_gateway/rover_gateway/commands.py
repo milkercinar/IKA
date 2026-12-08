@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections import OrderedDict
 from dataclasses import dataclass
 import json
+import math
 
 from rover_gateway.contract import Contract
 
@@ -29,7 +30,14 @@ ERR_SURVEY_FAILED = "SURVEY_FAILED"
 ERR_PREEMPTED = "PREEMPTED_BY_NEW_MISSION"
 ERR_NAV2_UNAVAILABLE = "NAV2_UNAVAILABLE"
 ERR_NAV2_REJECTED = "NAV2_REJECTED"
-ERR_NAV2_ABORTED = "NAV2_ABORTED"
+ERR_NAV2_ABORTED = "NAV2_ABORTED"  # Nav2 gave up and nothing explains why (no traversability map, no pose)
+# ADR 2026-12-03 "Navigasyon başarısızlık nedenleri": why Nav2 gave up on an operator goal, from
+# /mapping/traversability at the goal (read when Nav2 aborts). Navigation cost only: an impassable or
+# reachable cell is never a survey or safety statement.
+ERR_GOAL_NOT_TRAVERSABLE = "GOAL_NOT_TRAVERSABLE"  # goal cell lethal: obstacle, slope above the limit, step/drop
+ERR_GOAL_OUTSIDE_MAP = "GOAL_OUTSIDE_MAP"  # goal outside the mapped grid: the planner cannot plan there
+ERR_GOAL_NOT_REACHED = "GOAL_NOT_REACHED"  # goal cell not lethal, but no drivable route after the retries
+GRID_LETHAL = 100
 
 
 @dataclass(frozen=True)
@@ -206,3 +214,38 @@ def ground_anomalies_data(mission_id: str, msg) -> dict | None:
     if not anomalies:
         return None
     return {"mission_id": mission_id, "coordinate_system": "local_map", "frame_id": "map", "anomalies": anomalies}
+
+
+def grid_value(origin: tuple[float, float, float], resolution: float, width: int, height: int, data, x: float,
+               y: float) -> int | None:
+    """OccupancyGrid value of the cell holding map point (x, y); None outside the grid.
+
+    origin = (x, y, yaw) of the grid's cell (0, 0) corner; data is row-major (row = grid y).
+    """
+    ox, oy, yaw = origin
+    dx, dy = x - ox, y - oy
+    gx = (math.cos(yaw) * dx + math.sin(yaw) * dy) / resolution
+    gy = (-math.sin(yaw) * dx + math.cos(yaw) * dy) / resolution
+    col, row = math.floor(gx), math.floor(gy)
+    if not (0 <= col < width and 0 <= row < height):
+        return None
+    return int(data[row * width + col])
+
+
+def nav_abort_reason(has_map: bool, goal_value: int | None, distance_m: float | None) -> tuple[str, str]:
+    """(error_code, detail) for an aborted operator goal (ADR 2026-12-03).
+
+    has_map: a /mapping/traversability grid was received; goal_value: its value at the goal (None outside
+    the grid); distance_m: rover to goal when Nav2 gave up (None without a fresh pose).
+    """
+    where = f" Stopped {distance_m:.1f} m from the goal." if distance_m is not None else ""
+    if not has_map:
+        return ERR_NAV2_ABORTED, "Nav2 gave up after its retries; no traversability map to explain why." + where
+    if goal_value is None:
+        return ERR_GOAL_OUTSIDE_MAP, "The goal lies outside the mapped area, Nav2 cannot plan there." + where
+    if goal_value >= GRID_LETHAL:
+        return (ERR_GOAL_NOT_TRAVERSABLE, "The goal cell is impassable on the traversability map (obstacle, "
+                "slope above the limit, step or drop); the rover drove as close as it could." + where)
+    seen = " The goal area is not observed yet." if goal_value < 0 else ""
+    return (ERR_GOAL_NOT_REACHED, "No drivable route to the goal after the retries (blocked or cut off)."
+            + seen + where)

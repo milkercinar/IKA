@@ -1,8 +1,9 @@
 """Standalone Fake Rover: emulates the Rover Gateway boundary over MQTT.
 
 Version 0.2 subscribes to four command topics (navigate, survey_area, stop,
-return_home) and publishes eight outward topics from compatibility/mqtt_contract.yaml.
-Survey bookkeeping lives in survey.py. Behaviour follows
+return_home) and publishes the outward topics from compatibility/mqtt_contract.yaml
+(nine since MQTT 1.2.0: the live 3D map `mapping_cloud`, made up in live_map.py, is
+sent every 5 s while the contract has that topic). Survey bookkeeping lives in survey.py. Behaviour follows
 docs/07_ground_station/FAKE_ROVER_ARCHITECTURE.md. Plain Python, no ROS.
 
 Run from ros2_ws/src/rover_mock/standalone:
@@ -19,14 +20,16 @@ import logging
 import math
 import random
 import signal
+import socket
 import threading
 import time
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import paho.mqtt.client as mqtt
 
-from .contract import Contract, envelope, find_repo_root, load_env
+from . import live_map
+from .contract import Contract, envelope, find_repo_root, load_env, utc_now
 from .survey import SCENARIOS, SurveyRun, validate_boundary
 
 log = logging.getLogger("fake_rover")
@@ -47,7 +50,11 @@ RECONNECT_MIN_DELAY_S = 1
 RECONNECT_MAX_DELAY_S = 10
 DRAIN_MOVING_PCT_S = 0.05
 DRAIN_IDLE_PCT_S = 0.005
-LOW_BATTERY_PCT = 20.0
+LOW_BATTERY_PCT = 20.0      # warning: running survey continues, a new survey is refused
+CRITICAL_BATTERY_PCT = 10.0 # critical: survey stops, rover retraces its track to the survey start
+TRACK_STEP_M = 0.25         # survey track point spacing used for the retrace
+# Battery thresholds are simulation placeholders, the same as Gazebo (DECISIONS.md,
+# "R12 Düşük Batarya Politikası"); not a measured battery model.
 DEDUPE_WINDOW = 1000
 
 # Fake-rover-local error codes published in mission_status.error_code.
@@ -56,6 +63,7 @@ ERR_ROVER_ID_MISMATCH = "ROVER_ID_MISMATCH"
 ERR_WGS84_UNSUPPORTED = "WGS84_NOT_SUPPORTED_BY_FAKE_ROVER"
 ERR_HOME_NOT_CONFIGURED = "HOME_NOT_CONFIGURED"
 ERR_PREEMPTED = "PREEMPTED_BY_NEW_MISSION"
+ERR_BATTERY_LOW = "BATTERY_LOW"    # same code as Gazebo
 
 
 @dataclass
@@ -70,6 +78,9 @@ class Mission:
     survey: SurveyRun | None = None     # set only for survey_area missions
     phase: str = "created"              # survey phase (mission_survey_status)
     policy_version: str = ""
+    track: list = field(default_factory=list)   # survey: where the rover drove (for the retrace)
+    retracing: bool = False                     # survey: battery critical, driving back
+    retrace_m: float = 0.0
 
 
 class FakeRover:
@@ -95,6 +106,12 @@ class FakeRover:
         # Ground Station's low-GNSS-fix guard: the contract has no fix field, so this
         # pose never claims a fix and the Ground Station must not trust it.
         self.wgs84_origin: tuple[float, float] | None = None
+
+        # MQTT 1.2.0 live 3D map (ADR 2026-12-03): only when the contract has the topic,
+        # like the Gazebo Gateway. None = off.
+        self.live_map: live_map.FakeLiveMap | None = (
+            live_map.FakeLiveMap() if "mapping_cloud" in contract.topics else None
+        )
 
         self.client: mqtt.Client | None = None
         self.last_mission_pub = 0.0
@@ -131,7 +148,7 @@ class FakeRover:
             })
 
     def publish_status(self) -> None:
-        low = self.battery < LOW_BATTERY_PCT
+        low = self.battery <= LOW_BATTERY_PCT
         self.publish("telemetry_status", {
             "operating_state": self.operating_state,
             "health": "warning" if low else "ok",
@@ -158,6 +175,13 @@ class FakeRover:
         })
         self.last_mission_pub = time.monotonic()
         log.info("mission %s -> %s (%s)", mission_id, state, detail)
+
+    def publish_live_map(self) -> None:
+        """mapping_cloud: the whole (made-up) map seen so far, like the Gateway every 5 s."""
+        if self.live_map is None:
+            return
+        self.live_map.maybe_observe(self.x, self.y)
+        self.publish("mapping_cloud", self.live_map.data(utc_now()))
 
     def publish_detection(self) -> None:
         self.publish("perception_detections", {
@@ -321,7 +345,13 @@ class FakeRover:
         run = SurveyRun(boundary, self.scenario, self.seed, (self.x, self.y))
         self.mission = Mission(data["mission_id"], self.x, self.y, None, 0.0,
                                "accepted", "Survey accepted", survey=run,
-                               policy_version=data["policy_version"])
+                               policy_version=data["policy_version"], track=[(self.x, self.y)])
+        if self.battery <= LOW_BATTERY_PCT:   # same reaction as Gazebo: refuse, nothing scanned
+            self.mission.state, self.mission.phase = "failed", "failed"
+            self.publish_survey_status(
+                "failed", f"Battery low ({self.battery:.0f} % <= {LOW_BATTERY_PCT:.0f} %): new survey refused",
+                ERR_BATTERY_LOW, ERR_BATTERY_LOW)
+            return
         log.info("survey %s: %.1f m2, scenario %s, seed %s",
                  data["mission_id"], run.requested_m2, self.scenario, self.seed)
         self.publish_survey_status("accepted", "Survey polygon accepted")
@@ -375,6 +405,8 @@ class FakeRover:
                 self.x += move * math.cos(self.yaw)
                 self.y += move * math.sin(self.yaw)
                 self.speed = SPEED_MPS
+        if self.live_map is not None:
+            self.live_map.maybe_observe(self.x, self.y)
         drain = DRAIN_MOVING_PCT_S if self.speed > 0 else DRAIN_IDLE_PCT_S
         self.battery = max(0.0, self.battery - drain * dt)
 
@@ -387,10 +419,20 @@ class FakeRover:
         if target is None:  # route used up
             self.speed = 0.0
             m.phase, code, detail = run.finish_phase()
+            if m.retracing:
+                start = m.track[0] if m.track else (self.x, self.y)
+                m.phase, code = "partial", "PARTIAL_UNSCANNED_OR_UNREACHABLE"
+                detail = (f"Battery critical ({self.battery:.0f} % <= {CRITICAL_BATTERY_PCT:.0f} %): survey stopped; "
+                          f"retraced own track towards the survey start ({m.retrace_m:.1f} m, succeeded, "
+                          f"{math.hypot(start[0] - self.x, start[1] - self.y):.1f} m from the start) "
+                          "(not a safety certification)")
             m.state = "completed"
             self.operating_state = "idle"
             self.publish_survey_status("completed", detail, code)
             self.publish_status()
+            return
+        if not m.retracing and self.battery <= CRITICAL_BATTERY_PCT:
+            self.start_retrace()
             return
         dx, dy = target[0] - self.x, target[1] - self.y
         self.yaw = math.atan2(dy, dx)
@@ -398,6 +440,11 @@ class FakeRover:
         self.x += move * math.cos(self.yaw)
         self.y += move * math.sin(self.yaw)
         self.speed = SPEED_MPS
+        if m.retracing:
+            m.retrace_m += move
+            return   # driving back over its own track: no new scanning or replanning
+        if math.hypot(self.x - m.track[-1][0], self.y - m.track[-1][1]) >= TRACK_STEP_M:
+            m.track.append((self.x, self.y))
         anomaly = run.update(self.x, self.y, dt)
         if anomaly is None:
             return
@@ -410,8 +457,17 @@ class FakeRover:
             m.detail = "Continuing reachable coverage around keep-out"
             self.publish_survey_status("running", m.detail)
 
+    def start_retrace(self) -> None:
+        """Battery critical: stop surveying and drive back along the own track."""
+        m = self.mission
+        m.retracing, m.retrace_m = True, 0.0
+        m.survey.route = list(reversed(m.track))
+        m.detail = "Battery critical: survey stopped, retracing own track to the survey start"
+        self.publish_survey_status("running", m.detail)
+        self.publish_route()
+
     def run(self, stop_event: threading.Event, time_scale: float = 1.0) -> None:
-        last = {"pose": 0.0, "status": 0.0, "battery": 0.0, "det": 0.0}
+        last = {"pose": 0.0, "status": 0.0, "battery": 0.0, "det": 0.0, "map": 0.0}
         prev = time.monotonic()
         while not stop_event.is_set():
             now = time.monotonic()
@@ -434,6 +490,8 @@ class FakeRover:
                     self.publish_route()
                 if self.active() and now - last["det"] >= DETECTION_PERIOD_S:
                     self.publish_detection(); last["det"] = now
+                if self.live_map is not None and now - last["map"] >= live_map.PERIOD_S:
+                    self.publish_live_map(); last["map"] = now
             prev = now
             stop_event.wait(TICK_S)
 
@@ -459,7 +517,17 @@ def make_client(rover_id: str, env: dict[str, str]) -> mqtt.Client:
     if env.get("MQTT_USERNAME"):
         client.username_pw_set(env["MQTT_USERNAME"], env.get("MQTT_PASSWORD") or None)
     client.reconnect_delay_set(min_delay=RECONNECT_MIN_DELAY_S, max_delay=RECONNECT_MAX_DELAY_S)
+    client.on_socket_open = no_delay
     return client
+
+
+def no_delay(_client, _userdata, sock) -> None:
+    """Send small MQTT packets at once. Without TCP_NODELAY, a message published
+    right after another one could wait ~40 ms (Nagle + delayed ACK, EXP_GCS_005)."""
+    try:
+        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    except (OSError, AttributeError):
+        pass   # not a TCP socket (e.g. websockets transport): nothing to tune
 
 
 def main() -> None:
@@ -474,6 +542,8 @@ def main() -> None:
                         help="run the simulation faster, e.g. 4 = four times faster")
     parser.add_argument("--wgs84", metavar="LAT,LON",
                         help="also publish a fake WGS84 pose around this origin (no fix claimed)")
+    parser.add_argument("--no-live-map", action="store_true",
+                        help="do not send the live 3D map (mapping_cloud), e.g. to see the screen's 'no map' state")
     parser.add_argument("-v", "--verbose", action="store_true", help="log every publish")
     args = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -492,6 +562,8 @@ def main() -> None:
     rover = FakeRover(contract, rover_id, mode, parse_home(args.home), args.battery,
                       args.scenario, args.seed)
 
+    if args.no_live_map:
+        rover.live_map = None
     client = make_client(rover_id, env)
     rover.client = client
     if args.wgs84:

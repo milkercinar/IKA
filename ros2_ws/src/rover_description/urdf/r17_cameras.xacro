@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!--
+  R17 (simulation only, off by default): extra camera render sensors from a rig file written by
+  rover_colorization (r17_rig_renders.py). Each entry: name, xyz (base_link, m), rpy (rad), hfov_rad,
+  width, height, rate_hz. Gazebo topics /ika/r17/<name>/image; sim.launch.py bridges them to the
+  simulation-private /sim/r17/cam/<name>/image (ADR 2026-10-28). Camera housings are not modelled.
+  Placeholders from docs/15_research/r17_camera_layouts.yaml; not a product or mount decision.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="r17_rig" value="${xacro.load_yaml('$(arg camera_rig)')}"/>
+  <xacro:macro name="r17_camera" params="cams">
+    <xacro:if value="${len(cams) > 0}">
+      <xacro:property name="c" value="${cams[0]}"/>
+      <gazebo reference="base_link">
+        <sensor name="r17_${c['name']}" type="camera">
+          <pose>${c['xyz'][0]} ${c['xyz'][1]} ${c['xyz'][2]} ${c['rpy'][0]} ${c['rpy'][1]} ${c['rpy'][2]}</pose>
+          <ignition_frame_id>base_link</ignition_frame_id>
+          <topic>/ika/r17/${c['name']}/image</topic>
+          <update_rate>${c['rate_hz']}</update_rate>
+          <always_on>true</always_on>
+          <visualize>false</visualize>
+          <camera>
+            <horizontal_fov>${c['hfov_rad']}</horizontal_fov>
+            <image><width>${c['width']}</width><height>${c['height']}</height><format>R8G8B8</format></image>
+            <clip><near>0.03</near><far>100.0</far></clip>
+          </camera>
+        </sensor>
+      </gazebo>
+      <xacro:r17_camera cams="${cams[1:]}"/>
+    </xacro:if>
+  </xacro:macro>
+  <xacro:r17_camera cams="${r17_rig['cameras']}"/>
+</robot>

@@ -52,13 +52,13 @@ def main() -> None:
     cyclone_root = ET.parse(CYCLONEDDS_CONFIG).getroot()
     cyclone_ns = {"cdds": "https://cdds.io/config"}
 
-    require(topics["contract_version"] == "1.4.0", "ROS contract must be 1.4.0")
+    require(topics["contract_version"] == "1.6.0", "ROS contract must be 1.6.0")
     require(
         topics["contract_version"] == versions["ros_contract_version"],
         "versions.yaml ROS contract drift",
     )
     require(
-        mqtt["contract_version"] == versions["mqtt_contract_version"] == "1.1.0"
+        mqtt["contract_version"] == versions["mqtt_contract_version"] == "1.2.0"
         and mqtt["payload_schema_version"]
         == versions["payload_schema_version"]
         == "1.0.0",
@@ -106,6 +106,22 @@ def main() -> None:
         },
         "minimum front-camera colorized point-cloud contract drift",
     )
+
+    # ROS 1.6.0 (ADR 2026-12-06): R17 hemisphere cameras left/right, same pattern as the front camera.
+    for side in ("left", "right"):
+        for key, leaf, message_type in (("image", "image_raw", "Image"), ("info", "camera_info", "CameraInfo")):
+            spec = topics["topics"][f"camera_{side}_{key}"]
+            require(
+                spec["name"] == f"/sensors/camera/{side}/{leaf}"
+                and spec["type"] == f"sensor_msgs/msg/{message_type}"
+                and spec["frame"] == f"camera_{side}_optical_frame"
+                and spec["qos"] == "sensor_stream",
+                f"hemisphere camera topic contract drift: camera_{side}_{key}",
+            )
+    camera_ids = sorted(
+        spec["name"].split("/")[3] for spec in topics["topics"].values() if spec["name"].startswith("/sensors/camera/")
+    )
+    require(camera_ids == ["front", "front", "left", "left", "right", "right"], "camera ids must be front/left/right only")
 
     nav_publishers = topics["topics"]["cmd_vel_nav"]["producers"]
     require(
@@ -246,9 +262,29 @@ def main() -> None:
     )
     frames = load_yaml(ROOT / "compatibility" / "frames.yaml")
     require(
-        set(sandbox["sensor_mounts"]) | set(frames["structural_frames"])
+        set(sandbox["sensor_mounts"]) | set(frames["structural_frames"]) | set(frames["navigation_frames"])
         == set(frames["tree"]["base_link"]["children"]),
-        "sensor mounts/structural frames drifted from compatibility/frames.yaml",
+        "sensor mounts/structural/navigation frames drifted from compatibility/frames.yaml",
+    )
+    require(
+        frames["tree"]["lidar_link"]["children"] == ["camera_left_link", "camera_right_link"]
+        and frames["tree"]["camera_left_link"]["child"] == "camera_left_optical_frame"
+        and frames["tree"]["camera_right_link"]["child"] == "camera_right_optical_frame"
+        and not {"camera_left_link", "camera_right_link"} & set(frames["forbidden_current_frames"])
+        and frames["ownership"]["hemisphere_camera_static_transforms"]
+        == "rover_colorization_from_hemisphere_calibration_file",
+        "hemisphere camera frames must hang from lidar_link with calibration-file transforms (ROS 1.6.0)",
+    )
+    # ROS 1.5.0 (ADR 2026-12-01): Nav2 works in the level base_footprint, published only by
+    # base_footprint_publisher from the local EKF orientation, in every mode (the EKF launch).
+    nav2_text = (ROOT / "ros2_ws" / "src" / "rover_navigation" / "config" / "nav2_simulation.yaml").read_text(encoding="utf-8")
+    ekf_launch = (ROOT / "ros2_ws" / "src" / "rover_localization" / "launch" / "local_ekf.launch.py").read_text(encoding="utf-8")
+    require(
+        frames["navigation_frames"] == ["base_footprint"]
+        and frames["ownership"]["base_link_to_base_footprint"]["all_modes"] == "base_footprint_publisher"
+        and '"base_footprint_publisher.py"' in ekf_launch
+        and "robot_base_frame: base_link" not in nav2_text and nav2_text.count("robot_base_frame: base_footprint") == 4,
+        "base_footprint must be Nav2's robot_base_frame and come only from base_footprint_publisher",
     )
 
     # R3 simulation sensors: placeholders stay labeled, the world georeference
@@ -413,6 +449,13 @@ def main() -> None:
         "map -> odom must belong to lio_map_bridge in mapping modes and be disabled in GNSS-global mode",
     )
     require(
+        frames["mode_rules"]["mapping"]["gnss_role"] == frames["mode_rules"]["slam_localization"]["gnss_role"]
+        == "drift_bound_input_to_lio_map_bridge_not_tf_owner_not_georeference"
+        and topics["topics"]["gnss_fix"]["consumers"] == ["lio_map_bridge"]
+        and '"/sensors/gnss/fix"' in (ROOT / "ros2_ws" / "src" / "rover_navigation" / "scripts" / "lio_map_bridge.py").read_text(encoding="utf-8"),
+        "GNSS must only bound GLIM drift inside lio_map_bridge (ROS 1.5.0)",
+    )
+    require(
         '("/tf", "/glim_ros/tf")' in lio_launch and '("/tf_static", "/glim_ros/tf_static")' in lio_launch
         and "/glim_ros" in topics["namespace_policy"]["private_namespaces"],
         "GLIM TF must stay on the private /glim_ros namespace",
@@ -426,8 +469,8 @@ def main() -> None:
     )
 
     print(
-        "validated ROS contract 1.4.0 command/survey/color-map/LIO-map authority, global namespace and "
-        "Humble stale-source boundary; MQTT registry 1.1.0 / payload schema 1.0.0"
+        "validated ROS contract 1.6.0 command/survey/color-map/LIO-map/GNSS-bound/base_footprint/hemisphere-camera authority, global namespace and "
+        "Humble stale-source boundary; MQTT registry 1.2.0 / payload schema 1.0.0"
     )
 
 

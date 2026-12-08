@@ -1,5 +1,409 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-06 — ROS 1.6.0: İki Yarım Küre Kamerası (`left`, `right`) Konuları ve Çerçeveleri
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-06 12:30: "tamam beni bekleme ve devam et. onay veriyorum sana"). Taslak: ekip, aynı sabah (karar listesi madde 6). ROS 1.5.0 → **1.6.0**; MQTT 1.2.0 / payload 1.0.0 değişmez.
+
+Uygulama (aynı gün): `topic_contract.yaml`, `frames.yaml`, `versions.yaml`, `ROS2_INTERFACE_CONTRACT.md`, `ROVER_COMMUNICATION_INTERFACE_V1.md`, `TF_FRAME_CONVENTION.md`, `validate_ros_contract.py`. Kalibrasyon statik TF yayıncısı `rover_colorization/scripts/hemisphere_tf.py` (aynı gün); gerçek kamera sürücüsü henüz yok (R17 donanım adımı).
+
+**Sade özet (Oğuzhan için):**
+
+- **Ne:** gerçek tanktaki iki balıkgözü kameranın ROS'taki adlarını sabitlemek.
+  - Sol kameranın görüntüsü `/sensors/camera/left/image_raw`, mercek bilgisi `/sensors/camera/left/camera_info`. Sağ kamera aynı biçimde.
+  - Mevcut ön kamera adlarıyla aynı kalıp.
+- **Neden:** yazılım (renklendirme, yer istasyonu görünümü) bu adları bekleyecek. Kameralar gelince herkes aynı adı kullanmalı.
+- **Ne değişmez:**
+  - mevcut ön kamera konuları;
+  - renkli çıktı `/perception/lidar/colorized_points`;
+  - MQTT;
+  - güvenlik zinciri.
+- **Onaylarsan:** sözleşme dosyaları 1.6.0'a geçer, simdeki `/sim/r17/cam/*` bu adlara köprülenir. Yer istasyonu tarafı (Zeynep) ayrı bir MQTT kararı ister; bu ADR onu kapsamaz.
+
+Context:
+
+- ADR 2026-12-04 "R17 Çoklu Kamera" (Accepted) kalıbı kabul etti:
+  - `/sensors/camera/<kamera_id>/{image_raw,camera_info}`;
+  - `<kamera_id>_optical_frame`;
+  - dönüşüm kalibrasyon dosyasından;
+  - `ika_hemisphere_calibration_v0`.
+- `<kamera_id>` adları düzen ve ürün seçimine bırakılmıştı. Şimdi seçildi (2026-12-06):
+  - 2 × Waveshare IMX219-200;
+  - düzen C2q: LiDAR plakasında sol ve sağ, ±45° yaw, soket LiDAR'a doğru (`R17_CAMERA_BRINGUP.md` §0.1).
+- `compatibility/frames.yaml` bugün `camera_left_link` ve `camera_right_link`'i "yasak (henüz yok)" listesinde tutuyor.
+
+Önerilen:
+
+1. **`<kamera_id>`:** `left`, `right`. Konular (`sensor_msgs/msg/Image`, `sensor_msgs/msg/CameraInfo`, QoS `sensor_stream`):
+   - `/sensors/camera/left/image_raw`, `/sensors/camera/left/camera_info`;
+   - `/sensors/camera/right/image_raw`, `/sensors/camera/right/camera_info`.
+2. **Çerçeveler:**
+   - `camera_left_link` → `camera_left_optical_frame`, `camera_right_link` → `camera_right_optical_frame` (optik: z ileri, x sağ, y aşağı).
+   - İkisi `frames.yaml` yasak listesinden çıkar.
+   - Yerleri URDF'ten değil kalibrasyon dosyasından (`T_lidar_cam`) gelir. Statik TF'yi `rover_colorization`'daki kalibrasyon yayıncısı verir. Sahip Rover Core.
+3. **Mercek modeli:**
+   - `CameraInfo.distortion_model = "equidistant"` (Kannala-Brandt, 4 katsayı; ROS `image_pipeline` adı);
+   - katsayılar platform kalibrasyon dosyasından.
+   - Mercek eşit katı açı çıksa da aynı model katsayılarla karşılanır (EXP_COLOR_012 C).
+4. **Zaman damgası:** görüntü damgası sensör pozlama zamanı. Sürücü bunu vermiyorsa alım zamanı kullanılır ve bu kalibrasyon dosyasına yazılır.
+5. **Açık kalanlar (uydurulmaz, donanımla ölçülür):** çözünürlük ve kare hızı (sim 3264 × 2464, ~21 fps varsayımı), gerçek montaj ölçüleri, Jetson sürücüsü (Argus ya da GStreamer).
+6. **Simülasyon:** `/sim/r17/cam/<ad>/image` simde kalır (küp yüz görüntüleri, ADR 2026-10-28 `/sim/*` kuralı). Sim ile gerçek eşitliği, renklendiricinin iki girişi okumasıyla sağlanır.
+
+Consequences (kabul edilirse):
+
+- `compatibility/topic_contract.yaml` ve `frames.yaml` 1.6.0; `versions.yaml` notu; `ROS2_INTERFACE_CONTRACT.md`; `validate_ros_contract` güncellemesi.
+- Gerçek kamera düğümü (R17 donanım adımı) bu adlarla yayınlar.
+- Yer istasyonu görünümü için MQTT konusu ayrı ADR (Zeynep ile).
+
+## 2026-12-04 — R17 Çoklu Kamera: Konu, Çerçeve ve Kalibrasyon Dosyası
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-05 sabah: "4-tamam"; önerilen seçenekler 1A, 2, 3, 4).
+
+Uygulama iki adımda:
+- **Şimdi:** R17 simülasyonu, kalibrasyon aracı ve renklendirici `develop`'a girer. Yalnız `/sim/r17/cam/*` kullanılır, `camera_rig` verilmezse kapalıdır. Sözleşme değişmez.
+- **Sonra:** ROS sözleşmesi 1.6.0 (gerçek kamera konuları ve kalibrasyon şeması), kamera düzeni (A/C) ve ürün seçilince. `<kamera_id>` adları düzene bağlı olduğundan önceden uydurulmaz.
+
+Önceki not: Bu öneri **sözleşmeyi değiştirmez**: ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 aynı kalır. Simülasyon şimdilik yalnız simülasyona özel `/sim/r17/cam/<ad>/image` konularını kullanır (ADR 2026-10-28 `/sim/*` kuralı). Yalnız `camera_rig` verilirse açılır; varsayılan URDF bire bir aynı kalır.
+
+Context:
+- ADR 2026-11-28 çoklu kamera konularını ve kalibrasyon dosyası biçimini uygulama sırasında ayrı bir ADR'ye bıraktı.
+- R17 simülasyonu, kalibrasyon aracı ve renklendirici artık çalışıyor (`rover_colorization`). Gerçek tank için kalıcı adlar gerekecek.
+
+Önerilen (seçenekler):
+1. Konular (A, önerilen): mevcut ön kamerayla aynı kalıp. `/sensors/camera/<kamera_id>/image_raw` ve `/sensors/camera/<kamera_id>/camera_info`; `<kamera_id>` kalibrasyon dosyasındaki adlarla aynı.
+   B: tek bir birleşik konu. Önerilmez: kameralar farklı çözünürlük ve zamanlamada olabilir.
+2. Çerçeveler: `<kamera_id>_optical_frame` (z ileri, x sağ, y aşağı). LiDAR'a göre dönüşüm URDF'ten değil, **kalibrasyon dosyasından** gelir. Montaj değişince yeniden derleme gerekmez.
+3. Kalibrasyon dosyası:
+   - yol: `config/calibration/<platform>/hemisphere_cameras.yaml`;
+   - şema: `ika_hemisphere_calibration_v0` (kamera başına mercek modeli `pinhole | equidistant`, fx fy cx cy, genişlik ve yükseklik, `T_lidar_cam`; `meta.T_base_lidar`);
+   - sim ve gerçek platform ayrı dosyalarda tutulur; dosya sürümlüdür ve kim/ne zaman bilgisi taşır.
+4. Renkli çıktı: mevcut `/perception/lidar/colorized_points` (R15) anlamı değişmez. Yarım küre renkli harita kayıt sonrası üretilir; aktarım T5/R17.5'te ayrı karar.
+
+Consequences (kabul edilirse):
+- ROS sözleşmesi 1.6.0: yeni kamera konuları ve şema dosyası, `validate_ros_contract` güncellemesi.
+- Simülasyondaki `/sim/r17/cam/*` sözleşme adlarına taşınır; kod değişmez, yalnız köprü ve dosya değişir.
+
+## 2026-12-04 — Gölge Hafızası: Rampa Tepesinde Gidip Gelme Biter (simülasyon, güvenlik zinciri)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-04 öğleden sonra: "1- evet"). ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı.
+
+Kanıt: EXP_NAV_004 (yeniden üretim), EXP_NAV_005 (aday, bütün ölçütler tuttu).
+
+Context:
+- Oğuzhan: "rampadan geçmesini istediğimde durdu arkasını döndü ve işlemi iptal etti."
+- 25° rampanın karşısındaki hedefte araç 5–6 kez tepeye çıkıp geri döndü, 905 s'de hedefe varamadı.
+- Gölge (görülmemiş olası düşüş) kuralı aracın seviyesine bağlıydı: tepede iniş tarafı geçilmez, etekte "örtülü/bilinmiyor". Planlayıcı iki yol arasında gidip geliyordu.
+
+Decision:
+- `map_projection.yaml` `shadow_memory: true`. Gölge, hücre dönüş verene ya da üstünden sürülene kadar gölge kalır (`terrain_hazards.keep_shadows`).
+- Sonuç (EXP_NAV_005): 25° 3/3, her koşuda tek geri dönüş, 141–156 s. 15°, eğim, dağ ×2, negatif geçti. Uçurum altı görevi ilk kez başarılı.
+- `test_sim_ramp_over` (keşif testi) depoda; `colcon test`'e kayıtlı değil, adıyla koşulur.
+
+Consequences:
+- Araç 25° rampanın üstünden değil yanından dolaşıyor; yol yoksa gerekçe koduyla biter. Rampanın üstünden geçiş (kenara yaklaşıp bakma) sonraki deney.
+- Risk: bir kez yanlış görülen gölge de görülene kadar tutulur; dar geçitlerde yol kapatabilir (dağ ve eğimde görülmedi).
+- Mayın kuralı değişmez: gölge yalnız "görülmedi, düşüş olabilir" demektir.
+
+## 2026-12-04 — Algı Yönü, RTK Baz İstasyonu ve Renklendirme Arayüzü
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-04 öğle). Uygulanmadı. ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; yeni konular ve kalibrasyon dosyası biçimi uygulama sırasında ayrı ADR ile gelir.
+
+Kanıt ve ayrıntı: [PERCEPTION_DIRECTION_2026-12.md](docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md).
+
+Context:
+- Simde yalnız geometriyle (3B LiDAR + SLAM + Nav2) ot/taş ve zemin türü ayrılamıyor; ~11 cm çim engel sayılıyor.
+- Afallama ve kilitlenme gibi sorunlar ise karar mantığında; kamera bunları çözmez.
+
+Decision:
+1. **Görüntü işleme yönü:** ot/zemin türü için kamera tabanlı algı İlker ve Baran'ın alanında geliştirilir. SAM ailesi (etiketleme ve/veya hafif sürüm), açık veri setleri, hafif YOLO/sınıflandırıcılar **seçenektir, kesin seçim değildir**. Oğuzhan LiDAR renklendirmesinden sonra bu işe yardım eder. AI motor komutu vermez, "güvenli" demez; çıktıyı haritaya Rover Core bağlar.
+2. **RTK:** araçta UM982, kendi **UM982 baz istasyonumuz** düzeltme verir. R18 GNSS birleştirme ADR'si RTK'ya göre uyarlanır.
+3. **Renklendirme (R17) şartları:** önce kamera sayısı ve yerleşimi konuşulur, ürünler birlikte seçilir, aynı yerleşim sim tankına konur. Kalibrasyon arayüzü hem LiDAR–kamera eşleştirmesini yapar hem de bütün kameraları tek bir 360° benzeri sanal kamera gibi gösterir; gerçek tankta da aynı arayüz kullanılır.
+4. **Sıra:** Rover Core'un açık işleri → kamera yerleşimi/seçimi → sim kameraları → renklendirici + arayüz → RTK → görüntü işlemeye yardım.
+
+Consequences:
+- 2026-11-28 ADR'sindeki "renklendirme canlı değil" hükmü renkli harita için sürer. Seyir için canlı görüntü işleme gerekirse (en azından ön kamera) ayrı karar olur.
+- Kamera ve baz istasyonu envanter değildir; seçim ve satın alma ayrı kayıt.
+- Mayın kuralı değişmez: model "ot" ya da "toprak" dese de zemin güvenli/temiz/mayınsız sayılmaz.
+
+## 2026-12-04 — Gece: Tek "Aşılabilir Yükseklik" Ayarı, Dik Alan Köşeleri; 30° ve Hendek Köprüsü Benimsenmedi; "Afallama" Bulgusu (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-04 sabah: "1-tamam"). Kapsam: madde 1–2 `develop`'ta kalır; madde 3–5'in "benimsenmedi / aday" hükümleri de kabul edildi; hendek yığını (EXP_TERRAIN_013–019) yine aday dallarda, ayrı kararla. Gece: ekip uyguladı, Oğuzhan'ın 2026-12-03 akşamki onaysız çalışma talimatıyla: "Benden onay isteme ... tank hemen afallayıp hareket edemiyor. Rampaları çıkabildiği kadar çıkarmaya çalış, çukuru da aynı şekilde ... 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun". Oğuzhan sabah kabul eder, değiştirir ya da geri alır. `sim-v0.4` ve `main` bu karara bağlı değil.
+
+Kanıt (sonuçlar deney dosyalarında): EXP_VEG_002, EXP_TERRAIN_007, EXP_TERRAIN_010, EXP_TERRAIN_008, EXP_TERRAIN_009, EXP_TERRAIN_011, EXP_TERRAIN_012, EXP_TERRAIN_013–019, EXP_NAV_003, EXP_SHUTDOWN_001. ROS 1.5.0 / MQTT 1.2.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı (0–99 maliyet, 100 geçilmez, −1 bilinmiyor).
+
+Context:
+- Simdeki L1 paleti 30°'yi tırmanıyor, 35°'yi tırmanamıyor (EXP_TERRAIN_001). Harita (27°) ve devrilme bekçisi (28°) 30°'yi kapatıyor.
+- Negatif engellerin hepsi kaçınılıyor; 1.3 m'lik paletin aştığı 0.3 m'lik hendek de.
+- Otun aşılabilir yüksekliği iki ayrı dosyada iki ayrı sayıydı.
+- "Afallama": aracın şişirilmiş izi bir geçilmez hücreye değince Nav2'nin bütün hareketleri bulunduğu yerde düşüyor.
+
+Decision:
+1. **Aşılabilir yükseklik tek ayar (benimsendi, `develop`'ta):** `map_projection.yaml` `obstacle_min_height_m` (bugün 0.15 m).
+   - Harita engel bandı, Nav2 tarama katmanı ve ön durdurma bölgesi bundan türer.
+   - ~10 cm sık ot geçiliyor (EXP_VEG_002 5/5).
+   - Daha uzun ot için ayarı yükseltmek sert taşları da açar; o yol V1 + güvenlik zinciri kararı ya da R17. Karar Oğuzhan'da.
+2. **Dik alan köşeleri (benimsendi, `develop`'ta, EXP_TERRAIN_010 10/10 + 5/5):** 3×3 çoğunluk süzgecinin sildiği gerçek dik alan köşe ve kenarları geri konur.
+3. **Simde 30° tırmanış: benimsenmedi.** Sınır 27° ve tek 28° durdurmada kaldı (EXP_TERRAIN_008).
+   - Tırmanış 5/5 çalıştı.
+   - Ama araç 30° rampada dönerken 28° yalpa durdurmasında kilitlendi (2/5).
+   - Ön kayıtlı negatif denetimden de temiz çıkmadı (çukura 0.97 m < 1.0 m).
+   - Yeniden deneme yolu EXP_TERRAIN_008 sonucunda.
+4. **Dar hendek köprüsü: kod var, varsayılan kapalı** (`bridge_max_gap_m: 0.0`).
+   - EXP_TERRAIN_009'da gövde 2 m'lik çukurun kenarını aştı (2/4); köprü kapalıyken aşmadı.
+   - Mekanizma: çukurun içindeki tek bir dönüş "karşı uç" sayıldı.
+   - Düzeltme `bridge_landing_m: 0.4`: uç dışa doğru aynı yükseklikte sürmeli. EXP_TERRAIN_013 (duvarlı hendek ×5): 2 koşuda 0/2, seri kesildi.
+     - Hendek geçildi.
+     - Araç 20° çukurun başında kaldı. İniş, LiDAR kenara ~1.6 m'den yakın olmadan görünmüyor (gölge, geçilmez); hedef 5 m'lik yaklaşma karesinin dışında.
+   - Ardıl zincir (her biri tek değişken, önceki adayın üstüne; hepsi aday dallarda, `develop`'ta değil):
+     - EXP_TERRAIN_014, yaklaşma toleransı 10 m (`feature/approach-look`): araç bir kez çukura inip baktı; ama duvarlı düz koridorda GLIM 7.19 m kaydı. 0/2.
+     - EXP_TERRAIN_015, duvar üstüne seyrek direkler (dünya v0.11, `feature/ditch-posts`): kayma azaldı, gidiş bir kez geçti. 0/2.
+     - EXP_TERRAIN_016, tarama ileriye ±60° + sonsuz ışınla temizleme (`feature/scan-clear`): 0/2 ve başlangıçta gerileme. **Reddedildi.**
+     - EXP_TERRAIN_017, yaklaşma yalnız görülmüş zeminden (`allow_unknown: false`, `feature/approach-known`): bilinmeyen alandan dolaşma bitti, **gidiş 3/3**; dönüşte köprü çukurun içinde ve hendeğin üstündeyken düşüyor.
+     - EXP_TERRAIN_018, köprü belleği (`bridge_memory`, `feature/bridge-memory`): **ilk tam gidiş-dönüş 2/4**, gidiş 4/4. Düşen iki koşu: çukurda GLIM'in 2.34 m'lik düzeltmesi; dönüşte A güvertesinin kenar hücresi (8.7, −0.8) geçilmez göründü. Seri kuralıyla kesildi.
+     - EXP_TERRAIN_019, hendek hücresi ham en düşük dönüşle de sınanır (`bridge_gap_raw`, `feature/bridge-face`): dönüşte duvar yüzü hücresi köprüye girdi. **Hendek ×5: 4/5, ön kayıtlı eşik ilk kez tuttu.** Ama negatif ×3'te en yakın mesafe 0.84–0.99 m (kural ≥ 1.0 m): **benimsenmedi**.
+   - Köprü yığını (013 + 014 + 015 + 017 + 018 + 019) bugün varsayılan değil. Sonraki adım: köprünün negatif engellere yaklaşmasını sınırlamak, sonra dağ gerilemesi ve çukurda GLIM dejenerasyonu.
+5. **"Afallama" düzeltmesi: aday, varsayılan değil** (EXP_NAV_003, `origin/feature/nav-escape2`).
+   - Nav2 davranış sunucusu `simulate_ahead_time: 0.0`. Kurtarma hareketlerinin çarpışma denetimi aracın güvenlik zincirine bırakılır:
+     - harita kapısı yalnız hareketin bugünkü izin dışına süpürdüğü hücrelere bakar;
+     - ön durdurma bölgesi;
+     - devrilme bekçisi.
+   - Bu bir güvenlik zinciri kararıdır. Gerileme serisi (negatif parkurda geri gitme, eğim, dağ) koşulmadan `develop`'a girmez.
+   - Gece sonucu: aday tek başına yetmedi (0/5). Nav2 katmanı açıldı, ama aracın harita kapısı da dönüşü (süpürmede engel) ve geri gitmeyi (görülmemiş zemin) kesti. Sonraki adım EXP_NAV_003 sonucunda: sürerek yaklaşma senaryosu ve geldiği yoldan geri çekilen kurtarma.
+
+Consequences:
+- Ot için tek ayar ve dik alan köşeleri simde benimsendi. 30° ve hendek köprüsü bugünkü davranışı değiştirmedi.
+- Açık risk 1: simdeki gövde altı açıklığı 0.10 m, aşılabilir yükseklik 0.15 m. Paletler arasındaki 0.10–0.15 m'lik sert taş gövdeye sürtebilir (gece öncesi de böyleydi). Gerçek değerler CAD/ölçümle seçilmeli.
+- Açık risk 2: "afallama" bugün de var. Engelin dibinde kalan araç Nav2 kurtarmalarıyla çıkamıyor (EXP_NAV_003 taban koşusu, dağ koşusu 7).
+- Mayın kuralı değişmez: hendek, çukur ve ot yalnız arazi şeklidir. "Geçilebilir" bir hareket iznidir; güvenli, temiz ya da mayınsız beyanı değildir.
+
+## 2026-12-03 — Eğim 25°, Yakın Alan Zemin Ayırma, Hedefe Israr ve Navigasyon Başarısızlık Nedenleri (simülasyon)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-03):
+- "normalde tankın çıkabileceği bir eğim seviyesi 25";
+- "bu kadar çabuk pes edemez";
+- ADR'ler için "evet ikisini de yapalım";
+- güvenlik zinciri değişikliği için seçimi: "Eğimi tanıyan yakın alan".
+
+Kanıt: EXP_TERRAIN_005, EXP_NAV_002 (sonuç aşağıda). ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. `/mapping/traversability` anlamı aynı. `mission_status.error_code` zaten serbest metin, şema değişmez.
+
+Context:
+- Demo: 25° rampadaki hedef 18° sınırında geçilmezdi. Nav2 hemen vazgeçti, araç yerinde kaldı, yer istasyonu yalnız `NAV2_ABORTED` gösterdi.
+- Sim paleti 30°'ye kadar tırmanıyor (EXP_TERRAIN_001); 18°, dağın yan yamacında dönüşteki kaymadan gelmişti (EXP_TERRAIN_004).
+- EXP_TERRAIN_005 deneme 1: haritayı açmak yetmedi. Yakın alan 2B dilimi (zeminden 0.15–1.0 m) 25° rampa yüzünü duvar gördü:
+  - ön durdurma bölgesi ileri hareketi kesti;
+  - RPP çarpışma denetimi kontrolcüyü durdurdu.
+- Kaynak taraması: [ROUGH_TERRAIN_GOAL_PERSISTENCE.md](docs/15_research/ROUGH_TERRAIN_GOAL_PERSISTENCE.md).
+
+Decision:
+1. **Eğim (`map_projection`):**
+   - geçilmez eğim 27° = 25° tırmanma (sahibin tasarım değeri, tankta ölçülmedi) + 2° tahmin payı;
+   - `flank_slope_deg` 18: 18–27° geçilebilir ama en yüksek maliyet (99), çevresinde dik eğim halesi. Planlayıcı bu zemini yalnız daha yumuşak yol yoksa kullanır;
+   - 18°'nin altındaki maliyet aynı;
+   - devrilme bekçisi aynı (20° yavaşla, 28° dur).
+2. **Yakın alan zemin ayırma (güvenlik zinciri girdisi, `lidar_self_filter`):**
+   - 2B dilimden önce, araçtan dışa yürüyerek, geçilmez eğimden yumuşak yükselen zemin ve rampa yüzü ayıklanır (ray ground filter);
+   - her halkanın zemini dönüşlerinin 10. yüzdeliği (1 cm LiDAR gürültüsüne dayanıklı); zeminden 0.10 m'den yüksekte duran her şey dilimde kalır (düz zeminde dilimin alt sınırı 0.15 m, yani düz zeminde değişiklik yok);
+   - eğim sınırı `map_projection.yaml`'dan okunur;
+   - düz zeminde dilim aynıdır; 3B harita ham bulutu kullanır.
+3. **Hedefe ısrar (`navigate_to_pose.xml`; yer istasyonu, eve dönüş ve RViz hedefleri):**
+   - `GridBased` yol bulamazsa `GridBasedApproach` (NavFn 5 m) hedefe en yakın ulaşılabilir noktaya planlar;
+   - araç oraya gidip yeniden bakar; her saniye önce asıl hedef denenir;
+   - `GoalReached` (0.4 m): yaklaşmak başarı değildir. 6 denemeden sonra `ABORTED`;
+   - tarama ağacı değişmez.
+4. **Başarısızlık nedeni (`rover_gateway`):** Nav2 vazgeçince hedefteki `/mapping/traversability` değeri ve aracın mesafesi okunur. Kodlar:
+   - `GOAL_NOT_TRAVERSABLE`
+   - `GOAL_OUTSIDE_MAP`
+   - `GOAL_NOT_REACHED`
+   - `NAV2_ABORTED` (harita yokken)
+
+   `detail` mesafeyi de verir. Türkçe etiketler Zeynep'te (handoff 2026-12-03).
+5. Hepsi seyir maliyeti ve hareket iznidir. Tarama, güvenlik ya da "mayınsız" beyanı değildir.
+
+Consequences:
+- Gerçek tankın tırmanma ve yan eğim sınırı mekanik veriyle değişir; yön bilgili maliyet (Hybrid-A*) ve bekçide ayrı roll sınırı aday iştir.
+- Yumuşak yüzlü (≤ 27°) yuvarlak bir taş yakın alan diliminden düşebilir. Onu 3B harita (düzlemsel değil, geçilmez) ve harita kapısı tutar.
+- Sonuç (2026-12-03 14:22, `b882d6b`): seri 10/10 `PASSED`.
+  - 25° platform üç koşuda da tırmanıldı (hedefe 0.03–0.24 m).
+  - 30° platformda araç tırmanmadı; 103–125 s içinde en yakın ulaşılabilir zemine (hedefe 3.72–3.90 m) gidip `ABORTED` ile bitti.
+  - Dağ 3/3; düz seyir, çukur/hendek (giriş 0, düşme 0), engelli tarama ve pürüzlü zemin gerilemedi.
+  - Ayrıntı: EXP_TERRAIN_005 deneme 3, EXP_NAV_002 deneme 2.
+
+## 2026-12-03 — Canlı 3B Harita Yer İstasyonunda: MQTT `mapping/cloud` (öneri: sözleşme 1.2.0)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-03, ADR önerisi için: "evet ikisini de yapalım"). Araç tarafı uygulandı. Sözleşme yükseltmesi (MQTT 1.1.0 → 1.2.0) Zeynep'in tüketici ve sahte araç işiyle birlikte yapılır; o güne kadar `compatibility/mqtt_contract.yaml` 1.1.0 kalır ve ağ geçidinin yayıncısı kapalıdır. ROS 1.5.0 ve payload 1.0.0 değişmez.
+
+Context:
+- Yer istasyonunun "3B Harita" paneli canlı değil. Simden kaydedilmiş sabit bir dosyayı gösteriyor (`colorized_map.ply`, `GET /api/cloud/{name}`); panelde "canlı aktarım TBD" yazıyor.
+- Canlı 3B harita bugün yalnız RViz'de. Oğuzhan demoda: "ground stationdaki lidar bulutu doğru değil".
+- ADR 2026-11-28 madde 3: renkli harita canlı gönderilmez, kayıttan sonra parça parça yüklenir (T5). Bu karar renksiz canlı geometriyi kapsamaz.
+
+Decision:
+1. Yeni konu `mapping_cloud`. Önerilen tanım:
+   - yol `rover/{rover_id}/mapping/cloud`, qos 0, retain yok;
+   - şema [mapping_cloud.schema.json](interfaces/schemas/mapping_cloud.schema.json), örnek [mapping_cloud.json](interfaces/examples/mapping_cloud.json).
+2. İçerik: `/mapping/points` voksel merkezleri, `map` çerçevesinde.
+   - Seyreltme: `map_cloud_voxel_m` (0.2 m) küpte bir nokta, en çok `map_cloud_max_points` (40 000) nokta. Kırpılırsa `truncated` doğru olur.
+   - Paketleme: en küçük köşeden (`origin`) işaretsiz 16 bit santimetre, little-endian, x y z, base64.
+   - Gönderim: her `map_cloud_period_s`'de (5 s) bir; yeni harita gelmediyse gönderilmez.
+   - Yalnız geometri, renk yok (ADR 2026-11-28 geçerli).
+3. Bant genişliği:
+   - 40 000 nokta ≈ 240 kB ham, ≈ 320 kB base64, 5 s'de bir ≈ 64 kB/s.
+   - Telsiz ağı yok ve ölçülmedi. Değerler sim yer tutucusudur; gerçek bağlantı gelince parametreyle düşürülür.
+4. Anlam: seyrek seyir haritası. Tarama, temizlik ya da güvenlik ürünü değildir; boş görünen yer "boş/güvenli" sayılmaz.
+5. Araç tarafı (Rover Core, uygulandı): `rover_gateway/map_cloud.py` ve `telemetry_node.py`.
+   - Yayıncı yalnız yüklenen sözleşmede `mapping_cloud` varsa açılır.
+   - Testler: `test_map_cloud.py`, `test_gateway_map_cloud.py`.
+6. Yer istasyonu ve sahte araç (Zeynep):
+   - arka uç konuyu dinler; büyük yükü olay akışına koymadan son haritayı tutar ve 3B panele verir;
+   - panel kayıtlı örnekten canlı haritaya geçer;
+   - sahte araç eşdeğerlik için örnek bir bulut yayınlar;
+   - "12 konu" testleri 13'e çıkar.
+   - Sözleşme 1.2.0 bu işle aynı teslimde.
+
+Consequences:
+- Canlı harita yer istasyonunda RViz'siz görülür. Renkli harita yolu (R17.5, T5) ayrı kalır.
+- Sözleşme yükseltmesi Zeynep'in işine bağlı. Handoff: `workspaces/_shared/HANDOFF.md` 2026-12-03.
+
+## 2026-12-02 — Geliştirme Platformu: Sim Kapsayıcısına Ekran Kartı, Ubuntu 22.04'te Doğrudan Humble, Tank Bilgisayarı Jetson Orin NX 16 GB
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-02: "A ve B ile devam edelim"; "Tanktaki bilgisayar Jetson Orin NX 16GB"; "ubuntuyu siler yeni 22.04 modelini kurarım"). 2026-10-02 "Linux Host Ubuntu 24.04.4 LTS, Humble Runtime Jammy Container" kararını Oğuzhan'ın makinesi için değiştirir; diğer ekip üyelerinin kapsayıcı yolu geçerli kalır. ROS 1.5.0 / MQTT 1.1.0 / payload 1.0.0 değişmez.
+
+Context:
+- "Sistemi çalıştırdığımızda bilgisayarı çok yoruyor." EXP_PERF_001: başsız sim kapsayıcısı ekran kartsızdı, Gazebo LiDAR ve kamerayı işlemcide yazılımla çiziyordu. Ekran kartıyla aynı test düz dünyada 2.9 kat hızlı ve 4 kat az işlemci işiyle, engebeli dünyada 1.4 kat hızlı ve %20–40 az işlemci işiyle bitti. Kapsayıcının kendi yükü ölçülemedi.
+- Tank bilgisayarı Jetson Orin NX 16 GB (JetPack 6 = Ubuntu 22.04, Humble doğrudan). Geliştirme makinesi Ubuntu 24.04'te; Humble ikili paketleri yalnız 22.04 için.
+- Jazzy'ye taşıma (Nav2, Gazebo Harmonic, palet fiziği, GLIM) tank tarafıyla ayrışacağı için reddedildi.
+
+Decision:
+1. **A:** Bütün sim kapsayıcıları, başsızlar dahil, ekran kartıyla çalışır (`--gpus all`, `NVIDIA_DRIVER_CAPABILITIES=all`); sayılı koşular ekran kartlı kapsayıcıda. Belgeler: `docker/docker-compose.override.example.yml`, `docs/04_software/DEVELOPMENT_ENVIRONMENT.md`.
+2. **B:** Oğuzhan'ın makinesi Ubuntu 22.04.5'e geçer, ROS tarafı doğrudan çalışır: `scripts/setup_native_humble.sh` (Dockerfile.sim ile aynı yığın; palet fiziği eklentisi ve GLIM sabitlenir), `scripts/native_env.sh`, `IKA_SIM_NATIVE=1` tekrar koşucusu, [NATIVE_HUMBLE.md](docs/04_software/NATIVE_HUMBLE.md). Docker yalnız yapay zekâ çıkarımı, yer istasyonu ve geçici broker için.
+3. Paket sürüm referansı `compatibility/native_humble_versions.yaml` (imajdan); sapma deney kaydına yazılır.
+4. Tank bilgisayarı: Jetson Orin NX 16 GB, Oğuzhan'ın seçimi; envanterde alınmış/doğrulanmış değil, JetPack sürümü kurulumda kaydedilir.
+
+Consequences:
+- Doğrudan kurulumdan sonraki ilk sayılı sonuçlar kapsayıcı sonuçlarıyla karşılaştırılmadan önce duman ×1 ve dağ/pürüz/eşleme ×3 ile doğrulanır (NATIVE_HUMBLE.md §4).
+- Ubuntu 22.04 bu dizüstünde (HP Victus 15-fa2, RTX 5060, Realtek RTL8852BE-VT) yeni çekirdek ya da ayrı Wi-Fi sürücüsü ve NVIDIA "open" sürücü isteyebilir; kurulumdan önce canlı USB ile denenir.
+- `compatibility/versions.yaml` ana makine kaydı kurulum doğrulandıktan sonra güncellenir.
+- Simde kalan yük ROS yığınının kendisi (Gazebo fiziği, GLIM, ~10 Python düğümü); ayrı iyileştirme işi, sim/gerçek parametre profilleriyle birlikte.
+
+## 2026-12-01 — ROS 1.5.0: Nav2 Taban Çerçevesi `base_footprint`, GNSS ile GLIM Kayma Sınırı (simülasyon önce)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-01: `base_footprint` için "Evet, ADR yaz"; GNSS için "GNSS ADR'sini şimdi hazırla", R18 içinde uygulanır). ROS sözleşmesi 1.4.0 → **1.5.0**. MQTT 1.1.0 ve payload 1.0.0 değişmez.
+
+Context:
+- Dağ (EXP_ROBUST_002): `sim-v0.3`'te 10/10, R18 A koşularında 7/10. Araç zirve hedefinin 0.3–0.5 m yakınında dakikalarca yerinde döndü; GLIM belleği dakikada ~1 GB büyüdü ve çekirdek GLIM'i öldürdü.
+  - Nav2'nin planları ve hedefleri `map`'te z = 0'da. RPP bunları eğik `base_link`'e çevirip yatay uzaklığı orada ölçüyor; kayıtta bu uzaklık gerçek yatay uzaklıktan 0.15–0.60 m kısa çıktı (yükseklik × eğim; zirvede 3.36 m × sin 2.5°).
+  - RPP "toleranstayım" deyip hedef yönüne döndü, hedef denetleyicisi (`odom`'da, doğru uzaklık) xy'yi kabul etmedi.
+  - Eğimli her parkuru etkileyen gizli bir hata; `sim-v0.3`'ün zirve hatası hep sınırdaydı (0.24–0.30 m).
+- Pürüz şeridi (EXP_ROBUST_003): harita düzeltmesinden sonra 7/10. Kalan bütün düşüşler konum: seyrek açık alanda GLIM hareket yönünde 0.6–1.5 m geride kalıyor, durunca toparlıyor (gecikme değil, adım gürültüsü 0.2 m'de rms 0.1 m). LiDAR + IMU + palet odometrisi bu alanda yetmiyor.
+
+Decision:
+1. **`base_footprint`** (REP-120): `base_link`'in yer noktası (`base_link_height_above_ground_m` kadar yerçekimi yönünde aşağı), yuvarlanma ve yunuslama atılmış; x aracın yönünde, z yukarı.
+   - Sahibi `base_footprint_publisher` (`rover_localization`); yerel EKF ile aynı başlatmada, bütün modlarda; yönelimi `/localization/odometry`'den alır. `base_link -> base_footprint` tek kenarıdır; `odom`/`base_link` sahipliği değişmez.
+   - Nav2 `robot_base_frame` (yerel ve genel maliyet haritası, BT, davranışlar): `base_footprint`. Ayak izi aynı yatay çokgen.
+   - URDF'te yok; algılayıcı çerçeveleri değişmez.
+2. **GNSS kayma sınırı** (`lio_map_bridge.GnssAnchor`):
+   - `mapping` ve `slam_localization` modlarında `lio_map_bridge` `/sensors/gnss/fix`'i tüketir; `map -> odom`'un tek sahibi olarak kalır. `outdoor_gnss_global` modu (ayrı küresel süzgeç) değişmez, kullanılmaz.
+   - Anten konumu (kaldıraç kolu `base_link -> gnss_link`) yerel doğu/kuzey metreye çevrilir. Antenler 10 m'lik bir yayılıma ulaşınca doğu/kuzey → `map` katı hizalaması (2B Kabsch; dönüş bütün çiftlerden, öteleme GLIM'in durduğu çiftlerden) kurulur ve 5 s'de bir yenilenir.
+   - Sonra 2B rastgele yürüyüşlü Kalman süzgeci `GNSS − GLIM` ötelemesini izler; ki-kare kapısı (99.9 %) tek tük sapmaları atar, 25 ardışık red süzgeci yeniden açar. Öteleme yalnız yayınlanan `map -> odom` ve `/localization/pose`'a eklenir (en çok 0.2 m/s); sağlık kapısı GLIM'in kendi düzeltmesinde çalışmaya devam eder.
+   - Fix yoksa ya da geometri yetmiyorsa öteleme sıfır: davranış 1.4.0 ile aynı. Hiçbir WGS84 coğrafi konum iddiası yok.
+   - Anahtar `IKA_GLIM_GNSS` (varsayılan açık); sim gürültü yer tutucusu σ 0.5 m, 5 Hz (`sensor_models.yaml`).
+3. Sözleşme: `compatibility/frames.yaml` (`navigation_frames`, `base_link_to_base_footprint` sahipliği, `gnss_role`), `topic_contract.yaml` (`gnss_fix.consumers`, sürüm 1.5.0), `versions.yaml`, `TF_FRAME_CONVENTION.md`, `validate_ros_contract.py`.
+
+Consequences:
+- Deney dalında (`exp/r18-level-base-frame`, yalnız kanıt): dağ 2/2 (zirve 0.24–0.25 m, ~3 dk; GLIM ≤ 0.5 GB), eğim 1/1, ot 1/1.
+- Çevrimdışı (`bag_rough2`, gerçek konumdan sentetik GNSS σ 0.5 m, 3 tohum): harita konum hatası rms 0.40 → 0.26 m, p95 0.76 → 0.44–0.49 m, şerit sonunda 0.07–0.13 m.
+- Sınırlar:
+  - Sim GNSS gürültüsü beyaz; gerçekte çok yollu yansıma ve atmosfer ilintilidir, ortalamayla daha az azalır. RTK FIX / tek nokta ayrımı ve kalite eşikleri fiziksel alıcıyla (UM982 adayı) ayrıca ölçülür.
+  - Gökyüzü kapalıyken (ağaç altı) GNSS yok: GLIM'in kendi sınırları geçerli.
+  - Ödünleşim (keşif, sim GNSS σ 0.5 m): GLIM'in iyi olduğu nesne zengin arazide (dağ) GNSS harita hatasına ~0.15 m ekledi (zirve 0.02–0.05 → 0.17–0.19 m); seyrek alanda 0.6–1.5 m'lik kaymayı 0.03–0.4 m'ye indirdi. Gözlenebilirliğe bağlı öteleme hızı denendi, çakılda GLIM kayarken gözlenebilirlik yüksek kaldığı için geri alındı. RTK sınıfı alıcıda bu bedel cm düzeyine iner.
+  - `base_footprint` yüksekliği sim değeri; fiziksel ölçü CAD/ölçümle.
+- Fake/Gazebo/Physical: `base_footprint_publisher` her modda EKF ile çalışır; GNSS bağlanınca fiziksel modda da aynı kod çalışır, bağlanmazsa etkisizdir.
+- Diğer ekipler: `/localization/pose`, `map`, MQTT değişmez; yeni çerçeve yalnız Nav2'nin iç kullanımı.
+- `base_footprint_publisher` bir ROS süreci daha ekler: tarama testlerinin grafiği 34 DDS katılımcısına çıktı ve 32'lik sınırda `survey_manager` açılamadı. Ortak `compatibility/cyclonedds.xml` `MaxAutoParticipantIndex` 32 → 64.
+
+## 2026-11-30 — Öncelik: R18 Sağlamlık ve Gerçekçi Zemin, R17 Renkli LiDAR'dan Önce (planlama)
+
+Status: Accepted (Oğuzhan Elmas, 2026-11-30: "bence hata payı çok. ayriyetten şunu öngörmemiz lazım. gerçek testlerde yer de dümdüz olmayabilir. çakıllı, otlu, ya da başka şekilde. ... renkli lidardan önce bu gelsin"). Sözleşmeler değişmez (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0).
+
+Context:
+- `sim-v0.3` 3 tekrarla geçti, ama koşular arası oynama büyük (dağ dönüşü geliştirme koşularında 0.15–1.96 m).
+- Bulunan kök nedenler (GLIM ilk yönü, nesnesiz düzlükte kaçış) başka yerde de çıkabilir.
+- Sim zemini ideal: pürüzsüz düzlem, düzgün ağ, belirgin nesneler.
+
+Decision:
+1. Yeni MVP R18 ([ROBUSTNESS_AND_REALISTIC_GROUND.md](docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)):
+   - her parkur ≥10 koşu ve hata dağılımı;
+   - Z1–Z6 zemin parkurları (pürüz, çakıl, ot, kaygan, karışık, nesnesiz düzlük);
+   - GLIM dejenerasyon bekçisi, örtü/zemin ayrımı, sensör gerçekçiliği.
+2. R18, R17'den önce gelir; R17 R18'e bağlanır. `Current MVP` R18.
+3. Ölçüm kuralları: yalnız `ika-r8`; her koşu öncesi konteyner yeniden başlatılır; eşikler koşudan önce; tek değişken; GLIM ayarları kayıt + tekrar oynatmayla.
+
+Consequences:
+- R17 (yarım küre renklendirme) takvimi kayar; İlker'e bilgi (HANDOFF 2026-11-30).
+- Zemin değerleri sim yer tutucusu; Gazebo ot ve çakıl fiziğini tam taklit etmez, sınır her deneyde yazılır.
+- Ot ve çakıl belirti gizleyebilir; "belirti yok" asla "temiz" değildir.
+
+## 2026-11-29 — R16 Dağ: Arazi Göreli GLIM Girişi, Başlangıca Sabit `map`, Karma Poz Kaynağı (simülasyon)
+
+Status: Accepted (2026-11-30, `sim-v0.3` kontrol listesi geçti: EXP_RELEASE_004; aday `4586fa2`; simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" ve "v0.3 de dağ da olsun ... bana sormadan çıkar" yetkisiyle; eğim sınırı için Oğuzhan "ileride farklılık olursa değiştiririz eğim ayarını"). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez: yeni konu, çerçeve ya da şema yok; `/glim_ros/*` GLIM'in iç ad alanıdır (ADR 2026-11-04).
+
+Context: Dağ parkurunda (EXP_TERRAIN_004) araç zirveye ve geri dönemiyordu. Ölçülen nedenler:
+1. GLIM'in gövde düzlemi kırpması tümsek doruğun bütün görünen zeminini atıyordu; GLIM doruğa yakın ~1 m sapıyordu.
+2. GLIM'in ilk pozu, araç yerinde dururken ±1.6–1.8° rastgele yönle başlıyor. Köprü `map`'i GLIM dünyasına eşitlediği için bütün harita bu kadar dönüktü: 20 m ötedeki hedef gerçekte ~0.6 m yanlış yerdeydi (kayıt + tekrar oynatma ile bulundu).
+3. İnişte GLIM'in global pozu yanlış döngü düzeltmeleriyle 0.6–1 m kayarken odometrisi 0.02–0.1 m'de kaldı. Odometri tek başına LiDAR kesintisinden sonra yeniden konumlanmıyor (5 → 145 m).
+4. Başlangıç noktası nesne serpme alanının kenarına 8 m uzaktaydı, batısı boştu. Dönüşte araç batıya bakarken GLIM düz zeminde 1.5–14 m kaçıyordu.
+5. Palet 16°'de temiz tırmanıyor, 18–19°'de dönerken kayıyor.
+
+Decision:
+1. GLIM girişi `glim_ground:=thin` (`glim_ground_thinning.py`, `terrain_hazards.thin_ground`): her 0.5 m sütunun en alçak noktasından 0.225 m'lik bant zemin sayılır ve 0.25 m'de bir noktaya seyreltilir; üstü olduğu gibi kalır. `crop` (eski kırpma) ve `fall` (yalnız düşen zemini tutan deney) seçenek olarak kalır.
+2. `lio_map_bridge`:
+   - `anchor_map_to_start` (açık): ilk GLIM pozundaki yön ve konum farkı bir kez alınır, bütün GLIM pozlarına uygulanır; `map` başlangıç pozu ve yönündedir, yerçekimi hizası değişmez;
+   - `glim_pose_source: hybrid` (seyreltme modunda varsayılan, `OdomAnchor`): poz = oturmuş global pozdan alınan sabit hizalama × GLIM odometrisi. Hizalama başlangıçta, GLIM 2 s'den uzun sustuktan sonra ve odometri global pozdan 20 güncelleme boyunca 2 m'den uzak kalınca yeniden alınır; oturana kadar global poz kullanılır;
+   - güncelleme başına hız sınırı (0.02 m + 0.25 × EKF yolu, 0.02 rad); GLIM sessizliğinden sonra yeniden kilitlenme (hız sınırı yok; tutarlılık ve yol orantılılığı şart);
+   - yükseklik takibi (τ 2 s) GLIM yüksekliğinin değişimini izler, 0.1 m üstü sıçramaları ve sessizlik boyunca olan değişimi bir ofsete yutar, yalnız kabul edilen düzeltmeyle güncellenir.
+3. `map_projection`: geçilmez eğim yer tutucusu 18° (`sim-v0.2`'de 20°); dik hücre çevresinde 0.8 m maliyet halesi (0.9).
+4. Dünya `rough_terrain_v0.5`: dağ eteği, yamaç ve kubbe üstü nesneleri (v0.3–v0.4) ve serpme alanının batısına ayrı tohumlu bir şerit (x −90…−60; 27 ağaç, 15 kaya). Var olan nesnelerin yeri değişmedi.
+5. Gece denenen global maliyet haritası ve kurtarma ayarları (şişirme 1.5, tarama katmanı yok, tolerans 1.0, geri çekilme 1.0 m) geri alındı: düz alan taramasını ve eğim başlangıcını bozdular.
+
+Consequences:
+- Dağ 3/3 (zirve 0.24–0.31 m, dönüş 0.15–0.23 m, `ika-r8`). LiDAR kesintisinden kurtulma korunur (`test_sim_survey_lidar`).
+- Bütün sim harita çerçevesi artık başlangıç yönünde; önceki testlerde rastgele ~1.7° dönüktü.
+- Ekranlı `ika-gui-test` konteyneri GLIM'in yalnız IMU ile kaymasını büyütüyor; LiDAR kesintisi ve kabul ölçümleri `ika-r8`'de sayılır.
+- Açık risk: özniteliksiz düz sahnede GLIM kaçışı gerçek arazide de olabilir. Dünya şeridi simdeki boşluğu kapatır, riski değil. Bir dejenerasyon bekçisi (ör. dikey yüzey bilgisinden yatay gözlenebilirlik) ayrı iş.
+- Değerler simülasyon yer tutucusudur; gerçek palet, zemin ve LiDAR ölçülmedi.
+
+## 2026-11-28 — Yarım Küre RGB Renklendirme: Kapsam, Uygulamadan Kalibrasyon, Kayıt Sonrası, Rover Core (planlama)
+
+Status: Accepted (Oğuzhan Elmas, 2026-11-28; kapsam ve sahiplik kararı). Uygulanmadı. ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 bu kararla değişmez; çoklu kamera konuları ve kalibrasyon dosyası biçimi uygulama (R17.1) sırasında ayrı ADR ile açılır.
+
+Context: Bugün tek ön kamera ile renkli bulut var (R15, `/perception/lidar/colorized_points`). TURAN hedefi çoklu RGB/panoramaydı ama uygulama ve sahiplik belirsizdi. Simülasyondaki tank ile gerçek tank farklı olacak; kamera kalibrasyonu koda gömülemez.
+
+Decision:
+1. Kapsama: LiDAR'ın yarım küresi (Airy adayı 360° × 90°). Çoklu kamera, kameralar LiDAR'a yakın aynı direkte. Sayı, açı ve lensler sim yer tutucusu; gerçek seçim mekanik/elektrik ekibinin.
+2. Kalibrasyon ayrı bir araçtan yapılır (Ground Station'ın parçası değil), platform başına sürümlü bir dosyaya yazılır; renklendirme bu dosyayı çalışırken okur. Yalnız montaj değişince yeniden kalibre edilir.
+3. Renklendirme canlı değil, kayıt sonrası: her nokta en uygun kameradan, görünürlük ve renk tutarlılığı düzeltmesiyle. Yer istasyonuna canlı renkli bulut gönderilmez; harita parça parça yüklenir (T5).
+4. Sahiplik Rover Core (R17). İlker renkli 3B harita üzerinde görüntü tanıma yapar. Panorama/3B görüntüleme UI'ı Zeynep'te.
+5. Simülasyonda baştan sona denenir: bilinen gerçek kalibrasyonla boz-düzelt testi ve nesne renkleriyle renk doğruluğu ölçümü.
+
+Consequences:
+- MVP planında R17 açıldı. Önceki "çoklu RGB İlker/Baran" sahipliği değişti.
+- Literatür ve hazır araç taraması: [HEMISPHERE_RGB_COLORIZATION.md](docs/15_research/HEMISPHERE_RGB_COLORIZATION.md).
+- Kamera ve montaj seçimi mekanik girdi bekler; fiziksel doğrulama H hattında.
+
+## 2026-11-26 — R16 GLIM Sağlık Kapısı: Süren Düzeltme Fiziksel Olarak Mümkün Olmalı (simülasyon)
+
+Status: Accepted (simülasyon; ekip, Oğuzhan'ın "hiç durmadan testler yapıp düzeltmeler yap" yetkisiyle). ROS 1.4.0 / MQTT 1.1.0 / payload 1.0.0 değişmez. Kanıt: EXP_TERRAIN_004 hm7–hm8; teslim doğrulaması aşağıda.
+
+Context: `lio_map_bridge` 0.5 m'den büyük bir `map → odom` sıçramasını reddeder; 20 güncelleme süren düzeltmeyi kabul eder. `sim-v0.2`'de buna "adaylar birbirini tutmalı" koşulu eklendi. Dağda GLIM, araç yalnız yerinde dönüp kayarken birbirini tutan adımlarla 0.6 → 11.8 m saptı ve bu koşul onu kabul etti.
+
+Decision:
+- Süren bir düzeltme ayrıca **fiziksel olarak mümkün** olmalı: değişim ≤ `plausible_correction_base_m` (0.5) + `plausible_correction_per_m` (0.5) × reddetme süresince EKF'nin gittiği yol (`plausible`, birim testi).
+- Palet kayması ve odometri kayması gidilen yolla büyür; GLIM bozulması gerektirmez. Uzun sürüş sonrası gelen gerçek bir döngü kapanışı (20 m sonra 1.2 m) yine kabul edilir.
+- Ek: dünya `rough_terrain_v0.4`: dağ eteğine 20 ağaç, kubbe üstüne 4 ağaç + 2 kaya (konum için dikey özellik; birim testi).
+- Ek: `test_sim_mapping` recall adayları ≥ 0.20 m nesneler (EXP_SLAM_001 eki; eşik 0.8 aynı).
+
+Consequences:
+- GLIM bozulunca araç EKF ve son iyi düzeltmeyle sürer; konum yavaş kayar, sıçramaz. Tarama kanıtı "localization not current" kuralıyla korunur.
+- Gece denenen diğer dağ ayarları (18° sınır, global şişirme, tolerans 1 m, global tarama katmanının kaldırılması, 1 m geri çekilme, IMU gürültüsü) teslim edilmedi. Düz alanda davranışı değiştirdiler ama dağı geçirmediler (EXP_TERRAIN_004). `feature/r16-slopes-wip`'te `sim-v0.3` işi olarak duruyorlar.
 ## 2026-11-25 — Simülasyon Sürümleri: `sim-v0.1` Düz Alan (`c78ba95`), `sim-v0.2` Engebeli Arazi
 
 Status: Accepted (Oğuzhan Elmas, 2026-11-25: "dünkü düz alanlarda giden sürüm v0.1 olsun, bugün bitireceğimiz engebeli alanlarda hareket edebilen sürüm v0.2 olsun"). Sözleşmeler değişmez (ROS 1.4.0, MQTT 1.1.0, payload 1.0.0, `survey-policy-v0.1`).
@@ -8,8 +412,9 @@ Context: `sim-v0.1` adayı `c78ba95` ikinci tam kabul koşusunda 18/18 geçti (E
 
 Decision:
 1. **`sim-v0.1` = `c78ba95`** (2026-11-24): düz alanda tarama, gezinme, arıza tepkileri, düşük batarya, Gateway/MQTT; R16 içermez.
-2. **`sim-v0.2`** = engebeli arazide hareket edebilen sürüm: `sim-v0.1` kapsamı, R16 negatif engeller (EXP_TERRAIN_002) ve eğimler (EXP_TERRAIN_003). Aday, bugünkü teslimden sonra tam kabul koşusunu (düz alan suiti + `terrain` paketi) geçen `develop` commit'i olur. Ayrı kontrol listesi: [SIM_V0_2_RELEASE_CHECKLIST.md](docs/11_testing/SIM_V0_2_RELEASE_CHECKLIST.md).
-3. Terfi (`main`'e fast-forward ve sürüm etiketi) Oğuzhan'ın kararıdır ([GIT_WORKFLOW.md](docs/04_software/GIT_WORKFLOW.md)). `sim-v0.1`'i Oğuzhan 2026-11-25'te kendisi terfi etti (`main` → `c78ba95`, etiket `sim-v0.1`). Aynı gün ekibe, sürümün kontrol listesi geçtikten sonra bu adımları onun adına yapma yetkisi verdi ("bu adımları sen de yapabilirsin ben sana güveniyorum").
+2. **`sim-v0.2`** = çukur/hendek/uçurum (EXP_TERRAIN_002) ve 20°'ye kadar eğim (EXP_TERRAIN_003) + `sim-v0.1` kapsamı. Aday, tam kabulü (düz alan suiti + `terrain` paketi) ve sayılan koşuları geçen `develop` commit'idir. Kontrol listesi: [SIM_V0_2_RELEASE_CHECKLIST.md](docs/11_testing/SIM_V0_2_RELEASE_CHECKLIST.md).
+2b. **`sim-v0.3`** = `sim-v0.2` + dağ parkuru (EXP_TERRAIN_004). Oğuzhan, 2026-11-25: "v0.2 çukur eğim olsun. v0.3 de dağ da olsun ... eğer olduğuna inandığın zaman v0.2 yi de v0.3ü de bana sormadan çıkar".
+3. v0.2 ve v0.3'ü, kontrol listeleri geçince ekip Oğuzhan'a sormadan terfi eder (Oğuzhan, 2026-11-25). Genel kural: terfi (`main`'e fast-forward ve sürüm etiketi) Oğuzhan'ın kararıdır ([GIT_WORKFLOW.md](docs/04_software/GIT_WORKFLOW.md)). `sim-v0.1`'i Oğuzhan 2026-11-25'te kendisi terfi etti (`main` → `c78ba95`, etiket `sim-v0.1`). Aynı gün ekibe, sürümün kontrol listesi geçtikten sonra bu adımları onun adına yapma yetkisi verdi ("bu adımları sen de yapabilirsin ben sana güveniyorum").
 
 Consequences:
 - `main` önce `c78ba95`'e (v0.1), sonra v0.2 adayına ilerler; ikisi de `develop` geçmişindedir, fast-forward bozulmaz.

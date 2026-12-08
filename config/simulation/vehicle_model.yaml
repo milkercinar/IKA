@@ -51,6 +51,7 @@ interlocks:
     horizon_s: 1.5
     min_reverse_check_m: 0.3
     min_turn_check_rad: 0.35
+    turn_check_padding_m: 0.1    # EXP_NAV_025: = Nav2 footprint_padding; turning sweep never enters Nav2's padding
     min_forward_check_m: 0.5     # R16 forward map gate: stopping zone ahead of the footprint (placeholder)
     map_timeout_s: 3.0
     check_period_s: 0.1

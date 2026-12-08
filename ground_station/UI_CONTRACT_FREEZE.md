@@ -1,0 +1,77 @@
+# Ground Station UI contract freeze (W10, 2026-12)
+
+deadlines.pdf W10 (Ground Station): "31 Aralık'a kadar UI/backend/broker şemalarını, demo ve
+testleri dondur" and "Fiziksel Gateway'e geçiş için endpoint konfigürasyonu; UI contract
+değişmesin". This page lists what the screen relies on. From here on it changes only for a
+bug fix or an accepted ADR, and `backend/tests/test_ui_contract.py` fails on purpose when it
+changes, so the change has to be written down here in the same PR.
+
+## Frozen
+
+- **Wire contract (not owned by the Ground Station):** MQTT registry `compatibility/mqtt_contract.yaml`
+  1.2.0 (was 1.1.0 at the freeze; see "Additive changes"), payload schemas `interfaces/schemas/` 1.0.0.
+  The Ground Station only reads them.
+- **HTTP routes** (`ground_station/backend/README.md` has the bodies and answers):
+  `GET /api/health`, `GET /api/rover`, `GET /api/missions`, `POST /api/missions/navigate`,
+  `POST /api/missions/survey`, `POST /api/missions/{mission_id}/stop`, `POST /api/missions/return_home`,
+  `GET /api/missions/{mission_id}/report.csv`, `GET /api/missions/{mission_id}/report.pdf`,
+  `GET /api/cloud`, `GET /api/cloud/{name}`, `GET /api/map/live`, `GET /api/bags`, `GET /api/bags/{bag_name}/files/{filename}`,
+  `GET /api/hardware`, `GET /api/gnss`, `GET /api/video`, `GET /api/gateway`, `POST /api/drafts`,
+  `GET /api/drafts`, `POST /api/drafts/{draft_id}/approve`, `POST /api/drafts/{draft_id}/reject`,
+  `GET /api/events`.
+- **WebSocket `/ws`:** first `snapshot` (`snapshot`, `events`), then `rover_message`, `command_sent`,
+  `broker`, `event`.
+- **Top-level fields** of `/api/health`, `/api/rover` and `/api/gateway` (pinned in the test).
+- **Error codes:** `SCHEMA_INVALID`, `POLYGON_INVALID`, `BROKER_DISCONNECTED`, `GNSS_FIX_LOW`,
+  `WGS84_DISABLED`, `PHYSICAL_MOTION_BLOCKED`, `DRAFT_NOT_FOUND`, `DRAFT_NOT_READY`,
+  `DRAFT_ALREADY_DECIDED`, `DRAFT_EXPIRED`, `CLOUD_FILE_NOT_FOUND`, `BAG_FILE_NOT_FOUND`, `MISSION_NOT_FOUND`.
+- **Configuration keys:** repository `.env` (`ROVER_ID`, `MQTT_*`, `GS_*`, `VIDEO_TRANSPORT`) and the
+  Gateway endpoint files (`ground_station/gateways/README.md`).
+
+## Additive changes after the freeze
+
+- **W14 (GS-HANDOFF-001):** every event object (`GET /api/events`, `/ws` `event`, `events.jsonl`) gets a
+  `source` field: `fake` / `gazebo` / `physical` / `unknown` (the rover's runtime_mode, else the Gateway
+  endpoint name). Additive; no field was removed or renamed, the pinned fields are unchanged.
+  The HTTP schema is now written to `ground_station/backend/openapi.json` (`tests/test_handoff.py`
+  keeps it equal to the code and checks every route is listed above).
+
+- **MQTT 1.2.0 live 3D map (GS-LIVE-MAP-001, ADR 2026-12-03 "Canlı 3B Harita Yer İstasyonunda"):** the
+  registry gets one inbound topic, `mapping_cloud` (`rover/{rover_id}/mapping/cloud`, qos 0, not retained,
+  `interfaces/schemas/mapping_cloud.schema.json`). One new route, `GET /api/map/live?known=<message_id>`:
+  the newest map's facts (`in_contract`, `available`, `message_id`, `map_stamp`, `age_s`, `stale`,
+  `stale_after_s` = 15, counts, `origin`, `scale_m`) and `points_b64` only when `known` is not the newest
+  map. The map (~320 kB) is not in `/api/rover`, not on `/ws` and not in the event log (one
+  `live_map_first` event per backend run). Additive; no route, field, WebSocket type or error code was
+  removed or renamed.
+- **GS-FAILURE-REASONS-001 (2026-12-03):** screen texts only. A failed mission's `error_code` is shown in
+  Turkish (`frontend/src/failures.ts`, `backend/src/gs_backend/failures.py`; codes from ADR 2026-12-03
+  "Navigasyon Başarısızlık Nedenleri"), and the detection label of `backpack` is "Sırt çantası" (plus
+  "(test işaret nesnesi)" in simulation). No route, field, error code or contract changed.
+- **GS-MEASURE-3D-001 (2026-12-04):** screen only. "Ölç" on the 3D view measures distance and top-view
+  area between clicked map points (`frontend/src/measure.ts`). Nothing is sent or saved; no route, field,
+  error code or contract changed.
+
+- **GS-REPORT-EXPORT-001 (2026-12-04):** "Veri & Raporlar" -> "Görev raporu" downloads one mission's report.
+  Two new read-only routes, `GET /api/missions/{mission_id}/report.csv` and `GET /api/missions/{mission_id}/report.pdf`
+  (`backend/src/gs_backend/report.py`, PDF written by `pdf.py` without a new dependency), and one new error code,
+  `MISSION_NOT_FOUND` (404, the id is not in this backend run). The report is built from what the backend already
+  has (mission, sent command, last survey status, suspected points, event log). Every report carries mode, UTC
+  times, map frame and georeference state, software/contract revision and the statement "Rover kanıtı arazi
+  temizleme sertifikası değildir." (GROUND_SURVEY_UI.md). Additive; MQTT 1.2.0 and the schemas are unchanged,
+  no route, field, WebSocket type or error code was removed or renamed.
+
+## Not frozen (still TBD, outside the Ground Station)
+
+Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`
+ADR and the Gazebo camera publisher, colorized 3D map upload (T5, R17.5), database, roles/permissions.
+Filling these in is configuration (an endpoint file), not a UI contract change.
+
+## Demo and tests kept green
+
+- `ground_station/tools/gs_e2e_check.py` (EXP_GCS_006): end-to-end demo, operator errors, outages, video.
+- `ground_station/tools/gcs_latency.py` (EXP_GCS_004/005): parity and latency.
+- `ground_station/tools/gateway_check.py` (EXP_GCS_007): Gateway endpoint check and rehearsal.
+- `ground_station/tools/gs_screen_record.py` (EXP_GCS_008): screen recording of the disconnect tests.
+- Unit/integration tests: `ground_station/backend` (pytest), `ros2_ws/src/rover_mock/standalone`
+  (pytest), `ground_station/frontend` (vitest + build).

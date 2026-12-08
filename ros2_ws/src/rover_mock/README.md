@@ -1,6 +1,6 @@
 # rover_mock
 
-The Fake Rover provider must implement MQTT registry 1.1.0, including deterministic `command/survey_area` scenarios and schema-valid `mission/survey_status`, `perception/ground_anomalies` and `navigation/survey_route`. It emulates the Gateway boundary, not ROS or detector physics. No-indication output is never called safe/cleared.
+The Fake Rover provider must implement MQTT registry 1.2.0, including deterministic `command/survey_area` scenarios and schema-valid `mission/survey_status`, `perception/ground_anomalies`, `navigation/survey_route` and (since 1.2.0) a made-up live 3D map on `mapping/cloud` (`standalone/src/rover_mock_gateway/live_map.py`, same packing and limits as the Gazebo Gateway; `--no-live-map` turns it off). It emulates the Gateway boundary, not ROS or detector physics. No-indication output is never called safe/cleared.
 
 Fake Rover is a Gateway-boundary emulator for Ground Station development. It is not a second protocol.
 

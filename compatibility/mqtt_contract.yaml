@@ -1,4 +1,4 @@
-contract_version: "1.1.0"
+contract_version: "1.2.0"
 payload_schema_version: "1.0.0"
 status: frozen_unless_adr
 namespace: "rover/{rover_id}"
@@ -53,6 +53,11 @@ topics:
     retain: true
     stale_after_seconds: 30
     schema: interfaces/schemas/navigation_survey_route.schema.json
+  mapping_cloud:  # 1.2.0 (ADR 2026-12-03 "Canlı 3B Harita Yer İstasyonunda"): thinned live 3D map, geometry only
+    path: "rover/{rover_id}/mapping/cloud"
+    qos: 0
+    retain: false
+    schema: interfaces/schemas/mapping_cloud.schema.json
   command_navigate:
     path: "rover/{rover_id}/command/navigate"
     qos: 1

@@ -17,8 +17,24 @@ tree:
       - ground_detector_link
       - left_track
       - right_track
+      - base_footprint
   camera_front_link:
     child: camera_front_optical_frame
+  # ROS 1.6.0 (ADR 2026-12-06): R17 hemisphere cameras. Not in the URDF: T_lidar_cam comes from the
+  # platform calibration file (ika_hemisphere_calibration_v0) and is published as static TF by rover_colorization.
+  lidar_link:
+    children:
+      - camera_left_link
+      - camera_right_link
+  camera_left_link:
+    child: camera_left_optical_frame
+  camera_right_link:
+    child: camera_right_optical_frame
+# ROS 1.5.0 (ADR 2026-12-01): navigation frames derived at runtime, children of base_link.
+# base_footprint = base_link's ground point (height_above_ground_m down along gravity) with roll and
+# pitch removed (REP-120); Nav2's robot_base_frame. Not a sensor or structural frame.
+navigation_frames:
+  - base_footprint
 ownership:
   map_to_odom:
     mapping_and_slam_localization_modes: lio_map_bridge
@@ -28,7 +44,11 @@ ownership:
   odom_to_base_link:
     all_modes: robot_localization_local_ekf
     rule: wheel_or_sim_odometry_is_input_not_a_second_tf_publisher
+  base_link_to_base_footprint:
+    all_modes: base_footprint_publisher
+    rule: derived_from_local_ekf_orientation_never_a_second_odom_or_base_link_publisher
   sensor_static_transforms: robot_state_publisher_from_urdf
+  hemisphere_camera_static_transforms: rover_colorization_from_hemisphere_calibration_file  # ROS 1.6.0; node rover_colorization/hemisphere_tf.py
   structural_static_transforms: robot_state_publisher_from_urdf
 structural_frames:
   # Rigid track links used by Gazebo TrackedVehicle/TrackController (ADR 2026-10-09).
@@ -36,18 +56,18 @@ structural_frames:
   - left_track
   - right_track
 mode_rules:
+  # ROS 1.5.0 (ADR 2026-12-01): lio_map_bridge uses /sensors/gnss/fix to bound GLIM drift (a map-frame
+  # offset after an east/north -> map alignment); it stays the sole map -> odom owner. No georeference.
   mapping:
     map_to_odom: lio_map_bridge
-    gnss_role: record_telemetry_and_optional_georeference_not_tf_owner
+    gnss_role: drift_bound_input_to_lio_map_bridge_not_tf_owner_not_georeference
   slam_localization:
     map_to_odom: lio_map_bridge
-    gnss_role: record_telemetry_and_validation_not_tf_owner
+    gnss_role: drift_bound_input_to_lio_map_bridge_not_tf_owner_not_georeference
   outdoor_gnss_global:
     map_to_odom: robot_localization_global_filter
     lio_map_bridge_tf_publish: false
 physical_transforms: TBD_measure_from_hardware_or_CAD
 forbidden_current_frames:
-  - camera_left_link
-  - camera_right_link
   - camera_rear_link
   - camera_top_link

@@ -14,6 +14,7 @@ Thresholds are fixed here before the run. Simulation evidence only: no
 sensor-reliability, localization-performance, safety or clearance claim.
 """
 
+import importlib.util
 import math
 import os
 import re
@@ -43,6 +44,11 @@ from rover_interfaces.msg import SurveyGrid, SurveyStatus
 from std_srvs.srv import Trigger
 from tf2_ros import Buffer, TransformListener
 
+_SHUTDOWN_SPEC = importlib.util.spec_from_file_location(
+    "shutdown_checks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shutdown_checks.py"))
+shutdown_checks = importlib.util.module_from_spec(_SHUTDOWN_SPEC)
+_SHUTDOWN_SPEC.loader.exec_module(shutdown_checks)
+
 PARTITION = f"ika_test_{uuid.uuid4().hex[:8]}"
 os.environ["GZ_PARTITION"] = PARTITION
 os.environ["IGN_PARTITION"] = PARTITION
@@ -53,14 +59,19 @@ MAP_LATCHED = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durabi
 # Same obstacle-free polygon as EXP_SURVEY_001 (terrain start zone, no target).
 POLYGON = [(1.0, -3.0), (5.0, -3.0), (5.0, 0.0), (1.0, 0.0)]
 SUSPEND_AFTER_VALID_M2 = 2.0      # start the loss once this much ground is validly scanned
-SUSPEND_WALL_S = 40.0             # loss window (wall, ~14 s sim), shorter than the node's hold limit (60 s sim)
-STALE_SETTLE_WALL_S = 10.0        # interlock 0.3 s sim, map_odom_max_age_s 2.0 s sim + hold reaction (~6 s wall)
+# Windows in SIM time (ground-truth stamps). They were wall seconds (40 / 10 / 30) chosen in the container, whose
+# real-time factor was ~0.35; natively the sim runs near real time and the same 40 s wall became a 36 s sim outage,
+# long enough for GLIM to drift on the IMU alone and never return (EXP_RELEASE_005 attempt 3, 0/11). The sim values
+# below are the container windows the test was designed and passed with (EXP_SURVEY_006).
+SUSPEND_SIM_S = 14.0              # loss window, shorter than the node's hold limit (60 s sim)
+STALE_SETTLE_SIM_S = 3.5          # interlock 0.3 s sim, map_odom_max_age_s 2.0 s sim + hold reaction
 MAX_MOVE_DURING_SETTLE_M = 0.5    # vehicle scan-freshness interlock stops the rover (0.42 m/s lanes)
 MAX_MOVE_AFTER_SETTLE_M = 0.3     # the rover holds position while the LiDAR is lost
 MAX_VALID_GROWTH_AFTER_SETTLE_M2 = 0.05  # no new valid coverage without a current map pose
 MAX_POSE_ERROR_M = 0.20           # map pose vs ground truth after the LiDAR returns (EXP_SLAM_001 limit)
 MAX_YAW_ERROR_RAD = 0.07          # (EXP_SLAM_001 limit)
-POSE_CHECK_AFTER_RESUME_WALL_S = 30.0  # GLIM gets this long to take the returned clouds before the check
+POSE_CHECK_AFTER_RESUME_SIM_S = 10.5  # GLIM gets this long to take the returned clouds before the check
+SIM_WINDOW_WALL_TIMEOUT_S = 300.0  # wall bound on any sim-time window (a stalled clock fails the test)
 MIN_REACHABLE_M2 = 11.9           # obstacle-free 12 m2: the loss must not mark ground unreachable
 LOSS_REASON = "map pose not current (localization lost)"
 MAX_FINAL_DEGRADED_SHARE = 0.02   # degraded / reachable at the end
@@ -127,6 +138,17 @@ class TestSurveyLidarLoss(unittest.TestCase):
             rclpy.spin_once(cls.node, timeout_sec=0.05)
         return predicate()
 
+    @classmethod
+    def sim_now(cls) -> float:
+        s = cls.truth.header.stamp
+        return s.sec + 1e-9 * s.nanosec
+
+    def spin_sim(self, seconds: float, stop=lambda: False):
+        """Spin until `seconds` of sim time have passed (ground-truth stamps) or stop() is true."""
+        end = self.sim_now() + seconds
+        self.assertTrue(self.spin_until(lambda: stop() or self.sim_now() >= end, SIM_WINDOW_WALL_TIMEOUT_S),
+                        "sim clock stalled")
+
     def set_suspended(self, value: bool):
         request = SetParameters.Request()
         request.parameters = [ParameterMsg(name="suspend", value=ParameterValue(
@@ -176,23 +198,24 @@ class TestSurveyLidarLoss(unittest.TestCase):
         error_before = self.pose_error()
         at_loss = self.position()
         self.set_suspended(True)
-        suspended_at = time.monotonic()
-        self.spin_until(lambda: result.done(), STALE_SETTLE_WALL_S)
+        suspended_at = self.sim_now()
+        self.spin_sim(STALE_SETTLE_SIM_S, result.done)
         settled = self.latest(mission)
         before = self.position()
         settle_move = math.hypot(before[0] - at_loss[0], before[1] - at_loss[1])
-        self.spin_until(lambda: result.done(), SUSPEND_WALL_S - (time.monotonic() - suspended_at))
+        self.spin_sim(SUSPEND_SIM_S - (self.sim_now() - suspended_at), result.done)
         after = self.position()
         ended = self.latest(mission)
         self.set_suspended(False)
         moved = math.hypot(after[0] - before[0], after[1] - before[1])
         growth = ended.valid_scanned_area_m2 - settled.valid_scanned_area_m2
-        print(f"EXP_SURVEY_006: loss window {SUSPEND_WALL_S:.0f} s wall; moved {settle_move:.2f} m in the first "
-              f"{STALE_SETTLE_WALL_S:.0f} s, then moved {moved:.2f} m, valid growth {growth:.2f} m2 (valid "
+        print(f"EXP_SURVEY_006: loss window {SUSPEND_SIM_S:.1f} s sim (measured "
+              f"{self.sim_now() - suspended_at:.1f} s); moved {settle_move:.2f} m in the first "
+              f"{STALE_SETTLE_SIM_S:.1f} s sim, then moved {moved:.2f} m, valid growth {growth:.2f} m2 (valid "
               f"{settled.valid_scanned_area_m2:.2f} -> {ended.valid_scanned_area_m2:.2f})", flush=True)
-        self.spin_until(lambda: False, POSE_CHECK_AFTER_RESUME_WALL_S)
+        self.spin_sim(POSE_CHECK_AFTER_RESUME_SIM_S)
         error_after = self.pose_error()
-        print(f"EXP_SURVEY_006: map pose error before loss {error_before}, {POSE_CHECK_AFTER_RESUME_WALL_S:.0f} s "
+        print(f"EXP_SURVEY_006: map pose error before loss {error_before}, {POSE_CHECK_AFTER_RESUME_SIM_S:.1f} s sim "
               f"after the LiDAR returned {error_after} (m, rad)", flush=True)
 
         self.spin_until(result.done, SURVEY_WALL_TIMEOUT_S - (time.monotonic() - started))
@@ -231,7 +254,7 @@ class TestSurveyLidarLoss(unittest.TestCase):
         mission = "r12-lidar-lost"
         self.set_suspended(True)
         try:
-            self.spin_until(lambda: False, STALE_SETTLE_WALL_S)
+            self.spin_sim(STALE_SETTLE_SIM_S)
             goal = SurveyArea.Goal()
             goal.header.frame_id = "map"
             goal.mission_id = mission
@@ -277,4 +300,6 @@ class TestShutdown(unittest.TestCase):
                                if o.process_name == info.process_name)
                 if "signal_handler(SIGINT" in text and any(sig in text for sig in TEARDOWN_ABORTS):
                     continue
+            if shutdown_checks.known_teardown_abort(info, proc_output):
+                continue
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")

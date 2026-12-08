@@ -136,9 +136,11 @@ class TestLocalEkf(unittest.TestCase):
         self.spin_until(lambda: len(self.odom_tf) > 10, 10)
         self.assertGreater(len(self.odom_tf), 10, "no odom -> base_link on /tf")
         # robot_state_publisher only carries URDF joints, which never include odom;
-        # lio_map_bridge only carries map -> odom (test_sim_mapping.py checks that edge).
+        # lio_map_bridge only carries map -> odom (test_sim_mapping.py checks that edge);
+        # base_footprint_publisher only base_link -> base_footprint (ROS 1.5.0).
         publishers = {p.node_name for p in self.node.get_publishers_info_by_topic("/tf")}
-        self.assertEqual(publishers - {"robot_state_publisher", "lio_map_bridge"}, {"local_ekf"})
+        self.assertEqual(publishers - {"robot_state_publisher", "lio_map_bridge", "base_footprint_publisher"},
+                         {"local_ekf"})
 
     def test_3_ekf_tracks_ground_truth_after_drive(self):
         truth0, ekf0 = planar(self.truth), planar(self.ekf[-1])

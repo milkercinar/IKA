@@ -8,11 +8,11 @@
 - Gönderen: Baran Azabağaoğlu (Hat B, `AI-GROUND-003`)
 - Beklenen alıcı: Oğuzhan Elmas (Rover Core, R14 `rover_hazard` / `rover_survey`)
 - Görev sahibi: Baran Azabağaoğlu (node), Oğuzhan Elmas (bringup/entegre kabul)
-- İstenen eylem veya karar: `rover_perception` paketine eklenen `ground_anomaly_node.py` (`launch/ground_anomalies.launch.py`, `config/ground_anomaly_node.yaml`) `/sensors/ground_detector/reading` dinleyip TF2 (`map <- ground_detector_link`) ile `/perception/ground_anomalies` (`GroundAnomalyArray`) yayınlar. `rover_survey/anomaly.py` içindeki geçici `anomaly_baseline` stand-in'inin kapatılıp B4 düğümünün R14 keep-out zincirine bağlanması için Jammy/Humble konteynerinde `colcon build/test` ve B5 Gazebo canlı denemesi beklenmektedir.
-- İlgili model/dataset/config/interface: `ros2_ws/src/rover_perception/scripts/ground_anomaly_node.py`, `ros2_ws/src/rover_perception/rover_perception/ground_clustering.py`, `ros2_ws/src/rover_perception/launch/ground_anomalies.launch.py`, `ros2_ws/src/rover_survey/rover_survey/anomaly.py`, `compatibility/topic_contract.yaml`.
-- Mevcut doğrulama: `test_ground_clustering.py` (3/3), `py_compile`, `eval_ground_anomaly_baseline.py --split val`, `validate_repository.py`, `validate_person_history.py` geçti; ROS 2 Humble konteyner (`test_ground_anomaly_node.py`, `colcon test`) B5'te koşturulacak.
-- Kabul ölçütü: Gazebo'da `anomaly_baseline:=false` + `ground_anomalies.launch.py` ile R14 `hazard_zone_manager` keeps-out üretir ve `duplicate_cluster_ratio <= 0.10` hedefi ölçülür.
-- Sonraki adım: B4 PR merge sonrası Jammy/Humble konteynerinde B5 canlı Gazebo testi.
+- İstenen eylem veya karar: Ayrı `rover_ground_anomaly` paketinde (`ros2_ws/src/rover_ground_anomaly/`) yer alan `ground_anomaly_node.py` (`launch/ground_anomalies.launch.py`, `config/ground_anomaly_node.yaml`) `/sensors/ground_detector/reading` dinleyip TF2 (`map <- ground_detector_link`, `spin_thread=True` + gecikmeli TF kuyruğu) ile `/perception/ground_anomalies` (`GroundAnomalyArray`) yayınlar. `rover_survey/anomaly.py` içindeki geçici `anomaly_baseline` stand-in'inin kapatılıp B4 düğümünün R14 keep-out zincirine bağlanması için Jammy/Humble konteynerinde `colcon build/test` ve B5 Gazebo canlı denemesi beklenmektedir.
+- İlgili model/dataset/config/interface: `ros2_ws/src/rover_ground_anomaly/scripts/ground_anomaly_node.py`, `ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_clustering.py`, `ros2_ws/src/rover_ground_anomaly/launch/ground_anomalies.launch.py`, `ros2_ws/src/rover_survey/rover_survey/anomaly.py`, `compatibility/topic_contract.yaml`.
+- Mevcut doğrulama: `test_ground_clustering.py` (3/3), `py_compile`, `eval_ground_anomaly_baseline.py --split val`, `validate_repository.py`, `validate_person_history.py` geçti; ROS 2 Humble konteyner (`test_ground_anomaly_node.py` + gecikmeli TF testi, `colcon test`) ve canlı Gazebo doğrulaması tekrarlanacak.
+- Kabul ölçütü: Gazebo'da `anomaly_baseline:=false` + `ros2 launch rover_ground_anomaly ground_anomalies.launch.py use_sim_time:=true` ile R14 `hazard_zone_manager` keep-out üretir. `duplicate_cluster_ratio <= 0.10` hedefi, `EXP_GROUND_001` offline gözleminden sonra ancak B5 canlı Gazebo ölçümünden **önce** (ön-kayıtlı hedef olarak) belirlenmiştir.
+- Sonraki adım: PR #47 review onayı ve merge sonrası Jammy/Humble konteynerinde B5 canlı Gazebo testi.
 
 ### 2026-11-25 - Algılama nodları rover akışında çalışmıyor: başlatma, model dosyası ve imaj kararı (R11/R15 öncesi)
 
@@ -57,6 +57,7 @@
   - bilinmeyen sınıfı "(tanımsız sınıf)" olarak etiketliyor.
 
   Kalıcı çözüm MVP I12'de (İlker'in kararıyla).
+- Güncelleme 2026-11-27 (AI-MANUALTEST-001): davranış sahneye bağlı. Aynı köpek, test insanının 1.5 m önüne konduğunda (insan ve çanta da sahnedeyken) köpek için hiçbir tespit çıkmadı; yalnız insan %94 ve çanta %90 göründü (3 Ground Station okuması). 25 Kasım'daki 228/228 `person` yalnız köpekli sahnedeydi. İkisi de keşif gözlemi, ön kayıtlı değil.
 - Gönderen: Mustafa İlker Çınar (AI-PROBE-001; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Zeynep Çakır (UI'da `person` gösterimi), Oğuzhan Elmas (bilgi)
 - Görev sahibi: Mustafa İlker Çınar
@@ -195,6 +196,7 @@
   - `person` → "İnsan", `backpack` → "İşaret nesnesi" (marker; tehlike dili yok);
   - araçlar ayrı tür;
   - bilinmeyen sınıf "(tanımsız sınıf)".
+  - 2026-12-03 güncelleme (İlker'in isteği, GS-FAILURE-REASONS-001): `backpack` artık "Sırt çantası"; gerçek sahada gerçek bir çanta test nesnesi sanılmasın. Simülasyonda (Fake / Gazebo) yanında "(test işaret nesnesi)" yazar; fiziksel roverda yazmaz. Tür yine `marker` (renk aynı, tehlike dili yok).
 
   Kayıt: `workspaces/ground_station/WORKLOG.md` GS-PERCEPTION-VIEW-001 ("sınıf adları"). MVP C2 DONE.
 - Gönderen: Mustafa İlker Çınar (AI-DATASET-001; Mustafa İlker Çınar ile hazırlandı)

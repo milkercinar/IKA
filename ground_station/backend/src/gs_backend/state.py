@@ -10,6 +10,8 @@ consumer rules from compatibility/mqtt_contract.yaml in this order:
 5. A retained message older than stale_after_seconds is rejected.
 
 Local-map and WGS84 poses are stored separately and never mixed.
+The live 3D map (`mapping_cloud`, MQTT 1.2.0) is kept apart in `live_map` (live_map.py):
+it is big, so it never goes into the snapshot.
 Mission history is kept in memory only (database choice is still TBD).
 """
 
@@ -24,6 +26,8 @@ from enum import Enum
 from typing import Callable
 
 from .contract import Contract, Topic, parse_timestamp, utc_now
+from .live_map import TOPIC_KEY as LIVE_MAP_KEY
+from .live_map import LiveMapStore, points_problem
 
 
 class Verdict(str, Enum):
@@ -33,6 +37,11 @@ class Verdict(str, Enum):
     ROVER_ID_MISMATCH = "rover_id_mismatch"
     DUPLICATE = "duplicate"
     STALE_RETAINED = "stale_retained"
+
+
+# mission_status.state values (interfaces/schemas/mission_status.schema.json).
+FINISHED_STATES = ("completed", "failed", "cancelled")
+RUNNING_STATES = ("accepted", "running")
 
 
 class RoverState:
@@ -51,6 +60,18 @@ class RoverState:
         self.missions: OrderedDict[str, dict] = OrderedDict()
         self.rejected: dict[str, int] = {v.value: 0 for v in Verdict if v != Verdict.ACCEPTED}
         self._seen_ids: OrderedDict[str, None] = OrderedDict()
+        self._sent_clock: dict[str, float] = {}  # mission_id -> when its first command left (GS clock)
+        # H1 (W14): when the rover last said anything about each mission, and since when
+        # it reports operating_state "idle" (None = not idle). GS clock.
+        self._status_clock: dict[str, float] = {}
+        self._idle_since: float | None = None
+        self.live_map = LiveMapStore(clock)
+        # Mission report (GS-REPORT-EXPORT-001), GS memory only, never in the snapshot:
+        # the data of the command the screen sent, the last survey status and every
+        # suspected point the rover listed for each mission (dropped points are kept).
+        self._command_data: dict[str, dict] = {}
+        self._survey: dict[str, dict] = {}
+        self._anomalies: dict[str, OrderedDict[str, dict]] = {}
         self._lock = threading.Lock()
 
     # ---- incoming messages -------------------------------------------------
@@ -72,6 +93,8 @@ class RoverState:
             return Verdict.INVALID_JSON, None
         if self.contract.errors(topic, message):
             return Verdict.SCHEMA_INVALID, None
+        if topic.key == LIVE_MAP_KEY and points_problem(message["data"]):
+            return Verdict.SCHEMA_INVALID, None  # packed points do not match point_count
         if message["rover_id"] != self.contract.rover_id:
             return Verdict.ROVER_ID_MISMATCH, None
         if message["message_id"] in self._seen_ids:
@@ -86,13 +109,33 @@ class RoverState:
             self._seen_ids.popitem(last=False)
 
     def _store(self, topic: Topic, message: dict) -> None:
+        if topic.key == LIVE_MAP_KEY:
+            self.live_map.put(message)  # big: kept apart, never in the snapshot
+            return
         entry = {"message": message, "received_at": utc_now()}
         if topic.key == "telemetry_pose":
             self.pose[message["data"]["coordinate_system"]] = entry
         else:
             self.latest[topic.key] = entry
+        if topic.key == "telemetry_status":
+            if message["data"]["operating_state"] == "idle":
+                if self._idle_since is None:
+                    self._idle_since = self.clock()
+            else:
+                self._idle_since = None
+        if topic.key == "mission_survey_status":
+            self._survey[message["data"]["mission_id"]] = {"data": message["data"], "timestamp": message["timestamp"]}
+        if topic.key == "perception_ground_anomalies":
+            known = self._anomalies.setdefault(message["data"]["mission_id"], OrderedDict())
+            listed = {a["anomaly_id"] for a in message["data"]["anomalies"]}
+            for a in message["data"]["anomalies"]:
+                known[a["anomaly_id"]] = {**a, "listed": True}
+            for aid, a in known.items():
+                if aid not in listed:
+                    a["listed"] = False
         if topic.key == "mission_status":
             data = message["data"]
+            self._status_clock[data["mission_id"]] = self.clock()
             mission = self.missions.setdefault(data["mission_id"], {"mission_id": data["mission_id"]})
             mission.update(
                 state=data["state"],
@@ -101,6 +144,20 @@ class RoverState:
                 error_code=data.get("error_code"),
                 updated_at=message["timestamp"],
             )
+            mission.pop("superseded_by", None)  # the rover spoke about it again
+            mission.pop("no_answer_after_s", None)  # a late answer clears the warning
+            mission.pop("orphaned_after_s", None)  # the rover still knows this mission
+            if data["state"] in RUNNING_STATES:
+                self._supersede_others(data["mission_id"])
+
+    def _supersede_others(self, current_id: str) -> None:
+        """The rover runs one mission at a time. When it reports another mission as
+        running, an older mission that never got a final state (e.g. the sim was
+        restarted) is no longer active. Its rover state is kept as it was; only the
+        GS-side note superseded_by is added, so the screen can show "no result"."""
+        for mission_id, mission in self.missions.items():
+            if mission_id != current_id and mission.get("state") not in FINISHED_STATES:
+                mission["superseded_by"] = current_id
 
     def _age_seconds(self, message: dict) -> float:
         sent = parse_timestamp(message["timestamp"])
@@ -115,9 +172,57 @@ class RoverState:
             mission.setdefault("command", command)
             mission.setdefault("created_at", message["timestamp"])
             mission.setdefault("state", None)
+            self._sent_clock.setdefault(data["mission_id"], self.clock())
+            if command != "command_stop":
+                self._command_data.setdefault(data["mission_id"], dict(data))
             mission.setdefault("commands", []).append(
                 {"command": command, "message_id": message["message_id"], "sent_at": message["timestamp"]}
             )
+
+    def flag_unanswered(self, after_seconds: float) -> list[dict]:
+        """W09: a mission command (navigate, survey, return home) that got no
+        mission_status at all within after_seconds, e.g. the rover is off or has
+        another rover_id. Each such mission gets the GS-side note no_answer_after_s
+        once and is returned, so the caller can log one warning. The mission stays
+        active (a late answer may still come, and Stop stays available)."""
+        now = self.clock()
+        found = []
+        with self._lock:
+            for mission_id, sent in self._sent_clock.items():
+                mission = self.missions.get(mission_id)
+                if mission is None or mission.get("state") is not None:
+                    continue
+                if "no_answer_after_s" in mission or mission.get("superseded_by"):
+                    continue
+                if now - sent > after_seconds:
+                    mission["no_answer_after_s"] = round(after_seconds)
+                    found.append(dict(mission))
+        return found
+
+    def flag_orphaned(self, after_seconds: float) -> list[dict]:
+        """H1 (W14, found in EXP_GCS_008): the rover was restarted and forgot its mission.
+        It reports operating_state "idle" for longer than after_seconds, and has said
+        nothing about a mission it last reported as accepted/running since before it
+        went idle. Such a mission gets the GS-side note orphaned_after_s once and is
+        returned, so the caller can log one warning; the screen then stops showing it
+        as active ("sonuç gelmedi"). Its rover state is kept as it was. A later
+        mission_status about it clears the note."""
+        now = self.clock()
+        found = []
+        with self._lock:
+            idle = self._idle_since
+            if idle is None or now - idle <= after_seconds:
+                return found
+            for mission_id, mission in self.missions.items():
+                if mission.get("state") not in RUNNING_STATES:
+                    continue
+                if "orphaned_after_s" in mission or mission.get("superseded_by"):
+                    continue
+                if self._status_clock.get(mission_id, 0.0) > idle:
+                    continue  # the rover spoke about it while idle: not forgotten
+                mission["orphaned_after_s"] = round(after_seconds)
+                found.append(dict(mission))
+        return found
 
     # ---- read model for HTTP / WebSocket -----------------------------------
 
@@ -140,6 +245,19 @@ class RoverState:
                 "pose": dict(self.pose),
                 "topics": topics,
                 "rejected": dict(self.rejected),
+            }
+
+    def mission_record(self, mission_id: str) -> dict | None:
+        """Everything the mission report needs about one mission (report.py); None = unknown id."""
+        with self._lock:
+            mission = self.missions.get(mission_id)
+            if mission is None:
+                return None
+            return {
+                "mission": json.loads(json.dumps(mission)),
+                "command_data": self._command_data.get(mission_id),
+                "survey": self._survey.get(mission_id),
+                "anomalies": [dict(a) for a in self._anomalies.get(mission_id, {}).values()],
             }
 
     def mission_list(self) -> list[dict]:

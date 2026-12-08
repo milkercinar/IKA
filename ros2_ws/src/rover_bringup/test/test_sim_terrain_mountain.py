@@ -11,6 +11,7 @@ before the first run (2026-11-25):
 Simulation placeholders only; not a terrain capability claim.
 """
 
+import importlib.util
 import math
 import os
 import time
@@ -19,21 +20,29 @@ import uuid
 
 from action_msgs.msg import GoalStatus
 from ament_index_python.packages import get_package_share_directory
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
 import launch
 from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 import launch_testing
 import launch_testing.actions
 from nav2_msgs.action import NavigateToPose
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import OccupancyGrid, Odometry, Path
 import pytest
 import rclpy
 from rclpy.action import ActionClient
-from rclpy.qos import QoSProfile, ReliabilityPolicy
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
+from sensor_msgs.msg import Imu, LaserScan
+from rclpy.time import Time
 from rosgraph_msgs.msg import Clock
+from tf2_ros import Buffer, TransformException, TransformListener
 import numpy as np
 import yaml
+
+_SHUTDOWN_SPEC = importlib.util.spec_from_file_location(
+    "shutdown_checks", os.path.join(os.path.dirname(os.path.abspath(__file__)), "shutdown_checks.py"))
+shutdown_checks = importlib.util.module_from_spec(_SHUTDOWN_SPEC)
+_SHUTDOWN_SPEC.loader.exec_module(shutdown_checks)
 
 PARTITION = f"ika_test_{uuid.uuid4().hex[:8]}"
 os.environ["GZ_PARTITION"] = PARTITION
@@ -62,7 +71,7 @@ def generate_test_description():
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(get_package_share_directory("rover_bringup"), "launch", "sim.launch.py")),
-        launch_arguments={"headless": "true", "navigation": "true",
+        launch_arguments={"headless": "false" if os.environ.get("IKA_SIM_GUI") else "true", "navigation": "true",
                           "world": os.path.join(SIM_SHARE, "worlds", "rough_terrain.sdf"),
                           "x": str(START[0]), "y": str(START[1]), "z": str(START[2]),
                           "yaw": str(START[3])}.items(),
@@ -97,6 +106,92 @@ class TestMountain(unittest.TestCase):
         cls.node.create_subscription(Clock, "/clock", lambda m: setattr(cls, "sim", m.clock.sec + m.clock.nanosec * 1e-9),
                                      10)
         cls.nav = ActionClient(cls.node, NavigateToPose, "/navigate_to_pose")
+        # Diagnostics only: every 10 s the true pose against GLIM's accepted pose and the map pose Nav2
+        # uses (TF map -> base_link), all in map coordinates; thresholds do not use them.
+        cls.start, cls.glim = None, None
+        cls.node.create_subscription(PoseWithCovarianceStamped, "/localization/pose",
+                                     lambda m: setattr(cls, "glim", m.pose.pose.position), 10)
+        # GLIM's globally corrected pose against its odometry-only pose: a jump in their difference is a
+        # global-map correction (loop closure), not odometry (diagnostics only).
+        cls.glim_global, cls.glim_odom = None, None
+        cls.node.create_subscription(PoseStamped, "/glim_ros/pose",
+                                     lambda m: setattr(cls, "glim_global", m.pose.position), 10)
+        cls.node.create_subscription(Odometry, "/glim_ros/odom",
+                                     lambda m: setattr(cls, "glim_odom", m.pose.pose.position), 10)
+        # The same at the GLIM stamp (the latest-message errors above include GLIM's latency while
+        # driving): GLIM's frame is the start imu frame, 0.105 m above base_link, so xy compare directly.
+        cls.stamped = {}
+        for key, topic, kind, pick in (("global", "/glim_ros/pose", PoseStamped, lambda m: m.pose.position),
+                                       ("odom", "/glim_ros/odom", Odometry, lambda m: m.pose.pose.position)):
+            cls.node.create_subscription(kind, topic, lambda m, k=key, f=pick: cls.stamped.__setitem__(
+                k, (m.header.stamp.sec + m.header.stamp.nanosec * 1e-9, f(m))), 10)
+        # IMU peaks (diagnostics only): the largest |acceleration| - g and |angular rate| per report,
+        # with the true map xy at the acceleration peak (GLIM ran away at the same spot, map x 1-4 m).
+        cls.imu_peak = [0.0, 0.0, None]
+        cls.node.create_subscription(Imu, "/sensors/imu/data", cls.on_imu, qos_profile_sensor_data)
+        cls.tf_buffer = Buffer()
+        cls.tf_listener = TransformListener(cls.tf_buffer, cls.node)
+        cls.node.create_timer(10.0, cls.report_pose)
+        # Diagnostics only (R16_DUMP_DIR set): grids and the scan at the end of every goal.
+        cls.dump_dir = os.environ.get("R16_DUMP_DIR")
+        cls.grids, cls.scan = {}, None
+        if cls.dump_dir:
+            latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                                 durability=DurabilityPolicy.TRANSIENT_LOCAL)
+            for key, topic, qos in (("trav", "/mapping/traversability", latched),
+                                    ("gcost", "/global_costmap/costmap", latched),
+                                    ("lcost", "/local_costmap/costmap", 10)):
+                cls.node.create_subscription(OccupancyGrid, topic, lambda m, k=key: cls.grids.__setitem__(k, m), qos)
+            cls.node.create_subscription(LaserScan, "/sensors/lidar/scan", lambda m: setattr(cls, "scan", m),
+                                         qos_profile_sensor_data)
+            cls.plans = []  # (sim s, Nx2 global plan in map)
+            cls.node.create_subscription(Path, "/plan", lambda m: cls.plans.append(
+                (cls.sim, np.array([[p.pose.position.x, p.pose.position.y] for p in m.poses]))), 10)
+
+    @classmethod
+    def on_imu(cls, msg):
+        a, w = msg.linear_acceleration, msg.angular_velocity
+        dev = abs(math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - 9.81)
+        if dev > cls.imu_peak[0]:
+            cls.imu_peak[0], cls.imu_peak[2] = dev, (cls.track[-1] if cls.track else None)
+        cls.imu_peak[1] = max(cls.imu_peak[1], math.sqrt(w.x * w.x + w.y * w.y + w.z * w.z))
+
+    @classmethod
+    def report_pose(cls):
+        if cls.start is None or not cls.track:
+            return
+        t = cls.track[-1]
+        x0, y0, yaw0 = cls.start
+        c, s = math.cos(-yaw0), math.sin(-yaw0)
+        tx, ty = c * (t[1] - x0) - s * (t[2] - y0), s * (t[1] - x0) + c * (t[2] - y0)
+        line = f"EXP_TERRAIN_004 pose sim {t[0]:.0f} s: truth ({tx:.2f}, {ty:.2f}, z {t[3]:.2f})"
+        if cls.glim is not None:
+            line += f" glim err {math.hypot(cls.glim.x - tx, cls.glim.y - ty):.2f} m"
+        try:
+            tf = cls.tf_buffer.lookup_transform("map", "base_link", Time())
+            p = tf.transform.translation
+            line += f" map->base err {math.hypot(p.x - tx, p.y - ty):.2f} m (z {p.z:.2f})"
+        except TransformException:
+            line += " map->base n/a"
+        if cls.glim_global is not None and cls.glim_odom is not None:
+            g, o = cls.glim_global, cls.glim_odom
+            line += f" | glim global-odom {math.hypot(g.x - o.x, g.y - o.y):.2f} m"
+            if cls.glim is not None:  # odometry-only pose in map, approx.: accepted pose minus the global offset
+                ox, oy = cls.glim.x + (o.x - g.x), cls.glim.y + (o.y - g.y)
+                line += f" odom-only err {math.hypot(ox - tx, oy - ty):.2f} m"
+        acc, rate, at = cls.imu_peak
+        if at is not None:
+            px, py = c * (at[1] - x0) - s * (at[2] - y0), s * (at[1] - x0) + c * (at[2] - y0)
+            line += f" | imu peak {acc:.1f} m/s2 at ({px:.1f}, {py:.1f}) rate {rate:.2f} rad/s"
+        cls.imu_peak = [0.0, 0.0, None]
+        for key in ("global", "odom"):
+            if key in cls.stamped:
+                stamp, q = cls.stamped[key]
+                near = min(cls.track, key=lambda e: abs(e[0] - stamp))
+                if abs(near[0] - stamp) < 0.2:
+                    ax, ay = c * (near[1] - x0) - s * (near[2] - y0), s * (near[1] - x0) + c * (near[2] - y0)
+                    line += f" | stamped {key} err {math.hypot(q.x - ax, q.y - ay):.2f} m"
+        print(line, flush=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -147,7 +242,7 @@ class TestMountain(unittest.TestCase):
         self.assertTrue(self.nav.wait_for_server(timeout_sec=300.0), "no navigate_to_pose")
         self.spin_until(lambda: False, 15.0)
         t = self.track[-1]
-        self.start = (t[1], t[2], t[6])
+        type(self).start = self.start = (t[1], t[2], t[6])  # the class timer reads it too
         (sx, sy, sz), slope = summit_and_slope()
         print(f"EXP_TERRAIN_004 start ({t[1]:.2f}, {t[2]:.2f}); summit goal ({sx:.2f}, {sy:.2f}) at {sz:.2f} m", flush=True)
         results = []
@@ -155,6 +250,20 @@ class TestMountain(unittest.TestCase):
             started = time.monotonic()
             status = self.go(gx, gy)
             end = self.track[-1]
+            if self.dump_dir:
+                out = {"truth": np.array(end[1:]), "start": np.array(self.start)}
+                for k, g in self.grids.items():
+                    out[k] = np.array(g.data, dtype=np.int16).reshape(g.info.height, g.info.width)
+                    out[k + "_info"] = np.array([g.info.resolution, g.info.origin.position.x, g.info.origin.position.y])
+                if getattr(self, "plans", None):
+                    for k, (t, xy) in enumerate(self.plans[-60::6]):
+                        out[f"plan_{k}"] = xy
+                        out[f"plan_{k}_t"] = np.array(t)
+                if self.scan is not None:
+                    out["scan"] = np.array(self.scan.ranges)
+                    out["scan_info"] = np.array([self.scan.angle_min, self.scan.angle_increment])
+                os.makedirs(self.dump_dir, exist_ok=True)
+                np.savez(os.path.join(self.dump_dir, f"{label}.npz"), **out)
             err = math.hypot(end[1] - gx, end[2] - gy)
             results.append((label, status, err))
             print(f"EXP_TERRAIN_004 {label}: status {status}, {time.monotonic() - started:.0f} s wall, end ({end[1]:.2f}, "
@@ -186,4 +295,6 @@ class TestShutdown(unittest.TestCase):
                                if o.process_name == info.process_name)
                 if "signal_handler(SIGINT" in text and any(sig in text for sig in aborts):
                     continue
+            if shutdown_checks.known_teardown_abort(info, proc_output):
+                continue
             self.assertNotIn(info.returncode, (-6, -11), f"{info.process_name} crashed")

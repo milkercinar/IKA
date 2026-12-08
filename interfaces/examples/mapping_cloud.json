@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "8d3c2f4e-1b7a-4c55-9e0d-2a6f3b9c7e41",
+  "rover_id": "ika-dev-01",
+  "timestamp": "2026-12-03T12:00:01Z",
+  "data": {
+    "frame_id": "map",
+    "map_stamp": "2026-12-03T12:00:00Z",
+    "voxel_size_m": 0.2,
+    "source_point_count": 4,
+    "point_count": 4,
+    "truncated": false,
+    "encoding": "uint16le_xyz_cm",
+    "scale_m": 0.01,
+    "origin": {
+      "x_m": 1.0,
+      "y_m": -1.0,
+      "z_m": 0.1
+    },
+    "points_b64": "AAAsAQAAFAAsAQoAKABAARQAyAAAAG4A"
+  }
+}

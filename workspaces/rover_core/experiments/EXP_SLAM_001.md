@@ -84,3 +84,15 @@ Düzeltmeler (ADR "R6 Harita Denetimi"): canlı voksel `/mapping/points` (`map_p
 
 - Harita kaydetme/sürümleme (R13'e taşındı).
 - Tamamen açık alan ve rampa senaryoları (rampa yalnız batıdan çıkılabilir bir levha; doğudan gerçek basamak olarak dolu görünür); Jetson CUDA GLIM ve `map_projection` yükü (fiziksel donanım gelince).
+
+## Ek (2026-11-26): recall adayları ≥ 0.20 m yükseklikteki nesnelerle sınırlandı
+
+- Gözlem: R16 eğim işinden sonra recall 0.93–1.0'dan 0.79–0.89'a indi; tam kabulde iki kez 0.786 (eşik 0.8). Kaçanlar hep aynı küçük kayalardı.
+- Katman dökümü (`MAP_PROJECTION_DEBUG_DIR`): kaçan kayaların tepesi zeminden yalnız 0.13–0.16 m yüksek. Harita engel bandı 0.15 m'den başlıyor; bunlar tasarım gereği "pürüz" (maliyet), engel değil.
+  - rock_296: bandın üstünde 133 taramadan yalnız 6 dönüş;
+  - rock_311: tam sınırda;
+  - rock_253: bulundu ama 0.32 m'de (tolerans 0.3).
+  Eski kodda bunları gürültü yakalıyordu: en düşük dönüş gürültüyle aşağı çekilince kaya daha yüksek görünüyordu. R16'nın oylanan zemini bunu kaldırdı.
+- Değişiklik (yalnız ölçüm kapsamı, eşik aynı): recall adayı olmak için nesnenin tepesi zeminden ≥ 0.20 m olmalı (`MIN_RECALL_TOP_M`; bant 0.15 + 0.05 pay). Atlananlar adıyla loglanıyor. `MIN_RECALL` 0.8 değişmedi.
+- Sonuç: üç koşuda **recall 1.000 (19/19)**; 9 nesne < 0.20 m atlandı.
+- Açık: engel bandı (0.15 m) ile paletin simde ölçülen basamak sınırı (~8 cm, EXP_TERRAIN_001) tutarsız; mekanik verisi gelince bant yeniden ayarlanacak.

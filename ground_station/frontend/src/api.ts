@@ -1,7 +1,11 @@
 // The only file that calls the backend over HTTP. Paths start with /api and
 // are forwarded by Vite to the backend (vite.config.ts).
+import type { GatewayInfo } from "./gateway";
 import type { HardwareStatus } from "./hardware";
+import type { LiveMapInfo } from "./liveMap";
 import type { Mission, Point } from "./types";
+import type { VideoInfo } from "./video";
+import type { Draft } from "./voice";
 
 export class ApiError extends Error {}
 
@@ -79,7 +83,37 @@ export function cloudUrl(name: string): string {
   return `/api/cloud/${encodeURIComponent(name)}`;
 }
 
+// MQTT 1.2.0 live 3D map (liveMap.ts). `known` = message_id the screen already has:
+// then the answer has no points (points_b64 null), only the facts (age, counts).
+export function getLiveMap(known?: string | null): Promise<LiveMapInfo> {
+  return call("GET", known ? `/api/map/live?known=${encodeURIComponent(known)}` : "/api/map/live");
+}
+
 // Hardware delivery status, read from config/hardware/bom.yaml by the backend.
 export function getHardware(): Promise<HardwareStatus> {
   return call("GET", "/api/hardware");
+}
+
+// Where the front-camera video can be watched (W08). Only the address: the
+// video itself comes straight from MediaMTX over WebRTC, never via the backend.
+export function getVideo(): Promise<VideoInfo> {
+  return call("GET", "/api/video");
+}
+
+// W10: which Gateway endpoint the backend uses (never the password).
+export function getGateway(): Promise<GatewayInfo> {
+  return call("GET", "/api/gateway");
+}
+
+// W08: operator request -> draft (sends nothing) -> approve (sends once) / reject.
+export function createDraft(text: string, source: "voice" | "typed"): Promise<Draft> {
+  return call("POST", "/api/drafts", { text, source });
+}
+
+export function approveDraft(draftId: string): Promise<CommandAccepted & { draft_id: string; action: string }> {
+  return call("POST", `/api/drafts/${encodeURIComponent(draftId)}/approve`);
+}
+
+export function rejectDraft(draftId: string): Promise<{ draft_id: string; decision: string }> {
+  return call("POST", `/api/drafts/${encodeURIComponent(draftId)}/reject`);
 }

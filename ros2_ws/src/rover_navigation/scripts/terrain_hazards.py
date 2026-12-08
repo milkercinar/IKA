@@ -152,6 +152,28 @@ def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
     return out
 
 
+def supported_steep(over: np.ndarray, min_cells: int, restore_edges: bool = False) -> np.ndarray:
+    """Cells over the lethal slope whose 3x3 neighbourhood (themselves included) holds at least min_cells
+    such cells. The slope estimate of a single cell overshoots at a crest or an edge: a 25 deg ramp read
+    27-29 deg in a few isolated cells and stopped the rover on its way down (EXP_TERRAIN_007); a steeper
+    surface is steep over an area. Steps and drops stay with step_hazard and the obstacle band.
+    restore_edges (EXP_TERRAIN_010): over-threshold cells next to a kept cell are kept too. The majority alone
+    also dropped the convex corners and rims of a real steep area; the planner cut the corner of the 30 deg
+    ramp lane and the rover stuck there (EXP_TERRAIN_007 slopes runs 1 and 8). Isolated cells stay dropped."""
+    over = over.astype(bool)
+    rows, cols = over.shape
+
+    def neighbourhood_count(mask):
+        padded = np.zeros((rows + 2, cols + 2), dtype=np.int16)
+        padded[1:-1, 1:-1] = mask
+        return sum(padded[1 + dy:rows + 1 + dy, 1 + dx:cols + 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+
+    kept = over & (neighbourhood_count(over) >= min_cells)
+    if restore_edges:
+        kept = over & (neighbourhood_count(kept) >= 1)
+    return kept
+
+
 def fill_gaps(height: np.ndarray, valid: np.ndarray, min_neighbours: int = 5, max_spread_m: float = 0.25):
     """Single unobserved cells between LiDAR rings: an invalid cell with at least min_neighbours valid
     8-neighbours whose heights differ by at most max_spread_m takes their mean. One pass only, so a
@@ -184,9 +206,102 @@ def fill_gaps(height: np.ndarray, valid: np.ndarray, min_neighbours: int = 5, ma
     return filled, out
 
 
+def _shift(a: np.ndarray, k: int, axis: int, fill):
+    """b[i] = a[i + k] along axis; fill where i + k is outside the grid."""
+    out = np.full(a.shape, fill, dtype=a.dtype)
+    n = a.shape[axis]
+    if abs(k) >= n:
+        return out
+    src, dst = [slice(None)] * a.ndim, [slice(None)] * a.ndim
+    if k >= 0:
+        src[axis], dst[axis] = slice(k, None), slice(0, n - k)
+    else:
+        src[axis], dst[axis] = slice(0, n + k), slice(-k, None)
+    out[tuple(dst)] = a[tuple(src)]
+    return out
+
+
+def bridge_narrow_gaps(height: np.ndarray, valid: np.ndarray, max_cells: int, max_step_m: float,
+                       end_ok: np.ndarray | None = None, unseen_ok: np.ndarray | None = None,
+                       end_max: float = np.inf, floor_max: float = np.inf, landing_cells: int = 0):
+    """EXP_TERRAIN_009: a narrow gap the tracks span. Along a grid row or column, a run of at most max_cells
+    gap cells between two end cells is bridged: its cells take the mean end height.
+    - ends: valid, end_ok (e.g. seen from close by), not above end_max (a canopy), heights within max_step_m;
+    - gap cells: valid and lower than both ends by more than max_step_m and below floor_max (deeper than the
+      rover's own level: the ground between two boulders is not a gap), or not valid and unseen_ok (never
+      returned although in the near view).
+    A wider run (a pit, a wide trench), unequal ends (a cliff edge, a drop to lower ground) or any end that is
+    itself in a hole keep the gap. landing_cells > 0 (2026-12-04, pit-edge finding): each end must continue
+    outwards for that many further end cells within max_step_m of it, so a lone return inside a wide pit (the far
+    wall's rim) is not a far edge. Returns (bridged mask, heights with the bridged cells set)."""
+    bridged = np.zeros(height.shape, dtype=bool)
+    out = np.array(height, dtype=float, copy=True)
+    if max_cells <= 0:
+        return bridged, out
+    h = np.where(valid, height, np.nan)
+    ends = valid & (np.ones(valid.shape, dtype=bool) if end_ok is None else end_ok)
+    with np.errstate(invalid="ignore"):
+        ends &= ~(h > end_max)
+    unseen = ~valid & (np.ones(valid.shape, dtype=bool) if unseen_ok is None else unseen_ok)
+    with np.errstate(invalid="ignore"):
+        deep = valid & (h < floor_max)
+    for axis in (0, 1):
+        def landed(d):
+            """Ends at offset d whose next landing_cells cells outwards (away from the gap) are ends at its level."""
+            v, hv = _shift(ends, d, axis, False), _shift(h, d, axis, np.nan)
+            step = 1 if d > 0 else -1
+            for k in range(1, landing_cells + 1):
+                vk, hk = _shift(ends, d + step * k, axis, False), _shift(h, d + step * k, axis, np.nan)
+                with np.errstate(invalid="ignore"):
+                    v = v & vk & (np.abs(hk - hv) <= max_step_m)
+            return v, hv
+        ends_b = {d: landed(-d) for d in range(1, max_cells + 1)}
+        ends_f = {d: landed(d) for d in range(1, max_cells + 1)}
+        gap_cells = {j: (_shift(unseen, j, axis, False), _shift(deep, j, axis, False), _shift(h, j, axis, np.nan))
+                     for j in range(-max_cells + 1, max_cells)}
+        level = np.full(height.shape, np.nan)
+        for back in range(1, max_cells + 1):
+            for fwd in range(1, max_cells + 2 - back):
+                vb, hb = ends_b[back]
+                vf, hf = ends_f[fwd]
+                with np.errstate(invalid="ignore"):
+                    ok = vb & vf & (np.abs(hb - hf) <= max_step_m)
+                    floor = np.fmin(hb, hf) - max_step_m
+                    # every cell of the run (offsets -back+1 .. fwd-1, this one included) is in the gap
+                    for j in range(-back + 1, fwd):
+                        uj, dj, hj = gap_cells[j]
+                        ok &= uj | (dj & (hj < floor))
+                new = ok & np.isnan(level)
+                level[new] = ((hb + hf) / 2.0)[new]
+        hit = np.isfinite(level)
+        out[hit & ~bridged] = level[hit & ~bridged]
+        bridged |= hit
+    return bridged, out
+
+
 def step_hazard(ground: np.ndarray, ground_seen: np.ndarray, max_step_m: float) -> np.ndarray:
     """Cells on either side of a ground step higher than max_step_m."""
     return ground_seen & (neighbour_max_abs_diff(ground, ground_seen) > max_step_m)
+
+
+def negative_margin(step: np.ndarray, shadow: np.ndarray, ground: np.ndarray, ground_seen: np.ndarray,
+                    rover_ground_z: float, max_step_m: float, res: float, margin_m: float) -> np.ndarray:
+    """Cells within margin_m of a negative hazard: a step cell whose ground lies more than max_step_m below the
+    rover's ground (the floor side of a pit, trench or cliff edge) or a near-view shadow (a drop the LiDAR could
+    not see into). A wall or box has its low side at the rover's level, so rock and box gaps get no margin.
+    EXP_NAV_022 (2026-12-08): the closest pit passes were side-on; the lethal edge ran >= 0.5 m outside the rim
+    and the 0.386 m half width put base_link ~0.9 m from it (owner rule 0.92 m). margin_m <= 0: none."""
+    if margin_m <= 0.0:
+        return np.zeros_like(step, dtype=bool)
+    from scipy.ndimage import binary_dilation, distance_transform_edt  # local: module importable without scipy
+    below = ground_seen & np.isfinite(ground) & (np.nan_to_num(ground, nan=np.inf) < rover_ground_z - max_step_m)
+    floor_side = step & below
+    # step_hazard marks both sides of a step: take the rim cells beside the floor side too, so the margin
+    # grows outwards from the rim the rover approaches, not only from the pit floor.
+    seed = (step & binary_dilation(floor_side, structure=np.ones((3, 3), dtype=bool))) | shadow
+    if not seed.any():
+        return np.zeros_like(step, dtype=bool)
+    return (distance_transform_edt(~seed) * res <= margin_m + 1e-6) & ~seed
 
 
 def cell_centres(shape, origin: float, res: float):
@@ -227,6 +342,16 @@ def shadow_hazard(observed: np.ndarray, in_view_scans: np.ndarray, driven: np.nd
     return hazard
 
 
+def keep_shadows(shadow: np.ndarray, memory: np.ndarray, observed: np.ndarray, driven: np.ndarray):
+    """EXP_NAV_005: a shadow (never-returned ground judged a drop from a vantage at or above its edge) stays a
+    shadow until the cell returns or is driven. shadow_hazard depends on the rover's level (low_edge): from a
+    ramp foot the platform's far edge is above the rover and its unseen cells are "occluded", from the platform
+    they are a drop. The planner then sent the rover up, back down and up again (EXP_NAV_004, 25 deg).
+    Returns (shadow now, updated memory)."""
+    memory = (memory | shadow) & ~observed & ~driven
+    return memory.copy(), memory
+
+
 def footprint_cells(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,
                     box_min_xy, box_max_xy) -> np.ndarray:
     """Cells whose centre lies inside the body box (base_link x/y bounds) at pose."""
@@ -234,6 +359,20 @@ def footprint_cells(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: flo
     dx, dy = cx - x, cy - y
     u, v = c * dx + s * dy, -s * dx + c * dy
     return (u >= box_min_xy[0]) & (u <= box_max_xy[0]) & (v >= box_min_xy[1]) & (v <= box_max_xy[1])
+
+
+def release_own_footprint(traversability: np.ndarray, cx: np.ndarray, cy: np.ndarray, pose, box_min_xy,
+                          box_max_xy, margin_m: float) -> np.ndarray:
+    """Lethal (100) cells under the body box grown by margin_m at pose (x, y, yaw) set to 99, in place.
+
+    The body stands there, so nothing rigid of obstacle height does; a cell voted lethal only once it was
+    under the hull (a grass tuft, EXP_ROBUST_004) must not leave Nav2's footprint "in collision" with
+    nowhere to go. Cost stays the highest passable one: navigation only, no safety statement."""
+    lo = np.asarray(box_min_xy, dtype=float) - margin_m
+    hi = np.asarray(box_max_xy, dtype=float) + margin_m
+    here = footprint_cells(cx, cy, pose[0], pose[1], pose[2], lo, hi) & (traversability >= 100)
+    traversability[here] = 99
+    return here
 
 
 def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float, res: float,
@@ -263,5 +402,367 @@ def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float
     return float(np.percentile(ground_mean[iy[ok], ix[ok]] - mz[ok], percentile))
 
 
+def scan_ground(xyz_map: np.ndarray, origin: float, res: float, cells: int, band_m: float):
+    """One scan's ground per cell: (flat cell indices, mean height of the returns within band_m above the
+    scan's own lowest return in that cell). Points outside the grid are dropped."""
+    ix = np.floor((xyz_map[:, 0] - origin) / res).astype(np.int64)
+    iy = np.floor((xyz_map[:, 1] - origin) / res).astype(np.int64)
+    ok = (ix >= 0) & (ix < cells) & (iy >= 0) & (iy < cells)
+    flat, z = iy[ok] * cells + ix[ok], xyz_map[ok, 2]
+    if len(flat) == 0:
+        return np.zeros(0, dtype=np.int64), np.zeros(0)
+    ids, inv = np.unique(flat, return_inverse=True)
+    lowest = np.full(len(ids), np.inf)
+    np.minimum.at(lowest, inv, z)
+    band = z <= lowest[inv] + band_m
+    total, count = np.zeros(len(ids)), np.zeros(len(ids))
+    np.add.at(total, inv[band], z[band])
+    np.add.at(count, inv[band], 1)
+    return ids, total / np.maximum(count, 1)
+
+
+def anchor_residual(ids: np.ndarray, ground: np.ndarray, anchor_sum: np.ndarray, anchor_n: np.ndarray,
+                    anchor_scans: int, min_cells: int):
+    """Median of (scan ground - frozen anchor) over the cells anchored in at least anchor_scans earlier
+    scans, and how many cells it used; (None, n) below min_cells. Also returns the mask of the scan's
+    cells that are not frozen yet (their ground still feeds the anchor).
+
+    R18: the 2.5D map needs one consistent height. The ground-contact correction (contact_offset) chained
+    on the map it corrected: on rough ground the tracks rest on crests above the mean ground, the offset
+    walked down ~4 mm per metre (-0.12 m over a 28 m lane even with the true pose), and on the way back
+    the same ground came in 0.1-0.2 m lower than mapped. The lower returns became the cell's ground and
+    the real surface an obstacle (EXP_ROBUST_003). A cell's anchor is frozen after its first
+    anchor_scans scans, so a later scan is compared with how the ground was first mapped, not with
+    itself."""
+    flat_sum, flat_n = anchor_sum.reshape(-1), anchor_n.reshape(-1)
+    frozen = flat_n[ids] >= anchor_scans
+    used = int(frozen.sum())
+    if used < min_cells:
+        return None, used, ~frozen
+    residual = ground[frozen] - flat_sum[ids[frozen]] / flat_n[ids[frozen]]
+    return float(np.median(residual)), used, ~frozen
+
+
+def thin_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_every: int,
+                keep_cell_m: float | None = None) -> np.ndarray:
+    """Keep mask for a LiDAR scan in base_link: points within band_m above the local ground keep only
+    every keep_every-th one (keep_every <= 0: one per cell); everything above the band is kept.
+
+    The local ground is the lowest point of each cell_m x cell_m column, so it follows a slope or a
+    dome (a 3x3-cell minimum did not: over 1.5 m an 18 deg slope already rises more than the band).
+    GLIM's body-plane crop dropped everything below the body plane: on a convex mountain top that is
+    the whole visible ground, and GLIM drifted ~1 m (EXP_TERRAIN_004)."""
+    keep = np.ones(len(xyz), dtype=bool)
+    if len(xyz) == 0:
+        return keep
+    ij = np.floor(xyz[:, :2] / cell_m).astype(np.int64)
+    ij -= ij.min(axis=0)
+    shape = tuple(ij.max(axis=0) + 1)
+    local = np.full(shape, np.inf)
+    np.minimum.at(local, (ij[:, 0], ij[:, 1]), xyz[:, 2])
+    ground = xyz[:, 2] < local[ij[:, 0], ij[:, 1]] + band_m
+    idx = np.flatnonzero(ground)
+    if keep_every <= 0:
+        # Area-uniform: one ground point per cell (its lowest). The LiDAR samples near ground far denser
+        # than far ground, so a stride (keep_every > 0) still let the near ground dominate on flat
+        # ground and GLIM jumped 4-10 m at the mountain foot (EXP_TERRAIN_004 hm35/hm36).
+        keep[idx] = False
+        kc = keep_cell_m or cell_m
+        kij = np.floor(xyz[idx, :2] / kc).astype(np.int64)
+        kij -= kij.min(axis=0)
+        flat = kij[:, 0] * (int(kij[:, 1].max()) + 1) + kij[:, 1]
+        order = np.lexsort((xyz[idx, 2], flat))
+        first = np.ones(len(order), dtype=bool)
+        first[1:] = flat[order][1:] != flat[order][:-1]
+        keep[idx[order[first]]] = True
+        return keep
+    keep[idx] = (np.arange(len(idx)) % int(keep_every)) == 0
+    return keep
+
+
+def falling_ground(xyz: np.ndarray, cell_m: float, band_m: float, keep_cell_m: float,
+                   plane_z: float, fall_m: float) -> np.ndarray:
+    """Keep mask for a LiDAR scan in base_link: GLIM's body-plane crop (drop everything below
+    plane_z + band_m), except where the terrain falls away below the body plane (the lowest point of
+    the cell_m column below plane_z - fall_m). There the ground is thinned to one point per
+    keep_cell_m (thin_ground) and everything else is kept.
+
+    Thinning everywhere (thin_ground) kept GLIM on the convex mountain top, but the flat ground it also
+    kept misplaced GLIM's relocalisation after a LiDAR outage by 2.05 m and let GLIM's odometry run
+    away at the mountain foot (EXP_TERRAIN_004 g5-g12); on flat or rising ground this is the crop."""
+    keep = np.ones(len(xyz), dtype=bool)
+    if len(xyz) == 0:
+        return keep
+    cropped = xyz[:, 2] < plane_z + band_m
+    ij = np.floor(xyz[:, :2] / cell_m).astype(np.int64)
+    ij -= ij.min(axis=0)
+    local = np.full(tuple(ij.max(axis=0) + 1), np.inf)
+    np.minimum.at(local, (ij[:, 0], ij[:, 1]), xyz[:, 2])
+    falls = local[ij[:, 0], ij[:, 1]] < plane_z - fall_m
+    thinned = thin_ground(xyz, cell_m, band_m, 0, keep_cell_m)
+    keep[cropped] = (thinned & falls)[cropped]
+    return keep
+
+
+def planar_observability(xyz: np.ndarray, voxel_m: float = 0.5, min_points: int = 6,
+                         max_thickness: float = 0.3, lever_m: float = 5.0, max_range_m: float = 40.0,
+                         min_spread: float = 0.3) -> np.ndarray:
+    """How well a scan (in base_link) pins the rover's x, y and yaw: eigenvalues (ascending) of the
+    3x3 information matrix sum(J J^T), J = [n_x, n_y, (p x n)_z / lever_m], over the surface normals
+    n of the planar voxels (point-to-plane registration, Zhang & Singh 2016 degeneracy; X-ICP).
+
+    Flat ground has vertical normals and adds nothing; a single wall pins one direction only; trees,
+    rocks, walls around and slopes pin all three. The smallest eigenvalue is roughly the number of
+    voxels pinning the weakest direction (EXP_TERRAIN_004: GLIM ran away 1.5-14 m on a bare plain
+    where it was near zero). Voxels thicker than max_thickness x their extent (not a surface) are skipped,
+    and so are voxels narrower than min_spread x their extent (a line, not a surface): a voxel of bare
+    ground far out holds one LiDAR ring, an arc whose "normal" is any direction across it, and the ring
+    noise tilted 248 of them sideways on the Z6 plain (smallest eigenvalue 19 instead of ~0, EXP_ROBUST_002)."""
+    if len(xyz) == 0:
+        return np.zeros(3)
+    xyz = xyz[np.hypot(xyz[:, 0], xyz[:, 1]) < max_range_m]
+    if len(xyz) < min_points:
+        return np.zeros(3)
+    key = np.floor(xyz / voxel_m).astype(np.int64)
+    _, inv, counts = np.unique(key, axis=0, return_inverse=True, return_counts=True)
+    inv = inv.reshape(-1)
+    n_vox = len(counts)
+    s1 = np.zeros((n_vox, 3))
+    np.add.at(s1, inv, xyz)
+    s2 = np.zeros((n_vox, 3, 3))
+    np.add.at(s2, inv, xyz[:, :, None] * xyz[:, None, :])
+    ok = counts >= min_points
+    if not ok.any():
+        return np.zeros(3)
+    c = counts[ok][:, None]
+    mean = s1[ok] / c
+    cov = s2[ok] / c[:, :, None] - mean[:, :, None] * mean[:, None, :]
+    w, v = np.linalg.eigh(cov)                      # ascending; v[:, :, 0] is the normal
+    extent = np.maximum(w[:, 2], 1e-12)
+    planar = (w[:, 0] <= (max_thickness ** 2) * extent) & (w[:, 1] >= (min_spread ** 2) * extent)
+    n = v[planar][:, :, 0]
+    p = mean[planar]
+    jac = np.stack([n[:, 0], n[:, 1], (p[:, 0] * n[:, 1] - p[:, 1] * n[:, 0]) / lever_m], axis=1)
+    return np.linalg.eigvalsh(jac.T @ jac)
+
+
 def yaw_of(rotation: np.ndarray) -> float:
     return math.atan2(rotation[1, 0], rotation[0, 0])
+
+
+class RayVoxelCounter:
+    """Fine voxel ray statistics for permeable cover (V1, docs/15_research/VEGETATION_TRAVERSABILITY.md).
+
+    Per voxel of a fixed world box: in how many scans a ray ended in it (hit) and in how many a ray passed
+    through it to end farther away (pass), each counted once per scan. Grass lets most rays through, a
+    rock or trunk stops them. EXP_VEG_001 (sim, 5 cm voxels): ot median hit ratio 0.13, a 3-6 cm stake 0.35."""
+
+    def __init__(self, origin_xyz, size_xyz, voxel_m: float = 0.05, step_m: float = 0.025, max_range_m: float = 10.0):
+        self.origin = np.asarray(origin_xyz, dtype=float)
+        self.vox = float(voxel_m)
+        self.shape = tuple(int(round(s / self.vox)) for s in size_xyz)
+        self.step, self.max_range = float(step_m), float(max_range_m)
+        self.hits = np.zeros(self.shape, np.int32)
+        self.passes = np.zeros(self.shape, np.int32)
+        self.pass_cols = np.zeros(self.shape[:2], np.int32)  # per (x, y) column: scans that passed through it
+
+    def _lin(self, p):
+        ijk = np.floor((p - self.origin) / self.vox).astype(np.int64)
+        ok = np.all((ijk >= 0) & (ijk < np.asarray(self.shape)), axis=1)
+        return np.ravel_multi_index(tuple(ijk[ok].T), self.shape)
+
+    def add_scan(self, sensor_xyz, points_xyz, chunk: int = 2000):
+        """One scan: sensor origin and its returns, both in the box's frame (map)."""
+        origin = np.asarray(sensor_xyz, dtype=float)
+        pts = np.asarray(points_xyz, dtype=float)
+        d = np.linalg.norm(pts - origin, axis=1)
+        keep = (d > 0.3) & (d < self.max_range)
+        pts, d = pts[keep], d[keep]
+        if not len(pts):
+            return
+        # Passes once per scan per voxel: mark, count the marks, clear (no sort of millions of samples).
+        if not hasattr(self, "_mark"):
+            self._mark = np.zeros(self.hits.size, dtype=bool)
+        mark, flat_hits, flat_passes = self._mark, self.hits.reshape(-1), self.passes.reshape(-1)
+        flat_hits[np.unique(self._lin(pts))] += 1
+        u = (pts - origin) / d[:, None]
+        steps = np.arange(1, int(self.max_range / self.step) + 1) * self.step
+        for k in range(0, len(pts), chunk):
+            uu, dd = u[k:k + chunk], d[k:k + chunk]
+            samples = origin + uu[:, None, :] * steps[None, :, None]
+            samples = samples[steps[None, :] < dd[:, None] - 1.5 * self.vox]
+            mark[self._lin(samples)] = True
+        passed = np.flatnonzero(mark)
+        flat_passes[passed] += 1
+        mark[passed] = False
+        cols = np.zeros(self.pass_cols.size, dtype=bool)
+        cols[passed // self.shape[2]] = True
+        self.pass_cols.reshape(-1)[cols] += 1
+
+
+def cover_classify(hits: np.ndarray, passes: np.ndarray, pass_cols: np.ndarray, band: np.ndarray, top_m: np.ndarray,
+                   cell_vox: int, eval_band: np.ndarray | None = None, under_top: np.ndarray | None = None,
+                   min_hits: int = 2, min_ratio: float = 0.8, min_extent_vox: int = 6, halo_cells: int = 2,
+                   max_hit_share: float = 0.3, min_passes: int = 20, min_pass_scans: int = 3, min_top_m: float = 0.25,
+                   low_top_max_share: float = 0.05):
+    """Rigid, permeable-cover and decided cells from fine voxel ray counts (V1, EXP_VEG_001).
+
+    hits, passes, band: (x, y, z) voxels; band marks the voxels inside the obstacle height band above the
+    local ground; eval_band (default band) the part whose hits and passes measure permeability (up to the
+    hull height: rays passing over a 1 m box are no evidence that the hull can pass). pass_cols: (x, y)
+    scans whose rays passed through each voxel column (any height). top_m: (x, y) height above the ground
+    of the top of each column's highest band voxel with a hit (nan: none). Returns three
+    (x/cell_vox, y/cell_vox) bool grids:
+
+    - rigid: within halo_cells of a cell holding a connected (26-neighbour) set of solid band voxels that
+      spans at least min_extent_vox voxels horizontally. A voxel is solid when rays ended in it in at least
+      min_hits scans and in at least min_ratio of the scans that reached it. A rock or bush face forms one
+      large set; grass blades form small scattered ones. The halo keeps the curved edges of a rigid object,
+      whose own voxels are partly passed, from reading as cover.
+    - cover: not rigid, enough evidence (rays passed through the cell's band in at least min_passes voxel
+      counts, and through its column in at least min_pass_scans scans), at most max_hit_share of its band
+      counts are hits (positive evidence of permeability), and the returns
+      reach at least min_top_m, or at most low_top_max_share of the counts in the band voxels up to each
+      column's top (under_top) are hits, over at least min_passes passes: lower returns that do stop the
+      rays cannot be told from a low rock and stay with the plain rule.
+    - decided: rigid, or enough evidence as above (either way).
+
+    Offline (EXP_VEG_001): tall grass lane crossable for a 0.45 m radius; no mapping-world object loses all
+    its lethal cells. Thin rigid stakes (3-6 cm) are not found (need camera V4 or contact V5)."""
+    from scipy.ndimage import binary_dilation, find_objects, label
+    total = hits + passes
+    solid = band & (hits >= min_hits) & (hits >= min_ratio * np.maximum(total, 1))
+    labels, n = label(solid, structure=np.ones((3, 3, 3), bool))
+    big = np.zeros(n + 1, dtype=bool)
+    for k, sl in enumerate(find_objects(labels), start=1):
+        big[k] = max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start) >= min_extent_vox
+    nx, ny = hits.shape[0] // cell_vox, hits.shape[1] // cell_vox
+
+    def per_cell(a, how):
+        a = a[: nx * cell_vox, : ny * cell_vox].reshape(nx, cell_vox, ny, cell_vox)
+        if how == "any":
+            return a.any(axis=(1, 3))
+        if how == "sum":
+            return a.sum(axis=(1, 3))
+        if how == "maxint":
+            return a.max(axis=(1, 3))
+        return np.where(np.isfinite(a), a, -np.inf).max(axis=(1, 3))
+
+    rigid = per_cell((big[labels] & solid).any(axis=2), "any")
+    if halo_cells > 0 and rigid.any():
+        r = int(halo_cells)
+        yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+        rigid = binary_dilation(rigid, structure=(xx * xx + yy * yy) <= r * r + 0.5)
+    eval_band = band if eval_band is None else eval_band
+    band_hits = per_cell(np.where(eval_band, hits, 0).sum(axis=2), "sum")
+    band_passes = per_cell(np.where(eval_band, passes, 0).sum(axis=2), "sum")
+    evidence = (band_passes >= min_passes) & (per_cell(pass_cols, "maxint") >= min_pass_scans)
+    permeable = evidence & (band_hits <= max_hit_share * np.maximum(band_hits + band_passes, 1))
+    top = per_cell(top_m, "max")
+    # A low top only marks a low rock when the rays are actually stopped there, so the share is taken over
+    # the voxels up to each column's top (air above a low rock would dilute it); a few low hits among many
+    # passes are grass bases or ground roughness (EXP_VEG_001 exploration 4).
+    under = band if under_top is None else under_top
+    low_hits = per_cell(np.where(under, hits, 0).sum(axis=2), "sum")
+    low_passes = per_cell(np.where(under, passes, 0).sum(axis=2), "sum")
+    low_share = low_hits / np.maximum(low_hits + low_passes, 1)
+    cover = ~rigid & permeable & ((top >= min_top_m) | ((low_share <= low_top_max_share) & (low_passes >= min_passes)))
+    decided = rigid | evidence
+    return rigid, cover, decided
+
+
+class PermeableCover:
+    """Rolling fine voxel window around the rover for the V1 cover rule, on the map's cell grid.
+
+    The window (window_m square, z_span_m tall, voxel_m voxels) is aligned to the map cells and recentred
+    when the rover moves recenter_m from its centre; counts in the overlap are kept. Each scan adds up to
+    max_rays rays (random subset). classify() writes the window's cells into a persistent map grid
+    (indexed [iy, ix] like the map) of UNSEEN / LETHAL / COVER / UNDECIDED: cells outside the window keep
+    their last state, and a decided cell (LETHAL or COVER) never falls back to UNDECIDED (a cell that
+    re-enters the window starts counting again)."""
+
+    UNSEEN, LETHAL, COVER, UNDECIDED = 0, 1, 2, 3
+
+    def __init__(self, map_origin: float, res: float, cells: int, window_m: float = 12.0, z_span_m: float = 3.0,
+                 voxel_m: float = 0.05, step_m: float = 0.025, max_range_m: float = 10.0, max_rays: int = 4000,
+                 recenter_m: float = 3.0, seed: int = 0):
+        self.map_origin, self.res, self.cells = float(map_origin), float(res), int(cells)
+        self.cell_vox = int(round(res / voxel_m))
+        self.vox = self.res / self.cell_vox
+        self.win_cells = int(round(window_m / res))
+        self.nz = int(round(z_span_m / self.vox))
+        self.step, self.max_range, self.max_rays = float(step_m), float(max_range_m), int(max_rays)
+        self.recenter = float(recenter_m)
+        self.rng = np.random.default_rng(seed)
+        self.counter = None
+        self.ix0 = self.iy0 = self.kz0 = 0  # window origin: map cell (x, y) and voxel z index (z = kz * vox)
+        self.state = np.zeros((cells, cells), dtype=np.int8)
+
+    def _origin(self):
+        return (self.map_origin + self.ix0 * self.res, self.map_origin + self.iy0 * self.res, self.kz0 * self.vox)
+
+    def _place(self, base_xyz):
+        half = self.win_cells // 2
+        ix = int(np.floor((base_xyz[0] - self.map_origin) / self.res)) - half
+        iy = int(np.floor((base_xyz[1] - self.map_origin) / self.res)) - half
+        ix = int(np.clip(ix, 0, max(self.cells - self.win_cells, 0)))
+        iy = int(np.clip(iy, 0, max(self.cells - self.win_cells, 0)))
+        kz = int(np.floor(base_xyz[2] / self.vox)) - self.nz // 2
+        if self.counter is None:
+            self.ix0, self.iy0, self.kz0 = ix, iy, kz
+            size = (self.win_cells * self.res, self.win_cells * self.res, self.nz * self.vox)
+            self.counter = RayVoxelCounter(self._origin(), size, self.vox, self.step, self.max_range)
+            return
+        cx = self.map_origin + (self.ix0 + half + 0.5) * self.res
+        cy = self.map_origin + (self.iy0 + half + 0.5) * self.res
+        cz = (self.kz0 + self.nz // 2) * self.vox
+        if math.hypot(base_xyz[0] - cx, base_xyz[1] - cy) < self.recenter and abs(base_xyz[2] - cz) < self.recenter:
+            return
+        shift = ((ix - self.ix0) * self.cell_vox, (iy - self.iy0) * self.cell_vox, kz - self.kz0)
+        for name in ("hits", "passes", "pass_cols"):
+            old = getattr(self.counter, name)
+            new = np.zeros_like(old)
+            src = tuple(slice(max(s, 0), n + min(s, 0)) for s, n in zip(shift, old.shape))
+            dst = tuple(slice(max(-s, 0), n - max(s, 0)) for s, n in zip(shift, old.shape))
+            if all(a.stop > a.start for a in src):
+                new[dst] = old[src]
+            setattr(self.counter, name, new)
+        self.ix0, self.iy0, self.kz0 = ix, iy, kz
+        self.counter.origin = np.asarray(self._origin(), dtype=float)
+
+    def add_scan(self, sensor_xyz, points_xyz, base_xyz):
+        """One scan in map coordinates (after any height correction) with the base position."""
+        self._place(base_xyz)
+        pts = np.asarray(points_xyz, dtype=float)
+        if len(pts) > self.max_rays:
+            pts = pts[self.rng.choice(len(pts), self.max_rays, replace=False)]
+        self.counter.add_scan(sensor_xyz, pts)
+
+    def classify(self, ground: np.ndarray, band_low_m: float, band_high_m: float, eval_top_m: float = np.inf, **rule):
+        """ground: (cells, cells) map ground height [iy, ix], nan unknown. Returns the persistent state grid
+        after updating the window's cells that hold band observations."""
+        if self.counter is None:
+            return self.state
+        w, cv = self.win_cells, self.cell_vox
+        g = ground[self.iy0:self.iy0 + w, self.ix0:self.ix0 + w].T            # (x, y) cells
+        g = np.repeat(np.repeat(g, cv, axis=0), cv, axis=1)[:, :, None]       # (x, y, 1) voxels
+        zc = (self.kz0 + np.arange(self.nz) + 0.5) * self.vox
+        with np.errstate(invalid="ignore"):
+            height = zc[None, None, :] - g
+            band = (height >= band_low_m) & (height < band_high_m)            # (x, y, z); nan ground -> False
+            eval_band = band & (height < eval_top_m)
+        hits, passes = self.counter.hits, self.counter.passes
+        # the obstacle itself is confirmed by the map's own band rule; one fine hit places its top
+        kz = np.where(band & (hits > 0), np.arange(self.nz)[None, None, :], -1).max(axis=2)
+        top = np.where(kz >= 0, (self.kz0 + kz + 1) * self.vox - g[:, :, 0], np.nan)
+        under_top = band & (np.arange(self.nz)[None, None, :] <= kz[:, :, None])
+        _, cover, decided = cover_classify(hits, passes, self.counter.pass_cols, band, top, cv, eval_band, under_top,
+                                           **rule)
+        evidence = (np.where(band, hits + passes, 0).reshape(w, cv, w, cv, -1).sum(axis=(1, 3, 4)) > 0).T
+        cover, decided = cover.T, decided.T
+        rows, cols = slice(self.iy0, self.iy0 + w), slice(self.ix0, self.ix0 + w)
+        old = self.state[rows, cols]
+        kept = (old == self.LETHAL) | (old == self.COVER)
+        new = np.where(decided, np.where(cover, self.COVER, self.LETHAL), np.where(kept, old, self.UNDECIDED))
+        self.state[rows, cols] = np.where(evidence, new, old).astype(np.int8)
+        return self.state

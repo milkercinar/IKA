@@ -16,12 +16,14 @@ bt_navigator:
   ros__parameters:
     use_sim_time: true
     global_frame: map
-    robot_base_frame: base_link
+    robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
     odom_topic: /localization/odometry
     bt_loop_duration: 10
     default_server_timeout: 20
     # Humble default trees (replanning + clear/spin/wait/backup recovery), copied
-    # only to name the general goal checker (two are loaded, see controller_server).
+    # to name the general goal checker (two are loaded, see controller_server); the
+    # pose tree also falls back to the nearest reachable point and succeeds only at
+    # the goal (EXP_NAV_002, see navigate_to_pose.xml).
     # SurveyArea goals send their own tree (rover_survey survey_navigate_to_pose.xml).
     default_nav_to_pose_bt_xml: $(find-pkg-share rover_navigation)/behavior_trees/navigate_to_pose.xml
     default_nav_through_poses_bt_xml: $(find-pkg-share rover_navigation)/behavior_trees/navigate_through_poses.xml
@@ -79,6 +81,9 @@ bt_navigator_navigate_through_poses_rclcpp_node:
 bt_navigator_navigate_to_pose_rclcpp_node:
   ros__parameters:
     use_sim_time: true
+    # GoalReached in navigate_to_pose.xml (EXP_NAV_002): an operator goal succeeds only within this distance of the
+    # requested pose. >= general_goal_checker xy_goal_tolerance (0.3), so a normal arrival always passes.
+    goal_reached_tol: 0.4
 
 controller_server:
   ros__parameters:
@@ -152,7 +157,14 @@ controller_server:
       # (0.15 rad/s, halved to 0.075 by the Collision Monitor slowdown) stayed
       # below the simulated tracks' turn deadband (~0.08-0.1 rad/s measured,
       # EXP_SURVEY_003), the measured rate stayed 0 and the command never grew.
-      max_angular_accel: 3.2
+      # R18 (EXP_ROBUST_002 diagnosis, 2026-12-01): 3.2 -> 20. RPP clamps the in-place turn command to the
+      # *measured* yaw rate +/- max_angular_accel / controller_frequency. On the mountain summit the
+      # simulated tracks turned 1.8x faster than commanded (0.8 -> 1.4 rad/s), so the clamp kept every
+      # command above 1.1 rad/s and of the same sign: the rover spun past the goal heading for minutes
+      # 0.35 m from the summit and GLIM's memory grew ~1 GB/min until the kernel killed it. The open-loop
+      # velocity_smoother (max_accel / max_decel below) is the acceleration limit; RPP's clamp now never
+      # binds inside its +/-0.8 rad/s envelope and can reverse a runaway turn.
+      max_angular_accel: 20.0
       max_robot_pose_search_dist: 10.0
       use_interpolation: true
 
@@ -163,7 +175,7 @@ local_costmap:
       update_frequency: 5.0
       publish_frequency: 2.0
       global_frame: odom
-      robot_base_frame: base_link
+      robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
       transform_tolerance: 0.3
       rolling_window: true
       width: 6
@@ -226,7 +238,7 @@ global_costmap:
       update_frequency: 2.0
       publish_frequency: 1.0
       global_frame: map
-      robot_base_frame: base_link
+      robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
       transform_tolerance: 0.3
       resolution: 0.2
       track_unknown_space: true
@@ -288,13 +300,24 @@ planner_server:
   ros__parameters:
     use_sim_time: true
     expected_planner_frequency: 2.0
-    planner_plugins: [GridBased]
+    planner_plugins: [GridBased, GridBasedApproach]
     GridBased:
       plugin: nav2_navfn_planner/NavfnPlanner
       tolerance: 0.5
       use_astar: true
       # The 3D map grows while driving: unobserved cells may be planned through
       # and are replanned once seen. Unobserved is never reported as free.
+      allow_unknown: true
+    # Operator goals only (navigate_to_pose.xml, EXP_NAV_002): when GridBased finds no path, plan to the reachable
+    # cell nearest the goal within this tolerance (NavFn searches the square around the goal). The rover drives as
+    # close as it can and looks again; reaching it is not success (GoalReached). Survey goals keep GridBased only:
+    # a wider tolerance there broke flat-area surveys and the slope start (ADR 2026-11-29 R16 Dağ, item 5).
+    # 5 m: a goal in the middle of a 1 m high 3 x 5 m platform (rough_terrain slopes) has its nearest reachable
+    # ground 3.2-3.7 m away (edge step + inscribed radius), outside a 3 m square.
+    GridBasedApproach:
+      plugin: nav2_navfn_planner/NavfnPlanner
+      tolerance: 5.0
+      use_astar: true
       allow_unknown: true
 
 smoother_server:
@@ -324,7 +347,7 @@ behavior_server:
     wait:
       plugin: nav2_behaviors/Wait
     global_frame: odom
-    robot_base_frame: base_link
+    robot_base_frame: base_footprint  # ROS 1.5.0: level, see rover_localization
     transform_tolerance: 0.3
     simulate_ahead_time: 2.0
     max_rotational_vel: 0.6

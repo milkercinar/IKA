@@ -9,7 +9,7 @@ pointcloud_to_laserscan:
   ros__parameters:
     target_frame: base_link
     transform_tolerance: 0.05
-    min_height: 0.03          # 0.15 m above flat ground
+    min_height: 0.03          # 0.15 m above flat ground; overridden by the launch from map_projection obstacle_min_height_m
     max_height: 0.88          # 1.0 m above flat ground
     angle_min: -3.14159265
     angle_max: 3.14159265

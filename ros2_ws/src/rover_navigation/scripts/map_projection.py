@@ -25,7 +25,8 @@ At a fixed rate the node publishes:
   max_step_m (drop-offs and walls) and near-view shadows (never-returned ground
   the LiDAR should have seen: a drop or hole, R16); otherwise a 0-99 cost from
   local slope and small (below obstacle band) steps; 0 under the rover's own
-  past footprint when the LiDAR never saw it (the body stood there); -1 unknown.
+  past footprint when the LiDAR never saw it (the body stood there); at most 99
+  (never lethal) under the current body box (the body stands there, R18); -1 unknown.
 "Free" is navigation occupancy only, never a survey or safety statement.
 """
 
@@ -39,7 +40,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
-from scipy.ndimage import label, minimum_filter, uniform_filter
+from scipy.ndimage import distance_transform_edt, label, minimum_filter, uniform_filter
 from sensor_msgs.msg import PointCloud2
 from sensor_msgs_py import point_cloud2
 from std_msgs.msg import Header
@@ -93,22 +94,47 @@ class MapProjection(Node):
         self.scan_ratio = param("obstacle_scan_ratio", 0.3)
         self.min_voxel_scans = param("min_voxel_scans", 2)
         self.max_slope = math.radians(param("max_slope_deg", 20.0))
+        # Direction-blind 2.5D grid: slopes from flank_slope_deg up to the lethal max_slope_deg are passable at
+        # the highest cost (99), so the planner uses them only where no gentler route exists (a ramp straight
+        # up), not across a hillside (tracks slipped turning on 18-19 deg mesh flanks, EXP_TERRAIN_004). The
+        # slope cost is normalised to flank_slope_deg. Default: equal to max_slope_deg (no flank band).
+        self.flank_slope = math.radians(param("flank_slope_deg", math.degrees(self.max_slope)))
+        if not 0.0 < self.flank_slope <= self.max_slope:
+            raise RuntimeError("map_projection needs 0 < flank_slope_deg <= max_slope_deg")
         self.rough_cost = param("rough_cost", 0.3)
         self.rough_min = param("rough_min_height_m", 0.10)
         self.self_box_min = np.array(param("self_box_min", [-0.7, -0.44, -0.09]))
         self.self_box_max = np.array(param("self_box_max", [0.9, 0.44, 0.75]))
         # R16 rough terrain (ADR 2026-11-24), simulation placeholders.
         self.max_step = param("max_step_m", 0.2)
+        # EXP_TERRAIN_009: a gap of at most bridge_max_gap_m between level ground (a narrow trench) is bridged at
+        # bridge_cost; 0 = off (every gap is a step/shadow hazard as before).
+        self.bridge_cells = int(math.floor(param("bridge_max_gap_m", 0.0) / self.res + 1e-6))
+        self.bridge_cost = float(param("bridge_cost", 0.9))
+        # 2026-12-04 pit-edge finding: each edge must continue outwards this far at its level (0 = no check).
+        self.bridge_landing_cells = int(math.ceil(param("bridge_landing_m", 0.0) / self.res - 1e-6))
         self.shadow_r_min = param("shadow_range_min_m", 1.0)
         self.shadow_r_max = param("shadow_range_max_m", 4.0)
         self.shadow_half_fov = math.radians(param("shadow_half_fov_deg", 60.0))
         self.shadow_min_views = param("shadow_min_views", 3)
+        # EXP_NAV_005 (adopted 2026-12-04): remember shadows until the cell returns or is driven (terrain_hazards.keep_shadows).
+        self.shadow_memory_on = bool(param("shadow_memory", False))
         self.ground_below_base = param("ground_below_base_m", 0.12)  # base_link above the ground it stands on
         self.step_range = param("step_range_m", 6.0)
         self.ground_min_share = param("ground_min_share", 0.1)
         self.overhead_above_base = param("overhead_above_base_m", 0.5)
         self.ground_tan = math.tan(math.radians(param("ground_max_slope_deg", 40.0)))
         self.slope_cost_scale = param("slope_cost_scale", 0.5)
+        self.slope_comfort = math.radians(param("slope_comfort_deg", 12.0))
+        self.slope_steep_cost = param("slope_steep_cost", 0.5)
+        self.slope_hysteresis = math.radians(param("slope_hysteresis_deg", 0.0))
+        # EXP_TERRAIN_007 (Oğuzhan 2026-12-03): a cell turns too steep only with this many cells over the
+        # lethal slope in its 3x3 neighbourhood (itself included); 1 = every cell on its own (former behaviour).
+        self.steep_min_cells = int(param("steep_min_cells", 1))
+        self.steep_restore_edges = bool(param("steep_restore_edges", False))  # EXP_TERRAIN_010
+        # R16: cost halo around too-steep cells only (not around obstacles): turning room on a flank.
+        self.steep_halo_m = param("steep_halo_m", 0.8)
+        self.steep_halo_cost = param("steep_halo_cost", 0.9)
         self.climb_plane_window = param("climb_plane_window", 5)
         self.climb_max_residual = param("climb_max_residual_m", 0.1)
         # R16 ground-contact height correction (simulation placeholders): each scan is shifted in z so
@@ -123,15 +149,72 @@ class MapProjection(Node):
         self.contact_max_jump = param("contact_max_jump_m", 0.25)
         self.contact_accept_after = param("contact_accept_after", 20)  # consecutive jumps -> adopt (~2 s)
         self.contact_rejected = 0
+        # R18 ground-anchored height registration (replaces the contact correction when on): each scan is
+        # shifted in z by gain x the median difference between its near ground and the ground frozen per
+        # cell after anchor_scans scans (terrain_hazards.anchor_residual); a difference beyond
+        # anchor_max_jump_m is adopted only after contact_accept_after consecutive scans agree.
+        self.anchor_on = bool(param("ground_anchor_registration", False))
+        self.anchor_scans = int(param("anchor_scans", 3))
+        self.anchor_min_cells = int(param("anchor_min_cells", 20))
+        self.anchor_gain = float(param("anchor_gain", 0.3))
+        self.anchor_max_jump = float(param("anchor_max_jump_m", 0.25))
+        self.anchor_rejected = 0
+        # EXP_TERRAIN_006: a scan whose anchor residual exceeds this is neither written into the map nor
+        # used for new anchors (its heights are off by about the residual; a few such scans won the
+        # lowest-voxel vote on the 25 deg down ramp and made it lethal). 0 = write every scan.
+        self.anchor_write_max = float(param("anchor_write_max_m", 0.0))
+        self.unregistered_skipped = 0
         self.ground_band = param("ground_band_m", 0.12)  # returns this close above the near lowest: ground
         self.z_offset = 0.0
         self.base_z = 0.0  # map z of base_link at the newest placed scan (with the contact correction)
+        # R18: lethal cells under the rover's current body box grown by this margin are published as the
+        # highest passable cost (99): the body stands there, so nothing rigid of obstacle height does, and
+        # Nav2 must be able to drive out. A grass tuft voted lethal only once it was under the hull front
+        # left Spin, BackUp and the controller all in "collision" (EXP_ROBUST_004). Negative: off.
+        self.clear_own_margin = float(param("clear_own_footprint_margin_m", -1.0))
+        # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
+        # 0 = off (old behaviour).
+        self.negative_margin = float(param("negative_hazard_margin_m", 0.0))
+        # EXP_NAV_024: the margin is left out within this radius of base_link. With it everywhere (EXP_NAV_023) the
+        # rover parked beside the pit after d_in_pit had margin cells inside its turning circle; Nav2 spin/backup
+        # aborted ("Collision Ahead") and c_below_cliff gave up. Far edges keep the margin, so plans stay away;
+        # the step/shadow cells themselves stay lethal at every distance. 0 = margin everywhere.
+        self.negative_margin_release = float(param("negative_hazard_margin_release_m", 0.0))
+        self.base_pose = None  # (x, y, yaw) of base_link in map at the newest placed scan
+        # V1 permeable cover (EXP_VEG_001, docs/15_research/VEGETATION_TRAVERSABILITY.md), off by default.
+        # A fine voxel window around the rover counts, per voxel, the scans whose rays ended in it or passed
+        # through it (terrain_hazards.PermeableCover). An obstacle-band cell with no rigid surface nearby and
+        # positive evidence that rays pass through it is permeable cover (tall grass): /mapping/traversability
+        # gives it cover_cost instead of lethal. /mapping/map keeps the geometric obstacle. Cover is only a
+        # movement permission: the ground under it is never "safe/cleared" (MINE_AWARE_AREA_SURVEY.md).
+        # cover_uninspected_cost >= 0 also opens obstacle cells the window has not decided yet (seen only from
+        # afar) at that cost, so the planner may approach and inspect them; < 0 keeps them lethal (as today).
+        # Simulation placeholders; thin rigid stakes are not found by this rule (EXP_VEG_001).
+        self.cover_cost = float(param("cover_cost", 0.8))
+        self.uninspected_cost = float(param("cover_uninspected_cost", -1.0))
+        # permeability is judged up to the hull top (self_box_max z): rays over a box are no evidence
+        self.cover_eval_top = float(param("cover_eval_top_m", float(self.self_box_max[2])))
+        self.cover_rule = dict(
+            min_hits=int(param("cover_min_hits", 2)), min_ratio=float(param("cover_min_ratio", 0.8)),
+            min_extent_vox=int(param("cover_min_extent_vox", 6)), halo_cells=int(param("cover_halo_cells", 2)),
+            max_hit_share=float(param("cover_max_hit_share", 0.3)), min_passes=int(param("cover_min_passes", 20)),
+            min_pass_scans=int(param("cover_min_pass_scans", 3)),
+            min_top_m=float(param("cover_min_top_m", 0.25)))
+        cover_on = bool(param("permeable_cover", False))
+        cover_args = dict(window_m=float(param("cover_window_m", 16.0)), z_span_m=float(param("cover_z_span_m", 2.5)),
+                          voxel_m=float(param("cover_voxel_m", 0.05)), max_range_m=float(param("cover_max_range_m", 10.0)),
+                          max_rays=int(param("cover_max_rays", 4000)), recenter_m=float(param("cover_recenter_m", 3.0)))
+        # every cover_scan_stride-th scan feeds the window (Orin NX budget, PLATFORM_PROFILES.md P3; ~40 ms per
+        # 4000 rays on the development laptop)
+        self.cover_stride = max(1, int(param("cover_scan_stride", 1)))
+        self.cover_scans = 0
         self.gap_neighbours = param("gap_fill_min_neighbours", 5)
         self.gap_spread = param("gap_fill_max_spread_m", 0.25)
         rate = param("publish_rate_hz", 1.0)
         # Diagnostics only: MAP_PROJECTION_DEBUG_DIR set -> the rule layers are saved on every publish.
         self.debug_dir = os.environ.get("MAP_PROJECTION_DEBUG_DIR")
         self.debug_count = 0
+        self.debug_registration = []  # (time, z_offset, residual, anchor cells) per scan, debug dumps only
 
         self.cells = int(round(size / self.res))
         self.origin = -size / 2.0
@@ -144,13 +227,19 @@ class MapProjection(Node):
         self.cell_scans = np.zeros((self.cells, self.cells), dtype=np.uint16)
         self.in_view = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with the cell in the near view
         self.driven = np.zeros((self.cells, self.cells), dtype=bool)       # under the body at some pose
+        self.too_steep = np.zeros((self.cells, self.cells), dtype=bool)    # slope-lethal, with hysteresis
+        self.shadow_memory = np.zeros((self.cells, self.cells), dtype=bool)  # EXP_NAV_005: shadow seen once
         # Mean height of near ground returns per cell (unbiased, unlike the lowest: range noise put the
         # minimum ~4 cm under the surface, and a correction chained on it would drift down).
         self.ground_sum = np.zeros((self.cells, self.cells), dtype=np.float64)
         self.ground_count = np.zeros((self.cells, self.cells), dtype=np.uint32)
+        # ground-anchored registration: per cell, the sum and number of the scan grounds that formed its anchor
+        self.anchor_sum = np.zeros((self.cells, self.cells), dtype=np.float64)
+        self.anchor_n = np.zeros((self.cells, self.cells), dtype=np.uint8)
         self.cx, self.cy = th.cell_centres((self.cells, self.cells), self.origin, self.res)
         self.rng = np.random.default_rng(0)
         self.pending = None
+        self.cover = th.PermeableCover(self.origin, self.res, self.cells, **cover_args) if cover_on else None
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -216,6 +305,7 @@ class MapProjection(Node):
                                                f"{measured:.2f} m (adopted after {self.contact_rejected} scans)")
                         self.z_offset, self.contact_rejected = measured, 0
         self.base_z = float(map_from_base[2, 3]) + self.z_offset
+        self.base_pose = (bx, by, byaw)
         view = th.view_sector(self.cx, self.cy, bx, by, byaw, self.shadow_r_min, self.shadow_r_max, self.shadow_half_fov)
         self.in_view[view] = np.minimum(self.in_view[view].astype(np.int32) + 1, 65000)
         self.driven |= th.footprint_cells(self.cx, self.cy, bx, by, byaw, self.self_box_min[:2], self.self_box_max[:2])
@@ -226,7 +316,18 @@ class MapProjection(Node):
         xyz = xyz[kept]
         close = np.hypot(in_base[kept, 0], in_base[kept, 1]) <= self.step_range
         in_map = xyz @ map_from_sensor[:3, :3].T + map_from_sensor[:3, 3]
+        if self.anchor_on and not self.register_height(in_map[close]):
+            self.unregistered_skipped += 1
+            self.get_logger().warn(f"scan not written: its height disagrees with the ground anchors by more than "
+                                   f"{self.anchor_write_max:.2f} m ({self.unregistered_skipped} skipped so far)",
+                                   throttle_duration_sec=5.0)
+            return
         in_map[:, 2] += self.z_offset
+        if self.cover is not None:
+            self.cover_scans += 1
+            if self.cover_scans % self.cover_stride == 0:
+                sensor = map_from_sensor[:3, 3] + np.array([0.0, 0.0, self.z_offset])
+                self.cover.add_scan(sensor, in_map, (bx, by, self.base_z))
 
         ix = np.floor((in_map[:, 0] - self.origin) / self.res).astype(int)
         iy = np.floor((in_map[:, 1] - self.origin) / self.res).astype(int)
@@ -246,11 +347,45 @@ class MapProjection(Node):
         flat_voxels[voxels] = np.minimum(flat_voxels[voxels].astype(np.int32) + 1, 65000)
         flat_cells[cells] = np.minimum(flat_cells[cells].astype(np.int32) + 1, 65000)
 
+    def register_height(self, near_map):
+        """Ground-anchored height registration (R18): moves z_offset so this scan's near ground (in map,
+        before the offset) meets the frozen anchors, then feeds the cells not frozen yet. False when the
+        scan's residual exceeds anchor_write_max_m: it must not be written and feeds no anchors."""
+        shifted = near_map.copy()
+        shifted[:, 2] += self.z_offset
+        ids, ground = th.scan_ground(shifted, self.origin, self.res, self.cells, self.ground_band)
+        residual, used, fresh = th.anchor_residual(ids, ground, self.anchor_sum, self.anchor_n,
+                                                   self.anchor_scans, self.anchor_min_cells)
+        step = 0.0
+        if residual is not None:
+            if abs(residual) <= self.anchor_max_jump:
+                self.anchor_rejected = 0
+                step = -self.anchor_gain * residual
+            else:
+                # a lasting disagreement is a real height jump of the pose, not an outlier
+                self.anchor_rejected += 1
+                if self.anchor_rejected >= self.contact_accept_after:
+                    self.get_logger().warn(f"ground-anchored height offset jumped by {-residual:+.2f} m "
+                                           f"(adopted after {self.anchor_rejected} scans, {used} cells)")
+                    step, self.anchor_rejected = -residual, 0
+        self.z_offset += step
+        if self.debug_dir:
+            self.debug_registration.append((self.get_clock().now().nanoseconds * 1e-9, self.z_offset,
+                                            np.nan if residual is None else residual, used))
+        if self.anchor_write_max > 0 and residual is not None and abs(residual) > self.anchor_write_max:
+            return False
+        flat_sum, flat_n = self.anchor_sum.reshape(-1), self.anchor_n.reshape(-1)
+        flat_sum[ids[fresh]] += ground[fresh] + step
+        flat_n[ids[fresh]] += 1
+        return True
+
     def band_scans(self, ground, low_m, high_m):
         """Per cell, the most scans any voxel returned in [low_m, high_m) above the local ground."""
         bottom = self.z_min + np.arange(self.bins) * self.z_bin
         height = bottom[None, None, :] - np.nan_to_num(ground, nan=np.inf)[:, :, None]
-        return np.where((height >= low_m) & (height < high_m), self.voxel_scans, 0).max(axis=2)
+        low = np.asarray(low_m, dtype=float)
+        low = low[:, :, None] if low.ndim == 2 else low
+        return np.where((height >= low) & (height < high_m), self.voxel_scans, 0).max(axis=2)
 
     def confirmed(self, scans):
         return (scans >= self.min_scans) & (scans >= self.scan_ratio * self.cell_scans)
@@ -265,6 +400,19 @@ class MapProjection(Node):
         # R16: the ground surface is voted (lowest voxel seen in enough scans), not the raw minimum.
         lowest = th.voted_lowest(self.voxel_scans, self.cell_scans, self.z_min, self.z_bin, self.min_voxel_scans,
                                  self.ground_min_share, self.lowest)
+        # EXP_TERRAIN_009: narrow gaps the tracks span become ground at the level of their edges before anything
+        # else, so neither their edges (steps, an obstacle band measured from the gap floor) nor their interior
+        # (shadow, slope) is lethal; they get bridge_cost below.
+        # Ends seen from close by and below a canopy; the gap floor deeper than the rover's own ground (not the
+        # ground between two boulders); never-returned gap cells only where the near view looked (shadows).
+        rover_ground = self.base_z - self.ground_below_base
+        bridged, lowest = th.bridge_narrow_gaps(lowest, observed, self.bridge_cells, self.max_step,
+                                                end_ok=np.isfinite(self.near_lowest),
+                                                unseen_ok=(self.in_view >= self.shadow_min_views) & ~self.driven,
+                                                end_max=self.base_z + self.overhead_above_base,
+                                                floor_max=rover_ground - self.max_step,
+                                                landing_cells=self.bridge_landing_cells)
+        observed = observed | bridged
         # Local ground is the lowest return in a small window. Where that is more
         # than the obstacle band above the lowest return in a wider window, the
         # small window saw only overhead returns (e.g. under a canopy), so the
@@ -282,13 +430,26 @@ class MapProjection(Node):
         wide_slopes = [th.slope_limited_envelope(lowest, window // 2, self.res, self.ground_tan)
                        for window in self.wide_ground_windows]
 
+        # R16: on a slope one cell already spans tan(slope) x its diagonal in height, and its ground
+        # (lowest return) sits under the surface by the range noise; measured from there the upper side
+        # of a clean 17 deg hillside reached the obstacle band (EXP_TERRAIN_004: a single cell in front
+        # of the rover stopped it, then GLIM lost track while it turned in place on the slope). The band
+        # starts that much higher on traversability; flat ground is unchanged.
+        finite = np.where(observed & np.isfinite(lowest), lowest, 0.0)
+        w0 = uniform_filter(observed.astype(float), size=self.ground_window, mode="nearest")
+        m0 = uniform_filter(finite, size=self.ground_window, mode="nearest")
+        s0 = np.where(w0 > 0.2, m0 / np.maximum(w0, 1e-6), np.nan)
+        g0y, g0x = np.gradient(s0, self.res)
+        span = np.clip(np.nan_to_num(np.hypot(g0x, g0y)), 0.0, self.ground_tan) * self.res * math.sqrt(2.0)
+
         def classify(ground, slope_aware=False):
             above_rover = ground > self.base_z + self.overhead_above_base
             for wide, wide_slope in zip(wides, wide_slopes):
                 reference = wide_slope if slope_aware else wide
                 ground = np.where((ground - reference > self.obstacle_max) & above_rover, wide, ground)
             ground = np.where(np.isfinite(ground), ground, np.nan)
-            obstacle = self.confirmed(self.band_scans(ground, self.obstacle_min, self.obstacle_max)) & observed
+            low = self.obstacle_min + span if slope_aware else self.obstacle_min
+            obstacle = self.confirmed(self.band_scans(ground, low, self.obstacle_max)) & observed
             # A cell is free only where its own lowest return is ground; cells seen
             # only from above (under a canopy) stay unknown, never free.
             seen = observed & (lowest - np.nan_to_num(ground, nan=np.inf) < self.obstacle_min) & ~obstacle
@@ -322,10 +483,35 @@ class MapProjection(Node):
         # R16: the slope cost is scaled below 1 (lethal stays at max_slope): at full scale a 15 deg ramp
         # cost more than a few unknown cells and the planner went round it into an unseen wall
         # (EXP_TERRAIN_003 r3).
-        cost = np.maximum(self.slope_cost_scale * slope / self.max_slope, self.rough_cost * rough)
+        # R16: above slope_comfort_deg the cost rises by up to slope_steep_cost more towards the lethal
+        # slope; linear alone priced an 18 deg flank barely above a 12 deg corridor and the planner
+        # drove straight up the flank, then could not turn there (EXP_TERRAIN_004).
+        # 2026-12-03: normalised to flank_slope_deg (the former lethal slope), so the cost below it is unchanged and
+        # every cell from the flank slope up to the lethal slope costs 99.
+        steep = np.clip((slope - self.slope_comfort) / max(self.flank_slope - self.slope_comfort, 1e-6), 0.0, 1.0)
+        cost = np.maximum(self.slope_cost_scale * slope / self.flank_slope + self.slope_steep_cost * steep,
+                          self.rough_cost * rough)
         traversability = np.full(self.lowest.shape, -1, dtype=np.int8)
         traversability[ground_seen] = np.clip(np.round(cost[ground_seen] * 99), 0, 99).astype(np.int8)
-        traversability[ground_seen & (slope >= self.max_slope)] = 100
+        # R16: a cell becomes too steep at max_slope and is cleared only below max_slope - hysteresis.
+        # Near the limit the estimate wobbles by ~1 deg; the lethal band of a 19-21 deg flank opened and
+        # closed, the planner kept aiming for the gap and the rover returned to the same pocket for
+        # 20 min (EXP_TERRAIN_004 hm11/hm12).
+        self.too_steep |= th.supported_steep(ground_seen & (slope >= self.max_slope), self.steep_min_cells,
+                                             self.steep_restore_edges)
+        self.too_steep &= ~(ground_seen & (slope < self.max_slope - self.slope_hysteresis))
+        traversability[self.too_steep & ground_seen] = 100
+        # R16: the planner kept the rover's centre an inscribed radius from lethal slope cells and drove it
+        # into pockets on a mountain flank where it could not turn (EXP_TERRAIN_004); a global inflation
+        # radius of 1.5 m fixed that but also kept survey routes off boxes and pillars (pillar `partial`).
+        # Only too-steep ground gets the halo: cost rises to steep_halo_cost within steep_halo_m.
+        # 2026-12-03: flank-band ground (flank_slope_deg and steeper) gets it too, as when that was lethal.
+        steep = (self.too_steep | (slope >= self.flank_slope)) & ground_seen
+        if steep.any() and self.steep_halo_m > 0.0:
+            dist = distance_transform_edt(~steep) * self.res
+            halo = ground_seen & ~steep & (dist < self.steep_halo_m)
+            ramp = np.round(99 * self.steep_halo_cost * (1.0 - 0.5 * dist[halo] / self.steep_halo_m))
+            traversability[halo] = np.maximum(traversability[halo], ramp.astype(np.int8))
         # R16: never-seen ground under the past footprint is drivable (the body stood
         # there); sharp ground steps and near-view shadows are negative/edge hazards.
         traversability[self.driven & ~observed] = 0
@@ -333,8 +519,17 @@ class MapProjection(Node):
         step = th.step_hazard(lowest, near_seen, self.max_step)
         low_edge = ground_seen & (lowest <= self.base_z - self.ground_below_base + self.max_step)
         shadow = th.shadow_hazard(observed | gap, self.in_view, self.driven, self.shadow_min_views, low_edge)
+        if self.shadow_memory_on:
+            shadow, self.shadow_memory = th.keep_shadows(shadow, self.shadow_memory, observed | gap, self.driven)
         traversability[step] = 100
         traversability[shadow] = 100
+        neg_margin = th.negative_margin(step, shadow, lowest, ground_seen, self.base_z - self.ground_below_base,
+                                        self.max_step, self.res, self.negative_margin) & ~self.driven
+        if self.negative_margin_release > 0.0 and self.base_pose is not None and neg_margin.any():
+            neg_margin &= np.hypot(self.cx - self.base_pose[0], self.cy - self.base_pose[1]) > self.negative_margin_release
+        traversability[neg_margin] = 100
+        bridge = bridged & (traversability >= 0) & (traversability < 100)
+        traversability[bridge] = np.maximum(traversability[bridge], int(round(99 * self.bridge_cost)))
         traversability[obstacle] = 100
         # A /mapping/map obstacle stays lethal unless it is slope-explained ground connected to observed
         # ground (a ramp or hillside); the flat top of a box is surrounded by its edges and stays lethal.
@@ -347,7 +542,7 @@ class MapProjection(Node):
         # band above the cell's own lowest mean something stands in it (a rock edge beside flat ground
         # was cleared as "slope": test_sim_mapping recall 0.75-0.79).
         standing = self.confirmed(self.band_scans(np.where(np.isfinite(lowest), lowest, np.nan),
-                                                  self.obstacle_min, self.obstacle_max))
+                                                  self.obstacle_min + span, self.obstacle_max))
         explained = candidate & planar & ~standing
         components, _ = label(explained | seen_map)
         connected = np.isin(components, np.unique(components[seen_map & (components > 0)]))
@@ -355,6 +550,19 @@ class MapProjection(Node):
         traversability[obstacle_map & ~climbable] = 100
         # /mapping/map follows: a climbable slope is ground there too, so every mapped obstacle is lethal.
         occupancy[climbable] = 0
+        cover_state = None
+        if self.cover is not None:
+            # Only cells made lethal by the obstacle band can open; steps, shadows and steep slopes stay lethal.
+            band_lethal = (obstacle | (obstacle_map & ~climbable)) & ~step & ~shadow & ~(self.too_steep & ground_seen)
+            cover_state = self.cover.classify(ground, self.obstacle_min, self.obstacle_max, self.cover_eval_top,
+                                              **self.cover_rule)
+            traversability[band_lethal & (cover_state == th.PermeableCover.COVER)] = int(round(99 * self.cover_cost))
+            if self.uninspected_cost >= 0.0:
+                pending = (cover_state == th.PermeableCover.UNSEEN) | (cover_state == th.PermeableCover.UNDECIDED)
+                traversability[band_lethal & pending] = int(round(99 * self.uninspected_cost))
+        if self.clear_own_margin >= 0.0 and self.base_pose is not None:
+            th.release_own_footprint(traversability, self.cx, self.cy, self.base_pose, self.self_box_min[:2],
+                                     self.self_box_max[:2], self.clear_own_margin)
         if self.debug_dir:
             self.debug_count += 1
             np.savez_compressed(os.path.join(self.debug_dir, f"layers_{self.debug_count:04d}.npz"),
@@ -364,13 +572,17 @@ class MapProjection(Node):
                                 in_view=self.in_view, cell_scans=self.cell_scans,
                                 info=np.array([self.res, self.origin, self.z_min, self.z_bin, self.base_z]),
                                 obstacle_map=obstacle_map, seen_map=seen_map, traversability=traversability,
-                                z_offset=np.array(self.z_offset),
+                                slope_deg=np.degrees(slope), climbable=climbable, too_steep=self.too_steep,
+                                z_offset=np.array(self.z_offset), base_pose=np.array(self.base_pose or (0.0, 0.0, 0.0)),
+                                **({"cover_state": cover_state} if cover_state is not None else {}),
+                                bridged=bridged,
+                                registration=np.array(self.debug_registration, dtype=np.float64).reshape(-1, 4),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
 
-    def message(self, data):
+    def message(self, data, stamp=None):
         grid = OccupancyGrid()
-        grid.header.stamp = self.get_clock().now().to_msg()
+        grid.header.stamp = stamp if stamp is not None else self.get_clock().now().to_msg()
         grid.header.frame_id = "map"
         grid.info.resolution = float(self.res)
         grid.info.width = grid.info.height = self.cells
@@ -396,8 +608,11 @@ class MapProjection(Node):
         if not np.isfinite(self.lowest).any():
             return
         occupancy, traversability = self.grids()
-        self.map_pub.publish(self.message(occupancy))
-        self.trav_pub.publish(self.message(traversability))
+        # Both grids of one cycle carry one stamp, so a consumer can pair them (EXP_NAV_011/012: test_sim_mapping
+        # test_6 compared /mapping/map and /mapping/traversability from different cycles).
+        stamp = self.get_clock().now().to_msg()
+        self.map_pub.publish(self.message(occupancy, stamp))
+        self.trav_pub.publish(self.message(traversability, stamp))
         self.points_pub.publish(self.voxel_cloud())
 
 

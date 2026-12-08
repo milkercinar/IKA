@@ -1,0 +1,30 @@
+# MediaMTX settings for the Ground Station front-camera view (W08).
+#
+# Path of a frame: camera -> RTSP (port 8554) -> MediaMTX -> WebRTC (port 8889,
+# media on UDP 8189) -> browser. The Ground Station backend never touches the
+# video bytes; it only tells the browser the WebRTC address (GS_VIDEO_URL).
+# Video never uses MQTT.
+#
+# Same file on the Mac (Fake Rover test picture) and on the Linux sim machine.
+# Start from the repository root: mediamtx ground_station/video/mediamtx.yml
+#
+# Only long-standing settings are written here; everything else keeps MediaMTX's
+# defaults (e.g. WebRTC accepts requests from any page origin, UDP media port 8189),
+# so a newer MediaMTX version reads this file the same way.
+
+logLevel: info
+
+# Only the two protocols we use are switched on.
+rtsp: yes
+rtspAddress: :8554
+webrtc: yes
+webrtcAddress: :8889
+rtmp: no
+hls: no
+srt: no
+
+paths:
+  # rtsp://<host>:8554/front       the camera publishes here
+  # http://<host>:8889/front/whep  the browser watches here (WHEP = WebRTC playback)
+  front:
+    source: publisher

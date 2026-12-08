@@ -210,3 +210,382 @@ def test_contact_offset_matches_the_mapped_ground_under_the_body():
     assert th.contact_offset(crest, ok, origin, RES, level, *box, 0.12) == pytest.approx(0.0, abs=0.01)
     unseen = np.zeros((n, n), dtype=bool)
     assert th.contact_offset(flat, unseen, origin, RES, level, *box, 0.12) is None
+
+
+def test_thin_ground_keeps_a_tenth_of_the_ground_and_all_of_a_tree():
+    rng = np.random.default_rng(0)
+    gx, gy = np.meshgrid(np.arange(-10, 10, 0.1), np.arange(-10, 10, 0.1))
+    dome = 2.0 - 0.02 * (gx ** 2 + gy ** 2)                       # convex top, like the mountain
+    ground = np.stack([gx.ravel(), gy.ravel(), dome.ravel() + rng.normal(0, 0.01, gx.size)], axis=1)
+    tz = np.arange(0.0, 3.0, 0.05)
+    tree = np.stack([np.full(tz.size, 4.0), np.zeros(tz.size), 2.0 - 0.02 * 16 + tz], axis=1)
+    pts = np.vstack([ground, tree])
+    keep = th.thin_ground(pts, 0.5, 0.225, 10)
+    g, t = keep[:len(ground)], keep[len(ground):]
+    assert 0.08 < g.mean() < 0.12                                   # the dome ground is thinned, not dropped
+    assert t[tz >= 0.3].all()                                       # the trunk above the band is all kept
+    assert th.thin_ground(np.zeros((0, 3)), 0.5, 0.225, 10).size == 0
+
+
+def test_thin_ground_one_point_per_cell_makes_the_ground_area_uniform():
+    rng = np.random.default_rng(1)
+    near = rng.uniform([-2, -2, 0], [2, 2, 0.02], (20000, 3))       # dense near ground
+    far = rng.uniform([8, -2, 0], [12, 2, 0.02], (500, 3))          # sparse far ground
+    pole = np.stack([np.full(40, 10.0), np.zeros(40), np.linspace(0.3, 3.0, 40)], axis=1)
+    pts = np.vstack([near, far, pole])
+    keep = th.thin_ground(pts, 0.5, 0.225, 0)
+    kn, kf = keep[:20000].sum(), keep[20000:20500].sum()
+    assert kn == 64 and 50 <= kf <= 64                                # 8 x 8 cells each, density no longer counts
+    assert keep[20500:].all()
+
+    finer = th.thin_ground(pts, 0.5, 0.225, 0, 0.25)
+    assert finer[:20000].sum() == 256 and finer[20500:].all()        # 16 x 16 keep cells
+
+
+def test_falling_ground_crops_flat_ground_and_thins_ground_that_falls_away():
+    rng = np.random.default_rng(2)
+    plane = -0.12                                                    # body ground plane in base_link
+    flat = rng.uniform([-4, -2, plane], [4, 2, plane + 0.02], (20000, 3))
+    drop = rng.uniform([6, -2, plane - 1.5], [8, 2, plane - 1.48], (5000, 3))   # 1.5 m below, beyond a crest
+    rise = rng.uniform([-8, -2, plane + 0.5], [-6, 2, plane + 0.52], (5000, 3))  # ground rising above the band
+    rock = np.stack([np.full(20, 7.0), np.zeros(20), np.linspace(plane - 1.2, plane - 0.5, 20)], axis=1)
+    pole = np.stack([np.full(40, 3.0), np.zeros(40), np.linspace(0.3, 3.0, 40)], axis=1)
+    pts = np.vstack([flat, drop, rise, rock, pole])
+    keep = th.falling_ground(pts, 0.5, 0.225, 0.25, plane, 0.3)
+    k = np.split(keep, np.cumsum([len(flat), len(drop), len(rise), len(rock)]))
+    assert not k[0].any()                                            # flat ground: cropped as before
+    assert 100 <= k[1].sum() <= 128                                  # fallen ground: one per 0.25 m cell
+    assert k[2].all() and k[3][5:].all() and k[4].all()              # above the band / standing: all kept
+    assert th.falling_ground(np.zeros((0, 3)), 0.5, 0.225, 0.25, plane, 0.3).size == 0
+
+
+def _ground(rng, half=15.0, n=20000):
+    return rng.uniform([-half, -half, -0.12], [half, half, -0.11], (n, 3))
+
+
+def _tree(x, y, r=0.2, h=3.0, n=300, rng=None):
+    a = rng.uniform(0, 2 * np.pi, n)
+    z = rng.uniform(0.0, h, n)
+    return np.stack([x + r * np.cos(a), y + r * np.sin(a), z], axis=1)
+
+
+def test_planar_observability_flat_ground_pins_nothing_trees_pin_everything():
+    rng = np.random.default_rng(3)
+    flat = th.planar_observability(_ground(rng))
+    assert flat[0] < 1.0                                               # bare plain: degenerate
+    trees = np.vstack([_ground(rng)] + [_tree(8 * np.cos(t), 8 * np.sin(t), rng=rng)
+                                        for t in np.linspace(0, 2 * np.pi, 8, endpoint=False)])
+    around = th.planar_observability(trees)
+    assert around[0] > 10.0 * max(flat[0], 0.1)                         # trees all around: pinned
+
+
+def test_planar_observability_one_wall_leaves_the_along_wall_direction_free():
+    rng = np.random.default_rng(4)
+    wall = np.stack([rng.uniform(-10, 10, 8000), np.full(8000, 5.0) + rng.normal(0, 0.01, 8000),
+                     rng.uniform(0, 2, 8000)], axis=1)                  # wall along x at y = 5
+    ev = th.planar_observability(np.vstack([_ground(rng), wall]))
+    assert ev[0] < 1.0 and ev[2] > 20.0                                # y pinned, x free
+    assert th.planar_observability(np.zeros((0, 3))).tolist() == [0.0, 0.0, 0.0]
+
+
+def test_planar_observability_ignores_single_ring_arcs_on_bare_ground():
+    # A spinning LiDAR on a bare plain: concentric rings with range noise. Far out a 0.5 m voxel holds
+    # one ring only, a noisy arc whose smallest-variance direction is any direction across it; those
+    # read as sideways "walls" (Z6 plain, smallest eigenvalue 19 instead of ~0, EXP_ROBUST_002).
+    rng = np.random.default_rng(5)
+    rings = []
+    for elev in np.radians(np.linspace(-15.0, -1.0, 32)):
+        rng_m = 0.5 / np.tan(-elev)
+        az = np.radians(np.arange(0.0, 360.0, 0.2))
+        ring = np.stack([rng_m * np.cos(az), rng_m * np.sin(az), np.full(az.size, -0.5)], axis=1)
+        rings.append(ring + rng.normal(0, 0.01, ring.shape))           # ~1 cm noise, as in the Z6 scan
+    assert th.planar_observability(np.vstack(rings))[0] < 1.0
+
+
+def test_scan_ground_is_the_low_band_mean_per_cell():
+    # one cell: ground returns at 0.00-0.04 and a grass blade at 0.30; another cell at 1.0
+    pts = np.array([[0.05, 0.05, 0.00], [0.10, 0.10, 0.04], [0.15, 0.05, 0.30], [1.05, 0.05, 1.00]])
+    ids, ground = th.scan_ground(pts, 0.0, RES, 10, 0.12)
+    assert list(ids) == [0, 5]
+    assert ground[0] == pytest.approx(0.02)
+    assert ground[1] == pytest.approx(1.0)
+
+
+def test_anchor_residual_measures_a_height_drift_against_the_first_scans_only():
+    """EXP_ROBUST_003: the cells are anchored by their first scans; a later scan 0.15 m lower is measured
+    as -0.15 m and the anchors do not follow it."""
+    rng = np.random.default_rng(0)
+    cells = 30
+    anchor_sum, anchor_n = np.zeros((cells, cells)), np.zeros((cells, cells), dtype=np.uint8)
+    xy = rng.uniform(0.0, cells * RES, size=(4000, 2))
+    surface = 0.04 * np.sin(xy[:, 0] * 2.0)  # gentle micro-relief
+
+    def scan(dz):
+        pts = np.column_stack([xy, surface + dz + rng.normal(0, 0.005, len(xy))])
+        return th.scan_ground(pts, 0.0, RES, cells, 0.12)
+
+    for _ in range(3):
+        ids, ground = scan(0.0)
+        residual, used, fresh = th.anchor_residual(ids, ground, anchor_sum, anchor_n, 3, 20)
+        assert residual is None
+        anchor_sum.reshape(-1)[ids[fresh]] += ground[fresh]
+        anchor_n.reshape(-1)[ids[fresh]] += 1
+    ids, ground = scan(-0.15)
+    residual, used, fresh = th.anchor_residual(ids, ground, anchor_sum, anchor_n, 3, 20)
+    assert used > 500 and not fresh.any()
+    assert residual == pytest.approx(-0.15, abs=0.01)
+
+
+def test_release_own_footprint_frees_only_the_cells_under_the_grown_body_box():
+    """EXP_ROBUST_004: a grass tuft voted lethal under the hull front left Nav2 with no move."""
+    res, n = 0.1, 40
+    cx, cy = th.cell_centres((n, n), -2.0, res)
+    trav = np.zeros((n, n), dtype=np.int8)
+    under = (np.abs(cx - 0.65) < 0.05) & (np.abs(cy - 0.15) < 0.05)      # under the hull front
+    pad = (np.abs(cx - 0.95) < 0.05) & (np.abs(cy - 0.05) < 0.05)        # in the 0.1 m margin only
+    ahead = (np.abs(cx - 1.35) < 0.05) & (np.abs(cy - 0.05) < 0.05)      # in front of the rover
+    unknown = (np.abs(cx + 0.35) < 0.05) & (np.abs(cy + 0.05) < 0.05)
+    trav[under | pad | ahead] = 100
+    trav[unknown] = -1
+    released = th.release_own_footprint(trav, cx, cy, (0.0, 0.0, 0.0), [-0.75, -0.49], [0.9, 0.49], 0.1)
+    assert released.sum() == 2 and (trav[under] == 99).all() and (trav[pad] == 99).all()
+    assert (trav[ahead] == 100).all() and (trav[unknown] == -1).all()     # unknown stays unknown
+    trav2 = np.zeros((n, n), dtype=np.int8)
+    trav2[pad] = 100
+    th.release_own_footprint(trav2, cx, cy, (0.0, 0.0, 0.0), [-0.75, -0.49], [0.9, 0.49], 0.0)
+    assert (trav2[pad] == 100).all()                                     # without the margin it stays
+    turned = np.zeros((n, n), dtype=np.int8)
+    turned[ahead] = 100
+    th.release_own_footprint(turned, cx, cy, (0.5, 0.0, math.pi / 2), [-0.75, -0.49], [0.9, 0.49], 0.1)
+    assert (turned[ahead] == 100).all()                                  # yawed body box: ahead is beside it
+
+
+BOX = (4.0, 4.3, -0.65, -0.35)  # x0, x1, y0, y1 of a 0.6 m high box (front face at x = 4.0)
+
+
+def synthetic_scan(sensor, blades):
+    """Rays of a forward fan to the flat ground (z = 0), stopped by the box or by 4 mm, 0.9 m high blades."""
+    ang = np.linspace(-0.6, 0.6, 600)
+    el = np.linspace(-0.2, -0.02, 16)
+    A, E = np.meshgrid(ang, el)
+    dirs = np.column_stack([np.cos(E.ravel()) * np.cos(A.ravel()), np.cos(E.ravel()) * np.sin(A.ravel()), np.sin(E.ravel())])
+    ends = []
+    for d in dirs:
+        t_end = -sensor[2] / d[2]
+        tb = (BOX[0] - sensor[0]) / d[0]
+        p = sensor + tb * d
+        if 0 < tb < t_end and BOX[2] <= p[1] <= BOX[3] and p[2] <= 0.6:
+            t_end = tb
+        rel = blades - sensor[:2]
+        tb_ = rel @ d[:2] / (d[:2] @ d[:2])
+        closest = sensor[:2] + tb_[:, None] * d[:2] - blades
+        for t in tb_[(np.linalg.norm(closest, axis=1) < 0.006) & (tb_ > 0)]:
+            if t < t_end and sensor[2] + t * d[2] <= 0.9:
+                t_end = t
+        ends.append(sensor + t_end * d)
+    return np.array(ends)
+
+
+def test_permeable_cover_tells_a_box_from_thin_blades():
+    """V1 (EXP_VEG_001): the box is rigid (lethal), a patch of 4 mm blades is permeable cover."""
+    rng = np.random.default_rng(0)
+    blades = np.column_stack([rng.uniform(4.0, 5.5, 60), rng.uniform(0.4, 1.6, 60)])
+    pc = th.PermeableCover(-10.0, 0.2, 100, window_m=12.0, max_rays=10000)
+    for k in range(12):
+        sensor = np.array([-3.0 + 0.4 * k, 0.3 * (k - 6) / 6.0, 0.6])     # approaching, as the rover drives
+        pc.add_scan(sensor, synthetic_scan(sensor, blades), (sensor[0], sensor[1], 0.3))
+    state = pc.classify(np.zeros((100, 100)), 0.15, 1.2)
+    cell = lambda v: int((v + 10.0) / 0.2)
+    assert state[cell(-0.5), cell(4.1)] == th.PermeableCover.LETHAL      # [iy, ix]: the box face
+    blade_cells = state[[cell(y) for y in blades[:, 1]], [cell(x) for x in blades[:, 0]]]
+    assert (blade_cells == th.PermeableCover.COVER).mean() > 0.8          # the blades (cells holding one)
+    assert state[cell(-5.0), cell(4.0)] == th.PermeableCover.UNSEEN        # outside every ray
+
+
+def test_permeable_cover_window_keeps_counts_when_recentred():
+    pc = th.PermeableCover(-10.0, 0.2, 100, window_m=8.0, max_rays=10000, recenter_m=2.0)
+    sensor = np.array([0.0, 0.0, 0.6])
+    pc.add_scan(sensor, synthetic_scan(sensor, np.empty((0, 2))), (0.0, 0.0, 0.3))
+    el, az = np.linspace(-0.2, -0.02, 16)[8], np.linspace(-0.6, 0.6, 600)[300]   # reaches the ground at 5.7 m
+    d = np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
+    probe = (sensor + 3.02 * d)[None, :]                                 # inside a voxel on one ray of the fan
+    before = pc.counter.passes.reshape(-1)[pc.counter._lin(probe)]
+    assert before.size == 1 and before[0] == 1
+    pc._place((2.5, 0.0, 0.3))                                           # 2.5 m > recenter_m: shift
+    assert pc.ix0 > 0
+    after = pc.counter.passes.reshape(-1)[pc.counter._lin(probe)]
+    assert after.size == 1 and after[0] == 1
+
+
+def test_permeable_cover_decided_cell_does_not_fall_back():
+    pc = th.PermeableCover(-10.0, 0.2, 100, window_m=12.0, max_rays=10000)
+    sensor = np.array([0.0, 0.0, 0.6])
+    pc.add_scan(sensor, synthetic_scan(sensor, np.empty((0, 2))), (0.0, 0.0, 0.3))
+    cell = lambda v: int((v + 10.0) / 0.2)
+    pc.state[cell(0.0), cell(3.0)] = th.PermeableCover.COVER             # decided earlier
+    state = pc.classify(np.zeros((100, 100)), 0.15, 1.2)
+    assert state[cell(0.0), cell(3.0)] == th.PermeableCover.COVER        # one scan is not enough to undo it
+    assert state[cell(0.0), cell(2.0)] == th.PermeableCover.UNDECIDED    # seen once, nothing decided yet
+
+
+def test_isolated_steep_estimates_are_not_lethal_but_a_steep_area_is():
+    over = np.zeros((9, 9), dtype=bool)
+    over[2, 2] = True             # one cell overshooting on a 25 deg ramp
+    over[6, 1:4] = True           # a short row at a crest: 3 of 9 at most
+    assert not th.supported_steep(over, 5).any()
+    area = np.zeros((9, 9), dtype=bool)
+    area[3:8, 3:8] = True         # a steeper surface is steep over an area
+    kept = th.supported_steep(area, 5)
+    assert kept[4:7, 4:7].all()   # interior kept
+    assert not kept[3, 3]         # a corner has only 4 of 9: the area shrinks by its corners at most
+    assert kept[3, 5]             # an edge cell has 6 of 9
+    assert (th.supported_steep(over, 1) == over).all()   # 1 = former behaviour
+
+
+def test_restore_edges_keeps_the_corners_of_a_steep_area_and_drops_isolated_cells():
+    """EXP_TERRAIN_010: a 4 x 4 steep block keeps all 16 cells (the majority alone drops its 4 corners); an
+    isolated cell and a pair stay dropped."""
+    over = np.zeros((12, 12), dtype=bool)
+    over[2:6, 2:6] = True
+    over[9, 9] = True
+    over[9, 2:4] = True
+    plain = th.supported_steep(over, 5)
+    assert plain.sum() == 12 and not plain[2, 2] and not plain[5, 5]
+    kept = th.supported_steep(over, 5, restore_edges=True)
+    assert kept[2:6, 2:6].all() and kept.sum() == 16
+def test_narrow_trench_is_bridged_but_wide_trench_pit_and_cliff_are_not():
+    """EXP_TERRAIN_009: a 2-3 cell trench across a level deck is bridged at deck height; a 5-cell trench, a
+    10-cell pit, a cliff (lower ground on one side) and a raised box are not."""
+    deck = np.full((20, 30), 0.5)
+    valid = np.ones(deck.shape, dtype=bool)
+    narrow = deck.copy()
+    narrow[:, 10:12] = 0.0                        # 2 cells deep
+    narrow[:, 20:22] = np.nan                     # 2 cells never returned
+    v = valid.copy()
+    v[:, 20:22] = False
+    bridged, out = th.bridge_narrow_gaps(narrow, v, 3, 0.2)
+    assert bridged[:, 10:12].all() and bridged[:, 20:22].all()
+    assert np.allclose(out[:, 10:12], 0.5) and np.allclose(out[:, 20:22], 0.5)
+    assert bridged.sum() == 4 * 20
+
+    wide = deck.copy()
+    wide[:, 10:15] = 0.0
+    assert not th.bridge_narrow_gaps(wide, valid, 3, 0.2)[0].any()
+
+    pit = deck.copy()
+    pit[5:15, 10:20] = 0.0
+    assert not th.bridge_narrow_gaps(pit, valid, 3, 0.2)[0].any()
+
+    cliff = deck.copy()
+    cliff[:, 12:] = 0.0                           # deck edge, lower ground beyond
+    cliff[:, 10:12] = np.nan
+    v = valid.copy()
+    v[:, 10:12] = False
+    assert not th.bridge_narrow_gaps(cliff, v, 3, 0.2)[0].any()
+
+    box = deck.copy()
+    box[:, 10:12] = 1.2                           # higher, not a gap
+    assert not th.bridge_narrow_gaps(box, valid, 3, 0.2)[0].any()
+    assert not th.bridge_narrow_gaps(narrow, v, 0, 0.2)[0].any()
+
+
+def test_bridge_needs_close_level_ends_below_canopy_and_a_floor_below_the_rover():
+    """EXP_TERRAIN_009: ground between two boulders (floor not below the rover's level), a gap under a canopy,
+    a gap whose ends were not seen from close by and a never-returned run outside the near view stay as they are."""
+    ground = np.zeros((10, 30))
+    valid = np.ones(ground.shape, dtype=bool)
+    boulders = ground.copy()
+    boulders[:, 8:10] = 0.5
+    boulders[:, 12:14] = 0.5                      # 2 ground cells between two boulder tops
+    assert th.bridge_narrow_gaps(boulders, valid, 3, 0.2)[0][:, 10:12].all()          # unconstrained
+    assert not th.bridge_narrow_gaps(boulders, valid, 3, 0.2, floor_max=0.0 - 0.2)[0].any()
+    canopy = ground.copy()
+    canopy[:, 8:10] = 4.0
+    canopy[:, 12:14] = 4.0
+    assert not th.bridge_narrow_gaps(canopy, valid, 3, 0.2, end_max=0.5)[0].any()
+    deck = np.full((10, 30), 0.5)
+    deck[:, 10:12] = 0.0
+    far = np.ones(deck.shape, dtype=bool)
+    far[:, 9] = False                             # one end not seen from close by
+    assert not th.bridge_narrow_gaps(deck, valid, 3, 0.2, end_ok=far)[0].any()
+    assert th.bridge_narrow_gaps(deck, valid, 3, 0.2, end_ok=np.ones_like(far), end_max=1.0, floor_max=0.3)[0][:, 10:12].all()
+    unobserved = valid.copy()
+    unobserved[:, 10:12] = False
+    out_of_view = np.zeros(deck.shape, dtype=bool)
+    assert not th.bridge_narrow_gaps(deck, unobserved, 3, 0.2, unseen_ok=out_of_view)[0].any()
+    assert th.bridge_narrow_gaps(deck, unobserved, 3, 0.2, unseen_ok=~out_of_view)[0][:, 10:12].all()
+
+
+def test_bridge_landing_rejects_a_lone_return_inside_a_wide_pit_and_keeps_the_narrow_trench():
+    """2026-12-04 pit-edge finding (EXP_TERRAIN_009 negative runs): a lone deck-level return 3 cells inside a
+    10-cell pit (the far wall's rim seen through the pit) turned the near rim's gap into a "narrow trench" and
+    extended the rim into the pit. With landing_cells each edge must continue outwards at its level: the lone
+    return is not an edge any more, a narrow trench between two decks still is."""
+    deck = np.full((20, 40), 0.5)
+    valid = np.ones(deck.shape, dtype=bool)
+    pit = deck.copy()
+    pit[:, 10:20] = np.nan                        # never returned, 10 cells wide
+    v = valid.copy()
+    v[:, 10:20] = False
+    pit[:, 13] = 0.5                               # lone deck-level return inside the pit
+    v[:, 13] = True
+    assert th.bridge_narrow_gaps(pit, v, 3, 0.2)[0][:, 10:13].all()           # the finding, no landing check
+    assert not th.bridge_narrow_gaps(pit, v, 3, 0.2, landing_cells=2)[0].any()
+
+    trench = deck.copy()
+    trench[:, 10:12] = 0.0
+    bridged, _ = th.bridge_narrow_gaps(trench, valid, 3, 0.2, landing_cells=2)
+    assert bridged[:, 10:12].all() and bridged.sum() == 2 * 20
+    edge = deck.copy()
+    edge[:, 10:12] = 0.0
+    edge[:, 13:] = 0.0                             # only one deck cell beyond the trench: no landing
+    edge[:, 12] = 0.5
+    assert not th.bridge_narrow_gaps(edge, valid, 3, 0.2, landing_cells=2)[0][:, 10:12].any()
+
+
+def test_keep_shadows_holds_a_drop_seen_from_above_until_the_cell_returns_or_is_driven():
+    """EXP_NAV_005: the far edge of a platform is a shadow from the platform (edge at the rover's level) and not one
+    from the ramp foot (edge above the rover). Remembered, it stays a shadow from the foot; it is released once
+    the cell returns (the drop was seen) or the rover drove over it."""
+    shape = (1, 5)
+    observed = np.zeros(shape, dtype=bool)
+    driven = np.zeros(shape, dtype=bool)
+    memory = np.zeros(shape, dtype=bool)
+    from_top = np.array([[False, False, True, True, False]])
+    now, memory = th.keep_shadows(from_top, memory, observed, driven)
+    assert (now == from_top).all()
+    from_foot = np.zeros(shape, dtype=bool)     # the level-dependent test no longer calls it a drop
+    now, memory = th.keep_shadows(from_foot, memory, observed, driven)
+    assert (now == from_top).all()
+    observed[0, 2] = True                        # the descent returned there
+    driven[0, 3] = True                          # and the rover drove the other cell
+    now, memory = th.keep_shadows(from_foot, memory, observed, driven)
+    assert not now.any() and not memory.any()
+
+
+def _flat(n=20, z=0.0):
+    return np.full((n, n), z), np.ones((n, n), dtype=bool)
+
+
+def test_negative_margin_grows_only_around_a_drop():
+    """EXP_NAV_023: a pit (floor 1.5 m below) gets one extra cell of lethal margin on the rover's side; a box
+    (top 0.5 m above the ground) gets none, so gaps between boxes and rocks stay as before."""
+    ground, seen = _flat()
+    ground[8:12, 12:16] = -1.5             # pit
+    ground[8:12, 2:5] = 0.5                # box
+    step = th.step_hazard(ground, seen, 0.2)
+    shadow = np.zeros_like(seen)
+    m = th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.2)
+    assert m[10, 10] and not m[10, 9]      # one cell outside the pit's lit edge cell (col 11), not two
+    assert not m[10, 6] and not m[10, 1]   # nothing around the box
+    assert not (m & step).any()            # hazard cells themselves are not part of the margin
+
+
+def test_negative_margin_from_shadows_and_off_by_default():
+    ground, seen = _flat()
+    step = np.zeros_like(seen)
+    shadow = np.zeros_like(seen)
+    shadow[10, 10] = True
+    m = th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.2)
+    assert m[10, 11] and m[9, 10] and not m[10, 12]
+    assert not th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.0).any()

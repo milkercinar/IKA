@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
+from .failures import failure_text
 from .gnss import gnss_guard
 
 log = logging.getLogger("gs_backend.events")
@@ -37,10 +38,29 @@ LEVELS = ("info", "warn", "error")
 
 EventListener = Callable[[dict], None]
 
+# A suspected point's confidence must move at least this much to become an event
+# (smaller wiggles would flood the log during a long survey).
+CONFIDENCE_STEP = 0.10
+
 
 def iso_time(seconds: float) -> str:
     when = datetime.fromtimestamp(seconds, timezone.utc)
     return when.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+# The rover's runtime_mode (telemetry/status) -> the source word used in events and exports.
+RUNTIME_SOURCE = {"fake": "fake", "gazebo": "gazebo", "real": "physical"}
+SOURCES = ("fake", "gazebo", "physical", "unknown")
+
+
+def data_source(runtime_mode: str | None, gateway_kind: str = "") -> str:
+    """fake / gazebo / physical / unknown. The rover's own runtime_mode wins; before the
+    rover is heard the Gateway endpoint name is used (fake.env -> fake); otherwise unknown."""
+    if runtime_mode in RUNTIME_SOURCE:
+        return RUNTIME_SOURCE[runtime_mode]
+    if gateway_kind in ("fake", "gazebo", "physical"):
+        return gateway_kind
+    return "unknown"
 
 
 class EventLog:
@@ -57,6 +77,12 @@ class EventLog:
         self._lock = threading.Lock()
         self.listeners: list[EventListener] = []
         self._file_ok = True
+        # W14: every event says where the data came from (fake / gazebo / physical /
+        # unknown), so an exported log can never be mistaken for another source.
+        # gateway_kind is set once by the app; runtime_mode by RoverWatch as soon as
+        # the rover reports it (the rover's own word wins over the endpoint name).
+        self.gateway_kind = ""
+        self.runtime_mode: str | None = None
         self._load_previous()
 
     def _load_previous(self) -> None:
@@ -93,6 +119,7 @@ class EventLog:
                 "category": category,
                 "level": level,
                 "text": text,
+                "source": data_source(self.runtime_mode, self.gateway_kind),
             }
             if mission_id:
                 event["mission_id"] = mission_id
@@ -213,11 +240,16 @@ class RoverWatch:
         self._status: tuple[str, str] | None = None
         self._rejected_at: dict[str, float] = {}
         self._gnss_warned = False  # one "absolute position blocked" warning per data streak
+        # mission_id -> {anomaly_id: (confidence, listed)}; points are never forgotten (W07)
+        self._anomalies: dict[str, dict[str, tuple[float, bool]]] = {}
 
     # ---- messages ------------------------------------------------------------
 
     def on_accepted(self, topic_key: str, message: dict) -> None:
         now = self.clock()
+        if topic_key == "telemetry_status":
+            # Before any event of this message, so they carry the right source (W14).
+            self.events.runtime_mode = message["data"].get("runtime_mode")
         with self._lock:
             back_after = None
             if self._silent_since is not None:
@@ -240,6 +272,8 @@ class RoverWatch:
             self._survey_status(data)
         elif topic_key == "telemetry_status":
             self._telemetry_status(data)
+        elif topic_key == "perception_ground_anomalies":
+            self._ground_anomalies(data)
         elif topic_key == "telemetry_pose" and data["coordinate_system"] == "wgs84":
             self._wgs84_pose(data)
 
@@ -268,7 +302,7 @@ class RoverWatch:
         if old:
             text = f"Görev {short_id(mid)}: {MISSION_STATES.get(old, old)} → {word}"
         if state in ("failed", "cancelled") and (data.get("error_code") or data.get("detail")):
-            text += f" ({data.get('error_code') or data.get('detail')})"
+            text += f" ({failure_text(data.get('error_code'), data.get('detail'))})"
         level = "error" if state == "failed" else "warn" if state == "cancelled" else "info"
         self.events.add("mission_state", text, category="mission", level=level, mission_id=mid)
 
@@ -287,9 +321,51 @@ class RoverWatch:
         if hazards > old_hazards:
             self.events.add(
                 "survey_hazard",
-                f"Tarama {short_id(mid)}: şüpheli nokta sayısı {hazards} (güvenli demek değil, aday)",
+                f"Tarama {short_id(mid)}: şüpheli bölge sayısı {hazards} (güvenli demek değil, aday)",
                 category="mission",
                 level="warn",
+                mission_id=mid,
+            )
+
+    def _ground_anomalies(self, data: dict) -> None:
+        """Audit trail for suspected points (W07). The rover sends its whole list each
+        time; only changes become events: a new point, a confidence change of at least
+        CONFIDENCE_STEP, a point the rover dropped from its list, a dropped point back.
+        Nothing is deleted: the screen keeps dropped points too (frontend hazards.ts)."""
+        mid = data["mission_id"]
+        changes: list[tuple[str, str, str]] = []  # (kind, level, text)
+        with self._lock:
+            known = self._anomalies.setdefault(mid, {})
+            listed_now = set()
+            for a in data["anomalies"]:
+                aid, conf = a["anomaly_id"], float(a["confidence"])
+                listed_now.add(aid)
+                pos = a["position"]
+                where = f"x {pos['x_m']:.1f}, y {pos['y_m']:.1f} m, ±{a['position_uncertainty_m']:.1f} m"
+                old = known.get(aid)
+                if old is None:
+                    known[aid] = (conf, True)
+                    changes.append(("hazard_new", "warn",
+                                    f"yeni şüpheli nokta {aid} ({where}, güven %{conf * 100:.0f})"))
+                    continue
+                old_conf, was_listed = old
+                if not was_listed:
+                    known[aid] = (conf, True)
+                    changes.append(("hazard_back", "warn", f"{aid} yeniden listede (güven %{conf * 100:.0f})"))
+                elif abs(conf - old_conf) >= CONFIDENCE_STEP:
+                    known[aid] = (conf, True)
+                    changes.append(("hazard_revised", "info",
+                                    f"{aid} güven %{old_conf * 100:.0f} → %{conf * 100:.0f}"))
+            for aid, (conf, was_listed) in known.items():
+                if was_listed and aid not in listed_now:
+                    known[aid] = (conf, False)
+                    changes.append(("hazard_dropped", "info", f"{aid} rover listesinden çıktı (kayıt silinmedi)"))
+        for kind, level, text in changes:
+            self.events.add(
+                kind,
+                f"Tarama {short_id(mid)}: {text}; aday, doğrulanmış mayın değil",
+                category="mission",
+                level=level,
                 mission_id=mid,
             )
 

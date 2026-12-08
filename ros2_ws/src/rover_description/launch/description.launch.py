@@ -20,11 +20,17 @@ def generate_launch_description():
         [FindPackageShare("rover_description"), "urdf", "ika_rover.urdf.xacro"]
     )
     robot_description = ParameterValue(
-        Command([FindExecutable(name="xacro"), " ", xacro_file]), value_type=str
+        Command([FindExecutable(name="xacro"), " ", xacro_file, " camera_rig:=", LaunchConfiguration("camera_rig")]),
+        value_type=str
     )
 
     return LaunchDescription(
         [
+            DeclareLaunchArgument(
+                "camera_rig",
+                default_value="",
+                description="R17 (simulation only): rig file of extra camera render sensors; empty = none.",
+            ),
             DeclareLaunchArgument(
                 "use_sim_time",
                 default_value="false",

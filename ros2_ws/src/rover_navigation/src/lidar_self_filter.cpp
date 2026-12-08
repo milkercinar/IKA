@@ -16,6 +16,11 @@
 // filtered cloud travels intra-process (zero copy).
 // The box and the lidar_link mount come from scan_projection.launch.py
 // (sandbox_dimensions.yaml, simulation-only until the real hull/module/mast are measured).
+//
+// EXP_TERRAIN_005 (Oğuzhan 2026-12-03, "Eğimi tanıyan yakın alan"): with ground_filter.enabled the
+// near-field ground, including a climbable ramp face, is also dropped before the 2D slice
+// (ray_ground_filter.hpp); anything standing on that ground stays. Only this private cloud changes:
+// map_projection and GLIM read the raw /sensors/lidar/points.
 
 #include <array>
 #include <cmath>
@@ -26,6 +31,7 @@
 #include <vector>
 
 #include "rclcpp/rclcpp.hpp"
+#include "rover_navigation/ray_ground_filter.hpp"
 #include "rclcpp_components/register_node_macro.hpp"
 #include "sensor_msgs/msg/point_cloud2.hpp"
 #include "sensor_msgs/msg/point_field.hpp"
@@ -66,6 +72,20 @@ public:
       sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr,
       -sp, cp * sr, cp * cr};
 
+    ground_enabled_ = declare_parameter<bool>("ground_filter.enabled", false);
+    RayGroundParams gp;
+    gp.max_slope_deg = declare_parameter<double>("ground_filter.max_slope_deg", gp.max_slope_deg);
+    gp.tolerance_m = declare_parameter<double>("ground_filter.tolerance_m", gp.tolerance_m);
+    gp.window_m = declare_parameter<double>("ground_filter.window_m", gp.window_m);
+    gp.band_m = declare_parameter<double>("ground_filter.band_m", gp.band_m);
+    gp.range_m = declare_parameter<double>("ground_filter.range_m", gp.range_m);
+    gp.bin_m = declare_parameter<double>("ground_filter.bin_m", gp.bin_m);
+    gp.sector_deg = declare_parameter<double>("ground_filter.sector_deg", gp.sector_deg);
+    gp.base_height_m = declare_parameter<double>("ground_filter.base_height_m", gp.base_height_m);
+    gp.percentile = declare_parameter<double>("ground_filter.percentile", gp.percentile);
+    gp.gap_m = declare_parameter<double>("ground_filter.gap_m", gp.gap_m);
+    ground_ = std::make_unique<RayGroundFilter>(gp);
+
     const auto qos = rclcpp::SensorDataQoS();  // contract sensor_stream: best effort, keep last 5
     publisher_ = create_publisher<PointCloud2>("/lidar_self_filter/points", qos);
     subscription_ = create_subscription<PointCloud2>(
@@ -73,6 +93,9 @@ public:
     RCLCPP_INFO(
       get_logger(), "own-body box base_link min [%.3f, %.3f, %.3f] max [%.3f, %.3f, %.3f]",
       box_min_[0], box_min_[1], box_min_[2], box_max_[0], box_max_[1], box_max_[2]);
+    RCLCPP_INFO(
+      get_logger(), "near-field ground filter %s (max slope %.1f deg, band %.2f m, range %.1f m)",
+      ground_enabled_ ? "ON" : "off", gp.max_slope_deg, gp.band_m, gp.range_m);
   }
 
 private:
@@ -115,20 +138,42 @@ private:
     const uint8_t * src = msg.data.data();
     uint8_t * dst = out->data.data();
     std::size_t kept = 0;
+    std::vector<std::size_t> outside;  // indices of points outside the own-body box
+    std::vector<float> base_xyz;      // their base_link coordinates (ground filter input)
+    if (ground_enabled_) {
+      outside.reserve(count);
+      base_xyz.reserve(3 * count);
+    }
     for (std::size_t i = 0; i < count; ++i, src += step) {
       float p[3];
       for (int a = 0; a < 3; ++a) {
         std::memcpy(&p[a], src + offset[a], sizeof(float));
       }
       bool inside = true;  // NaN/inf (no return) compare false and is never inside
-      for (int r = 0; r < 3 && inside; ++r) {
-        const double b = rotation_[3 * r] * p[0] + rotation_[3 * r + 1] * p[1] + rotation_[3 * r + 2] * p[2] +
-          translation_[r];
-        inside = b >= box_min_[r] && b <= box_max_[r];
+      double b[3];
+      for (int r = 0; r < 3; ++r) {
+        b[r] = rotation_[3 * r] * p[0] + rotation_[3 * r + 1] * p[1] + rotation_[3 * r + 2] * p[2] + translation_[r];
+        inside = inside && b[r] >= box_min_[r] && b[r] <= box_max_[r];
       }
-      if (!inside) {
+      if (inside) {
+        continue;
+      }
+      if (ground_enabled_) {
+        outside.push_back(i);
+        base_xyz.insert(base_xyz.end(), {static_cast<float>(b[0]), static_cast<float>(b[1]), static_cast<float>(b[2])});
+      } else {
         std::memcpy(dst + kept * step, src, step);
         ++kept;
+      }
+    }
+    if (ground_enabled_) {
+      const auto ground = ground_->classify(base_xyz);
+      const uint8_t * base = msg.data.data();
+      for (std::size_t k = 0; k < outside.size(); ++k) {
+        if (!ground[k]) {
+          std::memcpy(dst + kept * step, base + outside[k] * step, step);
+          ++kept;
+        }
       }
     }
     out->data.resize(kept * step);
@@ -139,6 +184,8 @@ private:
 
   std::array<double, 3> box_min_{}, box_max_{}, translation_{};
   std::array<double, 9> rotation_{};
+  bool ground_enabled_{false};
+  std::unique_ptr<RayGroundFilter> ground_;
   rclcpp::Publisher<PointCloud2>::SharedPtr publisher_;
   rclcpp::Subscription<PointCloud2>::SharedPtr subscription_;
 };

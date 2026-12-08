@@ -12,8 +12,10 @@ def contract():
     return Contract(find_repo_root(), ROVER_ID)
 
 
-def test_registry_has_12_topics(contract):
-    assert len(contract.topics) == 12
+def test_registry_has_13_topics(contract):
+    # MQTT 1.2.0 (ADR 2026-12-03) added mapping_cloud to the 12 topics of 1.1.0.
+    assert len(contract.topics) == 13
+    assert contract["mapping_cloud"].qos == 0 and contract["mapping_cloud"].retain is False
 
 
 def test_topic_paths_use_rover_id(contract):

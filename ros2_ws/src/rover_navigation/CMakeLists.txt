@@ -8,12 +8,21 @@ find_package(sensor_msgs REQUIRED)
 # Own-body LiDAR filter composed with pointcloud_to_laserscan (ADR 2026-11-07 R7).
 add_library(lidar_self_filter_component SHARED src/lidar_self_filter.cpp)
 target_compile_features(lidar_self_filter_component PUBLIC cxx_std_17)
+target_include_directories(lidar_self_filter_component PRIVATE include)
 ament_target_dependencies(lidar_self_filter_component rclcpp rclcpp_components sensor_msgs)
 rclcpp_components_register_node(
   lidar_self_filter_component
   PLUGIN "rover_navigation::LidarSelfFilter"
   EXECUTABLE lidar_self_filter
 )
+# lidar_scan_container's container: component_container with the executor destroyed before the component
+# libraries are unloaded (shutdown segfault, EXP_SHUTDOWN_001).
+add_executable(scan_container src/scan_container.cpp)
+target_compile_features(scan_container PUBLIC cxx_std_17)
+target_link_libraries(scan_container rclcpp_components::component_manager)
+ament_target_dependencies(scan_container rclcpp rclcpp_components)
+install(TARGETS scan_container DESTINATION lib/${PROJECT_NAME})
+
 install(
   TARGETS lidar_self_filter_component
   ARCHIVE DESTINATION lib
@@ -30,6 +39,7 @@ install(
   PROGRAMS
     scripts/check_velocity_authority.py
     scripts/demonstrate_humble_stale_scan_fail_open.sh
+    scripts/glim_ground_thinning.py
     scripts/lio_map_bridge.py
     scripts/map_projection.py
     scripts/navigation_status_relay.py
@@ -41,6 +51,11 @@ install(FILES scripts/terrain_hazards.py DESTINATION lib/${PROJECT_NAME})
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_terrain_hazards test/test_terrain_hazards.py TIMEOUT 120)
+  ament_add_pytest_test(test_lio_map_bridge test/test_lio_map_bridge.py TIMEOUT 120)
+  find_package(ament_cmake_gtest REQUIRED)
+  # EXP_TERRAIN_005 near-field ground filter (header-only logic used by lidar_self_filter).
+  ament_add_gtest(test_ray_ground_filter test/test_ray_ground_filter.cpp)
+  target_include_directories(test_ray_ground_filter PRIVATE include)
 endif()
 
 ament_package()
