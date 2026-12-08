@@ -40,3 +40,28 @@ Sonuca göre ayrı bir aday deneyi önceden kaydedilir.
 ## Ortam
 
 - Zincir `~/ika_r18_runs/nav027/chain25.sh`, EXP_LOC_006 zinciri (`chain24`) bittikten sonra. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-08 15:09)
+
+`develop` `e9b6128`, `~/ika_r18_runs/nav027` (14:32–15:07), kayıt `nav027/bag`. Çözümleme betikleri `nav027/ana/{trap.py,source.py}`.
+
+**Koşular:** çukur ×5 geçti.
+- Çukur 0.93 / 1.09 / 1.15 / 1.07 / 1.01 m; hendek 1.12 / 1.25 / 1.15 / 0.96 / 0.93 m.
+- `c_below_cliff` 2/5 (koşu 3, 4).
+
+**Düşüşlerin sebepleri farklı:**
+1. **Koşu 1:** kapı dolgulu dönüşü kesiyor ("turning sweep at (3.2–3.8, −4.8)"). `spin` zaman aşımıyla düşüyor; `backup` iki kez tamamlandı; Nav2 61 s'de vazgeçti.
+2. **Koşu 2:** araç çukurdan uzaklaştı. (13.5, −9.0) çevresinde, uçurum bölgesinde GridBased ve GridBasedApproach plan bulamadı. Kapı dönüşü kesiyor; vazgeçti (282 s).
+3. **Koşu 5 (dolgu kilidi):**
+   - Araç `d_in_pit`'ten sonra (3.62, −3.92)'de, yaw −85° ile burnu çukura dönük duruyordu.
+   - Dönerken Nav2'nin dolgulu izi yerel haritadaki bir ölümcül hücreye değdi (mesafe 0.00).
+   - O anda `/mapping/traversability`'de o noktada ölümcül hücre yoktu. Bir sonraki güncellemede (4.1, −4.9) eklendi; bu, çukur kenarının (y = −5) hemen üstündeki basamak hücresi.
+   - Bundan sonra `backup` 5 kez anında düştü.
+   - **H1 (harita büyümesi) bu koşu için destekleniyor:** kenar ancak yakından görülünce basamak olarak işaretleniyor. Araç oraya vardıktan sonra işaretlenen hücre, dolgulu izine değiyor.
+
+**Toplu `c_below_cliff` (dolgulu kapı, `develop` eşdeğeri):** NAV_025 5/5, LOC_006 2/5, NAV_027 2/5 → 9/15. Eski `develop` 17/26. Dolgulu dönüş, kilidin dönüşle girişini kapattı, ama oran belirgin biçimde değişmedi. NAV_025'teki 5/5 büyük ölçüde şanstı.
+
+**Yorum ve karar:**
+- Tek bir düzeltme bu düşüşlerin hepsini çözmüyor. Test bu ayakta gerekçeli vazgeçmeye izin veriyor (`succeed_or_give_up`).
+- **Değerlendirilen seçenek:** yaklaşma yolunu sondan kısaltmak (Nav2 `TruncatePath`, yalnız GridBasedApproach). Araç dönebileceği mesafede durur. Ama 30° rampa yaklaşmasını (3.7–4.2 m) sahibin onayladığı 4.5 m sınırına (`APPROACH_MAX_M`) iter. Koşulmadı.
+- `c_below_cliff` için yeni aday şimdilik açılmadı. Ek kural (≥ 2/5) bütün adaylarda kalıyor.
