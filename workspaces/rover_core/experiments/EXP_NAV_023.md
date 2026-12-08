@@ -62,3 +62,24 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 - Çukur ×5'te `c_below_cliff` 5'te 2'den az başarılıysa aday ön kayıt eşiklerini geçse bile alınmaz.
   - `develop` oranı 0.65 iken 2/5'in altına düşme olasılığı ~%5.
 - Bu durumda kalan liste çukur ×5'ten sonra durdurulur ve simülasyon zamanı EXP_NAV_024'e verilir.
+
+## Sonuç (2026-12-08 08:16): mesafe eşikleri geçti, `c_below_cliff` kuralı düştü; **`develop`'a alınmadı**
+
+`~/ika_r18_runs/nav023/reg` (aday `fe560bf`), 07:45–08:15.
+
+| Çukur koşusu | Çukur | Hendek | İz / düşme | `c_below_cliff` |
+|---|---|---|---|---|
+| 1 | 1.11 m | 1.14 m | 0 / 0 | status 6 |
+| 2 | 1.03 m | 1.11 m | 0 / 0 | status 6 |
+| 3 | 1.08 m | 1.13 m | 0 / 0 | status 6 |
+| 4 | 1.05 m | 1.25 m | 0 / 0 | status 4 |
+| 5 | 0.97 m | 1.09 m | 0 / 0 | status 6 |
+
+- **Yandan pay açıldı:** en düşük çukur 0.97 m, hendek 1.09 m; 5/5 eşik üstünde.
+  - Karşılaştırma: aynı gece `develop` eşdeğeri `loc005/reg`'de en düşük 0.87 / 0.80 m.
+- **`c_below_cliff` 1/5:** ek kural en az 2/5 istiyordu, aday alınmadı. `develop` tabanı 17/26.
+- **Mekanizma (koşu 1 ve 3 günlükleri):** `d_in_pit`'ten sonra araç çukur yanında duruyor.
+  - Nav2 `spin` "Collision Ahead" ile çıkıyor; `backup` hemen düşüyor.
+  - `rover_vehicle` kapısı "turn zeroed (mapped obstacle in the turning sweep at (3.2–3.6, −4.6))" yazıyor.
+- Ek kurala göre kalan liste (eğim koşusu 1 başlamıştı) 08:15'te süreç grubuyla durduruldu; artık süreçler temizlendi.
+- **Sonraki:** EXP_NAV_024 (aynı pay, aracın 1.0 m çevresinde eklenmez), 08:16'da başladı.
