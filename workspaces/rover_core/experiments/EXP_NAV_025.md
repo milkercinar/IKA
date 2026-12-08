@@ -60,3 +60,32 @@ EXP_NAV_024 10:13'te `develop`'a alındı: pay + 1.0 m bırakma yarıçapı. Bu 
 - **Geçerse:** `develop`'ta `negative_hazard_margin_release_m: 0` yapılır ve dolgu eklenir. Böylece koşulan yapılandırmanın aynısı alınır.
 - **Düşerse:** EXP_NAV_024 `develop`'ta kalır.
 - Ölçütler değişmez.
+
+## Sonuç (2026-12-08 12:28): **GEÇTİ**, `develop`'a alındı
+
+`~/ika_r18_runs/nav025/reg` (aday `c346dba`), 10:13–12:28.
+
+**Çukur ×5:** 5/5; düşme 0, iz örneği 0.
+
+| Koşu | Çukur | Hendek | `c_below_cliff` | "Collision Ahead" / "turning sweep" |
+|---|---|---|---|---|
+| 1 | 1.02 m | 1.16 m | status 4 (322 s) | 0 / 3 |
+| 2 | 1.05 m | 1.20 m | status 4 (305 s) | 1 / 4 |
+| 3 | 1.11 m | 1.19 m | status 4 (324 s) | 0 / 5 |
+| 4 | 1.11 m | 1.19 m | status 4 (310 s) | 0 / 1 |
+| 5 | 1.05 m | 1.14 m | status 4 (350 s) | 3 / 12 |
+
+- **`c_below_cliff` 5/5.** Karşılaştırma: `develop` tabanı 17/26, EXP_NAV_023 1/5, EXP_NAV_024 2/5.
+- En düşük çukur 1.02 m, hendek 1.14 m (eşikler 0.92 / 0.81).
+- `d_in_pit` 125–131 s sürdü (`develop` 99–128 s): kapı dönüşü erken kesiyor, araç vazgeçmeden önce biraz daha deniyor. Beklendiği gibi `status 6`.
+
+**Diğer testler:**
+- Eğim 5/5. 30° etek hedefi 5/5 `status 4`; 30° tepe beklendiği gibi gerekçeli vazgeçiş, yaklaşma 3.70–3.92 m.
+- Dağ 5/5. `a_summit` hedefe 0.05–0.29 m.
+- Tarama 3/3, konum 3/3.
+- Tekliler geçti: `survey_localization`, `mapping`, `navigation`, `rough`, `slippery`, `smoke`, `colorized_points`.
+- Hendek: `a_lane_end` `status 6`, (7.99, 0.00); `develop` ile aynı yer ve biçim, sapma kuralına göre gerileme değil.
+
+**Karar:** ön kayda ve 10:13 notuna göre `develop`'a alınır:
+- `turn_check_padding_m: 0.1`;
+- `negative_hazard_margin_release_m: 0` (pay her yerde, koşulan yapılandırma).
