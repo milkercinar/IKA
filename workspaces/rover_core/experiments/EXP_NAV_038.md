@@ -54,3 +54,27 @@ Dal `feature/corridor-waypoints` `045f5b5` = `origin/develop` `3df611e` + yalnı
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav038/chain.sh 045f5b5`, `IKA-wt-edges`. Bir anda tek Gazebo. Yığın `~/ika_r18_runs/auto1209/start_auto.sh` (EXP_NAV_036 ile aynı).
+
+## Sonuç (2026-12-09, 22:19–23:13) — **alınmadı**
+
+Kayıtlar `~/ika_r18_runs/nav038` (`eval.txt`, `bat_c*.log`, `gateway_c*.log`, `sim_c*.log`). Aday `045f5b5`.
+
+| Ölçüt | Sonuç |
+|---|---|
+| G1 ulaşılacak görevler | **10/18** (gereken ≥ 17/18) — düştü |
+| G2 reddedilecek görevler | 9/9 — geçti |
+| G3 çukur ≥ 0.92, hendek ≥ 0.81, düşüş < 0.3 | geçti (en yakın çukur 1.27 m, hendek 1.09 m, en büyük düşüş 0.06 m) |
+| G4 rampa görevlerinde koridor ara hedefi | **4/6** — düştü (c2 ve c3'te B5'te ara hedef yok) |
+| G5 gateway sim testleri | 3/3 — geçti |
+
+**Ne oldu:**
+- **c1:** 8/8 beklendiği gibi. B1 ve B5'te ikişer ara hedef.
+- **c2:** B5'te (çukur ortası, hedef bölgesi henüz görülmemiş) kurtarma davranışları (geri, dön) aracı çukur kenarında bir köşeye soktu: map (5.0, −4.9). Arkası "mapped obstacle behind", dönüşü "turning sweep at (4.2, −4.8)" ile kapandı. B7 ve eve dönüş başlayamadı. Bu görevlerde ara hedef hiç verilmedi; aynı örüntü `develop`'ta EXP_NAV_033 c2'de de görüldü. Yani adaydan bağımsız, `develop`'ta zaten olan bir sıkışma.
+- **c3:** B1'de araç plato güneyinde dar bir geçidin girişinde sıkıştı: map (0.5, −10.1). Dönüş "turning sweep at (−0.4, −9.9)" ile kapandı. Koridor ara hedefi (−3.83, −11.17), araç durduğu anda gönderildi (436.6 s; "collision ahead" 435.6 s'de başlamıştı). Ara hedef geç kaldı, sıkışmayı önlemedi. Katkısı olup olmadığı bu kayıtla ayrılamıyor. Sonraki 8 görev aynı yerde düştü.
+- Güvenlik tarafında sorun yok: düşme 0, eşik ihlali 0.
+
+**Ders:**
+- Plan izleyen ara hedef geç gelebiliyor: Nav2 yolu dar geçide ancak araç yaklaşınca çeviriyor.
+- Asıl sorun görev ortasında sıkışma: önü, arkası ve dönüş taraması aynı anda kapanıyor. Başlangıç kilidindeki yan gölge mekanizmasının görev ortasındaki karşılığı olabilir. Katman kaydıyla ayrı bir teşhis koşusu yapılacak.
+
+**Karar:** ön kayıt gereği alınmadı. Dal `feature/corridor-waypoints` (`045f5b5`) kayıt için kalır.
