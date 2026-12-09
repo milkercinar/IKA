@@ -25,7 +25,7 @@ Dal `feature/start-release-standoff` `4a27eee`; `develop`'a göre yalnız `rover
 - Eşitlikte aracın geldiği yan seçilir.
 - Birim testler `rover_gateway` 68/68.
 
-## Hipotez ve ölçütler (koşulardan önce sabit; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-09 18:38 — commit `cc3b153`; sonra değişmez)
 
 **Görev seti ×2:** `~/ika_r18_runs/ramp1/battery_wp.py`, değişmeden. `battery.py` + rampa geçişlerinden önce "Wt" (−2.5, 0) ve "Wb" (−11, 0).
 - **G1:** B1, B2, B4a, B4b, B7 ve eve dönüş (12) ≥ 11/12.
