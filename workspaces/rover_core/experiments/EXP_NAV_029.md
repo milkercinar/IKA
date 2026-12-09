@@ -47,7 +47,7 @@
 
 **Dal:** `feature/map-recency`, `develop` + EXP_NAV_028 (yaklaşma Dijkstra) üzerine. EXP_NAV_028 alınmazsa `develop` üzerine.
 
-## Hipotez ve ölçütler (koşulardan önce sabit; zaman commit'ten; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-09 06:07 — commit `f0cf52f`; sonra değişmez)
 
 **Standart liste ve eşikler EXP_LOC_006 ile aynı:**
 - `test_sim_terrain_negative` ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz örneği 0; `c_below_cliff` en az 2/5 başarılı.
