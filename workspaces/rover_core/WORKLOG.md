@@ -1,23 +1,26 @@
 # Worklog - Rover Core
 
-## 2026-12-09 (04:56–08:08, sürüyor) - Otonomi görev seti: yaklaşma Dijkstra (EXP_NAV_028, alındı), konum kayması ve harita (EXP_NAV_029, koşuyor)
+## 2026-12-09 (04:56–11:40, sürüyor) - Otonomi günü: yaklaşma Dijkstra (alındı), harita yaşlandırma (029/030 alınmadı), gateway bekleme noktası (031 alınmadı), dağ ve rampa kilitleri teşhisi (032)
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~04:56): "bugün akşam 8e kadar hiç durmadan testler yap, ssler alıp duruma göre düzeltmeler yap ... bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme".
 - Çalışan: Oğuzhan Elmas
 - Görev seti (`~/ika_r18_runs/auto1209/battery.py`, repo dışı):
   - 9 görev, platodan başlangıç, her görevde RViz ekran görüntüsü ve gerçek konum.
   - Görevler: uçurum dibi, ağaç arkası, dar geçit, kaya dibi, çukur ortası, harita dışı, plato ortası, eve dönüş.
-- **D1:** çukur ortası hedefinde yaklaşma planlayıcısı (NavFn A*) yol çıkaramadı; araç 9.7 m uzakta pes etti.
-  - EXP_NAV_028: `GridBasedApproach.use_astar: false`. Regresyon 27/29, bütün eşikler geçti; `develop` `bb3700c`.
-  - Kalan yaklaşma hataları Dijkstra ile de çıkıyor (araç dolgu kilidindeyken; doğrulanmadı).
-- **D2:** run1/run2'de plato ortası ve eve dönüş başarısız; araç rampada sıkıştı.
-  - run2'de çukura gerçek mesafe 0.69 m oldu (harita 1.08 m sanıyordu).
-  - Ölçüm: GLIM platoda 0.8–1 m kayıyor; GNSS (σ 0.5 m) bunu ortanca ~0.2 m'ye çekiyor, ama anlık hata 0.4–0.8 m.
-  - Haritanın zemin oylaması tüm geçmişi biriktirdiği için kenarlar yayıldı: rampa daraldı, uçurumlar çift çizgi oldu (ekran görüntüleri `auto1209/run2/B7.png` / `run3/B7.png`).
-  - EXP_NAV_029 adayı: zemin oylaması yaşlandırılmış sayımlarla.
-    - Keşif run3: 9/9 görev beklendiği gibi; kenarlar tek çizgi; haritanın çukur mesafesi gerçeği en çok 0.09 m aştı.
-    - Regresyon ve görev seti ×2 08:07'den beri koşuyor.
-- Yan iş: kapanışta düşen dört düğümün (`ExternalShutdownException` / `RCLError`) düzeltmesi, dal `feature/clean-shutdown` `c4f97cf`. Henüz regresyonda değil.
+- **EXP_NAV_028 (alındı, `develop` `bb3700c`):** yaklaşma planlayıcısı Dijkstra. Çukur ortası hedefinde A* yol çıkaramıyor, araç 9.7 m uzakta pes ediyordu.
+- **EXP_NAV_029 (alınmadı):** zemin oylaması yaşlandırılmış sayımlarla. Kenar yayılmasını azalttı, ama çukur koşu 1'de hendek 0.74 m (< 0.81).
+- **EXP_NAV_030 (alınmadı):** 029 + negatif pay 0.4 m.
+  - Çukur 5/5 (çukur ≥ 1.23, hendek ≥ 0.95 m), eğim 4/5, dağ 5/5, tarama 3/3, konum 3/3; tekliler geçti.
+  - Hendek parkurunda araç 7.37–7.49 m'de durdu; sapma kuralı 7.8–8.1 m. Görev seti koşulmadı.
+- **EXP_NAV_031 (alınmadı), gateway bekleme noktası:**
+  - Operatörün geçilemez hedefi için araç, dönme alanı olan ve ölümcül hücrelere ≥ 1.3 m uzaklıktaki bir noktaya gider.
+  - Dal `feature/gateway-standoff`; birim testler 67/67.
+  - Keşif: B5'te bekleme noktası devreye girdi, ama araç rampa tepesinde kilitlendi (adaydan bağımsız).
+  - Sayılan zincir: çukur koşu 3'te araç başlangıçtan kıpırdamadı ("başlangıç kilidi"). Gateway o testte hiç çalışmıyor, ama ön kayıt gereği alınmadı.
+- **EXP_NAV_032 (yalnız kayıt incelemesi):**
+  - Dağdaki takılma noktası: 16 düşüşün 13'ü aynı ağaç–kaya boşluğunda (~1.2 m). NavFn noktasal plan çiziyor; dolgulu iz sığmıyor.
+  - Rampa tepesi kilidi: rampa koridoru haritada 1.4 m'ye daralıyor, konum hatası 0.28 m.
+- Yan iş: kapanış hatası (EXP_SHUTDOWN_002), dal `feature/clean-shutdown-dev`; regresyon 11:32'den beri koşuyor.
 - `SIMULATION_ONLY`. Contract değişmedi.
 
 ## 2026-12-08 (17:30–18:20) - Sunum için tam alan renkli haritası
