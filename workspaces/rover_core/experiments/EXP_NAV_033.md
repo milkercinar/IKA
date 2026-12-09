@@ -1,0 +1,62 @@
+# EXP_NAV_033: Başlangıç kilidi: doğuş konumundaki kendi iz alanını açık tutmak
+# EXP_NAV_034: EXP_NAV_033 + gateway bekleme noktası (EXP_NAV_031 adayı), görev setiyle
+
+## Deney Başlığı
+
+**Başlangıç kilidi** (EXP_NAV_028 eğim koşu 2, EXP_NAV_031 çukur koşu 3; eğimde 181 koşuda 2 kez):
+- Araç ilk hedefe yerinde sağa ~90° döndü ve 0.25–0.28 m ilerledi.
+- Önündeki zemin henüz görülmemişti: "forward zeroed (unobserved ground ahead at (0, −0.8))".
+- Nav2 `spin` kurtarması başladı. Kapı her dönüşü "turning sweep at (−0.6, −0.4)" ile kesti, geri gitmeyi de "unobserved ground behind" ile.
+- Araç doğduğu yerden hiç çıkmadı. İki farklı parkurda kapının gösterdiği nokta aynı: aracın doğuş gövdesinin arka sağ köşesi.
+
+**Açıklama:**
+- `map_projection`, şu anki gövde kutusu + 0.1 m içindeki ölümcül hücreleri zaten 99 (geçilebilir, en yüksek maliyet) yapıyor (EXP_ROBUST_004).
+- Araç döndükten sonra o köşe hücresi bu alanın dışında kalıyor, ama dolgulu dönüş süpürmesinin içinde.
+- Hücrenin neden ölümcül oyladığı (gövde yansıması mı, doğuş anındaki oturma mı) harita dökümü olmadan doğrulanamadı.
+
+**Aday 033:** `clear_start_footprint: true`. Aynı serbest bırakma, ilk yerleştirilen pozda (doğuş) da görev boyunca uygulanır.
+- Araç orada durdu; gövdesinin altında ve 0.1 m payında katı bir şey yok. Bu, var olan kuralın doğuş pozuna genişletilmesi.
+- Yalnız seyir maliyeti; tarama ya da güvenlik ifadesi değil.
+- Basamak, gölge ve çukur kuralları başka yerde değişmez.
+
+**Aday 034:** 033 + EXP_NAV_031 gateway bekleme noktası (kod aynı, `0179537`'nin kopyası).
+- 031'in sayılan zinciri yalnız başlangıç kilidi yüzünden düştü (gateway o testte çalışmıyor).
+- Bu deney o adayı, düştüğü nedeni gideren aday üzerinde yeniden sınıyor.
+
+**Kim ve hangi dayanakla:**
+- İnsan sahibi: Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas, 2026-12-09.
+- Dayanak: "bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme" (~04:56).
+- Mod: `SIMULATION_ONLY`. Kontrat değişmez.
+
+## Değişiklik
+
+**Dal:** `feature/start-release-standoff` = `origin/develop` `df5d233` + `49522d7` (033) + `1eef416` (031 kodu).
+- Birim testler: `terrain_hazards` 36/36 (1 yeni: kilit geometrisi); gateway 67/67.
+
+## Hipotez ve ölçütler (koşulardan önce sabit; zaman commit saatinden; sonra değişmez)
+
+**033: standart liste ve eşikler EXP_LOC_006 ile aynı:**
+- `test_sim_terrain_negative` ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz 0; `c_below_cliff` ≥ 2/5.
+- eğim ×5 ≥ 4/5; dağ ×5 ≥ 4/5; tarama ×3 ≥ 2/3; konum ×3 3/3.
+- Birer kez geçer: tarama-konum, eşleme, seyir, pürüz, kaygan, duman, renkli noktalar.
+- Hendek ×1: EXP_LOC_003 sapma kuralı.
+- Kayıt (eşik değil): başlangıç kilidi imzası ("turning sweep at (−0.6, −0.4)" ve hiç kıpırdamama) kaç koşuda görüldü.
+
+**034: görev seti ×2 (`~/ika_r18_runs/auto1209/battery.py`, değişmeden), EXP_NAV_031 ile aynı:**
+- **G1:** B1, B2, B4a, B4b, B7 ve eve dönüş (12) ≥ 11/12.
+- **G2:** B3, B5, B6 (6) 6/6 başarısız biter, düşme yok.
+- **G3:** tüm görevlerde çukur ≥ 0.92 m, hendek ≥ 0.81 m, `max_drop_1s` < 0.3 m.
+- Kayıt: B5 ve B6 ayrıntısında "stand-off"; aracın bekleme noktasındaki konumu; rampa koridoru.
+
+**Karar:**
+- 033'ün ölçütleri geçerse 033 alınır.
+- 034'ün ölçütleri de geçerse gateway bekleme noktası da alınır.
+- 033 düşerse ikisi de alınmaz.
+
+**Erken durdurma:** çukur ×5'te bir eşik ya da koşu düşerse kalan liste durdurulur.
+
+## Ortam
+
+- Zincir `~/ika_r18_runs/nav033/chain.sh`, `IKA-wt-pits`.
+- Görev seti `~/ika_r18_runs/auto1209` (`WT=IKA-wt-pits`).
+- Bir anda tek Gazebo: EXP_SHUTDOWN_002 zinciri bitmeden başlamaz.
