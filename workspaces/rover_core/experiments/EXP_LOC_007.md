@@ -35,7 +35,7 @@
 - `lio_map_bridge.py`: `GnssAnchor(start_translation, freeze_after_m=40)`, düğüm parametresi `gnss_translation_from_start` (varsayılan açık). Dondurmada bir uyarı satırı yazılır.
 - Birim testleri: `test_lio_map_bridge` 24/24 (2 yeni).
 
-## Hipotez ve ölçütler (koşulardan önce sabit; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-09 14:50 — commit `c67a2b2`; sonra değişmez)
 
 **Sıra:** önce görev seti ×2, sonra standart regresyon. Görev setinde L1, G2 ya da G3 düşerse regresyon koşulmaz (aday alınamaz).
 
