@@ -30,7 +30,7 @@
 **Dal:** `feature/nav-approach-dijkstra` = `origin/develop` `b497d03` + `nav2_simulation.yaml` içinde `GridBasedApproach.use_astar: false`.
 - `GridBased` (asıl planlayıcı, tolerans 0.5) değişmez.
 
-## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-09 05:47; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-09 05:42 — commit `48ffb18`; sonra değişmez)
 
 **Standart liste ve eşikler EXP_LOC_006 ile aynı:**
 - `test_sim_terrain_negative` ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz örneği 0; `c_below_cliff` en az 2/5 başarılı.
