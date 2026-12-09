@@ -73,3 +73,26 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 - Zincir `~/ika_r18_runs/nav029/chain.sh`, `IKA-wt-pits`.
 - Görev seti `~/ika_r18_runs/auto1209` (`start_auto.sh`, `WT=IKA-wt-pits`).
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-09 08:19): **ALINMADI** (hendek eşiği düştü, erken durdurma)
+
+`~/ika_r18_runs/nav029/reg` (aday `0b67ed3`), 08:07–08:19.
+
+**Çukur ×5'in ilk iki koşusu:**
+
+| Koşu | Çukur | Hendek | Düşme / iz | `c_below_cliff` |
+|---|---|---|---|---|
+| 1 | 1.11 m | **0.74 m** (eşik ≥ 0.81) | 0 / 0 | `status 6` |
+| 2 | 1.15 m | 1.28 m | 0 / 0 | `status 4` |
+
+- Koşu 1'deki en yakın hendek geçişi `b_beyond_trench` ayağında, hendeğin ucundan dolanırken yandan oldu. Konum hatası 0.13 m.
+- Ön kayıttaki erken durdurma kuralıyla zincir 08:19'da durduruldu. Koşu 3 yarıda kesildi; görev seti ×2 koşulmadı.
+
+**Bağlam (yorum, ölçüt değil):**
+- Bütün çukur koşularında (162) hendek < 0.81 m 5 kez görüldü. Diğer 4'ü 2026-12-08'deki negatif pay düzeltmesinden (EXP_NAV_024/025) öncesine ait.
+- Düzeltmeden sonraki `develop` koşularında en düşük değer 0.85 m (EXP_NAV_028 koşu 3).
+- Tek koşudan neden-sonuç kurulamaz. Ama yön beklenen yönde: eski oylama, kaymadan gelen yayılmayla kenarları kazara genişletiyordu; aday bu yayılmayı kaldırınca açık pay (0.2 m) tek başına kaldı.
+
+**Sonraki aday:** EXP_NAV_030 = bu aday + `negative_hazard_margin_m` 0.2 → 0.3.
+- Sahibin seçtiği "yalnız negatif tehlikelerin çevresine pay" tasarımı içinde yalnız değer değişir.
+- Ayrı ön kayıtla, aynı liste ve eşiklerle koşulur.
