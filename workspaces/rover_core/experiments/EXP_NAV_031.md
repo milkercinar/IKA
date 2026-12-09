@@ -30,7 +30,7 @@ Otonomi görev seti `develop` eşdeğeri run2 ve EXP_NAV_030 keşif run4'te ayn�
 - Koşudan önce o anki `origin/develop` üzerine yeniden tabanlanır. EXP_NAV_030 alınmışsa aday onu da içerir; alınmamışsa `da67e33` üzerinde koşar. Hangisi olduğu sonuçta yazılır.
 - Birim testler: gateway 67/67 (5 yeni).
 
-## Hipotez ve ölçütler (koşulardan önce sabit; zaman commit saatinden; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-09 09:09 — commit `20f8785`; sonra değişmez)
 
 **Standart liste ve eşikler EXP_LOC_006 ile aynı:**
 - `test_sim_terrain_negative` ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz örneği 0; `c_below_cliff` en az 2/5 başarılı.
