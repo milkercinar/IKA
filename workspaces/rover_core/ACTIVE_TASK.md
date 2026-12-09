@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-09 (19:19) — otonomi günü bitti: EXP_NAV_028, 033, 036 alındı; GNSS adayı (EXP_LOC_007/008) ve rampa seçenekleri (EXP_NAV_035) sahip kararında (ayrıntı STATUS/WORKLOG)
+- Son güncelleme: 2026-12-10 (00:41) — otonomi günü bitti: EXP_NAV_028, 033, 036 alındı; GNSS adayı (EXP_LOC_007/008) ve rampa seçenekleri (EXP_NAV_035) sahip kararında (ayrıntı STATUS/WORKLOG)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,24 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-10, 00:41) — sahip (2026-12-09 ~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız.":
+  - **Başlangıç kilidi:**
+    - Kaynak bulundu (EXP_NAV_037). LiDAR montaj düzleminin gerisindeki, hiç görülmemiş yan hücre, araç başlangıçta yerinde dönerken "gölge" oluyor; negatif pay komşularını ölümcül yapıyor.
+    - v1 (`5744927`, her yerde): dağ 3/5, alınmadı.
+    - v2 (`feature/start-lock-view-v2` `6bbe200`, yalnız başlangıcın 1.5 m yakını):
+      - EXP_NAV_039: konum kuyruğu, `c_below_cliff` 0.64 m.
+      - EXP_NAV_040 (son deneme): eğim 3/5, hendek 0.76 m.
+      - İki denemede de alınmadı. Düşüşlerin hepsi adayın dokunmadığı yerlerde. 12 başlangıçta kilit 0; dağ 5/5. **Karar sahibin** (EXP_NAV_040 seçenekleri).
+  - **Rampa ara hedefleri (seçenek d, gateway `/plan` izler; EXP_NAV_038, `feature/corridor-waypoints` `045f5b5`):** alınmadı. G1 10/18, G4 4/6. Ara hedef geç geliyor; asıl sorun görev ortasında sıkışma.
+  - **`develop` kuyrukları (katman kayıtlarıyla bulundu):** tam regresyon bugün kabaca her üç denemeden birinde adaydan bağımsız düşüyor.
+    - (1) **Hendek ucu:** sığ açıyla görülen uç ~0.4–0.6 m geçilebilir görünüyor; 64 koşuda 3 kez < 0.81 m. Güvenlik eşiği.
+    - (2) **30° etek:** düz etek hücreleri eğim yumuşatması + gecikme payıyla "çok dik" kalıyor; ~%11.
+    - (3) **Çukur kenarı:** eğimle sınırlı zemin çukur duvarına çekiliyor, kenar hücreleri araç durduktan sonra engel oluyor. Nav2 `backup`/`spin` ayak izi zaten ölümcül hücreye değdiği için başlamıyor.
+  - **Sıradaki:**
+    - Teşhis bataryası ×4 (katman kaydı, `~/ika_r18_runs/diagwedge`).
+    - EXP_NAV_041: sahibin istediği çukur ortası / hendek köşesi senaryo testi `develop` tabanı ×5 (ön kayıt `468b629`).
+    - Sonra hendek ucu için güvenliği sıkılaştıran aday (EXP_NAV_042).
+    - GNSS yeniden sınaması (EXP_LOC_009) kilit kararını bekliyor.
 - Güncel (2026-12-09, 19:19) — sahip (~04:56): "akşam 8e kadar hiç durmadan testler yap ... bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme"; (~11:46) "devam et, durma":
   - **Alındı (`develop`):**
     - EXP_NAV_028: yaklaşma planlayıcısı Dijkstra (`bb3700c`).

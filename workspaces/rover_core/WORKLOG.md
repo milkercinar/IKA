@@ -1,5 +1,34 @@
 # Worklog - Rover Core
 
+## 2026-12-09 19:23 – 2026-12-10 00:41 - Başlangıç kilidi v2 iki denemede alınmadı (karar sahibin), koridor ara hedefleri alınmadı, `develop`'un üç kuyruğu katman kayıtlarıyla bulundu
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat (~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."
+- Çalışan: Oğuzhan Elmas
+- **Başlangıç kilidi:**
+  - Kaynak (EXP_NAV_037, ölçüm koşusu katman kaydı): LiDAR montaj düzleminin gerisinde, gövdenin yanında hiç görülmemiş hücre. Araç başlangıçta yerinde dönerken `in_view` ≥ 3 olup gölge oldu; negatif pay komşularını ölümcül yaptı. Birim testte yeniden üretildi.
+  - v1 (`5744927`): kural her yerde. Dağ 3/5 (yan gölgeler aracı yamaçlardan uzak tutuyormuş), alınmadı.
+  - v2 (`6bbe200`): kural yalnız başlangıcın 1.5 m yakınında.
+    - EXP_NAV_039: çukur koşu 2'de konum kuyruğu (`c_below_cliff` hedefe 0.64 m, 129 koşuda ilk).
+    - EXP_NAV_040 (ikinci ve son deneme): çukur 5/5, dağ 5/5, eğim 3/5 (30° etek ×2), hendek koşu 3'te 0.76 m.
+    - Alınmadı. Düşüşlerin hepsi başlangıçtan ≥ 5 m uzakta. Karar sahibin.
+- **Koridor ara hedefleri (EXP_NAV_038, `045f5b5`):**
+  - Gateway Nav2 `/plan`'ı izler, dar geçitten önce ve sonra ara hedef koyar.
+  - Alınmadı: G1 10/18, G4 4/6. G2 9/9, G3, G5 3/3 geçti.
+  - c2: B5 sonrası çukur kenarı sıkışması (`develop`'ta da görülmüş). c3: dar geçit girişinde sıkışma, ara hedef geç geldi.
+- **`develop` kuyrukları (EXP_NAV_040 katman kayıtları):**
+  - **Hendek ucu:** uç sığ açıyla görülüyor; hücreler ~0.07 m adımlarla derinleşiyor; basamak yok, negatif pay tohumu yok. Uç ~0.4–0.6 m geçilebilir görünüyor. 64 koşuda 3 kez < 0.81 m.
+  - **30° etek:** etekteki düz hücreler eğim penceresi yumuşatması ve gecikme payıyla "çok dik" kalıyor; dönüş taraması kapanıyor. ~%11.
+  - **Çukur kenarı:** eğimle sınırlı zemin çukur duvarına çekiliyor (−0.45 m), kenar noktaları (−0.17 m) bant içinde kalıp engel oluyor. Araç durduktan sonra, üzerinden geçtiği hücrelerde bile. Nav2 `backup`/`spin` ayak izi zaten ölümcül hücreye değdiği için hemen düşüyor.
+- **Hazırlıklar:**
+  - EXP_NAV_041 ön kaydı: tehlike yaklaşma senaryo testi, `develop` tabanı ×5.
+  - Test dalı `feature/hazard-approach-test-2` `8649a0e`.
+  - Teşhis bataryası zinciri (`~/ika_r18_runs/diagwedge`).
+  - EXP_LOC_009 taslağı (commit edilmedi; kilit kararını bekliyor).
+- Doğrulama:
+  - sim: nav037, nav039, nav038, nav040 zincirleri (sonuçlar kayıtlarda);
+  - birim: `rover_navigation` 62/62 (v2), `rover_gateway` 72/72 (koridor).
+- Git: kayıtlar `origin/develop` (`8a64bcd`, `27f436c`, `ce38146`, `fe16871`, `468b629` ve bu commit). Kod dalları `feature/start-lock-view`, `feature/start-lock-view-v2`, `feature/corridor-waypoints`, `feature/hazard-approach-test-2`, `probe/start-lock`. `main` dokunulmadı.
+
 ## 2026-12-09 (04:56–19:19) - Otonomi günü: Dijkstra yaklaşma, doğuş payı ve gateway bekleme noktası alındı; rampa kilidinin kaynağı bulundu; GNSS hizalaması (konum hatası yarıya) iki denemede bağımsız nedenlerle alınmadı
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~04:56): "bugün akşam 8e kadar hiç durmadan testler yap, ssler alıp duruma göre düzeltmeler yap ... bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme". Ara mesaj (~11:46): "devam et, durma".

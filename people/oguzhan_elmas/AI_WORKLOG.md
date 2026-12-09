@@ -4,6 +4,50 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-09 19:23 – 2026-12-10 00:41 - Başlangıç kilidi v2 iki denemede alınmadı (karar sahibin), koridor ara hedefleri alınmadı, `develop`'un üç kuyruğu katman kayıtlarıyla bulundu
+
+- Kayıt durumu: IN_PROGRESS (çalışma sürüyor; teşhis bataryası ve EXP_NAV_041 sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."
+- İstek ve kapsam:
+  - Onaylı sıra: başlangıç kilidi → GNSS yeniden sınama → rampa ara hedefleri (seçenek d) → çukur/hendek senaryo testleri → baştan sona yeniden sınama ve geliştirme.
+  - `SIMULATION_ONLY`. Güvenlik zinciri gevşetilmez; rampa seçenekleri b/c onaysız.
+- Başlangıç durumu: `develop` `41b4282` + kayıtlar.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+  - Başlangıç kilidi kaynağı, v1/v2 (EXP_NAV_037/039/040).
+  - Koridor ara hedefleri (EXP_NAV_038).
+  - `develop`'un üç kuyruğunun teşhisi.
+  - EXP_NAV_041 ön kaydı.
+- Değiştirilen/oluşturulan dosyalar:
+  - Dallarda:
+    - `ros2_ws/src/rover_navigation/scripts/{terrain_hazards.py,map_projection.py}`, `config/map_projection.yaml`, `test/test_terrain_hazards.py` (`feature/start-lock-view-v2`);
+    - `ros2_ws/src/rover_gateway/rover_gateway/{commands.py,telemetry_node.py}`, `test/test_commands.py` (`feature/corridor-waypoints`);
+    - `ros2_ws/src/rover_bringup/test/{test_sim_terrain_hazard_approach.py,test_sim_start_probe.py}`, CMake, `scripts/run_sim_acceptance.sh` (`feature/hazard-approach-test-2`, `probe/start-lock`).
+  - `develop`:
+    - `workspaces/rover_core/experiments/EXP_NAV_037…041.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Repo dışı: `~/ika_r18_runs/{probe037,probe038,nav037,nav038,nav039,nav040,diagwedge,nav041}`.
+- Kararlar ve contract etkisi:
+  - Contract değişmedi; güvenlik zinciri gevşetilmedi.
+  - Ön kayıt kuralları uygulandı. EXP_NAV_040 ikinci ve son deneme olarak kayda geçti.
+- Doğrulama: `rover_navigation` 62/62, `rover_gateway` 72/72; sim zincirleri kayıtlarda.
+- Çalıştırılmayanlar:
+  - fiziksel test;
+  - EXP_NAV_039/040'ın erken durdurmadan sonraki listesi;
+  - EXP_LOC_009;
+  - doğrulayıcılar (bu oturumda yalnız kayıt değişti).
+- Git teslimi: kayıtlar `origin/develop`; kod yalnız dallarda; `main` dokunulmadı.
+- Açık riskler ve TBD:
+  - Hendek ucu < 0.81 m `develop`'ta (~%5).
+  - Görev ortası sıkışmaları.
+  - Başlangıç kilidi (~%5–10) sahip kararında.
+- Sonraki adım:
+  - teşhis bataryası;
+  - EXP_NAV_041;
+  - hendek ucu adayı (güvenliği sıkılaştıran);
+  - sıkışma için tasarım.
+
 ## 2026-12-09 (04:56–19:19) — Otonomi günü: Dijkstra yaklaşma, doğuş payı ve gateway bekleme noktası alındı; rampa kilidinin kaynağı bulundu; GNSS hizalaması iki denemede alınmadı
 
 - Kayıt durumu: DONE.
