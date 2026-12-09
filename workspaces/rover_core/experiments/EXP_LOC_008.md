@@ -22,7 +22,7 @@
 
 Dal `feature/gnss-start-anchor` (`16eac1f`), değişmeden. Ayrıntı EXP_LOC_007.
 
-## Hipotez ve ölçütler (koşulardan önce sabit; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-09 16:17 — commit `3308484`; sonra değişmez)
 
 **Görev seti:** yeniden koşulmaz. EXP_LOC_007'nin görev seti sonucu (L1, G2, G3 geçti) bu aday için geçerli kanıttır.
 
