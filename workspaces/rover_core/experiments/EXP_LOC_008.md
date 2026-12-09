@@ -52,7 +52,7 @@ Kayıtlar `~/ika_r18_runs/loc008/reg`. Aday `16eac1f`.
 - Araç ilk hedefe sağa döndü, ~0.4 m gitti. "forward zeroed (unobserved ground ahead at (−0.2, −0.9))".
 - RPP "collision ahead"; `spin` "turning sweep at (−0.6, −0.6)" ile düştü; `backup` tamamlandı ama araç çıkamadı.
 - `a_beyond_pit` ve `b_beyond_trench` doğuş noktasında bitti: (−23.96, −3.63), doğuş (−24.0, −4.0).
-- EXP_NAV_033 doğuş gövdesi + 0.1 m'yi açıyor (merkezden y ±0.54 m). Bu noktası sınırın hemen dışında.
+- EXP_NAV_033 doğuş gövdesi + 0.1 m'yi açıyor (merkezden y ±0.54 m). Bu nokta sınırın hemen dışında.
 - Adayla ilgisi yok: GNSS düzeltmesi 10 m'lik yol açıklığından önce sıfır (`GnssAnchor`, hizalama öncesi). Araç bu koşuda 0.4 m'den fazla gitmedi.
 - Sıklık: EXP_NAV_033 regresyonunda 30 koşuda 0, EXP_LOC_007'de 5 + 2 görev setinde 0, burada 5'te 1.
 

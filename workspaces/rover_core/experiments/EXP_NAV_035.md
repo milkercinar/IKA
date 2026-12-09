@@ -70,3 +70,39 @@ Kayıtlar `~/ika_r18_runs/smac1` (`bat_c1.log`, `bat_c1/B1.png`, `sim_c1.log`). 
 - **(b)** Kapının dönüş modeli: şu an her dönüş komutu yerinde dönüş gibi süpürülüyor. İleri giderken yay süpürmesiyle denetlemek rampada direksiyona izin verir. Güvenlik zinciri değişikliği; ADR ve sahip onayı gerekir.
 - **(c)** Eğim penceresinin basamağın öbür yanındaki zemini dışlaması. Rampa koridorunu ~0.8 m genişletir, ama çukur kenarındaki bandı da daraltır. 0.92 m çukur kuralına karşı ölçülmeli; güvenlik zinciri, sahip kararı.
 - **(d)** Görev planında rampayı tek şeritli yol saymak: rampanın iki ucuna ara hedef koyup araç rampadayken dönüş istememek. Operatör / görev düzeyi, kontrat değişmez.
+
+## Keşif 2: rampa tek şeritli yol, ara hedeflerle (seçenek d; 2026-12-09 17:06–17:56, sayılmaz)
+
+Kayıtlar `~/ika_r18_runs/ramp1` (`battery_wp.py`, `bat_c*`, `drift3_c*`, `win_c*`).
+- Kod saf `origin/develop` (`56e2338`; 028 + 033).
+- Görev setinin kopyası: rampayı geçen her görevden önce iki ara hedef. "Wt" rampa tepesinin 2 m ötesi (−2.5, 0); "Wb" rampa dibinin 1.5 m ötesi (−11, 0). Böylece araçtan rampa üstünde dönmesi istenmez.
+
+| | c1 | c2 |
+|---|---|---|
+| ara hedefler (Wt, Wb ×2) | 4/4, rampa çıkışı 34 s, inişi 40 s | 4/4 |
+| B1, B2, B4a, B4b | 4/4 | 4/4 |
+| B3, B5, B6 (ret) | 3/3 | 3/3 |
+| B7, eve dönüş | 0/2: araç B5'ten sonra çukur yanında kilitli | 2/2 |
+| çukur / hendek en yakın (`base_link`) | **0.80** / 1.09 m | 1.08 / **0.71** m |
+| konum hatası (ortanca / p95) | 0.11 / 0.29 m | 0.12 / 0.26 m |
+
+**Rampa:** iki koşuda da rampa kilidi hiç oluşmadı. Araç rampayı düz geçip dönüşlerini genişlikte yaptı.
+
+**Sıradaki engel, çukur yanı:**
+- `develop`'un yaklaşma davranışı (geçilemez hedefe "olabildiğince yaklaş") c1'de `base_link`'i çukura 0.80 m'ye getirdi; sahibin kuralı 0.92 m. Araç yan dönüktü, gövdenin yanı kenardan ~0.4 m uzaktaydı; düşme yok.
+- Ardından araç çukur yanında kilitlendi (SHUTDOWN_002'deki çukur yanı kilidi). B7 ve eve dönüş düştü.
+- Önceki 8 görev setinde B5'te en yakın mesafe 1.17–1.85 m'ydi. 034 gateway bekleme noktası çalıştığı koşuda 1.68 m'de durmuştu.
+
+**Hendek köşesi:**
+- c2 B1'de `base_link` hendeğin kuzey köşesinin çaprazından 0.71 m geçti (dünya −32.5, 1.5); sahibin kuralı 0.81 m.
+- Ölçüm yatay mesafe; kayıtta yükseklik yok, araç o an platoda mıydı doğrulanmadı.
+- Önceki görev setlerinde aynı değer 1.09–1.32 m.
+
+**Güvenlik bulgusu:**
+- İki eşik ihlali (0.80 / 0.92, 0.71 / 0.81) adaysız `develop` davranışı. Bu koşu sayılmaz, ama sahibe iletilir.
+- Regresyonun çukur testi bu iki durumu (çukur ortası hedefine yaklaşma, hendek köşesinden çapraz geçiş) kapsamıyor.
+
+**Sahip için sonuç:**
+- Rampa kilidi görev düzeyinde ara hedeflerle önlenebiliyor (d).
+- Çukur yanı için gateway bekleme noktası (EXP_NAV_031/034 kodu, `feature/gateway-standoff`) bu senaryonun ilacı.
+- İkisinin birlikte görev setiyle ve tam regresyonla sınanması önerilir.
