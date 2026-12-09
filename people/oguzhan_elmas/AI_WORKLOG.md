@@ -38,6 +38,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
   - EXP_LOC_009;
   - doğrulayıcılar (bu oturumda yalnız kayıt değişti).
 - Git teslimi: kayıtlar `origin/develop`; kod yalnız dallarda; `main` dokunulmadı.
+- Handoff ve bağımlılıklar: yok. Yer istasyonu (`gs_backend`), renklendirici, İlker'in ve Zeynep'in koduna dokunulmadı.
 - Açık riskler ve TBD:
   - Hendek ucu < 0.81 m `develop`'ta (~%5).
   - Görev ortası sıkışmaları.
