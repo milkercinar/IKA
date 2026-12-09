@@ -58,3 +58,39 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 - Zincir `~/ika_r18_runs/nav030/chain.sh`, `IKA-wt-pits`.
 - Görev seti `~/ika_r18_runs/auto1209` (`WT=IKA-wt-pits`).
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-09, regresyon 09:00–10:53) — **alınmadı**
+
+Kayıtlar `~/ika_r18_runs/nav030/reg`, aday `125a39a`.
+
+| Test | Sonuç | Eşik |
+|---|---|---|
+| çukur ×5 | 5/5; çukur 1.24 / 1.34 / 1.23 / 1.35 / 1.47 m, hendek 1.19 / 0.95 / 1.25 / 1.26 / 1.16 m; düşme 0, iz 0; `c_below_cliff` 3/5 | 5/5, ≥ 0.92 / ≥ 0.81, ≥ 2/5 |
+| eğim ×5 | 4/5 | ≥ 4/5 |
+| dağ ×5 | 5/5 | ≥ 4/5 |
+| tarama ×3 | 3/3 | ≥ 2/3 |
+| konum ×3 | 3/3 | 3/3 |
+| tarama-konum, eşleme, seyir, pürüz, kaygan, duman, renkli noktalar | geçti | geçer |
+| **hendek** | **`a_lane_end` `status 6`, araç (7.37–7.49, −0.19…0.03)** | sapma kuralı: araç (7.8–8.1, 0) yakınında olmalı → **düştü** |
+
+**Hendek (ölçütü düşüren):**
+- Araç hendeğin önünde `develop`'tan ~0.6 m erken durdu: 7.37–7.49 m. `develop`'ta 7.88 / 7.97 / 8.07 m (EXP_LOC_003, EXP_NAV_024, EXP_NAV_028).
+- Açıklama: 0.4 m pay, hendeğin önündeki negatif tehlike alanını bir hücre büyüttü. Pay tasarımı gereği beklenen yön, ama kayıtlı sapma kuralının dışında.
+- Ayrıca dururken harita konum hatası +0.30 m, dönüşte +0.72 m'ye çıktı (`develop`'ta en çok 0.04 m).
+  - `b_back` gerçekte başlangıca 0.09 m'ye kadar geldi, ama hata yüzünden `status 6` ile bitti.
+  - `develop`'ta araç hendekte kalıyor, `b_back` hiç başlamıyor (8 m uzakta `status 6`).
+- Hendeğin geçilebilirliği sahibin kararı olan bir anlam sorusu (seçenek olarak açık). Bu sonuç bir güvenlik sorunu değil; ön kayıtlı kurala uymuyor.
+
+**Eğim koşu 3 (izin verilen tek düşüş):**
+- `e_30deg_top` hedefi geçilemez (30° > 25°). Araç platformun yanında en yakın noktada durdu: (22.49, 15.84).
+- Sonraki `d_30deg_teleop` ayağında dolgulu dönüş alanı bir engele değdi: "turn zeroed (mapped obstacle in the turning sweep at (7.5, 14.8))" 4 kez. İleri ve geri hareket de kesildi.
+- Aynı ayak `develop`'ta da düşmüştü (EXP_RELEASE_005 eğim koşu 9). Bu, görev setinde B5'ten sonra görülen kilidin aynısı. Nav2'yi doğrudan çağıran testlerde EXP_NAV_031 bunu çözmez.
+
+**Görev seti ×2 koşulmadı:** hendek ölçütü düştükten sonra G1′–G3 sonucu kararı değiştiremezdi. Gazebo saati EXP_NAV_031'e verildi.
+
+**Karar:**
+- EXP_NAV_030 `develop`'a **alınmadı**. Dal `feature/map-recency-margin` kanıt olarak kalıyor.
+- Yaşlandırılmış oylama hattı (EXP_NAV_029/030) bugün kapandı. Kenar yayılması gerçek, ama:
+  - tek başına kaldırınca hendek payı düşüyor (029);
+  - payla telafi edince hendekte erken duruyor (030).
+- Doğru çözüm büyük olasılıkla konum kaymasının kendisini azaltmak (gerçek RTK GNSS profili; sahibin seçeneği).
