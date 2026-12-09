@@ -1,6 +1,6 @@
 # Worklog - Rover Core
 
-## 2026-12-09 (04:56–11:40, sürüyor) - Otonomi günü: yaklaşma Dijkstra (alındı), harita yaşlandırma (029/030 alınmadı), gateway bekleme noktası (031 alınmadı), dağ ve rampa kilitleri teşhisi (032)
+## 2026-12-09 (04:56–11:35, sürüyor) - Otonomi günü: yaklaşma Dijkstra (alındı), harita yaşlandırma (029/030 alınmadı), gateway bekleme noktası (031 alınmadı), dağ ve rampa kilitleri teşhisi (032)
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~04:56): "bugün akşam 8e kadar hiç durmadan testler yap, ssler alıp duruma göre düzeltmeler yap ... bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme".
 - Çalışan: Oğuzhan Elmas
