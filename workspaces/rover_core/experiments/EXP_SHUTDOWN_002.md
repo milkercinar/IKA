@@ -57,6 +57,13 @@ Kayıtlar `~/ika_r18_runs/shut002/reg`, aday `6e3c8ea`.
 - Adayın değiştirdiği dört düğümde `ExternalShutdownException` görülmedi (3 koşu).
 - Kapsam dışında kalan bir düğüm daha var: `base_footprint_publisher` kapanışta Humble `take_message` yarışıyla `RuntimeError` verdi ("process has died").
 
+**Ek bulgu (12:10, günlük incelemesi): ağ kesintisi.**
+- `d_in_pit` bittikten sonra Gazebo ve köprü "Exception sending a multicast message: Network is unreachable" basmaya başladı: 1156 + 54 satır. Makinenin ağ arayüzü bir süre düştü.
+- Sonraki 905 s'de denetleyici yalnız 117 kez yol aldı; sistem neredeyse durdu. GLIM −6 bu sırada oldu.
+- Aynı çukur koşularında (bu deneyin 1–2'si, EXP_NAV_030'un 1–5'i) bu satır hiç yok.
+- `d_in_pit` sonundaki çukur yanı kilidi kesintiden önceydi. `c_below_cliff`'in 905 s sürmesi ve GLIM'in düşmesi büyük olasılıkla kesintiden.
+- Öneri (altyapı, aday değil): test ortamında `IGN_IP=127.0.0.1` ve `ROS_LOCALHOST_ONLY=1`; ağ kesintisi simülasyonu durdurmasın.
+
 **Karar:**
 - Ön kayıttaki çukur 5/5 sağlanamaz; aday **alınmadı**. Kalan liste ve 3 durdurma koşulmadı.
 - Düşüş adayın değiştirdiği kodla ilgili değil, çukur yanı kilidi + GLIM.
