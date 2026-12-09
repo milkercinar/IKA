@@ -110,7 +110,9 @@ map_projection:
     # EXP_NAV_023 (owner 2026-12-08, "yalnız çukur kenarına pay"): cells within this distance of a negative hazard
     # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
     # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.
-    negative_hazard_margin_m: 0.2
+    # EXP_NAV_030 candidate (2026-12-09): 0.4 = two cells. With the aged ground vote (ground_vote_halving_scans) the
+    # edges no longer grow with localization drift, which had widened them by ~0.1 m (trench 0.85 -> 0.74 m, EXP_NAV_029).
+    negative_hazard_margin_m: 0.4
     # EXP_NAV_024 left the margin out within 1.0 m of base_link so the rover beside a pit could still spin/back up
     # (c_below_cliff 2/5). EXP_NAV_025 fixed the cause instead (rover_vehicle turning sweep with Nav2's padding,
     # c_below_cliff 5/5) and runs the margin everywhere: 0.
