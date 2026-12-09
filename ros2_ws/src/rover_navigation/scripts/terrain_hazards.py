@@ -28,7 +28,8 @@ import numpy as np
 
 
 def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min: float, z_bin: float,
-                 min_scans: int, min_share: float, raw_lowest: np.ndarray) -> np.ndarray:
+                 min_scans: int, min_share: float, raw_lowest: np.ndarray,
+                 fallback: np.ndarray | None = None) -> np.ndarray:
     """Per cell, the bottom of the lowest voxel returned in at least min_scans scans and in at least
     min_share of the scans that observed the cell; the raw lowest return where no voxel qualifies
     (sparse far cells stay observed). A single low outlier no longer becomes the ground: it had put
@@ -41,7 +42,30 @@ def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min: float, 
     # The raw lowest return when it lies in (or above) the voted voxel: no outlier, the exact height
     # is kept as before (a voxel bottom alone sits up to z_bin below the surface and turned ordinary
     # returns one voxel up into obstacles: flat-field precision 0.998 -> 0.940, r9).
-    return np.where(any_ok, np.maximum(voted, raw_lowest), raw_lowest)
+    # fallback (EXP_NAV_029): where no voxel qualifies, this instead of the raw lowest (aged counts fall back
+    # on the vote over every scan, not on the lowest return ever seen).
+    return np.where(any_ok, np.maximum(voted, raw_lowest), raw_lowest if fallback is None else fallback)
+
+
+def halve_seen_cells(voxel_scans: np.ndarray, cell_scans: np.ndarray, seen_count: np.ndarray,
+                     cell_ids: np.ndarray, every: int) -> int:
+    """Observation-driven ageing of per-cell scan counts (EXP_NAV_029, 2026-12-09). Each cell in cell_ids (flat
+    indices, unique) was observed once more; a cell observed `every` times since its last halving has its voxel and
+    cell counts halved (integer shift). Cells out of view keep their counts: memory fades only where the scene is
+    being looked at again, so the vote follows the current registration instead of the union of every past pose
+    (localization drift of 0.3-0.6 m smeared ground returns 0.4 m into the ramp and left a pit where the rover
+    was 0.4 m ago, autonomy battery 2026-12-09). Returns the number of cells halved."""
+    if every <= 0 or cell_ids.size == 0:
+        return 0
+    flat_seen = seen_count.reshape(-1)
+    flat_seen[cell_ids] = np.minimum(flat_seen[cell_ids].astype(np.int32) + 1, 65000)
+    due = cell_ids[flat_seen[cell_ids] >= every]
+    if due.size:
+        columns = voxel_scans.reshape(-1, voxel_scans.shape[-1])
+        columns[due] >>= 1
+        cell_scans.reshape(-1)[due] >>= 1
+        flat_seen[due] = 0
+    return int(due.size)
 
 
 def slope_limited_ground(height: np.ndarray, window: int, res: float, tan_max: float) -> np.ndarray:
