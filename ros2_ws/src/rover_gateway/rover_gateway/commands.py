@@ -237,12 +237,12 @@ def impassable_goal_standoff(origin: tuple[float, float, float], resolution: flo
                              search_m: float, free_m: float) -> tuple[float, float] | None:
     """EXP_NAV_031 (2026-12-09): a stand-off point for an operator goal whose traversability cell is lethal.
 
-    The cell nearest the goal (near-ties: nearer the rover; within search_m) that is known free (0..99) and at
-    least standoff_m from every lethal cell (cell centres), in the free region the rover stands in (cells at
-    least free_m from lethal, unknown included as Nav2's allow_unknown does). Nav2's tolerance fallback instead
-    drove the rover as close as it could: beside a pit its padded footprint then touched the pit's margin, every
-    in-place turn was refused and the next mission failed (autonomy battery 2026-12-09 run2/run4). None: the goal cell is not lethal, the grid is rotated,
-    or no such cell exists (the caller keeps the old behaviour).
+    The cell nearest the goal (near-ties: nearer the rover; within search_m) that is known free (0..99) and at least
+    standoff_m from every lethal cell (cell centres), in the free region the rover stands in (cells at least free_m
+    from lethal, unknown included as Nav2's allow_unknown does). Nav2's tolerance fallback instead drove the rover
+    as close as it could: beside a pit its padded footprint then touched the pit's margin, every in-place turn was
+    refused and the next mission failed (autonomy battery 2026-12-09 run2/run4). None: the goal cell is not lethal,
+    the grid is rotated, or no such cell exists (the caller keeps the old behaviour).
     """
     import numpy as np
     from scipy.ndimage import distance_transform_edt, label
