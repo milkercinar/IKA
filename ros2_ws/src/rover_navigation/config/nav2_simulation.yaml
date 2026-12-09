@@ -301,13 +301,30 @@ planner_server:
     use_sim_time: true
     expected_planner_frequency: 2.0
     planner_plugins: [GridBased, GridBasedApproach]
+    # EXPLORATION ONLY (2026-12-09, not a candidate): footprint-aware Hybrid-A* for operator and survey goals.
+    # NavFn plans for a point; on the 3 m ramp (corridor 1.6-2.4 m in the map) and in the mountain tree/boulder
+    # gap the planned curve did not fit the padded body (EXP_NAV_032, EXP_LOC_007 battery c2).
     GridBased:
-      plugin: nav2_navfn_planner/NavfnPlanner
+      plugin: nav2_smac_planner/SmacPlannerHybrid
       tolerance: 0.5
-      use_astar: true
-      # The 3D map grows while driving: unobserved cells may be planned through
-      # and are replanned once seen. Unobserved is never reported as free.
+      downsample_costmap: false
       allow_unknown: true
+      max_iterations: 1000000
+      max_on_approach_iterations: 1000
+      max_planning_time: 5.0
+      motion_model_for_search: REEDS_SHEPP
+      angle_quantization_bins: 72
+      analytic_expansion_ratio: 3.5
+      analytic_expansion_max_length: 3.0
+      minimum_turning_radius: 0.6
+      reverse_penalty: 2.0
+      change_penalty: 0.0
+      non_straight_penalty: 1.2
+      cost_penalty: 2.0
+      retrospective_penalty: 0.015
+      lookup_table_size: 20.0
+      cache_obstacle_heuristic: false
+      smooth_path: true
     # Operator goals only (navigate_to_pose.xml, EXP_NAV_002): when GridBased finds no path, plan to the reachable
     # cell nearest the goal within this tolerance (NavFn searches the square around the goal). The rover drives as
     # close as it can and looks again; reaching it is not success (GoalReached). Survey goals keep GridBased only:
