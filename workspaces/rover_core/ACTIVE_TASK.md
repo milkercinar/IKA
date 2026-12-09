@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-09 (08:15) — otonomi günü: EXP_NAV_028 alındı, EXP_NAV_029 koşuyor (ayrıntı STATUS/WORKLOG)
+- Son güncelleme: 2026-12-09 (08:08) — otonomi günü: EXP_NAV_028 alındı, EXP_NAV_029 koşuyor (ayrıntı STATUS/WORKLOG)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):

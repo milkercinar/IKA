@@ -4,7 +4,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-09 (04:56–08:15) — Otonomi görev seti, yaklaşma Dijkstra (alındı), konum kaymasına karşı harita (koşuyor)
+## 2026-12-09 (04:56–08:08) — Otonomi görev seti, yaklaşma Dijkstra (alındı), konum kaymasına karşı harita (koşuyor)
 
 - Kayıt durumu: IN_PROGRESS (ara kayıt; gün sonunda güncellenecek).
 - İnsan sahibi: Oğuzhan Elmas

@@ -1,6 +1,6 @@
 # Worklog - Rover Core
 
-## 2026-12-09 (04:56–08:15, sürüyor) - Otonomi görev seti: yaklaşma Dijkstra (EXP_NAV_028, alındı), konum kayması ve harita (EXP_NAV_029, koşuyor)
+## 2026-12-09 (04:56–08:08, sürüyor) - Otonomi görev seti: yaklaşma Dijkstra (EXP_NAV_028, alındı), konum kayması ve harita (EXP_NAV_029, koşuyor)
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~04:56): "bugün akşam 8e kadar hiç durmadan testler yap, ssler alıp duruma göre düzeltmeler yap ... bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme".
 - Çalışan: Oğuzhan Elmas
