@@ -52,3 +52,40 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 ## Ortam
 
 - Zincir `~/ika_r18_runs/nav028/chain.sh`, `IKA-wt-edges`. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-09 08:10): **GEÇTİ**, `develop`'a alındı
+
+`~/ika_r18_runs/nav028/reg` (aday `402c616`), 06:06–08:07. 29 testin 27'si geçti; bütün eşikler sağlandı.
+
+| Test | Sonuç | Eşik |
+|---|---|---|
+| çukur ×5 | 5/5; çukur 1.09 / 1.10 / 0.96 / 1.15 / 1.00 m, hendek 1.23 / 1.09 / 0.85 / 1.08 / 1.31 m; düşme 0, iz 0; `c_below_cliff` 3/5 | 5/5, ≥ 0.92 / ≥ 0.81, ≥ 2/5 |
+| eğim ×5 | 4/5 | ≥ 4/5 |
+| dağ ×5 | 4/5 | ≥ 4/5 |
+| tarama ×3 | 3/3 | ≥ 2/3 |
+| konum ×3 | 3/3 | 3/3 |
+| tarama-konum, eşleme, seyir, pürüz, kaygan, duman, renkli noktalar | geçti | geçer |
+| hendek | `a_lane_end` `status 6`, araç (8.07, 0) | sapma kuralı: gerileme değil |
+
+**Düşenler (ikisi de bu değişiklikle ilgisiz):**
+- **Eğim koşu 2:** araç başlangıçtan hiç kıpırdamadı. Kapı "mapped obstacle in the turning sweep at (−0.6, −0.4)" dedi: başlangıçta aracın 0.7 m yanında ölümcül bir hücre vardı. Yaklaşma planlayıcısı devreye girmedi. Geçmiş 181 eğim koşusunda bu ilk ayak 2 kez böyle düştü; ayrı bir sorun olarak açık.
+- **Dağ koşu 3:** zirve yolunda (−37.65, −36.77), bilinen takılma noktasında durdu (geçmiş 156 koşuda 13 kez). O anda konum hatası 0.02–0.06 m'ydi.
+
+**A1 sayımı (`legal potential` / `GridBasedApproach: failed`, EXP_LOC_006 ile karşılaştırma):**
+
+| Test | EXP_LOC_006 | Bu deney |
+|---|---|---|
+| çukur ×5 | 8 / 4 | 10 / 4 |
+| eğim ×5 | 22 / 11 | 19 / 6 |
+
+- Dijkstra yaklaşma hatalarını yalnız kısmen giderdi: aynı hata Dijkstra ile de çıkıyor.
+- Örnek: çukur koşu 5, `c_below_cliff` hedefi (20, 0). Araç (3.78, −3.65)'te, dolgu kilidinin olduğu bölgede.
+- Kalan hatalar, aracın kendi hücresinin ölümcül olduğu (dolgu kilidi) anlara denk geliyor. Bu doğrulanmadı.
+
+**A2 (eğim, 30° platform yaklaşması):** 4.08 / 3.71 / 3.91 m (+ koşu 2 hareketsiz). Sınır 4.5 m.
+
+**Görev seti (keşif):**
+- B5 (çukur ortası) run1'de A* ile 9.7 m uzakta kaldı.
+- run2 ve run3'te Dijkstra ile 3.04 ve 2.19 m'de, en yakın ulaşılabilir yerde `GOAL_NOT_TRAVERSABLE` ile durdu.
+
+**Karar:** ön kayda göre `develop`'a alındı. Etki mütevazı ama yön doğru; güvenlik eşiklerinde gerileme yok.
