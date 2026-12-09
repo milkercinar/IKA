@@ -687,3 +687,91 @@ def test_a_survey_replaced_by_a_new_mission_ends_its_survey_status_cancelled(bri
     assert surveys(gateway, contract, "sv-old")[-1]["phase"] == "cancelled"
     assert missions(gateway, contract, "sv-old")[-1]["error_code"] == commands.ERR_PREEMPTED
     assert wait_for(lambda: fake.survey.cancels >= 1)
+
+
+# EXP_NAV_031 (2026-12-09): stand-off point for an impassable operator goal.
+def _pit_grid(res=0.2, n=60, pit=((5.0, 7.0), (5.0, 7.0))):
+    """n x n grid at res from (0, 0); a lethal square (the pit and its margin), the rest free."""
+    data = [0] * (n * n)
+    (x0, x1), (y0, y1) = pit
+    for r in range(n):
+        for c in range(n):
+            x, y = (c + 0.5) * res, (r + 0.5) * res
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                data[r * n + c] = 100
+    return (0.0, 0.0, 0.0), res, n, n, data
+
+
+def test_standoff_keeps_turning_room_and_is_nearest_to_the_goal():
+    origin, res, w, h, data = _pit_grid()
+    s = commands.impassable_goal_standoff(origin, res, w, h, data, (6.0, 6.0), (10.0, 6.0), 1.3, 5.0, 0.6)
+    assert s is not None
+    # 1.3 m (cell centres) from the lethal square, i.e. 2.3 m from its centre along an axis: the nearest such cells
+    edge = max(abs(s[0] - 6.0), abs(s[1] - 6.0))
+    assert 2.25 <= edge <= 2.55
+    assert math.hypot(s[0] - 6.0, s[1] - 6.0) <= 2.6
+    assert s[0] > 7.0                                   # the rover's (east) side of the pit
+
+
+def test_standoff_prefers_the_side_the_rover_comes_from():
+    origin, res, w, h, data = _pit_grid()
+    for rover, side in (((1.0, 6.0), lambda s: s[0] < 5.0), ((6.0, 11.0), lambda s: s[1] > 7.0),
+                        ((6.0, 1.0), lambda s: s[1] < 5.0)):
+        s = commands.impassable_goal_standoff(origin, res, w, h, data, (6.0, 6.0), rover, 1.3, 5.0, 0.6)
+        assert s is not None and side(s), (rover, s)
+        assert math.hypot(s[0] - 6.0, s[1] - 6.0) <= 2.6
+
+
+def test_standoff_none_when_goal_passable_rotated_off_or_nothing_fits():
+    origin, res, w, h, data = _pit_grid()
+    assert commands.impassable_goal_standoff(origin, res, w, h, data, (2.0, 2.0), None, 1.3, 5.0, 0.6) is None
+    assert commands.impassable_goal_standoff((0.0, 0.0, 0.3), res, w, h, data, (6.0, 6.0), None, 1.3, 5.0, 0.6) is None
+    assert commands.impassable_goal_standoff(origin, res, w, h, data, (6.0, 6.0), None, 0.0, 5.0, 0.6) is None
+    assert commands.impassable_goal_standoff(origin, res, w, h, data, (6.0, 6.0), None, 1.3, 1.5, 0.6) is None
+
+
+def test_standoff_stays_in_the_rovers_free_region():
+    """A trench across the whole grid: the stand-off point is on the rover's (east) side although the west side
+    is nearer the goal."""
+    origin, res, n, _, data = _pit_grid(pit=((5.0, 7.0), (-1.0, 99.0)))
+    s = commands.impassable_goal_standoff(origin, res, n, n, data, (5.2, 6.0), (10.0, 6.0), 1.3, 5.0, 0.6)
+    assert s is not None and s[0] > 7.0
+    s = commands.impassable_goal_standoff(origin, res, n, n, data, (5.2, 6.0), None, 1.3, 5.0, 0.6)
+    assert s is not None and s[0] < 5.0  # without a rover pose: simply the nearest
+
+
+def test_lethal_goal_drives_to_a_standoff_then_reports_not_traversable(bridge, contract):
+    gateway, nav2 = bridge
+    origin, res, w, h, data = _pit_grid()
+    grid = OccupancyGrid()
+    grid.info.resolution, grid.info.width, grid.info.height = res, w, h
+    grid.info.origin.orientation.w = 1.0
+    grid.data = data
+    gateway.traversability = grid
+    send(gateway, contract, "command_navigate", navigate_data("nav-pit", x=6.0, y=6.0))
+    assert wait_for(lambda: any(m["state"] == "failed" for m in missions(gateway, contract, "nav-pit")))
+    last = missions(gateway, contract, "nav-pit")[-1]
+    assert last["error_code"] == commands.ERR_GOAL_NOT_TRAVERSABLE
+    assert "stand-off" in last["detail"]
+    sent = nav2.goals[-1].pose.position
+    assert math.hypot(sent.x - 6.0, sent.y - 6.0) > 2.0  # the stand-off point, not the pit centre
+
+
+def test_goal_passable_from_the_standoff_is_driven_to(bridge, contract):
+    gateway, nav2 = bridge
+    origin, res, w, h, data = _pit_grid()
+    grid = OccupancyGrid()
+    grid.info.resolution, grid.info.width, grid.info.height = res, w, h
+    grid.info.origin.orientation.w = 1.0
+    grid.data = data
+    gateway.traversability = grid
+    before = len(nav2.goals)
+    send(gateway, contract, "command_navigate", navigate_data("nav-near", x=6.0, y=6.0))
+    assert wait_for(lambda: len(nav2.goals) > before)
+    seen_near = OccupancyGrid()
+    seen_near.info = grid.info
+    seen_near.data = [0] * (w * h)  # seen from near range: no pit after all
+    gateway.traversability = seen_near
+    assert wait_for(lambda: any(m["state"] == "completed" for m in missions(gateway, contract, "nav-near")))
+    final = nav2.goals[-1].pose.position
+    assert (final.x, final.y) == (6.0, 6.0)
