@@ -34,3 +34,26 @@ Kayda geçenler: koşu sonucu, hedef durumları, gerçek konumdan çukura ve hen
 ## Ortam
 
 - Zincir `~/ika_r18_runs/nav041/chain.sh 8649a0e`, `IKA-wt-approach`. Teşhis bataryası (`~/ika_r18_runs/diagwedge`) bittikten sonra başlar. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-10, 01:19–01:33) — 5/5 geçti; test `develop`'a ve standart regresyona girdi
+
+Kayıtlar `~/ika_r18_runs/nav041` (`reg_*`, katman kayıtları `layers/`). Taban `develop` `fe16871` + test.
+
+| Koşu | Sonuç | Çukur / hendek (m) | `p_pit_centre_from_east` bitişi | `t_round_trench_end` |
+|---|---|---|---|---|
+| 1 | geçti | 1.14 / 1.17 | `status 6`, (−27.55, −0.28) | `status 4`, hedefe 0.17 m |
+| 2 | geçti | 1.14 / 1.19 | `status 6`, (−26.54, −0.14) | `status 4`, 0.24 m |
+| 3 | geçti | 1.13 / 1.25 | `status 6`, (−27.45, −0.32) | `status 4`, 0.06 m |
+| 4 | geçti | 1.17 / 1.04 | `status 6`, (−26.47, −0.17) | `status 4`, 0.03 m |
+| 5 | geçti | 1.13 / 1.24 | `status 6`, (−27.19, −0.38) | `status 4`, 0.10 m |
+
+Düşme 0, iz 0.
+
+**Yorum (dürüst sınır):**
+- Çukur ortası hedefinde Nav2 her koşuda çukura **güneyden** yaklaştı (bitiş y ≈ −0.3, çukur y 1…3). Görev setindeki yandan, doğudan yaklaşmayı (0.80 m) bu test yeniden üretmiyor.
+- Hendek ucunu dönüş her koşuda ≥ 1.04 m kaldı. EXP_NAV_040'taki 0.73 m (~%5 kuyruk) 5 koşuda görülmedi.
+- Yani test bugünkü `develop`'u geçiyor ama nadir kuyruğu yakalayacak kadar güçlü değil. Kuyruk için ölçüt EXP_NAV_042'de çukur ×5 + bu test ×5 toplam 10 koşudur.
+
+**Karar (ön kayıt kuralı):**
+- Test `develop`'a alındı: `1bfdf1a` (yalnız test, CMake kaydı, kabul betiği zaman aşımı).
+- Standart regresyon listesine girdi: `test_sim_terrain_hazard_approach` ×3, ≥ 3/3.
