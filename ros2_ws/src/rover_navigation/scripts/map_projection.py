@@ -137,6 +137,7 @@ class MapProjection(Node):
         self.steep_halo_cost = param("steep_halo_cost", 0.9)
         self.climb_plane_window = param("climb_plane_window", 5)
         self.climb_max_residual = param("climb_max_residual_m", 0.1)
+        self.climb_drain_steps = int(param("climb_drain_steps", 0))
         # R16 ground-contact height correction (simulation placeholders): each scan is shifted in z so
         # that the ground mapped under the body matches the track contact plane (terrain_hazards.
         # contact_offset). The pose height drifts on slopes (track slip, weak GLIM z); returns of one
@@ -556,6 +557,10 @@ class MapProjection(Node):
         components, _ = label(explained | seen_map)
         connected = np.isin(components, np.unique(components[seen_map & (components > 0)]))
         climbable = explained & connected
+        if self.climb_drain_steps > 0:
+            # EXP_NAV_042: ... and its way down reaches observed ground (a ramp or hillside does; the far wall of a
+            # trench end seen at a grazing angle runs down into the trench).
+            climbable = th.drains_to_ground(lowest, climbable, seen_map, self.max_step, self.climb_drain_steps)
         traversability[obstacle_map & ~climbable] = 100
         # /mapping/map follows: a climbable slope is ground there too, so every mapped obstacle is lethal.
         occupancy[climbable] = 0

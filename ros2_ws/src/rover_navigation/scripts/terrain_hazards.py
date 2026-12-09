@@ -131,6 +131,57 @@ def plane_residual(height: np.ndarray, valid: np.ndarray, window: int, res: floa
     return out
 
 
+def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, max_drop_m: float,
+                     max_steps: int) -> np.ndarray:
+    """Slope cells whose steepest way down reaches observed ground.
+
+    From each slope cell, step to the 8-neighbour with the steepest drop (per metre, finite height, strictly
+    lower). A cell drains to ground when that neighbour is a ground cell or a draining slope cell, within
+    max_steps cells and with no single drop above max_drop_m. A slope cell with no lower neighbour (the
+    bottom of a bowl) drains when none of its neighbours is unobserved.
+
+    EXP_NAV_042: a ramp or a hillside runs down to ground. The end of the 1 m plateau trench, seen at a
+    grazing angle, showed its far wall as a planar 'slope' (0.07 m deeper per cell) joined to the plateau
+    top. It counted as climbable, and base_link came 0.73-0.76 m from the trench (owner rule 0.81 m).
+    Its way down leads into the trench (obstacle cells), not to ground."""
+    rows, cols = height.shape
+    h = np.where(np.isfinite(height), height, np.inf)
+    flat = np.arange(rows * cols).reshape(rows, cols)
+    best_grade = np.zeros(h.shape)
+    down = np.full(h.shape, -1)
+    drop = np.zeros(h.shape)
+    unseen_nb = np.zeros(h.shape, dtype=bool)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if not dx and not dy:
+                continue
+            nh = np.full(h.shape, np.inf)
+            ni = np.full(h.shape, -1)
+            ys, yd = slice(max(dy, 0), rows + min(dy, 0)), slice(max(-dy, 0), rows + min(-dy, 0))
+            xs, xd = slice(max(dx, 0), cols + min(dx, 0)), slice(max(-dx, 0), cols + min(-dx, 0))
+            nh[yd, xd] = h[ys, xs]
+            ni[yd, xd] = flat[ys, xs]
+            unseen_nb |= np.isinf(nh)
+            with np.errstate(invalid="ignore"):
+                diff = h - nh
+            grade = diff / math.hypot(dx, dy)
+            better = np.isfinite(grade) & (grade > best_grade)
+            best_grade = np.where(better, grade, best_grade)
+            down = np.where(better, ni, down)
+            drop = np.where(better, diff, drop)
+    has_down = down >= 0
+    ok_step = has_down & (drop <= max_drop_m)
+    target = np.where(has_down, down, 0).ravel()
+    good = ground.copy()
+    good |= slope & ~has_down & ~unseen_nb
+    for _ in range(max(0, int(max_steps))):
+        new = good | (slope & ok_step & good.ravel()[target].reshape(rows, cols))
+        if np.array_equal(new, good):
+            break
+        good = new
+    return good & slope
+
+
 def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
     """Per cell, the largest |height difference| to a valid 8-neighbour (0 where none)."""
     h = np.where(valid, height, np.nan)
