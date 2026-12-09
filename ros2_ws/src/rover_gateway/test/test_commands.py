@@ -710,6 +710,16 @@ def test_standoff_keeps_turning_room_and_is_nearest_to_the_goal():
     edge = max(abs(s[0] - 6.0), abs(s[1] - 6.0))
     assert 2.25 <= edge <= 2.55
     assert math.hypot(s[0] - 6.0, s[1] - 6.0) <= 2.6
+    assert s[0] > 7.0                                   # the rover's (east) side of the pit
+
+
+def test_standoff_prefers_the_side_the_rover_comes_from():
+    origin, res, w, h, data = _pit_grid()
+    for rover, side in (((1.0, 6.0), lambda s: s[0] < 5.0), ((6.0, 11.0), lambda s: s[1] > 7.0),
+                        ((6.0, 1.0), lambda s: s[1] < 5.0)):
+        s = commands.impassable_goal_standoff(origin, res, w, h, data, (6.0, 6.0), rover, 1.3, 5.0, 0.6)
+        assert s is not None and side(s), (rover, s)
+        assert math.hypot(s[0] - 6.0, s[1] - 6.0) <= 2.6
 
 
 def test_standoff_none_when_goal_passable_rotated_off_or_nothing_fits():

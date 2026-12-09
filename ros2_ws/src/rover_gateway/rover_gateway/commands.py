@@ -237,7 +237,7 @@ def impassable_goal_standoff(origin: tuple[float, float, float], resolution: flo
                              search_m: float, free_m: float) -> tuple[float, float] | None:
     """EXP_NAV_031 (2026-12-09): a stand-off point for an operator goal whose traversability cell is lethal.
 
-    The cell nearest the goal (within search_m) that is known free (0..99) and at least standoff_m from every
+    The cell nearest the goal (ties: nearer the rover; within search_m) that is known free (0..99) and at least standoff_m from every
     lethal cell (cell centres), in the free region the rover stands in (cells at least free_m from lethal, unknown
     included as Nav2's allow_unknown does). Nav2's tolerance fallback instead drove the rover as close as it could:
     beside a pit its padded footprint then touched the pit's margin, every in-place turn was refused and the next
@@ -274,7 +274,10 @@ def impassable_goal_standoff(origin: tuple[float, float, float], resolution: flo
                 ok &= regions == regions[r]
     if not ok.any():
         return None
-    i = int(np.argmin(np.where(ok, to_goal, np.inf)))
+    # Nearest the goal; a quarter of the distance to the rover breaks the near-ties around a pit in favour of the
+    # side the rover comes from (EXP_NAV_031 exploration: the far side was picked, a drive along the pit's rim).
+    score = to_goal if rover is None else to_goal + 0.25 * np.hypot(cx - rover[0], cy - rover[1])
+    i = int(np.argmin(np.where(ok, score, np.inf)))
     return float(cx.flat[i]), float(cy.flat[i])
 
 
