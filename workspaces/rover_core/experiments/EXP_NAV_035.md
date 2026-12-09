@@ -106,3 +106,29 @@ Kayıtlar `~/ika_r18_runs/ramp1` (`battery_wp.py`, `bat_c*`, `drift3_c*`, `win_c
 - Rampa kilidi görev düzeyinde ara hedeflerle önlenebiliyor (d).
 - Çukur yanı için gateway bekleme noktası (EXP_NAV_031/034 kodu, `feature/gateway-standoff`) bu senaryonun ilacı.
 - İkisinin birlikte görev setiyle ve tam regresyonla sınanması önerilir.
+
+## Keşif 3: ara hedefler + gateway bekleme noktası (d + EXP_NAV_034; 2026-12-09 17:58–18:37, sayılmaz)
+
+Kayıtlar `~/ika_r18_runs/ramp2`.
+- Kod `feature/start-release-standoff` `4a27eee`: 034 adayı, yani `develop` 028 + 033 + gateway bekleme noktası; GNSS adayı yok.
+- Görev seti Keşif 2'deki ara hedefli kopya.
+
+| | c1 | c2 |
+|---|---|---|
+| B1, B2, B4a, B4b, B7, eve dönüş | **6/6** | **6/6** |
+| ara hedefler | 4/4 | 4/4 |
+| B3, B5, B6 (ret) | 3/3 | 3/3 |
+| B5 bekleme noktası, çukura en yakın | 1.87 m | 1.78 m |
+| bütün görevlerde çukur / hendek en yakın | 1.38 / 1.12 m | 1.40 / 1.23 m |
+| `max_drop_1s` | ≤ 0.07 m | ≤ 0.07 m |
+| konum hatası (ortanca / p95) | 0.14 / 0.42 m | 0.19 / 0.48 m |
+
+**Sonuç:**
+- Rampa kilidi ve çukur yanı kilidi iki koşuda da oluşmadı. Görev setinin bütün ölçütleri (EXP_NAV_034 G1–G3) bu iki koşuda geçerdi.
+- Keşif 2'deki iki eşik ihlali (0.80 m, 0.71 m) bu koşularda görülmedi.
+- Bu bir keşif: ön kayıt yok, tam regresyon yok, 2 koşu.
+
+**Önerilen sonraki deney (sahip onayıyla):**
+- 034 gateway bekleme noktasını tam regresyonla yeniden sınamak.
+- Ara hedef kuralını görev düzeyinde (operatör ya da görev planlayıcı) bir özellik olarak tasarlamak.
+- Çukur ortası yaklaşması ve hendek köşesi senaryolarını regresyona eklemek.
