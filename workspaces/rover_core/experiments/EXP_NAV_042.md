@@ -56,3 +56,28 @@ Kural ve parametre:
 
 - Zincir `~/ika_r18_runs/nav042/chain.sh 39dd7fe`, `IKA-wt-trench`. Çukur, senaryo ve eğim koşularında katman kaydı.
 - EXP_NAV_041 (`develop` tabanı) bittikten sonra başlar. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-10, 01:33–02:15, erken durduruldu) — **alınmadı** (adaydan bağımsız başlangıç kilidi)
+
+Kayıtlar `~/ika_r18_runs/nav042` (katman kayıtları `layers/`). Aday `39dd7fe`.
+
+| Çukur koşu | Sonuç | Çukur / hendek (m) | `c_below_cliff` |
+|---|---|---|---|
+| 1 | geçti | 1.52 / 1.18 | `status 4` |
+| 2 | geçti | 1.20 / 1.31 | `status 4` |
+| 3 | geçti | 1.43 / 1.15 | `status 4` |
+| 4 | geçti | 1.58 / 1.25 | `status 4` |
+| 5 | **düştü** — başlangıç kilidi; araç doğuştan ayrılmadı | 4.48 / 8.97 | `status 6` |
+
+**Karşılaştırma:**
+- EXP_NAV_040 (`develop` + kilit v2) çukur ×5: çukur 1.05–1.18, hendek 0.76–1.20.
+- Bu aday, geçen 4 koşuda: çukur 1.20–1.58, hendek 1.15–1.31.
+
+**Koşu 5 neden düştü:**
+- "forward zeroed (unobserved ground ahead at (−0.2, −0.8))", sonra "turning sweep at (−0.6, −0.6)". EXP_LOC_008 koşu 2 ile aynı imza.
+- Katman kaydı: (−0.6, −0.6) ve (−0.9, −0.5) ölümcül. Gölge değil, basamak değil, `obstacle_map` değil, tırmanılabilir değil, hiç görülmemiş. Negatif payın gölge çevresi (`develop`'taki bilinen başlangıç kilidi; kaynağı EXP_NAV_037).
+- Adayın kuralı yalnız `obstacle_map` hücrelerinin tırmanılabilirliğini değiştirir; bu hücreler `obstacle_map` değil.
+
+**Karar:**
+- Ön kayıt gereği alınmadı.
+- Düşüş adaydan bağımsız olduğu için ön kayıttaki kuralla bir ikinci (son) deneme yapılır: EXP_NAV_043.
