@@ -42,7 +42,7 @@ Kaynak: 05:22 geçilebilirlik dökümü, `~/ika_r18_runs/auto1209/trav_0522.npz`
 - NavFn noktasal plan çiziyor ve yol rampa tepesinde hemen kıvrılıyor. RPP "collision ahead" diyor (c2'de 328 kez); kapı dönüşleri kesiyor; `spin`/`backup` da düşüyor.
 - Dağdaki ağaç–kaya boşluğu kilidi (EXP_NAV_032) aynı türden: plan aracın gövdesini bilmiyor.
 
-## Keşif (koşudan önce yazıldı, 2026-12-09 15:4x; sayılmaz)
+## Keşif (koşudan önce yazıldı, 2026-12-09 15:41, commit `ececbcb`; sayılmaz)
 
 - Dal `explore/smac-hybrid` (`32cb74f`) = `feature/gnss-start-anchor` (EXP_LOC_007) + `GridBased` için `nav2_smac_planner/SmacPlannerHybrid`.
 - Ayarlar: Reeds–Shepp, en küçük dönüş yarıçapı 0.6 m, ayak izi denetimi Nav2 kostmap ayak izi.
