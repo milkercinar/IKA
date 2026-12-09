@@ -314,10 +314,14 @@ planner_server:
     # a wider tolerance there broke flat-area surveys and the slope start (ADR 2026-11-29 R16 Dağ, item 5).
     # 5 m: a goal in the middle of a 1 m high 3 x 5 m platform (rough_terrain slopes) has its nearest reachable
     # ground 3.2-3.7 m away (edge step + inscribed radius), outside a 3 m square.
+    # 2026-12-09 (EXP_NAV_028): Dijkstra, not A*. With A* the potential stops spreading at the start, so the
+    # tolerance search found a cell with a "legal potential" whose path could not be traced back ("Failed to
+    # create a plan from potential when a legal potential was found"): the approach failed and the rover gave
+    # up 9.7 m from a pit-centre goal instead of driving to its nearest reachable ground (autonomy battery B5).
     GridBasedApproach:
       plugin: nav2_navfn_planner/NavfnPlanner
       tolerance: 5.0
-      use_astar: true
+      use_astar: false
       allow_unknown: true
 
 smoother_server:
