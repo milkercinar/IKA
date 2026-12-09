@@ -54,3 +54,25 @@ Dal `feature/start-lock-view` `5744927` = `origin/develop` `956fa37` + yalnız `
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav037/chain.sh 5744927`, `IKA-wt-lock`. Bir anda tek Gazebo. Ölçüm testi aynı ağaçta izlenmeyen dosya olarak durur, commit edilmez.
+
+## Sonuç (2026-12-09, çukur ×5 20:23–21:06, eğim ×5 21:06–21:43, dağ ×5 21:43–21:59; erken durduruldu) — **alınmadı**
+
+Kayıtlar `~/ika_r18_runs/nav037` (`reg_*`, `reg`, `layers/`). Aday `5744927`.
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| çukur ×5 | **5/5**; çukur en az 0.93 m, hendek en az 0.84 m, düşme 0, iz 0; `c_below_cliff` 5/5 | 5/5; 0.92 / 0.81; ≥ 2/5 |
+| eğim ×5 | **5/5** | ≥ 4/5 |
+| dağ ×5 | **3/5** | ≥ 4/5 |
+| K1 (çukur + eğim, 10 başlangıç) | başlangıçta dönüş reddi 0 | 0 |
+
+**Dağ koşuları:**
+- **Koşu 4:** iki hedef de `status 4`. Eve dönüşte araç gerçek hedefe 0.61 m uzaklıkta kaldı; sınır 0.60. Zirvede bir "önde engel" olayı ve 82 s; `develop`'ta 76–90 s ve olay yok.
+- **Koşu 5:** zirve `status 6`. Araç bir yan yamaçta kaldı: yuvarlanma −20° (eğim uyarısı ×6), "mapped hazard ahead" ×2, `spin` ve `backup` sonuçsuz. z 1.72 m, hedefe 5.64 m.
+- `develop`'un son 15 dağ koşusunda (EXP_NAV_030, EXP_NAV_033, EXP_LOC_006) zirve 15/15. Yan yamaç uyarısı ya da "önde engel" hiç yok.
+- **Yorum:** LiDAR'ın göremediği yan hücrelerin gölge sayılması yalnız başlangıcı kilitlemiyormuş. Dağda aracı aşağı tarafı görünmeyen yamaçlardan da uzak tutuyormuş. Kural her yerde kalkınca rota değişti.
+
+**Karar:**
+- Ön kayıt gereği aday alınmadı.
+- Dağ 3/5 ile sonuç artık değişemeyeceği için kalan liste ve 20 ölçüm koşusu koşulmadı (erken durdurma; ön kayıtta yazılı değildi, burada not edilir).
+- Mekanizma bulgusu (gölge, sensörün arkasında) geçerli. Daha dar bir aday EXP_NAV_039: kural yalnız başlangıç pozunun 1.5 m yakınında.
