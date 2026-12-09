@@ -58,6 +58,7 @@ from rcl_interfaces.msg import SetParametersResult
 from nav_msgs.msg import OccupancyGrid, Odometry
 import numpy as np
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
@@ -554,7 +555,9 @@ def main():
     node = RoverVehicle()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
+        # 2026-12-09: launch's SIGINT shuts the context down from outside; that is a normal stop, not a crash
+        # (every stop printed a traceback and "process has died", which hid real failures in the logs).
         pass
     except RuntimeError:
         # Humble rclpy can fail to take a message while the SIGINT handler tears
