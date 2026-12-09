@@ -49,3 +49,24 @@ Kaynak: 05:22 geçilebilirlik dökümü, `~/ika_r18_runs/auto1209/trav_0522.npz`
 - `GridBasedApproach` (NavFn Dijkstra), kapı ve güvenlik zinciri değişmez.
 - Görev seti ×1, `~/ika_r18_runs/smac1`. Yalnız şuna bakılır: rampa tepesi kilidi oluyor mu, planlayıcı süre/başarısızlık veriyor mu.
 - Bu tek koşu benimseme kanıtı değildir. Sonuç sahibin seçenekleri için yazılır.
+
+## Keşif sonucu (2026-12-09 16:21–16:24, sayılmaz)
+
+Kayıtlar `~/ika_r18_runs/smac1` (`bat_c1.log`, `bat_c1/B1.png`, `sim_c1.log`). Yığın `GridBased.plugin = nav2_smac_planner/SmacPlannerHybrid` ile kalktı.
+
+**B1 (uçurum dibi, rampadan dolanarak):** 92 s'de düştü (`GOAL_NOT_REACHED`, hedefe 11.1 m).
+- Smac yolu plato hendeğinin kenarına yapışık çizdi.
+- Araç hendeğe 0.5 m yaklaştı. Görev setinin G3 eşiği 0.81 m; NavFn ile bütün koşularda ≥ 1.11 m.
+- Kapı ileri ve dönüş komutlarını kesip aracı durdurdu ("forward zeroed (mapped hazard ahead at (9.0, −5.3))"); düşme yok.
+- RPP "collision ahead" 87 kez.
+
+**Karar:** keşif B1'den sonra durduruldu, Gazebo EXP_LOC_008'e bırakıldı.
+- Bu ayarlarla Smac Hybrid doğrudan takılacak bir çözüm değil. Maliyet alanlarını NavFn kadar dikkate almadan kenara sokuldu; güvenlik payını kapıya bıraktı.
+- Rampa kilidine ulaşılmadığı için Smac'in rampadaki davranışı ölçülmedi.
+
+## Sahip seçenekleri (rampa ve dağ boşluğu kilidi)
+
+- **(a)** Smac Hybrid / Lattice'i maliyet cezası ve ayak izi denetimiyle ayarlamak. Ayrı bir deney: birkaç keşif ve tam regresyon. Bugün denenen hâli kenara sokuldu.
+- **(b)** Kapının dönüş modeli: şu an her dönüş komutu yerinde dönüş gibi süpürülüyor. İleri giderken yay süpürmesiyle denetlemek rampada direksiyona izin verir. Güvenlik zinciri değişikliği; ADR ve sahip onayı gerekir.
+- **(c)** Eğim penceresinin basamağın öbür yanındaki zemini dışlaması. Rampa koridorunu ~0.8 m genişletir, ama çukur kenarındaki bandı da daraltır. 0.92 m çukur kuralına karşı ölçülmeli; güvenlik zinciri, sahip kararı.
+- **(d)** Görev planında rampayı tek şeritli yol saymak: rampanın iki ucuna ara hedef koyup araç rampadayken dönüş istememek. Operatör / görev düzeyi, kontrat değişmez.
