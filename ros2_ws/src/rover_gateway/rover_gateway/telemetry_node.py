@@ -138,6 +138,21 @@ class TelemetryGateway(Node):
         self.standoff_m = float(self.declare_parameter("impassable_goal_standoff_m", 1.3).value)
         self.standoff_search_m = float(self.declare_parameter("impassable_goal_search_m", 5.0).value)
         self.standoff_free_m = float(self.declare_parameter("impassable_goal_free_m", 0.6).value)
+        # EXP_NAV_035 option d (2026-12-09): no turn inside a narrow corridor. When Nav2's plan (/plan) for an operator
+        # goal runs at least corridor_min_length_m through a stretch narrower than 2 * corridor_turn_radius_m between
+        # lethal cells (the ramp: 1.6 m between its side bands), the rover is first sent to a point with turning room
+        # before it and then to one after it, both facing along it (commands.narrow_corridor_waypoints). On the ramp the
+        # map gate refused every turn and the rover locked there (EXP_NAV_034/035). 1.0 m = the padded footprint's
+        # farthest corner (0.87 + 0.1, nav2_simulation.yaml); room 1.3 m as the stand-off above. Corridors more than
+        # corridor_lookahead_m ahead wait until the rover is nearer (the map there is still being built).
+        # corridor_min_length_m 0 = off. Simulation placeholders derived from the placeholder footprint.
+        self.corridor_turn_m = float(self.declare_parameter("corridor_turn_radius_m", 1.0).value)
+        self.corridor_room_m = float(self.declare_parameter("corridor_room_m", 1.3).value)
+        self.corridor_min_m = float(self.declare_parameter("corridor_min_length_m", 1.5).value)
+        self.corridor_lead_m = float(self.declare_parameter("corridor_lead_m", 1.0).value)
+        self.corridor_lookahead_m = float(self.declare_parameter("corridor_lookahead_m", 8.0).value)
+        self.corridor_max = int(self.declare_parameter("corridor_max_waypoints", 6).value)
+        self.plan: tuple[PathMsg, float] | None = None  # Nav2's newest global plan, monotonic receipt time
         self.intake = commands.CommandIntake(contract, rover_id)
         self.inbox: queue.Queue = queue.Queue()
         self.navigate = ActionClient(self, NavigateToPose, "navigate_to_pose")
@@ -149,6 +164,10 @@ class TelemetryGateway(Node):
         self.traversability: OccupancyGrid | None = None
         self.create_subscription(OccupancyGrid, "/mapping/traversability",
                                  lambda msg: setattr(self, "traversability", msg), MAP_LATCHED)
+        if self.corridor_min_m > 0.0:
+            # Nav2 planner_server's own plan topic (also shown in RViz): read only, the planner is never called here.
+            self.create_subscription(PathMsg, "/plan", lambda msg: setattr(self, "plan", (msg, time.monotonic())), 1)
+            self.create_timer(1.0, self.check_corridor, clock=Clock())
         # ADR 2026-12-03: thinned live 3D map, only when the contract carries mapping_cloud (1.2.0).
         self.cloud: tuple[PointCloud2, str] | None = None
         self.cloud_voxel = float(self.declare_parameter("map_cloud_voxel_m", 0.2).value)
@@ -600,7 +619,8 @@ class TelemetryGateway(Node):
             self.set_mission("cancelled", "Replaced by a new mission", commands.ERR_PREEMPTED)
         self.mission = {"id": mission_id, "kind": "navigate", "state": "created", "progress": 0.0, "detail": detail,
                         "error_code": None, "goal": None, "initial_m": None, "target": (float(x), float(y)),
-                        "standoff": None}
+                        "standoff": None, "nav": None, "via": None, "last_via": None, "vias": 0, "seq": 0,
+                        "sent_at": 0.0}
         mission = self.mission
         standoff = self.standoff_for(mission["target"])
         if standoff is not None:
@@ -612,13 +632,62 @@ class TelemetryGateway(Node):
             x, y = standoff
         self.send_nav_goal(mission, x, y, yaw)
 
-    def send_nav_goal(self, mission: dict, x: float, y: float, yaw: float):
+    def send_nav_goal(self, mission: dict, x: float, y: float, yaw: float, via: bool = False):
+        """Send (x, y, yaw) to Nav2: the mission's goal (or stand-off point), or with via a corridor waypoint before it.
+        Each send gets a new sequence number; answers for an earlier send (a goal Nav2 preempted) are ignored."""
+        if not via:
+            mission["nav"] = (float(x), float(y), float(yaw))
+        mission["seq"] = seq = mission.get("seq", 0) + 1
+        mission["sent_at"] = time.monotonic()
         goal = NavigateToPose.Goal()
         goal.pose.header.frame_id = "map"  # zero stamp: latest transform
         goal.pose.pose.position.x, goal.pose.pose.position.y = float(x), float(y)
         goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(yaw / 2.0), math.cos(yaw / 2.0)
-        future = self.navigate.send_goal_async(goal, feedback_callback=lambda fb: self.on_feedback(mission, fb))
-        future.add_done_callback(lambda f: self.on_goal_response(mission, f))
+        future = self.navigate.send_goal_async(goal, feedback_callback=lambda fb: self.on_feedback(mission, seq, fb))
+        future.add_done_callback(lambda f: self.on_goal_response(mission, seq, f))
+
+    def check_corridor(self):
+        """EXP_NAV_035 option d: on the way to the mission's goal, a narrow corridor ahead on Nav2's plan is driven
+        between waypoints with turning room (commands.narrow_corridor_waypoints); one waypoint at a time, the
+        plan is read again after each."""
+        m = self.mission
+        if m is None or m.get("kind") != "navigate" or m["state"] != "running" or m.get("nav") is None:
+            return
+        if m["via"] is not None or m["vias"] >= self.corridor_max or self.plan is None or self.traversability is None:
+            return
+        path, received = self.plan
+        if received < m["sent_at"] or path.header.frame_id != "map" or len(path.poses) < 2:
+            return  # no plan yet for the goal now in Nav2
+        end = path.poses[-1].pose.position
+        if math.hypot(end.x - m["nav"][0], end.y - m["nav"][1]) > 0.5:
+            return  # a plan for another goal (e.g. Nav2's approach to an impassable one): left alone
+        grid = self.traversability
+        points = [(p.pose.position.x, p.pose.position.y) for p in path.poses]
+        try:
+            waypoints = commands.narrow_corridor_waypoints(
+                self.grid_origin(grid), grid.info.resolution, grid.info.width, grid.info.height, grid.data, points,
+                self.corridor_turn_m, self.corridor_room_m, self.corridor_min_m, self.corridor_lead_m)
+        except Exception as exc:  # noqa: BLE001 - never block a mission on the corridor check
+            self.get_logger().warn(f"corridor check failed ({exc}); goal kept", throttle_duration_sec=10.0)
+            return
+        with self.lock:
+            rover = None
+            if self.fresh("pose") and self.pose.header.frame_id == "map":
+                p = self.pose.pose.pose.position
+                rover = (p.x, p.y)
+        for x, y, yaw, along in waypoints:
+            if along > self.corridor_lookahead_m:
+                return
+            if rover is not None and math.hypot(x - rover[0], y - rover[1]) < 0.75:
+                continue  # already there
+            if m["last_via"] is not None and math.hypot(x - m["last_via"][0], y - m["last_via"][1]) < 0.75:
+                continue  # reached it already
+            m["via"] = (x, y, yaw)
+            m["vias"] += 1
+            self.get_logger().info(f"mission {m['id']}: narrow corridor ahead on the plan; waypoint ({x:.2f}, {y:.2f}) "
+                                   f"facing {math.degrees(yaw):.0f} deg first")
+            self.send_nav_goal(m, x, y, yaw, via=True)
+            return
 
     def grid_origin(self, grid) -> tuple[float, float, float]:
         o = grid.info.origin
@@ -644,10 +713,10 @@ class TelemetryGateway(Node):
             self.get_logger().warn(f"stand-off search failed ({exc}); sending the goal as given")
             return None
 
-    def on_goal_response(self, mission: dict, future):
+    def on_goal_response(self, mission: dict, seq: int, future):
         handle = future.result()
-        # "running": the goal re-sent after the stand-off point (EXP_NAV_031)
-        if mission is not self.mission or mission["state"] not in ("created", "running"):
+        # "running": the goal re-sent after the stand-off point (EXP_NAV_031) or a corridor waypoint
+        if mission is not self.mission or mission["state"] not in ("created", "running") or seq != mission["seq"]:
             if handle is not None and handle.accepted:
                 handle.cancel_goal_async()  # stopped or replaced before Nav2 answered
             return
@@ -658,20 +727,35 @@ class TelemetryGateway(Node):
         if mission["state"] == "created":
             self.set_mission("accepted", mission["detail"])
             self.set_mission("running", mission["detail"])
-        handle.get_result_async().add_done_callback(lambda f: self.on_result(mission, f))
+        handle.get_result_async().add_done_callback(lambda f: self.on_result(mission, seq, f))
 
-    def on_feedback(self, mission: dict, feedback_msg):
-        if mission is not self.mission or not self.mission_active():
+    def on_feedback(self, mission: dict, seq: int, feedback_msg):
+        if mission is not self.mission or not self.mission_active() or seq != mission["seq"]:
             return
         remaining = float(feedback_msg.feedback.distance_remaining)
+        if remaining > 0.0 and mission["via"] is not None and mission["nav"] is not None:
+            # to the corridor waypoint, then (straight-line) on to the goal
+            remaining += math.hypot(mission["nav"][0] - mission["via"][0], mission["nav"][1] - mission["via"][1])
         if remaining > 0.0:
             mission["initial_m"] = max(mission["initial_m"] or 0.0, remaining)
         mission["progress"] = commands.progress_percent(mission["initial_m"], remaining)
 
-    def on_result(self, mission: dict, future):
+    def on_result(self, mission: dict, seq: int, future):
         if mission is not self.mission or not self.mission_active():
             return  # already stopped/replaced: that state was published then
+        if seq != mission["seq"]:
+            return  # a goal Nav2 preempted for a corridor waypoint (or the goal after it)
         status = future.result().status
+        if mission["via"] is not None:
+            # A corridor waypoint: reached or not, the mission's own goal comes next; the plan is checked again from
+            # here. A waypoint Nav2 could not reach ends the corridor help for this mission (old behaviour).
+            mission["last_via"], mission["via"] = mission["via"], None
+            if status != GoalStatus.STATUS_SUCCEEDED:
+                mission["vias"] = self.corridor_max
+                self.get_logger().warn(f"mission {mission['id']}: corridor waypoint not reached "
+                                       f"(Nav2 status {status}); going on to the goal")
+            self.send_nav_goal(mission, *mission["nav"])
+            return
         if status == GoalStatus.STATUS_SUCCEEDED and mission.get("standoff") is not None:
             # EXP_NAV_031: at the stand-off point. If the goal is passable when seen from here, go on to it once;
             # otherwise the mission ends as before (GOAL_NOT_TRAVERSABLE), with room to turn for the next one.

@@ -775,3 +775,100 @@ def test_goal_passable_from_the_standoff_is_driven_to(bridge, contract):
     assert wait_for(lambda: any(m["state"] == "completed" for m in missions(gateway, contract, "nav-near")))
     final = nav2.goals[-1].pose.position
     assert (final.x, final.y) == (6.0, 6.0)
+
+
+# EXP_NAV_035 option d (2026-12-09): no turn inside a narrow corridor (the ramp between its lethal side bands).
+def _corridor_grid(free_width_m=1.6, x_range=(4.0, 8.0), res=0.2, n=80, centre_y=6.0, band_m=0.8):
+    """n x n grid at res from (0, 0): two lethal bands band_m wide along x_range, free_width_m apart around
+    centre_y (cell centres); the rest free."""
+    data = [0] * (n * n)
+    half = free_width_m / 2.0
+    for r in range(n):
+        for c in range(n):
+            x, y = (c + 0.5) * res, (r + 0.5) * res
+            if x_range[0] <= x <= x_range[1] and half < abs(y - centre_y) <= half + band_m:
+                data[r * n + c] = 100
+    return (0.0, 0.0, 0.0), res, n, n, data
+
+
+def _line(x0, x1, y=6.0, step=0.1):
+    n = int(round(abs(x1 - x0) / step))
+    return [(x0 + (x1 - x0) * k / n, y) for k in range(n + 1)]
+
+
+def _room(data, n, res, x, y):
+    """Distance (cell centres) from (x, y) to the nearest lethal cell."""
+    return min(math.hypot((c + 0.5) * res - x, (r + 0.5) * res - y)
+               for r in range(n) for c in range(n) if data[r * n + c] >= 100)
+
+
+def test_corridor_waypoints_before_and_after_a_narrow_lane_facing_along_it():
+    origin, res, n, _, data = _corridor_grid()
+    out = commands.narrow_corridor_waypoints(origin, res, n, n, data, _line(1.0, 12.0), 1.0, 1.3, 1.5, 1.0)
+    assert len(out) == 2
+    (xa, ya, yawa, sa), (xb, yb, yawb, sb) = out
+    assert xa < 4.0 - 0.9 and xb > 8.0 + 0.9 and abs(ya - 6.0) < 1e-6 and abs(yb - 6.0) < 1e-6
+    assert abs(yawa) < 0.05 and abs(yawb) < 0.05 and sa < sb
+    assert _room(data, n, res, xa, ya) >= 1.3 and _room(data, n, res, xb, yb) >= 1.3
+    # the other way round: same points, reversed order and heading
+    back = commands.narrow_corridor_waypoints(origin, res, n, n, data, _line(12.0, 1.0), 1.0, 1.3, 1.5, 1.0)
+    assert [round(w[0], 1) for w in back] == [round(xb, 1), round(xa, 1)]
+    assert all(abs(abs(w[2]) - math.pi) < 0.05 for w in back)
+
+
+def test_corridor_wide_enough_to_turn_or_short_gets_no_waypoint():
+    origin, res, n, _, data = _corridor_grid(free_width_m=2.4)
+    assert commands.narrow_corridor_waypoints(origin, res, n, n, data, _line(1.0, 12.0), 1.0, 1.3, 1.5, 1.0) == []
+    origin, res, n, _, data = _corridor_grid(x_range=(6.0, 7.0))  # a 1 m gap between two obstacles
+    assert commands.narrow_corridor_waypoints(origin, res, n, n, data, _line(1.0, 12.0), 1.0, 1.3, 1.5, 1.0) == []
+    origin, res, n, _, data = _corridor_grid()
+    assert commands.narrow_corridor_waypoints(origin, res, n, n, data, _line(1.0, 12.0), 1.0, 1.3, 0.0, 1.0) == []
+    assert commands.narrow_corridor_waypoints((0.0, 0.0, 0.2), res, n, n, data, _line(1.0, 12.0),
+                                              1.0, 1.3, 1.5, 1.0) == []
+
+
+def test_corridor_entry_left_out_inside_the_lane_and_exit_left_out_before_the_goal():
+    origin, res, n, _, data = _corridor_grid()
+    inside = commands.narrow_corridor_waypoints(origin, res, n, n, data, _line(5.0, 12.0), 1.0, 1.3, 1.5, 1.0)
+    assert len(inside) == 1 and inside[0][0] > 8.9  # started in the lane: only the way out
+    to_goal = commands.narrow_corridor_waypoints(origin, res, n, n, data, _line(1.0, 7.5), 1.0, 1.3, 1.5, 1.0)
+    assert len(to_goal) == 1 and to_goal[0][0] < 3.1  # goal in the lane: only the way in
+    # a turning room that cannot be found within max_shift: no waypoint on that side (the old behaviour there)
+    tight = commands.narrow_corridor_waypoints(origin, res, n, n, data, _line(1.0, 12.0), 1.0, 9.0, 1.5, 1.0)
+    assert tight == []
+
+
+def test_corridor_waypoint_is_driven_before_the_goal(bridge, contract):
+    """The plan to the goal runs through a narrow lane: Nav2 gets the point before the lane, then the goal; from
+    there the plan is read again and the point after the lane comes next, then the goal."""
+    gateway, nav2 = bridge
+    origin, res, n, _, data = _corridor_grid()
+    grid = OccupancyGrid()
+    grid.info.resolution, grid.info.width, grid.info.height = res, n, n
+    grid.info.origin.orientation.w = 1.0
+    grid.data = data
+    gateway.traversability = grid
+
+    def plan_from(x0):
+        path = PathMsg()
+        path.header.frame_id = "map"
+        for x, y in _line(x0, 99.0, step=0.5):
+            pose = PoseStamped()
+            pose.pose.position.x, pose.pose.position.y = x, y
+            path.poses.append(pose)
+        gateway.plan = (path, time.monotonic() + 0.01)
+
+    send(gateway, contract, "command_navigate", navigate_data("nav-lane", x=99.0, y=6.0))  # runs until replaced
+    assert wait_for(lambda: len(nav2.goals) >= 1)
+    plan_from(1.0)
+    assert wait_for(lambda: any(g.pose.position.x < 4.0 for g in nav2.goals))
+    entry = next(g.pose.position for g in nav2.goals if g.pose.position.x < 4.0)
+    assert abs(entry.y - 6.0) < 1e-6
+    assert wait_for(lambda: nav2.goals[-1].pose.position.x == 99.0 and len(nav2.goals) >= 3)  # on to the goal
+    plan_from(entry.x)
+    assert wait_for(lambda: any(8.9 < g.pose.position.x < 99.0 for g in nav2.goals))
+    assert wait_for(lambda: nav2.goals[-1].pose.position.x == 99.0 and len(nav2.goals) >= 5)
+    xs = [round(g.pose.position.x, 1) for g in nav2.goals]
+    assert xs[0] == 99.0 and xs[1] < 4.0 and xs[2] == 99.0 and 8.9 < xs[3] < 99.0 and xs[4] == 99.0, xs
+    states = [m["state"] for m in missions(gateway, contract, "nav-lane")]
+    assert "failed" not in states and "cancelled" not in states and states[-1] == "running", states

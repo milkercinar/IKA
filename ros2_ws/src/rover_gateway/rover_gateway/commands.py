@@ -281,6 +281,102 @@ def impassable_goal_standoff(origin: tuple[float, float, float], resolution: flo
     return float(cx.flat[i]), float(cy.flat[i])
 
 
+def narrow_corridor_waypoints(origin: tuple[float, float, float], resolution: float, width: int, height: int, data,
+                              path, turn_radius_m: float, room_m: float, min_length_m: float, lead_m: float,
+                              probe_m: float = 2.5, max_shift_m: float = 4.0, merge_gap_m: float = 0.6,
+                              keep_clear_m: float = 0.5) -> list[tuple[float, float, float, float]]:
+    """EXP_NAV_035 option d (2026-12-09): waypoints that keep the rover from turning inside a narrow corridor.
+
+    A corridor is a stretch of the planned path (map xy points, rover first) at least min_length_m long where the
+    free width across the path, lethal cell to lethal cell, is below 2 * turn_radius_m: the rover cannot turn in
+    place there (the ramp: 1.6 m between its 0.8 m lethal side bands, EXP_NAV_035). For each corridor an entry
+    point lead_m before it and an exit point lead_m after it, both on the path, moved further out (up to
+    max_shift_m) until they lie at least room_m from every lethal cell, so the rover turns there and drives the
+    corridor straight. Both face along the corridor. An entry closer than keep_clear_m to the path start (the
+    rover is at or in the corridor) or an exit closer than that to the path end (the goal) is left out.
+    Returns (x, y, yaw, path distance) in path order; [] when there is no corridor or the grid is rotated.
+    Only lethal cells bound a corridor; unknown cells do not (Nav2 plans through them).
+    """
+    import numpy as np
+    from scipy.ndimage import distance_transform_edt
+
+    ox, oy, yaw = origin
+    if abs(yaw) > 1e-6 or width <= 0 or height <= 0 or len(path) < 2 or min_length_m <= 0.0:
+        return []
+    grid = np.asarray(data, dtype=np.int16).reshape(height, width)
+    lethal = grid >= GRID_LETHAL
+    room = distance_transform_edt(~lethal) * resolution
+
+    def cell(x, y):
+        c, r = math.floor((x - ox) / resolution), math.floor((y - oy) / resolution)
+        return (r, c) if 0 <= c < width and 0 <= r < height else None
+
+    def is_lethal(x, y):
+        rc = cell(x, y)
+        return rc is not None and bool(lethal[rc])
+
+    def room_at(x, y):
+        rc = cell(x, y)
+        return float(room[rc]) if rc is not None else 0.0  # outside the grid: no known room
+
+    # The path resampled every half cell, with its arc length.
+    step = resolution / 2.0
+    raw = np.asarray(path, dtype=float).reshape(-1, 2)
+    seg = np.hypot(*np.diff(raw, axis=0).T)
+    s_raw = np.concatenate([[0.0], np.cumsum(seg)])
+    if s_raw[-1] < step:
+        return []
+    s = np.arange(0.0, s_raw[-1] + 1e-9, step)
+    pts = np.column_stack([np.interp(s, s_raw, raw[:, 0]), np.interp(s, s_raw, raw[:, 1])])
+    # Direction over +-0.4 m of path, so a cell-stepped path does not swing the normal.
+    k = max(1, int(round(0.4 / step)))
+    ahead = pts[np.minimum(np.arange(len(pts)) + k, len(pts) - 1)]
+    behind = pts[np.maximum(np.arange(len(pts)) - k, 0)]
+    d = ahead - behind
+    d /= np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9)[:, None]
+    normal = np.column_stack([-d[:, 1], d[:, 0]])
+
+    def free_side(i, sign):
+        for r in np.arange(step, probe_m + 1e-9, step):
+            x, y = pts[i] + sign * r * normal[i]
+            if is_lethal(x, y):
+                return r
+        return math.inf
+
+    narrow = np.array([free_side(i, 1.0) + free_side(i, -1.0) < 2.0 * turn_radius_m for i in range(len(pts))])
+    # Runs of narrow points; gaps up to merge_gap_m are bridged (a wider spot between two bands).
+    runs, i = [], 0
+    while i < len(pts):
+        if not narrow[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(pts) and narrow[j + 1]:
+            j += 1
+        if runs and s[i] - s[runs[-1][1]] <= merge_gap_m:
+            runs[-1][1] = j
+        else:
+            runs.append([i, j])
+        i = j + 1
+    out = []
+    for i0, i1 in runs:
+        if s[i1] - s[i0] < min_length_m:
+            continue
+        axis = pts[i1] - pts[i0]
+        heading = math.atan2(axis[1], axis[0])
+        for sign, s_from in ((-1.0, s[i0]), (1.0, s[i1])):
+            target = s_from + sign * lead_m
+            while abs(target - s_from) <= max_shift_m + 1e-9 and keep_clear_m <= target <= s[-1] - keep_clear_m:
+                j = min(int(round(target / step)), len(pts) - 1)
+                x, y = pts[j]
+                if not narrow[j] and room_at(x, y) >= room_m:
+                    out.append((float(x), float(y), heading, float(s[j])))
+                    break
+                target += sign * step
+    out.sort(key=lambda w: w[3])
+    return out
+
+
 def nav_abort_reason(has_map: bool, goal_value: int | None, distance_m: float | None) -> tuple[str, str]:
     """(error_code, detail) for an aborted operator goal (ADR 2026-12-03).
 
