@@ -122,6 +122,10 @@ class MapProjection(Node):
         self.ground_below_base = param("ground_below_base_m", 0.12)  # base_link above the ground it stands on
         self.step_range = param("step_range_m", 6.0)
         self.ground_min_share = param("ground_min_share", 0.1)
+        # EXP_NAV_029 (2026-12-09): the ground vote runs on aged copies of the scan counts; a cell's counts are
+        # halved each time it has been observed this many more times by near returns (within step_range_m).
+        # 0 = off (the vote uses every scan since the start, as before).
+        self.recent_halving = int(param("ground_vote_halving_scans", 0))
         self.overhead_above_base = param("overhead_above_base_m", 0.5)
         self.ground_tan = math.tan(math.radians(param("ground_max_slope_deg", 40.0)))
         self.slope_cost_scale = param("slope_cost_scale", 0.5)
@@ -225,6 +229,10 @@ class MapProjection(Node):
         self.near_lowest = np.full((self.cells, self.cells), np.inf, dtype=np.float32)
         self.voxel_scans = np.zeros((self.cells, self.cells, self.bins), dtype=np.uint16)
         self.cell_scans = np.zeros((self.cells, self.cells), dtype=np.uint16)
+        if self.recent_halving > 0:  # EXP_NAV_029: aged counts for the ground vote only
+            self.recent_voxel_scans = np.zeros_like(self.voxel_scans)
+            self.recent_cell_scans = np.zeros_like(self.cell_scans)
+            self.recent_seen = np.zeros((self.cells, self.cells), dtype=np.uint16)
         self.in_view = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with the cell in the near view
         self.driven = np.zeros((self.cells, self.cells), dtype=bool)       # under the body at some pose
         self.too_steep = np.zeros((self.cells, self.cells), dtype=bool)    # slope-lethal, with hysteresis
@@ -346,6 +354,12 @@ class MapProjection(Node):
         flat_voxels, flat_cells = self.voxel_scans.reshape(-1), self.cell_scans.reshape(-1)
         flat_voxels[voxels] = np.minimum(flat_voxels[voxels].astype(np.int32) + 1, 65000)
         flat_cells[cells] = np.minimum(flat_cells[cells].astype(np.int32) + 1, 65000)
+        if self.recent_halving > 0:
+            flat_voxels, flat_cells = self.recent_voxel_scans.reshape(-1), self.recent_cell_scans.reshape(-1)
+            flat_voxels[voxels] = np.minimum(flat_voxels[voxels].astype(np.int32) + 1, 65000)
+            flat_cells[cells] = np.minimum(flat_cells[cells].astype(np.int32) + 1, 65000)
+            th.halve_seen_cells(self.recent_voxel_scans, self.recent_cell_scans, self.recent_seen,
+                                np.unique(iy[close] * self.cells + ix[close]), self.recent_halving)
 
     def register_height(self, near_map):
         """Ground-anchored height registration (R18): moves z_offset so this scan's near ground (in map,
@@ -400,6 +414,11 @@ class MapProjection(Node):
         # R16: the ground surface is voted (lowest voxel seen in enough scans), not the raw minimum.
         lowest = th.voted_lowest(self.voxel_scans, self.cell_scans, self.z_min, self.z_bin, self.min_voxel_scans,
                                  self.ground_min_share, self.lowest)
+        if self.recent_halving > 0:
+            # EXP_NAV_029: the vote over the aged counts; cells without a qualifying recent voxel keep the vote
+            # over every scan.
+            lowest = th.voted_lowest(self.recent_voxel_scans, self.recent_cell_scans, self.z_min, self.z_bin,
+                                     self.min_voxel_scans, self.ground_min_share, self.lowest, fallback=lowest)
         # EXP_TERRAIN_009: narrow gaps the tracks span become ground at the level of their edges before anything
         # else, so neither their edges (steps, an obstacle band measured from the gap floor) nor their interior
         # (shadow, slope) is lethal; they get bridge_cost below.

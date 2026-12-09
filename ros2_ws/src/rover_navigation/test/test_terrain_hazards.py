@@ -589,3 +589,69 @@ def test_negative_margin_from_shadows_and_off_by_default():
     m = th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.2)
     assert m[10, 11] and m[9, 10] and not m[10, 12]
     assert not th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.0).any()
+
+
+# EXP_NAV_029 (2026-12-09): aged counts for the ground vote.
+def _cell_counts(bins=10):
+    return (np.zeros((3, 3, bins), dtype=np.uint16), np.zeros((3, 3), dtype=np.uint16),
+            np.zeros((3, 3), dtype=np.uint16))
+
+
+def _observe(voxels, cells, seen, iy, ix, iz, every):
+    voxels[iy, ix, iz] += 1
+    cells[iy, ix] += 1
+    return th.halve_seen_cells(voxels, cells, seen, np.array([iy * 3 + ix]), every)
+
+
+def test_halve_seen_cells_halves_after_every_observations_only_there():
+    voxels, cells, seen = _cell_counts()
+    voxels[0, 0, 2] = 40  # a cell out of view keeps its counts
+    cells[0, 0] = 40
+    for k in range(9):
+        assert _observe(voxels, cells, seen, 1, 1, 3, every=10) == 0
+    assert voxels[1, 1, 3] == 9
+    assert _observe(voxels, cells, seen, 1, 1, 3, every=10) == 1
+    assert voxels[1, 1, 3] == 5 and cells[1, 1] == 5 and seen[1, 1] == 0
+    assert voxels[0, 0, 2] == 40 and cells[0, 0] == 40
+
+
+def test_halve_seen_cells_off_changes_nothing():
+    voxels, cells, seen = _cell_counts()
+    voxels[1, 1, 3] = cells[1, 1] = 7
+    assert th.halve_seen_cells(voxels, cells, seen, np.array([4]), 0) == 0
+    assert voxels[1, 1, 3] == 7 and seen[1, 1] == 0
+
+
+def test_aged_vote_follows_the_current_registration():
+    """A ramp-edge cell: early scans (drifted pose) put ground returns in it, later scans only the ramp top.
+    The vote over every scan keeps the ground (a false step); the aged vote moves to the ramp top."""
+    z_min, z_bin, every = -2.0, 0.1, 10
+    voxels, cells, seen = _cell_counts(bins=30)
+    full_v, full_c = np.zeros_like(voxels), np.zeros_like(cells)
+    ground, top = 3, 15  # voxel indices: z -1.7 and -0.5
+    for k in range(60):
+        iz = ground if k < 20 else top
+        for v, c in ((voxels, cells), (full_v, full_c)):
+            v[1, 1, iz] += 1
+            c[1, 1] += 1
+        th.halve_seen_cells(voxels, cells, seen, np.array([4]), every)
+    raw = np.full((3, 3), np.inf, dtype=np.float32)
+    raw[1, 1] = z_min + ground * z_bin
+    full = th.voted_lowest(full_v, full_c, z_min, z_bin, 2, 0.1, raw)
+    aged = th.voted_lowest(voxels, cells, z_min, z_bin, 2, 0.1, raw, fallback=full)
+    assert full[1, 1] == pytest.approx(-1.7)
+    assert aged[1, 1] == pytest.approx(-0.5)
+
+
+def test_aged_vote_falls_back_on_the_full_vote_not_the_raw_lowest():
+    z_min, z_bin = -2.0, 0.1
+    voxels, cells, _ = _cell_counts(bins=30)
+    voxels[1, 1, 15] = 1  # one recent scan only: nothing qualifies (min_scans 2)
+    cells[1, 1] = 1
+    raw = np.full((3, 3), np.inf, dtype=np.float32)
+    raw[1, 1] = -1.7  # a single low outlier long ago
+    full = np.full((3, 3), np.nan, dtype=np.float32)
+    full[1, 1] = -0.5
+    aged = th.voted_lowest(voxels, cells, z_min, z_bin, 2, 0.1, raw, fallback=full)
+    assert aged[1, 1] == pytest.approx(-0.5)
+    assert th.voted_lowest(voxels, cells, z_min, z_bin, 2, 0.1, raw)[1, 1] == pytest.approx(-1.7)

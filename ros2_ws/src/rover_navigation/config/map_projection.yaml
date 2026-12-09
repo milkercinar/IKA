@@ -66,6 +66,9 @@ map_projection:
     overhead_above_base_m: 0.5   # canopy fallback only for local ground this far above base_link (R16)
     ground_max_slope_deg: 40.0   # local ground follows surfaces up to this slope (R16: ramps are not obstacles)
     ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)
+    # EXP_NAV_029 candidate (2026-12-09): the ground vote runs on counts halved each time a cell has been seen this
+    # many more times by near returns, so it follows the current registration (0 = every scan since the start).
+    ground_vote_halving_scans: 20
     step_range_m: 6.0            # step hazards only from returns this close (tilt errors grow with range)
     shadow_range_min_m: 1.0
     shadow_range_max_m: 4.0
