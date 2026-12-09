@@ -120,6 +120,8 @@ class MapProjection(Node):
         # EXP_NAV_037: the near view counts only cells in front of the LiDAR's mount plane (its x in base_link from
         # TF, minus this value); < 0 = off (the whole sector, as before).
         self.shadow_behind_sensor = float(param("shadow_view_behind_sensor_m", -1.0))
+        # EXP_NAV_039: ... only within this radius of the start pose; <= 0 = everywhere (EXP_NAV_037).
+        self.shadow_behind_start_r = float(param("shadow_view_behind_sensor_start_radius_m", 0.0))
         # EXP_NAV_005 (adopted 2026-12-04): remember shadows until the cell returns or is driven (terrain_hazards.keep_shadows).
         self.shadow_memory_on = bool(param("shadow_memory", False))
         self.ground_below_base = param("ground_below_base_m", 0.12)  # base_link above the ground it stands on
@@ -320,8 +322,10 @@ class MapProjection(Node):
             self.start_pose = self.base_pose
         min_forward = (float(base_from_sensor[0, 3]) - self.shadow_behind_sensor
                        if self.shadow_behind_sensor >= 0.0 else None)
+        only_near = ((self.start_pose[0], self.start_pose[1], self.shadow_behind_start_r)
+                     if min_forward is not None and self.shadow_behind_start_r > 0.0 else None)
         view = th.view_sector(self.cx, self.cy, bx, by, byaw, self.shadow_r_min, self.shadow_r_max, self.shadow_half_fov,
-                              min_forward)
+                              min_forward, only_near)
         self.in_view[view] = np.minimum(self.in_view[view].astype(np.int32) + 1, 65000)
         self.driven |= th.footprint_cells(self.cx, self.cy, bx, by, byaw, self.self_box_min[:2], self.self_box_max[:2])
         in_base = xyz @ base_from_sensor[:3, :3].T + base_from_sensor[:3, 3]

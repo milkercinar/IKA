@@ -78,13 +78,14 @@ def test_view_sector_min_forward_drops_only_the_cells_behind_the_sensor_plane():
                           & (2.0 - cy >= 0.68))
 
 
-def _turn_then_drive(min_forward):
+def _turn_then_drive(min_forward, only_near=None, at=(0.0, 0.0)):
     """Start lock (probe039 run 2): the rover turns in place from 0 to -96 deg at the start, then drives 0.15 m.
     The LiDAR returns ground from 0.6 m ahead of base_link at each pose; cells beside the start hull are never
     seen. Returns the shadow cells as rounded (x, y)."""
     cx, cy = th.cell_centres((60, 60), -6.0, RES)
-    poses = [(0.0, 0.0, math.radians(a)) for a in range(0, -97, -4)] + [(0.0, 0.0, math.radians(-96))] * 3 \
-        + [(0.03 * k / 5, -0.15 * k / 5, math.radians(-96)) for k in range(1, 6)]
+    ax, ay = at
+    poses = [(ax, ay, math.radians(a)) for a in range(0, -97, -4)] + [(ax, ay, math.radians(-96))] * 3 \
+        + [(ax + 0.03 * k / 5, ay - 0.15 * k / 5, math.radians(-96)) for k in range(1, 6)]
     observed = np.zeros(cx.shape, dtype=bool)
     driven = np.zeros(cx.shape, dtype=bool)
     views = np.zeros(cx.shape, dtype=np.int32)
@@ -93,7 +94,7 @@ def _turn_then_drive(min_forward):
         observed |= (ahead >= 0.6) & (np.hypot(cx - x, cy - y) <= 6.0)
         driven |= th.footprint_cells(cx, cy, x, y, yaw, (-0.7, -0.44), (0.9, 0.44))
         for _ in range(2):
-            views += th.view_sector(cx, cy, x, y, yaw, 1.0, 4.0, math.radians(60.0), min_forward)
+            views += th.view_sector(cx, cy, x, y, yaw, 1.0, 4.0, math.radians(60.0), min_forward, only_near)
     shadow = th.shadow_hazard(observed, views, driven, 3, low_edge=observed)
     return {(round(float(cx[i, j]), 1), round(float(cy[i, j]), 1)) for i, j in zip(*np.where(shadow))}
 
@@ -101,6 +102,15 @@ def _turn_then_drive(min_forward):
 def test_turning_at_the_start_makes_no_shadow_behind_the_sensor_plane():
     assert _turn_then_drive(None) == {(-0.9, -0.5)}   # the start-lock cell of probe039 run 2
     assert _turn_then_drive(0.68) == set()
+
+
+def test_start_radius_limits_the_sensor_plane_rule_to_the_start():
+    """EXP_NAV_039: near the start pose as EXP_NAV_037; 4 m away the same turn gives the old shadow (the
+    sector unchanged there, as on the mountain flanks)."""
+    assert _turn_then_drive(0.68, (0.0, 0.0, 1.5)) == set()
+    assert _turn_then_drive(None, at=(-4.0, 2.0)) == {(-4.9, 1.5)}
+    assert _turn_then_drive(0.68, (0.0, 0.0, 1.5), at=(-4.0, 2.0)) == {(-4.9, 1.5)}
+    assert _turn_then_drive(0.68, at=(-4.0, 2.0)) == set()   # everywhere (EXP_NAV_037)
 
 
 def test_a_drop_ahead_is_still_a_shadow_with_min_forward():

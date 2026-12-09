@@ -77,6 +77,10 @@ map_projection:
     # behind that plane: turned in place, a never-seen cell there counted as looked at, became a shadow and with its
     # margin locked the rover's turns at the start (probe039 run 2; 5 of 48 runs since EXP_NAV_025). -1 = off.
     shadow_view_behind_sensor_m: 0.0
+    # EXP_NAV_039: ... only within this radius of the start pose (the ground the rover was placed on and beside, never
+    # seen; the in-place turn there sweeps ~1.0 m). Applied everywhere (EXP_NAV_037) it also removed the side shadows
+    # that kept the rover off the mountain flanks: summit 3/5, roll 20 deg on a flank (develop 15/15, none).
+    shadow_view_behind_sensor_start_radius_m: 1.5
     # EXP_NAV_005 (adopted 2026-12-04, Oğuzhan): a shadow stays a shadow until its cell returns or is driven. The shadow test depends
     # on the rover's level, so the far edge of a 25 deg platform was a drop from the top and "occluded" from the
     # foot; the rover climbed, turned back and climbed again (EXP_NAV_004).
