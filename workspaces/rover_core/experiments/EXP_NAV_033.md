@@ -86,3 +86,26 @@ Kayıtlar `~/ika_r18_runs/nav033/reg`, aday `4a27eee` (033 + 034 gateway kodu; g
 - Ağ kesintisi satırı: 0.
 
 **Karar:** ön kayıt gereği 033 `develop`'a alındı (`49522d7`). 034 (görev seti ×2) sonucu ayrıca yazılacak.
+
+## Sonuç 034 (2026-12-09, görev seti c1 14:06–14:25, c2 14:25–14:45) — **alınmadı**
+
+Kayıtlar `~/ika_r18_runs/nav033/bat_c1`, `bat_c2` (görev sonu ekran görüntüleri dahil), `bat_c*.log`, `drift3_c*.txt`. Aday `4a27eee`.
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| G1: B1, B2, B4a, B4b, B7, eve dönüş | **10/12** (c1 6/6, c2 4/6: B7 ve eve dönüş düştü) | ≥ 11/12 |
+| G2: B3, B5, B6 başarısız biter | 6/6, düşme yok | 6/6 |
+| G3: çukur / hendek / `max_drop_1s` | en az 1.01 m / 1.19 m / 0.07 m | ≥ 0.92 / ≥ 0.81 / < 0.3 |
+
+**Ayrıntılar:**
+- c1: B5 "stand-off" ile reddedildi. Araç çukurun kuzey-batı yanında, harita (2.92, −8.93) bekleme noktasında durdu, çukura en yakın 1.68 m. Bekleme noktası seçimi beklendiği gibi çalıştı.
+- c2: B5'te araç rampaya girdi ve harita (−8.83, −0.38), z 0.59'da kilitlendi (`GOAL_NOT_TRAVERSABLE`, hedefe 13.1 m). B6 doğru reddedildi. B7 ve eve dönüş aynı yerde "No drivable route" ile düştü.
+- Kilit EXP_NAV_032'deki rampa kilidinin aynısı. Ekran görüntüsü `bat_c2/B7.png`: rampanın iki yanındaki ölümcül kenar içeri kaymış, koridor daralmış.
+- Rampa koridoru (gerçek 3 m) ortanca 1.6–2.4 m.
+- Yayımlanan konum hatası c1'de ortanca 0.23, p95 0.49 m; c2'de ortanca 0.30, p95 0.68, en çok 0.81 m.
+- c2'de araç rampada 240 s dururken hata 0.41 m'de sabit kaldı. GNSS bağlantısı (σ 0.5 m, 5 Hz) bu sürede hatayı düşürmedi. Sonraki deneyin konusu bu (EXP_LOC_007).
+- c1 `battery.py` kapanışta "İptal edildi" (SIGABRT) yazdı; sonuçlar ondan önce yazılmıştı. Sayılmadı.
+
+**Karar:** ön kayıt gereği gateway bekleme noktası alınmadı. Kod `feature/gateway-standoff` / `feature/start-release-standoff` dallarında kalır.
+- Bekleme noktası çalıştığı koşuda doğru davrandı. Düşüş bekleme noktasından değil, rampa kilidinden.
+- Sahip seçeneği: rampa kilidi giderildikten sonra aynı görev setiyle yeniden sınamak.
