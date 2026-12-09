@@ -102,7 +102,8 @@ Kayıtlar `~/ika_r18_runs/nav033/bat_c1`, `bat_c2` (görev sonu ekran görüntü
 - c2: B5'te araç rampaya girdi ve harita (−8.83, −0.38), z 0.59'da kilitlendi (`GOAL_NOT_TRAVERSABLE`, hedefe 13.1 m). B6 doğru reddedildi. B7 ve eve dönüş aynı yerde "No drivable route" ile düştü.
 - Kilit EXP_NAV_032'deki rampa kilidinin aynısı. Ekran görüntüsü `bat_c2/B7.png`: rampanın iki yanındaki ölümcül kenar içeri kaymış, koridor daralmış.
 - Rampa koridoru (gerçek 3 m) ortanca 1.6–2.4 m.
-- Yayımlanan konum hatası c1'de ortanca 0.23, p95 0.49 m; c2'de ortanca 0.30, p95 0.68, en çok 0.81 m.
+- Yayımlanan konum hatası, her koşunun kendi zaman penceresinde: c1'de ortanca 0.21, p95 0.49, en çok 0.70 m; c2'de ortanca 0.28, p95 0.68, en çok 0.81 m.
+- Düzeltme (14:52): ilk yazılan 0.23 / 0.30 ortancaları pencere dışı satırları da içeriyordu. `drift_log3` kaydedicileri koşu bitince öldürülmemişti ve son satırı tekrar yazmaya devam etti. Sonuç ve karar değişmez.
 - c2'de araç rampada 240 s dururken hata 0.41 m'de sabit kaldı. GNSS bağlantısı (σ 0.5 m, 5 Hz) bu sürede hatayı düşürmedi. Sonraki deneyin konusu bu (EXP_LOC_007).
 - c1 `battery.py` kapanışta "İptal edildi" (SIGABRT) yazdı; sonuçlar ondan önce yazılmıştı. Sayılmadı.
 

@@ -55,6 +55,10 @@
 
 **Karar:** L1, G2, G3 ve standart regresyonun hepsi geçerse aday `develop`'a alınır. G1 ayrıca yazılır.
 
+**Düzeltme (2026-12-09 14:52, veriden önce; eşikler değişmedi):**
+- L1'deki EXP_NAV_034 karşılaştırma rakamları pencere dışı satırları içeriyordu. Koşu penceresiyle: c1 0.21 / 0.49, c2 0.28 / 0.68 m.
+- Bu deneyde L1 her koşunun kendi zaman penceresiyle hesaplanır (`win_c*.txt`, `eval_loc007.py`).
+
 ## Ortam
 
 - Zincir `~/ika_r18_runs/loc007/chain.sh`, `IKA-wt-pits` (`feature/gnss-start-anchor`). Bir anda tek Gazebo.
