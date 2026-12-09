@@ -130,6 +130,14 @@ class TelemetryGateway(Node):
 
         # Command slice: paho thread parses/validates, the ROS thread executes.
         self.home = commands.parse_home(self.declare_parameter("home_xy", "").value)
+        # EXP_NAV_031 (2026-12-09): an operator goal whose /mapping/traversability cell is lethal is first driven to a
+        # stand-off point with room to turn in place: the nearest known-free cell at least this far (cell centres)
+        # from every lethal cell. 1.3 m = the padded footprint's farthest corner (0.87 + 0.1, nav2_simulation.yaml)
+        # + half a cell + one cell for rim cells marked only from near range (EXP_NAV_027). 0 = off (Nav2's own
+        # nearest-reachable fallback, as before). Simulation placeholder derived from the placeholder footprint.
+        self.standoff_m = float(self.declare_parameter("impassable_goal_standoff_m", 1.3).value)
+        self.standoff_search_m = float(self.declare_parameter("impassable_goal_search_m", 5.0).value)
+        self.standoff_free_m = float(self.declare_parameter("impassable_goal_free_m", 0.6).value)
         self.intake = commands.CommandIntake(contract, rover_id)
         self.inbox: queue.Queue = queue.Queue()
         self.navigate = ActionClient(self, NavigateToPose, "navigate_to_pose")
@@ -590,19 +598,56 @@ class TelemetryGateway(Node):
         elif self.mission_active():
             # Nav2 preempts the running goal; its late result is ignored below.
             self.set_mission("cancelled", "Replaced by a new mission", commands.ERR_PREEMPTED)
+        self.mission = {"id": mission_id, "kind": "navigate", "state": "created", "progress": 0.0, "detail": detail,
+                        "error_code": None, "goal": None, "initial_m": None, "target": (float(x), float(y)),
+                        "standoff": None}
+        mission = self.mission
+        standoff = self.standoff_for(mission["target"])
+        if standoff is not None:
+            # EXP_NAV_031: face the goal from the stand-off point; the goal is checked again on arrival.
+            mission["standoff"] = standoff
+            yaw = math.atan2(y - standoff[1], x - standoff[0])
+            self.get_logger().info(f"mission {mission_id}: goal ({x:.2f}, {y:.2f}) is impassable on the traversability "
+                                   f"map; driving to the stand-off point ({standoff[0]:.2f}, {standoff[1]:.2f})")
+            x, y = standoff
+        self.send_nav_goal(mission, x, y, yaw)
+
+    def send_nav_goal(self, mission: dict, x: float, y: float, yaw: float):
         goal = NavigateToPose.Goal()
         goal.pose.header.frame_id = "map"  # zero stamp: latest transform
         goal.pose.pose.position.x, goal.pose.pose.position.y = float(x), float(y)
         goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(yaw / 2.0), math.cos(yaw / 2.0)
-        self.mission = {"id": mission_id, "kind": "navigate", "state": "created", "progress": 0.0, "detail": detail,
-                        "error_code": None, "goal": None, "initial_m": None, "target": (float(x), float(y))}
-        mission = self.mission
         future = self.navigate.send_goal_async(goal, feedback_callback=lambda fb: self.on_feedback(mission, fb))
         future.add_done_callback(lambda f: self.on_goal_response(mission, f))
 
+    def grid_origin(self, grid) -> tuple[float, float, float]:
+        o = grid.info.origin
+        yaw = math.atan2(2.0 * (o.orientation.w * o.orientation.z + o.orientation.x * o.orientation.y),
+                         1.0 - 2.0 * (o.orientation.y ** 2 + o.orientation.z ** 2))
+        return o.position.x, o.position.y, yaw
+
+    def standoff_for(self, target: tuple[float, float]) -> tuple[float, float] | None:
+        """EXP_NAV_031: the stand-off point for a goal whose traversability cell is lethal, else None."""
+        grid = self.traversability
+        if grid is None or self.standoff_m <= 0.0:
+            return None
+        rover = None
+        with self.lock:
+            if self.fresh("pose") and self.pose.header.frame_id == "map":
+                p = self.pose.pose.pose.position
+                rover = (p.x, p.y)
+        try:
+            return commands.impassable_goal_standoff(self.grid_origin(grid), grid.info.resolution, grid.info.width,
+                                                     grid.info.height, grid.data, target, rover, self.standoff_m,
+                                                     self.standoff_search_m, self.standoff_free_m)
+        except Exception as exc:  # noqa: BLE001 - never block a mission on the stand-off search
+            self.get_logger().warn(f"stand-off search failed ({exc}); sending the goal as given")
+            return None
+
     def on_goal_response(self, mission: dict, future):
         handle = future.result()
-        if mission is not self.mission or mission["state"] != "created":
+        # "running": the goal re-sent after the stand-off point (EXP_NAV_031)
+        if mission is not self.mission or mission["state"] not in ("created", "running"):
             if handle is not None and handle.accepted:
                 handle.cancel_goal_async()  # stopped or replaced before Nav2 answered
             return
@@ -610,8 +655,9 @@ class TelemetryGateway(Node):
             self.set_mission("failed", "Nav2 rejected the goal", commands.ERR_NAV2_REJECTED)
             return
         mission["goal"] = handle
-        self.set_mission("accepted", mission["detail"])
-        self.set_mission("running", mission["detail"])
+        if mission["state"] == "created":
+            self.set_mission("accepted", mission["detail"])
+            self.set_mission("running", mission["detail"])
         handle.get_result_async().add_done_callback(lambda f: self.on_result(mission, f))
 
     def on_feedback(self, mission: dict, feedback_msg):
@@ -626,7 +672,23 @@ class TelemetryGateway(Node):
         if mission is not self.mission or not self.mission_active():
             return  # already stopped/replaced: that state was published then
         status = future.result().status
-        if status == GoalStatus.STATUS_SUCCEEDED:
+        if status == GoalStatus.STATUS_SUCCEEDED and mission.get("standoff") is not None:
+            # EXP_NAV_031: at the stand-off point. If the goal is passable when seen from here, go on to it once;
+            # otherwise the mission ends as before (GOAL_NOT_TRAVERSABLE), with room to turn for the next one.
+            target, standoff = mission["target"], mission["standoff"]
+            mission["standoff"] = None
+            value = self.goal_value(target)
+            if value is not None and 0 <= value < commands.GRID_LETHAL:
+                self.get_logger().info(f"mission {mission['id']}: goal passable from the stand-off point; going on")
+                self.send_nav_goal(mission, target[0], target[1],
+                                   math.atan2(target[1] - standoff[1], target[0] - standoff[0]))
+                return
+            code, detail = self.abort_reason(target)
+            if code == commands.ERR_GOAL_NOT_TRAVERSABLE:
+                detail = detail.replace("the rover drove as close as it could",
+                                        "the rover stopped at a stand-off point with room to turn")
+            self.set_mission("failed", detail, code)
+        elif status == GoalStatus.STATUS_SUCCEEDED:
             self.set_mission("completed", "Target reached", progress=100.0)
         elif status == GoalStatus.STATUS_CANCELED:
             self.set_mission("cancelled", "Nav2 goal cancelled")
@@ -635,16 +697,17 @@ class TelemetryGateway(Node):
             self.get_logger().warn(f"mission {mission['id']}: Nav2 status {status}, {code}: {detail}")
             self.set_mission("failed", detail, code)
 
+    def goal_value(self, target: tuple[float, float]) -> int | None:
+        grid = self.traversability
+        if grid is None:
+            return None
+        return commands.grid_value(self.grid_origin(grid), grid.info.resolution, grid.info.width, grid.info.height,
+                                   grid.data, target[0], target[1])
+
     def abort_reason(self, target: tuple[float, float]) -> tuple[str, str]:
         """ADR 2026-12-03: why Nav2 gave up, from the traversability grid at the goal and the rover pose."""
         grid = self.traversability
-        value = None
-        if grid is not None:
-            o = grid.info.origin
-            yaw = math.atan2(2.0 * (o.orientation.w * o.orientation.z + o.orientation.x * o.orientation.y),
-                             1.0 - 2.0 * (o.orientation.y ** 2 + o.orientation.z ** 2))
-            value = commands.grid_value((o.position.x, o.position.y, yaw), grid.info.resolution, grid.info.width,
-                                        grid.info.height, grid.data, target[0], target[1])
+        value = self.goal_value(target)
         distance = None
         with self.lock:
             if self.fresh("pose") and self.pose.header.frame_id == "map":
