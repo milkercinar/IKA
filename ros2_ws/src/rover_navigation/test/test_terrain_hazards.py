@@ -360,6 +360,27 @@ def test_release_own_footprint_frees_only_the_cells_under_the_grown_body_box():
     assert (turned[ahead] == 100).all()                                  # yawed body box: ahead is beside it
 
 
+def test_start_pose_release_frees_the_cell_beside_the_start_hull_after_the_first_turn():
+    """EXP_NAV_033: start lock (EXP_NAV_028 slopes 2, EXP_NAV_031 pit 3). A cell beside the start hull's rear right
+    corner is lethal; the rover turned right ~90 deg and moved 0.28 m. The release at the current pose no longer
+    covers it (it now lies beside the hull side, in the padded turning sweep); the one at the start pose does."""
+    res, n = 0.2, 30
+    cx, cy = th.cell_centres((n, n), -3.0, res)
+    box_min, box_max = [-0.7, -0.44], [0.9, 0.44]                   # map_projection self_box defaults
+    corner = (np.abs(cx + 0.7) < 0.05) & (np.abs(cy + 0.5) < 0.05)  # beside the start hull's rear right corner
+    now = (0.0, -0.28, -math.pi / 2)
+    trav = np.zeros((n, n), dtype=np.int8)
+    trav[corner] = 100
+    th.release_own_footprint(trav, cx, cy, now, box_min, box_max, 0.1)
+    assert (trav[corner] == 100).all()                              # current pose only: the turn stays locked
+    th.release_own_footprint(trav, cx, cy, (0.0, 0.0, 0.0), box_min, box_max, 0.1)
+    assert (trav[corner] == 99).all()                               # start pose: passable, highest cost
+    rock = (np.abs(cx + 1.1) < 0.05) & (np.abs(cy + 0.5) < 0.05)    # 0.4 m behind the start hull: not released
+    trav[rock] = 100
+    th.release_own_footprint(trav, cx, cy, (0.0, 0.0, 0.0), box_min, box_max, 0.1)
+    assert (trav[rock] == 100).all()
+
+
 BOX = (4.0, 4.3, -0.65, -0.35)  # x0, x1, y0, y1 of a 0.6 m high box (front face at x = 4.0)
 
 

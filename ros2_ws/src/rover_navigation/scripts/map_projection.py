@@ -172,6 +172,13 @@ class MapProjection(Node):
         # Nav2 must be able to drive out. A grass tuft voted lethal only once it was under the hull front
         # left Spin, BackUp and the controller all in "collision" (EXP_ROBUST_004). Negative: off.
         self.clear_own_margin = float(param("clear_own_footprint_margin_m", -1.0))
+        # EXP_NAV_033 (2026-12-09): the same release, kept for the whole run, at the first placed pose (where the
+        # rover stood at start-up). A cell beside the start hull voted lethal while the rover waited at start
+        # (body returns or the settling drop, not confirmed) later sat in the padded turning sweep: after a first
+        # right turn the gate refused every turn, the ground ahead was still unobserved and the rover never left
+        # (EXP_NAV_028 slopes run 2, EXP_NAV_031 pit run 3). False: off (old behaviour).
+        self.clear_start_footprint = bool(param("clear_start_footprint", False))
+        self.start_pose = None
         # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
         # 0 = off (old behaviour).
         self.negative_margin = float(param("negative_hazard_margin_m", 0.0))
@@ -306,6 +313,8 @@ class MapProjection(Node):
                         self.z_offset, self.contact_rejected = measured, 0
         self.base_z = float(map_from_base[2, 3]) + self.z_offset
         self.base_pose = (bx, by, byaw)
+        if self.start_pose is None:
+            self.start_pose = self.base_pose
         view = th.view_sector(self.cx, self.cy, bx, by, byaw, self.shadow_r_min, self.shadow_r_max, self.shadow_half_fov)
         self.in_view[view] = np.minimum(self.in_view[view].astype(np.int32) + 1, 65000)
         self.driven |= th.footprint_cells(self.cx, self.cy, bx, by, byaw, self.self_box_min[:2], self.self_box_max[:2])
@@ -563,6 +572,9 @@ class MapProjection(Node):
         if self.clear_own_margin >= 0.0 and self.base_pose is not None:
             th.release_own_footprint(traversability, self.cx, self.cy, self.base_pose, self.self_box_min[:2],
                                      self.self_box_max[:2], self.clear_own_margin)
+            if self.clear_start_footprint and self.start_pose is not None:
+                th.release_own_footprint(traversability, self.cx, self.cy, self.start_pose, self.self_box_min[:2],
+                                         self.self_box_max[:2], self.clear_own_margin)
         if self.debug_dir:
             self.debug_count += 1
             np.savez_compressed(os.path.join(self.debug_dir, f"layers_{self.debug_count:04d}.npz"),

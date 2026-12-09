@@ -104,6 +104,10 @@ map_projection:
     # 99 (passable, highest cost): the rover stands there and must be able to drive out. 0.1 = Nav2
     # footprint_padding (nav2_simulation.yaml). Navigation cost only, never a survey/safety statement.
     clear_own_footprint_margin_m: 0.1
+    # EXP_NAV_033 (2026-12-09): the same release also at the start pose, for the whole run. The rover stood there,
+    # so the cells under its start hull (+ the margin above) hold nothing rigid; a lethal vote beside the start hull
+    # had locked every turn at start-up (3 of ~200 runs). Navigation cost only, never a survey/safety statement.
+    clear_start_footprint: true
     # EXP_NAV_023 (owner 2026-12-08, "yalnız çukur kenarına pay"): cells within this distance of a negative hazard
     # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
     # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.
