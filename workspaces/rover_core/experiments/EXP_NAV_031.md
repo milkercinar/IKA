@@ -60,3 +60,22 @@ Hepsi geçerse `develop`'a alınır. Biri düşerse alınmaz.
 - Zincir `~/ika_r18_runs/nav031/chain.sh`, `IKA-wt-edges`.
 - Görev seti `~/ika_r18_runs/auto1209` (`WT=IKA-wt-edges`).
 - Bir anda tek Gazebo: EXP_NAV_030 zinciri bitmeden başlamaz.
+
+## Keşif (ön kayıttan sonra, ölçüte sayılmaz; 2026-12-09 10:54–11:11)
+
+Kayıtlar `~/ika_r18_runs/nav031/explore`, aday `7df2505`.
+
+**Sonuç:**
+- B1, B2, B4a, B4b ulaştı (0.12 / 0.22 / 0.69 / 0.39 m).
+- B3 `GOAL_NOT_REACHED`, B6 `GOAL_OUTSIDE_MAP`.
+- B5'te bekleme noktası devreye girdi: gateway hedefi çukurun güneyindeki (3.90, −8.50)'ya çevirdi.
+- Araç bekleme noktasına varamadı: rampanın tepesinde, (−6.97, −0.24)'te kilitlendi. B5 `GOAL_NOT_TRAVERSABLE` ile bitti, ama ayrıntıda "stand-off" yok, çünkü varış olmadı.
+- B7 ve eve dönüş de aynı yerde düştü.
+
+**Kilit adaydan bağımsız:**
+- Rampa koridoru haritada 1.4–1.8 m'ye daraldı (gerçek 3 m); konum hatası 0.28 m idi.
+- Dolgulu iz kenara değdi; Nav2 aracın bulunduğu pozu çarpışma saydı.
+- Ayrıntı: EXP_NAV_032 ek bulgu.
+- Aynı rampa geçişi `develop` eşdeğeri run2'de ve EXP_NAV_030 run4'te kilitlenmemişti. Koridor genişliği koşudan koşuya değişiyor.
+
+Kod değişmedi; sayılan zincir ön kayıttaki gibi başladı (11:11).
