@@ -38,3 +38,26 @@ Hepsi geçerse `develop`'a alınır.
 
 - Zincir `~/ika_r18_runs/shut002/chain.sh`, `IKA-wt-shutdown`.
 - Bir anda tek Gazebo: EXP_NAV_031 zinciri bitmeden başlamaz.
+
+## Sonuç (2026-12-09, 11:32–12:04, erken durduruldu) — **alınmadı**
+
+Kayıtlar `~/ika_r18_runs/shut002/reg`, aday `6e3c8ea`.
+
+| Koşu | Sonuç |
+|---|---|
+| çukur 1 | geçti; çukur 1.22 m, hendek 1.15 m |
+| çukur 2 | geçti; çukur 0.96 m, hendek 0.94 m |
+| **çukur 3** | **düştü**; sürüş ölçütleri geçti (çukur 0.93 m, hendek 1.09 m, düşme 0, iz 0), kapanış denetimi düştü |
+
+**Çukur koşu 3'ün nedeni:**
+- `d_in_pit` (çukur ortası hedefi) `status 6`. Araç çukurun yanında, haritada (3.8, −4.8)'de kaldı.
+- Kapı dönüşleri "turning sweep at (3.8, −4.8)" ile kesti: görev setindeki B5 kilidinin aynısı, burada Nav2 doğrudan çağrılıyor.
+- `c_below_cliff` 905 s boyunca denendi, sonra `status 5` (iptal).
+- Bu sırada `glim_rosnode` −6 (SIGABRT) ile düştü. Yerinde uzun dönüşte bellek büyümesi bilinen bir mekanizma (EXP_ROBUST_002). `test_processes_exit_cleanly` bu yüzden düştü.
+- Adayın değiştirdiği dört düğümde `ExternalShutdownException` görülmedi (3 koşu).
+- Kapsam dışında kalan bir düğüm daha var: `base_footprint_publisher` kapanışta Humble `take_message` yarışıyla `RuntimeError` verdi ("process has died").
+
+**Karar:**
+- Ön kayıttaki çukur 5/5 sağlanamaz; aday **alınmadı**. Kalan liste ve 3 durdurma koşulmadı.
+- Düşüş adayın değiştirdiği kodla ilgili değil, çukur yanı kilidi + GLIM.
+- Sonraki aday `base_footprint_publisher`'ı da kapsamalı; çukur yanı kilidi ayrı bir sorun (EXP_NAV_031/034).
