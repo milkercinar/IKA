@@ -53,3 +53,21 @@ Dal `feature/start-lock-view-v2` `6bbe200` = 037 adayı `5744927` + yalnız `rov
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav039/chain.sh 6bbe200`, `IKA-wt-lock`. Değerlendirme `eval_nav039.py` (037'ninkiyle aynı). Bir anda tek Gazebo.
+
+## Sonuç (2026-12-09, çukur koşu 1–2, 22:03–22:19, erken durduruldu) — **alınmadı**
+
+Kayıtlar `~/ika_r18_runs/nav039`. Aday `6bbe200`.
+
+| Koşu | Sonuç | Çukur / hendek (m) | `c_below_cliff` |
+|---|---|---|---|
+| 1 | geçti | 1.15 / 0.98, düşme 0, iz 0 | `status 4`, hedefe 0.43 m |
+| 2 | **düştü** | 1.49 / 1.27, düşme 0, iz 0 | `status 4` ama hedefe **0.64 m** (sınır 0.6) |
+
+**Koşu 2 neden düştü:**
+- Bütün seyir denetimleri geçti; çukur ve hendek eşikleri geçti.
+- `c_below_cliff` başarılı bitti, ama araç rampadan indikten sonra konum hatası 0.45 m'ydi: (+0.33, −0.30). Bu yüzden gerçek dünyada hedefe 0.64 m kaldı.
+- Geçmiş kayıtlarda `c_below_cliff` başarılı bitişte hedef uzaklığı 129 koşuda: ortanca 0.29, p90 0.46, en büyük 0.56 m. Konum hatası 219 kayıtta: ortanca 0.12, p95 0.30, en büyük 0.45 m (bu koşu). 0.6 m'nin aşılması ilk kez.
+- Adayın dokunduğu yer değil: kural yalnız başlangıcın 1.5 m yakınında gölge hesabını değiştirir; hata 20 m ötede, rampa inişinde konumlamadan.
+- Başlangıç kilidi: 2 başlangıçta dönüş reddi 0, başlangıç yakınında ölümcül hücre 0.
+
+**Karar:** ön kayıt gereği aday alınmadı. Kalan liste koşulmadı (erken durdurma). Sonraki adım EXP_NAV_040.
