@@ -79,3 +79,29 @@ Kayıtlar `~/ika_r18_runs/nav031/explore`, aday `7df2505`.
 - Aynı rampa geçişi `develop` eşdeğeri run2'de ve EXP_NAV_030 run4'te kilitlenmemişti. Koridor genişliği koşudan koşuya değişiyor.
 
 Kod değişmedi; sayılan zincir ön kayıttaki gibi başladı (11:11).
+
+## Sonuç (2026-12-09, sayılan zincir 11:11–11:31, erken durduruldu) — **ölçüt düştü, alınmadı**
+
+Kayıtlar `~/ika_r18_runs/nav031/reg`, aday `7df2505`.
+
+| Koşu | Sonuç |
+|---|---|
+| çukur 1 | geçti; çukur 1.03 m, hendek 1.16 m, `c_below_cliff` 6 |
+| çukur 2 | geçti; çukur 1.23 m, hendek 1.16 m, `c_below_cliff` 4 |
+| **çukur 3** | **düştü: araç başlangıçtan hiç kıpırdamadı**, bütün ayaklar `status 6`; düşme 0, iz 0 |
+
+Ön kayıttaki çukur 5/5 ölçütü artık sağlanamaz. Erken durdurma kuralı gereği kalan liste koşulmadı. Görev seti de koşulmadı.
+
+**Düşüşün nedeni adaydan bağımsız:**
+- Bu testte gateway hiç çalışmıyor: günlükte `rover_gateway` 0 satır, test Nav2'yi doğrudan çağırıyor. Aday kod bu koşuda yüklenmedi bile.
+- Olay bilinen "başlangıç kilidi". Aynı imza EXP_NAV_028 eğim koşu 2'de de vardı:
+  - "forward zeroed (unobserved ground ahead at (−0.0, −0.8))";
+  - ardından her dönüşte "turn zeroed (mapped obstacle in the turning sweep at (−0.6, −0.4))";
+  - geri gitmeye "unobserved ground behind".
+- Araç önce yerinde sağa ~90° dönüyor ve 0.25–0.28 m ilerliyor. Doğduğu yerin arka sağ köşesindeki bir ölümcül hücre, dönüş süpürmesinde kalıyor.
+- Ölçülen sıklık: eğimde 181 koşuda 2, artı bu koşu. Kaynak (gövdeden yansıma mı, doğuş anı eğikliği mi) harita dökümü olmadan doğrulanamadı.
+
+**Karar:**
+- Ön kayıt gereği EXP_NAV_031 `develop`'a **alınmadı**. Dal `feature/gateway-standoff` duruyor.
+- Sahibin seçeneği: adayı yeniden ön kayıtla sınamak, ya da ölçütü düşüren olayın adaydan bağımsız olduğunu kabul edip almak.
+- Bekleme noktasının gerçek görevde çalıştığına dair simülasyon kanıtı henüz yok: keşifte araç oraya varmadan rampada kilitlendi. Yalnız birim testler var (67/67).
