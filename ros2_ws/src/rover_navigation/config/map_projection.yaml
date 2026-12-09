@@ -71,6 +71,12 @@ map_projection:
     shadow_range_max_m: 4.0
     shadow_half_fov_deg: 60.0
     shadow_min_views: 3
+    # EXP_NAV_037 (2026-12-09): the near view (and so a shadow) only in front of the LiDAR's mount plane (lidar_link x
+    # in base_link, read from TF), minus this value. Standing at the start the LiDAR returned ground from body x
+    # 0.6-0.8 m on for |y| <= 1.9 m and nothing behind (probe038, 6 runs). The sector's sides beside the hull lay
+    # behind that plane: turned in place, a never-seen cell there counted as looked at, became a shadow and with its
+    # margin locked the rover's turns at the start (probe039 run 2; 5 of 48 runs since EXP_NAV_025). -1 = off.
+    shadow_view_behind_sensor_m: 0.0
     # EXP_NAV_005 (adopted 2026-12-04, Oğuzhan): a shadow stays a shadow until its cell returns or is driven. The shadow test depends
     # on the rover's level, so the far edge of a 25 deg platform was a drop from the top and "occluded" from the
     # foot; the rover climbed, turned back and climbed again (EXP_NAV_004).

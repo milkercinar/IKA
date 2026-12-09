@@ -312,13 +312,21 @@ def cell_centres(shape, origin: float, res: float):
 
 
 def view_sector(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,
-                r_min: float, r_max: float, half_fov: float) -> np.ndarray:
-    """Cells between r_min and r_max ahead of (x, y, yaw) within +-half_fov (radians)."""
+                r_min: float, r_max: float, half_fov: float, min_forward: float | None = None) -> np.ndarray:
+    """Cells between r_min and r_max ahead of (x, y, yaw) within +-half_fov (radians).
+
+    min_forward (EXP_NAV_037): only cells whose centre lies at least this far ahead of (x, y) along yaw, i.e. in
+    front of the sensor's mount plane. The forward-pitched LiDAR returns no ground behind that plane; the sector's
+    sides beside the hull (r 1.0-1.4 m, 45-60 deg) lie there, and a never-seen cell beside the start pose became a
+    shadow when the rover turned in place (start lock, probe039 run 2)."""
     dx, dy = cx - x, cy - y
     r = np.hypot(dx, dy)
     bearing = np.arctan2(dy, dx) - yaw
     bearing = np.arctan2(np.sin(bearing), np.cos(bearing))
-    return (r >= r_min) & (r <= r_max) & (np.abs(bearing) <= half_fov)
+    view = (r >= r_min) & (r <= r_max) & (np.abs(bearing) <= half_fov)
+    if min_forward is not None:
+        view &= dx * math.cos(yaw) + dy * math.sin(yaw) >= min_forward
+    return view
 
 
 def shadow_hazard(observed: np.ndarray, in_view_scans: np.ndarray, driven: np.ndarray, min_views: int,

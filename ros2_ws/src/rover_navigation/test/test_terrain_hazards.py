@@ -61,6 +61,60 @@ def test_view_sector_is_an_annulus_ahead_of_the_pose():
     assert turned[np.argmin(abs(cy[:, 0] - 2.5)), np.argmin(abs(cx[0]))]     # now left is ahead
 
 
+def test_view_sector_min_forward_drops_only_the_cells_behind_the_sensor_plane():
+    """EXP_NAV_037: with min_forward the sector keeps only cells in front of the LiDAR's mount plane."""
+    cx, cy = th.cell_centres((60, 60), -6.0, RES)
+    full = th.view_sector(cx, cy, 0.0, 0.0, 0.0, 1.0, 4.0, math.radians(60.0))
+    front = th.view_sector(cx, cy, 0.0, 0.0, 0.0, 1.0, 4.0, math.radians(60.0), 0.68)
+    assert np.array_equal(full, th.view_sector(cx, cy, 0.0, 0.0, 0.0, 1.0, 4.0, math.radians(60.0), None))
+    assert not (front & ~full).any()                               # never more than the sector
+    assert np.array_equal(front, full & (cx >= 0.68))              # yaw 0: exactly the cells ahead of x 0.68
+    yaw = math.radians(-96.0)                                      # turned as at the start lock
+    side = (th.view_sector(cx, cy, 0.0, 0.0, yaw, 1.0, 4.0, math.radians(60.0))
+            & ~th.view_sector(cx, cy, 0.0, 0.0, yaw, 1.0, 4.0, math.radians(60.0), 0.68))
+    assert side[np.argmin(abs(cy[:, 0] + 0.5)), np.argmin(abs(cx[0] + 0.9))]  # the cell beside the hull
+    turned = th.view_sector(cx, cy, 1.0, 2.0, -math.pi / 2, 1.0, 4.0, math.radians(60.0), 0.68)
+    assert np.array_equal(turned, th.view_sector(cx, cy, 1.0, 2.0, -math.pi / 2, 1.0, 4.0, math.radians(60.0))
+                          & (2.0 - cy >= 0.68))
+
+
+def _turn_then_drive(min_forward):
+    """Start lock (probe039 run 2): the rover turns in place from 0 to -96 deg at the start, then drives 0.15 m.
+    The LiDAR returns ground from 0.6 m ahead of base_link at each pose; cells beside the start hull are never
+    seen. Returns the shadow cells as rounded (x, y)."""
+    cx, cy = th.cell_centres((60, 60), -6.0, RES)
+    poses = [(0.0, 0.0, math.radians(a)) for a in range(0, -97, -4)] + [(0.0, 0.0, math.radians(-96))] * 3 \
+        + [(0.03 * k / 5, -0.15 * k / 5, math.radians(-96)) for k in range(1, 6)]
+    observed = np.zeros(cx.shape, dtype=bool)
+    driven = np.zeros(cx.shape, dtype=bool)
+    views = np.zeros(cx.shape, dtype=np.int32)
+    for x, y, yaw in poses:
+        ahead = (cx - x) * math.cos(yaw) + (cy - y) * math.sin(yaw)
+        observed |= (ahead >= 0.6) & (np.hypot(cx - x, cy - y) <= 6.0)
+        driven |= th.footprint_cells(cx, cy, x, y, yaw, (-0.7, -0.44), (0.9, 0.44))
+        for _ in range(2):
+            views += th.view_sector(cx, cy, x, y, yaw, 1.0, 4.0, math.radians(60.0), min_forward)
+    shadow = th.shadow_hazard(observed, views, driven, 3, low_edge=observed)
+    return {(round(float(cx[i, j]), 1), round(float(cy[i, j]), 1)) for i, j in zip(*np.where(shadow))}
+
+
+def test_turning_at_the_start_makes_no_shadow_behind_the_sensor_plane():
+    assert _turn_then_drive(None) == {(-0.9, -0.5)}   # the start-lock cell of probe039 run 2
+    assert _turn_then_drive(0.68) == set()
+
+
+def test_a_drop_ahead_is_still_a_shadow_with_min_forward():
+    cx, cy = th.cell_centres((60, 60), -6.0, RES)
+    observed = cx < 2.0
+    driven = np.zeros_like(observed)
+    views = np.zeros(observed.shape, dtype=np.uint16)
+    for _ in range(3):
+        views += th.view_sector(cx, cy, 0.0, 0.0, 0.0, 1.0, 4.0, math.radians(60.0), 0.68)
+    shadow = th.shadow_hazard(observed, views, driven, 3)
+    row = np.argmin(abs(cy[:, 0]))
+    assert shadow[row, np.argmin(abs(cx[0] - 2.5))]
+
+
 def test_a_cliff_beyond_the_edge_becomes_a_shadow_once_viewed_enough():
     cx, cy = th.cell_centres((60, 60), -6.0, RES)
     observed = cx < 2.0                                          # ground returns end 2 m ahead (drop)
