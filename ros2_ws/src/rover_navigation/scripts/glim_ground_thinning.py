@@ -108,6 +108,11 @@ def main():
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    except RuntimeError:
+        # 2026-12-09: a scan callback still publishing while launch's SIGINT tears the context down raises
+        # RCLError ("publisher's context is invalid"); only that shutdown race is ignored.
+        if rclpy.ok():
+            raise
     finally:
         node.destroy_node()
         if rclpy.ok():
