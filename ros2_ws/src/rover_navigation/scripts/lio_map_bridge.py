@@ -392,7 +392,14 @@ class GnssAnchor:
 
     def __init__(self, sigma_m: float = 0.5, drift_m_per_sqrt_s: float = 0.05, min_extent_m: float = 10.0,
                  min_pairs: int = 50, gate_chi2: float = 13.8, reset_after: int = 25, refit_s: float = 5.0,
-                 max_pairs: int = 5000, initial_sigma_m: float = 0.3, still_mps: float = 0.05, min_still: int = 25):
+                 max_pairs: int = 5000, initial_sigma_m: float = 0.3, still_mps: float = 0.05, min_still: int = 25,
+                 start_translation: bool = False, freeze_after_m: float = 40.0):
+        self.start_translation, self.freeze_after_m = start_translation, freeze_after_m
+        self.path_m, self.frozen = 0.0, False  # GLIM path length; alignment no longer refitted (EXP_LOC_007)
+        # EXP_LOC_007: sums over the fixes taken before GLIM first moved (map is GLIM's start pose there, so
+        # GLIM's error is zero by construction); kept apart from pairs, which are thinned when long
+        self.start_open, self.start_n = True, 0
+        self.start_en, self.start_glim = np.zeros(2), np.zeros(2)
         self.sigma2 = sigma_m ** 2
         self.q = drift_m_per_sqrt_s ** 2
         self.min_extent, self.min_pairs = min_extent_m, min_pairs
@@ -426,6 +433,22 @@ class GnssAnchor:
         pairs = self.pairs
         source = np.array([pr[1] for pr in pairs])
         target = np.array([pr[2] for pr in pairs])
+        if self.start_translation and self.start_n >= self.min_still:
+            # EXP_LOC_007: refitting to GLIM's positions for the whole mission pulled the alignment onto
+            # GLIM's error wherever the rover stood long: 240 s on the ramp with GLIM 0.41 m off, the GNSS
+            # correction there went to zero (EXP_NAV_034 c2); a pinned translation alone moved the pull into
+            # the rotation (synthetic: 0.52 m). The east/north -> map transform is a constant: translation
+            # from the start block (GLIM's error is zero there by construction), rotation about it from the
+            # first freeze_after_m of GLIM's path (its error is smallest then), then frozen; the offset filter
+            # corrects GLIM from there on. Correlated real GNSS error at the start stays in the fit (RTK: cm).
+            s0, g0 = self.start_en / self.start_n, self.start_glim / self.start_n
+            a, b = source - s0, target - g0
+            self.theta = math.atan2(float(np.sum(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0])),
+                                    float(np.sum(a[:, 0] * b[:, 0] + a[:, 1] * b[:, 1])))
+            c, s = math.cos(self.theta), math.sin(self.theta)
+            self.t = g0 - np.array([[c, -s], [s, c]]) @ s0
+            self.frozen = self.path_m >= self.freeze_after_m
+            return
         self.theta, self.t = fit_rigid_2d(source, target)
         still = np.array([pr[4] for pr in pairs])
         if still.sum() >= self.min_still:
@@ -440,6 +463,14 @@ class GnssAnchor:
         still = False
         if self.pairs and t > self.pairs[-1][0]:
             still = float(np.linalg.norm(glim_xy - self.pairs[-1][2])) / (t - self.pairs[-1][0]) < self.still_mps
+        if self.pairs and not still:
+            self.path_m += float(np.linalg.norm(glim_xy - self.pairs[-1][2]))
+        if self.start_open and self.pairs and t > self.pairs[-1][0] and not still:
+            self.start_open = False  # GLIM moved: the start block is over for good
+        if self.start_open:
+            self.start_n += 1
+            self.start_en = self.start_en + np.asarray(en, float)
+            self.start_glim = self.start_glim + glim_xy
         self.pairs.append((t, np.asarray(en, float), glim_xy, self.offset.copy(), still))
         if len(self.pairs) > self.max_pairs:
             self.pairs = self.pairs[::2]  # keep the geometry, halve the density
@@ -453,9 +484,11 @@ class GnssAnchor:
             self.last_fit, self.last_t = t, t
             return f"GNSS aligned to map: rotation {math.degrees(self.theta):+.1f} deg from {len(self.pairs)} fixes " \
                    f"spanning {extent:.1f} m"
-        if t - self.last_fit >= self.refit_s:
+        if t - self.last_fit >= self.refit_s and not self.frozen:
             self.fit()
             self.last_fit = t
+            if self.frozen:
+                event = f"GNSS alignment frozen after {self.path_m:.0f} m: rotation {math.degrees(self.theta):+.2f} deg"
         dt = max(0.0, t - self.last_t)
         self.last_t = t
         self.p = self.p + self.q * dt
@@ -578,7 +611,9 @@ class LioMapBridge(Node):
             self.gnss = GnssAnchor(
                 sigma_m=float(self.declare_parameter("gnss_sigma_m", 0.5).value),
                 drift_m_per_sqrt_s=float(self.declare_parameter("gnss_drift_m_per_sqrt_s", 0.05).value),
-                min_extent_m=float(self.declare_parameter("gnss_min_extent_m", 10.0).value))
+                min_extent_m=float(self.declare_parameter("gnss_min_extent_m", 10.0).value),
+                # EXP_LOC_007: east/north -> map translation from the start block (GnssAnchor.fit)
+                start_translation=bool(self.declare_parameter("gnss_translation_from_start", True).value))
             self.gnss_max_rate = float(self.declare_parameter("gnss_max_rate_mps", 0.2).value)
             self.create_subscription(NavSatFix, "/sensors/gnss/fix", self.on_gnss, SENSOR_STREAM)
         # EXP_LOC_003: the applied GNSS offset is held while the EKF stands still (GnssStillHold)

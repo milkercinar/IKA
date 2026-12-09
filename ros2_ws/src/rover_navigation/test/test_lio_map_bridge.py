@@ -203,6 +203,54 @@ def test_gnss_anchor_skips_an_outlier_fix_and_reopens_on_a_lasting_step():
     assert abs(anchor.offset[0] - 3.0) < 0.6
 
 
+def test_gnss_anchor_with_the_start_translation_also_bounds_the_lane_drift():
+    t, truth, glim, en = lane_drive()
+    anchor = bridge.GnssAnchor(start_translation=True)
+    corrected, raw = [], []
+    for k in range(len(t)):
+        anchor.add(t[k], en[k], glim[k])
+        if anchor.aligned and t[k] > 70.0:
+            corrected.append(np.linalg.norm(glim[k] + anchor.offset - truth[k]))
+            raw.append(np.linalg.norm(glim[k] - truth[k]))
+    raw, corrected = np.array(raw), np.array(corrected)
+    assert anchor.start_n >= 70                               # the 15 s at the start, nothing after it
+    assert np.sqrt(np.mean(corrected ** 2)) < min(0.25, np.sqrt(np.mean(raw ** 2)) / 3.0) and corrected.max() < 0.5
+    assert abs(math.degrees(anchor.theta) - 30.0) < 2.0
+
+
+def standing_off_track(seed=4):
+    """EXP_NAV_034 c2 in short: 20 s at the start, a 25 m out-and-back leg with GLIM good (B1), a 15 m leg to
+    the side on which GLIM's error grows to 0.45 m across the track, then 240 s standing there with that error
+    held (the ramp lock); GNSS as in lane_drive."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(0.0, 440.0, 0.2)
+    x = np.interp(t, [0, 20, 70, 120, 150, 440], [0, 0, 25, 0, 0, 0])
+    y = np.interp(t, [0, 120, 150, 440], [0, 0, 15, 15])
+    truth = np.stack([x, y], axis=1)
+    error = np.stack([0.45 * np.clip((t - 120.0) / 30.0, 0.0, 1.0), np.zeros_like(t)], axis=1)
+    rot = np.array([[math.cos(-0.52), -math.sin(-0.52)], [math.sin(-0.52), math.cos(-0.52)]])
+    en = truth @ rot.T + np.array([12.0, -7.0]) + rng.normal(0.0, 0.5, (len(t), 2))
+    return t, truth, truth + error, en
+
+
+def test_gnss_anchor_start_translation_keeps_correcting_a_rover_that_stands_where_glim_is_off():
+    """EXP_LOC_007: refitted to GLIM's positions all mission long, 240 s of standing where GLIM is 0.45 m off
+    pull the alignment onto GLIM and the correction there fades; pinned at the start block and frozen after the
+    first 40 m of path it stays."""
+    t, truth, glim, en = standing_off_track()
+    errors, events = {}, []
+    for start in (False, True):
+        anchor = bridge.GnssAnchor(start_translation=start)
+        for k in range(len(t)):
+            event = anchor.add(t[k], en[k], glim[k])
+            if start and event:
+                events.append(event)
+        errors[start] = float(np.linalg.norm(glim[-1] + anchor.offset - truth[-1]))
+    assert errors[False] > 0.3       # the EXP_NAV_034 c2 signature: 0.41 m held on the ramp
+    assert errors[True] < 0.15
+    assert any("frozen" in e for e in events) and abs(math.degrees(anchor.theta) - 30.0) < 1.0
+
+
 def test_east_north_of_a_fix():
     e, n = bridge.enu_of(41.0082 + 1e-5, 28.9784 + 1e-5, 41.0082, 28.9784)
     assert abs(n - 1.113) < 0.01 and abs(e - 0.840) < 0.01
