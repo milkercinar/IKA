@@ -30,8 +30,13 @@
 
 ## Değişiklik
 
-**Dal:** `feature/start-release-standoff` = `origin/develop` `df5d233` + `49522d7` (033) + `1eef416` (031 kodu).
-- Birim testler: `terrain_hazards` 36/36 (1 yeni: kilit geometrisi); gateway 67/67.
+**Dal:** `feature/start-release-standoff` = `origin/develop` `df5d233` + `49522d7` (033) + `1eef416` (031 kodu) + bu güncellemedeki eşitlik kuralı.
+- Birim testler: `terrain_hazards` 36/36 (1 yeni: kilit geometrisi); gateway 68/68.
+
+**Ön kayıt güncellemesi (veriden önce, zincir başlamadan; zaman commit saatinden):**
+- Bekleme noktası seçiminde eşitlik kuralı: puan = hedefe uzaklık + 0.25 × araca uzaklık.
+- Neden: EXP_NAV_031 keşfinde çukurun dört yanı hedefe neredeyse eşit uzaktı. Tarama sırası uzak (güney) yanı seçti; araç çukurun kenarı boyunca dolanmak zorunda kaldı.
+- Ölçütler değişmedi.
 
 ## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-09 11:38 — commit `be0979c`; sonra değişmez)
 
