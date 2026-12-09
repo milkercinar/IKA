@@ -610,3 +610,67 @@ def test_negative_margin_from_shadows_and_off_by_default():
     m = th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.2)
     assert m[10, 11] and m[9, 10] and not m[10, 12]
     assert not th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.0).any()
+
+
+def _plateau_with_trench_end():
+    """Rows 0..19 x cols 0..19, 0.2 m cells. Plateau top (0.0) everywhere; a trench (cols 8-12, rows 0-9) whose
+    floor is not seen except as deep obstacle cells (-1.2); its end (rows 10-12) shows the far wall as a planar
+    'slope' 0.07 m deeper per cell toward the trench (the EXP_NAV_040 grazing view)."""
+    h = np.zeros((20, 20))
+    slope = np.zeros((20, 20), dtype=bool)
+    ground = np.ones((20, 20), dtype=bool)
+    h[0:10, 8:13] = -1.2
+    ground[0:10, 8:13] = False             # trench: obstacle cells (not ground, not slope)
+    for k, row in enumerate((12, 11, 10)):
+        h[row, 8:13] = -0.07 * (k + 1)
+        slope[row, 8:13] = True
+        ground[row, 8:13] = False
+    return h, slope, ground
+
+
+def test_a_slope_that_runs_down_into_a_trench_does_not_drain():
+    h, slope, ground = _plateau_with_trench_end()
+    good = th.drains_to_ground(h, slope, ground, 0.2, 60)
+    assert slope[10:13, 8:13].all() and not good[10:13, 8:13].any()
+
+
+def test_a_ramp_down_to_observed_ground_drains():
+    """A 10-cell ramp from the plateau (0.0) down to ground at -1.5, ground seen at its foot."""
+    h = np.zeros((12, 20))
+    slope = np.zeros((12, 20), dtype=bool)
+    ground = np.ones((12, 20), dtype=bool)
+    for k in range(10):
+        h[:, 5 + k] = -0.15 * (k + 1)
+        slope[2:10, 5 + k] = True
+        ground[2:10, 5 + k] = False
+    h[:, 15:] = -1.5
+    good = th.drains_to_ground(h, slope, ground, 0.2, 60)
+    assert good[2:10, 5:15].all()
+    # ... and a hillside rising from the rover's ground drains to its foot the same way.
+    good_up = th.drains_to_ground(-h, slope, ground, 0.2, 60)
+    assert good_up[2:10, 5:15].all()
+
+
+def test_drains_needs_ground_within_max_steps_and_no_drop():
+    h = np.zeros((5, 30))
+    slope = np.zeros((5, 30), dtype=bool)
+    ground = np.zeros((5, 30), dtype=bool)
+    h[:, :] = -0.1 * np.arange(30)
+    slope[:, :29] = True
+    ground[:, 29] = True
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60)[2, 0]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 10)[2, 0]
+    h[:, 20:] -= 1.0                       # a 1 m drop on the way down
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[2, 0]
+
+
+def test_a_bowl_bottom_drains_unless_it_borders_unobserved_cells():
+    h = np.zeros((7, 7))
+    slope = np.ones((7, 7), dtype=bool)
+    ground = np.zeros((7, 7), dtype=bool)
+    yy, xx = np.indices((7, 7))
+    h = 0.05 * np.hypot(yy - 3, xx - 3)
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60)[1:6, 1:6].all()
+    h[3, 4] = np.nan                       # an unobserved cell beside the bottom
+    slope[3, 4] = False
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 3]
