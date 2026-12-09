@@ -12,14 +12,14 @@ Canlı gösterim yığını durdurulunca (`stop_auto.sh`: her parçaya SIGINT, 8
 
 ## Değişiklik
 
-**Dal:** `feature/clean-shutdown` (`c4f97cf`, `develop` `b497d03` tabanı). Koşudan önce o anki `origin/develop` üzerine yeniden tabanlanır.
+**Dal:** `feature/clean-shutdown-dev` = `origin/develop` (`da67e33`) + `c4f97cf` + bu ön kayıt (cherry-pick; zorla gönderme yok).
 - Dört betikte yalnız kapanış yarışı yutuluyor:
   - `ExternalShutdownException` yakalanır;
   - `glim_ground_thinning`'de `rclpy.ok()` yanlışken yayın atlanır.
 - Davranış, konu, parametre ve kontrat değişmez.
 - Elle doğrulama (SIGTERM, tek başına): önce 3/3 geri izi, sonra 0/3.
 
-## Hipotez ve ölçütler (koşudan önce sabit; zaman commit saatinden; sonra değişmez)
+## Hipotez ve ölçütler (koşudan önce sabit, 2026-12-09 11:13 — commit `f941da8`; sonra değişmez)
 
 1. **Standart liste, EXP_LOC_006 ile aynı eşikler:**
    - çukur ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz 0; `c_below_cliff` ≥ 2/5;
