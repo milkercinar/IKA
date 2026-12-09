@@ -4,6 +4,39 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-09 (04:56–08:15) — Otonomi görev seti, yaklaşma Dijkstra (alındı), konum kaymasına karşı harita (koşuyor)
+
+- Kayıt durumu: IN_PROGRESS (ara kayıt; gün sonunda güncellenecek).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~04:56): "renklendirme gayet güzel olmuş gibi. bugün akşam 8e kadar hiç durmadan testler yap, ssler alıp duruma göre düzeltmeler yap. hiç durma. bilhassa otonominin iyi çalışması gerekiyor. sırada kalan ne varsa bugün akşam8e kadar bitir. hiç durma ve benden onay bekleme asla çünkü ben olmayacağım bugün".
+- İstek ve kapsam: otonominin uçtan uca sınanması, kusurların bulunup düzeltilmesi; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `b497d03`.
+- Ayrıntılı yapılanlar:
+  - 9 görevlik görev seti yazıldı (`~/ika_r18_runs/auto1209/battery.py`). run1 ve run2 `develop` eşdeğeriyle koştu.
+  - **D1:** yaklaşma planlayıcısı. EXP_NAV_028 ön kaydı 05:42; regresyon 27/29; `develop` `bb3700c`.
+  - **D2:** konum kayması ve haritada yayılma. Gerçek konumla karşılaştıran ölçüm araçları yazıldı (`drift_log*.py`).
+    - EXP_NAV_029 adayı `c848b6d`/`1db8aae`, ön kaydı 06:07.
+    - Regresyon ve görev seti ×2 08:07'de başladı.
+  - Kapanış hatası düzeltmesi `feature/clean-shutdown` `c4f97cf` (henüz regresyonda değil).
+- Değiştirilen/oluşturulan dosyalar:
+  - `nav2_simulation.yaml`, `EXP_NAV_028.md`;
+  - dalda `map_projection.py`, `terrain_hazards.py`, `map_projection.yaml`, `test_terrain_hazards.py`, `EXP_NAV_029.md`;
+  - kayıtlar.
+- Kararlar ve contract etkisi: contract değişmedi; güvenlik zinciri gevşetilmedi.
+- Doğrulama:
+  - EXP_NAV_028 standart regresyon (29 test);
+  - birim testleri `test_terrain_hazards` 39/39;
+  - doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: fiziksel test; EXP_NAV_029 sonucu henüz yok.
+- Git teslimi: `origin/develop` `bb3700c` (D1) ve bu kayıtlar. `main` dokunulmadı.
+- Açık riskler ve TBD:
+  - Benzetimde GNSS σ 0.5 m; konum hatası 0.4–0.8 m'ye çıkabiliyor.
+  - Eğimde nadir başlangıç takılması (181 koşuda 2).
+  - Dağda bilinen takılma noktası.
+- Sonraki adım: EXP_NAV_029 sonucu; geçerse `develop`.
+- Handoff ve bağımlılıklar: yok.
+
 ## 2026-12-08 (17:30–18:20) — Sunum için tam alan renkli haritası
 
 - Kayıt durumu: DONE.
