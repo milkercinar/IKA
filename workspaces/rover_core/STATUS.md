@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-09 (08:08)
+Son güncelleme: 2026-12-09 (19:19)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,10 +8,26 @@ Son güncelleme: 2026-12-09 (08:08)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
-- Güncel (2026-12-09, 08:08, sürüyor) — sahip (~04:56): "akşam 8e kadar hiç durmadan testler yap ... bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme":
-  - **EXP_NAV_028 alındı:** yaklaşma planlayıcısı Dijkstra (`develop` `bb3700c`; 27/29, bütün eşikler).
-  - **EXP_NAV_029 koşuyor:** konum kaymasına karşı yaşlandırılmış zemin oylaması (dal `feature/map-recency`). Keşifte rampa kapanı ve çift kenarlar kalktı.
-  - **Ölçüm:** platoda yayımlanan konumun hatası anlık 0.4–0.8 m (GLIM 0.8–1 m, benzetim GNSS σ 0.5 m). Gerçek RTK GNSS bunu cm düzeyine indirir (aday donanım, envanter değil).
+- Güncel (2026-12-09, 19:19) — sahip (~04:56): "akşam 8e kadar hiç durmadan testler yap ... bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme"; (~11:46) "devam et, durma":
+  - **Alındı (`develop`):**
+    - EXP_NAV_028: yaklaşma planlayıcısı Dijkstra (`bb3700c`).
+    - EXP_NAV_033: doğuş pozundaki gövde alanı görev boyunca açık (`49522d7`).
+    - EXP_NAV_036: gateway bekleme noktası (`41b4282`): geçilemez operatör hedefinde araç dönme alanı olan, ölümcül hücrelere ≥ 1.3 m uzak bir noktada durur.
+  - **Alınmadı (kayıtlar `develop`'ta):**
+    - 029/030: harita yaşlandırma.
+    - 031/034: bekleme noktasının ilk denemeleri (034 G1 10/12 rampa kilidi; 036'da alındı).
+    - SHUTDOWN_002.
+    - EXP_LOC_007/008: GNSS hizalaması başlangıca sabit (`feature/gnss-start-anchor` `16eac1f`).
+      - Görev setinde konum hatası yaklaşık yarıya indi (ortanca 0.11/0.09 m, p95 0.25/0.23 m).
+      - İki regresyon denemesi bağımsız nedenlerle çukur ×5'te düştü: kapanışta köprü çökmesi; başlangıç kilidi.
+      - Son deneme yapıldı, karar sahibin.
+  - **Rampa kilidi (EXP_NAV_035):**
+    - Konum kayması değil, harita kuralları: eğim penceresi + basamak + 0.2 m pay her yanda 0.8 m. Aynı bant çukur payının parçası, gevşetilmedi.
+    - Rampa tek şeritli; ara hedeflerle (görev düzeyi) iki koşuda kilit oluşmadı.
+    - Smac Hybrid keşfi hendeğe 0.5 m sokuldu.
+  - **Güvenlik bulgusu (`develop`, keşif):** çukur ortası hedefine yaklaşmada `base_link` çukura 0.80 m (kural 0.92); hendek köşesinde 0.71 m (kural 0.81). Regresyon testleri bu iki senaryoyu kapsamıyor.
+  - **Keşif 3 (sayılmaz):** ara hedefler + gateway bekleme noktası ×2: ulaşma 12/12, ret 6/6, çukur ≥ 1.38 m. **EXP_NAV_036** (ön kayıt 18:38, aynı aday, yeni veri): **alındı** (ulaşma 12/12, ret 6/6, çukur ≥ 1.56 m, hendek ≥ 1.22 m); bekleme noktası `develop` `41b4282`.
+  - **Sahip kararları bekleyenler:** STATUS altındaki EXP_NAV_035 / EXP_LOC_008 seçenekleri.
 - Güncel (2026-12-08, 18:20) — sahip (~17:30): "haritada gidebileceğin her yere gidip her yeri haritala. akşamki sunuma sunabileceğim bir görüntü oluşsun ... önceden haritalarken eski görüntüleri siliyordu. böyle bir hata olursa bunu düzelt":
   - **Tam alan turu (17:34–18:14):**
     - yol: rampadan iniş, plato dibi iç halka, ~24 m dış halka, dönüş, plato üstü ek tur;

@@ -1,27 +1,35 @@
 # Worklog - Rover Core
 
-## 2026-12-09 (04:56–11:35, sürüyor) - Otonomi günü: yaklaşma Dijkstra (alındı), harita yaşlandırma (029/030 alınmadı), gateway bekleme noktası (031 alınmadı), dağ ve rampa kilitleri teşhisi (032)
+## 2026-12-09 (04:56–19:19) - Otonomi günü: Dijkstra yaklaşma, doğuş payı ve gateway bekleme noktası alındı; rampa kilidinin kaynağı bulundu; GNSS hizalaması (konum hatası yarıya) iki denemede bağımsız nedenlerle alınmadı
 
-- İnsan sorumlu: Oğuzhan Elmas. Talimat (~04:56): "bugün akşam 8e kadar hiç durmadan testler yap, ssler alıp duruma göre düzeltmeler yap ... bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme".
+- İnsan sorumlu: Oğuzhan Elmas. Talimat (~04:56): "bugün akşam 8e kadar hiç durmadan testler yap, ssler alıp duruma göre düzeltmeler yap ... bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme". Ara mesaj (~11:46): "devam et, durma".
 - Çalışan: Oğuzhan Elmas
 - Görev seti (`~/ika_r18_runs/auto1209/battery.py`, repo dışı):
   - 9 görev, platodan başlangıç, her görevde RViz ekran görüntüsü ve gerçek konum.
   - Görevler: uçurum dibi, ağaç arkası, dar geçit, kaya dibi, çukur ortası, harita dışı, plato ortası, eve dönüş.
-- **EXP_NAV_028 (alındı, `develop` `bb3700c`):** yaklaşma planlayıcısı Dijkstra. Çukur ortası hedefinde A* yol çıkaramıyor, araç 9.7 m uzakta pes ediyordu.
-- **EXP_NAV_029 (alınmadı):** zemin oylaması yaşlandırılmış sayımlarla. Kenar yayılmasını azalttı, ama çukur koşu 1'de hendek 0.74 m (< 0.81).
-- **EXP_NAV_030 (alınmadı):** 029 + negatif pay 0.4 m.
-  - Çukur 5/5 (çukur ≥ 1.23, hendek ≥ 0.95 m), eğim 4/5, dağ 5/5, tarama 3/3, konum 3/3; tekliler geçti.
-  - Hendek parkurunda araç 7.37–7.49 m'de durdu; sapma kuralı 7.8–8.1 m. Görev seti koşulmadı.
-- **EXP_NAV_031 (alınmadı), gateway bekleme noktası:**
-  - Operatörün geçilemez hedefi için araç, dönme alanı olan ve ölümcül hücrelere ≥ 1.3 m uzaklıktaki bir noktaya gider.
-  - Dal `feature/gateway-standoff`; birim testler 67/67.
-  - Keşif: B5'te bekleme noktası devreye girdi, ama araç rampa tepesinde kilitlendi (adaydan bağımsız).
-  - Sayılan zincir: çukur koşu 3'te araç başlangıçtan kıpırdamadı ("başlangıç kilidi"). Gateway o testte hiç çalışmıyor, ama ön kayıt gereği alınmadı.
-- **EXP_NAV_032 (yalnız kayıt incelemesi):**
-  - Dağdaki takılma noktası: 16 düşüşün 13'ü aynı ağaç–kaya boşluğunda (~1.2 m). NavFn noktasal plan çiziyor; dolgulu iz sığmıyor.
-  - Rampa tepesi kilidi: rampa koridoru haritada 1.4 m'ye daralıyor, konum hatası 0.28 m.
-- Yan iş: kapanış hatası (EXP_SHUTDOWN_002), dal `feature/clean-shutdown-dev`; regresyon 11:32'den beri koşuyor.
-- `SIMULATION_ONLY`. Contract değişmedi.
+- **Alınanlar (`develop`):**
+  - EXP_NAV_028: yaklaşma planlayıcısı Dijkstra (`bb3700c`). A* ile çukur ortası hedefinde yol çıkmıyor, araç 9.7 m uzakta pes ediyordu.
+  - EXP_NAV_033: doğuş pozundaki gövde alanı görev boyunca açık (`49522d7`; regresyonun bütün eşikleri, çukur 5/5 en az 1.06 / 0.87 m).
+  - EXP_NAV_036: gateway bekleme noktası (`41b4282`): ara hedefli görev seti ×2'de ulaşma 12/12, ret 6/6, çukur ≥ 1.56 m. Tam regresyonu EXP_NAV_033'te aynı commit'le (`4a27eee`) geçmişti.
+- **Alınmayanlar (kayıtları `develop`'ta, kodları dallarında):**
+  - 029/030: harita yaşlandırma. 029 hendek 0.74 m; 030 hendekte 7.4 m'de durdu.
+  - 031/034: gateway bekleme noktasının ilk iki denemesi (034 G1 10/12, rampa kilidi yüzünden); 036'da alındı.
+  - SHUTDOWN_002: ağ kesintisi ve çukur yanı kilidi.
+  - EXP_LOC_007/008: GNSS hizalaması başlangıca sabit, 40 m'den sonra donar (`feature/gnss-start-anchor` `16eac1f`). Ayrıntı aşağıda.
+- **GNSS bulgusu (EXP_LOC_007):**
+  - `GnssAnchor.fit` doğu/kuzey → harita dönüşümünü görev boyunca GLIM'in kendi konumlarına oturtuyordu.
+  - Araç GLIM'in yanlış olduğu yerde uzun durunca düzeltme orada sıfıra indi (rampada 240 s, 0.41 m sabit).
+  - Aday görev setinde konum hatasını yaklaşık yarıya indirdi: ortanca 0.21/0.28 → 0.11/0.09 m, p95 0.49/0.68 → 0.25/0.23 m.
+  - 007 çukur koşu 5'te Gazebo köprüsünün çıkıştaki çökmesiyle düştü; 008 çukur koşu 2'de başlangıç kilidiyle (doğuş payının hemen dışındaki bir hücre). İki neden de adayın kodu dışında. Ön kayıt gereği alınmadı; karar sahibin.
+- **Rampa kilidi (EXP_NAV_035):**
+  - Konum doğruyken de oluyor (hata 0.03 m).
+  - Kaynak harita kuralları: eğim penceresi rampanın yanındaki düşüşe taşıyor, üstüne basamak ve 0.2 m pay ekleniyor; her yanda 0.8 m ölümcül şerit kalıyor.
+  - Aynı bant çukur payının parçası, gevşetilmedi.
+  - Smac Hybrid keşfi hendeğe 0.5 m sokuldu, durduruldu.
+  - Ara hedefli keşif (sayılmaz, saf `develop`): rampa kilidi iki koşuda oluşmadı. Ama c1'de çukur ortası yaklaşmasında `base_link` 0.80 m (kural 0.92), c2'de hendek köşesinde 0.71 m (kural 0.81).
+- **Keşif 3 (sayılmaz):** ara hedefler + gateway bekleme noktası ×2: ulaşma 6/6 ve 6/6, ret 3/3, çukur ≥ 1.38 m, hendek ≥ 1.12 m. Bunun üzerine EXP_NAV_036 ön kaydı (18:38): aynı aday, yeni veriyle görev seti ×2. **alındı** (ulaşma 12/12, ret 6/6, çukur ≥ 1.56 m, hendek ≥ 1.22 m); bekleme noktası `develop` `41b4282`.
+- Kayıt düzeltmesi: nav033 zincirinde `drift_log3` kaydedicileri öldürülmemiş, son satırı tekrar yazmış. 034 hata rakamları koşu penceresiyle düzeltildi.
+- `SIMULATION_ONLY`. Contract değişmedi; güvenlik zinciri gevşetilmedi.
 
 ## 2026-12-08 (17:30–18:20) - Sunum için tam alan renkli haritası
 

@@ -4,38 +4,64 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-09 (04:56–08:08) — Otonomi görev seti, yaklaşma Dijkstra (alındı), konum kaymasına karşı harita (koşuyor)
+## 2026-12-09 (04:56–19:19) — Otonomi günü: Dijkstra yaklaşma, doğuş payı ve gateway bekleme noktası alındı; rampa kilidinin kaynağı bulundu; GNSS hizalaması iki denemede alınmadı
 
-- Kayıt durumu: IN_PROGRESS (ara kayıt; gün sonunda güncellenecek).
+- Kayıt durumu: DONE.
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
-- Kişinin bu görevdeki rolü: owner. Talimat (~04:56): "renklendirme gayet güzel olmuş gibi. bugün akşam 8e kadar hiç durmadan testler yap, ssler alıp duruma göre düzeltmeler yap. hiç durma. bilhassa otonominin iyi çalışması gerekiyor. sırada kalan ne varsa bugün akşam8e kadar bitir. hiç durma ve benden onay bekleme asla çünkü ben olmayacağım bugün".
-- İstek ve kapsam: otonominin uçtan uca sınanması, kusurların bulunup düzeltilmesi; `SIMULATION_ONLY`.
+- Kişinin bu görevdeki rolü: owner. Talimat (~04:56): "renklendirme gayet güzel olmuş gibi. bugün akşam 8e kadar hiç durmadan testler yap, ssler alıp duruma göre düzeltmeler yap. hiç durma. bilhassa otonominin iyi çalışması gerekiyor. sırada kalan ne varsa bugün akşam8e kadar bitir. hiç durma ve benden onay bekleme asla çünkü ben olmayacağım bugün". Ara mesaj (~11:46): "devam et, durma".
+- İstek ve kapsam: otonominin uçtan uca sınanması, ekran görüntüleriyle kusur bulma ve düzeltme; `SIMULATION_ONLY`; onay beklemeden, ön kayıt ve tam regresyon kurallarıyla.
 - Başlangıç durumu: `develop` `b497d03`.
 - Ayrıntılı yapılanlar:
-  - 9 görevlik görev seti yazıldı (`~/ika_r18_runs/auto1209/battery.py`). run1 ve run2 `develop` eşdeğeriyle koştu.
-  - **D1:** yaklaşma planlayıcısı. EXP_NAV_028 ön kaydı 05:42; regresyon 27/29; `develop` `bb3700c`.
-  - **D2:** konum kayması ve haritada yayılma. Gerçek konumla karşılaştıran ölçüm araçları yazıldı (`drift_log*.py`).
-    - EXP_NAV_029 adayı `c848b6d`/`1db8aae`, ön kaydı 06:07.
-    - Regresyon ve görev seti ×2 08:07'de başladı.
-  - Kapanış hatası düzeltmesi `feature/clean-shutdown` `c4f97cf` (henüz regresyonda değil).
+  - 9 görevlik görev seti (`~/ika_r18_runs/auto1209/battery.py`), her görevde RViz görüntüsü ve gerçek konum. Konum ve harita ölçüm araçları (`drift_log*.py`).
+  - **Alındı:**
+    - EXP_NAV_028 Dijkstra yaklaşma (`bb3700c`);
+    - EXP_NAV_033 doğuş pozu serbest bırakma (`49522d7`; çukur 5/5 en az 1.06 / 0.87 m, eğim 4/5, dağ 5/5, tarama 3/3, konum 3/3, tekliler);
+    - EXP_NAV_036 gateway bekleme noktası (`41b4282`; ara hedefli görev seti ×2: ulaşma 12/12, ret 6/6, çukur ≥ 1.56 m; tam regresyon 033'te aynı commit `4a27eee` ile).
+  - **Alınmadı** (kayıtlar `develop`'ta, kod dallarda):
+    - EXP_NAV_029/030 harita yaşlandırma (`feature/map-recency`, `feature/map-recency-margin`);
+    - EXP_NAV_031/034 bekleme noktasının ilk denemeleri (036'da alındı);
+    - EXP_SHUTDOWN_002 (`feature/clean-shutdown-dev`);
+    - EXP_LOC_007/008 GNSS hizalaması (`feature/gnss-start-anchor` `16eac1f`).
+  - **GNSS bulgusu:**
+    - `GnssAnchor.fit` dönüşümü görev boyunca GLIM'in kendi konumlarına oturtuyordu; araç GLIM'in yanlış olduğu yerde uzun durunca düzeltme sıfıra iniyordu (rampada 240 s, 0.41 m).
+    - Aday: öteleme başlangıç bloğundan, dönüş ilk 40 m'den, sonra donar. Birim testler 24/24 (2 yeni, 10 tohumda duruş hatası 0.35–0.50 → 0.06–0.21 m).
+    - Görev seti: konum hatası ortanca 0.21/0.28 → 0.11/0.09 m. Regresyon iki denemede adayın dokunmadığı nedenlerle düştü (köprü çökmesi; başlangıç kilidi).
+  - **Rampa kilidi teşhisi (EXP_NAV_035):**
+    - harita kuralları rampa kenarında 0.8 m bant bırakıyor; rampa tek şeritli;
+    - Smac Hybrid keşfi kenara sokuldu (0.5 m), durduruldu;
+    - ara hedefli görev seti (`~/ika_r18_runs/ramp1`) iki koşuda kilitsiz.
+  - Ara hedef + gateway bekleme noktası keşfi (`~/ika_r18_runs/ramp2`) ×2: ulaşma 12/12, ret 6/6, çukur ≥ 1.38 m.
+  - **EXP_NAV_036** (ön kayıt 18:38, `cc3b153`; aday `4a27eee`, ara hedefli görev seti ×2): **alındı** (ulaşma 12/12, ret 6/6, çukur ≥ 1.56 m, hendek ≥ 1.22 m); bekleme noktası `develop` `41b4282`.
 - Değiştirilen/oluşturulan dosyalar:
-  - `nav2_simulation.yaml`, `EXP_NAV_028.md`;
-  - dalda `map_projection.py`, `terrain_hazards.py`, `map_projection.yaml`, `test_terrain_hazards.py`, `EXP_NAV_029.md`;
-  - kayıtlar.
-- Kararlar ve contract etkisi: contract değişmedi; güvenlik zinciri gevşetilmedi.
+  - `develop`:
+    - `nav2_simulation.yaml` (028);
+    - `rover_gateway/{commands.py,telemetry_node.py,package.xml}`, `test_commands.py` (036);
+    - `map_projection.py`, `map_projection.yaml`, `test_terrain_hazards.py` (033);
+    - `workspaces/rover_core/experiments/EXP_NAV_028…036.md`, `EXP_LOC_007.md`, `EXP_LOC_008.md`, `EXP_SHUTDOWN_002.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dallarda: `lio_map_bridge.py`, `test_lio_map_bridge.py` (`feature/gnss-start-anchor`); `nav2_simulation.yaml` (`explore/smac-hybrid`).
+  - Repo dışı: `~/ika_r18_runs/{auto1209,nav030,nav031,shut002,nav033,loc007,loc008,smac1,ramp1,ramp2,nav036}`.
+- Kararlar ve contract etkisi:
+  - Contract değişmedi; güvenlik zinciri gevşetilmedi.
+  - Ön kayıt kuralları her deneyde uygulandı. EXP_LOC_008'in ikinci deneme olduğu ve yanlılık riski kayda yazıldı.
 - Doğrulama:
-  - EXP_NAV_028 standart regresyon (29 test);
-  - birim testleri `test_terrain_hazards` 39/39;
+  - standart regresyon: 028 (27/29, eşikler), 033 (tam liste);
+  - görev setleri: 034 ×2, 007 ×2, ramp1 ×2, ramp2 ×2, 036 ×2;
+  - birim: `test_terrain_hazards` 36/36, `test_lio_map_bridge` 24/24, `rover_gateway` 68/68;
   - doğrulayıcılar 6/6.
-- Çalıştırılmayanlar: fiziksel test; EXP_NAV_029 sonucu henüz yok.
-- Git teslimi: `origin/develop` `bb3700c` (D1) ve bu kayıtlar. `main` dokunulmadı.
+- Çalıştırılmayanlar:
+  - fiziksel test;
+  - EXP_LOC_007/008'in eğim, dağ, tarama, konum ve tekli testleri (erken durdurma);
+  - Smac'in B1 sonrası görevleri.
+- Git teslimi: `origin/develop` `41b4282` (bekleme noktası kodu), `49522d7` (033), `bb3700c` (028) ve kayıt commit'leri. `main` dokunulmadı.
 - Açık riskler ve TBD:
-  - Benzetimde GNSS σ 0.5 m; konum hatası 0.4–0.8 m'ye çıkabiliyor.
-  - Eğimde nadir başlangıç takılması (181 koşuda 2).
-  - Dağda bilinen takılma noktası.
-- Sonraki adım: EXP_NAV_029 sonucu; geçerse `develop`.
-- Handoff ve bağımlılıklar: yok.
+  - `develop`'ta çukur ortası yaklaşmasında 0.80 m ve hendek köşesinde 0.71 m (keşif koşuları; regresyon kapsamıyor).
+  - Seyrek başlangıç kilidi (doğuş payının dışındaki hücre).
+  - Kapanışta Gazebo köprüsü çökmesi (~%1).
+  - Benzetim GNSS σ 0.5 m beyaz gürültü; gerçek GNSS ilişkili hatası ölçülmedi.
+- Sonraki adım: sahibin seçimleri (EXP_NAV_035 rampa, EXP_LOC_008 GNSS); öneri: rampa ara hedef kuralını görev düzeyinde tasarlamak, çukur ortası yaklaşması ve hendek köşesi senaryolarını regresyona eklemek, başlangıç kilidini kapatmak.
+- Handoff ve bağımlılıklar: yok. Yer istasyonu (`gs_backend`) ve renklendirici koduna dokunulmadı.
 
 ## 2026-12-08 (17:30–18:20) — Sunum için tam alan renkli haritası
 

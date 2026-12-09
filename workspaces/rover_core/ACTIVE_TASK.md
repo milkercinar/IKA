@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-09 (08:08) — otonomi günü: EXP_NAV_028 alındı, EXP_NAV_029 koşuyor (ayrıntı STATUS/WORKLOG)
+- Son güncelleme: 2026-12-09 (19:19) — otonomi günü bitti: EXP_NAV_028, 033, 036 alındı; GNSS adayı (EXP_LOC_007/008) ve rampa seçenekleri (EXP_NAV_035) sahip kararında (ayrıntı STATUS/WORKLOG)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,26 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-09, 19:19) — sahip (~04:56): "akşam 8e kadar hiç durmadan testler yap ... bilhassa otonominin iyi çalışması gerekiyor ... benden onay bekleme"; (~11:46) "devam et, durma":
+  - **Alındı (`develop`):**
+    - EXP_NAV_028: yaklaşma planlayıcısı Dijkstra (`bb3700c`).
+    - EXP_NAV_033: doğuş pozundaki gövde alanı görev boyunca açık (`49522d7`).
+    - EXP_NAV_036: gateway bekleme noktası (`41b4282`): geçilemez operatör hedefinde araç dönme alanı olan, ölümcül hücrelere ≥ 1.3 m uzak bir noktada durur.
+  - **Alınmadı (kayıtlar `develop`'ta):**
+    - 029/030: harita yaşlandırma.
+    - 031/034: bekleme noktasının ilk denemeleri (034 G1 10/12 rampa kilidi; 036'da alındı).
+    - SHUTDOWN_002.
+    - EXP_LOC_007/008: GNSS hizalaması başlangıca sabit (`feature/gnss-start-anchor` `16eac1f`).
+      - Görev setinde konum hatası yaklaşık yarıya indi (ortanca 0.11/0.09 m, p95 0.25/0.23 m).
+      - İki regresyon denemesi bağımsız nedenlerle çukur ×5'te düştü: kapanışta köprü çökmesi; başlangıç kilidi.
+      - Son deneme yapıldı, karar sahibin.
+  - **Rampa kilidi (EXP_NAV_035):**
+    - Konum kayması değil, harita kuralları: eğim penceresi + basamak + 0.2 m pay her yanda 0.8 m. Aynı bant çukur payının parçası, gevşetilmedi.
+    - Rampa tek şeritli; ara hedeflerle (görev düzeyi) iki koşuda kilit oluşmadı.
+    - Smac Hybrid keşfi hendeğe 0.5 m sokuldu.
+  - **Güvenlik bulgusu (`develop`, keşif):** çukur ortası hedefine yaklaşmada `base_link` çukura 0.80 m (kural 0.92); hendek köşesinde 0.71 m (kural 0.81). Regresyon testleri bu iki senaryoyu kapsamıyor.
+  - **Keşif 3 (sayılmaz):** ara hedefler + gateway bekleme noktası ×2: ulaşma 12/12, ret 6/6, çukur ≥ 1.38 m. **EXP_NAV_036** (ön kayıt 18:38, aynı aday, yeni veri): **alındı** (ulaşma 12/12, ret 6/6, çukur ≥ 1.56 m, hendek ≥ 1.22 m); bekleme noktası `develop` `41b4282`.
+  - **Sahip kararları bekleyenler:** STATUS altındaki EXP_NAV_035 / EXP_LOC_008 seçenekleri.
 - Güncel (2026-12-08, 18:20) — sahip (~17:30): "haritada gidebileceğin her yere gidip her yeri haritala. akşamki sunuma sunabileceğim bir görüntü oluşsun ... önceden haritalarken eski görüntüleri siliyordu. böyle bir hata olursa bunu düzelt":
   - **Tam alan turu (17:34–18:14):**
     - yol: rampadan iniş, plato dibi iç halka, ~24 m dış halka, dönüş, plato üstü ek tur;
