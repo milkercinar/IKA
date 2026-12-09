@@ -30,7 +30,7 @@ Bu aday payı açıkça bir hücre artırıyor: 0.2 → 0.4 m.
 
 **Dal:** `feature/map-recency-margin` = `origin/develop` (`da67e33`, EXP_NAV_028 dahil) + EXP_NAV_029 aday kodu + `map_projection.yaml` içinde `negative_hazard_margin_m: 0.4`.
 
-## Hipotez ve ölçütler (koşulardan önce sabit; zaman commit'ten; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-09 09:00 — commit `3143405`; sonra değişmez)
 
 **Standart liste ve eşikler EXP_LOC_006 ile aynı:**
 - `test_sim_terrain_negative` ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz örneği 0; `c_below_cliff` en az 2/5 başarılı.
