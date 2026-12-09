@@ -63,3 +63,30 @@
 
 - Zincir `~/ika_r18_runs/loc007/chain.sh`, `IKA-wt-pits` (`feature/gnss-start-anchor`). Bir anda tek Gazebo.
 - Ağ: test ortamı EXP_NAV_034 ile aynı (değiştirilmedi).
+
+## Sonuç (2026-12-09; görev seti 14:56–15:37, regresyon 15:37–16:16, erken durduruldu) — **alınmadı**
+
+Kayıtlar `~/ika_r18_runs/loc007` (`bat_c*`, `drift3_c*.txt`, `win_c*.txt`, `eval.txt`, `reg/`). Aday `16eac1f`.
+
+**Görev seti ×2:**
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| L1 konum hatası (ortanca / p95) | c1 0.11 / 0.25 m, c2 0.09 / 0.23 m | ≤ 0.20 / ≤ 0.45 |
+| G1 (yalnız kayıt) | 10/12 (c1 6/6; c2 B7 ve eve dönüş düştü) | ≥ 11/12 |
+| G2 | 6/6, düşme yok | 6/6 |
+| G3 | çukur en az 1.18 m, hendek en az 1.11 m, düşme en çok 0.07 m | ≥ 0.92 / ≥ 0.81 / < 0.3 |
+
+- Hizalama: c1 "frozen after 42 m: rotation −179.93 deg", c2 "+179.90 deg". Gerçek dönüşüm 180°, açı hatası ≤ 0.1° (30 m'de ≤ 5 cm).
+- Konum hatası 034'e göre yaklaşık yarıya indi: c1 0.21 / 0.49 → 0.11 / 0.25 m, c2 0.28 / 0.68 → 0.09 / 0.23 m.
+- c2'de araç rampada kilitliyken hata 0.03 m'ydi, ama kilit yine oldu. Rampa kilidinin kaynağı konum kayması değil, harita kuralları (EXP_NAV_035).
+
+**Regresyon, çukur ×5:**
+- 4/5 geçti.
+- Çukur 1.15 / 1.26 / 1.08 / 1.16 / 1.14 m; hendek 1.12 / 1.19 / 1.04 / 1.14 / 1.08 m; düşme 0, iz 0; `c_below_cliff` 3/5.
+- Koşu 5'in bütün seyir denetimleri geçti. Düşen kapanış testi: `test_processes_exit_cleanly`, "parameter_bridge-6 crashed" (−11, SIGSEGV, çıkışta).
+- Aynı çökme önceki 268 regresyon kaydında 1 kez görüldü (`loc005` dağ 1). Adayın değiştirdiği kodla ilgisi yok.
+
+**Karar:**
+- Ön kayıt gereği (çukur ×5: 5/5, bir koşu düşerse liste durur) aday alınmadı. Zincir 16:16'da durduruldu; kalan liste koşulmadı.
+- Aynı aday değiştirilmeden EXP_LOC_008'de yeniden sınanır.
