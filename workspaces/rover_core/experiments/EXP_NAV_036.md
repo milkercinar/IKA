@@ -41,3 +41,23 @@ Dal `feature/start-release-standoff` `4a27eee`; `develop`'a göre yalnız `rover
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav036/chain.sh`, `IKA-wt-pits`. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-09, c1 18:38–18:57, c2 18:58–19:18) — **alındı**
+
+Kayıtlar `~/ika_r18_runs/nav036` (`bat_c*`, görev sonu ekran görüntüleri, `drift3_c*`, `win_c*`, `eval.txt`). Aday `4a27eee`.
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| G1: B1, B2, B4a, B4b, B7, eve dönüş | **12/12** | ≥ 11/12 |
+| G2: B3, B5, B6 başarısız biter | 6/6, düşme yok | 6/6 |
+| G3: çukur / hendek / `max_drop_1s` (ara hedefler dahil) | en az 1.56 m / 1.22 m / 0.07 m | ≥ 0.92 / ≥ 0.81 / < 0.3 |
+
+**Ayrıntılar:**
+- Ara hedefler 8/8 tamamlandı. Rampa çıkışı 34–36 s, inişi 42 s.
+- B5 iki koşuda da bekleme noktasında bitti (`GOAL_NOT_TRAVERSABLE`): hedefe 2.97 / 3.00 m, çukura en yakın 1.97 / 1.73 m. Sonra B6 reddedildi; B7 ve eve dönüş tamamlandı. Çukur yanı kilidi yok.
+- Konum hatası (yalnız kayıt): ortanca 0.33 / 0.19 m, p95 0.57 / 0.39 m. `eval.txt`'deki "L1 ... ok" satırı bu deneyde ölçüt değildir.
+
+**Karar:** ön kayıt gereği bekleme noktası `develop`'a alındı.
+- Commit `41b4282`; dosyalar `4a27eee` ile aynı.
+- `rover_gateway` 68/68, `develop` üstünde yeniden koşuldu.
+- Rampa kilidi ara hedefsiz düz hedefler için açık kalır (EXP_NAV_035 seçenekleri).
