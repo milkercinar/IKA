@@ -103,7 +103,7 @@ Kayıtlar `~/ika_r18_runs/nav033/bat_c1`, `bat_c2` (görev sonu ekran görüntü
 - Kilit EXP_NAV_032'deki rampa kilidinin aynısı. Ekran görüntüsü `bat_c2/B7.png`: rampanın iki yanındaki ölümcül kenar içeri kaymış, koridor daralmış.
 - Rampa koridoru (gerçek 3 m) ortanca 1.6–2.4 m.
 - Yayımlanan konum hatası, her koşunun kendi zaman penceresinde: c1'de ortanca 0.21, p95 0.49, en çok 0.70 m; c2'de ortanca 0.28, p95 0.68, en çok 0.81 m.
-- Düzeltme (14:52): ilk yazılan 0.23 / 0.30 ortancaları pencere dışı satırları da içeriyordu. `drift_log3` kaydedicileri koşu bitince öldürülmemişti ve son satırı tekrar yazmaya devam etti. Sonuç ve karar değişmez.
+- Düzeltme (14:51, commit `7be9abd`): ilk yazılan 0.23 / 0.30 ortancaları pencere dışı satırları da içeriyordu. `drift_log3` kaydedicileri koşu bitince öldürülmemişti ve son satırı tekrar yazmaya devam etti. Sonuç ve karar değişmez.
 - c2'de araç rampada 240 s dururken hata 0.41 m'de sabit kaldı. GNSS bağlantısı (σ 0.5 m, 5 Hz) bu sürede hatayı düşürmedi. Sonraki deneyin konusu bu (EXP_LOC_007).
 - c1 `battery.py` kapanışta "İptal edildi" (SIGABRT) yazdı; sonuçlar ondan önce yazılmıştı. Sayılmadı.
 
