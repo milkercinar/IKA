@@ -33,7 +33,7 @@
 **Dal:** `feature/start-release-standoff` = `origin/develop` `df5d233` + `49522d7` (033) + `1eef416` (031 kodu).
 - Birim testler: `terrain_hazards` 36/36 (1 yeni: kilit geometrisi); gateway 67/67.
 
-## Hipotez ve ölçütler (koşulardan önce sabit; zaman commit saatinden; sonra değişmez)
+## Hipotez ve ölçütler (koşulardan önce sabit, 2026-12-09 11:38 — commit `be0979c`; sonra değişmez)
 
 **033: standart liste ve eşikler EXP_LOC_006 ile aynı:**
 - `test_sim_terrain_negative` ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz 0; `c_below_cliff` ≥ 2/5.
