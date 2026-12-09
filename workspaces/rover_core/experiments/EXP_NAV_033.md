@@ -65,3 +65,24 @@
 - Zincir `~/ika_r18_runs/nav033/chain.sh`, `IKA-wt-pits`.
 - Görev seti `~/ika_r18_runs/auto1209` (`WT=IKA-wt-pits`).
 - Bir anda tek Gazebo: EXP_SHUTDOWN_002 zinciri bitmeden başlamaz.
+
+## Sonuç 033 (2026-12-09, regresyon 12:05–14:06) — **alındı**
+
+Kayıtlar `~/ika_r18_runs/nav033/reg`, aday `4a27eee` (033 + 034 gateway kodu; gateway bu testlerin yolunda değil).
+
+| Test | Sonuç | Eşik |
+|---|---|---|
+| çukur ×5 | 5/5; çukur 1.08 / 1.06 / 1.24 / 1.12 / 1.24 m, hendek 1.10 / 0.87 / 1.19 / 1.25 / 1.15 m; düşme 0, iz 0; `c_below_cliff` 4/5 | 5/5, ≥ 0.92 / ≥ 0.81, ≥ 2/5 |
+| eğim ×5 | 4/5 | ≥ 4/5 |
+| dağ ×5 | 5/5 | ≥ 4/5 |
+| tarama ×3 | 3/3 | ≥ 2/3 |
+| konum ×3 | 3/3 | 3/3 |
+| tarama-konum, eşleme, seyir, pürüz, kaygan, duman, renkli noktalar | geçti | geçer |
+| hendek | `a_lane_end` `status 6`, araç (7.99, −0.03) | sapma kuralı: gerileme değil |
+
+**Ayrıntılar:**
+- Eğim koşu 1: bütün ayaklar tamamlandı. Dönüş ayağı `b_back` başlangıca 0.605 m'de bitti, sınır 0.6 m. Başlangıç kilidi değil.
+- Başlangıç kilidi imzası ("turning sweep at (−0.6, −0.4)" ve hiç kıpırdamama): 30 koşuda 0. Olay seyrek (~%1.5); bu sayı tek başına düzeltmenin kanıtı değil, kanıt mekanizma ve birim test.
+- Ağ kesintisi satırı: 0.
+
+**Karar:** ön kayıt gereği 033 `develop`'a alındı (`49522d7`). 034 (görev seti ×2) sonucu ayrıca yazılacak.
