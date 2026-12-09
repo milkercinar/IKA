@@ -19,7 +19,7 @@ Canlı gösterim yığını durdurulunca (`stop_auto.sh`: her parçaya SIGINT, 8
 - Davranış, konu, parametre ve kontrat değişmez.
 - Elle doğrulama (SIGTERM, tek başına): önce 3/3 geri izi, sonra 0/3.
 
-## Hipotez ve ölçütler (koşudan önce sabit, 2026-12-09 11:13 — commit `f941da8`; sonra değişmez)
+## Hipotez ve ölçütler (koşudan önce sabit, 2026-12-09 11:13 — ilk commit `f941da8`, `develop` dalındaki kopyası `ef80f7b`; sonra değişmez)
 
 1. **Standart liste, EXP_LOC_006 ile aynı eşikler:**
    - çukur ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz 0; `c_below_cliff` ≥ 2/5;
