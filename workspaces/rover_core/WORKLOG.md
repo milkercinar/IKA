@@ -1,5 +1,30 @@
 # Worklog - Rover Core
 
+## 2026-12-10 06:43–10:58 - GNSS ve kaçış adayları dağda düştü; neden akış kuralının en dik iniş yolu; düzeltme adayı EXP_NAV_048 ve yeniden kurulmuş kuyruk
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- Çalışan: Oğuzhan Elmas
+- **EXP_NAV_044 bitti (ölçüm, `5440c1a`):** çukur 10/10, yaklaşma 5/5, konum 5/5, tarama 3/3, tekler geçti; eğim 7/10, dağ 4/5 (dört düşüş de koşu ortası sıkışma); 46 başlangıçta 0 kilit.
+- **EXP_LOC_009 (`61968b5`):** çukur 5/5, yaklaşma 3/3, dağ 3/5 → erken durdu. GNSS adayı son denemeydi, alınmadı.
+- **EXP_NAV_045 (`167de33`, düzeltme `9729f1c`):**
+  - H1 2/3, ama kaçış geçişlerin nedeni değil: `nav_escape`'te araç arkası bilinmeyen, kaçış tasarım gereği reddediyor.
+  - Çukur 5/5 (≥ 1.35 / 1.13 m), yaklaşma 3/3. Kaçış 9 kez çağrıldı, 9'u tamamlandı.
+  - Dağ 2/5 → erken durdu. Düşüşler zirvede dönüşte.
+- **İlk şüphe yanlış çıktı:** kilit v2 yalnız başlangıcın 1.5 m çevresini etkiliyor. EXP_NAV_043 tabanında akış kuralı zaten vardı (dağ 5/5); kayıttaki tablo düzeltildi.
+- **probe046** (`~/ika_r18_runs/probe046`, `e0ba0c4`, dağ ×5 katman dökümlü, 3/5; analiz `summit.py`, `why.py`, `fix_check.py`):
+  - koşu 1: yamaçta (15.1, 5.9) 16° hücre engel; en dik aşağı komşusu ne zemin ne engel (bant onaylanmamış);
+  - koşu 4: zirvede dönüş taraması (19.2–19.4, 2.2–2.4) sıfırlandı; 1.6 m içinde 18–32 yalnız-`obstacle_map` engel hücresi, en dik inişle 0–1'i akıyor, adayla 16/18–24/32.
+- **Aday EXP_NAV_048** `feature/drain-any-downhill` `bba837f`:
+  - `drains_to_ground(..., any_downhill)` ve parametre `climb_drain_any_downhill: true`;
+  - 2 yeni birim testi (hendek ucu yine akmıyor, adım ve uzunluk sınırları aynı); `rover_navigation` 68/68; flake8 sayısı tabanla aynı.
+  - Ön kayıt `1d10295`, teşhis eki `bfa46e8`; zincir `~/ika_r18_runs/nav048` 10:44'te başladı.
+- **Kuyruk yeniden kuruldu** (`queue2.sh`, ön kayıt ekleri `0863b78`): kaçış `8c17e69`, yay `e1380cc`, aynı-yan `c02a2b2`. Hepsi `bba837f` üstüne cherry-pick; aynı-yan test dosyası çakışması iki tarafın testleri korunarak çözüldü (52/52). Eski nav046/047 bekleme betikleri durduruldu.
+- Koşmayan testler: tam regresyon kuyrukta; doğrulayıcılar bu kayıtta 6/6.
+- Riskler:
+  - Aday, akış kuralını gevşetiyor; çukur/hendek eşikleri ölçüt.
+  - Kaçış `nav_escape` sahnesini çözmüyor (arka bilinmeyen).
+- Sıradaki: EXP_NAV_048 sonucu; geçerse `develop`'a al, kuyruk kendiliğinden ilerler.
+
 ## 2026-12-10 04:35–06:43 - Sahip bütün önerileri onayladı: başlangıç kilidi alındı, kaçış / yay süpürmesi / aynı yanda eğim adayları yazıldı ve ön kayıtlı kuyruğa girdi
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-10 (06:43)
+Son güncelleme: 2026-12-10 (10:58)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,18 @@ Son güncelleme: 2026-12-10 (06:43)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-10, 10:58) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+  - **Sonuçlar (alınmadı):**
+    - EXP_LOC_009 GNSS (`6a0f30a`): çukur 5/5, yaklaşma 3/3, dağ 3/5 → erken durdu; son deneme olduğu için GNSS adayı alınmadı (`61968b5`).
+    - EXP_NAV_045 kaçış (`e0ba0c4`): H1 `test_sim_nav_escape` 2/3, çukur 5/5 (≥ 1.35 / 1.13 m), yaklaşma 3/3, dağ 2/5 → erken durdu (`167de33`, `9729f1c`). Kaçış çukur/yaklaşmada 9/9 tamamlandı; `nav_escape` sahnesinde arka bilinmeyen olduğundan reddediyor.
+  - **Teşhis (probe046, dağ ×5 katman dökümlü, 3/5):** dağdaki yamaç ve zirve takılmalarının nedeni akış kuralının (`f080550`) yalnız en dik iniş yolunu izlemesi. En dik aşağı komşu, bant dönüşü onaylanmamış bir hücre (ne zemin ne engel) olunca düzgün 8–16° yamaç hücresi engel oluyor. Kilit v2 ve kaçış bu hatadan bağımsız.
+  - **Aday EXP_NAV_048** (`feature/drain-any-downhill` `bba837f`, ön kayıt `1d10295`, teşhis eki `bfa46e8`): herhangi bir daha alçak komşu (adım ≤ 0.2 m) yoluyla akış. Hendek ucu birim testi hâlâ akmıyor; `rover_navigation` 68/68. Sürüyor: çukur ×5, yaklaşma ×3, dağ ×10 (H1 ≥ 9/10), eğim, tarama, konum, tekler.
+  - **Kuyruk** (`~/ika_r18_runs/queue2.sh`, her biri öncekinin geçmesine bağlı; ön kayıt `0863b78`):
+    1. EXP_NAV_048 (sürüyor);
+    2. EXP_NAV_045 ikinci ve son deneme `8c17e69` (kaçış, yeni tabanda);
+    3. EXP_NAV_046 yay süpürmesi `e1380cc`;
+    4. EXP_NAV_047 aynı yanda eğim penceresi `c02a2b2`.
+  - Sonra: geçmişe dönük tam yeniden sınama.
 - Güncel (2026-12-10, 06:43) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
   - **Alındı (`develop`):** başlangıç kilidi v2 (`7a0cc2d`, EXP_NAV_040 seçenek a, mevcut kanıtla; `f080550` üstüne taşındı, `rover_navigation` 66/66).
   - **Kabul edilen ADR'ler (2026-12-10, `DECISIONS.md`):**

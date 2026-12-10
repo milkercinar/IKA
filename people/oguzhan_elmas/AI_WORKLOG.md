@@ -4,6 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-10 06:43–10:58 - GNSS ve kaçış adayları dağda düştü; neden akış kuralının en dik iniş yolu; düzeltme adayı EXP_NAV_048 ve yeniden kurulmuş kuyruk
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_048 sürüyor; ardından kaçış ikinci deneme, yay, aynı-yan).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- İstek ve kapsam: onaylanan adayları sınamak, düşüşlerin nedenini bulup düzeltmek; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `1485e38`; kuyrukta EXP_NAV_044, EXP_LOC_009, EXP_NAV_045–047.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `workspaces/rover_core/experiments/{EXP_NAV_044,EXP_LOC_009,EXP_NAV_045,EXP_NAV_046,EXP_NAV_047,EXP_NAV_048}.md`, `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dal `feature/drain-any-downhill` `bba837f`: `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}`.
+  - Dallar `feature/escape-backup-2` `8c17e69`, `feature/escape-arc-2` `e1380cc`, `feature/slope-same-side-2` `c02a2b2` (yeniden uygulanmış adaylar).
+  - Repo dışı: `~/ika_r18_runs/{probe046,nav048,nav045b,queue2.sh}`.
+- Kararlar ve contract etkisi:
+  - GNSS (EXP_LOC_009) son denemeydi, alınmadı. Kaçış (EXP_NAV_045) alınmadı; ikinci ve son deneme ön kayıtla yeni tabanda.
+  - Akış kuralı düzeltmesi yeni bir parametre, kontrat değişmez; ADR gerekmez (kural da deney kaydıyla alınmıştı).
+- Doğrulama: `rover_navigation` 68/68 (aday), 52/52 hazard testleri (aynı-yan yığını); doğrulayıcılar 6/6; probe046 dökümleri.
+- Çalıştırılmayanlar: EXP_NAV_048 ve kuyruk sim testleri sürüyor.
+- Git teslimi: kayıtlar `develop`'a (`167de33`, `9729f1c`, `1d10295`, `bfa46e8`, `0863b78` ve bu kayıt). Aday dalları henüz `origin`'e gönderilmedi.
+- Açık riskler ve TBD: aday akış kuralını gevşetiyor (çukur/hendek eşikleri ölçüt); kaçış `nav_escape` sahnesini çözmüyor.
+- Handoff ve bağımlılıklar: yok (İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok).
+- Sonraki adım: EXP_NAV_048 sonucu → `develop`; kuyruk ilerler; sonra geçmişe dönük tam sınama.
+
 ## 2026-12-10 04:35–06:43 - Sahip bütün önerileri onayladı: başlangıç kilidi alındı, kaçış / yay süpürmesi / aynı yanda eğim adayları yazıldı ve ön kayıtlı kuyruğa girdi
 
 - Kayıt durumu: IN_PROGRESS (kuyruk sürüyor: EXP_NAV_044, EXP_LOC_009, EXP_NAV_045–047).
