@@ -198,6 +198,10 @@ class MapProjection(Node):
         # ... bounded at both ends by lethal clusters (8-connected) of at least this many cells: scattered single
         # lethal cells on rough ground do not wall off the ground between them.
         self.narrow_passage_min_cells = int(param("narrow_passage_min_cluster_cells", 1))
+        # EXP_NAV_054: also the straight segment between the closest cells of two such clusters whose free opening is at
+        # most this wide (th.narrow_pair_segments): offset clusters no row/column/diagonal joins (mountain run 10 of
+        # EXP_NAV_053). 0 = off.
+        self.narrow_pair_max_width = float(param("narrow_passage_pair_max_width_m", 0.0))
         # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
         # 0 = off (old behaviour).
         self.negative_margin = float(param("negative_hazard_margin_m", 0.0))
@@ -607,6 +611,11 @@ class MapProjection(Node):
             narrow = th.narrow_passages(obstacle & (traversability >= 100), self.res, self.narrow_passage_max_width,
                                         self.narrow_passage_min_cells)
             traversability[narrow & (traversability >= 0) & ~self.driven] = 100
+        if self.narrow_pair_max_width > 0.0:
+            # EXP_NAV_054: the same closure between offset clusters (closest-cell segment), same bounds and exceptions.
+            pair = th.narrow_pair_segments(obstacle & (traversability >= 100), self.res, self.narrow_pair_max_width,
+                                           self.narrow_passage_min_cells)
+            traversability[pair & (traversability >= 0) & ~self.driven] = 100
         if self.clear_own_margin >= 0.0 and self.base_pose is not None:
             th.release_own_footprint(traversability, self.cx, self.cy, self.base_pose, self.self_box_min[:2],
                                      self.self_box_max[:2], self.clear_own_margin)

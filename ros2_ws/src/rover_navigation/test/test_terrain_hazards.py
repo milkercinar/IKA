@@ -881,3 +881,49 @@ def test_narrow_passage_needs_lethal_clusters_of_min_cells_at_both_ends():
     closed = th.narrow_passages(lethal, 0.2, 1.2, min_cells=6)
     assert not closed[5, 6:10].any()
     assert closed[16, 7:11].all()
+
+
+def _crosses(lethal, r0, c0, r1, c1):
+    """True if an 8-connected path of non-lethal cells joins (r0, c0) and (r1, c1)."""
+    from scipy.ndimage import label
+    lab, _ = label(~lethal, structure=np.ones((3, 3), bool))
+    return lab[r0, c0] != 0 and lab[r0, c0] == lab[r1, c1]
+
+
+def test_narrow_pair_segment_closes_offset_clusters_the_line_scan_misses():
+    # EXP_NAV_054: two 3x3 clusters offset by (6 rows, 3 cols): closest cells (4, 4) and (8, 6)... no row,
+    # column or diagonal joins them, so narrow_passages() leaves the opening; the pair segment walls it off.
+    lethal = np.zeros((30, 30), dtype=bool)
+    lethal[2:5, 2:5] = True
+    lethal[10:13, 6:9] = True                   # closest cells (4, 4)-(10, 6): 6.3 cells = 1.26 m centres
+    assert not th.narrow_passages(lethal, 0.2, 1.2, 4)[5:10, 4:7].any()
+    seg = th.narrow_pair_segments(lethal, 0.2, 1.1, 4)
+    assert seg.any() and not (seg & lethal).any()
+    closed = lethal | seg
+    # the wall joins the two clusters: nothing 8-connected passes between them any more ...
+    from scipy.ndimage import label
+    lab, _ = label(closed, structure=np.ones((3, 3), bool))
+    assert lab[3, 3] == lab[11, 7]
+    # ... and outside the segment the ground stays open
+    assert _crosses(closed, 0, 15, 29, 15)
+
+
+def test_narrow_pair_segment_respects_width_cluster_size_and_off():
+    lethal = np.zeros((30, 30), dtype=bool)
+    lethal[2:5, 2:5] = True
+    lethal[10:13, 6:9] = True                   # 1.26 m centre to centre: free opening 1.06 m
+    assert not th.narrow_pair_segments(lethal, 0.2, 1.0, 4).any()   # 1.06 m > 1.0 m: open
+    assert th.narrow_pair_segments(lethal, 0.2, 1.1, 4).any()
+    assert not th.narrow_pair_segments(lethal, 0.2, 1.1, 10).any()  # clusters of 9 cells < 10
+    assert not th.narrow_pair_segments(lethal, 0.2, 0.0, 4).any()
+    touching = np.zeros((10, 10), dtype=bool)
+    touching[2:4, 2:4] = True
+    touching[4:6, 4:6] = True                   # diagonal neighbours of each other: one 8-connected cluster
+    assert not th.narrow_pair_segments(touching, 0.2, 1.3, 1).any()
+
+
+def test_segment_cells_are_4_connected():
+    cells = th._segment_cells(0, 0, 3, 7)
+    assert cells[0] == (0, 0) and cells[-1] == (3, 7)
+    for (r0, c0), (r1, c1) in zip(cells, cells[1:]):
+        assert abs(r1 - r0) + abs(c1 - c0) <= 1

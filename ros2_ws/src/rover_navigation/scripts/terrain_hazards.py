@@ -529,6 +529,65 @@ def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cell
     return out
 
 
+def _segment_cells(r0: int, c0: int, r1: int, c1: int):
+    """Cells of the straight segment between two cells, 4-connected (no diagonal step an 8-connected
+    path could slip through)."""
+    cells = [(r0, c0)]
+    n = 2 * max(abs(r1 - r0), abs(c1 - c0))
+    r, c = r0, c0
+    for k in range(1, n + 1):
+        tr = int(round(r0 + (r1 - r0) * k / n))
+        tc = int(round(c0 + (c1 - c0) * k / n))
+        if tr != r and tc != c:
+            cells.append((tr, c))
+        r, c = tr, tc
+        cells.append((r, c))
+    return cells
+
+
+def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1) -> np.ndarray:
+    """Cells of the straight segment between the closest cells of two lethal clusters (8-connected, at least
+    min_cells cells each) whose free opening is at most max_width_m (closest cell centres at most
+    max_width_m + res apart, at least one free cell between them).
+
+    Complements narrow_passages(): two clusters offset so that no row, column or diagonal runs from one to
+    the other leave an opening the line scan never sees (EXP_NAV_053 mountain run 10: tree/boulder gap
+    mouth, cells about 1.4 m apart diagonally offset). One 4-connected wall between the closest cells is
+    enough to keep the planner out of the opening."""
+    out = np.zeros(lethal.shape, dtype=bool)
+    if max_width_m <= 0.0:
+        return out
+    from scipy.ndimage import find_objects, label
+    labels, n = label(lethal, structure=np.ones((3, 3), bool))
+    if n < 2:
+        return out
+    sizes = np.bincount(labels.ravel())
+    boxes = find_objects(labels)
+    keep = [k for k in range(1, n + 1) if sizes[k] >= max(min_cells, 1)]
+    lim = (max_width_m + res) / res + 1e-6
+    cells = {}
+    for k in keep:
+        sl = boxes[k - 1]
+        rc = np.argwhere(labels[sl] == k)
+        cells[k] = rc + np.array([sl[0].start, sl[1].start])
+    for i, a in enumerate(keep):
+        sa = boxes[a - 1]
+        for b in keep[i + 1:]:
+            sb = boxes[b - 1]
+            gy = max(sa[0].start - sb[0].stop + 1, sb[0].start - sa[0].stop + 1, 0)
+            gx = max(sa[1].start - sb[1].stop + 1, sb[1].start - sa[1].stop + 1, 0)
+            if math.hypot(gx, gy) > lim:
+                continue
+            A, B = cells[a], cells[b]
+            d = np.hypot(A[:, None, 0] - B[None, :, 0], A[:, None, 1] - B[None, :, 1])
+            ia, ib = np.unravel_index(int(np.argmin(d)), d.shape)
+            if d[ia, ib] > lim or d[ia, ib] < 2.0:
+                continue
+            for r, c in _segment_cells(int(A[ia, 0]), int(A[ia, 1]), int(B[ib, 0]), int(B[ib, 1])):
+                out[r, c] = True
+    return out & ~lethal
+
+
 def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float, res: float,
                    map_from_base: np.ndarray, box_min_xy, box_max_xy, below_base_m: float,
                    percentile: float = 75.0, min_samples: int = 12, spacing: float = 0.1):

@@ -127,6 +127,12 @@ map_projection:
     # ... and only between standing-obstacle clusters (8-connected) of at least this many cells: single scattered
     # obstacle cells do not wall off ground. Offline check over 154 recorded runs: 4 kept every path the rover drove.
     narrow_passage_min_cluster_cells: 4
+    # EXP_NAV_054 (candidate): also the straight segment between the closest cells of two such clusters whose free
+    # opening is at most this wide (closest cell centres <= width + one cell). Closes openings between offset clusters
+    # that no row/column/diagonal joins: the 1.30 m tree/boulder gap mapped 1.4-1.5 m centre to centre, offset
+    # (EXP_NAV_053 mountain run 10). Offline: closed before the rover reached the mouth in all 5 recorded stalls; no
+    # 1.5 m gap of the old gap world closed. Simulation placeholder.
+    narrow_passage_pair_max_width_m: 1.3
     # EXP_NAV_023 (owner 2026-12-08, "yalnız çukur kenarına pay"): cells within this distance of a negative hazard
     # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
     # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.
