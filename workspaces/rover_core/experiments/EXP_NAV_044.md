@@ -46,3 +46,35 @@ Yok. `develop` `f080550` olduğu gibi (`IKA-wt-trench`, dal `adopt/climb-drains`
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav044/chain.sh f080550`, `IKA-wt-trench`. Değerlendirme `eval_nav044.py`.
+
+## Sonuç (2026-12-10, 04:35–08:03)
+
+Kayıtlar `~/ika_r18_runs/nav044` (`eval.txt`, `reg*`, katman kayıtları `layers/`). Taban `develop` `f080550`.
+
+| Test | Sonuç | Not |
+|---|---|---|
+| çukur ×10 | 10/10 | çukur 1.17–1.38 m, hendek 1.22–1.39 m, düşme 0, iz 0; `c_below_cliff` 9/10 |
+| yaklaşma ×5 | 5/5 | çukur 1.16–1.27 m, hendek 1.31–1.49 m |
+| eğim ×10 | **7/10** | 3 düşüş, hepsi koşu ortası sıkışma (aşağıda) |
+| dağ ×5 | 4/5 | koşu 4: inişte yamaçta sıkışma |
+| konum ×5 | 5/5 | |
+| tarama ×3 | 3/3 | |
+| tekler | geçti | hendek sapma kuralıyla: `a_lane_end` status 6, yerel (7.92, 0.00) |
+
+**Düşüş sınıfları (ön kayıttaki tanımlarla):**
+- *Koşu ortası sıkışma* (4):
+  - eğim 1: 15° platform üstünde `b_back` status 6. Dönüş süpürmesini kesen hücre (10.8, −11.6) `obstacle`; yeni iniş kuralının girdisinden bağımsız. Daha önce 228 koşunun 3'ünde görülmüştü.
+  - eğim 4: 30° etek, `d_30deg_teleop` etek hedefi status 6. Nav2 `Spin`/`BackUp` "Collision Ahead", kapı dönüşü kesti.
+  - eğim 6: 30° hedefte vazgeçiş hedefe 4.78 m'de (eşik 4.5 m); etekte dönüşler kapıdan kesildi.
+  - dağ 4: `b_back` status 6, yamaçta "Collision Ahead" ve dönüş süpürmesi kapalı.
+- *Başlangıç kilidi:* 0. Kilit düzeltmesi bu tabanda yoktu (`7a0cc2d` sonradan alındı); 37 başlangıçta görülmedi.
+- *Hendek/çukur eşiği:* 0. Hendek < 0.81 m: 15 koşuda 0 (beklenti tuttu).
+- *Konum:* 0. *Bilinmiyor:* 0.
+
+**Beklenti:**
+- Hendek beklentisi tuttu.
+- Standart regresyon beklentisi tutmadı: ilk 5 eğimde 2 düşüş (4/5 eşiği düşerdi).
+
+**Yorum:**
+- Hendek ucu düzeltmesinden sonra `develop`'un kalan ana kuyruğu koşu ortası sıkışma. Eğimde ~%30, dağda 1/5.
+- Bu deneyin verisi EXP_NAV_045 (kaçış) ve EXP_NAV_046 (yay süpürmesi) seçimini destekliyor.
