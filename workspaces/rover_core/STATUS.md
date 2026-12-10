@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-10 (14:53)
+Son güncelleme: 2026-12-10 (16:42)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,20 @@ Son güncelleme: 2026-12-10 (14:53)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-10, 16:42) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+  - **EXP_NAV_051 alınmadı:** ikinci ve son deneme de dağda 5/7 (çukur 5/5, yaklaşma 3/3). Dört dağ düşüşünün hepsi ağaç-kaya aralığının ağzında; 14 koşuda zirve takılması 0.
+  - **Düzeltme:** deneme 1'deki "adaydan bağımsız" yargısı yanlıştı (EXP_NAV_051 kaydı).
+    - `develop` kuralı ağaç ve kayanın yamaç tarafında sahte ölümcül hücreler büyütüyor ve aralığı tesadüfen kapatıyor; aday bunları kaldırıyor.
+    - `develop`'un son 20 dağ koşusunda aralık takılması 0.
+  - **EXP_NAV_052 (tanı):**
+    - 1.30 m'lik aralık haritada 1.0–1.2 m; NavFn iç yarıçaplı daireyle buradan yol çiziyor; dolgulu gövde (0.972 m) 20° yan eğimde geçemiyor; RPP "collision ahead".
+    - Global dolgu ya da şişirme ayarı çözmüyor (çevrimdışı planlayıcı oynatma `~/ika_r18_runs/replay/planreplay.py`).
+  - **EXP_NAV_053 (sürüyor, `nav053`):** `c95ce3c` + `narrow_passages`, dal `feature/narrow-gap-close` `ada74c1`.
+    - Kural: iki dikili engel kümesi (≥ 4 hücre) arasındaki ≤ 1.2 m'lik gözlenmiş geçitler ölümcül; sürülmüş zemin açık kalır.
+    - Çevrimdışı ön kontrol: 154 kayıtlı koşuda aracın hemen sonra kullandığı hücre kapanmıyor (çukur, yaklaşma, dağ 0); 1.2–1.8 m geçitler açık kalıyor.
+    - Güvenlik zinciri sıkılaştırması: geçse bile Oğuzhan onayı ve ADR olmadan `develop`'a girmez.
+  - **Kuyruk** `~/ika_r18_runs/queue8.sh`: EXP_NAV_053 → kaçış `51e6d9c` → yay `ac47977` → aynı-yan `a06eb8d` (taban değişikliği 5).
+  - Sonra: geçmişe dönük tam sınama (`~/ika_r18_runs/final/chain_template.sh`; 3 eksik test eklendi).
 - Güncel (2026-12-10, 14:53) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
   - **Akış kuralı düzeltmesi (dağ takılmaları):** `develop`'un `f080550` kuralı yalnız en dik iniş yolunu izliyor; yamaçta ya da zirvede bir engel/sınıflanmamış hücre yukarısını engel yapıyor (probe046).
     - EXP_NAV_048 (herhangi bir aşağı komşu, `bba837f`): durduruldu.

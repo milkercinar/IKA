@@ -1,5 +1,30 @@
 # Worklog - Rover Core
 
+## 2026-12-10 14:53–16:42 - EXP_NAV_051 alınmadı; ağaç-kaya aralığı tanısı ve dar geçit kapatma adayı EXP_NAV_053
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- Çalışan: Oğuzhan Elmas
+- **EXP_NAV_051 ikinci ve son deneme** (`c95ce3c`): çukur 5/5 (≥ 1.16 / 1.23 m, `c_below_cliff` 5/5), yaklaşma 3/3 (≥ 1.15 / 1.09 m), dağ 5/7 → erken durdu, alınmadı. `queue7` durdu.
+- **Tanı (EXP_NAV_052):**
+  - Gerçek ölçüler: kaya döndürülmüş bir kutu (0.88 × 0.71 m); ağaçla arası 1.30 m. Haritada 1.0–1.2 m.
+  - NavFn iç yarıçapla (0.486 m) planlıyor; RPP dolgulu ayak iziyle reddediyor.
+  - `planreplay.py` (dökümden global maliyet haritası + Dijkstra): dolgu 0.22 m bile aralığı kapatmıyor (0.34 m gerekir); şişirme ayarlarının 5'i de aynı rota, çünkü yamaç hücreleri zaten 200–250.
+  - Aynı dökümler iki kuralla oynatıldı (`replay.py` + `planreplay.py`): `develop` aralığın ağzında güneye dönüyor, aday kuzeyde kalıyor. `develop`'un sahte hücreleri aralığı kapatıyordu.
+- **EXP_NAV_053 adayı** `ada74c1` (`th.narrow_passages`, `narrow_passage_max_width_m` 1.2, `narrow_passage_min_cluster_cells` 4):
+  - Sırayla elenen sürümler:
+    - 1.0 m aralığı kapatmadı.
+    - Bütün ölümcül hücreleri sınır sayan sürüm eğimdeki rampa koridorunu kapattı.
+    - Küme koşulu tek başına yetmedi.
+    - Son hâl: yalnız `obstacle` kümeleri sınır sayılır.
+  - Çevrimdışı ön kontrol (`narrowcheck2.py`): kapanan hücrelerin, aracın sonraki 10 dökümde üstünden geçtiği hücrelerle kesişimi çukur, yaklaşma ve dağda 0, eğimde 1 hücre. Kaçış başlangıcındaki kesişim bloğun yüzünde (gövde altı serbest bırakma kuralı açıyor).
+  - Birim: `rover_navigation` 75/75.
+- **Yeniden uygulanan adaylar** (ada74c1 üstü): kaçış `51e6d9c`, yay `ac47977`, aynı-yan `a06eb8d` (test çakışması iki taraf korunarak çözüldü; 81/81).
+- Kayıtlar: EXP_NAV_051 sonucu + düzeltme, EXP_NAV_052, EXP_NAV_053 ön kaydı (`d5ddc57`, derlemeden önce), EXP_NAV_045/046/047 taban değişikliği 5 (`31b6fba`). Yanlış yazılan iki saat yeni commit'le düzeltildi (`8adf6d0`, ve 16:50 → 16:41 commit'ten önce).
+- Riskler:
+  - EXP_NAV_053 güvenlik zincirini sıkılaştırıyor (sahip onayı ve ADR gerekli);
+  - 1.5 m geçitler haritada 1.2 m görünürse kapanabilir (eski 1.5 m bacaklarından birinde 3 iz noktası);
+  - eşikler aynı dökümlerde seçildi.
+
 ## 2026-12-10 10:58–14:53 - Akış kuralı düzeltmesi: dört aday, çevrimdışı oynatıcı, EXP_NAV_051 ikinci denemede
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"

@@ -4,6 +4,34 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-10 14:53–16:42 - EXP_NAV_051 alınmadı; ağaç-kaya aralığı tanısı ve dar geçit kapatma adayı EXP_NAV_053
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_053 sürüyor; ardından queue8: kaçış, yay, aynı-yan; sonra geçmişe dönük tam sınama).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- İstek ve kapsam: dağ takılmalarını düzeltmek ve onaylı adayları sınamak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `204d59c`; EXP_NAV_051 ikinci deneme (`nav051b`) 14:52'de başlamıştı.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `workspaces/rover_core/experiments/{EXP_NAV_045,EXP_NAV_046,EXP_NAV_047,EXP_NAV_051,EXP_NAV_052,EXP_NAV_053}.md`, `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dal `feature/narrow-gap-close` `ada74c1`: `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}`.
+  - Dallar `feature/escape-backup-6`, `feature/escape-arc-6`, `feature/slope-same-side-6` (yeniden uygulanmış adaylar).
+  - Repo dışı: `~/ika_r18_runs/{replay/planreplay.py,replay/narrowcheck.py,replay/narrowcheck2.py,nav053,queue8.sh,final/chain_template.sh}`.
+- Kararlar ve contract etkisi:
+  - Kontrat değişmez (aynı konu ve değerler).
+  - EXP_NAV_051 alınmadı; `develop` `f080550` kuralıyla kalır.
+  - EXP_NAV_053 güvenlik zinciri sıkılaştırması: geçse bile sahip onayı ve ADR olmadan `develop`'a girmez.
+- Doğrulama: `rover_navigation` 75/75 (`ada74c1`), aynı-yan yığını 81/81, doğrulayıcılar 6/6; sim sonuçları deney kayıtlarında.
+- Çalıştırılmayanlar: EXP_NAV_053 ve queue8 sürüyor; geçit şeridi testi (`test_sim_terrain_gaps`) `develop` dünyasında olmadığı için koşulmadı (eski dökümlerle çevrimdışı bakıldı).
+- Git teslimi: kayıtlar `develop`'ta (`6b2c6af`, `d5ddc57`, `8adf6d0`, `31b6fba` ve bu kayıt). Aday dalları `origin`'de; kod `develop`'ta değil.
+- Handoff ve bağımlılıklar: Oğuzhan'ın EXP_NAV_053 onayı (geçerse). İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD:
+  - dar geçit kuralı 1.5 m geçitleri ara sıra kapatabilir;
+  - eşikler kayıtlı dökümlerde seçildi;
+  - iki kayıt saati ileri yazılmıştı (yeni commit'le ve commit öncesi düzeltildi).
+- Sonraki adım: `nav053` sonucu → sahibe onay için sun; queue8; geçmişe dönük tam sınama.
+
 ## 2026-12-10 10:58–14:53 - Akış kuralı düzeltmesi: dört aday, çevrimdışı oynatıcı, EXP_NAV_051 ikinci denemede
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_051 ikinci ve son deneme sürüyor; ardından kaçış, yay, aynı-yan).
