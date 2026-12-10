@@ -131,6 +131,60 @@ def plane_residual(height: np.ndarray, valid: np.ndarray, window: int, res: floa
     return out
 
 
+
+def same_side_mean(height, valid, window, res, step_m, tan_slope):
+    """Windowed mean of `height` over `valid` cells (window x window, edges extended like mode="nearest") that keeps
+    only neighbours on the cell's own side of a step: |h_n - h_c| <= step_m + tan_slope * distance (ADR 2026-12-10
+    ramp option c). A ramp's side drop or a pit floor no longer pulls the slope of the cells beside the edge up;
+    any surface up to the ground slope limit (40 deg) plus a climbable step stays in the window.
+    Returns (mean, weight): weight = share of the window that contributed, as uniform_filter(valid) would give."""
+    rows, cols = height.shape
+    r = int(window) // 2
+    h = np.where(valid, height, np.nan)
+    hp = np.pad(h, r, mode="edge")
+    vp = np.pad(valid, r, mode="edge")
+    total = np.zeros(height.shape)
+    count = np.zeros(height.shape)
+    centre = np.where(np.isfinite(h), h, np.nan)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            nb = hp[r + dy:r + dy + rows, r + dx:r + dx + cols]
+            nv = vp[r + dy:r + dy + rows, r + dx:r + dx + cols]
+            tol = step_m + tan_slope * res * math.hypot(dx, dy)
+            with np.errstate(invalid="ignore"):
+                near = np.abs(nb - centre) <= tol
+            ok = nv & np.isfinite(nb) & (near | ~np.isfinite(centre))
+            total += np.where(ok, nb, 0.0)
+            count += ok
+    n = float((2 * r + 1) ** 2)
+    return np.where(count > 0, total / np.maximum(count, 1.0), np.nan), count / n
+
+
+def same_side_gradient(smooth, res, step_m, tan_slope):
+    """np.gradient of `smooth` (gy, gx) that never differences across a step: per axis the central difference
+    when both neighbours are within step_m + tan_slope * res of the cell, otherwise the one-sided difference to
+    the neighbour that is, otherwise 0 (ADR 2026-12-10 ramp option c)."""
+    tol = step_m + tan_slope * res
+    out = []
+    for axis in (0, 1):
+        s = smooth
+        fwd = np.full(s.shape, np.nan)
+        bwd = np.full(s.shape, np.nan)
+        sl_a = [slice(None)] * 2
+        sl_b = [slice(None)] * 2
+        sl_a[axis], sl_b[axis] = slice(1, None), slice(None, -1)
+        with np.errstate(invalid="ignore"):
+            d = (s[tuple(sl_a)] - s[tuple(sl_b)]) / res
+        fwd[tuple(sl_b)] = d
+        bwd[tuple(sl_a)] = d
+        with np.errstate(invalid="ignore"):
+            f_ok = np.isfinite(fwd) & (np.abs(fwd) * res <= tol)
+            b_ok = np.isfinite(bwd) & (np.abs(bwd) * res <= tol)
+        g = np.where(f_ok & b_ok, 0.5 * (np.nan_to_num(fwd) + np.nan_to_num(bwd)),
+                     np.where(f_ok, np.nan_to_num(fwd), np.where(b_ok, np.nan_to_num(bwd), 0.0)))
+        out.append(np.where(np.isfinite(s), g, np.nan))
+    return out[0], out[1]
+
 def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, max_drop_m: float,
                      max_steps: int, any_downhill: bool = False, cone_deg: float = 180.0,
                      min_grade_deg: float = 0.0, cell_m: float = 0.2) -> np.ndarray:
