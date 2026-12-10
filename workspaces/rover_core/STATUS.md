@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-10 (04:35)
+Son güncelleme: 2026-12-10 (06:43)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,19 @@ Son güncelleme: 2026-12-10 (04:35)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-10, 06:43) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+  - **Alındı (`develop`):** başlangıç kilidi v2 (`7a0cc2d`, EXP_NAV_040 seçenek a, mevcut kanıtla; `f080550` üstüne taşındı, `rover_navigation` 66/66).
+  - **Kabul edilen ADR'ler (2026-12-10, `DECISIONS.md`):**
+    - "Sıkışmadan Kaçış: `EscapeBackUp`";
+    - "Kapı Yay Süpürmesi" (rampa b);
+    - "Eğim Penceresi Basamağın Kendi Yanında" (rampa c).
+  - **Kuyruk** (bir anda tek Gazebo; her biri bir öncekinin sonucuna bağlı):
+    1. EXP_NAV_044 `f080550` uzun sınama, sürüyor. Çukur 10/10 (≥ 1.17 / 1.22 m), yaklaşma 5/5, eğim 3/5 (iki koşu ortası sıkışma: 15° platform üstü, 30° etek).
+    2. EXP_LOC_009 GNSS başlangıç sabitleme (`6a0f30a`; ön kayıt `a72a050`).
+    3. EXP_NAV_045 `EscapeBackUp` (`e0ba0c4`). Mekanizma ölçütü `test_sim_nav_escape` ×3 ≥ 2/3 (taban 0/2).
+    4. EXP_NAV_046 yay süpürmesi (`c3546b4`, kaçışın üstünde), görev seti ×3 + regresyon.
+    5. EXP_NAV_047 aynı yanda eğim penceresi (`6fafcba`, 046'nın üstünde), görev seti ×3 + regresyon; çukur 0.92 m kuralı asıl ölçüt.
+  - Sonra: geçmişe dönük tam yeniden sınama (bütün sim testleri, görev seti).
 - Güncel (2026-12-10, 04:35) — sahip (2026-12-09 ~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."
   - **Hendek ucu düzeltmesi alındı (`develop` `f080550`, EXP_NAV_042/043):**
     - Kural: eğim hücresi yalnız en dik iniş yolu (8 komşu, adım ≤ 0.2 m) 60 hücre içinde görülmüş zemine varıyorsa "tırmanılabilir" kalır. Hendek ucu ve çukur duvarları deliğe akar, rampalar ve yamaçlar zemine. Haritayı yalnız sıkılaştırır.

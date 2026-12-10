@@ -1,5 +1,37 @@
 # Worklog - Rover Core
 
+## 2026-12-10 04:35–06:43 - Sahip bütün önerileri onayladı: başlangıç kilidi alındı, kaçış / yay süpürmesi / aynı yanda eğim adayları yazıldı ve ön kayıtlı kuyruğa girdi
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- Çalışan: Oğuzhan Elmas
+- **EXP_NAV_044 (sürüyor, ölçüm):**
+  - çukur 10/10, yaklaşma 5/5.
+  - eğim koşu 1 ve 4 düştü (koşu ortası sıkışma):
+    - koşu 1: 15° platform üstünde dönüş süpürmesindeki hücre `obstacle`; yeni iniş kuralından bağımsız. Daha önce 228 koşunun 3'ünde de görülmüştü.
+    - koşu 4: 30° etek, Nav2 `Spin`/`BackUp` "Collision Ahead".
+- **Başlangıç kilidi v2** `develop`'ta: `7a0cc2d` (5744927 + 6bbe200 tek commit, `f080550` üstüne).
+- **GNSS:** `feature/gnss-start-anchor-2` `6a0f30a` (`rover_navigation` 68/68). EXP_LOC_009 ön kaydı `a72a050`; yaklaşma ×3 standart listeye eklendi.
+- **Kaçış (ADR "Sıkışmadan Kaçış"):**
+  - `rover_navigation/EscapeBackUp` `behavior_server` eklentisi (`escape_check.hpp`, `escape_back_up.cpp`, `behavior_plugins.xml`).
+  - Operatör ağaçlarının `BackUp`'ı `server_name="escape_backup"`.
+  - `test_escape_check` 6/6. `behavior_server` ayrı ROS alanında yüklendi, `/escape_backup` açıldı.
+  - `feature/escape-backup` `e0ba0c4`; EXP_NAV_045 ön kaydı `c1d5ac2`.
+- **Yay süpürmesi (ADR "Kapı Yay Süpürmesi", rampa b):**
+  - `rover_vehicle_node.py` `arc_points` / `arc_clear`, `vehicle_model.yaml` `arc_turns: true`.
+  - `rover_vehicle` 45/45 (6 yeni).
+  - `feature/gate-arc-turns` `0629c9d`, kaçışın üstünde `feature/escape-arc` `c3546b4`; EXP_NAV_046 ön kaydı `1fb54ca`.
+- **Aynı yanda eğim (ADR "Eğim Penceresi Basamağın Kendi Yanında", rampa c):**
+  - `terrain_hazards.same_side_mean` / `same_side_gradient`, `map_projection.yaml` `slope_same_side: true`.
+  - `rover_navigation` 72/72 (6 yeni).
+  - `feature/slope-same-side` `6fafcba`; EXP_NAV_047 ön kaydı `4ee4c3f`.
+  - Risk kaydı: hücre başına ~61°'den dik düşüşler eğimden "çok dik" olmaz; çukur/hendek eşikleri asıl ölçüt.
+- **Birim testleri (bütün paketler, `develop` `9635a3e`):** colorization 37, description 16, gateway 68, hazard 10, localization 7, navigation 62, perception 24 (+2 atlandı), simulation 30, survey 89, vehicle 39, bringup 1.
+- Zincirler: `~/ika_r18_runs/{nav044,loc009,nav045,nav046,nav047}`. `queue.sh` / `gate_queue.sh` sırayla başlatır; 046 ve 047 yalnız bir önceki aday alınırsa koşar.
+- Git:
+  - `develop`: `7a0cc2d`; kayıtlar `a72a050`, `c1d5ac2`, `1fb54ca`, `4ee4c3f` ve bu commit.
+  - Dallar: `feature/gnss-start-anchor-2`, `feature/escape-backup`, `feature/gate-arc-turns`, `feature/escape-arc`, `feature/slope-same-side`.
+  - `main` dokunulmadı.
+
 ## 2026-12-10 00:41–04:35 - Hendek ucu düzeltmesi `develop`'a alındı (EXP_NAV_043), tehlike yaklaşma testi regresyona girdi, koşu ortası sıkışma tanılandı
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (2026-12-09 ~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."

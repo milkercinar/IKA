@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-10 (04:35) — hendek ucu düzeltmesi `develop`'ta (`f080550`, EXP_NAV_043); EXP_NAV_044 uzun sınama sürüyor; başlangıç kilidi, sıkışma kaçışı, GNSS ve rampa seçenekleri sahip kararında
+- Son güncelleme: 2026-12-10 (06:43) — sahip bütün önerileri onayladı; başlangıç kilidi `develop`'ta (`7a0cc2d`); kaçış, yay süpürmesi ve aynı yanda eğim adayları ADR ile, ön kayıtlı kuyrukta (EXP_LOC_009, EXP_NAV_045–047)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,19 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-10, 06:43) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+  - **Alındı (`develop`):** başlangıç kilidi v2 (`7a0cc2d`, EXP_NAV_040 seçenek a, mevcut kanıtla; `f080550` üstüne taşındı, `rover_navigation` 66/66).
+  - **Kabul edilen ADR'ler (2026-12-10, `DECISIONS.md`):**
+    - "Sıkışmadan Kaçış: `EscapeBackUp`";
+    - "Kapı Yay Süpürmesi" (rampa b);
+    - "Eğim Penceresi Basamağın Kendi Yanında" (rampa c).
+  - **Kuyruk** (bir anda tek Gazebo; her biri bir öncekinin sonucuna bağlı):
+    1. EXP_NAV_044 `f080550` uzun sınama, sürüyor. Çukur 10/10 (≥ 1.17 / 1.22 m), yaklaşma 5/5, eğim 3/5 (iki koşu ortası sıkışma: 15° platform üstü, 30° etek).
+    2. EXP_LOC_009 GNSS başlangıç sabitleme (`6a0f30a`; ön kayıt `a72a050`).
+    3. EXP_NAV_045 `EscapeBackUp` (`e0ba0c4`). Mekanizma ölçütü `test_sim_nav_escape` ×3 ≥ 2/3 (taban 0/2).
+    4. EXP_NAV_046 yay süpürmesi (`c3546b4`, kaçışın üstünde), görev seti ×3 + regresyon.
+    5. EXP_NAV_047 aynı yanda eğim penceresi (`6fafcba`, 046'nın üstünde), görev seti ×3 + regresyon; çukur 0.92 m kuralı asıl ölçüt.
+  - Sonra: geçmişe dönük tam yeniden sınama (bütün sim testleri, görev seti).
 - Güncel (2026-12-10, 04:35) — sahip (2026-12-09 ~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."
   - **Hendek ucu düzeltmesi alındı (`develop` `f080550`, EXP_NAV_042/043):**
     - Kural: eğim hücresi yalnız en dik iniş yolu (8 komşu, adım ≤ 0.2 m) 60 hücre içinde görülmüş zemine varıyorsa "tırmanılabilir" kalır. Hendek ucu ve çukur duvarları deliğe akar, rampalar ve yamaçlar zemine. Haritayı yalnız sıkılaştırır.

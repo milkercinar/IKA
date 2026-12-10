@@ -4,9 +4,53 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-10 04:35–06:43 - Sahip bütün önerileri onayladı: başlangıç kilidi alındı, kaçış / yay süpürmesi / aynı yanda eğim adayları yazıldı ve ön kayıtlı kuyruğa girdi
+
+- Kayıt durumu: IN_PROGRESS (kuyruk sürüyor: EXP_NAV_044, EXP_LOC_009, EXP_NAV_045–047).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- İstek ve kapsam:
+  - Bekleyen bütün kararlar önerildiği gibi onaylandı:
+    - başlangıç kilidi (a);
+    - sıkışma kaçışı (a, ADR);
+    - GNSS yeniden sınaması;
+    - rampa (b) ve (c).
+  - Durmadan test ve düzeltme; bitince geçmişe dönük yeniden sınama. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `9635a3e`.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`:
+    - `ros2_ws/src/rover_navigation/scripts/{terrain_hazards.py,map_projection.py}`, `config/map_projection.yaml`, `test/test_terrain_hazards.py` (kilit);
+    - `DECISIONS.md` (3 ADR);
+    - `workspaces/rover_core/experiments/EXP_LOC_009.md`, `EXP_NAV_045…047.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dallarda:
+    - `ros2_ws/src/rover_navigation/{include/rover_navigation/escape_check.hpp,src/escape_back_up.cpp,behavior_plugins.xml,test/test_escape_check.cpp,CMakeLists.txt,package.xml,config/nav2_simulation.yaml,behavior_trees/navigate_to_pose.xml,behavior_trees/navigate_through_poses.xml}`;
+    - `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py}`, `config/simulation/vehicle_model.yaml`;
+    - `ros2_ws/src/rover_navigation/scripts/{terrain_hazards.py,map_projection.py}` (aynı yanda eğim);
+    - `lio_map_bridge.py` (GNSS, değişmedi, taşındı).
+  - Repo dışı: `~/ika_r18_runs/{nav044,loc009,nav045,nav046,nav047}`.
+- Kararlar ve contract etkisi:
+  - ROS 1.6.0 / MQTT 1.2.0 değişmedi; yeni konu yok. `escape_backup` Nav2 iç eylemi, `behavior_server` yine yalnız `/cmd_vel_nav`.
+  - Güvenlik zinciri değişiklikleri sahip onayı ve ADR'lerle. Her biri ön kayıtlı çukur/hendek eşiklerine bağlı.
+- Doğrulama:
+  - birim: `rover_navigation` 66/66 (kilit), 68/68 (GNSS), 72/72 (eğim); `test_escape_check` 6/6; `rover_vehicle` 45/45; bütün paketler `develop`'ta geçti;
+  - doğrulayıcılar 6/6;
+  - `behavior_server` eklenti yükleme denemesi.
+- Çalıştırılmayanlar:
+  - fiziksel test;
+  - EXP_LOC_009 ve EXP_NAV_045–047 sim koşuları (kuyrukta).
+- Git teslimi: `develop` `7a0cc2d` ve kayıt commit'leri; adaylar dallarda; `main` dokunulmadı.
+- Handoff ve bağımlılıklar: yok. Yer istasyonu (`gs_backend`), renklendirici, İlker'in ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - Aynı yanda eğim, dik düşüşleri eğimden işaretlemez (yalnız basamak/gölge/pay).
+  - Kilit v2 yeni `develop`'ta tam regresyonu ilk kez EXP_LOC_009'da görecek.
+- Sonraki adım: kuyruğun sonuçları, benimsemeler, sonra geçmişe dönük tam yeniden sınama.
+
 ## 2026-12-10 00:41–04:35 - Hendek ucu düzeltmesi `develop`'a alındı (EXP_NAV_043), tehlike yaklaşma testi regresyona girdi, koşu ortası sıkışma tanılandı
 
-- Kayıt durumu: IN_PROGRESS (EXP_NAV_044 uzun sınama sürüyor).
+- Kayıt durumu: DONE (devamı 2026-12-10 04:35–06:43 kaydında).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (2026-12-09 ~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."
