@@ -76,3 +76,14 @@ Zincir `~/ika_r18_runs/nav047/chain.sh 6fafcba`, `IKA-wt-slope`. EXP_NAV_046 al�
 - Taban artık `develop` `3444286`, kaçış yok. Aday aynen yeniden uygulandı: `feature/slope-same-side-7` `61ab764` (`f5050af` + `525b560`/`a06eb8d` cherry-pick'leri); kod farkı yok.
 - Birim: `rover_navigation` 81/81, `rover_vehicle` 45/45. Ölçütler aynı.
 - Kuyruk `~/ika_r18_runs/queue10.sh`: EXP_NAV_046 hemen başlar. EXP_NAV_047, EXP_NAV_046'nın sonucundan sonra `nav047/GO` ile başlar.
+
+## Taban değişikliği 7 = yeniden ön kayıt (2026-12-10 22:41, veriden önce; koşu yok)
+
+- EXP_NAV_045 (kaçış) ve EXP_NAV_046 (yay, bellek kusuru) alınmadı.
+- Yukarıdaki kural gereği aday yeni tabanda yeniden ön kayda alındı.
+  - Taban: `develop` `9ac14ad` (EXP_NAV_053 dahil, kaçış ve yay yok).
+  - Aday aynen uygulandı: `feature/slope-same-side-8` `23751a1` (`525b560` + `a06eb8d` cherry-pick'leri; kod farkı yok).
+  - Birim: `rover_navigation` 81/81.
+- Ölçütler (G1–G3, G5, standart regresyon, erken durdurma, karar) aynen geçerli.
+- Betimleyici "arc clear" sayısı bu tabanda 0 olur (yay yok).
+- Zincir `~/ika_r18_runs/nav047/chain.sh 23751a1` (`IKA-wt-slope`), `queue10` üzerinden `nav047/GO` ile.

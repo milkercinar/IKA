@@ -88,3 +88,14 @@ Zincir `~/ika_r18_runs/nav046/chain.sh c3546b4`, `IKA-wt-arc`. EXP_NAV_045 bitti
 - Kural gereği bu, adaydan bağımsız bir düşüş sayıldı. Yeniden koşu **ikinci ve son deneme**.
 - Düzenek düzeltmesi: `battery.py`'de yalnız `GET` çağrıları zaman aşımında en çok 3 kez, 5 s arayla yeniden deneniyor. `POST` yeniden denenmiyor; aynı görev iki kez gönderilmesin. Ölçütler, eşikler ve sıra aynı.
 - Bu düzeltme EXP_FULL_001 bataryasında da geçerli.
+
+## Sonuç ve düzeltme (2026-12-10 22:41): düştü, aday alınmadı
+
+- İkinci deneme (`nav046`, 22:29) de batarya c1'in ilk görevinde durdu (22:39).
+- Neden adayın kendisi: çekirdek `rover_vehicle_node.py`'yi bellek yetersizliğinden öldürdü (`Out of memory: Killed process … anon-rss 12.8 GB`, 22:39:56).
+  - Ardından araç durumu bayatladı (`VEHICLE_STATUS_STALE`), arka uç yanıt veremedi ve ölçüm betiği çöktü.
+  - Deneme 1'in günlüğünde de aynı ölüm var: `rover_vehicle_node.py` çıkış kodu −9.
+- Kusur: `arc_clear` süreyi `max(horizon, min_forward_check_m / linear)` diye alıyor. İleri hız sıfıra çok yakınken süre, dolayısıyla `arc_points`'in örnek sayısı sınırsız büyüyor.
+- **Düzeltme:** deneme 1'deki "adaydan bağımsız (düzenek çöktü)" yargısı yanlıştı. Düzenek, adayın düğümü öldüğü için çöktü. İki deneme de adayın kusuruyla düştü.
+- **Aday alınmadı.** Sınırlı bir sürüm ayrı bir deney olarak ön kayda alınacak (EXP_NAV_055).
+- `battery.py`'deki `GET` yeniden deneme düzeltmesi düzenekte kalıyor; sonuçları etkilemiyor.
