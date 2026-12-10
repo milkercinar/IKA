@@ -65,6 +65,10 @@ map_projection:
     bridge_landing_m: 0.4
     overhead_above_base_m: 0.5   # canopy fallback only for local ground this far above base_link (R16)
     ground_max_slope_deg: 40.0   # local ground follows surfaces up to this slope (R16: ramps are not obstacles)
+    # ADR 2026-12-10 (ramp option c): the slope window keeps only neighbours on the cell's side of a step
+    # (|dh| <= max_step_m + tan(ground_max_slope_deg) x distance). The 10 deg ramp's side drop no longer makes
+    # its outer ~0.4 m "too steep" (EXP_NAV_035); the same holds at pit rims, so EXP_NAV_047 measures the pit rule.
+    slope_same_side: true
     ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)
     step_range_m: 6.0            # step hazards only from returns this close (tilt errors grow with range)
     shadow_range_min_m: 1.0

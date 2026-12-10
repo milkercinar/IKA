@@ -839,3 +839,77 @@ def test_flat_cells_keep_the_steepest_rule_under_min_grade():
     h[2, 3] = -0.15                        # steepest neighbour, ground, lower by noise
     assert th.drains_to_ground(h, slope, ground, 0.2, 60)[cell]
     assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[cell]
+
+
+# ADR 2026-12-10 (ramp option c): slope window keeps only neighbours on the cell's side of a step.
+def _uniform_smooth(height, valid, window):
+    from scipy.ndimage import uniform_filter
+    weight = uniform_filter(valid.astype(float), size=window, mode="nearest")
+    mean = uniform_filter(np.where(valid, height, 0.0), size=window, mode="nearest")
+    return np.where(weight > 0.2, mean / np.maximum(weight, 1e-6), np.nan)
+
+
+def _slope_deg(smooth, res=0.2):
+    gy, gx = np.gradient(smooth, res)
+    return np.degrees(np.arctan(np.hypot(np.nan_to_num(gx), np.nan_to_num(gy))))
+
+
+def test_same_side_mean_equals_the_plain_window_without_steps():
+    x = np.arange(30) * 0.2
+    for deg in (0.0, 10.0, 25.0, 35.0):
+        height = np.tile(x * math.tan(math.radians(deg)), (30, 1))
+        valid = np.ones_like(height, dtype=bool)
+        mean, weight = th.same_side_mean(height, valid, 5, 0.2, 0.2, math.tan(math.radians(40.0)))
+        assert np.allclose(mean, _uniform_smooth(height, valid, 5), atol=1e-9), deg
+        assert np.allclose(weight, 1.0)
+
+
+def test_a_ramp_beside_a_one_metre_drop_keeps_its_own_slope_at_the_edge():
+    # 10 deg ramp rising along x, 1 m above the ground beside it (y < 10): the old window made its edge too steep.
+    res = 0.2
+    x = np.arange(40) * res
+    ramp = 1.0 + x * math.tan(math.radians(10.0))
+    height = np.zeros((20, 40))
+    height[10:, :] = ramp
+    valid = np.ones_like(height, dtype=bool)
+    old = _slope_deg(_uniform_smooth(height, valid, 5))
+    tan40 = math.tan(math.radians(40.0))
+    mean, weight = th.same_side_mean(height, valid, 5, res, 0.2, tan40)
+    gy, gx = th.same_side_gradient(np.where(weight > 0.2, mean, np.nan), res, 0.2, tan40)
+    new = np.degrees(np.arctan(np.hypot(np.nan_to_num(gx), np.nan_to_num(gy))))
+    edge = (slice(10, 13), slice(5, 35))  # the ramp's outer 0.6 m
+    assert old[edge].max() > 27.0
+    assert new[edge].max() < 15.0
+
+
+def test_a_steep_hill_keeps_its_slope_estimate():
+    x = np.arange(30) * 0.2
+    height = np.tile(x * math.tan(math.radians(35.0)), (30, 1))
+    valid = np.ones_like(height, dtype=bool)
+    mean, weight = th.same_side_mean(height, valid, 5, 0.2, 0.2, math.tan(math.radians(40.0)))
+    slope = _slope_deg(np.where(weight > 0.2, mean, np.nan))
+    assert slope[5:25, 5:25].min() > 34.0
+
+
+def test_an_unobserved_centre_takes_every_valid_neighbour():
+    height = np.zeros((9, 9))
+    height[:, 5:] = 1.0
+    valid = np.ones_like(height, dtype=bool)
+    valid[4, 4] = False
+    mean, _ = th.same_side_mean(height, valid, 5, 0.2, 0.2, math.tan(math.radians(40.0)))
+    assert np.isfinite(mean[4, 4]) and 0.0 < mean[4, 4] < 1.0
+
+
+def test_same_side_gradient_equals_np_gradient_on_smooth_ground():
+    x = np.arange(30) * 0.2
+    s = np.add.outer(x * 0.1, x * math.tan(math.radians(20.0)))
+    gy, gx = th.same_side_gradient(s, 0.2, 0.2, math.tan(math.radians(40.0)))
+    ey, ex = np.gradient(s, 0.2)
+    assert np.allclose(gy, ey) and np.allclose(gx, ex)
+
+
+def test_same_side_gradient_does_not_difference_across_a_drop():
+    s = np.zeros((10, 10))
+    s[5:, :] = 1.0
+    gy, gx = th.same_side_gradient(s, 0.2, 0.2, math.tan(math.radians(40.0)))
+    assert np.abs(gy).max() == 0.0 and np.abs(gx).max() == 0.0
