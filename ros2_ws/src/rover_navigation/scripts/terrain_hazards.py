@@ -132,7 +132,7 @@ def plane_residual(height: np.ndarray, valid: np.ndarray, window: int, res: floa
 
 
 def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, max_drop_m: float,
-                     max_steps: int) -> np.ndarray:
+                     max_steps: int, any_downhill: bool = False) -> np.ndarray:
     """Slope cells whose steepest way down reaches observed ground.
 
     From each slope cell, step to the 8-neighbour with the steepest drop (per metre, finite height, strictly
@@ -143,7 +143,13 @@ def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, 
     EXP_NAV_042: a ramp or a hillside runs down to ground. The end of the 1 m plateau trench, seen at a
     grazing angle, showed its far wall as a planar 'slope' (0.07 m deeper per cell) joined to the plateau
     top. It counted as climbable, and base_link came 0.73-0.76 m from the trench (owner rule 0.81 m).
-    Its way down leads into the trench (obstacle cells), not to ground."""
+    Its way down leads into the trench (obstacle cells), not to ground.
+
+    any_downhill (EXP_NAV_048): a cell drains when ANY strictly lower 8-neighbour within max_drop_m drains, not only
+    the steepest one. On the mountain flank the steepest neighbour of a smooth 16 deg cell was an observed cell whose
+    band return was not yet confirmed (neither ground nor obstacle in /mapping/map, so never climbable); the cell
+    became lethal while every neighbour around it was climbable, and the rover stalled (probe046 run 1). At the
+    trench end every lower neighbour of the far wall still leads into the trench."""
     rows, cols = height.shape
     h = np.where(np.isfinite(height), height, np.inf)
     flat = np.arange(rows * cols).reshape(rows, cols)
@@ -174,8 +180,30 @@ def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, 
     target = np.where(has_down, down, 0).ravel()
     good = ground.copy()
     good |= slope & ~has_down & ~unseen_nb
+    steps = []
+    if any_downhill:
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if not dx and not dy:
+                    continue
+                ys, yd = slice(max(dy, 0), rows + min(dy, 0)), slice(max(-dy, 0), rows + min(-dy, 0))
+                xs, xd = slice(max(dx, 0), cols + min(dx, 0)), slice(max(-dx, 0), cols + min(-dx, 0))
+                nh = np.full(h.shape, np.inf)
+                nh[yd, xd] = h[ys, xs]
+                with np.errstate(invalid="ignore"):
+                    diff = h - nh
+                allowed = np.isfinite(diff) & (diff > 0.0) & (diff <= max_drop_m)
+                steps.append((allowed, ys, yd, xs, xd))
     for _ in range(max(0, int(max_steps))):
-        new = good | (slope & ok_step & good.ravel()[target].reshape(rows, cols))
+        if any_downhill:
+            reach = np.zeros(h.shape, dtype=bool)
+            for allowed, ys, yd, xs, xd in steps:
+                ng = np.zeros(h.shape, dtype=bool)
+                ng[yd, xd] = good[ys, xs]
+                reach |= allowed & ng
+            new = good | (slope & reach)
+        else:
+            new = good | (slope & ok_step & good.ravel()[target].reshape(rows, cols))
         if np.array_equal(new, good):
             break
         good = new

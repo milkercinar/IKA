@@ -738,3 +738,32 @@ def test_a_bowl_bottom_drains_unless_it_borders_unobserved_cells():
     h[3, 4] = np.nan                       # an unobserved cell beside the bottom
     slope[3, 4] = False
     assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 3]
+
+
+def test_any_downhill_drains_past_an_unconfirmed_steepest_neighbour():
+    """probe046 run 1: a smooth hillside rising to the east; the steepest lower neighbour of one cell is an observed
+    cell that is neither ground nor slope (band return not yet confirmed). Steepest-only: lethal; any downhill: the
+    straight-down neighbour drains, so the cell does too."""
+    h = np.tile(0.06 * np.arange(20, dtype=float), (9, 1)) + 0.05 * np.arange(9)[:, None]
+    slope = np.ones(h.shape, dtype=bool)
+    ground = np.zeros(h.shape, dtype=bool)
+    ground[:, 0] = True
+    slope[:, 0] = False
+    slope[3, 9] = False                    # the unconfirmed cell, diagonal below (4, 10)
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[4, 10]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[4, 10]
+
+
+def test_any_downhill_keeps_the_trench_end_and_the_drop_rules():
+    h, slope, ground = _plateau_with_trench_end()
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[10:13, 8:13].any()
+    h = np.zeros((5, 30))
+    slope = np.zeros((5, 30), dtype=bool)
+    ground = np.zeros((5, 30), dtype=bool)
+    h[:, :] = -0.1 * np.arange(30)
+    slope[:, :29] = True
+    ground[:, 29] = True
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[2, 0]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 10, any_downhill=True)[2, 0]
+    h[:, 20:] -= 1.0
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[2, 0]
