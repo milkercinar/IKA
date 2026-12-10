@@ -118,6 +118,15 @@ map_projection:
     # so the cells under its start hull (+ the margin above) hold nothing rigid; a lethal vote beside the start hull
     # had locked every turn at start-up (3 of ~200 runs). Navigation cost only, never a survey/safety statement.
     clear_start_footprint: true
+    # EXP_NAV_053 (candidate, safety-chain tightening: owner approval + ADR before develop): observed free runs
+    # between standing-obstacle cells (obstacle band; not ramp edges, shadows or pit margins) at most this wide
+    # (rows, columns, diagonals) are lethal too, except ground the body has stood on. The padded body is 0.972 m wide; a 1.30 m tree/boulder gap mapped 1.0-1.2 m and the controller
+    # refused it at the mouth on a 20 deg side slope (EXP_NAV_052). 1.2 = six 0.2 m cells (diagonal: four).
+    # Simulation placeholder; the reliable opening for the rover stays 1.8 m (EXP_NAV_013).
+    narrow_passage_max_width_m: 1.2
+    # ... and only between standing-obstacle clusters (8-connected) of at least this many cells: single scattered
+    # obstacle cells do not wall off ground. Offline check over 154 recorded runs: 4 kept every path the rover drove.
+    narrow_passage_min_cluster_cells: 4
     # EXP_NAV_023 (owner 2026-12-08, "yalnız çukur kenarına pay"): cells within this distance of a negative hazard
     # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
     # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.
@@ -133,6 +142,20 @@ map_projection:
     # cells. The far wall of the plateau trench end, seen at a grazing angle, looked like a planar slope joined to
     # the plateau top and was cleared (base_link 0.73-0.76 m from the trench, owner rule 0.81 m). 0 = off.
     climb_drain_steps: 60
+    # EXP_NAV_048: ... through ANY strictly lower 8-neighbour (each drop <= max_step_m), not only the steepest. On the
+    # mountain flank the steepest neighbour of a smooth 16 deg cell was an observed cell whose band return was not yet
+    # confirmed (neither ground nor obstacle), so the cell turned lethal amid climbable cells and the rover stalled
+    # (probe046). The trench end's far wall still has no lower neighbour outside the trench.
+    climb_drain_any_downhill: true
+    # EXP_NAV_049: ... only through neighbours within this angle of the steepest direction. With any (180) the pit rim
+    # drained sideways through a plateau neighbour lower by noise (EXP_NAV_048 approach run 2, 0.92 m from the pit);
+    # 45 still lets a hillside cell go round an obstacle cluster below it on a diagonal (probe046 summit).
+    climb_drain_cone_deg: 45.0
+    # EXP_NAV_050: ... and only for cells whose steepest drop is >= this grade. On flat ground the way down is noise
+    # (0.01 m per cell, ~3 deg): plateau cells beside a pit wall (obstacle band through the window minimum) drained
+    # through a noise neighbour and the rover went along the pit rim to them and wedged (EXP_NAV_049 approach run 2).
+    # The mountain flank and summit cells are 8-16 deg.
+    climb_drain_min_grade_deg: 5.0
     ground_below_base_m: 0.12    # shadows only beyond observed ground at or below the rover's level (+ max_step)
     # Single unobserved cells between LiDAR rings (striped map beyond ~5 m, EXP_TERRAIN_002 r2) take the
     # mean of >= gap_fill_min_neighbours observed 8-neighbours within gap_fill_max_spread_m (one pass:

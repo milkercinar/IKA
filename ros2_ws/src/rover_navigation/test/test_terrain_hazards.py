@@ -738,3 +738,146 @@ def test_a_bowl_bottom_drains_unless_it_borders_unobserved_cells():
     h[3, 4] = np.nan                       # an unobserved cell beside the bottom
     slope[3, 4] = False
     assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 3]
+
+
+def test_any_downhill_drains_past_an_unconfirmed_steepest_neighbour():
+    """probe046 run 1: a smooth hillside rising to the east; the steepest lower neighbour of one cell is an observed
+    cell that is neither ground nor slope (band return not yet confirmed). Steepest-only: lethal; any downhill: the
+    straight-down neighbour drains, so the cell does too."""
+    h = np.tile(0.06 * np.arange(20, dtype=float), (9, 1)) + 0.05 * np.arange(9)[:, None]
+    slope = np.ones(h.shape, dtype=bool)
+    ground = np.zeros(h.shape, dtype=bool)
+    ground[:, 0] = True
+    slope[:, 0] = False
+    slope[3, 9] = False                    # the unconfirmed cell, diagonal below (4, 10)
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[4, 10]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[4, 10]
+
+
+def test_any_downhill_keeps_the_trench_end_and_the_drop_rules():
+    h, slope, ground = _plateau_with_trench_end()
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[10:13, 8:13].any()
+    h = np.zeros((5, 30))
+    slope = np.zeros((5, 30), dtype=bool)
+    ground = np.zeros((5, 30), dtype=bool)
+    h[:, :] = -0.1 * np.arange(30)
+    slope[:, :29] = True
+    ground[:, 29] = True
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[2, 0]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 10, any_downhill=True)[2, 0]
+    h[:, 20:] -= 1.0
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[2, 0]
+
+
+def test_cone_keeps_a_pit_rim_from_draining_sideways():
+    """EXP_NAV_048 approach run 2: plateau rim at -0.15 (noise 0.01 m), the pit wall seen at a grazing angle descends
+    -0.28, -0.46, -0.63 (obstacle cells, steps <= 0.2 m). Any lower neighbour drained the rim sideways; within 45 deg
+    of the steepest direction (into the wall) it does not."""
+    h = np.full((8, 7), -0.15)
+    h[:, 0::2] -= 0.01
+    slope = np.zeros(h.shape, dtype=bool)
+    ground = np.ones(h.shape, dtype=bool)
+    slope[3, :] = True                     # rim row: obstacle_map cells, climbable candidates
+    ground[3, :] = False
+    for row, depth in zip((4, 5, 6, 7), (-0.28, -0.46, -0.63, -0.80)):
+        h[row, 1:6] = depth
+        ground[row, 1:6] = False           # wall: obstacle cells
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 3]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[3, 3]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0)[3, 3]
+
+
+def test_cone_still_goes_round_an_obstacle_below_on_a_diagonal():
+    """probe046 run 4: a hillside falling to the west (column 0 ground) with an obstacle cell straight below one
+    cell; within 45 deg the cell drains on the diagonal past it."""
+    h = np.tile(0.06 * np.arange(12, dtype=float), (7, 1))
+    slope = np.ones(h.shape, dtype=bool)
+    ground = np.zeros(h.shape, dtype=bool)
+    ground[:, 0] = True
+    slope[:, 0] = False
+    slope[3, 5] = False                    # obstacle straight downhill of (3, 6)
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 6]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0)[3, 6]
+
+
+def test_min_grade_keeps_flat_cells_beside_a_pit_wall_on_the_steepest_rule():
+    """EXP_NAV_049 approach run 2: a flat plateau candidate cell (beside a pit wall, in the obstacle band) whose
+    steepest way down is noise (0.01 m per cell, ~3 deg) into a non-draining cell, and a plateau ground cell lower by
+    0.005 m on the diagonal. The 45 deg cone drained it; with min_grade_deg 5 it keeps the steepest rule. A 10 deg
+    hillside still drains round an obstacle below it."""
+    h = np.full((7, 9), -0.14)
+    slope = np.zeros(h.shape, dtype=bool)
+    ground = np.ones(h.shape, dtype=bool)
+    cell = (3, 3)
+    slope[cell] = True
+    ground[cell] = False
+    h[3, 4] = -0.15                        # noise-steepest neighbour: an obstacle cell (wall side), never draining
+    ground[3, 4] = False
+    h[2, 4] = -0.145                       # plateau ground on the diagonal, lower by noise
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[cell]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0)[cell]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[cell]
+    hill = np.tile(0.2 * math.tan(math.radians(10.0)) * np.arange(12, dtype=float), (7, 1))
+    hs = np.ones(hill.shape, dtype=bool)
+    hg = np.zeros(hill.shape, dtype=bool)
+    hg[:, 0] = True
+    hs[:, 0] = False
+    hs[3, 5] = False                       # obstacle straight downhill of (3, 6)
+    assert th.drains_to_ground(hill, hs, hg, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[3, 6]
+
+
+def test_flat_cells_keep_the_steepest_rule_under_min_grade():
+    """EXP_NAV_050 defect: with min_grade_deg the any-downhill branch dropped the steepest way down too, so a flat
+    candidate cell never drained (summit plateau cells, 4-5 deg, turned lethal; nav050 mountain run 3). A flat cell
+    whose steepest neighbour drains must drain."""
+    h = np.full((5, 5), -0.14)
+    slope = np.zeros(h.shape, dtype=bool)
+    ground = np.ones(h.shape, dtype=bool)
+    cell = (2, 2)
+    slope[cell] = True
+    ground[cell] = False
+    h[2, 3] = -0.15                        # steepest neighbour, ground, lower by noise
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60)[cell]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[cell]
+
+
+def test_narrow_passage_between_two_obstacles_is_closed_up_to_the_width():
+    # EXP_NAV_053: two walls 5 / 6 / 7 free cells apart (1.0 / 1.2 / 1.4 m at 0.2 m).
+    lethal = np.zeros((60, 30), dtype=bool)
+    for top, gap in ((5, 5), (25, 6), (45, 7)):
+        lethal[top, 10:20] = True
+        lethal[top + gap + 1, 10:20] = True
+    closed = th.narrow_passages(lethal, 0.2, 1.2)
+    assert closed[6:11, 12:18].all()            # 1.0 m: closed
+    assert closed[26:32, 12:18].all()           # 1.2 m: closed (the threshold is inclusive)
+    assert not closed[46:53, 12:18].any()       # 1.4 m: open
+    assert not closed[:, :10].any() and not closed[:, 20:].any()  # beside the walls nothing changes
+
+
+def test_narrow_passage_diagonal_step_and_open_edges():
+    lethal = np.zeros((20, 20), dtype=bool)
+    lethal[5, 5] = True
+    lethal[9, 9] = True                         # 3 free diagonal cells: 3 x 0.283 = 0.85 m
+    lethal[5, 12] = True
+    lethal[10, 17] = True                       # 4 free diagonal cells: 1.13 m
+    closed = th.narrow_passages(lethal, 0.2, 1.0)
+    assert closed[6, 6] and closed[7, 7] and closed[8, 8]
+    assert not closed[6, 13:17].any() and not closed[7, 14]
+    # a run that reaches the grid edge (no lethal cell beyond) is never closed; width 0 is off
+    edge = np.zeros((5, 5), dtype=bool)
+    edge[2, 1] = True
+    assert not th.narrow_passages(edge, 0.2, 1.2).any()
+    assert not th.narrow_passages(lethal, 0.2, 0.0).any()
+
+
+def test_narrow_passage_needs_lethal_clusters_of_min_cells_at_both_ends():
+    # Scattered single lethal cells (rough ground) do not wall off the ground between them; clusters do.
+    lethal = np.zeros((30, 30), dtype=bool)
+    lethal[5, 5] = True
+    lethal[5, 10] = True                        # two single cells 4 free cells apart
+    lethal[15:18, 5:7] = True                   # a 6-cell cluster ...
+    lethal[15:18, 11:13] = True                 # ... and another, 4 free cells apart
+    assert th.narrow_passages(lethal, 0.2, 1.2)[5, 6:10].all()
+    closed = th.narrow_passages(lethal, 0.2, 1.2, min_cells=6)
+    assert not closed[5, 6:10].any()
+    assert closed[16, 7:11].all()
