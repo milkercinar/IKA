@@ -62,3 +62,22 @@
 - Değerlendirme: `eval_nav055_bat.py` / `eval_nav055_reg.py` (EXP_NAV_046'nınkilerin kopyası).
 - Sıra (`queue11`): EXP_NAV_047 bittikten sonra. Bir anda tek Gazebo.
 - `develop` o arada değişirse aday yeni `develop`'a taşınır ve bu "taban değişikliği" olarak yazılır.
+
+## Sonuç (2026-12-10 23:21, `nav055` `d8c5341`): düştü, aday alınmadı
+
+- Batarya c1:
+  - B1, B2, B4a ve B4b ulaşıldı.
+  - B5 doğru reddedildi; araç rampanın tepesinde durdu: dünya (−20.67, −3.57, z 1.56) = harita (−3.3, −0.4).
+  - Sonraki görevler oradan çıkamadı:
+    - **B7:** "No drivable route after the retries"; uç hedeften 9.35 m uzakta.
+    - **Eve dönüş:** aynı neden; 3.8 m kala durdu.
+  - G1 en fazla 16/18 olabilirdi → zincir c1'den sonra erken durdu.
+- G2: c1'de 3/3. G3: c1'de tuttu. Değerlendirmedeki "G3 False" yalnız c2/c3 eksik olduğu için.
+- **Kusur kontrolü:**
+  - Çekirdekte OOM öldürmesi 0.
+  - `rover_vehicle` belleği koşu ortasında ~66 MB.
+  - Sınır düzeltmesi bellek kusurunu gideriyor.
+- "arc clear 0": bu neden günlüğe yalnız bir hareket kesildiğinde yazılıyor, yani betimleyici değeri yok.
+- **Yorum:**
+  - Yay süpürmesi rampa tepesi kilidini (EXP_NAV_035) çözmedi.
+  - Aynı kilit EXP_NAV_047'de (aynı-yan) de görüldü. Ayrı bir tanı gerekiyor.
