@@ -66,7 +66,7 @@ Zincir `~/ika_r18_runs/nav051/chain.sh c95ce3c`, `IKA-wt-pits`. Bir anda tek Gaz
 
 **Karar:** düşüş nedeni (gerçek engeller arasında takılma, harita akış kuralsız durumla aynı) adayın değiştirdiği hücreler değil. Ön kayıtlı kurala göre bir ikinci ve son deneme yapılacak.
 
-## İkinci ve son deneme — ön kayıt (2026-12-10 14:53, veriden önce)
+## İkinci ve son deneme — ön kayıt (2026-12-10 14:52, veriden önce)
 
 - Aynı commit `c95ce3c`, aynı ölçütler, sıra ve erken durdurma; zincir `~/ika_r18_runs/nav051b/chain.sh c95ce3c`.
 - Betimleyici, ek: dağ düşüşlerinin yeri; ağaç-kaya aralığı (dünya −38…−36, −38.5…−36) sayısı.
