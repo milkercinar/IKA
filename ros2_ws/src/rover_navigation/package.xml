@@ -16,15 +16,17 @@
   <depend>action_msgs</depend>
   <depend>geometry_msgs</depend>
   <depend>nav2_msgs</depend>
-  <depend>nav_msgs</depend>
-  <depend>sensor_msgs</depend>
+  <depend>nav2_behaviors</depend>
   <depend>nav2_core</depend>
-  <depend>nav2_controller</depend>
+  <depend>nav2_costmap_2d</depend>
   <depend>nav2_util</depend>
   <depend>pluginlib</depend>
+  <depend>tf2</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>nav2_controller</depend>
   <depend>tf2_geometry_msgs</depend>
   <exec_depend>nav2_bringup</exec_depend>
-  <exec_depend>nav2_behaviors</exec_depend>
   <exec_depend>nav2_bt_navigator</exec_depend>
   <exec_depend>nav2_collision_monitor</exec_depend>
   <exec_depend>nav2_lifecycle_manager</exec_depend>
@@ -50,5 +52,8 @@
   <test_depend>rclcpp_lifecycle</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>python3-pytest</test_depend>
-  <export><build_type>ament_cmake</build_type></export>
+  <export>
+    <build_type>ament_cmake</build_type>
+    <nav2_core plugin="${prefix}/behavior_plugins.xml"/>
+  </export>
 </package>

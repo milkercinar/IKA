@@ -31,7 +31,8 @@
             <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
           </Sequence>
           <Wait wait_duration="5"/>
-          <BackUp backup_dist="0.30" backup_speed="0.05"/>
+          <!-- ADR 2026-12-10: EscapeBackUp refuses only cells the footprint newly covers (sıkışmadan kaçış). -->
+          <BackUp server_name="escape_backup" backup_dist="0.30" backup_speed="0.05"/>
         </RoundRobin>
       </ReactiveFallback>
     </RecoveryNode>
