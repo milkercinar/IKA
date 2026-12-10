@@ -82,13 +82,14 @@ Zincir `~/ika_r18_runs/nav045/chain.sh e0ba0c4`, `IKA-wt-escape`. EXP_LOC_009 bi
 | Deney | Akış kuralı `f080550` | Başlangıç kilidi v2 | Kaçış | Dağ |
 |---|---|---|---|---|
 | EXP_NAV_040 | yok | var | yok | 5/5 |
-| EXP_NAV_043 | yok | yok | yok | 5/5 |
+| EXP_NAV_043 | var (`39dd7fe`, aynı kod) | yok | yok | 5/5 |
 | EXP_NAV_044 | var | yok | yok | 4/5 |
 | EXP_LOC_009 | var | var | yok | 3/5 |
 | EXP_NAV_045 | var | var | var | 2/5 |
 
 - Kilit v2 kuralı yalnız başlangıç pozunun 1.5 m yakınında çalışıyor; zirve başlangıçtan ~20 m uzakta.
-- Asıl şüphe akış kuralı. Zirveye batıdan gelinince, zirvenin doğusundaki görülmüş son eğim hücrelerinin aşağı komşuları henüz görülmemiş oluyor. Bu hücreler "yere akmıyor" sayılıp tırmanılamaz, yani engel oluyor.
+- Düzeltme (10:40): EXP_NAV_043 tabanı `39dd7fe` akış kuralını içeriyordu (sonra `f080550` olarak alındı). Yalnız akış kuralıyla dağ 9/10, akış + kilit v2 ile 5/10; kilit v2 kodu zirveyi doğrudan etkileyemez, fark rastlantı olabilir (Fisher p ≈ 0.07).
+- İlk şüphe akış kuralıydı: zirveye batıdan gelinince, zirvenin doğusundaki görülmüş son eğim hücrelerinin aşağı komşuları henüz görülmemiş oluyor. Bu hücreler "yere akmıyor" sayılıp tırmanılamaz, yani engel oluyor.
 - Teşhis `~/ika_r18_runs/probe046`: aynı commit, dağ ×5, katman dökümlü. Karar bağlamaz.
 
 **İkinci deneme:** ön kayıt, aday dışı bir nedenle düşüşte bir ikinci ve son denemeye izin veriyor. Teşhis zirve takılmasını adaydan bağımsız bir nedene bağlarsa, ikinci deneme o neden düzeltildikten sonraki tabanda yapılır.
