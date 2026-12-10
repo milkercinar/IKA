@@ -132,7 +132,8 @@ def plane_residual(height: np.ndarray, valid: np.ndarray, window: int, res: floa
 
 
 def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, max_drop_m: float,
-                     max_steps: int, any_downhill: bool = False, cone_deg: float = 180.0) -> np.ndarray:
+                     max_steps: int, any_downhill: bool = False, cone_deg: float = 180.0,
+                     min_grade_deg: float = 0.0, cell_m: float = 0.2) -> np.ndarray:
     """Slope cells whose steepest way down reaches observed ground.
 
     From each slope cell, step to the 8-neighbour with the steepest drop (per metre, finite height, strictly
@@ -153,7 +154,11 @@ def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, 
     cone_deg (EXP_NAV_049): ... only neighbours within this angle of the steepest direction (45 = the steepest and
     its two compass neighbours). Without it a pit rim drained sideways through a plateau neighbour lower by noise
     (0.01 m) and the rover came 0.92 m from the pit (EXP_NAV_048 approach run 2; 21 runs before >= 1.09 m). With 45
-    a hillside cell still goes round an obstacle cluster below it on a diagonal (probe046 run 4, the summit)."""
+    a hillside cell still goes round an obstacle cluster below it on a diagonal (probe046 run 4, the summit).
+    min_grade_deg (EXP_NAV_050): ... only for cells whose steepest drop is at least this grade; flatter cells keep the
+    steepest rule. On flat ground the way down is noise (0.01 m per cell, ~3 deg): plateau cells beside a pit wall
+    (in /mapping/map's obstacle band through the window minimum) drained through a noise neighbour, and the rover
+    went along the pit rim to them and wedged (EXP_NAV_049 approach run 2). The mountain cells are 8-16 deg."""
     rows, cols = height.shape
     h = np.where(np.isfinite(height), height, np.inf)
     flat = np.arange(rows * cols).reshape(rows, cols)
@@ -201,6 +206,7 @@ def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, 
                 allowed = np.isfinite(diff) & (diff > 0.0) & (diff <= max_drop_m)
                 off = np.abs(np.arctan2(np.sin(math.atan2(dy, dx) - best_dir), np.cos(math.atan2(dy, dx) - best_dir)))
                 allowed &= off <= math.radians(cone_deg) + 1e-6
+                allowed &= best_grade >= math.tan(math.radians(min_grade_deg)) * cell_m - 1e-9  # m per cell
                 steps.append((allowed, ys, yd, xs, xd))
     for _ in range(max(0, int(max_steps))):
         if any_downhill:

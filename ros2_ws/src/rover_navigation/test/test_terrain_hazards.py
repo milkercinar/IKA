@@ -798,3 +798,29 @@ def test_cone_still_goes_round_an_obstacle_below_on_a_diagonal():
     slope[3, 5] = False                    # obstacle straight downhill of (3, 6)
     assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 6]
     assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0)[3, 6]
+
+
+def test_min_grade_keeps_flat_cells_beside_a_pit_wall_on_the_steepest_rule():
+    """EXP_NAV_049 approach run 2: a flat plateau candidate cell (beside a pit wall, in the obstacle band) whose
+    steepest way down is noise (0.01 m per cell, ~3 deg) into a non-draining cell, and a plateau ground cell lower by
+    0.005 m on the diagonal. The 45 deg cone drained it; with min_grade_deg 5 it keeps the steepest rule. A 10 deg
+    hillside still drains round an obstacle below it."""
+    h = np.full((7, 9), -0.14)
+    slope = np.zeros(h.shape, dtype=bool)
+    ground = np.ones(h.shape, dtype=bool)
+    cell = (3, 3)
+    slope[cell] = True
+    ground[cell] = False
+    h[3, 4] = -0.15                        # noise-steepest neighbour: an obstacle cell (wall side), never draining
+    ground[3, 4] = False
+    h[2, 4] = -0.145                       # plateau ground on the diagonal, lower by noise
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[cell]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0)[cell]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[cell]
+    hill = np.tile(0.2 * math.tan(math.radians(10.0)) * np.arange(12, dtype=float), (7, 1))
+    hs = np.ones(hill.shape, dtype=bool)
+    hg = np.zeros(hill.shape, dtype=bool)
+    hg[:, 0] = True
+    hs[:, 0] = False
+    hs[3, 5] = False                       # obstacle straight downhill of (3, 6)
+    assert th.drains_to_ground(hill, hs, hg, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[3, 6]

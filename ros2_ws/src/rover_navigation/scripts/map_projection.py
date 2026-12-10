@@ -147,6 +147,8 @@ class MapProjection(Node):
         self.climb_drain_any_downhill = bool(param("climb_drain_any_downhill", False))
         # EXP_NAV_049: ... only within this angle of the steepest direction (180 = any lower neighbour).
         self.climb_drain_cone_deg = float(param("climb_drain_cone_deg", 180.0))
+        # EXP_NAV_050: ... only for cells whose steepest drop is at least this grade (flat: steepest rule).
+        self.climb_drain_min_grade_deg = float(param("climb_drain_min_grade_deg", 0.0))
         # R16 ground-contact height correction (simulation placeholders): each scan is shifted in z so
         # that the ground mapped under the body matches the track contact plane (terrain_hazards.
         # contact_offset). The pose height drifts on slopes (track slip, weak GLIM z); returns of one
@@ -575,7 +577,8 @@ class MapProjection(Node):
             # EXP_NAV_042: ... and its way down reaches observed ground (a ramp or hillside does; the far wall of a
             # trench end seen at a grazing angle runs down into the trench).
             climbable = th.drains_to_ground(lowest, climbable, seen_map, self.max_step, self.climb_drain_steps,
-                                            self.climb_drain_any_downhill, self.climb_drain_cone_deg)
+                                            self.climb_drain_any_downhill, self.climb_drain_cone_deg,
+                                            self.climb_drain_min_grade_deg, self.res)
         traversability[obstacle_map & ~climbable] = 100
         # /mapping/map follows: a climbable slope is ground there too, so every mapped obstacle is lethal.
         occupancy[climbable] = 0
