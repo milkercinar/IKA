@@ -1,5 +1,32 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-10 — Kapı Yay Süpürmesi: İleri Giderken Dönüş Yayı Boyunca Denetlenir (rampa seçeneği b; simülasyon, güvenlik zinciri)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~06:25: "onay veriyorum hepsine, senin önerilerinle devam edelim"). Onaylanan seçenek: EXP_NAV_035 "Sahip seçenekleri" (b). Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** `rover_vehicle`'ın harita kapısı her dönüş komutunu yerinde dönüş gibi denetliyor. Rampanın kenarlarındaki geçilmez şerit ortada 1.6–2.4 m serbest bant bırakıyor; aracın dolgulu dönüş çemberi 1.95 m. Bu yüzden rampada araç ilerlerken verilen küçük direksiyon düzeltmeleri bile kesiliyor, araç rampa tepesinde kilitleniyor.
+- **Çözüm:** araç ileri giderken gelen dönüş komutu, aracın gerçekten izleyeceği yay boyunca denetlenir. Yay temizse (dolgulu ayak izi geçilmez hücreye, çıplak ayak izi geçilmez ya da bilinmeyen hücreye yeni girmiyor) direksiyon serbest. Değilse bugünkü denetim aynen uygulanır.
+- **Ne değişmez:**
+  - yerinde dönüş denetimi;
+  - geri gitme denetimi;
+  - ön tarama kapısı;
+  - eğim koruması;
+  - Collision Monitor;
+  - harita kuralları.
+
+Context: EXP_NAV_035 (rampa kilidinin kaynağı: harita kuralları, konum kayması değil), EXP_NAV_038 (görev düzeyi ara hedefler yetmedi).
+
+Karar:
+1. `config/simulation/vehicle_model.yaml` `interlocks.map_gate.arc_turns: true`.
+2. `rover_vehicle_node.py` `arc_points` ve `arc_clear`: denetim süresi max(`horizon_s`, `min_forward_check_m` / v). Yay boyunca dolgulu ayak izinin (`turn_check_padding_m`) yeni kapladığı noktalarda geçilmez (100) hücre olmamalı; çıplak ayak izinin yeni kapladığı noktalarda geçilmez ya da bilinmeyen (−1) hücre olmamalı.
+3. Benimseme ön kayıtlı deneyle (EXP_NAV_046).
+
+Sonuçlar:
+- Yalnız ek bir izin: yay temiz değilse davranış bugünküyle aynı.
+- Gerçek araçta ölçülmedi; palet kayması yayı bozabilir (fiziksel doğrulama ayrı).
+- Kanıt ve sonuç: `workspaces/rover_core/experiments/EXP_NAV_046.md`.
+
 ## 2026-12-10 — Sıkışmadan Kaçış: `EscapeBackUp` (Nav2 geri gitmesi, yalnız yeni kaplanan hücreler; simülasyon, güvenlik zinciri)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~06:25: "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap"). Onaylanan öneri (aynı sabah, ~06:22): sıkışma için seçenek (a), "kendi kaçış hareketimizi yazmak (yeni arayüz, ADR gerekir)". Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; yeni konu yok.

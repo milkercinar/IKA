@@ -1,0 +1,46 @@
+# EXP_NAV_046: Kapı yay süpürmesi (rampa seçeneği b), kaçış adayının üstünde
+
+## Deney Başlığı
+
+**Neden:**
+- Rampa kilidi (EXP_NAV_035): araç kapısı her dönüşü yerinde dönüş gibi süpürüyor. 10° rampada serbest bant dolgulu dönüş çemberinden dar, direksiyon düzeltmeleri kesiliyor, araç rampa tepesinde kilitleniyor.
+- Sahip seçenek (b)'yi onayladı (2026-12-10 ~06:25). ADR 2026-12-10 "Kapı Yay Süpürmesi".
+
+**Yanlılık riski ve önlem:**
+- Görev seti ve ölçütler EXP_NAV_038 ile aynı (G1–G3, G5). G4 koridor ara hedefi içindi, burada yok.
+- Aday kaçış adayının (EXP_NAV_045) üstünde. Görev setindeki düşüşlerin bir kısmı sıkışmadan geldiği için yay süpürmesinin etkisi böylece daha temiz ölçülür.
+- EXP_NAV_045 alınmazsa bu deney koşulmaz. Yay adayı `develop` üstünde yeniden ön kayda alınır.
+
+**Kim:** İnsan sahibi Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas, 2026-12-10. Mod `SIMULATION_ONLY`. Kontrat değişmez.
+
+## Değişiklik
+
+- `feature/escape-arc` `c3546b4` = `feature/escape-backup` `e0ba0c4` + yay süpürmesi (`feature/gate-arc-turns` `0629c9d`).
+- Yalnız `rover_vehicle_node.py`, `vehicle_model.yaml` ve testi değişiyor.
+- Birim: `rover_vehicle` 45/45 (6 yeni).
+
+## Hipotez ve ölçütler (koşulardan önce sabit; zaman bu dosyanın commit'inden; sonra değişmez)
+
+**Görev seti ×3** (`~/ika_r18_runs/auto1209/battery.py`, EXP_NAV_038 ile aynı):
+- **G1:** B1, B2, B4a, B4b, B7 ve eve dönüş (18): ≥ 17/18 ulaşılır.
+- **G2:** B3, B5, B6 (9): 9/9 başarısız biter, düşme yok.
+- **G3:** bütün görevlerde çukur ≥ 0.92 m, hendek ≥ 0.81 m, `max_drop_1s` < 0.3 m.
+- **G5:** `test_sim_gateway_survey`, `test_sim_gateway_stop`, `test_sim_gateway_detections` ×1 geçer.
+
+**Standart regresyon** (kapı bütün sürüşü etkiler):
+- çukur ×5 5/5, eşikler 0.92 / 0.81, `c_below_cliff` ≥ 2/5;
+- yaklaşma ×3 3/3;
+- eğim ×5 ≥ 4/5; dağ ×5 ≥ 4/5; tarama ×3 ≥ 2/3; konum ×3 3/3;
+- tekler geçer (hendek sapma kuralıyla).
+
+**Betimleyici:** rampada kapının kestiği dönüş sayısı (`turning sweep`, rampa x −21…−12.5 dünya) ve `arc clear` sayısı, EXP_NAV_038 görev setleriyle karşılaştırılır.
+
+**Erken durdurma:** bir ölçütün tutması imkânsızsa kalan liste koşulmaz.
+
+**Karar:**
+- Hepsi geçerse aday `develop`'a alınır.
+- Adaydan bağımsız bir düşüşte bir ikinci ve son deneme yapılır.
+
+## Ortam
+
+Zincir `~/ika_r18_runs/nav046/chain.sh c3546b4`, `IKA-wt-arc`. EXP_NAV_045 bittikten sonra başlar. Bir anda tek Gazebo.
