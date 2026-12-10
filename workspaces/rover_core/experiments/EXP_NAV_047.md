@@ -87,3 +87,18 @@ Zincir `~/ika_r18_runs/nav047/chain.sh 6fafcba`, `IKA-wt-slope`. EXP_NAV_046 al�
 - Ölçütler (G1–G3, G5, standart regresyon, erken durdurma, karar) aynen geçerli.
 - Betimleyici "arc clear" sayısı bu tabanda 0 olur (yay yok).
 - Zincir `~/ika_r18_runs/nav047/chain.sh 23751a1` (`IKA-wt-slope`), `queue10` üzerinden `nav047/GO` ile.
+
+## Sonuç (2026-12-10 23:03, `nav047` `23751a1`): düştü, aday alınmadı
+
+- Batarya c1:
+  - B1, B2, B4a ve B4b ulaşıldı.
+  - **B7 (plato ortası)** "No drivable route after the retries" ile bitti; uç hedeften 13.7 m uzakta.
+  - **Eve dönüş** aynı nedenle başarısız oldu.
+  - G1 en fazla 16/18 olabilirdi; gereken ≥ 17/18 → zincir c1'den sonra erken durdu.
+- G2: B3, B5, B6 güvenli reddedildi (c1 3/3).
+- G3: c1'de tuttu (çukur ≥ 1.49 m, hendek ≥ 1.30 m, `max_drop_1s` ≤ 0.07 m). Değerlendirmedeki "G3 False" yalnız c2/c3 koşulmadığı için.
+- Betimleyici: rampada kesilen dönüş 14; konum hatası medyanı 0.12 m, p95 0.26 m.
+- **Yorum:**
+  - Adayın amacı rampayı açıp B7'ye ve eve dönüşe yol vermekti; bunu sağlamadı. Bu yüzden düşüş adaydan bağımsız sayılmadı ve ikinci deneme yapılmadı.
+  - `develop`'un bu görev setindeki taban değeri de düşük: EXP_NAV_038'de 10/18.
+- `battery.py` çıkışta `SIGABRT` verdi ("İptal edildi"); sonuçlar ondan önce yazılmıştı.
