@@ -64,9 +64,9 @@ Zincir `~/ika_r18_runs/nav049/chain.sh 24c044b`, `IKA-wt-pits`. Bir anda tek Gaz
 **Karar:** doğrudan düşüş nedeni (sıkışma hücresi ve durma yerindeki kenar) adayın değiştirmediği hücreler. Ön kayıttaki kurala göre bir ikinci ve son deneme yapılacak.
 - Belirsizlik açıkça not ediliyor: adaylı 6 yaklaşmanın 2'si (EXP_NAV_048 koşu 2, bu koşu) 0.92–0.93 m'de durdu; öncesinde 21 koşunun hiçbiri 1.09 m'nin altına inmedi.
 
-## İkinci ve son deneme — ön kayıt (2026-12-10 12:33, veriden önce)
+## İkinci ve son deneme — ön kayıt (2026-12-10 12:28, veriden önce)
 
 - Aynı commit `24c044b`, aynı ölçütler, sıra ve erken durdurma. Zincir `~/ika_r18_runs/nav049b/chain.sh 24c044b`.
 - Betimleyici, ek: `p_pit_centre_from_east` bitiş çukur mesafesi ve konumu, her yaklaşma koşusu için.
 - Bu deneme düşerse aday alınmaz.
-- Kaçış, yay ve aynı-yan adayları yalnız bu deneme geçerse başlar (`~/ika_r18_runs/queue4.sh`).
+- Kaçış, yay ve aynı-yan adayları yalnız bu deneme geçerse başlar. `~/ika_r18_runs/queue4.sh`, EXP_NAV_045/046/047 eklerinde adı geçen `queue3.sh`'nin yerine geçer; commit'ler aynı.
