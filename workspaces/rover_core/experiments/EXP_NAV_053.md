@@ -70,3 +70,8 @@
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav053/chain.sh ada74c1`, `IKA-wt-lock`, değerlendirme `eval_nav053.py`. Bir anda tek Gazebo.
+
+## Sahip onayı (2026-12-10 ~17:09, koşular sürerken; ölçütler değişmedi)
+
+- Oğuzhan: "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme". ADR "Dar Geçit Kapatma" Accepted.
+- Karar kuralı aynen geçerli: aday `develop`'a yalnız H1 ve regresyon geçerse girer. Onay artık ayrıca beklenmez.

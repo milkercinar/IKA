@@ -2,7 +2,7 @@
 
 ## 2026-12-10 — Dar Geçit Kapatma: Dolgulu Gövdenin Geçemeyeceği Açıklıklar Ölümcül (simülasyon, güvenlik zinciri sıkılaştırması)
 
-Status: Proposed (onay bekliyor: Oğuzhan Elmas). Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı (0–100, 100 = geçilmez). Benimseme EXP_NAV_053'ün geçmesine ve sahip onayına bağlı.
+Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~17:09: "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"). Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı (0–100, 100 = geçilmez). Kod `develop`'a yalnız EXP_NAV_053 geçerse girer.
 
 **Sade özet (Oğuzhan için):**
 - **Sorun:**
@@ -18,7 +18,7 @@ Status: Proposed (onay bekliyor: Oğuzhan Elmas). Taslak ve uygulama: ekip. ROS 
 
 Context: EXP_NAV_052 (tanı), EXP_NAV_053 (aday ve ön kayıt), EXP_NAV_013 (geçit zarfı).
 
-Karar (onaylanırsa):
+Karar:
 1. `map_projection.yaml` `narrow_passage_max_width_m: 1.2`, `narrow_passage_min_cluster_cells: 4`.
 2. `terrain_hazards.narrow_passages`: satır, sütun ve çaprazlarda, iki ucu ≥ 4 hücrelik `obstacle` kümesi olan, ≤ 1.2 m'lik gözlenmiş serbest koşular 100 olur; `driven` hücreler hariç.
 3. Kod varsayılanı 0 (kapalı).
