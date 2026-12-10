@@ -93,3 +93,11 @@ Zincir `~/ika_r18_runs/nav045/chain.sh e0ba0c4`, `IKA-wt-escape`. EXP_LOC_009 bi
 - Teşhis `~/ika_r18_runs/probe046`: aynı commit, dağ ×5, katman dökümlü. Karar bağlamaz.
 
 **İkinci deneme:** ön kayıt, aday dışı bir nedenle düşüşte bir ikinci ve son denemeye izin veriyor. Teşhis zirve takılmasını adaydan bağımsız bir nedene bağlarsa, ikinci deneme o neden düzeltildikten sonraki tabanda yapılır.
+
+## İkinci ve son deneme — ön kayıt (2026-12-10 10:55, veriden önce)
+
+- Neden ikinci deneme: dağdaki düşüş adaydan bağımsız. probe046 koşu 4'te zirve takılmasının nedeni akış kuralının en dik iniş yolu (EXP_NAV_048 teşhis eki); kaçış yalnız sonra çağrılıyor.
+- Taban: EXP_NAV_048 adayı `bba837f`. Aday aynen yeniden uygulandı: `feature/escape-backup-2` `8c17e69` (`e0ba0c4`'ün cherry-pick'i, kod farkı yok).
+- Ölçütler, sıra ve erken durdurma yukarıdakilerle aynı; değerlendirme `~/ika_r18_runs/nav045/eval_nav045.py`.
+- Yalnız EXP_NAV_048 geçerse başlar (`~/ika_r18_runs/queue2.sh`, zincir `nav045b/chain.sh 8c17e69`).
+- Bu son deneme. Düşerse aday alınmaz.

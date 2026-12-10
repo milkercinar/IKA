@@ -43,3 +43,9 @@
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav047/chain.sh 6fafcba`, `IKA-wt-slope`. EXP_NAV_046 alınırsa, o bittikten sonra başlar. Bir anda tek Gazebo.
+
+## Taban değişikliği (2026-12-10 10:55, veriden önce; bu deney hiç koşmadı)
+
+- Eski taban (`6fafcba`) EXP_NAV_045'in alınmaması yüzünden geçersiz oldu; zincir başlamadan atlandı.
+- Yeni taban: EXP_NAV_048 adayı `bba837f` + kaçış `8c17e69`. Aday aynen yeniden uygulandı: `feature/slope-same-side-2` `c02a2b2` (kod farkı yalnız tabandan).
+- Ölçütler aynı. Zincir `~/ika_r18_runs/nav047/chain.sh c02a2b2`; EXP_NAV_046 geçerse başlar (`~/ika_r18_runs/queue2.sh`).

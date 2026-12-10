@@ -44,3 +44,9 @@
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav046/chain.sh c3546b4`, `IKA-wt-arc`. EXP_NAV_045 bittikten sonra başlar. Bir anda tek Gazebo.
+
+## Taban değişikliği (2026-12-10 10:55, veriden önce; bu deney hiç koşmadı)
+
+- Eski taban (`c3546b4`) EXP_NAV_045'in alınmaması yüzünden geçersiz oldu; zincir başlamadan atlandı.
+- Yeni taban: EXP_NAV_048 adayı `bba837f` + kaçış `8c17e69`. Aday aynen yeniden uygulandı: `feature/escape-arc-2` `e1380cc` (kod farkı yalnız tabandan).
+- Ölçütler aynı. Zincir `~/ika_r18_runs/nav046/chain.sh e1380cc`; EXP_NAV_045 ikinci denemesi geçerse başlar (`~/ika_r18_runs/queue2.sh`).
