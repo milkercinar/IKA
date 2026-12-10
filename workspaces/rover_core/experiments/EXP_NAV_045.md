@@ -101,3 +101,9 @@ Zincir `~/ika_r18_runs/nav045/chain.sh e0ba0c4`, `IKA-wt-escape`. EXP_LOC_009 bi
 - Ölçütler, sıra ve erken durdurma yukarıdakilerle aynı; değerlendirme `~/ika_r18_runs/nav045/eval_nav045.py`.
 - Yalnız EXP_NAV_048 geçerse başlar (`~/ika_r18_runs/queue2.sh`, zincir `nav045b/chain.sh 8c17e69`).
 - Bu son deneme. Düşerse aday alınmaz.
+
+## Taban değişikliği 2 (2026-12-10 11:45, veriden önce; koşu yok)
+
+- EXP_NAV_048 durduruldu (çukur kenarı kusuru). Taban artık EXP_NAV_049 adayı `24c044b`.
+- Aday aynen yeniden uygulandı: `feature/escape-backup-3` `a36d328`. Ölçütler aynı.
+- Zincir `~/ika_r18_runs/nav045b/chain.sh a36d328`; EXP_NAV_049 geçerse başlar (`~/ika_r18_runs/queue3.sh`).

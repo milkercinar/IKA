@@ -49,3 +49,9 @@ Zincir `~/ika_r18_runs/nav047/chain.sh 6fafcba`, `IKA-wt-slope`. EXP_NAV_046 al�
 - Eski taban (`6fafcba`) EXP_NAV_045'in alınmaması yüzünden geçersiz oldu; zincir başlamadan atlandı.
 - Yeni taban: EXP_NAV_048 adayı `bba837f` + kaçış `8c17e69`. Aday aynen yeniden uygulandı: `feature/slope-same-side-2` `c02a2b2` (kod farkı yalnız tabandan).
 - Ölçütler aynı. Zincir `~/ika_r18_runs/nav047/chain.sh c02a2b2`; EXP_NAV_046 geçerse başlar (`~/ika_r18_runs/queue2.sh`).
+
+## Taban değişikliği 2 (2026-12-10 11:45, veriden önce; koşu yok)
+
+- EXP_NAV_048 durduruldu (çukur kenarı kusuru). Taban artık EXP_NAV_049 adayı `24c044b`.
+- Aday aynen yeniden uygulandı: `feature/slope-same-side-3` `fec0829`. Ölçütler aynı.
+- Zincir `~/ika_r18_runs/nav047/chain.sh fec0829`; EXP_NAV_046 geçerse başlar (`~/ika_r18_runs/queue3.sh`).
