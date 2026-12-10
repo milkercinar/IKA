@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-10 (19:36) — EXP_NAV_053 (akış konisi + dar geçit kapatma) `develop`'ta (`416b229`); kaçış, yay süpürmesi ve aynı yanda eğim adayları kuyrukta (EXP_NAV_045–047)
+- Son güncelleme: 2026-12-10 (23:04) — kaçış, yay ve aynı-yan adayları ön kayıtlı ölçütlerle alınmadı; sınırlı yay (EXP_NAV_055) koşuyor, dar geçit eki (EXP_NAV_054) ve tam sınama (EXP_FULL_001) sırada
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,18 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-10, 23:04) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+  - **Alınmayanlar (ön kayıtlı ölçütlerle):**
+    - EXP_NAV_045 kaçış, ikinci ve son deneme: hendek sapma kuralı tutmadı; `escape_backup` aracı 0.4 m geri çekti. Geri kalan her şey geçti.
+    - EXP_NAV_046 yay: iki deneme de `rover_vehicle` bellek taşmasıyla (12.8 GB, OOM) düştü. Neden: yay süresi `min_forward/linear` sınırsızdı. Deneme 1'i "düzenek çöktü, bağımsız" saymıştım; kayıtta düzeltildi.
+    - EXP_NAV_047 aynı-yan, `develop` üstünde yeniden ön kayıtla: c1'de B7 ve eve dönüş ulaşılamadı (G1 ≤ 16/18). Güvenlik eşikleri tuttu.
+  - **Koşuyor:** EXP_NAV_055, sınırlı yay süpürmesi (`feature/arc-sweep-v2` `d8c5341`). EXP_NAV_046 ölçütleri + OOM öldürmesi yok koşulu; `nav055`, 23:03'ten beri.
+  - **Hazır:** EXP_NAV_054, kaydırılmış engel kümeleri arasındaki ≤ 1.3 m geçidi kapatma (`feature/narrow-gap-pairs` `497670f`).
+    - Ön kayıt `f469d76`; ADR eki `3444286`.
+    - H1: dağ ×15 ≥ 14/15 ve aralık takılması 0.
+  - **Sonra:** EXP_FULL_001 geçmişe dönük tam sınama (ön kayıt `3eeb478`).
+  - Kuyruk `~/ika_r18_runs/queue11.sh`: GO dosyalarıyla sırayla `nav055` → `nav054` → `final`.
+  - Düzenek: `battery.py` `GET` çağrılarını zaman aşımında yeniden deniyor.
 - Güncel (2026-12-10, 19:36) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
   - **EXP_NAV_053 geçti, `develop`'a alındı** (`416b229`; akış konisi `c95ce3c` + dar geçit kapatma `ada74c1`; ADR "Dar Geçit Kapatma" Accepted):
     - dağ 9/10 (H1 ≥ 9/10); çukur 5/5 (çukur ≥ 1.18 m, hendek ≥ 1.22 m, düşme 0, iz 0, `c_below_cliff` 5/5); yaklaşma 3/3; eğim 4/5; tarama 3/3; konum 3/3; tekler geçti (hendek sapma kuralıyla: `a_lane_end` 6, yerel (7.94, 0)).

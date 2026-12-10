@@ -1,5 +1,31 @@
 # Worklog - Rover Core
 
+## 2026-12-10 19:36–23:04 - Kaçış, yay ve aynı-yan alınmadı; sınırlı yay EXP_NAV_055 koşuyor; dar geçit eki EXP_NAV_054 hazır
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- Çalışan: Oğuzhan Elmas
+- **EXP_FULL_001 ön kaydı** (`3eeb478`): son `develop` ucunda bütün sim testleri ×1, standart tekrarlar ve batarya ×2; A–E ölçütleri.
+- **EXP_NAV_054 hazırlığı** (çevrimdışı `segcheck.py`, `pairprod.py`, `gapseg.py`):
+  - 1.2 m'de en yakın çift kuralı aralığı ancak araç ağızdayken kapatıyor. Ara mesajda "hiçbir kural önceden kapatamaz" demiştim; bu yanlıştı.
+  - 1.3 m'de 5 takılmanın hepsinde araç gelmeden kapatıyor (döküm 43–47).
+  - Çarpma: nav053'ün 28 koşusunda 0; 183 dizinin 180'inde 0.
+  - Eski 1.5 m geçitlerde iz kesilmiyor.
+  - Aday `497670f` (`rover_navigation` 78/78), ön kayıt `f469d76`, ADR eki `3444286`.
+- **EXP_NAV_045 ikinci ve son deneme** (`51e6d9c`):
+  - Geçenler: H1 2/3, çukur 5/5, yaklaşma 3/3, dağ 5/5, eğim 5/5, tarama/konum 3/3.
+  - Hendek: sapma kuralı tutmadı; uç yerel (7.51, 0.41), `escape_backup` ×2.
+  - Alınmadı (`eeabf8b`). Betimleyici eğim 6–10 çalıştırılmadı.
+- **EXP_NAV_046** (`f5050af`, kaçışsız yeniden yığın):
+  - Deneme 1 ve 2 ilk görevde durdu. Çekirdek `rover_vehicle_node.py`'yi OOM ile öldürdü (12.8 GB).
+  - Deneme 1'in "düzenek çökmesi" yargısı yanlıştı; `26bcc9c` ile düzeltildi. Alınmadı.
+- **EXP_NAV_055:**
+  - Sınır düzeltmesi `d8c5341`: düz ileri mesafe; π/2 üstü yaylar eski kontrollere; ≤ 400 poz. `rover_vehicle` 46/46.
+  - Ön kayıt `653ebc8`; zincirde OOM bekçisi.
+- **EXP_NAV_047** (`23751a1`, `develop` üstünde yeniden ön kayıt):
+  - c1'de B7 ve eve dönüş "No drivable route"; G1 tutamaz. Alınmadı (`4a73a89`).
+  - G3 c1'de tuttu.
+- Kuyruklar: queue8 durdu, queue9 durduruldu, queue10 yerine queue11.
+
 ## 2026-12-10 16:42–19:36 - EXP_NAV_053 geçti: akış konisi + dar geçit kapatma `develop`'ta
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"

@@ -4,6 +4,66 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-10 19:36–23:04 - Kaçış, yay ve aynı-yan alınmadı; sınırlı yay EXP_NAV_055 koşuyor; dar geçit eki EXP_NAV_054 hazır
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_055 koşuyor; sonra EXP_NAV_054 ve EXP_FULL_001).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: onaylı adayları sınamak, düzeltmek, en iyi sürümü çıkarmak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `04ab135` (EXP_NAV_053 alınmış); queue8 kaçış adayını bekliyordu.
+- Ayrıntılı yapılanlar:
+- **EXP_FULL_001 ön kaydı** (`3eeb478`): son `develop` ucunda bütün sim testleri ×1, standart tekrarlar ve batarya ×2; A–E ölçütleri.
+- **EXP_NAV_054 hazırlığı** (çevrimdışı `segcheck.py`, `pairprod.py`, `gapseg.py`):
+  - 1.2 m'de en yakın çift kuralı aralığı ancak araç ağızdayken kapatıyor. Ara mesajda "hiçbir kural önceden kapatamaz" demiştim; bu yanlıştı.
+  - 1.3 m'de 5 takılmanın hepsinde araç gelmeden kapatıyor (döküm 43–47).
+  - Çarpma: nav053'ün 28 koşusunda 0; 183 dizinin 180'inde 0.
+  - Eski 1.5 m geçitlerde iz kesilmiyor.
+  - Aday `497670f` (`rover_navigation` 78/78), ön kayıt `f469d76`, ADR eki `3444286`.
+- **EXP_NAV_045 ikinci ve son deneme** (`51e6d9c`):
+  - Geçenler: H1 2/3, çukur 5/5, yaklaşma 3/3, dağ 5/5, eğim 5/5, tarama/konum 3/3.
+  - Hendek: sapma kuralı tutmadı; uç yerel (7.51, 0.41), `escape_backup` ×2.
+  - Alınmadı (`eeabf8b`). Betimleyici eğim 6–10 çalıştırılmadı.
+- **EXP_NAV_046** (`f5050af`, kaçışsız yeniden yığın):
+  - Deneme 1 ve 2 ilk görevde durdu. Çekirdek `rover_vehicle_node.py`'yi OOM ile öldürdü (12.8 GB).
+  - Deneme 1'in "düzenek çökmesi" yargısı yanlıştı; `26bcc9c` ile düzeltildi. Alınmadı.
+- **EXP_NAV_055:**
+  - Sınır düzeltmesi `d8c5341`: düz ileri mesafe; π/2 üstü yaylar eski kontrollere; ≤ 400 poz. `rover_vehicle` 46/46.
+  - Ön kayıt `653ebc8`; zincirde OOM bekçisi.
+- **EXP_NAV_047** (`23751a1`, `develop` üstünde yeniden ön kayıt):
+  - c1'de B7 ve eve dönüş "No drivable route"; G1 tutamaz. Alınmadı (`4a73a89`).
+  - G3 c1'de tuttu.
+- Kuyruklar: queue8 durdu, queue9 durduruldu, queue10 yerine queue11.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `DECISIONS.md` (ADR eki), `workspaces/rover_core/experiments/{EXP_FULL_001,EXP_NAV_054,EXP_NAV_055}.md` (yeni), `{EXP_NAV_045,EXP_NAV_046,EXP_NAV_047}.md` (sonuçlar), `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dallar (`origin`'de):
+    - `feature/narrow-gap-pairs` `497670f` (`rover_navigation`: `terrain_hazards.py`, `map_projection.py`, `map_projection.yaml`, test);
+    - `feature/arc-sweep-v2` `d8c5341` (`rover_vehicle_node.py`, test);
+    - `feature/arc-sweep-7` `f5050af`;
+    - `feature/slope-same-side-7` `61ab764`;
+    - `feature/slope-same-side-8` `23751a1`.
+  - Repo dışı: `~/ika_r18_runs/{replay/segcheck.py,replay/pairprod.py,replay/gapseg.py,replay/arrive.py,nav054,nav055,queue9.sh,queue10.sh,queue11.sh}`, `auto1209/battery.py` (GET yeniden deneme).
+- Kararlar ve contract etkisi:
+  - Kontrat değişmez.
+  - Üç aday alınmadı; ölçütler sonradan değiştirilmedi.
+  - ADR eki (kaydırılmış küme kapatma) sahibin 17:09 onayı ve "benden onay bekleme" kapsamında yazıldı; yalnız EXP_NAV_054 geçerse uygulanır.
+- Doğrulama:
+  - `rover_navigation` 78/78 (`497670f`) ve 81/81 (aynı-yan);
+  - `rover_vehicle` 45/45 ve 46/46 (`d8c5341`);
+  - doğrulayıcılar 6/6;
+  - sim sonuçları deney kayıtlarında.
+- Çalıştırılmayanlar:
+  - EXP_NAV_045 betimleyici eğim 6–10;
+  - EXP_NAV_047 c2/c3 ve regresyon (erken durdurma);
+  - EXP_NAV_054, EXP_NAV_055 (sürüyor) ve EXP_FULL_001 henüz koşmadı.
+- Git teslimi: kayıtlar `origin/develop`'ta (`3eeb478`, `f469d76`, `3444286`, `eeabf8b`, `9ac14ad`, `26bcc9c`, `653ebc8`, `4a73a89` ve bu kayıt). Aday kodlar dallarda; `develop`'ta değil.
+- Handoff ve bağımlılıklar: yok. İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD:
+  - Görev setinde B7 ve eve dönüş `develop`'ta da düşük (EXP_NAV_038 10/18);
+  - hendek sapma kuralı kaçış davranışıyla çelişiyor (gelecekte ayrı ön kayıt);
+  - iki ara mesajda yanlış yargı verdim, kayıtlarda düzeltildi.
+- Sonraki adım: EXP_NAV_055 sonucu → EXP_NAV_054 (`nav054/GO`) → EXP_FULL_001 (`final/GO`).
+
 ## 2026-12-10 16:42–19:36 - EXP_NAV_053 geçti: akış konisi + dar geçit kapatma `develop`'ta
 
 - Kayıt durumu: IN_PROGRESS (queue8: kaçış, yay, aynı-yan; sonra geçmişe dönük tam sınama).

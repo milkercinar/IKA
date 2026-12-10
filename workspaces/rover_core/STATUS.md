@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-10 (19:36)
+Son güncelleme: 2026-12-10 (23:04)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,18 @@ Son güncelleme: 2026-12-10 (19:36)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-10, 23:04) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+  - **Alınmayanlar (ön kayıtlı ölçütlerle):**
+    - EXP_NAV_045 kaçış, ikinci ve son deneme: hendek sapma kuralı tutmadı; `escape_backup` aracı 0.4 m geri çekti. Geri kalan her şey geçti.
+    - EXP_NAV_046 yay: iki deneme de `rover_vehicle` bellek taşmasıyla (12.8 GB, OOM) düştü. Neden: yay süresi `min_forward/linear` sınırsızdı. Deneme 1'i "düzenek çöktü, bağımsız" saymıştım; kayıtta düzeltildi.
+    - EXP_NAV_047 aynı-yan, `develop` üstünde yeniden ön kayıtla: c1'de B7 ve eve dönüş ulaşılamadı (G1 ≤ 16/18). Güvenlik eşikleri tuttu.
+  - **Koşuyor:** EXP_NAV_055, sınırlı yay süpürmesi (`feature/arc-sweep-v2` `d8c5341`). EXP_NAV_046 ölçütleri + OOM öldürmesi yok koşulu; `nav055`, 23:03'ten beri.
+  - **Hazır:** EXP_NAV_054, kaydırılmış engel kümeleri arasındaki ≤ 1.3 m geçidi kapatma (`feature/narrow-gap-pairs` `497670f`).
+    - Ön kayıt `f469d76`; ADR eki `3444286`.
+    - H1: dağ ×15 ≥ 14/15 ve aralık takılması 0.
+  - **Sonra:** EXP_FULL_001 geçmişe dönük tam sınama (ön kayıt `3eeb478`).
+  - Kuyruk `~/ika_r18_runs/queue11.sh`: GO dosyalarıyla sırayla `nav055` → `nav054` → `final`.
+  - Düzenek: `battery.py` `GET` çağrılarını zaman aşımında yeniden deniyor.
 - Güncel (2026-12-10, 19:36) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
   - **EXP_NAV_053 geçti, `develop`'a alındı** (`416b229`; akış konisi `c95ce3c` + dar geçit kapatma `ada74c1`; ADR "Dar Geçit Kapatma" Accepted):
     - dağ 9/10 (H1 ≥ 9/10); çukur 5/5 (çukur ≥ 1.18 m, hendek ≥ 1.22 m, düşme 0, iz 0, `c_below_cliff` 5/5); yaklaşma 3/3; eğim 4/5; tarama 3/3; konum 3/3; tekler geçti (hendek sapma kuralıyla: `a_lane_end` 6, yerel (7.94, 0)).
