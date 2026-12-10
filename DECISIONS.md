@@ -1,5 +1,33 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-10 — Dar Geçit Kapatma: Dolgulu Gövdenin Geçemeyeceği Açıklıklar Ölümcül (simülasyon, güvenlik zinciri sıkılaştırması)
+
+Status: Proposed (onay bekliyor: Oğuzhan Elmas). Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı (0–100, 100 = geçilmez). Benimseme EXP_NAV_053'ün geçmesine ve sahip onayına bağlı.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:**
+  - Dağ yamacında bir ağaçla bir kaya arasında 1.30 m'lik bir aralık var. Haritada bu aralık 1.0–1.2 m görünüyor; aracın güvenlik paylı genişliği 0.97 m.
+  - Planlayıcı aracı bir daire sayıp buradan yol çiziyor. Denetleyici ise aracın gerçek ayak izine bakıyor ve "çarpışma" diyerek duruyor. Görev iptal oluyor.
+  - Bugünkü `develop` bu aralığa yalnız haritadaki bir yan etki (sahte engel hücreleri) yüzünden girmiyordu. Dağ takılmasını düzelten akış kuralı adayı bu yan etkiyi kaldırınca sorun açığa çıktı (EXP_NAV_051/052).
+- **Çözüm:** iki dikili engel (ağaç, kaya, kutu, duvar) arasında, aracın zaten geçemeyeceği kadar dar (≤ 1.2 m) geçitler haritada geçilmez işaretlenir. Planlayıcı da araç kapısı da bu kapanışı görür, böylece rota baştan çevresinden dolanır.
+- **Ne değişmez:**
+  - Rampa kenarları, çukur payları ve gölgeler geçit sınırı sayılmaz.
+  - Aracın daha önce üstünde durduğu zemin kapanmaz.
+  - 1.8 m'lik güvenilir geçit zarfı aynı kalır.
+- **Risk:** 1.5 m'lik bir geçit haritada 1.2 m görünürse kapanabilir. Bu geçitler zaten "en iyi çaba" sınıfındaydı (EXP_NAV_013, sahip kararı 2026-12-06).
+
+Context: EXP_NAV_052 (tanı), EXP_NAV_053 (aday ve ön kayıt), EXP_NAV_013 (geçit zarfı).
+
+Karar (onaylanırsa):
+1. `map_projection.yaml` `narrow_passage_max_width_m: 1.2`, `narrow_passage_min_cluster_cells: 4`.
+2. `terrain_hazards.narrow_passages`: satır, sütun ve çaprazlarda, iki ucu ≥ 4 hücrelik `obstacle` kümesi olan, ≤ 1.2 m'lik gözlenmiş serbest koşular 100 olur; `driven` hücreler hariç.
+3. Kod varsayılanı 0 (kapalı).
+
+Sonuçlar:
+- Yalnız sıkılaştırma: hiçbir hücre açılmaz.
+- Gerçek araçta ölçülmedi; değerler simülasyon yer tutucusu.
+- Kanıt: `workspaces/rover_core/experiments/EXP_NAV_053.md`.
+
 ## 2026-12-10 — Eğim Penceresi Basamağın Kendi Yanında (rampa seçeneği c; simülasyon, güvenlik zinciri)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~06:25: "onay veriyorum hepsine, senin önerilerinle devam edelim"). Onaylanan seçenek: EXP_NAV_035 "Sahip seçenekleri" (c), "0.92 m çukur kuralına karşı ölçülmeli". Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı.
