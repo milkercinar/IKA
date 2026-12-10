@@ -56,3 +56,21 @@ probe046 bitti: dağ 3/5 (koşu 1 yamaçta, koşu 4 zirve dönüşünde düştü
 - En dik iniş kuralıyla bunların 0–1'i akıyor; aday kuralla 16/18 – 24/32 (yaklaşık hesap: döküm `climbable` + bu hücreler eğim sayıldı).
 - Kalan 2 hücre (19.5–19.7, 3.5) dönüş taramasının dışında.
 - Sonuç: zirve takılması da yamaç takılmasıyla aynı mekanizma. Kilit v2 ve kaçış adayı bu hatadan bağımsız.
+
+## Sonuç (2026-12-10 11:37): durduruldu, alınmadı
+
+Zincir dağ koşu 1'den sonra Oğuzhan Elmas tarafından durduruldu. Neden: adayın çukur kenarını aşındırdığı katman dökümüyle kanıtlandı. Ön kayıtlı eşik kâğıt üstünde tuttu, ama aday kusurlu.
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çukur ×5 | 5/5; çukur ≥ 1.03 m, hendek ≥ 1.05 m, düşme 0, iz 0, `c_below_cliff` 4/5 |
+| Yaklaşma ×3 | 3/3; çukur 1.16 / **0.92** / 1.13 m, hendek ≥ 1.18 m |
+| Dağ | 1/1 (koşu 1 geçti), sonra durduruldu |
+
+**Kusur (yaklaşma koşu 2):**
+- Araç çukura güneyden yaklaştı ve kenarın 0.92 m yakınında durdu. Önceki 21 yaklaşma koşusunda en az 1.09 m idi.
+- Dökümde çukur kenarındaki düz plato hücreleri (harita y −4.9, x 3.5–4.5) tırmanılabilir sayılmış.
+- Çukur duvarı sığ açıdan görüldüğü için kademeli iniyor (−0.28, −0.46, −0.63 m; adımlar ≤ 0.2 m). En dik iniş duvara çıktığından eski kural bu kenar sırasını engel tutuyordu.
+- Aday, kenarı yanındaki plato komşusu üzerinden (0.01 m gürültü farkı) "akıttı".
+
+**Sonraki aday EXP_NAV_049:** iniş yalnız en dik yönün ±45° içindeki komşulardan. Aynı dökümlerde kenar açıklıkları 7–13'ten 0–1'e iniyor; dağ hücreleri yine açılıyor.
