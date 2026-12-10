@@ -90,3 +90,25 @@ Koşu sırasında `develop` queue8 adaylarıyla değişirse aday yeni `develop`'
 - Zincir `~/ika_r18_runs/nav054/chain.sh <commit>` (`IKA-wt-lock`), değerlendirme `eval_nav054.py`.
 - queue8 (EXP_NAV_045 ikinci deneme, EXP_NAV_046, EXP_NAV_047) bittikten sonra koşar. Bir anda tek Gazebo.
 - EXP_FULL_001 bu deneyden sonra, son `develop` ucunda koşar.
+
+## Sonuç (2026-12-11 02:36, `nav054` `497670f`): geçti — `develop`'a alındı (`891e96a`)
+
+Sıra notu: deney queue8 yerine `queue11` ile, EXP_NAV_045/046/047/055'ten sonra koştu. Hiçbiri alınmadığı için taban `develop` ile kod olarak aynıydı.
+
+| Ölçüt | Sonuç |
+|---|---|
+| H1 dağ ×15 | **15/15**, aralık ağzı takılması 0 |
+| Çukur ×5 | 5/5; çukur ≥ 1.25 m, hendek ≥ 1.19 m, düşme 0, iz 0, `c_below_cliff` 5/5 |
+| Yaklaşma ×3 | 3/3; çukur ≥ 1.15 m, hendek ≥ 1.25 m |
+| Eğim ×5 | 4/5 |
+| Tarama ×3, konum ×3 | 3/3, 3/3 |
+| Tekler | tarama-konum, eşleme, seyir, pürüz, kaygan, duman, renkli noktalar, tarama, tehlike: geçti |
+| Hendek | sapma kuralıyla geçti (`a_lane_end` 6, yerel (7.92, 0.00)) |
+
+**Eğim 3'ün düşüşü:**
+- `e_30deg_top` yaklaşması 5.09 m'de bitti; sınır ≤ 4.5 m.
+- Dökümlerde yeni kuralın kapattığı en yakın hücre, araç durduğu sırada ≥ 10.8 m uzakta. Düşüş kuraldan bağımsız; 30° rampa yaklaşmasının değişkenliği.
+
+**Karar:**
+- Ön kayıtlı ölçütler tuttu. `feature/narrow-gap-pairs` `develop`'a birleştirildi: `891e96a`.
+- `rover_navigation` 78/78, doğrulayıcılar 6/6.
