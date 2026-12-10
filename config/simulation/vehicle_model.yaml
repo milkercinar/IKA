@@ -53,6 +53,7 @@ interlocks:
     min_turn_check_rad: 0.35
     turn_check_padding_m: 0.1    # EXP_NAV_025: = Nav2 footprint_padding; turning sweep never enters Nav2's padding
     min_forward_check_m: 0.5     # R16 forward map gate: stopping zone ahead of the footprint (placeholder)
+    arc_turns: true              # ADR 2026-12-10 "Kapı yay süpürmesi": a turn while driving forward is checked along its arc
     map_timeout_s: 3.0
     check_period_s: 0.1
 drive:
