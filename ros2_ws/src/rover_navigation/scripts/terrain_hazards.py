@@ -132,7 +132,7 @@ def plane_residual(height: np.ndarray, valid: np.ndarray, window: int, res: floa
 
 
 def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, max_drop_m: float,
-                     max_steps: int, any_downhill: bool = False) -> np.ndarray:
+                     max_steps: int, any_downhill: bool = False, cone_deg: float = 180.0) -> np.ndarray:
     """Slope cells whose steepest way down reaches observed ground.
 
     From each slope cell, step to the 8-neighbour with the steepest drop (per metre, finite height, strictly
@@ -149,11 +149,16 @@ def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, 
     the steepest one. On the mountain flank the steepest neighbour of a smooth 16 deg cell was an observed cell whose
     band return was not yet confirmed (neither ground nor obstacle in /mapping/map, so never climbable); the cell
     became lethal while every neighbour around it was climbable, and the rover stalled (probe046 run 1). At the
-    trench end every lower neighbour of the far wall still leads into the trench."""
+    trench end every lower neighbour of the far wall still leads into the trench.
+    cone_deg (EXP_NAV_049): ... only neighbours within this angle of the steepest direction (45 = the steepest and
+    its two compass neighbours). Without it a pit rim drained sideways through a plateau neighbour lower by noise
+    (0.01 m) and the rover came 0.92 m from the pit (EXP_NAV_048 approach run 2; 21 runs before >= 1.09 m). With 45
+    a hillside cell still goes round an obstacle cluster below it on a diagonal (probe046 run 4, the summit)."""
     rows, cols = height.shape
     h = np.where(np.isfinite(height), height, np.inf)
     flat = np.arange(rows * cols).reshape(rows, cols)
     best_grade = np.zeros(h.shape)
+    best_dir = np.zeros(h.shape)
     down = np.full(h.shape, -1)
     drop = np.zeros(h.shape)
     unseen_nb = np.zeros(h.shape, dtype=bool)
@@ -173,6 +178,7 @@ def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, 
             grade = diff / math.hypot(dx, dy)
             better = np.isfinite(grade) & (grade > best_grade)
             best_grade = np.where(better, grade, best_grade)
+            best_dir = np.where(better, math.atan2(dy, dx), best_dir)
             down = np.where(better, ni, down)
             drop = np.where(better, diff, drop)
     has_down = down >= 0
@@ -193,6 +199,8 @@ def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, 
                 with np.errstate(invalid="ignore"):
                     diff = h - nh
                 allowed = np.isfinite(diff) & (diff > 0.0) & (diff <= max_drop_m)
+                off = np.abs(np.arctan2(np.sin(math.atan2(dy, dx) - best_dir), np.cos(math.atan2(dy, dx) - best_dir)))
+                allowed &= off <= math.radians(cone_deg) + 1e-6
                 steps.append((allowed, ys, yd, xs, xd))
     for _ in range(max(0, int(max_steps))):
         if any_downhill:

@@ -767,3 +767,34 @@ def test_any_downhill_keeps_the_trench_end_and_the_drop_rules():
     assert not th.drains_to_ground(h, slope, ground, 0.2, 10, any_downhill=True)[2, 0]
     h[:, 20:] -= 1.0
     assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[2, 0]
+
+
+def test_cone_keeps_a_pit_rim_from_draining_sideways():
+    """EXP_NAV_048 approach run 2: plateau rim at -0.15 (noise 0.01 m), the pit wall seen at a grazing angle descends
+    -0.28, -0.46, -0.63 (obstacle cells, steps <= 0.2 m). Any lower neighbour drained the rim sideways; within 45 deg
+    of the steepest direction (into the wall) it does not."""
+    h = np.full((8, 7), -0.15)
+    h[:, 0::2] -= 0.01
+    slope = np.zeros(h.shape, dtype=bool)
+    ground = np.ones(h.shape, dtype=bool)
+    slope[3, :] = True                     # rim row: obstacle_map cells, climbable candidates
+    ground[3, :] = False
+    for row, depth in zip((4, 5, 6, 7), (-0.28, -0.46, -0.63, -0.80)):
+        h[row, 1:6] = depth
+        ground[row, 1:6] = False           # wall: obstacle cells
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 3]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[3, 3]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0)[3, 3]
+
+
+def test_cone_still_goes_round_an_obstacle_below_on_a_diagonal():
+    """probe046 run 4: a hillside falling to the west (column 0 ground) with an obstacle cell straight below one
+    cell; within 45 deg the cell drains on the diagonal past it."""
+    h = np.tile(0.06 * np.arange(12, dtype=float), (7, 1))
+    slope = np.ones(h.shape, dtype=bool)
+    ground = np.zeros(h.shape, dtype=bool)
+    ground[:, 0] = True
+    slope[:, 0] = False
+    slope[3, 5] = False                    # obstacle straight downhill of (3, 6)
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 6]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0)[3, 6]
