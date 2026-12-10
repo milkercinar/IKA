@@ -604,3 +604,18 @@ def test_arc_points_exclude_current_footprint_and_follow_the_arc():
     left = vehicle.arc_points(poly, samples, 0.3, 0.5, 2.0)
     assert left[:, 1].max() > pts[:, 1].max() + 0.1  # a left arc reaches further to +y
     assert not vehicle.inside_convex(poly, left, margin=0.02).any()
+
+
+def test_arc_sweep_is_bounded_for_a_creeping_forward_turn(node):
+    # EXP_NAV_046: linear -> 0 with a turn made min_forward_check_m / linear unbounded; the node filled 12.8 GB (OOM).
+    poly = np.asarray(vehicle.pad_footprint(np.asarray(ZONE_FOOTPRINT, dtype=float), 0.0))
+    samples = vehicle.footprint_samples(poly)
+    pts = vehicle.arc_points(poly, samples, 1e-6, 0.5, 5e5)
+    assert len(pts) <= vehicle.ARC_MAX_STEPS * len(samples)
+    fresh_scan(node)
+    set_map(node, grid())
+    node.on_cmd(twist(linear=1e-6, angular=0.5))  # nearly an in-place turn: the old checks decide, no arc sweep
+    drive_until_steady(node)
+    assert node.map_reason != "arc clear"
+    assert not node.arc_clear((0.0, 0.0, 0.0), 1e-6, 0.5)
+    assert node.arc_clear((0.0, 0.0, 0.0), 0.3, 0.2)  # a real arc on free ground stays clear
