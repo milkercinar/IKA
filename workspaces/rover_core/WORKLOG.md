@@ -1,5 +1,34 @@
 # Worklog - Rover Core
 
+## 2026-12-10 00:41–04:35 - Hendek ucu düzeltmesi `develop`'a alındı (EXP_NAV_043), tehlike yaklaşma testi regresyona girdi, koşu ortası sıkışma tanılandı
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat (2026-12-09 ~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."
+- Çalışan: Oğuzhan Elmas
+- **Teşhis bataryası** (`~/ika_r18_runs/diagwedge`): d1 temiz. d2'de B7 çukur yanında sıkıştı, harita (4.84, −5.90). Katman kaydı alındı, sonra durduruldu.
+- **Koşu ortası sıkışma:**
+  - Araç durduktan sonra ~1 m önde ölümcül hücre çıkıyor:
+    - çukur kenarı: `slope_limited_ground` kenar zeminini çukur duvarına çekiyor;
+    - 30° etek: düz hücreler eğim yumuşatması ve gecikme payıyla "çok dik" kalıyor.
+  - Nav2 Humble `DriveOnHeading`/`Spin`, `isCollisionFree` ile ilk adımda mevcut pozu denetliyor. Dolgulu ayak izi ölümcül hücreye değdiği için geri ve dönüş hemen düşüyor.
+  - `release_own_footprint` gövde + 0.1 m'yi 99'a çekiyor. Ama harita 0.2 m, yerel harita 0.05 m; dolgulu kenar ölümcülde kalıyor.
+  - Düzeltme sahip kararı istiyor (güvenlik zinciriyle ilgili).
+- **EXP_NAV_041:** tehlike yaklaşma testi `develop` tabanında ×5 5/5. `develop`'a alındı (`1bfdf1a`), standart regresyona girdi (×3, ≥ 3/3).
+- **Hendek ucu adayı:**
+  - `drains_to_ground`. Eğim hücresi, en dik iniş yolu (8 komşu, her adım ≤ `max_step` 0.2 m) `climb_drain_steps` (60) hücre içinde `seen_map` zeminine varırsa tırmanılabilir kalır.
+  - Yalnız sıkılaştırır: çukur duvarı "eğimlerini" ve tepelerin görülmemiş arka yüzlerini de ölümcül bırakır.
+  - Birim testler: 4 yeni test; `test_terrain_hazards` 40/40, `rover_navigation` 62/62.
+  - EXP_NAV_042 (`39dd7fe`): çukur koşu 5'te bağımsız başlangıç kilidi; ilk 4 koşuda çukur 1.20–1.58 m, hendek 1.15–1.31 m.
+  - EXP_NAV_043 (ikinci ve son deneme): bütün ölçütler tuttu. Hendek ≥ 0.99 m; yaklaşmada hendek 1.27–1.45 m. Hendek tekinde `a_lane_end` status 6, araç yerel (7.92, 0.00); sapma kuralı tuttu.
+  - Alındı: `f080550` (dosyalar `9810d33` ile aynı).
+- **EXP_NAV_044** ön kaydı (`057581e`): `f080550` uzun sınama, kuyruk oranları. Zincir 04:35'te başladı.
+- Doğrulama:
+  - sim: diagwedge, nav041, nav042, nav043 (sonuçlar deney dosyalarında);
+  - birim: `rover_navigation` 62/62 (`f080550`).
+- Git:
+  - `develop`: `1bfdf1a`, `f080550`; kayıtlar `ff31f17`, `a0e188f`, `034e037`, `5c49aa7`, `057581e` ve bu commit.
+  - Dallar: `feature/climb-drains-to-ground` (`9810d33`, `39dd7fe`), `feature/hazard-approach-test-2`.
+  - `main` dokunulmadı.
+
 ## 2026-12-09 19:23 – 2026-12-10 00:41 - Başlangıç kilidi v2 iki denemede alınmadı (karar sahibin), koridor ara hedefleri alınmadı, `develop`'un üç kuyruğu katman kayıtlarıyla bulundu
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."

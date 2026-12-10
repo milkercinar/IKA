@@ -4,9 +4,53 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-10 00:41–04:35 - Hendek ucu düzeltmesi `develop`'a alındı (EXP_NAV_043), tehlike yaklaşma testi regresyona girdi, koşu ortası sıkışma tanılandı
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_044 uzun sınama sürüyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-09 ~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."
+- İstek ve kapsam:
+  - Onaylı sıranın 4. maddesi: çukur ortası / hendek köşesi senaryo testleri.
+  - Hendek ucu kuyruğunu güvenliği sıkılaştırarak kapatmak.
+  - Sonra baştan sona yeniden sınama. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `fe16871`.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+  - Teşhis bataryası; koşu ortası sıkışmanın kökü.
+  - EXP_NAV_041 (test `develop`'a).
+  - EXP_NAV_042/043: hendek ucu adayı; 043'te alındı, `f080550`.
+  - EXP_NAV_044 ön kaydı ve başlatılması.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`:
+    - `ros2_ws/src/rover_navigation/scripts/{terrain_hazards.py,map_projection.py}`, `config/map_projection.yaml`, `test/test_terrain_hazards.py`;
+    - `ros2_ws/src/rover_bringup/test/test_sim_terrain_hazard_approach.py`, `ros2_ws/src/rover_bringup/CMakeLists.txt`, `scripts/run_sim_acceptance.sh`;
+    - `workspaces/rover_core/experiments/EXP_NAV_041…044.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Repo dışı: `~/ika_r18_runs/{diagwedge,nav041,nav042,nav043,nav044}`.
+- Kararlar ve contract etkisi:
+  - Contract değişmedi. Güvenlik zinciri gevşetilmedi; yeni kural haritayı yalnız sıkılaştırır.
+  - Ön kayıt kuralları uygulandı (EXP_NAV_043 ikinci ve son deneme).
+- Doğrulama:
+  - `rover_navigation` 62/62;
+  - sim: EXP_NAV_043 tam regresyon + yaklaşma ×5 (sonuç deney dosyasında);
+  - doğrulayıcılar 6/6.
+- Çalıştırılmayanlar:
+  - fiziksel test;
+  - EXP_LOC_009 (kilit kararına bağlı);
+  - sıkışma kaçışı (sahip kararı).
+- Git teslimi: kod ve kayıtlar `origin/develop` (`1bfdf1a`, `f080550`, `5c49aa7`, `057581e` ve bu commit). `main` dokunulmadı.
+- Handoff ve bağımlılıklar: yok. Yer istasyonu (`gs_backend`), renklendirici, İlker'in ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - Başlangıç kilidi (~%5–10) ve koşu ortası sıkışma `develop`'ta sürüyor; sahip kararında.
+  - Yeni kuralın görülmemiş tepe arka yüzlerini ölümcül bırakması, yamaç turlarında rotayı uzatabilir (dağ 5/5, eğim 5/5'te görülmedi).
+- Sonraki adım:
+  - EXP_NAV_044 sonucu ve düşüş sınıflaması;
+  - sahip özetine kuyruk oranları;
+  - sıkışma için gevşetmesiz tasarım araştırması.
+
 ## 2026-12-09 19:23 – 2026-12-10 00:41 - Başlangıç kilidi v2 iki denemede alınmadı (karar sahibin), koridor ara hedefleri alınmadı, `develop`'un üç kuyruğu katman kayıtlarıyla bulundu
 
-- Kayıt durumu: IN_PROGRESS (çalışma sürüyor; teşhis bataryası ve EXP_NAV_041 sırada).
+- Kayıt durumu: DONE (devamı 2026-12-10 00:41–04:35 kaydında).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."

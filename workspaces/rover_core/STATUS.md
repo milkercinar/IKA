@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-10 (00:41)
+Son güncelleme: 2026-12-10 (04:35)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,21 @@ Son güncelleme: 2026-12-10 (00:41)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-10, 04:35) — sahip (2026-12-09 ~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."
+  - **Hendek ucu düzeltmesi alındı (`develop` `f080550`, EXP_NAV_042/043):**
+    - Kural: eğim hücresi yalnız en dik iniş yolu (8 komşu, adım ≤ 0.2 m) 60 hücre içinde görülmüş zemine varıyorsa "tırmanılabilir" kalır. Hendek ucu ve çukur duvarları deliğe akar, rampalar ve yamaçlar zemine. Haritayı yalnız sıkılaştırır.
+    - EXP_NAV_042 çukur koşu 5'te bağımsız başlangıç kilidiyle düştü. EXP_NAV_043 (ikinci ve son deneme) bütün ölçütleri geçti:
+      - yaklaşma ×5 5/5; çukur ×5 5/5 (çukur ≥ 1.19 m, hendek ≥ 0.99 m, `c_below_cliff` 4/5);
+      - eğim 5/5, dağ 5/5, tarama 3/3, konum 3/3, tekler geçti (hendek sapma kuralıyla).
+    - Önce `develop`'ta hendek 0.76–1.20 m idi (64 koşunun 3'ünde < 0.81).
+  - **Tehlike yaklaşma testi** (`test_sim_terrain_hazard_approach`, `1bfdf1a`) standart regresyonda: ×3, ≥ 3/3 (EXP_NAV_041, `develop` tabanı 5/5).
+  - **Koşu ortası sıkışma (teşhis):** araç durduktan sonra ~1 m önünde ölümcül hücre çıkıyor (çukur kenarı; 30° etek). Nav2 Humble `DriveOnHeading`/`Spin` ilk adımda mevcut pozu denetliyor. Dolgulu ayak izi ölümcül hücreye değince geri ve dönüş hemen düşüyor. Düzeltme seçenekleri sahip kararı istiyor (özel kaçış eylemi + ADR / ayak izi serbest bırakmayı genişletme / bırak).
+  - **Sürüyor:** EXP_NAV_044, `f080550` uzun sınama (ön kayıt `057581e`): çukur ×10, yaklaşma ×5, eğim ×10, dağ ×5, konum ×5, tarama ×3, tekler. Kuyruk oranlarını ölçer; karar vermez.
+  - **Sahip kararında:**
+    - başlangıç kilidi v2 (EXP_NAV_040);
+    - sıkışma kaçışı;
+    - GNSS EXP_LOC_009 (kilit kararına bağlı);
+    - rampa seçenekleri b/c.
 - Güncel (2026-12-10, 00:41) — sahip (2026-12-09 ~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız.":
   - **Başlangıç kilidi:**
     - Kaynak bulundu (EXP_NAV_037). LiDAR montaj düzleminin gerisindeki, hiç görülmemiş yan hücre, araç başlangıçta yerinde dönerken "gölge" oluyor; negatif pay komşularını ölümcül yapıyor.
