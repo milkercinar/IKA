@@ -74,3 +74,7 @@ Zincir dağ koşu 1'den sonra Oğuzhan Elmas tarafından durduruldu. Neden: aday
 - Aday, kenarı yanındaki plato komşusu üzerinden (0.01 m gürültü farkı) "akıttı".
 
 **Sonraki aday EXP_NAV_049:** iniş yalnız en dik yönün ±45° içindeki komşulardan. Aynı dökümlerde kenar açıklıkları 7–13'ten 0–1'e iniyor; dağ hücreleri yine açılıyor.
+
+## Düzeltme (2026-12-10 12:30)
+
+Yukarıdaki "kusur" bağlantısı kanıtlanmış değil. Aracın en yakın durduğu yer (harita x ≈ 2.5) düz zemindi (`seen_map`, akış kuralının dışında); aday tarafından açılan kenar hücreleri (x 3.5–4.5) 1 m doğudaydı. Ayrıntı EXP_NAV_049 "Sonuç, deneme 1". Durdurma kararı değişmiyor: EXP_NAV_049 daha dar bir değişiklik ve kenarın yana akmasını dökümlerde kapatıyor.
