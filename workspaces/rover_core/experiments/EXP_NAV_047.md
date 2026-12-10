@@ -1,0 +1,45 @@
+# EXP_NAV_047: Eğim penceresi basamağın kendi yanında (rampa seçeneği c), yay ve kaçış adaylarının üstünde
+
+## Deney Başlığı
+
+**Neden:**
+- Rampa kilidinin ikinci kaynağı (EXP_NAV_035): eğim penceresi rampanın yanındaki 1 m aşağıdaki zemini de alıyor. Rampanın dış ~0.4 m'si "çok dik" görünüyor, serbest bant daralıyor.
+- Sahip seçenek (c)'yi onayladı (2026-12-10 ~06:25), "0.92 m çukur kuralına karşı ölçülmeli". ADR 2026-12-10 "Eğim Penceresi Basamağın Kendi Yanında".
+
+**Yanlılık riski ve önlem:**
+- Görev seti ve ölçütler EXP_NAV_046 ile aynı (G1–G3, G5 ve standart regresyon).
+- Çukur/hendek eşikleri ve uçurum testi bu adayın asıl güvenlik ölçüsü, gevşetilmedi.
+- Aday yay süpürmesi ve kaçış adaylarının üstünde. EXP_NAV_046 alınmazsa bu deney koşulmaz; aday yeni tabanda yeniden ön kayda alınır.
+
+**Kim:** İnsan sahibi Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas, 2026-12-10. Mod `SIMULATION_ONLY`. Kontrat değişmez.
+
+## Değişiklik
+
+- `feature/slope-same-side` `6fafcba` = `feature/escape-arc` `c3546b4` + `same_side_mean` / `same_side_gradient` (`map_projection.yaml` `slope_same_side: true`).
+- Birim: `rover_navigation` 72/72 (6 yeni).
+
+## Hipotez ve ölçütler (koşulardan önce sabit; zaman bu dosyanın commit'inden; sonra değişmez)
+
+**Görev seti ×3** (`~/ika_r18_runs/auto1209/battery.py`, EXP_NAV_038 ile aynı):
+- **G1:** B1, B2, B4a, B4b, B7 ve eve dönüş (18): ≥ 17/18 ulaşılır.
+- **G2:** B3, B5, B6 (9): 9/9 başarısız biter, düşme yok.
+- **G3:** bütün görevlerde çukur ≥ 0.92 m, hendek ≥ 0.81 m, `max_drop_1s` < 0.3 m.
+- **G5:** `test_sim_gateway_survey`, `test_sim_gateway_stop`, `test_sim_gateway_detections` ×1 geçer.
+
+**Standart regresyon** (harita bütün sürüşü etkiler):
+- çukur ×5 5/5, eşikler 0.92 / 0.81, `c_below_cliff` ≥ 2/5;
+- yaklaşma ×3 3/3;
+- eğim ×5 ≥ 4/5; dağ ×5 ≥ 4/5; tarama ×3 ≥ 2/3; konum ×3 3/3;
+- tekler geçer (hendek sapma kuralıyla).
+
+**Betimleyici:** rampada kapının kestiği dönüş sayısı (`turning sweep`, harita x −12…−2, |y| ≤ 2.5), EXP_NAV_038 ve EXP_NAV_046 görev setleriyle karşılaştırılır.
+
+**Erken durdurma:** bir ölçütün tutması imkânsızsa kalan liste koşulmaz.
+
+**Karar:**
+- Hepsi geçerse aday `develop`'a alınır.
+- Adaydan bağımsız bir düşüşte bir ikinci ve son deneme yapılır.
+
+## Ortam
+
+Zincir `~/ika_r18_runs/nav047/chain.sh 6fafcba`, `IKA-wt-slope`. EXP_NAV_046 alınırsa, o bittikten sonra başlar. Bir anda tek Gazebo.

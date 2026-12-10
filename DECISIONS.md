@@ -1,5 +1,26 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-10 — Eğim Penceresi Basamağın Kendi Yanında (rampa seçeneği c; simülasyon, güvenlik zinciri)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~06:25: "onay veriyorum hepsine, senin önerilerinle devam edelim"). Onaylanan seçenek: EXP_NAV_035 "Sahip seçenekleri" (c), "0.92 m çukur kuralına karşı ölçülmeli". Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** haritada eğim, 1 m'lik pencerede zeminin ortalamasından hesaplanıyor. Rampanın yanındaki 1 m aşağıdaki zemin de pencereye giriyor ve rampanın dış ~0.4 m'si "çok dik" görünüyor. Bu yüzden rampa dar kalıyor.
+- **Çözüm:**
+  - Pencere yalnız hücrenin kendi tarafındaki komşuları alır: yükseklik farkı en fazla 0.2 m basamak + 40° eğim kadar olanlar.
+  - Eğim farkı da basamağın üstünden alınmaz; o yönde tek taraflı fark kullanılır.
+- **Risk:** hücre başına ~61°'den dik düşüşler (dik kenar, çukur duvarı) artık eğimden "çok dik" olmaz. Bu kenarları yalnız basamak, gölge ve negatif pay kuralları işaretler. Bu yüzden benimseme, çukur 0.92 m ve hendek 0.81 m kurallarına ve uçurum testlerine bağlı.
+
+Karar:
+1. `config/map_projection.yaml` `slope_same_side: true`.
+2. `terrain_hazards.same_side_mean` (pencere) ve `same_side_gradient` (eğim farkı). Kapalıyken eski hesap aynen kalır.
+3. Benimseme ön kayıtlı deneyle (EXP_NAV_047), yay süpürmesi ve kaçış adaylarının üstünde.
+
+Sonuçlar:
+- Basamak, gölge, negatif pay, tırmanılabilirlik ve iniş kuralları değişmez.
+- Gerçek araçta ölçülmedi.
+- Kanıt ve sonuç: `workspaces/rover_core/experiments/EXP_NAV_047.md`.
+
 ## 2026-12-10 — Kapı Yay Süpürmesi: İleri Giderken Dönüş Yayı Boyunca Denetlenir (rampa seçeneği b; simülasyon, güvenlik zinciri)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~06:25: "onay veriyorum hepsine, senin önerilerinle devam edelim"). Onaylanan seçenek: EXP_NAV_035 "Sahip seçenekleri" (b). Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez.
