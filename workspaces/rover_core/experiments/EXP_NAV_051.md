@@ -47,3 +47,28 @@
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav051/chain.sh c95ce3c`, `IKA-wt-pits`. Bir anda tek Gazebo.
+
+## Sonuç, deneme 1 (2026-12-10 14:50): erken durdu
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çukur ×5 | 5/5; çukur ≥ 1.08 m, hendek ≥ 1.06 m, düşme 0, iz 0, `c_below_cliff` 5/5 |
+| Yaklaşma ×3 | 3/3; çukur 1.14 / 1.17 / 1.20 m, hendek ≥ 1.21 m; `p` bitişleri olağan yerde |
+| Dağ | 5/7 (koşu 3 ve 7 düştü) → H1 (≥ 9/10) tutamaz |
+
+**Düşüşlerin incelemesi:**
+- İki koşu da aynı noktada takıldı: dünya (−37.7, −36.7…−36.9), harita (14.3, 3.0–3.3), zirveye 5.9 m.
+- Aracın 1.6 m çevresindeki 7–8 engel hücresinin hepsi `obstacle` (bant). Manifestoya göre üç gerçek nesne: ağaç (−38.0, −38.5) r 0.16, ağaç (−36.5, −38.0) r 0.20, kaya (−36.0, −36.0) r 0.44. Hücreler bu nesnelerin kenarından ≤ 0.14 m.
+- Araç 21°'lik yamaçta ağaçlarla kaya arasındaki aralığa giriyor; RPP "collision ahead", denetleyici sabrı aşılıyor.
+- Oynatıcı (`~/ika_r18_runs/replay`, gerçek `grids()`): takılma anında aday ile akış kuralı kapalı (`climb_drain_steps: 0`) aynı 8 engel hücresini veriyor; `develop` kuralı 9–26.
+- Bu nokta eski bir hata türü: daha önce 87 dağ koşusunun 5'inde aynı yerde takılma var (color017, loc003, nav024, nav028, nav037). Hepsi akış kuralından önce ya da kuralsız.
+- Belirsizlik: adayla 7 koşunun 2'si, geçmişte ≈ %6. Aday yamacı açtığı için rotayı bu aralığa daha sık sokuyor olabilir.
+
+**Karar:** düşüş nedeni (gerçek engeller arasında takılma, harita akış kuralsız durumla aynı) adayın değiştirdiği hücreler değil. Ön kayıtlı kurala göre bir ikinci ve son deneme yapılacak.
+
+## İkinci ve son deneme — ön kayıt (2026-12-10 14:53, veriden önce)
+
+- Aynı commit `c95ce3c`, aynı ölçütler, sıra ve erken durdurma; zincir `~/ika_r18_runs/nav051b/chain.sh c95ce3c`.
+- Betimleyici, ek: dağ düşüşlerinin yeri; ağaç-kaya aralığı (dünya −38…−36, −38.5…−36) sayısı.
+- Bu deneme düşerse aday alınmaz.
+- Kaçış, yay ve aynı-yan yalnız bu deneme geçerse başlar (`~/ika_r18_runs/queue7.sh`; commit'ler `queue6` ile aynı).
