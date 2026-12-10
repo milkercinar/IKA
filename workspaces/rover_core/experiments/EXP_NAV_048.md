@@ -47,3 +47,12 @@
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav048/chain.sh bba837f`, `IKA-wt-lock`. probe046 bittikten sonra başlar. Bir anda tek Gazebo.
+
+## Teşhis eki (2026-12-10 10:44, ön kayıttan sonra; eşikler değişmedi)
+
+probe046 bitti: dağ 3/5 (koşu 1 yamaçta, koşu 4 zirve dönüşünde düştü).
+- Koşu 4: zirvede (19.9, 1.8) dönüş taraması (19.2–19.4, 2.2–2.4) sürekli sıfırlandı. Kaçış 3 kez "arkada ölümcül/bilinmeyen" diye reddetti.
+- Takılma süresince araç çevresindeki (1.6 m) yalnız-`obstacle_map` engel hücreleri: 18–32. Hepsi 8–16° eğim.
+- En dik iniş kuralıyla bunların 0–1'i akıyor; aday kuralla 16/18 – 24/32 (yaklaşık hesap: döküm `climbable` + bu hücreler eğim sayıldı).
+- Kalan 2 hücre (19.5–19.7, 3.5) dönüş taramasının dışında.
+- Sonuç: zirve takılması da yamaç takılmasıyla aynı mekanizma. Kilit v2 ve kaçış adayı bu hatadan bağımsız.
