@@ -1,5 +1,35 @@
 # Worklog - Rover Core
 
+## 2026-12-10 10:58–14:53 - Akış kuralı düzeltmesi: dört aday, çevrimdışı oynatıcı, EXP_NAV_051 ikinci denemede
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- Çalışan: Oğuzhan Elmas
+- **probe046 (dağ ×5 dökümlü, 3/5):** yamaçta en dik komşu sınıflanmamış hücre; zirvede en dik yol yamaçtaki engel kümesinden geçiyor → yukarısı engel.
+- **EXP_NAV_048** `bba837f` (herhangi bir aşağı komşu):
+  - çukur 5/5, yaklaşma 3/3 ama bir koşuda 0.92 m;
+  - dağ 1/1'de durduruldu.
+  - İlk teşhisim (kenar hücreleri) sonra düzeltildi: araç düz zemin hücresindeydi.
+- **EXP_NAV_049** `24c044b` (±45° koni):
+  - çukur 5/5; yaklaşma koşu 2 düştü (`s_south_of_pit` sıkışması, 0.93 m).
+  - Döküm, adayın çukur batısındaki düz hücreleri açtığını gösterdi.
+  - İkinci deneme sonuçsuz geri çekildi.
+- **EXP_NAV_050** `7f49de7` (koni ≥ 5°):
+  - çukur 5/5, yaklaşma 3/3, dağ 5/6'da durduruldu.
+  - Kusur: düz hücrelerde en dik yol da düşmüştü (hiç akmıyorlardı).
+- **Çevrimdışı oynatıcı** `~/ika_r18_runs/replay/{replay.py,pitreplay.sh}`:
+  - gerçek düğümü yerel alanda kurar, dökümün durumunu yükler, `grids()` çağırır; dökümle 0 hücre fark.
+  - Zirvede engel hücreleri: `develop` 3–26, EXP_NAV_051 0. Çukur çevresinde fazladan açılım 0 (bir dökümde 1).
+- **EXP_NAV_051** `c95ce3c` (en dik yol her zaman; ≥ 5° hücrelerde ek koni):
+  - çukur 5/5 (≥ 1.08 / 1.06 m), yaklaşma 3/3 (≥ 1.14 m, `p` olağan);
+  - dağ 5/7 → erken durdu. İki düşüş de ağaç (−38.0, −38.5), ağaç (−36.5, −38.0), kaya (−36.0, −36.0) arasında; geçmişte 87 koşunun 5'i aynı yer.
+  - Oynatıcıda takılma haritası akış kuralı kapalıyla aynı. Bağımsız sayıldı, ikinci ve son deneme `nav051b` 14:52'de başladı.
+- **Adaylar her tabanda yeniden uygulandı** (-2 … -5 dalları; force push yok). Son: kaçış `059636a`, yay `c20a805`, aynı-yan `6d42f27`. Kuyruk `queue7.sh`.
+- Kayıtlar: EXP_NAV_048–051 ve EXP_NAV_045/046/047 taban ekleri `develop`'ta.
+- Riskler:
+  - adaylı yaklaşmalarda iki kez 0.92–0.93 m (048/049); 050/051'de 6/6 olağan;
+  - ağaç-kaya aralığı oranı adayla 2/7 (geçmiş ≈ %6).
+- Sıradaki: `nav051b` sonucu; geçerse `develop`, kuyruk ilerler; ağaç-kaya aralığı teşhisi.
+
 ## 2026-12-10 06:43–10:58 - GNSS ve kaçış adayları dağda düştü; neden akış kuralının en dik iniş yolu; düzeltme adayı EXP_NAV_048 ve yeniden kurulmuş kuyruk
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"

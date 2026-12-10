@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-10 (10:58) — sahip bütün önerileri onayladı; başlangıç kilidi `develop`'ta (`7a0cc2d`); kaçış, yay süpürmesi ve aynı yanda eğim adayları ADR ile, ön kayıtlı kuyrukta (EXP_LOC_009, EXP_NAV_045–047)
+- Son güncelleme: 2026-12-10 (14:53) — sahip bütün önerileri onayladı; başlangıç kilidi `develop`'ta (`7a0cc2d`); kaçış, yay süpürmesi ve aynı yanda eğim adayları ADR ile, ön kayıtlı kuyrukta (EXP_LOC_009, EXP_NAV_045–047)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,15 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-10, 14:53) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+  - **Akış kuralı düzeltmesi (dağ takılmaları):** `develop`'un `f080550` kuralı yalnız en dik iniş yolunu izliyor; yamaçta ya da zirvede bir engel/sınıflanmamış hücre yukarısını engel yapıyor (probe046).
+    - EXP_NAV_048 (herhangi bir aşağı komşu, `bba837f`): durduruldu.
+    - EXP_NAV_049 (45° koni, `24c044b`): yaklaşma koşu 2 düştü; ikinci deneme sonuçsuz geri çekildi.
+    - EXP_NAV_050 (`7f49de7`): uygulama kusuru (düz hücreler hiç akmıyordu), durduruldu.
+    - EXP_NAV_051 (`c95ce3c`, en dik yol her zaman + ≥ 5° hücrelerde koni): çukur 5/5, yaklaşma 3/3, dağ 5/7 → erken durdu. İki düşüş de eski ağaç-kaya aralığında (geçmişte 87 koşunun 5'i), adaydan bağımsız sayıldı. **İkinci ve son deneme sürüyor** (`nav051b`).
+  - **Çevrimdışı oynatıcı** `~/ika_r18_runs/replay/replay.py`: gerçek `map_projection.grids()`'i katman dökümleriyle çalıştırıyor (dökümle 0 hücre farkı); kural seçeneklerini gerçek hesapla karşılaştırmak için.
+  - **Kuyruk** (`~/ika_r18_runs/queue7.sh`, her biri öncekinin geçmesine bağlı): EXP_NAV_051 ikinci deneme → kaçış `059636a` (EXP_NAV_045 ikinci ve son deneme) → yay `c20a805` → aynı-yan `6d42f27`.
+  - **Açık iş:** dağda ağaç-kaya aralığında takılma (dünya −38…−36, −38.5…−36; 21° yamaç, gerçek engeller arasında rota).
 - Güncel (2026-12-10, 10:58) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
   - **Sonuçlar (alınmadı):**
     - EXP_LOC_009 GNSS (`6a0f30a`): çukur 5/5, yaklaşma 3/3, dağ 3/5 → erken durdu; son deneme olduğu için GNSS adayı alınmadı (`61968b5`).

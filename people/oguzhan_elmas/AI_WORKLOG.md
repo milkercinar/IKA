@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-10 10:58–14:53 - Akış kuralı düzeltmesi: dört aday, çevrimdışı oynatıcı, EXP_NAV_051 ikinci denemede
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_051 ikinci ve son deneme sürüyor; ardından kaçış, yay, aynı-yan).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- İstek ve kapsam: dağdaki takılmaları düzeltmek, onaylı adayları sınamak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `d9b28ca`; EXP_NAV_048 sürüyordu.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `workspaces/rover_core/experiments/{EXP_NAV_045,EXP_NAV_046,EXP_NAV_047,EXP_NAV_048,EXP_NAV_049,EXP_NAV_050,EXP_NAV_051}.md`, `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dallar: `feature/drain-any-downhill{,-2}`, `feature/drain-cone-min-grade{,-2}` (`ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}`); `feature/escape-backup-{3,4,5}`, `feature/escape-arc-{3,4,5}`, `feature/slope-same-side-{3,4,5}` (yeniden uygulanmış adaylar).
+  - Repo dışı: `~/ika_r18_runs/{nav048,nav049,nav049b,nav050,nav051,nav051b,replay,queue3-7.sh}`.
+- Kararlar ve contract etkisi:
+  - Kontrat değişmez. Yeni parametreler `climb_drain_any_downhill`, `climb_drain_cone_deg`, `climb_drain_min_grade_deg`; kodda varsayılanlar eski davranış.
+  - EXP_NAV_048/049/050 alınmadı (biri kusurlu teşhis, biri yaklaşma, biri uygulama kusuru). EXP_NAV_051 ikinci denemede.
+- Doğrulama: `rover_navigation` 72/72 (`c95ce3c`), `test_terrain_hazards` 50/50 + aynı-yan yığını 56/56; oynatıcı dökümle birebir; sim sonuçları deney kayıtlarında.
+- Çalıştırılmayanlar: EXP_NAV_051 ikinci deneme ve kuyruk sürüyor; doğrulayıcılar bu kayıtta koşuldu.
+- Git teslimi: kayıtlar `develop`'ta (`82ad488` … `35ba170` ve bu kayıt). Aday dalları `origin`'de; kod henüz `develop`'ta değil.
+- Handoff ve bağımlılıklar: yok (İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok).
+- Açık riskler ve TBD:
+  - dağda ağaç-kaya aralığı takılması (eski, ≈ %6; adayla 2/7);
+  - commit `7f49de7` mesajındaki "69/69" yanlış (doğrusu 71/71, kayıtta düzeltildi).
+- Sonraki adım: `nav051b` sonucu → `develop`; kuyruk; ağaç-kaya aralığı teşhisi; sonra geçmişe dönük tam sınama.
+
 ## 2026-12-10 06:43–10:58 - GNSS ve kaçış adayları dağda düştü; neden akış kuralının en dik iniş yolu; düzeltme adayı EXP_NAV_048 ve yeniden kurulmuş kuyruk
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_048 sürüyor; ardından kaçış ikinci deneme, yay, aynı-yan).
