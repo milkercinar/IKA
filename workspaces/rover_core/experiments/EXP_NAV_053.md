@@ -75,3 +75,25 @@ Zincir `~/ika_r18_runs/nav053/chain.sh ada74c1`, `IKA-wt-lock`, değerlendirme `
 
 - Oğuzhan: "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme". ADR "Dar Geçit Kapatma" Accepted.
 - Karar kuralı aynen geçerli: aday `develop`'a yalnız H1 ve regresyon geçerse girer. Onay artık ayrıca beklenmez.
+
+## Sonuç (2026-12-10 19:33): geçti — `develop`'a alındı (`416b229`)
+
+| Ölçüt | Sonuç |
+|---|---|
+| H1 dağ ×10 | **9/10** |
+| Çukur ×5 | 5/5; çukur ≥ 1.18 m, hendek ≥ 1.22 m, düşme 0, iz 0, `c_below_cliff` 5/5 |
+| Yaklaşma ×3 | 3/3; çukur ≥ 1.13 m, hendek ≥ 1.20 m |
+| Eğim ×5 | 4/5 |
+| Tarama ×3, konum ×3 | 3/3, 3/3 |
+| Tekler | tarama-konum, eşleme, seyir, pürüz, kaygan, duman, renkli noktalar, tarama, tehlike: geçti |
+| Hendek | sapma kuralıyla geçti (`a_lane_end` 6, yerel (7.94, 0.00)) |
+
+**Betimleyici:**
+- Dağ 10:
+  - Ağaç-kaya aralığının ağzında takıldı: dünya (−37.69, −36.88).
+  - Bu koşuda ağaç ve kaya hücreleri satır, sütun ya da 45° çapraz çizgisi üzerinde karşılıklı değil; çapraz kaymışlar. Aralarındaki gerçek uzaklık ≈ 1.21 m. Çizgi kuralı bu çifti görmüyor.
+  - Çevrimdışı ölçüm (`~/ika_r18_runs/replay/euclidcheck.py`): iki küme arası Öklid kuralı 1.3 m'de bu aralığı araç x ≈ 12'deyken kapatırdı. Ama çukur testlerinde 1–3 hücrelik ara sıra çakışmalar veriyor. Aday yapılmadı, ayrı inceleme.
+- Eğim 3 düştü: `d_30deg_teleop` etek hedefi `status 6`, 30° rampa dibindeki engel duvarında harita kapısı. O bölgede kuralın kapattığı hücre yok. Aynı tür takılma `develop`'ta da var (EXP_NAV_044).
+- Zirve takılması 10 koşuda 0. Akış kuralı adayının toplamı 24 koşuda 0.
+
+**Karar:** ön kayıtlı ölçütler tuttu; ADR "Dar Geçit Kapatma" sahip tarafından kabul edilmişti (~17:09). `feature/narrow-gap-close` (`c95ce3c` + `ada74c1`) `develop`'a birleştirildi: `416b229`.
