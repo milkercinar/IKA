@@ -42,3 +42,30 @@
 - Ön koşul: başlangıç kilidi düzeltmesi `develop`'ta (`7a0cc2d`) — sağlandı.
 - Zincir `~/ika_r18_runs/loc009/chain.sh 6a0f30a`, `IKA-wt-gnss`. EXP_NAV_044 bittikten sonra başlar. Bir anda tek Gazebo.
 - Düşüşte: kilit düzeltmesinin bölgesinde (başlangıcın 1.5 m yakını) bir düşüş görülürse ayrıca yazılır; kilit kararı sahibe geri gider.
+
+## Sonuç (2026-12-10, 08:04–09:08) — erken durdu, aday alınmadı
+
+Kayıtlar `~/ika_r18_runs/loc009` (`eval.txt`, `reg*`, `layers/`).
+
+| Test | Sonuç |
+|---|---|
+| çukur ×5 | 5/5; çukur 0.96–1.33 m, hendek 1.08–1.28 m, düşme 0, iz 0, `c_below_cliff` 3/5 |
+| yaklaşma ×3 | 3/3 |
+| dağ ×5 | **3/5** (gereken 4/5) → erken durdurma |
+
+**Dağ koşu 1 ve 3:** `a_summit` status 6.
+- Araç zirvenin 0.52 / 0.78 m yakınına (gerçek konum) geldi, orada ~40 s durdu, sonra Nav2 vazgeçti.
+- Kapı dönüşleri zirvede kesti: "turning sweep at (19.4–20.0, 2.1–2.8)".
+- `map → base_link` hatası 0.09–0.21 m. `develop`'un dağ koşularıyla aynı büyüklükte (EXP_NAV_044 koşu 1: 0.10–0.19 m).
+- İnişler (`b_back`) iki koşuda da başarılı.
+
+**Değerlendirme (dürüst sınır):**
+- Düşüş türü koşu ortası sıkışmaya benziyor (zirvede dönüş süpürmesi kapalı). Konum hatası `develop`'tan büyük görünmüyor.
+- Yine de GNSS adayı haritanın hizalamasını değiştiriyor; zirvedeki bu iki düşüşün adayla ilgisi dışlanamaz. `develop`'ta (EXP_NAV_044) dağ zirvesi 5/5 ulaşıldı, tek düşüş inişteydi.
+- Ön kayıt: son deneme. Aday alınmadı ve yeniden koşulmuyor; karar sahibe kalır.
+
+**Başlangıç kilidi düzeltmesi (`7a0cc2d`) için ilk tam regresyon verisi:** 13 başlangıçta kilit yok. Çukur 5/5 ve yaklaşma 3/3 eşiklerle geçti.
+
+**Sahip seçenekleri (GNSS):**
+- **(a)** Kaçış ve yay süpürmesi adayları alınırsa (EXP_NAV_045/046), aday onların üstünde bir kez daha sınanır. Zirve sıkışması o adaylarla kapanabilir.
+- **(b)** GNSS hizalamasını gerçek araca / RTK baz istasyonuna kadar bekletmek.
