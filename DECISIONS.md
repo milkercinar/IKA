@@ -28,6 +28,14 @@ Sonuçlar:
 - Gerçek araçta ölçülmedi; değerler simülasyon yer tutucusu.
 - Kanıt: `workspaces/rover_core/experiments/EXP_NAV_053.md`.
 
+**Ek (2026-12-10, zaman bu ekin commit'inden; EXP_NAV_054 adayı):**
+- Aynı kural kaydırılmış iki küme arasında da uygulanır. İki kümenin en yakın hücrelerini birleştiren 4-bağlı doğru parçası, serbest açıklık ≤ 1.3 m ise kapanır (`narrow_passage_pair_max_width_m`).
+- Sınırlar ve istisnalar aynıdır: `obstacle` kümeleri ≥ 4 hücre; yalnız gözlenmiş ve `driven` olmayan hücreler.
+- Yine yalnız sıkılaştırma.
+- Gerekçe: EXP_NAV_053 dağ koşusu 10'daki takılma; satır, sütun ve çapraz taraması bu açıklığı görmüyor.
+- Bu ek, sahibin 17:09 onayı ve "benden onay bekleme" talimatı kapsamında yazıldı. Sahip isterse geri alınır (parametre 0).
+- `develop`'a yalnız EXP_NAV_054 geçerse girer.
+
 ## 2026-12-10 — Eğim Penceresi Basamağın Kendi Yanında (rampa seçeneği c; simülasyon, güvenlik zinciri)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~06:25: "onay veriyorum hepsine, senin önerilerinle devam edelim"). Onaylanan seçenek: EXP_NAV_035 "Sahip seçenekleri" (c), "0.92 m çukur kuralına karşı ölçülmeli". Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı.
