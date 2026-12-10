@@ -45,3 +45,18 @@
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav050/chain.sh 7f49de7`, `IKA-wt-lock`. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-10 13:37): durduruldu, alınmadı (uygulama kusuru)
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çukur ×5 | 5/5; çukur ≥ 1.03 m, hendek ≥ 1.26 m, düşme 0, iz 0, `c_below_cliff` 3/5 |
+| Yaklaşma ×3 | 3/3; çukur 1.14 / 1.16 / 1.23 m, hendek ≥ 1.13 m |
+| Dağ | 5/6 (koşu 3 zirvede düştü), sonra durduruldu |
+
+- Yaklaşmada `p_pit_centre_from_east` bitişleri olağan yerde: (−26.48, −0.43), (−26.47, −0.22), (−26.71, −0.47).
+- **Kusur (dağ koşu 3 incelemesi):**
+  - Çevrimdışı oynatıcı `~/ika_r18_runs/replay/replay.py`, gerçek `map_projection.grids()`'i dökümdeki durumla çalıştırıyor; dökümle 0 hücre farkı var.
+  - Bu oynatıcı gösterdi ki `climb_drain_min_grade_deg` altındaki düz hücreler en dik iniş yolunu da kaybediyor, yani hiç akamıyor (develop'tan sıkı; kayıttaki "düz hücreler en dik kuralda kalır" tasarımına aykırı).
+  - Zirvenin 4–5°'lik düzlük hücreleri bu yüzden engel oldu (aracın 1.6 m çevresinde 4–6 hücre).
+- Düzeltilmiş aday EXP_NAV_051 (`c95ce3c`). Oynatıcıda zirve engel hücreleri 0; çukur çevresinde en dik kurala göre fazladan açılan hücre 0 (bir dökümde 1).
