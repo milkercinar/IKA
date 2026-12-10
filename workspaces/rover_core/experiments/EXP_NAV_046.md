@@ -77,3 +77,14 @@ Zincir `~/ika_r18_runs/nav046/chain.sh c3546b4`, `IKA-wt-arc`. EXP_NAV_045 bitti
 - Taban artık `develop` `3444286`, kaçış yok. Aday aynen yeniden uygulandı: `feature/arc-sweep-7` `f5050af` (`ac47977`'nin cherry-pick'i); kod farkı yok.
 - Birim: `rover_navigation` 81/81, `rover_vehicle` 45/45. Ölçütler aynı.
 - Kuyruk `~/ika_r18_runs/queue10.sh`: EXP_NAV_046 hemen başlar. EXP_NAV_047, EXP_NAV_046'nın sonucundan sonra `nav047/GO` ile başlar.
+
+## Deneme 1 geçersiz: ölçüm düzeneği çöktü (2026-12-10 22:29); ikinci ve son deneme (22:29, veriden önce)
+
+- `nav046` `f5050af`, 22:26: batarya c1 ilk görevde (B1, 2 s sonra) durdu.
+  - Ölçüm betiği (`battery.py`) yer istasyonu arka ucunun `GET /api/missions` yanıtını 10 s bekledi, zaman aşımına düştü ve betik çöktü (segfault).
+  - Zincir "c1 sonrası batarya ölçütü artık tutamaz" diye erken durdu; 0 görev değerlendirildi.
+  - Aracın davranışına ait hiçbir veri yok. Düşüş adaydan bağımsız.
+  - Dökümler `~/ika_r18_runs/nav046/try1_harness_crash/` altında.
+- Kural gereği bu, adaydan bağımsız bir düşüş sayıldı. Yeniden koşu **ikinci ve son deneme**.
+- Düzenek düzeltmesi: `battery.py`'de yalnız `GET` çağrıları zaman aşımında en çok 3 kez, 5 s arayla yeniden deneniyor. `POST` yeniden denenmiyor; aynı görev iki kez gönderilmesin. Ölçütler, eşikler ve sıra aynı.
+- Bu düzeltme EXP_FULL_001 bataryasında da geçerli.
