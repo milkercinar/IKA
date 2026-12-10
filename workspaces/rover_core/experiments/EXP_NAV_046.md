@@ -70,3 +70,10 @@ Zincir `~/ika_r18_runs/nav046/chain.sh c3546b4`, `IKA-wt-arc`. EXP_NAV_045 bitti
 - EXP_NAV_051 alınmadı. Taban artık EXP_NAV_053 adayı `ada74c1` (= `c95ce3c` + dar geçit kapatma). Aday aynen yeniden uygulandı: `feature/escape-arc-6` `ac47977`. Ölçütler aynı.
 - Kuyruk `~/ika_r18_runs/queue8.sh`: yalnız EXP_NAV_053 geçerse ve sıradaki her deney bir öncekisi geçerse başlar.
 - EXP_NAV_053 güvenlik zinciri sıkılaştırması olduğu için, bu tabandaki bir sonuç da `develop`'a ancak Oğuzhan EXP_NAV_053'ü onayladıktan sonra girer.
+
+## Taban değişikliği 6 (2026-12-10 22:25, veriden önce; koşu yok)
+
+- EXP_NAV_045 ikinci ve son deneme düştü (hendek sapma kuralı), kaçış alınmadı. EXP_NAV_053 `develop`'ta (`416b229`).
+- Taban artık `develop` `3444286`, kaçış yok. Aday aynen yeniden uygulandı: `feature/arc-sweep-7` `f5050af` (`ac47977`'nin cherry-pick'i); kod farkı yok.
+- Birim: `rover_navigation` 81/81, `rover_vehicle` 45/45. Ölçütler aynı.
+- Kuyruk `~/ika_r18_runs/queue10.sh`: EXP_NAV_046 hemen başlar. EXP_NAV_047, EXP_NAV_046'nın sonucundan sonra `nav047/GO` ile başlar.

@@ -121,3 +121,20 @@ Zincir `~/ika_r18_runs/nav045/chain.sh e0ba0c4`, `IKA-wt-escape`. EXP_LOC_009 bi
 - EXP_NAV_051 alınmadı. Taban artık EXP_NAV_053 adayı `ada74c1` (= `c95ce3c` + dar geçit kapatma). Aday aynen yeniden uygulandı: `feature/escape-backup-6` `51e6d9c`. Ölçütler aynı.
 - Kuyruk `~/ika_r18_runs/queue8.sh`: yalnız EXP_NAV_053 geçerse ve sıradaki her deney bir öncekisi geçerse başlar.
 - EXP_NAV_053 güvenlik zinciri sıkılaştırması olduğu için, bu tabandaki bir sonuç da `develop`'a ancak Oğuzhan EXP_NAV_053'ü onayladıktan sonra girer.
+
+## İkinci ve son deneme — sonuç (2026-12-10 22:23, `nav045b`, `51e6d9c` = EXP_NAV_053 tabanı + aday): düştü, aday alınmadı
+
+| Ölçüt | Sonuç |
+|---|---|
+| H1 `test_sim_nav_escape` ×3 | 2/3 (koşu 1: `a_lane_end` durum 6) |
+| Çukur ×5 | 5/5; çukur ≥ 1.01 m, hendek ≥ 0.81 m, düşme 0, iz 0, `c_below_cliff` 3/5 |
+| Yaklaşma ×3 | 3/3; çukur ≥ 1.15 m, hendek ≥ 1.09 m |
+| Dağ ×5, eğim ×5 | 5/5, 5/5 |
+| Tarama ×3, konum ×3 | 3/3, 3/3 |
+| Tekler | tarama-konum, eşleme, seyir, pürüz, kaygan, duman, renkli noktalar geçti |
+| **Hendek** | **sapma kuralı tutmadı**: `a_lane_end` durum 6, uç yerel (7.51, 0.41); pencere x 7.8–8.1, \|y\| ≤ 0.3 |
+
+- Günlükte hendek ağzında `escape_backup` iki kez çalışıyor ve aracı ~0.4 m geri ve yana çekiyor. Düşüş adayın kendi davranışından, adaydan bağımsız değil.
+- Ön kayıtlı kural değişmez; bu son denemeydi. **Aday alınmadı.**
+- Betimleyici eğim koşuları 6–10 karara girmediği için çalıştırılmadı (zincir 22:25'te durduruldu).
+- Not: kaçış davranışının kendisi (hendek kenarından geri çekilme) güvenlik yönünde. Hendek kuralı ve sapma penceresi gelecekte ayrı bir ön kayıtla ele alınabilir; bu deneyin sonucu değişmez.
