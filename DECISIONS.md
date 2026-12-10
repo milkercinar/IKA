@@ -1,5 +1,39 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-10 — Sıkışmadan Kaçış: `EscapeBackUp` (Nav2 geri gitmesi, yalnız yeni kaplanan hücreler; simülasyon, güvenlik zinciri)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~06:25: "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap"). Onaylanan öneri (aynı sabah, ~06:22): sıkışma için seçenek (a), "kendi kaçış hareketimizi yazmak (yeni arayüz, ADR gerekir)". Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; yeni konu yok.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** araç durunca haritada burnunun dibinde yeni "geçilmez" hücreler çıkabiliyor (çukur kenarı, 30° etek, platform kenarı). Nav2'nin geri gitme hareketi önce aracın durduğu yeri denetliyor. Burun zaten o hücrelere değdiği için geri gitme hiç başlamıyor; araç kalıyor.
+- **Çözüm:** kendi "geri çık" davranışımız (`EscapeBackUp`). Aynı Nav2 eylem türü, aynı komut yolu (`/cmd_vel_nav` → mux → Collision Monitor → `/cmd_vel` → `rover_vehicle`). Tek fark: hareketi yalnız gövdenin **yeni** kaplayacağı alandaki geçilmez ya da bilinmeyen hücre durdurur. Aracın zaten üstünde durduğu hücreler, düz geriye çekilirken daha kötü olamaz.
+- **Ne değişmez:**
+  - `rover_vehicle`'ın geri harita kapısı (`/mapping/traversability`, bilinmeyen arka zemin geri gitmeyi keser);
+  - Collision Monitor;
+  - dönüş denetimi (`Spin` ve araç kapısının dönüş süpürmesi);
+  - harita kuralları.
+
+Context:
+- EXP_NAV_040 / EXP_NAV_044 katman kayıtları, teşhis bataryası (`~/ika_r18_runs/diagwedge`):
+  - çukur kenarı: `slope_limited_ground` kenar zeminini çukur duvarına çekiyor, kenar hücreleri araç durduktan sonra engel oluyor;
+  - 30° etek: düz hücreler eğim yumuşatması ve gecikme payıyla "çok dik" kalıyor (EXP_NAV_044 eğim koşu 4);
+  - 15° platform üstü: kenar hücreleri araç durduktan sonra engel (EXP_NAV_044 eğim koşu 1).
+- Nav2 Humble 1.1.20 `DriveOnHeading::isCollisionFree` ilk döngüde mevcut pozu denetliyor; dolgulu ayak izi ölümcül hücreye değince "Collision Ahead" ile hemen düşüyor. `map_projection`'ın `release_own_footprint`'i gövde + 0.1 m'yi 99'a çekiyor ama 0.2 m harita hücreleri ile 0.05 m yerel harita arasında dolgulu kenar ölümcülde kalıyor.
+- `rover_vehicle` harita kapısı zaten "ayak izinin yeni kaplayacağı alan" kuralıyla çalışıyor (ADR 2026-11-11 R8 harita kapısı); geri gitmeyi o durdurmuyordu.
+
+Karar:
+1. `rover_navigation` içinde `behavior_server` eklentisi `rover_navigation/EscapeBackUp` (`nav2_msgs/action/BackUp`, eylem adı `escape_backup`, Nav2 iç adı; kontrat konu listesinde değil). Nav2 `BackUp` gibi sürer (hız, ivme, süre sınırı); denetim `rover_navigation/escape_check.hpp`:
+   - kaçışın başladığı pozdaki ayak izinin kapladığı yerel harita hücreleri serbest sayılır (geometri; o an ölümcül olan hücrelerin listesi değil);
+   - ileriye benzetilen her pozda (ilk adımdan başlayarak, `simulate_ahead_time` boyunca) ayak izinin yeni kapladığı hücrelerden biri ölümcül (254) ya da bilinmeyen (255) ise hareket durur ve davranış düşer;
+   - ayak izi yerel haritanın dışına taşarsa düşer.
+2. Operatör ağaçlarında (`navigate_to_pose.xml`, `navigate_through_poses.xml`) kurtarma turundaki `BackUp` bu eyleme gider (`server_name="escape_backup"`). Mesafe 0.30 m, hız 0.05 m/s değişmez. Nav2 `backup` eklentisi yüklü kalır; tarama ağacı (`rover_survey`) değişmez.
+3. Benimseme ön kayıtlı deneyle (EXP_NAV_045): standart regresyon, çukur/hendek eşikleri (0.92 / 0.81 m), düşme 0.
+
+Sonuçlar:
+- Dönüş (`Spin`) bu ADR'de değişmez; araç geri çıktıktan sonra dönüş süpürmesi yine kapıdan geçmek zorunda.
+- Gerçek araçta ölçülmedi; yerel harita, ayak izi ve hızlar simülasyon değerleridir.
+- Kanıt ve sonuç: `workspaces/rover_core/experiments/EXP_NAV_045.md`.
+
 ## 2026-12-06 — ROS 1.6.0: İki Yarım Küre Kamerası (`left`, `right`) Konuları ve Çerçeveleri
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-06 12:30: "tamam beni bekleme ve devam et. onay veriyorum sana"). Taslak: ekip, aynı sabah (karar listesi madde 6). ROS 1.5.0 → **1.6.0**; MQTT 1.2.0 / payload 1.0.0 değişmez.
