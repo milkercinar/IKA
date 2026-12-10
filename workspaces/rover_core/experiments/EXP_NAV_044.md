@@ -67,7 +67,7 @@ Kayıtlar `~/ika_r18_runs/nav044` (`eval.txt`, `reg*`, katman kayıtları `layer
   - eğim 4: 30° etek, `d_30deg_teleop` etek hedefi status 6. Nav2 `Spin`/`BackUp` "Collision Ahead", kapı dönüşü kesti.
   - eğim 6: 30° hedefte vazgeçiş hedefe 4.78 m'de (eşik 4.5 m); etekte dönüşler kapıdan kesildi.
   - dağ 4: `b_back` status 6, yamaçta "Collision Ahead" ve dönüş süpürmesi kapalı.
-- *Başlangıç kilidi:* 0. Kilit düzeltmesi bu tabanda yoktu (`7a0cc2d` sonradan alındı); 37 başlangıçta görülmedi.
+- *Başlangıç kilidi:* 0. Kilit düzeltmesi bu tabanda yoktu (`7a0cc2d` sonradan alındı); 46 koşunun başlangıcında görülmedi.
 - *Hendek/çukur eşiği:* 0. Hendek < 0.81 m: 15 koşuda 0 (beklenti tuttu).
 - *Konum:* 0. *Bilinmiyor:* 0.
 
