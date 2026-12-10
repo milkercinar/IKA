@@ -92,6 +92,8 @@ MAP_LATCHED = QoSProfile(
 LETHAL = 100
 UNKNOWN = -1
 SAMPLE_M = 0.05  # footprint sampling and sweep step
+ARC_MAX_TURN_RAD = math.pi / 2.0  # EXP_NAV_055: a sharper "arc" is nearly an in-place turn; the old checks decide
+ARC_MAX_STEPS = 400  # EXP_NAV_055: hard bound on the arc sweep poses (EXP_NAV_046: unbounded -> 12.8 GB, OOM)
 
 
 def footprint_samples(polygon, spacing=SAMPLE_M):
@@ -152,7 +154,7 @@ def arc_points(polygon, samples, linear_mps, angular_rps, duration_s, step=SAMPL
     poly = np.asarray(polygon, dtype=float)
     radius = float(np.max(np.hypot(poly[:, 0], poly[:, 1])))
     travel = max(abs(linear_mps) * duration_s, abs(angular_rps) * duration_s * radius)
-    n = max(int(np.ceil(travel / step)), 1)
+    n = min(max(int(np.ceil(travel / step)), 1), ARC_MAX_STEPS)
     moved = []
     for k in range(1, n + 1):
         t = duration_s * k / n
@@ -441,8 +443,14 @@ class RoverVehicle(Node):
 
     def arc_clear(self, pose, linear: float, angular: float) -> bool:
         """The arc (linear, angular) newly covers no lethal cell with the padded footprint and no lethal or
-        unobserved cell with the bare one, over max(horizon, min_forward_check_m / linear)."""
-        duration = max(self.horizon, self.min_forward_m / linear)
+        unobserved cell with the bare one, over the forward check distance max(min_forward_check_m, linear * horizon);
+        False (old checks) when the arc turns by more than ARC_MAX_TURN_RAD over it."""
+        # Same distance as the straight forward check. EXP_NAV_046: the duration min_forward_check_m / linear grew without
+        # bound as linear -> 0 and the sweep filled 12.8 GB; a turn of more than ARC_MAX_TURN_RAD over that distance is
+        # left to the old straight and in-place checks.
+        duration = max(self.min_forward_m, linear * self.horizon) / linear
+        if abs(angular) * duration > ARC_MAX_TURN_RAD:
+            return False
         padded = grid_values(self.grid, pose,
                              arc_points(self.turn_footprint, self.turn_samples, linear, angular, duration))
         bare = grid_values(self.grid, pose,
