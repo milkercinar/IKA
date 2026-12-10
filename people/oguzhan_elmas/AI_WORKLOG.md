@@ -11,7 +11,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
 - İstek ve kapsam: dağdaki ağaç-kaya aralığı takılmasını düzeltip onaylı adaylarla sürdürmek; `SIMULATION_ONLY`.
-X
+- Başlangıç durumu: `develop` `52531aa` (16:42); ADR taslağı `c2e761e` (16:43), sahip onayıyla Accepted `ba8cde9` (17:09); EXP_NAV_053 (`nav053`) koşuyordu.
 - Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
 - Değiştirilen/oluşturulan dosyalar:
   - `develop` (birleştirme `416b229`): `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}`.
