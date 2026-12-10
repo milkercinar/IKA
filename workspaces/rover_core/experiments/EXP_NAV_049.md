@@ -47,3 +47,26 @@
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav049/chain.sh 24c044b`, `IKA-wt-pits`. Bir anda tek Gazebo.
+
+## Sonuç, deneme 1 (2026-12-10 12:27): erken durdu
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çukur ×5 | 5/5; çukur ≥ 1.13 m, hendek ≥ 1.19 m, düşme 0, iz 0, `c_below_cliff` 5/5 |
+| Yaklaşma ×3 | koşu 1 geçti; **koşu 2 düştü** (`s_south_of_pit` `status 6`), çukur 0.93 m, hendek 1.15 m |
+
+**Koşu 2'nin incelemesi** (döküm `layers_0110`, aracın çukura en yakın anı):
+- `p_pit_centre_from_east` çukurun güneyinde (dünya (−26.20, 0.00)) bitti, kenardan 0.93 m. Önceki 21 koşuda bu hedef (−26.4…−27.6, −0.1…−0.4) arasında bitiyordu (≥ 1.09 m).
+- Aracın önündeki kenar hücreleri (harita x 2.3–3.3, y −4.9) `/mapping/map`'te düz zemin (`seen_map`), akış kuralının dışında. Aday bu dökümde yalnız çukurun batısında (x 1.5) 3 hücre açmış.
+- `s_south_of_pit`: dönüş taraması (1.8–1.9, −4.8) hücresinde sıfırlandı. Bu hücre çukurun batı kenarında, iki kuralda da engel. Nav2 `backup` iki kez tamamlandı, araç çıkamadı. Bu, bilinen görev ortası sıkışma.
+- **EXP_NAV_048 düzeltmesi:** o kayıtta 0.92 m'yi adayın açtığı doğu kenar hücrelerine bağlamıştım. Aracın durduğu yer (harita x ≈ 2.5) orada da düz zemindi; açılan hücreler 1 m doğudaydı. O neden kanıtlanmış sayılmamalı. Koni yine de kenarı yana akıtmayı kapatıyor ve EXP_NAV_048'e göre dar bir değişiklik.
+
+**Karar:** doğrudan düşüş nedeni (sıkışma hücresi ve durma yerindeki kenar) adayın değiştirmediği hücreler. Ön kayıttaki kurala göre bir ikinci ve son deneme yapılacak.
+- Belirsizlik açıkça not ediliyor: adaylı 6 yaklaşmanın 2'si (EXP_NAV_048 koşu 2, bu koşu) 0.92–0.93 m'de durdu; öncesinde 21 koşunun hiçbiri 1.09 m'nin altına inmedi.
+
+## İkinci ve son deneme — ön kayıt (2026-12-10 12:33, veriden önce)
+
+- Aynı commit `24c044b`, aynı ölçütler, sıra ve erken durdurma. Zincir `~/ika_r18_runs/nav049b/chain.sh 24c044b`.
+- Betimleyici, ek: `p_pit_centre_from_east` bitiş çukur mesafesi ve konumu, her yaklaşma koşusu için.
+- Bu deneme düşerse aday alınmaz.
+- Kaçış, yay ve aynı-yan adayları yalnız bu deneme geçerse başlar (`~/ika_r18_runs/queue4.sh`).
