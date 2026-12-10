@@ -824,3 +824,18 @@ def test_min_grade_keeps_flat_cells_beside_a_pit_wall_on_the_steepest_rule():
     hs[:, 0] = False
     hs[3, 5] = False                       # obstacle straight downhill of (3, 6)
     assert th.drains_to_ground(hill, hs, hg, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[3, 6]
+
+
+def test_flat_cells_keep_the_steepest_rule_under_min_grade():
+    """EXP_NAV_050 defect: with min_grade_deg the any-downhill branch dropped the steepest way down too, so a flat
+    candidate cell never drained (summit plateau cells, 4-5 deg, turned lethal; nav050 mountain run 3). A flat cell
+    whose steepest neighbour drains must drain."""
+    h = np.full((5, 5), -0.14)
+    slope = np.zeros(h.shape, dtype=bool)
+    ground = np.ones(h.shape, dtype=bool)
+    cell = (2, 2)
+    slope[cell] = True
+    ground[cell] = False
+    h[2, 3] = -0.15                        # steepest neighbour, ground, lower by noise
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60)[cell]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[cell]

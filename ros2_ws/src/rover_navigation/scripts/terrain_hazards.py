@@ -215,7 +215,8 @@ def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, 
                 ng = np.zeros(h.shape, dtype=bool)
                 ng[yd, xd] = good[ys, xs]
                 reach |= allowed & ng
-            new = good | (slope & reach)
+            steepest = ok_step & good.ravel()[target].reshape(rows, cols)
+            new = good | (slope & (steepest | reach))
         else:
             new = good | (slope & ok_step & good.ravel()[target].reshape(rows, cols))
         if np.array_equal(new, good):
