@@ -70,7 +70,7 @@
 
 **Öneri:** Önce 3 (bugünkü davranış). Ardından 2'yi ayrı, ön kayıtlı bir deneyle denemek. 1 ise sahibin dar geçit kararına bağlı.
 
-## Ek (2026-12-10 16:45): `develop` neden takılmıyor; seçilen yol
+## Ek (2026-12-10 16:39): `develop` neden takılmıyor; seçilen yol
 
 - `develop`'un son 20 dağ koşusunda aralık takılması 0.
   - Çevrimdışı planlayıcı oynatmaya göre `develop` akış kuralı ağaç ve kayanın yamaç tarafında sahte ölümcül hücreler büyütüyor; aralığın ağzında rota güneye dönüyor.
