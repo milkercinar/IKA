@@ -115,3 +115,9 @@ Zincir `~/ika_r18_runs/nav045/chain.sh e0ba0c4`, `IKA-wt-escape`. EXP_LOC_009 bi
 ## Taban değişikliği 4 (2026-12-10 13:38, veriden önce; koşu yok)
 
 - Taban artık EXP_NAV_051 adayı `c95ce3c` (EXP_NAV_050 uygulama kusuruyla durduruldu). Aday aynen yeniden uygulandı: `feature/escape-backup-5` `059636a`. Ölçütler aynı; kuyruk `~/ika_r18_runs/queue6.sh`.
+
+## Taban değişikliği 5 (2026-12-10 16:41, veriden önce; koşu yok)
+
+- EXP_NAV_051 alınmadı. Taban artık EXP_NAV_053 adayı `ada74c1` (= `c95ce3c` + dar geçit kapatma). Aday aynen yeniden uygulandı: `feature/escape-backup-6` `51e6d9c`. Ölçütler aynı.
+- Kuyruk `~/ika_r18_runs/queue8.sh`: yalnız EXP_NAV_053 geçerse ve sıradaki her deney bir öncekisi geçerse başlar.
+- EXP_NAV_053 güvenlik zinciri sıkılaştırması olduğu için, bu tabandaki bir sonuç da `develop`'a ancak Oğuzhan EXP_NAV_053'ü onayladıktan sonra girer.
