@@ -131,7 +131,6 @@ def plane_residual(height: np.ndarray, valid: np.ndarray, window: int, res: floa
     return out
 
 
-
 def same_side_mean(height, valid, window, res, step_m, tan_slope):
     """Windowed mean of `height` over `valid` cells (window x window, edges extended like mode="nearest") that keeps
     only neighbours on the cell's own side of a step: |h_n - h_c| <= step_m + tan_slope * distance (ADR 2026-12-10
@@ -184,6 +183,7 @@ def same_side_gradient(smooth, res, step_m, tan_slope):
                      np.where(f_ok, np.nan_to_num(fwd), np.where(b_ok, np.nan_to_num(bwd), 0.0)))
         out.append(np.where(np.isfinite(s), g, np.nan))
     return out[0], out[1]
+
 
 def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, max_drop_m: float,
                      max_steps: int) -> np.ndarray:
