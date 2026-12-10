@@ -1,0 +1,49 @@
+# EXP_NAV_048: Akış kuralı — en dik iniş yerine herhangi bir aşağı komşu
+
+## Deney Başlığı
+
+**Neden:**
+- Akış kuralı (`f080550`, EXP_NAV_042/043) gelince dağ testi geriledi.
+  - Kuraldan önce `develop` 15/15 ve EXP_NAV_040 5/5 geçiyordu.
+  - Kuraldan sonra EXP_NAV_043 + 044'te 9/10, EXP_LOC_009 + 045'te 5/10.
+- Teşhis probe046 (`~/ika_r18_runs/probe046`, `e0ba0c4`, dağ, katman dökümlü), koşu 1:
+  - Araç zirveye 7 m kala yamaçta (harita ~(14–15, 2–6)) takıldı.
+  - Engel hücresi (15.1, 5.9): düzgün 16° yamaç, `obstacle_map`, `climbable` değil. Çevresindeki 7×7 hücrenin neredeyse hepsi tırmanılabilir.
+  - Nedeni: en dik aşağı komşusu gözlenmiş ama bant dönüşü henüz onaylanmamış bir hücre. Bu hücre `/mapping/map`'te ne zemin ne engel, yani hiçbir zaman tırmanılabilir değil. Kural yalnız en dik inişi izlediği için hücre "yere akmıyor" sayıldı.
+  - Aday kuralla aynı dökümde iki takılma hücresi de akıyor. Dökümdeki 1459 ve 1556 tırmanılabilir hücrenin hiçbiri kaybolmuyor.
+
+**Yanlılık riski ve önlem:**
+- Gevşeme, hendek kuralının amacına dokunabilir. Bu yüzden önce çukur ×5 ve tehlike yaklaşımı ×3 koşuyor, eşikler aynı.
+- Birim testinde hendek ucunun uzak duvarı yeni kuralla da akmıyor (bütün aşağı komşuları hendeğe çıkıyor).
+
+**Kim:** İnsan sahibi Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas, 2026-12-10. Mod `SIMULATION_ONLY`. Kontrat değişmez; yalnız yeni parametre `climb_drain_any_downhill` (varsayılan kapalı, yapılandırmada açık).
+
+## Değişiklik
+
+`feature/drain-any-downhill` `bba837f` (= `develop` `9729f1c` + aday):
+- `terrain_hazards.drains_to_ground(..., any_downhill)`: bir eğim hücresi, kesin daha alçak ve düşüşü ≤ `max_step` olan herhangi bir 8-komşusu akıyorsa akar.
+- `max_steps` (60), tek adımda düşüş sınırı ve çanak kuralı aynı.
+- Birim: `test_terrain_hazards` 46/46 (yeni 2 test).
+
+## Hipotez ve ölçütler (koşulardan önce sabit; zaman bu dosyanın commit'inden; sonra değişmez)
+
+**H1:** `test_sim_terrain_mountain` ×10: ≥ 9/10 geçer (kuraldan önceki düzey).
+
+**Regresyon (benimseme kapısı):**
+- `test_sim_terrain_negative` ×5: 5/5; çukur ≥ 0.92 m, hendek ≥ 0.81 m, düşme 0, iz 0; `c_below_cliff` ≥ 2/5.
+- `test_sim_terrain_hazard_approach` ×3: 3/3, aynı eşikler.
+- Dağ ilk 5 ≥ 4/5 (H1'in içinde); eğim ×5 ≥ 4/5 (ilk 5 koşu); tarama ×3 ≥ 2/3; konum ×3 3/3.
+- Birer kez geçer: tarama-konum, eşleme, seyir, pürüz, kaygan, duman, renkli noktalar.
+- Hendek ×1: sapma kuralı (`a_lane_end` `status 6`, araç (7.8–8.1, 0) yakınında).
+
+**Betimleyici (karar bağlamaz):** eğim 5 koşu daha (toplam ×10); dağ koşularında zirve dönüş taraması uyarıları sayılır.
+
+**Erken durdurma:** bir ölçütün tutması imkânsızsa kalan liste koşulmaz (dağda 2. düşüşte).
+
+**Karar:**
+- H1 ve regresyon geçerse aday `develop`'a alınır.
+- Sonra EXP_NAV_045'in kaçış adayı (ikinci ve son deneme), kapı yay süpürmesi ve aynı-yan eğim penceresi bu tabanda yeniden ön kayıtla denenir.
+
+## Ortam
+
+Zincir `~/ika_r18_runs/nav048/chain.sh bba837f`, `IKA-wt-lock`. probe046 bittikten sonra başlar. Bir anda tek Gazebo.
