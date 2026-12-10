@@ -118,6 +118,15 @@ map_projection:
     # so the cells under its start hull (+ the margin above) hold nothing rigid; a lethal vote beside the start hull
     # had locked every turn at start-up (3 of ~200 runs). Navigation cost only, never a survey/safety statement.
     clear_start_footprint: true
+    # EXP_NAV_053 (candidate, safety-chain tightening: owner approval + ADR before develop): observed free runs
+    # between standing-obstacle cells (obstacle band; not ramp edges, shadows or pit margins) at most this wide
+    # (rows, columns, diagonals) are lethal too, except ground the body has stood on. The padded body is 0.972 m wide; a 1.30 m tree/boulder gap mapped 1.0-1.2 m and the controller
+    # refused it at the mouth on a 20 deg side slope (EXP_NAV_052). 1.2 = six 0.2 m cells (diagonal: four).
+    # Simulation placeholder; the reliable opening for the rover stays 1.8 m (EXP_NAV_013).
+    narrow_passage_max_width_m: 1.2
+    # ... and only between standing-obstacle clusters (8-connected) of at least this many cells: single scattered
+    # obstacle cells do not wall off ground. Offline check over 154 recorded runs: 4 kept every path the rover drove.
+    narrow_passage_min_cluster_cells: 4
     # EXP_NAV_023 (owner 2026-12-08, "yalnız çukur kenarına pay"): cells within this distance of a negative hazard
     # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
     # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.

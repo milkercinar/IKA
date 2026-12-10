@@ -839,3 +839,45 @@ def test_flat_cells_keep_the_steepest_rule_under_min_grade():
     h[2, 3] = -0.15                        # steepest neighbour, ground, lower by noise
     assert th.drains_to_ground(h, slope, ground, 0.2, 60)[cell]
     assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[cell]
+
+
+def test_narrow_passage_between_two_obstacles_is_closed_up_to_the_width():
+    # EXP_NAV_053: two walls 5 / 6 / 7 free cells apart (1.0 / 1.2 / 1.4 m at 0.2 m).
+    lethal = np.zeros((60, 30), dtype=bool)
+    for top, gap in ((5, 5), (25, 6), (45, 7)):
+        lethal[top, 10:20] = True
+        lethal[top + gap + 1, 10:20] = True
+    closed = th.narrow_passages(lethal, 0.2, 1.2)
+    assert closed[6:11, 12:18].all()            # 1.0 m: closed
+    assert closed[26:32, 12:18].all()           # 1.2 m: closed (the threshold is inclusive)
+    assert not closed[46:53, 12:18].any()       # 1.4 m: open
+    assert not closed[:, :10].any() and not closed[:, 20:].any()  # beside the walls nothing changes
+
+
+def test_narrow_passage_diagonal_step_and_open_edges():
+    lethal = np.zeros((20, 20), dtype=bool)
+    lethal[5, 5] = True
+    lethal[9, 9] = True                         # 3 free diagonal cells: 3 x 0.283 = 0.85 m
+    lethal[5, 12] = True
+    lethal[10, 17] = True                       # 4 free diagonal cells: 1.13 m
+    closed = th.narrow_passages(lethal, 0.2, 1.0)
+    assert closed[6, 6] and closed[7, 7] and closed[8, 8]
+    assert not closed[6, 13:17].any() and not closed[7, 14]
+    # a run that reaches the grid edge (no lethal cell beyond) is never closed; width 0 is off
+    edge = np.zeros((5, 5), dtype=bool)
+    edge[2, 1] = True
+    assert not th.narrow_passages(edge, 0.2, 1.2).any()
+    assert not th.narrow_passages(lethal, 0.2, 0.0).any()
+
+
+def test_narrow_passage_needs_lethal_clusters_of_min_cells_at_both_ends():
+    # Scattered single lethal cells (rough ground) do not wall off the ground between them; clusters do.
+    lethal = np.zeros((30, 30), dtype=bool)
+    lethal[5, 5] = True
+    lethal[5, 10] = True                        # two single cells 4 free cells apart
+    lethal[15:18, 5:7] = True                   # a 6-cell cluster ...
+    lethal[15:18, 11:13] = True                 # ... and another, 4 free cells apart
+    assert th.narrow_passages(lethal, 0.2, 1.2)[5, 6:10].all()
+    closed = th.narrow_passages(lethal, 0.2, 1.2, min_cells=6)
+    assert not closed[5, 6:10].any()
+    assert closed[16, 7:11].all()

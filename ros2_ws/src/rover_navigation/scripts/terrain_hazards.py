@@ -484,6 +484,51 @@ def release_own_footprint(traversability: np.ndarray, cx: np.ndarray, cy: np.nda
     return here
 
 
+def _grid_lines(rows: int, cols: int):
+    """(row index array, col index array, cell step in cells) for every row, column and both diagonals."""
+    r_all, c_all = np.arange(rows), np.arange(cols)
+    for r in range(rows):
+        yield np.full(cols, r), c_all, 1.0
+    for c in range(cols):
+        yield r_all, np.full(rows, c), 1.0
+    for k in range(-(rows - 1), cols):
+        r = np.arange(max(0, -k), min(rows, cols - k))
+        yield r, r + k, math.sqrt(2.0)
+        yield r, cols - 1 - (r + k), math.sqrt(2.0)
+
+
+def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1) -> np.ndarray:
+    """Cells of a straight run of non-lethal cells bounded by lethal cells at both ends and at most
+    max_width_m long (cell count x step), along rows, columns or either diagonal (step res * sqrt(2)).
+    Only lethal clusters (8-connected) of at least min_cells cells bound a run: scattered single lethal
+    cells on rough ground would otherwise wall off ground the rover drives through (EXP_NAV_053 offline
+    check, slopes platform).
+
+    The planner treats the rover as its inscribed circle and plans through an opening the padded body
+    cannot pass; the controller then refuses it at the mouth ("collision ahead") on every retry
+    (EXP_NAV_052: 1.30 m tree/boulder gap, 1.0 m in the 0.2 m map, padded body 0.972 m). Unknown cells
+    count as non-lethal; a run that reaches the grid edge is never closed."""
+    out = np.zeros(lethal.shape, dtype=bool)
+    if max_width_m <= 0.0:
+        return out
+    if min_cells > 1:
+        from scipy.ndimage import label
+        labels, _ = label(lethal, structure=np.ones((3, 3), bool))
+        sizes = np.bincount(labels.ravel())
+        sizes[0] = 0
+        lethal = sizes[labels] >= min_cells
+    rows, cols = lethal.shape
+    for rr, cc, step in _grid_lines(rows, cols):
+        idx = np.flatnonzero(lethal[rr, cc])
+        if idx.size < 2:
+            continue
+        free = np.diff(idx) - 1
+        for k in np.flatnonzero((free >= 1) & (free * step * res <= max_width_m + 1e-6)):
+            a, b = idx[k] + 1, idx[k + 1]
+            out[rr[a:b], cc[a:b]] = True
+    return out
+
+
 def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float, res: float,
                    map_from_base: np.ndarray, box_min_xy, box_max_xy, below_base_m: float,
                    percentile: float = 75.0, min_samples: int = 12, spacing: float = 0.1):

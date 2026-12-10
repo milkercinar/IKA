@@ -191,6 +191,13 @@ class MapProjection(Node):
         # (EXP_NAV_028 slopes run 2, EXP_NAV_031 pit run 3). False: off (old behaviour).
         self.clear_start_footprint = bool(param("clear_start_footprint", False))
         self.start_pose = None
+        # EXP_NAV_053: free runs between standing-obstacle cells at most this wide (rows, columns, diagonals) are
+        # lethal too (th.narrow_passages). NavFn plans with the inscribed circle and sent the rover into a 1.30 m tree/boulder
+        # gap (1.0-1.2 m in the map) the padded body could not follow (EXP_NAV_052). 0 = off (old behaviour).
+        self.narrow_passage_max_width = float(param("narrow_passage_max_width_m", 0.0))
+        # ... bounded at both ends by lethal clusters (8-connected) of at least this many cells: scattered single
+        # lethal cells on rough ground do not wall off the ground between them.
+        self.narrow_passage_min_cells = int(param("narrow_passage_min_cluster_cells", 1))
         # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
         # 0 = off (old behaviour).
         self.negative_margin = float(param("negative_hazard_margin_m", 0.0))
@@ -592,6 +599,14 @@ class MapProjection(Node):
             if self.uninspected_cost >= 0.0:
                 pending = (cover_state == th.PermeableCover.UNSEEN) | (cover_state == th.PermeableCover.UNDECIDED)
                 traversability[band_lethal & pending] = int(round(99 * self.uninspected_cost))
+        if self.narrow_passage_max_width > 0.0:
+            # EXP_NAV_053: an opening the padded body cannot follow is closed before the planner aims for it.
+            # Observed ground only; ground the body has stood on stays open (it fits there). Only standing obstacles
+            # (obstacle band, still lethal) bound an opening: ramp edges, shadows and pit margins do not, the slopes
+            # ramp corridor narrows to 1.2 m between them and the rover drives it (EXP_NAV_053 offline check).
+            narrow = th.narrow_passages(obstacle & (traversability >= 100), self.res, self.narrow_passage_max_width,
+                                        self.narrow_passage_min_cells)
+            traversability[narrow & (traversability >= 0) & ~self.driven] = 100
         if self.clear_own_margin >= 0.0 and self.base_pose is not None:
             th.release_own_footprint(traversability, self.cx, self.cy, self.base_pose, self.self_box_min[:2],
                                      self.self_box_max[:2], self.clear_own_margin)
