@@ -49,3 +49,46 @@
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav045/chain.sh e0ba0c4`, `IKA-wt-escape`. EXP_LOC_009 bittikten sonra başlar. Bir anda tek Gazebo.
+
+## Sonuç (2026-12-10 10:24; zincir 10:21'de erken durdu)
+
+**Karar: alınmadı (`develop`'a girmedi).** Dağ ×5 2/5 (gerekli 4/5). Erken durdurma kuralıyla eğim, tarama, konum ve tekli testler koşulmadı.
+
+| Ölçüt | Sonuç | Gerekli |
+|---|---|---|
+| H1 `test_sim_nav_escape` ×3 | 2/3 | ≥ 2/3 |
+| Çukur ×5 | 5/5; çukur ≥ 1.35 m, hendek ≥ 1.13 m, düşme 0, iz 0, `c_below_cliff` 5/5 | 5/5 |
+| Tehlike yaklaşımı ×3 | 3/3; çukur ≥ 1.17 m, hendek ≥ 1.31 m | 3/3 |
+| Dağ ×5 | 2/5 | ≥ 4/5 |
+
+**H1 sayısal olarak tuttu, ama mekanizmayı kanıtlamıyor:**
+- Koşu 1 kaçışı hiç çağırmadan geçti.
+- Koşu 3'te kaçış bir kez çağrıldı ve "arkada yeni kaplanan ölümcül ya da bilinmeyen hücre" diye reddedildi; araç sonra yine de hedefe vardı.
+- Koşu 2 kaçış iki kez reddedilerek düştü.
+- Yani `nav_escape` sahnesinde aracın arkası bilinmeyen hücre. Kaçış, tasarım gereği bilinmeyene geri gitmiyor (ADR'deki karar), bu yüzden bu testi çözemiyor.
+
+**Çukur ve yaklaşım:** kaçış 9 kez çağrıldı, 9'u da tamamlandı, hiç reddedilmedi. Hiçbir eşik gevşemedi.
+
+**Dağ (düşen koşular 2, 4, 5):**
+- Koşu 2 ve 5 zirveye vardı (`a_summit` `status 4`, hedeften 0.15–0.19 m).
+- Koşu 4 zirveye 0.41 m kala `status 6` aldı.
+- Üçü de dönüşte (`b_back`) zirvede takıldı. Günlükte "turn zeroed (mapped obstacle in the turning sweep at (19.4–19.8, 2.4–2.6))" görülüyor; bu hücre zirvenin 0.4–0.6 m yanında.
+- Kaçış dağda 11 kez çağrıldı: 6'sı tamamlandı, 5'i reddedildi.
+
+**Neden adaydan bağımsız olabilir (inceleniyor):**
+- Aynı zirve takılması EXP_LOC_009'da da (GNSS adayı, kaçış yok) 2/5 görüldü.
+- Dağ sonuçları:
+
+| Deney | Akış kuralı `f080550` | Başlangıç kilidi v2 | Kaçış | Dağ |
+|---|---|---|---|---|
+| EXP_NAV_040 | yok | var | yok | 5/5 |
+| EXP_NAV_043 | yok | yok | yok | 5/5 |
+| EXP_NAV_044 | var | yok | yok | 4/5 |
+| EXP_LOC_009 | var | var | yok | 3/5 |
+| EXP_NAV_045 | var | var | var | 2/5 |
+
+- Kilit v2 kuralı yalnız başlangıç pozunun 1.5 m yakınında çalışıyor; zirve başlangıçtan ~20 m uzakta.
+- Asıl şüphe akış kuralı. Zirveye batıdan gelinince, zirvenin doğusundaki görülmüş son eğim hücrelerinin aşağı komşuları henüz görülmemiş oluyor. Bu hücreler "yere akmıyor" sayılıp tırmanılamaz, yani engel oluyor.
+- Teşhis `~/ika_r18_runs/probe046`: aynı commit, dağ ×5, katman dökümlü. Karar bağlamaz.
+
+**İkinci deneme:** ön kayıt, aday dışı bir nedenle düşüşte bir ikinci ve son denemeye izin veriyor. Teşhis zirve takılmasını adaydan bağımsız bir nedene bağlarsa, ikinci deneme o neden düzeltildikten sonraki tabanda yapılır.
