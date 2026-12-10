@@ -101,3 +101,15 @@ Ulaşma:
 - Worktree: queue8 bittikten sonra `develop` ucuna getirilmiş, sim çalışmayan bir worktree.
 - Zincir günlüğü `~/ika_r18_runs/final/chain.log`.
 - Değerlendirme: `all/runs.tsv`, `rep/runs.tsv`, `bat_c{1,2}.log`.
+
+## Sürüm ve başlangıç (2026-12-11 02:54, veriden önce)
+
+- queue8'in yerini `queue11` aldı. Bu sırada alınanlar ve alınmayanlar:
+  - EXP_NAV_045, 046, 047 ve 055 alınmadı.
+  - EXP_NAV_054 alındı (`891e96a`).
+- Sınanan sürüm: `develop` `3536a5d`, `IKA-wt-lock` (ayrık HEAD).
+- Zincir: `~/ika_r18_runs/final/chain_template.sh ~/Desktop/Projeler/IKA-wt-lock 3536a5d`.
+- Batarya düzeneği `GET` çağrılarını yeniden deniyor (EXP_NAV_046 kaydı). Ölçütler aynı.
+- Önceden bilinen ve ölçütlere dokunmayan bilgi:
+  - Bu görev setinde rampa tepesi kilidi B7'yi ve eve dönüşü engelliyor (EXP_NAV_047/055, probe056).
+  - Bunlar E'de betimleyicidir.
