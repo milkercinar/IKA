@@ -72,3 +72,26 @@ Zincir `~/ika_r18_runs/nav051/chain.sh c95ce3c`, `IKA-wt-pits`. Bir anda tek Gaz
 - Betimleyici, ek: dağ düşüşlerinin yeri; ağaç-kaya aralığı (dünya −38…−36, −38.5…−36) sayısı.
 - Bu deneme düşerse aday alınmaz.
 - Kaçış, yay ve aynı-yan yalnız bu deneme geçerse başlar (`~/ika_r18_runs/queue7.sh`; commit'ler `queue6` ile aynı).
+
+## Sonuç, ikinci ve son deneme (2026-12-10 16:05): erken durdu — aday alınmadı
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çukur ×5 | 5/5; çukur ≥ 1.16 m, hendek ≥ 1.23 m, düşme 0, iz 0, `c_below_cliff` 5/5 |
+| Yaklaşma ×3 | 3/3; çukur ≥ 1.15 m, hendek ≥ 1.09 m, düşme 0 |
+| Dağ | 5/7 (koşu 6 ve 7 düştü) → H1 (≥ 9/10) tutamaz |
+
+- İki düşüş de yine ağaç-kaya aralığının ağzında: dünya (−37.66, −36.99) ve (−37.62, −36.83). Zirve takılması iki denemede, 14 koşuda, hiç olmadı.
+- **Karar: aday `develop`'a alınmadı** (ön kayıtlı son deneme). `develop` `f080550` kuralıyla kalır. Kuyruk (kaçış, yay, aynı-yan) başlamadı (`queue7`: "EXP_NAV_051 second try not passed").
+
+**Düzeltme (deneme 1'deki "adaydan bağımsız" yargısı):**
+- Yargı yanlıştı. Düşüş adayın değiştirdiği hücrelerle ilgili.
+- Kanıt, aynı dökümlerde iki kuralla çevrimdışı planlayıcı oynatma (`~/ika_r18_runs/replay/planreplay.py`):
+  - Rotalar aralığın ağzına kadar iki kuralda da aynı.
+  - Ağızda (harita x ≈ 14.3) `develop` kuralı güneye dönüyor, aday kuzeyde kalıyor. Bu durum düşen 4 koşunun hepsinde görüldü.
+- Nedeni:
+  - `develop` kuralı ağacın ve kayanın yamaç tarafında sahte ölümcül hücreler büyütüyor; aralık bu yüzden kapanıyor.
+  - Aday bu hücreleri doğru biçimde kaldırıyor. Geriye 1.0–1.2 m'lik bir açıklık kalıyor; dolgulu gövde (0.972 m) buradan geçemiyor.
+- `develop`'un son 20 dağ koşusunda (nav040/043/044/045) aralık takılması 0. Düşüşler zirvede.
+- Sonuç: adayın harita düzeltmesi doğru. Ama planlayıcının dar geçide yönelmesi sorununu açığa çıkarıyor (EXP_NAV_052). Bu sorun ayrı bir kuralla çözülmeden aday tek başına alınamaz.
+- Sonraki: EXP_NAV_053 (aday + dar geçit kapatma).

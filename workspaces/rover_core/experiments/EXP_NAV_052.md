@@ -69,3 +69,13 @@
    - Dağ ölçütünde ≈ %6 bağımsız başarısızlık payı demek.
 
 **Öneri:** Önce 3 (bugünkü davranış). Ardından 2'yi ayrı, ön kayıtlı bir deneyle denemek. 1 ise sahibin dar geçit kararına bağlı.
+
+## Ek (2026-12-10 16:45): `develop` neden takılmıyor; seçilen yol
+
+- `develop`'un son 20 dağ koşusunda aralık takılması 0.
+  - Çevrimdışı planlayıcı oynatmaya göre `develop` akış kuralı ağaç ve kayanın yamaç tarafında sahte ölümcül hücreler büyütüyor; aralığın ağzında rota güneye dönüyor.
+  - EXP_NAV_051 adayı bu hücreleri kaldırdığı için takılma açığa çıktı (EXP_NAV_051 düzeltmesi).
+- Seçenek 1–3'e ek bir dördüncü seçenek denendi ve seçildi: kapatmayı açık bir kurala bağlamak (EXP_NAV_053).
+  - Dolgulu gövdenin geçemeyeceği (≤ 1.2 m) ve iki dikili engel kümesi arasındaki geçitler kapatılır.
+  - Bu kural güvenlik zinciri sıkılaştırmasıdır. Benimseme için Oğuzhan onayı ve ADR gerekir.
+- Global dolgu ve şişirme ayarlarının hiçbiri işe yaramaz. Yamaç hücreleri zaten 200–250 maliyetinde, şişirme bunun üstüne çıkamıyor; oynatmada 5 ayarın hepsi aynı rotayı verdi.
