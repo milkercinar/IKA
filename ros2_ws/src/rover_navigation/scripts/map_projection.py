@@ -129,6 +129,7 @@ class MapProjection(Node):
         self.ground_min_share = param("ground_min_share", 0.1)
         self.overhead_above_base = param("overhead_above_base_m", 0.5)
         self.ground_tan = math.tan(math.radians(param("ground_max_slope_deg", 40.0)))
+        self.slope_same_side = bool(param("slope_same_side", False))
         self.slope_cost_scale = param("slope_cost_scale", 0.5)
         self.slope_comfort = math.radians(param("slope_comfort_deg", 12.0))
         self.slope_steep_cost = param("slope_steep_cost", 0.5)
@@ -495,10 +496,20 @@ class MapProjection(Node):
         # Ground slope over the local ground window (a nan-aware mean of the
         # ground cells), so cm-scale clods do not read as slope; repeated small
         # steps below the obstacle band add a fixed roughness cost.
-        weight = uniform_filter(ground_seen.astype(float), size=self.ground_window, mode="nearest")
-        mean = uniform_filter(np.where(ground_seen, lowest, 0.0), size=self.ground_window, mode="nearest")
-        smooth = np.where(weight > 0.2, mean / np.maximum(weight, 1e-6), np.nan)
-        gy, gx = np.gradient(smooth, self.res)
+        if self.slope_same_side:
+            # ADR 2026-12-10 (ramp option c): neighbours beyond a step (a ramp's side drop, a pit floor) leave the
+            # slope window; step, shadow and negative-margin hazards still mark the edge itself.
+            mean, weight = th.same_side_mean(lowest, ground_seen, self.ground_window, self.res, self.max_step,
+                                             self.ground_tan)
+            smooth = np.where(weight > 0.2, mean, np.nan)
+        else:
+            weight = uniform_filter(ground_seen.astype(float), size=self.ground_window, mode="nearest")
+            mean = uniform_filter(np.where(ground_seen, lowest, 0.0), size=self.ground_window, mode="nearest")
+            smooth = np.where(weight > 0.2, mean / np.maximum(weight, 1e-6), np.nan)
+        if self.slope_same_side:
+            gy, gx = th.same_side_gradient(smooth, self.res, self.max_step, self.ground_tan)
+        else:
+            gy, gx = np.gradient(smooth, self.res)
         slope = np.arctan(np.hypot(np.nan_to_num(gx), np.nan_to_num(gy)))
         # R16: the slope cost is scaled below 1 (lethal stays at max_slope): at full scale a 15 deg ramp
         # cost more than a few unknown cells and the planner went round it into an unseen wall
