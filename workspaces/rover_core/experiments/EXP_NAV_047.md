@@ -55,3 +55,7 @@ Zincir `~/ika_r18_runs/nav047/chain.sh 6fafcba`, `IKA-wt-slope`. EXP_NAV_046 al�
 - EXP_NAV_048 durduruldu (çukur kenarı kusuru). Taban artık EXP_NAV_049 adayı `24c044b`.
 - Aday aynen yeniden uygulandı: `feature/slope-same-side-3` `fec0829`. Ölçütler aynı.
 - Zincir `~/ika_r18_runs/nav047/chain.sh fec0829`; EXP_NAV_046 geçerse başlar (`~/ika_r18_runs/queue3.sh`).
+
+## Taban değişikliği 3 (2026-12-10 12:32, veriden önce; koşu yok)
+
+- Taban artık EXP_NAV_050 adayı `7f49de7` (EXP_NAV_049 geri çekildi). Aday aynen yeniden uygulandı: `feature/slope-same-side-4` `a9d0aae`. Ölçütler aynı; kuyruk `~/ika_r18_runs/queue5.sh`.

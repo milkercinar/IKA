@@ -107,3 +107,7 @@ Zincir `~/ika_r18_runs/nav045/chain.sh e0ba0c4`, `IKA-wt-escape`. EXP_LOC_009 bi
 - EXP_NAV_048 durduruldu (çukur kenarı kusuru). Taban artık EXP_NAV_049 adayı `24c044b`.
 - Aday aynen yeniden uygulandı: `feature/escape-backup-3` `a36d328`. Ölçütler aynı.
 - Zincir `~/ika_r18_runs/nav045b/chain.sh a36d328`; EXP_NAV_049 geçerse başlar (`~/ika_r18_runs/queue3.sh`).
+
+## Taban değişikliği 3 (2026-12-10 12:32, veriden önce; koşu yok)
+
+- Taban artık EXP_NAV_050 adayı `7f49de7` (EXP_NAV_049 geri çekildi). Aday aynen yeniden uygulandı: `feature/escape-backup-4` `5491f1d`. Ölçütler aynı; kuyruk `~/ika_r18_runs/queue5.sh`.

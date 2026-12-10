@@ -56,3 +56,7 @@ Zincir `~/ika_r18_runs/nav046/chain.sh c3546b4`, `IKA-wt-arc`. EXP_NAV_045 bitti
 - EXP_NAV_048 durduruldu (çukur kenarı kusuru). Taban artık EXP_NAV_049 adayı `24c044b`.
 - Aday aynen yeniden uygulandı: `feature/escape-arc-3` `1d2def4`. Ölçütler aynı.
 - Zincir `~/ika_r18_runs/nav046/chain.sh 1d2def4`; EXP_NAV_045 ikinci denemesi geçerse başlar (`~/ika_r18_runs/queue3.sh`).
+
+## Taban değişikliği 3 (2026-12-10 12:32, veriden önce; koşu yok)
+
+- Taban artık EXP_NAV_050 adayı `7f49de7` (EXP_NAV_049 geri çekildi). Aday aynen yeniden uygulandı: `feature/escape-arc-4` `4cf2148`. Ölçütler aynı; kuyruk `~/ika_r18_runs/queue5.sh`.

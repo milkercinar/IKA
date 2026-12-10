@@ -70,3 +70,12 @@ Zincir `~/ika_r18_runs/nav049/chain.sh 24c044b`, `IKA-wt-pits`. Bir anda tek Gaz
 - Betimleyici, ek: `p_pit_centre_from_east` bitiş çukur mesafesi ve konumu, her yaklaşma koşusu için.
 - Bu deneme düşerse aday alınmaz.
 - Kaçış, yay ve aynı-yan adayları yalnız bu deneme geçerse başlar. `~/ika_r18_runs/queue4.sh`, EXP_NAV_045/046/047 eklerinde adı geçen `queue3.sh`'nin yerine geçer; commit'ler aynı.
+
+## İkinci deneme geri çekildi (2026-12-10 12:31)
+
+İkinci deneme (`nav049b`) hiçbir sonuç üretmeden (ilk çukur koşusu sürerken) Oğuzhan Elmas tarafından durduruldu.
+- Neden: deneme 1 koşu 2'nin dökümlerinde, aday çukurun batı duvarının yanındaki düz plato hücrelerini (x 1.5, y −4.9…−5.3) açmış. Bu hücrelerin "iniş yönü" 0.01 m'lik gürültü.
+- Araç `p` hedefinde çukurun güney kenarı boyunca bu hücrelere yöneldi; dönüş taraması (1.6–1.9, −4.8)'de sıfırlandı ve araç sıkıştı.
+- Yani deneme 1'deki düşüşün adaydan bağımsız olduğu varsayımı zayıfladı.
+- Daha dar aday EXP_NAV_050 (koni yalnız ≥ 5° eğimli hücrelerde) bunu dökümlerde kapatıyor.
+- Aday alınmadı.
