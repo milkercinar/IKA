@@ -37,3 +37,25 @@ EXP_NAV_042 ile aynı:
 ## Ortam
 
 Zincir `~/ika_r18_runs/nav043/chain.sh 39dd7fe`, `IKA-wt-trench`. Değerlendirme `eval_nav043.py` (042'ninkiyle aynı). Bir anda tek Gazebo.
+
+## Sonuç (2026-12-10, 04:34; zincir 04:32:18'de bitti)
+
+**Karar: aday `develop`'a alındı (dosyalar `9810d33` ile aynı).** Bütün ön kayıtlı ölçütler tuttu.
+
+**H1:**
+- `test_sim_terrain_hazard_approach` ×5: 5/5. Çukur 1.12–1.16 m, hendek 1.27–1.45 m, düşme 0.
+- Çukur ×5: çukur 1.19–1.37 m, hendek 0.99–1.28 m, düşme 0, iz 0/0.
+
+**Regresyon:**
+- çukur ×5: 5/5, `c_below_cliff` 4/5.
+- eğim ×5: 5/5. dağ ×5: 5/5.
+- tarama ×3: 3/3. konum ×3: 3/3.
+- Tekler geçti: survey_localization, mapping, navigation, rough, slippery, smoke, colorized_points.
+- Hendek (`test_sim_terrain_ditch`) sapma kuralıyla geçti. `a_lane_end` status 6. Araç yerel (7.92, 0.00)'da durdu (gerçek konum izi `truth (7.92, 0.00)`), yani (7.8–8.1, 0) bandının içinde. Değerlendirme betiği bu teki elle bakılsın diye "FAIL" yazdırıyor; kural ön kayıtlıdır ve tuttu.
+
+**Karşılaştırma (`develop`, önceki koşular):** çukur 1.05–1.18 m, hendek 0.76–1.20 m (64 koşunun 3'ünde hendek < 0.81).
+
+**Kalan riskler:**
+- Başlangıç kilidi bu denemede görülmedi. Çözülmedi; düzeltmesi sahip kararında (EXP_NAV_040).
+- Koşu ortası sıkışma (çukur kenarı / 30° etek) tanılandı. Düzeltmesi sahip kararı istiyor.
+- Kanıt: `~/ika_r18_runs/nav043/eval.txt`, `reg/test_sim_terrain_ditch/1.log`.
