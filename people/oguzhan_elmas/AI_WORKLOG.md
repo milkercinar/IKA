@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-10 16:42–19:36 - EXP_NAV_053 geçti: akış konisi + dar geçit kapatma `develop`'ta
+
+- Kayıt durumu: IN_PROGRESS (queue8: kaçış, yay, aynı-yan; sonra geçmişe dönük tam sınama).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: dağdaki ağaç-kaya aralığı takılmasını düzeltip onaylı adaylarla sürdürmek; `SIMULATION_ONLY`.
+X
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` (birleştirme `416b229`): `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}`.
+  - `develop` kayıtları: `workspaces/rover_core/{DECISIONS,STATUS,ACTIVE_TASK,WORKLOG}.md`, `workspaces/rover_core/experiments/EXP_NAV_053.md`, bu dosya.
+  - Repo dışı: `~/ika_r18_runs/{nav053/eval_nav053.py,nav053/ADOPTED,replay/euclidcheck.py}`.
+- Kararlar ve contract etkisi: ADR "Dar Geçit Kapatma" Accepted (sahip onayı). Kontrat değişmez (konu/çerçeve/şema aynı); yalnız `map_projection` parametreleri `narrow_passage_max_width_m: 1.2`, `narrow_passage_min_cluster_cells: 4`.
+- Doğrulama: EXP_NAV_053 ön kayıtlı eşiklerle geçti (dağ 9/10, çukur 5/5, yaklaşma 3/3, eğim 4/5, tarama 3/3, konum 3/3, tekler); `rover_navigation` 75/75; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: `nav053` betimsel eğim koşuları 6–10 sürüyor (karara girmez); `test_sim_terrain_gaps` `develop` dünyasında yok.
+- Git teslimi: `416b229` (kod), `f01cf37` (sonuç) ve bu kayıt `origin/develop`'ta; `main`'e dokunulmadı.
+- Handoff ve bağımlılıklar: yok. İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD: dağda %10 çapraz-çift takılması; 1.2 m'ye yakın gerçek geçitlerin kapanması (güvenli yön).
+- Sonraki adım: queue8 sonuçları; ardından EXP_FULL_001 geçmişe dönük tam sınama.
+
 ## 2026-12-10 14:53–16:42 - EXP_NAV_051 alınmadı; ağaç-kaya aralığı tanısı ve dar geçit kapatma adayı EXP_NAV_053
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_053 sürüyor; ardından queue8: kaçış, yay, aynı-yan; sonra geçmişe dönük tam sınama).

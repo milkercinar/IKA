@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-10 (16:42)
+Son güncelleme: 2026-12-10 (19:36)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,13 @@ Son güncelleme: 2026-12-10 (16:42)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-10, 19:36) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+  - **EXP_NAV_053 geçti, `develop`'a alındı** (`416b229`; akış konisi `c95ce3c` + dar geçit kapatma `ada74c1`; ADR "Dar Geçit Kapatma" Accepted):
+    - dağ 9/10 (H1 ≥ 9/10); çukur 5/5 (çukur ≥ 1.18 m, hendek ≥ 1.22 m, düşme 0, iz 0, `c_below_cliff` 5/5); yaklaşma 3/3; eğim 4/5; tarama 3/3; konum 3/3; tekler geçti (hendek sapma kuralıyla: `a_lane_end` 6, yerel (7.94, 0)).
+    - Kalan tek dağ takılması: aralık ağzında, satır/sütun/45° çizgisine düşmeyen çapraz bir küme çifti (~1.21 m). Öklid çift kuralı (`replay/euclidcheck.py`) 1.3 m'de bunu kapatıyor ama çukur koşularında 1–3 hücreye değiyor; henüz aday değil.
+    - `rover_navigation` 75/75, doğrulayıcılar 6/6.
+  - **Kuyruk** `~/ika_r18_runs/queue8.sh`: `nav053` betimsel eğim koşuları 6–10 bitince kaçış `51e6d9c` (EXP_NAV_045 ikinci ve son deneme) → yay `ac47977` → aynı-yan `a06eb8d`. Hepsi artık `develop` kodunun üstünde.
+  - Sonra: geçmişe dönük tam sınama (EXP_FULL_001 ön kaydı, `~/ika_r18_runs/final/chain_template.sh`).
 - Güncel (2026-12-10, 16:42) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
   - **EXP_NAV_051 alınmadı:** ikinci ve son deneme de dağda 5/7 (çukur 5/5, yaklaşma 3/3). Dört dağ düşüşünün hepsi ağaç-kaya aralığının ağzında; 14 koşuda zirve takılması 0.
   - **Düzeltme:** deneme 1'deki "adaydan bağımsız" yargısı yanlıştı (EXP_NAV_051 kaydı).

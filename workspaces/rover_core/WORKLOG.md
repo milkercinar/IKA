@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-12-10 16:42–19:36 - EXP_NAV_053 geçti: akış konisi + dar geçit kapatma `develop`'ta
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- Çalışan: Oğuzhan Elmas
+- Sahip dar geçit kuralını onayladı; ADR "2026-12-10 — Dar Geçit Kapatma" Accepted olarak `DECISIONS.md`'ye yazıldı.
+- **EXP_NAV_053 sonucu** (`nav053`, `ada74c1`): dağ 9/10, çukur 5/5 (≥ 1.18 / 1.22 m, `c_below_cliff` 5/5), yaklaşma 3/3 (≥ 1.13 / 1.20 m), eğim 4/5 (koşu 3: `d_30deg_teleop` ayak takılması, bilinen `develop` sorunu, kapatmadan bağımsız), tarama 3/3, konum 3/3, tekler geçti (hendek sapma kuralı ile).
+- Kalan dağ takılması (koşu 10): `a_summit` durum 6, dünya (−37.69, −36.88) = aralık ağzı. Çapraz konumlu iki küme satır/sütun/köşegen çizgisine düşmüyor. `euclidcheck.py` ile Öklid çift kuralı denendi: 1.3 m'de kapatıyor, ama çukur koşularında 1–3 hücreye değiyor → aday değil, ileride EXP_NAV_054 olabilir.
+- **Birleştirme:** `416b229` (`--no-ff`, 19:34), `rover_navigation` 75/75, doğrulayıcılar 6/6; sonuç kaydı `f01cf37`; `~/ika_r18_runs/nav053/ADOPTED`.
+- Kuyruk `queue8` (kaçış → yay → aynı-yan) `nav053` bitince başlıyor.
+- Riskler: 1.2 m'ye yakın gerçek geçitler kapanabilir (bilerek seçilen güvenlik yönü); kalan çapraz-çift takılması (%10).
+
 ## 2026-12-10 14:53–16:42 - EXP_NAV_051 alınmadı; ağaç-kaya aralığı tanısı ve dar geçit kapatma adayı EXP_NAV_053
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
