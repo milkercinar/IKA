@@ -57,3 +57,59 @@ EXP_NAV_064 ile aynı:
 - Zincir: `~/ika_r18_runs/nav065/chain.sh c9ca05f` (`IKA-wt-lock`). Fark yalnız bataryada ve rampa sondasında `sleep 60`.
 - Değerlendirme: `eval_nav065_bat.py`, `eval_nav065_reg.py`.
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 16:07, `date`)
+
+**Karar: aday `c9ca05f` alınmadı.** R düştü: rampa sondası 4/12, eve dönüş yok. Önceden yazılı kurala göre bu aday 60 s beklemeyle bir daha sınanmaz.
+
+**Batarya (G1, G2, G3, L1, ilk kez hepsi geçti):**
+- G1 18/18 (eşik ≥ 17), G2 9/9, G3 tuttu.
+- L1:
+  - c1: ortanca 0.13 m, p95 0.26 m.
+  - c2: 0.10 / 0.22 m.
+  - c3: 0.11 / 0.24 m.
+- Betimleyici:
+  - Başlangıç bloğu 236 / 232 / 234 ölçüm; üçünde de hizalama dondu.
+  - Yolda stand-off geçişi 2 / 0 / 0.
+  - Dönüş sıfırlaması 0 / 2 / 1; rampa yakınında 0 / 0 / 1.
+  - "collision ahead" 54 / 213 / 104.
+
+**R (rampa sondası):**
+- G1, P1, G2, P2 tamamlandı.
+- G3 (rampa altı batı) 15:55:41'de başladı ve düştü; P3–P6, G4–G6 ve eve dönüşün hepsi "No drivable route".
+- "collision ahead" 1197.
+
+**Ne oldu (`sim_ramp.log`, `ramp.log`):**
+1. **15:55:42 — tarama gecikmesi.**
+   - Rover plato üstünde dönmeye başladığı anda bütün yığında tarama ~1.4–1.8 s gecikmeye girdi ve koşu sonuna kadar öyle kaldı (`rover_vehicle` "scan not fresh" 53 kez, en çok 3.5 s).
+   - C++ `collision_monitor` da aynı gecikmeyi gördü.
+   - Aynı makinede önceki 30'u aşkın koşunun hiçbirinde bu yok (nav060–065 bataryaları, probe056–062, auto1209; aynı `ramp.py` ile koşan probe058 dahil).
+2. **15:55:47 — GLIM yerinde dönerken koptu.**
+   - Aday düzeltme 4.4 m / 28.6° saptı.
+   - 15:56:04'te 3.4 s sustu, sonra hep 16–19 m / 133–179° uzakta kaldı.
+   - Köprü bunların hepsini reddetti (map -> odom tutuldu, 500'ü aşkın red).
+3. **Konum tahmini kaydı.**
+   - Gerçek konum (yer doğrusu → map, G1/P1/G2 uçlarından): ≈ (4.3, −1.6).
+   - Sistemin sandığı (`bt_navigator`): (7.93, −0.83). Hata ≈ 3.7 m.
+   - Rover gerçekte ~2 m batıya gitti; tahmin ~1.7 m doğuya kaydı.
+   - GNSS ofset filtresi bunu yakalamadı: "GNSS disagreed … re-opened" olayı hiç yok.
+4. **Kilit.**
+   - Rover kendini plato doğu kenarında (x ≈ 7.9) sandığından dönüş taraması her seferinde kenar hücresine (8.7, −1.2) çarptı (26 kez).
+   - Bütün görevler "No drivable route" ile bitti.
+
+**Neden bağımsız sayılmadı:**
+- Kural yalnız `wedge.py` penceresini ya da simülatör/düzenek çökmesini bağımsız sayıyor. Ortada çökme yok.
+- GLIM ve konum zinciri yığının parçası; GNSS'in 3.7 m'lik hatayı düzeltmemesi adayın kendi bileşenini ilgilendiriyor.
+- Gecikmenin kökü belirlenemedi; bag kaydı yoktu.
+
+**Düzenek kusuru (ayrıca kayda):**
+- `chain.sh`'deki `wedge` kaydedicisinin PID dosyası, kaydedicinin değil alt kabuğun PID'ini tutuyordu. TERM boşa gidiyordu.
+- R sırasında nav063, nav064 ve nav065'ten kalma 7 `ros2 bag record` çalışıyordu. Hepsi 16:04'te PID ile INT gönderilerek durduruldu.
+- Batarya c3 sırasında da 6 tanesi açıktı ve gecikme yoktu. Bu yüzden tek başına neden sayılmadı, ama düzeltilecek.
+- O sırada AnyDesk arka ucu da sürekli ~1 çekirdek kullanıyordu. Bu da bataryalarda vardı.
+
+**Sonraki adım:**
+- Yalnız R aşamasını koşan bir tanı sondası (probe065). Sonda bir benimseme deneyi değildir.
+- Bag'e alınacaklar: GLIM pozları, GNSS, EKF, yer doğrusu, tarama damgaları; ayrıca 10 s'de bir `top` örneği.
+- Amaç iki soruyu ayırmak: gecikme tekrarlanıyor mu, GNSS ofseti neden düzeltmedi.
+- Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
