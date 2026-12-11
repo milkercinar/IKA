@@ -79,3 +79,18 @@ EXP_NAV_059 ile aynı:
   - Sonraki görevler oradan çıkamadı. B5, çukur reddine varamadan GOAL_NOT_REACHED ile bitti; G2 sayımı bu yüzden yine "başarısız bitti" olarak geçerli.
   - Önceki dolgu 0.3 koşularında (056–059) B4b her seferinde tamamlanmıştı.
 - **Sonraki:** probe061 (aynı aday, katman dökümü + rosbag) ile geçit kilidinin geometrisi ölçülecek.
+
+## Tanı notu: probe061 (2026-12-11 12:03)
+
+probe061: aynı aday `1822246`, batarya ×1, katman dökümü ve rosbag. Teşhis amaçlı; ölçüt değil.
+- **Sonuç:** B1, B2, B4b ve B7 completed; eve dönüş completed. B4a "No drivable route" ile düştü.
+- **B4a düşüşünün nedeni:** B3'ten sonra araç boulder_36'nın yanında (map −11.68, 6.72) dolgu 0.3'lük bölgenin içinde kaldı.
+  - RPP: "Controller patience exceeded".
+  - Geri gitme ve yerinde dönme: "Collision Ahead".
+  - Global plan vardı ve güneye düz iniyordu; kilit aracın kendi konumunda.
+- Dolgu 0.3 her koşuda başka bir dar yerde kilit üretti:
+  - 056 c2: rampa ortası;
+  - 057: plato ve çukur bekleme noktası;
+  - 061: ağaç geçidi;
+  - probe061: kaya dibi.
+- Karar: dolgu 0.3 yolu bırakılıyor. GNSS düzeltmeleri dolgudan bağımsız olarak EXP_NAV_062'de, `develop` üstünde sınanıyor.
