@@ -86,3 +86,31 @@
   5. tarama, konum ve tekler.
 - Değerlendirme: `eval_nav057_bat.py` / `eval_nav057_reg.py` (EXP_NAV_056'nınkilerin kopyası).
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 09:29, `nav057` `a44f83d`): düştü — aday alınmadı
+
+Değerlendirme: `~/ika_r18_runs/nav057/eval_bat.txt`. Zincir c3'ten sonra erken durdu; R ve regresyon koşulmadı.
+
+| | B1 | B2 | B3 | B4a | B4b | B5 | B6 | B7 | eve dönüş |
+|---|---|---|---|---|---|---|---|---|---|
+| c1 | **düştü** | ✓ | red | ✓ | ✓ | red | red | ✓ | ✓ |
+| c2 | ✓ | ✓ | red | ✓ | ✓ | red | red | ✓ | ✓ |
+| c3 | ✓ | ✓ | red | ✓ | ✓ | red | red | **düştü** | **düştü** |
+
+- **G1:** 15/18, ölçüt ≥ 17/18; düştü.
+- **G2:** 9/9.
+- **G3:** üç koşuda da tuttu.
+- **Kilitler:**
+  - c1 B1: plato, harita (0.34, −8.96). EXP_FULL_001 c1'deki B1 kilidi (0.73, −9.87) ve probe057 kümesiyle aynı bölge.
+  - c3: B5'ten sonra araç çukurun yanındaki bekleme noktasında, (5.66, −6.51)'de kaldı. B7 ve eve dönüş oradan "No drivable route" ile bitti. EXP_FULL_001 c2'deki "B5'ten sonra kilit" ile aynı tür.
+- **Betimleyici, "collision ahead" satırları görevlere göre:**
+  - c1: B1 92, B3 85, B4a 11.
+  - c2: B1 16, B3 77, B5 76.
+  - c3: B3 87, B5 80, B7 165.
+- **Yorum:**
+  - Yol yumuşatma, global dolgu 0.3 ile birlikte kilitleri gidermedi.
+  - Batarya sonuçları: EXP_NAV_056 (yalnız dolgu, 2 koşu) 10/12; EXP_NAV_057 (dolgu + yumuşatma, 3 koşu) 15/18.
+  - Kilitler artık plato kenarında, rampada ve çukur bekleme noktasında. Ortak imza: RPP tek yayını yansıtıyor, yay engele değiyor; başka bir hareket denemiyor.
+  - Bataryada rosbag olmadığı için c1 ve c3 kilitlerinin geometrisi ölçülemedi.
+- **Sonraki:** kilit anını kaydetmek için rosbag'li batarya sondası (probe059). Ardından neden ölçülmüş ayrı bir aday.
+- Hiçbir sonuç zemini "güvenli/temiz/mayınsız" olarak etiketlemiyor.
