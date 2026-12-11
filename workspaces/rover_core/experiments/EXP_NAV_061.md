@@ -53,3 +53,29 @@ EXP_NAV_059 ile aynı:
 - Zincir: `~/ika_r18_runs/nav061/chain.sh 1822246` (`IKA-wt-lock`).
 - Değerlendirme: `eval_nav061_bat.py`, `eval_nav061_reg.py`.
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 11:41)
+
+**Karar: BAŞARISIZ — alınmadı.** Zincir c1'den sonra erken durdu (11:40:34). c2 ve c3 tamamen geçse bile G1 en çok 15/18 olur.
+
+**Batarya c1 (`1822246`):** B1, B2 ve B4a completed. B3 failed (GOAL_NOT_TRAVERSABLE), B4b failed (GOAL_NOT_REACHED), B5 failed (GOAL_NOT_REACHED), B6 failed (GOAL_OUTSIDE_MAP), B7 failed, eve dönüş "No drivable route".
+
+- **L1 geçti:** ortanca 0.20 m, p95 0.28 m.
+  - Başlangıç bloğu 43 ölçüm (eşik 25); "GNSS alignment frozen after 40 m" satırı var.
+  - GNSS sabitlemesi bu dizide ilk kez devreye girdi.
+- **Rampa genişliği (`drift_log3`, x −5/−7/−9) koşu sonunda:**
+
+| Koşu | x −5 | x −7 | x −9 |
+|---|---|---|---|
+| 061 | 2.6 m | 2.4 m | 2.4 m |
+| 059 | 1.0 m | 1.4 m | 1.6 m |
+| 058 | 0.8 m | 1.2 m | 0 m |
+| 056 | 1.6 m | 1.6 m | 1.6 m |
+
+  Konum kaymasının rampa bandını büyüttüğü teşhisi doğrulandı.
+- **Yeni kilit:** B4b'de (dar geçit çıkışı, tree_4 / tree_32) araç gerçek konum (−11.04, −26.06)'da 6 dakika kaldı. Konum hatası orada 0.28 m.
+  - RPP "collision ahead" 444 kez; "turn zeroed" 19 kez, süpürmedeki ağaç hücresi (−11.6, −26.8).
+  - `wedge.py` 0 pencere; ileri komut yok. Kilit fiziksel değil, adaydan bağımsız sayılmaz.
+  - Sonraki görevler oradan çıkamadı. B5, çukur reddine varamadan GOAL_NOT_REACHED ile bitti; G2 sayımı bu yüzden yine "başarısız bitti" olarak geçerli.
+  - Önceki dolgu 0.3 koşularında (056–059) B4b her seferinde tamamlanmıştı.
+- **Sonraki:** probe061 (aynı aday, katman dökümü + rosbag) ile geçit kilidinin geometrisi ölçülecek.
