@@ -83,3 +83,17 @@ Değişiklik yalnız `lio_map_bridge.py` ve testinde. Nav2, harita kuralları, g
 **Değerlendirme:**
 - GNSS düzeltmeleri amacına ulaştı: L1 üç koşuda geçti.
 - Kalan kusur konumlama değil, ret sonrası sıkışma. Bu ayrı bir aday konusu.
+
+## Tanı notu: probe062 (2026-12-11 13:26)
+
+probe062: aynı aday `db375cd`, batarya ×1, rosbag ve katman dökümü. Teşhis amaçlı; ölçüt değil.
+- **Sonuç:** B1, B2, B4a ve B4b completed. B7 ve eve dönüş düştü.
+- **Kilit:** B5'ten (çukur merkezi) sonra araç çukurun yanında kaldı.
+  - B5 bitişinde çukurun ölümcül hücre merkezlerine uzaklık 1.16 m. Sonraki görevde dönmeye çalışırken 0.89 m'ye indi.
+  - Dönüş süpürmesinde (4.2, −5.0) hücresi, 7 kez.
+- **Ortak neden:** kilitlenen bütün ret görevlerinde bekleme noktası kullanılmadı. Görev ayrıntısı "drove as close as it could":
+  - 062 c1 B3, c3 B3 ve B5;
+  - 061 B3;
+  - probe062 B5.
+- Bekleme noktası yalnız görev başında seçiliyordu. Hedef hücre başta geçilebilir ya da görülmemiş olup yaklaşınca ölümcül olursa, Nav2'nin tolerans yedeği aracı tehlikeye olabildiğince yaklaştırıyordu.
+- Düzeltme ayrı ön kayıtla EXP_NAV_063'te.
