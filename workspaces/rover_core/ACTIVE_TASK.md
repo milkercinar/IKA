@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-11 (10:48) — EXP_NAV_056/057/058 alınmadı; rampa bandı konum kaymasıyla büyüyor; EXP_NAV_059 (dolgu 0.3 + GNSS başlangıç sabitlemesi) koşuyor
+- Son güncelleme: 2026-12-11 (13:03) — GNSS başlangıç sabitlemesi düzeltildi ve devrede (L1 geçiyor); EXP_NAV_059–062 G1 yüzünden alınmadı; ret sonrası sıkışma teşhisi probe062 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,21 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-11, 13:03) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+  - **EXP_NAV_059, dolgu 0.3 + GNSS başlangıç sabitlemesi: alınmadı** (`dacd09a` sonrası kayıtlar). L1 0.43 / 0.88 m. Sabitleme hiç devreye girmedi: başlangıç bloğu ilk GLIM titremesinde kapandı.
+  - **EXP_NAV_060, blok 0.2 m'de kapanır: başta durduruldu, alınmadı.** Blok 24 ölçümle kapandı, eşik 25. Ölçümler gecikmeli GLIM pozunu beklemeden atılıyordu. Koşuyu, ölçüt verisine bakmadan, kendi kararımla durdurdum; kayıtta açıkça yazılı.
+  - **EXP_NAV_061, + ölçüm eşleme bekler (`1822246`): alınmadı.**
+    - L1 geçti: 0.20 / 0.28 m. Sabitleme ilk kez devreye girdi (43 ölçüm, 40 m'de donma).
+    - Rampa koşu sonunda 2.4–2.6 m genişlikte kaldı (059'da 1.0–1.6 m). Konum kaymasının rampa bandını büyüttüğü teşhisi doğrulandı.
+    - G1 3/18: dar ağaç geçidinde RPP kilidi.
+  - **probe061 (teşhis):** kilit kaya dibinde (B3 sonrası) çıktı. Dolgu 0.3 her koşuda başka bir dar yerde kilit üretiyor; bu yol bırakıldı.
+  - **EXP_NAV_062, `develop` + yalnız GNSS düzeltmeleri, dolgu 0.1 (`db375cd`): alınmadı.**
+    - G1 15/18 (eşik 17). G2 9/9; G3 tuttu; L1 üç koşuda geçti (0.12–0.15 / 0.27–0.30 m); takılma 0.
+    - Kayıplar ret sonrası sıkışma: c1'de B3'ten sonra kaya yanında; c3'te B5'e giderken rampa tepesinde, dönüş süpürmesi (−4.5, −0.9) hücresinde.
+    - Haritaya göre rampa tepesindeki serbest şerit ≈ 1.6 m; yerinde dönüş ≈ 2.1 m istiyor.
+  - **Koşuyor: probe062** (aday `db375cd`, rosbag + katman dökümleri; ilk kilitte durur). Amaç rampa tepesi ve kaya dibi kilitlerinin yerel harita geometrisi.
+  - GNSS düzeltmeleri (`feature/gnss-anchor-062`) tek başına değerli bir aday. `develop`'a girmesi için battery G1'i geçen bir kilit düzeltmesiyle birlikte sınanacak.
+  - Düzenek: zincirlerin `ros2 bag record` süreçleri INT ile kapanmıyordu; nav062'den beri PID'e TERM de gönderiliyor. Kalanlar PID ile kapatıldı.
 - Güncel (2026-12-11, 10:48) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
   - **EXP_NAV_056, global dolgu 0.3: alınmadı** (`a582abb`). G1 ≤ 16/18. c1 tam geçti; c2'de rampa ortasında RPP kilidi. Plato ve alçak zemin kilitleri görülmedi.
   - **EXP_NAV_057, dolgu + SmoothPath: alınmadı** (`983cdd6`). G1 15/18: c1'de B1 plato kilidi, c3'te B5'ten sonra çukur bekleme kilidi.

@@ -4,6 +4,46 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-11 10:48–13:03 - GNSS sabitlemesi düzeltildi (L1 geçiyor); EXP_NAV_059–062 alınmadı; ret sonrası sıkışma teşhisi
+
+- Kayıt durumu: IN_PROGRESS (probe062 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: onaylı adayları sınamak, düzeltmek, geçmişe dönük testlerle en iyi sürümü çıkarmak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `3f3a261`; EXP_NAV_059 zinciri koşuyordu.
+- Ayrıntılı yapılanlar:
+- **EXP_NAV_059, dolgu 0.3 + GNSS başlangıç sabitlemesi: alınmadı** (`dacd09a` sonrası kayıtlar). L1 0.43 / 0.88 m. Sabitleme hiç devreye girmedi: başlangıç bloğu ilk GLIM titremesinde kapandı.
+- **EXP_NAV_060, blok 0.2 m'de kapanır: başta durduruldu, alınmadı.** Blok 24 ölçümle kapandı, eşik 25. Ölçümler gecikmeli GLIM pozunu beklemeden atılıyordu. Koşuyu, ölçüt verisine bakmadan, kendi kararımla durdurdum; kayıtta açıkça yazılı.
+- **EXP_NAV_061, + ölçüm eşleme bekler (`1822246`): alınmadı.**
+  - L1 geçti: 0.20 / 0.28 m. Sabitleme ilk kez devreye girdi (43 ölçüm, 40 m'de donma).
+  - Rampa koşu sonunda 2.4–2.6 m genişlikte kaldı (059'da 1.0–1.6 m). Konum kaymasının rampa bandını büyüttüğü teşhisi doğrulandı.
+  - G1 3/18: dar ağaç geçidinde RPP kilidi.
+- **probe061 (teşhis):** kilit kaya dibinde (B3 sonrası) çıktı. Dolgu 0.3 her koşuda başka bir dar yerde kilit üretiyor; bu yol bırakıldı.
+- **EXP_NAV_062, `develop` + yalnız GNSS düzeltmeleri, dolgu 0.1 (`db375cd`): alınmadı.**
+  - G1 15/18 (eşik 17). G2 9/9; G3 tuttu; L1 üç koşuda geçti (0.12–0.15 / 0.27–0.30 m); takılma 0.
+  - Kayıplar ret sonrası sıkışma: c1'de B3'ten sonra kaya yanında; c3'te B5'e giderken rampa tepesinde, dönüş süpürmesi (−4.5, −0.9) hücresinde.
+  - Haritaya göre rampa tepesindeki serbest şerit ≈ 1.6 m; yerinde dönüş ≈ 2.1 m istiyor.
+- **Koşuyor: probe062** (aday `db375cd`, rosbag + katman dökümleri; ilk kilitte durur). Amaç rampa tepesi ve kaya dibi kilitlerinin yerel harita geometrisi.
+- GNSS düzeltmeleri (`feature/gnss-anchor-062`) tek başına değerli bir aday. `develop`'a girmesi için battery G1'i geçen bir kilit düzeltmesiyle birlikte sınanacak.
+- Düzenek: zincirlerin `ros2 bag record` süreçleri INT ile kapanmıyordu; nav062'den beri PID'e TERM de gönderiliyor. Kalanlar PID ile kapatıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/EXP_NAV_059.md`, `EXP_NAV_060.md`, `EXP_NAV_061.md`, `EXP_NAV_062.md`;
+  - kod dalları (`develop`'ta değil): `feature/gnss-pad-059` `5d63bcb`, `feature/gnss-pad-060` `01f4586`, `feature/gnss-pad-061` `1822246`, `feature/gnss-anchor-062` `db375cd`. Değişiklik `rover_navigation/scripts/lio_map_bridge.py` ve `test/test_lio_map_bridge.py`;
+  - bu kayıt dosyaları.
+- Kararlar ve contract etkisi:
+  - 059/060/061/062 ön kayıtlı ölçütlerle alınmadı.
+  - 060'ı ölçüt verisine bakmadan erken durdurdum; gerekçe kayıtta.
+  - Kontrat değişikliği yok; güvenlik zinciri değişmedi.
+- Doğrulama: 062 adayında birim 190/190, doğrulayıcılar 6/6; batarya ×3 (L1 3/3, G2 9/9, G3 ✓, G1 15/18).
+- Çalıştırılmayanlar: 059–062 standart regresyonu (batarya ölçütü düşünce erken durdu).
+- Git teslimi: kayıtlar `records/1209-day` → `origin/develop` (`a8a0f25` … `25ebc10` ve bu kayıt). Aday dalları `origin`'de.
+- Handoff ve bağımlılıklar: yok. İlker'in ve Zeynep'in koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD:
+  - Rampa tek şerit; serbest şerit ≈ 1.6 m, araç yerinde dönemiyor.
+  - Ret görevlerinden sonra sıkışma (kaya, rampa tepesi) G1'i düşüren ana kusur.
+- Sonraki adım: probe062 verisiyle kilit geometrisi; aday büyük ihtimalle GNSS + kaçış (EXP_NAV_045) ya da rampa tepesinde dönüşsüz çıkış.
+
 ## 2026-12-11 07:15–10:48 - EXP_NAV_056/057/058 alınmadı; rampa bandı konum kaymasından; EXP_NAV_059 koşuyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_059 koşuyor).
