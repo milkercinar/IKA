@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-11 (13:03)
+Son güncelleme: 2026-12-11 (16:26)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,33 @@ Son güncelleme: 2026-12-11 (13:03)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-11, 16:26) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+  - **EXP_NAV_063: ret sonrası hedef ölümcülleşince bekleme noktasına geçiş** (`5bba51e`). Alınmadı.
+    - G1 16/18; c3'te rampa dönüş kapısı kilidi.
+    - L1 3/3, G2 9/9, G3 tuttu. Geçiş c2'de çalıştı.
+  - **EXP_NAV_064: + yay süpürmeli dönüş kapısı** (`c9ca05f`, kabul edilmiş "Kapı yay süpürmesi" ADR'si). Alınmadı.
+    - c1'de navigasyon 6/6; "collision ahead" 6 (önceden 79–444).
+    - L1 0.26 / 0.48 m ile düştü. Neden: 42 ölçümlük başlangıç bloğu GNSS dönmesini 0.70° saptırdı.
+  - **EXP_NAV_065: aynı aday + ilk görevden önce 60 s GNSS beklemesi** (sahip kararı bekliyor). Alınmadı.
+    - Batarya ilk kez tamamen geçti: G1 18/18, G2 9/9, G3 tuttu, L1 0.13/0.26, 0.10/0.22, 0.11/0.24 m.
+    - Rampa sondası (R) 4/12. Önceden yazılı kurala göre bu aday 60 s beklemeyle bir daha sınanmaz.
+  - **R düşüşünün teşhisi:**
+    - Tetikleyici: 15:55:42'den beri yerel ağdaki DDS trafiği Gazebo→ROS köprüsünde `/clock` ve yer doğrusu mesajlarını düşürüyor. ROS tarafında sim zamanı her ~2.8 s'de 1.0–1.3 s sıçrıyor.
+    - Gazebo'nun kendi saati pürüzsüz.
+    - `envtest`: `ROS_LOCALHOST_ONLY=0` ile 14 sıçrama, `=1` ile 0.
+    - Önceki koşulardan kalan kayıt dosyaları 13:26–16:02 arasını kapsıyor; sıçrama 15:55:42'den önce sıfır.
+  - **Aday kusuru (gerçek):**
+    - GLIM sıçramalar altında koptu ve köprü sonraki bütün düzeltmelerini reddetti.
+    - Reddederken konum yayımlanmadığından GNSS hiç eşleşmedi. EKF 3.7 m kaydı; rover kendini plato kenarında sandı.
+  - **Yeni aday `235dfcc`** (`feature/gnss-blind-066`):
+    - GNSS eşleştirmesi için tutulan map -> odom × EKF pozu, ret ve dejenere sınır aşımında ve GLIM 2 s'den uzun sustuğunda zamanlayıcıyla hatırlanıyor.
+    - `/localization/pose` anlamı değişmedi; survey için "güncel konum" işareti.
+    - Birim 31/31.
+  - **EXP_NAV_066 koşuyor:** `235dfcc`, `ROS_LOCALHOST_ONLY=1` (düzenek yalıtımı; öneri EXP_SHUTDOWN_002'de de vardı), önceden yazılı sim zamanı sıçrama denetimi (`jumps.py`).
+  - **Düzenek:**
+    - Kaydedici PID dosyası alt kabuğu tutuyordu. TERM boşa gidiyordu ve nav063–065'ten kalan 7 kaydedici açık kalmıştı; 16:04'te PID ile kapatıldı.
+    - nav066'da `sh -c 'echo $$; exec …'` kullanılıyor.
+  - probe065 (yalnız R, bag + `top`): bozuk ortamda G1 düştü; 16:14'te elle durduruldu.
 - Güncel (2026-12-11, 13:03) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
   - **EXP_NAV_059, dolgu 0.3 + GNSS başlangıç sabitlemesi: alınmadı** (`dacd09a` sonrası kayıtlar). L1 0.43 / 0.88 m. Sabitleme hiç devreye girmedi: başlangıç bloğu ilk GLIM titremesinde kapandı.
   - **EXP_NAV_060, blok 0.2 m'de kapanır: başta durduruldu, alınmadı.** Blok 24 ölçümle kapandı, eşik 25. Ölçümler gecikmeli GLIM pozunu beklemeden atılıyordu. Koşuyu, ölçüt verisine bakmadan, kendi kararımla durdurdum; kayıtta açıkça yazılı.

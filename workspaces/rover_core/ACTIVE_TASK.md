@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-11 (13:03) — GNSS başlangıç sabitlemesi düzeltildi ve devrede (L1 geçiyor); EXP_NAV_059–062 G1 yüzünden alınmadı; ret sonrası sıkışma teşhisi probe062 koşuyor
+- Son güncelleme: 2026-12-11 (16:26) — EXP_NAV_065'te batarya ilk kez tam geçti, R ağ kaynaklı saat sıçramasında GNSS körlüğüyle düştü; GNSS körlüğü düzeltildi (`235dfcc`), EXP_NAV_066 `ROS_LOCALHOST_ONLY=1` ile koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):

@@ -4,6 +4,65 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-11 13:03–16:26 - EXP_NAV_063/064/065 alınmadı (065'te batarya ilk kez tam geçti); R düşüşü ağ kaynaklı saat sıçraması + GNSS körlüğü; EXP_NAV_066 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_066 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: onaylı adayları sınamak, düzeltmek, geçmişe dönük testlerle en iyi sürümü çıkarmak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `6d52572`; probe062 koşuyordu.
+- Ayrıntılı yapılanlar:
+- **EXP_NAV_063: ret sonrası hedef ölümcülleşince bekleme noktasına geçiş** (`5bba51e`). Alınmadı.
+  - G1 16/18; c3'te rampa dönüş kapısı kilidi.
+  - L1 3/3, G2 9/9, G3 tuttu. Geçiş c2'de çalıştı.
+- **EXP_NAV_064: + yay süpürmeli dönüş kapısı** (`c9ca05f`, kabul edilmiş "Kapı yay süpürmesi" ADR'si). Alınmadı.
+  - c1'de navigasyon 6/6; "collision ahead" 6 (önceden 79–444).
+  - L1 0.26 / 0.48 m ile düştü. Neden: 42 ölçümlük başlangıç bloğu GNSS dönmesini 0.70° saptırdı.
+- **EXP_NAV_065: aynı aday + ilk görevden önce 60 s GNSS beklemesi** (sahip kararı bekliyor). Alınmadı.
+  - Batarya ilk kez tamamen geçti: G1 18/18, G2 9/9, G3 tuttu, L1 0.13/0.26, 0.10/0.22, 0.11/0.24 m.
+  - Rampa sondası (R) 4/12. Önceden yazılı kurala göre bu aday 60 s beklemeyle bir daha sınanmaz.
+- **R düşüşünün teşhisi:**
+  - Tetikleyici: 15:55:42'den beri yerel ağdaki DDS trafiği Gazebo→ROS köprüsünde `/clock` ve yer doğrusu mesajlarını düşürüyor. ROS tarafında sim zamanı her ~2.8 s'de 1.0–1.3 s sıçrıyor.
+  - Gazebo'nun kendi saati pürüzsüz.
+  - `envtest`: `ROS_LOCALHOST_ONLY=0` ile 14 sıçrama, `=1` ile 0.
+  - Önceki koşulardan kalan kayıt dosyaları 13:26–16:02 arasını kapsıyor; sıçrama 15:55:42'den önce sıfır.
+- **Aday kusuru (gerçek):**
+  - GLIM sıçramalar altında koptu ve köprü sonraki bütün düzeltmelerini reddetti.
+  - Reddederken konum yayımlanmadığından GNSS hiç eşleşmedi. EKF 3.7 m kaydı; rover kendini plato kenarında sandı.
+- **Yeni aday `235dfcc`** (`feature/gnss-blind-066`):
+  - GNSS eşleştirmesi için tutulan map -> odom × EKF pozu, ret ve dejenere sınır aşımında ve GLIM 2 s'den uzun sustuğunda zamanlayıcıyla hatırlanıyor.
+  - `/localization/pose` anlamı değişmedi; survey için "güncel konum" işareti.
+  - Birim 31/31.
+- **EXP_NAV_066 koşuyor:** `235dfcc`, `ROS_LOCALHOST_ONLY=1` (düzenek yalıtımı; öneri EXP_SHUTDOWN_002'de de vardı), önceden yazılı sim zamanı sıçrama denetimi (`jumps.py`).
+- **Düzenek:**
+  - Kaydedici PID dosyası alt kabuğu tutuyordu. TERM boşa gidiyordu ve nav063–065'ten kalan 7 kaydedici açık kalmıştı; 16:04'te PID ile kapatıldı.
+  - nav066'da `sh -c 'echo $$; exec …'` kullanılıyor.
+- probe065 (yalnız R, bag + `top`): bozuk ortamda G1 düştü; 16:14'te elle durduruldu.
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/EXP_NAV_063.md`, `EXP_NAV_064.md`, `EXP_NAV_065.md` (sonuç + ek), `EXP_NAV_066.md` (ön kayıt);
+  - kod dalları (`develop`'ta değil): `feature/gnss-standoff-063` `5bba51e` (`rover_gateway/telemetry_node.py`, `test/test_commands.py`), `feature/gnss-standoff-arc-064` `c9ca05f` (+ `rover_vehicle` yay süpürmesi, `config/simulation/vehicle_model.yaml`), `feature/gnss-blind-066` `235dfcc` (`rover_navigation/scripts/lio_map_bridge.py`, `test/test_lio_map_bridge.py`);
+  - düzenek: `~/ika_r18_runs/nav063`…`nav066`, `probe065`, `envtest` (depo dışı);
+  - bu kayıt dosyaları.
+- Kararlar ve contract etkisi:
+  - 063/064/065 ön kayıtlı ölçütlerle alınmadı.
+  - 065'in R düşüşü kurala göre bağımsız sayılmadı: kural yalnız çökmeyi kapsıyor.
+  - Kontrat değişikliği yok; `/localization/pose` anlamı korundu.
+  - 60 s GNSS beklemesi ve `ROS_LOCALHOST_ONLY=1` sahip kararı olarak işaretli.
+- Doğrulama:
+  - 065: batarya ×3 tam geçti; R 4/12.
+  - `envtest`: 14 / 14 / 0 sıçrama.
+  - `235dfcc`: `test_lio_map_bridge.py` 31/31.
+- Çalıştırılmayanlar:
+  - 063–065 standart regresyonu (erken durdu).
+  - 066 adayının paket dışı birim testleri; zincir derleyip regresyonda koşacak.
+- Git teslimi: kayıtlar `records/1209-day` → `origin/develop` (`1ac2177` … `cccdaf0` ve bu kayıt). Aday dalları `origin`'de.
+- Handoff ve bağımlılıklar: yok. İlker'in ve Zeynep'in koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD:
+  - Yerel ağdaki DDS bozulmasının kaynağı bilinmiyor; gerçek araçta DDS ağa açık olacak, saat/taşıma kaybına dayanıklılık ayrıca ele alınmalı.
+  - 60 s bekleme ve `ROS_LOCALHOST_ONLY=1` sahip onayı bekliyor.
+- Sonraki adım: EXP_NAV_066 sonucu; geçerse `develop`'a al, EXP_FULL_002 ön kaydı; düşerse teşhis.
+
 ## 2026-12-11 10:48–13:03 - GNSS sabitlemesi düzeltildi (L1 geçiyor); EXP_NAV_059–062 alınmadı; ret sonrası sıkışma teşhisi
 
 - Kayıt durumu: IN_PROGRESS (probe062 koşuyor).
