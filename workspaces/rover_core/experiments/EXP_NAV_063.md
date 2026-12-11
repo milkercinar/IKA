@@ -57,3 +57,28 @@
 - Zincir: `~/ika_r18_runs/nav063/chain.sh 5bba51e` (`IKA-wt-lock`).
 - Değerlendirme: `eval_nav063_bat.py`, `eval_nav063_reg.py`.
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 14:24)
+
+**Karar: BAŞARISIZ — alınmadı.** G1 16/18; eşik 17/18. Zincir bataryadan sonra durdu (14:24:05).
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| G1 | 16/18 (c1 6/6, c2 6/6, c3 4/6) | ≥ 17/18 |
+| G2 | 9/9 | 9/9 |
+| G3 | tuttu (çukur ≥ 1.32 m, hendek ≥ 1.30 m, düşüş ≤ 0.07 m) | |
+| L1 c1 | 0.12 / 0.25 m | ≤ 0.20 / 0.45 |
+| L1 c2 | 0.13 / 0.25 m | ≤ 0.20 / 0.45 |
+| L1 c3 | 0.17 / 0.32 m | ≤ 0.20 / 0.45 |
+
+- `wedge.py` c3'te 0 pencere.
+- **Yolda bekleme noktasına geçiş:** c2 B5'te 1 kez; sonra B7 ve eve dönüş tamamlandı. c1 ve c3'te 0.
+- **Ret sonrası sıkışma** (062 c1 B3 türü) bu üç koşuda görülmedi.
+
+**Kayıp (c3 B7 ve eve dönüş):**
+- B5'e giderken araç rampada, gerçek konum (−4.90, −0.30), kaldı. B5 "drove as close as it could", 10.1 m.
+- `rover_vehicle` dönüşleri sıfırladı. Süpürmedeki hücreler:
+  - (−5.6, −1.0), 6 kez;
+  - (−6.2…−6.4, −0.8), 7 kez.
+- RPP "collision ahead" 331.
+- 062 c3'tekiyle aynı desen: rampada küçük yön düzeltmeleri de yerinde dönüş süpürmesiyle denetleniyor. Araç eksenden 0.3 m kaymışken süpürme (yarıçap ≈ 1.03 m) güney bandına değiyor.
