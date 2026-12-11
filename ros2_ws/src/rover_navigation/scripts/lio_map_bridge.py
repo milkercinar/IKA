@@ -393,8 +393,13 @@ class GnssAnchor:
     def __init__(self, sigma_m: float = 0.5, drift_m_per_sqrt_s: float = 0.05, min_extent_m: float = 10.0,
                  min_pairs: int = 50, gate_chi2: float = 13.8, reset_after: int = 25, refit_s: float = 5.0,
                  max_pairs: int = 5000, initial_sigma_m: float = 0.3, still_mps: float = 0.05, min_still: int = 25,
-                 start_translation: bool = False, freeze_after_m: float = 40.0):
+                 start_translation: bool = False, freeze_after_m: float = 40.0, start_radius_m: float = 0.2):
         self.start_translation, self.freeze_after_m = start_translation, freeze_after_m
+        # EXP_NAV_060: the start block ends when GLIM has left the start position by start_radius_m. It ended on
+        # the first pair faster than still_mps (1 cm per 0.2 s at 5 Hz): a freshly started GLIM jitters more than
+        # that, the block closed with < min_still fixes and the fit fell back to the whole-mission refit (EXP_NAV_059
+        # c1: no freeze, loc err 0.43 / 0.88 m; the battery now starts 9 s after the stack, EXP_LOC_007 stood 5 min).
+        self.start_radius_m = start_radius_m
         self.path_m, self.frozen = 0.0, False  # GLIM path length; alignment no longer refitted (EXP_LOC_007)
         # EXP_LOC_007: sums over the fixes taken before GLIM first moved (map is GLIM's start pose there, so
         # GLIM's error is zero by construction); kept apart from pairs, which are thinned when long
@@ -465,8 +470,13 @@ class GnssAnchor:
             still = float(np.linalg.norm(glim_xy - self.pairs[-1][2])) / (t - self.pairs[-1][0]) < self.still_mps
         if self.pairs and not still:
             self.path_m += float(np.linalg.norm(glim_xy - self.pairs[-1][2]))
-        if self.start_open and self.pairs and t > self.pairs[-1][0] and not still:
-            self.start_open = False  # GLIM moved: the start block is over for good
+        start_event = None
+        if self.start_open and self.start_n and \
+                float(np.linalg.norm(glim_xy - self.start_glim / self.start_n)) > self.start_radius_m:
+            self.start_open = False  # GLIM left the start position: the start block is over for good
+            if self.start_translation:
+                start_event = f"GNSS start block closed after {self.start_n} fixes" + \
+                    ("" if self.start_n >= self.min_still else f" (< {self.min_still}: whole-mission fit)")
         if self.start_open:
             self.start_n += 1
             self.start_en = self.start_en + np.asarray(en, float)
@@ -474,12 +484,12 @@ class GnssAnchor:
         self.pairs.append((t, np.asarray(en, float), glim_xy, self.offset.copy(), still))
         if len(self.pairs) > self.max_pairs:
             self.pairs = self.pairs[::2]  # keep the geometry, halve the density
-        event = None
+        event = start_event
         if not self.aligned:
             points = np.array([pr[1] for pr in self.pairs])
             extent = float(np.max(np.linalg.norm(points - points.mean(axis=0), axis=1)))
             if len(self.pairs) < self.min_pairs or extent < self.min_extent:
-                return None
+                return event
             self.fit()
             self.last_fit, self.last_t = t, t
             return f"GNSS aligned to map: rotation {math.degrees(self.theta):+.1f} deg from {len(self.pairs)} fixes " \

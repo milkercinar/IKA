@@ -251,6 +251,36 @@ def test_gnss_anchor_start_translation_keeps_correcting_a_rover_that_stands_wher
     assert any("frozen" in e for e in events) and abs(math.degrees(anchor.theta) - 30.0) < 1.0
 
 
+def test_gnss_anchor_start_block_survives_a_jittering_fresh_glim():
+    """EXP_NAV_060: 10 s at the start with GLIM jittering 2 cm per pose (fresh GLIM), then the standing_off_track
+    drive. The start block used to end on the first pair faster than 0.05 m/s (1 cm per 0.2 s): it closed with
+    a few fixes and the fit fell back to the whole-mission refit (EXP_NAV_059 c1). It now ends when GLIM has
+    left the start position by 0.2 m, and says how many fixes it holds."""
+    t, truth, glim, en = standing_off_track()
+    rng = np.random.default_rng(7)
+    glim = glim + rng.normal(0.0, 0.02, glim.shape)
+    anchor = bridge.GnssAnchor(start_translation=True)
+    events = [e for e in (anchor.add(t[k], en[k], glim[k]) for k in range(len(t))) if e]
+    assert 90 <= anchor.start_n <= 110                        # the 20 s at the start (5 Hz), nothing after it
+    assert any(e.startswith("GNSS start block closed after") and "whole-mission" not in e for e in events)
+    assert any("frozen" in e for e in events)
+    assert float(np.linalg.norm(glim[-1] + anchor.offset - truth[-1])) < 0.15
+
+
+def test_gnss_anchor_says_when_the_start_block_is_too_short():
+    t, truth, glim, en = lane_drive()
+    anchor = bridge.GnssAnchor(start_translation=True)
+    events = []
+    for k in range(len(t)):
+        if t[k] < 13.0:
+            continue                                          # the rover stood only 2 s before it drove
+        e = anchor.add(t[k], en[k], glim[k])
+        if e:
+            events.append(e)
+    assert any("whole-mission fit" in e for e in events)
+    assert not any("frozen" in e for e in events)
+
+
 def test_east_north_of_a_fix():
     e, n = bridge.enu_of(41.0082 + 1e-5, 28.9784 + 1e-5, 41.0082, 28.9784)
     assert abs(n - 1.113) < 0.01 and abs(e - 0.840) < 0.01
