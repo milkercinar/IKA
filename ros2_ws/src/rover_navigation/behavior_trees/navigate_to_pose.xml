@@ -9,6 +9,11 @@
   - GoalReached after the drive: arriving at that nearest point is NOT success. The recovery round (clear, spin,
     wait, back up) runs and the whole attempt repeats; after the retries Nav2 aborts with the rover at the nearest
     reachable point and rover_gateway reports why (ADR 2026-12-03 navigation failure reasons).
+  - SmoothPath after planning (EXP_NAV_057, 2026-12-11): NavFn's gradient path on the 0.2 m grid zigzags up to
+    0.4 m within 1.5 m (probe058, plateau ramp); RPP's 0.5-0.6 m lookahead turned each zigzag into a sharp arc whose
+    projected footprint swung a corner into the ramp edge ("collision ahead" on every retry: the ramp lock).
+    simple_smoother (nav2_simulation.yaml) halves the wiggle; it reverts any point that would enter an inscribed or
+    lethal global cell, so the plan keeps its clearance.
   SurveyArea goals use their own tree (rover_survey survey_navigate_to_pose.xml); it is unchanged.
 -->
 <root main_tree_to_execute="MainTree">
@@ -18,10 +23,13 @@
         <PipelineSequence name="NavigateWithReplanning">
           <RateController hz="1.0">
             <RecoveryNode number_of_retries="1" name="ComputePathToPose">
-              <Fallback name="GoalOrNearestReachable">
-                <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
-                <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBasedApproach"/>
-              </Fallback>
+              <Sequence name="PlanAndSmooth">
+                <Fallback name="GoalOrNearestReachable">
+                  <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+                  <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBasedApproach"/>
+                </Fallback>
+                <SmoothPath unsmoothed_path="{path}" smoothed_path="{path}" smoother_id="simple_smoother"/>
+              </Sequence>
               <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
             </RecoveryNode>
           </RateController>
