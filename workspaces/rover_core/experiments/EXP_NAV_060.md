@@ -56,3 +56,13 @@ EXP_NAV_059 ile aynı:
 - Zincir: `~/ika_r18_runs/nav060/chain.sh 01f4586` (`IKA-wt-lock`).
 - Sıra ve değerlendirme EXP_NAV_059 ile aynı (`eval_nav060_bat.py`, `eval_nav060_reg.py`).
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 11:20) — durduruldu, alınmadı
+
+- Batarya c1 11:17:16'da başladı. 11:17:31'de sim logunda "GNSS start block closed after 24 fixes (< 25: whole-mission fit)" çıktı. Düzeltme devreye girmedi.
+- Koşu bilerek erken durduruldu (yaklaşık 11:19). Ön kayıtlı erken durdurma kuralının dışında, kendi kararımla. Gerekçe: adayın sınanan mekanizması bu koşuda çalışmıyordu; sürdürmek EXP_NAV_059'un aynısını tekrar sınamak olurdu. Hiçbir ölçüt verisi değerlendirilmedi. Batarya, kaydedici ve sim PID ile kapatıldı (`sim_c1_stopped.log`).
+- **Neden (adayın kusuru):**
+  - 12.5 s'lik başlangıç bloğunda 5 Hz'de yaklaşık 60 ölçüm beklenir, yalnız 24'ü eşleşti.
+  - GLIM'in bir ölçüm zamanına ait pozu, ölçüm geldikten sonra yayımlanıyor (tarama işleme gecikmesi).
+  - Ölçüm geldiği anda eşleşmezse atılıyordu.
+- Düzeltme ayrı ön kayıtla EXP_NAV_061'de: ölçüm, GLIM pozu gelene kadar bekletiliyor.
