@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-10 (23:04)
+Son güncelleme: 2026-12-11 (07:15)
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,23 @@ Son güncelleme: 2026-12-10 (23:04)
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-11, 07:15) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+  - **EXP_NAV_055 sınırlı yay: alınmadı** (`23b8a8a`). OOM bekçisi temiz; c1'de rampa tepesi kilidi, B7 ve eve dönüş ulaşılamadı.
+  - **EXP_NAV_054 geçti, `develop`'a alındı** (`891e96a`, sonuç `3536a5d`):
+    - dağ 15/15 ve aralık ağzı takılması 0;
+    - çukur 5/5, yaklaşma 3/3, eğim 4/5, tarama 3/3, konum 3/3;
+    - tekler geçti; hendek sapma kuralıyla.
+  - **EXP_FULL_001, `3536a5d` üstünde geçmişe dönük tam sınama: A ✓, B ✓ (20/20), E ✗** (`d265dac`):
+    - B1 c1'de, c2'de de B7 ve eve dönüş kilitlendi; imza RPP "collision ahead".
+    - Güvenlik bütün görevlerde tuttu. "En iyi sürüm" ilan edilmedi.
+  - **Teşhis (probe057: rosbag + katman dökümleri):**
+    - NavFn planı ölümcül hücre merkezlerine 0.41 m'ye kadar yaklaşıyor. Global şişirme merkezden merkeze ölçüyor; dolgu 0.1 ile iç yarıçap 0.486 m.
+    - Yerel harita aynı hücreyi tam kare çiziyor, gerçek açıklık ≈ 0.32 m kalıyor. RPP'nin tam ayak izi kontrolü yarı genişlik 0.486 m ile haklı olarak çarpışma görüyor.
+    - Tarama katmanı fazladan engel çizmiyor.
+  - **Koşuyor: EXP_NAV_056**, global `footprint_padding` 0.1 → 0.3 + `rover_hazard` maske dolgusu 0.30:
+    - aday `feature/global-padding-056` `4064241`; ön kayıt `c67c54e`;
+    - `nav056` zinciri 07:15'ten beri; batarya ×3, G5, standart regresyon ve tekler.
+  - Sonra: geçerse EXP_FULL_002 (A/B/E yeniden).
 - Güncel (2026-12-10, 23:04) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
   - **Alınmayanlar (ön kayıtlı ölçütlerle):**
     - EXP_NAV_045 kaçış, ikinci ve son deneme: hendek sapma kuralı tutmadı; `escape_backup` aracı 0.4 m geri çekti. Geri kalan her şey geçti.

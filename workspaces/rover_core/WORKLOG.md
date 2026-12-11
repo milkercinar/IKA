@@ -1,5 +1,30 @@
 # Worklog - Rover Core
 
+## 2026-12-10 23:04 – 2026-12-11 07:15 - EXP_NAV_054 alındı; EXP_FULL_001 E düştü; RPP kilidi teşhisi; EXP_NAV_056 koşuyor
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- Çalışan: Oğuzhan Elmas
+- **EXP_NAV_055 sınırlı yay: alınmadı** (`23b8a8a`). OOM bekçisi temiz; c1'de rampa tepesi kilidi, B7 ve eve dönüş ulaşılamadı.
+- **EXP_NAV_054 geçti, `develop`'a alındı** (`891e96a`, sonuç `3536a5d`):
+  - dağ 15/15 ve aralık ağzı takılması 0;
+  - çukur 5/5, yaklaşma 3/3, eğim 4/5, tarama 3/3, konum 3/3;
+  - tekler geçti; hendek sapma kuralıyla.
+- **EXP_FULL_001, `3536a5d` üstünde geçmişe dönük tam sınama: A ✓, B ✓ (20/20), E ✗** (`d265dac`):
+  - B1 c1'de, c2'de de B7 ve eve dönüş kilitlendi; imza RPP "collision ahead".
+  - Güvenlik bütün görevlerde tuttu. "En iyi sürüm" ilan edilmedi.
+- **Teşhis (probe057: rosbag + katman dökümleri):**
+  - NavFn planı ölümcül hücre merkezlerine 0.41 m'ye kadar yaklaşıyor. Global şişirme merkezden merkeze ölçüyor; dolgu 0.1 ile iç yarıçap 0.486 m.
+  - Yerel harita aynı hücreyi tam kare çiziyor, gerçek açıklık ≈ 0.32 m kalıyor. RPP'nin tam ayak izi kontrolü yarı genişlik 0.486 m ile haklı olarak çarpışma görüyor.
+  - Tarama katmanı fazladan engel çizmiyor.
+- **Koşuyor: EXP_NAV_056**, global `footprint_padding` 0.1 → 0.3 + `rover_hazard` maske dolgusu 0.30:
+  - aday `feature/global-padding-056` `4064241`; ön kayıt `c67c54e`;
+  - `nav056` zinciri 07:15'ten beri; batarya ×3, G5, standart regresyon ve tekler.
+- Sonra: geçerse EXP_FULL_002 (A/B/E yeniden).
+- Düzenek notları:
+  - `ground_station_backend` zincirde broker olmadığı için koşmadı; broker açıkken ayrıca koşuldu ve geçti (`final/extra.sh`).
+  - `gateway_reconnect` kesinti düzeneğiyle tekrar koşuldu ve geçti.
+  - Bag `metadata.yaml`'sız kaldı; sqlite doğrudan okundu (`bagcheck3.py`, `planview.py`).
+
 ## 2026-12-10 19:36–23:04 - Kaçış, yay ve aynı-yan alınmadı; sınırlı yay EXP_NAV_055 koşuyor; dar geçit eki EXP_NAV_054 hazır
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"

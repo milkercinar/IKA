@@ -4,6 +4,52 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-10 23:04 – 2026-12-11 07:15 - EXP_NAV_054 alındı; EXP_FULL_001 E düştü; RPP kilidi teşhisi; EXP_NAV_056 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_056 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: onaylı adayları sınamak, düzeltmek, geçmişe dönük testlerle en iyi sürümü çıkarmak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `3124d7f`; queue11 sırası `nav055` → `nav054` → `final`.
+- Ayrıntılı yapılanlar:
+- **EXP_NAV_055 sınırlı yay: alınmadı** (`23b8a8a`). OOM bekçisi temiz; c1'de rampa tepesi kilidi, B7 ve eve dönüş ulaşılamadı.
+- **EXP_NAV_054 geçti, `develop`'a alındı** (`891e96a`, sonuç `3536a5d`):
+  - dağ 15/15 ve aralık ağzı takılması 0;
+  - çukur 5/5, yaklaşma 3/3, eğim 4/5, tarama 3/3, konum 3/3;
+  - tekler geçti; hendek sapma kuralıyla.
+- **EXP_FULL_001, `3536a5d` üstünde geçmişe dönük tam sınama: A ✓, B ✓ (20/20), E ✗** (`d265dac`):
+  - B1 c1'de, c2'de de B7 ve eve dönüş kilitlendi; imza RPP "collision ahead".
+  - Güvenlik bütün görevlerde tuttu. "En iyi sürüm" ilan edilmedi.
+- **Teşhis (probe057: rosbag + katman dökümleri):**
+  - NavFn planı ölümcül hücre merkezlerine 0.41 m'ye kadar yaklaşıyor. Global şişirme merkezden merkeze ölçüyor; dolgu 0.1 ile iç yarıçap 0.486 m.
+  - Yerel harita aynı hücreyi tam kare çiziyor, gerçek açıklık ≈ 0.32 m kalıyor. RPP'nin tam ayak izi kontrolü yarı genişlik 0.486 m ile haklı olarak çarpışma görüyor.
+  - Tarama katmanı fazladan engel çizmiyor.
+- **Koşuyor: EXP_NAV_056**, global `footprint_padding` 0.1 → 0.3 + `rover_hazard` maske dolgusu 0.30:
+  - aday `feature/global-padding-056` `4064241`; ön kayıt `c67c54e`;
+  - `nav056` zinciri 07:15'ten beri; batarya ×3, G5, standart regresyon ve tekler.
+- Sonra: geçerse EXP_FULL_002 (A/B/E yeniden).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}` (EXP_NAV_054 birleştirmesi); `workspaces/rover_core/experiments/{EXP_NAV_054,EXP_NAV_055,EXP_FULL_001}.md` (sonuçlar), `EXP_NAV_056.md` (yeni); `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`; bu dosya.
+  - Dal: `feature/global-padding-056` `4064241` (`rover_navigation/config/nav2_simulation.yaml`, `rover_hazard/config/hazard_simulation.yaml`).
+  - Repo dışı: `~/ika_r18_runs/{final,probe056,probe057,nav056}`; scratchpad `bagcheck3.py`, `planview.py`.
+- Kararlar ve contract etkisi:
+  - Kontrat değişmez.
+  - EXP_FULL_001 E düştüğü için "en iyi sürüm" ilan edilmedi; ölçütler değiştirilmedi.
+  - Global dolgu artışı daha tutucu bir planlama payı. Yerel dolgu, RPP ve araç kapıları 0.1'de kaldı; güvenlik zinciri gevşemedi.
+- Doğrulama:
+  - `rover_hazard` + `rover_survey` + `rover_navigation` 177/177 (`4064241`);
+  - doğrulayıcılar 6/6;
+  - sim sonuçları deney kayıtlarında.
+- Çalıştırılmayanlar: EXP_NAV_056 sürüyor; EXP_FULL_002 henüz ön kayıtta değil.
+- Git teslimi: `origin/develop`: `891e96a`, `3536a5d`, `24f6da0`, `d265dac`, `c67c54e`, `d426f08` ve bu kayıt. Aday dalda, `develop`'ta değil.
+- Handoff ve bağımlılıklar: yok. İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD:
+  - 0.3 dolgu, bölge maskesini 0.2 m büyütüyor; survey/tehlike tekleri bunu sınıyor.
+  - Rampa merkezinde global koridor bir hücreye iniyor.
+  - Rampa tepesi kilidinin (EXP_NAV_047/055) aynı nedenden olup olmadığı batarya sonuçlarıyla görülecek.
+- Sonraki adım: EXP_NAV_056 sonucu. Geçerse `develop`'a al ve EXP_FULL_002'yi ön kayda al; düşerse teşhis et.
+
 ## 2026-12-10 19:36–23:04 - Kaçış, yay ve aynı-yan alınmadı; sınırlı yay EXP_NAV_055 koşuyor; dar geçit eki EXP_NAV_054 hazır
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_055 koşuyor; sonra EXP_NAV_054 ve EXP_FULL_001).
