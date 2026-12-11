@@ -368,3 +368,64 @@ def test_still_for_counts_seconds_since_the_rover_stopped():
     assert abs(hold.still_for(4.9) - 4.0) < 1e-6
     hold.motion(5.0, (0.6, 0.0), 0.0)        # moves again
     assert hold.still_for(5.0) == 0.0
+
+
+class _Recorder:
+    def __init__(self):
+        self.fixes = []
+
+    def add(self, t, en, antenna, variance=None):
+        self.fixes.append((t, tuple(antenna)))
+        return None
+
+
+def _pairing_host():
+    from types import SimpleNamespace
+    host = SimpleNamespace(gnss=_Recorder(), gnss_pending=[], gnss_pair_wait_s=2.0, glim_history=[],
+                           gnss_lever=np.array([0.0, 0.0, 0.0, 1.0]), gnss_last=None,
+                           get_logger=lambda: SimpleNamespace(warn=lambda *a, **k: None))
+    host.pair_gnss = lambda: bridge.LioMapBridge.pair_gnss(host)
+    return host
+
+
+def _pose(x):
+    m = np.eye(4)
+    m[0, 3] = x
+    return m
+
+
+def test_gnss_fix_waits_for_the_lagging_glim_pose():
+    """EXP_NAV_060: GLIM's pose for a fix's time is published after the fix arrives; pairing on arrival skipped
+    most fixes. Every fix at 5 Hz now pairs with the GLIM pose (10 Hz, 0.3 s lag) at its own time."""
+    host = _pairing_host()
+    glim_t = np.arange(0.0, 10.0, 0.1)
+    fixes = np.arange(1.0, 9.0, 0.2)
+    gi = 0
+    for ft in fixes:
+        while gi < len(glim_t) and glim_t[gi] + 0.3 <= ft:   # poses published 0.3 s after their stamp
+            host.glim_history.append((glim_t[gi], _pose(glim_t[gi])))
+            host.pair_gnss()
+            gi += 1
+        host.gnss_pending.append((ft, np.zeros(2), None))
+        host.pair_gnss()
+    while gi < len(glim_t):
+        host.glim_history.append((glim_t[gi], _pose(glim_t[gi])))
+        host.pair_gnss()
+        gi += 1
+    assert len(host.gnss.fixes) == len(fixes)
+    assert all(abs(t - a[0]) < 0.06 for t, a in host.gnss.fixes)   # paired with the pose at its own time
+    assert [t for t, _ in host.gnss.fixes] == sorted(t for t, _ in host.gnss.fixes)
+
+
+def test_gnss_fix_is_skipped_when_glim_stays_silent():
+    host = _pairing_host()
+    host.glim_history.append((0.0, _pose(0.0)))
+    host.gnss_pending.append((1.0, np.zeros(2), None))
+    host.pair_gnss()
+    assert host.gnss_pending and not host.gnss.fixes             # waiting
+    host.gnss_pending.append((3.5, np.zeros(2), None))
+    host.pair_gnss()
+    assert len(host.gnss_pending) == 1 and not host.gnss.fixes   # 1.0 dropped (GLIM 3.5 s behind), 3.5 waits
+    host.glim_history.append((5.0, _pose(5.0)))
+    host.pair_gnss()
+    assert not host.gnss_pending and not host.gnss.fixes         # nearest pose 1.5 s away: skipped

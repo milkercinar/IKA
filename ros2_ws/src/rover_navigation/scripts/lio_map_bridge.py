@@ -617,6 +617,8 @@ class LioMapBridge(Node):
         self.gnss_lever = None               # gnss_link in base_link (static TF), metres
         self.glim_history = []               # (stamp s, map -> base_link before the GNSS offset)
         self.gnss_last = None
+        self.gnss_pending = []               # (stamp s, east/north, variance) waiting for GLIM's pose (EXP_NAV_060)
+        self.gnss_pair_wait_s = 2.0
         if bool(self.declare_parameter("gnss_correction", False).value):
             self.gnss = GnssAnchor(
                 sigma_m=float(self.declare_parameter("gnss_sigma_m", 0.5).value),
@@ -740,22 +742,37 @@ class LioMapBridge(Node):
             self.gnss_lever = np.array([t.x, t.y, t.z, 1.0])
         if self.gnss_ref is None:
             self.gnss_ref = (msg.latitude, msg.longitude)
-        if not self.glim_history:
-            return
-        stamps = np.array([h[0] for h in self.glim_history])
-        i = int(np.argmin(np.abs(stamps - stamp)))
-        if abs(stamps[i] - stamp) > 0.15:
-            return  # no GLIM pose at this time (silence, start): skip the fix
-        antenna = (self.glim_history[i][1] @ self.gnss_lever)[:2]
         en = enu_of(msg.latitude, msg.longitude, *self.gnss_ref)
         variance = None
         if msg.position_covariance_type != NavSatFix.COVARIANCE_TYPE_UNKNOWN:
             variance = 0.5 * (msg.position_covariance[0] + msg.position_covariance[4])
             variance = variance if variance > 0.0 else None
-        event = self.gnss.add(stamp, en, antenna, variance)
-        if event:
-            self.get_logger().warn(event)
-        self.gnss_last = stamp
+        self.gnss_pending.append((stamp, en, variance))
+        self.pair_gnss()
+
+    def pair_gnss(self):
+        """Pair the waiting fixes with GLIM's pose at their time. EXP_NAV_060: GLIM's pose for a fix's time is
+        published after the fix arrives (scan processing lag), so pairing on arrival skipped ~60 % of the fixes
+        (24 paired in the 12.5 s start block at 5 Hz); a fix now waits up to gnss_pair_wait_s for a GLIM pose at or
+        after its time, then pairs with the nearest pose within 0.15 s or is skipped (silence, start)."""
+        newest = self.glim_history[-1][0] if self.glim_history else None
+        while self.gnss_pending:
+            stamp, en, variance = self.gnss_pending[0]
+            if newest is None or newest < stamp:
+                if self.gnss_pending[-1][0] - stamp > self.gnss_pair_wait_s or len(self.gnss_pending) > 50:
+                    self.gnss_pending.pop(0)   # no GLIM pose for this time within the wait: skip the fix
+                    continue
+                return                         # wait for GLIM's pose at this time
+            self.gnss_pending.pop(0)
+            stamps = np.array([h[0] for h in self.glim_history])
+            i = int(np.argmin(np.abs(stamps - stamp)))
+            if abs(stamps[i] - stamp) > 0.15:
+                continue  # no GLIM pose at this time (silence, start): skip the fix
+            antenna = (self.glim_history[i][1] @ self.gnss_lever)[:2]
+            event = self.gnss.add(stamp, en, antenna, variance)
+            if event:
+                self.get_logger().warn(event)
+            self.gnss_last = stamp
 
     def process_pending(self):
         # Never block in a callback: a waiting lookup starves /tf processing in
@@ -965,6 +982,7 @@ class LioMapBridge(Node):
     def publish_pose(self, stamp, map_to_base):
         if self.gnss is not None:
             self.glim_history = (self.glim_history + [(stamp.sec + stamp.nanosec * 1e-9, map_to_base.copy())])[-100:]
+            self.pair_gnss()
             map_to_base = map_to_base.copy()
             map_to_base[:2, 3] += self.gnss_offset
         pose = PoseWithCovarianceStamped()
