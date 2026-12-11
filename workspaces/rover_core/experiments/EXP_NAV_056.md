@@ -111,7 +111,7 @@
 - Ölçütler değişmedi. c1 verisi geçerli: aynı commit, aynı düzenek.
 - Zincir `RUNS="c2 c3"` ile c2'den sürdürüldü. İlk kısmın günlüğü: `chain_part1.log`.
 
-## Sonuç (2026-12-11 07:57, `nav056` `4064241`): düştü — aday alınmadı
+## Sonuç (2026-12-11 07:55, `nav056` `4064241`): düştü — aday alınmadı
 
 Değerlendirme: `~/ika_r18_runs/nav056/eval_bat.txt`. Zincir c2'den sonra 07:54'te erken durdu: G1 en fazla 16/18 olabilir.
 
