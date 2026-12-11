@@ -17,6 +17,6 @@ mask:
   # footprint's inscribed radius + this padding, then ring_min_value..99 out to
   # the circumscribed radius + padding. Radii come from navigation_footprint_xy_m
   # (sandbox_dimensions.yaml); the padding must equal nav2_simulation.yaml
-  # global_costmap footprint_padding (unit test).
-  footprint_padding_m: 0.10
+  # global_costmap footprint_padding (unit test). 0.10 -> 0.30 with it (EXP_NAV_056).
+  footprint_padding_m: 0.30
   ring_min_value: 50

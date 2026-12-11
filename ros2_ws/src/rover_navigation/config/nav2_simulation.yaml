@@ -247,7 +247,14 @@ global_costmap:
       # wide each side (hull 0.386). Unpadded, Nav2 routed through a ~1.0 m gap
       # between a box and a rock where the front gate cut forward motion and the
       # map gate cut the turn: the rover locked (EXP_SURVEY_003 attempt 13).
-      footprint_padding: 0.1
+      # EXP_NAV_056 (2026-12-11): 0.1 -> 0.3, global costmap only. The global inflation measures cell centre
+      # to cell centre at 0.2 m, so with 0.1 a cell 0.566 m from a lethal centre was free; NavFn's gradient
+      # path cut corners to 0.41 m. The local costmap draws the same 0.2 m cell as a full square at 0.05 m,
+      # its edge 0.1 m nearer, so RPP's full-footprint check (local padding 0.1, half width 0.486 m) saw a
+      # collision ahead on every retry of the same plan (probe057, EXP_FULL_001 E). 0.3 = 0.486 + half a
+      # cell + 0.1 m path slack. Openings <= 1.3 m are already closed (narrow_passage rules, EXP_NAV_054);
+      # 0.3 needs >= 1.4 m. The local costmap, RPP and rover_vehicle keep 0.1.
+      footprint_padding: 0.3
       plugins: [traversability_layer, obstacle_layer, inflation_layer]
       # R14 (ADR R14 dilim 1): suspected-hazard keep-out zones from rover_hazard;
       # the mask is lethal inside each zone, so global plans go around it.
