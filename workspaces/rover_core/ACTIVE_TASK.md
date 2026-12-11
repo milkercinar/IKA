@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-11 (07:15) — EXP_NAV_054 alındı; EXP_FULL_001'de E düştü (RPP "collision ahead" kilidi); teşhis probe057; düzeltme EXP_NAV_056 (global dolgu 0.3) koşuyor
+- Son güncelleme: 2026-12-11 (10:48) — EXP_NAV_056/057/058 alınmadı; rampa bandı konum kaymasıyla büyüyor; EXP_NAV_059 (dolgu 0.3 + GNSS başlangıç sabitlemesi) koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,21 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-11, 10:48) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+  - **EXP_NAV_056, global dolgu 0.3: alınmadı** (`a582abb`). G1 ≤ 16/18. c1 tam geçti; c2'de rampa ortasında RPP kilidi. Plato ve alçak zemin kilitleri görülmedi.
+  - **EXP_NAV_057, dolgu + SmoothPath: alınmadı** (`983cdd6`). G1 15/18: c1'de B1 plato kilidi, c3'te B5'ten sonra çukur bekleme kilidi.
+  - **EXP_NAV_058, dolgu + RPP bakış 1.0 m: alınmadı** (`dacd09a`). c1'de G1 4/18, erken durdu. B7 ve eve dönüşte plan rampayı kullanmadı. `wedge.py` 0 pencere buldu.
+  - **Teşhis (probe058/probe059 rosbag + katman dökümleri, çevrimdışı RPP yeniden hesabı):**
+    - Dolgu 0.3 ile global harita rampa koridorunu anlık görüntülerin %19–32'sinde kapatıyor.
+    - Rampayı daraltan, kenarlardaki ölümcül bantların koşu boyunca büyümesi. probe059 c2'de x −7'de bantlar arası 2.4 m'den 1.6 m'ye indi.
+    - Neden konum kayması: rampa kenarı farklı geçişlerde farklı yere yazılıyor; yer tahmini dış zemine çekiliyor, rampa yüzeyi 0.38 m'lik engel gibi görünüyor.
+    - Konum hatası ortancası koşudan koşuya 0.12–0.65 m. GNSS başlangıç sabitlemesi (EXP_LOC_007) aynı ortamda 0.09–0.11 m ölçmüştü.
+  - **Koşuyor: EXP_NAV_059** = dolgu 0.3 (`4064241`) + GNSS başlangıç sabitlemesi (`6a0f30a` cherry-pick):
+    - aday `feature/gnss-pad-059` `5d63bcb`; ön kayıt `a8a0f25`; birim 186/186, doğrulayıcılar 6/6;
+    - ölçütler EXP_NAV_058 ile aynı + L1 (her batarya koşusunda konum hatası ortanca ≤ 0.20 m, p95 ≤ 0.45 m);
+    - `nav059` zinciri 10:48 itibarıyla koşuyor (10:47'de başladı).
+  - Düzenek: probe057/probe059/nav058'den kalan üç `ros2 bag record` süreci PID ile durduruldu. probe059 `bag_c2`'nin 10:15 sonrası nav058 verisi; çözümlemede ayrıldı.
+  - Sonra: geçerse `develop` + EXP_FULL_002 (A/B/E). Düşerse rampa bandının kendisi (yer tahmini kenar dışına çekilmesin) mapping tarafında aday olur.
 - Güncel (2026-12-11, 07:15) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
   - **EXP_NAV_055 sınırlı yay: alınmadı** (`23b8a8a`). OOM bekçisi temiz; c1'de rampa tepesi kilidi, B7 ve eve dönüş ulaşılamadı.
   - **EXP_NAV_054 geçti, `develop`'a alındı** (`891e96a`, sonuç `3536a5d`):

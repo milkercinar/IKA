@@ -1,5 +1,24 @@
 # Worklog - Rover Core
 
+## 2026-12-11 07:15–10:48 - EXP_NAV_056/057/058 alınmadı; rampa bandı konum kaymasından; EXP_NAV_059 koşuyor
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- Çalışan: Oğuzhan Elmas
+- **EXP_NAV_056, global dolgu 0.3: alınmadı** (`a582abb`). G1 ≤ 16/18. c1 tam geçti; c2'de rampa ortasında RPP kilidi. Plato ve alçak zemin kilitleri görülmedi.
+- **EXP_NAV_057, dolgu + SmoothPath: alınmadı** (`983cdd6`). G1 15/18: c1'de B1 plato kilidi, c3'te B5'ten sonra çukur bekleme kilidi.
+- **EXP_NAV_058, dolgu + RPP bakış 1.0 m: alınmadı** (`dacd09a`). c1'de G1 4/18, erken durdu. B7 ve eve dönüşte plan rampayı kullanmadı. `wedge.py` 0 pencere buldu.
+- **Teşhis (probe058/probe059 rosbag + katman dökümleri, çevrimdışı RPP yeniden hesabı):**
+  - Dolgu 0.3 ile global harita rampa koridorunu anlık görüntülerin %19–32'sinde kapatıyor.
+  - Rampayı daraltan, kenarlardaki ölümcül bantların koşu boyunca büyümesi. probe059 c2'de x −7'de bantlar arası 2.4 m'den 1.6 m'ye indi.
+  - Neden konum kayması: rampa kenarı farklı geçişlerde farklı yere yazılıyor; yer tahmini dış zemine çekiliyor, rampa yüzeyi 0.38 m'lik engel gibi görünüyor.
+  - Konum hatası ortancası koşudan koşuya 0.12–0.65 m. GNSS başlangıç sabitlemesi (EXP_LOC_007) aynı ortamda 0.09–0.11 m ölçmüştü.
+- **Koşuyor: EXP_NAV_059** = dolgu 0.3 (`4064241`) + GNSS başlangıç sabitlemesi (`6a0f30a` cherry-pick):
+  - aday `feature/gnss-pad-059` `5d63bcb`; ön kayıt `a8a0f25`; birim 186/186, doğrulayıcılar 6/6;
+  - ölçütler EXP_NAV_058 ile aynı + L1 (her batarya koşusunda konum hatası ortanca ≤ 0.20 m, p95 ≤ 0.45 m);
+  - `nav059` zinciri 10:48 itibarıyla koşuyor (10:47'de başladı).
+- Düzenek: probe057/probe059/nav058'den kalan üç `ros2 bag record` süreci PID ile durduruldu. probe059 `bag_c2`'nin 10:15 sonrası nav058 verisi; çözümlemede ayrıldı.
+- Sonra: geçerse `develop` + EXP_FULL_002 (A/B/E). Düşerse rampa bandının kendisi (yer tahmini kenar dışına çekilmesin) mapping tarafında aday olur.
+
 ## 2026-12-10 23:04 – 2026-12-11 07:15 - EXP_NAV_054 alındı; EXP_FULL_001 E düştü; RPP kilidi teşhisi; EXP_NAV_056 koşuyor
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
