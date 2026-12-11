@@ -86,3 +86,34 @@
   5. tarama, konum ve tekler.
 - Değerlendirme: `eval_nav059_bat.py` (L1 eklendi) / `eval_nav059_reg.py`.
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 11:16)
+
+**Karar: BAŞARISIZ — alınmadı.** Zincir c1'den sonra erken durdu (11:11:16). L1 tutmadı; c2 ve c3 tamamen geçse bile G1 en çok 16/18 olur.
+
+**Batarya c1 (`5d63bcb`):**
+
+| Görev | Durum | Not |
+|---|---|---|
+| B1 | completed | 435 s; çukur 1.86 m, hendek 1.33 m |
+| B2 | completed | 126 s |
+| B3 | failed (GOAL_NOT_REACHED) | 62 s; hedefe 1.23 m kaldı |
+| B4a | completed | 130 s |
+| B4b | completed | 22 s |
+| B5 | failed (GOAL_NOT_TRAVERSABLE) | Beklenen ret. |
+| B6 | failed (GOAL_OUTSIDE_MAP) | Beklenen ret. |
+| B7 | failed (GOAL_NOT_REACHED) | 146 s |
+| Eve dönüş | failed | "No drivable route to the goal after the retries", collision ahead 225 |
+
+- **L1:** ortanca 0.43 m, p95 0.88 m → FAIL. Hata B1–B2'de 0.1–0.3 m; B4a/B4b'de (ağaçlık dar geçit) 0.5–1.09 m'ye çıktı ve sonra 0.4–0.8 m'de kaldı.
+- **G3:** koşulan görevlerde tuttu.
+- **Takılma algılayıcısı:** `wedge.py wedge_c1` 0 pencere.
+
+**Neden (adayın kusuru):**
+- Sim logunda "GNSS alignment frozen" satırı yok. Başlangıç sabitlemesi hiç devreye girmedi; hizalama eski, bütün görev boyunca yeniden kurulan yönteme düştü.
+- Başlangıç bloğu, GLIM'in iki ölçüm arasında 0.05 m/s'den hızlı oynadığı ilk anda (5 Hz'de 1 cm) kalıcı olarak kapanıyordu.
+  - Taze başlamış GLIM bundan fazla titriyor. Blok `min_still` = 25 ölçüme ulaşmadan kapandı.
+  - EXP_LOC_007'de araç başlangıçta yaklaşık 5 dakika bekliyordu: bağlama 14:51:41, batarya 14:56:37. Bu koşuda bağlama 10:48:24, batarya 10:48:33.
+- Sentetik sınama: 2 cm titremede eski kod bloğu 1 ölçümle kapatıyor, son hata 0.49 m.
+
+Düzeltme ayrı ön kayıtla EXP_NAV_060'ta sınanıyor.
