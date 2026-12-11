@@ -101,3 +101,13 @@ EXP_NAV_065 ile aynı:
 **Sonraki adım:** bis066 tanı sondası. Eğim ×3 şu üçünde koşar: `develop` (kod `497670f`), `db375cd` (yalnız GNSS) ve `c9ca05f` (+ bekleme noktası + yay süpürmesi), hepsi `ROS_LOCALHOST_ONLY=1` ile. Sonuca göre aday düzeltilir ve yeni ön kayıt yapılır.
 
 Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
+
+### bis066 tanı sondası sonucu (2026-12-11 20:46, `date`)
+
+Yalnız eğim testi, katman dökümü yok, `ROS_LOCALHOST_ONLY=1`:
+- `develop` (kod `497670f`): 2/2. Bir koşu, koruma kontrolü benim kabuk komutumu yakaladığı için "NOT_RUN" oldu; yeniden koşuluyor.
+- `db375cd`: 3/3.
+- `c9ca05f`: 5/5.
+- `235dfcc`: 4/4.
+
+Ayak hedefi her koşuda başarılı. Düşüş tek başına tekrarlanmadı. Devamı EXP_NAV_067'de, sıkılaştırılmış eşikle.
