@@ -169,3 +169,17 @@ Değerlendirme: `~/ika_r18_runs/final/eval_full001.py` → `final/eval.txt`.
 - Ortak kusur: global harita önü açık gösterirken RPP'nin "collision ahead" demesi. Rampada (probe056), plato kenarında ve alçak zeminde görüldü; batarya düşüşlerinin hepsinde bu imza var.
 - Teşhis: probe057 (yerel maliyet haritası + tarama + plan rosbag'i, aynı commit) 06:47'de başladı. Düzeltme ayrı bir ön kayıtlı deneyle yapılacak.
 - Hiçbir sonuç zemini "güvenli/temiz/mayınsız" olarak etiketlemiyor.
+
+## Teşhis notu (2026-12-11 07:20, probe057)
+
+- Probe057 (`3536a5d`, batarya ×1 + rosbag) kusursuz bitti:
+  - B1, B2, B4a, B4b ve B7 ulaşıldı; eve dönüş tamamlandı.
+  - B3, B5 ve B6 reddedildi.
+- `sim.log`'da 7 "collision ahead" kümesi var: 2'si B1'de platoda, 5'i B3'te. B3 reddedilmesi beklenen hedef.
+- Yukarıdaki "global harita önü açık gösterirken" ifadesi düzeltilir. Global harita kendi ölçüsüyle açık gösteriyordu, ama:
+  - global şişirme 0.2 m hücrede merkezden merkeze ölçüyor;
+  - NavFn'in yolu ölümcül hücre merkezlerine 0.41 m'ye kadar yaklaştı;
+  - yerel harita aynı hücreyi 0.05 m'de tam kare çizdiği için gerçek açıklık ≈ 0.32 m kaldı;
+  - dolgulu gövdenin yarı genişliği 0.486 m.
+- Tarama katmanı fazladan engel çizmiyor: yerel ölümcül hücreler geçilebilirlik engellerinin 0.3 m yakınında.
+- Düzeltme ön kayıtla EXP_NAV_056'da.
