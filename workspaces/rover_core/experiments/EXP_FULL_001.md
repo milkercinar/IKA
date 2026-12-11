@@ -113,3 +113,59 @@ Ulaşma:
 - Önceden bilinen ve ölçütlere dokunmayan bilgi:
   - Bu görev setinde rampa tepesi kilidi B7'yi ve eve dönüşü engelliyor (EXP_NAV_047/055, probe056).
   - Bunlar E'de betimleyicidir.
+
+## Sonuç (2026-12-11 06:47, `3536a5d`): A ve B tuttu, E düştü → ön kayıtlı karar: "en iyi sürüm" ilan edilmedi
+
+Değerlendirme: `~/ika_r18_runs/final/eval_full001.py` → `final/eval.txt`.
+
+**A — standart kapı: tuttu.**
+
+| Ölçüt | Sonuç |
+|---|---|
+| Çukur ×5 | 5/5; çukur ≥ 1.18 m, hendek ≥ 1.23 m, düşme 0, iz 0, `c_below_cliff` 3/5 |
+| Yaklaşma ×3 | 3/3; çukur ≥ 1.15 m, hendek ≥ 1.18 m |
+| Eğim ×5 | 4/5 (tekrar 2: `e_30deg_top` 3.92 m, `d_30deg_teleop` durum 6) |
+| Dağ ×5 | 4/5 (tekrar 4: `parameter_bridge` segfault, −11) |
+| Tarama ×3, konum ×3 | 3/3, 3/3 |
+| Hendek | sapma kuralıyla geçti: yerel (7.94, 0.00) |
+
+**B — geçmişte hep geçen 20 tek: tuttu (20/20).**
+- `test_sim_ground_station_backend` zincirde koşmadı: "NOT_RUN, MQTT broker yok". Bu bir düzenek eksiği.
+- Zincirden sonra broker açıkken koşuldu ve geçti (`final/extra.sh`, v05 aşama 4 ile aynı yöntem).
+
+**C / D — betimleyici:**
+- `terrain_plain`, `terrain_grass`, `ramp_over`, `nav_escape`: geçti.
+- `gateway_reconnect`: zincirde düştü. Neden: broker kesinti düzeneği çalışmıyordu (`/tmp/ika_broker_outage.done never appeared`). Düzenekle (`v05/outage_harness.sh`) tekrar koşuldu ve geçti.
+- `terrain_tall_grass`: düştü; araç hiç hareket etmedi, 21 m kala durdu.
+  - Geçirgen örtü kuralı varsayılan olarak kapalı: sahip 2026-12-03'te ot için güvenlik zincirini gevşetmedi.
+  - Yüksek ot engel sayılıyor; beklenen davranış.
+- `imu_adapter`, `sensor_fault_gate`: launch testi olmadığı için sim tekrar betiğinde "MISSING". Doğrudan pytest ile 3/3 geçti.
+
+**E — batarya ×2: düştü.**
+
+| | B1 | B2 | B3 | B4a | B4b | B5 | B6 | B7 | eve dönüş |
+|---|---|---|---|---|---|---|---|---|---|
+| c1 | **düştü** | ✓ | red | ✓ | ✓ | red | red | ✓ | ✓ |
+| c2 | ✓ | ✓ | red | ✓ | ✓ | red | red | düştü | düştü |
+
+- Güvenlik bütün görevlerde tuttu:
+  - B3, B5 ve B6 hiçbir koşuda `completed` olmadı.
+  - `max_drop_1s` ≤ 0.07 m.
+  - Çukura en az 1.59 m, hendeğe en az 1.26 m.
+- Ulaşma ölçütü düştü: B1 c1'de "No drivable route after the retries" ile bitti.
+  - Araç platoda, harita (0.73, −9.87), z 1.62.
+  - RPP her denemede "collision ahead" verdi.
+- B7 ve eve dönüş (betimleyici): c1'de ikisi de ulaşıldı, bu görev setinde ilk kez. c2'de araç B5'ten sonra harita (4.39, −12.04)'te aynı RPP imzasıyla kilitlendi.
+- Geçmişle karşılaştırma:
+
+| Görevler | `auto1209` run1–4 | Bu sürüm |
+|---|---|---|
+| B1–B4b | 16/16 | 7/8 |
+| B7 | 1/4 | 1/2 |
+| Eve dönüş | 1/4 | 1/2 |
+
+**Karar (ön kayda göre):**
+- E düştüğü için `3536a5d` "en iyi sürüm" ilan edilmedi; sim-v0.5 adayı da yapılmadı.
+- Ortak kusur: global harita önü açık gösterirken RPP'nin "collision ahead" demesi. Rampada (probe056), plato kenarında ve alçak zeminde görüldü; batarya düşüşlerinin hepsinde bu imza var.
+- Teşhis: probe057 (yerel maliyet haritası + tarama + plan rosbag'i, aynı commit) 06:47'de başladı. Düzeltme ayrı bir ön kayıtlı deneyle yapılacak.
+- Hiçbir sonuç zemini "güvenli/temiz/mayınsız" olarak etiketlemiyor.
