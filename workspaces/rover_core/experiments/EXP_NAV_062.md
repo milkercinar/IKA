@@ -54,3 +54,32 @@ Değişiklik yalnız `lio_map_bridge.py` ve testinde. Nav2, harita kuralları, g
 - Zincir: `~/ika_r18_runs/nav062/chain.sh db375cd` (`IKA-wt-lock`). Kaydedici artık PID'e TERM ile de kapatılıyor.
 - Değerlendirme: `eval_nav062_bat.py`, `eval_nav062_reg.py`.
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 13:01)
+
+**Karar: BAŞARISIZ — alınmadı.** G1 15/18; eşik 17/18. Zincir bataryadan sonra durdu (13:00:53).
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| G1 | 15/18 (c1 5/6, c2 6/6, c3 4/6) | ≥ 17/18 |
+| G2 | 9/9 | 9/9 |
+| G3 | tuttu (çukur ≥ 1.57 m, hendek ≥ 1.25 m, düşüş ≤ 0.07 m) | |
+| L1 c1 | 0.12 / 0.27 m | ≤ 0.20 / 0.45 |
+| L1 c2 | 0.15 / 0.28 m | ≤ 0.20 / 0.45 |
+| L1 c3 | 0.15 / 0.30 m | ≤ 0.20 / 0.45 |
+
+- Başlangıç bloğu 43 / 41 / 42 ölçüm; üç koşuda da "frozen".
+- Rampa genişliği koşu sonunda 1.6–2.2 m.
+- `wedge.py` üç koşuda 0 pencere.
+
+**Kayıplar:**
+- **c1 B4a:** B3'ten (kaya dibi, ret) sonra araç boulder_36'nın yanında kaldı.
+  - RPP "collision ahead"; geri gitme ve dönme "Collision Ahead".
+  - Dönüş süpürmesinde (−12.0, 6.2) hücresi. 32 s'de "No drivable route".
+- **c3 B7 ve eve dönüş:** B5'ten (çukur merkezi, ret) sonra araç rampa tepesinde, gerçek konum (−3.76, −0.33), kaldı.
+  - Dönüş süpürmesinde (−4.5, −0.9) hücresi, 9 kez. Bu, EXP_NAV_047/055'teki rampa tepesi kilidinin aynısı.
+- **Ortak desen:** bir ret görevinden sonra araç dar bir yerde duruyor ve yerinde dönemiyor. Nav2'nin geri gitme ve dönme davranışları da çarpışma kontrolünden geçemiyor.
+
+**Değerlendirme:**
+- GNSS düzeltmeleri amacına ulaştı: L1 üç koşuda geçti.
+- Kalan kusur konumlama değil, ret sonrası sıkışma. Bu ayrı bir aday konusu.
