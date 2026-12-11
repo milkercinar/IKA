@@ -125,10 +125,15 @@ controller_server:
     FollowPath:
       plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
       desired_linear_vel: 0.4
-      lookahead_dist: 0.8
-      min_lookahead_dist: 0.5
+      # EXP_NAV_058 (2026-12-11): lookahead 0.8 / min 0.5 / time 1.5 -> 1.0 / 1.0 / 2.5 (R8 start values, never tuned).
+      # Pure pursuit curvature ~ 2 e / L^2: with L 0.5-0.6 m a 0.2-0.3 m offset of the 0.2 m grid plan became a
+      # ~0.5 m radius arc; RPP projects that arc with the padded 1.5 m footprint and a corner swung into the ramp
+      # edge or the pit stand-off cells: "collision ahead" on every retry (probe058/059). Re-running RPP's decision
+      # and collision projection on the recorded poses: 229 -> 60 projected collisions (L >= 1.0 m).
+      lookahead_dist: 1.0
+      min_lookahead_dist: 1.0
       max_lookahead_dist: 1.5
-      lookahead_time: 1.5
+      lookahead_time: 2.5
       use_velocity_scaled_lookahead_dist: true
       transform_tolerance: 0.3
       # Measured on the simulated tracks (EXP_SURVEY_003, commands straight to
