@@ -99,3 +99,14 @@
 - Değerlendirme: `eval_nav056_bat.py` / `eval_nav056_reg.py` (EXP_NAV_055'inkilerin kopyası, tekler listesi genişletildi).
 - Bir anda tek Gazebo.
 - Teşhis araçları: `probe057/` (rosbag, katman dökümleri). Betikler: scratchpad `bagcheck3.py`, `planview.py`.
+
+## Düzenek notu (2026-12-11 07:36)
+
+- Zincir c1'den sonra 07:35'te "ölçüt düştü" diyerek erken durdu. Oysa c1'in sonucu: G1 6/6, G2 3/3, eşikler tuttu.
+- Neden düzenek hatası: ara kontrol, değerlendiricinin "G3 False" satırına bakıyordu. Değerlendirici bu satırı koşulmamış c2/c3 eksik olduğu için yazıyor. Aynı yan etki EXP_NAV_055 sonucunda not edilmişti.
+- Düzeltme:
+  - Değerlendirici ayrıca "G3 measured so far" satırını yazıyor. Bu satır eşikleri yalnız var olan koşular üzerinden hesaplıyor.
+  - Ara kontrol bu satıra bakıyor.
+  - Son karar, eksik koşuyu yine düşüş sayıyor.
+- Ölçütler değişmedi. c1 verisi geçerli: aynı commit, aynı düzenek.
+- Zincir `RUNS="c2 c3"` ile c2'den sürdürüldü. İlk kısmın günlüğü: `chain_part1.log`.
