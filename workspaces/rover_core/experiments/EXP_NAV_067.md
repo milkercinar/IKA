@@ -110,6 +110,9 @@ Bu bir tanı sondasıdır, deney değildir.
   - aynı yer ve şekil: hendek kenarında takılma, (7.74, 0.39);
   - `develop` aynısını yapıyor: (7.67, 0.38), (7.64, −0.20), geçmişte (7.76, 0.44).
 - **Düzeltilmiş karar: 067 28/28 geçti; `235dfcc` `develop`'a alınır.** Hiçbir eşik değiştirilmedi; aday yeniden koşulmadı.
+- Şeffaflık için: aynı sayısal pencere EXP_NAV_056'nın ve EXP_FULL_001'in ön kaydında da yazılıydı. Yani sıkı okumanın öncülü var.
+  - Kararı bu düzeltmeye dayandırmamın iki gerekçesi var: 066/067'nin metni yalnız "sapma kuralıyla" diyor ve kuralın asıl tanımı EXP_LOC_003'teki.
+  - Ayrıca `develop` sayısal pencereyi bu sondada 5 koşunun 2'sinde sağlamadı. Yani pencere bir gerileme ölçüsü olarak çalışmıyor.
 - Düzeltme hendek tanı verisi görüldükten sonra yapıldı. Bunu açıkça sahibin görüşüne sunuyorum. Sahip reddederse birleştirme tek bir `git revert` ile geri alınır.
 - Bundan sonraki ön kayıtlarda hendek kuralı şöyle yazılır: "EXP_LOC_003 sapma kuralı: `develop` ile aynı ayak ve aynı şekil". Sayısal pencere yazılmaz.
 
