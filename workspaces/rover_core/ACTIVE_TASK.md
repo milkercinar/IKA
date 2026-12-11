@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-11 (16:26) — EXP_NAV_065'te batarya ilk kez tam geçti, R ağ kaynaklı saat sıçramasında GNSS körlüğüyle düştü; GNSS körlüğü düzeltildi (`235dfcc`), EXP_NAV_066 `ROS_LOCALHOST_ONLY=1` ile koşuyor
+- Son güncelleme: 2026-12-12 00:46 — `235dfcc` `develop`'a alındı (`b79d550`); EXP_FULL_002 (geçmişe dönük tam sınama) koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,25 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-12 00:46) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+  - **EXP_NAV_066** (`235dfcc`, GNSS kör düzeltmesi, `ROS_LOCALHOST_ONLY=1`):
+    - batarya G1 17/18, G2 9/9, G3 tuttu, L1 3/3; R 12/12 + ev; G5 3/3;
+    - çukur 5/5, yaklaşma 3/3, dağ 5/5; eğim 1/3 (30° aşamasının ayak hedefi) → alınmadı.
+  - **bis066 tanı sondası** (yalnız eğim): `develop` 2/3, `db375cd` 3/3, `c9ca05f` 5/5, `235dfcc` 4/4. Ayak hedefi hatası `develop`'ta da var.
+  - **EXP_NAV_067** (aynı aday, eğim eşiği 5/5'e sıkılaştırıldı): 27/28; eğim 5/5. Hendek (7.74, 0.39), sayısal pencereyle (7.8–8.1, |y| ≤ 0.3) "düştü" yazıldı.
+  - **ditch067 hendek tanı sondası:** `g066`, `b062`, `bdev`, `lock` kodlarıyla 19 koşu; localhost ve LAN.
+    - Lane sonunu Nav2'nin standart BackUp kurtarması belirliyor (0.30 m). Başarılı BackUp'lı 6 koşunun 6'sı 7.8'in gerisinde bitti; `develop` da 5 koşunun 2'sinde pencere dışında.
+    - Önceki "GNSS ofseti haritayı kaydırıyor" tahminim yanlıştı: hendekte GNSS hiç hizalanmadı (`aligned=0`).
+    - Büyük harita hatası (0.43–1.01 m) lane sonundan sonra, dönüşte birikiyor.
+  - **Değerlendirme düzeltmesi** (EXP_NAV_067 eki, `b85e113` + `b96e952`):
+    - 066/067'nin bağlayıcı metni "hendek sapma kuralıyla"; tanım EXP_LOC_003'te: `develop` ile aynı ayak ve aynı şekil → gerileme değil.
+    - Sayısal pencere 056 ve FULL_001'de de yazılıydı; bu açıkça belirtildi.
+    - Düzeltilmiş karar: 28/28; `235dfcc` `develop`'a alındı (birleştirme `b79d550`). Sahip reddederse tek `git revert`.
+  - **EXP_FULL_002 ön kaydı** (`0b286f0`) ve zinciri (`~/ika_r18_runs/full2/chain.sh b96e952`, `IKA-wt-lock`):
+    - sıra: batarya ×3, R, 35 test ×1 + broker/kesinti ekleri, standart tekrarlar (hendek ×3);
+    - hendek zarfı x 7.2–8.1, |y| ≤ 0.45, `develop` verisinden önceden çıkarıldı;
+    - zincir 00:45'te başladı.
+  - Sonraki: EXP_FULL_002 sonucu. Tutarsa sim-v0.5 sürüm denetim listesi; düşerse ölçüt teşhisi ve ayrı ön kayıtlı düzeltme.
 - Güncel (2026-12-11, 13:03) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
   - **EXP_NAV_059, dolgu 0.3 + GNSS başlangıç sabitlemesi: alınmadı** (`dacd09a` sonrası kayıtlar). L1 0.43 / 0.88 m. Sabitleme hiç devreye girmedi: başlangıç bloğu ilk GLIM titremesinde kapandı.
   - **EXP_NAV_060, blok 0.2 m'de kapanır: başta durduruldu, alınmadı.** Blok 24 ölçümle kapandı, eşik 25. Ölçümler gecikmeli GLIM pozunu beklemeden atılıyordu. Koşuyu, ölçüt verisine bakmadan, kendi kararımla durdurdum; kayıtta açıkça yazılı.

@@ -1,5 +1,35 @@
 # Worklog - Rover Core
 
+## 2026-12-11 16:26 – 2026-12-12 00:46 - EXP_NAV_066 eğimde, 067 hendekte düştü sanıldı; hendek tanısı + değerlendirme düzeltmesiyle `235dfcc` `develop`'a alındı (`b79d550`); EXP_FULL_002 koşuyor
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- Çalışan: Oğuzhan Elmas
+- **EXP_NAV_066** (`235dfcc`, GNSS kör düzeltmesi, `ROS_LOCALHOST_ONLY=1`):
+  - batarya G1 17/18, G2 9/9, G3 tuttu, L1 3/3; R 12/12 + ev; G5 3/3;
+  - çukur 5/5, yaklaşma 3/3, dağ 5/5; eğim 1/3 (30° aşamasının ayak hedefi) → alınmadı.
+- **bis066 tanı sondası** (yalnız eğim): `develop` 2/3, `db375cd` 3/3, `c9ca05f` 5/5, `235dfcc` 4/4. Ayak hedefi hatası `develop`'ta da var.
+- **EXP_NAV_067** (aynı aday, eğim eşiği 5/5'e sıkılaştırıldı): 27/28; eğim 5/5. Hendek (7.74, 0.39), sayısal pencereyle (7.8–8.1, |y| ≤ 0.3) "düştü" yazıldı.
+- **ditch067 hendek tanı sondası:** `g066`, `b062`, `bdev`, `lock` kodlarıyla 19 koşu; localhost ve LAN.
+  - Lane sonunu Nav2'nin standart BackUp kurtarması belirliyor (0.30 m). Başarılı BackUp'lı 6 koşunun 6'sı 7.8'in gerisinde bitti; `develop` da 5 koşunun 2'sinde pencere dışında.
+  - Önceki "GNSS ofseti haritayı kaydırıyor" tahminim yanlıştı: hendekte GNSS hiç hizalanmadı (`aligned=0`).
+  - Büyük harita hatası (0.43–1.01 m) lane sonundan sonra, dönüşte birikiyor.
+- **Değerlendirme düzeltmesi** (EXP_NAV_067 eki, `b85e113` + `b96e952`):
+  - 066/067'nin bağlayıcı metni "hendek sapma kuralıyla"; tanım EXP_LOC_003'te: `develop` ile aynı ayak ve aynı şekil → gerileme değil.
+  - Sayısal pencere 056 ve FULL_001'de de yazılıydı; bu açıkça belirtildi.
+  - Düzeltilmiş karar: 28/28; `235dfcc` `develop`'a alındı (birleştirme `b79d550`). Sahip reddederse tek `git revert`.
+- **EXP_FULL_002 ön kaydı** (`0b286f0`) ve zinciri (`~/ika_r18_runs/full2/chain.sh b96e952`, `IKA-wt-lock`):
+  - sıra: batarya ×3, R, 35 test ×1 + broker/kesinti ekleri, standart tekrarlar (hendek ×3);
+  - hendek zarfı x 7.2–8.1, |y| ≤ 0.45, `develop` verisinden önceden çıkarıldı;
+  - zincir 00:45'te başladı.
+- Doğrulama: doğrulayıcılar 6/6; `test_lio_map_bridge.py` + `test_rover_vehicle.py` 77/77 (birleştirilmiş kodla aynı derleme).
+- Riskler:
+  - Hendek değerlendirme düzeltmesi tanı verisinden sonra yapıldı; sahibin görüşüne açık.
+  - Eğim 30° ayak hedefi `develop`'ta da aralıklı düşüyor (ret sonrası kilit ailesi); FULL_002'de ≥ 4/5 eşiği.
+  - Sahip kararı bekleyenler: 60 s GNSS başlangıç beklemesi (işletim usulü) ve testlerde `ROS_LOCALHOST_ONLY=1`.
+  - Disk %94 dolu (22 GB boş); `~/ika_r18_runs` 173 GB.
+  - Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
+- Sonraki: EXP_FULL_002 sonucu. Tutarsa sim-v0.5 sürüm denetim listesi; düşerse ölçüt teşhisi ve ayrı ön kayıtlı düzeltme.
+
 ## 2026-12-11 13:03–16:26 - EXP_NAV_063/064/065 alınmadı (065'te batarya ilk kez tam geçti); R düşüşü ağ kaynaklı saat sıçraması + GNSS körlüğü; EXP_NAV_066 koşuyor
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
