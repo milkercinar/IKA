@@ -66,3 +66,38 @@ EXP_NAV_065 ile aynı:
 - Zincir: `~/ika_r18_runs/nav066/chain.sh 235dfcc` (`IKA-wt-g066`).
 - Değerlendirme: `eval_nav066_bat.py`, `eval_nav066_reg.py`, `jumps.py`.
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 19:08, `date`)
+
+**Karar: alınmadı.** Eğim testinde 3 koşudan 2'si düştü, ≥ 4/5 artık tutamaz. Zincir 19:06:52'de erken durdu; kalan regresyon ve tekler koşulmadı.
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| G1 | 17/18 (c1 6/6, c2 6/6, c3 5/6) | ≥ 17/18 |
+| G2 | 9/9 | 9/9 |
+| G3 | tuttu | |
+| L1 c1 / c2 / c3 | 0.12/0.24, 0.10/0.24, 0.10/0.24 m | ≤ 0.20 / 0.45 |
+| R | 12/12 + eve dönüş; "collision ahead" 2 | 12/12 + ev |
+| G5 | 3/3 | 3/3 |
+| Çukur | 5/5 | 5/5 |
+| Yaklaşma | 3/3 | 3/3 |
+| Dağ | 5/5 | ≥ 4/5 |
+| Eğim | 1 / 3 (1 ve 3 düştü) | ≥ 4/5 |
+
+**Düzenek denetimi:** sim zamanı sıçraması c1, c2, c3 ve R'de 0 (en büyük adım 0.04 s). `ROS_LOCALHOST_ONLY=1` ile taşıma kaybı yok.
+
+**Betimleyici:**
+- Başlangıç bloğu 240 / 241 / 240 ölçüm; hizalama donmuş.
+- "scan not fresh" 0.
+- Reddedilen düzeltme 1 / 1 / 1; GNSS yeniden açılma 0.
+- c3'teki B1 kaybı: NavFn "Failed to create a plan from potential" ve RPP "collision ahead" kilidi (14, −9) civarında. Konum kaynaklı değil.
+
+**Eğim düşüşü:**
+- 1. ve 3. koşuda 15° tırmanış ve dönüş başarılı; 30° aşamasının "ayak" hedefi (8.23, 12.0) iptal edildi (status 6).
+- Planlayıcı 33 kez yol bulamadı. RPP "collision ahead" 142 kez; ayrıca GLIM gözlenebilirlik 0.0 (dejenere) ve "turning sweep (8.9, 14.6)".
+- Geçmişte `develop`'ta ayak hedefi 16 koşudan 15'inde başarılıydı (nav044 9/10, nav054 5/5).
+- 062–066 adaylarının hiçbiri şimdiye kadar regresyona ulaşmamıştı. Bu yüzden gerilemenin hangi değişiklikten geldiği bilinmiyor.
+
+**Sonraki adım:** bis066 tanı sondası. Eğim ×3 şu üçünde koşar: `develop` (kod `497670f`), `db375cd` (yalnız GNSS) ve `c9ca05f` (+ bekleme noktası + yay süpürmesi), hepsi `ROS_LOCALHOST_ONLY=1` ile. Sonuca göre aday düzeltilir ve yeni ön kayıt yapılır.
+
+Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
