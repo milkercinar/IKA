@@ -170,7 +170,7 @@ Değerlendirme: `~/ika_r18_runs/final/eval_full001.py` → `final/eval.txt`.
 - Teşhis: probe057 (yerel maliyet haritası + tarama + plan rosbag'i, aynı commit) 06:47'de başladı. Düzeltme ayrı bir ön kayıtlı deneyle yapılacak.
 - Hiçbir sonuç zemini "güvenli/temiz/mayınsız" olarak etiketlemiyor.
 
-## Teşhis notu (2026-12-11 07:20, probe057)
+## Teşhis notu (2026-12-11 07:15, probe057)
 
 - Probe057 (`3536a5d`, batarya ×1 + rosbag) kusursuz bitti:
   - B1, B2, B4a, B4b ve B7 ulaşıldı; eve dönüş tamamlandı.
