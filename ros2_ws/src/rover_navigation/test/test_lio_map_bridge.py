@@ -385,6 +385,7 @@ def _pairing_host():
                            gnss_lever=np.array([0.0, 0.0, 0.0, 1.0]), gnss_last=None,
                            get_logger=lambda: SimpleNamespace(warn=lambda *a, **k: None))
     host.pair_gnss = lambda: bridge.LioMapBridge.pair_gnss(host)
+    host.remember_for_gnss = lambda stamp_s, m: bridge.LioMapBridge.remember_for_gnss(host, stamp_s, m)
     return host
 
 
@@ -429,3 +430,57 @@ def test_gnss_fix_is_skipped_when_glim_stays_silent():
     host.glim_history.append((5.0, _pose(5.0)))
     host.pair_gnss()
     assert not host.gnss_pending and not host.gnss.fixes         # nearest pose 1.5 s away: skipped
+
+
+def test_gnss_keeps_pairing_while_glim_corrections_are_rejected():
+    """EXP_NAV_065 R: after GLIM lost track every correction was rejected and no pose was published, so no fix
+    was paired and the GNSS offset never saw the EKF run 3.7 m off. The rejected branch now remembers the held
+    map -> odom x EKF pose: the fixes keep pairing with it, and the offset filter re-opens onto the error."""
+    host = _pairing_host()
+    host.gnss = bridge.GnssAnchor(start_translation=True)
+    t = np.arange(0.0, 200.0, 0.2)
+    truth_x = np.interp(t, [0, 20, 70, 120, 200], [0, 0, 25, 0, -2.0])    # stand, out and back, then 2 m west
+    held_x = np.interp(t, [0, 120, 200], [0, 0, 1.7]) + truth_x * (t <= 120)  # EKF runs east after GLIM is lost
+    held_x = np.where(t > 120, 1.7 * (t - 120) / 80.0, held_x)
+    rng = np.random.default_rng(3)
+    for k in range(len(t)):
+        pose = np.eye(4)
+        pose[0, 3] = held_x[k]
+        host.remember_for_gnss(t[k] + 0.05, pose)                    # published (t <= 120) or rejected (t > 120)
+        host.gnss_pending.append((t[k], np.array([truth_x[k], 0.0]) + rng.normal(0.0, 0.5, 2), None))
+        host.pair_gnss()
+    assert host.gnss.aligned and host.gnss.frozen
+    error = abs(held_x[-1] + host.gnss.offset[0] - truth_x[-1])
+    assert abs(held_x[-1] - truth_x[-1]) > 3.5 and error < 0.6
+
+
+def test_remembered_poses_keep_their_order():
+    host = _pairing_host()
+    host.remember_for_gnss(1.0, _pose(1.0))
+    host.remember_for_gnss(0.9, _pose(0.9))                              # older than the newest: ignored
+    host.remember_for_gnss(1.0, _pose(5.0))                              # same stamp: ignored
+    assert [h[0] for h in host.glim_history] == [1.0] and host.glim_history[0][1][0, 3] == 1.0
+
+
+def test_silent_glim_leaves_the_ekf_pose_for_the_gnss_pairing():
+    from types import SimpleNamespace
+    host = _pairing_host()
+    host.map_to_odom = _pose(10.0)
+    stamp = {"s": 3.0}
+
+    def lookup(target, source, when):
+        sec = int(stamp["s"])
+        return SimpleNamespace(header=SimpleNamespace(stamp=SimpleNamespace(sec=sec, nanosec=int((stamp["s"] - sec) * 1e9))),
+                               transform=SimpleNamespace(translation=SimpleNamespace(x=1.0, y=0.0, z=0.0),
+                                                         rotation=SimpleNamespace(x=0.0, y=0.0, z=0.0, w=1.0)))
+    host.tf_buffer = SimpleNamespace(lookup_transform=lookup)
+    host.glim_history.append((0.5, _pose(0.5)))
+    bridge.LioMapBridge.remember_while_glim_is_silent(host)              # 2.5 s without a bridge pose
+    assert host.glim_history[-1][0] == 3.0 and host.glim_history[-1][1][0, 3] == 11.0
+    stamp["s"] = 4.0
+    bridge.LioMapBridge.remember_while_glim_is_silent(host)              # 1.0 s after the last one: nothing
+    assert len(host.glim_history) == 2
+    host.gnss = None
+    stamp["s"] = 9.0
+    bridge.LioMapBridge.remember_while_glim_is_silent(host)              # without GNSS nothing is kept
+    assert len(host.glim_history) == 2

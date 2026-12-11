@@ -723,6 +723,7 @@ class LioMapBridge(Node):
 
     def on_timer(self):
         self.process_pending()
+        self.remember_while_glim_is_silent()
         if self.gnss is not None:
             self.gnss_offset = self.gnss_hold.step(self.gnss_offset, self.gnss.offset,
                                                    self.gnss_max_rate * self.timer_period)
@@ -812,6 +813,8 @@ class LioMapBridge(Node):
             self.dead_reckoning_from = xy.copy()
             if self.dead_reckoned_m <= self.dead_reckoning_max_m:
                 self.publish_pose(msg.header.stamp, self.map_to_odom @ odom_to_base)
+            else:
+                self.remember_for_gnss(glim_stamp, self.map_to_odom @ odom_to_base)
             self.get_logger().warn(
                 f"GLIM degenerate: correction held, EKF dead reckoning {self.dead_reckoned_m:.1f} m"
                 + ("" if self.dead_reckoned_m <= self.dead_reckoning_max_m else " (over the limit: no pose)"),
@@ -963,6 +966,7 @@ class LioMapBridge(Node):
                         f"holding the last one ({self.rejected} rejected)",
                         throttle_duration_sec=2.0,
                     )
+                    self.remember_for_gnss(glim_stamp, self.map_to_odom @ odom_to_base)
                     return
                 self.get_logger().warn(f"accepting a persistent map -> odom correction ({jump_m:.2f} m)")
                 if self.return_window_m > 0.0 and self.accepted_map_to_odom is not None:
@@ -979,10 +983,38 @@ class LioMapBridge(Node):
 
         self.publish_pose(msg.header.stamp, map_to_base)
 
+    def remember_for_gnss(self, stamp_s: float, map_to_base):
+        """The bridge's map pose before the GNSS offset at stamp_s, for pairing the GNSS fixes (pair_gnss).
+
+        EXP_NAV_065 R: GLIM lost track turning in place on the plateau under a 1.5 s scan lag; every later
+        correction (16-19 m, 133-179 deg) was rejected and, as rejections published no pose, no fix was paired
+        from then on. The EKF ran 3.7 m off (the rover believed it stood on the plateau's edge) and the GNSS
+        offset, blind, never corrected it: every turn was zeroed by the edge and all goals failed. The held
+        map -> odom x EKF pose is the pose map -> odom carries, so GNSS keeps bounding it whether GLIM's
+        correction is accepted, held, rejected or absent; /localization/pose is still published only as before
+        (its stamp means a current localization to the survey)."""
+        if self.gnss is None or (self.glim_history and stamp_s <= self.glim_history[-1][0]):
+            return
+        self.glim_history = (self.glim_history + [(stamp_s, map_to_base.copy())])[-100:]
+        self.pair_gnss()
+
+    def remember_while_glim_is_silent(self):
+        """Timer: with no bridge pose for gnss_pair_wait_s (GLIM silent or its poses dropped), the newest EKF
+        pose on the held map -> odom is remembered for the GNSS pairing (remember_for_gnss)."""
+        if self.gnss is None or self.map_to_odom is None:
+            return
+        try:
+            tf = self.tf_buffer.lookup_transform("odom", "base_link", Time())
+        except TransformException:
+            return
+        stamp_s = tf.header.stamp.sec + tf.header.stamp.nanosec * 1e-9
+        if self.glim_history and stamp_s - self.glim_history[-1][0] < self.gnss_pair_wait_s:
+            return
+        self.remember_for_gnss(stamp_s, self.map_to_odom @ matrix(tf.transform.translation, tf.transform.rotation))
+
     def publish_pose(self, stamp, map_to_base):
         if self.gnss is not None:
-            self.glim_history = (self.glim_history + [(stamp.sec + stamp.nanosec * 1e-9, map_to_base.copy())])[-100:]
-            self.pair_gnss()
+            self.remember_for_gnss(stamp.sec + stamp.nanosec * 1e-9, map_to_base)
             map_to_base = map_to_base.copy()
             map_to_base[:2, 3] += self.gnss_offset
         pose = PoseWithCovarianceStamped()
