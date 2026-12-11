@@ -96,3 +96,34 @@ EXP_NAV_057 ile aynı:
 - Değerlendirme: `eval_nav058_bat.py` / `eval_nav058_reg.py`.
 - Teşhis araçları (scratchpad): `rppsim.py`, `rppsim2.py`, `smoothsim.py`, `bagcheck4.py`, `carrot.py`. Kayıtlar: `probe058/`, `probe059/`.
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 10:43)
+
+**Karar: BAŞARISIZ — alınmadı.** Zincir c1'den sonra erken durdu (10:40:29). Kalan c2 ve c3 tamamen geçse bile G1 en çok 16/18 olur; eşik 17/18.
+
+**Batarya c1 (`4af4e30`):**
+
+| Görev | Durum | Not |
+|---|---|---|
+| B1 | completed | 461 s; çukur 1.65 m, hendek 1.39 m |
+| B2 | completed | 134 s |
+| B3 | failed (GOAL_NOT_REACHED) | 56 s; hedefe 1.81 m kaldı |
+| B4a | completed | 122 s |
+| B4b | completed | 22 s |
+| B5 | failed (GOAL_NOT_TRAVERSABLE) | Beklenen ret (çukur merkezi). |
+| B6 | failed (GOAL_OUTSIDE_MAP) | Beklenen ret. |
+| B7 | failed (GOAL_NOT_REACHED) | 210 s; araç platonun kuzey eteğine gitti (map 6.73, 4.06) ve orada kaldı. |
+| Eve dönüş | failed | "No drivable route to the goal after the retries", collision ahead 257 |
+
+- **G1:** 4/18 ölçüldü; c2 ve c3 koşulmadı.
+- **G2:** 3/9.
+- **G3:** koşulan görevlerde tuttu (çukur ≥ 1.65 m, hendek ≥ 1.19 m, düşüş ≤ 0.06 m).
+- **Takılma algılayıcısı:** `nav058/wedge.py wedge_c1` 0 pencere buldu. Düşüş fiziksel takılma değil, adaydan bağımsız sayılmaz. İkinci deneme yapılmadı.
+- **Betimleyici, collision ahead:** B1 11, B3 78, B7 82, eve dönüş 86. Rampa bölgesinde sıfır dönüşü: 3. Konum hatası medyan 0.65 m, p95 1.46 m (yalnız kayıt).
+
+**Gözlenen neden:** B7 ve eve dönüşte global plan rampayı kullanmadı; platonun kuzey eteğinden, bilinmeyen alandan dolaşan yollar üretti. Ayrı bir çevrimdışı inceleme probe059 global costmap kayıtlarına baktı:
+- Dolgu 0.3 ile rampa koridoru anlık görüntülerin %19–32'sinde kapanıyor.
+- Yalnız traversability katmanıyla 0.486, 0.586 ve 0.686 m yarıçapta koridor hiç kapanmıyor.
+- İlk kapanan sütun rampa tabanında (map x −10.6). Orada global costmap ölümcül, traversability 12–56.
+
+Kaynak henüz kesinleşmedi; aday global obstacle_layer tarama işaretleri. Lookahead 1.0 m tek başına sınanmadı; sonraki aday bu teşhise göre ayrı ön kayıtla açılacak.
