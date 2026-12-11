@@ -111,3 +111,7 @@ Yalnız eğim testi, katman dökümü yok, `ROS_LOCALHOST_ONLY=1`:
 - `235dfcc`: 4/4.
 
 Ayak hedefi her koşuda başarılı. Düşüş tek başına tekrarlanmadı. Devamı EXP_NAV_067'de, sıkılaştırılmış eşikle.
+- **Ek (2026-12-11 20:51, `date`):** `develop`'un yeniden koşusu (bdev_3b) da düştü: ayak hedefi status 6. `develop` tek başına 2/3.
+  - Ayak hedefi hatası `develop`'ta zaten var olan aralıklı bir hata; GNSS adaylarına özgü değil.
+  - Bütün eğim koşuları: `develop` 2/3, `db375cd` 3/3, `c9ca05f` 5/5, `235dfcc` 4/4 tek başına ve 1/3 zincirde.
+  - EXP_NAV_067'nin önceden yazılı 5/5 eşiği değiştirilmedi.
