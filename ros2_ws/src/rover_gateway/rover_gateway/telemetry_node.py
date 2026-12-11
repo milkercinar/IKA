@@ -173,6 +173,7 @@ class TelemetryGateway(Node):
         self.mission: dict | None = None  # id, state, progress, detail, error_code, goal, initial_m
         self.create_timer(0.1, self.process_commands, clock=Clock())
         self.create_timer(2.0, self.republish_mission, clock=Clock())
+        self.create_timer(1.0, self.check_goal_turned_lethal, clock=Clock())  # EXP_NAV_063
         # R12: the latest mission's retained state stays fresh (consumers reject retained state
         # older than its stale_after_seconds) and comes back right after a broker reconnect
         # (a restarted broker without persistence has lost every retained message).
@@ -606,6 +607,7 @@ class TelemetryGateway(Node):
         if standoff is not None:
             # EXP_NAV_031: face the goal from the stand-off point; the goal is checked again on arrival.
             mission["standoff"] = standoff
+            mission["standoff_used"] = True
             yaw = math.atan2(y - standoff[1], x - standoff[0])
             self.get_logger().info(f"mission {mission_id}: goal ({x:.2f}, {y:.2f}) is impassable on the traversability "
                                    f"map; driving to the stand-off point ({standoff[0]:.2f}, {standoff[1]:.2f})")
@@ -658,7 +660,7 @@ class TelemetryGateway(Node):
         if mission["state"] == "created":
             self.set_mission("accepted", mission["detail"])
             self.set_mission("running", mission["detail"])
-        handle.get_result_async().add_done_callback(lambda f: self.on_result(mission, f))
+        handle.get_result_async().add_done_callback(lambda f, h=handle: self.on_result(mission, f, h))
 
     def on_feedback(self, mission: dict, feedback_msg):
         if mission is not self.mission or not self.mission_active():
@@ -668,9 +670,41 @@ class TelemetryGateway(Node):
             mission["initial_m"] = max(mission["initial_m"] or 0.0, remaining)
         mission["progress"] = commands.progress_percent(mission["initial_m"], remaining)
 
-    def on_result(self, mission: dict, future):
+    def check_goal_turned_lethal(self):
+        mission = self.mission
+        if mission is not None and self.mission_active():
+            self.switch_to_standoff_if_goal_turned_lethal(mission)
+
+    def switch_to_standoff_if_goal_turned_lethal(self, mission: dict):
+        """EXP_NAV_063: a goal that was passable (or unseen) when the mission started and turns lethal on the way.
+
+        The stand-off point was chosen only at the start; a goal beside a boulder or in a pit seen lethal only from
+        near range was then driven to by Nav2's tolerance fallback ("drove as close as it could"): the rover ended
+        with its padded footprint on the hazard margin, every turn was refused and the next mission failed
+        (EXP_NAV_062 c1 after B3, probe062 after B5). A 1 Hz timer checks the goal cell; once per mission, when it is
+        lethal, the running goal is replaced by the stand-off point (facing the goal), whose arrival is handled as for
+        a stand-off chosen at the start."""
+        if mission.get("kind") != "navigate" or mission.get("standoff_used") or mission.get("goal") is None:
+            return
+        value = self.goal_value(mission["target"])
+        if value is None or value < commands.GRID_LETHAL:
+            return
+        standoff = self.standoff_for(mission["target"])
+        if standoff is None:
+            return
+        mission["standoff_used"] = True
+        mission["standoff"] = standoff
+        mission["goal"] = None  # the replaced goal's late result is ignored (on_result)
+        x, y = mission["target"]
+        self.get_logger().info(f"mission {mission['id']}: goal ({x:.2f}, {y:.2f}) turned impassable on the way; "
+                               f"driving to the stand-off point ({standoff[0]:.2f}, {standoff[1]:.2f})")
+        self.send_nav_goal(mission, standoff[0], standoff[1], math.atan2(y - standoff[1], x - standoff[0]))
+
+    def on_result(self, mission: dict, future, handle=None):
         if mission is not self.mission or not self.mission_active():
             return  # already stopped/replaced: that state was published then
+        if handle is not None and mission.get("goal") is not handle:
+            return  # EXP_NAV_063: a goal replaced by the stand-off point
         status = future.result().status
         if status == GoalStatus.STATUS_SUCCEEDED and mission.get("standoff") is not None:
             # EXP_NAV_031: at the stand-off point. If the goal is passable when seen from here, go on to it once;

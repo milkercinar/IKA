@@ -45,6 +45,11 @@ things that stick up; a cliff or a pit has nothing to return. Without any grid
 yet (start-up, before the first map) forward is left to the front scan gate;
 a grid that went stale blocks forward like reverse.
 
+Arc turns (ADR 2026-12-10 "Kapı yay süpürmesi", map_gate.arc_turns): a turn commanded while driving forward is
+first checked along the arc it drives (max(horizon, min_forward_check_m / v)); when the padded footprint newly
+covers no lethal cell and the bare one no lethal or unobserved cell there, both stay. Otherwise the straight
+forward check and the in-place turning sweep apply as above. Every in-place turn still sweeps in place.
+
 Tilt guard (MVP R16, RT-5): roll and pitch from the /sensors/imu/data orientation. At
 tilt_guard.warn_deg the speeds are capped to slow_factor of the limits; at stop_deg only
 reversing stays allowed (no forward, no turning). A stale or missing IMU caps speeds like warn.
@@ -87,6 +92,8 @@ MAP_LATCHED = QoSProfile(
 LETHAL = 100
 UNKNOWN = -1
 SAMPLE_M = 0.05  # footprint sampling and sweep step
+ARC_MAX_TURN_RAD = math.pi / 2.0  # EXP_NAV_055: a sharper "arc" is nearly an in-place turn; the old checks decide
+ARC_MAX_STEPS = 400  # EXP_NAV_055: hard bound on the arc sweep poses (EXP_NAV_046: unbounded -> 12.8 GB, OOM)
 
 
 def footprint_samples(polygon, spacing=SAMPLE_M):
@@ -139,6 +146,28 @@ def swept_points(polygon, samples, linear_m=0.0, angle_rad=0.0, step=SAMPLE_M):
         return np.empty((0, 2))
     points = np.vstack(moved)
     return points[~inside_convex(poly, points, margin=0.02)]  # keep only what lies clearly outside today's footprint
+
+
+def arc_points(polygon, samples, linear_mps, angular_rps, duration_s, step=SAMPLE_M):
+    """base_link points the footprint newly covers while driving the arc (linear_mps, angular_rps) for duration_s
+    (ADR 2026-12-10 "Kapı yay süpürmesi"); the current footprint itself is excluded."""
+    poly = np.asarray(polygon, dtype=float)
+    radius = float(np.max(np.hypot(poly[:, 0], poly[:, 1])))
+    travel = max(abs(linear_mps) * duration_s, abs(angular_rps) * duration_s * radius)
+    n = min(max(int(np.ceil(travel / step)), 1), ARC_MAX_STEPS)
+    moved = []
+    for k in range(1, n + 1):
+        t = duration_s * k / n
+        theta = angular_rps * t
+        if abs(angular_rps) > 1e-9:
+            dx, dy = linear_mps / angular_rps * np.sin(theta), linear_mps / angular_rps * (1.0 - np.cos(theta))
+        else:
+            dx, dy = linear_mps * t, 0.0
+        c, s = np.cos(theta), np.sin(theta)
+        moved.append(np.column_stack((c * samples[:, 0] - s * samples[:, 1] + dx,
+                                      s * samples[:, 0] + c * samples[:, 1] + dy)))
+    points = np.vstack(moved)
+    return points[~inside_convex(poly, points, margin=0.02)]
 
 
 def grid_values(grid: OccupancyGrid, pose, points):
@@ -246,6 +275,10 @@ class RoverVehicle(Node):
         self.turn_footprint = pad_footprint(self.footprint, float(gate.get("turn_check_padding_m", 0.0)))
         self.turn_samples = footprint_samples(self.turn_footprint)
         self.min_forward_m = float(gate["min_forward_check_m"])
+        # ADR 2026-12-10 "Kapı yay süpürmesi" (ramp option b): forward motion with a turn is checked along the arc it
+        # drives; when that arc is clear (padded footprint: no lethal cell; bare footprint: no lethal or unobserved
+        # cell) both stay. Otherwise the straight forward and in-place turn checks below apply as before.
+        self.arc_turns = bool(gate.get("arc_turns", False))
         tilt = model["interlocks"]["tilt_guard"]
         self.tilt_warn = math.radians(float(tilt["warn_deg"]))
         self.tilt_stop = math.radians(float(tilt["stop_deg"]))
@@ -375,6 +408,8 @@ class RoverVehicle(Node):
             reason = "no fresh /mapping/traversability" if not grid_fresh else "no map -> base_link pose"
             if reversing or forward_blocked:
                 reasons.append(reason)
+        elif forward and turning and self.arc_turns and self.arc_clear(pose, linear, angular):
+            reasons.append("arc clear")
         else:
             if forward:
                 distance = max(self.min_forward_m, linear * self.horizon)
@@ -405,6 +440,22 @@ class RoverVehicle(Node):
         result = (reverse_blocked, turn_blocked, forward_blocked, ", ".join(reasons) or "clear", key)
         self.map_check = (now, result)
         return result[:4]
+
+    def arc_clear(self, pose, linear: float, angular: float) -> bool:
+        """The arc (linear, angular) newly covers no lethal cell with the padded footprint and no lethal or
+        unobserved cell with the bare one, over the forward check distance max(min_forward_check_m, linear * horizon);
+        False (old checks) when the arc turns by more than ARC_MAX_TURN_RAD over it."""
+        # Same distance as the straight forward check. EXP_NAV_046: the duration min_forward_check_m / linear grew without
+        # bound as linear -> 0 and the sweep filled 12.8 GB; a turn of more than ARC_MAX_TURN_RAD over that distance is
+        # left to the old straight and in-place checks.
+        duration = max(self.min_forward_m, linear * self.horizon) / linear
+        if abs(angular) * duration > ARC_MAX_TURN_RAD:
+            return False
+        padded = grid_values(self.grid, pose,
+                             arc_points(self.turn_footprint, self.turn_samples, linear, angular, duration))
+        bare = grid_values(self.grid, pose,
+                           arc_points(self.footprint, self.footprint_samples, linear, angular, duration))
+        return not (np.any(padded >= LETHAL) or np.any(bare >= LETHAL) or np.any(bare == UNKNOWN))
 
     def scan_age(self, now: Time):
         if self.last_scan_stamp is None:

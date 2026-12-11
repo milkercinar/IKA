@@ -775,3 +775,47 @@ def test_goal_passable_from_the_standoff_is_driven_to(bridge, contract):
     assert wait_for(lambda: any(m["state"] == "completed" for m in missions(gateway, contract, "nav-near")))
     final = nav2.goals[-1].pose.position
     assert (final.x, final.y) == (6.0, 6.0)
+
+
+def test_goal_turning_lethal_on_the_way_switches_to_the_standoff(bridge, contract):
+    """EXP_NAV_063: the goal is passable when the mission starts (x == 99: Nav2 keeps driving) and turns lethal on
+    the way; the gateway replaces the running goal by the stand-off point, ignores the replaced goal's result and
+    reports GOAL_NOT_TRAVERSABLE from the stand-off point."""
+    gateway, nav2 = bridge
+    grid = OccupancyGrid()
+    grid.info.resolution, grid.info.width, grid.info.height = 1.0, 20, 20
+    grid.info.origin.position.x, grid.info.origin.position.y = 90.0, -5.0
+    grid.info.origin.orientation.w = 1.0
+    grid.data = [0] * 400
+    gateway.traversability = grid
+    before = len(nav2.goals)
+    send(gateway, contract, "command_navigate", navigate_data("nav-late", x=99.0, y=2.0))
+    assert wait_for(lambda: len(nav2.goals) > before)
+    assert nav2.goals[-1].pose.position.x == 99.0          # passable at the start: the goal itself
+    seen = OccupancyGrid()
+    seen.info = grid.info
+    data = [0] * 400
+    data[7 * 20 + 9] = 100                                  # the cell holding (99, 2) is lethal now
+    seen.data = data
+    gateway.traversability = seen
+    assert wait_for(lambda: any(m["state"] == "failed" for m in missions(gateway, contract, "nav-late")), timeout=8.0)
+    last = missions(gateway, contract, "nav-late")[-1]
+    assert last["error_code"] == commands.ERR_GOAL_NOT_TRAVERSABLE
+    assert "stand-off" in last["detail"]
+    sent = nav2.goals[-1].pose.position
+    assert sent.x != 99.0 and math.hypot(sent.x - 99.5, sent.y - 2.5) >= 1.3  # from the lethal cell centre
+    assert not any(m["state"] == "cancelled" for m in missions(gateway, contract, "nav-late"))
+
+
+def test_a_passable_goal_is_not_switched(bridge, contract):
+    gateway, nav2 = bridge
+    grid = OccupancyGrid()
+    grid.info.resolution, grid.info.width, grid.info.height = 1.0, 20, 20
+    grid.info.origin.position.x, grid.info.origin.position.y = 90.0, -5.0
+    grid.info.origin.orientation.w = 1.0
+    grid.data = [0] * 400
+    gateway.traversability = grid
+    before = len(nav2.goals)
+    send(gateway, contract, "command_navigate", navigate_data("nav-free", x=97.0, y=2.0))
+    assert wait_for(lambda: any(m["state"] == "completed" for m in missions(gateway, contract, "nav-free")))
+    assert len(nav2.goals) == before + 1 and nav2.goals[-1].pose.position.x == 97.0
