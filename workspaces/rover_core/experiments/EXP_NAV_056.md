@@ -110,3 +110,28 @@
   - Son karar, eksik koşuyu yine düşüş sayıyor.
 - Ölçütler değişmedi. c1 verisi geçerli: aynı commit, aynı düzenek.
 - Zincir `RUNS="c2 c3"` ile c2'den sürdürüldü. İlk kısmın günlüğü: `chain_part1.log`.
+
+## Sonuç (2026-12-11 07:57, `nav056` `4064241`): düştü — aday alınmadı
+
+Değerlendirme: `~/ika_r18_runs/nav056/eval_bat.txt`. Zincir c2'den sonra 07:54'te erken durdu: G1 en fazla 16/18 olabilir.
+
+| | B1 | B2 | B3 | B4a | B4b | B5 | B6 | B7 | eve dönüş |
+|---|---|---|---|---|---|---|---|---|---|
+| c1 | ✓ | ✓ | red | ✓ | ✓ | red | red | ✓ | ✓ |
+| c2 | ✓ | ✓ | red | ✓ | ✓ | red | red | **düştü** | **düştü** |
+
+- **G1:** 10/12; ölçüt (≥ 17/18) tutamaz.
+- **G2:** 6/6.
+- **G3:** iki koşuda da tuttu: çukur ≥ 1.68 m, hendek ≥ 1.21 m, `max_drop_1s` ≤ 0.07 m.
+- **c2 düşüşü:**
+  - Araç B5 için rampaya çıkarken rampanın ortasında kaldı: harita (−6.46, −0.39), z 1.01. probe056'daki rampa kilidiyle aynı yer (−5.7, −0.3).
+  - B5 orada "GOAL_NOT_TRAVERSABLE" ile bitti; reddedilmesi beklenen hedef.
+  - B7 ve eve dönüş oradan "No drivable route" ile bitti. RPP her yeni yolda "collision ahead" verdi.
+- **Betimleyici, "collision ahead" satırları:**
+  - c1: 155, hepsi B3 ve B5'te. İkisi de ret görevi; ulaşma görevlerinde 0. probe057'de B1'de 2 küme vardı.
+  - c2: B3 90, B4b 4, B5 85, B7 80, eve dönüş 90.
+- **Yorum:**
+  - Aday plato ve alçak zemindeki kilidi (EXP_FULL_001 E) gidermiş görünüyor: 4 ulaşma görevi 8/8 ve c1 tümüyle.
+  - Rampa kilidi ise sürüyor. Bu kilit `develop`'ta da var (probe056, EXP_NAV_047/055). İkinci bir deneme büyük olasılıkla aynı kilide çarpar.
+  - Bu yüzden ikinci deneme yapılmadı. Önce rampa kilidi teşhis edilecek (probe058: aday üstünde 6 rampa inişi/çıkışı + rosbag). Ardından birleşik aday ayrı bir ön kayıtla sınanacak.
+- Hiçbir sonuç zemini "güvenli/temiz/mayınsız" olarak etiketlemiyor.
