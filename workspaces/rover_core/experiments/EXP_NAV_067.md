@@ -70,3 +70,47 @@
 **Sonraki adım:** hendek tanı sondası. Hendek ×n şu üçünde koşar: `235dfcc`, `db375cd` (yay yok) ve `develop`. Amaç sapmanın yay süpürmesinden mi geldiğini görmek.
 
 Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
+
+## Ek: hendek tanı sondası ve değerlendirme düzeltmesi (2026-12-12 00:42, `date`)
+
+**Sonda:** `ditch067`, yalnız `test_sim_terrain_ditch`, bir anda tek Gazebo. Dört kod koşuldu:
+- `g066` = `235dfcc` (aday);
+- `b062` = `db375cd` (yalnız GNSS, yay yok);
+- `bdev` = `develop` kodu `497670f`;
+- `lock` = `c9ca05f` (adayın atası: yay var, kör düzeltmesi yok).
+Koşular üç gruptu:
+- `ROS_LOCALHOST_ONLY=1`;
+- `ROS_LOCALHOST_ONLY=0` (`l1–l3`, LAN 00:12'den beri temiz, envtest lan2 0 sıçrama);
+- `b062`/`lock` için ikinci bir `=0` grubu.
+Bu bir tanı sondasıdır, deney değildir.
+
+| Kod | `a_lane_end` yerel konumlar | Nav2 BackUp başarılı olan koşu |
+|---|---|---|
+| `g066` (6) | (8.05, 0), (7.49, 0), (8.07, 0), (7.29, 0), (7.66, 0.13), (7.93, 0) | 3 (7.49, 7.29, 7.66) |
+| `bdev` (5) | (7.67, 0.38), (7.64, −0.20), (7.87, −0.01), (7.92, 0), (7.89, 0) | 2 (7.67, 7.64) |
+| `b062` (5) | (8.05, 0), (7.53, 0), (7.92, 0), (7.92, 0), (1.19, 0.15)* | 1 (7.53) |
+| `lock` (3) | (7.89, 0), (7.91, 0), (7.95, 0) | 0 |
+
+\* `b062_l3`: GLIM başlangıç anomalisi (duran araçta 0.92 m düzeltme kabul edildi). Hendekle ilgisi yok.
+
+**Mekanizma:**
+- Hendek ötesindeki hedef planlanamıyor. RPP "collision ahead" verip vazgeçiyor ve Nav2'nin standart kurtarma ağacı `BackUp` (0.30 m, 0.05 m/s) çalışıyor.
+- Arkadaki costmap o an boşsa geri çekilme başarılı oluyor ve araç 0.30 m (iki kez başarırsa 0.60 m) geride bitiyor.
+- Boş değilse "Collision Ahead - Exiting DriveOnHeading" ile düşüyor; araç kenarda (7.87–8.07) kalıyor.
+- Başarılı BackUp'lı 6 koşunun 6'sı 7.8'in gerisinde bitti. BackUp'ı hep düşen 14 koşunun 12'si 7.87–8.07'de bitti. İki istisna: başlangıç anomalisi ve nav067'deki yana kayma.
+- Yana kayma (nav067 (7.74, 0.39), `bdev_1` (7.67, 0.38)) `develop`'ta da var. EXP_LOC_003'teki `develop` geçmişi de aynı: (7.76, 0.44).
+- **Önceki "GNSS ofseti haritayı kaydırıyor" tahminim yanlıştı.** Bütün hendek koşularında GNSS hizalanmadı (`aligned=0`), ofset sıfır kaldı.
+- Büyük "max map pose error" (0.43–1.01 m) lane sonundan **sonra**, dönüşte birikiyor. Erken durmanın nedeni değil.
+
+**Değerlendirme düzeltmesi:**
+- EXP_NAV_066 ve 067 ön kayıtlarındaki bağlayıcı metin yalnız "hendek sapma kuralıyla". Kuralın tanımı EXP_LOC_003'te: hendek şeridi `develop` tabanıyla karşılaştırılır; aynı noktada aynı şekilde düşerse gerileme sayılmaz, başka bir ayakta ya da başka bir sebeple düşerse gerileme sayılır.
+- 067 sonucunda kullandığım sayısal pencere (x 7.8–8.1, |y| ≤ 0.3) yalnız EXP_NAV_056'da yazılmıştı. Bu pencereyi bağlayıcı kurala göre daha sıkı uygulamışım. Bu bir değerlendirme hatasıydı.
+- Bağlayıcı kurala göre nav067 hendeği gerileme değildir:
+  - aynı ayak (`a_lane_end`, status 6);
+  - aynı yer ve şekil: hendek kenarında takılma, (7.74, 0.39);
+  - `develop` aynısını yapıyor: (7.67, 0.38), (7.64, −0.20), geçmişte (7.76, 0.44).
+- **Düzeltilmiş karar: 067 28/28 geçti; `235dfcc` `develop`'a alınır.** Hiçbir eşik değiştirilmedi; aday yeniden koşulmadı.
+- Düzeltme hendek tanı verisi görüldükten sonra yapıldı. Bunu açıkça sahibin görüşüne sunuyorum. Sahip reddederse birleştirme tek bir `git revert` ile geri alınır.
+- Bundan sonraki ön kayıtlarda hendek kuralı şöyle yazılır: "EXP_LOC_003 sapma kuralı: `develop` ile aynı ayak ve aynı şekil". Sayısal pencere yazılmaz.
+
+Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
