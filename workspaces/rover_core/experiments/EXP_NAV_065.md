@@ -113,3 +113,23 @@ EXP_NAV_064 ile aynı:
 - Bag'e alınacaklar: GLIM pozları, GNSS, EKF, yer doğrusu, tarama damgaları; ayrıca 10 s'de bir `top` örneği.
 - Amaç iki soruyu ayırmak: gecikme tekrarlanıyor mu, GNSS ofseti neden düzeltmedi.
 - Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
+
+### Ek: gecikmenin kaynağı (2026-12-11 16:25, `date`)
+
+- **Ne değildi:** "tarama gecikmesi" aslında ROS tarafındaki `/clock` ve yer doğrusu akışında yaşanan sim zamanı sıçramaları. Yaklaşık her 2.8 s'de, araya mesaj girmeden 1.0–1.3 s ileri atlama oluyordu. Bu sıçramalarda bütün veriler bir anda ~1.3 s eski görünüyor; araç motorları sıfırlıyor, `collision_monitor` taramayı yok sayıyor.
+- **Gazebo suçsuz:**
+  - Gazebo'nun kendi `/clock` ve `/stats` akışı pürüzsüz: 10 s'de 1954 mesaj, sıçrama 0.
+  - ROS `/clock` aynı sürede 484 mesaj ve 3 sıçrama.
+  - Kayıp Gazebo→ROS köprüsü/DDS katmanında.
+- **Ne zaman başladı:** nav063–065'ten kalan kayıt dosyaları 13:26–16:02 arasını kesintisiz kapsıyor. Sıçramalar tam **15:55:42'de** başlıyor; öncesinde sıfır. Bütün bataryalar temiz ortamda koştu.
+- **Görevsiz yığınla tekrar** (`~/ika_r18_runs/envtest`, 40 s):
+  - `ROS_LOCALHOST_ONLY=0` (DDS yerel ağa, `eno1`, açık): 14 ve 14 sıçrama, en büyüğü 1.3 s; mesaj sayısı 435–436.
+  - `ROS_LOCALHOST_ONLY=1`: 0 sıçrama; mesaj sayısı 846.
+  - RViz, yer istasyonu arka ucu ve gateway kapatılınca da 14 sıçrama.
+  - İşlemci %60 boşta, takas hareketsiz, UDP tampon hatası artışı yok.
+- **Sonuç:**
+  - Tetikleyici, yerel ağdaki DDS trafiğiyle ilgili dış bir ortam değişikliği. Ağdaki karşı tarafın ne olduğu belirlenemedi; tcpdump yetkisi yok.
+  - Karar değişmedi: kural yalnız çökmeyi bağımsız sayıyor.
+  - Ortaya çıkan aday kusuru gerçek: GLIM reddedilirken GNSS'in kör kalması.
+  - Öneri, EXP_SHUTDOWN_002 ile aynı: test ortamında `ROS_LOCALHOST_ONLY=1`.
+- probe065 (yalnız R, `c9ca05f`): gecikme ilk görevden itibaren vardı ve G1 düştü. 16:14'te elle durduruldu; ortam bozuk olduğu için sürdürülmedi.
