@@ -54,3 +54,26 @@
 - Zincir: `~/ika_r18_runs/nav064/chain.sh c9ca05f` (`IKA-wt-lock`).
 - Değerlendirme: `eval_nav064_bat.py`, `eval_nav064_reg.py`.
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 14:44)
+
+**Karar: BAŞARISIZ — alınmadı.** L1 c1'de düştü; zincir erken durdu (14:43:05).
+
+- **Batarya c1:** G1 6/6 (B1, B2, B4a, B4b, B7, eve dönüş). G2 3/3. G3 tuttu (çukur ≥ 1.65 m, hendek ≥ 1.36 m).
+- RPP "collision ahead" 6. Önceki adaylarda 79–444 arasındaydı.
+- Rampa çevresinde dönüş sıfırlaması 0. Yolda bekleme noktasına geçiş 1.
+- **L1:** ortanca 0.26 m, p95 0.48 m → FAIL (eşik 0.20 / 0.45).
+- `wedge.py` uygulanmadı; düşüş takılma değil.
+
+**L1 neden düştü (konum kodu 062/063 ile aynı):**
+- GNSS hizalaması dönmeyi başlangıç bloğu ortalaması etrafında kestiriyor. Bu koşuda +179.30° bulundu, gerçek 180°. Diğer koşularda sapma 0.01–0.41° idi.
+
+| Koşu | Dönme sapması | L1 ortanca |
+|---|---|---|
+| LOC_007 | 0.07–0.10° | 0.09–0.11 m |
+| 062/063 | 0.01–0.30° | 0.12–0.17 m |
+| 061 | 0.41° | 0.20 m |
+| 064 | 0.70° | 0.26 m |
+
+- Başlangıç bloğu 42 ölçüm. 0.5 m GNSS gürültüsüyle ortalamanın hatası ≈ 0.08 m; 10–20 m kolda bu 0.2–0.4° dönme hatası demek. LOC_007'de araç 5 dakika beklediği için blok ~1000 ölçümdü.
+- Sentetik karşılaştırma (16 tohum): dönmeyi ağırlık merkezine göre kestirmek ya da 80 m'de dondurmak tutarlı bir iyileşme vermedi. Kod değişikliği yapılmadı.
