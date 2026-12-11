@@ -45,3 +45,28 @@
 - Zincir: `~/ika_r18_runs/nav067/chain.sh 235dfcc` (`IKA-wt-g066`, `ROS_LOCALHOST_ONLY=1`).
 - Değerlendirme: `eval_nav067_reg.py`.
 - Bir anda tek Gazebo.
+
+## Sonuç (2026-12-11 23:45, `date`)
+
+**Karar: alınmadı.** 28 testin 27'si geçti; hendek, önceden yazılı sapma kuralını sağlamadı.
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| Çukur ×5 | 5/5; çukur ≥ 1.12 m, hendek ≥ 1.19 m; `c_below_cliff` 5/5 (≥ 4 her koşuda) | 5/5 |
+| Yaklaşma ×3 | 3/3 | 3/3 |
+| Dağ ×5 | 5/5 | ≥ 4/5 |
+| **Eğim ×5** | **5/5** | 5/5 |
+| Tarama ×3 | 3/3 | ≥ 2/3 |
+| Konum ×3 | 3/3 | 3/3 |
+| Tekler | hendek hariç hepsi geçti (survey ailesi, haritalama, navigasyon, pürüzlü, kaygan, smoke, renk, hazard, low_grass, plain, ramp_over, nav_escape) | |
+| Hendek | FAILED; `a_lane_end` status 6, yerel (7.74, 0.39) | kural: x 7.8–8.1, \|y\| ≤ 0.3 |
+
+**Hendek ayrıntısı (betimleyici):**
+- GLIM bu alanda 3.3–3.7 m kaçtı ve köprü 158 düzeltmeyi reddetti. GNSS hizalanmadı (10 m yayılım oluşmadı); 066 değişikliği konumu etkilemedi.
+- Dönüşte EKF dead reckoning 0.77 m hata biriktirdi (`b_back` status 6, 0.42 m).
+- Lane sonunda rover t 53–86 s arasında yana 0.39 m kaydı. Bu büyük ihtimalle yay süpürmesinden: hendek önünde ileri dönüşe artık izin var.
+- Geçmişte `develop` aynı noktada (7.9–8.1, 0) duruyordu.
+
+**Sonraki adım:** hendek tanı sondası. Hendek ×n şu üçünde koşar: `235dfcc`, `db375cd` (yay yok) ve `develop`. Amaç sapmanın yay süpürmesinden mi geldiğini görmek.
+
+Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
