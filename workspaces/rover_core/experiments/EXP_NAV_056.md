@@ -100,7 +100,7 @@
 - Bir anda tek Gazebo.
 - Teşhis araçları: `probe057/` (rosbag, katman dökümleri). Betikler: scratchpad `bagcheck3.py`, `planview.py`.
 
-## Düzenek notu (2026-12-11 07:36)
+## Düzenek notu (2026-12-11 07:35)
 
 - Zincir c1'den sonra 07:35'te "ölçüt düştü" diyerek erken durdu. Oysa c1'in sonucu: G1 6/6, G2 3/3, eşikler tuttu.
 - Neden düzenek hatası: ara kontrol, değerlendiricinin "G3 False" satırına bakıyordu. Değerlendirici bu satırı koşulmamış c2/c3 eksik olduğu için yazıyor. Aynı yan etki EXP_NAV_055 sonucunda not edilmişti.
