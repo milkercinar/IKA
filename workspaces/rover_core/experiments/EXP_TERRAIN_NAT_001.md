@@ -70,6 +70,31 @@ Sahip 2026-12-12 (~18:55): "dağlık bir arazide hiç düz bir rampa ya da eğim
 
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo, `scripts/run_sim_repeats.sh`. EXP_COVER_001 bittikten sonra başlar.
 
-## Sonuç
+## Sonuç (koşu 19:34:45–19:57:07, `IKA-wt-r12` `f3e5fd3`; kayıtlar `~/ika_r18_runs/nat001/`)
 
-(koşudan sonra)
+**0/4 arazi geçti.** İkinci deneme yapılmadı: altyapı hatası yok, düşüşler gerçek.
+
+| Arazi | a) zirve | a) geçiş | a) dönüş | b) en büyük eğim (`stop_deg` 28) | c) altındaki gerçek eğim (≤ 29°) | Konum hatası (bitiş) |
+|---|---|---|---|---|---|---|
+| `hills` | ✗ durum 6, hedefe 4,77 m (92,6 m sürdü; rota 43 m) | ✗ 0,6 m kımıldadı | ✗ | 26,3° ✓ | 25,4° ✓ | 0,01–0,06 m |
+| `gullies` | ✓ 0,21 m | ✓ 0,42 m | ✗ durum 6, başlangıca 7,04 m | 24,8° ✓ | 23,5° ✓ | 0,20 m |
+| `rocky` | ✓ 0,29 m | ✓ 0,17 m | durum 4 ama gerçekte 1,49 m (> 0,6) ✗ | 23,5° ✓ | 22,3° ✓ | **1,74 m** |
+| `mountain` | ✗ durum 6, hedefe 4,81 m | ✗ kımıldamadı | ✗ | **28,1° ✗** | 24,7° ✓ | 0,18 m |
+
+**Gözlemler (teşhis öncesi):**
+- `hills`:
+  - Kontrolcü 198 kez "collision ahead" ve 42 kez "patience exceeded" verdi. Global plan yol buluyor, yerel kontrol önünü engelli görüyor.
+  - Robot zirve çevresinde dolaştı ve sonunda kımıldayamaz oldu.
+  - Konumlama iyiydi.
+- `gullies`: iki hedef başarılı. Dönüşte başlangıca 7 m kala takıldı.
+- `rocky`:
+  - Yol boyunca konum hatası ≤ 0,22 m kaldı.
+  - Başlangıç düzlüğüne dönüşte bir sıçrama oldu: 168. s'de 0,09 m, 186. s'de 1,82 m. Bu bir odometri kayması gibi değil, yanlış bir global düzeltme gibi görünüyor.
+  - Nav2 hedefi "ulaşıldı" saydı; gerçekte 1,49 m uzaktaydı.
+- `mountain`:
+  - Robot 155,2, 12,8'de yaklaşık 80 s burun yukarı 27° eğimde durdu. Sonra yana döndü (roll −27,5°) ve takıldı.
+  - En büyük eğim 28,1° ile `stop_deg` sınırını aştı.
+  - Gerçek eğim 24,7°'dir; taş ve tümsek araç eğimini artırır.
+- Eski parkurlar etkilenmedi: kod değişmedi.
+
+**Sonraki:** `hills` harita katman dökümüyle tanı koşusu (puanlanmaz). Lethal hücrelerin nedeni (basamak, gölge, engel bandı, eğim) gerçek zeminle karşılaştırılacak.
