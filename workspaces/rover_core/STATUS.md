@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-12 10:27
+Son güncelleme: 2026-12-12 12:22
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,20 @@ Son güncelleme: 2026-12-12 10:27
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-12 12:22) — renklendirme en iyi sürümü, sahibin 12-12 ~10:10 talimatıyla:
+  - **Kusur bulundu:** renkli haritada çukur ve hendeğin üstü plato seviyesinde sahte bir "deri" ile örtülü (`data_tex` 7250 voksel).
+    - Sebep: uzak taramanın ağı deliği köprülüyor ve `VoxelMap` hiçbir şey silmiyor.
+  - **EXP_COLOR_019** (boş alan oyma, aday `b860fec`, ön kayıt `16c20ee`):
+    - Bekletilen kayıt `data_rec`'te çevrimdışı ölçütler geçti: iç deri 2432 → 383 (`22b36a9`).
+    - Görüntü incelemesinde zeminde çukura doğru açık renkli çizgiler görüldü (hücrelerin %1.6–2.6'sı). Sebep: yatık ışınlar zeminin üst katmanını siliyordu.
+    - **Alınmadı** (`0db3817`).
+  - **EXP_COLOR_020** (oyma + altında voksel olan voksel silinmez, aday `c4a0c5e`, ön kayıt `0db3817`):
+    - Hiç kullanılmamış `data` kaydında iç deri 1992 → 253; `data_rec`'te 2432 → 566.
+    - Çizgi hücresi %0; K1, K3, gökyüzü ve zemin kaybı değişmedi (`972e60e`).
+    - Canlı C8 (Gazebo, ekran görüntüsü, hız) sürüm listesi bitince. Ondan önce `develop`'a alınmaz.
+  - Kod dalı `feature/color-carve-019` (`IKA-wt-r12`): `rover_colorization/carve.py`, `VoxelMap.carve`, `test_carve.py` 8 test; paket 45/45.
+  - Keşif: ağ kenar eşiği (`edge_abs` 0.1) sahte yüzeyi ~10 kat azaltıyor ama K1/K3 düşürüyor; deriyi azaltmıyor. Aday dışı.
+  - **EXP_RELEASE_007** 12:22 itibarıyla: eğim 10/10, dağ 10/10, düşüş yok; liste sürüyor.
 - Güncel (2026-12-12 10:27) — sahip: "tamam durmadan devam et. benden haber bekleme. unutma bizim alanımızın en iyi versiyonuna ulaşacağız. bu hem renklendirme hem de otonomi için geçerli. bu yüzden durmadan her senaryoyu test et, gerekirse ss al ve incele. sonra düzelt. bunu durmadan yap" (~10:10); "hepsine tamam dedim. bir de evet eski test klasörlerini lazım değilse sil." (~10:00)
   - **EXP_FULL_002** (`b96e952`, 00:45–05:31):
     - E tuttu: G1 17/18, G2 9/9, G3, L1 3/3.

@@ -1,5 +1,27 @@
 # Worklog - Rover Core
 
+## 2026-12-12 10:27–12:22 - Renkli haritada çukur/hendek üstü sahte deri: EXP_COLOR_019 alınmadı (zemin çizgileri), EXP_COLOR_020 çevrimdışı geçti; sim-v0.5 listesi sürüyor
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "durmadan her senaryoyu test et, gerekirse ss al ve incele. sonra düzelt" (~10:10)
+- Çalışan: Oğuzhan Elmas
+  - **Kusur bulundu:** renkli haritada çukur ve hendeğin üstü plato seviyesinde sahte bir "deri" ile örtülü (`data_tex` 7250 voksel).
+  - Sebep: uzak taramanın ağı deliği köprülüyor ve `VoxelMap` hiçbir şey silmiyor.
+- **EXP_COLOR_019** (boş alan oyma, aday `b860fec`, ön kayıt `16c20ee`):
+  - Bekletilen kayıt `data_rec`'te çevrimdışı ölçütler geçti: iç deri 2432 → 383 (`22b36a9`).
+  - Görüntü incelemesinde zeminde çukura doğru açık renkli çizgiler görüldü (hücrelerin %1.6–2.6'sı). Sebep: yatık ışınlar zeminin üst katmanını siliyordu.
+  - **Alınmadı** (`0db3817`).
+- **EXP_COLOR_020** (oyma + altında voksel olan voksel silinmez, aday `c4a0c5e`, ön kayıt `0db3817`):
+  - Hiç kullanılmamış `data` kaydında iç deri 1992 → 253; `data_rec`'te 2432 → 566.
+  - Çizgi hücresi %0; K1, K3, gökyüzü ve zemin kaybı değişmedi (`972e60e`).
+  - Canlı C8 (Gazebo, ekran görüntüsü, hız) sürüm listesi bitince. Ondan önce `develop`'a alınmaz.
+- Kod dalı `feature/color-carve-019` (`IKA-wt-r12`): `rover_colorization/carve.py`, `VoxelMap.carve`, `test_carve.py` 8 test; paket 45/45.
+- Keşif: ağ kenar eşiği (`edge_abs` 0.1) sahte yüzeyi ~10 kat azaltıyor ama K1/K3 düşürüyor; deriyi azaltmıyor. Aday dışı.
+- **EXP_RELEASE_007** 12:22 itibarıyla: eğim 10/10, dağ 10/10, düşüş yok; liste sürüyor.
+- Doğrulama: `test_carve.py` 8/8, `rover_colorization` 45/45; doğrulayıcılar 6/6; EXP_COLOR_019/020 çevrimdışı tabloları deney dosyalarında.
+- Çalıştırılmayanlar: EXP_COLOR_020 C8 canlı (Gazebo sürüm listesiyle meşgul); `colcon test` paket düzeyinde değil, pytest ile koşuldu.
+- Riskler: `data_rec`'te C1 ×0.23 eşiğe yakın; kenarın 20 cm içindeki deri kalıyor (kenar üçgeni taşması, ayrı iş).
+- Sonraki adım: sürüm listesi biterse sonuç ve gerekiyorsa `sim-v0.5`; sonra EXP_COLOR_020 C8 canlı denemesi, ekran görüntüleri; geçerse `develop`.
+
 ## 2026-12-12 00:46–10:27 - EXP_FULL_002 hendekte 0.03 m ile düştü; EXP_NAV_068 (Spin'siz kurtarma) tam listeyi geçti ve alındı (`63c077e`); sahip onayları; sim-v0.5 listesi (EXP_RELEASE_007) koşuyor
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimatlar: "tamam durmadan devam et. benden haber bekleme. unutma bizim alanımızın en iyi versiyonuna ulaşacağız. bu hem renklendirme hem de otonomi için geçerli. bu yüzden durmadan her senaryoyu test et, gerekirse ss al ve incele. sonra düzelt. bunu durmadan yap" (~10:10); "hepsine tamam dedim. bir de evet eski test klasörlerini lazım değilse sil." (~10:00)

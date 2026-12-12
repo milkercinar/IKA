@@ -4,6 +4,40 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-12 10:27–12:22 - Renkli haritada çukur/hendek üstü sahte deri: EXP_COLOR_019 alınmadı (zemin çizgileri), EXP_COLOR_020 çevrimdışı geçti; sim-v0.5 listesi sürüyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_007 koşuyor; EXP_COLOR_020 C8 bekliyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "unutma bizim alanımızın en iyi versiyonuna ulaşacağız. bu hem renklendirme hem de otonomi için geçerli ... gerekirse ss al ve incele. sonra düzelt" (~10:10).
+- İstek ve kapsam: renklendirmenin en iyi sürümü; `SIMULATION_ONLY`, yalnız sim gösterim renklendiricisi; kontrat, güvenlik zinciri, `colorizer_node.py`, İlker/Zeynep kodu değişmedi.
+- Başlangıç durumu: `develop` `f2f6900`; sim-v0.5 listesi 10:27'de başlamıştı.
+- Ayrıntılı yapılanlar:
+  - **Kusur bulundu:** renkli haritada çukur ve hendeğin üstü plato seviyesinde sahte bir "deri" ile örtülü (`data_tex` 7250 voksel).
+  - Sebep: uzak taramanın ağı deliği köprülüyor ve `VoxelMap` hiçbir şey silmiyor.
+- **EXP_COLOR_019** (boş alan oyma, aday `b860fec`, ön kayıt `16c20ee`):
+  - Bekletilen kayıt `data_rec`'te çevrimdışı ölçütler geçti: iç deri 2432 → 383 (`22b36a9`).
+  - Görüntü incelemesinde zeminde çukura doğru açık renkli çizgiler görüldü (hücrelerin %1.6–2.6'sı). Sebep: yatık ışınlar zeminin üst katmanını siliyordu.
+  - **Alınmadı** (`0db3817`).
+- **EXP_COLOR_020** (oyma + altında voksel olan voksel silinmez, aday `c4a0c5e`, ön kayıt `0db3817`):
+  - Hiç kullanılmamış `data` kaydında iç deri 1992 → 253; `data_rec`'te 2432 → 566.
+  - Çizgi hücresi %0; K1, K3, gökyüzü ve zemin kaybı değişmedi (`972e60e`).
+  - Canlı C8 (Gazebo, ekran görüntüsü, hız) sürüm listesi bitince. Ondan önce `develop`'a alınmaz.
+- Kod dalı `feature/color-carve-019` (`IKA-wt-r12`): `rover_colorization/carve.py`, `VoxelMap.carve`, `test_carve.py` 8 test; paket 45/45.
+- Keşif: ağ kenar eşiği (`edge_abs` 0.1) sahte yüzeyi ~10 kat azaltıyor ama K1/K3 düşürüyor; deriyi azaltmıyor. Aday dışı.
+- **EXP_RELEASE_007** 12:22 itibarıyla: eğim 10/10, dağ 10/10, düşüş yok; liste sürüyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - Kod (`feature/color-carve-019`, `b322d65`, `b860fec`, `c4a0c5e`): `ros2_ws/src/rover_colorization/rover_colorization/carve.py` (yeni), `scripts/r17_live_colorize.py`, `test/test_carve.py` (yeni), `CMakeLists.txt`.
+  - Kayıt (`develop`): `EXP_COLOR_019.md`, `EXP_COLOR_020.md` (yeni), bu dört kayıt dosyası.
+  - Repo dışı: `~/ika_r18_runs/colorbest/` (oynatma araçları, `eval019.py`, `eval020.py`, `streak.py`, görüntüler).
+- Kararlar ve contract etkisi: kontrat değişmedi; `/sim/r17/colorized_map` yalnız gösterim. 019 adayı görünür kusur yüzünden alınmadı.
+- Doğrulama: `test_carve.py` 8/8, `rover_colorization` 45/45; doğrulayıcılar 6/6; EXP_COLOR_019/020 çevrimdışı tabloları deney dosyalarında.
+- Çalıştırılmayanlar: EXP_COLOR_020 C8 canlı (Gazebo sürüm listesiyle meşgul); `colcon test` paket düzeyinde değil, pytest ile koşuldu.
+- Git teslimi: kayıtlar `develop`'a (`16c20ee`, `22b36a9`, `0db3817`, `972e60e`, bu kayıt); kod dalı `origin/feature/color-carve-019`, henüz `develop`'ta değil.
+- Handoff ve bağımlılıklar: yok; Gazebo sürüm listesi bitince serbest kalacak.
+- Açık riskler ve TBD: `data_rec`'te C1 ×0.23 eşiğe yakın; kenarın 20 cm içindeki deri kalıyor (kenar üçgeni taşması, ayrı iş).
+- Sonraki adım: sürüm listesi biterse sonuç ve gerekiyorsa `sim-v0.5`; sonra EXP_COLOR_020 C8 canlı denemesi, ekran görüntüleri; geçerse `develop`.
+
 ## 2026-12-12 00:46–10:27 - EXP_FULL_002 hendekte 0.03 m ile düştü; EXP_NAV_068 (Spin'siz kurtarma) tam listeyi geçti ve alındı (`63c077e`); sahip onayları; sim-v0.5 listesi (EXP_RELEASE_007) koşuyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_RELEASE_007 koşuyor).
