@@ -79,3 +79,28 @@ Sahibin 2026-12-12 ~10:10 talimatı: "bizim alanımızın en iyi versiyonuna ula
 **Test etkisi:**
 - Değişiklik yalnız sim gösterim renklendiricisinde (`r17_live_colorize.py`).
 - Navigasyon, harita ve güvenlik zinciri bu kodu kullanmaz. Standart regresyon gerekmez.
+
+## Sonuç — çevrimdışı kısım (2026-12-12 11:41): C1–C7 ve C9 **geçti**; C8 (canlı) bekliyor
+
+Koşu: `~/ika_r18_runs/colorbest/exp019.sh`, 11:29:41–11:40:42, `R17_WT` = `b860fec`, veri `data_rec` (153 tarama oynatıldı). Taban `r_base` 623 s, aday `r_carve` 641 s; 20 776 voksel silindi. Çökme yok, yeniden koşu yok.
+
+| Ölçüt | Taban | Aday | Eşik | Durum |
+|---|---|---|---|---|
+| C1 kenardan 0.3 m içeride deri | 2432 | 383 (×0.16) | ≤ ×0.25 | geçti |
+| C2 `skin_in_hazard_top` | 7051 | 2430 (×0.34) | ≤ ×0.6 | geçti |
+| C3 K1 doku korelasyonu | 0.582 | 0.576 | ≥ taban − 0.01 | geçti |
+| C4 K2 gökyüzü payı | %0.003 | %0.003 | ≤ %0.01 ve ≤ taban + %0.002 | geçti |
+| C5 K3 kapsama | 0.9712 | 0.9712 | ≥ taban − 0.005 | geçti |
+| C6 L4 sahte yüzey payı | %0.000 | %0.000 | ≤ taban + %0.1 | geçti |
+| C7 kaybolan zemin hücresi payı | | 0 / 13 609 | ≤ %0.5 | geçti |
+| C9 birim testleri | | 43/43 | hepsi | geçti |
+| C8 canlı | | | | sürüm listesi bitince |
+
+Görüntüler (`colorbest/rcmp_*.png`, taban | aday, aynı açı):
+- Çukurun üstündeki bantlı kapak kalktı; duvarlar ve içi görünüyor.
+- Plato, ağaçlar ve kayalar değişmedi.
+- Kalan deri kenar şeridinde (kenar üçgeni taşması). Ayrı keşif konusu.
+
+Bilgi: K1'in mutlak değeri bu kayıtta 0.58 (`data_tex` 0.515). Ölçüt yalnız göreli kullanılıyor.
+
+Karar kuralı gereği C8 bitmeden `develop`'a alınmaz.
