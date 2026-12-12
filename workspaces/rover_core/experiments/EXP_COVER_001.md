@@ -28,7 +28,7 @@ Sahip 2026-12-12: "her senaryoyu test et" (~10:10); "önerin mantıklı devam et
 
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo, `scripts/run_sim_repeats.sh`. Altyapı kuralı EXP_RELEASE_007 ile aynı.
 
-## Sonuç (2026-12-12 19:34 bitti; değerlendirme 19:37)
+## Sonuç (2026-12-12 19:34 bitti; değerlendirme commit d90c5e4, 19:35)
 
 Koşu: `IKA-wt-lock` `f0c4153`, 18:48:49–19:34:21. Kayıtlar `~/ika_r18_runs/cover001/r/`. İkinci deneme gerekmedi.
 
