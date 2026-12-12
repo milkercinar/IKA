@@ -11,7 +11,7 @@
 - Kameralar arası parlaklık farkı ölçüldü: medyan %0.2, dikiş kaynağı değil. Uzak zemindeki düz kenarlı yamalar oymadan bağımsız; sebep açık.
 - Doğrulama: EXP_RELEASE_007 tablosu (run.log, runs.tsv, s4.out); EXP_COLOR_020 C8 (`c020live/chain.out`, görüntüler); `rover_colorization` birleştirme sonrası 45/45; doğrulayıcılar 6/6.
 - Çalıştırılmayanlar: renk birleştirmesinden sonra sim regresyonu (yalnız gösterim renklendiricisi; ön kayıt gereği gerekmez); `colcon test`.
-- Sonraki adım: kalan işler listesi (sahibe 18:4x mesajı); renk kenar şeridi ve uzak zemin yamaları; otonomide açık iyileştirmeler.
+- Sonraki adım: kalan işler listesi (sahibe 18:43 sonrası mesaj); renk kenar şeridi ve uzak zemin yamaları; otonomide açık iyileştirmeler.
 
 ## 2026-12-12 10:27–12:22 - Renkli haritada çukur/hendek üstü sahte deri: EXP_COLOR_019 alınmadı (zemin çizgileri), EXP_COLOR_020 çevrimdışı geçti; sim-v0.5 listesi sürüyor
 
