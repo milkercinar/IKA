@@ -99,8 +99,12 @@ controller_server:
     # Tracked base: an in-place turn is progress too (PoseProgressChecker, Humble).
     # The simple checker aborted precise survey goals while the rover turned to
     # the goal heading within 0.1 m of it (EXP_SURVEY_003 run 1).
+    # EXP_TERRAIN_NAT_005 (candidate): the same checker on the map-frame (GLIM) pose. In odom, tracks slipping in
+    # place count as motion: high-centred on a 0.18 m stone the rover sat 1800 s and FollowPath never failed, so no
+    # recovery ran (EXP_TERRAIN_NAT_003 mountain).
     progress_checker:
-      plugin: nav2_controller::PoseProgressChecker
+      plugin: rover_navigation::MapFrameProgressChecker
+      global_frame: map
       required_movement_radius: 0.3
       required_movement_angle: 0.3
       movement_time_allowance: 15.0
