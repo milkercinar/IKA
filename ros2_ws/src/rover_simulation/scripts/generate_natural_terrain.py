@@ -33,6 +33,7 @@ import generate_rough_terrain as grt  # noqa: E402  (World, materials, meshes; s
 
 HEADER_NOTE = ("MVP R16 rough-terrain test world (simulation only), generated from\n"
                "  rover_simulation/config/rough_terrain.yaml by scripts/generate_rough_terrain.py.")
+TEX_PREFIX = "texn_"
 NATURAL_NOTE = ("Natural-terrain test world (simulation only), generated from\n"
                 "  rover_simulation/config/natural_terrain.yaml by scripts/generate_natural_terrain.py.")
 
@@ -329,6 +330,8 @@ def generate(config: dict, textured: bool = False):
     grt.TEXTURES.update({"enabled": False, "px": 512, "tile_m": 2.0, "box_mesh_m": 1.5}, **(config.get("textures") or {}))
     if textured:
         grt.TEXTURES["enabled"] = True
+    # own prefix: rough_terrain_textured installs tex_ika_ground / tex_ika_textures into the same models directory
+    grt.TEX_PREFIX = TEX_PREFIX
     w = grt.World(config["friction_mu"])
     w.parts[0] = w.parts[0].replace(HEADER_NOTE, NATURAL_NOTE)
     w.ground(config.get("ground_size_m", 800.0))

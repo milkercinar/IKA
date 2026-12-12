@@ -71,3 +71,12 @@ def test_start_pad_is_clear_and_gentle():
         pad = g["heights"][i - k:i + k + 1, j - k:j + k + 1]
         assert np.ptp(pad) < 0.02
         assert abs(float(pad[k, k]) - t["start"][2]) < 0.02
+
+
+def test_textured_variant_has_its_own_model_names():
+    sdf, manifest, files, _ = gen.generate(CONFIG, textured=True)
+    gen.generate(CONFIG)                                   # leave the module state untextured for other tests
+    assert manifest == OUT[1]                              # same geometry and goals
+    assert all(rel.split("/")[1].startswith("texn_") for rel in files)
+    for inc in ET.fromstring(sdf).iter("include"):
+        assert inc.find("uri").text.startswith("model://texn_")

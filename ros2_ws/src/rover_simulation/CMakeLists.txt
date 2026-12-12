@@ -90,6 +90,21 @@ install(FILES ${NATURAL_DIR}/natural_terrain_manifest.yaml ${NATURAL_DIR}/natura
   ${NATURAL_DIR}/natural_terrain_gullies.npz DESTINATION share/${PROJECT_NAME}/config)
 install(DIRECTORY ${NATURAL_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
 
+# The same natural terrain with matte textures for the colour tests, models prefixed texn_ (simulation only).
+set(NATURAL_TEX_DIR ${CMAKE_CURRENT_BINARY_DIR}/natural_terrain_textured)
+set(NATURAL_TEX_OUTPUTS ${NATURAL_TEX_DIR}/natural_terrain_textured.sdf)
+add_custom_command(
+  OUTPUT ${NATURAL_TEX_OUTPUTS}
+  COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_natural_terrain.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/config/natural_terrain.yaml ${NATURAL_TEX_DIR} --textured
+  DEPENDS scripts/generate_natural_terrain.py scripts/generate_rough_terrain.py scripts/sim_textures.py
+          config/natural_terrain.yaml
+  COMMENT "Generating the textured natural-terrain world (colour tests)"
+)
+add_custom_target(natural_terrain_textured_world ALL DEPENDS ${NATURAL_TEX_OUTPUTS})
+install(FILES ${NATURAL_TEX_DIR}/natural_terrain_textured.sdf DESTINATION share/${PROJECT_NAME}/worlds)
+install(DIRECTORY ${NATURAL_TEX_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
+
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_synthetic_detector test/test_synthetic_detector.py TIMEOUT 60)
