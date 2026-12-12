@@ -117,3 +117,9 @@ Bu bir tanı sondasıdır, deney değildir.
 - Bundan sonraki ön kayıtlarda hendek kuralı şöyle yazılır: "EXP_LOC_003 sapma kuralı: `develop` ile aynı ayak ve aynı şekil". Sayısal pencere yazılmaz.
 
 Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
+
+## Sahip onayı (2026-12-12 10:03, `date`)
+
+Oğuzhan Elmas, değerlendirme düzeltmesine "hepsine tamam" dedi; `235dfcc` `develop`'ta kalıyor. Aynı onayla şunlar da işletim usulü oldu:
+- ilk görevden önce 60 s GNSS başlangıç beklemesi;
+- sim testlerinde `ROS_LOCALHOST_ONLY=1`. Gerçek araç ağı ayrıca ele alınacak.
