@@ -19,7 +19,9 @@ coloured from the camera that sees it best (rover_colorization.dense.surface_poi
 fused by a range weight (dense.view_weight): no stripes on far ground, no sky on tree rims, the nearest views win.
 Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--mode surface|pixels] [--spacing 0.04] [--erode 2]
        [--map-max-range 30] [--map-max-range-level 25] [--dense 2] [--voxel 0.05] [--max-dt 0.8] [--hz 1.0]
-       [--scan-buffer 3] [--map-frame map] [--map-cap 3000000] [--map-every 2]
+       [--scan-buffer 3] [--map-frame map] [--map-cap 3000000] [--map-every 2] [--carve-radius 10]
+Free-space carving (EXP_COLOR_019): voxels later scans look through (the false skin a far scan draws over a pit or
+trench) are removed from the map (rover_colorization.carve); --carve-radius 0 turns it off.
 """
 
 import argparse
@@ -192,7 +194,7 @@ def main():
     ap.add_argument("--map-cap", type=int, default=3000000,
                     help="voxel cap; the demo filled 1.5 M and then dropped mapped areas (EXP_COLOR_017)")
     ap.add_argument("--map-every", type=int, default=2, help="publish the map every N coloured scans")
-    ap.add_argument("--carve-radius", type=float, default=0.0,
+    ap.add_argument("--carve-radius", type=float, default=10.0,
                     help="free-space carving: voxels within this range (m) of the LiDAR that later scans look through "
                          "are removed (false skin over pits and trenches, EXP_COLOR_019); 0 = off")
     ap.add_argument("--carve-min-free", type=int, default=2, help="scans that must pass through a voxel to remove it")
