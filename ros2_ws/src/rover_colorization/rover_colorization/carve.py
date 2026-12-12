@@ -5,7 +5,9 @@ false "skin" over the hole for good (the map only accumulates). A nearer scan lo
 through the skin and hit the floor. A voxel counts as passed through by a scan when all four rays around its direction
 (two rings x two columns) hit clearly beyond it; at grazing ground the lower ring hits the ground in front of the
 voxel, so level ground is not carved by a neighbouring ray. A voxel passed through by --carve-min-free scans is removed
-from the map and its key is remembered, so a later far scan cannot draw the skin again.
+from the map and its key is remembered, so a later far scan cannot draw the skin again. A voxel with a map voxel
+straight under it (supported) is a layer of a surface and is never removed: rays grazing level ground towards a pit
+pass just over the noisy upper ground layer, and removing it showed the paler lower layer as streaks (EXP_COLOR_019).
 Appearance only: removing a voxel says nothing about traversability or ground safety. Numpy only (no ROS).
 """
 
@@ -83,3 +85,16 @@ def passed_through(points: np.ndarray, scan: np.ndarray, T_ml: np.ndarray, layou
             rmin = np.minimum(rmin, np.where(fin, rr, -np.inf))
     out[ok] = r[ok] < rmin[ok] - (abs_m + rel * rmin[ok])
     return out
+
+
+def supported(keys: np.ndarray, sorted_keys: np.ndarray, below: int = 2, z_step: int = 1) -> np.ndarray:
+    """Bool per key: a voxel 1..below voxels straight under it exists in sorted_keys (z is the key's lowest field,
+    one voxel down = key - z_step)."""
+    s = np.zeros(len(keys), bool)
+    if not len(sorted_keys):
+        return s
+    for k in range(1, below + 1):
+        q = keys - k * z_step
+        i = np.clip(np.searchsorted(sorted_keys, q), 0, len(sorted_keys) - 1)
+        s |= sorted_keys[i] == q
+    return s

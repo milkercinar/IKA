@@ -137,9 +137,9 @@ class VoxelMap:
     def _keep(self, idx):
         self.key, self.sum, self.cnt, self.free = self.key[idx], self.sum[idx], self.cnt[idx], self.free[idx]
 
-    def carve(self, scan, T_ml, layout, radius, min_free=2, abs_m=0.15, rel=0.03):
+    def carve(self, scan, T_ml, layout, radius, min_free=2, abs_m=0.15, rel=0.03, below=1):
         """Count the scan's pass-throughs of the voxels within radius (m) of the LiDAR and remove the voxels passed
-        through by >= min_free scans. Returns the number removed."""
+        through by >= min_free scans that have no voxel 1..below voxels under them. Returns the number removed."""
         if not len(self.key) or layout is None or radius <= 0:
             return 0
         c = self.centres()
@@ -147,6 +147,9 @@ class VoxelMap:
         hit = carve.passed_through(c[near], scan, T_ml, layout, abs_m, rel)
         self.free[near[hit]] += 1
         gone = self.free >= min_free
+        if below > 0 and gone.any():
+            g = np.nonzero(gone)[0]
+            gone[g[carve.supported(self.key[g], self.key, below)]] = False
         n = int(gone.sum())
         if n:
             self.void = np.union1d(self.void, self.key[gone])
@@ -200,6 +203,8 @@ def main():
     ap.add_argument("--carve-min-free", type=int, default=2, help="scans that must pass through a voxel to remove it")
     ap.add_argument("--carve-abs", type=float, default=0.15, help="a ray passes a voxel when it hits this far (m) ...")
     ap.add_argument("--carve-rel", type=float, default=0.03, help="... plus this share of its range beyond the voxel")
+    ap.add_argument("--carve-below", type=int, default=1,
+                    help="a voxel with a voxel 1..N voxels under it is a surface layer and is never carved (0: off)")
     ap.add_argument("--edge-abs", type=float, default=0.2)
     ap.add_argument("--edge-rel", type=float, default=0.03)
     ap.add_argument("--flat-deg", type=float, default=20.0)
@@ -363,7 +368,7 @@ def main():
         near = rng <= a.map_max_range
         if T_ml is not None and a.carve_radius > 0:
             stats["carved"] += vmap.carve(scan, T_ml, carve.scan_layout(scan), a.carve_radius, a.carve_min_free,
-                                          a.carve_abs, a.carve_rel)
+                                          a.carve_abs, a.carve_rel, a.carve_below)
         if T_ml is not None and near.any():
             vmap.add(cp[near] @ T_ml[:3, :3].T + T_ml[:3, 3], cc[near], T_ml[:3, 3],
                      dense.view_weight(rng[near], a.w_near, a.w_full, a.w_far))

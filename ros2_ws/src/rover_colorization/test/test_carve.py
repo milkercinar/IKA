@@ -1,4 +1,4 @@
-"""R17 free-space carving of colour voxels (EXP_COLOR_019) on synthetic organized scans (numpy; VoxelMap needs rclpy)."""
+"""R17 free-space carving of colour voxels (EXP_COLOR_019) on synthetic organized scans (VoxelMap needs rclpy)."""
 
 import importlib.util
 import os
@@ -129,3 +129,27 @@ def test_voxel_map_carves_after_min_free_scans_and_never_adds_the_skin_again():
     assert len(c) == len(rgb) == len(vm.free) == len(vm.cnt)
     assert not ((c[:, 0] > 4.3) & (c[:, 0] < 5.5) & (np.abs(c[:, 1]) < 0.7)).any()
     assert vm.carve(S, np.eye(4), lay, radius=2.0, min_free=1) == 0        # nothing within 2 m of the LiDAR
+
+
+def test_supported_finds_a_voxel_straight_below():
+    keys = np.array([100, 205, 300], np.int64)
+    assert carve.supported(np.array([101, 102, 103, 206, 300]), keys, below=2).tolist() == [True, True, False, True,
+                                                                                            False]
+    assert not carve.supported(keys, np.zeros(0, np.int64)).any()
+
+
+def test_voxel_map_keeps_the_upper_layer_of_ground_in_front_of_a_pit():
+    VoxelMap = live_module().VoxelMap
+    S = ground_scan(pit=(4.0, 6.0, -1.0, 1.0))
+    lay = carve.scan_layout(S)
+    g = np.mgrid[2.0:3.95:0.05, -0.5:0.5:0.05].reshape(2, -1).T + 0.025
+    # noisy ground: layers with voxel centres 7.5 / 2.5 cm above and 2.5 cm below the ground; rays into the pit graze
+    # the top layer
+    layers = [np.column_stack([g, np.full(len(g), z)]) for z in (-0.91, -0.96, -1.01)]
+    removed = {}
+    for below in (0, 1):
+        vm = VoxelMap(0.05, 10 ** 6)
+        vm.add(np.vstack(layers), np.full((3 * len(g), 3), 100), np.zeros(3))
+        removed[below] = sum(vm.carve(S, np.eye(4), lay, radius=10.0, min_free=1, below=below) for _ in range(2))
+    assert removed[0] > 0                                 # without the rule the grazed upper layer is carved
+    assert removed[1] == 0
