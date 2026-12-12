@@ -53,3 +53,38 @@ EXP_NAV_068 aynı kodla tam listeyi geçti: batarya 18/18, R 12/12, tekler 20/20
 - `ROS_LOCALHOST_ONLY=1` (sahip onayı 2026-12-12).
 - Betik `~/ika_r18_runs/v05b/run.sh`, `IKA-wt-lock` (ayrık HEAD, tam derleme).
 - Aynı anda simülatörsüz renklendirme çalışması `nice -n 19` ile yapılabilir. Sim zamanı sıçraması günlüklerde izlenir.
+
+## Sonuç (2026-12-12 18:08): **GEÇTİ** — `sim-v0.5` terfisi sahip onayı bekliyor
+
+Koşu: `~/ika_r18_runs/v05b/run.sh`, `IKA-wt-lock` ayrık HEAD `f0c4153` (`run.log`: "built f0c4153 10:28:09"), 10:28:09–18:08:00.
+
+| Ölçüt | Sonuç | Eşik | Durum |
+|---|---|---|---|
+| 1 eğim ×10 | 10/10 | ≥ 9/10 | geçti |
+| 1 dağ ×10 | 10/10 | ≥ 9/10 | geçti |
+| 1 çukur (negatif) ×10 | 10/10 | ≥ 9/10 | geçti |
+| 1 pürüz ×10 | 10/10 | ≥ 9/10 | geçti |
+| 1 kaygan ×10 | 10/10 | ≥ 9/10 | geçti |
+| 1 düzlük ×10 | 10/10 | ≥ 9/10 | geçti |
+| 1 eşleme ×10 | 10/10 | ≥ 9/10 | geçti |
+| 1 LiDAR kaybı taraması ×10 | 10/10 | ≥ 9/10 | geçti |
+| 2 `test_sim_survey` | 3/3 (tam kabulde 1 + 2) | 3/3 | geçti |
+| 3 tam kabul | 20/20 `PASSED` | her satır | geçti |
+| 3 `test_sim_gateway_reconnect` + kesinti düzeneği | `PASSED`; düzenek 15:09:15–15:09:35 broker'ı kesti | | geçti |
+| 3 `test_sim_ground_station_backend` | `PASSED` (18:08:00) | | geçti |
+| 4 altyapı kuralı | yeniden koşu gerekmedi (0) | ≤ 2 | geçti |
+| 5 EXP_NAV_068 kanıtı | `git diff 63c077e f0c4153` kodda boş | kod aynı | geçti |
+
+**Bilgi:**
+- `test_sim_terrain_grass` 1/1.
+- Çukur parkuru, 10 koşu:
+  - tehlike ayak izinde örnek 0, düşme 0;
+  - en yakın `base_link` mesafesi çukur 1.17–1.62 m, hendek 1.08–1.34 m.
+- "Collision Ahead - Exiting" 6 satır, 5 günlükte (eğim 1, tarama 1, çukur 3); hepsi geçen koşularda.
+- Çalışma ağacında izlenmeyen `test_sim_start_probe.py` (2026-12-09 20:21) vardı. Listede koşulmadı, aday koda dahil değil.
+- Aynı anda yalnız simsiz renk oynatmaları `nice -n 19` ile çalıştı. Hiçbir test düşmediği için sim zamanı sıçraması ayrıca incelenmedi.
+
+**Terfi:**
+- Ön kayıttaki yetkiye (2026-11-25; 2026-12-06 eki) göre `main`'i hızlı ileri almak ve `sim-v0.5` etiketini koymak gerekiyordu.
+- Bu oturumda araç izin katmanı `main`'e gönderme ve etiket gönderme komutunu reddetti (18:09). Terfi yapılmadı; sahip onayı ya da izni bekleniyor.
+- Terfi edilecek commit: bu sonucu taşıyan `develop` commit'i. Kod `f0c4153` / `63c077e` ile aynı; aradaki farklar yalnız kayıt dosyaları (EXP_COLOR_019/020 ve dört kayıt dosyası).
