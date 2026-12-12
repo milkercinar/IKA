@@ -70,3 +70,26 @@ EXP_COLOR_019 adayı zeminde çizgi bıraktı (bkz. EXP_COLOR_019 Karar). Yeni k
 - Altyapı kuralı EXP_COLOR_019 ile aynı.
 
 **Test etkisi:** EXP_COLOR_019 ile aynı. Yalnız sim gösterim renklendiricisi değişiyor; standart regresyon gerekmez.
+
+## Sonuç — çevrimdışı kısım (2026-12-12 12:21): C1–C7, C9, C10 iki kayıtta da **geçti**; C8 (canlı) bekliyor
+
+Koşu: `colorbest/exp020.sh`, 12:01:57–12:20:32, `R17_WT` = `c4a0c5e`. Çökme yok, yeniden koşu yok.
+- `data`: 126 tarama; taban 478 s, aday 489 s, 5417 voksel silindi.
+- `data_rec`: 153 tarama; aday 583 s, 4534 voksel silindi.
+
+| Ölçüt | `data` taban → aday | `data_rec` taban → aday | Eşik | Durum |
+|---|---|---|---|---|
+| C1 iç deri | 1992 → 253 (×0.13) | 2432 → 566 (×0.23) | ≤ ×0.25 | geçti |
+| C2 toplam deri | 7043 → 3199 (×0.45) | 7051 → 3913 (×0.55) | ≤ ×0.75 | geçti |
+| C3 K1 | 0.019 → 0.019 | 0.582 → 0.582 | ≥ taban − 0.01 | geçti |
+| C4 K2 | %0.005 → %0.005 | %0.003 → %0.003 | ≤ %0.01 | geçti |
+| C5 K3 | 0.9688 → 0.9686 | 0.9712 → 0.9712 | ≥ taban − 0.005 | geçti |
+| C6 L4 | %0 → %0 | %0 → %0 | ≤ taban + %0.1 | geçti |
+| C7 zemin hücresi kaybı | 0 | 0 | ≤ %0.5 | geçti |
+| C10 çizgi hücresi (>8) | %0 | %0 | ≤ %0.2 | geçti |
+| C9 birim testleri | 45/45 | | hepsi | geçti |
+| C8 canlı | | | | sürüm listesi bitince |
+
+- `data` kaydında K1 0.019: kayıt dokusuz dünyada alınmış. Ön kayıtta öngörüldüğü gibi K1 yalnız göreli okunuyor.
+- `data_rec`'te C1 ×0.23, eşiğe yakın. Bu kayıtta tank çukura daha az yaklaşıyor olabilir; incelenmedi.
+- Karar kuralı gereği C8 bitmeden `develop`'a alınmaz.
