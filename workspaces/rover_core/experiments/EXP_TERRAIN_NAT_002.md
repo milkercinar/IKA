@@ -62,4 +62,20 @@ Birim testleri: `test_terrain_hazards.py` 58/58 (2 yeni).
 
 ## Sonuç
 
-(koşudan sonra)
+**Aşama 1 (20:34–20:48, `1789353`): DÜŞTÜ. Aday ön kayıt kuralına göre alınmadı; aşama 2 koşulmadı.**
+
+| Arazi | Zirve | Geçiş | Dönüş | Not |
+|---|---|---|---|---|
+| `hills` | ✗ 14 m kala | ✗ | ✓ 0,19 m | devrilme koruması durdurdu: roll −28,0° (gerçek eğim 25,6°, başlangıçtan +2,6 m) |
+| `mountain` | ✗ 19 m kala | ✗ | ✓ 0,45 m | (139,5, 14,7)'de takıldı, başlangıçtan +0,6 m; neden dökümsüz bilinmiyor |
+| `gullies` | ✗ | ✗ | ✗ | GLIM başlangıçtan çıkışta 5,4 m sıçradı (aday GLIM'e dokunmaz) |
+| `rocky` | ✓ | ✓ | ✗ 1,41 m | başlangıç düzlüğüne dönüşte konum sıçraması; NAT_001'de de aynısı |
+
+**Hiçbir düşüş z aralığı gölgesinden değil.** Bunlar adayın hedeflediği hatanın dışında kalan, yeni görünen hata türleri.
+
+**Tanı koşusu (puanlanmaz, 20:49–20:55, aday, `hills` dökümle):** üç hedef de başarılı (0,43 / 0,26 / 0,28 m).
+- 345 dökümde gölge hücresi yok.
+- Lethal hücreler gerçekten dik (gerçek ~30°) ya da taş yanında.
+- Z aralığı nedeni bu koşuda ortadan kalktı.
+
+**Ders:** tek koşu bu arazilerde gürültülü. Ön kayıt ölçütü ("hills ve mountain zirveye ulaşır") adayın etkisini başka hata türlerinden ayırmıyordu. Ölçüt EXP_TERRAIN_NAT_003'te hata türüne göre yeniden kuruldu; tekrar sayısı arttı.

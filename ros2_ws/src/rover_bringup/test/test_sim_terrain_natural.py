@@ -30,11 +30,12 @@ import launch_testing
 import launch_testing.actions
 from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import OccupancyGrid, Odometry
+from sensor_msgs.msg import Imu
 import numpy as np
 import pytest
 import rclpy
 from rclpy.action import ActionClient
-from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from rclpy.time import Time
 from rosgraph_msgs.msg import Clock
 from scipy.ndimage import gaussian_filter, map_coordinates
@@ -108,9 +109,16 @@ class TestNatural(unittest.TestCase):
         cls.start, cls.glim = None, None
         cls.node.create_subscription(PoseWithCovarianceStamped, "/localization/pose",
                                      lambda m: setattr(cls, "glim", m.pose.pose.position), 10)
+        # Diagnostics only (localization jumps on natural terrain, EXP_TERRAIN_NAT_001/002): GLIM's global pose against
+        # its odometry-only pose (a jump in their difference is a global-map correction) and IMU peaks per report.
+        cls.glim_global, cls.glim_odom = None, None
+        cls.node.create_subscription(PoseStamped, "/glim_ros/pose", lambda m: setattr(cls, "glim_global", m.pose.position), 10)
+        cls.node.create_subscription(Odometry, "/glim_ros/odom", lambda m: setattr(cls, "glim_odom", m.pose.pose.position), 10)
+        cls.imu_peak = [0.0, 0.0]
+        cls.node.create_subscription(Imu, "/sensors/imu/data", cls.on_imu, qos_profile_sensor_data)
         cls.tf_buffer = Buffer()
         cls.tf_listener = TransformListener(cls.tf_buffer, cls.node)
-        cls.node.create_timer(20.0, cls.report_pose)
+        cls.node.create_timer(5.0, cls.report_pose)
         cls.dump_dir = os.environ.get("R16_DUMP_DIR")   # diagnostics only: grids at the end of every goal
         cls.grids = {}
         if cls.dump_dir:
@@ -120,6 +128,12 @@ class TestNatural(unittest.TestCase):
                                     ("gcost", "/global_costmap/costmap", latched),
                                     ("lcost", "/local_costmap/costmap", 10)):
                 cls.node.create_subscription(OccupancyGrid, topic, lambda m, k=key: cls.grids.__setitem__(k, m), qos)
+
+    @classmethod
+    def on_imu(cls, msg):
+        a, w = msg.linear_acceleration, msg.angular_velocity
+        cls.imu_peak[0] = max(cls.imu_peak[0], abs(math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - 9.81))
+        cls.imu_peak[1] = max(cls.imu_peak[1], math.sqrt(w.x * w.x + w.y * w.y + w.z * w.z))
 
     @classmethod
     def tearDownClass(cls):
@@ -159,7 +173,11 @@ class TestNatural(unittest.TestCase):
         glim, tf = cls.map_error()
         fmt = lambda v: "n/a" if v is None else f"{v:.2f} m"  # noqa: E731
         print(f"{TAG} pose sim {t[0]:.0f} s: truth ({t[1]:.2f}, {t[2]:.2f}, z {t[3]:.2f}) roll {math.degrees(t[4]):.1f} "
-              f"pitch {math.degrees(t[5]):.1f} | glim err {fmt(glim)} map->base err {fmt(tf)}", flush=True)
+              f"pitch {math.degrees(t[5]):.1f} | glim err {fmt(glim)} map->base err {fmt(tf)}"
+              + (f" | glim global-odom {math.hypot(cls.glim_global.x - cls.glim_odom.x, cls.glim_global.y - cls.glim_odom.y):.2f} m"
+                 if cls.glim_global is not None and cls.glim_odom is not None else "")
+              + f" | imu peak {cls.imu_peak[0]:.1f} m/s2 {cls.imu_peak[1]:.2f} rad/s", flush=True)
+        cls.imu_peak = [0.0, 0.0]
 
     def spin_until(self, pred, wall):
         end = time.monotonic() + wall
