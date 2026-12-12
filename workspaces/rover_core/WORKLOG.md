@@ -1,5 +1,35 @@
 # Worklog - Rover Core
 
+## 2026-12-12 18:43–20:57 - Doğal engebeli arazi: dünya develop'ta, NAT_001 0/4 ve nedenleri; hücre sütunu adayı; EXP_COVER_001 tuttu
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene ... eski alanlardaki başarısı kalsın" (~19:05)
+- Çalışan: Oğuzhan Elmas
+- **Doğal engebeli arazi dünyası** (`natural_terrain.sdf`, `develop` `346eb3a`):
+  - Dört arazi: tepeler, dik dağ, kayalık, vadiler. Her biri 90 m; ölçekli gürültüyle sırt, vadi ve tümsek; düz rampa yok.
+  - Yarı gömülü taş (çakıl/taş/kaya) ve ağaç var.
+  - Hedefler gerçek zeminde, 22°'den dik olmayan ve kayadan 1 m uzak hücrelerden ulaşılabilir diye seçildi (Dijkstra).
+  - Renk testleri için dokulu sürüm de var (`texn_` modelleri).
+  - Test `test_sim_terrain_natural.py`; arazi `IKA_NAT_TERRAIN` ile seçilir.
+  - `rough_terrain.sdf` ve eski testler değişmedi.
+- **EXP_COVER_001** (sim-v0.5, sürüm listesi dışı):
+  - Beklentilerin hepsi tuttu: hendek zarf kuralıyla 5/5, yaklaşma 4/5, alçak ot 3/3, 25° rampa 3/3, kaçış 3/3, yüksek ot 0/1 (bilgi).
+  - Hendek beklentisindeki ön kayıt hatası (test her zaman çıkış 1 verir) açıklandı.
+  - Yaklaşma 1. koşuda çukur kenarına sıkışma görüldü (EXP_NAV_049 kalıbı).
+- **EXP_TERRAIN_NAT_001: 0/4.** Bulunanlar:
+  - (1) Navigasyon haritası başlangıç çevresinde sabit 60 m kare. Hedefler veri öncesi ≤ 26 m'ye alındı. Daha büyük alan için kayan harita gerekir; sahibe sorulacak.
+  - (2) `map_projection` başlangıca göre yalnız −3…+5 m'yi saklıyordu. Yukarıdaki zemin gölge sayıldı ve robotu kalıcı kapattı. Dökümle kanıtlandı: 1494 gölge hücresi; hiçbiri kaya yanında değil; gerçek eğim ort. 11°.
+  - (3) Dik yamaçta yana dönüşte devrilme koruması durdu (roll 28°).
+  - (4) GLIM konum sıçramaları (`gullies` çıkışta 5,4 m; `rocky` dönüşte 1,4–1,8 m, iki kez aynı yerde).
+- **Aday: hücre başına yükseklik sütunu** (`feature/nav-cell-column` `1789353`). Tehlike kuralı ve güvenlik zinciri değişmedi; birim test 58/58.
+  - EXP_TERRAIN_NAT_002 aşama 1 ön kayıt ölçütüne göre düştü, aday alınmadı. Düşüşlerin hiçbiri z aralığı gölgesinden değildi; nedenler (3) ve (4).
+  - Tanı koşusunda `hills` 3/3 hedef, gölge yok.
+  - EXP_TERRAIN_NAT_003 hata türüne göre ölçüt ve eski parkur gerilemesiyle ön kayıtlı (`b509183`). Gösterim ekran görüntüleri sonrası koşacak.
+- Doğrulama:
+  - `test_natural_terrain.py` 6/6; `test_rough_terrain.py` geçti (ikisi birlikte 22/22); `test_terrain_hazards.py` 58/58; doğrulayıcılar 6/6.
+  - Gazebo: EXP_COVER_001 19 koşu; NAT_001 4 + tanı 1; NAT_002 4 + tanı 1.
+- Çalıştırılmayanlar: aday için eski parkur gerilemesi (NAT_003 aşama B, sırada); `colcon test`.
+- Sonraki adım: gösterim ekran görüntüleri (`hills`), NAT_003 A+B; devrilme durması ve GLIM sıçramalarının teşhisi.
+
 ## 2026-12-12 12:22–18:43 - sim-v0.5 çıktı (EXP_RELEASE_007 tam geçti); EXP_COLOR_020 canlı geçti ve alındı
 
 - İnsan sorumlu: Oğuzhan Elmas. Çalışan: Oğuzhan Elmas

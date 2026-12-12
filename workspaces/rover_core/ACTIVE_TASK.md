@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-12 18:43 — sim-v0.5 çıktı (`eaf81f3`); EXP_COLOR_020 alındı (`05a81b0`)
+- Son güncelleme: 2026-12-12 20:57 — doğal arazi dünyası `develop`'ta (`346eb3a`); NAT_001 0/4, hücre sütunu adayı sınanıyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,24 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-12 20:57) — sahip: "farklı araziler üret ve ss ler alıp testler yap ... eski alanlardaki başarısı kalsın" (~19:05):
+  - **Doğal engebeli arazi dünyası** (`natural_terrain.sdf`, `develop` `346eb3a`):
+    - Dört arazi: tepeler, dik dağ, kayalık, vadiler. Her biri 90 m ve her yer inişli çıkışlı; düz rampa yok.
+    - Yarı gömülü taş, kaya ve ağaç var. Hedefler gerçek zeminde ulaşılabilir diye seçildi.
+    - Test `test_sim_terrain_natural.py`; arazi `IKA_NAT_TERRAIN` ile seçilir.
+    - Eski parkurlar ve `rough_terrain.sdf` değişmedi.
+  - **EXP_COVER_001** (sim-v0.5, sürüm listesi dışı):
+    - Bütün beklentiler tuttu: hendek zarfla 5/5, yaklaşma 4/5, alçak ot 3/3, 25° rampa 3/3, kaçış 3/3.
+    - Hendek beklentisindeki ön kayıt hatası açıklandı.
+  - **EXP_TERRAIN_NAT_001: doğal arazide 0/4.** Bulunanlar:
+    - (1) Navigasyon haritası başlangıç çevresinde sabit 60 m kare; hedefler ≤ 26 m'ye alındı (veri öncesi düzeltme).
+    - (2) Harita başlangıca göre yalnız −3…+5 m yüksekliği saklıyordu. Daha yukarıdaki zemin hiç görülmedi, "gölge = çukur" oldu ve robotu kalıcı olarak kapattı (`hills`/`mountain` +4,9 m'de takıldı).
+    - (3) Dik yamaçta yana dönünce devrilme koruması durdurdu (roll 28°).
+    - (4) GLIM konum sıçramaları: `gullies` başlangıç çıkışında, `rocky` başlangıç düzlüğüne dönüşte.
+  - **Aday hücre başına yükseklik sütunu** (`feature/nav-cell-column`; tehlike kuralı değişmedi):
+    - EXP_TERRAIN_NAT_002 aşama 1 ön kayıt ölçütüne göre düştü ve alınmadı. Düşüşler başka hata türlerindendi.
+    - Dökümlü tanı koşusunda `hills` 3/3 hedef, gölge hücresi yok.
+    - EXP_TERRAIN_NAT_003 (hata türüne göre + eski parkur gerilemesi) ön kayıtlı, sırada.
 - Güncel (2026-12-12 18:43) — sahip: "tamam çıkar" (~18:40), "tamam devam et ve durma" (~16:17):
   - **`sim-v0.5` çıktı.** EXP_RELEASE_007 bütün ölçütleri geçti (10:28–18:08): ×10 parkurların 8'i de 10/10, tarama 3/3, tam kabul 20/20 + yer istasyonu, yeniden koşu 0 (`eaf81f3`).
     - Önceki yetkiyle yapılan `main` gönderimini araç izin katmanı reddetti. Sahip onayından sonra `main` + notlu etiket `sim-v0.5` → `eaf81f3`.

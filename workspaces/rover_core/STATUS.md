@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-12 18:43
+Son güncelleme: 2026-12-12 20:57
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,24 @@ Son güncelleme: 2026-12-12 18:43
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-12 20:57) — sahip: "farklı araziler üret ve ss ler alıp testler yap ... eski alanlardaki başarısı kalsın" (~19:05):
+  - **Doğal engebeli arazi dünyası** (`natural_terrain.sdf`, `develop` `346eb3a`):
+    - Dört arazi: tepeler, dik dağ, kayalık, vadiler. Her biri 90 m ve her yer inişli çıkışlı; düz rampa yok.
+    - Yarı gömülü taş, kaya ve ağaç var. Hedefler gerçek zeminde ulaşılabilir diye seçildi.
+    - Test `test_sim_terrain_natural.py`; arazi `IKA_NAT_TERRAIN` ile seçilir.
+    - Eski parkurlar ve `rough_terrain.sdf` değişmedi.
+  - **EXP_COVER_001** (sim-v0.5, sürüm listesi dışı):
+    - Bütün beklentiler tuttu: hendek zarfla 5/5, yaklaşma 4/5, alçak ot 3/3, 25° rampa 3/3, kaçış 3/3.
+    - Hendek beklentisindeki ön kayıt hatası açıklandı.
+  - **EXP_TERRAIN_NAT_001: doğal arazide 0/4.** Bulunanlar:
+    - (1) Navigasyon haritası başlangıç çevresinde sabit 60 m kare; hedefler ≤ 26 m'ye alındı (veri öncesi düzeltme).
+    - (2) Harita başlangıca göre yalnız −3…+5 m yüksekliği saklıyordu. Daha yukarıdaki zemin hiç görülmedi, "gölge = çukur" oldu ve robotu kalıcı olarak kapattı (`hills`/`mountain` +4,9 m'de takıldı).
+    - (3) Dik yamaçta yana dönünce devrilme koruması durdurdu (roll 28°).
+    - (4) GLIM konum sıçramaları: `gullies` başlangıç çıkışında, `rocky` başlangıç düzlüğüne dönüşte.
+  - **Aday hücre başına yükseklik sütunu** (`feature/nav-cell-column`; tehlike kuralı değişmedi):
+    - EXP_TERRAIN_NAT_002 aşama 1 ön kayıt ölçütüne göre düştü ve alınmadı. Düşüşler başka hata türlerindendi.
+    - Dökümlü tanı koşusunda `hills` 3/3 hedef, gölge hücresi yok.
+    - EXP_TERRAIN_NAT_003 (hata türüne göre + eski parkur gerilemesi) ön kayıtlı, sırada.
 - Güncel (2026-12-12 18:43) — sahip: "tamam çıkar" (~18:40), "tamam devam et ve durma" (~16:17):
   - **`sim-v0.5` çıktı.** EXP_RELEASE_007 bütün ölçütleri geçti (10:28–18:08): ×10 parkurların 8'i de 10/10, tarama 3/3, tam kabul 20/20 + yer istasyonu, yeniden koşu 0 (`eaf81f3`).
     - Önceki yetkiyle yapılan `main` gönderimini araç izin katmanı reddetti. Sahip onayından sonra `main` + notlu etiket `sim-v0.5` → `eaf81f3`.

@@ -4,6 +4,47 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-12 18:43–20:57 - Doğal engebeli arazi: dünya develop'ta, NAT_001 0/4 ve nedenleri; hücre sütunu adayı; EXP_COVER_001 tuttu
+
+- Kayıt durumu: IN_PROGRESS (NAT_003 ve gösterim sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "gerçekten eğimli ortamda testler ... bunu halletmeliyiz" (~18:55); "farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene. en başarılı ve gerçekçi sürüm için çalışalım. ama bir yeri düzeltirken başka yerleri bozmayalım" (~19:05).
+- İstek ve kapsam: gerçekçi doğal engebeli arazi dünyaları, testler, teşhis ve düzeltme; `SIMULATION_ONLY`; eski parkurlar gerilemeyecek.
+- Başlangıç durumu: `develop` `ecaa391` (sim-v0.5 + renk oyma); EXP_COVER_001 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Doğal engebeli arazi dünyası** (`natural_terrain.sdf`, `develop` `346eb3a`):
+    - Dört arazi: tepeler, dik dağ, kayalık, vadiler. Her biri 90 m; ölçekli gürültüyle sırt, vadi ve tümsek; düz rampa yok.
+    - Yarı gömülü taş (çakıl/taş/kaya) ve ağaç var.
+    - Hedefler gerçek zeminde, 22°'den dik olmayan ve kayadan 1 m uzak hücrelerden ulaşılabilir diye seçildi (Dijkstra).
+    - Renk testleri için dokulu sürüm de var (`texn_` modelleri).
+    - Test `test_sim_terrain_natural.py`; arazi `IKA_NAT_TERRAIN` ile seçilir.
+    - `rough_terrain.sdf` ve eski testler değişmedi.
+  - **EXP_COVER_001** (sim-v0.5, sürüm listesi dışı):
+    - Beklentilerin hepsi tuttu: hendek zarf kuralıyla 5/5, yaklaşma 4/5, alçak ot 3/3, 25° rampa 3/3, kaçış 3/3, yüksek ot 0/1 (bilgi).
+    - Hendek beklentisindeki ön kayıt hatası (test her zaman çıkış 1 verir) açıklandı.
+    - Yaklaşma 1. koşuda çukur kenarına sıkışma görüldü (EXP_NAV_049 kalıbı).
+  - **EXP_TERRAIN_NAT_001: 0/4.** Bulunanlar:
+    - (1) Navigasyon haritası başlangıç çevresinde sabit 60 m kare. Hedefler veri öncesi ≤ 26 m'ye alındı. Daha büyük alan için kayan harita gerekir; sahibe sorulacak.
+    - (2) `map_projection` başlangıca göre yalnız −3…+5 m'yi saklıyordu. Yukarıdaki zemin gölge sayıldı ve robotu kalıcı kapattı. Dökümle kanıtlandı: 1494 gölge hücresi; hiçbiri kaya yanında değil; gerçek eğim ort. 11°.
+    - (3) Dik yamaçta yana dönüşte devrilme koruması durdu (roll 28°).
+    - (4) GLIM konum sıçramaları (`gullies` çıkışta 5,4 m; `rocky` dönüşte 1,4–1,8 m, iki kez aynı yerde).
+  - **Aday: hücre başına yükseklik sütunu** (`feature/nav-cell-column` `1789353`). Tehlike kuralı ve güvenlik zinciri değişmedi; birim test 58/58.
+    - EXP_TERRAIN_NAT_002 aşama 1 ön kayıt ölçütüne göre düştü, aday alınmadı. Düşüşlerin hiçbiri z aralığı gölgesinden değildi; nedenler (3) ve (4).
+    - Tanı koşusunda `hills` 3/3 hedef, gölge yok.
+    - EXP_TERRAIN_NAT_003 hata türüne göre ölçüt ve eski parkur gerilemesiyle ön kayıtlı (`b509183`). Gösterim ekran görüntüleri sonrası koşacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` (birleştirme `346eb3a`): `rover_simulation/scripts/generate_natural_terrain.py`, `config/natural_terrain.yaml`, `test/test_natural_terrain.py`, `CMakeLists.txt`; `rover_bringup/test/test_sim_terrain_natural.py`, `CMakeLists.txt`; `scripts/run_sim_acceptance.sh` (zaman aşımı satırı); `EXP_COVER_001.md`, `EXP_TERRAIN_NAT_001/002/003.md`; dört kayıt dosyası.
+  - `feature/nav-cell-column` (henüz `develop`'ta değil): `rover_navigation/scripts/map_projection.py`, `terrain_hazards.py`, `test/test_terrain_hazards.py`, `config/map_projection.yaml`.
+  - Repo dışı: `~/ika_r18_runs/cover001/`, `nat001/` (araçlar `lethal_why.py`, `frame.py`), `nat002/`, `nat003/`, `natshow/`.
+- Kararlar ve contract etkisi: kontrat değişmedi. Yeni dünya ve test eski parkurlara dokunmaz. Navigasyon adayı ön kayıtlı gerileme listesi geçmeden `develop`'a girmez. Zaman etiketi tahmini yazıldığı için `8d4c5e3` ile düzeltildi.
+- Doğrulama: `test_natural_terrain.py` 6/6, `test_rough_terrain.py` geçti, `test_terrain_hazards.py` 58/58, doğrulayıcılar 6/6; Gazebo koşuları deney dosyalarında.
+- Çalıştırılmayanlar: aday için eski parkur gerilemesi (NAT_003 B sırada); `colcon test`.
+- Git teslimi: `develop` `346eb3a` + bu kayıt; dal `origin/feature/nav-cell-column` `b509183`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: 60 m sabit harita sınırı (büyük alan için sahibin kararı gerek); yan eğimde devrilme durması; GLIM sıçramaları; doğal arazinin değerleri genel varsayım, saha ölçümü değil.
+- Sonraki adım: gösterim ekran görüntüleri, NAT_003 A+B, devrilme ve GLIM teşhisi.
+
 ## 2026-12-12 12:22–18:43 - sim-v0.5 çıktı (EXP_RELEASE_007 tam geçti); EXP_COLOR_020 canlı geçti ve alındı
 
 - Kayıt durumu: DONE (bu blok).
