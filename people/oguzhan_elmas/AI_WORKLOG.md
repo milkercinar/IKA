@@ -4,6 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-12 12:22–18:43 - sim-v0.5 çıktı (EXP_RELEASE_007 tam geçti); EXP_COLOR_020 canlı geçti ve alındı
+
+- Kayıt durumu: DONE (bu blok).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam devam et ve durma" (~16:17), "tamam çıkar. peki başka yapacağımız ne kaldı" (~18:40).
+- İstek ve kapsam: sim-v0.5 listesinin sonucu ve terfi; renk düzeltmesinin canlı denemesi; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `6f755fc`; sürüm listesi 3. aşamadaydı.
+- Ayrıntılı yapılanlar:
+  - **`sim-v0.5` çıktı.** EXP_RELEASE_007 bütün ölçütleri geçti (10:28–18:08): ×10 parkurların 8'i de 10/10, tarama 3/3, tam kabul 20/20 + yer istasyonu, yeniden koşu 0 (`eaf81f3`).
+  - Önceki yetkiyle yapılan `main` gönderimini araç izin katmanı reddetti. Sahip onayından sonra `main` + notlu etiket `sim-v0.5` → `eaf81f3`.
+- **EXP_COLOR_020 alındı** (`develop` `05a81b0`): renkli haritada çukur/hendek üstündeki sahte deri boş alan oymayla siliniyor; altında voksel olan voksel korunuyor.
+  - Canlı C8: medyan 2.22 s/tarama, harita 1.96 M voksel.
+  - Görüntüde çukur açık, hendeğin içi görünüyor, zeminde çizgi yok (`9985506`).
+- Kameralar arası parlaklık farkı ölçüldü: medyan %0.2, dikiş kaynağı değil. Uzak zemindeki düz kenarlı yamalar oymadan bağımsız; sebep açık.
+- Değiştirilen/oluşturulan dosyalar: `EXP_RELEASE_007.md`, `EXP_COLOR_020.md`, dört kayıt dosyası; birleştirme `05a81b0` (`carve.py`, `r17_live_colorize.py`, `test_carve.py`, `CMakeLists.txt`); repo dışı `~/ika_r18_runs/c020live/`.
+- Kararlar ve contract etkisi: kontrat değişmedi; `sim-v0.5` sahip onayıyla.
+- Doğrulama: EXP_RELEASE_007 tablosu (run.log, runs.tsv, s4.out); EXP_COLOR_020 C8 (`c020live/chain.out`, görüntüler); `rover_colorization` birleştirme sonrası 45/45; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: renk birleştirmesinden sonra sim regresyonu (yalnız gösterim renklendiricisi; ön kayıt gereği gerekmez); `colcon test`.
+- Git teslimi: `develop` `eaf81f3`, `052b673`, `05a81b0`, `9985506`, bu kayıt; `main` `eaf81f3`; etiket `sim-v0.5`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: çukur kenarının 20 cm içindeki deri; uzak zemindeki yamaların sebebi açık; fiziksel değerler TBD.
+- Sonraki adım: sahibe kalan iş listesi; renk kenar şeridi/yamalar; otonomi açık iyileştirmeleri.
+
 ## 2026-12-12 10:27–12:22 - Renkli haritada çukur/hendek üstü sahte deri: EXP_COLOR_019 alınmadı (zemin çizgileri), EXP_COLOR_020 çevrimdışı geçti; sim-v0.5 listesi sürüyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_RELEASE_007 koşuyor; EXP_COLOR_020 C8 bekliyor).
