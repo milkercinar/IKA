@@ -69,6 +69,27 @@ add_custom_target(rough_terrain_textured_world ALL DEPENDS ${ROUGH_TEX_OUTPUTS})
 install(FILES ${ROUGH_TEX_DIR}/rough_terrain_textured.sdf DESTINATION share/${PROJECT_NAME}/worlds)
 install(DIRECTORY ${ROUGH_TEX_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
 
+# Natural terrain (2026-12-12): hills, a steep mountain, a rocky field and gullies as heightfield meshes with
+# half-buried stones and trees, generated from config/natural_terrain.yaml (simulation only).
+set(NATURAL_DIR ${CMAKE_CURRENT_BINARY_DIR}/natural_terrain)
+set(NATURAL_OUTPUTS ${NATURAL_DIR}/natural_terrain.sdf ${NATURAL_DIR}/natural_terrain_manifest.yaml
+  ${NATURAL_DIR}/natural_terrain_hills.npz ${NATURAL_DIR}/natural_terrain_mountain.npz
+  ${NATURAL_DIR}/natural_terrain_rocky.npz ${NATURAL_DIR}/natural_terrain_gullies.npz)
+add_custom_command(
+  OUTPUT ${NATURAL_OUTPUTS}
+  COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_natural_terrain.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/config/natural_terrain.yaml ${NATURAL_DIR}
+  DEPENDS scripts/generate_natural_terrain.py scripts/generate_rough_terrain.py scripts/sim_textures.py
+          config/natural_terrain.yaml
+  COMMENT "Generating the simulation-only natural-terrain world"
+)
+add_custom_target(natural_terrain_world ALL DEPENDS ${NATURAL_OUTPUTS})
+install(FILES ${NATURAL_DIR}/natural_terrain.sdf DESTINATION share/${PROJECT_NAME}/worlds)
+install(FILES ${NATURAL_DIR}/natural_terrain_manifest.yaml ${NATURAL_DIR}/natural_terrain_hills.npz
+  ${NATURAL_DIR}/natural_terrain_mountain.npz ${NATURAL_DIR}/natural_terrain_rocky.npz
+  ${NATURAL_DIR}/natural_terrain_gullies.npz DESTINATION share/${PROJECT_NAME}/config)
+install(DIRECTORY ${NATURAL_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
+
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_synthetic_detector test/test_synthetic_detector.py TIMEOUT 60)
@@ -76,6 +97,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(test_sim_sensor_fault_gate test/test_sim_sensor_fault_gate.py TIMEOUT 60)
   ament_add_pytest_test(test_terrain test/test_terrain.py TIMEOUT 120)
   ament_add_pytest_test(test_rough_terrain test/test_rough_terrain.py TIMEOUT 120)
+  ament_add_pytest_test(test_natural_terrain test/test_natural_terrain.py TIMEOUT 180)
 endif()
 
 ament_package()
