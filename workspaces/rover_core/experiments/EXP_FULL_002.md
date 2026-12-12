@@ -86,3 +86,53 @@ OOM bağımsız düşüş sayılmaz.
 
 - Zincir günlüğü `~/ika_r18_runs/full2/chain.log`.
 - Değerlendirme: `full2/eval_full002.py` (A/B/C/D/hendek) ve `full2/eval_bat.py` (= `nav066/eval_nav066_bat.py`, E).
+
+## Sonuç (2026-12-12 05:31, `date`; `b96e952`): E, R ve B tuttu; A hendek zarfında 0.03 m ile düştü → ön kayıtlı karar: "en iyi sürüm" ilan edilmedi
+
+Zincir 00:45:45–05:31:05. Bütün liste koşuldu. Simülasyon saati sıçraması c1, c2, c3 ve R'de 0 (en büyük adım 0.04 s).
+
+**E — batarya ×3: tuttu.**
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| G1 | 17/18 (c1 6/6, c2 6/6, c3 5/6: B1 "no drivable route", hedefe 20.2 m) | ≥ 17/18 |
+| G2 | 9/9 | 9/9 |
+| G3 | tuttu | |
+| L1 c1 / c2 / c3 | 0.10/0.22, 0.11/0.25, 0.11/0.25 m | ≤ 0.20 / 0.45 |
+
+- Betimleyici: GNSS başlangıç bloğu 240/241/241 ölçüm, hizalama üçünde de donduruldu; "scan not fresh" 0; "collision ahead" 85 / 76 / 187.
+
+**R: tuttu.** 12/12 + eve dönüş; "collision ahead" 9.
+
+**B — 20 tek: tuttu (20/20).** `ground_station_backend` zincirde broker olmadığı için NOT_RUN oldu; broker açılarak koşuldu ve geçti.
+
+**C/D (betimleyici):**
+- `terrain_plain`, `terrain_grass`, `ramp_over`, `nav_escape`: geçti.
+- `gateway_reconnect`: zincirde düştü (kesinti düzeneği yok), düzenekle geçti.
+- `terrain_tall_grass`: düştü; beklenen (geçirgen örtü kapalı).
+- `imu_adapter`, `sensor_fault_gate`: pytest 3/3.
+
+**A — standart kapı: düştü.**
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| Çukur ×5 | 5/5; çukur ≥ 1.11 m, hendek ≥ 1.16 m, düşme 0, iz 0; `c_below_cliff` 5/5 | 5/5 |
+| Yaklaşma ×3 | 3/3; çukur ≥ 1.00 m, hendek ≥ 1.19 m | 3/3 |
+| Eğim ×5 | 5/5 | ≥ 4/5 |
+| Dağ ×5 | 5/5 | ≥ 4/5 |
+| Tarama ×3, konum ×3 | 3/3, 3/3 | ≥ 2/3, 3/3 |
+| **Hendek ×3** | **2/3**: yerel (8.06, 0.00) ✓, (7.42, 0.24) ✓, **(7.29, 0.48) ✗** | 3/3; x 7.2–8.1, \|y\| ≤ 0.45 |
+
+**Hendek tekrar 2 (betimleyici):**
+- Kurtarma sırası: spin başarılı → backup düştü → spin düştü → backup başarılı. Sonra `a_lane_end` status 6 ile bitti.
+- Yana kayma Nav2 `Spin` kurtarmasından geliyor: paletli araç dönerken yer değiştiriyor. İz: t 52'de (7.51, 0.04), t 62'de (7.54, 0.31).
+- Ayak ve şekil `develop` ile aynı: hendek kenarında takılma, (7.67, 0.38) ve (7.76, 0.44). Ancak önceden yazılı |y| ≤ 0.45 sınırı 0.03 m aşıldı. Eşik değiştirilmez.
+
+**Karar (ön kayda göre):**
+- A düştüğü için `b96e952` "en iyi sürüm" ilan edilmedi; sim-v0.5 adayı yapılmadı.
+- `235dfcc`'nin `develop`'ta kalması EXP_NAV_067 kararına bağlı; bu deney onu değiştirmez.
+- Teşhis: hendek lane sonunu, ulaşılamayan hedefte Nav2'nin genel kurtarma ağacı (`Spin` + `BackUp`) belirliyor. Bu bir gezinme gerilemesi değil, ama ölçüt onu ölçüyor.
+- Ayrıca hendek kenarında kendi etrafında dönmek, negatif engel yanında gereksiz bir manevra.
+- Düzeltme ayrı, ön kayıtlı bir deneyle yapılacak (EXP_NAV_068): ulaşılamayan hedefte negatif engel yakınında spin/backup kurtarmasının davranışı.
+
+Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
