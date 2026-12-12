@@ -53,6 +53,17 @@ NAT_003 dökümlerinin çevrimdışı incelemesi ikinci bir durum gösterdi. Ağ
 
 Ölçütler, koşular ve karar kuralı aynı kalır. A2'deki "zemin sütun dışında" sayımı, taç altı hücreleri de kapsar.
 
+## Ön kayıt eki 2 (2026-12-13 00:31, veri toplanmadan önce)
+
+- **Derleme:** `3bebcf9`. Bu, `37e4a8b` ile `develop`'taki ikinci doğal dünyanın (`1073160`) birleşimidir. `rover_navigation` farkı yoktur, yani aday kodu aynıdır.
+- **Yeni aşama W (yalnız bilgi, karar ölçütü değil):** A ile B arasında ikinci dünyada koşulur. Koşular: `forest` ×2, `scree` ×2, `saddle` ×2.
+- Her koşu için şunlar kaydedilir:
+  - hedef sonuçları;
+  - düşüşün türü;
+  - en büyük eğim ve devrilme açısı;
+  - konum hatası.
+- Bu arazilerin ilk ölçümüdür; eşik sonradan konmaz.
+
 ## Sonuç
 
 (koşudan sonra)
