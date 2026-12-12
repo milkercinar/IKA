@@ -61,3 +61,46 @@ EXP_FULL_002'nin A, B, E ve R ölçütleri aynen geçerli:
 - Kod birebir aynı olduğundan bu koşu, birleşmiş `develop` için "en iyi sürüm" sınaması yerine geçer. Sürüm, sim-v0.5 sürüm denetim listesine aday olur.
 - Biri düşerse alınmaz; teşhis edilir.
 - Hiçbir sonuç zemini "güvenli/temiz/mayınsız" olarak etiketlemez.
+
+## Sonuç (2026-12-12 10:25, `date`; `a557da4`): **GEÇTİ** — A, B, E ve R tuttu → `develop`'a alınır
+
+Zincir 05:34:11–10:25:18. Bütün liste koşuldu. Simülasyon saati sıçraması c1, c2, c3 ve R'de 0 (en büyük adım 0.04 s).
+
+**E — batarya ×3: tuttu.**
+
+| Ölçüt | Sonuç | Eşik | EXP_FULL_002 |
+|---|---|---|---|
+| G1 | **18/18** (c1, c2, c3 6/6) | ≥ 17/18 | 17/18 |
+| G2 | 9/9 | 9/9 | 9/9 |
+| G3 | tuttu | | tuttu |
+| L1 c1 / c2 / c3 | 0.11/0.25, 0.11/0.26, 0.09/0.20 m | ≤ 0.20 / 0.45 | 0.10–0.11 / 0.22–0.25 |
+
+- Betimleyici: "collision ahead" 146 / 114 / 105 (FULL_002: 85 / 76 / 187). "Running spin" 0 / 0 / 0.
+
+**R: tuttu.** 12/12 + eve dönüş; "collision ahead" 13.
+
+**B — 20 tek: tuttu (20/20).** `ground_station_backend` broker ile geçti.
+
+**C/D (betimleyici):**
+- `terrain_plain`, `terrain_grass`, `ramp_over`, `nav_escape`: geçti.
+- `gateway_reconnect`: düzenekle geçti.
+- `terrain_tall_grass`: düştü; beklenen.
+- pytest 3/3.
+
+**A — standart kapı: tuttu.**
+
+| Ölçüt | Sonuç | Eşik |
+|---|---|---|
+| Çukur ×5 | 5/5; çukur ≥ 1.21 m, hendek ≥ 1.02 m, düşme 0, iz 0; `c_below_cliff` 5/5 | 5/5 |
+| Yaklaşma ×3 | 3/3; çukur ≥ 1.07 m, hendek ≥ 1.20 m | 3/3 |
+| Eğim ×5 | 5/5 | ≥ 4/5 |
+| Dağ ×5 | 5/5 | ≥ 4/5 |
+| Tarama ×3, konum ×3 | 3/3, 3/3 | |
+| Hendek ×3 | **3/3**: yerel (7.51, 0.00), (7.58, −0.04), (7.85, 0.00) | x 7.2–8.1, \|y\| ≤ 0.45 |
+
+- Hendekte hiç Spin çalışmadı; yana kayma en çok 0.04 m (FULL_002'de 0.48 m).
+
+**Karar (ön kayda göre):**
+- `a557da4` `develop`'a alınır.
+- Kod birebir aynı olduğundan bu koşu, birleşmiş `develop` için "en iyi sürüm" sınaması yerine geçer. sim-v0.5 sürüm denetim listesine aday olur.
+- Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
