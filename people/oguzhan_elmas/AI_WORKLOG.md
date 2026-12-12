@@ -4,9 +4,63 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-12 20:57–2026-12-13 00:30 - NAT_003 A: zirve 6/6; taç ve bozuk sütun bulguları, kendini onaran sütun adayı (NAT_004); ikinci doğal dünya (orman, sıyırtı, eyer)
+
+- Kayıt durumu: IN_PROGRESS (NAT_003 aşama B ve ardından NAT_004 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~19:05): "gelene kadar çalış, farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene. en başarılı ve gerçekçi sürüm için çalışalım. ama bir yeri düzeltirken başka yerleri bozmayalım".
+- İstek ve kapsam: doğal arazide düşüşlerin teşhisi ve düzeltilmesi, yeni araziler, eski parkurlarda gerileme olmaması; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `5326e6d`; NAT_003 aşama A koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_003 aşama A** (aday `b509183`, hücre sütunu; 20:59–00:01):
+    - A1: `hills` + `mountain` zirve 6/6 (aynı kodun eski hali 0/3). Geçti.
+    - A2: başlangıçtan > 5 m yukarıdaki gölgeden takılma yok. Geçti.
+    - Bütün test: `hills` 2/3, `mountain` 0/3, `gullies` 0/2, `rocky` 1/2. Aşama B (eski parkurlar) 00:01'den beri koşuyor.
+  - **Düşüşlerin nedenleri** (harita dökümleri ve gerçek zeminle):
+    - `mountain` 3/3: zirve hedefine 1,3 m uzaklıktaki 0,18 m'lik taş.
+      - Haritada engel kalamadı. Sebep: 0,1 m'lik yükseklik dilimi ve 0,15 m "geçilebilir yükseklik" eşiği. Taş yalnız "pürüz" sayıldı (maliyet 30).
+      - Planlayıcı taşın üstünden geçti. Simdeki gövde altı açıklığı 0,10 m olduğu için araç taşa oturdu.
+      - 3. koşuda taştan sarsılarak (IMU 57 m/s²) 4,8 m aşağı kaydı ve orada kaldı.
+      - Çevrimdışı ölçüm: eşik 0,10 m olsaydı 0,15–0,20 m taşların yakalanma oranı %20'den %55'e çıkardı. Ama her koşuya 150–500 sahte engel eklerdi; bunların 20–70'i aracın sorunsuz geçtiği hücrelerde. Eşik değiştirilmedi; sahibin kararına bırakıldı.
+    - `gullies` 2/2: geçiş hedefinin 1,7 m yanında bir ağaç var. Tacı zeminden önce görülünce hücre sütunu tacın 5 m altından kuruluyor ve gerçek zemin sütunun hemen altında kalıyor. Bütün arazilerde koşu başına 211–381 hücre böyle. Dönüşte ayrıca dik bir vadi cebinde takıldı (433,7; 3,9), NAT_001'de de aynı yerde.
+    - `hills` 3: tek bir hatalı tarama (zeminden 12 m yukarıda dönüşler) 46 sütunu yanlış yere sabitledi. Aracın harita kapısı "görülmemiş zemin" deyip durdu.
+    - `rocky` 2: düz başlangıç alanına dönüşte GLIM 5 s'de 1,7 m kaydı (map→base hatası 1,57 m). IMU sakindi, yani sarsıntı değil; düz ve özelliksiz zemin. GNSS füzyonu kararına bağlı (LOC_007/008).
+  - **Aday: kendini onaran sütun, "önce zemin"** (`feature/nav-cell-column-2` `37e4a8b`; birim test 62/62):
+    - Sütunun altına 3 taramada dönüş gelirse sütun aşağı taşınır.
+    - Üstüne gelen dönüşler sütunu yalnız boşsa taşır.
+    - Tehlike kuralı, güvenlik zinciri ve contract değişmedi.
+    - EXP_TERRAIN_NAT_004 ön kayıtlı (`45d1da2`; veri öncesi ekler `aa44d0d`, `4711e9d`). Derleme `3bebcf9`, aşamalar A + W + B. NAT_003 bitince kendiliğinden başlayacak.
+  - **İkinci doğal dünya** (`natural_terrain_2.sdf`, `develop` `1073160`):
+    - `forest`: 160 ağaçlı, alçak taçlı tepeler.
+    - `scree`: sırt altında uzun dik yamaç ve 450 gevşek taş; tırmanış ve yan eğimde geçiş.
+    - `saddle`: iki tepe ve aradaki geçit.
+    - Üreticiye uzun sırt (yönlü) ve ek tepe desteği eklendi.
+    - Eski dünyanın çıktıları bayt bayt aynı. Test, araziyi iki manifestte de arıyor.
+    - Çevrimdışı 3D görüntüler: `~/ika_r18_runs/natshow/world2/`.
+- Değiştirilen/oluşturulan dosyalar:
+  - `feature/nav-cell-column-2`: `rover_navigation/scripts/terrain_hazards.py` (`reanchor_columns`), `map_projection.py`, `config/map_projection.yaml`, `test/test_terrain_hazards.py`.
+  - `develop` `1073160`: `rover_simulation/scripts/generate_natural_terrain.py`, `config/natural_terrain_2.yaml`, `test/test_natural_terrain.py`, `CMakeLists.txt`; `rover_bringup/test/test_sim_terrain_natural.py`.
+  - `develop`: `EXP_TERRAIN_NAT_004.md`, dört kayıt dosyası.
+  - Repo dışı: `~/ika_r18_runs/nat004/` (`run.sh`; araçlar `stone_why.py`, `rough_eval.py`, `omin_eval.py`, `climb_why.py`, `column_err.py`, `crown_cells.py`, `path_slope.py`, `render3d.py`), `natshow/world2/`.
+- Kararlar ve contract etkisi:
+  - Contract değişmedi.
+  - Geçilebilir yükseklik (0,15 m, sahip kararı EXP_VEG_002) değiştirilmedi.
+  - NAT_004 adayı ancak ön kayıtlı ölçütler ve eski parkurlar geçerse `develop`'a girer.
+  - İkinci dünya navigasyona dokunmaz ve eski dünya aynı kaldığı için `develop`'a doğrudan girdi.
+- Doğrulama: `test_terrain_hazards.py` 62/62; `test_natural_terrain.py` 13/13 (iki dünya); `rover_simulation` tek başına derlendi; doğrulayıcılar 6/6; Gazebo NAT_003 A 10 koşu.
+- Çalıştırılmayanlar: ikinci dünyada Gazebo koşusu (NAT_004 W aşamasında); NAT_003 B ve NAT_004 sonuçları (koşuyor); `colcon test`.
+- Git teslimi: `develop` `1073160` + deney ve kayıt commit'leri; dal `origin/feature/nav-cell-column-2` `3bebcf9`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD:
+  - Taşa oturma: simdeki gövde altı açıklığı (0,10 m, yer tutucu) geçilebilir yükseklikten (0,15 m) düşük. Sahibin kararı gerekiyor.
+  - Düz alanda GLIM kayması: GNSS füzyonu kararı bekliyor.
+  - 60 m sabit harita sınırı.
+- Sonraki adım: NAT_003 B'yi değerlendirmek (geçerse `cell_column` `develop`'a), NAT_004 A/W/B sonuçlarını işlemek, karar maddelerini sahibe sade dille yazmak.
+
 ## 2026-12-12 18:43–20:57 - Doğal engebeli arazi: dünya develop'ta, NAT_001 0/4 ve nedenleri; hücre sütunu adayı; EXP_COVER_001 tuttu
 
-- Kayıt durumu: IN_PROGRESS (NAT_003 ve gösterim sırada).
+- Kayıt durumu: DONE (bu blok; devamı üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimatlar: "gerçekten eğimli ortamda testler ... bunu halletmeliyiz" (~18:55); "farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene. en başarılı ve gerçekçi sürüm için çalışalım. ama bir yeri düzeltirken başka yerleri bozmayalım" (~19:05).

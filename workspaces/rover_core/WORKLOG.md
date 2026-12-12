@@ -1,5 +1,38 @@
 # Worklog - Rover Core
 
+## 2026-12-12 20:57–2026-12-13 00:30 - NAT_003 A: zirve 6/6; taç ve bozuk sütun bulguları, kendini onaran sütun adayı (NAT_004); ikinci doğal dünya (orman, sıyırtı, eyer)
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "farklı araziler üret ve ss ler alıp testler yap ... bir yeri düzeltirken başka yerleri bozmayalım" (~19:05)
+- Çalışan: Oğuzhan Elmas
+- **EXP_TERRAIN_NAT_003 aşama A** (aday `b509183`, hücre sütunu; 20:59–00:01):
+  - A1: `hills` + `mountain` zirve 6/6 (aynı kodun eski hali 0/3). Geçti.
+  - A2: başlangıçtan > 5 m yukarıdaki gölgeden takılma yok. Geçti.
+  - Bütün test: `hills` 2/3, `mountain` 0/3, `gullies` 0/2, `rocky` 1/2. Aşama B (eski parkurlar) 00:01'den beri koşuyor.
+- **Düşüşlerin nedenleri** (harita dökümleri ve gerçek zeminle):
+  - `mountain` 3/3: zirve hedefine 1,3 m uzaklıktaki 0,18 m'lik taş.
+    - Haritada engel kalamadı. Sebep: 0,1 m'lik yükseklik dilimi ve 0,15 m "geçilebilir yükseklik" eşiği. Taş yalnız "pürüz" sayıldı (maliyet 30).
+    - Planlayıcı taşın üstünden geçti. Simdeki gövde altı açıklığı 0,10 m olduğu için araç taşa oturdu.
+    - 3. koşuda taştan sarsılarak (IMU 57 m/s²) 4,8 m aşağı kaydı ve orada kaldı.
+    - Çevrimdışı ölçüm: eşik 0,10 m olsaydı 0,15–0,20 m taşların yakalanma oranı %20'den %55'e çıkardı. Ama her koşuya 150–500 sahte engel eklerdi; bunların 20–70'i aracın sorunsuz geçtiği hücrelerde. Eşik değiştirilmedi; sahibin kararına bırakıldı.
+  - `gullies` 2/2: geçiş hedefinin 1,7 m yanında bir ağaç var. Tacı zeminden önce görülünce hücre sütunu tacın 5 m altından kuruluyor ve gerçek zemin sütunun hemen altında kalıyor. Bütün arazilerde koşu başına 211–381 hücre böyle. Dönüşte ayrıca dik bir vadi cebinde takıldı (433,7; 3,9), NAT_001'de de aynı yerde.
+  - `hills` 3: tek bir hatalı tarama (zeminden 12 m yukarıda dönüşler) 46 sütunu yanlış yere sabitledi. Aracın harita kapısı "görülmemiş zemin" deyip durdu.
+  - `rocky` 2: düz başlangıç alanına dönüşte GLIM 5 s'de 1,7 m kaydı (map→base hatası 1,57 m). IMU sakindi, yani sarsıntı değil; düz ve özelliksiz zemin. GNSS füzyonu kararına bağlı (LOC_007/008).
+- **Aday: kendini onaran sütun, "önce zemin"** (`feature/nav-cell-column-2` `37e4a8b`; birim test 62/62):
+  - Sütunun altına 3 taramada dönüş gelirse sütun aşağı taşınır.
+  - Üstüne gelen dönüşler sütunu yalnız boşsa taşır.
+  - Tehlike kuralı, güvenlik zinciri ve contract değişmedi.
+  - EXP_TERRAIN_NAT_004 ön kayıtlı (`45d1da2`; veri öncesi ekler `aa44d0d`, `4711e9d`). Derleme `3bebcf9`, aşamalar A + W + B. NAT_003 bitince kendiliğinden başlayacak.
+- **İkinci doğal dünya** (`natural_terrain_2.sdf`, `develop` `1073160`):
+  - `forest`: 160 ağaçlı, alçak taçlı tepeler.
+  - `scree`: sırt altında uzun dik yamaç ve 450 gevşek taş; tırmanış ve yan eğimde geçiş.
+  - `saddle`: iki tepe ve aradaki geçit.
+  - Üreticiye uzun sırt (yönlü) ve ek tepe desteği eklendi.
+  - Eski dünyanın çıktıları bayt bayt aynı. Test, araziyi iki manifestte de arıyor.
+  - Çevrimdışı 3D görüntüler: `~/ika_r18_runs/natshow/world2/`.
+- Doğrulama: `test_terrain_hazards.py` 62/62; `test_natural_terrain.py` 13/13; doğrulayıcılar 6/6; Gazebo NAT_003 A 10 koşu.
+- Çalıştırılmayanlar: ikinci dünyada Gazebo (NAT_004 W); NAT_003 B, NAT_004 (koşuyor); `colcon test`.
+- Sonraki adım: NAT_003 B değerlendirmesi, NAT_004 A/W/B; sahibe karar maddeleri (taş/gövde altı, düz alanda GLIM, 60 m harita).
+
 ## 2026-12-12 18:43–20:57 - Doğal engebeli arazi: dünya develop'ta, NAT_001 0/4 ve nedenleri; hücre sütunu adayı; EXP_COVER_001 tuttu
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat: "farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene ... eski alanlardaki başarısı kalsın" (~19:05)
