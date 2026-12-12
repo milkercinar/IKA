@@ -104,3 +104,12 @@ Görüntüler (`colorbest/rcmp_*.png`, taban | aday, aynı açı):
 Bilgi: K1'in mutlak değeri bu kayıtta 0.58 (`data_tex` 0.515). Ölçüt yalnız göreli kullanılıyor.
 
 Karar kuralı gereği C8 bitmeden `develop`'a alınmaz.
+
+## Karar (2026-12-12 12:01): aday `b860fec` **alınmadı**; yerine EXP_COLOR_020
+
+- Sonuç görüntülerini incelerken (C8'in "ekran görüntüsü alınır ve incelenir" kısmı, çevrimdışı haritalarda) ölçütlerin yakalamadığı yeni bir kusur görüldü (`rcmp_topzoom.png`, `cmp3.png` orta sütun).
+- **Kusur:** plato zemininde çukura doğru uzanan açık renkli ince çizgiler.
+- **Sebep:** çukura bakan ışınlar düz zemini çok yatık açıyla sıyırıyor. Zeminin gürültülü üst voksel katmanı "içinden geçildi" sayılıp siliniyor. Alttaki katmanın rengi daha soluk.
+- **Ölçüm** (sonradan eklenen `streak.py`): zemin hücrelerinin %1.6'sında (`data_tex`) ve %2.6'sında (`data_rec`) üst renk 8 birimden fazla değişti. C7 hücre kaybını ölçtüğü için bunu görmedi.
+- Ön kayıtlı C1–C7 ve C9 sonucu olduğu gibi kalır. Aday görünür bir kusur getirdiği için `develop`'a alınmaz. C8 bu aday için koşulmayacak.
+- **Düzeltme ve yeni aday:** altında voksel olan voksel silinmez (EXP_COLOR_020).
