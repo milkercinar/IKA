@@ -11,6 +11,14 @@ map_projection:
     z_min_m: -3.0                # vertical bins of every cell (map z)
     z_max_m: 5.0
     z_bin_m: 0.1
+    # EXP_TERRAIN_NAT_002 (candidate, 2026-12-12): per-cell voxel columns instead of the fixed z_min..z_max range
+    # around the start. Ground more than 5 m above the start (natural hills, 5.6 m summit) was never observed, turned
+    # into a near-view shadow and walled the rover in (EXP_TERRAIN_NAT_001). Each cell's column: cell_column_span_m
+    # from cell_column_below_m under the lowest return of the first scan reaching it. Same memory; no hazard rule
+    # changes. Simulation placeholder values.
+    cell_column: true
+    cell_column_below_m: 5.0
+    cell_column_span_m: 10.0
     max_range_m: 20.0            # points farther from the rover are ignored (beyond ~20 m ground is occluded
                                  # in the wooded clearing and obstacle precision fell to ~0.67, 2026-11-07 audit)
     max_points_per_scan: 20000   # random subsample before projection

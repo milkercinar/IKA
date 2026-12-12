@@ -27,10 +27,28 @@ import math
 import numpy as np
 
 
-def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min: float, z_bin: float,
+def anchor_columns(z_ref: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndarray, below_m: float,
+                   z_bin: float) -> None:
+    """Fix the voxel column of every cell this scan reaches for the first time (z_ref NaN): its bottom is below_m under
+    the scan's lowest return in the cell, on the z_bin grid. Columns already fixed never move (their voxels stay)."""
+    if len(z) == 0:
+        return
+    rows, cols = z_ref.shape
+    flat = iy.astype(np.int64) * cols + ix
+    new = np.isnan(z_ref.reshape(-1)[flat])
+    if not new.any():
+        return
+    low = np.full(rows * cols, np.inf)
+    np.minimum.at(low, flat[new], z[new])
+    cells = np.unique(flat[new])
+    z_ref.reshape(-1)[cells] = np.floor((low[cells] - below_m) / z_bin) * z_bin
+
+
+def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min, z_bin: float,
                  min_scans: int, min_share: float, raw_lowest: np.ndarray) -> np.ndarray:
     """Per cell, the bottom of the lowest voxel returned in at least min_scans scans and in at least
-    min_share of the scans that observed the cell; the raw lowest return where no voxel qualifies
+    min_share of the scans that observed the cell (z_min: the column bottom, one value or one per cell); the raw
+    lowest return where no voxel qualifies
     (sparse far cells stay observed). A single low outlier no longer becomes the ground: it had put
     the plateau top 0.2 m above its "ground" and made it an obstacle (EXP_TERRAIN_002 r7/r8)."""
     need = np.maximum(min_scans, min_share * cell_scans.astype(float))[:, :, None]
