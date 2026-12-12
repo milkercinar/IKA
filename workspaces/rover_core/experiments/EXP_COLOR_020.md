@@ -93,3 +93,18 @@ Koşu: `colorbest/exp020.sh`, 12:01:57–12:20:32, `R17_WT` = `c4a0c5e`. Çökme
 - `data` kaydında K1 0.019: kayıt dokusuz dünyada alınmış. Ön kayıtta öngörüldüğü gibi K1 yalnız göreli okunuyor.
 - `data_rec`'te C1 ×0.23, eşiğe yakın. Bu kayıtta tank çukura daha az yaklaşıyor olabilir; incelenmedi.
 - Karar kuralı gereği C8 bitmeden `develop`'a alınmaz.
+
+## Sonuç — canlı C8 (2026-12-12 18:42): **geçti**; aday `develop`'a alındı
+
+Koşu: `~/ika_r18_runs/c020live/live.sh`, `IKA-wt-r12` `c4a0c5e` derlemesi, dokulu plato, `ROS_LOCALHOST_ONLY=1`, varsayılan argümanlar. Nav2 hedefleri (3, −9), (12.5, 0), (6, −1); üçü de SUCCEEDED.
+- Aday 18:08:33–18:15:58. Karşılaştırma için oymasız koşu (`--carve-radius 0`) 18:15:58–18:23:41.
+
+| C8 parçası | Aday | Oymasız | Eşik | Durum |
+|---|---|---|---|---|
+| Tarama başına süre medyanı (günlükteki 17 satır) | 2.22 s (en çok 3.96) | 2.06 s (en çok 3.69) | ≤ 4 s | geçti |
+| Harita | 1 959 096 voksel (2344 silindi) | 1 956 519 | < 3 M | geçti |
+| RViz görüntüleri (`cand/v_*.png`, `cmp_v_*.png`) | çukur açık; hendeğin içi ve duvarları görünüyor; zeminde çizgi yok; kaya ve ağaçlar aynı | çukurun üstü yarı kapalı; hendek düz şerit gibi | görünür yeni kusur yok | geçti |
+
+- Bütün ölçütler (C1–C10) geçti. Karar kuralına göre aday alındı: `develop` birleştirmesi `05a81b0`.
+- Birleştirmeden sonra paket testleri 45/45.
+- Uzak zemindeki düz kenarlı açık/koyu yamalar oymadan bağımsız; oymasız haritada da var. Ayrıca incelenir.
