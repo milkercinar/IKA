@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-12 00:46 — `235dfcc` `develop`'a alındı (`b79d550`); EXP_FULL_002 (geçmişe dönük tam sınama) koşuyor
+- Son güncelleme: 2026-12-12 10:27 — EXP_NAV_068 alındı (`63c077e`); sim-v0.5 listesi EXP_RELEASE_007 koşuyor; sıradaki renklendirme en iyi sürümü
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,28 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-12 10:27) — sahip: "tamam durmadan devam et. benden haber bekleme. unutma bizim alanımızın en iyi versiyonuna ulaşacağız. bu hem renklendirme hem de otonomi için geçerli. bu yüzden durmadan her senaryoyu test et, gerekirse ss al ve incele. sonra düzelt. bunu durmadan yap" (~10:10); "hepsine tamam dedim. bir de evet eski test klasörlerini lazım değilse sil." (~10:00)
+  - **EXP_FULL_002** (`b96e952`, 00:45–05:31):
+    - E tuttu: G1 17/18, G2 9/9, G3, L1 3/3.
+    - R 12/12 + ev; B 20/20.
+    - A'da yalnız hendek 2/3: (7.29, 0.48) > 0.45; Nav2 `Spin` kurtarması paletleri yana kaydırdı.
+    - Ön kayda göre "en iyi sürüm" ilan edilmedi (`2c85cc9`).
+  - **EXP_NAV_068** (`a557da4`, ön kayıt `668eb6f`): operatör hedef ağaçlarından `Spin` çıkarıldı.
+    - Gerekçe: tarama ağacında R13'ten beri Spin yok; lidar 360°.
+    - Tam liste aynı eşiklerle: G1 **18/18**, G2 9/9, L1 0.09–0.11 m; R 12/12; B 20/20.
+    - Çukur, yaklaşma, eğim, dağ, tarama, konum tam; hendek 3/3, yana kayma ≤ 0.04 m.
+    - **Alındı:** sonuç `6cbcba4`, birleştirme `63c077e`.
+  - **Sahip onayları (~10:00, `29b7b02`):**
+    - 60 s GNSS başlangıç beklemesi;
+    - sim testlerinde `ROS_LOCALHOST_ONLY=1`;
+    - EXP_NAV_067 hendek düzeltmesi.
+  - **Disk temizliği** (sahip onayı): eski deneylerin rosbag ve harita katmanı dökümleri silindi (118 GB, ~75 bin dosya). Disk %95 → %61.
+    - Korunanlar: betikler, günlükler, değerlendirmeler, son deney kanıtları (066–068, FULL_002, ditch067), düzenek klasörleri ve renklendirme kayıtları.
+  - **EXP_RELEASE_007** (sim-v0.5 deneme 2, ön kayıt `f0c4153`): EXP_RELEASE_006 ölçütleri ve 068'in batarya/R kanıtı.
+    - Koşu `~/ika_r18_runs/v05b/run.sh`, 10:27'de başladı (~8–9 saat).
+    - Bütün ölçütler geçerse `main` + `sim-v0.5`.
+  - **Sonraki ana iş:** sahibin 12-12 talimatıyla renklendirmenin en iyi sürümü. Senaryolar, ekran görüntüsü, düzeltme; önce simsiz kayıtlarla ölçüm aracı (K1 doku dosyası).
+  - Sonraki: EXP_RELEASE_007 sonucu (geçerse `main` + `sim-v0.5`); paralelde renklendirme en iyi sürüm çalışması (simsiz ölçüm aracı düzeltmesi, sonra senaryolar ve ekran görüntüleri).
 - Güncel (2026-12-12 00:46) — sahip (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
   - **EXP_NAV_066** (`235dfcc`, GNSS kör düzeltmesi, `ROS_LOCALHOST_ONLY=1`):
     - batarya G1 17/18, G2 9/9, G3 tuttu, L1 3/3; R 12/12 + ev; G5 3/3;

@@ -4,6 +4,54 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-12 00:46–10:27 - EXP_FULL_002 hendekte 0.03 m ile düştü; EXP_NAV_068 (Spin'siz kurtarma) tam listeyi geçti ve alındı (`63c077e`); sahip onayları; sim-v0.5 listesi (EXP_RELEASE_007) koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_007 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam durmadan devam et. benden haber bekleme. unutma bizim alanımızın en iyi versiyonuna ulaşacağız. bu hem renklendirme hem de otonomi için geçerli. bu yüzden durmadan her senaryoyu test et, gerekirse ss al ve incele. sonra düzelt. bunu durmadan yap" (~10:10); "hepsine tamam dedim. bir de evet eski test klasörlerini lazım değilse sil." (~10:00)
+- İstek ve kapsam: otonomi ve renklendirmede en iyi sürüm; `SIMULATION_ONLY`, fiziksel hareket yok.
+- Başlangıç durumu: `develop` `68bf627`; EXP_FULL_002 koşuyordu.
+- Ayrıntılı yapılanlar:
+- **EXP_FULL_002** (`b96e952`, 00:45–05:31):
+  - E tuttu: G1 17/18, G2 9/9, G3, L1 3/3.
+  - R 12/12 + ev; B 20/20.
+  - A'da yalnız hendek 2/3: (7.29, 0.48) > 0.45; Nav2 `Spin` kurtarması paletleri yana kaydırdı.
+  - Ön kayda göre "en iyi sürüm" ilan edilmedi (`2c85cc9`).
+- **EXP_NAV_068** (`a557da4`, ön kayıt `668eb6f`): operatör hedef ağaçlarından `Spin` çıkarıldı.
+  - Gerekçe: tarama ağacında R13'ten beri Spin yok; lidar 360°.
+  - Tam liste aynı eşiklerle: G1 **18/18**, G2 9/9, L1 0.09–0.11 m; R 12/12; B 20/20.
+  - Çukur, yaklaşma, eğim, dağ, tarama, konum tam; hendek 3/3, yana kayma ≤ 0.04 m.
+  - **Alındı:** sonuç `6cbcba4`, birleştirme `63c077e`.
+- **Sahip onayları (~10:00, `29b7b02`):**
+  - 60 s GNSS başlangıç beklemesi;
+  - sim testlerinde `ROS_LOCALHOST_ONLY=1`;
+  - EXP_NAV_067 hendek düzeltmesi.
+- **Disk temizliği** (sahip onayı): eski deneylerin rosbag ve harita katmanı dökümleri silindi (118 GB, ~75 bin dosya). Disk %95 → %61.
+  - Korunanlar: betikler, günlükler, değerlendirmeler, son deney kanıtları (066–068, FULL_002, ditch067), düzenek klasörleri ve renklendirme kayıtları.
+- **EXP_RELEASE_007** (sim-v0.5 deneme 2, ön kayıt `f0c4153`): EXP_RELEASE_006 ölçütleri ve 068'in batarya/R kanıtı.
+  - Koşu `~/ika_r18_runs/v05b/run.sh`, 10:27'de başladı (~8–9 saat).
+  - Bütün ölçütler geçerse `main` + `sim-v0.5`.
+- **Sonraki ana iş:** sahibin 12-12 talimatıyla renklendirmenin en iyi sürümü. Senaryolar, ekran görüntüsü, düzeltme; önce simsiz kayıtlarla ölçüm aracı (K1 doku dosyası).
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/EXP_FULL_002.md` (sonuç `2c85cc9`)
+  - `workspaces/rover_core/experiments/EXP_NAV_068.md` (ön kayıt `668eb6f`, sonuç `6cbcba4`)
+  - `workspaces/rover_core/experiments/EXP_NAV_067.md` (sahip onayı `29b7b02`)
+  - `workspaces/rover_core/experiments/EXP_RELEASE_007.md` (ön kayıt `f0c4153`)
+  - `ros2_ws/src/rover_navigation/behavior_trees/navigate_to_pose.xml`, `navigate_through_poses.xml`, `config/nav2_simulation.yaml` (yorum) — `a557da4`, birleştirme `63c077e`
+  - Bu dört kayıt dosyası
+  - Depo dışı: `~/ika_r18_runs/{full2,nav068,v05b}`
+- Kararlar ve contract etkisi: Spin kurtarması operatör ağaçlarından çıktı; Spin eylemi yüklü kalıyor. Topic, frame, şema ya da güvenlik zinciri değişikliği yok; ADR gerekmedi.
+- Doğrulama: doğrulayıcılar 6/6; EXP_NAV_068 tam listesi geçti.
+- Çalıştırılmayanlar: EXP_RELEASE_007 sürüyor; fiziksel test yok.
+- Git teslimi: `develop`'a gönderildi: `2c85cc9`, `668eb6f`, `29b7b02`, `6cbcba4`, `63c077e`, `f0c4153` ve bu kayıt commit'i. Aday dalı `feature/no-spin-068` origin'de.
+- Handoff ve bağımlılıklar: GS'de neden kodlarının gösterimi Zeynep'i, PR #47 Baran'ı bekliyor; İlker'in ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - sim-v0.5 listesi ×10 parkurlarda düşebilir: RELEASE_006'daki tarama geri çıkma reddi, eğim doğuş afallaması.
+  - Hendek lane sonu hâlâ Nav2 BackUp başarısına bağlı (x 7.5–8.1); zarf içinde.
+  - Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
+- Sonraki adım: EXP_RELEASE_007 sonucu (geçerse `main` + `sim-v0.5`); paralelde renklendirme en iyi sürüm çalışması (simsiz ölçüm aracı düzeltmesi, sonra senaryolar ve ekran görüntüleri).
+
 ## 2026-12-11 16:26 – 2026-12-12 00:46 - EXP_NAV_066 eğimde, 067 hendekte düştü sanıldı; hendek tanısı + değerlendirme düzeltmesiyle `235dfcc` `develop`'a alındı (`b79d550`); EXP_FULL_002 koşuyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_FULL_002 koşuyor).
