@@ -90,6 +90,10 @@ class MapProjection(Node):
         self.cell_column = bool(param("cell_column", False))
         self.cell_column_below = float(param("cell_column_below_m", 5.0))
         cell_column_span = float(param("cell_column_span_m", 10.0))
+        # EXP_TERRAIN_NAT_004: self-healing columns (terrain_hazards.reanchor_columns); 0 = off.
+        self.cell_column_reanchor_hits = int(param("cell_column_reanchor_hits", 0))
+        self.cell_column_reanchor_ratio = float(param("cell_column_reanchor_ratio", 2.0))
+        self.column_reanchors = 0
         if self.cell_column:
             z_max = self.z_min + cell_column_span
         self.max_range = param("max_range_m", 25.0)
@@ -265,6 +269,7 @@ class MapProjection(Node):
         self.near_lowest = np.full((self.cells, self.cells), np.inf, dtype=np.float32)
         self.voxel_scans = np.zeros((self.cells, self.cells, self.bins), dtype=np.uint16)
         self.z_ref = np.full((self.cells, self.cells), np.nan, dtype=np.float32)  # cell_column: bottom of each column
+        self.column_out_hits = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with returns outside it
         self.cell_scans = np.zeros((self.cells, self.cells), dtype=np.uint16)
         self.in_view = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with the cell in the near view
         self.driven = np.zeros((self.cells, self.cells), dtype=bool)       # under the body at some pose
@@ -385,6 +390,20 @@ class MapProjection(Node):
             base = np.full(len(ix), np.nan)
             base[inside] = self.z_ref[iy[inside], ix[inside]]
             iz = np.floor((in_map[:, 2] - np.nan_to_num(base, nan=np.inf)) / self.z_bin).astype(int)
+            if self.cell_column_reanchor_hits > 0:
+                flat = iy[inside].astype(np.int64) * self.cells + ix[inside]
+                outside = (iz[inside] < 0) | (iz[inside] >= self.bins)
+                redo = th.reanchor_columns(self.z_ref, self.voxel_scans, self.column_out_hits, flat, in_map[inside, 2],
+                                           outside, self.cell_column_below, self.z_bin, self.cell_column_reanchor_hits,
+                                           self.cell_column_reanchor_ratio)
+                if len(redo):
+                    # The cell starts over: its raw lowest returns came from the old column only.
+                    for grid, empty in ((self.lowest, np.inf), (self.near_lowest, np.inf), (self.ground_sum, 0.0),
+                                        (self.ground_count, 0)):
+                        grid.reshape(-1)[redo] = empty
+                    self.column_reanchors += len(redo)
+                    base[inside] = self.z_ref[iy[inside], ix[inside]]
+                    iz = np.floor((in_map[:, 2] - np.nan_to_num(base, nan=np.inf)) / self.z_bin).astype(int)
         else:
             iz = np.floor((in_map[:, 2] - self.z_min) / self.z_bin).astype(int)
         keep = (ix >= 0) & (ix < self.cells) & (iy >= 0) & (iy < self.cells) & (iz >= 0) & (iz < self.bins)
@@ -659,7 +678,7 @@ class MapProjection(Node):
                                 slope_deg=np.degrees(slope), climbable=climbable, too_steep=self.too_steep,
                                 z_offset=np.array(self.z_offset), base_pose=np.array(self.base_pose or (0.0, 0.0, 0.0)),
                                 **({"cover_state": cover_state} if cover_state is not None else {}),
-                                bridged=bridged, z_ref=self.z_ref,
+                                bridged=bridged, z_ref=self.z_ref, column_reanchors=np.array(self.column_reanchors),
                                 registration=np.array(self.debug_registration, dtype=np.float64).reshape(-1, 4),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
