@@ -1,4 +1,5 @@
-"""Unit tests for scripts/generate_natural_terrain.py (natural terrain 2026-12-12, simulation only)."""
+"""Unit tests for scripts/generate_natural_terrain.py (natural terrain 2026-12-12; second world natural_terrain_2
+2026-12-13; simulation only)."""
 
 import importlib.util
 import math
@@ -7,6 +8,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 import numpy as np
+import pytest
 import yaml
 
 PKG = Path(__file__).resolve().parents[1]
@@ -14,11 +16,23 @@ sys.path.insert(0, str(PKG / "scripts"))
 SPEC = importlib.util.spec_from_file_location("generate_natural_terrain", PKG / "scripts" / "generate_natural_terrain.py")
 gen = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gen)
-CONFIG = yaml.safe_load((PKG / "config" / "natural_terrain.yaml").read_text(encoding="utf-8"))
-OUT = gen.generate(CONFIG)
+WORLDS = {}
+for _file in ("natural_terrain.yaml", "natural_terrain_2.yaml"):
+    _cfg = yaml.safe_load((PKG / "config" / _file).read_text(encoding="utf-8"))
+    WORLDS[_file] = (_cfg, gen.generate(_cfg))
+world = pytest.mark.parametrize("CONFIG,OUT", list(WORLDS.values()), ids=list(WORLDS))
 
 
-def test_output_is_deterministic_and_valid_xml():
+def test_worlds_do_not_share_terrain_or_model_names():
+    names = [t["name"] for _, out in WORLDS.values() for t in out[1]["terrains"]]
+    files = [rel for _, out in WORLDS.values() for rel in out[2]]
+    assert len(names) == len(set(names)) and len(files) == len(set(files))
+    assert "world" not in WORLDS["natural_terrain.yaml"][1][1]                 # the first world's manifest is unchanged
+    assert WORLDS["natural_terrain_2.yaml"][1][1]["world"] == "natural_terrain_2.sdf"
+
+
+@world
+def test_output_is_deterministic_and_valid_xml(CONFIG, OUT):
     sdf, manifest = OUT[:2]
     again = gen.generate(CONFIG)
     assert sdf == again[0] and manifest == again[1]
@@ -29,14 +43,16 @@ def test_output_is_deterministic_and_valid_xml():
     assert len(names) == len(set(names))
 
 
-def test_every_include_has_its_model_files():
+@world
+def test_every_include_has_its_model_files(CONFIG, OUT):
     sdf, _, files, _ = OUT
     for inc in ET.fromstring(sdf).iter("include"):
         model = inc.find("uri").text.split("//")[1]
         assert f"models/{model}/model.sdf" in files and f"models/{model}/model.config" in files
 
 
-def test_terrain_is_not_flat_and_meets_the_plain():
+@world
+def test_terrain_is_not_flat_and_meets_the_plain(CONFIG, OUT):
     for t in OUT[1]["terrains"]:
         g = OUT[3][t["name"]]
         z = g["heights"]
@@ -45,7 +61,8 @@ def test_terrain_is_not_flat_and_meets_the_plain():
         assert t["max_height_m"] >= 5.0
 
 
-def test_goals_are_reachable_on_the_ground_truth():
+@world
+def test_goals_are_reachable_on_the_ground_truth(CONFIG, OUT):
     truth = CONFIG["truth"]
     for t in OUT[1]["terrains"]:
         assert {g["name"] for g in t["goals"]} == {"summit", "traverse"}
@@ -59,7 +76,8 @@ def test_goals_are_reachable_on_the_ground_truth():
                 assert d > r["radius_m"] + truth["clearance_m"] - 1e-6
 
 
-def test_start_pad_is_clear_and_gentle():
+@world
+def test_start_pad_is_clear_and_gentle(CONFIG, OUT):
     for t, cfg in zip(OUT[1]["terrains"], CONFIG["terrains"]):
         sx, sy = t["start"][:2]
         for r in t["rocks"]:
@@ -73,7 +91,8 @@ def test_start_pad_is_clear_and_gentle():
         assert abs(float(pad[k, k]) - t["start"][2]) < 0.02
 
 
-def test_textured_variant_has_its_own_model_names():
+@world
+def test_textured_variant_has_its_own_model_names(CONFIG, OUT):
     sdf, manifest, files, _ = gen.generate(CONFIG, textured=True)
     gen.generate(CONFIG)                                   # leave the module state untextured for other tests
     assert manifest == OUT[1]                              # same geometry and goals

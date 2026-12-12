@@ -1,10 +1,11 @@
 """Natural terrain (2026-12-12): up and across a rugged heightfield with stones and trees, and back (EXP_TERRAIN_NAT_*).
 
 Oğuzhan 2026-12-12: a real mountain has no flat ramp; everything goes up and down, with stones and other rises.
-sim.launch.py with the generated natural_terrain.sdf and navigation:=true, started on the terrain named by
-IKA_NAT_TERRAIN (hills, mountain, rocky, gullies; default hills) at its manifest start. The goals come from the
-manifest: `summit` (the highest gentle cell reachable on the ground truth over cells of slope <= 22 deg that keep
-1 m from stones, boulders and trees) and `traverse` (the far-east gentle reachable cell), then back to the start.
+sim.launch.py with the generated natural_terrain.sdf (hills, mountain, rocky, gullies) or natural_terrain_2.sdf
+(forest, scree, saddle; 2026-12-13) and navigation:=true, started on the terrain named by IKA_NAT_TERRAIN (default
+hills) at its manifest start. The goals come from the manifest: `summit` (the highest gentle cell reachable on the
+ground truth over cells of slope <= 22 deg that keep 1 m from stones, boulders and trees) and `traverse` (the
+far-east gentle reachable cell), then back to the start.
 Thresholds (fixed before the first run, 2026-12-12; the same as the R16 mountain test with today's map):
   a) every goal SUCCEEDED and the end within MAX_GOAL_ERROR_M of it (ground truth);
   b) over the run, |roll| and |pitch| never above the tilt guard stop_deg;
@@ -53,9 +54,14 @@ os.environ["IGN_PARTITION"] = PARTITION
 os.environ["ROVER_ID"] = "ika-test-rover"
 
 SIM_SHARE = get_package_share_directory("rover_simulation")
-MANIFEST = yaml.safe_load(open(os.path.join(SIM_SHARE, "config", "natural_terrain_manifest.yaml"), encoding="utf-8"))
 NAME = os.environ.get("IKA_NAT_TERRAIN", "hills")
-TERRAIN = next(t for t in MANIFEST["terrains"] if t["name"] == NAME)
+# natural_terrain.sdf (hills, mountain, rocky, gullies) or natural_terrain_2.sdf (forest, scree, saddle, 2026-12-13)
+for _manifest in ("natural_terrain_manifest.yaml", "natural_terrain_2_manifest.yaml"):
+    MANIFEST = yaml.safe_load(open(os.path.join(SIM_SHARE, "config", _manifest), encoding="utf-8"))
+    TERRAIN = next((t for t in MANIFEST["terrains"] if t["name"] == NAME), None)
+    if TERRAIN is not None:
+        break
+WORLD = MANIFEST.get("world", "natural_terrain.sdf")
 START = TERRAIN["start"]   # world x, y, ground z, yaw
 GRID = np.load(os.path.join(SIM_SHARE, "config", TERRAIN["grid_file"]))
 MODEL = yaml.safe_load(open(os.path.join(get_package_share_directory("rover_description"), "config",
@@ -74,7 +80,7 @@ def generate_test_description():
         PythonLaunchDescriptionSource(
             os.path.join(get_package_share_directory("rover_bringup"), "launch", "sim.launch.py")),
         launch_arguments={"headless": "false" if os.environ.get("IKA_SIM_GUI") else "true", "navigation": "true",
-                          "world": os.path.join(SIM_SHARE, "worlds", "natural_terrain.sdf"),
+                          "world": os.path.join(SIM_SHARE, "worlds", WORLD),
                           "x": str(START[0]), "y": str(START[1]), "z": str(START[2]),
                           "yaw": str(START[3])}.items(),
     )
