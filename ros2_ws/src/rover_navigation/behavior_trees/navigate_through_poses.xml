@@ -1,8 +1,9 @@
 <!--
-  IKA copy of the nav2_bt_navigator Humble default tree (navigate_through_poses_w_replanning_and_recovery.xml), unchanged except
+  IKA copy of the nav2_bt_navigator Humble default tree (navigate_through_poses_w_replanning_and_recovery.xml), changed only in
   FollowPath goal_checker_id="general_goal_checker": controller_server loads two goal
   checkers (general + precise for survey lanes, ADR 2026-11-22 R13 Dilim 2b) and Humble
   rejects an unnamed checker when more than one is loaded.
+  No Spin recovery (EXP_NAV_068), as navigate_to_pose.xml and survey_navigate_to_pose.xml.
 -->
 <root main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
@@ -29,7 +30,6 @@
             <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
             <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
           </Sequence>
-          <Spin spin_dist="1.57"/>
           <Wait wait_duration="5"/>
           <BackUp backup_dist="0.30" backup_speed="0.05"/>
         </RoundRobin>
