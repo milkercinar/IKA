@@ -948,27 +948,49 @@ def test_voted_lowest_takes_a_column_bottom_per_cell():
 
 
 def test_reanchor_moves_a_column_the_ground_never_entered():
-    # one cell, column anchored 12 m up by a bad scan (2 scans in a voxel); the ground keeps arriving below it
+    # one cell, column anchored 12 m up by a bad scan (its voxel confirmed); the ground keeps arriving below it
     z_ref = np.array([[12.1]], dtype=np.float32)
     vox = np.zeros((1, 1, 100), dtype=np.uint16)
-    vox[0, 0, 50] = 2
-    hits = np.zeros((1, 1), dtype=np.uint16)
-    flat, z = np.array([0, 0]), np.array([5.06, 5.10])
-    outside = np.array([True, True])
+    vox[0, 0, 50] = 9
+    below, above = np.zeros((1, 1), dtype=np.uint16), np.zeros((1, 1), dtype=np.uint16)
+    flat, z, iz = np.array([0, 0]), np.array([5.06, 5.10]), np.array([-70, -70])
+    for _ in range(2):
+        assert len(th.reanchor_columns(z_ref, vox, below, above, flat, z, iz, 5.0, 0.1, 3)) == 0
+    redo = th.reanchor_columns(z_ref, vox, below, above, flat, z, iz, 5.0, 0.1, 3)
+    assert list(redo) == [0] and np.isclose(z_ref[0, 0], 0.0) and vox.sum() == 0 and below[0, 0] == 0
+
+
+def test_reanchor_brings_the_ground_under_a_crown_column_into_it():
+    # column anchored on a crown seen first (crown voxel confirmed in many scans); ground just under the column
+    z_ref = np.array([[0.0]], dtype=np.float32)
+    vox = np.zeros((1, 1, 100), dtype=np.uint16)
+    vox[0, 0, 50] = 40
+    below, above = np.zeros((1, 1), dtype=np.uint16), np.zeros((1, 1), dtype=np.uint16)
+    flat, z, iz = np.array([0, 0]), np.array([-0.4, 5.0]), np.array([-4, 50])
     for _ in range(3):
-        assert len(th.reanchor_columns(z_ref, vox, hits, flat, z, outside, 5.0, 0.1, 3, 2.0)) == 0
-    redo = th.reanchor_columns(z_ref, vox, hits, flat, z, outside, 5.0, 0.1, 3, 2.0)   # 4 >= 2 x 2
-    assert list(redo) == [0] and np.isclose(z_ref[0, 0], 0.0) and vox.sum() == 0 and hits[0, 0] == 0
+        redo = th.reanchor_columns(z_ref, vox, below, above, flat, z, iz, 5.0, 0.1, 3)
+    assert list(redo) == [0] and np.isclose(z_ref[0, 0], -5.4)
 
 
 def test_reanchor_keeps_ground_under_a_crown():
     # ground voxel seen in every scan, crown returns above the column in every scan too: never re-anchored
     z_ref = np.array([[0.0]], dtype=np.float32)
     vox = np.zeros((1, 1, 100), dtype=np.uint16)
-    hits = np.zeros((1, 1), dtype=np.uint16)
+    below, above = np.zeros((1, 1), dtype=np.uint16), np.zeros((1, 1), dtype=np.uint16)
     for _ in range(50):
         vox[0, 0, 50] += 1
-        redo = th.reanchor_columns(z_ref, vox, hits, np.array([0, 0]), np.array([5.0, 11.5]), np.array([False, True]),
-                                   5.0, 0.1, 3, 2.0)
+        redo = th.reanchor_columns(z_ref, vox, below, above, np.array([0, 0]), np.array([5.0, 11.5]),
+                                   np.array([50, 115]), 5.0, 0.1, 3)
         assert len(redo) == 0
     assert np.isclose(z_ref[0, 0], 0.0) and vox[0, 0, 50] == 50
+
+
+def test_reanchor_moves_an_empty_column_up_to_its_returns():
+    # column anchored too low (nothing in it); returns keep arriving above it: re-anchored after 3 scans
+    z_ref = np.array([[-20.0]], dtype=np.float32)
+    vox = np.zeros((1, 1, 100), dtype=np.uint16)
+    below, above = np.zeros((1, 1), dtype=np.uint16), np.zeros((1, 1), dtype=np.uint16)
+    for k in range(3):
+        redo = th.reanchor_columns(z_ref, vox, below, above, np.array([0]), np.array([1.0]), np.array([210]),
+                                   5.0, 0.1, 3)
+    assert list(redo) == [0] and np.isclose(z_ref[0, 0], -4.0)

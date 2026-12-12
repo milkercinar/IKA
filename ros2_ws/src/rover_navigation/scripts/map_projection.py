@@ -90,9 +90,8 @@ class MapProjection(Node):
         self.cell_column = bool(param("cell_column", False))
         self.cell_column_below = float(param("cell_column_below_m", 5.0))
         cell_column_span = float(param("cell_column_span_m", 10.0))
-        # EXP_TERRAIN_NAT_004: self-healing columns (terrain_hazards.reanchor_columns); 0 = off.
+        # EXP_TERRAIN_NAT_004: self-healing columns, ground first (terrain_hazards.reanchor_columns); 0 = off.
         self.cell_column_reanchor_hits = int(param("cell_column_reanchor_hits", 0))
-        self.cell_column_reanchor_ratio = float(param("cell_column_reanchor_ratio", 2.0))
         self.column_reanchors = 0
         if self.cell_column:
             z_max = self.z_min + cell_column_span
@@ -269,7 +268,8 @@ class MapProjection(Node):
         self.near_lowest = np.full((self.cells, self.cells), np.inf, dtype=np.float32)
         self.voxel_scans = np.zeros((self.cells, self.cells, self.bins), dtype=np.uint16)
         self.z_ref = np.full((self.cells, self.cells), np.nan, dtype=np.float32)  # cell_column: bottom of each column
-        self.column_out_hits = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with returns outside it
+        self.column_below_hits = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with returns under it
+        self.column_above_hits = np.zeros((self.cells, self.cells), dtype=np.uint16)  # ... and above it
         self.cell_scans = np.zeros((self.cells, self.cells), dtype=np.uint16)
         self.in_view = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with the cell in the near view
         self.driven = np.zeros((self.cells, self.cells), dtype=bool)       # under the body at some pose
@@ -392,10 +392,9 @@ class MapProjection(Node):
             iz = np.floor((in_map[:, 2] - np.nan_to_num(base, nan=np.inf)) / self.z_bin).astype(int)
             if self.cell_column_reanchor_hits > 0:
                 flat = iy[inside].astype(np.int64) * self.cells + ix[inside]
-                outside = (iz[inside] < 0) | (iz[inside] >= self.bins)
-                redo = th.reanchor_columns(self.z_ref, self.voxel_scans, self.column_out_hits, flat, in_map[inside, 2],
-                                           outside, self.cell_column_below, self.z_bin, self.cell_column_reanchor_hits,
-                                           self.cell_column_reanchor_ratio)
+                redo = th.reanchor_columns(self.z_ref, self.voxel_scans, self.column_below_hits, self.column_above_hits,
+                                           flat, in_map[inside, 2], iz[inside], self.cell_column_below, self.z_bin,
+                                           self.cell_column_reanchor_hits)
                 if len(redo):
                     # The cell starts over: its raw lowest returns came from the old column only.
                     for grid, empty in ((self.lowest, np.inf), (self.near_lowest, np.inf), (self.ground_sum, 0.0),

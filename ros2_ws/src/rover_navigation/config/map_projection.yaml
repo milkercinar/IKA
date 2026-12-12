@@ -19,12 +19,12 @@ map_projection:
     cell_column: true
     cell_column_below_m: 5.0
     cell_column_span_m: 10.0
-    # EXP_TERRAIN_NAT_004 (candidate): self-healing columns. A cell whose returns fall outside its column in >= 3 scans
-    # and in >= 2x the scans of its strongest voxel is re-anchored under that scan's lowest return. One mis-registered
-    # scan put returns 12 m above the hilltop, fixed 46 columns there, the ground never entered them and the vehicle's
-    # map gate saw "unobserved ground ahead" (EXP_TERRAIN_NAT_003 hills run 3).
+    # EXP_TERRAIN_NAT_004 (candidate): self-healing columns, ground first. Returns under a cell's column in >= 3 scans
+    # re-anchor it under that scan's lowest return, whatever it holds; returns above it re-anchor only an empty column
+    # (a crown over confirmed ground stays overhead). One mis-registered scan (returns 12 m above the hilltop, hills
+    # run 3) and tree crowns seen before the ground under them (211-381 cells per run with the ground just under the
+    # column) fixed columns the ground never entered (EXP_TERRAIN_NAT_003).
     cell_column_reanchor_hits: 3
-    cell_column_reanchor_ratio: 2.0
     max_range_m: 20.0            # points farther from the rover are ignored (beyond ~20 m ground is occluded
                                  # in the wooded clearing and obstacle precision fell to ~0.67, 2026-11-07 audit)
     max_points_per_scan: 20000   # random subsample before projection

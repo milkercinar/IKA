@@ -44,27 +44,38 @@ def anchor_columns(z_ref: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndar
     z_ref.reshape(-1)[cells] = np.floor((low[cells] - below_m) / z_bin) * z_bin
 
 
-def reanchor_columns(z_ref: np.ndarray, voxel_scans: np.ndarray, out_hits: np.ndarray, flat: np.ndarray, z: np.ndarray,
-                     outside: np.ndarray, below_m: float, z_bin: float, min_hits: int, ratio: float) -> np.ndarray:
-    """Self-healing columns: a cell whose returns fell outside its column in at least min_hits scans, and in at least
-    ratio x the scans of its strongest voxel, gets a new column below_m under this scan's lowest return in it; its
-    voxels are cleared. One mis-registered scan (returns 12 m above the ground, EXP_TERRAIN_NAT_003 hills run 3) had
-    fixed columns that the ground never entered. Ground with an overhang above it (a crown) keeps its column: the
-    ground voxel counts as many scans as the crown. Returns the flat indices of the re-anchored cells."""
+def reanchor_columns(z_ref: np.ndarray, voxel_scans: np.ndarray, below_hits: np.ndarray, above_hits: np.ndarray,
+                     flat: np.ndarray, z: np.ndarray, iz: np.ndarray, below_m: float, z_bin: float,
+                     min_hits: int) -> np.ndarray:
+    """Self-healing columns, ground first. flat/z/iz: the scan's returns in map cells (flat index, map z, voxel index
+    in the cell's column; < 0 below it, >= bins above it).
+
+    Returns below a cell's column are ground the column missed: after min_hits scans with such returns the column is
+    re-anchored below_m under this scan's lowest return in the cell, whatever the column holds. A column anchored by
+    one mis-registered scan (returns 12 m above the ground, EXP_TERRAIN_NAT_003 hills run 3) or by a tree crown seen
+    before the ground under it (crown bottom ~5 m up, the ground just under the column; NAT_003: 211-381 such cells
+    per run) never received the ground again.
+    Returns above a column only re-anchor an empty one (no voxel with min_hits scans): a crown over confirmed ground
+    stays out of the column (overhead, not ground).
+    The re-anchored cells' voxels and both counters are cleared. Returns their flat indices."""
     rows, cols, bins = voxel_scans.shape
-    cells = np.unique(flat[outside])
-    if len(cells) == 0:
-        return cells
-    hits = out_hits.reshape(-1)
-    hits[cells] = np.minimum(hits[cells].astype(np.int64) + 1, 65000)
-    strongest = voxel_scans.reshape(-1, bins)[cells].max(axis=1)
-    redo = cells[hits[cells] >= np.maximum(min_hits, ratio * strongest)]
+    vox = voxel_scans.reshape(-1, bins)
+    low_cells = np.unique(flat[iz < 0])
+    high_cells = np.setdiff1d(np.unique(flat[iz >= bins]), low_cells)
+    bh, ah = below_hits.reshape(-1), above_hits.reshape(-1)
+    bh[low_cells] = np.minimum(bh[low_cells].astype(np.int64) + 1, 65000)
+    ah[high_cells] = np.minimum(ah[high_cells].astype(np.int64) + 1, 65000)
+    redo_low = low_cells[bh[low_cells] >= min_hits]
+    redo_high = high_cells[(ah[high_cells] >= min_hits) & (vox[high_cells].max(axis=1) < min_hits)] \
+        if len(high_cells) else high_cells
+    redo = np.concatenate([redo_low, redo_high])
     if len(redo):
         low = np.full(rows * cols, np.inf)
         np.minimum.at(low, flat, z)
         z_ref.reshape(-1)[redo] = np.floor((low[redo] - below_m) / z_bin) * z_bin
-        voxel_scans.reshape(-1, bins)[redo] = 0
-        hits[redo] = 0
+        vox[redo] = 0
+        bh[redo] = 0
+        ah[redo] = 0
     return redo
 
 
