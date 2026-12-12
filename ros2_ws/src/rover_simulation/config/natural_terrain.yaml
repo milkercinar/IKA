@@ -18,6 +18,8 @@ truth:                          # goal search on the ground-truth grid (generato
   clearance_m: 1.0              # route cells this far from stones/boulders/trees (plus their radius)
   edge_m: 6.0                   # and this far inside the terrain square
   summit_max_slope_deg: 10.0
+  goal_max_dist_m: 26.0         # goals within this of the start: the navigation map is a 60 m square centred on the start
+  route_max_dist_m: 28.0        # and the truth route too (a circle inside the square, whatever the start yaw)
 terrains:
   - name: hills                 # rolling hills: median ~13 deg, few cells over the lethal slope
     origin: [0.0, 0.0]          # world centre of the square
@@ -25,7 +27,7 @@ terrains:
     grid_m: 0.25
     tile_m: 30.0                # one collision/visual mesh per tile
     seed: 20261212
-    start: [-36.0, 0.0]         # world; a low spot near the west edge
+    start: [-22.0, 0.0]         # world; west of the massif
     start_flat_m: 3.0           # heights eased to a smooth pad within this radius (+ the same blend)
     edge_taper_m: 14.0
     massif: {height_m: 9.0, centre: [8.0, 4.0], sigma_m: 26.0, warp_m: 5.0, warp_wavelength_m: 40.0}
@@ -44,7 +46,7 @@ terrains:
     grid_m: 0.25
     tile_m: 30.0
     seed: 20261213
-    start: [114.0, -10.0]
+    start: [138.0, -5.0]
     start_flat_m: 3.0
     edge_taper_m: 14.0
     massif: {height_m: 12.0, centre: [158.0, 5.0], sigma_m: 22.0, warp_m: 3.0, warp_wavelength_m: 40.0}
@@ -63,7 +65,7 @@ terrains:
     grid_m: 0.25
     tile_m: 30.0
     seed: 20261214
-    start: [264.0, 0.0]
+    start: [278.0, 0.0]
     start_flat_m: 3.0
     edge_taper_m: 14.0
     massif: {height_m: 6.0, centre: [305.0, -5.0], sigma_m: 24.0, warp_m: 5.0, warp_wavelength_m: 40.0}
@@ -82,7 +84,7 @@ terrains:
     grid_m: 0.25
     tile_m: 30.0
     seed: 20261215
-    start: [414.0, 0.0]
+    start: [428.0, 0.0]
     start_flat_m: 3.0
     edge_taper_m: 14.0
     massif: {height_m: 7.0, centre: [462.0, 0.0], sigma_m: 26.0, warp_m: 6.0, warp_wavelength_m: 30.0}

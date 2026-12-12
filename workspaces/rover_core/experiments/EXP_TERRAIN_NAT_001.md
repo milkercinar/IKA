@@ -26,6 +26,22 @@ Sahip 2026-12-12 (~18:55): "dağlık bir arazide hiç düz bir rampa ya da eğim
 **Hedefler:**
 - Manifest'ten gelir: `summit` (zirve) ve `traverse` (doğuya geçiş), sonra başlangıca dönüş.
 - Seçim gerçek zeminde yapılır: 22°'den dik olmayan ve taş, kaya ve ağaçtan 1 m uzak hücrelerden başlangıca bağlı olanlar.
+- Hedef ve gerçek rota başlangıçtan en çok 26 m / 28 m uzakta olur. Navigasyon haritası başlangıç çevresinde 60 m'lik sabit bir karedir (`map_projection.yaml` `size_m: 60`).
+
+| Arazi | Başlangıç (dünya) | Zirve: yükseklik, gerçek rota / düz mesafe | Geçiş: yükseklik, rota / düz |
+|---|---|---|---|
+| `hills` | (-22, 0) | 8,35 m, 43 / 19,5 m | 6,9 m, 45 / 26 m |
+| `mountain` | (138, -5) | 12,05 m, 56,5 / 24 m | 10,8 m, 66 / 26 m |
+| `rocky` | (278, 0) | 6,2 m, 20 / 17 m | 5,5 m, 29 / 25,5 m |
+| `gullies` | (428, 0) | 6,9 m, 40 / 24 m | 5,6 m, 45 / 26 m |
+
+**Ön kayıt düzeltmesi (2026-12-12 19:10, hiçbir veri toplanmadan önce):**
+- İlk sürümde hedefler başlangıçtan 50–85 m uzaktaydı, yani 60 m'lik haritanın dışındaydı. Bilinen bir nedenle baştan düşerlerdi.
+- Hedefler ve rotalar yukarıdaki sınırla yeniden seçildi.
+- Başlangıçlar arazinin içine alındı.
+- Başlangıç düzlüğünün kenar yumuşatmasından sonra yapılması düzeltildi: önceden düzlük 0,3 m eğikti.
+- Eşikler değişmedi.
+- Bulgu: 60 m'den büyük bir alan için harita kayan pencere olmalı. Bu ayrı bir iştir ve sahibe sorulacak.
 
 **Test:** `rover_bringup/test/test_sim_terrain_natural.py`; arazi `IKA_NAT_TERRAIN` ile seçilir.
 

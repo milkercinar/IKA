@@ -228,6 +228,7 @@ def truth_goals(cfg, tcfg, ground, rocks, trees, start):
     ok = slope <= tcfg["max_slope_deg"]
     edge = np.minimum.reduce([X - xs[0], xs[-1] - X, Y - ys[0], ys[-1] - Y])
     ok &= edge >= tcfg["edge_m"]
+    ok &= np.hypot(X - start[0], Y - start[1]) <= tcfg.get("route_max_dist_m", np.inf)
     clear = tcfg["clearance_m"]
     for kind, x, y, r, _ in rocks:
         if kind == "pebble":
@@ -279,10 +280,14 @@ def truth_goals(cfg, tcfg, ground, rocks, trees, start):
                 "route": [[round(x, 1), round(y, 1)] for x, y in path[::max(1, len(path) // 40)]] + [
                     [round(path[-1][0], 1), round(path[-1][1], 1)]]}
     # goals stay on the real terrain, not on the tapered skirt where it meets the plain
-    gentle = reach & (slope <= tcfg["summit_max_slope_deg"]) & (edge >= cfg["edge_taper_m"])
+    near = np.hypot(X - start[0], Y - start[1]) <= tcfg.get("goal_max_dist_m", np.inf)
+    gentle = reach & (slope <= tcfg["summit_max_slope_deg"]) & (edge >= cfg["edge_taper_m"]) & near
     summit = np.unravel_index(np.argmax(np.where(gentle, Z, -np.inf)), Z.shape)
     oy = cfg["origin"][1]
     east = np.unravel_index(np.argmax(np.where(gentle, X - 0.5 * np.abs(Y - oy), -np.inf)), Z.shape)
+    if math.hypot(X[east] - X[summit], Y[east] - Y[summit]) < 8.0:   # not the same place: the far side of the summit
+        far = gentle & (np.hypot(X - X[summit], Y - Y[summit]) >= 8.0)
+        east = np.unravel_index(np.argmax(np.where(far, X - 0.5 * np.abs(Y - oy), -np.inf)), Z.shape)
     stats = {"reachable_share": round(float(reach.mean()), 3), "traversable_share": round(float(ok.mean()), 3)}
     return [goal("summit", *summit), goal("traverse", *east)], stats
 
