@@ -18,10 +18,10 @@ Sahip 2026-12-12 (~18:55): "dağlık bir arazide hiç düz bir rampa ya da eğim
 
 | Arazi | Tepe | Eğim p50 / p90 (1 m ölçek) | 27°'den dik pay | Taş / kaya | Ağaç |
 |---|---|---|---|---|---|
-| `hills` | 8,4 m | 15° / 24° | %2,5 | 1200 çakıl, 160 taş, 22 kaya | 25 |
-| `mountain` | 12,1 m | 17° / 28° | %11,5 | 1200 / 200 / 30 | 30 |
+| `hills` | 8,4 m | 15° / 24° | %3,2 | 1200 çakıl, 160 taş, 22 kaya | 25 |
+| `mountain` | 12,1 m | 17° / 28° | %12,0 | 1200 / 200 / 30 | 30 |
 | `rocky` | 6,3 m | 10° / 18° | %0 | 2400 / 650 / 70 | 15 |
-| `gullies` | 7,3 m | 13° / 23° | %4,2 | 1200 / 160 / 20 | 25 |
+| `gullies` | 7,3 m | 13° / 24° | %4,9 | 1200 / 160 / 20 | 25 |
 
 **Hedefler:**
 - Manifest'ten gelir: `summit` (zirve) ve `traverse` (doğuya geçiş), sonra başlangıca dönüş.
