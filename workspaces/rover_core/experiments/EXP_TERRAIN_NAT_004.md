@@ -38,6 +38,21 @@ EXP_TERRAIN_NAT_003 `hills` 3. koşuda araç, zemini yerinde olan hücreleri "g�
 
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo. NAT_003 bittikten sonra koşulur.
 
+## Ön kayıt değişikliği (2026-12-13 00:17, veri toplanmadan önce)
+
+NAT_003 dökümlerinin çevrimdışı incelemesi ikinci bir durum gösterdi. Ağaç tacı, altındaki zeminden önce görülünce hücre sütunu tacın 5 m altından kuruluyor. Taç zeminden yaklaşık 5 m yukarıda olduğu için gerçek zemin sütunun hemen altında kalıyor. Koşu başına 211–381 hücre böyle. `gullies` geçiş hedefi bir ağacın 1,7 m yanında.
+
+İlk aday (`956254e`, oran kuralı) bu hücreleri düzeltmezdi: taç vokseli de zemin dönüşleri kadar taramada görülüyor. Aday bu yüzden değişti:
+
+- Aday: `feature/nav-cell-column-2`, commit `37e4a8b`.
+- Kural "önce zemin":
+  - Sütunun **altına** düşen dönüşler 3 taramada gelirse sütun, sütunda ne olursa olsun, o taramanın en alçak dönüşünün 5 m altından yeniden kurulur.
+  - Sütunun **üstüne** düşen dönüşler sütunu yalnız boşsa taşır, yani hiçbir vokseli 3 taramaya ulaşmamışsa. Onaylanmış zeminin üstündeki taç böylece tepede kalır, zemin sayılmaz.
+- Parametre: `cell_column_reanchor_hits: 3`. Oran parametresi kaldırıldı.
+- Birim testleri: 62/62.
+
+Ölçütler, koşular ve karar kuralı aynı kalır. A2'deki "zemin sütun dışında" sayımı, taç altı hücreleri de kapsar.
+
 ## Sonuç
 
 (koşudan sonra)
