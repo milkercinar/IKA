@@ -88,3 +88,9 @@ Koşu: `~/ika_r18_runs/v05b/run.sh`, `IKA-wt-lock` ayrık HEAD `f0c4153` (`run.l
 - Ön kayıttaki yetkiye (2026-11-25; 2026-12-06 eki) göre `main`'i hızlı ileri almak ve `sim-v0.5` etiketini koymak gerekiyordu.
 - Bu oturumda araç izin katmanı `main`'e gönderme ve etiket gönderme komutunu reddetti (18:09). Terfi yapılmadı; sahip onayı ya da izni bekleniyor.
 - Terfi edilecek commit: bu sonucu taşıyan `develop` commit'i. Kod `f0c4153` / `63c077e` ile aynı; aradaki farklar yalnız kayıt dosyaları (EXP_COLOR_019/020 ve dört kayıt dosyası).
+
+## Terfi (2026-12-12 18:42)
+
+- Sahip: "tamam çıkar".
+- `main` `4a3c667` → `eaf81f3` (hızlı ileri).
+- Notlu etiket `sim-v0.5` → `eaf81f3`.
