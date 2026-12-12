@@ -1,0 +1,81 @@
+revision: natural_terrain_2_v0.1   # 2026-12-13: forest, scree flank and saddle (second natural world)
+status: simulation_only
+evidence_source: generic_natural_terrain_assumption_not_site_survey
+world: natural_terrain_2          # own world file (natural_terrain_2.sdf) and manifest; natural_terrain.sdf unchanged
+# Oğuzhan 2026-12-12 (owner away): "farklı araziler üret ve ss ler alıp testler yap ... her koşulu dene ... en başarılı
+# ve gerçekçi sürüm". Same generator and truth rules as natural_terrain.yaml (one file per world so the first world's
+# load and its tests stay as they are). All heights, slopes and rock sizes are simulation placeholders, not a surveyed
+# site or a vehicle capability.
+friction_mu: 1.0
+ground_size_m: 800.0
+textures: {enabled: false, px: 1024, tile_m: 4.0}
+truth:                          # identical to natural_terrain.yaml
+  grid_m: 0.5
+  max_slope_deg: 22.0
+  slope_smooth_m: 0.5
+  clearance_m: 1.0
+  edge_m: 6.0
+  summit_max_slope_deg: 10.0
+  goal_max_dist_m: 26.0
+  route_max_dist_m: 28.0
+terrains:
+  - name: forest                # wooded hills: dense trunks and low crowns (canopy over the ground), winding ways
+    origin: [0.0, 0.0]
+    size_m: 90.0
+    grid_m: 0.25
+    tile_m: 30.0
+    seed: 20261216
+    start: [-22.0, 0.0]
+    start_flat_m: 3.0
+    edge_taper_m: 14.0
+    massif: {height_m: 6.0, centre: [6.0, 3.0], sigma_m: 24.0, warp_m: 5.0, warp_wavelength_m: 40.0}
+    octaves: [[32, 0.045], [16, 0.04], [8, 0.035], [4, 0.03], [2, 0.035], [1, 0.03], [0.5, 0.025]]
+    ridged_from_m: 16.0
+    ridged_sign: 1.0
+    rocks:
+      - {kind: pebble, count: 1000, radius_m: [0.04, 0.10], height_share: [0.4, 0.7], collision: true}
+      - {kind: stone, count: 120, radius_m: [0.15, 0.32], height_share: [0.5, 0.8], collision: true}
+      - {kind: boulder, count: 12, radius_m: [0.5, 1.2], height_share: [0.55, 0.9], collision: true}
+    trees: {count: 160, trunk_radius_m: [0.12, 0.30], height_m: [3.0, 8.0], max_slope_deg: 28.0}
+    start_clearance_m: 4.0
+  - name: scree                 # a long steep flank under a ridge, loose stones all over: climb and side-slope traverse
+    origin: [150.0, 0.0]
+    size_m: 90.0
+    grid_m: 0.25
+    tile_m: 30.0
+    seed: 20261217
+    start: [128.0, -6.0]
+    start_flat_m: 3.0
+    edge_taper_m: 14.0
+    massif: {height_m: 8.0, centre: [155.0, 10.0], sigma_m: [45.0, 16.0], yaw_deg: 0.0, warp_m: 3.0, warp_wavelength_m: 40.0}
+    octaves: [[32, 0.03], [16, 0.03], [8, 0.03], [4, 0.03], [2, 0.04], [1, 0.035], [0.5, 0.03]]
+    ridged_from_m: 16.0
+    ridged_sign: 1.0
+    rocks:
+      - {kind: pebble, count: 3000, radius_m: [0.04, 0.10], height_share: [0.4, 0.7], collision: true}
+      - {kind: stone, count: 450, radius_m: [0.12, 0.28], height_share: [0.5, 0.8], collision: true}
+      - {kind: boulder, count: 25, radius_m: [0.5, 1.3], height_share: [0.55, 0.9], collision: true}
+    trees: {count: 8, trunk_radius_m: [0.12, 0.25], height_m: [3.0, 6.0], max_slope_deg: 25.0}
+    start_clearance_m: 4.0
+  - name: saddle                # two summits and the col between them: up to the pass and down the far side
+    origin: [300.0, 0.0]
+    size_m: 90.0
+    grid_m: 0.25
+    tile_m: 30.0
+    seed: 20261218
+    start: [279.0, 0.0]
+    start_flat_m: 3.0
+    edge_taper_m: 14.0
+    massif: {height_m: 6.0, centre: [302.0, 19.0], sigma_m: 12.0, warp_m: 3.0, warp_wavelength_m: 40.0}
+    extra_massifs:
+      - {height_m: 5.5, centre: [302.0, -19.0], sigma_m: 12.0}
+      - {height_m: 2.0, centre: [302.0, 0.0], sigma_m: 18.0}   # the col itself rises above the plain
+    octaves: [[32, 0.04], [16, 0.04], [8, 0.035], [4, 0.03], [2, 0.035], [1, 0.03], [0.5, 0.025]]
+    ridged_from_m: 16.0
+    ridged_sign: 1.0
+    rocks:
+      - {kind: pebble, count: 1500, radius_m: [0.04, 0.10], height_share: [0.4, 0.7], collision: true}
+      - {kind: stone, count: 220, radius_m: [0.15, 0.32], height_share: [0.5, 0.8], collision: true}
+      - {kind: boulder, count: 30, radius_m: [0.5, 1.4], height_share: [0.55, 0.9], collision: true}
+    trees: {count: 20, trunk_radius_m: [0.12, 0.25], height_m: [3.0, 6.0], max_slope_deg: 28.0}
+    start_clearance_m: 4.0

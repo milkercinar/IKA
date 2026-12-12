@@ -50,6 +50,19 @@ def smoothstep(t):
     return t * t * (3 - 2 * t)
 
 
+def massif_heights(m, X, Y):
+    """One gaussian massif on the (warped) grid. sigma_m: one value (round) or [along, across] with yaw_deg (a long
+    ridge or flank, natural_terrain_2 scree)."""
+    cx, cy = m["centre"]
+    sig = m["sigma_m"]
+    if np.isscalar(sig):
+        return m["height_m"] * np.exp(-((X - cx) ** 2 + (Y - cy) ** 2) / (2 * sig ** 2))
+    yaw = math.radians(m.get("yaw_deg", 0.0))
+    u = (X - cx) * math.cos(yaw) + (Y - cy) * math.sin(yaw)
+    v = -(X - cx) * math.sin(yaw) + (Y - cy) * math.cos(yaw)
+    return m["height_m"] * np.exp(-(u ** 2) / (2 * sig[0] ** 2) - (v ** 2) / (2 * sig[1] ** 2))
+
+
 def terrain_heights(cfg):
     """(xs, ys, Z): world grid of one terrain. A domain-warped gaussian massif plus octaves of band-limited
     noise (rms slope per octave; the long ones ridged), lifted so its lowest point is 0, eased to a pad at the
@@ -66,8 +79,9 @@ def terrain_heights(cfg):
     wl = m.get("warp_wavelength_m", 40.0)
     wx = band(rng, X.shape, step, wl) * m["warp_m"]
     wy = band(rng, X.shape, step, wl) * m["warp_m"]
-    cx, cy = m["centre"]
-    Z = m["height_m"] * np.exp(-((X + wx - cx) ** 2 + (Y + wy - cy) ** 2) / (2 * m["sigma_m"] ** 2))
+    Z = massif_heights(m, X + wx, Y + wy)
+    for extra in cfg.get("extra_massifs", []):   # natural_terrain_2: saddles (two summits), more relief
+        Z += massif_heights(extra, X + wx, Y + wy)
     sign = cfg.get("ridged_sign", 1.0)
     for wavelength, slope in cfg["octaves"]:
         nz = band(rng, X.shape, step, wavelength)
@@ -340,6 +354,8 @@ def generate(config: dict, textured: bool = False):
         terrains.append(terrain(w, cfg, config["truth"], grids))
     manifest = {"revision": config["revision"], "status": config["status"],
                 "evidence_source": config.get("evidence_source"), "truth": config["truth"], "terrains": terrains}
+    if "world" in config:   # natural_terrain_2: its own world file and manifest
+        manifest["world"] = f"{config['world']}.sdf"
     sdf, files = w.end(), w.files
     if grt.TEXTURES["enabled"]:
         sdf, files = grt.prefixed(sdf, files)
@@ -356,9 +372,10 @@ def main():
     sdf, manifest, files, grids = generate(config, textured=args.textured)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / ("natural_terrain_textured.sdf" if args.textured else "natural_terrain.sdf")).write_text(sdf, encoding="utf-8")
+    world = config.get("world", "natural_terrain")
+    (out / (f"{world}_textured.sdf" if args.textured else f"{world}.sdf")).write_text(sdf, encoding="utf-8")
     if not args.textured:
-        (out / "natural_terrain_manifest.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
+        (out / f"{world}_manifest.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
         for name, g in grids.items():
             with open(out / f"natural_terrain_{name}.npz", "wb") as fh:
                 np.savez_compressed(fh, **g)
