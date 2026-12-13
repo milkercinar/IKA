@@ -945,3 +945,36 @@ def test_voted_lowest_takes_a_column_bottom_per_cell():
     raw = np.full((1, 2), -np.inf, dtype=np.float32)
     out = th.voted_lowest(scans, cells, np.array([[10.0, -3.0]]), 0.1, 2, 0.1, raw)
     assert np.allclose(out, [[10.2, -2.9]])
+
+
+def _band_scans_reference(voxel_scans, column_base, z_bin, ground, low_m, high_m):
+    bottom = column_base[:, :, None] + np.arange(voxel_scans.shape[2])[None, None, :] * z_bin
+    height = bottom - np.nan_to_num(ground, nan=np.inf)[:, :, None]
+    low = np.asarray(low_m, dtype=float)
+    low = low[:, :, None] if low.ndim == 2 else low
+    return np.where((height >= low) & (height < high_m), voxel_scans, 0).max(axis=2)
+
+
+@pytest.mark.parametrize("z_bin", [0.1, 0.05])
+def test_band_scans_matches_the_float_height_reference(z_bin):
+    """EXP_TERRAIN_NAT_006: bin-index bounds give the same band as heights per voxel (per-cell low, nan ground,
+    columns at different bases)."""
+    rng = np.random.default_rng(3)
+    n, bins = 30, int(round(10.0 / z_bin))
+    vox = rng.integers(0, 6, (n, n, bins)).astype(np.uint16)
+    base = (np.floor(rng.uniform(-6, 2, (n, n)) / z_bin) * z_bin).astype(np.float32)
+    ground = (base + rng.uniform(0, 9, (n, n))).astype(np.float32)
+    ground[rng.random((n, n)) < 0.1] = np.nan
+    ground[0, :5] = base[0, :5] + 3 * z_bin                     # ground exactly on a voxel bottom
+    for low in (0.15, 0.15 + rng.uniform(0, 0.15, (n, n))):
+        got = th.band_scans(vox, base, z_bin, ground, low, 1.2)
+        assert np.array_equal(got, _band_scans_reference(vox, base, z_bin, ground, low, 1.2))
+
+
+def test_merge_bins_keeps_the_interface_voxel_height():
+    vox = np.zeros((1, 1, 5), dtype=np.uint16)
+    vox[0, 0] = [1, 4, 0, 2, 3]
+    merged, out_bin = th.merge_bins(vox, 0.05, 0.1)
+    assert out_bin == pytest.approx(0.1) and merged[0, 0].tolist() == [4, 2, 3]
+    same, same_bin = th.merge_bins(vox, 0.1, 0.1)
+    assert same is vox and same_bin == 0.1

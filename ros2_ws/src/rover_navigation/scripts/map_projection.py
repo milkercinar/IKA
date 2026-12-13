@@ -82,6 +82,9 @@ class MapProjection(Node):
         self.z_min = param("z_min_m", -3.0)
         z_max = param("z_max_m", 5.0)
         self.z_bin = param("z_bin_m", 0.1)
+        # EXP_TERRAIN_NAT_006: /mapping/points keeps the Interface v1 voxel height (0.1 m); a finer internal z_bin is
+        # merged up to it on publish.
+        self.points_z_bin = param("points_z_bin_m", 0.1)
         # Natural terrain (EXP_TERRAIN_NAT_002, 2026-12-12): a fixed z_min..z_max range around the start drops every
         # return of ground more than z_max_m above the start (hills summit 5.6 m up: the ground ahead was never
         # observed, became a near-view shadow and walled the rover in, EXP_TERRAIN_NAT_001). cell_column: each cell keeps
@@ -436,11 +439,7 @@ class MapProjection(Node):
 
     def band_scans(self, ground, low_m, high_m):
         """Per cell, the most scans any voxel returned in [low_m, high_m) above the local ground."""
-        bottom = self.column_base()[:, :, None] + np.arange(self.bins)[None, None, :] * self.z_bin
-        height = bottom - np.nan_to_num(ground, nan=np.inf)[:, :, None]
-        low = np.asarray(low_m, dtype=float)
-        low = low[:, :, None] if low.ndim == 2 else low
-        return np.where((height >= low) & (height < high_m), self.voxel_scans, 0).max(axis=2)
+        return th.band_scans(self.voxel_scans, self.column_base(), self.z_bin, ground, low_m, high_m)
 
     def column_base(self):
         """Per cell, the bottom of its voxel column (map z): the start-relative z_min, or each cell's own (cell_column;
@@ -676,12 +675,13 @@ class MapProjection(Node):
         return grid
 
     def voxel_cloud(self):
-        iy, ix, iz = np.nonzero(self.voxel_scans >= self.min_voxel_scans)
+        merged, out_bin = th.merge_bins(self.voxel_scans, self.z_bin, self.points_z_bin)
+        iy, ix, iz = np.nonzero(merged >= self.min_voxel_scans)
         xyz = np.stack(
             [
                 self.origin + (ix + 0.5) * self.res,
                 self.origin + (iy + 0.5) * self.res,
-                self.column_base()[iy, ix] + (iz + 0.5) * self.z_bin,
+                self.column_base()[iy, ix] + (iz + 0.5) * out_bin,
             ],
             axis=1,
         ).astype(np.float32)

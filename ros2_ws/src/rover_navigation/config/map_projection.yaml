@@ -10,7 +10,12 @@ map_projection:
     size_m: 60.0                 # square grid centered on the map origin
     z_min_m: -3.0                # vertical bins of every cell (map z)
     z_max_m: 5.0
-    z_bin_m: 0.1
+    # EXP_TERRAIN_NAT_006 (candidate, 2026-12-13): 0.05 m vertical bins. With 0.1 m bins a stone's top voxel bottom sat
+    # up to 0.1 m under its top, so the 0.15 m obstacle band caught only 24 % of the 0.15-0.20 m stones and 53 % of the
+    # 0.20-0.25 m ones (EXP_TERRAIN_NAT_003 dumps); the rover high-centred on a 0.18 m stone. obstacle_min_height_m is
+    # unchanged (0.15, the vegetation decision); only the measurement is finer. /mapping/points keeps 0.1 m voxels.
+    z_bin_m: 0.05
+    points_z_bin_m: 0.1          # Interface v1: /mapping/points 0.2 m x 0.1 m voxels
     # EXP_TERRAIN_NAT_002 (candidate, 2026-12-12): per-cell voxel columns instead of the fixed z_min..z_max range
     # around the start. Ground more than 5 m above the start (natural hills, 5.6 m summit) was never observed, turned
     # into a near-view shadow and walled the rover in (EXP_TERRAIN_NAT_001). Each cell's column: cell_column_span_m

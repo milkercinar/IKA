@@ -44,6 +44,37 @@ def anchor_columns(z_ref: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndar
     z_ref.reshape(-1)[cells] = np.floor((low[cells] - below_m) / z_bin) * z_bin
 
 
+def band_scans(voxel_scans: np.ndarray, column_base: np.ndarray, z_bin: float, ground: np.ndarray, low_m,
+               high_m: float) -> np.ndarray:
+    """Per cell, the most scans any voxel returned in [low_m, high_m) above the local ground (voxel bottoms; low_m one
+    value or one per cell). Bin-index bounds per cell instead of a float height per voxel (EXP_TERRAIN_NAT_006: the
+    same result, about half the work at a finer z_bin)."""
+    g = np.nan_to_num(ground, nan=np.inf)
+    low = np.broadcast_to(np.asarray(low_m, dtype=float), g.shape)
+    with np.errstate(invalid="ignore"):
+        k_lo = np.ceil((g + low - column_base) / z_bin - 1e-6)
+        k_hi = np.ceil((g + high_m - column_base) / z_bin - 1e-6)     # first bin at or above high_m: excluded
+    bins = voxel_scans.shape[2]
+    k_lo = np.clip(np.nan_to_num(k_lo, nan=bins, posinf=bins, neginf=0), 0, bins).astype(np.int32)
+    k_hi = np.clip(np.nan_to_num(k_hi, nan=0, posinf=bins, neginf=0), 0, bins).astype(np.int32)
+    idx = np.arange(bins, dtype=np.int32)[None, None, :]
+    inside = (idx >= k_lo[:, :, None]) & (idx < k_hi[:, :, None])
+    return np.where(inside, voxel_scans, 0).max(axis=2)
+
+
+def merge_bins(voxel_scans: np.ndarray, z_bin: float, out_bin: float):
+    """Voxel scan counts on a coarser vertical grid (the max of the merged bins) and that grid's bin height. Unchanged
+    when out_bin is not a whole multiple above z_bin."""
+    factor = int(round(out_bin / z_bin))
+    if factor <= 1 or abs(factor * z_bin - out_bin) > 1e-6:
+        return voxel_scans, z_bin
+    n0, n1, bins = voxel_scans.shape
+    pad = (-bins) % factor
+    if pad:
+        voxel_scans = np.concatenate([voxel_scans, np.zeros((n0, n1, pad), voxel_scans.dtype)], axis=2)
+    return voxel_scans.reshape(n0, n1, -1, factor).max(axis=3), factor * z_bin
+
+
 def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min, z_bin: float,
                  min_scans: int, min_share: float, raw_lowest: np.ndarray) -> np.ndarray:
     """Per cell, the bottom of the lowest voxel returned in at least min_scans scans and in at least
