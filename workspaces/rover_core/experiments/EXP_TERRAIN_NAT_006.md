@@ -1,0 +1,63 @@
+# EXP_TERRAIN_NAT_006: 0,05 m yükseklik dilimi — 0,15 m engel eşiği gerçekten 0,15 m'de çalışsın
+
+## Deney Başlığı
+
+EXP_TERRAIN_NAT_003'te araç `mountain` zirvesinin yanında 0,18 m'lik bir taşa üç koşuda da oturdu.
+
+Engel bandı 0,15 m'den başlıyor, ama yükseklik 0,1 m'lik voksellerin **alt kenarından** ölçülüyor. Bir taşın tepe vokselinin alt kenarı, taşın tepesinden 0,1 m'ye kadar aşağıda kalabiliyor. Bu yüzden eşik pratikte 0,20–0,25 m gibi çalışıyor. NAT_003 dökümlerinden ölçüm (10 koşu, son döküm):
+
+| Taş yüksekliği | Taş sayısı | Engel olarak yakalanan |
+|---|---|---|
+| 0,10–0,15 m | 249 | %7 |
+| 0,15–0,20 m | 241 | **%24** |
+| 0,20–0,25 m | 92 | **%53** |
+
+Ayrıca taşlara ve ağaçlara uzak olup aracın üstünden geçtiği hücrelerde toplam 63 engel hücresi var (sahte engel ölçüsü).
+
+**Sahip kararı (2026-12-13 ~05:45):** "hepsine daha iyi çalışacak şekilde karar ver ... tankın gerçek yüksekliği bir süre yok ... şimdilik mantıklı kararlar ver".
+- Simdeki gövde altı açıklığı (0,10 m) değişmiyor. Benzer boyda paletli platformlar 90–120 mm (AgileX Bunker 90 mm, Bunker Pro 120 mm). Gerçek değer CAD'den gelecek.
+- Engel eşiği 0,15 m kalıyor (ot kararı, EXP_VEG_002).
+- Değişen yalnız ölçümün inceliği.
+
+**Kim:**
+- İnsan sahibi: Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas.
+- Mod: `SIMULATION_ONLY`. Belirti görülmeyen zemin güvenli, temiz ya da mayınsız sayılmaz.
+
+## Ön kayıt (bu dosyanın commit zamanı; koşudan önce, sonra değişmez)
+
+**Aday:**
+- `feature/nav-zbin-fine`, commit `67313b9` (`develop` `3fc11b9` üzerinde).
+- `map_projection.yaml`: `z_bin_m` 0,1 → **0,05**. Yeni `points_z_bin_m: 0.1`.
+- `/mapping/points` 0,1 m voksellerde birleştirilerek yayınlanır. Interface v1'deki "0.2 m × 0.1 m" tanımı değişmez.
+- Bant hesabı bin indeksleriyle yapılır. Eski hesapla birebir aynı sonucu verdiği birim testle gösterildi.
+- Hız: 300×300 hücre, 200 dilimde üç bant hesabı 0,15 s. Eski hesap 100 dilimde 0,24 s'ydi.
+- Eşikler, güvenlik zinciri, topic'ler ve contract değişmez.
+- `rover_navigation` `terrain_hazards` testleri 61/61.
+- NAT_005 adayı (`dc85470`) alınırsa bu aday, veri toplanmadan `develop`'un yeni ucuna yeniden kurulur ve bu dosyaya not düşülür.
+
+**Aşama A (doğal arazi; NAT_003/004/005 ile aynı 10 koşu, harita dökümüyle):**
+- A1 (hedef): son dökümlerde taş yakalama (`~/ika_r18_runs/nat006/tools/stone_eval.py`, döküm `z_bin`'iyle):
+  - 0,15–0,20 m taşlar **≥ %45**;
+  - 0,20–0,25 m taşlar **≥ %70**.
+- A2 (gerileme yok): `hills` + `mountain` zirve `SUCCEEDED` (≤ 0,6 m) **≥ 5/6**.
+- A3 (sahte engel sınırı):
+  - taşlara ve ağaçlara uzak, sürülen hücrelerde engel toplamı **≤ 126** (NAT_003'ün iki katı);
+  - 0,10–0,15 m taşların yakalanma oranı **≤ %25**.
+- Bilgi: `mountain` zirve taşına oturma var mı; bütün test sonuçları; harita döngü süresi.
+
+**Aşama B (eski parkurlar, gerileme yok):** NAT_003/004/005 ile aynı, artı renkli noktalar.
+- ×5, her biri **≥ 4/5 `PASSED`**: `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach`.
+- `ditch` ×3, zarf kuralıyla ≥ 2/3.
+- `test_sim_survey` ×1.
+- `test_sim_colorized_points` ×1 (`/mapping/points` tüketicisi).
+
+**Karar:**
+- A1, A2, A3 ve B geçerse aday `develop`'a girer.
+- Biri düşerse girmez.
+- İkinci deneme en fazla bir kez yapılır, yalnız bağımsız bir altyapı hatası için. Bellek yetmezliği ve saat sıçraması bağımsız sayılmaz.
+
+**Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo. NAT_005 bittikten sonra koşulur.
+
+## Sonuç
+
+(koşudan sonra)
