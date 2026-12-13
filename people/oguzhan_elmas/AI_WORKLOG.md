@@ -4,6 +4,52 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-13 15:29–20:30 - NAT_012–014 alınmadı; kaçış öncesi temizlik kilitlenmeyi kesti; tezgâh hatası düzeltildi; NAT_015 hata düzeltmeleri seti koşuyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_015 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-13 akşam): "tamam devam et, durma"
+- İstek ve kapsam: doğal arazide otonomi; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `e012282`; NAT_012 B koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Doğal hedef seyri:** taban 16–21/30; NAT_012 19, NAT_013 20, NAT_014 19. Zirve hep 6/6. Mekanizma ölçütleri genelde geçiyor. 23/30 eşiği araziye özgü, tekrarlanan tuzaklar yüzünden tutmadı.
+  - **NAT_012** alınmadı (`2ad79bd`): B `slopes` 1/3 (kilitlenme). B erken durduruldu, sapma yazıldı.
+  - **NAT_013** (paket + EscapeBackUp) alınmadı (`cf49694`): A 20/30, A7 5. `rocky` 1 + `gullies` 2'de 16 kaçışın 14'ü reddedildi; aracın arkası haritada boştu.
+  - **NAT_014** (kaçış öncesi yerel harita temizliği, yerinde dönüş cezası 1,0, geniş global pay) alınmadı (`632678a`): A 19/30.
+    - Kaçış 26 çağrının 20'sinde tamamlandı; kıpırdamadan düşen hedef 5 → 1.
+    - Hedef çevresindeki döngüler kalktı: `hills` 1 zirvesi 423 s / 134 m → 100 s / 31 m.
+    - W 9/18 (`basin` 6/6, `ridge` 2/6, `benches` ilk kez 1/6).
+  - **Çevrimdışı tezgâh hatası düzeltildi** (`745983c`): eski `planner_server`'lar arkada kalıp yanıt veriyordu. NAT_012'nin `cost_penalty` 3,0 seçimi dayanaksız çıktı; temiz tekrarda engel payını genişletmek işe yarıyor.
+  - **Tekrarlayan tuzaklar** (bütün sürümlerde):
+    - `rocky` zirvesi yanında 0,151 m taş + arkada kaya.
+    - `gullies` dönüşünde koridor çıkışı.
+    - `hills`'te yan eğimde palet kayması.
+    - `hills`'te 0,111 m taşa gövdeyle oturma. Simdeki gövde altı açıklığı 0,10 m, haritanın geçilebilir saydığı yükseklik 0,15 m; bu tutarsızlık sahibe karar olarak sunulacak.
+  - **NAT_015 koşuyor** (20:29'dan beri): hata düzeltmeleri seti (`feature/nav-bugfix-set` `be07c63`; ön kayıt `0cf9090`).
+    - İçerik: sütun kaydırma, harita çerçevesinde ilerleme denetçisi, EscapeBackUp + öncesinde yerel harita temizliği. NavFn ve eğim sınırlı zemin değişmez.
+    - Ölçüt: gerileme yok (doğal ≥ 17/30, zirve ≥ 5/6) + mekanizma (sütun ≤ 5, sessiz takılma yok, kilitlenme ≤ 3) + tam B.
+  - **Ön kayıt dersi:** "erken durdurma yok" kuralı NAT_012–014'te üç kez çiğnendi; her biri belgede gerekçeli. Bundan sonra yalnız uygulanacaksa yazılacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `5dbfe5c`, `2ad79bd`, `745983c`, `feeb7ee`, `cf49694`, `f212974`, `632678a`, `0cf9090` (deney belgeleri), bu kayıtlar.
+  - `feature/nav-natural-bundle-3` `8334681`, `acef6d2`: `nav2_simulation.yaml`, davranış ağaçları, `escape_check.hpp`, `escape_back_up.cpp`.
+  - `feature/nav-bugfix-set` `be07c63`: sütun kaydırma + ilerleme denetçisi + EscapeBackUp + kaçış öncesi temizlik.
+  - Repo dışı: `~/ika_r18_runs/nat013`, `nat014`, `nat015` (`run.sh`); `scratchpad/lat2/run.sh` (her süreç kendi grubunda).
+- Kararlar ve contract etkisi:
+  - NAT_012–014 ön kayıtlı ölçütlere göre alınmadı.
+  - Üç erken durdurma sapması gerekçeleriyle belgelerde.
+  - Contract ve güvenlik zinciri değişmedi. Kaçış kuralı aynı; yalnız öncesinde yerel harita temizleniyor.
+- Doğrulama: NAT_013 A 10 + W 6; NAT_014 A 10 + W 6; paket-3 birim testleri 73/73; hata seti 71/71; tehlike 6/6, tarama 69/69; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_012/013/014 B (durduruldu); NAT_015 sürüyor; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - Gövde altı açıklığı (0,10 m) ile haritanın geçilebilir saydığı yükseklik (0,15 m) tutarsız; sahip kararı gerekir.
+  - `rocky` / `gullies` / `hills` tekrarlayan tuzakları.
+  - GLIM dikey sıçramasının benimsenmesi.
+  - `ridge` sırtında kalan basamak hücresi.
+- Sonraki adım: NAT_015 A → (geçerse) B → geçerse `develop`; sahibe özet ve sim sürümü önerisi.
+
 ## 2026-12-13 12:36–15:29 - NAT_011 durduruldu; NAT_012 A/W (kilitlenme deseni, dikey sıçrama); NAT_013 paket + kaçış sırada; dünya 3 gövdeye sığıyor
 
 - Kayıt durumu: IN_PROGRESS (NAT_012 B koşuyor; NAT_013 otomatik sırada).

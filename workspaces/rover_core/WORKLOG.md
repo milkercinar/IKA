@@ -1,5 +1,27 @@
 # Worklog - Rover Core
 
+## 2026-12-13 15:29–20:30 - NAT_012–014 alınmadı; kaçış öncesi temizlik kilitlenmeyi kesti; tezgâh hatası düzeltildi; NAT_015 hata düzeltmeleri seti koşuyor
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "tamam devam et, durma"
+- Çalışan: Oğuzhan Elmas
+- **Doğal hedef seyri:** taban 16–21/30; NAT_012 19, NAT_013 20, NAT_014 19. Zirve hep 6/6. Mekanizma ölçütleri genelde geçiyor. 23/30 eşiği araziye özgü, tekrarlanan tuzaklar yüzünden tutmadı.
+- **NAT_012** alınmadı (`2ad79bd`): B `slopes` 1/3 (kilitlenme). B erken durduruldu, sapma yazıldı.
+- **NAT_013** (paket + EscapeBackUp) alınmadı (`cf49694`): A 20/30, A7 5. `rocky` 1 + `gullies` 2'de 16 kaçışın 14'ü reddedildi; aracın arkası haritada boştu.
+- **NAT_014** (kaçış öncesi yerel harita temizliği, yerinde dönüş cezası 1,0, geniş global pay) alınmadı (`632678a`): A 19/30.
+  - Kaçış 26 çağrının 20'sinde tamamlandı; kıpırdamadan düşen hedef 5 → 1.
+  - Hedef çevresindeki döngüler kalktı: `hills` 1 zirvesi 423 s / 134 m → 100 s / 31 m.
+  - W 9/18 (`basin` 6/6, `ridge` 2/6, `benches` ilk kez 1/6).
+- **Çevrimdışı tezgâh hatası düzeltildi** (`745983c`): eski `planner_server`'lar arkada kalıp yanıt veriyordu. NAT_012'nin `cost_penalty` 3,0 seçimi dayanaksız çıktı; temiz tekrarda engel payını genişletmek işe yarıyor.
+- **Tekrarlayan tuzaklar** (bütün sürümlerde):
+  - `rocky` zirvesi yanında 0,151 m taş + arkada kaya.
+  - `gullies` dönüşünde koridor çıkışı.
+  - `hills`'te yan eğimde palet kayması.
+  - `hills`'te 0,111 m taşa gövdeyle oturma. Simdeki gövde altı açıklığı 0,10 m, haritanın geçilebilir saydığı yükseklik 0,15 m; bu tutarsızlık sahibe karar olarak sunulacak.
+- **NAT_015 koşuyor** (20:29'dan beri): hata düzeltmeleri seti (`feature/nav-bugfix-set` `be07c63`; ön kayıt `0cf9090`).
+  - İçerik: sütun kaydırma, harita çerçevesinde ilerleme denetçisi, EscapeBackUp + öncesinde yerel harita temizliği. NavFn ve eğim sınırlı zemin değişmez.
+  - Ölçüt: gerileme yok (doğal ≥ 17/30, zirve ≥ 5/6) + mekanizma (sütun ≤ 5, sessiz takılma yok, kilitlenme ≤ 3) + tam B.
+- **Ön kayıt dersi:** "erken durdurma yok" kuralı NAT_012–014'te üç kez çiğnendi; her biri belgede gerekçeli. Bundan sonra yalnız uygulanacaksa yazılacak.
+
 ## 2026-12-13 12:36–15:29 - NAT_011 durduruldu; NAT_012 A/W (kilitlenme deseni, dikey sıçrama); NAT_013 paket + kaçış sırada; dünya 3 gövdeye sığıyor
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat: "tamam devam et durma"
