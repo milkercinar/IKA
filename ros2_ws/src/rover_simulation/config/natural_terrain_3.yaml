@@ -1,0 +1,82 @@
+revision: natural_terrain_3_v0.1   # 2026-12-13: narrow ridge, crater basin and rock benches (third natural world)
+status: simulation_only
+evidence_source: generic_natural_terrain_assumption_not_site_survey
+world: natural_terrain_3          # own world file (natural_terrain_3.sdf) and manifest; the other worlds unchanged
+# Oğuzhan 2026-12-12 (owner away): "farklı araziler üret ve ss ler alıp testler yap ... her koşulu dene ... en başarılı
+# ve gerçekçi sürüm". Third world: drop-offs on both sides, a descent into
+# a basin and natural steps (the owner's 2026-11-24 direction: negative obstacles, stairs). Same generator and truth rules as natural_terrain.yaml (one file per world so the first world's
+# load and its tests stay as they are). All heights, slopes and rock sizes are simulation placeholders, not a surveyed
+# site or a vehicle capability.
+friction_mu: 1.0
+ground_size_m: 800.0
+textures: {enabled: false, px: 1024, tile_m: 4.0}
+truth:                          # identical to natural_terrain.yaml
+  grid_m: 0.5
+  max_slope_deg: 22.0
+  slope_smooth_m: 0.5
+  clearance_m: 1.0
+  edge_m: 6.0
+  summit_max_slope_deg: 10.0
+  goal_max_dist_m: 26.0
+  route_max_dist_m: 28.0
+terrains:
+  - name: ridge                 # a narrow crest with steep flanks on both sides: climb onto it and keep to it
+    origin: [0.0, 0.0]
+    size_m: 90.0
+    grid_m: 0.25
+    tile_m: 30.0
+    seed: 20261219
+    start: [-24.0, -4.0]
+    start_flat_m: 3.0
+    edge_taper_m: 14.0
+    massif: {height_m: 7.0, centre: [8.0, 0.0], sigma_m: [24.0, 5.5], yaw_deg: 8.0, warp_m: 2.0, warp_wavelength_m: 40.0}
+    octaves: [[32, 0.035], [16, 0.04], [8, 0.04], [4, 0.04], [2, 0.045], [1, 0.035], [0.5, 0.03]]
+    ridged_from_m: 16.0
+    ridged_sign: 1.0
+    rocks:
+      - {kind: pebble, count: 1200, radius_m: [0.04, 0.10], height_share: [0.4, 0.7], collision: true}
+      - {kind: stone, count: 160, radius_m: [0.15, 0.30], height_share: [0.5, 0.8], collision: true}
+      - {kind: boulder, count: 14, radius_m: [0.5, 1.2], height_share: [0.55, 0.9], collision: true}
+    trees: {count: 10, trunk_radius_m: [0.12, 0.25], height_m: [3.0, 6.0], max_slope_deg: 25.0}
+    start_clearance_m: 4.0
+  - name: basin                 # a crater: over the rim, down to the floor and out again (descents, a bowl)
+    origin: [150.0, 0.0]
+    size_m: 90.0
+    grid_m: 0.25
+    tile_m: 30.0
+    seed: 20261220
+    start: [130.0, 0.0]
+    start_flat_m: 3.0
+    edge_taper_m: 14.0
+    massif: {height_m: 12.0, centre: [150.0, 0.0], sigma_m: 14.0, warp_m: 3.0, warp_wavelength_m: 40.0}
+    extra_massifs:
+      - {height_m: -11.0, centre: [150.0, 0.0], sigma_m: 7.5}   # the bowl inside the rim
+    octaves: [[32, 0.03], [16, 0.03], [8, 0.03], [4, 0.03], [2, 0.035], [1, 0.03], [0.5, 0.025]]
+    ridged_from_m: 16.0
+    ridged_sign: 1.0
+    rocks:
+      - {kind: pebble, count: 1500, radius_m: [0.04, 0.10], height_share: [0.4, 0.7], collision: true}
+      - {kind: stone, count: 200, radius_m: [0.15, 0.30], height_share: [0.5, 0.8], collision: true}
+      - {kind: boulder, count: 20, radius_m: [0.5, 1.3], height_share: [0.55, 0.9], collision: true}
+    trees: {count: 12, trunk_radius_m: [0.12, 0.25], height_m: [3.0, 6.0], max_slope_deg: 25.0}
+    start_clearance_m: 4.0
+  - name: benches               # rock benches (0.3 m steps) up a hillside, broken in places: find the ways up
+    origin: [300.0, 0.0]
+    size_m: 90.0
+    grid_m: 0.25
+    tile_m: 30.0
+    seed: 20261221
+    start: [278.0, 0.0]
+    start_flat_m: 3.0
+    edge_taper_m: 14.0
+    massif: {height_m: 6.5, centre: [304.0, 2.0], sigma_m: 15.0, warp_m: 3.0, warp_wavelength_m: 40.0}
+    octaves: [[32, 0.03], [16, 0.03], [8, 0.025], [4, 0.02], [2, 0.025], [1, 0.02], [0.5, 0.02]]
+    ridged_from_m: 16.0
+    ridged_sign: 1.0
+    terraces: {step_m: 0.3, bench_share: 0.6, break_wavelength_m: 12.0, break_share: 0.45, break_blend: 0.5}
+    rocks:
+      - {kind: pebble, count: 1200, radius_m: [0.04, 0.10], height_share: [0.4, 0.7], collision: true}
+      - {kind: stone, count: 140, radius_m: [0.15, 0.30], height_share: [0.5, 0.8], collision: true}
+      - {kind: boulder, count: 16, radius_m: [0.5, 1.2], height_share: [0.55, 0.9], collision: true}
+    trees: {count: 10, trunk_radius_m: [0.12, 0.25], height_m: [3.0, 6.0], max_slope_deg: 25.0}
+    start_clearance_m: 4.0

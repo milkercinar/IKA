@@ -1,5 +1,5 @@
 """Unit tests for scripts/generate_natural_terrain.py (natural terrain 2026-12-12; second world natural_terrain_2
-2026-12-13; simulation only)."""
+and third world natural_terrain_3 2026-12-13; simulation only)."""
 
 import importlib.util
 import math
@@ -17,7 +17,7 @@ SPEC = importlib.util.spec_from_file_location("generate_natural_terrain", PKG / 
 gen = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gen)
 WORLDS = {}
-for _file in ("natural_terrain.yaml", "natural_terrain_2.yaml"):
+for _file in ("natural_terrain.yaml", "natural_terrain_2.yaml", "natural_terrain_3.yaml"):
     _cfg = yaml.safe_load((PKG / "config" / _file).read_text(encoding="utf-8"))
     WORLDS[_file] = (_cfg, gen.generate(_cfg))
 world = pytest.mark.parametrize("CONFIG,OUT", list(WORLDS.values()), ids=list(WORLDS))
@@ -29,6 +29,22 @@ def test_worlds_do_not_share_terrain_or_model_names():
     assert len(names) == len(set(names)) and len(files) == len(set(files))
     assert "world" not in WORLDS["natural_terrain.yaml"][1][1]                 # the first world's manifest is unchanged
     assert WORLDS["natural_terrain_2.yaml"][1][1]["world"] == "natural_terrain_2.sdf"
+    assert WORLDS["natural_terrain_3.yaml"][1][1]["world"] == "natural_terrain_3.sdf"
+
+
+def test_terraces_make_benches_and_keep_breaks():
+    """natural_terrain_3 benches: flat treads and risers steeper than the slope, the natural slope kept in the
+    breaks (the ways up)."""
+    x = np.arange(0.0, 40.01, 0.25)
+    X, _ = np.meshgrid(x, x)
+    Z = 0.1 * X
+    out = gen.terraced({"step_m": 0.3, "bench_share": 0.6, "break_wavelength_m": 12.0, "break_share": 0.45},
+                       np.random.default_rng(1), Z.shape, 0.25, Z)
+    gx = np.gradient(out, 0.25, axis=1)
+    assert (np.abs(gx) < 0.02).mean() > 0.1                    # treads
+    assert np.quantile(gx, 0.99) > 0.25                        # risers: 0.1 / (1 - bench_share)
+    assert (np.abs(gx - 0.1) < 0.01).mean() > 0.3              # breaks keep the natural slope
+    assert np.abs(out - Z).max() <= 0.3                        # never more than one step off the surface
 
 
 @world

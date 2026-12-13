@@ -63,6 +63,20 @@ def massif_heights(m, X, Y):
     return m["height_m"] * np.exp(-(u ** 2) / (2 * sig[0] ** 2) - (v ** 2) / (2 * sig[1] ** 2))
 
 
+def terraced(t, rng, shape, step, Z):
+    """Benches every t["step_m"] of height: flat for bench_share of each step, then a riser (smoothstep). Where a
+    band-limited mask (break_wavelength_m) is below its break_share quantile the natural surface stays (breaks:
+    the ways up between the benches)."""
+    q = (Z - Z.min()) / t["step_m"]
+    k = np.floor(q)
+    rise = np.clip((q - k - t["bench_share"]) / (1.0 - t["bench_share"]), 0.0, 1.0)
+    benches = Z.min() + (k + smoothstep(rise)) * t["step_m"]
+    mask = band(rng, shape, step, t["break_wavelength_m"])
+    cut = np.quantile(mask, t["break_share"])
+    w = smoothstep((mask - cut) / t.get("break_blend", 0.5))
+    return w * benches + (1.0 - w) * Z
+
+
 def terrain_heights(cfg):
     """(xs, ys, Z): world grid of one terrain. A domain-warped gaussian massif plus octaves of band-limited
     noise (rms slope per octave; the long ones ridged), lifted so its lowest point is 0, eased to a pad at the
@@ -88,6 +102,8 @@ def terrain_heights(cfg):
         if wavelength >= cfg.get("ridged_from_m", 16.0):
             nz = sign * ((1 - np.abs(nz)) - 0.6)
         Z += slope * wavelength / (2 * math.pi * 0.7) * nz
+    if cfg.get("terraces"):                   # natural_terrain_3: rock benches (step + riser), broken in places
+        Z = terraced(cfg["terraces"], rng, X.shape, step, Z)
     edge = np.minimum.reduce([X - xs[0], xs[-1] - X, Y - ys[0], ys[-1] - Y])
     inner = edge > cfg["edge_taper_m"]
     Z -= Z[inner].min()

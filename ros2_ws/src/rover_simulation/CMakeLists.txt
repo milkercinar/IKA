@@ -140,6 +140,41 @@ add_custom_target(natural_terrain_2_textured_world ALL DEPENDS ${NATURAL2_TEX_OU
 install(FILES ${NATURAL2_TEX_DIR}/natural_terrain_2_textured.sdf DESTINATION share/${PROJECT_NAME}/worlds)
 install(DIRECTORY ${NATURAL2_TEX_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
 
+# Third natural world (2026-12-13): narrow ridge, crater basin and rock benches from config/natural_terrain_3.yaml,
+# its own world file so the other worlds' loads and tests stay as they are (simulation only).
+set(NATURAL3_DIR ${CMAKE_CURRENT_BINARY_DIR}/natural_terrain_3)
+set(NATURAL3_OUTPUTS ${NATURAL3_DIR}/natural_terrain_3.sdf ${NATURAL3_DIR}/natural_terrain_3_manifest.yaml
+  ${NATURAL3_DIR}/natural_terrain_ridge.npz ${NATURAL3_DIR}/natural_terrain_basin.npz
+  ${NATURAL3_DIR}/natural_terrain_benches.npz)
+add_custom_command(
+  OUTPUT ${NATURAL3_OUTPUTS}
+  COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_natural_terrain.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/config/natural_terrain_3.yaml ${NATURAL3_DIR}
+  DEPENDS scripts/generate_natural_terrain.py scripts/generate_rough_terrain.py scripts/sim_textures.py
+          config/natural_terrain_3.yaml
+  COMMENT "Generating the third simulation-only natural-terrain world"
+)
+add_custom_target(natural_terrain_3_world ALL DEPENDS ${NATURAL3_OUTPUTS})
+install(FILES ${NATURAL3_DIR}/natural_terrain_3.sdf DESTINATION share/${PROJECT_NAME}/worlds)
+install(FILES ${NATURAL3_DIR}/natural_terrain_3_manifest.yaml ${NATURAL3_DIR}/natural_terrain_ridge.npz
+  ${NATURAL3_DIR}/natural_terrain_basin.npz ${NATURAL3_DIR}/natural_terrain_benches.npz
+  DESTINATION share/${PROJECT_NAME}/config)
+install(DIRECTORY ${NATURAL3_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
+
+set(NATURAL3_TEX_DIR ${CMAKE_CURRENT_BINARY_DIR}/natural_terrain_3_textured)
+set(NATURAL3_TEX_OUTPUTS ${NATURAL3_TEX_DIR}/natural_terrain_3_textured.sdf)
+add_custom_command(
+  OUTPUT ${NATURAL3_TEX_OUTPUTS}
+  COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_natural_terrain.py
+          ${CMAKE_CURRENT_SOURCE_DIR}/config/natural_terrain_3.yaml ${NATURAL3_TEX_DIR} --textured
+  DEPENDS scripts/generate_natural_terrain.py scripts/generate_rough_terrain.py scripts/sim_textures.py
+          config/natural_terrain_3.yaml
+  COMMENT "Generating the textured third natural-terrain world (colour tests)"
+)
+add_custom_target(natural_terrain_3_textured_world ALL DEPENDS ${NATURAL3_TEX_OUTPUTS})
+install(FILES ${NATURAL3_TEX_DIR}/natural_terrain_3_textured.sdf DESTINATION share/${PROJECT_NAME}/worlds)
+install(DIRECTORY ${NATURAL3_TEX_DIR}/models/ DESTINATION share/${PROJECT_NAME}/models)
+
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_synthetic_detector test/test_synthetic_detector.py TIMEOUT 60)

@@ -1,11 +1,12 @@
 """Natural terrain (2026-12-12): up and across a rugged heightfield with stones and trees, and back (EXP_TERRAIN_NAT_*).
 
 Oğuzhan 2026-12-12: a real mountain has no flat ramp; everything goes up and down, with stones and other rises.
-sim.launch.py with the generated natural_terrain.sdf (hills, mountain, rocky, gullies) or natural_terrain_2.sdf
-(forest, scree, saddle; 2026-12-13) and navigation:=true, started on the terrain named by IKA_NAT_TERRAIN (default
-hills) at its manifest start. The goals come from the manifest: `summit` (the highest gentle cell reachable on the
-ground truth over cells of slope <= 22 deg that keep 1 m from stones, boulders and trees) and `traverse` (the
-far-east gentle reachable cell), then back to the start.
+sim.launch.py with the generated natural_terrain.sdf (hills, mountain, rocky, gullies), natural_terrain_2.sdf
+(forest, scree, saddle; 2026-12-13) or natural_terrain_3.sdf (ridge, basin, benches; 2026-12-13) and
+navigation:=true, started on the terrain named by IKA_NAT_TERRAIN (default hills) at its manifest start. The goals
+come from the manifest: `summit` (the highest gentle cell reachable on the ground truth over cells of slope <= 22 deg
+that keep 1 m from stones, boulders and trees) and `traverse` (the far-east gentle reachable cell), then back to the
+start.
 Thresholds (fixed before the first run, 2026-12-12; the same as the R16 mountain test with today's map):
   a) every goal SUCCEEDED and the end within MAX_GOAL_ERROR_M of it (ground truth);
   b) over the run, |roll| and |pitch| never above the tilt guard stop_deg;
@@ -55,8 +56,10 @@ os.environ["ROVER_ID"] = "ika-test-rover"
 
 SIM_SHARE = get_package_share_directory("rover_simulation")
 NAME = os.environ.get("IKA_NAT_TERRAIN", "hills")
-# natural_terrain.sdf (hills, mountain, rocky, gullies) or natural_terrain_2.sdf (forest, scree, saddle, 2026-12-13)
-for _manifest in ("natural_terrain_manifest.yaml", "natural_terrain_2_manifest.yaml"):
+# natural_terrain.sdf (hills, mountain, rocky, gullies), natural_terrain_2.sdf (forest, scree, saddle) or
+# natural_terrain_3.sdf (ridge, basin, benches; both 2026-12-13)
+for _manifest in ("natural_terrain_manifest.yaml", "natural_terrain_2_manifest.yaml",
+                  "natural_terrain_3_manifest.yaml"):
     MANIFEST = yaml.safe_load(open(os.path.join(SIM_SHARE, "config", _manifest), encoding="utf-8"))
     TERRAIN = next((t for t in MANIFEST["terrains"] if t["name"] == NAME), None)
     if TERRAIN is not None:
