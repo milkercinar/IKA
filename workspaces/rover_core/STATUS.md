@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-13 11:09
+Son güncelleme: 2026-12-13 12:37
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,28 @@ Son güncelleme: 2026-12-13 11:09
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-13 12:37) — sahip: "tamam devam et durma":
+  - **EXP_TERRAIN_NAT_008 tek başına alınmadı** (sonuç `b8d5ead`). Mekanizma ölçütleri geçti:
+    - 0,15–0,20 m taş yakalama %39, 0,20–0,25 m %68 (taban %18 / %27–30).
+    - Zirve 5/6; yanlış engel 1; küçük taş %17.
+    - Hedef 18/30 (eşik 23) ile düştü. Düşüşlerin çoğu adaydan bağımsızdı (aşağıdaki maddeler).
+  - **Yeni bulunan hata: sabit sütun.**
+    - Her hücrenin yükseklik sütunu, ilk dönüşün 5 m altına sabitleniyor ve hiç kaymıyordu. İlk dönüş yüksekse, sonraki tüm zemin dönüşleri atılıyordu.
+    - Sonuç: kalıcı "görülmemiş" yama; map gate aracı durdurur. Koşu başına 0–117 sütun (ortanca 48).
+    - `hills`'te NAT_003'ten beri aynı noktada (dünyada sabit bir kaynak).
+    - Düzeltme: `feature/map-column-reanchor` `adc0a66` + `783e4a1`, birim testli.
+  - **Sessiz takılma yeniden görüldü** (NAT_010 `hills` 1):
+    - Araç 0,111 m'lik taşa gövdesiyle oturdu (simdeki açıklık 0,10 m). Paletler 0,4 m/s döndü, gerçek konum durdu.
+    - Odom'daki ilerleme denetçisi 20+ dakika fark etmedi.
+    - NAT_005'in harita çerçevesinde ilerleme denetçisi bunu çözüyordu.
+  - **Paket yaklaşımı:** tek tek adaylar, öteki düzeltilmemiş nedenler yüzünden hedef ölçütünü geçemiyor.
+    - NAT_010 (düzlem zemini + sütun + State Lattice) 1 koşudan sonra durduruldu (`7238c8c`). Eksik parça: ilerleme denetçisi.
+    - **EXP_TERRAIN_NAT_011 koşuyor** (12:35'ten beri; `feature/nav-natural-bundle` `300c990`, testler 66/66). Ön kayıt `7238c8c`; her parçanın kendi mekanizma ölçütü var.
+  - **Sonraki aday listesi:**
+    - Harita eşiği taramanın biraz altında: haritanın taramayı kapsaması; `rocky` 2'de burun altında 0,151 m'lik taş.
+    - Konum: GLIM sıçramasından sonra GNSS'ye daha hızlı güvenmek; hizalama öncesi sıçramalar (`gullies`).
+    - Eğim maliyeti: 18–27° düz 99.
+    - Kurtarma bütçesi (6 tekrar).
 - Güncel (2026-12-13 11:09) — sahip: "tamam devam et durma ... internetten kütüphane ya da kaynaklara da bir bak":
   - **EXP_TERRAIN_NAT_006 alınmadı** (sonuç `ce31701`):
     - A1 düştü: taş yakalama 0,15–0,20 m %29 (eşik ≥ %45), 0,20–0,25 m %43 (eşik ≥ %70).

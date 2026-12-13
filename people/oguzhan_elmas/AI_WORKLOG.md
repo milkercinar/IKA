@@ -4,6 +4,52 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-13 11:09–12:37 - NAT_008 mekanizma geçti, hedef düştü; sabit sütun hatası; NAT_010 durduruldu; NAT_011 paketi koşuyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_011 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durma. gerekirse bu konuda internetten kütüphane ya da kaynaklara da bir bak. ondan sonra devam et durmadan"
+- İstek ve kapsam: doğal arazide otonomi; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `7f678b1`; NAT_008 A koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_008 tek başına alınmadı** (sonuç `b8d5ead`). Mekanizma ölçütleri geçti:
+    - 0,15–0,20 m taş yakalama %39, 0,20–0,25 m %68 (taban %18 / %27–30).
+    - Zirve 5/6; yanlış engel 1; küçük taş %17.
+    - Hedef 18/30 (eşik 23) ile düştü. Düşüşlerin çoğu adaydan bağımsızdı (aşağıdaki maddeler).
+  - **Yeni bulunan hata: sabit sütun.**
+    - Her hücrenin yükseklik sütunu, ilk dönüşün 5 m altına sabitleniyor ve hiç kaymıyordu. İlk dönüş yüksekse, sonraki tüm zemin dönüşleri atılıyordu.
+    - Sonuç: kalıcı "görülmemiş" yama; map gate aracı durdurur. Koşu başına 0–117 sütun (ortanca 48).
+    - `hills`'te NAT_003'ten beri aynı noktada (dünyada sabit bir kaynak).
+    - Düzeltme: `feature/map-column-reanchor` `adc0a66` + `783e4a1`, birim testli.
+  - **Sessiz takılma yeniden görüldü** (NAT_010 `hills` 1):
+    - Araç 0,111 m'lik taşa gövdesiyle oturdu (simdeki açıklık 0,10 m). Paletler 0,4 m/s döndü, gerçek konum durdu.
+    - Odom'daki ilerleme denetçisi 20+ dakika fark etmedi.
+    - NAT_005'in harita çerçevesinde ilerleme denetçisi bunu çözüyordu.
+  - **Paket yaklaşımı:** tek tek adaylar, öteki düzeltilmemiş nedenler yüzünden hedef ölçütünü geçemiyor.
+    - NAT_010 (düzlem zemini + sütun + State Lattice) 1 koşudan sonra durduruldu (`7238c8c`). Eksik parça: ilerleme denetçisi.
+    - **EXP_TERRAIN_NAT_011 koşuyor** (12:35'ten beri; `feature/nav-natural-bundle` `300c990`, testler 66/66). Ön kayıt `7238c8c`; her parçanın kendi mekanizma ölçütü var.
+  - **Sonraki aday listesi:**
+    - Harita eşiği taramanın biraz altında: haritanın taramayı kapsaması; `rocky` 2'de burun altında 0,151 m'lik taş.
+    - Konum: GLIM sıçramasından sonra GNSS'ye daha hızlı güvenmek; hizalama öncesi sıçramalar (`gullies`).
+    - Eğim maliyeti: 18–27° düz 99.
+    - Kurtarma bütçesi (6 tekrar).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `afdb837` (NAT_010 ön kayıt; NAT_009/007 ekleri), `b8d5ead` (NAT_008 sonucu), `7238c8c` (NAT_010 durdurma, NAT_011 ön kayıt), bu kayıtlar.
+  - `feature/map-column-reanchor` `adc0a66`, `783e4a1`: `terrain_hazards.py` (`lower_columns`), `map_projection.py`, `map_projection.yaml`, test.
+  - `feature/nav-natural-bundle` `300c990`: dört dalın birleşimi.
+  - Repo dışı: `~/ika_r18_runs/nat010/{run.sh,tools/columns.py}`, `~/ika_r18_runs/nat011/run.sh`.
+- Kararlar ve contract etkisi: NAT_008 ön kayıtlı ölçüte göre tek başına alınmadı. NAT_010 eksik parça yüzünden durduruldu ve kaydı yazıldı. Contract, güvenlik zinciri ve 2D tarama dilimi değişmedi.
+- Doğrulama: NAT_008 A 10 koşu; birim testleri 66/66 (paket); canlı test konusu örneklemesi (`/sim/ground_truth/odometry`, `/sensors/odometry/wheel`, `/vehicle/status`); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_008 B ve NAT_010 (durduruldu); NAT_011 sürüyor; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; aday dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - İlerleme denetçisi kurtarma bütçesini (6 tekrar) hızlı tüketebilir (NAT_005 notu).
+  - Gövde altı açıklığı 0,10 m iken 0,10–0,15 m taşlar "pürüz" sayılıyor; gövde oturabiliyor.
+  - `hills`'teki yüksek dönüşlerin kaynağı bilinmiyor.
+- Sonraki adım: NAT_011 A değerlendirmesi (`live_eval.py`, `columns.py`, `a1_eval.py`, `classify.py`).
+
 ## 2026-12-13 08:45–11:09 - NAT_006 alınmadı; zemin modeli darboğazı; NAT_008 (düzlem zemini) koşuyor; NAT_009 (State Lattice) ön kayıtlı
 
 - Kayıt durumu: IN_PROGRESS (NAT_008 koşuyor; sırada NAT_009).

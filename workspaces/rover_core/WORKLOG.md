@@ -1,5 +1,31 @@
 # Worklog - Rover Core
 
+## 2026-12-13 11:09–12:37 - NAT_008 mekanizma geçti, hedef düştü; sabit sütun hatası; NAT_010 durduruldu; NAT_011 paketi koşuyor
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "tamam devam et durma"
+- Çalışan: Oğuzhan Elmas
+- **EXP_TERRAIN_NAT_008 tek başına alınmadı** (sonuç `b8d5ead`). Mekanizma ölçütleri geçti:
+  - 0,15–0,20 m taş yakalama %39, 0,20–0,25 m %68 (taban %18 / %27–30).
+  - Zirve 5/6; yanlış engel 1; küçük taş %17.
+  - Hedef 18/30 (eşik 23) ile düştü. Düşüşlerin çoğu adaydan bağımsızdı (aşağıdaki maddeler).
+- **Yeni bulunan hata: sabit sütun.**
+  - Her hücrenin yükseklik sütunu, ilk dönüşün 5 m altına sabitleniyor ve hiç kaymıyordu. İlk dönüş yüksekse, sonraki tüm zemin dönüşleri atılıyordu.
+  - Sonuç: kalıcı "görülmemiş" yama; map gate aracı durdurur. Koşu başına 0–117 sütun (ortanca 48).
+  - `hills`'te NAT_003'ten beri aynı noktada (dünyada sabit bir kaynak).
+  - Düzeltme: `feature/map-column-reanchor` `adc0a66` + `783e4a1`, birim testli.
+- **Sessiz takılma yeniden görüldü** (NAT_010 `hills` 1):
+  - Araç 0,111 m'lik taşa gövdesiyle oturdu (simdeki açıklık 0,10 m). Paletler 0,4 m/s döndü, gerçek konum durdu.
+  - Odom'daki ilerleme denetçisi 20+ dakika fark etmedi.
+  - NAT_005'in harita çerçevesinde ilerleme denetçisi bunu çözüyordu.
+- **Paket yaklaşımı:** tek tek adaylar, öteki düzeltilmemiş nedenler yüzünden hedef ölçütünü geçemiyor.
+  - NAT_010 (düzlem zemini + sütun + State Lattice) 1 koşudan sonra durduruldu (`7238c8c`). Eksik parça: ilerleme denetçisi.
+  - **EXP_TERRAIN_NAT_011 koşuyor** (12:35'ten beri; `feature/nav-natural-bundle` `300c990`, testler 66/66). Ön kayıt `7238c8c`; her parçanın kendi mekanizma ölçütü var.
+- **Sonraki aday listesi:**
+  - Harita eşiği taramanın biraz altında: haritanın taramayı kapsaması; `rocky` 2'de burun altında 0,151 m'lik taş.
+  - Konum: GLIM sıçramasından sonra GNSS'ye daha hızlı güvenmek; hizalama öncesi sıçramalar (`gullies`).
+  - Eğim maliyeti: 18–27° düz 99.
+  - Kurtarma bütçesi (6 tekrar).
+
 ## 2026-12-13 08:45–11:09 - NAT_006 alınmadı; zemin modeli darboğazı; NAT_008 (düzlem zemini) koşuyor; NAT_009 (State Lattice) ön kayıtlı
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat: "tamam devam et durma. gerekirse bu konuda internetten kütüphane ya da kaynaklara da bir bak"
