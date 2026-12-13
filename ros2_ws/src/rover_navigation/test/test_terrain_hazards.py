@@ -945,3 +945,28 @@ def test_voted_lowest_takes_a_column_bottom_per_cell():
     raw = np.full((1, 2), -np.inf, dtype=np.float32)
     out = th.voted_lowest(scans, cells, np.array([[10.0, -3.0]]), 0.1, 2, 0.1, raw)
     assert np.allclose(out, [[10.2, -2.9]])
+
+
+def test_plane_ground_follows_ramps_and_stays_under_stones():
+    n = 40
+    tilt = np.add.outer(np.arange(n) * RES * math.tan(math.radians(10.0)),
+                        np.arange(n) * RES * math.tan(math.radians(20.0)))      # tilted plane, ~22 deg
+    pl = th.plane_ground(tilt, 7, RES, 0.05)
+    assert np.allclose(pl[3:-3, 3:-3], tilt[3:-3, 3:-3], atol=1e-6)            # a ramp is its own ground
+    stone = tilt.copy()
+    stone[18:21, 18:21] += 0.2                                                  # 0.6 m wide, 0.2 m stone
+    pl = th.plane_ground(stone, 7, RES, 0.05)
+    assert np.all(stone[18:21, 18:21] - pl[18:21, 18:21] > 0.18)                # every stone cell stands above it
+    slg = th.slope_limited_ground(stone, 5, RES, math.tan(math.radians(40.0)))
+    assert stone[19, 19] - slg[19, 19] < 0.15                                   # the slope-limited ground did not
+    assert np.allclose(pl[:10, :10][3:, 3:], tilt[:10, :10][3:, 3:], atol=1e-6)
+
+
+def test_plane_ground_needs_observed_cells():
+    h = np.full((20, 20), np.nan)
+    h[10, 10] = 1.0
+    assert np.isnan(th.plane_ground(h, 7, RES, 0.05)).all()
+    line = np.full((20, 20), np.nan)
+    line[10, :] = 0.5                                                          # collinear cells: mean, no crash
+    pl = th.plane_ground(line, 7, RES, 0.05, min_share=0.1)
+    assert np.allclose(pl[10, 3:-3], 0.5)

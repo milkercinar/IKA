@@ -139,6 +139,13 @@ class MapProjection(Node):
         self.ground_min_share = param("ground_min_share", 0.1)
         self.overhead_above_base = param("overhead_above_base_m", 0.5)
         self.ground_tan = math.tan(math.radians(param("ground_max_slope_deg", 40.0)))
+        # NAT_008: the traversability obstacle band is measured from the lower of the slope-limited ground and a robust
+        # local plane (terrain_hazards.plane_ground) over plane_ground_window_m; 0 = off (slope-limited ground only).
+        plane_window_m = float(param("plane_ground_window_m", 0.0))
+        self.plane_window = max(3, int(round(plane_window_m / self.res)) | 1) if plane_window_m > 0.0 else 0
+        self.plane_tol = float(param("plane_ground_tolerance_m", 0.05))
+        # share of the slope span (tan(slope) x cell diagonal) added to the obstacle band on traversability; 1 = R16
+        self.obstacle_span_share = float(param("obstacle_span_share", 1.0))
         self.slope_cost_scale = param("slope_cost_scale", 0.5)
         self.slope_comfort = math.radians(param("slope_comfort_deg", 12.0))
         self.slope_steep_cost = param("slope_steep_cost", 0.5)
@@ -510,8 +517,13 @@ class MapProjection(Node):
                 reference = wide_slope if slope_aware else wide
                 ground = np.where((ground - reference > self.obstacle_max) & above_rover, wide, ground)
             ground = np.where(np.isfinite(ground), ground, np.nan)
-            low = self.obstacle_min + span if slope_aware else self.obstacle_min
-            obstacle = self.confirmed(self.band_scans(ground, low, self.obstacle_max)) & observed
+            low = self.obstacle_min + self.obstacle_span_share * span if slope_aware else self.obstacle_min
+            band_ground = ground
+            if slope_aware and self.plane_window:
+                # NAT_008: a stone wider than a cell is its own slope-limited ground; the plane stays under it
+                band_ground = np.fmin(ground, th.plane_ground(np.where(observed, lowest, np.nan), self.plane_window,
+                                                              self.res, self.plane_tol))
+            obstacle = self.confirmed(self.band_scans(band_ground, low, self.obstacle_max)) & observed
             # A cell is free only where its own lowest return is ground; cells seen
             # only from above (under a canopy) stay unknown, never free.
             seen = observed & (lowest - np.nan_to_num(ground, nan=np.inf) < self.obstacle_min) & ~obstacle
