@@ -45,6 +45,8 @@ Smac 2D aynı maliyet haritasında A* araması yapıyor ve yolu arama ağacında
 
 **Değişiklik 1 (veri öncesi, 2026-12-13 11:02, commit `1a71cf7`; ölçütler değişmez):** sıra. NAT_008 (sağlam düzlem zemini) en büyük düşüş türünü doğrudan hedeflediği için NAT_006'dan sonra önce o koşulur. NAT_008 alınırsa bu aday, veri toplanmadan `develop`'un yeni ucuna yeniden kurulur ve commit buraya yazılır.
 
+**Değişiklik 2 (veri öncesi, 2026-12-13 11:23):** koşulmaz. State Lattice (EXP_TERRAIN_NAT_010 paketinin parçası) A* ile arar ve gradyan izi kullanmaz; Smac 2D'nin çözdüğü NavFn hatasını o da kaldırır. NAT_010'da lattice düşerse Smac 2D yeni bir ön kayıtla yeniden ele alınır.
+
 ## Sonuç
 
 (koşudan sonra)

@@ -63,6 +63,8 @@
 - NAT_008'den sonra, NAT_007'den önce. Lattice, Smac 2D'nin yaptığını da yapıyor (A*, gradyan izi yok); NAT_009 alınırsa NAT_007 koşulmaz.
 - `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo, `bash ~/ika_r18_runs/nat009/run.sh` (W, A, B sırasıyla).
 
+**Değişiklik 1 (veri öncesi, 2026-12-13 11:23):** bu aday tek başına koşulmaz. Doğal arazideki düşüşler birkaç bağımsız nedenden geliyor (NAT_008 ilk 9 hedef: düşüşlerin hiçbiri adaydan değil). Aday, düzlem zemini ve sütun düzeltmesiyle birlikte paket olarak EXP_TERRAIN_NAT_010'da sınanır; ridge ölçütü (≥ 3/6) orada aynen W1'dir.
+
 ## Sonuç
 
 (koşudan sonra)
