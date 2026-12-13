@@ -4,9 +4,49 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-13 03:31–05:28 - NAT_004 alınmadı (A1 4/6); üçüncü doğal dünya (sırt, krater, basamak); NAT_005 adayı develop üzerinde
+
+- Kayıt durumu: IN_PROGRESS (NAT_004 W, ardından NAT_005).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~19:05): "gelene kadar çalış, farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene ... bir yeri düzeltirken başka yerleri bozmayalım".
+- İstek ve kapsam: doğal arazide düzeltmeler, yeni araziler, eski parkurlarda gerileme olmaması; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `c19f524`; NAT_004 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_004 alınmadı** (kendini onaran sütun `3bebcf9`; sonuç `3042528`):
+    - A1 düştü: zirve 4/6 (eşik ≥ 5/6, NAT_003 6/6). `hills` 2 ve `mountain` 3, zirve yolunda gerçekten dik bölgede (gerçek eğim 27–31°) kıstırıldı.
+    - A2 geçti: takılmaların hiçbirinde aracın 3 m yakınında sütun dışında kalmış zemin yok.
+    - Bütün test 4/10 (NAT_003 3/10). `mountain` 1–2 bu kez taşa oturmadan bütün hedefleri bitirdi; `mountain` 2 ve `hills` 3 yalnız yatış sınırını 0,1–0,3° aştığı için düştü.
+    - B aşaması kararı değiştiremeyeceği için W (ikinci dünya, bilgi) bitince durdurulacak.
+  - **Üçüncü doğal dünya** (`natural_terrain_3.sdf`, `develop` `f9b5a65`):
+    - `ridge`: iki yanı dik, dar sırt.
+    - `basin`: kenardan yaklaşık 3 m aşağı inilen krater.
+    - `benches`: yer yer kırık 0,3 m'lik kaya basamakları (üreticiye `terraces` eklendi).
+    - Eski iki dünyanın çıktıları bayt bayt aynı. Birim test 20/20. Görüntüler `~/ika_r18_runs/natshow/world3/`.
+  - **EXP_TERRAIN_NAT_005** (harita çerçevesinde ilerleme denetçisi):
+    - Aday veri toplanmadan `develop` üzerine yeniden kuruldu: `dc85470`. Testler 63/63.
+    - A1 ölçüm aracı hazır; NAT_003 kayıtlarında eski davranış `mountain` 3/3 ihlal veriyor.
+    - Aşama W'de üçüncü dünya ×2 bilgi için koşacak. Ekler `14ef660` ve `3042528`.
+    - NAT_004 W bitince kendiliğinden başlayacak.
+  - **Sahibe veri: taş eşiği.**
+    - 0,15 m eşik, 0,1 m'lik yükseklik dilimi yüzünden pratikte 0,20–0,25 m gibi çalışıyor: 0,15–0,20 m taşların %24'ü, 0,20–0,25 m taşların %53'ü yakalanıyor.
+    - Dilimi 0,05 m'ye indirmek eşiğe dokunmadan yardım edebilir. Bedeli: bellek ve süre iki katı, `/mapping/points` yoğunluğu değişir, sorunsuz tümseklerde sahte engel artabilir.
+  - **Bulgu: Nav2 geri çekilmesi de mesafeyi `odom`'da ölçüyor.** Kaymada aldanıyor. NAT_003'te çoğu "önde çarpışma" diyerek düştü; başarılı olanlar gerçekte 0,1–0,2 m gitti.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `352c614`/`f9b5a65` (`natural_terrain_3.yaml`, `generate_natural_terrain.py` `terraced`, `CMakeLists.txt`, `test_natural_terrain.py`, `test_sim_terrain_natural.py`); `14ef660`, `3042528` (deney dosyaları); bu kayıtlar.
+  - `feature/nav-map-progress-2` `dc85470` (yalnız ilerleme denetçisi; `develop`'ta değil).
+  - Repo dışı: `~/ika_r18_runs/nat005/{run.sh,handoff.sh,tools/a1_eval.py}`, `~/ika_r18_runs/nat004/tools/{stone_capture.py,a2_near.py}`.
+- Kararlar ve contract etkisi: NAT_004 adayı ön kayıtlı ölçüte göre alınmadı. Contract, topic, frame ve güvenlik zinciri değişmedi. Yeni dünya yalnız simülasyon.
+- Doğrulama: NAT_004 A 10 koşu (tablo deney dosyasında); `test_natural_terrain.py` 20/20; `rover_navigation` testleri 63/63; doğrulayıcılar 6/6; eski dünyalar bayt bayt aynı.
+- Çalıştırılmayanlar: NAT_004 aşama B (kararı değiştiremeyeceği için durdurulacak); üçüncü dünya için canlı sim (NAT_005 W'de); gerçek araç.
+- Git teslimi: yukarıdaki `develop` commit'leri `origin/develop`'ta. `feature/natural-terrain-3` ve `feature/nav-map-progress-2` `origin`'de.
+- Handoff ve bağımlılıklar: İlker ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: taş eşiği ve gövde altı açıklığı; düz alanda GLIM kayması (GNSS); 60 m harita; geri çekilmenin `odom`'da ölçülmesi; dik yamaçta kıstırılma (`hills` 2, `mountain` 3).
+- Sonraki adım: NAT_005 sonucu; geçerse `develop`'a, sonra geri çekilme ve kıstırılma için aday.
+
 ## 2026-12-13 00:30–03:31 - NAT_003 alındı (hücre sütunu develop'ta); kaymada kurtarma çalışmıyor bulgusu, harita çerçevesinde ilerleme adayı (NAT_005)
 
-- Kayıt durumu: IN_PROGRESS (NAT_004 koşuyor, ardından NAT_005).
+- Kayıt durumu: DONE (devamı bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (~19:05): "gelene kadar çalış, farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene. en başarılı ve gerçekçi sürüm için çalışalım. ama bir yeri düzeltirken başka yerleri bozmayalım".

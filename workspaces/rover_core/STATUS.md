@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-13 03:31
+Son güncelleme: 2026-12-13 05:28
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,26 @@ Son güncelleme: 2026-12-13 03:31
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-13 05:28) — sahip: "gelene kadar çalış ... her koşulu dene ... eski alanlardaki başarısı kalsın" (~19:05):
+  - **EXP_TERRAIN_NAT_004 alınmadı** (kendini onaran sütun `3bebcf9`; sonuç `3042528`):
+    - A1 düştü: zirve 4/6 (eşik ≥ 5/6, NAT_003 6/6). `hills` 2 ve `mountain` 3, zirve yolunda gerçekten dik bölgede (gerçek eğim 27–31°) kıstırıldı.
+    - A2 geçti: takılmaların hiçbirinde aracın 3 m yakınında sütun dışında kalmış zemin yok.
+    - Bütün test 4/10 (NAT_003 3/10). `mountain` 1–2 bu kez taşa oturmadan bütün hedefleri bitirdi; `mountain` 2 ve `hills` 3 yalnız yatış sınırını 0,1–0,3° aştığı için düştü.
+    - B aşaması kararı değiştiremeyeceği için W (ikinci dünya, bilgi) bitince durdurulacak.
+  - **Üçüncü doğal dünya** (`natural_terrain_3.sdf`, `develop` `f9b5a65`):
+    - `ridge`: iki yanı dik, dar sırt.
+    - `basin`: kenardan yaklaşık 3 m aşağı inilen krater.
+    - `benches`: yer yer kırık 0,3 m'lik kaya basamakları (üreticiye `terraces` eklendi).
+    - Eski iki dünyanın çıktıları bayt bayt aynı. Birim test 20/20. Görüntüler `~/ika_r18_runs/natshow/world3/`.
+  - **EXP_TERRAIN_NAT_005** (harita çerçevesinde ilerleme denetçisi):
+    - Aday veri toplanmadan `develop` üzerine yeniden kuruldu: `dc85470`. Testler 63/63.
+    - A1 ölçüm aracı hazır; NAT_003 kayıtlarında eski davranış `mountain` 3/3 ihlal veriyor.
+    - Aşama W'de üçüncü dünya ×2 bilgi için koşacak. Ekler `14ef660` ve `3042528`.
+    - NAT_004 W bitince kendiliğinden başlayacak.
+  - **Sahibe veri: taş eşiği.**
+    - 0,15 m eşik, 0,1 m'lik yükseklik dilimi yüzünden pratikte 0,20–0,25 m gibi çalışıyor: 0,15–0,20 m taşların %24'ü, 0,20–0,25 m taşların %53'ü yakalanıyor.
+    - Dilimi 0,05 m'ye indirmek eşiğe dokunmadan yardım edebilir. Bedeli: bellek ve süre iki katı, `/mapping/points` yoğunluğu değişir, sorunsuz tümseklerde sahte engel artabilir.
+  - **Bulgu: Nav2 geri çekilmesi de mesafeyi `odom`'da ölçüyor.** Kaymada aldanıyor. NAT_003'te çoğu "önde çarpışma" diyerek düştü; başarılı olanlar gerçekte 0,1–0,2 m gitti.
 - Güncel (2026-12-13 03:31) — sahip: "gelene kadar çalış ... her koşulu dene ... eski alanlardaki başarısı kalsın" (~19:05):
   - **EXP_TERRAIN_NAT_003 alındı** (`develop` `dd0cc9d`, sonuç `2a81bdc`):
     - Aşama A: zirve 6/6 (A1), yüksek gölgeden takılma yok (A2).
