@@ -25,6 +25,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
+from scipy.ndimage import correlate1d
 
 
 def anchor_columns(z_ref: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndarray, below_m: float,
@@ -997,3 +998,48 @@ class PermeableCover:
         new = np.where(decided, np.where(cover, self.COVER, self.LETHAL), np.where(kept, old, self.UNDECIDED))
         self.state[rows, cols] = np.where(evidence, new, old).astype(np.int8)
         return self.state
+
+
+def plane_ground(height: np.ndarray, window: int, res: float, tol_m: float, passes: int = 3,
+                 min_share: float = 0.3) -> np.ndarray:
+    """Local ground as a robust plane z = a + b x + c y fitted over the window x window cells around each cell;
+    returns a (the plane at the cell centre), nan where too few cells were observed.
+
+    NAT_008: slope_limited_ground lets the ground rise tan(ground_max_slope) x one cell (0.168 m at 40 deg and
+    0.2 m cells) from a neighbour, so a cell wholly covered by a 0.15-0.30 m stone is its own ground and the stone is
+    caught only in cells it shares with the ground around it. A plane fitted to the neighbourhood follows ramps and
+    hillsides like the slope-limited ground but stays under a stone: each pass drops cells more than tol_m above the
+    previous pass's plane (stone tops) from the fit. height: lowest return per cell, nan/inf where unobserved."""
+    ok = np.isfinite(height)
+    z = np.where(ok, height, 0.0)
+    r = window // 2
+    k1 = np.ones(window)
+    kx = np.arange(-r, r + 1, dtype=float) * res
+    kxx = kx * kx
+
+    def box(values, ky, kx_):
+        # separable correlation: ky along rows (axis 0), kx_ along columns (axis 1)
+        return correlate1d(correlate1d(values, ky, axis=0, mode="constant"), kx_, axis=1, mode="constant")
+
+    w = ok.astype(float)
+    a = np.full(height.shape, np.nan)
+    for _ in range(max(1, passes)):
+        s1, sx, sy = box(w, k1, k1), box(w, k1, kx), box(w, kx, k1)
+        sxx, syy, sxy = box(w, k1, kxx), box(w, kxx, k1), box(w, kx, kx)
+        wz = w * z
+        b0, bx, by = box(wz, k1, k1), box(wz, k1, kx), box(wz, kx, k1)
+        good = s1 >= max(6.0, min_share * window * window)
+        m = np.stack([np.stack([s1, sx, sy], -1), np.stack([sx, sxx, sxy], -1), np.stack([sy, sxy, syy], -1)], -2)
+        rhs = np.stack([b0, bx, by], -1)
+        m[~good] = np.eye(3)
+        rhs[~good] = 0.0
+        # a collinear neighbourhood (a one-cell-wide strip) is singular: fall back to the mean there
+        det = np.linalg.det(m)
+        flat = good & (np.abs(det) < 1e-9 * np.maximum(s1, 1.0) ** 3 * res ** 4)
+        m[flat] = np.eye(3)
+        rhs[flat] = 0.0
+        sol = np.linalg.solve(m, rhs[..., None])[..., 0]
+        a = np.where(good, sol[..., 0], np.nan)
+        a = np.where(flat, b0 / np.maximum(s1, 1e-9), a)
+        w = (ok & (z - np.nan_to_num(a, nan=np.inf) < tol_m)).astype(float)  # no plane yet: keep the cell
+    return a
