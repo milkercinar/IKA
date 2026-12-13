@@ -66,4 +66,42 @@ Bu set NavFn ve eğim sınırlı zeminle kalır. Düzlem zemini, State Lattice v
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: alınmadı** (2026-12-13 21:41). A7 düştü. Kural gereği B koşulmadı; W bilgi olduğu için o da atlandı (A 21:40'ta bitti).
+
+**Aşama A** (20:29–21:40):
+
+| Ölçüt | Eşik | Sonuç | Durum |
+|---|---|---|---|
+| A1: doğal hedef | ≥ 17/30 | 17/30 | geçti |
+| A2: zirve | ≥ 5/6 | 5/6 | geçti |
+| A5: yüksek sütun ortancası | ≤ 5 | 1,5 | geçti |
+| A6: sessiz takılma | 120 s içinde iptal/kurtarma | yok (en uzun 77 s, olaylı) | geçti |
+| A7: kıpırdamadan düşen hedef | ≤ 3 | 4 | düştü |
+
+**Koşu başına hedef:**
+- `hills` 2, 2, 2: üç dönüş de başlangıç yakınındaki yan eğim bölgesinde düştü.
+- `mountain` 3, 1, 0.
+  - Koşu 2: zirvenin 0,11 m yanındaki 0,183 m'lik taşa gövdeyle oturdu (NAT_003'teki 1800 s takılmayla aynı taş).
+  - Koşu 3: zirve yolunda 20 m kala sıkıştı; kalan hedefler 23 s'de düştü.
+- `gullies` 1, 2.
+- `rocky` 3, 1: `rocky` 2'de zirve sonrası bilinen tuzak.
+
+Düşüş türleri: `collision` 8, `other` 5.
+
+**Bağlam** (bilgi, karar değişmez): kıpırdamadan düşen hedef sayıları.
+
+| Deney | Sayı |
+|---|---|
+| `develop` NAT_003 / 004 | 2 / 2 |
+| NAT_005 (ilerleme denetçisi) | 4 |
+| NAT_006 | 3 |
+| NAT_008 | 5 |
+| NAT_012 / 013 | 4 / 5 |
+| NAT_014 (lattice + kaçış öncesi temizlik) | 1 |
+| NAT_015 | 4 |
+
+- Bu sette 4, `develop`'un aralığının (2–4) içinde. Eşik (≤ 3) ön kayıtta öyle yazıldığı için karar değişmez.
+- Kilitlenmeyi en çok azaltan NAT_014 paketi oldu (lattice dahil).
+- Düzlem zemini olmadan `mountain` zirvesindeki 0,18 m taş araca oturtuyor. NAT_012–014'te `mountain` 9/9'du.
+
+**Sonraki:** NAT_016. NAT_014 paketinin (bundle-3) yeni ve tam bir koşusu (A, W, B), gerçekçi "gerileme yok + mekanizma" ölçütleriyle.
