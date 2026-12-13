@@ -75,6 +75,6 @@ Kayıtlar `~/ika_r18_runs/nat005` (`run.log`, `a_*`). Aday `dc85470`. Araçlar: 
 - Kurtarma artık çalışıyor; sessiz takılma kalmadı. Ama araç erken pes ediyor: hızlı biten denemeler 6 tekrarlık kurtarma bütçesini kısa sürede bitiriyor.
 - `mountain` 1'deki zirve düşüşünde ilerleme iptali yok. Bu düşüş, adaysız NAT_004'teki kıstırılmalarla aynı mekanizma: NavFn gradyan izi + RPP ayak izi çarpışması.
 - Üç deneyde zirve: NAT_003 6/6, NAT_004 4/6, NAT_005 4/6. Zirve sonucu koşudan koşuya çok değişiyor; asıl zayıflık `develop`'un planlayıcı/denetleyici ikilisi.
-- 30 doğal koşuda (NAT_003–005) en sık düşüş türü "önde çarpışma": 24 hedef.
+- NAT_003–005 A aşamaları ve NAT_004 W (36 doğal koşu) içinde en sık düşüş türü "önde çarpışma": 24 hedef.
 
 **Karar:** A2 düştüğü için aday `develop`'a alınmadı. Aşama B kararı değiştiremeyeceği için başlamadan durduruldu. Aday (`feature/nav-map-progress-2`) planlayıcı düzeltmesiyle birlikte yeniden sınanacak.
