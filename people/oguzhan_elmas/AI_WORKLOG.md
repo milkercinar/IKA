@@ -4,9 +4,45 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-13 05:28–06:28 - Sahip kararları bana bıraktı: taş ölçümü (NAT_006), yan eğim, GNSS, harita; NAT_005 başladı
+
+- Kayıt durumu: IN_PROGRESS (NAT_005 koşuyor; sırada renk oturumları ve NAT_006).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~05:45): "hepsine daha iyi çalışacak şekilde karar ver. ama tankın gerçek yüksekliği bir süre yok. sen şimdilik mantıklı kararlar ver ... benden onay beklemeden devam et. en iyi çalışan sürümü çıkarmalıyız, bu sürümde farklı arazilerde otonomi de lidar renklendirme de en iyi olmalı".
+- İstek ve kapsam: açık kararları vermek; doğal arazide otonomi ve renklendirmeyi en iyi sürüme taşımak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `3fc11b9`; NAT_004 W koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Sahip yetkisi (~05:45):** "hepsine daha iyi çalışacak şekilde karar ver ... tankın gerçek yüksekliği bir süre yok ... şimdi benden onay beklemeden devam et. en iyi çalışan sürümü çıkarmalıyız ... farklı arazilerde otonomi de lidar renklendirme de en iyi olmalı". Kararlar (CAD gelene kadar yer tutucu):
+    - **Taş / gövde altı açıklığı:**
+      - Simdeki açıklık 0,10 m kalıyor; benzer paletli platformlar 90–120 mm (AgileX Bunker / Bunker Pro).
+      - Engel eşiği 0,15 m kalıyor (ot kararı).
+      - Ölçüm inceltiliyor: 0,05 m dilim, EXP_TERRAIN_NAT_006 ön kayıtlı (`b922449`, aday `67313b9`).
+      - `/mapping/points` Interface v1'e göre 0,1 m vokselde kalıyor.
+    - **Yan eğim:** 27° geçilmez / 28° durdurma kalıyor. 20 doğal koşuda 3 durdurma oldu (2 yan, 1 ön-arka) ve koruma doğru çalıştı. 25° tırmanış hedefi korunuyor.
+    - **GNSS:** zaten `develop`'ta ve açık (`9e58c9f` + NAV_060/061/066, 12-10/11). `rocky` düzlüğündeki GLIM sıçraması hız sınırıyla düzeltiliyor; NAT_004'te `map→base` hatası 0,07–0,23 m kaldı.
+    - **60 m harita:** testler ve görevler sınırın içinde; kayan harita daha büyük görevlerle gelecek.
+  - **NAT_004 W (ikinci dünya, bilgi):** 4/6 (`forest` 2/2, `scree` 1/2, `saddle` 1/2). B aşaması kararı değiştiremeyeceği için durduruldu.
+  - **NAT_005 koşuyor** (`dc85470`, 06:22'den beri). İlk koşu: `hills` 1'de A1 temiz; dönüşte 25° inişte gerçekten dik hücrelerle (gerçek eğim 27°) kıstırıldı.
+  - **Reddedilen hipotez:** 2D tarama yükselen zemini engel görüyor. Gerçek zeminle beş takılma pozunda dilime giren zemin 0–13 nokta, en yüksek 0,17 m. Takılmaların sebebi gerçek dik hücreler.
+  - **Not:** eğim maliyeti 18–27° arasında düz (hep 99). Planlayıcı 19° ile 26°'yi ayırt etmiyor. NAT_005 düşüş türlerine göre bir sonraki adaya aday.
+  - Renk: doğal arazi renk oturumu betiği hazır (`~/ika_r18_runs/natcolor/natlive.sh`); NAT_005'ten sonra koşacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `feature/nav-zbin-fine` `67313b9`: `map_projection.yaml` (`z_bin_m` 0,05, `points_z_bin_m`), `map_projection.py`, `terrain_hazards.py` (`band_scans`, `merge_bins`), `test_terrain_hazards.py` (61/61).
+  - `develop`: `b922449` (`EXP_TERRAIN_NAT_006.md`), bu kayıtlar.
+  - Repo dışı: `~/ika_r18_runs/nat006/{run.sh,tools/stone_eval.py}`, `~/ika_r18_runs/natcolor/{natlive.sh,v_*.rviz}`, `~/ika_r18_runs/nat004/tools/{scan_wall.py,plan_giveup.py}`.
+  - Hafıza: sahip yetkisi kaydedildi; GNSS'in "bekliyor" notu düzeltildi.
+- Kararlar ve contract etkisi: kararlar yukarıda. Contract (`/mapping/points` 0,2×0,1 m) korunuyor. Güvenlik zinciri ve eşikler değişmedi.
+- Doğrulama: `terrain_hazards` 61/61 (yeni bant hesabı eskisiyle birebir); harita düğümü 0,05 m ile açılıyor; bant hesabı 0,15 s (eskisi 0,24 s); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_006 koşuları (NAT_005'ten sonra); renk oturumları (NAT_005'ten sonra); gerçek araç.
+- Git teslimi: `b922449` ve bu kayıtlar `origin/develop`'ta; `feature/nav-zbin-fine` `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: gerçek boyutlar (CAD); 18–27° düz eğim maliyeti; dik inişte kıstırılma; hızlı tükenen kurtarma turları.
+- Sonraki adım: NAT_005 sonucu → renk oturumları (doğal arazi, ekran görüntüleri) → NAT_006.
+
 ## 2026-12-13 03:31–05:28 - NAT_004 alınmadı (A1 4/6); üçüncü doğal dünya (sırt, krater, basamak); NAT_005 adayı develop üzerinde
 
-- Kayıt durumu: IN_PROGRESS (NAT_004 W, ardından NAT_005).
+- Kayıt durumu: DONE (devamı bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (~19:05): "gelene kadar çalış, farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene ... bir yeri düzeltirken başka yerleri bozmayalım".
