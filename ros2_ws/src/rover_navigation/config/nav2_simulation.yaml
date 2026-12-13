@@ -301,13 +301,33 @@ planner_server:
     use_sim_time: true
     expected_planner_frequency: 2.0
     planner_plugins: [GridBased, GridBasedApproach]
+    # EXP_TERRAIN_NAT_009 (2026-12-13): State Lattice. NavFn plans for the centre cell only; on the narrow
+    # natural_terrain_3 ridge the plan passed where the padded hull could not turn and its corners met lethal cells.
+    # The lattice checks the full footprint (global costmap) at every pose and can rotate in place (tracks). Control
+    # set: Nav2's 5 cm diff set scaled to the 0.2 m costmap (scripts/scale_lattice_primitives.py; turning radius
+    # 0.5 m -> 2 m, rotate-in-place kept). Simulation placeholder until the real track geometry.
     GridBased:
-      plugin: nav2_navfn_planner/NavfnPlanner
+      plugin: nav2_smac_planner/SmacPlannerLattice
+      lattice_filepath: $(find-pkg-share rover_navigation)/config/lattice/diff_0.2m_2m_turning_radius.json
       tolerance: 0.5
-      use_astar: true
       # The 3D map grows while driving: unobserved cells may be planned through
       # and are replanned once seen. Unobserved is never reported as free.
       allow_unknown: true
+      max_iterations: 1000000
+      max_on_approach_iterations: 1000
+      max_planning_time: 2.0
+      allow_reverse_expansion: false
+      reverse_penalty: 2.0
+      change_penalty: 0.05
+      non_straight_penalty: 1.05
+      cost_penalty: 2.0
+      rotation_penalty: 5.0
+      retrospective_penalty: 0.015
+      analytic_expansion_ratio: 3.5
+      analytic_expansion_max_length: 3.0
+      lookup_table_size: 20.0
+      cache_obstacle_heuristic: false
+      smooth_path: true
     # Operator goals only (navigate_to_pose.xml, EXP_NAV_002): when GridBased finds no path, plan to the reachable
     # cell nearest the goal within this tolerance (NavFn searches the square around the goal). The rover drives as
     # close as it can and looks again; reaching it is not success (GoalReached). Survey goals keep GridBased only:
