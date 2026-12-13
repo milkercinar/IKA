@@ -95,4 +95,33 @@ Doğal arazide hedef düşüşlerinin en büyük payı RPP'nin "önünde engel v
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: tek başına alınmadı** (2026-12-13 12:00). A4 düştü. B aşaması kurala göre ilk B testinin (`slopes`) başında durduruldu; B verisi yok. Düzlem zemininin mekanizma ölçütleri geçti ve EXP_TERRAIN_NAT_010 paketinde kalıyor (oradaki veri öncesi koşul: A3 düşseydi çıkarılacaktı).
+
+**Aşama A** (11:03–11:59; 10 koşu):
+
+| Ölçüt | Eşik | Sonuç | Durum |
+|---|---|---|---|
+| A1: 0,15–0,20 m taş yakalama | ≥ %36 | 85/217 = %39 | geçti |
+| A1: 0,20–0,25 m taş yakalama | ≥ %55 | 54/79 = %68 | geçti |
+| A2: zirve | ≥ 5/6 | 5/6 | geçti |
+| A3: 0,10–0,15 m taş yakalama | ≤ %25 | 39/224 = %17 | geçti |
+| A3: uzak sürülmüş hücrede engel | ≤ 60 | 1 | geçti |
+| A4: doğal hedef `SUCCEEDED` | ≥ 23/30 | 18/30 | **düştü** |
+
+- Yakalama tabanın iki katından fazla (taban %18 / %27–30).
+- Harita döngüsü değişmedi (1,04 s; taban 1,03 s).
+
+**Düşüşlerin nedenleri** (12 hedef; `classify.py`: `collision` 7, `glim_jump` 3, `gate` 2). Çoğu adaydan bağımsız:
+- `hills` 1 ve 3 dönüşü (`gate`): araç, görülmemiş zemin yamasının önünde map gate'te kaldı.
+  - Yama hücreleri sütunları 12 m yukarıya sabitlenmiş hücreler.
+  - Aynı yama NAT_003'ten beri hemen her `hills` koşusunda var. Kaynağı dünyada sabit; o noktada dünya dosyasında nesne yok.
+  - Eski rotalar yamanın yanından geçmiyordu; düzlem zemini rotayı değiştirince araç yamaya denk geldi.
+  - Düzeltmesi sütun kaydırma (NAT_010 paketinde).
+- `gullies` 1 (üç hedef): GLIM, 6,9 m sonra 3,3 m sıçradı. GNSS henüz hizalı değildi (10 m'lik açıklık gerekiyor).
+- `rocky` 1 dönüşü: GLIM ~2,4 m kaydı. GNSS yalnız 1,8 m'ye düzeltebildi. Nav2 başarılı dedi, test 0,6 m sınırından düştü.
+- `mountain` 1 dönüşü: önde yalnız "çok dik" hücreler vardı (30°'ye kadar). Taş ya da yeni engel değildi.
+- `mountain` 2 zirvesi ve `rocky` 2 (zirve sonrası): araç taşa yaklaştıktan sonra sıkıştı.
+  - `mountain` 2: 0,17 m taş önde, bir 0,12 m taş yanlış engel. NavFn gövdeyi bilmediği için iki işaret arasına girdi.
+  - `rocky` 2: burnun altında tam 0,151 m'lik bir taş. Harita sınırda saymadı, 2B tarama saydı. Arkasında bir kaya geri çekilmeyi kesti.
+  - Ders: harita, taramanın gördüğünü kapsamalı. Harita eşiği taramanın biraz altında olmalı (sonraki aday).
+- `gullies` 2: 2/3. NAT_006'da her iki `gullies` koşusu 0/3'tü.
