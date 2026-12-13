@@ -82,6 +82,16 @@ class MapProjection(Node):
         self.z_min = param("z_min_m", -3.0)
         z_max = param("z_max_m", 5.0)
         self.z_bin = param("z_bin_m", 0.1)
+        # Natural terrain (EXP_TERRAIN_NAT_002, 2026-12-12): a fixed z_min..z_max range around the start drops every
+        # return of ground more than z_max_m above the start (hills summit 5.6 m up: the ground ahead was never
+        # observed, became a near-view shadow and walled the rover in, EXP_TERRAIN_NAT_001). cell_column: each cell keeps
+        # its own column of cell_column_span_m, starting cell_column_below_m under the lowest return of the first scan
+        # that reached it. Same memory per cell; any relief. false = the fixed start-relative range.
+        self.cell_column = bool(param("cell_column", False))
+        self.cell_column_below = float(param("cell_column_below_m", 5.0))
+        cell_column_span = float(param("cell_column_span_m", 10.0))
+        if self.cell_column:
+            z_max = self.z_min + cell_column_span
         self.max_range = param("max_range_m", 25.0)
         self.max_points = param("max_points_per_scan", 20000)
         self.ground_window = max(1, int(round(param("ground_window_m", 1.0) / self.res)) | 1)
@@ -254,6 +264,7 @@ class MapProjection(Node):
         # small tilt error while turning moved far returns by more than max_step_m, EXP_TERRAIN_002 r4).
         self.near_lowest = np.full((self.cells, self.cells), np.inf, dtype=np.float32)
         self.voxel_scans = np.zeros((self.cells, self.cells, self.bins), dtype=np.uint16)
+        self.z_ref = np.full((self.cells, self.cells), np.nan, dtype=np.float32)  # cell_column: bottom of each column
         self.cell_scans = np.zeros((self.cells, self.cells), dtype=np.uint16)
         self.in_view = np.zeros((self.cells, self.cells), dtype=np.uint16)  # scans with the cell in the near view
         self.driven = np.zeros((self.cells, self.cells), dtype=bool)       # under the body at some pose
@@ -368,7 +379,14 @@ class MapProjection(Node):
 
         ix = np.floor((in_map[:, 0] - self.origin) / self.res).astype(int)
         iy = np.floor((in_map[:, 1] - self.origin) / self.res).astype(int)
-        iz = np.floor((in_map[:, 2] - self.z_min) / self.z_bin).astype(int)
+        if self.cell_column:
+            inside = (ix >= 0) & (ix < self.cells) & (iy >= 0) & (iy < self.cells)
+            th.anchor_columns(self.z_ref, iy[inside], ix[inside], in_map[inside, 2], self.cell_column_below, self.z_bin)
+            base = np.full(len(ix), np.nan)
+            base[inside] = self.z_ref[iy[inside], ix[inside]]
+            iz = np.floor((in_map[:, 2] - np.nan_to_num(base, nan=np.inf)) / self.z_bin).astype(int)
+        else:
+            iz = np.floor((in_map[:, 2] - self.z_min) / self.z_bin).astype(int)
         keep = (ix >= 0) & (ix < self.cells) & (iy >= 0) & (iy < self.cells) & (iz >= 0) & (iz < self.bins)
         ix, iy, iz, z = ix[keep], iy[keep], iz[keep], in_map[keep, 2].astype(np.float32)
         np.minimum.at(self.lowest, (iy, ix), z)
@@ -418,11 +436,18 @@ class MapProjection(Node):
 
     def band_scans(self, ground, low_m, high_m):
         """Per cell, the most scans any voxel returned in [low_m, high_m) above the local ground."""
-        bottom = self.z_min + np.arange(self.bins) * self.z_bin
-        height = bottom[None, None, :] - np.nan_to_num(ground, nan=np.inf)[:, :, None]
+        bottom = self.column_base()[:, :, None] + np.arange(self.bins)[None, None, :] * self.z_bin
+        height = bottom - np.nan_to_num(ground, nan=np.inf)[:, :, None]
         low = np.asarray(low_m, dtype=float)
         low = low[:, :, None] if low.ndim == 2 else low
         return np.where((height >= low) & (height < high_m), self.voxel_scans, 0).max(axis=2)
+
+    def column_base(self):
+        """Per cell, the bottom of its voxel column (map z): the start-relative z_min, or each cell's own (cell_column;
+        cells never reached keep z_min, they have no voxels)."""
+        if not self.cell_column:
+            return np.full((self.cells, self.cells), self.z_min, dtype=np.float32)
+        return np.where(np.isfinite(self.z_ref), self.z_ref, self.z_min).astype(np.float32)
 
     def confirmed(self, scans):
         return (scans >= self.min_scans) & (scans >= self.scan_ratio * self.cell_scans)
@@ -435,7 +460,7 @@ class MapProjection(Node):
     def _grids(self):
         observed = np.isfinite(self.lowest)
         # R16: the ground surface is voted (lowest voxel seen in enough scans), not the raw minimum.
-        lowest = th.voted_lowest(self.voxel_scans, self.cell_scans, self.z_min, self.z_bin, self.min_voxel_scans,
+        lowest = th.voted_lowest(self.voxel_scans, self.cell_scans, self.column_base(), self.z_bin, self.min_voxel_scans,
                                  self.ground_min_share, self.lowest)
         # EXP_TERRAIN_009: narrow gaps the tracks span become ground at the level of their edges before anything
         # else, so neither their edges (steps, an obstacle band measured from the gap floor) nor their interior
@@ -634,7 +659,7 @@ class MapProjection(Node):
                                 slope_deg=np.degrees(slope), climbable=climbable, too_steep=self.too_steep,
                                 z_offset=np.array(self.z_offset), base_pose=np.array(self.base_pose or (0.0, 0.0, 0.0)),
                                 **({"cover_state": cover_state} if cover_state is not None else {}),
-                                bridged=bridged,
+                                bridged=bridged, z_ref=self.z_ref,
                                 registration=np.array(self.debug_registration, dtype=np.float64).reshape(-1, 4),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
@@ -656,7 +681,7 @@ class MapProjection(Node):
             [
                 self.origin + (ix + 0.5) * self.res,
                 self.origin + (iy + 0.5) * self.res,
-                self.z_min + (iz + 0.5) * self.z_bin,
+                self.column_base()[iy, ix] + (iz + 0.5) * self.z_bin,
             ],
             axis=1,
         ).astype(np.float32)

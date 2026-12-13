@@ -927,3 +927,21 @@ def test_segment_cells_are_4_connected():
     assert cells[0] == (0, 0) and cells[-1] == (3, 7)
     for (r0, c0), (r1, c1) in zip(cells, cells[1:]):
         assert abs(r1 - r0) + abs(c1 - c0) <= 1
+
+
+def test_anchor_columns_fixes_each_cell_once_below_its_first_lowest_return():
+    z_ref = np.full((2, 3), np.nan, dtype=np.float32)
+    th.anchor_columns(z_ref, np.array([0, 0, 1]), np.array([1, 1, 2]), np.array([7.33, 6.98, -2.04]), 5.0, 0.1)
+    assert np.isclose(z_ref[0, 1], 1.9) and np.isclose(z_ref[1, 2], -7.1)   # floor((6.98 - 5) / 0.1) * 0.1
+    assert np.isnan(z_ref[0, 0])
+    th.anchor_columns(z_ref, np.array([0, 0]), np.array([1, 0]), np.array([0.0, 12.0]), 5.0, 0.1)
+    assert np.isclose(z_ref[0, 1], 1.9) and np.isclose(z_ref[0, 0], 7.0)     # fixed columns never move
+
+
+def test_voted_lowest_takes_a_column_bottom_per_cell():
+    scans = np.zeros((1, 2, 4), dtype=np.uint16)
+    scans[0, 0, 2] = scans[0, 1, 1] = 5
+    cells = np.full((1, 2), 5, dtype=np.uint16)
+    raw = np.full((1, 2), -np.inf, dtype=np.float32)
+    out = th.voted_lowest(scans, cells, np.array([[10.0, -3.0]]), 0.1, 2, 0.1, raw)
+    assert np.allclose(out, [[10.2, -2.9]])
