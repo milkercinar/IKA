@@ -62,7 +62,8 @@ inline bool footprint_cells(
 inline bool newly_covered_free(
   nav2_costmap_2d::Costmap2D & costmap, const std::vector<geometry_msgs::msg::Point> & footprint,
   const Pose2 & start, const Pose2 & pose,
-  unsigned char blocking_cost = nav2_costmap_2d::LETHAL_OBSTACLE)
+  unsigned char blocking_cost = nav2_costmap_2d::LETHAL_OBSTACLE,
+  nav2_costmap_2d::MapLocation * blocked = nullptr, unsigned char * blocked_cost = nullptr)
 {
   std::vector<nav2_costmap_2d::MapLocation> start_cells, cells;
   if (!footprint_cells(costmap, footprint, start, start_cells) ||
@@ -81,6 +82,8 @@ inline bool newly_covered_free(
       continue;
     }
     if (costmap.getCost(cell.x, cell.y) >= blocking_cost) {
+      if (blocked) {*blocked = cell;}
+      if (blocked_cost) {*blocked_cost = costmap.getCost(cell.x, cell.y);}
       return false;
     }
   }
