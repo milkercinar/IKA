@@ -296,8 +296,11 @@ global_costmap:
           raytrace_max_range: 6.0
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
-        cost_scaling_factor: 3.0
-        inflation_radius: 1.0
+        # EXP_TERRAIN_NAT_014 (planning only; the local costmap that RPP and the behaviors check is unchanged): a wider,
+        # gentler cost slope keeps plans off obstacle flanks (offline, rocky summit approach 0.63 -> 0.72 m from lethal
+        # cells; median clearance 1.00 -> 1.17 m with rotation_penalty 1.0). Never lethal beyond the inscribed radius.
+        cost_scaling_factor: 2.0
+        inflation_radius: 1.6
       always_send_full_costmap: true
 
 planner_server:
@@ -324,11 +327,13 @@ planner_server:
       reverse_penalty: 2.0
       change_penalty: 0.05
       non_straight_penalty: 1.05
-      # EXP_TERRAIN_NAT_012: 3.0 (Nav2 default 2.0). NAT_011 rocky 1 / gullies 1: the plan led the hull 0.18 m past a
-      # boulder flank / steep gully wall that only the 1 m scan slice saw; RPP, BackUp and the planner then refused to
-      # move. Offline on that map the summit approach kept 0.72 m instead of 0.63 m from lethal cells.
-      cost_penalty: 3.0
-      rotation_penalty: 5.0
+      # EXP_TERRAIN_NAT_012 used 3.0 on an offline comparison that leftover planner servers had contaminated; the
+      # clean rerun showed no effect (NAT_012 correction), so back to the Nav2 default.
+      cost_penalty: 2.0
+      # EXP_TERRAIN_NAT_014: tracks turn in place. At 5.0 (Nav2 default) the plan looped on 2 m arcs to arrive with the
+      # goal heading (NAT_013 hills 1: 134 m driven for a 27 m summit route); offline, 1.0 shortened plans
+      # (length/straight 1.48 -> 1.35) and kept them farther from lethal cells.
+      rotation_penalty: 1.0
       retrospective_penalty: 0.015
       analytic_expansion_ratio: 3.5
       analytic_expansion_max_length: 3.0
