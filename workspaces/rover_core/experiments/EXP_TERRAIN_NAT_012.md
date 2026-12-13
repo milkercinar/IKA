@@ -117,3 +117,21 @@ NAT_011 (paket: düzlem zemini, sütun düzeltmesi, State Lattice, harita çerç
 **Ön kayıttan sapma:** ön kayıtta "erken durdurma yok" yazıyordu. B 16:02'de, `slopes` 3'ten sonra durduruldu.
 - Gerekçe: kararın bütün ölçütleri belirlenmişti. Kaçış eklenmiş aday (NAT_013) sıradaydı ve kendi tam B verisini toplayacak. Kalan ~4,5 saatlik B bu aday için yeni karar bilgisi üretmeyecekti.
 - Eski parkurlardaki tam gerileme verisi NAT_013'ten gelecek.
+
+**Düzeltme (2026-12-13 16:40): çevrimdışı karşılaştırma geçersizdi.**
+- Ne oldu: tezgâh betiği yalnız `ros2 run` sarmalayıcısını kapatıyordu. Önceki ayarların `planner_server`'ları ayakta kaldı ve aynı eylemi yanıtladı.
+- Hangi sonuçlar etkilendi: "engel payını genişletmek etkisiz" ve "`cost_penalty` 3 zirve yaklaşmasında 0,63 → 0,72 m" sonuçları.
+- Temiz tekrar (her süreç kendi grubunda, sonda grup olarak kapatılıyor; aynı harita, 25 çift + zirve yaklaşması):
+
+| Ayar | Rastgele çiftler (yol/kuş uçuşu) | Zirve yaklaşması |
+|---|---|---|
+| Taban (`cost_scaling` 3,0, yarıçap 1,0, `cost_penalty` 2,0) | 1,42 | 3,12 m, 0,63 m |
+| `cost_penalty` 3,0 | 1,40 | 3,12 m, 0,63 m (fark yok) |
+| `cost_scaling` 2,0, yarıçap 1,6 | 1,47 | 3,21 m, 0,72 m |
+| `cost_scaling` 2,0, yarıçap 1,6 + `cost_penalty` 3,0 + `rotation_penalty` 1,0 | 1,42; en yakın ortanca 1,00 → 1,17 m | 3,12 m, 0,63 m |
+
+- Sonuç:
+  - Bu adayın `cost_penalty` 3,0 seçimi bir yanılgıya dayanıyordu. Etkisi yok ya da çok küçük.
+  - Engel payını genişletmek yolları biraz açıyor.
+  - NAT_012 kararı değişmez.
+
