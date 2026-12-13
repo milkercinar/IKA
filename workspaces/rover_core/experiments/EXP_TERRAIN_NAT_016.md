@@ -74,4 +74,23 @@ NAT_014'ün paketi (bundle-3) bu yüzden en güçlü aday, ama eski parkurlardak
 
 ## Sonuç
 
-(koşudan sonra)
+**Aşama A geçti** (21:42–23:08). W ve B koşuyor.
+
+| Ölçüt | Eşik | Sonuç | Durum |
+|---|---|---|---|
+| A1: doğal hedef | ≥ 18/30 | 22/30 (bu serinin en yükseği; `develop` 16–21) | geçti |
+| A2: zirve | ≥ 5/6 | 5/6 | geçti |
+| A3: 0,15–0,20 / 0,20–0,25 m taş yakalama | ≥ %36 / ≥ %55 | 110/237 = %46 / 67/90 = %74 | geçti |
+| A4: 0,10–0,15 m taş yakalama | ≤ %25 | %17 (uzak sürülmüş hücrede engel 6, bilgi) | geçti |
+| A5: yüksek sütun ortancası | ≤ 10 | 8 | geçti |
+| A6: en uzun sessiz takılma | 120 s içinde iptal/kurtarma | 39 s | geçti |
+| A7: kıpırdamadan düşen hedef | ≤ 3 | 1 | geçti |
+
+**Koşu başına hedef:**
+- `hills` 2, 3, 2: dönüşler başlangıç yakınındaki yan eğimde düştü.
+- `mountain` 0, 3, 3.
+  - Koşu 1: lattice zirveye 6 kez yol bulamadı; kaçışlar 6/6 tamamlandı.
+- `gullies` 3, 3: bu seride ilk 6/6.
+- `rocky` 1, 2: bilinen zirve sonrası tuzak.
+
+**B** (koşuyor):
