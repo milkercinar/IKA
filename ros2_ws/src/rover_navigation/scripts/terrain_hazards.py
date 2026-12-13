@@ -45,6 +45,42 @@ def anchor_columns(z_ref: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndar
     z_ref.reshape(-1)[cells] = np.floor((low[cells] - below_m) / z_bin) * z_bin
 
 
+def lower_columns(z_ref: np.ndarray, voxel_scans: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndarray,
+                  below_m: float, z_bin: float) -> int:
+    """Move down every fixed column that this scan reaches below its bottom (a return under z_ref), so that the return
+    and below_m under it fit, and shift the column's voxel counts up by the same number of bins (counts pushed past
+    the top are dropped). Returns the number of columns moved.
+
+    A column is fixed below the first return seen in its cell. When that return was high (a canopy, a far spurious
+    return), the real ground lay under the column: every later ground return fell outside and was dropped, so the
+    cell stayed unobserved for good and the map gate stopped the rover in front of it (EXP_TERRAIN_NAT_008 hills 1:
+    43 cells anchored 12 m above the ground). Uses the cells' own lowest return in this scan, on the z_bin grid."""
+    if len(z) == 0:
+        return 0
+    rows, cols, bins = voxel_scans.shape
+    flat = iy.astype(np.int64) * cols + ix
+    ref = z_ref.reshape(-1)[flat]
+    under = np.isfinite(ref) & (z < ref)
+    if not under.any():
+        return 0
+    low = np.full(rows * cols, np.inf)
+    np.minimum.at(low, flat[under], z[under])
+    cells = np.unique(flat[under])
+    old = z_ref.reshape(-1)[cells].astype(float)
+    new = np.floor((low[cells] - below_m) / z_bin) * z_bin
+    shift = np.rint((old - new) / z_bin).astype(np.int64)
+    flat_vs = voxel_scans.reshape(rows * cols, bins)
+    for cell, k in zip(cells, shift):
+        column = flat_vs[cell]
+        if k >= bins:
+            column[:] = 0
+        elif k > 0:
+            column[k:] = column[:bins - k].copy()
+            column[:k] = 0
+    z_ref.reshape(-1)[cells] = new
+    return int(len(cells))
+
+
 def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min, z_bin: float,
                  min_scans: int, min_share: float, raw_lowest: np.ndarray) -> np.ndarray:
     """Per cell, the bottom of the lowest voxel returned in at least min_scans scans and in at least

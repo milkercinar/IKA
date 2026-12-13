@@ -970,3 +970,23 @@ def test_plane_ground_needs_observed_cells():
     line[10, :] = 0.5                                                          # collinear cells: mean, no crash
     pl = th.plane_ground(line, 7, RES, 0.05, min_share=0.1)
     assert np.allclose(pl[10, 3:-3], 0.5)
+
+
+def test_lower_columns_moves_a_column_down_and_keeps_its_counts():
+    z_ref = np.full((2, 3), np.nan, dtype=np.float32)
+    vs = np.zeros((2, 3, 100), dtype=np.uint16)
+    th.anchor_columns(z_ref, np.array([0]), np.array([1]), np.array([17.13]), 5.0, 0.1)   # a high first return
+    assert z_ref[0, 1] == pytest.approx(12.1, abs=1e-4)
+    vs[0, 1, 50] = 7                                                                     # canopy voxel at 17.1
+    moved = th.lower_columns(z_ref, vs, np.array([0, 0]), np.array([1, 1]), np.array([5.05, 5.30]), 5.0, 0.1)
+    assert moved == 1
+    assert z_ref[0, 1] == pytest.approx(0.0, abs=1e-4)                                   # 5.05 - 5 on the grid
+    assert vs[0, 1].sum() == 0                                                         # 12.1 m shift > the span
+    # a smaller shift keeps the counts, moved up by the shift
+    z_ref[1, 2] = 2.0
+    vs[1, 2, 10] = 3
+    assert th.lower_columns(z_ref, vs, np.array([1]), np.array([2]), np.array([1.95]), 5.0, 0.1) == 1
+    assert z_ref[1, 2] == pytest.approx(-3.1, abs=1e-4)                                 # 1.95 - 5 on the grid
+    assert vs[1, 2, 61] == 3 and vs[1, 2, 10] == 0                                     # same height, 51 bins up
+    # returns inside the column or in unfixed cells move nothing
+    assert th.lower_columns(z_ref, vs, np.array([1, 0]), np.array([2, 0]), np.array([1.95, -9.0]), 5.0, 0.1) == 0

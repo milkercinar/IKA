@@ -89,6 +89,10 @@ class MapProjection(Node):
         # that reached it. Same memory per cell; any relief. false = the fixed start-relative range.
         self.cell_column = bool(param("cell_column", False))
         self.cell_column_below = float(param("cell_column_below_m", 5.0))
+        # A column fixed below a high first return (canopy, spurious far return) moves down when a later return
+        # falls under it, so the ground there is not dropped for good (terrain_hazards.lower_columns).
+        self.column_lowering = bool(param("cell_column_lowering", False))
+        self.columns_lowered = 0
         cell_column_span = float(param("cell_column_span_m", 10.0))
         if self.cell_column:
             z_max = self.z_min + cell_column_span
@@ -388,6 +392,9 @@ class MapProjection(Node):
         iy = np.floor((in_map[:, 1] - self.origin) / self.res).astype(int)
         if self.cell_column:
             inside = (ix >= 0) & (ix < self.cells) & (iy >= 0) & (iy < self.cells)
+            if self.column_lowering:
+                self.columns_lowered += th.lower_columns(self.z_ref, self.voxel_scans, iy[inside], ix[inside],
+                                                         in_map[inside, 2], self.cell_column_below, self.z_bin)
             th.anchor_columns(self.z_ref, iy[inside], ix[inside], in_map[inside, 2], self.cell_column_below, self.z_bin)
             base = np.full(len(ix), np.nan)
             base[inside] = self.z_ref[iy[inside], ix[inside]]
@@ -671,7 +678,7 @@ class MapProjection(Node):
                                 slope_deg=np.degrees(slope), climbable=climbable, too_steep=self.too_steep,
                                 z_offset=np.array(self.z_offset), base_pose=np.array(self.base_pose or (0.0, 0.0, 0.0)),
                                 **({"cover_state": cover_state} if cover_state is not None else {}),
-                                bridged=bridged, z_ref=self.z_ref,
+                                bridged=bridged, z_ref=self.z_ref, columns_lowered=self.columns_lowered,
                                 registration=np.array(self.debug_registration, dtype=np.float64).reshape(-1, 4),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability
