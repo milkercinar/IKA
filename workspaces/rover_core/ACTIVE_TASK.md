@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-13 08:45 — NAT_005 alınmadı; doğal arazide renk oturumları ve çarpışma mekanizması; NAT_006 koşuyor
+- Son güncelleme: 2026-12-13 11:09 — NAT_006 alınmadı; NAT_008 (düzlem zemini) koşuyor; NAT_009 (State Lattice) ön kayıtlı
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,25 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-13 11:09) — sahip: "tamam devam et durma ... internetten kütüphane ya da kaynaklara da bir bak":
+  - **EXP_TERRAIN_NAT_006 alınmadı** (sonuç `ce31701`):
+    - A1 düştü: taş yakalama 0,15–0,20 m %29 (eşik ≥ %45), 0,20–0,25 m %43 (eşik ≥ %70).
+    - A3 düştü: uzak sürülmüş hücrede engel 164 (eşik ≤ 126).
+    - A2 geçti: zirve 5/6.
+    - B ilk testte durduruldu.
+    - Bulgu: darboğaz yükseklik çözünürlüğü değil, zemin modeli. Eğim sınırlı zemin hücre başına 0,168 m yükselebiliyor; taşın kapladığı hücre kendi zemini oluyor.
+  - **Yeni aday NAT_008 — sağlam yerel düzlem zemini** (`feature/nav-plane-ground` `232b5a8`, ön kayıt `1a71cf7`):
+    - Engel bandı, eğim sınırlı zemin ile 1,4 m'lik pencerede uydurulan düzlemin alçak olanından ölçülüyor (taş tepeleri uydurmadan çıkarılıyor). Bant eğim payının yarısından başlıyor.
+    - Çevrimdışı ön tarama (kayıtlı NAT_004/005 haritaları): 0,15–0,20 m taş yakalama %22 → %52–56, 0,20–0,25 m %35 → %76–80.
+    - `gullies`'de yeni engeller, NAT_006'da aracın durduğu noktalarla çakışıyor; 2D taramanın gördüğü gerçek yüzey.
+    - Harita döngüsü değişmedi (1,04 s). Birim testleri 60/60.
+    - **Koşuyor** (11:03'ten beri).
+  - **Yeni aday NAT_009 — State Lattice planlayıcı** (`feature/nav-lattice` `63ba66b`, ön kayıt `1119d17`):
+    - Dar sırt için: dolgulu gövde her pozda denetleniyor, araç yerinde dönebiliyor.
+    - Nav2'nin 5 cm `diff` hareket kümesi 0,2 m haritaya ölçeklendi (dönüş yarıçapı 2 m).
+    - Sentetik haritada duman testi: 2 m geçitten 0,2 s'de yol.
+    - Sıra: NAT_008 → NAT_009 → gerekirse NAT_007 (Smac 2D).
+  - İnternet kaynakları: Nav2 Smac README/kaynağı (humble), MPPI belgeleri, `grid_map` / `traversability_estimation` (adım-eğim-pürüz filtreleri).
 - Güncel (2026-12-13 08:45) — sahip (~05:45): "onay beklemeden devam et ... en iyi çalışan sürümü çıkarmalıyız":
   - **EXP_TERRAIN_NAT_005 alınmadı** (sonuç `e2de29f`):
     - A1 geçti: sessiz takılma kalmadı (en uzunu 44 s; NAT_003'te 1101–1748 s).

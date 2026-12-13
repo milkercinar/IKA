@@ -1,5 +1,28 @@
 # Worklog - Rover Core
 
+## 2026-12-13 08:45–11:09 - NAT_006 alınmadı; zemin modeli darboğazı; NAT_008 (düzlem zemini) koşuyor; NAT_009 (State Lattice) ön kayıtlı
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "tamam devam et durma. gerekirse bu konuda internetten kütüphane ya da kaynaklara da bir bak"
+- Çalışan: Oğuzhan Elmas
+- **EXP_TERRAIN_NAT_006 alınmadı** (sonuç `ce31701`):
+  - A1 düştü: taş yakalama 0,15–0,20 m %29 (eşik ≥ %45), 0,20–0,25 m %43 (eşik ≥ %70).
+  - A3 düştü: uzak sürülmüş hücrede engel 164 (eşik ≤ 126).
+  - A2 geçti: zirve 5/6.
+  - B ilk testte durduruldu.
+  - Bulgu: darboğaz yükseklik çözünürlüğü değil, zemin modeli. Eğim sınırlı zemin hücre başına 0,168 m yükselebiliyor; taşın kapladığı hücre kendi zemini oluyor.
+- **Yeni aday NAT_008 — sağlam yerel düzlem zemini** (`feature/nav-plane-ground` `232b5a8`, ön kayıt `1a71cf7`):
+  - Engel bandı, eğim sınırlı zemin ile 1,4 m'lik pencerede uydurulan düzlemin alçak olanından ölçülüyor (taş tepeleri uydurmadan çıkarılıyor). Bant eğim payının yarısından başlıyor.
+  - Çevrimdışı ön tarama (kayıtlı NAT_004/005 haritaları): 0,15–0,20 m taş yakalama %22 → %52–56, 0,20–0,25 m %35 → %76–80.
+  - `gullies`'de yeni engeller, NAT_006'da aracın durduğu noktalarla çakışıyor; 2D taramanın gördüğü gerçek yüzey.
+  - Harita döngüsü değişmedi (1,04 s). Birim testleri 60/60.
+  - **Koşuyor** (11:03'ten beri).
+- **Yeni aday NAT_009 — State Lattice planlayıcı** (`feature/nav-lattice` `63ba66b`, ön kayıt `1119d17`):
+  - Dar sırt için: dolgulu gövde her pozda denetleniyor, araç yerinde dönebiliyor.
+  - Nav2'nin 5 cm `diff` hareket kümesi 0,2 m haritaya ölçeklendi (dönüş yarıçapı 2 m).
+  - Sentetik haritada duman testi: 2 m geçitten 0,2 s'de yol.
+  - Sıra: NAT_008 → NAT_009 → gerekirse NAT_007 (Smac 2D).
+- İnternet kaynakları: Nav2 Smac README/kaynağı (humble), MPPI belgeleri, `grid_map` / `traversability_estimation` (adım-eğim-pürüz filtreleri).
+
 ## 2026-12-13 06:40–08:45 - NAT_005 alınmadı; doğal arazide renk oturumları; "önde çarpışma" mekanizması (taş tutarsızlığı, dar sırt); NAT_006 koşuyor
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~05:45): "onay beklemeden devam et ... en iyi çalışan sürümü çıkarmalıyız"

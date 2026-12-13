@@ -4,6 +4,46 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-13 08:45–11:09 - NAT_006 alınmadı; zemin modeli darboğazı; NAT_008 (düzlem zemini) koşuyor; NAT_009 (State Lattice) ön kayıtlı
+
+- Kayıt durumu: IN_PROGRESS (NAT_008 koşuyor; sırada NAT_009).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durma. gerekirse bu konuda internetten kütüphane ya da kaynaklara da bir bak. ondan sonra devam et durmadan"
+- İstek ve kapsam: doğal arazide otonomi; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `2a7b9f7`; NAT_006 A koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_006 alınmadı** (sonuç `ce31701`):
+    - A1 düştü: taş yakalama 0,15–0,20 m %29 (eşik ≥ %45), 0,20–0,25 m %43 (eşik ≥ %70).
+    - A3 düştü: uzak sürülmüş hücrede engel 164 (eşik ≤ 126).
+    - A2 geçti: zirve 5/6.
+    - B ilk testte durduruldu.
+    - Bulgu: darboğaz yükseklik çözünürlüğü değil, zemin modeli. Eğim sınırlı zemin hücre başına 0,168 m yükselebiliyor; taşın kapladığı hücre kendi zemini oluyor.
+  - **Yeni aday NAT_008 — sağlam yerel düzlem zemini** (`feature/nav-plane-ground` `232b5a8`, ön kayıt `1a71cf7`):
+    - Engel bandı, eğim sınırlı zemin ile 1,4 m'lik pencerede uydurulan düzlemin alçak olanından ölçülüyor (taş tepeleri uydurmadan çıkarılıyor). Bant eğim payının yarısından başlıyor.
+    - Çevrimdışı ön tarama (kayıtlı NAT_004/005 haritaları): 0,15–0,20 m taş yakalama %22 → %52–56, 0,20–0,25 m %35 → %76–80.
+    - `gullies`'de yeni engeller, NAT_006'da aracın durduğu noktalarla çakışıyor; 2D taramanın gördüğü gerçek yüzey.
+    - Harita döngüsü değişmedi (1,04 s). Birim testleri 60/60.
+    - **Koşuyor** (11:03'ten beri).
+  - **Yeni aday NAT_009 — State Lattice planlayıcı** (`feature/nav-lattice` `63ba66b`, ön kayıt `1119d17`):
+    - Dar sırt için: dolgulu gövde her pozda denetleniyor, araç yerinde dönebiliyor.
+    - Nav2'nin 5 cm `diff` hareket kümesi 0,2 m haritaya ölçeklendi (dönüş yarıçapı 2 m).
+    - Sentetik haritada duman testi: 2 m geçitten 0,2 s'de yol.
+    - Sıra: NAT_008 → NAT_009 → gerekirse NAT_007 (Smac 2D).
+  - İnternet kaynakları: Nav2 Smac README/kaynağı (humble), MPPI belgeleri, `grid_map` / `traversability_estimation` (adım-eğim-pürüz filtreleri).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `1a71cf7` (NAT_008 ön kayıt, NAT_007 ek), `ce31701` (NAT_006 sonucu), `1119d17` (NAT_009 ön kayıt), bu kayıtlar.
+  - `feature/nav-plane-ground` `232b5a8`: `map_projection.py`, `terrain_hazards.py` (`plane_ground`), `map_projection.yaml`, `test_terrain_hazards.py`.
+  - `feature/nav-lattice` `63ba66b`: `nav2_simulation.yaml`, `package.xml`, `config/lattice/` (ölçeklenmiş Nav2 kümesi + README), `scripts/scale_lattice_primitives.py`.
+  - Repo dışı: `~/ika_r18_runs/nat008/{run.sh,tools/plane_eval.py,tools/live_eval.py,tools/sum.sh}`, `~/ika_r18_runs/nat009/run.sh`, `~/ika_r18_runs/nat006/tools/eval_a.sh`.
+- Kararlar ve contract etkisi: NAT_006 ön kayıtlı ölçüte göre alınmadı. Contract değişmedi; adaylar yalnız sim parametresi / harita iç hesabı. Güvenlik zinciri ve 2D tarama dilimi değişmedi.
+- Doğrulama: NAT_006 A 10 koşu; `terrain_hazards` birim testleri 60/60; lattice duman testi (3 hedef SUCCEEDED, lethal başlangıç reddi beklendiği gibi).
+- Çalıştırılmayanlar: NAT_006 B (durduruldu); NAT_008 sürüyor; NAT_009/NAT_007 sırada; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; iki aday dal `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: düzlem zemini rampaların sırtında/eteğinde yanlış engel üretebilir (B aşaması ölçer); lattice merkez hücresi ölümcülken plan reddediyor (yaklaşma planlayıcısı NavFn yedek).
+- Sonraki adım: NAT_008 A değerlendirmesi (`live_eval.py`, `eval_a.sh`), sonra NAT_009.
+
 ## 2026-12-13 06:40–08:45 - NAT_005 alınmadı; doğal arazide renk oturumları; "önde çarpışma" mekanizması (taş tutarsızlığı, dar sırt); NAT_006 koşuyor
 
 - Kayıt durumu: IN_PROGRESS (NAT_006 koşuyor; sırada NAT_007 Smac 2D).
