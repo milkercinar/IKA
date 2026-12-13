@@ -1,0 +1,7 @@
+<class_libraries>
+  <library path="map_frame_progress_checker">
+    <class type="rover_navigation::MapFrameProgressChecker" base_class_type="nav2_core::ProgressChecker">
+      <description>Nav2 PoseProgressChecker on the robot pose in the map frame (track slip in odom is no progress)</description>
+    </class>
+  </library>
+</class_libraries>
