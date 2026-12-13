@@ -1,5 +1,22 @@
 # Worklog - Rover Core
 
+## 2026-12-13 00:30–03:31 - NAT_003 alındı (hücre sütunu develop'ta); kaymada kurtarma çalışmıyor bulgusu, harita çerçevesinde ilerleme adayı (NAT_005)
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "gelene kadar çalış ... bir yeri düzeltirken başka yerleri bozmayalım" (~19:05)
+- Çalışan: Oğuzhan Elmas
+- **EXP_TERRAIN_NAT_003 alındı** (`develop` `dd0cc9d`, sonuç `2a81bdc`):
+  - Aşama A: zirve 6/6 (A1), yüksek gölgeden takılma yok (A2).
+  - Aşama B (00:01–03:27): `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach` her biri 5/5; `ditch` zarf kuralıyla 3/3; `test_sim_survey` 1/1.
+  - `cell_column: true` artık varsayılan. Doğrulayıcılar 6/6, `terrain_hazards` testleri 58/58.
+- **Yeni bulgu: kaymada kurtarma hiç çalışmıyor.** Nav2'nin ilerleme denetçisi konumu yerel haritanın çerçevesinde (`odom`) ölçüyor. Palet patinaj yaptığında `odom` ilerliyor gibi görünüyor; FollowPath hiç düşmüyor, geri çekilme ve yeniden deneme davranışı da hiç başlamıyor (`mountain` taş, `gullies` vadi cebi).
+- **Aday: harita çerçevesinde ilerleme denetçisi** (`feature/nav-map-progress` `e0c92e7`):
+  - `rover_navigation::MapFrameProgressChecker`, Nav2'nin `PoseProgressChecker`'ının üstüne. Konumu `map` çerçevesine çevirip ölçüyor; TF yoksa uyarıp eski davranışa düşüyor.
+  - Yalnız `nav2_simulation.yaml`'da eklenti adı ve `global_frame: map` değişti (yarıçap 0,3 m, süre 15 s aynı).
+  - gtest 3/3: patinaj ilerleme sayılmıyor, gerçek hareket sayılıyor, duran araç sayılmıyor.
+  - Güvenlik zinciri, contract ve topic adları değişmedi. Yalnız ilerleme ölçüsünün çerçevesi değişti.
+  - EXP_TERRAIN_NAT_005 ön kayıtlı (`bd170e8`). A1: gezinti açıkken ≥ 120 s boyunca < 0,3 m ilerleyip hiç kurtarma denemeyen dönem olmayacak. A2: zirve ≥ 5/6. B: eski parkurlar aynı eşiklerle.
+- Koşuyor: EXP_TERRAIN_NAT_004 (kendini onaran sütun, derleme `3bebcf9`; 03:28:40'ta başladı; A doğal, W ikinci dünya, B eski parkurlar). Bitince NAT_005 başlayacak.
+
 ## 2026-12-12 20:57–2026-12-13 00:30 - NAT_003 A: zirve 6/6; taç ve bozuk sütun bulguları, kendini onaran sütun adayı (NAT_004); ikinci doğal dünya (orman, sıyırtı, eyer)
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat: "farklı araziler üret ve ss ler alıp testler yap ... bir yeri düzeltirken başka yerleri bozmayalım" (~19:05)

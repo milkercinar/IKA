@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-13 00:30 — NAT_003 A zirve 6/6; kendini onaran sütun adayı (NAT_004); ikinci doğal dünya `develop`'ta (`1073160`)
+- Son güncelleme: 2026-12-13 03:31 — NAT_003 alındı (`dd0cc9d`); NAT_004 koşuyor; harita çerçevesinde ilerleme adayı (NAT_005)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,19 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-13 03:31) — sahip: "gelene kadar çalış ... her koşulu dene ... eski alanlardaki başarısı kalsın" (~19:05):
+  - **EXP_TERRAIN_NAT_003 alındı** (`develop` `dd0cc9d`, sonuç `2a81bdc`):
+    - Aşama A: zirve 6/6 (A1), yüksek gölgeden takılma yok (A2).
+    - Aşama B (00:01–03:27): `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach` her biri 5/5; `ditch` zarf kuralıyla 3/3; `test_sim_survey` 1/1.
+    - `cell_column: true` artık varsayılan. Doğrulayıcılar 6/6, `terrain_hazards` testleri 58/58.
+  - **Yeni bulgu: kaymada kurtarma hiç çalışmıyor.** Nav2'nin ilerleme denetçisi konumu yerel haritanın çerçevesinde (`odom`) ölçüyor. Palet patinaj yaptığında `odom` ilerliyor gibi görünüyor; FollowPath hiç düşmüyor, geri çekilme ve yeniden deneme davranışı da hiç başlamıyor (`mountain` taş, `gullies` vadi cebi).
+  - **Aday: harita çerçevesinde ilerleme denetçisi** (`feature/nav-map-progress` `e0c92e7`):
+    - `rover_navigation::MapFrameProgressChecker`, Nav2'nin `PoseProgressChecker`'ının üstüne. Konumu `map` çerçevesine çevirip ölçüyor; TF yoksa uyarıp eski davranışa düşüyor.
+    - Yalnız `nav2_simulation.yaml`'da eklenti adı ve `global_frame: map` değişti (yarıçap 0,3 m, süre 15 s aynı).
+    - gtest 3/3: patinaj ilerleme sayılmıyor, gerçek hareket sayılıyor, duran araç sayılmıyor.
+    - Güvenlik zinciri, contract ve topic adları değişmedi. Yalnız ilerleme ölçüsünün çerçevesi değişti.
+    - EXP_TERRAIN_NAT_005 ön kayıtlı (`bd170e8`). A1: gezinti açıkken ≥ 120 s boyunca < 0,3 m ilerleyip hiç kurtarma denemeyen dönem olmayacak. A2: zirve ≥ 5/6. B: eski parkurlar aynı eşiklerle.
+  - Koşuyor: EXP_TERRAIN_NAT_004 (kendini onaran sütun, derleme `3bebcf9`; 03:28:40'ta başladı; A doğal, W ikinci dünya, B eski parkurlar). Bitince NAT_005 başlayacak.
 - Güncel (2026-12-13 00:30) — sahip: "gelene kadar çalış ... her koşulu dene ... eski alanlardaki başarısı kalsın" (~19:05):
   - **EXP_TERRAIN_NAT_003 aşama A** (aday `b509183`, hücre sütunu; 20:59–00:01):
     - A1: `hills` + `mountain` zirve 6/6 (aynı kodun eski hali 0/3). Geçti.

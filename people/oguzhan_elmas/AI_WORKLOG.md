@@ -4,9 +4,43 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-13 00:30–03:31 - NAT_003 alındı (hücre sütunu develop'ta); kaymada kurtarma çalışmıyor bulgusu, harita çerçevesinde ilerleme adayı (NAT_005)
+
+- Kayıt durumu: IN_PROGRESS (NAT_004 koşuyor, ardından NAT_005).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~19:05): "gelene kadar çalış, farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene. en başarılı ve gerçekçi sürüm için çalışalım. ama bir yeri düzeltirken başka yerleri bozmayalım".
+- İstek ve kapsam: doğal arazide düşüşlerin düzeltilmesi, eski parkurlarda gerileme olmaması; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `1073160`; NAT_003 aşama B koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_003 alındı** (`develop` `dd0cc9d`, sonuç `2a81bdc`):
+    - Aşama A: zirve 6/6 (A1), yüksek gölgeden takılma yok (A2).
+    - Aşama B (00:01–03:27): `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach` her biri 5/5; `ditch` zarf kuralıyla 3/3; `test_sim_survey` 1/1.
+    - `cell_column: true` artık varsayılan. Doğrulayıcılar 6/6, `terrain_hazards` testleri 58/58.
+  - **Yeni bulgu: kaymada kurtarma hiç çalışmıyor.** Nav2'nin ilerleme denetçisi konumu yerel haritanın çerçevesinde (`odom`) ölçüyor. Palet patinaj yaptığında `odom` ilerliyor gibi görünüyor; FollowPath hiç düşmüyor, geri çekilme ve yeniden deneme davranışı da hiç başlamıyor (`mountain` taş, `gullies` vadi cebi).
+  - **Aday: harita çerçevesinde ilerleme denetçisi** (`feature/nav-map-progress` `e0c92e7`):
+    - `rover_navigation::MapFrameProgressChecker`, Nav2'nin `PoseProgressChecker`'ının üstüne. Konumu `map` çerçevesine çevirip ölçüyor; TF yoksa uyarıp eski davranışa düşüyor.
+    - Yalnız `nav2_simulation.yaml`'da eklenti adı ve `global_frame: map` değişti (yarıçap 0,3 m, süre 15 s aynı).
+    - gtest 3/3: patinaj ilerleme sayılmıyor, gerçek hareket sayılıyor, duran araç sayılmıyor.
+    - Güvenlik zinciri, contract ve topic adları değişmedi. Yalnız ilerleme ölçüsünün çerçevesi değişti.
+    - EXP_TERRAIN_NAT_005 ön kayıtlı (`bd170e8`). A1: gezinti açıkken ≥ 120 s boyunca < 0,3 m ilerleyip hiç kurtarma denemeyen dönem olmayacak. A2: zirve ≥ 5/6. B: eski parkurlar aynı eşiklerle.
+  - Koşuyor: EXP_TERRAIN_NAT_004 (kendini onaran sütun, derleme `3bebcf9`; 03:28:40'ta başladı; A doğal, W ikinci dünya, B eski parkurlar). Bitince NAT_005 başlayacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `dd0cc9d` (birleştirme: `map_projection.py`, `terrain_hazards.py`, `map_projection.yaml`), `2a81bdc` (`EXP_TERRAIN_NAT_003.md` sonucu), `bd170e8` (`EXP_TERRAIN_NAT_005.md` ön kayıt).
+  - `feature/nav-map-progress` `e0c92e7`: `rover_navigation/src/map_frame_progress_checker.cpp`, `progress_checker_plugins.xml`, `CMakeLists.txt`, `package.xml`, `config/nav2_simulation.yaml`, `test/test_map_frame_progress_checker.cpp`.
+  - Repo dışı: `~/ika_r18_runs/nat005/run.sh`.
+  - Bu kayıtlar: `STATUS.md`, `ACTIVE_TASK.md`, `WORKLOG.md`, bu dosya.
+- Kararlar ve contract etkisi: hücre sütunu ön kayıtlı ölçütleri geçtiği için alındı. Contract, topic, frame ve güvenlik zinciri değişmedi. İlerleme denetçisi yalnız Nav2 sim parametresinde; ölçüt geçmeden `develop`'a girmeyecek.
+- Doğrulama: NAT_003 A 10 koşu + B 49 koşu (sonuç tablosu deney dosyasında); doğrulayıcılar 6/6; `terrain_hazards` 58/58; ilerleme denetçisi gtest 3/3; `colcon build` (IKA-wt-nat) temiz.
+- Çalıştırılmayanlar: NAT_005 koşuları (NAT_004'ten sonra); gerçek araç (fiziksel hareket yok); gerçek gezinti parametre profili (`nav2_simulation.yaml` dışı dosyalar) değiştirilmedi.
+- Git teslimi: `dd0cc9d`, `2a81bdc`, `bd170e8` ve bu kayıtlar `origin/develop`'ta. `feature/nav-map-progress` yerel/feature dalı, `develop`'ta değil.
+- Handoff ve bağımlılıklar: İlker ve Zeynep'in koduna dokunulmadı. GNSS füzyonu (düz alanda GLIM kayması) sahibin kararına bağlı.
+- Açık riskler ve TBD: taş eşiği / gövde altı açıklığı (0,15 / 0,10 m yer tutucu); düz alanda GLIM kayması; 60 m sabit harita sınırı (büyütmek bant hesabını 6,5 kat yavaşlatıyor, kayan harita tasarımı gerekir).
+- Sonraki adım: NAT_004 sonucu → ölçüt geçerse `feature/nav-cell-column-2` `develop`'a; ardından NAT_005 koşusu.
+
 ## 2026-12-12 20:57–2026-12-13 00:30 - NAT_003 A: zirve 6/6; taç ve bozuk sütun bulguları, kendini onaran sütun adayı (NAT_004); ikinci doğal dünya (orman, sıyırtı, eyer)
 
-- Kayıt durumu: IN_PROGRESS (NAT_003 aşama B ve ardından NAT_004 koşuyor).
+- Kayıt durumu: DONE (devamı 2026-12-13 00:30–03:31 kaydında).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (~19:05): "gelene kadar çalış, farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene. en başarılı ve gerçekçi sürüm için çalışalım. ama bir yeri düzeltirken başka yerleri bozmayalım".
