@@ -77,6 +77,8 @@ Doğal arazideki kilitlenmelerde araç az önce geçtiği bilinen zemine geri ç
 
 **Sıra:** NAT_012 (B dahil) bittikten hemen sonra otomatik başlar (`~/ika_r18_runs/nat013/chain.sh`).
 
+**Sıra:** NAT_012 (B dahil) bittikten hemen sonra otomatik başlar (`~/ika_r18_runs/nat013/chain.sh`).
+
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo, `bash ~/ika_r18_runs/nat013/run.sh` (A, W, B sırasıyla).
 
 ## Sonuç
