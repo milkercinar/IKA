@@ -65,4 +65,39 @@ EXP_TERRAIN_NAT_010 paketiyle (düzlem zemini, sütun düzeltmesi, State Lattice
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: 4 koşudan sonra durduruldu (2026-12-13 13:00), alınmadı.** A1'e ulaşılamaz hale geldi: 6/12; kalan 18 hedeften 17'si gerekirdi. Aynı tuzak iki koşuyu baştan kaybettirdi.
+
+**Kısmi aşama A** (12:35–13:00):
+
+| Koşu | Hedef | Not |
+|---|---|---|
+| `hills` 1 | 3/3 | NAT_008'de iki kez takıldığı yamadan geçti (sütun düzeltmesi) |
+| `mountain` 1 | 3/3 | |
+| `gullies` 1 | 0/3 | tuzak, aşağıda |
+| `rocky` 1 | 0/3 | tuzak, aşağıda |
+
+**Mekanizma ölçütleri** (4 koşu; karar için değil, bilgi):
+
+| Ölçüt | Eşik | 4 koşuda |
+|---|---|---|
+| A3: 0,15–0,20 / 0,20–0,25 m taş yakalama | ≥ %36 / ≥ %55 | %49 / %62 |
+| A4: 0,10–0,15 m taş yakalama | ≤ %25 | %15 |
+| A5: yüksek sütun ortancası | ≤ 5 (taban 48–49) | 3,5; 63–420 sütun aşağı kaydırıldı |
+| A6: en uzun sessiz takılma | 120 s içinde iptal/kurtarma | 5 s |
+
+**Tuzak** (`gullies` 1 ve `rocky` 1):
+- Araç bir engelin dibine sokuldu:
+  - `rocky` 1: 0,47 m kayanın yan yüzü merkezden 0,57 m'de; gövde kenarıyla arası ~0,18 m.
+  - `gullies` 1: dik (28°) duvarın dibi.
+- Gerçek araziyle hesap: tarama diliminde yalnız gerçek engel var. Eğimden gelen hayalet nokta yok; gövde içinde dilim noktası 0.
+- 2B tarama yan yüzü 1 m içinde engel işaretledi. Bundan sonra:
+  - RPP "collision ahead" verdi.
+  - BackUp iptal edildi.
+  - Lattice "Starting point in lethal space" verdi (19–21 kez).
+  - Yaklaşma planlayıcısı (NavFn) yol verdi, ama RPP yine çarpışma gördü.
+- 6 kurtarma turu bitti ve kalan hedefler 22'şer saniyede düştü.
+- NAT_008 `rocky` 2 de (NavFn ile) aynı yerin 2 m yakınında, aynı biçimde takılmıştı.
+
+**Sonraki adım:**
+- Tuzağın oluşumunu kayıtla görmek: canlı oturum, plan ve maliyet haritası kaydı.
+- Sonra düzeltme: global maliyet haritasında engel payının yayılımı, yani yolların engelden uzak geçmesi.
