@@ -10,7 +10,7 @@ world: natural_terrain_3          # own world file (natural_terrain_3.sdf) and m
 friction_mu: 1.0
 ground_size_m: 800.0
 textures: {enabled: false, px: 1024, tile_m: 4.0}
-truth:                          # identical to natural_terrain.yaml
+truth:                          # as natural_terrain.yaml, plus body_halfwidth_m
   grid_m: 0.5
   max_slope_deg: 22.0
   slope_smooth_m: 0.5
@@ -19,8 +19,11 @@ truth:                          # identical to natural_terrain.yaml
   summit_max_slope_deg: 10.0
   goal_max_dist_m: 26.0
   route_max_dist_m: 28.0
+  # 2026-12-13 (EXP_TERRAIN_NAT_012 W): goals and routes must fit the body, not a point: cells keep this much from
+  # any cell over max_slope_deg / near a rock (placeholder: padded hull half-width 0.486 m + margin). This world only.
+  body_halfwidth_m: 0.6
 terrains:
-  - name: ridge                 # a narrow crest with steep flanks on both sides: climb onto it and keep to it
+  - name: ridge                 # a crest with steep flanks on both sides: climb onto it and keep to it (sigma 7.0 m: the 5.5 m crest was too narrow for the body, NAT_012 W)
     origin: [0.0, 0.0]
     size_m: 90.0
     grid_m: 0.25
@@ -29,7 +32,7 @@ terrains:
     start: [-24.0, -4.0]
     start_flat_m: 3.0
     edge_taper_m: 14.0
-    massif: {height_m: 7.0, centre: [8.0, 0.0], sigma_m: [24.0, 5.5], yaw_deg: 8.0, warp_m: 2.0, warp_wavelength_m: 40.0}
+    massif: {height_m: 7.0, centre: [8.0, 0.0], sigma_m: [24.0, 7.0], yaw_deg: 8.0, warp_m: 2.0, warp_wavelength_m: 40.0}
     octaves: [[32, 0.035], [16, 0.04], [8, 0.04], [4, 0.04], [2, 0.045], [1, 0.035], [0.5, 0.03]]
     ridged_from_m: 16.0
     ridged_sign: 1.0

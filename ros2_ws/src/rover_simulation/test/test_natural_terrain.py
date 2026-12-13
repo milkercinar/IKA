@@ -115,3 +115,26 @@ def test_textured_variant_has_its_own_model_names(CONFIG, OUT):
     assert all(rel.split("/")[1].startswith("texn_") for rel in files)
     for inc in ET.fromstring(sdf).iter("include"):
         assert inc.find("uri").text.startswith("model://texn_")
+
+
+def test_ridge_goals_fit_the_body():
+    """natural_terrain_3 (2026-12-13, EXP_TERRAIN_NAT_012 W): with body_halfwidth_m the ridge summit is still the crest
+    top and every route point keeps the body half-width from ground steeper than the truth slope (point reachability
+    put the old summit at the edge of > 27 deg flanks)."""
+    cfg, out = WORLDS["natural_terrain_3.yaml"]
+    truth = cfg["truth"]
+    assert truth["body_halfwidth_m"] >= 0.486                      # padded hull half-width (nav2_simulation.yaml)
+    ridge = next(t for t in out[1]["terrains"] if t["name"] == "ridge")
+    g = out[3]["ridge"]
+    Z, step = g["heights"].astype(float), float(g["step"])
+    smooth = gen.gaussian_filter(Z, truth["slope_smooth_m"] / step)
+    gy, gx = np.gradient(smooth, step)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    summit = next(q for q in ridge["goals"] if q["name"] == "summit")
+    assert summit["z_m"] >= 0.9 * ridge["max_height_m"]            # the crest, not a knoll near the start
+    r = int(math.ceil(truth["body_halfwidth_m"] / step))
+    for goal in ridge["goals"]:
+        for x, y in goal["route"][1:-1]:
+            j, i = int(round((x - float(g["x0"])) / step)), int(round((y - float(g["y0"])) / step))
+            win = slope[i - r:i + r + 1, j - r:j + r + 1]
+            assert np.percentile(win, 90) <= truth["max_slope_deg"] + 3.0, (goal["name"], x, y)
