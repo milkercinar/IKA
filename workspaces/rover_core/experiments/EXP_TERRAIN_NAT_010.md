@@ -63,4 +63,21 @@ Paket bu üçünü birlikte sınar. Her parçanın kendi işini yaptığı ayrı
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: durduruldu, paket hakkında karar yok** (2026-12-13 12:33, yalnız 1 koşudan sonra). Yerine EXP_TERRAIN_NAT_011 geçer: aynı paket + harita çerçevesinde ilerleme denetçisi.
+
+**Ne oldu (`hills` 1, 12:00–12:33):**
+- Zirveye ulaşıldı (yaklaşık 4 dakika).
+- Geçiş hedefinde araç (25,0; -6,2) noktasında 0,111 m'lik bir taşa gövdesiyle oturdu. Simdeki gövde altı açıklığı 0,10 m.
+- 20+ dakika şöyle kaldı:
+  - gerçek konum hızı ~0 (`/sim/ground_truth/odometry`);
+  - palet odometrisi 0,4 m/s (`/sensors/odometry/wheel`);
+  - denetleyici 0,3 m/s ileri komut veriyordu;
+  - güvenlik kapıları açıktı (`/vehicle/status`).
+- Nav2'nin ilerleme denetçisi odom'a baktığı için hiç iptal olmadı, kurtarma da çalışmadı. Bu, NAT_003'teki sessiz takılmanın aynısı.
+- NAT_005'in adayı (harita çerçevesinde ilerleme denetçisi) bu durumu çözüyordu: A1 geçmişti, en uzun sessiz takılma 44 s. Pakette eksikti.
+
+**Mekanizma gözlemleri** (tek koşu, karar için değil):
+- Sütun düzeltmesi çalışıyor: koşu boyunca 131 sütun aşağı kaydırıldı.
+- Harita döngüsü normal.
+- Lattice planlayıcı canlı sistemde yüklendi ve yol verdi (`/plan` 20 pozlu, seyrek).
+- Kısmi test günlüğü kaydedilmedi; harita dökümleri `~/ika_r18_runs/nat010/a_hills_1/layers`.
