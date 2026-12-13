@@ -81,7 +81,7 @@ Doğal arazideki kilitlenmelerde araç az önce geçtiği bilinen zemine geri ç
 
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo, `bash ~/ika_r18_runs/nat013/run.sh` (A, W, B sırasıyla).
 
-**Değişiklik 1 (veri öncesi, 2026-12-13 15:24; ölçütler değişmez):** aday `e18152e` olarak yeniden kuruldu: `19dfe8c` + `develop` `9ee224d`.
+**Değişiklik 1 (veri öncesi, 2026-12-13 15:17, commit `ec7ae32`; ölçütler değişmez):** aday `e18152e` olarak yeniden kuruldu: `19dfe8c` + `develop` `9ee224d`.
 - Değişen tek şey test dünyası: `natural_terrain_3` hedefleri ve rotaları artık gövdeye sığıyor (`truth.body_halfwidth_m` 0,6).
 - `ridge` sırtı 7,0 m genişliğinde.
 - Neden: NAT_012 W'de `ridge` 0/6. Gövde genişliğiyle bakıldığında eski zirve ulaşılamazdı.
