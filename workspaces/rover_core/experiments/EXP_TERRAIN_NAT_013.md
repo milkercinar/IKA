@@ -92,4 +92,46 @@ Doğal arazideki kilitlenmelerde araç az önce geçtiği bilinen zemine geri ç
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: alınmadı** (2026-12-13 18:15). A1, A7 ve W1 düştü.
+
+**Aşama A** (16:02–17:44):
+
+| Ölçüt | Eşik | Sonuç | Durum |
+|---|---|---|---|
+| A1: doğal hedef | ≥ 23/30 | 20/30 (bu seride en yüksek) | düştü |
+| A2: zirve | ≥ 5/6 | 6/6 | geçti |
+| A3: 0,15–0,20 / 0,20–0,25 m taş yakalama | ≥ %36 / ≥ %55 | 128/234 = %55 / 65/88 = %74 | geçti |
+| A4: 0,10–0,15 m taş yakalama | ≤ %25 | %21 | geçti |
+| A4: uzak sürülmüş hücrede engel | ≤ 60 | 29 | geçti |
+| A5: yüksek sütun ortancası | ≤ 5 | 3,5 | geçti |
+| A6: en uzun sessiz takılma | 120 s içinde iptal/kurtarma | 63 s | geçti |
+| A7: kıpırdamadan düşen hedef | ≤ 2 | 5 | düştü |
+
+**Koşu başına hedef:**
+- `hills` 3, 3, 1.
+- `mountain` 3, 3, 3.
+- `gullies` 2, 0.
+- `rocky` 0, 2.
+
+Düşüş türleri: `collision` 7, `tilt_stop` 1, `other` 2.
+
+**Kaçış davranışı:**
+- `gullies` 1: 3/3 tamamlandı.
+- `rocky` 2: 2/3 tamamlandı; araç kurtulup kalan iki hedefi geçti.
+- `rocky` 1 ve `gullies` 2: 16 kaçışın 14'ü "newly covered lethal or unknown cell behind" ile reddedildi. O anda haritada aracın arkası boştu; muhtemel neden, LiDAR'ın kör bölgesinde kalan bayat 2B tarama işaretleri (NAT_014'te ele alınıyor).
+
+**Hedef çevresinde döngü:** lattice hedefe istenen yönle varmak için 2 m'lik yaylar çiziyor.
+- `hills` 1 zirve: 134 m, 423 s.
+- `hills` 3 zirve: 228 m, 700 s (rota 27 m).
+
+**Aşama W** (17:44–18:14; `natural_terrain_3` gövdeye sığan sürüm):
+- `ridge` 1/6, W1 düştü.
+  - Koşu 1: zirveye 7,5 m kala, lattice 22 kez yol bulamadı; dönüş başarılı.
+  - Koşu 2: zirveye 1,9 m kala, sırtın üstünde (z 6,98 m) takıldı.
+  - Sırta tırmanmak artık mümkün; son metrelerdeki manevra sorunlu.
+- `basin` 6/6.
+- `benches` 0/6: zirve basamak kenarlarıyla çevrili; test dünyası sorunu, açık.
+
+**B koşulmadı** (ön kayıttaki "erken durdurma yok" kuralından sapma; 18:15'te B'nin ilk testi başlamadan durduruldu).
+- Gerekçe: karar belirlenmişti (A1, A7, W1).
+- Bu adayın düzeltilmiş hali (NAT_014: kaçış öncesi yerel harita temizliği, yerinde dönüş cezası 1,0, geniş global pay) sıradaydı ve eski parkurlardaki gerileme verisini kendisi toplayacak.
