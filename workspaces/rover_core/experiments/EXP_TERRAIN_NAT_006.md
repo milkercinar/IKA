@@ -69,4 +69,25 @@ Ayrıca taşlara ve ağaçlara uzak olup aracın üstünden geçtiği hücrelerd
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: alınmadı** (2026-12-13 11:03). A1 ve A3 düştü. B aşaması kurala göre 11:03'te, ilk B testinin (`slopes`) başında durduruldu. Bu yüzden B verisi yok.
+
+**Aşama A** (08:43–11:03; 10 koşu, `eval_a.sh nat006`):
+
+| Ölçüt | Eşik | Sonuç | Durum |
+|---|---|---|---|
+| A1: 0,15–0,20 m taş yakalama | ≥ %45 | 64/218 = %29 | düştü |
+| A1: 0,20–0,25 m taş yakalama | ≥ %70 | 36/83 = %43 | düştü |
+| A2: zirve | ≥ 5/6 | 5/6 | geçti |
+| A3: taş/ağaçtan uzak, sürülmüş hücrede engel | ≤ 126 | 164 | düştü |
+| A3: 0,10–0,15 m taş yakalama | ≤ %25 | 22/245 = %9 | geçti |
+
+- `hills` 2'deki zirve düşüşü bir takılma (stall) ve ardından GLIM sıçraması.
+- Bilgi:
+  - Doğal hedef başarısı 16/30.
+  - Düşüş türleri: `collision` 11, `stall_timeout` 1, `glim_jump` 2. `gullies` iki koşuda da 3/3 çarpışma, yerel (4,3, 4,9) civarında.
+  - Harita döngüsü değişmedi.
+
+**Sonuç notu:**
+- Yükseklik çözünürlüğü (0,05 m) taş yakalamayı çok az artırdı (taban %24 → %29).
+- Darboğaz zemin modeli: eğim sınırlı zemin, hücre başına 0,168 m yükselebiliyor ve taşın kapladığı hücre kendi zemini oluyor.
+- Bu bulgu NAT_008'e (sağlam yerel düzlem zemini) götürdü.
