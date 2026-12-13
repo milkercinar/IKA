@@ -44,6 +44,11 @@ Sebep: `controller_server` ilerlemeyi odom çerçevesindeki konumla ölçüyor. 
   - İhlal: gezinme etkinken bir `pose sim` noktasından başlayıp ≥ 120 s boyunca o noktanın 0,3 m'si içinde kalan ve arada olay olmayan dönem.
 - Aracın sınaması, eski kodun NAT_003 kayıtlarıyla yapıldı: `mountain` 3/3 ihlal (1101–1748 s sessiz takılma), diğer 7 koşu temiz. Eski davranış A1'den düşüyor, beklendiği gibi.
 
+**Veri öncesi ek 2 (2026-12-13 05:27): aday `develop` üzerinde, aşama W üçüncü dünya.**
+- NAT_004 alınmadı (A1 4/6). Ön kayıttaki kurala göre aday, veri toplanmadan `develop` (`f9b5a65`) üzerine yeniden kuruldu: `feature/nav-map-progress-2`, commit **`dc85470`**. İçerik `e0c92e7` ile aynı (yalnız ilerleme denetçisi). Testler 63/63 (ilerleme denetçisi 3/3, `terrain_hazards`).
+- Aşama W (yalnız bilgi, kararı etkilemez): üçüncü doğal dünya (`ridge`, `basin`, `benches`) ×2. A'dan sonra, B'den önce koşulur.
+- A1, A2, B ölçütleri ve karar kuralı değişmedi.
+
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo. NAT_004 bittikten sonra koşulur.
 
 ## Sonuç

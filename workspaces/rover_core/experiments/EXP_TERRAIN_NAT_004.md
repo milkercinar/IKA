@@ -64,6 +64,30 @@ NAT_003 dökümlerinin çevrimdışı incelemesi ikinci bir durum gösterdi. Ağ
   - konum hatası.
 - Bu arazilerin ilk ölçümüdür; eşik sonradan konmaz.
 
-## Sonuç
+## Sonuç (2026-12-13; A 03:29–05:24) — **alınmadı** (A1 düştü)
 
-(koşudan sonra)
+Kayıtlar `~/ika_r18_runs/nat004` (`run.log`, `a_*`). Aday `3bebcf9`.
+
+**Aşama A (doğal arazi, 10 koşu):**
+
+| Koşu | Zirve | Bütün test | Not |
+|---|---|---|---|
+| `hills` 1 | ✓ | geçti | |
+| `hills` 2 | ✗ | düştü | 5 m sonra gerçekten dik bölgede (gerçek eğim medyanı 31°) kıstırıldı; planlayıcı yol bulamadı |
+| `hills` 3 | ✓ | düştü | üç hedef de tamam; en büyük yatış 28,3° (sınır 28°) |
+| `mountain` 1 | ✓ | geçti | NAT_003'te üç koşuda da olan taşa oturma yok |
+| `mountain` 2 | ✓ | düştü | üç hedef de tamam; en büyük yatış 28,1° |
+| `mountain` 3 | ✗ | düştü | zirve yolunda dik yamaçta (gerçek eğim medyanı 27°) kıstırıldı; harita kapısı ve "önde çarpışma" |
+| `gullies` 1 | ✓ | düştü | dönüşte NAT_001/003'teki dik vadi dudağı (433,9; 3,8) |
+| `gullies` 2 | ✗ | düştü | zirve yolunda erken düştü, sonra vadi cebinde 1800 s kaldı |
+| `rocky` 1 | ✓ | geçti | |
+| `rocky` 2 | ✓ | geçti | |
+
+- **A1: zirve 4/6** (`hills` + `mountain`; eşik ≥ 5/6, NAT_003 6/6). **Düştü.**
+- **A2:** dört takılmanın hiçbirinde aracın 3 m yakınında, zemini sütunun dışında kalmış hücre yok. Geçti. Taç altında zemini sütunun altında kalan hücre sayısı azaldı ama sıfırlanmadı (`gullies` 2: 187; NAT_003: 211–381).
+- Bütün test 4/10 (NAT_003: 3/10).
+- `hills` 2 ve `mountain` 3'teki kıstırılmanın sütunla ilgisi görülmedi: çevredeki ölümcül hücreler gerçek eğimi 27–31° olan yerler. Aday bu farkı yaratmış olabilir ya da koşudan koşuya değişim olabilir; bu deney ayırt edemiyor.
+
+**Karar:** A1 düştüğü için aday `develop`'a alınmadı. Aşama W (ikinci dünya) bilgi için koşuyor. Aşama B artık kararı değiştiremeyeceği için W bittikten sonra durdurulacak; böylece makine NAT_005'e geçiyor.
+
+NAT_005 ön kaydına göre, ilerleme denetçisi adayı veri toplanmadan `develop` üzerine yeniden kuruldu (`dc85470`).
