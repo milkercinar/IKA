@@ -44,7 +44,14 @@
           </Sequence>
           <Wait wait_duration="5"/>
           <!-- ADR 2026-12-10: EscapeBackUp refuses only cells the footprint newly covers (sıkışmadan kaçış). -->
-          <BackUp server_name="escape_backup" backup_dist="0.30" backup_speed="0.05"/>
+          <!-- EXP_TERRAIN_NAT_014: clear the local costmap right before the escape. Scan marks behind the dome-forward
+               LiDAR (its blind zone) are never ray-traced clear, so stale marks from earlier headings blocked the escape
+               (NAT_013 rocky 1 and gullies 2: 14 of 16 escapes refused while /mapping/traversability was free behind). The escape still refuses
+               lethal/unknown cells from the 3D map, and rover_vehicle's reverse map gate stays in force. -->
+          <Sequence name="ClearThenEscape">
+            <ClearEntireCostmap name="ClearLocalCostmap-Escape" service_name="local_costmap/clear_entirely_local_costmap"/>
+            <BackUp server_name="escape_backup" backup_dist="0.30" backup_speed="0.05"/>
+          </Sequence>
         </RoundRobin>
       </ReactiveFallback>
     </RecoveryNode>

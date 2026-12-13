@@ -147,8 +147,15 @@ protected:
         break;
       }
       const Pose2 pose{now.x + change * std::cos(now.yaw), now.y + change * std::sin(now.yaw), now.yaw};
-      if (!newly_covered_free(*costmap, footprint, start_, pose)) {
-        why = "newly covered lethal or unknown cell behind";
+      nav2_costmap_2d::MapLocation cell{0, 0};
+      unsigned char cost = 0;
+      if (!newly_covered_free(*costmap, footprint, start_, pose, nav2_costmap_2d::LETHAL_OBSTACLE, &cell, &cost)) {
+        // NAT_014 diagnosis: which cell (local costmap frame) and whether lethal (254) or unknown (255)
+        double wx = 0.0, wy = 0.0;
+        costmap->mapToWorld(cell.x, cell.y, wx, wy);
+        why = "newly covered lethal or unknown cell behind (cost " + std::to_string(static_cast<int>(cost)) +
+          " at " + std::to_string(wx) + ", " + std::to_string(wy) + "; rover " + std::to_string(now.x) + ", " +
+          std::to_string(now.y) + ")";
         return false;
       }
     }
