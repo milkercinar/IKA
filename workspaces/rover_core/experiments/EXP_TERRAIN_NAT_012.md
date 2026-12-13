@@ -118,7 +118,7 @@ NAT_011 (paket: düzlem zemini, sütun düzeltmesi, State Lattice, harita çerç
 - Gerekçe: kararın bütün ölçütleri belirlenmişti. Kaçış eklenmiş aday (NAT_013) sıradaydı ve kendi tam B verisini toplayacak. Kalan ~4,5 saatlik B bu aday için yeni karar bilgisi üretmeyecekti.
 - Eski parkurlardaki tam gerileme verisi NAT_013'ten gelecek.
 
-**Düzeltme (2026-12-13 16:40): çevrimdışı karşılaştırma geçersizdi.**
+**Düzeltme (2026-12-13 16:32, commit `745983c`): çevrimdışı karşılaştırma geçersizdi.**
 - Ne oldu: tezgâh betiği yalnız `ros2 run` sarmalayıcısını kapatıyordu. Önceki ayarların `planner_server`'ları ayakta kaldı ve aynı eylemi yanıtladı.
 - Hangi sonuçlar etkilendi: "engel payını genişletmek etkisiz" ve "`cost_penalty` 3 zirve yaklaşmasında 0,63 → 0,72 m" sonuçları.
 - Temiz tekrar (her süreç kendi grubunda, sonda grup olarak kapatılıyor; aynı harita, 25 çift + zirve yaklaşması):
