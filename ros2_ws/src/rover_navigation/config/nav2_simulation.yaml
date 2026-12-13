@@ -301,15 +301,32 @@ planner_server:
     use_sim_time: true
     expected_planner_frequency: 2.0
     planner_plugins: [GridBased, GridBasedApproach]
+    # EXP_TERRAIN_NAT_007 (candidate, 2026-12-13): Smac 2D A* instead of NavFn for both planners. NavFn traces its
+    # path back down a potential field; near steep lethal cells that trace broke ("Failed to create a plan from
+    # potential when a legal potential was found") in 14 of 30 natural runs (EXP_TERRAIN_NAT_003-005) and once gave
+    # a goal up. Smac 2D keeps the A* search tree and returns the path from it (no gradient trace); the same
+    # costmap, tolerances and unknown handling.
     GridBased:
-      plugin: nav2_navfn_planner/NavfnPlanner
+      plugin: nav2_smac_planner/SmacPlanner2D
       tolerance: 0.5
-      use_astar: true
+      downsample_costmap: false
+      downsampling_factor: 1
+      max_iterations: 1000000
+      max_on_approach_iterations: 1000
+      max_planning_time: 2.0
+      cost_travel_multiplier: 2.0
+      use_final_approach_orientation: false
+      smoother:
+        max_iterations: 1000
+        w_smooth: 0.3
+        w_data: 0.2
+        tolerance: 1.0e-10
       # The 3D map grows while driving: unobserved cells may be planned through
       # and are replanned once seen. Unobserved is never reported as free.
       allow_unknown: true
     # Operator goals only (navigate_to_pose.xml, EXP_NAV_002): when GridBased finds no path, plan to the reachable
-    # cell nearest the goal within this tolerance (NavFn searches the square around the goal). The rover drives as
+    # cell nearest the goal within this tolerance (NavFn searched the square around the goal; Smac 2D returns the
+    # searched cell nearest the goal within this radius, EXP_TERRAIN_NAT_007). The rover drives as
     # close as it can and looks again; reaching it is not success (GoalReached). Survey goals keep GridBased only:
     # a wider tolerance there broke flat-area surveys and the slope start (ADR 2026-11-29 R16 Dağ, item 5).
     # 5 m: a goal in the middle of a 1 m high 3 x 5 m platform (rough_terrain slopes) has its nearest reachable
@@ -319,10 +336,21 @@ planner_server:
     # create a plan from potential when a legal potential was found"): the approach failed and the rover gave
     # up 9.7 m from a pit-centre goal instead of driving to its nearest reachable ground (autonomy battery B5).
     GridBasedApproach:
-      plugin: nav2_navfn_planner/NavfnPlanner
+      plugin: nav2_smac_planner/SmacPlanner2D
       tolerance: 5.0
-      use_astar: false
+      downsample_costmap: false
+      downsampling_factor: 1
+      max_iterations: 1000000
+      max_on_approach_iterations: 1000
+      max_planning_time: 2.0
+      cost_travel_multiplier: 2.0
+      use_final_approach_orientation: false
       allow_unknown: true
+      smoother:
+        max_iterations: 1000
+        w_smooth: 0.3
+        w_data: 0.2
+        tolerance: 1.0e-10
 
 smoother_server:
   ros__parameters:
