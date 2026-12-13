@@ -4,6 +4,51 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-13 12:36–15:29 - NAT_011 durduruldu; NAT_012 A/W (kilitlenme deseni, dikey sıçrama); NAT_013 paket + kaçış sırada; dünya 3 gövdeye sığıyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_012 B koşuyor; NAT_013 otomatik sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durma ... ondan sonra devam et durmadan"
+- İstek ve kapsam: doğal arazide otonomi ve renk; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `0ab3e68`; NAT_011 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **NAT_011 durduruldu** (4 koşu, 6/12; `8899987`). Paket mekanizmaları geçti. `gullies` ve `rocky`'de araç bir engelin dibinde kilitlendi.
+  - **NAT_012** (paket + lattice `cost_penalty` 3,0, `ead98bb`; erken durdurma yok):
+    - A: hedef 19/30 (düştü), zirve 6/6, taş yakalama %47 / %75, sütun 4,5, sessiz takılma yok.
+    - A'da yanlış engel 133 (düştü). Bunun 119'u `hills` 1'de: dönüşte haritanın yükseklik düzeltmesi +0,49 m sıçradı (GLIM dikey kayması).
+    - W: 4/18 (`ridge` 0/6, `benches` 0/6, `basin` 4/6).
+    - B koşuyor (15:28'den beri).
+  - **Kilitlenme deseni:** eğik tarama dilimi engel yan yüzünü gövde payının içinde görüyor. RPP, BackUp ve planlayıcı hareket etmiyor; sonraki hedefler anında düşüyor. Bu `test_sim_nav_escape`'in tarif ettiği durum.
+    - Çare: kabul edilmiş ADR'deki EscapeBackUp. NAT_013 = paket + kaçış, `e18152e`.
+    - NAT_013, NAT_012 bitince otomatik başlar (`nat013/chain.sh`). Ön kayıt `d5991f6`, ek `ec7ae32` / `f30aac8`.
+  - **Test dünyası hataları:**
+    - `ridge` sırtı gövde için fazla dardı (nokta için ulaşılabilir). `develop` `9ee224d`: `truth.body_halfwidth_m` 0,6 ve sırt 7,0 m. Testler 21/21.
+    - `benches` zirvesi 0,3 m basamaklarla çevrili; harita bunları engel sayıyor. Açık.
+  - **Ön kayıt hatası:** NAT_007–012'de `test_sim_nav_escape` 2/2 ölçüt yazılmıştı; bu test `develop`'ta geçmiyor. NAT_013'te bilgi.
+  - **Çevrimdışı planlayıcı tezgâhı** (`scratchpad/lat2`; gerçek `planner_server` + kayıtlı harita): engel payını genişletmek etkisiz. `cost_penalty` 3 zirve yaklaşmasında engelden 0,63 → 0,72 m.
+  - Harita eşiğini 0,13 / 0,14 m'ye indirmek değerlendirildi; seçilmedi (sürülmüş hücrede yanlış engel 27 → 112 / 56).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `8899987`, `6a5983e`, `d5991f6`, `4c746a3`, `ec7ae32`, `f30aac8` (deney belgeleri), `9ee224d` (dünya 3 birleştirme), bu kayıtlar.
+  - `feature/natural-terrain-3-body` `671bca7`: `generate_natural_terrain.py` (`body_halfwidth_m`), `natural_terrain_3.yaml`, `test_natural_terrain.py`.
+  - `feature/nav-natural-bundle` `ead98bb` (`cost_penalty` 3,0); `feature/nav-natural-bundle-2` `19dfe8c` (EscapeBackUp), `e18152e`.
+  - Repo dışı: `~/ika_r18_runs/nat012`, `nat013/{run.sh,chain.sh}`, `natcolor/rocky` (canlı oturum, `coll_*.png`), `scratchpad/lat2` (planlayıcı tezgâhı), `nat008/tools/plane_eval_thr*.py`.
+- Kararlar ve contract etkisi:
+  - NAT_011 erken durduruldu ve kaydı yazıldı.
+  - NAT_012 ön kayıt gereği sonuna kadar koşuyor.
+  - EscapeBackUp ADR 2026-12-10 kapsamında.
+  - Dünya 3 değişikliği yalnız test dünyası; contract ve güvenlik zinciri değişmedi.
+- Doğrulama: NAT_011 4 koşu; NAT_012 A 10 + W 6 koşu; paket-2 birim testleri 73/73; dünya testleri 21/21; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_012 B sürüyor; NAT_013 sırada; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - GLIM dikey sıçramasının map_projection'a benimsetilmesi (+0,49 m) hayalet engel üretiyor.
+  - `benches` hedefleri basamaklar yüzünden ulaşılamaz olabilir.
+  - Yan eğimde palet kayması.
+  - Gully ağzında gölge kapanması.
+- Sonraki adım: NAT_012 B sonucu; NAT_013 A/W/B değerlendirmesi (A7 kilitlenme ≤ 2).
+
 ## 2026-12-13 11:09–12:36 - NAT_008 mekanizma geçti, hedef düştü; sabit sütun hatası; NAT_010 durduruldu; NAT_011 paketi koşuyor
 
 - Kayıt durumu: IN_PROGRESS (NAT_011 koşuyor).

@@ -1,5 +1,25 @@
 # Worklog - Rover Core
 
+## 2026-12-13 12:36–15:29 - NAT_011 durduruldu; NAT_012 A/W (kilitlenme deseni, dikey sıçrama); NAT_013 paket + kaçış sırada; dünya 3 gövdeye sığıyor
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "tamam devam et durma"
+- Çalışan: Oğuzhan Elmas
+- **NAT_011 durduruldu** (4 koşu, 6/12; `8899987`). Paket mekanizmaları geçti. `gullies` ve `rocky`'de araç bir engelin dibinde kilitlendi.
+- **NAT_012** (paket + lattice `cost_penalty` 3,0, `ead98bb`; erken durdurma yok):
+  - A: hedef 19/30 (düştü), zirve 6/6, taş yakalama %47 / %75, sütun 4,5, sessiz takılma yok.
+  - A'da yanlış engel 133 (düştü). Bunun 119'u `hills` 1'de: dönüşte haritanın yükseklik düzeltmesi +0,49 m sıçradı (GLIM dikey kayması).
+  - W: 4/18 (`ridge` 0/6, `benches` 0/6, `basin` 4/6).
+  - B koşuyor (15:28'den beri).
+- **Kilitlenme deseni:** eğik tarama dilimi engel yan yüzünü gövde payının içinde görüyor. RPP, BackUp ve planlayıcı hareket etmiyor; sonraki hedefler anında düşüyor. Bu `test_sim_nav_escape`'in tarif ettiği durum.
+  - Çare: kabul edilmiş ADR'deki EscapeBackUp. NAT_013 = paket + kaçış, `e18152e`.
+  - NAT_013, NAT_012 bitince otomatik başlar (`nat013/chain.sh`). Ön kayıt `d5991f6`, ek `ec7ae32` / `f30aac8`.
+- **Test dünyası hataları:**
+  - `ridge` sırtı gövde için fazla dardı (nokta için ulaşılabilir). `develop` `9ee224d`: `truth.body_halfwidth_m` 0,6 ve sırt 7,0 m. Testler 21/21.
+  - `benches` zirvesi 0,3 m basamaklarla çevrili; harita bunları engel sayıyor. Açık.
+- **Ön kayıt hatası:** NAT_007–012'de `test_sim_nav_escape` 2/2 ölçüt yazılmıştı; bu test `develop`'ta geçmiyor. NAT_013'te bilgi.
+- **Çevrimdışı planlayıcı tezgâhı** (`scratchpad/lat2`; gerçek `planner_server` + kayıtlı harita): engel payını genişletmek etkisiz. `cost_penalty` 3 zirve yaklaşmasında engelden 0,63 → 0,72 m.
+- Harita eşiğini 0,13 / 0,14 m'ye indirmek değerlendirildi; seçilmedi (sürülmüş hücrede yanlış engel 27 → 112 / 56).
+
 ## 2026-12-13 11:09–12:36 - NAT_008 mekanizma geçti, hedef düştü; sabit sütun hatası; NAT_010 durduruldu; NAT_011 paketi koşuyor
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat: "tamam devam et durma"
