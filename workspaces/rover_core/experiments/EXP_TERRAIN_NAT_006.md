@@ -56,6 +56,15 @@ Ayrıca taşlara ve ağaçlara uzak olup aracın üstünden geçtiği hücrelerd
 - Biri düşerse girmez.
 - İkinci deneme en fazla bir kez yapılır, yalnız bağımsız bir altyapı hatası için. Bellek yetmezliği ve saat sıçraması bağımsız sayılmaz.
 
+**Veri öncesi ek (2026-12-13 08:00): ek gerekçe ve bilgi ölçüsü; ölçütler değişmedi.**
+- NAT_005 alınmadı. Aday `develop` üzerinde kaldığı için yeniden kurulmadı.
+- NAT_003–005'te en sık düşüş türü RPP "önde çarpışma" (24 hedef).
+- `develop` ile koşulan `mountain` renk oturumu (`~/ika_r18_runs/natcolor/mountain`, maliyet haritası kaydı, `collision_view.py`) mekanizmayı gösterdi:
+  - Yerel maliyet haritasında aracın burnunda 2D taramadan gelen küçük bir ölümcül leke var. Lekenin 0,26–0,42 m yakınında 0,16 m ve 0,17 m'lik taşlar duruyor.
+  - Tarama dilimi 0,15 m'nin üstünü engel sayıyor. 3D harita aynı taşları 0,1 m dilim yüzünden "pürüz" saydığı için planlayıcı yolu taşın üstünden çiziyor, RPP de duruyor.
+  - 0,05 m dilimle iki algılayıcı aynı taşa aynı kararı vermeli.
+- Bilgi (karar dışı): koşu başına "detected collision ahead" ve "Controller patience exceeded" sayısı; `classify.py` düşüş türleri. NAT_005 aşama A ile karşılaştırılacak.
+
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo. NAT_005 bittikten sonra koşulur.
 
 ## Sonuç
