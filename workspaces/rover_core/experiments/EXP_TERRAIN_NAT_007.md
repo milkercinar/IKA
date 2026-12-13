@@ -43,6 +43,8 @@ Smac 2D aynı maliyet haritasında A* araması yapıyor ve yolu arama ağacında
 
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo. NAT_006 bittikten sonra koşulur.
 
+**Değişiklik 1 (veri öncesi, 2026-12-13 11:03; ölçütler değişmez):** sıra. NAT_008 (sağlam düzlem zemini) en büyük düşüş türünü doğrudan hedeflediği için NAT_006'dan sonra önce o koşulur. NAT_008 alınırsa bu aday, veri toplanmadan `develop`'un yeni ucuna yeniden kurulur ve commit buraya yazılır.
+
 ## Sonuç
 
 (koşudan sonra)
