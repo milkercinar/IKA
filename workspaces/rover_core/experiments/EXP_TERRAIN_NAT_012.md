@@ -73,4 +73,38 @@ NAT_011 (paket: düzlem zemini, sütun düzeltmesi, State Lattice, harita çerç
 
 ## Sonuç
 
-(koşudan sonra)
+**A ve W** (13:29–15:28). B koşuyor; karar B'den sonra yazılır. A1, A4 ve W1 düştüğü için paket bu deneyle `develop`'a giremez.
+
+| Ölçüt | Eşik | Sonuç | Durum |
+|---|---|---|---|
+| A1: doğal hedef | ≥ 23/30 | 19/30 | düştü |
+| A2: zirve | ≥ 5/6 | 6/6 | geçti |
+| A3: 0,15–0,20 / 0,20–0,25 m taş yakalama | ≥ %36 / ≥ %55 | 106/227 = %47 / 65/87 = %75 | geçti |
+| A4: 0,10–0,15 m taş yakalama | ≤ %25 | %16 | geçti |
+| A4: uzak sürülmüş hücrede engel | ≤ 60 | 133 (119'u `hills` 1) | düştü |
+| A5: yüksek sütun ortancası | ≤ 5 | 4,5 | geçti |
+| A6: en uzun sessiz takılma | 120 s içinde iptal/kurtarma | 34 s | geçti |
+| W1: `ridge` | ≥ 3/6 | 0/6 | düştü |
+
+**Koşu başına hedef:**
+- `hills` 2, 2, 3.
+- `mountain` 3, 3, 3.
+- `gullies` 0, 0.
+- `rocky` 2, 1.
+- W: `ridge` 0, 0; `basin` 1, 3; `benches` 0, 0.
+
+**Düşüş nedenleri:**
+- **`hills` 1 dönüşü — yükseklik kaydı:**
+  - 383–398 s'de GLIM dikey kaydı. Yükseklik kaydı önce kazançla izledi; ofset -0,11 → -0,37 m.
+  - Bu arada yeni zemin çapaları kaymış yükseklikte yazıldı.
+  - Sonra -0,49 m'lik artık, 20 tarama boyunca sürdüğü için "gerçek sıçrama" sayılıp benimsendi.
+  - Haritada iki zemin katmanı oluştu: başlangıç bölgesinde, sürülmüş 119 hücre engel oldu.
+- **`hills` 2 dönüşü:** 15° yan eğimde palet kayması. Harita çerçevesinde ilerleme yok; çevrede ölümcül hücre yok. NAT_006 `hills` 2 de aynı noktadaydı.
+- **`gullies` 1:** vadi ağzında gölge şeridi (97 hücre). Araç dudağa güneye bakarak yaklaştı; dudağın ötesi görünmedi.
+- **`gullies` 2:** zirveye 6 m kala, 20° tırmanışta sağdaki basamak kenarının dibinde kilitlendi.
+- **`rocky` 2:** zirveden 1,7 m sonra sabit tuzak (NAT_006, NAT_008'de de aynı nokta). Önde 0,151 m'lik taş (haritada sınırda, taramada engel), arkada kaya.
+- **`ridge`:** sırt gövde için fazla dardı; lattice 21 kez yol bulamadı. Test dünyası düzeltildi (`develop` `9ee224d`).
+- **`benches`:** zirve 0,3 m basamak kenarlarıyla çevrili, en dik nokta 36,7°. Harita bunları engel sayıyor; araç zirvenin 0,67–0,74 m yanında kaldı. Test dünyası sorunu; açık.
+- **Ortak kilitlenme deseni** (`status 6` ve ≤ 0,5 m sürülen hedefler: A'da 4, W'de 5): engel gövde payının içinde; RPP, BackUp ve planlayıcı hareket etmiyor. NAT_013'te EscapeBackUp eklendi.
+
+**B:** (koşuyor)
