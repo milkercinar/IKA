@@ -107,4 +107,13 @@ NAT_011 (paket: düzlem zemini, sütun düzeltmesi, State Lattice, harita çerç
 - **`benches`:** zirve 0,3 m basamak kenarlarıyla çevrili, en dik nokta 36,7°. Harita bunları engel sayıyor; araç zirvenin 0,67–0,74 m yanında kaldı. Test dünyası sorunu; açık.
 - **Ortak kilitlenme deseni** (`status 6` ve ≤ 0,5 m sürülen hedefler: A'da 4, W'de 5): engel gövde payının içinde; RPP, BackUp ve planlayıcı hareket etmiyor. NAT_013'te EscapeBackUp eklendi.
 
-**B:** (koşuyor)
+**B** (15:28–16:02): `slopes` 1/3. Koşu 1 geçti; koşu 2 ve 3'te `e_30deg_top` düştü.
+- Test, aracın 30°'lik rampanın ulaşılabilir en yakın noktasına 4,5 m içinde varmasını bekliyor. Araç 7,73 / 7,84 m'de kaldı; 42–50 s sonra `status 6`.
+- Nedeni aynı kilitlenme: 25° rampanın üstünden sonraki hedefe geçerken RPP "collision ahead" verdi, BackUp "Collision Ahead - Exiting DriveOnHeading" ile reddetti.
+- `slopes` ölçütü (≥ 4/5) tutamaz hale geldi.
+
+**Karar: alınmadı** (2026-12-13 16:02). A1, A4, W1 ve B `slopes` düştü.
+
+**Ön kayıttan sapma:** ön kayıtta "erken durdurma yok" yazıyordu. B 16:02'de, `slopes` 3'ten sonra durduruldu.
+- Gerekçe: kararın bütün ölçütleri belirlenmişti. Kaçış eklenmiş aday (NAT_013) sıradaydı ve kendi tam B verisini toplayacak. Kalan ~4,5 saatlik B bu aday için yeni karar bilgisi üretmeyecekti.
+- Eski parkurlardaki tam gerileme verisi NAT_013'ten gelecek.

@@ -88,6 +88,8 @@ Doğal arazideki kilitlenmelerde araç az önce geçtiği bilinen zemine geri ç
 - Gezinme kodu `19dfe8c` ile aynı.
 - W1 (`ridge` ≥ 3/6) aynen kalır. Yeni dünyada taban yok; NAT_012 W bilgi olarak eski dünyadadır.
 
+**Not (16:02, veri öncesi):** NAT_012 B'si erken durduruldu (gerekçe NAT_012 belgesinde). NAT_013 zincir yerine 16:02'de elle başlatıldı (`run.sh`, aday `e18152e`). Ölçütler değişmez.
+
 ## Sonuç
 
 (koşudan sonra)
