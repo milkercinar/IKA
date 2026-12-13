@@ -1,5 +1,26 @@
 # Worklog - Rover Core
 
+## 2026-12-13 06:40–08:45 - NAT_005 alınmadı; doğal arazide renk oturumları; "önde çarpışma" mekanizması (taş tutarsızlığı, dar sırt); NAT_006 koşuyor
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat (~05:45): "onay beklemeden devam et ... en iyi çalışan sürümü çıkarmalıyız"
+- Çalışan: Oğuzhan Elmas
+- **EXP_TERRAIN_NAT_005 alınmadı** (sonuç `e2de29f`):
+  - A1 geçti: sessiz takılma kalmadı (en uzunu 44 s; NAT_003'te 1101–1748 s).
+  - A2 düştü: zirve 4/6. `mountain` 1'in zirve düşüşünde ilerleme iptali yok; düşüş `develop`'un planlayıcı/denetleyici mekanizmasından.
+  - B başlamadan durduruldu.
+- **Doğal arazide renk oturumları** (`develop` `f274a76`; `~/ika_r18_runs/natcolor/<arazi>/*.png`, maliyet haritası kayıtları):
+  - Renk: ağaç taçları yeşil, gövdeler kahverengi, taşlar gri, zemin dokulu. Kusurlar: uzak kenarlarda ışın biçimli saçaklar, ağaç kenarlarında birkaç beyaz benek.
+  - Hedefler:
+    - `hills` 3/3.
+    - `mountain` 1/3 (zirve ve geçiş düştü).
+    - `ridge` 0/3.
+    - `basin` 2/3: kratere iniş başarılı, çıkış düştü.
+- **"Önde çarpışma"nın mekanizması bulundu** (`collision_view.py`):
+  - `mountain` ve `basin`: 2D tarama 0,16–0,17 m taşları engel görüyor, 3D harita "pürüz" sayıyor. Global plan taşın içinden geçiyor, RPP duruyor. NAT_006 (0,05 m dilim) bunu doğrudan hedefliyor; veri öncesi ek `06a1b39`.
+  - `ridge`: dik yanlar arasındaki koridor ~1–1,5 m; dönüşte ayak izinin köşeleri ölümcül hücrelere değiyor. Yönü ve ayak izini bilen bir planlayıcı gerekir (Smac State Lattice; 0,2 m'lik hareket ilkeleri üretilmeli).
+- **Smac 2D adayı hazır** (`feature/nav-smac2d` `4ccedf7`): NavFn'in "legal potential" hatasını kaldırır; planlayıcı sunucusunda yüklendiği denendi. NAT_007 olarak NAT_006'dan sonra.
+- Koşuyor: **EXP_TERRAIN_NAT_006** (08:43'ten beri).
+
 ## 2026-12-13 05:28–06:28 - Sahip kararları bana bıraktı: taş ölçümü (NAT_006), yan eğim, GNSS, harita; NAT_005 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat (~05:45): "onay beklemeden devam et ... en iyi çalışan sürümü çıkarmalıyız"

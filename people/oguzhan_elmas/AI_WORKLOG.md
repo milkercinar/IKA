@@ -4,9 +4,46 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-13 06:40–08:45 - NAT_005 alınmadı; doğal arazide renk oturumları; "önde çarpışma" mekanizması (taş tutarsızlığı, dar sırt); NAT_006 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_006 koşuyor; sırada NAT_007 Smac 2D).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~05:45): "benden onay beklemeden devam et. en iyi çalışan sürümü çıkarmalıyız ... farklı arazilerde otonomi de lidar renklendirme de en iyi olmalı ... simülasyondan ss alıp inceleyebilirsin".
+- İstek ve kapsam: doğal arazide otonomi ve renklendirme; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `f274a76`; NAT_005 A koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_005 alınmadı** (sonuç `e2de29f`):
+    - A1 geçti: sessiz takılma kalmadı (en uzunu 44 s; NAT_003'te 1101–1748 s).
+    - A2 düştü: zirve 4/6. `mountain` 1'in zirve düşüşünde ilerleme iptali yok; düşüş `develop`'un planlayıcı/denetleyici mekanizmasından.
+    - B başlamadan durduruldu.
+  - **Doğal arazide renk oturumları** (`develop` `f274a76`; `~/ika_r18_runs/natcolor/<arazi>/*.png`, maliyet haritası kayıtları):
+    - Renk: ağaç taçları yeşil, gövdeler kahverengi, taşlar gri, zemin dokulu. Kusurlar: uzak kenarlarda ışın biçimli saçaklar, ağaç kenarlarında birkaç beyaz benek.
+    - Hedefler:
+      - `hills` 3/3.
+      - `mountain` 1/3 (zirve ve geçiş düştü).
+      - `ridge` 0/3.
+      - `basin` 2/3: kratere iniş başarılı, çıkış düştü.
+  - **"Önde çarpışma"nın mekanizması bulundu** (`collision_view.py`):
+    - `mountain` ve `basin`: 2D tarama 0,16–0,17 m taşları engel görüyor, 3D harita "pürüz" sayıyor. Global plan taşın içinden geçiyor, RPP duruyor. NAT_006 (0,05 m dilim) bunu doğrudan hedefliyor; veri öncesi ek `06a1b39`.
+    - `ridge`: dik yanlar arasındaki koridor ~1–1,5 m; dönüşte ayak izinin köşeleri ölümcül hücrelere değiyor. Yönü ve ayak izini bilen bir planlayıcı gerekir (Smac State Lattice; 0,2 m'lik hareket ilkeleri üretilmeli).
+  - **Smac 2D adayı hazır** (`feature/nav-smac2d` `4ccedf7`): NavFn'in "legal potential" hatasını kaldırır; planlayıcı sunucusunda yüklendiği denendi. NAT_007 olarak NAT_006'dan sonra.
+  - Koşuyor: **EXP_TERRAIN_NAT_006** (08:43'ten beri).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `e2de29f`, `44c8fba` (NAT_005 sonucu), `06a1b39` (NAT_006 ek), bu kayıtlar.
+  - `feature/nav-smac2d` `4ccedf7`: `nav2_simulation.yaml`, `package.xml`.
+  - Repo dışı: `~/ika_r18_runs/natcolor/{natlive.sh,chain.sh,collision_view.py,v_*.rviz}`, `~/ika_r18_runs/nat005/tools/{classify.py,footprint_hit.py}`.
+- Kararlar ve contract etkisi: NAT_005 adayı ön kayıtlı ölçüte göre alınmadı. Contract değişmedi. Smac 2D yalnız Nav2 sim parametresi; ölçüt geçmeden `develop`'a girmeyecek.
+- Doğrulama: NAT_005 A 10 koşu; 4 renk oturumu (12 hedef, 6 başarılı); Smac 2D eklenti yükleme denemesi; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_005 B (durduruldu); NAT_007 (sırada); gerçek araç.
+- Git teslimi: yukarıdaki `develop` commit'leri `origin/develop`'ta; `feature/nav-smac2d` `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: dar sırtta yön bilen planlayıcı gerekiyor (State Lattice, 0,2 m hareket ilkeleri); `basin` dış yamacı başlangıç düzlüğüne çok yakın; zirve sonucu koşudan koşuya çok değişiyor.
+- Sonraki adım: NAT_006 sonucu → NAT_007 (Smac 2D; gerekirse ilerleme denetçisiyle birlikte).
+
 ## 2026-12-13 05:28–06:28 - Sahip kararları bana bıraktı: taş ölçümü (NAT_006), yan eğim, GNSS, harita; NAT_005 başladı
 
-- Kayıt durumu: IN_PROGRESS (NAT_005 koşuyor; sırada renk oturumları ve NAT_006).
+- Kayıt durumu: DONE (devamı bir üstteki kayıtta).
 - İnsan sahibi: Oğuzhan Elmas
 - İşi yapan: Oğuzhan Elmas (AI)
 - Kişinin bu görevdeki rolü: owner. Talimat (~05:45): "hepsine daha iyi çalışacak şekilde karar ver. ama tankın gerçek yüksekliği bir süre yok. sen şimdilik mantıklı kararlar ver ... benden onay beklemeden devam et. en iyi çalışan sürümü çıkarmalıyız, bu sürümde farklı arazilerde otonomi de lidar renklendirme de en iyi olmalı".
