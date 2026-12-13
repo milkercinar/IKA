@@ -84,4 +84,46 @@ Ek: NAT_012'nin `cost_penalty` 3,0'ı geri alınır (dayanağı kirli bir karş�
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: alınmadı** (2026-12-13 20:29). A1, A4, A5 ve W1 düştü.
+
+**Aşama A** (18:15–19:55):
+
+| Ölçüt | Eşik | Sonuç | Durum |
+|---|---|---|---|
+| A1: doğal hedef | ≥ 23/30 | 19/30 | düştü |
+| A2: zirve | ≥ 5/6 | 6/6 | geçti |
+| A3: 0,15–0,20 / 0,20–0,25 m taş yakalama | ≥ %36 / ≥ %55 | 110/226 = %49 / 61/85 = %72 | geçti |
+| A4: 0,10–0,15 m taş yakalama | ≤ %25 | %22 | geçti |
+| A4: uzak sürülmüş hücrede engel | ≤ 60 | 123 (117'si `hills` 1) | düştü |
+| A5: yüksek sütun ortancası | ≤ 5 | 6,5 | düştü |
+| A6: en uzun sessiz takılma | 120 s içinde iptal/kurtarma | 68 s | geçti |
+| A7: kıpırdamadan düşen hedef | ≤ 2 | 1 (NAT_013'te 5) | geçti |
+
+- A4 notu: `hills` 1'de araç 0,111 m'lik taşa gövdeyle oturdu. Aynı taş NAT_010 `hills` 1 ve NAT_013 `hills` 3'te de aynı sonucu verdi; simdeki gövde altı açıklığı 0,10 m. Engeller bu sırada gövdenin altında oluştu.
+- A5 notu: kalan yüksek sütunlar (koşu başına 2–16) gerçek yüksek yüzeyleri de içeriyor (ağaç taçları). Bu koşularda 63–465 sütun aşağı kaydırıldı.
+
+**Koşu başına hedef ve kaçış** (kaçış çağrı / tamamlanan):
+
+| Koşu | Hedef | Kaçış |
+|---|---|---|
+| `hills` 1 | 1 | 4/2 |
+| `hills` 2 | 2 | 2/2 |
+| `hills` 3 | 3 | — |
+| `mountain` 1–3 | 3, 3, 3 | 1/1 |
+| `gullies` 1 | 1 | 4/2 |
+| `gullies` 2 | 1 | 6/4 |
+| `rocky` 1 | 2 | 3/3 |
+| `rocky` 2 | 0 | 6/6 |
+
+- Kaçış toplamı 26 çağrı, 20 tamamlandı (%77). NAT_013 `rocky` 1 + `gullies` 2'de bu oran 2/16'ydı.
+- Reddedilen kaçışlarda engel hücresi 3B haritadan geliyordu (maliyet 254, yerel harita temizlendikten sonra).
+- Döngü azaldı: `hills` 1 zirvesi 100 s / 30,6 m (NAT_013'te 423 s / 134 m).
+
+**Aşama W** (19:55–20:29): 9/18.
+- `ridge` 2/6, W1 düştü. İki koşuda da zirveye 2,8–7,8 m kala lattice yol bulamadı. Sırttaki ~2,5 m'lik koridorda tek bir basamak hücresi var; dönüşler başarılı.
+- `basin` 6/6.
+- `benches` 1/6. `benches` zirvesine ilk kez ulaşıldı.
+
+**B koşulmadı** (ön kayıttaki "erken durdurma yok" kuralından sapma; 20:29'da B'nin ilk testi başlamadan durduruldu).
+- Gerekçe: karar belirlenmişti. Develop'a aday olan, bu paketin hata düzeltmesi parçaları (NAT_015) sıradaydı ve kendi tam B verisini toplayacak.
+- Not: bu kural NAT_012–014'te üç kez çiğnendi. Bundan sonra bu kural yalnız gerçekten uygulanacaksa yazılacak.
