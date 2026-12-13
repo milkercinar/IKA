@@ -37,6 +37,13 @@ Sebep: `controller_server` ilerlemeyi odom çerçevesindeki konumla ölçüyor. 
 - Biri düşerse girmez.
 - İkinci deneme en fazla bir kez yapılır, yalnız bağımsız bir altyapı hatası için.
 
+**Veri öncesi ek (2026-12-13 03:33): A1 ölçüm aracı.**
+- `~/ika_r18_runs/nat005/tools/a1_eval.py`. Ölçüt aynı, yalnız nasıl sayılacağı yazıldı:
+  - Gezinme etkin: `bt_navigator` "Begin navigating" ile "Goal succeeded/failed/canceled" arası.
+  - Olay: `follow_path` iptali, `behavior_server` "Running <davranış>" ya da "Failed to make progress". Olay, kendinden önceki son `pose sim` satırının zamanına bağlanır.
+  - İhlal: gezinme etkinken bir `pose sim` noktasından başlayıp ≥ 120 s boyunca o noktanın 0,3 m'si içinde kalan ve arada olay olmayan dönem.
+- Aracın sınaması, eski kodun NAT_003 kayıtlarıyla yapıldı: `mountain` 3/3 ihlal (1101–1748 s sessiz takılma), diğer 7 koşu temiz. Eski davranış A1'den düşüyor, beklendiği gibi.
+
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo. NAT_004 bittikten sonra koşulur.
 
 ## Sonuç
