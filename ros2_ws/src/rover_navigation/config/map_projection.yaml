@@ -20,7 +20,8 @@ map_projection:
     cell_column_below_m: 5.0
     cell_column_span_m: 10.0
     # 2026-12-13 (NAT_008 hills 1): a column fixed below a high first return dropped every later ground return
-    # under it (43 cells unobserved for good, map gate stop; 60-420 such columns per natural run). It moves down
+    # under it (43 cells unobserved for good, map gate stop; NAT_003-008: 0-117, median 48 columns per natural run
+    # more than 5 m above their 9x9 neighbourhood). It moves down
     # when a return falls under it.
     cell_column_lowering: true
     max_range_m: 20.0            # points farther from the rover are ignored (beyond ~20 m ground is occluded
