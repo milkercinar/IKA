@@ -51,6 +51,30 @@ Sebep: `controller_server` ilerlemeyi odom çerçevesindeki konumla ölçüyor. 
 
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo. NAT_004 bittikten sonra koşulur.
 
-## Sonuç
+## Sonuç (2026-12-13; A 06:22–07:23) — **alınmadı** (A2 düştü)
 
-(koşudan sonra)
+Kayıtlar `~/ika_r18_runs/nat005` (`run.log`, `a_*`). Aday `dc85470`. Araçlar: `tools/a1_eval.py`, `tools/classify.py`.
+
+**Aşama A (doğal arazi, 10 koşu):**
+
+| Koşu | Zirve | Bütün test | Düşüş (`classify.py`) |
+|---|---|---|---|
+| `hills` 1 | ✓ | düştü | dönüş: 25° inişte gerçekten dik hücreler (gerçek eğim 27°) arasında RPP "önde çarpışma" |
+| `hills` 2, 3 | ✓ ✓ | geçti, geçti | — |
+| `mountain` 1 | ✗ | düştü | tırmanışın başında (136,0; 16,9): NavFn "legal potential" + RPP çarpışma sabrı; ilerleme iptali **0** |
+| `mountain` 2 | ✓ | geçti | — |
+| `mountain` 3 | ✗ | düştü | (134,7; 17,4): RPP çarpışma + 17 ilerleme iptali |
+| `gullies` 1, 2 | ✓ ✓ | düştü | geçiş ve dönüşte RPP çarpışma (bilinen vadi dudağı) |
+| `rocky` 1, 2 | ✓ ✓ | düştü | geçişte RPP çarpışma |
+
+- **A1: geçti.** Hiçbir koşuda 120 s sessiz takılma yok; en uzunu 44 s. NAT_003'te eski davranış üç koşuda 1101–1748 s sessiz kalmıştı.
+- **A2: zirve 4/6** (eşik ≥ 5/6). **Düştü.**
+- Bütün test 3/10 (NAT_003 3/10, NAT_004 4/10).
+
+**Değerlendirme:**
+- Kurtarma artık çalışıyor; sessiz takılma kalmadı. Ama araç erken pes ediyor: hızlı biten denemeler 6 tekrarlık kurtarma bütçesini kısa sürede bitiriyor.
+- `mountain` 1'deki zirve düşüşünde ilerleme iptali yok. Bu düşüş, adaysız NAT_004'teki kıstırılmalarla aynı mekanizma: NavFn gradyan izi + RPP ayak izi çarpışması.
+- Üç deneyde zirve: NAT_003 6/6, NAT_004 4/6, NAT_005 4/6. Zirve sonucu koşudan koşuya çok değişiyor; asıl zayıflık `develop`'un planlayıcı/denetleyici ikilisi.
+- 30 doğal koşuda (NAT_003–005) en sık düşüş türü "önde çarpışma": 24 hedef.
+
+**Karar:** A2 düştüğü için aday `develop`'a alınmadı. Aşama B kararı değiştiremeyeceği için başlamadan durduruldu. Aday (`feature/nav-map-progress-2`) planlayıcı düzeltmesiyle birlikte yeniden sınanacak.
