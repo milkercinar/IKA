@@ -23,7 +23,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, label, map_coordinates
+from scipy.ndimage import binary_erosion, gaussian_filter, label, map_coordinates
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 import yaml
@@ -267,6 +267,15 @@ def truth_goals(cfg, tcfg, ground, rocks, trees, start):
         ok &= np.hypot(X - x, Y - y) > r + clear
     for x, y, r, _ in trees:
         ok &= np.hypot(X - x, Y - y) > r + clear
+    # Optional (natural_terrain_3, 2026-12-13): the body is wider than a point. Truth-traversable cells keep
+    # body_halfwidth_m from every non-traversable cell, so a goal and its route fit the vehicle (NAT_012: the ridge
+    # summit sat at the edge of > 27 deg flanks, reachable for a point only). 0/absent = point reachability.
+    body = float(tcfg.get("body_halfwidth_m", 0.0))
+    if body > 0.0:
+        r = int(math.floor(body / step + 1e-9))
+        di, dj = np.mgrid[-r - 1:r + 2, -r - 1:r + 2]
+        disk = np.hypot(di, dj) * step <= body
+        ok = binary_erosion(ok, structure=disk, border_value=0)
     si, sj = int(round((start[1] - ys[0]) / step)), int(round((start[0] - xs[0]) / step))
     lab, _ = label(ok, structure=np.ones((3, 3)))
     if not lab[si, sj]:
