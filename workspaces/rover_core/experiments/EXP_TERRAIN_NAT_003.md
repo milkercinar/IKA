@@ -32,6 +32,28 @@ EXP_TERRAIN_NAT_002 aşama 1 düştü. Ama hiçbir düşüş adayın hedeflediğ
 
 **Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo, `IKA-wt-r12`.
 
-## Sonuç
+## Sonuç (2026-12-13; A 20:59–00:01, B 00:01–03:27) — **alındı** (`develop` `dd0cc9d`)
 
-(koşudan sonra)
+Kayıtlar `~/ika_r18_runs/nat003` (`run.log`, `a_*`, `b/runs.tsv`). Aday `b509183`.
+
+**Aşama A (doğal arazi, 10 koşu):**
+
+| Arazi | Zirve | Bütün test | Düşüşün türü |
+|---|---|---|---|
+| `hills` ×3 | 3/3 | 2/3 | 3. koşu: tek hatalı tarama (zeminden 12 m yukarıda) sütunları yanlış sabitledi; harita kapısı "görülmemiş zemin" |
+| `mountain` ×3 | 3/3 | 0/3 | üçü de zirveye 1,3 m uzaklıktaki 0,18 m taşa oturma; 3. koşuda taştan kayıp 4,8 m aşağıda kaldı |
+| `gullies` ×2 | 2/2 | 0/2 | geçiş hedefi yanında ağaç tacı altında zemini sütun dışında kalan hücreler (sahte engel); 2. koşu dönüşte dik vadi dudağı |
+| `rocky` ×2 | 2/2 | 1/2 | 2. koşu: düz başlangıç alanında GLIM kayması (map→base 1,57 m) |
+
+- **A1: zirve 6/6** (`hills` + `mountain`; eşik ≥ 3/6). Geçti.
+- **A2:** hiçbir takılma başlangıçtan > 5 m yukarıdaki gölgeden değil. Geçti.
+
+**Aşama B (eski parkurlar):**
+
+| Test | Sonuç | Eşik |
+|---|---|---|
+| `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach` | her biri 5/5 | ≥ 4/5 |
+| `ditch` ×3 | test çıkışı 0/3; zarf kuralıyla **3/3** (x−137 = 7,91 / 7,88 / 7,90; \|y−44\| = 0) | ≥ 2/3 |
+| `test_sim_survey` | 1/1 | 1/1 |
+
+**Karar:** A1, A2 ve B geçti. `cell_column` `develop`'a alındı (`dd0cc9d`, 2026-12-13 03:28). Kalan düşüş türleri için adaylar: NAT_004 (kendini onaran sütun) ve NAT_005 (harita çerçevesinde ilerleme). Taş eşiği, düz alanda GLIM ve 60 m harita sahibin kararını bekliyor.
