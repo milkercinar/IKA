@@ -296,11 +296,10 @@ global_costmap:
           raytrace_max_range: 6.0
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
-        # EXP_TERRAIN_NAT_014 (planning only; the local costmap that RPP and the behaviors check is unchanged): a wider,
-        # gentler cost slope keeps plans off obstacle flanks (offline, rocky summit approach 0.63 -> 0.72 m from lethal
-        # cells; median clearance 1.00 -> 1.17 m with rotation_penalty 1.0). Never lethal beyond the inscribed radius.
-        cost_scaling_factor: 2.0
-        inflation_radius: 1.6
+        # DIAGNOSIS (NAT_016 B negative 2/5, a_beyond_pit): back to the develop inflation to test whether the wider
+        # global inflation (2.0 / 1.6 m) closed the passage between the pit and the plateau boulder.
+        cost_scaling_factor: 3.0
+        inflation_radius: 1.0
       always_send_full_costmap: true
 
 planner_server:
