@@ -49,4 +49,32 @@ Açıklık fiziği değiştirdiği için asıl risk eski parkurlardır (basamak,
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: alınmadı** (2026-12-14 16:00). B'de `test_sim_survey` düştü; kural gereği A koşulmadı.
+
+**Aşama B** (12:15–16:00):
+
+| Test | Sonuç | Durum |
+|---|---|---|
+| `slopes` | 4/5 | geçti |
+| `mountain` | 5/5 | geçti |
+| `negative` | 5/5 | geçti |
+| `rough` | 5/5 | geçti |
+| `slippery` | 5/5 | geçti |
+| `plain` | 5/5 | geçti |
+| `mapping` | 5/5 | geçti |
+| `survey_lidar` | 5/5 | geçti |
+| `hazard_approach` | 5/5 (mesafe ihlali yok) | geçti |
+| `ditch` | zarf kuralıyla 3/3 (x−137 = 7,33 / 7,35 / 7,31) | geçti |
+| `test_sim_colorized_points` | geçti | geçti |
+| `test_sim_navigation` | geçti | geçti |
+| `test_sim_hazard` | geçti | geçti |
+| `test_sim_ramp_over` | 2/2 | geçti |
+| `test_sim_nav_escape` | 2/2 (bilgi; `develop` 0/2) | — |
+| `test_sim_survey` | düştü | **düştü** |
+
+- `slopes`: tek düşüş, kapanışta `parameter_bridge` çökmesi (-11). Sürüş geçmişti.
+- `test_sim_survey`: `r13-box-large` görevinde "body in keep-out after reaction 0.16 m2"; ölçüt 0. Önceki görevlerden kalan şüpheli tehlike bölgesinin (`inert_01` çevresi) kenarına şerit sonu dönüşünde gövde girdi.
+  - Kayıtlardaki önceki 27 `r13-box-large` koşusunda bu değer hep 0,00'dı. Bu ilk kez görüldü.
+  - Açıklık, dönüş dinamiğini değiştirmiş olabilir: 0,10 m'de gövde altı dönüşte zemine sürtüyordu.
+
+**Sonraki:** `diag020`, aynı adayla `test_sim_survey` ×3. İhlal tekrarlarsa açıklığın dönüşe etkisi incelenir. Tekrarlamazsa açıklık yeni bir ön kayıtla, survey tekrarıyla sınanır.
