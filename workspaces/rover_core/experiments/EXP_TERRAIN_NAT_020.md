@@ -78,3 +78,18 @@ Açıklık fiziği değiştirdiği için asıl risk eski parkurlardır (basamak,
   - Açıklık, dönüş dinamiğini değiştirmiş olabilir: 0,10 m'de gövde altı dönüşte zemine sürtüyordu.
 
 **Sonraki:** `diag020`, aynı adayla `test_sim_survey` ×3. İhlal tekrarlarsa açıklığın dönüşe etkisi incelenir. Tekrarlamazsa açıklık yeni bir ön kayıtla, survey tekrarıyla sınanır.
+
+**Tanı `diag020`** (2026-12-14 16:00–17:12; aynı aday, `test_sim_survey` ×3): 2/3 geçti.
+
+| Koşu | `r13-box-large` "body in keep-out after reaction" | Not |
+|---|---|---|
+| 1 | 0,00 m² | geçti |
+| 2 | 0,00 m² | geçti |
+| 3 | 0,48 m² | düştü; ayrıca `r13-box-small` `partial` |
+
+- 0,15 m açıklıkla 4 survey koşusunun 2'sinde gövde, tepki süresinden sonra şüpheli tehlike bölgesindeydi (0,16 ve 0,48 m²).
+- 0,10 m açıklıkla kayıtlı 27 koşuda bu hiç olmadı.
+- **Sonuç:** açıklık değişikliği, survey'de tehlike bölgesi kenarındaki dönüşleri güvenlik ölçütünü bozacak şekilde etkiliyor; bu haliyle alınamaz.
+- Muhtemel mekanizma (doğrulanmadı): 0,10 m'de gövde altı dönüşte zemine sürtüp dönüşü yavaşlatıyordu; 0,15 m'de yalnız paletler temas ediyor.
+- **Sonraki inceleme:** survey dönüşlerinde gerçek konum izi (savrulma, yarıçap) iki açıklıkla karşılaştırılacak. Gerekirse tehlike bölgesi tepki payı ya da sim palet sürtünmesi ayrı bir ön kayıtla ele alınacak.
+
