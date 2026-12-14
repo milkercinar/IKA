@@ -115,6 +115,8 @@ class MapProjection(Node):
         self.flank_slope = math.radians(param("flank_slope_deg", math.degrees(self.max_slope)))
         if not 0.0 < self.flank_slope <= self.max_slope:
             raise RuntimeError("map_projection needs 0 < flank_slope_deg <= max_slope_deg")
+        # NAT_022: cost at the flank slope; 1.0 = the flank band costs 99 flat (R16 behaviour)
+        self.flank_floor = float(param("flank_cost_floor", 1.0))
         self.rough_cost = param("rough_cost", 0.3)
         self.rough_min = param("rough_min_height_m", 0.10)
         self.self_box_min = np.array(param("self_box_min", [-0.7, -0.44, -0.09]))
@@ -570,8 +572,16 @@ class MapProjection(Node):
         # 2026-12-03: normalised to flank_slope_deg (the former lethal slope), so the cost below it is unchanged and
         # every cell from the flank slope up to the lethal slope costs 99.
         steep = np.clip((slope - self.slope_comfort) / max(self.flank_slope - self.slope_comfort, 1e-6), 0.0, 1.0)
-        cost = np.maximum(self.slope_cost_scale * slope / self.flank_slope + self.slope_steep_cost * steep,
-                          self.rough_cost * rough)
+        slope_cost = self.slope_cost_scale * slope / self.flank_slope + self.slope_steep_cost * steep
+        if self.flank_floor < 1.0:
+            # EXP_TERRAIN_NAT_022: grade the flank band. Every slope from flank_slope_deg to the lethal one cost 99, so
+            # the planner could not tell 19 deg from 26 deg and took near-lethal diagonals down the hills flank (5 of 5
+            # return failures at 12-21 deg roll and 15-21 deg pitch, NAT_015/017/018). Below the flank slope the cost
+            # is scaled by flank_floor (order kept); from the flank slope it rises from flank_floor to 0.99.
+            band = np.clip((slope - self.flank_slope) / max(self.max_slope - self.flank_slope, 1e-6), 0.0, 1.0)
+            slope_cost = np.where(slope < self.flank_slope, self.flank_floor * np.minimum(slope_cost, 1.0),
+                                  self.flank_floor + (0.99 - self.flank_floor) * band)
+        cost = np.maximum(slope_cost, self.rough_cost * rough)
         traversability = np.full(self.lowest.shape, -1, dtype=np.int8)
         traversability[ground_seen] = np.clip(np.round(cost[ground_seen] * 99), 0, 99).astype(np.int8)
         # R16: a cell becomes too steep at max_slope and is cleared only below max_slope - hysteresis.
