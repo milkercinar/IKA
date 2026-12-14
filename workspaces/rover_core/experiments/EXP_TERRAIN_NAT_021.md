@@ -57,4 +57,27 @@ Tehlike (6/6), tarama (69/69) ve contract testleri geçti. Açıklık değişikl
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: alınmadı** (2026-12-14 18:06). A3 (`gullies` ≥ 2/6) düştü: 0/6. Kural gereği B koşulmadı.
+
+**Aşama A** (17:12–18:05):
+
+| Ölçüt | Eşik | Sonuç | Durum |
+|---|---|---|---|
+| A1: doğal hedef | ≥ 18/30 | 22/30 | geçti |
+| A2: zirve | ≥ 5/6 | 6/6 | geçti |
+| A3: `gullies` hedefleri | ≥ 2/6 | 0/6 | düştü |
+| A6: en uzun sessiz takılma | 120 s içinde iptal/kurtarma | 53 s | geçti |
+| A7: kıpırdamadan düşen hedef | ≤ 3 | 0 (önceki deneylerde 1–5) | geçti |
+
+**Koşu başına hedef:**
+- `hills` 3, 3, 2: koşu 3 dönüşü bilinen yamaçta düştü.
+- `mountain` 3, 3, 3.
+- `rocky` 2, 3.
+- `gullies` 0, 0: `gullies` dışında 24'te 22.
+
+**`gullies` mekanizması** (çevrimdışı tezgâh, gerçek NavFn):
+- Başlangıç anındaki haritayla NavFn zirveye güneyden plan yapıyor (rota y −4…0).
+- Araç vadi ağzına güneye bakarak yaklaşınca dudağın ötesindeki ~20°'lik iniş görünmüyor. 1–4 m'lik yakın görüşte "gölge", yani olası çukur olarak ölümcül işaretleniyor (NAT_012 `gullies` 1: 97 gölge hücresi).
+- Planlayıcı kuzeydeki koridora dönüyor. Bu koridor bir nokta için geçilebilir, gövde için zirve tarafında çıkmaz.
+- Araç her NavFn koşusunda (NAT_015, 017, 018, 021) aynı yerde (dünya 432 / 5) sıkışıyor.
+- Bu adayla ilgisiz. R16 negatif engel (gölge) kuralının bilinçli ödünleşimi; güvenlik zincirine dokunduğu için ayrı bir tasarım konusu.
