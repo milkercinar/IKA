@@ -69,8 +69,11 @@ tracked_base:
     # ground_clearance_m + height_m == base_envelope.hull_height_m.
     length_m: 1.20
     width_m: 0.47
-    height_m: 0.386
-    ground_clearance_m: 0.10
+    height_m: 0.336
+    # Simulation placeholder until CAD/as-built. 2026-12-14 (Oğuzhan, 08:58: "açıklığı 15 cm yap"): 0.10 -> 0.15 m,
+    # equal to the map's obstacle threshold (map_projection obstacle_min_height_m 0.15). At 0.10 m, stones the map
+    # rates passable (0.10-0.15 m) high-centred the hull (a 0.111 m stone in hills: EXP_TERRAIN_NAT_010/013/014/016).
+    ground_clearance_m: 0.15
     mass_kg: 30.0
 sensor_mounts:
   # Pose of each sensor link relative to base_link: [x, y, z] metres, [roll, pitch, yaw] radians.
