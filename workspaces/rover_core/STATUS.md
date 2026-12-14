@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-13 15:29
+Son güncelleme: 2026-12-14 07:09
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,41 @@ Son güncelleme: 2026-12-13 15:29
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-14 07:09) — sahip: "tamam devam et, durma":
+  - **NAT_015** (hata düzeltmeleri, NavFn, eski zemin) alınmadı (`0ae511a`): A7 4 > 3. `mountain` zirvesindeki 0,183 m taşa gövdeyle oturma.
+  - **NAT_016** (bundle-3, State Lattice dahil) alınmadı (`50f65b3`):
+    - A geçti: 22/30, bu serinin en yükseği.
+    - B düştü: `negative` 2/5, `ditch` 0/3. `hazard_approach` 3'te gövde izi hendeğe girdi; base_link 0,32 m (kural ≥ 0,81 m).
+    - Mekanizma: lattice, dolgulu gövdeyi ölümcül hücrelerin bir hücre yakınına getirebiliyor. NavFn'in iç yarıçap ve maliyet eğrisi payı yok.
+    - Lattice ayrı bir tehlike payı olmadan alınamaz.
+    - B 06:11'de bilgi testleri bitmeden durduruldu; sapma yazıldı.
+  - **NAT_017** (hata düzeltmeleri + düzlem zemini, NavFn; `feature/nav-fixset-plane` `3698103`; ön kayıt `e346186`):
+    - **A geçti** (`90b609a`): 21/30, zirve 5/6, taş yakalama %42 / %76, sütun 3, sessiz takılma yok, kilitlenme 3.
+    - `rocky` 6/6: zirve tuzağı oluşmadı. `mountain` 9/9.
+    - W ve B koşuyor (07:08'den beri). B geçerse `develop`'a girer ve `sim-v0.6` adayı olur; `main`/etiket için sahip onayı gerekir.
+  - **Kalan tekrarlayan noktalar:**
+    - `gullies` başlangıcının kuzeydoğusundaki dar nokta (NavFn ile 0/6).
+    - `hills` başlangıcı yakınında yan eğim.
+    - Dönüşte GLIM kayması (`rocky`, 1,4–2,4 m).
+    - Gövde altı açıklığı (0,10 m) ile haritanın geçilebilir saydığı yükseklik (0,15 m) tutarsızlığı: sahip kararı.
+- Güncel (2026-12-13 20:30) — sahip: "tamam devam et, durma":
+  - **Doğal hedef seyri:** taban 16–21/30; NAT_012 19, NAT_013 20, NAT_014 19. Zirve hep 6/6. Mekanizma ölçütleri genelde geçiyor. 23/30 eşiği araziye özgü, tekrarlanan tuzaklar yüzünden tutmadı.
+  - **NAT_012** alınmadı (`2ad79bd`): B `slopes` 1/3 (kilitlenme). B erken durduruldu, sapma yazıldı.
+  - **NAT_013** (paket + EscapeBackUp) alınmadı (`cf49694`): A 20/30, A7 5. `rocky` 1 + `gullies` 2'de 16 kaçışın 14'ü reddedildi; aracın arkası haritada boştu.
+  - **NAT_014** (kaçış öncesi yerel harita temizliği, yerinde dönüş cezası 1,0, geniş global pay) alınmadı (`632678a`): A 19/30.
+    - Kaçış 26 çağrının 20'sinde tamamlandı; kıpırdamadan düşen hedef 5 → 1.
+    - Hedef çevresindeki döngüler kalktı: `hills` 1 zirvesi 423 s / 134 m → 100 s / 31 m.
+    - W 9/18 (`basin` 6/6, `ridge` 2/6, `benches` ilk kez 1/6).
+  - **Çevrimdışı tezgâh hatası düzeltildi** (`745983c`): eski `planner_server`'lar arkada kalıp yanıt veriyordu. NAT_012'nin `cost_penalty` 3,0 seçimi dayanaksız çıktı; temiz tekrarda engel payını genişletmek işe yarıyor.
+  - **Tekrarlayan tuzaklar** (bütün sürümlerde):
+    - `rocky` zirvesi yanında 0,151 m taş + arkada kaya.
+    - `gullies` dönüşünde koridor çıkışı.
+    - `hills`'te yan eğimde palet kayması.
+    - `hills`'te 0,111 m taşa gövdeyle oturma. Simdeki gövde altı açıklığı 0,10 m, haritanın geçilebilir saydığı yükseklik 0,15 m; bu tutarsızlık sahibe karar olarak sunulacak.
+  - **NAT_015 koşuyor** (20:29'dan beri): hata düzeltmeleri seti (`feature/nav-bugfix-set` `be07c63`; ön kayıt `0cf9090`).
+    - İçerik: sütun kaydırma, harita çerçevesinde ilerleme denetçisi, EscapeBackUp + öncesinde yerel harita temizliği. NavFn ve eğim sınırlı zemin değişmez.
+    - Ölçüt: gerileme yok (doğal ≥ 17/30, zirve ≥ 5/6) + mekanizma (sütun ≤ 5, sessiz takılma yok, kilitlenme ≤ 3) + tam B.
+  - **Ön kayıt dersi:** "erken durdurma yok" kuralı NAT_012–014'te üç kez çiğnendi; her biri belgede gerekçeli. Bundan sonra yalnız uygulanacaksa yazılacak.
 - Güncel (2026-12-13 15:29) — sahip: "tamam devam et durma":
   - **NAT_011 durduruldu** (4 koşu, 6/12; `8899987`). Paket mekanizmaları geçti. `gullies` ve `rocky`'de araç bir engelin dibinde kilitlendi.
   - **NAT_012** (paket + lattice `cost_penalty` 3,0, `ead98bb`; erken durdurma yok):
