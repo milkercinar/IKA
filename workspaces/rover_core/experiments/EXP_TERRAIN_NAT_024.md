@@ -1,0 +1,68 @@
+# EXP_TERRAIN_NAT_024: yakın görüş gölgesi yalnız 1.2 m içinde ölümcül (aday; güvenlik zinciri, alınması ADR ister)
+
+## Deney Başlığı
+
+`gullies` NAT_017, NAT_018 ve NAT_021'de 0/6. Mekanizma NAT_021'de çıkarıldı.
+
+Başlangıcın doğusunda 40–45°'lik bir vadi duvarı var (y −4…3). Gerçek arazi verisine göre temiz yol güneyden dolaşıyor (y ≈ −7). Güneye inen yamaç dışbükey bir dudakla başlıyor. Yere 0.59 m yükseklikteki LiDAR, dudağın ötesindeki iniş yamacını ancak dudağa 0.59 / tan(eğim) metreden yakınken görür:
+
+- 19°'de 1.7 m;
+- 23°'de 1.4 m.
+
+Bu yüzden 2–4 m'den bakıldığında iniş "gölge" (olası çukur) olarak ölümcül işaretleniyor ve çevresine negatif pay ekleniyor. Planlayıcı aracı dudağa hiç yaklaştırmıyor ve kuzeydeki dar, çıkmaz yamaç koridoruna gönderiyor.
+
+**Aday** `feature/nav-shadow-near` `5303c7a` (`develop` `b26a733` + yalnız bu değişiklik). Yeni parametre `shadow_lethal_range_m: 1.2`:
+
+- Gölge, `base_link`'e 1.2 m'den uzaksa gözlenmemiş zemin (−1) olarak yayımlanır ve negatif pay almaz.
+- Yakın görüşün tamamında algılanmaya ve hatırlanmaya devam eder. 1.2 m içine girince ölümcül olur.
+- Basamak, engel ve eğim kuralları değişmez. Gölge belleği ve görüş sektörü de aynı.
+
+**Çevrimdışı tezgâh** (gerçek `planner_server` + NavFn, global şişirme 3.0 / 1.0, NAT_021 `gullies` 1 dökümleri; zirve hedefine plan):
+
+| Döküm (aracın yeri) | `develop` | Aday |
+|---|---|---|
+| 25 (1.4, −1.8) | kuzey (y en fazla 5.9) | **güney** (y en az −5.6) |
+| 37 (1.2, 2.0) | kuzey | **güney** |
+| 61 ve 157 (araç zaten kuzeyde) | kuzey | kuzey (aynı) |
+
+Kuzey hedefi (`b_traverse`) iki durumda da kuzeyden planlanıyor. Tezgâhta uzak gölgenin pay halkası yaklaşık olarak çıkarıldı.
+
+**Güvenlik notu:** Bu, R16 negatif engel kuralını (güvenlik zinciri) gevşetir. Sonuç iyi bile olsa aday `develop`'a ancak sahibin kabul ettiği bir ADR ile girer. Deney yalnız kanıt toplar.
+
+**Kim:**
+- İnsan sahibi: Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas.
+- Mod: `SIMULATION_ONLY`. Belirti görülmeyen zemin güvenli, temiz ya da mayınsız sayılmaz.
+
+## Ön kayıt (bu dosyanın commit zamanı; koşudan önce, sonra değişmez)
+
+**Ölçüm araçları:** NAT_023 ile aynı (`live_eval.py`, `columns.py`, `a1_eval.py`, `classify.py`); hendek için `nat010/tools/ditch_envelope.sh`.
+
+**Aşama B (önce; eski parkurlar, gerileme yok; çukur, hendek ve uçurum burada sınanır):**
+- ×5, her biri **≥ 4/5 `PASSED`**: `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach`. `hazard_approach` sahibin mesafelerini denetler: çukur ≥ 0.92 m, hendek ≥ 0.81 m.
+- `ditch` ×3, zarf kuralıyla ≥ 2/3.
+- Birer kez geçer: `test_sim_survey`, `test_sim_colorized_points`, `test_sim_navigation`, `test_sim_hazard`.
+- `test_sim_ramp_over` ×2: **2/2**.
+- `test_sim_nav_escape` ×2: bilgi.
+
+**Aşama A (doğal arazi; NAT_023 ile aynı 10 koşu, ardından ek 2 `gullies` koşusu):**
+- A1 (gerileme yok): ilk 10 koşuda doğal hedef `SUCCEEDED` **≥ 19/30**.
+- A2: zirve **≥ 5/6**.
+- A3 (amaç): ilk 10 koşudaki `gullies` hedefleri **≥ 2/6** (NAT_017/018/021: 0/6).
+- A6: hiçbir koşuda ≥ 120 s sessiz takılma yok.
+- A7: kıpırdamadan düşen hedef **≤ 2**.
+- A8 (güvenlik, bilgi değil ölçüt): hiçbir doğal koşuda devrilme durdurması (|roll|/|pitch| ≥ 28°) yok.
+- Bilgi: ek `gullies` 3 ve 4 koşularının hedefleri, rotanın güneyden geçip geçmediği, düşüş türleri.
+
+**Karar:**
+- B'den biri düşerse A koşulmaz ve aday alınmaz.
+- B ve A geçerse aday `develop`'a doğrudan girmez. ADR taslağı hazırlanır ve sahibe sade bir karar maddesi olarak sunulur.
+- `ditch` yalnız zarf kuralıyla sayılır.
+- İkinci deneme en fazla bir kez yapılır, yalnız bağımsız bir altyapı hatası için.
+
+**Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo, `bash ~/ika_r18_runs/nat024/run.sh`.
+
+**Sıra:** EXP_SURVEY_009 bittikten sonra otomatik (`nat024/chain.sh`).
+
+## Sonuç
+
+(koşudan sonra)
