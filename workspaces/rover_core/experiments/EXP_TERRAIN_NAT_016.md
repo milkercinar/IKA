@@ -93,4 +93,38 @@ NAT_014'ün paketi (bundle-3) bu yüzden en güçlü aday, ama eski parkurlardak
 - `gullies` 3, 3: bu seride ilk 6/6.
 - `rocky` 1, 2: bilinen zirve sonrası tuzak.
 
-**B** (koşuyor):
+**Aşama W** (bilgi): 3/18.
+- `ridge` 0/6.
+- `basin` 2/6: koşu 1'de araç krater kenarı zirvesine 0,43 m yaklaştı; arkası gerçek ölümcül hücre olduğu için kaçış 7 kez doğru biçimde reddetti.
+- `benches` 1/6.
+
+**Aşama B** (23:30–06:11):
+
+| Test | Sonuç | Durum |
+|---|---|---|
+| `slopes` | 5/5 | geçti |
+| `mountain` | 5/5 | geçti |
+| `negative` | 2/5 | **düştü** |
+| `rough` | 5/5 | geçti |
+| `slippery` | 5/5 | geçti |
+| `plain` | 5/5 | geçti |
+| `mapping` | 5/5 | geçti |
+| `survey_lidar` | 4/5 | geçti |
+| `hazard_approach` | 4/5 | geçti, ama koşu 3'te güvenlik ihlali (aşağıda) |
+| `ditch` | 0/3 | **düştü** |
+
+- `negative`: 3 düşüşün hepsi `a_beyond_pit`. Araç, çukurla plato kayası arasındaki geçişte hedefe 2,6–3,4 m kala kaldı.
+- `hazard_approach` 3: gövde izi 127 örnekte hendeğin içine girdi; base_link hendeğe 0,32 m yaklaştı (sahibin kuralı ≥ 0,81 m).
+- `ditch`: lattice hendeğin karşısına hiç yol bulamadı. Hendek, akış/köprü kurallarıyla yüksek maliyetli ama geçilebilir sayılıyor; tam gövde denetimi geçişi kapalı görüyor.
+
+**Karar: alınmadı** (2026-12-14 06:11). B düştü (`negative`, `ditch`).
+
+**Mekanizma:**
+- Lattice, dolgulu gövdeyi ölümcül hücrelerin bir hücre yakınına kadar getirebiliyor.
+- NavFn ise merkezi iç yarıçap ve maliyet eğrisinin dışında tutuyor; sahibin tehlike mesafesi kuralları buna göre konmuştu.
+- Lattice, ayrı bir tehlike koruma payı (ör. negatif engeller için keep-out ya da planlama dolgusu) olmadan alınamaz.
+
+**Sapma:**
+- Ön kayıt "B'den biri düşerse kalan B testleri bilgi için koşulmaya devam eder" diyordu.
+- 06:11'de `test_sim_survey` 73. dakikasındayken B durduruldu. `survey`, `colorized_points`, `navigation`, `hazard`, `nav_escape`, `ramp_over` koşulmadı.
+- Gerekçe: lattice güvenlik kuralı nedeniyle elendi. Develop adayı NAT_017 (hata düzeltmeleri + düzlem zemini, NavFn) sıradaydı.
