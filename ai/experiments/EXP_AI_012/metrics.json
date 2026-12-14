@@ -1,0 +1,1357 @@
+{
+  "experiment": "EXP_AI_012",
+  "created_utc": "2026-12-14T17:22:29+00:00",
+  "terrains": {
+    "hills": {
+      "scans": 61,
+      "motion": {
+        "speed_mps": {
+          "n": 60,
+          "median": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_radps": {
+          "n": 60,
+          "median": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      },
+      "by_class": {
+        "person": {
+          "eligible_scans": 61,
+          "hits": 61,
+          "recall": 1.0,
+          "eligible_range_m": {
+            "n": 61,
+            "median": 4.611,
+            "mean": 4.611,
+            "p95": 4.611,
+            "max": 4.612
+          },
+          "support_share": 1.0,
+          "horizontal_error_m": {
+            "n": 61,
+            "median": 0.148,
+            "mean": 0.148,
+            "p95": 0.152,
+            "max": 0.153
+          },
+          "range_error_m": {
+            "n": 61,
+            "median": 0.133,
+            "mean": 0.132,
+            "p95": 0.137,
+            "max": 0.138
+          },
+          "range_bias_m": {
+            "n": 61,
+            "median": -0.133,
+            "mean": -0.132,
+            "p95": -0.128,
+            "max": -0.125
+          }
+        },
+        "backpack": {
+          "eligible_scans": 61,
+          "hits": 0,
+          "recall": 0.0,
+          "eligible_range_m": {
+            "n": 0
+          },
+          "support_share": null,
+          "horizontal_error_m": {
+            "n": 0
+          },
+          "range_error_m": {
+            "n": 0
+          },
+          "range_bias_m": {
+            "n": 0
+          }
+        }
+      },
+      "false_alarms": {
+        "count": 0,
+        "per_100_scans": 0.0,
+        "items": []
+      },
+      "edge_false_alarms": {
+        "count": 0,
+        "per_100_scans": 0.0,
+        "items": []
+      }
+    },
+    "rocky": {
+      "scans": 60,
+      "motion": {
+        "speed_mps": {
+          "n": 59,
+          "median": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_radps": {
+          "n": 59,
+          "median": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      },
+      "by_class": {
+        "person": {
+          "eligible_scans": 60,
+          "hits": 60,
+          "recall": 1.0,
+          "eligible_range_m": {
+            "n": 60,
+            "median": 5.452,
+            "mean": 5.452,
+            "p95": 5.452,
+            "max": 5.452
+          },
+          "support_share": 1.0,
+          "horizontal_error_m": {
+            "n": 60,
+            "median": 0.154,
+            "mean": 0.154,
+            "p95": 0.157,
+            "max": 0.16
+          },
+          "range_error_m": {
+            "n": 60,
+            "median": 0.138,
+            "mean": 0.138,
+            "p95": 0.142,
+            "max": 0.144
+          },
+          "range_bias_m": {
+            "n": 60,
+            "median": -0.138,
+            "mean": -0.138,
+            "p95": -0.135,
+            "max": -0.133
+          }
+        },
+        "backpack": {
+          "eligible_scans": 60,
+          "hits": 60,
+          "recall": 1.0,
+          "eligible_range_m": {
+            "n": 60,
+            "median": 3.506,
+            "mean": 3.506,
+            "p95": 3.506,
+            "max": 3.506
+          },
+          "support_share": 1.0,
+          "horizontal_error_m": {
+            "n": 60,
+            "median": 0.156,
+            "mean": 0.156,
+            "p95": 0.161,
+            "max": 0.164
+          },
+          "range_error_m": {
+            "n": 60,
+            "median": 0.156,
+            "mean": 0.156,
+            "p95": 0.161,
+            "max": 0.164
+          },
+          "range_bias_m": {
+            "n": 60,
+            "median": -0.156,
+            "mean": -0.156,
+            "p95": -0.152,
+            "max": -0.151
+          }
+        }
+      },
+      "false_alarms": {
+        "count": 0,
+        "per_100_scans": 0.0,
+        "items": []
+      },
+      "edge_false_alarms": {
+        "count": 0,
+        "per_100_scans": 0.0,
+        "items": []
+      }
+    },
+    "forest": {
+      "scans": 60,
+      "motion": {
+        "speed_mps": {
+          "n": 59,
+          "median": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "yaw_rate_radps": {
+          "n": 59,
+          "median": 0.0,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
+      },
+      "by_class": {
+        "person": {
+          "eligible_scans": 60,
+          "hits": 60,
+          "recall": 1.0,
+          "eligible_range_m": {
+            "n": 60,
+            "median": 5.452,
+            "mean": 5.452,
+            "p95": 5.452,
+            "max": 5.452
+          },
+          "support_share": 1.0,
+          "horizontal_error_m": {
+            "n": 60,
+            "median": 0.168,
+            "mean": 0.168,
+            "p95": 0.172,
+            "max": 0.175
+          },
+          "range_error_m": {
+            "n": 60,
+            "median": 0.14,
+            "mean": 0.14,
+            "p95": 0.145,
+            "max": 0.148
+          },
+          "range_bias_m": {
+            "n": 60,
+            "median": -0.14,
+            "mean": -0.14,
+            "p95": -0.135,
+            "max": -0.132
+          }
+        },
+        "backpack": {
+          "eligible_scans": 60,
+          "hits": 0,
+          "recall": 0.0,
+          "eligible_range_m": {
+            "n": 0
+          },
+          "support_share": null,
+          "horizontal_error_m": {
+            "n": 0
+          },
+          "range_error_m": {
+            "n": 0
+          },
+          "range_bias_m": {
+            "n": 0
+          }
+        }
+      },
+      "false_alarms": {
+        "count": 97,
+        "per_100_scans": 161.67,
+        "items": [
+          {
+            "class": "person",
+            "score": 0.628,
+            "scan": "scan_000.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "scan": "scan_000.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.63,
+            "scan": "scan_001.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "scan": "scan_001.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.602,
+            "scan": "scan_002.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.603,
+            "scan": "scan_003.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "scan": "scan_004.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "scan": "scan_005.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.602,
+            "scan": "scan_006.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "scan": "scan_006.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.602,
+            "scan": "scan_007.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.603,
+            "scan": "scan_008.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.403,
+            "scan": "scan_008.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.608,
+            "scan": "scan_009.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "scan": "scan_009.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "scan": "scan_010.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.402,
+            "scan": "scan_010.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.607,
+            "scan": "scan_011.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.607,
+            "scan": "scan_012.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "scan": "scan_013.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "scan": "scan_014.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "scan": "scan_014.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "scan": "scan_015.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "scan": "scan_016.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.4,
+            "scan": "scan_016.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.62,
+            "scan": "scan_017.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.406,
+            "scan": "scan_017.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.617,
+            "scan": "scan_018.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "scan": "scan_018.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.622,
+            "scan": "scan_019.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.404,
+            "scan": "scan_019.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.63,
+            "scan": "scan_020.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "scan": "scan_020.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.63,
+            "scan": "scan_021.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "scan": "scan_021.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.629,
+            "scan": "scan_022.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "scan": "scan_022.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.629,
+            "scan": "scan_023.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "scan": "scan_023.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.627,
+            "scan": "scan_024.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.403,
+            "scan": "scan_024.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.629,
+            "scan": "scan_025.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.404,
+            "scan": "scan_025.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.63,
+            "scan": "scan_026.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "scan": "scan_026.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "scan": "scan_027.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.608,
+            "scan": "scan_028.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "scan": "scan_029.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "scan": "scan_030.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "scan": "scan_031.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.603,
+            "scan": "scan_032.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "scan": "scan_032.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "scan": "scan_033.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "scan": "scan_033.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.603,
+            "scan": "scan_034.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "scan": "scan_034.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.608,
+            "scan": "scan_035.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.402,
+            "scan": "scan_035.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.609,
+            "scan": "scan_036.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "scan": "scan_036.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "scan": "scan_037.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.607,
+            "scan": "scan_038.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.609,
+            "scan": "scan_039.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.4,
+            "scan": "scan_039.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.608,
+            "scan": "scan_040.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.4,
+            "scan": "scan_040.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.607,
+            "scan": "scan_041.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "scan": "scan_042.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "scan": "scan_043.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "scan": "scan_043.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.618,
+            "scan": "scan_044.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.405,
+            "scan": "scan_044.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.625,
+            "scan": "scan_045.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.404,
+            "scan": "scan_045.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.631,
+            "scan": "scan_046.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.406,
+            "scan": "scan_046.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.629,
+            "scan": "scan_047.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "scan": "scan_047.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.628,
+            "scan": "scan_048.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.406,
+            "scan": "scan_048.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.628,
+            "scan": "scan_049.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.406,
+            "scan": "scan_049.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.632,
+            "scan": "scan_050.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.404,
+            "scan": "scan_050.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.631,
+            "scan": "scan_051.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.406,
+            "scan": "scan_051.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.63,
+            "scan": "scan_052.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.405,
+            "scan": "scan_052.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "scan": "scan_053.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.602,
+            "scan": "scan_054.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "scan": "scan_055.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "scan": "scan_056.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "scan": "scan_057.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "scan": "scan_058.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.4,
+            "scan": "scan_058.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "scan": "scan_059.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "scan": "scan_059.npz"
+          }
+        ]
+      },
+      "edge_false_alarms": {
+        "count": 97,
+        "per_100_scans": 161.67,
+        "items": [
+          {
+            "class": "person",
+            "score": 0.628,
+            "touches_edge": false,
+            "scan": "scan_000.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "touches_edge": false,
+            "scan": "scan_000.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.63,
+            "touches_edge": false,
+            "scan": "scan_001.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "touches_edge": false,
+            "scan": "scan_001.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.602,
+            "touches_edge": false,
+            "scan": "scan_002.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.603,
+            "touches_edge": false,
+            "scan": "scan_003.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "touches_edge": false,
+            "scan": "scan_004.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "touches_edge": false,
+            "scan": "scan_005.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.602,
+            "touches_edge": false,
+            "scan": "scan_006.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "touches_edge": false,
+            "scan": "scan_006.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.602,
+            "touches_edge": false,
+            "scan": "scan_007.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.603,
+            "touches_edge": false,
+            "scan": "scan_008.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.403,
+            "touches_edge": false,
+            "scan": "scan_008.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.608,
+            "touches_edge": false,
+            "scan": "scan_009.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "touches_edge": false,
+            "scan": "scan_009.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "touches_edge": false,
+            "scan": "scan_010.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.402,
+            "touches_edge": false,
+            "scan": "scan_010.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.607,
+            "touches_edge": false,
+            "scan": "scan_011.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.607,
+            "touches_edge": false,
+            "scan": "scan_012.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "touches_edge": false,
+            "scan": "scan_013.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "touches_edge": false,
+            "scan": "scan_014.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "touches_edge": false,
+            "scan": "scan_014.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "touches_edge": false,
+            "scan": "scan_015.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "touches_edge": false,
+            "scan": "scan_016.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.4,
+            "touches_edge": false,
+            "scan": "scan_016.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.62,
+            "touches_edge": false,
+            "scan": "scan_017.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.406,
+            "touches_edge": false,
+            "scan": "scan_017.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.617,
+            "touches_edge": false,
+            "scan": "scan_018.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "touches_edge": false,
+            "scan": "scan_018.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.622,
+            "touches_edge": false,
+            "scan": "scan_019.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.404,
+            "touches_edge": false,
+            "scan": "scan_019.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.63,
+            "touches_edge": false,
+            "scan": "scan_020.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "touches_edge": false,
+            "scan": "scan_020.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.63,
+            "touches_edge": false,
+            "scan": "scan_021.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "touches_edge": false,
+            "scan": "scan_021.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.629,
+            "touches_edge": false,
+            "scan": "scan_022.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "touches_edge": false,
+            "scan": "scan_022.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.629,
+            "touches_edge": false,
+            "scan": "scan_023.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "touches_edge": false,
+            "scan": "scan_023.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.627,
+            "touches_edge": false,
+            "scan": "scan_024.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.403,
+            "touches_edge": false,
+            "scan": "scan_024.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.629,
+            "touches_edge": false,
+            "scan": "scan_025.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.404,
+            "touches_edge": false,
+            "scan": "scan_025.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.63,
+            "touches_edge": false,
+            "scan": "scan_026.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "touches_edge": false,
+            "scan": "scan_026.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "touches_edge": false,
+            "scan": "scan_027.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.608,
+            "touches_edge": false,
+            "scan": "scan_028.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "touches_edge": false,
+            "scan": "scan_029.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "touches_edge": false,
+            "scan": "scan_030.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "touches_edge": false,
+            "scan": "scan_031.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.603,
+            "touches_edge": false,
+            "scan": "scan_032.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.407,
+            "touches_edge": false,
+            "scan": "scan_032.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "touches_edge": false,
+            "scan": "scan_033.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "touches_edge": false,
+            "scan": "scan_033.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.603,
+            "touches_edge": false,
+            "scan": "scan_034.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "touches_edge": false,
+            "scan": "scan_034.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.608,
+            "touches_edge": false,
+            "scan": "scan_035.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.402,
+            "touches_edge": false,
+            "scan": "scan_035.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.609,
+            "touches_edge": false,
+            "scan": "scan_036.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "touches_edge": false,
+            "scan": "scan_036.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "touches_edge": false,
+            "scan": "scan_037.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.607,
+            "touches_edge": false,
+            "scan": "scan_038.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.609,
+            "touches_edge": false,
+            "scan": "scan_039.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.4,
+            "touches_edge": false,
+            "scan": "scan_039.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.608,
+            "touches_edge": false,
+            "scan": "scan_040.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.4,
+            "touches_edge": false,
+            "scan": "scan_040.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.607,
+            "touches_edge": false,
+            "scan": "scan_041.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.606,
+            "touches_edge": false,
+            "scan": "scan_042.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "touches_edge": false,
+            "scan": "scan_043.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "touches_edge": false,
+            "scan": "scan_043.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.618,
+            "touches_edge": false,
+            "scan": "scan_044.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.405,
+            "touches_edge": false,
+            "scan": "scan_044.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.625,
+            "touches_edge": false,
+            "scan": "scan_045.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.404,
+            "touches_edge": false,
+            "scan": "scan_045.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.631,
+            "touches_edge": false,
+            "scan": "scan_046.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.406,
+            "touches_edge": false,
+            "scan": "scan_046.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.629,
+            "touches_edge": false,
+            "scan": "scan_047.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.408,
+            "touches_edge": false,
+            "scan": "scan_047.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.628,
+            "touches_edge": false,
+            "scan": "scan_048.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.406,
+            "touches_edge": false,
+            "scan": "scan_048.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.628,
+            "touches_edge": false,
+            "scan": "scan_049.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.406,
+            "touches_edge": false,
+            "scan": "scan_049.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.632,
+            "touches_edge": false,
+            "scan": "scan_050.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.404,
+            "touches_edge": false,
+            "scan": "scan_050.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.631,
+            "touches_edge": false,
+            "scan": "scan_051.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.406,
+            "touches_edge": false,
+            "scan": "scan_051.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.63,
+            "touches_edge": false,
+            "scan": "scan_052.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.405,
+            "touches_edge": false,
+            "scan": "scan_052.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "touches_edge": false,
+            "scan": "scan_053.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.602,
+            "touches_edge": false,
+            "scan": "scan_054.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "touches_edge": false,
+            "scan": "scan_055.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "touches_edge": false,
+            "scan": "scan_056.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.604,
+            "touches_edge": false,
+            "scan": "scan_057.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "touches_edge": false,
+            "scan": "scan_058.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.4,
+            "touches_edge": false,
+            "scan": "scan_058.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.605,
+            "touches_edge": false,
+            "scan": "scan_059.npz"
+          },
+          {
+            "class": "person",
+            "score": 0.401,
+            "touches_edge": false,
+            "scan": "scan_059.npz"
+          }
+        ]
+      }
+    }
+  },
+  "targets": {
+    "hills": {
+      "D1_person_recall_ge_0.90": true,
+      "D1_backpack_recall_ge_0.90": false,
+      "F1e_edge_false_alarms_per_100_le_1": true
+    },
+    "rocky": {
+      "D1_person_recall_ge_0.90": true,
+      "D1_backpack_recall_ge_0.90": true,
+      "F1e_edge_false_alarms_per_100_le_1": true
+    },
+    "forest": {
+      "D1_person_recall_ge_0.90": true,
+      "D1_backpack_recall_ge_0.90": false,
+      "F1e_edge_false_alarms_per_100_le_1": false
+    }
+  }
+}

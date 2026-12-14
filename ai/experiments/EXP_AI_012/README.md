@@ -62,3 +62,59 @@ To verify the scene, one camera frame per terrain was captured with the same nod
 - Simulated camera: no blur, exposure or weather. Textured terrain is still synthetic.
 - Static rover, one placement per terrain, two objects.
 - The Fuel person and backpack are the same models as in `dataset_v0.2`'s test pool.
+
+---
+
+*Results, added after the recordings. The sections above are unchanged since `aca649b` (2026-12-14 20:17 +03).*
+
+## Ortam
+
+- Experiment ID `EXP_AI_012`, 2026-12-14. Owner Mustafa İlker Çınar; executed by ekip.
+- Branch `feature/ai-exp-ai-012-natural-terrain` on `origin/develop` `8b6ed48`.
+- Images: `ika-dev-sim` `3364dccd86d3`, `ika-dev-ai` `78d93752f309`; laptop CPU onnxruntime.
+- Recordings: `$IKA_DATA_ROOT/experiments/EXP_AI_012/{hills,rocky,forest}` (not in Git).
+- Evaluator change made before evaluation: `eval_perception_motion.py` accepts an optional ground z per object (a 3-element position). Scenes with 2-element positions are evaluated exactly as before.
+
+## Prosedür
+
+```bash
+python3 ai/experiments/EXP_AI_012/run_exp.py record                                  # host
+python3 ai/experiments/EXP_AI_012/evaluate.py /data/ika/experiments/EXP_AI_012 \
+  --out ai/experiments/EXP_AI_012/metrics.json                                       # ika-dev-ai
+```
+
+Recorded 61 / 60 / 60 scans. Skipped: 4 / 1 / 7 with no detection message within 50 ms, and 2 with no TF.
+
+## Sonuç
+
+| Terrain | Person recall (D1) | Backpack recall (D1) | Edge-aware false alarms (F1e) | Person position error, median |
+| --- | --- | --- | --- | --- |
+| rocky | **1.000** (60/60) → pass | **1.000** (60/60) → pass | **0** → pass | 0.154 m |
+| hills | **1.000** (61/61) → pass | **0.000** (0/61) → **fail** | **0** → pass | 0.148 m |
+| forest | **1.000** (60/60) → pass | **0.000** (0/60) → **fail** | **97 in 60 scans** → **fail** | 0.168 m |
+
+**Pre-registered targets: 6 of 9 pass.**
+- **Person:** found in every eligible scan on every terrain, with the same about 0.15 m position error as on flat ground (EXP_FUSION_002).
+- **Backpack:** missed on hills and forest.
+- **Forest:** many false `person` boxes.
+
+### Post-hoc diagnosis (after the counts were seen; changes no verdict)
+
+- **Backpack.** On the setup-check frames, run offline with no threshold, the deployed model puts a backpack box **in the right place** but with low confidence: hills 0.205, forest 0.227, against 0.749 on rocky. All three are below the 0.40 threshold.
+  - The model sees the object but is not confident on these textured natural surfaces.
+  - On the flat canonical world the same backpack scored about 0.9 (EXP_AI_009).
+  - This is a domain-shift pattern; the cause was not isolated (background texture, slope, viewing angle).
+- **Forest false alarms.** These are `person` boxes, scores 0.40–0.63, on **tree trunks**: thin, vertical, about person-height. See [forest_overlay.jpg](forest_overlay.jpg), where the right-hand box is on a trunk. `dataset_v0.2` had no trees in its training scenes.
+- **Person.** Robust; never missed.
+
+### Decision (pre-registered rule)
+
+- Do not tune the threshold.
+- Propose, as a separate pre-registered task, `dataset_v0.3` from natural-terrain renders, then re-fine-tune and re-measure. The renders would include backpacks on textured slopes and tree trunks as negatives (no box).
+- Until then the limits are recorded: the detector is reliable for **person** on these terrains; **backpack** detection and tree false alarms are known weaknesses off the flat world.
+
+## Limitations / Threats to Validity
+
+- One static placement per terrain. The backpack result may depend on its viewing angle; rocky saw it from the side.
+- Synthetic textures. Real terrain differs again, so real camera data is still needed (W12–W13).
+- The setup check showed single frames before the targets were written (disclosed above). The targets were not changed.

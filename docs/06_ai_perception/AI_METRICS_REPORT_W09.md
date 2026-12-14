@@ -91,6 +91,21 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 - **How the Ground Station shows detections.** It displays the score and confirms a detection only after it appears in 2 of 3 frames.
 - **Planned fix.** Animal classes (MVP I12), possibly using COCO animal photos; not started.
 
+### 3.6 Rover Core's natural terrains ([EXP_AI_012](../../ai/experiments/EXP_AI_012/README.md), 2026-12-14)
+
+The deployed detector was run on the textured natural worlds of 2026-12-12/13, with the rover static at each manifest start. Targets are those of EXP_FUSION_003/005, pre-registered.
+
+| Terrain | Person recall | Backpack recall | False alarms |
+| --- | --- | --- | --- |
+| rocky | 1.000 | 1.000 | 0 |
+| hills | 1.000 | **0.000** | 0 |
+| forest | 1.000 | **0.000** | **97 in 60 scans** (`person` on tree trunks) |
+
+- **Person stays robust:** recall 1.000 on every terrain, with the same position error of about 0.15 m.
+- **Backpack is located but not confident.** On hills and forest the backpack box is in the right place, but its confidence is 0.21–0.23, below the 0.40 threshold. This is a domain-shift pattern.
+- **Tree trunks.** In the forest, trunks are reported as `person`.
+- **Next step.** The pre-registered decision is a separate retraining task (`dataset_v0.3` with natural-terrain renders and tree trunks as negatives). The threshold is not tuned.
+
 ## 4. Engineering checks
 
 | Check | Result |
@@ -204,4 +219,5 @@ The rover bringup starts both nodes on request (`sim.launch.py detections:=true 
 | Works while driving and turning | 100 % detection, about 99.5 % colour, up to 0.54 m/s and 0.93 rad/s | EXP_FUSION_003/004 |
 | Reaches the Ground Station link quickly | All MQTT messages schema-valid, 5 Hz, camera → MQTT < 0.5 s (p95, laptop) | EXP_AI_010 |
 | No phantom detections while moving | 0 false alarms in 261 scans (edge-aware rule) | EXP_FUSION_005 |
-| Honest limits | Simulation only; dog seen as person; the first false-alarm definition failed and was replaced in advance | §3.5, §5 |
+| Person found on natural terrain too | 100 % on hills, rocky and forest; the backpack and tree trunks are the known weak spots | EXP_AI_012 |
+| Honest limits | Simulation only; dog seen as person; backpack and tree trunks on natural terrain; the first false-alarm definition failed and was replaced in advance | §3.5, §3.6, §5 |

@@ -1,5 +1,17 @@
 # Worklog - AI / Perception
 
+## 2026-12-14 - AI-NATTERRAIN-001 dağıtılmış dedektör doğal arazilerde (`EXP_AI_012`, MVP I21)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-NATTERRAIN-001`, branch `feature/ai-exp-ai-012-natural-terrain`
+- Yapılanlar: Sahne planlayıcı (`plan_scene.py`: manifest başlangıcı, yükseklik ızgarası, kaya/ağaç açıklığı, görüş hattı, kadraj); kurulum kontrolü (ilk sürümde ızgara eksen sırası hatası bulundu ve düzeltildi); ön kayıt `aca649b`; 3 dokulu doğal arazi kaydı; değerlendirici zemin z desteği; sonradan teşhis (eşiksiz çıkarım, kutu çizimi).
+- Doğrulama (actually run): kişi 1.000 (hills/rocky/forest); çanta rocky 1.000, hills 0.000, forest 0.000 (eşiksiz güven 0.205/0.227); F1e forest 97/60 (ağaç gövdesi `person` 0.40–0.63); 6/9 hedef. `test_edge_false_alarms.py` 3/3.
+- Çalıştırılmayan: hareket halinde doğal arazi; gerçek kamera.
+- Sonuç: I21 DONE; I22 yeniden eğitim önerildi (karar İlker'de).
+- Sonraki adım: I20 zemin türü Faz 0; W10.
+- Handoff: Oğuzhan/Zeynep bilgi (W09 raporu §3.6).
+
 ## 2026-12-03 - AI-W09V03-001 W09 `sim-v0.3` doğrulaması; R17 okundu
 
 - İnsan sorumlu: Mustafa İlker Çınar

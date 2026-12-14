@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-14 21:15 +03 — AI-NATTERRAIN-001 — Dedektör Oğuzhan'ın doğal arazilerinde (`EXP_AI_012`, MVP I21)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "oğuzun yaptıkları için yeniden model eğitmemiz mi lazım" diye sordu; Mustafa İlker Çınar önce ölçmeyi önerdi; İlker "dediğin sırada yap" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Yeniden eğitim gerekip gerekmediğini ölçerek göstermek. Rover Core'un 12–13 Aralık doğal arazileri (`natural_terrain*_textured.sdf`). Ön kamera, topic'ler ve ana dünya değişmemişti (kontrol edildi).
+- Başlangıç durumu: `origin/develop` `8b6ed48`; demo_ws yeniden derlendi (yeni dünyalar derlemede üretiliyor).
+- Ayrıntılı yapılanlar: (1) `plan_scene.py`: manifest başlangıcı, yükseklik ızgarası (bilineer), 182 kaya/25 ağaçtan ≥ 1 m, görüş hattı, kadraj. (2) `run_exp.py` snapshot/record. (3) Kurulum kontrolü: hills'te ızgara yanlış eksen sırasıyla okunmuş (0.3 m tolerans), nesneler ~0.4 m havada; düzeltme (başlangıç z'siyle 5 cm eşleşme) ve kadraj kontrolü. Kurulum karelerinde görülenler ön kayda açıklandı. (4) Ön kayıt `aca649b` 20:17. (5) Kayıt 61/60/60 tarama. (6) `eval_perception_motion.py` isteğe bağlı zemin z; `evaluate.py`. (7) Sonradan teşhis: eşiksiz çıkarımda çanta kutusu doğru yerde ama güven 0.205/0.227 (rocky 0.749); ormanda `person` kutuları ağaç gövdelerinde. (8) Rapor §3.6 ve sunum tablosu; plan I21 DONE, I22 TODO (öneri).
+- Değiştirilen/oluşturulan dosyalar: `ai/experiments/EXP_AI_012/{README.md,scenario.yaml,plan_scene.py,run_exp.py,evaluate.py,metrics.json,forest_overlay.jpg,hills_overlay.jpg}`, `ai/eval/eval_perception_motion.py`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/WORKLOG.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/experiments/EXP_AI_012/`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki; 6/9 ön kayıtlı hedef; validatörler geçti.
+- Çalıştırılmayanlar: hareket halinde; gerçek kamera.
+- Git teslimi: Branch `feature/ai-exp-ai-012-natural-terrain`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: yok (bilgi raporda).
+- Açık riskler ve TBD: doğal arazide çanta kaçırma ve ağaç gövdesi alarmları; yeniden eğitim kararı.
+- Sonraki adım: İlker'in I22 kararı; I20 Faz 0; W10.
+
 ## 2026-12-14 19:45 +03 — AI-TERRAIN-001 — Zemin türü yönüne yanıt; lisans kontrolü; araştırma planı (MVP I20)
 
 - Kayıt durumu: COMPLETED (Faz 0 planı; veri indirme ve EXP_AI_011 sonraki oturumda)
