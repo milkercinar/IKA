@@ -1,5 +1,28 @@
 # Worklog - Rover Core
 
+## 2026-12-14 22:03–2026-12-15 01:37 - NAT_023 alınmadı; sırt sahte engeli (düzlem zemini tepede); NAT_025 ön kaydı; kuyruk: SURV009 → sim-v0.6 → NAT_025 → NAT_024
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "en iyiye getirene kadar durma ... onayımı da bekleme"
+- Çalışan: Oğuzhan Elmas
+- **NAT_023** (kurtarmada global temizlik yok, `5bf407f`) alınmadı (`ed13e2a`):
+  - B'de `test_sim_survey` düştü: `pillar` "back-out 0.15 m refused … −8.9 deg off the probe line". Bu, EXP_SURVEY_009'un düzelttiği hatanın aynısı ve adaydan bağımsız.
+  - Ön kayda göre ölçüt düşüşü sayıldı; ikinci deneme hakkı yok. Koşu 01:23:34'te A'dan önce elle durduruldu.
+  - B'nin geri kalanı: dokuz ×5 testin hepsi 5/5; hendek zarf kuralıyla 2/3.
+- **Sırt dünyasındaki kilitlenmenin nedeni bulundu** (NAT_017 `ridge` dökümleri):
+  - Zirve hedefinin yanında ölümcül bir "engel" lekesi var (19 hücre). Dünyanın listesine göre zirvenin 3,5 m çevresinde taş yok.
+  - Neden: NAT_008'in taş yakalamak için kullandığı 1,4 m'lik sağlam yerel düzlem, yuvarlak bir tepenin altında 0,15 m'ye kadar kalıyor. Tepe de engel bandına giriyor.
+- **NAT_025 adayı** (`feature/nav-crest-quad` `032f531`; ön kayıt `ebaab0b`):
+  - Engel bandının yerel zemini 1,8 m'lik sağlam ikinci dereceden yüzeyle hesaplanıyor (yeni parametre `plane_ground_degree: 2`).
+  - Çevrimdışı 26 koşu: taş yakalama neredeyse aynı (0,15–0,20 m: %44,2 → %43,2; 0,20–0,25 m: %74,1 → %73,6). Sırttaki kilit noktalarında sahte engel 12/19 → 0/1. Hesap süresi 147 → 103 ms.
+  - `rover_navigation` 94/94.
+- **Kuyruk** (`v06/chain2.sh`): EXP_SURVEY_009 (01:23:56'dan beri) → `sim-v0.6` sürüm listesi (EXP_RELEASE_008; aday, survey birleştirmelerinden sonra yazılacak) → NAT_025 → NAT_024 → `diagw`.
+  - NAT_024 veri öncesi eki: sıra değişti. Survey düzeltmesi girerse aday yeni `develop` üstüne taşınacak.
+  - NAT_024 ve NAT_025 betikleri B ölçütlerini kendileri denetliyor (hendek zarf kuralıyla). Biri düşerse A atlanıyor.
+- **SAHİP KARARI BEKLEYENLER** (sade):
+  1. **`sim-v0.6` sürümü:** tam sürüm listesi survey düzeltmesinden sonra koşacak. Geçerse `main`/etiket için açık onay gerekir.
+  2. **Açıklık 0,15 m:** EXP_SURVEY_009 aşama C'de sınanıyor. Geçerse `develop`'a girer (sahip 12-14'te "15 cm yap" dedi).
+  3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı sunulacak.
+
 ## 2026-12-14 18:08–22:03 - NAT_022 alınmadı; survey geri çıkış düzeltmesi (SURV009); gullies gölge adayı (NAT_024); NAT_023 koşuyor
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat: "en iyiye getirene kadar durma ... onayımı da bekleme"

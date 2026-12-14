@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-14 22:03 — NAT_021 en iyi doğal sonuç (gullies hariç 22/24); NAT_022 koşuyor; sahip kararı bekleyen 3 konu
+- Son güncelleme: 2026-12-15 01:37 — NAT_023 alınmadı (survey hatası); sırt sahte engeli bulundu, NAT_025 ön kayıtlı; SURV009 koşuyor; sahip kararı bekleyen 3 konu
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,25 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-15 01:37) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
+  - **NAT_023** (kurtarmada global temizlik yok, `5bf407f`) alınmadı (`ed13e2a`):
+    - B'de `test_sim_survey` düştü: `pillar` "back-out 0.15 m refused … −8.9 deg off the probe line". Bu, EXP_SURVEY_009'un düzelttiği hatanın aynısı ve adaydan bağımsız.
+    - Ön kayda göre ölçüt düşüşü sayıldı; ikinci deneme hakkı yok. Koşu 01:23:34'te A'dan önce elle durduruldu.
+    - B'nin geri kalanı: dokuz ×5 testin hepsi 5/5; hendek zarf kuralıyla 2/3.
+  - **Sırt dünyasındaki kilitlenmenin nedeni bulundu** (NAT_017 `ridge` dökümleri):
+    - Zirve hedefinin yanında ölümcül bir "engel" lekesi var (19 hücre). Dünyanın listesine göre zirvenin 3,5 m çevresinde taş yok.
+    - Neden: NAT_008'in taş yakalamak için kullandığı 1,4 m'lik sağlam yerel düzlem, yuvarlak bir tepenin altında 0,15 m'ye kadar kalıyor. Tepe de engel bandına giriyor.
+  - **NAT_025 adayı** (`feature/nav-crest-quad` `032f531`; ön kayıt `ebaab0b`):
+    - Engel bandının yerel zemini 1,8 m'lik sağlam ikinci dereceden yüzeyle hesaplanıyor (yeni parametre `plane_ground_degree: 2`).
+    - Çevrimdışı 26 koşu: taş yakalama neredeyse aynı (0,15–0,20 m: %44,2 → %43,2; 0,20–0,25 m: %74,1 → %73,6). Sırttaki kilit noktalarında sahte engel 12/19 → 0/1. Hesap süresi 147 → 103 ms.
+    - `rover_navigation` 94/94.
+  - **Kuyruk** (`v06/chain2.sh`): EXP_SURVEY_009 (01:23:56'dan beri) → `sim-v0.6` sürüm listesi (EXP_RELEASE_008; aday, survey birleştirmelerinden sonra yazılacak) → NAT_025 → NAT_024 → `diagw`.
+    - NAT_024 veri öncesi eki: sıra değişti. Survey düzeltmesi girerse aday yeni `develop` üstüne taşınacak.
+    - NAT_024 ve NAT_025 betikleri B ölçütlerini kendileri denetliyor (hendek zarf kuralıyla). Biri düşerse A atlanıyor.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** tam sürüm listesi survey düzeltmesinden sonra koşacak. Geçerse `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** EXP_SURVEY_009 aşama C'de sınanıyor. Geçerse `develop`'a girer (sahip 12-14'te "15 cm yap" dedi).
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı sunulacak.
 - Güncel (2026-12-14 22:03) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
   - **NAT_022** (geniş global pay + global temizlik yok, `3f7ef0e`) alınmadı (`a58e431`):
     - B'de yalnız `test_sim_survey` düştü (`pillar` "reverse_refused"); hendek zarf kuralıyla 3/3; diğer her şey geçti.

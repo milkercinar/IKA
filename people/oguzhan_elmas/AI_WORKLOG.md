@@ -4,6 +4,45 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-14 22:03–2026-12-15 01:37 - NAT_023 alınmadı; sırt sahte engeli; NAT_025 ön kaydı; kuyruk yeniden kuruldu
+
+- Kayıt durumu: IN_PROGRESS (EXP_SURVEY_009 koşuyor; sim-v0.6 listesi, NAT_025, NAT_024 sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü (otonomi + renklendirme); `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `30cbe5c`; NAT_023 B koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **NAT_023** (kurtarmada global temizlik yok, `5bf407f`) alınmadı (`ed13e2a`):
+    - B'de `test_sim_survey` düştü: `pillar` "back-out 0.15 m refused … −8.9 deg off the probe line". Bu, EXP_SURVEY_009'un düzelttiği hatanın aynısı ve adaydan bağımsız.
+    - Ön kayda göre ölçüt düşüşü sayıldı; ikinci deneme hakkı yok. Koşu 01:23:34'te A'dan önce elle durduruldu.
+    - B'nin geri kalanı: dokuz ×5 testin hepsi 5/5; hendek zarf kuralıyla 2/3.
+  - **Sırt dünyasındaki kilitlenmenin nedeni bulundu** (NAT_017 `ridge` dökümleri):
+    - Zirve hedefinin yanında ölümcül bir "engel" lekesi var (19 hücre). Dünyanın listesine göre zirvenin 3,5 m çevresinde taş yok.
+    - Neden: NAT_008'in taş yakalamak için kullandığı 1,4 m'lik sağlam yerel düzlem, yuvarlak bir tepenin altında 0,15 m'ye kadar kalıyor. Tepe de engel bandına giriyor.
+  - **NAT_025 adayı** (`feature/nav-crest-quad` `032f531`; ön kayıt `ebaab0b`):
+    - Engel bandının yerel zemini 1,8 m'lik sağlam ikinci dereceden yüzeyle hesaplanıyor (yeni parametre `plane_ground_degree: 2`).
+    - Çevrimdışı 26 koşu: taş yakalama neredeyse aynı (0,15–0,20 m: %44,2 → %43,2; 0,20–0,25 m: %74,1 → %73,6). Sırttaki kilit noktalarında sahte engel 12/19 → 0/1. Hesap süresi 147 → 103 ms.
+    - `rover_navigation` 94/94.
+  - **Kuyruk** (`v06/chain2.sh`): EXP_SURVEY_009 (01:23:56'dan beri) → `sim-v0.6` sürüm listesi (EXP_RELEASE_008; aday, survey birleştirmelerinden sonra yazılacak) → NAT_025 → NAT_024 → `diagw`.
+    - NAT_024 veri öncesi eki: sıra değişti. Survey düzeltmesi girerse aday yeni `develop` üstüne taşınacak.
+    - NAT_024 ve NAT_025 betikleri B ölçütlerini kendileri denetliyor (hendek zarf kuralıyla). Biri düşerse A atlanıyor.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** tam sürüm listesi survey düzeltmesinden sonra koşacak. Geçerse `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** EXP_SURVEY_009 aşama C'de sınanıyor. Geçerse `develop`'a girer (sahip 12-14'te "15 cm yap" dedi).
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı sunulacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `ed13e2a` (NAT_023 sonucu), `ebaab0b` (NAT_025 ön kaydı + NAT_024 veri öncesi eki), bu kayıtlar.
+  - `feature/nav-crest-quad` `032f531`: `terrain_hazards.py` (`quadric_ground`), `map_projection.py`, `map_projection.yaml`, `test_terrain_hazards.py`.
+  - Repo dışı: `~/ika_r18_runs/nat025` (araçlar, `run.sh`), `v06/run.sh` ve `chain2.sh`, `nat024/run.sh` (B denetimi eklendi).
+- Kararlar ve contract etkisi: NAT_023 ön kayıtlı ölçüte göre alınmadı. Contract, güvenlik zinciri ve eşikler değişmedi. NAT_025 yalnız engel bandının yerel zemin modelini değiştirir.
+- Doğrulama: `rover_navigation` 94/94; çevrimdışı taş yakalama / sahte engel taraması (`nat025/crest_eval2.txt`); NAT_023 B sonuçları ve hendek zarf aracı.
+- Çalıştırılmayanlar: NAT_023 A ve B'nin kalan bilgi testleri (ön kayıt gereği); NAT_025 canlı koşusu (sırada).
+- Git teslimi: kayıt dosyaları `develop`'a; aday dalı `origin/feature/nav-crest-quad`.
+- Handoff ve bağımlılıklar: Yok. İlker ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: survey `pillar` hatası `develop`'ta duruyor, EXP_SURVEY_009 bekleniyor. `benches` kilitlenmesi gerçek basamak kenarlarında (`diagw` teşhisi). `gullies` için NAT_024 bekleniyor.
+- Sonraki adım: SURV009 S/C sonucu → birleştirmeler → EXP_RELEASE_008 ön kaydı ve `v06/CANDIDATE`.
+
 ## 2026-12-14 18:08–22:03 - NAT_022 alınmadı; survey geri çıkış düzeltmesi; gullies gölge adayı; NAT_023 koşuyor
 
 - Kayıt durumu: IN_PROGRESS (NAT_023 koşuyor; SURV009 ve NAT_024 sırada).
