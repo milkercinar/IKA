@@ -51,4 +51,4 @@ Fizik değiştiği için eski parkurlar (basamaklar, hendek, rampalar, çukur) y
 
 ## Sonuç
 
-(koşudan sonra)
+**Koşulmadı** (2026-12-14 10:30). NAT_017 B'de `ditch` 0/2 ile düştü. Bu aday da aynı düzlem zemini hatasını taşıdığı için `ditch`'te düşerdi. Açıklık değişikliği, hendek düzeltmesiyle birlikte EXP_TERRAIN_NAT_019'da sınanıyor.
