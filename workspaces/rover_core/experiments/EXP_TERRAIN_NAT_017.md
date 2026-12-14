@@ -63,4 +63,22 @@ Planlayıcı NavFn (lattice yok); maliyet haritaları, eşikler, 2B tarama, güv
 
 ## Sonuç
 
-(koşudan sonra)
+**Aşama A geçti** (06:11–07:08). W ve B koşuyor.
+
+| Ölçüt | Eşik | Sonuç | Durum |
+|---|---|---|---|
+| A1: doğal hedef | ≥ 18/30 | 21/30 | geçti |
+| A2: zirve | ≥ 5/6 | 5/6 | geçti |
+| A3: 0,15–0,20 / 0,20–0,25 m taş yakalama | ≥ %36 / ≥ %55 | 99/233 = %42 / 68/90 = %76 | geçti |
+| A4: 0,10–0,15 m taş yakalama | ≤ %25 | %17 (uzak sürülmüş hücrede engel 5, bilgi) | geçti |
+| A5: yüksek sütun ortancası | ≤ 10 | 3 | geçti |
+| A6: en uzun sessiz takılma | 120 s içinde iptal/kurtarma | 20 s | geçti |
+| A7: kıpırdamadan düşen hedef | ≤ 3 | 3 | geçti |
+
+**Koşu başına hedef:**
+- `hills` 1, 3, 2. Koşu 1'de zirve yolunda, başlangıçtan 5,8 m sonra bilinen yan eğim noktasında (-20,4 / 4,9) takıldı.
+- `mountain` 3, 3, 3.
+- `gullies` 0, 0: başlangıcın kuzeydoğusundaki dar nokta (432 / 5).
+- `rocky` 3, 3: zirve sonrası tuzak hiç oluşmadı. Testin kendisi iki koşuda dönüşteki GLIM kayması (1,4 / 2,4 m) yüzünden düştü.
+
+**B** (koşuyor):
