@@ -231,6 +231,13 @@ class MapProjection(Node):
         # aborted ("Collision Ahead") and c_below_cliff gave up. Far edges keep the margin, so plans stay away;
         # the step/shadow cells themselves stay lethal at every distance. 0 = margin everywhere.
         self.negative_margin_release = float(param("negative_hazard_margin_release_m", 0.0))
+        # EXP_TERRAIN_NAT_024 (candidate): a near-view shadow is lethal only within this distance of base_link;
+        # farther it is published as unobserved ground (-1) and its negative margin is left out. A downhill
+        # slope behind a convex lip returns nothing until the rover is within ~0.59 m / tan(slope) of the lip
+        # (1.7 m at 19 deg); from 2-4 m it was a lethal shadow, the planner never brought the rover closer and
+        # the gullies start had no exit (EXP_TERRAIN_NAT_021). The shadow is still detected over the whole
+        # near view and remembered; it turns lethal as soon as it is within range. 0 = lethal everywhere.
+        self.shadow_lethal_range = float(param("shadow_lethal_range_m", 0.0))
         self.base_pose = None  # (x, y, yaw) of base_link in map at the newest placed scan
         # V1 permeable cover (EXP_VEG_001, docs/15_research/VEGETATION_TRAVERSABILITY.md), off by default.
         # A fine voxel window around the rover counts, per voxel, the scans whose rays ended in it or passed
@@ -603,8 +610,9 @@ class MapProjection(Node):
         if self.shadow_memory_on:
             shadow, self.shadow_memory = th.keep_shadows(shadow, self.shadow_memory, observed | gap, self.driven)
         traversability[step] = 100
-        traversability[shadow] = 100
-        neg_margin = th.negative_margin(step, shadow, lowest, ground_seen, self.base_z - self.ground_below_base,
+        lethal_shadow = th.near_only(shadow, self.cx, self.cy, self.base_pose, self.shadow_lethal_range)
+        traversability[lethal_shadow] = 100
+        neg_margin = th.negative_margin(step, lethal_shadow, lowest, ground_seen, self.base_z - self.ground_below_base,
                                         self.max_step, self.res, self.negative_margin) & ~self.driven
         if self.negative_margin_release > 0.0 and self.base_pose is not None and neg_margin.any():
             neg_margin &= np.hypot(self.cx - self.base_pose[0], self.cy - self.base_pose[1]) > self.negative_margin_release

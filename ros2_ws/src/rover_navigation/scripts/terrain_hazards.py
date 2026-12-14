@@ -516,6 +516,13 @@ def keep_shadows(shadow: np.ndarray, memory: np.ndarray, observed: np.ndarray, d
     return memory.copy(), memory
 
 
+def near_only(mask: np.ndarray, cx: np.ndarray, cy: np.ndarray, pose, range_m: float) -> np.ndarray:
+    """mask cells within range_m of pose (x, y, ...); range_m <= 0 or no pose: the whole mask (EXP_TERRAIN_NAT_024)."""
+    if range_m <= 0.0 or pose is None:
+        return mask
+    return mask & (np.hypot(cx - pose[0], cy - pose[1]) <= range_m)
+
+
 def footprint_cells(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,
                     box_min_xy, box_max_xy) -> np.ndarray:
     """Cells whose centre lies inside the body box (base_link x/y bounds) at pose."""

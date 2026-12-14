@@ -162,6 +162,12 @@ map_projection:
     # (c_below_cliff 2/5). EXP_NAV_025 fixed the cause instead (rover_vehicle turning sweep with Nav2's padding,
     # c_below_cliff 5/5) and runs the margin everywhere: 0.
     negative_hazard_margin_release_m: 0.0
+    # EXP_TERRAIN_NAT_024 (candidate, safety chain: needs an ADR before develop): near-view shadows are lethal only
+    # within this distance of base_link; farther they are published as unobserved (-1) and get no negative margin.
+    # LiDAR 0.59 m above ground: a downhill slope behind a convex lip returns once the lip is within 0.59/tan(slope)
+    # (1.7 m at 19 deg, 1.4 m at 23 deg), so 1.2 m lets the rover come close enough to see it. Pits keep their
+    # step rim, and their shadow turns lethal at 1.2 m. 0 = lethal everywhere (develop). Simulation placeholder.
+    shadow_lethal_range_m: 1.2
     climb_plane_window: 5
     climb_max_residual_m: 0.1
     # EXP_NAV_042: a climbable slope must also run down to observed ground: from each slope cell the steepest

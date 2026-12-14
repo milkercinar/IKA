@@ -990,3 +990,14 @@ def test_lower_columns_moves_a_column_down_and_keeps_its_counts():
     assert vs[1, 2, 61] == 3 and vs[1, 2, 10] == 0                                     # same height, 51 bins up
     # returns inside the column or in unfixed cells move nothing
     assert th.lower_columns(z_ref, vs, np.array([1, 0]), np.array([2, 0]), np.array([1.95, -9.0]), 5.0, 0.1) == 0
+
+
+def test_near_only_keeps_shadows_within_range():
+    """EXP_TERRAIN_NAT_024: only shadow cells within range of base_link stay lethal; 0 = all of them."""
+    cx, cy = np.meshgrid(np.arange(10) * 0.2 - 0.9, np.arange(10) * 0.2 - 0.9)
+    mask = np.ones((10, 10), dtype=bool)
+    near = th.near_only(mask, cx, cy, (0.0, 0.0, 0.0), 0.5)
+    assert near.any() and not near.all()
+    assert np.all(np.hypot(cx[near], cy[near]) <= 0.5)
+    assert th.near_only(mask, cx, cy, (0.0, 0.0, 0.0), 0.0).all()
+    assert th.near_only(mask, cx, cy, None, 0.5).all()
