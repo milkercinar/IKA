@@ -4,7 +4,7 @@
 
 ### 2026-12-03 - Bilgi: `lidar_scan_container` kapanışta ara sıra çöküyor (SIGSEGV), `test_sim_colorized_points` "exit cleanly" kalıyor
 
-- Status: OPEN (bilgi)
+- Status: CLOSED (2026-12-14). Rover Core EXP_SHUTDOWN_001 ile düzeltti (`scan_container`: yürütücü önce yıkılıyor). İlker'in konteynerinde `develop` `8b6ed48` üzerinde 5/5 kapanış temiz (`_shared` HANDOFF 2026-12-04).
 - Gönderen: Mustafa İlker Çınar (AI-PLATFORM-001 doğrulaması; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Oğuzhan Elmas (`rover_navigation`)
 - Görev sahibi: Oğuzhan Elmas

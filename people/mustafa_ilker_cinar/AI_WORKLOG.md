@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-14 19:00 +03 — AI-SHUTDOWN-CHECK-001 — 11 günlük değişiklik incelemesi; Oğuzhan'ın kapanış düzeltmesi denemesi 5/5
+
+- Kayıt durumu: COMPLETED (terrain/zemin türü yönü İlker'in kararında)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "son değişiklikleri incele ve yapmamız gereken bir şey var mı söyle" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: develop senkronu ve inceleme; bize açık istekler.
+- Başlangıç durumu: `origin/develop` `8b6ed48` (2026-12-14). `90d6be3`'ten beri Oğuzhan 507 commit; `sim-v0.4` `4a3c667` (12-06), `sim-v0.5` `eaf81f3` (12-12) = main; ROS sözleşmesi 1.6.0, MQTT 1.2.0. Zeynep #64–#67 (çanta etiketi "Sırt çantası", canlı 3B harita, ölçüm, rapor dışa aktarma). PR #63 incelenmemiş ve çakışmalı; #47 hâlâ CHANGES_REQUESTED.
+- Ayrıntılı yapılanlar: (1) `_shared` HANDOFF'ta İlker'e iki istek: kapanış çökmesi düzeltmesi denemesi (EXP_SHUTDOWN_001) ve "Algı yönü: ot/zemin türü görüntü işlemeyle" görüş isteği (`docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md`, ADR 2026-12-04). (2) `test_sim_colorized_points` ×5 konteynerde, güncel develop, symlink-install: 5/5 OK, −11 yok. Sonuç `_shared` HANDOFF'a yazıldı; AI HANDOFF'taki bilgi kaydı kapatıldı. (3) PR #63'e develop birleştirildi; AI_WORKLOG çakışması yeni-önce sırasıyla çözüldü (İlker'in 2026-12-09 sponsor kaydı korunarak).
+- Değiştirilen/oluşturulan dosyalar: `workspaces/_shared/HANDOFF.md` (yalnız yanıt satırları), `workspaces/ai_perception/HANDOFF.md`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`. Repo dışı: `~/ika_data/shutdown_check/`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: 5/5 kapanış temiz; validatörler geçti.
+- Çalıştırılmayanlar: zemin türü işi (karar bekliyor).
+- Git teslimi: `feature/ai-host-network-and-profiles` (PR #63) ile.
+- Handoff ve bağımlılıklar: Oğuzhan — kapanış sonucu yazıldı; PR #63 incelemesi; algı yönü görüşü İlker'in kararından sonra.
+- Açık riskler ve TBD: PR #63 on bir gündür incelenmedi.
+- Sonraki adım: İlker'in zemin türü yönü kararı; Oğuzhan'ın #63 incelemesi.
+
 ## 2026-12-09 16:30 +03 — OPS-SPONSOR-BRIEF-001 — Sponsor için proje bilgilendirme metni (Mustafa İlker Çınar Doc)
 
 - Kayıt durumu: COMPLETED

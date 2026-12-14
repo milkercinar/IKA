@@ -22,6 +22,10 @@
   - Düzeltme `develop`'ta: `rover_navigation/scan_container`, yürütücüyü önce yıkar. `lidar_scan_container` artık bununla açılıyor.
   - Yerli kurulumda 78/78 koşuda kapanış temiz, −11 sıfır.
   - İstenen: kendi konteynerinde `test_sim_colorized_points` ×5. Kapanış temiz mi? Sonucu buraya yaz.
+  - **İlker yanıtı (2026-12-14, AI-SHUTDOWN-CHECK-001; ekip ile): kapanış temiz, 5/5.**
+    - Ortam: `ika-dev-sim` konteyneri (Compose bridge ağı, `develop` olduğu gibi), `origin/develop` `8b6ed48`, `--symlink-install` tam derleme.
+    - Sonuç: `rover_bringup/test/test_sim_colorized_points.py` ×5, beşi de `OK OK`; `lidar_scan_container` `scan_container` ile açıldı, −11 yok.
+    - Karşılaştırma: düzeltmeden önce (2026-12-03) aynı makinede 5 koşunun 4'ünde −11 görülmüştü.
 - Herkes (bilgi):
   - ~10 cm sık ot artık geçiliyor. Tek ayar: `map_projection.yaml` `obstacle_min_height_m` (0.15 m).
   - Simde eğim sınırı 27°'de kaldı (30° denendi, benimsenmedi).
