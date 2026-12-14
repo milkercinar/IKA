@@ -89,6 +89,10 @@ class MapProjection(Node):
         # that reached it. Same memory per cell; any relief. false = the fixed start-relative range.
         self.cell_column = bool(param("cell_column", False))
         self.cell_column_below = float(param("cell_column_below_m", 5.0))
+        # A column fixed below a high first return (canopy, spurious far return) moves down when a later return
+        # falls under it, so the ground there is not dropped for good (terrain_hazards.lower_columns).
+        self.column_lowering = bool(param("cell_column_lowering", False))
+        self.columns_lowered = 0
         cell_column_span = float(param("cell_column_span_m", 10.0))
         if self.cell_column:
             z_max = self.z_min + cell_column_span
@@ -139,6 +143,13 @@ class MapProjection(Node):
         self.ground_min_share = param("ground_min_share", 0.1)
         self.overhead_above_base = param("overhead_above_base_m", 0.5)
         self.ground_tan = math.tan(math.radians(param("ground_max_slope_deg", 40.0)))
+        # NAT_008: the traversability obstacle band is measured from the lower of the slope-limited ground and a robust
+        # local plane (terrain_hazards.plane_ground) over plane_ground_window_m; 0 = off (slope-limited ground only).
+        plane_window_m = float(param("plane_ground_window_m", 0.0))
+        self.plane_window = max(3, int(round(plane_window_m / self.res)) | 1) if plane_window_m > 0.0 else 0
+        self.plane_tol = float(param("plane_ground_tolerance_m", 0.05))
+        # share of the slope span (tan(slope) x cell diagonal) added to the obstacle band on traversability; 1 = R16
+        self.obstacle_span_share = float(param("obstacle_span_share", 1.0))
         self.slope_cost_scale = param("slope_cost_scale", 0.5)
         self.slope_comfort = math.radians(param("slope_comfort_deg", 12.0))
         self.slope_steep_cost = param("slope_steep_cost", 0.5)
@@ -381,6 +392,9 @@ class MapProjection(Node):
         iy = np.floor((in_map[:, 1] - self.origin) / self.res).astype(int)
         if self.cell_column:
             inside = (ix >= 0) & (ix < self.cells) & (iy >= 0) & (iy < self.cells)
+            if self.column_lowering:
+                self.columns_lowered += th.lower_columns(self.z_ref, self.voxel_scans, iy[inside], ix[inside],
+                                                         in_map[inside, 2], self.cell_column_below, self.z_bin)
             th.anchor_columns(self.z_ref, iy[inside], ix[inside], in_map[inside, 2], self.cell_column_below, self.z_bin)
             base = np.full(len(ix), np.nan)
             base[inside] = self.z_ref[iy[inside], ix[inside]]
@@ -510,8 +524,13 @@ class MapProjection(Node):
                 reference = wide_slope if slope_aware else wide
                 ground = np.where((ground - reference > self.obstacle_max) & above_rover, wide, ground)
             ground = np.where(np.isfinite(ground), ground, np.nan)
-            low = self.obstacle_min + span if slope_aware else self.obstacle_min
-            obstacle = self.confirmed(self.band_scans(ground, low, self.obstacle_max)) & observed
+            low = self.obstacle_min + self.obstacle_span_share * span if slope_aware else self.obstacle_min
+            band_ground = ground
+            if slope_aware and self.plane_window:
+                # NAT_008: a stone wider than a cell is its own slope-limited ground; the plane stays under it
+                band_ground = np.fmin(ground, th.plane_ground(np.where(observed, lowest, np.nan), self.plane_window,
+                                                              self.res, self.plane_tol))
+            obstacle = self.confirmed(self.band_scans(band_ground, low, self.obstacle_max)) & observed
             # A cell is free only where its own lowest return is ground; cells seen
             # only from above (under a canopy) stay unknown, never free.
             seen = observed & (lowest - np.nan_to_num(ground, nan=np.inf) < self.obstacle_min) & ~obstacle
@@ -659,7 +678,7 @@ class MapProjection(Node):
                                 slope_deg=np.degrees(slope), climbable=climbable, too_steep=self.too_steep,
                                 z_offset=np.array(self.z_offset), base_pose=np.array(self.base_pose or (0.0, 0.0, 0.0)),
                                 **({"cover_state": cover_state} if cover_state is not None else {}),
-                                bridged=bridged, z_ref=self.z_ref,
+                                bridged=bridged, z_ref=self.z_ref, columns_lowered=self.columns_lowered,
                                 registration=np.array(self.debug_registration, dtype=np.float64).reshape(-1, 4),
                                 **({"voxel_scans": self.voxel_scans} if self.debug_count % 20 == 0 else {}))
         return occupancy, traversability

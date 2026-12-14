@@ -99,8 +99,12 @@ controller_server:
     # Tracked base: an in-place turn is progress too (PoseProgressChecker, Humble).
     # The simple checker aborted precise survey goals while the rover turned to
     # the goal heading within 0.1 m of it (EXP_SURVEY_003 run 1).
+    # EXP_TERRAIN_NAT_005 (candidate): the same checker on the map-frame (GLIM) pose. In odom, tracks slipping in
+    # place count as motion: high-centred on a 0.18 m stone the rover sat 1800 s and FollowPath never failed, so no
+    # recovery ran (EXP_TERRAIN_NAT_003 mountain).
     progress_checker:
-      plugin: nav2_controller::PoseProgressChecker
+      plugin: rover_navigation::MapFrameProgressChecker
+      global_frame: map
       required_movement_radius: 0.3
       required_movement_angle: 0.3
       movement_time_allowance: 15.0
@@ -341,11 +345,17 @@ behavior_server:
     footprint_topic: local_costmap/published_footprint
     cycle_frequency: 10.0
     # No assisted_teleop: operator teleop enters only /cmd_vel_teleop -> twist_mux.
-    behavior_plugins: [spin, backup, drive_on_heading, wait]
+    behavior_plugins: [spin, backup, escape_backup, drive_on_heading, wait]
     spin:
       plugin: nav2_behaviors/Spin
     backup:
       plugin: nav2_behaviors/BackUp
+    # ADR 2026-12-10 "Sıkışmadan kaçış": the operator trees back up with this one. Nav2's BackUp refuses when the
+    # footprint touches a lethal cell at the standing pose; cells that turned lethal under the nose after the rover
+    # stopped then blocked every escape (EXP_NAV_040/044). EscapeBackUp refuses only lethal/unknown cells the
+    # footprint newly covers; rover_vehicle's reverse map gate stays in force.
+    escape_backup:
+      plugin: rover_navigation/EscapeBackUp
     drive_on_heading:
       plugin: nav2_behaviors/DriveOnHeading
     wait:

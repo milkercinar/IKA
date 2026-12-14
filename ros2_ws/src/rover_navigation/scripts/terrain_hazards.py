@@ -25,6 +25,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
+from scipy.ndimage import correlate1d
 
 
 def anchor_columns(z_ref: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndarray, below_m: float,
@@ -42,6 +43,42 @@ def anchor_columns(z_ref: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndar
     np.minimum.at(low, flat[new], z[new])
     cells = np.unique(flat[new])
     z_ref.reshape(-1)[cells] = np.floor((low[cells] - below_m) / z_bin) * z_bin
+
+
+def lower_columns(z_ref: np.ndarray, voxel_scans: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndarray,
+                  below_m: float, z_bin: float) -> int:
+    """Move down every fixed column that this scan reaches below its bottom (a return under z_ref), so that the return
+    and below_m under it fit, and shift the column's voxel counts up by the same number of bins (counts pushed past
+    the top are dropped). Returns the number of columns moved.
+
+    A column is fixed below the first return seen in its cell. When that return was high (a canopy, a far spurious
+    return), the real ground lay under the column: every later ground return fell outside and was dropped, so the
+    cell stayed unobserved for good and the map gate stopped the rover in front of it (EXP_TERRAIN_NAT_008 hills 1:
+    43 cells anchored 12 m above the ground). Uses the cells' own lowest return in this scan, on the z_bin grid."""
+    if len(z) == 0:
+        return 0
+    rows, cols, bins = voxel_scans.shape
+    flat = iy.astype(np.int64) * cols + ix
+    ref = z_ref.reshape(-1)[flat]
+    under = np.isfinite(ref) & (z < ref)
+    if not under.any():
+        return 0
+    low = np.full(rows * cols, np.inf)
+    np.minimum.at(low, flat[under], z[under])
+    cells = np.unique(flat[under])
+    old = z_ref.reshape(-1)[cells].astype(float)
+    new = np.floor((low[cells] - below_m) / z_bin) * z_bin
+    shift = np.rint((old - new) / z_bin).astype(np.int64)
+    flat_vs = voxel_scans.reshape(rows * cols, bins)
+    for cell, k in zip(cells, shift):
+        column = flat_vs[cell]
+        if k >= bins:
+            column[:] = 0
+        elif k > 0:
+            column[k:] = column[:bins - k].copy()
+            column[:k] = 0
+    z_ref.reshape(-1)[cells] = new
+    return int(len(cells))
 
 
 def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min, z_bin: float,
@@ -997,3 +1034,48 @@ class PermeableCover:
         new = np.where(decided, np.where(cover, self.COVER, self.LETHAL), np.where(kept, old, self.UNDECIDED))
         self.state[rows, cols] = np.where(evidence, new, old).astype(np.int8)
         return self.state
+
+
+def plane_ground(height: np.ndarray, window: int, res: float, tol_m: float, passes: int = 3,
+                 min_share: float = 0.3) -> np.ndarray:
+    """Local ground as a robust plane z = a + b x + c y fitted over the window x window cells around each cell;
+    returns a (the plane at the cell centre), nan where too few cells were observed.
+
+    NAT_008: slope_limited_ground lets the ground rise tan(ground_max_slope) x one cell (0.168 m at 40 deg and
+    0.2 m cells) from a neighbour, so a cell wholly covered by a 0.15-0.30 m stone is its own ground and the stone is
+    caught only in cells it shares with the ground around it. A plane fitted to the neighbourhood follows ramps and
+    hillsides like the slope-limited ground but stays under a stone: each pass drops cells more than tol_m above the
+    previous pass's plane (stone tops) from the fit. height: lowest return per cell, nan/inf where unobserved."""
+    ok = np.isfinite(height)
+    z = np.where(ok, height, 0.0)
+    r = window // 2
+    k1 = np.ones(window)
+    kx = np.arange(-r, r + 1, dtype=float) * res
+    kxx = kx * kx
+
+    def box(values, ky, kx_):
+        # separable correlation: ky along rows (axis 0), kx_ along columns (axis 1)
+        return correlate1d(correlate1d(values, ky, axis=0, mode="constant"), kx_, axis=1, mode="constant")
+
+    w = ok.astype(float)
+    a = np.full(height.shape, np.nan)
+    for _ in range(max(1, passes)):
+        s1, sx, sy = box(w, k1, k1), box(w, k1, kx), box(w, kx, k1)
+        sxx, syy, sxy = box(w, k1, kxx), box(w, kxx, k1), box(w, kx, kx)
+        wz = w * z
+        b0, bx, by = box(wz, k1, k1), box(wz, k1, kx), box(wz, kx, k1)
+        good = s1 >= max(6.0, min_share * window * window)
+        m = np.stack([np.stack([s1, sx, sy], -1), np.stack([sx, sxx, sxy], -1), np.stack([sy, sxy, syy], -1)], -2)
+        rhs = np.stack([b0, bx, by], -1)
+        m[~good] = np.eye(3)
+        rhs[~good] = 0.0
+        # a collinear neighbourhood (a one-cell-wide strip) is singular: fall back to the mean there
+        det = np.linalg.det(m)
+        flat = good & (np.abs(det) < 1e-9 * np.maximum(s1, 1.0) ** 3 * res ** 4)
+        m[flat] = np.eye(3)
+        rhs[flat] = 0.0
+        sol = np.linalg.solve(m, rhs[..., None])[..., 0]
+        a = np.where(good, sol[..., 0], np.nan)
+        a = np.where(flat, b0 / np.maximum(s1, 1e-9), a)
+        w = (ok & (z - np.nan_to_num(a, nan=np.inf) < tol_m)).astype(float)  # no plane yet: keep the cell
+    return a
