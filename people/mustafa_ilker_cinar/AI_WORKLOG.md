@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-14 19:45 +03 — AI-TERRAIN-001 — Zemin türü yönüne yanıt; lisans kontrolü; araştırma planı (MVP I20)
+
+- Kayıt durumu: COMPLETED (Faz 0 planı; veri indirme ve EXP_AI_011 sonraki oturumda)
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker AskUserQuestion'da "Araştırmayla başla (Önerilen)" seçti. Lisans sayfaları web aramasıyla ve bir web-fetch alt ajanıyla okundu.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Rover Core'un 2026-12-04 "Algı yönü: ot/zemin türü" görüş isteği (`_shared` HANDOFF; `docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md`; ADR 2026-12-04).
+- Başlangıç durumu: `origin/develop` `8b6ed48`.
+- Ayrıntılı yapılanlar: (1) Lisanslar: GOOSE ana sayfası "published under the CC BY-SA license" (4.0); RELLIS-3D README "Attribution-NonCommercial-ShareAlike 3.0"; RUGD sayfası iki denemede ECONNRESET, doğrulanamadı. (2) `docs/06_ai_perception/TERRAIN_CLASS_RESEARCH.md`: problem/sınır, veri lisans tablosu, model seçenekleri ve lisansları, Faz 0/1/2 planı, riskler. (3) `_shared` HANDOFF'a yanıt. (4) Plan I20 (onaylı).
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/TERRAIN_CLASS_RESEARCH.md`, `workspaces/_shared/HANDOFF.md` (yalnız yanıt), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
+- Kararlar ve contract etkisi: none (yeni topic yok; ADR Ocak'ta).
+- Doğrulama: validatörler geçti.
+- Çalıştırılmayanlar: veri indirme, eğitim.
+- Git teslimi: Branch `feature/ai-terrain-research`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: Oğuzhan, Baran — yanıt yazıldı.
+- Açık riskler ve TBD: GOOSE alan farkı (Alman orman yolları); su/çamur sınıfları nadir; SAM/MobileSAM lisansı kullanım anında yeniden kontrol.
+- Sonraki adım: GOOSE 2B indir, veri seti kartı, sınıf eşlemesi, `EXP_AI_011` ön kaydı. Öncelik yine I19 (W10, 31 Aralık).
+
 ## 2026-12-09 16:30 +03 — OPS-SPONSOR-BRIEF-001 — Sponsor için proje bilgilendirme metni (Mustafa İlker Çınar Doc)
 
 - Kayıt durumu: COMPLETED

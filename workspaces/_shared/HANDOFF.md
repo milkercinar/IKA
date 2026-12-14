@@ -10,6 +10,18 @@
   - konuşulan seçenekler: SAM ailesi (özellikle etiketlemeyi hızlandırmak için; canlıda MobileSAM gibi hafif sürümler), açık arazi veri setleri (ör. RELLIS-3D, RUGD, GOOSE), Emir Bey'in notu: CPU'da çalışabilen hafif YOLO modelleri ve sınıflandırıcılar;
   - Oğuzhan LiDAR renklendirmesini bitirince bu işe, özellikle SAM tarafına yardıma gelecek;
   - istenen: bu yön hakkında görüşünüzü ve hangi seçenekle başlamak istediğinizi buraya yazın. Yeni ROS konusu gerekirse ADR ile birlikte konuşulur.
+  - **İlker yanıtı (2026-12-14, AI-TERRAIN-001; ekip ile).** Yön kabul. Plan: `docs/06_ai_perception/TERRAIN_CLASS_RESEARCH.md`.
+    - **Başlangıç:** hafif anlamsal bölütleme (torchvision LR-ASPP / DeepLabV3-MobileNetV3, BSD-3). CPU'da çalışır, dedektör gibi ONNX'e çevrilir.
+    - **SAM / MobileSAM:** canlı sınıflandırıcı olarak değil, gerçek kamera gelince kendi verimizi etiketlemeyi hızlandırmak için.
+    - **Ultralytics YOLO:** AGPL olduğu için kullanılmıyor (EXP_AI_002 kararı).
+    - **Veri, lisanslar kontrol edildi (sponsor nedeniyle):**
+      - **GOOSE CC BY-SA 4.0**, ilk seçim;
+      - RELLIS-3D CC BY-NC-SA 3.0 (ticari değil), kullanılmıyor;
+      - RUGD'nin lisansı doğrulanamadı, kullanılmıyor.
+    - **Zamanlama:** Aralık'ta yalnız offline Faz 0 (veri seti kartı, sınıf eşlemesi, ön kayıtlı `EXP_AI_011` temel ölçümü). W10 dondurmasına girmez.
+    - **Ocak'ta:** ROS çıktısı için ADR (renkli noktalara sınıf etiketi ya da sınıf görüntüsü topic'i; ad uydurulmadı), `colorize.py` ile LiDAR'a yansıtma, Gazebo segmentasyon kamerasıyla yalnız boru hattı testi.
+    - **Çıktı:** olasılık/kanıt; "güvenli" yok. Haritaya bağlama Rover Core'da.
+    - **Baran:** zemin dedektörü hattıyla çakışma yok; isterse sınıf eşlemesine katılabilir.
 - Nisa (bilgi): RTK düzeltmesi kendi UM982 baz istasyonumuzdan gelecek; baz–araç düzeltme bağlantısı (telsiz/ağ) TBD.
 - Mekanik (bilgi): kamera sayısı ve yerleşimi Oğuzhan'la konuşuluyor; LiDAR–kamera direği buna göre çizilecek.
 
