@@ -45,4 +45,12 @@ Bu deney ikinci değişikliği tek başına sınar: kurtarma turunda global hari
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: aday (`5bf407f`) `develop`'a girmez. B'de ölçüt düştü, A koşulmadı.** Koşu 2026-12-15 01:23:34'te elle durduruldu.
+
+Aşama B (2026-12-14 21:56 – 2026-12-15 01:22):
+- 5/5 geçti: `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach`.
+- `ditch`: zarf kuralıyla 2/3 geçti. Koşu 1'de x−137 = 7,80; koşu 2'de 6,98 (FAIL); koşu 3'te 7,77.
+- `test_sim_survey`: **düştü** (1548 s). `test_5_pillar_completed` testi `reverse_refused` verdi. Günlükte şu satır var: "back-out 0.15 m refused … heading −8.9 deg off the probe line". Bu, `develop`'ta da görülen kısa geri çıkış hatasıdır (v0.5'te 28 koşuda 3 kez). Adayın değiştirdiği davranış ağacıyla bağı görünmüyor; düzeltmesi EXP_SURVEY_009'da sınanıyor.
+- Ön kayda göre bu bir ölçüt düşüşüdür. Altyapı hatası değildir, ikinci deneme hakkı doğmaz. Bu yüzden `colorized_points`, `navigation`, `hazard`, `ramp_over` ve `nav_escape` koşulmadı.
+
+**Sonraki adım:** EXP_SURVEY_009 geçip survey düzeltmesi `develop`'a girerse, aday yeni bir ön kayıtla yeniden sınanabilir. Bu deneyin eşikleri değişmez.
