@@ -63,4 +63,6 @@ Planlayıcı NavFn. Birim testleri 74/74. Çevrimdışı (NAT_005 haritaları) t
 
 ## Sonuç
 
-(koşudan sonra)
+**Koşulmadı** (2026-12-14 11:25). Ön adımdaki `ditch` ×3, çıkış koduna göre 0/3 sayılıp tam deney başlatılmadı. Zarf kuralıyla 3/3'tü (x−137 = 7,90 / 7,30 / 7,38).
+
+Daha önemlisi, deneyin gerekçesi yanlış okumaya dayanıyordu: NAT_017 `ditch`'i zarf kuralıyla 3/3 geçmişti, yani düzlem zemini hendeği kapatmıyordu. Hendek düzeltmesi (`d86afae`) gereksiz. Açıklık değişikliği EXP_TERRAIN_NAT_018'de, NAT_017 adayı üzerinde sınanıyor.

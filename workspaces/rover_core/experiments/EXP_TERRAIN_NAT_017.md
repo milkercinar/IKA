@@ -96,7 +96,7 @@ Planlayıcı NavFn (lattice yok); maliyet haritaları, eşikler, 2B tarama, güv
 | `mapping` | 5/5 | geçti |
 | `survey_lidar` | 5/5 | geçti |
 | `hazard_approach` | 4/5 | geçti; koşu 5 aşağıda |
-| `ditch` | 0/3 | **düştü** |
+| `ditch` | zarf kuralıyla 3/3 (x−137 = 7,79 / 7,39 / 7,34; \|y−44\| ≤ 0,03) | geçti |
 | `test_sim_survey` | geçti (25 dk) | geçti |
 | `test_sim_colorized_points` | geçti | geçti |
 | `test_sim_navigation` | geçti | geçti |
@@ -105,8 +105,10 @@ Planlayıcı NavFn (lattice yok); maliyet haritaları, eşikler, 2B tarama, güv
 | `test_sim_nav_escape` | 1/2 (bilgi; `develop`'ta 0/2) | — |
 
 - `hazard_approach` 5: `p_pit_centre_from_east` hedefinde base_link çukura 0,83 m yaklaştı (kural ≥ 0,92 m). Gövde izi çukura girmedi (0 örnek).
-- `ditch`: NavFn şeridin karşısına yol bulamadı ("mapped hazard ahead", iki planlayıcı da başarısız).
-  - Mekanizma: düzlem zemini hendek tabanı tarafından aşağı çekiliyordu. Kenar hücreleri düzlemin ~0,3 m üstünde kalıp engel oldu.
-  - Düzeltme `feature/nav-plane-ground-2` `d86afae`: düzlem, pencere ortancasının en fazla 0,10 m altına inebilir.
+**Karar: alındı** (2026-12-14 11:25, `develop` `887f97f`). A ve B'nin bütün ölçütleri geçti.
 
-**Karar: alınmadı** (2026-12-14 11:14). B `ditch` düştü. Diğer bütün B ölçütleri geçti; set hendek dışında eski parkurlarda gerilemiyor. Hendek düzeltmesi ve sahibin açıklık kararıyla birlikte EXP_TERRAIN_NAT_019'da sınanıyor.
+**Düzeltme (11:25):** 11:14'te `ditch` testin çıkış koduna göre 0/3 sayılıp "alınmadı" yazılmıştı (`358d7c5`).
+- Bu yanlıştı: ön kayıttaki ölçüt "zarf kuralıyla ≥ 2/3".
+- Kural (EXP_LOC_003): hedef bitişi 7,2 ≤ x−137 ≤ 8,1 ve |y−44| ≤ 0,45.
+- `develop` de bu testi çıkış koduyla hep "başarısız" bitiriyor; araç hendeğin önünde, şeritten sapmadan duruyor. NAT_003'te 0/3 çıkış, zarf kuralıyla 3/3.
+- Bu yanlış okuma yüzünden "hendek düzeltmesi" (`d86afae`) yanlış bir teşhise dayanıyordu. Zararsız ama gereksiz; alınmadı.

@@ -111,13 +111,13 @@ NAT_014'ün paketi (bundle-3) bu yüzden en güçlü aday, ama eski parkurlardak
 | `mapping` | 5/5 | geçti |
 | `survey_lidar` | 4/5 | geçti |
 | `hazard_approach` | 4/5 | geçti, ama koşu 3'te güvenlik ihlali (aşağıda) |
-| `ditch` | 0/3 | **düştü** |
+| `ditch` | zarf kuralıyla 2/3 (x−137 = 6,70 / 7,86 / 7,26) | geçti |
 
 - `negative`: 3 düşüşün hepsi `a_beyond_pit`. Araç, çukurla plato kayası arasındaki geçişte hedefe 2,6–3,4 m kala kaldı.
 - `hazard_approach` 3: gövde izi 127 örnekte hendeğin içine girdi; base_link hendeğe 0,32 m yaklaştı (sahibin kuralı ≥ 0,81 m).
-- `ditch`: lattice hendeğin karşısına hiç yol bulamadı. Hendek, akış/köprü kurallarıyla yüksek maliyetli ama geçilebilir sayılıyor; tam gövde denetimi geçişi kapalı görüyor.
+- `ditch`: çıkış kodu 0/3, zarf kuralıyla 2/3. Bu test `develop`'ta da çıkış koduyla hep başarısız; ölçüt zarf kuralı. İlk sürümdeki "düştü" ve "lattice hendeğe yol bulamadı" yorumu yanlıştı (düzeltme 2026-12-14 11:25).
 
-**Karar: alınmadı** (2026-12-14 06:11). B düştü (`negative`, `ditch`).
+**Karar: alınmadı** (2026-12-14 06:11). B `negative` 2/5 ile düştü. `ditch` zarf kuralıyla 2/3 geçti; 06:11'deki "`ditch` düştü" yanlış okumaydı.
 
 **Mekanizma:**
 - Lattice, dolgulu gövdeyi ölümcül hücrelerin bir hücre yakınına kadar getirebiliyor.
