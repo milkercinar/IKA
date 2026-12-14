@@ -56,6 +56,28 @@ Birim testi: `test_short_back_out_still_turns_back_onto_the_line` düzeltme olma
 
 **Sıra:** NAT_023 bittikten sonra (`surv009/chain.sh`, `nat023/run.log`'da "ALL_DONE" bekler).
 
+### Ön kayıt değişikliği (2026-12-14 22:07, veriden önce; koşu başlamadı)
+
+**Aday S** `feature/survey-backout-short` `cdc1d46` = `228edcd` + bir düzeltme daha: her survey hedefinden önce gövde ve pay bir tehlike bölgesine değiyorsa önce bölgeden çıkılır (`escape_zones`; bölgelerin dışında etkisiz).
+
+Kök neden diag020 / NAT_020 `r13-box-large` günlüklerinde, açıklık 0.15 m iken:
+
+1. Dedektör anomalinin üstünde beklerken bölge her güncellemede 0.01 m büyüdü (r 0.50 → 0.60). Her artış `replan_growth_m` (0.10 m) eşiğinin altında kaldı.
+2. Bu yüzden yeniden planlama ve bölgeden çıkış tetiklenmedi.
+3. Nav2 bölgenin içinden yol bulamadı. Gövde, bölge yayımlandıktan 20 s sonra hâlâ içindeydi: 0.48 ve 0.16 m².
+
+Kural gevşemiyor, tepki sıkılaşıyor. S ölçütleri aynı.
+
+**Yeni aşama C** (S'den sonra; açıklık 0.15 m, sahip seçeneği (b)): `feature/survey-fixes-clearance` `623e2b6` = `cdc1d46` + açıklık commit'i `3cc0cd6`.
+- C1: `test_sim_survey` ×4 → **4/4 `PASSED`**. Hiçbir koşuda "body in keep-out after reaction" > 0 yok (testin kendi denetimi). Önceki 0.15 m verisi: 4 koşunun 2'sinde ihlal.
+- C2: `test_sim_survey_lidar` ×2 → 2/2.
+- C3: `test_sim_hazard` ×1 geçer.
+
+**Karar:**
+- S geçerse survey düzeltmeleri `develop`'a girer.
+- S ve C geçerse açıklık 0.15 m de girer. NAT_020 B'nin geri kalanı 0.15 m ile geçmişti; navigasyon kodu o zamandan beri değişmedi.
+- C düşerse açıklık sahip kararına kalır.
+
 ## Sonuç
 
 (koşudan sonra)
