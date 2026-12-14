@@ -1,5 +1,26 @@
 # Worklog - Rover Core
 
+## 2026-12-13 20:30–2026-12-14 07:09 - NAT_015 alınmadı; NAT_016 lattice B'de tehlike mesafesini çiğnedi; NAT_017 (hata düzeltmeleri + düzlem zemini, NavFn) A geçti
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "tamam devam et, durma"
+- Çalışan: Oğuzhan Elmas
+- **NAT_015** (hata düzeltmeleri, NavFn, eski zemin) alınmadı (`0ae511a`): A7 4 > 3. `mountain` zirvesindeki 0,183 m taşa gövdeyle oturma.
+- **NAT_016** (bundle-3, State Lattice dahil) alınmadı (`50f65b3`):
+  - A geçti: 22/30, bu serinin en yükseği.
+  - B düştü: `negative` 2/5, `ditch` 0/3. `hazard_approach` 3'te gövde izi hendeğe girdi; base_link 0,32 m (kural ≥ 0,81 m).
+  - Mekanizma: lattice, dolgulu gövdeyi ölümcül hücrelerin bir hücre yakınına getirebiliyor. NavFn'in iç yarıçap ve maliyet eğrisi payı yok.
+  - Lattice ayrı bir tehlike payı olmadan alınamaz.
+  - B 06:11'de bilgi testleri bitmeden durduruldu; sapma yazıldı.
+- **NAT_017** (hata düzeltmeleri + düzlem zemini, NavFn; `feature/nav-fixset-plane` `3698103`; ön kayıt `e346186`):
+  - **A geçti** (`90b609a`): 21/30, zirve 5/6, taş yakalama %42 / %76, sütun 3, sessiz takılma yok, kilitlenme 3.
+  - `rocky` 6/6: zirve tuzağı oluşmadı. `mountain` 9/9.
+  - W ve B koşuyor (07:08'den beri). B geçerse `develop`'a girer ve `sim-v0.6` adayı olur; `main`/etiket için sahip onayı gerekir.
+- **Kalan tekrarlayan noktalar:**
+  - `gullies` başlangıcının kuzeydoğusundaki dar nokta (NavFn ile 0/6).
+  - `hills` başlangıcı yakınında yan eğim.
+  - Dönüşte GLIM kayması (`rocky`, 1,4–2,4 m).
+  - Gövde altı açıklığı (0,10 m) ile haritanın geçilebilir saydığı yükseklik (0,15 m) tutarsızlığı: sahip kararı.
+
 ## 2026-12-13 15:29–20:30 - NAT_012–014 alınmadı; kaçış öncesi temizlik kilitlenmeyi kesti; tezgâh hatası düzeltildi; NAT_015 hata düzeltmeleri seti koşuyor
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat: "tamam devam et, durma"
