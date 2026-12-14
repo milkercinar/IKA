@@ -1342,6 +1342,13 @@ class SurveyNode(Node):
             return None
 
         def go(pose, label, transit: bool = False) -> str:
+            # A zone refined in steps under replan_growth_m each (the detector still over
+            # it) can grow over the parked rover without a replan; Nav2 then could not
+            # plan out of the keep-out and the body was still in it after the reaction
+            # time (EXP_TERRAIN_NAT_020 / diag020, r13-box-large, 0.15 m clearance).
+            # Leave any zone margin before each goal; a no-op outside the margins.
+            if self.escape_zones(handle) == "cancelled":
+                return "cancelled"
             if self.lethal(np.array([pose[0]]), np.array([pose[1]]))[0]:
                 outcome = "lethal"
             else:
