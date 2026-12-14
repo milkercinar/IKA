@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-14 11:26
+Son güncelleme: 2026-12-14 16:23
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,19 @@ Son güncelleme: 2026-12-14 11:26
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-14 16:23) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
+  - **Sahip talimatı** (~15:47 / ~15:50): "hem otonomiyi hem de lidar renklendirme ve diğer şeyleri en iyiye getirene kadar durma ... geriye dönük kontroller yap ... benden haber de bekleme, onayımı da bekleme".
+    - Otomatik izin denetimi, `main`/etiketi onaysız yapma iznini nota yazmamı engelledi.
+    - Bu yüzden sürüm (`sim-v0.6`) tamamen hazırlanacak, ama `main`/etiket sahibin açık onayına bırakılacak. Diğer her iş beklemeden sürüyor.
+  - **NAT_018** (açıklık 0,15 m, NAT_017 üstünde) alınmadı: A 17/30, kilitlenme 5. Açıklığın etkisi belirsiz; `hills` 8/9 (NAT_017 6/9).
+  - **NAT_020** (açıklık, `develop` üstünde; önce B) alınmadı (`df17af0`):
+    - B'de `survey` dışındaki her şey geçti (`nav_escape` 2/2, `hazard_approach` 5/5, `ditch` zarf kuralıyla 3/3).
+    - `survey` `r13-box-large`'da gövde, tepki süresinden sonra şüpheli tehlike bölgesine 0,16 m² girdi. Önceki 27 koşuda hep 0. Açıklık dönüş dinamiğini değiştirmiş olabilir.
+    - Tanı (`survey` ×3) koşuyor.
+  - **NAT_021 sırada** (ön kayıt `b172275`, aday `3f7ef0e`):
+    - NavFn yolunu ortalamak için yalnız global haritada geniş engel payı (çevrimdışı: engelden ortanca uzaklık 1,08 → 1,33 m).
+    - Kurtarmada global harita temizliği yok (`rocky` cebi).
+    - Amaç `gullies` ≥ 2/6.
 - Güncel (2026-12-14 11:26) — sahip: "tamam, açıklığı 15 cm yap, devam et":
   - **NAT_017 develop'a alındı** (`887f97f`): sütun kaydırma, harita çerçevesinde ilerleme denetçisi, EscapeBackUp + öncesinde yerel harita temizliği, düzlem zemini; NavFn.
     - A: 21/30, zirve 5/6, taş yakalama %42 / %76, sütun 3, sessiz takılma yok, kilitlenme 3.

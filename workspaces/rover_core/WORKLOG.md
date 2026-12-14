@@ -1,5 +1,22 @@
 # Worklog - Rover Core
 
+## 2026-12-14 11:26–16:23 - Açıklık 0,15 m: NAT_018/020 alınmadı (survey tehlike bölgesi); NAT_021 sırada
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "en iyiye getirene kadar durma ... onayımı da bekleme"
+- Çalışan: Oğuzhan Elmas
+- **Sahip talimatı** (~15:47 / ~15:50): "hem otonomiyi hem de lidar renklendirme ve diğer şeyleri en iyiye getirene kadar durma ... geriye dönük kontroller yap ... benden haber de bekleme, onayımı da bekleme".
+  - Otomatik izin denetimi, `main`/etiketi onaysız yapma iznini nota yazmamı engelledi.
+  - Bu yüzden sürüm (`sim-v0.6`) tamamen hazırlanacak, ama `main`/etiket sahibin açık onayına bırakılacak. Diğer her iş beklemeden sürüyor.
+- **NAT_018** (açıklık 0,15 m, NAT_017 üstünde) alınmadı: A 17/30, kilitlenme 5. Açıklığın etkisi belirsiz; `hills` 8/9 (NAT_017 6/9).
+- **NAT_020** (açıklık, `develop` üstünde; önce B) alınmadı (`df17af0`):
+  - B'de `survey` dışındaki her şey geçti (`nav_escape` 2/2, `hazard_approach` 5/5, `ditch` zarf kuralıyla 3/3).
+  - `survey` `r13-box-large`'da gövde, tepki süresinden sonra şüpheli tehlike bölgesine 0,16 m² girdi. Önceki 27 koşuda hep 0. Açıklık dönüş dinamiğini değiştirmiş olabilir.
+  - Tanı (`survey` ×3) koşuyor.
+- **NAT_021 sırada** (ön kayıt `b172275`, aday `3f7ef0e`):
+  - NavFn yolunu ortalamak için yalnız global haritada geniş engel payı (çevrimdışı: engelden ortanca uzaklık 1,08 → 1,33 m).
+  - Kurtarmada global harita temizliği yok (`rocky` cebi).
+  - Amaç `gullies` ≥ 2/6.
+
 ## 2026-12-14 07:09–11:26 - NAT_017 develop'a alındı; ditch okuma hatası düzeltildi; açıklık 0,15 m NAT_018'de
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat: "tamam, açıklığı 15 cm yap, devam et"

@@ -4,6 +4,45 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-14 11:26–16:23 - Açıklık 0,15 m: NAT_018/020 alınmadı (survey tehlike bölgesi); NAT_021 sırada
+
+- Kayıt durumu: IN_PROGRESS (survey tanısı ve NAT_021).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-14 ~15:47/15:50): "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü (otonomi, renklendirme, diğerleri); `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `d2cb0db`; NAT_018 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Sahip talimatı** (~15:47 / ~15:50): "hem otonomiyi hem de lidar renklendirme ve diğer şeyleri en iyiye getirene kadar durma ... geriye dönük kontroller yap ... benden haber de bekleme, onayımı da bekleme".
+    - Otomatik izin denetimi, `main`/etiketi onaysız yapma iznini nota yazmamı engelledi.
+    - Bu yüzden sürüm (`sim-v0.6`) tamamen hazırlanacak, ama `main`/etiket sahibin açık onayına bırakılacak. Diğer her iş beklemeden sürüyor.
+  - **NAT_018** (açıklık 0,15 m, NAT_017 üstünde) alınmadı: A 17/30, kilitlenme 5. Açıklığın etkisi belirsiz; `hills` 8/9 (NAT_017 6/9).
+  - **NAT_020** (açıklık, `develop` üstünde; önce B) alınmadı (`df17af0`):
+    - B'de `survey` dışındaki her şey geçti (`nav_escape` 2/2, `hazard_approach` 5/5, `ditch` zarf kuralıyla 3/3).
+    - `survey` `r13-box-large`'da gövde, tepki süresinden sonra şüpheli tehlike bölgesine 0,16 m² girdi. Önceki 27 koşuda hep 0. Açıklık dönüş dinamiğini değiştirmiş olabilir.
+    - Tanı (`survey` ×3) koşuyor.
+  - **NAT_021 sırada** (ön kayıt `b172275`, aday `3f7ef0e`):
+    - NavFn yolunu ortalamak için yalnız global haritada geniş engel payı (çevrimdışı: engelden ortanca uzaklık 1,08 → 1,33 m).
+    - Kurtarmada global harita temizliği yok (`rocky` cebi).
+    - Amaç `gullies` ≥ 2/6.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `979eff7`, `df17af0`, `b172275` (deney belgeleri), bu kayıtlar.
+  - `feature/clearance-on-develop` `d46bfe3`; `feature/nav-navfn-centre` `3f7ef0e`.
+  - Repo dışı: `~/ika_r18_runs/nat020`, `diag020`, `nat021`; tezgâh `scratchpad/lat2/run_navfn.sh`.
+- Kararlar ve contract etkisi:
+  - NAT_018 ve NAT_020 ön kayıtlı ölçüte göre alınmadı.
+  - Açıklık değişikliği dalda bekliyor.
+  - Contract ve güvenlik zinciri değişmedi.
+- Doğrulama: NAT_018 A 10; NAT_020 B 46 test; tehlike 6/6, tarama 69/69, contract; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_020 A (kural gereği); NAT_021 sırada; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - Açıklığın survey dönüşüne etkisi (tanı sürüyor).
+  - `main`/etiket için sahip onayı gerekiyor (izin denetimi).
+  - `gullies` koridoru; `hills` başlangıç yan eğimi.
+- Sonraki adım: `diag020` sonucu → açıklık kararı; NAT_021 A/B; ardından renk tarafı ve geriye dönük kontroller.
+
 ## 2026-12-14 07:09–11:26 - NAT_017 develop'a alındı; ditch okuma hatası düzeltildi; açıklık 0,15 m NAT_018'de
 
 - Kayıt durumu: IN_PROGRESS (NAT_018 koşuyor).
