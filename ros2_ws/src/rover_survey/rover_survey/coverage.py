@@ -609,6 +609,11 @@ def back_out_plan(here, line_yaw: float, back: float, reverse_ok_fn, spin_ok_fn,
     next to box-large at 10 deg, six probes failed after it). A small in-place turn
     back onto the line (only over ground a back-out may enter) lets it retrace the
     strip to the turn-free probe start.
+
+    The turn must gain min_gain_m, or reach the full back-out: a 0.15 m back-out
+    could never gain 0.2 m, so after a short probe that ended 7.5 deg off its line
+    the turn was never tried and the probe ended 'reverse_refused' (EXP_TERRAIN_NAT_022
+    B, test_sim_survey r13-pillar; the rear corner of the straight back-out left the strip).
     """
     def longest(pose) -> float:
         c, s = math.cos(pose[2]), math.sin(pose[2])
@@ -624,7 +629,7 @@ def back_out_plan(here, line_yaw: float, back: float, reverse_ok_fn, spin_ok_fn,
     if not 0.02 <= abs(delta) <= max_align_rad or not spin_ok_fn(here, line_yaw):
         return None, now
     aligned = longest((here[0], here[1], line_yaw))
-    return (line_yaw, aligned) if aligned >= now + min_gain_m else (None, now)
+    return (line_yaw, aligned) if aligned >= min(now + min_gain_m, back - 1e-6) and aligned > now else (None, now)
 
 
 # ---------- evidence grid ----------

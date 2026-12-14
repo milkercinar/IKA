@@ -150,6 +150,11 @@ class SurveyNode(Node):
         # Beyond this lateral offset from a probe line (well past the 0.1 m precise goal
         # tolerance) the probe runs from where the rover stands instead.
         self.probe_line_tolerance = 0.25
+        # Within the precise goal tolerance the probe runs parallel to its line through
+        # the rover: steering the last few centimetres onto the line turned a 0.15 m probe
+        # 7.5 deg off it, and the straight back-out then left the scanned strip
+        # (EXP_TERRAIN_NAT_022 B, test_sim_survey r13-pillar 'reverse_refused').
+        self.probe_parallel_tolerance = 0.10
         if not dimensions_file:
             raise RuntimeError("dimensions_file (sandbox_dimensions.yaml) is required for the footprint")
         dims = yaml.safe_load(FsPath(dimensions_file).read_text(encoding="utf-8"))
@@ -1108,6 +1113,14 @@ class SurveyNode(Node):
             self.get_logger().warn(f"survey {self.mission_id}: {abs(lateral):.2f} m beside the probe line, "
                                    "probing along its heading from here")
             start, along = here, 0.0
+        elif abs(lateral) <= self.probe_parallel_tolerance:
+            # Same heading, through the rover; not where it would run shorter (a probe
+            # along an obstacle's edge: acceptance r14m3 box-small, see above).
+            parallel = (here[0], here[1], line[2])
+            rest = ahead_m - along
+            if (coverage.clear_run(parallel, rest, self.policy, self.body, self.lethal)
+                    >= coverage.clear_run(start, rest, self.policy, self.body, self.lethal) - 0.05):
+                start = parallel
         ahead_m -= along
         # Newest map: shorten the probe where the footprint + clearance would touch
         # an obstacle that was not in the LiDAR layer when it was planned.
@@ -1164,11 +1177,13 @@ class SurveyNode(Node):
             c, s = math.cos(here[2]), math.sin(here[2])
             with self.lock:
                 why = self.grid.reverse_refusal(here, (here[0] - 0.1 * c, here[1] - 0.1 * s, here[2]), self.body)
+                turn_ok = self.grid.spin_allowed(here, start[2], self.body)
             off = math.degrees(math.atan2(math.sin(here[2] - start[2]), math.cos(here[2] - start[2])))
             self.get_logger().warn(f"survey {self.mission_id}: back-out {back:.2f} m refused, ground behind "
                                    "is neither validly scanned nor the body's own track "
                                    f"(at ({here[0]:.2f}, {here[1]:.2f}), heading {off:.1f} deg off the probe line; "
-                                   f"0.1 m step: {why})")
+                                   f"0.1 m step: {why}; turn back onto the line "
+                                   f"{'allowed' if turn_ok else 'refused'})")
             return "reverse_refused"
         if allowed < back - 1e-6:
             self.get_logger().info(f"survey {self.mission_id}: back-out shortened {back:.2f} -> {allowed:.2f} m "

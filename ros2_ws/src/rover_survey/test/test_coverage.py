@@ -481,6 +481,24 @@ def test_back_out_turns_back_onto_the_probe_line_first():
     assert coverage.back_out_plan((4.5, 2.0, 0.6), 0.0, 2.0, reverse_ok, spin_ok)[0] is None
 
 
+def test_short_back_out_still_turns_back_onto_the_line():
+    """EXP_TERRAIN_NAT_022 B (test_sim_survey r13-pillar): a 0.15 m probe ended 7.5 deg off
+    its line and the straight 0.15 m back-out left the strip with the rear corner. The turn
+    back onto the line had to gain 0.2 m, more than the whole back-out, so it was never
+    tried and the probe ended 'reverse_refused'. Reaching the full back-out is enough."""
+    grid = EvidenceGrid(FIELD, POLICY)
+    probe_strip(grid, (1.0, 2.0, 0.0), 3.5)
+    here = (4.5, 2.0, math.radians(-12.0))
+    reverse_ok = lambda pose, target: grid.reverse_allowed(pose, target, BODY)  # noqa: E731
+    spin_ok = lambda pose, yaw: grid.spin_allowed(pose, yaw, BODY)  # noqa: E731
+    assert not reverse_ok(here, (here[0] - 0.15 * math.cos(here[2]), here[1] - 0.15 * math.sin(here[2]), here[2]))
+    yaw, d = coverage.back_out_plan(here, 0.0, 0.15, reverse_ok, spin_ok)
+    assert yaw == 0.0 and d == pytest.approx(0.15)
+    # The turn is never taken when it gains nothing.
+    blocked = lambda pose, target: False  # noqa: E731
+    assert coverage.back_out_plan(here, 0.0, 0.15, blocked, spin_ok) == (None, 0.0)
+
+
 def test_in_place_turn_only_sweeps_scanned_ground_or_the_track():
     grid = EvidenceGrid(FIELD, POLICY)
     probe_strip(grid, (1.0, 2.0, 0.0), 3.5)
