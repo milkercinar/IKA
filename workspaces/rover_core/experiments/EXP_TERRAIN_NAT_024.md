@@ -63,6 +63,10 @@ Kuzey hedefi (`b_traverse`) iki durumda da kuzeyden planlanıyor. Tezgâhta uzak
 
 **Sıra:** EXP_SURVEY_009 bittikten sonra otomatik (`nat024/chain.sh`).
 
+**Veri öncesi ek (2026-12-15 01:36):**
+- Sıra değişti: EXP_SURVEY_009 → `sim-v0.6` sürüm listesi (EXP_RELEASE_008) → NAT_025 → NAT_024 (`v06/chain.sh`). Ölçütler değişmez.
+- NAT_022 ve NAT_023 B'de, adaydan bağımsız aynı survey hatasıyla (`pillar` `reverse_refused`) düştü. EXP_SURVEY_009 düzeltmesi `develop`'a girerse aday koşudan önce yeni `develop` üstüne taşınır. Değişiklik aynı kalır; yeni commit karması koşu günlüğüne ve sonuca yazılır.
+
 ## Sonuç
 
 (koşudan sonra)
