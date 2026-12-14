@@ -1037,7 +1037,7 @@ class PermeableCover:
 
 
 def plane_ground(height: np.ndarray, window: int, res: float, tol_m: float, passes: int = 3,
-                 min_share: float = 0.3) -> np.ndarray:
+                 min_share: float = 0.3, below_m: float = float("inf")) -> np.ndarray:
     """Local ground as a robust plane z = a + b x + c y fitted over the window x window cells around each cell;
     returns a (the plane at the cell centre), nan where too few cells were observed.
 
@@ -1045,7 +1045,10 @@ def plane_ground(height: np.ndarray, window: int, res: float, tol_m: float, pass
     0.2 m cells) from a neighbour, so a cell wholly covered by a 0.15-0.30 m stone is its own ground and the stone is
     caught only in cells it shares with the ground around it. A plane fitted to the neighbourhood follows ramps and
     hillsides like the slope-limited ground but stays under a stone: each pass drops cells more than tol_m above the
-    previous pass's plane (stone tops) from the fit. height: lowest return per cell, nan/inf where unobserved."""
+    previous pass's plane (stone tops) from the fit. height: lowest return per cell, nan/inf where unobserved.
+    EXP_TERRAIN_NAT_019: each pass also drops cells more than below_m under the plane (a trench or pit floor). Otherwise
+    the floor pulled the plane down and both edges of a 0.8 m trench stood 0.3 m above it as obstacles (NAT_017 ditch:
+    the lane crossing was closed for NavFn)."""
     ok = np.isfinite(height)
     z = np.where(ok, height, 0.0)
     r = window // 2
@@ -1078,4 +1081,15 @@ def plane_ground(height: np.ndarray, window: int, res: float, tol_m: float, pass
         a = np.where(good, sol[..., 0], np.nan)
         a = np.where(flat, b0 / np.maximum(s1, 1e-9), a)
         w = (ok & (z - np.nan_to_num(a, nan=np.inf) < tol_m)).astype(float)  # no plane yet: keep the cell
+    if np.isfinite(below_m):
+        # NAT_019: the plane may not sink more than below_m under the window's (lower) median. A trench floor pulled the
+        # least-squares plane 0.2-0.3 m under the flat edges; the median follows a stone's ground and a ramp's centre,
+        # but not a floor that covers less than half of the window.
+        pad = np.pad(np.where(ok, z, np.inf), r, constant_values=np.inf)
+        win = np.lib.stride_tricks.sliding_window_view(pad, (window, window)).reshape(*z.shape, window * window)
+        count = np.isfinite(win).sum(axis=2)
+        ordered = np.sort(win, axis=2)
+        mid = np.take_along_axis(ordered, np.clip((count - 1) // 2, 0, window * window - 1)[..., None], 2)[..., 0]
+        floor_ok = np.isfinite(a) & (count > 0)
+        a = np.where(floor_ok, np.maximum(a, mid - below_m), a)
     return a

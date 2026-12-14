@@ -148,6 +148,9 @@ class MapProjection(Node):
         plane_window_m = float(param("plane_ground_window_m", 0.0))
         self.plane_window = max(3, int(round(plane_window_m / self.res)) | 1) if plane_window_m > 0.0 else 0
         self.plane_tol = float(param("plane_ground_tolerance_m", 0.05))
+        # NAT_019: cells this far under the plane (trench/pit floor) are left out of the fit too; <= 0 = keep them
+        plane_below = float(param("plane_ground_below_m", 0.0))
+        self.plane_below = plane_below if plane_below > 0.0 else float("inf")
         # share of the slope span (tan(slope) x cell diagonal) added to the obstacle band on traversability; 1 = R16
         self.obstacle_span_share = float(param("obstacle_span_share", 1.0))
         self.slope_cost_scale = param("slope_cost_scale", 0.5)
@@ -529,7 +532,7 @@ class MapProjection(Node):
             if slope_aware and self.plane_window:
                 # NAT_008: a stone wider than a cell is its own slope-limited ground; the plane stays under it
                 band_ground = np.fmin(ground, th.plane_ground(np.where(observed, lowest, np.nan), self.plane_window,
-                                                              self.res, self.plane_tol))
+                                                              self.res, self.plane_tol, below_m=self.plane_below))
             obstacle = self.confirmed(self.band_scans(band_ground, low, self.obstacle_max)) & observed
             # A cell is free only where its own lowest return is ground; cells seen
             # only from above (under a canopy) stay unknown, never free.

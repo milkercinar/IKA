@@ -85,6 +85,9 @@ map_projection:
     # and starts obstacle_span_share x the slope span higher (R16: the whole span). Simulation placeholders.
     plane_ground_window_m: 1.4
     plane_ground_tolerance_m: 0.05
+    # EXP_TERRAIN_NAT_019: cells more than this under the plane (a trench/pit floor) are also left out of the fit; a
+    # trench floor pulled the plane down and closed the ditch lane (NAT_017 B ditch).
+    plane_ground_below_m: 0.10
     obstacle_span_share: 0.5
     ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)
     step_range_m: 6.0            # step hazards only from returns this close (tilt errors grow with range)

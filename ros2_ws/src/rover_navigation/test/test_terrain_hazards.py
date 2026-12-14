@@ -990,3 +990,15 @@ def test_lower_columns_moves_a_column_down_and_keeps_its_counts():
     assert vs[1, 2, 61] == 3 and vs[1, 2, 10] == 0                                     # same height, 51 bins up
     # returns inside the column or in unfixed cells move nothing
     assert th.lower_columns(z_ref, vs, np.array([1, 0]), np.array([2, 0]), np.array([1.95, -9.0]), 5.0, 0.1) == 0
+
+
+def test_plane_ground_ignores_a_trench_floor():
+    z = np.zeros((40, 40))
+    z[:, 18:22] = -0.5                                                   # 0.8 m wide, 0.5 m deep trench
+    pulled = th.plane_ground(z, 7, RES, 0.05)
+    assert z[20, 17] - pulled[20, 17] > 0.15                             # without below_m the edge stood above it
+    pl = th.plane_ground(z, 7, RES, 0.05, below_m=0.10)
+    assert z[20, 17] - pl[20, 17] <= 0.10 + 1e-9 and abs(z[20, 14] - pl[20, 14]) < 0.02   # edges below the band
+    stone = z.copy()
+    stone[8:11, 8:11] += 0.2                                             # a stone is still above the plane
+    assert np.all(stone[8:11, 8:11] - th.plane_ground(stone, 7, RES, 0.05, below_m=0.10)[8:11, 8:11] > 0.18)
