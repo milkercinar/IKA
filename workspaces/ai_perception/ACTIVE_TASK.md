@@ -12,6 +12,9 @@ Status: ACTIVE
 - Görev kimliği: AI-DATASET-003 (MVP I22: `dataset_v0.3` doğal arazi + `EXP_AI_013` yeniden fine-tune)
 - Branch: `feature/ai-dataset-v0.3-natural` (PR #70 `feature/ai-exp-ai-012-natural-terrain` üzerine)
 - Amaç: EXP_AI_012'de görülen doğal arazide çanta kaçırma ve ağaç gövdesi alarmlarını ön kayıtlı bir yeniden eğitimle düzeltmek; geçerse 31 Aralık dondurulan modele girer.
+- Durum (2026-12-14 22:00): ön kayıt `c43f923`; `dataset_v0.3` render + assemble tamam; karışım hazır. Eğitim 1. dönemden sonra durduruldu (bilgisayar kapandı) — baştan koşulacak:
+  `docker run -d --name ika-exp13-train --gpus all --shm-size 2g -u $(id -u):$(id -g) -v $PWD:/workspace/IKA -w /workspace/IKA -v $HOME/ika_data:/data/ika -v $HOME/ika_data/weights/rfdetr:/tmp/.roboflow/models -e IKA_DATA_ROOT=/data/ika -e PYTHONUSERBASE=/data/ika/pyenv/exp_ai_003 -e HOME=/tmp -e TORCH_HOME=/data/ika/torch_cache ika-dev-ai bash -lc "python3 ai/train/train_rfdetr.py --dataset ai/datasets/dataset_v0.3 --layout /data/ika/experiments/EXP_AI_013/rfdetr_mix --experiment EXP_AI_013 --run nano_e10_b4x4 --epochs 10 --batch-size 4 --grad-accum-steps 4 > /data/ika/experiments/EXP_AI_013/train.log 2>&1"`
+  Sonra: baseline (EXP_AI_008 checkpoint) ve aday `eval_candidates_coco.py` v0.3/v0.2/v0.1 test → kurallar 1–5.
 - Ortak bileşen: None (`docs/06_ai_perception/`).
 - Planlanan dosyalar: `ai/tools/{ground_station_sample.py,export_ground_station_sample.py,record_ground_station_sample.sh,validate_ground_station_sample.py,test_ground_station_sample.py}`, `ai/samples/ground_station_v0.1/`, AI workspace kayıtları (Hat I + HANDOFF), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
 - Mevcut kontrol noktası: W09 teslim edildi (`sim-v0.1`, `sim-v0.3`). Sıradaki zorunlu: I19 W10 dondurma (31 Aralık).

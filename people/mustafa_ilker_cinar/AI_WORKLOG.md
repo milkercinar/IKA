@@ -12,15 +12,15 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kişinin bu görevdeki rolü: owner
 - İstek ve kapsam: Doğal arazide çanta kaçırma ve ağaç gövdesi alarmlarını yeni eğitim verisiyle düzeltmek. Düzelirse model 31 Aralık dondurmasına girer; sonra I20.
 - Başlangıç durumu: `origin/develop` `e5b7aaf`; branch PR #70'in (EXP_AI_012) üstünde.
-- Ayrıntılı yapılanlar: (1) `build_natural_dataset.py`: Rover Core'un üretecini değiştirmeden çalıştırır; kamera yükseklik ızgarasında, eğime göre yatık; kişiler dik, araç/çanta zemin düzlemine yatık; ağaç/kaya etiketsiz. (2) `build_sim_dataset.py` geriye uyumlu küçük açılım (başka arka plan dünyası, plan/render girdisi parametresi, `terrain` sütunu); v0.2 davranışı aynı. (3) `dataset_v0.3` config: test arazileri hills, rocky, orman batı yarısı (EXP_AI_012 sahneleri burada) ve yalnız test modelleri; eğitim diğer 7 arazi + orman doğu yarısı. (4) Kuru çalıştırma 1500 sahne; önizleme 22 kare/55 kutu: nesneler zeminde, etiketler doğru; güneş işaret çizimi bulundu ve gizlendi. (5) `EXP_AI_013` ön kaydı: 9 kural (çevrimdışı 1–5, dağıtım 6–9).
-- Değiştirilen/oluşturulan dosyalar: `ai/datasets/tools/{build_natural_dataset.py,build_sim_dataset.py}`, `ai/datasets/dataset_v0.3/{README.md,build_config.yaml,metadata/classes.yaml}`, `ai/experiments/EXP_AI_013/{README.md,mix.yaml}`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`.
+- Ayrıntılı yapılanlar: (1) `build_natural_dataset.py`: Rover Core'un üretecini değiştirmeden çalıştırır; kamera yükseklik ızgarasında, eğime göre yatık; kişiler dik, araç/çanta zemin düzlemine yatık; ağaç/kaya etiketsiz. (2) `build_sim_dataset.py` geriye uyumlu küçük açılım (başka arka plan dünyası, plan/render girdisi parametresi, `terrain` sütunu); v0.2 davranışı aynı. (3) `dataset_v0.3` config: test arazileri hills, rocky, orman batı yarısı (EXP_AI_012 sahneleri burada) ve yalnız test modelleri; eğitim diğer 7 arazi + orman doğu yarısı. (4) Kuru çalıştırma 1500 sahne; önizleme 22 kare/55 kutu: nesneler zeminde, etiketler doğru; güneş işaret çizimi bulundu ve gizlendi. (5) `EXP_AI_013` ön kaydı: 9 kural (çevrimdışı 1–5, dağıtım 6–9), `c43f923` 20:54. (6) Tam render 1500 kare (EXIT 0, ~17 dk); assemble + `validate_dataset.py` geçti (test kutuları: kişi 313, çanta 212, araba 123, kamyon 68). (7) Eğitim karışımı: 4000 eğitim / 600 doğrulama. (8) Eğitim başladı; İlker bilgisayarı kapatacağı için 1. dönemden sonra durduruldu (yarım koşu kullanılmayacak; aynı ayarlarla baştan koşulacak).
+- Değiştirilen/oluşturulan dosyalar: `ai/datasets/tools/{build_natural_dataset.py,build_sim_dataset.py}`, `ai/datasets/dataset_v0.3/{README.md,build_config.yaml,splits/*,metadata/*}`, `ai/experiments/EXP_AI_013/{README.md,mix.yaml,mix_manifest.json}`. Repo dışı: `~/ika_data/datasets/dataset_v0.3/`, `~/ika_data/experiments/EXP_AI_013/rfdetr_mix/`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`.
 - Kararlar ve contract etkisi: none (geçerse yalnız model kartı sürüm etiketleri).
-- Doğrulama: kuru çalıştırma ve önizleme; validatörler.
-- Çalıştırılmayanlar: tam render, eğitim, değerlendirme (ön kayıttan sonra).
+- Doğrulama: kuru çalıştırma, önizleme, veri seti validatörü, repo validatörleri.
+- Çalıştırılmayanlar: tam eğitim, baseline ve aday ölçümü, ONNX, canlı tekrar.
 - Git teslimi: Branch `feature/ai-dataset-v0.3-natural`, ön kayıt commit'i push'landı; PR sonuçlarla açılacak.
 - Handoff ve bağımlılıklar: PR #70 önce merge edilmeli (bu branch onun üstünde).
 - Açık riskler ve TBD: tek eğitim koşusu; doğal arazide kamyon az; simülasyon, gerçek kamera kanıtı değil.
-- Sonraki adım: tam render (~1 saat) → assemble → baseline + eğitim (~30 dk) → kurallar.
+- Sonraki adım: eğitimi baştan başlat (`docker run ... ika-dev-ai` + `-v ~/ika_data/weights/rfdetr:/tmp/.roboflow/models`, `--shm-size 2g`; komut ACTIVE_TASK'ta, ~45 dk) → baseline/aday ölçümü (kurallar 1–5) → geçerse 6–9.
 
 ## 2026-12-14 21:15 +03 — AI-NATTERRAIN-001 — Dedektör Oğuzhan'ın doğal arazilerinde (`EXP_AI_012`, MVP I21)
 

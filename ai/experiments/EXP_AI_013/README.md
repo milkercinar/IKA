@@ -67,3 +67,8 @@ Decision:
 - Branch: `feature/ai-dataset-v0.3-natural` on top of PR #70 (EXP_AI_012).
 - Containers: `ika-dev-sim` (render, live run), `ika-dev-ai` `sha256:78d93752f309…` with `exp_ai_003` env (training, evaluation), `exp_ai_004` env (ONNX export).
 - Hardware: laptop RTX 3050 Ti 4 GB. No Jetson. Simulation only; not real-world evidence.
+
+## Run log (after pre-registration)
+
+- 2026-12-14: full render 1500 images (exit 0); `assemble` and `validate_dataset.py` passed. Test boxes: person 313, backpack 212, car 123, truck 68. Mix: train 4000 images / 16,112 boxes, valid 600 ([mix_manifest.json](mix_manifest.json)).
+- 2026-12-14: a first training start was stopped by hand after epoch 0 (the laptop had to be shut down). It is not used; the run is restarted from scratch with the same settings.
