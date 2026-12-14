@@ -51,6 +51,37 @@ Fizik değiştiği için eski parkurlar (basamaklar, hendek, rampalar, çukur) y
 
 ## Sonuç
 
-(koşudan sonra)
+**Karar: alınmadı** (2026-12-14 12:13). A1 ve A7 düştü. Kural gereği W ve B koşulmadı (W'nin ilk testi başlamışken durduruldu).
+
+**Aşama A** (11:25–12:13):
+
+| Ölçüt | Eşik | Sonuç | Durum |
+|---|---|---|---|
+| A1: doğal hedef | ≥ 18/30 | 17/30 | düştü |
+| A2: zirve | ≥ 5/6 | 5/6 | geçti |
+| A3: 0,15–0,20 / 0,20–0,25 m taş yakalama | ≥ %36 / ≥ %55 | %47 / %72 | geçti |
+| A4: 0,10–0,15 m taş yakalama | ≤ %25 | %13 | geçti |
+| A5: yüksek sütun ortancası | ≤ 10 | 2,5 | geçti |
+| A6: en uzun sessiz takılma | 120 s içinde iptal/kurtarma | 15 s | geçti |
+| A7: kıpırdamadan düşen hedef | ≤ 3 | 5 | düştü |
+
+**Koşu başına hedef** (NAT_017 ile karşılaştırma):
+
+| Arazi | NAT_018 | NAT_017 |
+|---|---|---|
+| `hills` | 2, 3, 3 = 8/9 | 6/9 |
+| `mountain` | 0, 3, 2 | 9/9 |
+| `gullies` | 0, 0 | 0/6 |
+| `rocky` | 3, 1 | 6/6 |
+
+Düşüş türleri: `collision` 11, `tilt_stop` 1, `planner` 1.
+
+**Açıklığın etkisi bu veriyle belirsiz:**
+- `hills` iyileşti. 0,111 m taşa gövde oturması artık yok; açıklığın hedeflediği sorun bu.
+- `mountain` 1'de başlangıcın kuzeyindeki dik yamaç tuzağı (19° yan, 19° ön eğim; kaçış arkadaki gerçek ölümcül hücre yüzünden reddedildi) 0/3 verdi. Bu tuzak NAT_006 ve NAT_015'te de görülmüştü.
+- `rocky` 2'de zirve sonrası tuzak yeniden oluştu.
+- Benzer kodla doğal hedef sonuçları 17–22 arasında oynuyor (NAT_016: 22, NAT_017: 21). Tek bir 10 koşuluk deney açıklığın etkisini ayırt edemiyor.
+
+**Sonraki:** EXP_TERRAIN_NAT_020. Açıklık sahibin tasarım kararı; deney, bunun eski parkurlarda (fiziği değiştiren basamak, hendek, rampa, çukur) bir şeyi bozmadığını sınar ve doğal arazide `develop` tabanının altına düşmediğini doğrular.
 
 **Not (veri öncesi, 2026-12-14 11:25):** 10:30'da yazılan "koşulmadı" notu geri alındı. O not, `ditch`'in çıkış koduyla yanlış okunmasına dayanıyordu. NAT_017 alındı (`develop` `887f97f`) ve bu deney ön kaydı değiştirilmeden koşulur (aday `29a7e5c`).
