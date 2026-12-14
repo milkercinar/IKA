@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-14 18:08
+Son güncelleme: 2026-12-14 22:03
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,25 @@ Son güncelleme: 2026-12-14 18:08
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-14 22:03) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
+  - **NAT_022** (geniş global pay + global temizlik yok, `3f7ef0e`) alınmadı (`a58e431`):
+    - B'de yalnız `test_sim_survey` düştü (`pillar` "reverse_refused"); hendek zarf kuralıyla 3/3; diğer her şey geçti.
+    - Bu survey düşüşü adaydan bağımsız. Aynı hata `develop`'ta da var: son 28 koşunun 3'ü (`v05/s3`, `nav009`).
+  - **Survey geri çıkış düzeltmesi** (`feature/survey-backout-short` `228edcd`, ön kayıt EXP_SURVEY_009 `0c04ea8`):
+    - Kök neden: kısa sondajda kontrolcü aracı çizgiye çekerken ~7,5° döndürüyor. Düz geri çıkışta arka köşe taranmamış zemine taşıyor. "Çizgiye dön, sonra geri çık" seçeneği ise 0,2 m kazanç eşiği yüzünden 0,15 m'lik geri çıkışta hiç denenmiyordu.
+    - Düzeltme: dönüş, geri çıkışın tamamını sağlıyorsa kabul edilir. Yanal sapma ≤ 0,10 m ise sondaj aracın içinden paralel çizgide koşar. Ret satırı dönüş iznini de yazar.
+    - Güvenlik kuralı değişmedi: geri çıkış yalnız taranmış zemine ya da kendi izine.
+    - Birim testi düzeltmesiz düşüyor, düzeltmeyle geçiyor; `rover_survey` 90/90.
+  - **`gullies` gölge adayı** (`feature/nav-shadow-near` `5303c7a`, ön kayıt NAT_024 `b579683`):
+    - Gerçek arazi incelemesi: başlangıcın doğusunda 40–45°'lik duvar var; temiz yol güneyde. Güneye inen yamacın dudağını 0,59 m yükseklikteki LiDAR ancak 1,4–1,7 m'den görür.
+    - Aday: gölge yalnız 1,2 m içinde ölümcül; daha uzakta "gözlenmemiş" yayımlanır.
+    - Çevrimdışı NavFn tezgâhı: başlangıçtan zirveye plan kuzey çıkmazı yerine güneyden.
+    - Güvenlik zinciri değişikliği: iyi sonuç çıksa bile `develop`'a ADR ve sahip onayıyla girer.
+  - **Kuyruk:** NAT_023 (21:56'dan beri, önce B) → EXP_SURVEY_009 → NAT_024 (zincirler kurulu).
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** `develop` `887f97f`. `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** (a) 0,10 m'de kal; (b) 0,15 m + survey incelemesi; (c) 0,12–0,13 m. Öneri: (b).
+    3. **`gullies` gölge kuralı:** NAT_024 sonucu ile ADR taslağı sunulacak.
 - Güncel (2026-12-14 18:08) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
   - **NAT_021** (yalnız global haritada geniş engel payı + kurtarmada global temizlik yok) alınmadı (`759c570`):
     - Sonuç: 22/30, zirve 6/6, kilitlenme 0; `gullies` dışında 24'te 22.

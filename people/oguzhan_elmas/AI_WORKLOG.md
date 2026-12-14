@@ -4,6 +4,50 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-14 18:08–22:03 - NAT_022 alınmadı; survey geri çıkış düzeltmesi; gullies gölge adayı; NAT_023 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_023 koşuyor; SURV009 ve NAT_024 sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `8b6ed48`; NAT_022 B koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **NAT_022** (geniş global pay + global temizlik yok, `3f7ef0e`) alınmadı (`a58e431`):
+    - B'de yalnız `test_sim_survey` düştü (`pillar` "reverse_refused"); hendek zarf kuralıyla 3/3; diğer her şey geçti.
+    - Bu survey düşüşü adaydan bağımsız. Aynı hata `develop`'ta da var: son 28 koşunun 3'ü (`v05/s3`, `nav009`).
+  - **Survey geri çıkış düzeltmesi** (`feature/survey-backout-short` `228edcd`, ön kayıt EXP_SURVEY_009 `0c04ea8`):
+    - Kök neden: kısa sondajda kontrolcü aracı çizgiye çekerken ~7,5° döndürüyor. Düz geri çıkışta arka köşe taranmamış zemine taşıyor. "Çizgiye dön, sonra geri çık" seçeneği ise 0,2 m kazanç eşiği yüzünden 0,15 m'lik geri çıkışta hiç denenmiyordu.
+    - Düzeltme: dönüş, geri çıkışın tamamını sağlıyorsa kabul edilir. Yanal sapma ≤ 0,10 m ise sondaj aracın içinden paralel çizgide koşar. Ret satırı dönüş iznini de yazar.
+    - Güvenlik kuralı değişmedi: geri çıkış yalnız taranmış zemine ya da kendi izine.
+    - Birim testi düzeltmesiz düşüyor, düzeltmeyle geçiyor; `rover_survey` 90/90.
+  - **`gullies` gölge adayı** (`feature/nav-shadow-near` `5303c7a`, ön kayıt NAT_024 `b579683`):
+    - Gerçek arazi incelemesi: başlangıcın doğusunda 40–45°'lik duvar var; temiz yol güneyde. Güneye inen yamacın dudağını 0,59 m yükseklikteki LiDAR ancak 1,4–1,7 m'den görür.
+    - Aday: gölge yalnız 1,2 m içinde ölümcül; daha uzakta "gözlenmemiş" yayımlanır.
+    - Çevrimdışı NavFn tezgâhı: başlangıçtan zirveye plan kuzey çıkmazı yerine güneyden.
+    - Güvenlik zinciri değişikliği: iyi sonuç çıksa bile `develop`'a ADR ve sahip onayıyla girer.
+  - **Kuyruk:** NAT_023 (21:56'dan beri, önce B) → EXP_SURVEY_009 → NAT_024 (zincirler kurulu).
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** `develop` `887f97f`. `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** (a) 0,10 m'de kal; (b) 0,15 m + survey incelemesi; (c) 0,12–0,13 m. Öneri: (b).
+    3. **`gullies` gölge kuralı:** NAT_024 sonucu ile ADR taslağı sunulacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `a58e431` (NAT_022 sonucu), `0c04ea8` (EXP_SURVEY_009), `b579683` (NAT_024), bu kayıtlar.
+  - `feature/survey-backout-short` `228edcd`: `rover_survey/coverage.py`, `survey_node.py`, `test/test_coverage.py`.
+  - `feature/nav-shadow-near` `5303c7a`: `map_projection.py`, `terrain_hazards.py`, `map_projection.yaml`, `test_terrain_hazards.py`.
+  - Repo dışı: `~/ika_r18_runs/surv009`, `nat024` (run/chain); tezgâh `scratchpad/sh24`.
+- Kararlar ve contract etkisi:
+  - NAT_022 ön kayıtlı ölçüte göre alınmadı; ölçüt değiştirilmedi.
+  - Survey düzeltmesi güvenlik kuralını değiştirmez.
+  - Gölge adayı güvenlik zincirini gevşetir: yalnız deney, alınması ADR + sahip onayı ister.
+  - Contract değişmedi.
+- Doğrulama: `rover_survey` 90/90; `rover_navigation` 93/93; çevrimdışı NavFn tezgâhı (`gullies` dökümleri 25/37/61/157).
+- Çalıştırılmayanlar: NAT_022 A (kural); SURV009 ve NAT_024 sırada; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; iki dal `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: survey `reverse_refused` düzeltmesinin kanıtı birim testi (seyrek hata, 4 koşu zayıf kanıt); gölge adayının çukur mesafesine etkisi B'de ölçülecek.
+- Sonraki adım: NAT_023 B → A; sonra SURV009 ve NAT_024; sahip uğrayınca kararlar.
+
 ## 2026-12-14 16:23–18:08 - NAT_021 en iyi doğal sonuç; açıklık survey sorunu; gullies gölge nedeni; NAT_022 koşuyor
 
 - Kayıt durumu: IN_PROGRESS (NAT_022 koşuyor).
