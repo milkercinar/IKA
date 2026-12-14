@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-14 21:50 +03 — AI-DATASET-003 — `dataset_v0.3` doğal arazi veri seti ve `EXP_AI_013` ön kaydı (MVP I22)
+
+- Kayıt durumu: IN_PROGRESS
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker EXP_AI_012 sonrası "Önce yeniden eğitim (Önerilen)" seçeneğini seçti.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Doğal arazide çanta kaçırma ve ağaç gövdesi alarmlarını yeni eğitim verisiyle düzeltmek. Düzelirse model 31 Aralık dondurmasına girer; sonra I20.
+- Başlangıç durumu: `origin/develop` `e5b7aaf`; branch PR #70'in (EXP_AI_012) üstünde.
+- Ayrıntılı yapılanlar: (1) `build_natural_dataset.py`: Rover Core'un üretecini değiştirmeden çalıştırır; kamera yükseklik ızgarasında, eğime göre yatık; kişiler dik, araç/çanta zemin düzlemine yatık; ağaç/kaya etiketsiz. (2) `build_sim_dataset.py` geriye uyumlu küçük açılım (başka arka plan dünyası, plan/render girdisi parametresi, `terrain` sütunu); v0.2 davranışı aynı. (3) `dataset_v0.3` config: test arazileri hills, rocky, orman batı yarısı (EXP_AI_012 sahneleri burada) ve yalnız test modelleri; eğitim diğer 7 arazi + orman doğu yarısı. (4) Kuru çalıştırma 1500 sahne; önizleme 22 kare/55 kutu: nesneler zeminde, etiketler doğru; güneş işaret çizimi bulundu ve gizlendi. (5) `EXP_AI_013` ön kaydı: 9 kural (çevrimdışı 1–5, dağıtım 6–9).
+- Değiştirilen/oluşturulan dosyalar: `ai/datasets/tools/{build_natural_dataset.py,build_sim_dataset.py}`, `ai/datasets/dataset_v0.3/{README.md,build_config.yaml,metadata/classes.yaml}`, `ai/experiments/EXP_AI_013/{README.md,mix.yaml}`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`.
+- Kararlar ve contract etkisi: none (geçerse yalnız model kartı sürüm etiketleri).
+- Doğrulama: kuru çalıştırma ve önizleme; validatörler.
+- Çalıştırılmayanlar: tam render, eğitim, değerlendirme (ön kayıttan sonra).
+- Git teslimi: Branch `feature/ai-dataset-v0.3-natural`, ön kayıt commit'i push'landı; PR sonuçlarla açılacak.
+- Handoff ve bağımlılıklar: PR #70 önce merge edilmeli (bu branch onun üstünde).
+- Açık riskler ve TBD: tek eğitim koşusu; doğal arazide kamyon az; simülasyon, gerçek kamera kanıtı değil.
+- Sonraki adım: tam render (~1 saat) → assemble → baseline + eğitim (~30 dk) → kurallar.
+
 ## 2026-12-14 21:15 +03 — AI-NATTERRAIN-001 — Dedektör Oğuzhan'ın doğal arazilerinde (`EXP_AI_012`, MVP I21)
 
 - Kayıt durumu: COMPLETED

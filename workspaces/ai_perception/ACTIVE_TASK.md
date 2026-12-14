@@ -6,12 +6,12 @@
 
 Status: ACTIVE
 
-- Son güncelleme: 2026-12-03
+- Son güncelleme: 2026-12-14
 - Görev sahibi: Mustafa İlker Çınar
-- Çalışan AI/kişi: ekip, İlker'in talebi ve onayıyla
-- Görev kimliği: AI-W09V03-001 (MVP I17 kapanışı: `sim-v0.3` doğrulaması; R17 okundu)
-- Branch: `feature/ai-w09-sim-v03` (PR #46 `feature/ai-manual-test-guide` üzerine)
-- Amaç: Görsel hattın bütün EXP_AI/EXP_FUSION sonuçlarını tek raporda ve sunum tablosunda toplamak; sürüm adayı ve W08 ölçümü gelince tamamlamak.
+- Çalışan AI/kişi: ekip, İlker'in kararıyla ("Önce yeniden eğitim")
+- Görev kimliği: AI-DATASET-003 (MVP I22: `dataset_v0.3` doğal arazi + `EXP_AI_013` yeniden fine-tune)
+- Branch: `feature/ai-dataset-v0.3-natural` (PR #70 `feature/ai-exp-ai-012-natural-terrain` üzerine)
+- Amaç: EXP_AI_012'de görülen doğal arazide çanta kaçırma ve ağaç gövdesi alarmlarını ön kayıtlı bir yeniden eğitimle düzeltmek; geçerse 31 Aralık dondurulan modele girer.
 - Ortak bileşen: None (`docs/06_ai_perception/`).
 - Planlanan dosyalar: `ai/tools/{ground_station_sample.py,export_ground_station_sample.py,record_ground_station_sample.sh,validate_ground_station_sample.py,test_ground_station_sample.py}`, `ai/samples/ground_station_v0.1/`, AI workspace kayıtları (Hat I + HANDOFF), `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`.
 - Mevcut kontrol noktası: W09 teslim edildi (`sim-v0.1`, `sim-v0.3`). Sıradaki zorunlu: I19 W10 dondurma (31 Aralık).

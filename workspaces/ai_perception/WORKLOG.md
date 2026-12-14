@@ -1,5 +1,12 @@
 # Worklog - AI / Perception
 
+
+## 2026-12-14 - AI-DATASET-003 `dataset_v0.3` doğal arazi + `EXP_AI_013` ön kaydı (MVP I22, devam ediyor)
+
+- `ai/datasets/tools/build_natural_dataset.py` (yeni) ve `build_sim_dataset.py` geriye uyumlu açılımı; `dataset_v0.3` config: araziye ve model havuzuna göre ayrık test (hills, rocky, orman batı).
+- Kuru çalıştırma 1500 sahne, önizleme 22 kare: nesneler zeminde, etiketler doğru; güneş işaret çizimi gizlendi.
+- `EXP_AI_013` ön kaydı (9 kural) tam render ve eğitimden önce push'landı.
+
 ## 2026-12-14 - AI-NATTERRAIN-001 dağıtılmış dedektör doğal arazilerde (`EXP_AI_012`, MVP I21)
 
 - İnsan sorumlu: Mustafa İlker Çınar
