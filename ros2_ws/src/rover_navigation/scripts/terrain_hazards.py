@@ -1036,6 +1036,54 @@ class PermeableCover:
         return self.state
 
 
+def quadric_ground(height: np.ndarray, window: int, res: float, tol_m: float, passes: int = 3,
+                   min_share: float = 0.3) -> np.ndarray:
+    """Local ground as a robust quadric z = a + bx + cy + dx^2 + exy + fy^2 over window x window cells around each
+    cell; returns a (the surface at the cell centre), nan where too few cells were observed.
+
+    NAT_025: plane_ground stays under a convex surface. On a rounded crest or summit the plane over 1.4 m sat up to
+    0.15 m under the ground, and with the robust pass dropping the crest cells as "stone tops" the crest itself became
+    obstacle (natural_terrain_3 ridge: the rover stopped beside a false obstacle blob on the summit, no rock within
+    3.5 m). A quadric follows the curvature of the ground at the window scale; a stone (0.3-0.6 m across, steep sides)
+    still stands above it and its top cells are dropped from the fit as in plane_ground. Near-singular
+    neighbourhoods (a one-cell strip) are held by a small ridge term that pulls the curvature and tilt to zero."""
+    ok = np.isfinite(height)
+    z = np.where(ok, height, 0.0)
+    r = window // 2
+    k = np.arange(-r, r + 1, dtype=float) * res
+    powers = [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)]  # (x power, y power) of each basis term
+
+    def box(values, py, px):
+        # separable correlation: y^py along rows (axis 0), x^px along columns (axis 1)
+        return correlate1d(correlate1d(values, k ** py, axis=0, mode="constant"), k ** px, axis=1, mode="constant")
+
+    half = (r * res) if r else res
+    ridge = np.array([0.0, 1e-6 * half ** 2, 1e-6 * half ** 2, 1e-3 * half ** 4, 1e-3 * half ** 4, 1e-3 * half ** 4])
+    w = ok.astype(float)
+    a = np.full(height.shape, np.nan)
+    for _ in range(max(1, passes)):
+        moments = {}
+        for px in range(5):
+            for py in range(5 - px):
+                moments[(px, py)] = box(w, py, px)
+        wz = w * z
+        s1 = moments[(0, 0)]
+        # solved only on observed cells with enough support (the band is measured only there)
+        cells = ok & (s1 >= max(6.0, min_share * window * window))
+        m = np.empty((int(cells.sum()), 6, 6))
+        rhs = np.empty((m.shape[0], 6))
+        for i, (xi, yi) in enumerate(powers):
+            rhs[:, i] = box(wz, yi, xi)[cells]
+            for j, (xj, yj) in enumerate(powers[i:], start=i):
+                m[:, i, j] = m[:, j, i] = moments[(xi + xj, yi + yj)][cells]
+        m += np.eye(6) * (ridge * np.maximum(s1[cells], 1.0)[:, None])[:, None, :]
+        a = np.full(height.shape, np.nan)
+        if m.shape[0]:
+            a[cells] = np.linalg.solve(m, rhs[..., None])[:, 0, 0]
+        w = (ok & (z - np.nan_to_num(a, nan=np.inf) < tol_m)).astype(float)  # no surface yet: keep the cell
+    return a
+
+
 def plane_ground(height: np.ndarray, window: int, res: float, tol_m: float, passes: int = 3,
                  min_share: float = 0.3) -> np.ndarray:
     """Local ground as a robust plane z = a + b x + c y fitted over the window x window cells around each cell;

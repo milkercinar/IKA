@@ -972,6 +972,36 @@ def test_plane_ground_needs_observed_cells():
     assert np.allclose(pl[10, 3:-3], 0.5)
 
 
+def test_quadric_ground_follows_a_rounded_crest_and_stays_under_stones():
+    n = 40
+    x = (np.arange(n) - n / 2) * RES
+    crest = np.add.outer(np.zeros(n), -0.5 * 0.6 * x * x) + np.add.outer(np.arange(n) * RES * 0.1, np.zeros(n))
+    pl = th.plane_ground(crest, 7, RES, 0.05)
+    qu = th.quadric_ground(crest, 7, RES, 0.05)
+    inner = np.s_[4:-4, 4:-4]
+    assert np.nanmax(crest[inner] - pl[inner]) > 0.04                          # NAT_025: the plane sinks under a crest
+    assert np.allclose(qu[inner], crest[inner], atol=1e-3)                     # the quadric follows it
+    ramp = np.add.outer(np.arange(n) * RES * math.tan(math.radians(10.0)),
+                        np.arange(n) * RES * math.tan(math.radians(20.0)))
+    assert np.allclose(th.quadric_ground(ramp, 7, RES, 0.05)[inner], ramp[inner], atol=1e-6)
+    for ground in (ramp, crest):
+        stone = ground.copy()
+        stone[18:21, 18:21] += 0.2                                             # 0.6 m wide, 0.2 m stone
+        qu = th.quadric_ground(stone, 7, RES, 0.05)
+        assert np.all(stone[18:21, 18:21] - qu[18:21, 18:21] > 0.15)           # still stands above the band floor
+
+
+def test_quadric_ground_needs_observed_cells():
+    h = np.full((20, 20), np.nan)
+    h[10, 10] = 1.0
+    assert np.isnan(th.quadric_ground(h, 7, RES, 0.05)).all()
+    line = np.full((20, 20), np.nan)
+    line[10, :] = 0.5 + np.arange(20) * 0.02                                  # one-cell strip: ridge term, no crash
+    qu = th.quadric_ground(line, 7, RES, 0.05, min_share=0.1)
+    assert np.allclose(qu[10, 3:-3], line[10, 3:-3], atol=0.01)
+    assert np.isnan(qu[9]).all()                                               # unobserved cells get no ground
+
+
 def test_lower_columns_moves_a_column_down_and_keeps_its_counts():
     z_ref = np.full((2, 3), np.nan, dtype=np.float32)
     vs = np.zeros((2, 3, 100), dtype=np.uint16)
