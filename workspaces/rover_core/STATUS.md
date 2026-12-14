@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-14 07:09
+Son güncelleme: 2026-12-14 11:26
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,13 @@ Son güncelleme: 2026-12-14 07:09
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-14 11:26) — sahip: "tamam, açıklığı 15 cm yap, devam et":
+  - **NAT_017 develop'a alındı** (`887f97f`): sütun kaydırma, harita çerçevesinde ilerleme denetçisi, EscapeBackUp + öncesinde yerel harita temizliği, düzlem zemini; NavFn.
+    - A: 21/30, zirve 5/6, taş yakalama %42 / %76, sütun 3, sessiz takılma yok, kilitlenme 3.
+    - B: bütün ölçütler geçti. `negative` 5/5, `hazard_approach` 4/5, `ditch` zarf kuralıyla 3/3; `nav_escape` 1/2 (`develop` 0/2).
+  - **Hata ve düzeltme:** `ditch` önce testin çıkış koduna göre 0/3 okunup NAT_017 "alınmadı" yazılmıştı (`358d7c5`). Ölçüt zarf kuralı; `develop` de çıkış koduyla hep başarısız. Düzeltme `54debcd`. Bu yanlış okumayla kurulan "hendek düzeltmesi" (`d86afae`) ve NAT_019 bırakıldı.
+  - **NAT_016** (lattice) kararı değişmedi: `negative` 2/5; `hazard_approach` 3'te gövde hendeğe girdi (base_link 0,32 m, kural ≥ 0,81 m).
+  - **Gövde altı açıklığı 0,15 m** (sahip 2026-12-14 ~08:58 "açıklığı 15 cm yap, devam et"): `feature/sim-clearance-15cm` `3cc0cd6`, yer tutucu. **NAT_018 koşuyor** (11:25'ten beri; aday `29a7e5c` = NAT_017 + açıklık).
 - Güncel (2026-12-14 07:09) — sahip: "tamam devam et, durma":
   - **NAT_015** (hata düzeltmeleri, NavFn, eski zemin) alınmadı (`0ae511a`): A7 4 > 3. `mountain` zirvesindeki 0,183 m taşa gövdeyle oturma.
   - **NAT_016** (bundle-3, State Lattice dahil) alınmadı (`50f65b3`):

@@ -4,6 +4,41 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-14 07:09–11:26 - NAT_017 develop'a alındı; ditch okuma hatası düzeltildi; açıklık 0,15 m NAT_018'de
+
+- Kayıt durumu: IN_PROGRESS (NAT_018 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-14 ~08:58): "tamam, açıklığı 15 cm yap, devam et"
+- İstek ve kapsam: en iyi sim sürümü; gövde altı açıklığı yer tutucusu; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `8d52a4b`; NAT_017 B koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **NAT_017 develop'a alındı** (`887f97f`): sütun kaydırma, harita çerçevesinde ilerleme denetçisi, EscapeBackUp + öncesinde yerel harita temizliği, düzlem zemini; NavFn.
+    - A: 21/30, zirve 5/6, taş yakalama %42 / %76, sütun 3, sessiz takılma yok, kilitlenme 3.
+    - B: bütün ölçütler geçti. `negative` 5/5, `hazard_approach` 4/5, `ditch` zarf kuralıyla 3/3; `nav_escape` 1/2 (`develop` 0/2).
+  - **Hata ve düzeltme:** `ditch` önce testin çıkış koduna göre 0/3 okunup NAT_017 "alınmadı" yazılmıştı (`358d7c5`). Ölçüt zarf kuralı; `develop` de çıkış koduyla hep başarısız. Düzeltme `54debcd`. Bu yanlış okumayla kurulan "hendek düzeltmesi" (`d86afae`) ve NAT_019 bırakıldı.
+  - **NAT_016** (lattice) kararı değişmedi: `negative` 2/5; `hazard_approach` 3'te gövde hendeğe girdi (base_link 0,32 m, kural ≥ 0,81 m).
+  - **Gövde altı açıklığı 0,15 m** (sahip 2026-12-14 ~08:58 "açıklığı 15 cm yap, devam et"): `feature/sim-clearance-15cm` `3cc0cd6`, yer tutucu. **NAT_018 koşuyor** (11:25'ten beri; aday `29a7e5c` = NAT_017 + açıklık).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `887f97f` (NAT_017 birleştirmesi), `7d2f512` (NAT_018 ön kayıt), `20b2c7d`, `358d7c5`, `54debcd` (deney belgeleri ve düzeltme), bu kayıtlar.
+  - `feature/sim-clearance-15cm` `3cc0cd6` (`config/simulation/sandbox_dimensions.yaml`).
+  - `feature/nav-plane-ground-2` `d86afae` (bırakıldı).
+  - Repo dışı: `~/ika_r18_runs/nat018`, `nat019`, `diag019`, `diag_ditch`, `nat010/tools/ditch_envelope.sh`.
+- Kararlar ve contract etkisi:
+  - NAT_017 ön kayıtlı ölçüte göre alındı.
+  - Açıklık sahibin kararı; contract değişmedi.
+  - Güvenlik zinciri değişmedi; kaçış ADR 2026-12-10 kapsamında.
+- Doğrulama: NAT_017 A 10 + W 6 + B 46 test; `rover_description` 17/17; doğrulayıcılar 6/6; birleştirmede `terrain_hazards` 61/61 (aday dalında C++ dahil 73/73).
+- Çalıştırılmayanlar: NAT_019 (gereksiz); NAT_018 sürüyor; gerçek araç.
+- Git teslimi: `develop` `887f97f` + belgeler `origin/develop`'ta; dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - `hazard_approach` 5'te çukur mesafesi 0,83 m (kural 0,92 m); 4/5 ile ölçüt geçti, izlenmeli.
+  - `gullies` başlangıcının kuzeydoğusundaki dar nokta.
+  - `hills` yan eğim.
+  - `nav_escape` 1/2.
+- Sonraki adım: NAT_018 sonucu; geçerse açıklık `develop`'a ve sahibe `sim-v0.6` önerisi (`main`/etiket onayı).
+
 ## 2026-12-13 20:30–2026-12-14 07:09 - NAT_015 alınmadı; NAT_016 lattice B'de tehlike mesafesini çiğnedi; NAT_017 (hata düzeltmeleri + düzlem zemini, NavFn) A geçti
 
 - Kayıt durumu: IN_PROGRESS (NAT_017 W/B koşuyor).
