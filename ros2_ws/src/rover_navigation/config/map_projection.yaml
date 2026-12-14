@@ -78,6 +78,14 @@ map_projection:
     bridge_landing_m: 0.4
     overhead_above_base_m: 0.5   # canopy fallback only for local ground this far above base_link (R16)
     ground_max_slope_deg: 40.0   # local ground follows surfaces up to this slope (R16: ramps are not obstacles)
+    # EXP_TERRAIN_NAT_008 (2026-12-13): the slope-limited ground rises 0.168 m per 0.2 m cell, so a stone covering a
+    # cell was its own ground and 0.15-0.25 m stones were missed (the scan slice then stopped the rover in front of
+    # them). The traversability obstacle band is measured from the lower of that ground and a robust local plane
+    # over plane_ground_window_m (cells more than plane_ground_tolerance_m above the plane are left out of the fit),
+    # and starts obstacle_span_share x the slope span higher (R16: the whole span). Simulation placeholders.
+    plane_ground_window_m: 1.4
+    plane_ground_tolerance_m: 0.05
+    obstacle_span_share: 0.5
     ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)
     step_range_m: 6.0            # step hazards only from returns this close (tilt errors grow with range)
     shadow_range_min_m: 1.0
