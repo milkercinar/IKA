@@ -58,7 +58,7 @@ The project has sponsors, so a non-commercial licence is a risk.
 - Record our own field-like images.
 - Label them with SAM assistance.
 - Fine-tune and measure on our own data.
-- Calibration and platform profile keys as in [PLATFORM_PROFILE_KEYS.md](PLATFORM_PROFILE_KEYS.md).
+- Calibration and platform profile keys as proposed in `docs/06_ai_perception/PLATFORM_PROFILE_KEYS.md` (PR #63).
 
 ## 5. Risks
 
