@@ -148,6 +148,8 @@ class MapProjection(Node):
         plane_window_m = float(param("plane_ground_window_m", 0.0))
         self.plane_window = max(3, int(round(plane_window_m / self.res)) | 1) if plane_window_m > 0.0 else 0
         self.plane_tol = float(param("plane_ground_tolerance_m", 0.05))
+        # NAT_025: 2 = robust quadric (follows rounded crests and summits), 1 = robust plane (NAT_008)
+        self.plane_degree = int(param("plane_ground_degree", 1))
         # share of the slope span (tan(slope) x cell diagonal) added to the obstacle band on traversability; 1 = R16
         self.obstacle_span_share = float(param("obstacle_span_share", 1.0))
         self.slope_cost_scale = param("slope_cost_scale", 0.5)
@@ -528,8 +530,9 @@ class MapProjection(Node):
             band_ground = ground
             if slope_aware and self.plane_window:
                 # NAT_008: a stone wider than a cell is its own slope-limited ground; the plane stays under it
-                band_ground = np.fmin(ground, th.plane_ground(np.where(observed, lowest, np.nan), self.plane_window,
-                                                              self.res, self.plane_tol))
+                fit = th.quadric_ground if self.plane_degree == 2 else th.plane_ground
+                band_ground = np.fmin(ground, fit(np.where(observed, lowest, np.nan), self.plane_window,
+                                                  self.res, self.plane_tol))
             obstacle = self.confirmed(self.band_scans(band_ground, low, self.obstacle_max)) & observed
             # A cell is free only where its own lowest return is ground; cells seen
             # only from above (under a canopy) stay unknown, never free.
