@@ -1,0 +1,61 @@
+# EXP_SURVEY_009 — kısa sondaj geri çıkışı: çizgiye dönüş ve paralel sondaj başlangıcı (`228edcd`)
+
+## Deney Başlığı
+
+`test_sim_survey` ara sıra `reverse_refused` ile düşüyor. Bu bir gerileme değil, `develop`'ta öteden beri var:
+
+- `nat022` B (r13-pillar);
+- `v05/s3` koşu 2 (r13-box-small, sim-v0.5 sürüm denemesi);
+- `nav009` (r13-box-small).
+
+Kaba oran: son 28 develop-benzeri koşuda 3 (≈ %10). Diğer survey düşüşleri 0.15 m açıklıkla ilgili; bu deneyin konusu değil.
+
+NAT_022 B günlüğünde ilk kez tanı satırı vardı. Sıra şöyle işledi:
+
+1. Şerit hedefinde araç −9° ile durdu.
+2. Hizalama dönüşü yapıldı.
+3. 0.15 m'lik ileri sondajda FollowPath, aracı birkaç santimetre yandaki çizgiye çekerken 7.5° döndürdü.
+4. Düz geri çıkışta gövdenin arka sol köşesi taranmış şeridin dışına (poligon dışı, kanıtsız bir hücreye) girecekti.
+5. Kural geri çıkışı doğru olarak reddetti.
+
+Çizgiye geri dönüş seçeneği hiç denenmedi. `back_out_plan` dönüşün en az 0.2 m kazanmasını istiyor. 0.15 m'lik bir geri çıkış bunu hiçbir zaman sağlayamaz.
+
+Aday `feature/survey-backout-short` `228edcd` (`develop` `b26a733` üstüne):
+
+- `back_out_plan`: geri çıkışın tamamına ulaşan dönüş de kabul edilir.
+- `run_probe`: yanal sapma ≤ 0.10 m ise (hassas hedef toleransı) sondaj, aracın içinden geçen paralel çizgide koşar. Bu çizgi daha kısa kalıyorsa koşmaz (r14m3 box-small dersi).
+- Ret satırı, çizgiye dönüşe izin olup olmadığını da yazar.
+
+Güvenlik kuralı değişmedi. Geri çıkış ve dönüş yine yalnız geçerli taranmış zemine ya da gövdenin kendi izine girer (AREA_SURVEY_AND_HAZARD_ROUTING kural 3).
+
+Birim testi: `test_short_back_out_still_turns_back_onto_the_line` düzeltme olmadan düşüyor, düzeltmeyle geçiyor. `rover_survey` 90/90.
+
+## Ön kayıt (bu dosyanın commit zamanı; koşudan önce, sonra değişmez)
+
+**Ölçütler (hepsi):**
+- S1: `test_sim_survey` ×4 → **4/4 `PASSED`**. Hiçbir koşuda `reverse_refused` yok.
+- S2: `test_sim_survey_lidar` ×5 → ≥ 4/5.
+- S3: birer kez geçer:
+  - `test_sim_survey_faults`;
+  - `test_sim_survey_battery`;
+  - `test_sim_survey_detector_silence`;
+  - `test_sim_survey_localization`;
+  - `test_sim_gateway_survey`;
+  - `test_sim_hazard`.
+- S4: `test_sim_terrain_hazard_approach` ×3 → ≥ 2/3.
+- Bilgi (ölçüt değil): günlüklerde "turning … back onto the probe line", "back-out … refused" ve "probe shortened" sayıları; survey süreleri (`develop` geçen koşular ≈ 1400–1750 s).
+
+**Karar:**
+- Hepsi geçerse aday `develop`'a girer (doğrulayıcılar 6/6).
+- Biri düşerse girmez; neden kaydedilir.
+- İkinci deneme en fazla bir kez yapılır, yalnız bağımsız bir altyapı hatası (Gazebo çökmesi, derleme) için. OOM ve saat sıçraması sayılmaz.
+
+**Not:** S1'deki 4/4 tek başına güçlü bir kanıt değildir. Eski kod da 4/4'ü ≈ %65 olasılıkla geçerdi. Asıl amaç gerilemenin olmadığını göstermek; düzeltmenin kanıtı birim testidir. Sonraki B koşularındaki `test_sim_survey` sonuçları ek kanıt olarak buraya eklenir.
+
+**Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo, `bash ~/ika_r18_runs/surv009/run.sh`.
+
+**Sıra:** NAT_023 bittikten sonra (`surv009/chain.sh`, `nat023/run.log`'da "ALL_DONE" bekler).
+
+## Sonuç
+
+(koşudan sonra)
