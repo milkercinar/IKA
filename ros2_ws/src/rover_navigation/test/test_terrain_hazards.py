@@ -61,6 +61,70 @@ def test_view_sector_is_an_annulus_ahead_of_the_pose():
     assert turned[np.argmin(abs(cy[:, 0] - 2.5)), np.argmin(abs(cx[0]))]     # now left is ahead
 
 
+def test_view_sector_min_forward_drops_only_the_cells_behind_the_sensor_plane():
+    """EXP_NAV_037: with min_forward the sector keeps only cells in front of the LiDAR's mount plane."""
+    cx, cy = th.cell_centres((60, 60), -6.0, RES)
+    full = th.view_sector(cx, cy, 0.0, 0.0, 0.0, 1.0, 4.0, math.radians(60.0))
+    front = th.view_sector(cx, cy, 0.0, 0.0, 0.0, 1.0, 4.0, math.radians(60.0), 0.68)
+    assert np.array_equal(full, th.view_sector(cx, cy, 0.0, 0.0, 0.0, 1.0, 4.0, math.radians(60.0), None))
+    assert not (front & ~full).any()                               # never more than the sector
+    assert np.array_equal(front, full & (cx >= 0.68))              # yaw 0: exactly the cells ahead of x 0.68
+    yaw = math.radians(-96.0)                                      # turned as at the start lock
+    side = (th.view_sector(cx, cy, 0.0, 0.0, yaw, 1.0, 4.0, math.radians(60.0))
+            & ~th.view_sector(cx, cy, 0.0, 0.0, yaw, 1.0, 4.0, math.radians(60.0), 0.68))
+    assert side[np.argmin(abs(cy[:, 0] + 0.5)), np.argmin(abs(cx[0] + 0.9))]  # the cell beside the hull
+    turned = th.view_sector(cx, cy, 1.0, 2.0, -math.pi / 2, 1.0, 4.0, math.radians(60.0), 0.68)
+    assert np.array_equal(turned, th.view_sector(cx, cy, 1.0, 2.0, -math.pi / 2, 1.0, 4.0, math.radians(60.0))
+                          & (2.0 - cy >= 0.68))
+
+
+def _turn_then_drive(min_forward, only_near=None, at=(0.0, 0.0)):
+    """Start lock (probe039 run 2): the rover turns in place from 0 to -96 deg at the start, then drives 0.15 m.
+    The LiDAR returns ground from 0.6 m ahead of base_link at each pose; cells beside the start hull are never
+    seen. Returns the shadow cells as rounded (x, y)."""
+    cx, cy = th.cell_centres((60, 60), -6.0, RES)
+    ax, ay = at
+    poses = [(ax, ay, math.radians(a)) for a in range(0, -97, -4)] + [(ax, ay, math.radians(-96))] * 3 \
+        + [(ax + 0.03 * k / 5, ay - 0.15 * k / 5, math.radians(-96)) for k in range(1, 6)]
+    observed = np.zeros(cx.shape, dtype=bool)
+    driven = np.zeros(cx.shape, dtype=bool)
+    views = np.zeros(cx.shape, dtype=np.int32)
+    for x, y, yaw in poses:
+        ahead = (cx - x) * math.cos(yaw) + (cy - y) * math.sin(yaw)
+        observed |= (ahead >= 0.6) & (np.hypot(cx - x, cy - y) <= 6.0)
+        driven |= th.footprint_cells(cx, cy, x, y, yaw, (-0.7, -0.44), (0.9, 0.44))
+        for _ in range(2):
+            views += th.view_sector(cx, cy, x, y, yaw, 1.0, 4.0, math.radians(60.0), min_forward, only_near)
+    shadow = th.shadow_hazard(observed, views, driven, 3, low_edge=observed)
+    return {(round(float(cx[i, j]), 1), round(float(cy[i, j]), 1)) for i, j in zip(*np.where(shadow))}
+
+
+def test_turning_at_the_start_makes_no_shadow_behind_the_sensor_plane():
+    assert _turn_then_drive(None) == {(-0.9, -0.5)}   # the start-lock cell of probe039 run 2
+    assert _turn_then_drive(0.68) == set()
+
+
+def test_start_radius_limits_the_sensor_plane_rule_to_the_start():
+    """EXP_NAV_039: near the start pose as EXP_NAV_037; 4 m away the same turn gives the old shadow (the
+    sector unchanged there, as on the mountain flanks)."""
+    assert _turn_then_drive(0.68, (0.0, 0.0, 1.5)) == set()
+    assert _turn_then_drive(None, at=(-4.0, 2.0)) == {(-4.9, 1.5)}
+    assert _turn_then_drive(0.68, (0.0, 0.0, 1.5), at=(-4.0, 2.0)) == {(-4.9, 1.5)}
+    assert _turn_then_drive(0.68, at=(-4.0, 2.0)) == set()   # everywhere (EXP_NAV_037)
+
+
+def test_a_drop_ahead_is_still_a_shadow_with_min_forward():
+    cx, cy = th.cell_centres((60, 60), -6.0, RES)
+    observed = cx < 2.0
+    driven = np.zeros_like(observed)
+    views = np.zeros(observed.shape, dtype=np.uint16)
+    for _ in range(3):
+        views += th.view_sector(cx, cy, 0.0, 0.0, 0.0, 1.0, 4.0, math.radians(60.0), 0.68)
+    shadow = th.shadow_hazard(observed, views, driven, 3)
+    row = np.argmin(abs(cy[:, 0]))
+    assert shadow[row, np.argmin(abs(cx[0] - 2.5))]
+
+
 def test_a_cliff_beyond_the_edge_becomes_a_shadow_once_viewed_enough():
     cx, cy = th.cell_centres((60, 60), -6.0, RES)
     observed = cx < 2.0                                          # ground returns end 2 m ahead (drop)
@@ -360,6 +424,27 @@ def test_release_own_footprint_frees_only_the_cells_under_the_grown_body_box():
     assert (turned[ahead] == 100).all()                                  # yawed body box: ahead is beside it
 
 
+def test_start_pose_release_frees_the_cell_beside_the_start_hull_after_the_first_turn():
+    """EXP_NAV_033: start lock (EXP_NAV_028 slopes 2, EXP_NAV_031 pit 3). A cell beside the start hull's rear right
+    corner is lethal; the rover turned right ~90 deg and moved 0.28 m. The release at the current pose no longer
+    covers it (it now lies beside the hull side, in the padded turning sweep); the one at the start pose does."""
+    res, n = 0.2, 30
+    cx, cy = th.cell_centres((n, n), -3.0, res)
+    box_min, box_max = [-0.7, -0.44], [0.9, 0.44]                   # map_projection self_box defaults
+    corner = (np.abs(cx + 0.7) < 0.05) & (np.abs(cy + 0.5) < 0.05)  # beside the start hull's rear right corner
+    now = (0.0, -0.28, -math.pi / 2)
+    trav = np.zeros((n, n), dtype=np.int8)
+    trav[corner] = 100
+    th.release_own_footprint(trav, cx, cy, now, box_min, box_max, 0.1)
+    assert (trav[corner] == 100).all()                              # current pose only: the turn stays locked
+    th.release_own_footprint(trav, cx, cy, (0.0, 0.0, 0.0), box_min, box_max, 0.1)
+    assert (trav[corner] == 99).all()                               # start pose: passable, highest cost
+    rock = (np.abs(cx + 1.1) < 0.05) & (np.abs(cy + 0.5) < 0.05)    # 0.4 m behind the start hull: not released
+    trav[rock] = 100
+    th.release_own_footprint(trav, cx, cy, (0.0, 0.0, 0.0), box_min, box_max, 0.1)
+    assert (trav[rock] == 100).all()
+
+
 BOX = (4.0, 4.3, -0.65, -0.35)  # x0, x1, y0, y1 of a 0.6 m high box (front face at x = 4.0)
 
 
@@ -426,3 +511,482 @@ def test_permeable_cover_decided_cell_does_not_fall_back():
     state = pc.classify(np.zeros((100, 100)), 0.15, 1.2)
     assert state[cell(0.0), cell(3.0)] == th.PermeableCover.COVER        # one scan is not enough to undo it
     assert state[cell(0.0), cell(2.0)] == th.PermeableCover.UNDECIDED    # seen once, nothing decided yet
+
+
+def test_isolated_steep_estimates_are_not_lethal_but_a_steep_area_is():
+    over = np.zeros((9, 9), dtype=bool)
+    over[2, 2] = True             # one cell overshooting on a 25 deg ramp
+    over[6, 1:4] = True           # a short row at a crest: 3 of 9 at most
+    assert not th.supported_steep(over, 5).any()
+    area = np.zeros((9, 9), dtype=bool)
+    area[3:8, 3:8] = True         # a steeper surface is steep over an area
+    kept = th.supported_steep(area, 5)
+    assert kept[4:7, 4:7].all()   # interior kept
+    assert not kept[3, 3]         # a corner has only 4 of 9: the area shrinks by its corners at most
+    assert kept[3, 5]             # an edge cell has 6 of 9
+    assert (th.supported_steep(over, 1) == over).all()   # 1 = former behaviour
+
+
+def test_restore_edges_keeps_the_corners_of_a_steep_area_and_drops_isolated_cells():
+    """EXP_TERRAIN_010: a 4 x 4 steep block keeps all 16 cells (the majority alone drops its 4 corners); an
+    isolated cell and a pair stay dropped."""
+    over = np.zeros((12, 12), dtype=bool)
+    over[2:6, 2:6] = True
+    over[9, 9] = True
+    over[9, 2:4] = True
+    plain = th.supported_steep(over, 5)
+    assert plain.sum() == 12 and not plain[2, 2] and not plain[5, 5]
+    kept = th.supported_steep(over, 5, restore_edges=True)
+    assert kept[2:6, 2:6].all() and kept.sum() == 16
+def test_narrow_trench_is_bridged_but_wide_trench_pit_and_cliff_are_not():
+    """EXP_TERRAIN_009: a 2-3 cell trench across a level deck is bridged at deck height; a 5-cell trench, a
+    10-cell pit, a cliff (lower ground on one side) and a raised box are not."""
+    deck = np.full((20, 30), 0.5)
+    valid = np.ones(deck.shape, dtype=bool)
+    narrow = deck.copy()
+    narrow[:, 10:12] = 0.0                        # 2 cells deep
+    narrow[:, 20:22] = np.nan                     # 2 cells never returned
+    v = valid.copy()
+    v[:, 20:22] = False
+    bridged, out = th.bridge_narrow_gaps(narrow, v, 3, 0.2)
+    assert bridged[:, 10:12].all() and bridged[:, 20:22].all()
+    assert np.allclose(out[:, 10:12], 0.5) and np.allclose(out[:, 20:22], 0.5)
+    assert bridged.sum() == 4 * 20
+
+    wide = deck.copy()
+    wide[:, 10:15] = 0.0
+    assert not th.bridge_narrow_gaps(wide, valid, 3, 0.2)[0].any()
+
+    pit = deck.copy()
+    pit[5:15, 10:20] = 0.0
+    assert not th.bridge_narrow_gaps(pit, valid, 3, 0.2)[0].any()
+
+    cliff = deck.copy()
+    cliff[:, 12:] = 0.0                           # deck edge, lower ground beyond
+    cliff[:, 10:12] = np.nan
+    v = valid.copy()
+    v[:, 10:12] = False
+    assert not th.bridge_narrow_gaps(cliff, v, 3, 0.2)[0].any()
+
+    box = deck.copy()
+    box[:, 10:12] = 1.2                           # higher, not a gap
+    assert not th.bridge_narrow_gaps(box, valid, 3, 0.2)[0].any()
+    assert not th.bridge_narrow_gaps(narrow, v, 0, 0.2)[0].any()
+
+
+def test_bridge_needs_close_level_ends_below_canopy_and_a_floor_below_the_rover():
+    """EXP_TERRAIN_009: ground between two boulders (floor not below the rover's level), a gap under a canopy,
+    a gap whose ends were not seen from close by and a never-returned run outside the near view stay as they are."""
+    ground = np.zeros((10, 30))
+    valid = np.ones(ground.shape, dtype=bool)
+    boulders = ground.copy()
+    boulders[:, 8:10] = 0.5
+    boulders[:, 12:14] = 0.5                      # 2 ground cells between two boulder tops
+    assert th.bridge_narrow_gaps(boulders, valid, 3, 0.2)[0][:, 10:12].all()          # unconstrained
+    assert not th.bridge_narrow_gaps(boulders, valid, 3, 0.2, floor_max=0.0 - 0.2)[0].any()
+    canopy = ground.copy()
+    canopy[:, 8:10] = 4.0
+    canopy[:, 12:14] = 4.0
+    assert not th.bridge_narrow_gaps(canopy, valid, 3, 0.2, end_max=0.5)[0].any()
+    deck = np.full((10, 30), 0.5)
+    deck[:, 10:12] = 0.0
+    far = np.ones(deck.shape, dtype=bool)
+    far[:, 9] = False                             # one end not seen from close by
+    assert not th.bridge_narrow_gaps(deck, valid, 3, 0.2, end_ok=far)[0].any()
+    assert th.bridge_narrow_gaps(deck, valid, 3, 0.2, end_ok=np.ones_like(far), end_max=1.0, floor_max=0.3)[0][:, 10:12].all()
+    unobserved = valid.copy()
+    unobserved[:, 10:12] = False
+    out_of_view = np.zeros(deck.shape, dtype=bool)
+    assert not th.bridge_narrow_gaps(deck, unobserved, 3, 0.2, unseen_ok=out_of_view)[0].any()
+    assert th.bridge_narrow_gaps(deck, unobserved, 3, 0.2, unseen_ok=~out_of_view)[0][:, 10:12].all()
+
+
+def test_bridge_landing_rejects_a_lone_return_inside_a_wide_pit_and_keeps_the_narrow_trench():
+    """2026-12-04 pit-edge finding (EXP_TERRAIN_009 negative runs): a lone deck-level return 3 cells inside a
+    10-cell pit (the far wall's rim seen through the pit) turned the near rim's gap into a "narrow trench" and
+    extended the rim into the pit. With landing_cells each edge must continue outwards at its level: the lone
+    return is not an edge any more, a narrow trench between two decks still is."""
+    deck = np.full((20, 40), 0.5)
+    valid = np.ones(deck.shape, dtype=bool)
+    pit = deck.copy()
+    pit[:, 10:20] = np.nan                        # never returned, 10 cells wide
+    v = valid.copy()
+    v[:, 10:20] = False
+    pit[:, 13] = 0.5                               # lone deck-level return inside the pit
+    v[:, 13] = True
+    assert th.bridge_narrow_gaps(pit, v, 3, 0.2)[0][:, 10:13].all()           # the finding, no landing check
+    assert not th.bridge_narrow_gaps(pit, v, 3, 0.2, landing_cells=2)[0].any()
+
+    trench = deck.copy()
+    trench[:, 10:12] = 0.0
+    bridged, _ = th.bridge_narrow_gaps(trench, valid, 3, 0.2, landing_cells=2)
+    assert bridged[:, 10:12].all() and bridged.sum() == 2 * 20
+    edge = deck.copy()
+    edge[:, 10:12] = 0.0
+    edge[:, 13:] = 0.0                             # only one deck cell beyond the trench: no landing
+    edge[:, 12] = 0.5
+    assert not th.bridge_narrow_gaps(edge, valid, 3, 0.2, landing_cells=2)[0][:, 10:12].any()
+
+
+def test_keep_shadows_holds_a_drop_seen_from_above_until_the_cell_returns_or_is_driven():
+    """EXP_NAV_005: the far edge of a platform is a shadow from the platform (edge at the rover's level) and not one
+    from the ramp foot (edge above the rover). Remembered, it stays a shadow from the foot; it is released once
+    the cell returns (the drop was seen) or the rover drove over it."""
+    shape = (1, 5)
+    observed = np.zeros(shape, dtype=bool)
+    driven = np.zeros(shape, dtype=bool)
+    memory = np.zeros(shape, dtype=bool)
+    from_top = np.array([[False, False, True, True, False]])
+    now, memory = th.keep_shadows(from_top, memory, observed, driven)
+    assert (now == from_top).all()
+    from_foot = np.zeros(shape, dtype=bool)     # the level-dependent test no longer calls it a drop
+    now, memory = th.keep_shadows(from_foot, memory, observed, driven)
+    assert (now == from_top).all()
+    observed[0, 2] = True                        # the descent returned there
+    driven[0, 3] = True                          # and the rover drove the other cell
+    now, memory = th.keep_shadows(from_foot, memory, observed, driven)
+    assert not now.any() and not memory.any()
+
+
+def _flat(n=20, z=0.0):
+    return np.full((n, n), z), np.ones((n, n), dtype=bool)
+
+
+def test_negative_margin_grows_only_around_a_drop():
+    """EXP_NAV_023: a pit (floor 1.5 m below) gets one extra cell of lethal margin on the rover's side; a box
+    (top 0.5 m above the ground) gets none, so gaps between boxes and rocks stay as before."""
+    ground, seen = _flat()
+    ground[8:12, 12:16] = -1.5             # pit
+    ground[8:12, 2:5] = 0.5                # box
+    step = th.step_hazard(ground, seen, 0.2)
+    shadow = np.zeros_like(seen)
+    m = th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.2)
+    assert m[10, 10] and not m[10, 9]      # one cell outside the pit's lit edge cell (col 11), not two
+    assert not m[10, 6] and not m[10, 1]   # nothing around the box
+    assert not (m & step).any()            # hazard cells themselves are not part of the margin
+
+
+def test_negative_margin_from_shadows_and_off_by_default():
+    ground, seen = _flat()
+    step = np.zeros_like(seen)
+    shadow = np.zeros_like(seen)
+    shadow[10, 10] = True
+    m = th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.2)
+    assert m[10, 11] and m[9, 10] and not m[10, 12]
+    assert not th.negative_margin(step, shadow, ground, seen, 0.0, 0.2, 0.2, 0.0).any()
+
+
+def _plateau_with_trench_end():
+    """Rows 0..19 x cols 0..19, 0.2 m cells. Plateau top (0.0) everywhere; a trench (cols 8-12, rows 0-9) whose
+    floor is not seen except as deep obstacle cells (-1.2); its end (rows 10-12) shows the far wall as a planar
+    'slope' 0.07 m deeper per cell toward the trench (the EXP_NAV_040 grazing view)."""
+    h = np.zeros((20, 20))
+    slope = np.zeros((20, 20), dtype=bool)
+    ground = np.ones((20, 20), dtype=bool)
+    h[0:10, 8:13] = -1.2
+    ground[0:10, 8:13] = False             # trench: obstacle cells (not ground, not slope)
+    for k, row in enumerate((12, 11, 10)):
+        h[row, 8:13] = -0.07 * (k + 1)
+        slope[row, 8:13] = True
+        ground[row, 8:13] = False
+    return h, slope, ground
+
+
+def test_a_slope_that_runs_down_into_a_trench_does_not_drain():
+    h, slope, ground = _plateau_with_trench_end()
+    good = th.drains_to_ground(h, slope, ground, 0.2, 60)
+    assert slope[10:13, 8:13].all() and not good[10:13, 8:13].any()
+
+
+def test_a_ramp_down_to_observed_ground_drains():
+    """A 10-cell ramp from the plateau (0.0) down to ground at -1.5, ground seen at its foot."""
+    h = np.zeros((12, 20))
+    slope = np.zeros((12, 20), dtype=bool)
+    ground = np.ones((12, 20), dtype=bool)
+    for k in range(10):
+        h[:, 5 + k] = -0.15 * (k + 1)
+        slope[2:10, 5 + k] = True
+        ground[2:10, 5 + k] = False
+    h[:, 15:] = -1.5
+    good = th.drains_to_ground(h, slope, ground, 0.2, 60)
+    assert good[2:10, 5:15].all()
+    # ... and a hillside rising from the rover's ground drains to its foot the same way.
+    good_up = th.drains_to_ground(-h, slope, ground, 0.2, 60)
+    assert good_up[2:10, 5:15].all()
+
+
+def test_drains_needs_ground_within_max_steps_and_no_drop():
+    h = np.zeros((5, 30))
+    slope = np.zeros((5, 30), dtype=bool)
+    ground = np.zeros((5, 30), dtype=bool)
+    h[:, :] = -0.1 * np.arange(30)
+    slope[:, :29] = True
+    ground[:, 29] = True
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60)[2, 0]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 10)[2, 0]
+    h[:, 20:] -= 1.0                       # a 1 m drop on the way down
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[2, 0]
+
+
+def test_a_bowl_bottom_drains_unless_it_borders_unobserved_cells():
+    h = np.zeros((7, 7))
+    slope = np.ones((7, 7), dtype=bool)
+    ground = np.zeros((7, 7), dtype=bool)
+    yy, xx = np.indices((7, 7))
+    h = 0.05 * np.hypot(yy - 3, xx - 3)
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60)[1:6, 1:6].all()
+    h[3, 4] = np.nan                       # an unobserved cell beside the bottom
+    slope[3, 4] = False
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 3]
+
+
+def test_any_downhill_drains_past_an_unconfirmed_steepest_neighbour():
+    """probe046 run 1: a smooth hillside rising to the east; the steepest lower neighbour of one cell is an observed
+    cell that is neither ground nor slope (band return not yet confirmed). Steepest-only: lethal; any downhill: the
+    straight-down neighbour drains, so the cell does too."""
+    h = np.tile(0.06 * np.arange(20, dtype=float), (9, 1)) + 0.05 * np.arange(9)[:, None]
+    slope = np.ones(h.shape, dtype=bool)
+    ground = np.zeros(h.shape, dtype=bool)
+    ground[:, 0] = True
+    slope[:, 0] = False
+    slope[3, 9] = False                    # the unconfirmed cell, diagonal below (4, 10)
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[4, 10]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[4, 10]
+
+
+def test_any_downhill_keeps_the_trench_end_and_the_drop_rules():
+    h, slope, ground = _plateau_with_trench_end()
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[10:13, 8:13].any()
+    h = np.zeros((5, 30))
+    slope = np.zeros((5, 30), dtype=bool)
+    ground = np.zeros((5, 30), dtype=bool)
+    h[:, :] = -0.1 * np.arange(30)
+    slope[:, :29] = True
+    ground[:, 29] = True
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[2, 0]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 10, any_downhill=True)[2, 0]
+    h[:, 20:] -= 1.0
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[2, 0]
+
+
+def test_cone_keeps_a_pit_rim_from_draining_sideways():
+    """EXP_NAV_048 approach run 2: plateau rim at -0.15 (noise 0.01 m), the pit wall seen at a grazing angle descends
+    -0.28, -0.46, -0.63 (obstacle cells, steps <= 0.2 m). Any lower neighbour drained the rim sideways; within 45 deg
+    of the steepest direction (into the wall) it does not."""
+    h = np.full((8, 7), -0.15)
+    h[:, 0::2] -= 0.01
+    slope = np.zeros(h.shape, dtype=bool)
+    ground = np.ones(h.shape, dtype=bool)
+    slope[3, :] = True                     # rim row: obstacle_map cells, climbable candidates
+    ground[3, :] = False
+    for row, depth in zip((4, 5, 6, 7), (-0.28, -0.46, -0.63, -0.80)):
+        h[row, 1:6] = depth
+        ground[row, 1:6] = False           # wall: obstacle cells
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 3]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True)[3, 3]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0)[3, 3]
+
+
+def test_cone_still_goes_round_an_obstacle_below_on_a_diagonal():
+    """probe046 run 4: a hillside falling to the west (column 0 ground) with an obstacle cell straight below one
+    cell; within 45 deg the cell drains on the diagonal past it."""
+    h = np.tile(0.06 * np.arange(12, dtype=float), (7, 1))
+    slope = np.ones(h.shape, dtype=bool)
+    ground = np.zeros(h.shape, dtype=bool)
+    ground[:, 0] = True
+    slope[:, 0] = False
+    slope[3, 5] = False                    # obstacle straight downhill of (3, 6)
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[3, 6]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0)[3, 6]
+
+
+def test_min_grade_keeps_flat_cells_beside_a_pit_wall_on_the_steepest_rule():
+    """EXP_NAV_049 approach run 2: a flat plateau candidate cell (beside a pit wall, in the obstacle band) whose
+    steepest way down is noise (0.01 m per cell, ~3 deg) into a non-draining cell, and a plateau ground cell lower by
+    0.005 m on the diagonal. The 45 deg cone drained it; with min_grade_deg 5 it keeps the steepest rule. A 10 deg
+    hillside still drains round an obstacle below it."""
+    h = np.full((7, 9), -0.14)
+    slope = np.zeros(h.shape, dtype=bool)
+    ground = np.ones(h.shape, dtype=bool)
+    cell = (3, 3)
+    slope[cell] = True
+    ground[cell] = False
+    h[3, 4] = -0.15                        # noise-steepest neighbour: an obstacle cell (wall side), never draining
+    ground[3, 4] = False
+    h[2, 4] = -0.145                       # plateau ground on the diagonal, lower by noise
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60)[cell]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0)[cell]
+    assert not th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[cell]
+    hill = np.tile(0.2 * math.tan(math.radians(10.0)) * np.arange(12, dtype=float), (7, 1))
+    hs = np.ones(hill.shape, dtype=bool)
+    hg = np.zeros(hill.shape, dtype=bool)
+    hg[:, 0] = True
+    hs[:, 0] = False
+    hs[3, 5] = False                       # obstacle straight downhill of (3, 6)
+    assert th.drains_to_ground(hill, hs, hg, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[3, 6]
+
+
+def test_flat_cells_keep_the_steepest_rule_under_min_grade():
+    """EXP_NAV_050 defect: with min_grade_deg the any-downhill branch dropped the steepest way down too, so a flat
+    candidate cell never drained (summit plateau cells, 4-5 deg, turned lethal; nav050 mountain run 3). A flat cell
+    whose steepest neighbour drains must drain."""
+    h = np.full((5, 5), -0.14)
+    slope = np.zeros(h.shape, dtype=bool)
+    ground = np.ones(h.shape, dtype=bool)
+    cell = (2, 2)
+    slope[cell] = True
+    ground[cell] = False
+    h[2, 3] = -0.15                        # steepest neighbour, ground, lower by noise
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60)[cell]
+    assert th.drains_to_ground(h, slope, ground, 0.2, 60, any_downhill=True, cone_deg=45.0, min_grade_deg=5.0)[cell]
+
+
+def test_narrow_passage_between_two_obstacles_is_closed_up_to_the_width():
+    # EXP_NAV_053: two walls 5 / 6 / 7 free cells apart (1.0 / 1.2 / 1.4 m at 0.2 m).
+    lethal = np.zeros((60, 30), dtype=bool)
+    for top, gap in ((5, 5), (25, 6), (45, 7)):
+        lethal[top, 10:20] = True
+        lethal[top + gap + 1, 10:20] = True
+    closed = th.narrow_passages(lethal, 0.2, 1.2)
+    assert closed[6:11, 12:18].all()            # 1.0 m: closed
+    assert closed[26:32, 12:18].all()           # 1.2 m: closed (the threshold is inclusive)
+    assert not closed[46:53, 12:18].any()       # 1.4 m: open
+    assert not closed[:, :10].any() and not closed[:, 20:].any()  # beside the walls nothing changes
+
+
+def test_narrow_passage_diagonal_step_and_open_edges():
+    lethal = np.zeros((20, 20), dtype=bool)
+    lethal[5, 5] = True
+    lethal[9, 9] = True                         # 3 free diagonal cells: 3 x 0.283 = 0.85 m
+    lethal[5, 12] = True
+    lethal[10, 17] = True                       # 4 free diagonal cells: 1.13 m
+    closed = th.narrow_passages(lethal, 0.2, 1.0)
+    assert closed[6, 6] and closed[7, 7] and closed[8, 8]
+    assert not closed[6, 13:17].any() and not closed[7, 14]
+    # a run that reaches the grid edge (no lethal cell beyond) is never closed; width 0 is off
+    edge = np.zeros((5, 5), dtype=bool)
+    edge[2, 1] = True
+    assert not th.narrow_passages(edge, 0.2, 1.2).any()
+    assert not th.narrow_passages(lethal, 0.2, 0.0).any()
+
+
+def test_narrow_passage_needs_lethal_clusters_of_min_cells_at_both_ends():
+    # Scattered single lethal cells (rough ground) do not wall off the ground between them; clusters do.
+    lethal = np.zeros((30, 30), dtype=bool)
+    lethal[5, 5] = True
+    lethal[5, 10] = True                        # two single cells 4 free cells apart
+    lethal[15:18, 5:7] = True                   # a 6-cell cluster ...
+    lethal[15:18, 11:13] = True                 # ... and another, 4 free cells apart
+    assert th.narrow_passages(lethal, 0.2, 1.2)[5, 6:10].all()
+    closed = th.narrow_passages(lethal, 0.2, 1.2, min_cells=6)
+    assert not closed[5, 6:10].any()
+    assert closed[16, 7:11].all()
+
+
+def _crosses(lethal, r0, c0, r1, c1):
+    """True if an 8-connected path of non-lethal cells joins (r0, c0) and (r1, c1)."""
+    from scipy.ndimage import label
+    lab, _ = label(~lethal, structure=np.ones((3, 3), bool))
+    return lab[r0, c0] != 0 and lab[r0, c0] == lab[r1, c1]
+
+
+def test_narrow_pair_segment_closes_offset_clusters_the_line_scan_misses():
+    # EXP_NAV_054: two 3x3 clusters offset by (6 rows, 3 cols): closest cells (4, 4) and (8, 6)... no row,
+    # column or diagonal joins them, so narrow_passages() leaves the opening; the pair segment walls it off.
+    lethal = np.zeros((30, 30), dtype=bool)
+    lethal[2:5, 2:5] = True
+    lethal[10:13, 6:9] = True                   # closest cells (4, 4)-(10, 6): 6.3 cells = 1.26 m centres
+    assert not th.narrow_passages(lethal, 0.2, 1.2, 4)[5:10, 4:7].any()
+    seg = th.narrow_pair_segments(lethal, 0.2, 1.1, 4)
+    assert seg.any() and not (seg & lethal).any()
+    closed = lethal | seg
+    # the wall joins the two clusters: nothing 8-connected passes between them any more ...
+    from scipy.ndimage import label
+    lab, _ = label(closed, structure=np.ones((3, 3), bool))
+    assert lab[3, 3] == lab[11, 7]
+    # ... and outside the segment the ground stays open
+    assert _crosses(closed, 0, 15, 29, 15)
+
+
+def test_narrow_pair_segment_respects_width_cluster_size_and_off():
+    lethal = np.zeros((30, 30), dtype=bool)
+    lethal[2:5, 2:5] = True
+    lethal[10:13, 6:9] = True                   # 1.26 m centre to centre: free opening 1.06 m
+    assert not th.narrow_pair_segments(lethal, 0.2, 1.0, 4).any()   # 1.06 m > 1.0 m: open
+    assert th.narrow_pair_segments(lethal, 0.2, 1.1, 4).any()
+    assert not th.narrow_pair_segments(lethal, 0.2, 1.1, 10).any()  # clusters of 9 cells < 10
+    assert not th.narrow_pair_segments(lethal, 0.2, 0.0, 4).any()
+    touching = np.zeros((10, 10), dtype=bool)
+    touching[2:4, 2:4] = True
+    touching[4:6, 4:6] = True                   # diagonal neighbours of each other: one 8-connected cluster
+    assert not th.narrow_pair_segments(touching, 0.2, 1.3, 1).any()
+
+
+def test_segment_cells_are_4_connected():
+    cells = th._segment_cells(0, 0, 3, 7)
+    assert cells[0] == (0, 0) and cells[-1] == (3, 7)
+    for (r0, c0), (r1, c1) in zip(cells, cells[1:]):
+        assert abs(r1 - r0) + abs(c1 - c0) <= 1
+
+
+def test_anchor_columns_fixes_each_cell_once_below_its_first_lowest_return():
+    z_ref = np.full((2, 3), np.nan, dtype=np.float32)
+    th.anchor_columns(z_ref, np.array([0, 0, 1]), np.array([1, 1, 2]), np.array([7.33, 6.98, -2.04]), 5.0, 0.1)
+    assert np.isclose(z_ref[0, 1], 1.9) and np.isclose(z_ref[1, 2], -7.1)   # floor((6.98 - 5) / 0.1) * 0.1
+    assert np.isnan(z_ref[0, 0])
+    th.anchor_columns(z_ref, np.array([0, 0]), np.array([1, 0]), np.array([0.0, 12.0]), 5.0, 0.1)
+    assert np.isclose(z_ref[0, 1], 1.9) and np.isclose(z_ref[0, 0], 7.0)     # fixed columns never move
+
+
+def test_voted_lowest_takes_a_column_bottom_per_cell():
+    scans = np.zeros((1, 2, 4), dtype=np.uint16)
+    scans[0, 0, 2] = scans[0, 1, 1] = 5
+    cells = np.full((1, 2), 5, dtype=np.uint16)
+    raw = np.full((1, 2), -np.inf, dtype=np.float32)
+    out = th.voted_lowest(scans, cells, np.array([[10.0, -3.0]]), 0.1, 2, 0.1, raw)
+    assert np.allclose(out, [[10.2, -2.9]])
+
+
+def test_plane_ground_follows_ramps_and_stays_under_stones():
+    n = 40
+    tilt = np.add.outer(np.arange(n) * RES * math.tan(math.radians(10.0)),
+                        np.arange(n) * RES * math.tan(math.radians(20.0)))      # tilted plane, ~22 deg
+    pl = th.plane_ground(tilt, 7, RES, 0.05)
+    assert np.allclose(pl[3:-3, 3:-3], tilt[3:-3, 3:-3], atol=1e-6)            # a ramp is its own ground
+    stone = tilt.copy()
+    stone[18:21, 18:21] += 0.2                                                  # 0.6 m wide, 0.2 m stone
+    pl = th.plane_ground(stone, 7, RES, 0.05)
+    assert np.all(stone[18:21, 18:21] - pl[18:21, 18:21] > 0.18)                # every stone cell stands above it
+    slg = th.slope_limited_ground(stone, 5, RES, math.tan(math.radians(40.0)))
+    assert stone[19, 19] - slg[19, 19] < 0.15                                   # the slope-limited ground did not
+    assert np.allclose(pl[:10, :10][3:, 3:], tilt[:10, :10][3:, 3:], atol=1e-6)
+
+
+def test_plane_ground_needs_observed_cells():
+    h = np.full((20, 20), np.nan)
+    h[10, 10] = 1.0
+    assert np.isnan(th.plane_ground(h, 7, RES, 0.05)).all()
+    line = np.full((20, 20), np.nan)
+    line[10, :] = 0.5                                                          # collinear cells: mean, no crash
+    pl = th.plane_ground(line, 7, RES, 0.05, min_share=0.1)
+    assert np.allclose(pl[10, 3:-3], 0.5)
+
+
+def test_lower_columns_moves_a_column_down_and_keeps_its_counts():
+    z_ref = np.full((2, 3), np.nan, dtype=np.float32)
+    vs = np.zeros((2, 3, 100), dtype=np.uint16)
+    th.anchor_columns(z_ref, np.array([0]), np.array([1]), np.array([17.13]), 5.0, 0.1)   # a high first return
+    assert z_ref[0, 1] == pytest.approx(12.1, abs=1e-4)
+    vs[0, 1, 50] = 7                                                                     # canopy voxel at 17.1
+    moved = th.lower_columns(z_ref, vs, np.array([0, 0]), np.array([1, 1]), np.array([5.05, 5.30]), 5.0, 0.1)
+    assert moved == 1
+    assert z_ref[0, 1] == pytest.approx(0.0, abs=1e-4)                                   # 5.05 - 5 on the grid
+    assert vs[0, 1].sum() == 0                                                         # 12.1 m shift > the span
+    # a smaller shift keeps the counts, moved up by the shift
+    z_ref[1, 2] = 2.0
+    vs[1, 2, 10] = 3
+    assert th.lower_columns(z_ref, vs, np.array([1]), np.array([2]), np.array([1.95]), 5.0, 0.1) == 1
+    assert z_ref[1, 2] == pytest.approx(-3.1, abs=1e-4)                                 # 1.95 - 5 on the grid
+    assert vs[1, 2, 61] == 3 and vs[1, 2, 10] == 0                                     # same height, 51 bins up
+    # returns inside the column or in unfixed cells move nothing
+    assert th.lower_columns(z_ref, vs, np.array([1, 0]), np.array([2, 0]), np.array([1.95, -9.0]), 5.0, 0.1) == 0

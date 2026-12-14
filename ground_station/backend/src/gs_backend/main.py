@@ -8,8 +8,13 @@ HTTP (JSON):
   POST /api/missions/survey                -> rover/{id}/command/survey_area
   POST /api/missions/{mission_id}/stop     -> rover/{id}/command/stop
   POST /api/missions/return_home           -> rover/{id}/command/return_home
+  GET  /api/missions/{mission_id}/report.csv   mission report as CSV (report.py, GS-REPORT-EXPORT-001)
+  GET  /api/missions/{mission_id}/report.pdf   the same report as PDF (A4, Turkish)
   GET  /api/cloud                          colored 3D cloud files on offer (sample, simulated)
   GET  /api/cloud/{name}                   one .ply file (only names listed in cloud.py)
+  GET  /api/map/live?known=<message_id>    MQTT 1.2.0 live 3D map (live_map.py): newest map's
+                                           facts (age, stale, counts); the packed points only
+                                           when `known` is not the newest message_id
   GET  /api/events?limit=200               event log, oldest first (events.py)
   GET  /api/bags                           recorded rosbags in GS_BAGS_DIR (~/ika_bags)
   GET  /api/bags/{name}/files/{filename}   download one CSV/Excel export of a bag
@@ -40,10 +45,11 @@ import logging
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
+from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 from .bags import default_bags_dir, export_file, list_bags
@@ -51,11 +57,13 @@ from .cloud import cloud_file, cloud_info
 from .config import Settings, load_settings
 from .contract import Contract, ContractError
 from .drafts import COMMAND_KEYS, DraftError, DraftStore
-from .events import EventLog
+from .events import EventLog, data_source
 from .gateway import endpoint_kind, gateway_info, motion_block
 from .gnss import gnss_guard
 from .hardware import hardware_status
+from .live_map import TOPIC_KEY as LIVE_MAP_KEY
 from .polygon import polygon_problem
+from .report import build_report, file_stem, report_csv, report_meta, report_pdf
 from .state import FINISHED_STATES, RoverState
 from .transport import BrokerUnavailable, RoverTransport
 from .video import video_info
@@ -298,6 +306,37 @@ def create_app(
     def return_home(body: ReturnHomeRequest | None = None) -> dict:
         return send("command_return_home", return_home_data((body or ReturnHomeRequest()).reason))
 
+    def mission_report(mission_id: str) -> dict:
+        record = state.mission_record(mission_id)
+        if record is None:
+            raise HTTPException(404, {"error": "MISSION_NOT_FOUND"})
+        meta = report_meta(
+            generated_at=datetime.now(timezone.utc),
+            rover_id=transport.contract.rover_id,
+            source=data_source(runtime_mode(), transport.events.gateway_kind),
+            gateway=getattr(transport.settings, "gateway", ""),
+            contract_version=transport.contract.contract_version,
+            payload_schema_version=transport.contract.payload_schema_version,
+            georef=gnss_guard(wgs84_data()),
+            repo_root=getattr(transport.settings, "repo_root", None),
+        )
+        return build_report(record, transport.events.recent(500), meta)
+
+    def attachment(name: str) -> dict:
+        return {"Content-Disposition": f'attachment; filename="{name}"'}
+
+    @app.get("/api/missions/{mission_id}/report.csv")
+    def mission_report_csv(mission_id: str) -> Response:
+        report = mission_report(mission_id)
+        return Response(report_csv(report).encode("utf-8"), media_type="text/csv; charset=utf-8",
+                        headers=attachment(f"{file_stem(report)}.csv"))
+
+    @app.get("/api/missions/{mission_id}/report.pdf")
+    def mission_report_pdf(mission_id: str) -> Response:
+        report = mission_report(mission_id)
+        return Response(report_pdf(report), media_type="application/pdf",
+                        headers=attachment(f"{file_stem(report)}.pdf"))
+
     @app.get("/api/cloud")
     def cloud() -> dict:
         return cloud_info(cloud_dir)
@@ -308,6 +347,11 @@ def create_app(
         if path is None:
             raise HTTPException(404, {"error": "CLOUD_FILE_NOT_FOUND"})
         return FileResponse(path, media_type="application/octet-stream")
+
+    @app.get("/api/map/live")
+    def live_map(known: str | None = None) -> dict:
+        # ADR 2026-12-03: the big map never rides the WebSocket; the panel polls this.
+        return state.live_map.info(LIVE_MAP_KEY in transport.contract.topics, known)
 
     @app.get("/api/bags")
     def bags() -> list[dict]:

@@ -14,6 +14,8 @@
   <xacro:arg name="visual_file" default="$(find rover_description)/config/visual_assets.yaml"/>
   <xacro:arg name="sensor_models_file" default="$(find rover_description)/config/sensor_models.yaml"/>
   <xacro:arg name="vehicle_model_file" default="$(find rover_description)/config/vehicle_model.yaml"/>
+  <!-- R17 (simulation only): rig file of extra camera render sensors; empty = none (default). -->
+  <xacro:arg name="camera_rig" default=""/>
 
   <xacro:property name="dims" value="${xacro.load_yaml('$(arg dimensions_file)')}"/>
   <xacro:property name="vis" value="${xacro.load_yaml('$(arg visual_file)')}"/>
@@ -31,5 +33,8 @@
   <xacro:include filename="$(find rover_description)/urdf/sensors.xacro"/>
   <xacro:include filename="$(find rover_description)/urdf/gazebo_sensors.xacro"/>
   <xacro:include filename="$(find rover_description)/urdf/gazebo_drive.xacro"/>
+  <xacro:if value="${'$(arg camera_rig)' != ''}">
+    <xacro:include filename="$(find rover_description)/urdf/r17_cameras.xacro"/>
+  </xacro:if>
 
 </robot>

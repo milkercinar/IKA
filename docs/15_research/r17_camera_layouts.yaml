@@ -1,0 +1,110 @@
+schema_version: "0.1"
+status: simulation_only
+# R17 camera layout comparison input (2026-12-04, Oğuzhan's layout talk, PERCEPTION_DIRECTION_2026-12.md §5.1).
+# Every number here is a PLACEHOLDER for an offline geometry comparison: no product, lens, resolution or mount is
+# chosen, measured or in inventory. Frames: base_link (x forward, y left, z up; ground at z = -0.12).
+# Camera axis: yaw_deg (+ left), elev_deg (+ up). model: pinhole or fisheye (equidistant, rectangular sensor crop).
+# Same sensor resolution for every camera so pixels per degree compare lens choices, not sensors.
+sensor_px: [1920, 1200]
+edge_margin: 0.05           # a point within this fraction of the image border is not used (lens edge)
+rear_is_not_lidar: true     # the dome-forward LiDAR sees only x >= sensor plane; rear cameras are reported apart
+layouts:
+  A_7_units:
+    title: "A — 7 birim (Oğuzhan'ın düzeni): LiDAR arkasında 4'lü halka + 2 ön köşe + arka stereo"
+    cameras:
+      ring_up:    {xyz: [0.60, 0.00, 0.53], yaw_deg: 0,   elev_deg: 50,  model: pinhole, fov_deg: [110, 85]}
+      ring_down:  {xyz: [0.60, 0.00, 0.41], yaw_deg: 0,   elev_deg: -50, model: pinhole, fov_deg: [110, 85]}
+      ring_left:  {xyz: [0.60, 0.07, 0.47], yaw_deg: 55,  elev_deg: 0,   model: pinhole, fov_deg: [110, 85]}
+      ring_right: {xyz: [0.60, -0.07, 0.47], yaw_deg: -55, elev_deg: 0,   model: pinhole, fov_deg: [110, 85]}
+      corner_left:  {xyz: [0.58, 0.20, 0.40], yaw_deg: 10,  elev_deg: -10, model: pinhole, fov_deg: [90, 60]}
+      corner_right: {xyz: [0.58, -0.20, 0.40], yaw_deg: -10, elev_deg: -10, model: pinhole, fov_deg: [90, 60]}
+      rear_stereo:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -15, model: pinhole, fov_deg: [90, 60], rear: true}
+  B_5_units:
+    title: "B — 5 birim: LiDAR arkasında 2 balıkgözü + 2 ön köşe + arka stereo"
+    cameras:
+      fish_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 65,  elev_deg: 10, model: fisheye, fov_deg: [190, 140]}
+      fish_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -65, elev_deg: 10, model: fisheye, fov_deg: [190, 140]}
+      corner_left:  {xyz: [0.58, 0.20, 0.40], yaw_deg: 10,  elev_deg: -10, model: pinhole, fov_deg: [90, 60]}
+      corner_right: {xyz: [0.58, -0.20, 0.40], yaw_deg: -10, elev_deg: -10, model: pinhole, fov_deg: [90, 60]}
+      rear_stereo:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -15, model: pinhole, fov_deg: [90, 60], rear: true}
+  C_4_units:
+    title: "C — 4 birim: 2 balıkgözü + LiDAR üstünde 1 ön kamera + arka stereo"
+    cameras:
+      fish_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 65,  elev_deg: 10, model: fisheye, fov_deg: [190, 140]}
+      fish_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -65, elev_deg: 10, model: fisheye, fov_deg: [190, 140]}
+      front:      {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -10, model: pinhole, fov_deg: [100, 70]}
+      rear_stereo:  {xyz: [-0.62, 0.00, 0.42], yaw_deg: 180, elev_deg: -15, model: pinhole, fov_deg: [90, 60], rear: true}
+  # 2026-12-05 (Oğuzhan, after the first real-camera list): "saçma sapan alamayacağımız kameralar bulma ... tanesi
+  # maximum 5 bin TL ... türkiyeden alabileceğim ... setupıma bağlayabileceğim". The GMSL2 layouts R1-R3 (ZED X One GS,
+  # ISX031) are rejected on price and removed. T layouts use only r17_real_cameras.yaml budget_tr products.
+  # Jetson Orin NX carriers usually give 2 CSI ports (exact carrier not yet recorded): 2 CSI cameras, a third only
+  # over USB. The owner's rear stereo camera is present (model not recorded) and is not part of the colorization.
+  # Mount points reuse the placeholder LiDAR-mast positions above: no mount is designed or measured.
+  # IMX219-160: 160 deg diagonal (store pages); horizontal/vertical are DERIVED with an equidistant model on the
+  # 1640x1232 binned mode (f = 1025.6 px / 80 deg -> 128 x 96 deg) - to be replaced by a real calibration.
+  T1_imx219_2_side:
+    title: "T1 — 2 x Waveshare IMX219-160 (CSI): sol + sağ, 15° aşağı"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      cam_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+  T2_imx219_2_front:
+    title: "T2 — 2 x Waveshare IMX219-160 (CSI): ön-sol + ön-sağ (±55°), 15° aşağı; arka stereo ve haritalanmış iz arkayı kapatır"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 55,  elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      cam_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -55, elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+  T3_imx219_2_usb1:
+    title: "T3 — T1 + ön USB Waveshare IMX335 USB (A) (92.6° yatay, 1920x1080) — USB kamera stoğa girerse"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.07, 0.50], yaw_deg: 90,  elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      cam_right: {xyz: [0.60, -0.07, 0.50], yaw_deg: -90, elev_deg: -15, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      front:     {xyz: [0.64, 0.00, 0.54], yaw_deg: 0,   elev_deg: -15, model: pinhole, fov_deg: [92.6, 61], sensor_px: [1920, 1080], product: waveshare_imx335_usb_a}
+  # 2026-12-05 full-hemisphere search (r17_symmetric_search.py, scan-mesh coverage, dev data yard3 + drive2_A):
+  # mirrored pairs on the mast beside the LiDAR; roll 90 = the long image side vertical. EXP_COLOR_008 candidates.
+  H2w_imx219_200_2:
+    title: "H2w — 2 x Waveshare IMX219-200 (CSI, 2 port): direk sol/sağ, ±45° yaw, 0° eğim, 90° döndürülmüş"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 45,  elev_deg: 0, roll_deg: 90,  model: fisheye, fov_deg: [160, 120], sensor_px: [1640, 1232], product: waveshare_imx219_200}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 0, roll_deg: -90, model: fisheye, fov_deg: [160, 120], sensor_px: [1640, 1232], product: waveshare_imx219_200}
+  H4m_imx219_160_2_usb_2:
+    title: "H4m — 2 x IMX219-160 (CSI) ±45° yaw, +15° eğim, 90° döndürülmüş + 2 x IMX179 USB ±30° yaw, −30° eğim"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 45,  elev_deg: 15, roll_deg: 90,  model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 15, roll_deg: -90, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      usb_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 30,  elev_deg: -30, model: fisheye, fov_deg: [115, 88], sensor_px: [1644, 1256], product: waveshare_imx179_usb_a}
+      usb_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -30, elev_deg: -30, model: fisheye, fov_deg: [115, 88], sensor_px: [1644, 1256], product: waveshare_imx179_usb_a}
+  C2w_imx219_200_circ_2:
+    title: "C2w — 2 x IMX219-200 (CSI) yuvarlak balıkgözü (0.87 mm, 200° daire), ±45° yaw, 0° eğim, döndürme yok (EXP_COLOR_010)"
+    # Vendor values (Waveshare: 0.87 mm, F2.0, 200 deg) on IMX219 2x2 binned pixels (2.24 um, 1640 x 1232):
+    # f = 0.87 / 0.00224 = 388.4 px (~6.8 px/deg, equidistant assumed); image circle 200 deg, the sensor height crops
+    # it to ~182 deg. face_px 612 = 388.4 * pi / 2: the 90 deg render faces carry the lens' angular resolution.
+    # Not calibrated: the real lens must be calibrated (Kannala-Brandt / double sphere) when it arrives.
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 45,  elev_deg: 0, roll_deg: 0, model: fisheye, fov_deg: [200, 182], focal_px: 388.4, circle_deg: 200, face_px: 612, sensor_px: [1640, 1232], product: waveshare_imx219_200}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 0, roll_deg: 0, model: fisheye, fov_deg: [200, 182], focal_px: 388.4, circle_deg: 200, face_px: 612, sensor_px: [1640, 1232], product: waveshare_imx219_200}
+  C2f_imx219_200_circ_full_2:
+    title: "C2f — C2w, tam çözünürlük modu 3264 x 2464 @ 21 fps (Jetson nvarguscamerasrc), ~13.6 px/° (EXP_COLOR_011)"
+    # f = 0.87 mm / 1.12 um = 776.8 px; face_px 1220 = 776.8 * pi / 2. Jetson IMX219 full mode is 3264 x 2464
+    # (NVIDIA forum mode lists), not 3280. Same mounts as C2w.
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 45,  elev_deg: 0, roll_deg: 0, model: fisheye, fov_deg: [200, 182], focal_px: 776.8, circle_deg: 200, face_px: 1220, sensor_px: [3264, 2464], product: waveshare_imx219_200}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 0, roll_deg: 0, model: fisheye, fov_deg: [200, 182], focal_px: 776.8, circle_deg: 200, face_px: 1220, sensor_px: [3264, 2464], product: waveshare_imx219_200}
+  C2p_imx219_200_plate_2:
+    title: "C2p — C2f lens/kip, kameralar LiDAR tutucu plakasında LiDAR'ın iki yanında (Airy çizimi: optik merkez taban yüzünden 38 mm önde), optik merkez hizasında (2026-12-06, Oğuzhan'ın montaj sorusu; yer tutucu)"
+    cameras:
+      cam_left:  {xyz: [0.635, 0.08, 0.466], yaw_deg: 45,  elev_deg: 0, roll_deg: 0, model: fisheye, fov_deg: [200, 182], focal_px: 776.8, circle_deg: 200, face_px: 1220, sensor_px: [3264, 2464], product: waveshare_imx219_200}
+      cam_right: {xyz: [0.635, -0.08, 0.466], yaw_deg: -45, elev_deg: 0, roll_deg: 0, model: fisheye, fov_deg: [200, 182], focal_px: 776.8, circle_deg: 200, face_px: 1220, sensor_px: [3264, 2464], product: waveshare_imx219_200}
+  C2q_imx219_200_plate_inward_2:
+    title: "C2q — C2p, kamera 90° döndürülmüş: kablo soketi LiDAR'a doğru (Oğuzhan 2026-12-06: kablolar tek yerden girsin); uzun kenar dikey; yer tutucu"
+    cameras:
+      cam_left:  {xyz: [0.635, 0.08, 0.466], yaw_deg: 45,  elev_deg: 0, roll_deg: 90,  model: fisheye, fov_deg: [200, 182], focal_px: 776.8, circle_deg: 200, face_px: 1220, sensor_px: [3264, 2464], product: waveshare_imx219_200}
+      cam_right: {xyz: [0.635, -0.08, 0.466], yaw_deg: -45, elev_deg: 0, roll_deg: -90, model: fisheye, fov_deg: [200, 182], focal_px: 776.8, circle_deg: 200, face_px: 1220, sensor_px: [3264, 2464], product: waveshare_imx219_200}
+  H2m_imx219_170_2:
+    title: "H2m — 2 x IMX219-170 (CSI) ±40° yaw, 0° eğim, 90° döndürülmüş (IMX219-200 bulunamazsa; EXP_COLOR_009)"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 40,  elev_deg: 0, roll_deg: 90,  model: fisheye, fov_deg: [136, 102], sensor_px: [1640, 1232], product: waveshare_imx219_170}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -40, elev_deg: 0, roll_deg: -90, model: fisheye, fov_deg: [136, 102], sensor_px: [1640, 1232], product: waveshare_imx219_170}
+  H2n_imx219_160_2:
+    title: "H2n — 2 x IMX219-160 (CSI) ±45° yaw, 0° eğim, 90° döndürülmüş (en ucuz; referans)"
+    cameras:
+      cam_left:  {xyz: [0.60, 0.10, 0.50], yaw_deg: 45,  elev_deg: 0, roll_deg: 90,  model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}
+      cam_right: {xyz: [0.60, -0.10, 0.50], yaw_deg: -45, elev_deg: 0, roll_deg: -90, model: fisheye, fov_deg: [128, 96], sensor_px: [1640, 1232], product: waveshare_imx219_160}

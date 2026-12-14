@@ -20,6 +20,16 @@ tree:
       - base_footprint
   camera_front_link:
     child: camera_front_optical_frame
+  # ROS 1.6.0 (ADR 2026-12-06): R17 hemisphere cameras. Not in the URDF: T_lidar_cam comes from the
+  # platform calibration file (ika_hemisphere_calibration_v0) and is published as static TF by rover_colorization.
+  lidar_link:
+    children:
+      - camera_left_link
+      - camera_right_link
+  camera_left_link:
+    child: camera_left_optical_frame
+  camera_right_link:
+    child: camera_right_optical_frame
 # ROS 1.5.0 (ADR 2026-12-01): navigation frames derived at runtime, children of base_link.
 # base_footprint = base_link's ground point (height_above_ground_m down along gravity) with roll and
 # pitch removed (REP-120); Nav2's robot_base_frame. Not a sensor or structural frame.
@@ -38,6 +48,7 @@ ownership:
     all_modes: base_footprint_publisher
     rule: derived_from_local_ekf_orientation_never_a_second_odom_or_base_link_publisher
   sensor_static_transforms: robot_state_publisher_from_urdf
+  hemisphere_camera_static_transforms: rover_colorization_from_hemisphere_calibration_file  # ROS 1.6.0; node rover_colorization/hemisphere_tf.py
   structural_static_transforms: robot_state_publisher_from_urdf
 structural_frames:
   # Rigid track links used by Gazebo TrackedVehicle/TrackController (ADR 2026-10-09).
@@ -58,7 +69,5 @@ mode_rules:
     lio_map_bridge_tf_publish: false
 physical_transforms: TBD_measure_from_hardware_or_CAD
 forbidden_current_frames:
-  - camera_left_link
-  - camera_right_link
   - camera_rear_link
   - camera_top_link

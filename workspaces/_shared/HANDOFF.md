@@ -1,5 +1,34 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-12-04 — Algı yönü: ot/zemin türü görüntü işlemeyle -> İlker, Baran; RTK baz istasyonu -> Nisa (bilgi), herkes
+
+- Durum: OPEN (okuma ve görüş)
+- Koordinatör: Oğuzhan Elmas. Kayıtları ekip yazdı.
+- Neden: simde yalnız LiDAR + SLAM + Nav2 ile ot taştan ayrılamıyor (~11 cm çim engel sayılıyor). Ayrıntı ve problem listesi: `docs/13_roadmap/PERCEPTION_DIRECTION_2026-12.md`, ADR "2026-12-04 — Algı Yönü, RTK Baz İstasyonu ve Renklendirme Arayüzü".
+- İlker, Baran (öneri, kesin seçim değil):
+  - hedef: kameradan "ot / toprak / taş / su-çamur" gibi zemin sınıfı ve güveni. Motor komutu yok, "güvenli" beyanı yok; haritaya bağlamayı Rover Core yapar;
+  - konuşulan seçenekler: SAM ailesi (özellikle etiketlemeyi hızlandırmak için; canlıda MobileSAM gibi hafif sürümler), açık arazi veri setleri (ör. RELLIS-3D, RUGD, GOOSE), Emir Bey'in notu: CPU'da çalışabilen hafif YOLO modelleri ve sınıflandırıcılar;
+  - Oğuzhan LiDAR renklendirmesini bitirince bu işe, özellikle SAM tarafına yardıma gelecek;
+  - istenen: bu yön hakkında görüşünüzü ve hangi seçenekle başlamak istediğinizi buraya yazın. Yeni ROS konusu gerekirse ADR ile birlikte konuşulur.
+- Nisa (bilgi): RTK düzeltmesi kendi UM982 baz istasyonumuzdan gelecek; baz–araç düzeltme bağlantısı (telsiz/ağ) TBD.
+- Mekanik (bilgi): kamera sayısı ve yerleşimi Oğuzhan'la konuşuluyor; LiDAR–kamera direği buna göre çizilecek.
+
+## 2026-12-04 — Kapanış çökmesi düzeltmesi (EXP_SHUTDOWN_001) -> İlker; gece sonuçları -> herkes (bilgi)
+
+- Durum: OPEN (İlker'in denemesi)
+- Koordinatör: Oğuzhan Elmas. Gece çalışmasını ekip yaptı.
+- İlker:
+  - `test_sim_colorized_points` kapanışındaki `component_container` −11 çökmesinin sebebi çözüldü. Hazır kap, bileşen kütüphanelerini yürütücüden önce boşaltıyordu; süreç içi iletim nesnelerinin son bırakılışı boşaltılmış kodda çöküyordu.
+  - Düzeltme `develop`'ta: `rover_navigation/scan_container`, yürütücüyü önce yıkar. `lidar_scan_container` artık bununla açılıyor.
+  - Yerli kurulumda 78/78 koşuda kapanış temiz, −11 sıfır.
+  - İstenen: kendi konteynerinde `test_sim_colorized_points` ×5. Kapanış temiz mi? Sonucu buraya yaz.
+- Herkes (bilgi):
+  - ~10 cm sık ot artık geçiliyor. Tek ayar: `map_projection.yaml` `obstacle_min_height_m` (0.15 m).
+  - Simde eğim sınırı 27°'de kaldı (30° denendi, benimsenmedi).
+  - Dar hendek köprüsü kodda ama kapalı.
+  - Ayrıntı: `DECISIONS.md` "2026-12-04 — Gece" (Proposed, Oğuzhan'ın kararını bekliyor).
+- Mekanik (Ahmet / Sümeyye Sultan Çetinkaya): aşılabilir yükseklik ve yan eğim sınırı için gövde altı açıklığı ve kütle merkezi gerekiyor. Simde gövde altı 0.10 m, aşılabilir yükseklik 0.15 m; ölçüm gelene kadar bu bir risk.
+
 ## 2026-12-03 — Navigasyon başarısızlık nedenleri ve canlı 3B harita -> Zeynep (Ground Station), herkes (bilgi)
 
 - Durum: OPEN (Zeynep'in kısmı)
@@ -12,6 +41,7 @@
   - `GOAL_OUTSIDE_MAP` → "Hedef haritalanan alanın dışında"
   - `GOAL_NOT_REACHED` → "Hedefe sürülebilir yol bulunamadı (kapalı ya da kesik)"
   - `NAV2_ABORTED` artık yalnız harita yokken gelir.
+  - Zeynep, 1 yapıldı (2026-12-03, GS-FAILURE-REASONS-001): üç kod önerilen Türkçe etiketle; "Görev durumu" kartında etiket büyük, "Hedefe X.X m kala durdu" (`detail`'den) ve açılır "Ayrıntı"da kod + İngilizce `detail`; görev geçmişinde ve olay kaydında da Türkçe. Bilinmeyen kod olduğu gibi gösterilir. Diğer bilinen kodlar (Fake, survey, komut) da Türkçe. Sözleşme değişmedi.
 - Zeynep, 2 — canlı 3B harita: `rover/{rover_id}/mapping/cloud`, şema `interfaces/schemas/mapping_cloud.schema.json`, örnek `interfaces/examples/mapping_cloud.json`, çözme örneği `rover_gateway/map_cloud.py` `decode_points`. İş:
   - arka uç: konuyu dinle; büyük yükü olay akışına koymadan son haritayı tut, 3B panele ver;
   - "3B Harita" paneli: kayıtlı örnek yerine canlı harita;
@@ -20,6 +50,7 @@
   - `compatibility/mqtt_contract.yaml` 1.2.0'a aynı teslimde (topic `mapping_cloud`, qos 0, retain false).
   Araç tarafı hazır: ağ geçidi, sözleşmede konu görünce yayına başlar.
 - Kabul: Zeynep okuduğunu ve takvimini bu kayda yazar. Sözleşme 1.2.0 commit'i Zeynep'in tüketicisiyle birlikte.
+- 2026-12-04 öğleden sonra, Zeynep'in isteği ("Bende ROS yok, test_gateway_map_cloud.py testini sen çalıştırabilir misin?"): Oğuzhan'ın makinesinde, yerli Humble, `develop` `5a6a8d7` kaynağıyla. `test_gateway_map_cloud.py` + `test_map_cloud.py` **7/7 geçti**; `rover_gateway` testlerinin tamamı **62/62**. Gazebo'da birlikte deneme TURAN uyanınca (Zeynep ile).
 - Zeynep için uygulama ayrıntıları (2026-12-03 akşam; Oğuzhan Zeynep'e iletecek):
   - **Sebep kodları nerede gelir:** `rover/{rover_id}/mission/status` (qos 1, retain). Görev biterken `state: "failed"`; kod `error_code`'da, açıklama `detail`'de. `detail` İngilizce ve şu cümleyle biter: "Stopped X.X m from the goal." (araç pozu yoksa bu cümle yok).
   - **Öneri:** kartta Türkçe etiket büyük, `detail` küçük ya da açılır "ayrıntı" olarak; mesafe ayrı gösterilecekse `detail`'deki sayı okunabilir. Bilinmeyen yeni bir kod gelirse kodun kendisini göster (ileride kod eklenebilir).
@@ -37,6 +68,7 @@
     3. `interfaces/examples/mapping_cloud.json` sahte araç ve birim testleri için hazır örnek.
   - Sözleşme 1.2.0 commit'i panel ve testlerle aynı teslimde olsun ki ağ geçidi yayına başlayıp tüketicisiz kalmasın. 1.2.0'ı da sen yazarsın (sözleşme değişikliği, ADR 2026-12-03 kabul edildi).
   - Sorun olursa Rover Core (Oğuzhan) tarafı: ağ geçidi parametreleri `map_cloud_voxel_m`, `map_cloud_max_points`, `map_cloud_period_s` gerekirse ayarlanır.
+- Zeynep yanıtı (2 — canlı 3B harita, 2026-12-04, `GS-LIVE-MAP-001`): Okudum. Sözleşme 1.2.0 (`mapping_cloud`, qos 0, retain false) panel, arka uç ve sahte araçla aynı teslimde yazıldı. Arka uç yalnız son haritayı tutar, `GET /api/map/live` ile verir; olay akışına, WebSocket'e ve anlık duruma koymaz. Panelde harita yaşı (`map_stamp`) ve 15 s'den eskiyse "bayat". Fake Rover 5 s'de bir örnek bulut yayınlar (Gateway ile aynı paketleme ve sınırlar). "12 konu" testleri 13. `test_gateway_map_cloud.py`'de "konu yoksa yayın yok" testi artık 1.1.0 kopyasıyla kuruluyor (depo sözleşmesinde konu var); ROS testlerini Rover Core koşmalı. Takvim: Fake ile bitti (PR); Gazebo denemesi TURAN uyanınca.
 
 ## 2026-11-30 — Öncelik değişti: önce sağlamlık ve gerçekçi zemin (R18), renkli LiDAR (R17) sonra -> İlker (AI/Perception), herkes (bilgi)
 

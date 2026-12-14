@@ -8,6 +8,7 @@ from ament_index_python.packages import get_package_share_directory
 from diagnostic_msgs.msg import DiagnosticStatus
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import OccupancyGrid, Odometry
+import numpy as np
 import pytest
 import rclpy
 from rclpy.duration import Duration
@@ -310,8 +311,11 @@ def test_mapped_obstacle_behind_blocks_reverse_only(node):
     assert node.reverse_blocked and "obstacle behind" in node.map_reason
     node.on_cmd(twist(linear=0.3))
     assert drive_until_steady(node).linear.x == pytest.approx(0.3)
-    node.on_cmd(twist(angular=0.5))  # the obstacle is outside the turning sweep
-    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+    # EXP_NAV_025: 0.15 m behind the hull is inside the padded (Nav2) turning circle, so the turn is refused too;
+    # Nav2's own spin check sees the same.
+    node.on_cmd(twist(angular=0.5))
+    assert drive_until_steady(node).angular.z == 0.0
+    assert node.turn_blocked
 
 
 def test_obstacle_far_behind_allows_reverse(node):
@@ -336,12 +340,37 @@ def test_obstacle_in_turning_sweep_blocks_that_turn(node):
     # Beside the front-left corner: a left (positive) turn swings the rear-left
     # corner away but the front-right corner... both corners sweep; put the
     # obstacle where a left turn's rear corner goes: behind-left of the hull.
-    set_map(node, mark(grid(), -0.8, -0.5, 0.45, 0.65, 100))
+    # EXP_NAV_025: one cell (centre (-0.7, 0.7)) clear of the padded footprint at rest; only the right turn's
+    # rear-left corner passes through it.
+    set_map(node, mark(grid(), -0.8, -0.6, 0.65, 0.75, 100))
     node.on_cmd(twist(angular=-0.5))  # right turn: rear-left corner moves to +y
     assert drive_until_steady(node).angular.z == 0.0
     assert node.turn_blocked
     node.on_cmd(twist(angular=0.5))  # left turn moves that corner away from the obstacle
     assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+
+
+def test_turning_sweep_keeps_nav2_padding(node):
+    """EXP_NAV_025: a lethal cell outside the bare hull's turning circle but inside the padded one blocks that turn."""
+    assert MODEL["interlocks"]["map_gate"]["turn_check_padding_m"] > 0.0
+    radius = max(math.hypot(x, y) for x, y in ZONE_FOOTPRINT)
+    # cell [0.8, 1.0] x [-0.8, -0.6]; its nearest corner (0.8, -0.6) lies 0.92 m from the rover at -35 deg, where the
+    # front-right corner passes during a right turn: the bare corner (0.873 m) stays short of it, the padded one does not
+    near = 0.92
+    assert radius < near
+    pose = (0.8 - near * math.cos(math.radians(35)), -0.6 + near * math.sin(math.radians(35)), 0.0)
+    fresh_scan(node)
+    set_map(node, mark(grid(), 0.85, 0.95, -0.75, -0.65, 100), pose=pose)
+    node.on_cmd(twist(angular=-0.5))
+    assert drive_until_steady(node).angular.z == 0.0
+    assert node.turn_blocked and "turning sweep" in node.map_reason
+    node.on_cmd(twist(angular=0.5))  # a left turn swings that corner away
+    assert drive_until_steady(node).angular.z == pytest.approx(0.5)
+
+
+def test_pad_footprint_matches_nav2():
+    padded = vehicle.pad_footprint([[0.85, 0.2], [-0.65, -0.386]], 0.1)
+    assert padded.ravel().tolist() == pytest.approx([0.95, 0.3, -0.75, -0.486])
 
 
 def test_no_map_or_pose_blocks_reverse_only(node):
@@ -516,3 +545,77 @@ def test_battery_percentage_is_a_validated_runtime_test_hook(node):
         assert not node.set_parameters([Parameter("battery_percentage", value=bad)])[0].successful
     node.publish_status()
     assert published[-1].percentage == pytest.approx(0.08)
+
+
+# ADR 2026-12-10 "Kapı yay süpürmesi" (ramp option b): a turn while driving forward is checked along its arc.
+def ramp_edge(y0=0.65, y1=0.75):
+    """A lethal strip beside the hull on the left (ramp edge): cells centred at y 0.7 span 0.6-0.8."""
+    return mark(grid(), -4.0, 4.0, y0, y1, 100)
+
+
+def test_in_place_turn_into_a_side_strip_is_still_blocked(node):
+    fresh_scan(node)
+    set_map(node, ramp_edge())
+    node.on_cmd(twist(angular=-0.5))  # right turn in place: the padded rear-left corner swings into the strip
+    assert drive_until_steady(node).angular.z == 0.0
+    assert node.turn_blocked
+
+
+def test_steering_away_from_a_side_strip_while_driving_is_allowed(node):
+    fresh_scan(node)
+    set_map(node, ramp_edge())
+    node.on_cmd(twist(linear=0.3, angular=-0.1))  # gentle right arc along the edge
+    out = drive_until_steady(node)
+    assert out.linear.x == pytest.approx(0.3) and out.angular.z == pytest.approx(-0.1)
+    assert not node.turn_blocked and node.map_reason == "arc clear"
+
+
+def test_an_arc_into_the_strip_falls_back_to_the_old_checks(node):
+    fresh_scan(node)
+    set_map(node, ramp_edge())
+    node.on_cmd(twist(linear=0.3, angular=0.6))  # left arc into the edge: not clear
+    out = drive_until_steady(node)
+    assert out.angular.z == 0.0 and node.turn_blocked  # in-place sweep blocks the turn as before
+    assert out.linear.x == pytest.approx(0.3)  # straight ahead along the edge stays free
+
+
+def test_an_arc_ending_at_unobserved_ground_is_not_clear(node):
+    fresh_scan(node)
+    set_map(node, mark(ramp_edge(), 0.95, 5.0, -5.0, 0.55, -1))
+    node.on_cmd(twist(linear=0.3, angular=-0.1))
+    out = drive_until_steady(node)
+    assert out.linear.x == 0.0 and node.forward_blocked
+
+
+def test_arc_turns_off_keeps_the_in_place_check(node):
+    node.arc_turns = False
+    fresh_scan(node)
+    set_map(node, ramp_edge())
+    node.on_cmd(twist(linear=0.3, angular=-0.1))
+    out = drive_until_steady(node)
+    assert out.angular.z == 0.0 and node.turn_blocked
+
+
+def test_arc_points_exclude_current_footprint_and_follow_the_arc():
+    poly = np.asarray(vehicle.pad_footprint(np.asarray(ZONE_FOOTPRINT, dtype=float), 0.0))
+    samples = vehicle.footprint_samples(poly)
+    pts = vehicle.arc_points(poly, samples, 0.3, 0.0, 1.0)
+    assert len(pts) and pts[:, 0].max() == pytest.approx(poly[:, 0].max() + 0.3, abs=0.03)
+    left = vehicle.arc_points(poly, samples, 0.3, 0.5, 2.0)
+    assert left[:, 1].max() > pts[:, 1].max() + 0.1  # a left arc reaches further to +y
+    assert not vehicle.inside_convex(poly, left, margin=0.02).any()
+
+
+def test_arc_sweep_is_bounded_for_a_creeping_forward_turn(node):
+    # EXP_NAV_046: linear -> 0 with a turn made min_forward_check_m / linear unbounded; the node filled 12.8 GB (OOM).
+    poly = np.asarray(vehicle.pad_footprint(np.asarray(ZONE_FOOTPRINT, dtype=float), 0.0))
+    samples = vehicle.footprint_samples(poly)
+    pts = vehicle.arc_points(poly, samples, 1e-6, 0.5, 5e5)
+    assert len(pts) <= vehicle.ARC_MAX_STEPS * len(samples)
+    fresh_scan(node)
+    set_map(node, grid())
+    node.on_cmd(twist(linear=1e-6, angular=0.5))  # nearly an in-place turn: the old checks decide, no arc sweep
+    drive_until_steady(node)
+    assert node.map_reason != "arc clear"
+    assert not node.arc_clear((0.0, 0.0, 0.0), 1e-6, 0.5)
+    assert node.arc_clear((0.0, 0.0, 0.0), 0.3, 0.2)  # a real arc on free ground stays clear

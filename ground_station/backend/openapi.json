@@ -558,6 +558,54 @@
         "summary": "Health"
       }
     },
+    "/api/map/live": {
+      "get": {
+        "operationId": "live_map_api_map_live_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "known",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Known"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Live Map Api Map Live Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Live Map"
+      }
+    },
     "/api/missions": {
       "get": {
         "operationId": "missions_api_missions_get",
@@ -706,6 +754,80 @@
           }
         },
         "summary": "Survey"
+      }
+    },
+    "/api/missions/{mission_id}/report.csv": {
+      "get": {
+        "operationId": "mission_report_csv_api_missions__mission_id__report_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mission_id",
+            "required": true,
+            "schema": {
+              "title": "Mission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mission Report Csv"
+      }
+    },
+    "/api/missions/{mission_id}/report.pdf": {
+      "get": {
+        "operationId": "mission_report_pdf_api_missions__mission_id__report_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mission_id",
+            "required": true,
+            "schema": {
+              "title": "Mission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mission Report Pdf"
       }
     },
     "/api/missions/{mission_id}/stop": {

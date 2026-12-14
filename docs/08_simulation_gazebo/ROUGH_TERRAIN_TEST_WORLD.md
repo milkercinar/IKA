@@ -57,6 +57,9 @@ Her tehlike için tür (`slope`, `side_slope`, `pit`, `trench`, `cliff_edge`, `s
 - **Büyük yapılar az ve büyük kutudan kurulmalı.** 1 m şeritlerin birleşimleri LiDAR'a sahte alçak dönüşler verdi (r10/r11).
 - **Rota ve hedeflere yakın rastgele engel konmaz.** Düzlük kayaları sabit noktalarda (r2).
 - Uygulama: `rover_simulation/config/rough_terrain.yaml` → `scripts/generate_rough_terrain.py` (derlemede) → `worlds/rough_terrain.sdf` + `config/rough_terrain_manifest.yaml`. Şimdilik P1 (eğimler), P4/P5 (düzlük: çukur, hendek, uçurum, erişim rampası), P6 (merdiven, açık yan + duvar), P7 (basamaklar), P8 (kayalık) var. P2/P3/P9 (3B yüzeyli dağ, yan eğim, eğimli tarama) sırada.
+- **Dokulu kopya (R17 renk gösterimi, 2026-12-07):** `--textured` ile aynı yapılandırmadan `worlds/rough_terrain_textured.sdf` üretilir. Her yüzeyde mat, yordamsal doku vardır (`scripts/sim_textures.py`). Geometri ve manifest aynıdır; modelleri `tex_` ön ekiyle ayrı kurulur.
+  - Testler dokusuz `rough_terrain.sdf` ile koşar. Dokulu dünya ile çukur ×5 serisinde iki eşik altı mesafe görüldü (EXP_COLOR_017 K6); sebebi gösterilmedi.
+  - Dokular yalnız görünüştür; hiçbir zemini güvenli göstermez.
 
 ## 5. Yürütme
 

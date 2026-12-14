@@ -1,5 +1,41 @@
 # Worklog - Ground Station
 
+## 2026-12-04 - GS-REPORT-EXPORT-001 Görev raporu CSV/PDF dışa aktarma
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-REPORT-EXPORT-001`, branch `feature/gs-report-export`
+- Yapılanlar: Backend `report.py` (rapor yapısı, CSV) + `pdf.py` (bağımlılıksız Türkçe PDF), `GET /api/missions/{id}/report.csv|pdf`, `MISSION_NOT_FOUND`; ekranda `ReportPanel` (görev seç, PDF/CSV indir). Kılavuz, README'ler, openapi.json, UI_CONTRACT_FREEZE.md güncellendi. backend 226 passed; frontend 145 passed + build (bulut).
+- Contract etkisi: MQTT yok. HTTP'ye eklemeli iki salt-okunur uç + bir hata kodu.
+- Sonraki adım: PR merge; Gazebo göreviyle rapor denemesi.
+
+## 2026-12-04 - GS-MEASURE-3D-001 3B haritada mesafe ve alan ölçme
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-MEASURE-3D-001`, branch `feature/gs-measure-3d`
+- Yapılanlar: 3B görünümde "Ölç" düğmesi: tıklanan harita noktaları arasında mesafe (toplam, son parça, yatay, yükseklik farkı) ve alan (üstten m², çevre, kesişme uyarısı); Geri al / Temizle / Kapat. `frontend/src/measure.ts` + testleri. Kılavuz güncellendi. backend 219 passed (değişmedi); frontend 141 passed + build (Mac).
+- Contract etkisi: Yok (yalnız ekran, hiçbir şey gönderilmez).
+- Sonraki adım: PR merge; görev raporu dışa aktarma.
+
+## 2026-12-03 - GS-FAILURE-REASONS-001 Türkçe başarısızlık sebepleri ve "Sırt çantası"
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-FAILURE-REASONS-001`, branch `feature/gs-failure-reasons`
+- Yapılanlar: Başarısız görevin `error_code`'u Türkçe (Görev durumu kartı, geçmiş, olay kaydı; "Hedefe X.X m kala durdu", Ayrıntı'da kod + İngilizce detail; bilinmeyen kod olduğu gibi). `backpack` = "Sırt çantası" (simülasyonda "(test işaret nesnesi)"). `tools/failure_reasons_demo.py`. backend 219 passed; frontend 128 passed + build (Mac).
+- Contract etkisi: Yok (yalnız ekran metinleri).
+- Sonraki adım: PR merge.
+
+## 2026-12-04 - GS-LIVE-MAP-001 Canlı 3B harita paneli ve MQTT sözleşmesi 1.2.0
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, belge, kayıt taslağı). Zeynep Mac'te uyguladı, ekranı kontrol etti ve uçtan uca kontrolü koşturdu.
+- Görev: `GS-LIVE-MAP-001`, branch `feature/gs-live-map` (HANDOFF 2026-12-03, Zeynep 2; ADR 2026-12-03)
+- Yapılanlar: Sözleşme 1.2.0: `mapping_cloud` (`rover/{rover_id}/mapping/cloud`, qos 0, retain false). Backend yalnız son haritayı tutar, `GET /api/map/live` ile verir (anlık durum, WebSocket ve olay kaydı dışında). 3B panel varsayılan canlı harita (yüksekliğe göre renk, harita yaşı, 15 sn'den eskiyse "bayat"), istenirse kayıtlı örnek. Fake Rover gittiği yerin çevresini örnek bulut olarak 5 sn'de bir yayınlar. 12 konu testleri 13. `gs_e2e_check.py` D13. backend 215 passed; Fake Rover 43 passed; frontend 120 passed + build (Mac). gs_e2e_check demo 13/13 geçti (Mac, Fake Rover; D13 canlı 3B harita panele geliyor, anlık durumda değil).
+- Contract etkisi: MQTT registry 1.1.0 -> 1.2.0 (ek konu; payload 1.0.0 ve var olan konular aynı). Ground Station HTTP'ye ek uç `GET /api/map/live` (UI_CONTRACT_FREEZE "Additive changes").
+- Sonraki adım: PR merge; Gazebo'da canlı harita denemesi TURAN uyanınca.
+
 ## 2026-12-03 - GS-OPS-LAYOUT-FIX-001 Operasyon ekranı görünüm düzeltmesi
 
 - İnsan sorumlu: Zeynep Çakır

@@ -71,3 +71,34 @@ PASSED (3/3, 2026-11-23/24, `feature/r12-lidar-loss`; eşikler değişmedi).
 - r12d1, dedektör sessizliği düzeltmesinden (EXP_SURVEY_007) önceki kodla koşuldu; sessizlik bekçisi bu senaryoda tetiklenmez (dedektör okumaları sürer). r12d2–3 son kodla koşuldu.
 - Ek analiz (2026-11-24, kaydedilmemiş ölçüm varyantı, 3 koşu; eşikler ve test değişmedi): r12d2'deki 0.188 m'nin kaynağı arandı. LiDAR dönünce `lio_map_bridge` GLIM'in ilk düzeltmesini (1.08–1.31 m sıçrama, yalnız IMU ile kayma) reddediyor; 2 s sonra hata kayıp öncesiyle aynı (0.004/0.003, 0.059/0.058, 0.025/0.023 m). Yani kayıp hatayı büyütmüyor. TF ile gerçek konum arasındaki damga farkı ≤ 0.044 s (0.4 m/s'de ≤ 0.02 m), ölçüm hatası değil. Sapma açısı her koşuda sabit (0.0015 / 0.029 / 0.010 rad) ve konum hatası başlangıca uzaklıkla büyüyüp küçülüyor; poligonun en uzak köşesi 5.83 m'de, 0.029 × 5.83 ≈ 0.17 m (ölçülen en çok 0.179 m), 0.010 × 5.83 ≈ 0.06 m (ölçülen 0.073 m). Sonuç: hata, harita çerçevesinin açılışta dünyaya göre biraz dönük kurulmasından geliyor; LiDAR kaybından ya da dönüşten sonra oturmamadan gelmiyor. Bu yüzden "dönüşten sonra poz oturana kadar bekle" kuralı eklenmedi. Harita çerçevesi yerel ve keyfidir; tarama ve belirti konumları kendi içinde tutarlıdır. Gerçek hedefe göre ölçülen hatalar (ör. EXP_HAZARD_001 anomali hatası) bu açılış dönüklüğünü de içerir. Dönüklüğün kaynağı (aracın engebeli zeminde oturması ya da GLIM açılışı) ölçülmedi. Sonradan ölçüldü (EXP_SLAM_004, 2026-11-24): kaynak GLIM'in `LOOSE` açılış kestirimi (araç dönmüyor); `NAIVE` açılışla duruşta ≤ 0.0001 rad.
 - Simülasyondur. Gerçek LiDAR arıza biçimleri (kısmi bulut, gürültü, sürücü yeniden başlatması, ağ gecikmesi) bu kancayla değil, yalnız "bulut gelmiyor" durumuyla temsil edilir. Sensör güvenilirliği, lokalizasyon başarımı, güvenlik veya temizlik iddiası değildir.
+
+## Deneme 3 — yerli platformda pencere sim zamanına (ön kayıt 2026-12-05 ~09:55, koşudan önce sabit)
+
+Bulgu (EXP_RELEASE_005 deneme 3, aday `c37bf8c`, yerli Humble): `test_sim_survey_lidar` 0/11.
+
+- Test penceresi duvar saniyesiyle tanımlıydı (40 s kayıp, 10 s oturma, 30 s poz denetimi).
+- Kapsayıcıda gerçek zaman çarpanı ~0.35 idi; 40 s duvar ≈ 14 s sim. Kapsayıcı kayıtlarında "14.0 s of GLIM silence" ve dönüşte 0.42 m düzeltme görülüyor.
+- Yerli platformda sim neredeyse gerçek zamanlı; aynı 40 s duvar 36 s sim kesinti oldu. GLIM yalnız IMU ile kaydı; dönüşte `lio_map_bridge` 317–3134 m'lik düzeltmeleri reddetti ve son düzeltmeyi tuttu. Konum hiç "güncel" olmadı, tarama 60 s sonra `partial` bitti.
+- Testin kendi açıklaması niyeti söylüyor: "loss window (wall, ~14 s sim)". Düğümün bekleme sınırı da sim zamanında (60 s).
+
+Değişiklik (yalnız test; `feature/survey-lidar-sim-time`):
+
+- Pencereler gerçek konum damgalarıyla sim zamanında ölçülür: kayıp 14.0 s, oturma 3.5 s, poz denetimi 10.5 s.
+- Bunlar, testin tasarlandığı ve geçtiği kapsayıcı pencereleridir (40 / 10 / 30 s duvar × 0.35).
+- Eşikler ve ölçütler değişmez. Sim saati durursa test düşer (300 s duvar sınırı).
+
+Ölçüt: yerli platformda (`c37bf8c` + bu test değişikliği) 10 koşuda ≥ 9/10 geçer. EXP_RELEASE_005 ölçütüyle aynı.
+
+Ayrı bulgu (bu denemenin konusu değil, karar Oğuzhan'da):
+
+- ≥ ~30 s sim süren LiDAR kesintisinden sonra GLIM IMU ile kayıyor ve geri dönmüyor. Sistem güvenli tarafta kalıyor: araç bekliyor, tarama gerekçesiyle `partial` bitiyor. Ama konum kendiliğinden toparlanmıyor.
+- Aday iş: uzun sessizlikten sonra GLIM'i yeniden başlatmak ya da köprünün odometri üzerinden yeniden çapalaması. Bu konum zinciri değişikliğidir; ADR ve onay gerekir.
+
+### Deneme 3 sonucu (2026-12-05 09:37–10:18, `50dc86b` = `c37bf8c` + test değişikliği, yerli Humble) — **GEÇTİ 10/10**
+
+- Kayıp penceresi her koşuda ölçülen 14.0 s sim; GLIM sessizliği 14.1 s (kapsayıcıdakiyle aynı).
+- LiDAR dönüşünden 10.5 s sim sonra konum hatası 0.005–0.018 m, sonda 0.013–0.036 m (sınır 0.20 m).
+- Her koşuda birinci tarama `completed`, ikinci (LiDAR'sız) tarama gerekçesiyle `partial`. Koşu başı 233–273 s duvar.
+- Kapanış çökmesi (`parameter_bridge` −11) bu seride görülmedi; deneme 3'ün v04c koşularında vardı, ayrı izlenir.
+- Kayıtlar `~/ika_r18_runs/s006c`.
+- Ayrı bulgu geçerli: ≥ ~30 s sim kesintide GLIM toparlanmıyor (sistem güvenli tarafta). Karar Oğuzhan'da.

@@ -1,5 +1,21 @@
 # Status - Ground Station
 
+## 2026-12-04 - GS-REPORT-EXPORT-001 Görev raporu PDF/CSV
+
+- "Veri & Raporlar" -> "Görev raporu": görevi seç, PDF ya da CSV indir. Raporda künye (mod, UTC zaman, harita çerçevesi, coğrafi referans, yazılım ve sözleşme sürümü), görev özeti, tarama sonucu, şüpheli noktalar (aday) ve olaylar; her raporda "Rover kanıtı arazi temizleme sertifikası değildir." MQTT sözleşmesi değişmedi; iki salt-okunur HTTP ucu eklendi. backend 226 passed; frontend 145 passed + build (bulut).
+
+## 2026-12-04 - GS-MEASURE-3D-001 3B haritada ölçme
+
+- 3B haritada (Operasyon ve 3B Harita) "Ölç" ile noktalara tıklayarak mesafe ve alan ölçülüyor: toplam/yatay uzunluk, yükseklik farkı, üstten alan (m²) ve çevre. Yalnız ekranda; sözleşme değişmedi. backend 219 passed (değişmedi); frontend 141 passed + build (Mac).
+
+## 2026-12-03 - GS-FAILURE-REASONS-001 Başarısızlık sebepleri Türkçe, "Sırt çantası"
+
+- Görev başarısız olunca sebebi Türkçe görünüyor (ör. "Hedef haritalanan alanın dışında", "Hedefe 3.4 m kala durdu"); kod ve İngilizce açıklama "Ayrıntı"da. Tespit panelinde `backpack` artık "Sırt çantası" (simülasyonda "(test işaret nesnesi)"). Sözleşme değişmedi. backend 219 passed; frontend 128 passed + build (Mac).
+
+## 2026-12-04 - GS-LIVE-MAP-001 Canlı 3B harita ekranda
+
+- 3B harita paneli artık roverın canlı haritasını gösteriyor (MQTT 1.2.0 `mapping/cloud`, 5 sn'de bir, 0.2 m'de bir nokta, renk yok): başlıkta "canlı · N sn", 15 sn'den eskiyse "bayat". Kayıtlı renkli örnek bulut "örnek" düğmesiyle hâlâ açılıyor. Fake Rover da örnek bir canlı harita yayınlıyor. backend 215 passed; Fake Rover 43 passed; frontend 120 passed + build (Mac). gs_e2e_check demo 13/13 geçti (Mac, Fake Rover; D13 canlı 3B harita panele geliyor, anlık durumda değil).
+
 ## 2026-12-03 - GS-OPS-LAYOUT-FIX-001 Operasyon ekranı düzeltildi
 
 - 1440 px laptop ekranında Operasyon sayfası pencereye sığıyor: sekmeler tek satır, 3B bulut ortada ve kesik değil, 2B harita kutuyu dolduruyor, Gateway etiketi anlaşılır. Uçlar değişmedi. frontend 111 passed + build (Mac).

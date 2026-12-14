@@ -4,6 +4,24 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-09 16:30 +03 — OPS-SPONSOR-BRIEF-001 — Sponsor için proje bilgilendirme metni (Mustafa İlker Çınar Doc)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "bizim projemizle ilgili bilgilendirme metni oluşturur musun sponsorumuz istiyor" dedi ve beş ekran görüntüsü paylaştı; ardından "devam et" ile görsel ekleme ve kayıt/teslim önerisini onayladı.
+- Kişinin bu görevdeki rolü: owner (operasyon/sponsor rolü ekipte hâlâ TBD; bu iş İlker'in isteğiyle yapıldı)
+- İstek ve kapsam: Teknik olmayan sponsor okuyucu için Türkçe bilgilendirme belgesi. Repo kodu, sözleşme veya donanım kaydı değiştirilmedi.
+- Başlangıç durumu: `origin/develop` `a723e6a` (çekildi); `sim-v0.1`–`sim-v0.4` etiketli; R17 renkli harita ve TURAN Ground canlı 3B harita/rapor dışa aktarma kayıtlarda.
+- Ayrıntılı yapılanlar: (1) Kaynaklar okundu: `TURAN_PRODUCT_ARCHITECTURE.md`, `MINE_AWARE_AREA_SURVEY.md`, `CURRENT_HARDWARE_STATE.md`, `PROJECT_STATUS.md`, `team.md`, Oğuzhan/Zeynep son günlükleri, `EXP_FUSION_002` (yatay hata ortanca 0.154 m), model kartı (4 sınıf). (2) Mustafa İlker Çınar Doc "TURAN İKA — Sponsor Bilgilendirme Metni" ((çevrim içi belge) yalnız İlker'e açık): özet, ihtiyaç, görev akışı, simülasyon başarıları tablosu, bugünkü fiziksel durum, destek alanları tablosu, ekip, güvenlik/etik ilkeler, iletişim. (3) Dört ekran görüntüsü uygulama alanına kırpıldı (tarayıcı sekmeleri, dosya yolları ve pencere çubukları çıkarıldı) ve açıklamalarıyla belgeye eklendi; 2 numaralı yer istasyonu görüntüsünün "FAKE" modda alındığı açıklamada yazıyor.
+- Değiştirilen/oluşturulan dosyalar: `people/mustafa_ilker_cinar/AI_WORKLOG.md`, `workspaces/_shared/WORKLOG.md`. Repo dışı: Mustafa İlker Çınar Doc ve dört görsel varlığı; kırpılmış görseller scratchpad'de.
+- Kararlar ve contract etkisi: none. Metin iddia sınırlarını korur: başarılar "simülasyonda ölçüldü"; tank/Jetson `reported_present_unverified` dilinde; Airy 96/UM982 "aday"; araç hiçbir alanı "temiz/güvenli" ilan etmez; gerçek patlayıcıyla test yok. Fiyat, miktar, tarih veya sponsora verilecek karşılık uydurulmadı.
+- Doğrulama: belge bölümleri ve görseller yazıldı (Docs onayları); görseller yüklemeden önce gözle kontrol edildi.
+- Çalıştırılmayanlar: yazılım testi gerekmedi; belgenin dışa aktarımı (Word/PDF) ve sponsorla paylaşımı yapılmadı.
+- Git teslimi: `feature/ops-sponsor-brief` → `develop` PR.
+- Handoff ve bağımlılıklar: Ekip — iletişim bilgileri, üniversite/bölüm adı ve "sponsorlara sunabileceklerimiz" satırı köşeli parantezle boş; doldurulmalı. Belgenin paylaşımı İlker'in kararı.
+- Açık riskler ve TBD: Sponsor kurumu ve istenen destek türü kayıtlı değil (`sponsor_outreach_template.md` TBD). Belge 2026-12-09 durumunu yansıtır; fiziksel kabul veya donanım seçimi değişirse güncellenmeli.
+- Sonraki adım: İlker boş alanları doldurup belgeyi gözden geçirir; gerekirse sponsor kaydı `docs/12_operations_competitions/` altında açılır.
+
 ## 2026-12-03 22:30 +03 — AI-FULLCHECK-001 — PR #63 hali üzerinde tam test; kapanış çöküşü teşhisi
 
 - Kayıt durumu: COMPLETED

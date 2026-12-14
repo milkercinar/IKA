@@ -10,16 +10,24 @@ Reads config/rough_terrain.yaml; writes
   world-frame polygons (pit/trench interiors, ramps with their angle, stair
   flights), and the spawn starts. Tests read it; nothing is copied by hand.
 
+With --textured (R17 colour demo, 2026-12-07): the same world with matte procedural textures on every surface,
+written as <out>/rough_terrain_textured.sdf. Its generated models carry the prefix TEX_PREFIX so both worlds
+install side by side; the geometry and the manifest are identical. The test world stays untextured.
+
 Deterministic: the same config gives byte-identical output. Simulation only.
 """
 
 import argparse
 import math
 from pathlib import Path
+import sys
 
 import numpy as np
 from scipy.ndimage import minimum_filter
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sim_textures  # noqa: E402  (next to this script)
 
 HEADER = """<?xml version="1.0"?>
 <!--
@@ -69,6 +77,23 @@ COLORS = {"bark": "0.30 0.22 0.15", "leaves": "0.20 0.34 0.15", "ground": "0.55 
           "soil": "0.50 0.44 0.36", "gravel": "0.58 0.56 0.52", "grass": "0.36 0.48 0.20", "mud": "0.38 0.31 0.24"}
 
 
+TEXTURES = {"enabled": False, "px": 512, "tile_m": 2.0}  # set from config["textures"] in generate()
+
+
+def material(color: str) -> str:
+    """Visual material of a world colour: a matte texture (sim_textures, R17 2026-12-07) or the flat colour."""
+    if TEXTURES["enabled"]:
+        return sim_textures.material_xml(color)
+    rgb = COLORS[color]
+    return f"<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
+
+
+def uv(x, y):
+    """Planar texture coordinates of a world (or model-frame) point: one texture tile per tile_m."""
+    t = TEXTURES["tile_m"]
+    return x / t, y / t
+
+
 MOUNTAIN = "ika_rough_mountain"
 MODEL_CONFIG = """<?xml version="1.0"?>
 <model>
@@ -97,25 +122,76 @@ class World:
         x, y, z = xyz
         r, p, w = rpy
         geo = f"<geometry><box><size>{size[0]:.4f} {size[1]:.4f} {size[2]:.4f}</size></box></geometry>"
-        rgb = COLORS[color]
         self.parts.append(
             f"    <model name=\"{name}\"><static>true</static>"
             f"<pose>{x:.4f} {y:.4f} {z:.4f} {r:.5f} {p:.5f} {w:.5f}</pose><link name=\"link\">"
             f"<collision name=\"collision\">{geo}{self.friction()}</collision>"
-            f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse>"
-            f"</material></visual></link></model>\n")
+            f"<visual name=\"visual\">{self.box_visual(name, xyz, size, geo)}{material(color)}"
+            f"</visual></link></model>\n")
+
+    def box_visual(self, name, xyz, size, geo):
+        """A box's visual geometry. Textured and larger than TEXTURES['box_mesh_m']: the same box as a mesh with
+        texture coordinates in metres (a <box> stretches one texture over each face: 18 m of plateau per texture).
+        Coordinates are offset by the box position, so neighbouring boxes continue the pattern."""
+        if not TEXTURES["enabled"] or max(size) <= TEXTURES.get("box_mesh_m", 1.5):
+            return geo
+        h = np.asarray(size, float) / 2.0
+        off = np.asarray(xyz, float)
+        lines = [f"o {name}"]
+        faces, k = [], 0
+        for axis in range(3):
+            a, b = [i for i in range(3) if i != axis]
+            for sign in (-1.0, 1.0):
+                quad = []
+                for ua, ub in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    c = np.zeros(3)
+                    c[axis], c[a], c[b] = sign * h[axis], ua * h[a], ub * h[b]
+                    quad.append(c)
+                nrm = np.zeros(3)
+                nrm[axis] = sign
+                if np.dot(np.cross(quad[1] - quad[0], quad[2] - quad[0]), nrm) < 0:
+                    quad = quad[::-1]                       # counter-clockwise seen from outside
+                for c in quad:
+                    lines.append(f"v {c[0]:.4f} {c[1]:.4f} {c[2]:.4f}")
+                    lines.append("vt {:.4f} {:.4f}".format(*uv(c[a] + off[a], c[b] + off[b])))
+                lines.append(f"vn {nrm[0]:.0f} {nrm[1]:.0f} {nrm[2]:.0f}")
+                k += 1
+                i0 = 4 * (k - 1) + 1
+                faces.append(f"f {i0}/{i0}/{k} {i0 + 1}/{i0 + 1}/{k} {i0 + 2}/{i0 + 2}/{k}")
+                faces.append(f"f {i0}/{i0}/{k} {i0 + 2}/{i0 + 2}/{k} {i0 + 3}/{i0 + 3}/{k}")
+        self.files[f"models/ika_box_visuals/meshes/{name}.obj"] = "\n".join(lines + faces) + "\n"
+        self.files["models/ika_box_visuals/model.config"] = MODEL_CONFIG.format(name="ika_box_visuals")
+        return f"<geometry><mesh><uri>model://ika_box_visuals/meshes/{name}.obj</uri></mesh></geometry>"
 
     def ground(self, size_m=200.0):
         """Flat ground plane; its visual must cover every course (the GPU LiDAR sees visuals only)."""
-        rgb = COLORS["ground"]
         self.parts.append(
             "    <model name=\"ground_plane\"><static>true</static><link name=\"link\">"
             f"<collision name=\"collision\"><geometry><plane><normal>0 0 1</normal><size>{size_m:g} {size_m:g}</size></plane>"
             f"</geometry>{self.friction()}</collision>"
-            "<visual name=\"visual\"><geometry><plane><normal>0 0 1</normal>"
-            f"<size>{size_m:g} {size_m:g}</size></plane></geometry>"
-            f"<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>"
+            f"<visual name=\"visual\">{self.ground_visual(size_m)}{material('ground')}</visual>"
             "</link></model>\n")
+
+    def ground_visual(self, size_m):
+        """The ground's visual geometry. Textured: the same z = 0 square as a mesh with tiled texture coordinates
+        (a <plane>'s texture spans the whole plane, 800 m per texture), split into cells so no triangle is huge."""
+        if not TEXTURES["enabled"]:
+            return f"<geometry><plane><normal>0 0 1</normal><size>{size_m:g} {size_m:g}</size></plane></geometry>"
+        n, h = 32, size_m / 2.0
+        xs = np.linspace(-h, h, n + 1)
+        lines = ["o ika_ground"]
+        lines += [f"v {x:.3f} {y:.3f} 0" for y in xs for x in xs]
+        lines += ["vt {:.4f} {:.4f}".format(*uv(x, y)) for y in xs for x in xs]
+        lines.append("vn 0 0 1")
+        for i in range(n):
+            for j in range(n):
+                a = i * (n + 1) + j + 1
+                b, c, d = a + 1, a + n + 1, a + n + 2
+                lines.append(f"f {a}/{a}/1 {b}/{b}/1 {d}/{d}/1")
+                lines.append(f"f {a}/{a}/1 {d}/{d}/1 {c}/{c}/1")
+        self.files["models/ika_ground/meshes/ika_ground.obj"] = "\n".join(lines) + "\n"
+        self.files["models/ika_ground/model.config"] = MODEL_CONFIG.format(name="ika_ground")
+        return "<geometry><mesh><uri>model://ika_ground/meshes/ika_ground.obj</uri></mesh></geometry>"
 
     def ramp(self, name, x_low, y, z_low, rise, theta, width, ascending=True, thick=None, bury=0.3):
         """Solid wedge-like slab whose top face goes from (x_low, z_low) up (or down, ascending=False)
@@ -138,19 +214,17 @@ class World:
     def cylinder(self, name, xyz, radius, length, color, collide=True):
         self.count += 1
         geo = f"<geometry><cylinder><radius>{radius:.4f}</radius><length>{length:.4f}</length></cylinder></geometry>"
-        rgb = COLORS[color]
         col = f"<collision name=\"collision\">{geo}{self.friction()}</collision>" if collide else ""
         self.parts.append(
             f"    <model name=\"{name}\"><static>true</static><pose>{xyz[0]:.4f} {xyz[1]:.4f} {xyz[2]:.4f} 0 0 0</pose>"
-            f"<link name=\"link\">{col}<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient>"
-            f"<diffuse>{rgb} 1</diffuse></material></visual></link></model>\n")
+            f"<link name=\"link\">{col}<visual name=\"visual\">{geo}{material(color)}"
+            f"</visual></link></model>\n")
 
     def sphere_visual(self, name, xyz, radius, color):
-        rgb = COLORS[color]
         self.parts.append(
             f"    <model name=\"{name}\"><static>true</static><pose>{xyz[0]:.4f} {xyz[1]:.4f} {xyz[2]:.4f} 0 0 0</pose>"
             f"<link name=\"link\"><visual name=\"visual\"><geometry><sphere><radius>{radius:.4f}</radius></sphere>"
-            f"</geometry><material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material></visual>"
+            f"</geometry>{material(color)}</visual>"
             f"</link></model>\n")
 
     def end(self):
@@ -341,22 +415,28 @@ def heightfield(w: World, model: str, xs, ys, Z, color: str, mu=None):
     for i in range(ny):
         for j in range(nx):
             lines.append(f"vn {-gx[i, j] / norm[i, j]:.5f} {-gy[i, j] / norm[i, j]:.5f} {1 / norm[i, j]:.5f}")
+    tex = TEXTURES["enabled"]
+    if tex:
+        lines += ["vt {:.4f} {:.4f}".format(*uv(xs[j], ys[i])) for i in range(ny) for j in range(nx)]
     for i in range(ny - 1):
         for j in range(nx - 1):
             a = i * nx + j + 1
             b, c, d = a + 1, a + nx, a + nx + 1
-            lines.append(f"f {a}//{a} {b}//{b} {c}//{c}")
-            lines.append(f"f {b}//{b} {d}//{d} {c}//{c}")
+            if tex:
+                lines.append(f"f {a}/{a}/{a} {b}/{b}/{b} {c}/{c}/{c}")
+                lines.append(f"f {b}/{b}/{b} {d}/{d}/{d} {c}/{c}/{c}")
+            else:
+                lines.append(f"f {a}//{a} {b}//{b} {c}//{c}")
+                lines.append(f"f {b}//{b} {d}//{d} {c}//{c}")
     mesh = "mountain.obj" if model == MOUNTAIN else f"{model}.obj"
     geo = f"<geometry><mesh><uri>model://{model}/meshes/{mesh}</uri></mesh></geometry>"
-    rgb = COLORS[color]
     friction = w.friction() if mu is None else World(mu).friction()
     w.files[f"models/{model}/meshes/{mesh}"] = "\n".join(lines) + "\n"
     w.files[f"models/{model}/model.config"] = MODEL_CONFIG.format(name=model)
     w.files[f"models/{model}/model.sdf"] = (
         f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{model}\"><static>true</static>"
         f"<link name=\"link\"><collision name=\"collision\">{geo}{friction}</collision>"
-        f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
+        f"<visual name=\"visual\">{geo}{material(color)}"
         f"</visual></link></model></sdf>\n")
     return gx, gy
 
@@ -413,16 +493,24 @@ def mesh_model(w: World, model: str, tris: np.ndarray, color: str, collision: bo
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
     lines = [f"o {model}"] + [f"v {x:.4f} {y:.4f} {z:.4f}" for x, y, z in v]
     lines += [f"vn {x:.4f} {y:.4f} {z:.4f}" for x, y, z in n]
-    lines += [f"f {3 * k + 1}//{k + 1} {3 * k + 2}//{k + 1} {3 * k + 3}//{k + 1}" for k in range(len(tris))]
+    if TEXTURES["enabled"]:
+        # planar texture coordinates from the dominant axis of each face's normal (blades are vertical)
+        ax = np.argmax(np.abs(n), axis=1)
+        for k, t in enumerate(tris):
+            i0, i1 = [(1, 2), (0, 2), (0, 1)][ax[k]]
+            lines += ["vt {:.4f} {:.4f}".format(*uv(p[i0], p[i1])) for p in t]
+        lines += [f"f {3 * k + 1}/{3 * k + 1}/{k + 1} {3 * k + 2}/{3 * k + 2}/{k + 1} {3 * k + 3}/{3 * k + 3}/{k + 1}"
+                  for k in range(len(tris))]
+    else:
+        lines += [f"f {3 * k + 1}//{k + 1} {3 * k + 2}//{k + 1} {3 * k + 3}//{k + 1}" for k in range(len(tris))]
     geo = f"<geometry><mesh><uri>model://{model}/meshes/{model}.obj</uri></mesh></geometry>"
-    rgb = COLORS[color]
     friction = w.friction() if mu is None else World(mu).friction()
     w.files[f"models/{model}/meshes/{model}.obj"] = "\n".join(lines) + "\n"
     w.files[f"models/{model}/model.config"] = MODEL_CONFIG.format(name=model)
     w.files[f"models/{model}/model.sdf"] = (
         f"<?xml version=\"1.0\"?>\n<sdf version=\"1.8\"><model name=\"{model}\"><static>true</static><link name=\"link\">"
         + (f"<collision name=\"collision\">{geo}{friction}</collision>" if collision else "")
-        + f"<visual name=\"visual\">{geo}<material><ambient>{rgb} 1</ambient><diffuse>{rgb} 1</diffuse></material>"
+        + f"<visual name=\"visual\">{geo}{material(color)}"
         f"</visual></link></model></sdf>\n")
 
 
@@ -526,10 +614,11 @@ def grass_field(w: World, cfg):
                          "polygon": rect(x1, gx_end + 1.0, oy - half, oy + half)})
 
 
-def tall_grass_field(w: World, cfg):
+def tall_grass_field(w: World, cfg, name="tall_grass"):
     """V2 (docs/15_research/VEGETATION_TRAVERSABILITY.md): tall, dense grass (visual only, the tracks drive
     through) with rigid stakes hidden in it (collision cylinders). The rover must be able to cross the grass
-    and must still treat every stake as an obstacle. Gazebo cannot bend grass; simulation placeholders."""
+    and must still treat every stake as an obstacle. Gazebo cannot bend grass; simulation placeholders.
+    name: the lane's model/structure prefix (also used for the low grass lane, EXP_VEG_002)."""
     ox, oy = cfg["origin"]
     half = cfg["lane_width_m"] / 2
     x1 = ox + cfg["length_m"]
@@ -544,20 +633,20 @@ def tall_grass_field(w: World, cfg):
             bh = h * rng.uniform(0.6, 1.0)
             lean_r, lean_p = rng.normal(0, 0.2), rng.normal(0, 0.2)
             tris.append(prism_triangles(cfg["blade_radius_m"], bh, (bx, by, bh / 2, lean_r, lean_p, 0.0)))
-    mesh_model(w, "ika_tall_grass", np.concatenate(tris), "grass", collision=False)
-    w.parts.append("    <include><uri>model://ika_tall_grass</uri><name>tall_grass_patch</name></include>\n")
-    w.structures.append({"id": "tall_grass", "kind": "tall_grass", "polygon": rect(ox, x1, oy - half, oy + half),
+    mesh_model(w, f"ika_{name}", np.concatenate(tris), "grass", collision=False)
+    w.parts.append(f"    <include><uri>model://ika_{name}</uri><name>{name}_patch</name></include>\n")
+    w.structures.append({"id": name, "kind": name, "polygon": rect(ox, x1, oy - half, oy + half),
                          "tufts": n, "height_m": cfg["height_m"], "collision": False})
     st = cfg["stakes"]
     srng = np.random.default_rng(cfg["seed"] + 1)
     for k, (sx, sy) in enumerate(st["xy"]):
         r = float(srng.uniform(*st["radius_m"]))
         h = float(srng.uniform(*st["height_m"]))
-        w.cylinder(f"tall_grass_stake_{k}", (sx, sy, h / 2), r, h, "bark")
-        w.hazards.append({"id": f"tall_grass_stake_{k}", "kind": "stake", "xy": [sx, sy], "radius_m": round(r, 4),
+        w.cylinder(f"{name}_stake_{k}", (sx, sy, h / 2), r, h, "bark")
+        w.hazards.append({"id": f"{name}_stake_{k}", "kind": "stake", "xy": [sx, sy], "radius_m": round(r, 4),
                           "height_m": round(h, 3), "polygon": rect(sx - r, sx + r, sy - r, sy + r)})
     gx_end = x1 + cfg["goal_beyond_m"]
-    w.structures.append({"id": "tall_grass_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
+    w.structures.append({"id": f"{name}_field_goal", "kind": "goal", "xy": [round(gx_end, 3), oy],
                          "polygon": rect(x1, gx_end + 1.0, oy - half, oy + half)})
     enc = cfg.get("enclosure")
     if enc:
@@ -566,13 +655,73 @@ def tall_grass_field(w: World, cfg):
         ex0, ex1 = ox - enc["west_m"], gx_end + enc["east_m"]
         ey0, ey1 = oy - half - enc["side_gap_m"], oy + half + enc["side_gap_m"]
         t, h = enc["thickness_m"], enc["height_m"]
-        for name, cx, cy, sx, sy in (("s", (ex0 + ex1) / 2, ey0 - t / 2, ex1 - ex0 + 2 * t, t),
+        for side, cx, cy, sx, sy in (("s", (ex0 + ex1) / 2, ey0 - t / 2, ex1 - ex0 + 2 * t, t),
                                      ("n", (ex0 + ex1) / 2, ey1 + t / 2, ex1 - ex0 + 2 * t, t),
                                      ("w", ex0 - t / 2, (ey0 + ey1) / 2, t, ey1 - ey0),
                                      ("e", ex1 + t / 2, (ey0 + ey1) / 2, t, ey1 - ey0)):
-            w.box(f"tall_grass_wall_{name}", (cx, cy, h / 2), (0.0, 0.0, 0.0), (sx, sy, h), "wall")
-        w.structures.append({"id": "tall_grass_enclosure", "kind": "enclosure", "height_m": h,
+            w.box(f"{name}_wall_{side}", (cx, cy, h / 2), (0.0, 0.0, 0.0), (sx, sy, h), "wall")
+        w.structures.append({"id": f"{name}_enclosure", "kind": "enclosure", "height_m": h,
                              "polygon": rect(ex0 - t, ex1 + t, ey0 - t, ey1 + t)})
+
+
+def ditch_field(w: World, cfg):
+    """EXP_TERRAIN_009 (Oğuzhan 2026-12-03: "çukuru da aynı şekilde", as far as the rover can): a raised deck lane
+    (access ramp up from the ground) cut by a narrow trench the 1.3 m tracks bridge and by a dip with sloped walls
+    the rover drives down into and up out of. Both reach the ground plane (deck height deep). The deck ends in a
+    drop-off beyond the goal, the dip is walled at its sides (no way in from the ground): the only way to the goal
+    is across the trench and through the dip. Simulation placeholders, not a vehicle capability claim."""
+    ox, oy = cfg["origin"]
+    h, width = cfg["deck_height_m"], cfg["lane_width_m"]
+    half = width / 2
+    x = w.ramp("ditch_access", ox, oy, 0.0, h, math.radians(cfg["access_ramp_deg"]), width)
+    w.structures.append({"id": "ditch_access", "kind": "ramp", "deg": cfg["access_ramp_deg"],
+                         "polygon": rect(ox, x, oy - half, oy + half)})
+    a1 = x + cfg["deck_a_m"]
+    w.box("ditch_deck_a", ((x + a1) / 2, oy, h / 2), (0, 0, 0), (a1 - x, width, h), "plateau")
+    t1 = a1 + cfg["trench_width_m"]
+    w.hazards.append({"id": "ditch_trench", "kind": "narrow_trench", "depth_m": h, "width_m": cfg["trench_width_m"],
+                      "polygon": rect(a1, t1, oy - half, oy + half)})
+    w.structures.append({"id": "ditch_trench", "kind": "ditch_trench", "polygon": rect(a1, t1, oy - half, oy + half)})
+    b1 = t1 + cfg["deck_b_m"]
+    w.box("ditch_deck_b", ((t1 + b1) / 2, oy, h / 2), (0, 0, 0), (b1 - t1, width, h), "plateau")
+    dip = cfg["dip"]
+    theta = math.radians(dip["deg"])
+    run = h / math.tan(theta)
+    # down: the slab's top face falls from deck height at b1 to the ground; up: rises from the bottom back to the deck
+    w.ramp("ditch_dip_down", b1, oy, 0.0, h, theta, width, ascending=False)
+    bottom1 = b1 + run + dip["bottom_m"]
+    c0 = w.ramp("ditch_dip_up", bottom1, oy, 0.0, h, theta, width)
+    wt = dip["wall_thickness_m"]
+    if "enclosure" not in cfg:     # v0.9: walls at deck height beside the dip only
+        for side, sy in (("s", oy - half - wt / 2), ("n", oy + half + wt / 2)):
+            w.box(f"ditch_dip_wall_{side}", ((b1 + c0) / 2, sy, h / 2), (0, 0, 0), (c0 - b1, wt, h), "wall")
+    w.structures.append({"id": "ditch_dip", "kind": "ditch_dip", "deg": dip["deg"], "depth_m": h,
+                         "polygon": rect(b1, c0, oy - half, oy + half),
+                         "x_down": [round(b1, 4), round(b1 + run, 4)], "x_bottom": [round(b1 + run, 4), round(bottom1, 4)],
+                         "x_up": [round(bottom1, 4), round(c0, 4)]})
+    c1 = c0 + cfg["deck_c_m"]
+    w.box("ditch_deck_c", ((c0 + c1) / 2, oy, h / 2), (0, 0, 0), (c1 - c0, width, h), "plateau")
+    w.structures.append({"id": "ditch_deck", "kind": "deck", "height_m": h, "polygon": rect(x, c1, oy - half, oy + half)})
+    w.structures.append({"id": "ditch_field_goal", "kind": "goal", "xy": [round(c1 - cfg["goal_from_end_m"], 3), oy],
+                         "polygon": rect(c0, c1, oy - half, oy + half)})
+    enc = cfg.get("enclosure")
+    if enc is None:
+        w.hazards.append({"id": "ditch_deck_edge", "kind": "cliff_edge", "drop_m": h,
+                          "polygon": rect(x, c1, oy - half, oy + half),
+                          "note": "leaving the deck sideways or past its east end is a fall"})
+        return
+    # v0.10 (EXP_TERRAIN_012): v0.9's open deck sides let the rover drive around the deck on the ground and stop
+    # beside the goal (the 5 m nearest-reachable fallback), and the open plain left GLIM degenerate. Walls
+    # enclose the start pocket and the whole lane flush with the deck sides and its east end: the only ground
+    # the rover reaches is the start pocket, ~17 m from the goal, and the walls give LiDAR features.
+    x_w = ox - enc["pocket_m"]
+    hw, ew = enc["height_m"], enc["thickness_m"]
+    for side, sy in (("s", oy - half - ew / 2), ("n", oy + half + ew / 2)):
+        w.box(f"ditch_wall_{side}", ((x_w + c1) / 2, sy, hw / 2), (0, 0, 0), (c1 - x_w, ew, hw), "wall")
+    for side, sx in (("w", x_w - ew / 2), ("e", c1 + ew / 2)):
+        w.box(f"ditch_wall_{side}", (sx, oy, hw / 2), (0, 0, 0), (ew, width + 2 * ew, hw), "wall")
+    w.structures.append({"id": "ditch_enclosure", "kind": "wall", "height_m": hw,
+                         "polygon": rect(x_w - ew, c1 + ew, oy - half - ew, oy + half + ew)})
 
 
 def slippery_field(w: World, cfg):
@@ -776,7 +925,11 @@ def mountain_features(w: World, cfg):
     mount["features"] = items
 
 
-def generate(config: dict):
+def generate(config: dict, textured: bool = False):
+    """(sdf, manifest, files). textured: the R17 colour variant (textures on, models renamed with TEX_PREFIX)."""
+    TEXTURES.update({"enabled": False, "px": 512, "tile_m": 2.0, "box_mesh_m": 1.5}, **(config.get("textures") or {}))
+    if textured:
+        TEXTURES["enabled"] = True
     w = World(config["friction_mu"])
     w.ground(config.get("ground_size_m", 200.0))
     courses = config["courses"]
@@ -797,28 +950,69 @@ def generate(config: dict):
         slippery_field(w, courses["slippery_field"])
     if "tall_grass_field" in courses:
         tall_grass_field(w, courses["tall_grass_field"])
+    if "low_grass_field" in courses:
+        tall_grass_field(w, courses["low_grass_field"], name="low_grass")
+    if "ditch_field" in courses:
+        ditch_field(w, courses["ditch_field"])
     plateau_boulders(w, config["scatter"], courses["plateau"])
     scatter(w, config["scatter"], config["starts"])
     manifest = {"revision": config["revision"], "status": config["status"], "structures": w.structures,
                 "hazards": w.hazards, "starts": config["starts"]}
-    return w.end(), manifest, w.files
+    sdf, files = w.end(), w.files
+    if TEXTURES["enabled"]:
+        sdf, files = prefixed(sdf, files)
+    return sdf, manifest, files
+
+
+TEX_PREFIX = "tex_"
+
+
+def prefixed(sdf: str, files: dict):
+    """Rename every generated model (and the texture model) with TEX_PREFIX, in paths and model:// URIs."""
+    names = sorted({rel.split("/")[1] for rel in files} | {sim_textures.TEXTURE_MODEL})
+
+    def rename(text: str) -> str:
+        for n in names:
+            text = text.replace(f"model://{n}/", f"model://{TEX_PREFIX}{n}/").replace(
+                f"model://{n}<", f"model://{TEX_PREFIX}{n}<")
+        return text
+    out = {}
+    for rel, text in files.items():
+        parts = rel.split("/")
+        parts[1] = TEX_PREFIX + parts[1]
+        out["/".join(parts)] = rename(text)
+    return rename(sdf), out
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config")
     parser.add_argument("out_dir")
+    parser.add_argument("--textured", action="store_true", help="the R17 colour variant: rough_terrain_textured.sdf")
     args = parser.parse_args()
     config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
-    sdf, manifest, files = generate(config)
+    sdf, manifest, files = generate(config, textured=args.textured)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "rough_terrain.sdf").write_text(sdf, encoding="utf-8")
+    (out / ("rough_terrain_textured.sdf" if args.textured else "rough_terrain.sdf")).write_text(sdf, encoding="utf-8")
     (out / "rough_terrain_manifest.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
     for rel, text in files.items():
         path = out / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+    if TEXTURES["enabled"]:
+        write_textures(out, TEXTURES["px"])
+
+
+def write_textures(out: Path, px: int):
+    """One matte texture per world colour (sim_textures), under model://tex_ika_textures."""
+    root = out / "models" / (TEX_PREFIX + sim_textures.TEXTURE_MODEL)
+    (root / "materials" / "textures").mkdir(parents=True, exist_ok=True)
+    (root / "model.config").write_text(MODEL_CONFIG.format(name=TEX_PREFIX + sim_textures.TEXTURE_MODEL),
+                                       encoding="utf-8")
+    for name, rgb in COLORS.items():
+        img = sim_textures.texture(name, [float(v) for v in rgb.split()], px)
+        (root / "materials" / "textures" / f"{name}.png").write_bytes(sim_textures.png_bytes(img))
 
 
 if __name__ == "__main__":

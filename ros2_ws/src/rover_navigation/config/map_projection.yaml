@@ -11,12 +11,29 @@ map_projection:
     z_min_m: -3.0                # vertical bins of every cell (map z)
     z_max_m: 5.0
     z_bin_m: 0.1
+    # EXP_TERRAIN_NAT_002 (candidate, 2026-12-12): per-cell voxel columns instead of the fixed z_min..z_max range
+    # around the start. Ground more than 5 m above the start (natural hills, 5.6 m summit) was never observed, turned
+    # into a near-view shadow and walled the rover in (EXP_TERRAIN_NAT_001). Each cell's column: cell_column_span_m
+    # from cell_column_below_m under the lowest return of the first scan reaching it. Same memory; no hazard rule
+    # changes. Simulation placeholder values.
+    cell_column: true
+    cell_column_below_m: 5.0
+    cell_column_span_m: 10.0
+    # 2026-12-13 (NAT_008 hills 1): a column fixed below a high first return dropped every later ground return
+    # under it (43 cells unobserved for good, map gate stop; NAT_003-008: 0-117, median 48 columns per natural run
+    # more than 5 m above their 9x9 neighbourhood). It moves down
+    # when a return falls under it.
+    cell_column_lowering: true
     max_range_m: 20.0            # points farther from the rover are ignored (beyond ~20 m ground is occluded
                                  # in the wooded clearing and obstacle precision fell to ~0.67, 2026-11-07 audit)
     max_points_per_scan: 20000   # random subsample before projection
     ground_window_m: 1.0         # local ground = lowest return in this window
     wide_ground_windows_m: [5.0, 11.0]  # fallbacks when the local window saw only overhead returns (canopy, range edge)
-    obstacle_min_height_m: 0.15  # placeholder: matches the scan slice lower bound
+    # Negotiable height (EXP_VEG_002, Oğuzhan 2026-12-03 "10 cm falan üzerinden geçebilsin ya da bir ayarı olsun"):
+    # grass, stones and clods lower than this above the ground are ground. The /sensors/lidar/scan slice (Nav2 scan
+    # layer, rover_vehicle front stop zone) starts at the same height (scan_projection.launch.py). Simulation
+    # placeholder; the real value follows the hull clearance and the front module (CAD/measurement).
+    obstacle_min_height_m: 0.15
     obstacle_max_height_m: 1.2   # placeholder: returns above this are overhead (canopy)
     min_obstacle_scans: 3        # band must be returned in at least this many scans
     obstacle_scan_ratio: 0.3     # ... and in this share of the scans that observed the cell
@@ -31,6 +48,12 @@ map_projection:
     # cost is 99 (passable, highest) with the steep halo: used only where no gentler route exists (EXP_TERRAIN_005).
     max_slope_deg: 27.0
     flank_slope_deg: 18.0
+    # EXP_TERRAIN_007 (Oğuzhan approved 2026-12-03): too steep only where >= 5 of the 3x3 cells are over the lethal
+    # slope (a majority); isolated 27-29 deg estimates on the 25 deg ramp crest and edges stopped the descent.
+    steep_min_cells: 5
+    # EXP_TERRAIN_010 (2026-12-03 night): also keep every over-threshold cell next to a majority cell, so a real steep
+    # area keeps its corners and rims (the planner cut the 30 deg lane's corner and the rover stuck there).
+    steep_restore_edges: true
     rough_cost: 0.3              # placeholder: cost share of repeated sub-obstacle steps (clods, small stones)
     rough_min_height_m: 0.10     # placeholder: lower bound of the roughness band
     # R16 rough terrain (ADR 2026-11-24 "R16 Zorlu Arazi Kapsamı"), simulation placeholders
@@ -39,14 +62,50 @@ map_projection:
     # within the near view (range/half-FOV ahead of base_link) in shadow_min_views scans is a
     # shadow (drop or hole, 100); cells under the past body box count as drivable ground.
     max_step_m: 0.2
+    # EXP_TERRAIN_009 (Oğuzhan 2026-12-03 night: "çukuru da aynı şekilde"): along a grid row/column a run of at
+    # most bridge_max_gap_m of cells lower than both level edges by more than max_step_m (or never returned) is
+    # a gap the 1.3 m tracks span: ground at the edges' level, cost bridge_cost (high, so the planner crosses it
+    # the short way). Wider gaps, cliffs and pits stay step/shadow hazards. Simulation placeholder; the real
+    # value follows the track ground-contact length and the centre of mass. 0 = off.
+    # 2026-12-04 05:55: off (0.0) until analysed. EXP_TERRAIN_009 negative runs on the bridge candidate came closer to
+    # the 2 m plateau pit than any earlier run (base_link 0.86, 0.99, 0.60 m; 25 earlier runs 1.08-1.38 m) and run 3
+    # put the hull over the pit edge. Suspected: sparse returns inside a wide pit act as a far edge. 0.6 = the
+    # EXP_TERRAIN_009 value.
+    bridge_max_gap_m: 0.0
+    bridge_cost: 0.9
+    # Proposed fix (2026-12-04, unit-tested, not yet run in the simulation): each edge must continue outwards for
+    # bridge_landing_m at its level, so a lone return inside a wide pit is not a far edge.
+    bridge_landing_m: 0.4
     overhead_above_base_m: 0.5   # canopy fallback only for local ground this far above base_link (R16)
     ground_max_slope_deg: 40.0   # local ground follows surfaces up to this slope (R16: ramps are not obstacles)
+    # EXP_TERRAIN_NAT_008 (2026-12-13): the slope-limited ground rises 0.168 m per 0.2 m cell, so a stone covering a
+    # cell was its own ground and 0.15-0.25 m stones were missed (the scan slice then stopped the rover in front of
+    # them). The traversability obstacle band is measured from the lower of that ground and a robust local plane
+    # over plane_ground_window_m (cells more than plane_ground_tolerance_m above the plane are left out of the fit),
+    # and starts obstacle_span_share x the slope span higher (R16: the whole span). Simulation placeholders.
+    plane_ground_window_m: 1.4
+    plane_ground_tolerance_m: 0.05
+    obstacle_span_share: 0.5
     ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)
     step_range_m: 6.0            # step hazards only from returns this close (tilt errors grow with range)
     shadow_range_min_m: 1.0
     shadow_range_max_m: 4.0
     shadow_half_fov_deg: 60.0
     shadow_min_views: 3
+    # EXP_NAV_037 (2026-12-09): the near view (and so a shadow) only in front of the LiDAR's mount plane (lidar_link x
+    # in base_link, read from TF), minus this value. Standing at the start the LiDAR returned ground from body x
+    # 0.6-0.8 m on for |y| <= 1.9 m and nothing behind (probe038, 6 runs). The sector's sides beside the hull lay
+    # behind that plane: turned in place, a never-seen cell there counted as looked at, became a shadow and with its
+    # margin locked the rover's turns at the start (probe039 run 2; 5 of 48 runs since EXP_NAV_025). -1 = off.
+    shadow_view_behind_sensor_m: 0.0
+    # EXP_NAV_039: ... only within this radius of the start pose (the ground the rover was placed on and beside, never
+    # seen; the in-place turn there sweeps ~1.0 m). Applied everywhere (EXP_NAV_037) it also removed the side shadows
+    # that kept the rover off the mountain flanks: summit 3/5, roll 20 deg on a flank (develop 15/15, none).
+    shadow_view_behind_sensor_start_radius_m: 1.5
+    # EXP_NAV_005 (adopted 2026-12-04, Oğuzhan): a shadow stays a shadow until its cell returns or is driven. The shadow test depends
+    # on the rover's level, so the far edge of a 25 deg platform was a drop from the top and "occluded" from the
+    # foot; the rover climbed, turned back and climbed again (EXP_NAV_004).
+    shadow_memory: true
     # A /mapping/map obstacle counts as climbable slope only where the surface lies within
     # climb_max_residual_m of the plane fitted over climb_plane_window cells (~footprint scale).
     # Ground-contact height correction (R16): scans are shifted in z so the ground mapped under the
@@ -71,12 +130,59 @@ map_projection:
     anchor_min_cells: 20
     anchor_gain: 0.3
     anchor_max_jump_m: 0.25
+    anchor_write_max_m: 0.1      # EXP_TERRAIN_006: a scan off the anchors by more is not written (normal driving <= 0.1)
     # R18 (EXP_ROBUST_004): lethal cells under the current body box grown by this margin are published as
     # 99 (passable, highest cost): the rover stands there and must be able to drive out. 0.1 = Nav2
     # footprint_padding (nav2_simulation.yaml). Navigation cost only, never a survey/safety statement.
     clear_own_footprint_margin_m: 0.1
+    # EXP_NAV_033 (2026-12-09): the same release also at the start pose, for the whole run. The rover stood there,
+    # so the cells under its start hull (+ the margin above) hold nothing rigid; a lethal vote beside the start hull
+    # had locked every turn at start-up (3 of ~200 runs). Navigation cost only, never a survey/safety statement.
+    clear_start_footprint: true
+    # EXP_NAV_053 (candidate, safety-chain tightening: owner approval + ADR before develop): observed free runs
+    # between standing-obstacle cells (obstacle band; not ramp edges, shadows or pit margins) at most this wide
+    # (rows, columns, diagonals) are lethal too, except ground the body has stood on. The padded body is 0.972 m wide; a 1.30 m tree/boulder gap mapped 1.0-1.2 m and the controller
+    # refused it at the mouth on a 20 deg side slope (EXP_NAV_052). 1.2 = six 0.2 m cells (diagonal: four).
+    # Simulation placeholder; the reliable opening for the rover stays 1.8 m (EXP_NAV_013).
+    narrow_passage_max_width_m: 1.2
+    # ... and only between standing-obstacle clusters (8-connected) of at least this many cells: single scattered
+    # obstacle cells do not wall off ground. Offline check over 154 recorded runs: 4 kept every path the rover drove.
+    narrow_passage_min_cluster_cells: 4
+    # EXP_NAV_054 (candidate): also the straight segment between the closest cells of two such clusters whose free
+    # opening is at most this wide (closest cell centres <= width + one cell). Closes openings between offset clusters
+    # that no row/column/diagonal joins: the 1.30 m tree/boulder gap mapped 1.4-1.5 m centre to centre, offset
+    # (EXP_NAV_053 mountain run 10). Offline: closed before the rover reached the mouth in all 5 recorded stalls; no
+    # 1.5 m gap of the old gap world closed. Simulation placeholder.
+    narrow_passage_pair_max_width_m: 1.3
+    # EXP_NAV_023 (owner 2026-12-08, "yalnız çukur kenarına pay"): cells within this distance of a negative hazard
+    # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
+    # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.
+    negative_hazard_margin_m: 0.2
+    # EXP_NAV_024 left the margin out within 1.0 m of base_link so the rover beside a pit could still spin/back up
+    # (c_below_cliff 2/5). EXP_NAV_025 fixed the cause instead (rover_vehicle turning sweep with Nav2's padding,
+    # c_below_cliff 5/5) and runs the margin everywhere: 0.
+    negative_hazard_margin_release_m: 0.0
     climb_plane_window: 5
     climb_max_residual_m: 0.1
+    # EXP_NAV_042: a climbable slope must also run down to observed ground: from each slope cell the steepest
+    # way down (8-neighbour, no drop above max_step_m) has to reach a /mapping/map ground cell within this many
+    # cells. The far wall of the plateau trench end, seen at a grazing angle, looked like a planar slope joined to
+    # the plateau top and was cleared (base_link 0.73-0.76 m from the trench, owner rule 0.81 m). 0 = off.
+    climb_drain_steps: 60
+    # EXP_NAV_048: ... through ANY strictly lower 8-neighbour (each drop <= max_step_m), not only the steepest. On the
+    # mountain flank the steepest neighbour of a smooth 16 deg cell was an observed cell whose band return was not yet
+    # confirmed (neither ground nor obstacle), so the cell turned lethal amid climbable cells and the rover stalled
+    # (probe046). The trench end's far wall still has no lower neighbour outside the trench.
+    climb_drain_any_downhill: true
+    # EXP_NAV_049: ... only through neighbours within this angle of the steepest direction. With any (180) the pit rim
+    # drained sideways through a plateau neighbour lower by noise (EXP_NAV_048 approach run 2, 0.92 m from the pit);
+    # 45 still lets a hillside cell go round an obstacle cluster below it on a diagonal (probe046 summit).
+    climb_drain_cone_deg: 45.0
+    # EXP_NAV_050: ... and only for cells whose steepest drop is >= this grade. On flat ground the way down is noise
+    # (0.01 m per cell, ~3 deg): plateau cells beside a pit wall (obstacle band through the window minimum) drained
+    # through a noise neighbour and the rover went along the pit rim to them and wedged (EXP_NAV_049 approach run 2).
+    # The mountain flank and summit cells are 8-16 deg.
+    climb_drain_min_grade_deg: 5.0
     ground_below_base_m: 0.12    # shadows only beyond observed ground at or below the rover's level (+ max_step)
     # Single unobserved cells between LiDAR rings (striped map beyond ~5 m, EXP_TERRAIN_002 r2) take the
     # mean of >= gap_fill_min_neighbours observed 8-neighbours within gap_fill_max_spread_m (one pass:

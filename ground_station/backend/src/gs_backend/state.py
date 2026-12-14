@@ -10,6 +10,8 @@ consumer rules from compatibility/mqtt_contract.yaml in this order:
 5. A retained message older than stale_after_seconds is rejected.
 
 Local-map and WGS84 poses are stored separately and never mixed.
+The live 3D map (`mapping_cloud`, MQTT 1.2.0) is kept apart in `live_map` (live_map.py):
+it is big, so it never goes into the snapshot.
 Mission history is kept in memory only (database choice is still TBD).
 """
 
@@ -24,6 +26,8 @@ from enum import Enum
 from typing import Callable
 
 from .contract import Contract, Topic, parse_timestamp, utc_now
+from .live_map import TOPIC_KEY as LIVE_MAP_KEY
+from .live_map import LiveMapStore, points_problem
 
 
 class Verdict(str, Enum):
@@ -61,6 +65,13 @@ class RoverState:
         # it reports operating_state "idle" (None = not idle). GS clock.
         self._status_clock: dict[str, float] = {}
         self._idle_since: float | None = None
+        self.live_map = LiveMapStore(clock)
+        # Mission report (GS-REPORT-EXPORT-001), GS memory only, never in the snapshot:
+        # the data of the command the screen sent, the last survey status and every
+        # suspected point the rover listed for each mission (dropped points are kept).
+        self._command_data: dict[str, dict] = {}
+        self._survey: dict[str, dict] = {}
+        self._anomalies: dict[str, OrderedDict[str, dict]] = {}
         self._lock = threading.Lock()
 
     # ---- incoming messages -------------------------------------------------
@@ -82,6 +93,8 @@ class RoverState:
             return Verdict.INVALID_JSON, None
         if self.contract.errors(topic, message):
             return Verdict.SCHEMA_INVALID, None
+        if topic.key == LIVE_MAP_KEY and points_problem(message["data"]):
+            return Verdict.SCHEMA_INVALID, None  # packed points do not match point_count
         if message["rover_id"] != self.contract.rover_id:
             return Verdict.ROVER_ID_MISMATCH, None
         if message["message_id"] in self._seen_ids:
@@ -96,6 +109,9 @@ class RoverState:
             self._seen_ids.popitem(last=False)
 
     def _store(self, topic: Topic, message: dict) -> None:
+        if topic.key == LIVE_MAP_KEY:
+            self.live_map.put(message)  # big: kept apart, never in the snapshot
+            return
         entry = {"message": message, "received_at": utc_now()}
         if topic.key == "telemetry_pose":
             self.pose[message["data"]["coordinate_system"]] = entry
@@ -107,6 +123,16 @@ class RoverState:
                     self._idle_since = self.clock()
             else:
                 self._idle_since = None
+        if topic.key == "mission_survey_status":
+            self._survey[message["data"]["mission_id"]] = {"data": message["data"], "timestamp": message["timestamp"]}
+        if topic.key == "perception_ground_anomalies":
+            known = self._anomalies.setdefault(message["data"]["mission_id"], OrderedDict())
+            listed = {a["anomaly_id"] for a in message["data"]["anomalies"]}
+            for a in message["data"]["anomalies"]:
+                known[a["anomaly_id"]] = {**a, "listed": True}
+            for aid, a in known.items():
+                if aid not in listed:
+                    a["listed"] = False
         if topic.key == "mission_status":
             data = message["data"]
             self._status_clock[data["mission_id"]] = self.clock()
@@ -147,6 +173,8 @@ class RoverState:
             mission.setdefault("created_at", message["timestamp"])
             mission.setdefault("state", None)
             self._sent_clock.setdefault(data["mission_id"], self.clock())
+            if command != "command_stop":
+                self._command_data.setdefault(data["mission_id"], dict(data))
             mission.setdefault("commands", []).append(
                 {"command": command, "message_id": message["message_id"], "sent_at": message["timestamp"]}
             )
@@ -217,6 +245,19 @@ class RoverState:
                 "pose": dict(self.pose),
                 "topics": topics,
                 "rejected": dict(self.rejected),
+            }
+
+    def mission_record(self, mission_id: str) -> dict | None:
+        """Everything the mission report needs about one mission (report.py); None = unknown id."""
+        with self._lock:
+            mission = self.missions.get(mission_id)
+            if mission is None:
+                return None
+            return {
+                "mission": json.loads(json.dumps(mission)),
+                "command_data": self._command_data.get(mission_id),
+                "survey": self._survey.get(mission_id),
+                "anomalies": [dict(a) for a in self._anomalies.get(mission_id, {}).values()],
             }
 
     def mission_list(self) -> list[dict]:

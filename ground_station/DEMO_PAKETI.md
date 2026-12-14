@@ -14,7 +14,7 @@ Bu sayfa Ground Station'ın bütün demo kanıtlarını **kaynağıyla** listele
 
 ## Etiketler nerede yazar
 
-- **Ekran:** üst çubukta `KAYNAK: FAKE / GAZEBO / FİZİKSEL / KAYNAK ?`; rover kartında, kamera panelinde (`KAMERA …` ve `TESPİT …`), 3B haritada (`ÖRNEK`) ayrı etiket; Ayarlar sekmesinde "Veri kaynakları" listesi. Kural `ground_station/frontend/src/sources.ts`: roverın kendi `runtime_mode`'u kazanır, rover duyulmadan Gateway dosyasının adı, ikisi de yoksa "bilinmiyor" (tahmin yok).
+- **Ekran:** üst çubukta `KAYNAK: FAKE / GAZEBO / FİZİKSEL / KAYNAK ?`; rover kartında, kamera panelinde (`KAMERA …` ve `TESPİT …`), 3B haritada (canlı haritada rover etiketi, örnek dosyada `ÖRNEK`) ayrı etiket; Ayarlar sekmesinde "Veri kaynakları" listesi. Kural `ground_station/frontend/src/sources.ts`: roverın kendi `runtime_mode`'u kazanır, rover duyulmadan Gateway dosyasının adı, ikisi de yoksa "bilinmiyor" (tahmin yok).
 - **Olay kaydı:** backend her olaya `source` alanı yazar (`fake` / `gazebo` / `physical` / `unknown`); ekranın "İndir" CSV'sinde ikinci sütun `source`, ekranın kendi bağlantı olayları `ekran`.
 - **Ekran kaydı:** `gs_screen_record.py` her adıma alt yazı ve köşeye "EXP_GCS_008 · Fake Rover · tarih" damgası koyar.
 - **Deney kayıtları:** her `EXP_GCS_*.md` "Digital-twin fidelity" / host satırında kaynağı yazar.
@@ -33,6 +33,7 @@ Bu sayfa Ground Station'ın bütün demo kanıtlarını **kaynağıyla** listele
 | 8 | G03 Gazebo taraması: GS'den çizilen alan, completed %100, 8/10 m², 1 şüpheli küme | GAZEBO | 2026-11-30 | Çalıştı (model kapalı) | `workspaces/ground_station/WORKLOG.md` (GS-G03-GAZEBO-001) |
 | 9 | Canlı model tespitleri GS ekranında (RF-DETR, İnsan %94, İşaret nesnesi %92) | GAZEBO | 2026-11-30 | Doğrulandı | `workspaces/ground_station/WORKLOG.md` (GS-LIVE-DETECTIONS-001) |
 | 10 | Renkli 3B bulut | ÖRNEK | 2026-11-25 | Gösteriliyor | AI örnek paketi, `GET /api/cloud` (`simulated`) |
+| 10b | Canlı 3B harita (MQTT 1.2.0 `mapping_cloud`) | FAKE | 2026-12-04 | Gösteriliyor (Gazebo: TURAN uyanınca) | `GET /api/map/live`, `gs_e2e_check.py demo` D13, GS-LIVE-MAP-001 |
 | 11 | Tespit yeniden oynatma (`rover-mock-detections`) | FAKE (AI örnek kaydı) | 2026-11-25 | Gösteriliyor | `ros2_ws/src/rover_mock/standalone` |
 | 12 | EXP_GCS_004 Fake eşitlik düzeltmesi | FAKE | 2026-12-01 | PASSED 3/3 | `workspaces/ground_station/experiments/EXP_GCS_004.md` |
 | 13 | EXP_GCS_005 gecikme ve süreklilik | FAKE (tek bilgisayar) | 2026-12-01 | PASSED (p95 9.6–10.1 ms) | `workspaces/ground_station/experiments/EXP_GCS_005.md` |

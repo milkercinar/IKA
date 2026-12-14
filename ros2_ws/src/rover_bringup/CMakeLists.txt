@@ -41,8 +41,12 @@ if(BUILD_TESTING)
   # R12 low battery (EXP_SURVEY_008): warning refuses a new survey, critical retraces the own path.
   add_launch_test(test/test_sim_survey_battery.py TIMEOUT 3600)
   add_launch_test(test/test_sim_terrain_negative.py TIMEOUT 4800)
+  # EXP_NAV_035 findings (2026-12-09): the battery's approach angles to the pit centre and the trench end.
+  add_launch_test(test/test_sim_terrain_hazard_approach.py TIMEOUT 4800)
   add_launch_test(test/test_sim_terrain_slopes.py TIMEOUT 4800)
   add_launch_test(test/test_sim_terrain_mountain.py TIMEOUT 4800)
+  # Natural terrain (2026-12-12): rugged heightfields with stones and trees; IKA_NAT_TERRAIN picks the terrain.
+  add_launch_test(test/test_sim_terrain_natural.py TIMEOUT 7200)
   # R18.2 Z6 featureless plain (EXP_ROBUST_002); not in the release suites yet.
   add_launch_test(test/test_sim_terrain_plain.py TIMEOUT 2400)
   # R18.3 Z1 micro relief + Z2 gravel lane (EXP_ROBUST_003).
@@ -50,6 +54,8 @@ if(BUILD_TESTING)
   # R18.4 Z3 grass lane (exploratory, EXP_ROBUST_004) and R18.5 Z4 low-friction lane (EXP_ROBUST_005).
   add_launch_test(test/test_sim_terrain_grass.py TIMEOUT 2400)
   add_launch_test(test/test_sim_terrain_tall_grass.py TIMEOUT 2400)
+  add_launch_test(test/test_sim_terrain_low_grass.py TIMEOUT 2400)
+  add_launch_test(test/test_sim_terrain_ditch.py TIMEOUT 2400)
   add_launch_test(test/test_sim_terrain_slippery.py TIMEOUT 2400)
   # R14 suspected-hazard keep-out and replanning (EXP_HAZARD_001).
   add_launch_test(test/test_sim_hazard.py TIMEOUT 3600)

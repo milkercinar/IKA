@@ -2,6 +2,10 @@
 // progress, and for a survey the requested / scanned / left areas straight
 // from mission/survey_status. The design's "Tahmini süre" has no contract
 // field, so it says "yok".
+// GS-FAILURE-REASONS-001: when the newest mission failed and nothing runs, the
+// panel says why in Turkish (failures.ts); the code and the rover's English
+// sentence are under "Ayrıntı".
+import { failureReason } from "./failures";
 import { areaText, missionSummary, MISSING } from "./operation";
 import { PHASE_LABELS, type SurveyLayers } from "./survey";
 import { NO_ANSWER_HINT, type Mission } from "./types";
@@ -15,7 +19,32 @@ function Line({ label, value, cls, title }: { label: string; value: string; cls?
   );
 }
 
-export default function MissionStatus({ active, layers }: { active: Mission | null; layers: SurveyLayers }) {
+function Failure({ m }: { m: Mission }) {
+  const r = failureReason(m.error_code, m.detail);
+  const name = m.command ? m.command.replace("command_", "") : "dışarıdan";
+  return (
+    <div className="ms-fail" role="status">
+      <div className="ms-fail-head"><span className="badge failed">başarısız</span><small>son görev ({name})</small></div>
+      <strong>{r.label}</strong>
+      {r.distanceM !== null && <small>Hedefe {r.distanceM.toFixed(1)} m kala durdu</small>}
+      {(r.code || r.detail) && (
+        <details>
+          <summary>Ayrıntı</summary>
+          {r.code && <code>{r.code}</code>}
+          {r.detail && <small>{r.detail}</small>}
+        </details>
+      )}
+    </div>
+  );
+}
+
+interface Props {
+  active: Mission | null;
+  layers: SurveyLayers;
+  lastFailed?: Mission | null; // the newest mission, when it failed and nothing runs now
+}
+
+export default function MissionStatus({ active, layers, lastFailed = null }: Props) {
   const s = layers.status;
   // The survey numbers belong to the survey on screen; a newer navigate mission does not hide them.
   const sum = missionSummary(s);
@@ -37,6 +66,7 @@ export default function MissionStatus({ active, layers }: { active: Mission | nu
         )}
         {!active && s && <span className={`badge ${s.state}`}>{PHASE_LABELS[s.phase] ?? s.phase}</span>}
       </div>
+      {!active && lastFailed && <Failure m={lastFailed} />}
       {sum ? (
         <>
           <Line label="Alan" value={areaText(sum.requested)} />

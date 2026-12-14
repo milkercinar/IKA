@@ -31,6 +31,7 @@ Current provider mode is simulation-primary through Fake Rover/Gazebo Gateway. A
 - `rover/{rover_id}/mission/status`
 - `rover/{rover_id}/mission/survey_status`
 - `rover/{rover_id}/navigation/survey_route`
+- `rover/{rover_id}/mapping/cloud` (MQTT 1.2.0, ADR 2026-12-03: thinned live 3D map, qos 0, not retained, ~320 kB every 5 s; the backend keeps only the newest map and serves it on `GET /api/map/live`, never on the WebSocket or in the event log)
 
 `compatibility/mqtt_contract.yaml` is the topic/QoS/retain/schema registry. `interfaces/schemas/` is executable truth and `interfaces/examples/` contains valid fixtures.
 
@@ -38,9 +39,9 @@ Pose v1 requires continuous `local_map` state. WGS84 is reserved/disabled until 
 
 RTK kalite alanı mevcut v1 pose şemasında yoktur. Kanıtlı kaynak gelene kadar `bilinmiyor` göster; `no_fix/float/fixed` eklemek için Rover Core/Gateway ile ADR ve schema/test hazırlarken Ground UI çalışmasını sürdür. Kısmi kapsama için Fake Rover ve Gazebo aynı semantiği kullanır: `completed` + `partial` + `PARTIAL_UNSCANNED_OR_UNREACHABLE` (2026-12-01, GS-PARITY-LATENCY-001; önceki Fake kodu `PARTIAL_UNREACHABLE_SUBAREA` idi); ulaşılamayan alan ayrı gösterilir, güvenli/temiz ilan edilmez.
 
-`ground_station/tools` altında development-only, salt okunur Gazebo köprüsü bulunabilir: ROS'u Linux sim tarafında tüketir, Ground'a mevcut MQTT/API sınırından veri verir; kalıcı provider veya komut yolu değildir. Gateway hazır olduğunda config/adapter değişimi ve parity testiyle çıkar. ROS `/sensors/lidar/scan`'in seyreltilmiş önizlemesini yalnız lokal/dev HTTP/WebSocket üzerinden deneyebilirsin; kalıcı MQTT topic'i ADR'siz açma. Nokta bulutu/video MQTT payload'ı değildir.
+`ground_station/tools` altında development-only, salt okunur Gazebo köprüsü bulunabilir: ROS'u Linux sim tarafında tüketir, Ground'a mevcut MQTT/API sınırından veri verir; kalıcı provider veya komut yolu değildir. Gateway hazır olduğunda config/adapter değişimi ve parity testiyle çıkar. ROS `/sensors/lidar/scan`'in seyreltilmiş önizlemesini yalnız lokal/dev HTTP/WebSocket üzerinden deneyebilirsin; kalıcı MQTT topic'i ADR'siz açma. Video MQTT payload'ı değildir; nokta bulutu yalnız ADR 2026-12-03 `mapping/cloud` seyreltilmiş canlı haritası olarak (renksiz) gelir.
 
-Survey polygons are local `map` only. UI keeps colorized 3D/elevation, 2D local/WGS84, traversability, survey evidence, suspected hazards and candidate route as distinct layers. `scanned_no_indication` is never safe/cleared; route classification remains `candidate_hazard_avoiding_route_not_safety_certification`. Point clouds/video are not MQTT payloads. Charge/key/contactor state is displayed only when validated through existing telemetry status, never inferred.
+Survey polygons are local `map` only. UI keeps colorized 3D/elevation, 2D local/WGS84, traversability, survey evidence, suspected hazards and candidate route as distinct layers. `scanned_no_indication` is never safe/cleared; route classification remains `candidate_hazard_avoiding_route_not_safety_certification`. Video is not an MQTT payload; the only point cloud on MQTT is the thinned, colourless live map `mapping/cloud` (1.2.0). Charge/key/contactor state is displayed only when validated through existing telemetry status, never inferred.
 
 ## Adapter Rule
 

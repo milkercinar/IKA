@@ -5,6 +5,8 @@ A lane test defines LANE = {"start", "goal", "patch_kinds", "tag", "max_goal_err
 stakes hidden in the patch: per stake, lethal in /mapping/traversability at the lane end and the closest
 truth distance between the stake and the body envelope; "max_stake_contacts" asserts, None reports) and binds
     generate_test_description, TestLane, TestShutdown = lane_course.make(LANE)
+Optional (EXP_NAV_003): "start_pose" [x, y, z, yaw] spawns there instead of a manifest start, "goal_xy" [x, y]
+replaces the manifest goal structure, "return": False skips b).
 The rover drives from the start (west of the lane) to the lane's goal beyond its east end (a) and back
 (b). Printed per run: goal errors (truth), per-patch lethal share of the observed /mapping/traversability
 cells inside the patch (shrunk by its edge taper + one cell), the largest map pose error (sampled every
@@ -60,11 +62,16 @@ def make(lane):
     os.environ["ROVER_ID"] = "ika-test-rover"
     sim_share = get_package_share_directory("rover_simulation")
     manifest = yaml.safe_load(open(os.path.join(sim_share, "config", "rough_terrain_manifest.yaml"), encoding="utf-8"))
-    start = manifest["starts"][lane["start"]]
+    start = lane.get("start_pose") or manifest["starts"][lane["start"]]
     patches = {s["id"]: s for s in manifest["structures"] if s["kind"] in lane["patch_kinds"]}
-    goal_xy = next(s for s in manifest["structures"] if s["id"] == lane["goal"])["xy"]
+    goal_xy = lane.get("goal_xy") or next(s for s in manifest["structures"] if s["id"] == lane["goal"])["xy"]
     tag = lane["tag"]
-    stakes = [h for h in manifest.get("hazards", []) if h["kind"] == lane.get("stake_kind")]
+    # Only the stakes inside this lane's patches (the tall and the low grass lane both hide stakes).
+    def in_patch(xy):
+        return any(min(p[0] for p in s["polygon"]) <= xy[0] <= max(p[0] for p in s["polygon"])
+                   and min(p[1] for p in s["polygon"]) <= xy[1] <= max(p[1] for p in s["polygon"])
+                   for s in patches.values())
+    stakes = [h for h in manifest.get("hazards", []) if h["kind"] == lane.get("stake_kind") and in_patch(h["xy"])]
     dims = yaml.safe_load(open(os.path.join(get_package_share_directory("rover_description"), "config",
                                             "sandbox_dimensions.yaml"), encoding="utf-8"))
     half_l, half_w = dims["base_envelope"]["length_m"] / 2.0, dims["base_envelope"]["width_m"] / 2.0
@@ -202,7 +209,8 @@ def make(lane):
             t = self.track[-1]
             type(self).start = (t[1], t[2], t[6])
             results, lethal = [], {}
-            for label, gx, gy in (("a_lane_end", goal_xy[0], goal_xy[1]), ("b_back", t[1], t[2])):
+            legs = [("a_lane_end", goal_xy[0], goal_xy[1]), ("b_back", t[1], t[2])]
+            for label, gx, gy in legs if lane.get("return", True) else legs[:1]:
                 started = time.monotonic()
                 status = self.go(gx, gy)
                 end = self.track[-1]

@@ -1,4 +1,4 @@
-contract_version: "1.5.0"
+contract_version: "1.6.0"
 status: frozen_unless_adr
 namespace_policy:
   canonical_topics: global_absolute
@@ -22,6 +22,13 @@ topics:
   wheel_odometry: {name: /sensors/odometry/wheel, type: nav_msgs/msg/Odometry, frame: odom, child_frame: base_link, qos: sensor_stream, tf_publish: false}
   camera_front_image: {name: /sensors/camera/front/image_raw, type: sensor_msgs/msg/Image, frame: camera_front_optical_frame, qos: sensor_stream}
   camera_front_info: {name: /sensors/camera/front/camera_info, type: sensor_msgs/msg/CameraInfo, frame: camera_front_optical_frame, qos: sensor_stream}
+  # ROS 1.6.0 (ADR 2026-12-06): R17 hemisphere cameras (2 x IMX219-200, layout C2q). Physical driver only;
+  # Gazebo keeps its private /sim/r17/cam/<name>/image cube faces. CameraInfo.distortion_model is equidistant.
+  # Stamp = sensor exposure time (acquisition time if the driver cannot give it, recorded in the calibration file).
+  camera_left_image: {name: /sensors/camera/left/image_raw, type: sensor_msgs/msg/Image, frame: camera_left_optical_frame, qos: sensor_stream, availability: r17_hemisphere_camera_physical_driver_sim_uses_private_sim_r17}
+  camera_left_info: {name: /sensors/camera/left/camera_info, type: sensor_msgs/msg/CameraInfo, frame: camera_left_optical_frame, qos: sensor_stream, availability: r17_hemisphere_camera_physical_driver_sim_uses_private_sim_r17}
+  camera_right_image: {name: /sensors/camera/right/image_raw, type: sensor_msgs/msg/Image, frame: camera_right_optical_frame, qos: sensor_stream, availability: r17_hemisphere_camera_physical_driver_sim_uses_private_sim_r17}
+  camera_right_info: {name: /sensors/camera/right/camera_info, type: sensor_msgs/msg/CameraInfo, frame: camera_right_optical_frame, qos: sensor_stream, availability: r17_hemisphere_camera_physical_driver_sim_uses_private_sim_r17}
   localization_pose: {name: /localization/pose, type: geometry_msgs/msg/PoseWithCovarianceStamped, frame: map, qos: state_reliable, producer: lio_map_bridge}
   localization_odometry: {name: /localization/odometry, type: nav_msgs/msg/Odometry, frame: odom, child_frame: base_link, qos: state_reliable, tf_owner: robot_localization_local_ekf}
   map_2d: {name: /mapping/map, type: nav_msgs/msg/OccupancyGrid, frame: map, qos: map_latched, availability: core_projection_of_3d_map, producer: map_projection}

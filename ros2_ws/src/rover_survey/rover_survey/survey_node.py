@@ -1159,8 +1159,16 @@ class SurveyNode(Node):
             with self.lock:
                 _, allowed = coverage.back_out_plan(here, start[2], back, reverse_ok, lambda pose, yaw: False)
         if allowed <= 0.05:
+            # Diagnosis only (EXP_RELEASE_006: refused twice since sim-v0.4, cause not in the log):
+            # why the shortest back-out step is refused, and how far the heading is off the line.
+            c, s = math.cos(here[2]), math.sin(here[2])
+            with self.lock:
+                why = self.grid.reverse_refusal(here, (here[0] - 0.1 * c, here[1] - 0.1 * s, here[2]), self.body)
+            off = math.degrees(math.atan2(math.sin(here[2] - start[2]), math.cos(here[2] - start[2])))
             self.get_logger().warn(f"survey {self.mission_id}: back-out {back:.2f} m refused, ground behind "
-                                   "is neither validly scanned nor the body's own track")
+                                   "is neither validly scanned nor the body's own track "
+                                   f"(at ({here[0]:.2f}, {here[1]:.2f}), heading {off:.1f} deg off the probe line; "
+                                   f"0.1 m step: {why})")
             return "reverse_refused"
         if allowed < back - 1e-6:
             self.get_logger().info(f"survey {self.mission_id}: back-out shortened {back:.2f} -> {allowed:.2f} m "

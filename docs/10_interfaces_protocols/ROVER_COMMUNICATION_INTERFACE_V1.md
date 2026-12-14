@@ -2,9 +2,9 @@
 
 Status: **Canonical single source of truth — frozen unless ADR changes it.**
 
-ROS contract version: `1.4.0`
+ROS contract version: `1.6.0` (1.6.0, 2026-12-06: R17 hemisphere cameras `left`/`right`)
 
-MQTT registry version: `1.1.0`; individual JSON payload schema version: `1.0.0`
+MQTT registry version: `1.2.0`; individual JSON payload schema version: `1.0.0`
 
 This document governs Fake Rover, Gazebo Rover and Physical Rover.
 
@@ -35,6 +35,8 @@ This document governs Fake Rover, Gazebo Rover and Physical Rover.
 | `/sensors/odometry/wheel` | `nav_msgs/msg/Odometry` | encoder adapter -> localization | `odom`/`base_link`; input only, no competing TF |
 | `/sensors/camera/front/image_raw` | `sensor_msgs/msg/Image` | camera -> perception | front camera only |
 | `/sensors/camera/front/camera_info` | `sensor_msgs/msg/CameraInfo` | camera -> perception | calibrated values, no guesses |
+| `/sensors/camera/left/image_raw`, `/sensors/camera/right/image_raw` | `sensor_msgs/msg/Image` | R17 hemisphere camera driver -> `rover_colorization` | 1.6.0; frames `camera_{left,right}_optical_frame`; stamp = exposure time; physical driver only, Gazebo keeps private `/sim/r17/cam/*` |
+| `/sensors/camera/left/camera_info`, `/sensors/camera/right/camera_info` | `sensor_msgs/msg/CameraInfo` | R17 hemisphere camera driver -> `rover_colorization` | 1.6.0; `distortion_model` `equidistant`, coefficients from the calibration file, no guesses |
 | `/localization/pose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | `lio_map_bridge` (GLIM) -> consumers/Gateway | frame `map`; base_link pose with GLIM covariance |
 | `/localization/odometry` | `nav_msgs/msg/Odometry` | local EKF -> Nav2 | `odom`/`base_link`; local EKF owns TF |
 | `/mapping/map` | `nav_msgs/msg/OccupancyGrid` | `map_projection` -> Nav2/Gateway | core 2D navigation map in `map`: 100 obstacle (0.15-1.2 m above local ground, sim placeholders), 0 ground seen, -1 not observed (incl. under canopy); navigation occupancy only, never a survey/safety statement |

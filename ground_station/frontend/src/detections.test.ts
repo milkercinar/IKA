@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  addFrame, bearingRad, cameraOverlay, CAMERA_FORWARD_M, classInfo, CONFIRM_FRAMES, detectionView, DETECTIONS_STALE_MS, RAY_M,
+  addFrame, bearingRad, cameraOverlay, CAMERA_FORWARD_M, classInfo,
+  itemLabel, CONFIRM_FRAMES, detectionView, DETECTIONS_STALE_MS, RAY_M,
 } from "./detections";
 import type { DetectionFrame, LocalPose } from "./types";
 
@@ -18,10 +19,15 @@ function frame(receivedMs: number, ...classes: string[]): DetectionFrame {
 }
 
 describe("classInfo", () => {
-  it("calls backpack a marker object, never a mine or hazard", () => {
+  it("calls backpack a backpack (marker kind), never a mine or hazard", () => {
     const info = classInfo("backpack");
-    expect(info).toEqual({ label: "İşaret nesnesi", kind: "marker" });
+    expect(info).toEqual({ label: "Sırt çantası", kind: "marker" });
     expect(info.label.toLowerCase()).not.toMatch(/mayın|tehlike/);
+  });
+  it("adds the test-marker note only in a simulated run", () => {
+    expect(itemLabel(classInfo("backpack"), true)).toBe("Sırt çantası (test işaret nesnesi)");
+    expect(itemLabel(classInfo("backpack"), false)).toBe("Sırt çantası");
+    expect(itemLabel(classInfo("person"), true)).toBe("İnsan");
   });
   it("shows an unknown class by its id instead of hiding it", () => {
     expect(classInfo("dog").label).toBe("dog (tanımsız sınıf)");

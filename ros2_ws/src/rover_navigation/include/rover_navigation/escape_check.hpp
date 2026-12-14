@@ -1,0 +1,93 @@
+// Escape collision check (ADR 2026-12-10 "Sıkışmadan kaçış: EscapeBackUp", Oğuzhan 2026-12-10: "onay veriyorum
+// hepsine, senin önerilerinle devam edelim").
+//
+// Nav2 Humble BackUp (DriveOnHeading) checks the padded footprint at every simulated pose, the current pose
+// first. When /mapping/traversability turns cells under the rover's nose lethal after it stopped (pit rim pulled
+// to the pit wall, 30 deg foot slope smoothing, platform edge; EXP_NAV_040/044 layer dumps), the current pose
+// already "collides" and backing away is refused at once, although it only moves the body off those cells.
+//
+// This check asks what the motion newly covers instead: a pose is free when no lethal or unknown local-costmap
+// cell lies under the footprint there except cells the footprint already covered at the escape's start pose.
+// The same rule as rover_vehicle's map gate (swept area minus today's footprint), at the local costmap's
+// resolution. Cells the rover already covers cannot get worse by moving straight back off them; everything the
+// body newly reaches must be free. rover_vehicle's reverse map gate on /mapping/traversability stays in force.
+
+#pragma once
+
+#include <cmath>
+#include <cstdint>
+#include <unordered_set>
+#include <vector>
+
+#include "geometry_msgs/msg/point.hpp"
+#include "nav2_costmap_2d/cost_values.hpp"
+#include "nav2_costmap_2d/costmap_2d.hpp"
+
+namespace rover_navigation
+{
+
+struct Pose2
+{
+  double x;
+  double y;
+  double yaw;
+};
+
+// Cells (index = my * size_x + mx) under the footprint (base frame points) at pose; false if any vertex lies
+// outside the costmap.
+inline bool footprint_cells(
+  nav2_costmap_2d::Costmap2D & costmap, const std::vector<geometry_msgs::msg::Point> & footprint,
+  const Pose2 & pose, std::vector<nav2_costmap_2d::MapLocation> & cells)
+{
+  cells.clear();
+  if (footprint.size() < 3) {
+    return false;
+  }
+  const double c = std::cos(pose.yaw), s = std::sin(pose.yaw);
+  std::vector<nav2_costmap_2d::MapLocation> polygon;
+  polygon.reserve(footprint.size());
+  for (const auto & p : footprint) {
+    unsigned int mx, my;
+    if (!costmap.worldToMap(pose.x + c * p.x - s * p.y, pose.y + s * p.x + c * p.y, mx, my)) {
+      return false;
+    }
+    polygon.push_back({mx, my});
+  }
+  costmap.convexFillCells(polygon, cells);
+  return true;
+}
+
+// True when moving from `start` to `pose` newly covers no cell at or above `blocking_cost` (default: lethal and
+// unknown, as Nav2's own collision check). A footprint leaving the costmap is not free.
+inline bool newly_covered_free(
+  nav2_costmap_2d::Costmap2D & costmap, const std::vector<geometry_msgs::msg::Point> & footprint,
+  const Pose2 & start, const Pose2 & pose,
+  unsigned char blocking_cost = nav2_costmap_2d::LETHAL_OBSTACLE,
+  nav2_costmap_2d::MapLocation * blocked = nullptr, unsigned char * blocked_cost = nullptr)
+{
+  std::vector<nav2_costmap_2d::MapLocation> start_cells, cells;
+  if (!footprint_cells(costmap, footprint, start, start_cells) ||
+    !footprint_cells(costmap, footprint, pose, cells))
+  {
+    return false;
+  }
+  const unsigned int size_x = costmap.getSizeInCellsX();
+  std::unordered_set<std::uint64_t> covered;
+  covered.reserve(start_cells.size() * 2);
+  for (const auto & cell : start_cells) {
+    covered.insert(static_cast<std::uint64_t>(cell.y) * size_x + cell.x);
+  }
+  for (const auto & cell : cells) {
+    if (covered.count(static_cast<std::uint64_t>(cell.y) * size_x + cell.x)) {
+      continue;
+    }
+    if (costmap.getCost(cell.x, cell.y) >= blocking_cost) {
+      if (blocked) {*blocked = cell;}
+      if (blocked_cost) {*blocked_cost = costmap.getCost(cell.x, cell.y);}
+      return false;
+    }
+  }
+  return true;
+}
+
+}  // namespace rover_navigation

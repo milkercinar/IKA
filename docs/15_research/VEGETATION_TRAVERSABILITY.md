@@ -66,6 +66,17 @@ Her dilim ayrı deney kaydıyla; eşikler koşudan önce.
 
 Oğuzhan: "şimdilik otu gevşetmeyelim, ileride belki görüntü işleme ile 3b renkli lidar içinden bir çözüm buluruz"; "ileride ot problemini çözmemiz gerektiğini de yaz aklımızdan çıkmasın". Güvenlik zinciri (Nav2 tarama katmanı, ön durdurma bölgesi) ve `cover_uninspected_cost` olduğu gibi kalır. V1 bayrak arkasında, varsayılan kapalı. **Açık iş:** R17 renkli 3B bulut + görüntü işleme ile ot/kazık ayrımı. Bu çözülmeden araç yüksek otun içine girmez.
 
+## 6. Gece 2026-12-03/04: alçak ot için tek ayar (EXP_VEG_002)
+
+Oğuzhan: "bir yere kadar ot varsa mesela 10 cm falan üzerinden geçebilsin ya da bir ayarı olsun".
+
+- **Tek ayar:** `map_projection.yaml` `obstacle_min_height_m` (aşılabilir yükseklik). Haritanın engel bandı, Nav2 tarama katmanı ve `rover_vehicle` ön durdurma bölgesi bundan türer (`scan_projection.launch.py`). Biri değişip öteki eski kalamaz.
+- **Sonuç (bugünkü 0.15 m):** 5–12 cm'lik sık ot şeridi, içinde 3 saklı sert kazıkla, 5/5 geçildi. Ot hücrelerinin %0.3–0.4'ü geçilmez; kazıklara temas 0.
+- **Ayar ne değildir:** 0.15'in üstüne çıkarmak, o yükseklikteki sert taşı ve kütüğü de "zemin" yapar.
+  - Simdeki gövde altı açıklığı 0.10 m. Bugünkü 0.15 bile bundan büyük; gerçek değer CAD/ölçümle seçilmeli.
+- **Yüksek ot** (0.15 m üstü) için §5 kararı geçerli; gece değiştirilmedi.
+- Mayın kuralı: ot belirti gizleyebilir; otun altı "güvenli / temiz / mayınsız" değildir.
+
 ## Kaynaklar
 
 1. ForestTrav: 3D LiDAR-only forest traversability estimation (IEEE Access 2024). https://arxiv.org/abs/2305.12705

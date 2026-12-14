@@ -73,6 +73,11 @@ MIN_VIDEO_FPS = 8.0             # decoded WebRTC frames per second (fake camera 
 WHEP_STEP_TIMEOUT_S = 10.0      # each WebRTC step (answer, connection, first frame)
 WHEP_TRIES = 2                  # the first playback on a computer may be slow (e.g. macOS firewall question)
 MAX_MQTT_PAYLOAD_B = 64 * 1024  # largest MQTT message; a video frame would be far bigger
+# MQTT 1.2.0 live 3D map (ADR 2026-12-03): at most 40 000 points, ~320 kB base64 per message.
+# It is the one big message on purpose, so it has its own limit and the 64 kB rule stays for the rest.
+LIVE_MAP_PATH_END = "/mapping/cloud"
+MAX_LIVE_MAP_PAYLOAD_B = 400 * 1024
+LIVE_MAP_WAIT_S = 12.0          # the rover sends the map every 5 s
 SURVEY_BOX = [(0, 0), (6, 0), (6, 4), (0, 4)]  # 24 m², inside the Fake Rover limits
 HOME = (0.0, 0.0)               # Fake Rover is started with --home 0,0
 
@@ -192,7 +197,8 @@ class BrokerWatch:
         self.contract = contract
         self.commands: list[str] = []
         self.topics: dict[str, int] = {}
-        self.max_payload = 0
+        self.max_payload = 0      # every topic except the live 3D map
+        self.max_map_payload = 0  # mapping/cloud (MQTT 1.2.0)
         self.lock = threading.Lock()
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"gs-e2e-check-{int(time.time())}")
         if settings.mqtt_username:
@@ -208,7 +214,10 @@ class BrokerWatch:
     def _on_message(self, _c, _u, msg) -> None:
         with self.lock:
             self.topics[msg.topic] = self.topics.get(msg.topic, 0) + 1
-            self.max_payload = max(self.max_payload, len(msg.payload))
+            if msg.topic.endswith(LIVE_MAP_PATH_END):
+                self.max_map_payload = max(self.max_map_payload, len(msg.payload))
+            else:
+                self.max_payload = max(self.max_payload, len(msg.payload))
             if "/command/" in msg.topic and not msg.retain:
                 self.commands.append(msg.topic)
 
@@ -309,10 +318,28 @@ def phase_demo(run: Run, api: Api, watch: BrokerWatch, state: dict) -> None:
     run.check("D11", "Olay kaydı demo adımlarını yazdı", need <= kinds, f"eksik: {sorted(need - kinds) or 'yok'}")
 
     unknown = watch.unknown_topics()
-    run.check("D12", "MQTT'de video yok: yalnız sözleşme konuları, küçük mesajlar",
-              not unknown and watch.max_payload <= MAX_MQTT_PAYLOAD_B,
+    run.check("D12", "MQTT'de video yok: yalnız sözleşme konuları, küçük mesajlar (3B harita ayrı sınırla)",
+              not unknown and watch.max_payload <= MAX_MQTT_PAYLOAD_B
+              and watch.max_map_payload <= MAX_LIVE_MAP_PAYLOAD_B,
               f"{len(watch.topics)} konu, en büyük mesaj {watch.max_payload} B (sınır {MAX_MQTT_PAYLOAD_B}), "
-              f"sözleşme dışı: {unknown or 'yok'}", max_payload_b=watch.max_payload)
+              f"3B harita en büyük {watch.max_map_payload} B (sınır {MAX_LIVE_MAP_PAYLOAD_B}), "
+              f"sözleşme dışı: {unknown or 'yok'}", max_payload_b=watch.max_payload,
+              max_map_payload_b=watch.max_map_payload)
+
+    # D13 (MQTT 1.2.0): the live 3D map reaches the panel's route, and stays out of the snapshot.
+    live, end = {}, time.monotonic() + LIVE_MAP_WAIT_S
+    while time.monotonic() < end:
+        live = api.get("/api/map/live") or {}
+        if live.get("available") and not live.get("stale"):
+            break
+        time.sleep(1.0)
+    snapshot_topics = set((api.get("/api/rover") or {}).get("topics", {}))
+    run.check("D13", "Canlı 3B harita panele geliyor, anlık durum ve olay akışına girmiyor",
+              bool(live.get("available")) and not live.get("stale") and (live.get("point_count") or 0) > 0
+              and bool(live.get("points_b64")) and "mapping_cloud" not in snapshot_topics,
+              f"{live.get('point_count')} nokta, yaş {live.get('age_s')} s, "
+              f"kırpıldı: {live.get('truncated')}, anlık durumda: {'mapping_cloud' in snapshot_topics}",
+              live_map_points=live.get("point_count"))
 
 
 def phase_errors(run: Run, api: Api, watch: BrokerWatch, state: dict) -> None:
