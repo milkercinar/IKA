@@ -296,8 +296,12 @@ global_costmap:
           raytrace_max_range: 6.0
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
-        cost_scaling_factor: 3.0
-        inflation_radius: 1.0
+        # EXP_TERRAIN_NAT_021 (planning only; the local costmap for RPP and the behaviors is unchanged): a wider, gentler
+        # cost slope. NavFn integrates cost, so its path keeps to the middle of a narrow valley instead of hugging a
+        # wall (gullies 0/6 in NAT_017 and NAT_018 with NavFn; 6/6 with the footprint-aware lattice in NAT_016). Never
+        # lethal beyond the inscribed radius, so narrow passages stay passable at a higher cost.
+        cost_scaling_factor: 2.0
+        inflation_radius: 1.6
       always_send_full_costmap: true
 
 planner_server:

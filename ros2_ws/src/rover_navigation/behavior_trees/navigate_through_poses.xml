@@ -28,7 +28,10 @@
         <RoundRobin name="RecoveryActions">
           <Sequence name="ClearingActions">
             <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
-            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+            <!-- EXP_TERRAIN_NAT_021: no global clear in the recovery round. It dropped the scan marks of obstacles the 3D
+                 map missed (rocky: a 0.151 m stone at the threshold), so after backing out the plan led into the same pocket
+                 again (NAT_006/008/012-018). The global scan layer still clears stale marks by ray tracing (6 m); the
+                 planning-failure context clear above stays. -->
           </Sequence>
           <Wait wait_duration="5"/>
           <!-- ADR 2026-12-10: EscapeBackUp refuses only cells the footprint newly covers (sıkışmadan kaçış). -->
