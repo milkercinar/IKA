@@ -81,4 +81,32 @@ Planlayıcı NavFn (lattice yok); maliyet haritaları, eşikler, 2B tarama, güv
 - `gullies` 0, 0: başlangıcın kuzeydoğusundaki dar nokta (432 / 5).
 - `rocky` 3, 3: zirve sonrası tuzak hiç oluşmadı. Testin kendisi iki koşuda dönüşteki GLIM kayması (1,4 / 2,4 m) yüzünden düştü.
 
-**B** (koşuyor):
+**Aşama W** (bilgi): `ridge` 0/6, `basin` 3/6, `benches` 0/6.
+
+**Aşama B** (07:28–11:14):
+
+| Test | Sonuç | Durum |
+|---|---|---|
+| `slopes` | 5/5 | geçti |
+| `mountain` | 5/5 | geçti |
+| `negative` | 5/5 (NAT_016'da 2/5) | geçti |
+| `rough` | 5/5 | geçti |
+| `slippery` | 5/5 | geçti |
+| `plain` | 5/5 | geçti |
+| `mapping` | 5/5 | geçti |
+| `survey_lidar` | 5/5 | geçti |
+| `hazard_approach` | 4/5 | geçti; koşu 5 aşağıda |
+| `ditch` | 0/3 | **düştü** |
+| `test_sim_survey` | geçti (25 dk) | geçti |
+| `test_sim_colorized_points` | geçti | geçti |
+| `test_sim_navigation` | geçti | geçti |
+| `test_sim_hazard` | geçti | geçti |
+| `test_sim_ramp_over` | 2/2 | geçti |
+| `test_sim_nav_escape` | 1/2 (bilgi; `develop`'ta 0/2) | — |
+
+- `hazard_approach` 5: `p_pit_centre_from_east` hedefinde base_link çukura 0,83 m yaklaştı (kural ≥ 0,92 m). Gövde izi çukura girmedi (0 örnek).
+- `ditch`: NavFn şeridin karşısına yol bulamadı ("mapped hazard ahead", iki planlayıcı da başarısız).
+  - Mekanizma: düzlem zemini hendek tabanı tarafından aşağı çekiliyordu. Kenar hücreleri düzlemin ~0,3 m üstünde kalıp engel oldu.
+  - Düzeltme `feature/nav-plane-ground-2` `d86afae`: düzlem, pencere ortancasının en fazla 0,10 m altına inebilir.
+
+**Karar: alınmadı** (2026-12-14 11:14). B `ditch` düştü. Diğer bütün B ölçütleri geçti; set hendek dışında eski parkurlarda gerilemiyor. Hendek düzeltmesi ve sahibin açıklık kararıyla birlikte EXP_TERRAIN_NAT_019'da sınanıyor.
