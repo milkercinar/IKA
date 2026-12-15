@@ -1,5 +1,20 @@
 # Worklog - Rover Core
 
+## 2026-12-15 05:50–06:39 - Sahip kararları; İlker'in PR #63'ü denendi ve birleştirildi; İlker'e not
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- **Sahip kararları** ("hepsi tamam", ~06:00):
+  - `sim-v0.6` liste bütün ölçütleri geçerse `main` + etiket;
+  - survey kaçış ADR eki kabul edildi (benimseme SURV010 ile);
+  - `gullies` gölge kuralı NAT_024 geçerse ADR + birleştirme.
+  - İşlendiği yerler: DECISIONS.md, EXP_RELEASE_008, NAT_024 (`d2228d1`).
+- **İlker'in PR #63'ü** (ROS servisleri host ağında) yerli makinede denendi ve `develop`'a birleştirildi (`f488d83`). Deneme: domain 77, `std_msgs` iki yön, PR'ın compose dosyasıyla `ai` konteyneri.
+  - Varsayılan ayarda iki yön de geçti. PR'sız bridge ağında geçmedi.
+  - `ROS_LOCALHOST_ONLY=1` ile konteyner ↔ host keşfi çalışmıyor (yerli ↔ yerli çalışıyor). Bu açık bir Rover Core konusu.
+  - Çakışma İlker'in kendi günlüğündeydi; iki kayıt da korundu.
+- **İlker'e not:** `people/mustafa_ilker_cinar/PROFILE.md` başında (AI oturumu ilk orayı okur) ve `_shared` HANDOFF'ta. İçerik: PR sonucu, kapanış teslimi kapandı, GOOSE notu alındı, TBD kapısı sorusu P1'le cevaplanacak.
+
 ## 2026-12-15 04:00–05:50 - SURV009 C (3/4, adım hatası fecb6ae); survey kaçış ADR eki önerildi; NAT_026 ve SURV010 ön kaydı; sim-v0.6 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat: "en iyiye getirene kadar durma ... onayımı da bekleme"

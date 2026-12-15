@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-15 05:50
+Son güncelleme: 2026-12-15 06:39
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,17 @@ Son güncelleme: 2026-12-15 05:50
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-15 06:39) — sahip: "hepsi tamam ... ilkerin sorusunu halledelim ... durmadan devam et":
+  - **Sahip kararları** ("hepsi tamam", ~06:00):
+    - `sim-v0.6` liste bütün ölçütleri geçerse `main` + etiket;
+    - survey kaçış ADR eki kabul edildi (benimseme SURV010 ile);
+    - `gullies` gölge kuralı NAT_024 geçerse ADR + birleştirme.
+    - İşlendiği yerler: DECISIONS.md, EXP_RELEASE_008, NAT_024 (`d2228d1`).
+  - **İlker'in PR #63'ü** (ROS servisleri host ağında) yerli makinede denendi ve `develop`'a birleştirildi (`f488d83`). Deneme: domain 77, `std_msgs` iki yön, PR'ın compose dosyasıyla `ai` konteyneri.
+    - Varsayılan ayarda iki yön de geçti. PR'sız bridge ağında geçmedi.
+    - `ROS_LOCALHOST_ONLY=1` ile konteyner ↔ host keşfi çalışmıyor (yerli ↔ yerli çalışıyor). Bu açık bir Rover Core konusu.
+    - Çakışma İlker'in kendi günlüğündeydi; iki kayıt da korundu.
+  - **İlker'e not:** `people/mustafa_ilker_cinar/PROFILE.md` başında (AI oturumu ilk orayı okur) ve `_shared` HANDOFF'ta. İçerik: PR sonucu, kapanış teslimi kapandı, GOOSE notu alındı, TBD kapısı sorusu P1'le cevaplanacak.
 - Güncel (2026-12-15 05:50) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
   - **EXP_SURVEY_009 C** (`623e2b6`, 0,15 m açıklık; bilgi):
     - survey 3/4, bölge ihlali 0 (önceki 0,15 m verisinde 4 koşunun 2'si), lidar 2/2, hazard 1/1.

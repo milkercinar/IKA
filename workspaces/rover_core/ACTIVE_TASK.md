@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-15 05:50 — SURV009 C 3/4 (geri çıkış adım hatası, fecb6ae); NAT_026 ve SURV010 ön kayıtlı; ADR eki önerildi; sim-v0.6 koşuyor
+- Son güncelleme: 2026-12-15 06:39 — sahip "hepsi tamam" (3 karar); PR #63 birleştirildi; sim-v0.6 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,17 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-15 06:39) — sahip: "hepsi tamam ... ilkerin sorusunu halledelim ... durmadan devam et":
+  - **Sahip kararları** ("hepsi tamam", ~06:00):
+    - `sim-v0.6` liste bütün ölçütleri geçerse `main` + etiket;
+    - survey kaçış ADR eki kabul edildi (benimseme SURV010 ile);
+    - `gullies` gölge kuralı NAT_024 geçerse ADR + birleştirme.
+    - İşlendiği yerler: DECISIONS.md, EXP_RELEASE_008, NAT_024 (`d2228d1`).
+  - **İlker'in PR #63'ü** (ROS servisleri host ağında) yerli makinede denendi ve `develop`'a birleştirildi (`f488d83`). Deneme: domain 77, `std_msgs` iki yön, PR'ın compose dosyasıyla `ai` konteyneri.
+    - Varsayılan ayarda iki yön de geçti. PR'sız bridge ağında geçmedi.
+    - `ROS_LOCALHOST_ONLY=1` ile konteyner ↔ host keşfi çalışmıyor (yerli ↔ yerli çalışıyor). Bu açık bir Rover Core konusu.
+    - Çakışma İlker'in kendi günlüğündeydi; iki kayıt da korundu.
+  - **İlker'e not:** `people/mustafa_ilker_cinar/PROFILE.md` başında (AI oturumu ilk orayı okur) ve `_shared` HANDOFF'ta. İçerik: PR sonucu, kapanış teslimi kapandı, GOOSE notu alındı, TBD kapısı sorusu P1'le cevaplanacak.
 - Güncel (2026-12-15 05:50) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
   - **EXP_SURVEY_009 C** (`623e2b6`, 0,15 m açıklık; bilgi):
     - survey 3/4, bölge ihlali 0 (önceki 0,15 m verisinde 4 koşunun 2'si), lidar 2/2, hazard 1/1.

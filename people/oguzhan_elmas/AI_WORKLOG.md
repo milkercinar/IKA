@@ -4,6 +4,37 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-15 05:50–06:39 - Sahip kararları (3); İlker'in PR #63'ü yerli makinede denendi ve `develop`'a birleştirildi; İlker'e not
+
+- Kayıt durumu: COMPLETED (PR #63); Rover Core kuyruğu sürüyor (sim-v0.6 listesi koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; platform/Docker alanının sahibi ve PR #63'ün inceleyicisi.
+- İstek ve kapsam: "hepsi tamam, bir de ilkerin bir sorusu var onu halledelim" + İlker'in mesajı (kapanış 5/5, GOOSE, PR #63 yerli makinede denensin); "ilkere ... bir not bırak".
+- Başlangıç durumu: `develop` `09fe4ed`; PR #63 11 gündür açık.
+- Ayrıntılı yapılanlar:
+  - **Sahip kararları** ("hepsi tamam", ~06:00):
+    - `sim-v0.6` liste bütün ölçütleri geçerse `main` + etiket;
+    - survey kaçış ADR eki kabul edildi (benimseme SURV010 ile);
+    - `gullies` gölge kuralı NAT_024 geçerse ADR + birleştirme.
+    - İşlendiği yerler: DECISIONS.md, EXP_RELEASE_008, NAT_024 (`d2228d1`).
+  - **İlker'in PR #63'ü** (ROS servisleri host ağında) yerli makinede denendi ve `develop`'a birleştirildi (`f488d83`). Deneme: domain 77, `std_msgs` iki yön, PR'ın compose dosyasıyla `ai` konteyneri.
+    - Varsayılan ayarda iki yön de geçti. PR'sız bridge ağında geçmedi.
+    - `ROS_LOCALHOST_ONLY=1` ile konteyner ↔ host keşfi çalışmıyor (yerli ↔ yerli çalışıyor). Bu açık bir Rover Core konusu.
+    - Çakışma İlker'in kendi günlüğündeydi; iki kayıt da korundu.
+  - **İlker'e not:** `people/mustafa_ilker_cinar/PROFILE.md` başında (AI oturumu ilk orayı okur) ve `_shared` HANDOFF'ta. İçerik: PR sonucu, kapanış teslimi kapandı, GOOSE notu alındı, TBD kapısı sorusu P1'le cevaplanacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` `f488d83`: PR #63 birleştirmesi (`docker/docker-compose.yml`, `ai/tools/demo_ground_station.sh`, `docs/06_ai_perception/PLATFORM_PROFILE_KEYS.md`, İlker'in kayıtları).
+  - `d2228d1`: DECISIONS.md, EXP_RELEASE_008, EXP_TERRAIN_NAT_024, `people/mustafa_ilker_cinar/PROFILE.md` (not), `workspaces/_shared/HANDOFF.md`, `workspaces/ai_perception/HANDOFF.md` (durum).
+  - Geçici çalışma ağacı `IKA-wt-pr63check` kaldırıldı. Denemenin açtığı boş `ika-dev_default` Docker ağı da kaldırıldı.
+- Kararlar ve contract etkisi: ROS/MQTT contract değişmedi. Compose ağ modu değişti (host); yalıtım `ROS_DOMAIN_ID` / `GZ_PARTITION` ile. İlker'in kodu değiştirilmedi; yalnız birleştirildi.
+- Doğrulama: domain 77'de dört yön/mod denemesi (yukarıda); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: `ai` dedektörüyle gerçek görüntü akışı (sürüm koşusunu yormamak için); `sim` servisi host ağında; GPU.
+- Git teslimi: birleştirme ve belgeler doğrudan `develop`'a (`f488d83`, `d2228d1`).
+- Handoff ve bağımlılıklar: İlker'e not PROFILE başında ve `_shared` HANDOFF'ta. TBD kapısı sorusu P1'i bekliyor.
+- Açık riskler ve TBD: `ROS_LOCALHOST_ONLY=1` ile konteyner ↔ host keşfi yok. Jetson'da yerli ROS + `ai` konteyneri birlikte koşacaksa bu ayar çözülmeli.
+- Sonraki adım: localhost keşfini incele (hafif, domain 77); sim-v0.6 listesini izle.
+
 ## 2026-12-15 04:00–05:50 - SURV009 C; geri çıkış adım hatası; survey kaçış ADR eki (önerildi); NAT_026/SURV010 ön kaydı; sim-v0.6 başladı
 
 - Kayıt durumu: IN_PROGRESS (sim-v0.6 listesi koşuyor; NAT_026, SURV010, NAT_025, NAT_024 sırada).
