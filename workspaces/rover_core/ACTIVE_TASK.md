@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-16 02:35 — EXP_RELEASE_008 bitti (terfi yok); NAT_025 koşuyor (chain6)
+- Son güncelleme: 2026-12-16 02:48 — NAT_024 koşuyor; SURV012 ve LOC_010 ön kayıtlı, kuyrukta
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,13 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-16 02:48):
+  - **İki yeni aday ön kayıtlı, kuyruğun sonunda:**
+    - EXP_SURVEY_012 (`da352ff`, `62b209d`): sondajın kendi izinden geri çıkış. Ters RPP `RetreatPath` kullanıyor; ön denetim izleyiciyi modelliyor, tarama kuralı 3 değişmedi. `reverse_refused`'un ortak kök nedenini hedefliyor.
+    - EXP_LOC_010 (`8783e18`, taban `7fdfdb2`, `8d28b91`): uzun LiDAR kesintisinden sonra GLIM kendi içinde tutarlı ama uzak dönerse EKF üstüne yeniden bağlanıyor. v0.6 `negative` koşu 5'te köprü 104 m'lik tutarlı düzeltmeleri sonsuza dek reddetmiş ve hiç poz yayımlamamıştı. Yeni test `test_sim_lidar_outage_long` (90 s kesinti).
+  - **v0.6 batarya c1 bulgusu:** plato ortası ve eve dönüş düşüşü `slopes` ile aynı mekanizma. Araç rampa tepesinde kaldı; önünde RPP "collision ahead", arkasında `EscapeBackUp` ölümcül hücre gördü. Rampa tepesi sahte engeli NAT_025'in hedefi; NAT_025'in alınması SURV011 tanısına bağlı.
+  - NAT_024 B: `slopes` 1/2 düştü (eşik ≥ 4/5, sürüyor).
+  - Kuyruk: NAT_024 → SURV011 → diagw → NET_002 → SURV012 (`chain10`) → LOC_010 (`chain11`).
 - Güncel (2026-12-16 02:35):
   - **SURV010 alınmadı:** E1 `test_sim_survey` 5/6. Koşu 6 `r13-pillar`'da `reverse_refused` çıktı: sondaj ucunda yön çizgiden 26,7° saptı, düz geri çıkış da çizgiye dönüş de taranmamış yere taşıyordu. Survey yine %100 bitti, ret güvenli davranıştı.
   - E2 3/3, E3 6/6, E4 3/3 geçti. Düz `BackUp` "Collision Ahead" 0 kez (eskiden 76). `r13-box-small` 6/6 tamamlandı, kutu dibi kilidi görülmedi.

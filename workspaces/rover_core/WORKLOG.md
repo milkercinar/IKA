@@ -1,5 +1,22 @@
 # Worklog - Rover Core
 
+## 2026-12-16 02:35–02:48 - İki aday hazırlandı ve ön kaydedildi: izden geri çıkış (SURV012), GLIM yeniden bağlama (LOC_010)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `feature/survey-retrace-backout` `da352ff` (worktree `IKA-wt-retrace`, `c77b2fe` üstüne):
+  - `coverage.retrace_poses`, `reverse_pursuit`, `EvidenceGrid.retrace_allowed`;
+  - `survey_node` sondaj izi kaydı, `retrace_probe`, `follow_reverse`;
+  - `nav2_simulation.yaml` `RetreatPath`;
+  - `rover_survey` 95/95.
+- `feature/glim-reanchor-after-silence` `8783e18` (worktree `IKA-wt-reloc`, `develop` üstüne):
+  - `lio_map_bridge.reanchor_after_silence` + 2 parametre; `test_lio_map_bridge` 33/33;
+  - yeni `test_sim_lidar_outage_long` (CMake + koşucu zaman aşımı);
+  - taban dalı `exp/loc010-baseline` `7fdfdb2`.
+  - Test commit iletileri yanlışlıkla EXP_LOC_001 diyor (o kimlik dolu); `8783e18` testi EXP_LOC_010 yaptı.
+- v0.6 batarya c1 incelemesi: rampa tepesi sahte engeli (`sim_c1.log` 13:57, araç (−2.81, −0.70)).
+- Kuyruk: `v06/chain10.sh` (PID 3014621, SURV012), `v06/chain11.sh` (PID 3018832, LOC_010).
+
 ## 2026-12-15 23:27 – 2026-12-16 02:35 - SURV010 alınmadı (pillar `reverse_refused`); NAT_024 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas

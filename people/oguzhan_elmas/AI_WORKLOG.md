@@ -4,6 +4,42 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-16 02:35–02:48 - İzden geri çıkış ve GLIM yeniden bağlama adayları; iki ön kayıt
+
+- Kayıt durumu: IN_PROGRESS (NAT_024 koşuyor; SURV012 ve LOC_010 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan"; "benden haber de bekleme, onayımı da bekleme".
+- İstek ve kapsam: makine NAT_024'teyken açık riskleri çevrimdışı çözmek (tarama `reverse_refused`, LiDAR kesintisinden sonra konum). `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `b43e71c`; NAT_024 02:33'te başladı.
+- Ayrıntılı yapılanlar:
+  - **İzden geri çıkış** (`da352ff`):
+    - Sondaj ilerlerken gövde pozları kaydedilir.
+    - Düz geri çıkış (çizgiye dönüş dahil) kısa kalırsa, kendi izin tersi ters RPP (`RetreatPath`, EXP_NAV_017 ayarları, ileri bakış 0.4 m) ile sürülür.
+    - Ön denetim hem iz pozlarını hem izleyicinin modellenmiş yörüngesini, tarama kuralı 3'e göre sınar.
+    - Çevrimdışı: 27–45° eğri biten sondajlarda düz plan 0–0.7 m, iz yolu 1.85 m'nin tamamı.
+    - Birim testleri 95/95.
+  - **GLIM yeniden bağlama** (`8783e18`):
+    - Sessizlikten sonra tutarlı ama makul olmayan 20 düzeltme gelirse, ve EKF en fazla 10 m sürmüşse, GLIM çerçevesi EKF tahmininin üstüne yeniden bağlanır.
+    - v0.6 `negative` 5'te köprü 104 m'lik düzeltmeleri sürekli reddetmiş ve poz yayımlamamıştı.
+    - Yeni sim testi `test_sim_lidar_outage_long`. Taban (`7fdfdb2`) ile aday aynı testi koşacak.
+  - **v0.6 batarya c1:** plato ve eve dönüş düşüşü rampa tepesi sahte engeli (`slopes` ile aynı).
+  - Ön kayıtlar: EXP_SURVEY_012 (`62b209d`), EXP_LOC_010 (`8d28b91`). Kuyruk `chain10`, `chain11`.
+- Değiştirilen/oluşturulan dosyalar:
+  - Dal `feature/survey-retrace-backout`: `rover_survey/coverage.py`, `survey_node.py`, `test/test_coverage.py`, `rover_navigation/config/nav2_simulation.yaml`.
+  - Dal `feature/glim-reanchor-after-silence`: `rover_navigation/scripts/lio_map_bridge.py`, `test/test_lio_map_bridge.py`, `rover_bringup/test/test_sim_lidar_outage_long.py`, `rover_bringup/CMakeLists.txt`, `scripts/run_sim_acceptance.sh`.
+  - `develop`: EXP_SURVEY_012, EXP_LOC_010, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `surv012/run.sh`, `loc010/run.sh`, `v06/chain10.sh`, `v06/chain11.sh`.
+- Kararlar ve contract etkisi: ROS contract değişmedi. `RetreatPath` iç Nav2 denetleyici kimliği. İki aday da yalnız ön kayıtlı ölçütleri geçerse `develop`'a girer. İzden geri çıkış alınırsa DECISIONS.md'ye ek yazılıp sahibe bildirilecek.
+- Doğrulama: `rover_survey` pytest 95/95, `test_lio_map_bridge` 33/33, yerel CI doğrulayıcıları 6/6, `py_compile`, `bash -n`. Simülasyon koşusu yok (makine NAT_024'te).
+- Çalıştırılmayanlar: iki adayın sim koşuları (kuyrukta).
+- Git teslimi: kod dalları `origin`'de (`feature/survey-retrace-backout`, `feature/glim-reanchor-after-silence`, `exp/loc010-baseline`); kayıtlar doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok (İlker/Zeynep koduna dokunulmadı).
+- Açık riskler ve TBD:
+  - Ters RPP gerçek izden birkaç cm sapabilir; E5 ölçütü bunu ölçecek.
+  - 90 s kesinti GLIM'i her seferinde uzaklaştırmayabilir. Taban 3/3 geçerse deney mekanizmayı sınamamış olur ve aday alınmaz.
+- Sonraki adım: NAT_024 sonucu; kuyruk.
+
 ## 2026-12-15 23:27 – 2026-12-16 02:35 - SURV010 sonucu: alınmadı; NAT_024 başladı
 
 - Kayıt durumu: IN_PROGRESS (NAT_024 koşuyor; sonra SURV011, diagw, NET_002).
