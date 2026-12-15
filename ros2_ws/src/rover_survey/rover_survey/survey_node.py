@@ -80,6 +80,9 @@ TRANSIT_INFO_TOPIC = "/rover_survey/costmap_filter_info"
 DETECTOR_SILENT = "no detector readings"
 ERR_BATTERY_LOW = "BATTERY_LOW"  # R12: survey refused at the battery warning level
 BREADCRUMB_STEP_M = 0.25  # spacing of the recorded own path (battery retreat)
+PROBE_TRACE_STEP_M = 0.05  # spacing of a probe's recorded own track (retrace back-out)
+RETRACE_CONTROLLER = "RetreatPath"  # nav2_simulation.yaml: RPP that reverses along a given path
+RETRACE_MIN_GAIN_M = 0.2  # a retrace back-out must reach this much further than the straight plan
 # Outcomes that end the current drive and the survey's lane/probe loops (stop_code handles them).
 STOP_OUTCOMES = ("cancelled", "detector_failed", "battery_critical")
 
@@ -201,6 +204,9 @@ class SurveyNode(Node):
         self.zones_seen = 0  # any change (keep-out time marking)
         self.zones_marked = 0
         self.escaping_forward = False
+        # The body's poses while a probe drives forward (account_body), for a back-out
+        # along that own track when a straight one is refused (EXP_SURVEY_012).
+        self.probe_trace: list | None = None
         self.create_subscription(HazardZoneArray, "/mapping/hazard_zones", self.on_zones, MAP_LATCHED,
                                  callback_group=self.group)
         # R14 stand-in anomaly producer until the AI node (B4) exists; see rover_survey.anomaly.
@@ -454,6 +460,11 @@ class SurveyNode(Node):
                 self.zones_marked = self.zones_seen
                 self.grid.mark_zone_time(self.in_zones, now)
             self.grid.track_body(pose, self.body)
+            if self.probe_trace is not None:
+                last = self.probe_trace[-1] if self.probe_trace else None
+                if (last is None or math.dist(last[:2], pose[:2]) >= PROBE_TRACE_STEP_M
+                        or abs(math.atan2(math.sin(pose[2] - last[2]), math.cos(pose[2] - last[2]))) >= 0.05):
+                    self.probe_trace.append(tuple(pose))
             if not self.breadcrumbs or math.dist(self.breadcrumbs[-1], pose[:2]) >= BREADCRUMB_STEP_M:
                 self.breadcrumbs.append((pose[0], pose[1]))
             in_zone = self.grid.body_in_keepout(pose, self.body, now, self.keepout_reaction_s)
@@ -1056,6 +1067,73 @@ class SurveyNode(Node):
         goal.time_allowance = Duration(sec=int(distance / self.probe_speed * 3.0 + 15.0))
         return self.wait_action(handle, self.backup, goal)
 
+    def retrace_probe(self, handle, trace, here, back: float, straight: float, line_yaw: float):
+        """A straight back-out falls short: back out along the probe's own recorded track instead
+        (EXP_SURVEY_012). A probe that ends off its line (EXP_SURVEY_010 run 6: 26.7 deg at
+        r13-pillar, the turn back onto the line swept unscanned ground too) backs straight
+        out of its own strip; reversing along the track keeps the body on ground it just
+        covered. Only the prefix whose footprints newly cover scanned ground or own track
+        (coverage.retrace_allowed) is driven, by the reversing path follower; rover_vehicle's
+        reverse gate and the Collision Monitor stay in force. Taken when it backs out at
+        least RETRACE_MIN_GAIN_M further than the straight plan (straight: its length, with
+        the turn back onto the line if that was planned). None: not taken (the caller backs
+        out straight or refuses as before); else the probe outcome."""
+        if len(trace) < 2:
+            return None
+        points = list(trace)
+        if math.dist(points[-1][:2], here[:2]) > 0.02:
+            points.append(tuple(here))
+        poses = coverage.retrace_poses(points, back)
+        with self.lock:
+            allowed = self.grid.retrace_allowed(here, poses, self.body)
+        if allowed <= 0.05 or (straight > 0.05 and allowed < min(straight + RETRACE_MIN_GAIN_M, back - 0.05)):
+            self.get_logger().info(f"survey {self.mission_id}: back-out along the probe's own track "
+                                   f"{allowed:.2f} m, straight {straight:.2f} m of {back:.2f} m; not retraced")
+            return None
+        keep = [poses[0]]
+        for pose in poses[1:]:
+            if coverage.path_length(keep + [pose]) > allowed + 1e-6:
+                break
+            keep.append(pose)
+        length = coverage.path_length(keep)
+        off = math.degrees(math.atan2(math.sin(here[2] - line_yaw), math.cos(here[2] - line_yaw)))
+        self.get_logger().info(f"survey {self.mission_id}: retracing {length:.2f} m of the probe's own track "
+                               f"backwards (straight back-out {straight:.2f} of {back:.2f} m; heading {off:.1f} deg "
+                               "off the probe line)")
+        outcome = self.follow_reverse(handle, keep, length)
+        if outcome == "cancelled" or outcome in STOP_OUTCOMES:
+            return outcome
+        if outcome != "succeeded":
+            self.get_logger().warn(f"survey {self.mission_id}: retrace back-out {outcome}")
+            return "partial"
+        return "back_out_retraced" if length >= back - 0.05 else "back_out_shortened"
+
+    def follow_reverse(self, handle, poses, length: float) -> str:
+        """Reverse along poses (map, newest track pose first) with the reversing follower."""
+        path = Path()
+        path.header.frame_id = "map"
+        path.header.stamp = self.get_clock().now().to_msg()
+        for x, y, yaw in poses:
+            pose = PoseStamped()
+            pose.header = path.header
+            pose.pose.position.x, pose.pose.position.y = float(x), float(y)
+            pose.pose.orientation.z, pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+            path.poses.append(pose)
+        self.activity = "back-out retrace"
+        goal = FollowPath.Goal()
+        goal.path = path
+        goal.controller_id = RETRACE_CONTROLLER
+        goal.goal_checker_id = "precise_goal_checker"  # general (0.3 m) would end the back-out short
+        if not self.follow_path.wait_for_server(timeout_sec=5.0):
+            return "failed"
+        sent = self.follow_path.send_goal_async(goal)
+        while not sent.done():
+            time.sleep(0.05)
+        moving = sent.result()
+        if moving is None or not moving.accepted:
+            return "failed"
+        return self.watch(handle, moving, poses[-1], {}, "retrace back-out", length=length)
+
     def follow_straight(self, handle, start, distance: float) -> str:
         """Nav2 controller (FollowPath, precise goal checker) along a straight line from start."""
         if distance <= 0.01:
@@ -1133,7 +1211,14 @@ class SurveyNode(Node):
         if ahead_m < 0.2:
             # Within twice the precise goal tolerance FollowPath would end at once.
             return "too_short"
-        forward = self.follow_straight(handle, start, ahead_m)
+        here0 = self.rover_pose()
+        with self.lock:
+            self.probe_trace = [tuple(here0)] if here0 is not None else []
+        try:
+            forward = self.follow_straight(handle, start, ahead_m)
+        finally:
+            with self.lock:
+                trace, self.probe_trace = self.probe_trace or [], None
         if forward in STOP_OUTCOMES:
             if forward == "detector_failed":
                 self.detector_stopped_survey = True
@@ -1159,6 +1244,14 @@ class SurveyNode(Node):
 
         with self.lock:
             align_yaw, allowed = coverage.back_out_plan(here, start[2], back, reverse_ok, spin_ok)
+        if allowed < back - 1e-6:
+            # EXP_SURVEY_012: neither straight nor after the turn back onto the line does the
+            # back-out reach its length; along the probe's own track it may.
+            retraced = self.retrace_probe(handle, trace, here, back, allowed, start[2])
+            if retraced is not None:
+                if forward == "succeeded" or retraced in STOP_OUTCOMES or retraced == "cancelled":
+                    return retraced
+                return "partial"
         if align_yaw is not None:
             turn = math.degrees(math.atan2(math.sin(align_yaw - here[2]), math.cos(align_yaw - here[2])))
             self.get_logger().info(f"survey {self.mission_id}: turning {turn:.0f} deg back onto the probe line "
