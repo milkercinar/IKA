@@ -11,7 +11,7 @@
   - İşlendiği yerler: DECISIONS.md, EXP_RELEASE_008, NAT_024 (`d2228d1`).
 - **İlker'in PR #63'ü** (ROS servisleri host ağında) yerli makinede denendi ve `develop`'a birleştirildi (`f488d83`). Deneme: domain 77, `std_msgs` iki yön, PR'ın compose dosyasıyla `ai` konteyneri.
   - Varsayılan ayarda iki yön de geçti. PR'sız bridge ağında geçmedi.
-  - `ROS_LOCALHOST_ONLY=1` ile konteyner ↔ host keşfi çalışmıyor (yerli ↔ yerli çalışıyor). Bu açık bir Rover Core konusu.
+  - **Düzeltme (06:48):** `ROS_LOCALHOST_ONLY=1` ile de iki yön çalışıyor; ilk sonuç deneme betiğinin hatasıydı. Gerçek tuzak: `native_env.sh`'nin host `CYCLONEDDS_URI` yolu compose ile konteynere sızıyordu. Compose düzeltildi (`c289485`, konteyner yolu sabit; bilerek değiştirmek için `IKA_CONTAINER_CYCLONEDDS_URI`).
   - Çakışma İlker'in kendi günlüğündeydi; iki kayıt da korundu.
 - **İlker'e not:** `people/mustafa_ilker_cinar/PROFILE.md` başında (AI oturumu ilk orayı okur) ve `_shared` HANDOFF'ta. İçerik: PR sonucu, kapanış teslimi kapandı, GOOSE notu alındı, TBD kapısı sorusu P1'le cevaplanacak.
 

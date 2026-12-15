@@ -8,8 +8,8 @@
   - Ortam: `ROS_DOMAIN_ID=77` (çalışan simlerden ayrı), `std_msgs/String` konusu, `ai` servisi PR'ın compose dosyasıyla `docker compose --profile ai run`. Kabuktaki `ROS_DOMAIN_ID` `env -u` ile kaldırıldı; kaldırılmazsa compose'daki değeri eziyor.
   - PR #63, varsayılan ayar: konteyner → host **geçti**, host → konteyner **geçti**.
   - `develop`, PR'sız (bridge): host → konteyner **alınmadı**. Değişiklik gerçekten gerekli.
-  - İki tarafta `ROS_LOCALHOST_ONLY=1`: konteyner → host ve host → konteyner **alınmadı** (60 s). Yerli ↔ yerli aynı ayarda **geçti**.
-- **Açık nokta (Rover Core):** Rover Core simleri LAN'daki DDS saat kopmaları yüzünden `ROS_LOCALHOST_ONLY=1` ile koşuyor. O ayarla konteyner ↔ host keşfi çalışmıyor. Bakılacak: CycloneDDS `Peers` / localhost tek-yönlü keşif. Bu, İlker'in makinesindeki konteyner yolunu etkilemez.
+  - İki tarafta `ROS_LOCALHOST_ONLY=1`: iki yön de **geçti** (06:48'te düzeltildi; ilk "alınmadı" sonucu deneme betiğinin hatasıydı: CycloneDDS'in ilk satırdaki uyarısı veri satırını gizlemişti).
+- **Bulunan tuzak ve düzeltmesi (Rover Core, `c289485`):** `scripts/native_env.sh` kabukta host yolunu (`file:///home/...`) `CYCLONEDDS_URI` olarak dışa aktarıyor. Compose `${CYCLONEDDS_URI:-...}` yazımıyla bunu konteynere taşıyordu; dosya konteynerde olmadığı için keşif kopuyordu (aynı kabuktan deneme: alınmadı). Compose artık konteyner yolunu sabit kullanıyor; bilerek değiştirmek için `IKA_CONTAINER_CYCLONEDDS_URI`. Düzeltmeyle aynı kabuktan deneme: geçti. Doğrulayıcılar 6/6.
 - **Kapanış çöküşü teslimi:** İlker'in 5/5 temiz sonucu alındı; kapalı.
 - **Zemin türü (AI-TERRAIN-001, GOOSE):** not alındı. Aralık'ta çevrimdışı deneme, Ocak'ta ADR planı kayıtta. Haritaya ya da güvenlik zincirine bağlantı yalnız ADR ile.
 - **Açık soru (ai_perception HANDOFF, madde 3):** TBD kapısı / salt-okunur `profile_status` önerisi P1 profil işiyle birlikte cevaplanacak.
