@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-15 14:01–17:38 - NAT_025 alınmadı (tekil survey); NAT_026 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAT_025 B: `slopes` 5/5, diğer ×5'ler 5/5, hendek zarfla 3/3, rampa üstü 2/2, tekiller geçti; **yalnız `test_sim_survey` düştü** (direk/küçük kutu: açık bilinmeyen 0,24 / 0,48 m²). Ön kayda göre alınmadı; A/W koşulmadı.
+- Bilgi: `slopes` sabır aşımı 13–21 / koşu (v0.6 geçenler 13–14) — sahte engel mekanizması tam kalkmamış.
+- NAT_026 aynı adayla 17:38'de başladı (`nat026/GO`).
+
 ## 2026-12-15 09:23–14:01 - EXP_RELEASE_008 tam sonuç; kuyruk hatası ve temizliği; NAT_025 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas

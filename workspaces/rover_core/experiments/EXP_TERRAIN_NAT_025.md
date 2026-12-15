@@ -89,6 +89,29 @@
 - 13:58'de kuyruk hatasıyla erken başladı; aynı anda v0.6 batarya yığını açılıyordu (EXP_RELEASE_008 "Kuyruk hatası"). 13:59'da sonuç üretmeden durduruldu; yarım veri `nat025/b_aborted_1358`.
 - 14:00'te aynı adayla (`032f531`) temiz baştan başladı (`v06/chain6.sh`). Hiçbir koşu sonucu görülmeden kesildiği için ikinci deneme sayılmaz. Ölçütler değişmez.
 
-## Sonuç
+## Sonuç (2026-12-15 17:38) — ALINMADI
 
-(koşudan sonra)
+Aday `032f531`, koşu 14:00–17:37 (`~/ika_r18_runs/nat025/b/runs.tsv`). B'de bir tekil test düştü; ön kayda göre A ve W koşulmadı, aday `develop`'a girmez.
+
+| Ölçüt | Sonuç | Geçti mi |
+|---|---|---|
+| `slopes` ×5 | 5/5 | evet |
+| `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach` ×5 | her biri 5/5 | evet |
+| `ditch` ×3 (zarf kuralı) | 3/3 (x−137: 7,29 / 7,91 / 7,29; \|y−44\| 0,00) | evet |
+| `test_sim_survey` ×1 | **FAILED** | **hayır** |
+| `colorized_points`, `navigation`, `hazard` ×1 | geçti | evet |
+| `ramp_over` ×2 | 2/2 | evet |
+| `nav_escape` ×2 (bilgi) | 2/2 | — |
+
+**Düşen test:** `test_5_pillar_completed` ve `test_6_box_small_completed`. Haritada engelden uzakta kalan bilinmeyen alan sınırı aştı: 0,24 m² (sınır 0,078) ve 0,48 m² (sınır 0,065). İki senaryo da `completed` bitti; `reverse_refused` yok. Aynı hata ailesi (açık bilinmeyen cep) daha önce de görüldü: `diag020/survey` 3. koşu (0,48), `nat020/b` (0,16). Bu yüzden yeni zemin modeline özgü olduğu gösterilmedi. Ama altyapı hatası da değil; ikinci deneme yapılmadı.
+
+**Bilgi (eşik değil), `slopes` sayıları** (`v06/slopes_cmp.py`):
+
+| Küme | Geçen | patience / koşu | escape_backup failed / koşu |
+|---|---|---|---|
+| EXP_RELEASE_008 `v06/s1` | 7/10 | geçenler 13–14, düşenler 28–29 | 0–5 |
+| NAT_025 `nat025/b` | 5/5 | 13–21 | 0–3 |
+
+Sabır aşımı sayıları düşmedi. Rampa tepesindeki sahte engel hipotezi 5/5 ile desteklenmiş görünse de sayılar mekanizmanın tamamen ortadan kalktığını göstermiyor; 5/5'in şansla gelme olasılığı v0.6 oranıyla (%70) yaklaşık %17.
+
+**Sonraki adım:** Ön kayıttaki sıraya göre NAT_026 aynı adayla (`3a52d5e`, `develop` üstüne taşınmadan) 17:38'de başladı. Sırt/tepe düzeltmesi için ayrı, yeni ön kayıtlı bir deney gerekir; bu deney tekrar edilmez.

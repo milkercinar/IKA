@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-15 14:01–17:38 - NAT_025 sonucu: alınmadı (tekil survey düştü); NAT_026 başladı
+
+- Kayıt durumu: IN_PROGRESS (NAT_026 koşuyor; sonra GO kapılı SURV010 → NAT_024).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: NAT_025'i ön kayıtlı ölçütlerle değerlendirmek, kuyruğu sürdürmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `1448499`; NAT_025 14:00'te başlamıştı.
+- Ayrıntılı yapılanlar:
+  - B sonucu: `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach` 5/5; hendek zarfla 3/3 (7,29 / 7,91 / 7,29); `ramp_over` 2/2; `colorized_points`, `navigation`, `hazard` geçti; `nav_escape` 2/2.
+  - **`test_sim_survey` düştü:** `test_5_pillar` ve `test_6_box_small` `completed` bitti ama engelden uzak bilinmeyen alan 0,24 ve 0,48 m² (sınırlar 0,078 / 0,065). Önceki koşularda aynı aile: `diag020` 3. koşu, `nat020`. Altyapı hatası değil → ikinci deneme yok; A/W koşulmadı; aday alınmadı.
+  - Bilgi: `slopes`'ta sabır aşımı 13–21 / koşu, escape_backup failed 0–3; v0.6 geçenler 13–14. 5/5'in %70 taban oranla şans olasılığı ≈ %17.
+  - `nat026/GO` 17:38'de kondu; NAT_026 aday `3a52d5e` ile taşınmadan başladı.
+- Değiştirilen/oluşturulan dosyalar: EXP_TERRAIN_NAT_025 "Sonuç"; STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: contract değişmedi. NAT_025 alınmadı (ön kayıt kuralı); eşik değiştirilmedi.
+- Doğrulama: `nat025/b/runs.tsv`, koşu günlükleri, `ditch_envelope.sh`, `slopes_cmp.py` (NAT_025 eklenmiş kopya).
+- Çalıştırılmayanlar: NAT_025 A ve W aşamaları (kural gereği).
+- Git teslimi: doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: tarama testindeki açık bilinmeyen cep hatası (~%15) her adayı şansla düşürebiliyor; kök nedeni ayrıca incelenecek. Konum sıçraması ve batarya plato/eve dönüş düşüşleri hâlâ açık.
+- Sonraki adım: NAT_026 B/A/W sonucu; bu arada tarama açık bilinmeyen cebi çevrimdışı incelemesi.
+
 ## 2026-12-15 09:23–14:01 - EXP_RELEASE_008 tam sonuç (terfi yok); kuyruk hatası ve temizliği; NAT_025 temiz başladı
 
 - Kayıt durumu: IN_PROGRESS (NAT_025 koşuyor; sonra GO kapılı NAT_026 → SURV010 → NAT_024).

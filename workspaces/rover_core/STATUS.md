@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-15 14:01
+Son güncelleme: 2026-12-15 17:38
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,11 @@ Son güncelleme: 2026-12-15 14:01
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-15 17:38):
+  - **EXP_TERRAIN_NAT_025 alınmadı:** B'de tekil `test_sim_survey` düştü (direk ve küçük kutuda engelden uzak bilinmeyen alan 0,24 / 0,48 m², sınır ~0,07). Geri kalan her şey geçti: `slopes` 5/5 (v0.6'da 7/10), diğer ×5'ler 5/5, hendek zarfla 3/3, rampa üstü 2/2. A ve W koşulmadı.
+  - Aynı tarama hata ailesi önceden de vardı (`diag020`, `nat020`); yeni zemin modeline özgü gösterilmedi, ama altyapı hatası değil → ikinci deneme yok.
+  - Bilgi: `slopes`'ta sabır aşımı sayıları düşmedi (13–21 / koşu); sırt düzeltmesi mekanizmayı tam kaldırmış görünmüyor.
+  - Kuyruk: NAT_026 (`3a52d5e`, taşınmadan) 17:38'de başladı → SURV010 → NAT_024.
 - Güncel (2026-12-15 14:01):
   - **EXP_RELEASE_008 tam sonuç:** terfi yok (`slopes` 7/10). Tam kabul 20/20, GS, survey 3/3, hendek zarfla 3/3, yaklaşma 5/5, rampa üstü 2/2, `negative` 9/10 (koşu 5: konum sıçraması 1,0 m, çukura 36 iz örneği girdi), `survey_lidar` 10/10.
   - Batarya c1 (bilgi): plato ortası ve eve dönüş düştü (NAV_068'de 18/18).
