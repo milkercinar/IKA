@@ -107,6 +107,19 @@ Bu kip adaya özgü görünmüyor. Aynı `box-small partial` düşüşü `develo
 
 **Sonraki:** düzeltme birim testiyle kanıtlı ve S1'deki düşüş başka bir kipten geliyor. Tekrar denemek için yeni ve daha çok koşulu bir ön kayıt gerekir (en az ×8). Bu sürüm denemesinden (EXP_RELEASE_008) sonraya bırakıldı.
 
-### Aşama C (`623e2b6`; 03:54:26'da başladı)
+### Aşama C (`623e2b6`; 03:54:26 – 05:47:47) — bilgi (S düştüğü için karar dışı)
 
-S düştüğü için ön kayda göre açıklık 0.15 m bu deneyle `develop`'a girmez. C yalnız bilgi için koşuyor (0.15 m'de "body in keep-out after reaction" ölçümü). Sonucu buraya eklenecek.
+| Ölçüt | Sonuç |
+|---|---|
+| C1 `test_sim_survey` ×4 → 4/4 | **3/4** |
+| C1 "body in keep-out after reaction" > 0 | hiçbir koşuda yok (bölge uyarısı 0) |
+| C2 `test_sim_survey_lidar` ×2 | 2/2 |
+| C3 `test_sim_hazard` | 1/1 |
+
+- 0.15 m açıklıkta bölge ihlali bu kez görülmedi. Önceki 0.15 m verisinde 4 koşunun 2'sinde vardı. `cdc1d46`'nın bölge kaçışı işe yarıyor görünüyor.
+- **C1 düşüşü (koşu 2):** `r13-box-small` `reverse_refused`. Satır: "back-out 2.05 m refused … heading −20.9 deg off the probe line; 0.1 m step: no blocking cell; turn back onto the line refused". Bu yeni bir yazılım hatası:
+  - `back_out_plan` mesafeleri tam uzunluktan 0.1'er azaltarak deniyordu: 2.05, 1.95 … 0.15, 0.05.
+  - 0.10 m sığıyordu ama hiç denenmedi.
+  - 0.05 m geri çıkış sayılmadığı için sonuç ret oldu.
+- **Düzeltme** `fecb6ae` (`feature/survey-backout-short`, 05:50): tam uzunluk, ardından sıfırdan tam adımlar. Kural aynı. `rover_survey` 91/91; yeni test düzeltmesiz düşüyor.
+- Açıklık ve survey düzeltmeleri, bu düzeltmeyle birlikte EXP_TERRAIN_NAT_026'da (doğal arazi dahil) yeniden sınanır.

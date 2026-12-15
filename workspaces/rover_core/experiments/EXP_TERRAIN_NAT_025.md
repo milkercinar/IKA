@@ -72,6 +72,11 @@
 
 **Sıra:** `sim-v0.6` sürüm listesinden (EXP_RELEASE_008) sonra, NAT_024'ten önce (`v06/chain.sh`).
 
+### Ön kayıt değişikliği (2026-12-15 05:50, veriden önce; koşu başlamadı)
+
+- Sıra: `sim-v0.6` listesi → NAT_026 (açıklık 0.15 m + survey düzeltmeleri) → EXP_SURVEY_010 → NAT_025 → NAT_024 (`~/ika_r18_runs/v06/chain4.sh`).
+- NAT_026 ya da EXP_SURVEY_010 `develop`'a girerse aday, koşudan önce yeni `develop` üstüne taşınır. Ölçütler değişmez.
+
 ## Sonuç
 
 (koşudan sonra)

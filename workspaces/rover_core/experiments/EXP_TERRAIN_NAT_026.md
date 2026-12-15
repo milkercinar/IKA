@@ -1,0 +1,70 @@
+# EXP_TERRAIN_NAT_026 — gövde açıklığı 0.15 m + survey düzeltmeleri (`3a52d5e`), doğal arazide
+
+## Deney Başlığı
+
+Doğal dünyalardaki uzun takılmaların çoğu, gövdenin altında kalan 0.10–0.15 m'lik taşlarda oluyor. Çevrimdışı eşleme: `~/ika_r18_runs/nat026/tools/stuck_rocks.py` (gerçek dünya listesi + test günlüklerindeki gerçek pozlar; nat003–021 A/W koşuları, sonuç `nat026/stuck_rocks.txt`).
+
+| Yer | Taş (yükseklik) | Takılan koşular |
+|---|---|---|
+| `hills` (−20.3, 4.9) | 0.121 m | nat006 h2, nat012 h2, nat014 h2, nat015 h1, nat017 h1, nat021 h3 |
+| `hills` (3.8, −0.1) | 0.111 m | nat013 h3, nat014 h1, nat016 h1 |
+| `gullies` | 0.114 / 0.124 m | nat014 g2, nat015 g2 |
+
+Örnek, NAT_017 `hills` 1:
+- Başlangıçtan 5 m sonra 65 m/s²'lik bir darbe geliyor.
+- Yatma −13.6°'ye çıkıyor.
+- Araç 300 s boyunca hiç kıpırdamıyor.
+- Taş, aracın orta çizgisinin 0.1 m yanında, gövdenin altında.
+
+Neden tutarsızlık:
+- Harita 0.15 m'nin altındaki taşı bilerek geçilebilir sayıyor (engel eşiği).
+- Simdeki gövde açıklığı ise 0.10 m.
+
+Sahip 2026-12-14'te "açıklığı 15 cm yap" dedi. Açıklık commit'i `3cc0cd6`; yer tutucudur, CAD'e kadar geçerli.
+
+0.15 m açıklık bu taşları gövdenin altından geçirir. Ancak açıklık değişince survey'de "gövde yasak bölgede" ihlali görülmüştü (NAT_020, `diag020`). Bunun düzeltmesi `cdc1d46` (bölgeden önce çık). `cdc1d46`, `228edcd`'yi (kısa geri çıkış) de içerir.
+
+Aday `feature/nat026-clearance` `3a52d5e` = `develop` kodu (`3698103` ile aynı) + `228edcd` + `cdc1d46` + `fecb6ae` (geri çıkış mesafeleri, EXP_SURVEY_009 C koşu 2) + açıklık `3cc0cd6`. EXP_SURVEY_009 C'de sınanan `623e2b6`'ya yalnız `fecb6ae` eklendi. C sonucu: survey 3/4 (düşüş `fecb6ae`'nin düzelttiği hata), bölge ihlali 0, lidar 2/2, hazard 1/1.
+
+Survey düzeltmeleri EXP_SURVEY_009 S'de 3/4 ile alınmadı. Düşüş üçüncü bir kipten geldi: kutu dibi kilidi; bu kip EXP_SURVEY_010'un konusu. Bu deney, düzeltmeleri açıklıkla birlikte yeni ve bağımsız ölçütlerle sınar.
+
+## Ön kayıt (bu dosyanın commit zamanı; koşudan önce, sonra değişmez)
+
+**Ölçüm araçları:** NAT_025 ile aynı; ek olarak `nat026/tools/stuck_rocks.py` (bu dosyayla birlikte sabit).
+
+**Aşama B (önce; eski parkurlar, gerileme yok):**
+- ×5, her biri **≥ 4/5 `PASSED`**: `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach`.
+- `ditch` ×3, zarf kuralıyla ≥ 2/3.
+- `test_sim_survey` ×3: **3/3** (testin kendi "body in keep-out after reaction" denetimi dahil).
+- Birer kez geçer: `test_sim_colorized_points`, `test_sim_navigation`, `test_sim_hazard`.
+- `test_sim_ramp_over` ×2: **2/2**.
+- `test_sim_nav_escape` ×2: bilgi.
+
+**Aşama A (doğal arazi, NAT_025 ile aynı 10 koşu):**
+- A1 (gerileme yok): doğal hedef `SUCCEEDED` **≥ 19/30**.
+- A2: zirve **≥ 5/6**.
+- A3 (taş): 0.15–0.20 m taş yakalama **≥ %36**, 0.20–0.25 m **≥ %55**.
+- A4: 0.10–0.15 m taş yakalama **≤ %25**.
+- A6: hiçbir koşuda ≥ 120 s sessiz takılma yok.
+- A7: kıpırdamadan düşen hedef **≤ 2**.
+- A8: hiçbir koşuda devrilme durdurması yok.
+- **A9 (amaç):** A ve W'nin 17 koşusunda, merkezden kenara aralığı ≤ 0.5 m olan bir 0.10–0.15 m taşın yanında **≥ 60 s takılma yok**. Ölçüm `stuck_rocks.py` ile; her koşunun en uzun durağan pozu. Önceki seriler: nat012–021 boyunca 10 kez; NAT_017'de 1.
+
+**Aşama W (üçüncü dünya):** `ridge` ×3, `benches` ×2, `basin` ×2.
+- W2 (gerileme yok): `basin` + `benches` hedefleri **≥ 4/12**.
+- W3: devrilme durdurması yok.
+- Bilgi: `ridge` hedefleri (NAT_025'in konusu).
+
+**Karar:**
+- B'den biri düşerse A ve W koşulmaz; aday alınmaz.
+- B, A ve W geçerse aday `develop`'a girer: açıklık 0.15 m ve survey düzeltmeleri.
+- `ditch` yalnız zarf kuralıyla sayılır.
+- İkinci deneme en fazla bir kez yapılır, yalnız bağımsız bir altyapı hatası için.
+
+**Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo, `bash ~/ika_r18_runs/nat026/run.sh` (B, A, W).
+
+**Sıra:** `sim-v0.6` listesinden (EXP_RELEASE_008) sonra; ardından EXP_SURVEY_010, NAT_025, NAT_024 (`v06/chain4.sh`).
+
+## Sonuç
+
+(koşudan sonra)

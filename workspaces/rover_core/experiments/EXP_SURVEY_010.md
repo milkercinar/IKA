@@ -58,6 +58,11 @@ Değişmeyenler:
 
 **Sıra:** `sim-v0.6` listesi (EXP_RELEASE_008) ve NAT_026'dan sonra, NAT_025'ten önce (`v06/chain3.sh` yerine geçen kuyruk).
 
+### Ön kayıt değişikliği (2026-12-15 05:50, veriden önce; koşu başlamadı)
+
+- **Aday** `c77b2fe` = `bd56b5e` + `fecb6ae` (geri çıkış mesafeleri sıfırdan tam adımlarla; EXP_SURVEY_009 C koşu 2'nin `reverse_refused` hatası). Ölçütler aynı.
+- NAT_026 alınırsa aday, koşudan önce yeni `develop` üstüne taşınır (açıklık 0.15 m dahil). Bu da ölçütleri değiştirmez.
+
 ## Sonuç
 
 (koşudan sonra)
