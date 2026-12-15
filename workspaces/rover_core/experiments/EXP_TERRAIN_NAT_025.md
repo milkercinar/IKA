@@ -115,3 +115,13 @@ Aday `032f531`, koşu 14:00–17:37 (`~/ika_r18_runs/nat025/b/runs.tsv`). B'de b
 Sabır aşımı sayıları düşmedi. Rampa tepesindeki sahte engel hipotezi 5/5 ile desteklenmiş görünse de sayılar mekanizmanın tamamen ortadan kalktığını göstermiyor; 5/5'in şansla gelme olasılığı v0.6 oranıyla (%70) yaklaşık %17.
 
 **Sonraki adım:** Ön kayıttaki sıraya göre NAT_026 aynı adayla (`3a52d5e`, `develop` üstüne taşınmadan) 17:38'de başladı. Sırt/tepe düzeltmesi için ayrı, yeni ön kayıtlı bir deney gerekir; bu deney tekrar edilmez.
+
+### Ek inceleme (2026-12-15 17:42, sonuç sonrası; karar değişmez)
+
+- Düşen iki senaryoda taramanın erişilebilir alanı küçük: direk 3,92 m² (önceki 7 koşu 6,20–6,72), küçük kutu 3,24 m² (5,52–6,32). "Dedektör menzili dışı" 3,4 / 4,1 m² (önceki 0,7–1,9). 1. delik geçişinde erişilemez hücre 99 / 115 (v0.6: 50 / 86); 2. geçişte sonda yok.
+- Görev sonu arşiv haritaları (`~/.ros/ika_mission_maps/r13-pillar/20261215T142054Z` ve v0.6 `20261215T095637Z`): direk çevresinde geçilebilirlik neredeyse aynı (ölümcül 51 / 56 hücre), taranmayan bölge sonda serbest görünüyor. Yani son harita bozulmamış; tarama ara geçişte bu hücreleri erişilemez sayıp yeniden denememiş.
+- Çevrimdışı modeller (`nat025/tools/box_ring.py`, `tools/frontier.py`; çıktılar `box_ring.txt`, `frontier.txt`): düz zeminde kutu/direk çevresinde ve tek taraflı gözlem sınırında ikinci derece yüzey düzlemle aynı davranıyor (sahte engel 0). Aday kaynaklı bir mekanizma gösterilemedi.
+- Aynı küçülme aday olmadan da görüldü: `diag020` 3. koşu küçük kutu 4,36 m² (`partial`).
+- Hesap süresi (bilgi): 300×300 ızgarada ikinci derece yüzey düzlemin yaklaşık iki katı (250² hücrede 183 / 101 ms).
+- **Sonraki adım:** kuyruk bitince `SURVEY_DEBUG_DIR` açık tanı koşuları (aday ve `develop`, ayrı ön kayıtla); geçiş anındaki ölümcül harita ve erişilemez hücreler görülecek.
+
