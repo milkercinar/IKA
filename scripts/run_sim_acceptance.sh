@@ -42,6 +42,7 @@ declare -A TIMEOUT=(
   [test_sim_gateway_survey]=3600 [test_sim_gateway_stop]=2400 [test_sim_gateway_detections]=900 [test_sim_terrain_negative]=4800 [test_sim_terrain_hazard_approach]=4800 [test_sim_terrain_slopes]=4800 [test_sim_terrain_mountain]=4800 [test_sim_terrain_natural]=7200
   [test_sim_terrain_plain]=2400 [test_sim_terrain_rough]=2400 [test_sim_terrain_grass]=2400 [test_sim_terrain_slippery]=2400 [test_sim_terrain_tall_grass]=2400
   [test_sim_gateway_reconnect]=3600 [test_sim_ground_station_backend]=3600
+  [test_sim_lidar_outage_long]=2400
 )
 
 tests=()
