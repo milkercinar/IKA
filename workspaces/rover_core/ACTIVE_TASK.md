@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-15 01:37 — NAT_023 alınmadı (survey hatası); sırt sahte engeli bulundu, NAT_025 ön kayıtlı; SURV009 koşuyor; sahip kararı bekleyen 3 konu
+- Son güncelleme: 2026-12-15 04:00 — SURV009 S alınmadı (3/4); sim-v0.6 ön kaydı; doğal dünya takılmalarının çoğu 0,10–0,15 m taş (açıklık); NAT_026 kuyrukta
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,23 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-15 04:00) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
+  - **EXP_SURVEY_009 S** (`cdc1d46`) alınmadı (`8ee78cc`):
+    - S1 `test_sim_survey` **3/4** (ölçüt 4/4); `reverse_refused` 0. Çizgiye dönüş dalı koşu başına 3–7 kez çalıştı.
+    - Düşen koşu: `r13-box-small` `partial`. Sondaj 8'den sonra geri çıkış 0,11 m'ye kısaldı, ardından "RPP collision ahead". Aynı kip daha önce `v04c` ve `diag020`'de de görülmüş; adaya özgü görünmüyor, ama ölçüt kesin.
+    - S2 lidar 5/5, S3 6/6, S4 hazard_approach 2/3 (bilinen `s_south_of_pit` iptali).
+    - Aşama C (`623e2b6`, 0,15 m açıklık) 03:54'ten beri yalnız bilgi için koşuyor.
+  - **EXP_RELEASE_008 ön kaydı** (`ead227b`): `sim-v0.6` adayı kontrol listesi. Kod `3698103` (NAT_017 paketi). Aday kuyrukta (`v06/CANDIDATE`); C bitince başlar.
+  - **Doğal dünyalardaki takılmaların büyük kısmı taştan** (çevrimdışı, `nat026/tools/stuck_rocks.py`, nat003–021 A/W koşuları):
+    - `hills` (−20,3; 4,9) 0,121 m'lik taş: 6 koşu (nat006/012/014/015/017/021). Araç gövdesiyle taşa oturuyor (yatma 10–15°, sonra hiç kıpırdamıyor).
+    - `hills` (3,8; −0,1) 0,111 m'lik taş: 3 koşu; `gullies` 0,114 ve 0,124 m'lik taşlar: 2 koşu.
+    - Neden: 0,10–0,15 m taşlar engel eşiğinin (0,15 m) altında, yani bilerek geçilebilir sayılıyor; ama gövde açıklığı 0,10 m. Sahibin 12-14'te onayladığı 0,15 m açıklık bu tutarsızlığı doğrudan kapatıyor.
+    - İkinci grup: 0,15–0,20 m taşlar (`rocky` 0,151 m'lik taş 9 koşu, `mountain` 0,183 m) — bunlar taş yakalama sorunu (NAT_025 A3 ölçüyor).
+  - **Kuyruk yeniden kuruldu** (`v06/chain3.sh`): SURV009 C → `sim-v0.6` listesi → **NAT_026** (açıklık 0,15 m + survey düzeltmeleri, doğal dünyalarda; ön kaydı C sonucundan sonra yazılacak) → NAT_025 → NAT_024 → `diagw`.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** liste koşacak (~12 saat). Geçerse `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** SURV009 S düştüğü için o deneyle girmedi; NAT_026 ile doğal arazide de sınanacak.
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı.
 - Güncel (2026-12-15 01:37) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
   - **NAT_023** (kurtarmada global temizlik yok, `5bf407f`) alınmadı (`ed13e2a`):
     - B'de `test_sim_survey` düştü: `pillar` "back-out 0.15 m refused … −8.9 deg off the probe line". Bu, EXP_SURVEY_009'un düzelttiği hatanın aynısı ve adaydan bağımsız.

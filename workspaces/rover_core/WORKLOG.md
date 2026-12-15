@@ -1,5 +1,26 @@
 # Worklog - Rover Core
 
+## 2026-12-15 01:37–04:00 - SURV009 S alınmadı; sim-v0.6 ön kaydı; taş takılmaları (açıklık); kuyruk: C → sim-v0.6 → NAT_026 → NAT_025 → NAT_024
+
+- İnsan sorumlu: Oğuzhan Elmas. Talimat: "en iyiye getirene kadar durma ... onayımı da bekleme"
+- Çalışan: Oğuzhan Elmas
+- **EXP_SURVEY_009 S** (`cdc1d46`) alınmadı (`8ee78cc`):
+  - S1 `test_sim_survey` **3/4** (ölçüt 4/4); `reverse_refused` 0. Çizgiye dönüş dalı koşu başına 3–7 kez çalıştı.
+  - Düşen koşu: `r13-box-small` `partial`. Sondaj 8'den sonra geri çıkış 0,11 m'ye kısaldı, ardından "RPP collision ahead". Aynı kip daha önce `v04c` ve `diag020`'de de görülmüş; adaya özgü görünmüyor, ama ölçüt kesin.
+  - S2 lidar 5/5, S3 6/6, S4 hazard_approach 2/3 (bilinen `s_south_of_pit` iptali).
+  - Aşama C (`623e2b6`, 0,15 m açıklık) 03:54'ten beri yalnız bilgi için koşuyor.
+- **EXP_RELEASE_008 ön kaydı** (`ead227b`): `sim-v0.6` adayı kontrol listesi. Kod `3698103` (NAT_017 paketi). Aday kuyrukta (`v06/CANDIDATE`); C bitince başlar.
+- **Doğal dünyalardaki takılmaların büyük kısmı taştan** (çevrimdışı, `nat026/tools/stuck_rocks.py`, nat003–021 A/W koşuları):
+  - `hills` (−20,3; 4,9) 0,121 m'lik taş: 6 koşu (nat006/012/014/015/017/021). Araç gövdesiyle taşa oturuyor (yatma 10–15°, sonra hiç kıpırdamıyor).
+  - `hills` (3,8; −0,1) 0,111 m'lik taş: 3 koşu; `gullies` 0,114 ve 0,124 m'lik taşlar: 2 koşu.
+  - Neden: 0,10–0,15 m taşlar engel eşiğinin (0,15 m) altında, yani bilerek geçilebilir sayılıyor; ama gövde açıklığı 0,10 m. Sahibin 12-14'te onayladığı 0,15 m açıklık bu tutarsızlığı doğrudan kapatıyor.
+  - İkinci grup: 0,15–0,20 m taşlar (`rocky` 0,151 m'lik taş 9 koşu, `mountain` 0,183 m) — bunlar taş yakalama sorunu (NAT_025 A3 ölçüyor).
+- **Kuyruk yeniden kuruldu** (`v06/chain3.sh`): SURV009 C → `sim-v0.6` listesi → **NAT_026** (açıklık 0,15 m + survey düzeltmeleri, doğal dünyalarda; ön kaydı C sonucundan sonra yazılacak) → NAT_025 → NAT_024 → `diagw`.
+- **SAHİP KARARI BEKLEYENLER** (sade):
+  1. **`sim-v0.6` sürümü:** liste koşacak (~12 saat). Geçerse `main`/etiket için açık onay gerekir.
+  2. **Açıklık 0,15 m:** SURV009 S düştüğü için o deneyle girmedi; NAT_026 ile doğal arazide de sınanacak.
+  3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı.
+
 ## 2026-12-14 22:03–2026-12-15 01:37 - NAT_023 alınmadı; sırt sahte engeli (düzlem zemini tepede); NAT_025 ön kaydı; kuyruk: SURV009 → sim-v0.6 → NAT_025 → NAT_024
 
 - İnsan sorumlu: Oğuzhan Elmas. Talimat: "en iyiye getirene kadar durma ... onayımı da bekleme"

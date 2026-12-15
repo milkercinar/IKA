@@ -4,6 +4,42 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-15 01:37–04:00 - SURV009 S alınmadı; sim-v0.6 ön kaydı; taş takılmaları; NAT_026 kuyrukta
+
+- Kayıt durumu: IN_PROGRESS (SURV009 C koşuyor; sim-v0.6 listesi, NAT_026, NAT_025, NAT_024 sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü (otonomi + renklendirme); `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `bfa73fb`; SURV009 S koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_SURVEY_009 S** (`cdc1d46`) alınmadı (`8ee78cc`):
+    - S1 `test_sim_survey` **3/4** (ölçüt 4/4); `reverse_refused` 0. Çizgiye dönüş dalı koşu başına 3–7 kez çalıştı.
+    - Düşen koşu: `r13-box-small` `partial`. Sondaj 8'den sonra geri çıkış 0,11 m'ye kısaldı, ardından "RPP collision ahead". Aynı kip daha önce `v04c` ve `diag020`'de de görülmüş; adaya özgü görünmüyor, ama ölçüt kesin.
+    - S2 lidar 5/5, S3 6/6, S4 hazard_approach 2/3 (bilinen `s_south_of_pit` iptali).
+    - Aşama C (`623e2b6`, 0,15 m açıklık) 03:54'ten beri yalnız bilgi için koşuyor.
+  - **EXP_RELEASE_008 ön kaydı** (`ead227b`): `sim-v0.6` adayı kontrol listesi. Kod `3698103` (NAT_017 paketi). Aday kuyrukta (`v06/CANDIDATE`); C bitince başlar.
+  - **Doğal dünyalardaki takılmaların büyük kısmı taştan** (çevrimdışı, `nat026/tools/stuck_rocks.py`, nat003–021 A/W koşuları):
+    - `hills` (−20,3; 4,9) 0,121 m'lik taş: 6 koşu (nat006/012/014/015/017/021). Araç gövdesiyle taşa oturuyor (yatma 10–15°, sonra hiç kıpırdamıyor).
+    - `hills` (3,8; −0,1) 0,111 m'lik taş: 3 koşu; `gullies` 0,114 ve 0,124 m'lik taşlar: 2 koşu.
+    - Neden: 0,10–0,15 m taşlar engel eşiğinin (0,15 m) altında, yani bilerek geçilebilir sayılıyor; ama gövde açıklığı 0,10 m. Sahibin 12-14'te onayladığı 0,15 m açıklık bu tutarsızlığı doğrudan kapatıyor.
+    - İkinci grup: 0,15–0,20 m taşlar (`rocky` 0,151 m'lik taş 9 koşu, `mountain` 0,183 m) — bunlar taş yakalama sorunu (NAT_025 A3 ölçüyor).
+  - **Kuyruk yeniden kuruldu** (`v06/chain3.sh`): SURV009 C → `sim-v0.6` listesi → **NAT_026** (açıklık 0,15 m + survey düzeltmeleri, doğal dünyalarda; ön kaydı C sonucundan sonra yazılacak) → NAT_025 → NAT_024 → `diagw`.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** liste koşacak (~12 saat). Geçerse `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** SURV009 S düştüğü için o deneyle girmedi; NAT_026 ile doğal arazide de sınanacak.
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `8ee78cc` (EXP_SURVEY_009 S sonucu), `ead227b` (EXP_RELEASE_008 ön kaydı), bu kayıtlar.
+  - Repo dışı: `~/ika_r18_runs/v06/CANDIDATE` (`ead227b`), `v06/chain3.sh` (`chain2.sh` beklerken PID ile durduruldu), `nat026/run.sh`, `nat026/tools/stuck_rocks.py`, `nat026/stuck_rocks.txt`.
+- Kararlar ve contract etkisi: SURV009 adayı ön kayıtlı ölçüte göre alınmadı. Contract, güvenlik zinciri ve eşikler değişmedi. Kuyruk sırası değişti (NAT_026 eklendi); NAT_025 sırası için veri öncesi ek, NAT_026 ön kaydıyla birlikte yazılacak.
+- Doğrulama: SURV009 S günlükleri; geçmiş `box-small partial` ve `s_south_of_pit` düşüşlerinin taranması; takılma–taş eşlemesi (gerçek dünya listesi).
+- Çalıştırılmayanlar: SURV009 C (sürüyor); sim-v0.6 listesi ve NAT_026/025/024 (sırada).
+- Git teslimi: `develop`'a doğrudan belge commit'leri (`8ee78cc`, `ead227b`, bu kayıt). Kod dalı değişmedi.
+- Handoff ve bağımlılıklar: İlker ve Zeynep'in koduna dokunulmadı. `main`/etiket sahip onayı ister.
+- Açık riskler ve TBD: survey `box-small partial` kipi (ayrı); gerçek gövde açıklığı CAD'e kadar yer tutucu; 0,15–0,20 m taş yakalama %44.
+- Sonraki adım: C sonucunu kaydet, NAT_026 ön kaydını yaz (`nat026/CANDIDATE`), sürüm listesini izle.
+
 ## 2026-12-14 22:03–2026-12-15 01:37 - NAT_023 alınmadı; sırt sahte engeli; NAT_025 ön kaydı; kuyruk yeniden kuruldu
 
 - Kayıt durumu: IN_PROGRESS (EXP_SURVEY_009 koşuyor; sim-v0.6 listesi, NAT_025, NAT_024 sırada).
