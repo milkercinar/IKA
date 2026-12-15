@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-15 09:23–14:06 - EXP_RELEASE_008 tam sonuç (terfi yok); kuyruk hatası ve temizliği; NAT_025 temiz başladı
+
+- Kayıt durumu: IN_PROGRESS (NAT_025 koşuyor; sonra GO kapılı NAT_026 → SURV010 → NAT_024).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bundan sonra durmadan devam et".
+- İstek ve kapsam: `sim-v0.6` listesinin sonucunu almak ve kuyruğu sürdürmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `e0c7acc`; v0.6 2. aşamadaydı.
+- Ayrıntılı yapılanlar:
+  - 2. aşama 20/20; 3. aşama: `negative` 9/10, `survey_lidar` 10/10, survey 2/2, hendek zarfla 3/3, yaklaşma 5/5, rampa üstü 2/2, ot 1/1, kaçış 2/2; 4. aşama GS `PASSED`.
+  - `negative` koşu 5: konum hatası 0,08 → 1,00 m; araç çukur alanına 36 iz örneğiyle girdi (düşme yok).
+  - Batarya c1 (bilgi): 4 tamamlandı; B7 plato ortası ve eve dönüş "No drivable route" ile düştü.
+  - **Kuyruk hatası (benim):** `chain5` "v06: .*failed" desenini bekliyordu, batarya satırındaki "home: failed" uydu → NAT_025 13:58'de, v0.6 batarya c2 ile aynı anda başladı. 13:59'da NAT_025 ağacı, `chain5`, v0.6 betiği ve yığını tam PID'lerle durduruldu; kalıntı süreç yok. NAT_025 yarım verisi kenara alındı (`b_aborted_1358`), 14:00'te temiz başladı. Yeni `chain6.sh` sıralı, desen beklemiyor.
+- Değiştirilen/oluşturulan dosyalar: `740c3d9` EXP_RELEASE_008 tam sonuç; bu kayıt commit'i: EXP_TERRAIN_NAT_025 altyapı notu, STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Repo dışı: `v06/chain6.sh`.
+- Kararlar ve contract etkisi: contract değişmedi; terfi yok (ön kayıt kuralı). Batarya görevi sonraki sürüm kaydında yeniden koşulacak.
+- Doğrulama: koşu günlükleri, hendek zarf aracı (`nat010/tools/ditch_envelope.sh`).
+- Çalıştırılmayanlar: batarya c2/c3, rampa sondası, doğal araziler (v0.6 listesi).
+- Git teslimi: doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: konum sıçraması (1,0 m) çukur girişine yol açtı; batarya görevinde plato/eve dönüş düşüşleri paket sonrası yeni; ikisi de NAT_025 sonrasında yeniden bakılacak.
+- Sonraki adım: NAT_025 değerlendirmesi; alınırsa adayları taşı, `GO` koy; yeni sürüm kaydı (terfi için sahibe bir kez daha sorulacak).
+
 ## 2026-12-15 06:39–09:23 - sim-v0.6 1. aşama: eğim 7/10, terfi yok; rampa tepesi sahte engel teşhisi; NAT_025 öne alındı
 
 - Kayıt durumu: IN_PROGRESS (v0.6 kalan aşamaları bilgi için koşuyor; sonra NAT_025).

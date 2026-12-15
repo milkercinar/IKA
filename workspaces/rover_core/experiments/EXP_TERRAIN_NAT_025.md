@@ -84,6 +84,11 @@
 - Aday aynı (`032f531`). Ölçütler ve eşikler değişmez.
 - **Yalnız bilgi (eşik değil), eklendi:** B'deki `slopes` koşularında "escape_backup failed" ve "Controller patience exceeded" sayıları (`v06/slopes_cmp.py` ile). EXP_RELEASE_008 ile karşılaştırma için.
 
+### Altyapı notu (2026-12-15 14:05)
+
+- 13:58'de kuyruk hatasıyla erken başladı; aynı anda v0.6 batarya yığını açılıyordu (EXP_RELEASE_008 "Kuyruk hatası"). 13:59'da sonuç üretmeden durduruldu; yarım veri `nat025/b_aborted_1358`.
+- 14:00'te aynı adayla (`032f531`) temiz baştan başladı (`v06/chain6.sh`). Hiçbir koşu sonucu görülmeden kesildiği için ikinci deneme sayılmaz. Ölçütler değişmez.
+
 ## Sonuç
 
 (koşudan sonra)

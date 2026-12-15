@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-15 09:23–14:06 - EXP_RELEASE_008 tam sonuç; kuyruk hatası ve temizliği; NAT_025 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- EXP_RELEASE_008: terfi yok (`slopes` 7/10). Diğer eşikli ölçütler geçti; batarya aşaması yarıda (`740c3d9`).
+- `negative` koşu 5: konum hatası 1,0 m'ye sıçradı, araç çukur alanına girdi (36 örnek, düşme yok) — açık risk.
+- Kuyruk hatası: `chain5` desen beklerken "home: failed" satırına takıldı; NAT_025 ile v0.6 batarya c2 çakıştı. İkisi tam PID'lerle durduruldu; NAT_025 14:00'te temiz başladı (`chain6.sh`). NAT_025'e altyapı notu.
+
 ## 2026-12-15 06:39–09:23 - sim-v0.6 1. aşama: eğim 7/10, terfi yok; rampa tepesi teşhisi; NAT_025 öne alındı
 
 - İnsan sorumlu: Oğuzhan Elmas

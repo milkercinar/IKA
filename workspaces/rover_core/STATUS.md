@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-15 09:23
+Son güncelleme: 2026-12-15 14:06
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-15 09:23
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-15 14:06):
+  - **EXP_RELEASE_008 tam sonuç:** terfi yok (`slopes` 7/10). Tam kabul 20/20, GS, survey 3/3, hendek zarfla 3/3, yaklaşma 5/5, rampa üstü 2/2, `negative` 9/10 (koşu 5: konum sıçraması 1,0 m, çukura 36 iz örneği girdi), `survey_lidar` 10/10.
+  - Batarya c1 (bilgi): plato ortası ve eve dönüş düştü (NAV_068'de 18/18).
+  - **Kuyruk hatam (13:58):** `chain5` "home: failed" satırını v0.6'nın sonu sandı, NAT_025'i erken başlattı. 13:59'da ikisi de tam PID'lerle durduruldu; v0.6'nın batarya c2+ aşamaları koşulmadı. NAT_025 14:00'te temiz baştan (`chain6.sh`, sıralı).
 - Güncel (2026-12-15 09:23) — sahip: "durmadan devam et":
   - **`sim-v0.6` terfi YOK:** EXP_RELEASE_008 1. aşamada `slopes` **7/10** (eşik ≥ 9/10). Dağ, pürüz, kaygan, düzlük ve eşleme 10/10. Kalan aşamalar bilgi için sürüyor.
   - Düşüşler rampa tepesi ve ayağında: RPP "collision ahead"; EscapeBackUp arkadaki ölümcül hücre yüzünden reddediyor (25° platformunda kalma; 30° ayağında kilit; 15° hedefinde kurtarmaların tükenmesi).
