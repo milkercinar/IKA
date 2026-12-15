@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-15 04:00
+Son güncelleme: 2026-12-15 05:50
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,22 @@ Son güncelleme: 2026-12-15 04:00
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-15 05:50) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
+  - **EXP_SURVEY_009 C** (`623e2b6`, 0,15 m açıklık; bilgi):
+    - survey 3/4, bölge ihlali 0 (önceki 0,15 m verisinde 4 koşunun 2'si), lidar 2/2, hazard 1/1.
+    - Düşen koşu yeni bir hatadan: geri çıkış mesafeleri tam uzunluktan 0,1'er azaltılarak deneniyordu (2,05 → … → 0,15 → 0,05). Sığan 0,10 m hiç denenmedi, sonuç `reverse_refused` oldu.
+    - Düzeltme `fecb6ae`: mesafeler sıfırdan tam adımlarla. Kural aynı; `rover_survey` 91/91, yeni test düzeltmesiz düşüyor.
+  - **Survey düşüşlerinin üçüncü türü: kutu dibi kilidi.** Tarama ağacındaki düz Nav2 `BackUp`, gövde ölümcül hücreye değerken hiç başlamıyor. Düşen 8 koşunun 4'ünde toplam 76 kez görüldü, geçen 28 koşuda 3 kez.
+    - Aday `c77b2fe`: tarama ağacında da `EscapeBackUp`.
+    - **Önerilen ADR eki** DECISIONS.md 2026-12-15 (`9172bad`). Ön kayıt EXP_SURVEY_010 (×6 survey 6/6). Sahip onayı bekliyor.
+  - **NAT_026 ön kaydı** (`80f3269`): aday `3a52d5e` = survey düzeltmeleri + `fecb6ae` + açıklık 0,15 m.
+    - Ölçütler: B (survey ×3 3/3), A (gerileme yok) ve A9: 0,10–0,15 m taş yanında ≥ 60 s takılma yok.
+  - **`sim-v0.6` listesi** 05:47:57'de başladı (`ead227b`, ~12 saat).
+  - **Kuyruk** (`v06/chain4.sh`): sim-v0.6 → NAT_026 → SURV010 → NAT_025 → NAT_024 → `diagw`. NAT_024/025 için sıra eki yazıldı.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6`:** liste geçerse `main`/etiket için açık onay.
+    2. **Survey'de kaçış hareketi (ADR eki):** SURV010 geçerse girsin mi?
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı.
 - Güncel (2026-12-15 04:00) — sahip: "en iyiye getirene kadar durma ... onayımı da bekleme":
   - **EXP_SURVEY_009 S** (`cdc1d46`) alınmadı (`8ee78cc`):
     - S1 `test_sim_survey` **3/4** (ölçüt 4/4); `reverse_refused` 0. Çizgiye dönüş dalı koşu başına 3–7 kez çalıştı.

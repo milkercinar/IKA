@@ -4,6 +4,42 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-15 04:00–05:50 - SURV009 C; geri çıkış adım hatası; survey kaçış ADR eki (önerildi); NAT_026/SURV010 ön kaydı; sim-v0.6 başladı
+
+- Kayıt durumu: IN_PROGRESS (sim-v0.6 listesi koşuyor; NAT_026, SURV010, NAT_025, NAT_024 sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü (otonomi + renklendirme); `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `7ecd1ed`; SURV009 C koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_SURVEY_009 C** (`623e2b6`, 0,15 m açıklık; bilgi):
+    - survey 3/4, bölge ihlali 0 (önceki 0,15 m verisinde 4 koşunun 2'si), lidar 2/2, hazard 1/1.
+    - Düşen koşu yeni bir hatadan: geri çıkış mesafeleri tam uzunluktan 0,1'er azaltılarak deneniyordu (2,05 → … → 0,15 → 0,05). Sığan 0,10 m hiç denenmedi, sonuç `reverse_refused` oldu.
+    - Düzeltme `fecb6ae`: mesafeler sıfırdan tam adımlarla. Kural aynı; `rover_survey` 91/91, yeni test düzeltmesiz düşüyor.
+  - **Survey düşüşlerinin üçüncü türü: kutu dibi kilidi.** Tarama ağacındaki düz Nav2 `BackUp`, gövde ölümcül hücreye değerken hiç başlamıyor. Düşen 8 koşunun 4'ünde toplam 76 kez görüldü, geçen 28 koşuda 3 kez.
+    - Aday `c77b2fe`: tarama ağacında da `EscapeBackUp`.
+    - **Önerilen ADR eki** DECISIONS.md 2026-12-15 (`9172bad`). Ön kayıt EXP_SURVEY_010 (×6 survey 6/6). Sahip onayı bekliyor.
+  - **NAT_026 ön kaydı** (`80f3269`): aday `3a52d5e` = survey düzeltmeleri + `fecb6ae` + açıklık 0,15 m.
+    - Ölçütler: B (survey ×3 3/3), A (gerileme yok) ve A9: 0,10–0,15 m taş yanında ≥ 60 s takılma yok.
+  - **`sim-v0.6` listesi** 05:47:57'de başladı (`ead227b`, ~12 saat).
+  - **Kuyruk** (`v06/chain4.sh`): sim-v0.6 → NAT_026 → SURV010 → NAT_025 → NAT_024 → `diagw`. NAT_024/025 için sıra eki yazıldı.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6`:** liste geçerse `main`/etiket için açık onay.
+    2. **Survey'de kaçış hareketi (ADR eki):** SURV010 geçerse girsin mi?
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `9172bad` (ADR eki önerisi + EXP_SURVEY_010), `80f3269` (SURV009 C sonucu, NAT_026 ön kaydı, SURV010/NAT_024/NAT_025 veri öncesi ekleri), bu kayıtlar.
+  - Dallar: `feature/survey-backout-short` `fecb6ae`; `feature/survey-escape-backup` `bd56b5e`, `c77b2fe`; `feature/nat026-clearance` `3a52d5e`. Dosyalar: `coverage.py`, `test_coverage.py`, `survey_navigate_to_pose.xml`.
+  - Repo dışı: `v06/chain4.sh` (`chain3.sh` beklerken PID ile durduruldu), `surv010/run.sh`, `nat026/CANDIDATE`, `surv010/CANDIDATE`.
+- Kararlar ve contract etkisi: contract değişmedi. ADR eki yalnız önerildi (Proposed); benimseme sahip onayı ve SURV010 ile. Güvenlik zinciri (araç geri kapısı, Collision Monitor) değişmedi.
+- Doğrulama: `rover_survey` 91/91 (yeni test düzeltmesiz düşüyor); tarama ağacı XML ayrıştırma; geçmiş 36 survey koşusunda `BackUp` "Collision Ahead" sayımı.
+- Çalıştırılmayanlar: NAT_026 ve SURV010 canlı koşuları (sırada); `rover_survey` dışındaki paket testleri (değişiklik yalnız bu pakette ve sim boyut dosyasında).
+- Git teslimi: belge commit'leri doğrudan `develop`'a; kod yalnız özellik dallarında.
+- Handoff ve bağımlılıklar: İlker ve Zeynep'in koduna dokunulmadı. `main`/etiket ve ADR eki sahip onayı ister.
+- Açık riskler ve TBD: survey `develop`'ta hâlâ ~%15 aralıklı düşüyor; sim-v0.6 listesi survey 3/3 istiyor, bu yüzden düşebilir. Gerçek gövde açıklığı CAD'e kadar yer tutucu.
+- Sonraki adım: sim-v0.6 aşamalarını izle, sonuçları kaydet.
+
 ## 2026-12-15 01:37–04:00 - SURV009 S alınmadı; sim-v0.6 ön kaydı; taş takılmaları; NAT_026 kuyrukta
 
 - Kayıt durumu: IN_PROGRESS (SURV009 C koşuyor; sim-v0.6 listesi, NAT_026, NAT_025, NAT_024 sırada).
