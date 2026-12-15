@@ -1,4 +1,4 @@
-"""Long LiDAR outage: localization comes back and the rover navigates again (EXP_LOC_001).
+"""Long LiDAR outage: localization comes back and the rover navigates again (EXP_LOC_010).
 
 sim.launch.py navigation:=true lidar_fault_gate:=true: the LiDAR cloud reaches
 /sensors/lidar/points through rover_simulation sim_sensor_fault_gate.py, whose runtime
@@ -176,14 +176,14 @@ class TestLongLidarOutage(unittest.TestCase):
         self.spin_sim(LONG_SUSPEND_SIM_S)
         self.set_suspended(False)
         resumed_at = self.sim_now()
-        print(f"EXP_LOC_001: LiDAR suspended {resumed_at - suspended_at:.1f} s sim; map pose error before "
+        print(f"EXP_LOC_010: LiDAR suspended {resumed_at - suspended_at:.1f} s sim; map pose error before "
               f"{error_before} (m, rad)", flush=True)
         self.spin_sim(RESUME_POSE_SIM_S, lambda: any(s > resumed_at + 1.0 for s in self.pose_stamps))
         after = [s for s in self.pose_stamps if s > resumed_at + 1.0]
         first = after[0] - resumed_at if after else None
         self.spin_sim(5.0)
         error_after = self.pose_error()
-        print(f"EXP_LOC_001: first /localization/pose {first} s sim after the LiDAR returned; map pose error "
+        print(f"EXP_LOC_010: first /localization/pose {first} s sim after the LiDAR returned; map pose error "
               f"{error_after} (m, rad)", flush=True)
         results = []
         for xy in GOALS:
@@ -191,7 +191,7 @@ class TestLongLidarOutage(unittest.TestCase):
             self.spin_until(lambda: False, 1.0)
             error = self.pose_error()
             results.append((xy, status, error))
-            print(f"EXP_LOC_001: goal {xy} status {status}; map pose error {error} (m, rad)", flush=True)
+            print(f"EXP_LOC_010: goal {xy} status {status}; map pose error {error} (m, rad)", flush=True)
         self.assertIsNotNone(first, f"no /localization/pose within {RESUME_POSE_SIM_S} s sim of the LiDAR's return")
         for error in [error_after] + [r[2] for r in results]:
             self.assertIsNotNone(error, "no map -> base_link")
