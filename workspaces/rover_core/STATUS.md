@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-15 17:38
+Son güncelleme: 2026-12-15 17:47
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-15 17:38
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-15 17:47):
+  - **v0.6 `negative` koşu 5'in kök nedeni altyapı:** 10:46–10:54'te kablolu ağ koptu; Gazebo iletimi ağ arayüzüne bağlı olduğu için simüle LiDAR ROS'a ulaşmadı, GLIM 115 s sustu, GNSS yedeğiyle hata 1,0 m. Düzeltme adayı `fix/sim-ign-loopback` `71da829` (test koşucusunda `IGN_IP=127.0.0.1`), EXP_NET_002 ön kayıtlı.
+  - NAT_025 ek inceleme: tarama küçülmesi çevrimdışı olarak ikinci derece yüzeye bağlanamadı; görev sonu haritaları aynı. Tanı için EXP_SURVEY_011 (hata ayıklama dökümleri) ön kayıtlı.
+  - Kuyruk: `chain6` (NAT_026 koşuyor → SURV010 → NAT_024) → `chain7` SURV011 → `chain8` diagw (eski `diagw/chain.sh` hatalı "failed" deseniyle bekliyordu, durduruldu) → `chain9` NET_002.
 - Güncel (2026-12-15 17:38):
   - **EXP_TERRAIN_NAT_025 alınmadı:** B'de tekil `test_sim_survey` düştü (direk ve küçük kutuda engelden uzak bilinmeyen alan 0,24 / 0,48 m², sınır ~0,07). Geri kalan her şey geçti: `slopes` 5/5 (v0.6'da 7/10), diğer ×5'ler 5/5, hendek zarfla 3/3, rampa üstü 2/2. A ve W koşulmadı.
   - Aynı tarama hata ailesi önceden de vardı (`diag020`, `nat020`); yeni zemin modeline özgü gösterilmedi, ama altyapı hatası değil → ikinci deneme yok.

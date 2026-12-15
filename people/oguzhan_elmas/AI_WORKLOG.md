@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-15 17:38–17:47 - v0.6 konum sıçramasının kök nedeni (ağ kopması); SURV011 ve NET_002 ön kayıtları; kuyruk
+
+- Kayıt durumu: IN_PROGRESS (NAT_026 koşuyor; kuyruk chain6 → chain9).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: makine meşgulken açık riskleri çevrimdışı incelemek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `48b9d56`; NAT_026 17:38'de başladı.
+- Ayrıntılı yapılanlar:
+  - NAT_025 tarama düşüşü: erişilebilir alan direk 3,92 / küçük kutu 3,24 m² (önceki 5,5–6,7); görev sonu arşiv haritaları (`~/.ros/ika_mission_maps`) aynı. Kutu/direk ve gözlem sınırı modellerinde ikinci derece yüzey düzlemle aynı (sahte engel 0). Sonuç: adaya bağlanamadı; geçiş anı dökümleri gerekli → EXP_SURVEY_011.
+  - v0.6 `negative` koşu 5: günlükte 9301 "Network is unreachable" (Gazebo iletimi); NetworkManager: eno1 10:46 koptu, 10:54:56 döndü; GLIM 10:54:57'de döndü. Negatif parkurdaki 3 GLIM sessizliğinin üçü de ağ olaylı koşular. Ağsız `ign topic` denemesi `IGN_IP=127.0.0.1` ile çalıştı.
+  - `fix/sim-ign-loopback` `71da829`: `scripts/run_sim_acceptance.sh` `IGN_IP`/`GZ_IP` varsayılanı 127.0.0.1.
+  - Kuyruk: eski `diagw/chain.sh` (PID 1954824) durduruldu; `v06/chain7.sh` (SURV011), `chain8.sh` (diagw), `chain9.sh` (NET_002) sıralı, PID beklemeli.
+- Değiştirilen/oluşturulan dosyalar: EXP_TERRAIN_NAT_025 "Ek inceleme" (`756c81d`), EXP_SURVEY_011 (`397b7ba`), EXP_NET_002 (`91d1f81`), EXP_RELEASE_008 kök neden notu, STATUS, ACTIVE_TASK, WORKLOG, bu günlük; dal `fix/sim-ign-loopback` (`scripts/run_sim_acceptance.sh`). Repo dışı: `surv011/run.sh`, `net002/run.sh`, `v06/chain7-9.sh`, `nat025/tools/{box_ring,frontier,timing}.py`.
+- Kararlar ve contract etkisi: contract değişmedi. Test koşucusu değişikliği yalnız aday; NET_002 geçerse `develop`'a.
+- Doğrulama: `bash -n`; ağsız `ign topic` yayın/dinleme; çevrimdışı modeller. Simülasyon koşusu yok (makine NAT_026'da).
+- Çalıştırılmayanlar: SURV011, NET_002 (kuyrukta).
+- Git teslimi: kayıtlar doğrudan `develop`; kod `origin/fix/sim-ign-loopback`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: GLIM sustuğunda GNSS yedeğiyle 1,0 m hata ve çukur payı (gerçek araçta LiDAR kesilmesi karşılığı); NAT_026/SURV010/NAT_024 bu düzeltme olmadan koşuyor (ağ koparsa bağımsız altyapı hatası sayılır).
+- Sonraki adım: NAT_026 B sonucu; sonra SURV010 GO.
+
 ## 2026-12-15 14:01–17:38 - NAT_025 sonucu: alınmadı (tekil survey düştü); NAT_026 başladı
 
 - Kayıt durumu: IN_PROGRESS (NAT_026 koşuyor; sonra GO kapılı SURV010 → NAT_024).

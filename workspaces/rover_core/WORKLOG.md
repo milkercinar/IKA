@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-15 17:38–17:47 - Ağ kopması kök nedeni; tarama tanısı ve NET_002 ön kayıtları; kuyruk sıralandı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAT_025 tarama küçülmesi: görev sonu haritaları aynı; çevrimdışı modeller (`nat025/tools/box_ring.py`, `frontier.py`) ikinci derece yüzeyi suçlamıyor → EXP_SURVEY_011 tanı ön kaydı (`397b7ba`).
+- v0.6 `negative` koşu 5: ağ kopması (eno1 10:46–10:54) Gazebo iletimini kesti → GLIM 115 s sessiz → 1,0 m. Aday `71da829` (`IGN_IP=127.0.0.1`), EXP_NET_002 ön kaydı (`91d1f81`).
+- Eski `diagw/chain.sh` hatalı desenle bekliyordu ve SURV011 ile çakışacaktı; tam PID ile durduruldu, sıralı `chain7`–`chain9` kuruldu.
+
 ## 2026-12-15 14:01–17:38 - NAT_025 alınmadı (tekil survey); NAT_026 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas

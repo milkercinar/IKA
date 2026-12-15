@@ -131,3 +131,10 @@ Sahte engel hücreleri rampa tepesinde ve ayağında. Model basit: gürültü h�
 - c2 ve sonrası geçersiz/koşulmadı. NAT_025'in yarım verisi `nat025/b_aborted_1358`'de; sonuç üretmeden kesildiği için ikinci deneme sayılmaz.
 - NAT_025 14:00'te temiz baştan başladı. Yeni kuyruk `v06/chain6.sh` sıralı çalışıyor, günlük deseni beklemiyor.
 - Batarya görevi sonraki sürüm kaydında yeniden koşulacak.
+
+### Kök neden: `negative` koşu 5 (2026-12-15 17:47, sonuç sonrası; karar değişmez)
+
+- Kablolu bağlantı `eno1` 10:46'da koptu, 10:54:56'da geri geldi (NetworkManager günlüğü). Gazebo iletimi bu arada "Network is unreachable" yazdı (koşu 5'te 9301 satır), simüle LiDAR ROS'a ulaşmadı, GLIM 114,7 s sustu ve köprü GNSS'e bağlandı. GLIM ağdan 1 s sonra döndü. Koşu 4'te de aynı olay (sessizlik 183 s, hata 0,10 m; geçti).
+- Yani koşu 5 bağımsız bir altyapı hatası; araç yazılımındaki bir konum sıçraması değil. Önlem: EXP_NET_002 (Gazebo iletimini yerel arayüzde tutmak, `71da829`), ön kayıtlı, kuyrukta.
+- Ayrı açık risk olarak kalan: GLIM sustuğunda GNSS'e bağlanınca hata 1,0 m'ye çıkabiliyor ve çukur çevresindeki pay bunu karşılamıyor (36 iz örneği). Bu gerçek araçta LiDAR kesilmesine karşılık gelir.
+
