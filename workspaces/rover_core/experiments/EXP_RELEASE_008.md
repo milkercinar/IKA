@@ -108,4 +108,26 @@ Sahte engel hücreleri rampa tepesinde ve ayağında. Model basit: gürültü h�
 - NAT_025 B'deki `slopes` ×5 bu düşüşlere bakar.
 - Sonraki sürüm denemesi yeni bir EXP_RELEASE kaydıyla yapılır. Bu kayıt değişmez.
 
-(Kalan aşamalar bitince tam sonuç aşağıya eklenir.)
+### Tam sonuç (2026-12-15 14:05)
+
+**Karar: liste geçmedi, terfi yok.** Düşen tek eşikli ölçüt 1 (`slopes` 7/10). 5. aşama (batarya) yarıda kaldı, 6. aşama koşulmadı (aşağıda, benim kuyruk hatam).
+
+| Ölçüt | Sonuç | Eşik | |
+|---|---|---|---|
+| 1 ×10 parkurlar | `slopes` 7/10; `negative` 9/10; `mountain`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar` 10/10 | her biri ≥ 9/10 | **düştü** (`slopes`) |
+| 2 `test_sim_survey` | 3/3 (tam kabulde 1 + 3. aşamada 2) | 3/3 | geçti |
+| 3 tam kabul | 20/20; GS backend `PASSED` | hepsi | geçti |
+| 5 batarya ×3 + rampa | c1 yalnız; c2 başında kesildi; rampa yok | G1–G3, L1, R | **değerlendirilemedi** |
+| 6 B ölçütleri | hendek zarfla 3/3 (7,78 / 7,29 / 7,68); tehlikeye yaklaşma 5/5; rampa üstü 2/2 | ≥ 2/3; ≥ 4/5; 2/2 | geçti |
+| Bilgi | ot 1/1, kaçış 2/2; doğal araziler koşulmadı | — | — |
+
+**Dikkat çeken iki bilgi:**
+- **`negative` koşu 5:** b) ile d) arasında konum hatası 0,08 → 1,00 m sıçradı. Araç d) çukur hedefinde çukur alanına 36 iz örneğiyle girdi (eşik 0), düşme yok. Sim'de konumlama (GLIM) sıçramasının güvenlik etkisi. Açık risk olarak kayıtta.
+- **Batarya c1** (yalnız bilgi): 4 hedef tamamlandı. "Plato ortası" (B7, beklenen: ulaş) "No drivable route" ile düştü; eve dönüş 4,0 m kala düştü. Beklenen redler (B3, B5, B6) doğru. NAV_068'de (paketten önce) 18/18'di. Plato da yükseltilmiş bir yüzey: tepe sahte engeli şüphesiyle uyumlu, kanıt değil.
+
+**Kuyruk hatası (benim, 13:58):**
+- `chain5.sh` v0.6'nın bitişini günlükte "v06: ... failed" diye arıyordu. Batarya c1 satırındaki "home: failed" bu desene uydu ve NAT_025 13:58'de başladı. Aynı anda v0.6 batarya c2 yığını açılıyordu, aynı ROS alanında.
+- 13:59'da NAT_025 ağacı ve `chain5` durduruldu, ardından v0.6 betiği ve yığını tam PID'lerle durduruldu. Gazebo ya da ROS süreci kalmadı.
+- c2 ve sonrası geçersiz/koşulmadı. NAT_025'in yarım verisi `nat025/b_aborted_1358`'de; sonuç üretmeden kesildiği için ikinci deneme sayılmaz.
+- NAT_025 14:00'te temiz baştan başladı. Yeni kuyruk `v06/chain6.sh` sıralı çalışıyor, günlük deseni beklemiyor.
+- Batarya görevi sonraki sürüm kaydında yeniden koşulacak.
