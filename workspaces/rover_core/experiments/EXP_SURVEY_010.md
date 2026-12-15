@@ -1,0 +1,63 @@
+# EXP_SURVEY_010 — tarama ağacında `EscapeBackUp` (kutu dibi kilidi) + survey düzeltmeleri (`bd56b5e`)
+
+## Deney Başlığı
+
+`test_sim_survey` düşüşleri üç türe ayrılıyor (geçmiş 36 survey koşusu, `~/ika_r18_runs`):
+
+1. **`reverse_refused` (4 koşu):** `228edcd` düzeltti (EXP_SURVEY_009 S: 0).
+2. **0.15 m açıklıkta gövde yasak bölgede kaldı (2 koşu):** `cdc1d46` düzeltti (EXP_SURVEY_009 C sınıyor).
+3. **Kutunun dibinde kilit, `box-small partial` (3 koşu):** EXP_SURVEY_009 S koşu 2, `diag020` koşu 3, `v04c/s2`.
+
+Üçüncü türün sırası (S koşu 2):
+
+1. Sondaj, aracı kutunun yanına kadar sürdü ("RPP detected collision ahead").
+2. Planlı geri çıkış 0.11 m'ye kısaldı.
+3. Sonraki hedefler "collision ahead → patience exceeded" ile düştü.
+4. Tarama ağacının kurtarma `BackUp`'ı her seferinde "Collision Ahead - Exiting DriveOnHeading" ile hemen düştü. Nav2 `BackUp` durduğu pozdaki ayak izini denetliyor; gövde ölümcül hücreye değdiği için hareket hiç başlamadı.
+
+Düz `BackUp`'ın "Collision Ahead" ile düşmesi:
+
+| Koşular | Görülen koşu | Toplam |
+|---|---|---|
+| düşen 8 koşu | 4 | 76 |
+| geçen 28 koşu | 3 | 3 |
+
+Operatör ağaçları bu kilidi 12-10'dan beri `EscapeBackUp` ile çözüyor (ADR 2026-12-10). O ADR tarama ağacını bilerek dışarıda bırakmıştı.
+
+**Aday** `feature/survey-escape-backup` `bd56b5e` = `cdc1d46` (`228edcd` + bölge kaçışı) + tarama ağacında yerel harita temizliği ve ardından `escape_backup`. Önerilen ADR eki: DECISIONS.md 2026-12-15 "Sıkışmadan Kaçış Eki". Birim testi `rover_survey` 90/90; tarama ağacındaki her `BackUp` kaçış eylemine gidiyor.
+
+Değişmeyenler:
+- güvenlik zinciri: araç geri kapısı, Collision Monitor;
+- tarama kuralı 3 (planlı geri çıkış);
+- eşikler.
+
+## Ön kayıt (bu dosyanın commit zamanı; koşudan önce, sonra değişmez)
+
+**Ölçütler (hepsi):**
+- E1: `test_sim_survey` ×6 → **6/6 `PASSED`**. Hiçbir koşuda `reverse_refused` yok, hiçbir koşuda "body in keep-out after reaction" > 0 yok.
+- E2: `test_sim_survey_lidar` ×3 → ≥ 2/3.
+- E3: birer kez geçer:
+  - `test_sim_survey_faults`;
+  - `test_sim_survey_battery`;
+  - `test_sim_survey_detector_silence`;
+  - `test_sim_survey_localization`;
+  - `test_sim_gateway_survey`;
+  - `test_sim_hazard`.
+- E4: `test_sim_terrain_hazard_approach` ×3 → ≥ 2/3.
+- Bilgi (ölçüt değil): "Collision Ahead - Exiting DriveOnHeading" sayısı (beklenen 0, çünkü düz `BackUp` artık çağrılmıyor); "EscapeBackUp: … Exiting" sayısı; çizgiye dönüş ve kısaltma sayıları; survey süreleri.
+
+**Karar:**
+- Hepsi geçerse aday, sahip ADR ekini onayladıktan sonra `develop`'a girer (doğrulayıcılar 6/6).
+- Biri düşerse girmez; neden kaydedilir.
+- İkinci deneme en fazla bir kez yapılır, yalnız bağımsız bir altyapı hatası (Gazebo çökmesi, derleme) için. OOM ve saat sıçraması sayılmaz.
+- Koşudan önce `develop`'a açıklık/survey düzeltmesi girerse (NAT_026), aday yeni `develop` üstüne taşınır. Bu, değişikliği bozmayan ve tarihi yazılan bir veri öncesi ektir.
+
+**Not:** E1'deki 6/6 tek başına güçlü bir kanıt değildir. `develop`'ın survey geçme oranı yaklaşık %85; 6/6'yı yaklaşık %38 olasılıkla geçerdi. Amaç gerilemenin olmadığını ve üç düşüş türünün görülmediğini göstermek.
+
+**Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, tek Gazebo, `bash ~/ika_r18_runs/surv010/run.sh`.
+
+**Sıra:** `sim-v0.6` listesi (EXP_RELEASE_008) ve NAT_026'dan sonra, NAT_025'ten önce (`v06/chain3.sh` yerine geçen kuyruk).
+
+## Sonuç
+
+(koşudan sonra)

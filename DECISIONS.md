@@ -1,5 +1,32 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-15 — Sıkışmadan Kaçış Eki: Tarama Ağacında da `EscapeBackUp` (simülasyon, kurtarma davranışı)
+
+Status: Proposed (ekip, 2026-12-15 04:04). Sahip onayı bekliyor. Deney: EXP_SURVEY_010, aday `feature/survey-escape-backup` `bd56b5e`. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; yeni konu yok.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** tarama görevinde (`r13-box-small`) araç bir sondajın sonunda kutunun dibinde kalabiliyor. Tarama ağacı hâlâ Nav2'nin düz geri gitmesini kullanıyor. Bu hareket, gövde durduğu yerde "geçilmez" bir hücreye değiyorsa hiç başlamıyor ("Collision Ahead"). Araç kalıyor ve tarama `partial` bitiyor.
+- **Kanıt:** bu kip üç düşüşte var: EXP_SURVEY_009 S koşu 2, `diag020` koşu 3 ve `v04c/s2`. Bu koşularda düz geri gitme 2, 16 ve 57 kez hemen düştü. Geçen 28 koşuda toplam 3 kez görüldü.
+- **Çözüm:** operatör ağaçlarında 12-10'dan beri kullanılan `EscapeBackUp` tarama ağacında da kullanılır, önünde yerel harita temizliği olur (operatör ağacıyla aynı sıra). Mesafe 0,30 m ve hız 0,05 m/s değişmez.
+- **Ne değişmez:**
+  - `rover_vehicle`'ın geri harita kapısı;
+  - Collision Monitor;
+  - tarama kuralı 3 (planlı geri çıkışlar yalnız taranmış zemine ya da kendi izine; `rover_survey` denetimi);
+  - `Spin` yok (tarama ağacında yine yok).
+- **Onaylarsan:** EXP_SURVEY_010 geçerse aday `develop`'a girer. Geçmezse ya da onaylamazsan tarama ağacı bugünkü gibi kalır.
+
+Context:
+- ADR 2026-12-10 "Sıkışmadan Kaçış" Karar 2: "tarama ağacı (`rover_survey`) değişmez." Bu ek yalnız o maddeyi değiştirir.
+- Tarama ağacının kurtarma turundaki `BackUp` zaten tarama kuralı 3'ü denetlemiyor; o hareketi bugün de yalnız araç kapısı ve Collision Monitor sınırlıyor. `EscapeBackUp` bu sınırları değiştirmez. Tek fark, durduğu yerdeki ölümcül hücreleri engel saymamasıdır.
+
+Karar (önerilen):
+1. `rover_survey/behavior_trees/survey_navigate_to_pose.xml`: kurtarma turundaki `BackUp`, `server_name="escape_backup"` ile ve önünde `ClearEntireCostmap` (`local_costmap/clear_entirely_local_costmap`) olarak çalışır.
+2. Birim testi: tarama ağacındaki her `BackUp` kaçış eylemine gider; `escape_backup` eklentisi yüklüdür.
+3. Benimseme ön kayıtlı deneyle (EXP_SURVEY_010) ve sahip onayıyla.
+
+Sonuçlar:
+- Gerçek araçta ölçülmedi. Kaçışın kapısı, gerçek LiDAR'ın kör bölgesinde de aynı kalır.
+
 ## 2026-12-10 — Dar Geçit Kapatma: Dolgulu Gövdenin Geçemeyeceği Açıklıklar Ölümcül (simülasyon, güvenlik zinciri sıkılaştırması)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~17:09: "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"). Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı (0–100, 100 = geçilmez). Kod `develop`'a yalnız EXP_NAV_053 geçerse girer.
