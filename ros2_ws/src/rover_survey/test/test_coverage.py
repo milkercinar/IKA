@@ -207,6 +207,9 @@ def test_goal_margin_covers_the_precise_nav2_goal_tolerance():
     assert POLICY.goal_tolerance_margin_m >= params["precise_goal_checker"]["xy_goal_tolerance"]
     tree = (PKG / "behavior_trees" / "survey_navigate_to_pose.xml").read_text()
     assert 'goal_checker_id="precise_goal_checker"' in tree and "<Spin" not in tree
+    # Survey addendum to ADR 2026-12-10: every backup in the survey tree is the escape one.
+    assert tree.count("<BackUp ") == tree.count('<BackUp server_name="escape_backup"') == 1
+    assert "escape_backup" in nav2["behavior_server"]["ros__parameters"]["behavior_plugins"]
 
 
 def test_keepout_is_a_global_planning_constraint_only():
