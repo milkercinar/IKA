@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-15 06:39
+Son güncelleme: 2026-12-15 09:23
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,11 @@ Son güncelleme: 2026-12-15 06:39
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-15 09:23) — sahip: "durmadan devam et":
+  - **`sim-v0.6` terfi YOK:** EXP_RELEASE_008 1. aşamada `slopes` **7/10** (eşik ≥ 9/10). Dağ, pürüz, kaygan, düzlük ve eşleme 10/10. Kalan aşamalar bilgi için sürüyor.
+  - Düşüşler rampa tepesi ve ayağında: RPP "collision ahead"; EscapeBackUp arkadaki ölümcül hücre yüzünden reddediyor (25° platformunda kalma; 30° ayağında kilit; 15° hedefinde kurtarmaların tükenmesi).
+  - **Muhtemel mekanizma (çevrimdışı):** NAT_008'in 1,4 m'lik sağlam düzlemi tepede yüzeyin altına iniyor; NAT_025'in doğal sırtta bulduğu mekanizmayla aynı. Rampa modelinde NAT_025 adayı (ikinci derece 1,8 m) sahte hücreleri 44 → 3 (25°) ve 178 → 14 (30°) indiriyor.
+  - **Kuyruk** (`v06/chain5.sh`): v0.6 kalanı → **NAT_025** → NAT_026 → SURV010 → NAT_024. Sonrakiler `GO` dosyası bekler (gerekirse aday yeni `develop`'a taşınır). Veri öncesi sıra ekleri `8ef9ad4`.
 - Güncel (2026-12-15 06:39) — sahip: "hepsi tamam ... ilkerin sorusunu halledelim ... durmadan devam et":
   - **Sahip kararları** ("hepsi tamam", ~06:00):
     - `sim-v0.6` liste bütün ölçütleri geçerse `main` + etiket;

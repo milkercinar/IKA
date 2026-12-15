@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-15 06:39 — sahip "hepsi tamam" (3 karar); PR #63 birleştirildi; sim-v0.6 koşuyor
+- Son güncelleme: 2026-12-15 09:23 — sim-v0.6 terfi yok (eğim 7/10); NAT_025 öne alındı; v0.6 kalanı bilgi için koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,11 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-15 09:23) — sahip: "durmadan devam et":
+  - **`sim-v0.6` terfi YOK:** EXP_RELEASE_008 1. aşamada `slopes` **7/10** (eşik ≥ 9/10). Dağ, pürüz, kaygan, düzlük ve eşleme 10/10. Kalan aşamalar bilgi için sürüyor.
+  - Düşüşler rampa tepesi ve ayağında: RPP "collision ahead"; EscapeBackUp arkadaki ölümcül hücre yüzünden reddediyor (25° platformunda kalma; 30° ayağında kilit; 15° hedefinde kurtarmaların tükenmesi).
+  - **Muhtemel mekanizma (çevrimdışı):** NAT_008'in 1,4 m'lik sağlam düzlemi tepede yüzeyin altına iniyor; NAT_025'in doğal sırtta bulduğu mekanizmayla aynı. Rampa modelinde NAT_025 adayı (ikinci derece 1,8 m) sahte hücreleri 44 → 3 (25°) ve 178 → 14 (30°) indiriyor.
+  - **Kuyruk** (`v06/chain5.sh`): v0.6 kalanı → **NAT_025** → NAT_026 → SURV010 → NAT_024. Sonrakiler `GO` dosyası bekler (gerekirse aday yeni `develop`'a taşınır). Veri öncesi sıra ekleri `8ef9ad4`.
 - Güncel (2026-12-15 06:39) — sahip: "hepsi tamam ... ilkerin sorusunu halledelim ... durmadan devam et":
   - **Sahip kararları** ("hepsi tamam", ~06:00):
     - `sim-v0.6` liste bütün ölçütleri geçerse `main` + etiket;

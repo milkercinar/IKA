@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-12-15 06:39–09:23 - sim-v0.6 1. aşama: eğim 7/10, terfi yok; rampa tepesi teşhisi; NAT_025 öne alındı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- EXP_RELEASE_008 1. aşama (09:15): `slopes` 7/10 (≥ 9/10 gerekli) → **terfi yok**. Diğer ×10 parkurlar 10/10.
+- Düşen koşular 3, 9, 10. Hepsi rampa tepesi/ayağında RPP "collision ahead" ve EscapeBackUp'ın arkadaki ölümcül hücreyi reddetmesi. Geçen koşularda ~14, düşenlerde ~28 "Controller patience exceeded" (`v06/slopes_cmp.txt`).
+- Paket öncesi 24/25, sonrası 31/35 (Fisher p = 0,39; tek başına anlamlı değil).
+- Çevrimdışı rampa modeli (`nat025/tools/crest_ramp.py`): 1,4 m düzlem 25°/30° tepelerinde sahte engel üretiyor, NAT_025 adayı neredeyse siliyor.
+- Kuyruk `chain5.sh` (09:20): NAT_025 öne; `chain4` tam PID ile durduruldu, v0.6 koşusu etkilenmedi. Veri öncesi sıra ekleri NAT_025/026, SURV010, NAT_024 (`8ef9ad4`).
+
 ## 2026-12-15 05:50–06:39 - Sahip kararları; İlker'in PR #63'ü denendi ve birleştirildi; İlker'e not
 
 - İnsan sorumlu: Oğuzhan Elmas

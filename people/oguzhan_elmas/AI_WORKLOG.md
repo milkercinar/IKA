@@ -4,6 +4,36 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-15 06:39–09:23 - sim-v0.6 1. aşama: eğim 7/10, terfi yok; rampa tepesi sahte engel teşhisi; NAT_025 öne alındı
+
+- Kayıt durumu: IN_PROGRESS (v0.6 kalan aşamaları bilgi için koşuyor; sonra NAT_025).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bundan sonra durmadan devam et"; "onayımı da bekleme".
+- İstek ve kapsam: `sim-v0.6` listesini değerlendirmek; geçerse onaylı terfi, düşerse nedenini bulmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `f2ea535`; EXP_RELEASE_008 (`ead227b`) 1. aşamadaydı.
+- Ayrıntılı yapılanlar:
+  - 1. aşama sonucu: `slopes` 7/10 (eşik ≥ 9/10) → **ölçüt 1 düştü, `main`/etiket yok**. Dağ, pürüz, kaygan, düzlük, eşleme 10/10.
+  - Düşüş türleri:
+    - koşu 3: 30° ayağında kilit;
+    - koşu 9: 15° platform hedefi 0,41 m'de `ABORTED`;
+    - koşu 10: 25° platformundan inemedi.
+    - Ortak nokta: rampa tepesi ya da ayağında RPP "collision ahead"; EscapeBackUp arkadaki ölümcül hücre yüzünden reddediyor.
+  - Geçmiş karşılaştırma `v06/slopes_cmp.txt`: paket öncesi 24/25, sonrası 31/35 (Fisher p = 0,39).
+  - Çevrimdışı rampa modeli: NAT_008'in 1,4 m düzlemi tepede yüzeyin altına iniyor → sahte engel; NAT_025 adayının ikinci dereceden 1,8 m yüzeyi 44 → 3 (25°), 178 → 14 (30°). Basit model, yalnız yön gösterir.
+  - Kuyruk yeniden sıralandı (`chain5.sh`, 09:20): v0.6 kalanı → NAT_025 → NAT_026 → SURV010 → NAT_024; sonrakiler `GO` dosyası bekler. `chain4` (PID 2165029) tam PID ile durduruldu; v0.6 koşusu (PID 2215225) sürüyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - `8ef9ad4`: EXP_RELEASE_008 (ara sonuç), EXP_TERRAIN_NAT_025/026, EXP_SURVEY_010, EXP_TERRAIN_NAT_024 (veri öncesi sıra ekleri).
+  - Repo dışı: `~/ika_r18_runs/v06/{chain5.sh,slopes_cmp.py,slopes_cmp.txt}`, `~/ika_r18_runs/nat025/tools/crest_ramp.py`, `nat025/crest_ramp.txt`.
+  - Kayıtlar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: contract değişmedi. Terfi yapılmadı (ön kayıt kuralı). Ölçütler değişmedi; yalnız sıra ve bilgi maddesi eklendi.
+- Doğrulama: günlük incelemesi; çevrimdışı rampa modeli; doğrulayıcılar çalıştırılmadı (yalnız belge).
+- Çalıştırılmayanlar: yeni sim koşusu yok (makine v0.6 listesinde); costmap kaydı ile eğim teşhisi.
+- Git teslimi: `8ef9ad4` ve bu kayıtlar doğrudan `develop`'a.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: eğim düşüşleri gerçekten tepe sahte engelinden mi, NAT_025 B gösterecek (×5 düşük güç). Survey akışı (~%15) NAT_025 B'yi düşürebilir.
+- Sonraki adım: v0.6 kalan aşamaları (bilgi) → NAT_025 değerlendirmesi → alınırsa NAT_026/SURV010/NAT_024 adaylarını yeni `develop`'a taşı, `GO` koy → yeni sürüm kaydı.
+
 ## 2026-12-15 05:50–06:39 - Sahip kararları (3); İlker'in PR #63'ü yerli makinede denendi ve `develop`'a birleştirildi; İlker'e not
 
 - Kayıt durumu: COMPLETED (PR #63); Rover Core kuyruğu sürüyor (sim-v0.6 listesi koşuyor).
