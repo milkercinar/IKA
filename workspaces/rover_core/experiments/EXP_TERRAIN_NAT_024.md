@@ -76,6 +76,12 @@ Kuzey hedefi (`b_traverse`) iki durumda da kuzeyden planlanıyor. Tezgâhta uzak
 
 Oğuzhan Elmas: "hepsi tamam, bir de ilkerin bir sorusu var onu halledelim. ondan sonra işimize devam edelim.". Bu, bekleyen kararların 3. maddesinin (`gullies` gölge kuralı) yanıtı: NAT_024 bütün ölçütleri geçerse gölge kuralı değişikliği için ADR, sahip onaylı olarak yazılır ve aday `develop`'a girer. Geçmezse değişiklik yok.
 
+### Ön kayıt değişikliği (2026-12-15 09:21, veriden önce; koşu başlamadı)
+
+- Sıra: `sim-v0.6` listesi → NAT_025 → NAT_026 → EXP_SURVEY_010 → NAT_024 (`~/ika_r18_runs/v06/chain5.sh`). Neden: EXP_RELEASE_008 `slopes` 7/10; NAT_025 rampa tepesindeki sahte engelleri hedefliyor.
+- NAT_025 (ya da bundan önceki bir deney) `develop`'a girerse aday, koşudan önce yeni `develop` üstüne taşınır. Kuyruk bu deney için bir başlatma dosyası (`GO`) bekler; taşıma bittikten sonra konur.
+- Ölçütler değişmez.
+
 ## Sonuç
 
 (koşudan sonra)

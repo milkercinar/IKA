@@ -65,6 +65,12 @@ Survey düzeltmeleri EXP_SURVEY_009 S'de 3/4 ile alınmadı. Düşüş üçünc�
 
 **Sıra:** `sim-v0.6` listesinden (EXP_RELEASE_008) sonra; ardından EXP_SURVEY_010, NAT_025, NAT_024 (`v06/chain4.sh`).
 
+### Ön kayıt değişikliği (2026-12-15 09:21, veriden önce; koşu başlamadı)
+
+- Sıra: `sim-v0.6` listesi → NAT_025 → NAT_026 → EXP_SURVEY_010 → NAT_024 (`~/ika_r18_runs/v06/chain5.sh`). Neden: EXP_RELEASE_008 `slopes` 7/10; NAT_025 rampa tepesindeki sahte engelleri hedefliyor.
+- NAT_025 (ya da bundan önceki bir deney) `develop`'a girerse aday, koşudan önce yeni `develop` üstüne taşınır. Kuyruk bu deney için bir başlatma dosyası (`GO`) bekler; taşıma bittikten sonra konur.
+- Ölçütler değişmez.
+
 ## Sonuç
 
 (koşudan sonra)

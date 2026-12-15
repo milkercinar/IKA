@@ -77,6 +77,13 @@
 - Sıra: `sim-v0.6` listesi → NAT_026 (açıklık 0.15 m + survey düzeltmeleri) → EXP_SURVEY_010 → NAT_025 → NAT_024 (`~/ika_r18_runs/v06/chain4.sh`).
 - NAT_026 ya da EXP_SURVEY_010 `develop`'a girerse aday, koşudan önce yeni `develop` üstüne taşınır. Ölçütler değişmez.
 
+### Ön kayıt değişikliği (2026-12-15 09:21, veriden önce; koşu başlamadı)
+
+- **Sıra:** `sim-v0.6` listesi → **NAT_025** → NAT_026 → EXP_SURVEY_010 → NAT_024 (`~/ika_r18_runs/v06/chain5.sh`; `chain4` 09:20'de durduruldu).
+- **Neden:** EXP_RELEASE_008'de `slopes` 7/10 çıktı. Düşüşler rampa tepesi ve ayağında: RPP "collision ahead", EscapeBackUp arkadaki ölümcül hücre yüzünden reddediyor. Çevrimdışı rampa modelinde (`nat025/tools/crest_ramp.py`, `nat025/crest_ramp.txt`) 1,4 m düzlem 25°/30° tepelerinde sahte engel üretiyor; bu aday neredeyse sıfıra indiriyor.
+- Aday aynı (`032f531`). Ölçütler ve eşikler değişmez.
+- **Yalnız bilgi (eşik değil), eklendi:** B'deki `slopes` koşularında "escape_backup failed" ve "Controller patience exceeded" sayıları (`v06/slopes_cmp.py` ile). EXP_RELEASE_008 ile karşılaştırma için.
+
 ## Sonuç
 
 (koşudan sonra)

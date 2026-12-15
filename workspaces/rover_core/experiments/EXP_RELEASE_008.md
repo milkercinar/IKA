@@ -68,4 +68,44 @@ Oğuzhan Elmas: "hepsi tamam, bir de ilkerin bir sorusu var onu halledelim. onda
 
 ## Sonuç
 
-(koşudan sonra)
+### Ara sonuç: 1. aşama (aşama 2026-12-15 09:15'te bitti; bu not 09:21'de yazıldı)
+
+**Sürüm ölçütü 1 düştü → `sim-v0.6` terfisi yok** (ön kayıt: "Bir ölçüt düşerse terfi yok"). Kalan aşamalar ön kayıttaki gibi sürüyor; yalnız bilgi verirler.
+
+| Parkur ×10 | Sonuç | Eşik | |
+|---|---|---|---|
+| `test_sim_terrain_slopes` | **7/10** | ≥ 9/10 | **düştü** |
+| `test_sim_terrain_mountain` | 10/10 | ≥ 9/10 | geçti |
+| `test_sim_terrain_rough` | 10/10 | ≥ 9/10 | geçti |
+| `test_sim_terrain_slippery` | 10/10 | ≥ 9/10 | geçti |
+| `test_sim_terrain_plain` | 10/10 | ≥ 9/10 | geçti |
+| `test_sim_mapping` | 10/10 | ≥ 9/10 | geçti |
+
+Aday `ead227b`; günlük `~/ika_r18_runs/v06/s1/test_sim_terrain_slopes/{3,9,10}.log`. Üç düşüş, üç farklı yerde:
+- **Koşu 3:** e) 30° hedefinden sonra araç 30° şeridinin doğu ayağında kaldı (dünya 27,2; 13,0). d) ayak hedefi 30 s'de `ABORTED` oldu: RPP "collision ahead", EscapeBackUp "newly covered lethal ... behind" diyerek iki kez reddetti.
+- **Koşu 9:** a) 15° platform hedefi `ABORTED` oldu, araç hedefe 0,41 m'de platformun üstündeydi (eşik 0,6 m). Hedefin yakınında RPP "collision ahead" → kurtarmalar tükendi. EXP_RELEASE_006'da (`v05/s1` koşu 7, paketten önce) aynı tür bir kez görülmüştü.
+- **Koşu 10:** c) ile 25° platformuna çıktıktan sonra e) 37 s'de düştü, araç platformdan inemedi. d) ayak hedefi de düştü, en yüksek z 1,12 m. EscapeBackUp 5 kez reddetti: arkada ölümcül hücre 0,6 m'de, doğu iniş rampasının tepesinde.
+
+**Geçmişle karşılaştırma** (`~/ika_r18_runs/v06/slopes_cmp.txt`):
+- Paketten önce (`v05`, `v05b`, `nav068`): 24/25.
+- Paketten sonra (NAT_016/017/020/022/023 B, bu liste): 31/35.
+- Düşen dört koşunun üçünde (buradakiler) "Controller patience exceeded" ~28 kez; geçen koşularda ~14.
+- Fark tek başına anlamlı değil (Fisher kesin testi, iki yönlü p = 0,39). Ama ortak yer belli: **rampa tepesi ve ayağı**.
+
+**Muhtemel mekanizma (çevrimdışı, kanıt değil):** NAT_008'deki sağlam yerel düzlem (1,4 m) bir tepeye kırılan rampada yüzeyin altına iniyor. Sağlam geçiş tepe hücrelerini "taş üstü" sayıp attığı için düzlem daha da iniyor. Bu, NAT_025'in doğal sırtlarda bulduğu mekanizmayla aynı. Yapay rampa yüksekliğinde (`~/ika_r18_runs/nat025/tools/crest_ramp.py`, 20 harita, hücre başına gürültü σ):
+
+| Rampa | Gürültü σ | Yalnız eğim sınırlı | `develop` düzlem 1,4 m | NAT_025 ikinci derece 1,8 m |
+|---|---|---|---|---|
+| 25° | 0,03 | 0 | 4 | 0 |
+| 25° | 0,04 | 0 | 44 | 3 |
+| 30° | 0,03 | 0 | 60 | 0 |
+| 30° | 0,04 | 0 | 178 | 14 |
+
+Sahte engel hücreleri rampa tepesinde ve ayağında. Model basit: gürültü hücre başına bağımsız, voksel oylaması yok. Bu yüzden yalnız yön gösterir.
+
+**Ne yapılıyor:**
+- Kuyruk değişti: bu listeden sonra hemen NAT_025, ardından NAT_026 → EXP_SURVEY_010 → NAT_024 (`~/ika_r18_runs/v06/chain5.sh`, 09:20; `chain4` durduruldu).
+- NAT_025 B'deki `slopes` ×5 bu düşüşlere bakar.
+- Sonraki sürüm denemesi yeni bir EXP_RELEASE kaydıyla yapılır. Bu kayıt değişmez.
+
+(Kalan aşamalar bitince tam sonuç aşağıya eklenir.)

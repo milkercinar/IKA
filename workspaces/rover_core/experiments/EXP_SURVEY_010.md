@@ -63,6 +63,12 @@ Değişmeyenler:
 - **Aday** `c77b2fe` = `bd56b5e` + `fecb6ae` (geri çıkış mesafeleri sıfırdan tam adımlarla; EXP_SURVEY_009 C koşu 2'nin `reverse_refused` hatası). Ölçütler aynı.
 - NAT_026 alınırsa aday, koşudan önce yeni `develop` üstüne taşınır (açıklık 0.15 m dahil). Bu da ölçütleri değiştirmez.
 
+### Ön kayıt değişikliği (2026-12-15 09:21, veriden önce; koşu başlamadı)
+
+- Sıra: `sim-v0.6` listesi → NAT_025 → NAT_026 → EXP_SURVEY_010 → NAT_024 (`~/ika_r18_runs/v06/chain5.sh`). Neden: EXP_RELEASE_008 `slopes` 7/10; NAT_025 rampa tepesindeki sahte engelleri hedefliyor.
+- NAT_025 (ya da bundan önceki bir deney) `develop`'a girerse aday, koşudan önce yeni `develop` üstüne taşınır. Kuyruk bu deney için bir başlatma dosyası (`GO`) bekler; taşıma bittikten sonra konur.
+- Ölçütler değişmez.
+
 ## Sonuç
 
 (koşudan sonra)
