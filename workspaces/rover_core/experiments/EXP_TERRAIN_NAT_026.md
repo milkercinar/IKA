@@ -74,3 +74,10 @@ Survey düzeltmeleri EXP_SURVEY_009 S'de 3/4 ile alınmadı. Düşüş üçünc�
 ## Sonuç
 
 (koşudan sonra)
+
+### Ara sonuç: B geçti (2026-12-15 22:16)
+
+- Koşu 17:38–22:15, aday `3a52d5e` (`~/ika_r18_runs/nat026/b/runs.tsv`). Bütün ×5'ler 5/5 (`slopes` dahil), hendek zarfla 3/3, `test_sim_survey` geçti, `colorized_points`, `navigation`, `hazard` geçti, `ramp_over` 2/2, `nav_escape` 2/2.
+- Bilgi: `slopes` sabır aşımı 14–18 / koşu (NAT_025: 13–21; v0.6 geçenler 13–14). Bu adayda ikinci derece yüzey yok; NAT_025'teki 5/5 de büyük olasılıkla modelden değil.
+- A ve W (17 koşu) 22:15'te başladı.
+
