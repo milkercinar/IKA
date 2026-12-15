@@ -616,8 +616,12 @@ def back_out_plan(here, line_yaw: float, back: float, reverse_ok_fn, spin_ok_fn,
     B, test_sim_survey r13-pillar; the rear corner of the straight back-out left the strip).
     """
     def longest(pose) -> float:
+        # The full back-out, then whole steps from zero: steps counted down from back
+        # skipped them (2.05 m tried 0.15 and 0.05 but never 0.10, and a 0.10 m back-out
+        # that fitted ended 'reverse_refused'; EXP_SURVEY_009 C run 2, r13-box-small).
         c, s = math.cos(pose[2]), math.sin(pose[2])
-        for d in np.arange(back, 0.0, -step):
+        whole = int(math.floor(back / step + 1e-9))
+        for d in [back] + [k * step for k in range(whole, 0, -1) if k * step < back - 1e-9]:
             if reverse_ok_fn(pose, (pose[0] - d * c, pose[1] - d * s, pose[2])):
                 return float(d)
         return 0.0
