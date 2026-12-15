@@ -116,6 +116,8 @@ Araç: `~/ika_r18_runs/nat026/tools/tiltspots.py`. Her durdurmanın konumu, onda
 **Okuma:**
 - İkisi taşlı dik zeminde: taş, eğime 4–7° ekliyor.
 - Biri 25°'lik yamaçta yana gidiş. Bu yan eğim tipi bir tehlike; planlayıcı onu seçiyor, çünkü eğim maliyeti 18–27° arasında düz (hep 99; NAT_005 notu).
-- Kademeli yamaç maliyeti (NAT_022, `e86dc91`: 18–27° arası 84 → 98) tam bunu hedefliyordu. Ama doğal arazide hiç sınanmadı: NAT_022 B aşamasında adaydan bağımsız bir tarama `reverse_refused`'u ile düştü, A koşulmadı.
+- Kademeli yamaç maliyeti (`feature/nav-graded-flank` `e86dc91`: 18–27° arası 84 → 98) bunu hedefliyordu. Çevrimdışı tezgâhta NavFn'in `hills` dönüş rotasını değiştirmedi (yumuşak alternatif yoktu); hiç koşulmadı (STATUS 12-14).
+- **Düzeltme (2026-12-16 02:54):** bu bölümün ilk yazımında "NAT_022 B'de tarama `reverse_refused` ile düştü, A koşulmadı" demiştim. Bu yanlış. Commit iletisi "NAT_022 candidate" dese de NAT_022 başka bir adayı sınadı: NAT_021'in NavFn merkez adayı `3f7ef0e`.
+- Bu durdurmalar için yan yamaç bilgisi yine de gerekli. Ama düz maliyet NavFn'de rotayı tek başına değiştirmiyor; yönü de bilen bir maliyet gerekebilir (ör. Smac durum kafesi ile yuvarlanma maliyeti).
 
-**Sonraki aday önerisi** (ayrı ön kayıt gerekir): tarama düzeltmesi (EXP_SURVEY_012) alındıktan sonra, kademeli yamaç maliyetini `develop` ile eşzamanlı tabanla karşılaştıran bir deney. Ölçütler: A8 durdurma sayısı ve A1 ikisi için de aynı tohumlarda.
+**Sonraki aday önerisi** (ayrı ön kayıt gerekir): önce taşlı dik zemin. Taş eğime 4–7° eklediği için dik hücrelerde taş ve yükselti eşiği eğimle birlikte değerlendirilebilir. Sonra yan eğim için yön bilen bir maliyet. İkisi de `develop` ile eşzamanlı tabanla, aynı tohumlarda.
