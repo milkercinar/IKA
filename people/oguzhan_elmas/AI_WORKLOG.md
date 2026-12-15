@@ -4,6 +4,34 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-15 23:27 – 2026-12-16 02:35 - SURV010 sonucu: alınmadı; NAT_024 başladı
+
+- Kayıt durumu: IN_PROGRESS (NAT_024 koşuyor; sonra SURV011, diagw, NET_002).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: SURV010'u (tarama ağacında `EscapeBackUp` + geri çıkış adım düzeltmesi) ön kayıtlı ölçütlerle değerlendirmek; kuyruğu sürdürmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `f946587`; SURV010 23:26'dan beri koşuyordu.
+- Ayrıntılı yapılanlar:
+  - SURV010 (23:26–02:32):
+    - E1 `test_sim_survey` 5/6. Koşu 6 `r13-pillar` `hole_reverse_refused 1`.
+    - E2 3/3, E3 6/6, E4 3/3, gövde yasak bölgede 0.
+    - **Alınmadı**; ikinci deneme yok, çünkü düşüş altyapı hatası değil.
+  - Düşüş incelemesi:
+    - Sondaj 338° yönünde ~3,4 m sürdü, uçta yön 26,7° saptı.
+    - 1,85 m geri çıkışın ilk 0,1 m adımı sol arka köşede taranmamış 1 hücreye giriyordu; çizgiye dönüş de reddedildi.
+    - Survey %100 `completed` bitti, gövde taranmamış yere girmedi.
+  - Bilgi: düz `BackUp` "Collision Ahead" 0 (eskiden 76), `EscapeBackUp` çıkışı 0, çizgiye dönüş 29, kısaltma 3, box-small 6/6 tamamlandı.
+  - `nat024/GO` 02:33; NAT_024 `5303c7a` ile başladı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_SURVEY_010.md` (Sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: contract değişmedi. ADR eki (sahip kabul etmişti, kabul bu deneyin geçmesine bağlıydı) uygulanmadan bekliyor.
+- Doğrulama: `surv010/run.log`, `e/runs.tsv`, `e/test_sim_survey/6.log` (ret satırı ve test iddiası).
+- Çalıştırılmayanlar: ikinci deneme (kural gereği). Hata ayıklama dökümü yok (bu deney `SURVEY_DEBUG_DIR` açmadan koştu).
+- Git teslimi: kayıtlar doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: `reverse_refused` dört ayrı alt türle tekrar ediyor. Survey tamamlansa da test her seferinde düşüyor, bu yüzden aday ve sürüm kabullerini rastgele bloke ediyor.
+- Sonraki adım: izden geri çıkış adayı (sondajın kendi izini geriye izleme) tasarlanıp birim testleriyle ön kaydedilecek; NAT_024 sonucu.
+
 ## 2026-12-15 17:46–23:27 - NAT_026 sonucu: B geçti, A/W'de alınmadı; SURV010 başladı
 
 - Kayıt durumu: IN_PROGRESS (SURV010 koşuyor; sonra NAT_024, SURV011, diagw, NET_002).

@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-15 23:27 – 2026-12-16 02:35 - SURV010 alınmadı (pillar `reverse_refused`); NAT_024 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- SURV010 sonucu: E1 5/6, düşen koşu 6 (`r13-pillar`). Sondaj ucunda yön sapması 26,7° (dönüş sınırı 20°), dönüş de reddedildi. E2–E4 geçti; düz `BackUp` çarpışma 0, box-small 6/6.
+- `reverse_refused`'un dördüncü alt türü bu. Kök neden düz geri çıkış; adayı izden geri çıkış.
+- `nat024/GO` 02:33; NAT_024 `5303c7a` ile başladı (aday taşınmadı, `develop` değişmedi).
+
 ## 2026-12-15 17:46–23:27 - NAT_026: B geçti, A/W'de alınmadı; SURV010 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas

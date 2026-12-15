@@ -71,4 +71,30 @@ Değişmeyenler:
 
 ## Sonuç
 
-(koşudan sonra)
+**Koşu:** 2026-12-15 23:26:36 – 2026-12-16 02:32:12, aday `c77b2fe`, `~/ika_r18_runs/surv010/e/`.
+
+| Ölçüt | Sonuç | Durum |
+|---|---|---|
+| E1 `test_sim_survey` ×6 | 5/6 `PASSED`; koşu 6 `FAILED` (`r13-pillar`, `hole_reverse_refused 1`) | **düştü** |
+| E1 "body in keep-out after reaction" > 0 | 0 koşu | geçti |
+| E2 `test_sim_survey_lidar` ×3 | 3/3 | geçti |
+| E3 faults, battery, detector_silence, localization, gateway_survey, hazard | 6/6 | geçti |
+| E4 `test_sim_terrain_hazard_approach` ×3 | 3/3 | geçti |
+
+**Karar: aday `develop`'a girmez.** ADR eki (tarama ağacında `EscapeBackUp`) sahip tarafından kabul edilmişti; kabulü bu deneyin geçmesine bağlıydı. Ek uygulanmadan bekliyor. İkinci deneme yok: düşüş bir altyapı hatası değil.
+
+**Bilgi (ölçüt değil):**
+- Düz `BackUp` "Collision Ahead - Exiting DriveOnHeading": **0** (eski 8 düşen koşuda 76 kez).
+- "Exiting EscapeBackUp": 0.
+- Çizgiye dönüş: 29. Geri çıkış kısaltma: 3.
+- `r13-box-small` 6/6 `completed`, ilerleme %100. Üçüncü düşüş türü (kutu dibi kilidi) görülmedi.
+- `r13-box-large` 5 koşuda `partial` (testin kabul ettiği sonuç), 1 koşuda `completed`.
+- Survey süreleri 1357–1507 s.
+
+**Düşüşün nedeni (koşu 6, `r13-pillar`, delik geçişi 1 sondaj 3):**
+- Sondaj (0.64, −2.13) noktasından 338° yönünde ~3.4 m sürdü. Araç çizginin üstünde (3.77, −3.33) noktasında durdu, ama yönü çizgiden **26.7°** saptı.
+- 1.85 m geri çıkış reddedildi: ilk 0.1 m adım, sol arka köşede (gövde çerçevesi u −0.66, v 0.35 m) ne taranmış ne de aracın kendi izi olan 1 hücreye giriyordu.
+- Çizgiye geri dönüş de reddedildi (yerinde dönüş taranmamış yeri süpürüyordu). `back_out_plan` zaten en fazla 0.35 rad (20°) dönüşü deniyor.
+- Survey yine %100 ilerlemeyle `completed` bitti, gövde taranmamış yere girmedi. Ret güvenli davranış; düşüşün tek nedeni testin "hiç `reverse_refused` olmasın" koşulu.
+- Bu, `reverse_refused`'un dördüncü alt türü: büyük yön sapması + dönüşün de sığmaması. Önceki üç alt tür (`228edcd`: dönüş yok, NAT_022: kazanç eşiği, `fecb6ae`: adım sayımı) ayrı ayrı düzeltilmişti.
+- Kök neden düz geri çıkış. Araç eğri bir izle ilerleyip ucunda saparsa, düz geri gidiş izin dışına taşar. Kalıcı çözüm adayı: sondajın kendi izini geriye doğru izlemek (izden geri çıkış). Bunun için ayrı bir deney ön kaydı gerekiyor.

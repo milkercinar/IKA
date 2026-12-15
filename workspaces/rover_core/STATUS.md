@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-15 23:27
+Son güncelleme: 2026-12-16 02:35
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,11 @@ Son güncelleme: 2026-12-15 23:27
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-16 02:35):
+  - **SURV010 alınmadı:** E1 `test_sim_survey` 5/6. Koşu 6 `r13-pillar`'da `reverse_refused` çıktı: sondaj ucunda yön çizgiden 26,7° saptı, düz geri çıkış da çizgiye dönüş de taranmamış yere taşıyordu. Survey yine %100 bitti, ret güvenli davranıştı.
+  - E2 3/3, E3 6/6, E4 3/3 geçti. Düz `BackUp` "Collision Ahead" 0 kez (eskiden 76). `r13-box-small` 6/6 tamamlandı, kutu dibi kilidi görülmedi.
+  - `EscapeBackUp` ADR eki uygulanmadan bekliyor. Kalıcı çözüm adayı: sondajın kendi izinden geri çıkış (ayrı ön kayıt gerekiyor).
+  - Kuyruk: NAT_024 (`5303c7a`) 02:33'te başladı → SURV011 → diagw → NET_002.
 - Güncel (2026-12-15 23:27):
   - **NAT_026 alınmadı:** B geçti ama A1 16/30 (eşik 19), A2 zirve 4/6 (eşik 5), A8 iki koşuda 28,2–28,3° (eşik 28,0°). A6, A9 (küçük taş takılması 0), W2 4/12 geçti.
   - Önceki serilerde aynı A dizisi 16–22/30 ve 0–2 eşik değmesi veriyor: eşikler dağılımın ortasında, tek seri ayırt edemiyor. Sonraki ön kayıtlarda eşzamanlı taban ya da uzun seri gerekecek.
