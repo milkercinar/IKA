@@ -80,4 +80,33 @@ Kural gevşemiyor, tepki sıkılaşıyor. S ölçütleri aynı.
 
 ## Sonuç
 
-(koşudan sonra)
+### Aşama S (`cdc1d46`; 01:23:56 – 03:54:26) — **düştü, aday `develop`'a girmiyor**
+
+| Ölçüt | Sonuç | |
+|---|---|---|
+| S1 `test_sim_survey` ×4 → 4/4, `reverse_refused` yok | **3/4**; `reverse_refused` 0 | düştü |
+| S2 `test_sim_survey_lidar` ×5 → ≥ 4/5 | 5/5 | geçti |
+| S3 faults, battery, detector_silence, localization, gateway_survey, hazard | 6/6 | geçti |
+| S4 `test_sim_terrain_hazard_approach` ×3 → ≥ 2/3 | 2/3 | geçti |
+
+**S1 düşüşü (koşu 2):** `r13-box-small` görevi `partial` (`PARTIAL_UNSCANNED_OR_UNREACHABLE`) bitti; test `completed` bekliyor. Sıra:
+
+1. Delik geçişi 1, sondaj 8/9 (10.45, 0.34, 247°) başarılı.
+2. Geri çıkış 1.11 → 0.11 m'ye kısaldı (taranmış zemin / kendi iz kuralı).
+3. Sondaj 9/9 (9.98, 0.36) ve iki tekrar geçişi "RPP detected collision ahead → Controller patience exceeded" ile düştü. BackUp da "Collision Ahead" ile çıktı.
+4. Sonuç: `hole_not_reached 3`, 0.6 m² rotayla ulaşılamaz.
+
+Bu kip adaya özgü görünmüyor. Aynı `box-small partial` düşüşü `develop` benzeri koşularda iki kez daha görülmüş: `v04c/s2` koşu 1 (`hole_not_reached 21`) ve `diag020` survey koşu 3 (`hole_not_reached 10`). Ancak ön kayıt kesin: S1 düştü, aday girmiyor.
+
+**S4 düşüşü (koşu 1):** `s_south_of_pit` hedefi iptal (6 ≠ 4). Bu bilinen aralıklı hata `nat016`, `nat017` B ve `nav049` koşularında da var.
+
+**Bilgi satırları** (koşu 1–4):
+- "back onto the probe line": 4 / 6 / 3 / 7. Düzeltmenin yeni dalı gerçekten çalışıyor; `reverse_refused` 0.
+- "probe shortened": 12 / 5 / 8 / 5.
+- survey süresi: 1522 / 1515 / 1652 / 1369 s.
+
+**Sonraki:** düzeltme birim testiyle kanıtlı ve S1'deki düşüş başka bir kipten geliyor. Tekrar denemek için yeni ve daha çok koşulu bir ön kayıt gerekir (en az ×8). Bu sürüm denemesinden (EXP_RELEASE_008) sonraya bırakıldı.
+
+### Aşama C (`623e2b6`; 03:54:26'da başladı)
+
+S düştüğü için ön kayda göre açıklık 0.15 m bu deneyle `develop`'a girmez. C yalnız bilgi için koşuyor (0.15 m'de "body in keep-out after reaction" ölçümü). Sonucu buraya eklenecek.
