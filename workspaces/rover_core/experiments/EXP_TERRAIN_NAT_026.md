@@ -102,3 +102,20 @@ A3, A4, A7 hesaplanmadı (karar A1/A2/A8 ile belli).
 
 **Sonraki:** ön kayıt sırasıyla EXP_SURVEY_010 kendi adayıyla (`c77b2fe`, taşınmadan) 23:26'da başladı. Doğal arazi ölçütlerinin gücü için sonraki ön kayıtlarda eşzamanlı taban (aynı gece `develop`) ya da daha uzun seri gerekecek.
 
+
+## Ek inceleme (2026-12-16 02:53, Oğuzhan Elmas): A8 devrilme durdurmaları
+
+Araç: `~/ika_r18_runs/nat026/tools/tiltspots.py`. Her durdurmanın konumu, ondan önceki son 5 s'lik poz örneğinden alındı (en fazla ~1–2 m kayabilir). Zemin eğimi 2 m'lik tabanla dünya ızgarasından hesaplandı.
+
+| Koşu | Durdurma | Konum (yaklaşık) | Zemin eğimi | Not |
+|---|---|---|---|---|
+| `hills` 3 | roll −28.1° | (−19.3, 8.9) | 25.0° | Yan geçiş. Aynı nokta `hills` 1'de de en dik yer (27.6°, durmadan). |
+| `hills` 3 | pitch 28.1° (iniş) | (−12.6, −0.1) | 20.9° | 1.3 m'de 0.20 m'lik taş var. |
+| `mountain` 1 | pitch −28.0° (tırmanış) | (155.1, 12.7), zirveye yakın | ölçülemedi (ızgara eşlemesi) | 0.9 m'de 0.16 m'lik taş var. |
+
+**Okuma:**
+- İkisi taşlı dik zeminde: taş, eğime 4–7° ekliyor.
+- Biri 25°'lik yamaçta yana gidiş. Bu yan eğim tipi bir tehlike; planlayıcı onu seçiyor, çünkü eğim maliyeti 18–27° arasında düz (hep 99; NAT_005 notu).
+- Kademeli yamaç maliyeti (NAT_022, `e86dc91`: 18–27° arası 84 → 98) tam bunu hedefliyordu. Ama doğal arazide hiç sınanmadı: NAT_022 B aşamasında adaydan bağımsız bir tarama `reverse_refused`'u ile düştü, A koşulmadı.
+
+**Sonraki aday önerisi** (ayrı ön kayıt gerekir): tarama düzeltmesi (EXP_SURVEY_012) alındıktan sonra, kademeli yamaç maliyetini `develop` ile eşzamanlı tabanla karşılaştıran bir deney. Ölçütler: A8 durdurma sayısı ve A1 ikisi için de aynı tohumlarda.
