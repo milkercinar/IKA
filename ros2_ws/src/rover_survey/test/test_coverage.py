@@ -499,6 +499,20 @@ def test_short_back_out_still_turns_back_onto_the_line():
     assert coverage.back_out_plan(here, 0.0, 0.15, blocked, spin_ok) == (None, 0.0)
 
 
+def test_back_out_tries_whole_steps_from_zero():
+    """EXP_SURVEY_009 C run 2 (r13-box-small): a 2.05 m back-out was tried at 2.05, 1.95 ...
+    0.15, 0.05 m; 0.10 m fitted (the refusal diagnosis found no blocking cell for it) but
+    was never tried, and 0.05 m is no back-out, so the probe ended 'reverse_refused'."""
+    here = (4.5, 2.0, 0.0)
+    fits = lambda limit: (lambda pose, target: math.hypot(target[0] - pose[0], target[1] - pose[1]) <= limit + 1e-9)  # noqa: E731
+    never = lambda pose, yaw: False  # noqa: E731
+    assert coverage.back_out_plan(here, 0.0, 2.05, fits(0.12), never) == (None, pytest.approx(0.10))
+    assert coverage.back_out_plan(here, 0.0, 2.05, fits(1.0), never) == (None, pytest.approx(1.0))
+    assert coverage.back_out_plan(here, 0.0, 2.05, fits(3.0), never) == (None, pytest.approx(2.05))
+    assert coverage.back_out_plan(here, 0.0, 0.15, fits(0.12), never) == (None, pytest.approx(0.10))
+    assert coverage.back_out_plan(here, 0.0, 2.05, fits(0.05), never) == (None, 0.0)
+
+
 def test_in_place_turn_only_sweeps_scanned_ground_or_the_track():
     grid = EvidenceGrid(FIELD, POLICY)
     probe_strip(grid, (1.0, 2.0, 0.0), 3.5)
