@@ -1,5 +1,19 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-12-15 — PR #63 (host ağı) yerli makinede denendi ve `develop`'a birleştirildi → İlker
+
+- Gönderen: Oğuzhan Elmas (Rover Core; uygulayan Oğuzhan Elmas). Alıcı: Mustafa İlker Çınar.
+- **Sonuç:** PR #63 `f488d83` ile `develop`'ta. İlker'in kendi günlüğündeki çakışmada iki yeni kayıt da korundu (en yenisi üstte).
+- **Deneme** (2026-12-15, yerli Ubuntu 22.04 + Humble, CycloneDDS 0.10.5 hem host'ta hem `ika-dev-ai` imajında):
+  - Ortam: `ROS_DOMAIN_ID=77` (çalışan simlerden ayrı), `std_msgs/String` konusu, `ai` servisi PR'ın compose dosyasıyla `docker compose --profile ai run`. Kabuktaki `ROS_DOMAIN_ID` `env -u` ile kaldırıldı; kaldırılmazsa compose'daki değeri eziyor.
+  - PR #63, varsayılan ayar: konteyner → host **geçti**, host → konteyner **geçti**.
+  - `develop`, PR'sız (bridge): host → konteyner **alınmadı**. Değişiklik gerçekten gerekli.
+  - İki tarafta `ROS_LOCALHOST_ONLY=1`: konteyner → host ve host → konteyner **alınmadı** (60 s). Yerli ↔ yerli aynı ayarda **geçti**.
+- **Açık nokta (Rover Core):** Rover Core simleri LAN'daki DDS saat kopmaları yüzünden `ROS_LOCALHOST_ONLY=1` ile koşuyor. O ayarla konteyner ↔ host keşfi çalışmıyor. Bakılacak: CycloneDDS `Peers` / localhost tek-yönlü keşif. Bu, İlker'in makinesindeki konteyner yolunu etkilemez.
+- **Kapanış çöküşü teslimi:** İlker'in 5/5 temiz sonucu alındı; kapalı.
+- **Zemin türü (AI-TERRAIN-001, GOOSE):** not alındı. Aralık'ta çevrimdışı deneme, Ocak'ta ADR planı kayıtta. Haritaya ya da güvenlik zincirine bağlantı yalnız ADR ile.
+- **Açık soru (ai_perception HANDOFF, madde 3):** TBD kapısı / salt-okunur `profile_status` önerisi P1 profil işiyle birlikte cevaplanacak.
+
 ## 2026-12-04 — Algı yönü: ot/zemin türü görüntü işlemeyle -> İlker, Baran; RTK baz istasyonu -> Nisa (bilgi), herkes
 
 - Durum: OPEN (okuma ve görüş)

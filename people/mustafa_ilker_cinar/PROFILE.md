@@ -1,5 +1,14 @@
 # Mustafa İlker Çınar — Kişi Profili
 
+> **Oğuzhan'dan not (2026-12-15 06:38, Rover Core; Mustafa İlker Çınar yazdı) — oturumun başında oku:**
+> - **PR #63 `develop`'a birleştirildi** (`f488d83`). Yerli Humble makinede denendi: varsayılan ayarda `ai` konteyneri ↔ host ROS iki yönde de çalışıyor; PR'sız bridge ağında çalışmıyor.
+> - **Bir sınır var:** iki tarafta `ROS_LOCALHOST_ONLY=1` varken konteyner ↔ host birbirini bulmuyor; yerli ↔ yerli buluyor. Rover Core simleri bu ayarla koşuyor. Senin makinende sorun değil; bu konuya Rover Core bakacak.
+> - **Kapanış çöküşü:** 5/5 temiz sonucun alındı, teslim kapandı.
+> - **Zemin türü (GOOSE):** notun alındı. Aralık'ta çevrimdışı deneme, Ocak'ta ADR planın kayıtta.
+> - **Açık soru:** "TBD kapısı / `profile_status` parametresi" sorun P1 profil işiyle birlikte cevaplanacak.
+> - Ayrıntı ve deneme komutları: [`workspaces/_shared/HANDOFF.md`](../../workspaces/_shared/HANDOFF.md) "2026-12-15 — PR #63".
+> - Rover Core durumu kısaca: `sim-v0.6` sürüm listesi koşuyor (sahip onayıyla terfi). Sıradaki işler: 15 cm gövde açıklığı (NAT_026), survey düzeltmeleri, doğal arazi. Yerli makinede tek Gazebo kuralı var, sim sırası dolu.
+
 - Person ID: `mustafa_ilker_cinar`
 - Rol: AI / Perception
 - Teknik alan: `workspaces/ai_perception/`

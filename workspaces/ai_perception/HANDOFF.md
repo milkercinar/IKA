@@ -20,7 +20,7 @@
 
 ### 2026-12-03 - AI konteyneri host ağında + algılama sim/real profil anahtarları -> Rover Core (P1/P2)
 
-- Status: OPEN (inceleme)
+- Status: OPEN (kısmen). (1) host ağı yerli makinede doğrulandı ve `develop`'a birleştirildi (`f488d83`, 2026-12-15; ayrıntı ve `ROS_LOCALHOST_ONLY=1` sınırı: `_shared` HANDOFF 2026-12-15). (2) anahtar listesi ve (3) TBD kapısı P1 profil işini bekliyor.
 - Gönderen: Mustafa İlker Çınar (AI-PLATFORM-001; Mustafa İlker Çınar ile)
 - Beklenen alıcı: Oğuzhan Elmas (Docker/platform, P1/P2)
 - Görev sahibi: Mustafa İlker Çınar (AI anahtarları), Oğuzhan Elmas (iskelet, doğrulayıcı)

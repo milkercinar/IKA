@@ -2,7 +2,7 @@
 
 ## 2026-12-15 — Sıkışmadan Kaçış Eki: Tarama Ağacında da `EscapeBackUp` (simülasyon, kurtarma davranışı)
 
-Status: Proposed (ekip, 2026-12-15 04:04). Sahip onayı bekliyor. Deney: EXP_SURVEY_010, aday `feature/survey-escape-backup` `bd56b5e`. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; yeni konu yok.
+Status: Accepted (Oğuzhan Elmas, 2026-12-15 ~06:38: "hepsi tamam, bir de ilkerin bir sorusu var onu halledelim. ondan sonra işimize devam edelim." — bekleyen üç kararın yanıtı; bu ek 2. maddeydi). Taslak: ekip. Benimseme yine EXP_SURVEY_010 ölçütleriyle: geçerse `develop`'a girer.
 
 **Sade özet (Oğuzhan için):**
 - **Sorun:** tarama görevinde (`r13-box-small`) araç bir sondajın sonunda kutunun dibinde kalabiliyor. Tarama ağacı hâlâ Nav2'nin düz geri gitmesini kullanıyor. Bu hareket, gövde durduğu yerde "geçilmez" bir hücreye değiyorsa hiç başlamıyor ("Collision Ahead"). Araç kalıyor ve tarama `partial` bitiyor.

@@ -62,6 +62,10 @@ Kodda v0.5'ten bu yana değişiklik olduğu için EXP_RELEASE_007'nin 5. maddesi
 - Ubuntu 22.04.5, yerli Humble; `IKA_SIM_NATIVE=1`; `ROS_LOCALHOST_ONLY=1`.
 - Betik `~/ika_r18_runs/v06/run.sh`, `IKA-wt-lock` (ayrık HEAD, tam derleme).
 
+### Sahip kararı (2026-12-15 ~06:38, veriden bağımsız; ölçütler değişmedi)
+
+Oğuzhan Elmas: "hepsi tamam, bir de ilkerin bir sorusu var onu halledelim. ondan sonra işimize devam edelim.". Bu, bekleyen kararların 1. maddesinin yanıtı: **liste bütün ölçütleri geçerse `main` hızlı ileri alınır ve `sim-v0.6` etiketi konur.** Bir ölçüt düşerse terfi yok (aynen).
+
 ## Sonuç
 
 (koşudan sonra)

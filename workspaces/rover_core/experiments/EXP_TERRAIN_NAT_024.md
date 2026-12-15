@@ -72,6 +72,10 @@ Kuzey hedefi (`b_traverse`) iki durumda da kuzeyden planlanıyor. Tezgâhta uzak
 - Sıra: `sim-v0.6` listesi → NAT_026 (açıklık 0.15 m + survey düzeltmeleri) → EXP_SURVEY_010 → NAT_025 → NAT_024 (`~/ika_r18_runs/v06/chain4.sh`).
 - NAT_026 ya da EXP_SURVEY_010 `develop`'a girerse aday, koşudan önce yeni `develop` üstüne taşınır. Ölçütler değişmez.
 
+### Sahip kararı (2026-12-15 ~06:38; ölçütler değişmedi)
+
+Oğuzhan Elmas: "hepsi tamam, bir de ilkerin bir sorusu var onu halledelim. ondan sonra işimize devam edelim.". Bu, bekleyen kararların 3. maddesinin (`gullies` gölge kuralı) yanıtı: NAT_024 bütün ölçütleri geçerse gölge kuralı değişikliği için ADR, sahip onaylı olarak yazılır ve aday `develop`'a girer. Geçmezse değişiklik yok.
+
 ## Sonuç
 
 (koşudan sonra)
