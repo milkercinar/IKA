@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-15 17:46–23:27 - NAT_026: B geçti, A/W'de alınmadı; SURV010 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAT_026 B: hepsi geçti (survey dahil). A1 16/30, A2 4/6, A8 iki koşu ≥ 28° → alınmadı. A9 geçti (0,15 m açıklıkla küçük taş takılması yok).
+- Önceki 14 seride A1 16–22/30: eşik gücü yetersiz; not EXP doc'ta.
+- SURV010 23:26'da kendi adayıyla başladı. Taşıma provası (NAT_026 + `bd56b5e`, + `5303c7a`) temizdi; gerek kalmadı.
+
 ## 2026-12-15 17:38–17:46 - Ağ kopması kök nedeni; tarama tanısı ve NET_002 ön kayıtları; kuyruk sıralandı
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-15 17:46 — EXP_RELEASE_008 bitti (terfi yok); NAT_025 koşuyor (chain6)
+- Son güncelleme: 2026-12-15 23:27 — EXP_RELEASE_008 bitti (terfi yok); NAT_025 koşuyor (chain6)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,10 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-15 23:27):
+  - **NAT_026 alınmadı:** B geçti ama A1 16/30 (eşik 19), A2 zirve 4/6 (eşik 5), A8 iki koşuda 28,2–28,3° (eşik 28,0°). A6, A9 (küçük taş takılması 0), W2 4/12 geçti.
+  - Önceki serilerde aynı A dizisi 16–22/30 ve 0–2 eşik değmesi veriyor: eşikler dağılımın ortasında, tek seri ayırt edemiyor. Sonraki ön kayıtlarda eşzamanlı taban ya da uzun seri gerekecek.
+  - Kuyruk: SURV010 (`c77b2fe`) 23:26'da başladı → NAT_024 → SURV011 → diagw → NET_002.
 - Güncel (2026-12-15 22:16): **NAT_026 B geçti** (×5'ler 5/5, survey geçti, hendek zarfla 3/3, rampa üstü 2/2); A/W 22:15'te başladı (~6 sa). Alınırsa SURV010 için yalnız `bd56b5e`, NAT_024 için `5303c7a` yeni `develop`'a taşınacak (prova temiz).
 - Güncel (2026-12-15 17:46):
   - **v0.6 `negative` koşu 5'in kök nedeni altyapı:** 10:46–10:54'te kablolu ağ koptu; Gazebo iletimi ağ arayüzüne bağlı olduğu için simüle LiDAR ROS'a ulaşmadı, GLIM 115 s sustu, GNSS yedeğiyle hata 1,0 m. Düzeltme adayı `fix/sim-ign-loopback` `71da829` (test koşucusunda `IGN_IP=127.0.0.1`), EXP_NET_002 ön kayıtlı.

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-15 17:46
+Son güncelleme: 2026-12-15 23:27
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-15 17:46
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-15 23:27):
+  - **NAT_026 alınmadı:** B geçti ama A1 16/30 (eşik 19), A2 zirve 4/6 (eşik 5), A8 iki koşuda 28,2–28,3° (eşik 28,0°). A6, A9 (küçük taş takılması 0), W2 4/12 geçti.
+  - Önceki serilerde aynı A dizisi 16–22/30 ve 0–2 eşik değmesi veriyor: eşikler dağılımın ortasında, tek seri ayırt edemiyor. Sonraki ön kayıtlarda eşzamanlı taban ya da uzun seri gerekecek.
+  - Kuyruk: SURV010 (`c77b2fe`) 23:26'da başladı → NAT_024 → SURV011 → diagw → NET_002.
 - Güncel (2026-12-15 22:16): **NAT_026 B geçti** (×5'ler 5/5, survey geçti, hendek zarfla 3/3, rampa üstü 2/2); A/W 22:15'te başladı (~6 sa). Alınırsa SURV010 için yalnız `bd56b5e`, NAT_024 için `5303c7a` yeni `develop`'a taşınacak (prova temiz).
 - Güncel (2026-12-15 17:46):
   - **v0.6 `negative` koşu 5'in kök nedeni altyapı:** 10:46–10:54'te kablolu ağ koptu; Gazebo iletimi ağ arayüzüne bağlı olduğu için simüle LiDAR ROS'a ulaşmadı, GLIM 115 s sustu, GNSS yedeğiyle hata 1,0 m. Düzeltme adayı `fix/sim-ign-loopback` `71da829` (test koşucusunda `IGN_IP=127.0.0.1`), EXP_NET_002 ön kayıtlı.

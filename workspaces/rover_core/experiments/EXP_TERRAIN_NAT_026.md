@@ -81,3 +81,24 @@ Survey düzeltmeleri EXP_SURVEY_009 S'de 3/4 ile alınmadı. Düşüş üçünc�
 - Bilgi: `slopes` sabır aşımı 14–18 / koşu (NAT_025: 13–21; v0.6 geçenler 13–14). Bu adayda ikinci derece yüzey yok; NAT_025'teki 5/5 de büyük olasılıkla modelden değil.
 - A ve W (17 koşu) 22:15'te başladı.
 
+### Sonuç (2026-12-15 23:27) — ALINMADI
+
+A ve W 22:15–23:25 (`~/ika_r18_runs/nat026/run.log`). Ağ hatası yok ("Network is unreachable" 0).
+
+| Ölçüt | Sonuç | Geçti mi |
+|---|---|---|
+| B (hepsi) | yukarıda | evet |
+| A1 doğal hedef ≥ 19/30 | **16/30** (hills 7/9, mountain 5/9, gullies 0/6, rocky 4/6) | **hayır** |
+| A2 zirve ≥ 5/6 | **4/6** (mountain 1 ve 2 düştü) | **hayır** |
+| A6 ≥ 120 s sessiz takılma yok | en uzun 15 s (`a1_eval.py`) | evet |
+| A8 devrilme durdurması yok | **2 koşu:** mountain 1 28,3°, hills 3 28,2° (eşik 28,0°) | **hayır** |
+| A9 0,10–0,15 m taşın yanında ≥ 60 s takılma yok | 0 (tek durağan poz gullies 2, 63 s, en yakın taş 2,19 m) | evet |
+| W2 basin + benches ≥ 4/12 | 4/12 | evet |
+| W1 ridge (bilgi) | 2/9 | — |
+
+A3, A4, A7 hesaplanmadı (karar A1/A2/A8 ile belli).
+
+**Bağlam (bilgi, karar değişmez):** aynı 10 koşuluk A dizisinde önceki seriler A1 16–22/30 (nat006 16, nat018 17, nat015 17, nat005 17, nat008 18, nat003/012/014 19, nat013 20, nat004/017 21, nat016/021 22) ve 28°'ye değen koşu 0–2 veriyor. Eşikler bu dağılımın ortasında; tek seri farkı ayırt etmeye yetmiyor. A9 (amaç) geçti: 0,15 m açıklıkla küçük taş takılması görülmedi (nat012–021 boyunca 10 kez).
+
+**Sonraki:** ön kayıt sırasıyla EXP_SURVEY_010 kendi adayıyla (`c77b2fe`, taşınmadan) 23:26'da başladı. Doğal arazi ölçütlerinin gücü için sonraki ön kayıtlarda eşzamanlı taban (aynı gece `develop`) ya da daha uzun seri gerekecek.
+

@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-15 17:46–23:27 - NAT_026 sonucu: B geçti, A/W'de alınmadı; SURV010 başladı
+
+- Kayıt durumu: IN_PROGRESS (SURV010 koşuyor; sonra NAT_024, SURV011, diagw, NET_002).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: NAT_026'yı ön kayıtlı ölçütlerle değerlendirmek, kuyruğu sürdürmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `0b753e8`; NAT_026 B aşamasındaydı.
+- Ayrıntılı yapılanlar:
+  - B (17:38–22:15): bütün ×5'ler 5/5, survey geçti, hendek zarfla 3/3, rampa üstü 2/2 → ara kayıt `e2e943b`.
+  - A/W (22:15–23:25): A1 16/30, A2 4/6, A8 mountain 1 28,3° ve hills 3 28,2° → **alınmadı**. A6 en uzun 15 s, A9 0, W2 4/12, ridge 2/9. Ağ hatası yok.
+  - 14 önceki seriyle karşılaştırma (A1 16–22/30, eşik değmesi 0–2) EXP doc'a bilgi olarak yazıldı.
+  - Taşıma provası (geçici worktree, silindi): NAT_026 birleşimi + `bd56b5e` ve + `5303c7a` çakışmasız.
+  - `surv010/GO` 23:26; SURV010 `c77b2fe` ile başladı.
+- Değiştirilen/oluşturulan dosyalar: EXP_TERRAIN_NAT_026 (ara sonuç + sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: contract değişmedi. NAT_026 alınmadı; 0,15 m açıklık `develop`'ta değil (sahip onayı yer tutucu olarak duruyor; benimseme yeni bir deneye kaldı).
+- Doğrulama: `nat026/run.log`, `runs.tsv`, `ditch_envelope.sh`, `nat005/tools/a1_eval.py`, `stuck_rocks_run.txt`.
+- Çalıştırılmayanlar: A3, A4, A7 hesapları (karar belliydi).
+- Git teslimi: doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: doğal arazi ölçütleri gürültülü; eşzamanlı taban olmadan iyi adaylar da düşebiliyor. 28° eşiğine değen koşular birçok seride var (devrilme payı).
+- Sonraki adım: SURV010 sonucu; geçerse `develop`'a (ADR eki kabul edilmiş), sonra NAT_024 GO.
+
 ## 2026-12-15 17:38–17:46 - v0.6 konum sıçramasının kök nedeni (ağ kopması); SURV011 ve NET_002 ön kayıtları; kuyruk
 
 - Kayıt durumu: IN_PROGRESS (NAT_026 koşuyor; kuyruk chain6 → chain9).
