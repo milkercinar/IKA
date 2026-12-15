@@ -108,7 +108,7 @@ Sahte engel hücreleri rampa tepesinde ve ayağında. Model basit: gürültü h�
 - NAT_025 B'deki `slopes` ×5 bu düşüşlere bakar.
 - Sonraki sürüm denemesi yeni bir EXP_RELEASE kaydıyla yapılır. Bu kayıt değişmez.
 
-### Tam sonuç (2026-12-15 14:05)
+### Tam sonuç (2026-12-15 13:59 bitti; bu not 14:00–14:01'de yazıldı)
 
 **Karar: liste geçmedi, terfi yok.** Düşen tek eşikli ölçüt 1 (`slopes` 7/10). 5. aşama (batarya) yarıda kaldı, 6. aşama koşulmadı (aşağıda, benim kuyruk hatam).
 

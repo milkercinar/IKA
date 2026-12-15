@@ -1,6 +1,6 @@
 # Worklog - Rover Core
 
-## 2026-12-15 09:23–14:06 - EXP_RELEASE_008 tam sonuç; kuyruk hatası ve temizliği; NAT_025 başladı
+## 2026-12-15 09:23–14:01 - EXP_RELEASE_008 tam sonuç; kuyruk hatası ve temizliği; NAT_025 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas
 - Çalışan: Oğuzhan Elmas

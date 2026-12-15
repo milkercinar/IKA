@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-15 14:06 — EXP_RELEASE_008 bitti (terfi yok); NAT_025 koşuyor (chain6)
+- Son güncelleme: 2026-12-15 14:01 — EXP_RELEASE_008 bitti (terfi yok); NAT_025 koşuyor (chain6)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,7 +22,7 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
-- Güncel (2026-12-15 14:06):
+- Güncel (2026-12-15 14:01):
   - **EXP_RELEASE_008 tam sonuç:** terfi yok (`slopes` 7/10). Tam kabul 20/20, GS, survey 3/3, hendek zarfla 3/3, yaklaşma 5/5, rampa üstü 2/2, `negative` 9/10 (koşu 5: konum sıçraması 1,0 m, çukura 36 iz örneği girdi), `survey_lidar` 10/10.
   - Batarya c1 (bilgi): plato ortası ve eve dönüş düştü (NAV_068'de 18/18).
   - **Kuyruk hatam (13:58):** `chain5` "home: failed" satırını v0.6'nın sonu sandı, NAT_025'i erken başlattı. 13:59'da ikisi de tam PID'lerle durduruldu; v0.6'nın batarya c2+ aşamaları koşulmadı. NAT_025 14:00'te temiz baştan (`chain6.sh`, sıralı).

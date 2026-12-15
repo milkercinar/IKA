@@ -4,7 +4,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-15 09:23–14:06 - EXP_RELEASE_008 tam sonuç (terfi yok); kuyruk hatası ve temizliği; NAT_025 temiz başladı
+## 2026-12-15 09:23–14:01 - EXP_RELEASE_008 tam sonuç (terfi yok); kuyruk hatası ve temizliği; NAT_025 temiz başladı
 
 - Kayıt durumu: IN_PROGRESS (NAT_025 koşuyor; sonra GO kapılı NAT_026 → SURV010 → NAT_024).
 - İnsan sahibi: Oğuzhan Elmas
