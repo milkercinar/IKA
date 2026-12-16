@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-16 20:19–20:59 - Köşe durması tanısı; NAT_028 ön kaydı (eğimde develop ile eşli karşılaştırma)
+
+- Kayıt durumu: IN_PROGRESS (SURV014 koşuyor; NAT_028 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: NAT_027'nin köşe durmasını teşhis etmek ve rampa tepesi düzeltmesini `develop`'a götürecek dürüst bir deney kurmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `3ca8683`; diag30 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - Tanı koşusunda aday eğim testini 6'da 6 geçti; köşe durması çıkmadı. Haritada koridorda sahte engel yok.
+  - Köşe durmasının nedeni: araç bloğun çevresinden dolaşırken köşeye yakın geçiyor ve denetleyici hedefi bırakıyor. Zemin modelinden değil, gezinmeden kaynaklanıyor.
+  - NAT_027'yi aynı eşikle tekrar koşmadım; bu "geçene kadar dene" olurdu. Yeni deney adayın develop'tan daha iyi olup olmadığını aynı gecede, sırayla koşarak ölçüyor.
+  - Sürüm eşiği (eğim ≥ 9/10) sürüm deneyinde aynen kalıyor.
+- Değiştirilen/oluşturulan dosyalar: `develop`'ta `EXP_TERRAIN_NAT_028.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük; aday dalı `feature/nav-plane-max-quadric-r3`; repo dışı `diag30/tools/corner.py`, `nat028/run.sh`, `v06/chain16.sh`.
+- Kararlar ve contract etkisi: yok (yalnız ön kayıt). ROS contract ve güvenlik zinciri değişmedi.
+- Doğrulama: diag30 6 sim koşusu; `rover_navigation` 97/97; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_028 (kuyrukta).
+- Git teslimi: `ec62f3e` ve bu kayıt `develop`'ta; aday `origin/feature/nav-plane-max-quadric-r3`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: köşe durması gezinme kaynaklı ve hâlâ ara sıra olabilir; sürüm eşiğini etkileyebilir.
+- Sonraki adım: SURV014 sonucu → `nat028/GO` → NAT_028.
+
 ## 2026-12-16 18:22–20:19 - SURV013 sonucu: alınmadı; SURV014 adayı (durunca biten sondaj)
 
 - Kayıt durumu: IN_PROGRESS (diag30 koşuyor; SURV014 kuyrukta).

@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-12-16 20:19–20:59 - diag30 tanısı; NAT_028 ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- diag30 (20:14–20:56): `slopes` 6/6 (e_30 bitişleri 3.73–4.01 m). `diag30/tools/corner.py` katman analizi: koridor içi engel yok (duvar dibi satırı hariç).
+- NAT_027 koşu 4 logu: e_30 güneyden başlıyor; araç bloğu dolaşıp koridor girişinde RPP "collision ahead" → sabır aşımı → "Goal failed" (88 s).
+- Aday `feature/nav-plane-max-quadric-r3` `c30dbf1` (`IKA-wt-nat027`); `rover_navigation` 97/97; doğrulayıcılar 6/6.
+- `nat028/run.sh` (eşli `slopes`, B, A/W), `v06/chain16.sh` (chain15'i ve `nat028/GO`'yu bekliyor).
+- SURV014 20:57:06'da başladı.
+
 ## 2026-12-16 18:22–20:19 - SURV013 alınmadı; SURV014 adayı ve ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

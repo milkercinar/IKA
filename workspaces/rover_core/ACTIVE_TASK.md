@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-16 20:19 — SURV013 alınmadı; SURV014 ön kaydı; diag30 koşuyor
+- Son güncelleme: 2026-12-16 20:59 — diag30 6/6; NAT_028 ön kaydı; SURV014 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,10 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-16 20:59):
+  - **diag30 bitti** (yalnız tanı, aday `e2d877b`): `slopes` 6/6, köşe bitişi yok. Harita katmanlarında koridorda sahte engel yok. NAT_027'deki iki köşe bitişi, araç bloğun etrafından dolaşırken RPP'nin "collision ahead" verip sabrının tükenmesiyle oldu; zemin modeline bağlı değil.
+  - **NAT_028 ön kaydı** (`ec62f3e`): aday `c30dbf1` (NAT_027 farkı yeni `develop` üstünde). `slopes` taban ve adayla sırayla 10'ar koşu; aday ≥ 8/10 ve tabandan en az 2 düşüş az olmalı. Ardından tarama ×3 + `survey_lidar` ×3, sonra A (doğal arazi) ve W.
+  - Kuyruk: SURV014 (20:57'de başladı) → karar → `nat028/GO` → NAT_028 (`v06/chain16.sh`).
 - Güncel (2026-12-16 20:19):
   - **SURV013 alınmadı** (`0e707fe`): `test_sim_survey` 4 koşuda 2 düşüş (biri `partial`, biri yine `reverse_refused`); E1 (6/6) tutamayacağı için seri 5. koşuda durduruldu.
   - Yön sınırı 4 koşuda 100 kez tetiklendi, 74'ü sondaj ucuna ≤ 0.15 m yakındı: asıl duraklamayı değil, normal son düzeltmeyi kesti ve kapsamaya mal oldu.
