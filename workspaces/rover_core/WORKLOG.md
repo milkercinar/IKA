@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-16 08:39–09:10 - diagw tanısı, NET_002 alındı, NAT_027 taşındı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- diagw (`develop` `4d14d45`, 08:32–08:46): `ridge` ×2, `benches` ×2 düştü; RPP "collision ahead" 130–191/koşu. `ridge` engel hücreleri 12–24° eğimde, zeminle aynı yükseklikte (düzlem sapması). Çevrimdışı NAT_027 adayı 2 m çevresini 22 → 5, 8 → 0 yapıyor; `benches` değişmiyor (gerçek basamak kenarı). Not NAT_027'ye (`53db19a`, `a2f4b51`).
+- NET_002 (08:46–09:09) 9/9 → `develop` `22828f1`, sonuç `59f8b50`.
+- NAT_027 adayı `feature/nav-plane-max-quadric-r2` `e2d877b` (`rover_navigation` 95/95), `nat027/CANDIDATE` güncellendi, not `a973815`.
+
 ## 2026-12-16 06:09–08:38 - Geriye dönük kontrol, SURV011 sonucu, NAT_027 adayı
 
 - İnsan sorumlu: Oğuzhan Elmas

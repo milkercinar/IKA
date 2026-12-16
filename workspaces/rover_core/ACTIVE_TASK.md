@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-16 08:38 — SURV011 bitti; NAT_027 ön kayıtlı, kuyrukta
+- Son güncelleme: 2026-12-16 09:10 — NET_002 alındı; SURV012 koşuyor; LOC_010, NAT_027 kuyrukta
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,11 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-16 09:10):
+  - **NET_002 alındı** (9/9, `22828f1`, sonuç `59f8b50`): test koşucusu Gazebo iletimini yerel döngüde tutuyor. Koşuda ağ olayı olmadı, yani deney yalnız zararsızlığı gösteriyor.
+  - NAT_027 adayı yeni `develop` üstüne taşındı (`e2d877b`, not `a973815`). SURV012 09:09:26'da eski adayla (`da352ff`) başlamıştı; NET_002 ondan sonra girdi, taşıma kuralı ona uygulanmıyor.
+  - diagw tanısı: `ridge` takılmaları düzlem sapması bant hücreleri (çevrimdışı aday 22 → 5, 8 → 0); `benches` gerçek basamak kenarı (`53db19a`, saat düzeltmesi `a2f4b51`).
+  - Kuyruk: SURV012 (koşuyor) → LOC_010 → NAT_027.
 - Güncel (2026-12-16 08:38):
   - **SURV011 sonucu** (`aaed9d5`): NAT_025'in ikinci derece yüzeyi, küçük kutunun kuzeyinde düz zeminde kalıcı tek hücrelik sahte engeller üretiyor ve kutunun arkasına giden geçidi kapatıyor. Küçük kutu daralması adayda 3/3, tabanda 0/3 (erişilebilir alan 3.1–3.2 / 5.2–6.1 m²). Tarama tarafında düzeltme gerekmiyor.
   - **Yeni aday NAT_027** (`7502589`, ön kayıt `7cb364b`): engel bandı zemini = düzlem ile ikinci derece yüzeyden yüksek olanı. Bugünkü düzlemin altına hiç inmez, yani yeni sahte engel üretemez; rampa tepesi kazancı korunur. Çevrimdışı 27 doğal koşuda aracın çevresindeki sahte engel 97 → 31; hiçbir koşuda düzlemden kötü değil. 0.15–0.20 m taş yakalama %44 → %42. Kuyrukta `chain12`.

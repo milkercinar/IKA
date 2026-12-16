@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-16 08:39–09:10 - diagw tanısı; NET_002 alındı; NAT_027 yeni develop üstüne taşındı
+
+- Kayıt durumu: IN_PROGRESS (SURV012 koşuyor; LOC_010, NAT_027 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan, her görevi bitirirsen bile şu ana kadar yaptığımız şeyleri incele ve en iyi hale getirmeye çalış".
+- İstek ve kapsam: kuyruktaki tanı ve deney sonuçlarını değerlendirmek, ön kayıtlara göre almak ya da almamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `1804658`; diagw 08:32'de başladı.
+- Ayrıntılı yapılanlar:
+  - diagw: üçüncü dünyanın sırt arazisindeki takılmalar rampa tepesi tipi sahte engel (NAT_027 hedefi); basamaklı arazide gerçek basamak kenarı (ayrı sorun). Yatma raporu simülasyonda ilk kez çalıştı.
+  - NET_002: 9/9 geçti, değişiklik `develop`'a alındı. Ağ olayı olmadığı için yalnız zararsızlık kanıtı.
+  - NAT_027 adayı ön kayıttaki kurala göre yeni `develop` üstüne taşındı.
+  - İki kez belgeye tahmini saat yazdım (08:45, 08:52); ikisini de yeni commit'le gerçek saate düzelttim (`fa4be2c`, `a2f4b51`). Artık her saatten önce `date` alıyorum.
+- Değiştirilen/oluşturulan dosyalar: `develop`'ta `scripts/run_sim_acceptance.sh` (birleştirme), `EXP_NET_002.md`, `EXP_TERRAIN_NAT_027.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük; dal `feature/nav-plane-max-quadric-r2`; repo dışı `nat027/CANDIDATE`.
+- Kararlar ve contract etkisi: ROS contract ve güvenlik zinciri değişmedi; NET_002 yalnız test koşucusu.
+- Doğrulama: NET_002 9/9 sim koşusu; `rover_navigation` 95/95 (taşınan aday).
+- Çalıştırılmayanlar: ağ kopması altında dayanıklılık (ağ olayı yoktu).
+- Git teslimi: `22828f1`, `59f8b50`, `53db19a`, `a2f4b51`, `a973815` ve bu kayıt `develop`'ta; aday dalı `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: `benches` basamak kenarı takılması açık; LOC_010 adayı `run_sim_acceptance.sh`'i de değiştiriyor, alınırsa birleştirmede NET_002 satırlarıyla birlikte tutulmalı.
+- Sonraki adım: SURV012 → LOC_010 → NAT_027 sonuçları.
+
 ## 2026-12-16 06:09–08:38 - Geriye dönük kontrol; SURV011 sonucu; NAT_027 adayı ve ön kaydı
 
 - Kayıt durumu: IN_PROGRESS (diagw koşuyor; NET_002, SURV012, LOC_010, NAT_027 kuyrukta).
