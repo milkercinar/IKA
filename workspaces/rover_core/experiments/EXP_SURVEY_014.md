@@ -67,7 +67,7 @@
 
 ## Sonuç
 
-**Benimsendi (2026-12-17 00:05).** Bütün ölçütler geçti. Koşu 20:57–00:01, aday `891b808`.
+**Benimsendi (2026-12-17 00:04).** Bütün ölçütler geçti. Koşu 20:57–00:01, aday `891b808`.
 
 - **E1:** `test_sim_survey` 6/6 `PASSED`; `reverse_refused` 0; "body in keep-out after reaction" > 0 olan koşu yok.
 - **E2:** `test_sim_survey_lidar` 3/3.

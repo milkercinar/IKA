@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-16 21:00–2026-12-17 00:04 - SURV014 sonucu: alındı (tarama geri çıkışı); EscapeBackUp develop'ta
+
+- Kayıt durumu: IN_PROGRESS (NAT_028 başladı).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam devam et durmadan", "benden haber de bekleme, onayımı da bekleme".
+- İstek ve kapsam: SURV014'ü ön kayda göre değerlendirmek; geçerse `develop`'a almak, DECISIONS ekini yazmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `5971589`; SURV014 20:57'de başlamıştı.
+- Ayrıntılı yapılanlar:
+  - Tarama testi 6 koşunun 6'sını geçti. Daha önce düşüşlerin yarısından fazlasını oluşturan "geri çıkamadı" hatası hiç görülmedi.
+  - Öbür bütün tarama testleri de geçti; taranan alan azalmadı.
+  - Aday `develop`'a alındı. Bununla 15 Aralık'ta onayladığın tarama ağacındaki `EscapeBackUp` da girdi.
+  - Senin onayını beklemeden aldığım iki davranış değişikliğini (izden geri çıkış, durunca biten sondaj) DECISIONS.md'ye ek olarak yazdım. İstersen geri alırım.
+  - Eğim karşılaştırması (NAT_028) adayı yeni `develop`'a taşınıp başlatıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` (birleştirme): `ros2_ws/src/rover_survey/rover_survey/survey_node.py`, `ros2_ws/src/rover_survey/rover_survey/coverage.py`, `ros2_ws/src/rover_survey/test/test_coverage.py`, `ros2_ws/src/rover_survey/behavior_trees/survey_navigate_to_pose.xml`, `ros2_ws/src/rover_navigation/config/nav2_simulation.yaml`.
+  - Kayıt: `DECISIONS.md`, `EXP_SURVEY_014.md` (sonuç), `EXP_TERRAIN_NAT_028.md` (veri öncesi ek), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: tarama ağacı davranışı değişti (DECISIONS 2026-12-17). ROS contract, eşikler ve güvenlik zinciri değişmedi. `RetreatPath` Nav2 içi bir denetleyici adı.
+- Doğrulama: SURV014 18 sim koşusu; `rover_survey` 97/97; `rover_navigation` 94/94; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek araç (yok); 6'dan uzun tarama serisi.
+- Git teslimi: `9039646`, `a35ce98` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: 6 koşu kanıt için az; 1.5 s / 0.05 m yer tutucu. Gerçek palette yeniden ayar gerekebilir.
+- Sonraki adım: NAT_028 sonucu → geçerse sürüm ön kaydı (EXP_RELEASE_009) ve sahibin onayı.
+
 ## 2026-12-16 20:19–20:59 - Köşe durması tanısı; NAT_028 ön kaydı (eğimde develop ile eşli karşılaştırma)
 
 - Kayıt durumu: IN_PROGRESS (SURV014 koşuyor; NAT_028 kuyrukta).

@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-16 20:59 — diag30 6/6; NAT_028 ön kaydı; SURV014 koşuyor
+- Son güncelleme: 2026-12-17 00:04 — SURV014 alındı (9039646); NAT_028 başlıyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,11 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-17 00:04):
+  - **SURV014 alındı** (`develop` `9039646`, sonuç `a35ce98`): tarama 6/6 (`reverse_refused` 0), lidar 3/3, altı tekil test geçti, çukur yaklaşımı 2/3, iz ihlali 0.
+  - Sondaj, çizgisi boyunca 1.5 s'de 5 cm'den az ilerlerse bitiyor. Durmaların neredeyse hepsi sondaj ucunda oldu (ortanca 0.06 m); kapsama kaybı yok.
+  - Bununla `EscapeBackUp` (12-15 eki, sahip onaylı) ve izden geri çıkış da `develop`'a girdi. DECISIONS.md 2026-12-17 eki yazıldı; sahibe bildirilecek.
+  - NAT_028 adayı yeni `develop`'a taşındı (`e687d63`, taban `9039646`); `nat028/GO` 00:04'te verildi.
 - Güncel (2026-12-16 20:59):
   - **diag30 bitti** (yalnız tanı, aday `e2d877b`): `slopes` 6/6, köşe bitişi yok. Harita katmanlarında koridorda sahte engel yok. NAT_027'deki iki köşe bitişi, araç bloğun etrafından dolaşırken RPP'nin "collision ahead" verip sabrının tükenmesiyle oldu; zemin modeline bağlı değil.
   - **NAT_028 ön kaydı** (`ec62f3e`): aday `c30dbf1` (NAT_027 farkı yeni `develop` üstünde). `slopes` taban ve adayla sırayla 10'ar koşu; aday ≥ 8/10 ve tabandan en az 2 düşüş az olmalı. Ardından tarama ×3 + `survey_lidar` ×3, sonra A (doğal arazi) ve W.

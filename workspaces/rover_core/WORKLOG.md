@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-16 21:00–2026-12-17 00:04 - SURV014 alındı; NAT_028 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- SURV014 (`891b808`, 20:57–00:01): E1 6/6, E2 3/3, E3 6/6, E4 2/3 (koşu 2 çukur 0.648 > 0.6), E5 0. "stalled" 105; uca uzaklık ortanca 0.06 m.
+- `develop`'a `--no-ff` birleştirme `9039646` (`IKA-wt-tilt`); `rover_survey` 97/97, `rover_navigation` 94/94, doğrulayıcılar 6/6.
+- DECISIONS.md 2026-12-17 eki (izden geri çıkış + durunca biten sondaj; 12-15 `EscapeBackUp` eki de girdi).
+- NAT_028 adayı `feature/nav-plane-max-quadric-r4` `e687d63`; `nat028/CANDIDATE`/`BASE` güncellendi; `GO` 00:04:23.
+
 ## 2026-12-16 20:19–20:59 - diag30 tanısı; NAT_028 ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

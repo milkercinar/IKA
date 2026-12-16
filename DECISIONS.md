@@ -2,7 +2,7 @@
 
 ## 2026-12-17 — Tarama Geri Çıkışı Eki: İzden Geri Çıkış ve Durunca Biten Sondaj (simülasyon, tarama ağacı davranışı)
 
-Status: Accepted (ekip, 2026-12-17 00:05, sahibin "benden haber de bekleme, onayımı da bekleme" talimatıyla; EXP_SURVEY_014 ön kaydındaki karar kuralına göre). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `develop`'tan çıkarılır. `develop` `9039646`.
+Status: Accepted (ekip, 2026-12-17 00:04, sahibin "benden haber de bekleme, onayımı da bekleme" talimatıyla; EXP_SURVEY_014 ön kaydındaki karar kuralına göre). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `develop`'tan çıkarılır. `develop` `9039646`.
 
 **Sade özet (Oğuzhan için):**
 - **Sorun:** tarama düşüşlerinin yarıdan fazlası (12'de 7) `reverse_refused` idi. Araç bir sondajın ortasında engele dayanınca araç kapısı ileri hareketi kesiyor, ama denetleyici gövdeyi döndürmeye devam ediyordu. Yerinde dönüş Nav2'ye "ilerleme" sayıldığı için bu 15 s sürebiliyordu. Gövde burnu etrafında dönüp kendi taranmış şeridinin yanına çıkınca güvenli geri çıkış kalmıyordu.
