@@ -1036,3 +1036,36 @@ def test_retrace_never_over_an_indication_or_a_zone_and_needs_a_track():
     # Unscanned ground the body never covered: the follower would leave the track there.
     grid3 = EvidenceGrid(FIELD, POLICY)
     assert grid3.retrace_allowed(here, poses, BODY) == 0.0
+
+
+def nose_turned_probe(grid, turn_deg, pivot=(0.85, 0.0)):
+    """A straight probe from (1, 2) along yaw 0 whose hull then turns turn_deg about a point
+    of its front (stopped at an obstacle, the follower still turning it: EXP_SURVEY_012
+    run 4); returns the recorded base_link trace, oldest first."""
+    trace = curved_probe(grid, 0.0, 0.0)
+    x0, y0, _ = trace[-1]
+    cx, cy = x0 + pivot[0], y0 + pivot[1]
+    for k in range(1, 21):
+        a = math.radians(turn_deg) * k / 20
+        dx, dy = x0 - cx, y0 - cy
+        pose = (cx + dx * math.cos(a) - dy * math.sin(a), cy + dx * math.sin(a) + dy * math.cos(a), a)
+        trace.append(pose)
+        grid.track_body(pose, BODY)
+    return trace
+
+
+def test_a_hull_turned_far_about_its_nose_has_no_back_out_but_a_small_turn_has():
+    """EXP_SURVEY_013 (PROBE_MAX_TURN_DEG): turned 16 deg or more about its nose the body
+    stands beside its own strip and cannot back out along its track ('reverse_refused'
+    in EXP_SURVEY_012 run 4); ended within 8 deg (5 deg limit plus the follower's
+    overshoot) the whole back-out still fits."""
+    for pivot in ((0.85, 0.0), (0.85, 0.2), (0.85, -0.2)):
+        for turn_deg, fits in ((-5.0, True), (-8.0, True), (-16.0, False), (-23.0, False)):
+            grid = EvidenceGrid(FIELD, POLICY)
+            trace = nose_turned_probe(grid, turn_deg, pivot)
+            here = trace[-1]
+            retrace = grid.retrace_allowed(here, coverage.retrace_poses(trace, 1.85), BODY)
+            if fits:
+                assert retrace >= 1.8, (pivot, turn_deg, retrace)
+            else:
+                assert retrace < 0.3, (pivot, turn_deg, retrace)

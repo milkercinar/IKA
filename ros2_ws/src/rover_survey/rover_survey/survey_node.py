@@ -83,6 +83,12 @@ BREADCRUMB_STEP_M = 0.25  # spacing of the recorded own path (battery retreat)
 PROBE_TRACE_STEP_M = 0.05  # spacing of a probe's recorded own track (retrace back-out)
 RETRACE_CONTROLLER = "RetreatPath"  # nav2_simulation.yaml: RPP that reverses along a given path
 RETRACE_MIN_GAIN_M = 0.2  # a retrace back-out must reach this much further than the straight plan
+# EXP_SURVEY_013: a straight probe is ended once its heading turns this far further off
+# its line than it started. Stopped at an obstacle the follower can still turn the hull
+# (rover_vehicle zeroes forward motion only); a hull turned 12 deg or more about its nose
+# stands beside its own strip and no back-out stays on scanned ground or its own track
+# (EXP_SURVEY_012 run 4: 22.8 deg, 'reverse_refused'). Placeholder, not a tuned value.
+PROBE_MAX_TURN_DEG = 5.0
 # Outcomes that end the current drive and the survey's lane/probe loops (stop_code handles them).
 STOP_OUTCOMES = ("cancelled", "detector_failed", "battery_critical")
 
@@ -852,11 +858,13 @@ class SurveyNode(Node):
         guard = (lambda: self.turn_room_free(pose)) if guard_turn else None
         return self.watch(handle, nav, pose, remaining, "goal", guard)
 
-    def watch(self, handle, moving, pose, remaining: dict, label: str, guard=None, length=None) -> str:
+    def watch(self, handle, moving, pose, remaining: dict, label: str, guard=None, length=None,
+              heading_limit=None) -> str:
         """Wait for an accepted Nav2 goal heading to pose; give it up on timeout or no progress.
 
         'succeeded' | 'failed' | 'stuck' | 'timeout' | 'cancelled' | 'map_replan'
-        (guard() turned False: checked once a second). Progress is the
+        (guard() turned False: checked once a second) | 'turned_off_line' (heading_limit
+        (yaw, rad): the heading got further than rad from yaw; checked every 0.1 s). Progress is the
         straight-line distance, the Nav2 path distance (if reported) and, near the
         goal, the heading error; all in simulation time.
         """
@@ -910,6 +918,18 @@ class SurveyNode(Node):
                 return {"recovered": "detector_retry", "failed": "detector_failed"}.get(held, held)
             now = self.sim_now()
             here = self.rover_pose()
+            if heading_limit is not None and here is not None:
+                off = abs(math.atan2(math.sin(here[2] - heading_limit[0]), math.cos(here[2] - heading_limit[0])))
+                if off > heading_limit[1]:
+                    self.get_logger().info(
+                        f"survey {self.mission_id}: {label} ({pose[0]:.2f}, {pose[1]:.2f}) ended at "
+                        f"({here[0]:.2f}, {here[1]:.2f}), heading {math.degrees(off):.1f} deg off its line "
+                        f"after {now - start:.0f} s, before the body turns off its own strip")
+                    moving.cancel_goal_async()
+                    wait_until = time.monotonic() + 5.0
+                    while not result.done() and time.monotonic() < wait_until:
+                        time.sleep(0.05)
+                    return "turned_off_line"
             straight = math.hypot(pose[0] - here[0], pose[1] - here[1]) if here else None
             # Near the goal the last centimetres and the turn to the goal heading
             # are progress too (precise survey goals), at a smaller scale.
@@ -1134,8 +1154,11 @@ class SurveyNode(Node):
             return "failed"
         return self.watch(handle, moving, poses[-1], {}, "retrace back-out", length=length)
 
-    def follow_straight(self, handle, start, distance: float) -> str:
-        """Nav2 controller (FollowPath, precise goal checker) along a straight line from start."""
+    def follow_straight(self, handle, start, distance: float, max_turn: float = None) -> str:
+        """Nav2 controller (FollowPath, precise goal checker) along a straight line from start.
+
+        max_turn (rad): end it ('turned_off_line') once the heading is that much further
+        off the line than where it started (EXP_SURVEY_013, probes only)."""
         if distance <= 0.01:
             return "succeeded"
         path = Path()
@@ -1166,7 +1189,12 @@ class SurveyNode(Node):
         tip = (x + math.cos(yaw) * distance, y + math.sin(yaw) * distance, yaw)
         # A FollowPath goal that stops moving is given up like any survey goal
         # (EXP_SURVEY_003 attempt 11: it waited 800 s on a stalled rover).
-        return self.watch(handle, moving, tip, {}, "probe")
+        limit = None
+        if max_turn is not None:
+            here = self.rover_pose()
+            off0 = abs(math.atan2(math.sin(here[2] - yaw), math.cos(here[2] - yaw))) if here is not None else 0.0
+            limit = (yaw, off0 + max_turn)
+        return self.watch(handle, moving, tip, {}, "probe", heading_limit=limit)
 
     def run_probe(self, handle, line, ahead_m: float, back_m: float) -> str:
         """Align to the planned line (x, y, yaw), straight ahead to ahead_m from (x, y)
@@ -1215,7 +1243,7 @@ class SurveyNode(Node):
         with self.lock:
             self.probe_trace = [tuple(here0)] if here0 is not None else []
         try:
-            forward = self.follow_straight(handle, start, ahead_m)
+            forward = self.follow_straight(handle, start, ahead_m, math.radians(PROBE_MAX_TURN_DEG))
         finally:
             with self.lock:
                 trace, self.probe_trace = self.probe_trace or [], None
