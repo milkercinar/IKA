@@ -79,6 +79,15 @@
 
 **Sıra:** EXP_LOC_010'dan sonra (`~/ika_r18_runs/v06/chain12.sh`).
 
+### Veri öncesi ek (2026-12-16 08:52; NAT_027 koşusu başlamadı, ölçütler değişmez)
+
+**diagw tanısı** (`~/ika_r18_runs/diagw`, `develop` `4d14d45`, 08:32–08:46, karar yok). `ridge` ×2 ve `benches` ×2 koşuldu, dördü de düştü. Koşu başına RPP 130–191 kez "collision ahead" verdi, 26–43 kez sabır aşıldı; `EscapeBackUp` arkada ölümcül hücre buldu.
+
+- **`ridge`:** araç sırt üstünde, önünde ve çevresinde dağınık engel bandı hücreleri var. Bunlar 12–24°'lik eğimde ve gözlenen en alçak nokta zeminle aynı yükseklikte (taş değil). NAT_027'nin hedeflediği düzlem sapması bu.
+- Aynı son dökümlerde çevrimdışı (`crest_near3.py`), aracın 2 m çevresindeki taştan uzak engel: koşu 1 22 → 5, koşu 2 8 → 0 (aday). Taş yakalama bu koşularda değişmedi.
+- **`benches`:** aday değişiklik getirmiyor (2 m çevresi 10 → 10, 8 → 7). Araç gerçek basamak kenarlarında (`step`, `shadow`) takılıyor; bu ayrı bir sorun.
+- Yatma raporu simülasyonda ilk kez çalıştı. Örnek: `benches` 2'de 24.6° (eğim 15.3°, yamaca göre 21°, en yakın taş 1.43 m). Durdurma eşiği aşılmadı.
+
 ## Sonuç
 
 (koşudan sonra)
