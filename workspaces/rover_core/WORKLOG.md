@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-12-16 13:08–18:22 - NAT_027 alınmadı; diag30 kuyrukta
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Sahip iki kez "tamam devam et durmadan" dedi.
+- NAT_027 (`e2d877b`, 13:07–18:18): B1 `slopes` 8/10 düştü; B2–B6 geçti. A/W koşulmadı. Sonuç `91a4b6f`.
+- `e_30deg_top` bitiş noktaları 55 koşu üzerinden karşılaştırıldı: koridor girişinde bitiş yalnız adayda (2/10).
+- `diag30/run.sh` (aday, `slopes` ×6, `MAP_PROJECTION_DEBUG_DIR`); kuyruk `v06/chain14.sh`, chain13'ü bekliyor.
+- SURV013 18:19:19'da başladı (chain13, aday `1afde49`).
+
 ## 2026-12-16 12:25–13:08 - LOC_010 alındı
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-16 13:08 — LOC_010 alındı; NAT_027 koşuyor, SURV013 kuyrukta
+- Son güncelleme: 2026-12-16 18:22 — NAT_027 alınmadı (slopes 8/10); SURV013 koşuyor; diag30 kuyrukta
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,12 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-16 18:22):
+  - **NAT_027 alınmadı** (`91a4b6f`): `slopes` 8/10 (eşik 9/10). Diğer bütün B ölçütleri geçti: tarama 3/3 (küçük kutu daralması yok), hendek 3/3, çukur yaklaşımı 4/5, `ramp_over` 2/2, kalan ×5'ler 5/5.
+  - Rampa tepesi hatası 10 koşunun hiçbirinde görülmedi. İki düşüşte araç çıkılamayan 30° bloğa yaklaşırken koridor girişinde (blok köşesi) 4.68/4.91 m'de durdu; sınır 4.5 m.
+  - Ön kayıttaki "yeni engel üretemez" iddiası tam doğru değil (1.2 m bant tavanı); sonuçta düzeltildi.
+  - Sürüm ön kaydı yapılmadı. Tanı `diag30` (aday ile `slopes` ×6, harita katmanları) SURV013'ten sonra kuyrukta.
+  - SURV013 18:19'da başladı.
 - Güncel (2026-12-16 13:08):
   - **LOC_010 alındı** (`develop` `2108680`): uzun LiDAR kesintisinden sonra GLIM uzak dönerse köprü onu EKF tahminine yeniden bağlıyor. Taban 0/3, aday L1–L4 hepsi geçti (3/3, 3/3, 3/3, 2/2); yeniden bağlama yalnız uzun kesinti testinde görüldü. Bu, v0.6 `negative` koşu 5'teki poz kaybının düzeltmesi.
   - NAT_027 13:07'de başladı (`e2d877b`); sonra SURV013.
