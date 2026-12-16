@@ -484,3 +484,33 @@ def test_silent_glim_leaves_the_ekf_pose_for_the_gnss_pairing():
     stamp["s"] = 9.0
     bridge.LioMapBridge.remember_while_glim_is_silent(host)              # without GNSS nothing is kept
     assert len(host.glim_history) == 2
+
+
+def test_glim_back_in_another_frame_after_a_silence_is_re_anchored_on_the_ekf():
+    """sim-v0.6 EXP_RELEASE_008 negative run 5: after a 115 s LiDAR outage GLIM came back 104 m off in
+    steady corrections; every one was rejected and the map -> odom stayed frozen for the rest of the run."""
+    held = pose(1.0, 0.0)                                     # map -> odom before the silence
+    steady = [held @ pose(104.4 + 0.01 * (i % 3), 0.5, 0.01) for i in range(20)]
+    ok = dict(max_m=0.5, max_rad=0.17, moved_m=3.0, max_moved_m=10.0)
+    assert bridge.reanchor_after_silence(True, 20, 20, steady, **ok)
+    assert not bridge.reanchor_after_silence(False, 20, 20, steady, **ok)       # no silence: the old gate decides
+    assert not bridge.reanchor_after_silence(True, 19, 20, steady[1:], **ok)    # not enough of them yet
+    wandering = [held @ pose(104.0 + 0.2 * i, 0.0) for i in range(20)]          # GLIM not settled
+    assert not bridge.reanchor_after_silence(True, 20, 20, wandering, **ok)
+    far = dict(ok, moved_m=12.0)                                                # dead reckoned too far
+    assert not bridge.reanchor_after_silence(True, 20, 20, steady, **far)
+
+
+def test_re_anchored_glim_corrects_the_ekf_with_its_relative_motion():
+    """After the re-anchor the next correction is the held one, and GLIM's motion from there carries over."""
+    map_to_odom = pose(0.3, -0.2, math.radians(2.0))
+    odom = pose(5.0, 1.0, math.radians(30.0))
+    held = map_to_odom @ odom
+    glim = pose(110.0, -40.0, math.radians(75.0))             # GLIM's runaway frame after the silence
+    fix = bridge.start_anchor(glim, held)
+    assert np.allclose((fix @ glim) @ np.linalg.inv(odom), map_to_odom, atol=1e-9)
+    # The rover drives 2 m ahead; the EKF slips 0.3 m short, GLIM sees the true 2 m.
+    glim_next = glim @ pose(2.0, 0.0)
+    odom_next = odom @ pose(1.7, 0.0)
+    corrected = (fix @ glim_next) @ np.linalg.inv(odom_next)
+    assert np.allclose((corrected @ odom_next)[:3, 3], (held @ pose(2.0, 0.0))[:3, 3], atol=1e-9)
