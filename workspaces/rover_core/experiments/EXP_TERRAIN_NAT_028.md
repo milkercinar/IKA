@@ -1,0 +1,62 @@
+# EXP_TERRAIN_NAT_028 — NAT_027 bant zemini, `develop` ile eşli eğim karşılaştırması
+
+- İnsan sahibi: Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas, 2026-12-16 20:58.
+- Dayanak: "tamam devam et durmadan", "benden haber de bekleme, onayımı da bekleme", "şu ana kadar yaptığımız şeyleri incele ve en iyi hale getirmeye çalış".
+- Mod: `SIMULATION_ONLY`. Hiçbir zemin güvenli/temiz sayılmaz. Fiziksel hareket yok.
+
+## Neden yeni bir deney (NAT_027'nin tekrarı değil)
+
+- NAT_027, sabit `slopes` ≥ 9/10 eşiğinde düştü (8/10). Bu sonuç değişmez; aday o deneyle alınmadı.
+- O eşik **sürüm** eşiğidir; sürüm ölçütü olarak EXP_RELEASE_009'da aynen kalır. Ama `develop`'a almak için doğru soru başka: aday eğimde bugünkü `develop`'tan **daha iyi mi**?
+- `develop` aynı testte 30° rampa tepesinde sahte engel yüzünden düşüyor: v0.6 (EXP_RELEASE_008) 7/10. Çevrimdışı model bu sahte engelleri adayla kaldırıyor.
+- Sabit eşikler gece gece değişen oranlar karşısında yazı-turaya dönüyor (NAT_026 notu). Bu yüzden bu deney aynı gecede, sırayla, iki tarafı da koşuyor.
+- **Bilgi, ölçüt değil:**
+  - diag30'da (`~/ika_r18_runs/diag30`, aday `e2d877b`, `slopes` ×6, harita katmanları) 6/6 geçti, köşe bitişi yok.
+  - Katmanlarda koridorda sahte engel yok; "engel" sayılan hücrelerin hepsi blok duvarının hemen dibinde (y 14.6–14.8).
+  - NAT_027'deki iki köşe bitişi, araç bloğun etrafından dolaşırken koridor girişinde RPP "collision ahead" ve sabır aşımıyla hedefi bırakınca oldu (88 s ve 90 s, en kısa koşular).
+  - Bu 6 koşu yalnız tanıdır; aşağıdaki ölçütlere sayılmaz.
+
+## Aday
+
+- `feature/nav-plane-max-quadric-r3` `c30dbf1` = `origin/develop` `3ca8683` + NAT_025/027'nin iki commit'i (`615a887`, `e2d877b` → `150099f`, `c30dbf1`).
+- Gezinme betik/ayar farkı `e2d877b` ile aynı (aradaki tek fark `develop`'a giren LOC_010).
+- Bant zemini = 1.4 m düzlem ile 1.8 m kuadriğin yükseği (düzlemin altına inmez).
+- `rover_navigation` 97/97, doğrulayıcılar 6/6.
+- **Değişmeyenler:** eşikler, güvenlik zinciri, ROS contract.
+- EXP_SURVEY_014 `develop`'a girerse aday, koşudan önce yeni `develop` üstüne taşınır ve `BASE` de o `develop` olur. Değişiklik aynı kalır; commit karmaları `nat028/CANDIDATE` ve `nat028/BASE` dosyalarına ve sonuca yazılır.
+
+## Ön kayıt (bu dosyanın commit zamanı; koşudan önce, sonra değişmez)
+
+**P — eşli eğim:**
+- `test_sim_terrain_slopes`, taban (`BASE`) ve aday (`CANDIDATE`) ×10'ar. Sıra dönüşümlü: tek turlarda taban önce, çift turlarda aday önce. Her geçişte yeniden derlenir.
+- **P1:** aday ≥ **8/10** **ve** adayın düşüş sayısı ≤ tabanın düşüş sayısı − **2**.
+- Bilgi: her `e_*` hedefinin bitiş noktası ve süresi; düşüş türü (rampa tepesi / köşe / diğer).
+
+**B — tarama gerilemesi** (aday; NAT_027 B3 ve `survey_lidar` aynı eşiklerle):
+- `test_sim_survey` ×3 ≥ 2/3; hiçbir koşuda küçük kutu "açık bilinmeyen alan" düşüşü yok.
+- `test_sim_survey_lidar` ×3 ≥ 2/3.
+- NAT_027'nin öteki B sonuçları (`mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `hazard_approach`, `ditch`, `colorized_points`, `navigation`, `hazard`, `ramp_over`) aynı gezinme farkıyla geçti. Burada yeniden koşulmaz; sürüm deneyi (EXP_RELEASE_009) hepsini yeniden koşar.
+
+**A — doğal arazi** (P ve B geçerse; NAT_027'de hiç koşulmadı; eşikler NAT_027 ile aynı):
+- 10 koşu: `hills` ×3, `mountain` ×3, `gullies` ×2, `rocky` ×2 (NAT_023/027 ile aynı sıra).
+- A3 (taş): 0.15–0.20 m taş yakalama ≥ %36, 0.20–0.25 m ≥ %55 (`nat008/tools/live_eval.py`).
+- A4 (yanlış engel): 0.10–0.15 m taş yakalama ≤ %25.
+- A6: hiçbir koşuda ≥ 120 s sessiz takılma yok.
+- A8 (güvenlik): devrilme durdurması (|roll|/|pitch| ≥ 28°) olan koşu ≤ 1/10. Her durdurma, yatma raporuyla sonuca yazılır.
+- Bilgi: A1 doğal hedefler, A2 zirve, A7.
+
+**W (bilgi):** `ridge` ×2, `benches` ×1, `basin` ×1.
+
+**Karar:**
+- P1, B ve A (A3, A4, A6, A8) geçerse aday `develop`'a girer (doğrulayıcılar 6/6).
+- Ardından EXP_RELEASE_009 (yeni sürüm listesi, `slopes` ≥ 9/10 dahil) ön kaydedilir. `main` ve etiket için sahibin onayı istenir.
+- Biri düşerse aday alınmaz; neden kaydedilir. P ya da B düşerse A ve W koşulmaz.
+- İkinci deneme en fazla bir kez yapılır, yalnız bağımsız bir altyapı hatası için (Gazebo çökmesi, derleme, ağ kopması).
+
+**Ortam:** `ROS_LOCALHOST_ONLY=1`, `IKA_SIM_NATIVE=1`, `IGN_IP`/`GZ_IP` loopback (EXP_NET_002), tek Gazebo, `bash ~/ika_r18_runs/nat028/run.sh`.
+
+**Sıra:** SURV014 (20:57'de başladı) → SURV014 kararı → `nat028/GO` → NAT_028 (`~/ika_r18_runs/v06/chain16.sh`).
+
+## Sonuç
+
+(koşudan sonra)
