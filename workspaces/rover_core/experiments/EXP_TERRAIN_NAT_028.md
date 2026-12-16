@@ -57,6 +57,11 @@
 
 **Sıra:** SURV014 (20:57'de başladı) → SURV014 kararı → `nat028/GO` → NAT_028 (`~/ika_r18_runs/v06/chain16.sh`).
 
+### Veri öncesi ek (2026-12-17 00:05; NAT_028 koşusu başlamadı, ölçütler değişmez)
+
+- EXP_SURVEY_014 `develop`'a girdi (`9039646`). Ön kayıttaki kurala göre aday yeni `develop` üstüne taşındı: `feature/nav-plane-max-quadric-r4` `e687d63` (`362412c`, `e687d63`). Gezinme betik ve test farkı `c30dbf1` ile aynı. `rover_navigation` 97/97, doğrulayıcılar 6/6.
+- `nat028/CANDIDATE` = `e687d63`, `nat028/BASE` = `9039646`.
+
 ## Sonuç
 
 (koşudan sonra)

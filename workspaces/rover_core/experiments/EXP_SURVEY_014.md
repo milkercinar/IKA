@@ -67,4 +67,19 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Benimsendi (2026-12-17 00:05).** Bütün ölçütler geçti. Koşu 20:57–00:01, aday `891b808`.
+
+- **E1:** `test_sim_survey` 6/6 `PASSED`; `reverse_refused` 0; "body in keep-out after reaction" > 0 olan koşu yok.
+- **E2:** `test_sim_survey_lidar` 3/3.
+- **E3:** `faults`, `battery`, `detector_silence`, `localization`, `gateway_survey`, `hazard` hepsi `PASSED`.
+- **E4:** `test_sim_terrain_hazard_approach` 2/3. Koşu 2 `s_south_of_pit` 0.648 m > 0.6 m (çukura yaklaşma mesafesi; tarama koduyla ilgisi yok).
+- **E5:** geri çıkış izinde taranmamış hücreye giriş 0.
+- **Bilgi:**
+  - "stalled at" 105 satır (103'ü survey koşularında). Bitişte sondaj ucuna uzaklık ortanca 0.06 m, en çok 0.16 m (102'si ≤ 0.15 m). Yön sapması ortanca 3.6°, en çok 47.3°.
+  - Bu sayılar, durmanın çoğunlukla sondaj ucunda, hedefin son santimlerinde olduğunu gösteriyor.
+  - İz yolu kullanılmadı (retraced 0, "not retraced" 1). Düz geri çıkış öncesi hatta dönüş 31, `EscapeBackUp` çıkışı 0, düz `BackUp` çarpışması 0, `RetreatPath` hatası 0.
+  - "Beyond detector reach": pillar 0.8–1.0, box-large 1.2–1.4, box-small 1.1–2.0 m². SURV012: 0.7–1.0, 1.2–1.4, 1.3–1.8. Belirgin kapsama kaybı yok.
+- **Teslim:** `develop` `9039646` (`--no-ff` birleştirme). `rover_survey` 97/97, `rover_navigation` 94/94, doğrulayıcılar 6/6. DECISIONS.md'ye 2026-12-17 eki yazıldı.
+- **Bununla `develop`'a girenler:** `EscapeBackUp` (2026-12-15 eki), izden geri çıkış (EXP_SURVEY_012), durunca biten sondaj.
+- **Sınır:** 6 koşu düzeltmenin kanıtı için az (develop'ın oranı ~%85). Sonraki tarama serileri `reverse_refused` sayısını izlemeli.
+- Kayıtlar: `~/ika_r18_runs/surv014/` (`run.log`, `e/`).

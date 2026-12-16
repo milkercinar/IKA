@@ -1,5 +1,33 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-17 — Tarama Geri Çıkışı Eki: İzden Geri Çıkış ve Durunca Biten Sondaj (simülasyon, tarama ağacı davranışı)
+
+Status: Accepted (ekip, 2026-12-17 00:05, sahibin "benden haber de bekleme, onayımı da bekleme" talimatıyla; EXP_SURVEY_014 ön kaydındaki karar kuralına göre). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `develop`'tan çıkarılır. `develop` `9039646`.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** tarama düşüşlerinin yarıdan fazlası (12'de 7) `reverse_refused` idi. Araç bir sondajın ortasında engele dayanınca araç kapısı ileri hareketi kesiyor, ama denetleyici gövdeyi döndürmeye devam ediyordu. Yerinde dönüş Nav2'ye "ilerleme" sayıldığı için bu 15 s sürebiliyordu. Gövde burnu etrafında dönüp kendi taranmış şeridinin yanına çıkınca güvenli geri çıkış kalmıyordu.
+- **Çözüm (iki parça):**
+  1. **İzden geri çıkış:** düz geri çıkış yetmezse araç, sondajda kendi geçtiği izi tersine izler (`RetreatPath`, geri giden RPP). Ön denetim, izleyicinin gerçekten nereden geçeceğini modelleyip yalnız taranmış ya da kendi izi olan hücrelere izin verir.
+  2. **Durunca biten sondaj:** sondaj 1.5 s içinde çizgisi boyunca 5 cm'den az ilerlerse biter. Gövde dönmeye fırsat bulmadan geri çıkış başlar. Değerler yer tutucu.
+- **Kanıt:**
+  - SURV014: tarama 6/6, `reverse_refused` 0; lidar 3/3; altı tekil test geçti; çukur yaklaşımı 2/3; geri çıkışta taranmamış hücreye giriş 0.
+  - "Dedektör menzili dışı" alanlar SURV012 ile aynı aralıkta.
+  - Önceki denemeler: SURV012 (yalnız iz) 5/6; SURV013 (yön sınırı) 2/4.
+- **Bununla birlikte `develop`'a giren:** 2026-12-15 ekindeki tarama ağacı `EscapeBackUp`'ı (sahip onaylı). EXP_SURVEY_010'da 5/6 kalmıştı; SURV012–014 adaylarının içinde taşındı ve SURV014 ile girdi.
+- **Ne değişmez:**
+  - tarama kuralı 3 (geri hareket yalnız taranmış zemine ya da kendi izine);
+  - `rover_vehicle` kapıları, Collision Monitor, eşikler;
+  - ROS contract: yeni konu, çerçeve ya da şema yok. `RetreatPath`, Nav2 içi bir denetleyici adı.
+
+Karar:
+1. `rover_survey`: düz geri çıkış planı tam uzunluğu sağlamazsa sondajın kaydedilen izi `RetreatPath` ile tersine izlenir (`EvidenceGrid.retrace_allowed`, `coverage.reverse_pursuit`). İz yolu en az 0.2 m daha uzağa gitmiyorsa kullanılmaz.
+2. `rover_survey`: düz sondaj `coverage.LineStall(1.5 s, 0.05 m)` ile durunca biter (`stalled`) ve geri çıkışa geçer. Yasak bölgeden kaçış sürüşleri bu kurala bağlı değildir.
+3. `rover_navigation/config/nav2_simulation.yaml`: `RetreatPath` denetleyicisi (yalnız `rover_survey` kullanır).
+
+Sonuçlar:
+- Gerçek araçta ölçülmedi. Gerçek paletin dönme davranışı farklıysa 1.5 s / 0.05 m yeniden ayarlanmalı.
+- Araç kapısı ileri hareketi kısa süre kesip bırakırsa sondaj erken biter; SURV014'te kapsama kaybı görülmedi.
+
 ## 2026-12-15 — Sıkışmadan Kaçış Eki: Tarama Ağacında da `EscapeBackUp` (simülasyon, kurtarma davranışı)
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-15 ~06:38: "hepsi tamam, bir de ilkerin bir sorusu var onu halledelim. ondan sonra işimize devam edelim." — bekleyen üç kararın yanıtı; bu ek 2. maddeydi). Taslak: ekip. Benimseme yine EXP_SURVEY_010 ölçütleriyle: geçerse `develop`'a girer.
