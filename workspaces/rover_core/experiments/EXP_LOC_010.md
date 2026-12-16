@@ -64,6 +64,23 @@
 
 **Sıra:** NAT_024 → SURV011 → diagw → NET_002 → SURV012 → **LOC_010** (`~/ika_r18_runs/v06/chain11.sh`).
 
-## Sonuç
+## Sonuç (2026-12-16 13:08) — **ALINDI** (`develop` `2108680`)
 
-(koşudan sonra)
+Koşu 12:23:20–13:07:10, `~/ika_r18_runs/loc010`. Ağ hatası yok ("Network is unreachable" 0).
+
+| | Sonuç | Karar |
+|---|---|---|
+| Taban `7fdfdb2` `outage_long` ×3 | **0/3**: her koşuda "no /localization/pose within 30.0 s sim of the LiDAR's return" | taban düştü, mekanizma sınandı |
+| L1 aday `outage_long` ×3 | 3/3 | geçti |
+| L2 `survey_lidar` ×3 | 3/3 | geçti |
+| L3 `localization`, `navigation`, `mapping` | 3/3 | geçti |
+| L4 `terrain_negative` ×2 | 2/2 | geçti |
+| Mekanizma: yeniden bağlama yalnız uzun kesinti testinde | 3 satır, hepsi `outage_long`'da; L2–L4'te 0 | sağlandı |
+
+- Yeniden bağlamada GLIM, EKF'den 5.28 / 7.93 / 6.44 m uzakta döndü (dönüş 0.0°); köprü EKF tahminine bağladı ve araç yine gezindi.
+- Kesinti sayısı: adayda 9 (3'ü uzun test, 6'sı `survey_lidar`'ın 14 s'lik kısa kesintileri). Reddedilen düzeltme satırı adayda 6, tabanda 90.
+- **Karar:** aday `develop`'a alındı (birleştirme `2108680`).
+  - `run_sim_acceptance.sh`'teki NET_002 satırları korundu.
+  - Doğrulayıcılar 6/6, `test_lio_map_bridge` 33/33.
+- **Sınır:** yeniden bağlama EKF'nin ölü hesap tahminine güvenir. Kesinti uzadıkça EKF kayması da büyür; 90 s'den uzun kesinti ve gerçek araçtaki kayma sınanmadı.
+- NAT_027 13:07'de `e2d877b` ile başladı; LOC_010 ondan sonra girdi.

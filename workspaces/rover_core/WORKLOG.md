@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-16 12:25–13:08 - LOC_010 alındı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- LOC_010 (12:23–13:07): taban `outage_long` 0/3; aday 3/3 + `survey_lidar` 3/3 + `localization`/`navigation`/`mapping` 3/3 + `negative` 2/2; yeniden bağlama 3 satır, yalnız uzun testte.
+- `8783e18` `develop`'a birleştirildi (`2108680`, `IKA-wt-tilt`); NET_002 satırları korundu; doğrulayıcılar 6/6, `test_lio_map_bridge` 33/33.
+- NAT_027 13:07:41'de başladı (chain12).
+
 ## 2026-12-16 09:10–12:25 - SURV012 alınmadı; SURV013 adayı ve ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

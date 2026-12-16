@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-16 12:25–13:08 - LOC_010 sonucu: alındı (uzun LiDAR kesintisinden sonra yeniden bağlama)
+
+- Kayıt durumu: IN_PROGRESS (NAT_027 koşuyor; SURV013 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et, durma ve benden haber bekleme".
+- İstek ve kapsam: LOC_010'u ön kayda göre değerlendirmek ve geçerse `develop`'a almak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `141efde`; LOC_010 12:23'te başladı.
+- Ayrıntılı yapılanlar:
+  - Taban, 90 s LiDAR kesintisinden sonra 3 koşunun 3'ünde konum yayımını kaybetti; aday 3'ünde de toparlandı ve araç yine gezindi.
+  - Diğer konum, harita, gezinme ve çukur testleri adayda geçti. Yeniden bağlama başka hiçbir testte tetiklenmedi.
+  - Aday `develop`'a birleştirildi; test koşucusundaki ağ düzeltmesi (NET_002) korundu.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` (birleştirme): `ros2_ws/src/rover_navigation/scripts/lio_map_bridge.py`, `ros2_ws/src/rover_navigation/test/test_lio_map_bridge.py`, `ros2_ws/src/rover_bringup/test/test_sim_lidar_outage_long.py`, `ros2_ws/src/rover_bringup/CMakeLists.txt`, `scripts/run_sim_acceptance.sh`.
+  - Kayıt: `EXP_LOC_010.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: ROS contract değişmedi (yeni konu, çerçeve ya da şema yok). Güvenlik zinciri değişmedi.
+- Doğrulama: LOC_010 sim serisi (taban 3, aday 12 koşu); doğrulayıcılar 6/6; `test_lio_map_bridge` 33/33.
+- Çalıştırılmayanlar: 90 s'den uzun kesinti; gerçek araç (yok).
+- Git teslimi: `2108680` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: yeniden bağlama EKF ölü hesabına güvenir; uzun kesintide kayma büyür.
+- Sonraki adım: NAT_027 → SURV013 sonuçları; NAT_027 geçerse sürüm ön kaydı ve sahip onayı.
+
 ## 2026-12-16 09:10–12:25 - SURV012 sonucu: alınmadı; SURV013 adayı (sondaj yön sınırı)
 
 - Kayıt durumu: IN_PROGRESS (LOC_010 koşuyor; NAT_027, SURV013 kuyrukta).

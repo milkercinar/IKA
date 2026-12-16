@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-16 12:25 — SURV012 alınmadı; SURV013 ön kayıtlı; LOC_010 koşuyor, NAT_027 ve SURV013 kuyrukta
+- Son güncelleme: 2026-12-16 13:08 — LOC_010 alındı; NAT_027 koşuyor, SURV013 kuyrukta
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,9 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-16 13:08):
+  - **LOC_010 alındı** (`develop` `2108680`): uzun LiDAR kesintisinden sonra GLIM uzak dönerse köprü onu EKF tahminine yeniden bağlıyor. Taban 0/3, aday L1–L4 hepsi geçti (3/3, 3/3, 3/3, 2/2); yeniden bağlama yalnız uzun kesinti testinde görüldü. Bu, v0.6 `negative` koşu 5'teki poz kaybının düzeltmesi.
+  - NAT_027 13:07'de başladı (`e2d877b`); sonra SURV013.
 - Güncel (2026-12-16 12:25):
   - **SURV012 alınmadı** (`f3c76fd`): `test_sim_survey` 5/6. Koşu 4'te araç küçük kutuya dayanınca burnu etrafında 22.8° döndü; ne izden ne düz geri çıkabildi (`reverse_refused`). Diğer ölçütler geçti, iz yolu bir kez sorunsuz çalıştı. `EscapeBackUp` eki bu adayla birlikte bekliyor.
   - Kök neden: 12 survey düşüşünün 7'si `reverse_refused`. Yön bilgisi olan 5'inde sondaj ucu çizgiden 7.5–26.7° sapmış, engellenen hücre arka köşede.
