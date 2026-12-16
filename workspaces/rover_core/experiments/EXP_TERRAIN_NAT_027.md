@@ -92,6 +92,30 @@
 
 - EXP_NET_002 `develop`'a girdi (`22828f1`). Ön kayıttaki kurala göre aday yeni `develop` üstüne taşındı: `feature/nav-plane-max-quadric-r2` `e2d877b` (`59f8b50` üstüne aynı iki commit). `ros2_ws` farkı `7502589` ile aynı; `rover_navigation` testleri 95/95. `nat027/CANDIDATE` = `e2d877b`.
 
-## Sonuç
+## Sonuç (2026-12-16 18:20) — **ALINMADI** (B1 8/10)
 
-(koşudan sonra)
+Koşu `e2d877b`, 13:07:41–18:18:59, `~/ika_r18_runs/nat027`. LOC_010 koşu başladıktan sonra `develop`'a girdi; aday taşınmadı.
+
+| Ölçüt | Sonuç | Karar |
+|---|---|---|
+| B1 `slopes` ×10 ≥ 9/10 | **8/10** | **düştü** |
+| B2 `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar` ×5 | hepsi 5/5 | geçti |
+| B2 `hazard_approach` ×5 ≥ 4/5 | 4/5 (koşu: `s_south_of_pit` durum 6) | geçti |
+| B3 `survey` ×3 ≥ 2/3, küçük kutu daralması yok | 3/3, daralma 0 | geçti |
+| B4 `ditch` zarf ≥ 2/3 | 3/3 | geçti |
+| B5 `colorized_points`, `navigation`, `hazard` | 3/3 | geçti |
+| B6 `ramp_over` ×2 | 2/2 | geçti |
+
+A (taş, yatma) ve W (üçüncü dünya) ön kayda göre koşulmadı.
+
+- **Hedef tuttu:** v0.6'yı düşüren rampa tepesi hatası (`c_25deg_top` ya da `a_15deg_top` durum 6) 10 `slopes` koşusunun hiçbirinde yok. v0.6 s1'de 10'da 2'ydi.
+- **Düşüş başka bir yerde:** iki koşuda `e_30deg_top` (çıkılamayan 30° blok, hedef blok ortası (23.23, 12.0)) durum 6 ile, ama sınırın ötesinde bitti.
+  - Koşu 4: (19.78, 15.15), hedefe 4.68 m. Koşu 8: (26.97, 15.19), 4.91 m. Sınır 4.5 m.
+  - İki nokta da 30° blok ile 35° blok arasındaki 3 m'lik koridorun **girişleri** (blok köşeleri). Başarılı koşular koridorun ortasında (y ≈ 15.7, 3.7–4.0 m) ya da blok yanlarında bitiyor.
+  - Bu iki koşu en kısa sürenler arasında: 88 s ve 90 s (diğerleri 91–156 s). RPP "collision ahead" ardından hedef iptal.
+  - Önceki 45 `e_30` koşusunda (v0.6, NAT_022–026) köşe bitişi yok. Adayla ilgili olabilir; kanıt yok.
+- **Tasarım iddiası düzeltmesi:** ön kayıtta aday için "bugünkü düzlemin vermediği engeli üretemez" dendi. Bu tam doğru değil:
+  - Bant `[band_ground + low, band_ground + 1.2 m)` aralığında sayılıyor. Zemin yükselince, eskiden 1.2 m tavanın üstünde kalan dönüşler banda girebilir.
+  - Bant zemini hâlâ `ground`'ı aşamaz, yani etki yalnız 1.2 m'den yüksek yapıların dibinde olabilir. Bu deneydeki bloklar 1.0 m; sınırlayıcı etki beklenmez ama dışlanmadı.
+- **Karar:** aday `develop`'a girmez. Sürüm (EXP_RELEASE_009) ön kaydı yapılmadı.
+- Devamı: tanı `diag30` (yalnız tanı; aday ile `slopes` ×6, harita katmanları her yayında kaydedilir; SURV013'ten sonra kuyrukta). Köşe bitişi adaydan geliyorsa düzeltilmiş bir aday (NAT_028) ön kaydedilir.
