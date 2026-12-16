@@ -88,6 +88,10 @@
 - **`benches`:** aday değişiklik getirmiyor (2 m çevresi 10 → 10, 8 → 7). Araç gerçek basamak kenarlarında (`step`, `shadow`) takılıyor; bu ayrı bir sorun.
 - Yatma raporu simülasyonda ilk kez çalıştı. Örnek: `benches` 2'de 24.6° (eğim 15.3°, yamaca göre 21°, en yakın taş 1.43 m). Durdurma eşiği aşılmadı.
 
+### Veri öncesi ek (2026-12-16 09:10; koşu başlamadı, ölçütler değişmez)
+
+- EXP_NET_002 `develop`'a girdi (`22828f1`). Ön kayıttaki kurala göre aday yeni `develop` üstüne taşındı: `feature/nav-plane-max-quadric-r2` `e2d877b` (`59f8b50` üstüne aynı iki commit). `ros2_ws` farkı `7502589` ile aynı; `rover_navigation` testleri 95/95. `nat027/CANDIDATE` = `e2d877b`.
+
 ## Sonuç
 
 (koşudan sonra)
