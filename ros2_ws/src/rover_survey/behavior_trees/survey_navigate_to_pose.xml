@@ -6,6 +6,13 @@
     the general 0.3 m (EXP_SURVEY_002 run 1: the front module ended on a lethal cell).
   - No Spin recovery: an in-place turn sweeps unscanned ground and, next to an
     obstacle, cannot turn at all; recovery is clear costmaps, wait, short backup.
+  - The backup is EscapeBackUp (ADR 2026-12-10 "Sıkışmadan kaçış", survey addendum
+    2026-12-15, proposed), after a local costmap clear like the operator trees: Nav2's
+    BackUp refuses at once when the standing footprint touches a lethal cell, so a
+    probe that ended against box-small could never back away (EXP_SURVEY_009 S run 2,
+    diag020 run 3, v04c s2: 2/16/57 "Collision Ahead" and the survey ended partial).
+    EscapeBackUp refuses only lethal/unknown cells the footprint newly covers;
+    rover_vehicle's reverse map gate and the Collision Monitor stay in force.
   Fewer retries than the default: rover_survey gives a stuck goal up itself and
   covers the ground later from another side.
 -->
@@ -32,7 +39,10 @@
             <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
           </Sequence>
           <Wait wait_duration="3"/>
-          <BackUp backup_dist="0.30" backup_speed="0.05"/>
+          <Sequence name="ClearThenEscape">
+            <ClearEntireCostmap name="ClearLocalCostmap-Escape" service_name="local_costmap/clear_entirely_local_costmap"/>
+            <BackUp server_name="escape_backup" backup_dist="0.30" backup_speed="0.05"/>
+          </Sequence>
         </RoundRobin>
       </ReactiveFallback>
     </RecoveryNode>

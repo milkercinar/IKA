@@ -609,10 +609,19 @@ def back_out_plan(here, line_yaw: float, back: float, reverse_ok_fn, spin_ok_fn,
     next to box-large at 10 deg, six probes failed after it). A small in-place turn
     back onto the line (only over ground a back-out may enter) lets it retrace the
     strip to the turn-free probe start.
+
+    The turn must gain min_gain_m, or reach the full back-out: a 0.15 m back-out
+    could never gain 0.2 m, so after a short probe that ended 7.5 deg off its line
+    the turn was never tried and the probe ended 'reverse_refused' (EXP_TERRAIN_NAT_022
+    B, test_sim_survey r13-pillar; the rear corner of the straight back-out left the strip).
     """
     def longest(pose) -> float:
+        # The full back-out, then whole steps from zero: steps counted down from back
+        # skipped them (2.05 m tried 0.15 and 0.05 but never 0.10, and a 0.10 m back-out
+        # that fitted ended 'reverse_refused'; EXP_SURVEY_009 C run 2, r13-box-small).
         c, s = math.cos(pose[2]), math.sin(pose[2])
-        for d in np.arange(back, 0.0, -step):
+        whole = int(math.floor(back / step + 1e-9))
+        for d in [back] + [k * step for k in range(whole, 0, -1) if k * step < back - 1e-9]:
             if reverse_ok_fn(pose, (pose[0] - d * c, pose[1] - d * s, pose[2])):
                 return float(d)
         return 0.0
@@ -624,7 +633,79 @@ def back_out_plan(here, line_yaw: float, back: float, reverse_ok_fn, spin_ok_fn,
     if not 0.02 <= abs(delta) <= max_align_rad or not spin_ok_fn(here, line_yaw):
         return None, now
     aligned = longest((here[0], here[1], line_yaw))
-    return (line_yaw, aligned) if aligned >= now + min_gain_m else (None, now)
+    return (line_yaw, aligned) if aligned >= min(now + min_gain_m, back - 1e-6) and aligned > now else (None, now)
+
+
+def retrace_poses(trace, back: float, step: float = 0.1) -> list:
+    """Poses back along a probe's own recorded track, newest first, for up to back metres.
+
+    trace: (x, y, yaw) of base_link while the probe drove forward, oldest first (the
+    last entry is where the rover stands). Each returned pose keeps the heading the
+    body had there: reversing along the track the body covers the ground it just
+    covered. Spaced step apart (the first is the rover's own pose); [] without a track.
+    """
+    pts = [tuple(p) for p in reversed(list(trace))]
+    if len(pts) < 2 or back <= 0.0:
+        return []
+    cum = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        cum.append(cum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    total = min(back, cum[-1])
+    if total <= 1e-9:
+        return []
+    wanted = [k * step for k in range(int(math.floor(total / step + 1e-9)) + 1)]
+    if total - wanted[-1] > 1e-6:
+        wanted.append(total)
+    out, seg = [], 0
+    for d in wanted:
+        while seg < len(pts) - 2 and cum[seg + 1] < d - 1e-12:
+            seg += 1
+        a, b = pts[seg], pts[seg + 1]
+        length = cum[seg + 1] - cum[seg]
+        f = 0.0 if length < 1e-12 else min(max((d - cum[seg]) / length, 0.0), 1.0)
+        out.append((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, b[2] if f > 0.5 else a[2]))
+    return out
+
+
+def path_length(poses) -> float:
+    return float(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(poses, poses[1:])))
+
+
+def reverse_pursuit(poses, here, lookahead: float = 0.4, speed: float = 0.2, max_turn: float = 0.8,
+                    dt: float = 0.05, end_tol: float = 0.05) -> list:
+    """Where a reversing pure-pursuit follower (nav2_simulation.yaml RetreatPath: RPP,
+    allow_reversing, lookahead_dist) takes base_link from here along poses (retrace_poses).
+
+    Model of the controller only (no slip, no smoothing): carrot = first path point at
+    least lookahead from the rover past the closest point, curvature 2 y / d^2 in the
+    rover frame, speed negative while the carrot is behind. Poses every dt, until the
+    rover is within end_tol of the last path point or stops progressing."""
+    if len(poses) < 2:
+        return [tuple(here)]
+    xs = np.array([p[0] for p in poses])
+    ys = np.array([p[1] for p in poses])
+    x, y, yaw = here
+    out = [(x, y, yaw)]
+    total = path_length(poses)
+    closest = 0
+    for _ in range(int(3.0 * total / (speed * dt)) + 50):
+        d = np.hypot(xs - x, ys - y)
+        closest = closest + int(np.argmin(d[closest:min(closest + 20, len(poses))]))
+        if math.hypot(xs[-1] - x, ys[-1] - y) <= end_tol:
+            break
+        ahead = np.nonzero(d[closest:] >= lookahead)[0]
+        k = closest + int(ahead[0]) if ahead.size else len(poses) - 1
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        dx, dy = xs[k] - x, ys[k] - y
+        u, v = c * dx + s_ * dy, -s_ * dx + c * dy
+        dist2 = u * u + v * v
+        if dist2 < 1e-9:
+            break
+        lin = speed if u >= 0.0 else -speed
+        turn = max(-max_turn, min(max_turn, lin * 2.0 * v / dist2))
+        x, y, yaw = x + lin * c * dt, y + lin * s_ * dt, yaw + turn * dt
+        out.append((x, y, yaw))
+    return out
 
 
 # ---------- evidence grid ----------
@@ -987,6 +1068,46 @@ class EvidenceGrid:
                     from_pose[1] + (to_pose[1] - from_pose[1]) * f, from_pose[2])
             swept |= self.cells_under(pose, body)
         return swept & ~self.cells_under(from_pose, body)
+
+    def retrace_allowed(self, here, poses, body: Body, lookahead: float = 0.4) -> float:
+        """Longest prefix (m along poses) of a back-out along the body's own probe track that
+        newly covers only ground a back-out may enter (_retrace_ok: validly scanned or own
+        track, no indication, no keep-out; AREA_SURVEY_AND_HAZARD_ROUTING rule 3).
+
+        poses: retrace_poses(), the first is here. Checked are the track poses with the
+        heading the body had there and the reversing follower's own trajectory
+        (reverse_pursuit: it does not take the track's heading at once). 0.0: none."""
+        if len(poses) < 2 or not self.on_grid(here, body):
+            return 0.0
+        ok = self._retrace_ok()
+        start = self.cells_under(here, body)
+
+        def fits(pose) -> bool:
+            return self.on_grid(pose, body) and bool(np.all(ok[self.cells_under(pose, body) & ~start]))
+
+        along = [0.0]
+        for a, b in zip(poses, poses[1:]):
+            along.append(along[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        limit = along[-1]
+        for k in range(1, len(poses)):
+            if not fits(poses[k]):
+                limit = along[k - 1]
+                break
+        xs = np.array([p[0] for p in poses])
+        ys = np.array([p[1] for p in poses])
+        last = None
+        for pose in reverse_pursuit(poses, here, lookahead):
+            if last is not None and math.hypot(pose[0] - last[0], pose[1] - last[1]) < 0.05:
+                continue
+            last = pose
+            reached = along[int(np.argmin(np.hypot(xs - pose[0], ys - pose[1])))]
+            if reached > limit:
+                break
+            if not fits(pose):
+                # Stop short of where the follower would leave the allowed ground.
+                limit = min(limit, max(reached - 0.1, 0.0))
+                break
+        return float(limit)
 
     def reverse_refusal(self, from_pose, to_pose, body: Body, step: float = 0.1) -> str:
         """Diagnosis only (log text): why reverse_allowed(from_pose, to_pose) refuses.
