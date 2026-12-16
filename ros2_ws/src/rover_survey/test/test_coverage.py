@@ -1055,10 +1055,9 @@ def nose_turned_probe(grid, turn_deg, pivot=(0.85, 0.0)):
 
 
 def test_a_hull_turned_far_about_its_nose_has_no_back_out_but_a_small_turn_has():
-    """EXP_SURVEY_013 (PROBE_MAX_TURN_DEG): turned 16 deg or more about its nose the body
-    stands beside its own strip and cannot back out along its track ('reverse_refused'
-    in EXP_SURVEY_012 run 4); ended within 8 deg (5 deg limit plus the follower's
-    overshoot) the whole back-out still fits."""
+    """EXP_SURVEY_013/014: turned 16 deg or more about its nose the body stands beside its
+    own strip and cannot back out along its track ('reverse_refused' in EXP_SURVEY_012
+    run 4); a probe ended within 8 deg still fits the whole back-out."""
     for pivot in ((0.85, 0.0), (0.85, 0.2), (0.85, -0.2)):
         for turn_deg, fits in ((-5.0, True), (-8.0, True), (-16.0, False), (-23.0, False)):
             grid = EvidenceGrid(FIELD, POLICY)
@@ -1069,3 +1068,27 @@ def test_a_hull_turned_far_about_its_nose_has_no_back_out_but_a_small_turn_has()
                 assert retrace >= 1.8, (pivot, turn_deg, retrace)
             else:
                 assert retrace < 0.3, (pivot, turn_deg, retrace)
+
+
+def test_a_drive_that_turns_in_place_is_stalled_but_a_slow_one_is_not():
+    """EXP_SURVEY_014 (survey_node PROBE_STALL_S / PROBE_STALL_M): along its line only."""
+    line = (1.0, 2.0, math.radians(30.0))
+    c, s = math.cos(line[2]), math.sin(line[2])
+
+    def at(d, yaw=line[2], side=0.0):
+        return (line[0] + d * c - side * s, line[1] + d * s + side * c, yaw)
+
+    slow = coverage.LineStall(line, 1.5, 0.05)  # slowest regulated speed, 0.1 m/s
+    assert not any(slow.update(at(0.1 * k * 0.1), k * 0.1) for k in range(200))
+    turning = coverage.LineStall(line, 1.5, 0.05)  # stopped, the hull turning about its nose
+    ended = [k * 0.1 for k in range(60) if turning.update(at(0.5, line[2] + 0.02 * k), k * 0.1)]
+    assert ended and 1.5 < ended[0] <= 1.7
+    sideways = coverage.LineStall(line, 1.5, 0.05)
+    ended = [k * 0.1 for k in range(60) if sideways.update(at(0.5, side=0.02 * k), k * 0.1)]
+    assert ended and ended[0] <= 1.7
+    backwards = coverage.LineStall(line, 1.5, 0.05)
+    ended = [k * 0.1 for k in range(60) if backwards.update(at(1.0 - 0.02 * k), k * 0.1)]
+    assert ended and ended[0] <= 1.7
+    resumed = coverage.LineStall(line, 1.5, 0.05)  # a 1 s pause, then on again: not stalled
+    track = [0.1 * min(t, 1.0) + 0.1 * max(t - 2.0, 0.0) for t in (k * 0.1 for k in range(60))]
+    assert not any(resumed.update(at(d), k * 0.1) for k, d in enumerate(track))

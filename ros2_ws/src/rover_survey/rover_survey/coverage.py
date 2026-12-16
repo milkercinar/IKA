@@ -671,6 +671,27 @@ def path_length(poses) -> float:
     return float(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(poses, poses[1:])))
 
 
+class LineStall:
+    """EXP_SURVEY_014: has a drive along the line (x, y, yaw) stalled? It has once it gained
+    less than gain metres along the line within window seconds. Turning in place, moving
+    sideways or backwards is no gain (Nav2's PoseProgressChecker counts a turn as progress)."""
+
+    def __init__(self, line, window: float, gain: float):
+        self.line, self.window, self.gain = line, window, gain
+        self.mark = None  # (metres along the line, time it was reached)
+
+    def along(self, pose) -> float:
+        x, y, yaw = self.line
+        return (pose[0] - x) * math.cos(yaw) + (pose[1] - y) * math.sin(yaw)
+
+    def update(self, pose, now: float) -> bool:
+        along = self.along(pose)
+        if self.mark is None or along >= self.mark[0] + self.gain:
+            self.mark = (along, now)
+            return False
+        return now - self.mark[1] > self.window
+
+
 def reverse_pursuit(poses, here, lookahead: float = 0.4, speed: float = 0.2, max_turn: float = 0.8,
                     dt: float = 0.05, end_tol: float = 0.05) -> list:
     """Where a reversing pure-pursuit follower (nav2_simulation.yaml RetreatPath: RPP,
