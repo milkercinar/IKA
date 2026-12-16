@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-16 06:07
+Son güncelleme: 2026-12-16 08:38
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,11 @@ Son güncelleme: 2026-12-16 06:07
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-16 08:38):
+  - **SURV011 sonucu** (`aaed9d5`): NAT_025'in ikinci derece yüzeyi, küçük kutunun kuzeyinde düz zeminde kalıcı tek hücrelik sahte engeller üretiyor ve kutunun arkasına giden geçidi kapatıyor. Küçük kutu daralması adayda 3/3, tabanda 0/3 (erişilebilir alan 3.1–3.2 / 5.2–6.1 m²). Tarama tarafında düzeltme gerekmiyor.
+  - **Yeni aday NAT_027** (`7502589`, ön kayıt `7cb364b`): engel bandı zemini = düzlem ile ikinci derece yüzeyden yüksek olanı. Bugünkü düzlemin altına hiç inmez, yani yeni sahte engel üretemez; rampa tepesi kazancı korunur. Çevrimdışı 27 doğal koşuda aracın çevresindeki sahte engel 97 → 31; hiçbir koşuda düzlemden kötü değil. 0.15–0.20 m taş yakalama %44 → %42. Kuyrukta `chain12`.
+  - Geriye dönük kontrol: `develop` birim testleri 494 (0 düşen, 2 atlanan), doğrulayıcılar 6/6, v0.5 sonrası C++ eklentileri okundu (hata yok). Doğal testte yatma raporu `4d14d45`.
+  - Kuyruk: diagw (08:32'de başladı) → NET_002 → SURV012 → LOC_010 → NAT_027.
 - Güncel (2026-12-16 06:07):
   - **NAT_024 alınmadı** (`140ec03`): B'de `hazard_approach` 0/5 (çukura 0.89–0.91 m, sınır 0.92; iki koşuda tehlike bölgesine giriş), `slopes` 2/5 (`e_30deg_top` 6.2–6.5 m uzakta durdu), `ramp_over` 1/2. A koşulmadı. `gullies` gölge kuralı ADR'si yazılmadı. Ders: uzak gölgeyi gevşetmek gerçek çukurları da gevşetiyor.
   - Bilgi notları: renkli haritadaki koyu yamalar güneş gölgesi (EXP_COLOR_020 eki `1a9cef1`); NAT_026 devrilme durdurmaları dik taşlı zeminde ve 25° yan yamaçta (`a16a43e`, düzeltme `9d1d1fa`).

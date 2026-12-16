@@ -1,5 +1,17 @@
 # Worklog - Rover Core
 
+## 2026-12-16 06:09–08:38 - Geriye dönük kontrol, SURV011 sonucu, NAT_027 adayı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Sahip 06:18 civarı: "tamam devam et durmadan, her görevi bitirirsen bile şu ana kadar yaptığımız şeyleri incele ve en iyi hale getirmeye çalış".
+- `4d14d45` (`develop`): `test_sim_terrain_natural` 24°'yi aşan yatma anlarını konum, eğim, yamaca göre yön ve en yakın taşla yazıyor (yalnız bilgi). Çevrimdışı sahte izle sınandı; sim koşusu yok.
+- Geriye dönük kontrol (`IKA-wt-tilt`, `develop` `4d14d45`): `colcon test` simülasyon dışı 494 test, 0 düşen (2 atlanan); doğrulayıcılar 6/6. `EscapeBackUp`, `MapFrameProgressChecker`, sütun ve düzlem zemini kodu okundu, hata bulunmadı.
+- SURV011 (06:05–08:32): `032f531` 0/3 (küçük kutu açık bilinmeyen 0.28–0.36 m²), `ed13e2a` 1/3 (başka nedenler). Sonuç `aaed9d5`, saat düzeltmesi `fa4be2c`.
+- Çevrimdışı: yapay kutu/direk modelleri sahte hücreyi üretmedi. 27 doğal koşuda ikinci derece yüzey tek başına bazı arazilerde düzlemden fazla sahte engel verdi; "yüksek olanı" birleşimi hiçbir koşuda düzlemden kötü değil (`nat025/crest_eval3.txt`).
+- Aday `feature/nav-plane-max-quadric` `7502589` (`IKA-wt-nat027`): `terrain_hazards.higher_ground`, `plane_ground_quadric_window_m: 1.8`; `rover_navigation` testleri 95/95.
+- Ön kayıt EXP_TERRAIN_NAT_027 (`7cb364b`); betik `nat027/run.sh`; kuyruk `v06/chain12.sh` (PID 3226259).
+
 ## 2026-12-16 02:48–06:07 - NAT_024 alınmadı; renk ve devrilme bilgi notları
 
 - İnsan sorumlu: Oğuzhan Elmas

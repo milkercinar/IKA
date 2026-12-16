@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-16 06:09–08:38 - Geriye dönük kontrol; SURV011 sonucu; NAT_027 adayı ve ön kaydı
+
+- Kayıt durumu: IN_PROGRESS (diagw koşuyor; NET_002, SURV012, LOC_010, NAT_027 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-16 ~06:18): "tamam devam et durmadan, her görevi bitirirsen bile şu ana kadar yaptığımız şeyleri incele ve en iyi hale getirmeye çalış. durma devam et."
+- İstek ve kapsam: kuyruk dolu iken geçmiş işi gözden geçirmek; SURV011'i değerlendirmek; rampa tepesi sahte engeli için sürüm önündeki engeli kaldıracak güvenli bir aday hazırlamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `c06fd6a`; SURV011 06:05'te başladı.
+- Ayrıntılı yapılanlar:
+  - Doğal testte yatma raporu (`4d14d45`): 24°'yi aşan her yatma anının kesin konumu, zemin eğimi, yamaca göre yön, en yakın taş. Eşik değişmedi.
+  - Geriye dönük kontrol: simülasyon dışı 494 birim testi (0 düşen), doğrulayıcılar 6/6, v0.5 sonrası C++ ve zemin kodu okundu, hata bulunmadı.
+  - SURV011: ikinci derece yüzey, küçük kutunun kuzeyinde kalıcı sahte hücreler üretip geçidi kapatıyor; adayda 3/3, tabanda 0/3. Ön kayıtlı okuma kuralının iki açıklaması da tutmadı; bu açıkça yazıldı.
+  - NAT_027 adayı: engel bandı zemini düzlem ile ikinci derece yüzeyden yüksek olanı. Yapısı gereği bugünkü düzlemin vermediği engeli üretemez. Çevrimdışı: aracın çevresindeki sahte engel 97 → 31; rampa tepesinde 25°'de 44 → 3; taş yakalama 0.15–0.20 m %44 → %42.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `ros2_ws/src/rover_bringup/test/test_sim_terrain_natural.py`, `EXP_SURVEY_011.md` (sonuç), `EXP_TERRAIN_NAT_027.md` (ön kayıt), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Dal `feature/nav-plane-max-quadric`: `rover_navigation/config/map_projection.yaml`, `scripts/map_projection.py`, `scripts/terrain_hazards.py`, `test/test_terrain_hazards.py`.
+  - Repo dışı: `surv011/tools/analyse.py`, `nat025/tools/crest_near3.py`, `crest_ramp3.py`, `box_ring3.py`, `batch3.sh`, `nat027/run.sh`, `v06/chain12.sh`.
+- Kararlar ve contract etkisi: ROS contract değişmedi; güvenlik zinciri değişmedi (aday yalnız engel bandının zeminini düzlemden aşağı indirmeden yükseltebilir). NAT_027 geçerse `develop`'a girer, ardından yeni sürüm listesi ön kaydedilir; `main`/etiket için sahip onayı istenir.
+- Doğrulama: birim testleri yukarıda; `rover_navigation` 95/95 (aday dalı); çevrimdışı modeller.
+- Çalıştırılmayanlar: yatma raporu ve NAT_027 için sim koşuları (kuyrukta).
+- Git teslimi: `4d14d45`, `aaed9d5`, `fa4be2c`, `7cb364b` ve bu kayıt `develop`'ta; aday dalı `origin`'de.
+- Handoff ve bağımlılıklar: yok (İlker/Zeynep koduna dokunulmadı).
+- Açık riskler ve TBD: küçük kutudaki sahte hücrenin gerçek tetikleyicisi çevrimdışı yeniden üretilemedi. Aday yapısı gereği güvenli olsa da kanıt B3 ölçütünden gelecek. Taş yakalamadaki küçük kayıp A3'le denetlenecek.
+- Sonraki adım: diagw → NET_002 → SURV012 → LOC_010 → NAT_027 sonuçları.
+
 ## 2026-12-16 02:48–06:07 - NAT_024 sonucu: alınmadı; renk gölgesi ve devrilme notları
 
 - Kayıt durumu: IN_PROGRESS (SURV011 koşuyor; diagw, NET_002, SURV012, LOC_010 kuyrukta).

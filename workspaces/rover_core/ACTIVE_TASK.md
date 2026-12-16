@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-16 06:07 — NAT_024 alınmadı; SURV011 koşuyor, ardından diagw, NET_002, SURV012, LOC_010
+- Son güncelleme: 2026-12-16 08:38 — SURV011 bitti; NAT_027 ön kayıtlı, kuyrukta
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,11 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-16 08:38):
+  - **SURV011 sonucu** (`aaed9d5`): NAT_025'in ikinci derece yüzeyi, küçük kutunun kuzeyinde düz zeminde kalıcı tek hücrelik sahte engeller üretiyor ve kutunun arkasına giden geçidi kapatıyor. Küçük kutu daralması adayda 3/3, tabanda 0/3 (erişilebilir alan 3.1–3.2 / 5.2–6.1 m²). Tarama tarafında düzeltme gerekmiyor.
+  - **Yeni aday NAT_027** (`7502589`, ön kayıt `7cb364b`): engel bandı zemini = düzlem ile ikinci derece yüzeyden yüksek olanı. Bugünkü düzlemin altına hiç inmez, yani yeni sahte engel üretemez; rampa tepesi kazancı korunur. Çevrimdışı 27 doğal koşuda aracın çevresindeki sahte engel 97 → 31; hiçbir koşuda düzlemden kötü değil. 0.15–0.20 m taş yakalama %44 → %42. Kuyrukta `chain12`.
+  - Geriye dönük kontrol: `develop` birim testleri 494 (0 düşen, 2 atlanan), doğrulayıcılar 6/6, v0.5 sonrası C++ eklentileri okundu (hata yok). Doğal testte yatma raporu `4d14d45`.
+  - Kuyruk: diagw (08:32'de başladı) → NET_002 → SURV012 → LOC_010 → NAT_027.
 - Güncel (2026-12-16 06:07):
   - **NAT_024 alınmadı** (`140ec03`): B'de `hazard_approach` 0/5 (çukura 0.89–0.91 m, sınır 0.92; iki koşuda tehlike bölgesine giriş), `slopes` 2/5 (`e_30deg_top` 6.2–6.5 m uzakta durdu), `ramp_over` 1/2. A koşulmadı. `gullies` gölge kuralı ADR'si yazılmadı. Ders: uzak gölgeyi gevşetmek gerçek çukurları da gevşetiyor.
   - Bilgi notları: renkli haritadaki koyu yamalar güneş gölgesi (EXP_COLOR_020 eki `1a9cef1`); NAT_026 devrilme durdurmaları dik taşlı zeminde ve 25° yan yamaçta (`a16a43e`, düzeltme `9d1d1fa`).
