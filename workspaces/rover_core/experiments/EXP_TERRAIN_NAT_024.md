@@ -84,4 +84,24 @@ Oğuzhan Elmas: "hepsi tamam, bir de ilkerin bir sorusu var onu halledelim. onda
 
 ## Sonuç
 
-(koşudan sonra)
+**Koşu:** 2026-12-16 02:33–06:05, aday `5303c7a` (`b26a733` üstü; `b26a733..origin/develop` arasında `ros2_ws` değişikliği yok, taşıma gerekmedi). Günlük `~/ika_r18_runs/nat024/run.log`, veriler `nat024/b/`.
+
+**Karar: aday alınmadı. B düştü, A ön kayda uygun olarak koşulmadı. `gullies` gölge kuralı için ADR yazılmaz; sahibin "hepsi tamam" onayı ancak bütün ölçütler geçerse geçerliydi.**
+
+| B ölçütü | Gerekli | Sonuç |
+|---|---|---|
+| `hazard_approach` ×5 | ≥ 4/5 | **0/5** |
+| `slopes` ×5 | ≥ 4/5 | **2/5** |
+| `ramp_over` ×2 | 2/2 | **1/2** |
+| `mountain`, `negative`, `rough`, `plain`, `mapping`, `survey_lidar` ×5 | ≥ 4/5 | 5/5 |
+| `slippery` ×5 | ≥ 4/5 | 4/5 (düşen: `parameter_bridge` kapanışta −11, altyapı) |
+| `ditch` zarf kuralı | ≥ 2/3 | 2/3 |
+| `survey`, `colorized_points`, `navigation`, `hazard` | 1/1 | geçti |
+| `nav_escape` ×2 (bilgi) | — | 2/2 |
+
+**Düşüşlerin nedeni (adayın kendisi):**
+- `hazard_approach` 0/5. Üç koşuda araç plato çukuruna sahibin 0.92 m sınırından daha çok yaklaştı (0.89, 0.90, 0.91 m). İki koşuda tehlike bölgesine girdi (44 ve 354 örnek; sınır 0). Aynı test başka 30 koşuda 29/30 geçti (NAT_020, 022, 023, 025, 026, v0.6 s3). Neden: çukurun uzak gölgesi artık ölümcül değil ve negatif pay almıyor; çukur ancak 1.2 m içinde ölümcül oluyor, araç da bu mesafede zamanında duramıyor ya da kaçamıyor.
+- `slopes` 2/5. Üç düşüşün üçü de aynı: `e_30deg_top` hedefi 6.2–6.5 m uzakta durdu (sınır 4.5 m), rampaya hiç çıkmadı (en yüksek z 0.00). Bu test başka serilerde çoğunlukla 5/5 geçti (NAT_016, 017, 022, 023, 025, 026). Yani bu, bilinen rampa tepesi düşüşü değil, adayın yan etkisi.
+- `ramp_over` 2. koşu: `a_lane_end` durumu 6 (`RegulatedPurePursuit` "collision ahead"). Tek koşudan neden çıkarılamaz.
+
+**Ders:** Gölgenin ölümcül olma mesafesini kısmak, `gullies`'deki dışbükey dudak için doğru ama gerçek çukurlar için tehlikeli. İkisini ayıramayan bir kural güvenlik zincirine girmemeli. İleride denenecekse gölgeyi uzakta ölümcül bırakıp yalnız **eğimli ve sürekli bir yamacın devamı** olan gölgeyi gevşeten bir kural gerekir. Bunun da önce `hazard_approach` ile eşzamanlı bir `develop` temel serisi üstünde sınanması gerekir.
