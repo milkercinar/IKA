@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-16 02:48–06:07 - NAT_024 sonucu: alınmadı; renk gölgesi ve devrilme notları
+
+- Kayıt durumu: IN_PROGRESS (SURV011 koşuyor; diagw, NET_002, SURV012, LOC_010 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan"; "benden haber de bekleme, onayımı da bekleme". Gölge kuralı onayı ("hepsi tamam") yalnız NAT_024 bütün ölçütleri geçerse geçerliydi.
+- İstek ve kapsam: NAT_024'ü ön kayıtlı ölçütlere göre değerlendirmek; geçerse `gullies` gölge kuralı ADR'sini yazmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `9d1d1fa`; NAT_024 02:33'te başladı.
+- Ayrıntılı yapılanlar:
+  - NAT_024 B: `hazard_approach` **0/5** (çukura 0.89–0.91 m, sınır 0.92; iki koşuda tehlike bölgesine giriş), `slopes` **2/5** (`e_30deg_top` 6.2–6.5 m uzakta durdu), `ramp_over` **1/2**. Diğerleri eşiği geçti. A ön kayda uygun olarak koşulmadı.
+  - Geçmiş karşılaştırma: `hazard_approach` başka 6 seride 29/30. `develop` kodu adayın tabanından beri değişmedi, yani düşüş adaydan geliyor.
+  - Ders: uzak gölgeyi gevşetmek, `gullies`'deki dudakla birlikte gerçek çukurları da gevşetiyor. Gelecek bir aday ikisini ayırabilmeli: yalnız sürekli bir yamacın devamı olan gölgeyi gevşetmeli. Ayrıca eşzamanlı bir `develop` temeliyle sınanmalı.
+  - Veriden önce yazılan bilgi notları: renkli haritadaki koyu yamalar güneş gölgesi (`1a9cef1`); NAT_026 devrilme durdurmaları dik taşlı zeminde ve yan yamaçta (`a16a43e`, düzeltme `9d1d1fa`).
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_TERRAIN_NAT_024.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: aday `5303c7a` alınmadı; güvenlik zinciri değişmedi; ROS contract değişmedi.
+- Doğrulama: NAT_024 B (54 koşu) `~/ika_r18_runs/nat024/`; hendek `ditch_envelope.sh` ile 2/3.
+- Çalıştırılmayanlar: NAT_024 A (B düştüğü için ön kayıt gereği).
+- Git teslimi: `140ec03` ve bu kayıt commit'i doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: `gullies` hâlâ 0/6; rampa tepesi sahte engeli (`slopes`, batarya) açık, NAT_025 SURV011 tanısını bekliyor.
+- Sonraki adım: SURV011 → diagw → NET_002 → SURV012 → LOC_010 sonuçları.
+
 ## 2026-12-16 02:35–02:48 - İzden geri çıkış ve GLIM yeniden bağlama adayları; iki ön kayıt
 
 - Kayıt durumu: IN_PROGRESS (NAT_024 koşuyor; SURV012 ve LOC_010 kuyrukta).

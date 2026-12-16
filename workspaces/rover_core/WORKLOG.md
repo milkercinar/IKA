@@ -1,5 +1,18 @@
 # Worklog - Rover Core
 
+## 2026-12-16 02:48–06:07 - NAT_024 alınmadı; renk ve devrilme bilgi notları
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAT_024 (`5303c7a`, 02:33–06:05): B düştü, A koşulmadı.
+  - `hazard_approach` 0/5: çukura 0.89/0.90/0.91 m (sınır 0.92), iki koşuda tehlike örneği 44 ve 354 (sınır 0). Başka serilerde 29/30.
+  - `slopes` 2/5: `e_30deg_top` 6.24–6.54 m uzakta durdu (sınır 4.5), rampaya çıkmadı. Başka serilerde çoğunlukla 5/5.
+  - `ramp_over` 1/2 (`a_lane_end` durum 6). `slippery` 4/5 (kapanışta `parameter_bridge` −11). Diğer ×5'ler 5/5, hendek zarfla 2/3.
+  - `b26a733..develop` arasında `ros2_ws` değişikliği yok; düşüşler adayın kendisinden.
+- Sonuç `EXP_TERRAIN_NAT_024.md`'ye yazıldı (`140ec03`). Gölge kuralı ADR'si yazılmadı.
+- Veriden önceki bilgi notları: EXP_COLOR_020 eki (gölgeler, `1a9cef1`), NAT_026 devrilme eki (`a16a43e`, düzeltme `9d1d1fa`).
+- Kuyruk: SURV011 06:05'te başladı.
+
 ## 2026-12-16 02:35–02:48 - İki aday hazırlandı ve ön kaydedildi: izden geri çıkış (SURV012), GLIM yeniden bağlama (LOC_010)
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-16 02:48 — NAT_024 koşuyor; SURV012 ve LOC_010 ön kayıtlı, kuyrukta
+- Son güncelleme: 2026-12-16 06:07 — NAT_024 alınmadı; SURV011 koşuyor, ardından diagw, NET_002, SURV012, LOC_010
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,10 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-16 06:07):
+  - **NAT_024 alınmadı** (`140ec03`): B'de `hazard_approach` 0/5 (çukura 0.89–0.91 m, sınır 0.92; iki koşuda tehlike bölgesine giriş), `slopes` 2/5 (`e_30deg_top` 6.2–6.5 m uzakta durdu), `ramp_over` 1/2. A koşulmadı. `gullies` gölge kuralı ADR'si yazılmadı. Ders: uzak gölgeyi gevşetmek gerçek çukurları da gevşetiyor.
+  - Bilgi notları: renkli haritadaki koyu yamalar güneş gölgesi (EXP_COLOR_020 eki `1a9cef1`); NAT_026 devrilme durdurmaları dik taşlı zeminde ve 25° yan yamaçta (`a16a43e`, düzeltme `9d1d1fa`).
+  - Kuyruk: SURV011 (koşuyor) → diagw → NET_002 → SURV012 → LOC_010.
 - Güncel (2026-12-16 02:48):
   - **İki yeni aday ön kayıtlı, kuyruğun sonunda:**
     - EXP_SURVEY_012 (`da352ff`, `62b209d`): sondajın kendi izinden geri çıkış. Ters RPP `RetreatPath` kullanıyor; ön denetim izleyiciyi modelliyor, tarama kuralı 3 değişmedi. `reverse_refused`'un ortak kök nedenini hedefliyor.
