@@ -207,6 +207,9 @@ def test_goal_margin_covers_the_precise_nav2_goal_tolerance():
     assert POLICY.goal_tolerance_margin_m >= params["precise_goal_checker"]["xy_goal_tolerance"]
     tree = (PKG / "behavior_trees" / "survey_navigate_to_pose.xml").read_text()
     assert 'goal_checker_id="precise_goal_checker"' in tree and "<Spin" not in tree
+    # Survey addendum to ADR 2026-12-10: every backup in the survey tree is the escape one.
+    assert tree.count("<BackUp ") == tree.count('<BackUp server_name="escape_backup"') == 1
+    assert "escape_backup" in nav2["behavior_server"]["ros__parameters"]["behavior_plugins"]
 
 
 def test_keepout_is_a_global_planning_constraint_only():
@@ -479,6 +482,38 @@ def test_back_out_turns_back_onto_the_probe_line_first():
     # On the line already: no turn. Far off it: no turn either (not a small correction).
     assert coverage.back_out_plan((4.5, 2.0, 0.0), 0.0, 2.0, reverse_ok, spin_ok) == (None, pytest.approx(2.0))
     assert coverage.back_out_plan((4.5, 2.0, 0.6), 0.0, 2.0, reverse_ok, spin_ok)[0] is None
+
+
+def test_short_back_out_still_turns_back_onto_the_line():
+    """EXP_TERRAIN_NAT_022 B (test_sim_survey r13-pillar): a 0.15 m probe ended 7.5 deg off
+    its line and the straight 0.15 m back-out left the strip with the rear corner. The turn
+    back onto the line had to gain 0.2 m, more than the whole back-out, so it was never
+    tried and the probe ended 'reverse_refused'. Reaching the full back-out is enough."""
+    grid = EvidenceGrid(FIELD, POLICY)
+    probe_strip(grid, (1.0, 2.0, 0.0), 3.5)
+    here = (4.5, 2.0, math.radians(-12.0))
+    reverse_ok = lambda pose, target: grid.reverse_allowed(pose, target, BODY)  # noqa: E731
+    spin_ok = lambda pose, yaw: grid.spin_allowed(pose, yaw, BODY)  # noqa: E731
+    assert not reverse_ok(here, (here[0] - 0.15 * math.cos(here[2]), here[1] - 0.15 * math.sin(here[2]), here[2]))
+    yaw, d = coverage.back_out_plan(here, 0.0, 0.15, reverse_ok, spin_ok)
+    assert yaw == 0.0 and d == pytest.approx(0.15)
+    # The turn is never taken when it gains nothing.
+    blocked = lambda pose, target: False  # noqa: E731
+    assert coverage.back_out_plan(here, 0.0, 0.15, blocked, spin_ok) == (None, 0.0)
+
+
+def test_back_out_tries_whole_steps_from_zero():
+    """EXP_SURVEY_009 C run 2 (r13-box-small): a 2.05 m back-out was tried at 2.05, 1.95 ...
+    0.15, 0.05 m; 0.10 m fitted (the refusal diagnosis found no blocking cell for it) but
+    was never tried, and 0.05 m is no back-out, so the probe ended 'reverse_refused'."""
+    here = (4.5, 2.0, 0.0)
+    fits = lambda limit: (lambda pose, target: math.hypot(target[0] - pose[0], target[1] - pose[1]) <= limit + 1e-9)  # noqa: E731
+    never = lambda pose, yaw: False  # noqa: E731
+    assert coverage.back_out_plan(here, 0.0, 2.05, fits(0.12), never) == (None, pytest.approx(0.10))
+    assert coverage.back_out_plan(here, 0.0, 2.05, fits(1.0), never) == (None, pytest.approx(1.0))
+    assert coverage.back_out_plan(here, 0.0, 2.05, fits(3.0), never) == (None, pytest.approx(2.05))
+    assert coverage.back_out_plan(here, 0.0, 0.15, fits(0.12), never) == (None, pytest.approx(0.10))
+    assert coverage.back_out_plan(here, 0.0, 2.05, fits(0.05), never) == (None, 0.0)
 
 
 def test_in_place_turn_only_sweeps_scanned_ground_or_the_track():
@@ -924,3 +959,136 @@ def test_every_planned_turn_pose_passes_the_drive_time_turn_room_check():
         assert poses
         for x, y, _ in poses:
             assert not lethal(x + disc[:, 0], y + disc[:, 1]).any(), (x, y, rocks)
+
+
+# ---------- back-out along the probe's own track (EXP_SURVEY_012) ----------
+
+def curved_probe(grid, final_deg, curve_m, length=3.4, scan=True, step=0.05):
+    """A probe from (1, 2) along yaw 0 whose last curve_m bend to final_deg (a closed-loop
+    probe that ends off its line); returns the recorded base_link trace, oldest first."""
+    trace, (x, y, yaw) = [], (1.0, 2.0, 0.0)
+    n, nc = int(round(length / step)), int(round(curve_m / step))
+    for k in range(n + 1):
+        if k:
+            if k > n - nc:
+                yaw += math.radians(final_deg) / nc
+            x, y = x + step * math.cos(yaw), y + step * math.sin(yaw)
+        trace.append((x, y, yaw))
+        grid.track_body((x, y, yaw), BODY)
+        if scan:
+            sample_along([(x, y, yaw)], grid)
+    return trace
+
+
+def test_retrace_poses_walk_back_along_the_track_with_its_headings():
+    trace = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 1.0, math.pi / 2)]
+    poses = coverage.retrace_poses(trace, 1.55)
+    assert poses[0] == (1.0, 1.0, math.pi / 2)
+    assert coverage.path_length(poses) == pytest.approx(1.55)
+    assert all(math.hypot(b[0] - a[0], b[1] - a[1]) <= 0.1 + 1e-9 for a, b in zip(poses, poses[1:]))
+    assert poses[5][:2] == pytest.approx((1.0, 0.5)) and poses[5][2] == pytest.approx(math.pi / 2)
+    assert poses[-1][:2] == pytest.approx((0.45, 0.0)) and poses[-1][2] == pytest.approx(0.0)
+    assert coverage.path_length(coverage.retrace_poses(trace, 5.0)) == pytest.approx(2.0)  # the whole track
+    assert coverage.retrace_poses(trace[:1], 1.0) == [] and coverage.retrace_poses(trace, 0.0) == []
+
+
+def test_reversing_follower_model_converges_onto_the_track():
+    """The precheck models RetreatPath: reversing, it turns the heading back onto the
+    track's within a lookahead or so and ends at the track's far end."""
+    trace = [(1.0 + 0.05 * k, 2.0, 0.0) for k in range(69)]
+    here = (trace[-1][0], 2.0, math.radians(-27.0))
+    poses = coverage.retrace_poses(trace, 1.85)
+    sim = coverage.reverse_pursuit(poses, here)
+    assert math.hypot(sim[-1][0] - poses[-1][0], sim[-1][1] - poses[-1][1]) <= 0.06
+    assert abs(math.degrees(sim[-1][2])) < 3.0
+    assert max(abs(p[1] - 2.0) for p in sim) < 0.1
+    assert all(b[0] <= a[0] + 1e-9 for a, b in zip(sim, sim[1:]))  # only backwards
+
+
+def test_back_out_retraces_a_probe_that_ended_off_its_line():
+    """EXP_SURVEY_010 run 6 (r13-pillar): a probe ended 26.7 deg off its line; backing
+    straight swung the rear corner off the strip and the turn back onto the line swept
+    unscanned ground: 'reverse_refused'. Along the probe's own track the back-out fits."""
+    for final_deg, curve_m in ((-27.0, 0.6), (-45.0, 0.6), (-45.0, 0.3)):
+        grid = EvidenceGrid(FIELD, POLICY)
+        trace = curved_probe(grid, final_deg, curve_m)
+        here = trace[-1]
+        reverse_ok = lambda pose, target: grid.reverse_allowed(pose, target, BODY)  # noqa: E731
+        spin_ok = lambda pose, yaw: grid.spin_allowed(pose, yaw, BODY)  # noqa: E731
+        _, straight = coverage.back_out_plan(here, 0.0, 1.85, reverse_ok, spin_ok)
+        assert straight <= 0.5
+        assert grid.retrace_allowed(here, coverage.retrace_poses(trace, 1.85), BODY) == pytest.approx(1.85, abs=1e-3)
+
+
+def test_retrace_never_over_an_indication_or_a_zone_and_needs_a_track():
+    grid = EvidenceGrid(FIELD, POLICY)
+    trace = curved_probe(grid, -27.0, 0.6)
+    here = trace[-1]
+    poses = coverage.retrace_poses(trace, 1.85)
+    grid.add_sample(2.9, 2.0, valid=True, indication=True)  # on the track, ~1.4 m behind the rover
+    allowed = grid.retrace_allowed(here, poses, BODY)
+    assert 0.0 < allowed < 1.85 - 0.3
+    grid2 = EvidenceGrid(FIELD, POLICY)
+    curved_probe(grid2, -27.0, 0.6)
+    grid2.mark_zone_time(zone_at(3.2, 2.0, 0.3), 5.0)
+    assert grid2.retrace_allowed(here, poses, BODY) < 1.85 - 0.3
+    assert grid.retrace_allowed(here, poses[:1], BODY) == 0.0
+    # Unscanned ground the body never covered: the follower would leave the track there.
+    grid3 = EvidenceGrid(FIELD, POLICY)
+    assert grid3.retrace_allowed(here, poses, BODY) == 0.0
+
+
+def nose_turned_probe(grid, turn_deg, pivot=(0.85, 0.0)):
+    """A straight probe from (1, 2) along yaw 0 whose hull then turns turn_deg about a point
+    of its front (stopped at an obstacle, the follower still turning it: EXP_SURVEY_012
+    run 4); returns the recorded base_link trace, oldest first."""
+    trace = curved_probe(grid, 0.0, 0.0)
+    x0, y0, _ = trace[-1]
+    cx, cy = x0 + pivot[0], y0 + pivot[1]
+    for k in range(1, 21):
+        a = math.radians(turn_deg) * k / 20
+        dx, dy = x0 - cx, y0 - cy
+        pose = (cx + dx * math.cos(a) - dy * math.sin(a), cy + dx * math.sin(a) + dy * math.cos(a), a)
+        trace.append(pose)
+        grid.track_body(pose, BODY)
+    return trace
+
+
+def test_a_hull_turned_far_about_its_nose_has_no_back_out_but_a_small_turn_has():
+    """EXP_SURVEY_013/014: turned 16 deg or more about its nose the body stands beside its
+    own strip and cannot back out along its track ('reverse_refused' in EXP_SURVEY_012
+    run 4); a probe ended within 8 deg still fits the whole back-out."""
+    for pivot in ((0.85, 0.0), (0.85, 0.2), (0.85, -0.2)):
+        for turn_deg, fits in ((-5.0, True), (-8.0, True), (-16.0, False), (-23.0, False)):
+            grid = EvidenceGrid(FIELD, POLICY)
+            trace = nose_turned_probe(grid, turn_deg, pivot)
+            here = trace[-1]
+            retrace = grid.retrace_allowed(here, coverage.retrace_poses(trace, 1.85), BODY)
+            if fits:
+                assert retrace >= 1.8, (pivot, turn_deg, retrace)
+            else:
+                assert retrace < 0.3, (pivot, turn_deg, retrace)
+
+
+def test_a_drive_that_turns_in_place_is_stalled_but_a_slow_one_is_not():
+    """EXP_SURVEY_014 (survey_node PROBE_STALL_S / PROBE_STALL_M): along its line only."""
+    line = (1.0, 2.0, math.radians(30.0))
+    c, s = math.cos(line[2]), math.sin(line[2])
+
+    def at(d, yaw=line[2], side=0.0):
+        return (line[0] + d * c - side * s, line[1] + d * s + side * c, yaw)
+
+    slow = coverage.LineStall(line, 1.5, 0.05)  # slowest regulated speed, 0.1 m/s
+    assert not any(slow.update(at(0.1 * k * 0.1), k * 0.1) for k in range(200))
+    turning = coverage.LineStall(line, 1.5, 0.05)  # stopped, the hull turning about its nose
+    ended = [k * 0.1 for k in range(60) if turning.update(at(0.5, line[2] + 0.02 * k), k * 0.1)]
+    assert ended and 1.5 < ended[0] <= 1.7
+    sideways = coverage.LineStall(line, 1.5, 0.05)
+    ended = [k * 0.1 for k in range(60) if sideways.update(at(0.5, side=0.02 * k), k * 0.1)]
+    assert ended and ended[0] <= 1.7
+    backwards = coverage.LineStall(line, 1.5, 0.05)
+    ended = [k * 0.1 for k in range(60) if backwards.update(at(1.0 - 0.02 * k), k * 0.1)]
+    assert ended and ended[0] <= 1.7
+    resumed = coverage.LineStall(line, 1.5, 0.05)  # a 1 s pause, then on again: not stalled
+    track = [0.1 * min(t, 1.0) + 0.1 * max(t - 2.0, 0.0) for t in (k * 0.1 for k in range(60))]
+    assert not any(resumed.update(at(d), k * 0.1) for k, d in enumerate(track))
