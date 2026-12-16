@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-16 09:10
+Son güncelleme: 2026-12-16 12:25
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,11 @@ Son güncelleme: 2026-12-16 09:10
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-16 12:25):
+  - **SURV012 alınmadı** (`f3c76fd`): `test_sim_survey` 5/6. Koşu 4'te araç küçük kutuya dayanınca burnu etrafında 22.8° döndü; ne izden ne düz geri çıkabildi (`reverse_refused`). Diğer ölçütler geçti, iz yolu bir kez sorunsuz çalıştı. `EscapeBackUp` eki bu adayla birlikte bekliyor.
+  - Kök neden: 12 survey düşüşünün 7'si `reverse_refused`. Yön bilgisi olan 5'inde sondaj ucu çizgiden 7.5–26.7° sapmış, engellenen hücre arka köşede.
+  - **Yeni aday SURV013** (`feature/survey-probe-turn-limit` `8647d48`, ön kayıt `5ac21e1`): sondaj, yönü başlangıçtakinden 5° fazla saparsa biter. `rover_survey` 96/96, doğrulayıcılar 6/6. Kuyrukta `chain13`.
+  - Kuyruk: LOC_010 (12:23'te başladı) → NAT_027 → SURV013.
 - Güncel (2026-12-16 09:10):
   - **NET_002 alındı** (9/9, `22828f1`, sonuç `59f8b50`): test koşucusu Gazebo iletimini yerel döngüde tutuyor. Koşuda ağ olayı olmadı, yani deney yalnız zararsızlığı gösteriyor.
   - NAT_027 adayı yeni `develop` üstüne taşındı (`e2d877b`, not `a973815`). SURV012 09:09:26'da eski adayla (`da352ff`) başlamıştı; NET_002 ondan sonra girdi, taşıma kuralı ona uygulanmıyor.

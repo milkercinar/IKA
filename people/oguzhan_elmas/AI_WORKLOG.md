@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-16 09:10–12:25 - SURV012 sonucu: alınmadı; SURV013 adayı (sondaj yön sınırı)
+
+- Kayıt durumu: IN_PROGRESS (LOC_010 koşuyor; NAT_027, SURV013 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-16 ~12:10): "tamam devam et, durma ve benden haber bekleme".
+- İstek ve kapsam: SURV012'yi ön kayda göre değerlendirmek; düşüşün nedenini bulup güvenli bir düzeltme adayı hazırlamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `4ccf12c`; SURV012 09:09'da başlamıştı.
+- Ayrıntılı yapılanlar:
+  - SURV012: 6 tarama koşusunun 5'i geçti; koşu 4'te araç küçük kutuya dayanınca 22.8° döndü ve geri çıkamadı. Diğer ölçütler geçti. Ön kayda göre alınmadı.
+  - Geçmiş koşular tarandı: tarama düşüşlerinin 12'de 7'si aynı türden (geri çıkış reddi). Yön bilgisi olanların hepsinde araç sondaj ucunda çizgiden 7.5–26.7° sapmış.
+  - Çevrimdışı canlandırma: gövde burnu etrafında döndüğünde 8°'ye kadar geri çıkış mümkün, 16°'den sonra değil.
+  - Aday: sondaj, yönü 5°'den fazla sapınca kesiliyor. Tarama güvenlik kuralı (yalnız taranmış zemine ya da kendi izine geri gitme) değişmedi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `EXP_SURVEY_012.md` (sonuç), `EXP_SURVEY_013.md` (ön kayıt), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Dal `feature/survey-align-retrace` / `feature/survey-probe-turn-limit`: `ros2_ws/src/rover_survey/rover_survey/survey_node.py`, `ros2_ws/src/rover_survey/test/test_coverage.py`.
+  - Repo dışı: `surv013/run.sh`, `surv013/CANDIDATE`, `v06/chain13.sh`.
+- Kararlar ve contract etkisi: ROS contract değişmedi. SURV013 geçerse `EscapeBackUp` eki, izden geri çıkış ve yön sınırı birlikte `develop`'a girer ve DECISIONS.md'ye ek yazılır; sahibe ilk dönüşünde bildirilir.
+- Doğrulama: SURV012 sim serisi (yukarıda); `rover_survey` 96/96; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: SURV013 sim koşuları (kuyrukta).
+- Git teslimi: `5ac21e1`, `f3c76fd` ve bu kayıt `develop`'ta; aday dalları `origin`'de.
+- Handoff ve bağımlılıklar: yok (İlker/Zeynep koduna dokunulmadı).
+- Açık riskler ve TBD: gerçek dönüş noktası logda yok; burun etrafında dönüş tek uyumlu canlandırma. Erken kesilen sondajlar "dedektör erişimi dışında" alanını artırabilir; bilgi satırlarıyla izlenecek.
+- Sonraki adım: LOC_010 → NAT_027 → SURV013 sonuçları.
+
 ## 2026-12-16 08:39–09:10 - diagw tanısı; NET_002 alındı; NAT_027 yeni develop üstüne taşındı
 
 - Kayıt durumu: IN_PROGRESS (SURV012 koşuyor; LOC_010, NAT_027 kuyrukta).
