@@ -79,7 +79,7 @@
 
 **Sıra:** EXP_LOC_010'dan sonra (`~/ika_r18_runs/v06/chain12.sh`).
 
-### Veri öncesi ek (2026-12-16 08:52; NAT_027 koşusu başlamadı, ölçütler değişmez)
+### Veri öncesi ek (2026-12-16 08:47; NAT_027 koşusu başlamadı, ölçütler değişmez)
 
 **diagw tanısı** (`~/ika_r18_runs/diagw`, `develop` `4d14d45`, 08:32–08:46, karar yok). `ridge` ×2 ve `benches` ×2 koşuldu, dördü de düştü. Koşu başına RPP 130–191 kez "collision ahead" verdi, 26–43 kez sabır aşıldı; `EscapeBackUp` arkada ölümcül hücre buldu.
 
