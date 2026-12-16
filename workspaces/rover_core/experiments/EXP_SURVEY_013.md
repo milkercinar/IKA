@@ -68,4 +68,19 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Benimsenmedi (2026-12-16 20:18).** E1 tutmadı: dört `test_sim_survey` koşusundan ikisi `FAILED`. Bu yüzden 6/6 artık mümkün değildi.
+
+- Seri 20:11'de, 5. survey koşusunun ortasında elle durduruldu; bu koşu sayılmadı. Kalan E2–E5 koşulmadı: karar E1'le kesinleşmişti.
+- **Koşu 1:** `r13-box-small` `partial` ile bitti ("beyond detector reach" 1.8 m², 10 hedef başarısız). Bir `reverse_refused` da oldu (yön 15.0°).
+- **Koşu 2:** `r13-pillar` `reverse_refused`. Sondaj 10.3° sapmayla bitirildi, ama 0.6 s sonra geri çıkış denetiminde yön −27.4°'ydi. İptalden sonra gövde dönmeye devam etti; muhtemelen hız yumuşatıcının yavaşlama süresi ve son komut.
+- **Koşu 3 ve 4:** `PASSED`, `reverse_refused` yok.
+- Yön sınırı 4 koşuda **100 kez** devreye girdi (koşu başına 22–26). Bitişteki sapma: en az 6.5°, ortanca 9.2°, en çok 12.4°.
+  - Bitiş noktası sondaj ucuna 74 kez ≤ 0.15 m, 90 kez ≤ 0.25 m yakındı. Denetleyicinin xy toleransı 0.1 m.
+  - Yani sınır, asıl sorun olan duraklamada değil, büyük çoğunlukla ucuna varan sondajın son santimlerindeki normal yön düzeltmesinde tetiklendi.
+- **Bedel:** "beyond detector reach" pillar'da SURV012'deki 0.7–1.0 m²'den 1.0–1.1 m²'ye, box-large'da 1.2–1.4 m²'den 1.4–1.8 m²'ye çıktı.
+- **SURV012 koşu 4'e yeniden bakış:** sondaj ucunda değil, ortasında durmuştu.
+  - `rover_vehicle` harita kapısı ileri hareketi sıfırladı ("map gate: forward zeroed").
+  - İzleyici gövdeyi döndürdü. Yerinde dönüş Nav2 ilerleme denetleyicisine ilerleme sayıldığı için sondaj 15 s sonra "Failed to make progress" ile bitti; o arada yön 22.8°'ye vardı.
+  - Asıl ölçü yön değil, çizgi boyunca ilerlemenin durması. Bu da EXP_SURVEY_014'ün adayı.
+- `EscapeBackUp` eki ve izden geri çıkış hâlâ `develop`'ta değil; EXP_SURVEY_014 adayının içinde ilerliyorlar.
+- Kayıtlar: `~/ika_r18_runs/surv013/` (`run.log`, `e/runs.tsv`, `e/test_sim_survey/1-4.log`).
