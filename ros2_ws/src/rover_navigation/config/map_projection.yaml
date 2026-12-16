@@ -83,12 +83,13 @@ map_projection:
     # them). The traversability obstacle band is measured from the lower of that ground and a robust local plane
     # over plane_ground_window_m (cells more than plane_ground_tolerance_m above the plane are left out of the fit),
     # and starts obstacle_span_share x the slope span higher (R16: the whole span). Simulation placeholders.
-    # EXP_TERRAIN_NAT_025 (2026-12-15, candidate): a plane over 1.4 m sank up to 0.15 m under rounded crests and
-    # summits, which then read as obstacle (natural_terrain_3 ridge summit: a false blob, no rock within 3.5 m). A
-    # robust quadric (degree 2) over 1.8 m follows that curvature; offline over 26 runs it kept the stone capture
-    # (0.15-0.20 m 0.44 -> 0.43, 0.20-0.25 m 0.74 -> 0.74) and removed the crest blobs. Simulation placeholders.
-    plane_ground_window_m: 1.8
-    plane_ground_degree: 2
+    plane_ground_window_m: 1.4
+    # EXP_TERRAIN_NAT_027 (2026-12-16, candidate): the plane over 1.4 m sinks up to 0.15 m under rounded crests and
+    # ramp tops, which then read as obstacle (slopes, battery plateau, natural_terrain_3 ridge). A robust quadric over
+    # 1.8 m follows that curvature, but used alone (NAT_025) it left persistent false cells beside the survey's small
+    # box (EXP_SURVEY_011: 3/3 vs 0/3). The band is measured from the HIGHER of the two surfaces: never below the plane,
+    # so no obstacle the plane did not already give; above it where the quadric follows a crest. 0 = plane only.
+    plane_ground_quadric_window_m: 1.8
     plane_ground_tolerance_m: 0.05
     obstacle_span_share: 0.5
     ground_min_share: 0.1        # ground = lowest voxel seen in >= this share of the cell's scans (R16)

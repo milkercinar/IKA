@@ -1002,6 +1002,23 @@ def test_quadric_ground_needs_observed_cells():
     assert np.isnan(qu[9]).all()                                               # unobserved cells get no ground
 
 
+
+def test_higher_ground_never_below_the_plane_and_follows_a_crest():
+    plane = np.array([[0.0, 0.0, np.nan], [1.0, 1.0, 1.0]])
+    quad = np.array([[0.1, -0.2, 0.5], [np.nan, 0.9, 1.3]])
+    hg = th.higher_ground(plane, quad)
+    assert hg[0, 0] == pytest.approx(0.1)                                      # NAT_027: the quadric lifts it
+    assert hg[0, 1] == pytest.approx(0.0)                                      # never below the plane
+    assert np.isnan(hg[0, 2])                                                  # no plane: no fit (ground only)
+    assert hg[1, 0] == pytest.approx(1.0)                                      # no quadric: the plane
+    assert hg[1, 2] == pytest.approx(1.3)
+    n = 40
+    x = (np.arange(n) - n / 2) * RES
+    crest = np.add.outer(np.zeros(n), -0.5 * 0.6 * x * x)
+    inner = np.s_[5:-5, 5:-5]
+    hg = th.higher_ground(th.plane_ground(crest, 7, RES, 0.05), th.quadric_ground(crest, 9, RES, 0.05))
+    assert np.allclose(hg[inner], crest[inner], atol=1e-3)                    # the crest is its own ground
+
 def test_lower_columns_moves_a_column_down_and_keeps_its_counts():
     z_ref = np.full((2, 3), np.nan, dtype=np.float32)
     vs = np.zeros((2, 3, 100), dtype=np.uint16)
