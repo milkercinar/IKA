@@ -63,6 +63,26 @@
 
 **Sıra:** NAT_024 → SURV011 → diagw → NET_002 → **SURV012** (`~/ika_r18_runs/v06/chain10.sh`, chain9 bittikten sonra).
 
-## Sonuç
+## Sonuç (2026-12-16 12:23) — **ALINMADI** (E1 düştü)
 
-(koşudan sonra)
+Koşu `da352ff`, 09:09:26–12:23:11, `~/ika_r18_runs/surv012`. NET_002 koşu başladıktan sonra `develop`'a girdi; aday taşınmadı.
+
+| Ölçüt | Sonuç | Karar |
+|---|---|---|
+| E1 `test_sim_survey` ×6 = 6/6, `reverse_refused` yok | **5/6**: koşu 4 `test_6_box_small` `reverse_refused` | **düştü** |
+| E2 `survey_lidar` ×3 ≥ 2/3 | 3/3 | geçti |
+| E3 altı test birer kez | 6/6 | geçti |
+| E4 `hazard_approach` ×3 ≥ 2/3 | 3/3 | geçti |
+| E5 iz yolunda taranmamış hücreye giriş yok | 0 satır | geçti |
+
+- Mekanizma bir kez çalıştı: koşu 3, `r13-pillar`. Düz geri çıkış 0.20/0.52 m'ydi; izden 0.43 m geri çıktı (yön −22.4°). Hata ya da taranmamış giriş yok.
+- **Düşüşün nedeni (koşu 4, sondaj 7/8):**
+  - Sondaj 24 s ilerledi; "Failed to make progress" ile bitti.
+  - Araç çizgiden 0.09 m yanda, ama yönü **22.8°** sapmış. Hem iz yolu hem düz geri çıkış 0.00 m; çizgiye dönüşe izin vardı ama dönünce de geri yol yoktu.
+  - Çevrimdışı canlandırma: gövde burnu yakınındaki bir nokta etrafında dönerse merkez yana kayar (23°'de 0.33 m). Geri giden izleyici yana kayan yolu izleyemez. Merkez etrafında dönüş bu sonucu vermiyor.
+  - İz yolu bu alt türü çözmüyor; sondaj dönmeye başladığı anda kesilmeli.
+- Bilgi:
+  - Çizgiye dönüş 21 kez, düz `BackUp` "Collision Ahead" 1 kez, `EscapeBackUp` çıkışı 0.
+  - Diğer "unscanned cell(s)" satırları: düz sondaj 4, batarya dönüşü 3, dedektör bekleme 3, düz geri çıkış 1. Bu satırlar `develop`'ta da görülüyor.
+- **Karar:** aday `develop`'a girmez. `EscapeBackUp` eki (EXP_SURVEY_010) bu adayla birlikte bekliyor; DECISIONS.md eki yazılmadı.
+- Devamı: **EXP_SURVEY_013** (`5ac21e1`). `da352ff` üstüne sondaj yön sınırı (5°) ekleniyor; kuyrukta NAT_027'den sonra.

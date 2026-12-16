@@ -1,5 +1,24 @@
 # Worklog - Rover Core
 
+## 2026-12-16 12:25–13:08 - LOC_010 alındı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- LOC_010 (12:23–13:07): taban `outage_long` 0/3; aday 3/3 + `survey_lidar` 3/3 + `localization`/`navigation`/`mapping` 3/3 + `negative` 2/2; yeniden bağlama 3 satır, yalnız uzun testte.
+- `8783e18` `develop`'a birleştirildi (`2108680`, `IKA-wt-tilt`); NET_002 satırları korundu; doğrulayıcılar 6/6, `test_lio_map_bridge` 33/33.
+- NAT_027 13:07:41'de başladı (chain12).
+
+## 2026-12-16 09:10–12:25 - SURV012 alınmadı; SURV013 adayı ve ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Sahip 12:05 civarı "durum ne" diye sordu, sonra "tamam devam et, durma ve benden haber bekleme" dedi.
+- SURV012 (`da352ff`, 09:09–12:23): E1 5/6 (koşu 4 `reverse_refused`), E2 3/3, E3 6/6, E4 3/3, E5 0. Sonuç `f3c76fd`.
+- Kök neden: sondaj engelde dururken izleyici gövdeyi burnu etrafında döndürüyor. Çevrimdışı: dönüş ≤ 8°'de geri çıkış tam, 12°'de 0.3 m, ≥ 16°'de 0 (`IKA-wt-tilt`, `test_coverage`).
+- Aday `feature/survey-align-retrace` `5e8736f` (`da352ff` + `PROBE_MAX_TURN_DEG` 5°), `develop` üstüne birleştirilmiş hali `feature/survey-probe-turn-limit` `8647d48`. `rover_survey` 96/96, doğrulayıcılar 6/6.
+- Ön kayıt EXP_SURVEY_013 (`5ac21e1`); betik `surv013/run.sh`; kuyruk `v06/chain13.sh` (PID 3350371, chain12'yi bekliyor).
+- LOC_010 12:23:18'de başladı (chain11).
+
 ## 2026-12-16 08:39–09:10 - diagw tanısı, NET_002 alındı, NAT_027 taşındı
 
 - İnsan sorumlu: Oğuzhan Elmas
