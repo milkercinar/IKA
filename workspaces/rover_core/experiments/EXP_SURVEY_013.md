@@ -64,6 +64,8 @@
 
 **Sıra:** SURV012 → LOC_010 → NAT_027 → **SURV013** (`~/ika_r18_runs/v06/chain13.sh`, chain12 bittikten sonra).
 
+**Veri öncesi ek (2026-12-16 13:09):** LOC_010 `develop`'a girdi (`2108680`). Ön kayıttaki kurala göre aday yeni `develop` ile birleştirildi: `1afde49` (`surv013/CANDIDATE`). Ölçütler değişmedi. NAT_027 de koşudan önce alınırsa aynı işlem tekrarlanır.
+
 ## Sonuç
 
 (koşudan sonra)

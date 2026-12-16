@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-16 13:08–18:22 - NAT_027 sonucu: alınmadı (eğim 8/10); köşe durması tanısı kuyrukta
+
+- Kayıt durumu: IN_PROGRESS (SURV013 koşuyor; diag30 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan" (iki kez).
+- İstek ve kapsam: NAT_027'yi ön kayda göre değerlendirmek; geçmezse nedenini bulmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `09a30b6`; NAT_027 13:07'de başladı.
+- Ayrıntılı yapılanlar:
+  - NAT_027 eğim testinde 10 koşunun 8'ini geçti (eşik 9). Diğer her şeyi geçti; v0.6'yı düşüren rampa tepesi hatası hiç görülmedi.
+  - İki düşüş: araç çıkılamayan 30° bloğa olabildiğince yaklaşması gerekirken iki blok arasındaki koridorun girişinde durdu (4.68 ve 4.91 m, sınır 4.5).
+  - Önceki 45 koşuda böyle bitiş yok. Adayla ilişkisini görmek için harita kayıtlı bir tanı koşusu (`diag30`) kuyruğa alındı.
+  - Ön kayıttaki "aday yeni engel üretemez" iddiamın tam doğru olmadığını fark ettim (1.2 m tavan etkisi); sonuçta açıkça düzelttim.
+- Değiştirilen/oluşturulan dosyalar: `develop`'ta `EXP_TERRAIN_NAT_027.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük; repo dışı `diag30/run.sh`, `v06/chain14.sh`.
+- Kararlar ve contract etkisi: aday alınmadı; ROS contract ve güvenlik zinciri değişmedi. Yeni sürüm (v0.6'nın yerine) için ön kayıt bekliyor.
+- Doğrulama: NAT_027 B serisi (55 sim koşusu).
+- Çalıştırılmayanlar: NAT_027 A ve W aşamaları (ön kayda göre).
+- Git teslimi: `91a4b6f` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: köşe durmasının nedeni bilinmiyor; şans da olabilir. Rampa tepesi düzeltmesi yeni sürüm için hâlâ gerekli.
+- Sonraki adım: SURV013 → diag30 → gerekirse NAT_028 ön kaydı.
+
 ## 2026-12-16 12:25–13:08 - LOC_010 sonucu: alındı (uzun LiDAR kesintisinden sonra yeniden bağlama)
 
 - Kayıt durumu: IN_PROGRESS (NAT_027 koşuyor; SURV013 kuyrukta).
