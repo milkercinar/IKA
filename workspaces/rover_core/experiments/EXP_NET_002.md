@@ -20,6 +20,10 @@
 - Bilgi: günlüklerde "Network is unreachable" sayısı (ağ olayı olmazsa 0 beklenir; olay çıkmazsa bu deney ağ kopmasına dayanıklılığı göstermez, yalnız değişikliğin zararsızlığını gösterir).
 - Bu tanıya göre EXP_RELEASE_008 `negative` koşu 5 bağımsız altyapı hatasıdır (sonucu değiştirmez; v0.6 `slopes` yüzünden zaten alınmadı).
 
-## Sonuç
+## Sonuç (2026-12-16 09:09) — ALINDI
 
-(koşudan sonra)
+- Koşu 08:46–09:09, aday `71da829` (`~/ika_r18_runs/net002/run.log`).
+- `smoke`, `sensors`, `detections`, `navigation`, `colorized_points` 1/1; `mapping` 2/2; `terrain_negative` 2/2. **9/9 `PASSED`.**
+- "Network is unreachable": 0 satır. Koşu sırasında ağ olayı olmadı. Bu yüzden deney ağ kopmasına dayanıklılığı göstermez, yalnız değişikliğin zararsızlığını gösterir (ön kayıtta yazıldığı gibi).
+- Karar: benimseme ölçütü geçti. `develop` birleştirmesi `22828f1`.
+- Etki: bundan sonra kuyruktaki sim koşuları (SURV012, LOC_010, NAT_027) kendi aday commit'lerini koşar. Bu düzeltme o commit'lerde yok; yalnız `develop` üstüne taşınan ya da sonradan dallanan adaylar ondan yararlanır.
