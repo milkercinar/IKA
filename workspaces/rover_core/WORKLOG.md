@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-12-16 18:22–20:19 - SURV013 alınmadı; SURV014 adayı ve ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Sahip "tamam devam et durmadan" dedi.
+- SURV013 (`1afde49`, 18:19–20:11): survey 1 `FAILED` (box-small `partial`), 2 `FAILED` (pillar `reverse_refused`, iptalden 0.6 s sonra yön −27.4°), 3–4 `PASSED`. 5. koşu ortasında elle durduruldu (E1 kesinleşmişti); chain14 de durduruldu.
+- Yön sınırı 100 kez, sapma 6.5–12.4° (ortanca 9.2°), 74'ü uca ≤ 0.15 m. "beyond detector reach" pillar 1.0–1.1, box-large 1.4–1.8 m² (SURV012: 0.7–1.0, 1.2–1.4).
+- Not: `run.sh` öldürülmediği için kapanışta r12'yi `develop`'a geçirdi; o sırada kapanan sim sayılmadı.
+- Aday `891b808` (`IKA-wt-tilt`, `coverage.LineStall`); `rover_survey` 97/97; `ament_flake8` 261 → 257; doğrulayıcılar 6/6.
+- diag30 20:14:14'te elle başlatıldı (bayat ros2 daemon 3162519 kapatıldı); SURV014 `v06/chain15.sh` (PID 3623762) diag30'u bekliyor.
+
 ## 2026-12-16 13:08–18:22 - NAT_027 alınmadı; diag30 kuyrukta
 
 - İnsan sorumlu: Oğuzhan Elmas

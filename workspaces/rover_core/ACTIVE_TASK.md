@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-16 18:22 — NAT_027 alınmadı (slopes 8/10); SURV013 koşuyor; diag30 kuyrukta
+- Son güncelleme: 2026-12-16 20:19 — SURV013 alınmadı; SURV014 ön kaydı; diag30 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,12 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-16 20:19):
+  - **SURV013 alınmadı** (`0e707fe`): `test_sim_survey` 4 koşuda 2 düşüş (biri `partial`, biri yine `reverse_refused`); E1 (6/6) tutamayacağı için seri 5. koşuda durduruldu.
+  - Yön sınırı 4 koşuda 100 kez tetiklendi, 74'ü sondaj ucuna ≤ 0.15 m yakındı: asıl duraklamayı değil, normal son düzeltmeyi kesti ve kapsamaya mal oldu.
+  - SURV012 koşu 4 yeniden okundu: sondaj ortada harita kapısıyla durmuş; yerinde dönüş Nav2'ye ilerleme sayıldığı için 15 s döndü.
+  - **Yeni aday SURV014** (`feature/survey-probe-stall` `891b808`, ön kayıt `0e707fe`): sondaj 1.5 s içinde çizgi boyunca 0.05 m'den az ilerlerse biter. `rover_survey` 97/97, doğrulayıcılar 6/6.
+  - Kuyruk: diag30 (20:14'te başladı, NAT_027 köşe tanısı) → SURV014 (`v06/chain15.sh`).
 - Güncel (2026-12-16 18:22):
   - **NAT_027 alınmadı** (`91a4b6f`): `slopes` 8/10 (eşik 9/10). Diğer bütün B ölçütleri geçti: tarama 3/3 (küçük kutu daralması yok), hendek 3/3, çukur yaklaşımı 4/5, `ramp_over` 2/2, kalan ×5'ler 5/5.
   - Rampa tepesi hatası 10 koşunun hiçbirinde görülmedi. İki düşüşte araç çıkılamayan 30° bloğa yaklaşırken koridor girişinde (blok köşesi) 4.68/4.91 m'de durdu; sınır 4.5 m.

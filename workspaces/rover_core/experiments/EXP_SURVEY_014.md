@@ -1,6 +1,6 @@
 # EXP_SURVEY_014 — sondajı çizgi boyunca ilerlemesi durunca bitirmek (`reverse_refused`)
 
-- İnsan sahibi: Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas, 2026-12-16 20:19.
+- İnsan sahibi: Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas, 2026-12-16 20:18.
 - Dayanak: "tamam devam et durmadan", "benden haber de bekleme, onayımı da bekleme", "şu ana kadar yaptığımız şeyleri incele ve en iyi hale getirmeye çalış".
 - Mod: `SIMULATION_ONLY`. Hiçbir zemin güvenli/temiz sayılmaz. Fiziksel hareket yok.
 

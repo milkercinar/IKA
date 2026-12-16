@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-16 18:22–20:19 - SURV013 sonucu: alınmadı; SURV014 adayı (durunca biten sondaj)
+
+- Kayıt durumu: IN_PROGRESS (diag30 koşuyor; SURV014 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: SURV013'ü ön kayda göre değerlendirmek; geçmezse nedenini bulup daha iyi bir aday hazırlamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `189da8a`; SURV013 18:19'da başlamıştı.
+- Ayrıntılı yapılanlar:
+  - SURV013'te ilk dört tarama koşusunun ikisi düştü; 6/6 şartı tutamayacağı için seriyi durdurdum.
+  - Yön sınırı neredeyse her sondajı, ucuna varmak üzereyken kesti. Yani asıl sorunu değil, normal son düzeltmeyi yakaladı ve taranan alanı biraz azalttı.
+  - Eski düşüşü yeniden okuyunca asıl nedeni gördüm: araç sondajın ortasında durunca Nav2 yerinde dönmeyi "ilerleme" sayıyor ve araç 15 s dönüyor.
+  - Yeni aday: sondaj 1.5 s içinde çizgi boyunca 5 cm'den az ilerlerse bitiyor. Birim testi eklendi.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dalı `feature/survey-probe-stall`: `ros2_ws/src/rover_survey/rover_survey/survey_node.py`, `ros2_ws/src/rover_survey/rover_survey/coverage.py`, `ros2_ws/src/rover_survey/test/test_coverage.py`.
+  - `develop`: `EXP_SURVEY_013.md` (sonuç), `EXP_SURVEY_014.md` (ön kayıt), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `surv014/run.sh`, `v06/chain15.sh`.
+- Kararlar ve contract etkisi: SURV013 alınmadı. ROS contract ve güvenlik zinciri değişmedi. `EscapeBackUp` eki hâlâ `develop`'ta değil; SURV014 adayının içinde.
+- Doğrulama: SURV013 survey 4 koşu; `rover_survey` 97/97; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: SURV013 E2–E5 (E1 kararı kesinleştirdi); SURV014 sim serisi (kuyrukta).
+- Git teslimi: `0e707fe` ve bu kayıt `develop`'ta; aday `891b808` `origin/feature/survey-probe-stall`'da.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: harita kapısı kısa süre kesip bırakırsa sondaj erken biter; bedeli SURV014 ölçecek. 6 koşu düzeltmenin kanıtı için az.
+- Sonraki adım: diag30 analizi → gerekirse NAT_028 ön kaydı; SURV014 sonucu.
+
 ## 2026-12-16 13:08–18:22 - NAT_027 sonucu: alınmadı (eğim 8/10); köşe durması tanısı kuyrukta
 
 - Kayıt durumu: IN_PROGRESS (SURV013 koşuyor; diag30 kuyrukta).
