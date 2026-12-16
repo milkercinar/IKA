@@ -1084,6 +1084,15 @@ def quadric_ground(height: np.ndarray, window: int, res: float, tol_m: float, pa
     return a
 
 
+def higher_ground(plane: np.ndarray, quadric: np.ndarray) -> np.ndarray:
+    """NAT_027: per cell the higher of the robust plane and the robust quadric, and the plane alone where the quadric
+    is missing; nan where the plane is missing (the band then uses the slope-limited ground alone, as with the plane).
+    Never below the plane, so the obstacle band measured from it gives no obstacle the plane did not: the quadric only
+    lifts the ground where it follows a rounded crest or ramp top that the plane sank under (EXP_SURVEY_011: the
+    quadric alone left false cells beside the survey's small box)."""
+    return np.where(np.isnan(plane), np.nan, np.fmax(plane, quadric))
+
+
 def plane_ground(height: np.ndarray, window: int, res: float, tol_m: float, passes: int = 3,
                  min_share: float = 0.3) -> np.ndarray:
     """Local ground as a robust plane z = a + b x + c y fitted over the window x window cells around each cell;
