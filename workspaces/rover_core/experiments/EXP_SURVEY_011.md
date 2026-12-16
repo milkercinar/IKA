@@ -25,6 +25,33 @@ NAT_025'in (`032f531`) B aşamasında `test_sim_survey` direk ve küçük kutu s
 
 Bu deney kod almaz, eşik değiştirmez. Sonuç yalnız bir sonraki aday deneyinin (zemin ya da tarama) tasarımını yönlendirir.
 
-## Sonuç
+## Sonuç (2026-12-16 08:45)
 
-(koşudan sonra)
+**Koşu:** 06:05–08:32, `~/ika_r18_runs/surv011/` (günlük `run.log`, analiz `tools/analyse.py`).
+
+| Koşu | `032f531` (ikinci derece yüzey) | `ed13e2a` (düzlem, taban) |
+|---|---|---|
+| 1 | düştü: küçük kutu açık bilinmeyen 0.36 m² (sınır ~0.06) | düştü: küçük kutu `partial` |
+| 2 | düştü: küçük kutu 0.28 m² | düştü: büyük kutu 0.12 ≠ 0 |
+| 3 | düştü: küçük kutu 0.32 m² | geçti |
+
+**Küçük kutu:**
+
+| | Aday | Taban |
+|---|---|---|
+| Erişilebilir alan | 3.20 / 3.08 / 3.24 m² | 5.24 / 6.08 / 6.08 m² |
+| Açık bilinmeyen hücre | 9 / 7 / 8 | 0 / 0 / 0 |
+| 1. geçiş erişilemez | 112 / 115 / 107 | 82 / 80 / 80 |
+| Erişilemez hücrelerin 1.2 m çevresinde ölümcül (geçiş anı / görev sonu) | 119–132 / 123–132 | 101–109 / 101–116 |
+
+- Direk ve büyük kutu iki sürümde benzer (direk erişilebilir alanı aday 5.9–6.3, taban 6.3–6.7 m²).
+
+**Ön kayıtlı okuma kuralına göre:**
+- Açıklama 1 desteklenmedi. Geçiş anındaki ölümcül fazlası yalnız ~1.15 kat (eşik ≥ 2 kat), görev sonunda da kaybolmuyor.
+- Kural "ikisi benzerse açıklama 2" diyor. Ama veri açıklama 2'yi de çürütüyor: küçük kutu daralması adayda 3/3, tabanda 0/3. Bu adaydan bağımsız bir değişkenlik değil.
+- **Okuma: üçüncü bir açıklama.** İkinci derece yüzey, küçük kutunun kuzeyinde, düz zeminde birkaç **kalıcı** tek hücrelik sahte engel üretiyor. Örnek: aday koşu 1, 2. geçiş haritası; kutunun kuzey-doğusunda (8.6, −1.6…−2.0) ve çokgen dışında (8.6–9.4, −0.4…−1.0). Kutunun arkasına giden dar kuzey geçidi bu hücrelerle kapanıyor, kutunun doğu şeridi erişilemez kalıyor. Tabanda bu hücreler yok.
+- Sayıca küçük ama yeri kritik. Tarama tarafında düzeltme deneyi **açılmaz**; sorun zemin modelinde.
+
+**Çevrimdışı ek bulgu:** yapay kutu ve direk (gürültü ve gölge dahil, 40 tohum) bu hücreleri üretmedi. Gerçek haritadaki tetikleyici ayrıntı (kutu kenarı dönüşleri, seyrek hücreler) çevrimdışı yeniden üretilemedi; `map_projection` katman dökümü bu koşularda açık değildi.
+
+**Sonraki adım:** sahte engeli yapısı gereği eklemeyen bir birleşim. Engel bandı, düzlem (1.4 m) ile ikinci derece yüzeyden (1.8 m) **hangisi yüksekse** ondan ölçülür. Bu yüzey hiçbir yerde tabanın düzleminden aşağı inmez, yani tabanın görmediği bir sahte engel üretemez. Rampa tepesinde de ikinci derece yüzeyin kazancı korunur. Ayrı ön kayıtla sınanacak (EXP_TERRAIN_NAT_027).
