@@ -25,7 +25,7 @@ NAT_025'in (`032f531`) B aşamasında `test_sim_survey` direk ve küçük kutu s
 
 Bu deney kod almaz, eşik değiştirmez. Sonuç yalnız bir sonraki aday deneyinin (zemin ya da tarama) tasarımını yönlendirir.
 
-## Sonuç (2026-12-16 08:45)
+## Sonuç (2026-12-16 08:35)
 
 **Koşu:** 06:05–08:32, `~/ika_r18_runs/surv011/` (günlük `run.log`, analiz `tools/analyse.py`).
 
