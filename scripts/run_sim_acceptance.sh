@@ -21,6 +21,13 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WS="$ROOT/ros2_ws"
 OUT="${IKA_ACCEPTANCE_DIR:-$HOME/.ros/ika_acceptance}/$(date -u +%Y%m%dT%H%M%SZ)"
+# EXP_NET_002: Gazebo transport (ign-transport, also the gz -> ROS bridge) binds to the host's network
+# interface by default. A wired link loss (2026-12-15 10:46-10:54, EXP_RELEASE_008 negative runs 4-5)
+# stopped the simulated LiDAR reaching ROS ("Network is unreachable"), GLIM went silent for 115 s and the
+# localization error reached 1.0 m. The simulation runs on one machine: keep its transport on loopback,
+# as ROS_LOCALHOST_ONLY does for DDS. An IGN_IP / GZ_IP already set by the caller is kept.
+export IGN_IP="${IGN_IP:-127.0.0.1}"
+export GZ_IP="${GZ_IP:-${IGN_IP}}"
 
 SMOKE=(test_sim_smoke test_sim_sensors test_sim_drive test_sim_localization test_sim_mapping
        test_freshness_interlock test_sim_navigation test_sim_colorized_points test_sim_detections)
