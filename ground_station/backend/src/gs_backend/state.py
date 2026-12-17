@@ -47,6 +47,22 @@ FINISHED_STATES = ("completed", "failed", "cancelled")
 RUNNING_STATES = ("accepted", "running")
 
 
+def anomaly_facts(a: dict) -> dict:
+    """The parts of a suspected point that the history keeps."""
+    p = a["position"]
+    return {"anomaly_id": a["anomaly_id"], "x_m": p["x_m"], "y_m": p["y_m"],
+            "uncertainty_m": a["position_uncertainty_m"], "confidence": a["confidence"],
+            "observation_count": a["observation_count"]}
+
+
+def anomaly_changed(old: dict, new: dict) -> bool:
+    """A revision worth keeping: the point moved, its uncertainty or confidence changed.
+    (observation_count alone grows with every pass and is not a revision.)"""
+    return (old["position"]["x_m"] != new["position"]["x_m"] or old["position"]["y_m"] != new["position"]["y_m"]
+            or old["position_uncertainty_m"] != new["position_uncertainty_m"]
+            or old["confidence"] != new["confidence"])
+
+
 class RoverState:
     def __init__(
         self,
@@ -76,6 +92,10 @@ class RoverState:
         self._command_data: dict[str, dict] = {}
         self._survey: dict[str, dict] = {}
         self._anomalies: dict[str, OrderedDict[str, dict]] = {}
+        # GS-SURVEY-HISTORY-001: append-only history per mission, also in the database.
+        # kind "route": one entry per new route_revision; kind "anomaly": one entry each
+        # time a suspected point appears, moves, changes confidence or leaves/returns to the list.
+        self._history: dict[str, list[dict]] = {}
         self._lock = threading.Lock()
         # GS-MISSION-DB-001: None = memory only (tests); otherwise missions are read back now.
         self.store = store
@@ -101,6 +121,17 @@ class RoverState:
                 self._anomalies[mid] = OrderedDict((a["anomaly_id"], a) for a in row["anomalies"])
             if mission.get("state") is None and "no_answer_after_s" not in mission:
                 self._sent_clock[mid] = self.clock()
+        for rev in store.load_revisions():
+            self._history.setdefault(rev["mission_id"], []).append(
+                {"kind": rev["kind"], "received_at": rev["received_at"], **rev["body"]})
+
+    def _append_history(self, mission_id: str, kind: str, timestamp: str, body: dict) -> None:
+        """Called with self._lock held. Never changes an earlier entry."""
+        entry = {"kind": kind, "received_at": utc_now(), "rover_time": timestamp, **body}
+        self._history.setdefault(mission_id, []).append(entry)
+        if self.store is not None:
+            self.store.add_revision(mission_id, kind, entry["received_at"],
+                                    {k: v for k, v in entry.items() if k not in ("kind", "received_at")})
 
     def _save(self, mission_id: str) -> None:
         """Write one mission's current row (called with self._lock held)."""
@@ -165,13 +196,30 @@ class RoverState:
         if topic.key == "mission_survey_status":
             self._survey[message["data"]["mission_id"]] = {"data": message["data"], "timestamp": message["timestamp"]}
             self._save(message["data"]["mission_id"])
+        if topic.key == "navigation_survey_route":
+            data = message["data"]
+            seen = {h["route_revision"] for h in self._history.get(data["mission_id"], []) if h["kind"] == "route"}
+            if data["route_revision"] not in seen:
+                self._append_history(data["mission_id"], "route", message["timestamp"], {
+                    "route_revision": data["route_revision"],
+                    "points": [{"x_m": p["x_m"], "y_m": p["y_m"]} for p in data["points"]],
+                })
         if topic.key == "perception_ground_anomalies":
-            known = self._anomalies.setdefault(message["data"]["mission_id"], OrderedDict())
+            mid = message["data"]["mission_id"]
+            known = self._anomalies.setdefault(mid, OrderedDict())
             listed = {a["anomaly_id"] for a in message["data"]["anomalies"]}
             for a in message["data"]["anomalies"]:
+                old = known.get(a["anomaly_id"])
+                if old is None or anomaly_changed(old, a) or not old.get("listed", True):
+                    self._append_history(mid, "anomaly", message["timestamp"],
+                                         {**anomaly_facts(a), "listed": True,
+                                          "change": "new" if old is None else "back" if not old.get("listed", True) else "revised"})
                 known[a["anomaly_id"]] = {**a, "listed": True}
             for aid, a in known.items():
                 if aid not in listed:
+                    if a.get("listed", True):
+                        self._append_history(mid, "anomaly", message["timestamp"],
+                                             {**anomaly_facts(a), "listed": False, "change": "dropped"})
                     a["listed"] = False
             self._save(message["data"]["mission_id"])
         if topic.key == "mission_status":
@@ -305,6 +353,7 @@ class RoverState:
                 "command_data": self._command_data.get(mission_id),
                 "survey": self._survey.get(mission_id),
                 "anomalies": [dict(a) for a in self._anomalies.get(mission_id, {}).values()],
+                "history": [dict(h) for h in self._history.get(mission_id, [])],
             }
 
     def restored_records(self) -> list[dict]:

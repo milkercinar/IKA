@@ -73,6 +73,11 @@ changes, so the change has to be written down here in the same PR.
   note (the field and its meaning are unchanged). `GS_HTTP_REMOTE=allowed` (shell only) is now required to listen
   on an address other than this computer. No route, field, WebSocket type or error code changed.
 
+- **GS-SURVEY-HISTORY-001 (2026-12-17):** the mission database keeps an append-only history of route revisions
+  and suspected-point changes (`revisions` table, database layout version 2); the mission report gets two more
+  sections (route revisions, suspected-point history). No route, field, WebSocket type or error code changed;
+  MQTT 1.2.0 and the schemas are unchanged.
+
 ## Not frozen (still TBD, outside the Ground Station)
 
 Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`

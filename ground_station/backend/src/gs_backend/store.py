@@ -11,6 +11,9 @@ Two tables:
   (`GET /api/missions`); `command_data`, `survey` and `anomalies` are what the report
   needs (state.mission_record). The values are JSON text, so a new field the rover or
   the screen adds later needs no table change. `seq` keeps the order missions appeared.
+- `revisions` (version 2, GS-SURVEY-HISTORY-001): append-only history of each mission's
+  candidate route revisions and suspected-point changes. A row is never changed or
+  deleted (GROUND_SURVEY_UI.md "Persistence": append a revision, never overwrite).
 - `events`: every event-log entry (events.py), with mission_id and time as columns,
   so a report can find an old mission's events even after thousands of newer ones.
   `events.jsonl` stays as it was (the plain-text evidence file).
@@ -32,7 +35,7 @@ from pathlib import Path
 
 log = logging.getLogger("gs_backend.store")
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # 2: revisions table (GS-SURVEY-HISTORY-001)
 
 TABLES = """
 CREATE TABLE IF NOT EXISTS missions (
@@ -52,6 +55,14 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS events_by_mission ON events (mission_id);
 CREATE INDEX IF NOT EXISTS events_by_time ON events (time);
+CREATE TABLE IF NOT EXISTS revisions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    mission_id  TEXT NOT NULL,
+    kind        TEXT NOT NULL,
+    received_at TEXT NOT NULL,
+    body        TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS revisions_by_mission ON revisions (mission_id);
 """
 
 
@@ -121,6 +132,20 @@ class MissionStore:
             "command_data=excluded.command_data, survey=excluded.survey, anomalies=excluded.anomalies",
             (mission["mission_id"], _text(mission), _text(command_data), _text(survey), _text(anomalies)),
         )
+
+    def add_revision(self, mission_id: str, kind: str, received_at: str, body: dict) -> None:
+        self._run(
+            "INSERT INTO revisions (mission_id, kind, received_at, body) VALUES (?, ?, ?, ?)",
+            (mission_id, kind, received_at, _text(body)),
+        )
+
+    def load_revisions(self) -> list[dict]:
+        """Every saved revision, oldest first: {mission_id, kind, received_at, body}."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT mission_id, kind, received_at, body FROM revisions ORDER BY id"
+            ).fetchall()
+        return [{"mission_id": r[0], "kind": r[1], "received_at": r[2], "body": json.loads(r[3])} for r in rows]
 
     def add_event(self, event: dict) -> None:
         self._run(

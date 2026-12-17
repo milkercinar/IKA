@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-17 - GS-SURVEY-HISTORY-001 Tarama geçmişi
+
+- Rota revizyonları ve şüpheli nokta değişiklikleri veritabanında silinmeden saklanıyor (`revisions` tablosu); görev raporunda "Rota revizyonları" ve "Şüpheli nokta geçmişi" bölümleri. Sözleşme ve uçlar değişmedi. backend 260 passed (bulut).
+
 ## 2026-12-17 - GS-SMALL-FIXES-001 H2 ve H4
 
 - "Yanıt yok" uyarısının süresi `GS_NO_ANSWER_S` ile ayarlanıyor (3–120 sn, varsayılan 10; TESLIM H2 kapandı). Backend `GS_HTTP_REMOTE=allowed` (yalnız kabukta) olmadan bu bilgisayar dışında dinlemiyor (H4'e koruma; giriş/rol hâlâ TBD). backend 255 passed (bulut).
