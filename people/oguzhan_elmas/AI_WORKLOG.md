@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-17 00:05–03:43 - NAT_028 sonucu: alınmadı (develop eğimde 10/10); sürüm listesi EXP_RELEASE_009 başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_009 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam devam et durmadan", "benden haber de bekleme, onayımı da bekleme".
+- İstek ve kapsam: NAT_028'i ön kayda göre değerlendirmek; ardından yeni sürüm denemesini ön kaydedip başlatmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `47c502f`; NAT_028 00:05'te başlamıştı.
+- Ayrıntılı yapılanlar:
+  - Eğim testi bugünkü `develop` ile 10/10, rampa tepesi düzeltmesiyle de 10/10 geçti. Düzeltme `develop`'tan daha iyi çıkmadığı için ön kayda göre alınmadı; dalda bekliyor.
+  - v0.6'yı düşüren rampa tepesi sahte engeli bu 20 koşunun hiçbirinde görülmedi.
+  - Tarama regresyonu (bilgi) 2/3; düşen koşuda küçük kutu yarım kaldı, bilinmeyen alan 0.
+  - `sim-v0.6` için ikinci sürüm denemesi (EXP_RELEASE_009) ön kaydedildi. Liste v0.6 denemesiyle aynı; batarya aşaması bu kez tam koşacak. 03:43'te başladı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_TERRAIN_NAT_028.md` (sonuç), `workspaces/rover_core/experiments/EXP_RELEASE_009.md` (yeni), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Repo dışı: `~/ika_r18_runs/v07/run.sh`, `~/ika_r18_runs/v07/chain17.sh`.
+- Kararlar ve contract etkisi: kod değişmedi. Contract, eşikler ve güvenlik zinciri değişmedi.
+- Doğrulama: NAT_028 26 sim koşusu (20 eğim + 6 tarama). Sürüm derlemesi geçti.
+- Çalıştırılmayanlar: NAT_028 A/W (ön kayda göre); gerçek araç (yok).
+- Git teslimi: `a2efbb1` ve bu kayıt `develop`'ta. `main`'e dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: v0.6'daki 7/10 ile buradaki 10/10 arasındaki fark açıklanamadı. Eğim eşiği sürüm listesinde yeniden ölçülüyor.
+- Sonraki adım: EXP_RELEASE_009 aşamalarını izlemek. Bütün ölçütler geçerse `main` ve `sim-v0.6` etiketi için sahibe sormak.
+
 ## 2026-12-16 21:00–2026-12-17 00:04 - SURV014 sonucu: alındı (tarama geri çıkışı); EscapeBackUp develop'ta
 
 - Kayıt durumu: IN_PROGRESS (NAT_028 başladı).

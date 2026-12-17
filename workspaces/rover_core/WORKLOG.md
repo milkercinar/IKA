@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-17 00:05–03:43 - NAT_028 alınmadı; EXP_RELEASE_009 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAT_028 (00:05:04–03:41:16): P taban 10/10, aday 10/10 → P1 düştü (0 ≤ 0−2 sağlanamaz). B: tarama 2/3 (koşu 3: pillar route-unreachable 1.4 m², box-small `partial`), lidar 3/3; "stalled" 13/22/11, `reverse_refused` 0. A/W koşulmadı.
+- `e_30` bitişleri: taban koridor 6, batı köşe 2, doğu köşe 1, güney 1; aday koridor 6, doğu köşe 3, güney 1. En yüksek z ≤ 0.14 m.
+- Bayat bekleyici `b4cwhh47t` durduruldu (pgrep kendi kabuğuna uyuyordu).
+- EXP_RELEASE_009 ön kaydı + NAT_028 sonucu `a2efbb1`. `v07/run.sh` (`v06/run.sh` + loopback), `v07/chain17.sh`; derleme 7.7 s (sembolik kurulum, kaynak `a2efbb1`); aşama 1 03:43:32.
+
 ## 2026-12-16 21:00–2026-12-17 00:04 - SURV014 alındı; NAT_028 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas
