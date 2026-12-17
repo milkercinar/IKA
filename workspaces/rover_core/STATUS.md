@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-17 14:41
+Son güncelleme: 2026-12-17 19:00
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-17 14:41
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-17 19:00):
+  - **EXP_NAV_069 alınmadı** (`81a3078`): batarya **18/18** (kök neden doğrulandı); dağ 10/10, çukur 5/5, yaklaşma 3/3, eğim 5/5, tehlike, `ramp_over` 2/2 geçti. Ama `survey` 1/3: direk/kutu yanındaki dar aralıklar açıldı, "collision ahead" 488 / 92 (develop 12–34).
+  - **EXP_NAV_070** (ön kayıt `d79abcf`, aday `feature/nav-narrow-weak-ends` `1a16646`): açıklık yalnız iki ucu da zayıf (ayakta değil + serbest zeminle aynı seviye) ise açık kalır; bir ucu ayaktaysa eskisi gibi kapanır. Çevrimdışı rampa 0.6–0.8 → 1.2 m. Önce tarama ×3 (+ "collision ahead" ≤ 60), sonra batarya ×3 ve gerilemeler. 18:59'da başladı.
 - Güncel (2026-12-17 14:41):
   - **Batarya düşüşünün kök nedeni bulundu** (`diagbat`, batarya ×3, harita dökümleri + `/plan`):
     - Plato erişim rampasının yan kenarları, yandaki alçak zemin yüzünden "engel bandı" oluyor; aradaki serbest orta 1.2 m kalıyor.

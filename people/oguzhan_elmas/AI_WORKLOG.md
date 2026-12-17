@@ -4,6 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-17 14:42–19:00 - Plato düzeltmesi ilk deneme: batarya tam geçti ama tarama bozuldu; ikinci aday EXP_NAV_070
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_070 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bir ölçüt bile düşerse, düzelene kadar devam et".
+- İstek ve kapsam: plato rampası düzeltmesini sınamak; düşerse daha iyi bir aday kurmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `8cfef90`; EXP_NAV_069 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - İlk düzeltmede batarya görevi 18/18 oldu, araç her seferinde rampayı kullandı. Ama tarama 3 koşuda 1 geçti, çünkü direk/kutu yanında aracın sığmadığı aralıklar açıldı. Ön kayda göre alınmadı.
+  - İkinci aday daha dar: bir açıklık yalnız iki kenarı da sahte rampa kenarıysa açık kalıyor. Bir tarafında gerçek engel varsa eskisi gibi kapanıyor.
+  - Bu kez önce tarama koşuyor, ayrıca "collision ahead" sayısına doğrudan bir sınır kondu.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_navigation/scripts/terrain_hazards.py`, `ros2_ws/src/rover_navigation/scripts/map_projection.py`, `ros2_ws/src/rover_navigation/config/map_projection.yaml`, `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`.
+  - Kayıt: `EXP_NAV_069.md` (sonuç), `EXP_NAV_070.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/nav070/run.sh`, `~/ika_r18_runs/v08/run.sh`.
+- Kararlar ve contract etkisi: contract ve eşikler değişmedi; kod 2026-12-10 kararına uyduruluyor.
+- Doğrulama: EXP_NAV_069 ~34 sim koşusu; NAV_070 için `rover_navigation` 97/97, doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAV_070 sonuçları (koşuyor).
+- Git teslimi: `81a3078`, `d79abcf` ve bu kayıt `develop`'ta; aday `feature/nav-narrow-weak-ends` `1a16646` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: tarama alanında döküm olmadığı için çevrimdışı kontrol yok; rampa üstünde dönüş kenar bandına değebiliyor (ADR gerektirir).
+- Sonraki adım: NAV_070 → geçerse `develop` → EXP_RELEASE_010.
+
 ## 2026-12-17 13:25–14:41 - Batarya düşüşünün kök nedeni: plato rampası dar geçit kuralıyla kapanıyor; düzeltme deneyi EXP_NAV_069
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_069 koşuyor).

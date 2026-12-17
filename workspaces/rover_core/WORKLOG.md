@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-12-17 14:42–19:00 - EXP_NAV_069 sonucu (alınmadı); EXP_NAV_070 adayı ve ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_069 (14:40–18:53): E 18/18 PASS; B `survey` 1/3 (pillar `partial` route-unreachable 1.2; box-small `partial` 0.5); "collision ahead" 488/92/20. Sonuç `81a3078`.
+- `v08/run.sh` hazırlandı (EXP_RELEASE_010 için, `v07` kopyası).
+- NAV_070 `IKA-wt-tilt` `feature/nav-narrow-weak-ends` `1a16646`: `narrow_passages`/`narrow_pair_segments` `weak=` (iki uç zayıfsa atla); `narrow_passage_weak_ends: true`.
+- Çevrimdışı ilk ölçüm döküm kapatmalarıyla kirlenmişti (serbest zemin kapatılmış hücreleri dışlıyordu); `narrow_cmp.py` serbest zemini `ground_seen & ~obstacle & ~step & ~shadow` ile düzeltildi.
+- Ön kayıt `d79abcf`; `nav070/run.sh 1a16646` 18:59 (PID 252624), tarama önce.
+
 ## 2026-12-17 13:25–14:41 - Plato tanısı (diagbat); EXP_NAV_069 adayı ve ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas
