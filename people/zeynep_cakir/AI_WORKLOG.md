@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-17 — GS-SURVEY-HISTORY-001 — Rota revizyonları ve şüpheli nokta geçmişi (silinmeyen kayıt)
+## 2026-12-17 — GS-FAKE-SCENARIOS-002 — Fake Rover'a eksik tarama senaryoları (gürültülü/çift mesaj, bozuk dedektör, konum kaybı)
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR GS-SURVEY-HISTORY-001 sonrası develop üstünde; bulutta mosquitto + Fake Rover + backend ile her yeni senaryoda tarama ve rapor). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "TURAN'sız yapabildiklerimizden devam". GROUND_SURVEY_UI.md "Fake Rover Scenarios" 8 senaryo sayıyor; Fake Rover'da 3'ü (no_indication, repeated_anomaly, unreachable_island) vardı, bağlantı kopması ve iptal zaten çalışıyordu. Eksik üçü eklendi. MQTT sözleşmesi değişmez.
+- Başlangıç durumu: develop, GS-SURVEY-HISTORY-001 sonrası. Ekran `fault_codes` kodlarını İngilizce kod olarak gösteriyordu.
+- Ayrıntılı yapılanlar: (1) `survey.py`: `noisy_duplicate` (bir kerelik sahte okuma `anomaly-0002`, 6 sn görülmeyince listeden çıkar, yasak bölge almaz), `degraded_detector` (alan genişliğinin %40–60 bandında dedektör bozuk; hücreler `degraded`, geçerli kanıt değil; sonuç `partial` ve yeniden tarama gerektiren m²), `localization_loss` (%40 ilerlemede 15 sn konum kaybı; araç bekler, tarama yok, sonra `replanning` ve `route_revision` + 1). (2) `fake_rover.py`: `noisy_duplicate`'te `perception/ground_anomalies` aynı `message_id` ile iki kez yayınlanır; `telemetry/status` `DETECTOR_DEGRADED`, `LOCALIZATION_LOST` (sağlık `warning`); konum kaybında `pose` yayınlanmaz. (3) Ground Station: `failures.py` / `failures.ts` sağlık kodlarına Türkçe metin (rover kartı ve olay metni; kod `title`'da ve API'de aynen kalır). (4) Belgeler: rover_mock README senaryo tablosu, kılavuzda senaryo tablosu, UI_CONTRACT_FREEZE eklemeli not.
+- Değiştirilen/oluşturulan dosyalar: ros2_ws/src/rover_mock/standalone/src/rover_mock_gateway/survey.py, fake_rover.py; ros2_ws/src/rover_mock/standalone/tests/test_survey.py; ros2_ws/src/rover_mock/standalone/README.md; ground_station/backend/src/gs_backend/failures.py, events.py; ground_station/backend/tests/test_failures.py; ground_station/frontend/src/failures.ts, failures.test.ts, RoverCard.tsx; ground_station/UI_CONTRACT_FREEZE.md, KULLANIM_KILAVUZU.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: MQTT 1.2.0 ve şemalar değişmedi (`fault_codes` zaten serbest metin listesi; `degraded` alanı şemada vardı). HTTP/WS uçları, alanlar ve hata kodları değişmedi; Türkçe metin yalnız ekranda. Senaryo yalnız Fake Rover başlatma ayarıdır, Ground Station göndermez ve ona göre dallanmaz.
+- Doğrulama: Bulut: Fake Rover 50 passed, frontend 146 passed + build, backend 261 passed (mosquitto ile). Canlı (backend + Fake Rover, 10×8 m): `noisy_duplicate` backend 22 kopya mesajı attı, raporda `anomaly-0002` "listeden çıktı"; `degraded_detector` sonuç "kısmen bitti", düşük kaliteli alan 18,8 m², olaylarda "Dedektör bozuk ölçüyor"; `localization_loss` "Konum kaybı" uyarısı, sonra yeniden planlama ve tamamlandı. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo karşılıkları (Gazebo bu senaryoları üretmiyor; Oğuzhan'a bağlı).
+- Git teslimi: Branch feature/gs-fake-scenarios; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Yok. Kod adları (`DETECTOR_DEGRADED`, `LOCALIZATION_LOST`) Fake Rover'a özel; Gazebo/fiziksel Gateway başka kod gönderirse ekran kodu olduğu gibi gösterir.
+- Açık riskler ve TBD: Eşik değerleri (bant, süre) sahte değerlerdir, ölçüm değildir.
+- Sonraki adım: PR merge; 3B görünümde tarama alanı çizme.
+
+## 2026-12-17 — GS-SURVEY-HISTORY-001 — Rota revizyonları ve şüpheli nokta geçmişi (silinmeyen kayıt)
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR #72 sonrası develop üstünde; bulutta mosquitto + Fake Rover `repeated_anomaly` + backend ile tarama, backend'i yeniden başlatma). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,10 +35,10 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: MQTT 1.2.0 ve şemalar değişmedi. HTTP/WS uçları, alanlar ve hata kodları değişmedi; raporda iki yeni bölüm. Geçmiş satırları hiçbir zaman değiştirilmez/silinmez. Rota "aday rota, güvenlik sertifikası değil" diye adlandırılır (şemadaki `classification`).
 - Doğrulama: Bulut: backend 260 passed (mosquitto ile). Canlı: Fake Rover `repeated_anomaly`, 10×8 m tarama: 2 rota revizyonu, 1 şüpheli noktanın 18 değişikliği saklandı; raporda 5'i gösterildi; backend yeniden başlatılınca satır sayısı aynı kaldı (18/2), PDF'te iki bölüm okunuyor. Mac sonuçları PR açıklamasında.
 - Çalıştırılmayanlar: Gazebo'nun gerçek rota revizyonlarıyla deneme (TURAN uyanınca).
-- Git teslimi: Branch feature/gs-survey-history; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-survey-history; PR #73 (merge edildi, 2026-12-17).
 - Handoff ve bağımlılıklar: Yok.
 - Açık riskler ve TBD: Uzun taramada nokta başına çok satır olabilir (her geçişte küçük konum değişimi); veritabanı için sorun değil, rapor özet gösterir.
-- Sonraki adım: PR merge; Fake Rover'a eksik tarama senaryoları.
+- Sonraki adım: Yok (Fake Rover senaryoları GS-FAKE-SCENARIOS-002).
 
 ## 2026-12-17 — GS-SMALL-FIXES-001 — TESLIM H2 (yanıt yok süresi) ve H4 (dışarıya açma koruması)
 

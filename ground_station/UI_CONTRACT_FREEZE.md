@@ -77,6 +77,11 @@ changes, so the change has to be written down here in the same PR.
   and suspected-point changes (`revisions` table, database layout version 2); the mission report gets two more
   sections (route revisions, suspected-point history). No route, field, WebSocket type or error code changed;
   MQTT 1.2.0 and the schemas are unchanged.
+- **GS-FAKE-SCENARIOS-002 (2026-12-17):** Fake Rover gets three more survey scenarios (`noisy_duplicate`,
+  `degraded_detector`, `localization_loss`). The rover card and the event text show the health codes
+  `DETECTOR_DEGRADED`, `LOCALIZATION_LOST` and `LOW_BATTERY` in Turkish (screen text only; the code itself is
+  unchanged in the API, the events and the report). No route, field, WebSocket type or error code changed;
+  MQTT 1.2.0 and the schemas are unchanged (`fault_codes` was already a free list of strings).
 
 ## Not frozen (still TBD, outside the Ground Station)
 

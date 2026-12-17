@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FAILURE_LABELS, failureLine, failureReason, failureTitle, stoppedDistance } from "./failures";
+import { FAILURE_LABELS, failureLine, failureReason, failureTitle, faultText, stoppedDistance } from "./failures";
 
 // The detail texts the Gateway sends (rover_gateway/commands.py nav_abort_reason).
 const NOT_TRAVERSABLE =
@@ -45,5 +45,12 @@ describe("failureReason", () => {
   });
   it("never calls a navigation reason a mine or a hazard", () => {
     for (const label of Object.values(FAILURE_LABELS)) expect(label.toLowerCase()).not.toMatch(/mayın|tehlike/);
+  });
+});
+
+describe("faultText", () => {
+  it("gives Turkish for known fault codes and the code otherwise", () => {
+    expect(faultText("DETECTOR_DEGRADED")).toContain("Dedektör");
+    expect(faultText("NEW_FAULT")).toBe("NEW_FAULT");
   });
 });

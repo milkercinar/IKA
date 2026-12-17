@@ -94,6 +94,19 @@ Harita tıklaması **komut göndermez**; yalnız seçer. Komut yalnız düğmeyl
 - **Durdur:** görev sürerken her zaman çalışır, hiçbir kilit onu engellemez.
 - **Eve dön:** rover'ın bildiği eve döner (ev tanımlı değilse rover reddeder).
 
+**Fake Rover senaryoları** (Fake Rover'ı başlatırken `--scenario ...` ile seçilir, ekran bunu göndermez):
+
+| Senaryo | Ne görürsün |
+| --- | --- |
+| `no_indication` (varsayılan) | Belirti yok, görev tamamlanır |
+| `repeated_anomaly` | Ortada bir şüpheli nokta; etrafına yasak bölge konur, rota yenilenir |
+| `unreachable_island` | Bir köşe ulaşılamaz; "kısmen bitti" |
+| `noisy_duplicate` | Aynı mesaj iki kez gelir (backend kopyayı atar), bir kerelik sahte okuma 6 sn sonra listeden çıkar |
+| `degraded_detector` | Alanın ortasında dedektör bozuk: rover kartında "Dedektör bozuk ölçüyor", sonuç "kısmen bitti", "Düşük kaliteli taranan alan" dolu |
+| `localization_loss` | %40'ta konum kaybı: rover durur, kartta "Konum kaybı", sonra rota yenilenir ve devam eder |
+
+Bağlantı kopması için Fake Rover'ı kapatıp aç; iptal için "Durdur".
+
 Tarama sonucu dili: yalnız **"şüpheli"** (suspected hazard) ve **"belirti yok"** (scanned, no indication). Ekran hiçbir alana "güvenli" demez; taranmış olmak o alanın tehlikesiz olduğu anlamına gelmez.
 
 ## 6. Bir şey koptuğunda ne görürsün
