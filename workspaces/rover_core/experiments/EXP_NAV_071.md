@@ -53,4 +53,19 @@
 
 ## Sonuç
 
-(koşudan sonra)
+### Ara sonuç: S aşaması (2026-12-17 22:21 bitti; bu not 22:23'te, batarya verisi yokken yazıldı)
+
+**Karar: aday alınmadı** (S2 düştü). E ve B aşamaları sürüyor; verileri EXP_NAV_072'ye kanıt olarak geçiyor (oraya bak).
+
+| Ölçüt | Sonuç | Eşik | |
+|---|---|---|---|
+| S1 `survey` ×3 | 3/3 | ≥ 2/3 | geçti |
+| S2 "collision ahead" | 19 / 10 / **150** | her koşu ≤ 60 | **düştü** |
+
+- Koşu 3'teki 150'nin 111'i `test_5_pillar`, 35'i `test_6_box_small` sırasında. Testler geçti.
+- **S2 eşiği yanlış ayarlanmıştı (benim hatam).** 60'ı yalnız 9 `develop` koşusuna (en çok 34) bakarak koydum. Dar geçit değişikliği olmayan daha geniş geçmişte 26 tarama koşusunun 3'ünde de patlama var:
+  - SURV012 koşu 3: direk 224;
+  - SURV013 koşu 1: küçük kutu 395;
+  - NAT_028 B koşu 3: toplam 1166.
+  
+  Yani kodu değişmemiş koşularda bile tek koşuda > 60 görme oranı ~%12. Bu sonuç ön kayda göre kalır; eşik geriye dönük değiştirilmez.
