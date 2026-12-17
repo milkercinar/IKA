@@ -69,3 +69,18 @@
   - NAT_028 B koşu 3: toplam 1166.
   
   Yani kodu değişmemiş koşularda bile tek koşuda > 60 görme oranı ~%12. Bu sonuç ön kayda göre kalır; eşik geriye dönük değiştirilmez.
+
+### Tam sonuç (E ve B 2026-12-18 01:17'de bitti; karar değişmez: S2 yüzünden alınmadı)
+
+E ve B, EXP_NAV_072'nin ön kaydına göre o deneyin E ve B kanıtıdır.
+
+| Ölçüt | Sonuç | Eşik | |
+|---|---|---|---|
+| E batarya ×3 | G1 **18/18**, G2 9/9, G3 geçti, L1 geçti | G1 ≥ 17/18 | geçti |
+| `mountain` ×10 | 10/10 | ≥ 9/10 | geçti |
+| `negative` ×5 | 5/5 | 5/5 | geçti |
+| `hazard_approach` ×3 | 3/3 | 3/3 | geçti |
+| `slopes` ×5 | 5/5 | ≥ 4/5 | geçti |
+| `hazard` ×1, `ramp_over` ×2 | geçti, 2/2 | — | geçti |
+
+- Bataryanın üç koşusunda da B1, B2, B7 ve eve dönüş tamamlandı; araç platoya her seferinde rampadan çıktı.
