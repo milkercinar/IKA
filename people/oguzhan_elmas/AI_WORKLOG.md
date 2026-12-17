@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-17 11:59–13:24 - Sürüm listesi EXP_RELEASE_009 geçmedi (batarya: plato hedefi); kök neden tanısı başladı
+
+- Kayıt durumu: IN_PROGRESS (tanı koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin".
+- İstek ve kapsam: sürüm listesini bitirmek; düşerse nedenini bulup düzeltmek ve yeni listeyle tekrarlamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `0caa85f`; batarya c1 bitmişti.
+- Ayrıntılı yapılanlar:
+  - Batarya görevinin ikinci koşusunda araç "çukur ortası" görevinde rampayı kullanmadı; platonun kuzey kayalığının dibine gitti.
+  - Platonun altında kaldığı için "plato ortası" ve eve dönüş düştü. Ulaşma 16/18 oldu, eşik 17/18; sürüm çıkmadı.
+  - Öteki bütün ölçütler geçti. Güvenlik tarafında düşme ya da çukur/hendek ihlali yok.
+  - Neden için tanı koşusu kuruldu: aynı batarya görevi 3 kez, harita ve planlanan rota kaydıyla.
+- Değiştirilen/oluşturulan dosyalar: `EXP_RELEASE_009.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Repo dışı: `~/ika_r18_runs/diagbat/run.sh`, `~/ika_r18_runs/diagbat/tools/planlog.py`, `~/ika_r18_runs/diagbat/chain18.sh`.
+- Kararlar ve contract etkisi: terfi yok. Kod, contract ve eşikler değişmedi.
+- Doğrulama: sürüm listesinin bütün aşamaları (~110 sim koşusu).
+- Çalıştırılmayanlar: yok; liste tam koştu.
+- Git teslimi: `7028ac4` ve bu kayıt `develop`'ta. `main`'e dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: plato rampası/kayalık planlaması; rampa dibi sahte engeli (`slopes` 1/10).
+- Sonraki adım: tanı → düzeltme deneyi → EXP_RELEASE_010.
+
 ## 2026-12-17 03:44–11:58 - Sürüm listesi EXP_RELEASE_009: şu ana kadar her ölçüt geçti; terfi onayın kaydedildi
 
 - Kayıt durumu: IN_PROGRESS (batarya c2/c3 ve rampa sürüyor).

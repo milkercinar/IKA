@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-12-17 11:59–13:24 - EXP_RELEASE_009 sonucu: geçmedi (batarya G1); plato tanısı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Batarya: c1 ve c3 5 tamamlandı + ev; c2 4 tamamlandı, B7 ve ev "No drivable route". `eval_bat.py`: G1 16/18, G2 9/9, G3 ve L1 geçti. Rampa 12/12 + ev.
+- Doğal (bilgi): `mountain`, `rocky` geçti; `hills` ve `gullies` `a_summit` status 6.
+- c2 B5: `drift3` izine göre araç rampaya gitmedi; kuzey kayalık dibi (dünya −26.42, 8.37). c1 aynı hedefe rampadan çıktı (harita x −12..−2, y ≈ 0).
+- `diagbat/run.sh`, `diagbat/tools/planlog.py` (`/plan` jsonl + küresel maliyet haritası 5 s'de bir), `diagbat/chain18.sh`. 13:23:51'de başladı.
+- Sonuç `7028ac4`.
+
 ## 2026-12-17 03:44–11:58 - EXP_RELEASE_009 ara durum; sahibin terfi onayı
 
 - İnsan sorumlu: Oğuzhan Elmas
