@@ -68,6 +68,11 @@ changes, so the change has to be written down here in the same PR.
   in the existing `GS_*` family, `GS_DB`. No route, field, WebSocket type or error code was added, removed or renamed;
   MQTT 1.2.0 and the schemas are unchanged.
 
+- **GS-SMALL-FIXES-001 (2026-12-17, TESLIM.md H2, H4):** two configuration keys in the `GS_*` family.
+  `GS_NO_ANSWER_S` (3-120 s, default 10) sets when a command without `mission_status` gets the `no_answer_after_s`
+  note (the field and its meaning are unchanged). `GS_HTTP_REMOTE=allowed` (shell only) is now required to listen
+  on an address other than this computer. No route, field, WebSocket type or error code changed.
+
 ## Not frozen (still TBD, outside the Ground Station)
 
 Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`

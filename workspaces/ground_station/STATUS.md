@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-17 - GS-SMALL-FIXES-001 H2 ve H4
+
+- "Yanıt yok" uyarısının süresi `GS_NO_ANSWER_S` ile ayarlanıyor (3–120 sn, varsayılan 10; TESLIM H2 kapandı). Backend `GS_HTTP_REMOTE=allowed` (yalnız kabukta) olmadan bu bilgisayar dışında dinlemiyor (H4'e koruma; giriş/rol hâlâ TBD). backend 255 passed (bulut).
+
 ## 2026-12-17 - GS-MISSION-DB-001 Görevler kalıcı (SQLite)
 
 - Görevler, rapor verisi (komut, tarama sonucu, şüpheli noktalar) ve olaylar `ground_station/backend/logs/missions.sqlite3` dosyasında. Backend yeniden açılınca görev listesi ve eski görevlerin PDF/CSV raporu yerinde (TESLIM H3 kapandı). `GS_DB=off` eski davranış. Uçlar ve MQTT sözleşmesi değişmedi. backend 239 passed; frontend 145 passed + build; EXP_GCS_008 12/12 (bulut).

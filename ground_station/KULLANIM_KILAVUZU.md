@@ -115,6 +115,8 @@ Bu davranışların ekran kaydı: `ground_station/tools/gs_screen_record.py` (EX
 
 - Gateway adı `physical` ile başlıyorsa ya da rover `runtime_mode: real` bildiriyorsa git / tara / eve dön ve onaylı taslaklar Ground Station'da **reddedilir** (409). Durdur serbesttir.
 - Kilit yalnız elektrik/araç güvenlik kabulünden sonra, kabukta `GS_PHYSICAL_MOTION=allowed` ile açılır (dosyaya yazılmaz).
+- "Yanıt yok" uyarısı varsayılan 10 sn sonra gelir. Gazebo gibi yavaş bir roverda yanlış alarm olursa `.env`'e `GS_NO_ANSWER_S=25` yaz (3–120 sn), backend'i yeniden başlat.
+- Backend'de giriş/yetki yok. Bu yüzden yalnız bu bilgisayarda dinler; `GS_HTTP_HOST` başka bir adres olursa açılmaz. Bilerek açmak gerekirse kabukta `GS_HTTP_REMOTE=allowed` (dosyaya yazılmaz) ve yalnız kapalı ağda.
 - Bu kilit rover tarafındaki güvenlik kapılarının yerine geçmez; ek bir kilittir.
 
 ## 8. Kanıt toplamak

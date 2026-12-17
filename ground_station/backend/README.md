@@ -26,7 +26,7 @@ uv run --locked gs-backend            # http://127.0.0.1:8000, docs at /docs
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked pytest -q
 ```
 
-Settings come from the repository root `.env` (`ROVER_ID`, `MQTT_HOST`, `MQTT_PORT`, optional `MQTT_USERNAME`/`MQTT_PASSWORD`, optional `GS_HTTP_HOST`/`GS_HTTP_PORT`), or from a Gateway endpoint file with `GS_GATEWAY=<name>` (W10, see below). The HTTP server binds to `127.0.0.1` by default; there is no authentication yet, so it must not be exposed publicly.
+Settings come from the repository root `.env` (`ROVER_ID`, `MQTT_HOST`, `MQTT_PORT`, optional `MQTT_USERNAME`/`MQTT_PASSWORD`, optional `GS_HTTP_HOST`/`GS_HTTP_PORT`), or from a Gateway endpoint file with `GS_GATEWAY=<name>` (W10, see below). The HTTP server binds to `127.0.0.1` by default; there is no authentication yet, so it must not be exposed publicly. H4: a `GS_HTTP_HOST` other than this computer (`127.x`, `localhost`, `::1`) stops the start with a Turkish message unless `GS_HTTP_REMOTE=allowed` is given in the shell (ignored in `.env`, like `GS_PHYSICAL_MOTION`).
 
 ## HTTP interface v0.1
 
@@ -124,7 +124,7 @@ uv run --project ground_station/backend --with aiortc==1.9.0 python ground_stati
 Two backend rules came out of it:
 
 - `POST /api/missions/survey` (and an approved survey draft) refuses a polygon the map would refuse: `422 POLYGON_INVALID` (`polygon.py`). Fewer than 3 corners stays `422 SCHEMA_INVALID`.
-- A navigate / survey / return-home command that gets no `mission_status` at all within 10 s (`NO_ANSWER_AFTER_S`) gets the GS-side note `no_answer_after_s` in `/api/missions` and one `command_no_answer` warning event (rover off, wrong `rover_id` or broker). The mission stays active, so Stop stays available; a late answer clears the note.
+- A navigate / survey / return-home command that gets no `mission_status` at all within 10 s (`NO_ANSWER_AFTER_S`; H2: `GS_NO_ANSWER_S=<3-120>` in `.env` or the shell changes it, e.g. 25 for a slow Gazebo) gets the GS-side note `no_answer_after_s` in `/api/missions` and one `command_no_answer` warning event (rover off, wrong `rover_id` or broker). The mission stays active, so Stop stays available; a late answer clears the note.
 
 ## Gateway endpoints (GS-GATEWAY-ENDPOINT-001, W10)
 
