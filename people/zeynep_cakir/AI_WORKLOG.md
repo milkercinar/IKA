@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-17 — GS-TURAN-DAY-001 — Gazebo tekrarları için tek komut ve yanıt süresi ölçümü (TESLIM H2, H11)
+## 2026-12-17 — GS-DOG-LABEL-001 — Tespit panelinde "Köpek" etiketi (dog)
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (GS-TURAN-DAY-001 sonrası develop üstünde). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: 2026-11-30: İlker modele "dog" sınıfı eklemek istiyor; Zeynep GS'ye "Köpek" etiketini ekleyecekti. Zeynep 2026-12-17: TURAN'sız ilerleyelim. `perception/detections` şemasında `class_id` serbest metin olduğu için İlker'in model işini beklemeden yapılabilir.
+- Başlangıç durumu: `dog` gelirse ekran "dog (tanımsız sınıf)" gösterecekti.
+- Ayrıntılı yapılanlar: `detections.ts` `dog` -> "Köpek", yeni ekran türü `animal`; pembe renk (`--animal`, `scene3d.ts` `KIND_COLORS`) kamera kutusu, liste noktası, 2B/3B kamera yönü; test işareti notu yok (yalnız `marker` türünde). Testler: köpek etiketi, bilinmeyen sınıf örneği `cat`. Belgeler: frontend README, UI_CONTRACT_FREEZE eklemeli not, `workspaces/ai_perception/HANDOFF.md` İlker'e not.
+- Değiştirilen/oluşturulan dosyalar: ground_station/frontend/src/detections.ts, detections.test.ts, scene3d.ts, styles.css, types.ts; ground_station/frontend/README.md; ground_station/UI_CONTRACT_FREEZE.md; workspaces/ai_perception/HANDOFF.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız ekran. Şema (`class_id` serbest metin), MQTT 1.2.0, HTTP/WS uçları değişmedi. Köpek tehlike ya da mayın dili kullanmaz.
+- Doğrulama: Bulut: frontend 149 passed + build. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gerçek model çıktısıyla deneme (İlker'in `dog` sınıflı modeli henüz yok).
+- Git teslimi: Branch feature/gs-dog-label; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: İlker modele `dog` ekler, `model_version` değişir; GS tarafında ek iş yok.
+- Açık riskler ve TBD: Yok.
+- Sonraki adım: PR merge; teslim paketini güncelle.
+
+## 2026-12-17 — GS-TURAN-DAY-001 — Gazebo tekrarları için tek komut ve yanıt süresi ölçümü (TESLIM H2, H11)
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Araçları ve testleri Zeynep Çakır yazdı (GS-AREA-3D-001 sonrası develop üstünde; bulutta mosquitto + Fake Rover ile uçtan uca koşuldu). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,10 +35,10 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Yalnız araç ve belge. Backend, ekran, MQTT 1.2.0 ve şemalar değişmedi. EXP_GCS_008 Gazebo'da bilerek tekrarlanmaz (rover sürecini öldürmek gerekir; TURAN'da hiçbir şey durdurulmaz).
 - Doğrulama: Bulut: `turan_day.py --gateway fake`: EXP_GCS_007 4/5 (video yok, gerekmez), EXP_GCS_009 en yavaş 0,014 sn -> öneri 10, EXP_GCS_006 demo 13/13, errors 12/12; EXP_GCS_005 bulutun bilinen "7 mesaj WebSocket'e ulaşmadı" durumu. Bulgu: aynı rover için iki backend aynı MQTT istemci kimliğiyle birbirini düşürüyor; araç 8000'de backend görürse durur, TESLIM'e bilinen davranış yazıldı. backend testleri Mac'te PR açıklamasında.
 - Çalıştırılmayanlar: Gazebo koşusu (TURAN uyuyor).
-- Git teslimi: Branch feature/gs-turan-day; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-turan-day; PR #76 (merge edildi, 2026-12-17).
 - Handoff ve bağımlılıklar: TURAN'ı yerinde biri uyandırmalı; Gazebo + rover_gateway çalışmalı (Oğuzhan/ortak PC).
 - Açık riskler ve TBD: Gazebo'da demo adımları şüpheli nokta beklemeyebilir (D11 hazard_new); sonuç olduğu gibi kaydedilir.
-- Sonraki adım: PR merge; TURAN uyanınca `turan_day.py`, değer `.env`'e, EXP_GCS_009 tablosu.
+- Sonraki adım: TURAN uyanınca `turan_day.py`, değer `.env`'e, EXP_GCS_009 tablosu (TESLIM H2, H11 açık kalır).
 
 ## 2026-12-17 — GS-AREA-3D-001 — 3B haritada tarama alanı çizme
 

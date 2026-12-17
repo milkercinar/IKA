@@ -190,7 +190,7 @@ button:disabled { opacity: 0.3; cursor: default; }
 .buttons.wide-first { grid-template-columns: 1.8fr 1fr 1fr; }
 
 /* Detection panel (perception/detections). backpack = harmless marker object, never "hazard" colours. */
-:root { --person: #ff8a3d; --vehicle: #b48cff; --marker: #2fd0c8; }
+:root { --person: #ff8a3d; --animal: #ff6fb5; --vehicle: #b48cff; --marker: #2fd0c8; }
 .sim-tag { color: var(--warn); border: 1px solid #ffb34066; border-radius: 4px; padding: 0 6px; margin-left: 8px; text-transform: none; letter-spacing: 0.04em; font-family: var(--mono); }
 .det-panel.stale { border-color: #ffb34066; }
 /* W08: the live video sits behind the boxes, both fill the same frame. The frame has the picture's own shape (set in DetectionPanel), so no black bars. */
@@ -210,6 +210,7 @@ button:disabled { opacity: 0.3; cursor: default; }
 .cam .box rect { fill: none; stroke-width: 6; }
 .cam .box text { font: 600 34px var(--mono); }
 .cam .box.person rect { stroke: var(--person); } .cam .box.person text { fill: var(--person); }
+.cam .box.animal rect { stroke: var(--animal); } .cam .box.animal text { fill: var(--animal); }
 .cam .box.vehicle rect { stroke: var(--vehicle); } .cam .box.vehicle text { fill: var(--vehicle); }
 .cam .box.marker rect { stroke: var(--marker); } .cam .box.marker text { fill: var(--marker); }
 .cam .box.unknown rect { stroke: var(--muted); } .cam .box.unknown text { fill: var(--muted); }
@@ -220,7 +221,7 @@ button:disabled { opacity: 0.3; cursor: default; }
 .det-list li small { color: var(--ok); font-size: 11px; }
 .det-list li.pending { opacity: 0.55; } .det-list li.pending small { color: var(--muted); }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--muted); }
-.dot.person { background: var(--person); } .dot.vehicle { background: var(--vehicle); } .dot.marker { background: var(--marker); }
+.dot.person { background: var(--person); } .dot.animal { background: var(--animal); } .dot.vehicle { background: var(--vehicle); } .dot.marker { background: var(--marker); }
 .det-panel .detail { display: block; margin-top: 8px; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 
 /* 2D / 3D view switch and the 3D cloud view */
@@ -309,6 +310,7 @@ button.ghost { padding: 4px 10px; font-size: 12px; background: transparent; colo
 .camera .ray text { font: 600 11px var(--mono); }
 .camera .ray.pending { opacity: 0.45; }
 .camera .ray.person line { stroke: var(--person); } .camera .ray.person text { fill: var(--person); }
+.camera .ray.animal line { stroke: var(--animal); } .camera .ray.animal text { fill: var(--animal); }
 .camera .ray.vehicle line { stroke: var(--vehicle); } .camera .ray.vehicle text { fill: var(--vehicle); }
 .camera .ray.marker line { stroke: var(--marker); } .camera .ray.marker text { fill: var(--marker); }
 .camera .ray.unknown line { stroke: var(--muted); } .camera .ray.unknown text { fill: var(--muted); }
