@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-17 - GS-TURAN-DAY-001 Gazebo tekrarları için tek komut
+
+- `tools/answer_time.py` (EXP_GCS_009) komut yanıt süresini ölçüp `GS_NO_ANSWER_S` önerir; `tools/turan_day.py` TURAN uyanınca 007 denetimi, 009, 005, 006 demo + errors'ı tek komutla koşar (TURAN'da hiçbir şey durdurulmaz). Bulutta Fake Rover ile denendi. Bulgu: aynı rover için iki backend birbirini broker'dan düşürür (bilinen davranış). GS-AREA-3D-001 merge edildi.
+
 ## 2026-12-17 - GS-AREA-3D-001 3B alan çizme
 
 - 3B görünümde "Alan çiz": tarama alanının köşeleri 3B haritada tıklanarak seçiliyor (2B haritadaki taslakla aynı; çizmek göndermez, görev yine "Görevi Oluştur ve Başlat" ile). Sözleşme değişmedi. frontend 148 + build (bulut). GS-FAKE-SCENARIOS-002 merge edildi.

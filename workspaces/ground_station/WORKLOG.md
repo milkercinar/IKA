@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-17 - GS-TURAN-DAY-001 TURAN günü aracı
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (araç, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-TURAN-DAY-001`, branch `feature/gs-turan-day`
+- Yapılanlar: `tools/answer_time.py`, `tools/turan_day.py`, `tests/test_turan_day.py`, EXP_GCS_009.md + ham sonuç; TESLIM H2/H11 notu ve iki-backend bilinen davranışı, kılavuzda "TURAN günü", FREEZE araç listesi. GS-AREA-3D-001 kaydı DONE.
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; TURAN uyanınca `turan_day.py`.
+
 ## 2026-12-17 - GS-AREA-3D-001 3B haritada tarama alanı çizme
 
 - İnsan sorumlu: Zeynep Çakır

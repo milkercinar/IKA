@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-17 — GS-AREA-3D-001 — 3B haritada tarama alanı çizme
+## 2026-12-17 — GS-TURAN-DAY-001 — Gazebo tekrarları için tek komut ve yanıt süresi ölçümü (TESLIM H2, H11)
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Araçları ve testleri Zeynep Çakır yazdı (GS-AREA-3D-001 sonrası develop üstünde; bulutta mosquitto + Fake Rover ile uçtan uca koşuldu). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "TURAN'ı açmaya daha var ama ilerlemem lazım". TURAN uyuyor; H2 (yanıt yok süresinin Gazebo değeri) ve H11 (EXP_GCS_005/006 Gazebo tekrarı) TURAN'a bağlı. TURAN uyandığında işi tek komuta indirmek; bugün Fake Rover ile denemek.
+- Başlangıç durumu: develop, GS-AREA-3D-001 sonrası. Ölçüm araçları ayrı ayrı vardı; komut yanıt süresini 60 sn'ye kadar ölçen araç yoktu (`gcs_latency.py` 10 sn'de keser).
+- Ayrıntılı yapılanlar: (1) `tools/answer_time.py` (EXP_GCS_009): POST -> ilk `mission_status` (WebSocket), navigate ve survey_area, 60 sn sınır, önerilen `GS_NO_ANSWER_S` = 2 × en yavaş (10–120). (2) `tools/turan_day.py`: uç dosyası denetimi, EXP_GCS_007 check (video hariç), 8010'da ayrı backend (`GS_DB=off`, kendi olay kaydı, `GS_NO_ANSWER_S=120`), EXP_GCS_009, EXP_GCS_005, EXP_GCS_006 demo + errors, Türkçe özet; TURAN'da hiçbir şeyi durdurmaz. (3) `tests/test_turan_day.py`. (4) EXP_GCS_009.md (bulut Fake sonucu; Gazebo satırı TBD), TESLIM H2/H11 notu, kılavuzda "TURAN günü", FREEZE araç listesi.
+- Değiştirilen/oluşturulan dosyalar: ground_station/tools/answer_time.py, turan_day.py (yeni); ground_station/backend/tests/test_turan_day.py (yeni); workspaces/ground_station/experiments/EXP_GCS_009.md, raw/EXP_GCS_009_fake_bulut.jsonl (yeni); ground_station/TESLIM.md, KULLANIM_KILAVUZU.md, UI_CONTRACT_FREEZE.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız araç ve belge. Backend, ekran, MQTT 1.2.0 ve şemalar değişmedi. EXP_GCS_008 Gazebo'da bilerek tekrarlanmaz (rover sürecini öldürmek gerekir; TURAN'da hiçbir şey durdurulmaz).
+- Doğrulama: Bulut: `turan_day.py --gateway fake`: EXP_GCS_007 4/5 (video yok, gerekmez), EXP_GCS_009 en yavaş 0,014 sn -> öneri 10, EXP_GCS_006 demo 13/13, errors 12/12; EXP_GCS_005 bulutun bilinen "7 mesaj WebSocket'e ulaşmadı" durumu. Bulgu: aynı rover için iki backend aynı MQTT istemci kimliğiyle birbirini düşürüyor; araç 8000'de backend görürse durur, TESLIM'e bilinen davranış yazıldı. backend testleri Mac'te PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo koşusu (TURAN uyuyor).
+- Git teslimi: Branch feature/gs-turan-day; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: TURAN'ı yerinde biri uyandırmalı; Gazebo + rover_gateway çalışmalı (Oğuzhan/ortak PC).
+- Açık riskler ve TBD: Gazebo'da demo adımları şüpheli nokta beklemeyebilir (D11 hazard_new); sonuç olduğu gibi kaydedilir.
+- Sonraki adım: PR merge; TURAN uyanınca `turan_day.py`, değer `.env`'e, EXP_GCS_009 tablosu.
+
+## 2026-12-17 — GS-AREA-3D-001 — 3B haritada tarama alanı çizme
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (GS-FAKE-SCENARIOS-002 sonrası develop üstünde; bulutta backend + Fake Rover + ekran, Chrome ile 3B haritada 4 köşe çizip tarama gönderme). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,10 +35,10 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Yalnız ekran. Çizmek hiçbir şey göndermez; görev yine yalnız "Görevi Oluştur ve Başlat" ile `POST /api/missions/survey` üzerinden gider. MQTT 1.2.0, şemalar, HTTP/WS uçları ve hata kodları değişmedi.
 - Doğrulama: Bulut: frontend 148 passed + build. Canlı (Chrome, Fake Rover): 3B haritada 4 tıklama + 1 sürükleme -> 4 köşe, 31,7 m²; Görev komutları aynı alanı gösterdi; gönderilen tarama 31,7 m² ile koştu. Mac sonuçları PR açıklamasında.
 - Çalıştırılmayanlar: Gazebo canlı haritasıyla deneme (TURAN uyanınca).
-- Git teslimi: Branch feature/gs-area-3d; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-area-3d; PR #75 (merge edildi, 2026-12-17). Mac: frontend 148 passed + build, backend 259 passed + 2 skipped.
 - Handoff ve bağımlılıklar: Yok.
 - Açık riskler ve TBD: Köşe, ışına en yakın harita noktasına oturur; yüksek bir nesnenin tepesine tıklanırsa köşe o nesnenin x-y'sine gelir (üstten bakış alanı için doğru davranış).
-- Sonraki adım: PR merge; TURAN uyanınca Gazebo tekrarları.
+- Sonraki adım: Yok (Gazebo tekrarları GS-TURAN-DAY-001).
 
 ## 2026-12-17 — GS-FAKE-SCENARIOS-002 — Fake Rover'a eksik tarama senaryoları (gürültülü/çift mesaj, bozuk dedektör, konum kaybı)
 
