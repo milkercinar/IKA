@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-17 - GS-FAKE-SCENARIOS-002 Fake Rover senaryoları
+
+- Fake Rover'a `noisy_duplicate`, `degraded_detector`, `localization_loss` eklendi; GROUND_SURVEY_UI.md'deki 8 senaryonun hepsi Fake Rover'da var. Sağlık kodları (`DETECTOR_DEGRADED`, `LOCALIZATION_LOST`, `LOW_BATTERY`) ekranda Türkçe. Sözleşme değişmedi. Fake Rover 50, frontend 146 + build, backend 261 passed (bulut). GS-SURVEY-HISTORY-001 merge edildi.
+
 ## 2026-12-17 - GS-SURVEY-HISTORY-001 Tarama geçmişi
 
 - Rota revizyonları ve şüpheli nokta değişiklikleri veritabanında silinmeden saklanıyor (`revisions` tablosu); görev raporunda "Rota revizyonları" ve "Şüpheli nokta geçmişi" bölümleri. Sözleşme ve uçlar değişmedi. backend 260 passed (bulut).

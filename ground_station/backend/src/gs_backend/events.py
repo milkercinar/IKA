@@ -29,7 +29,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from .failures import failure_text
+from .failures import failure_text, fault_text
 from .store import MissionStore
 from .gnss import gnss_guard
 
@@ -406,7 +406,7 @@ class RoverWatch:
         state, health = now
         text = f"Rover durumu: {OPERATING_STATES.get(state, state)}, sağlık {HEALTH.get(health, health)}"
         if data.get("fault_codes"):
-            text += f" ({', '.join(data['fault_codes'])})"
+            text += f": {'; '.join(fault_text(c) for c in data['fault_codes'])}"
         level = "error" if state == "fault" or health == "error" else "warn" if health == "warning" else "info"
         self.events.add("rover_status", text, category="data", level=level)
 

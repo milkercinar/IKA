@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-17 - GS-FAKE-SCENARIOS-002 Fake Rover eksik senaryolar
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-FAKE-SCENARIOS-002`, branch `feature/gs-fake-scenarios`
+- Yapılanlar: `survey.py` + `fake_rover.py` üç senaryo, `test_survey.py` yeni testler; GS `failures.py`/`failures.ts` sağlık kodlarına Türkçe metin; README, kılavuz, FREEZE notu. GS-SURVEY-HISTORY-001 kaydı DONE. Fake Rover 50, frontend 146 + build, backend 261 passed (bulut).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; 3B görünümde tarama alanı çizme.
+
 ## 2026-12-17 - GS-SURVEY-HISTORY-001 Rota ve şüpheli nokta geçmişi
 
 - İnsan sorumlu: Zeynep Çakır
