@@ -883,6 +883,57 @@ def test_narrow_passage_needs_lethal_clusters_of_min_cells_at_both_ends():
     assert closed[16, 7:11].all()
 
 
+def test_narrow_passage_stays_open_only_between_two_weak_ends():
+    # EXP_NAV_070: the plateau access ramp's side bands are weak (not standing, level with the free middle); the 1.2 m
+    # middle between them stays open. A pillar beside a weak band still closes the gap between them (EXP_NAV_069
+    # survey: weak cells stay lethal, the opening stays too narrow for the body).
+    lethal = np.zeros((40, 30), dtype=bool)
+    lethal[5:7, 5:25] = True
+    lethal[13:15, 5:25] = True                  # 6 free cells (1.2 m) between two ramp-edge bands
+    weak = lethal.copy()
+    assert th.narrow_passages(lethal, 0.2, 1.2, 4)[7:13, 10].all()           # old: closed
+    assert not th.narrow_passages(lethal, 0.2, 1.2, 4, weak=weak).any()       # both ends weak: open
+    pillar = np.zeros_like(lethal)
+    pillar[25:28, 10:13] = True                 # a standing pillar 5 free cells from a weak band
+    lethal2 = lethal | pillar
+    lethal2[33:35, 5:25] = True
+    weak2 = weak.copy()
+    weak2[33:35, 5:25] = True
+    closed = th.narrow_passages(lethal2, 0.2, 1.2, 4, weak=weak2)
+    assert closed[28:33, 11].all()              # pillar to weak band: closed
+    assert not closed[7:13, :].any()            # ramp middle: open
+
+
+def test_narrow_pair_segment_skips_only_weak_weak_pairs():
+    lethal = np.zeros((30, 30), dtype=bool)
+    lethal[2:5, 2:5] = True
+    lethal[10:13, 6:9] = True                   # as in the pair test: 1.26 m centres, closed at 1.1 m
+    both = lethal.copy()
+    assert not th.narrow_pair_segments(lethal, 0.2, 1.1, 4, weak=both).any()
+    one = np.zeros_like(lethal)
+    one[2:5, 2:5] = True                        # one cluster weak, the other standing: still closed
+    assert th.narrow_pair_segments(lethal, 0.2, 1.1, 4, weak=one).any()
+    assert th.narrow_pair_segments(lethal, 0.2, 1.1, 4, weak=None).any()
+
+
+def test_level_with_free_ground_marks_ramp_band_not_stones():
+    # EXP_NAV_070: a ramp's side band continues the ramp surface (level with the free middle); a stone stands above
+    # the free ground around it; a cell beside unobserved ground only is never level.
+    low = np.zeros((12, 12))
+    free = np.zeros((12, 12), dtype=bool)
+    free[:, 4:8] = True                         # the ramp's free middle at 0.0 m
+    low[:, 3] = 0.05                            # band cells level with it (ramp surface, plane-sag obstacle)
+    low[:, 2] = -1.0                            # the drop beside the ramp
+    low[5, 9] = 0.3                             # a stone next to free ground at 0.0
+    free[:, 9:] = True
+    free[5, 9] = False
+    low[0, 0] = np.inf
+    level = th.level_with_free_ground(low, free, 0.15)
+    assert level[:, 3].all()
+    assert not level[5, 9]
+    assert not level[:, 2].any() and not level[0, 0]
+
+
 def _crosses(lethal, r0, c0, r1, c1):
     """True if an 8-connected path of non-lethal cells joins (r0, c0) and (r1, c1)."""
     from scipy.ndimage import label

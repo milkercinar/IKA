@@ -552,7 +552,8 @@ def _grid_lines(rows: int, cols: int):
         yield r, cols - 1 - (r + k), math.sqrt(2.0)
 
 
-def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1) -> np.ndarray:
+def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1,
+                    weak: np.ndarray | None = None) -> np.ndarray:
     """Cells of a straight run of non-lethal cells bounded by lethal cells at both ends and at most
     max_width_m long (cell count x step), along rows, columns or either diagonal (step res * sqrt(2)).
     Only lethal clusters (8-connected) of at least min_cells cells bound a run: scattered single lethal
@@ -562,7 +563,12 @@ def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cell
     The planner treats the rover as its inscribed circle and plans through an opening the padded body
     cannot pass; the controller then refuses it at the mouth ("collision ahead") on every retry
     (EXP_NAV_052: 1.30 m tree/boulder gap, 1.0 m in the 0.2 m map, padded body 0.972 m). Unknown cells
-    count as non-lethal; a run that reaches the grid edge is never closed."""
+    count as non-lethal; a run that reaches the grid edge is never closed.
+
+    weak (EXP_NAV_070): a run whose two end cells are both weak stays open. A ramp's side edges read as obstacle band
+    where the ground beside the ramp pulls the local ground down; they are no standing obstacle and the 2026-12-10
+    decision does not let them bound an opening. A run with a standing end (a trunk, a pillar) still closes: the
+    weak cells stay lethal and the opening stays too narrow for the body (EXP_NAV_069 survey runs)."""
     out = np.zeros(lethal.shape, dtype=bool)
     if max_width_m <= 0.0:
         return out
@@ -579,6 +585,8 @@ def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cell
             continue
         free = np.diff(idx) - 1
         for k in np.flatnonzero((free >= 1) & (free * step * res <= max_width_m + 1e-6)):
+            if weak is not None and weak[rr[idx[k]], cc[idx[k]]] and weak[rr[idx[k + 1]], cc[idx[k + 1]]]:
+                continue
             a, b = idx[k] + 1, idx[k + 1]
             out[rr[a:b], cc[a:b]] = True
     return out
@@ -600,7 +608,30 @@ def _segment_cells(r0: int, c0: int, r1: int, c1: int):
     return cells
 
 
-def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1) -> np.ndarray:
+def level_with_free_ground(lowest: np.ndarray, free: np.ndarray, tol_m: float) -> np.ndarray:
+    """Cells with an 8-neighbour in `free` whose lowest return is within tol_m of their own (EXP_NAV_070).
+
+    An obstacle-band cell level with drivable ground beside it is no standing obstacle seen from there: a ramp's
+    side band continues the ramp surface the rover drives on. A stone, box or trunk stands above the free ground
+    around it. Unobserved (nan/inf) cells are never level."""
+    z = np.where(np.isfinite(lowest), lowest, np.nan)
+    rows, cols = z.shape
+    out = np.zeros(z.shape, dtype=bool)
+    with np.errstate(invalid="ignore"):
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dy == 0 and dx == 0:
+                    continue
+                ys = slice(max(dy, 0), rows + min(dy, 0))
+                yd = slice(max(-dy, 0), rows + min(-dy, 0))
+                xs = slice(max(dx, 0), cols + min(dx, 0))
+                xd = slice(max(-dx, 0), cols + min(-dx, 0))
+                out[yd, xd] |= free[ys, xs] & (np.abs(z[yd, xd] - z[ys, xs]) <= tol_m)
+    return out
+
+
+def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1,
+                         weak: np.ndarray | None = None) -> np.ndarray:
     """Cells of the straight segment between the closest cells of two lethal clusters (8-connected, at least
     min_cells cells each) whose free opening is at most max_width_m (closest cell centres at most
     max_width_m + res apart, at least one free cell between them).
@@ -608,7 +639,8 @@ def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min
     Complements narrow_passages(): two clusters offset so that no row, column or diagonal runs from one to
     the other leave an opening the line scan never sees (EXP_NAV_053 mountain run 10: tree/boulder gap
     mouth, cells about 1.4 m apart diagonally offset). One 4-connected wall between the closest cells is
-    enough to keep the planner out of the opening."""
+    enough to keep the planner out of the opening. weak: as in narrow_passages(), the closest cells are taken over
+    pairs that are not both weak (EXP_NAV_070)."""
     out = np.zeros(lethal.shape, dtype=bool)
     if max_width_m <= 0.0:
         return out
@@ -635,6 +667,8 @@ def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min
                 continue
             A, B = cells[a], cells[b]
             d = np.hypot(A[:, None, 0] - B[None, :, 0], A[:, None, 1] - B[None, :, 1])
+            if weak is not None:
+                d = np.where(weak[A[:, 0], A[:, 1]][:, None] & weak[B[:, 0], B[:, 1]][None, :], np.inf, d)
             ia, ib = np.unravel_index(int(np.argmin(d)), d.shape)
             if d[ia, ib] > lim or d[ia, ib] < 2.0:
                 continue
