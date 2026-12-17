@@ -75,6 +75,13 @@ EXP_RELEASE_008 (`sim-v0.6` adayı) `slopes` 7/10 ile düştü ve terfi olmadı.
 - Betik `~/ika_r18_runs/v07/run.sh`: `v06/run.sh` ile aynı, yalnız dizin, satır öneki ve loopback değişti. Ağaç `IKA-wt-lock` (ayrık HEAD, tam derleme).
 - **Kuyruk:** `v07/chain17.sh` bu betiği tek başına koşar. Bitişi ancak betiğin kendi `v07: ALL_DONE` satırıyla ya da süreç kimliğiyle anlaşılır; günlükte "failed" aranmaz (EXP_RELEASE_008 kuyruk hatasının dersi).
 
+### Sahip kararı (2026-12-17 06:45; ölçütler değişmedi)
+
+- Bu not veriden önce yazılmadı: 1. aşama sürüyordu ve `slopes` 10 koşusu bitmişti. Karar o sonuca bağlı değil; ölçütler aynen kalır.
+- Oğuzhan Elmas: "tamam devam et durmadan, sürüm başarılıysa maini ilerletebilirsin, benden izin bekleme, izin verdim sana".
+- **Liste bütün ölçütleri geçerse** Oğuzhan Elmas, sahibe yeniden sormadan `main`'i bu kayıttaki adaya hızlı ileri alır ve `sim-v0.6` etiketini koyar.
+- Bir ölçüt düşerse terfi yok (aynen).
+
 ## Sonuç
 
 (koşudan sonra)
