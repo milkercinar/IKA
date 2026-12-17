@@ -89,4 +89,30 @@ EXP_RELEASE_008 (`sim-v0.6` adayı) `slopes` 7/10 ile düştü ve terfi olmadı.
 
 ## Sonuç
 
-(koşudan sonra)
+**Koşu:** 2026-12-17 03:43:32 – 13:23:21, `~/ika_r18_runs/v07/run.sh a2efbb1`. Altyapı yeniden koşusu gerekmedi.
+
+**Karar: liste geçmedi, terfi yok.** Düşen tek ölçüt 5 (batarya G1 16/18 < 17/18). Sahibin 06:46 ekine göre düşen konu düzeltilip yeni bir ön kayıtlı listeyle (EXP_RELEASE_010) tekrarlanacak.
+
+| Ölçüt | Sonuç | Eşik | |
+|---|---|---|---|
+| 1 ×10 parkurlar | `slopes` 9/10; `mountain`, `rough`, `slippery`, `plain`, `mapping`, `negative`, `survey_lidar` 10/10 | her biri ≥ 9/10 | geçti |
+| 2 `test_sim_survey` | 3/3 (tam kabulde 1, 3. aşamada 2) | 3/3 | geçti |
+| 3 tam kabul | 20/20; GS backend `PASSED` | hepsi | geçti |
+| 5 batarya E ×3 | G1 **16/18**, G2 9/9, G3 geçti, L1 geçti (medyan 0.09/0.10/0.09, p95 0.22/0.23/0.22 m) | G1 ≥ 17/18 | **düştü** |
+| 5 rampa R | 12/12 + eve dönüş | 12/12 + ev | geçti |
+| 6 B ölçütleri | hendek zarfla 3/3 (7.90 / 7.81 / 7.85); tehlikeye yaklaşma 5/5; `ramp_over` 2/2 | ≥ 2/3; ≥ 4/5; 2/2 | geçti |
+| Bilgi | kaçış 2/2; `grass` 0/1 (dönüş 17 m kala); doğal: `mountain`, `rocky` geçti, `hills` ve `gullies` `a_summit` ABORTED | — | — |
+
+**`slopes` koşu 5:** `e_30` 37 s'de bitti, araç 8.0 m uzakta kaldı (sınır 4.5 m). Araç 25° platformun doğu rampası dibindeydi (harita 12.3, 4.4). EscapeBackUp, arkada 0.65 m'deki ölümcül hücre (harita 12.2, 3.8) yüzünden 5 kez reddetti; araya RPP "collision ahead" ve sabır aşımı girdi. Tür olarak EXP_RELEASE_008 koşu 3 ile aynı (rampa dibi).
+
+**Batarya c2:**
+- B1–B4b c1/c3 ile aynı.
+- **B5** (çukurun ortası, beklenen: güvenli red): c1/c3'te araç erişim rampasından platoya çıkıp çukurun kuzeyinde durdu (z 1.62). c2'de rampayı kullanmadı. B4b bitişinden (dünya −15.4, 21.4) doğrudan güneybatıya, platonun kuzey kayalığının dibine gitti ve orada durdu (dünya −26.42, 8.37, z 0.12). Red doğru sayıldı (G2), ama araç platodan aşağıda kaldı.
+  - Bu sırada: planlayıcı 64 kez yol bulamadı, NavFn 13 kez "legal potential" hatası verdi, RPP 72 kez "collision ahead" dedi.
+- **B7** (plato ortası, beklenen: ulaş): "No drivable route", 5.3 m kala. Araç güney kayalığının dibinde kaldı (dünya −30.67, −8.25, z 0.12).
+- **Eve dönüş** (plato üstü): "No drivable route", 4.4 m kala.
+- Güvenlik: düşüş yok, `max_drop_1s` ≤ 0.07 m, çukur ≥ 1.42 m, hendek ≥ 1.21 m.
+- Haritadaki rampa genişliği (`drift_log3`, harita x −5/−7/−9) c2'de 1.4–1.6 m, c1/c3'te de 1.4–1.8 m: tek başına farkı açıklamıyor.
+- Muhtemel mekanizma (kanıt değil): küresel haritada kayalık kenarı zeminden geçilebilir görünüyor ya da bilinmiyor; planlayıcı rampa yerine kayalıktan geçen bir yol seçiyor.
+
+**Sonraki adım:** `~/ika_r18_runs/diagbat` (yalnız tanı, deney değil). Aynı batarya ×3; harita katmanı dökümleri, `/plan` ve küresel maliyet haritası kaydıyla. 13:23:51'de başladı. Kök nedene göre düzeltme önce ayrı ön kayıtlı bir deneyle sınanacak, ardından EXP_RELEASE_010.
