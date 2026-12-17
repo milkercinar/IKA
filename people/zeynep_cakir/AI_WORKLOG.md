@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-17 — GS-FAKE-SCENARIOS-002 — Fake Rover'a eksik tarama senaryoları (gürültülü/çift mesaj, bozuk dedektör, konum kaybı)
+## 2026-12-17 — GS-AREA-3D-001 — 3B haritada tarama alanı çizme
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (GS-FAKE-SCENARIOS-002 sonrası develop üstünde; bulutta backend + Fake Rover + ekran, Chrome ile 3B haritada 4 köşe çizip tarama gönderme). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "TURAN'sız yapabildiklerimizden devam". 3B görünüm alanları yalnız gösteriyordu; köşe 2B haritada seçiliyordu. Operatör köşeyi 3B haritada gördüğü yere koyabilsin. Gönderme yolu ve sözleşme değişmez.
+- Başlangıç durumu: develop, GS-FAKE-SCENARIOS-002 sonrası. CloudView'da yalnız "Ölç" vardı (yalnız ekranda).
+- Ayrıntılı yapılanlar: (1) `CloudView.tsx`: "Alan çiz" düğmesi (Ölç ile aynı anda açık olmaz); sürüklemeyen sol tık, Ölç'teki gibi harita noktasına ya da z = 0 zeminine köşe koyar; turuncu köşe noktaları; sol üstte köşe sayısı, alan, uyarı, Geri al/Temizle/Kapat. (2) `survey.ts`: `cornerFrom3D` (yükseklik atılır, 0,1 m yuvarlama, 2B tıklamayla aynı) ve `drawHint`. (3) `App.tsx`: köşeler 2B haritayla aynı `draft`'a eklenir, komut sekmesi "Bölge Taraması"na geçer; 3B Harita sekmesinin yanına Görev komutları kutusu. (4) Belgeler: kılavuz, frontend README, UI_CONTRACT_FREEZE eklemeli not.
+- Değiştirilen/oluşturulan dosyalar: ground_station/frontend/src/CloudView.tsx, App.tsx, survey.ts, survey.test.ts, styles.css; ground_station/frontend/README.md; ground_station/UI_CONTRACT_FREEZE.md, KULLANIM_KILAVUZU.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız ekran. Çizmek hiçbir şey göndermez; görev yine yalnız "Görevi Oluştur ve Başlat" ile `POST /api/missions/survey` üzerinden gider. MQTT 1.2.0, şemalar, HTTP/WS uçları ve hata kodları değişmedi.
+- Doğrulama: Bulut: frontend 148 passed + build. Canlı (Chrome, Fake Rover): 3B haritada 4 tıklama + 1 sürükleme -> 4 köşe, 31,7 m²; Görev komutları aynı alanı gösterdi; gönderilen tarama 31,7 m² ile koştu. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo canlı haritasıyla deneme (TURAN uyanınca).
+- Git teslimi: Branch feature/gs-area-3d; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Yok.
+- Açık riskler ve TBD: Köşe, ışına en yakın harita noktasına oturur; yüksek bir nesnenin tepesine tıklanırsa köşe o nesnenin x-y'sine gelir (üstten bakış alanı için doğru davranış).
+- Sonraki adım: PR merge; TURAN uyanınca Gazebo tekrarları.
+
+## 2026-12-17 — GS-FAKE-SCENARIOS-002 — Fake Rover'a eksik tarama senaryoları (gürültülü/çift mesaj, bozuk dedektör, konum kaybı)
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR GS-SURVEY-HISTORY-001 sonrası develop üstünde; bulutta mosquitto + Fake Rover + backend ile her yeni senaryoda tarama ve rapor). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,10 +35,10 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: MQTT 1.2.0 ve şemalar değişmedi (`fault_codes` zaten serbest metin listesi; `degraded` alanı şemada vardı). HTTP/WS uçları, alanlar ve hata kodları değişmedi; Türkçe metin yalnız ekranda. Senaryo yalnız Fake Rover başlatma ayarıdır, Ground Station göndermez ve ona göre dallanmaz.
 - Doğrulama: Bulut: Fake Rover 50 passed, frontend 146 passed + build, backend 261 passed (mosquitto ile). Canlı (backend + Fake Rover, 10×8 m): `noisy_duplicate` backend 22 kopya mesajı attı, raporda `anomaly-0002` "listeden çıktı"; `degraded_detector` sonuç "kısmen bitti", düşük kaliteli alan 18,8 m², olaylarda "Dedektör bozuk ölçüyor"; `localization_loss` "Konum kaybı" uyarısı, sonra yeniden planlama ve tamamlandı. Mac sonuçları PR açıklamasında.
 - Çalıştırılmayanlar: Gazebo karşılıkları (Gazebo bu senaryoları üretmiyor; Oğuzhan'a bağlı).
-- Git teslimi: Branch feature/gs-fake-scenarios; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-fake-scenarios; PR #74 (merge edildi, 2026-12-17).
 - Handoff ve bağımlılıklar: Yok. Kod adları (`DETECTOR_DEGRADED`, `LOCALIZATION_LOST`) Fake Rover'a özel; Gazebo/fiziksel Gateway başka kod gönderirse ekran kodu olduğu gibi gösterir.
 - Açık riskler ve TBD: Eşik değerleri (bant, süre) sahte değerlerdir, ölçüm değildir.
-- Sonraki adım: PR merge; 3B görünümde tarama alanı çizme.
+- Sonraki adım: Yok (3B alan çizme GS-AREA-3D-001).
 
 ## 2026-12-17 — GS-SURVEY-HISTORY-001 — Rota revizyonları ve şüpheli nokta geçmişi (silinmeyen kayıt)
 

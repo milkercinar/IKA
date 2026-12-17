@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-17 - GS-AREA-3D-001 3B haritada tarama alanı çizme
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-AREA-3D-001`, branch `feature/gs-area-3d`
+- Yapılanlar: `CloudView.tsx` "Alan çiz", `survey.ts` `cornerFrom3D`/`drawHint` (+test), `App.tsx` ortak taslak ve 3B sekmesinde Görev komutları; kılavuz, README, FREEZE notu. GS-FAKE-SCENARIOS-002 kaydı DONE. frontend 148 + build (bulut).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; TURAN uyanınca Gazebo tekrarları.
+
 ## 2026-12-17 - GS-FAKE-SCENARIOS-002 Fake Rover eksik senaryolar
 
 - İnsan sorumlu: Zeynep Çakır
