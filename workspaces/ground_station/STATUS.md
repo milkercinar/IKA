@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-17 - GS-AREA-3D-001 3B alan çizme
+
+- 3B görünümde "Alan çiz": tarama alanının köşeleri 3B haritada tıklanarak seçiliyor (2B haritadaki taslakla aynı; çizmek göndermez, görev yine "Görevi Oluştur ve Başlat" ile). Sözleşme değişmedi. frontend 148 + build (bulut). GS-FAKE-SCENARIOS-002 merge edildi.
+
 ## 2026-12-17 - GS-FAKE-SCENARIOS-002 Fake Rover senaryoları
 
 - Fake Rover'a `noisy_duplicate`, `degraded_detector`, `localization_loss` eklendi; GROUND_SURVEY_UI.md'deki 8 senaryonun hepsi Fake Rover'da var. Sağlık kodları (`DETECTOR_DEGRADED`, `LOCALIZATION_LOST`, `LOW_BATTERY`) ekranda Türkçe. Sözleşme değişmedi. Fake Rover 50, frontend 146 + build, backend 261 passed (bulut). GS-SURVEY-HISTORY-001 merge edildi.

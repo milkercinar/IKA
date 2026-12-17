@@ -12,7 +12,10 @@
 // The rover marker uses the same local_map pose as the 2D map, so both views agree.
 // The 2D map layers (survey area, route, passed path, suspicious points, target,
 // trail) are drawn here too, from the same data (scene3d.ts), so 2D and 3D stay in sync.
-// Areas are still drawn on the 2D map; the 3D view only shows them.
+// "Alan çiz" (GS-AREA-3D-001): while it is on, a left click (not a drag) adds a corner of
+// the survey area being drawn, the same draft the 2D map draws (App.tsx), so a corner
+// can be put on what the 3D map shows. Nothing is sent: the mission still starts only
+// from "Görevi Oluştur ve Başlat" in Görev komutları.
 //
 // Mouse: left drag turns, right drag (or two fingers) moves, wheel zooms.
 // "Ölç" (GS-MEASURE-3D-001): while it is on, a left click (not a drag) puts a measuring
@@ -25,12 +28,13 @@ import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import { cloudUrl, getCloud, type CloudInfo } from "./api";
 import { ageText, heightColors, LIVE_TEXT, liveState, pointsText, SPARSE_NOTE } from "./liveMap";
 import { MODE_TEXT, pickPoint, rayGround, readout, type MeasureMode, type MeasurePoint, type Vec3 } from "./measure";
-import { MISSING } from "./operation";
+import { areaText, MISSING } from "./operation";
 import { cloudSource, type Source } from "./sources";
 import SourceTag from "./SourceTag";
 import { useLiveMap } from "./useLiveMap";
-import { frameBox, overlayLines, robustBox, type Box3, type Overlay } from "./scene3d";
-import type { LocalPose } from "./types";
+import { COLORS, frameBox, overlayLines, robustBox, type Box3, type Overlay } from "./scene3d";
+import { cornerFrom3D, drawHint, polygonArea, polygonProblem } from "./survey";
+import type { LocalPose, Point } from "./types";
 
 const POINT_SIZE_M = 0.06;
 const LIVE_POINT_SIZE_M = 0.12; // live map: one point per 0.2 m voxel
@@ -48,6 +52,7 @@ interface Scene3D {
   rover: THREE.Group;
   overlay: THREE.Group; // 2D map layers, rebuilt when they change
   measure: THREE.Group; // measuring points, line and area, rebuilt when they change
+  corners: THREE.Group; // corner dots of the survey area being drawn ("Alan çiz")
   cloud: THREE.Points | null;
   box: Box3 | null; // percentile box of the cloud (scene3d.ts robustBox)
   moved: boolean; // the operator turned / moved / zoomed the view by hand
@@ -173,6 +178,29 @@ function drawMeasure(group: THREE.Group, mode: MeasureMode, points: MeasurePoint
   }
 }
 
+// Corners of the area being drawn: orange dots on top (the line itself is the overlay's
+// "draft" layer, same as on the 2D map).
+function drawCorners(group: THREE.Group, corners: Point[]) {
+  clearGroup(group);
+  if (corners.length === 0) return;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(corners.flatMap((c) => [c.x, c.y, 0.08]), 3));
+  const dots = new THREE.Points(
+    geometry,
+    new THREE.PointsMaterial({ color: COLORS.draft, size: 9, sizeAttenuation: false, depthTest: false }),
+  );
+  dots.renderOrder = 12;
+  group.add(dots);
+}
+
+// The survey area being drawn: it lives in App (shared with the 2D map), this view only adds corners.
+export interface AreaDraw {
+  corners: Point[];
+  onAdd: (p: Point) => void;
+  onUndo: () => void;
+  onClear: () => void;
+}
+
 function clearGroup(group: THREE.Group) {
   for (const child of [...group.children]) {
     group.remove(child);
@@ -184,9 +212,10 @@ function clearGroup(group: THREE.Group) {
 
 // compact (W10, Operasyon page): smaller head, no colour key, and an info box on the
 // right like the design's "3B Harita Bilgisi". Values the source does not give say "yok".
-export default function CloudView({ pose, overlay, compact = false, scannedM2 = null, liveSource }: {
+export default function CloudView({ pose, overlay, compact = false, scannedM2 = null, liveSource, draw }: {
   pose: LocalPose | null;
   overlay: Overlay;
+  draw?: AreaDraw; // given: the "Alan çiz" button is shown
   compact?: boolean;
   scannedM2?: number | null;
   liveSource?: Source; // label of the live map (rover data: FAKE / GAZEBO / FİZİKSEL)
@@ -207,6 +236,9 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
   const [measurePoints, setMeasurePoints] = useState<MeasurePoint[]>([]);
   const measuring = useRef(false); // read by the click handler set up once below
   measuring.current = measureMode !== null;
+  const [drawing, setDrawing] = useState(false); // "Alan çiz" on
+  const addCorner = useRef<((p: Point) => void) | null>(null); // read by the click handler
+  addCorner.current = drawing && draw ? draw.onAdd : null;
 
   useEffect(() => {
     getCloud().then(setInfo).catch((e) => setError(String(e.message ?? e)));
@@ -237,21 +269,26 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
     scene.add(layers);
     const measureGroup = new THREE.Group();
     scene.add(measureGroup);
+    const cornerGroup = new THREE.Group();
+    scene.add(cornerGroup);
 
-    const s3: Scene3D = { renderer, scene, camera, controls, rover, overlay: layers, measure: measureGroup, cloud: null, box: null, moved: false };
+    const s3: Scene3D = { renderer, scene, camera, controls, rover, overlay: layers, measure: measureGroup, corners: cornerGroup, cloud: null, box: null, moved: false };
     three.current = s3;
     controls.addEventListener("start", () => { s3.moved = true; });
 
-    // Measuring: a left click that did not move (a drag still turns the view).
+    // Measuring or drawing: a left click that did not move (a drag still turns the view).
     let down: { x: number; y: number } | null = null;
     const onDown = (e: PointerEvent) => { down = e.button === 0 ? { x: e.clientX, y: e.clientY } : null; };
     const onUp = (e: PointerEvent) => {
       const start = down;
       down = null;
-      if (!measuring.current || !start || e.button !== 0) return;
+      const add = addCorner.current;
+      if ((!measuring.current && !add) || !start || e.button !== 0) return;
       if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > CLICK_PX) return;
       const hit = pickAt(s3, e.clientX, e.clientY);
-      if (hit) setMeasurePoints((ps) => [...ps, hit]);
+      if (!hit) return;
+      if (add) add(cornerFrom3D(hit.p));
+      else setMeasurePoints((ps) => [...ps, hit]);
     };
     renderer.domElement.addEventListener("pointerdown", onDown);
     renderer.domElement.addEventListener("pointerup", onUp);
@@ -282,6 +319,7 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
       three.current?.cloud?.geometry.dispose();
       clearGroup(layers);
       clearGroup(measureGroup);
+      clearGroup(cornerGroup);
       renderer.dispose();
       el.removeChild(renderer.domElement);
       three.current = null;
@@ -377,12 +415,25 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
     const s = three.current;
     if (!s) return;
     drawMeasure(s.measure, measureMode ?? "distance", measureMode ? measurePoints : []);
-    s.renderer.domElement.style.cursor = measureMode ? "crosshair" : "";
-  }, [measureMode, measurePoints]);
+    s.renderer.domElement.style.cursor = measureMode || drawing ? "crosshair" : "";
+  }, [measureMode, measurePoints, drawing]);
+
+  // Corner dots while drawing (the corners stay in App when the tool is closed).
+  const corners = draw?.corners;
+  useEffect(() => {
+    const s = three.current;
+    if (s) drawCorners(s.corners, drawing && corners ? corners : []);
+  }, [drawing, corners]);
 
   const toggleMeasure = () => {
     setMeasureMode((m) => (m ? null : "distance"));
     setMeasurePoints([]); // turning the tool off (or on) starts clean
+    setDrawing(false); // one click tool at a time
+  };
+  const toggleDraw = () => {
+    setDrawing((d) => !d);
+    setMeasureMode(null);
+    setMeasurePoints([]);
   };
   const measureText = measureMode ? readout(measureMode, measurePoints) : null;
 
@@ -430,6 +481,15 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
           >
             Ölç
           </button>
+          {draw && (
+            <button
+              className={drawing ? "tab on draw-on" : "tab"}
+              onClick={toggleDraw}
+              title="Tarama alanının köşelerini 3B haritada seç (2B haritadaki çizimle aynı; göndermez)"
+            >
+              Alan çiz
+            </button>
+          )}
         </div>
       </div>
       {!compact && (
@@ -473,6 +533,23 @@ export default function CloudView({ pose, overlay, compact = false, scannedM2 = 
                 Temizle
               </button>
               <button className="ghost" onClick={toggleMeasure}>Kapat</button>
+            </div>
+          </div>
+        )}
+        {drawing && draw && (
+          <div className="measure-box draw-box" role="region" aria-label="3B alan çizimi">
+            <strong>Tarama alanı çizimi</strong>
+            <dl>
+              <div><dt>Köşe</dt><dd>{draw.corners.length}</dd></div>
+              <div><dt>Alan</dt><dd>{draw.corners.length >= 3 ? areaText(polygonArea(draw.corners)) : "-"}</dd></div>
+            </dl>
+            <small className={draw.corners.length > 0 && polygonProblem(draw.corners) ? "error-inline" : undefined}>
+              {drawHint(draw.corners)}
+            </small>
+            <div className="measure-actions">
+              <button className="ghost" disabled={draw.corners.length === 0} onClick={draw.onUndo}>Geri al</button>
+              <button className="ghost" disabled={draw.corners.length === 0} onClick={draw.onClear}>Temizle</button>
+              <button className="ghost" onClick={toggleDraw}>Kapat</button>
             </div>
           </div>
         )}

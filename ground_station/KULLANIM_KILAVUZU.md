@@ -71,6 +71,13 @@ Sekmeler:
 - **Geri al** son noktayı siler, **Temizle** hepsini, **Kapat** aracı kapatır. Ölçüm yalnız ekrandadır: rovera bir şey gitmez, kaydedilmez. Canlı harita yenilense de noktalar yerinde kalır (aynı `map` çerçevesi).
 - Canlı harita 0,2 m vokseldir: ölçüm de yaklaşık bu kadar hassastır.
 
+3B haritada tarama alanı çizme (**Alan çiz**, Operasyon ve 3B Harita sekmesinde):
+
+- **Alan çiz**'e bas; sol üstte turuncu kutu açılır. Haritada köşelere **tıkla** (sürüklemek görünümü döndürür). Köşe, ölçmedeki gibi en yakın harita noktasına ya da z = 0 zeminine oturur; yüksekliği atılır, 0,1 m'ye yuvarlanır.
+- Çizim 2B haritadaki çizimle **aynıdır**: köşeler iki haritada da görünür, Görev komutları "Bölge Taraması"na geçer ve köşe sayısı ile alanı orada da yazar.
+- Kutu köşe sayısını ve alanı yazar; eksik ya da kesişen kenar varsa söyler. **Geri al**, **Temizle**, **Kapat**.
+- Çizmek **hiçbir şey göndermez**. Görev yalnız Görev komutları'ndaki "Görevi Oluştur ve Başlat" ile gider (3B Harita sekmesinin sağında da bu kutu var).
+
 Panel etiketleri:
 
 | Etiket | Anlamı |

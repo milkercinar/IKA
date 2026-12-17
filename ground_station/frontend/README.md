@@ -150,6 +150,12 @@ v0.5 event log and reconnect (2026-11-25, cloud Linux Chromium, mosquitto + Fake
 - `src/measure.ts` (pure, tested in `measure.test.ts`): `dist3`, `pathLength`, `polygonArea`, `selfIntersects`, `pickPoint`, `rayGround`, Turkish number text. `src/CloudView.tsx` draws dots, line and a light fill on top of the cloud.
 - Screen only: nothing is sent, saved or added to the backend; the UI contract is unchanged. Points stay when the live map refreshes (same `map` frame).
 
+## v1.2: draw the survey area in the 3D view (GS-AREA-3D-001, 2026-12-17)
+
+- "Alan çiz" button on the 3D view (Operasyon and 3B Harita), next to "Ölç"; only one of the two is on at a time. A left click that does not move adds a corner, picked like a measuring point (`pickAt`), then `survey.ts cornerFrom3D`: height dropped, rounded to 0.1 m like a 2D map click.
+- The corners are App's `draft`, the same one a 2D map click adds to: adding a corner switches the command tab to "Bölge Taraması". The line is the existing `draft` overlay layer; CloudView adds orange corner dots. The box shows corner count, area and `drawHint` (`polygonProblem` text or "Alan hazır").
+- Nothing is sent by drawing: the mission starts only from "Görevi Oluştur ve Başlat" (Görev komutları; now also on the 3B Harita tab's side column). UI contract unchanged.
+
 ## Planned views (later tasks)
 
 Explicitly separate GNSS/WGS84 position and RTK quality (W02); target and local-map survey polygon selection; traversability, survey evidence, suspected-hazard and candidate-route layers (W03); 3D/colourized map (Three.js proposal, W04); detection and log views (video: v0.7). `scanned_no_indication` must not be shown as safe/cleared. Video and full point clouds do not use MQTT payloads.

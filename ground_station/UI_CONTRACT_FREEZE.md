@@ -83,6 +83,11 @@ changes, so the change has to be written down here in the same PR.
   unchanged in the API, the events and the report). No route, field, WebSocket type or error code changed;
   MQTT 1.2.0 and the schemas are unchanged (`fault_codes` was already a free list of strings).
 
+- **GS-AREA-3D-001 (2026-12-17):** screen only. "Alan çiz" on the 3D view adds corners to the same survey
+  polygon draft as the 2D map; the survey is still sent only by "Görevi Oluştur ve Başlat" (`POST
+  /api/missions/survey`, unchanged). The 3B Harita tab also shows the Görev komutları box. No route, field,
+  WebSocket type or error code changed.
+
 ## Not frozen (still TBD, outside the Ground Station)
 
 Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`
