@@ -552,7 +552,8 @@ def _grid_lines(rows: int, cols: int):
         yield r, cols - 1 - (r + k), math.sqrt(2.0)
 
 
-def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1) -> np.ndarray:
+def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1,
+                    bound: np.ndarray | None = None) -> np.ndarray:
     """Cells of a straight run of non-lethal cells bounded by lethal cells at both ends and at most
     max_width_m long (cell count x step), along rows, columns or either diagonal (step res * sqrt(2)).
     Only lethal clusters (8-connected) of at least min_cells cells bound a run: scattered single lethal
@@ -562,7 +563,11 @@ def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cell
     The planner treats the rover as its inscribed circle and plans through an opening the padded body
     cannot pass; the controller then refuses it at the mouth ("collision ahead") on every retry
     (EXP_NAV_052: 1.30 m tree/boulder gap, 1.0 m in the 0.2 m map, padded body 0.972 m). Unknown cells
-    count as non-lethal; a run that reaches the grid edge is never closed."""
+    count as non-lethal; a run that reaches the grid edge is never closed.
+
+    bound (EXP_NAV_069): only these cells of the clusters end a run (cluster sizes still count every lethal cell).
+    A ramp's side edges read as obstacle band where the ground beside the ramp pulls the local ground down; they
+    are no standing obstacle and the 2026-12-10 decision does not let them bound an opening."""
     out = np.zeros(lethal.shape, dtype=bool)
     if max_width_m <= 0.0:
         return out
@@ -572,6 +577,8 @@ def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cell
         sizes = np.bincount(labels.ravel())
         sizes[0] = 0
         lethal = sizes[labels] >= min_cells
+    if bound is not None:
+        lethal = lethal & bound
     rows, cols = lethal.shape
     for rr, cc, step in _grid_lines(rows, cols):
         idx = np.flatnonzero(lethal[rr, cc])
@@ -600,7 +607,8 @@ def _segment_cells(r0: int, c0: int, r1: int, c1: int):
     return cells
 
 
-def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1) -> np.ndarray:
+def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1,
+                         bound: np.ndarray | None = None) -> np.ndarray:
     """Cells of the straight segment between the closest cells of two lethal clusters (8-connected, at least
     min_cells cells each) whose free opening is at most max_width_m (closest cell centres at most
     max_width_m + res apart, at least one free cell between them).
@@ -608,7 +616,8 @@ def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min
     Complements narrow_passages(): two clusters offset so that no row, column or diagonal runs from one to
     the other leave an opening the line scan never sees (EXP_NAV_053 mountain run 10: tree/boulder gap
     mouth, cells about 1.4 m apart diagonally offset). One 4-connected wall between the closest cells is
-    enough to keep the planner out of the opening."""
+    enough to keep the planner out of the opening. bound: as in narrow_passages(), only these cells of a cluster
+    end a segment (EXP_NAV_069)."""
     out = np.zeros(lethal.shape, dtype=bool)
     if max_width_m <= 0.0:
         return out
@@ -623,8 +632,12 @@ def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min
     cells = {}
     for k in keep:
         sl = boxes[k - 1]
-        rc = np.argwhere(labels[sl] == k)
+        mine = labels[sl] == k
+        if bound is not None:
+            mine = mine & bound[sl]
+        rc = np.argwhere(mine)
         cells[k] = rc + np.array([sl[0].start, sl[1].start])
+    keep = [k for k in keep if len(cells[k])]
     for i, a in enumerate(keep):
         sa = boxes[a - 1]
         for b in keep[i + 1:]:

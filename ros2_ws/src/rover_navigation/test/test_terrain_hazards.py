@@ -883,6 +883,44 @@ def test_narrow_passage_needs_lethal_clusters_of_min_cells_at_both_ends():
     assert closed[16, 7:11].all()
 
 
+def test_narrow_passage_only_standing_cells_bound_with_bound_mask():
+    # EXP_NAV_069: the plateau access ramp's side edges are obstacle-band clusters but not standing; its 1.2 m middle
+    # stays open. Two standing walls 1.2 m apart still close; a cluster counts its size over every lethal cell.
+    lethal = np.zeros((40, 30), dtype=bool)
+    lethal[5:7, 5:25] = True
+    lethal[13:15, 5:25] = True                  # 6 free cells (1.2 m) between two ramp-edge bands
+    standing = np.zeros_like(lethal)
+    assert th.narrow_passages(lethal, 0.2, 1.2, 4)[7:13, 10].all()           # old: closed
+    assert not th.narrow_passages(lethal, 0.2, 1.2, 4, bound=standing).any()  # ramp edges do not bound
+    assert not th.narrow_pair_segments(lethal, 0.2, 1.3, 4, bound=standing).any()
+    walls = np.zeros_like(lethal)
+    walls[25, 10:20] = True
+    walls[32, 10:20] = True                     # 6 free cells between two standing walls
+    both = lethal | walls
+    closed = th.narrow_passages(both, 0.2, 1.2, 4, bound=walls)
+    assert closed[26:32, 12:18].all() and not closed[7:13, :].any()
+    # a cluster whose standing part is one cell still bounds when the whole cluster has >= min_cells cells
+    trunk = np.zeros((20, 20), dtype=bool)
+    trunk[5:7, 4:6] = True                      # 4 lethal cells, one standing (the trunk side)
+    trunk[5:7, 12:14] = True
+    side = np.zeros_like(trunk)
+    side[5, 5] = True
+    side[5, 12] = True
+    assert th.narrow_passages(trunk, 0.2, 1.2, 4, bound=side)[5, 6:12].all()
+
+
+def test_narrow_pair_segment_bound_uses_standing_cells_only():
+    lethal = np.zeros((30, 30), dtype=bool)
+    lethal[2:5, 2:5] = True
+    lethal[10:13, 6:9] = True                   # as in the pair test: 1.26 m centres, closed at 1.1 m
+    all_standing = np.ones_like(lethal)
+    assert th.narrow_pair_segments(lethal, 0.2, 1.1, 4, bound=all_standing).any()
+    far_sides = np.zeros_like(lethal)
+    far_sides[2, 2:5] = True                    # only the far rows stand: closest standing cells 2.0 m apart
+    far_sides[12, 6:9] = True
+    assert not th.narrow_pair_segments(lethal, 0.2, 1.1, 4, bound=far_sides).any()
+
+
 def _crosses(lethal, r0, c0, r1, c1):
     """True if an 8-connected path of non-lethal cells joins (r0, c0) and (r1, c1)."""
     from scipy.ndimage import label

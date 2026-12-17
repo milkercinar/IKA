@@ -154,6 +154,11 @@ map_projection:
     # (EXP_NAV_053 mountain run 10). Offline: closed before the rover reached the mouth in all 5 recorded stalls; no
     # 1.5 m gap of the old gap world closed. Simulation placeholder.
     narrow_passage_pair_max_width_m: 1.3
+    # EXP_NAV_069 (candidate): only standing cells (obstacle-band returns above the cell's own lowest: a trunk, a boulder
+    # or box side) end a closed opening, as the 2026-12-10 decision says ("rampa kenarları ... geçit sınırı sayılmaz").
+    # The plateau access ramp's side edges read as obstacle band (the ground beside the ramp pulls the local ground
+    # down), its free middle mapped 1.2 m and was closed; the plateau was cut off (EXP_RELEASE_009 battery c2).
+    narrow_passage_standing_bounds: true
     # EXP_NAV_023 (owner 2026-12-08, "yalnız çukur kenarına pay"): cells within this distance of a negative hazard
     # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
     # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.
