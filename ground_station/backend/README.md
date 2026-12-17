@@ -36,11 +36,11 @@ Route names are this task's proposal; MQTT topics and JSON fields are frozen els
 | --- | --- | --- |
 | GET | `/api/health` | `status`, `rover_id`, `broker_connected`, `contract_version` |
 | GET | `/api/rover` | Snapshot: `pose.local_map`, `pose.wgs84` (kept separate), latest message per topic with `received_at` and `stale`, rejected-message counters |
-| GET | `/api/missions` | Missions sent or seen in this process, newest first (memory only; DB TBD). GS-side notes: `superseded_by` (a newer mission ran), `no_answer_after_s` (W09: no `mission_status` within 10 s) |
+| GET | `/api/missions` | Missions sent or seen, newest first, also from earlier backend runs (mission database, see below). GS-side notes: `superseded_by` (a newer mission ran), `no_answer_after_s` (W09: no `mission_status` within 10 s) |
 | POST | `/api/missions/navigate` | Body `{"coordinate_system": "local_map", "target": {"x_m", "y_m", "yaw_rad", "z_m"?}}`. Backend adds `mission_id` and `frame_id: map`, validates against `command_navigate.schema.json`, publishes `rover/{rover_id}/command/navigate` |
 | POST | `/api/missions/survey` | Body `{"boundary": [{"x_m", "y_m"}, ...], "policy_version"?}` (at least 3 corners, default policy `survey-policy-v0.1`). Backend adds `mission_id`, `coordinate_system: local_map`, `frame_id: map`, validates against `command_survey_area.schema.json`, publishes `rover/{rover_id}/command/survey_area`. W09: a self-crossing polygon or one under 1 m² is refused here with `422 POLYGON_INVALID` (same rule as the map, `polygon.py`); other limits (e.g. maximum area) are checked by the rover, which answers on `mission/status` |
 | POST | `/api/missions/{mission_id}/stop` | Body `{"reason"}` (default `operator_request`) -> `command/stop` |
-| GET | `/api/missions/{mission_id}/report.csv` | GS-REPORT-EXPORT-001: one mission's report as CSV (UTF-8 with BOM; first column = section). `404 MISSION_NOT_FOUND` if the id is not in this run (`report.py`) |
+| GET | `/api/missions/{mission_id}/report.csv` | GS-REPORT-EXPORT-001: one mission's report as CSV (UTF-8 with BOM; first column = section). `404 MISSION_NOT_FOUND` if the id is unknown (not in the mission database) (`report.py`) |
 | GET | `/api/missions/{mission_id}/report.pdf` | The same report as an A4 PDF (Turkish letters, Helvetica, no new dependency: `pdf.py`). Both carry mode, UTC times, map frame + georeference state, software/contract revision and the statement "Rover kanıtı arazi temizleme sertifikası değildir." |
 | POST | `/api/missions/return_home` | Body `{"reason"}` (default `operator_request`) -> `command/return_home` with new `mission_id`, `home_reference: configured_home` |
 | GET | `/api/cloud` | Colored 3D cloud files on offer: `available`, `simulated`, `frame`, `axes`, `transport`, `files[{name, label, size_bytes}]`. Read from `manifest.json` in `GS_CLOUD_DIR` (default `ai/samples/ground_station_v0.1`, the AI team's simulated sample). The 3D transport is TBD; this is a sample-file route, not a stream |
@@ -81,6 +81,17 @@ Kind `gnss_fix_low` (category `data`, level `warn`): a WGS84 pose arrived but th
 
 Every event is also appended as one JSON line to `ground_station/backend/logs/events.jsonl` (`logs/` is git-ignored). On start the backend reads the last 500 lines back, so a restart keeps the history on screen. `GS_EVENT_LOG=off` keeps events in memory only; `GS_EVENT_LOG=/some/file.jsonl` writes elsewhere. A write error never stops the backend.
 
+## Mission database (GS-MISSION-DB-001)
+
+Missions and what their report needs (sent command, last survey status, every suspected point, GS-side notes such as `no_answer_after_s`, `superseded_by`, `orphaned_after_s`) are written to one SQLite file, `ground_station/backend/logs/missions.sqlite3` (git-ignored; `sqlite3` is part of Python, no new dependency, no server). Every event is written there too, so a report finds an old mission's events even after many newer ones. On start the backend reads the missions back: `GET /api/missions` and both report routes work for missions of earlier runs (TESLIM.md H3).
+
+- `GS_DB=off` keeps missions in memory only (as before); `GS_DB=/some/file.sqlite3` (or a path relative to the repository) uses another file. `gateway_check.py` uses `off`, `gs_screen_record.py` its own temporary file, so rehearsals never mix into the operator's history.
+- Nothing about the rover is assumed after a restart: a mission saved as running stays running until the rover reports again, or H1's rule (rover idle 5 s, silent about it) marks it "sonuç gelmedi". A mission that never got an answer starts its 10 s "no answer" clock again.
+- The rover's retained messages about a saved mission do not log the same changes twice (the event watcher starts from the saved state).
+- The report's "Veri kaynağı (mod)" is the source written on the mission's own events, so an old Fake mission stays "Fake" after a switch to Gazebo.
+- A write error (disk full, file removed) never stops the backend: one warning, then memory only. A broken file or one written by a newer version stops the start with a Turkish message (back the file up and delete it, or set `GS_DB`).
+- Tables: `missions(mission_id, seq, record, command_data, survey, anomalies)` (JSON text) and `events(id, time, mission_id, category, body)`; layout version in `PRAGMA user_version` (`store.py`, `SCHEMA_VERSION`). Look inside with `sqlite3 ground_station/backend/logs/missions.sqlite3 "select mission_id, json_extract(record, '$.state') from missions order by seq"`.
+- To start with an empty history, stop the backend and move the file away (`mv ground_station/backend/logs/missions.sqlite3 ~/Desktop/`).
 
 Mission failure reasons (GS-FAILURE-REASONS-001): a `failed` / `cancelled` mission event names the reason in Turkish with the code, e.g. `Görev 1a2b3c4d: sürüyor → başarısız (Hedef haritalanan alanın dışında, kod GOAL_OUTSIDE_MAP)`. Table: `src/gs_backend/failures.py`, equal to the screen's `frontend/src/failures.ts` (`tests/test_failures.py`). An unknown code is shown as it is. The MQTT contract is unchanged (`error_code` is free text). To see the reasons on screen without Gazebo, with broker and backend running: `uv run --project ground_station/backend python ground_station/tools/failure_reasons_demo.py` (publishes four short made-up failed missions, retain false).
 
