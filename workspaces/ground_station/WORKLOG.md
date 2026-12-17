@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-17 - GS-SMALL-FIXES-001 TESLIM H2 ve H4
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-SMALL-FIXES-001`, branch `feature/gs-small-fixes`
+- Yapılanlar: `GS_NO_ANSWER_S` (H2), `GS_HTTP_REMOTE=allowed` koruması (H4), `test_small_fixes.py`, belgeler. GS-MISSION-DB-001 kaydı DONE (PR #71). backend 255 passed (bulut).
+- Contract etkisi: Yok (iki yapılandırma anahtarı).
+- Sonraki adım: PR merge.
+
 ## 2026-12-17 - GS-MISSION-DB-001 Görevleri SQLite'a kalıcı kaydetme
 
 - İnsan sorumlu: Zeynep Çakır

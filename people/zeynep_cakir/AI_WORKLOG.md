@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-17 — GS-MISSION-DB-001 — Görevleri ve rapor verisini SQLite'a kalıcı kaydetme
+## 2026-12-17 — GS-SMALL-FIXES-001 — TESLIM H2 (yanıt yok süresi) ve H4 (dışarıya açma koruması)
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR #71 üstünde, bulutta). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: TESLIM.md'deki açık maddelerden yazılım dondurmasından (31 Aralık) önce Ground Station içinde kapatılabilecek küçük olanlar. H5, H7, H8, H10 Rover Core/donanım; H9, H11 TURAN ölçümü bekliyor.
+- Başlangıç durumu: develop, PR #71 (GS-MISSION-DB-001) sonrası. "Yanıt yok" süresi koddaki sabit 10 sn'ydi (H2). `GS_HTTP_HOST` herhangi bir adrese ayarlanabiliyordu; giriş/yetki olmadığından ağdaki herkes komut gönderebilirdi (H4).
+- Ayrıntılı yapılanlar: (1) H2: `GS_NO_ANSWER_S` (3–120 sn, varsayılan 10; `.env` ya da kabuk), `Settings.no_answer_after_s`, `main.py` bunu kullanır; yanlış değer Türkçe mesajla açılışı durdurur. (2) H4: `GS_HTTP_HOST` bu bilgisayar (`127.x`, `localhost`, `::1`) dışında bir adresse backend açılmaz; bilerek açmak için kabukta `GS_HTTP_REMOTE=allowed` (`.env`'de yok sayılır, `GS_PHYSICAL_MOTION` gibi). (3) Testler `test_small_fixes.py`. (4) Belgeler: backend README, kılavuz, UI_CONTRACT_FREEZE, TESLIM (H2 kapandı, H4'e koruma notu). (5) GS-MISSION-DB-001 kaydı DONE.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/config.py, main.py; ground_station/backend/tests/test_small_fixes.py (yeni); ground_station/backend/README.md; ground_station/KULLANIM_KILAVUZU.md, TESLIM.md, UI_CONTRACT_FREEZE.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: MQTT ve şemalar değişmedi. HTTP/WS uçları, alanlar ve hata kodları değişmedi (`no_answer_after_s` alanı aynı anlamda). İki yeni yapılandırma anahtarı (`GS_*` ailesi): `GS_NO_ANSWER_S`, `GS_HTTP_REMOTE`. UI_CONTRACT_FREEZE.md'ye aynı PR'da yazıldı. H4 tam kapanmadı: giriş/rol hâlâ TBD; yalnız kazara dışarıya açma engellendi.
+- Doğrulama: Bulut: backend 255 passed (mosquitto ile); frontend değişmedi. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo'da gerçek yanıt süresi ölçümü (TURAN uyanınca; o zaman `GS_NO_ANSWER_S` değeri seçilecek).
+- Git teslimi: Branch feature/gs-small-fixes; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Yok.
+- Açık riskler ve TBD: Giriş/rol (H4) tasarımı; Gazebo için `GS_NO_ANSWER_S` değeri.
+- Sonraki adım: PR merge; TURAN uyanınca Gazebo tekrarları (H2 değeri, H11).
+
+## 2026-12-17 — GS-MISSION-DB-001 — Görevleri ve rapor verisini SQLite'a kalıcı kaydetme
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (develop `8cfef90` üzerinde; bulutta mosquitto + Fake Rover + backend ile tarama, backend'i yeniden başlatma ve rapor karşılaştırması, EXP_GCS_008 ekran kaydı). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Tek Ground Station için veritabanı SQLite dosyası (Python ile gelir, yeni bağımlılık ve sunucu yok; tek operatör bilgisayarı). Çok kullanıcılı/ortak veritabanı gerekirse ayrı karar. MQTT 1.2.0 ve şemalar değişmedi. HTTP/WS'de hiçbir uç, alan, WS tipi ya da hata kodu eklenmedi/silinmedi; `/api/missions` ve rapor uçları artık önceki çalışmaların görevlerini de bilir, `MISSION_NOT_FOUND` "veritabanında yok" demektir. Yeni yapılandırma anahtarı `GS_DB` (mevcut `GS_*` ailesi). UI_CONTRACT_FREEZE.md'ye aynı PR'da yazıldı.
 - Doğrulama: Bulut (Linux, Python 3.10): backend 239 passed (mosquitto ile); frontend 145 passed + build. Canlı: Fake Rover'da 4 köşeli tarama tamamlandı; backend kapatılıp açıldı (`GS_EVENT_LOG=off`, yalnız veritabanı): görev listesi aynı, rapor CSV'si "Rapor zamanı" dışında birebir aynı, PDF 200. EXP_GCS_008 12/12 (S7b dahil). gcs_latency (30 sn dinleme, 10 komut): veritabanı açık/kapalı farkı yok (rover -> WS p95 42,4 / 43,4 ms bulutta; her iki koşuda aynı 8 mesaj eksik, bulut ortamına ait, değişiklikten bağımsız). Mac sonuçları PR açıklamasında.
 - Çalıştırılmayanlar: Gazebo ve fiziksel rover ile yeniden başlatma denemesi (TURAN uyanınca); gcs_latency Mac'te tekrar edilmedi.
-- Git teslimi: Branch feature/gs-mission-db; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-mission-db; PR #71 (merge edildi, 2026-12-17). Mac: backend 237 passed + 2 skipped (1883'te broker yoktu); frontend 145 passed + build; EXP_GCS_008 12/12.
 - Handoff ve bağımlılıklar: Yok (yalnız GS; sözleşme değişmedi).
 - Açık riskler ve TBD: Dosya büyüyebilir (her olay bir satır; sahada günde birkaç bin satır, sorun değil); temizlemek için dosya taşınır. Güç kesilirse son saniyedeki yazım kaybolabilir (WAL + synchronous=NORMAL), dosya bozulmaz. Taslaklar (`/api/drafts`) bilerek bellekte kaldı (onay penceresi kısa).
 - Sonraki adım: PR merge; TESLIM.md'deki küçük açık maddeler (H2, H4).

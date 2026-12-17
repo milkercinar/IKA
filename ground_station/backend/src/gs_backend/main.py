@@ -73,7 +73,7 @@ log = logging.getLogger("gs_backend")
 
 # W09: a mission command with no mission_status after this many seconds gets a
 # "no answer" warning (rover off, wrong rover_id, wrong broker).
-NO_ANSWER_AFTER_S = 10.0
+NO_ANSWER_AFTER_S = 10.0  # default; H2: GS_NO_ANSWER_S (Settings.no_answer_after_s) changes it
 ORPHANED_AFTER_S = 5.0  # H1 (W14): rover idle this long and silent about a running mission -> not active
 
 # Survey policy name sent with every survey_area command (same default as rover-mock-send).
@@ -145,11 +145,13 @@ def create_app(
     # W14: events say which source (fake / gazebo / physical) they came from.
     transport.events.gateway_kind = endpoint_kind(getattr(transport.settings, "gateway", ""))
 
+    no_answer_s = getattr(transport.settings, "no_answer_after_s", NO_ANSWER_AFTER_S)
+
     def check_unanswered() -> None:
-        for mission in transport.state.flag_unanswered(NO_ANSWER_AFTER_S):
+        for mission in transport.state.flag_unanswered(no_answer_s):
             transport.events.add(
                 "command_no_answer",
-                f"Görev {mission['mission_id'][:8]}: {round(NO_ANSWER_AFTER_S)} sn'dir rover yanıt vermedi "
+                f"Görev {mission['mission_id'][:8]}: {round(no_answer_s)} sn'dir rover yanıt vermedi "
                 "(rover açık mı, rover_id ve broker doğru mu?)",
                 category="command",
                 level="warn",
