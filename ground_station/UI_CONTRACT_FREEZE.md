@@ -101,5 +101,7 @@ Filling these in is configuration (an endpoint file), not a UI contract change.
 - `ground_station/tools/gcs_latency.py` (EXP_GCS_004/005): parity and latency.
 - `ground_station/tools/gateway_check.py` (EXP_GCS_007): Gateway endpoint check and rehearsal.
 - `ground_station/tools/gs_screen_record.py` (EXP_GCS_008): screen recording of the disconnect tests.
+- `ground_station/tools/answer_time.py` (EXP_GCS_009): command answer time, suggests `GS_NO_ANSWER_S`;
+  `ground_station/tools/turan_day.py` runs the Gazebo reruns (007 check, 009, 005, 006 demo + errors) in one go.
 - Unit/integration tests: `ground_station/backend` (pytest), `ros2_ws/src/rover_mock/standalone`
   (pytest), `ground_station/frontend` (vitest + build).

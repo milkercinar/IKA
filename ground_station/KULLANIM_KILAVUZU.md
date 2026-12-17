@@ -146,6 +146,17 @@ Bu davranışların ekran kaydı: `ground_station/tools/gs_screen_record.py` (EX
 - **Bag kayıtları:** `~/ika_bags` altındaki rosbag'ler "Veri & Raporlar"da listelenir; CSV/Excel'e çevirmek: `ground_station/tools/bag_to_csv.py`.
 - **Ölçümler:** `tools/gs_e2e_check.py` (EXP_GCS_006), `tools/gcs_latency.py` (EXP_GCS_004/005), `tools/gateway_check.py` (EXP_GCS_007), `tools/gs_screen_record.py` (EXP_GCS_008). Sonuçlar `workspaces/ground_station/experiments/`.
 
+### TURAN günü (Gazebo tekrarları, tek komut)
+
+TURAN açık ve Gazebo + `rover_gateway` çalışırken, Mac'te:
+
+1. `ground_station/gateways/gazebo.env` dolu olsun (`MQTT_HOST` = TURAN'ın Tailscale adresi).
+2. Her zamanki backend'i kapat (Ctrl+C). Aynı rover için iki backend birbirini broker'dan düşürür; araç 8000'de backend görürse durur.
+3. Depo kökünde: `uv run --project ground_station/backend python ground_station/tools/turan_day.py`
+4. Sonunda bir tablo ve "Önerilen ayar: `GS_NO_ANSWER_S=...`" yazar. Sonuçlar `workspaces/ground_station/experiments/raw/turan_day_gazebo_<tarih>/` altında.
+
+Araç TURAN'da hiçbir şeyi durdurmaz, yeniden başlatmaz, ayarını değiştirmez; yalnız küçük simülasyon komutları gönderir (her biri yanıt gelince durdurulur).
+
 ## 9. Sık sorunlar
 
 | Belirti | Neden / çözüm |

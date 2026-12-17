@@ -69,7 +69,7 @@ Numara sabittir; kapanan satır silinmez, "kapandı" yazılır.
 | No | Konu | Etki | Durum / sahibi |
 |---|---|---|---|
 | H1 | Rover yeniden başlayıp görevi unutursa (Fake Rover süreci kapandı ve açıldı) Ground Station o görevi "sürüyor" göstermeye devam eder; rover kartı aynı anda "Beklemede" der. EXP_GCS_008 S3'te görüldü | Operatör çelişkili iki bilgi görür | KAPANDI (GS-H1-ORPHANED-001): rover 5 sn `idle` bildirip görevden söz etmezse görev "sonuç gelmedi" olur, aktif sayılmaz, olay kaydında uyarı; EXP_GCS_008 S3b. Fiziksel roverın yeniden başlama davranışı Rover Core ile netleşmeli |
-| H2 | Komuta 10 sn'de yanıt gelmezse "yanıt yok" uyarısı; Gazebo'nun görev yanıtı 10 sn'yi aşarsa erken görünebilir | Yanlış alarm (geç yanıt notu siler) | KAPANDI (GS-SMALL-FIXES-001): süre `GS_NO_ANSWER_S` ile ayarlanır (3–120 sn, varsayılan 10). Gazebo'nun gerçek yanıt süresi TURAN uyanınca ölçülüp değer seçilecek |
+| H2 | Komuta 10 sn'de yanıt gelmezse "yanıt yok" uyarısı; Gazebo'nun görev yanıtı 10 sn'yi aşarsa erken görünebilir | Yanlış alarm (geç yanıt notu siler) | KAPANDI (GS-SMALL-FIXES-001): süre `GS_NO_ANSWER_S` ile ayarlanır (3–120 sn, varsayılan 10). Gazebo'nun gerçek yanıt süresi TURAN uyanınca ölçülüp değer seçilecek: ölçüm aracı hazır (`tools/answer_time.py`, EXP_GCS_009; tek komut `tools/turan_day.py`) |
 | H3 | Görev geçmişi yalnız bellekte; backend yeniden açılınca görev listesi boşalır (olay kaydı dosyada kalır) | Uzun sahada geçmiş kaybı | KAPANDI (GS-MISSION-DB-001): görevler, rapor verisi ve olaylar SQLite dosyasında (`backend/logs/missions.sqlite3`, `GS_DB`); backend yeniden açılınca liste ve eski görevlerin raporu yerinde, EXP_GCS_008 S7b |
 | H4 | HTTP/WS'de kimlik doğrulama ve rol yok; backend varsayılan olarak yalnız 127.0.0.1'i dinler | Başka bilgisayardan erişim açılırsa herkes komut gönderebilir | AÇIK, rol/yetki TBD. Koruma eklendi (GS-SMALL-FIXES-001): `GS_HTTP_HOST` bu bilgisayar dışında bir adres olursa backend açılmaz; bilerek açmak için kabukta `GS_HTTP_REMOTE=allowed` |
 | H5 | MQTT sözleşmesinde RTK fix alanı yok; mutlak (WGS84) konum hep kapalı, WGS84 hedefi 409 | Sahada yalnız local_map | AÇIK, Rover Core / ADR |
@@ -78,9 +78,9 @@ Numara sabittir; kapanan satır silinmez, "kapandı" yazılır.
 | H8 | TURAN'da (GPU yok) model + Nav2 birlikte kararsız; tarama modelsiz koşuldu | Gazebo'da canlı tespit + tarama birlikte gösterilemiyor | AÇIK, donanım |
 | H9 | Gecikme ve kesinti ölçümleri tek bilgisayarda; Tailscale/saha ağı ölçülmedi | Gerçek ağ gecikmesi bilinmiyor | AÇIK, W11–W13 |
 | H10 | Fiziksel Gateway değerleri (adres, TLS/şifre, ROVER_ID, video) yok | Fiziksel bağlantı denenemez | AÇIK, Rover Core (HANDOFF 2026-12-02) |
-| H11 | EXP_GCS_005/006/008'in Gazebo tekrarı yapılmadı | Gazebo için yalnız EXP_GCS_001–003 kanıtı | AÇIK, TURAN uyanınca aynı araçlarla |
+| H11 | EXP_GCS_005/006/008'in Gazebo tekrarı yapılmadı | Gazebo için yalnız EXP_GCS_001–003 kanıtı | AÇIK, TURAN uyanınca tek komut: `tools/turan_day.py` (EXP_GCS_007 denetimi, 009, 005, 006 demo + errors; Fake Rover ile denendi). EXP_GCS_008 Gazebo'da bilerek tekrarlanmaz: rover sürecini öldürmeyi gerektirir, TURAN'da hiçbir şey durdurulmaz |
 
-Bilinen ama hata olmayan davranışlar: ekrandaki Durdur fiziksel E-stop değildir; fiziksel uçta hareket komutları güvenlik kabulüne kadar bilerek reddedilir; "güvenli" sözcüğü bilerek hiç kullanılmaz.
+Bilinen ama hata olmayan davranışlar: aynı rover için iki backend aynı anda açılırsa ikisi aynı MQTT istemci kimliğini kullanır ve birbirini broker'dan düşürür (tek Ground Station varsayımı; EXP_GCS_009 bulgusu); ekrandaki Durdur fiziksel E-stop değildir; fiziksel uçta hareket komutları güvenlik kabulüne kadar bilerek reddedilir; "güvenli" sözcüğü bilerek hiç kullanılmaz.
 
 ## 5. Testler
 
