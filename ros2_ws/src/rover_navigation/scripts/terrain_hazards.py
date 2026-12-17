@@ -607,6 +607,28 @@ def _segment_cells(r0: int, c0: int, r1: int, c1: int):
     return cells
 
 
+def level_with_free_ground(lowest: np.ndarray, free: np.ndarray, tol_m: float) -> np.ndarray:
+    """Cells with an 8-neighbour in `free` whose lowest return is within tol_m of their own (EXP_NAV_069).
+
+    An obstacle-band cell level with drivable ground beside it is no standing obstacle seen from there: a ramp's
+    side band continues the ramp surface the rover drives on. A stone, box or trunk stands above the free ground
+    around it. Unobserved (nan/inf) cells are never level."""
+    z = np.where(np.isfinite(lowest), lowest, np.nan)
+    rows, cols = z.shape
+    out = np.zeros(z.shape, dtype=bool)
+    with np.errstate(invalid="ignore"):
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dy == 0 and dx == 0:
+                    continue
+                ys = slice(max(dy, 0), rows + min(dy, 0))
+                yd = slice(max(-dy, 0), rows + min(-dy, 0))
+                xs = slice(max(dx, 0), cols + min(dx, 0))
+                xd = slice(max(-dx, 0), cols + min(-dx, 0))
+                out[yd, xd] |= free[ys, xs] & (np.abs(z[yd, xd] - z[ys, xs]) <= tol_m)
+    return out
+
+
 def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1,
                          bound: np.ndarray | None = None) -> np.ndarray:
     """Cells of the straight segment between the closest cells of two lethal clusters (8-connected, at least

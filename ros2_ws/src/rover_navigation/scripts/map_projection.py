@@ -223,10 +223,11 @@ class MapProjection(Node):
         # most this wide (th.narrow_pair_segments): offset clusters no row/column/diagonal joins (mountain run 10 of
         # EXP_NAV_053). 0 = off.
         self.narrow_pair_max_width = float(param("narrow_passage_pair_max_width_m", 0.0))
-        # EXP_NAV_069: only standing cells (returns in the obstacle band above the cell's own lowest: a trunk, a
-        # boulder or box side) end a closed opening, as the 2026-12-10 decision says. A ramp's side edges read as
-        # obstacle band where the lower ground beside it pulls the local ground down; they closed the 1.2 m middle of
-        # the plateau access ramp and cut the plateau off (EXP_RELEASE_009 battery c2, diagbat). False: old behaviour.
+        # EXP_NAV_069: an obstacle cell that is not standing (no returns in the obstacle band above its own lowest, as
+        # a trunk, boulder or box side has) and lies level with free observed ground beside it does not end a closed
+        # opening, as the 2026-12-10 decision says for ramp edges. A ramp's side edges read as obstacle band where the
+        # lower ground beside it pulls the local ground down; they closed the 1.2 m middle of the plateau access ramp
+        # and cut the plateau off (EXP_RELEASE_009 battery c2, diagbat). False: old behaviour.
         self.narrow_standing_bounds = bool(param("narrow_passage_standing_bounds", False))
         # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
         # 0 = off (old behaviour).
@@ -652,7 +653,11 @@ class MapProjection(Node):
             if self.uninspected_cost >= 0.0:
                 pending = (cover_state == th.PermeableCover.UNSEEN) | (cover_state == th.PermeableCover.UNDECIDED)
                 traversability[band_lethal & pending] = int(round(99 * self.uninspected_cost))
-        bounds = standing if self.narrow_standing_bounds else None
+        bounds = None
+        if self.narrow_standing_bounds:
+            # EXP_NAV_069: a non-standing band cell level with free observed ground beside it does not bound.
+            free = ground_seen & (traversability >= 0) & (traversability < 100)
+            bounds = standing | ~th.level_with_free_ground(lowest, free, self.obstacle_min)
         if self.narrow_passage_max_width > 0.0:
             # EXP_NAV_053: an opening the padded body cannot follow is closed before the planner aims for it.
             # Observed ground only; ground the body has stood on stays open (it fits there). Only standing obstacles

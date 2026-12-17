@@ -909,6 +909,24 @@ def test_narrow_passage_only_standing_cells_bound_with_bound_mask():
     assert th.narrow_passages(trunk, 0.2, 1.2, 4, bound=side)[5, 6:12].all()
 
 
+def test_level_with_free_ground_marks_ramp_band_not_stones():
+    # EXP_NAV_069: a ramp's side band continues the ramp surface (level with the free middle); a stone stands above
+    # the free ground around it; a cell beside unobserved ground only is never level.
+    low = np.zeros((12, 12))
+    free = np.zeros((12, 12), dtype=bool)
+    free[:, 4:8] = True                         # the ramp's free middle at 0.0 m
+    low[:, 3] = 0.05                            # band cells level with it (ramp surface, plane-sag obstacle)
+    low[:, 2] = -1.0                            # the drop beside the ramp
+    low[5, 9] = 0.3                             # a stone next to free ground at 0.0
+    free[:, 9:] = True
+    free[5, 9] = False
+    low[0, 0] = np.inf
+    level = th.level_with_free_ground(low, free, 0.15)
+    assert level[:, 3].all()
+    assert not level[5, 9]
+    assert not level[:, 2].any() and not level[0, 0]
+
+
 def test_narrow_pair_segment_bound_uses_standing_cells_only():
     lethal = np.zeros((30, 30), dtype=bool)
     lethal[2:5, 2:5] = True
