@@ -40,7 +40,7 @@ Bu sayfa Ground Station'ın bütün demo kanıtlarını **kaynağıyla** listele
 | 14 | Canlı ön kamera (MediaMTX + WebRTC, sahte kamera) | FAKE | 2026-12-01 | Çalıştı | `ground_station/video/README.md` |
 | 15 | EXP_GCS_006 uçtan uca demo, kullanıcı hataları, kesintiler, video | FAKE | 2026-12-02 | PASSED 46/46 | `workspaces/ground_station/experiments/EXP_GCS_006.md` |
 | 16 | EXP_GCS_007 Gateway adres ayarı, TLS + şifre, hareket kilidi | FAKE (fiziksel uç provası) | 2026-12-02 | PASSED 24/24 | `workspaces/ground_station/experiments/EXP_GCS_007.md` |
-| 17 | EXP_GCS_008 bağlantı kopması ekran kaydı (rover, broker, backend) | FAKE | 2026-12-03 | PASSED 11/11 | `workspaces/ground_station/experiments/EXP_GCS_008.md` + video (aşağıda) |
+| 17 | EXP_GCS_008 bağlantı kopması ekran kaydı (rover, broker, backend) | FAKE | 2026-12-17 | PASSED 12/12 (S7b: görev veritabanından geri geldi) | `workspaces/ground_station/experiments/EXP_GCS_008.md` + video (aşağıda) |
 | — | Fiziksel rover ile herhangi bir Ground Station kanıtı | FİZİKSEL | — | **Yok** (W11–W13, güvenlik kabulü sonrası) | — |
 
 Gazebo tarafında hâlâ açık olanlar: Gazebo kamerası (Rover Core'da RTSP yayıncısı + VIDEO_TRANSPORT ADR'ı), EXP_GCS_005/006/008'in Gazebo tekrarı (TURAN uyanınca, aynı araçlar `GS_GATEWAY=gazebo` ile).

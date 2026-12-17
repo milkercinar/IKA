@@ -61,10 +61,18 @@ changes, so the change has to be written down here in the same PR.
   temizleme sertifikası değildir." (GROUND_SURVEY_UI.md). Additive; MQTT 1.2.0 and the schemas are unchanged,
   no route, field, WebSocket type or error code was removed or renamed.
 
+- **GS-MISSION-DB-001 (2026-12-17, TESLIM.md H3):** missions, their report data and the event log are also
+  written to one SQLite file (`backend/src/gs_backend/store.py`, default `ground_station/backend/logs/missions.sqlite3`,
+  `GS_DB=off` = memory only as before). `GET /api/missions` and the two report routes now also know missions of
+  earlier backend runs; `MISSION_NOT_FOUND` now means "not in the mission database". One new configuration key
+  in the existing `GS_*` family, `GS_DB`. No route, field, WebSocket type or error code was added, removed or renamed;
+  MQTT 1.2.0 and the schemas are unchanged.
+
 ## Not frozen (still TBD, outside the Ground Station)
 
 Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`
-ADR and the Gazebo camera publisher, colorized 3D map upload (T5, R17.5), database, roles/permissions.
+ADR and the Gazebo camera publisher, colorized 3D map upload (T5, R17.5), roles/permissions. (Database: SQLite
+file for the single Ground Station, GS-MISSION-DB-001; a shared/multi-user database would be a new decision.)
 Filling these in is configuration (an endpoint file), not a UI contract change.
 
 ## Demo and tests kept green

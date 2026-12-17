@@ -66,3 +66,27 @@ Genel: PASSED, 11/11 kontrol geçti (S0–S8 ve H1 için S3b: rover, broker ve b
 
 - Operatör her kesintiyi ve dönüşü ekranda görebiliyor; backend kapalıyken ekran broker'ı "bilinmiyor" gösteriyor (eski değeri yeşil bırakmıyor). Kaynak etiketi kesintilerden sonra da doğru.
 - Tek bilgisayar, Fake Rover: gerçek ağ kesintisi (Wi-Fi/Tailscale), Gazebo ve fiziksel rover bu deneyin kapsamı dışında; aynı araç Gazebo'da `GS_GATEWAY=gazebo` ile tekrarlanacak.
+
+## Tekrar koşu 2026-12-17 (GS-MISSION-DB-001, TESLIM H3)
+
+Yeni kontrol, koşudan önce araca eklendi: **S7b** — yeniden açılan backend S1 görevini veritabanından hatırlar (`GET /api/missions`'ta var) ve hâlâ aktif saymaz (`orphaned_after_s` notu korunur, ekranda "Aktif görev yok"). Araç artık backend'e kendi geçici veritabanını verir (`GS_DB=<geçici klasör>/missions.sqlite3`), kayıt operatörün geçmişine karışmaz. Diğer eşikler değişmedi.
+
+- Ortam: bulut Linux (Ubuntu 24.04, x86_64), Python 3.10, mosquitto 2.0.18, Google Chrome (başsız, `--browser-path /usr/bin/google-chrome`), ffmpeg 6.1.1; develop `8cfef90` üstüne `feature/gs-mission-db` (commit öncesi). Mac koşusunun sonucu PR açıklamasında.
+- Ham sonuç: `raw/EXP_GCS_008_db_results.jsonl`.
+
+| No | Kontrol | Sonuç | Ayrıntı |
+|---|---|---|---|
+| S0 | Rover verisi geldi, broker bağlı, ekranda 'KAYNAK: FAKE' etiketi | GEÇTİ | 0.4 sn, etiket fake |
+| S1 | Görev rovera ulaştı ve ekranda görünüyor | GEÇTİ | HTTP 202, durum running |
+| S2 | Rover sessizliği ekranda (olay kaydı) görünüyor | GEÇTİ | 10.1 sn |
+| S3 | Rover dönüşü ekranda görünüyor | GEÇTİ | 0.4 sn |
+| S3b | Unutulan görev ekranda artık aktif değil (H1) | GEÇTİ | 5.5 sn |
+| S4a | Üst çubukta Broker kırmızı | GEÇTİ | 0.1 sn |
+| S4b | Broker yokken komut bekletilmeden reddedildi (503) | GEÇTİ | HTTP 503 BROKER_DISCONNECTED |
+| S5 | Broker kendiliğinden geri geldi, üst çubuk yeşil | GEÇTİ | 1.6 sn |
+| S6 | Üst çubukta Backend kırmızı, Broker bilinmiyor (?) | GEÇTİ | 0.1 sn |
+| S7 | Ekran backend'e yeniden bağlandı, kaynak yine FAKE | GEÇTİ | 0.8 sn |
+| S7b | Yeniden açılan backend görevi veritabanından hatırlıyor, aktif saymıyor (H3) | GEÇTİ | görev var, durum running |
+| S8 | Olay kaydındaki her satırda kaynak 'fake' | GEÇTİ | 22 olay, kaynaklar fake |
+
+Genel: PASSED, 12/12 kontrol geçti. Backend öldürülüp aynı portta açıldığında görev listesi boşalmadı (H3 kapandı); H1 notu da veritabanından geri geldiği için görev aktif görünmedi.

@@ -49,6 +49,8 @@ def read_env_file(path: Path) -> dict[str, str]:
 DEFAULT_CLOUD_DIR = Path("ai/samples/ground_station_v0.1")
 # Event log file (one JSON line per event). logs/ is in .gitignore, so it is never committed.
 DEFAULT_EVENT_LOG = Path("ground_station/backend/logs/events.jsonl")
+# Mission database (GS-MISSION-DB-001), next to the event log; logs/ and *.sqlite3 are never committed.
+DEFAULT_DATABASE = Path("ground_station/backend/logs/missions.sqlite3")
 # Where the browser plays the front camera when VIDEO_TRANSPORT=webrtc (MediaMTX on this computer).
 DEFAULT_VIDEO_URL = "http://127.0.0.1:8889/front/whep"
 # W10: endpoint files live here; GS_GATEWAY=<name> reads <name>.env.
@@ -79,6 +81,8 @@ class Settings:
     cloud_dir: Path | None = None
     # Where the event log is appended; None = memory only (tests).
     event_log: Path | None = None
+    # Mission database (SQLite file, store.py); None = memory only (tests, GS_DB=off).
+    database: Path | None = None
     # Front-camera video (W08): VIDEO_TRANSPORT from .env ("TBD" = no video yet)
     # and the WebRTC (WHEP) address the browser plays. The backend never relays video.
     video_transport: str = "TBD"
@@ -176,6 +180,7 @@ def load_settings(repo_root: Path | None = None) -> Settings:
         http_port=int(env.get("GS_HTTP_PORT") or 8000),
         cloud_dir=Path(env["GS_CLOUD_DIR"]) if env.get("GS_CLOUD_DIR") else root / DEFAULT_CLOUD_DIR,
         event_log=event_log_path(root, env.get("GS_EVENT_LOG")),
+        database=database_path(root, env.get("GS_DB")),
         video_transport=env.get("VIDEO_TRANSPORT") or "TBD",
         video_url=env.get("GS_VIDEO_URL") or DEFAULT_VIDEO_URL,
         gateway=gateway,
@@ -195,3 +200,13 @@ def event_log_path(root: Path, value: str | None) -> Path | None:
     if value.lower() == "off":
         return None
     return Path(value).expanduser()
+
+
+def database_path(root: Path, value: str | None) -> Path | None:
+    """GS_DB: empty = default file, "off" = memory only, otherwise a path."""
+    if not value:
+        return root / DEFAULT_DATABASE
+    if value.lower() == "off":
+        return None
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else root / path

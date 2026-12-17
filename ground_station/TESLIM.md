@@ -58,7 +58,7 @@ Hepsi kayıtlı eşiklerle, eşikler koşudan önce sabitlendi. Kaynak sütunu [
 | EXP_GCS_005 | FAKE, tek bilgisayar | Rover -> ekran gecikmesi, komut yanıtı, süreklilik | PASSED; rover -> WS p95 10.1 ms (A) / 9.6 ms (B nodelay), durdur -> cancelled p95 10.0 / 11.2 ms, 673 mesajda kayıp 0 |
 | EXP_GCS_006 | FAKE, tek bilgisayar | Uçtan uca demo, kullanıcı hataları, rover/broker kesintisi, video | PASSED 46/46 |
 | EXP_GCS_007 | FAKE (fiziksel uç provası) | Gateway adres ayarı, TLS + şifre, hareket kilidi, UI sözleşmesi | PASSED 24/24 |
-| EXP_GCS_008 | FAKE, tek bilgisayar | Bağlantı kopması operatör görünürlüğü, ekran kaydı | PASSED 11/11; rover/broker/backend kesintisi, dönüşü ve unutulan görev (H1) ekranda görüldü |
+| EXP_GCS_008 | FAKE, tek bilgisayar | Bağlantı kopması operatör görünürlüğü, ekran kaydı | PASSED 12/12; rover/broker/backend kesintisi, dönüşü, unutulan görev (H1) ve backend yeniden açılınca görevin veritabanından gelmesi (H3, S7b) ekranda görüldü |
 
 Fiziksel rover ile ölçüm yoktur (W11–W13).
 
@@ -70,10 +70,10 @@ Numara sabittir; kapanan satır silinmez, "kapandı" yazılır.
 |---|---|---|---|
 | H1 | Rover yeniden başlayıp görevi unutursa (Fake Rover süreci kapandı ve açıldı) Ground Station o görevi "sürüyor" göstermeye devam eder; rover kartı aynı anda "Beklemede" der. EXP_GCS_008 S3'te görüldü | Operatör çelişkili iki bilgi görür | KAPANDI (GS-H1-ORPHANED-001): rover 5 sn `idle` bildirip görevden söz etmezse görev "sonuç gelmedi" olur, aktif sayılmaz, olay kaydında uyarı; EXP_GCS_008 S3b. Fiziksel roverın yeniden başlama davranışı Rover Core ile netleşmeli |
 | H2 | Komuta 10 sn'de yanıt gelmezse "yanıt yok" uyarısı; Gazebo'nun görev yanıtı 10 sn'yi aşarsa erken görünebilir | Yanlış alarm (geç yanıt notu siler) | AÇIK, Gazebo ölçümü TURAN uyanınca |
-| H3 | Görev geçmişi yalnız bellekte; backend yeniden açılınca görev listesi boşalır (olay kaydı dosyada kalır) | Uzun sahada geçmiş kaybı | AÇIK, veritabanı kararı TBD |
+| H3 | Görev geçmişi yalnız bellekte; backend yeniden açılınca görev listesi boşalır (olay kaydı dosyada kalır) | Uzun sahada geçmiş kaybı | KAPANDI (GS-MISSION-DB-001): görevler, rapor verisi ve olaylar SQLite dosyasında (`backend/logs/missions.sqlite3`, `GS_DB`); backend yeniden açılınca liste ve eski görevlerin raporu yerinde, EXP_GCS_008 S7b |
 | H4 | HTTP/WS'de kimlik doğrulama ve rol yok; backend varsayılan olarak yalnız 127.0.0.1'i dinler | Başka bilgisayardan erişim açılırsa herkes komut gönderebilir | AÇIK, rol/yetki TBD; `GS_HTTP_HOST`'u değiştirmeden önce karar gerekir |
 | H5 | MQTT sözleşmesinde RTK fix alanı yok; mutlak (WGS84) konum hep kapalı, WGS84 hedefi 409 | Sahada yalnız local_map | AÇIK, Rover Core / ADR |
-| H6 | Canlı 3B harita aktarımı yok; 3B bulut örnek dosya, yeri sahneyle örtüşmeyebilir | 3B sekmesi canlı değil | AÇIK, aktarım kararı TBD |
+| H6 | Canlı 3B harita aktarımı yok; 3B bulut örnek dosya, yeri sahneyle örtüşmeyebilir | 3B sekmesi canlı değil | KAPANDI (GS-LIVE-MAP-001, PR #64, ADR 2026-12-03): MQTT 1.2.0 `mapping/cloud`, ekranda canlı harita; Gazebo'da canlı deneme TURAN uyanınca |
 | H7 | Gazebo kamerası yok (RTSP yayıncısı ve VIDEO_TRANSPORT ADR'ı) | Gazebo demosunda kamera paneli boş | AÇIK, Rover Core (Oğuzhan) |
 | H8 | TURAN'da (GPU yok) model + Nav2 birlikte kararsız; tarama modelsiz koşuldu | Gazebo'da canlı tespit + tarama birlikte gösterilemiyor | AÇIK, donanım |
 | H9 | Gecikme ve kesinti ölçümleri tek bilgisayarda; Tailscale/saha ağı ölçülmedi | Gerçek ağ gecikmesi bilinmiyor | AÇIK, W11–W13 |

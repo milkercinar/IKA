@@ -131,14 +131,20 @@ def state_text(mission: dict) -> str:
 
 # ---- the report structure -------------------------------------------------------------
 
+def report_window(mission: dict) -> tuple[str | None, str | None]:
+    """When the mission ran, for picking context events: from its first command, until
+    its final state (None = still open). mission_events stretches it with own events."""
+    end = mission.get("updated_at") if mission.get("state") in ("completed", "failed", "cancelled") else None
+    return mission.get("created_at"), end
+
+
 def mission_events(events: list[dict], mission: dict) -> list[dict]:
     """The mission's own events, plus link/system/data events while it ran."""
     mid = mission["mission_id"]
-    start = mission.get("created_at")
+    start, end = report_window(mission)
     own = [e for e in events if e.get("mission_id") == mid]
     if not start and own:
         start = own[0]["time"]
-    end = mission.get("updated_at") if mission.get("state") in ("completed", "failed", "cancelled") else None
     if own:
         end = max(end or own[-1]["time"], own[-1]["time"])
     chosen = []
@@ -255,7 +261,7 @@ def build_report(record: dict, events: list[dict], meta: dict) -> dict:
             [utc_text(e["time"])[:19], LEVEL_TEXT.get(e["level"], e["level"]), e.get("source", "-"), e["text"]]
             for e in chosen
         ],
-        "empty": "Bu görev için olay kaydı yok (backend yeniden başlatılmış olabilir).",
+        "empty": "Bu görev için olay kaydı yok (veritabanı kapalıyken backend yeniden başlatılmış olabilir).",
     })
 
     return {

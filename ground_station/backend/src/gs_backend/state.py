@@ -12,7 +12,9 @@ consumer rules from compatibility/mqtt_contract.yaml in this order:
 Local-map and WGS84 poses are stored separately and never mixed.
 The live 3D map (`mapping_cloud`, MQTT 1.2.0) is kept apart in `live_map` (live_map.py):
 it is big, so it never goes into the snapshot.
-Mission history is kept in memory only (database choice is still TBD).
+Missions and their report data are also written to the mission database (store.py,
+GS-MISSION-DB-001), so the list and old reports survive a backend restart. The memory
+copy stays the one the backend works with; the database is written after each change.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from typing import Callable
 from .contract import Contract, Topic, parse_timestamp, utc_now
 from .live_map import TOPIC_KEY as LIVE_MAP_KEY
 from .live_map import LiveMapStore, points_problem
+from .store import MissionStore
 
 
 class Verdict(str, Enum):
@@ -50,6 +53,7 @@ class RoverState:
         contract: Contract,
         clock: Callable[[], float] = time.time,
         dedupe_size: int = 1000,
+        store: MissionStore | None = None,
     ):
         self.contract = contract
         self.clock = clock
@@ -73,6 +77,41 @@ class RoverState:
         self._survey: dict[str, dict] = {}
         self._anomalies: dict[str, OrderedDict[str, dict]] = {}
         self._lock = threading.Lock()
+        # GS-MISSION-DB-001: None = memory only (tests); otherwise missions are read back now.
+        self.store = store
+        if store is not None:
+            self._load(store)
+
+    # ---- mission database (store.py) ---------------------------------------
+
+    def _load(self, store: MissionStore) -> None:
+        """Missions from earlier backend runs come back, oldest first. Nothing about the
+        rover is assumed: a mission saved as running stays running until the rover speaks
+        (or H1's idle rule notices the rover does not know it). A mission that never got an
+        answer starts its 10 s "no answer" clock again (flag_unanswered)."""
+        for row in store.load_missions():
+            mission = row["mission"]
+            mid = mission["mission_id"]
+            self.missions[mid] = mission
+            if row["command_data"] is not None:
+                self._command_data[mid] = row["command_data"]
+            if row["survey"] is not None:
+                self._survey[mid] = row["survey"]
+            if row["anomalies"]:
+                self._anomalies[mid] = OrderedDict((a["anomaly_id"], a) for a in row["anomalies"])
+            if mission.get("state") is None and "no_answer_after_s" not in mission:
+                self._sent_clock[mid] = self.clock()
+
+    def _save(self, mission_id: str) -> None:
+        """Write one mission's current row (called with self._lock held)."""
+        if self.store is None or mission_id not in self.missions:
+            return
+        self.store.save_mission(
+            self.missions[mission_id],
+            self._command_data.get(mission_id),
+            self._survey.get(mission_id),
+            list(self._anomalies.get(mission_id, {}).values()),
+        )
 
     # ---- incoming messages -------------------------------------------------
 
@@ -125,6 +164,7 @@ class RoverState:
                 self._idle_since = None
         if topic.key == "mission_survey_status":
             self._survey[message["data"]["mission_id"]] = {"data": message["data"], "timestamp": message["timestamp"]}
+            self._save(message["data"]["mission_id"])
         if topic.key == "perception_ground_anomalies":
             known = self._anomalies.setdefault(message["data"]["mission_id"], OrderedDict())
             listed = {a["anomaly_id"] for a in message["data"]["anomalies"]}
@@ -133,6 +173,7 @@ class RoverState:
             for aid, a in known.items():
                 if aid not in listed:
                     a["listed"] = False
+            self._save(message["data"]["mission_id"])
         if topic.key == "mission_status":
             data = message["data"]
             self._status_clock[data["mission_id"]] = self.clock()
@@ -149,6 +190,7 @@ class RoverState:
             mission.pop("orphaned_after_s", None)  # the rover still knows this mission
             if data["state"] in RUNNING_STATES:
                 self._supersede_others(data["mission_id"])
+            self._save(data["mission_id"])
 
     def _supersede_others(self, current_id: str) -> None:
         """The rover runs one mission at a time. When it reports another mission as
@@ -157,7 +199,9 @@ class RoverState:
         GS-side note superseded_by is added, so the screen can show "no result"."""
         for mission_id, mission in self.missions.items():
             if mission_id != current_id and mission.get("state") not in FINISHED_STATES:
-                mission["superseded_by"] = current_id
+                if mission.get("superseded_by") != current_id:
+                    mission["superseded_by"] = current_id
+                    self._save(mission_id)
 
     def _age_seconds(self, message: dict) -> float:
         sent = parse_timestamp(message["timestamp"])
@@ -178,6 +222,7 @@ class RoverState:
             mission.setdefault("commands", []).append(
                 {"command": command, "message_id": message["message_id"], "sent_at": message["timestamp"]}
             )
+            self._save(data["mission_id"])
 
     def flag_unanswered(self, after_seconds: float) -> list[dict]:
         """W09: a mission command (navigate, survey, return home) that got no
@@ -196,6 +241,7 @@ class RoverState:
                     continue
                 if now - sent > after_seconds:
                     mission["no_answer_after_s"] = round(after_seconds)
+                    self._save(mission_id)
                     found.append(dict(mission))
         return found
 
@@ -221,6 +267,7 @@ class RoverState:
                 if self._status_clock.get(mission_id, 0.0) > idle:
                     continue  # the rover spoke about it while idle: not forgotten
                 mission["orphaned_after_s"] = round(after_seconds)
+                self._save(mission_id)
                 found.append(dict(mission))
         return found
 
@@ -259,6 +306,10 @@ class RoverState:
                 "survey": self._survey.get(mission_id),
                 "anomalies": [dict(a) for a in self._anomalies.get(mission_id, {}).values()],
             }
+
+    def restored_records(self) -> list[dict]:
+        """mission_record() of every known mission (at start: the ones read from the database)."""
+        return [self.mission_record(mid) for mid in list(self.missions)]
 
     def mission_list(self) -> list[dict]:
         with self._lock:

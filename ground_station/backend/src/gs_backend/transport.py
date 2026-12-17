@@ -81,6 +81,7 @@ class RoverTransport:
         # "Rover silent" uses the heartbeat topic's own stale limit from the contract.
         silent = contract["telemetry_status"].stale_after_seconds or 10
         self.watch = RoverWatch(self.events, silent_after_seconds=silent, clock=clock)
+        self.watch.remember(state.restored_records())  # missions from the database (store.py)
         self._down_since: float | None = None  # when the broker link dropped
         self._unreachable_logged = False  # one "cannot reach" event per outage
         self._ever_connected = False

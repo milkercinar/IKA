@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-17 - GS-MISSION-DB-001 Görevleri SQLite'a kalıcı kaydetme
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-MISSION-DB-001`, branch `feature/gs-mission-db`
+- Yapılanlar: `store.py` (SQLite: `missions` + `events` tabloları), `state.py`/`events.py` yazar ve açılışta geri okur, rapor olayları tüm geçmişten, rapor kaynağı görevin kendi olaylarından; `GS_DB`; araçlar kendi veritabanını kullanır; EXP_GCS_008'e S7b. TESLIM H3 ve H6 kapandı. GS-REPORT-EXPORT-001 kaydı DONE. backend 239 passed; frontend 145 passed + build; EXP_GCS_008 12/12 (bulut).
+- Contract etkisi: MQTT yok. HTTP/WS uçları, alanlar ve hata kodları değişmedi; yeni yapılandırma anahtarı `GS_DB`.
+- Sonraki adım: PR merge; H2/H4.
+
 ## 2026-12-04 - GS-REPORT-EXPORT-001 Görev raporu CSV/PDF dışa aktarma
 
 - İnsan sorumlu: Zeynep Çakır

@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-04 — GS-REPORT-EXPORT-001 — Görev raporu CSV/PDF dışa aktarma
+## 2026-12-17 — GS-MISSION-DB-001 — Görevleri ve rapor verisini SQLite'a kalıcı kaydetme
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (develop `8cfef90` üzerinde; bulutta mosquitto + Fake Rover + backend ile tarama, backend'i yeniden başlatma ve rapor karşılaştırması, EXP_GCS_008 ekran kaydı). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: TESLIM.md H3: görev geçmişi yalnız bellekteydi; backend yeniden açılınca görev listesi boşalıyor, eski görevin raporu (PR #67) alınamıyordu. Görevler ve rapor verisi kalıcı olsun; UI sözleşmesi (UI_CONTRACT_FREEZE.md) bozulmasın. 31 Aralık yazılım dondurmasından önce. Aynı PR'da GS-REPORT-EXPORT-001 kaydı DONE yapıldı.
+- Başlangıç durumu: develop `8cfef90`. Görevler `state.py` içinde bellekte; olay kaydı `events.jsonl` dosyasında (son 500 satır geri okunuyordu). Veritabanı seçimi PROJECT_STATUS'ta "SQLite vs PostgreSQL" olarak açıktı.
+- Ayrıntılı yapılanlar: (1) Yeni `store.py`: tek SQLite dosyası (`ground_station/backend/logs/missions.sqlite3`, git dışı), `missions` tablosu (görev + gönderilen komut + son tarama durumu + şüpheli noktalar, JSON metin) ve `events` tablosu (her olay; mission_id ve zaman sütunlu). Tablo sürümü `PRAGMA user_version`; daha yeni sürümlü ya da bozuk dosya Türkçe mesajla reddedilir; yazma hatası backend'i durdurmaz (bir uyarı, sonra yalnız bellek). (2) `state.py`: her görev değişikliğinden sonra satır yazılır; açılışta görevler geri okunur; yanıt almamış görev 10 sn "yanıt yok" sayacını yeniden başlatır; sürüyor kalan görev için rover hakkında varsayım yapılmaz (H1 kuralı geçerli). (3) `events.py`: her olay veritabanına da yazılır, numaralar kaldığı yerden sürer; `RoverWatch.remember` ile broker'ın yeniden verdiği retained mesajlar aynı olayı ikinci kez yazdırmaz. (4) `main.py`: rapor olayları veritabanındaki tüm geçmişten seçilir (son 500 sınırı kalktı); raporun "Veri kaynağı (mod)" satırı görevin kendi olaylarındaki kaynaktan gelir (eski Fake görevi Gazebo'ya geçince de "Fake" kalır; bu, yeniden başlatma denemesinde bulundu). (5) `config.py`: `GS_DB` (boş = varsayılan dosya, `off` = yalnız bellek, yol). (6) Araçlar: `gateway_check.py` `GS_DB=off`, `gs_screen_record.py` kendi geçici dosyası + yeni S7b kontrolü (yeniden açılan backend görevi hatırlıyor, aktif saymıyor). (7) Ekran: rapor kutusunun boş metni "Henüz görev yok." (8) Belgeler: backend README "Mission database", UI_CONTRACT_FREEZE (eklemeli not), TESLIM H3 ve H6 kapandı, kullanım kılavuzu, EXP_GCS_008 tekrar koşusu.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/store.py (yeni), state.py, events.py, transport.py, main.py, config.py, report.py; ground_station/backend/tests/test_store.py (yeni); ground_station/backend/README.md; ground_station/frontend/src/ReportPanel.tsx; ground_station/tools/gs_screen_record.py, gateway_check.py; ground_station/UI_CONTRACT_FREEZE.md, TESLIM.md, KULLANIM_KILAVUZU.md, DEMO_PAKETI.md; docs/07_ground_station/frontend_backend_stack.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md, experiments/EXP_GCS_008.md, experiments/raw/EXP_GCS_008_db_results.jsonl (yeni); bu dosya.
+- Kararlar ve contract etkisi: Tek Ground Station için veritabanı SQLite dosyası (Python ile gelir, yeni bağımlılık ve sunucu yok; tek operatör bilgisayarı). Çok kullanıcılı/ortak veritabanı gerekirse ayrı karar. MQTT 1.2.0 ve şemalar değişmedi. HTTP/WS'de hiçbir uç, alan, WS tipi ya da hata kodu eklenmedi/silinmedi; `/api/missions` ve rapor uçları artık önceki çalışmaların görevlerini de bilir, `MISSION_NOT_FOUND` "veritabanında yok" demektir. Yeni yapılandırma anahtarı `GS_DB` (mevcut `GS_*` ailesi). UI_CONTRACT_FREEZE.md'ye aynı PR'da yazıldı.
+- Doğrulama: Bulut (Linux, Python 3.10): backend 239 passed (mosquitto ile); frontend 145 passed + build. Canlı: Fake Rover'da 4 köşeli tarama tamamlandı; backend kapatılıp açıldı (`GS_EVENT_LOG=off`, yalnız veritabanı): görev listesi aynı, rapor CSV'si "Rapor zamanı" dışında birebir aynı, PDF 200. EXP_GCS_008 12/12 (S7b dahil). gcs_latency (30 sn dinleme, 10 komut): veritabanı açık/kapalı farkı yok (rover -> WS p95 42,4 / 43,4 ms bulutta; her iki koşuda aynı 8 mesaj eksik, bulut ortamına ait, değişiklikten bağımsız). Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo ve fiziksel rover ile yeniden başlatma denemesi (TURAN uyanınca); gcs_latency Mac'te tekrar edilmedi.
+- Git teslimi: Branch feature/gs-mission-db; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Yok (yalnız GS; sözleşme değişmedi).
+- Açık riskler ve TBD: Dosya büyüyebilir (her olay bir satır; sahada günde birkaç bin satır, sorun değil); temizlemek için dosya taşınır. Güç kesilirse son saniyedeki yazım kaybolabilir (WAL + synchronous=NORMAL), dosya bozulmaz. Taslaklar (`/api/drafts`) bilerek bellekte kaldı (onay penceresi kısa).
+- Sonraki adım: PR merge; TESLIM.md'deki küçük açık maddeler (H2, H4).
+
+## 2026-12-04 — GS-REPORT-EXPORT-001 — Görev raporu CSV/PDF dışa aktarma
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (develop `df24624` üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile tarama görevi çalıştırılıp rapor ekrandan indirildi). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: MQTT contract ve şemalar değişmedi. HTTP'ye iki salt-okunur uç ve bir hata kodu eklendi (eklemeli; hiçbir uç, alan, WS tipi ya da hata kodu silinmedi/yeniden adlandırılmadı), UI_CONTRACT_FREEZE.md ve test_ui_contract.py aynı PR'da güncellendi. GROUND_SURVEY_UI.md gereği her raporda mod, UTC zamanlar, harita çerçevesi/coğrafi referans durumu, yazılım/sözleşme sürümü ve "Rover kanıtı arazi temizleme sertifikası değildir." cümlesi var; şüpheli noktalar "aday" yazılır, işaretsiz bölge için tehlikesiz denmez (testli). PDF için yeni Python paketi ya da font dosyası eklenmedi.
 - Doğrulama: backend 226 passed (bulut); frontend 145 passed + build (bulut). Bulut uçtan uca: Fake Rover'da 4 köşeli tarama tamamlandı; "Veri & Raporlar" -> "Görev raporu" PDF ve CSV indirildi (`gorev_raporu_<id8>_<zaman>.pdf/.csv`), PDF 2 sayfa, Türkçe harfler doğru (pdftotext ve göz kontrolü). Mac sonuçları PR açıklamasında.
 - Çalıştırılmayanlar: Gazebo ve fiziksel rover görevleriyle rapor (TURAN uyanınca); Excel/Preview'de Mac'te açma Zeynep'te.
-- Git teslimi: Branch feature/gs-report-export; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-report-export; PR #67 (merge edildi, 2026-12-04; Zeynep Mac'te gerçek görevle PDF indirdi).
 - Handoff ve bağımlılıklar: Yok (yalnız GS; sözleşme değişmedi).
 - Açık riskler ve TBD: Görevler bellekte (veritabanı TBD): backend yeniden başlarsa eski görevlerin raporu alınamaz, olay kaydı `events.jsonl`'de kalır. Olay bölümü son 500 olaydan seçilir. PDF fontu gömülü değil (standart Helvetica; her görüntüleyicide var).
 - Sonraki adım: PR merge; Gazebo görevinde rapor denemesi (TURAN uyanınca).

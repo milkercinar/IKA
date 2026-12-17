@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-17 - GS-MISSION-DB-001 Görevler kalıcı (SQLite)
+
+- Görevler, rapor verisi (komut, tarama sonucu, şüpheli noktalar) ve olaylar `ground_station/backend/logs/missions.sqlite3` dosyasında. Backend yeniden açılınca görev listesi ve eski görevlerin PDF/CSV raporu yerinde (TESLIM H3 kapandı). `GS_DB=off` eski davranış. Uçlar ve MQTT sözleşmesi değişmedi. backend 239 passed; frontend 145 passed + build; EXP_GCS_008 12/12 (bulut).
+
 ## 2026-12-04 - GS-REPORT-EXPORT-001 Görev raporu PDF/CSV
 
 - "Veri & Raporlar" -> "Görev raporu": görevi seç, PDF ya da CSV indir. Raporda künye (mod, UTC zaman, harita çerçevesi, coğrafi referans, yazılım ve sözleşme sürümü), görev özeti, tarama sonucu, şüpheli noktalar (aday) ve olaylar; her raporda "Rover kanıtı arazi temizleme sertifikası değildir." MQTT sözleşmesi değişmedi; iki salt-okunur HTTP ucu eklendi. backend 226 passed; frontend 145 passed + build (bulut).
