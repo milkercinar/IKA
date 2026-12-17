@@ -64,4 +64,26 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Koşu:** 2026-12-17 00:05:04 – 03:41:16, `bash ~/ika_r18_runs/nat028/run.sh` (`v06/chain16.sh`). Taban `9039646`, aday `e687d63`. Altyapı hatası yok, ikinci deneme yapılmadı.
+
+**P — eşli eğim:** taban **10/10**, aday **10/10**.
+- **P1 düştü.** Aday ≥ 8/10 koşulunu sağladı, ama taban hiç düşmediği için "adayın düşüşü ≤ tabanın düşüşü − 2" koşulu (0 ≤ −2) sağlanamaz. Aday bu örnekte `develop`'tan daha iyi değil.
+- Bilgi, `e_30deg_top`: 20 koşunun hepsinde hedef kontrollü bırakıldı (status 6). Araç 30° rampaya hiç çıkmadı (en yüksek z 0.00–0.14 m) ve 3.7–4.1 m kala durdu. Bitiş yerleri:
+  - taban: koridor (y ≈ 15.7) 6, batı köşe 2, doğu köşe 1, güney 1;
+  - aday: koridor 6, doğu köşe 3, güney 1.
+
+  v0.6'daki rampa tepesi sahte engel düşüşü iki tarafta da görülmedi.
+- `develop`'ın v0.6'daki 7/10'u ile buradaki 10/10'u arasındaki fark bu örnekte açıklanamadı. Eşik sürüm deneyinde (EXP_RELEASE_009, `slopes` ≥ 9/10) yeniden ölçülecek.
+
+**B — tarama gerilemesi (aday):** geçti, ama P1 düştüğü için karara etkisi yok.
+- `test_sim_survey` 2/3. 3. koşuda iki test düştü:
+  - `test_5_pillar_completed`: route-unreachable 1.4 m²;
+  - `test_6_box_small_completed`: `partial`, route-unreachable 3.6 m², unknown 0.0 m², 20 hedef düştü, 18 probe `hole_not_reached`.
+
+  Hiçbir koşuda "açık bilinmeyen alan" düşüşü yok. Küçük kutu koşusunun başında "backing 0.5 m out of a keep-out margin" için çalışan `backup`, "Collision Ahead - Exiting DriveOnHeading" ile hemen bitti.
+- `test_sim_survey_lidar` 3/3.
+- SURV014 geri çıkış izleri: `reverse_refused` 0. "stalled at … along its line" 13 / 22 / 11.
+
+**A ve W:** ön kayda göre koşulmadı.
+
+**Karar:** aday **alınmadı** (P1). `feature/nav-plane-max-quadric-r4` dalda kalır. Rampa tepesi sahte engeli yeniden görülürse dal tekrar değerlendirilir. Sıradaki adım: `develop` (`9039646`) ile EXP_RELEASE_009 ön kaydı.
