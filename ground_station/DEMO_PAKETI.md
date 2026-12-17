@@ -41,9 +41,14 @@ Bu sayfa Ground Station'ın bütün demo kanıtlarını **kaynağıyla** listele
 | 15 | EXP_GCS_006 uçtan uca demo, kullanıcı hataları, kesintiler, video | FAKE | 2026-12-02 | PASSED 46/46 | `workspaces/ground_station/experiments/EXP_GCS_006.md` |
 | 16 | EXP_GCS_007 Gateway adres ayarı, TLS + şifre, hareket kilidi | FAKE (fiziksel uç provası) | 2026-12-02 | PASSED 24/24 | `workspaces/ground_station/experiments/EXP_GCS_007.md` |
 | 17 | EXP_GCS_008 bağlantı kopması ekran kaydı (rover, broker, backend) | FAKE | 2026-12-17 | PASSED 12/12 (S7b: görev veritabanından geri geldi) | `workspaces/ground_station/experiments/EXP_GCS_008.md` + video (aşağıda) |
+| 18 | Görevler veritabanında: backend yeniden açılınca liste ve rapor aynı (CSV yalnız "Rapor zamanı" farklı) | FAKE | 2026-12-17 | Çalıştı | `EXP_GCS_008.md` (S7b), GS-MISSION-DB-001 |
+| 19 | Tarama geçmişi: 2 rota revizyonu, 18 nokta değişikliği saklandı, yeniden açılışta aynı | FAKE | 2026-12-17 | Çalıştı | `workspaces/ground_station/WORKLOG.md` (GS-SURVEY-HISTORY-001) |
+| 20 | Fake Rover'ın yeni 3 senaryosu backend ile canlı (22 kopya mesaj atıldı; "kısmen bitti", 18,8 m² düşük kaliteli; konum kaybı sonrası yeniden plan) | FAKE | 2026-12-17 | Çalıştı | `ros2_ws/src/rover_mock/standalone/README.md`, GS-FAKE-SCENARIOS-002 |
+| 21 | 3B haritada alan çizip tarama gönderme (4 köşe, 31,7 m²) | FAKE | 2026-12-17 | Çalıştı | GS-AREA-3D-001 |
+| 22 | EXP_GCS_009 komut yanıt süresi | FAKE (bulut) | 2026-12-17 | En yavaş 0,014 sn, öneri 10 | `workspaces/ground_station/experiments/EXP_GCS_009.md` |
 | — | Fiziksel rover ile herhangi bir Ground Station kanıtı | FİZİKSEL | — | **Yok** (W11–W13, güvenlik kabulü sonrası) | — |
 
-Gazebo tarafında hâlâ açık olanlar: Gazebo kamerası (Rover Core'da RTSP yayıncısı + VIDEO_TRANSPORT ADR'ı), EXP_GCS_005/006/008'in Gazebo tekrarı (TURAN uyanınca, aynı araçlar `GS_GATEWAY=gazebo` ile).
+Gazebo tarafında hâlâ açık olanlar: Gazebo kamerası (Rover Core'da RTSP yayıncısı + VIDEO_TRANSPORT ADR'ı), EXP_GCS_005/006/009'un Gazebo tekrarı (TURAN uyanınca tek komut: `uv run --project ground_station/backend python ground_station/tools/turan_day.py`; EXP_GCS_008 Gazebo'da tekrarlanmaz, TURAN'da hiçbir süreç durdurulmaz).
 
 ## Ekran kaydı (W13 ikinci satır)
 
@@ -55,4 +60,4 @@ Komut (depo kökünden, kendi broker/backend/ekranını boş portlarda açar, se
 
 ## Teslim klasörü
 
-`~/Desktop/TURAN_Ground_teslim/` (B betiği oluşturur): `kayit/` (yukarıdaki çıktı), `KULLANIM_KILAVUZU.md`, `TESLIM.md`, `DEMO_PAKETI.md`, `openapi.json`, `experiments/` (EXP_GCS_004–008 ve ham sonuçlar). Bu klasör ekiple paylaşılan demo paketidir; içindeki her dosyanın kaynağı bu sayfadadır.
+`~/Desktop/TURAN_Ground_teslim/` (B betiği oluşturur): `kayit/` (yukarıdaki çıktı), `KULLANIM_KILAVUZU.md`, `TESLIM.md`, `DEMO_PAKETI.md`, `openapi.json`, `experiments/` (EXP_GCS_004–009 ve ham sonuçlar). Bu klasör ekiple paylaşılan demo paketidir; içindeki her dosyanın kaynağı bu sayfadadır.

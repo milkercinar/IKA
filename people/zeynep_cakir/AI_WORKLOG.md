@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-17 — GS-DOG-LABEL-001 — Tespit panelinde "Köpek" etiketi (dog)
+## 2026-12-17 — GS-HANDOFF-UPDATE-001 — Teslim paketi yazılım dondurmasından önce güncellendi
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Belge değişikliklerini Zeynep Çakır yazdı. Zeynep Mac'te betikle uyguladı; betik EXP_GCS_008 ekran kaydını yeniden yaptı, teslim klasörünü ve zip'i Masaüstüne yazdı, PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "TURAN'ı açmaya daha var ama ilerlemem lazım". W14 teslim paketi (GS-HANDOFF-001, 2026-12-03) Aralık'taki 11 PR'dan sonra eskidi; 31 Aralık dondurmasından önce güncel olmalı.
+- Başlangıç durumu: TESLIM.md "2026-12 (W10 sonrası)", deneyler 004–008, test sayıları "W14 PR kaydında"; DEMO_PAKETI kanıt listesi 17. satırda bitiyordu.
+- Ayrıntılı yapılanlar: TESLIM.md: tarih, "1b. W14'ten sonra eklenenler" tablosu (#64–#75 ve bu turun PR'ları), EXP_GCS_009 satırı, bugünkü test sayıları, yeni araçlar. DEMO_PAKETI.md: kanıt 18–22 (veritabanı, tarama geçmişi, yeni Fake senaryoları, 3B alan çizme, EXP_GCS_009), Gazebo için `turan_day.py`. Kılavuz ekran turunda "Alan çiz". Betik: EXP_GCS_008 ekran kaydı yeniden, teslim klasörü (`~/Desktop/TURAN_Ground_teslim`, EXP_GCS_004–009) ve zip.
+- Değiştirilen/oluşturulan dosyalar: ground_station/TESLIM.md, DEMO_PAKETI.md, KULLANIM_KILAVUZU.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız belge. Kod, sözleşme ve şemalar değişmedi. Video ve resimler git'e girmez (boyut); teslim klasöründe.
+- Doğrulama: Bulut: belgeler denetlendi (validate_person_history, validate_team_workflow). Mac: EXP_GCS_008 ekran kaydı ve test sayıları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo kanıtlarının yenilenmesi (TURAN uyanınca `turan_day.py`).
+- Git teslimi: Branch feature/gs-handoff-update; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Teslim zip'i ekiple paylaşılır (Zeynep).
+- Açık riskler ve TBD: TESLIM H4, H5, H7–H11 açık (Rover Core, donanım, TURAN).
+- Sonraki adım: PR merge; TURAN uyanınca `turan_day.py` ve teslim paketine Gazebo satırları.
+
+## 2026-12-17 — GS-DOG-LABEL-001 — Tespit panelinde "Köpek" etiketi (dog)
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (GS-TURAN-DAY-001 sonrası develop üstünde). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,10 +35,10 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Yalnız ekran. Şema (`class_id` serbest metin), MQTT 1.2.0, HTTP/WS uçları değişmedi. Köpek tehlike ya da mayın dili kullanmaz.
 - Doğrulama: Bulut: frontend 149 passed + build. Mac sonuçları PR açıklamasında.
 - Çalıştırılmayanlar: Gerçek model çıktısıyla deneme (İlker'in `dog` sınıflı modeli henüz yok).
-- Git teslimi: Branch feature/gs-dog-label; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-dog-label; PR #77 (merge edildi, 2026-12-17).
 - Handoff ve bağımlılıklar: İlker modele `dog` ekler, `model_version` değişir; GS tarafında ek iş yok.
 - Açık riskler ve TBD: Yok.
-- Sonraki adım: PR merge; teslim paketini güncelle.
+- Sonraki adım: İlker'in `dog` sınıflı modeliyle canlı deneme.
 
 ## 2026-12-17 — GS-TURAN-DAY-001 — Gazebo tekrarları için tek komut ve yanıt süresi ölçümü (TESLIM H2, H11)
 
