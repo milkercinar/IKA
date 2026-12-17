@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-17 - GS-HANDOFF-UPDATE-001 Teslim paketi güncellemesi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (belgeler, betik). Zeynep Mac'te çalıştırdı.
+- Görev: `GS-HANDOFF-UPDATE-001`, branch `feature/gs-handoff-update`
+- Yapılanlar: TESLIM.md, DEMO_PAKETI.md, kılavuz; teslim klasörü + zip, EXP_GCS_008 kaydı yeniden. GS-DOG-LABEL-001 kaydı DONE.
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; TURAN uyanınca `turan_day.py`.
+
 ## 2026-12-17 - GS-DOG-LABEL-001 "Köpek" etiketi
 
 - İnsan sorumlu: Zeynep Çakır

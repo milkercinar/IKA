@@ -57,7 +57,7 @@ Sekmeler:
 |---|---|
 | Operasyon | Tek ekranda her şey: rover kartı, hızlı komutlar, ön kamera + tespitler, 2B harita + görev komutları, 3B harita, görev durumu, katmanlar, uyarılar |
 | Görev Planlama | Büyük harita, görev komutları, tarama paneli (şüpheli noktalar), görev listesi |
-| 3B Harita | Canlı 3B harita (roverdan 5 sn'de bir, `mapping/cloud`) ya da kayıtlı renkli örnek bulut; 2B ile aynı katmanlar (alan, rota, iz, şüpheli noktalar). "Canlı" yanında harita yaşı yazar; 15 sn'den eskiyse "bayat" ve noktalar soluk. Boş görünen yer haritalanmamış demektir, güvenli değildir. **Ölç** düğmesi: haritada noktalara tıklayarak mesafe ve alan ölçer (aşağıda) |
+| 3B Harita | Canlı 3B harita (roverdan 5 sn'de bir, `mapping/cloud`) ya da kayıtlı renkli örnek bulut; 2B ile aynı katmanlar (alan, rota, iz, şüpheli noktalar). "Canlı" yanında harita yaşı yazar; 15 sn'den eskiyse "bayat" ve noktalar soluk. Boş görünen yer haritalanmamış demektir, güvenli değildir. **Ölç** düğmesi: haritada noktalara tıklayarak mesafe ve alan ölçer; **Alan çiz**: tarama alanının köşelerini 3B haritada seçer (aşağıda). Sağda Görev komutları |
 | Modüller | Modül bilgisi (tanıma protokolü TBD) ve donanım teslim durumu (`config/hardware/bom.yaml`) |
 | Veri & Raporlar | **Görev raporu** (PDF / CSV indir), tam olay kaydı (filtre, CSV indir), görev geçmişi, bag kayıtları (CSV/Excel) |
 | Ayarlar | Bağlantı, Gateway, video, **veri kaynakları** listesi. Ayarlar ekrandan değiştirilmez |

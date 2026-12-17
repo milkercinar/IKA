@@ -1,5 +1,9 @@
 # Status - Ground Station
 
+## 2026-12-17 - GS-HANDOFF-UPDATE-001 Teslim paketi güncel
+
+- TESLIM.md (W14 sonrası eklenenler tablosu, EXP_GCS_009, bugünkü test sayıları), DEMO_PAKETI.md (kanıt 18–22), kılavuz; teslim klasörü ve zip yeniden üretildi, EXP_GCS_008 ekran kaydı yeniden yapıldı. GS-DOG-LABEL-001 merge edildi.
+
 ## 2026-12-17 - GS-DOG-LABEL-001 "Köpek" etiketi
 
 - Tespit panelinde `dog` "Köpek" (kendi `animal` türü, pembe); model sınıfı eklediğinde GS'de ek iş yok. Şema değişmedi. frontend 149 + build (bulut). GS-TURAN-DAY-001 merge edildi.

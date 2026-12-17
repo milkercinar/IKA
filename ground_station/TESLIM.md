@@ -1,7 +1,7 @@
 # TURAN Ground — Teslim paketi (W14)
 
 deadlines.pdf Ground W14: "UI/backend şeması, metrikler, açık hatalar ve kullanım kılavuzunu teslim et."
-Sahibi: Zeynep Çakır. Durum tarihi: 2026-12 (W10 yazılım dondurmasından sonra). Bu sayfa teslimin giriş noktasıdır.
+Sahibi: Zeynep Çakır. Durum tarihi: 2026-12-17 (31 Aralık yazılım dondurmasından önceki son güncelleme). Bu sayfa teslimin giriş noktasıdır.
 
 | Teslim | Dosya |
 |---|---|
@@ -11,7 +11,8 @@ Sahibi: Zeynep Çakır. Durum tarihi: 2026-12 (W10 yazılım dondurmasından son
 | UI sözleşmesi (dondurulmuş) | [UI_CONTRACT_FREEZE.md](UI_CONTRACT_FREEZE.md), `backend/tests/test_ui_contract.py` |
 | Rota ve gövde ayrıntısı | [backend/README.md](backend/README.md), ekran: [frontend/README.md](frontend/README.md) |
 | Gateway (Fake / Gazebo / fiziksel) | [gateways/README.md](gateways/README.md) |
-| Deney kayıtları | `workspaces/ground_station/experiments/EXP_GCS_004…008.md` + `raw/` |
+| Deney kayıtları | `workspaces/ground_station/experiments/EXP_GCS_004…009.md` + `raw/` |
+| Bu sürümde neler var | aşağıda 1b |
 
 ## 1. Mimari (kısa)
 
@@ -23,6 +24,25 @@ Kamera: MediaMTX WHEP (WebRTC) -> tarayıcı; video MQTT'ye girmez.
 
 - Sağlayıcı değişimi yalnız ayardır: `GS_GATEWAY=<ad>` -> `ground_station/gateways/<ad>.env`. Kod, rota ve ekran aynı kalır (EXP_GCS_003 backend yarısı, EXP_GCS_007).
 - Backend ROS/DDS kullanmaz. MQTT sözleşmesi ve şemalar Ground Station'ın değil, yalnız okunur (`compatibility/mqtt_contract.yaml`, `interfaces/schemas/`).
+
+## 1b. W14'ten sonra eklenenler (Aralık 2026)
+
+Hepsi UI sözleşmesine yalnız ekleme ya da yalnız ekran değişikliğidir; MQTT 1.2.0 ve şemalar değişmedi (ayrıntı `UI_CONTRACT_FREEZE.md` "Additive changes").
+
+| Görev | PR | Ne |
+|---|---|---|
+| GS-LIVE-MAP-001 | #64 | Canlı 3B harita (MQTT 1.2.0 `mapping_cloud`) |
+| GS-FAILURE-REASONS-001 | #65 | Başarısızlık sebepleri Türkçe; `backpack` "Sırt çantası" |
+| GS-MEASURE-3D-001 | #66 | 3B haritada mesafe ve alan ölçme (yalnız ekran) |
+| GS-REPORT-EXPORT-001 | #67 | Görev raporu PDF/CSV |
+| GS-MISSION-DB-001 | #71 | Görevler, rapor verisi ve olaylar SQLite'ta (H3 kapandı) |
+| GS-SMALL-FIXES-001 | #72 | `GS_NO_ANSWER_S` (H2), dışarıya açma koruması `GS_HTTP_REMOTE` (H4) |
+| GS-SURVEY-HISTORY-001 | #73 | Rota revizyonları ve şüpheli nokta geçmişi silinmeden; raporda iki bölüm |
+| GS-FAKE-SCENARIOS-002 | #74 | Fake Rover'da 8 senaryonun hepsi (gürültülü/çift mesaj, bozuk dedektör, konum kaybı eklendi); sağlık kodları Türkçe |
+| GS-AREA-3D-001 | #75 | Tarama alanını 3B haritada çizme |
+| GS-TURAN-DAY-001 | #76 | TURAN uyanınca Gazebo tekrarları tek komut (`tools/turan_day.py`), EXP_GCS_009 |
+| GS-DOG-LABEL-001 | #77 | Tespit panelinde `dog` = "Köpek" |
+| GS-HANDOFF-UPDATE-001 | bu PR | Bu sayfa, demo paketi, kılavuz ve teslim klasörü güncel |
 
 ## 2. UI/backend şeması
 
@@ -58,6 +78,7 @@ Hepsi kayıtlı eşiklerle, eşikler koşudan önce sabitlendi. Kaynak sütunu [
 | EXP_GCS_005 | FAKE, tek bilgisayar | Rover -> ekran gecikmesi, komut yanıtı, süreklilik | PASSED; rover -> WS p95 10.1 ms (A) / 9.6 ms (B nodelay), durdur -> cancelled p95 10.0 / 11.2 ms, 673 mesajda kayıp 0 |
 | EXP_GCS_006 | FAKE, tek bilgisayar | Uçtan uca demo, kullanıcı hataları, rover/broker kesintisi, video | PASSED 46/46 |
 | EXP_GCS_007 | FAKE (fiziksel uç provası) | Gateway adres ayarı, TLS + şifre, hareket kilidi, UI sözleşmesi | PASSED 24/24 |
+| EXP_GCS_009 | FAKE, tek bilgisayar (bulut) | Komut -> ilk yanıt süresi, `GS_NO_ANSWER_S` önerisi (H2) | Fake: en yavaş 0,014 sn -> öneri 10 (varsayılan). Gazebo: TURAN uyanınca `turan_day.py` |
 | EXP_GCS_008 | FAKE, tek bilgisayar | Bağlantı kopması operatör görünürlüğü, ekran kaydı | PASSED 12/12; rover/broker/backend kesintisi, dönüşü, unutulan görev (H1) ve backend yeniden açılınca görevin veritabanından gelmesi (H3, S7b) ekranda görüldü |
 
 Fiziksel rover ile ölçüm yoktur (W11–W13).
@@ -86,10 +107,10 @@ Bilinen ama hata olmayan davranışlar: aynı rover için iki backend aynı anda
 
 | Paket | Komut (klasörü) | Durum |
 |---|---|---|
-| Backend | `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked pytest -q` (`ground_station/backend`) | W14 PR kaydında |
-| Fake Rover | `uv run --locked pytest -q` (`ros2_ws/src/rover_mock/standalone`) | W14 PR kaydında |
-| Ekran | `npx vitest run` ve `npm run build` (`ground_station/frontend`) | W14 PR kaydında |
-| Demo araçları | `gs_e2e_check.py`, `gcs_latency.py`, `gateway_check.py`, `gs_screen_record.py` (`ground_station/tools`) | EXP kayıtlarında |
+| Backend | `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked pytest -q` (`ground_station/backend`) | 2026-12-17: 266 passed (bulut); Mac sayıları her PR'da |
+| Fake Rover | `uv run --locked pytest -q` (`ros2_ws/src/rover_mock/standalone`) | 2026-12-17: 50 passed (bulut ve Mac, #74) |
+| Ekran | `npx vitest run` ve `npm run build` (`ground_station/frontend`) | 2026-12-17: 149 passed + build (bulut) |
+| Demo araçları | `gs_e2e_check.py`, `gcs_latency.py`, `gateway_check.py`, `gs_screen_record.py`, `answer_time.py`, `turan_day.py` (`ground_station/tools`) | EXP kayıtlarında |
 
 ## 6. Sonraki sahip için
 
