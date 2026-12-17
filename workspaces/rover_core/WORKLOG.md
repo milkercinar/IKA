@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-17 21:11–22:24 - EXP_NAV_071 S aşaması; EXP_NAV_072 ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_071 S (21:09–22:21): `survey` 3/3; ahead 19/10/150. Koşu 3: pillar 111, box-small 35.
+- Geçmiş tarama koşuları (`surv012`/`surv013`/`surv014`/`v07`/`nat027`/`nat028`) test başına sayıldı: > 60 olan 3/26.
+- NAV_071 ara sonucu ve NAV_072 ön kaydı `cc999dc` (22:22:58; batarya c1 yeni başlamıştı). `nav072/run.sh` (tarama ×5), `nav072/chain19.sh` (PID 353096, NAV_071 `run.sh` 317331'i bekliyor).
+
 ## 2026-12-17 19:01–21:10 - EXP_NAV_070 sonucu (alınmadı); EXP_NAV_071 adayı ve ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

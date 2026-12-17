@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-17 21:10
+Son güncelleme: 2026-12-17 22:24
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-17 21:10
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-17 22:24):
+  - **EXP_NAV_071 alınmadı** (S2): tarama 3/3, ama bir koşuda "collision ahead" 150 (sınır 60).
+    - Sınır yanlış ayarlanmıştı: değişiklik olmayan 26 tarama koşusunun 3'ünde de patlama var (224, 395, 1166).
+  - **EXP_NAV_072** (ön kayıt `cc999dc`, E/B verisi yokken): aynı aday, taze tarama ×5 (≥ 4/5, > 60 olan koşu ≤ 1). E ve B olarak EXP_NAV_071'in şu an koşan batarya ve gerileme aşamaları sayılır. Kuyruk `nav072/chain19.sh`.
 - Güncel (2026-12-17 21:10):
   - **EXP_NAV_070 alınmadı:** tarama 3/3 ("collision ahead" 24/11/23), ama batarya G1 14/18. "İki uç da zayıf" koşulu plato üstündeki açıklıkları yine kapattı. B aşaması 21:09'da durduruldu (yalnız bilgi).
   - **EXP_NAV_071** (ön kayıt `f2fddf2`, aday `feature/nav-narrow-edge-band` `995d892`): EXP_NAV_069'un kuralı yalnız kenar bandında. Ayakta değil + serbest zeminle aynı seviye + 0.8 m içinde 0.5 m düşüş varsa sınır sayılmaz; düz alanda değişiklik yok. Çevrimdışı rampa 0.6–0.8 → 1.2 m; dağ kapanmaları 1223 → 832 (069: 627). 21:09'da başladı.

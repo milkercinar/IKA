@@ -53,7 +53,7 @@
 
 ## Sonuç
 
-### Ara sonuç: S aşaması (2026-12-17 22:21 bitti; bu not 22:23'te, batarya verisi yokken yazıldı)
+### Ara sonuç: S aşaması (2026-12-17 22:21 bitti; bu not 22:22'de (commit zamanı), batarya verisi yokken yazıldı)
 
 **Karar: aday alınmadı** (S2 düştü). E ve B aşamaları sürüyor; verileri EXP_NAV_072'ye kanıt olarak geçiyor (oraya bak).
 

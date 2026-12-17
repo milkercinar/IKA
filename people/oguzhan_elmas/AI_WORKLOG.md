@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-17 21:11–22:24 - Üçüncü aday taramada yanlış ayarlı bir eşiğe takıldı; aynı kod taze koşularla EXP_NAV_072'de
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_071 bataryası koşuyor; EXP_NAV_072 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bir ölçüt bile düşerse, düzelene kadar devam et".
+- İstek ve kapsam: plato düzeltmesinin üçüncü adayını sınamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `5a3498b`.
+- Ayrıntılı yapılanlar:
+  - Tarama 3/3 geçti. Ama bir koşuda "collision ahead" 150 kez görüldü; benim koyduğum sınır 60'tı.
+  - Geçmişe bakınca sınırın yanlış olduğu çıktı: düzeltme olmayan koşularda da 26'da 3 kez bu tür patlama var. Kuralı geriye dönük değiştirmedim; aday bu deneyde alınmadı.
+  - Aynı kodu yeni bir deneyde, 5 taze tarama koşusu ve geçmişe göre ayarlanmış bir sınırla sınayacağım. Batarya ve gerileme sonuçları henüz gelmeden, onları da bu deneyin kanıtı olarak ön kayda yazdım.
+- Değiştirilen/oluşturulan dosyalar: `EXP_NAV_071.md` (ara sonuç), `EXP_NAV_072.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Repo dışı: `~/ika_r18_runs/nav072/run.sh`, `~/ika_r18_runs/nav072/chain19.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: 3 tarama koşusu; geçmiş 26 koşunun sayımı.
+- Çalıştırılmayanlar: NAV_071 E/B (koşuyor), NAV_072 (kuyrukta).
+- Git teslimi: `cc999dc` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: aynı kodun ikinci tarama sınavı. Yanlılığı azaltmak için koşu sayısı 5'e çıkarıldı.
+- Sonraki adım: NAV_071 E/B + NAV_072 S → geçerse `develop` → EXP_RELEASE_010.
+
 ## 2026-12-17 19:01–21:10 - Plato düzeltmesi ikinci deneme alınmadı; üçüncü aday EXP_NAV_071 başladı
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_071 koşuyor).

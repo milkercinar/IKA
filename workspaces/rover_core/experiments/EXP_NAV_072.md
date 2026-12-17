@@ -25,7 +25,7 @@
 - E: G1 ≥ 17/18, G2 9/9, G3, L1;
 - B: dağ ×10 ≥ 9/10, çukur ×5 5/5, yaklaşma ×3 3/3, eğim ×5 ≥ 4/5, tehlike `PASSED`, `ramp_over` 2/2.
 
-Bu not yazılırken (22:23) E'nin ilk bataryası yeni başlamıştı; E ve B'den hiçbir sonuç görülmemişti.
+Bu not yazılırken (22:22, commit zamanı) E'nin ilk bataryası yeni başlamıştı; E ve B'den hiçbir sonuç görülmemişti.
 
 **Karar:**
 - S, E ve B geçerse aday `develop`'a girer (doğrulayıcılar 6/6), ardından EXP_RELEASE_010.
