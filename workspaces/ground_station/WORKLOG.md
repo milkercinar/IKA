@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-17 - GS-SURVEY-HISTORY-001 Rota ve şüpheli nokta geçmişi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-SURVEY-HISTORY-001`, branch `feature/gs-survey-history`
+- Yapılanlar: `revisions` tablosu (yalnız ekleme, tablo sürümü 2), `state.py` rota/nokta revizyonları, raporda iki bölüm, `test_survey_history.py`. GS-SMALL-FIXES-001 kaydı DONE (PR #72). backend 260 passed (bulut).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; Fake Rover eksik senaryolar.
+
 ## 2026-12-17 - GS-SMALL-FIXES-001 TESLIM H2 ve H4
 
 - İnsan sorumlu: Zeynep Çakır

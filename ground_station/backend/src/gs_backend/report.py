@@ -42,6 +42,8 @@ SOURCE_TEXT = {
     "physical": "Fiziksel araç",
     "unknown": "bilinmiyor",
 }
+CHANGE_TEXT = {"new": "ilk bildirim", "revised": "güncellendi", "dropped": "listeden çıktı",
+               "back": "yeniden listede"}
 LEVEL_TEXT = {"info": "bilgi", "warn": "uyarı", "error": "hata"}
 AREA_LABELS = (
     ("requested", "İstenen alan"),
@@ -109,6 +111,26 @@ def polygon_area(points: list[dict]) -> float:
         q = points[(i + 1) % len(points)]
         total += p["x_m"] * q["y_m"] - q["x_m"] * p["y_m"]
     return abs(total) / 2
+
+
+def history_summary(changes: list[dict], step: float = 0.10) -> list[dict]:
+    """The report shows each point's first report, every leave/return, every confidence move
+    of at least `step` and its last state; small position wiggles stay in the database only."""
+    last_shown: dict[str, float] = {}
+    last_index = {h["anomaly_id"]: i for i, h in enumerate(changes)}
+    shown = []
+    for i, h in enumerate(changes):
+        aid = h["anomaly_id"]
+        keep = (h["change"] != "revised" or aid not in last_shown
+                or abs(h["confidence"] - last_shown[aid]) >= step - 1e-9 or last_index[aid] == i)
+        if keep:
+            shown.append(h)
+            last_shown[aid] = h["confidence"]
+    return shown
+
+
+def path_length(points: list[dict]) -> float:
+    return sum(math.dist((a["x_m"], a["y_m"]), (b["x_m"], b["y_m"])) for a, b in zip(points, points[1:]))
 
 
 def polygon_perimeter(points: list[dict]) -> float:
@@ -250,6 +272,34 @@ def build_report(record: dict, events: list[dict], meta: dict) -> dict:
                 for a in anomalies
             ],
             "empty": "Rover bu görev için şüpheli nokta bildirmedi (bu, bölgenin tehlikesiz olduğu anlamına gelmez).",
+        })
+
+    history = record.get("history") or []
+    routes = [h for h in history if h["kind"] == "route"]
+    if routes:
+        sections.append({
+            "title": "Rota revizyonları (aday rota, güvenlik sertifikası değil)",
+            "columns": ["Revizyon", "Zaman (UTC)", "Nokta", "Uzunluk (m)"],
+            "widths": [0.16, 0.36, 0.16, 0.32],
+            "rows": [
+                [str(h["route_revision"]), utc_text(h.get("rover_time") or h["received_at"])[:19],
+                 str(len(h["points"])), num(path_length(h["points"]))]
+                for h in routes
+            ],
+        })
+    changes = [h for h in history if h["kind"] == "anomaly"]
+    if changes:
+        shown = history_summary(changes)
+        sections.append({
+            "title": f"Şüpheli nokta geçmişi ({len(shown)}/{len(changes)} değişiklik; tamamı veritabanında, silinmez)",
+            "columns": ["Zaman (UTC)", "Kimlik", "Değişiklik", "x (m)", "y (m)", "± (m)", "Güven"],
+            "widths": [0.2, 0.2, 0.2, 0.1, 0.1, 0.1, 0.1],
+            "rows": [
+                [utc_text(h.get("rover_time") or h["received_at"])[:19], h["anomaly_id"],
+                 CHANGE_TEXT.get(h["change"], h["change"]), num(h["x_m"], 2), num(h["y_m"], 2),
+                 num(h["uncertainty_m"], 2), f"%{num(h['confidence'] * 100, 0)}"]
+                for h in shown
+            ],
         })
 
     chosen = mission_events(events, mission)

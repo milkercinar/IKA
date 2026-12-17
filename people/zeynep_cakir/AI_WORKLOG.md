@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-17 — GS-SMALL-FIXES-001 — TESLIM H2 (yanıt yok süresi) ve H4 (dışarıya açma koruması)
+## 2026-12-17 — GS-SURVEY-HISTORY-001 — Rota revizyonları ve şüpheli nokta geçmişi (silinmeyen kayıt)
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR #72 sonrası develop üstünde; bulutta mosquitto + Fake Rover `repeated_anomaly` + backend ile tarama, backend'i yeniden başlatma). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "TURAN'sız yapabildiklerimizden devam". GROUND_SURVEY_UI.md "Persistence": rota revizyonları ve şüpheli nokta revizyonları saklanmalı, güven değişince eski kayıt ezilmemeli/silinmemeli. MQTT sözleşmesi değişmez.
+- Başlangıç durumu: develop, PR #72 sonrası. Veritabanında (GS-MISSION-DB-001) her şüpheli noktanın yalnız son hali vardı; `navigation/survey_route` hiç saklanmıyordu. Olay kaydı yalnız büyük değişiklikleri (güven ≥ 10 puan) yazıyordu.
+- Ayrıntılı yapılanlar: (1) `store.py`: `revisions` tablosu (yalnız ekleme), tablo sürümü 2; sürüm 1 dosya açılışta yerinde yükseltilir. (2) `state.py`: yeni `route_revision` geldiğinde bir `route` satırı; şüpheli nokta ilk bildirildiğinde, yeri/belirsizliği/güveni değiştiğinde, listeden çıktığında ya da döndüğünde bir `anomaly` satırı (`observation_count` artışı tek başına revizyon sayılmaz). Açılışta geçmiş geri okunur; retained kopyalar yeni satır eklemez. (3) `report.py`: "Rota revizyonları" (no, zaman, nokta sayısı, uzunluk) ve "Şüpheli nokta geçmişi" bölümleri; geçmişin özeti raporda (ilk bildirim, liste değişiklikleri, ≥ 10 puanlık güven değişimleri, son hal), tamamı veritabanında; başlık kaçının gösterildiğini yazar. (4) Belgeler: backend README, UI_CONTRACT_FREEZE (eklemeli not), kılavuz.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/store.py, state.py, report.py; ground_station/backend/tests/test_survey_history.py (yeni); ground_station/backend/README.md; ground_station/UI_CONTRACT_FREEZE.md, KULLANIM_KILAVUZU.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: MQTT 1.2.0 ve şemalar değişmedi. HTTP/WS uçları, alanlar ve hata kodları değişmedi; raporda iki yeni bölüm. Geçmiş satırları hiçbir zaman değiştirilmez/silinmez. Rota "aday rota, güvenlik sertifikası değil" diye adlandırılır (şemadaki `classification`).
+- Doğrulama: Bulut: backend 260 passed (mosquitto ile). Canlı: Fake Rover `repeated_anomaly`, 10×8 m tarama: 2 rota revizyonu, 1 şüpheli noktanın 18 değişikliği saklandı; raporda 5'i gösterildi; backend yeniden başlatılınca satır sayısı aynı kaldı (18/2), PDF'te iki bölüm okunuyor. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo'nun gerçek rota revizyonlarıyla deneme (TURAN uyanınca).
+- Git teslimi: Branch feature/gs-survey-history; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Yok.
+- Açık riskler ve TBD: Uzun taramada nokta başına çok satır olabilir (her geçişte küçük konum değişimi); veritabanı için sorun değil, rapor özet gösterir.
+- Sonraki adım: PR merge; Fake Rover'a eksik tarama senaryoları.
+
+## 2026-12-17 — GS-SMALL-FIXES-001 — TESLIM H2 (yanıt yok süresi) ve H4 (dışarıya açma koruması)
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR #71 üstünde, bulutta). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: MQTT ve şemalar değişmedi. HTTP/WS uçları, alanlar ve hata kodları değişmedi (`no_answer_after_s` alanı aynı anlamda). İki yeni yapılandırma anahtarı (`GS_*` ailesi): `GS_NO_ANSWER_S`, `GS_HTTP_REMOTE`. UI_CONTRACT_FREEZE.md'ye aynı PR'da yazıldı. H4 tam kapanmadı: giriş/rol hâlâ TBD; yalnız kazara dışarıya açma engellendi.
 - Doğrulama: Bulut: backend 255 passed (mosquitto ile); frontend değişmedi. Mac sonuçları PR açıklamasında.
 - Çalıştırılmayanlar: Gazebo'da gerçek yanıt süresi ölçümü (TURAN uyanınca; o zaman `GS_NO_ANSWER_S` değeri seçilecek).
-- Git teslimi: Branch feature/gs-small-fixes; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-small-fixes; PR #72 (merge edildi, 2026-12-17). Mac: backend 253 passed + 2 skipped; koruma denemesi Türkçe mesajla durdu.
 - Handoff ve bağımlılıklar: Yok.
 - Açık riskler ve TBD: Giriş/rol (H4) tasarımı; Gazebo için `GS_NO_ANSWER_S` değeri.
 - Sonraki adım: PR merge; TURAN uyanınca Gazebo tekrarları (H2 değeri, H11).
