@@ -57,4 +57,26 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Koşu:** 2026-12-17 14:40:54 – 18:53:47, `nav069/run.sh dbd87b2`. Altyapı hatası yok.
+
+**Karar: aday alınmadı** (B `test_sim_survey` 1/3 < 2/3).
+
+| Ölçüt | Sonuç | Eşik | |
+|---|---|---|---|
+| E batarya ×3 | G1 **18/18**, G2 9/9, G3 geçti, L1 geçti (medyan 0.12/0.12/0.10, p95 0.28/0.26/0.23 m) | G1 ≥ 17/18 … | geçti |
+| `mountain` ×10 | 10/10 | ≥ 9/10 | geçti |
+| `negative` ×5 | 5/5 | 5/5 | geçti |
+| `hazard_approach` ×3 | 3/3 | 3/3 | geçti |
+| `slopes` ×5 | 5/5 | ≥ 4/5 | geçti |
+| `survey` ×3 | **1/3** | ≥ 2/3 | **düştü** |
+| `hazard` ×1, `ramp_over` ×2 | geçti, 2/2 | — | geçti |
+
+- **Batarya:** üç koşuda da B7 (plato ortası) ve eve dönüş tamamlandı; araç her seferinde erişim rampasını kullandı. Kök neden tanısı doğrulandı.
+- **Tarama düşüşleri:**
+  - koşu 1: `test_5_pillar` `partial`, route-unreachable 1.2 m², 12 hedef düştü;
+  - koşu 2: `test_6_box_small` `partial`, route-unreachable 0.5 m².
+  - Bunlar "geri çıkamadı" (`reverse_refused`) türünden değil (0).
+  - RPP "collision ahead" sayısı aday koşularında 488 / 92 / 20. `develop` tarama koşularında (SURV014 ×6, EXP_RELEASE_009 ×3) 12–34.
+  - Planlayıcı, dolgulu gövdenin geçemeyeceği açıklıklardan rota çiziyor ve denetleyici ağızda reddediyor. Dar geçit kuralının (EXP_NAV_053) önlediği tür bu.
+- **Muhtemel mekanizma** (tarama alanında döküm yok, kanıt değil): düz alanda direk ya da kutu ile ayakta olmayan sahte engel kümeleri arasındaki dar aralık artık kapanmıyor. Kümeler ölümcül kalıyor, aralık gövdeye dar.
+- **Sonraki aday (EXP_NAV_070):** bir koşu ya da çift, ancak **iki ucu da** "ayakta değil ve serbest zeminle aynı seviyede" ise açık kalsın. Rampada iki kenar da böyle; direk, ağaç ya da kaya tarafı olan aralıklar eskisi gibi kapanır.
