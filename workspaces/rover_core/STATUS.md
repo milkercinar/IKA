@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-17 03:43
+Son güncelleme: 2026-12-17 11:58
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,14 @@ Son güncelleme: 2026-12-17 03:43
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-17 11:58):
+  - **EXP_RELEASE_009 ara durum:** şu ana kadar düşen ölçüt yok.
+    - 1. aşama: `slopes` 9/10 (koşu 5: 25° platformun doğu rampası dibinde arkada ölümcül hücre, `e_30` 8.0 m), öteki beşi 10/10.
+    - Tam kabul 20/20; GS backend `PASSED`.
+    - 3. aşama: `negative` 10/10, `survey_lidar` 10/10, `survey` 2/2, hendek zarfla 3/3, yaklaşma 5/5, `ramp_over` 2/2.
+    - Bilgi: kaçış 2/2; `grass` düştü (dönüş 17 m kala, bilinen ot/engel konusu).
+    - Batarya c1: 5 görev tamamlandı, eve dönüş tamam. c2, c3 ve rampa sürüyor.
+  - Sahip 06:45 ve 06:46: liste bütün ölçütleri geçerse `main` ve `sim-v0.6` etiketi sorulmadan konacak. Düşerse düzeltilip yeni ön kayıtlı listeyle tekrarlanacak (`EXP_RELEASE_009.md` ekleri).
 - Güncel (2026-12-17 03:43):
   - **NAT_028 alınmadı** (`a2efbb1`): `slopes` taban (`develop` `9039646`) 10/10, aday (`e687d63`) 10/10. P1 düştü: taban hiç düşmediği için aday "en az 2 düşüş daha az" koşulunu sağlayamaz. Rampa tepesi sahte engeli iki tarafta da görülmedi; `e_30` hedefi 20 koşunun hepsinde kontrollü bırakıldı.
   - B (bilgi): adayla tarama 2/3; koşu 3'te küçük kutu `partial` (route-unreachable 3.6 m², unknown 0). Lidar 3/3. A ve W koşulmadı.

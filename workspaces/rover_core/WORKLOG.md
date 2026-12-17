@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-12-17 03:44–11:58 - EXP_RELEASE_009 ara durum; sahibin terfi onayı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Sahip 06:45 "sürüm başarılıysa maini ilerletebilirsin ... izin verdim sana", 06:46 "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin". Ön kayda eklendi (`8a43a7c`, `40af1d4`).
+- s1 07:09: `slopes` 9/10 (koşu 5 FAILED: EscapeBackUp "newly covered lethal ... behind" harita (12.2, 3.8), araç 25° doğu rampa dibinde), `mountain`, `rough`, `slippery`, `plain`, `mapping` 10/10.
+- s2 08:11: 20/20. s3 11:34: `negative` 10, `survey_lidar` 10, `survey` 2, `ditch` zarf 3/3 (7.90 / 7.81 / 7.85), yaklaşma 5, `ramp_over` 2, kaçış 2, `grass` 0/1 (bilgi). s4 GS backend `PASSED`.
+- Batarya c1 11:58: 5 tamamlandı, eve dönüş tamam.
+- NAT_028 B koşu 3 incelendi: pillar'da `inert_04` keep-out'u yayımlanırken gövde bölgede kaldı; önde keep-out, arkada ölümcül hücre (0.08, −7.83). Kalan bütün hedefler reddedildi, box-small da bu yüzden düştü. Son iki günün tarama koşularında tek örnek.
+
 ## 2026-12-17 00:05–03:43 - NAT_028 alınmadı; EXP_RELEASE_009 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas

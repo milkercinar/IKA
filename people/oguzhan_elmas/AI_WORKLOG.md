@@ -4,6 +4,34 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-17 03:44–11:58 - Sürüm listesi EXP_RELEASE_009: şu ana kadar her ölçüt geçti; terfi onayın kaydedildi
+
+- Kayıt durumu: IN_PROGRESS (batarya c2/c3 ve rampa sürüyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar:
+  - "sürüm başarılıysa maini ilerletebilirsin, benden izin bekleme, izin verdim sana";
+  - "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin";
+  - "tamam devam et durmadan".
+- İstek ve kapsam: `sim-v0.6` sürüm listesini koşmak; geçerse `main` + etiket, düşerse düzeltip yeni listeyle tekrar. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `2fa22bc`; liste 03:43'te başlamıştı.
+- Ayrıntılı yapılanlar:
+  - Onayların sürüm ön kaydına ek olarak yazıldı, ölçütler değişmedi.
+  - Parkurlar: eğim 9/10 (eşik 9/10), öteki beş parkur 10/10.
+  - Tam kabul 20/20; yer istasyonu arka ucu geçti.
+  - Çukur, LiDAR kaybı, tarama, hendek, yaklaşma ve rampa üstü testlerinin hepsi geçti.
+  - Bilgi testleri: ot testi düştü (bilinen konu).
+  - Batarya görevinin ilk koşusu tamam.
+  - Eğimdeki tek düşüş: araç 25° platformun rampa dibinde, haritada arkasında görünen engel hücresi yüzünden geri çıkamadı. v0.6'daki bir düşüşle aynı tür.
+- Değiştirilen/oluşturulan dosyalar: `EXP_RELEASE_009.md` (sahip kararları), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: terfi yetkisi sahipten (kayıtlı). Kod, contract ve eşikler değişmedi.
+- Doğrulama: yaklaşık 95 sim koşusu (aşama 1–4) ve batarya c1.
+- Çalıştırılmayanlar: batarya c2/c3, rampa sondası ve doğal araziler (sırada).
+- Git teslimi: `8a43a7c`, `40af1d4` ve bu kayıt `develop`'ta. `main`'e henüz dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: rampa dibi sahte engeli 10 koşuda 1 kez görülüyor.
+- Sonraki adım: 5. aşama değerlendirmesi → hepsi geçerse `main` + `sim-v0.6`.
+
 ## 2026-12-17 00:05–03:43 - NAT_028 sonucu: alınmadı (develop eğimde 10/10); sürüm listesi EXP_RELEASE_009 başladı
 
 - Kayıt durumu: IN_PROGRESS (EXP_RELEASE_009 koşuyor).

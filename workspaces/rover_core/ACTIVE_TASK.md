@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-17 03:43 — NAT_028 alınmadı; EXP_RELEASE_009 (sürüm listesi) koşuyor
+- Son güncelleme: 2026-12-17 11:58 — EXP_RELEASE_009 batarya aşamasında; düşen ölçüt yok
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,14 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-17 11:58):
+  - **EXP_RELEASE_009 ara durum:** şu ana kadar düşen ölçüt yok.
+    - 1. aşama: `slopes` 9/10 (koşu 5: 25° platformun doğu rampası dibinde arkada ölümcül hücre, `e_30` 8.0 m), öteki beşi 10/10.
+    - Tam kabul 20/20; GS backend `PASSED`.
+    - 3. aşama: `negative` 10/10, `survey_lidar` 10/10, `survey` 2/2, hendek zarfla 3/3, yaklaşma 5/5, `ramp_over` 2/2.
+    - Bilgi: kaçış 2/2; `grass` düştü (dönüş 17 m kala, bilinen ot/engel konusu).
+    - Batarya c1: 5 görev tamamlandı, eve dönüş tamam. c2, c3 ve rampa sürüyor.
+  - Sahip 06:45 ve 06:46: liste bütün ölçütleri geçerse `main` ve `sim-v0.6` etiketi sorulmadan konacak. Düşerse düzeltilip yeni ön kayıtlı listeyle tekrarlanacak (`EXP_RELEASE_009.md` ekleri).
 - Güncel (2026-12-17 03:43):
   - **NAT_028 alınmadı** (`a2efbb1`): `slopes` taban (`develop` `9039646`) 10/10, aday (`e687d63`) 10/10. P1 düştü: taban hiç düşmediği için aday "en az 2 düşüş daha az" koşulunu sağlayamaz. Rampa tepesi sahte engeli iki tarafta da görülmedi; `e_30` hedefi 20 koşunun hepsinde kontrollü bırakıldı.
   - B (bilgi): adayla tarama 2/3; koşu 3'te küçük kutu `partial` (route-unreachable 3.6 m², unknown 0). Lidar 3/3. A ve W koşulmadı.
