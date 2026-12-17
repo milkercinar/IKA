@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-17 19:01–21:10 - Plato düzeltmesi ikinci deneme alınmadı; üçüncü aday EXP_NAV_071 başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_071 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bir ölçüt bile düşerse, düzelene kadar devam et".
+- İstek ve kapsam: plato rampası düzeltmesinin taramayı bozmayan biçimini bulmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `b2c45cd`; EXP_NAV_070 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - İkinci aday taramayı bozmadı (3/3), ama bataryada plato üstündeki açıklıkları yine kapattı (14/18). Alınmadı.
+  - Üçüncü aday ilk adayın kuralını (batarya 18/18) yalnız gerçek kenarların yanındaki sahte bantta uyguluyor. Kenar: 0.8 m içinde 0.5 m'lik düşüş. Düz tarama alanında böyle kenar olmadığı için orada davranış eskisiyle aynı.
+  - Önce tarama, sonra batarya, sonra gerilemeler koşuyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_navigation/scripts/terrain_hazards.py`, `ros2_ws/src/rover_navigation/scripts/map_projection.py`, `ros2_ws/src/rover_navigation/config/map_projection.yaml`, `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`.
+  - Kayıt: `EXP_NAV_070.md` (sonuç), `EXP_NAV_071.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: contract ve eşikler değişmedi.
+- Doğrulama: NAV_070 6 sim koşusu (3 tarama + 3 batarya), dağ 1. NAV_071 için `rover_navigation` 98/98, doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAV_070 gerilemeleri (batarya düştüğü için durduruldu).
+- Git teslimi: `f2fddf2` ve bu kayıt `develop`'ta; aday `995d892` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: rampa üstünde dönüşün kenar bandına değmesi (ADR gerektirir).
+- Sonraki adım: NAV_071 → geçerse `develop` → EXP_RELEASE_010.
+
 ## 2026-12-17 14:42–19:00 - Plato düzeltmesi ilk deneme: batarya tam geçti ama tarama bozuldu; ikinci aday EXP_NAV_070
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_070 koşuyor).

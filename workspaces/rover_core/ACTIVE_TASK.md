@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-17 19:00 — EXP_NAV_069 alınmadı (tarama); EXP_NAV_070 koşuyor
+- Son güncelleme: 2026-12-17 21:10 — EXP_NAV_070 alınmadı (batarya); EXP_NAV_071 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,9 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-17 21:10):
+  - **EXP_NAV_070 alınmadı:** tarama 3/3 ("collision ahead" 24/11/23), ama batarya G1 14/18. "İki uç da zayıf" koşulu plato üstündeki açıklıkları yine kapattı. B aşaması 21:09'da durduruldu (yalnız bilgi).
+  - **EXP_NAV_071** (ön kayıt `f2fddf2`, aday `feature/nav-narrow-edge-band` `995d892`): EXP_NAV_069'un kuralı yalnız kenar bandında. Ayakta değil + serbest zeminle aynı seviye + 0.8 m içinde 0.5 m düşüş varsa sınır sayılmaz; düz alanda değişiklik yok. Çevrimdışı rampa 0.6–0.8 → 1.2 m; dağ kapanmaları 1223 → 832 (069: 627). 21:09'da başladı.
 - Güncel (2026-12-17 19:00):
   - **EXP_NAV_069 alınmadı** (`81a3078`): batarya **18/18** (kök neden doğrulandı); dağ 10/10, çukur 5/5, yaklaşma 3/3, eğim 5/5, tehlike, `ramp_over` 2/2 geçti. Ama `survey` 1/3: direk/kutu yanındaki dar aralıklar açıldı, "collision ahead" 488 / 92 (develop 12–34).
   - **EXP_NAV_070** (ön kayıt `d79abcf`, aday `feature/nav-narrow-weak-ends` `1a16646`): açıklık yalnız iki ucu da zayıf (ayakta değil + serbest zeminle aynı seviye) ise açık kalır; bir ucu ayaktaysa eskisi gibi kapanır. Çevrimdışı rampa 0.6–0.8 → 1.2 m. Önce tarama ×3 (+ "collision ahead" ≤ 60), sonra batarya ×3 ve gerilemeler. 18:59'da başladı.

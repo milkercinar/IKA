@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-17 19:01–21:10 - EXP_NAV_070 sonucu (alınmadı); EXP_NAV_071 adayı ve ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_070: S 3/3 (ahead 24/11/23), E G1 14/18 (c1 B1/B2; c3 plato üstünde B7 + ev). B dağ 1/1 sonra durduruldu: `run.sh` 252685 ve `run_sim_repeats` süreçleri, ardından sim süreçleri tam PID'lerle.
+- NAV_071 `IKA-wt-tilt` `feature/nav-narrow-edge-band` `995d892`: NAV_069 kodu + `th.near_drop`; `narrow_passage_edge_drop_radius_m` 0.8, `narrow_passage_edge_drop_m` 0.5. `rover_navigation` 98/98, doğrulayıcılar 6/6.
+- `narrow_cmp.py edge`: düşüş eşiği 0.2 / 0.5 / 0.7 m → dağ 635 / 832 / 902; 069 eşdeğeri 627.
+- Sonuç + ön kayıt `f2fddf2`; `nav071/run.sh 995d892` 21:09 (`run.sh` PID 317331).
+
 ## 2026-12-17 14:42–19:00 - EXP_NAV_069 sonucu (alınmadı); EXP_NAV_070 adayı ve ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas
