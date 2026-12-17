@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-17 - GS-DOG-LABEL-001 "Köpek" etiketi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-DOG-LABEL-001`, branch `feature/gs-dog-label`
+- Yapılanlar: `detections.ts` dog -> Köpek (`animal`), renkler (`styles.css`, `scene3d.ts`), test; README, FREEZE notu, AI HANDOFF'a not. GS-TURAN-DAY-001 kaydı DONE. frontend 149 + build (bulut).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; teslim paketini güncelle.
+
 ## 2026-12-17 - GS-TURAN-DAY-001 TURAN günü aracı
 
 - İnsan sorumlu: Zeynep Çakır

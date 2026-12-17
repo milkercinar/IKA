@@ -32,7 +32,7 @@ Behaviour rules:
 
 ## v0.4 scope: AI detections and 3D colored cloud (GS-PERCEPTION-VIEW-001, W07)
 
-- Detection panel (`src/detections.ts`, `src/DetectionPanel.tsx`) shows `perception/detections` 1.0.0: a small 16:9 camera frame with the boxes (`bbox_px`) and one row per object with confidence. Classes: `person` İnsan, `car` Araba, `truck` Kamyon, `backpack` **Sırt çantası** (marker kind, own teal colour; never shown as mine or hazard). In a simulated run (Fake / Gazebo) it reads "Sırt çantası (test işaret nesnesi)", because there the bag is our harmless test object; with a physical rover only "Sırt çantası", so a real bag in the field is not taken for the test object (İlker, 2026-12-03). Unknown classes are shown by their id with "tanımsız sınıf".
+- Detection panel (`src/detections.ts`, `src/DetectionPanel.tsx`) shows `perception/detections` 1.0.0: a small 16:9 camera frame with the boxes (`bbox_px`) and one row per object with confidence. Classes: `person` İnsan, `car` Araba, `truck` Kamyon, `backpack` **Sırt çantası** (marker kind, own teal colour; never shown as mine or hazard). In a simulated run (Fake / Gazebo) it reads "Sırt çantası (test işaret nesnesi)", because there the bag is our harmless test object; with a physical rover only "Sırt çantası", so a real bag in the field is not taken for the test object (İlker, 2026-12-03). `dog` **Köpek** (own `animal` kind, pink; GS-DOG-LABEL-001, ready before the model has the class). Unknown classes are shown by their id with "tanımsız sınıf".
 - An empty `detections` list shows "Şu an tespit yok"; no message for 3 s shows "Tespit yayını yok" and hides old boxes.
 - One-frame false alarms: an object is "doğrulandı" only when its class is in at least 2 of the last 3 messages (`CONFIRM_MIN`, `CONFIRM_FRAMES`); otherwise it is drawn faded and dashed as "doğrulanıyor". Display rule only, not a safety decision. The sample's single `truck` stays unconfirmed.
 - "simulated" badge on detections and on the 3D view unless `telemetry_status.runtime_mode` is `real`. Model and dataset versions are shown under the panel.
@@ -109,7 +109,7 @@ Start mosquitto, the Fake Rover and the backend first (see the backend README), 
 | `src/HardwarePanel.tsx` | Hardware delivery status panel (read-only, from bom.yaml) |
 | `src/TopBar.tsx` | Brand, six tabs, backend/broker pill, clock and date |
 | `src/styles.css` | Dark theme; all colours in `:root` |
-| `src/detections.ts` | Pure: class labels (backpack = Sırt çantası, "(test işaret nesnesi)" only in simulation), 2-of-3 confirmation, empty / stale states, camera directions on the map |
+| `src/detections.ts` | Pure: class labels (backpack = Sırt çantası, "(test işaret nesnesi)" only in simulation; dog = Köpek), 2-of-3 confirmation, empty / stale states, camera directions on the map |
 | `src/DetectionPanel.tsx` | Camera frame with boxes, object list, simulated badge, model version |
 | `src/CloudView.tsx` | Three.js 3D view of the colored .ply cloud, z up, rover marker, 2D layers |
 | `src/events.ts` | Pure: add / merge / filter event log lines, screen-side link events, CSV |

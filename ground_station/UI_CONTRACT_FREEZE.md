@@ -88,6 +88,10 @@ changes, so the change has to be written down here in the same PR.
   /api/missions/survey`, unchanged). The 3B Harita tab also shows the Görev komutları box. No route, field,
   WebSocket type or error code changed.
 
+- **GS-DOG-LABEL-001 (2026-12-17):** screen only. Detection class `dog` is shown as "Köpek" (new screen kind
+  `animal`, own colour). `class_id` is free text in `perception/detections` 1.0.0, so the schema and MQTT
+  1.2.0 are unchanged; the AI team adds the class to its model.
+
 ## Not frozen (still TBD, outside the Ground Station)
 
 Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`

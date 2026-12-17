@@ -225,6 +225,7 @@
   - araçlar ayrı tür;
   - bilinmeyen sınıf "(tanımsız sınıf)".
   - 2026-12-03 güncelleme (İlker'in isteği, GS-FAILURE-REASONS-001): `backpack` artık "Sırt çantası"; gerçek sahada gerçek bir çanta test nesnesi sanılmasın. Simülasyonda (Fake / Gazebo) yanında "(test işaret nesnesi)" yazar; fiziksel roverda yazmaz. Tür yine `marker` (renk aynı, tehlike dili yok).
+  - 2026-12-17 güncelleme (GS-DOG-LABEL-001): Ground Station `dog` sınıfını "Köpek" olarak gösteriyor (kendi `animal` türü, pembe; tehlike dili yok). `class_id` şemada serbest metin, şema değişmiyor; model `dog` gönderdiği an ekranda etiketli görünür, GS tarafında ek iş yok.
 
   Kayıt: `workspaces/ground_station/WORKLOG.md` GS-PERCEPTION-VIEW-001 ("sınıf adları"). MVP C2 DONE.
 - Gönderen: Mustafa İlker Çınar (AI-DATASET-001; Mustafa İlker Çınar ile hazırlandı)

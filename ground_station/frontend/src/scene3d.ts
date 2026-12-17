@@ -41,9 +41,10 @@ export const COLORS = {
   fov: 0x8796a8,
 };
 
-// Same colours as the detection panel (styles.css --person, --vehicle, --marker).
+// Same colours as the detection panel (styles.css --person, --animal, --vehicle, --marker).
 export const KIND_COLORS: Record<ClassKind, number> = {
   person: 0xff8a3d,
+  animal: 0xff6fb5,
   vehicle: 0xb48cff,
   marker: 0x2fd0c8,
   unknown: 0x8796a8,

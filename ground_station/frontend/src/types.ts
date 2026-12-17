@@ -166,7 +166,7 @@ export interface BBoxPx {
 }
 
 export interface Detection {
-  class_id: string; // person, car, truck, backpack (backpack = harmless marker object)
+  class_id: string; // person, car, truck, backpack (harmless marker object), dog (when the model has it)
   confidence: number; // 0..1, the model publishes >= 0.40
   bbox_px: BBoxPx; // in the camera image, pixels
 }
