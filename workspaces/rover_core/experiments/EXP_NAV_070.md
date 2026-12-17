@@ -52,4 +52,21 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Koşu:** 2026-12-17 18:59:35 – 21:09, `nav070/run.sh 1a16646`. B aşaması 21:09'da elle durduruldu: E düşmüştü, B yalnız bilgi verecekti (dağ 1/1 geçmişti).
+
+**Karar: aday alınmadı** (E batarya G1 14/18 < 17/18).
+
+| Ölçüt | Sonuç | Eşik | |
+|---|---|---|---|
+| S1 `survey` ×3 | 3/3 | ≥ 2/3 | geçti |
+| S2 "collision ahead" | 24 / 11 / 23 | ≤ 60 | geçti |
+| E batarya ×3 | G1 **14/18**, G2 9/9, G3 geçti, L1 geçti | G1 ≥ 17/18 | **düştü** |
+| B | koşulmadı (dağ 1/1 sonra durduruldu) | — | — |
+
+**Batarya düşüşleri:**
+- c1: B1 (21.2 m kala) ve B2 düştü. Bunlar `develop`'ta ve EXP_NAV_069'da hep geçiyordu.
+- c3: araç B5'ten sonra plato üstündeydi (dünya −27.09, 5.28, z 1.62). B7 (plato ortası) "No drivable route" ile 8.8 m kala düştü, eve dönüş de düştü.
+
+Yani "iki ucu da zayıfsa açık" koşulu plato üstünde çukur ve kayalık kenarları arasındaki açıklıkları yine kapatıyor. Bir uçtaki hücre zayıf sayılmıyor (ayakta ya da aynı seviyede değil).
+
+**Sonraki aday (EXP_NAV_071):** EXP_NAV_069'un kuralı (zayıf hücre sınır sayılmaz), yalnız yakınında gerçek bir düşüş olan hücrelerde: 0.8 m içinde 0.5 m'den alçak bir hücre. Bunlar rampa, plato ve çukur kenarı bandıdır. Düz tarama alanında böyle düşüş yok, orada davranış `develop` ile aynı.
