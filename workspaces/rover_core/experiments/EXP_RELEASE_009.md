@@ -82,6 +82,11 @@ EXP_RELEASE_008 (`sim-v0.6` adayı) `slopes` 7/10 ile düştü ve terfi olmadı.
 - **Liste bütün ölçütleri geçerse** Oğuzhan Elmas, sahibe yeniden sormadan `main`'i bu kayıttaki adaya hızlı ileri alır ve `sim-v0.6` etiketini koyar.
 - Bir ölçüt düşerse terfi yok (aynen).
 
+- **Ek (2026-12-17 06:46):** Oğuzhan Elmas: "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin ben onay verdim sana."
+  - Bu listede bir ölçüt düşerse bu aday için terfi yok; bu kural değişmez.
+  - Oğuzhan Elmas düşen konuyu düzeltir ve yeni bir ön kayıtlı sürüm listesi (EXP_RELEASE_010, …) koşar.
+  - O listenin bütün ölçütleri geçerse, sahibe sormadan `main`'i ilerletir ve etiketi koyar.
+
 ## Sonuç
 
 (koşudan sonra)
