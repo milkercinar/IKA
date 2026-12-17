@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-17 13:24 — EXP_RELEASE_009 batarya G1 ile düştü; plato tanısı koşuyor
+- Son güncelleme: 2026-12-17 14:41 — plato rampası kök nedeni bulundu; EXP_NAV_069 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,14 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-17 14:41):
+  - **Batarya düşüşünün kök nedeni bulundu** (`diagbat`, batarya ×3, harita dökümleri + `/plan`):
+    - Plato erişim rampasının yan kenarları, yandaki alçak zemin yüzünden "engel bandı" oluyor; aradaki serbest orta 1.2 m kalıyor.
+    - Dar geçit kuralı (EXP_NAV_053, eşik ≤ 1.2 m) bu ortayı kapatıyor ve plato kopuyor; planlayıcı hedefi kayalık dibine kaydırıyor.
+    - 2026-12-10 kararı rampa kenarlarının geçit sınırı sayılmayacağını söylüyor; uygulama bunu sağlamıyordu.
+  - **EXP_NAV_069** (ön kayıt `bbf4083`, aday `feature/nav-narrow-standing-bounds` `dbd87b2`): ayakta olmayan ve yanındaki serbest zeminle aynı seviyedeki bant hücresi açıklık sınırı sayılmaz. Çevrimdışı: rampa en dar 0.6–0.8 → 1.2 m; dağdaki kapanmalar çoğunlukla kalıyor (1418 → 1219).
+  - Ölçütler: batarya ×3 (G1 ≥ 17/18 …) + dağ ×10, çukur ×5, yaklaşma ×3, eğim ×5, tarama ×3, tehlike, rampa üstü. 14:40'ta başladı.
+  - Tanı d2'de ayrı bir tür (rampa üstünde dönüş taraması kenar bandına değiyor) kaldı: bandın kendisi; ADR gerektirir, sonraya.
 - Güncel (2026-12-17 13:24):
   - **EXP_RELEASE_009 geçmedi, terfi yok** (`7028ac4`). Düşen tek ölçüt batarya G1 16/18 (eşik ≥ 17/18). Geri kalan her şey geçti: parkurlar ×10 (`slopes` 9/10), tam kabul 20/20, GS, tarama 3/3, hendek 3/3, yaklaşma 5/5, `ramp_over` 2/2, rampa 12/12.
   - c2'de araç B5'te erişim rampası yerine kuzey kayalığının dibine gitti ve platonun altında kaldı. Ardından B7 (plato ortası) ve eve dönüş "No drivable route" ile düştü. v0.6 c1'de de aynı iki hedef düşmüştü.

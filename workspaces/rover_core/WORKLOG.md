@@ -1,5 +1,19 @@
 # Worklog - Rover Core
 
+## 2026-12-17 13:25–14:41 - Plato tanısı (diagbat); EXP_NAV_069 adayı ve ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- diagbat 13:23 ilk deneme geçersiz: `run.sh` `native_env.sh` kaynaklamıyordu, `battery.py` rclpy bulamadı. Durduruldu, düzeltildi, 13:29'da yeniden başladı.
+- d1/d2/d3: B7 ve ev 3/3 düştü. `tools/window.py`: d1/d3'te B7 rotası güney kayalık dibinde bitiyor; d2 rampa üstünde "turn zeroed".
+- `tools/ramp.py`, `tools/offline_band.py`, `tools/narrow_cmp.py`. Rampa en dar serbest genişliği d1 0.8, d3 0.6 m; kesitte bant hücreleri `ground − plane` 0.15–0.50.
+- Düzlem sarkmasını 0.30 m'de kırpmak en dar 1.2 m'yi değiştirmiyor; asıl kapatıcı dar geçit kuralı.
+- Aday `IKA-wt-tilt` `feature/nav-narrow-standing-bounds`:
+  - `9c3717f`: yalnız ayakta duranlar sınır; dağda 1418 → 304, fazla geniş.
+  - `dbd87b2`: + aynı seviye koşulu.
+  - `rover_navigation` 97/97, doğrulayıcılar 6/6, flake8 yalnız E501 (dosya biçimi).
+- Ön kayıt `bbf4083`; `nav069/run.sh dbd87b2` 14:40'ta başladı (PID 115498).
+
 ## 2026-12-17 11:59–13:24 - EXP_RELEASE_009 sonucu: geçmedi (batarya G1); plato tanısı
 
 - İnsan sorumlu: Oğuzhan Elmas

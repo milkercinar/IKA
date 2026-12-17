@@ -4,6 +4,33 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-17 13:25–14:41 - Batarya düşüşünün kök nedeni: plato rampası dar geçit kuralıyla kapanıyor; düzeltme deneyi EXP_NAV_069
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_069 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bir ölçüt bile düşerse, düzelene kadar devam et".
+- İstek ve kapsam: sürüm listesini düşüren batarya sorununu bulmak ve düzeltmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `8d7b007`.
+- Ayrıntılı yapılanlar:
+  - Harita kayıtlı tanı koşusu yapıldı. Platonun erişim rampasının kenarları haritada "engel" görünüyor; aradaki serbest yol 1.2 m kalıyor.
+  - Dar geçit kuralı 1.2 m ve altını kapattığı için rampa kapanıyor. Araç plato üstüne dönemeyip kayalık dibine gidiyor.
+  - Senin 10 Aralık'ta onayladığın kural "rampa kenarları geçit sınırı sayılmaz" diyor; kod bunu tam yapmıyordu.
+  - Düzeltme: yanındaki serbest zeminle aynı seviyedeki sahte kenar hücreleri artık geçit sınırı sayılmıyor. Ağaç, kaya, kutu gibi gerçek engeller sayılmaya devam ediyor.
+  - Ön kayıtlı deneyle sınanıyor: batarya ×3 ve dağ, çukur, eğim, tarama gerilemeleri.
+  - Ayrıca rampa üstünde dönüşün kenara takıldığı ikinci bir tür görüldü. O kenar şeridinin kendisini küçültmeyi gerektirir; güvenlik kuralı gevşetmesi olduğu için ADR'siz yapmıyorum, sonraya bıraktım.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_navigation/scripts/terrain_hazards.py`, `ros2_ws/src/rover_navigation/scripts/map_projection.py`, `ros2_ws/src/rover_navigation/config/map_projection.yaml`, `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`.
+  - Kayıt: `EXP_NAV_069.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/diagbat/*`, `~/ika_r18_runs/nav069/run.sh`.
+- Kararlar ve contract etkisi: kod onaylı 2026-12-10 kararına uyduruluyor; contract ve eşikler değişmiyor. Kenar bandı, adım, gölge ve çukur payı ölümcül kalıyor.
+- Doğrulama: `rover_navigation` 97/97, doğrulayıcılar 6/6, çevrimdışı döküm karşılaştırmaları. Sim deneyi koşuyor.
+- Çalıştırılmayanlar: EXP_NAV_069 sonuçları (koşuyor); gerçek araç (yok).
+- Git teslimi: aday `feature/nav-narrow-standing-bounds` `dbd87b2` (`origin`'de); ön kayıt `bbf4083` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: rampa üstünde kenar bandına değen dönüş (ADR gerektirir); eşikler döküm verisiyle seçildi.
+- Sonraki adım: EXP_NAV_069 geçerse `develop` → EXP_RELEASE_010 → geçerse `main` + `sim-v0.6`.
+
 ## 2026-12-17 11:59–13:24 - Sürüm listesi EXP_RELEASE_009 geçmedi (batarya: plato hedefi); kök neden tanısı başladı
 
 - Kayıt durumu: IN_PROGRESS (tanı koşuyor).
