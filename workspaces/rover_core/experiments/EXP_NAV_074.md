@@ -50,4 +50,17 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Koşu:** 2026-12-18 16:22:49 – 18:50:21, `nav074/run.sh 6aca334`. E düştüğü için B ve A 18:51'de elle durduruldu (yalnız bilgi vereceklerdi).
+
+**Karar: aday alınmadı** (E batarya G1 15/18 < 17/18).
+
+| Ölçüt | Sonuç | Eşik | |
+|---|---|---|---|
+| S `survey` ×3 | 3/3; "collision ahead" 17 / 16 / 17 | ≥ 2/3; > 60 ≤ 1 | geçti |
+| E batarya ×3 | G1 **15/18**, G2 9/9, G3 geçti, L1 geçti | G1 ≥ 17/18 | **düştü** |
+| E rampa R | 12/12 + eve dönüş | 12/12 + ev | geçti |
+
+- **c1:** B1 (rampadan inip batı kayalığının dibi) düştü. Araç plato üstünde kuzeye gitti (dünya −24.01, 4.63, z 1.62), "No drivable route". Sonraki hedefler tamamlandı.
+- **c2:** B5'te araç erişim rampasının ortasında kaldı (dünya −15.51, −3.83, z 0.65; harita x ≈ −8.5). RPP "collision ahead" 80; araç kapısı "turning sweep at (−9.4, −0.8)". B6, B7 ve eve dönüş oradan düştü.
+  - `develop` dökümünde o hücre serbest. Rampanın alt yarısında yan düşüş 0.5 m'den az olduğu için bant temizliği orada çalışmaz; çevrimdışı 0.2 m eşik de rampada temizlenen hücre sayısını değiştirmiyor.
+- **Değerlendirme:** batarya sonucu adaydan adaya 14/18 ile 18/18 arasında oynuyor; tek bir takılma 2–3 hedefi götürüyor. Kör aday denemek yerine aday kodla dökümlü tanı (`~/ika_r18_runs/diagbat3`, batarya ×3) 18:52'de başladı.
