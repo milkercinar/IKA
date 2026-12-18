@@ -1,5 +1,19 @@
 # Worklog - Rover Core
 
+## 2026-12-18 03:20–12:32 - EXP_RELEASE_010 sonucu (geçmedi); rampa kenarı bandı adayı EXP_NAV_073
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Sahip 08:00 civarı: "tamam durmadan devam et".
+- v08 s1 9/10 + 10/10'lar; s2 20/20; s3 hepsi (hendek 7.34/7.79/7.31); s4 GS `PASSED`.
+  - Batarya c1: 4 tamamlandı, ev düştü (B5 rampada z 1.26). c2, c3: 5 + ev. G1 16/18.
+  - Rampa: 11/12, P6 + ev düştü.
+- `slopes` koşu 10 = EXP_RELEASE_009 koşu 5 türü (25° doğu rampa dibi). `diagslope/run.sh` hazırlandı (koşmadı).
+- Araçlar: `diagbat/tools/band_clear.py` (yineli bant temizliği; eğim ≥ 5°, jant yakını, dar seviye toleransı), `stone_cmp.py` (`live_eval` mantığıyla önce/sonra taş yakalama).
+  - Eğim koşulsuz 0.2 m düşüş eşiği doğal arazide engellerin %10–26'sını temizliyordu; jant + dar tolerans + ≥ 5° ile sınırlandı.
+- Aday `IKA-wt-tilt` `feature/nav-ramp-edge-band-clear` `fcfb93a`; `rover_navigation` 99/99, doğrulayıcılar 6/6.
+- DECISIONS girdisi + ön kayıt `aadb670`; `nav073/chain21.sh` (PID 882532) v08 `run.sh` 506968'i bekliyor.
+
 ## 2026-12-17 22:25–2026-12-18 03:19 - EXP_NAV_071/072 alındı; EXP_RELEASE_010 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas

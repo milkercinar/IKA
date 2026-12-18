@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-18 03:19
+Son güncelleme: 2026-12-18 12:32
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,14 @@ Son güncelleme: 2026-12-18 03:19
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-18 12:32):
+  - **EXP_RELEASE_010 geçmedi** (`f3f0760`): batarya G1 16/18 ve rampa sondası 11/12. Geri kalan her ölçüt geçti (`slopes` 9/10, tam kabul 20/20, tarama 3/3, hendek 3/3, yaklaşma 5/5 …).
+    - c1'de araç plato erişim rampasının üstünde kaldı: rampa kenarı "engel bandı" ortada ~1.2 m bırakıyor, gövde banda değiyor (`diagbat` d2 türü).
+  - **DECISIONS 2026-12-18 "Rampa Kenarı Bandı Zemindir"** (Oğuzhan Elmas, sahip yetkisiyle; EXP_NAV_073'e bağlı; sahibe bildirilecek).
+  - **EXP_NAV_073** (ön kayıt `aadb670`, aday `feature/nav-ramp-edge-band-clear` `fcfb93a`): dikey kenar yanındaki, ayakta olmayan ve eğimli serbest zeminin devamı olan bant hücreleri zemin.
+    - Çevrimdışı: rampa en dar 1.2–1.4 → 2.0 m; nat021 taş yakalama aynı.
+    - Ölçütler: tarama ×3, batarya ×3 + rampa sondası, dağ/çukur/yaklaşma/eğim/tehlike/rampa üstü/hendek, doğal ×8 taş yakalama (A3/A4).
+    - Kuyruk `nav073/chain21.sh` (EXP_RELEASE_010'un 6. aşamasını bekliyor).
 - Güncel (2026-12-18 03:19):
   - **EXP_NAV_071/072 alındı** (`develop` `3c9e59c`): rampa, plato ve çukur kenarı bandı dar geçit sınırı sayılmıyor (ayakta değil + serbest zeminle aynı seviye + 0.8 m içinde 0.5 m düşüş).
     - Batarya 18/18 (EXP_RELEASE_009: 16/18).

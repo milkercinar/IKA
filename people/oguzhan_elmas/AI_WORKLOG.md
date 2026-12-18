@@ -4,6 +4,32 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-18 03:20–12:32 - Sürüm listesi EXP_RELEASE_010 geçmedi; rampa kenarı bandı için karar kaydı ve EXP_NAV_073
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_073 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam durmadan devam et"; "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin".
+- İstek ve kapsam: sürüm listesini bitirmek; düşen konuyu düzeltmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `83bd7b6`; EXP_RELEASE_010 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - Liste neredeyse tamamen geçti. Yalnız batarya görevinde bir koşuda araç plato rampasının üstünde takıldı; rampa sondası da aynı yerde düştü. Sürüm çıkmadı.
+  - Neden: rampa 3 m genişliğinde ama haritada iki kenarından ~1 m içeriye kadar sahte "engel" görünüyor. Ortada kalan 1.2 m'de araç biraz yana kayınca takılıyor.
+  - Çözüm: rampa yüzeyinin devamı olan bu sahte kenar hücreleri zemin sayılıyor. Gerçek kenar (jant), basamak, çukur payı ve ayakta duran engeller ölümcül kalıyor.
+  - Eski doğal arazi kayıtlarında taş algılamanın bozulmadığını ölçtüm.
+  - Bu, haritadaki geçilmez hücreleri azalttığı için DECISIONS.md'ye karar kaydı olarak yazdım: senin yetkinle kabul edildi, deneyi geçerse uygulanacak. İstersen tek ayarla kapatılır.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_navigation/scripts/terrain_hazards.py`, `ros2_ws/src/rover_navigation/scripts/map_projection.py`, `ros2_ws/src/rover_navigation/config/map_projection.yaml`, `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`.
+  - Kayıt: `DECISIONS.md`, `EXP_RELEASE_010.md` (sonuç), `EXP_NAV_073.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/nav073/*`, `~/ika_r18_runs/diagslope/run.sh`, `~/ika_r18_runs/diagbat/tools/*`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-18 (traversability engel sınıflaması). Contract ve eşikler değişmedi.
+- Doğrulama: EXP_RELEASE_010 ~110 sim koşusu; aday için `rover_navigation` 99/99, doğrulayıcılar 6/6, çevrimdışı döküm ölçümleri.
+- Çalıştırılmayanlar: EXP_NAV_073 (kuyrukta), `diagslope`.
+- Git teslimi: `f3f0760`, `aadb670` ve bu kayıt `develop`'ta; aday `fcfb93a` `origin`'de. `main`'e dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: kenar bandı temizliği doğal arazide de birkaç düzine hücreyi zemin yapıyor (taş yakalama aynı ölçüldü); `slopes` 25° rampa dibi takılması (10'da 1).
+- Sonraki adım: EXP_NAV_073 → geçerse `develop` → EXP_RELEASE_011.
+
 ## 2026-12-17 22:25–2026-12-18 03:19 - Plato rampası düzeltmesi develop'a girdi; yeni sürüm listesi EXP_RELEASE_010 başladı
 
 - Kayıt durumu: IN_PROGRESS (EXP_RELEASE_010 koşuyor).
