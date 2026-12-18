@@ -57,4 +57,18 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Koşu:** 2026-12-18 12:46:42 – 15:23:11, `nav073/run.sh fcfb93a`. E düştüğü için B ve A 15:24'te elle durduruldu (yalnız bilgi vereceklerdi); dağ 1/1 koşmuştu.
+
+**Karar: aday alınmadı** (E batarya G1 16/18 < 17/18). DECISIONS 2026-12-18 kararı geçerli kalır, ama kod `develop`'a girmedi.
+
+| Ölçüt | Sonuç | Eşik | |
+|---|---|---|---|
+| S `survey` ×3 | 3/3; "collision ahead" 23 / 16 / 15 | ≥ 2/3; > 60 ≤ 1 | geçti |
+| E batarya ×3 | G1 **16/18**, G2 9/9, G3 geçti, L1 geçti | G1 ≥ 17/18 | **düştü** |
+| E rampa R | **12/12 + eve dönüş** (EXP_RELEASE_010'da 11/12) | 12/12 + ev | geçti |
+| B, A | koşulmadı | — | — |
+
+**c3:** B5'te araç erişim rampasının tepesine 1.1 m kala kaldı (dünya −19.88, −3.77, z 1.42; harita x ≈ −4.1). B6, B7 ve eve dönüş aynı yerden düştü.
+- Araç kapısı: "mapped hazard ahead at (−4.0 / −3.8 / −3.4, −0.8)", "turning sweep at (−5.2…−5.4, −1.2)"; RPP "collision ahead" 89.
+- Eski (`develop`) dökümlerde bu hücreler aday kuralıyla çevrimdışı temizleniyor. Canlı haritada neden ölümcül kaldıkları bilinmiyor.
+- **Sonraki adım:** aday kodla katman dökümlü tanı (`~/ika_r18_runs/diagbat2`, batarya ×3), 15:25'te başladı.
