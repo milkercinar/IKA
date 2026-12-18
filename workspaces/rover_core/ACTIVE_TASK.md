@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-18 12:32 — EXP_RELEASE_010 geçmedi (rampa üstü takılma); EXP_NAV_073 kuyrukta
+- Son güncelleme: 2026-12-18 16:23 — EXP_NAV_073 alınmadı (tepe); EXP_NAV_074 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,11 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-18 16:23):
+  - **EXP_NAV_073 alınmadı** (`2c49040`): tarama 3/3, rampa sondası 12/12 + ev; batarya 16/18. c3'te araç rampa tepesine 1.1 m kala kaldı.
+  - **Tanı `diagbat2`** (aday kodla batarya ×3, dökümlü): 18/18. Ama d2'de tepe yakınında durma görüldü: temizlenen kenar bandı "çok dik" olmuş, çünkü kendi eğimi yanındaki 1.5 m düşüşü kapsıyor.
+  - **EXP_NAV_074** (ön kayıt `52773a6`, aday `feature/nav-ramp-edge-band-clear-2` `6aca334`): bant hücreleri yakın gerçek zeminin en küçük eğimini alır (tepede 0–10°). Ölçütler EXP_NAV_073 ile aynı. 16:22'de başladı.
+  - Disk: NAT_003/004 katman dökümleri silindi (17 GB; sonuçlar kayıtlı). 30 GB boş.
 - Güncel (2026-12-18 12:32):
   - **EXP_RELEASE_010 geçmedi** (`f3f0760`): batarya G1 16/18 ve rampa sondası 11/12. Geri kalan her ölçüt geçti (`slopes` 9/10, tam kabul 20/20, tarama 3/3, hendek 3/3, yaklaşma 5/5 …).
     - c1'de araç plato erişim rampasının üstünde kaldı: rampa kenarı "engel bandı" ortada ~1.2 m bırakıyor, gövde banda değiyor (`diagbat` d2 türü).

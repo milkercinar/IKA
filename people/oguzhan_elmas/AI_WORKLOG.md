@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-18 12:33–16:23 - Rampa tepesindeki takılmanın nedeni bulundu; EXP_NAV_074 başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_074 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
+- İstek ve kapsam: rampa takılmasını tamamen gidermek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `1d9cd7c`.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_073 rampa sondasını düzeltti (12/12). Ama bataryada bir koşuda araç rampa tepesinin hemen altında kaldı, bu yüzden alınmadı.
+  - Harita kayıtlı tanı nedeni gösterdi. Temizlenen sahte kenar hücreleri bu kez "çok dik" sayılıyordu, çünkü eğimleri hesaplanırken yanlarındaki 1.5 m'lik düşüş de hesaba giriyordu.
+  - Düzeltme: bu hücreler yakındaki gerçek zeminin eğimini alıyor (rampanın kendi eğimi, ~10°). Aynı ölçütlerle yeniden sınanıyor.
+  - Disk dolmak üzereydi. Sonuçları kayıtlı eski iki deneyin harita dökümlerini sildim (17 GB); günlükler ve sonuç dosyaları duruyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_navigation/scripts/map_projection.py`.
+  - Kayıt: `EXP_NAV_073.md` (sonuç), `EXP_NAV_074.md`, `EXP_RELEASE_010.md` (6. aşama), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/diagbat2/*`, `~/ika_r18_runs/nav074/run.sh`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-18 kapsamında; yeni karar yok.
+- Doğrulama: NAV_073 ~10 sim koşusu; diagbat2 3 batarya koşusu; `rover_navigation` 99/99, doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAV_073 B/A (batarya düştüğü için durduruldu).
+- Git teslimi: `2c49040`, `52773a6` ve bu kayıt `develop`'ta; aday `6aca334` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: `slopes` 25° rampa dibi takılması (10'da 1).
+- Sonraki adım: EXP_NAV_074 → geçerse `develop` → EXP_RELEASE_011.
+
 ## 2026-12-18 03:20–12:32 - Sürüm listesi EXP_RELEASE_010 geçmedi; rampa kenarı bandı için karar kaydı ve EXP_NAV_073
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_073 kuyrukta).

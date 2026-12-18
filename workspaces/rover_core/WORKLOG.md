@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-12-18 12:33–16:23 - EXP_NAV_073 sonucu; diagbat2; EXP_NAV_074
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- v08 6. aşama: `hills`, `mountain` geçti; `rocky`, `gullies` düştü (`b_traverse`). Sonuç `9fa09c0`.
+- NAV_073: S 3/3 (23/16/15), E 16/18 (c3 B5 tepe yakını, harita x −4.1), R 12/12 + ev. B/A 15:24'te durduruldu: `run.sh`, chain, `run_sim_repeats` ve sim süreçleri PID'lerle. Sonuç `2c49040`.
+- `rm -r` (açık liste, 26 dizin): `nat003`/`nat004` `*/layers` (17 GB). Gerekçe: sahibin 2026-12-12 eski test verisini silme onayı; sonuçlar kayıtlı.
+- diagbat2 (`fcfb93a`, 15:25–16:21): d1/d2/d3 5 + ev. d2 B5 dünya (−19.19, −3.96, z 1.30). Dökümler 716–751: bant `T` (`too_steep`), kendi eğimi 32–74°, yakın zemin 0–10°.
+- Aday `6aca334` (`feature/nav-ramp-edge-band-clear-2`); `rover_navigation` 99/99, doğrulayıcılar 6/6. Ön kayıt `52773a6`; `nav074/run.sh 6aca334` 16:22 (PID 995782).
+
 ## 2026-12-18 03:20–12:32 - EXP_RELEASE_010 sonucu (geçmedi); rampa kenarı bandı adayı EXP_NAV_073
 
 - İnsan sorumlu: Oğuzhan Elmas

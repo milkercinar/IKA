@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-18 12:32
+Son güncelleme: 2026-12-18 16:23
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,11 @@ Son güncelleme: 2026-12-18 12:32
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-18 16:23):
+  - **EXP_NAV_073 alınmadı** (`2c49040`): tarama 3/3, rampa sondası 12/12 + ev; batarya 16/18. c3'te araç rampa tepesine 1.1 m kala kaldı.
+  - **Tanı `diagbat2`** (aday kodla batarya ×3, dökümlü): 18/18. Ama d2'de tepe yakınında durma görüldü: temizlenen kenar bandı "çok dik" olmuş, çünkü kendi eğimi yanındaki 1.5 m düşüşü kapsıyor.
+  - **EXP_NAV_074** (ön kayıt `52773a6`, aday `feature/nav-ramp-edge-band-clear-2` `6aca334`): bant hücreleri yakın gerçek zeminin en küçük eğimini alır (tepede 0–10°). Ölçütler EXP_NAV_073 ile aynı. 16:22'de başladı.
+  - Disk: NAT_003/004 katman dökümleri silindi (17 GB; sonuçlar kayıtlı). 30 GB boş.
 - Güncel (2026-12-18 12:32):
   - **EXP_RELEASE_010 geçmedi** (`f3f0760`): batarya G1 16/18 ve rampa sondası 11/12. Geri kalan her ölçüt geçti (`slopes` 9/10, tam kabul 20/20, tarama 3/3, hendek 3/3, yaklaşma 5/5 …).
     - c1'de araç plato erişim rampasının üstünde kaldı: rampa kenarı "engel bandı" ortada ~1.2 m bırakıyor, gövde banda değiyor (`diagbat` d2 türü).
