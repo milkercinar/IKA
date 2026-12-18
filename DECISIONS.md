@@ -1,5 +1,38 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-18 — Rampa Kenarı Bandı Zemindir (simülasyon, `/mapping/traversability` engel sınıflaması)
+
+Status: Accepted (ekip, 2026-12-18, sahibin "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin ben onay verdim sana" (2026-12-17 06:46) ve 2026-12-13 harita kararları yetkisiyle). Kod `develop`'a yalnız EXP_NAV_073 ön kayıtlı ölçütleri geçerse girer. Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `edge_band_clear: false` ile eski davranışa döner.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:**
+  - Plato erişim rampası 3 m genişliğinde. Ama haritada iki kenarından ~0.6–1.0 m içeriye kadar "engel" görünüyor, çünkü rampanın yanındaki alçak zemin yerel zemin tahminini aşağı çekiyor.
+  - Rampanın ortasında ~1.2 m kalıyor. Aracın güvenlik paylı genişliği 0.97 m; biraz yana kayınca denetleyici "çarpışma" diyor, araç kapısı dönüşü kesiyor ve araç rampada kalıyor.
+  - EXP_RELEASE_010 batarya c1 ve rampa sondası bu yüzden düştü. EXP_NAV_071 kapanmayı çözmüştü, bu türü çözmüyordu.
+- **Çözüm:** rampa yüzeyinin devamı olan bu sahte bant hücreleri geçilebilirlik haritasında zemin sayılır. Bir hücre şu dört koşulun hepsi tutarsa zemin olur:
+  1. içinde ayakta duran bir şey yok;
+  2. 0.8 m içinde dikey bir kenar (komşusundan 0.5 m'den fazla yüksek hücre) var, ama kendisi o kenar değil;
+  3. yanındaki eğimli (≥ 5°) serbest zeminin 5 cm + eğim payı içinde devamı;
+  4. bu kontrol serbest taraftan kenara doğru 4 adımda ilerler.
+- **Ne değişmez:**
+  - kenarın kendisi (jant hücresi), basamaklar, gölgeler, çukur payları ve ayakta duran her engel ölümcül kalır;
+  - `/mapping/map` (R6) değişmez;
+  - contract, eşikler, `rover_vehicle` kapıları, Collision Monitor.
+- **Kanıt (çevrimdışı, `diagbat` dökümleri):**
+  - rampa en dar serbest genişlik 1.2–1.4 → 2.0 m;
+  - nat021 taş yakalama aynı (0.15–0.20 m: 88/236 → 88/236; 0.20–0.25 m: 61/88 → 60/88).
+  - Asıl ölçüt EXP_NAV_073.
+- **Risk:** doğal arazide vadi ağzı ve kaya dibi kenarlarında da bant hücresi temizlenir (döküm başına 30–80). Taş yakalama ölçülüp aynı bulundu. Araç kenara 0.2 m'lik jant şeridi kadar yaklaşabilir; çukur payı (`negative_hazard_margin_m` 0.2) ve basamak kuralı yerinde.
+
+Context: EXP_RELEASE_010 (düşüş), `diagbat` (tanı), EXP_NAV_071/072 (dar geçit kenar bandı), EXP_NAV_073 (aday ve ön kayıt), 2026-12-10 Dar Geçit Kapatma.
+
+Karar:
+1. `terrain_hazards.edge_band_cells`; `map_projection` eğim hesabından sonra, geçilebilirlik atanmadan önce uygular. Temizlenen hücreler `ground_seen` olur, `obstacle` ve `obstacle_map & ~climbable` kapsamından çıkar.
+2. `map_projection.yaml`: `edge_band_clear: true`, `edge_band_drop_m: 0.5`, `edge_band_radius_m: 0.8`, `edge_band_min_slope_deg: 5.0`, `edge_band_level_m: 0.05`, `edge_band_passes: 4`. Kod varsayılanı kapalı.
+
+Sonuçlar:
+- Gerçek araçta ölçülmedi. Gerçek LiDAR'ın kenar dönüşleri farklıysa eşikler yeniden ayarlanmalı.
+
 ## 2026-12-17 — Tarama Geri Çıkışı Eki: İzden Geri Çıkış ve Durunca Biten Sondaj (simülasyon, tarama ağacı davranışı)
 
 Status: Accepted (ekip, 2026-12-17 00:04, sahibin "benden haber de bekleme, onayımı da bekleme" talimatıyla; EXP_SURVEY_014 ön kaydındaki karar kuralına göre). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `develop`'tan çıkarılır. `develop` `9039646`.
