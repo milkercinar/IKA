@@ -4,6 +4,32 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-17 22:25–2026-12-18 03:19 - Plato rampası düzeltmesi develop'a girdi; yeni sürüm listesi EXP_RELEASE_010 başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_010 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin"; "sürüm başarılıysa maini ilerletebilirsin".
+- İstek ve kapsam: düzeltmeyi bitirmek ve sürümü yeniden denemek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `08f7cf3`.
+- Ayrıntılı yapılanlar:
+  - Üçüncü aday bütün ölçütleri geçti:
+    - batarya görevi 18/18 (önceki sürüm denemesinde 16/18), araç her seferinde rampadan platoya çıktı;
+    - tarama 5/5, denetleyici takılmaları normal düzeyde;
+    - dağ, çukur, yaklaşma, eğim, tehlike ve rampa üstü testleri de geçti.
+  - Düzeltme develop'a alındı. Sahte rampa, plato ve çukur kenarı şeritleri artık dar geçit kapatmasına sebep olmuyor; senin 10 Aralık'taki kararının dediği gibi.
+  - Sürüm listesi yeniden başlatıldı; ölçütler aynı. Geçerse onayına göre main'i ilerletip `sim-v0.6` etiketini koyacağım.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` (birleştirme): `ros2_ws/src/rover_navigation/scripts/terrain_hazards.py`, `ros2_ws/src/rover_navigation/scripts/map_projection.py`, `ros2_ws/src/rover_navigation/config/map_projection.yaml`, `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`.
+  - Kayıt: `EXP_NAV_071.md`, `EXP_NAV_072.md`, `EXP_RELEASE_010.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: kod 2026-12-10 dar geçit kararına uyduruldu; contract ve eşikler değişmedi. Kenar bandı, adım, gölge ve çukur payı ölümcül kalıyor.
+- Doğrulama: NAV_071 E/B ~28 sim koşusu, NAV_072 5 tarama; `rover_navigation` 98/98, doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: EXP_RELEASE_010 (koşuyor, ~10 saat).
+- Git teslimi: `3c9e59c` (birleştirme), `dac79ab`, `c073438` ve bu kayıt `develop`'ta. `main`'e henüz dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: rampa üstünde dönüşün kenar bandına değmesi (ADR gerektirir); aynı kodun taramada ikinci kez sınanması (koşu sayısı artırılarak).
+- Sonraki adım: EXP_RELEASE_010 sonucu → geçerse `main` + `sim-v0.6`.
+
 ## 2026-12-17 21:11–22:24 - Üçüncü aday taramada yanlış ayarlı bir eşiğe takıldı; aynı kod taze koşularla EXP_NAV_072'de
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_071 bataryası koşuyor; EXP_NAV_072 kuyrukta).

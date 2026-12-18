@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-17 22:24
+Son güncelleme: 2026-12-18 03:19
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,12 @@ Son güncelleme: 2026-12-17 22:24
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-18 03:19):
+  - **EXP_NAV_071/072 alındı** (`develop` `3c9e59c`): rampa, plato ve çukur kenarı bandı dar geçit sınırı sayılmıyor (ayakta değil + serbest zeminle aynı seviye + 0.8 m içinde 0.5 m düşüş).
+    - Batarya 18/18 (EXP_RELEASE_009: 16/18).
+    - Tarama 5/5 ("collision ahead" ≤ 18).
+    - Dağ 10/10, çukur 5/5, yaklaşma 3/3, eğim 5/5, tehlike, `ramp_over` 2/2.
+  - **EXP_RELEASE_010** (ön kayıt `c073438`, kod `3c9e59c`) 03:18'de başladı (`v08/run.sh`, PID 506968). Ölçütler EXP_RELEASE_009 ile aynı. Hepsi geçerse sahip onayıyla `main` + `sim-v0.6`.
 - Güncel (2026-12-17 22:24):
   - **EXP_NAV_071 alınmadı** (S2): tarama 3/3, ama bir koşuda "collision ahead" 150 (sınır 60).
     - Sınır yanlış ayarlanmıştı: değişiklik olmayan 26 tarama koşusunun 3'ünde de patlama var (224, 395, 1166).

@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-17 22:25–2026-12-18 03:19 - EXP_NAV_071/072 alındı; EXP_RELEASE_010 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_071 E (23:19) 18/18 PASS; B (01:17) hepsi geçti. Sonuç `dac79ab`.
+- NAV_072 S (01:17–03:17): 5/5; ahead 18/15/9/17/16.
+- `develop`'a `--no-ff` birleştirme `3c9e59c` (`IKA-wt-pr63`); `rover_navigation` 98/98, doğrulayıcılar 6/6.
+- EXP_RELEASE_010 ön kaydı `c073438` (`git diff 3c9e59c c073438 -- ros2_ws interfaces scripts docker` boş). `v08/chain20.sh` → `v08/run.sh c073438`, 03:18.
+
 ## 2026-12-17 21:11–22:24 - EXP_NAV_071 S aşaması; EXP_NAV_072 ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas

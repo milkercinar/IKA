@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-17 22:24 — EXP_NAV_071 S2 ile alınmadı; EXP_NAV_072 ön kayıtlı, batarya koşuyor
+- Son güncelleme: 2026-12-18 03:19 — plato rampası düzeltmesi alındı (3c9e59c); EXP_RELEASE_010 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,12 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-18 03:19):
+  - **EXP_NAV_071/072 alındı** (`develop` `3c9e59c`): rampa, plato ve çukur kenarı bandı dar geçit sınırı sayılmıyor (ayakta değil + serbest zeminle aynı seviye + 0.8 m içinde 0.5 m düşüş).
+    - Batarya 18/18 (EXP_RELEASE_009: 16/18).
+    - Tarama 5/5 ("collision ahead" ≤ 18).
+    - Dağ 10/10, çukur 5/5, yaklaşma 3/3, eğim 5/5, tehlike, `ramp_over` 2/2.
+  - **EXP_RELEASE_010** (ön kayıt `c073438`, kod `3c9e59c`) 03:18'de başladı (`v08/run.sh`, PID 506968). Ölçütler EXP_RELEASE_009 ile aynı. Hepsi geçerse sahip onayıyla `main` + `sim-v0.6`.
 - Güncel (2026-12-17 22:24):
   - **EXP_NAV_071 alınmadı** (S2): tarama 3/3, ama bir koşuda "collision ahead" 150 (sınır 60).
     - Sınır yanlış ayarlanmıştı: değişiklik olmayan 26 tarama koşusunun 3'ünde de patlama var (224, 395, 1166).
