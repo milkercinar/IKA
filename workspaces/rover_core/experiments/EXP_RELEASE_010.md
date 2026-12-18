@@ -78,3 +78,7 @@
 - c2 ve c3: 5 tamamlandı + ev.
 
 **Sonraki adım:** kenar bandının kendisi. Bu, `/mapping/traversability`'deki ölümcül hücreleri azaltır; güvenlik zinciri değişikliği olduğu için ADR ile yapılacak. Ardından ön kayıtlı deney ve EXP_RELEASE_011.
+
+### 6. aşama (bilgi; 2026-12-18 12:46 bitti)
+
+Doğal araziler ×1: `hills` ve `mountain` `PASSED`; `rocky` ve `gullies` `FAILED`. Karar değişmez.
