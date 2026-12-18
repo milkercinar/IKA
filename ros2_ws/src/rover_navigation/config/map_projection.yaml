@@ -166,6 +166,20 @@ map_projection:
     narrow_passage_standing_bounds: true
     narrow_passage_edge_drop_radius_m: 0.8
     narrow_passage_edge_drop_m: 0.5
+    # EXP_NAV_073 (candidate, decision 2026-12-18): the ramp surface beside a vertical side edge reads as obstacle
+    # band ~1 m in from the edge (its local ground is pulled down by the lower ground beside it); the 3 m plateau
+    # access ramp kept ~1.2 m and the padded body (0.97 m) stalled on it (EXP_RELEASE_010 battery c1). A band cell that
+    # is not standing, lies within edge_band_radius_m of a rim (a cell more than edge_band_drop_m above a neighbour)
+    # but is no rim, and continues free ground of at least edge_band_min_slope_deg within edge_band_level_m plus that
+    # ground's slope over one cell, is ground on traversability; passes from the free side out. The rim, steps,
+    # shadows and pit margins stay lethal. Offline: ramp narrowest free width 1.2-1.4 -> 2.0 m; nat021 stone
+    # capture unchanged (0.20-0.25 m: 61 -> 60 of 88). Simulation placeholders.
+    edge_band_clear: true
+    edge_band_drop_m: 0.5
+    edge_band_radius_m: 0.8
+    edge_band_min_slope_deg: 5.0
+    edge_band_level_m: 0.05
+    edge_band_passes: 4
     # EXP_NAV_023 (owner 2026-12-08, "yalnız çukur kenarına pay"): cells within this distance of a negative hazard
     # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
     # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.
