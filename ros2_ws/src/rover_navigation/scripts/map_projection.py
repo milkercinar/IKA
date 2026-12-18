@@ -223,6 +223,16 @@ class MapProjection(Node):
         # most this wide (th.narrow_pair_segments): offset clusters no row/column/diagonal joins (mountain run 10 of
         # EXP_NAV_053). 0 = off.
         self.narrow_pair_max_width = float(param("narrow_passage_pair_max_width_m", 0.0))
+        # EXP_NAV_071: an obstacle cell that is not standing (no returns in the obstacle band above its own lowest, as
+        # a trunk, pillar or box side has), lies level with free observed ground beside it and has a drop (a cell more
+        # than narrow_passage_edge_drop_m lower) within narrow_passage_edge_drop_radius_m does not end a closed
+        # opening: the side band
+        # of a ramp, plateau or pit edge, which the 2026-12-10 decision does not let bound an opening. It closed the
+        # 1.2 m middle of the plateau access ramp and cut the plateau off (EXP_RELEASE_009 battery c2, diagbat).
+        # Without the drop condition (EXP_NAV_069) pillar gaps on flat survey ground reopened. False: old behaviour.
+        self.narrow_standing_bounds = bool(param("narrow_passage_standing_bounds", False))
+        self.narrow_edge_drop_radius = max(0, int(round(param("narrow_passage_edge_drop_radius_m", 0.8) / self.res)))
+        self.narrow_edge_drop = float(param("narrow_passage_edge_drop_m", 0.5))
         # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
         # 0 = off (old behaviour).
         self.negative_margin = float(param("negative_hazard_margin_m", 0.0))
@@ -647,18 +657,26 @@ class MapProjection(Node):
             if self.uninspected_cost >= 0.0:
                 pending = (cover_state == th.PermeableCover.UNSEEN) | (cover_state == th.PermeableCover.UNDECIDED)
                 traversability[band_lethal & pending] = int(round(99 * self.uninspected_cost))
+        bounds = None
+        if self.narrow_standing_bounds:
+            # EXP_NAV_071: a non-standing band cell level with free observed ground beside it and near a drop (the
+            # side band of a ramp, plateau or pit edge) does not bound.
+            free = ground_seen & (traversability >= 0) & (traversability < 100)
+            edge_band = (~standing & th.level_with_free_ground(lowest, free, self.obstacle_min)
+                         & th.near_drop(lowest, self.narrow_edge_drop_radius, self.narrow_edge_drop))
+            bounds = ~edge_band
         if self.narrow_passage_max_width > 0.0:
             # EXP_NAV_053: an opening the padded body cannot follow is closed before the planner aims for it.
             # Observed ground only; ground the body has stood on stays open (it fits there). Only standing obstacles
             # (obstacle band, still lethal) bound an opening: ramp edges, shadows and pit margins do not, the slopes
             # ramp corridor narrows to 1.2 m between them and the rover drives it (EXP_NAV_053 offline check).
             narrow = th.narrow_passages(obstacle & (traversability >= 100), self.res, self.narrow_passage_max_width,
-                                        self.narrow_passage_min_cells)
+                                        self.narrow_passage_min_cells, bound=bounds)
             traversability[narrow & (traversability >= 0) & ~self.driven] = 100
         if self.narrow_pair_max_width > 0.0:
             # EXP_NAV_054: the same closure between offset clusters (closest-cell segment), same bounds and exceptions.
             pair = th.narrow_pair_segments(obstacle & (traversability >= 100), self.res, self.narrow_pair_max_width,
-                                           self.narrow_passage_min_cells)
+                                           self.narrow_passage_min_cells, bound=bounds)
             traversability[pair & (traversability >= 0) & ~self.driven] = 100
         if self.clear_own_margin >= 0.0 and self.base_pose is not None:
             th.release_own_footprint(traversability, self.cx, self.cy, self.base_pose, self.self_box_min[:2],
