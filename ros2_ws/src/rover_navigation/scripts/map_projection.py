@@ -594,6 +594,13 @@ class MapProjection(Node):
                                            self.edge_band_passes, self.edge_band_level)
             obstacle = obstacle & ~edge_band
             ground_seen = ground_seen | edge_band
+            if edge_band.any():
+                # EXP_NAV_074: their own slope spans the drop beside them and made them too steep at the ramp crest
+                # (diagbat2 d2: the band turned from obstacle to too-steep); they take the ramp's slope, the least of
+                # the true ground cells within one ground window.
+                ramp_slope = minimum_filter(np.where(ground_seen & ~edge_band, slope, np.inf), size=self.ground_window,
+                                            mode="nearest")
+                slope = np.where(edge_band & np.isfinite(ramp_slope), ramp_slope, slope)
         # R16: the slope cost is scaled below 1 (lethal stays at max_slope): at full scale a 15 deg ramp
         # cost more than a few unknown cells and the planner went round it into an unseen wall
         # (EXP_TERRAIN_003 r3).
