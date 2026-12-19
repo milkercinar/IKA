@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-19 08:56
+Son güncelleme: 2026-12-19 08:53
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,12 +8,12 @@ Son güncelleme: 2026-12-19 08:56
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
-- Güncel (2026-12-19 08:56):
+- Güncel (2026-12-19 08:53):
   - **EXP_NAV_074 alınmadı** (`b0a6fbf`): tarama 3/3, rampa sondası 12/12 + ev; batarya 15/18 (c1 B1 plato üstünde, c2 rampa ortasında takılma).
   - **diagbat3** (aday `6aca334`, katman dökümlü): 18/18, takılma yok. Dökümlü toplam 6/6 temiz, dökümsüz deney koşuları 3/6 temiz. Dökümler harita yayınını yavaşlatıyor; zamanlama şüphesi.
   - 18 Aralık 19:51'de diagbat3 bitti, bekleyici kurulmadığı için makine sabaha kadar (~13 saat) boş kaldı (Oğuzhan Elmas hatası; bellek kuralı eklendi).
   - **diagbat4** (aynı aday, dökümsüz; yalnız `/plan` + küresel maliyet haritası, batarya ×4) 08:53'te başladı.
-  - Sahip 08:55: "tamam durmadan devam et, benden onay bekleme".
+  - Sahip (08:53 öncesi, durum mesajından sonra): "tamam durmadan devam et, benden onay bekleme".
 - Güncel (2026-12-18 16:23):
   - **EXP_NAV_073 alınmadı** (`2c49040`): tarama 3/3, rampa sondası 12/12 + ev; batarya 16/18. c3'te araç rampa tepesine 1.1 m kala kaldı.
   - **Tanı `diagbat2`** (aday kodla batarya ×3, dökümlü): 18/18. Ama d2'de tepe yakınında durma görüldü: temizlenen kenar bandı "çok dik" olmuş, çünkü kendi eğimi yanındaki 1.5 m düşüşü kapsıyor.
