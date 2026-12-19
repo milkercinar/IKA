@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-18 16:23 — EXP_NAV_073 alınmadı (tepe); EXP_NAV_074 koşuyor
+- Son güncelleme: 2026-12-19 08:56 — EXP_NAV_074 alınmadı; dökümsüz tanı diagbat4 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,12 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-19 08:56):
+  - **EXP_NAV_074 alınmadı** (`b0a6fbf`): tarama 3/3, rampa sondası 12/12 + ev; batarya 15/18 (c1 B1 plato üstünde, c2 rampa ortasında takılma).
+  - **diagbat3** (aday `6aca334`, katman dökümlü): 18/18, takılma yok. Dökümlü toplam 6/6 temiz, dökümsüz deney koşuları 3/6 temiz. Dökümler harita yayınını yavaşlatıyor; zamanlama şüphesi.
+  - 18 Aralık 19:51'de diagbat3 bitti, bekleyici kurulmadığı için makine sabaha kadar (~13 saat) boş kaldı (Oğuzhan Elmas hatası; bellek kuralı eklendi).
+  - **diagbat4** (aynı aday, dökümsüz; yalnız `/plan` + küresel maliyet haritası, batarya ×4) 08:53'te başladı.
+  - Sahip 08:55: "tamam durmadan devam et, benden onay bekleme".
 - Güncel (2026-12-18 16:23):
   - **EXP_NAV_073 alınmadı** (`2c49040`): tarama 3/3, rampa sondası 12/12 + ev; batarya 16/18. c3'te araç rampa tepesine 1.1 m kala kaldı.
   - **Tanı `diagbat2`** (aday kodla batarya ×3, dökümlü): 18/18. Ama d2'de tepe yakınında durma görüldü: temizlenen kenar bandı "çok dik" olmuş, çünkü kendi eğimi yanındaki 1.5 m düşüşü kapsıyor.

@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-18 16:24–2026-12-19 08:56 - EXP_NAV_074 sonucu; diagbat3; boş gece; diagbat4
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_074: S 3/3 (17/16/17), E 15/18, R 12/12 + ev. B/A 18:51'de durduruldu (`run.sh` 995782 ve `run_sim_repeats`). Sonuç `b0a6fbf`.
+- diagbat3 (`6aca334`, 18:52–19:51): d1–d3 hepsi 5 + ev.
+- 19:51 – ertesi gün 08:52 arası hiçbir koşu yok: bekleyici kurulmamıştı. Sahip 08:52 civarı "durum ne" diye sordu.
+- diagbat4: `diagbat2/run.sh` kopyası; `MAP_PROJECTION_DEBUG_DIR` yok, `planlog.py` var, 4 koşu. PID 1401479, 08:53.
+
 ## 2026-12-18 12:33–16:23 - EXP_NAV_073 sonucu; diagbat2; EXP_NAV_074
 
 - İnsan sorumlu: Oğuzhan Elmas

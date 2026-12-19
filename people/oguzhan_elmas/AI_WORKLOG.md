@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-18 16:24–2026-12-19 08:56 - Dördüncü rampa adayı da bataryada düştü; gece boş geçti (benim hatam); dökümsüz tanı başladı
+
+- Kayıt durumu: IN_PROGRESS (diagbat4 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "durum ne", "tamam durmadan devam et, benden onay bekleme".
+- İstek ve kapsam: rampa takılmasını gidermek ve sürümü çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `69b4177`.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_074 rampa sondasını geçti, bataryada 15/18 kaldı; alınmadı.
+  - Harita kayıtlı tanıda aynı kod 3/3 temiz geçti. Kayıtlı tanılar 6/6 temiz, kayıtsız koşular 3/6. Bu, haritanın yayın hızının (zamanlamanın) işin içinde olduğunu düşündürüyor.
+  - Tanı dün akşam 19:51'de bitti ama bitişi için bekleyici kurmamıştım; makine gece ~13 saat boş kaldı. Bunu kural olarak belleğe yazdım.
+  - Haritayı yavaşlatmayan, yalnız rota ve maliyet haritası kaydeden 4 koşuluk tanı başladı.
+- Değiştirilen/oluşturulan dosyalar: `EXP_NAV_074.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Repo dışı: `~/ika_r18_runs/diagbat3/*`, `~/ika_r18_runs/diagbat4/*`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: NAV_074 ~9 sim koşusu; diagbat3 3 batarya koşusu.
+- Çalıştırılmayanlar: NAV_074 B/A (batarya düştüğü için durduruldu).
+- Git teslimi: `b0a6fbf` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: takılma seyrek ve zamanlamaya bağlı olabilir; sürüm ölçütü üç koşunun üçünün de temiz bitmesini istiyor.
+- Sonraki adım: diagbat4'te takılmayı yakala → düzeltme → deney → EXP_RELEASE_011.
+
 ## 2026-12-18 12:33–16:23 - Rampa tepesindeki takılmanın nedeni bulundu; EXP_NAV_074 başladı
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_074 koşuyor).
