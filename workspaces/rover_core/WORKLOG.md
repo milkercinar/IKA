@@ -1,5 +1,17 @@
 # Worklog - Rover Core
 
+## 2026-12-20 19:05–20:26 - EXP_NAV_076 düştü; ileri kaçış; EXP_NAV_077
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_076 M (19:04–20:16): mapping 5/5, not-lethal 0; slopes 8/10 (koşu 2 e 4.93 m; koşu 9 ayak hedefi 6).
+- Karşılaştırma (v07/v08/v09/nav075/nav076 e bitişleri): 25° takılma (6.7–8.1 m) 0/10; koridor bitişleri y 15.6–16.0 her sürümde var.
+- Koşu 9: "turn zeroed (turning sweep at (7.7, 14.8))"; EscapeBackUp "cost 254 behind"; ön durma bölgesi açılıp kapanıyor.
+- `d96ee9d`: `EscapeDrive<ActionT, Direction>` şablonu; `EscapeBackUp` (−1) + `EscapeDriveOnHeading` (+1); `behavior_server` `escape_forward`; operatör ağaçlarında `Fallback`.
+  - `test_escape_check` 8/8; pytest 100/100; `test_coverage` 77/77; doğrulayıcılar 6/6.
+- NAV_076 sonucu + NAV_077 ön kaydı + DECISIONS `3a4e3ba`. NAV_076 zinciri 20:26'da durduruldu (run.sh 2352440, run_sim_repeats 2393370/2393438, Gazebo).
+- `nav077/run.sh d96ee9d` 20:26 (PID 2400224).
+
 ## 2026-12-20 14:00–19:05 - EXP_RELEASE_011 düştü; diag076; EXP_NAV_076
 
 - İnsan sorumlu: Oğuzhan Elmas

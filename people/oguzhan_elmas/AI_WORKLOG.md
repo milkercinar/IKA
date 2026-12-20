@@ -4,6 +4,38 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-20 19:05–20:26 - Haritalama düzeldi; eğimde yeni bir sıkışma bulup düzelttim, yeni deney koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_077 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme".
+- İstek ve kapsam: `sim-v0.6`'yı çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `773ff8c`; EXP_NAV_076 koşuyor.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_076: haritalama testi 5/5 geçti. 25° rampa inişindeki eski takılma 10 koşunun hiçbirinde olmadı.
+  - Eğim parkuru yine de 10'da 8 kaldı (ölçüt 9). İki hata da 30° rampanın yanında:
+    - Araç iki platform arasındaki 3 m'lik koridorda koridora dik kaldı, kuyruğu duvarın dibindeydi.
+    - Dönmesine izin verilmedi, geri kaçışı da duvar yüzünden reddedildi.
+    - Önünde ~0.9 m boşluk olduğu halde ileri hiç denemedi; 29 s'de pes etti.
+  - Düzeltme: geri kaçış reddedilirse araç aynı güvenlik denetimiyle 0.3 m ileri gidiyor. Kapılar ve ön durma bölgesi aynen geçerli.
+  - Diğer hata (araç 30° hedefinden 4.93 m'de kaldı, sınır 4.5) bu düzeltmenin kapsamında değil; risk olarak yazıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal `feature/nav-escape-forward`: `escape_back_up.cpp`, `behavior_plugins.xml`, `nav2_simulation.yaml`, `navigate_to_pose.xml`, `navigate_through_poses.xml`, `test_escape_check.cpp`.
+  - Kayıt: `EXP_NAV_076.md` (sonuç), `EXP_NAV_077.md` (ön kayıt), `DECISIONS.md` (İleri Kaçış), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/nav077/run.sh`.
+- Kararlar ve contract etkisi:
+  - DECISIONS 2026-12-20 "İleri Kaçış". Kapısı: EXP_NAV_077 bütün ölçütleri geçmeli. Geri alma: ağaçtaki `DriveOnHeading` satırını silmek.
+  - ROS/MQTT contract değişmedi.
+- Doğrulama: NAV_076 M (15 sim koşusu); `test_escape_check` 8/8; pytest 100/100; `test_coverage` 77/77; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAV_076 S/E/B/A (M düştüğü için durduruldu); EXP_NAV_077 koşuyor.
+- Git teslimi: `3a4e3ba` ve bu kayıt `develop`'ta; aday `d96ee9d` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD:
+  - Eğim parkurunda "30° hedefinden fazla uzakta kalma" türü (koşu 2) çözülmedi.
+  - İleri kaçış çukur ya da hendek kenarında da devreye girebilir; denetim ve kapılar reddetmeli. B aşaması ölçecek.
+- Sonraki adım: EXP_NAV_077 → geçerse `develop` → EXP_RELEASE_012.
+
 ## 2026-12-20 14:00–19:05 - Sürüm listesi iki yerde düştü; iki nedeni de bulup düzelttim, yeni deney koşuyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_076 koşuyor).

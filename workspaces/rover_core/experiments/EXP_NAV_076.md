@@ -75,5 +75,5 @@
     - Altı deneme 29 s'de tükendi; ayak hedefinin durumu 6.
   - **Koşu 2:** e 4.93 m'de bitti (sınır 4.5). Araç güneyden doğu ucunu dolanıp koridora girmeye çalışırken köşede deneme hakları bitti; ön durma bölgesi açılıp kapanıyordu.
     - Daha önce doğu yanında bitişler hep ~3.9 m'deydi (v08 6 ve 8, v09 6).
-- **Kalan aşamalar:** S başladı (20:17); zaman kazanmak için 20:3x'te durduruldu, sonuç yazılmadı. E, B ve A koşmadı.
+- **Kalan aşamalar:** S başladı (20:17); zaman kazanmak için 20:26'da durduruldu, sonuç yazılmadı. E, B ve A koşmadı.
 - **Sonraki:** EXP_NAV_077. Aynı adaya geri kaçış reddedilince ileri kaçış eklendi (koşu 9 türü).

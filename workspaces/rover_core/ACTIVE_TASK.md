@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-20 19:05 — EXP_RELEASE_011 düştü; EXP_NAV_076 koşuyor
+- Son güncelleme: 2026-12-20 20:26 — EXP_NAV_076 düştü (slopes 8/10); EXP_NAV_077 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,17 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-20 20:26):
+  - **EXP_NAV_076 düştü (M):**
+    - `test_sim_mapping` 5/5, "ölümcül değil" satırı 0: haritalama gerilemesi düzeldi.
+    - `slopes` 8/10. 25° iniş takılması 0/10 kez görüldü (v07–v09'daki 4 düşüşün nedeni).
+    - İki yeni düşüş 30° platformu yanında:
+      - koşu 9: araç 3 m koridorda dik kaldı, kuyruğu duvar dibindeydi; dönüş ve geri kaçış reddedildi, 6 deneme 29 s'de bitti;
+      - koşu 2: e 4.93 m'de bitti (sınır 4.5).
+    - S 20:26'da durduruldu; E, B, A koşmadı.
+  - **EXP_NAV_077** (ön kayıt `3a4e3ba`, aday `d96ee9d` = `5c81a60` + ileri kaçış):
+    - geri kaçış reddedilince 0.3 m ileri kaçış, aynı denetimle (DECISIONS 2026-12-20 "İleri Kaçış");
+    - 20:26'da başladı (PID 2400224).
 - Güncel (2026-12-20 19:05):
   - **EXP_RELEASE_011 geçmedi** (`7919685`):
     - `test_sim_mapping` 0/10: kenar bandı temizliği kaya/kutu yüzlerini açtı, `/mapping/map`'te dolu 9–26 hücre ölümcül değildi.

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-20 19:05
+Son güncelleme: 2026-12-20 20:26
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,17 @@ Son güncelleme: 2026-12-20 19:05
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-20 20:26):
+  - **EXP_NAV_076 düştü (M):**
+    - `test_sim_mapping` 5/5, "ölümcül değil" satırı 0: haritalama gerilemesi düzeldi.
+    - `slopes` 8/10. 25° iniş takılması 0/10 kez görüldü (v07–v09'daki 4 düşüşün nedeni).
+    - İki yeni düşüş 30° platformu yanında:
+      - koşu 9: araç 3 m koridorda dik kaldı, kuyruğu duvar dibindeydi; dönüş ve geri kaçış reddedildi, 6 deneme 29 s'de bitti;
+      - koşu 2: e 4.93 m'de bitti (sınır 4.5).
+    - S 20:26'da durduruldu; E, B, A koşmadı.
+  - **EXP_NAV_077** (ön kayıt `3a4e3ba`, aday `d96ee9d` = `5c81a60` + ileri kaçış):
+    - geri kaçış reddedilince 0.3 m ileri kaçış, aynı denetimle (DECISIONS 2026-12-20 "İleri Kaçış");
+    - 20:26'da başladı (PID 2400224).
 - Güncel (2026-12-20 19:05):
   - **EXP_RELEASE_011 geçmedi** (`7919685`):
     - `test_sim_mapping` 0/10: kenar bandı temizliği kaya/kutu yüzlerini açtı, `/mapping/map`'te dolu 9–26 hücre ölümcül değildi.
