@@ -1,5 +1,26 @@
 # Worklog - AI / Perception
 
+## 2026-12-20 - AI-GROUND-005 B6 Hafif ML Mineral Cebi Sınıflandırıcısı (`EXP_GROUND_003`)
+
+- İnsan sorumlu: Baran Azabağaoğlu
+- Çalışan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Görev: `AI-GROUND-005`, branch `feature/ai-ground-anomaly-b6-classifier` (PR #79 üzerine)
+- Yapılanlar:
+  - `ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_classifier.py` yazıldı: 6 yorumlanabilir küme özelliği (`peak_signal`, `mean_signal`, `p90_signal`, `std_signal`, `peak_over_uncertainty`, `log1p_obs_count`) üzerinde sınıf-dengeli saf NumPy L2 lojistik regresyon (`GroundAnomalyClassifier`) ve JSON kaydet/yükle.
+  - `ai/eval/eval_ground_classifier_b6.py` eklendi: yalnız `train` (36 küme) üzerinde eğitim, yalnız `val` üzerinde eşik seçimi (`0.20`), sıfır test sızıntısıyla tek koşuda `test` değerlendirmesi (`ai/experiments/EXP_GROUND_003/`).
+  - `test/test_ground_clustering.py` içine `test_b6_classifier_separates_strong_inert_from_flat_nuisance` birim testi eklendi.
+  - Güvenlik sınırı korundu: düşük öncelikli nuisance kümeleri ham kayıttan silinmez, hiçbir alana "safe/cleared" denmez.
+- Doğrulama (actually run):
+  - `test_ground_clustering.py`: 5/5 birim test geçti.
+  - `eval_ground_classifier_b6.py`:
+    - Val (16 inert, 3 nuisance): Inert Prec **1.0000**, Recall `0.8750` (14/16), F1 **0.9333**, Nuisance Trigger Rate **0.00** (0/3).
+    - Test (38 inert, 5 nuisance): Inert Prec **0.9231** (+4.5 puan), Recall **0.9474** (36/38, sıfır ek kayıp), F1 **0.9351**, Screen Prec **0.9231** (39 işaret, 1.03/hedef), Nuisance Trigger Rate **0.60** (3/5), CLE **7.5 cm**, Cal **1.0000**.
+  - `validate_repository.py`, `validate_person_history.py`, `validate_hardware_state.py` tam geçti.
+- Çalıştırılmayan: Fiziksel bench verisiyle yeniden eğitim (fiziksel dedektör henüz mevcut değil), ROS 2 konteyner koşusu.
+- Sonuç: B6 (`EXP_GROUND_003`) DONE.
+- Sonraki adım: PR #47 → PR #79 → B6 PR merge sırası; ardından W09/W10 Hat B dönem sonu raporu.
+- Handoff: None.
+
 ## 2026-12-20 - AI-GROUND-004 Çoklu Şerit Mükerrer Küme Birleştirme (`EXP_GROUND_002`)
 
 - İnsan sorumlu: Baran Azabağaoğlu

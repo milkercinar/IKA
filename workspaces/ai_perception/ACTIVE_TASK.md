@@ -28,12 +28,12 @@ Status: ACTIVE
 - Son güncelleme: 2026-12-20
 - Görev sahibi: Baran Azabağaoğlu
 - Çalışan AI/kişi: ekip, Baran'ın talebi ve onayıyla
-- Görev kimliği: AI-GROUND-004 (Çoklu Şerit Mükerrer Birleştirme — `EXP_GROUND_002`)
-- Branch: `feature/ai-ground-anomaly-consolidation` (PR #47 `feature/ai-ground-anomaly-node` üzerine)
-- Amaç: `IncrementalAnomalyTracker` ve `SpatialTemporalClusterer` içine komşu tarama şeridi küme birleştirme (`merge_radius_m = 0.55 m`, yalnız `val` üzerinde seçildi) ekleyerek `duplicate_cluster_ratio <= 0.10` hedefini karşılamak ve `EXP_GROUND_002` ile belgelemek.
-- Ortak bileşen: Yok (yalnız `rover_ground_anomaly` ve `ai/eval/` + `ai/experiments/EXP_GROUND_002/`).
-- Planlanan dosyalar: `ros2_ws/src/rover_ground_anomaly/{rover_ground_anomaly/ground_clustering.py,scripts/ground_anomaly_node.py,config/ground_anomaly_node.yaml,test/test_ground_clustering.py}`, `ai/eval/eval_ground_anomaly_baseline.py`, `ai/experiments/EXP_GROUND_002/*`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `people/baran_azabagaoglu/AI_WORKLOG.md`.
-- Mevcut kontrol noktası: `EXP_GROUND_002` tamamlandı (Test: Duplicate Ratio 0.5789 → 0.0000, Screen Precision 0.5758 → 0.8780, CLE 13.2 cm → 7.5 cm, Uncertainty Cal 1.0000); PR açılmaya hazır.
-- Son doğrulama: 2026-12-20 `test_ground_clustering.py` (4/4), `py_compile`, `EXP_GROUND_002` (`val` + `test`), `validate_repository.py`, `validate_person_history.py`, `validate_hardware_state.py` tam geçti.
-- Sonraki adım: PR #47 merge sonrası `feature/ai-ground-anomaly-consolidation` merge'i; ardından B5 canlı Gazebo testi ve W09/W10 Hat B özet raporu.
-- Çakışma kontrolü: PR #47 üzerine kurulu; `rover_perception` dokunulmamış.
+- Görev kimliği: AI-GROUND-005 (MVP B6 — Hafif ML Mineral Cebi Sınıflandırıcısı, `EXP_GROUND_003`)
+- Branch: `feature/ai-ground-anomaly-b6-classifier` (PR #79 `feature/ai-ground-anomaly-consolidation` üzerine)
+- Amaç: `background_mineralized_pocket` (nuisance) kümelerini gerçek inert hedeflerden ayıran saf NumPy L2 lojistik regresyon sınıflandırıcısı (`ground_classifier.py`) geliştirip sıfır test sızıntısıyla (`EXP_GROUND_003`) ölçmek.
+- Ortak bileşen: Yok (yalnız `rover_ground_anomaly`, `ai/eval/` ve `ai/experiments/EXP_GROUND_003/`).
+- Planlanan dosyalar: `ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_classifier.py`, `ros2_ws/src/rover_ground_anomaly/test/test_ground_clustering.py`, `ai/eval/eval_ground_classifier_b6.py`, `ai/experiments/EXP_GROUND_003/*`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`, `people/baran_azabagaoglu/AI_WORKLOG.md`.
+- Mevcut kontrol noktası: `EXP_GROUND_003` tamamlandı (Test: Inert Precision `0.8780 → 0.9231`, Inert F1 `0.9114 → 0.9351`, Screen Precision `0.9231`, Recall `0.9474` korundu, Nuisance Rate `0.80 → 0.60`, Val Nuisance `0/3`); PR açılmaya hazır.
+- Son doğrulama: 2026-12-20 `test_ground_clustering.py` (5/5), `EXP_GROUND_003`, `validate_repository.py`, `validate_person_history.py`, `validate_hardware_state.py` tam geçti.
+- Sonraki adım: PR #47 → PR #79 → B6 PR merge sırası; ardından B5 canlı Gazebo testi ve W09/W10 Hat B özet raporu.
+- Çakışma kontrolü: PR #79 üzerine kurulu; `rover_perception` dokunulmamış.

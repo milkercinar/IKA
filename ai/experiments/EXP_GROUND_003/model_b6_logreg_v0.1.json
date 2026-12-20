@@ -1,0 +1,38 @@
+{
+  "model_type": "l2_logistic_regression_numpy",
+  "version": "b6_logreg_v0.1",
+  "feature_names": [
+    "peak_signal",
+    "mean_signal",
+    "p90_signal",
+    "std_signal",
+    "peak_over_uncertainty",
+    "log1p_obs_count"
+  ],
+  "feature_mean": [
+    0.563892,
+    0.430057,
+    0.531092,
+    0.083725,
+    1.889893,
+    3.07004
+  ],
+  "feature_scale": [
+    0.149879,
+    0.088957,
+    0.14416,
+    0.048094,
+    0.908876,
+    0.35008
+  ],
+  "weights": [
+    0.837133,
+    1.352959,
+    1.257784,
+    1.006005,
+    0.106527,
+    0.117927
+  ],
+  "bias": 2.784964,
+  "threshold": 0.2
+}

@@ -4,6 +4,40 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-20 23:05 +03 — AI-GROUND-005 — B6 hafif ML mineral cebi sınıflandırıcısı (`EXP_GROUND_003`)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Baran Azabağaoğlu
+- İşi yapan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Baran'ın "b6 ile devam edelim" talimatıyla, `EXP_GROUND_002` sonrası kalan `background_mineralized_pocket` (nuisance) alarmlarını inert hedeflerden ayıran saf NumPy hafif ML sınıflandırıcısı (`EXP_GROUND_003`) geliştirmek.
+- Başlangıç durumu: `EXP_GROUND_002` (PR #79) mükerrer kümeleri `0.0000`'a indirmişti ancak doğal mineral ceplerinin %80'i (4/5 test, 3/3 val) tek skaler eşiği geçiyordu.
+- Ayrıntılı yapılanlar:
+  - `feature/ai-ground-anomaly-b6-classifier` dalı PR #79 üzerine açıldı.
+  - `ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_classifier.py` geliştirildi (6 yorumlanabilir özellik üzerinde sınıf-dengeli L2 lojistik regresyon, saf NumPy, JSON serileştirme).
+  - `ai/eval/eval_ground_classifier_b6.py` eklendi: yalnız `train` (36 küme) ile eğitim, yalnız `val` ile eşik seçimi (`0.20`), sıfır test sızıntısıyla tek seferde `test` ölçümü.
+  - `ai/experiments/EXP_GROUND_003/{README.md,model_b6_logreg_v0.1.json,metrics_b6_val.json,metrics_b6_test.json}` üretildi.
+  - `test/test_ground_clustering.py` içine B6 sınıflandırıcı birim testi eklendi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_classifier.py`
+  - `ros2_ws/src/rover_ground_anomaly/test/test_ground_clustering.py`
+  - `ai/eval/eval_ground_classifier_b6.py`
+  - `ai/experiments/EXP_GROUND_003/*`
+  - `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`
+  - `people/baran_azabagaoglu/AI_WORKLOG.md`
+- Kararlar ve contract etkisi: none (ROS/MQTT/JSON contract değişmedi; düşük öncelikli nuisance kümeleri ham kayıttan silinmez, güvenli/temiz beyanı üretilmez).
+- Doğrulama:
+  - `test_ground_clustering.py`: 5/5 test geçti.
+  - `python ai/eval/eval_ground_classifier_b6.py` (exit 0):
+    - Val: Inert Prec `1.0000`, Recall `0.8750` (14/16), F1 `0.9333`, Nuisance Rate `0.00` (0/3).
+    - Test: Inert Prec `0.9231`, Recall `0.9474` (36/38), F1 `0.9351`, Screen Prec `0.9231` (39 işaret, 1.03/hedef), Nuisance Rate `0.60` (3/5), CLE `7.5 cm`, Cal `1.0000`.
+  - `validate_repository.py`, `validate_person_history.py`, `validate_hardware_state.py`: tam geçti.
+- Çalıştırılmayanlar: Fiziksel sensör bench verisiyle eğitim (donanım TBD) ve ROS 2 konteyner testi.
+- Git teslimi: `feature/ai-ground-anomaly-b6-classifier` dalı commitlenip GitHub'a pushlanıyor ve PR #79 üzerine yığılı PR açılıyor.
+- Handoff ve bağımlılıklar: Mustafa İlker Çınar (PR #47 → PR #79 → B6 PR sırası).
+- Açık riskler ve TBD: Model sentetik veri üzerinde eğitildi; fiziksel dedektör geldiğinde gerçek bench verisiyle yeniden eğitilmeli.
+- Sonraki adım: W09/W10 Hat B dönem sonu metrik raporu ve B5 canlı Gazebo testi.
+
 ## 2026-12-20 22:15 +03 — AI-GROUND-004 — Çoklu şerit mükerrer küme birleştirme (`EXP_GROUND_002`)
 
 - Kayıt durumu: COMPLETED
