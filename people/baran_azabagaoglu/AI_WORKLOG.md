@@ -18,6 +18,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
   - `ai/eval/eval_ground_classifier_b6.py` eklendi: yalnız `train` (36 küme) ile eğitim, yalnız `val` ile eşik seçimi (`0.20`), sıfır test sızıntısıyla tek seferde `test` ölçümü.
   - `ai/experiments/EXP_GROUND_003/{README.md,model_b6_logreg_v0.1.json,metrics_b6_val.json,metrics_b6_test.json}` üretildi.
   - `test/test_ground_clustering.py` içine B6 sınıflandırıcı birim testi eklendi.
+  - W09/W10 Hat B dönem sonu metrik raporu (`docs/06_ai_perception/GROUND_ANOMALY_METRICS_REPORT_W09.md`) yazılıp `docs/06_ai_perception/README.md`'ye bağlandı.
 - Değiştirilen/oluşturulan dosyalar:
   - `ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_classifier.py`
   - `ros2_ws/src/rover_ground_anomaly/test/test_ground_clustering.py`

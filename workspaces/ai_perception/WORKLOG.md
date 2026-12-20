@@ -10,6 +10,7 @@
   - `ai/eval/eval_ground_classifier_b6.py` eklendi: yalnız `train` (36 küme) üzerinde eğitim, yalnız `val` üzerinde eşik seçimi (`0.20`), sıfır test sızıntısıyla tek koşuda `test` değerlendirmesi (`ai/experiments/EXP_GROUND_003/`).
   - `test/test_ground_clustering.py` içine `test_b6_classifier_separates_strong_inert_from_flat_nuisance` birim testi eklendi.
   - Güvenlik sınırı korundu: düşük öncelikli nuisance kümeleri ham kayıttan silinmez, hiçbir alana "safe/cleared" denmez.
+  - W09/W10 Hat B dönem sonu metrik raporu (`docs/06_ai_perception/GROUND_ANOMALY_METRICS_REPORT_W09.md`) yazılıp `docs/06_ai_perception/README.md` içine bağlandı (EXP_GROUND_001–003 karşılaştırması, W07 dedektör-görsel ayrımı ve W10 açık kalemleri).
 - Doğrulama (actually run):
   - `test_ground_clustering.py`: 5/5 birim test geçti.
   - `eval_ground_classifier_b6.py`:
