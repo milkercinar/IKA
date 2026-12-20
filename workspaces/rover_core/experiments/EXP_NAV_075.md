@@ -53,4 +53,27 @@
 
 ## Sonuç
 
-(koşudan sonra)
+### Karar (2026-12-20 13:57; bütün aşamalar bitti)
+
+**Bütün ölçütler geçti; aday alındı.** `develop` `a41d161` (birleştirme `8f223b3`, doğrulayıcılar 6/6). Ardından EXP_RELEASE_011.
+
+| Ölçüt | Sonuç | Eşik | |
+|---|---|---|---|
+| S tarama ×3 | 3/3 `PASSED`; "collision ahead" 11 / 13 / 12 | ≥ 2/3; > 60 olan ≤ 1 | geçti |
+| E batarya ×3 | G1 18/18, G2 9/9, G3 geçti, L1 geçti (c3 medyan 0.09, p95 0.21) | G1 ≥ 17/18 | geçti |
+| E rampa R | 12/12 + eve dönüş | 12/12 + ev | geçti |
+| B `mountain` | 10/10 | ≥ 9/10 | geçti |
+| B `negative` | 5/5 | 5/5 | geçti |
+| B yaklaşma | 3/3 | 3/3 | geçti |
+| B `slopes` | 5/5 | ≥ 4/5 | geçti |
+| B `hazard`, `ramp_over` | `PASSED`, 2/2 | — | geçti |
+| B hendek (zarf) | 3/3 (7.94 / 7.81 / 7.71; \|y−44\| ≤ 0.02) | ≥ 2/3 | geçti |
+| A3 0.15–0.20 m | 74/172 = %43 | ≥ %36 | geçti |
+| A3 0.20–0.25 m | 56/84 = %67 | ≥ %55 | geçti |
+| A4 0.10–0.15 m | 27/193 = %14 | ≤ %25 | geçti |
+
+- **Yaklaşma noktası yeniden seçimi** iki kez çalıştı (c1, c2): (3.10, −8.50) noktası ölümcül hücreye 0.80 m ve 1.00 m kalınca yeni nokta seçildi ((2.50, −8.70) ve (0.10, −5.50)). İki görevde de B7 ve eve dönüş tamamlandı.
+- Bilgi: doğal araziler ×2 (katman dökümlü) `hills` 1/2, `rocky` 1/2, `mountain` 1/2, `gullies` 1/2 `PASSED`; sürülen taş dışı engel 9 (dağ 3 + 6). Bu doğal parkur hedefleri eşik değildi.
+- DECISIONS 2026-12-18 "Rampa Kenarı Bandı Zemindir" kapısı bu deneyle geçildi.
+
+**Veri:** `~/ika_r18_runs/nav075` (`run.log`, `eval_bat.txt`, `live_eval.txt`, `gateway_c*.log`, `plan_c*`).
