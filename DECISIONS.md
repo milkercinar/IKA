@@ -18,6 +18,11 @@ Status: Accepted (ekip, 2026-12-20; dayanak: sahibin 2026-12-17 06:46 onayı ("b
 
 Context: EXP_NAV_076 (düşüş, koşu 9), EXP_NAV_077 (aday ve ön kayıt), 2026-12-10 Sıkışmadan Kaçış.
 
+**Ek (2026-12-21, ekip, aynı yetkiyle; EXP_NAV_078'e bağlı):** kaçış, araç son kaçıştan beri ilerlemediyse tekrarlanmaz.
+- Kural: 120 s içinde, 0.10 m'den az yer değiştirme ve 15°'den az dönüş. Kural geri ve ileri kaçış için ortak.
+- Neden: EXP_NAV_077 hendek 2 ve 3. Hedefin ötesine hiç yol yoktu; her kurtarma turu aracı 0.3 m daha geri çekti (7.95 → 7.37 m). Hendek zarfı düştü.
+- Kapı: EXP_NAV_078 bütün ölçütleri geçmeli. Geri alma: `escape_back_up.cpp`'deki `repeat_without_progress` denetimini kaldırmak.
+
 ## 2026-12-18 — Rampa Kenarı Bandı Zemindir (simülasyon, `/mapping/traversability` engel sınıflaması)
 
 Status: Accepted (ekip, 2026-12-18, sahibin "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin ben onay verdim sana" (2026-12-17 06:46) ve 2026-12-13 harita kararları yetkisiyle). Kod `develop`'a yalnız EXP_NAV_073 ön kayıtlı ölçütleri geçerse girer. **Kapı geçildi:** EXP_NAV_073/074 düştü; aynı kural EXP_NAV_075 adayında bütün ölçütleri geçti ve 2026-12-20 13:57'de `develop`'a girdi (`a41d161`). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `edge_band_clear: false` ile eski davranışa döner.
