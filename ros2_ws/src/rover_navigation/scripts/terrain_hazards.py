@@ -644,7 +644,8 @@ def near_drop(lowest: np.ndarray, radius_cells: int, drop_m: float) -> np.ndarra
 
 
 def edge_band_cells(lowest: np.ndarray, candidate: np.ndarray, free: np.ndarray, tan_slope: np.ndarray, res: float,
-                    drop_m: float, radius_cells: int, passes: int, level_m: float) -> np.ndarray:
+                    drop_m: float, radius_cells: int, passes: int, level_m: float,
+                    max_step_m: float = math.inf) -> np.ndarray:
     """Obstacle-band cells that are the ramp surface beside a vertical edge (EXP_NAV_073).
 
     The local ground of a cell beside a ramp's or plateau's side drop is pulled down by the lower ground (the slope-
@@ -657,7 +658,10 @@ def edge_band_cells(lowest: np.ndarray, candidate: np.ndarray, free: np.ndarray,
       cell step. Cleared cells count as free for the next pass (passes in all), so the band clears from the free
       side out to the rim.
     A stone stands at least obstacle_min above the ground around it and fails the level test (offline over nat021:
-    stone capture unchanged)."""
+    stone capture unchanged).
+    - EXP_NAV_076: and no observed neighbour differs from it by more than max_step_m. The ramp surface is smooth cell
+      to cell; the face of a rock or a box drops 0.3-0.5 m within one cell without being a rim and cleared there
+      (EXP_RELEASE_011 test_sim_mapping: 9-26 /mapping/map obstacle cells not lethal; nav075 rocky 24-28 cells)."""
     ok = np.isfinite(lowest)
     z = np.where(ok, lowest, np.inf)
     with np.errstate(invalid="ignore"):
@@ -665,6 +669,8 @@ def edge_band_cells(lowest: np.ndarray, candidate: np.ndarray, free: np.ndarray,
     r = max(0, int(radius_cells))
     near = binary_dilation(rim, structure=np.ones((2 * r + 1, 2 * r + 1), dtype=bool)) if r > 0 else rim
     cand = candidate & ok & near & ~rim
+    if math.isfinite(max_step_m):
+        cand &= neighbour_max_abs_diff(lowest, ok) <= max_step_m
     zq = np.where(ok, lowest, np.nan)
     tan = np.nan_to_num(tan_slope, nan=0.0)
     rows, cols = z.shape

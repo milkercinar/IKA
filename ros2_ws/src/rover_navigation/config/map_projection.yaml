@@ -180,6 +180,7 @@ map_projection:
     edge_band_min_slope_deg: 5.0
     edge_band_level_m: 0.05
     edge_band_passes: 4
+    edge_band_max_step_m: 0.2  # EXP_NAV_076: = max_step_m; a rock/box face next to a rim is no ramp band
     # EXP_NAV_023 (owner 2026-12-08, "yalnız çukur kenarına pay"): cells within this distance of a negative hazard
     # (step whose ground is > max_step_m below the rover's ground, or a near-view shadow) are lethal too. Walls and
     # boxes get none (their low side is at the rover's level). 0.2 = one cell. Simulation placeholder.

@@ -978,6 +978,27 @@ def test_edge_band_cells_clear_the_ramp_band_but_not_the_rim_or_a_stone():
     assert not th.edge_band_cells(hill, candidate, free, tan, 0.2, 0.5, 4, 4, 0.05).any()
 
 
+def test_edge_band_cells_leave_a_face_that_is_no_rim():
+    # EXP_NAV_076: the same ramp band; a 0.35 m face in it (cell (25, 12) lower; no rim at 0.5 m) sits next to cells
+    # level with the free ramp. Without the step check they clear; with max_step_m 0.2 the face and its neighbours
+    # stay, while the smooth band elsewhere still clears.
+    rows, cols = 30, 20
+    x = np.arange(rows)[:, None] * 0.2
+    low = np.tile(np.tan(np.radians(10.0)) * x, (1, cols)).astype(float)
+    low[:, 15:] -= 1.0
+    low[25, 12] -= 0.35
+    tan = np.full((rows, cols), np.tan(np.radians(10.0)))
+    candidate = np.zeros((rows, cols), dtype=bool)
+    candidate[:, 11:15] = True
+    free = np.zeros((rows, cols), dtype=bool)
+    free[:, :11] = True
+    loose = th.edge_band_cells(low, candidate, free, tan, 0.2, 0.5, 4, 4, 0.05)
+    assert loose[25, 11]
+    gated = th.edge_band_cells(low, candidate, free, tan, 0.2, 0.5, 4, 4, 0.05, max_step_m=0.2)
+    assert not gated[24:27, 11:14].any()
+    assert gated[5:15, 11:14].all()
+
+
 def _crosses(lethal, r0, c0, r1, c1):
     """True if an 8-connected path of non-lethal cells joins (r0, c0) and (r1, c1)."""
     from scipy.ndimage import label

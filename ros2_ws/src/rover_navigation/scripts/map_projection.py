@@ -243,6 +243,10 @@ class MapProjection(Node):
         self.edge_band_min_tan = math.tan(math.radians(float(param("edge_band_min_slope_deg", 5.0))))
         self.edge_band_level = float(param("edge_band_level_m", 0.05))
         self.edge_band_passes = int(param("edge_band_passes", 4))
+        # EXP_NAV_076: a band cell clears only where no observed neighbour differs from it by more than this (a rock
+        # or box face is no ramp surface); <= 0 turns the check off. Cleared cells are ground on /mapping/map too.
+        step_gate = float(param("edge_band_max_step_m", 0.0))
+        self.edge_band_max_step = step_gate if step_gate > 0.0 else math.inf
         self.narrow_edge_drop_radius = max(0, int(round(param("narrow_passage_edge_drop_radius_m", 0.8) / self.res)))
         self.narrow_edge_drop = float(param("narrow_passage_edge_drop_m", 0.5))
         # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
@@ -591,7 +595,7 @@ class MapProjection(Node):
             tan_slope = np.tan(slope)
             edge_band = th.edge_band_cells(lowest, obstacle & ~standing_e, ground_seen & (tan_slope >= self.edge_band_min_tan),
                                            tan_slope, self.res, self.edge_band_drop, self.edge_band_radius,
-                                           self.edge_band_passes, self.edge_band_level)
+                                           self.edge_band_passes, self.edge_band_level, self.edge_band_max_step)
             obstacle = obstacle & ~edge_band
             ground_seen = ground_seen | edge_band
             if edge_band.any():
@@ -677,6 +681,9 @@ class MapProjection(Node):
         traversability[obstacle_map & ~climbable & ~edge_band] = 100
         # /mapping/map follows: a climbable slope is ground there too, so every mapped obstacle is lethal.
         occupancy[climbable] = 0
+        # ... and so is a cleared ramp edge band (EXP_NAV_076; EXP_RELEASE_011 test_sim_mapping found mapped
+        # obstacles that were not lethal).
+        occupancy[edge_band & obstacle_map] = 0
         cover_state = None
         if self.cover is not None:
             # Only cells made lethal by the obstacle band can open; steps, shadows and steep slopes stay lethal.
