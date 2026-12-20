@@ -284,6 +284,17 @@ export default function App() {
   const surveyPanel = <SurveyPanel layers={layers} hazards={hazards} selected={selectedHazard} onSelect={setSelectedHazard} />;
   const loading = <section className="panel map-card">3B görünüm yükleniyor…</section>;
   const scanned = missionSummary(layers.status)?.scanned ?? null;
+  // "Alan çiz" in the 3D view adds corners to the same draft as a 2D map click; it switches
+  // the command tab to "Bölge Taraması" so the drawn area is the one that will be sent.
+  const areaDraw = {
+    corners: mode === "area" ? draft : NONE,
+    onAdd: (p: Point) => {
+      setCmdTab("survey");
+      setDraft((d) => [...d, p]);
+    },
+    onUndo: () => setDraft((d) => d.slice(0, -1)),
+    onClear: () => setDraft([]),
+  };
 
   return (
     <div className="app">
@@ -313,7 +324,7 @@ export default function App() {
           <div className="a-cmd">{commands}</div>
           <div className="a-cloud">
             <Suspense fallback={loading}>
-              <CloudView pose={pose} overlay={overlay} compact scannedM2={scanned} liveSource={mapSource} />
+              <CloudView pose={pose} overlay={overlay} compact scannedM2={scanned} liveSource={mapSource} draw={areaDraw} />
             </Suspense>
           </div>
           <div className="col a-right">
@@ -340,10 +351,11 @@ export default function App() {
         <main className="page">
           <div className="page-main">
             <Suspense fallback={loading}>
-              <CloudView pose={pose} overlay={overlay} liveSource={mapSource} />
+              <CloudView pose={pose} overlay={overlay} liveSource={mapSource} draw={areaDraw} />
             </Suspense>
           </div>
           <aside className="side">
+            {commands}
             {layerList}
             {status}
             {surveyPanel}

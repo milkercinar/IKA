@@ -3,7 +3,7 @@
 HTTP (JSON):
   GET  /api/health                         backend + broker connection
   GET  /api/rover                          latest rover snapshot (pose, status, battery, ...)
-  GET  /api/missions                       missions sent/seen in this run (memory only)
+  GET  /api/missions                       missions sent/seen, also from earlier runs (store.py)
   POST /api/missions/navigate              -> rover/{id}/command/navigate
   POST /api/missions/survey                -> rover/{id}/command/survey_area
   POST /api/missions/{mission_id}/stop     -> rover/{id}/command/stop
@@ -63,8 +63,9 @@ from .gnss import gnss_guard
 from .hardware import hardware_status
 from .live_map import TOPIC_KEY as LIVE_MAP_KEY
 from .polygon import polygon_problem
-from .report import build_report, file_stem, report_csv, report_meta, report_pdf
+from .report import CONTEXT_CATEGORIES, build_report, file_stem, report_csv, report_meta, report_pdf, report_window
 from .state import FINISHED_STATES, RoverState
+from .store import MissionStore
 from .transport import BrokerUnavailable, RoverTransport
 from .video import video_info
 
@@ -72,7 +73,7 @@ log = logging.getLogger("gs_backend")
 
 # W09: a mission command with no mission_status after this many seconds gets a
 # "no answer" warning (rover off, wrong rover_id, wrong broker).
-NO_ANSWER_AFTER_S = 10.0
+NO_ANSWER_AFTER_S = 10.0  # default; H2: GS_NO_ANSWER_S (Settings.no_answer_after_s) changes it
 ORPHANED_AFTER_S = 5.0  # H1 (W14): rover idle this long and silent about a running mission -> not active
 
 # Survey policy name sent with every survey_area command (same default as rover-mock-send).
@@ -136,18 +137,21 @@ def create_app(
     if transport is None:
         settings = settings or load_settings()
         contract = Contract(settings.repo_root, settings.rover_id)
-        events = EventLog(path=settings.event_log)
-        transport = RoverTransport(settings, contract, RoverState(contract), events)
+        store = MissionStore(settings.database)  # GS_DB=off -> memory only
+        events = EventLog(path=settings.event_log, store=store)
+        transport = RoverTransport(settings, contract, RoverState(contract, store=store), events)
     hub = WebSocketHub()
     transport.listeners.append(hub.publish_from_thread)
     # W14: events say which source (fake / gazebo / physical) they came from.
     transport.events.gateway_kind = endpoint_kind(getattr(transport.settings, "gateway", ""))
 
+    no_answer_s = getattr(transport.settings, "no_answer_after_s", NO_ANSWER_AFTER_S)
+
     def check_unanswered() -> None:
-        for mission in transport.state.flag_unanswered(NO_ANSWER_AFTER_S):
+        for mission in transport.state.flag_unanswered(no_answer_s):
             transport.events.add(
                 "command_no_answer",
-                f"Görev {mission['mission_id'][:8]}: {round(NO_ANSWER_AFTER_S)} sn'dir rover yanıt vermedi "
+                f"Görev {mission['mission_id'][:8]}: {round(no_answer_s)} sn'dir rover yanıt vermedi "
                 "(rover açık mı, rover_id ve broker doğru mu?)",
                 category="command",
                 level="warn",
@@ -310,17 +314,36 @@ def create_app(
         record = state.mission_record(mission_id)
         if record is None:
             raise HTTPException(404, {"error": "MISSION_NOT_FOUND"})
+        events = report_events(record["mission"])
         meta = report_meta(
             generated_at=datetime.now(timezone.utc),
             rover_id=transport.contract.rover_id,
-            source=data_source(runtime_mode(), transport.events.gateway_kind),
+            source=mission_source(mission_id, events),
             gateway=getattr(transport.settings, "gateway", ""),
             contract_version=transport.contract.contract_version,
             payload_schema_version=transport.contract.payload_schema_version,
             georef=gnss_guard(wgs84_data()),
             repo_root=getattr(transport.settings, "repo_root", None),
         )
-        return build_report(record, transport.events.recent(500), meta)
+        return build_report(record, events, meta)
+
+    def mission_source(mission_id: str, events: list[dict]) -> str:
+        """Where the mission's data came from: the source written on its own events (so an
+        old Fake mission stays "fake" after a restart or a switch to Gazebo); the current
+        source only if none of its events say."""
+        for event in reversed(events):
+            if event.get("mission_id") == mission_id and event.get("source") not in (None, "unknown"):
+                return event["source"]
+        return data_source(runtime_mode(), transport.events.gateway_kind)
+
+    def report_events(mission: dict) -> list[dict]:
+        """With a database: the mission's events from the whole history (not only the last
+        500 in memory), so an old mission's report is complete after a restart."""
+        store = state.store
+        if store is None or not store.ok:
+            return transport.events.recent(500)
+        start, end = report_window(mission)
+        return store.mission_events(mission["mission_id"], start, end, CONTEXT_CATEGORIES)
 
     def attachment(name: str) -> dict:
         return {"Content-Disposition": f'attachment; filename="{name}"'}

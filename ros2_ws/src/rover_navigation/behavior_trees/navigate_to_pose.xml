@@ -6,9 +6,12 @@
   - Plan fallback: when GridBased finds no path to the goal (goal cell impassable or cut off), GridBasedApproach
     (NavFn, larger tolerance) plans to the reachable cell nearest the goal. The rover drives as close as it can,
     observes the goal area from near range and every replanning tick tries the exact goal again first.
-  - GoalReached after the drive: arriving at that nearest point is NOT success. The recovery round (clear, spin,
-    wait, back up) runs and the whole attempt repeats; after the retries Nav2 aborts with the rover at the nearest
+  - GoalReached after the drive: arriving at that nearest point is NOT success. The recovery round (clear, wait,
+    back up) runs and the whole attempt repeats; after the retries Nav2 aborts with the rover at the nearest
     reachable point and rover_gateway reports why (ADR 2026-12-03 navigation failure reasons).
+  - No Spin recovery (EXP_NAV_068, as survey_navigate_to_pose.xml since R13): the 360 deg LiDAR gains nothing from an
+    in-place turn, which sweeps unscanned ground and slides the tracks sideways (EXP_FULL_002 ditch repeat 2: 0.3 m
+    toward the 0.5 m side drop of a 3 m deck). The Spin behavior stays loaded in behavior_server.
   SurveyArea goals use their own tree (rover_survey survey_navigate_to_pose.xml); it is unchanged.
 -->
 <root main_tree_to_execute="MainTree">
@@ -39,9 +42,16 @@
             <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
             <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
           </Sequence>
-          <Spin spin_dist="1.57"/>
           <Wait wait_duration="5"/>
-          <BackUp backup_dist="0.30" backup_speed="0.05"/>
+          <!-- ADR 2026-12-10: EscapeBackUp refuses only cells the footprint newly covers (sıkışmadan kaçış). -->
+          <!-- EXP_TERRAIN_NAT_014: clear the local costmap right before the escape. Scan marks behind the dome-forward
+               LiDAR (its blind zone) are never ray-traced clear, so stale marks from earlier headings blocked the escape
+               (NAT_013 rocky 1 and gullies 2: 14 of 16 escapes refused while /mapping/traversability was free behind). The escape still refuses
+               lethal/unknown cells from the 3D map, and rover_vehicle's reverse map gate stays in force. -->
+          <Sequence name="ClearThenEscape">
+            <ClearEntireCostmap name="ClearLocalCostmap-Escape" service_name="local_costmap/clear_entirely_local_costmap"/>
+            <BackUp server_name="escape_backup" backup_dist="0.30" backup_speed="0.05"/>
+          </Sequence>
         </RoundRobin>
       </ReactiveFallback>
     </RecoveryNode>

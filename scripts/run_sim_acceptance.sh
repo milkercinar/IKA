@@ -21,6 +21,13 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WS="$ROOT/ros2_ws"
 OUT="${IKA_ACCEPTANCE_DIR:-$HOME/.ros/ika_acceptance}/$(date -u +%Y%m%dT%H%M%SZ)"
+# EXP_NET_002: Gazebo transport (ign-transport, also the gz -> ROS bridge) binds to the host's network
+# interface by default. A wired link loss (2026-12-15 10:46-10:54, EXP_RELEASE_008 negative runs 4-5)
+# stopped the simulated LiDAR reaching ROS ("Network is unreachable"), GLIM went silent for 115 s and the
+# localization error reached 1.0 m. The simulation runs on one machine: keep its transport on loopback,
+# as ROS_LOCALHOST_ONLY does for DDS. An IGN_IP / GZ_IP already set by the caller is kept.
+export IGN_IP="${IGN_IP:-127.0.0.1}"
+export GZ_IP="${GZ_IP:-${IGN_IP}}"
 
 SMOKE=(test_sim_smoke test_sim_sensors test_sim_drive test_sim_localization test_sim_mapping
        test_freshness_interlock test_sim_navigation test_sim_colorized_points test_sim_detections)
@@ -39,9 +46,10 @@ declare -A TIMEOUT=(
   [test_sim_colorized_points]=900 [test_sim_detections]=300 [test_sim_survey]=7800 [test_sim_survey_faults]=3600
   [test_sim_survey_localization]=3600 [test_sim_survey_lidar]=3600
   [test_sim_survey_detector_silence]=3600 [test_sim_survey_battery]=3600 [test_sim_hazard]=3600
-  [test_sim_gateway_survey]=3600 [test_sim_gateway_stop]=2400 [test_sim_gateway_detections]=900 [test_sim_terrain_negative]=4800 [test_sim_terrain_slopes]=4800 [test_sim_terrain_mountain]=4800
+  [test_sim_gateway_survey]=3600 [test_sim_gateway_stop]=2400 [test_sim_gateway_detections]=900 [test_sim_terrain_negative]=4800 [test_sim_terrain_hazard_approach]=4800 [test_sim_terrain_slopes]=4800 [test_sim_terrain_mountain]=4800 [test_sim_terrain_natural]=7200
   [test_sim_terrain_plain]=2400 [test_sim_terrain_rough]=2400 [test_sim_terrain_grass]=2400 [test_sim_terrain_slippery]=2400 [test_sim_terrain_tall_grass]=2400
   [test_sim_gateway_reconnect]=3600 [test_sim_ground_station_backend]=3600
+  [test_sim_lidar_outage_long]=2400
 )
 
 tests=()

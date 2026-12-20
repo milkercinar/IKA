@@ -299,7 +299,7 @@ class Rehearsal:
     def backend(self, gateway: str, extra: dict[str, str] | None = None) -> tuple[subprocess.Popen, str, Path]:
         port = free_port()
         env = {k: v for k, v in os.environ.items() if not k.startswith(("MQTT_", "GS_", "VIDEO_"))}
-        env.update({"GS_GATEWAY": gateway, "GS_HTTP_PORT": str(port), "GS_EVENT_LOG": "off",
+        env.update({"GS_GATEWAY": gateway, "GS_HTTP_PORT": str(port), "GS_EVENT_LOG": "off", "GS_DB": "off",
                     "ROVER_ID": self.rover_id, **(extra or {})})
         log_path = self.tmp / f"backend_{gateway}_{port}.log"
         proc = subprocess.Popen([sys.executable, "-c", "from gs_backend.main import run; run()"],

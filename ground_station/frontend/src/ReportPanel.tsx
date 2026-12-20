@@ -7,14 +7,14 @@ import type { Mission } from "./types";
 
 export default function ReportPanel({ missions }: { missions: Mission[] }) {
   const [picked, setPicked] = useState<string | null>(null);
-  // A picked mission that is no longer listed (backend restarted) falls back to the default.
+  // A picked mission that is no longer listed (e.g. GS_DB=off and the backend restarted) falls back to the default.
   const chosen = missions.some((m) => m.mission_id === picked) ? picked : defaultMission(missions);
 
   return (
     <section className="panel report-panel">
       <h2>Görev raporu</h2>
       {chosen === null ? (
-        <p className="empty">Bu backend çalışmasında henüz görev yok.</p>
+        <p className="empty">Henüz görev yok.</p>
       ) : (
         <>
           <select value={chosen} onChange={(e) => setPicked(e.target.value)} aria-label="Rapor için görev">

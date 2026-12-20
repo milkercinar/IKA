@@ -24,6 +24,7 @@ Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfil
 - 2026-11-05 — İlker onayıyla ("senin dediğin sırada devam edelim", EXP_AI_007 sonrası öneri): yeni I8 `dataset_v0.2` ile fine-tune (`EXP_AI_008`) I6'dan önce çalışır; eğitim GPU'da arka planda sürerken I6 için yalnız okuma/araştırma yapılır, I8 kapanınca I6 IN_PROGRESS olur. Kabul kriterleri eğitimden önce `EXP_AI_008` içinde sabitlendi.
 - 2026-11-07 — İlker onayıyla ("senin dediğin gibi devam edelim", I8 sonrası öneri): yeni I9 fine-tune modelinin node'a dağıtımı (ONNX + eşdeğerlik + model kartı ile sınıf eşleme + val'de eşik) I6'dan önce; I6 kararı (yalnız renkli noktalar `x,y,z,rgb`) korunur.
 - 2026-11-25 — İlker onayıyla ("senin dediğin sıradan devam edelim"; önerilen sıra: PR'lar, rehber, W05): yeni I10, `deadlines.pdf` AI W05 hedefi "renkli bulut ve görsel tespiti aynı 3B sahnede tutarlılık açısından ölç" (`EXP_FUSION_002`). Yalnız ölçüm; tespit konumunu yayınlamak ADR/şema değişikliği gerektirdiği için kapsam dışı (HANDOFF ile öneri). C2 NEXT olarak kalır.
+- 2026-12-14 — İlker onayıyla (AskUserQuestion: "Araştırmayla başla (Önerilen)"): yeni I20, Rover Core'un 2026-12-04 "algı yönü" isteğine yanıt. Bu dönem yalnız offline araştırma (lisans, GOOSE, ön kayıtlı temel ölçüm); ROS entegrasyonu Ocak'ta ADR ile. W10 (I19) önceliği değişmez.
 - 2026-12-03 — I17 DONE (W09 `sim-v0.3` doğrulaması); takvimdeki W10 için I19 eklendi (deadlines.pdf gereği, NEXT).
 - 2026-11-27 — İlker onayıyla ("Kenardaki yarım nesneleri doğru sayan yanlış alarm ölçüsü bunu da yapalım"): yeni I18, `EXP_FUSION_005`; aynı gün DONE.
 - 2026-11-26 — İlker onayıyla ("başla", önerilen 1–5 sıra): yeni I16 — Oğuzhan'ın 2026-11-24 R11 iş bölümüne göre tespit çeviri fonksiyonu (W08 kritik yolu); C2 Zeynep'in PR #33'üyle DONE; I13 ön sürüm yayınlandı, takım arkadaşı denemesi bekleniyor.
@@ -66,6 +67,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I17 | W09 metrik raporu taslağı (EXP_AI + EXP_FUSION, sunum tablosu) | DONE | I14, I15 | İlker "sonra yapacağız" dedi (2026-11-25) |
 | I18 | Kenarı dikkate alan yanlış alarm ölçüsü (`EXP_FUSION_005`) | DONE | I15 | Ön kayıtlı F1e; taze kayıt; 3/3 geçti |
 | I19 | W10 dondurma (31 Aralık): model kartı, veri sürümleri, rapor, demo komutları | NEXT | I17 | `deadlines.pdf` AI W10 |
+| I20 | Kameradan zemin türü araştırması (ot/toprak/taş/su-çamur), Faz 0 offline | TODO | I9 | Rover Core 2026-12-04 isteği; `docs/06_ai_perception/TERRAIN_CLASS_RESEARCH.md`; ön kayıtlı `EXP_AI_011` |
 | I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -280,6 +282,17 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 - Kabul kriterleri:
   - [ ] Dondurulan commit'te model kartı + `ai-models-v1` sha256, veri sürümleri, W09 raporu "son hal", demo komutları denendi ve kaydedildi.
 - Son oturum: —
+
+### I20 — Kameradan zemin türü araştırması (Faz 0)
+
+- Durum: TODO
+- Bağımlılık: I9 (ONNX/model kartı yolu).
+- Kapsam: `docs/06_ai_perception/TERRAIN_CLASS_RESEARCH.md` Faz 0: lisans kontrolü, GOOSE (CC BY-SA 4.0) 2B veri seti kartı, sınıf eşlemesi, ön kayıtlı `EXP_AI_011` (LR-ASPP-MobileNetV3 temel çizgisi). Dağıtım yok; yeni topic yok.
+- Kabul kriterleri:
+  - [x] Veri seti lisansları kaynaklarından kontrol edildi (2026-12-14: GOOSE CC BY-SA 4.0 seçildi; RELLIS-3D NC; RUGD doğrulanamadı).
+  - [ ] `terrain_dataset_v0.1` kartı + sınıf eşlemesi.
+  - [ ] `EXP_AI_011` ön kayıt → eğitim → sonuç.
+- Son oturum: 2026-12-14 `AI-TERRAIN-001` (AI_WORKLOG).
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 

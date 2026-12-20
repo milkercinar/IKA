@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anomalyLevel, polygonArea, polygonProblem, selfCrosses, surveyLayers } from "./survey";
+import { anomalyLevel, cornerFrom3D, drawHint, polygonArea, polygonProblem, selfCrosses, surveyLayers } from "./survey";
 import type { GroundAnomaly, Snapshot } from "./types";
 
 const SQUARE = [{ x: 0, y: 0 }, { x: 6, y: 0 }, { x: 6, y: 4 }, { x: 0, y: 4 }];
@@ -90,5 +90,20 @@ describe("surveyLayers", () => {
   it("marks the layers stale when survey_status is stale", () => {
     expect(surveyLayers(snapshotWith({ mission_survey_status: status("s1") })).stale).toBe(false);
     expect(surveyLayers(snapshotWith({ mission_survey_status: { ...status("s1"), stale: true } })).stale).toBe(true);
+  });
+});
+
+describe("drawing the area in 3D (GS-AREA-3D-001)", () => {
+  it("drops the height and rounds to 0.1 m like a 2D map click", () => {
+    expect(cornerFrom3D([3.14159, -2.06, 1.7])).toEqual({ x: 3.1, y: -2.1 });
+    expect(cornerFrom3D([0.04, 0, 0])).toEqual({ x: 0, y: 0 });
+  });
+
+  it("tells what is missing, and that drawing sends nothing", () => {
+    expect(drawHint([])).toMatch(/tıkla/);
+    expect(drawHint(SQUARE.slice(0, 2))).toBe("En az 3 köşe gerekli.");
+    expect(drawHint(BOW_TIE)).toBe("Kenarlar birbirini kesiyor.");
+    expect(drawHint(SQUARE)).toMatch(/Alan hazır/);
+    expect(drawHint(SQUARE)).toMatch(/göndermez/);
   });
 });

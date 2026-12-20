@@ -1,5 +1,77 @@
 # Worklog - Ground Station
 
+## 2026-12-17 - GS-HANDOFF-UPDATE-001 Teslim paketi güncellemesi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (belgeler, betik). Zeynep Mac'te çalıştırdı.
+- Görev: `GS-HANDOFF-UPDATE-001`, branch `feature/gs-handoff-update`
+- Yapılanlar: TESLIM.md, DEMO_PAKETI.md, kılavuz; teslim klasörü + zip, EXP_GCS_008 kaydı yeniden. GS-DOG-LABEL-001 kaydı DONE.
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; TURAN uyanınca `turan_day.py`.
+
+## 2026-12-17 - GS-DOG-LABEL-001 "Köpek" etiketi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-DOG-LABEL-001`, branch `feature/gs-dog-label`
+- Yapılanlar: `detections.ts` dog -> Köpek (`animal`), renkler (`styles.css`, `scene3d.ts`), test; README, FREEZE notu, AI HANDOFF'a not. GS-TURAN-DAY-001 kaydı DONE. frontend 149 + build (bulut).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; teslim paketini güncelle.
+
+## 2026-12-17 - GS-TURAN-DAY-001 TURAN günü aracı
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (araç, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-TURAN-DAY-001`, branch `feature/gs-turan-day`
+- Yapılanlar: `tools/answer_time.py`, `tools/turan_day.py`, `tests/test_turan_day.py`, EXP_GCS_009.md + ham sonuç; TESLIM H2/H11 notu ve iki-backend bilinen davranışı, kılavuzda "TURAN günü", FREEZE araç listesi. GS-AREA-3D-001 kaydı DONE.
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; TURAN uyanınca `turan_day.py`.
+
+## 2026-12-17 - GS-AREA-3D-001 3B haritada tarama alanı çizme
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-AREA-3D-001`, branch `feature/gs-area-3d`
+- Yapılanlar: `CloudView.tsx` "Alan çiz", `survey.ts` `cornerFrom3D`/`drawHint` (+test), `App.tsx` ortak taslak ve 3B sekmesinde Görev komutları; kılavuz, README, FREEZE notu. GS-FAKE-SCENARIOS-002 kaydı DONE. frontend 148 + build (bulut).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; TURAN uyanınca Gazebo tekrarları.
+
+## 2026-12-17 - GS-FAKE-SCENARIOS-002 Fake Rover eksik senaryolar
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-FAKE-SCENARIOS-002`, branch `feature/gs-fake-scenarios`
+- Yapılanlar: `survey.py` + `fake_rover.py` üç senaryo, `test_survey.py` yeni testler; GS `failures.py`/`failures.ts` sağlık kodlarına Türkçe metin; README, kılavuz, FREEZE notu. GS-SURVEY-HISTORY-001 kaydı DONE. Fake Rover 50, frontend 146 + build, backend 261 passed (bulut).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; 3B görünümde tarama alanı çizme.
+
+## 2026-12-17 - GS-SURVEY-HISTORY-001 Rota ve şüpheli nokta geçmişi
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-SURVEY-HISTORY-001`, branch `feature/gs-survey-history`
+- Yapılanlar: `revisions` tablosu (yalnız ekleme, tablo sürümü 2), `state.py` rota/nokta revizyonları, raporda iki bölüm, `test_survey_history.py`. GS-SMALL-FIXES-001 kaydı DONE (PR #72). backend 260 passed (bulut).
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; Fake Rover eksik senaryolar.
+
+## 2026-12-17 - GS-SMALL-FIXES-001 TESLIM H2 ve H4
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-SMALL-FIXES-001`, branch `feature/gs-small-fixes`
+- Yapılanlar: `GS_NO_ANSWER_S` (H2), `GS_HTTP_REMOTE=allowed` koruması (H4), `test_small_fixes.py`, belgeler. GS-MISSION-DB-001 kaydı DONE (PR #71). backend 255 passed (bulut).
+- Contract etkisi: Yok (iki yapılandırma anahtarı).
+- Sonraki adım: PR merge.
+
+## 2026-12-17 - GS-MISSION-DB-001 Görevleri SQLite'a kalıcı kaydetme
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-MISSION-DB-001`, branch `feature/gs-mission-db`
+- Yapılanlar: `store.py` (SQLite: `missions` + `events` tabloları), `state.py`/`events.py` yazar ve açılışta geri okur, rapor olayları tüm geçmişten, rapor kaynağı görevin kendi olaylarından; `GS_DB`; araçlar kendi veritabanını kullanır; EXP_GCS_008'e S7b. TESLIM H3 ve H6 kapandı. GS-REPORT-EXPORT-001 kaydı DONE. backend 239 passed; frontend 145 passed + build; EXP_GCS_008 12/12 (bulut).
+- Contract etkisi: MQTT yok. HTTP/WS uçları, alanlar ve hata kodları değişmedi; yeni yapılandırma anahtarı `GS_DB`.
+- Sonraki adım: PR merge; H2/H4.
+
 ## 2026-12-04 - GS-REPORT-EXPORT-001 Görev raporu CSV/PDF dışa aktarma
 
 - İnsan sorumlu: Zeynep Çakır

@@ -238,3 +238,95 @@ def test_critical_battery_stops_and_retraces_to_the_start():
     assert "retraced own track" in final["detail"]
     assert math.hypot(rover.x, rover.y) <= 0.3          # back near the survey start (0, 0)
     assert final["areas_m2"]["unknown"] > 0
+
+
+# ---------- GS-FAKE-SCENARIOS-002: the rest of GROUND_SURVEY_UI.md "Fake Rover Scenarios" ----------
+
+def statuses(rover):
+    return sent(rover, "telemetry_status")
+
+
+def test_noisy_duplicate_reports_noise_once_then_drops_it_and_repeats_messages():
+    rover = make_rover("noisy_duplicate")
+    send_survey(rover)
+    run_to_end(rover)
+    reports = sent(rover, "perception_ground_anomalies")
+    listed = [{a["anomaly_id"] for a in r["anomalies"]} for r in reports]
+    assert any("anomaly-0002" in ids for ids in listed)        # the noise reading was reported
+    assert "anomaly-0002" not in listed[-1]                    # ... and left the list later
+    noise = [a for r in reports for a in r["anomalies"] if a["anomaly_id"] == "anomaly-0002"]
+    assert {a["observation_count"] for a in noise} == {1}      # never confirmed
+    assert "anomaly-0001" in listed[-1]                        # the real target stays
+    path = rover.contract["perception_ground_anomalies"].path
+    ids = [m["message_id"] for topic, m, _, _ in rover.client.sent if topic == path]
+    assert len(ids) == 2 * len(set(ids))                       # every message sent twice, same id
+    final = sent(rover, "mission_survey_status")[-1]
+    assert final["suspected_hazard_count"] == 1
+    assert max(r["route_revision"] for r in sent(rover, "navigation_survey_route")) == 2  # noise: no replan
+
+
+def test_degraded_detector_marks_ground_degraded_and_finishes_partial():
+    rover = make_rover("degraded_detector")
+    send_survey(rover)
+    run_to_end(rover)
+    final = sent(rover, "mission_survey_status")[-1]
+    assert (final["phase"], final["completion_code"]) == ("partial", "PARTIAL_UNSCANNED_OR_UNREACHABLE")
+    assert final["areas_m2"]["degraded"] > 0
+    assert "degraded detector" in final["detail"]
+    faults = [s["fault_codes"] for s in statuses(rover)]
+    assert ["DETECTOR_DEGRADED"] in faults and [] in faults    # warning on, then off again
+    assert all(s["health"] == "warning" for s in statuses(rover) if s["fault_codes"])
+
+
+def test_localization_loss_holds_position_then_replans():
+    rover = make_rover("localization_loss")
+    send_survey(rover)
+    held = None
+    for _ in range(20000):
+        if not rover.active():
+            break
+        before = (rover.x, rover.y)
+        rover.step(0.1)
+        if rover.mission.survey.localization_lost():
+            held = held or before
+            assert (rover.x, rover.y) == held                  # does not move while lost
+    assert held is not None
+    details = [s["detail"] for s in sent(rover, "mission_survey_status")]
+    assert any(d.startswith("Localization lost") for d in details)
+    assert any(d.startswith("Relocalized") for d in details)
+    assert ["LOCALIZATION_LOST"] in [s["fault_codes"] for s in statuses(rover)]
+    assert max(r["route_revision"] for r in sent(rover, "navigation_survey_route")) == 2
+    final = sent(rover, "mission_survey_status")[-1]
+    assert (final["state"], final["phase"]) == ("completed", "completed")
+
+
+def test_no_pose_while_localization_is_lost():
+    rover = make_rover("localization_loss")
+    send_survey(rover)
+    while not rover.mission.survey.localization_lost():
+        rover.step(0.1)
+    rover.client.sent.clear()
+    import threading
+    stop = threading.Event()
+    timer = threading.Timer(0.6, stop.set)
+    timer.start()
+    rover.run(stop, time_scale=0.001)                         # real loop, sim time almost frozen
+    assert sent(rover, "telemetry_pose") == []
+    assert sent(rover, "telemetry_status")                     # status still says why
+
+
+@pytest.mark.parametrize("scenario", ["noisy_duplicate", "degraded_detector", "localization_loss"])
+def test_new_scenarios_never_say_safe_and_stop_still_cancels(scenario):
+    rover = make_rover(scenario)
+    send_survey(rover)
+    for _ in range(400):
+        rover.step(0.1)
+    rover.on_message(None, None, SimpleNamespace(
+        topic=rover.contract["command_stop"].path,
+        payload=json.dumps(envelope(ROVER_ID, {"mission_id": "survey-test01",
+                                               "reason": "operator_request"})).encode(),
+        retain=False))
+    assert sent(rover, "mission_status")[-1]["state"] == "cancelled"
+    for status in sent(rover, "mission_survey_status"):
+        detail = status["detail"].lower().replace("not a safety certification", "")
+        assert not any(word in detail for word in FORBIDDEN_WORDS)

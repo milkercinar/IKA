@@ -1,5 +1,236 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-20 — İleri Kaçış: Geri Kaçış Reddedilince `EscapeDriveOnHeading` (simülasyon, kurtarma davranışı)
+
+Status: Accepted (ekip, 2026-12-20; dayanak: sahibin 2026-12-17 06:46 onayı ("bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin ben onay verdim sana") ve 2026-12-20 "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme" sözü). Kod `develop`'a yalnız EXP_NAV_077 ön kayıtlı ölçütlerinin hepsi geçerse girer. Sahibe ilk dönüşünde bildirilecek. Geri almak için operatör ağaçlarındaki `Fallback`'ten `DriveOnHeading` satırını silmek yeter; o zaman eski tek geri kaçışa dönülür.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** EXP_NAV_076 eğim koşusu 9'da araç iki platform arasındaki 3 m'lik koridorda koridora dik kaldı, kuyruğu bir duvarın dibindeydi.
+  - Dönüşü kapı kesti. Geri kaçış (EscapeBackUp) arkada duvarı gördü.
+  - Önde ~0.9 m boşluk olduğu halde araç hiç ileri denemedi. Altı deneme 29 s'de bitti, hedef düştü.
+- **Çözüm:** kaçış sırası geldiğinde araç önce yine geri dener. Geri reddedilirse aynı denetimle 0.3 m, 0.05 m/s ileri gider.
+  - Denetim: hareketin yeni kapladığı hücrelerde ölümcül ya da bilinmeyen hücre varsa reddedilir.
+- **Ne değişmez:**
+  - `rover_vehicle` ileri harita kapısı, ön durma bölgesi ve Collision Monitor;
+  - tarama ağacı (yalnız `navigate_to_pose` ve `navigate_through_poses`);
+  - eşikler, contract.
+- **Risk:** çukur ya da hendek kenarında burnu kenara dönük bir araç ileri kaçışı deneyebilir. Oradaki hücreler ölümcül ya da bilinmeyen olduğu için kaçışın kendi denetimi reddeder. `rover_vehicle` kapısı da ileriyi keser. B aşaması (`negative`, `ditch`, `hazard_approach`) bunu ölçer.
+
+Context: EXP_NAV_076 (düşüş, koşu 9), EXP_NAV_077 (aday ve ön kayıt), 2026-12-10 Sıkışmadan Kaçış.
+
+## 2026-12-18 — Rampa Kenarı Bandı Zemindir (simülasyon, `/mapping/traversability` engel sınıflaması)
+
+Status: Accepted (ekip, 2026-12-18, sahibin "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin ben onay verdim sana" (2026-12-17 06:46) ve 2026-12-13 harita kararları yetkisiyle). Kod `develop`'a yalnız EXP_NAV_073 ön kayıtlı ölçütleri geçerse girer. **Kapı geçildi:** EXP_NAV_073/074 düştü; aynı kural EXP_NAV_075 adayında bütün ölçütleri geçti ve 2026-12-20 13:57'de `develop`'a girdi (`a41d161`). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `edge_band_clear: false` ile eski davranışa döner.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:**
+  - Plato erişim rampası 3 m genişliğinde. Ama haritada iki kenarından ~0.6–1.0 m içeriye kadar "engel" görünüyor, çünkü rampanın yanındaki alçak zemin yerel zemin tahminini aşağı çekiyor.
+  - Rampanın ortasında ~1.2 m kalıyor. Aracın güvenlik paylı genişliği 0.97 m; biraz yana kayınca denetleyici "çarpışma" diyor, araç kapısı dönüşü kesiyor ve araç rampada kalıyor.
+  - EXP_RELEASE_010 batarya c1 ve rampa sondası bu yüzden düştü. EXP_NAV_071 kapanmayı çözmüştü, bu türü çözmüyordu.
+- **Çözüm:** rampa yüzeyinin devamı olan bu sahte bant hücreleri geçilebilirlik haritasında zemin sayılır. Bir hücre şu dört koşulun hepsi tutarsa zemin olur:
+  1. içinde ayakta duran bir şey yok;
+  2. 0.8 m içinde dikey bir kenar (komşusundan 0.5 m'den fazla yüksek hücre) var, ama kendisi o kenar değil;
+  3. yanındaki eğimli (≥ 5°) serbest zeminin 5 cm + eğim payı içinde devamı;
+  4. bu kontrol serbest taraftan kenara doğru 4 adımda ilerler.
+- **Ne değişmez:**
+  - kenarın kendisi (jant hücresi), basamaklar, gölgeler, çukur payları ve ayakta duran her engel ölümcül kalır;
+  - `/mapping/map` (R6) değişmez;
+  - contract, eşikler, `rover_vehicle` kapıları, Collision Monitor.
+- **Kanıt (çevrimdışı, `diagbat` dökümleri):**
+  - rampa en dar serbest genişlik 1.2–1.4 → 2.0 m;
+  - nat021 taş yakalama aynı (0.15–0.20 m: 88/236 → 88/236; 0.20–0.25 m: 61/88 → 60/88).
+  - Asıl ölçüt EXP_NAV_073.
+- **Risk:** doğal arazide vadi ağzı ve kaya dibi kenarlarında da bant hücresi temizlenir (döküm başına 30–80). Taş yakalama ölçülüp aynı bulundu. Araç kenara 0.2 m'lik jant şeridi kadar yaklaşabilir; çukur payı (`negative_hazard_margin_m` 0.2) ve basamak kuralı yerinde.
+
+Context: EXP_RELEASE_010 (düşüş), `diagbat` (tanı), EXP_NAV_071/072 (dar geçit kenar bandı), EXP_NAV_073 (aday ve ön kayıt), 2026-12-10 Dar Geçit Kapatma.
+
+Karar:
+1. `terrain_hazards.edge_band_cells`; `map_projection` eğim hesabından sonra, geçilebilirlik atanmadan önce uygular. Temizlenen hücreler `ground_seen` olur, `obstacle` ve `obstacle_map & ~climbable` kapsamından çıkar.
+2. `map_projection.yaml`: `edge_band_clear: true`, `edge_band_drop_m: 0.5`, `edge_band_radius_m: 0.8`, `edge_band_min_slope_deg: 5.0`, `edge_band_level_m: 0.05`, `edge_band_passes: 4`. Kod varsayılanı kapalı.
+
+Sonuçlar:
+- Gerçek araçta ölçülmedi. Gerçek LiDAR'ın kenar dönüşleri farklıysa eşikler yeniden ayarlanmalı.
+
+**Ek (2026-12-20, ekip, aynı yetkiyle; EXP_NAV_076'ya bağlı):**
+- **Sorun:** EXP_RELEASE_011'de `test_sim_mapping` 0/10 düştü. Temizlik, bir kenarın yakınındaki kaya ve kutu yüzlerini de açtı (bir hücrede 0.3–0.5 m düşüş). `/mapping/map`'te dolu görünen 9–26 hücre ölümcül olmaktan çıktı.
+- **Değişiklik:**
+  1. Bant hücresi yalnız her gözlenen komşusuyla en çok 0.2 m (`max_step_m`) farklıysa temizlenir (`edge_band_max_step_m: 0.2`).
+  2. Temizlenen bant `/mapping/map`'te de zemin sayılır, tırmanılabilir eğimler gibi (R16'dan beri `occupancy[climbable] = 0`). Bu, yukarıdaki "`/mapping/map` değişmez" maddesini değiştirir. Amaç her dolu hücrenin ölümcül kalması; contract ve şema değişmez.
+- Geri alma: `edge_band_clear: false` (ikisini birden kapatır).
+
+## 2026-12-17 — Tarama Geri Çıkışı Eki: İzden Geri Çıkış ve Durunca Biten Sondaj (simülasyon, tarama ağacı davranışı)
+
+Status: Accepted (ekip, 2026-12-17 00:04, sahibin "benden haber de bekleme, onayımı da bekleme" talimatıyla; EXP_SURVEY_014 ön kaydındaki karar kuralına göre). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `develop`'tan çıkarılır. `develop` `9039646`.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** tarama düşüşlerinin yarıdan fazlası (12'de 7) `reverse_refused` idi. Araç bir sondajın ortasında engele dayanınca araç kapısı ileri hareketi kesiyor, ama denetleyici gövdeyi döndürmeye devam ediyordu. Yerinde dönüş Nav2'ye "ilerleme" sayıldığı için bu 15 s sürebiliyordu. Gövde burnu etrafında dönüp kendi taranmış şeridinin yanına çıkınca güvenli geri çıkış kalmıyordu.
+- **Çözüm (iki parça):**
+  1. **İzden geri çıkış:** düz geri çıkış yetmezse araç, sondajda kendi geçtiği izi tersine izler (`RetreatPath`, geri giden RPP). Ön denetim, izleyicinin gerçekten nereden geçeceğini modelleyip yalnız taranmış ya da kendi izi olan hücrelere izin verir.
+  2. **Durunca biten sondaj:** sondaj 1.5 s içinde çizgisi boyunca 5 cm'den az ilerlerse biter. Gövde dönmeye fırsat bulmadan geri çıkış başlar. Değerler yer tutucu.
+- **Kanıt:**
+  - SURV014: tarama 6/6, `reverse_refused` 0; lidar 3/3; altı tekil test geçti; çukur yaklaşımı 2/3; geri çıkışta taranmamış hücreye giriş 0.
+  - "Dedektör menzili dışı" alanlar SURV012 ile aynı aralıkta.
+  - Önceki denemeler: SURV012 (yalnız iz) 5/6; SURV013 (yön sınırı) 2/4.
+- **Bununla birlikte `develop`'a giren:** 2026-12-15 ekindeki tarama ağacı `EscapeBackUp`'ı (sahip onaylı). EXP_SURVEY_010'da 5/6 kalmıştı; SURV012–014 adaylarının içinde taşındı ve SURV014 ile girdi.
+- **Ne değişmez:**
+  - tarama kuralı 3 (geri hareket yalnız taranmış zemine ya da kendi izine);
+  - `rover_vehicle` kapıları, Collision Monitor, eşikler;
+  - ROS contract: yeni konu, çerçeve ya da şema yok. `RetreatPath`, Nav2 içi bir denetleyici adı.
+
+Karar:
+1. `rover_survey`: düz geri çıkış planı tam uzunluğu sağlamazsa sondajın kaydedilen izi `RetreatPath` ile tersine izlenir (`EvidenceGrid.retrace_allowed`, `coverage.reverse_pursuit`). İz yolu en az 0.2 m daha uzağa gitmiyorsa kullanılmaz.
+2. `rover_survey`: düz sondaj `coverage.LineStall(1.5 s, 0.05 m)` ile durunca biter (`stalled`) ve geri çıkışa geçer. Yasak bölgeden kaçış sürüşleri bu kurala bağlı değildir.
+3. `rover_navigation/config/nav2_simulation.yaml`: `RetreatPath` denetleyicisi (yalnız `rover_survey` kullanır).
+
+Sonuçlar:
+- Gerçek araçta ölçülmedi. Gerçek paletin dönme davranışı farklıysa 1.5 s / 0.05 m yeniden ayarlanmalı.
+- Araç kapısı ileri hareketi kısa süre kesip bırakırsa sondaj erken biter; SURV014'te kapsama kaybı görülmedi.
+
+## 2026-12-15 — Sıkışmadan Kaçış Eki: Tarama Ağacında da `EscapeBackUp` (simülasyon, kurtarma davranışı)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-15 ~06:38: "hepsi tamam, bir de ilkerin bir sorusu var onu halledelim. ondan sonra işimize devam edelim." — bekleyen üç kararın yanıtı; bu ek 2. maddeydi). Taslak: ekip. Benimseme yine EXP_SURVEY_010 ölçütleriyle: geçerse `develop`'a girer.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** tarama görevinde (`r13-box-small`) araç bir sondajın sonunda kutunun dibinde kalabiliyor. Tarama ağacı hâlâ Nav2'nin düz geri gitmesini kullanıyor. Bu hareket, gövde durduğu yerde "geçilmez" bir hücreye değiyorsa hiç başlamıyor ("Collision Ahead"). Araç kalıyor ve tarama `partial` bitiyor.
+- **Kanıt:** bu kip üç düşüşte var: EXP_SURVEY_009 S koşu 2, `diag020` koşu 3 ve `v04c/s2`. Bu koşularda düz geri gitme 2, 16 ve 57 kez hemen düştü. Geçen 28 koşuda toplam 3 kez görüldü.
+- **Çözüm:** operatör ağaçlarında 12-10'dan beri kullanılan `EscapeBackUp` tarama ağacında da kullanılır, önünde yerel harita temizliği olur (operatör ağacıyla aynı sıra). Mesafe 0,30 m ve hız 0,05 m/s değişmez.
+- **Ne değişmez:**
+  - `rover_vehicle`'ın geri harita kapısı;
+  - Collision Monitor;
+  - tarama kuralı 3 (planlı geri çıkışlar yalnız taranmış zemine ya da kendi izine; `rover_survey` denetimi);
+  - `Spin` yok (tarama ağacında yine yok).
+- **Onaylarsan:** EXP_SURVEY_010 geçerse aday `develop`'a girer. Geçmezse ya da onaylamazsan tarama ağacı bugünkü gibi kalır.
+
+Context:
+- ADR 2026-12-10 "Sıkışmadan Kaçış" Karar 2: "tarama ağacı (`rover_survey`) değişmez." Bu ek yalnız o maddeyi değiştirir.
+- Tarama ağacının kurtarma turundaki `BackUp` zaten tarama kuralı 3'ü denetlemiyor; o hareketi bugün de yalnız araç kapısı ve Collision Monitor sınırlıyor. `EscapeBackUp` bu sınırları değiştirmez. Tek fark, durduğu yerdeki ölümcül hücreleri engel saymamasıdır.
+
+Karar (önerilen):
+1. `rover_survey/behavior_trees/survey_navigate_to_pose.xml`: kurtarma turundaki `BackUp`, `server_name="escape_backup"` ile ve önünde `ClearEntireCostmap` (`local_costmap/clear_entirely_local_costmap`) olarak çalışır.
+2. Birim testi: tarama ağacındaki her `BackUp` kaçış eylemine gider; `escape_backup` eklentisi yüklüdür.
+3. Benimseme ön kayıtlı deneyle (EXP_SURVEY_010) ve sahip onayıyla.
+
+Sonuçlar:
+- Gerçek araçta ölçülmedi. Kaçışın kapısı, gerçek LiDAR'ın kör bölgesinde de aynı kalır.
+
+## 2026-12-10 — Dar Geçit Kapatma: Dolgulu Gövdenin Geçemeyeceği Açıklıklar Ölümcül (simülasyon, güvenlik zinciri sıkılaştırması)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~17:09: "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"). Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı (0–100, 100 = geçilmez). Kod `develop`'a yalnız EXP_NAV_053 geçerse girer.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:**
+  - Dağ yamacında bir ağaçla bir kaya arasında 1.30 m'lik bir aralık var. Haritada bu aralık 1.0–1.2 m görünüyor; aracın güvenlik paylı genişliği 0.97 m.
+  - Planlayıcı aracı bir daire sayıp buradan yol çiziyor. Denetleyici ise aracın gerçek ayak izine bakıyor ve "çarpışma" diyerek duruyor. Görev iptal oluyor.
+  - Bugünkü `develop` bu aralığa yalnız haritadaki bir yan etki (sahte engel hücreleri) yüzünden girmiyordu. Dağ takılmasını düzelten akış kuralı adayı bu yan etkiyi kaldırınca sorun açığa çıktı (EXP_NAV_051/052).
+- **Çözüm:** iki dikili engel (ağaç, kaya, kutu, duvar) arasında, aracın zaten geçemeyeceği kadar dar (≤ 1.2 m) geçitler haritada geçilmez işaretlenir. Planlayıcı da araç kapısı da bu kapanışı görür, böylece rota baştan çevresinden dolanır.
+- **Ne değişmez:**
+  - Rampa kenarları, çukur payları ve gölgeler geçit sınırı sayılmaz.
+  - Aracın daha önce üstünde durduğu zemin kapanmaz.
+  - 1.8 m'lik güvenilir geçit zarfı aynı kalır.
+- **Risk:** 1.5 m'lik bir geçit haritada 1.2 m görünürse kapanabilir. Bu geçitler zaten "en iyi çaba" sınıfındaydı (EXP_NAV_013, sahip kararı 2026-12-06).
+
+Context: EXP_NAV_052 (tanı), EXP_NAV_053 (aday ve ön kayıt), EXP_NAV_013 (geçit zarfı).
+
+Karar:
+1. `map_projection.yaml` `narrow_passage_max_width_m: 1.2`, `narrow_passage_min_cluster_cells: 4`.
+2. `terrain_hazards.narrow_passages`: satır, sütun ve çaprazlarda, iki ucu ≥ 4 hücrelik `obstacle` kümesi olan, ≤ 1.2 m'lik gözlenmiş serbest koşular 100 olur; `driven` hücreler hariç.
+3. Kod varsayılanı 0 (kapalı).
+
+Sonuçlar:
+- Yalnız sıkılaştırma: hiçbir hücre açılmaz.
+- Gerçek araçta ölçülmedi; değerler simülasyon yer tutucusu.
+- Kanıt: `workspaces/rover_core/experiments/EXP_NAV_053.md`.
+
+**Ek (2026-12-10, zaman bu ekin commit'inden; EXP_NAV_054 adayı):**
+- Aynı kural kaydırılmış iki küme arasında da uygulanır. İki kümenin en yakın hücrelerini birleştiren 4-bağlı doğru parçası, serbest açıklık ≤ 1.3 m ise kapanır (`narrow_passage_pair_max_width_m`).
+- Sınırlar ve istisnalar aynıdır: `obstacle` kümeleri ≥ 4 hücre; yalnız gözlenmiş ve `driven` olmayan hücreler.
+- Yine yalnız sıkılaştırma.
+- Gerekçe: EXP_NAV_053 dağ koşusu 10'daki takılma; satır, sütun ve çapraz taraması bu açıklığı görmüyor.
+- Bu ek, sahibin 17:09 onayı ve "benden onay bekleme" talimatı kapsamında yazıldı. Sahip isterse geri alınır (parametre 0).
+- `develop`'a yalnız EXP_NAV_054 geçerse girer.
+
+## 2026-12-10 — Eğim Penceresi Basamağın Kendi Yanında (rampa seçeneği c; simülasyon, güvenlik zinciri)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~06:25: "onay veriyorum hepsine, senin önerilerinle devam edelim"). Onaylanan seçenek: EXP_NAV_035 "Sahip seçenekleri" (c), "0.92 m çukur kuralına karşı ölçülmeli". Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; `/mapping/traversability` anlamı aynı.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** haritada eğim, 1 m'lik pencerede zeminin ortalamasından hesaplanıyor. Rampanın yanındaki 1 m aşağıdaki zemin de pencereye giriyor ve rampanın dış ~0.4 m'si "çok dik" görünüyor. Bu yüzden rampa dar kalıyor.
+- **Çözüm:**
+  - Pencere yalnız hücrenin kendi tarafındaki komşuları alır: yükseklik farkı en fazla 0.2 m basamak + 40° eğim kadar olanlar.
+  - Eğim farkı da basamağın üstünden alınmaz; o yönde tek taraflı fark kullanılır.
+- **Risk:** hücre başına ~61°'den dik düşüşler (dik kenar, çukur duvarı) artık eğimden "çok dik" olmaz. Bu kenarları yalnız basamak, gölge ve negatif pay kuralları işaretler. Bu yüzden benimseme, çukur 0.92 m ve hendek 0.81 m kurallarına ve uçurum testlerine bağlı.
+
+Karar:
+1. `config/map_projection.yaml` `slope_same_side: true`.
+2. `terrain_hazards.same_side_mean` (pencere) ve `same_side_gradient` (eğim farkı). Kapalıyken eski hesap aynen kalır.
+3. Benimseme ön kayıtlı deneyle (EXP_NAV_047), yay süpürmesi ve kaçış adaylarının üstünde.
+
+Sonuçlar:
+- Basamak, gölge, negatif pay, tırmanılabilirlik ve iniş kuralları değişmez.
+- Gerçek araçta ölçülmedi.
+- Kanıt ve sonuç: `workspaces/rover_core/experiments/EXP_NAV_047.md`.
+
+## 2026-12-10 — Kapı Yay Süpürmesi: İleri Giderken Dönüş Yayı Boyunca Denetlenir (rampa seçeneği b; simülasyon, güvenlik zinciri)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~06:25: "onay veriyorum hepsine, senin önerilerinle devam edelim"). Onaylanan seçenek: EXP_NAV_035 "Sahip seçenekleri" (b). Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** `rover_vehicle`'ın harita kapısı her dönüş komutunu yerinde dönüş gibi denetliyor. Rampanın kenarlarındaki geçilmez şerit ortada 1.6–2.4 m serbest bant bırakıyor; aracın dolgulu dönüş çemberi 1.95 m. Bu yüzden rampada araç ilerlerken verilen küçük direksiyon düzeltmeleri bile kesiliyor, araç rampa tepesinde kilitleniyor.
+- **Çözüm:** araç ileri giderken gelen dönüş komutu, aracın gerçekten izleyeceği yay boyunca denetlenir. Yay temizse (dolgulu ayak izi geçilmez hücreye, çıplak ayak izi geçilmez ya da bilinmeyen hücreye yeni girmiyor) direksiyon serbest. Değilse bugünkü denetim aynen uygulanır.
+- **Ne değişmez:**
+  - yerinde dönüş denetimi;
+  - geri gitme denetimi;
+  - ön tarama kapısı;
+  - eğim koruması;
+  - Collision Monitor;
+  - harita kuralları.
+
+Context: EXP_NAV_035 (rampa kilidinin kaynağı: harita kuralları, konum kayması değil), EXP_NAV_038 (görev düzeyi ara hedefler yetmedi).
+
+Karar:
+1. `config/simulation/vehicle_model.yaml` `interlocks.map_gate.arc_turns: true`.
+2. `rover_vehicle_node.py` `arc_points` ve `arc_clear`: denetim süresi max(`horizon_s`, `min_forward_check_m` / v). Yay boyunca dolgulu ayak izinin (`turn_check_padding_m`) yeni kapladığı noktalarda geçilmez (100) hücre olmamalı; çıplak ayak izinin yeni kapladığı noktalarda geçilmez ya da bilinmeyen (−1) hücre olmamalı.
+3. Benimseme ön kayıtlı deneyle (EXP_NAV_046).
+
+Sonuçlar:
+- Yalnız ek bir izin: yay temiz değilse davranış bugünküyle aynı.
+- Gerçek araçta ölçülmedi; palet kayması yayı bozabilir (fiziksel doğrulama ayrı).
+- Kanıt ve sonuç: `workspaces/rover_core/experiments/EXP_NAV_046.md`.
+
+## 2026-12-10 — Sıkışmadan Kaçış: `EscapeBackUp` (Nav2 geri gitmesi, yalnız yeni kaplanan hücreler; simülasyon, güvenlik zinciri)
+
+Status: Accepted (Oğuzhan Elmas, 2026-12-10 ~06:25: "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap"). Onaylanan öneri (aynı sabah, ~06:22): sıkışma için seçenek (a), "kendi kaçış hareketimizi yazmak (yeni arayüz, ADR gerekir)". Taslak ve uygulama: ekip. ROS 1.6.0 / MQTT 1.2.0 / payload 1.0.0 değişmez; yeni konu yok.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** araç durunca haritada burnunun dibinde yeni "geçilmez" hücreler çıkabiliyor (çukur kenarı, 30° etek, platform kenarı). Nav2'nin geri gitme hareketi önce aracın durduğu yeri denetliyor. Burun zaten o hücrelere değdiği için geri gitme hiç başlamıyor; araç kalıyor.
+- **Çözüm:** kendi "geri çık" davranışımız (`EscapeBackUp`). Aynı Nav2 eylem türü, aynı komut yolu (`/cmd_vel_nav` → mux → Collision Monitor → `/cmd_vel` → `rover_vehicle`). Tek fark: hareketi yalnız gövdenin **yeni** kaplayacağı alandaki geçilmez ya da bilinmeyen hücre durdurur. Aracın zaten üstünde durduğu hücreler, düz geriye çekilirken daha kötü olamaz.
+- **Ne değişmez:**
+  - `rover_vehicle`'ın geri harita kapısı (`/mapping/traversability`, bilinmeyen arka zemin geri gitmeyi keser);
+  - Collision Monitor;
+  - dönüş denetimi (`Spin` ve araç kapısının dönüş süpürmesi);
+  - harita kuralları.
+
+Context:
+- EXP_NAV_040 / EXP_NAV_044 katman kayıtları, teşhis bataryası (`~/ika_r18_runs/diagwedge`):
+  - çukur kenarı: `slope_limited_ground` kenar zeminini çukur duvarına çekiyor, kenar hücreleri araç durduktan sonra engel oluyor;
+  - 30° etek: düz hücreler eğim yumuşatması ve gecikme payıyla "çok dik" kalıyor (EXP_NAV_044 eğim koşu 4);
+  - 15° platform üstü: kenar hücreleri araç durduktan sonra engel (EXP_NAV_044 eğim koşu 1).
+- Nav2 Humble 1.1.20 `DriveOnHeading::isCollisionFree` ilk döngüde mevcut pozu denetliyor; dolgulu ayak izi ölümcül hücreye değince "Collision Ahead" ile hemen düşüyor. `map_projection`'ın `release_own_footprint`'i gövde + 0.1 m'yi 99'a çekiyor ama 0.2 m harita hücreleri ile 0.05 m yerel harita arasında dolgulu kenar ölümcülde kalıyor.
+- `rover_vehicle` harita kapısı zaten "ayak izinin yeni kaplayacağı alan" kuralıyla çalışıyor (ADR 2026-11-11 R8 harita kapısı); geri gitmeyi o durdurmuyordu.
+
+Karar:
+1. `rover_navigation` içinde `behavior_server` eklentisi `rover_navigation/EscapeBackUp` (`nav2_msgs/action/BackUp`, eylem adı `escape_backup`, Nav2 iç adı; kontrat konu listesinde değil). Nav2 `BackUp` gibi sürer (hız, ivme, süre sınırı); denetim `rover_navigation/escape_check.hpp`:
+   - kaçışın başladığı pozdaki ayak izinin kapladığı yerel harita hücreleri serbest sayılır (geometri; o an ölümcül olan hücrelerin listesi değil);
+   - ileriye benzetilen her pozda (ilk adımdan başlayarak, `simulate_ahead_time` boyunca) ayak izinin yeni kapladığı hücrelerden biri ölümcül (254) ya da bilinmeyen (255) ise hareket durur ve davranış düşer;
+   - ayak izi yerel haritanın dışına taşarsa düşer.
+2. Operatör ağaçlarında (`navigate_to_pose.xml`, `navigate_through_poses.xml`) kurtarma turundaki `BackUp` bu eyleme gider (`server_name="escape_backup"`). Mesafe 0.30 m, hız 0.05 m/s değişmez. Nav2 `backup` eklentisi yüklü kalır; tarama ağacı (`rover_survey`) değişmez.
+3. Benimseme ön kayıtlı deneyle (EXP_NAV_045): standart regresyon, çukur/hendek eşikleri (0.92 / 0.81 m), düşme 0.
+
+Sonuçlar:
+- Dönüş (`Spin`) bu ADR'de değişmez; araç geri çıktıktan sonra dönüş süpürmesi yine kapıdan geçmek zorunda.
+- Gerçek araçta ölçülmedi; yerel harita, ayak izi ve hızlar simülasyon değerleridir.
+- Kanıt ve sonuç: `workspaces/rover_core/experiments/EXP_NAV_045.md`.
+
 ## 2026-12-06 — ROS 1.6.0: İki Yarım Küre Kamerası (`left`, `right`) Konuları ve Çerçeveleri
 
 Status: Accepted (Oğuzhan Elmas, 2026-12-06 12:30: "tamam beni bekleme ve devam et. onay veriyorum sana"). Taslak: ekip, aynı sabah (karar listesi madde 6). ROS 1.5.0 → **1.6.0**; MQTT 1.2.0 / payload 1.0.0 değişmez.

@@ -4,9 +4,153 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-04 — GS-REPORT-EXPORT-001 — Görev raporu CSV/PDF dışa aktarma
+## 2026-12-17 — GS-HANDOFF-UPDATE-001 — Teslim paketi yazılım dondurmasından önce güncellendi
 
 - Kayıt durumu: REVIEW
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Belge değişikliklerini Zeynep Çakır yazdı. Zeynep Mac'te betikle uyguladı; betik EXP_GCS_008 ekran kaydını yeniden yaptı, teslim klasörünü ve zip'i Masaüstüne yazdı, PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "TURAN'ı açmaya daha var ama ilerlemem lazım". W14 teslim paketi (GS-HANDOFF-001, 2026-12-03) Aralık'taki 11 PR'dan sonra eskidi; 31 Aralık dondurmasından önce güncel olmalı.
+- Başlangıç durumu: TESLIM.md "2026-12 (W10 sonrası)", deneyler 004–008, test sayıları "W14 PR kaydında"; DEMO_PAKETI kanıt listesi 17. satırda bitiyordu.
+- Ayrıntılı yapılanlar: TESLIM.md: tarih, "1b. W14'ten sonra eklenenler" tablosu (#64–#75 ve bu turun PR'ları), EXP_GCS_009 satırı, bugünkü test sayıları, yeni araçlar. DEMO_PAKETI.md: kanıt 18–22 (veritabanı, tarama geçmişi, yeni Fake senaryoları, 3B alan çizme, EXP_GCS_009), Gazebo için `turan_day.py`. Kılavuz ekran turunda "Alan çiz". Betik: EXP_GCS_008 ekran kaydı yeniden, teslim klasörü (`~/Desktop/TURAN_Ground_teslim`, EXP_GCS_004–009) ve zip.
+- Değiştirilen/oluşturulan dosyalar: ground_station/TESLIM.md, DEMO_PAKETI.md, KULLANIM_KILAVUZU.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız belge. Kod, sözleşme ve şemalar değişmedi. Video ve resimler git'e girmez (boyut); teslim klasöründe.
+- Doğrulama: Bulut: belgeler denetlendi (validate_person_history, validate_team_workflow). Mac: EXP_GCS_008 ekran kaydı ve test sayıları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo kanıtlarının yenilenmesi (TURAN uyanınca `turan_day.py`).
+- Git teslimi: Branch feature/gs-handoff-update; develop'a PR; merge commit TBD.
+- Handoff ve bağımlılıklar: Teslim zip'i ekiple paylaşılır (Zeynep).
+- Açık riskler ve TBD: TESLIM H4, H5, H7–H11 açık (Rover Core, donanım, TURAN).
+- Sonraki adım: PR merge; TURAN uyanınca `turan_day.py` ve teslim paketine Gazebo satırları.
+
+## 2026-12-17 — GS-DOG-LABEL-001 — Tespit panelinde "Köpek" etiketi (dog)
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (GS-TURAN-DAY-001 sonrası develop üstünde). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: 2026-11-30: İlker modele "dog" sınıfı eklemek istiyor; Zeynep GS'ye "Köpek" etiketini ekleyecekti. Zeynep 2026-12-17: TURAN'sız ilerleyelim. `perception/detections` şemasında `class_id` serbest metin olduğu için İlker'in model işini beklemeden yapılabilir.
+- Başlangıç durumu: `dog` gelirse ekran "dog (tanımsız sınıf)" gösterecekti.
+- Ayrıntılı yapılanlar: `detections.ts` `dog` -> "Köpek", yeni ekran türü `animal`; pembe renk (`--animal`, `scene3d.ts` `KIND_COLORS`) kamera kutusu, liste noktası, 2B/3B kamera yönü; test işareti notu yok (yalnız `marker` türünde). Testler: köpek etiketi, bilinmeyen sınıf örneği `cat`. Belgeler: frontend README, UI_CONTRACT_FREEZE eklemeli not, `workspaces/ai_perception/HANDOFF.md` İlker'e not.
+- Değiştirilen/oluşturulan dosyalar: ground_station/frontend/src/detections.ts, detections.test.ts, scene3d.ts, styles.css, types.ts; ground_station/frontend/README.md; ground_station/UI_CONTRACT_FREEZE.md; workspaces/ai_perception/HANDOFF.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız ekran. Şema (`class_id` serbest metin), MQTT 1.2.0, HTTP/WS uçları değişmedi. Köpek tehlike ya da mayın dili kullanmaz.
+- Doğrulama: Bulut: frontend 149 passed + build. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gerçek model çıktısıyla deneme (İlker'in `dog` sınıflı modeli henüz yok).
+- Git teslimi: Branch feature/gs-dog-label; PR #77 (merge edildi, 2026-12-17).
+- Handoff ve bağımlılıklar: İlker modele `dog` ekler, `model_version` değişir; GS tarafında ek iş yok.
+- Açık riskler ve TBD: Yok.
+- Sonraki adım: İlker'in `dog` sınıflı modeliyle canlı deneme.
+
+## 2026-12-17 — GS-TURAN-DAY-001 — Gazebo tekrarları için tek komut ve yanıt süresi ölçümü (TESLIM H2, H11)
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Araçları ve testleri Zeynep Çakır yazdı (GS-AREA-3D-001 sonrası develop üstünde; bulutta mosquitto + Fake Rover ile uçtan uca koşuldu). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "TURAN'ı açmaya daha var ama ilerlemem lazım". TURAN uyuyor; H2 (yanıt yok süresinin Gazebo değeri) ve H11 (EXP_GCS_005/006 Gazebo tekrarı) TURAN'a bağlı. TURAN uyandığında işi tek komuta indirmek; bugün Fake Rover ile denemek.
+- Başlangıç durumu: develop, GS-AREA-3D-001 sonrası. Ölçüm araçları ayrı ayrı vardı; komut yanıt süresini 60 sn'ye kadar ölçen araç yoktu (`gcs_latency.py` 10 sn'de keser).
+- Ayrıntılı yapılanlar: (1) `tools/answer_time.py` (EXP_GCS_009): POST -> ilk `mission_status` (WebSocket), navigate ve survey_area, 60 sn sınır, önerilen `GS_NO_ANSWER_S` = 2 × en yavaş (10–120). (2) `tools/turan_day.py`: uç dosyası denetimi, EXP_GCS_007 check (video hariç), 8010'da ayrı backend (`GS_DB=off`, kendi olay kaydı, `GS_NO_ANSWER_S=120`), EXP_GCS_009, EXP_GCS_005, EXP_GCS_006 demo + errors, Türkçe özet; TURAN'da hiçbir şeyi durdurmaz. (3) `tests/test_turan_day.py`. (4) EXP_GCS_009.md (bulut Fake sonucu; Gazebo satırı TBD), TESLIM H2/H11 notu, kılavuzda "TURAN günü", FREEZE araç listesi.
+- Değiştirilen/oluşturulan dosyalar: ground_station/tools/answer_time.py, turan_day.py (yeni); ground_station/backend/tests/test_turan_day.py (yeni); workspaces/ground_station/experiments/EXP_GCS_009.md, raw/EXP_GCS_009_fake_bulut.jsonl (yeni); ground_station/TESLIM.md, KULLANIM_KILAVUZU.md, UI_CONTRACT_FREEZE.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız araç ve belge. Backend, ekran, MQTT 1.2.0 ve şemalar değişmedi. EXP_GCS_008 Gazebo'da bilerek tekrarlanmaz (rover sürecini öldürmek gerekir; TURAN'da hiçbir şey durdurulmaz).
+- Doğrulama: Bulut: `turan_day.py --gateway fake`: EXP_GCS_007 4/5 (video yok, gerekmez), EXP_GCS_009 en yavaş 0,014 sn -> öneri 10, EXP_GCS_006 demo 13/13, errors 12/12; EXP_GCS_005 bulutun bilinen "7 mesaj WebSocket'e ulaşmadı" durumu. Bulgu: aynı rover için iki backend aynı MQTT istemci kimliğiyle birbirini düşürüyor; araç 8000'de backend görürse durur, TESLIM'e bilinen davranış yazıldı. backend testleri Mac'te PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo koşusu (TURAN uyuyor).
+- Git teslimi: Branch feature/gs-turan-day; PR #76 (merge edildi, 2026-12-17).
+- Handoff ve bağımlılıklar: TURAN'ı yerinde biri uyandırmalı; Gazebo + rover_gateway çalışmalı (Oğuzhan/ortak PC).
+- Açık riskler ve TBD: Gazebo'da demo adımları şüpheli nokta beklemeyebilir (D11 hazard_new); sonuç olduğu gibi kaydedilir.
+- Sonraki adım: TURAN uyanınca `turan_day.py`, değer `.env`'e, EXP_GCS_009 tablosu (TESLIM H2, H11 açık kalır).
+
+## 2026-12-17 — GS-AREA-3D-001 — 3B haritada tarama alanı çizme
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (GS-FAKE-SCENARIOS-002 sonrası develop üstünde; bulutta backend + Fake Rover + ekran, Chrome ile 3B haritada 4 köşe çizip tarama gönderme). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "TURAN'sız yapabildiklerimizden devam". 3B görünüm alanları yalnız gösteriyordu; köşe 2B haritada seçiliyordu. Operatör köşeyi 3B haritada gördüğü yere koyabilsin. Gönderme yolu ve sözleşme değişmez.
+- Başlangıç durumu: develop, GS-FAKE-SCENARIOS-002 sonrası. CloudView'da yalnız "Ölç" vardı (yalnız ekranda).
+- Ayrıntılı yapılanlar: (1) `CloudView.tsx`: "Alan çiz" düğmesi (Ölç ile aynı anda açık olmaz); sürüklemeyen sol tık, Ölç'teki gibi harita noktasına ya da z = 0 zeminine köşe koyar; turuncu köşe noktaları; sol üstte köşe sayısı, alan, uyarı, Geri al/Temizle/Kapat. (2) `survey.ts`: `cornerFrom3D` (yükseklik atılır, 0,1 m yuvarlama, 2B tıklamayla aynı) ve `drawHint`. (3) `App.tsx`: köşeler 2B haritayla aynı `draft`'a eklenir, komut sekmesi "Bölge Taraması"na geçer; 3B Harita sekmesinin yanına Görev komutları kutusu. (4) Belgeler: kılavuz, frontend README, UI_CONTRACT_FREEZE eklemeli not.
+- Değiştirilen/oluşturulan dosyalar: ground_station/frontend/src/CloudView.tsx, App.tsx, survey.ts, survey.test.ts, styles.css; ground_station/frontend/README.md; ground_station/UI_CONTRACT_FREEZE.md, KULLANIM_KILAVUZU.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: Yalnız ekran. Çizmek hiçbir şey göndermez; görev yine yalnız "Görevi Oluştur ve Başlat" ile `POST /api/missions/survey` üzerinden gider. MQTT 1.2.0, şemalar, HTTP/WS uçları ve hata kodları değişmedi.
+- Doğrulama: Bulut: frontend 148 passed + build. Canlı (Chrome, Fake Rover): 3B haritada 4 tıklama + 1 sürükleme -> 4 köşe, 31,7 m²; Görev komutları aynı alanı gösterdi; gönderilen tarama 31,7 m² ile koştu. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo canlı haritasıyla deneme (TURAN uyanınca).
+- Git teslimi: Branch feature/gs-area-3d; PR #75 (merge edildi, 2026-12-17). Mac: frontend 148 passed + build, backend 259 passed + 2 skipped.
+- Handoff ve bağımlılıklar: Yok.
+- Açık riskler ve TBD: Köşe, ışına en yakın harita noktasına oturur; yüksek bir nesnenin tepesine tıklanırsa köşe o nesnenin x-y'sine gelir (üstten bakış alanı için doğru davranış).
+- Sonraki adım: Yok (Gazebo tekrarları GS-TURAN-DAY-001).
+
+## 2026-12-17 — GS-FAKE-SCENARIOS-002 — Fake Rover'a eksik tarama senaryoları (gürültülü/çift mesaj, bozuk dedektör, konum kaybı)
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR GS-SURVEY-HISTORY-001 sonrası develop üstünde; bulutta mosquitto + Fake Rover + backend ile her yeni senaryoda tarama ve rapor). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "TURAN'sız yapabildiklerimizden devam". GROUND_SURVEY_UI.md "Fake Rover Scenarios" 8 senaryo sayıyor; Fake Rover'da 3'ü (no_indication, repeated_anomaly, unreachable_island) vardı, bağlantı kopması ve iptal zaten çalışıyordu. Eksik üçü eklendi. MQTT sözleşmesi değişmez.
+- Başlangıç durumu: develop, GS-SURVEY-HISTORY-001 sonrası. Ekran `fault_codes` kodlarını İngilizce kod olarak gösteriyordu.
+- Ayrıntılı yapılanlar: (1) `survey.py`: `noisy_duplicate` (bir kerelik sahte okuma `anomaly-0002`, 6 sn görülmeyince listeden çıkar, yasak bölge almaz), `degraded_detector` (alan genişliğinin %40–60 bandında dedektör bozuk; hücreler `degraded`, geçerli kanıt değil; sonuç `partial` ve yeniden tarama gerektiren m²), `localization_loss` (%40 ilerlemede 15 sn konum kaybı; araç bekler, tarama yok, sonra `replanning` ve `route_revision` + 1). (2) `fake_rover.py`: `noisy_duplicate`'te `perception/ground_anomalies` aynı `message_id` ile iki kez yayınlanır; `telemetry/status` `DETECTOR_DEGRADED`, `LOCALIZATION_LOST` (sağlık `warning`); konum kaybında `pose` yayınlanmaz. (3) Ground Station: `failures.py` / `failures.ts` sağlık kodlarına Türkçe metin (rover kartı ve olay metni; kod `title`'da ve API'de aynen kalır). (4) Belgeler: rover_mock README senaryo tablosu, kılavuzda senaryo tablosu, UI_CONTRACT_FREEZE eklemeli not.
+- Değiştirilen/oluşturulan dosyalar: ros2_ws/src/rover_mock/standalone/src/rover_mock_gateway/survey.py, fake_rover.py; ros2_ws/src/rover_mock/standalone/tests/test_survey.py; ros2_ws/src/rover_mock/standalone/README.md; ground_station/backend/src/gs_backend/failures.py, events.py; ground_station/backend/tests/test_failures.py; ground_station/frontend/src/failures.ts, failures.test.ts, RoverCard.tsx; ground_station/UI_CONTRACT_FREEZE.md, KULLANIM_KILAVUZU.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: MQTT 1.2.0 ve şemalar değişmedi (`fault_codes` zaten serbest metin listesi; `degraded` alanı şemada vardı). HTTP/WS uçları, alanlar ve hata kodları değişmedi; Türkçe metin yalnız ekranda. Senaryo yalnız Fake Rover başlatma ayarıdır, Ground Station göndermez ve ona göre dallanmaz.
+- Doğrulama: Bulut: Fake Rover 50 passed, frontend 146 passed + build, backend 261 passed (mosquitto ile). Canlı (backend + Fake Rover, 10×8 m): `noisy_duplicate` backend 22 kopya mesajı attı, raporda `anomaly-0002` "listeden çıktı"; `degraded_detector` sonuç "kısmen bitti", düşük kaliteli alan 18,8 m², olaylarda "Dedektör bozuk ölçüyor"; `localization_loss` "Konum kaybı" uyarısı, sonra yeniden planlama ve tamamlandı. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo karşılıkları (Gazebo bu senaryoları üretmiyor; Oğuzhan'a bağlı).
+- Git teslimi: Branch feature/gs-fake-scenarios; PR #74 (merge edildi, 2026-12-17).
+- Handoff ve bağımlılıklar: Yok. Kod adları (`DETECTOR_DEGRADED`, `LOCALIZATION_LOST`) Fake Rover'a özel; Gazebo/fiziksel Gateway başka kod gönderirse ekran kodu olduğu gibi gösterir.
+- Açık riskler ve TBD: Eşik değerleri (bant, süre) sahte değerlerdir, ölçüm değildir.
+- Sonraki adım: Yok (3B alan çizme GS-AREA-3D-001).
+
+## 2026-12-17 — GS-SURVEY-HISTORY-001 — Rota revizyonları ve şüpheli nokta geçmişi (silinmeyen kayıt)
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR #72 sonrası develop üstünde; bulutta mosquitto + Fake Rover `repeated_anomaly` + backend ile tarama, backend'i yeniden başlatma). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "TURAN'sız yapabildiklerimizden devam". GROUND_SURVEY_UI.md "Persistence": rota revizyonları ve şüpheli nokta revizyonları saklanmalı, güven değişince eski kayıt ezilmemeli/silinmemeli. MQTT sözleşmesi değişmez.
+- Başlangıç durumu: develop, PR #72 sonrası. Veritabanında (GS-MISSION-DB-001) her şüpheli noktanın yalnız son hali vardı; `navigation/survey_route` hiç saklanmıyordu. Olay kaydı yalnız büyük değişiklikleri (güven ≥ 10 puan) yazıyordu.
+- Ayrıntılı yapılanlar: (1) `store.py`: `revisions` tablosu (yalnız ekleme), tablo sürümü 2; sürüm 1 dosya açılışta yerinde yükseltilir. (2) `state.py`: yeni `route_revision` geldiğinde bir `route` satırı; şüpheli nokta ilk bildirildiğinde, yeri/belirsizliği/güveni değiştiğinde, listeden çıktığında ya da döndüğünde bir `anomaly` satırı (`observation_count` artışı tek başına revizyon sayılmaz). Açılışta geçmiş geri okunur; retained kopyalar yeni satır eklemez. (3) `report.py`: "Rota revizyonları" (no, zaman, nokta sayısı, uzunluk) ve "Şüpheli nokta geçmişi" bölümleri; geçmişin özeti raporda (ilk bildirim, liste değişiklikleri, ≥ 10 puanlık güven değişimleri, son hal), tamamı veritabanında; başlık kaçının gösterildiğini yazar. (4) Belgeler: backend README, UI_CONTRACT_FREEZE (eklemeli not), kılavuz.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/store.py, state.py, report.py; ground_station/backend/tests/test_survey_history.py (yeni); ground_station/backend/README.md; ground_station/UI_CONTRACT_FREEZE.md, KULLANIM_KILAVUZU.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: MQTT 1.2.0 ve şemalar değişmedi. HTTP/WS uçları, alanlar ve hata kodları değişmedi; raporda iki yeni bölüm. Geçmiş satırları hiçbir zaman değiştirilmez/silinmez. Rota "aday rota, güvenlik sertifikası değil" diye adlandırılır (şemadaki `classification`).
+- Doğrulama: Bulut: backend 260 passed (mosquitto ile). Canlı: Fake Rover `repeated_anomaly`, 10×8 m tarama: 2 rota revizyonu, 1 şüpheli noktanın 18 değişikliği saklandı; raporda 5'i gösterildi; backend yeniden başlatılınca satır sayısı aynı kaldı (18/2), PDF'te iki bölüm okunuyor. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo'nun gerçek rota revizyonlarıyla deneme (TURAN uyanınca).
+- Git teslimi: Branch feature/gs-survey-history; PR #73 (merge edildi, 2026-12-17).
+- Handoff ve bağımlılıklar: Yok.
+- Açık riskler ve TBD: Uzun taramada nokta başına çok satır olabilir (her geçişte küçük konum değişimi); veritabanı için sorun değil, rapor özet gösterir.
+- Sonraki adım: Yok (Fake Rover senaryoları GS-FAKE-SCENARIOS-002).
+
+## 2026-12-17 — GS-SMALL-FIXES-001 — TESLIM H2 (yanıt yok süresi) ve H4 (dışarıya açma koruması)
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (PR #71 üstünde, bulutta). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: TESLIM.md'deki açık maddelerden yazılım dondurmasından (31 Aralık) önce Ground Station içinde kapatılabilecek küçük olanlar. H5, H7, H8, H10 Rover Core/donanım; H9, H11 TURAN ölçümü bekliyor.
+- Başlangıç durumu: develop, PR #71 (GS-MISSION-DB-001) sonrası. "Yanıt yok" süresi koddaki sabit 10 sn'ydi (H2). `GS_HTTP_HOST` herhangi bir adrese ayarlanabiliyordu; giriş/yetki olmadığından ağdaki herkes komut gönderebilirdi (H4).
+- Ayrıntılı yapılanlar: (1) H2: `GS_NO_ANSWER_S` (3–120 sn, varsayılan 10; `.env` ya da kabuk), `Settings.no_answer_after_s`, `main.py` bunu kullanır; yanlış değer Türkçe mesajla açılışı durdurur. (2) H4: `GS_HTTP_HOST` bu bilgisayar (`127.x`, `localhost`, `::1`) dışında bir adresse backend açılmaz; bilerek açmak için kabukta `GS_HTTP_REMOTE=allowed` (`.env`'de yok sayılır, `GS_PHYSICAL_MOTION` gibi). (3) Testler `test_small_fixes.py`. (4) Belgeler: backend README, kılavuz, UI_CONTRACT_FREEZE, TESLIM (H2 kapandı, H4'e koruma notu). (5) GS-MISSION-DB-001 kaydı DONE.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/config.py, main.py; ground_station/backend/tests/test_small_fixes.py (yeni); ground_station/backend/README.md; ground_station/KULLANIM_KILAVUZU.md, TESLIM.md, UI_CONTRACT_FREEZE.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md; bu dosya.
+- Kararlar ve contract etkisi: MQTT ve şemalar değişmedi. HTTP/WS uçları, alanlar ve hata kodları değişmedi (`no_answer_after_s` alanı aynı anlamda). İki yeni yapılandırma anahtarı (`GS_*` ailesi): `GS_NO_ANSWER_S`, `GS_HTTP_REMOTE`. UI_CONTRACT_FREEZE.md'ye aynı PR'da yazıldı. H4 tam kapanmadı: giriş/rol hâlâ TBD; yalnız kazara dışarıya açma engellendi.
+- Doğrulama: Bulut: backend 255 passed (mosquitto ile); frontend değişmedi. Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo'da gerçek yanıt süresi ölçümü (TURAN uyanınca; o zaman `GS_NO_ANSWER_S` değeri seçilecek).
+- Git teslimi: Branch feature/gs-small-fixes; PR #72 (merge edildi, 2026-12-17). Mac: backend 253 passed + 2 skipped; koruma denemesi Türkçe mesajla durdu.
+- Handoff ve bağımlılıklar: Yok.
+- Açık riskler ve TBD: Giriş/rol (H4) tasarımı; Gazebo için `GS_NO_ANSWER_S` değeri.
+- Sonraki adım: PR merge; TURAN uyanınca Gazebo tekrarları (H2 değeri, H11).
+
+## 2026-12-17 — GS-MISSION-DB-001 — Görevleri ve rapor verisini SQLite'a kalıcı kaydetme
+
+- Kayıt durumu: DONE
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (develop `8cfef90` üzerinde; bulutta mosquitto + Fake Rover + backend ile tarama, backend'i yeniden başlatma ve rapor karşılaştırması, EXP_GCS_008 ekran kaydı). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: TESLIM.md H3: görev geçmişi yalnız bellekteydi; backend yeniden açılınca görev listesi boşalıyor, eski görevin raporu (PR #67) alınamıyordu. Görevler ve rapor verisi kalıcı olsun; UI sözleşmesi (UI_CONTRACT_FREEZE.md) bozulmasın. 31 Aralık yazılım dondurmasından önce. Aynı PR'da GS-REPORT-EXPORT-001 kaydı DONE yapıldı.
+- Başlangıç durumu: develop `8cfef90`. Görevler `state.py` içinde bellekte; olay kaydı `events.jsonl` dosyasında (son 500 satır geri okunuyordu). Veritabanı seçimi PROJECT_STATUS'ta "SQLite vs PostgreSQL" olarak açıktı.
+- Ayrıntılı yapılanlar: (1) Yeni `store.py`: tek SQLite dosyası (`ground_station/backend/logs/missions.sqlite3`, git dışı), `missions` tablosu (görev + gönderilen komut + son tarama durumu + şüpheli noktalar, JSON metin) ve `events` tablosu (her olay; mission_id ve zaman sütunlu). Tablo sürümü `PRAGMA user_version`; daha yeni sürümlü ya da bozuk dosya Türkçe mesajla reddedilir; yazma hatası backend'i durdurmaz (bir uyarı, sonra yalnız bellek). (2) `state.py`: her görev değişikliğinden sonra satır yazılır; açılışta görevler geri okunur; yanıt almamış görev 10 sn "yanıt yok" sayacını yeniden başlatır; sürüyor kalan görev için rover hakkında varsayım yapılmaz (H1 kuralı geçerli). (3) `events.py`: her olay veritabanına da yazılır, numaralar kaldığı yerden sürer; `RoverWatch.remember` ile broker'ın yeniden verdiği retained mesajlar aynı olayı ikinci kez yazdırmaz. (4) `main.py`: rapor olayları veritabanındaki tüm geçmişten seçilir (son 500 sınırı kalktı); raporun "Veri kaynağı (mod)" satırı görevin kendi olaylarındaki kaynaktan gelir (eski Fake görevi Gazebo'ya geçince de "Fake" kalır; bu, yeniden başlatma denemesinde bulundu). (5) `config.py`: `GS_DB` (boş = varsayılan dosya, `off` = yalnız bellek, yol). (6) Araçlar: `gateway_check.py` `GS_DB=off`, `gs_screen_record.py` kendi geçici dosyası + yeni S7b kontrolü (yeniden açılan backend görevi hatırlıyor, aktif saymıyor). (7) Ekran: rapor kutusunun boş metni "Henüz görev yok." (8) Belgeler: backend README "Mission database", UI_CONTRACT_FREEZE (eklemeli not), TESLIM H3 ve H6 kapandı, kullanım kılavuzu, EXP_GCS_008 tekrar koşusu.
+- Değiştirilen/oluşturulan dosyalar: ground_station/backend/src/gs_backend/store.py (yeni), state.py, events.py, transport.py, main.py, config.py, report.py; ground_station/backend/tests/test_store.py (yeni); ground_station/backend/README.md; ground_station/frontend/src/ReportPanel.tsx; ground_station/tools/gs_screen_record.py, gateway_check.py; ground_station/UI_CONTRACT_FREEZE.md, TESLIM.md, KULLANIM_KILAVUZU.md, DEMO_PAKETI.md; docs/07_ground_station/frontend_backend_stack.md; workspaces/ground_station/ACTIVE_TASK.md, STATUS.md, WORKLOG.md, experiments/EXP_GCS_008.md, experiments/raw/EXP_GCS_008_db_results.jsonl (yeni); bu dosya.
+- Kararlar ve contract etkisi: Tek Ground Station için veritabanı SQLite dosyası (Python ile gelir, yeni bağımlılık ve sunucu yok; tek operatör bilgisayarı). Çok kullanıcılı/ortak veritabanı gerekirse ayrı karar. MQTT 1.2.0 ve şemalar değişmedi. HTTP/WS'de hiçbir uç, alan, WS tipi ya da hata kodu eklenmedi/silinmedi; `/api/missions` ve rapor uçları artık önceki çalışmaların görevlerini de bilir, `MISSION_NOT_FOUND` "veritabanında yok" demektir. Yeni yapılandırma anahtarı `GS_DB` (mevcut `GS_*` ailesi). UI_CONTRACT_FREEZE.md'ye aynı PR'da yazıldı.
+- Doğrulama: Bulut (Linux, Python 3.10): backend 239 passed (mosquitto ile); frontend 145 passed + build. Canlı: Fake Rover'da 4 köşeli tarama tamamlandı; backend kapatılıp açıldı (`GS_EVENT_LOG=off`, yalnız veritabanı): görev listesi aynı, rapor CSV'si "Rapor zamanı" dışında birebir aynı, PDF 200. EXP_GCS_008 12/12 (S7b dahil). gcs_latency (30 sn dinleme, 10 komut): veritabanı açık/kapalı farkı yok (rover -> WS p95 42,4 / 43,4 ms bulutta; her iki koşuda aynı 8 mesaj eksik, bulut ortamına ait, değişiklikten bağımsız). Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo ve fiziksel rover ile yeniden başlatma denemesi (TURAN uyanınca); gcs_latency Mac'te tekrar edilmedi.
+- Git teslimi: Branch feature/gs-mission-db; PR #71 (merge edildi, 2026-12-17). Mac: backend 237 passed + 2 skipped (1883'te broker yoktu); frontend 145 passed + build; EXP_GCS_008 12/12.
+- Handoff ve bağımlılıklar: Yok (yalnız GS; sözleşme değişmedi).
+- Açık riskler ve TBD: Dosya büyüyebilir (her olay bir satır; sahada günde birkaç bin satır, sorun değil); temizlemek için dosya taşınır. Güç kesilirse son saniyedeki yazım kaybolabilir (WAL + synchronous=NORMAL), dosya bozulmaz. Taslaklar (`/api/drafts`) bilerek bellekte kaldı (onay penceresi kısa).
+- Sonraki adım: PR merge; TESLIM.md'deki küçük açık maddeler (H2, H4).
+
+## 2026-12-04 — GS-REPORT-EXPORT-001 — Görev raporu CSV/PDF dışa aktarma
+
+- Kayıt durumu: DONE
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Kodu ve testleri Zeynep Çakır yazdı (develop `df24624` üzerinde; bulutta mosquitto + Fake Rover + backend + Vite + başsız Chromium ile tarama görevi çalıştırılıp rapor ekrandan indirildi). Zeynep Mac'te betikle uyguladı, testleri çalıştırdı ve PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +161,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: MQTT contract ve şemalar değişmedi. HTTP'ye iki salt-okunur uç ve bir hata kodu eklendi (eklemeli; hiçbir uç, alan, WS tipi ya da hata kodu silinmedi/yeniden adlandırılmadı), UI_CONTRACT_FREEZE.md ve test_ui_contract.py aynı PR'da güncellendi. GROUND_SURVEY_UI.md gereği her raporda mod, UTC zamanlar, harita çerçevesi/coğrafi referans durumu, yazılım/sözleşme sürümü ve "Rover kanıtı arazi temizleme sertifikası değildir." cümlesi var; şüpheli noktalar "aday" yazılır, işaretsiz bölge için tehlikesiz denmez (testli). PDF için yeni Python paketi ya da font dosyası eklenmedi.
 - Doğrulama: backend 226 passed (bulut); frontend 145 passed + build (bulut). Bulut uçtan uca: Fake Rover'da 4 köşeli tarama tamamlandı; "Veri & Raporlar" -> "Görev raporu" PDF ve CSV indirildi (`gorev_raporu_<id8>_<zaman>.pdf/.csv`), PDF 2 sayfa, Türkçe harfler doğru (pdftotext ve göz kontrolü). Mac sonuçları PR açıklamasında.
 - Çalıştırılmayanlar: Gazebo ve fiziksel rover görevleriyle rapor (TURAN uyanınca); Excel/Preview'de Mac'te açma Zeynep'te.
-- Git teslimi: Branch feature/gs-report-export; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-report-export; PR #67 (merge edildi, 2026-12-04; Zeynep Mac'te gerçek görevle PDF indirdi).
 - Handoff ve bağımlılıklar: Yok (yalnız GS; sözleşme değişmedi).
 - Açık riskler ve TBD: Görevler bellekte (veritabanı TBD): backend yeniden başlarsa eski görevlerin raporu alınamaz, olay kaydı `events.jsonl`'de kalır. Olay bölümü son 500 olaydan seçilir. PDF fontu gömülü değil (standart Helvetica; her görüntüleyicide var).
 - Sonraki adım: PR merge; Gazebo görevinde rapor denemesi (TURAN uyanınca).

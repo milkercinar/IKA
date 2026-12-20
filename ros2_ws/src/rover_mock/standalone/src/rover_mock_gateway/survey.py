@@ -24,7 +24,14 @@ MAX_AREA_M2 = 2500.0         # Fake Rover limit, keeps the grid small
 EXIT_MARGIN_M = 0.05         # route points pushed this far outside a keep-out
 MAX_UNKNOWN_FRACTION = 0.02  # same share Gazebo allows before calling it partial
 
-SCENARIOS = ("no_indication", "repeated_anomaly", "unreachable_island")
+SCENARIOS = ("no_indication", "repeated_anomaly", "unreachable_island",
+             "noisy_duplicate", "degraded_detector", "localization_loss")
+
+# GS-FAKE-SCENARIOS-002 (GROUND_SURVEY_UI.md "Fake Rover Scenarios"); fake values only.
+GHOST_DROP_S = 6.0           # noisy_duplicate: a one-off reading leaves the list after this long
+DEGRADED_BAND = (0.4, 0.6)   # degraded_detector: share of the field width where the detector is degraded
+LOC_LOSS_AT = 40.0           # localization_loss: progress % where localization is lost
+LOC_LOSS_S = 15.0            # localization_loss: seconds held in place until relocalized
 
 # Fake-rover-local codes (like the ones in fake_rover.py).
 ERR_BAD_POLYGON = "INVALID_SURVEY_POLYGON"
@@ -33,6 +40,7 @@ CODE_ALL_REACHABLE = "ALL_REACHABLE_CELLS_VISITED"
 CODE_PARTIAL = "PARTIAL_UNSCANNED_OR_UNREACHABLE"   # same code as Gazebo
 
 UNKNOWN, SCANNED, UNREACHABLE = "unknown", "scanned_no_indication", "unreachable"
+DEGRADED = "degraded"   # driven over while the detector was degraded: not valid evidence, rescan needed
 KEEP_OUT = "keep_out"   # inside a suspected-hazard keep-out: not entered, reported as unreachable
 
 
@@ -107,6 +115,13 @@ class Anomaly:
     keep_out_m: float = 0.0  # 0 until the first observation
     zone_x: float = 0.0      # keep-out centre, fixed at the first estimate
     zone_y: float = 0.0
+    transient: bool = False  # noisy_duplicate: a one-off noise reading (never seen again)
+    seen_at: float = 0.0     # sim time of the last observation
+    dropped: bool = False    # left the rover's list (not re-observed); the GS keeps it as "dropped"
+
+    @property
+    def listed(self) -> bool:
+        return self.observation_count > 0 and not self.dropped
 
     def as_message(self) -> dict:
         uncertainty = round(0.6 / math.sqrt(self.observation_count), 2)
@@ -134,6 +149,8 @@ class SurveyRun:
         self.anomalies: list[Anomaly] = []
         self.last_observe_t = -math.inf
         self.sim_time = 0.0
+        self.lost_until: float | None = None   # localization_loss: sim time when relocalized
+        self.loss_done = False
 
         # 1) Cover the polygon with a grid of cells, all `unknown` at first.
         xs = [p[0] for p in boundary]
@@ -157,12 +174,17 @@ class SurveyRun:
                 cx, cy = self.center(i, j)
                 if cx > self.x0 + fx * self.width and cy > self.y0 + fy * self.height:
                     self.cells[(i, j)] = UNREACHABLE
-        if scenario == "repeated_anomaly":
+        if scenario in ("repeated_anomaly", "noisy_duplicate"):
             # Hidden target near the middle of the field, moved a little by the seed.
             centers = [self.center(i, j) for (i, j) in self.cells]
             tx = sum(c[0] for c in centers) / len(centers) + self.rng.uniform(-1.5, 1.5)
             ty = sum(c[1] for c in centers) / len(centers) + self.rng.uniform(-1.0, 1.0)
             self.anomalies.append(Anomaly("anomaly-0001", tx, ty))
+        if scenario == "noisy_duplicate":
+            # A noise reading near the start corner: reported once, never confirmed.
+            gx = self.x0 + self.width * self.rng.uniform(0.15, 0.25)
+            gy = self.y0 + min(self.height * 0.25, LANE_SPACING_M * 0.5)
+            self.anomalies.append(Anomaly("anomaly-0002", gx, gy, transient=True))
 
         self.route = self.plan_lanes(start)
         self.route_revision = 1
@@ -239,18 +261,55 @@ class SurveyRun:
     def reached_waypoint(self) -> None:
         self.route.pop(0)
 
+    def detector_degraded(self, x: float) -> bool:
+        """degraded_detector: the detector reports degraded health inside a band of the field."""
+        if self.scenario != "degraded_detector":
+            return False
+        lo, hi = DEGRADED_BAND
+        return self.x0 + lo * self.width <= x <= self.x0 + hi * self.width
+
+    def localization_lost(self) -> bool:
+        return self.lost_until is not None and self.sim_time < self.lost_until
+
+    def check_localization(self, dt: float) -> str | None:
+        """localization_loss: 'lost' once at LOC_LOSS_AT %, 'back' after LOC_LOSS_S; else None.
+        While lost the rover holds position and scans nothing (FakeRover.step_survey)."""
+        if self.scenario != "localization_loss":
+            return None
+        if self.lost_until is None and not self.loss_done and self.progress() >= LOC_LOSS_AT:
+            self.lost_until = self.sim_time + LOC_LOSS_S
+            return "lost"
+        if self.lost_until is not None:
+            self.sim_time += dt
+            if self.sim_time >= self.lost_until:
+                self.lost_until, self.loss_done = None, True
+                return "back"
+        return None
+
+    def drop_stale(self) -> bool:
+        """noisy_duplicate: a one-off reading not seen again for GHOST_DROP_S leaves the list.
+        True when the list changed (FakeRover then republishes it)."""
+        changed = False
+        for a in self.anomalies:
+            if a.transient and a.listed and self.sim_time - a.seen_at >= GHOST_DROP_S:
+                a.dropped = changed = True
+        return changed
+
     def update(self, x: float, y: float, dt: float) -> Anomaly | None:
         """Mark cells under the detector; return an anomaly if it was (re)observed."""
         self.sim_time += dt
+        mark = DEGRADED if self.detector_degraded(x) else SCANNED
         ci, cj = int((x - self.x0) / CELL_M), int((y - self.y0) / CELL_M)
         reach = math.ceil(SWATH_HALF_M / CELL_M)
         for i in range(ci - reach, ci + reach + 1):
             for j in range(cj - reach, cj + reach + 1):
                 if self.cells.get((i, j)) == UNKNOWN and \
                         math.dist(self.center(i, j), (x, y)) <= SWATH_HALF_M:
-                    self.cells[(i, j)] = SCANNED
+                    self.cells[(i, j)] = mark
 
         for anomaly in self.anomalies:
+            if anomaly.transient and anomaly.observation_count:
+                continue  # noise: never seen a second time
             near = math.dist((anomaly.true_x, anomaly.true_y), (x, y)) <= DETECT_RADIUS_M
             if near and self.sim_time - self.last_observe_t >= OBSERVE_PERIOD_S:
                 self.last_observe_t = self.sim_time
@@ -265,6 +324,9 @@ class SurveyRun:
         anomaly.est_x = (anomaly.est_x * n + noisy_x) / (n + 1)   # running average
         anomaly.est_y = (anomaly.est_y * n + noisy_y) / (n + 1)
         anomaly.observation_count = n + 1
+        anomaly.seen_at = self.sim_time
+        if first and anomaly.transient:
+            return anomaly   # one weak reading: listed, but no keep-out / replan for it
         if first:
             anomaly.zone_x, anomaly.zone_y = anomaly.est_x, anomaly.est_y
             anomaly.keep_out_m = KEEP_OUT_BASE_M + anomaly.as_message()["position_uncertainty_m"]
@@ -278,7 +340,7 @@ class SurveyRun:
 
     def areas(self) -> dict:
         cell_area = CELL_M * CELL_M
-        count = {UNKNOWN: 0, SCANNED: 0, UNREACHABLE: 0, KEEP_OUT: 0}
+        count = {UNKNOWN: 0, SCANNED: 0, UNREACHABLE: 0, KEEP_OUT: 0, DEGRADED: 0}
         for state in self.cells.values():
             count[state] += 1
         count[UNREACHABLE] += count[KEEP_OUT]   # keep-out ground is reported as unreachable
@@ -286,18 +348,20 @@ class SurveyRun:
         scale = self.requested_m2 / grid_m2 if grid_m2 else 0.0   # grid area -> polygon area
         unreachable = count[UNREACHABLE] * cell_area * scale
         scanned = count[SCANNED] * cell_area * scale
+        degraded = count[DEGRADED] * cell_area * scale
         return {   # max(0.0, ...) keeps rounding noise from showing as -0.0
             "requested": round(self.requested_m2, 1),
             "reachable": max(0.0, round(self.requested_m2 - unreachable, 1)),
             "valid_scanned": round(scanned, 1),
-            "degraded": 0.0,
-            "unknown": max(0.0, round(self.requested_m2 - unreachable - scanned, 1)),
+            "degraded": round(degraded, 1),
+            "unknown": max(0.0, round(self.requested_m2 - unreachable - scanned - degraded, 1)),
             "unreachable": round(unreachable, 1),
         }
 
     def progress(self) -> float:
         a = self.areas()
-        return 0.0 if a["reachable"] <= 0 else min(100.0, 100.0 * a["valid_scanned"] / a["reachable"])
+        covered = a["valid_scanned"] + a["degraded"]   # driven over; degraded still needs a rescan
+        return 0.0 if a["reachable"] <= 0 else min(100.0, 100.0 * covered / a["reachable"])
 
     def finish_phase(self) -> tuple[str, str, str]:
         """(phase, completion_code, detail) when the route is used up.
@@ -309,15 +373,18 @@ class SurveyRun:
         """
         states = list(self.cells.values())
         unknown = states.count(UNKNOWN)
-        reachable = unknown + states.count(SCANNED)
+        reachable = unknown + states.count(SCANNED) + states.count(DEGRADED)
         open_share = unknown / reachable if reachable else 1.0
         island = UNREACHABLE in states
-        if not island and open_share <= MAX_UNKNOWN_FRACTION:
+        degraded = DEGRADED in states
+        if not island and not degraded and open_share <= MAX_UNKNOWN_FRACTION:
             return ("completed", CODE_ALL_REACHABLE,
                     "Reachable cells visited under policy (not a safety certification)")
         reasons = []
         if island:
             reasons.append("an unreachable subarea was not surveyed")
+        if degraded:
+            reasons.append(f"{self.areas()['degraded']:.1f} m2 driven with a degraded detector (no valid evidence, rescan needed)")
         if open_share > MAX_UNKNOWN_FRACTION:
             why = " (behind a suspected-hazard keep-out, not entered)" if KEEP_OUT in states else ""
             reasons.append(f"{self.areas()['unknown']:.1f} m2 of reachable ground left unscanned{why}")

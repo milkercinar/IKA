@@ -2,6 +2,13 @@ name: ika-dev
 
 x-common: &common
   working_dir: /workspace/IKA
+  # ROS on the host network (ADR 2026-12-02 native Humble; Oğuzhan 2026-12-03): containers and a native
+  # ROS graph on the same machine must discover each other (CycloneDDS multicast/shared memory), which the
+  # Compose bridge network prevents. Every ROS-speaking service (ros, sim, ai) shares it, so the container
+  # path (sim + ai containers) and the native path (host ROS + ai container) both keep working.
+  # Isolation stays by ROS_DOMAIN_ID and GZ_PARTITION from the personal profile.
+  network_mode: host
+  ipc: host
   volumes:
     - ..:/workspace/IKA
   environment:
@@ -9,7 +16,11 @@ x-common: &common
     # Ubuntu 24.04/Jazzy host must not redirect the Jammy/Humble entrypoint.
     ROS_DISTRO: "humble"
     RMW_IMPLEMENTATION: "${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}"
-    CYCLONEDDS_URI: "${CYCLONEDDS_URI:-file:///workspace/IKA/compatibility/cyclonedds.xml}"
+    # Container path, never the host's CYCLONEDDS_URI: scripts/native_env.sh exports a host path
+    # (file:///home/...) that does not exist in the container, and with the host network the container
+    # then ran without the project config and did not discover the native graph (2026-12-15, PR #63 check).
+    # A deliberate override uses IKA_CONTAINER_CYCLONEDDS_URI.
+    CYCLONEDDS_URI: "${IKA_CONTAINER_CYCLONEDDS_URI:-file:///workspace/IKA/compatibility/cyclonedds.xml}"
     ROVER_PROFILE: "${ROVER_PROFILE:?Choose compatibility/env/<person>.env.example as .env}"
     ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:?Choose compatibility/env/<person>.env.example as .env}"
     GZ_PARTITION: "${GZ_PARTITION:?Choose compatibility/env/<person>.env.example as .env}"
