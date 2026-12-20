@@ -56,4 +56,30 @@
 
 ## Sonuç
 
-(koşudan sonra)
+### Karar (1. aşama 2026-12-20 17:22'de bitti)
+
+**Liste geçmedi, terfi yok.** Düşen ölçüt: 1. Sahibin kararına göre düzeltilip yeni listeyle tekrarlanacak.
+
+| Parkur ×10 | Sonuç | Eşik | |
+|---|---|---|---|
+| `test_sim_mapping` | **0/10** | ≥ 9/10 | **düştü** |
+| `test_sim_terrain_slopes` | **8/10** | ≥ 9/10 | **düştü** |
+| `mountain`, `rough`, `slippery`, `plain` | 10/10 | ≥ 9/10 | geçti |
+
+- **`test_sim_mapping` (yeni gerileme, EXP_NAV_073 kenar bandı):**
+  - On koşunun hepsinde `test_6_projection_matches_world_geometry` şu kuralda düştü: "obstacle cells must be lethal in traversability". `/mapping/map`'te dolu olan 9–26 hücre geçilebilirlikte ölümcül değildi.
+  - Geri kalan ölçümler normal: kesinlik 0.994–1.000, yakalama 18–19/19.
+  - Neden: kenar bandı temizliği, bir kenarın 0.8 m yakınında olup kendisi kenar sayılmayan kaya ve kutu yüzü hücrelerini de açtı. Bu hücreler bir hücre içinde 0.3–0.5 m düşüyor.
+  - Aynı tür hücreler EXP_NAV_075 doğal döküm sonlarında da var: rocky 24–28, mountain 26–30, gullies 16–17, hills 0. Taş ölçütleri (A3/A4) bunu görmedi.
+  - EXP_NAV_073/075 ölçütlerinde `test_sim_mapping` yoktu; bu, o ön kayıtların açığıydı.
+- **`slopes` koşu 2 ve 3:** bilinen tür (EXP_RELEASE_009 koşu 5, EXP_RELEASE_010 koşu 10).
+  - `e_30deg_top` 7.98 m ve 6.75 m kala bitti.
+  - Rampa dibinde arkada ölümcül hücre çıktı; EscapeBackUp 5 kez reddetti.
+  - Taban oranı ~1/10 olduğu için 9/10 ölçütü her listede ~%26 düşme riski taşıyor. Ayrıca düzeltilecek.
+
+**Sonraki adım:**
+- EXP_NAV_076 adayı `feature/nav-edge-band-step-gate` `50a8f3d`: bant hücresi yalnız her gözlenen komşusuyla en çok 0.2 m (`max_step_m`) farklıysa temizlenir.
+  - Çevrimdışı ölçüm: rampa en dar serbest genişliği ≥ 2.0 m kalıyor; doğal kaya yüzü hücreleri 24–30 → 1–8.
+  - Temizlenen bant `/mapping/map`'te de zemin (tırmanılabilir eğimler gibi).
+- Önce tanı (`diag076`: haritalama ×3 + katman dökümlü `slopes`), sonra ön kayıtlı deney ve EXP_RELEASE_012.
+- 2. aşama (tam kabul) bilgi için koşturuldu; 3. aşamadan önce liste durduruldu.
