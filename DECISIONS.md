@@ -1,5 +1,23 @@
 # Decisions - Architecture Decision Log
 
+## 2026-12-20 — İleri Kaçış: Geri Kaçış Reddedilince `EscapeDriveOnHeading` (simülasyon, kurtarma davranışı)
+
+Status: Accepted (ekip, 2026-12-20; dayanak: sahibin 2026-12-17 06:46 onayı ("bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin ben onay verdim sana") ve 2026-12-20 "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme" sözü). Kod `develop`'a yalnız EXP_NAV_077 ön kayıtlı ölçütlerinin hepsi geçerse girer. Sahibe ilk dönüşünde bildirilecek. Geri almak için operatör ağaçlarındaki `Fallback`'ten `DriveOnHeading` satırını silmek yeter; o zaman eski tek geri kaçışa dönülür.
+
+**Sade özet (Oğuzhan için):**
+- **Sorun:** EXP_NAV_076 eğim koşusu 9'da araç iki platform arasındaki 3 m'lik koridorda koridora dik kaldı, kuyruğu bir duvarın dibindeydi.
+  - Dönüşü kapı kesti. Geri kaçış (EscapeBackUp) arkada duvarı gördü.
+  - Önde ~0.9 m boşluk olduğu halde araç hiç ileri denemedi. Altı deneme 29 s'de bitti, hedef düştü.
+- **Çözüm:** kaçış sırası geldiğinde araç önce yine geri dener. Geri reddedilirse aynı denetimle 0.3 m, 0.05 m/s ileri gider.
+  - Denetim: hareketin yeni kapladığı hücrelerde ölümcül ya da bilinmeyen hücre varsa reddedilir.
+- **Ne değişmez:**
+  - `rover_vehicle` ileri harita kapısı, ön durma bölgesi ve Collision Monitor;
+  - tarama ağacı (yalnız `navigate_to_pose` ve `navigate_through_poses`);
+  - eşikler, contract.
+- **Risk:** çukur ya da hendek kenarında burnu kenara dönük bir araç ileri kaçışı deneyebilir. Oradaki hücreler ölümcül ya da bilinmeyen olduğu için kaçışın kendi denetimi reddeder. `rover_vehicle` kapısı da ileriyi keser. B aşaması (`negative`, `ditch`, `hazard_approach`) bunu ölçer.
+
+Context: EXP_NAV_076 (düşüş, koşu 9), EXP_NAV_077 (aday ve ön kayıt), 2026-12-10 Sıkışmadan Kaçış.
+
 ## 2026-12-18 — Rampa Kenarı Bandı Zemindir (simülasyon, `/mapping/traversability` engel sınıflaması)
 
 Status: Accepted (ekip, 2026-12-18, sahibin "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin ben onay verdim sana" (2026-12-17 06:46) ve 2026-12-13 harita kararları yetkisiyle). Kod `develop`'a yalnız EXP_NAV_073 ön kayıtlı ölçütleri geçerse girer. **Kapı geçildi:** EXP_NAV_073/074 düştü; aynı kural EXP_NAV_075 adayında bütün ölçütleri geçti ve 2026-12-20 13:57'de `develop`'a girdi (`a41d161`). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `edge_band_clear: false` ile eski davranışa döner.

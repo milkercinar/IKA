@@ -60,4 +60,20 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Düştü (M).** Koşu 2026-12-20 19:04'te başladı, M 20:16'da bitti. Aday `develop`'a alınmadı.
+
+- **M:**
+  - `test_sim_mapping` 5/5 `PASSED`, "occupied cells not lethal" satırı 0. Haritalama gerilemesi (EXP_RELEASE_011) düzeldi.
+  - `test_sim_terrain_slopes` **8/10** (ölçüt ≥ 9/10).
+- **Eski takılma kayboldu:**
+  - 25° iniş rampasında araç e hedefinde 6.7–8.1 m uzakta kalıyordu. Bu takılma v07, v08 ve v09'daki 4 düşüşün nedeniydi; bu koşuda 0/10 kez görüldü.
+  - Bu koşuda e hedefinin bitiş uzaklıkları 3.65–4.93 m.
+- **İki yeni düşüş, ikisi de 30° platformunun yanında:**
+  - **Koşu 9:** e, hedeften 3.69 m uzakta bitti. Araç 30° ve 35° platformları arasındaki 3 m'lik koridorda koridora dik duruyordu, kuyruğu 30° duvarının dibindeydi.
+    - Ayak hedefine dönüşü `rover_vehicle` dönüş süpürme kapısı kesti: "mapped obstacle in the turning sweep at (7.7, 14.8)".
+    - RPP her denemede 0.4 s içinde "collision ahead" verdi. EscapeBackUp arkada ölümcül hücre gördü (duvar).
+    - Altı deneme 29 s'de tükendi; ayak hedefinin durumu 6.
+  - **Koşu 2:** e 4.93 m'de bitti (sınır 4.5). Araç güneyden doğu ucunu dolanıp koridora girmeye çalışırken köşede deneme hakları bitti; ön durma bölgesi açılıp kapanıyordu.
+    - Daha önce doğu yanında bitişler hep ~3.9 m'deydi (v08 6 ve 8, v09 6).
+- **Kalan aşamalar:** S başladı (20:17); zaman kazanmak için 20:3x'te durduruldu, sonuç yazılmadı. E, B ve A koşmadı.
+- **Sonraki:** EXP_NAV_077. Aynı adaya geri kaçış reddedilince ileri kaçış eklendi (koşu 9 türü).
