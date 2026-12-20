@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-12-20 20:26–2026-12-21 01:50 - EXP_NAV_077 düştü (hendek); ilerlemesiz kaçış tekrarı yok; EXP_NAV_078
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_077: M 21:42 (mapping 5/5, slopes 10/10, ileri kaçış 6 koşuda), S 22:51 (3/3; 10/13/16), E 23:49 PASS, ramp 00:13 12/12 + ev, B 01:46.
+- Hendek zarfı (`env77`): 2.15 / 6.67 / 7.19. Koşu 2/3 iz: 7.94 → 7.66 → 7.46; `escape_backup completed` ×2, plan yok ("GridBasedApproach failed with tolerance 5.00"). nav075 koşu 2: "reverse zeroed (mapped obstacle behind)", kaçış reddedilmişti.
+- Koşu 1: başlangıç harita hatası −0.96 m (`ditch067/b062_l3`'te de −0.91).
+- `a94c740` (`feature/nav-escape-no-repeat`): `repeat_without_progress` + paylaşılan `LastEscape`; gtest 9/9, pytest 100/100, doğrulayıcılar 6/6.
+- Sonuç + ön kayıt + DECISIONS eki `25f404f`. NAV_077 zinciri 01:50'de durduruldu (2400224, 2572188, 2572260, Gazebo). `nav078/run.sh a94c740` 01:50 (PID 2576362).
+
 ## 2026-12-20 19:05–20:26 - EXP_NAV_076 düştü; ileri kaçış; EXP_NAV_077
 
 - İnsan sorumlu: Oğuzhan Elmas

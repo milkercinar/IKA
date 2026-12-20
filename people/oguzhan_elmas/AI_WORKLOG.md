@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-20 20:26–2026-12-21 01:50 - Eğim düzeldi ama hendek testi düştü; nedenini bulup düzelttim, yeni deney koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_078 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme".
+- İstek ve kapsam: `sim-v0.6`'yı çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `485986e`; EXP_NAV_077 koşuyor.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_077'de eğim 10/10, haritalama 5/5, tarama 3/3, batarya görevi 18/18, rampa 12/12. Dağ, çukur, tehlike, rampa üstü testleri de geçti.
+  - Yalnız hendek düştü. Araç hendek kenarına eskisi kadar yaklaştı. Ama hedef hendeğin ötesinde ve yol yok; her kurtarma turunda 0.3 m geri gitti ve kenardan fazla uzaklaştı.
+  - Eskiden bu geri gitmeyi haritadaki sahte bir "arkada engel" hücresi engelliyordu. Yükseklik düzeltmesi o hücreyi kaldırınca davranış ortaya çıktı.
+  - Düzeltme: araç son kaçıştan beri hiç ilerlemediyse kaçış tekrarlanmaz. Bir kez geri gider ve orada kalır.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal `feature/nav-escape-no-repeat`: `escape_back_up.cpp`, `escape_check.hpp`, `test_escape_check.cpp`.
+  - Kayıt: `EXP_NAV_077.md` (sonuç), `EXP_NAV_078.md` (ön kayıt), `DECISIONS.md` (ek), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/nav078/run.sh`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-20 "İleri Kaçış" eki (ilerlemesiz tekrar yok). ROS/MQTT contract değişmedi.
+- Doğrulama: NAV_077 ~45 sim koşusu + 3 batarya + rampa; gtest 9/9; pytest 100/100; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAV_077 A aşaması (B düştüğü için durduruldu); EXP_NAV_078 koşuyor.
+- Git teslimi: `25f404f` ve bu kayıt `develop`'ta; aday `a94c740` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: tekrar kuralı, birden çok geri kaçış gerektiren sıkışmalarda kaçışı kısaltabilir; batarya ve gerileme aşamaları bunu ölçecek. Hendek koşu 1'deki başlangıç konum kayması (~1 m) eski bir tür, ayrıca bakılacak.
+- Sonraki adım: EXP_NAV_078 → geçerse `develop` → EXP_RELEASE_012.
+
 ## 2026-12-20 19:05–20:26 - Haritalama düzeldi; eğimde yeni bir sıkışma bulup düzelttim, yeni deney koşuyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_077 koşuyor).

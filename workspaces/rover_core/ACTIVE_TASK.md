@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-20 20:26 — EXP_NAV_076 düştü (slopes 8/10); EXP_NAV_077 koşuyor
+- Son güncelleme: 2026-12-21 01:50 — EXP_NAV_077 düştü (hendek zarfı); EXP_NAV_078 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,13 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-21 01:50):
+  - **EXP_NAV_077 düştü (yalnız hendek zarfı 0/3)** (`25f404f`):
+    - M: `mapping` 5/5, `slopes` 10/10. S 3/3. E: G1 18/18, G2 9/9. Rampa sondası 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `hazard`, `ramp_over` 2/2.
+    - Hendek: araç kenara 7.95 m'ye kadar yaklaştı. Hedefin ötesine yol olmadığından her kurtarma turu 0.3 m geri çekti, araç 7.37–7.46'da kaldı (zarf ≥ 7.2). Eskiden bu geri kaçışları sahte bir arka hücre reddediyordu.
+    - A 01:50'de durduruldu.
+  - **EXP_NAV_078** (ön kayıt `25f404f`, aday `a94c740`): kaçış, araç son kaçıştan beri ilerlemediyse tekrarlanmaz (DECISIONS "İleri Kaçış" eki). 01:50'de başladı (PID 2576362).
 - Güncel (2026-12-20 20:26):
   - **EXP_NAV_076 düştü (M):**
     - `test_sim_mapping` 5/5, "ölümcül değil" satırı 0: haritalama gerilemesi düzeldi.

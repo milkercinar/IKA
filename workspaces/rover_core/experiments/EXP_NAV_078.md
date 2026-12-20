@@ -5,7 +5,7 @@
 **Kim:** İnsan sahibi Oğuzhan Elmas. İşi yapan: Oğuzhan Elmas. Dayanak: "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme" (2026-12-20); sürüm için 2026-12-17 onayı.
 
 **Neden:** EXP_NAV_077 yalnız hendek zarfında düştü (0/3). M (`slopes` 10/10), S, E, rampa sondası ve diğer B testleri geçti.
-- Hedef hendeğin ötesindeydi ve hiç yol bulunamadı. Bu yüzden her kurtarma turunda geri kaçış araçı 0.3 m daha geri çekti: 7.95 → 7.37 m.
+- Hedef hendeğin ötesindeydi ve hiç yol bulunamadı. Bu yüzden her kurtarma turunda geri kaçış aracı 0.3 m daha geri çekti: 7.95 → 7.37 m.
 - Eski sürümlerde bu geri kaçışları arkadaki sahte bir engel hücresi reddediyordu; yeni yükseklik yazımı o hücreyi kaldırdı.
 
 **Aday:** `feature/nav-escape-no-repeat` `a94c740` (= EXP_NAV_077 adayı `d96ee9d` + `a94c740`; ağaç `IKA-wt-tilt`).
