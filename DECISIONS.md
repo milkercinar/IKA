@@ -33,6 +33,13 @@ Karar:
 Sonuçlar:
 - Gerçek araçta ölçülmedi. Gerçek LiDAR'ın kenar dönüşleri farklıysa eşikler yeniden ayarlanmalı.
 
+**Ek (2026-12-20, ekip, aynı yetkiyle; EXP_NAV_076'ya bağlı):**
+- **Sorun:** EXP_RELEASE_011'de `test_sim_mapping` 0/10 düştü. Temizlik, bir kenarın yakınındaki kaya ve kutu yüzlerini de açtı (bir hücrede 0.3–0.5 m düşüş). `/mapping/map`'te dolu görünen 9–26 hücre ölümcül olmaktan çıktı.
+- **Değişiklik:**
+  1. Bant hücresi yalnız her gözlenen komşusuyla en çok 0.2 m (`max_step_m`) farklıysa temizlenir (`edge_band_max_step_m: 0.2`).
+  2. Temizlenen bant `/mapping/map`'te de zemin sayılır, tırmanılabilir eğimler gibi (R16'dan beri `occupancy[climbable] = 0`). Bu, yukarıdaki "`/mapping/map` değişmez" maddesini değiştirir. Amaç her dolu hücrenin ölümcül kalması; contract ve şema değişmez.
+- Geri alma: `edge_band_clear: false` (ikisini birden kapatır).
+
 ## 2026-12-17 — Tarama Geri Çıkışı Eki: İzden Geri Çıkış ve Durunca Biten Sondaj (simülasyon, tarama ağacı davranışı)
 
 Status: Accepted (ekip, 2026-12-17 00:04, sahibin "benden haber de bekleme, onayımı da bekleme" talimatıyla; EXP_SURVEY_014 ön kaydındaki karar kuralına göre). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `develop`'tan çıkarılır. `develop` `9039646`.
