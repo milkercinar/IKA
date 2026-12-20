@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-20 08:39–13:59 - EXP_NAV_075 alındı; EXP_RELEASE_011 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_075 (`8f223b3`, 08:38–13:57): S 3/3, E PASS (G1 18/18), R 12/12 + ev, B hepsi (hendek zarf 7.94/7.81/7.71), A3 %43/%67, A4 %14. Ağ geçidi yeniden seçimi c1 (0.80 m) ve c2 (1.00 m).
+- `IKA-wt-tilt`'te `origin/develop` + `--no-ff` `8f223b3` → `a41d161`; doğrulayıcılar 6/6; `develop`'a gönderildi.
+- Sonuç, DECISIONS kapı notu ve EXP_RELEASE_011 ön kaydı `153e042`.
+- `v09/run.sh` = `v08/run.sh` (dizin/önek). 13:58'de `153e042` ile başladı (PID 2133730).
+
 ## 2026-12-19 08:54–2026-12-20 08:39 - diagbat4; EXP_NAV_075 adayı; boş geçen gün
 
 - İnsan sorumlu: Oğuzhan Elmas

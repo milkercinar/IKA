@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-20 08:39–13:59 - Rampa düzeltmesi bütün testleri geçti ve ana dala alındı; sürüm kontrol listesi yeniden koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_011 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme".
+- İstek ve kapsam: rampa/plato takılmalarını gidermek ve `sim-v0.6`'yı çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `d41a316`; EXP_NAV_075 koşuyor.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_075 bütün ölçütleri geçti. Batarya görevi üç koşuda da 18/18, rampa sondası 12/12 ve eve dönüş; dağ, çukur, eğim, hendek, yaklaşma testlerinin hepsi geçti; taş yakalama eşiklerin üstünde.
+  - Yolda daralan yaklaşma noktası iki koşuda yeniden seçildi ve araç görevi tamamladı.
+  - Aday `develop`'a alındı. Rampa kenarı bandı kararının (DECISIONS 2026-12-18) bağlı olduğu deney koşulu böylece sağlandı.
+  - Sürüm kontrol listesi EXP_RELEASE_011 başladı; geçerse `main` ilerletilip `sim-v0.6` etiketi konacak (2026-12-17 onayınla).
+- Değiştirilen/oluşturulan dosyalar: `DECISIONS.md` (kapı notu), `EXP_NAV_075.md` (sonuç), `EXP_RELEASE_011.md` (ön kayıt), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Kod: `a41d161` birleştirmesi (`rover_navigation`, `rover_gateway`). Repo dışı: `~/ika_r18_runs/v09/run.sh`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-18 artık `develop`'ta yürürlükte (geri alma: `edge_band_clear: false`). ROS/MQTT contract değişmedi.
+- Doğrulama: NAV_075 ~45 sim koşusu; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: EXP_RELEASE_011 (koşuyor).
+- Git teslimi: `a41d161`, `153e042` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: `slopes` 25° rampa dibi takılması (~1/10) sürüm listesinde 9/10'a izin veriyor; doğal arazi parkurları bilgi amaçlı ve yarı yarıya geçiyor.
+- Sonraki adım: EXP_RELEASE_011 sonucu → geçerse `main` + `sim-v0.6`; düşerse düzelt ve yeni liste.
+
 ## 2026-12-19 08:54–2026-12-20 08:39 - Takılmanın asıl nedenlerinden biri bulundu (yaklaşma noktası cebi); deney yaklaşık bir gün geç başladı
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_075 koşuyor).
