@@ -131,6 +131,7 @@ map_projection:
     anchor_gain: 0.3
     anchor_max_jump_m: 0.25
     anchor_write_max_m: 0.1      # EXP_TERRAIN_006: a scan off the anchors by more is not written (normal driving <= 0.1)
+    anchor_write_aligned: true   # EXP_NAV_076: a scan is written at its measured height (z_offset - its residual)
     # R18 (EXP_ROBUST_004): lethal cells under the current body box grown by this margin are published as
     # 99 (passable, highest cost): the rover stands there and must be able to drive out. 0.1 = Nav2
     # footprint_padding (nav2_simulation.yaml). Navigation cost only, never a survey/safety statement.
