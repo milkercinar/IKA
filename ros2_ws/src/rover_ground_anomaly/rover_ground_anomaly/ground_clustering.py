@@ -191,11 +191,13 @@ class SpatialTemporalClusterer:
         min_samples: int = 4,
         weighting_power: float = 2.0,
         min_uncertainty_m: float = 0.20,
+        merge_radius_m: float = 0.0,
     ):
         self.eps_m = float(eps_m)
         self.min_samples = int(min_samples)
         self.weighting_power = float(weighting_power)
         self.min_uncertainty_m = float(min_uncertainty_m)
+        self.merge_radius_m = float(merge_radius_m)
 
     def cluster(
         self,
@@ -259,7 +261,70 @@ class SpatialTemporalClusterer:
                 )
             )
 
+        if self.merge_radius_m > 0.0 and len(result) > 1:
+            result = _consolidate_cluster_list(
+                result,
+                self.merge_radius_m,
+                self.weighting_power,
+                self.min_uncertainty_m,
+            )
+
         return result
+
+
+def _consolidate_cluster_list(
+    clusters: List[GroundAnomalyCluster],
+    merge_radius_m: float,
+    weighting_power: float,
+    min_uncertainty_m: float,
+) -> List[GroundAnomalyCluster]:
+    """Merges confirmed clusters whose centroids fall within merge_radius_m (e.g. adjacent lanes)."""
+    groups: List[List[GroundAnomalyCluster]] = [[c] for c in clusters]
+    changed = True
+    while changed:
+        changed = False
+        new_groups: List[List[GroundAnomalyCluster]] = []
+        used: set[int] = set()
+        for i in range(len(groups)):
+            if i in used:
+                continue
+            obs_i = [o for c in groups[i] for o in c.observations]
+            xi, yi, _, _, _ = _compute_cluster_stats(obs_i, weighting_power, min_uncertainty_m)
+            merged_group = list(groups[i])
+            used.add(i)
+            for j in range(i + 1, len(groups)):
+                if j in used:
+                    continue
+                obs_j = [o for c in groups[j] for o in c.observations]
+                xj, yj, _, _, _ = _compute_cluster_stats(obs_j, weighting_power, min_uncertainty_m)
+                if math.hypot(xi - xj, yi - yj) <= merge_radius_m:
+                    merged_group.extend(groups[j])
+                    used.add(j)
+                    changed = True
+            new_groups.append(merged_group)
+        groups = new_groups
+
+    out: List[GroundAnomalyCluster] = []
+    for g in groups:
+        obs = [o for c in g for o in c.observations]
+        xc, yc, u, peak, conf = _compute_cluster_stats(obs, weighting_power, min_uncertainty_m)
+        out.append(
+            GroundAnomalyCluster(
+                anomaly_id=g[0].anomaly_id,
+                x_m=xc,
+                y_m=yc,
+                z_m=0.0,
+                position_uncertainty_m=u,
+                confidence=conf,
+                normalized_signal_peak=peak,
+                observation_count=len(obs),
+                detector_id=g[0].detector_id,
+                classification="suspected_hazard",
+                evidence_source=g[0].evidence_source,
+                observations=obs,
+            )
+        )
+    return out
 
 
 class IncrementalAnomalyTracker:
@@ -268,8 +333,9 @@ class IncrementalAnomalyTracker:
 
     Processes GroundReading messages one by one in map coordinates, assigns each
     valid candidate to the nearest existing cluster within eps_m (or starts a new
-    candidate cluster), consolidates observations into stable anomaly IDs,
-    and emits confirmed clusters once observation_count >= min_samples.
+    candidate cluster), consolidates adjacent-lane confirmed clusters within
+    merge_radius_m into stable earlier anomaly IDs, and emits confirmed clusters
+    once observation_count >= min_samples.
     """
 
     def __init__(
@@ -279,6 +345,7 @@ class IncrementalAnomalyTracker:
         min_samples: int = 4,
         weighting_power: float = 2.0,
         min_uncertainty_m: float = 0.20,
+        merge_radius_m: float = 0.55,
         id_prefix: str = "anom",
         evidence_source: str = "ai_ground_clustering_v0.1",
     ):
@@ -287,6 +354,7 @@ class IncrementalAnomalyTracker:
         self.min_samples = int(min_samples)
         self.weighting_power = float(weighting_power)
         self.min_uncertainty_m = float(min_uncertainty_m)
+        self.merge_radius_m = float(merge_radius_m)
         self.id_prefix = id_prefix
         self.evidence_source = evidence_source
 
@@ -294,6 +362,38 @@ class IncrementalAnomalyTracker:
         self._confirmed_ids: Dict[int, str] = {}
         self._next_confirmed_seq: int = 1
         self._centroids: List[Tuple[float, float]] = []
+        self._merged_into: Dict[int, int] = {}
+
+    def _resolve_root(self, idx: int) -> int:
+        while idx in self._merged_into:
+            idx = self._merged_into[idx]
+        return idx
+
+    def _try_consolidate(self, target_idx: int) -> int:
+        """Merges target_idx with any other confirmed cluster within merge_radius_m, keeping earlier ID."""
+        if self.merge_radius_m <= 0.0 or target_idx not in self._confirmed_ids:
+            return target_idx
+        cx, cy = self._centroids[target_idx]
+        for other_idx in list(self._confirmed_ids.keys()):
+            if other_idx == target_idx:
+                continue
+            ox, oy = self._centroids[other_idx]
+            if math.hypot(cx - ox, cy - oy) <= self.merge_radius_m:
+                # Keep the cluster with the lexicographically earlier (older) anomaly_id
+                if self._confirmed_ids[other_idx] < self._confirmed_ids[target_idx]:
+                    keep, drop = other_idx, target_idx
+                else:
+                    keep, drop = target_idx, other_idx
+                self._raw_clusters[keep].extend(self._raw_clusters[drop])
+                self._raw_clusters[drop] = []
+                del self._confirmed_ids[drop]
+                self._merged_into[drop] = keep
+                x_c, y_c, _, _, _ = _compute_cluster_stats(
+                    self._raw_clusters[keep], self.weighting_power, self.min_uncertainty_m
+                )
+                self._centroids[keep] = (x_c, y_c)
+                return self._try_consolidate(keep)
+        return target_idx
 
     def add_reading(self, reading: GroundReading) -> Optional[GroundAnomalyCluster]:
         """Feeds one map-localized reading. Returns updated confirmed cluster, or None."""
@@ -303,6 +403,8 @@ class IncrementalAnomalyTracker:
         best_idx = -1
         best_dist = math.inf
         for idx, (cx, cy) in enumerate(self._centroids):
+            if idx in self._merged_into:
+                continue
             d = math.hypot(reading.x_m - cx, reading.y_m - cy)
             if d <= self.eps_m and d < best_dist:
                 best_dist = d
@@ -327,19 +429,25 @@ class IncrementalAnomalyTracker:
             self._confirmed_ids[best_idx] = f"{self.id_prefix}-{self._next_confirmed_seq:04d}"
             self._next_confirmed_seq += 1
 
+        root_idx = self._try_consolidate(best_idx)
+        root_members = self._raw_clusters[root_idx]
+        x_c, y_c, uncertainty_m, peak_sig, confidence = _compute_cluster_stats(
+            root_members, self.weighting_power, self.min_uncertainty_m
+        )
+
         return GroundAnomalyCluster(
-            anomaly_id=self._confirmed_ids[best_idx],
+            anomaly_id=self._confirmed_ids[root_idx],
             x_m=x_c,
             y_m=y_c,
             z_m=0.0,
             position_uncertainty_m=uncertainty_m,
             confidence=confidence,
             normalized_signal_peak=peak_sig,
-            observation_count=len(members),
-            detector_id=members[0].detector_id,
+            observation_count=len(root_members),
+            detector_id=root_members[0].detector_id,
             classification="suspected_hazard",
             evidence_source=self.evidence_source,
-            observations=list(members),
+            observations=list(root_members),
         )
 
     def confirmed_anomalies(self) -> List[GroundAnomalyCluster]:

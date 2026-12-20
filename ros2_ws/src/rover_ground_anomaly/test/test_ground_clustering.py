@@ -86,3 +86,30 @@ def test_batch_and_payload_schema_safety_classification():
     assert anom["classification"] == "suspected_hazard"
     assert 0.0 <= anom["confidence"] <= 1.0
     assert anom["observation_count"] == 5
+
+
+def test_incremental_tracker_consolidates_adjacent_lanes():
+    """Adjacent 0.50 m survey lanes over one target must consolidate into a single stable anomaly_id."""
+    tracker = IncrementalAnomalyTracker(
+        DeterministicGroundFilter(signal_threshold=0.28, min_signal_quality=0.50),
+        eps_m=0.45,
+        min_samples=4,
+        min_uncertainty_m=0.20,
+        merge_radius_m=0.55,
+    )
+    # Pass 1 along y = 6.75 m
+    for i in range(4):
+        tracker.add_reading(_reading(2.0 + 0.02 * i, 6.75, 0.70, ts=10 + i))
+    assert len(tracker.confirmed_anomalies()) == 1
+    assert tracker.confirmed_anomalies()[0].anomaly_id == "anom-0001"
+
+    # Pass 2 along adjacent lane y = 7.25 m (0.50 m away > eps_m=0.45 m, <= merge_radius_m=0.55 m)
+    for i in range(4):
+        tracker.add_reading(_reading(2.0 + 0.02 * i, 7.25, 0.70, ts=40 + i))
+
+    confirmed = tracker.confirmed_anomalies()
+    assert len(confirmed) == 1, f"expected 1 consolidated cluster, got {len(confirmed)}"
+    assert confirmed[0].anomaly_id == "anom-0001"
+    assert confirmed[0].observation_count == 8
+    assert abs(confirmed[0].y_m - 7.00) < 0.02
+
