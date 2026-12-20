@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-19 08:53 — EXP_NAV_074 alınmadı; dökümsüz tanı diagbat4 koşuyor
+- Son güncelleme: 2026-12-20 08:39 — diagbat4 sonucu; EXP_NAV_075 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,12 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-20 08:39):
+  - **diagbat4** (aday `6aca334`, dökümsüz, batarya ×4): 1/4 temiz.
+    - d1, d2: B5'in yaklaşma noktası uzaktan seçildi (3.30, −8.50). Plato kuzey kenarı bandı göründükten sonra 1.2 m'lik bir cebe döndü; araç B7 için çıkamadı.
+    - d4: rampa ortasında takılma.
+  - **EXP_NAV_075** (ön kayıt `e8a9e46`, aday `feature/nav-standoff-reselect` `8f223b3` = 074 + ağ geçidi): sıkışan yaklaşma noktası güncel haritada yeniden seçilir. Batarya koşularında `/plan` + küresel/yerel maliyet haritası kaydı. 08:38'de başladı.
+  - **Boş geçen süre:** aday 19 Aralık 10:13'te commit'lendi ama deney başlatılmadı; makine ~22 saat boş kaldı (Oğuzhan Elmas hatası, bellek kuralı eklendi).
 - Güncel (2026-12-19 08:53):
   - **EXP_NAV_074 alınmadı** (`b0a6fbf`): tarama 3/3, rampa sondası 12/12 + ev; batarya 15/18 (c1 B1 plato üstünde, c2 rampa ortasında takılma).
   - **diagbat3** (aday `6aca334`, katman dökümlü): 18/18, takılma yok. Dökümlü toplam 6/6 temiz, dökümsüz deney koşuları 3/6 temiz. Dökümler harita yayınını yavaşlatıyor; zamanlama şüphesi.

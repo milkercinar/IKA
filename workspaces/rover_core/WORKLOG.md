@@ -1,5 +1,17 @@
 # Worklog - Rover Core
 
+## 2026-12-19 08:54–2026-12-20 08:39 - diagbat4; EXP_NAV_075 adayı; boş geçen gün
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- diagbat4 (08:52–10:08): d1/d2/d4 4 tamamlandı + ev düştü; d3 5 + ev.
+  - `tools/costramp.py`: d1 B7 anında plan plato üstünde var. Araç çukur payı ile kuzey kenar bandı arasında (1.2 m).
+  - Ağ geçidi günlüğü: yaklaşma noktası (3.30, −8.50); v08 c2'de de aynı nokta seçilmişti.
+- Aday `IKA-wt-tilt` `feature/nav-standoff-reselect` `8f223b3`: `commands.point_clearance`, `TelemetryGateway.reselect_standoff_if_cramped`; `rover_gateway` 72/72, doğrulayıcılar 6/6. 10:13'te commit'lendi.
+- `planlog.py` yerel maliyet haritası (1 s) eklendi.
+- 10:13 – ertesi gün 08:38 arası koşu yok: deney başlatılmamıştı. Sahip "durum ne, ne kadar işimiz kaldı" diye sordu.
+- Ön kayıt `e8a9e46`; `nav075/run.sh 8f223b3` 08:38 (PID 1962488).
+
 ## 2026-12-18 16:24–2026-12-19 08:53 - EXP_NAV_074 sonucu; diagbat3; boş gece; diagbat4
 
 - İnsan sorumlu: Oğuzhan Elmas

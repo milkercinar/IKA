@@ -4,6 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-19 08:54–2026-12-20 08:39 - Takılmanın asıl nedenlerinden biri bulundu (yaklaşma noktası cebi); deney yaklaşık bir gün geç başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_075 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam durmadan devam et, benden onay bekleme"; "durum ne, ne kadar işimiz kaldı".
+- İstek ve kapsam: rampa ve plato takılmalarını gidermek, sürümü çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `d3be1fe`.
+- Ayrıntılı yapılanlar:
+  - Haritayı yavaşlatmayan tanıda 4 koşunun 3'ünde sorun çıktı; ikisinin nedeni net. Araç "çukurun ortası" görevinde, görev başında uzaktan seçilen bir yaklaşma noktasına gidiyor. Araç yaklaşınca plato kenarı görünüyor ve nokta 1.2 m'lik dar bir cebe dönüşüyor; araç oradan çıkamıyor.
+  - Düzeltme: yolda yaklaşma noktasının etrafı daralırsa nokta güncel haritada yeniden seçiliyor.
+  - Bunu dün sabah hazırladım ama deneyi başlatmadan durdum; makine ~22 saat boş kaldı. Benim hatam. Kural olarak belleğe yazdım.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_gateway/rover_gateway/commands.py`, `ros2_ws/src/rover_gateway/rover_gateway/telemetry_node.py`, `ros2_ws/src/rover_gateway/test/test_commands.py`.
+  - Kayıt: `EXP_NAV_075.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/diagbat4/*`, `~/ika_r18_runs/nav075/run.sh`, `~/ika_r18_runs/diagbat/tools/planlog.py`.
+- Kararlar ve contract etkisi: ağ geçidi davranışı (yaklaşma noktası); MQTT/ROS contract değişmedi.
+- Doğrulama: diagbat4 4 batarya koşusu; `rover_gateway` 72/72, doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: EXP_NAV_075 (koşuyor).
+- Git teslimi: `e8a9e46` ve bu kayıt `develop`'ta; aday `8f223b3` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: rampa ortası takılması (yerel maliyet haritası kaydıyla incelenecek).
+- Sonraki adım: EXP_NAV_075 → geçerse `develop` → EXP_RELEASE_011.
+
 ## 2026-12-18 16:24–2026-12-19 08:53 - Dördüncü rampa adayı da bataryada düştü; gece boş geçti (benim hatam); dökümsüz tanı başladı
 
 - Kayıt durumu: IN_PROGRESS (diagbat4 koşuyor).
