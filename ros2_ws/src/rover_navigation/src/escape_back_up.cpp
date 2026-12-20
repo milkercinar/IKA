@@ -10,11 +10,15 @@
 // standing across a 3 m corridor between two 1 m platforms with its tail at one wall foot (EXP_NAV_076 slopes 9:
 // backing refused, the turn refused by rover_vehicle's turning-sweep gate, all six retries spent in 29 s).
 // rover_vehicle's forward map gate and front stop zone stay in force.
+//
+// No repeat without progress (EXP_NAV_078): both escapes share the pose where the last one that moved ended; a new
+// escape is refused while the rover still stands there (repeat_without_progress in escape_check.hpp).
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -38,6 +42,26 @@ namespace rover_navigation
 using nav2_behaviors::Status;
 using BackUpAction = nav2_msgs::action::BackUp;
 using DriveOnHeadingAction = nav2_msgs::action::DriveOnHeading;
+
+// EXP_NAV_078: no repeat without progress. Shared by EscapeBackUp and EscapeDriveOnHeading (one behavior_server).
+constexpr double kRepeatWindowS = 120.0;
+constexpr double kRepeatMinMoveM = 0.10;
+constexpr double kRepeatMinTurnRad = 0.26;  // 15 deg
+constexpr double kRememberMinMoveM = 0.05;
+
+struct LastEscape
+{
+  std::mutex mutex;
+  bool valid{false};
+  Pose2 end{0.0, 0.0, 0.0};
+  rclcpp::Time stamp;
+};
+
+LastEscape & last_escape()
+{
+  static LastEscape state;
+  return state;
+}
 
 // Direction: -1 backwards (EscapeBackUp), +1 forwards (EscapeDriveOnHeading). The goal gives a positive distance
 // and speed in both cases, as nav2_behaviors::BackUp takes them.
@@ -66,6 +90,19 @@ public:
     }
     start_ = {this->initial_pose_.pose.position.x, this->initial_pose_.pose.position.y,
       tf2::getYaw(this->initial_pose_.pose.orientation)};
+    {
+      auto & last = last_escape();
+      std::lock_guard<std::mutex> lock(last.mutex);
+      if (last.valid && last.stamp.get_clock_type() == this->clock_->now().get_clock_type()) {
+        const double age = (this->clock_->now() - last.stamp).seconds();
+        if (repeat_without_progress(last.end, age, start_, kRepeatWindowS, kRepeatMinMoveM, kRepeatMinTurnRad)) {
+          RCLCPP_WARN(
+            this->logger_, "%s: no progress since the last escape %.0f s ago (rover %.2f, %.2f) - not repeated",
+            name(), age, start_.x, start_.y);
+          return Status::FAILED;
+        }
+      }
+    }
     return Status::SUCCEEDED;
   }
 
@@ -91,6 +128,7 @@ public:
     this->action_server_->publish_feedback(this->feedback_);
     if (distance >= std::fabs(this->command_x_)) {
       this->stopRobot();
+      remember(current_pose, distance);
       return Status::SUCCEEDED;
     }
 
@@ -120,6 +158,7 @@ public:
     std::string why;
     if (!escapeFree(distance, cmd_vel->linear.x, now, why)) {
       this->stopRobot();
+      remember(current_pose, distance);
       RCLCPP_WARN(this->logger_, "%s: %s - Exiting %s", name(), why.c_str(), name());
       return Status::FAILED;
     }
@@ -130,6 +169,19 @@ public:
 
 protected:
   static const char * name() {return Direction < 0 ? "EscapeBackUp" : "EscapeDriveOnHeading";}
+
+  // EXP_NAV_078: an escape that moved the rover is remembered where it ended.
+  void remember(const geometry_msgs::msg::PoseStamped & pose, double distance)
+  {
+    if (distance < kRememberMinMoveM) {
+      return;
+    }
+    auto & last = last_escape();
+    std::lock_guard<std::mutex> lock(last.mutex);
+    last.valid = true;
+    last.end = {pose.pose.position.x, pose.pose.position.y, tf2::getYaw(pose.pose.orientation)};
+    last.stamp = this->clock_->now();
+  }
 
   void onConfigure() override
   {

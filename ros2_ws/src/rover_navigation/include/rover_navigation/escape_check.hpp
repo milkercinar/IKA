@@ -90,4 +90,21 @@ inline bool newly_covered_free(
   return true;
 }
 
+// EXP_NAV_078 (DECISIONS 2026-12-20 "İleri Kaçış" eki): an escape is not repeated while the rover has made no
+// progress since the previous one ended. True when an escape that ended at `last_end` `age_s` ago (within
+// `window_s`) left the rover where it still stands: moved less than `min_move_m` and turned less than
+// `min_turn_rad`. EXP_NAV_077 ditch 2 and 3: the goal beyond the ditch had no path at all, so every recovery round
+// backed up another 0.3 m from the edge (7.95 -> 7.37 m) without anything else happening in between.
+inline bool repeat_without_progress(
+  const Pose2 & last_end, double age_s, const Pose2 & now, double window_s, double min_move_m,
+  double min_turn_rad)
+{
+  if (age_s < 0.0 || age_s > window_s) {
+    return false;
+  }
+  const double moved = std::hypot(now.x - last_end.x, now.y - last_end.y);
+  const double turned = std::fabs(std::remainder(now.yaw - last_end.yaw, 2.0 * M_PI));
+  return moved < min_move_m && turned < min_turn_rad;
+}
+
 }  // namespace rover_navigation

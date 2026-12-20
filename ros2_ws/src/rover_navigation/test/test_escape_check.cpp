@@ -117,3 +117,20 @@ TEST(EscapeCheck, ForwardEscapeStopsAtALethalOrUnknownCellAhead)
   set_world(unknown, 0.95, 0.30, NO_INFORMATION);
   EXPECT_FALSE(newly_covered_free(unknown, footprint(), kStart, Pose2{0.30, 0.0, 0.0}));
 }
+
+TEST(EscapeCheck, NoRepeatWithoutProgress)
+{
+  // EXP_NAV_078: the previous escape ended at the ditch edge stand-off; nothing moved since -> not repeated.
+  using rover_navigation::repeat_without_progress;
+  const Pose2 end{7.65, 0.0, 0.0};
+  EXPECT_TRUE(repeat_without_progress(end, 17.0, Pose2{7.66, 0.01, 0.02}, 120.0, 0.10, 0.26));
+  // Progress in between: drove 0.3 m, or turned in place 30 deg (slopes corridor after the forward escape).
+  EXPECT_FALSE(repeat_without_progress(end, 17.0, Pose2{7.95, 0.0, 0.0}, 120.0, 0.10, 0.26));
+  EXPECT_FALSE(repeat_without_progress(end, 17.0, Pose2{7.65, 0.0, 0.52}, 120.0, 0.10, 0.26));
+  EXPECT_FALSE(repeat_without_progress(end, 17.0, Pose2{7.65, 0.0, -0.52}, 120.0, 0.10, 0.26));
+  // Yaw wraps: +179 deg vs -179 deg is a 2 deg turn.
+  EXPECT_TRUE(repeat_without_progress(Pose2{0.0, 0.0, 3.12}, 5.0, Pose2{0.0, 0.0, -3.12}, 120.0, 0.10, 0.26));
+  // Outside the window (or a clock jump backwards): allowed again.
+  EXPECT_FALSE(repeat_without_progress(end, 121.0, end, 120.0, 0.10, 0.26));
+  EXPECT_FALSE(repeat_without_progress(end, -1.0, end, 120.0, 0.10, 0.26));
+}
