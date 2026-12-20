@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-12-20 14:00–19:05 - EXP_RELEASE_011 düştü; diag076; EXP_NAV_076
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- v09 aşama 1 (13:58–17:22): `mapping` 0/10 ("obstacle cells must be lethal in traversability"), `slopes` 8/10 (koşu 2, 3: `e_30` 7.98/6.75 m). Aşama 2 18:24'te bitti: 19/20 (yalnız `mapping`). `switch.sh` v09'u 3. aşamadan önce durdurdu (run.sh, outage harness, run_sim_repeats).
+- Sonuç `7919685`.
+- Çevrimdışı: nav075 doğal dökümlerinde R6-ölümcül-değil 0–30 hücre; komşu farkı ≤ 0.2 m koşulu rampa genişliğini koruyor (diagbat3 ≥ 2.0 m).
+- `50a8f3d` (adım koşulu + `occupancy[edge_band & obstacle_map] = 0`); rover_navigation 100/100.
+- diag076 (18:25–19:00): mapping 3/3; slopes koşu 5 düştü. Dökümler: `z_offset` −0.10 → +0.13, artık +0.088 / −0.064; şerit x 11.1–11.5, y 5.3–6.5.
+- `5c81a60` (`anchor_write_aligned`); ön kayıt + DECISIONS eki `53b2984`; `nav076/run.sh 5c81a60` 19:04 (PID 2352440).
+
 ## 2026-12-20 08:39–13:59 - EXP_NAV_075 alındı; EXP_RELEASE_011 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas

@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-20 13:59 — EXP_NAV_075 alındı; EXP_RELEASE_011 koşuyor
+- Son güncelleme: 2026-12-20 19:05 — EXP_RELEASE_011 düştü; EXP_NAV_076 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,18 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-20 19:05):
+  - **EXP_RELEASE_011 geçmedi** (`7919685`):
+    - `test_sim_mapping` 0/10: kenar bandı temizliği kaya/kutu yüzlerini açtı, `/mapping/map`'te dolu 9–26 hücre ölümcül değildi.
+    - `slopes` 8/10: bilinen rampa dibi takılması.
+    - Diğer parkurlar 10/10; tam kabulde haritalama dışında 19/20 `PASSED` (ağ geçidi testleri dahil). 3. aşamadan önce durduruldu.
+  - **diag076:** aday `50a8f3d` ile haritalama 3/3; `slopes` koşu 5'te takılma katman dökümüyle yakalandı.
+    - GLIM z'si inişte salındı; yumuşatılmış `z_offset` yüzünden taramalar ~5 cm hatalı yazıldı ve 25° rampada 27–33°'lik "çok dik" şerit oluştu.
+  - **EXP_NAV_076** (ön kayıt `53b2984`, aday `5c81a60`):
+    - kenar bandı yalnız düz hücrelerde (komşu farkı ≤ 0.2 m);
+    - bant `/mapping/map`'te de zemin (DECISIONS 2026-12-18 eki);
+    - tarama ölçülen yüksekliğinde yazılır (`anchor_write_aligned`).
+    - 19:04'te başladı (PID 2352440).
 - Güncel (2026-12-20 13:59):
   - **EXP_NAV_075 alındı** (`develop` `a41d161`, sonuç `153e042`): bütün ölçütler geçti.
     - Tarama 3/3 ("collision ahead" 11/13/12); batarya G1 18/18, G2 9/9; rampa sondası 12/12 + ev.

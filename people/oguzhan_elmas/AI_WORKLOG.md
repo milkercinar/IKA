@@ -4,6 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-20 14:00–19:05 - Sürüm listesi iki yerde düştü; iki nedeni de bulup düzelttim, yeni deney koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_076 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme".
+- İstek ve kapsam: `sim-v0.6`'yı çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `3ecf4ac`; EXP_RELEASE_011 koşuyor.
+- Ayrıntılı yapılanlar:
+  - Sürüm listesi ilk aşamada düştü. Kenar bandı düzeltmesi bazı kaya ve kutu yüzlerini de "geçilebilir" yapmıştı; haritalama testi bunu yakaladı. Önceki deneyin ölçütlerinde bu test yoktu; artık var.
+  - Düzeltme: bant hücresi yalnız komşularıyla düzse (≤ 0.2 m fark) zemin sayılıyor; bant 2D haritada da zemin.
+  - Eğim parkurundaki seyrek takılmanın (yaklaşık 10 koşuda 1) nedenini buldum. Araç 25° rampadan inerken konum yüksekliği birkaç santim salınıyor, harita bu hatayı kalıcı tutuyor ve rampanın bir şeridi "çok dik" görünüyor. Düzeltme: her tarama kendi ölçülen yüksekliğinde yazılıyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dallar: `terrain_hazards.py`, `map_projection.py`, `map_projection.yaml`, `test_terrain_hazards.py`.
+  - Kayıt: `EXP_RELEASE_011.md` (sonuç), `EXP_NAV_076.md` (ön kayıt), `DECISIONS.md` (ek), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/diag076/*`, `~/ika_r18_runs/nav076/run.sh`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-18 eki (bant `/mapping/map`'te de zemin). Geri alma: `edge_band_clear: false`. ROS/MQTT contract değişmedi.
+- Doğrulama: v09 ~80 sim koşusu; diag076 8 koşu; rover_navigation 100/100.
+- Çalıştırılmayanlar: EXP_NAV_076 (koşuyor); v09 aşama 3–6 (liste zaten düşmüştü).
+- Git teslimi: `7919685`, `53b2984` ve bu kayıt `develop`'ta; adaylar `50a8f3d`, `5c81a60` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: yükseklik yazma değişikliği bütün parkurları etkiler; deney bütün gerileme setini koşuyor.
+- Sonraki adım: EXP_NAV_076 → geçerse `develop` → EXP_RELEASE_012.
+
 ## 2026-12-20 08:39–13:59 - Rampa düzeltmesi bütün testleri geçti ve ana dala alındı; sürüm kontrol listesi yeniden koşuyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_RELEASE_011 koşuyor).

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-20 13:59
+Son güncelleme: 2026-12-20 19:05
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,18 @@ Son güncelleme: 2026-12-20 13:59
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-20 19:05):
+  - **EXP_RELEASE_011 geçmedi** (`7919685`):
+    - `test_sim_mapping` 0/10: kenar bandı temizliği kaya/kutu yüzlerini açtı, `/mapping/map`'te dolu 9–26 hücre ölümcül değildi.
+    - `slopes` 8/10: bilinen rampa dibi takılması.
+    - Diğer parkurlar 10/10; tam kabulde haritalama dışında 19/20 `PASSED` (ağ geçidi testleri dahil). 3. aşamadan önce durduruldu.
+  - **diag076:** aday `50a8f3d` ile haritalama 3/3; `slopes` koşu 5'te takılma katman dökümüyle yakalandı.
+    - GLIM z'si inişte salındı; yumuşatılmış `z_offset` yüzünden taramalar ~5 cm hatalı yazıldı ve 25° rampada 27–33°'lik "çok dik" şerit oluştu.
+  - **EXP_NAV_076** (ön kayıt `53b2984`, aday `5c81a60`):
+    - kenar bandı yalnız düz hücrelerde (komşu farkı ≤ 0.2 m);
+    - bant `/mapping/map`'te de zemin (DECISIONS 2026-12-18 eki);
+    - tarama ölçülen yüksekliğinde yazılır (`anchor_write_aligned`).
+    - 19:04'te başladı (PID 2352440).
 - Güncel (2026-12-20 13:59):
   - **EXP_NAV_075 alındı** (`develop` `a41d161`, sonuç `153e042`): bütün ölçütler geçti.
     - Tarama 3/3 ("collision ahead" 11/13/12); batarya G1 18/18, G2 9/9; rampa sondası 12/12 + ev.
