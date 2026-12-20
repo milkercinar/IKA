@@ -25,7 +25,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from scipy.ndimage import correlate1d, minimum_filter
+from scipy.ndimage import binary_dilation, correlate1d, minimum_filter
 
 
 def anchor_columns(z_ref: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndarray, below_m: float,
@@ -641,6 +641,53 @@ def near_drop(lowest: np.ndarray, radius_cells: int, drop_m: float) -> np.ndarra
     low = minimum_filter(z, size=2 * max(0, int(radius_cells)) + 1, mode="nearest")
     with np.errstate(invalid="ignore"):
         return ok & (z - low > drop_m)
+
+
+def edge_band_cells(lowest: np.ndarray, candidate: np.ndarray, free: np.ndarray, tan_slope: np.ndarray, res: float,
+                    drop_m: float, radius_cells: int, passes: int, level_m: float) -> np.ndarray:
+    """Obstacle-band cells that are the ramp surface beside a vertical edge (EXP_NAV_073).
+
+    The local ground of a cell beside a ramp's or plateau's side drop is pulled down by the lower ground (the slope-
+    limited ground and the NAT_008 plane), so the ramp surface up to ~1 m in from the edge reads as obstacle band
+    and the 3 m plateau access ramp kept 1.2 m (EXP_RELEASE_010 battery c1: the padded body touched the band and the
+    rover stalled on the ramp). A candidate cell (obstacle band, not standing) clears when
+    - it lies within radius_cells of a rim (a cell more than drop_m above a neighbour: a vertical edge, not a slope),
+      but is no rim itself (the rim stays lethal), and
+    - its lowest return continues free sloped ground beside it: within level_m plus that neighbour's slope over the
+      cell step. Cleared cells count as free for the next pass (passes in all), so the band clears from the free
+      side out to the rim.
+    A stone stands at least obstacle_min above the ground around it and fails the level test (offline over nat021:
+    stone capture unchanged)."""
+    ok = np.isfinite(lowest)
+    z = np.where(ok, lowest, np.inf)
+    with np.errstate(invalid="ignore"):
+        rim = ok & (z - minimum_filter(z, size=3, mode="nearest") > drop_m)
+    r = max(0, int(radius_cells))
+    near = binary_dilation(rim, structure=np.ones((2 * r + 1, 2 * r + 1), dtype=bool)) if r > 0 else rim
+    cand = candidate & ok & near & ~rim
+    zq = np.where(ok, lowest, np.nan)
+    tan = np.nan_to_num(tan_slope, nan=0.0)
+    rows, cols = z.shape
+    cleared = np.zeros(z.shape, dtype=bool)
+    for _ in range(max(1, int(passes))):
+        src = free | cleared
+        level = np.zeros(z.shape, dtype=bool)
+        with np.errstate(invalid="ignore"):
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if dy == 0 and dx == 0:
+                        continue
+                    ys = slice(max(dy, 0), rows + min(dy, 0))
+                    yd = slice(max(-dy, 0), rows + min(-dy, 0))
+                    xs = slice(max(dx, 0), cols + min(dx, 0))
+                    xd = slice(max(-dx, 0), cols + min(-dx, 0))
+                    tol = level_m + res * math.hypot(dx, dy) * tan[ys, xs]
+                    level[yd, xd] |= src[ys, xs] & (np.abs(zq[yd, xd] - zq[ys, xs]) <= tol)
+        new = cand & ~cleared & level
+        if not new.any():
+            break
+        cleared |= new
+    return cleared
 
 
 def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1,

@@ -231,6 +231,18 @@ class MapProjection(Node):
         # 1.2 m middle of the plateau access ramp and cut the plateau off (EXP_RELEASE_009 battery c2, diagbat).
         # Without the drop condition (EXP_NAV_069) pillar gaps on flat survey ground reopened. False: old behaviour.
         self.narrow_standing_bounds = bool(param("narrow_passage_standing_bounds", False))
+        # EXP_NAV_073: the ramp surface beside a vertical side edge reads as obstacle band (its local ground is pulled
+        # down by the lower ground beside it); the 3 m plateau access ramp kept ~1.2 m and the padded body touched the
+        # band and stalled on the ramp (EXP_RELEASE_010 battery c1, diagbat d2). Such cells (not standing, within
+        # edge_band_radius_m of a rim more than edge_band_drop_m high, continuing free ground of at least
+        # edge_band_min_slope_deg within edge_band_level_m plus its slope) are ground on traversability
+        # (th.edge_band_cells). The rim stays lethal. False: old behaviour. Decision 2026-12-18.
+        self.edge_band_clear = bool(param("edge_band_clear", False))
+        self.edge_band_drop = float(param("edge_band_drop_m", 0.5))
+        self.edge_band_radius = max(0, int(round(param("edge_band_radius_m", 0.8) / self.res)))
+        self.edge_band_min_tan = math.tan(math.radians(float(param("edge_band_min_slope_deg", 5.0))))
+        self.edge_band_level = float(param("edge_band_level_m", 0.05))
+        self.edge_band_passes = int(param("edge_band_passes", 4))
         self.narrow_edge_drop_radius = max(0, int(round(param("narrow_passage_edge_drop_radius_m", 0.8) / self.res)))
         self.narrow_edge_drop = float(param("narrow_passage_edge_drop_m", 0.5))
         # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
@@ -571,6 +583,24 @@ class MapProjection(Node):
         smooth = np.where(weight > 0.2, mean / np.maximum(weight, 1e-6), np.nan)
         gy, gx = np.gradient(smooth, self.res)
         slope = np.arctan(np.hypot(np.nan_to_num(gx), np.nan_to_num(gy)))
+        edge_band = np.zeros(obstacle.shape, dtype=bool)
+        if self.edge_band_clear:
+            # EXP_NAV_073: the ramp surface beside a vertical edge is ground (see __init__).
+            standing_e = self.confirmed(self.band_scans(np.where(np.isfinite(lowest), lowest, np.nan),
+                                                        self.obstacle_min + span, self.obstacle_max))
+            tan_slope = np.tan(slope)
+            edge_band = th.edge_band_cells(lowest, obstacle & ~standing_e, ground_seen & (tan_slope >= self.edge_band_min_tan),
+                                           tan_slope, self.res, self.edge_band_drop, self.edge_band_radius,
+                                           self.edge_band_passes, self.edge_band_level)
+            obstacle = obstacle & ~edge_band
+            ground_seen = ground_seen | edge_band
+            if edge_band.any():
+                # EXP_NAV_074: their own slope spans the drop beside them and made them too steep at the ramp crest
+                # (diagbat2 d2: the band turned from obstacle to too-steep); they take the ramp's slope, the least of
+                # the true ground cells within one ground window.
+                ramp_slope = minimum_filter(np.where(ground_seen & ~edge_band, slope, np.inf), size=self.ground_window,
+                                            mode="nearest")
+                slope = np.where(edge_band & np.isfinite(ramp_slope), ramp_slope, slope)
         # R16: the slope cost is scaled below 1 (lethal stays at max_slope): at full scale a 15 deg ramp
         # cost more than a few unknown cells and the planner went round it into an unseen wall
         # (EXP_TERRAIN_003 r3).
@@ -644,7 +674,7 @@ class MapProjection(Node):
             climbable = th.drains_to_ground(lowest, climbable, seen_map, self.max_step, self.climb_drain_steps,
                                             self.climb_drain_any_downhill, self.climb_drain_cone_deg,
                                             self.climb_drain_min_grade_deg, self.res)
-        traversability[obstacle_map & ~climbable] = 100
+        traversability[obstacle_map & ~climbable & ~edge_band] = 100
         # /mapping/map follows: a climbable slope is ground there too, so every mapped obstacle is lethal.
         occupancy[climbable] = 0
         cover_state = None

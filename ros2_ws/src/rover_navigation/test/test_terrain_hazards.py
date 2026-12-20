@@ -955,6 +955,29 @@ def test_narrow_pair_segment_bound_uses_standing_cells_only():
     assert not th.narrow_pair_segments(lethal, 0.2, 1.1, 4, bound=far_sides).any()
 
 
+def test_edge_band_cells_clear_the_ramp_band_but_not_the_rim_or_a_stone():
+    # EXP_NAV_073: a 10 deg ramp (rising along x) 1 m above the ground beside it (columns >= 15). The band cells
+    # (columns 11-13) continue the ramp surface; column 14 is the rim. A 0.2 m stone on the ramp next to the band stays.
+    rows, cols = 30, 20
+    x = np.arange(rows)[:, None] * 0.2
+    low = np.tile(np.tan(np.radians(10.0)) * x, (1, cols)).astype(float)
+    low[:, 15:] -= 1.0                          # the drop beside the ramp
+    tan = np.full((rows, cols), np.tan(np.radians(10.0)))
+    candidate = np.zeros((rows, cols), dtype=bool)
+    candidate[:, 11:15] = True                  # band read as obstacle (rim included)
+    free = np.zeros((rows, cols), dtype=bool)
+    free[:, :11] = True                         # the ramp's free middle
+    low[20, 11] += 0.2                          # a stone in the band
+    cleared = th.edge_band_cells(low, candidate, free, tan, 0.2, 0.5, 4, 4, 0.05)
+    assert cleared[5:15, 11:14].all()           # the band clears from the free side out ...
+    assert not cleared[:, 14].any()             # ... the rim stays
+    assert not cleared[20, 11]                  # the stone does not continue the surface
+    assert not cleared[:, :11].any() and not cleared[:, 15:].any()
+    # far from any rim (a plain hillside) nothing clears
+    hill = np.tile(np.tan(np.radians(10.0)) * x, (1, cols)).astype(float)
+    assert not th.edge_band_cells(hill, candidate, free, tan, 0.2, 0.5, 4, 4, 0.05).any()
+
+
 def _crosses(lethal, r0, c0, r1, c1):
     """True if an 8-connected path of non-lethal cells joins (r0, c0) and (r1, c1)."""
     from scipy.ndimage import label
