@@ -94,3 +94,26 @@ TEST(EscapeCheck, LeavingTheCostmapIsNotFree)
   auto map = free_map();
   EXPECT_FALSE(newly_covered_free(map, footprint(), kStart, Pose2{-2.5, 0.0, 0.0}));
 }
+
+TEST(EscapeCheck, ForwardEscapeOffAWallFootBehindIsFree)
+{
+  // EXP_NAV_077 (DECISIONS 2026-12-20 "İleri kaçış"): tail at a wall foot, nothing ahead. Backing newly covers the
+  // wall and is refused; driving forwards off it only leaves cells and is free.
+  auto map = free_map();
+  for (double y = -0.6; y <= 0.6; y += 0.05) {
+    set_world(map, -0.80, y, LETHAL_OBSTACLE);  // wall foot 0.15 m behind the rear edge
+  }
+  EXPECT_FALSE(newly_covered_free(map, footprint(), kStart, Pose2{-0.20, 0.0, 0.0}));
+  EXPECT_TRUE(newly_covered_free(map, footprint(), kStart, Pose2{0.30, 0.0, 0.0}));
+}
+
+TEST(EscapeCheck, ForwardEscapeStopsAtALethalOrUnknownCellAhead)
+{
+  auto map = free_map();
+  set_world(map, 1.05, 0.0, LETHAL_OBSTACLE);  // 0.2 m ahead of the nose
+  EXPECT_TRUE(newly_covered_free(map, footprint(), kStart, Pose2{0.10, 0.0, 0.0}));
+  EXPECT_FALSE(newly_covered_free(map, footprint(), kStart, Pose2{0.30, 0.0, 0.0}));
+  auto unknown = free_map();
+  set_world(unknown, 0.95, 0.30, NO_INFORMATION);
+  EXPECT_FALSE(newly_covered_free(unknown, footprint(), kStart, Pose2{0.30, 0.0, 0.0}));
+}

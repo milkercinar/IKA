@@ -12,6 +12,9 @@
   - No Spin recovery (EXP_NAV_068, as survey_navigate_to_pose.xml since R13): the 360 deg LiDAR gains nothing from an
     in-place turn, which sweeps unscanned ground and slides the tracks sideways (EXP_FULL_002 ditch repeat 2: 0.3 m
     toward the 0.5 m side drop of a 3 m deck). The Spin behavior stays loaded in behavior_server.
+  - Escape forwards only when backing is refused (EXP_NAV_077, DECISIONS 2026-12-20 "İleri kaçış"): EscapeDriveOnHeading
+    with EscapeBackUp's newly-covered check, 0.3 m at 0.05 m/s. EXP_NAV_076 slopes 9: across a 3 m corridor between
+    two 1 m platforms, tail at one wall foot, the turn and the back-up refused and all six retries spent in 29 s.
   SurveyArea goals use their own tree (rover_survey survey_navigate_to_pose.xml); it is unchanged.
 -->
 <root main_tree_to_execute="MainTree">
@@ -50,7 +53,12 @@
                lethal/unknown cells from the 3D map, and rover_vehicle's reverse map gate stays in force. -->
           <Sequence name="ClearThenEscape">
             <ClearEntireCostmap name="ClearLocalCostmap-Escape" service_name="local_costmap/clear_entirely_local_costmap"/>
-            <BackUp server_name="escape_backup" backup_dist="0.30" backup_speed="0.05"/>
+            <!-- EXP_NAV_077 (DECISIONS 2026-12-20 "İleri kaçış"): forwards with the same check only when backing is
+                 refused (tail at a wall foot, EXP_NAV_076 slopes 9). -->
+            <Fallback name="EscapeBackOrForward">
+              <BackUp server_name="escape_backup" backup_dist="0.30" backup_speed="0.05"/>
+              <DriveOnHeading server_name="escape_forward" dist_to_travel="0.30" speed="0.05" time_allowance="10"/>
+            </Fallback>
           </Sequence>
         </RoundRobin>
       </ReactiveFallback>

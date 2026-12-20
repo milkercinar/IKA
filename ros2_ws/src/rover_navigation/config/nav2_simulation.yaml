@@ -373,7 +373,7 @@ behavior_server:
     footprint_topic: local_costmap/published_footprint
     cycle_frequency: 10.0
     # No assisted_teleop: operator teleop enters only /cmd_vel_teleop -> twist_mux.
-    behavior_plugins: [spin, backup, escape_backup, drive_on_heading, wait]
+    behavior_plugins: [spin, backup, escape_backup, escape_forward, drive_on_heading, wait]
     spin:
       plugin: nav2_behaviors/Spin
     backup:
@@ -384,6 +384,11 @@ behavior_server:
     # footprint newly covers; rover_vehicle's reverse map gate stays in force.
     escape_backup:
       plugin: rover_navigation/EscapeBackUp
+    # EXP_NAV_077 (DECISIONS 2026-12-20 "İleri kaçış"): the same newly-covered check driving forwards. The operator
+    # trees try it only when escape_backup is refused (tail at a wall foot, EXP_NAV_076 slopes 9); rover_vehicle's
+    # forward map gate and front stop zone stay in force.
+    escape_forward:
+      plugin: rover_navigation/EscapeDriveOnHeading
     drive_on_heading:
       plugin: nav2_behaviors/DriveOnHeading
     wait:
