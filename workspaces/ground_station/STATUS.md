@@ -1,5 +1,37 @@
 # Status - Ground Station
 
+## 2026-12-17 - GS-HANDOFF-UPDATE-001 Teslim paketi güncel
+
+- TESLIM.md (W14 sonrası eklenenler tablosu, EXP_GCS_009, bugünkü test sayıları), DEMO_PAKETI.md (kanıt 18–22), kılavuz; teslim klasörü ve zip yeniden üretildi, EXP_GCS_008 ekran kaydı yeniden yapıldı. GS-DOG-LABEL-001 merge edildi.
+
+## 2026-12-17 - GS-DOG-LABEL-001 "Köpek" etiketi
+
+- Tespit panelinde `dog` "Köpek" (kendi `animal` türü, pembe); model sınıfı eklediğinde GS'de ek iş yok. Şema değişmedi. frontend 149 + build (bulut). GS-TURAN-DAY-001 merge edildi.
+
+## 2026-12-17 - GS-TURAN-DAY-001 Gazebo tekrarları için tek komut
+
+- `tools/answer_time.py` (EXP_GCS_009) komut yanıt süresini ölçüp `GS_NO_ANSWER_S` önerir; `tools/turan_day.py` TURAN uyanınca 007 denetimi, 009, 005, 006 demo + errors'ı tek komutla koşar (TURAN'da hiçbir şey durdurulmaz). Bulutta Fake Rover ile denendi. Bulgu: aynı rover için iki backend birbirini broker'dan düşürür (bilinen davranış). GS-AREA-3D-001 merge edildi.
+
+## 2026-12-17 - GS-AREA-3D-001 3B alan çizme
+
+- 3B görünümde "Alan çiz": tarama alanının köşeleri 3B haritada tıklanarak seçiliyor (2B haritadaki taslakla aynı; çizmek göndermez, görev yine "Görevi Oluştur ve Başlat" ile). Sözleşme değişmedi. frontend 148 + build (bulut). GS-FAKE-SCENARIOS-002 merge edildi.
+
+## 2026-12-17 - GS-FAKE-SCENARIOS-002 Fake Rover senaryoları
+
+- Fake Rover'a `noisy_duplicate`, `degraded_detector`, `localization_loss` eklendi; GROUND_SURVEY_UI.md'deki 8 senaryonun hepsi Fake Rover'da var. Sağlık kodları (`DETECTOR_DEGRADED`, `LOCALIZATION_LOST`, `LOW_BATTERY`) ekranda Türkçe. Sözleşme değişmedi. Fake Rover 50, frontend 146 + build, backend 261 passed (bulut). GS-SURVEY-HISTORY-001 merge edildi.
+
+## 2026-12-17 - GS-SURVEY-HISTORY-001 Tarama geçmişi
+
+- Rota revizyonları ve şüpheli nokta değişiklikleri veritabanında silinmeden saklanıyor (`revisions` tablosu); görev raporunda "Rota revizyonları" ve "Şüpheli nokta geçmişi" bölümleri. Sözleşme ve uçlar değişmedi. backend 260 passed (bulut).
+
+## 2026-12-17 - GS-SMALL-FIXES-001 H2 ve H4
+
+- "Yanıt yok" uyarısının süresi `GS_NO_ANSWER_S` ile ayarlanıyor (3–120 sn, varsayılan 10; TESLIM H2 kapandı). Backend `GS_HTTP_REMOTE=allowed` (yalnız kabukta) olmadan bu bilgisayar dışında dinlemiyor (H4'e koruma; giriş/rol hâlâ TBD). backend 255 passed (bulut).
+
+## 2026-12-17 - GS-MISSION-DB-001 Görevler kalıcı (SQLite)
+
+- Görevler, rapor verisi (komut, tarama sonucu, şüpheli noktalar) ve olaylar `ground_station/backend/logs/missions.sqlite3` dosyasında. Backend yeniden açılınca görev listesi ve eski görevlerin PDF/CSV raporu yerinde (TESLIM H3 kapandı). `GS_DB=off` eski davranış. Uçlar ve MQTT sözleşmesi değişmedi. backend 239 passed; frontend 145 passed + build; EXP_GCS_008 12/12 (bulut).
+
 ## 2026-12-04 - GS-REPORT-EXPORT-001 Görev raporu PDF/CSV
 
 - "Veri & Raporlar" -> "Görev raporu": görevi seç, PDF ya da CSV indir. Raporda künye (mod, UTC zaman, harita çerçevesi, coğrafi referans, yazılım ve sözleşme sürümü), görev özeti, tarama sonucu, şüpheli noktalar (aday) ve olaylar; her raporda "Rover kanıtı arazi temizleme sertifikası değildir." MQTT sözleşmesi değişmedi; iki salt-okunur HTTP ucu eklendi. backend 226 passed; frontend 145 passed + build (bulut).

@@ -1,0 +1,5 @@
+<library path="escape_back_up_behavior">
+  <class name="rover_navigation/EscapeBackUp" type="rover_navigation::EscapeBackUp" base_class_type="nav2_core::Behavior">
+    <description>Nav2 BackUp that refuses only newly covered lethal/unknown cells (ADR 2026-12-10, sıkışmadan kaçış).</description>
+  </class>
+</library>

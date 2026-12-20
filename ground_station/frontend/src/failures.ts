@@ -42,6 +42,17 @@ export const FAILURE_LABELS: Record<string, string> = {
   SURVEY_POLYGON_NOT_IN_MAP: "Tarama alanı harita çerçevesinde değil (GPS ile tarama kapalı)",
 };
 
+// telemetry/status fault_codes (free text in the contract); same table as backend failures.py.
+export const FAULT_LABELS: Record<string, string> = {
+  LOW_BATTERY: "Batarya düşük",
+  DETECTOR_DEGRADED: "Dedektör bozuk ölçüyor (bu sırada taranan zemin geçerli kanıt değil)",
+  LOCALIZATION_LOST: "Konum kaybı (araç bekliyor, tarama yok)",
+};
+
+export function faultText(code: string): string {
+  return FAULT_LABELS[code] ?? code;
+}
+
 export interface FailureReason {
   label: string; // Turkish, or the code itself when it is unknown
   code: string | null;

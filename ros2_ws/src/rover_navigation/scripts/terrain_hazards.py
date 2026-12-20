@@ -25,12 +25,67 @@ from __future__ import annotations
 import math
 
 import numpy as np
+from scipy.ndimage import binary_dilation, correlate1d, minimum_filter
 
 
-def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min: float, z_bin: float,
+def anchor_columns(z_ref: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndarray, below_m: float,
+                   z_bin: float) -> None:
+    """Fix the voxel column of every cell this scan reaches for the first time (z_ref NaN): its bottom is below_m under
+    the scan's lowest return in the cell, on the z_bin grid. Columns already fixed never move (their voxels stay)."""
+    if len(z) == 0:
+        return
+    rows, cols = z_ref.shape
+    flat = iy.astype(np.int64) * cols + ix
+    new = np.isnan(z_ref.reshape(-1)[flat])
+    if not new.any():
+        return
+    low = np.full(rows * cols, np.inf)
+    np.minimum.at(low, flat[new], z[new])
+    cells = np.unique(flat[new])
+    z_ref.reshape(-1)[cells] = np.floor((low[cells] - below_m) / z_bin) * z_bin
+
+
+def lower_columns(z_ref: np.ndarray, voxel_scans: np.ndarray, iy: np.ndarray, ix: np.ndarray, z: np.ndarray,
+                  below_m: float, z_bin: float) -> int:
+    """Move down every fixed column that this scan reaches below its bottom (a return under z_ref), so that the return
+    and below_m under it fit, and shift the column's voxel counts up by the same number of bins (counts pushed past
+    the top are dropped). Returns the number of columns moved.
+
+    A column is fixed below the first return seen in its cell. When that return was high (a canopy, a far spurious
+    return), the real ground lay under the column: every later ground return fell outside and was dropped, so the
+    cell stayed unobserved for good and the map gate stopped the rover in front of it (EXP_TERRAIN_NAT_008 hills 1:
+    43 cells anchored 12 m above the ground). Uses the cells' own lowest return in this scan, on the z_bin grid."""
+    if len(z) == 0:
+        return 0
+    rows, cols, bins = voxel_scans.shape
+    flat = iy.astype(np.int64) * cols + ix
+    ref = z_ref.reshape(-1)[flat]
+    under = np.isfinite(ref) & (z < ref)
+    if not under.any():
+        return 0
+    low = np.full(rows * cols, np.inf)
+    np.minimum.at(low, flat[under], z[under])
+    cells = np.unique(flat[under])
+    old = z_ref.reshape(-1)[cells].astype(float)
+    new = np.floor((low[cells] - below_m) / z_bin) * z_bin
+    shift = np.rint((old - new) / z_bin).astype(np.int64)
+    flat_vs = voxel_scans.reshape(rows * cols, bins)
+    for cell, k in zip(cells, shift):
+        column = flat_vs[cell]
+        if k >= bins:
+            column[:] = 0
+        elif k > 0:
+            column[k:] = column[:bins - k].copy()
+            column[:k] = 0
+    z_ref.reshape(-1)[cells] = new
+    return int(len(cells))
+
+
+def voted_lowest(voxel_scans: np.ndarray, cell_scans: np.ndarray, z_min, z_bin: float,
                  min_scans: int, min_share: float, raw_lowest: np.ndarray) -> np.ndarray:
     """Per cell, the bottom of the lowest voxel returned in at least min_scans scans and in at least
-    min_share of the scans that observed the cell; the raw lowest return where no voxel qualifies
+    min_share of the scans that observed the cell (z_min: the column bottom, one value or one per cell); the raw
+    lowest return where no voxel qualifies
     (sparse far cells stay observed). A single low outlier no longer becomes the ground: it had put
     the plateau top 0.2 m above its "ground" and made it an obstacle (EXP_TERRAIN_002 r7/r8)."""
     need = np.maximum(min_scans, min_share * cell_scans.astype(float))[:, :, None]
@@ -129,6 +184,100 @@ def plane_residual(height: np.ndarray, valid: np.ndarray, window: int, res: floa
         res_todo[ok] = np.abs(height[todo][ok] - plane)
     out[todo] = res_todo
     return out
+
+
+def drains_to_ground(height: np.ndarray, slope: np.ndarray, ground: np.ndarray, max_drop_m: float,
+                     max_steps: int, any_downhill: bool = False, cone_deg: float = 180.0,
+                     min_grade_deg: float = 0.0, cell_m: float = 0.2) -> np.ndarray:
+    """Slope cells whose steepest way down reaches observed ground.
+
+    From each slope cell, step to the 8-neighbour with the steepest drop (per metre, finite height, strictly
+    lower). A cell drains to ground when that neighbour is a ground cell or a draining slope cell, within
+    max_steps cells and with no single drop above max_drop_m. A slope cell with no lower neighbour (the
+    bottom of a bowl) drains when none of its neighbours is unobserved.
+
+    EXP_NAV_042: a ramp or a hillside runs down to ground. The end of the 1 m plateau trench, seen at a
+    grazing angle, showed its far wall as a planar 'slope' (0.07 m deeper per cell) joined to the plateau
+    top. It counted as climbable, and base_link came 0.73-0.76 m from the trench (owner rule 0.81 m).
+    Its way down leads into the trench (obstacle cells), not to ground.
+
+    any_downhill (EXP_NAV_048): a cell drains when ANY strictly lower 8-neighbour within max_drop_m drains, not only
+    the steepest one. On the mountain flank the steepest neighbour of a smooth 16 deg cell was an observed cell whose
+    band return was not yet confirmed (neither ground nor obstacle in /mapping/map, so never climbable); the cell
+    became lethal while every neighbour around it was climbable, and the rover stalled (probe046 run 1). At the
+    trench end every lower neighbour of the far wall still leads into the trench.
+    cone_deg (EXP_NAV_049): ... only neighbours within this angle of the steepest direction (45 = the steepest and
+    its two compass neighbours). Without it a pit rim drained sideways through a plateau neighbour lower by noise
+    (0.01 m) and the rover came 0.92 m from the pit (EXP_NAV_048 approach run 2; 21 runs before >= 1.09 m). With 45
+    a hillside cell still goes round an obstacle cluster below it on a diagonal (probe046 run 4, the summit).
+    min_grade_deg (EXP_NAV_050): ... only for cells whose steepest drop is at least this grade; flatter cells keep the
+    steepest rule. On flat ground the way down is noise (0.01 m per cell, ~3 deg): plateau cells beside a pit wall
+    (in /mapping/map's obstacle band through the window minimum) drained through a noise neighbour, and the rover
+    went along the pit rim to them and wedged (EXP_NAV_049 approach run 2). The mountain cells are 8-16 deg."""
+    rows, cols = height.shape
+    h = np.where(np.isfinite(height), height, np.inf)
+    flat = np.arange(rows * cols).reshape(rows, cols)
+    best_grade = np.zeros(h.shape)
+    best_dir = np.zeros(h.shape)
+    down = np.full(h.shape, -1)
+    drop = np.zeros(h.shape)
+    unseen_nb = np.zeros(h.shape, dtype=bool)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if not dx and not dy:
+                continue
+            nh = np.full(h.shape, np.inf)
+            ni = np.full(h.shape, -1)
+            ys, yd = slice(max(dy, 0), rows + min(dy, 0)), slice(max(-dy, 0), rows + min(-dy, 0))
+            xs, xd = slice(max(dx, 0), cols + min(dx, 0)), slice(max(-dx, 0), cols + min(-dx, 0))
+            nh[yd, xd] = h[ys, xs]
+            ni[yd, xd] = flat[ys, xs]
+            unseen_nb |= np.isinf(nh)
+            with np.errstate(invalid="ignore"):
+                diff = h - nh
+            grade = diff / math.hypot(dx, dy)
+            better = np.isfinite(grade) & (grade > best_grade)
+            best_grade = np.where(better, grade, best_grade)
+            best_dir = np.where(better, math.atan2(dy, dx), best_dir)
+            down = np.where(better, ni, down)
+            drop = np.where(better, diff, drop)
+    has_down = down >= 0
+    ok_step = has_down & (drop <= max_drop_m)
+    target = np.where(has_down, down, 0).ravel()
+    good = ground.copy()
+    good |= slope & ~has_down & ~unseen_nb
+    steps = []
+    if any_downhill:
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if not dx and not dy:
+                    continue
+                ys, yd = slice(max(dy, 0), rows + min(dy, 0)), slice(max(-dy, 0), rows + min(-dy, 0))
+                xs, xd = slice(max(dx, 0), cols + min(dx, 0)), slice(max(-dx, 0), cols + min(-dx, 0))
+                nh = np.full(h.shape, np.inf)
+                nh[yd, xd] = h[ys, xs]
+                with np.errstate(invalid="ignore"):
+                    diff = h - nh
+                allowed = np.isfinite(diff) & (diff > 0.0) & (diff <= max_drop_m)
+                off = np.abs(np.arctan2(np.sin(math.atan2(dy, dx) - best_dir), np.cos(math.atan2(dy, dx) - best_dir)))
+                allowed &= off <= math.radians(cone_deg) + 1e-6
+                allowed &= best_grade >= math.tan(math.radians(min_grade_deg)) * cell_m - 1e-9  # m per cell
+                steps.append((allowed, ys, yd, xs, xd))
+    for _ in range(max(0, int(max_steps))):
+        if any_downhill:
+            reach = np.zeros(h.shape, dtype=bool)
+            for allowed, ys, yd, xs, xd in steps:
+                ng = np.zeros(h.shape, dtype=bool)
+                ng[yd, xd] = good[ys, xs]
+                reach |= allowed & ng
+            steepest = ok_step & good.ravel()[target].reshape(rows, cols)
+            new = good | (slope & (steepest | reach))
+        else:
+            new = good | (slope & ok_step & good.ravel()[target].reshape(rows, cols))
+        if np.array_equal(new, good):
+            break
+        good = new
+    return good & slope
 
 
 def neighbour_max_abs_diff(height: np.ndarray, valid: np.ndarray) -> np.ndarray:
@@ -312,13 +461,28 @@ def cell_centres(shape, origin: float, res: float):
 
 
 def view_sector(cx: np.ndarray, cy: np.ndarray, x: float, y: float, yaw: float,
-                r_min: float, r_max: float, half_fov: float) -> np.ndarray:
-    """Cells between r_min and r_max ahead of (x, y, yaw) within +-half_fov (radians)."""
+                r_min: float, r_max: float, half_fov: float, min_forward: float | None = None,
+                only_near: tuple[float, float, float] | None = None) -> np.ndarray:
+    """Cells between r_min and r_max ahead of (x, y, yaw) within +-half_fov (radians).
+
+    min_forward (EXP_NAV_037): only cells whose centre lies at least this far ahead of (x, y) along yaw, i.e. in
+    front of the sensor's mount plane. The forward-pitched LiDAR returns no ground behind that plane; the sector's
+    sides beside the hull (r 1.0-1.4 m, 45-60 deg) lie there, and a never-seen cell beside the start pose became a
+    shadow when the rover turned in place (start lock, probe039 run 2).
+    only_near (EXP_NAV_039) = (x0, y0, radius): min_forward applies only to cells within radius of (x0, y0) (the
+    start pose: ground there was never seen, the rover was placed on it); elsewhere the whole sector as before.
+    Everywhere (EXP_NAV_037) it changed the mountain routes (side shadows had kept the rover off the flanks)."""
     dx, dy = cx - x, cy - y
     r = np.hypot(dx, dy)
     bearing = np.arctan2(dy, dx) - yaw
     bearing = np.arctan2(np.sin(bearing), np.cos(bearing))
-    return (r >= r_min) & (r <= r_max) & (np.abs(bearing) <= half_fov)
+    view = (r >= r_min) & (r <= r_max) & (np.abs(bearing) <= half_fov)
+    if min_forward is not None:
+        behind = dx * math.cos(yaw) + dy * math.sin(yaw) < min_forward
+        if only_near is not None:
+            behind &= np.hypot(cx - only_near[0], cy - only_near[1]) <= only_near[2]
+        view &= ~behind
+    return view
 
 
 def shadow_hazard(observed: np.ndarray, in_view_scans: np.ndarray, driven: np.ndarray, min_views: int,
@@ -373,6 +537,206 @@ def release_own_footprint(traversability: np.ndarray, cx: np.ndarray, cy: np.nda
     here = footprint_cells(cx, cy, pose[0], pose[1], pose[2], lo, hi) & (traversability >= 100)
     traversability[here] = 99
     return here
+
+
+def _grid_lines(rows: int, cols: int):
+    """(row index array, col index array, cell step in cells) for every row, column and both diagonals."""
+    r_all, c_all = np.arange(rows), np.arange(cols)
+    for r in range(rows):
+        yield np.full(cols, r), c_all, 1.0
+    for c in range(cols):
+        yield r_all, np.full(rows, c), 1.0
+    for k in range(-(rows - 1), cols):
+        r = np.arange(max(0, -k), min(rows, cols - k))
+        yield r, r + k, math.sqrt(2.0)
+        yield r, cols - 1 - (r + k), math.sqrt(2.0)
+
+
+def narrow_passages(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1,
+                    bound: np.ndarray | None = None) -> np.ndarray:
+    """Cells of a straight run of non-lethal cells bounded by lethal cells at both ends and at most
+    max_width_m long (cell count x step), along rows, columns or either diagonal (step res * sqrt(2)).
+    Only lethal clusters (8-connected) of at least min_cells cells bound a run: scattered single lethal
+    cells on rough ground would otherwise wall off ground the rover drives through (EXP_NAV_053 offline
+    check, slopes platform).
+
+    The planner treats the rover as its inscribed circle and plans through an opening the padded body
+    cannot pass; the controller then refuses it at the mouth ("collision ahead") on every retry
+    (EXP_NAV_052: 1.30 m tree/boulder gap, 1.0 m in the 0.2 m map, padded body 0.972 m). Unknown cells
+    count as non-lethal; a run that reaches the grid edge is never closed.
+
+    bound (EXP_NAV_071): only these cells of the clusters end a run (cluster sizes still count every lethal cell).
+    A ramp's side edges read as obstacle band where the ground beside the ramp pulls the local ground down; they
+    are no standing obstacle and the 2026-12-10 decision does not let them bound an opening. EXP_NAV_069 (all weak
+    cells) reopened pillar gaps in the survey; EXP_NAV_070 (only runs between two weak ends) kept closing the plateau
+    top. The caller passes weak cells near a drop only."""
+    out = np.zeros(lethal.shape, dtype=bool)
+    if max_width_m <= 0.0:
+        return out
+    if min_cells > 1:
+        from scipy.ndimage import label
+        labels, _ = label(lethal, structure=np.ones((3, 3), bool))
+        sizes = np.bincount(labels.ravel())
+        sizes[0] = 0
+        lethal = sizes[labels] >= min_cells
+    if bound is not None:
+        lethal = lethal & bound
+    rows, cols = lethal.shape
+    for rr, cc, step in _grid_lines(rows, cols):
+        idx = np.flatnonzero(lethal[rr, cc])
+        if idx.size < 2:
+            continue
+        free = np.diff(idx) - 1
+        for k in np.flatnonzero((free >= 1) & (free * step * res <= max_width_m + 1e-6)):
+            a, b = idx[k] + 1, idx[k + 1]
+            out[rr[a:b], cc[a:b]] = True
+    return out
+
+
+def _segment_cells(r0: int, c0: int, r1: int, c1: int):
+    """Cells of the straight segment between two cells, 4-connected (no diagonal step an 8-connected
+    path could slip through)."""
+    cells = [(r0, c0)]
+    n = 2 * max(abs(r1 - r0), abs(c1 - c0))
+    r, c = r0, c0
+    for k in range(1, n + 1):
+        tr = int(round(r0 + (r1 - r0) * k / n))
+        tc = int(round(c0 + (c1 - c0) * k / n))
+        if tr != r and tc != c:
+            cells.append((tr, c))
+        r, c = tr, tc
+        cells.append((r, c))
+    return cells
+
+
+def level_with_free_ground(lowest: np.ndarray, free: np.ndarray, tol_m: float) -> np.ndarray:
+    """Cells with an 8-neighbour in `free` whose lowest return is within tol_m of their own (EXP_NAV_071).
+
+    An obstacle-band cell level with drivable ground beside it is no standing obstacle seen from there: a ramp's
+    side band continues the ramp surface the rover drives on. A stone, box or trunk stands above the free ground
+    around it. Unobserved (nan/inf) cells are never level."""
+    z = np.where(np.isfinite(lowest), lowest, np.nan)
+    rows, cols = z.shape
+    out = np.zeros(z.shape, dtype=bool)
+    with np.errstate(invalid="ignore"):
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dy == 0 and dx == 0:
+                    continue
+                ys = slice(max(dy, 0), rows + min(dy, 0))
+                yd = slice(max(-dy, 0), rows + min(-dy, 0))
+                xs = slice(max(dx, 0), cols + min(dx, 0))
+                xd = slice(max(-dx, 0), cols + min(-dx, 0))
+                out[yd, xd] |= free[ys, xs] & (np.abs(z[yd, xd] - z[ys, xs]) <= tol_m)
+    return out
+
+
+def near_drop(lowest: np.ndarray, radius_cells: int, drop_m: float) -> np.ndarray:
+    """Observed cells with a cell more than drop_m lower within radius_cells (square window) (EXP_NAV_071).
+
+    A ramp's or plateau's side band sits between its own surface and the drop beside it; a false obstacle cell on
+    flat ground beside a pillar has no drop near it. Unobserved (nan/inf) cells are never near a drop."""
+    ok = np.isfinite(lowest)
+    z = np.where(ok, lowest, np.inf)
+    low = minimum_filter(z, size=2 * max(0, int(radius_cells)) + 1, mode="nearest")
+    with np.errstate(invalid="ignore"):
+        return ok & (z - low > drop_m)
+
+
+def edge_band_cells(lowest: np.ndarray, candidate: np.ndarray, free: np.ndarray, tan_slope: np.ndarray, res: float,
+                    drop_m: float, radius_cells: int, passes: int, level_m: float) -> np.ndarray:
+    """Obstacle-band cells that are the ramp surface beside a vertical edge (EXP_NAV_073).
+
+    The local ground of a cell beside a ramp's or plateau's side drop is pulled down by the lower ground (the slope-
+    limited ground and the NAT_008 plane), so the ramp surface up to ~1 m in from the edge reads as obstacle band
+    and the 3 m plateau access ramp kept 1.2 m (EXP_RELEASE_010 battery c1: the padded body touched the band and the
+    rover stalled on the ramp). A candidate cell (obstacle band, not standing) clears when
+    - it lies within radius_cells of a rim (a cell more than drop_m above a neighbour: a vertical edge, not a slope),
+      but is no rim itself (the rim stays lethal), and
+    - its lowest return continues free sloped ground beside it: within level_m plus that neighbour's slope over the
+      cell step. Cleared cells count as free for the next pass (passes in all), so the band clears from the free
+      side out to the rim.
+    A stone stands at least obstacle_min above the ground around it and fails the level test (offline over nat021:
+    stone capture unchanged)."""
+    ok = np.isfinite(lowest)
+    z = np.where(ok, lowest, np.inf)
+    with np.errstate(invalid="ignore"):
+        rim = ok & (z - minimum_filter(z, size=3, mode="nearest") > drop_m)
+    r = max(0, int(radius_cells))
+    near = binary_dilation(rim, structure=np.ones((2 * r + 1, 2 * r + 1), dtype=bool)) if r > 0 else rim
+    cand = candidate & ok & near & ~rim
+    zq = np.where(ok, lowest, np.nan)
+    tan = np.nan_to_num(tan_slope, nan=0.0)
+    rows, cols = z.shape
+    cleared = np.zeros(z.shape, dtype=bool)
+    for _ in range(max(1, int(passes))):
+        src = free | cleared
+        level = np.zeros(z.shape, dtype=bool)
+        with np.errstate(invalid="ignore"):
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if dy == 0 and dx == 0:
+                        continue
+                    ys = slice(max(dy, 0), rows + min(dy, 0))
+                    yd = slice(max(-dy, 0), rows + min(-dy, 0))
+                    xs = slice(max(dx, 0), cols + min(dx, 0))
+                    xd = slice(max(-dx, 0), cols + min(-dx, 0))
+                    tol = level_m + res * math.hypot(dx, dy) * tan[ys, xs]
+                    level[yd, xd] |= src[ys, xs] & (np.abs(zq[yd, xd] - zq[ys, xs]) <= tol)
+        new = cand & ~cleared & level
+        if not new.any():
+            break
+        cleared |= new
+    return cleared
+
+
+def narrow_pair_segments(lethal: np.ndarray, res: float, max_width_m: float, min_cells: int = 1,
+                         bound: np.ndarray | None = None) -> np.ndarray:
+    """Cells of the straight segment between the closest cells of two lethal clusters (8-connected, at least
+    min_cells cells each) whose free opening is at most max_width_m (closest cell centres at most
+    max_width_m + res apart, at least one free cell between them).
+
+    Complements narrow_passages(): two clusters offset so that no row, column or diagonal runs from one to
+    the other leave an opening the line scan never sees (EXP_NAV_053 mountain run 10: tree/boulder gap
+    mouth, cells about 1.4 m apart diagonally offset). One 4-connected wall between the closest cells is
+    enough to keep the planner out of the opening. bound: as in narrow_passages(), only these cells of a cluster
+    end a segment (EXP_NAV_071)."""
+    out = np.zeros(lethal.shape, dtype=bool)
+    if max_width_m <= 0.0:
+        return out
+    from scipy.ndimage import find_objects, label
+    labels, n = label(lethal, structure=np.ones((3, 3), bool))
+    if n < 2:
+        return out
+    sizes = np.bincount(labels.ravel())
+    boxes = find_objects(labels)
+    keep = [k for k in range(1, n + 1) if sizes[k] >= max(min_cells, 1)]
+    lim = (max_width_m + res) / res + 1e-6
+    cells = {}
+    for k in keep:
+        sl = boxes[k - 1]
+        mine = labels[sl] == k
+        if bound is not None:
+            mine = mine & bound[sl]
+        rc = np.argwhere(mine)
+        cells[k] = rc + np.array([sl[0].start, sl[1].start])
+    keep = [k for k in keep if len(cells[k])]
+    for i, a in enumerate(keep):
+        sa = boxes[a - 1]
+        for b in keep[i + 1:]:
+            sb = boxes[b - 1]
+            gy = max(sa[0].start - sb[0].stop + 1, sb[0].start - sa[0].stop + 1, 0)
+            gx = max(sa[1].start - sb[1].stop + 1, sb[1].start - sa[1].stop + 1, 0)
+            if math.hypot(gx, gy) > lim:
+                continue
+            A, B = cells[a], cells[b]
+            d = np.hypot(A[:, None, 0] - B[None, :, 0], A[:, None, 1] - B[None, :, 1])
+            ia, ib = np.unravel_index(int(np.argmin(d)), d.shape)
+            if d[ia, ib] > lim or d[ia, ib] < 2.0:
+                continue
+            for r, c in _segment_cells(int(A[ia, 0]), int(A[ia, 1]), int(B[ib, 0]), int(B[ib, 1])):
+                out[r, c] = True
+    return out & ~lethal
 
 
 def contact_offset(ground_mean: np.ndarray, ground_ok: np.ndarray, origin: float, res: float,
@@ -766,3 +1130,48 @@ class PermeableCover:
         new = np.where(decided, np.where(cover, self.COVER, self.LETHAL), np.where(kept, old, self.UNDECIDED))
         self.state[rows, cols] = np.where(evidence, new, old).astype(np.int8)
         return self.state
+
+
+def plane_ground(height: np.ndarray, window: int, res: float, tol_m: float, passes: int = 3,
+                 min_share: float = 0.3) -> np.ndarray:
+    """Local ground as a robust plane z = a + b x + c y fitted over the window x window cells around each cell;
+    returns a (the plane at the cell centre), nan where too few cells were observed.
+
+    NAT_008: slope_limited_ground lets the ground rise tan(ground_max_slope) x one cell (0.168 m at 40 deg and
+    0.2 m cells) from a neighbour, so a cell wholly covered by a 0.15-0.30 m stone is its own ground and the stone is
+    caught only in cells it shares with the ground around it. A plane fitted to the neighbourhood follows ramps and
+    hillsides like the slope-limited ground but stays under a stone: each pass drops cells more than tol_m above the
+    previous pass's plane (stone tops) from the fit. height: lowest return per cell, nan/inf where unobserved."""
+    ok = np.isfinite(height)
+    z = np.where(ok, height, 0.0)
+    r = window // 2
+    k1 = np.ones(window)
+    kx = np.arange(-r, r + 1, dtype=float) * res
+    kxx = kx * kx
+
+    def box(values, ky, kx_):
+        # separable correlation: ky along rows (axis 0), kx_ along columns (axis 1)
+        return correlate1d(correlate1d(values, ky, axis=0, mode="constant"), kx_, axis=1, mode="constant")
+
+    w = ok.astype(float)
+    a = np.full(height.shape, np.nan)
+    for _ in range(max(1, passes)):
+        s1, sx, sy = box(w, k1, k1), box(w, k1, kx), box(w, kx, k1)
+        sxx, syy, sxy = box(w, k1, kxx), box(w, kxx, k1), box(w, kx, kx)
+        wz = w * z
+        b0, bx, by = box(wz, k1, k1), box(wz, k1, kx), box(wz, kx, k1)
+        good = s1 >= max(6.0, min_share * window * window)
+        m = np.stack([np.stack([s1, sx, sy], -1), np.stack([sx, sxx, sxy], -1), np.stack([sy, sxy, syy], -1)], -2)
+        rhs = np.stack([b0, bx, by], -1)
+        m[~good] = np.eye(3)
+        rhs[~good] = 0.0
+        # a collinear neighbourhood (a one-cell-wide strip) is singular: fall back to the mean there
+        det = np.linalg.det(m)
+        flat = good & (np.abs(det) < 1e-9 * np.maximum(s1, 1.0) ** 3 * res ** 4)
+        m[flat] = np.eye(3)
+        rhs[flat] = 0.0
+        sol = np.linalg.solve(m, rhs[..., None])[..., 0]
+        a = np.where(good, sol[..., 0], np.nan)
+        a = np.where(flat, b0 / np.maximum(s1, 1e-9), a)
+        w = (ok & (z - np.nan_to_num(a, nan=np.inf) < tol_m)).astype(float)  # no plane yet: keep the cell
+    return a

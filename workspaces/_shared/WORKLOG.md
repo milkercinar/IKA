@@ -1,5 +1,12 @@
 # Worklog - Ortak Entegrasyon
 
+## 2026-12-09 — OPS-SPONSOR-BRIEF-001 — Sponsor bilgilendirme metni
+
+- İnsan sahibi Mustafa İlker Çınar; uygulayan Mustafa İlker Çınar. Kod/sözleşme değişikliği yok.
+- Çıktı: Mustafa İlker Çınar Doc "TURAN İKA — Sponsor Bilgilendirme Metni" (İlker'e özel; paylaşım İlker'in kararı). Kaynak: ürün mimarisi, donanım durumu, PROJECT_STATUS, ekip, EXP_FUSION_002.
+- İddia sınırı: simülasyon sonuçları simülasyon olarak; donanım "mevcut, kabulü yok"; sensörler "aday"; "temiz/güvenli alan" dili yok.
+- Açık: iletişim, kurum adı ve sponsora sunulacak karşılık ekipçe doldurulacak.
+
 ## 2026-11-24 — R12-GCS-E2E-050 — Ground Station backend + Gazebo Gateway uçtan uca (EXP_GCS_001 3/3)
 
 - İnsan sahibi Oğuzhan Elmas; uygulayan Oğuzhan Elmas. Zeynep'in backend kodu değiştirilmedi, yalnız çalıştırıldı.

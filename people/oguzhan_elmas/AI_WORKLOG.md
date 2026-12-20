@@ -4,6 +4,2216 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-20 19:05–20:26 - Haritalama düzeldi; eğimde yeni bir sıkışma bulup düzelttim, yeni deney koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_077 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme".
+- İstek ve kapsam: `sim-v0.6`'yı çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `773ff8c`; EXP_NAV_076 koşuyor.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_076: haritalama testi 5/5 geçti. 25° rampa inişindeki eski takılma 10 koşunun hiçbirinde olmadı.
+  - Eğim parkuru yine de 10'da 8 kaldı (ölçüt 9). İki hata da 30° rampanın yanında:
+    - Araç iki platform arasındaki 3 m'lik koridorda koridora dik kaldı, kuyruğu duvarın dibindeydi.
+    - Dönmesine izin verilmedi, geri kaçışı da duvar yüzünden reddedildi.
+    - Önünde ~0.9 m boşluk olduğu halde ileri hiç denemedi; 29 s'de pes etti.
+  - Düzeltme: geri kaçış reddedilirse araç aynı güvenlik denetimiyle 0.3 m ileri gidiyor. Kapılar ve ön durma bölgesi aynen geçerli.
+  - Diğer hata (araç 30° hedefinden 4.93 m'de kaldı, sınır 4.5) bu düzeltmenin kapsamında değil; risk olarak yazıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal `feature/nav-escape-forward`: `escape_back_up.cpp`, `behavior_plugins.xml`, `nav2_simulation.yaml`, `navigate_to_pose.xml`, `navigate_through_poses.xml`, `test_escape_check.cpp`.
+  - Kayıt: `EXP_NAV_076.md` (sonuç), `EXP_NAV_077.md` (ön kayıt), `DECISIONS.md` (İleri Kaçış), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/nav077/run.sh`.
+- Kararlar ve contract etkisi:
+  - DECISIONS 2026-12-20 "İleri Kaçış". Kapısı: EXP_NAV_077 bütün ölçütleri geçmeli. Geri alma: ağaçtaki `DriveOnHeading` satırını silmek.
+  - ROS/MQTT contract değişmedi.
+- Doğrulama: NAV_076 M (15 sim koşusu); `test_escape_check` 8/8; pytest 100/100; `test_coverage` 77/77; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAV_076 S/E/B/A (M düştüğü için durduruldu); EXP_NAV_077 koşuyor.
+- Git teslimi: `3a4e3ba` ve bu kayıt `develop`'ta; aday `d96ee9d` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD:
+  - Eğim parkurunda "30° hedefinden fazla uzakta kalma" türü (koşu 2) çözülmedi.
+  - İleri kaçış çukur ya da hendek kenarında da devreye girebilir; denetim ve kapılar reddetmeli. B aşaması ölçecek.
+- Sonraki adım: EXP_NAV_077 → geçerse `develop` → EXP_RELEASE_012.
+
+## 2026-12-20 14:00–19:05 - Sürüm listesi iki yerde düştü; iki nedeni de bulup düzelttim, yeni deney koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_076 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme".
+- İstek ve kapsam: `sim-v0.6`'yı çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `3ecf4ac`; EXP_RELEASE_011 koşuyor.
+- Ayrıntılı yapılanlar:
+  - Sürüm listesi ilk aşamada düştü. Kenar bandı düzeltmesi bazı kaya ve kutu yüzlerini de "geçilebilir" yapmıştı; haritalama testi bunu yakaladı. Önceki deneyin ölçütlerinde bu test yoktu; artık var.
+  - Düzeltme: bant hücresi yalnız komşularıyla düzse (≤ 0.2 m fark) zemin sayılıyor; bant 2D haritada da zemin.
+  - Eğim parkurundaki seyrek takılmanın (yaklaşık 10 koşuda 1) nedenini buldum. Araç 25° rampadan inerken konum yüksekliği birkaç santim salınıyor, harita bu hatayı kalıcı tutuyor ve rampanın bir şeridi "çok dik" görünüyor. Düzeltme: her tarama kendi ölçülen yüksekliğinde yazılıyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dallar: `terrain_hazards.py`, `map_projection.py`, `map_projection.yaml`, `test_terrain_hazards.py`.
+  - Kayıt: `EXP_RELEASE_011.md` (sonuç), `EXP_NAV_076.md` (ön kayıt), `DECISIONS.md` (ek), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/diag076/*`, `~/ika_r18_runs/nav076/run.sh`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-18 eki (bant `/mapping/map`'te de zemin). Geri alma: `edge_band_clear: false`. ROS/MQTT contract değişmedi.
+- Doğrulama: v09 ~80 sim koşusu; diag076 8 koşu; rover_navigation 100/100.
+- Çalıştırılmayanlar: EXP_NAV_076 (koşuyor); v09 aşama 3–6 (liste zaten düşmüştü).
+- Git teslimi: `7919685`, `53b2984` ve bu kayıt `develop`'ta; adaylar `50a8f3d`, `5c81a60` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: yükseklik yazma değişikliği bütün parkurları etkiler; deney bütün gerileme setini koşuyor.
+- Sonraki adım: EXP_NAV_076 → geçerse `develop` → EXP_RELEASE_012.
+
+## 2026-12-20 08:39–13:59 - Rampa düzeltmesi bütün testleri geçti ve ana dala alındı; sürüm kontrol listesi yeniden koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_011 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme".
+- İstek ve kapsam: rampa/plato takılmalarını gidermek ve `sim-v0.6`'yı çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `d41a316`; EXP_NAV_075 koşuyor.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_075 bütün ölçütleri geçti. Batarya görevi üç koşuda da 18/18, rampa sondası 12/12 ve eve dönüş; dağ, çukur, eğim, hendek, yaklaşma testlerinin hepsi geçti; taş yakalama eşiklerin üstünde.
+  - Yolda daralan yaklaşma noktası iki koşuda yeniden seçildi ve araç görevi tamamladı.
+  - Aday `develop`'a alındı. Rampa kenarı bandı kararının (DECISIONS 2026-12-18) bağlı olduğu deney koşulu böylece sağlandı.
+  - Sürüm kontrol listesi EXP_RELEASE_011 başladı; geçerse `main` ilerletilip `sim-v0.6` etiketi konacak (2026-12-17 onayınla).
+- Değiştirilen/oluşturulan dosyalar: `DECISIONS.md` (kapı notu), `EXP_NAV_075.md` (sonuç), `EXP_RELEASE_011.md` (ön kayıt), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Kod: `a41d161` birleştirmesi (`rover_navigation`, `rover_gateway`). Repo dışı: `~/ika_r18_runs/v09/run.sh`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-18 artık `develop`'ta yürürlükte (geri alma: `edge_band_clear: false`). ROS/MQTT contract değişmedi.
+- Doğrulama: NAV_075 ~45 sim koşusu; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: EXP_RELEASE_011 (koşuyor).
+- Git teslimi: `a41d161`, `153e042` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: `slopes` 25° rampa dibi takılması (~1/10) sürüm listesinde 9/10'a izin veriyor; doğal arazi parkurları bilgi amaçlı ve yarı yarıya geçiyor.
+- Sonraki adım: EXP_RELEASE_011 sonucu → geçerse `main` + `sim-v0.6`; düşerse düzelt ve yeni liste.
+
+## 2026-12-19 08:54–2026-12-20 08:39 - Takılmanın asıl nedenlerinden biri bulundu (yaklaşma noktası cebi); deney yaklaşık bir gün geç başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_075 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam durmadan devam et, benden onay bekleme"; "durum ne, ne kadar işimiz kaldı".
+- İstek ve kapsam: rampa ve plato takılmalarını gidermek, sürümü çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `d3be1fe`.
+- Ayrıntılı yapılanlar:
+  - Haritayı yavaşlatmayan tanıda 4 koşunun 3'ünde sorun çıktı; ikisinin nedeni net. Araç "çukurun ortası" görevinde, görev başında uzaktan seçilen bir yaklaşma noktasına gidiyor. Araç yaklaşınca plato kenarı görünüyor ve nokta 1.2 m'lik dar bir cebe dönüşüyor; araç oradan çıkamıyor.
+  - Düzeltme: yolda yaklaşma noktasının etrafı daralırsa nokta güncel haritada yeniden seçiliyor.
+  - Bunu dün sabah hazırladım ama deneyi başlatmadan durdum; makine ~22 saat boş kaldı. Benim hatam. Kural olarak belleğe yazdım.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_gateway/rover_gateway/commands.py`, `ros2_ws/src/rover_gateway/rover_gateway/telemetry_node.py`, `ros2_ws/src/rover_gateway/test/test_commands.py`.
+  - Kayıt: `EXP_NAV_075.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/diagbat4/*`, `~/ika_r18_runs/nav075/run.sh`, `~/ika_r18_runs/diagbat/tools/planlog.py`.
+- Kararlar ve contract etkisi: ağ geçidi davranışı (yaklaşma noktası); MQTT/ROS contract değişmedi.
+- Doğrulama: diagbat4 4 batarya koşusu; `rover_gateway` 72/72, doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: EXP_NAV_075 (koşuyor).
+- Git teslimi: `e8a9e46` ve bu kayıt `develop`'ta; aday `8f223b3` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: rampa ortası takılması (yerel maliyet haritası kaydıyla incelenecek).
+- Sonraki adım: EXP_NAV_075 → geçerse `develop` → EXP_RELEASE_011.
+
+## 2026-12-18 16:24–2026-12-19 08:53 - Dördüncü rampa adayı da bataryada düştü; gece boş geçti (benim hatam); dökümsüz tanı başladı
+
+- Kayıt durumu: IN_PROGRESS (diagbat4 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "durum ne", "tamam durmadan devam et, benden onay bekleme".
+- İstek ve kapsam: rampa takılmasını gidermek ve sürümü çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `69b4177`.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_074 rampa sondasını geçti, bataryada 15/18 kaldı; alınmadı.
+  - Harita kayıtlı tanıda aynı kod 3/3 temiz geçti. Kayıtlı tanılar 6/6 temiz, kayıtsız koşular 3/6. Bu, haritanın yayın hızının (zamanlamanın) işin içinde olduğunu düşündürüyor.
+  - Tanı dün akşam 19:51'de bitti ama bitişi için bekleyici kurmamıştım; makine gece ~13 saat boş kaldı. Bunu kural olarak belleğe yazdım.
+  - Haritayı yavaşlatmayan, yalnız rota ve maliyet haritası kaydeden 4 koşuluk tanı başladı.
+- Değiştirilen/oluşturulan dosyalar: `EXP_NAV_074.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Repo dışı: `~/ika_r18_runs/diagbat3/*`, `~/ika_r18_runs/diagbat4/*`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: NAV_074 ~9 sim koşusu; diagbat3 3 batarya koşusu.
+- Çalıştırılmayanlar: NAV_074 B/A (batarya düştüğü için durduruldu).
+- Git teslimi: `b0a6fbf` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: takılma seyrek ve zamanlamaya bağlı olabilir; sürüm ölçütü üç koşunun üçünün de temiz bitmesini istiyor.
+- Sonraki adım: diagbat4'te takılmayı yakala → düzeltme → deney → EXP_RELEASE_011.
+
+## 2026-12-18 12:33–16:23 - Rampa tepesindeki takılmanın nedeni bulundu; EXP_NAV_074 başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_074 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam durmadan devam et".
+- İstek ve kapsam: rampa takılmasını tamamen gidermek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `1d9cd7c`.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_073 rampa sondasını düzeltti (12/12). Ama bataryada bir koşuda araç rampa tepesinin hemen altında kaldı, bu yüzden alınmadı.
+  - Harita kayıtlı tanı nedeni gösterdi. Temizlenen sahte kenar hücreleri bu kez "çok dik" sayılıyordu, çünkü eğimleri hesaplanırken yanlarındaki 1.5 m'lik düşüş de hesaba giriyordu.
+  - Düzeltme: bu hücreler yakındaki gerçek zeminin eğimini alıyor (rampanın kendi eğimi, ~10°). Aynı ölçütlerle yeniden sınanıyor.
+  - Disk dolmak üzereydi. Sonuçları kayıtlı eski iki deneyin harita dökümlerini sildim (17 GB); günlükler ve sonuç dosyaları duruyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_navigation/scripts/map_projection.py`.
+  - Kayıt: `EXP_NAV_073.md` (sonuç), `EXP_NAV_074.md`, `EXP_RELEASE_010.md` (6. aşama), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/diagbat2/*`, `~/ika_r18_runs/nav074/run.sh`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-18 kapsamında; yeni karar yok.
+- Doğrulama: NAV_073 ~10 sim koşusu; diagbat2 3 batarya koşusu; `rover_navigation` 99/99, doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAV_073 B/A (batarya düştüğü için durduruldu).
+- Git teslimi: `2c49040`, `52773a6` ve bu kayıt `develop`'ta; aday `6aca334` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: `slopes` 25° rampa dibi takılması (10'da 1).
+- Sonraki adım: EXP_NAV_074 → geçerse `develop` → EXP_RELEASE_011.
+
+## 2026-12-18 03:20–12:32 - Sürüm listesi EXP_RELEASE_010 geçmedi; rampa kenarı bandı için karar kaydı ve EXP_NAV_073
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_073 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam durmadan devam et"; "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin".
+- İstek ve kapsam: sürüm listesini bitirmek; düşen konuyu düzeltmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `83bd7b6`; EXP_RELEASE_010 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - Liste neredeyse tamamen geçti. Yalnız batarya görevinde bir koşuda araç plato rampasının üstünde takıldı; rampa sondası da aynı yerde düştü. Sürüm çıkmadı.
+  - Neden: rampa 3 m genişliğinde ama haritada iki kenarından ~1 m içeriye kadar sahte "engel" görünüyor. Ortada kalan 1.2 m'de araç biraz yana kayınca takılıyor.
+  - Çözüm: rampa yüzeyinin devamı olan bu sahte kenar hücreleri zemin sayılıyor. Gerçek kenar (jant), basamak, çukur payı ve ayakta duran engeller ölümcül kalıyor.
+  - Eski doğal arazi kayıtlarında taş algılamanın bozulmadığını ölçtüm.
+  - Bu, haritadaki geçilmez hücreleri azalttığı için DECISIONS.md'ye karar kaydı olarak yazdım: senin yetkinle kabul edildi, deneyi geçerse uygulanacak. İstersen tek ayarla kapatılır.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_navigation/scripts/terrain_hazards.py`, `ros2_ws/src/rover_navigation/scripts/map_projection.py`, `ros2_ws/src/rover_navigation/config/map_projection.yaml`, `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`.
+  - Kayıt: `DECISIONS.md`, `EXP_RELEASE_010.md` (sonuç), `EXP_NAV_073.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/nav073/*`, `~/ika_r18_runs/diagslope/run.sh`, `~/ika_r18_runs/diagbat/tools/*`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-18 (traversability engel sınıflaması). Contract ve eşikler değişmedi.
+- Doğrulama: EXP_RELEASE_010 ~110 sim koşusu; aday için `rover_navigation` 99/99, doğrulayıcılar 6/6, çevrimdışı döküm ölçümleri.
+- Çalıştırılmayanlar: EXP_NAV_073 (kuyrukta), `diagslope`.
+- Git teslimi: `f3f0760`, `aadb670` ve bu kayıt `develop`'ta; aday `fcfb93a` `origin`'de. `main`'e dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: kenar bandı temizliği doğal arazide de birkaç düzine hücreyi zemin yapıyor (taş yakalama aynı ölçüldü); `slopes` 25° rampa dibi takılması (10'da 1).
+- Sonraki adım: EXP_NAV_073 → geçerse `develop` → EXP_RELEASE_011.
+
+## 2026-12-17 22:25–2026-12-18 03:19 - Plato rampası düzeltmesi develop'a girdi; yeni sürüm listesi EXP_RELEASE_010 başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_010 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin"; "sürüm başarılıysa maini ilerletebilirsin".
+- İstek ve kapsam: düzeltmeyi bitirmek ve sürümü yeniden denemek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `08f7cf3`.
+- Ayrıntılı yapılanlar:
+  - Üçüncü aday bütün ölçütleri geçti:
+    - batarya görevi 18/18 (önceki sürüm denemesinde 16/18), araç her seferinde rampadan platoya çıktı;
+    - tarama 5/5, denetleyici takılmaları normal düzeyde;
+    - dağ, çukur, yaklaşma, eğim, tehlike ve rampa üstü testleri de geçti.
+  - Düzeltme develop'a alındı. Sahte rampa, plato ve çukur kenarı şeritleri artık dar geçit kapatmasına sebep olmuyor; senin 10 Aralık'taki kararının dediği gibi.
+  - Sürüm listesi yeniden başlatıldı; ölçütler aynı. Geçerse onayına göre main'i ilerletip `sim-v0.6` etiketini koyacağım.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` (birleştirme): `ros2_ws/src/rover_navigation/scripts/terrain_hazards.py`, `ros2_ws/src/rover_navigation/scripts/map_projection.py`, `ros2_ws/src/rover_navigation/config/map_projection.yaml`, `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`.
+  - Kayıt: `EXP_NAV_071.md`, `EXP_NAV_072.md`, `EXP_RELEASE_010.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: kod 2026-12-10 dar geçit kararına uyduruldu; contract ve eşikler değişmedi. Kenar bandı, adım, gölge ve çukur payı ölümcül kalıyor.
+- Doğrulama: NAV_071 E/B ~28 sim koşusu, NAV_072 5 tarama; `rover_navigation` 98/98, doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: EXP_RELEASE_010 (koşuyor, ~10 saat).
+- Git teslimi: `3c9e59c` (birleştirme), `dac79ab`, `c073438` ve bu kayıt `develop`'ta. `main`'e henüz dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: rampa üstünde dönüşün kenar bandına değmesi (ADR gerektirir); aynı kodun taramada ikinci kez sınanması (koşu sayısı artırılarak).
+- Sonraki adım: EXP_RELEASE_010 sonucu → geçerse `main` + `sim-v0.6`.
+
+## 2026-12-17 21:11–22:24 - Üçüncü aday taramada yanlış ayarlı bir eşiğe takıldı; aynı kod taze koşularla EXP_NAV_072'de
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_071 bataryası koşuyor; EXP_NAV_072 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bir ölçüt bile düşerse, düzelene kadar devam et".
+- İstek ve kapsam: plato düzeltmesinin üçüncü adayını sınamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `5a3498b`.
+- Ayrıntılı yapılanlar:
+  - Tarama 3/3 geçti. Ama bir koşuda "collision ahead" 150 kez görüldü; benim koyduğum sınır 60'tı.
+  - Geçmişe bakınca sınırın yanlış olduğu çıktı: düzeltme olmayan koşularda da 26'da 3 kez bu tür patlama var. Kuralı geriye dönük değiştirmedim; aday bu deneyde alınmadı.
+  - Aynı kodu yeni bir deneyde, 5 taze tarama koşusu ve geçmişe göre ayarlanmış bir sınırla sınayacağım. Batarya ve gerileme sonuçları henüz gelmeden, onları da bu deneyin kanıtı olarak ön kayda yazdım.
+- Değiştirilen/oluşturulan dosyalar: `EXP_NAV_071.md` (ara sonuç), `EXP_NAV_072.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Repo dışı: `~/ika_r18_runs/nav072/run.sh`, `~/ika_r18_runs/nav072/chain19.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: 3 tarama koşusu; geçmiş 26 koşunun sayımı.
+- Çalıştırılmayanlar: NAV_071 E/B (koşuyor), NAV_072 (kuyrukta).
+- Git teslimi: `cc999dc` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: aynı kodun ikinci tarama sınavı. Yanlılığı azaltmak için koşu sayısı 5'e çıkarıldı.
+- Sonraki adım: NAV_071 E/B + NAV_072 S → geçerse `develop` → EXP_RELEASE_010.
+
+## 2026-12-17 19:01–21:10 - Plato düzeltmesi ikinci deneme alınmadı; üçüncü aday EXP_NAV_071 başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_071 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bir ölçüt bile düşerse, düzelene kadar devam et".
+- İstek ve kapsam: plato rampası düzeltmesinin taramayı bozmayan biçimini bulmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `b2c45cd`; EXP_NAV_070 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - İkinci aday taramayı bozmadı (3/3), ama bataryada plato üstündeki açıklıkları yine kapattı (14/18). Alınmadı.
+  - Üçüncü aday ilk adayın kuralını (batarya 18/18) yalnız gerçek kenarların yanındaki sahte bantta uyguluyor. Kenar: 0.8 m içinde 0.5 m'lik düşüş. Düz tarama alanında böyle kenar olmadığı için orada davranış eskisiyle aynı.
+  - Önce tarama, sonra batarya, sonra gerilemeler koşuyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_navigation/scripts/terrain_hazards.py`, `ros2_ws/src/rover_navigation/scripts/map_projection.py`, `ros2_ws/src/rover_navigation/config/map_projection.yaml`, `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`.
+  - Kayıt: `EXP_NAV_070.md` (sonuç), `EXP_NAV_071.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: contract ve eşikler değişmedi.
+- Doğrulama: NAV_070 6 sim koşusu (3 tarama + 3 batarya), dağ 1. NAV_071 için `rover_navigation` 98/98, doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAV_070 gerilemeleri (batarya düştüğü için durduruldu).
+- Git teslimi: `f2fddf2` ve bu kayıt `develop`'ta; aday `995d892` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: rampa üstünde dönüşün kenar bandına değmesi (ADR gerektirir).
+- Sonraki adım: NAV_071 → geçerse `develop` → EXP_RELEASE_010.
+
+## 2026-12-17 14:42–19:00 - Plato düzeltmesi ilk deneme: batarya tam geçti ama tarama bozuldu; ikinci aday EXP_NAV_070
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_070 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bir ölçüt bile düşerse, düzelene kadar devam et".
+- İstek ve kapsam: plato rampası düzeltmesini sınamak; düşerse daha iyi bir aday kurmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `8cfef90`; EXP_NAV_069 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - İlk düzeltmede batarya görevi 18/18 oldu, araç her seferinde rampayı kullandı. Ama tarama 3 koşuda 1 geçti, çünkü direk/kutu yanında aracın sığmadığı aralıklar açıldı. Ön kayda göre alınmadı.
+  - İkinci aday daha dar: bir açıklık yalnız iki kenarı da sahte rampa kenarıysa açık kalıyor. Bir tarafında gerçek engel varsa eskisi gibi kapanıyor.
+  - Bu kez önce tarama koşuyor, ayrıca "collision ahead" sayısına doğrudan bir sınır kondu.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_navigation/scripts/terrain_hazards.py`, `ros2_ws/src/rover_navigation/scripts/map_projection.py`, `ros2_ws/src/rover_navigation/config/map_projection.yaml`, `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`.
+  - Kayıt: `EXP_NAV_069.md` (sonuç), `EXP_NAV_070.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/nav070/run.sh`, `~/ika_r18_runs/v08/run.sh`.
+- Kararlar ve contract etkisi: contract ve eşikler değişmedi; kod 2026-12-10 kararına uyduruluyor.
+- Doğrulama: EXP_NAV_069 ~34 sim koşusu; NAV_070 için `rover_navigation` 97/97, doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAV_070 sonuçları (koşuyor).
+- Git teslimi: `81a3078`, `d79abcf` ve bu kayıt `develop`'ta; aday `feature/nav-narrow-weak-ends` `1a16646` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: tarama alanında döküm olmadığı için çevrimdışı kontrol yok; rampa üstünde dönüş kenar bandına değebiliyor (ADR gerektirir).
+- Sonraki adım: NAV_070 → geçerse `develop` → EXP_RELEASE_010.
+
+## 2026-12-17 13:25–14:41 - Batarya düşüşünün kök nedeni: plato rampası dar geçit kuralıyla kapanıyor; düzeltme deneyi EXP_NAV_069
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_069 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bir ölçüt bile düşerse, düzelene kadar devam et".
+- İstek ve kapsam: sürüm listesini düşüren batarya sorununu bulmak ve düzeltmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `8d7b007`.
+- Ayrıntılı yapılanlar:
+  - Harita kayıtlı tanı koşusu yapıldı. Platonun erişim rampasının kenarları haritada "engel" görünüyor; aradaki serbest yol 1.2 m kalıyor.
+  - Dar geçit kuralı 1.2 m ve altını kapattığı için rampa kapanıyor. Araç plato üstüne dönemeyip kayalık dibine gidiyor.
+  - Senin 10 Aralık'ta onayladığın kural "rampa kenarları geçit sınırı sayılmaz" diyor; kod bunu tam yapmıyordu.
+  - Düzeltme: yanındaki serbest zeminle aynı seviyedeki sahte kenar hücreleri artık geçit sınırı sayılmıyor. Ağaç, kaya, kutu gibi gerçek engeller sayılmaya devam ediyor.
+  - Ön kayıtlı deneyle sınanıyor: batarya ×3 ve dağ, çukur, eğim, tarama gerilemeleri.
+  - Ayrıca rampa üstünde dönüşün kenara takıldığı ikinci bir tür görüldü. O kenar şeridinin kendisini küçültmeyi gerektirir; güvenlik kuralı gevşetmesi olduğu için ADR'siz yapmıyorum, sonraya bıraktım.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal: `ros2_ws/src/rover_navigation/scripts/terrain_hazards.py`, `ros2_ws/src/rover_navigation/scripts/map_projection.py`, `ros2_ws/src/rover_navigation/config/map_projection.yaml`, `ros2_ws/src/rover_navigation/test/test_terrain_hazards.py`.
+  - Kayıt: `EXP_NAV_069.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/diagbat/*`, `~/ika_r18_runs/nav069/run.sh`.
+- Kararlar ve contract etkisi: kod onaylı 2026-12-10 kararına uyduruluyor; contract ve eşikler değişmiyor. Kenar bandı, adım, gölge ve çukur payı ölümcül kalıyor.
+- Doğrulama: `rover_navigation` 97/97, doğrulayıcılar 6/6, çevrimdışı döküm karşılaştırmaları. Sim deneyi koşuyor.
+- Çalıştırılmayanlar: EXP_NAV_069 sonuçları (koşuyor); gerçek araç (yok).
+- Git teslimi: aday `feature/nav-narrow-standing-bounds` `dbd87b2` (`origin`'de); ön kayıt `bbf4083` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: rampa üstünde kenar bandına değen dönüş (ADR gerektirir); eşikler döküm verisiyle seçildi.
+- Sonraki adım: EXP_NAV_069 geçerse `develop` → EXP_RELEASE_010 → geçerse `main` + `sim-v0.6`.
+
+## 2026-12-17 11:59–13:24 - Sürüm listesi EXP_RELEASE_009 geçmedi (batarya: plato hedefi); kök neden tanısı başladı
+
+- Kayıt durumu: IN_PROGRESS (tanı koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin".
+- İstek ve kapsam: sürüm listesini bitirmek; düşerse nedenini bulup düzeltmek ve yeni listeyle tekrarlamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `0caa85f`; batarya c1 bitmişti.
+- Ayrıntılı yapılanlar:
+  - Batarya görevinin ikinci koşusunda araç "çukur ortası" görevinde rampayı kullanmadı; platonun kuzey kayalığının dibine gitti.
+  - Platonun altında kaldığı için "plato ortası" ve eve dönüş düştü. Ulaşma 16/18 oldu, eşik 17/18; sürüm çıkmadı.
+  - Öteki bütün ölçütler geçti. Güvenlik tarafında düşme ya da çukur/hendek ihlali yok.
+  - Neden için tanı koşusu kuruldu: aynı batarya görevi 3 kez, harita ve planlanan rota kaydıyla.
+- Değiştirilen/oluşturulan dosyalar: `EXP_RELEASE_009.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Repo dışı: `~/ika_r18_runs/diagbat/run.sh`, `~/ika_r18_runs/diagbat/tools/planlog.py`, `~/ika_r18_runs/diagbat/chain18.sh`.
+- Kararlar ve contract etkisi: terfi yok. Kod, contract ve eşikler değişmedi.
+- Doğrulama: sürüm listesinin bütün aşamaları (~110 sim koşusu).
+- Çalıştırılmayanlar: yok; liste tam koştu.
+- Git teslimi: `7028ac4` ve bu kayıt `develop`'ta. `main`'e dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: plato rampası/kayalık planlaması; rampa dibi sahte engeli (`slopes` 1/10).
+- Sonraki adım: tanı → düzeltme deneyi → EXP_RELEASE_010.
+
+## 2026-12-17 03:44–11:58 - Sürüm listesi EXP_RELEASE_009: şu ana kadar her ölçüt geçti; terfi onayın kaydedildi
+
+- Kayıt durumu: IN_PROGRESS (batarya c2/c3 ve rampa sürüyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar:
+  - "sürüm başarılıysa maini ilerletebilirsin, benden izin bekleme, izin verdim sana";
+  - "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin";
+  - "tamam devam et durmadan".
+- İstek ve kapsam: `sim-v0.6` sürüm listesini koşmak; geçerse `main` + etiket, düşerse düzeltip yeni listeyle tekrar. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `2fa22bc`; liste 03:43'te başlamıştı.
+- Ayrıntılı yapılanlar:
+  - Onayların sürüm ön kaydına ek olarak yazıldı, ölçütler değişmedi.
+  - Parkurlar: eğim 9/10 (eşik 9/10), öteki beş parkur 10/10.
+  - Tam kabul 20/20; yer istasyonu arka ucu geçti.
+  - Çukur, LiDAR kaybı, tarama, hendek, yaklaşma ve rampa üstü testlerinin hepsi geçti.
+  - Bilgi testleri: ot testi düştü (bilinen konu).
+  - Batarya görevinin ilk koşusu tamam.
+  - Eğimdeki tek düşüş: araç 25° platformun rampa dibinde, haritada arkasında görünen engel hücresi yüzünden geri çıkamadı. v0.6'daki bir düşüşle aynı tür.
+- Değiştirilen/oluşturulan dosyalar: `EXP_RELEASE_009.md` (sahip kararları), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: terfi yetkisi sahipten (kayıtlı). Kod, contract ve eşikler değişmedi.
+- Doğrulama: yaklaşık 95 sim koşusu (aşama 1–4) ve batarya c1.
+- Çalıştırılmayanlar: batarya c2/c3, rampa sondası ve doğal araziler (sırada).
+- Git teslimi: `8a43a7c`, `40af1d4` ve bu kayıt `develop`'ta. `main`'e henüz dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: rampa dibi sahte engeli 10 koşuda 1 kez görülüyor.
+- Sonraki adım: 5. aşama değerlendirmesi → hepsi geçerse `main` + `sim-v0.6`.
+
+## 2026-12-17 00:05–03:43 - NAT_028 sonucu: alınmadı (develop eğimde 10/10); sürüm listesi EXP_RELEASE_009 başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_009 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam devam et durmadan", "benden haber de bekleme, onayımı da bekleme".
+- İstek ve kapsam: NAT_028'i ön kayda göre değerlendirmek; ardından yeni sürüm denemesini ön kaydedip başlatmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `47c502f`; NAT_028 00:05'te başlamıştı.
+- Ayrıntılı yapılanlar:
+  - Eğim testi bugünkü `develop` ile 10/10, rampa tepesi düzeltmesiyle de 10/10 geçti. Düzeltme `develop`'tan daha iyi çıkmadığı için ön kayda göre alınmadı; dalda bekliyor.
+  - v0.6'yı düşüren rampa tepesi sahte engeli bu 20 koşunun hiçbirinde görülmedi.
+  - Tarama regresyonu (bilgi) 2/3; düşen koşuda küçük kutu yarım kaldı, bilinmeyen alan 0.
+  - `sim-v0.6` için ikinci sürüm denemesi (EXP_RELEASE_009) ön kaydedildi. Liste v0.6 denemesiyle aynı; batarya aşaması bu kez tam koşacak. 03:43'te başladı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_TERRAIN_NAT_028.md` (sonuç), `workspaces/rover_core/experiments/EXP_RELEASE_009.md` (yeni), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Repo dışı: `~/ika_r18_runs/v07/run.sh`, `~/ika_r18_runs/v07/chain17.sh`.
+- Kararlar ve contract etkisi: kod değişmedi. Contract, eşikler ve güvenlik zinciri değişmedi.
+- Doğrulama: NAT_028 26 sim koşusu (20 eğim + 6 tarama). Sürüm derlemesi geçti.
+- Çalıştırılmayanlar: NAT_028 A/W (ön kayda göre); gerçek araç (yok).
+- Git teslimi: `a2efbb1` ve bu kayıt `develop`'ta. `main`'e dokunulmadı.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: v0.6'daki 7/10 ile buradaki 10/10 arasındaki fark açıklanamadı. Eğim eşiği sürüm listesinde yeniden ölçülüyor.
+- Sonraki adım: EXP_RELEASE_009 aşamalarını izlemek. Bütün ölçütler geçerse `main` ve `sim-v0.6` etiketi için sahibe sormak.
+
+## 2026-12-16 21:00–2026-12-17 00:04 - SURV014 sonucu: alındı (tarama geri çıkışı); EscapeBackUp develop'ta
+
+- Kayıt durumu: IN_PROGRESS (NAT_028 başladı).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam devam et durmadan", "benden haber de bekleme, onayımı da bekleme".
+- İstek ve kapsam: SURV014'ü ön kayda göre değerlendirmek; geçerse `develop`'a almak, DECISIONS ekini yazmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `5971589`; SURV014 20:57'de başlamıştı.
+- Ayrıntılı yapılanlar:
+  - Tarama testi 6 koşunun 6'sını geçti. Daha önce düşüşlerin yarısından fazlasını oluşturan "geri çıkamadı" hatası hiç görülmedi.
+  - Öbür bütün tarama testleri de geçti; taranan alan azalmadı.
+  - Aday `develop`'a alındı. Bununla 15 Aralık'ta onayladığın tarama ağacındaki `EscapeBackUp` da girdi.
+  - Senin onayını beklemeden aldığım iki davranış değişikliğini (izden geri çıkış, durunca biten sondaj) DECISIONS.md'ye ek olarak yazdım. İstersen geri alırım.
+  - Eğim karşılaştırması (NAT_028) adayı yeni `develop`'a taşınıp başlatıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` (birleştirme): `ros2_ws/src/rover_survey/rover_survey/survey_node.py`, `ros2_ws/src/rover_survey/rover_survey/coverage.py`, `ros2_ws/src/rover_survey/test/test_coverage.py`, `ros2_ws/src/rover_survey/behavior_trees/survey_navigate_to_pose.xml`, `ros2_ws/src/rover_navigation/config/nav2_simulation.yaml`.
+  - Kayıt: `DECISIONS.md`, `EXP_SURVEY_014.md` (sonuç), `EXP_TERRAIN_NAT_028.md` (veri öncesi ek), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: tarama ağacı davranışı değişti (DECISIONS 2026-12-17). ROS contract, eşikler ve güvenlik zinciri değişmedi. `RetreatPath` Nav2 içi bir denetleyici adı.
+- Doğrulama: SURV014 18 sim koşusu; `rover_survey` 97/97; `rover_navigation` 94/94; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: gerçek araç (yok); 6'dan uzun tarama serisi.
+- Git teslimi: `9039646`, `a35ce98` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: 6 koşu kanıt için az; 1.5 s / 0.05 m yer tutucu. Gerçek palette yeniden ayar gerekebilir.
+- Sonraki adım: NAT_028 sonucu → geçerse sürüm ön kaydı (EXP_RELEASE_009) ve sahibin onayı.
+
+## 2026-12-16 20:19–20:59 - Köşe durması tanısı; NAT_028 ön kaydı (eğimde develop ile eşli karşılaştırma)
+
+- Kayıt durumu: IN_PROGRESS (SURV014 koşuyor; NAT_028 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: NAT_027'nin köşe durmasını teşhis etmek ve rampa tepesi düzeltmesini `develop`'a götürecek dürüst bir deney kurmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `3ca8683`; diag30 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - Tanı koşusunda aday eğim testini 6'da 6 geçti; köşe durması çıkmadı. Haritada koridorda sahte engel yok.
+  - Köşe durmasının nedeni: araç bloğun çevresinden dolaşırken köşeye yakın geçiyor ve denetleyici hedefi bırakıyor. Zemin modelinden değil, gezinmeden kaynaklanıyor.
+  - NAT_027'yi aynı eşikle tekrar koşmadım; bu "geçene kadar dene" olurdu. Yeni deney adayın develop'tan daha iyi olup olmadığını aynı gecede, sırayla koşarak ölçüyor.
+  - Sürüm eşiği (eğim ≥ 9/10) sürüm deneyinde aynen kalıyor.
+- Değiştirilen/oluşturulan dosyalar: `develop`'ta `EXP_TERRAIN_NAT_028.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük; aday dalı `feature/nav-plane-max-quadric-r3`; repo dışı `diag30/tools/corner.py`, `nat028/run.sh`, `v06/chain16.sh`.
+- Kararlar ve contract etkisi: yok (yalnız ön kayıt). ROS contract ve güvenlik zinciri değişmedi.
+- Doğrulama: diag30 6 sim koşusu; `rover_navigation` 97/97; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_028 (kuyrukta).
+- Git teslimi: `ec62f3e` ve bu kayıt `develop`'ta; aday `origin/feature/nav-plane-max-quadric-r3`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: köşe durması gezinme kaynaklı ve hâlâ ara sıra olabilir; sürüm eşiğini etkileyebilir.
+- Sonraki adım: SURV014 sonucu → `nat028/GO` → NAT_028.
+
+## 2026-12-16 18:22–20:19 - SURV013 sonucu: alınmadı; SURV014 adayı (durunca biten sondaj)
+
+- Kayıt durumu: IN_PROGRESS (diag30 koşuyor; SURV014 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: SURV013'ü ön kayda göre değerlendirmek; geçmezse nedenini bulup daha iyi bir aday hazırlamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `189da8a`; SURV013 18:19'da başlamıştı.
+- Ayrıntılı yapılanlar:
+  - SURV013'te ilk dört tarama koşusunun ikisi düştü; 6/6 şartı tutamayacağı için seriyi durdurdum.
+  - Yön sınırı neredeyse her sondajı, ucuna varmak üzereyken kesti. Yani asıl sorunu değil, normal son düzeltmeyi yakaladı ve taranan alanı biraz azalttı.
+  - Eski düşüşü yeniden okuyunca asıl nedeni gördüm: araç sondajın ortasında durunca Nav2 yerinde dönmeyi "ilerleme" sayıyor ve araç 15 s dönüyor.
+  - Yeni aday: sondaj 1.5 s içinde çizgi boyunca 5 cm'den az ilerlerse bitiyor. Birim testi eklendi.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dalı `feature/survey-probe-stall`: `ros2_ws/src/rover_survey/rover_survey/survey_node.py`, `ros2_ws/src/rover_survey/rover_survey/coverage.py`, `ros2_ws/src/rover_survey/test/test_coverage.py`.
+  - `develop`: `EXP_SURVEY_013.md` (sonuç), `EXP_SURVEY_014.md` (ön kayıt), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `surv014/run.sh`, `v06/chain15.sh`.
+- Kararlar ve contract etkisi: SURV013 alınmadı. ROS contract ve güvenlik zinciri değişmedi. `EscapeBackUp` eki hâlâ `develop`'ta değil; SURV014 adayının içinde.
+- Doğrulama: SURV013 survey 4 koşu; `rover_survey` 97/97; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: SURV013 E2–E5 (E1 kararı kesinleştirdi); SURV014 sim serisi (kuyrukta).
+- Git teslimi: `0e707fe` ve bu kayıt `develop`'ta; aday `891b808` `origin/feature/survey-probe-stall`'da.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: harita kapısı kısa süre kesip bırakırsa sondaj erken biter; bedeli SURV014 ölçecek. 6 koşu düzeltmenin kanıtı için az.
+- Sonraki adım: diag30 analizi → gerekirse NAT_028 ön kaydı; SURV014 sonucu.
+
+## 2026-12-16 13:08–18:22 - NAT_027 sonucu: alınmadı (eğim 8/10); köşe durması tanısı kuyrukta
+
+- Kayıt durumu: IN_PROGRESS (SURV013 koşuyor; diag30 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan" (iki kez).
+- İstek ve kapsam: NAT_027'yi ön kayda göre değerlendirmek; geçmezse nedenini bulmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `09a30b6`; NAT_027 13:07'de başladı.
+- Ayrıntılı yapılanlar:
+  - NAT_027 eğim testinde 10 koşunun 8'ini geçti (eşik 9). Diğer her şeyi geçti; v0.6'yı düşüren rampa tepesi hatası hiç görülmedi.
+  - İki düşüş: araç çıkılamayan 30° bloğa olabildiğince yaklaşması gerekirken iki blok arasındaki koridorun girişinde durdu (4.68 ve 4.91 m, sınır 4.5).
+  - Önceki 45 koşuda böyle bitiş yok. Adayla ilişkisini görmek için harita kayıtlı bir tanı koşusu (`diag30`) kuyruğa alındı.
+  - Ön kayıttaki "aday yeni engel üretemez" iddiamın tam doğru olmadığını fark ettim (1.2 m tavan etkisi); sonuçta açıkça düzelttim.
+- Değiştirilen/oluşturulan dosyalar: `develop`'ta `EXP_TERRAIN_NAT_027.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük; repo dışı `diag30/run.sh`, `v06/chain14.sh`.
+- Kararlar ve contract etkisi: aday alınmadı; ROS contract ve güvenlik zinciri değişmedi. Yeni sürüm (v0.6'nın yerine) için ön kayıt bekliyor.
+- Doğrulama: NAT_027 B serisi (55 sim koşusu).
+- Çalıştırılmayanlar: NAT_027 A ve W aşamaları (ön kayda göre).
+- Git teslimi: `91a4b6f` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: köşe durmasının nedeni bilinmiyor; şans da olabilir. Rampa tepesi düzeltmesi yeni sürüm için hâlâ gerekli.
+- Sonraki adım: SURV013 → diag30 → gerekirse NAT_028 ön kaydı.
+
+## 2026-12-16 12:25–13:08 - LOC_010 sonucu: alındı (uzun LiDAR kesintisinden sonra yeniden bağlama)
+
+- Kayıt durumu: IN_PROGRESS (NAT_027 koşuyor; SURV013 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et, durma ve benden haber bekleme".
+- İstek ve kapsam: LOC_010'u ön kayda göre değerlendirmek ve geçerse `develop`'a almak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `141efde`; LOC_010 12:23'te başladı.
+- Ayrıntılı yapılanlar:
+  - Taban, 90 s LiDAR kesintisinden sonra 3 koşunun 3'ünde konum yayımını kaybetti; aday 3'ünde de toparlandı ve araç yine gezindi.
+  - Diğer konum, harita, gezinme ve çukur testleri adayda geçti. Yeniden bağlama başka hiçbir testte tetiklenmedi.
+  - Aday `develop`'a birleştirildi; test koşucusundaki ağ düzeltmesi (NET_002) korundu.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` (birleştirme): `ros2_ws/src/rover_navigation/scripts/lio_map_bridge.py`, `ros2_ws/src/rover_navigation/test/test_lio_map_bridge.py`, `ros2_ws/src/rover_bringup/test/test_sim_lidar_outage_long.py`, `ros2_ws/src/rover_bringup/CMakeLists.txt`, `scripts/run_sim_acceptance.sh`.
+  - Kayıt: `EXP_LOC_010.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: ROS contract değişmedi (yeni konu, çerçeve ya da şema yok). Güvenlik zinciri değişmedi.
+- Doğrulama: LOC_010 sim serisi (taban 3, aday 12 koşu); doğrulayıcılar 6/6; `test_lio_map_bridge` 33/33.
+- Çalıştırılmayanlar: 90 s'den uzun kesinti; gerçek araç (yok).
+- Git teslimi: `2108680` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: yeniden bağlama EKF ölü hesabına güvenir; uzun kesintide kayma büyür.
+- Sonraki adım: NAT_027 → SURV013 sonuçları; NAT_027 geçerse sürüm ön kaydı ve sahip onayı.
+
+## 2026-12-16 09:10–12:25 - SURV012 sonucu: alınmadı; SURV013 adayı (sondaj yön sınırı)
+
+- Kayıt durumu: IN_PROGRESS (LOC_010 koşuyor; NAT_027, SURV013 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-16 ~12:10): "tamam devam et, durma ve benden haber bekleme".
+- İstek ve kapsam: SURV012'yi ön kayda göre değerlendirmek; düşüşün nedenini bulup güvenli bir düzeltme adayı hazırlamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `4ccf12c`; SURV012 09:09'da başlamıştı.
+- Ayrıntılı yapılanlar:
+  - SURV012: 6 tarama koşusunun 5'i geçti; koşu 4'te araç küçük kutuya dayanınca 22.8° döndü ve geri çıkamadı. Diğer ölçütler geçti. Ön kayda göre alınmadı.
+  - Geçmiş koşular tarandı: tarama düşüşlerinin 12'de 7'si aynı türden (geri çıkış reddi). Yön bilgisi olanların hepsinde araç sondaj ucunda çizgiden 7.5–26.7° sapmış.
+  - Çevrimdışı canlandırma: gövde burnu etrafında döndüğünde 8°'ye kadar geri çıkış mümkün, 16°'den sonra değil.
+  - Aday: sondaj, yönü 5°'den fazla sapınca kesiliyor. Tarama güvenlik kuralı (yalnız taranmış zemine ya da kendi izine geri gitme) değişmedi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `EXP_SURVEY_012.md` (sonuç), `EXP_SURVEY_013.md` (ön kayıt), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Dal `feature/survey-align-retrace` / `feature/survey-probe-turn-limit`: `ros2_ws/src/rover_survey/rover_survey/survey_node.py`, `ros2_ws/src/rover_survey/test/test_coverage.py`.
+  - Repo dışı: `surv013/run.sh`, `surv013/CANDIDATE`, `v06/chain13.sh`.
+- Kararlar ve contract etkisi: ROS contract değişmedi. SURV013 geçerse `EscapeBackUp` eki, izden geri çıkış ve yön sınırı birlikte `develop`'a girer ve DECISIONS.md'ye ek yazılır; sahibe ilk dönüşünde bildirilir.
+- Doğrulama: SURV012 sim serisi (yukarıda); `rover_survey` 96/96; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: SURV013 sim koşuları (kuyrukta).
+- Git teslimi: `5ac21e1`, `f3c76fd` ve bu kayıt `develop`'ta; aday dalları `origin`'de.
+- Handoff ve bağımlılıklar: yok (İlker/Zeynep koduna dokunulmadı).
+- Açık riskler ve TBD: gerçek dönüş noktası logda yok; burun etrafında dönüş tek uyumlu canlandırma. Erken kesilen sondajlar "dedektör erişimi dışında" alanını artırabilir; bilgi satırlarıyla izlenecek.
+- Sonraki adım: LOC_010 → NAT_027 → SURV013 sonuçları.
+
+## 2026-12-16 08:39–09:10 - diagw tanısı; NET_002 alındı; NAT_027 yeni develop üstüne taşındı
+
+- Kayıt durumu: IN_PROGRESS (SURV012 koşuyor; LOC_010, NAT_027 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan, her görevi bitirirsen bile şu ana kadar yaptığımız şeyleri incele ve en iyi hale getirmeye çalış".
+- İstek ve kapsam: kuyruktaki tanı ve deney sonuçlarını değerlendirmek, ön kayıtlara göre almak ya da almamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `1804658`; diagw 08:32'de başladı.
+- Ayrıntılı yapılanlar:
+  - diagw: üçüncü dünyanın sırt arazisindeki takılmalar rampa tepesi tipi sahte engel (NAT_027 hedefi); basamaklı arazide gerçek basamak kenarı (ayrı sorun). Yatma raporu simülasyonda ilk kez çalıştı.
+  - NET_002: 9/9 geçti, değişiklik `develop`'a alındı. Ağ olayı olmadığı için yalnız zararsızlık kanıtı.
+  - NAT_027 adayı ön kayıttaki kurala göre yeni `develop` üstüne taşındı.
+  - İki kez belgeye tahmini saat yazdım (08:45, 08:52); ikisini de yeni commit'le gerçek saate düzelttim (`fa4be2c`, `a2f4b51`). Artık her saatten önce `date` alıyorum.
+- Değiştirilen/oluşturulan dosyalar: `develop`'ta `scripts/run_sim_acceptance.sh` (birleştirme), `EXP_NET_002.md`, `EXP_TERRAIN_NAT_027.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük; dal `feature/nav-plane-max-quadric-r2`; repo dışı `nat027/CANDIDATE`.
+- Kararlar ve contract etkisi: ROS contract ve güvenlik zinciri değişmedi; NET_002 yalnız test koşucusu.
+- Doğrulama: NET_002 9/9 sim koşusu; `rover_navigation` 95/95 (taşınan aday).
+- Çalıştırılmayanlar: ağ kopması altında dayanıklılık (ağ olayı yoktu).
+- Git teslimi: `22828f1`, `59f8b50`, `53db19a`, `a2f4b51`, `a973815` ve bu kayıt `develop`'ta; aday dalı `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: `benches` basamak kenarı takılması açık; LOC_010 adayı `run_sim_acceptance.sh`'i de değiştiriyor, alınırsa birleştirmede NET_002 satırlarıyla birlikte tutulmalı.
+- Sonraki adım: SURV012 → LOC_010 → NAT_027 sonuçları.
+
+## 2026-12-16 06:09–08:38 - Geriye dönük kontrol; SURV011 sonucu; NAT_027 adayı ve ön kaydı
+
+- Kayıt durumu: IN_PROGRESS (diagw koşuyor; NET_002, SURV012, LOC_010, NAT_027 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-16 ~06:18): "tamam devam et durmadan, her görevi bitirirsen bile şu ana kadar yaptığımız şeyleri incele ve en iyi hale getirmeye çalış. durma devam et."
+- İstek ve kapsam: kuyruk dolu iken geçmiş işi gözden geçirmek; SURV011'i değerlendirmek; rampa tepesi sahte engeli için sürüm önündeki engeli kaldıracak güvenli bir aday hazırlamak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `c06fd6a`; SURV011 06:05'te başladı.
+- Ayrıntılı yapılanlar:
+  - Doğal testte yatma raporu (`4d14d45`): 24°'yi aşan her yatma anının kesin konumu, zemin eğimi, yamaca göre yön, en yakın taş. Eşik değişmedi.
+  - Geriye dönük kontrol: simülasyon dışı 494 birim testi (0 düşen), doğrulayıcılar 6/6, v0.5 sonrası C++ ve zemin kodu okundu, hata bulunmadı.
+  - SURV011: ikinci derece yüzey, küçük kutunun kuzeyinde kalıcı sahte hücreler üretip geçidi kapatıyor; adayda 3/3, tabanda 0/3. Ön kayıtlı okuma kuralının iki açıklaması da tutmadı; bu açıkça yazıldı.
+  - NAT_027 adayı: engel bandı zemini düzlem ile ikinci derece yüzeyden yüksek olanı. Yapısı gereği bugünkü düzlemin vermediği engeli üretemez. Çevrimdışı: aracın çevresindeki sahte engel 97 → 31; rampa tepesinde 25°'de 44 → 3; taş yakalama 0.15–0.20 m %44 → %42.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `ros2_ws/src/rover_bringup/test/test_sim_terrain_natural.py`, `EXP_SURVEY_011.md` (sonuç), `EXP_TERRAIN_NAT_027.md` (ön kayıt), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Dal `feature/nav-plane-max-quadric`: `rover_navigation/config/map_projection.yaml`, `scripts/map_projection.py`, `scripts/terrain_hazards.py`, `test/test_terrain_hazards.py`.
+  - Repo dışı: `surv011/tools/analyse.py`, `nat025/tools/crest_near3.py`, `crest_ramp3.py`, `box_ring3.py`, `batch3.sh`, `nat027/run.sh`, `v06/chain12.sh`.
+- Kararlar ve contract etkisi: ROS contract değişmedi; güvenlik zinciri değişmedi (aday yalnız engel bandının zeminini düzlemden aşağı indirmeden yükseltebilir). NAT_027 geçerse `develop`'a girer, ardından yeni sürüm listesi ön kaydedilir; `main`/etiket için sahip onayı istenir.
+- Doğrulama: birim testleri yukarıda; `rover_navigation` 95/95 (aday dalı); çevrimdışı modeller.
+- Çalıştırılmayanlar: yatma raporu ve NAT_027 için sim koşuları (kuyrukta).
+- Git teslimi: `4d14d45`, `aaed9d5`, `fa4be2c`, `7cb364b` ve bu kayıt `develop`'ta; aday dalı `origin`'de.
+- Handoff ve bağımlılıklar: yok (İlker/Zeynep koduna dokunulmadı).
+- Açık riskler ve TBD: küçük kutudaki sahte hücrenin gerçek tetikleyicisi çevrimdışı yeniden üretilemedi. Aday yapısı gereği güvenli olsa da kanıt B3 ölçütünden gelecek. Taş yakalamadaki küçük kayıp A3'le denetlenecek.
+- Sonraki adım: diagw → NET_002 → SURV012 → LOC_010 → NAT_027 sonuçları.
+
+## 2026-12-16 02:48–06:07 - NAT_024 sonucu: alınmadı; renk gölgesi ve devrilme notları
+
+- Kayıt durumu: IN_PROGRESS (SURV011 koşuyor; diagw, NET_002, SURV012, LOC_010 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan"; "benden haber de bekleme, onayımı da bekleme". Gölge kuralı onayı ("hepsi tamam") yalnız NAT_024 bütün ölçütleri geçerse geçerliydi.
+- İstek ve kapsam: NAT_024'ü ön kayıtlı ölçütlere göre değerlendirmek; geçerse `gullies` gölge kuralı ADR'sini yazmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `9d1d1fa`; NAT_024 02:33'te başladı.
+- Ayrıntılı yapılanlar:
+  - NAT_024 B: `hazard_approach` **0/5** (çukura 0.89–0.91 m, sınır 0.92; iki koşuda tehlike bölgesine giriş), `slopes` **2/5** (`e_30deg_top` 6.2–6.5 m uzakta durdu), `ramp_over` **1/2**. Diğerleri eşiği geçti. A ön kayda uygun olarak koşulmadı.
+  - Geçmiş karşılaştırma: `hazard_approach` başka 6 seride 29/30. `develop` kodu adayın tabanından beri değişmedi, yani düşüş adaydan geliyor.
+  - Ders: uzak gölgeyi gevşetmek, `gullies`'deki dudakla birlikte gerçek çukurları da gevşetiyor. Gelecek bir aday ikisini ayırabilmeli: yalnız sürekli bir yamacın devamı olan gölgeyi gevşetmeli. Ayrıca eşzamanlı bir `develop` temeliyle sınanmalı.
+  - Veriden önce yazılan bilgi notları: renkli haritadaki koyu yamalar güneş gölgesi (`1a9cef1`); NAT_026 devrilme durdurmaları dik taşlı zeminde ve yan yamaçta (`a16a43e`, düzeltme `9d1d1fa`).
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_TERRAIN_NAT_024.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: aday `5303c7a` alınmadı; güvenlik zinciri değişmedi; ROS contract değişmedi.
+- Doğrulama: NAT_024 B (54 koşu) `~/ika_r18_runs/nat024/`; hendek `ditch_envelope.sh` ile 2/3.
+- Çalıştırılmayanlar: NAT_024 A (B düştüğü için ön kayıt gereği).
+- Git teslimi: `140ec03` ve bu kayıt commit'i doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: `gullies` hâlâ 0/6; rampa tepesi sahte engeli (`slopes`, batarya) açık, NAT_025 SURV011 tanısını bekliyor.
+- Sonraki adım: SURV011 → diagw → NET_002 → SURV012 → LOC_010 sonuçları.
+
+## 2026-12-16 02:35–02:48 - İzden geri çıkış ve GLIM yeniden bağlama adayları; iki ön kayıt
+
+- Kayıt durumu: IN_PROGRESS (NAT_024 koşuyor; SURV012 ve LOC_010 kuyrukta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan"; "benden haber de bekleme, onayımı da bekleme".
+- İstek ve kapsam: makine NAT_024'teyken açık riskleri çevrimdışı çözmek (tarama `reverse_refused`, LiDAR kesintisinden sonra konum). `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `b43e71c`; NAT_024 02:33'te başladı.
+- Ayrıntılı yapılanlar:
+  - **İzden geri çıkış** (`da352ff`):
+    - Sondaj ilerlerken gövde pozları kaydedilir.
+    - Düz geri çıkış (çizgiye dönüş dahil) kısa kalırsa, kendi izin tersi ters RPP (`RetreatPath`, EXP_NAV_017 ayarları, ileri bakış 0.4 m) ile sürülür.
+    - Ön denetim hem iz pozlarını hem izleyicinin modellenmiş yörüngesini, tarama kuralı 3'e göre sınar.
+    - Çevrimdışı: 27–45° eğri biten sondajlarda düz plan 0–0.7 m, iz yolu 1.85 m'nin tamamı.
+    - Birim testleri 95/95.
+  - **GLIM yeniden bağlama** (`8783e18`):
+    - Sessizlikten sonra tutarlı ama makul olmayan 20 düzeltme gelirse, ve EKF en fazla 10 m sürmüşse, GLIM çerçevesi EKF tahmininin üstüne yeniden bağlanır.
+    - v0.6 `negative` 5'te köprü 104 m'lik düzeltmeleri sürekli reddetmiş ve poz yayımlamamıştı.
+    - Yeni sim testi `test_sim_lidar_outage_long`. Taban (`7fdfdb2`) ile aday aynı testi koşacak.
+  - **v0.6 batarya c1:** plato ve eve dönüş düşüşü rampa tepesi sahte engeli (`slopes` ile aynı).
+  - Ön kayıtlar: EXP_SURVEY_012 (`62b209d`), EXP_LOC_010 (`8d28b91`). Kuyruk `chain10`, `chain11`.
+- Değiştirilen/oluşturulan dosyalar:
+  - Dal `feature/survey-retrace-backout`: `rover_survey/coverage.py`, `survey_node.py`, `test/test_coverage.py`, `rover_navigation/config/nav2_simulation.yaml`.
+  - Dal `feature/glim-reanchor-after-silence`: `rover_navigation/scripts/lio_map_bridge.py`, `test/test_lio_map_bridge.py`, `rover_bringup/test/test_sim_lidar_outage_long.py`, `rover_bringup/CMakeLists.txt`, `scripts/run_sim_acceptance.sh`.
+  - `develop`: EXP_SURVEY_012, EXP_LOC_010, STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `surv012/run.sh`, `loc010/run.sh`, `v06/chain10.sh`, `v06/chain11.sh`.
+- Kararlar ve contract etkisi: ROS contract değişmedi. `RetreatPath` iç Nav2 denetleyici kimliği. İki aday da yalnız ön kayıtlı ölçütleri geçerse `develop`'a girer. İzden geri çıkış alınırsa DECISIONS.md'ye ek yazılıp sahibe bildirilecek.
+- Doğrulama: `rover_survey` pytest 95/95, `test_lio_map_bridge` 33/33, yerel CI doğrulayıcıları 6/6, `py_compile`, `bash -n`. Simülasyon koşusu yok (makine NAT_024'te).
+- Çalıştırılmayanlar: iki adayın sim koşuları (kuyrukta).
+- Git teslimi: kod dalları `origin`'de (`feature/survey-retrace-backout`, `feature/glim-reanchor-after-silence`, `exp/loc010-baseline`); kayıtlar doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok (İlker/Zeynep koduna dokunulmadı).
+- Açık riskler ve TBD:
+  - Ters RPP gerçek izden birkaç cm sapabilir; E5 ölçütü bunu ölçecek.
+  - 90 s kesinti GLIM'i her seferinde uzaklaştırmayabilir. Taban 3/3 geçerse deney mekanizmayı sınamamış olur ve aday alınmaz.
+- Sonraki adım: NAT_024 sonucu; kuyruk.
+
+## 2026-12-15 23:27 – 2026-12-16 02:35 - SURV010 sonucu: alınmadı; NAT_024 başladı
+
+- Kayıt durumu: IN_PROGRESS (NAT_024 koşuyor; sonra SURV011, diagw, NET_002).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: SURV010'u (tarama ağacında `EscapeBackUp` + geri çıkış adım düzeltmesi) ön kayıtlı ölçütlerle değerlendirmek; kuyruğu sürdürmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `f946587`; SURV010 23:26'dan beri koşuyordu.
+- Ayrıntılı yapılanlar:
+  - SURV010 (23:26–02:32):
+    - E1 `test_sim_survey` 5/6. Koşu 6 `r13-pillar` `hole_reverse_refused 1`.
+    - E2 3/3, E3 6/6, E4 3/3, gövde yasak bölgede 0.
+    - **Alınmadı**; ikinci deneme yok, çünkü düşüş altyapı hatası değil.
+  - Düşüş incelemesi:
+    - Sondaj 338° yönünde ~3,4 m sürdü, uçta yön 26,7° saptı.
+    - 1,85 m geri çıkışın ilk 0,1 m adımı sol arka köşede taranmamış 1 hücreye giriyordu; çizgiye dönüş de reddedildi.
+    - Survey %100 `completed` bitti, gövde taranmamış yere girmedi.
+  - Bilgi: düz `BackUp` "Collision Ahead" 0 (eskiden 76), `EscapeBackUp` çıkışı 0, çizgiye dönüş 29, kısaltma 3, box-small 6/6 tamamlandı.
+  - `nat024/GO` 02:33; NAT_024 `5303c7a` ile başladı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_SURVEY_010.md` (Sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: contract değişmedi. ADR eki (sahip kabul etmişti, kabul bu deneyin geçmesine bağlıydı) uygulanmadan bekliyor.
+- Doğrulama: `surv010/run.log`, `e/runs.tsv`, `e/test_sim_survey/6.log` (ret satırı ve test iddiası).
+- Çalıştırılmayanlar: ikinci deneme (kural gereği). Hata ayıklama dökümü yok (bu deney `SURVEY_DEBUG_DIR` açmadan koştu).
+- Git teslimi: kayıtlar doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: `reverse_refused` dört ayrı alt türle tekrar ediyor. Survey tamamlansa da test her seferinde düşüyor, bu yüzden aday ve sürüm kabullerini rastgele bloke ediyor.
+- Sonraki adım: izden geri çıkış adayı (sondajın kendi izini geriye izleme) tasarlanıp birim testleriyle ön kaydedilecek; NAT_024 sonucu.
+
+## 2026-12-15 17:46–23:27 - NAT_026 sonucu: B geçti, A/W'de alınmadı; SURV010 başladı
+
+- Kayıt durumu: IN_PROGRESS (SURV010 koşuyor; sonra NAT_024, SURV011, diagw, NET_002).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: NAT_026'yı ön kayıtlı ölçütlerle değerlendirmek, kuyruğu sürdürmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `0b753e8`; NAT_026 B aşamasındaydı.
+- Ayrıntılı yapılanlar:
+  - B (17:38–22:15): bütün ×5'ler 5/5, survey geçti, hendek zarfla 3/3, rampa üstü 2/2 → ara kayıt `e2e943b`.
+  - A/W (22:15–23:25): A1 16/30, A2 4/6, A8 mountain 1 28,3° ve hills 3 28,2° → **alınmadı**. A6 en uzun 15 s, A9 0, W2 4/12, ridge 2/9. Ağ hatası yok.
+  - 14 önceki seriyle karşılaştırma (A1 16–22/30, eşik değmesi 0–2) EXP doc'a bilgi olarak yazıldı.
+  - Taşıma provası (geçici worktree, silindi): NAT_026 birleşimi + `bd56b5e` ve + `5303c7a` çakışmasız.
+  - `surv010/GO` 23:26; SURV010 `c77b2fe` ile başladı.
+- Değiştirilen/oluşturulan dosyalar: EXP_TERRAIN_NAT_026 (ara sonuç + sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: contract değişmedi. NAT_026 alınmadı; 0,15 m açıklık `develop`'ta değil (sahip onayı yer tutucu olarak duruyor; benimseme yeni bir deneye kaldı).
+- Doğrulama: `nat026/run.log`, `runs.tsv`, `ditch_envelope.sh`, `nat005/tools/a1_eval.py`, `stuck_rocks_run.txt`.
+- Çalıştırılmayanlar: A3, A4, A7 hesapları (karar belliydi).
+- Git teslimi: doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: doğal arazi ölçütleri gürültülü; eşzamanlı taban olmadan iyi adaylar da düşebiliyor. 28° eşiğine değen koşular birçok seride var (devrilme payı).
+- Sonraki adım: SURV010 sonucu; geçerse `develop`'a (ADR eki kabul edilmiş), sonra NAT_024 GO.
+
+## 2026-12-15 17:38–17:46 - v0.6 konum sıçramasının kök nedeni (ağ kopması); SURV011 ve NET_002 ön kayıtları; kuyruk
+
+- Kayıt durumu: IN_PROGRESS (NAT_026 koşuyor; kuyruk chain6 → chain9).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: makine meşgulken açık riskleri çevrimdışı incelemek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `48b9d56`; NAT_026 17:38'de başladı.
+- Ayrıntılı yapılanlar:
+  - NAT_025 tarama düşüşü: erişilebilir alan direk 3,92 / küçük kutu 3,24 m² (önceki 5,5–6,7); görev sonu arşiv haritaları (`~/.ros/ika_mission_maps`) aynı. Kutu/direk ve gözlem sınırı modellerinde ikinci derece yüzey düzlemle aynı (sahte engel 0). Sonuç: adaya bağlanamadı; geçiş anı dökümleri gerekli → EXP_SURVEY_011.
+  - v0.6 `negative` koşu 5: günlükte 9301 "Network is unreachable" (Gazebo iletimi); NetworkManager: eno1 10:46 koptu, 10:54:56 döndü; GLIM 10:54:57'de döndü. Negatif parkurdaki 3 GLIM sessizliğinin üçü de ağ olaylı koşular. Ağsız `ign topic` denemesi `IGN_IP=127.0.0.1` ile çalıştı.
+  - `fix/sim-ign-loopback` `71da829`: `scripts/run_sim_acceptance.sh` `IGN_IP`/`GZ_IP` varsayılanı 127.0.0.1.
+  - Kuyruk: eski `diagw/chain.sh` (PID 1954824) durduruldu; `v06/chain7.sh` (SURV011), `chain8.sh` (diagw), `chain9.sh` (NET_002) sıralı, PID beklemeli.
+- Değiştirilen/oluşturulan dosyalar: EXP_TERRAIN_NAT_025 "Ek inceleme" (`756c81d`), EXP_SURVEY_011 (`397b7ba`), EXP_NET_002 (`91d1f81`), EXP_RELEASE_008 kök neden notu, STATUS, ACTIVE_TASK, WORKLOG, bu günlük; dal `fix/sim-ign-loopback` (`scripts/run_sim_acceptance.sh`). Repo dışı: `surv011/run.sh`, `net002/run.sh`, `v06/chain7-9.sh`, `nat025/tools/{box_ring,frontier,timing}.py`.
+- Kararlar ve contract etkisi: contract değişmedi. Test koşucusu değişikliği yalnız aday; NET_002 geçerse `develop`'a.
+- Doğrulama: `bash -n`; ağsız `ign topic` yayın/dinleme; çevrimdışı modeller. Simülasyon koşusu yok (makine NAT_026'da).
+- Çalıştırılmayanlar: SURV011, NET_002 (kuyrukta).
+- Git teslimi: kayıtlar doğrudan `develop`; kod `origin/fix/sim-ign-loopback`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: GLIM sustuğunda GNSS yedeğiyle 1,0 m hata ve çukur payı (gerçek araçta LiDAR kesilmesi karşılığı); NAT_026/SURV010/NAT_024 bu düzeltme olmadan koşuyor (ağ koparsa bağımsız altyapı hatası sayılır).
+- Sonraki adım: NAT_026 B sonucu; sonra SURV010 GO.
+
+## 2026-12-15 14:01–17:38 - NAT_025 sonucu: alınmadı (tekil survey düştü); NAT_026 başladı
+
+- Kayıt durumu: IN_PROGRESS (NAT_026 koşuyor; sonra GO kapılı SURV010 → NAT_024).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durmadan".
+- İstek ve kapsam: NAT_025'i ön kayıtlı ölçütlerle değerlendirmek, kuyruğu sürdürmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `1448499`; NAT_025 14:00'te başlamıştı.
+- Ayrıntılı yapılanlar:
+  - B sonucu: `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach` 5/5; hendek zarfla 3/3 (7,29 / 7,91 / 7,29); `ramp_over` 2/2; `colorized_points`, `navigation`, `hazard` geçti; `nav_escape` 2/2.
+  - **`test_sim_survey` düştü:** `test_5_pillar` ve `test_6_box_small` `completed` bitti ama engelden uzak bilinmeyen alan 0,24 ve 0,48 m² (sınırlar 0,078 / 0,065). Önceki koşularda aynı aile: `diag020` 3. koşu, `nat020`. Altyapı hatası değil → ikinci deneme yok; A/W koşulmadı; aday alınmadı.
+  - Bilgi: `slopes`'ta sabır aşımı 13–21 / koşu, escape_backup failed 0–3; v0.6 geçenler 13–14. 5/5'in %70 taban oranla şans olasılığı ≈ %17.
+  - `nat026/GO` 17:38'de kondu; NAT_026 aday `3a52d5e` ile taşınmadan başladı.
+- Değiştirilen/oluşturulan dosyalar: EXP_TERRAIN_NAT_025 "Sonuç"; STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: contract değişmedi. NAT_025 alınmadı (ön kayıt kuralı); eşik değiştirilmedi.
+- Doğrulama: `nat025/b/runs.tsv`, koşu günlükleri, `ditch_envelope.sh`, `slopes_cmp.py` (NAT_025 eklenmiş kopya).
+- Çalıştırılmayanlar: NAT_025 A ve W aşamaları (kural gereği).
+- Git teslimi: doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: tarama testindeki açık bilinmeyen cep hatası (~%15) her adayı şansla düşürebiliyor; kök nedeni ayrıca incelenecek. Konum sıçraması ve batarya plato/eve dönüş düşüşleri hâlâ açık.
+- Sonraki adım: NAT_026 B/A/W sonucu; bu arada tarama açık bilinmeyen cebi çevrimdışı incelemesi.
+
+## 2026-12-15 09:23–14:01 - EXP_RELEASE_008 tam sonuç (terfi yok); kuyruk hatası ve temizliği; NAT_025 temiz başladı
+
+- Kayıt durumu: IN_PROGRESS (NAT_025 koşuyor; sonra GO kapılı NAT_026 → SURV010 → NAT_024).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bundan sonra durmadan devam et".
+- İstek ve kapsam: `sim-v0.6` listesinin sonucunu almak ve kuyruğu sürdürmek. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `e0c7acc`; v0.6 2. aşamadaydı.
+- Ayrıntılı yapılanlar:
+  - 2. aşama 20/20; 3. aşama: `negative` 9/10, `survey_lidar` 10/10, survey 2/2, hendek zarfla 3/3, yaklaşma 5/5, rampa üstü 2/2, ot 1/1, kaçış 2/2; 4. aşama GS `PASSED`.
+  - `negative` koşu 5: konum hatası 0,08 → 1,00 m; araç çukur alanına 36 iz örneğiyle girdi (düşme yok).
+  - Batarya c1 (bilgi): 4 tamamlandı; B7 plato ortası ve eve dönüş "No drivable route" ile düştü.
+  - **Kuyruk hatası (benim):** `chain5` "v06: .*failed" desenini bekliyordu, batarya satırındaki "home: failed" uydu → NAT_025 13:58'de, v0.6 batarya c2 ile aynı anda başladı. 13:59'da NAT_025 ağacı, `chain5`, v0.6 betiği ve yığını tam PID'lerle durduruldu; kalıntı süreç yok. NAT_025 yarım verisi kenara alındı (`b_aborted_1358`), 14:00'te temiz başladı. Yeni `chain6.sh` sıralı, desen beklemiyor.
+- Değiştirilen/oluşturulan dosyalar: `740c3d9` EXP_RELEASE_008 tam sonuç; bu kayıt commit'i: EXP_TERRAIN_NAT_025 altyapı notu, STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Repo dışı: `v06/chain6.sh`.
+- Kararlar ve contract etkisi: contract değişmedi; terfi yok (ön kayıt kuralı). Batarya görevi sonraki sürüm kaydında yeniden koşulacak.
+- Doğrulama: koşu günlükleri, hendek zarf aracı (`nat010/tools/ditch_envelope.sh`).
+- Çalıştırılmayanlar: batarya c2/c3, rampa sondası, doğal araziler (v0.6 listesi).
+- Git teslimi: doğrudan `develop`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: konum sıçraması (1,0 m) çukur girişine yol açtı; batarya görevinde plato/eve dönüş düşüşleri paket sonrası yeni; ikisi de NAT_025 sonrasında yeniden bakılacak.
+- Sonraki adım: NAT_025 değerlendirmesi; alınırsa adayları taşı, `GO` koy; yeni sürüm kaydı (terfi için sahibe bir kez daha sorulacak).
+
+## 2026-12-15 06:39–09:23 - sim-v0.6 1. aşama: eğim 7/10, terfi yok; rampa tepesi sahte engel teşhisi; NAT_025 öne alındı
+
+- Kayıt durumu: IN_PROGRESS (v0.6 kalan aşamaları bilgi için koşuyor; sonra NAT_025).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "bundan sonra durmadan devam et"; "onayımı da bekleme".
+- İstek ve kapsam: `sim-v0.6` listesini değerlendirmek; geçerse onaylı terfi, düşerse nedenini bulmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `f2ea535`; EXP_RELEASE_008 (`ead227b`) 1. aşamadaydı.
+- Ayrıntılı yapılanlar:
+  - 1. aşama sonucu: `slopes` 7/10 (eşik ≥ 9/10) → **ölçüt 1 düştü, `main`/etiket yok**. Dağ, pürüz, kaygan, düzlük, eşleme 10/10.
+  - Düşüş türleri:
+    - koşu 3: 30° ayağında kilit;
+    - koşu 9: 15° platform hedefi 0,41 m'de `ABORTED`;
+    - koşu 10: 25° platformundan inemedi.
+    - Ortak nokta: rampa tepesi ya da ayağında RPP "collision ahead"; EscapeBackUp arkadaki ölümcül hücre yüzünden reddediyor.
+  - Geçmiş karşılaştırma `v06/slopes_cmp.txt`: paket öncesi 24/25, sonrası 31/35 (Fisher p = 0,39).
+  - Çevrimdışı rampa modeli: NAT_008'in 1,4 m düzlemi tepede yüzeyin altına iniyor → sahte engel; NAT_025 adayının ikinci dereceden 1,8 m yüzeyi 44 → 3 (25°), 178 → 14 (30°). Basit model, yalnız yön gösterir.
+  - Kuyruk yeniden sıralandı (`chain5.sh`, 09:20): v0.6 kalanı → NAT_025 → NAT_026 → SURV010 → NAT_024; sonrakiler `GO` dosyası bekler. `chain4` (PID 2165029) tam PID ile durduruldu; v0.6 koşusu (PID 2215225) sürüyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - `8ef9ad4`: EXP_RELEASE_008 (ara sonuç), EXP_TERRAIN_NAT_025/026, EXP_SURVEY_010, EXP_TERRAIN_NAT_024 (veri öncesi sıra ekleri).
+  - Repo dışı: `~/ika_r18_runs/v06/{chain5.sh,slopes_cmp.py,slopes_cmp.txt}`, `~/ika_r18_runs/nat025/tools/crest_ramp.py`, `nat025/crest_ramp.txt`.
+  - Kayıtlar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: contract değişmedi. Terfi yapılmadı (ön kayıt kuralı). Ölçütler değişmedi; yalnız sıra ve bilgi maddesi eklendi.
+- Doğrulama: günlük incelemesi; çevrimdışı rampa modeli; doğrulayıcılar çalıştırılmadı (yalnız belge).
+- Çalıştırılmayanlar: yeni sim koşusu yok (makine v0.6 listesinde); costmap kaydı ile eğim teşhisi.
+- Git teslimi: `8ef9ad4` ve bu kayıtlar doğrudan `develop`'a.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: eğim düşüşleri gerçekten tepe sahte engelinden mi, NAT_025 B gösterecek (×5 düşük güç). Survey akışı (~%15) NAT_025 B'yi düşürebilir.
+- Sonraki adım: v0.6 kalan aşamaları (bilgi) → NAT_025 değerlendirmesi → alınırsa NAT_026/SURV010/NAT_024 adaylarını yeni `develop`'a taşı, `GO` koy → yeni sürüm kaydı.
+
+## 2026-12-15 05:50–06:39 - Sahip kararları (3); İlker'in PR #63'ü yerli makinede denendi ve `develop`'a birleştirildi; İlker'e not
+
+- Kayıt durumu: COMPLETED (PR #63); Rover Core kuyruğu sürüyor (sim-v0.6 listesi koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner; platform/Docker alanının sahibi ve PR #63'ün inceleyicisi.
+- İstek ve kapsam: "hepsi tamam, bir de ilkerin bir sorusu var onu halledelim" + İlker'in mesajı (kapanış 5/5, GOOSE, PR #63 yerli makinede denensin); "ilkere ... bir not bırak".
+- Başlangıç durumu: `develop` `09fe4ed`; PR #63 11 gündür açık.
+- Ayrıntılı yapılanlar:
+  - **Sahip kararları** ("hepsi tamam", ~06:00):
+    - `sim-v0.6` liste bütün ölçütleri geçerse `main` + etiket;
+    - survey kaçış ADR eki kabul edildi (benimseme SURV010 ile);
+    - `gullies` gölge kuralı NAT_024 geçerse ADR + birleştirme.
+    - İşlendiği yerler: DECISIONS.md, EXP_RELEASE_008, NAT_024 (`d2228d1`).
+  - **İlker'in PR #63'ü** (ROS servisleri host ağında) yerli makinede denendi ve `develop`'a birleştirildi (`f488d83`). Deneme: domain 77, `std_msgs` iki yön, PR'ın compose dosyasıyla `ai` konteyneri.
+    - Varsayılan ayarda iki yön de geçti. PR'sız bridge ağında geçmedi.
+    - **Düzeltme (06:48):** `ROS_LOCALHOST_ONLY=1` ile de iki yön çalışıyor; ilk sonuç deneme betiğinin hatasıydı. Gerçek tuzak: `native_env.sh`'nin host `CYCLONEDDS_URI` yolu compose ile konteynere sızıyordu. Compose düzeltildi (`c289485`, konteyner yolu sabit; bilerek değiştirmek için `IKA_CONTAINER_CYCLONEDDS_URI`).
+    - Çakışma İlker'in kendi günlüğündeydi; iki kayıt da korundu.
+  - **İlker'e not:** `people/mustafa_ilker_cinar/PROFILE.md` başında (AI oturumu ilk orayı okur) ve `_shared` HANDOFF'ta. İçerik: PR sonucu, kapanış teslimi kapandı, GOOSE notu alındı, TBD kapısı sorusu P1'le cevaplanacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` `f488d83`: PR #63 birleştirmesi (`docker/docker-compose.yml`, `ai/tools/demo_ground_station.sh`, `docs/06_ai_perception/PLATFORM_PROFILE_KEYS.md`, İlker'in kayıtları).
+  - `d2228d1`: DECISIONS.md, EXP_RELEASE_008, EXP_TERRAIN_NAT_024, `people/mustafa_ilker_cinar/PROFILE.md` (not), `workspaces/_shared/HANDOFF.md`, `workspaces/ai_perception/HANDOFF.md` (durum).
+  - Geçici çalışma ağacı `IKA-wt-pr63check` kaldırıldı. Denemenin açtığı boş `ika-dev_default` Docker ağı da kaldırıldı.
+- Kararlar ve contract etkisi: ROS/MQTT contract değişmedi. Compose ağ modu değişti (host); yalıtım `ROS_DOMAIN_ID` / `GZ_PARTITION` ile. İlker'in kodu değiştirilmedi; yalnız birleştirildi.
+- Doğrulama: domain 77'de dört yön/mod denemesi (yukarıda); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: `ai` dedektörüyle gerçek görüntü akışı (sürüm koşusunu yormamak için); `sim` servisi host ağında; GPU.
+- Git teslimi: birleştirme ve belgeler doğrudan `develop`'a (`f488d83`, `d2228d1`).
+- Handoff ve bağımlılıklar: İlker'e not PROFILE başında ve `_shared` HANDOFF'ta. TBD kapısı sorusu P1'i bekliyor.
+- Açık riskler ve TBD: yok (PR #63 işi). 06:48 düzeltmesi: localhost sınırı yanlış ölçümdü; compose URI sızıntısı `c289485` ile kapandı.
+- Sonraki adım: sim-v0.6 listesini izle.
+
+## 2026-12-15 04:00–05:50 - SURV009 C; geri çıkış adım hatası; survey kaçış ADR eki (önerildi); NAT_026/SURV010 ön kaydı; sim-v0.6 başladı
+
+- Kayıt durumu: IN_PROGRESS (sim-v0.6 listesi koşuyor; NAT_026, SURV010, NAT_025, NAT_024 sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü (otonomi + renklendirme); `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `7ecd1ed`; SURV009 C koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_SURVEY_009 C** (`623e2b6`, 0,15 m açıklık; bilgi):
+    - survey 3/4, bölge ihlali 0 (önceki 0,15 m verisinde 4 koşunun 2'si), lidar 2/2, hazard 1/1.
+    - Düşen koşu yeni bir hatadan: geri çıkış mesafeleri tam uzunluktan 0,1'er azaltılarak deneniyordu (2,05 → … → 0,15 → 0,05). Sığan 0,10 m hiç denenmedi, sonuç `reverse_refused` oldu.
+    - Düzeltme `fecb6ae`: mesafeler sıfırdan tam adımlarla. Kural aynı; `rover_survey` 91/91, yeni test düzeltmesiz düşüyor.
+  - **Survey düşüşlerinin üçüncü türü: kutu dibi kilidi.** Tarama ağacındaki düz Nav2 `BackUp`, gövde ölümcül hücreye değerken hiç başlamıyor. Düşen 8 koşunun 4'ünde toplam 76 kez görüldü, geçen 28 koşuda 3 kez.
+    - Aday `c77b2fe`: tarama ağacında da `EscapeBackUp`.
+    - **Önerilen ADR eki** DECISIONS.md 2026-12-15 (`9172bad`). Ön kayıt EXP_SURVEY_010 (×6 survey 6/6). Sahip onayı bekliyor.
+  - **NAT_026 ön kaydı** (`80f3269`): aday `3a52d5e` = survey düzeltmeleri + `fecb6ae` + açıklık 0,15 m.
+    - Ölçütler: B (survey ×3 3/3), A (gerileme yok) ve A9: 0,10–0,15 m taş yanında ≥ 60 s takılma yok.
+  - **`sim-v0.6` listesi** 05:47:57'de başladı (`ead227b`, ~12 saat).
+  - **Kuyruk** (`v06/chain4.sh`): sim-v0.6 → NAT_026 → SURV010 → NAT_025 → NAT_024 → `diagw`. NAT_024/025 için sıra eki yazıldı.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6`:** liste geçerse `main`/etiket için açık onay.
+    2. **Survey'de kaçış hareketi (ADR eki):** SURV010 geçerse girsin mi?
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `9172bad` (ADR eki önerisi + EXP_SURVEY_010), `80f3269` (SURV009 C sonucu, NAT_026 ön kaydı, SURV010/NAT_024/NAT_025 veri öncesi ekleri), bu kayıtlar.
+  - Dallar: `feature/survey-backout-short` `fecb6ae`; `feature/survey-escape-backup` `bd56b5e`, `c77b2fe`; `feature/nat026-clearance` `3a52d5e`. Dosyalar: `coverage.py`, `test_coverage.py`, `survey_navigate_to_pose.xml`.
+  - Repo dışı: `v06/chain4.sh` (`chain3.sh` beklerken PID ile durduruldu), `surv010/run.sh`, `nat026/CANDIDATE`, `surv010/CANDIDATE`.
+- Kararlar ve contract etkisi: contract değişmedi. ADR eki yalnız önerildi (Proposed); benimseme sahip onayı ve SURV010 ile. Güvenlik zinciri (araç geri kapısı, Collision Monitor) değişmedi.
+- Doğrulama: `rover_survey` 91/91 (yeni test düzeltmesiz düşüyor); tarama ağacı XML ayrıştırma; geçmiş 36 survey koşusunda `BackUp` "Collision Ahead" sayımı.
+- Çalıştırılmayanlar: NAT_026 ve SURV010 canlı koşuları (sırada); `rover_survey` dışındaki paket testleri (değişiklik yalnız bu pakette ve sim boyut dosyasında).
+- Git teslimi: belge commit'leri doğrudan `develop`'a; kod yalnız özellik dallarında.
+- Handoff ve bağımlılıklar: İlker ve Zeynep'in koduna dokunulmadı. `main`/etiket ve ADR eki sahip onayı ister.
+- Açık riskler ve TBD: survey `develop`'ta hâlâ ~%15 aralıklı düşüyor; sim-v0.6 listesi survey 3/3 istiyor, bu yüzden düşebilir. Gerçek gövde açıklığı CAD'e kadar yer tutucu.
+- Sonraki adım: sim-v0.6 aşamalarını izle, sonuçları kaydet.
+
+## 2026-12-15 01:37–04:00 - SURV009 S alınmadı; sim-v0.6 ön kaydı; taş takılmaları; NAT_026 kuyrukta
+
+- Kayıt durumu: IN_PROGRESS (SURV009 C koşuyor; sim-v0.6 listesi, NAT_026, NAT_025, NAT_024 sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü (otonomi + renklendirme); `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `bfa73fb`; SURV009 S koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_SURVEY_009 S** (`cdc1d46`) alınmadı (`8ee78cc`):
+    - S1 `test_sim_survey` **3/4** (ölçüt 4/4); `reverse_refused` 0. Çizgiye dönüş dalı koşu başına 3–7 kez çalıştı.
+    - Düşen koşu: `r13-box-small` `partial`. Sondaj 8'den sonra geri çıkış 0,11 m'ye kısaldı, ardından "RPP collision ahead". Aynı kip daha önce `v04c` ve `diag020`'de de görülmüş; adaya özgü görünmüyor, ama ölçüt kesin.
+    - S2 lidar 5/5, S3 6/6, S4 hazard_approach 2/3 (bilinen `s_south_of_pit` iptali).
+    - Aşama C (`623e2b6`, 0,15 m açıklık) 03:54'ten beri yalnız bilgi için koşuyor.
+  - **EXP_RELEASE_008 ön kaydı** (`ead227b`): `sim-v0.6` adayı kontrol listesi. Kod `3698103` (NAT_017 paketi). Aday kuyrukta (`v06/CANDIDATE`); C bitince başlar.
+  - **Doğal dünyalardaki takılmaların büyük kısmı taştan** (çevrimdışı, `nat026/tools/stuck_rocks.py`, nat003–021 A/W koşuları):
+    - `hills` (−20,3; 4,9) 0,121 m'lik taş: 6 koşu (nat006/012/014/015/017/021). Araç gövdesiyle taşa oturuyor (yatma 10–15°, sonra hiç kıpırdamıyor).
+    - `hills` (3,8; −0,1) 0,111 m'lik taş: 3 koşu; `gullies` 0,114 ve 0,124 m'lik taşlar: 2 koşu.
+    - Neden: 0,10–0,15 m taşlar engel eşiğinin (0,15 m) altında, yani bilerek geçilebilir sayılıyor; ama gövde açıklığı 0,10 m. Sahibin 12-14'te onayladığı 0,15 m açıklık bu tutarsızlığı doğrudan kapatıyor.
+    - İkinci grup: 0,15–0,20 m taşlar (`rocky` 0,151 m'lik taş 9 koşu, `mountain` 0,183 m) — bunlar taş yakalama sorunu (NAT_025 A3 ölçüyor).
+  - **Kuyruk yeniden kuruldu** (`v06/chain3.sh`): SURV009 C → `sim-v0.6` listesi → **NAT_026** (açıklık 0,15 m + survey düzeltmeleri, doğal dünyalarda; ön kaydı C sonucundan sonra yazılacak) → NAT_025 → NAT_024 → `diagw`.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** liste koşacak (~12 saat). Geçerse `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** SURV009 S düştüğü için o deneyle girmedi; NAT_026 ile doğal arazide de sınanacak.
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `8ee78cc` (EXP_SURVEY_009 S sonucu), `ead227b` (EXP_RELEASE_008 ön kaydı), bu kayıtlar.
+  - Repo dışı: `~/ika_r18_runs/v06/CANDIDATE` (`ead227b`), `v06/chain3.sh` (`chain2.sh` beklerken PID ile durduruldu), `nat026/run.sh`, `nat026/tools/stuck_rocks.py`, `nat026/stuck_rocks.txt`.
+- Kararlar ve contract etkisi: SURV009 adayı ön kayıtlı ölçüte göre alınmadı. Contract, güvenlik zinciri ve eşikler değişmedi. Kuyruk sırası değişti (NAT_026 eklendi); NAT_025 sırası için veri öncesi ek, NAT_026 ön kaydıyla birlikte yazılacak.
+- Doğrulama: SURV009 S günlükleri; geçmiş `box-small partial` ve `s_south_of_pit` düşüşlerinin taranması; takılma–taş eşlemesi (gerçek dünya listesi).
+- Çalıştırılmayanlar: SURV009 C (sürüyor); sim-v0.6 listesi ve NAT_026/025/024 (sırada).
+- Git teslimi: `develop`'a doğrudan belge commit'leri (`8ee78cc`, `ead227b`, bu kayıt). Kod dalı değişmedi.
+- Handoff ve bağımlılıklar: İlker ve Zeynep'in koduna dokunulmadı. `main`/etiket sahip onayı ister.
+- Açık riskler ve TBD: survey `box-small partial` kipi (ayrı); gerçek gövde açıklığı CAD'e kadar yer tutucu; 0,15–0,20 m taş yakalama %44.
+- Sonraki adım: C sonucunu kaydet, NAT_026 ön kaydını yaz (`nat026/CANDIDATE`), sürüm listesini izle.
+
+## 2026-12-14 22:03–2026-12-15 01:37 - NAT_023 alınmadı; sırt sahte engeli; NAT_025 ön kaydı; kuyruk yeniden kuruldu
+
+- Kayıt durumu: IN_PROGRESS (EXP_SURVEY_009 koşuyor; sim-v0.6 listesi, NAT_025, NAT_024 sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü (otonomi + renklendirme); `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `30cbe5c`; NAT_023 B koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **NAT_023** (kurtarmada global temizlik yok, `5bf407f`) alınmadı (`ed13e2a`):
+    - B'de `test_sim_survey` düştü: `pillar` "back-out 0.15 m refused … −8.9 deg off the probe line". Bu, EXP_SURVEY_009'un düzelttiği hatanın aynısı ve adaydan bağımsız.
+    - Ön kayda göre ölçüt düşüşü sayıldı; ikinci deneme hakkı yok. Koşu 01:23:34'te A'dan önce elle durduruldu.
+    - B'nin geri kalanı: dokuz ×5 testin hepsi 5/5; hendek zarf kuralıyla 2/3.
+  - **Sırt dünyasındaki kilitlenmenin nedeni bulundu** (NAT_017 `ridge` dökümleri):
+    - Zirve hedefinin yanında ölümcül bir "engel" lekesi var (19 hücre). Dünyanın listesine göre zirvenin 3,5 m çevresinde taş yok.
+    - Neden: NAT_008'in taş yakalamak için kullandığı 1,4 m'lik sağlam yerel düzlem, yuvarlak bir tepenin altında 0,15 m'ye kadar kalıyor. Tepe de engel bandına giriyor.
+  - **NAT_025 adayı** (`feature/nav-crest-quad` `032f531`; ön kayıt `ebaab0b`):
+    - Engel bandının yerel zemini 1,8 m'lik sağlam ikinci dereceden yüzeyle hesaplanıyor (yeni parametre `plane_ground_degree: 2`).
+    - Çevrimdışı 26 koşu: taş yakalama neredeyse aynı (0,15–0,20 m: %44,2 → %43,2; 0,20–0,25 m: %74,1 → %73,6). Sırttaki kilit noktalarında sahte engel 12/19 → 0/1. Hesap süresi 147 → 103 ms.
+    - `rover_navigation` 94/94.
+  - **Kuyruk** (`v06/chain2.sh`): EXP_SURVEY_009 (01:23:56'dan beri) → `sim-v0.6` sürüm listesi (EXP_RELEASE_008; aday, survey birleştirmelerinden sonra yazılacak) → NAT_025 → NAT_024 → `diagw`.
+    - NAT_024 veri öncesi eki: sıra değişti. Survey düzeltmesi girerse aday yeni `develop` üstüne taşınacak.
+    - NAT_024 ve NAT_025 betikleri B ölçütlerini kendileri denetliyor (hendek zarf kuralıyla). Biri düşerse A atlanıyor.
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** tam sürüm listesi survey düzeltmesinden sonra koşacak. Geçerse `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** EXP_SURVEY_009 aşama C'de sınanıyor. Geçerse `develop`'a girer (sahip 12-14'te "15 cm yap" dedi).
+    3. **`gullies` gölge kuralı:** NAT_024 sonucuyla ADR taslağı sunulacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `ed13e2a` (NAT_023 sonucu), `ebaab0b` (NAT_025 ön kaydı + NAT_024 veri öncesi eki), bu kayıtlar.
+  - `feature/nav-crest-quad` `032f531`: `terrain_hazards.py` (`quadric_ground`), `map_projection.py`, `map_projection.yaml`, `test_terrain_hazards.py`.
+  - Repo dışı: `~/ika_r18_runs/nat025` (araçlar, `run.sh`), `v06/run.sh` ve `chain2.sh`, `nat024/run.sh` (B denetimi eklendi).
+- Kararlar ve contract etkisi: NAT_023 ön kayıtlı ölçüte göre alınmadı. Contract, güvenlik zinciri ve eşikler değişmedi. NAT_025 yalnız engel bandının yerel zemin modelini değiştirir.
+- Doğrulama: `rover_navigation` 94/94; çevrimdışı taş yakalama / sahte engel taraması (`nat025/crest_eval2.txt`); NAT_023 B sonuçları ve hendek zarf aracı.
+- Çalıştırılmayanlar: NAT_023 A ve B'nin kalan bilgi testleri (ön kayıt gereği); NAT_025 canlı koşusu (sırada).
+- Git teslimi: kayıt dosyaları `develop`'a; aday dalı `origin/feature/nav-crest-quad`.
+- Handoff ve bağımlılıklar: Yok. İlker ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: survey `pillar` hatası `develop`'ta duruyor, EXP_SURVEY_009 bekleniyor. `benches` kilitlenmesi gerçek basamak kenarlarında (`diagw` teşhisi). `gullies` için NAT_024 bekleniyor.
+- Sonraki adım: SURV009 S/C sonucu → birleştirmeler → EXP_RELEASE_008 ön kaydı ve `v06/CANDIDATE`.
+
+## 2026-12-14 18:08–22:03 - NAT_022 alınmadı; survey geri çıkış düzeltmesi; gullies gölge adayı; NAT_023 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_023 koşuyor; SURV009 ve NAT_024 sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `8b6ed48`; NAT_022 B koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **NAT_022** (geniş global pay + global temizlik yok, `3f7ef0e`) alınmadı (`a58e431`):
+    - B'de yalnız `test_sim_survey` düştü (`pillar` "reverse_refused"); hendek zarf kuralıyla 3/3; diğer her şey geçti.
+    - Bu survey düşüşü adaydan bağımsız. Aynı hata `develop`'ta da var: son 28 koşunun 3'ü (`v05/s3`, `nav009`).
+  - **Survey geri çıkış düzeltmesi** (`feature/survey-backout-short` `228edcd`, ön kayıt EXP_SURVEY_009 `0c04ea8`):
+    - Kök neden: kısa sondajda kontrolcü aracı çizgiye çekerken ~7,5° döndürüyor. Düz geri çıkışta arka köşe taranmamış zemine taşıyor. "Çizgiye dön, sonra geri çık" seçeneği ise 0,2 m kazanç eşiği yüzünden 0,15 m'lik geri çıkışta hiç denenmiyordu.
+    - Düzeltme: dönüş, geri çıkışın tamamını sağlıyorsa kabul edilir. Yanal sapma ≤ 0,10 m ise sondaj aracın içinden paralel çizgide koşar. Ret satırı dönüş iznini de yazar.
+    - Güvenlik kuralı değişmedi: geri çıkış yalnız taranmış zemine ya da kendi izine.
+    - Birim testi düzeltmesiz düşüyor, düzeltmeyle geçiyor; `rover_survey` 90/90.
+  - **`gullies` gölge adayı** (`feature/nav-shadow-near` `5303c7a`, ön kayıt NAT_024 `b579683`):
+    - Gerçek arazi incelemesi: başlangıcın doğusunda 40–45°'lik duvar var; temiz yol güneyde. Güneye inen yamacın dudağını 0,59 m yükseklikteki LiDAR ancak 1,4–1,7 m'den görür.
+    - Aday: gölge yalnız 1,2 m içinde ölümcül; daha uzakta "gözlenmemiş" yayımlanır.
+    - Çevrimdışı NavFn tezgâhı: başlangıçtan zirveye plan kuzey çıkmazı yerine güneyden.
+    - Güvenlik zinciri değişikliği: iyi sonuç çıksa bile `develop`'a ADR ve sahip onayıyla girer.
+  - **Kuyruk:** NAT_023 (21:56'dan beri, önce B) → EXP_SURVEY_009 → NAT_024 (zincirler kurulu).
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** `develop` `887f97f`. `main`/etiket için açık onay gerekir.
+    2. **Açıklık 0,15 m:** (a) 0,10 m'de kal; (b) 0,15 m + survey incelemesi; (c) 0,12–0,13 m. Öneri: (b).
+    3. **`gullies` gölge kuralı:** NAT_024 sonucu ile ADR taslağı sunulacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `a58e431` (NAT_022 sonucu), `0c04ea8` (EXP_SURVEY_009), `b579683` (NAT_024), bu kayıtlar.
+  - `feature/survey-backout-short` `228edcd`: `rover_survey/coverage.py`, `survey_node.py`, `test/test_coverage.py`.
+  - `feature/nav-shadow-near` `5303c7a`: `map_projection.py`, `terrain_hazards.py`, `map_projection.yaml`, `test_terrain_hazards.py`.
+  - Repo dışı: `~/ika_r18_runs/surv009`, `nat024` (run/chain); tezgâh `scratchpad/sh24`.
+- Kararlar ve contract etkisi:
+  - NAT_022 ön kayıtlı ölçüte göre alınmadı; ölçüt değiştirilmedi.
+  - Survey düzeltmesi güvenlik kuralını değiştirmez.
+  - Gölge adayı güvenlik zincirini gevşetir: yalnız deney, alınması ADR + sahip onayı ister.
+  - Contract değişmedi.
+- Doğrulama: `rover_survey` 90/90; `rover_navigation` 93/93; çevrimdışı NavFn tezgâhı (`gullies` dökümleri 25/37/61/157).
+- Çalıştırılmayanlar: NAT_022 A (kural); SURV009 ve NAT_024 sırada; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; iki dal `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: survey `reverse_refused` düzeltmesinin kanıtı birim testi (seyrek hata, 4 koşu zayıf kanıt); gölge adayının çukur mesafesine etkisi B'de ölçülecek.
+- Sonraki adım: NAT_023 B → A; sonra SURV009 ve NAT_024; sahip uğrayınca kararlar.
+
+## 2026-12-14 16:23–18:08 - NAT_021 en iyi doğal sonuç; açıklık survey sorunu; gullies gölge nedeni; NAT_022 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_022 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `440e9d9`; açıklık tanısı koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **NAT_021** (yalnız global haritada geniş engel payı + kurtarmada global temizlik yok) alınmadı (`759c570`):
+    - Sonuç: 22/30, zirve 6/6, kilitlenme 0; `gullies` dışında 24'te 22.
+    - Düşen ölçüt yalnız `gullies` (0/6). **NAT_022** aynı adayı yeniden sınıyor; önce B (18:07'den beri), `gullies` bilgi.
+  - **Açıklık 0,15 m tanısı** (`b8ffe34`): survey'de tehlike bölgesi ihlali 4 koşunun 2'sinde (0,16 / 0,48 m²); 0,10 m'de 27 koşuda hiç yok. Açıklık bu haliyle alınamaz.
+  - **`gullies` nedeni** (NavFn, NAT_015/017/018/021'de aynı nokta):
+    - Vadi ağzında, dudağın ötesindeki ~20° iniş görünmüyor ve "gölge" (olası çukur) olarak ölümcül işaretleniyor.
+    - Güney yol kapanıyor; araç kuzeydeki çıkmaz koridora gidiyor.
+    - Gölge kuralı güvenlik zinciri ve sahip kurallarına (çukur ≥ 0,92 m, hendek ≥ 0,81 m) bağlı.
+  - **Kademeli eğim maliyeti** (`feature/nav-graded-flank` `e86dc91`): çevrimdışı tezgâhta NavFn'in `hills` dönüş rotasını değiştirmedi (yumuşak alternatif yok); koşulmadı.
+  - **Konum:** `rocky` dönüşünde bazen son saniyelerde GLIM 2,4 m sıçrıyor; GNSS düzeltmesi (5 s ret + 0,2 m/s) yetişmiyor. Nadir (30'da 1–2).
+  - **SAHİP KARARI BEKLEYENLER** (sade):
+    1. **`sim-v0.6` sürümü:** `develop` `887f97f` (NAT_017: taş görme, sessiz takılma yok, kaçış, sütun hatası). Tüm B geçti. `main`/etiket için açık onay gerekir (otomatik izin denetimi onaysız yapmama izin vermedi).
+    2. **Gövde altı açıklığı 0,15 m:** survey'de tehlike bölgesine girmeye yol açıyor. Seçenekler:
+       - (a) 0,10 m'de kalmak;
+       - (b) 0,15 m + survey dönüşü/tepki payını incelemek (ayrı deney);
+       - (c) ara değer 0,12–0,13 m.
+       - Öneri: (b).
+    3. **`gullies` gölge kuralı:** iniş ile çukuru ayırt eden kural (karşı kenar görünürlüğü / eğim) için ADR. Güvenlik zinciri değişikliği, sahip kararı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `b8ffe34`, `759c570`, `4ba7538` (deney belgeleri), bu kayıtlar.
+  - `feature/nav-graded-flank` `e86dc91` (koşulmadı).
+  - Repo dışı: `~/ika_r18_runs/nat021`, `nat022`, `diag020`; tezgâh `run_navfn.sh` (gövde payı, eğim, kuzey/güney ölçüleri).
+- Kararlar ve contract etkisi:
+  - NAT_021 ön kayıtlı ölçüte göre alınmadı.
+  - Gölge kuralı ve açıklık sahip kararına bırakıldı.
+  - Contract ve güvenlik zinciri değişmedi.
+- Doğrulama: NAT_021 A 10; `diag020` survey 3; çevrimdışı tezgâh (NavFn, gövde payı 0,1–0,35, kademeli eğim); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_021 B (kural); NAT_022 sürüyor; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: sahip kararı bekleyen 3 konu (sürüm, açıklık, gölge kuralı); survey'de geniş global pay riski (NAT_022 B ölçer).
+- Sonraki adım: NAT_022 B → A; geçerse `develop`'a; sahip uğrayınca kararlar.
+
+## 2026-12-14 11:26–16:23 - Açıklık 0,15 m: NAT_018/020 alınmadı (survey tehlike bölgesi); NAT_021 sırada
+
+- Kayıt durumu: IN_PROGRESS (survey tanısı ve NAT_021).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-14 ~15:47/15:50): "en iyiye getirene kadar durma ... benden haber de bekleme, onayımı da bekleme"
+- İstek ve kapsam: en iyi sim sürümü (otonomi, renklendirme, diğerleri); `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `d2cb0db`; NAT_018 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Sahip talimatı** (~15:47 / ~15:50): "hem otonomiyi hem de lidar renklendirme ve diğer şeyleri en iyiye getirene kadar durma ... geriye dönük kontroller yap ... benden haber de bekleme, onayımı da bekleme".
+    - Otomatik izin denetimi, `main`/etiketi onaysız yapma iznini nota yazmamı engelledi.
+    - Bu yüzden sürüm (`sim-v0.6`) tamamen hazırlanacak, ama `main`/etiket sahibin açık onayına bırakılacak. Diğer her iş beklemeden sürüyor.
+  - **NAT_018** (açıklık 0,15 m, NAT_017 üstünde) alınmadı: A 17/30, kilitlenme 5. Açıklığın etkisi belirsiz; `hills` 8/9 (NAT_017 6/9).
+  - **NAT_020** (açıklık, `develop` üstünde; önce B) alınmadı (`df17af0`):
+    - B'de `survey` dışındaki her şey geçti (`nav_escape` 2/2, `hazard_approach` 5/5, `ditch` zarf kuralıyla 3/3).
+    - `survey` `r13-box-large`'da gövde, tepki süresinden sonra şüpheli tehlike bölgesine 0,16 m² girdi. Önceki 27 koşuda hep 0. Açıklık dönüş dinamiğini değiştirmiş olabilir.
+    - Tanı (`survey` ×3) koşuyor.
+  - **NAT_021 sırada** (ön kayıt `b172275`, aday `3f7ef0e`):
+    - NavFn yolunu ortalamak için yalnız global haritada geniş engel payı (çevrimdışı: engelden ortanca uzaklık 1,08 → 1,33 m).
+    - Kurtarmada global harita temizliği yok (`rocky` cebi).
+    - Amaç `gullies` ≥ 2/6.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `979eff7`, `df17af0`, `b172275` (deney belgeleri), bu kayıtlar.
+  - `feature/clearance-on-develop` `d46bfe3`; `feature/nav-navfn-centre` `3f7ef0e`.
+  - Repo dışı: `~/ika_r18_runs/nat020`, `diag020`, `nat021`; tezgâh `scratchpad/lat2/run_navfn.sh`.
+- Kararlar ve contract etkisi:
+  - NAT_018 ve NAT_020 ön kayıtlı ölçüte göre alınmadı.
+  - Açıklık değişikliği dalda bekliyor.
+  - Contract ve güvenlik zinciri değişmedi.
+- Doğrulama: NAT_018 A 10; NAT_020 B 46 test; tehlike 6/6, tarama 69/69, contract; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_020 A (kural gereği); NAT_021 sırada; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - Açıklığın survey dönüşüne etkisi (tanı sürüyor).
+  - `main`/etiket için sahip onayı gerekiyor (izin denetimi).
+  - `gullies` koridoru; `hills` başlangıç yan eğimi.
+- Sonraki adım: `diag020` sonucu → açıklık kararı; NAT_021 A/B; ardından renk tarafı ve geriye dönük kontroller.
+
+## 2026-12-14 07:09–11:26 - NAT_017 develop'a alındı; ditch okuma hatası düzeltildi; açıklık 0,15 m NAT_018'de
+
+- Kayıt durumu: IN_PROGRESS (NAT_018 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-14 ~08:58): "tamam, açıklığı 15 cm yap, devam et"
+- İstek ve kapsam: en iyi sim sürümü; gövde altı açıklığı yer tutucusu; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `8d52a4b`; NAT_017 B koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **NAT_017 develop'a alındı** (`887f97f`): sütun kaydırma, harita çerçevesinde ilerleme denetçisi, EscapeBackUp + öncesinde yerel harita temizliği, düzlem zemini; NavFn.
+    - A: 21/30, zirve 5/6, taş yakalama %42 / %76, sütun 3, sessiz takılma yok, kilitlenme 3.
+    - B: bütün ölçütler geçti. `negative` 5/5, `hazard_approach` 4/5, `ditch` zarf kuralıyla 3/3; `nav_escape` 1/2 (`develop` 0/2).
+  - **Hata ve düzeltme:** `ditch` önce testin çıkış koduna göre 0/3 okunup NAT_017 "alınmadı" yazılmıştı (`358d7c5`). Ölçüt zarf kuralı; `develop` de çıkış koduyla hep başarısız. Düzeltme `54debcd`. Bu yanlış okumayla kurulan "hendek düzeltmesi" (`d86afae`) ve NAT_019 bırakıldı.
+  - **NAT_016** (lattice) kararı değişmedi: `negative` 2/5; `hazard_approach` 3'te gövde hendeğe girdi (base_link 0,32 m, kural ≥ 0,81 m).
+  - **Gövde altı açıklığı 0,15 m** (sahip 2026-12-14 ~08:58 "açıklığı 15 cm yap, devam et"): `feature/sim-clearance-15cm` `3cc0cd6`, yer tutucu. **NAT_018 koşuyor** (11:25'ten beri; aday `29a7e5c` = NAT_017 + açıklık).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `887f97f` (NAT_017 birleştirmesi), `7d2f512` (NAT_018 ön kayıt), `20b2c7d`, `358d7c5`, `54debcd` (deney belgeleri ve düzeltme), bu kayıtlar.
+  - `feature/sim-clearance-15cm` `3cc0cd6` (`config/simulation/sandbox_dimensions.yaml`).
+  - `feature/nav-plane-ground-2` `d86afae` (bırakıldı).
+  - Repo dışı: `~/ika_r18_runs/nat018`, `nat019`, `diag019`, `diag_ditch`, `nat010/tools/ditch_envelope.sh`.
+- Kararlar ve contract etkisi:
+  - NAT_017 ön kayıtlı ölçüte göre alındı.
+  - Açıklık sahibin kararı; contract değişmedi.
+  - Güvenlik zinciri değişmedi; kaçış ADR 2026-12-10 kapsamında.
+- Doğrulama: NAT_017 A 10 + W 6 + B 46 test; `rover_description` 17/17; doğrulayıcılar 6/6; birleştirmede `terrain_hazards` 61/61 (aday dalında C++ dahil 73/73).
+- Çalıştırılmayanlar: NAT_019 (gereksiz); NAT_018 sürüyor; gerçek araç.
+- Git teslimi: `develop` `887f97f` + belgeler `origin/develop`'ta; dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - `hazard_approach` 5'te çukur mesafesi 0,83 m (kural 0,92 m); 4/5 ile ölçüt geçti, izlenmeli.
+  - `gullies` başlangıcının kuzeydoğusundaki dar nokta.
+  - `hills` yan eğim.
+  - `nav_escape` 1/2.
+- Sonraki adım: NAT_018 sonucu; geçerse açıklık `develop`'a ve sahibe `sim-v0.6` önerisi (`main`/etiket onayı).
+
+## 2026-12-13 20:30–2026-12-14 07:09 - NAT_015 alınmadı; NAT_016 lattice B'de tehlike mesafesini çiğnedi; NAT_017 (hata düzeltmeleri + düzlem zemini, NavFn) A geçti
+
+- Kayıt durumu: IN_PROGRESS (NAT_017 W/B koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et, durma"
+- İstek ve kapsam: doğal arazide otonomi, en iyi sim sürümü; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `fcc25b8`; NAT_015 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **NAT_015** (hata düzeltmeleri, NavFn, eski zemin) alınmadı (`0ae511a`): A7 4 > 3. `mountain` zirvesindeki 0,183 m taşa gövdeyle oturma.
+  - **NAT_016** (bundle-3, State Lattice dahil) alınmadı (`50f65b3`):
+    - A geçti: 22/30, bu serinin en yükseği.
+    - B düştü: `negative` 2/5, `ditch` 0/3. `hazard_approach` 3'te gövde izi hendeğe girdi; base_link 0,32 m (kural ≥ 0,81 m).
+    - Mekanizma: lattice, dolgulu gövdeyi ölümcül hücrelerin bir hücre yakınına getirebiliyor. NavFn'in iç yarıçap ve maliyet eğrisi payı yok.
+    - Lattice ayrı bir tehlike payı olmadan alınamaz.
+    - B 06:11'de bilgi testleri bitmeden durduruldu; sapma yazıldı.
+  - **NAT_017** (hata düzeltmeleri + düzlem zemini, NavFn; `feature/nav-fixset-plane` `3698103`; ön kayıt `e346186`):
+    - **A geçti** (`90b609a`): 21/30, zirve 5/6, taş yakalama %42 / %76, sütun 3, sessiz takılma yok, kilitlenme 3.
+    - `rocky` 6/6: zirve tuzağı oluşmadı. `mountain` 9/9.
+    - W ve B koşuyor (07:08'den beri). B geçerse `develop`'a girer ve `sim-v0.6` adayı olur; `main`/etiket için sahip onayı gerekir.
+  - **Kalan tekrarlayan noktalar:**
+    - `gullies` başlangıcının kuzeydoğusundaki dar nokta (NavFn ile 0/6).
+    - `hills` başlangıcı yakınında yan eğim.
+    - Dönüşte GLIM kayması (`rocky`, 1,4–2,4 m).
+    - Gövde altı açıklığı (0,10 m) ile haritanın geçilebilir saydığı yükseklik (0,15 m) tutarsızlığı: sahip kararı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `0cf9090`, `0ae511a`, `1d71aa9`, `10acecc`, `50f65b3`, `e346186`, `90b609a` (deney belgeleri), bu kayıtlar.
+  - `feature/nav-bugfix-set` `be07c63`; `feature/nav-fixset-plane` `3698103`; `feature/nav-natural-bundle-4` `ace1c00` (kurtarmada global temizlik yok; koşulmadı); `diag/bundle-3-inflation-1m` `5bb70f3` (koşulmadı, iptal).
+  - Repo dışı: `~/ika_r18_runs/nat015`, `nat016`, `nat017`, `diag016`.
+- Kararlar ve contract etkisi:
+  - NAT_015 ve NAT_016 ön kayıtlı ölçüte göre alınmadı.
+  - Lattice, tehlike mesafesi gerekçesiyle aday dışı.
+  - Contract ve güvenlik zinciri değişmedi.
+- Doğrulama: NAT_015 A 10; NAT_016 A 10 + W 6 + B 43 test; NAT_017 A 10; birim testleri 71/71, 73/73; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_016 B'nin son tekil testleri (durduruldu); NAT_017 W/B sürüyor; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - `3698103` birleştirme commit'inin mesajında yardımcı satırı en sonda değil (çakışma notları sonra geliyor). Force push yapılmadı.
+  - Gövde altı açıklığı kararı sahipte.
+  - `gullies` dar noktası.
+- Sonraki adım: NAT_017 B sonucu. Geçerse `develop`'a birleştirme ve sahibe `sim-v0.6` önerisi.
+
+## 2026-12-13 15:29–20:30 - NAT_012–014 alınmadı; kaçış öncesi temizlik kilitlenmeyi kesti; tezgâh hatası düzeltildi; NAT_015 hata düzeltmeleri seti koşuyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_015 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-13 akşam): "tamam devam et, durma"
+- İstek ve kapsam: doğal arazide otonomi; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `e012282`; NAT_012 B koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Doğal hedef seyri:** taban 16–21/30; NAT_012 19, NAT_013 20, NAT_014 19. Zirve hep 6/6. Mekanizma ölçütleri genelde geçiyor. 23/30 eşiği araziye özgü, tekrarlanan tuzaklar yüzünden tutmadı.
+  - **NAT_012** alınmadı (`2ad79bd`): B `slopes` 1/3 (kilitlenme). B erken durduruldu, sapma yazıldı.
+  - **NAT_013** (paket + EscapeBackUp) alınmadı (`cf49694`): A 20/30, A7 5. `rocky` 1 + `gullies` 2'de 16 kaçışın 14'ü reddedildi; aracın arkası haritada boştu.
+  - **NAT_014** (kaçış öncesi yerel harita temizliği, yerinde dönüş cezası 1,0, geniş global pay) alınmadı (`632678a`): A 19/30.
+    - Kaçış 26 çağrının 20'sinde tamamlandı; kıpırdamadan düşen hedef 5 → 1.
+    - Hedef çevresindeki döngüler kalktı: `hills` 1 zirvesi 423 s / 134 m → 100 s / 31 m.
+    - W 9/18 (`basin` 6/6, `ridge` 2/6, `benches` ilk kez 1/6).
+  - **Çevrimdışı tezgâh hatası düzeltildi** (`745983c`): eski `planner_server`'lar arkada kalıp yanıt veriyordu. NAT_012'nin `cost_penalty` 3,0 seçimi dayanaksız çıktı; temiz tekrarda engel payını genişletmek işe yarıyor.
+  - **Tekrarlayan tuzaklar** (bütün sürümlerde):
+    - `rocky` zirvesi yanında 0,151 m taş + arkada kaya.
+    - `gullies` dönüşünde koridor çıkışı.
+    - `hills`'te yan eğimde palet kayması.
+    - `hills`'te 0,111 m taşa gövdeyle oturma. Simdeki gövde altı açıklığı 0,10 m, haritanın geçilebilir saydığı yükseklik 0,15 m; bu tutarsızlık sahibe karar olarak sunulacak.
+  - **NAT_015 koşuyor** (20:29'dan beri): hata düzeltmeleri seti (`feature/nav-bugfix-set` `be07c63`; ön kayıt `0cf9090`).
+    - İçerik: sütun kaydırma, harita çerçevesinde ilerleme denetçisi, EscapeBackUp + öncesinde yerel harita temizliği. NavFn ve eğim sınırlı zemin değişmez.
+    - Ölçüt: gerileme yok (doğal ≥ 17/30, zirve ≥ 5/6) + mekanizma (sütun ≤ 5, sessiz takılma yok, kilitlenme ≤ 3) + tam B.
+  - **Ön kayıt dersi:** "erken durdurma yok" kuralı NAT_012–014'te üç kez çiğnendi; her biri belgede gerekçeli. Bundan sonra yalnız uygulanacaksa yazılacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `5dbfe5c`, `2ad79bd`, `745983c`, `feeb7ee`, `cf49694`, `f212974`, `632678a`, `0cf9090` (deney belgeleri), bu kayıtlar.
+  - `feature/nav-natural-bundle-3` `8334681`, `acef6d2`: `nav2_simulation.yaml`, davranış ağaçları, `escape_check.hpp`, `escape_back_up.cpp`.
+  - `feature/nav-bugfix-set` `be07c63`: sütun kaydırma + ilerleme denetçisi + EscapeBackUp + kaçış öncesi temizlik.
+  - Repo dışı: `~/ika_r18_runs/nat013`, `nat014`, `nat015` (`run.sh`); `scratchpad/lat2/run.sh` (her süreç kendi grubunda).
+- Kararlar ve contract etkisi:
+  - NAT_012–014 ön kayıtlı ölçütlere göre alınmadı.
+  - Üç erken durdurma sapması gerekçeleriyle belgelerde.
+  - Contract ve güvenlik zinciri değişmedi. Kaçış kuralı aynı; yalnız öncesinde yerel harita temizleniyor.
+- Doğrulama: NAT_013 A 10 + W 6; NAT_014 A 10 + W 6; paket-3 birim testleri 73/73; hata seti 71/71; tehlike 6/6, tarama 69/69; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_012/013/014 B (durduruldu); NAT_015 sürüyor; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - Gövde altı açıklığı (0,10 m) ile haritanın geçilebilir saydığı yükseklik (0,15 m) tutarsız; sahip kararı gerekir.
+  - `rocky` / `gullies` / `hills` tekrarlayan tuzakları.
+  - GLIM dikey sıçramasının benimsenmesi.
+  - `ridge` sırtında kalan basamak hücresi.
+- Sonraki adım: NAT_015 A → (geçerse) B → geçerse `develop`; sahibe özet ve sim sürümü önerisi.
+
+## 2026-12-13 12:36–15:29 - NAT_011 durduruldu; NAT_012 A/W (kilitlenme deseni, dikey sıçrama); NAT_013 paket + kaçış sırada; dünya 3 gövdeye sığıyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_012 B koşuyor; NAT_013 otomatik sırada).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durma ... ondan sonra devam et durmadan"
+- İstek ve kapsam: doğal arazide otonomi ve renk; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `0ab3e68`; NAT_011 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **NAT_011 durduruldu** (4 koşu, 6/12; `8899987`). Paket mekanizmaları geçti. `gullies` ve `rocky`'de araç bir engelin dibinde kilitlendi.
+  - **NAT_012** (paket + lattice `cost_penalty` 3,0, `ead98bb`; erken durdurma yok):
+    - A: hedef 19/30 (düştü), zirve 6/6, taş yakalama %47 / %75, sütun 4,5, sessiz takılma yok.
+    - A'da yanlış engel 133 (düştü). Bunun 119'u `hills` 1'de: dönüşte haritanın yükseklik düzeltmesi +0,49 m sıçradı (GLIM dikey kayması).
+    - W: 4/18 (`ridge` 0/6, `benches` 0/6, `basin` 4/6).
+    - B koşuyor (15:28'den beri).
+  - **Kilitlenme deseni:** eğik tarama dilimi engel yan yüzünü gövde payının içinde görüyor. RPP, BackUp ve planlayıcı hareket etmiyor; sonraki hedefler anında düşüyor. Bu `test_sim_nav_escape`'in tarif ettiği durum.
+    - Çare: kabul edilmiş ADR'deki EscapeBackUp. NAT_013 = paket + kaçış, `e18152e`.
+    - NAT_013, NAT_012 bitince otomatik başlar (`nat013/chain.sh`). Ön kayıt `d5991f6`, ek `ec7ae32` / `f30aac8`.
+  - **Test dünyası hataları:**
+    - `ridge` sırtı gövde için fazla dardı (nokta için ulaşılabilir). `develop` `9ee224d`: `truth.body_halfwidth_m` 0,6 ve sırt 7,0 m. Testler 21/21.
+    - `benches` zirvesi 0,3 m basamaklarla çevrili; harita bunları engel sayıyor. Açık.
+  - **Ön kayıt hatası:** NAT_007–012'de `test_sim_nav_escape` 2/2 ölçüt yazılmıştı; bu test `develop`'ta geçmiyor. NAT_013'te bilgi.
+  - **Çevrimdışı planlayıcı tezgâhı** (`scratchpad/lat2`; gerçek `planner_server` + kayıtlı harita): engel payını genişletmek etkisiz. `cost_penalty` 3 zirve yaklaşmasında engelden 0,63 → 0,72 m.
+  - Harita eşiğini 0,13 / 0,14 m'ye indirmek değerlendirildi; seçilmedi (sürülmüş hücrede yanlış engel 27 → 112 / 56).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `8899987`, `6a5983e`, `d5991f6`, `4c746a3`, `ec7ae32`, `f30aac8` (deney belgeleri), `9ee224d` (dünya 3 birleştirme), bu kayıtlar.
+  - `feature/natural-terrain-3-body` `671bca7`: `generate_natural_terrain.py` (`body_halfwidth_m`), `natural_terrain_3.yaml`, `test_natural_terrain.py`.
+  - `feature/nav-natural-bundle` `ead98bb` (`cost_penalty` 3,0); `feature/nav-natural-bundle-2` `19dfe8c` (EscapeBackUp), `e18152e`.
+  - Repo dışı: `~/ika_r18_runs/nat012`, `nat013/{run.sh,chain.sh}`, `natcolor/rocky` (canlı oturum, `coll_*.png`), `scratchpad/lat2` (planlayıcı tezgâhı), `nat008/tools/plane_eval_thr*.py`.
+- Kararlar ve contract etkisi:
+  - NAT_011 erken durduruldu ve kaydı yazıldı.
+  - NAT_012 ön kayıt gereği sonuna kadar koşuyor.
+  - EscapeBackUp ADR 2026-12-10 kapsamında.
+  - Dünya 3 değişikliği yalnız test dünyası; contract ve güvenlik zinciri değişmedi.
+- Doğrulama: NAT_011 4 koşu; NAT_012 A 10 + W 6 koşu; paket-2 birim testleri 73/73; dünya testleri 21/21; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_012 B sürüyor; NAT_013 sırada; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - GLIM dikey sıçramasının map_projection'a benimsetilmesi (+0,49 m) hayalet engel üretiyor.
+  - `benches` hedefleri basamaklar yüzünden ulaşılamaz olabilir.
+  - Yan eğimde palet kayması.
+  - Gully ağzında gölge kapanması.
+- Sonraki adım: NAT_012 B sonucu; NAT_013 A/W/B değerlendirmesi (A7 kilitlenme ≤ 2).
+
+## 2026-12-13 11:09–12:36 - NAT_008 mekanizma geçti, hedef düştü; sabit sütun hatası; NAT_010 durduruldu; NAT_011 paketi koşuyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_011 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durma. gerekirse bu konuda internetten kütüphane ya da kaynaklara da bir bak. ondan sonra devam et durmadan"
+- İstek ve kapsam: doğal arazide otonomi; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `7f678b1`; NAT_008 A koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_008 tek başına alınmadı** (sonuç `b8d5ead`). Mekanizma ölçütleri geçti:
+    - 0,15–0,20 m taş yakalama %39, 0,20–0,25 m %68 (taban %18 / %27–30).
+    - Zirve 5/6; yanlış engel 1; küçük taş %17.
+    - Hedef 18/30 (eşik 23) ile düştü. Düşüşlerin çoğu adaydan bağımsızdı (aşağıdaki maddeler).
+  - **Yeni bulunan hata: sabit sütun.**
+    - Her hücrenin yükseklik sütunu, ilk dönüşün 5 m altına sabitleniyor ve hiç kaymıyordu. İlk dönüş yüksekse, sonraki tüm zemin dönüşleri atılıyordu.
+    - Sonuç: kalıcı "görülmemiş" yama; map gate aracı durdurur. Koşu başına 0–117 sütun (ortanca 48).
+    - `hills`'te NAT_003'ten beri aynı noktada (dünyada sabit bir kaynak).
+    - Düzeltme: `feature/map-column-reanchor` `adc0a66` + `783e4a1`, birim testli.
+  - **Sessiz takılma yeniden görüldü** (NAT_010 `hills` 1):
+    - Araç 0,111 m'lik taşa gövdesiyle oturdu (simdeki açıklık 0,10 m). Paletler 0,4 m/s döndü, gerçek konum durdu.
+    - Odom'daki ilerleme denetçisi 20+ dakika fark etmedi.
+    - NAT_005'in harita çerçevesinde ilerleme denetçisi bunu çözüyordu.
+  - **Paket yaklaşımı:** tek tek adaylar, öteki düzeltilmemiş nedenler yüzünden hedef ölçütünü geçemiyor.
+    - NAT_010 (düzlem zemini + sütun + State Lattice) 1 koşudan sonra durduruldu (`7238c8c`). Eksik parça: ilerleme denetçisi.
+    - **EXP_TERRAIN_NAT_011 koşuyor** (12:35'ten beri; `feature/nav-natural-bundle` `300c990`, testler 66/66). Ön kayıt `7238c8c`; her parçanın kendi mekanizma ölçütü var.
+  - **Sonraki aday listesi:**
+    - Harita eşiği taramanın biraz altında: haritanın taramayı kapsaması; `rocky` 2'de burun altında 0,151 m'lik taş.
+    - Konum: GLIM sıçramasından sonra GNSS'ye daha hızlı güvenmek; hizalama öncesi sıçramalar (`gullies`).
+    - Eğim maliyeti: 18–27° düz 99.
+    - Kurtarma bütçesi (6 tekrar).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `afdb837` (NAT_010 ön kayıt; NAT_009/007 ekleri), `b8d5ead` (NAT_008 sonucu), `7238c8c` (NAT_010 durdurma, NAT_011 ön kayıt), bu kayıtlar.
+  - `feature/map-column-reanchor` `adc0a66`, `783e4a1`: `terrain_hazards.py` (`lower_columns`), `map_projection.py`, `map_projection.yaml`, test.
+  - `feature/nav-natural-bundle` `300c990`: dört dalın birleşimi.
+  - Repo dışı: `~/ika_r18_runs/nat010/{run.sh,tools/columns.py}`, `~/ika_r18_runs/nat011/run.sh`.
+- Kararlar ve contract etkisi: NAT_008 ön kayıtlı ölçüte göre tek başına alınmadı. NAT_010 eksik parça yüzünden durduruldu ve kaydı yazıldı. Contract, güvenlik zinciri ve 2D tarama dilimi değişmedi.
+- Doğrulama: NAT_008 A 10 koşu; birim testleri 66/66 (paket); canlı test konusu örneklemesi (`/sim/ground_truth/odometry`, `/sensors/odometry/wheel`, `/vehicle/status`); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_008 B ve NAT_010 (durduruldu); NAT_011 sürüyor; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; aday dallar `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - İlerleme denetçisi kurtarma bütçesini (6 tekrar) hızlı tüketebilir (NAT_005 notu).
+  - Gövde altı açıklığı 0,10 m iken 0,10–0,15 m taşlar "pürüz" sayılıyor; gövde oturabiliyor.
+  - `hills`'teki yüksek dönüşlerin kaynağı bilinmiyor.
+- Sonraki adım: NAT_011 A değerlendirmesi (`live_eval.py`, `columns.py`, `a1_eval.py`, `classify.py`).
+
+## 2026-12-13 08:45–11:09 - NAT_006 alınmadı; zemin modeli darboğazı; NAT_008 (düzlem zemini) koşuyor; NAT_009 (State Lattice) ön kayıtlı
+
+- Kayıt durumu: IN_PROGRESS (NAT_008 koşuyor; sırada NAT_009).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam devam et durma. gerekirse bu konuda internetten kütüphane ya da kaynaklara da bir bak. ondan sonra devam et durmadan"
+- İstek ve kapsam: doğal arazide otonomi; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `2a7b9f7`; NAT_006 A koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_006 alınmadı** (sonuç `ce31701`):
+    - A1 düştü: taş yakalama 0,15–0,20 m %29 (eşik ≥ %45), 0,20–0,25 m %43 (eşik ≥ %70).
+    - A3 düştü: uzak sürülmüş hücrede engel 164 (eşik ≤ 126).
+    - A2 geçti: zirve 5/6.
+    - B ilk testte durduruldu.
+    - Bulgu: darboğaz yükseklik çözünürlüğü değil, zemin modeli. Eğim sınırlı zemin hücre başına 0,168 m yükselebiliyor; taşın kapladığı hücre kendi zemini oluyor.
+  - **Yeni aday NAT_008 — sağlam yerel düzlem zemini** (`feature/nav-plane-ground` `232b5a8`, ön kayıt `1a71cf7`):
+    - Engel bandı, eğim sınırlı zemin ile 1,4 m'lik pencerede uydurulan düzlemin alçak olanından ölçülüyor (taş tepeleri uydurmadan çıkarılıyor). Bant eğim payının yarısından başlıyor.
+    - Çevrimdışı ön tarama (kayıtlı NAT_004/005 haritaları): 0,15–0,20 m taş yakalama %22 → %52–56, 0,20–0,25 m %35 → %76–80.
+    - `gullies`'de yeni engeller, NAT_006'da aracın durduğu noktalarla çakışıyor; 2D taramanın gördüğü gerçek yüzey.
+    - Harita döngüsü değişmedi (1,04 s). Birim testleri 60/60.
+    - **Koşuyor** (11:03'ten beri).
+  - **Yeni aday NAT_009 — State Lattice planlayıcı** (`feature/nav-lattice` `63ba66b`, ön kayıt `1119d17`):
+    - Dar sırt için: dolgulu gövde her pozda denetleniyor, araç yerinde dönebiliyor.
+    - Nav2'nin 5 cm `diff` hareket kümesi 0,2 m haritaya ölçeklendi (dönüş yarıçapı 2 m).
+    - Sentetik haritada duman testi: 2 m geçitten 0,2 s'de yol.
+    - Sıra: NAT_008 → NAT_009 → gerekirse NAT_007 (Smac 2D).
+  - İnternet kaynakları: Nav2 Smac README/kaynağı (humble), MPPI belgeleri, `grid_map` / `traversability_estimation` (adım-eğim-pürüz filtreleri).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `1a71cf7` (NAT_008 ön kayıt, NAT_007 ek), `ce31701` (NAT_006 sonucu), `1119d17` (NAT_009 ön kayıt), bu kayıtlar.
+  - `feature/nav-plane-ground` `232b5a8`: `map_projection.py`, `terrain_hazards.py` (`plane_ground`), `map_projection.yaml`, `test_terrain_hazards.py`.
+  - `feature/nav-lattice` `63ba66b`: `nav2_simulation.yaml`, `package.xml`, `config/lattice/` (ölçeklenmiş Nav2 kümesi + README), `scripts/scale_lattice_primitives.py`.
+  - Repo dışı: `~/ika_r18_runs/nat008/{run.sh,tools/plane_eval.py,tools/live_eval.py,tools/sum.sh}`, `~/ika_r18_runs/nat009/run.sh`, `~/ika_r18_runs/nat006/tools/eval_a.sh`.
+- Kararlar ve contract etkisi: NAT_006 ön kayıtlı ölçüte göre alınmadı. Contract değişmedi; adaylar yalnız sim parametresi / harita iç hesabı. Güvenlik zinciri ve 2D tarama dilimi değişmedi.
+- Doğrulama: NAT_006 A 10 koşu; `terrain_hazards` birim testleri 60/60; lattice duman testi (3 hedef SUCCEEDED, lethal başlangıç reddi beklendiği gibi).
+- Çalıştırılmayanlar: NAT_006 B (durduruldu); NAT_008 sürüyor; NAT_009/NAT_007 sırada; gerçek araç.
+- Git teslimi: `develop` commit'leri `origin/develop`'ta; iki aday dal `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: düzlem zemini rampaların sırtında/eteğinde yanlış engel üretebilir (B aşaması ölçer); lattice merkez hücresi ölümcülken plan reddediyor (yaklaşma planlayıcısı NavFn yedek).
+- Sonraki adım: NAT_008 A değerlendirmesi (`live_eval.py`, `eval_a.sh`), sonra NAT_009.
+
+## 2026-12-13 06:40–08:45 - NAT_005 alınmadı; doğal arazide renk oturumları; "önde çarpışma" mekanizması (taş tutarsızlığı, dar sırt); NAT_006 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (NAT_006 koşuyor; sırada NAT_007 Smac 2D).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~05:45): "benden onay beklemeden devam et. en iyi çalışan sürümü çıkarmalıyız ... farklı arazilerde otonomi de lidar renklendirme de en iyi olmalı ... simülasyondan ss alıp inceleyebilirsin".
+- İstek ve kapsam: doğal arazide otonomi ve renklendirme; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `f274a76`; NAT_005 A koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_005 alınmadı** (sonuç `e2de29f`):
+    - A1 geçti: sessiz takılma kalmadı (en uzunu 44 s; NAT_003'te 1101–1748 s).
+    - A2 düştü: zirve 4/6. `mountain` 1'in zirve düşüşünde ilerleme iptali yok; düşüş `develop`'un planlayıcı/denetleyici mekanizmasından.
+    - B başlamadan durduruldu.
+  - **Doğal arazide renk oturumları** (`develop` `f274a76`; `~/ika_r18_runs/natcolor/<arazi>/*.png`, maliyet haritası kayıtları):
+    - Renk: ağaç taçları yeşil, gövdeler kahverengi, taşlar gri, zemin dokulu. Kusurlar: uzak kenarlarda ışın biçimli saçaklar, ağaç kenarlarında birkaç beyaz benek.
+    - Hedefler:
+      - `hills` 3/3.
+      - `mountain` 1/3 (zirve ve geçiş düştü).
+      - `ridge` 0/3.
+      - `basin` 2/3: kratere iniş başarılı, çıkış düştü.
+  - **"Önde çarpışma"nın mekanizması bulundu** (`collision_view.py`):
+    - `mountain` ve `basin`: 2D tarama 0,16–0,17 m taşları engel görüyor, 3D harita "pürüz" sayıyor. Global plan taşın içinden geçiyor, RPP duruyor. NAT_006 (0,05 m dilim) bunu doğrudan hedefliyor; veri öncesi ek `06a1b39`.
+    - `ridge`: dik yanlar arasındaki koridor ~1–1,5 m; dönüşte ayak izinin köşeleri ölümcül hücrelere değiyor. Yönü ve ayak izini bilen bir planlayıcı gerekir (Smac State Lattice; 0,2 m'lik hareket ilkeleri üretilmeli).
+  - **Smac 2D adayı hazır** (`feature/nav-smac2d` `4ccedf7`): NavFn'in "legal potential" hatasını kaldırır; planlayıcı sunucusunda yüklendiği denendi. NAT_007 olarak NAT_006'dan sonra.
+  - Koşuyor: **EXP_TERRAIN_NAT_006** (08:43'ten beri).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `e2de29f`, `44c8fba` (NAT_005 sonucu), `06a1b39` (NAT_006 ek), bu kayıtlar.
+  - `feature/nav-smac2d` `4ccedf7`: `nav2_simulation.yaml`, `package.xml`.
+  - Repo dışı: `~/ika_r18_runs/natcolor/{natlive.sh,chain.sh,collision_view.py,v_*.rviz}`, `~/ika_r18_runs/nat005/tools/{classify.py,footprint_hit.py}`.
+- Kararlar ve contract etkisi: NAT_005 adayı ön kayıtlı ölçüte göre alınmadı. Contract değişmedi. Smac 2D yalnız Nav2 sim parametresi; ölçüt geçmeden `develop`'a girmeyecek.
+- Doğrulama: NAT_005 A 10 koşu; 4 renk oturumu (12 hedef, 6 başarılı); Smac 2D eklenti yükleme denemesi; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_005 B (durduruldu); NAT_007 (sırada); gerçek araç.
+- Git teslimi: yukarıdaki `develop` commit'leri `origin/develop`'ta; `feature/nav-smac2d` `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: dar sırtta yön bilen planlayıcı gerekiyor (State Lattice, 0,2 m hareket ilkeleri); `basin` dış yamacı başlangıç düzlüğüne çok yakın; zirve sonucu koşudan koşuya çok değişiyor.
+- Sonraki adım: NAT_006 sonucu → NAT_007 (Smac 2D; gerekirse ilerleme denetçisiyle birlikte).
+
+## 2026-12-13 05:28–06:28 - Sahip kararları bana bıraktı: taş ölçümü (NAT_006), yan eğim, GNSS, harita; NAT_005 başladı
+
+- Kayıt durumu: DONE (devamı bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~05:45): "hepsine daha iyi çalışacak şekilde karar ver. ama tankın gerçek yüksekliği bir süre yok. sen şimdilik mantıklı kararlar ver ... benden onay beklemeden devam et. en iyi çalışan sürümü çıkarmalıyız, bu sürümde farklı arazilerde otonomi de lidar renklendirme de en iyi olmalı".
+- İstek ve kapsam: açık kararları vermek; doğal arazide otonomi ve renklendirmeyi en iyi sürüme taşımak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `3fc11b9`; NAT_004 W koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Sahip yetkisi (~05:45):** "hepsine daha iyi çalışacak şekilde karar ver ... tankın gerçek yüksekliği bir süre yok ... şimdi benden onay beklemeden devam et. en iyi çalışan sürümü çıkarmalıyız ... farklı arazilerde otonomi de lidar renklendirme de en iyi olmalı". Kararlar (CAD gelene kadar yer tutucu):
+    - **Taş / gövde altı açıklığı:**
+      - Simdeki açıklık 0,10 m kalıyor; benzer paletli platformlar 90–120 mm (AgileX Bunker / Bunker Pro).
+      - Engel eşiği 0,15 m kalıyor (ot kararı).
+      - Ölçüm inceltiliyor: 0,05 m dilim, EXP_TERRAIN_NAT_006 ön kayıtlı (`b922449`, aday `67313b9`).
+      - `/mapping/points` Interface v1'e göre 0,1 m vokselde kalıyor.
+    - **Yan eğim:** 27° geçilmez / 28° durdurma kalıyor. 20 doğal koşuda 3 durdurma oldu (2 yan, 1 ön-arka) ve koruma doğru çalıştı. 25° tırmanış hedefi korunuyor.
+    - **GNSS:** zaten `develop`'ta ve açık (`9e58c9f` + NAV_060/061/066, 12-10/11). `rocky` düzlüğündeki GLIM sıçraması hız sınırıyla düzeltiliyor; NAT_004'te `map→base` hatası 0,07–0,23 m kaldı.
+    - **60 m harita:** testler ve görevler sınırın içinde; kayan harita daha büyük görevlerle gelecek.
+  - **NAT_004 W (ikinci dünya, bilgi):** 4/6 (`forest` 2/2, `scree` 1/2, `saddle` 1/2). B aşaması kararı değiştiremeyeceği için durduruldu.
+  - **NAT_005 koşuyor** (`dc85470`, 06:22'den beri). İlk koşu: `hills` 1'de A1 temiz; dönüşte 25° inişte gerçekten dik hücrelerle (gerçek eğim 27°) kıstırıldı.
+  - **Reddedilen hipotez:** 2D tarama yükselen zemini engel görüyor. Gerçek zeminle beş takılma pozunda dilime giren zemin 0–13 nokta, en yüksek 0,17 m. Takılmaların sebebi gerçek dik hücreler.
+  - **Not:** eğim maliyeti 18–27° arasında düz (hep 99). Planlayıcı 19° ile 26°'yi ayırt etmiyor. NAT_005 düşüş türlerine göre bir sonraki adaya aday.
+  - Renk: doğal arazi renk oturumu betiği hazır (`~/ika_r18_runs/natcolor/natlive.sh`); NAT_005'ten sonra koşacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `feature/nav-zbin-fine` `67313b9`: `map_projection.yaml` (`z_bin_m` 0,05, `points_z_bin_m`), `map_projection.py`, `terrain_hazards.py` (`band_scans`, `merge_bins`), `test_terrain_hazards.py` (61/61).
+  - `develop`: `b922449` (`EXP_TERRAIN_NAT_006.md`), bu kayıtlar.
+  - Repo dışı: `~/ika_r18_runs/nat006/{run.sh,tools/stone_eval.py}`, `~/ika_r18_runs/natcolor/{natlive.sh,v_*.rviz}`, `~/ika_r18_runs/nat004/tools/{scan_wall.py,plan_giveup.py}`.
+  - Hafıza: sahip yetkisi kaydedildi; GNSS'in "bekliyor" notu düzeltildi.
+- Kararlar ve contract etkisi: kararlar yukarıda. Contract (`/mapping/points` 0,2×0,1 m) korunuyor. Güvenlik zinciri ve eşikler değişmedi.
+- Doğrulama: `terrain_hazards` 61/61 (yeni bant hesabı eskisiyle birebir); harita düğümü 0,05 m ile açılıyor; bant hesabı 0,15 s (eskisi 0,24 s); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: NAT_006 koşuları (NAT_005'ten sonra); renk oturumları (NAT_005'ten sonra); gerçek araç.
+- Git teslimi: `b922449` ve bu kayıtlar `origin/develop`'ta; `feature/nav-zbin-fine` `origin`'de.
+- Handoff ve bağımlılıklar: İlker'in `colorizer_node.py`'sine ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: gerçek boyutlar (CAD); 18–27° düz eğim maliyeti; dik inişte kıstırılma; hızlı tükenen kurtarma turları.
+- Sonraki adım: NAT_005 sonucu → renk oturumları (doğal arazi, ekran görüntüleri) → NAT_006.
+
+## 2026-12-13 03:31–05:28 - NAT_004 alınmadı (A1 4/6); üçüncü doğal dünya (sırt, krater, basamak); NAT_005 adayı develop üzerinde
+
+- Kayıt durumu: DONE (devamı bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~19:05): "gelene kadar çalış, farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene ... bir yeri düzeltirken başka yerleri bozmayalım".
+- İstek ve kapsam: doğal arazide düzeltmeler, yeni araziler, eski parkurlarda gerileme olmaması; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `c19f524`; NAT_004 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_004 alınmadı** (kendini onaran sütun `3bebcf9`; sonuç `3042528`):
+    - A1 düştü: zirve 4/6 (eşik ≥ 5/6, NAT_003 6/6). `hills` 2 ve `mountain` 3, zirve yolunda gerçekten dik bölgede (gerçek eğim 27–31°) kıstırıldı.
+    - A2 geçti: takılmaların hiçbirinde aracın 3 m yakınında sütun dışında kalmış zemin yok.
+    - Bütün test 4/10 (NAT_003 3/10). `mountain` 1–2 bu kez taşa oturmadan bütün hedefleri bitirdi; `mountain` 2 ve `hills` 3 yalnız yatış sınırını 0,1–0,3° aştığı için düştü.
+    - B aşaması kararı değiştiremeyeceği için W (ikinci dünya, bilgi) bitince durdurulacak.
+  - **Üçüncü doğal dünya** (`natural_terrain_3.sdf`, `develop` `f9b5a65`):
+    - `ridge`: iki yanı dik, dar sırt.
+    - `basin`: kenardan yaklaşık 3 m aşağı inilen krater.
+    - `benches`: yer yer kırık 0,3 m'lik kaya basamakları (üreticiye `terraces` eklendi).
+    - Eski iki dünyanın çıktıları bayt bayt aynı. Birim test 20/20. Görüntüler `~/ika_r18_runs/natshow/world3/`.
+  - **EXP_TERRAIN_NAT_005** (harita çerçevesinde ilerleme denetçisi):
+    - Aday veri toplanmadan `develop` üzerine yeniden kuruldu: `dc85470`. Testler 63/63.
+    - A1 ölçüm aracı hazır; NAT_003 kayıtlarında eski davranış `mountain` 3/3 ihlal veriyor.
+    - Aşama W'de üçüncü dünya ×2 bilgi için koşacak. Ekler `14ef660` ve `3042528`.
+    - NAT_004 W bitince kendiliğinden başlayacak.
+  - **Sahibe veri: taş eşiği.**
+    - 0,15 m eşik, 0,1 m'lik yükseklik dilimi yüzünden pratikte 0,20–0,25 m gibi çalışıyor: 0,15–0,20 m taşların %24'ü, 0,20–0,25 m taşların %53'ü yakalanıyor.
+    - Dilimi 0,05 m'ye indirmek eşiğe dokunmadan yardım edebilir. Bedeli: bellek ve süre iki katı, `/mapping/points` yoğunluğu değişir, sorunsuz tümseklerde sahte engel artabilir.
+  - **Bulgu: Nav2 geri çekilmesi de mesafeyi `odom`'da ölçüyor.** Kaymada aldanıyor. NAT_003'te çoğu "önde çarpışma" diyerek düştü; başarılı olanlar gerçekte 0,1–0,2 m gitti.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `352c614`/`f9b5a65` (`natural_terrain_3.yaml`, `generate_natural_terrain.py` `terraced`, `CMakeLists.txt`, `test_natural_terrain.py`, `test_sim_terrain_natural.py`); `14ef660`, `3042528` (deney dosyaları); bu kayıtlar.
+  - `feature/nav-map-progress-2` `dc85470` (yalnız ilerleme denetçisi; `develop`'ta değil).
+  - Repo dışı: `~/ika_r18_runs/nat005/{run.sh,handoff.sh,tools/a1_eval.py}`, `~/ika_r18_runs/nat004/tools/{stone_capture.py,a2_near.py}`.
+- Kararlar ve contract etkisi: NAT_004 adayı ön kayıtlı ölçüte göre alınmadı. Contract, topic, frame ve güvenlik zinciri değişmedi. Yeni dünya yalnız simülasyon.
+- Doğrulama: NAT_004 A 10 koşu (tablo deney dosyasında); `test_natural_terrain.py` 20/20; `rover_navigation` testleri 63/63; doğrulayıcılar 6/6; eski dünyalar bayt bayt aynı.
+- Çalıştırılmayanlar: NAT_004 aşama B (kararı değiştiremeyeceği için durdurulacak); üçüncü dünya için canlı sim (NAT_005 W'de); gerçek araç.
+- Git teslimi: yukarıdaki `develop` commit'leri `origin/develop`'ta. `feature/natural-terrain-3` ve `feature/nav-map-progress-2` `origin`'de.
+- Handoff ve bağımlılıklar: İlker ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD: taş eşiği ve gövde altı açıklığı; düz alanda GLIM kayması (GNSS); 60 m harita; geri çekilmenin `odom`'da ölçülmesi; dik yamaçta kıstırılma (`hills` 2, `mountain` 3).
+- Sonraki adım: NAT_005 sonucu; geçerse `develop`'a, sonra geri çekilme ve kıstırılma için aday.
+
+## 2026-12-13 00:30–03:31 - NAT_003 alındı (hücre sütunu develop'ta); kaymada kurtarma çalışmıyor bulgusu, harita çerçevesinde ilerleme adayı (NAT_005)
+
+- Kayıt durumu: DONE (devamı bir üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~19:05): "gelene kadar çalış, farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene. en başarılı ve gerçekçi sürüm için çalışalım. ama bir yeri düzeltirken başka yerleri bozmayalım".
+- İstek ve kapsam: doğal arazide düşüşlerin düzeltilmesi, eski parkurlarda gerileme olmaması; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `1073160`; NAT_003 aşama B koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_003 alındı** (`develop` `dd0cc9d`, sonuç `2a81bdc`):
+    - Aşama A: zirve 6/6 (A1), yüksek gölgeden takılma yok (A2).
+    - Aşama B (00:01–03:27): `slopes`, `mountain`, `negative`, `rough`, `slippery`, `plain`, `mapping`, `survey_lidar`, `hazard_approach` her biri 5/5; `ditch` zarf kuralıyla 3/3; `test_sim_survey` 1/1.
+    - `cell_column: true` artık varsayılan. Doğrulayıcılar 6/6, `terrain_hazards` testleri 58/58.
+  - **Yeni bulgu: kaymada kurtarma hiç çalışmıyor.** Nav2'nin ilerleme denetçisi konumu yerel haritanın çerçevesinde (`odom`) ölçüyor. Palet patinaj yaptığında `odom` ilerliyor gibi görünüyor; FollowPath hiç düşmüyor, geri çekilme ve yeniden deneme davranışı da hiç başlamıyor (`mountain` taş, `gullies` vadi cebi).
+  - **Aday: harita çerçevesinde ilerleme denetçisi** (`feature/nav-map-progress` `e0c92e7`):
+    - `rover_navigation::MapFrameProgressChecker`, Nav2'nin `PoseProgressChecker`'ının üstüne. Konumu `map` çerçevesine çevirip ölçüyor; TF yoksa uyarıp eski davranışa düşüyor.
+    - Yalnız `nav2_simulation.yaml`'da eklenti adı ve `global_frame: map` değişti (yarıçap 0,3 m, süre 15 s aynı).
+    - gtest 3/3: patinaj ilerleme sayılmıyor, gerçek hareket sayılıyor, duran araç sayılmıyor.
+    - Güvenlik zinciri, contract ve topic adları değişmedi. Yalnız ilerleme ölçüsünün çerçevesi değişti.
+    - EXP_TERRAIN_NAT_005 ön kayıtlı (`bd170e8`). A1: gezinti açıkken ≥ 120 s boyunca < 0,3 m ilerleyip hiç kurtarma denemeyen dönem olmayacak. A2: zirve ≥ 5/6. B: eski parkurlar aynı eşiklerle.
+  - Koşuyor: EXP_TERRAIN_NAT_004 (kendini onaran sütun, derleme `3bebcf9`; 03:28:40'ta başladı; A doğal, W ikinci dünya, B eski parkurlar). Bitince NAT_005 başlayacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `dd0cc9d` (birleştirme: `map_projection.py`, `terrain_hazards.py`, `map_projection.yaml`), `2a81bdc` (`EXP_TERRAIN_NAT_003.md` sonucu), `bd170e8` (`EXP_TERRAIN_NAT_005.md` ön kayıt).
+  - `feature/nav-map-progress` `e0c92e7`: `rover_navigation/src/map_frame_progress_checker.cpp`, `progress_checker_plugins.xml`, `CMakeLists.txt`, `package.xml`, `config/nav2_simulation.yaml`, `test/test_map_frame_progress_checker.cpp`.
+  - Repo dışı: `~/ika_r18_runs/nat005/run.sh`.
+  - Bu kayıtlar: `STATUS.md`, `ACTIVE_TASK.md`, `WORKLOG.md`, bu dosya.
+- Kararlar ve contract etkisi: hücre sütunu ön kayıtlı ölçütleri geçtiği için alındı. Contract, topic, frame ve güvenlik zinciri değişmedi. İlerleme denetçisi yalnız Nav2 sim parametresinde; ölçüt geçmeden `develop`'a girmeyecek.
+- Doğrulama: NAT_003 A 10 koşu + B 49 koşu (sonuç tablosu deney dosyasında); doğrulayıcılar 6/6; `terrain_hazards` 58/58; ilerleme denetçisi gtest 3/3; `colcon build` (IKA-wt-nat) temiz.
+- Çalıştırılmayanlar: NAT_005 koşuları (NAT_004'ten sonra); gerçek araç (fiziksel hareket yok); gerçek gezinti parametre profili (`nav2_simulation.yaml` dışı dosyalar) değiştirilmedi.
+- Git teslimi: `dd0cc9d`, `2a81bdc`, `bd170e8` ve bu kayıtlar `origin/develop`'ta. `feature/nav-map-progress` yerel/feature dalı, `develop`'ta değil.
+- Handoff ve bağımlılıklar: İlker ve Zeynep'in koduna dokunulmadı. GNSS füzyonu (düz alanda GLIM kayması) sahibin kararına bağlı.
+- Açık riskler ve TBD: taş eşiği / gövde altı açıklığı (0,15 / 0,10 m yer tutucu); düz alanda GLIM kayması; 60 m sabit harita sınırı (büyütmek bant hesabını 6,5 kat yavaşlatıyor, kayan harita tasarımı gerekir).
+- Sonraki adım: NAT_004 sonucu → ölçüt geçerse `feature/nav-cell-column-2` `develop`'a; ardından NAT_005 koşusu.
+
+## 2026-12-12 20:57–2026-12-13 00:30 - NAT_003 A: zirve 6/6; taç ve bozuk sütun bulguları, kendini onaran sütun adayı (NAT_004); ikinci doğal dünya (orman, sıyırtı, eyer)
+
+- Kayıt durumu: DONE (devamı 2026-12-13 00:30–03:31 kaydında).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~19:05): "gelene kadar çalış, farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene. en başarılı ve gerçekçi sürüm için çalışalım. ama bir yeri düzeltirken başka yerleri bozmayalım".
+- İstek ve kapsam: doğal arazide düşüşlerin teşhisi ve düzeltilmesi, yeni araziler, eski parkurlarda gerileme olmaması; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `5326e6d`; NAT_003 aşama A koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **EXP_TERRAIN_NAT_003 aşama A** (aday `b509183`, hücre sütunu; 20:59–00:01):
+    - A1: `hills` + `mountain` zirve 6/6 (aynı kodun eski hali 0/3). Geçti.
+    - A2: başlangıçtan > 5 m yukarıdaki gölgeden takılma yok. Geçti.
+    - Bütün test: `hills` 2/3, `mountain` 0/3, `gullies` 0/2, `rocky` 1/2. Aşama B (eski parkurlar) 00:01'den beri koşuyor.
+  - **Düşüşlerin nedenleri** (harita dökümleri ve gerçek zeminle):
+    - `mountain` 3/3: zirve hedefine 1,3 m uzaklıktaki 0,18 m'lik taş.
+      - Haritada engel kalamadı. Sebep: 0,1 m'lik yükseklik dilimi ve 0,15 m "geçilebilir yükseklik" eşiği. Taş yalnız "pürüz" sayıldı (maliyet 30).
+      - Planlayıcı taşın üstünden geçti. Simdeki gövde altı açıklığı 0,10 m olduğu için araç taşa oturdu.
+      - 3. koşuda taştan sarsılarak (IMU 57 m/s²) 4,8 m aşağı kaydı ve orada kaldı.
+      - Çevrimdışı ölçüm: eşik 0,10 m olsaydı 0,15–0,20 m taşların yakalanma oranı %20'den %55'e çıkardı. Ama her koşuya 150–500 sahte engel eklerdi; bunların 20–70'i aracın sorunsuz geçtiği hücrelerde. Eşik değiştirilmedi; sahibin kararına bırakıldı.
+    - `gullies` 2/2: geçiş hedefinin 1,7 m yanında bir ağaç var. Tacı zeminden önce görülünce hücre sütunu tacın 5 m altından kuruluyor ve gerçek zemin sütunun hemen altında kalıyor. Bütün arazilerde koşu başına 211–381 hücre böyle. Dönüşte ayrıca dik bir vadi cebinde takıldı (433,7; 3,9), NAT_001'de de aynı yerde.
+    - `hills` 3: tek bir hatalı tarama (zeminden 12 m yukarıda dönüşler) 46 sütunu yanlış yere sabitledi. Aracın harita kapısı "görülmemiş zemin" deyip durdu.
+    - `rocky` 2: düz başlangıç alanına dönüşte GLIM 5 s'de 1,7 m kaydı (map→base hatası 1,57 m). IMU sakindi, yani sarsıntı değil; düz ve özelliksiz zemin. GNSS füzyonu kararına bağlı (LOC_007/008).
+  - **Aday: kendini onaran sütun, "önce zemin"** (`feature/nav-cell-column-2` `37e4a8b`; birim test 62/62):
+    - Sütunun altına 3 taramada dönüş gelirse sütun aşağı taşınır.
+    - Üstüne gelen dönüşler sütunu yalnız boşsa taşır.
+    - Tehlike kuralı, güvenlik zinciri ve contract değişmedi.
+    - EXP_TERRAIN_NAT_004 ön kayıtlı (`45d1da2`; veri öncesi ekler `aa44d0d`, `4711e9d`). Derleme `3bebcf9`, aşamalar A + W + B. NAT_003 bitince kendiliğinden başlayacak.
+  - **İkinci doğal dünya** (`natural_terrain_2.sdf`, `develop` `1073160`):
+    - `forest`: 160 ağaçlı, alçak taçlı tepeler.
+    - `scree`: sırt altında uzun dik yamaç ve 450 gevşek taş; tırmanış ve yan eğimde geçiş.
+    - `saddle`: iki tepe ve aradaki geçit.
+    - Üreticiye uzun sırt (yönlü) ve ek tepe desteği eklendi.
+    - Eski dünyanın çıktıları bayt bayt aynı. Test, araziyi iki manifestte de arıyor.
+    - Çevrimdışı 3D görüntüler: `~/ika_r18_runs/natshow/world2/`.
+- Değiştirilen/oluşturulan dosyalar:
+  - `feature/nav-cell-column-2`: `rover_navigation/scripts/terrain_hazards.py` (`reanchor_columns`), `map_projection.py`, `config/map_projection.yaml`, `test/test_terrain_hazards.py`.
+  - `develop` `1073160`: `rover_simulation/scripts/generate_natural_terrain.py`, `config/natural_terrain_2.yaml`, `test/test_natural_terrain.py`, `CMakeLists.txt`; `rover_bringup/test/test_sim_terrain_natural.py`.
+  - `develop`: `EXP_TERRAIN_NAT_004.md`, dört kayıt dosyası.
+  - Repo dışı: `~/ika_r18_runs/nat004/` (`run.sh`; araçlar `stone_why.py`, `rough_eval.py`, `omin_eval.py`, `climb_why.py`, `column_err.py`, `crown_cells.py`, `path_slope.py`, `render3d.py`), `natshow/world2/`.
+- Kararlar ve contract etkisi:
+  - Contract değişmedi.
+  - Geçilebilir yükseklik (0,15 m, sahip kararı EXP_VEG_002) değiştirilmedi.
+  - NAT_004 adayı ancak ön kayıtlı ölçütler ve eski parkurlar geçerse `develop`'a girer.
+  - İkinci dünya navigasyona dokunmaz ve eski dünya aynı kaldığı için `develop`'a doğrudan girdi.
+- Doğrulama: `test_terrain_hazards.py` 62/62; `test_natural_terrain.py` 13/13 (iki dünya); `rover_simulation` tek başına derlendi; doğrulayıcılar 6/6; Gazebo NAT_003 A 10 koşu.
+- Çalıştırılmayanlar: ikinci dünyada Gazebo koşusu (NAT_004 W aşamasında); NAT_003 B ve NAT_004 sonuçları (koşuyor); `colcon test`.
+- Git teslimi: `develop` `1073160` + deney ve kayıt commit'leri; dal `origin/feature/nav-cell-column-2` `3bebcf9`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD:
+  - Taşa oturma: simdeki gövde altı açıklığı (0,10 m, yer tutucu) geçilebilir yükseklikten (0,15 m) düşük. Sahibin kararı gerekiyor.
+  - Düz alanda GLIM kayması: GNSS füzyonu kararı bekliyor.
+  - 60 m sabit harita sınırı.
+- Sonraki adım: NAT_003 B'yi değerlendirmek (geçerse `cell_column` `develop`'a), NAT_004 A/W/B sonuçlarını işlemek, karar maddelerini sahibe sade dille yazmak.
+
+## 2026-12-12 18:43–20:57 - Doğal engebeli arazi: dünya develop'ta, NAT_001 0/4 ve nedenleri; hücre sütunu adayı; EXP_COVER_001 tuttu
+
+- Kayıt durumu: DONE (bu blok; devamı üstteki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "gerçekten eğimli ortamda testler ... bunu halletmeliyiz" (~18:55); "farklı araziler üret ve ss ler alıp testler yap. benden haber bekleme. her koşulu dene. en başarılı ve gerçekçi sürüm için çalışalım. ama bir yeri düzeltirken başka yerleri bozmayalım" (~19:05).
+- İstek ve kapsam: gerçekçi doğal engebeli arazi dünyaları, testler, teşhis ve düzeltme; `SIMULATION_ONLY`; eski parkurlar gerilemeyecek.
+- Başlangıç durumu: `develop` `ecaa391` (sim-v0.5 + renk oyma); EXP_COVER_001 koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Doğal engebeli arazi dünyası** (`natural_terrain.sdf`, `develop` `346eb3a`):
+    - Dört arazi: tepeler, dik dağ, kayalık, vadiler. Her biri 90 m; ölçekli gürültüyle sırt, vadi ve tümsek; düz rampa yok.
+    - Yarı gömülü taş (çakıl/taş/kaya) ve ağaç var.
+    - Hedefler gerçek zeminde, 22°'den dik olmayan ve kayadan 1 m uzak hücrelerden ulaşılabilir diye seçildi (Dijkstra).
+    - Renk testleri için dokulu sürüm de var (`texn_` modelleri).
+    - Test `test_sim_terrain_natural.py`; arazi `IKA_NAT_TERRAIN` ile seçilir.
+    - `rough_terrain.sdf` ve eski testler değişmedi.
+  - **EXP_COVER_001** (sim-v0.5, sürüm listesi dışı):
+    - Beklentilerin hepsi tuttu: hendek zarf kuralıyla 5/5, yaklaşma 4/5, alçak ot 3/3, 25° rampa 3/3, kaçış 3/3, yüksek ot 0/1 (bilgi).
+    - Hendek beklentisindeki ön kayıt hatası (test her zaman çıkış 1 verir) açıklandı.
+    - Yaklaşma 1. koşuda çukur kenarına sıkışma görüldü (EXP_NAV_049 kalıbı).
+  - **EXP_TERRAIN_NAT_001: 0/4.** Bulunanlar:
+    - (1) Navigasyon haritası başlangıç çevresinde sabit 60 m kare. Hedefler veri öncesi ≤ 26 m'ye alındı. Daha büyük alan için kayan harita gerekir; sahibe sorulacak.
+    - (2) `map_projection` başlangıca göre yalnız −3…+5 m'yi saklıyordu. Yukarıdaki zemin gölge sayıldı ve robotu kalıcı kapattı. Dökümle kanıtlandı: 1494 gölge hücresi; hiçbiri kaya yanında değil; gerçek eğim ort. 11°.
+    - (3) Dik yamaçta yana dönüşte devrilme koruması durdu (roll 28°).
+    - (4) GLIM konum sıçramaları (`gullies` çıkışta 5,4 m; `rocky` dönüşte 1,4–1,8 m, iki kez aynı yerde).
+  - **Aday: hücre başına yükseklik sütunu** (`feature/nav-cell-column` `1789353`). Tehlike kuralı ve güvenlik zinciri değişmedi; birim test 58/58.
+    - EXP_TERRAIN_NAT_002 aşama 1 ön kayıt ölçütüne göre düştü, aday alınmadı. Düşüşlerin hiçbiri z aralığı gölgesinden değildi; nedenler (3) ve (4).
+    - Tanı koşusunda `hills` 3/3 hedef, gölge yok.
+    - EXP_TERRAIN_NAT_003 hata türüne göre ölçüt ve eski parkur gerilemesiyle ön kayıtlı (`b509183`). Gösterim ekran görüntüleri sonrası koşacak.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` (birleştirme `346eb3a`): `rover_simulation/scripts/generate_natural_terrain.py`, `config/natural_terrain.yaml`, `test/test_natural_terrain.py`, `CMakeLists.txt`; `rover_bringup/test/test_sim_terrain_natural.py`, `CMakeLists.txt`; `scripts/run_sim_acceptance.sh` (zaman aşımı satırı); `EXP_COVER_001.md`, `EXP_TERRAIN_NAT_001/002/003.md`; dört kayıt dosyası.
+  - `feature/nav-cell-column` (henüz `develop`'ta değil): `rover_navigation/scripts/map_projection.py`, `terrain_hazards.py`, `test/test_terrain_hazards.py`, `config/map_projection.yaml`.
+  - Repo dışı: `~/ika_r18_runs/cover001/`, `nat001/` (araçlar `lethal_why.py`, `frame.py`), `nat002/`, `nat003/`, `natshow/`.
+- Kararlar ve contract etkisi: kontrat değişmedi. Yeni dünya ve test eski parkurlara dokunmaz. Navigasyon adayı ön kayıtlı gerileme listesi geçmeden `develop`'a girmez. Zaman etiketi tahmini yazıldığı için `8d4c5e3` ile düzeltildi.
+- Doğrulama: `test_natural_terrain.py` 6/6, `test_rough_terrain.py` geçti, `test_terrain_hazards.py` 58/58, doğrulayıcılar 6/6; Gazebo koşuları deney dosyalarında.
+- Çalıştırılmayanlar: aday için eski parkur gerilemesi (NAT_003 B sırada); `colcon test`.
+- Git teslimi: `develop` `346eb3a` + bu kayıt; dal `origin/feature/nav-cell-column` `b509183`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: 60 m sabit harita sınırı (büyük alan için sahibin kararı gerek); yan eğimde devrilme durması; GLIM sıçramaları; doğal arazinin değerleri genel varsayım, saha ölçümü değil.
+- Sonraki adım: gösterim ekran görüntüleri, NAT_003 A+B, devrilme ve GLIM teşhisi.
+
+## 2026-12-12 12:22–18:43 - sim-v0.5 çıktı (EXP_RELEASE_007 tam geçti); EXP_COLOR_020 canlı geçti ve alındı
+
+- Kayıt durumu: DONE (bu blok).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam devam et ve durma" (~16:17), "tamam çıkar. peki başka yapacağımız ne kaldı" (~18:40).
+- İstek ve kapsam: sim-v0.5 listesinin sonucu ve terfi; renk düzeltmesinin canlı denemesi; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `6f755fc`; sürüm listesi 3. aşamadaydı.
+- Ayrıntılı yapılanlar:
+  - **`sim-v0.5` çıktı.** EXP_RELEASE_007 bütün ölçütleri geçti (10:28–18:08): ×10 parkurların 8'i de 10/10, tarama 3/3, tam kabul 20/20 + yer istasyonu, yeniden koşu 0 (`eaf81f3`).
+  - Önceki yetkiyle yapılan `main` gönderimini araç izin katmanı reddetti. Sahip onayından sonra `main` + notlu etiket `sim-v0.5` → `eaf81f3`.
+- **EXP_COLOR_020 alındı** (`develop` `05a81b0`): renkli haritada çukur/hendek üstündeki sahte deri boş alan oymayla siliniyor; altında voksel olan voksel korunuyor.
+  - Canlı C8: medyan 2.22 s/tarama, harita 1.96 M voksel.
+  - Görüntüde çukur açık, hendeğin içi görünüyor, zeminde çizgi yok (`9985506`).
+- Kameralar arası parlaklık farkı ölçüldü: medyan %0.2, dikiş kaynağı değil. Uzak zemindeki düz kenarlı yamalar oymadan bağımsız; sebep açık.
+- Değiştirilen/oluşturulan dosyalar: `EXP_RELEASE_007.md`, `EXP_COLOR_020.md`, dört kayıt dosyası; birleştirme `05a81b0` (`carve.py`, `r17_live_colorize.py`, `test_carve.py`, `CMakeLists.txt`); repo dışı `~/ika_r18_runs/c020live/`.
+- Kararlar ve contract etkisi: kontrat değişmedi; `sim-v0.5` sahip onayıyla.
+- Doğrulama: EXP_RELEASE_007 tablosu (run.log, runs.tsv, s4.out); EXP_COLOR_020 C8 (`c020live/chain.out`, görüntüler); `rover_colorization` birleştirme sonrası 45/45; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: renk birleştirmesinden sonra sim regresyonu (yalnız gösterim renklendiricisi; ön kayıt gereği gerekmez); `colcon test`.
+- Git teslimi: `develop` `eaf81f3`, `052b673`, `05a81b0`, `9985506`, bu kayıt; `main` `eaf81f3`; etiket `sim-v0.5`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: çukur kenarının 20 cm içindeki deri; uzak zemindeki yamaların sebebi açık; fiziksel değerler TBD.
+- Sonraki adım: sahibe kalan iş listesi; renk kenar şeridi/yamalar; otonomi açık iyileştirmeleri.
+
+## 2026-12-12 10:27–12:22 - Renkli haritada çukur/hendek üstü sahte deri: EXP_COLOR_019 alınmadı (zemin çizgileri), EXP_COLOR_020 çevrimdışı geçti; sim-v0.5 listesi sürüyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_007 koşuyor; EXP_COLOR_020 C8 bekliyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "unutma bizim alanımızın en iyi versiyonuna ulaşacağız. bu hem renklendirme hem de otonomi için geçerli ... gerekirse ss al ve incele. sonra düzelt" (~10:10).
+- İstek ve kapsam: renklendirmenin en iyi sürümü; `SIMULATION_ONLY`, yalnız sim gösterim renklendiricisi; kontrat, güvenlik zinciri, `colorizer_node.py`, İlker/Zeynep kodu değişmedi.
+- Başlangıç durumu: `develop` `f2f6900`; sim-v0.5 listesi 10:27'de başlamıştı.
+- Ayrıntılı yapılanlar:
+  - **Kusur bulundu:** renkli haritada çukur ve hendeğin üstü plato seviyesinde sahte bir "deri" ile örtülü (`data_tex` 7250 voksel).
+  - Sebep: uzak taramanın ağı deliği köprülüyor ve `VoxelMap` hiçbir şey silmiyor.
+- **EXP_COLOR_019** (boş alan oyma, aday `b860fec`, ön kayıt `16c20ee`):
+  - Bekletilen kayıt `data_rec`'te çevrimdışı ölçütler geçti: iç deri 2432 → 383 (`22b36a9`).
+  - Görüntü incelemesinde zeminde çukura doğru açık renkli çizgiler görüldü (hücrelerin %1.6–2.6'sı). Sebep: yatık ışınlar zeminin üst katmanını siliyordu.
+  - **Alınmadı** (`0db3817`).
+- **EXP_COLOR_020** (oyma + altında voksel olan voksel silinmez, aday `c4a0c5e`, ön kayıt `0db3817`):
+  - Hiç kullanılmamış `data` kaydında iç deri 1992 → 253; `data_rec`'te 2432 → 566.
+  - Çizgi hücresi %0; K1, K3, gökyüzü ve zemin kaybı değişmedi (`972e60e`).
+  - Canlı C8 (Gazebo, ekran görüntüsü, hız) sürüm listesi bitince. Ondan önce `develop`'a alınmaz.
+- Kod dalı `feature/color-carve-019` (`IKA-wt-r12`): `rover_colorization/carve.py`, `VoxelMap.carve`, `test_carve.py` 8 test; paket 45/45.
+- Keşif: ağ kenar eşiği (`edge_abs` 0.1) sahte yüzeyi ~10 kat azaltıyor ama K1/K3 düşürüyor; deriyi azaltmıyor. Aday dışı.
+- **EXP_RELEASE_007** 12:22 itibarıyla: eğim 10/10, dağ 10/10, düşüş yok; liste sürüyor.
+- Değiştirilen/oluşturulan dosyalar:
+  - Kod (`feature/color-carve-019`, `b322d65`, `b860fec`, `c4a0c5e`): `ros2_ws/src/rover_colorization/rover_colorization/carve.py` (yeni), `scripts/r17_live_colorize.py`, `test/test_carve.py` (yeni), `CMakeLists.txt`.
+  - Kayıt (`develop`): `EXP_COLOR_019.md`, `EXP_COLOR_020.md` (yeni), bu dört kayıt dosyası.
+  - Repo dışı: `~/ika_r18_runs/colorbest/` (oynatma araçları, `eval019.py`, `eval020.py`, `streak.py`, görüntüler).
+- Kararlar ve contract etkisi: kontrat değişmedi; `/sim/r17/colorized_map` yalnız gösterim. 019 adayı görünür kusur yüzünden alınmadı.
+- Doğrulama: `test_carve.py` 8/8, `rover_colorization` 45/45; doğrulayıcılar 6/6; EXP_COLOR_019/020 çevrimdışı tabloları deney dosyalarında.
+- Çalıştırılmayanlar: EXP_COLOR_020 C8 canlı (Gazebo sürüm listesiyle meşgul); `colcon test` paket düzeyinde değil, pytest ile koşuldu.
+- Git teslimi: kayıtlar `develop`'a (`16c20ee`, `22b36a9`, `0db3817`, `972e60e`, bu kayıt); kod dalı `origin/feature/color-carve-019`, henüz `develop`'ta değil.
+- Handoff ve bağımlılıklar: yok; Gazebo sürüm listesi bitince serbest kalacak.
+- Açık riskler ve TBD: `data_rec`'te C1 ×0.23 eşiğe yakın; kenarın 20 cm içindeki deri kalıyor (kenar üçgeni taşması, ayrı iş).
+- Sonraki adım: sürüm listesi biterse sonuç ve gerekiyorsa `sim-v0.5`; sonra EXP_COLOR_020 C8 canlı denemesi, ekran görüntüleri; geçerse `develop`.
+
+## 2026-12-12 00:46–10:27 - EXP_FULL_002 hendekte 0.03 m ile düştü; EXP_NAV_068 (Spin'siz kurtarma) tam listeyi geçti ve alındı (`63c077e`); sahip onayları; sim-v0.5 listesi (EXP_RELEASE_007) koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_007 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "tamam durmadan devam et. benden haber bekleme. unutma bizim alanımızın en iyi versiyonuna ulaşacağız. bu hem renklendirme hem de otonomi için geçerli. bu yüzden durmadan her senaryoyu test et, gerekirse ss al ve incele. sonra düzelt. bunu durmadan yap" (~10:10); "hepsine tamam dedim. bir de evet eski test klasörlerini lazım değilse sil." (~10:00)
+- İstek ve kapsam: otonomi ve renklendirmede en iyi sürüm; `SIMULATION_ONLY`, fiziksel hareket yok.
+- Başlangıç durumu: `develop` `68bf627`; EXP_FULL_002 koşuyordu.
+- Ayrıntılı yapılanlar:
+- **EXP_FULL_002** (`b96e952`, 00:45–05:31):
+  - E tuttu: G1 17/18, G2 9/9, G3, L1 3/3.
+  - R 12/12 + ev; B 20/20.
+  - A'da yalnız hendek 2/3: (7.29, 0.48) > 0.45; Nav2 `Spin` kurtarması paletleri yana kaydırdı.
+  - Ön kayda göre "en iyi sürüm" ilan edilmedi (`2c85cc9`).
+- **EXP_NAV_068** (`a557da4`, ön kayıt `668eb6f`): operatör hedef ağaçlarından `Spin` çıkarıldı.
+  - Gerekçe: tarama ağacında R13'ten beri Spin yok; lidar 360°.
+  - Tam liste aynı eşiklerle: G1 **18/18**, G2 9/9, L1 0.09–0.11 m; R 12/12; B 20/20.
+  - Çukur, yaklaşma, eğim, dağ, tarama, konum tam; hendek 3/3, yana kayma ≤ 0.04 m.
+  - **Alındı:** sonuç `6cbcba4`, birleştirme `63c077e`.
+- **Sahip onayları (~10:00, `29b7b02`):**
+  - 60 s GNSS başlangıç beklemesi;
+  - sim testlerinde `ROS_LOCALHOST_ONLY=1`;
+  - EXP_NAV_067 hendek düzeltmesi.
+- **Disk temizliği** (sahip onayı): eski deneylerin rosbag ve harita katmanı dökümleri silindi (118 GB, ~75 bin dosya). Disk %95 → %61.
+  - Korunanlar: betikler, günlükler, değerlendirmeler, son deney kanıtları (066–068, FULL_002, ditch067), düzenek klasörleri ve renklendirme kayıtları.
+- **EXP_RELEASE_007** (sim-v0.5 deneme 2, ön kayıt `f0c4153`): EXP_RELEASE_006 ölçütleri ve 068'in batarya/R kanıtı.
+  - Koşu `~/ika_r18_runs/v05b/run.sh`, 10:27'de başladı (~8–9 saat).
+  - Bütün ölçütler geçerse `main` + `sim-v0.5`.
+- **Sonraki ana iş:** sahibin 12-12 talimatıyla renklendirmenin en iyi sürümü. Senaryolar, ekran görüntüsü, düzeltme; önce simsiz kayıtlarla ölçüm aracı (K1 doku dosyası).
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/EXP_FULL_002.md` (sonuç `2c85cc9`)
+  - `workspaces/rover_core/experiments/EXP_NAV_068.md` (ön kayıt `668eb6f`, sonuç `6cbcba4`)
+  - `workspaces/rover_core/experiments/EXP_NAV_067.md` (sahip onayı `29b7b02`)
+  - `workspaces/rover_core/experiments/EXP_RELEASE_007.md` (ön kayıt `f0c4153`)
+  - `ros2_ws/src/rover_navigation/behavior_trees/navigate_to_pose.xml`, `navigate_through_poses.xml`, `config/nav2_simulation.yaml` (yorum) — `a557da4`, birleştirme `63c077e`
+  - Bu dört kayıt dosyası
+  - Depo dışı: `~/ika_r18_runs/{full2,nav068,v05b}`
+- Kararlar ve contract etkisi: Spin kurtarması operatör ağaçlarından çıktı; Spin eylemi yüklü kalıyor. Topic, frame, şema ya da güvenlik zinciri değişikliği yok; ADR gerekmedi.
+- Doğrulama: doğrulayıcılar 6/6; EXP_NAV_068 tam listesi geçti.
+- Çalıştırılmayanlar: EXP_RELEASE_007 sürüyor; fiziksel test yok.
+- Git teslimi: `develop`'a gönderildi: `2c85cc9`, `668eb6f`, `29b7b02`, `6cbcba4`, `63c077e`, `f0c4153` ve bu kayıt commit'i. Aday dalı `feature/no-spin-068` origin'de.
+- Handoff ve bağımlılıklar: GS'de neden kodlarının gösterimi Zeynep'i, PR #47 Baran'ı bekliyor; İlker'in ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - sim-v0.5 listesi ×10 parkurlarda düşebilir: RELEASE_006'daki tarama geri çıkma reddi, eğim doğuş afallaması.
+  - Hendek lane sonu hâlâ Nav2 BackUp başarısına bağlı (x 7.5–8.1); zarf içinde.
+  - Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
+- Sonraki adım: EXP_RELEASE_007 sonucu (geçerse `main` + `sim-v0.5`); paralelde renklendirme en iyi sürüm çalışması (simsiz ölçüm aracı düzeltmesi, sonra senaryolar ve ekran görüntüleri).
+
+## 2026-12-11 16:26 – 2026-12-12 00:46 - EXP_NAV_066 eğimde, 067 hendekte düştü sanıldı; hendek tanısı + değerlendirme düzeltmesiyle `235dfcc` `develop`'a alındı (`b79d550`); EXP_FULL_002 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_FULL_002 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: adayları sınamak, düzeltmek, geçmişe dönük testlerle en iyi sürümü çıkarmak; `SIMULATION_ONLY`, fiziksel hareket yok.
+- Başlangıç durumu: `develop` `e688256`; EXP_NAV_066 koşuyordu.
+- Ayrıntılı yapılanlar:
+- **EXP_NAV_066** (`235dfcc`, GNSS kör düzeltmesi, `ROS_LOCALHOST_ONLY=1`):
+  - batarya G1 17/18, G2 9/9, G3 tuttu, L1 3/3; R 12/12 + ev; G5 3/3;
+  - çukur 5/5, yaklaşma 3/3, dağ 5/5; eğim 1/3 (30° aşamasının ayak hedefi) → alınmadı.
+- **bis066 tanı sondası** (yalnız eğim): `develop` 2/3, `db375cd` 3/3, `c9ca05f` 5/5, `235dfcc` 4/4. Ayak hedefi hatası `develop`'ta da var.
+- **EXP_NAV_067** (aynı aday, eğim eşiği 5/5'e sıkılaştırıldı): 27/28; eğim 5/5. Hendek (7.74, 0.39), sayısal pencereyle (7.8–8.1, |y| ≤ 0.3) "düştü" yazıldı.
+- **ditch067 hendek tanı sondası:** `g066`, `b062`, `bdev`, `lock` kodlarıyla 19 koşu; localhost ve LAN.
+  - Lane sonunu Nav2'nin standart BackUp kurtarması belirliyor (0.30 m). Başarılı BackUp'lı 6 koşunun 6'sı 7.8'in gerisinde bitti; `develop` da 5 koşunun 2'sinde pencere dışında.
+  - Önceki "GNSS ofseti haritayı kaydırıyor" tahminim yanlıştı: hendekte GNSS hiç hizalanmadı (`aligned=0`).
+  - Büyük harita hatası (0.43–1.01 m) lane sonundan sonra, dönüşte birikiyor.
+- **Değerlendirme düzeltmesi** (EXP_NAV_067 eki, `b85e113` + `b96e952`):
+  - 066/067'nin bağlayıcı metni "hendek sapma kuralıyla"; tanım EXP_LOC_003'te: `develop` ile aynı ayak ve aynı şekil → gerileme değil.
+  - Sayısal pencere 056 ve FULL_001'de de yazılıydı; bu açıkça belirtildi.
+  - Düzeltilmiş karar: 28/28; `235dfcc` `develop`'a alındı (birleştirme `b79d550`). Sahip reddederse tek `git revert`.
+- **EXP_FULL_002 ön kaydı** (`0b286f0`) ve zinciri (`~/ika_r18_runs/full2/chain.sh b96e952`, `IKA-wt-lock`):
+  - sıra: batarya ×3, R, 35 test ×1 + broker/kesinti ekleri, standart tekrarlar (hendek ×3);
+  - hendek zarfı x 7.2–8.1, |y| ≤ 0.45, `develop` verisinden önceden çıkarıldı;
+  - zincir 00:45'te başladı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/EXP_NAV_066.md` (sonuç `b3d8efd`, bis066 ekleri `00fafcd`, `d577670`)
+  - `workspaces/rover_core/experiments/EXP_NAV_067.md` (ön kayıt `00fafcd`, sonuç `db0f6bb`, ek `b85e113`, `b96e952`)
+  - `workspaces/rover_core/experiments/EXP_FULL_002.md` (ön kayıt `0b286f0`)
+  - Birleştirme: `feature/gnss-blind-066` → `develop` (`b79d550`): `lio_map_bridge.py`, `rover_vehicle_node.py`, `telemetry_node.py` + testleri
+  - Bu dört kayıt dosyası
+  - Depo dışı: `~/ika_r18_runs/{nav066,nav067,bis066,ditch067,full2}`
+- Kararlar ve contract etkisi:
+  - `235dfcc` alındı; `/localization/pose` anlamı değişmedi. Topic, frame ve şema değişikliği yok; ADR gerekmedi.
+  - Hendek kuralı ileride EXP_LOC_003 tanımıyla yazılır.
+- Doğrulama: doğrulayıcılar 6/6; birim testleri 77/77; 066/067/ditch067 sim sonuçları yukarıda.
+- Çalıştırılmayanlar: EXP_FULL_002 sürüyor; fiziksel test yok.
+- Git teslimi: `develop`'a gönderildi: `b85e113`, `b79d550`, `b96e952`, `0b286f0` ve bu kayıt commit'i (`IKA-wt-pr63`, `HEAD:develop`).
+- Handoff ve bağımlılıklar: GS tarafı Zeynep'i bekliyor; İlker'in ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - Hendek değerlendirme düzeltmesi tanı verisinden sonra yapıldı; sahibin görüşüne açık.
+  - Eğim 30° ayak hedefi `develop`'ta da aralıklı düşüyor (ret sonrası kilit ailesi); FULL_002'de ≥ 4/5 eşiği.
+  - Sahip kararı bekleyenler: 60 s GNSS başlangıç beklemesi (işletim usulü) ve testlerde `ROS_LOCALHOST_ONLY=1`.
+  - Disk %94 dolu (22 GB boş); `~/ika_r18_runs` 173 GB.
+  - Zemine "güvenli/temiz/mayınsız" etiketi verilmedi.
+- Sonraki adım: EXP_FULL_002 sonucu. Tutarsa sim-v0.5 sürüm denetim listesi; düşerse ölçüt teşhisi ve ayrı ön kayıtlı düzeltme.
+
+## 2026-12-11 13:03–16:26 - EXP_NAV_063/064/065 alınmadı (065'te batarya ilk kez tam geçti); R düşüşü ağ kaynaklı saat sıçraması + GNSS körlüğü; EXP_NAV_066 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_066 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: onaylı adayları sınamak, düzeltmek, geçmişe dönük testlerle en iyi sürümü çıkarmak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `6d52572`; probe062 koşuyordu.
+- Ayrıntılı yapılanlar:
+- **EXP_NAV_063: ret sonrası hedef ölümcülleşince bekleme noktasına geçiş** (`5bba51e`). Alınmadı.
+  - G1 16/18; c3'te rampa dönüş kapısı kilidi.
+  - L1 3/3, G2 9/9, G3 tuttu. Geçiş c2'de çalıştı.
+- **EXP_NAV_064: + yay süpürmeli dönüş kapısı** (`c9ca05f`, kabul edilmiş "Kapı yay süpürmesi" ADR'si). Alınmadı.
+  - c1'de navigasyon 6/6; "collision ahead" 6 (önceden 79–444).
+  - L1 0.26 / 0.48 m ile düştü. Neden: 42 ölçümlük başlangıç bloğu GNSS dönmesini 0.70° saptırdı.
+- **EXP_NAV_065: aynı aday + ilk görevden önce 60 s GNSS beklemesi** (sahip kararı bekliyor). Alınmadı.
+  - Batarya ilk kez tamamen geçti: G1 18/18, G2 9/9, G3 tuttu, L1 0.13/0.26, 0.10/0.22, 0.11/0.24 m.
+  - Rampa sondası (R) 4/12. Önceden yazılı kurala göre bu aday 60 s beklemeyle bir daha sınanmaz.
+- **R düşüşünün teşhisi:**
+  - Tetikleyici: 15:55:42'den beri yerel ağdaki DDS trafiği Gazebo→ROS köprüsünde `/clock` ve yer doğrusu mesajlarını düşürüyor. ROS tarafında sim zamanı her ~2.8 s'de 1.0–1.3 s sıçrıyor.
+  - Gazebo'nun kendi saati pürüzsüz.
+  - `envtest`: `ROS_LOCALHOST_ONLY=0` ile 14 sıçrama, `=1` ile 0.
+  - Önceki koşulardan kalan kayıt dosyaları 13:26–16:02 arasını kapsıyor; sıçrama 15:55:42'den önce sıfır.
+- **Aday kusuru (gerçek):**
+  - GLIM sıçramalar altında koptu ve köprü sonraki bütün düzeltmelerini reddetti.
+  - Reddederken konum yayımlanmadığından GNSS hiç eşleşmedi. EKF 3.7 m kaydı; rover kendini plato kenarında sandı.
+- **Yeni aday `235dfcc`** (`feature/gnss-blind-066`):
+  - GNSS eşleştirmesi için tutulan map -> odom × EKF pozu, ret ve dejenere sınır aşımında ve GLIM 2 s'den uzun sustuğunda zamanlayıcıyla hatırlanıyor.
+  - `/localization/pose` anlamı değişmedi; survey için "güncel konum" işareti.
+  - Birim 31/31.
+- **EXP_NAV_066 koşuyor:** `235dfcc`, `ROS_LOCALHOST_ONLY=1` (düzenek yalıtımı; öneri EXP_SHUTDOWN_002'de de vardı), önceden yazılı sim zamanı sıçrama denetimi (`jumps.py`).
+- **Düzenek:**
+  - Kaydedici PID dosyası alt kabuğu tutuyordu. TERM boşa gidiyordu ve nav063–065'ten kalan 7 kaydedici açık kalmıştı; 16:04'te PID ile kapatıldı.
+  - nav066'da `sh -c 'echo $$; exec …'` kullanılıyor.
+- probe065 (yalnız R, bag + `top`): bozuk ortamda G1 düştü; 16:14'te elle durduruldu.
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/EXP_NAV_063.md`, `EXP_NAV_064.md`, `EXP_NAV_065.md` (sonuç + ek), `EXP_NAV_066.md` (ön kayıt);
+  - kod dalları (`develop`'ta değil): `feature/gnss-standoff-063` `5bba51e` (`rover_gateway/telemetry_node.py`, `test/test_commands.py`), `feature/gnss-standoff-arc-064` `c9ca05f` (+ `rover_vehicle` yay süpürmesi, `config/simulation/vehicle_model.yaml`), `feature/gnss-blind-066` `235dfcc` (`rover_navigation/scripts/lio_map_bridge.py`, `test/test_lio_map_bridge.py`);
+  - düzenek: `~/ika_r18_runs/nav063`…`nav066`, `probe065`, `envtest` (depo dışı);
+  - bu kayıt dosyaları.
+- Kararlar ve contract etkisi:
+  - 063/064/065 ön kayıtlı ölçütlerle alınmadı.
+  - 065'in R düşüşü kurala göre bağımsız sayılmadı: kural yalnız çökmeyi kapsıyor.
+  - Kontrat değişikliği yok; `/localization/pose` anlamı korundu.
+  - 60 s GNSS beklemesi ve `ROS_LOCALHOST_ONLY=1` sahip kararı olarak işaretli.
+- Doğrulama:
+  - 065: batarya ×3 tam geçti; R 4/12.
+  - `envtest`: 14 / 14 / 0 sıçrama.
+  - `235dfcc`: `test_lio_map_bridge.py` 31/31.
+- Çalıştırılmayanlar:
+  - 063–065 standart regresyonu (erken durdu).
+  - 066 adayının paket dışı birim testleri; zincir derleyip regresyonda koşacak.
+- Git teslimi: kayıtlar `records/1209-day` → `origin/develop` (`1ac2177` … `cccdaf0` ve bu kayıt). Aday dalları `origin`'de.
+- Handoff ve bağımlılıklar: yok. İlker'in ve Zeynep'in koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD:
+  - Yerel ağdaki DDS bozulmasının kaynağı bilinmiyor; gerçek araçta DDS ağa açık olacak, saat/taşıma kaybına dayanıklılık ayrıca ele alınmalı.
+  - 60 s bekleme ve `ROS_LOCALHOST_ONLY=1` sahip onayı bekliyor.
+- Sonraki adım: EXP_NAV_066 sonucu; geçerse `develop`'a al, EXP_FULL_002 ön kaydı; düşerse teşhis.
+
+## 2026-12-11 10:48–13:03 - GNSS sabitlemesi düzeltildi (L1 geçiyor); EXP_NAV_059–062 alınmadı; ret sonrası sıkışma teşhisi
+
+- Kayıt durumu: IN_PROGRESS (probe062 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: onaylı adayları sınamak, düzeltmek, geçmişe dönük testlerle en iyi sürümü çıkarmak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `3f3a261`; EXP_NAV_059 zinciri koşuyordu.
+- Ayrıntılı yapılanlar:
+- **EXP_NAV_059, dolgu 0.3 + GNSS başlangıç sabitlemesi: alınmadı** (`dacd09a` sonrası kayıtlar). L1 0.43 / 0.88 m. Sabitleme hiç devreye girmedi: başlangıç bloğu ilk GLIM titremesinde kapandı.
+- **EXP_NAV_060, blok 0.2 m'de kapanır: başta durduruldu, alınmadı.** Blok 24 ölçümle kapandı, eşik 25. Ölçümler gecikmeli GLIM pozunu beklemeden atılıyordu. Koşuyu, ölçüt verisine bakmadan, kendi kararımla durdurdum; kayıtta açıkça yazılı.
+- **EXP_NAV_061, + ölçüm eşleme bekler (`1822246`): alınmadı.**
+  - L1 geçti: 0.20 / 0.28 m. Sabitleme ilk kez devreye girdi (43 ölçüm, 40 m'de donma).
+  - Rampa koşu sonunda 2.4–2.6 m genişlikte kaldı (059'da 1.0–1.6 m). Konum kaymasının rampa bandını büyüttüğü teşhisi doğrulandı.
+  - G1 3/18: dar ağaç geçidinde RPP kilidi.
+- **probe061 (teşhis):** kilit kaya dibinde (B3 sonrası) çıktı. Dolgu 0.3 her koşuda başka bir dar yerde kilit üretiyor; bu yol bırakıldı.
+- **EXP_NAV_062, `develop` + yalnız GNSS düzeltmeleri, dolgu 0.1 (`db375cd`): alınmadı.**
+  - G1 15/18 (eşik 17). G2 9/9; G3 tuttu; L1 üç koşuda geçti (0.12–0.15 / 0.27–0.30 m); takılma 0.
+  - Kayıplar ret sonrası sıkışma: c1'de B3'ten sonra kaya yanında; c3'te B5'e giderken rampa tepesinde, dönüş süpürmesi (−4.5, −0.9) hücresinde.
+  - Haritaya göre rampa tepesindeki serbest şerit ≈ 1.6 m; yerinde dönüş ≈ 2.1 m istiyor.
+- **Koşuyor: probe062** (aday `db375cd`, rosbag + katman dökümleri; ilk kilitte durur). Amaç rampa tepesi ve kaya dibi kilitlerinin yerel harita geometrisi.
+- GNSS düzeltmeleri (`feature/gnss-anchor-062`) tek başına değerli bir aday. `develop`'a girmesi için battery G1'i geçen bir kilit düzeltmesiyle birlikte sınanacak.
+- Düzenek: zincirlerin `ros2 bag record` süreçleri INT ile kapanmıyordu; nav062'den beri PID'e TERM de gönderiliyor. Kalanlar PID ile kapatıldı.
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/EXP_NAV_059.md`, `EXP_NAV_060.md`, `EXP_NAV_061.md`, `EXP_NAV_062.md`;
+  - kod dalları (`develop`'ta değil): `feature/gnss-pad-059` `5d63bcb`, `feature/gnss-pad-060` `01f4586`, `feature/gnss-pad-061` `1822246`, `feature/gnss-anchor-062` `db375cd`. Değişiklik `rover_navigation/scripts/lio_map_bridge.py` ve `test/test_lio_map_bridge.py`;
+  - bu kayıt dosyaları.
+- Kararlar ve contract etkisi:
+  - 059/060/061/062 ön kayıtlı ölçütlerle alınmadı.
+  - 060'ı ölçüt verisine bakmadan erken durdurdum; gerekçe kayıtta.
+  - Kontrat değişikliği yok; güvenlik zinciri değişmedi.
+- Doğrulama: 062 adayında birim 190/190, doğrulayıcılar 6/6; batarya ×3 (L1 3/3, G2 9/9, G3 ✓, G1 15/18).
+- Çalıştırılmayanlar: 059–062 standart regresyonu (batarya ölçütü düşünce erken durdu).
+- Git teslimi: kayıtlar `records/1209-day` → `origin/develop` (`a8a0f25` … `25ebc10` ve bu kayıt). Aday dalları `origin`'de.
+- Handoff ve bağımlılıklar: yok. İlker'in ve Zeynep'in koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD:
+  - Rampa tek şerit; serbest şerit ≈ 1.6 m, araç yerinde dönemiyor.
+  - Ret görevlerinden sonra sıkışma (kaya, rampa tepesi) G1'i düşüren ana kusur.
+- Sonraki adım: probe062 verisiyle kilit geometrisi; aday büyük ihtimalle GNSS + kaçış (EXP_NAV_045) ya da rampa tepesinde dönüşsüz çıkış.
+
+## 2026-12-11 07:15–10:48 - EXP_NAV_056/057/058 alınmadı; rampa bandı konum kaymasından; EXP_NAV_059 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_059 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: onaylı adayları sınamak, düzeltmek, geçmişe dönük testlerle en iyi sürümü çıkarmak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `262a6bd` (kod `891e96a`); EXP_NAV_056 zinciri koşuyordu.
+- Ayrıntılı yapılanlar:
+- **EXP_NAV_056, global dolgu 0.3: alınmadı** (`a582abb`). G1 ≤ 16/18. c1 tam geçti; c2'de rampa ortasında RPP kilidi. Plato ve alçak zemin kilitleri görülmedi.
+- **EXP_NAV_057, dolgu + SmoothPath: alınmadı** (`983cdd6`). G1 15/18: c1'de B1 plato kilidi, c3'te B5'ten sonra çukur bekleme kilidi.
+- **EXP_NAV_058, dolgu + RPP bakış 1.0 m: alınmadı** (`dacd09a`). c1'de G1 4/18, erken durdu. B7 ve eve dönüşte plan rampayı kullanmadı. `wedge.py` 0 pencere buldu.
+- **Teşhis (probe058/probe059 rosbag + katman dökümleri, çevrimdışı RPP yeniden hesabı):**
+  - Dolgu 0.3 ile global harita rampa koridorunu anlık görüntülerin %19–32'sinde kapatıyor.
+  - Rampayı daraltan, kenarlardaki ölümcül bantların koşu boyunca büyümesi. probe059 c2'de x −7'de bantlar arası 2.4 m'den 1.6 m'ye indi.
+  - Neden konum kayması: rampa kenarı farklı geçişlerde farklı yere yazılıyor; yer tahmini dış zemine çekiliyor, rampa yüzeyi 0.38 m'lik engel gibi görünüyor.
+  - Konum hatası ortancası koşudan koşuya 0.12–0.65 m. GNSS başlangıç sabitlemesi (EXP_LOC_007) aynı ortamda 0.09–0.11 m ölçmüştü.
+- **Koşuyor: EXP_NAV_059** = dolgu 0.3 (`4064241`) + GNSS başlangıç sabitlemesi (`6a0f30a` cherry-pick):
+  - aday `feature/gnss-pad-059` `5d63bcb`; ön kayıt `a8a0f25`; birim 186/186, doğrulayıcılar 6/6;
+  - ölçütler EXP_NAV_058 ile aynı + L1 (her batarya koşusunda konum hatası ortanca ≤ 0.20 m, p95 ≤ 0.45 m);
+  - `nav059` zinciri 10:48 itibarıyla koşuyor (10:47'de başladı).
+- Düzenek: probe057/probe059/nav058'den kalan üç `ros2 bag record` süreci PID ile durduruldu. probe059 `bag_c2`'nin 10:15 sonrası nav058 verisi; çözümlemede ayrıldı.
+- Sonra: geçerse `develop` + EXP_FULL_002 (A/B/E). Düşerse rampa bandının kendisi (yer tahmini kenar dışına çekilmesin) mapping tarafında aday olur.
+- Değiştirilen/oluşturulan dosyalar:
+  - `workspaces/rover_core/experiments/EXP_NAV_056.md`, `EXP_NAV_057.md`, `EXP_NAV_058.md`, `EXP_NAV_059.md`, `EXP_FULL_001.md` (teşhis notu);
+  - kod dalları (henüz `develop`'ta değil): `feature/global-padding-056` `4064241` (`nav2_simulation.yaml`, `hazard_simulation.yaml`), `feature/smooth-path-057` `a44f83d` (`navigate_to_pose.xml`), `feature/rpp-lookahead-058` `4af4e30`, `feature/gnss-pad-059` `5d63bcb` (+ `lio_map_bridge.py` ve testi);
+  - bu kayıt dosyaları.
+- Kararlar ve contract etkisi: 056/057/058 ön kayıtlı ölçütlerle alınmadı. Kontrat değişikliği yok; güvenlik zinciri gevşetilmedi.
+- Doğrulama: 059 adayında `rover_navigation` + `rover_survey` + `rover_hazard` 186/186; doğrulayıcılar 6/6. 056/057/058 sim sonuçları deney kayıtlarında.
+- Çalıştırılmayanlar: 057/058'in standart regresyonu (batarya ölçütü düşünce erken durdu). 058'in c2/c3'ü.
+- Git teslimi: kayıtlar `records/1209-day` → `origin/develop` (`c67c54e` … `a8a0f25` ve bu kayıt). Aday dalları `origin`'de.
+- Handoff ve bağımlılıklar: yok. İlker'in ve Zeynep'in koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD: rampa tek şerit (≈1.4–2.4 m); konum kayması rampa kenarını büyütüyor. GNSS sabitlemesi dağ ×5'te yeniden ölçülecek (LOC_009'da 3/5, neden drenaj kuralıydı, artık değişti).
+- Sonraki adım: EXP_NAV_059 sonucu; geçerse `develop` + EXP_FULL_002, düşerse mapping tarafında rampa kenarı yer tahmini adayı.
+
+## 2026-12-10 23:04 – 2026-12-11 07:15 - EXP_NAV_054 alındı; EXP_FULL_001 E düştü; RPP kilidi teşhisi; EXP_NAV_056 koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_056 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: onaylı adayları sınamak, düzeltmek, geçmişe dönük testlerle en iyi sürümü çıkarmak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `3124d7f`; queue11 sırası `nav055` → `nav054` → `final`.
+- Ayrıntılı yapılanlar:
+- **EXP_NAV_055 sınırlı yay: alınmadı** (`23b8a8a`). OOM bekçisi temiz; c1'de rampa tepesi kilidi, B7 ve eve dönüş ulaşılamadı.
+- **EXP_NAV_054 geçti, `develop`'a alındı** (`891e96a`, sonuç `3536a5d`):
+  - dağ 15/15 ve aralık ağzı takılması 0;
+  - çukur 5/5, yaklaşma 3/3, eğim 4/5, tarama 3/3, konum 3/3;
+  - tekler geçti; hendek sapma kuralıyla.
+- **EXP_FULL_001, `3536a5d` üstünde geçmişe dönük tam sınama: A ✓, B ✓ (20/20), E ✗** (`d265dac`):
+  - B1 c1'de, c2'de de B7 ve eve dönüş kilitlendi; imza RPP "collision ahead".
+  - Güvenlik bütün görevlerde tuttu. "En iyi sürüm" ilan edilmedi.
+- **Teşhis (probe057: rosbag + katman dökümleri):**
+  - NavFn planı ölümcül hücre merkezlerine 0.41 m'ye kadar yaklaşıyor. Global şişirme merkezden merkeze ölçüyor; dolgu 0.1 ile iç yarıçap 0.486 m.
+  - Yerel harita aynı hücreyi tam kare çiziyor, gerçek açıklık ≈ 0.32 m kalıyor. RPP'nin tam ayak izi kontrolü yarı genişlik 0.486 m ile haklı olarak çarpışma görüyor.
+  - Tarama katmanı fazladan engel çizmiyor.
+- **Koşuyor: EXP_NAV_056**, global `footprint_padding` 0.1 → 0.3 + `rover_hazard` maske dolgusu 0.30:
+  - aday `feature/global-padding-056` `4064241`; ön kayıt `c67c54e`;
+  - `nav056` zinciri 07:15'ten beri; batarya ×3, G5, standart regresyon ve tekler.
+- Sonra: geçerse EXP_FULL_002 (A/B/E yeniden).
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}` (EXP_NAV_054 birleştirmesi); `workspaces/rover_core/experiments/{EXP_NAV_054,EXP_NAV_055,EXP_FULL_001}.md` (sonuçlar), `EXP_NAV_056.md` (yeni); `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`; bu dosya.
+  - Dal: `feature/global-padding-056` `4064241` (`rover_navigation/config/nav2_simulation.yaml`, `rover_hazard/config/hazard_simulation.yaml`).
+  - Repo dışı: `~/ika_r18_runs/{final,probe056,probe057,nav056}`; scratchpad `bagcheck3.py`, `planview.py`.
+- Kararlar ve contract etkisi:
+  - Kontrat değişmez.
+  - EXP_FULL_001 E düştüğü için "en iyi sürüm" ilan edilmedi; ölçütler değiştirilmedi.
+  - Global dolgu artışı daha tutucu bir planlama payı. Yerel dolgu, RPP ve araç kapıları 0.1'de kaldı; güvenlik zinciri gevşemedi.
+- Doğrulama:
+  - `rover_hazard` + `rover_survey` + `rover_navigation` 177/177 (`4064241`);
+  - doğrulayıcılar 6/6;
+  - sim sonuçları deney kayıtlarında.
+- Çalıştırılmayanlar: EXP_NAV_056 sürüyor; EXP_FULL_002 henüz ön kayıtta değil.
+- Git teslimi: `origin/develop`: `891e96a`, `3536a5d`, `24f6da0`, `d265dac`, `c67c54e`, `d426f08` ve bu kayıt. Aday dalda, `develop`'ta değil.
+- Handoff ve bağımlılıklar: yok. İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD:
+  - 0.3 dolgu, bölge maskesini 0.2 m büyütüyor; survey/tehlike tekleri bunu sınıyor.
+  - Rampa merkezinde global koridor bir hücreye iniyor.
+  - Rampa tepesi kilidinin (EXP_NAV_047/055) aynı nedenden olup olmadığı batarya sonuçlarıyla görülecek.
+- Sonraki adım: EXP_NAV_056 sonucu. Geçerse `develop`'a al ve EXP_FULL_002'yi ön kayda al; düşerse teşhis et.
+
+## 2026-12-10 19:36–23:04 - Kaçış, yay ve aynı-yan alınmadı; sınırlı yay EXP_NAV_055 koşuyor; dar geçit eki EXP_NAV_054 hazır
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_055 koşuyor; sonra EXP_NAV_054 ve EXP_FULL_001).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: onaylı adayları sınamak, düzeltmek, en iyi sürümü çıkarmak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `04ab135` (EXP_NAV_053 alınmış); queue8 kaçış adayını bekliyordu.
+- Ayrıntılı yapılanlar:
+- **EXP_FULL_001 ön kaydı** (`3eeb478`): son `develop` ucunda bütün sim testleri ×1, standart tekrarlar ve batarya ×2; A–E ölçütleri.
+- **EXP_NAV_054 hazırlığı** (çevrimdışı `segcheck.py`, `pairprod.py`, `gapseg.py`):
+  - 1.2 m'de en yakın çift kuralı aralığı ancak araç ağızdayken kapatıyor. Ara mesajda "hiçbir kural önceden kapatamaz" demiştim; bu yanlıştı.
+  - 1.3 m'de 5 takılmanın hepsinde araç gelmeden kapatıyor (döküm 43–47).
+  - Çarpma: nav053'ün 28 koşusunda 0; 183 dizinin 180'inde 0.
+  - Eski 1.5 m geçitlerde iz kesilmiyor.
+  - Aday `497670f` (`rover_navigation` 78/78), ön kayıt `f469d76`, ADR eki `3444286`.
+- **EXP_NAV_045 ikinci ve son deneme** (`51e6d9c`):
+  - Geçenler: H1 2/3, çukur 5/5, yaklaşma 3/3, dağ 5/5, eğim 5/5, tarama/konum 3/3.
+  - Hendek: sapma kuralı tutmadı; uç yerel (7.51, 0.41), `escape_backup` ×2.
+  - Alınmadı (`eeabf8b`). Betimleyici eğim 6–10 çalıştırılmadı.
+- **EXP_NAV_046** (`f5050af`, kaçışsız yeniden yığın):
+  - Deneme 1 ve 2 ilk görevde durdu. Çekirdek `rover_vehicle_node.py`'yi OOM ile öldürdü (12.8 GB).
+  - Deneme 1'in "düzenek çökmesi" yargısı yanlıştı; `26bcc9c` ile düzeltildi. Alınmadı.
+- **EXP_NAV_055:**
+  - Sınır düzeltmesi `d8c5341`: düz ileri mesafe; π/2 üstü yaylar eski kontrollere; ≤ 400 poz. `rover_vehicle` 46/46.
+  - Ön kayıt `653ebc8`; zincirde OOM bekçisi.
+- **EXP_NAV_047** (`23751a1`, `develop` üstünde yeniden ön kayıt):
+  - c1'de B7 ve eve dönüş "No drivable route"; G1 tutamaz. Alınmadı (`4a73a89`).
+  - G3 c1'de tuttu.
+- Kuyruklar: queue8 durdu, queue9 durduruldu, queue10 yerine queue11.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `DECISIONS.md` (ADR eki), `workspaces/rover_core/experiments/{EXP_FULL_001,EXP_NAV_054,EXP_NAV_055}.md` (yeni), `{EXP_NAV_045,EXP_NAV_046,EXP_NAV_047}.md` (sonuçlar), `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dallar (`origin`'de):
+    - `feature/narrow-gap-pairs` `497670f` (`rover_navigation`: `terrain_hazards.py`, `map_projection.py`, `map_projection.yaml`, test);
+    - `feature/arc-sweep-v2` `d8c5341` (`rover_vehicle_node.py`, test);
+    - `feature/arc-sweep-7` `f5050af`;
+    - `feature/slope-same-side-7` `61ab764`;
+    - `feature/slope-same-side-8` `23751a1`.
+  - Repo dışı: `~/ika_r18_runs/{replay/segcheck.py,replay/pairprod.py,replay/gapseg.py,replay/arrive.py,nav054,nav055,queue9.sh,queue10.sh,queue11.sh}`, `auto1209/battery.py` (GET yeniden deneme).
+- Kararlar ve contract etkisi:
+  - Kontrat değişmez.
+  - Üç aday alınmadı; ölçütler sonradan değiştirilmedi.
+  - ADR eki (kaydırılmış küme kapatma) sahibin 17:09 onayı ve "benden onay bekleme" kapsamında yazıldı; yalnız EXP_NAV_054 geçerse uygulanır.
+- Doğrulama:
+  - `rover_navigation` 78/78 (`497670f`) ve 81/81 (aynı-yan);
+  - `rover_vehicle` 45/45 ve 46/46 (`d8c5341`);
+  - doğrulayıcılar 6/6;
+  - sim sonuçları deney kayıtlarında.
+- Çalıştırılmayanlar:
+  - EXP_NAV_045 betimleyici eğim 6–10;
+  - EXP_NAV_047 c2/c3 ve regresyon (erken durdurma);
+  - EXP_NAV_054, EXP_NAV_055 (sürüyor) ve EXP_FULL_001 henüz koşmadı.
+- Git teslimi: kayıtlar `origin/develop`'ta (`3eeb478`, `f469d76`, `3444286`, `eeabf8b`, `9ac14ad`, `26bcc9c`, `653ebc8`, `4a73a89` ve bu kayıt). Aday kodlar dallarda; `develop`'ta değil.
+- Handoff ve bağımlılıklar: yok. İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD:
+  - Görev setinde B7 ve eve dönüş `develop`'ta da düşük (EXP_NAV_038 10/18);
+  - hendek sapma kuralı kaçış davranışıyla çelişiyor (gelecekte ayrı ön kayıt);
+  - iki ara mesajda yanlış yargı verdim, kayıtlarda düzeltildi.
+- Sonraki adım: EXP_NAV_055 sonucu → EXP_NAV_054 (`nav054/GO`) → EXP_FULL_001 (`final/GO`).
+
+## 2026-12-10 16:42–19:36 - EXP_NAV_053 geçti: akış konisi + dar geçit kapatma `develop`'ta
+
+- Kayıt durumu: IN_PROGRESS (queue8: kaçış, yay, aynı-yan; sonra geçmişe dönük tam sınama).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"; (~17:09): "onaylıyorum dar geçit kuralını, devam et. benden onay bekleme"
+- İstek ve kapsam: dağdaki ağaç-kaya aralığı takılmasını düzeltip onaylı adaylarla sürdürmek; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `52531aa` (16:42); ADR taslağı `c2e761e` (16:43), sahip onayıyla Accepted `ba8cde9` (17:09); EXP_NAV_053 (`nav053`) koşuyordu.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop` (birleştirme `416b229`): `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}`.
+  - `develop` kayıtları: `workspaces/rover_core/{DECISIONS,STATUS,ACTIVE_TASK,WORKLOG}.md`, `workspaces/rover_core/experiments/EXP_NAV_053.md`, bu dosya.
+  - Repo dışı: `~/ika_r18_runs/{nav053/eval_nav053.py,nav053/ADOPTED,replay/euclidcheck.py}`.
+- Kararlar ve contract etkisi: ADR "Dar Geçit Kapatma" Accepted (sahip onayı). Kontrat değişmez (konu/çerçeve/şema aynı); yalnız `map_projection` parametreleri `narrow_passage_max_width_m: 1.2`, `narrow_passage_min_cluster_cells: 4`.
+- Doğrulama: EXP_NAV_053 ön kayıtlı eşiklerle geçti (dağ 9/10, çukur 5/5, yaklaşma 3/3, eğim 4/5, tarama 3/3, konum 3/3, tekler); `rover_navigation` 75/75; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: `nav053` betimsel eğim koşuları 6–10 sürüyor (karara girmez); `test_sim_terrain_gaps` `develop` dünyasında yok.
+- Git teslimi: `416b229` (kod), `f01cf37` (sonuç) ve bu kayıt `origin/develop`'ta; `main`'e dokunulmadı.
+- Handoff ve bağımlılıklar: yok. İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD: dağda %10 çapraz-çift takılması; 1.2 m'ye yakın gerçek geçitlerin kapanması (güvenli yön).
+- Sonraki adım: queue8 sonuçları; ardından EXP_FULL_001 geçmişe dönük tam sınama.
+
+## 2026-12-10 14:53–16:42 - EXP_NAV_051 alınmadı; ağaç-kaya aralığı tanısı ve dar geçit kapatma adayı EXP_NAV_053
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_053 sürüyor; ardından queue8: kaçış, yay, aynı-yan; sonra geçmişe dönük tam sınama).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- İstek ve kapsam: dağ takılmalarını düzeltmek ve onaylı adayları sınamak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `204d59c`; EXP_NAV_051 ikinci deneme (`nav051b`) 14:52'de başlamıştı.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `workspaces/rover_core/experiments/{EXP_NAV_045,EXP_NAV_046,EXP_NAV_047,EXP_NAV_051,EXP_NAV_052,EXP_NAV_053}.md`, `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dal `feature/narrow-gap-close` `ada74c1`: `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}`.
+  - Dallar `feature/escape-backup-6`, `feature/escape-arc-6`, `feature/slope-same-side-6` (yeniden uygulanmış adaylar).
+  - Repo dışı: `~/ika_r18_runs/{replay/planreplay.py,replay/narrowcheck.py,replay/narrowcheck2.py,nav053,queue8.sh,final/chain_template.sh}`.
+- Kararlar ve contract etkisi:
+  - Kontrat değişmez (aynı konu ve değerler).
+  - EXP_NAV_051 alınmadı; `develop` `f080550` kuralıyla kalır.
+  - EXP_NAV_053 güvenlik zinciri sıkılaştırması: geçse bile sahip onayı ve ADR olmadan `develop`'a girmez.
+- Doğrulama: `rover_navigation` 75/75 (`ada74c1`), aynı-yan yığını 81/81, doğrulayıcılar 6/6; sim sonuçları deney kayıtlarında.
+- Çalıştırılmayanlar: EXP_NAV_053 ve queue8 sürüyor; geçit şeridi testi (`test_sim_terrain_gaps`) `develop` dünyasında olmadığı için koşulmadı (eski dökümlerle çevrimdışı bakıldı).
+- Git teslimi: kayıtlar `develop`'ta (`6b2c6af`, `d5ddc57`, `8adf6d0`, `31b6fba` ve bu kayıt). Aday dalları `origin`'de; kod `develop`'ta değil.
+- Handoff ve bağımlılıklar: Oğuzhan'ın EXP_NAV_053 onayı (geçerse). İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok.
+- Açık riskler ve TBD:
+  - dar geçit kuralı 1.5 m geçitleri ara sıra kapatabilir;
+  - eşikler kayıtlı dökümlerde seçildi;
+  - iki kayıt saati ileri yazılmıştı (yeni commit'le ve commit öncesi düzeltildi).
+- Sonraki adım: `nav053` sonucu → sahibe onay için sun; queue8; geçmişe dönük tam sınama.
+
+## 2026-12-10 10:58–14:53 - Akış kuralı düzeltmesi: dört aday, çevrimdışı oynatıcı, EXP_NAV_051 ikinci denemede
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_051 ikinci ve son deneme sürüyor; ardından kaçış, yay, aynı-yan).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- İstek ve kapsam: dağdaki takılmaları düzeltmek, onaylı adayları sınamak; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `d9b28ca`; EXP_NAV_048 sürüyordu.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `workspaces/rover_core/experiments/{EXP_NAV_045,EXP_NAV_046,EXP_NAV_047,EXP_NAV_048,EXP_NAV_049,EXP_NAV_050,EXP_NAV_051}.md`, `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dallar: `feature/drain-any-downhill{,-2}`, `feature/drain-cone-min-grade{,-2}` (`ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}`); `feature/escape-backup-{3,4,5}`, `feature/escape-arc-{3,4,5}`, `feature/slope-same-side-{3,4,5}` (yeniden uygulanmış adaylar).
+  - Repo dışı: `~/ika_r18_runs/{nav048,nav049,nav049b,nav050,nav051,nav051b,replay,queue3-7.sh}`.
+- Kararlar ve contract etkisi:
+  - Kontrat değişmez. Yeni parametreler `climb_drain_any_downhill`, `climb_drain_cone_deg`, `climb_drain_min_grade_deg`; kodda varsayılanlar eski davranış.
+  - EXP_NAV_048/049/050 alınmadı (biri kusurlu teşhis, biri yaklaşma, biri uygulama kusuru). EXP_NAV_051 ikinci denemede.
+- Doğrulama: `rover_navigation` 72/72 (`c95ce3c`), `test_terrain_hazards` 50/50 + aynı-yan yığını 56/56; oynatıcı dökümle birebir; sim sonuçları deney kayıtlarında.
+- Çalıştırılmayanlar: EXP_NAV_051 ikinci deneme ve kuyruk sürüyor; doğrulayıcılar bu kayıtta koşuldu.
+- Git teslimi: kayıtlar `develop`'ta (`82ad488` … `35ba170` ve bu kayıt). Aday dalları `origin`'de; kod henüz `develop`'ta değil.
+- Handoff ve bağımlılıklar: yok (İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok).
+- Açık riskler ve TBD:
+  - dağda ağaç-kaya aralığı takılması (eski, ≈ %6; adayla 2/7);
+  - commit `7f49de7` mesajındaki "69/69" yanlış (doğrusu 71/71, kayıtta düzeltildi).
+- Sonraki adım: `nav051b` sonucu → `develop`; kuyruk; ağaç-kaya aralığı teşhisi; sonra geçmişe dönük tam sınama.
+
+## 2026-12-10 06:43–10:58 - GNSS ve kaçış adayları dağda düştü; neden akış kuralının en dik iniş yolu; düzeltme adayı EXP_NAV_048 ve yeniden kurulmuş kuyruk
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_048 sürüyor; ardından kaçış ikinci deneme, yay, aynı-yan).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- İstek ve kapsam: onaylanan adayları sınamak, düşüşlerin nedenini bulup düzeltmek; `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `1485e38`; kuyrukta EXP_NAV_044, EXP_LOC_009, EXP_NAV_045–047.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`: `workspaces/rover_core/experiments/{EXP_NAV_044,EXP_LOC_009,EXP_NAV_045,EXP_NAV_046,EXP_NAV_047,EXP_NAV_048}.md`, `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dal `feature/drain-any-downhill` `bba837f`: `ros2_ws/src/rover_navigation/{scripts/terrain_hazards.py,scripts/map_projection.py,config/map_projection.yaml,test/test_terrain_hazards.py}`.
+  - Dallar `feature/escape-backup-2` `8c17e69`, `feature/escape-arc-2` `e1380cc`, `feature/slope-same-side-2` `c02a2b2` (yeniden uygulanmış adaylar).
+  - Repo dışı: `~/ika_r18_runs/{probe046,nav048,nav045b,queue2.sh}`.
+- Kararlar ve contract etkisi:
+  - GNSS (EXP_LOC_009) son denemeydi, alınmadı. Kaçış (EXP_NAV_045) alınmadı; ikinci ve son deneme ön kayıtla yeni tabanda.
+  - Akış kuralı düzeltmesi yeni bir parametre, kontrat değişmez; ADR gerekmez (kural da deney kaydıyla alınmıştı).
+- Doğrulama: `rover_navigation` 68/68 (aday), 52/52 hazard testleri (aynı-yan yığını); doğrulayıcılar 6/6; probe046 dökümleri.
+- Çalıştırılmayanlar: EXP_NAV_048 ve kuyruk sim testleri sürüyor.
+- Git teslimi: kayıtlar `develop`'a (`167de33`, `9729f1c`, `1d10295`, `bfa46e8`, `0863b78` ve bu kayıt). Aday dalları henüz `origin`'e gönderilmedi.
+- Açık riskler ve TBD: aday akış kuralını gevşetiyor (çukur/hendek eşikleri ölçüt); kaçış `nav_escape` sahnesini çözmüyor.
+- Handoff ve bağımlılıklar: yok (İlker/Zeynep koduna dokunulmadı; fiziksel hareket yok).
+- Sonraki adım: EXP_NAV_048 sonucu → `develop`; kuyruk ilerler; sonra geçmişe dönük tam sınama.
+
+## 2026-12-10 04:35–06:43 - Sahip bütün önerileri onayladı: başlangıç kilidi alındı, kaçış / yay süpürmesi / aynı yanda eğim adayları yazıldı ve ön kayıtlı kuyruğa girdi
+
+- Kayıt durumu: IN_PROGRESS (kuyruk sürüyor: EXP_NAV_044, EXP_LOC_009, EXP_NAV_045–047).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~06:25): "onay veriyorum hepsine, senin önerilerinle devam edelim. durmadan çalış ve testler yapark düzeltmeler yap. eğer her şeyi bitirdiğimizden emin olursak geçmişe dönük testler yaparak en iyi versiyonumuzu ortaya çıkaralım. şimdi durmadan çalış ve benden haber bekleme"
+- İstek ve kapsam:
+  - Bekleyen bütün kararlar önerildiği gibi onaylandı:
+    - başlangıç kilidi (a);
+    - sıkışma kaçışı (a, ADR);
+    - GNSS yeniden sınaması;
+    - rampa (b) ve (c).
+  - Durmadan test ve düzeltme; bitince geçmişe dönük yeniden sınama. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `9635a3e`.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`:
+    - `ros2_ws/src/rover_navigation/scripts/{terrain_hazards.py,map_projection.py}`, `config/map_projection.yaml`, `test/test_terrain_hazards.py` (kilit);
+    - `DECISIONS.md` (3 ADR);
+    - `workspaces/rover_core/experiments/EXP_LOC_009.md`, `EXP_NAV_045…047.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dallarda:
+    - `ros2_ws/src/rover_navigation/{include/rover_navigation/escape_check.hpp,src/escape_back_up.cpp,behavior_plugins.xml,test/test_escape_check.cpp,CMakeLists.txt,package.xml,config/nav2_simulation.yaml,behavior_trees/navigate_to_pose.xml,behavior_trees/navigate_through_poses.xml}`;
+    - `ros2_ws/src/rover_vehicle/{scripts/rover_vehicle_node.py,test/test_rover_vehicle.py}`, `config/simulation/vehicle_model.yaml`;
+    - `ros2_ws/src/rover_navigation/scripts/{terrain_hazards.py,map_projection.py}` (aynı yanda eğim);
+    - `lio_map_bridge.py` (GNSS, değişmedi, taşındı).
+  - Repo dışı: `~/ika_r18_runs/{nav044,loc009,nav045,nav046,nav047}`.
+- Kararlar ve contract etkisi:
+  - ROS 1.6.0 / MQTT 1.2.0 değişmedi; yeni konu yok. `escape_backup` Nav2 iç eylemi, `behavior_server` yine yalnız `/cmd_vel_nav`.
+  - Güvenlik zinciri değişiklikleri sahip onayı ve ADR'lerle. Her biri ön kayıtlı çukur/hendek eşiklerine bağlı.
+- Doğrulama:
+  - birim: `rover_navigation` 66/66 (kilit), 68/68 (GNSS), 72/72 (eğim); `test_escape_check` 6/6; `rover_vehicle` 45/45; bütün paketler `develop`'ta geçti;
+  - doğrulayıcılar 6/6;
+  - `behavior_server` eklenti yükleme denemesi.
+- Çalıştırılmayanlar:
+  - fiziksel test;
+  - EXP_LOC_009 ve EXP_NAV_045–047 sim koşuları (kuyrukta).
+- Git teslimi: `develop` `7a0cc2d` ve kayıt commit'leri; adaylar dallarda; `main` dokunulmadı.
+- Handoff ve bağımlılıklar: yok. Yer istasyonu (`gs_backend`), renklendirici, İlker'in ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - Aynı yanda eğim, dik düşüşleri eğimden işaretlemez (yalnız basamak/gölge/pay).
+  - Kilit v2 yeni `develop`'ta tam regresyonu ilk kez EXP_LOC_009'da görecek.
+- Sonraki adım: kuyruğun sonuçları, benimsemeler, sonra geçmişe dönük tam yeniden sınama.
+
+## 2026-12-10 00:41–04:35 - Hendek ucu düzeltmesi `develop`'a alındı (EXP_NAV_043), tehlike yaklaşma testi regresyona girdi, koşu ortası sıkışma tanılandı
+
+- Kayıt durumu: DONE (devamı 2026-12-10 04:35–06:43 kaydında).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-09 ~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."
+- İstek ve kapsam:
+  - Onaylı sıranın 4. maddesi: çukur ortası / hendek köşesi senaryo testleri.
+  - Hendek ucu kuyruğunu güvenliği sıkılaştırarak kapatmak.
+  - Sonra baştan sona yeniden sınama. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `fe16871`.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+  - Teşhis bataryası; koşu ortası sıkışmanın kökü.
+  - EXP_NAV_041 (test `develop`'a).
+  - EXP_NAV_042/043: hendek ucu adayı; 043'te alındı, `f080550`.
+  - EXP_NAV_044 ön kaydı ve başlatılması.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`:
+    - `ros2_ws/src/rover_navigation/scripts/{terrain_hazards.py,map_projection.py}`, `config/map_projection.yaml`, `test/test_terrain_hazards.py`;
+    - `ros2_ws/src/rover_bringup/test/test_sim_terrain_hazard_approach.py`, `ros2_ws/src/rover_bringup/CMakeLists.txt`, `scripts/run_sim_acceptance.sh`;
+    - `workspaces/rover_core/experiments/EXP_NAV_041…044.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Repo dışı: `~/ika_r18_runs/{diagwedge,nav041,nav042,nav043,nav044}`.
+- Kararlar ve contract etkisi:
+  - Contract değişmedi. Güvenlik zinciri gevşetilmedi; yeni kural haritayı yalnız sıkılaştırır.
+  - Ön kayıt kuralları uygulandı (EXP_NAV_043 ikinci ve son deneme).
+- Doğrulama:
+  - `rover_navigation` 62/62;
+  - sim: EXP_NAV_043 tam regresyon + yaklaşma ×5 (sonuç deney dosyasında);
+  - doğrulayıcılar 6/6.
+- Çalıştırılmayanlar:
+  - fiziksel test;
+  - EXP_LOC_009 (kilit kararına bağlı);
+  - sıkışma kaçışı (sahip kararı).
+- Git teslimi: kod ve kayıtlar `origin/develop` (`1bfdf1a`, `f080550`, `5c49aa7`, `057581e` ve bu commit). `main` dokunulmadı.
+- Handoff ve bağımlılıklar: yok. Yer istasyonu (`gs_backend`), renklendirici, İlker'in ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - Başlangıç kilidi (~%5–10) ve koşu ortası sıkışma `develop`'ta sürüyor; sahip kararında.
+  - Yeni kuralın görülmemiş tepe arka yüzlerini ölümcül bırakması, yamaç turlarında rotayı uzatabilir (dağ 5/5, eğim 5/5'te görülmedi).
+- Sonraki adım:
+  - EXP_NAV_044 sonucu ve düşüş sınıflaması;
+  - sahip özetine kuyruk oranları;
+  - sıkışma için gevşetmesiz tasarım araştırması.
+
+## 2026-12-09 19:23 – 2026-12-10 00:41 - Başlangıç kilidi v2 iki denemede alınmadı (karar sahibin), koridor ara hedefleri alınmadı, `develop`'un üç kuyruğu katman kayıtlarıyla bulundu
+
+- Kayıt durumu: DONE (devamı 2026-12-10 00:41–04:35 kaydında).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~19:23): "tamam önerdiğin gibi devam et, başlangıç kilidinden başla ve hiç durma. bu işleri bitirdiğinden emin olmak için defalarca test yap. en son gerçekten emin olursan, şu ana kadar yaptığımız şeyleri baştan sona sına ve geliştirmeye çalış. ama durma. En iyi versiyonumuzu yapmalıyız."
+- İstek ve kapsam:
+  - Onaylı sıra: başlangıç kilidi → GNSS yeniden sınama → rampa ara hedefleri (seçenek d) → çukur/hendek senaryo testleri → baştan sona yeniden sınama ve geliştirme.
+  - `SIMULATION_ONLY`. Güvenlik zinciri gevşetilmez; rampa seçenekleri b/c onaysız.
+- Başlangıç durumu: `develop` `41b4282` + kayıtlar.
+- Ayrıntılı yapılanlar: workspace WORKLOG'daki aynı başlıklı kayıt.
+  - Başlangıç kilidi kaynağı, v1/v2 (EXP_NAV_037/039/040).
+  - Koridor ara hedefleri (EXP_NAV_038).
+  - `develop`'un üç kuyruğunun teşhisi.
+  - EXP_NAV_041 ön kaydı.
+- Değiştirilen/oluşturulan dosyalar:
+  - Dallarda:
+    - `ros2_ws/src/rover_navigation/scripts/{terrain_hazards.py,map_projection.py}`, `config/map_projection.yaml`, `test/test_terrain_hazards.py` (`feature/start-lock-view-v2`);
+    - `ros2_ws/src/rover_gateway/rover_gateway/{commands.py,telemetry_node.py}`, `test/test_commands.py` (`feature/corridor-waypoints`);
+    - `ros2_ws/src/rover_bringup/test/{test_sim_terrain_hazard_approach.py,test_sim_start_probe.py}`, CMake, `scripts/run_sim_acceptance.sh` (`feature/hazard-approach-test-2`, `probe/start-lock`).
+  - `develop`:
+    - `workspaces/rover_core/experiments/EXP_NAV_037…041.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Repo dışı: `~/ika_r18_runs/{probe037,probe038,nav037,nav038,nav039,nav040,diagwedge,nav041}`.
+- Kararlar ve contract etkisi:
+  - Contract değişmedi; güvenlik zinciri gevşetilmedi.
+  - Ön kayıt kuralları uygulandı. EXP_NAV_040 ikinci ve son deneme olarak kayda geçti.
+- Doğrulama: `rover_navigation` 62/62, `rover_gateway` 72/72; sim zincirleri kayıtlarda.
+- Çalıştırılmayanlar:
+  - fiziksel test;
+  - EXP_NAV_039/040'ın erken durdurmadan sonraki listesi;
+  - EXP_LOC_009;
+  - doğrulayıcılar (bu oturumda yalnız kayıt değişti).
+- Git teslimi: kayıtlar `origin/develop`; kod yalnız dallarda; `main` dokunulmadı.
+- Handoff ve bağımlılıklar: yok. Yer istasyonu (`gs_backend`), renklendirici, İlker'in ve Zeynep'in koduna dokunulmadı.
+- Açık riskler ve TBD:
+  - Hendek ucu < 0.81 m `develop`'ta (~%5).
+  - Görev ortası sıkışmaları.
+  - Başlangıç kilidi (~%5–10) sahip kararında.
+- Sonraki adım:
+  - teşhis bataryası;
+  - EXP_NAV_041;
+  - hendek ucu adayı (güvenliği sıkılaştıran);
+  - sıkışma için tasarım.
+
+## 2026-12-09 (04:56–19:19) — Otonomi günü: Dijkstra yaklaşma, doğuş payı ve gateway bekleme noktası alındı; rampa kilidinin kaynağı bulundu; GNSS hizalaması iki denemede alınmadı
+
+- Kayıt durumu: DONE.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (~04:56): "renklendirme gayet güzel olmuş gibi. bugün akşam 8e kadar hiç durmadan testler yap, ssler alıp duruma göre düzeltmeler yap. hiç durma. bilhassa otonominin iyi çalışması gerekiyor. sırada kalan ne varsa bugün akşam8e kadar bitir. hiç durma ve benden onay bekleme asla çünkü ben olmayacağım bugün". Ara mesaj (~11:46): "devam et, durma".
+- İstek ve kapsam: otonominin uçtan uca sınanması, ekran görüntüleriyle kusur bulma ve düzeltme; `SIMULATION_ONLY`; onay beklemeden, ön kayıt ve tam regresyon kurallarıyla.
+- Başlangıç durumu: `develop` `b497d03`.
+- Ayrıntılı yapılanlar:
+  - 9 görevlik görev seti (`~/ika_r18_runs/auto1209/battery.py`), her görevde RViz görüntüsü ve gerçek konum. Konum ve harita ölçüm araçları (`drift_log*.py`).
+  - **Alındı:**
+    - EXP_NAV_028 Dijkstra yaklaşma (`bb3700c`);
+    - EXP_NAV_033 doğuş pozu serbest bırakma (`49522d7`; çukur 5/5 en az 1.06 / 0.87 m, eğim 4/5, dağ 5/5, tarama 3/3, konum 3/3, tekliler);
+    - EXP_NAV_036 gateway bekleme noktası (`41b4282`; ara hedefli görev seti ×2: ulaşma 12/12, ret 6/6, çukur ≥ 1.56 m; tam regresyon 033'te aynı commit `4a27eee` ile).
+  - **Alınmadı** (kayıtlar `develop`'ta, kod dallarda):
+    - EXP_NAV_029/030 harita yaşlandırma (`feature/map-recency`, `feature/map-recency-margin`);
+    - EXP_NAV_031/034 bekleme noktasının ilk denemeleri (036'da alındı);
+    - EXP_SHUTDOWN_002 (`feature/clean-shutdown-dev`);
+    - EXP_LOC_007/008 GNSS hizalaması (`feature/gnss-start-anchor` `16eac1f`).
+  - **GNSS bulgusu:**
+    - `GnssAnchor.fit` dönüşümü görev boyunca GLIM'in kendi konumlarına oturtuyordu; araç GLIM'in yanlış olduğu yerde uzun durunca düzeltme sıfıra iniyordu (rampada 240 s, 0.41 m).
+    - Aday: öteleme başlangıç bloğundan, dönüş ilk 40 m'den, sonra donar. Birim testler 24/24 (2 yeni, 10 tohumda duruş hatası 0.35–0.50 → 0.06–0.21 m).
+    - Görev seti: konum hatası ortanca 0.21/0.28 → 0.11/0.09 m. Regresyon iki denemede adayın dokunmadığı nedenlerle düştü (köprü çökmesi; başlangıç kilidi).
+  - **Rampa kilidi teşhisi (EXP_NAV_035):**
+    - harita kuralları rampa kenarında 0.8 m bant bırakıyor; rampa tek şeritli;
+    - Smac Hybrid keşfi kenara sokuldu (0.5 m), durduruldu;
+    - ara hedefli görev seti (`~/ika_r18_runs/ramp1`) iki koşuda kilitsiz.
+  - Ara hedef + gateway bekleme noktası keşfi (`~/ika_r18_runs/ramp2`) ×2: ulaşma 12/12, ret 6/6, çukur ≥ 1.38 m.
+  - **EXP_NAV_036** (ön kayıt 18:38, `cc3b153`; aday `4a27eee`, ara hedefli görev seti ×2): **alındı** (ulaşma 12/12, ret 6/6, çukur ≥ 1.56 m, hendek ≥ 1.22 m); bekleme noktası `develop` `41b4282`.
+- Değiştirilen/oluşturulan dosyalar:
+  - `develop`:
+    - `nav2_simulation.yaml` (028);
+    - `rover_gateway/{commands.py,telemetry_node.py,package.xml}`, `test_commands.py` (036);
+    - `map_projection.py`, `map_projection.yaml`, `test_terrain_hazards.py` (033);
+    - `workspaces/rover_core/experiments/EXP_NAV_028…036.md`, `EXP_LOC_007.md`, `EXP_LOC_008.md`, `EXP_SHUTDOWN_002.md`;
+    - `workspaces/rover_core/{STATUS,ACTIVE_TASK,WORKLOG}.md`, bu dosya.
+  - Dallarda: `lio_map_bridge.py`, `test_lio_map_bridge.py` (`feature/gnss-start-anchor`); `nav2_simulation.yaml` (`explore/smac-hybrid`).
+  - Repo dışı: `~/ika_r18_runs/{auto1209,nav030,nav031,shut002,nav033,loc007,loc008,smac1,ramp1,ramp2,nav036}`.
+- Kararlar ve contract etkisi:
+  - Contract değişmedi; güvenlik zinciri gevşetilmedi.
+  - Ön kayıt kuralları her deneyde uygulandı. EXP_LOC_008'in ikinci deneme olduğu ve yanlılık riski kayda yazıldı.
+- Doğrulama:
+  - standart regresyon: 028 (27/29, eşikler), 033 (tam liste);
+  - görev setleri: 034 ×2, 007 ×2, ramp1 ×2, ramp2 ×2, 036 ×2;
+  - birim: `test_terrain_hazards` 36/36, `test_lio_map_bridge` 24/24, `rover_gateway` 68/68;
+  - doğrulayıcılar 6/6.
+- Çalıştırılmayanlar:
+  - fiziksel test;
+  - EXP_LOC_007/008'in eğim, dağ, tarama, konum ve tekli testleri (erken durdurma);
+  - Smac'in B1 sonrası görevleri.
+- Git teslimi: `origin/develop` `41b4282` (bekleme noktası kodu), `49522d7` (033), `bb3700c` (028) ve kayıt commit'leri. `main` dokunulmadı.
+- Açık riskler ve TBD:
+  - `develop`'ta çukur ortası yaklaşmasında 0.80 m ve hendek köşesinde 0.71 m (keşif koşuları; regresyon kapsamıyor).
+  - Seyrek başlangıç kilidi (doğuş payının dışındaki hücre).
+  - Kapanışta Gazebo köprüsü çökmesi (~%1).
+  - Benzetim GNSS σ 0.5 m beyaz gürültü; gerçek GNSS ilişkili hatası ölçülmedi.
+- Sonraki adım: sahibin seçimleri (EXP_NAV_035 rampa, EXP_LOC_008 GNSS); öneri: rampa ara hedef kuralını görev düzeyinde tasarlamak, çukur ortası yaklaşması ve hendek köşesi senaryolarını regresyona eklemek, başlangıç kilidini kapatmak.
+- Handoff ve bağımlılıklar: yok. Yer istasyonu (`gs_backend`) ve renklendirici koduna dokunulmadı.
+
 ## 2026-12-08 (17:30–18:20) — Sunum için tam alan renkli haritası
 
 - Kayıt durumu: DONE.

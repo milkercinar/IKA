@@ -2,8 +2,8 @@
 # Add the Ground Station to a running perception demo (ai/tools/demo_perception.sh start), host side:
 #   bash ai/tools/demo_ground_station.sh start   # broker + Gateway (R11 detections) + gs_backend + frontend
 #   bash ai/tools/demo_ground_station.sh stop
-# Everything joins the network of the demo's simulation container (ika-demo-sim); the browser on this
-# machine opens the frontend at the container's address (printed). Node and uv run in containers
+# Everything joins the network of the demo's simulation container (ika-demo-sim), which is the host network
+# since the ROS services use network_mode: host; the browser opens the printed address (127.0.0.1). Node and uv run in containers
 # (node:22-slim, python:3.10-slim), nothing is installed on the host. The Ground Station code is
 # Zeynep's (ground_station/); this script only starts it, read-only from the checkout.
 set -uo pipefail
@@ -25,7 +25,8 @@ start)
   docker run -d --rm --name "$FE" --network "container:$SIM" -v "$PWD/ground_station/frontend":/src:ro node:22-slim bash -c \
     'cp -r /src /tmp/fe && cd /tmp/fe && rm -rf node_modules && npm ci --no-audit --no-fund > /tmp/npm.log 2>&1 && npm run dev -- --host 0.0.0.0 > /tmp/vite.log 2>&1' >/dev/null
   IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$SIM")
-  for _ in $(seq 1 60); do
+  [ -n "$IP" ] || IP=127.0.0.1   # host network (docker-compose.yml network_mode: host): the frontend is on this machine
+  for _ in $(seq 1 100); do   # up to 5 min (first npm/uv download, loaded CPU)
     curl -s -o /dev/null "http://$IP:5173/api/health" 2>/dev/null && curl -s "http://$IP:5173/api/health" | grep -q '"status":"ok"' && break
     sleep 3
   done

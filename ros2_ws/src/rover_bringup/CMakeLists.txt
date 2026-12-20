@@ -37,12 +37,17 @@ if(BUILD_TESTING)
   # R12 LiDAR loss (EXP_SURVEY_006; sim.launch.py lidar_fault_gate:=true) and detector silence
   # (EXP_SURVEY_007; synthetic detector force_silent) during a survey.
   add_launch_test(test/test_sim_survey_lidar.py TIMEOUT 3600)
+  add_launch_test(test/test_sim_lidar_outage_long.py TIMEOUT 2400)
   add_launch_test(test/test_sim_survey_detector_silence.py TIMEOUT 3600)
   # R12 low battery (EXP_SURVEY_008): warning refuses a new survey, critical retraces the own path.
   add_launch_test(test/test_sim_survey_battery.py TIMEOUT 3600)
   add_launch_test(test/test_sim_terrain_negative.py TIMEOUT 4800)
+  # EXP_NAV_035 findings (2026-12-09): the battery's approach angles to the pit centre and the trench end.
+  add_launch_test(test/test_sim_terrain_hazard_approach.py TIMEOUT 4800)
   add_launch_test(test/test_sim_terrain_slopes.py TIMEOUT 4800)
   add_launch_test(test/test_sim_terrain_mountain.py TIMEOUT 4800)
+  # Natural terrain (2026-12-12): rugged heightfields with stones and trees; IKA_NAT_TERRAIN picks the terrain.
+  add_launch_test(test/test_sim_terrain_natural.py TIMEOUT 7200)
   # R18.2 Z6 featureless plain (EXP_ROBUST_002); not in the release suites yet.
   add_launch_test(test/test_sim_terrain_plain.py TIMEOUT 2400)
   # R18.3 Z1 micro relief + Z2 gravel lane (EXP_ROBUST_003).
