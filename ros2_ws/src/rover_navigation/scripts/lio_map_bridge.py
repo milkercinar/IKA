@@ -219,6 +219,23 @@ def consistent(candidates, max_m: float, max_rad: float) -> bool:
     return True
 
 
+def reanchor_after_silence(relocking: bool, rejections: int, accept_after: int, candidates, max_m: float,
+                           max_rad: float, moved_m: float, max_moved_m: float) -> bool:
+    """After a GLIM silence, GLIM came back in another frame: re-anchor it on the EKF estimate.
+
+    The corrections after the silence agree with each other (accept_after of them within max_m /
+    max_rad, so GLIM tracks the rover again) but are too far from the held one to be plausible:
+    during the silence GLIM integrated the IMU alone and its pose ran away. sim-v0.6 EXP_RELEASE_008
+    negative run 5: a 115 s LiDAR outage, GLIM returned 103.8-104.4 m off and steady; every later
+    correction was rejected, so the map -> odom stayed frozen on the EKF and no /localization/pose was
+    published for the rest of the run. Re-anchoring keeps the dead-reckoned pose (its error is not
+    removed, GNSS may bound it) and lets GLIM's relative motion correct the EKF again. Only when the
+    EKF drove at most max_moved_m since the last accepted correction (beyond it the dead-reckoned
+    pose is not trusted, like degeneracy_dead_reckoning_m)."""
+    return (relocking and rejections >= accept_after and len(candidates) >= accept_after
+            and consistent(candidates, max_m, max_rad) and moved_m <= max_moved_m)
+
+
 class DegeneracyGate:
     """R18.2: GLIM's corrections are held while the scans do not pin x, y and yaw.
 
@@ -392,7 +409,19 @@ class GnssAnchor:
 
     def __init__(self, sigma_m: float = 0.5, drift_m_per_sqrt_s: float = 0.05, min_extent_m: float = 10.0,
                  min_pairs: int = 50, gate_chi2: float = 13.8, reset_after: int = 25, refit_s: float = 5.0,
-                 max_pairs: int = 5000, initial_sigma_m: float = 0.3, still_mps: float = 0.05, min_still: int = 25):
+                 max_pairs: int = 5000, initial_sigma_m: float = 0.3, still_mps: float = 0.05, min_still: int = 25,
+                 start_translation: bool = False, freeze_after_m: float = 40.0, start_radius_m: float = 0.2):
+        self.start_translation, self.freeze_after_m = start_translation, freeze_after_m
+        # EXP_NAV_060: the start block ends when GLIM has left the start position by start_radius_m. It ended on
+        # the first pair faster than still_mps (1 cm per 0.2 s at 5 Hz): a freshly started GLIM jitters more than
+        # that, the block closed with < min_still fixes and the fit fell back to the whole-mission refit (EXP_NAV_059
+        # c1: no freeze, loc err 0.43 / 0.88 m; the battery now starts 9 s after the stack, EXP_LOC_007 stood 5 min).
+        self.start_radius_m = start_radius_m
+        self.path_m, self.frozen = 0.0, False  # GLIM path length; alignment no longer refitted (EXP_LOC_007)
+        # EXP_LOC_007: sums over the fixes taken before GLIM first moved (map is GLIM's start pose there, so
+        # GLIM's error is zero by construction); kept apart from pairs, which are thinned when long
+        self.start_open, self.start_n = True, 0
+        self.start_en, self.start_glim = np.zeros(2), np.zeros(2)
         self.sigma2 = sigma_m ** 2
         self.q = drift_m_per_sqrt_s ** 2
         self.min_extent, self.min_pairs = min_extent_m, min_pairs
@@ -426,6 +455,22 @@ class GnssAnchor:
         pairs = self.pairs
         source = np.array([pr[1] for pr in pairs])
         target = np.array([pr[2] for pr in pairs])
+        if self.start_translation and self.start_n >= self.min_still:
+            # EXP_LOC_007: refitting to GLIM's positions for the whole mission pulled the alignment onto
+            # GLIM's error wherever the rover stood long: 240 s on the ramp with GLIM 0.41 m off, the GNSS
+            # correction there went to zero (EXP_NAV_034 c2); a pinned translation alone moved the pull into
+            # the rotation (synthetic: 0.52 m). The east/north -> map transform is a constant: translation
+            # from the start block (GLIM's error is zero there by construction), rotation about it from the
+            # first freeze_after_m of GLIM's path (its error is smallest then), then frozen; the offset filter
+            # corrects GLIM from there on. Correlated real GNSS error at the start stays in the fit (RTK: cm).
+            s0, g0 = self.start_en / self.start_n, self.start_glim / self.start_n
+            a, b = source - s0, target - g0
+            self.theta = math.atan2(float(np.sum(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0])),
+                                    float(np.sum(a[:, 0] * b[:, 0] + a[:, 1] * b[:, 1])))
+            c, s = math.cos(self.theta), math.sin(self.theta)
+            self.t = g0 - np.array([[c, -s], [s, c]]) @ s0
+            self.frozen = self.path_m >= self.freeze_after_m
+            return
         self.theta, self.t = fit_rigid_2d(source, target)
         still = np.array([pr[4] for pr in pairs])
         if still.sum() >= self.min_still:
@@ -440,22 +485,37 @@ class GnssAnchor:
         still = False
         if self.pairs and t > self.pairs[-1][0]:
             still = float(np.linalg.norm(glim_xy - self.pairs[-1][2])) / (t - self.pairs[-1][0]) < self.still_mps
+        if self.pairs and not still:
+            self.path_m += float(np.linalg.norm(glim_xy - self.pairs[-1][2]))
+        start_event = None
+        if self.start_open and self.start_n and \
+                float(np.linalg.norm(glim_xy - self.start_glim / self.start_n)) > self.start_radius_m:
+            self.start_open = False  # GLIM left the start position: the start block is over for good
+            if self.start_translation:
+                start_event = f"GNSS start block closed after {self.start_n} fixes" + \
+                    ("" if self.start_n >= self.min_still else f" (< {self.min_still}: whole-mission fit)")
+        if self.start_open:
+            self.start_n += 1
+            self.start_en = self.start_en + np.asarray(en, float)
+            self.start_glim = self.start_glim + glim_xy
         self.pairs.append((t, np.asarray(en, float), glim_xy, self.offset.copy(), still))
         if len(self.pairs) > self.max_pairs:
             self.pairs = self.pairs[::2]  # keep the geometry, halve the density
-        event = None
+        event = start_event
         if not self.aligned:
             points = np.array([pr[1] for pr in self.pairs])
             extent = float(np.max(np.linalg.norm(points - points.mean(axis=0), axis=1)))
             if len(self.pairs) < self.min_pairs or extent < self.min_extent:
-                return None
+                return event
             self.fit()
             self.last_fit, self.last_t = t, t
             return f"GNSS aligned to map: rotation {math.degrees(self.theta):+.1f} deg from {len(self.pairs)} fixes " \
                    f"spanning {extent:.1f} m"
-        if t - self.last_fit >= self.refit_s:
+        if t - self.last_fit >= self.refit_s and not self.frozen:
             self.fit()
             self.last_fit = t
+            if self.frozen:
+                event = f"GNSS alignment frozen after {self.path_m:.0f} m: rotation {math.degrees(self.theta):+.2f} deg"
         dt = max(0.0, t - self.last_t)
         self.last_t = t
         self.p = self.p + self.q * dt
@@ -523,6 +583,12 @@ class LioMapBridge(Node):
         self.suspended = bool(self.declare_parameter("suspend_corrections", False).value)
         self.level = bool(self.declare_parameter("level_correction", True).value)
         self.anchor_to_start = bool(self.declare_parameter("anchor_map_to_start", True).value)
+        # GLIM back in another frame after a silence: re-anchor it on the EKF (reanchor_after_silence);
+        # needs anchor_map_to_start (the fixed map <- GLIM-world transform is what is re-anchored).
+        self.silence_reanchor = bool(self.declare_parameter("reanchor_after_silence", True).value)
+        self.silence_reanchor_max_m = float(self.declare_parameter("reanchor_after_silence_max_dead_reckoning_m",
+                                                                   10.0).value)
+        self.silence_reanchored = 0
         self.degeneracy = DegeneracyGate(float(self.declare_parameter("degeneracy_min_eig", 0.0).value))
         if self.degeneracy.min_eig > 0.0:
             self.create_subscription(Vector3Stamped, "/glim_ros/observability", self.on_observability, 10)
@@ -574,11 +640,15 @@ class LioMapBridge(Node):
         self.gnss_lever = None               # gnss_link in base_link (static TF), metres
         self.glim_history = []               # (stamp s, map -> base_link before the GNSS offset)
         self.gnss_last = None
+        self.gnss_pending = []               # (stamp s, east/north, variance) waiting for GLIM's pose (EXP_NAV_060)
+        self.gnss_pair_wait_s = 2.0
         if bool(self.declare_parameter("gnss_correction", False).value):
             self.gnss = GnssAnchor(
                 sigma_m=float(self.declare_parameter("gnss_sigma_m", 0.5).value),
                 drift_m_per_sqrt_s=float(self.declare_parameter("gnss_drift_m_per_sqrt_s", 0.05).value),
-                min_extent_m=float(self.declare_parameter("gnss_min_extent_m", 10.0).value))
+                min_extent_m=float(self.declare_parameter("gnss_min_extent_m", 10.0).value),
+                # EXP_LOC_007: east/north -> map translation from the start block (GnssAnchor.fit)
+                start_translation=bool(self.declare_parameter("gnss_translation_from_start", True).value))
             self.gnss_max_rate = float(self.declare_parameter("gnss_max_rate_mps", 0.2).value)
             self.create_subscription(NavSatFix, "/sensors/gnss/fix", self.on_gnss, SENSOR_STREAM)
         # EXP_LOC_003: the applied GNSS offset is held while the EKF stands still (GnssStillHold)
@@ -676,6 +746,7 @@ class LioMapBridge(Node):
 
     def on_timer(self):
         self.process_pending()
+        self.remember_while_glim_is_silent()
         if self.gnss is not None:
             self.gnss_offset = self.gnss_hold.step(self.gnss_offset, self.gnss.offset,
                                                    self.gnss_max_rate * self.timer_period)
@@ -695,22 +766,37 @@ class LioMapBridge(Node):
             self.gnss_lever = np.array([t.x, t.y, t.z, 1.0])
         if self.gnss_ref is None:
             self.gnss_ref = (msg.latitude, msg.longitude)
-        if not self.glim_history:
-            return
-        stamps = np.array([h[0] for h in self.glim_history])
-        i = int(np.argmin(np.abs(stamps - stamp)))
-        if abs(stamps[i] - stamp) > 0.15:
-            return  # no GLIM pose at this time (silence, start): skip the fix
-        antenna = (self.glim_history[i][1] @ self.gnss_lever)[:2]
         en = enu_of(msg.latitude, msg.longitude, *self.gnss_ref)
         variance = None
         if msg.position_covariance_type != NavSatFix.COVARIANCE_TYPE_UNKNOWN:
             variance = 0.5 * (msg.position_covariance[0] + msg.position_covariance[4])
             variance = variance if variance > 0.0 else None
-        event = self.gnss.add(stamp, en, antenna, variance)
-        if event:
-            self.get_logger().warn(event)
-        self.gnss_last = stamp
+        self.gnss_pending.append((stamp, en, variance))
+        self.pair_gnss()
+
+    def pair_gnss(self):
+        """Pair the waiting fixes with GLIM's pose at their time. EXP_NAV_060: GLIM's pose for a fix's time is
+        published after the fix arrives (scan processing lag), so pairing on arrival skipped ~60 % of the fixes
+        (24 paired in the 12.5 s start block at 5 Hz); a fix now waits up to gnss_pair_wait_s for a GLIM pose at or
+        after its time, then pairs with the nearest pose within 0.15 s or is skipped (silence, start)."""
+        newest = self.glim_history[-1][0] if self.glim_history else None
+        while self.gnss_pending:
+            stamp, en, variance = self.gnss_pending[0]
+            if newest is None or newest < stamp:
+                if self.gnss_pending[-1][0] - stamp > self.gnss_pair_wait_s or len(self.gnss_pending) > 50:
+                    self.gnss_pending.pop(0)   # no GLIM pose for this time within the wait: skip the fix
+                    continue
+                return                         # wait for GLIM's pose at this time
+            self.gnss_pending.pop(0)
+            stamps = np.array([h[0] for h in self.glim_history])
+            i = int(np.argmin(np.abs(stamps - stamp)))
+            if abs(stamps[i] - stamp) > 0.15:
+                continue  # no GLIM pose at this time (silence, start): skip the fix
+            antenna = (self.glim_history[i][1] @ self.gnss_lever)[:2]
+            event = self.gnss.add(stamp, en, antenna, variance)
+            if event:
+                self.get_logger().warn(event)
+            self.gnss_last = stamp
 
     def process_pending(self):
         # Never block in a callback: a waiting lookup starves /tf processing in
@@ -750,6 +836,8 @@ class LioMapBridge(Node):
             self.dead_reckoning_from = xy.copy()
             if self.dead_reckoned_m <= self.dead_reckoning_max_m:
                 self.publish_pose(msg.header.stamp, self.map_to_odom @ odom_to_base)
+            else:
+                self.remember_for_gnss(glim_stamp, self.map_to_odom @ odom_to_base)
             self.get_logger().warn(
                 f"GLIM degenerate: correction held, EKF dead reckoning {self.dead_reckoned_m:.1f} m"
                 + ("" if self.dead_reckoned_m <= self.dead_reckoning_max_m else " (over the limit: no pose)"),
@@ -771,6 +859,7 @@ class LioMapBridge(Node):
                 self.start_fix = start_anchor(map_to_base, held)
                 self.consecutive_rejections, self.rejected_candidates, self.relocking = 0, [], False
                 self.get_logger().warn("re-anchored GLIM on the EKF estimate after degeneracy")
+        glim_map_to_base = map_to_base  # GLIM's own pose (before the start anchor), for re-anchoring
         if self.anchor_to_start:
             if self.start_fix is None:
                 self.start_fix = start_anchor(map_to_base, odom_to_base)
@@ -894,6 +983,21 @@ class LioMapBridge(Node):
                         throttle_duration_sec=2.0)
                     self.publish_pose(msg.header.stamp, self.map_to_odom @ odom_to_base)
                     return
+                if not settled and self.silence_reanchor and self.anchor_to_start and reanchor_after_silence(
+                        self.relocking, self.consecutive_rejections, self.accept_after, self.rejected_candidates,
+                        self.max_jump_m, self.max_jump_rad, moved, self.silence_reanchor_max_m):
+                    held = self.map_to_odom @ odom_to_base
+                    self.start_fix = start_anchor(glim_map_to_base, held)
+                    self.consecutive_rejections, self.rejected_candidates, self.relocking = 0, [], False
+                    self.accepted_odom_xy = odom_to_base[:2, 3].copy()
+                    self.accepted_map_to_odom = self.map_to_odom
+                    self.silence_reanchored += 1
+                    self.get_logger().warn(
+                        f"re-anchored GLIM on the EKF estimate after a silence: GLIM came back {jump_m:.2f} m, "
+                        f"{math.degrees(jump_rad):.1f} deg off in steady corrections; {moved:.1f} m dead reckoned "
+                        f"({self.silence_reanchored} re-anchored)")
+                    self.publish_pose(msg.header.stamp, held)
+                    return
                 if not settled:
                     self.rejected += 1
                     self.get_logger().warn(
@@ -901,6 +1005,7 @@ class LioMapBridge(Node):
                         f"holding the last one ({self.rejected} rejected)",
                         throttle_duration_sec=2.0,
                     )
+                    self.remember_for_gnss(glim_stamp, self.map_to_odom @ odom_to_base)
                     return
                 self.get_logger().warn(f"accepting a persistent map -> odom correction ({jump_m:.2f} m)")
                 if self.return_window_m > 0.0 and self.accepted_map_to_odom is not None:
@@ -917,9 +1022,38 @@ class LioMapBridge(Node):
 
         self.publish_pose(msg.header.stamp, map_to_base)
 
+    def remember_for_gnss(self, stamp_s: float, map_to_base):
+        """The bridge's map pose before the GNSS offset at stamp_s, for pairing the GNSS fixes (pair_gnss).
+
+        EXP_NAV_065 R: GLIM lost track turning in place on the plateau under a 1.5 s scan lag; every later
+        correction (16-19 m, 133-179 deg) was rejected and, as rejections published no pose, no fix was paired
+        from then on. The EKF ran 3.7 m off (the rover believed it stood on the plateau's edge) and the GNSS
+        offset, blind, never corrected it: every turn was zeroed by the edge and all goals failed. The held
+        map -> odom x EKF pose is the pose map -> odom carries, so GNSS keeps bounding it whether GLIM's
+        correction is accepted, held, rejected or absent; /localization/pose is still published only as before
+        (its stamp means a current localization to the survey)."""
+        if self.gnss is None or (self.glim_history and stamp_s <= self.glim_history[-1][0]):
+            return
+        self.glim_history = (self.glim_history + [(stamp_s, map_to_base.copy())])[-100:]
+        self.pair_gnss()
+
+    def remember_while_glim_is_silent(self):
+        """Timer: with no bridge pose for gnss_pair_wait_s (GLIM silent or its poses dropped), the newest EKF
+        pose on the held map -> odom is remembered for the GNSS pairing (remember_for_gnss)."""
+        if self.gnss is None or self.map_to_odom is None:
+            return
+        try:
+            tf = self.tf_buffer.lookup_transform("odom", "base_link", Time())
+        except TransformException:
+            return
+        stamp_s = tf.header.stamp.sec + tf.header.stamp.nanosec * 1e-9
+        if self.glim_history and stamp_s - self.glim_history[-1][0] < self.gnss_pair_wait_s:
+            return
+        self.remember_for_gnss(stamp_s, self.map_to_odom @ matrix(tf.transform.translation, tf.transform.rotation))
+
     def publish_pose(self, stamp, map_to_base):
         if self.gnss is not None:
-            self.glim_history = (self.glim_history + [(stamp.sec + stamp.nanosec * 1e-9, map_to_base.copy())])[-100:]
+            self.remember_for_gnss(stamp.sec + stamp.nanosec * 1e-9, map_to_base)
             map_to_base = map_to_base.copy()
             map_to_base[:2, 3] += self.gnss_offset
         pose = PoseWithCovarianceStamped()

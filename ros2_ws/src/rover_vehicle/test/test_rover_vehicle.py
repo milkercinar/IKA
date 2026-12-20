@@ -8,6 +8,7 @@ from ament_index_python.packages import get_package_share_directory
 from diagnostic_msgs.msg import DiagnosticStatus
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import OccupancyGrid, Odometry
+import numpy as np
 import pytest
 import rclpy
 from rclpy.duration import Duration
@@ -544,3 +545,77 @@ def test_battery_percentage_is_a_validated_runtime_test_hook(node):
         assert not node.set_parameters([Parameter("battery_percentage", value=bad)])[0].successful
     node.publish_status()
     assert published[-1].percentage == pytest.approx(0.08)
+
+
+# ADR 2026-12-10 "Kapı yay süpürmesi" (ramp option b): a turn while driving forward is checked along its arc.
+def ramp_edge(y0=0.65, y1=0.75):
+    """A lethal strip beside the hull on the left (ramp edge): cells centred at y 0.7 span 0.6-0.8."""
+    return mark(grid(), -4.0, 4.0, y0, y1, 100)
+
+
+def test_in_place_turn_into_a_side_strip_is_still_blocked(node):
+    fresh_scan(node)
+    set_map(node, ramp_edge())
+    node.on_cmd(twist(angular=-0.5))  # right turn in place: the padded rear-left corner swings into the strip
+    assert drive_until_steady(node).angular.z == 0.0
+    assert node.turn_blocked
+
+
+def test_steering_away_from_a_side_strip_while_driving_is_allowed(node):
+    fresh_scan(node)
+    set_map(node, ramp_edge())
+    node.on_cmd(twist(linear=0.3, angular=-0.1))  # gentle right arc along the edge
+    out = drive_until_steady(node)
+    assert out.linear.x == pytest.approx(0.3) and out.angular.z == pytest.approx(-0.1)
+    assert not node.turn_blocked and node.map_reason == "arc clear"
+
+
+def test_an_arc_into_the_strip_falls_back_to_the_old_checks(node):
+    fresh_scan(node)
+    set_map(node, ramp_edge())
+    node.on_cmd(twist(linear=0.3, angular=0.6))  # left arc into the edge: not clear
+    out = drive_until_steady(node)
+    assert out.angular.z == 0.0 and node.turn_blocked  # in-place sweep blocks the turn as before
+    assert out.linear.x == pytest.approx(0.3)  # straight ahead along the edge stays free
+
+
+def test_an_arc_ending_at_unobserved_ground_is_not_clear(node):
+    fresh_scan(node)
+    set_map(node, mark(ramp_edge(), 0.95, 5.0, -5.0, 0.55, -1))
+    node.on_cmd(twist(linear=0.3, angular=-0.1))
+    out = drive_until_steady(node)
+    assert out.linear.x == 0.0 and node.forward_blocked
+
+
+def test_arc_turns_off_keeps_the_in_place_check(node):
+    node.arc_turns = False
+    fresh_scan(node)
+    set_map(node, ramp_edge())
+    node.on_cmd(twist(linear=0.3, angular=-0.1))
+    out = drive_until_steady(node)
+    assert out.angular.z == 0.0 and node.turn_blocked
+
+
+def test_arc_points_exclude_current_footprint_and_follow_the_arc():
+    poly = np.asarray(vehicle.pad_footprint(np.asarray(ZONE_FOOTPRINT, dtype=float), 0.0))
+    samples = vehicle.footprint_samples(poly)
+    pts = vehicle.arc_points(poly, samples, 0.3, 0.0, 1.0)
+    assert len(pts) and pts[:, 0].max() == pytest.approx(poly[:, 0].max() + 0.3, abs=0.03)
+    left = vehicle.arc_points(poly, samples, 0.3, 0.5, 2.0)
+    assert left[:, 1].max() > pts[:, 1].max() + 0.1  # a left arc reaches further to +y
+    assert not vehicle.inside_convex(poly, left, margin=0.02).any()
+
+
+def test_arc_sweep_is_bounded_for_a_creeping_forward_turn(node):
+    # EXP_NAV_046: linear -> 0 with a turn made min_forward_check_m / linear unbounded; the node filled 12.8 GB (OOM).
+    poly = np.asarray(vehicle.pad_footprint(np.asarray(ZONE_FOOTPRINT, dtype=float), 0.0))
+    samples = vehicle.footprint_samples(poly)
+    pts = vehicle.arc_points(poly, samples, 1e-6, 0.5, 5e5)
+    assert len(pts) <= vehicle.ARC_MAX_STEPS * len(samples)
+    fresh_scan(node)
+    set_map(node, grid())
+    node.on_cmd(twist(linear=1e-6, angular=0.5))  # nearly an in-place turn: the old checks decide, no arc sweep
+    drive_until_steady(node)
+    assert node.map_reason != "arc clear"
+    assert not node.arc_clear((0.0, 0.0, 0.0), 1e-6, 0.5)
+    assert node.arc_clear((0.0, 0.0, 0.0), 0.3, 0.2)  # a real arc on free ground stays clear

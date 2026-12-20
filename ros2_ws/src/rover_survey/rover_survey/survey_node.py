@@ -80,6 +80,19 @@ TRANSIT_INFO_TOPIC = "/rover_survey/costmap_filter_info"
 DETECTOR_SILENT = "no detector readings"
 ERR_BATTERY_LOW = "BATTERY_LOW"  # R12: survey refused at the battery warning level
 BREADCRUMB_STEP_M = 0.25  # spacing of the recorded own path (battery retreat)
+PROBE_TRACE_STEP_M = 0.05  # spacing of a probe's recorded own track (retrace back-out)
+RETRACE_CONTROLLER = "RetreatPath"  # nav2_simulation.yaml: RPP that reverses along a given path
+RETRACE_MIN_GAIN_M = 0.2  # a retrace back-out must reach this much further than the straight plan
+# EXP_SURVEY_014: a straight probe is ended once it has gained less than PROBE_STALL_M
+# along its line within PROBE_STALL_S (simulation time). Stopped at an obstacle (the map
+# gate in rover_vehicle zeroes forward motion only) the follower keeps turning the hull,
+# and an in-place turn counts as Nav2 progress, so the probe waited ~15 s while the hull
+# turned 22.8 deg about its nose; beside its own strip no back-out stayed on scanned
+# ground or its own track (EXP_SURVEY_012 run 4, 'reverse_refused'). A heading limit
+# instead (EXP_SURVEY_013, 5 deg) ended three of four probes at their tip. The slowest
+# regulated speed is 0.1 m/s (0.2 halved), 0.15 m per window. Placeholders, not tuned.
+PROBE_STALL_S = 1.5
+PROBE_STALL_M = 0.05
 # Outcomes that end the current drive and the survey's lane/probe loops (stop_code handles them).
 STOP_OUTCOMES = ("cancelled", "detector_failed", "battery_critical")
 
@@ -150,6 +163,11 @@ class SurveyNode(Node):
         # Beyond this lateral offset from a probe line (well past the 0.1 m precise goal
         # tolerance) the probe runs from where the rover stands instead.
         self.probe_line_tolerance = 0.25
+        # Within the precise goal tolerance the probe runs parallel to its line through
+        # the rover: steering the last few centimetres onto the line turned a 0.15 m probe
+        # 7.5 deg off it, and the straight back-out then left the scanned strip
+        # (EXP_TERRAIN_NAT_022 B, test_sim_survey r13-pillar 'reverse_refused').
+        self.probe_parallel_tolerance = 0.10
         if not dimensions_file:
             raise RuntimeError("dimensions_file (sandbox_dimensions.yaml) is required for the footprint")
         dims = yaml.safe_load(FsPath(dimensions_file).read_text(encoding="utf-8"))
@@ -196,6 +214,9 @@ class SurveyNode(Node):
         self.zones_seen = 0  # any change (keep-out time marking)
         self.zones_marked = 0
         self.escaping_forward = False
+        # The body's poses while a probe drives forward (account_body), for a back-out
+        # along that own track when a straight one is refused (EXP_SURVEY_012).
+        self.probe_trace: list | None = None
         self.create_subscription(HazardZoneArray, "/mapping/hazard_zones", self.on_zones, MAP_LATCHED,
                                  callback_group=self.group)
         # R14 stand-in anomaly producer until the AI node (B4) exists; see rover_survey.anomaly.
@@ -449,6 +470,11 @@ class SurveyNode(Node):
                 self.zones_marked = self.zones_seen
                 self.grid.mark_zone_time(self.in_zones, now)
             self.grid.track_body(pose, self.body)
+            if self.probe_trace is not None:
+                last = self.probe_trace[-1] if self.probe_trace else None
+                if (last is None or math.dist(last[:2], pose[:2]) >= PROBE_TRACE_STEP_M
+                        or abs(math.atan2(math.sin(pose[2] - last[2]), math.cos(pose[2] - last[2]))) >= 0.05):
+                    self.probe_trace.append(tuple(pose))
             if not self.breadcrumbs or math.dist(self.breadcrumbs[-1], pose[:2]) >= BREADCRUMB_STEP_M:
                 self.breadcrumbs.append((pose[0], pose[1]))
             in_zone = self.grid.body_in_keepout(pose, self.body, now, self.keepout_reaction_s)
@@ -836,11 +862,14 @@ class SurveyNode(Node):
         guard = (lambda: self.turn_room_free(pose)) if guard_turn else None
         return self.watch(handle, nav, pose, remaining, "goal", guard)
 
-    def watch(self, handle, moving, pose, remaining: dict, label: str, guard=None, length=None) -> str:
+    def watch(self, handle, moving, pose, remaining: dict, label: str, guard=None, length=None,
+              stall_limit=None) -> str:
         """Wait for an accepted Nav2 goal heading to pose; give it up on timeout or no progress.
 
         'succeeded' | 'failed' | 'stuck' | 'timeout' | 'cancelled' | 'map_replan'
-        (guard() turned False: checked once a second). Progress is the
+        (guard() turned False: checked once a second) | 'stalled' (stall_limit, a
+        coverage.LineStall: too little gain along its line, in simulation time; checked every
+        0.1 s). Progress is the
         straight-line distance, the Nav2 path distance (if reported) and, near the
         goal, the heading error; all in simulation time.
         """
@@ -894,6 +923,19 @@ class SurveyNode(Node):
                 return {"recovered": "detector_retry", "failed": "detector_failed"}.get(held, held)
             now = self.sim_now()
             here = self.rover_pose()
+            if stall_limit is not None and here is not None and stall_limit.update(here, now):
+                lyaw = stall_limit.line[2]
+                off = math.degrees(math.atan2(math.sin(here[2] - lyaw), math.cos(here[2] - lyaw)))
+                self.get_logger().info(
+                    f"survey {self.mission_id}: {label} ({pose[0]:.2f}, {pose[1]:.2f}) stalled at "
+                    f"({here[0]:.2f}, {here[1]:.2f}), {stall_limit.along(here):.2f} m along its line, "
+                    f"heading {off:.1f} deg off it, after {now - start:.0f} s; ended before the hull "
+                    "turns off its own strip")
+                moving.cancel_goal_async()
+                wait_until = time.monotonic() + 5.0
+                while not result.done() and time.monotonic() < wait_until:
+                    time.sleep(0.05)
+                return "stalled"
             straight = math.hypot(pose[0] - here[0], pose[1] - here[1]) if here else None
             # Near the goal the last centimetres and the turn to the goal heading
             # are progress too (precise survey goals), at a smaller scale.
@@ -1051,8 +1093,78 @@ class SurveyNode(Node):
         goal.time_allowance = Duration(sec=int(distance / self.probe_speed * 3.0 + 15.0))
         return self.wait_action(handle, self.backup, goal)
 
-    def follow_straight(self, handle, start, distance: float) -> str:
-        """Nav2 controller (FollowPath, precise goal checker) along a straight line from start."""
+    def retrace_probe(self, handle, trace, here, back: float, straight: float, line_yaw: float):
+        """A straight back-out falls short: back out along the probe's own recorded track instead
+        (EXP_SURVEY_012). A probe that ends off its line (EXP_SURVEY_010 run 6: 26.7 deg at
+        r13-pillar, the turn back onto the line swept unscanned ground too) backs straight
+        out of its own strip; reversing along the track keeps the body on ground it just
+        covered. Only the prefix whose footprints newly cover scanned ground or own track
+        (coverage.retrace_allowed) is driven, by the reversing path follower; rover_vehicle's
+        reverse gate and the Collision Monitor stay in force. Taken when it backs out at
+        least RETRACE_MIN_GAIN_M further than the straight plan (straight: its length, with
+        the turn back onto the line if that was planned). None: not taken (the caller backs
+        out straight or refuses as before); else the probe outcome."""
+        if len(trace) < 2:
+            return None
+        points = list(trace)
+        if math.dist(points[-1][:2], here[:2]) > 0.02:
+            points.append(tuple(here))
+        poses = coverage.retrace_poses(points, back)
+        with self.lock:
+            allowed = self.grid.retrace_allowed(here, poses, self.body)
+        if allowed <= 0.05 or (straight > 0.05 and allowed < min(straight + RETRACE_MIN_GAIN_M, back - 0.05)):
+            self.get_logger().info(f"survey {self.mission_id}: back-out along the probe's own track "
+                                   f"{allowed:.2f} m, straight {straight:.2f} m of {back:.2f} m; not retraced")
+            return None
+        keep = [poses[0]]
+        for pose in poses[1:]:
+            if coverage.path_length(keep + [pose]) > allowed + 1e-6:
+                break
+            keep.append(pose)
+        length = coverage.path_length(keep)
+        off = math.degrees(math.atan2(math.sin(here[2] - line_yaw), math.cos(here[2] - line_yaw)))
+        self.get_logger().info(f"survey {self.mission_id}: retracing {length:.2f} m of the probe's own track "
+                               f"backwards (straight back-out {straight:.2f} of {back:.2f} m; heading {off:.1f} deg "
+                               "off the probe line)")
+        outcome = self.follow_reverse(handle, keep, length)
+        if outcome == "cancelled" or outcome in STOP_OUTCOMES:
+            return outcome
+        if outcome != "succeeded":
+            self.get_logger().warn(f"survey {self.mission_id}: retrace back-out {outcome}")
+            return "partial"
+        return "back_out_retraced" if length >= back - 0.05 else "back_out_shortened"
+
+    def follow_reverse(self, handle, poses, length: float) -> str:
+        """Reverse along poses (map, newest track pose first) with the reversing follower."""
+        path = Path()
+        path.header.frame_id = "map"
+        path.header.stamp = self.get_clock().now().to_msg()
+        for x, y, yaw in poses:
+            pose = PoseStamped()
+            pose.header = path.header
+            pose.pose.position.x, pose.pose.position.y = float(x), float(y)
+            pose.pose.orientation.z, pose.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+            path.poses.append(pose)
+        self.activity = "back-out retrace"
+        goal = FollowPath.Goal()
+        goal.path = path
+        goal.controller_id = RETRACE_CONTROLLER
+        goal.goal_checker_id = "precise_goal_checker"  # general (0.3 m) would end the back-out short
+        if not self.follow_path.wait_for_server(timeout_sec=5.0):
+            return "failed"
+        sent = self.follow_path.send_goal_async(goal)
+        while not sent.done():
+            time.sleep(0.05)
+        moving = sent.result()
+        if moving is None or not moving.accepted:
+            return "failed"
+        return self.watch(handle, moving, poses[-1], {}, "retrace back-out", length=length)
+
+    def follow_straight(self, handle, start, distance: float, stall=None) -> str:
+        """Nav2 controller (FollowPath, precise goal checker) along a straight line from start.
+
+        stall (seconds, metres): end it ('stalled') once it gains less than metres along the
+        line within seconds (EXP_SURVEY_014, probes only)."""
         if distance <= 0.01:
             return "succeeded"
         path = Path()
@@ -1083,7 +1195,8 @@ class SurveyNode(Node):
         tip = (x + math.cos(yaw) * distance, y + math.sin(yaw) * distance, yaw)
         # A FollowPath goal that stops moving is given up like any survey goal
         # (EXP_SURVEY_003 attempt 11: it waited 800 s on a stalled rover).
-        return self.watch(handle, moving, tip, {}, "probe")
+        limit = coverage.LineStall(start, stall[0], stall[1]) if stall is not None else None
+        return self.watch(handle, moving, tip, {}, "probe", stall_limit=limit)
 
     def run_probe(self, handle, line, ahead_m: float, back_m: float) -> str:
         """Align to the planned line (x, y, yaw), straight ahead to ahead_m from (x, y)
@@ -1108,6 +1221,14 @@ class SurveyNode(Node):
             self.get_logger().warn(f"survey {self.mission_id}: {abs(lateral):.2f} m beside the probe line, "
                                    "probing along its heading from here")
             start, along = here, 0.0
+        elif abs(lateral) <= self.probe_parallel_tolerance:
+            # Same heading, through the rover; not where it would run shorter (a probe
+            # along an obstacle's edge: acceptance r14m3 box-small, see above).
+            parallel = (here[0], here[1], line[2])
+            rest = ahead_m - along
+            if (coverage.clear_run(parallel, rest, self.policy, self.body, self.lethal)
+                    >= coverage.clear_run(start, rest, self.policy, self.body, self.lethal) - 0.05):
+                start = parallel
         ahead_m -= along
         # Newest map: shorten the probe where the footprint + clearance would touch
         # an obstacle that was not in the LiDAR layer when it was planned.
@@ -1120,7 +1241,14 @@ class SurveyNode(Node):
         if ahead_m < 0.2:
             # Within twice the precise goal tolerance FollowPath would end at once.
             return "too_short"
-        forward = self.follow_straight(handle, start, ahead_m)
+        here0 = self.rover_pose()
+        with self.lock:
+            self.probe_trace = [tuple(here0)] if here0 is not None else []
+        try:
+            forward = self.follow_straight(handle, start, ahead_m, (PROBE_STALL_S, PROBE_STALL_M))
+        finally:
+            with self.lock:
+                trace, self.probe_trace = self.probe_trace or [], None
         if forward in STOP_OUTCOMES:
             if forward == "detector_failed":
                 self.detector_stopped_survey = True
@@ -1146,6 +1274,14 @@ class SurveyNode(Node):
 
         with self.lock:
             align_yaw, allowed = coverage.back_out_plan(here, start[2], back, reverse_ok, spin_ok)
+        if allowed < back - 1e-6:
+            # EXP_SURVEY_012: neither straight nor after the turn back onto the line does the
+            # back-out reach its length; along the probe's own track it may.
+            retraced = self.retrace_probe(handle, trace, here, back, allowed, start[2])
+            if retraced is not None:
+                if forward == "succeeded" or retraced in STOP_OUTCOMES or retraced == "cancelled":
+                    return retraced
+                return "partial"
         if align_yaw is not None:
             turn = math.degrees(math.atan2(math.sin(align_yaw - here[2]), math.cos(align_yaw - here[2])))
             self.get_logger().info(f"survey {self.mission_id}: turning {turn:.0f} deg back onto the probe line "
@@ -1164,11 +1300,13 @@ class SurveyNode(Node):
             c, s = math.cos(here[2]), math.sin(here[2])
             with self.lock:
                 why = self.grid.reverse_refusal(here, (here[0] - 0.1 * c, here[1] - 0.1 * s, here[2]), self.body)
+                turn_ok = self.grid.spin_allowed(here, start[2], self.body)
             off = math.degrees(math.atan2(math.sin(here[2] - start[2]), math.cos(here[2] - start[2])))
             self.get_logger().warn(f"survey {self.mission_id}: back-out {back:.2f} m refused, ground behind "
                                    "is neither validly scanned nor the body's own track "
                                    f"(at ({here[0]:.2f}, {here[1]:.2f}), heading {off:.1f} deg off the probe line; "
-                                   f"0.1 m step: {why})")
+                                   f"0.1 m step: {why}; turn back onto the line "
+                                   f"{'allowed' if turn_ok else 'refused'})")
             return "reverse_refused"
         if allowed < back - 1e-6:
             self.get_logger().info(f"survey {self.mission_id}: back-out shortened {back:.2f} -> {allowed:.2f} m "
@@ -1327,6 +1465,13 @@ class SurveyNode(Node):
             return None
 
         def go(pose, label, transit: bool = False) -> str:
+            # A zone refined in steps under replan_growth_m each (the detector still over
+            # it) can grow over the parked rover without a replan; Nav2 then could not
+            # plan out of the keep-out and the body was still in it after the reaction
+            # time (EXP_TERRAIN_NAT_020 / diag020, r13-box-large, 0.15 m clearance).
+            # Leave any zone margin before each goal; a no-op outside the margins.
+            if self.escape_zones(handle) == "cancelled":
+                return "cancelled"
             if self.lethal(np.array([pose[0]]), np.array([pose[1]]))[0]:
                 outcome = "lethal"
             else:

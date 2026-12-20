@@ -41,3 +41,19 @@ def test_failed_mission_event_says_why_in_turkish():
     text = [e["text"] for e in log.recent() if e["kind"] == "mission_state"][-1]
     assert text.startswith("Görev m-123456: sürüyor → başarısız (Hedef geçilmez zeminde")
     assert text.endswith(", kod GOAL_NOT_TRAVERSABLE)")
+
+
+def test_fault_tables_are_equal_and_turkish_in_the_event_log():
+    from gs_backend.failures import FAULT_LABELS
+
+    ts = FRONTEND.read_text(encoding="utf-8")
+    body = ts.split("FAULT_LABELS: Record<string, string> = {", 1)[1].split("\n};", 1)[0]
+    assert dict(re.findall(r'(\w+):\s*"([^"]*)"', body)) == FAULT_LABELS
+    log = EventLog()
+    watch = RoverWatch(log)
+    watch.on_accepted("telemetry_status", {
+        "rover_id": "r", "message_id": "s1", "timestamp": "2026-12-17T00:00:00Z",
+        "data": {"operating_state": "autonomous", "health": "warning", "runtime_mode": "fake",
+                 "fault_codes": ["LOCALIZATION_LOST", "NEW_FAULT"]}})
+    text = [e["text"] for e in log.recent() if e["kind"] == "rover_status"][-1]
+    assert text.endswith(": Konum kaybı (araç bekliyor, tarama yok) (LOCALIZATION_LOST); NEW_FAULT")

@@ -19,7 +19,9 @@ coloured from the camera that sees it best (rover_colorization.dense.surface_poi
 fused by a range weight (dense.view_weight): no stripes on far ground, no sky on tree rims, the nearest views win.
 Usage: r17_live_colorize.py RIG.yaml ROBOT.urdf [--mode surface|pixels] [--spacing 0.04] [--erode 2]
        [--map-max-range 30] [--map-max-range-level 25] [--dense 2] [--voxel 0.05] [--max-dt 0.8] [--hz 1.0]
-       [--scan-buffer 3] [--map-frame map] [--map-cap 3000000] [--map-every 2]
+       [--scan-buffer 3] [--map-frame map] [--map-cap 3000000] [--map-every 2] [--carve-radius 10]
+Free-space carving (EXP_COLOR_019): voxels later scans look through (the false skin a far scan draws over a pit or
+trench) are removed from the map (rover_colorization.carve); --carve-radius 0 turns it off.
 """
 
 import argparse
@@ -43,7 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(HERE, ".."))
 
-from rover_colorization import bodymask, dense, drive, rig as rigmod  # noqa: E402
+from rover_colorization import bodymask, carve, dense, drive, rig as rigmod  # noqa: E402
 from rover_colorization.camera import rpy_matrix  # noqa: E402
 from rover_colorization.colorize import colorize  # noqa: E402
 
@@ -90,7 +92,8 @@ def xyzrgb_cloud(header, pts, rgb):
 class VoxelMap:
     """Weighted mean colour per voxel, vectorised (one int64 key per voxel); the weight of an observation comes from
     dense.view_weight (EXP_COLOR_017), all 1 = plain running mean. Over the cap, the voxels farthest from the newest
-    scan are dropped, so the map is a rolling window around the rover."""
+    scan are dropped, so the map is a rolling window around the rover. carve() removes voxels that later scans looked
+    through (rover_colorization.carve, EXP_COLOR_019); their keys are kept (void): a far scan cannot add them again."""
 
     B = 1 << 20
 
@@ -99,29 +102,64 @@ class VoxelMap:
         self.key = np.zeros(0, np.int64)
         self.sum = np.zeros((0, 3))
         self.cnt = np.zeros(0)
+        self.free = np.zeros(0)                     # scans that passed through each voxel
+        self.void = np.zeros(0, np.int64)           # sorted keys of carved voxels
 
     def __len__(self):
         return len(self.key)
 
+    def keys(self, pts):
+        v = np.floor(pts / self.voxel).astype(np.int64) + self.B // 2
+        return (v[:, 0] << 42) | (v[:, 1] << 21) | v[:, 2]
+
     def add(self, pts, rgb, centre, weight=None):
         w = np.ones(len(rgb)) if weight is None else np.asarray(weight, float)
-        v = np.floor(pts / self.voxel).astype(np.int64) + self.B // 2
-        k = (v[:, 0] << 42) | (v[:, 1] << 21) | v[:, 2]
+        k = self.keys(pts)
+        if len(self.void):
+            new = ~np.isin(k, self.void)
+            k, rgb, w = k[new], rgb[new], w[new]
         k = np.concatenate([self.key, k])
         s = np.concatenate([self.sum, rgb.astype(float) * w[:, None]])
         c = np.concatenate([self.cnt, w])
+        f = np.concatenate([self.free, np.zeros(len(w))])
         uk, inv = np.unique(k, return_inverse=True)
         self.key = uk
         self.cnt = np.bincount(inv, weights=c, minlength=len(uk))
+        self.free = np.bincount(inv, weights=f, minlength=len(uk))
         self.sum = np.stack([np.bincount(inv, weights=s[:, i], minlength=len(uk)) for i in range(3)], 1)
         if len(uk) > self.cap:
             d = np.linalg.norm(self.centres() - centre, axis=1)
-            keep = np.sort(np.argpartition(d, self.cap)[:self.cap])
-            self.key, self.sum, self.cnt = self.key[keep], self.sum[keep], self.cnt[keep]
+            self._keep(np.sort(np.argpartition(d, self.cap)[:self.cap]))
+            if len(self.void) > self.cap:           # forget the carved keys farthest from the rover
+                vd = np.linalg.norm(self.centres(self.void) - centre, axis=1)
+                self.void = np.sort(self.void[np.argpartition(vd, self.cap)[:self.cap]])
 
-    def centres(self):
+    def _keep(self, idx):
+        self.key, self.sum, self.cnt, self.free = self.key[idx], self.sum[idx], self.cnt[idx], self.free[idx]
+
+    def carve(self, scan, T_ml, layout, radius, min_free=2, abs_m=0.15, rel=0.03, below=1):
+        """Count the scan's pass-throughs of the voxels within radius (m) of the LiDAR and remove the voxels passed
+        through by >= min_free scans that have no voxel 1..below voxels under them. Returns the number removed."""
+        if not len(self.key) or layout is None or radius <= 0:
+            return 0
+        c = self.centres()
+        near = np.nonzero(np.sum((c - T_ml[:3, 3]) ** 2, 1) < radius * radius)[0]
+        hit = carve.passed_through(c[near], scan, T_ml, layout, abs_m, rel)
+        self.free[near[hit]] += 1
+        gone = self.free >= min_free
+        if below > 0 and gone.any():
+            g = np.nonzero(gone)[0]
+            gone[g[carve.supported(self.key[g], self.key, below)]] = False
+        n = int(gone.sum())
+        if n:
+            self.void = np.union1d(self.void, self.key[gone])
+            self._keep(np.nonzero(~gone)[0])
+        return n
+
+    def centres(self, key=None):
+        key = self.key if key is None else key
         m = (1 << 21) - 1
-        v = np.stack([(self.key >> 42) & m, (self.key >> 21) & m, self.key & m], 1) - self.B // 2
+        v = np.stack([(key >> 42) & m, (key >> 21) & m, key & m], 1) - self.B // 2
         return (v + 0.5) * self.voxel
 
     def arrays(self):
@@ -159,6 +197,14 @@ def main():
     ap.add_argument("--map-cap", type=int, default=3000000,
                     help="voxel cap; the demo filled 1.5 M and then dropped mapped areas (EXP_COLOR_017)")
     ap.add_argument("--map-every", type=int, default=2, help="publish the map every N coloured scans")
+    ap.add_argument("--carve-radius", type=float, default=10.0,
+                    help="free-space carving: voxels within this range (m) of the LiDAR that later scans look through "
+                         "are removed (false skin over pits and trenches, EXP_COLOR_019); 0 = off")
+    ap.add_argument("--carve-min-free", type=int, default=2, help="scans that must pass through a voxel to remove it")
+    ap.add_argument("--carve-abs", type=float, default=0.15, help="a ray passes a voxel when it hits this far (m) ...")
+    ap.add_argument("--carve-rel", type=float, default=0.03, help="... plus this share of its range beyond the voxel")
+    ap.add_argument("--carve-below", type=int, default=1,
+                    help="a voxel with a voxel 1..N voxels under it is a surface layer and is never carved (0: off)")
     ap.add_argument("--edge-abs", type=float, default=0.2)
     ap.add_argument("--edge-rel", type=float, default=0.03)
     ap.add_argument("--flat-deg", type=float, default=20.0)
@@ -221,8 +267,8 @@ def main():
         except Exception:  # noqa: BLE001  (not yet available / extrapolation: skip this pairing)
             return None
 
-    stats = {"n": 0, "t0": time.time(), "no_scan": 0, "old_images": 0, "waiting": 0, "partial": 0, "no_tf": 0,
-             "last_skip_log": time.time()}
+    stats = {"n": 0, "carved": 0, "t0": time.time(), "no_scan": 0, "old_images": 0, "waiting": 0, "partial": 0,
+             "no_tf": 0, "last_skip_log": time.time()}
 
     def skipped(reason, detail=""):
         stats[reason] += 1
@@ -320,6 +366,9 @@ def main():
         stats["n"] += 1
         rng = np.linalg.norm(cp, axis=1)
         near = rng <= a.map_max_range
+        if T_ml is not None and a.carve_radius > 0:
+            stats["carved"] += vmap.carve(scan, T_ml, carve.scan_layout(scan), a.carve_radius, a.carve_min_free,
+                                          a.carve_abs, a.carve_rel, a.carve_below)
         if T_ml is not None and near.any():
             vmap.add(cp[near] @ T_ml[:3, :3].T + T_ml[:3, 3], cc[near], T_ml[:3, 3],
                      dense.view_weight(rng[near], a.w_near, a.w_full, a.w_far))
@@ -329,8 +378,8 @@ def main():
                 h.stamp, h.frame_id = m.header.stamp, a.map_frame
                 pub_map.publish(xyzrgb_cloud(h, c, col))
         if stats["n"] % 10 == 1:
-            log.info(f"scan {ts:.1f}: {len(sc)}/{len(cams)} cameras, {share}, map {len(vmap)} voxels, "
-                     f"{time.time() - t0:.2f} s")
+            log.info(f"scan {ts:.1f}: {len(sc)}/{len(cams)} cameras, {share}, map {len(vmap)} voxels "
+                     f"({stats['carved']} carved), {time.time() - t0:.2f} s")
 
     node.create_timer(1.0 / a.hz, step)
     log.info(f"R17 live colorization: {len(cams)} cameras ({rig.get('layout')}), simulation display only")

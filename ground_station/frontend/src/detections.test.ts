@@ -30,7 +30,12 @@ describe("classInfo", () => {
     expect(itemLabel(classInfo("person"), true)).toBe("İnsan");
   });
   it("shows an unknown class by its id instead of hiding it", () => {
-    expect(classInfo("dog").label).toBe("dog (tanımsız sınıf)");
+    expect(classInfo("cat").label).toBe("cat (tanımsız sınıf)");
+    expect(classInfo("cat").kind).toBe("unknown");
+  });
+  it("calls dog Köpek, an animal, with no test note (GS-DOG-LABEL-001)", () => {
+    expect(classInfo("dog")).toEqual({ label: "Köpek", kind: "animal" });
+    expect(itemLabel(classInfo("dog"), true)).toBe("Köpek");
   });
 });
 

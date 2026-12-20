@@ -21,7 +21,8 @@ and then plays these steps, with a caption on the screen for each one:
     S4  Broker kapandı    mosquitto is killed; a command is refused (503)
     S5  Broker geri       mosquitto is started again on the same port
     S6  Backend kapandı   the backend is killed; the screen says so itself
-    S7  Backend geri      the backend is started again on the same port
+    S7  Backend geri      the backend is started again on the same port; it still knows the
+                          mission from its database, still not as active (H3, S7b)
     S8  Kayıt             the event log is saved as CSV with its source column
 
 Output folder (--out-dir): kayit.mp4 (H.264, plays in QuickTime), one PNG per step,
@@ -150,7 +151,9 @@ class Stack:
                 f"MQTT_HOST=127.0.0.1\nMQTT_PORT={self.broker_port}\nVIDEO_TRANSPORT=TBD\n")
         env = {k: v for k, v in os.environ.items() if not k.startswith(("MQTT_", "GS_", "VIDEO_"))}
         env.update({"GS_GATEWAY": self.gateway, "GS_HTTP_PORT": str(self.backend_port), "ROVER_ID": self.rover_id,
-                    "GS_EVENT_LOG": str(self.tmp / "events.jsonl")})
+                    "GS_EVENT_LOG": str(self.tmp / "events.jsonl"),
+                    # Own mission database, so the recording never mixes into the operator's history.
+                    "GS_DB": str(self.tmp / "missions.sqlite3")})
         self._start("backend", [sys.executable, "-c", "from gs_backend.main import run; run()"], self.root, env)
 
     def screen(self) -> None:
@@ -402,6 +405,11 @@ def record(args) -> int:
             ok, waited = rec.hold(BACKEND_BACK_S, lambda: link_state(page, "Backend") == "up"
                                   and link_state(page, "Broker") == "up" and source_tag(page) == "fake")
             run.check("S7", "Ekran backend'e yeniden bağlandı, kaynak yine FAKE", ok, f"{waited:.1f} sn")
+            # GS-MISSION-DB-001 (H3): the restarted backend still knows the mission, and still not as active.
+            back = api.mission(mid) or {}
+            run.check("S7b", "Yeniden açılan backend görevi veritabanından hatırlıyor, aktif saymıyor (H3)",
+                      bool(back) and back.get("orphaned_after_s") is not None and "Aktif görev yok" in screen_text(page),
+                      f"görev {'var' if back else 'yok'}, durum {back.get('state', '-')}")
             rec.hold(AFTER_S)
             rec.keep("S7_backend_geri")
 

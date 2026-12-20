@@ -39,6 +39,19 @@ FAILURE_LABELS: dict[str, str] = {
 }
 
 
+# telemetry/status fault_codes (free text in the contract). Same table as frontend/src/failures.ts.
+FAULT_LABELS: dict[str, str] = {
+    "LOW_BATTERY": "Batarya düşük",
+    "DETECTOR_DEGRADED": "Dedektör bozuk ölçüyor (bu sırada taranan zemin geçerli kanıt değil)",
+    "LOCALIZATION_LOST": "Konum kaybı (araç bekliyor, tarama yok)",
+}
+
+
+def fault_text(code: str) -> str:
+    """'<Türkçe> (CODE)' for a known fault code, the code itself otherwise."""
+    return f"{FAULT_LABELS[code]} ({code})" if code in FAULT_LABELS else code
+
+
 def failure_text(code: str | None, detail: str | None = None) -> str:
     """'<Türkçe>, kod <CODE>' for a known code, the code itself for an unknown one, else the detail."""
     if code and code in FAILURE_LABELS:

@@ -40,6 +40,22 @@ export function polygonProblem(poly: Point[]): string | null {
   return null;
 }
 
+// ---- drawing the area in the 3D view (GS-AREA-3D-001) ------------------------
+
+// A 3D pick (map point or z = 0 ground) -> a polygon corner, rounded like a 2D map click
+// (0.1 m). Height is dropped: survey_area is a top-view polygon in the map frame.
+export function cornerFrom3D(p: readonly [number, number, number]): Point {
+  return { x: Math.round(p[0] * 10) / 10, y: Math.round(p[1] * 10) / 10 };
+}
+
+// The one-line help under the 3D drawing box. Drawing never sends anything.
+export function drawHint(poly: Point[]): string {
+  if (poly.length === 0) return "Köşe eklemek için zemine ya da harita noktasına tıkla (sürüklemek görünümü döndürür).";
+  const problem = polygonProblem(poly);
+  if (problem) return `${problem}.`;
+  return "Alan hazır. Göndermek için Görev komutları'nda \"Görevi Oluştur ve Başlat\". Çizmek rovera bir şey göndermez.";
+}
+
 // ---- what the rover reports back ---------------------------------------------
 
 // Display-only thresholds. They decide how a point is DRAWN, not whether a place is safe.

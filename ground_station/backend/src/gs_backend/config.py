@@ -49,6 +49,8 @@ def read_env_file(path: Path) -> dict[str, str]:
 DEFAULT_CLOUD_DIR = Path("ai/samples/ground_station_v0.1")
 # Event log file (one JSON line per event). logs/ is in .gitignore, so it is never committed.
 DEFAULT_EVENT_LOG = Path("ground_station/backend/logs/events.jsonl")
+# Mission database (GS-MISSION-DB-001), next to the event log; logs/ and *.sqlite3 are never committed.
+DEFAULT_DATABASE = Path("ground_station/backend/logs/missions.sqlite3")
 # Where the browser plays the front camera when VIDEO_TRANSPORT=webrtc (MediaMTX on this computer).
 DEFAULT_VIDEO_URL = "http://127.0.0.1:8889/front/whep"
 # W10: endpoint files live here; GS_GATEWAY=<name> reads <name>.env.
@@ -79,6 +81,8 @@ class Settings:
     cloud_dir: Path | None = None
     # Where the event log is appended; None = memory only (tests).
     event_log: Path | None = None
+    # Mission database (SQLite file, store.py); None = memory only (tests, GS_DB=off).
+    database: Path | None = None
     # Front-camera video (W08): VIDEO_TRANSPORT from .env ("TBD" = no video yet)
     # and the WebRTC (WHEP) address the browser plays. The backend never relays video.
     video_transport: str = "TBD"
@@ -93,6 +97,46 @@ class Settings:
     # GS-side physical motion lock: motion commands to a physical rover stay blocked
     # until the electrical/vehicle safety acceptance; then GS_PHYSICAL_MOTION=allowed.
     physical_motion_allowed: bool = False
+    # H2: a mission command with no mission_status after this many seconds gets the
+    # "no answer" warning. GS_NO_ANSWER_S; 10 s suits Fake, Gazebo may need longer.
+    no_answer_after_s: float = 10.0
+
+
+NO_ANSWER_RANGE_S = (3, 120)
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
+
+
+def is_loopback(host: str) -> bool:
+    return host in LOOPBACK_HOSTS or host.startswith("127.")
+
+
+def no_answer_value(text: str | None) -> float:
+    """GS_NO_ANSWER_S: seconds, 3-120; empty = 10."""
+    if not text:
+        return 10.0
+    try:
+        value = float(text.replace(",", "."))
+    except ValueError:
+        raise ConfigError(f"GS_NO_ANSWER_S='{text}' bir sayı değil (saniye, ör. 20).") from None
+    low, high = NO_ANSWER_RANGE_S
+    if not low <= value <= high:
+        raise ConfigError(f"GS_NO_ANSWER_S={text} {low}-{high} sn arasında olmalı.")
+    return value
+
+
+def http_host_value(host: str, real: dict[str, str]) -> str:
+    """H4: there is no login on the HTTP/WebSocket side yet, so anyone who reaches the port
+    can send motion commands. Listening on anything but this computer needs an explicit
+    GS_HTTP_REMOTE=allowed in the shell (never from .env, like GS_PHYSICAL_MOTION)."""
+    if is_loopback(host):
+        return host
+    if (real.get("GS_HTTP_REMOTE") or "").strip().lower() == "allowed":
+        return host
+    raise ConfigError(
+        f"GS_HTTP_HOST={host}: backend'de giriş/yetki yok; bu adreste dinlerse ağdaki herkes komut gönderebilir. "
+        "Yalnız bu bilgisayar için GS_HTTP_HOST'u sil (127.0.0.1). Bilerek açmak için kabukta "
+        "GS_HTTP_REMOTE=allowed ver (dosyaya yazılmaz) ve ağın kapalı olduğundan emin ol."
+    )
 
 
 TRUE_WORDS = ("1", "true", "yes", "on", "evet")
@@ -172,10 +216,11 @@ def load_settings(repo_root: Path | None = None) -> Settings:
         mqtt_port=port_value(env.get("MQTT_PORT"), 8883 if tls else 1883, "MQTT_PORT"),
         mqtt_username=env.get("MQTT_USERNAME") or None,
         mqtt_password=env.get("MQTT_PASSWORD") or None,
-        http_host=env.get("GS_HTTP_HOST") or "127.0.0.1",
+        http_host=http_host_value((env.get("GS_HTTP_HOST") or "127.0.0.1").strip(), real),
         http_port=int(env.get("GS_HTTP_PORT") or 8000),
         cloud_dir=Path(env["GS_CLOUD_DIR"]) if env.get("GS_CLOUD_DIR") else root / DEFAULT_CLOUD_DIR,
         event_log=event_log_path(root, env.get("GS_EVENT_LOG")),
+        database=database_path(root, env.get("GS_DB")),
         video_transport=env.get("VIDEO_TRANSPORT") or "TBD",
         video_url=env.get("GS_VIDEO_URL") or DEFAULT_VIDEO_URL,
         gateway=gateway,
@@ -185,6 +230,7 @@ def load_settings(repo_root: Path | None = None) -> Settings:
         mqtt_tls_insecure=is_true(env.get("MQTT_TLS_INSECURE")),
         # Only from the shell, on purpose: a value left in .env would silently unlock motion.
         physical_motion_allowed=(real.get("GS_PHYSICAL_MOTION") or "").strip().lower() == "allowed",
+        no_answer_after_s=no_answer_value(env.get("GS_NO_ANSWER_S")),
     )
 
 
@@ -195,3 +241,13 @@ def event_log_path(root: Path, value: str | None) -> Path | None:
     if value.lower() == "off":
         return None
     return Path(value).expanduser()
+
+
+def database_path(root: Path, value: str | None) -> Path | None:
+    """GS_DB: empty = default file, "off" = memory only, otherwise a path."""
+    if not value:
+        return root / DEFAULT_DATABASE
+    if value.lower() == "off":
+        return None
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else root / path

@@ -232,6 +232,74 @@ def grid_value(origin: tuple[float, float, float], resolution: float, width: int
     return int(data[row * width + col])
 
 
+def impassable_goal_standoff(origin: tuple[float, float, float], resolution: float, width: int, height: int, data,
+                             goal: tuple[float, float], rover: tuple[float, float] | None, standoff_m: float,
+                             search_m: float, free_m: float) -> tuple[float, float] | None:
+    """EXP_NAV_031 (2026-12-09): a stand-off point for an operator goal whose traversability cell is lethal.
+
+    The cell nearest the goal (near-ties: nearer the rover; within search_m) that is known free (0..99) and at least
+    standoff_m from every lethal cell (cell centres), in the free region the rover stands in (cells at least free_m
+    from lethal, unknown included as Nav2's allow_unknown does). Nav2's tolerance fallback instead drove the rover
+    as close as it could: beside a pit its padded footprint then touched the pit's margin, every in-place turn was
+    refused and the next mission failed (autonomy battery 2026-12-09 run2/run4). None: the goal cell is not lethal,
+    the grid is rotated, or no such cell exists (the caller keeps the old behaviour).
+    """
+    import numpy as np
+    from scipy.ndimage import distance_transform_edt, label
+
+    ox, oy, yaw = origin
+    if abs(yaw) > 1e-6 or standoff_m <= 0.0 or width <= 0 or height <= 0:
+        return None
+    grid = np.asarray(data, dtype=np.int16).reshape(height, width)
+
+    def cell(x, y):
+        c, r = math.floor((x - ox) / resolution), math.floor((y - oy) / resolution)
+        return (r, c) if 0 <= c < width and 0 <= r < height else None
+
+    g = cell(*goal)
+    if g is None or grid[g] < GRID_LETHAL:
+        return None
+    lethal = grid >= GRID_LETHAL
+    dist = distance_transform_edt(~lethal) * resolution
+    xs = ox + (np.arange(width) + 0.5) * resolution
+    ys = oy + (np.arange(height) + 0.5) * resolution
+    cx, cy = np.meshgrid(xs, ys)
+    to_goal = np.hypot(cx - goal[0], cy - goal[1])
+    ok = (grid >= 0) & (grid < GRID_LETHAL) & (dist >= standoff_m) & (to_goal <= search_m)
+    if rover is not None:
+        r = cell(*rover)
+        if r is not None:
+            regions, _ = label((grid < GRID_LETHAL) & (dist >= free_m))
+            if regions[r] > 0:
+                ok &= regions == regions[r]
+    if not ok.any():
+        return None
+    # Nearest the goal; a quarter of the distance to the rover breaks the near-ties around a pit in favour of the
+    # side the rover comes from (EXP_NAV_031 exploration: the far side was picked, a drive along the pit's rim).
+    score = to_goal if rover is None else to_goal + 0.25 * np.hypot(cx - rover[0], cy - rover[1])
+    i = int(np.argmin(np.where(ok, score, np.inf)))
+    return float(cx.flat[i]), float(cy.flat[i])
+
+
+def point_clearance(origin: tuple[float, float, float], resolution: float, width: int, height: int, data,
+                    point: tuple[float, float]) -> float | None:
+    """EXP_NAV_075: distance (m, cell centres) from the cell holding point to the nearest lethal cell; inf when the
+    grid has no lethal cell; None when the point is off the grid or the grid is rotated."""
+    import numpy as np
+
+    ox, oy, yaw = origin
+    if abs(yaw) > 1e-6 or width <= 0 or height <= 0:
+        return None
+    c, r = math.floor((point[0] - ox) / resolution), math.floor((point[1] - oy) / resolution)
+    if not (0 <= c < width and 0 <= r < height):
+        return None
+    lethal = np.asarray(data, dtype=np.int16).reshape(height, width) >= GRID_LETHAL
+    rr, cc = np.nonzero(lethal)
+    if rr.size == 0:
+        return math.inf
+    return float(np.min(np.hypot(rr - r, cc - c)) * resolution)
+
+
 def nav_abort_reason(has_map: bool, goal_value: int | None, distance_m: float | None) -> tuple[str, str]:
     """(error_code, detail) for an aborted operator goal (ADR 2026-12-03).
 

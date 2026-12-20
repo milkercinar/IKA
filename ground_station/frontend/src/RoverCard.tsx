@@ -4,6 +4,7 @@
 // and the tooltip says why (operation.ts MISSING). The GNSS row follows the
 // low-fix guard in gnss.ts: no WGS84 numbers without RTK fixed.
 import type { ReactNode } from "react";
+import { faultText } from "./failures";
 import { gnssView } from "./gnss";
 import { batteryText, MISSING, operatingLabel, operatingTone, speedText } from "./operation";
 import type { Source } from "./sources";
@@ -96,7 +97,7 @@ export default function RoverCard({ snapshot, now, online, missionRunning, sourc
       <div className="states">
         <span className={s && s.health !== "ok" ? "state warn" : "state ok"}>sağlık: {s?.health ?? "-"}</span>
         <span className={rejected > 0 ? "state warn" : "state"}>reddedilen: {rejected}</span>
-        {s?.fault_codes?.map((c) => <span key={c} className="state bad">{c}</span>)}
+        {s?.fault_codes?.map((c) => <span key={c} className="state bad" title={c}>{faultText(c)}</span>)}
       </div>
     </section>
   );

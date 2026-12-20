@@ -126,7 +126,12 @@ class FakeRover:
         if errors:  # producer validates before publish
             log.error("NOT publishing invalid %s: %s", key, errors)
             return
-        self.client.publish(topic.path, json.dumps(message), qos=topic.qos, retain=topic.retain)
+        payload = json.dumps(message)
+        self.client.publish(topic.path, payload, qos=topic.qos, retain=topic.retain)
+        if self.scenario == "noisy_duplicate" and key == "perception_ground_anomalies":
+            # The same message (same message_id) a second time, like a QoS 1 redelivery:
+            # the Ground Station must drop it as a duplicate.
+            self.client.publish(topic.path, payload, qos=topic.qos, retain=topic.retain)
         log.debug("-> %s %s", topic.path, data)
 
     def publish_pose(self) -> None:
@@ -147,13 +152,22 @@ class FakeRover:
                 "mission_id": self.mission.mission_id if self.active() else None,
             })
 
+    def fault_codes(self) -> list[str]:
+        codes = ["LOW_BATTERY"] if self.battery <= LOW_BATTERY_PCT else []
+        run = self.mission.survey if self.active() and self.mission.survey is not None else None
+        if run is not None and run.detector_degraded(self.x):
+            codes.append("DETECTOR_DEGRADED")   # degraded_detector scenario
+        if run is not None and run.localization_lost():
+            codes.append("LOCALIZATION_LOST")   # localization_loss scenario
+        return codes
+
     def publish_status(self) -> None:
-        low = self.battery <= LOW_BATTERY_PCT
+        codes = self.fault_codes()
         self.publish("telemetry_status", {
             "operating_state": self.operating_state,
-            "health": "warning" if low else "ok",
+            "health": "warning" if codes else "ok",
             "runtime_mode": self.runtime_mode,
-            "fault_codes": ["LOW_BATTERY"] if low else [],
+            "fault_codes": codes,
         })
 
     def publish_battery(self) -> None:
@@ -209,7 +223,7 @@ class FakeRover:
             "phase": m.phase,
             "progress_percent": round(progress, 1),
             "areas_m2": run.areas(),
-            "suspected_hazard_count": sum(1 for a in run.anomalies if a.observation_count),
+            "suspected_hazard_count": sum(1 for a in run.anomalies if a.listed),
             "detail": detail,
             "completion_code": completion_code,
             "policy_version": m.policy_version,
@@ -236,7 +250,7 @@ class FakeRover:
             "mission_id": m.mission_id,
             "coordinate_system": "local_map",
             "frame_id": "map",
-            "anomalies": [a.as_message() for a in m.survey.anomalies if a.observation_count],
+            "anomalies": [a.as_message() for a in m.survey.anomalies if a.listed],
         })
 
     # ---------- mission helpers ----------
@@ -434,6 +448,26 @@ class FakeRover:
         if not m.retracing and self.battery <= CRITICAL_BATTERY_PCT:
             self.start_retrace()
             return
+        loc = run.check_localization(dt)
+        if loc == "lost":
+            self.speed = 0.0
+            m.detail = "Localization lost: holding position until relocalized (no scanning)"
+            self.publish_survey_status("running", m.detail)
+            self.publish_status()
+            return
+        if run.localization_lost():
+            self.speed = 0.0
+            return
+        if loc == "back":
+            m.phase = "replanning"
+            run.route_revision += 1
+            self.publish_survey_status("running", "Relocalized; replanning remaining coverage")
+            self.publish_route()
+            m.phase = "surveying"
+            m.detail = "Continuing coverage after relocalization"
+            self.publish_survey_status("running", m.detail)
+            self.publish_status()
+        was_degraded = run.detector_degraded(self.x)
         dx, dy = target[0] - self.x, target[1] - self.y
         self.yaw = math.atan2(dy, dx)
         move = min(SPEED_MPS * dt, math.hypot(dx, dy))
@@ -445,10 +479,16 @@ class FakeRover:
             return   # driving back over its own track: no new scanning or replanning
         if math.hypot(self.x - m.track[-1][0], self.y - m.track[-1][1]) >= TRACK_STEP_M:
             m.track.append((self.x, self.y))
+        if run.detector_degraded(self.x) != was_degraded:
+            self.publish_status()   # detector health changed (degraded_detector)
         anomaly = run.update(self.x, self.y, dt)
+        if run.drop_stale():
+            self.publish_anomalies()   # a one-off noise reading left the list (noisy_duplicate)
         if anomaly is None:
             return
         self.publish_anomalies()
+        if anomaly.transient:
+            return   # one weak reading: no keep-out, no new route
         if anomaly.observation_count == 1:  # new suspected hazard -> keep-out + new route
             m.phase = "replanning"
             self.publish_survey_status("running", "Suspected-hazard keep-out applied; replanning")
@@ -474,7 +514,11 @@ class FakeRover:
             with self.lock:
                 self.step((now - prev) * time_scale)
                 if now - last["pose"] >= POSE_PERIOD_S:
-                    self.publish_pose(); last["pose"] = now
+                    lost = self.active() and self.mission.survey is not None \
+                        and self.mission.survey.localization_lost()
+                    if not lost:   # localization_loss: no pose while the rover does not know where it is
+                        self.publish_pose()
+                    last["pose"] = now
                 if now - last["status"] >= STATUS_PERIOD_S:
                     self.publish_status(); last["status"] = now
                 if now - last["battery"] >= BATTERY_PERIOD_S:
