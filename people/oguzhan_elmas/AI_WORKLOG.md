@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-21 09:29–18:52 - sim-v0.6 sürümü çıktı
+
+- Kayıt durumu: DONE (sürüm); sonraki iyileştirmeler açık.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar: "sürüm başarılıysa maini ilerletebilirsin, benden izin bekleme, izin verdim sana" (2026-12-17); "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme".
+- İstek ve kapsam: `sim-v0.6`'yı çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `37720a6`; EXP_RELEASE_012 koşuyor.
+- Ayrıntılı yapılanlar:
+  - Sürüm listesi 9.5 saatte bitti; eşikli bütün ölçütler geçti. Haritalama, dağ, düz, pürüzlü, kaygan, çukur ve tarama-LiDAR 10/10, eğim 9/10.
+  - Tam kabul 20/20, yer istasyonu arka ucu geçti. Batarya görevi 18/18, rampa sondası 12/12 ve eve dönüş, hendek 3/3, tehlikeye yaklaşma 4/5, rampa üstü 2/2.
+  - `main` sonuç commit'ine ilerletildi ve `sim-v0.6` etiketi kondu.
+  - Bilgi: doğal arazi parkurları 4'te 0. Bunlar eşik değil, ama sonraki iş.
+- Değiştirilen/oluşturulan dosyalar: `EXP_RELEASE_012.md` (sonuç), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+- Kararlar ve contract etkisi: sürüm, 2026-12-17 ön onayıyla. ROS/MQTT contract değişmedi.
+- Doğrulama: ~110 sim koşusu + 3 batarya + rampa + 4 doğal arazi.
+- Çalıştırılmayanlar: yok (listedeki her şey koştu).
+- Git teslimi: `af44364` `develop` ve `main`'de; `sim-v0.6` etiketi `origin`'de.
+- Handoff ve bağımlılıklar: diğer sohbetler güncel `develop`'u çekmeli.
+- Açık riskler ve TBD: eğim testinde 30° köşede kalma ve koridor sıkışması (~%10), tehlikeye yaklaşmada güney hedefinde erken vazgeçme, doğal arazi.
+- Sonraki adım: bu açık işler, ardından R17 renklendirme. Sahibe ilk dönüşünde: DECISIONS 2026-12-18 "Rampa Kenarı Bandı Zemindir" ve 2026-12-20 "İleri Kaçış" ile iki eki.
+
 ## 2026-12-21 03:21–09:29 - Düzeltme bütün testleri geçti, develop'a girdi; sürüm listesi başladı
 
 - Kayıt durumu: IN_PROGRESS (EXP_RELEASE_012 koşuyor).

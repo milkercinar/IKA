@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-21 09:29
+Son güncelleme: 2026-12-21 18:52
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,14 @@ Son güncelleme: 2026-12-21 09:29
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-21 18:52):
+  - **`sim-v0.6` çıktı:** EXP_RELEASE_012 bütün ölçütleri geçti. `main` ve etiket `af44364` (kod `f1c0a7e`); sahibin 2026-12-17 ön onayıyla.
+    - ×10 parkurlar 10/10, yalnız `slopes` 9/10 (koşu 1: d) koridor sıkışması).
+    - Tarama 3/3. Tam kabul 20/20 + GS backend.
+    - Batarya: G1 18/18, G2 9/9, G3 ve L1. R 12/12 + ev.
+    - `ditch` zarfı 3/3, `hazard_approach` 4/5, `ramp_over` 2/2.
+    - Bilgi: doğal araziler 0/4.
+  - Açık işler: `slopes` 30° kuzeydoğu köşesi ve koridor sıkışması; `hazard_approach` güney hedefinde erken vazgeçme; doğal arazi hedefleri; R17 renklendirme.
 - Güncel (2026-12-21 09:29):
   - **EXP_NAV_079 geçti, `develop`'a girdi (`f1c0a7e`)**:
     - M: `mapping` 5/5, `slopes` 9/10. Koşu 6, 30° kuzeydoğu köşesinde 4.95 m'de kaldı; aynı tür NAV_076/2 ve NAV_078/2'de de var, açık risk.

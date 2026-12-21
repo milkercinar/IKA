@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-21 09:29–18:52 - EXP_RELEASE_012 geçti; sim-v0.6
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- v10: aşama 1 12:58 (slopes 9/10, diğerleri 10/10), aşama 2 14:00 (20/20), aşama 3 17:10 (negative 10/10, survey_lidar 10/10, survey 2/2, ditch zarfı `env_v10` 7.66/7.65/7.65, hazard_approach 4/5, ramp_over 2/2, grass, nav_escape 2/2), aşama 4 17:14 GS `PASSED`, aşama 5 18:11 E PASS, ramp 18:36 12/12 + ev, doğal 18:50 0/4 (bilgi).
+- slopes 1: d) etek hedefi durum 6 (koridor). hazard_approach 5: `s_south_of_pit` 3.14 m, 27 s, son tur "not repeated".
+- Sonuç `af44364` (commit 18:51). `main` hızlı ileri `af44364`; `sim-v0.6` açıklamalı etiket (nesne `6f731e3`). Uzakta `ls-remote` ile doğrulandı.
+
 ## 2026-12-21 03:21–09:29 - EXP_NAV_079 geçti; develop f1c0a7e; EXP_RELEASE_012
 
 - İnsan sorumlu: Oğuzhan Elmas

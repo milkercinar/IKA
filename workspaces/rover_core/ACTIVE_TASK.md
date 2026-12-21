@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-21 09:29 — EXP_NAV_079 geçti (`f1c0a7e`); EXP_RELEASE_012 koşuyor
+- Son güncelleme: 2026-12-21 18:52 — `sim-v0.6` çıktı (EXP_RELEASE_012 geçti, `af44364`)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,14 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-21 18:52):
+  - **`sim-v0.6` çıktı:** EXP_RELEASE_012 bütün ölçütleri geçti. `main` ve etiket `af44364` (kod `f1c0a7e`); sahibin 2026-12-17 ön onayıyla.
+    - ×10 parkurlar 10/10, yalnız `slopes` 9/10 (koşu 1: d) koridor sıkışması).
+    - Tarama 3/3. Tam kabul 20/20 + GS backend.
+    - Batarya: G1 18/18, G2 9/9, G3 ve L1. R 12/12 + ev.
+    - `ditch` zarfı 3/3, `hazard_approach` 4/5, `ramp_over` 2/2.
+    - Bilgi: doğal araziler 0/4.
+  - Açık işler: `slopes` 30° kuzeydoğu köşesi ve koridor sıkışması; `hazard_approach` güney hedefinde erken vazgeçme; doğal arazi hedefleri; R17 renklendirme.
 - Güncel (2026-12-21 09:29):
   - **EXP_NAV_079 geçti, `develop`'a girdi (`f1c0a7e`)**:
     - M: `mapping` 5/5, `slopes` 9/10. Koşu 6, 30° kuzeydoğu köşesinde 4.95 m'de kaldı; aynı tür NAV_076/2 ve NAV_078/2'de de var, açık risk.
