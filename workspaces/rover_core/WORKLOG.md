@@ -1,5 +1,16 @@
 # Worklog - Rover Core
 
+## 2026-12-21 01:50–03:21 - EXP_NAV_078 düştü (slopes 8/10); sıyrılan yan hücre; EXP_NAV_079
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_078 M (01:51–03:03): mapping 5/5, not-lethal 0; slopes 8/10. Koşu 2 e 4.98 m (`not repeated` ×2 → `FAILED` → RecoveryNode bitti, 73 s). Koşu 3 e 7.75 m (`newly covered ... (11.175, 4.675)` behind/ahead ×9, `turn zeroed`).
+- Tarihçe (`e_30deg_top` bitişleri): 25° takılma v08 s1/10, v09 s1/2–3, diag076 s_5, nav078/3; 4.9 m tür nav076/2, nav078/2.
+- Sınama (`EscapeCheckProbe`, geçici): eski kodda yan bant (|by| 0.45–0.6) 39308 durumdan 2321'i iki yönü kapatıyor.
+- `ae27723` (`feature/nav-escape-graze`): `footprint_at` + `inside_convex`; `skip_` ile tekrarsız kaçış `SUCCEEDED`. gtest 12/12.
+- Zincir 03:03'te durduruldu (2576362, 2617734, 2617983, Gazebo 2618021/2618007 ve 25 öksüz düğüm, tam PID). Not: `pgrep -f` kendi kabuğumu yakaladı; yalnız tam PID.
+- Sonuç + ön kayıt + DECISIONS ikinci eki `502bc39`. `nav079/run.sh ae27723` 03:20 (PID 2626431).
+
 ## 2026-12-20 20:26–2026-12-21 01:50 - EXP_NAV_077 düştü (hendek); ilerlemesiz kaçış tekrarı yok; EXP_NAV_078
 
 - İnsan sorumlu: Oğuzhan Elmas

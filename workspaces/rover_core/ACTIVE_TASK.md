@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-21 01:50 — EXP_NAV_077 düştü (hendek zarfı); EXP_NAV_078 koşuyor
+- Son güncelleme: 2026-12-21 03:21 — EXP_NAV_078 düştü (slopes 8/10); EXP_NAV_079 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,12 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-21 03:21):
+  - **EXP_NAV_078 düştü (M: `slopes` 8/10)** (`502bc39`):
+    - `mapping` 5/5, "ölümcül değil" 0. Koşu 2: "tekrar yok" reddi `FAILED` döndü, başarısız kurtarma dalı görevi bitirdi (e 4.98 m). Koşu 3: 25° inişte gövdenin 2–3 cm yanındaki tek hücre iki kaçışı da kesti (e 7.75 m; v08/v09/diag076'da da var).
+    - Sınama: eğik yan kenarın piksel yuvarlaması, yan bant hücrelerinin ~%6'sında iki yönü birden kapatıyor.
+    - Zincir S'nin ilk koşusunda (03:03) durduruldu.
+  - **EXP_NAV_079** (ön kayıt `502bc39`, aday `ae27723`): yeni kaplanan hücre yalnız merkezi ayak izi çokgenindeyse engel; tekrarsız kaçış hareketsiz `SUCCEEDED` (DECISIONS "İleri Kaçış" ikinci eki). gtest 12/12. 03:20'de başladı (PID 2626431).
 - Güncel (2026-12-21 01:50):
   - **EXP_NAV_077 düştü (yalnız hendek zarfı 0/3)** (`25f404f`):
     - M: `mapping` 5/5, `slopes` 10/10. S 3/3. E: G1 18/18, G2 9/9. Rampa sondası 12/12 + ev.

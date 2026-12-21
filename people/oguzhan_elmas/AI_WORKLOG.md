@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-21 01:50–03:21 - Yeni kural eğim testinde iki koşu düşürdü; iki nedeni bulup düzelttim, yeni deney koşuyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_079 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme".
+- İstek ve kapsam: `sim-v0.6`'yı çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `8964b0b`; EXP_NAV_078 koşuyor.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_078 eğim parkurunda 8/10 kaldı (en az 9 gerekli). Haritalama 5/5.
+  - Koşu 2: "ilerlemesiz tekrar yok" kuralı başarısız dönünce bütün görev iptal oldu. Bu "asla pes etme" kararıyla da çelişiyordu. Artık kural hareket etmeden "başarılı" dönüyor, kalan kurtarma turları sürüyor.
+  - Koşu 3: araç 25° rampanın inişinde gövdesinin 2–3 cm yanındaki tek bir engel hücresine takıldı. Hem ileri hem geri kaçış reddedildi. Nedeni, ayak izinin eğik kenarının piksellere yuvarlanması; düz giderken o hücreye hiç girilmiyor. Bu takılma v08'den beri arada bir görülüyordu.
+  - Düzeltme: yeni kaplanan bir hücre yalnız merkezi gerçekten ayak izinin içine düşerse engel sayılıyor. Gövde engele en çok 2.5 cm daha yaklaşabilir, 10 cm güvenlik payının içinde kalır.
+- Değiştirilen/oluşturulan dosyalar:
+  - Aday dal `feature/nav-escape-graze`: `escape_check.hpp`, `escape_back_up.cpp`, `test_escape_check.cpp`.
+  - Kayıt: `EXP_NAV_078.md` (sonuç), `EXP_NAV_079.md` (ön kayıt), `DECISIONS.md` (ikinci ek), STATUS, ACTIVE_TASK, WORKLOG, bu günlük.
+  - Repo dışı: `~/ika_r18_runs/nav079/run.sh`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-20 "İleri Kaçış" ikinci eki. ROS/MQTT contract değişmedi.
+- Doğrulama: NAV_078 M 15 sim koşusu; gtest 12/12 (sıyrılan yan hücre, yan bant taraması 0, girilen hücre yine keser).
+- Çalıştırılmayanlar: NAV_078 S, E, B, A (M düştüğü için durduruldu); EXP_NAV_079 koşuyor. Python testleri ve doğrulayıcılar bu adayda henüz koşmadı (yalnız C++ değişti); `develop`'a girişte koşacak.
+- Git teslimi: `502bc39` ve bu kayıt `develop`'ta; aday `ae27723` `origin`'de.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: sıyırma kuralı gövdeyi engele 2.5 cm daha yaklaştırabilir (pay içinde); B aşaması (`negative`, `ditch`, `hazard_approach`) ölçecek. 11:00'e kadar sürüm listesi yetişmez.
+- Sonraki adım: EXP_NAV_079 → geçerse `develop` → EXP_RELEASE_012.
+
 ## 2026-12-20 20:26–2026-12-21 01:50 - Eğim düzeldi ama hendek testi düştü; nedenini bulup düzelttim, yeni deney koşuyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_078 koşuyor).
