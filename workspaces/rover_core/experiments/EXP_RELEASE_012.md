@@ -60,4 +60,27 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Geçti — bütün ölçütler.** Aday `7416268` (kod `f1c0a7e`), `~/ika_r18_runs/v10`, 09:29–18:50. Altyapı yeniden koşusu gerekmedi. Ön kayıttaki sahip kararı gereği `main` bu sonuç commit'ine hızlı ileri alındı ve `sim-v0.6` etiketi kondu.
+
+1. **×10 parkurlar** (aşama 1, 09:29–12:58; `survey_lidar` aşama 3):
+   - 10/10: `mapping`, `mountain`, `plain`, `rough`, `slippery`, `negative`, `survey_lidar`.
+   - `slopes` 9/10. Koşu 1'de e) 3.76 m'de geçti, ama d) 30° etek hedefi durum 6 ile düştü: araç 30° ile 35° platformları arasındaki koridordan çıkamadı (EXP_NAV_076 koşu 9 türü).
+2. **`test_sim_survey`** 3/3 (aşama 2'de 1, aşama 3'te 2). "collision ahead" 18 / 17 / 13.
+3. **Tam kabul** (aşama 2, 12:58–14:00): 20/20 `PASSED`. `test_sim_ground_station_backend` `PASSED` (aşama 4, 17:14).
+4. **Batarya ×3 + rampa** (aşama 5, 17:14–18:36):
+   - G1 18/18, G2 9/9, G3 ve L1 geçti (L1 medyan 0.10–0.11 m, p95 0.24–0.25 m).
+   - R 12/12 + eve dönüş.
+   - Betikler `BATTERY_DONE`'dan sonra kapanışta çekirdek döktü (EXP_NAV_077/079'da da); sonuç satırları tam.
+5. **B** (aşama 3, 14:00–17:10):
+   - `ditch` zarfı 3/3: x−137 = 7.66 / 7.65 / 7.65, |y−44| ≤ 0.14.
+   - `hazard_approach` 4/5. Koşu 5'te `s_south_of_pit` durum 6 ile düştü: hedefe 3.14 m, 27 s; son turda kaçış "not repeated".
+   - `ramp_over` 2/2.
+
+**Bilgi (eşik değil):**
+- `grass` 1/1, `nav_escape` 2/2.
+- Doğal araziler 0/4 (`hills`, `mountain`, `rocky`, `gullies`; 18:37–18:50).
+
+**Açık riskler (sonraki iş):**
+- `slopes` e) için 30° kuzeydoğu köşesinde 4.9 m'de kalma (EXP_NAV_076/078/079'da birer kez) ve koridor sıkışması (bu listede koşu 1).
+- `hazard_approach` güney hedefinde erken vazgeçme.
+- Doğal arazi hedefleri.
