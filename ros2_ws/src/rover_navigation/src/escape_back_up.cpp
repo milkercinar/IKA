@@ -4,11 +4,21 @@
 // cell compared with the escape's start pose (rover_navigation/escape_check.hpp). Nav2's BackUp refuses when the
 // footprint touches such a cell anywhere, the standing pose included, so a rover whose nose already touches
 // cells that turned lethal after it stopped could never back away (EXP_NAV_040 / EXP_NAV_044 layer dumps).
+//
+// EscapeDriveOnHeading (EXP_NAV_077, DECISIONS 2026-12-20 "İleri kaçış"): the same escape forwards, with
+// nav2_msgs/action/DriveOnHeading. The operator trees try it only when EscapeBackUp is refused, e.g. a rover
+// standing across a 3 m corridor between two 1 m platforms with its tail at one wall foot (EXP_NAV_076 slopes 9:
+// backing refused, the turn refused by rover_vehicle's turning-sweep gate, all six retries spent in 29 s).
+// rover_vehicle's forward map gate and front stop zone stay in force.
+//
+// No repeat without progress (EXP_NAV_078): both escapes share the pose where the last one that moved ended; a new
+// escape is refused while the rover still stands there (repeat_without_progress in escape_check.hpp).
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -17,6 +27,7 @@
 #include "nav2_costmap_2d/costmap_subscriber.hpp"
 #include "nav2_costmap_2d/footprint_subscriber.hpp"
 #include "nav2_msgs/action/back_up.hpp"
+#include "nav2_msgs/action/drive_on_heading.hpp"
 #include "nav2_util/lifecycle_node.hpp"
 #include "nav2_util/node_utils.hpp"
 #include "nav2_util/robot_utils.hpp"
@@ -30,100 +41,174 @@ namespace rover_navigation
 
 using nav2_behaviors::Status;
 using BackUpAction = nav2_msgs::action::BackUp;
+using DriveOnHeadingAction = nav2_msgs::action::DriveOnHeading;
 
-class EscapeBackUp : public nav2_behaviors::DriveOnHeading<BackUpAction>
+// EXP_NAV_078: no repeat without progress. Shared by EscapeBackUp and EscapeDriveOnHeading (one behavior_server).
+constexpr double kRepeatWindowS = 120.0;
+constexpr double kRepeatMinMoveM = 0.10;
+constexpr double kRepeatMinTurnRad = 0.26;  // 15 deg
+constexpr double kRememberMinMoveM = 0.05;
+
+struct LastEscape
 {
+  std::mutex mutex;
+  bool valid{false};
+  Pose2 end{0.0, 0.0, 0.0};
+  rclcpp::Time stamp;
+};
+
+LastEscape & last_escape()
+{
+  static LastEscape state;
+  return state;
+}
+
+// Direction: -1 backwards (EscapeBackUp), +1 forwards (EscapeDriveOnHeading). The goal gives a positive distance
+// and speed in both cases, as nav2_behaviors::BackUp takes them.
+template<typename ActionT, int Direction>
+class EscapeDrive : public nav2_behaviors::DriveOnHeading<ActionT>
+{
+  static_assert(Direction == 1 || Direction == -1, "Direction is +1 (forwards) or -1 (backwards)");
+
 public:
-  Status onRun(const std::shared_ptr<const BackUpAction::Goal> command) override
+  Status onRun(const std::shared_ptr<const typename ActionT::Goal> command) override
   {
+    skip_ = false;
     if (command->target.y != 0.0 || command->target.z != 0.0) {
-      RCLCPP_INFO(logger_, "EscapeBackUp in Y and Z not supported, will only move in X.");
+      RCLCPP_INFO(this->logger_, "%s in Y and Z not supported, will only move in X.", name());
       return Status::FAILED;
     }
-    // As nav2_behaviors::BackUp: the goal gives a positive distance and speed, the motion is backwards.
-    command_x_ = -std::fabs(command->target.x);
-    command_speed_ = -std::fabs(command->speed);
-    command_time_allowance_ = command->time_allowance;
-    end_time_ = clock_->now() + command_time_allowance_;
-    if (!nav2_util::getCurrentPose(initial_pose_, *tf_, global_frame_, robot_base_frame_, transform_tolerance_)) {
-      RCLCPP_ERROR(logger_, "Initial robot pose is not available.");
+    this->command_x_ = Direction * std::fabs(command->target.x);
+    this->command_speed_ = Direction * std::fabs(command->speed);
+    this->command_time_allowance_ = command->time_allowance;
+    this->end_time_ = this->clock_->now() + this->command_time_allowance_;
+    if (!nav2_util::getCurrentPose(
+        this->initial_pose_, *this->tf_, this->global_frame_, this->robot_base_frame_,
+        this->transform_tolerance_))
+    {
+      RCLCPP_ERROR(this->logger_, "Initial robot pose is not available.");
       return Status::FAILED;
     }
-    start_ = {initial_pose_.pose.position.x, initial_pose_.pose.position.y,
-      tf2::getYaw(initial_pose_.pose.orientation)};
+    start_ = {this->initial_pose_.pose.position.x, this->initial_pose_.pose.position.y,
+      tf2::getYaw(this->initial_pose_.pose.orientation)};
+    {
+      auto & last = last_escape();
+      std::lock_guard<std::mutex> lock(last.mutex);
+      if (last.valid && last.stamp.get_clock_type() == this->clock_->now().get_clock_type()) {
+        const double age = (this->clock_->now() - last.stamp).seconds();
+        if (repeat_without_progress(last.end, age, start_, kRepeatWindowS, kRepeatMinMoveM, kRepeatMinTurnRad)) {
+          // EXP_NAV_079: SUCCEEDED without moving, not FAILED. A failed recovery ends the whole RecoveryNode
+          // (EXP_NAV_078 slopes 2: the goal aborted 7 s after the first escape, 4.98 m from the goal); the
+          // remaining recovery rounds (clear, wait, replanning) still run, only the repeated motion is left out.
+          RCLCPP_WARN(
+            this->logger_, "%s: no progress since the last escape %.0f s ago (rover %.2f, %.2f) - not repeated",
+            name(), age, start_.x, start_.y);
+          skip_ = true;
+          return Status::SUCCEEDED;
+        }
+      }
+    }
     return Status::SUCCEEDED;
   }
 
   Status onCycleUpdate() override
   {
-    const rclcpp::Duration time_remaining = end_time_ - clock_->now();
-    if (time_remaining.seconds() < 0.0 && command_time_allowance_.seconds() > 0.0) {
-      stopRobot();
-      RCLCPP_WARN(logger_, "Exceeded time allowance before reaching the EscapeBackUp goal - Exiting EscapeBackUp");
+    if (skip_) {  // EXP_NAV_079: not repeated, finished without a command
+      skip_ = false;
+      return Status::SUCCEEDED;
+    }
+    const rclcpp::Duration time_remaining = this->end_time_ - this->clock_->now();
+    if (time_remaining.seconds() < 0.0 && this->command_time_allowance_.seconds() > 0.0) {
+      this->stopRobot();
+      RCLCPP_WARN(this->logger_, "Exceeded time allowance before reaching the %s goal - Exiting %s", name(), name());
       return Status::FAILED;
     }
     geometry_msgs::msg::PoseStamped current_pose;
-    if (!nav2_util::getCurrentPose(current_pose, *tf_, global_frame_, robot_base_frame_, transform_tolerance_)) {
-      RCLCPP_ERROR(logger_, "Current robot pose is not available.");
+    if (!nav2_util::getCurrentPose(
+        current_pose, *this->tf_, this->global_frame_, this->robot_base_frame_, this->transform_tolerance_))
+    {
+      RCLCPP_ERROR(this->logger_, "Current robot pose is not available.");
       return Status::FAILED;
     }
     const double distance = std::hypot(
-      initial_pose_.pose.position.x - current_pose.pose.position.x,
-      initial_pose_.pose.position.y - current_pose.pose.position.y);
-    feedback_->distance_traveled = distance;
-    action_server_->publish_feedback(feedback_);
-    if (distance >= std::fabs(command_x_)) {
-      stopRobot();
+      this->initial_pose_.pose.position.x - current_pose.pose.position.x,
+      this->initial_pose_.pose.position.y - current_pose.pose.position.y);
+    this->feedback_->distance_traveled = distance;
+    this->action_server_->publish_feedback(this->feedback_);
+    if (distance >= std::fabs(this->command_x_)) {
+      this->stopRobot();
+      remember(current_pose, distance);
       return Status::SUCCEEDED;
     }
 
+    // Speed ramp as nav2_behaviors::DriveOnHeading, written for the travel direction.
     auto cmd_vel = std::make_unique<geometry_msgs::msg::Twist>();
-    cmd_vel->linear.x = command_speed_;
-    if (acceleration_limit_ != 0.0 && deceleration_limit_ != 0.0) {
-      const double current_speed = last_vel_ == std::numeric_limits<double>::max() ? 0.0 : last_vel_;
-      const double min_feasible = current_speed - acceleration_limit_ / cycle_frequency_;
-      const double max_feasible = current_speed - deceleration_limit_ / cycle_frequency_;
-      cmd_vel->linear.x = std::clamp(command_speed_, min_feasible, max_feasible);
-      const double max_vel_to_stop = std::sqrt(-2.0 * deceleration_limit_ * (std::fabs(command_x_) - distance));
-      if (max_vel_to_stop < std::fabs(cmd_vel->linear.x)) {
-        cmd_vel->linear.x = -max_vel_to_stop;
+    const double speed = std::fabs(this->command_speed_);
+    double out = speed;
+    if (this->acceleration_limit_ != 0.0 && this->deceleration_limit_ != 0.0) {
+      const double current = this->last_vel_ == std::numeric_limits<double>::max() ? 0.0 :
+        Direction * this->last_vel_;
+      const double min_feasible = current + this->deceleration_limit_ / this->cycle_frequency_;
+      const double max_feasible = current + this->acceleration_limit_ / this->cycle_frequency_;
+      out = std::clamp(speed, min_feasible, max_feasible);
+      const double max_vel_to_stop = std::sqrt(
+        -2.0 * this->deceleration_limit_ * (std::fabs(this->command_x_) - distance));
+      if (max_vel_to_stop < std::fabs(out)) {
+        out = max_vel_to_stop;
       }
     }
-    if (std::fabs(cmd_vel->linear.x) < minimum_speed_) {
-      cmd_vel->linear.x = -minimum_speed_;
+    if (std::fabs(out) < this->minimum_speed_) {
+      out = this->minimum_speed_;
     }
+    cmd_vel->linear.x = Direction * std::fabs(out);
 
     const Pose2 now{current_pose.pose.position.x, current_pose.pose.position.y,
       tf2::getYaw(current_pose.pose.orientation)};
     std::string why;
     if (!escapeFree(distance, cmd_vel->linear.x, now, why)) {
-      stopRobot();
-      RCLCPP_WARN(logger_, "EscapeBackUp: %s - Exiting EscapeBackUp", why.c_str());
+      this->stopRobot();
+      remember(current_pose, distance);
+      RCLCPP_WARN(this->logger_, "%s: %s - Exiting %s", name(), why.c_str(), name());
       return Status::FAILED;
     }
-    last_vel_ = cmd_vel->linear.x;
-    vel_pub_->publish(std::move(cmd_vel));
+    this->last_vel_ = cmd_vel->linear.x;
+    this->vel_pub_->publish(std::move(cmd_vel));
     return Status::RUNNING;
   }
 
 protected:
+  static const char * name() {return Direction < 0 ? "EscapeBackUp" : "EscapeDriveOnHeading";}
+
+  // EXP_NAV_078: an escape that moved the rover is remembered where it ended.
+  void remember(const geometry_msgs::msg::PoseStamped & pose, double distance)
+  {
+    if (distance < kRememberMinMoveM) {
+      return;
+    }
+    auto & last = last_escape();
+    std::lock_guard<std::mutex> lock(last.mutex);
+    last.valid = true;
+    last.end = {pose.pose.position.x, pose.pose.position.y, tf2::getYaw(pose.pose.orientation)};
+    last.stamp = this->clock_->now();
+  }
+
   void onConfigure() override
   {
-    DriveOnHeading<BackUpAction>::onConfigure();
-    auto node = std::dynamic_pointer_cast<nav2_util::LifecycleNode>(node_.lock());
+    nav2_behaviors::DriveOnHeading<ActionT>::onConfigure();
+    auto node = std::dynamic_pointer_cast<nav2_util::LifecycleNode>(this->node_.lock());
     if (!node) {
-      throw std::runtime_error{"EscapeBackUp needs the nav2_util::LifecycleNode behavior_server"};
+      throw std::runtime_error{std::string(name()) + " needs the nav2_util::LifecycleNode behavior_server"};
     }
     std::string costmap_topic, footprint_topic;
     node->get_parameter("costmap_topic", costmap_topic);
     node->get_parameter("footprint_topic", footprint_topic);
     costmap_sub_ = std::make_unique<nav2_costmap_2d::CostmapSubscriber>(node, costmap_topic);
     footprint_sub_ = std::make_unique<nav2_costmap_2d::FootprintSubscriber>(
-      node, footprint_topic, *tf_, robot_base_frame_, transform_tolerance_);
+      node, footprint_topic, *this->tf_, this->robot_base_frame_, this->transform_tolerance_);
   }
 
-  // Poses along the backward motion, as Nav2's DriveOnHeading simulates them, but from the first step on (the
-  // standing pose is where the rover already is) and checked with newly_covered_free against the start pose.
+  // Poses along the motion, as Nav2's DriveOnHeading simulates them, but from the first step on (the standing
+  // pose is where the rover already is) and checked with newly_covered_free against the start pose.
   bool escapeFree(double distance, double speed, const Pose2 & now, std::string & why)
   {
     std::shared_ptr<nav2_costmap_2d::Costmap2D> costmap;
@@ -139,10 +224,10 @@ protected:
       why = "no footprint";
       return false;
     }
-    const double remaining = std::fabs(command_x_) - distance;
-    const int max_cycles = static_cast<int>(cycle_frequency_ * simulate_ahead_time_);
+    const double remaining = std::fabs(this->command_x_) - distance;
+    const int max_cycles = static_cast<int>(this->cycle_frequency_ * this->simulate_ahead_time_);
     for (int cycle = 1; cycle <= max_cycles; ++cycle) {
-      const double change = speed * (cycle / cycle_frequency_);
+      const double change = speed * (cycle / this->cycle_frequency_);
       if (remaining - std::fabs(change) <= 0.0) {
         break;
       }
@@ -153,9 +238,9 @@ protected:
         // NAT_014 diagnosis: which cell (local costmap frame) and whether lethal (254) or unknown (255)
         double wx = 0.0, wy = 0.0;
         costmap->mapToWorld(cell.x, cell.y, wx, wy);
-        why = "newly covered lethal or unknown cell behind (cost " + std::to_string(static_cast<int>(cost)) +
-          " at " + std::to_string(wx) + ", " + std::to_string(wy) + "; rover " + std::to_string(now.x) + ", " +
-          std::to_string(now.y) + ")";
+        why = std::string("newly covered lethal or unknown cell ") + (Direction < 0 ? "behind" : "ahead") +
+          " (cost " + std::to_string(static_cast<int>(cost)) + " at " + std::to_string(wx) + ", " +
+          std::to_string(wy) + "; rover " + std::to_string(now.x) + ", " + std::to_string(now.y) + ")";
         return false;
       }
     }
@@ -163,10 +248,15 @@ protected:
   }
 
   Pose2 start_{0.0, 0.0, 0.0};
+  bool skip_{false};
   std::unique_ptr<nav2_costmap_2d::CostmapSubscriber> costmap_sub_;
   std::unique_ptr<nav2_costmap_2d::FootprintSubscriber> footprint_sub_;
 };
 
+class EscapeBackUp : public EscapeDrive<BackUpAction, -1> {};
+class EscapeDriveOnHeading : public EscapeDrive<DriveOnHeadingAction, 1> {};
+
 }  // namespace rover_navigation
 
 PLUGINLIB_EXPORT_CLASS(rover_navigation::EscapeBackUp, nav2_core::Behavior)
+PLUGINLIB_EXPORT_CLASS(rover_navigation::EscapeDriveOnHeading, nav2_core::Behavior)
