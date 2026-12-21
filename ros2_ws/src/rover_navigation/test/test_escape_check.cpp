@@ -134,3 +134,69 @@ TEST(EscapeCheck, NoRepeatWithoutProgress)
   EXPECT_FALSE(repeat_without_progress(end, 121.0, end, 120.0, 0.10, 0.26));
   EXPECT_FALSE(repeat_without_progress(end, -1.0, end, 120.0, 0.10, 0.26));
 }
+
+// EXP_NAV_079: the padded footprint of the local costmap (published_footprint, padding 0.10 m).
+std::vector<geometry_msgs::msg::Point> padded_footprint()
+{
+  return {pt(0.95, 0.3), pt(0.95, -0.3), pt(0.75, -0.486), pt(-0.75, -0.486), pt(-0.75, 0.486), pt(0.75, 0.486)};
+}
+
+bool straight_free(Costmap2D & map, const Pose2 & start, double distance)
+{
+  for (int c = 1; c <= 5; ++c) {
+    const double d = distance * c / 5.0;
+    if (!newly_covered_free(
+        map, padded_footprint(), start,
+        Pose2{start.x + d * std::cos(start.yaw), start.y + d * std::sin(start.yaw), start.yaw}))
+    {
+      return false;
+    }
+  }
+  return true;
+}
+
+TEST(EscapeCheck, ACellGrazingTheSideBlocksNeitherDirection)
+{
+  // EXP_NAV_078 slopes 3: a lethal cell 3 cm beside the hull refused the backward and the forward escape.
+  const double yaw = 7.0 * M_PI / 180.0;
+  const Pose2 start{0.0, 0.0, yaw};
+  auto map = free_map();
+  const double bx = 0.089, by = 0.518;  // outside the padded half width 0.486
+  set_world(map, bx * std::cos(yaw) - by * std::sin(yaw), bx * std::sin(yaw) + by * std::cos(yaw), LETHAL_OBSTACLE);
+  EXPECT_TRUE(straight_free(map, start, 0.10));
+  EXPECT_TRUE(straight_free(map, start, -0.10));
+}
+
+TEST(EscapeCheck, NoSideBandCellBlocksBothDirections)
+{
+  auto map = free_map();
+  int both = 0, total = 0;
+  for (int yd = 0; yd < 180; yd += 13) {
+    const double yaw = yd * M_PI / 180.0;
+    const Pose2 start{0.0, 0.0, yaw};
+    for (int i = -20; i <= 20; ++i) {
+      for (int j = -20; j <= 20; ++j) {
+        const double cx = -3.0 + (60 + i + 0.5) * 0.05, cy = -3.0 + (60 + j + 0.5) * 0.05;
+        const double bx = cx * std::cos(yaw) + cy * std::sin(yaw);
+        const double by = -cx * std::sin(yaw) + cy * std::cos(yaw);
+        if (std::fabs(by) < 0.49 || std::fabs(by) > 0.6 || std::fabs(bx) > 0.7) {continue;}
+        map.setCost(60 + i, 60 + j, LETHAL_OBSTACLE);
+        const bool fwd = straight_free(map, start, 0.10), back = straight_free(map, start, -0.10);
+        map.setCost(60 + i, 60 + j, FREE_SPACE);
+        ++total;
+        both += (!fwd && !back) ? 1 : 0;
+      }
+    }
+  }
+  EXPECT_GT(total, 1000);
+  EXPECT_EQ(both, 0);
+}
+
+TEST(EscapeCheck, AnEnteredCellStillBlocks)
+{
+  // The cell centre 4 cm behind the padded rear edge: reached within 0.10 m of backing, free forwards.
+  auto map = free_map();
+  set_world(map, -0.79, 0.0, LETHAL_OBSTACLE);
+  EXPECT_FALSE(straight_free(map, kStart, -0.10));
+  EXPECT_TRUE(straight_free(map, kStart, 0.10));
+}

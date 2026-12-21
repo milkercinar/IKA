@@ -73,6 +73,7 @@ class EscapeDrive : public nav2_behaviors::DriveOnHeading<ActionT>
 public:
   Status onRun(const std::shared_ptr<const typename ActionT::Goal> command) override
   {
+    skip_ = false;
     if (command->target.y != 0.0 || command->target.z != 0.0) {
       RCLCPP_INFO(this->logger_, "%s in Y and Z not supported, will only move in X.", name());
       return Status::FAILED;
@@ -96,10 +97,14 @@ public:
       if (last.valid && last.stamp.get_clock_type() == this->clock_->now().get_clock_type()) {
         const double age = (this->clock_->now() - last.stamp).seconds();
         if (repeat_without_progress(last.end, age, start_, kRepeatWindowS, kRepeatMinMoveM, kRepeatMinTurnRad)) {
+          // EXP_NAV_079: SUCCEEDED without moving, not FAILED. A failed recovery ends the whole RecoveryNode
+          // (EXP_NAV_078 slopes 2: the goal aborted 7 s after the first escape, 4.98 m from the goal); the
+          // remaining recovery rounds (clear, wait, replanning) still run, only the repeated motion is left out.
           RCLCPP_WARN(
             this->logger_, "%s: no progress since the last escape %.0f s ago (rover %.2f, %.2f) - not repeated",
             name(), age, start_.x, start_.y);
-          return Status::FAILED;
+          skip_ = true;
+          return Status::SUCCEEDED;
         }
       }
     }
@@ -108,6 +113,10 @@ public:
 
   Status onCycleUpdate() override
   {
+    if (skip_) {  // EXP_NAV_079: not repeated, finished without a command
+      skip_ = false;
+      return Status::SUCCEEDED;
+    }
     const rclcpp::Duration time_remaining = this->end_time_ - this->clock_->now();
     if (time_remaining.seconds() < 0.0 && this->command_time_allowance_.seconds() > 0.0) {
       this->stopRobot();
@@ -239,6 +248,7 @@ protected:
   }
 
   Pose2 start_{0.0, 0.0, 0.0};
+  bool skip_{false};
   std::unique_ptr<nav2_costmap_2d::CostmapSubscriber> costmap_sub_;
   std::unique_ptr<nav2_costmap_2d::FootprintSubscriber> footprint_sub_;
 };
