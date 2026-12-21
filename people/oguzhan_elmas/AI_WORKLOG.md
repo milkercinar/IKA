@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-21 03:21–09:29 - Düzeltme bütün testleri geçti, develop'a girdi; sürüm listesi başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_012 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat: "tamam yarın sabah 11e kadar durmadan çalış, benden onay ve haber bekleme".
+- İstek ve kapsam: `sim-v0.6`'yı çıkarmak. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `b2cccb9`; EXP_NAV_079 koşuyor.
+- Ayrıntılı yapılanlar:
+  - EXP_NAV_079 bütün aşamaları geçti: haritalama 5/5, eğim 9/10, tarama 3/3, batarya 18/18, rampa 12/12, dağ 10/10, çukur 5/5, tehlike, rampa üstü, hendek 3/3, taş ölçütleri.
+  - Hendekte araç artık bir kez geri gidip kenarda kalıyor (7.66–7.69 m, zarf 7.2–8.1).
+  - Aday `develop`'a alındı ve sürüm listesi EXP_RELEASE_012 başladı. Hepsi geçerse `main` ilerler ve `sim-v0.6` etiketi konur (2026-12-17 ön onayın).
+- Değiştirilen/oluşturulan dosyalar: `EXP_NAV_079.md` (sonuç), `EXP_RELEASE_012.md` (ön kayıt), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Kod: birleştirme `f1c0a7e`.
+- Kararlar ve contract etkisi: "İleri Kaçış" kararı ve iki eki artık `develop`'ta. ROS/MQTT contract değişmedi.
+- Doğrulama: NAV_079 ~45 sim koşusu + 3 batarya + rampa + 8 doğal arazi; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: Python testleri bu birleştirmede ayrıca koşmadı (Python kodu `a94c740`'tan beri değişmedi; o adayda 100/100).
+- Git teslimi: `f1c0a7e`, `7416268` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: eğim testinde 30° kuzeydoğu köşesinde ~%10 sıklıkla 4.9 m'de kalma var; sürüm listesindeki ≥ 9/10 eğim ölçütü için risk. Sürüm listesi 11:00'den sonra bitecek.
+- Sonraki adım: EXP_RELEASE_012 sonucu → geçerse `main` + `sim-v0.6`; düşerse düzelt + yeni liste.
+
 ## 2026-12-21 01:50–03:21 - Yeni kural eğim testinde iki koşu düşürdü; iki nedeni bulup düzelttim, yeni deney koşuyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_079 koşuyor).

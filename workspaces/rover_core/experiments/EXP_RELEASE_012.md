@@ -6,7 +6,7 @@
 - EXP_RELEASE_011 `test_sim_mapping` 0/10 ve `slopes` 8/10 ile düştü (`7919685`).
 - EXP_NAV_076 haritalamayı düzeltti (5/5), ama `slopes` 8/10 kaldı (30° yanındaki koridorda sıkışma).
 - EXP_NAV_077 yalnız hendek zarfında düştü (her kurtarma turunda geri kaçış). EXP_NAV_078 (ilerlemesiz tekrar yok) `slopes` 8/10 ile düştü.
-- EXP_NAV_079 bütün ölçütleri geçti ve `develop`'a alındı (`f1c0a7e`, commit 08:37, push 09:29). Getirdikleri:
+- EXP_NAV_079 bütün ölçütleri geçti ve `develop`'a alındı (`f1c0a7e`, commit 08:37, push 09:28). Getirdikleri:
   - kenar bandı yalnız komşusuyla ≤ 0.2 m farklı hücrelerde temizlenir; temizlenen bant `/mapping/map`'te de zemin (DECISIONS 2026-12-18 eki);
   - kayıtlı tarama ölçülen yüksekliğinde yazılır (`anchor_write_aligned`);
   - geri kaçış reddedilince 0.3 m ileri kaçış (DECISIONS 2026-12-20 "İleri Kaçış");

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-21 03:21
+Son güncelleme: 2026-12-21 09:29
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,13 @@ Son güncelleme: 2026-12-21 03:21
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-21 09:29):
+  - **EXP_NAV_079 geçti, `develop`'a girdi (`f1c0a7e`)**:
+    - M: `mapping` 5/5, `slopes` 9/10. Koşu 6, 30° kuzeydoğu köşesinde 4.95 m'de kaldı; aynı tür NAV_076/2 ve NAV_078/2'de de var, açık risk.
+    - S 3/3. E: G1 18/18, G2 9/9. R 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `hazard`, `ramp_over` 2/2, `ditch` zarfı 3/3 (7.66–7.69).
+    - A: %44 / %71, A4 %14.
+  - **EXP_RELEASE_012** (ön kayıt `7416268`): 09:29'da başladı (PID 2827427). Bütün ölçütler geçerse `main` hızlı ileri + `sim-v0.6` (sahip ön onayı 2026-12-17).
 - Güncel (2026-12-21 03:21):
   - **EXP_NAV_078 düştü (M: `slopes` 8/10)** (`502bc39`):
     - `mapping` 5/5, "ölümcül değil" 0. Koşu 2: "tekrar yok" reddi `FAILED` döndü, başarısız kurtarma dalı görevi bitirdi (e 4.98 m). Koşu 3: 25° inişte gövdenin 2–3 cm yanındaki tek hücre iki kaçışı da kesti (e 7.75 m; v08/v09/diag076'da da var).

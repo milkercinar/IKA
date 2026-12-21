@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-21 03:21 — EXP_NAV_078 düştü (slopes 8/10); EXP_NAV_079 koşuyor
+- Son güncelleme: 2026-12-21 09:29 — EXP_NAV_079 geçti (`f1c0a7e`); EXP_RELEASE_012 koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,13 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-21 09:29):
+  - **EXP_NAV_079 geçti, `develop`'a girdi (`f1c0a7e`)**:
+    - M: `mapping` 5/5, `slopes` 9/10. Koşu 6, 30° kuzeydoğu köşesinde 4.95 m'de kaldı; aynı tür NAV_076/2 ve NAV_078/2'de de var, açık risk.
+    - S 3/3. E: G1 18/18, G2 9/9. R 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `hazard`, `ramp_over` 2/2, `ditch` zarfı 3/3 (7.66–7.69).
+    - A: %44 / %71, A4 %14.
+  - **EXP_RELEASE_012** (ön kayıt `7416268`): 09:29'da başladı (PID 2827427). Bütün ölçütler geçerse `main` hızlı ileri + `sim-v0.6` (sahip ön onayı 2026-12-17).
 - Güncel (2026-12-21 03:21):
   - **EXP_NAV_078 düştü (M: `slopes` 8/10)** (`502bc39`):
     - `mapping` 5/5, "ölümcül değil" 0. Koşu 2: "tekrar yok" reddi `FAILED` döndü, başarısız kurtarma dalı görevi bitirdi (e 4.98 m). Koşu 3: 25° inişte gövdenin 2–3 cm yanındaki tek hücre iki kaçışı da kesti (e 7.75 m; v08/v09/diag076'da da var).

@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-21 03:21–09:29 - EXP_NAV_079 geçti; develop f1c0a7e; EXP_RELEASE_012
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_079: M 04:31 (mapping 5/5; slopes 9/10, koşu 6 e 4.95 m), S 05:40 (3/3; 13/47/19), E 06:38 PASS, ramp 07:02 12/12 + ev, B 08:36 (ditch zarfı `env79` 7.66/7.69/7.68), A 09:28 (%44/%71, A4 %14).
+- Koşu 6: GridBasedApproach yol verdi, RPP "collision ahead", "turn zeroed (turning sweep at (10.9, 14.8))", 6 tur 75 s'de bitti. Olası neden: küresel yol (0.2 m) 30° köşesine yakın, yerel harita (0.05 m) engel görüyor. Sonra ele alınacak.
+- `merge/nav079` → `develop` `f1c0a7e` (commit 08:37, push 09:28); doğrulayıcılar 6/6; `ros2_ws` farkı `ae27723` ile yok.
+- Sonuç + RELEASE_012 ön kaydı `7416268`. `v10/run.sh 7416268` 09:29 (PID 2827427).
+
 ## 2026-12-21 01:50–03:21 - EXP_NAV_078 düştü (slopes 8/10); sıyrılan yan hücre; EXP_NAV_079
 
 - İnsan sorumlu: Oğuzhan Elmas
