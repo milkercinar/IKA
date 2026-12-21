@@ -52,4 +52,15 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Düştü — M (`slopes` 8/10).** Zincir S'nin ilk koşusunda (03:03) durduruldu; aday alınmadı.
+
+- **M:** `test_sim_mapping` 5/5, "occupied cells not lethal" 0 (01:51–01:55). `test_sim_terrain_slopes` 8/10 (01:56–03:03): koşu 2 ve 3 `FAILED`, e) hedefe uzaklık 4.98 m ve 7.75 m (≤ 4.5 m gerekli). Diğer sekiz koşu 3.70–3.97 m.
+- **Koşu 2, bu adayın kuralı:**
+  - 30° şeridinin kuzeydoğu köşesinde planlayıcı yol bulamadı. Bir geri kaçış 0.3 m gitti.
+  - 7 s sonraki turda iki kaçış da "no progress since the last escape" ile `FAILED` döndü.
+  - Başarısız kurtarma dalı RecoveryNode'u bitirdi: hedef 73 s'de düştü, kalan kurtarma turları hiç koşmadı.
+- **Koşu 3, eski tür:**
+  - 25° iniş rampasında (harita 11.74, 4.46) araç gövdenin 2–3 cm yanındaki tek ölümcül hücreye (11.175, 4.675) takıldı. Geri ve ileri kaçış dokuz kez üst üste reddedildi, dönüşü araç kapısı kesti.
+  - Aynı uç noktası (~7.7–8.1 m) v08 s1/10, v09 s1/2–3 ve diag076 s_5'te de var.
+  - Sınama programı: eğik yan kenarın pikselleri milimetrelik harekette bir hücre kayıyor. Yan banttaki hücrelerin ~%6'sı iki yönü birden kapatıyor, oysa düz bir kaçış o hücreye hiç girmez.
+- Düzeltme: EXP_NAV_079.

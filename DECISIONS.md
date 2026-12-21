@@ -23,6 +23,14 @@ Context: EXP_NAV_076 (düşüş, koşu 9), EXP_NAV_077 (aday ve ön kayıt), 202
 - Neden: EXP_NAV_077 hendek 2 ve 3. Hedefin ötesine hiç yol yoktu; her kurtarma turu aracı 0.3 m daha geri çekti (7.95 → 7.37 m). Hendek zarfı düştü.
 - Kapı: EXP_NAV_078 bütün ölçütleri geçmeli. Geri alma: `escape_back_up.cpp`'deki `repeat_without_progress` denetimini kaldırmak.
 
+**İkinci ek (2026-12-21, ekip, aynı yetkiyle; EXP_NAV_079'a bağlı):** EXP_NAV_078 M'de düştü (`slopes` 8/10). Bunun üzerine iki değişiklik:
+- **Tekrarsız kaçış görevi düşürmez:** ilerlemesiz tekrar reddi artık hareketsiz `SUCCEEDED` döner, `FAILED` değil. `FAILED` kurtarma dalı bütün RecoveryNode'u bitiriyordu (koşu 2, 2026-12-03 "asla pes etme" kararıyla çelişir). Kalan turlar koşar, yalnız tekrar hareket yapılmaz.
+- **Sıyrılan yan hücre kaçışı kesmez:** yeni kaplanan ölümcül ya da bilinmeyen hücre yalnız merkezi o pozdaki ayak izi çokgeninin içindeyse engeldir.
+  - Neden: eğik yan kenarın pikselleri milimetrelik harekette kayıyor. Gövdenin 2–3 cm yanındaki tek hücre geri ve ileri kaçışı birlikte kesiyordu (koşu 3).
+  - Etkisi: gövde engelleyici bir hücreye en çok yarım hücre (2.5 cm) daha yaklaşır; 0.10 m'lik güvenlik payının içinde kalır.
+  - `rover_vehicle` harita kapıları ve Collision Monitor değişmez.
+- Kapı: EXP_NAV_079 bütün ölçütleri geçmeli. Geri alma: `escape_check.hpp`'deki `inside_convex` denetimini ve `skip_` dalını kaldırmak.
+
 ## 2026-12-18 — Rampa Kenarı Bandı Zemindir (simülasyon, `/mapping/traversability` engel sınıflaması)
 
 Status: Accepted (ekip, 2026-12-18, sahibin "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin ben onay verdim sana" (2026-12-17 06:46) ve 2026-12-13 harita kararları yetkisiyle). Kod `develop`'a yalnız EXP_NAV_073 ön kayıtlı ölçütleri geçerse girer. **Kapı geçildi:** EXP_NAV_073/074 düştü; aynı kural EXP_NAV_075 adayında bütün ölçütleri geçti ve 2026-12-20 13:57'de `develop`'a girdi (`a41d161`). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `edge_band_clear: false` ile eski davranışa döner.
