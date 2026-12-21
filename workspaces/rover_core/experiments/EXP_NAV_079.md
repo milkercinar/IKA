@@ -53,4 +53,18 @@
 
 ## Sonuç
 
-(koşudan sonra)
+**Geçti — M, S, E, B ve A.** Aday `develop`'a girdi: `f1c0a7e` (`--no-ff`; kod `ae27723` ile aynı; doğrulayıcılar 6/6). Sırada EXP_RELEASE_012.
+
+- **M** (03:21–04:31):
+  - `test_sim_mapping` 5/5, "occupied cells not lethal" 0.
+  - `slopes` 9/10. e bitişleri 3.62–3.97 m. Koşu 6 düştü: 4.95 m, 30° şeridinin kuzeydoğu köşesi. Orada planlayıcı yol verse de denetleyici "collision ahead" gördü, dönüşü araç kapısı kesti; altı tur yerinde tükendi. Aynı tür NAV_076/2 ve NAV_078/2'de de görüldü (açık risk).
+  - 25° iniş takılması 0/10. "newly covered" reddi 0.
+- **S:** 3/3; "collision ahead" 13 / 47 / 19.
+- **E:** G1 18/18, G2 9/9, G3 ve L1 geçti (L1 p95 0.24–0.27 m). R 12/12 + eve dönüş.
+  - Batarya ve rampa betikleri `BATTERY_DONE`'dan sonra kapanışta çekirdek döktü ("İptal edildi"). NAV_077'de de aynı; sonuç satırları tam.
+- **B:**
+  - `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `test_sim_hazard` `PASSED`, `ramp_over` 2/2.
+  - `ditch` zarfı 3/3: x−137 = 7.66 / 7.69 / 7.68, |y−44| ≤ 0.01. Araç bir kez geri gidip orada kaldı.
+- **A:**
+  - Taş ölçütleri: 0.15–0.20 m 80/181 = %44 (≥ %36); 0.20–0.25 m 55/78 = %71 (≥ %55); A4 0.10–0.15 m 28/197 = %14 (≤ %25).
+  - Doğal parkur hedefleri, yalnız bilgi: `hills` 2, `mountain` 2, `gullies` 2 `PASSED`; `hills` 1, `rocky` 1–2, `mountain` 1, `gullies` 1 `FAILED`.
