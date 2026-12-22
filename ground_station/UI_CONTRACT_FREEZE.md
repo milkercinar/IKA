@@ -107,5 +107,7 @@ Filling these in is configuration (an endpoint file), not a UI contract change.
 - `ground_station/tools/gs_screen_record.py` (EXP_GCS_008): screen recording of the disconnect tests.
 - `ground_station/tools/answer_time.py` (EXP_GCS_009): command answer time, suggests `GS_NO_ANSWER_S`;
   `ground_station/tools/turan_day.py` runs the Gazebo reruns (007 check, 009, 005, 006 demo + errors) in one go.
+- `ground_station/tools/gs_start.py` / `gs_test.py`: start the Ground Station / run every check with one command on
+  macOS, Linux and Windows (standard library only; development helpers, no new endpoint).
 - Unit/integration tests: `ground_station/backend` (pytest), `ros2_ws/src/rover_mock/standalone`
   (pytest), `ground_station/frontend` (vitest + build).

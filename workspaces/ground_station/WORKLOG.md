@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-22 - GS-ANY-COMPUTER-001 Her bilgisayarda tek komut
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (araçlar, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-ANY-COMPUTER-001`, branch `feature/gs-any-computer`
+- Yapılanlar: `tools/gs_start.py`, `tools/gs_test.py`; `tools/gcs_latency.py` `mapping_cloud` ayrı sayılır (+ test); kılavuz "Kısa yol" ve üç işletim sistemi kurulumu, TESLIM H11 notu, FREEZE araç listesi.
+- Contract etkisi: Yok.
+- Sonraki adım: PR merge; Oğuzhan'ın bilgisayarında `turan_day.py` ve sunum provası.
+
 ## 2026-12-17 - GS-HANDOFF-UPDATE-001 Teslim paketi güncellemesi
 
 - İnsan sorumlu: Zeynep Çakır
