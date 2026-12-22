@@ -1,4 +1,4 @@
-contract_version: "1.2.0"
+contract_version: "1.3.0"
 payload_schema_version: "1.0.0"
 status: frozen_unless_adr
 namespace: "rover/{rover_id}"
@@ -58,6 +58,12 @@ topics:
     qos: 0
     retain: false
     schema: interfaces/schemas/mapping_cloud.schema.json
+  navigation_georeference:  # 1.3.0 (proposal W12, GS-RTK-PREP-001): where frame "map" sits on Earth; read-only for GS
+    path: "rover/{rover_id}/navigation/georeference"
+    qos: 1
+    retain: true
+    stale_after_seconds: 30
+    schema: interfaces/schemas/navigation_georeference.schema.json
   command_navigate:
     path: "rover/{rover_id}/command/navigate"
     qos: 1

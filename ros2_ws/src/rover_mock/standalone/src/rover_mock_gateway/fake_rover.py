@@ -3,13 +3,16 @@
 Version 0.2 subscribes to four command topics (navigate, survey_area, stop,
 return_home) and publishes the outward topics from compatibility/mqtt_contract.yaml
 (nine since MQTT 1.2.0: the live 3D map `mapping_cloud`, made up in live_map.py, is
-sent every 5 s while the contract has that topic). Survey bookkeeping lives in survey.py. Behaviour follows
+sent every 5 s while the contract has that topic; MQTT 1.3.0 adds `navigation_georeference`,
+sent only with --wgs84, and the optional `gnss` quality, sent only with --rtk). Survey bookkeeping lives in survey.py. Behaviour follows
 docs/07_ground_station/FAKE_ROVER_ARCHITECTURE.md. Plain Python, no ROS.
 
 Run from ros2_ws/src/rover_mock/standalone:
     uv run --python 3.10 rover-mock --home 0,0
     uv run --python 3.10 rover-mock --home 0,0 --scenario repeated_anomaly --time-scale 4
     uv run --python 3.10 rover-mock --home 0,0 --wgs84 41.0,29.0   # also a fake WGS84 pose
+    uv run --python 3.10 rover-mock --home 0,0 --wgs84 41.0082,28.9784 --rtk fixed   # W12: RTK fixed + georeference
+    uv run --python 3.10 rover-mock --home 0,0 --wgs84 41.0082,28.9784 --rtk fixed --rtk-offset 0.6,-0.3   # RTK and map disagree
     """
 
 from __future__ import annotations
@@ -102,10 +105,14 @@ class FakeRover:
         self.operating_state = "idle"
         self.mission: Mission | None = None
 
-        # Optional fake WGS84 origin (lat, lon) for local_map (0, 0). Only to test the
-        # Ground Station's low-GNSS-fix guard: the contract has no fix field, so this
-        # pose never claims a fix and the Ground Station must not trust it.
+        # Optional fake WGS84 origin (lat, lon) for local_map (0, 0). Without --rtk the
+        # WGS84 pose claims no fix (no `gnss` object) and the Ground Station must not trust it.
         self.wgs84_origin: tuple[float, float] | None = None
+        # MQTT 1.3.0 (W12 proposal): --rtk adds a `gnss` quality object to the WGS84 pose.
+        # None = leave it out (same as 1.2.0). rtk_offset (east, north metres) moves the
+        # WGS84 pose away from the map pose, to show the Ground Station a disagreement.
+        self.rtk_fix: str | None = None
+        self.rtk_offset: tuple[float, float] = (0.0, 0.0)
 
         # MQTT 1.2.0 live 3D map (ADR 2026-12-03): only when the contract has the topic,
         # like the Gazebo Gateway. None = off.
@@ -144,13 +151,30 @@ class FakeRover:
             "mission_id": self.mission.mission_id if self.active() else None,
         })
         if self.wgs84_origin is not None:
-            lat, lon = local_to_wgs84(self.wgs84_origin, self.x, self.y)
-            self.publish("telemetry_pose", {
+            east, north = self.rtk_offset
+            lat, lon = local_to_wgs84(self.wgs84_origin, self.x + east, self.y + north)
+            data = {
                 "coordinate_system": "wgs84",
-                "pose": {"latitude_deg": round(lat, 7), "longitude_deg": round(lon, 7)},
+                "pose": {"latitude_deg": round(lat, 8), "longitude_deg": round(lon, 8)},
                 "linear_speed_mps": round(self.speed, 3),
                 "mission_id": self.mission.mission_id if self.active() else None,
-            })
+            }
+            if self.rtk_fix is not None:
+                data["gnss"] = gnss_quality(self.rtk_fix)
+            self.publish("telemetry_pose", data)
+
+    def publish_georeference(self) -> None:
+        """MQTT 1.3.0: where map (0, 0) sits on Earth. Fake: the --wgs84 origin, +x = east."""
+        if self.wgs84_origin is None or "navigation_georeference" not in self.contract.topics:
+            return
+        lat, lon = self.wgs84_origin
+        self.publish("navigation_georeference", {
+            "frame_id": "map",
+            "valid": True,
+            "method": "sim_world_origin",
+            "origin": {"latitude_deg": lat, "longitude_deg": lon},
+            "map_x_heading_deg": 90.0,
+        })
 
     def fault_codes(self) -> list[str]:
         codes = ["LOW_BATTERY"] if self.battery <= LOW_BATTERY_PCT else []
@@ -507,7 +531,7 @@ class FakeRover:
         self.publish_route()
 
     def run(self, stop_event: threading.Event, time_scale: float = 1.0) -> None:
-        last = {"pose": 0.0, "status": 0.0, "battery": 0.0, "det": 0.0, "map": 0.0}
+        last = {"pose": 0.0, "status": 0.0, "battery": 0.0, "det": 0.0, "map": 0.0, "georef": 0.0}
         prev = time.monotonic()
         while not stop_event.is_set():
             now = time.monotonic()
@@ -536,15 +560,39 @@ class FakeRover:
                     self.publish_detection(); last["det"] = now
                 if self.live_map is not None and now - last["map"] >= live_map.PERIOD_S:
                     self.publish_live_map(); last["map"] = now
+                if now - last["georef"] >= GEOREF_PERIOD_S:
+                    self.publish_georeference(); last["georef"] = now
             prev = now
             stop_event.wait(TICK_S)
 
 
+# Fake receiver numbers per --rtk value (fixed, deterministic; not datasheet values).
+GNSS_FAKE = {
+    "fixed": {"fix_type": "rtk_fixed", "horizontal_accuracy_m": 0.02, "vertical_accuracy_m": 0.04,
+              "satellites_used": 24, "correction_age_s": 1.0},
+    "float": {"fix_type": "rtk_float", "horizontal_accuracy_m": 0.3, "vertical_accuracy_m": 0.6,
+              "satellites_used": 18, "correction_age_s": 2.0},
+    "single": {"fix_type": "single", "horizontal_accuracy_m": 2.5, "vertical_accuracy_m": 4.0,
+               "satellites_used": 12},
+    "none": {"fix_type": "none", "satellites_used": 3},
+}
+GEOREF_PERIOD_S = 5.0
+
+
+def gnss_quality(name: str) -> dict:
+    return dict(GNSS_FAKE[name])
+
+
 def local_to_wgs84(origin: tuple[float, float], x_m: float, y_m: float) -> tuple[float, float]:
-    """Rough flat-earth offset (x east, y north). Fake only, never a georeference."""
+    """Flat-earth offset on the WGS84 ellipsoid (x east, y north), the same formula as the
+    Ground Station's gnss.py, so a zero --rtk-offset gives a zero gap. Fake only."""
     lat0, lon0 = origin
-    lat = lat0 + y_m / 111_320.0
-    lon = lon0 + x_m / (111_320.0 * math.cos(math.radians(lat0)))
+    s = math.sin(math.radians(lat0))
+    w = 1.0 - 6.69437999014e-3 * s * s
+    meridian = 6378137.0 * (1.0 - 6.69437999014e-3) / w ** 1.5
+    prime = 6378137.0 / math.sqrt(w)
+    lat = lat0 + math.degrees(y_m / meridian)
+    lon = lon0 + math.degrees(x_m / (prime * math.cos(math.radians(lat0))))
     return lat, lon
 
 
@@ -586,6 +634,10 @@ def main() -> None:
                         help="run the simulation faster, e.g. 4 = four times faster")
     parser.add_argument("--wgs84", metavar="LAT,LON",
                         help="also publish a fake WGS84 pose around this origin (no fix claimed)")
+    parser.add_argument("--rtk", choices=sorted(GNSS_FAKE),
+                        help="with --wgs84: add a fake receiver quality (MQTT 1.3.0 gnss), e.g. fixed")
+    parser.add_argument("--rtk-offset", metavar="EAST,NORTH",
+                        help="with --rtk: move the WGS84 pose this many metres from the map pose")
     parser.add_argument("--no-live-map", action="store_true",
                         help="do not send the live 3D map (mapping_cloud), e.g. to see the screen's 'no map' state")
     parser.add_argument("-v", "--verbose", action="store_true", help="log every publish")
@@ -615,6 +667,13 @@ def main() -> None:
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             raise SystemExit("--wgs84 must be LAT,LON in degrees, e.g. 41.0,29.0")
         rover.wgs84_origin = (lat, lon)
+    if (args.rtk or args.rtk_offset) and not args.wgs84:
+        raise SystemExit("--rtk and --rtk-offset need --wgs84 LAT,LON")
+    if args.rtk and "navigation_georeference" not in contract.topics:
+        raise SystemExit("--rtk needs MQTT contract 1.3.0 (navigation_georeference); this repo's contract is older")
+    rover.rtk_fix = args.rtk
+    if args.rtk_offset:
+        rover.rtk_offset = parse_home(args.rtk_offset)
 
     command_keys = ("command_navigate", "command_survey_area", "command_stop",
                     "command_return_home")

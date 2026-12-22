@@ -4,11 +4,13 @@ from gs_backend.contract import ContractError
 
 
 def test_registry_has_all_topics(contract):
-    # MQTT 1.2.0 (ADR 2026-12-03): 12 topics of 1.1.0 + mapping_cloud (inbound, live 3D map).
-    assert len(contract.topics) == 13
-    assert len(contract.inbound_topics()) == 9
+    # MQTT 1.2.0 (ADR 2026-12-03): 12 topics of 1.1.0 + mapping_cloud (inbound, live 3D map);
+    # 1.3.0 (W12 proposal): + navigation_georeference (inbound, retained).
+    assert len(contract.topics) == 14
+    assert len(contract.inbound_topics()) == 10
     assert contract["mapping_cloud"].qos == 0 and not contract["mapping_cloud"].retain
-    assert contract.contract_version == "1.2.0"
+    assert contract["navigation_georeference"].retain
+    assert contract.contract_version == "1.3.0"
     assert all(t.path.startswith("rover/ika-dev-test/") for t in contract.topics.values())
 
 

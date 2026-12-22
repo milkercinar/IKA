@@ -269,6 +269,19 @@ def create_app(
         entry = state.snapshot()["pose"]["wgs84"]
         return entry["message"]["data"] if entry else None
 
+    def gnss_now() -> dict:
+        """Fix guard + W12 overlap from the newest WGS84 pose, map pose and georeference."""
+        snap = state.snapshot()
+        wgs = snap["pose"]["wgs84"]
+        local = snap["pose"]["local_map"]
+        geo = snap["topics"].get("navigation_georeference")
+        return gnss_guard(
+            wgs["message"]["data"] if wgs else None,
+            georef=geo["message"]["data"] if geo else None,
+            local_pose=local["message"]["data"] if local else None,
+            georef_stale=bool(geo and geo.get("stale")),
+        )
+
     @app.get("/api/health")
     def health() -> dict:
         return {
@@ -322,7 +335,7 @@ def create_app(
             gateway=getattr(transport.settings, "gateway", ""),
             contract_version=transport.contract.contract_version,
             payload_schema_version=transport.contract.payload_schema_version,
-            georef=gnss_guard(wgs84_data()),
+            georef=gnss_now(),
             repo_root=getattr(transport.settings, "repo_root", None),
         )
         return build_report(record, events, meta)
@@ -395,7 +408,7 @@ def create_app(
 
     @app.get("/api/gnss")
     def gnss() -> dict:
-        return gnss_guard(wgs84_data())
+        return gnss_now()
 
     @app.get("/api/video")
     def video() -> dict:

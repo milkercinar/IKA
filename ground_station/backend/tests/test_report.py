@@ -93,7 +93,7 @@ def test_survey_report_csv_has_every_required_part(client, transport):
     assert fields[("Künye", "Harita çerçevesi")] == "map (local_map), metre"
     assert fields[("Künye", "Coğrafi referans")].startswith("yok (yalnız local_map)")
     assert fields[("Künye", "Yazılım sürümü")].startswith("GS backend ")
-    assert fields[("Künye", "Sözleşme")] == "MQTT 1.2.0, şema 1.0.0"
+    assert fields[("Künye", "Sözleşme")] == "MQTT 1.3.0, şema 1.0.0"
     assert fields[("Not", "Uyarı")] == STATEMENT
     # the mission itself
     assert fields[("Görev özeti", "Görev kimliği")] == mid

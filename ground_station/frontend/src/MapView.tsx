@@ -10,6 +10,9 @@
 // as "tools"), base-map chips in the header (only the local grid exists; the
 // satellite/terrain base maps need WGS84 + RTK fixed), and the colour key moved
 // to the "Harita katmanları" panel.
+// W12 (MQTT 1.3.0 proposal): with RTK fixed + the rover's georeference, the RTK
+// position is drawn as a ring next to the rover, joined by a line and labelled with
+// the gap in metres (gnss.ts). Only shown, nothing is corrected with it.
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { MISSING } from "./operation";
 import { boxToSvg, mapToScreen, mapViewBox, screenToMap, yawToSvgDegrees, type View } from "./geometry";
@@ -17,6 +20,7 @@ import type { CameraOverlay } from "./detections";
 import { hazardLevel, LEVEL_LABELS, type TrackedHazard } from "./hazards";
 import type { SurveyLayers } from "./survey";
 import type { LocalPose, Point } from "./types";
+import type { Overlap } from "./gnss";
 
 // 2026-12 (layout fix): the map fills its whole box, not only a square in the middle.
 // The square of side SIZE_PX (= 2 * extent metres) stays the same, so every drawing
@@ -47,6 +51,8 @@ interface Props {
   selectedHazard: string | null; // picked in the survey panel list
   camera: CameraOverlay | null; // field of view + object directions
   tools?: ReactNode; // tool buttons drawn on the left edge of the map
+  rtk?: Overlap | null; // W12: RTK position in map metres + gap; null = not comparable
+  satellite?: { on: boolean; text: string; title: string }; // header chip (gnss.ts satelliteChip)
   onPick: (p: Point) => void;
 }
 
@@ -55,7 +61,7 @@ function toPoints(points: Point[], VIEW: View): string {
 }
 
 export default function MapView(props: Props) {
-  const { mode, pose, trail, target, sentTarget, draft, boundary, passed, layers, hazards, selectedHazard, camera, tools, onPick } = props;
+  const { mode, pose, trail, target, sentTarget, draft, boundary, passed, layers, hazards, selectedHazard, camera, tools, rtk, satellite, onPick } = props;
   const [extent, setExtent] = useState(START_ZOOM);
   // Width / height of the box the map sits in (1 = square until it is measured).
   const box = useRef<HTMLDivElement>(null);
@@ -105,6 +111,7 @@ export default function MapView(props: Props) {
   const sent = sentTarget ? mapToScreen(sentTarget, VIEW) : null;
   const distance = pose && sentTarget ? Math.hypot(sentTarget.x - pose.pose.x_m, sentTarget.y - pose.pose.y_m) : null;
   const origin = mapToScreen({ x: 0, y: 0 }, VIEW);
+  const rtkAt = rtk ? mapToScreen(rtk.rtkMap, VIEW) : null;
 
   return (
     <section className="panel map-card">
@@ -112,7 +119,7 @@ export default function MapView(props: Props) {
         <h2>Harita <span>local_map · {every === 1 ? "1 kare = 1 m" : "1 kare = 5 m"} · ±{extent} m · {mode === "area" ? "tıkla: köşe ekle" : "tıkla: hedef seç"}</span></h2>
         <div className="basemap" title={MISSING.basemap}>
           <span className="on">Yerel ızgara</span>
-          <span>Uydu <small>yok</small></span>
+          <span className={satellite?.text === "hazır" ? "ready" : undefined} title={satellite?.title}>Uydu <small>{satellite?.text ?? "yok"}</small></span>
           <span>Arazi <small>yok</small></span>
         </div>
       </div>
@@ -203,6 +210,14 @@ export default function MapView(props: Props) {
             <g transform={`translate(${rover.x} ${rover.y}) rotate(${yawToSvgDegrees(pose.pose.yaw_rad)})`}>
               <circle className="rover-halo" r={18} />
               <polygon className="rover" points="14,0 -9,-9 -5,0 -9,9" />
+            </g>
+          )}
+          {rtk && rtkAt && (
+            <g className={rtk.warn ? "rtk warn" : "rtk"}>
+              <title>RTK konumu (harita bağıyla metreye çevrildi){rtk.gapM !== null ? `; haritadaki konumla fark ${rtk.gapM.toFixed(2)} m` : ""}</title>
+              {rover && <line x1={rover.x} y1={rover.y} x2={rtkAt.x} y2={rtkAt.y} />}
+              <circle cx={rtkAt.x} cy={rtkAt.y} r={10} />
+              <text x={rtkAt.x + 14} y={rtkAt.y - 12}>RTK{rtk.gapM !== null ? ` ${rtk.gapM.toFixed(2).replace(".", ",")} m` : ""}</text>
             </g>
           )}
           <g className="scale" transform={`translate(${vb.x + 16} ${vb.y + vb.h - 18})`}>

@@ -466,6 +466,13 @@ button.ghost { padding: 4px 10px; font-size: 12px; background: transparent; colo
 .basemap span { padding: 3px 10px; border-radius: 6px; color: var(--na); }
 .basemap span small { font-size: 10px; }
 .basemap span.on { background: var(--accent); color: #04121f; font-weight: 600; }
+.basemap span.ready { color: var(--ok); }
+/* W12: RTK position over the local map (gnss.ts overlap) */
+.map .rtk circle { fill: none; stroke: var(--ok); stroke-width: 3; }
+.map .rtk line { stroke: var(--ok); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.map .rtk text { fill: var(--ok); font-size: 17px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.map .rtk.warn circle, .map .rtk.warn line { stroke: var(--warn); }
+.map .rtk.warn text { fill: var(--warn); }
 
 /* Mission commands */
 .mcommands { display: flex; flex-direction: column; overflow-y: auto; }
@@ -715,3 +722,4 @@ button.wide { width: 100%; margin-top: 4px; }
 .report-files a { flex: 1; text-align: center; font-weight: 700; font-size: 12px; color: var(--accent); text-decoration: none; padding: 6px 8px; border: 1px solid #3ea6ff66; border-radius: 6px; }
 .report-files a:hover { background: #3ea6ff14; }
 .report-panel .empty, .report-panel .hint { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+.rc-rows small.gap.warn { color: var(--warn); }

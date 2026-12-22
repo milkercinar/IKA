@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "9a4d2e61-7c3b-4f08-b5a2-6e1d0c9f7b34",
+  "rover_id": "01",
+  "timestamp": "2026-12-22T12:00:00Z",
+  "data": {
+    "frame_id": "map",
+    "valid": true,
+    "method": "gnss_alignment",
+    "origin": {
+      "latitude_deg": 41.0082,
+      "longitude_deg": 28.9784,
+      "altitude_m": 30.0
+    },
+    "map_x_heading_deg": 90.0,
+    "rms_m": 0.03,
+    "pair_count": 120
+  }
+}

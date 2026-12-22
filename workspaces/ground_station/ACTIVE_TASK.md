@@ -2,14 +2,14 @@
 
 Status: REVIEW
 
-- Son güncelleme: 2026-12-17
+- Son güncelleme: 2026-12-22
 - Ana sorumlu: Zeynep Çakır
 - Görev sahibi: Zeynep Çakır
-- Çalışan AI/kişi: Zeynep Çakır (kod, test, kayıt taslakları). Zeynep Mac'te uyguladı.
-- Görev kimliği: GS-HANDOFF-UPDATE-001 (teslim paketi dondurmadan önce güncel)
-- Branch: `feature/gs-handoff-update`
-- Amaç: TESLIM, DEMO_PAKETI, kılavuz ve teslim klasörü (EXP_GCS_008 kaydı, zip) Aralık'taki işlerle güncel.
-- Ortak bileşen: MQTT contract ve şemalar değişmedi; HTTP/WS uçları değişmedi.
-- Son doğrulama: 2026-12-17 belge denetimleri (bulut); Mac kaydı PR'da. Mac sonuçları PR'da.
-- Blokaj notu: Gazebo kanıtları TURAN uyanınca.
-- Sonraki adım: PR merge; TURAN uyanınca `turan_day.py`.
+- Çalışan AI/kişi: Zeynep Çakır (öneri, kod, test, kayıt taslakları). Zeynep Mac'te uyguladı.
+- Görev kimliği: GS-RTK-PREP-001 (RTK kalitesi ve harita bağı, W12 hazırlığı, TESLIM H5)
+- Branch: `feature/gs-rtk-prep`
+- Amaç: MQTT 1.3.0 önerisi (`gnss` kalitesi + `navigation_georeference`); Fake Rover `--rtk`; ekranda RTK durumu, haritada RTK halkası ve harita farkı.
+- Ortak bileşen: MQTT sözleşmesi (öneri, eklemeli). Rover Core onayı olmadan merge edilmez. HTTP/WS uçlarına yalnız alan eklendi.
+- Son doğrulama: 2026-12-22 bulut: validatorlar, backend 279, Fake Rover 55, frontend 153 + build, canlı Fake RTK denemesi. Mac sonuçları PR'da.
+- Blokaj notu: Oğuzhan onayı; rover_gateway yayını; uydu resmi için çevrimdışı harita kaynağı kararı.
+- Sonraki adım: Oğuzhan onayı -> merge; TURAN uyanınca `turan_day.py`.

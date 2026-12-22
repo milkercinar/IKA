@@ -27,6 +27,8 @@ MAPPING = {
     "mission_survey_status.json": "mission_survey_status.schema.json",
     "navigation_survey_route.json": "navigation_survey_route.schema.json",
     "mapping_cloud.json": "mapping_cloud.schema.json",  # ADR 2026-12-03, MQTT registry 1.2.0
+    "telemetry_wgs84_rtk.json": "telemetry_pose.schema.json",  # MQTT registry 1.3.0: optional gnss quality
+    "navigation_georeference.json": "navigation_georeference.schema.json",  # MQTT registry 1.3.0
 }
 
 
@@ -64,7 +66,17 @@ def main() -> None:
     if validator("navigation_survey_route.schema.json").is_valid(unsafe_route_label):
         raise AssertionError("survey route accepted unsafe certification label")
 
-    print(f"validated {len(MAPPING)} examples and 4 negative cases")
+    gnss_on_local = copy.deepcopy(load(EXAMPLES / "telemetry.json"))
+    gnss_on_local["data"]["gnss"] = {"fix_type": "rtk_fixed"}
+    if validator("telemetry_pose.schema.json").is_valid(gnss_on_local):
+        raise AssertionError("gnss quality accepted on a local_map pose")
+
+    georef_without_origin = copy.deepcopy(load(EXAMPLES / "navigation_georeference.json"))
+    del georef_without_origin["data"]["origin"]
+    if validator("navigation_georeference.schema.json").is_valid(georef_without_origin):
+        raise AssertionError("valid georeference accepted without an origin")
+
+    print(f"validated {len(MAPPING)} examples and 6 negative cases")
 
 
 if __name__ == "__main__":

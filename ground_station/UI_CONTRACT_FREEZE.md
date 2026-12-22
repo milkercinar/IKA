@@ -92,6 +92,12 @@ changes, so the change has to be written down here in the same PR.
   `animal`, own colour). `class_id` is free text in `perception/detections` 1.0.0, so the schema and MQTT
   1.2.0 are unchanged; the AI team adds the class to its model.
 
+- **GS-RTK-PREP-001 (2026-12-22, W12, waits for Rover Core approval):** fields added only. `GET /api/gnss`
+  (and the report's georeference line) gains `accuracy_m`, `satellites`, `georeference` and `overlap`
+  (RTK position in map metres + gap); every old field keeps its name and meaning. MQTT 1.2.0 -> 1.3.0 is
+  additive (optional `gnss` on WGS84 `telemetry_pose`, new retained `navigation_georeference`). WGS84
+  commands stay 409. No route, WebSocket type or error code changed.
+
 ## Not frozen (still TBD, outside the Ground Station)
 
 Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`

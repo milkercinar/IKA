@@ -4,9 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-22 — GS-RTK-PREP-001 — RTK kalitesi ve harita bağı için sözleşme önerisi, Fake Rover ve ekran hazırlığı (W12, TESLIM H5)
+
+- Kayıt durumu: REVIEW (sözleşme değişikliği: Rover Core onayı olmadan merge edilmez)
+- İnsan sahibi: Zeynep Çakır
+- İşi yapan: Öneriyi, kodu, testleri ve kayıt taslaklarını Zeynep Çakır yazdı. Zeynep yönü seçti ("RTK alanı için öneri + Fake hazırlığı") ve Mac'te betikle uyguladı.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Zeynep: "ben yapacağım / yapabileceğim her şeyi bitireyim, TURAN gelince bakarız, güvenli ve çalışan şekilde". W12 (RTK konumu ile yerel 3B haritanın örtüşmesi) ve haritadaki "Uydu/Arazi yok" yalnız sözleşmede alan olmadığı için duruyordu (TESLIM H5). Kapsam: okuyan taraf (GS) ve Fake Rover; rover_gateway Rover Core'da.
+- Başlangıç durumu: `telemetry_pose` WGS84 dalında fix kalitesi yok; GS fix'i hep "bilinmiyor" sayıyor. `lio_map_bridge.GnssAnchor` `map` ile doğu/kuzey hizalamasını hesaplıyor (ROS 1.5.0) ama MQTT'ye çıkarmıyor.
+- Ayrıntılı yapılanlar: Sözleşme (öneri, MQTT 1.3.0, payload şemaları 1.0.0 kalır): `telemetry_pose` WGS84 dalına isteğe bağlı `gnss` (`fix_type` none/single/dgps/rtk_float/rtk_fixed, doğruluk, uydu sayısı, düzeltme yaşı); yeni kalıcı (retained) `navigation_georeference` konusu (`valid`, `method`, `origin`, `map_x_heading_deg`, `rms_m`); iki örnek ve iki ters (negatif) denetim. Fake Rover: `--rtk fixed|float|single|none`, `--rtk-offset DOĞU,KUZEY` (RTK ile harita konumunu bilerek ayırır), `--wgs84` ile 5 sn'de bir harita bağı; dönüşüm GS ile aynı elipsoit formülü. GS backend: `gnss.py` fix'i alandan okur, harita bağıyla RTK konumunu metreye çevirir, harita konumuyla farkı ölçer (0,5 m üstü uyarı); `/api/gnss` ve görev raporu bu bilgiyi ekler (yalnız alan eklendi). Ekran: RTK durumu satırında doğruluk ve "harita farkı", 2B haritada RTK halkası (uyarıda turuncu), "Uydu" çipi yok / bağ yok / hazır (uydu resmi çevrimdışı kaynak kararını bekler). WGS84 komutları kapalı kalır.
+- Değiştirilen/oluşturulan dosyalar: compatibility/mqtt_contract.yaml, versions.yaml; interfaces/schemas/telemetry_pose.schema.json, navigation_georeference.schema.json, README.md; interfaces/examples/telemetry_wgs84_rtk.json, navigation_georeference.json; interfaces/tests/validate_examples.py, validate_ros_contract.py; docs/10_interfaces_protocols/MESSAGE_SCHEMAS.md; ros2_ws/src/rover_mock/standalone (fake_rover.py, README, tests/test_rtk.py, test_contract.py); ground_station/backend (gnss.py, main.py, report.py, tests); ground_station/frontend/src (gnss.ts, MapView.tsx, RoverCard.tsx, App.tsx, types.ts, styles.css, gnss.test.ts); ground_station TESLIM.md, KULLANIM_KILAVUZU.md, UI_CONTRACT_FREEZE.md; workspaces/_shared/HANDOFF.md; workspaces/ground_station kayıtları; bu dosya.
+- Kararlar ve contract etkisi: MQTT kayıt 1.2.0 -> 1.3.0 ÖNERİSİ (eklemeli; hiçbir alan silinmez ya da yeniden adlandırılmaz). Şemalarda `additionalProperties: false` olduğu için önce okuyan taraf (GS) güncellenir, rover sonra yazar. Rover Core (Oğuzhan) onayı ve ADR olmadan `develop`'a girmez. Öneri belgesi: (çevrim içi belge)
+- Doğrulama: Bulut (2026-12-22): validate_examples 16 örnek + 6 ters denetim, validate_ros_contract geçti; backend 279 passed 1 skipped; Fake Rover 55 passed; frontend 153 passed + build. Canlı: Fake Rover `--rtk fixed --rtk-offset 0.3,-0.2` ile `/api/gnss` fark 0,36 m, rover (8, 6)'ya gittikten sonra da 0,36 m; `--rtk-offset 0.8,0.5` ile haritada turuncu halka ve "harita farkı 0,94 m". Mac sonuçları PR açıklamasında.
+- Çalıştırılmayanlar: Gazebo ve fiziksel rover (rover_gateway bu alanları henüz yayınlamıyor); uydu altlık resmi (çevrimdışı kaynak kararı yok).
+- Git teslimi: Branch feature/gs-rtk-prep; develop'a PR; Rover Core onayından sonra merge.
+- Handoff ve bağımlılıklar: workspaces/_shared/HANDOFF.md 2026-12-22 -> Oğuzhan: alan adları, GnssAnchor'ın MQTT'ye çıkarılması, zamanlama, çevrimdışı harita kaynağı.
+- Açık riskler ve TBD: Oğuzhan alan adlarını değiştirirse GS/Fake aynı PR'da güncellenir. Flat-earth dönüşüm birkaç km içinde geçerli. Konum ile RTK mesajları farklı anlarda gelirse hareket sırasında fark biraz büyür.
+- Sonraki adım: Oğuzhan onayı -> merge; rover_gateway yayını; TURAN/fiziksel denemede W12 farkının kaydı.
+
 ## 2026-12-17 — GS-HANDOFF-UPDATE-001 — Teslim paketi yazılım dondurmasından önce güncellendi
 
-- Kayıt durumu: REVIEW
+- Kayıt durumu: DONE (PR #78 `develop`'ta, merge `15ec391`)
 - İnsan sahibi: Zeynep Çakır
 - İşi yapan: Belge değişikliklerini Zeynep Çakır yazdı. Zeynep Mac'te betikle uyguladı; betik EXP_GCS_008 ekran kaydını yeniden yaptı, teslim klasörünü ve zip'i Masaüstüne yazdı, PR'ı açtı.
 - Kişinin bu görevdeki rolü: owner
@@ -17,7 +35,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Kararlar ve contract etkisi: Yalnız belge. Kod, sözleşme ve şemalar değişmedi. Video ve resimler git'e girmez (boyut); teslim klasöründe.
 - Doğrulama: Bulut: belgeler denetlendi (validate_person_history, validate_team_workflow). Mac: EXP_GCS_008 ekran kaydı ve test sayıları PR açıklamasında.
 - Çalıştırılmayanlar: Gazebo kanıtlarının yenilenmesi (TURAN uyanınca `turan_day.py`).
-- Git teslimi: Branch feature/gs-handoff-update; develop'a PR; merge commit TBD.
+- Git teslimi: Branch feature/gs-handoff-update; PR #78 merge `15ec391`.
 - Handoff ve bağımlılıklar: Teslim zip'i ekiple paylaşılır (Zeynep).
 - Açık riskler ve TBD: TESLIM H4, H5, H7–H11 açık (Rover Core, donanım, TURAN).
 - Sonraki adım: PR merge; TURAN uyanınca `turan_day.py` ve teslim paketine Gazebo satırları.

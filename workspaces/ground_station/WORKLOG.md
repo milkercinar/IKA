@@ -1,5 +1,14 @@
 # Worklog - Ground Station
 
+## 2026-12-22 - GS-RTK-PREP-001 RTK ve harita bağı hazırlığı
+
+- İnsan sorumlu: Zeynep Çakır
+- Çalışan: Zeynep Çakır (öneri, kod, test, kayıt taslağı). Zeynep Mac'te uyguladı.
+- Görev: `GS-RTK-PREP-001`, branch `feature/gs-rtk-prep`
+- Yapılanlar: şemalar + örnekler + validatorlar (MQTT 1.3.0 önerisi), Fake Rover `--rtk`/`--rtk-offset`/harita bağı, backend `gnss.py` fark ölçümü ve rapor, ekran RTK halkası/çip; TESLIM H5, kılavuz, FREEZE notu, Oğuzhan'a HANDOFF. GS-HANDOFF-UPDATE-001 kaydı DONE.
+- Contract etkisi: MQTT 1.2.0 -> 1.3.0 önerisi (eklemeli); Rover Core onayıyla merge.
+- Sonraki adım: Oğuzhan onayı; TURAN uyanınca `turan_day.py`.
+
 ## 2026-12-17 - GS-HANDOFF-UPDATE-001 Teslim paketi güncellemesi
 
 - İnsan sorumlu: Zeynep Çakır

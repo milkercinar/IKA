@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ika.local/schemas/navigation_georeference.schema.json",
+  "title": "Where the local map frame sits on Earth (MQTT 1.3.0 proposal, W12)",
+  "description": "The rover's own alignment of frame 'map' to WGS84. Read-only for the Ground Station: it draws the RTK position over the local map and measures the gap. It does not enable WGS84 commands.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_id",
+    "rover_id",
+    "timestamp",
+    "data"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "message_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "rover_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frame_id",
+        "valid",
+        "method"
+      ],
+      "properties": {
+        "frame_id": {
+          "const": "map"
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "method": {
+          "enum": [
+            "none",
+            "sim_world_origin",
+            "gnss_alignment",
+            "surveyed"
+          ]
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "latitude_deg",
+            "longitude_deg"
+          ],
+          "properties": {
+            "latitude_deg": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "longitude_deg": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "altitude_m": {
+              "type": "number"
+            }
+          }
+        },
+        "map_x_heading_deg": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360,
+          "description": "Compass direction of the map +x axis, degrees clockwise from true north (90 = east)."
+        },
+        "rms_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pair_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "if": {
+        "properties": {
+          "valid": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "origin",
+          "map_x_heading_deg"
+        ]
+      }
+    }
+  }
+}

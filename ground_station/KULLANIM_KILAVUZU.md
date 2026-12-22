@@ -173,6 +173,7 @@ Araç TURAN'da hiçbir şeyi durdurmaz, yeniden başlatmaz, ayarını değiştir
 
 ## 10. Geliştirici notları
 
+- RTK ve harita bağı (W12 hazırlığı, MQTT 1.3.0 önerisi): Fake Rover'ı `--wgs84 41.0082,28.9784 --rtk fixed` ile başlatırsan Rover kartında "RTK fixed ±0,02 m" ve "harita farkı", 2B haritada yeşil "RTK" halkası görünür. `--rtk-offset 0.8,0.5` RTK'yı bilerek 0,94 m kaydırır: halka turuncu olur (0,5 m üstü). `--rtk float` ya da `single` ile halka çıkmaz, mutlak konum gizlenir. "Uydu hazır" uydu resmi demek değildir: resim için çevrimdışı harita kaynağı kararı bekleniyor. WGS84 hedef göndermek kapalıdır.
 - Testler: backend `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --locked pytest -q` (`ground_station/backend`), Fake Rover `uv run --locked pytest -q` (`ros2_ws/src/rover_mock/standalone`), ekran `npx vitest run` + `npm run build` (`ground_station/frontend`).
 - HTTP şeması: `ground_station/backend/openapi.json` (rota değişince `uv run --locked python -m gs_backend.schema_export`). UI sözleşmesi dondu: `ground_station/UI_CONTRACT_FREEZE.md`.
 - Teslim özeti, metrikler ve açık hatalar: `ground_station/TESLIM.md`. Demo kanıtları ve kaynakları: `ground_station/DEMO_PAKETI.md`.

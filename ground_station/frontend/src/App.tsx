@@ -24,6 +24,7 @@ import { ModulesInfo, SettingsInfo } from "./InfoPages";
 import LayerToggles, { ALL_LAYERS, type LayerKey, type VisibleLayers } from "./LayerToggles";
 import { mergeEvents } from "./events";
 import MapView, { type MapMode } from "./MapView";
+import { gnssView, satelliteChip } from "./gnss";
 import MissionCommands, { type CommandTab } from "./MissionCommands";
 import MissionList from "./MissionList";
 import MissionStatus from "./MissionStatus";
@@ -112,6 +113,8 @@ export default function App() {
   const layers = useMemo(() => surveyLayers(view.snapshot), [view.snapshot]);
   const passed = area && view.path.missionId === area.missionId ? view.path.points : NONE;
   const pose = view.snapshot?.pose.local_map?.message.data ?? null;
+  // W06 fix guard + W12 RTK-over-map (MQTT 1.3.0 proposal); unchanged behaviour without it.
+  const gnss = useMemo(() => gnssView(view.snapshot), [view.snapshot]);
 
   // Every point of the current survey (also the dropped ones); only the survey shown in the panel.
   const hazards = view.hazards.missionId === layers.missionId ? view.hazards.items : NO_HAZARDS;
@@ -255,6 +258,8 @@ export default function App() {
       selectedHazard={selectedHazard}
       camera={shown.camera}
       tools={mapTools}
+      rtk={gnss.overlap}
+      satellite={satelliteChip(gnss)}
       onPick={(p) => (voiceTab ? undefined : mode === "target" ? setTarget(p) : setDraft((d) => [...d, p]))}
     />
   );

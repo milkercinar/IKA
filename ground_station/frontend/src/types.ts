@@ -26,6 +26,14 @@ export interface LocalPose {
 export interface WgsPose {
   coordinate_system: "wgs84";
   pose: { latitude_deg: number; longitude_deg: number; altitude_m?: number; heading_deg?: number };
+  // MQTT 1.3.0 (W12 proposal): optional receiver quality; absent = unknown.
+  gnss?: {
+    fix_type: "none" | "single" | "dgps" | "rtk_float" | "rtk_fixed";
+    horizontal_accuracy_m?: number;
+    vertical_accuracy_m?: number;
+    satellites_used?: number;
+    correction_age_s?: number;
+  };
   linear_speed_mps: number;
   mission_id?: string | null;
 }

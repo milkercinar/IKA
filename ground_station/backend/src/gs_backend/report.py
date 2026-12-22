@@ -179,6 +179,23 @@ def mission_events(events: list[dict], mission: dict) -> list[dict]:
     return chosen
 
 
+def georef_text(georef: dict) -> str:
+    """One line: fix, the rover's georeference and the W12 gap (MQTT 1.3.0), if any."""
+    if not georef["absolute_allowed"]:
+        return "yok (yalnız local_map). " + georef["reason"].split(" Mutlak")[0]
+    text = "var: " + georef["reason"]
+    geo = georef.get("georeference") or {}
+    if geo.get("received"):
+        text += f" Harita bağı: {geo['text']}"
+        if geo.get("rms_m") is not None:
+            text += f", rms {geo['rms_m']:.2f} m"
+        text += "."
+    overlap = georef.get("overlap")
+    if overlap and overlap.get("gap_m") is not None:
+        text += f" RTK ile harita konumu farkı {overlap['gap_m']:.2f} m (rapor anı)."
+    return text
+
+
 def build_report(record: dict, events: list[dict], meta: dict) -> dict:
     """record = RoverState.mission_record(); meta = facts about this backend (see main.py)."""
     mission = record["mission"]
@@ -197,8 +214,7 @@ def build_report(record: dict, events: list[dict], meta: dict) -> dict:
         ("Veri kaynağı (mod)", SOURCE_TEXT.get(meta["source"], meta["source"])),
         ("Gateway uç noktası", meta.get("gateway") or "yalnız .env"),
         ("Harita çerçevesi", "map (local_map), metre"),
-        ("Coğrafi referans", "var: " + georef["reason"] if georef["absolute_allowed"]
-         else "yok (yalnız local_map). " + georef["reason"].split(" Mutlak")[0]),
+        ("Coğrafi referans", georef_text(georef)),
         ("Yazılım sürümü", f"GS backend {meta['gs_version']}, git {meta['git_revision']}"),
         ("Sözleşme", f"MQTT {meta['contract_version']}, şema {meta['payload_schema_version']}"),
     ]})

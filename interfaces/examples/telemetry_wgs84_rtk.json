@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "message_id": "5b0f3c55-1a7e-4c2b-9d1e-3f6a0b7c8d21",
+  "rover_id": "01",
+  "timestamp": "2026-12-22T12:00:01Z",
+  "data": {
+    "coordinate_system": "wgs84",
+    "pose": {
+      "latitude_deg": 41.0082,
+      "longitude_deg": 28.9784,
+      "altitude_m": 30.1,
+      "heading_deg": 87.5
+    },
+    "gnss": {
+      "fix_type": "rtk_fixed",
+      "horizontal_accuracy_m": 0.02,
+      "vertical_accuracy_m": 0.04,
+      "satellites_used": 24,
+      "correction_age_s": 1.0
+    },
+    "linear_speed_mps": 0.35,
+    "mission_id": null
+  }
+}

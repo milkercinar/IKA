@@ -79,8 +79,12 @@ export default function RoverCard({ snapshot, now, online, missionRunning, sourc
           {batteryText(b?.percentage, b?.voltage_v)}{b?.charging ? " · şarjda" : ""}
           <span className="bar"><span style={{ width: `${b?.percentage ?? 0}%` }} /></span>
         </Row>
-        <Row icon={ICON.rtk} label="RTK durumu" warn title={gnss.note}>
-          <span className="na">{gnss.label.replace("RTK: ", "")}</span>
+        <Row icon={ICON.rtk} label="RTK durumu" warn={!gnss.absoluteAllowed} title={`${gnss.note} Harita bağı: ${gnss.georef.text}.`}>
+          <span className={gnss.absoluteAllowed ? undefined : "na"}>{gnss.label.replace("RTK: ", "")}</span>
+          {gnss.accuracyM !== null && <small>±{gnss.accuracyM.toFixed(2).replace(".", ",")} m</small>}
+          {gnss.overlap?.gapM != null && (
+            <small className={gnss.overlap.warn ? "gap warn" : "gap"}>harita farkı {gnss.overlap.gapM.toFixed(2).replace(".", ",")} m</small>
+          )}
         </Row>
         <Row icon={ICON.pin} label="Konum (local_map)">
           {p ? `x ${p.pose.x_m.toFixed(2)} · y ${p.pose.y_m.toFixed(2)} m` : "-"}

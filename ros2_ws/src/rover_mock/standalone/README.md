@@ -28,7 +28,7 @@ uv run --locked --python 3.10 rover-mock --home 0,0 --scenario repeated_anomaly 
 uv run --locked --python 3.10 rover-mock-send survey 0,0 12,0 12,8 0,8
 ```
 
-`--wgs84 LAT,LON` (off by default) also publishes a fake `wgs84` `telemetry_pose` around that origin (flat-earth offset, x east, y north). It exists only to test the Ground Station's low-GNSS-fix guard (W06): the contract has no fix field, so this pose claims no fix and the Ground Station must hide it. It is not a georeference.
+`--wgs84 LAT,LON` (off by default) also publishes a fake `wgs84` `telemetry_pose` around that origin (flat-earth offset, x east, y north). Without `--rtk` it claims no fix and the Ground Station must hide it (low-GNSS-fix guard, W06). MQTT 1.3.0 (W12 proposal): `--rtk fixed|float|single|none` adds a fake receiver quality (`gnss`), and `--wgs84` also sends `navigation_georeference` every 5 s (`method: sim_world_origin`, map +x = east). `--rtk-offset EAST,NORTH` moves the WGS84 pose that many metres away from the map pose, so the Ground Station shows a disagreement (W12 gap). Fake only: not a real georeference.
 
 Fake-only limits (simulation values, not detector measurements): 0.5 m grid, lanes at most 2 m apart and spread to reach both edges, 1 m detector half-swath, 1-2500 m² polygons, self-crossing polygons rejected with `INVALID_SURVEY_POLYGON`. Each lane runs as wide as the cells its swath can reach, so lanes may leave a concave or slanted polygon. `scanned_no_indication` is never presented as safe or cleared. Still open: degraded scan, localization loss, noisy/duplicate readings, reconnect and the backend/UI survey slice.
 

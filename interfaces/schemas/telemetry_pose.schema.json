@@ -129,6 +129,41 @@
                 "string",
                 "null"
               ]
+            },
+            "gnss": {
+              "description": "Optional receiver solution quality (MQTT 1.3.0 proposal, W12). Absent = unknown: the Ground Station then never shows or uses the WGS84 pose.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fix_type"
+              ],
+              "properties": {
+                "fix_type": {
+                  "enum": [
+                    "none",
+                    "single",
+                    "dgps",
+                    "rtk_float",
+                    "rtk_fixed"
+                  ]
+                },
+                "horizontal_accuracy_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "vertical_accuracy_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "satellites_used": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "correction_age_s": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
             }
           }
         }

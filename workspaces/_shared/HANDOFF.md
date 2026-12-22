@@ -1,5 +1,14 @@
 # Handoff - Ortak Entegrasyon
 
+## 2026-12-22 — RTK kalitesi ve harita bağı için MQTT 1.3.0 önerisi (W12, TESLIM H5) → Oğuzhan
+
+- Gönderen: Zeynep Çakır (Ground Station; uygulayan Zeynep Çakır). Alıcı: Oğuzhan Elmas (Rover Core).
+- **Öneri** (PR `feature/gs-rtk-prep`, `GS-RTK-PREP-001`; belge (çevrim içi belge)): `telemetry_pose` WGS84 dalına isteğe bağlı `gnss` (`fix_type` none/single/dgps/rtk_float/rtk_fixed + doğruluk, uydu, düzeltme yaşı); yeni retained `rover/{rover_id}/navigation/georeference` (`valid`, `method`, `origin`, `map_x_heading_deg`, `rms_m`, `pair_count`). Kayıt 1.2.0 -> 1.3.0, payload şemaları 1.0.0 kalır, hiçbir alan silinmez. WGS84 komutları kapalı kalır.
+- **Hazır olan:** GS okuyor (RTK durumu, haritada RTK halkası ve fark, rapor); Fake Rover `--rtk` ile yayınlıyor; validatorlar geçiyor. Sırayla: önce GS (okuyan), sonra rover_gateway (yazan).
+- **Sorular:** 1) Alan adları ve UM982 GGA eşlemesi (0 none, 1 single, 2 dgps, 5 rtk_float, 4 rtk_fixed) uygun mu? 2) `GnssAnchor` hizalaması rover_gateway'den bu konuya çıkarılabilir mi (Gazebo'da `sim_world_origin` + `sensor_models.yaml` `world_origin`)? 3) Dondurmadan önce mi, Ocak'ta mı? 4) Uydu altlığı için çevrimdışı harita kaynağı?
+- **Kabul ölçütü:** Oğuzhan onayı (gerekirse ADR) -> PR merge. Onaysız merge edilmez.
+- Status: OPEN
+
 ## 2026-12-15 — PR #63 (host ağı) yerli makinede denendi ve `develop`'a birleştirildi → İlker
 
 - Gönderen: Oğuzhan Elmas (Rover Core; uygulayan Oğuzhan Elmas). Alıcı: Mustafa İlker Çınar.
