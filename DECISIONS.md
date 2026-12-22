@@ -31,6 +31,17 @@ Context: EXP_NAV_076 (düşüş, koşu 9), EXP_NAV_077 (aday ve ön kayıt), 202
   - `rover_vehicle` harita kapıları ve Collision Monitor değişmez.
 - Kapı: EXP_NAV_079 bütün ölçütleri geçmeli. Geri alma: `escape_check.hpp`'deki `inside_convex` denetimini ve `skip_` dalını kaldırmak.
 
+**Üçüncü ek (2026-12-22, ekip; dayanak: sahibin 2026-12-22 "durmadan devam et. bir daha da benden haber bekleme" sözü ve 2026-12-17 onayı; EXP_NAV_080'e bağlı):** kaçış, yer açan yöne yapılır.
+- **Kural:** geri kaçış başlarken araç ileri 0.3 m'nin boş olup olmadığına bakar (aynı yeni-kaplama denetimi).
+  - İleri boşsa ve ileri gitmek ayak izini en yakın ölümcül hücreden (1.5 m içinde), geri gitmekten en az 0.05 m daha uzak bırakıyorsa, geri kaçış reddedilir.
+  - O zaman ağaçtaki Fallback ileri kaçışı koşturur.
+  - Bilinmeyen hücreler bu karşılaştırmada engel sayılmaz, ama ileri yolun içinde bilinmeyen hücre varsa ileri seçilmez.
+- **Neden:** EXP_RELEASE_012 `slopes` koşu 1. Koridorda 30° platformunun kenarı aracın arka yanındaydı. Her geri kaçış kuyruğu kenara yaklaştırdı (dünya (23.12, 15.73) → (23.85, 14.84)), dönüş kapısı açılmadı, ayak hedefi düştü.
+- **Ne değişmez:** çukur ya da hendek kenarına bakan araç yine geri gider (ileri yol kenarı kapsar ya da açıklığı azaltır). `rover_vehicle` kapıları, Collision Monitor, ağaçlar, parametreler ve contract da değişmez.
+- **Risk:** `rover_vehicle`'ın ileri kapısı haritadaki bilinmeyen zemini engel sayar. Yerel haritada boş görünen ileri yol orada kesilirse ileri kaçış 10 s'de `FAILED` döner, eskiden geri kaçış koşardı. B aşaması (`negative`, `ditch`, `hazard_approach`) ve batarya bunu ölçer.
+- **Kapı:** EXP_NAV_080 bütün ölçütleri geçmeli.
+- **Geri alma:** `escape_back_up.cpp`'deki `forwardOpensSpace` dalını kaldırmak.
+
 ## 2026-12-18 — Rampa Kenarı Bandı Zemindir (simülasyon, `/mapping/traversability` engel sınıflaması)
 
 Status: Accepted (ekip, 2026-12-18, sahibin "bir ölçüt bile düşerse, düzelene kadar devam et, düzelince de alabilirsin ben onay verdim sana" (2026-12-17 06:46) ve 2026-12-13 harita kararları yetkisiyle). Kod `develop`'a yalnız EXP_NAV_073 ön kayıtlı ölçütleri geçerse girer. **Kapı geçildi:** EXP_NAV_073/074 düştü; aynı kural EXP_NAV_075 adayında bütün ölçütleri geçti ve 2026-12-20 13:57'de `develop`'a girdi (`a41d161`). Sahibe ilk dönüşünde bildirilecek; geri alınmasını isterse `edge_band_clear: false` ile eski davranışa döner.
