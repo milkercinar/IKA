@@ -1,6 +1,20 @@
 # Worklog - Rover Core
 
-## 2026-12-22 13:40–14:16 - Sunum gösterim paketi; prova 1–2 4/4; EXP_NAV_080 başladı
+## 2026-12-22 14:16–19:42 - EXP_NAV_080 geçti; develop 280f7fd; EXP_RELEASE_013 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- nav080 (14:13–19:39):
+  - P: base 2/2 (0.22 / 0.20 m), aday 3/3 (0.21–0.22 m), "forwards instead" 0 → kanıt değil.
+  - M: `slopes` 10/10 (15:30).
+  - S: 3/3, ahead 14 / 25 / 14 (16:44).
+  - E: G1 18/18, G2 9/9, L1 medyan 0.10 / 0.14 / 0.09, p95 0.27 / 0.31 / 0.22 (17:38). R 12/12 + ev (18:03).
+  - B (19:39): `mountain` 10/10, `negative` 5/5, `hazard_approach` 5/5, `hazard` 1/1, `ramp_over` 2/2, `ditch` zarfı 3/3 (7.63 / 7.65 / 7.68).
+  - Tek tetiklenme: `hazard_approach` 4, geri 0.32 m açıklık, ileri 0.37 m.
+- `develop`: merge `280f7fd`, sonuç `8c8d716`, EXP_RELEASE_013 ön kaydı `fce815f` (19:41). Doğrulayıcılar 6/6.
+- `v11/run.sh fce815f` 19:41 (PID 3851740). Disk 3.8 GB boş.
+
+ - Sunum gösterim paketi; prova 1–2 4/4; EXP_NAV_080 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas
 - Çalışan: Oğuzhan Elmas

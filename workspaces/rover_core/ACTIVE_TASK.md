@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-22 14:16 — 28 Aralık sunumu hazırlığı; EXP_NAV_080 koşuyor
+- Son güncelleme: 2026-12-22 19:42 — EXP_NAV_080 geçti; EXP_RELEASE_013 (`sim-v0.7` adayı) koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,14 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-22 19:42):
+  - **EXP_NAV_080 geçti ve `develop`'a girdi** (merge `280f7fd`, sonuç `8c8d716`):
+    - P kanıt değil (`sim-v0.6` sondada da 2/2). Aday 3/3.
+    - M `slopes` 10/10. S 3/3 ("ahead" 14/25/14).
+    - E: G1 18/18, G2 9/9. R 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 5/5, `hazard`, `ramp_over` 2/2, `ditch` zarfı 3/3.
+    - Yeni kural yalnız bir kez tetiklendi (`hazard_approach` 4, geçti).
+  - **EXP_RELEASE_013** (`sim-v0.7` adayı, ön kayıt `fce815f`): 19:41'de başladı (PID 3851740, `~/ika_r18_runs/v11`). Bütün ölçütler geçerse `main` hızlı ileri + `sim-v0.7`; geçmezse sunumda `sim-v0.6`.
 - Güncel (2026-12-22 14:16):
   - **28 Aralık sunumu** (sahip: "27sine kadar bitmiş olmalı ... sunumda kesinlikle çalışır bir sürüm olmalı"):
     - `sim-v0.6` yedek sürüm. Kod dondurma 24 Aralık akşamı; ardından tam sürüm koşusu; 25–27 Aralık provalar.
