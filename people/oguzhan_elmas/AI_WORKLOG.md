@@ -25,7 +25,8 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Doğrulama: EXP_NAV_080 tam liste; doğrulayıcılar 6/6.
 - Çalıştırılmayanlar: alan taraması gösterimi provası ve pencere kaydı provası (Gazebo sürüm koşusunda).
 - Git teslimi: `280f7fd`, `8c8d716`, `fce815f` ve bu kayıt `origin/develop`'ta.
-- Riskler: disk %99 (3.8 GB boş). Sürüm koşusunda bir ölçüt düşerse sunumda `sim-v0.6` kullanılır.
+- Açık riskler ve TBD: disk %99 (3.8 GB boş). Sürüm koşusunda bir ölçüt düşerse sunumda `sim-v0.6` kullanılır.
+- Handoff ve bağımlılıklar: yok; Zeynep'e WebGL notu önceki kayıtta duruyor.
 - Sonraki adım: EXP_RELEASE_013 bitince sonuç; geçerse `main` + `sim-v0.7` (sahip ön onayı 2026-12-17), sonra sunum provaları yeni sürümle.
 
 ## 2026-12-22 13:40–14:16 - 28 Aralık sunumu planı: gösterim paketi, iki prova geçti; koridor düzeltmesi deneniyor
