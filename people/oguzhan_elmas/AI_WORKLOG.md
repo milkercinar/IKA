@@ -4,7 +4,7 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-22 13:40–14:20 - 28 Aralık sunumu planı: gösterim paketi, iki prova geçti; koridor düzeltmesi deneniyor
+## 2026-12-22 13:40–14:16 - 28 Aralık sunumu planı: gösterim paketi, iki prova geçti; koridor düzeltmesi deneniyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_080 koşuyor).
 - İnsan sahibi: Oğuzhan Elmas

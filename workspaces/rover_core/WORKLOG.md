@@ -1,6 +1,6 @@
 # Worklog - Rover Core
 
-## 2026-12-22 13:40–14:20 - Sunum gösterim paketi; prova 1–2 4/4; EXP_NAV_080 başladı
+## 2026-12-22 13:40–14:16 - Sunum gösterim paketi; prova 1–2 4/4; EXP_NAV_080 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas
 - Çalışan: Oğuzhan Elmas
