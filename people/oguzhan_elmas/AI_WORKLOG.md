@@ -4,6 +4,51 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-22 13:40–14:20 - 28 Aralık sunumu planı: gösterim paketi, iki prova geçti; koridor düzeltmesi deneniyor
+
+- Kayıt durumu: IN_PROGRESS (EXP_NAV_080 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-22):
+  - "o kadar vaktimiz yok. 27sine kadar bitmiş olmalı. 28inde sunum var ... sunumda kesinlikle çalışır bir sürüm olmalı";
+  - "tamam öyle planla ... durmadan devam et. bir daha da benden haber bekleme".
+- İstek ve kapsam: 28 Aralık sunumunda kesin çalışan bir simülasyon gösterimi. `SIMULATION_ONLY`.
+- Başlangıç durumu: `develop` `35556de`, `main` ve `sim-v0.6` `af44364`; çalışan simülasyon yok.
+- Ayrıntılı yapılanlar:
+  - **Plan:**
+    - 24 Aralık akşamına kadar yalnız küçük, ön kayıtlı düzeltmeler; sonra kod dondurma.
+    - Gece tam sürüm koşusu. Geçerse `sim-v0.7`, geçmezse sunumda `sim-v0.6`.
+    - 25–27 Aralık provalar ve yedek kayıtlar.
+  - **Gösterim paketi** `~/ika_r18_runs/sunum/` (makineye özgü; 12-08 demo betiklerinden):
+    - `start.sh` / `stop.sh`: tek komutla broker, Gazebo + Nav2 + R17 10 kamera, geçit, canlı renklendirme, RViz, yer istasyonu arka ve ön yüzü (`IKA-wt-lock` commit'inden; bağımlılıklar `IKA-wt-r12`'den).
+    - `tour.py`: batarya görevlerinden kısa tur.
+    - `survey_tour.py`: alan taraması turu, henüz prova edilmedi.
+    - `rehearse.sh`, `record.sh`, `KILAVUZ.md`.
+  - **Prova 1 ve 2:** ikisi de 4/4 geçti. Ağaç arkası 104/96 s, çukur ortası doğru reddedildi (gerekçe yer istasyonunda), plato ortası 30/28 s, eve dönüş 48/46 s.
+  - **Bulgu (yer istasyonu):** Chrome'da WebGL açılamayınca 3B bulut bileşeni hata atıyor; hata koruması olmadığı için bütün sayfa boş kalıyor.
+    - Çözüm: gösterim Chrome'u `--ignore-gpu-blocklist` ile açılıyor.
+    - Zeynep'in koduna dokunulmadı; bilgi için not edildi.
+  - **Gizlilik düzeltmesi:** tam ekran kayıt, sahip bilgisayarı kullanırken masaüstünü de kaydetti.
+    - Bu iki kayıt ve görüntüler silindi.
+    - Kayıt artık yalnız RViz ve yer istasyonu pencerelerinden alınıyor. Pencere başka bir pencerenin altında kalsa bile içerik doğru yakalanıyor; denendi.
+  - **EXP_NAV_080:** kaçış yer açan yöne yapılıyor.
+    - Aday `3098882`, birim testleri 19/19.
+    - Ön kayıt ve DECISIONS "İleri Kaçış" üçüncü eki: `806b669`.
+    - Zincir 14:13'te başladı.
+    - Koridor sondasında `sim-v0.6` ilk koşuda geçti: sonda eski hatayı yeniden üretemedi. Ön kayda göre "kanıt değil" yazılacak.
+  - **Disk:** %99 dolu (~5 GB boş). Eski renk kayıtlarını (30 GB) silme izin sistemine takıldı.
+- Değiştirilen/oluşturulan dosyalar: `rover_navigation` `escape_check.hpp`, `escape_back_up.cpp`, `test_escape_check.cpp` (dal `feature/escape-clearance-080`), `EXP_NAV_080.md`, `DECISIONS.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/*`, `~/ika_r18_runs/nav080/*`.
+- Kararlar ve contract etkisi: DECISIONS 2026-12-20 "İleri Kaçış" üçüncü eki (kapı EXP_NAV_080). ROS/MQTT contract değişmedi.
+- Doğrulama: `test_escape_check` 19/19; prova 1–2 4/4 + 4/4; 1 koridor sondası (`sim-v0.6`).
+- Çalıştırılmayanlar: alan taraması turu henüz koşmadı (Gazebo NAV_080'de). `GUI=1` (Gazebo penceresi açık) ile prova yapılmadı.
+- Git teslimi: `3098882` `origin/feature/escape-clearance-080`'de; `806b669` ve bu kayıt `develop`'ta.
+- Handoff ve bağımlılıklar: Zeynep için not: WebGL yoksa yer istasyonu ön yüzü tamamen boş kalıyor (3B bulutta hata koruması yok).
+- Açık riskler ve TBD:
+  - NAV_080 ~6 saat sürecek; geçerse gece EXP_RELEASE_013 (~9.5 saat).
+  - Disk sıkışık.
+  - Sunumda bilgisayar uykuya geçerse ya da kapak kapanırsa simülasyon bozulur.
+- Sonraki adım: NAV_080 sonucu. Ardından alan taraması provası ve pencere kaydı provası; geçerse EXP_RELEASE_013.
+
 ## 2026-12-21 09:29–18:52 - sim-v0.6 sürümü çıktı
 
 - Kayıt durumu: DONE (sürüm); sonraki iyileştirmeler açık.

@@ -1,5 +1,18 @@
 # Worklog - Rover Core
 
+## 2026-12-22 13:40–14:20 - Sunum gösterim paketi; prova 1–2 4/4; EXP_NAV_080 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Hedef: 28 Aralık sunumu, 27 Aralık'a kadar kesin çalışan sürüm. `sim-v0.6` yedek. Kod dondurma 24 Aralık akşamı.
+- Paket: `~/ika_r18_runs/sunum/` (`start.sh`, `stop.sh`, `tour.py` kisa|tam, `survey_tour.py`, `rehearse.sh`, `record.sh`, `sunum.rviz`, `KILAVUZ.md`).
+- Prova p1 13:48–13:55 ve p2 13:57–14:13: 4/4 + 4/4 (B2 104/96 s, B5 red + stand-off, B7 30/28 s, ev 48/46 s; çukur min 1.04 m).
+- GS ön yüz: WebGL bağlamı yoksa `CloudView` hata atar, sayfa boş kalır (vite istemci günlüğünde "A WebGL context could not be created"). `--ignore-gpu-blocklist` ile düzeldi.
+- Tam ekran kayıt masaüstünü de aldı: p1/p2 mp4 ve png silindi. `record.sh` artık `ximagesrc xid=` ile yalnız iki pencereyi kaydediyor.
+- Tarihçe: batarya `B7` + ev başarısızlıkları yalnız v06–v08 adaylarında (B5 sonrası rampa tepesi kilidi); v09/v10 hepsi geçti. `s_south_of_pit` erken vazgeçme 12-12'den beri ~%5 (cover001, nat024, nat027, v10).
+- EXP_NAV_080: aday `3098882` (`prefer_forward`, `test_escape_check` 19/19), ön kayıt `806b669` (13:57). `nav080/chain.sh` → `run.sh 3098882` 14:13. P base 1: status 4, 28 s (sonda `sim-v0.6`'da düşmedi).
+- Disk 5.1 GB boş. `color017/bag` + `bag_tex` (30 GB) silme denemesi izin sistemince reddedildi.
+
 ## 2026-12-21 09:29–18:52 - EXP_RELEASE_012 geçti; sim-v0.6
 
 - İnsan sorumlu: Oğuzhan Elmas
