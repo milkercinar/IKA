@@ -60,4 +60,18 @@ Doğal arazi (A) koşulmaz. Sürüm ölçütü değil; süre sunuma ayrılır.
 
 ## Sonuç
 
-(koşudan sonra)
+**Geçti — bütün ölçütler.** `~/ika_r18_runs/nav080`, 14:13–19:39 (2026-12-22). Altyapı yeniden koşusu gerekmedi.
+
+- **P — kanıt değil.** `sim-v0.6` sondada da 2/2 geçti: durum 4, ayağa 0.22 / 0.20 m. Koridor sıkışması bu doğuşla yeniden üretilemedi. Aday 3/3 geçti: durum 4, 27–29 s, ayağa 0.21–0.22 m. Yeni kural hiç tetiklenmedi ("forwards instead" 0).
+- **M:** `slopes` 10/10. Bütün koşularda d) ayağına ulaşıldı. "forwards instead" 0.
+- **S:** `test_sim_survey` 3/3. "collision ahead" 14 / 25 / 14, eşik > 60 olan yok. "forwards instead" 0.
+- **E:**
+  - G1 18/18, G2 9/9, G3 ve L1 geçti. L1 medyan 0.10 / 0.14 / 0.09 m, p95 0.27 / 0.31 / 0.22 m. Üç koşuda da eve dönüş tamam.
+  - R 12/12 ve eve dönüş (18:03).
+  - c1 ve c3'te betik `BATTERY_DONE`'dan sonra kapanışta iptal edildi (EXP_RELEASE_012'de de); sonuç satırları tam.
+- **B:**
+  - `mountain` 10/10, `negative` 5/5, `hazard_approach` 5/5, `test_sim_hazard` 1/1, `ramp_over` 2/2.
+  - `ditch` zarfı 3/3: x−137 = 7.63 / 7.65 / 7.68, |y−44| ≤ 0.14. Testin kendi çıkışı her zaman FAILED; karar yalnız zarf kuralıyla.
+- **Yeni kuralın tetiklenmesi:** yalnız `hazard_approach` koşu 4'te bir kez. Geri 0.30 m gitmek ölümcül hücreye 0.32 m açıklık bırakıyordu, ileri gitmek 0.37 m; araç ileri kaçtı ve koşu geçti.
+
+**Karar:** aday `develop`'a alındı (doğrulayıcılar 6/6). Sıradaki adım EXP_RELEASE_013 (`sim-v0.7` adayı).

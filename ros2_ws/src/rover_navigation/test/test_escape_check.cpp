@@ -200,3 +200,85 @@ TEST(EscapeCheck, AnEnteredCellStillBlocks)
   EXPECT_FALSE(straight_free(map, kStart, -0.10));
   EXPECT_TRUE(straight_free(map, kStart, 0.10));
 }
+
+// EXP_NAV_080: escape direction. A row of lethal cells along world y = wall_y (x from -3 to 3).
+void wall_row(Costmap2D & map, double wall_y, unsigned char cost = LETHAL_OBSTACLE)
+{
+  for (double x = -2.975; x < 3.0; x += 0.05) {
+    set_world(map, x, wall_y, cost);
+  }
+}
+
+using rover_navigation::lethal_clearance;
+using rover_navigation::prefer_forward;
+
+TEST(EscapeDirection, CorridorEdgeBehindOneSideDrivesForwards)
+{
+  // EXP_RELEASE_012 slopes 1: facing 130 deg (nose away from the edge), the platform edge 1.2 m south of the
+  // centre. Backing 0.3 m is allowed but takes the tail to 0.11 m from the edge; forwards leaves 0.57 m.
+  const Pose2 start{0.0, 0.0, 130.0 * M_PI / 180.0};
+  auto map = free_map();
+  wall_row(map, -1.225);
+  EXPECT_TRUE(straight_free(map, start, -0.3));
+  const double back = lethal_clearance(map, padded_footprint(), rover_navigation::moved_straight(start, 0.3, -1), 1.5);
+  const double fwd = lethal_clearance(map, padded_footprint(), rover_navigation::moved_straight(start, 0.3, 1), 1.5);
+  EXPECT_LT(back, fwd);
+  EXPECT_TRUE(prefer_forward(map, padded_footprint(), start, 0.3, 1.5, 0.05));
+}
+
+TEST(EscapeDirection, PitEdgeAheadStillBacksAway)
+{
+  // EXP_NAV_067 ditch / hazard approach: the edge 0.25 m ahead of the padded nose.
+  auto map = free_map();
+  for (double y = -0.975; y < 1.0; y += 0.05) {
+    set_world(map, 1.225, y, LETHAL_OBSTACLE);
+  }
+  EXPECT_FALSE(prefer_forward(map, padded_footprint(), kStart, 0.3, 1.5, 0.05));
+}
+
+TEST(EscapeDirection, AnObstacleAheadOutOfReachStillBacksAway)
+{
+  // Forwards is free (0.6 m ahead of the nose) but ends nearer the obstacle than backing.
+  auto map = free_map();
+  set_world(map, 1.575, 0.0, LETHAL_OBSTACLE);
+  EXPECT_FALSE(prefer_forward(map, padded_footprint(), kStart, 0.3, 1.5, 0.05));
+}
+
+TEST(EscapeDirection, OpenGroundBacksUpAsBefore)
+{
+  auto map = free_map();
+  EXPECT_FALSE(prefer_forward(map, padded_footprint(), kStart, 0.3, 1.5, 0.05));
+}
+
+TEST(EscapeDirection, UnknownGroundAheadKeepsTheBackUp)
+{
+  // The wall behind would favour forwards, but forwards newly covers unobserved ground.
+  const Pose2 start{0.0, 0.0, 130.0 * M_PI / 180.0};
+  auto map = free_map();
+  wall_row(map, -1.225);
+  for (double y = -0.5; y < 1.5; y += 0.05) {
+    for (double x = -1.5; x < 0.5; x += 0.05) {
+      const double bx = x * std::cos(start.yaw) + y * std::sin(start.yaw);
+      if (bx > 1.0 && bx < 1.3) {
+        set_world(map, x, y, NO_INFORMATION);
+      }
+    }
+  }
+  EXPECT_FALSE(prefer_forward(map, padded_footprint(), start, 0.3, 1.5, 0.05));
+}
+
+TEST(EscapeDirection, SmallGainIsNoReason)
+{
+  // A wall exactly beside the rover (parallel): both directions keep the same clearance.
+  auto map = free_map();
+  wall_row(map, -0.725);
+  EXPECT_FALSE(prefer_forward(map, padded_footprint(), kStart, 0.3, 1.5, 0.05));
+}
+
+TEST(EscapeDirection, PolygonDistance)
+{
+  const auto poly = padded_footprint();
+  EXPECT_DOUBLE_EQ(rover_navigation::polygon_distance(poly, 0.0, 0.0), 0.0);
+  EXPECT_NEAR(rover_navigation::polygon_distance(poly, -1.0, 0.0), 0.25, 1e-9);
+  EXPECT_NEAR(rover_navigation::polygon_distance(poly, 0.0, 0.686), 0.2, 1e-9);
+}

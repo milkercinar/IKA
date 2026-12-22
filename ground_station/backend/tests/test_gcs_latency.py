@@ -63,6 +63,19 @@ def test_parity_finds_missing_changed_and_extra(contract):
     assert pose["backend"]["n"] == 1 and pose["backend"]["p50"] >= 0
 
 
+def test_live_map_is_counted_apart_not_missing(contract):
+    """mapping_cloud never goes on the WebSocket by design (GET /api/map/live)."""
+    rec = gcs.Recorder(contract)
+    t0 = time.time() - 1
+    cloud = message({"frame_id": "map", "resolution_m": 0.2, "point_count": 1, "points": [[0.0, 0.0, 0.0]]})
+    rec.on_mqtt(None, None, mqtt_msg(contract, "mapping_cloud", cloud))
+    feed(rec, contract, "telemetry_pose", message(local_pose_data()))
+    result = gcs.analyse(rec, contract, t0, time.time() + gcs.GRACE_S, {}, {})
+    assert result["compared"] == 1
+    assert result["missing_on_ws"] == []
+    assert result["http_only"] == {"mapping_cloud": 1}
+
+
 def test_retained_and_command_messages_are_not_compared(contract):
     rec = gcs.Recorder(contract)
     t0 = time.time() - 1

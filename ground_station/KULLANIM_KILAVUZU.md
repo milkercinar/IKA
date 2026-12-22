@@ -16,14 +16,31 @@ Kamera: MediaMTX (WebRTC) -> tarayıcı doğrudan (MQTT'ye video girmez)
 - **Backend:** `ground_station/backend`, tek `RoverTransport` ile broker'a bağlanır; komutları şemaya göre doğrular, rover mesajlarını ekrana iletir, olay kaydını tutar.
 - **Rover tarafı:** üç kaynaktan biri. Ekran ve backend kodu kaynağa göre **değişmez**; yalnız Gateway dosyası değişir (`GS_GATEWAY=fake|gazebo|physical`).
 
-## 2. Kurulum (bir kez, Mac)
+## 2. Kurulum (bir kez)
 
-1. Homebrew ile: `brew install mosquitto uv node ffmpeg mediamtx`
+1. Araçlar. Mac: `brew install mosquitto uv node ffmpeg mediamtx`. Ubuntu: `uv` (astral.sh/uv), `sudo apt install mosquitto nodejs npm ffmpeg`. Windows: `winget install astral-sh.uv`, `winget install OpenJS.NodeJS.LTS`, `winget install EclipseFoundation.Mosquitto` (kamera isteğe bağlı: MediaMTX + `winget install Gyan.FFmpeg`).
 2. Depo: `~/Projects/IKA` (develop dalı). Depo kökünde `.env` yoksa: `cp compatibility/env/zeynep.env.example .env`
 3. Backend bağımlılıkları: `ground_station/backend` klasöründe `uv sync --locked`
 4. Ekran bağımlılıkları: `ground_station/frontend` klasöründe `npm ci`
 
 ## 3. Başlatma (her seferinde)
+
+### Kısa yol: tek komut, her bilgisayarda (Mac, Linux, Windows)
+
+Depo kökünde (Mac/Linux Terminal, Windows PowerShell aynı komut):
+
+| Ne | Komut |
+|---|---|
+| Fake Rover ile aç | `uv run --no-project python ground_station/tools/gs_start.py` |
+| Sunum düzeni (şüpheli noktalı tarama, 2x hız, RTK varsa) | `uv run --no-project python ground_station/tools/gs_start.py --sunum` |
+| Gazebo makinesinde ya da Gazebo'ya bağlanarak | `uv run --no-project python ground_station/tools/gs_start.py --gateway gazebo` (broker başka makinedeyse `--broker ADRES`) |
+| Tüm testler | `uv run --no-project python ground_station/tools/gs_test.py` |
+
+- `gs_start.py` broker'ı (yalnız Fake ve 127.0.0.1 ise), Fake Rover'ı, kamerayı (MediaMTX kuruluysa), backend'i ve ekranı açar, tarayıcıyı açar. Zaten açık olanı yeniden açmaz; 8000'de backend varsa onu kullanır (aynı rover için ikinci backend açılmaz). Gazebo'da ROS, Gazebo ya da Docker'a dokunmaz. Kapatma: aynı pencerede `Ctrl+C` (yalnız kendi açtıklarını kapatır). Her parçanın çıktısı `logs/gs_start/<parça>.log`.
+- `gs_test.py` doğrulayıcıları, Fake Rover, backend ve ekran testlerini ve build'i sırayla çalıştırır, sonunda GEÇTİ/KALDI tablosu verir; ayrıntı `logs/gs_test/`. Broker açıksa MQTT testleri de koşar.
+- İkisi de yalnız Python standart kitaplığını kullanır; `uv` ve `npm` yeterli.
+
+### Uzun yol: parça parça (Mac)
 
 Her satır ayrı bir Terminal sekmesinde. Yeni sekme önceki klasörde açılır; o yüzden tam yolla başla.
 
@@ -148,9 +165,9 @@ Bu davranışların ekran kaydı: `ground_station/tools/gs_screen_record.py` (EX
 
 ### TURAN günü (Gazebo tekrarları, tek komut)
 
-TURAN açık ve Gazebo + `rover_gateway` çalışırken, Mac'te:
+Gazebo + `rover_gateway` çalışan bir makine açıkken (TURAN ya da Oğuzhan'ın bilgisayarı), Mac'te:
 
-1. `ground_station/gateways/gazebo.env` dolu olsun (`MQTT_HOST` = TURAN'ın Tailscale adresi).
+1. `ground_station/gateways/gazebo.env` dolu olsun (`MQTT_HOST` = o makinenin adresi, `ROVER_ID` = simülasyondaki rover).
 2. Her zamanki backend'i kapat (Ctrl+C). Aynı rover için iki backend birbirini broker'dan düşürür; araç 8000'de backend görürse durur.
 3. Depo kökünde: `uv run --project ground_station/backend python ground_station/tools/turan_day.py`
 4. Sonunda bir tablo ve "Önerilen ayar: `GS_NO_ANSWER_S=...`" yazar. Sonuçlar `workspaces/ground_station/experiments/raw/turan_day_gazebo_<tarih>/` altında.

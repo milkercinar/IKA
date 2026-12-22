@@ -99,7 +99,7 @@ Numara sabittir; kapanan satır silinmez, "kapandı" yazılır.
 | H8 | TURAN'da (GPU yok) model + Nav2 birlikte kararsız; tarama modelsiz koşuldu | Gazebo'da canlı tespit + tarama birlikte gösterilemiyor | AÇIK, donanım |
 | H9 | Gecikme ve kesinti ölçümleri tek bilgisayarda; Tailscale/saha ağı ölçülmedi | Gerçek ağ gecikmesi bilinmiyor | AÇIK, W11–W13 |
 | H10 | Fiziksel Gateway değerleri (adres, TLS/şifre, ROVER_ID, video) yok | Fiziksel bağlantı denenemez | AÇIK, Rover Core (HANDOFF 2026-12-02) |
-| H11 | EXP_GCS_005/006/008'in Gazebo tekrarı yapılmadı | Gazebo için yalnız EXP_GCS_001–003 kanıtı | AÇIK, TURAN uyanınca tek komut: `tools/turan_day.py` (EXP_GCS_007 denetimi, 009, 005, 006 demo + errors; Fake Rover ile denendi). EXP_GCS_008 Gazebo'da bilerek tekrarlanmaz: rover sürecini öldürmeyi gerektirir, TURAN'da hiçbir şey durdurulmaz |
+| H11 | EXP_GCS_005/006/008'in Gazebo tekrarı yapılmadı | Gazebo için yalnız EXP_GCS_001–003 kanıtı | AÇIK, Gazebo açık bir makinede (TURAN ya da Oğuzhan'ın bilgisayarı) tek komut: `tools/turan_day.py` (EXP_GCS_007 denetimi, 009, 005, 006 demo + errors; Fake Rover ile 6/6 denendi, 2026-12-22). EXP_GCS_005 canlı 3B haritayı (`mapping_cloud`, yalnız HTTP) artık kayıp saymaz (GS-ANY-COMPUTER-001). EXP_GCS_008 Gazebo'da bilerek tekrarlanmaz: rover sürecini öldürmeyi gerektirir, TURAN'da hiçbir şey durdurulmaz |
 
 Bilinen ama hata olmayan davranışlar: aynı rover için iki backend aynı anda açılırsa ikisi aynı MQTT istemci kimliğini kullanır ve birbirini broker'dan düşürür (tek Ground Station varsayımı; EXP_GCS_009 bulgusu); ekrandaki Durdur fiziksel E-stop değildir; fiziksel uçta hareket komutları güvenlik kabulüne kadar bilerek reddedilir; "güvenli" sözcüğü bilerek hiç kullanılmaz.
 

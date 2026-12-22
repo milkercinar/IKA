@@ -470,7 +470,7 @@ button.ghost { padding: 4px 10px; font-size: 12px; background: transparent; colo
 /* W12: RTK position over the local map (gnss.ts overlap) */
 .map .rtk circle { fill: none; stroke: var(--ok); stroke-width: 3; }
 .map .rtk line { stroke: var(--ok); stroke-width: 1.5; stroke-dasharray: 3 3; }
-.map .rtk text { fill: var(--ok); font-size: 17px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.map .rtk text { fill: var(--ok); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
 .map .rtk.warn circle, .map .rtk.warn line { stroke: var(--warn); }
 .map .rtk.warn text { fill: var(--warn); }
 

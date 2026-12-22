@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-22 14:16–19:42 - Koridor düzeltmesi geçti ve alındı; sim-v0.7 sürüm koşusu başladı
+
+- Kayıt durumu: IN_PROGRESS (EXP_RELEASE_013 koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-22): "tamam, sen şimdi tanka kaldığın yerden devam et, benden onay bekeleme ve durma".
+- İstek ve kapsam: 28 Aralık sunumu için kesin çalışan sürüm. `SIMULATION_ONLY`.
+- Başlangıç durumu: EXP_NAV_080 zinciri koşuyordu (aday `3098882`).
+- Ayrıntılı yapılanlar:
+  - **EXP_NAV_080 sonucu: bütün ölçütler geçti** (14:13–19:39).
+    - Koridor sondası kanıt değil: eski sürüm de sondada geçti.
+    - Eğim parkuru 10/10, tarama 3/3, batarya ×3 (G1 18/18, G2 9/9), rampa 12/12 + ev.
+    - Gerileme: dağ 10/10, negatif 5/5, yaklaşma 5/5, rampa üstü 2/2, hendek zarfı 3/3.
+    - Yeni kural ("geri gitmek engele yaklaştırıyorsa ileri kaç") bütün koşularda yalnız bir kez devreye girdi; o koşu geçti.
+  - **`develop`'a alındı:** merge `280f7fd`; doğrulayıcılar 6/6.
+  - **EXP_RELEASE_013** (`sim-v0.7` adayı): ön kayıt `fce815f`, ölçütler `sim-v0.6` ile aynı. 19:41'de başladı. Yaklaşık 9–10 saat sürer.
+- Değiştirilen/oluşturulan dosyalar: `EXP_NAV_080.md` (sonuç), `EXP_RELEASE_013.md` (ön kayıt), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/nav080/`, `~/ika_r18_runs/v11/`.
+- Kararlar ve contract etkisi: ön kayıttaki karar uygulandı (geçti → `develop`). ROS/MQTT contract değişmedi.
+- Doğrulama: EXP_NAV_080 tam liste; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: alan taraması gösterimi provası ve pencere kaydı provası (Gazebo sürüm koşusunda).
+- Git teslimi: `280f7fd`, `8c8d716`, `fce815f` ve bu kayıt `origin/develop`'ta.
+- Açık riskler ve TBD: disk %99 (3.8 GB boş). Sürüm koşusunda bir ölçüt düşerse sunumda `sim-v0.6` kullanılır.
+- Handoff ve bağımlılıklar: yok; Zeynep'e WebGL notu önceki kayıtta duruyor.
+- Sonraki adım: EXP_RELEASE_013 bitince sonuç; geçerse `main` + `sim-v0.7` (sahip ön onayı 2026-12-17), sonra sunum provaları yeni sürümle.
+
 ## 2026-12-22 13:40–14:16 - 28 Aralık sunumu planı: gösterim paketi, iki prova geçti; koridor düzeltmesi deneniyor
 
 - Kayıt durumu: IN_PROGRESS (EXP_NAV_080 koşuyor).

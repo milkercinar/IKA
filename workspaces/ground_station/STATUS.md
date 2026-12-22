@@ -4,6 +4,10 @@
 
 - MQTT 1.3.0 önerisi: WGS84 konumuna isteğe bağlı `gnss` kalitesi, yeni kalıcı `navigation_georeference`. Fake Rover `--rtk`, `--rtk-offset`. Ekranda RTK doğruluğu, haritada RTK halkası ve "harita farkı" (0,5 m üstü turuncu), "Uydu" çipi durum gösterir. WGS84 komutları kapalı. Rover Core onayı bekleniyor. Bulut: backend 279, Fake Rover 55, frontend 153 + build. GS-HANDOFF-UPDATE-001 merge edildi (#78).
 
+## 2026-12-22 - GS-ANY-COMPUTER-001 Her bilgisayarda tek komut
+
+- `tools/gs_start.py` (broker, Fake Rover, kamera, backend, ekran; `--sunum`, `--gateway gazebo`) ve `tools/gs_test.py` (doğrulayıcılar, Fake Rover, backend, ekran testleri + build) Mac, Linux ve Windows'ta aynı komutla çalışır; yalnız standart kitaplık. Bulgu ve düzeltme: EXP_GCS_005 canlı 3B haritayı (`mapping_cloud`, tasarım gereği WebSocket'e gitmez) "kayıp" sayıyordu; artık ayrı sayılıyor. `turan_day.py` Fake Rover ile 6/6. Sözleşme değişmedi.
+
 ## 2026-12-17 - GS-HANDOFF-UPDATE-001 Teslim paketi güncel
 
 - TESLIM.md (W14 sonrası eklenenler tablosu, EXP_GCS_009, bugünkü test sayıları), DEMO_PAKETI.md (kanıt 18–22), kılavuz; teslim klasörü ve zip yeniden üretildi, EXP_GCS_008 ekran kaydı yeniden yapıldı. GS-DOG-LABEL-001 merge edildi.
