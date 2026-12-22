@@ -13,6 +13,10 @@
 //
 // No repeat without progress (EXP_NAV_078): both escapes share the pose where the last one that moved ended; a new
 // escape is refused while the rover still stands there (repeat_without_progress in escape_check.hpp).
+//
+// Escape direction (EXP_NAV_080, DECISIONS 2026-12-20 "İleri Kaçış", 2026-12-22 third addendum): EscapeBackUp gives
+// way to EscapeDriveOnHeading when driving forwards is free and ends farther from the nearest lethal cell than
+// backing would (prefer_forward in escape_check.hpp). A rover facing a pit or ditch edge still backs away.
 
 #include <algorithm>
 #include <cmath>
@@ -48,6 +52,10 @@ constexpr double kRepeatWindowS = 120.0;
 constexpr double kRepeatMinMoveM = 0.10;
 constexpr double kRepeatMinTurnRad = 0.26;  // 15 deg
 constexpr double kRememberMinMoveM = 0.05;
+// EXP_NAV_080: lethal cells within this radius of the rover count for the escape direction; forwards wins only
+// when it leaves more than the margin of extra clearance (one local costmap cell).
+constexpr double kClearanceRadiusM = 1.5;
+constexpr double kClearanceMarginM = 0.05;
 
 struct LastEscape
 {
@@ -106,6 +114,15 @@ public:
           skip_ = true;
           return Status::SUCCEEDED;
         }
+      }
+    }
+    if (Direction < 0) {
+      // EXP_NAV_080: back up only when that does not close in on a lethal cell more than driving forwards would;
+      // otherwise refuse, and the operator trees' Fallback runs EscapeDriveOnHeading (same newly-covered check).
+      std::string why;
+      if (forwardOpensSpace(why)) {
+        RCLCPP_WARN(this->logger_, "%s: %s - forwards instead", name(), why.c_str());
+        return Status::FAILED;
       }
     }
     return Status::SUCCEEDED;
@@ -244,6 +261,32 @@ protected:
         return false;
       }
     }
+    return true;
+  }
+
+  // EXP_NAV_080: prefer_forward (escape_check.hpp) at the start pose over the commanded distance.
+  bool forwardOpensSpace(std::string & why)
+  {
+    std::shared_ptr<nav2_costmap_2d::Costmap2D> costmap;
+    try {
+      costmap = costmap_sub_->getCostmap();
+    } catch (const std::exception &) {
+      return false;  // no costmap: back up as before (escapeFree refuses then)
+    }
+    std::vector<geometry_msgs::msg::Point> footprint;
+    std_msgs::msg::Header header;
+    if (!footprint_sub_->getFootprintInRobotFrame(footprint, header)) {
+      return false;
+    }
+    const double distance = std::fabs(this->command_x_);
+    if (!prefer_forward(*costmap, footprint, start_, distance, kClearanceRadiusM, kClearanceMarginM)) {
+      return false;
+    }
+    const double ahead = lethal_clearance(*costmap, footprint, moved_straight(start_, distance, 1), kClearanceRadiusM);
+    const double behind = lethal_clearance(*costmap, footprint, moved_straight(start_, distance, -1), kClearanceRadiusM);
+    why = "backing " + std::to_string(distance) + " m leaves " + std::to_string(behind) +
+      " m to the nearest lethal cell, forwards " + (std::isinf(ahead) ? std::string("none") : std::to_string(ahead)) +
+      " m (rover " + std::to_string(start_.x) + ", " + std::to_string(start_.y) + ")";
     return true;
   }
 
