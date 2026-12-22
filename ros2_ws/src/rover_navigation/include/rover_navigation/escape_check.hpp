@@ -14,9 +14,11 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <unordered_set>
 #include <vector>
 
@@ -152,6 +154,83 @@ inline bool repeat_without_progress(
   const double moved = std::hypot(now.x - last_end.x, now.y - last_end.y);
   const double turned = std::fabs(std::remainder(now.yaw - last_end.yaw, 2.0 * M_PI));
   return moved < min_move_m && turned < min_turn_rad;
+}
+
+// Distance from (x, y) to the convex polygon; 0 inside or on it.
+inline double polygon_distance(const std::vector<geometry_msgs::msg::Point> & polygon, double x, double y)
+{
+  if (inside_convex(polygon, x, y)) {
+    return 0.0;
+  }
+  double best = std::numeric_limits<double>::infinity();
+  for (std::size_t i = 0; i < polygon.size(); ++i) {
+    const auto & a = polygon[i];
+    const auto & b = polygon[(i + 1) % polygon.size()];
+    const double ex = b.x - a.x, ey = b.y - a.y;
+    const double length2 = ex * ex + ey * ey;
+    const double t = length2 > 0.0 ? std::clamp(((x - a.x) * ex + (y - a.y) * ey) / length2, 0.0, 1.0) : 0.0;
+    best = std::min(best, std::hypot(x - (a.x + t * ex), y - (a.y + t * ey)));
+  }
+  return best;
+}
+
+// Smallest distance between the footprint at `pose` and the centre of a lethal cell (LETHAL_OBSTACLE only; unknown
+// cells are not obstacles here) within `radius` of the pose; infinity when there is none.
+inline double lethal_clearance(
+  nav2_costmap_2d::Costmap2D & costmap, const std::vector<geometry_msgs::msg::Point> & footprint,
+  const Pose2 & pose, double radius)
+{
+  const auto polygon = footprint_at(footprint, pose);
+  int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+  costmap.worldToMapEnforceBounds(pose.x - radius, pose.y - radius, x0, y0);
+  costmap.worldToMapEnforceBounds(pose.x + radius, pose.y + radius, x1, y1);
+  double best = std::numeric_limits<double>::infinity();
+  for (int my = y0; my <= y1; ++my) {
+    for (int mx = x0; mx <= x1; ++mx) {
+      if (costmap.getCost(mx, my) != nav2_costmap_2d::LETHAL_OBSTACLE) {
+        continue;
+      }
+      double wx = 0.0, wy = 0.0;
+      costmap.mapToWorld(mx, my, wx, wy);
+      if (std::hypot(wx - pose.x, wy - pose.y) > radius) {
+        continue;
+      }
+      best = std::min(best, polygon_distance(polygon, wx, wy));
+    }
+  }
+  return best;
+}
+
+// The pose `distance` metres straight ahead (direction +1) or back (-1) of `start`.
+inline Pose2 moved_straight(const Pose2 & start, double distance, int direction)
+{
+  const double d = direction * std::fabs(distance);
+  return {start.x + d * std::cos(start.yaw), start.y + d * std::sin(start.yaw), start.yaw};
+}
+
+// EXP_NAV_080 (DECISIONS 2026-12-20 "İleri Kaçış", 2026-12-22 third addendum): an escape moves the way that opens
+// space. True when driving `distance` forwards newly covers nothing blocking (newly_covered_free every `step`) and
+// leaves the footprint more than `margin` farther from the nearest lethal cell (within `radius`) than backing the
+// same distance would. EXP_RELEASE_012 slopes 1: in the 3 m corridor between the 30 and 35 deg platforms, the
+// 30 deg platform's edge behind one side, each 0.3 m back-up took the tail nearer that edge (rover 23.12, 15.73 ->
+// 23.85, 14.84 world), the in-place turn stayed blocked by the turning-sweep gate and the goal at the ramp foot was
+// given up. A rover facing a pit or ditch edge still backs away.
+inline bool prefer_forward(
+  nav2_costmap_2d::Costmap2D & costmap, const std::vector<geometry_msgs::msg::Point> & footprint,
+  const Pose2 & start, double distance, double radius, double margin, double step = 0.05)
+{
+  const int steps = std::max(1, static_cast<int>(std::ceil(std::fabs(distance) / step)));
+  for (int k = 1; k <= steps; ++k) {
+    if (!newly_covered_free(costmap, footprint, start, moved_straight(start, distance * k / steps, 1))) {
+      return false;
+    }
+  }
+  const double forward = lethal_clearance(costmap, footprint, moved_straight(start, distance, 1), radius);
+  const double backward = lethal_clearance(costmap, footprint, moved_straight(start, distance, -1), radius);
+  if (std::isinf(forward) && std::isinf(backward)) {
+    return false;
+  }
+  return forward > backward + margin;
 }
 
 }  // namespace rover_navigation
