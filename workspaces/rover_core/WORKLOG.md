@@ -1,6 +1,17 @@
 # Worklog - Rover Core
 
-## 2026-12-23 05:55 – 09:19 - Gösterim güvenilirliği: kısa tur 23/25, iki düşüş çukur reddinden
+## 2026-12-23 09:18 – 11:54 - Canlı tur guvenli; açılış ve kayıt düzeltmeleri; Zeynep ölçümü yerelde
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- U (`batch_u.sh`, ön kayıt 09:17): `guvenli` ×12, 12/12. B2 100–110 s, B6 34 s (yerinden kıpırdamadan "outside the mapped area"), B7 132–140 s, ev 42–48 s; `min_pit` ≥ 3.62; yeniden deneme 0.
+- u3, u8: "lidar after 240 s / stack up after 300 s" (döngü sonu); sim.log'da Nav2 "Managed nodes are active" açılıştan 12 s sonra. 40 provada 7 (p2, r1, r4, s6, u3, u8, f1). Kalan süreç yok. `start.sh`: hazır olma `log/sim.log` "Managed nodes are active" + backend `broker_connected` ve `local_map`; `ros2 topic echo`/`ros2 action list` kaldırıldı.
+- u12 RViz kaydı 0 bayt: "X_ShmGetImage BadMatch" kaydın başında. `record.sh`: pencere boyutu 1 s arayla iki kez aynı olana kadar bekle; gst 4 s içinde ölürse bir kez yeniden başlat.
+- V (`batch_v.sh`, ön kayıt 11:01; kural 6/6 READY, Nav2 ≤ 60 s, 6/6 tur): 6/6, Nav2 12–15 s, 12/12 kayıt (56–58 MB / 8 MB). `record.sh` değişikliği V'nin ön kaydından sonra yapıldı; kayıtlar bilgi amaçlı sayıldı.
+- `turan_day.py` (`~/ika_r18_runs/turan_local/run.sh`; `sim-v0.6` düz dünya + Nav2 + Gateway, `gazebo.env` 127.0.0.1, ROVER_ID `ika-dev-oguzhan`, temiz ortam `env -i`): 007 5/5, ayrı backend, 009 en yavaş 0.109 s, 005 10/10 p50 98 ms p95 100 ms, 006 errors 12/12; 006 demo 10/13 (D5 şüpheli 0, D7 `perception_detections` yok, D11 `hazard_new` yok: `~/ika_data` altında ONNX yok, `ai-models-v1` özel sürüm, `gh` kullanılmadı). Ham sonuçlar Zeynep'in çalışma alanına commit edilmedi; paket `turan_day_yerel_20261223.tgz`.
+- Disk: önerilmeyen prova videoları silindi (68 dosya); p6, g1, t1, f1, v6, r5, s6 kaldı. 6.5 GB boş.
+
+## 2026-12-23 05:55 – 09:18 - Gösterim güvenilirliği: kısa tur 23/25, iki düşüş çukur reddinden
 
 - İnsan sorumlu: Oğuzhan Elmas
 - Çalışan: Oğuzhan Elmas

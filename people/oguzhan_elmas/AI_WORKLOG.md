@@ -4,7 +4,30 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-23 05:55 – 09:19 - Sunum provaları: kısa tur 25'te 23; iki düşüş de çukur reddinden
+## 2026-12-23 09:18 – 11:54 - Canlı tur seçildi (guvenli, 18/18); açılış ve kayıt düzeltildi; Zeynep'in ölçümü yapıldı
+
+- Kayıt durumu: DONE (bu adım); sunum provaları 24–27 Aralık sürecek.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-23): "Ben açarım, evet sen yapacaksın. diğerleri de tamam" ve "durmadan çalışmaya devam et. benden haber ve onay bekleme".
+- İstek ve kapsam: 28 Aralık canlı gösterimini kesinleştirmek; Zeynep'in Gazebo ölçümünü bu bilgisayarda yapmak. `SIMULATION_ONLY`, `sim-v0.6`; rover kodu değişmedi.
+- Başlangıç durumu: kısa tur 25'te 23; iki düşüş de çukur reddinden; U serisi koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Canlı tur değişti:** çukur reddi olmayan `guvenli` tur 12/12 geçti (ön kayıtlı kural), düzeltmelerle 6/6 daha. Toplam 18/18. Çukur reddi sunumda yedek videodan gösterilecek.
+  - **Açılış:** 40 provanın 7'sinde açılış ~9 dakika sürmüştü; sistem 12 s'de hazırdı, takılan başlatma betiğinin kontrolüydü. Kontrol değişti, şimdi açılış ~80 s.
+  - **Kayıt:** bir provada RViz kaydı boş çıkmıştı; kayıt artık pencere boyutu sabitlenince başlıyor. Sonraki 12 kaydın hepsi düzgün.
+  - **Zeynep'in ölçümü** (`turan_day.py`, yerel Gazebo): 5 adımın 4'ü ve hata senaryoları 12/12 geçti. Demo 10/13: kalan 3'ü tespit modeline bağlı; model bu bilgisayarda yok. Sonuç paketi Zeynep'e gönderilmek üzere hazır.
+  - Disk: gerekmeyen prova videoları silindi; yedek videolar kaldı.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük (önceki kayıttaki 09:19 saati commit saatine, 09:18'e düzeltildi). Depo dışı: `~/ika_r18_runs/sunum/` (`start.sh`, `record.sh`, `tour.py`, `rehearse.sh`, `batch_u.sh`, `batch_v.sh`, `KILAVUZ.md`), `~/ika_r18_runs/turan_local/`.
+- Kararlar ve contract etkisi: canlı tur ön kayıtlı kurala göre seçildi. Sahip kararları: TURAN'ı Oğuzhan açar; W08 kamera yayıncısı ve video ADR Ocak'ın ilk haftası; RTK/WGS84 alanı Ocak'ta ADR ile; fiziksel Gateway bilgileri elektrik onayından sonra. ROS/MQTT contract değişmedi.
+- Doğrulama: U 12/12, V 6/6; `turan_day.py` yukarıdaki gibi; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: Zeynep'in demo kontrollerinden D5, D7, D11 (tespit modeli yok); Tailscale üzerinden ağ gecikmesi.
+- Git teslimi: bu kayıt `origin/develop`'ta. `main` ve `sim-v0.6` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep'e sonuç paketi `~/ika_r18_runs/turan_local/turan_day_yerel_20261223.tgz` (Oğuzhan iletecek). Tespit modeli için `bash ai/tools/fetch_models.sh` (`gh` ile, sahip çalıştırır) ya da TURAN'da yeniden koşu.
+- Açık riskler ve TBD: rampadan plato çıkışında seyrek sıkışma (~50'de 1) canlı turda da var; kurtarma adımları kılavuzda.
+- Sonraki adım: 24–27 Aralık günlük `guvenli` provaları; sunumdan sonra sıkışma düzeltmesi, W08 ve RTK ADR'leri.
+
+## 2026-12-23 05:55 – 09:18 - Sunum provaları: kısa tur 25'te 23; iki düşüş de çukur reddinden
 
 - Kayıt durumu: IN_PROGRESS (U serisi koşuyor).
 - İnsan sahibi: Oğuzhan Elmas

@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-23 09:19
+Son güncelleme: 2026-12-23 11:54
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,7 +8,13 @@ Son güncelleme: 2026-12-23 09:19
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
-- Güncel (2026-12-23 09:19):
+- Güncel (2026-12-23 11:54):
+  - **Canlı tur `guvenli`** (ağaç arkası, harita dışı hedef reddi, plato ortası, eve dönüş): U 12/12 (ön kayıtlı kural 12/12 → canlı tur), V 6/6. Çukur reddi yedek videodan (`prova/p6`).
+  - Açılış: 7/40 provada `start.sh`'nin `ros2` komut satırı kontrolleri yanıt vermedi (Nav2 12 s'de hazırken ~9 dk bekleme). Kontrol günlük + yer istasyonu yanıtına geçti; V'de 6/6 Nav2 12–15 s, `READY` ~80 s.
+  - Kayıt: u12'de RViz kaydı boş (X BadMatch, pencere boyutlanırken başladı). `record.sh` boyut sabitlenmesini bekliyor + bir kez yeniden deniyor; V'de 12/12 kayıt.
+  - Zeynep'in `turan_day.py` ölçümü bu dizüstünde yerel Gazebo ile (sahip kararı 2026-12-23): 4/5 adım + errors 12/12; demo 10/13 (D5/D7/D11 tespit modeli bu makinede yok). Paket sahibe verildi.
+  - Sahip kararları (2026-12-23): TURAN'ı Oğuzhan açar; W08 Gazebo kamera yayıncısı + video ADR Ocak'ın ilk haftası; RTK/WGS84 alanı Ocak'ta ADR ile; fiziksel Gateway bilgileri elektrik onayı ve saha ağından sonra.
+- Güncel (2026-12-23 09:18):
   - Gösterim güvenilirliği (`sim-v0.6`, kısa tur): **25 provada 23 başarı** (p1–p6, g1, r1–r6, s1–s12).
     - r5: çukur reddinden sonra plato ortası ve eve dönüş düştü. Dönüş, haritadaki çukur kenarıyla kesildi; tek kaçış, sonra "not repeated". Hemen gönderilen Eve Dön de düştü.
     - s6: çukur reddinde rover çukur kenarına 0,59 m yaklaştı (sınır 0,92 m; düşme yok). Bekleme noktası çukur köşesine yakın seçildi; 4 kez yaklaşık 0,25 m kalıcı konum düzeltmesi vardı.
