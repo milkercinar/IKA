@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-23 12:44
+Son güncelleme: 2026-12-23 13:01
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,8 @@ Son güncelleme: 2026-12-23 12:44
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-23 13:01):
+  - Sunum sonrası sıkışma için tasarım notu [TASARIM_SIKISMA_2027-01.md](TASARIM_SIKISMA_2027-01.md): üç düşüşte de hedefe tam yol vardı (GridBased), hendekte yoktu (GridBasedApproach). İlk aday: ilerlemesiz kaçış tekrarı yalnız tam yol varken, en çok 3. Kod yok.
 - Güncel (2026-12-23 12:44):
   - Taslak ADR [ADR_TASLAK_RTK_KALITESI.md](ADR_TASLAK_RTK_KALITESI.md) (Proposed, TESLIM H5): `telemetry/pose` 1.1.0'a isteğe bağlı `gnss.fix` (`unknown|no_fix|single|dgps|rtk_float|rtk_fixed|simulated`); WGS84 yalnız `rtk_fixed` + yaş + kabul edilmiş georeference ile. Kabul Ocak'ta; sözleşme bugün değişmez.
 - Güncel (2026-12-23 12:43):

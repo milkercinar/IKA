@@ -1,5 +1,11 @@
 # Worklog - Rover Core
 
+## 2026-12-23 12:44 – 13:01 - Sıkışma tasarım notu
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `nav077/b/test_sim_terrain_ditch` 1–3: `escape_backup` 2/4/4 kez; "forward zeroed" 2 (unobserved) / 4 (mapped hazard) + "turn zeroed" 1 / 15 (mapped hazard). Kapı işareti hendek ile sıkışmayı ayırmıyor → ayrım planlayıcı türünde. `TASARIM_SIKISMA_2027-01.md` yazıldı.
+
 ## 2026-12-23 12:43 – 12:44 - RTK kalitesi ADR taslağı
 
 - İnsan sorumlu: Oğuzhan Elmas
