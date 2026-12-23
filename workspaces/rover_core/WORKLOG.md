@@ -1,5 +1,11 @@
 # Worklog - Rover Core
 
+## 2026-12-23 12:43 – 12:44 - RTK kalitesi ADR taslağı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `ADR_TASLAK_RTK_KALITESI.md`: `telemetry_pose.schema.json` (`additionalProperties: false`, WGS84 dalı), `topic_contract.yaml` `gnss_fix`, Gateway pose policy ve `DECISION_AUTHORITY.md` "RTK kalitesi" okundu. `NavSatStatus` float/fixed ayırmıyor → ROS tarafı sürücü seçilince (seçenek A). Kod yok, sözleşme değişmedi.
+
 ## 2026-12-23 12:41 – 12:43 - W08 video ADR taslağı
 
 - İnsan sorumlu: Oğuzhan Elmas
