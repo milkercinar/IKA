@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 01:03 – 01:05 - Tarama provasındaki konum kaybının nedeni bulundu (not; kod yok)
+
+- Kayıt durumu: DONE (inceleme); BB provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: y7 bulgusunun nedenini kodu okuyarak anlamak. `SIMULATION_ONLY`; kod değişmedi.
+- Başlangıç durumu: y7'de konum 2 dakika "güncel değil" kalmış, tarama durmuş, eve dönüş düşmüştü.
+- Ayrıntılı yapılanlar:
+  - Rover engele dayanıp geri kaçarken paletler boşa döndü; araç kendini 1,25 m ilerlemiş sandı. GLIM (LiDAR konumu) doğru yerdeydi.
+  - Köprü bu farkı üç kurala takıldığı için kabul etmedi: tek adımda en çok 0,5 m; o kadar fark için en az 1,5 m sürüş; dururken kabul en çok 1,0 m.
+  - Güvenlik doğru çalıştı: belirsiz konumla tarama kanıtı toplanmadı. Eksik olan, sonrasındaki toparlanma.
+  - Üç çözüm seçeneği tasarım notuna yazıldı; karar ve test Ocak'ta.
+  - Canlı gösterimi etkilemiyor: canlı tarama düz dünyada, orada 11/11, ret 0.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/TASARIM_KONUM_KAYMA_2027-01.md` (yeni), STATUS, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_bb.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: yalnız günlük ve kod okuma; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: düzeltme denemesi (sunumdan sonra).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: engebeli zeminde engele dayanma sonrası konum toparlanması yok.
+- Sonraki adım: BB sonucu; 25 Aralık prova seti.
+
 ## 2026-12-23 23:40 – 2026-12-24 01:03 - 24 Aralık günlük provaları: 12/12
 
 - Kayıt durumu: DONE (bu adım); 25–27 Aralık provaları sürecek.

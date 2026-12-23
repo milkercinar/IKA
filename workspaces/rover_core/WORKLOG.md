@@ -1,5 +1,11 @@
 # Worklog - Rover Core
 
+## 2026-12-24 01:03 – 01:05 - y7 kök nedeni (okuma)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `lio_map_bridge.py` 128–240 (`plausible`, `still_settled`, `consistent`), 900–1000 (ret dalı); varsayılanlar `max_correction_jump_m` 0.5, `plausible_correction_base_m`/`per_m` 0.5/0.5, `accept_after_rejections` 20, `still_accept_spread_m` 0.05, `still_accept_max_m` 1.0. y7 `sim.log`: 939 ilk ret 0.62 m; 948 0.91 m (backup sırasında); 1027 0.87 m; 1086 "standing still: accepting … 0.92 m". `TASARIM_KONUM_KAYMA_2027-01.md` yazıldı. `sunum/batch_bb.sh` başladı.
+
 ## 2026-12-23 23:40 – 2026-12-24 01:03 - 24 Aralık prova seti (AA 12/12)
 
 - İnsan sorumlu: Oğuzhan Elmas
