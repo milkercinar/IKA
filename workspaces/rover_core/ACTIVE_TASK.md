@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-23 14:13 — canlı tur `guvenli` 32/32 (X 12/12); sıkışma adayı `02ef4b5` dalda (sim yok)
+- Son güncelleme: 2026-12-24 01:03 — canlı tur `guvenli` 46/46, gösterim taraması 11/11 (24 Aralık seti AA 12/12)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):

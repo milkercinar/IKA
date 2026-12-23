@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-23 23:40
+Son güncelleme: 2026-12-24 01:03
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,8 @@ Son güncelleme: 2026-12-23 23:40
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-24 01:03):
+  - 24 Aralık günlük prova seti AA (ön kayıt 2026-12-23 23:40): `guvenli` 8/8, `WORLD=survey` tarama 4/4 (her birinde 1 şüpheli küme, ret 0). Toplam: canlı tur **46/46**, gösterim taraması **11/11**. En yakın çukur 3,71 m, hendek 3,12 m, en uzun adım 136,5 s, yeniden deneme 0.
 - Güncel (2026-12-23 23:40):
   - Y (ön kayıt 21:38): `GUI=1` `guvenli` 6/6 → canlı tur toplam **38/38**. Y'nin tarama provaları y7–y10 `WORLD=survey` olmadan (plato dünyası) koştu: Oğuzhan Elmas'ın ayar hatası, gösterim sayımına girmez.
   - Z (ön kayıt 23:12, doğru ayar `WORLD=survey`): tarama 4/4, her birinde 1 şüpheli küme, düzeltme reddi 0 → gösterim taraması **7/7**.

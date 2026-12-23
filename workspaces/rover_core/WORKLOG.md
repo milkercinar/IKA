@@ -1,5 +1,11 @@
 # Worklog - Rover Core
 
+## 2026-12-23 23:40 – 2026-12-24 01:03 - 24 Aralık prova seti (AA 12/12)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_aa.sh`: aa1–aa8 `RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 15 s), aa9–aa12 `WORLD=survey tarama` 2/2 ×4 (Nav2 9–12 s, küme 1, ret 0). 23:40–01:03. Geçen videolar silindi; kılavuz güncellendi. Disk 3,8 GB boş.
+
 ## 2026-12-23 21:39 – 23:40 - Y ve Z provaları
 
 - İnsan sorumlu: Oğuzhan Elmas

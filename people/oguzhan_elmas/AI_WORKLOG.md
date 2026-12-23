@@ -4,6 +4,26 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-23 23:40 – 2026-12-24 01:03 - 24 Aralık günlük provaları: 12/12
+
+- Kayıt durumu: DONE (bu adım); 25–27 Aralık provaları sürecek.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: onaylı plandaki günlük sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; kod değişmedi.
+- Başlangıç durumu: canlı tur 38/38, gösterim taraması 7/7.
+- Ayrıntılı yapılanlar:
+  - Canlı tur 8/8, düz dünyada alan taraması 4/4 geçti; her taramada 1 şüpheli küme raporlandı.
+  - Toplam: canlı tur **46/46**, gösterim taraması **11/11**. Hiçbir adımda yeniden deneme gerekmedi.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_aa.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: AA 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 3,8 GB boş).
+- Açık riskler ve TBD: disk az; dizüstü uyursa provalar yarıda kalır.
+- Sonraki adım: 25 Aralık prova seti; y7 konum toparlanması incelemesi (yalnız okuma, kod sunumdan sonra).
+
 ## 2026-12-23 21:39 – 23:40 - Canlı tur 38/38; gösterim taraması 7/7; bir ayar hatası ve bir bulgu
 
 - Kayıt durumu: DONE (bu adım).
