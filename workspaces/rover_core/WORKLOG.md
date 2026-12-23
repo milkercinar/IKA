@@ -1,5 +1,11 @@
 # Worklog - Rover Core
 
+## 2026-12-23 12:41 – 12:43 - W08 video ADR taslağı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `ADR_TASLAK_VIDEO_W08.md`: GS tarafı (`video.py`, `video/mediamtx.yml` `:8554`/`:8889`, yol `front`) ve sözleşme kuralları okundu; öneri araç tarafı MediaMTX + yayıncı. Bu dizüstünde `mediamtx` ve GStreamer `rtspclientsink` yok. Kod yok, sözleşme değişmedi.
+
 ## 2026-12-23 11:55 – 12:41 - W serisi 4/4; sıkışma sondası
 
 - İnsan sorumlu: Oğuzhan Elmas

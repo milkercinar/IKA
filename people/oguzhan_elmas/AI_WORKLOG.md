@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-23 11:55 – 12:43 - Gösterim kipleri sınandı (4/4); sıkışma sondası; W08 video ADR taslağı
+
+- Kayıt durumu: DONE (bu adım).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan çalışmaya devam et. benden haber ve onay bekleme"; W08 için "diğerleri de tamam" (Ocak'ın ilk haftası).
+- İstek ve kapsam: sunum betiklerini öbür kiplerde sınamak, sunum sonrası işlere hazırlık. `SIMULATION_ONLY`; rover kodu değişmedi.
+- Başlangıç durumu: canlı tur `guvenli` seçilmiş, yeni başlatma/kayıt betikleri yalnız `guvenli` turda sınanmıştı.
+- Ayrıntılı yapılanlar:
+  - Gazebo pencereli tur 2/2 ve alan taraması 2/2 yeni betiklerle geçti. Yedek videolar `prova/w2` ve `prova/w4`.
+  - r5'teki sıkışmayı yeniden üretmek için 8 deneme yapıldı; hepsinde rover hedefe 20–26 s'de ulaştı. Sıkışma, yaklaşırken biriken haritaya bağlı; bu kısa yoldan üretilemiyor. Sunum sonrası düzeltme tam batarya ile sınanacak.
+  - W08 için video ADR taslağı yazıldı: görüntü araç tarafındaki MediaMTX'ten WebRTC ile yer istasyonuna gider. Zeynep'in ekranı değişmez; sözleşme değişmez. Kabul Ocak'ta.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/ADR_TASLAK_VIDEO_W08.md` (yeni), STATUS, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/stuck_probe/`, `~/ika_r18_runs/sunum/batch_w.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok (ADR yalnız öneri).
+- Doğrulama: W 4/4; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: video yayıncısı yazılmadı ve denenmedi (Ocak).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Zeynep ADR taslağının "Açık sorular" bölümüne bakmalı.
+- Açık riskler ve TBD: bu bilgisayarda MediaMTX ve GStreamer RTSP eklentisi kurulu değil; Ocak'ta kurulacak.
+- Sonraki adım: 24–27 Aralık günlük provalar; Ocak: ADR kabulü, yayıncı, RTK ADR'si, sıkışma düzeltmesi.
+
 ## 2026-12-23 09:18 – 11:55 - Canlı tur seçildi (guvenli, 18/18); açılış ve kayıt düzeltildi; Zeynep'in ölçümü yapıldı
 
 - Kayıt durumu: DONE (bu adım); sunum provaları 24–27 Aralık sürecek.
