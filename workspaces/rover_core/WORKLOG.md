@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-23 21:39 – 23:40 - Y ve Z provaları
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Y `batch_y.sh`: y1–y6 `GUI=1 RETRY_WAIT=180 guvenli` 6/6, Nav2 12 s, çukur ≥ 3,87 m, hendek ≥ 3,17 m, en uzun adım 158,6 s. y7–y10 `tarama` `WORLD` verilmeden (varsayılan `plateau`): 1/2, 2/2, 2/2, 2/2; şüpheli küme 0 (sanal hedef yok). y7 `sim.log` 939: ilk "rejected map -> odom correction (0.62 m)"; 959 survey "no valid samples (localization not current), holding position"; 1018 partial.
+- Z `batch_z.sh`: `WORLD=survey tarama` ×4 4/4, Nav2 9–12 s, küme 1/1/1/1, ret 0.
+- Geçen provaların videoları silindi; `prova/y7` saklandı. Kılavuz tablo ve güvenilirlik sayıları güncellendi.
+
 ## 2026-12-23 15:01 – 21:39 - EXP_NAV_081 taslağı; Y serisi; temizlik betiği
 
 - İnsan sorumlu: Oğuzhan Elmas

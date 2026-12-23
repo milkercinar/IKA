@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-23 21:39 – 23:40 - Canlı tur 38/38; gösterim taraması 7/7; bir ayar hatası ve bir bulgu
+
+- Kayıt durumu: DONE (bu adım).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: az sınanmış iki gösterim kipini (Gazebo pencereli tur, alan taraması) sınamak. `SIMULATION_ONLY`, `sim-v0.6`; kod değişmedi.
+- Başlangıç durumu: canlı tur 32/32; Gazebo pencereli tur 2/2; tarama 3/3.
+- Ayrıntılı yapılanlar:
+  - Gazebo pencereli canlı tur 6/6 geçti. Canlı tur toplamı **38/38**.
+  - **Hata:** Oğuzhan Elmas, Y serisindeki 4 tarama provasını kılavuzdaki `WORLD=survey` ayarı olmadan, yanlış dünyada başlattı. Bu 4 prova sayılmadı. Doğru ayarla Z serisi koştu: 4/4, her birinde 1 şüpheli küme. Gösterim taraması toplamı **7/7**.
+  - **Bulgu** (yanlış dünyadaki y7): rover engebeli zeminde bir engele dayandı; paletler kayınca konum tahmini GLIM'den 1,4 m uzaklaştı. Köprü bu büyük düzeltmeyi güvenlik gereği reddetti ve konumu "güncel değil" saydı; tarama durdu, eve dönüş düştü. Güvenlik doğru çalıştı, ama sonrasında toparlanma yok. Sunum sonrası iş; canlı gösterimi etkilemiyor (canlı tarama düz dünyada).
+- Değiştirilen/oluşturulan dosyalar: STATUS, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_y.sh`, `batch_z.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: Y 6/6 (`guvenli`), Z 4/4; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: konum toparlanması düzeltmesi (sunumdan sonra).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 3,9 GB boş).
+- Açık riskler ve TBD: palet kayması sonrası konum toparlanması yok (y7). Disk az.
+- Sonraki adım: 24 Aralık günlük `guvenli` provası; Ocak işleri (EXP_NAV_081, W08, RTK, y7 bulgusu).
+
 ## 2026-12-23 15:01 – 21:39 - Sıkışma deneyi taslağı; Y provaları başladı; disk temizliği betiği hazır
 
 - Kayıt durumu: IN_PROGRESS (Y serisi koşuyor; sonucu sonraki kayıtta).
