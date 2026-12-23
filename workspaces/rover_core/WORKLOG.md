@@ -1,5 +1,11 @@
 # Worklog - Rover Core
 
+## 2026-12-24 01:03 – 02:34 - BB provaları (12/12)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_bb.sh`: bb1–bb8 `GUI=1 RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 12 s; çukur ≥ 3,84 m, hendek ≥ 2,99 m, en uzun adım 154,7 s, 1 s düşüş ≤ 0,05 m; bb1 ve bb4'te birer düzeltme reddi), bb9–bb12 `WORLD=survey tarama` 2/2 ×4 (Nav2 9–12 s, küme 1, ret 0, tarama 240,8–265,0 s). 01:03–02:33. Geçen videolar silindi; kılavuz güncellendi. Disk 3,2 GB boş. `sunum/batch_cc.sh` (ön kayıt 02:33) başladı.
+
 ## 2026-12-24 01:03 – 01:05 - y7 kök nedeni (okuma)
 
 - İnsan sorumlu: Oğuzhan Elmas

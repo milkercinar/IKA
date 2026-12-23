@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 01:03 – 02:34 - Gazebo pencereli provalar ve tarama: 12/12
+
+- Kayıt durumu: DONE (bu adım); CC provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; kod değişmedi.
+- Başlangıç durumu: canlı tur 46/46, gösterim taraması 11/11.
+- Ayrıntılı yapılanlar:
+  - Gazebo penceresi açıkken canlı tur 8/8 geçti; düz dünyada alan taraması 4/4 geçti, her taramada 1 şüpheli küme raporlandı.
+  - Toplam: canlı tur **54/54**, gösterim taraması **15/15**. Hiçbir adımda yeniden deneme gerekmedi; çukura en az 3,84 m, hendeğe en az 2,99 m yaklaşıldı.
+  - Sonraki seri CC (pencere kapalı tur ×8 + tarama ×4) aynı ölçütlerle önceden kaydedilip başlatıldı.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_cc.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: BB 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 3,2 GB boş).
+- Açık riskler ve TBD: disk az; dizüstü uyursa provalar yarıda kalır.
+- Sonraki adım: CC sonucu; 25 Aralık prova seti.
+
 ## 2026-12-24 01:03 – 01:05 - Tarama provasındaki konum kaybının nedeni bulundu (not; kod yok)
 
 - Kayıt durumu: DONE (inceleme); BB provaları koşuyor.
