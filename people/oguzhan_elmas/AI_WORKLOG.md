@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-23 05:55 – 09:19 - Sunum provaları: kısa tur 25'te 23; iki düşüş de çukur reddinden
+
+- Kayıt durumu: IN_PROGRESS (U serisi koşuyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-22): "tamam, sen şimdi tanka kaldığın yerden devam et, benden onay bekeleme ve durma".
+- İstek ve kapsam: 28 Aralık canlı gösteriminin ne kadar güvenilir olduğunu ölçmek ve riski azaltmak. `SIMULATION_ONLY`, `sim-v0.6`; kodda değişiklik yok.
+- Başlangıç durumu: kısa tur 6/6, `GUI=1` 4/4, tarama 2/2, tam tur 8/9.
+- Ayrıntılı yapılanlar:
+  - Arka arkaya iki seri kısa tur koşuldu (6 + 12). Toplam kısa tur: **25 provada 23 başarı**.
+  - **r5:** çukur reddinden sonra rover plato ortasına dönemedi. Haritadaki çukur kenarı dönüşü kesti; bir kaçıştan sonra yerinde kaldı. Hemen gönderilen Eve Dön de düştü. Kılavuzdaki "Eve Dön" adımı bu durumda yetmiyor.
+  - Kodda kaçışın yalnız 120 s tekrarlanmadığı doğrulandı. Kılavuza "en az 3 dakika anlatmaya devam edip yeniden gönder" adımı yazıldı; provada bu durum bir daha çıkmadığı için ölçülemedi.
+  - **s6:** çukur reddinde rover çukur kenarına 0,59 m yaklaştı (provadaki sınır 0,92 m). Düşmedi. Bu turda konum dört kez 0,25 m kadar düzeltildi; bekleme noktası çukur köşesine yakın seçildi.
+  - İki düşüş de çukur reddi adımından çıktı. Bu yüzden çukur reddi olmayan bir canlı tur (ağaç arkası, harita dışı hedef reddi, plato ortası, eve dönüş) 12 kez sınanıyor. 12/12 geçerse canlıda o kullanılacak, çukur reddi yedek videodan gösterilecek.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/` (`tour.py`, `rehearse.sh`, `batch_r.sh`, `batch_s.sh`, `batch_u.sh`, `KILAVUZ.md`).
+- Kararlar ve contract etkisi: kod ve contract değişmedi. Canlı turun seçimi ön kayıtlı kurala bağlandı (U 12/12).
+- Doğrulama: 18 kısa tur provası; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: bekleyip yeniden deneme hiç gerekmediği için ölçülmedi.
+- Git teslimi: bu kayıt `origin/develop`'ta. `main` ve `sim-v0.6` değişmedi.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: çukur reddinde bekleme noktası seçimi ve konum düzeltmeleri çukura fazla yaklaşmaya yol açabiliyor (sunum sonrası incelenecek); disk %99 (6 GB boş).
+- Sonraki adım: U serisinin sonucuna göre canlı turu seçmek; 24–27 Aralık günlük provalar.
+
 ## 2026-12-22 19:42 – 2026-12-23 05:55 - sim-v0.7 çıkmadı; sunum sim-v0.6 ile; provalar geçti, gösterim düzeltildi
 
 - Kayıt durumu: IN_PROGRESS (sunum provaları sürüyor).

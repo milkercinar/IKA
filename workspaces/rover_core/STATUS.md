@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-23 05:55
+Son güncelleme: 2026-12-23 09:19
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,12 @@ Son güncelleme: 2026-12-23 05:55
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-23 09:19):
+  - Gösterim güvenilirliği (`sim-v0.6`, kısa tur): **25 provada 23 başarı** (p1–p6, g1, r1–r6, s1–s12).
+    - r5: çukur reddinden sonra plato ortası ve eve dönüş düştü. Dönüş, haritadaki çukur kenarıyla kesildi; tek kaçış, sonra "not repeated". Hemen gönderilen Eve Dön de düştü.
+    - s6: çukur reddinde rover çukur kenarına 0,59 m yaklaştı (sınır 0,92 m; düşme yok). Bekleme noktası çukur köşesine yakın seçildi; 4 kez yaklaşık 0,25 m kalıcı konum düzeltmesi vardı.
+    - İkisi de çukur reddi adımından. Kaçış kodu tekrarı yalnız 120 s (sim zamanı) engelliyor; kılavuzda canlı kurtarma adımı "en az 3 dk bekle, sonra yeniden gönder" oldu (ölçülmedi).
+  - U serisi (ön kayıt `batch_u.sh` 09:17): çukur reddi olmadan `guvenli` tur (B2, B6 harita dışı red, B7, ev) ×12. 12/12 geçerse canlı tur o olacak, çukur reddi videodan gösterilecek.
 - Güncel (2026-12-23 05:55):
   - **EXP_RELEASE_013 düştü** (`b081c2e`): `slopes` 8/10 ve R 7/12. Diğer bütün ölçütler geçti. Terfi yok; **28 Aralık sunumu `sim-v0.6` ile**. Üç düşüşte de yeni kural tetiklenmedi; düşüşler mevcut koddaki seyrek sıkışmalar (harita engeli dönüşü ve ileri yolu kesiyor, tek kaçıştan sonra "not repeated").
   - Gösterim ağacı `IKA-wt-lock` yeniden `af44364`'te, derlendi.

@@ -1,5 +1,15 @@
 # Worklog - Rover Core
 
+## 2026-12-23 05:55 – 09:19 - Gösterim güvenilirliği: kısa tur 23/25, iki düşüş çukur reddinden
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- r1–r6 (06:34–07:36, `batch_r.sh`): 5×4/4; r5 2/4. B5 duruşu (−26.72, −0.11) p1/g1 ile aynı; B7'de "turn zeroed (mapped obstacle in the turning sweep at (2.4, −4.8))", `escape_backup` bir kez, sonra 3 kez "no progress since the last escape … not repeated"; ev 30 s'de düştü.
+- `escape_back_up.cpp`/`escape_check.hpp`: `repeat_without_progress` yalnız `kRepeatWindowS` (120 s) içinde engelliyor → canlı kurtarma "≥3 dk bekle, yeniden gönder".
+- `tour.py`: `RETRY_WAIT` (başarısız 'reach' bir kez yeniden; PASS yine ilk denemeye göre) ve `guvenli` kipi (B2, B6, B7).
+- s1–s12 (07:38–09:17, `batch_s.sh`, ön kayıt 07:37, RETRY_WAIT=180): 11×4/4; s6 2/4. B5 232 s, "No drivable route", bekleme hedefi harita (4.50, −4.30), `min_pit` 0.59; `lio_map_bridge` 4× "accepting a persistent map -> odom correction" (0.23–0.25 m; diğer koşularda 0–1). B7 `min_pit` 0.85 (çukur yanından başladı). Yeniden deneme hiç gerekmedi.
+- U (09:17–, `batch_u.sh`): `guvenli` ×12, kural 12/12.
+
 ## 2026-12-22 19:42 – 2026-12-23 05:55 - EXP_RELEASE_013 düştü; sunum sim-v0.6; provalar ve gösterim düzeltmeleri
 
 - İnsan sorumlu: Oğuzhan Elmas
