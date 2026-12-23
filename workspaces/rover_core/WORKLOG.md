@@ -1,5 +1,12 @@
 # Worklog - Rover Core
 
+## 2026-12-23 13:01 – 14:13 - Sıkışma adayı dalda; X serisi 12/12
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `IKA-wt-tilt` `feature/escape-repeat-fullpath-081` `02ef4b5`: `escape_check.hpp` `repeat_allowed`/`count_escape`; `escape_back_up.cpp` `<ad>.repeat_without_progress_max` (varsayılan 0 = eski davranış); `nav2_simulation.yaml` `escape_backup_fullpath`/`escape_forward_fullpath` (`repeat_without_progress_max: 2`); `navigate_to_pose.xml` planlayıcı dallarında `full_path` karası, kaçışta `IfThenElse`. Derleme 15,4 s, `test_escape_check` 20/20, XML yapı kontrolü. bt_navigator yüklemesi sınanmadı.
+- X serisi `RETRY_WAIT=180 rehearse.sh xN guvenli` ×12, 12:44–14:12: 12/12 4/4; en yakın çukur 3,80 m, hendek 3,02 m, düşüş ≤0,05 m/s, en uzun adım 160,6 s, `retry` 0. Seri karşılaştırması: U 3,62/2,99, V 3,95/3,05, W 3,91/3,22.
+
 ## 2026-12-23 12:44 – 13:01 - Sıkışma tasarım notu
 
 - İnsan sorumlu: Oğuzhan Elmas

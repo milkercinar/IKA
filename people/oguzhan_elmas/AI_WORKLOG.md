@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-23 12:43 – 14:13 - Canlı tur 32/32; RTK ADR taslağı; sıkışma için tasarım notu ve aday kod (dalda)
+
+- Kayıt durumu: DONE (bu adım); sıkışma adayı Ocak'ta sınanacak.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-23): "tamam durmadan devam et, benden haber bekleme"; RTK/WGS84 için "diğerleri de tamam" (Ocak'ta ADR ile).
+- İstek ve kapsam: canlı turun güvenilirliğini artırmak için ek prova; sunum sonrası işleri (RTK ADR'si, seyrek sıkışma) hazırlamak. `SIMULATION_ONLY`; `develop`'taki rover kodu ve `sim-v0.6` değişmedi.
+- Başlangıç durumu: canlı tur `guvenli` 20/20; sıkışma yeniden üretilememişti; W08 video ADR taslağı yazılmıştı.
+- Ayrıntılı yapılanlar:
+  - **Canlı tur 12 kez daha** (X serisi, önceden yazılan kurallarla): 12/12 geçti. Toplam **32/32**. Rover çukura hiç 3,6 m'den, hendeğe 3,0 m'den fazla yaklaşmadı; hiçbir adımda yeniden deneme gerekmedi.
+  - **RTK ADR taslağı:** yer istasyonuna giden konuma isteğe bağlı bir "GNSS kalitesi" alanı (RTK fixed, float vb.). Harita üzerinde enlem/boylam gösterimi yalnız RTK fixed ve kabul edilmiş georeference varken açılır. Kabul Ocak'ta Zeynep ile.
+  - **Sıkışma tasarım notu:** üç sıkışmada da planlayıcı hedefe tam yol bulmuştu; hendekteki istenen durma davranışında bulamamıştı. Ayrım buradan yapılabilir.
+  - **Aday kod** (ayrı dalda, `develop`'a girmedi): tam yol varken kaçış ilerleme olmasa da en çok 2 kez daha denenir. Birim testleri geçti; simülasyonda henüz denenmedi.
+  - Disk %99 doluydu: geçen provaların videoları silindi; renklendirme kayıtları (49 GB) R17 için korunuyor.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/ADR_TASLAK_RTK_KALITESI.md` (yeni, `dd2774a`), `workspaces/rover_core/TASARIM_SIKISMA_2027-01.md` (yeni, `ff54a8b`), STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Dalda (`02ef4b5`): `rover_navigation` `escape_check.hpp`, `escape_back_up.cpp`, `test_escape_check.cpp`, `nav2_simulation.yaml`, `navigate_to_pose.xml`. Depo dışı: `~/ika_r18_runs/sunum/batch_x.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok. İki ADR de yalnız öneri; aday kod varsayılanda eski davranışı korur ve yalnız ön kayıtlı deney + DECISIONS ekiyle alınabilir. Güvenlik zinciri değişmedi.
+- Doğrulama: X 12/12; aday kodda derleme, `test_escape_check` 20/20, BT XML yapı kontrolü; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: aday kodun simülasyonu (bt_navigator yüklemesi dahil), EXP_NAV_081 ve sürüm regresyonları — sunumdan sonra.
+- Git teslimi: ADR ve not `origin/develop`'ta (`dd2774a`, `ff54a8b`); aday kod `origin/feature/escape-repeat-fullpath-081`; bu kayıt `origin/develop`'ta. `main` ve `sim-v0.6` değişmedi.
+- Handoff ve bağımlılıklar: RTK ADR taslağının açık sorularına Zeynep bakmalı; ROS tarafındaki kalite konusu GNSS sürücüsü seçilince belirlenecek.
+- Açık riskler ve TBD: canlı turda seyrek sıkışma olasılığı sıfır değil (32 turda görülmedi); kurtarma adımları kılavuzda. Disk az (4,4 GB).
+- Sonraki adım: 24–27 Aralık günlük `guvenli` provaları; Ocak: EXP_NAV_081 ön kaydı ve koşusu, W08 yayıncısı, RTK ADR kabulü.
+
 ## 2026-12-23 11:55 – 12:43 - Gösterim kipleri sınandı (4/4); sıkışma sondası; W08 video ADR taslağı
 
 - Kayıt durumu: DONE (bu adım).

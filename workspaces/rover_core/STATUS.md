@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-23 13:01
+Son güncelleme: 2026-12-23 14:13
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-23 13:01
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-23 14:13):
+  - X serisi (ön kayıt `batch_x.sh` 12:44): `guvenli` ×12 → **12/12**. Canlı tur toplamı **32/32** (U 12, V 6, W 2 `GUI=1`, X 12); çukura en yakın 3,6 m, hendeğe 3,0 m, en uzun adım 161 s, yeniden deneme hiç gerekmedi; Nav2 12–15 s, 24/24 kayıt.
+  - Sıkışma düzeltmesi adayı `feature/escape-repeat-fullpath-081` (`02ef4b5`, `origin`'de, `develop`'ta değil): plan hedefe tam yol (GridBased) iken ilerlemesiz kaçış en çok 2 kez daha tekrarlanır (toplam 3 kaçış); yaklaşma planında (hendek) davranış aynı. Birim test 20/20; **simülasyonda koşulmadı**. Ocak: EXP_NAV_081 ön kaydı + DECISIONS eki + tam sürüm listesi. Güvenlik zinciri ve sözleşme değişmedi.
+  - Disk %99 (4,4 GB boş); geçen X provalarının videoları silindi. `color017` (49 GB, R17 bag'leri) korunuyor.
 - Güncel (2026-12-23 13:01):
   - Sunum sonrası sıkışma için tasarım notu [TASARIM_SIKISMA_2027-01.md](TASARIM_SIKISMA_2027-01.md): üç düşüşte de hedefe tam yol vardı (GridBased), hendekte yoktu (GridBasedApproach). İlk aday: ilerlemesiz kaçış tekrarı yalnız tam yol varken, en çok 3. Kod yok.
 - Güncel (2026-12-23 12:44):

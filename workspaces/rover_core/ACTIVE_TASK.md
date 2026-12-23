@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-23 12:41 — W serisi 4/4 (GUI=1 ve tarama yeni betiklerle); sıkışma sondası yeniden üretemedi
+- Son güncelleme: 2026-12-23 14:13 — canlı tur `guvenli` 32/32 (X 12/12); sıkışma adayı `02ef4b5` dalda (sim yok)
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,9 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-23 14:13):
+  - Canlı tur `guvenli` 32/32. Sıkışma adayı `feature/escape-repeat-fullpath-081` `02ef4b5` (birim test 20/20, sim yok).
+  - Sıradaki: 24–27 Aralık günlük `guvenli` provaları (`IKA-wt-lock` `af44364`'te kalır); Ocak: EXP_NAV_081, W08, RTK ADR.
 - Güncel (2026-12-23 11:55):
   - Canlı tur `guvenli` (U 12/12, V 6/6). `start.sh`/`record.sh` düzeltmeleri V'de geçti.
   - Sıradaki: 24–27 Aralık günlük `guvenli` provaları; Ocak: W08 kamera yayıncısı + video ADR, RTK alanı ADR.
