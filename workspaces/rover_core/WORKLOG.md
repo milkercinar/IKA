@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-23 15:01 – 21:39 - EXP_NAV_081 taslağı; Y serisi; temizlik betiği
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `experiments/EXP_NAV_081.md` taslak (aday `02ef4b5`, taban `ff54a8b`; araçlar `nav068/ramp.py`, `nat010/tools/ditch_envelope.sh`, `stuck_probe/run_wt.sh` var).
+- `~/ika_r18_runs/temizle_eski_testler.sh`: 2026-12-21'den eski 245 klasörde (`sunum`, `turan_local`, `stuck_probe` hariç) >1 MB `.db3/.npz/.npy/.ply/.crash`; kuru deneme 14 968 dosya, 72,1 GB ("hayır" → hiçbir şey silinmedi). Betik, sonuç, `.sdf`, `.so`, `.png` kalır.
+- `sunum/batch_y.sh` (ön kayıt 21:38) başladı.
+
 ## 2026-12-23 14:13 – 15:01 - Aday dalın dumanı ve başlangıç kapanı karşılaştırması
 
 - İnsan sorumlu: Oğuzhan Elmas

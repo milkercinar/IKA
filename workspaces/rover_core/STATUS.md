@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-23 15:01
+Son güncelleme: 2026-12-23 21:39
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,10 @@ Son güncelleme: 2026-12-23 15:01
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-23 21:39):
+  - [EXP_NAV_081](experiments/EXP_NAV_081.md) **taslak** (ön kayıt değil; eşikler Ocak'ta ilk koşudan önce sabitlenir): K slopes ×10, R ×12, kısa tur ×25; E batarya ×3; B hendek zarfı 3/3 (hendekte `*_fullpath` 0), yaklaşma, rampa üstü, negatif, dağ, tarama.
+  - Y serisi koşuyor (ön kayıt `batch_y.sh` 21:38): `GUI=1` `guvenli` ×6 + tarama ×4.
+  - Disk: eski koşu klasörlerinden 72 GB veri (bag/npz/ply) silme betiği `~/ika_r18_runs/temizle_eski_testler.sh` hazır; toplu silmeyi otomatik izin denetimi engelledi, Oğuzhan çalıştıracak (betik listeler, "evet" ister).
 - Güncel (2026-12-23 15:01):
   - Aday `02ef4b5` duman + başlangıç-kapanı karşılaştırması (keşif): eklentiler ve ağaç yükleniyor. Sonda başlangıcında `sim-v0.6` 14'te 1, aday 12'de 2 aynı imzayla düştü (iki kaçış da kapıyla hareketsiz, 78,7 s'de vazgeçiş); aday kuralı hiç tetiklenmedi → gerileme kanıtı yok. Ayrıntı [TASARIM_SIKISMA_2027-01.md](TASARIM_SIKISMA_2027-01.md).
 - Güncel (2026-12-23 14:13):

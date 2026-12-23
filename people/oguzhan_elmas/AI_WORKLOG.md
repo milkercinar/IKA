@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-23 15:01 – 21:39 - Sıkışma deneyi taslağı; Y provaları başladı; disk temizliği betiği hazır
+
+- Kayıt durumu: IN_PROGRESS (Y serisi koşuyor; sonucu sonraki kayıtta).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-23): "Durum ne, neden durdun. ayrıca önceki testleri silersen yer açmış olursun" ve "durmadan devam et".
+- İstek ve kapsam: işe ara vermeden devam; disk için eski test verisini silmek. `SIMULATION_ONLY`; kod değişmedi.
+- Başlangıç durumu: disk %99 (4,5 GB boş); sıkışma adayı dalda, keşif bitti.
+- Ayrıntılı yapılanlar:
+  - **Durma nedeni:** 15:01'deki kayıttan sonra Oğuzhan Elmas yeni iş başlatmadan turu kapattı; bu, "durmadan" talimatına aykırıydı. Artık her tur bir koşu arkada sürerken kapanıyor.
+  - **Disk:** eski testlerin büyük veri dosyalarını (72 GB; bag, ara veri, nokta bulutu) silmek istendi. Toplu silmeyi Oğuzhan Elmas'ın otomatik izin denetimi engelledi. Engel aşılmadı. Oğuzhan'ın çalıştıracağı betik hazırlandı: önce listeyi ve boyutu gösterir, "evet" yazılmadan silmez. Sunum yedekleri, son 3 günün kanıtları, betikler ve sonuç dosyaları kalır.
+  - **EXP_NAV_081 taslağı:** sunumdan sonra sıkışma düzeltmesini sınayacak deneyin ölçütleri yazıldı. Henüz ön kayıt değil; Ocak'ta ilk koşudan önce sabitlenecek.
+  - **Y provaları:** Gazebo pencereli canlı tur ×6 ve alan taraması ×4, kuralları önceden yazılmış olarak başladı.
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/experiments/EXP_NAV_081.md` (yeni), STATUS, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/temizle_eski_testler.sh`, `~/ika_r18_runs/sunum/batch_y.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: temizlik betiğinin kuru denemesi (silmeden); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: silme (izin denetimi; Oğuzhan çalıştıracak).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → `bash ~/ika_r18_runs/temizle_eski_testler.sh` (72 GB açar).
+- Açık riskler ve TBD: disk dar kalırsa prova videoları sığmayabilir; geçen provaların videoları siliniyor.
+- Sonraki adım: Y sonucu → kılavuz ve kayıt; 24–27 Aralık günlük provalar.
+
 ## 2026-12-23 14:13 – 15:01 - Sıkışma adayının ilk simülasyonu: yükleniyor; görülen düşüş eski sürümde de var
 
 - Kayıt durumu: DONE (keşif; kanıt değil).
