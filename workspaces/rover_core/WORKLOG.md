@@ -1,6 +1,14 @@
 # Worklog - Rover Core
 
-## 2026-12-23 09:18 – 11:54 - Canlı tur guvenli; açılış ve kayıt düzeltmeleri; Zeynep ölçümü yerelde
+## 2026-12-23 11:55 – 12:41 - W serisi 4/4; sıkışma sondası
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `~/ika_r18_runs/stuck_probe/` (`run.sh`, `goal.py`): `sim-v0.6` `IKA-wt-lock`'tan yalnız çalıştırma, `rough_terrain_textured`, doğuş dünya (−26.72, −0.11) z 1.8, Nav2 `navigate_to_pose` ile B7 dünya (−30, −3). a1–a4 yön 1.70: 4/4 ulaştı 24.6–26.1 s; b yön 0.9/1.2/2.2/2.5: 4/4 ulaştı 19.6–26.1 s; kaçış 0, "not repeated" 0. Yeniden üretilmedi.
+- W (`batch_w.sh`, ön kayıt 12:11): w1, w2 `GUI=1` `guvenli` 4/4; w3, w4 `WORLD=survey` tarama 2/2 (suspected clusters 1). Nav2 12 s, 8/8 kayıt (48–64 MB / 7–9 MB). Yedek video `prova/w2`, `prova/w4`; w1 ve w3 videoları silindi.
+- Önceki kayıttaki 11:54 saati commit saatine (11:55) düzeltildi.
+
+## 2026-12-23 09:18 – 11:55 - Canlı tur guvenli; açılış ve kayıt düzeltmeleri; Zeynep ölçümü yerelde
 
 - İnsan sorumlu: Oğuzhan Elmas
 - Çalışan: Oğuzhan Elmas

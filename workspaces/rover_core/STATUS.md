@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-23 11:54
+Son güncelleme: 2026-12-23 12:41
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,7 +8,10 @@ Son güncelleme: 2026-12-23 11:54
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
-- Güncel (2026-12-23 11:54):
+- Güncel (2026-12-23 12:41):
+  - W serisi (ön kayıt 12:11): yeni `start.sh`/`record.sh` öbür iki kipte de geçti: `GUI=1` `guvenli` 2/2, tarama 2/2 (1 şüpheli küme); Nav2 12 s'de hazır, 8/8 kayıt.
+  - Sıkışma sondası (keşif, kanıt değil): r5'in B5 duruş noktasından boş haritayla başlayan 8 deneme (yön 0.9–2.5 rad) B7'ye 20–26 s'de ulaştı; sıkışma bu yolla yeniden üretilemiyor (B5 yaklaşmasında biriken haritaya bağlı).
+- Güncel (2026-12-23 11:55):
   - **Canlı tur `guvenli`** (ağaç arkası, harita dışı hedef reddi, plato ortası, eve dönüş): U 12/12 (ön kayıtlı kural 12/12 → canlı tur), V 6/6. Çukur reddi yedek videodan (`prova/p6`).
   - Açılış: 7/40 provada `start.sh`'nin `ros2` komut satırı kontrolleri yanıt vermedi (Nav2 12 s'de hazırken ~9 dk bekleme). Kontrol günlük + yer istasyonu yanıtına geçti; V'de 6/6 Nav2 12–15 s, `READY` ~80 s.
   - Kayıt: u12'de RViz kaydı boş (X BadMatch, pencere boyutlanırken başladı). `record.sh` boyut sabitlenmesini bekliyor + bir kez yeniden deniyor; V'de 12/12 kayıt.
