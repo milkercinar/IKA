@@ -373,7 +373,7 @@ behavior_server:
     footprint_topic: local_costmap/published_footprint
     cycle_frequency: 10.0
     # No assisted_teleop: operator teleop enters only /cmd_vel_teleop -> twist_mux.
-    behavior_plugins: [spin, backup, escape_backup, escape_forward, drive_on_heading, wait]
+    behavior_plugins: [spin, backup, escape_backup, escape_forward, escape_backup_fullpath, escape_forward_fullpath, drive_on_heading, wait]
     spin:
       plugin: nav2_behaviors/Spin
     backup:
@@ -389,6 +389,15 @@ behavior_server:
     # forward map gate and front stop zone stay in force.
     escape_forward:
       plugin: rover_navigation/EscapeDriveOnHeading
+    # EXP_NAV_081 candidate (TASARIM_SIKISMA_2027-01.md): the same escapes, allowed to back off (or drive on) again
+    # up to twice in a row without progress. navigate_to_pose.xml calls them only while the planner (GridBased) has
+    # a full path to the goal; with only a nearest-reachable plan (EXP_NAV_077 ditch) the instances above run.
+    escape_backup_fullpath:
+      plugin: rover_navigation/EscapeBackUp
+      repeat_without_progress_max: 2
+    escape_forward_fullpath:
+      plugin: rover_navigation/EscapeDriveOnHeading
+      repeat_without_progress_max: 2
     drive_on_heading:
       plugin: nav2_behaviors/DriveOnHeading
     wait:

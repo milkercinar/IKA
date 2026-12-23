@@ -25,8 +25,16 @@
           <RateController hz="1.0">
             <RecoveryNode number_of_retries="1" name="ComputePathToPose">
               <Fallback name="GoalOrNearestReachable">
-                <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
-                <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBasedApproach"/>
+                <!-- EXP_NAV_081 candidate: remember whether the plan reaches the goal (full_path) or only the nearest
+                     reachable cell; the escape below may repeat without progress only in the first case. -->
+                <Sequence name="FullPath">
+                  <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+                  <SetBlackboard output_key="full_path" value="true"/>
+                </Sequence>
+                <Sequence name="NearestReachable">
+                  <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBasedApproach"/>
+                  <SetBlackboard output_key="full_path" value="false"/>
+                </Sequence>
               </Fallback>
               <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
             </RecoveryNode>
@@ -55,10 +63,22 @@
             <ClearEntireCostmap name="ClearLocalCostmap-Escape" service_name="local_costmap/clear_entirely_local_costmap"/>
             <!-- EXP_NAV_077 (DECISIONS 2026-12-20 "İleri kaçış"): forwards with the same check only when backing is
                  refused (tail at a wall foot, EXP_NAV_076 slopes 9). -->
-            <Fallback name="EscapeBackOrForward">
-              <BackUp server_name="escape_backup" backup_dist="0.30" backup_speed="0.05"/>
-              <DriveOnHeading server_name="escape_forward" dist_to_travel="0.30" speed="0.05" time_allowance="10"/>
-            </Fallback>
+            <!-- EXP_NAV_081 candidate (TASARIM_SIKISMA_2027-01.md): with a full path to the goal the *_fullpath
+                 instances may back off again up to twice without progress (a turn cut by the turning-sweep gate);
+                 with only a nearest-reachable plan (ditch) the EXP_NAV_078 instances: no repeat without progress. -->
+            <IfThenElse name="EscapeByPlan">
+              <BlackboardCheckString value_A="{full_path}" value_B="true" return_on_mismatch="FAILURE">
+                <AlwaysSuccess/>
+              </BlackboardCheckString>
+              <Fallback name="EscapeBackOrForwardFullPath">
+                <BackUp server_name="escape_backup_fullpath" backup_dist="0.30" backup_speed="0.05"/>
+                <DriveOnHeading server_name="escape_forward_fullpath" dist_to_travel="0.30" speed="0.05" time_allowance="10"/>
+              </Fallback>
+              <Fallback name="EscapeBackOrForward">
+                <BackUp server_name="escape_backup" backup_dist="0.30" backup_speed="0.05"/>
+                <DriveOnHeading server_name="escape_forward" dist_to_travel="0.30" speed="0.05" time_allowance="10"/>
+              </Fallback>
+            </IfThenElse>
           </Sequence>
         </RoundRobin>
       </ReactiveFallback>

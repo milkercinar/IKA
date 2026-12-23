@@ -14,6 +14,10 @@
 // No repeat without progress (EXP_NAV_078): both escapes share the pose where the last one that moved ended; a new
 // escape is refused while the rover still stands there (repeat_without_progress in escape_check.hpp).
 //
+// Bounded repeat (EXP_NAV_081 candidate, TASARIM_SIKISMA_2027-01.md): parameter <name>.repeat_without_progress_max
+// (default 0). A second EscapeBackUp instance with a positive value is used by the operator tree only while the planner
+// has a full path to the goal.
+//
 // Escape direction (EXP_NAV_080, DECISIONS 2026-12-20 "İleri Kaçış", 2026-12-22 third addendum): EscapeBackUp gives
 // way to EscapeDriveOnHeading when driving forwards is free and ends farther from the nearest lethal cell than
 // backing would (prefer_forward in escape_check.hpp). A rover facing a pit or ditch edge still backs away.
@@ -63,6 +67,7 @@ struct LastEscape
   bool valid{false};
   Pose2 end{0.0, 0.0, 0.0};
   rclcpp::Time stamp;
+  int repeats{0};  // EXP_NAV_081 candidate: escapes in a row without progress (repeat_allowed)
 };
 
 LastEscape & last_escape()
@@ -82,6 +87,7 @@ public:
   Status onRun(const std::shared_ptr<const typename ActionT::Goal> command) override
   {
     skip_ = false;
+    no_progress_ = false;
     if (command->target.y != 0.0 || command->target.z != 0.0) {
       RCLCPP_INFO(this->logger_, "%s in Y and Z not supported, will only move in X.", name());
       return Status::FAILED;
@@ -104,7 +110,9 @@ public:
       std::lock_guard<std::mutex> lock(last.mutex);
       if (last.valid && last.stamp.get_clock_type() == this->clock_->now().get_clock_type()) {
         const double age = (this->clock_->now() - last.stamp).seconds();
-        if (repeat_without_progress(last.end, age, start_, kRepeatWindowS, kRepeatMinMoveM, kRepeatMinTurnRad)) {
+        no_progress_ =
+          repeat_without_progress(last.end, age, start_, kRepeatWindowS, kRepeatMinMoveM, kRepeatMinTurnRad);
+        if (!repeat_allowed(no_progress_, last.repeats, max_repeats_)) {
           // EXP_NAV_079: SUCCEEDED without moving, not FAILED. A failed recovery ends the whole RecoveryNode
           // (EXP_NAV_078 slopes 2: the goal aborted 7 s after the first escape, 4.98 m from the goal); the
           // remaining recovery rounds (clear, wait, replanning) still run, only the repeated motion is left out.
@@ -123,6 +131,17 @@ public:
       if (forwardOpensSpace(why)) {
         RCLCPP_WARN(this->logger_, "%s: %s - forwards instead", name(), why.c_str());
         return Status::FAILED;
+      }
+    }
+    {
+      // EXP_NAV_081 candidate: counted only when the escape is about to move (not when it gives way forwards).
+      auto & last = last_escape();
+      std::lock_guard<std::mutex> lock(last.mutex);
+      last.repeats = count_escape(no_progress_, last.repeats);
+      if (no_progress_) {
+        RCLCPP_WARN(
+          this->logger_, "%s: no progress since the last escape (rover %.2f, %.2f) - repeat %d of %d (full path"
+          " to the goal)", name(), start_.x, start_.y, last.repeats, max_repeats_);
       }
     }
     return Status::SUCCEEDED;
@@ -216,6 +235,11 @@ protected:
     if (!node) {
       throw std::runtime_error{std::string(name()) + " needs the nav2_util::LifecycleNode behavior_server"};
     }
+    // EXP_NAV_081 candidate: 0 (default) = no repeat without progress, as EXP_NAV_078.
+    const std::string repeat_param = this->behavior_name_ + ".repeat_without_progress_max";
+    nav2_util::declare_parameter_if_not_declared(node, repeat_param, rclcpp::ParameterValue(0));
+    node->get_parameter(repeat_param, max_repeats_);
+    max_repeats_ = std::max(0, max_repeats_);
     std::string costmap_topic, footprint_topic;
     node->get_parameter("costmap_topic", costmap_topic);
     node->get_parameter("footprint_topic", footprint_topic);
@@ -292,6 +316,8 @@ protected:
 
   Pose2 start_{0.0, 0.0, 0.0};
   bool skip_{false};
+  int max_repeats_{0};
+  bool no_progress_{false};
   std::unique_ptr<nav2_costmap_2d::CostmapSubscriber> costmap_sub_;
   std::unique_ptr<nav2_costmap_2d::FootprintSubscriber> footprint_sub_;
 };

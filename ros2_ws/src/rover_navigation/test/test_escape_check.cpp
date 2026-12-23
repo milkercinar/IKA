@@ -135,6 +135,29 @@ TEST(EscapeCheck, NoRepeatWithoutProgress)
   EXPECT_FALSE(repeat_without_progress(end, -1.0, end, 120.0, 0.10, 0.26));
 }
 
+// EXP_NAV_081 candidate: a bounded number of escapes without progress, reset by progress.
+TEST(EscapeCheck, RepeatAllowedIsBoundedAndResetByProgress)
+{
+  using rover_navigation::count_escape;
+  using rover_navigation::repeat_allowed;
+  // Default instance (max 0): as EXP_NAV_078, never a repeat without progress; progress always allowed.
+  EXPECT_FALSE(repeat_allowed(true, 0, 0));
+  EXPECT_TRUE(repeat_allowed(false, 0, 0));
+  EXPECT_TRUE(repeat_allowed(false, 5, 0));
+  // Full-path instance (max 2): two escapes without progress after the first one, then refused.
+  int repeats = count_escape(false, 7);
+  EXPECT_EQ(repeats, 0);
+  EXPECT_TRUE(repeat_allowed(true, repeats, 2));
+  repeats = count_escape(true, repeats);
+  EXPECT_TRUE(repeat_allowed(true, repeats, 2));
+  repeats = count_escape(true, repeats);
+  EXPECT_EQ(repeats, 2);
+  EXPECT_FALSE(repeat_allowed(true, repeats, 2));
+  // The rover made progress: allowed, and the count starts again.
+  EXPECT_TRUE(repeat_allowed(false, repeats, 2));
+  EXPECT_EQ(count_escape(false, repeats), 0);
+}
+
 // EXP_NAV_079: the padded footprint of the local costmap (published_footprint, padding 0.10 m).
 std::vector<geometry_msgs::msg::Point> padded_footprint()
 {

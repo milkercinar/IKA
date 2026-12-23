@@ -156,6 +156,23 @@ inline bool repeat_without_progress(
   return moved < min_move_m && turned < min_turn_rad;
 }
 
+// EXP_NAV_081 candidate (TASARIM_SIKISMA_2027-01.md): may an escape instance move although the rover made no
+// progress since the last escape? `repeats` counts the escapes made in a row without progress. With `max_repeats` 0
+// (the default, every instance before EXP_NAV_081) nothing changes: no repeat without progress. The operator tree
+// uses instances with max_repeats > 0 only while the planner has a full path to the goal, so the rover backs off
+// again when the path exists but cannot be driven (a turn cut by the turning-sweep gate: slopes 8, ramp P4, demo
+// rehearsal r5), not when there is no path at all (EXP_NAV_077 ditch: nearest reachable point).
+inline bool repeat_allowed(bool no_progress, int repeats, int max_repeats)
+{
+  return !no_progress || repeats < max_repeats;
+}
+
+// The count after an escape that actually starts moving: one more without progress, or 0 after progress.
+inline int count_escape(bool no_progress, int repeats)
+{
+  return no_progress ? repeats + 1 : 0;
+}
+
 // Distance from (x, y) to the convex polygon; 0 inside or on it.
 inline double polygon_distance(const std::vector<geometry_msgs::msg::Point> & polygon, double x, double y)
 {
