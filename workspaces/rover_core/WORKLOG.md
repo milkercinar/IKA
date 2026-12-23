@@ -1,6 +1,19 @@
 # Worklog - Rover Core
 
-## 2026-12-22 14:16–19:42 - EXP_NAV_080 geçti; develop 280f7fd; EXP_RELEASE_013 başladı
+## 2026-12-22 19:42 – 2026-12-23 05:55 - EXP_RELEASE_013 düştü; sunum sim-v0.6; provalar ve gösterim düzeltmeleri
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- v11 (19:41–05:02): aşama 1 `slopes` 8/10, öbürleri 10/10; aşama 2 20/20; aşama 3 `negative` 10/10, `survey_lidar` 10/10, `survey` 2/2, `ditch` zarfı 3/3 (8.02/7.65/7.62), `hazard_approach` 5/5, `ramp_over` 2/2, `grass`, `nav_escape` 2/2; GS backend; E geçti; R 7/12 + ev; doğal 1/4.
+  - `slopes` 4: e) 5.14 m (kuzeydoğu köşe). `slopes` 8: b) 15° tepesinde dönüş "turning sweep" ile kesildi, tek kaçış, "not repeated".
+  - R: P4 rampa altı (−8.81, −0.22), "collision ahead" + "not repeated"; G5/P5/G6/P6 aynı noktadan düştü; ev 40 s'de geçti.
+  - "forwards instead": batarya c3 1 (0.00 → 0.27 m), `natural hills` 1; düşen koşularda 0.
+- Sonuç `b081c2e`. Terfi yok.
+- `IKA-wt-lock` → `af44364`; ilk derleme disk dolu ("Aygıt üzerinde boş yer yok") düştü. Scratchpad'deki 12-13 klasörleri (t2build, t2install, bi, nat*, w1body) ve `~/.ros/log` içinde 2 günden eski 117168 dosya silindi. Yeniden derleme tamam; kurulu `libescape_back_up_behavior.so` içinde "forwards instead" yok.
+- Provalar: p3 4/4 (GS sayfası boş: Chrome `__NV_PRIME_RENDER_OFFLOAD`/`__GLX_VENDOR_LIBRARY_NAME` devralıyordu → ANGLE "Invalid visual ID"; GS kaydı 0 bayt: tek sayılı yükseklik → x264 açılmadı). p4 4/4 (düzeltmelerle). t1 tarama 2/2 (4,5 dk, 1 küme). p5 4/4 (Chrome x=2038 ekran dışı → X BadMatch). p6 4/4 (son düzen). g1 `GUI=1` 4/4.
+- `sunum/start.sh`: `env -u` ile Chrome, `--force-device-scale-factor=0.7 --window-size=1286,1500 --window-position=1016,0`, RViz büyütme kaldırma, `xdotool windowmove`. `record.sh`: `videocrop` ile çift boyut.
+
+19:42 - EXP_NAV_080 geçti; develop 280f7fd; EXP_RELEASE_013 başladı
 
 - İnsan sorumlu: Oğuzhan Elmas
 - Çalışan: Oğuzhan Elmas

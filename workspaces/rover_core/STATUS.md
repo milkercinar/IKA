@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-22 19:42
+Son güncelleme: 2026-12-23 05:55
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,12 @@ Son güncelleme: 2026-12-22 19:42
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-23 05:55):
+  - **EXP_RELEASE_013 düştü** (`b081c2e`): `slopes` 8/10 ve R 7/12. Diğer bütün ölçütler geçti. Terfi yok; **28 Aralık sunumu `sim-v0.6` ile**. Üç düşüşte de yeni kural tetiklenmedi; düşüşler mevcut koddaki seyrek sıkışmalar (harita engeli dönüşü ve ileri yolu kesiyor, tek kaçıştan sonra "not repeated").
+  - Gösterim ağacı `IKA-wt-lock` yeniden `af44364`'te, derlendi.
+  - Disk %100 doldu: eski geçici klasörler (~2,2 GB) ve 2 günden eski ROS günlükleri silindi; 3.2 GB boş.
+  - Provalar (`sim-v0.6`): kısa tur p3–p6 4/4, `GUI=1` g1 4/4, tarama t1 2/2.
+  - Gösterim düzeltmeleri: Chrome Gazebo'nun NVIDIA değişkenleri olmadan açılıyor (WebGL boş sayfa nedeni buydu); 0.7 ölçek; pencereler ekranın içinde; kayıt tek sayılı boyutta kırpıyor.
 - Güncel (2026-12-22 19:42):
   - **EXP_NAV_080 geçti ve `develop`'a girdi** (merge `280f7fd`, sonuç `8c8d716`):
     - P kanıt değil (`sim-v0.6` sondada da 2/2). Aday 3/3.

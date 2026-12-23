@@ -4,6 +4,33 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-22 19:42 – 2026-12-23 05:55 - sim-v0.7 çıkmadı; sunum sim-v0.6 ile; provalar geçti, gösterim düzeltildi
+
+- Kayıt durumu: IN_PROGRESS (sunum provaları sürüyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-22): "tamam, sen şimdi tanka kaldığın yerden devam et, benden onay bekeleme ve durma".
+- İstek ve kapsam: 28 Aralık sunumu için kesin çalışan gösterim. `SIMULATION_ONLY`.
+- Başlangıç durumu: EXP_RELEASE_013 (`sim-v0.7` adayı) koşuyordu.
+- Ayrıntılı yapılanlar:
+  - **Sürüm koşusu düştü:** eğim 8/10 (en az 9 gerekir) ve rampa sondası 7/12 (12 gerekir). Diğer bütün ölçütler geçti. `sim-v0.7` çıkmadı; **sunum `sim-v0.6` ile yapılacak.**
+    - Üç düşüşte de yeni kural devreye girmedi. Hepsi aynı türden: harita bir hücreyi yanlışlıkla engel gösteriyor, dönüş ve ileri yol kesiliyor, tek kaçıştan sonra araç yerinde kalıyor. Bu `sim-v0.6`'da da olabilir; düzeltmesi sunumdan sonra.
+  - **Disk tamamen doldu**, derleme yarıda kaldı. Kendi eski geçici klasörlerim ve 2 günden eski ROS günlükleri silindi; 3.2 GB boş.
+  - **Gösterim düzeltmeleri** (makineye özgü `~/ika_r18_runs/sunum/`):
+    - Yer istasyonu sayfasının boş kalmasının asıl nedeni bulundu: Chrome, Gazebo için konan NVIDIA değişkenlerini devralıyordu. Artık onlarsız açılıyor.
+    - Yer istasyonu 0.7 ölçekte; harita ve görev komutları aynı ekranda.
+    - İki pencere kaydı düzgün.
+  - **Provalar:** kısa tur 4 prova daha, hepsi 4/4 (toplam 6/6). Gazebo penceresi açıkken 4/4. Alan taraması 2/2.
+  - Kılavuza "rover takılırsa" adımları eklendi.
+- Değiştirilen/oluşturulan dosyalar: `EXP_RELEASE_013.md` (sonuç), `SUNUM_2026-12-28.md`, STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/` (`start.sh`, `record.sh`, `KILAVUZ.md`, `prova/p3–p6, g1, t1`).
+- Kararlar ve contract etkisi: ön kayıttaki kural uygulandı (düştü → terfi yok, `sim-v0.6`). ROS/MQTT contract değişmedi.
+- Doğrulama: EXP_RELEASE_013 tam liste; 6 prova; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: `tam` tur provası (sırada).
+- Git teslimi: `b081c2e` ve bu kayıt `origin/develop`'ta. `main` ve `sim-v0.6` değişmedi.
+- Handoff ve bağımlılıklar: Zeynep için not: yer istasyonu ön yüzü WebGL yoksa tamamen boş kalıyor; 3B bulut bileşenine hata koruması önerilir.
+- Açık riskler ve TBD: canlı gösterimde seyrek sıkışma (rampa geçişlerinde ~50'de 1); disk %99.
+- Sonraki adım: `tam` tur provası, 24–27 Aralık arası günlük provalar; sunumdan sonra sıkışma düzeltmesi.
+
 ## 2026-12-22 14:16–19:42 - Koridor düzeltmesi geçti ve alındı; sim-v0.7 sürüm koşusu başladı
 
 - Kayıt durumu: IN_PROGRESS (EXP_RELEASE_013 koşuyor).
