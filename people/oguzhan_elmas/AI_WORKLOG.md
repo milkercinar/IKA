@@ -4,6 +4,29 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-23 14:13 – 15:01 - Sıkışma adayının ilk simülasyonu: yükleniyor; görülen düşüş eski sürümde de var
+
+- Kayıt durumu: DONE (keşif; kanıt değil).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "tamam durmadan devam et, benden haber bekleme".
+- İstek ve kapsam: sunum sonrası sıkışma adayının (`02ef4b5`) simülasyonda en azından yüklendiğini görmek. `SIMULATION_ONLY`; sunum sürümü (`IKA-wt-lock`, `sim-v0.6`) yalnız çalıştırıldı, değişmedi.
+- Başlangıç durumu: aday dalda, yalnız birim testli.
+- Ayrıntılı yapılanlar:
+  - Aday ağaç ve yeni kaçış eklentileri hatasız yüklendi.
+  - Aynı başlangıçtan (çukur kenarı, boş harita) aday 12 denemede 10, eski sürüm 14 denemede 13 kez hedefe vardı.
+  - Üç düşüş birebir aynı: rover başlarken dönemiyor, geri gidemiyor (arkası henüz görülmemiş), ileri gidemiyor (önde çukur); 79 s sonra vazgeçiyor. Bu kapan sunum sürümünde de var; adayın yeni kuralı bu denemelerde hiç devreye girmedi. Yani gerileme kanıtı yok.
+  - Öğrenilen: aday, iki yönün de kapalı olduğu durumu çözmez. Tasarım notuna eklendi; Ocak deneyinde ayrıca raporlanacak.
+  - Sunuma etkisi yok: canlı tur bu başlangıçtan geçmiyor (32/32).
+- Değiştirilen/oluşturulan dosyalar: `workspaces/rover_core/TASARIM_SIKISMA_2027-01.md` (ek bölüm), STATUS, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/stuck_probe/run_wt.sh`, `chain_cmp.sh`, `chain_alt.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: 26 keşif denemesi (yukarıda); doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: EXP_NAV_081 (ön kayıt yok), tam batarya ve sürüm regresyonları — Ocak.
+- Git teslimi: bu kayıt `origin/develop`'ta; aday kod yine yalnız `origin/feature/escape-repeat-fullpath-081`.
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: "iki yönü de kapalı" kapan için çözüm seçilmedi (bekleme ya da arka zemini görme).
+- Sonraki adım: 24–27 Aralık günlük `guvenli` provaları; Ocak'ta EXP_NAV_081 ön kaydı.
+
 ## 2026-12-23 12:43 – 14:13 - Canlı tur 32/32; RTK ADR taslağı; sıkışma için tasarım notu ve aday kod (dalda)
 
 - Kayıt durumu: DONE (bu adım); sıkışma adayı Ocak'ta sınanacak.

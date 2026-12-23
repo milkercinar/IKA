@@ -1,5 +1,12 @@
 # Worklog - Rover Core
 
+## 2026-12-23 14:13 – 15:01 - Aday dalın dumanı ve başlangıç kapanı karşılaştırması
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `~/ika_r18_runs/stuck_probe/run_wt.sh` (ağaç `WT` ile seçilir; satırda `fullpath`/`bterr` sayıları), `chain_cmp.sh`, `chain_alt.sh`. Hepsi `rough_terrain_textured`, dünya (−26.72, −0.11) z 1.8, yön 1.70, hedef B7.
+- Aday (`IKA-wt-tilt` `02ef4b5`): fp 1/2, fq 3/4, alc 6/6 → 10/12. Eski (`IKA-wt-lock` `af44364`): a 4/4 (önceki), ol 4/4, alo 5/6 → 13/14. Düşüşler fp2, fq1, alo2: "turn zeroed (0.6, −0.7)", `escape_backup*` "reverse zeroed (unobserved ground behind)" süre aşımı, `escape_forward*` "forward zeroed (mapped hazard ahead at (1.0, 0.8))" süre aşımı, ×2, `Goal failed` 78,7–79,2 s. Süre aşımı `remember` çağırmaz → ikinci çift eski kodda da koşar; "full path to the goal" satırı hiç yok.
+
 ## 2026-12-23 13:01 – 14:13 - Sıkışma adayı dalda; X serisi 12/12
 
 - İnsan sorumlu: Oğuzhan Elmas
