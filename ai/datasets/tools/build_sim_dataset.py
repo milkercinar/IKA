@@ -180,11 +180,12 @@ def sun_direction(config: dict, pool: str, chunk: int) -> tuple[float, float, fl
             round(-math.sin(elevation), 4), round(math.degrees(elevation), 1))
 
 
-def compose_world(config: dict, classes: dict, models: list[dict], sun: tuple, out: Path) -> list[str]:
-    text = (ROOT / config["world"]["sdf"]).read_text(encoding="utf-8")
+def compose_world(config: dict, classes: dict, models: list[dict], sun: tuple, out: Path, base_text: str | None = None) -> list[str]:
+    # base_text: another background world (dataset_v0.3 natural terrains); default the canonical world.
+    text = base_text if base_text is not None else (ROOT / config["world"]["sdf"]).read_text(encoding="utf-8")
     text, count = re.subn(r"<direction>[^<]*</direction>", f"<direction>{sun[0]} {sun[1]} {sun[2]}</direction>", text, count=1)
     if count != 1:
-        raise SystemExit("could not find the sun <direction> in the canonical world")
+        raise SystemExit("could not find the sun <direction> in the background world")
     camera = yaml.safe_load((ROOT / config["camera"]["sensor_models"]).read_text(encoding="utf-8"))["camera_front"]
     optics = (f"<horizontal_fov>{camera['horizontal_fov_rad']}</horizontal_fov><image><width>{camera['width_px']}</width>"
               f"<height>{camera['height_px']}</height></image><clip><near>{camera['clip']['near_m']}</near>"
@@ -401,7 +402,8 @@ def render(config_path: Path, preview: bool, only_pool: str | None) -> None:
 
 # ----------------------------------------------------------------------------- assemble
 
-def assemble(config_path: Path) -> None:
+def assemble(config_path: Path, plan_fn=None, render_inputs=None) -> None:
+    """plan_fn/render_inputs: overrides for build_natural_dataset.py (dataset_v0.3); defaults are dataset_v0.2."""
     config, classes = load(config_path)
     definition = config_path.parent
     root = data_root()
@@ -411,7 +413,7 @@ def assemble(config_path: Path) -> None:
         for line in path.read_text(encoding="utf-8").splitlines():
             record = json.loads(line)
             records[record["sample_id"]] = record
-    plan = scene_plan(config)
+    plan = (plan_fn or scene_plan)(config)
     missing = [s["sample_id"] for s in plan if s["sample_id"] not in records]
     if missing:
         raise SystemExit(f"{len(missing)} planned scenes not rendered yet, e.g. {missing[:3]}")
@@ -454,6 +456,7 @@ def assemble(config_path: Path) -> None:
                          "width": record["width"], "height": record["height"], "license_id": license_id,
                          "license_name": licenses[license_id], "coco_url": "", "flickr_url": "",
                          **{f"boxes_{n}": counts[n] for n in names.values()},
+                         **({"terrain": record["terrain"]} if "terrain" in record else {}),
                          "chunk": record["chunk"], "attempt": record["attempt"], "sun_elevation_deg": record["sun"]["elevation_deg"],
                          "camera_x": camera["x"], "camera_y": camera["y"], "camera_yaw_rad": camera["yaw"],
                          "objects": ";".join(f"{o['model']}@{o['distance_m']}m" for o in record["objects"])})
@@ -466,7 +469,7 @@ def assemble(config_path: Path) -> None:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    stats["render_inputs"] = {
+    stats["render_inputs"] = render_inputs(config) if render_inputs else {
         "world_sdf_sha256": sha256_file(ROOT / config["world"]["sdf"]),
         "terrain_config_sha256": sha256_file(ROOT / config["world"]["terrain_config"]),
         "sensor_models_sha256": sha256_file(ROOT / config["camera"]["sensor_models"]),
