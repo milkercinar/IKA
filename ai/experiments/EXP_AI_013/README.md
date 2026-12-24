@@ -1,6 +1,6 @@
 # EXP_AI_013 — RF-DETR-N re-fine-tune with dataset_v0.3 (natural terrain): backpack and tree trunks
 
-Status: PRE-REGISTERED. The rules below are committed and pushed before the full dataset render, the baseline measurement on dataset_v0.3 and training. Results are appended below them; the rules are not edited afterwards.
+Status: COMPLETED — **negative.** Rules 1, 2 and 5 failed; the deployed model (`rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2`) stays. Rules 6–9 were not run, as pre-registered. The rules were committed and pushed in `c43f923` (2026-12-14 20:54 +03), before the full render, the baseline measurement and training, and were not edited afterwards.
 
 ## Question
 
@@ -72,3 +72,61 @@ Decision:
 
 - 2026-12-14: full render 1500 images (exit 0); `assemble` and `validate_dataset.py` passed. Test boxes: person 313, backpack 212, car 123, truck 68. Mix: train 4000 images / 16,112 boxes, valid 600 ([mix_manifest.json](mix_manifest.json)).
 - 2026-12-14: a first training start was stopped by hand after epoch 0 (the laptop had to be shut down). It is not used; the run is restarted from scratch with the same settings.
+- 2026-12-15: the restart was cut off before epoch 0 finished (the laptop was shut down; no checkpoint). Not used.
+- 2026-12-24 18:25–19:16 +03: the run used here, clean checkout `0d3a940` ([run_config.json](run_config.json)), peak VRAM 2698 MB. Epoch 0 ran on battery (GPU power-capped, 18 min); the charger was connected before epoch 1 (≈4.7 min per epoch afterwards). This changes speed only, not the computation. Best mixed-valid epoch 8 (EMA mAP50:95 0.699). Candidate `checkpoint_best_total.pth` sha256 `4bb3e267818febb9…` (outside Git).
+
+## Results
+
+Offline evaluation, `eval_candidates_coco.py --backend rfdetr`, same env (`exp_ai_003`), test splits. Baseline = EXP_AI_008 checkpoint (sha256 `1b21e3a6…`); it reproduces its EXP_AI_008 numbers on v0.2 (0.6808) and v0.1 (0.3908). Files: `metrics_{base,cand}_v0.{3,2,1}-test.json`.
+
+| # | Rule | Baseline | Candidate | Δ | Required | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | v0.3 test backpack AP | 0.6681 | 0.7100 | +0.042 | ≥ +0.10 | **fail** |
+| 2 | v0.3 test AP | 0.6920 | 0.6570 | −0.035 | ≥ +0.03 | **fail** |
+| 3 | v0.3 test person AP | 0.6389 | 0.6491 | +0.010 | ≥ −0.02 | pass |
+| 4 | v0.2 test AP | 0.6808 | 0.6853 | +0.005 | ≥ −0.02 | pass |
+| 5 | v0.1 test AP | 0.3908 | 0.3812 | −0.010 | ≥ 0.3844 (fixed floor) | **fail** |
+
+Per-class AP:
+
+| Test | Model | person | car | truck | backpack |
+| --- | --- | --- | --- | --- | --- |
+| v0.3 (natural, held-out terrain + models) | baseline | 0.639 | 0.788 | 0.673 | 0.668 |
+| v0.3 | candidate | 0.649 | 0.746 | **0.523** | 0.710 |
+| v0.2 (flat field) | baseline | 0.570 | 0.812 | 0.629 | 0.712 |
+| v0.2 | candidate | 0.582 | 0.784 | 0.637 | 0.738 |
+| v0.1 (photos) | baseline | 0.541 | 0.396 | 0.395 | 0.232 |
+| v0.1 | candidate | 0.537 | 0.386 | 0.380 | 0.222 |
+
+## Decision
+
+Per the pre-registered rule, the deployed model stays and the result is recorded as negative. No ONNX export, threshold change, live run or model card was made. The candidate checkpoint is kept outside Git only for reference.
+
+## Diagnosis (information, after the results; not a rule)
+
+Precision/recall at the deployed threshold 0.40 on the v0.3 test (`operating_point.py`, IoU 0.5; `metrics_operating_point_{base,cand}_v0.3_test.json`):
+
+| Class | Baseline TP / FP / FN | Candidate TP / FP / FN |
+| --- | --- | --- |
+| person | 274 / 38 / 39 | 280 / 33 / 33 |
+| car | 105 / 21 / 18 | 100 / 32 / 23 |
+| truck | 45 / 15 / 23 | 44 / **41** / 24 |
+| backpack | 177 / 8 / 35 (recall 0.83) | 191 / 6 / 21 (recall 0.90) |
+
+Backpack recall at 0.40 per test region: baseline hills 53/62, rocky 65/78, forest 59/72; candidate 58/62, 70/78, 63/72.
+
+What this shows:
+
+- The candidate did what the data was for (more backpacks found at 0.40, slightly fewer person false alarms), but it pays with many more `truck` false alarms on natural terrain (FP 15 → 41) and a small drop on photos. The pre-registered rules weigh exactly these, so the candidate is not deployed.
+- The deployed model already finds 83 % of backpacks on 300 held-out natural-terrain images (hills 85 %, forest 82 %). EXP_AI_012's 0 % on hills and forest came from one fixed backpack pose per terrain (scores 0.21/0.23). It is therefore a hard case for that pose and distance, not a general failure on natural terrain. EXP_AI_012's result stands as measured; this only bounds how far it generalises.
+- Tree-trunk false alarms are not measured by this offline test as such (trees are unlabelled background, so a trunk taken for a person counts as a person FP; person FP fell 38 → 33).
+
+## Limitations
+
+- One training run and one seed; the EXP_AI_008 recipe was reused untuned.
+- Natural-terrain test: 3 regions, test-pool models (1 car, 2 truck models), simulation only. No real camera.
+- The diagnosis was chosen after the results and is not a decision input.
+
+## Next (owner decision)
+
+Not started without a decision. Options: (a) freeze W10 with the deployed model and this negative result recorded; (b) a new pre-registered experiment (for example fine-tuning from the deployed checkpoint, or fewer vehicles on steep ground) — after the freeze.

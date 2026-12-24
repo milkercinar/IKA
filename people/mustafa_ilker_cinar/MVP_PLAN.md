@@ -1,6 +1,6 @@
 # Mustafa İlker Çınar — MVP Planı
 
-Current MVP: I22
+Current MVP: I19
 Son güncelleme: 2026-10-21
 Çalışma modu: `SIMULATION_PRIMARY_PHYSICAL_PREINTEGRATION`; Jetson reported-present/unverified, cameras/LiDAR/detector absent ([CURRENT_HARDWARE_STATE.md](../../docs/03_hardware/CURRENT_HARDWARE_STATE.md))
 
@@ -24,6 +24,7 @@ Ortak kurallar: her iki kişi diğerinin PR'ını review eder; `docker/Dockerfil
 - 2026-11-05 — İlker onayıyla ("senin dediğin sırada devam edelim", EXP_AI_007 sonrası öneri): yeni I8 `dataset_v0.2` ile fine-tune (`EXP_AI_008`) I6'dan önce çalışır; eğitim GPU'da arka planda sürerken I6 için yalnız okuma/araştırma yapılır, I8 kapanınca I6 IN_PROGRESS olur. Kabul kriterleri eğitimden önce `EXP_AI_008` içinde sabitlendi.
 - 2026-11-07 — İlker onayıyla ("senin dediğin gibi devam edelim", I8 sonrası öneri): yeni I9 fine-tune modelinin node'a dağıtımı (ONNX + eşdeğerlik + model kartı ile sınıf eşleme + val'de eşik) I6'dan önce; I6 kararı (yalnız renkli noktalar `x,y,z,rgb`) korunur.
 - 2026-11-25 — İlker onayıyla ("senin dediğin sıradan devam edelim"; önerilen sıra: PR'lar, rehber, W05): yeni I10, `deadlines.pdf` AI W05 hedefi "renkli bulut ve görsel tespiti aynı 3B sahnede tutarlılık açısından ölç" (`EXP_FUSION_002`). Yalnız ölçüm; tespit konumunu yayınlamak ADR/şema değişikliği gerektirdiği için kapsam dışı (HANDOFF ile öneri). C2 NEXT olarak kalır.
+- 2026-12-24 — I22 DONE (olumsuz, `EXP_AI_013`): dağıtılmış model W10'a girer. Sıradaki I19 W10 dondurma (31 Aralık). Yeni bir eğitim denemesi ancak İlker'in kararıyla ve dondurmadan sonra.
 - 2026-12-14 — İlker kararı "Önce yeniden eğitim": I22 IN_PROGRESS (`dataset_v0.3` + `EXP_AI_013`), bitince I20 Faz 0, sonra W10.
 - 2026-12-14 — İlker onayıyla ("dediğin sırada yap": önce doğal arazide ölçüm, sonra zemin türü, sonra W10): I21 `EXP_AI_012` eklendi ve aynı gün DONE. Ön kayıtlı karar kuralı gereği I22 (yeniden eğitim) TODO olarak önerildi; başlatma İlker'in kararında.
 - 2026-12-14 — İlker onayıyla (AskUserQuestion: "Araştırmayla başla (Önerilen)"): yeni I20, Rover Core'un 2026-12-04 "algı yönü" isteğine yanıt. Bu dönem yalnız offline araştırma (lisans, GOOSE, ön kayıtlı temel ölçüm); ROS entegrasyonu Ocak'ta ADR ile. W10 (I19) önceliği değişmez.
@@ -71,7 +72,7 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 | I19 | W10 dondurma (31 Aralık): model kartı, veri sürümleri, rapor, demo komutları | NEXT | I17 | `deadlines.pdf` AI W10 |
 | I20 | Kameradan zemin türü araştırması (ot/toprak/taş/su-çamur), Faz 0 offline | TODO | I9 | Rover Core 2026-12-04 isteği; `docs/06_ai_perception/TERRAIN_CLASS_RESEARCH.md`; ön kayıtlı `EXP_AI_011` |
 | I21 | Doğal arazi + dokulu zemin ölçümü (`EXP_AI_012`) | DONE | I9 | Kişi 3/3 arazide %100; çanta tepeler/orman %0; ormanda ağaç gövdesi alarmları |
-| I22 | `dataset_v0.3` doğal arazi render'ları + yeniden fine-tune (çanta, ağaç gövdesi negatifleri) | IN_PROGRESS | I21 | İlker 2026-12-14: önce I22 (31 Aralık dondurulan modele girsin), sonra I20; `EXP_AI_013` ön kaydı |
+| I22 | `dataset_v0.3` doğal arazi render'ları + yeniden fine-tune (çanta, ağaç gövdesi negatifleri) | DONE | I21 | `EXP_AI_013` olumsuz (kural 1, 2, 5 kaldı): dağıtılmış model kalır; aday çantada daha iyi ama kamyon yanlış alarmı arttı |
 | I12 | Hayvan sınıfları (ör. `dog`), İlker'in ileride kararıyla | TODO | I11 | Ekip kararı + Zeynep sınıf listesi; `dataset_v0.3`; yeniden fine-tune ve ölçüm |
 | I7 | Jetson ONNX/TensorRT ölçümü | GATED | Jetson doğrulanmış (carrier/JetPack/güç/soğutma) | Raporlanan Orin NX doğrulanmadan başlamaz |
 | C1 | Baran ile iş bölümü onayı | DONE | — | Baran B hattını kabul etti veya değişiklik önerdi; kayıt güncellendi |
@@ -308,14 +309,14 @@ Durumlar: `DONE`, `IN_PROGRESS`, `NEXT`, `TODO`, `BLOCKED`, `GATED`.
 
 ### I22 — `dataset_v0.3` doğal arazi + yeniden fine-tune
 
-- Durum: IN_PROGRESS
+- Durum: DONE
 - Bağımlılık: I21.
 - Kapsam: EXP_AI_012 karar kuralı: dokulu doğal arazide çanta ve ağaç gövdesi negatifleri içeren render'lar, yeniden fine-tune, ön kayıtlı ölçüm. Eşik ayarı değil.
 - Kabul kriterleri:
   - [x] İlker'in başlama kararı ve önceliği: 2026-12-14 "Önce yeniden eğitim" (I22 → I20 → W10).
-  - [ ] `dataset_v0.3` (1500 render, araziye göre ayrık test) ve `EXP_AI_013` ön kaydı push'landı.
-  - [ ] EXP_AI_013 kuralları 1–5 (çevrimdışı) ve 6–9 (dağıtım, canlı doğal arazi) raporlandı; geçerse `ai-models-v2`.
-- Son oturum: 2026-12-14 `AI-DATASET-003` (AI_WORKLOG).
+  - [x] `dataset_v0.3` (1500 render, araziye göre ayrık test) ve `EXP_AI_013` ön kaydı push'landı (`c43f923`).
+  - [x] EXP_AI_013 kuralları 1–5 raporlandı: 1, 2, 5 kaldı → olumsuz; 6–9 ön kayıt gereği koşulmadı; `ai-models-v2` yok.
+- Son oturum: 2026-12-24 `AI-DATASET-003` (AI_WORKLOG).
 
 ### I7 — Jetson ONNX/TensorRT ölçümü
 

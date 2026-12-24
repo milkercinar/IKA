@@ -1,6 +1,12 @@
 # Worklog - AI / Perception
 
 
+
+## 2026-12-24 - AI-DATASET-003 `EXP_AI_013` sonucu: olumsuz, dağıtılmış model kalır (MVP I22 DONE)
+
+- Aday (v0.3+v0.2+v0.1 karışımı, 10 dönem): v0.3 çanta AP 0.668→0.710 (+0.10 gerekiyordu), v0.3 AP 0.692→0.657, v0.1 0.381 (taban 0.384). Kişi ve v0.2 geçti. Kurallar 6–9 koşulmadı.
+- Teşhis: kamyon yanlış alarmı 15→41; dağıtılmış model doğal arazi testinde çantaların %83'ünü buluyor (EXP_AI_012'deki %0 tek pozun zorluğu).
+
 ## 2026-12-14 - AI-DATASET-003 `dataset_v0.3` doğal arazi + `EXP_AI_013` ön kaydı (MVP I22, devam ediyor)
 
 - `ai/datasets/tools/build_natural_dataset.py` (yeni) ve `build_sim_dataset.py` geriye uyumlu açılımı; `dataset_v0.3` config: araziye ve model havuzuna göre ayrık test (hills, rocky, orman batı).

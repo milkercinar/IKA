@@ -1,6 +1,6 @@
 # Status - AI / Perception
 
-Son güncelleme: 2026-11-27
+Son güncelleme: 2026-12-24
 
 - Ana sorumlular: Mustafa İlker Çınar + Baran Azabağaoğlu
 - Genel durum: IN_PROGRESS. Hat I (İlker): yazılım takvimine göre W05'te; tespit, renkli bulut, tespit konumu ve hareket halinde ölçüm simde tamam (I0–I11, I14, I15); model dağıtımı (I13) ve W08/W09 canlı zinciri tamamlandı. Hat B (Baran): B1 merge edildi, B3 `EXP_GROUND_001` PR #19 review düzeltmeleri tamamlandı ve merge'e hazır.
@@ -22,6 +22,8 @@ Son güncelleme: 2026-11-27
   - AI-GSSAMPLE-001 (I11): Ground Station örnek paketi `ai/samples/ground_station_v0.1`, PR #28.
   - AI-PROBE-001: oyuncak köpek modeli 228/228 karede `person` (keşif), PR #29.
   - AI-MODELDIST-001 (I13): `ai/tools/fetch_models.sh` + `ai/models/README.md`, PR #30; Release yüklemesi Oğuzhan onayında.
+  - AI-NATTERRAIN-001 (I21): `EXP_AI_012` doğal arazide kişi %100; çanta tepeler/orman tek pozda %0; ormanda ağaç gövdesi alarmları (PR #70).
+  - AI-DATASET-003 (I22): `dataset_v0.3` doğal arazi (1500 render) ve `EXP_AI_013` yeniden eğitim **olumsuz** (kural 1, 2, 5 kaldı; kamyon yanlış alarmı arttı): dağıtılmış model kalır. Dağıtılmış model doğal arazi testinde çantaların %83'ünü buluyor.
   - AI-MOTION-001 (I14): `EXP_FUSION_003` hareket halinde; düz sürüş 0.27/0.54 m/s'de tespit, konum ve renklendirme statikle aynı (21 hedefin 20'si), PR #31.
   - AI-TURNING-001 (I15): `EXP_FUSION_004` dönüşte renklendirme %99.5 (ölçüldü, geçti); sayılan 18 yanlış alarmın hepsi kenarda yarım görünen gerçek nesne (tanım hatası, F1 kaldı); test kararsızlığının kök sebebi (DDS grafında kalan uç nokta) bulunup giderildi.
   - AI-GROUND-001 (B1): Baran Azabağaoğlu Hat B'yi açtı. `ground_anomaly_dataset_v0.1` spesifikasyonu, veri şeması, hedef tipleri, metrik tanımları, `build_ground_anomaly_dataset.py` ve `validate_ground_dataset.py` tamamlandı. PR #11 develop dalına merge edildi (`90ec6a8`).

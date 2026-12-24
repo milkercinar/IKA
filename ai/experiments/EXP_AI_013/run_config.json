@@ -1,0 +1,101 @@
+{
+  "experiment": "EXP_AI_013",
+  "run": "nano_e10_b4x4",
+  "started_utc": "2026-12-24T15:25:12+00:00",
+  "dataset_version": "dataset_v0.3",
+  "variant": "nano",
+  "train_kwargs": {
+    "dataset_dir": "/data/ika/experiments/EXP_AI_013/rfdetr_mix",
+    "output_dir": "/data/ika/experiments/EXP_AI_013/nano_e10_b4x4",
+    "epochs": 10,
+    "batch_size": 4,
+    "grad_accum_steps": 4,
+    "lr": 0.0001,
+    "lr_encoder": 0.00015,
+    "num_workers": 2,
+    "seed": 20261021
+  },
+  "layout_manifest": {
+    "spec": "ai/experiments/EXP_AI_013/mix.yaml",
+    "seed": 20261105,
+    "folders": {
+      "train": {
+        "parts": [
+          {
+            "dataset": "dataset_v0.3",
+            "split": "train",
+            "images": 1000,
+            "annotation_sha256": "ff11b78f62bc8f0e47db68ade72dea15f87dd07cb2a92f49968e3fd700d373e8"
+          },
+          {
+            "dataset": "dataset_v0.2",
+            "split": "train",
+            "images": 1000,
+            "annotation_sha256": "34207f6803a8ab07f02108fdc78082eb15817a0a6d5feb84b73d5ba1c14620aa"
+          },
+          {
+            "dataset": "dataset_v0.1",
+            "split": "train",
+            "images": 2000,
+            "annotation_sha256": "464cecdaf3bccf10ad87ce93fe2af626529252ee395ddbf71d44e791b645f430"
+          }
+        ],
+        "images": 4000,
+        "annotations": 16112,
+        "annotations_sha256": "333c9fb5cbd8cfeea5e81e35374e15273b89005e04f5f6bff526741d12ab88f6"
+      },
+      "valid": {
+        "parts": [
+          {
+            "dataset": "dataset_v0.3",
+            "split": "val",
+            "images": 200,
+            "annotation_sha256": "38dbf1d7725753e1ae7cace57053a711808929c2005da73f2a063790019edcef"
+          },
+          {
+            "dataset": "dataset_v0.2",
+            "split": "val",
+            "images": 200,
+            "annotation_sha256": "13ff624d6ee8aa52e6002a645f21bcb8ece98c0a88e94bedc9b9ad4163e1a873"
+          },
+          {
+            "dataset": "dataset_v0.1",
+            "split": "val",
+            "images": 200,
+            "annotation_sha256": "5f603d4f7a8151147df8750a624bbd039ad1f121ff713c13aa4fd831207380c4"
+          }
+        ],
+        "images": 600,
+        "annotations": 2045,
+        "annotations_sha256": "b51ab48228ff45f856b6a5c6844cd14af0525c028412795dcb11f0cad2a3e719"
+      },
+      "test": {
+        "parts": [
+          {
+            "dataset": "dataset_v0.3",
+            "split": "test",
+            "images": 300,
+            "annotation_sha256": "05dd982d05f7e162dcc605bc4036d62431b5eb92df75e82cd384d77edbbc4c72"
+          }
+        ],
+        "images": 300,
+        "annotations": 716,
+        "annotations_sha256": "03a8de0c994ef725316c840d6ee7b8078f3bc9b8ed79a73267cfdbad248f27ba"
+      }
+    }
+  },
+  "versions": {
+    "python": "3.10.12",
+    "torch": "2.14.1+cu130",
+    "rfdetr": "1.11.2"
+  },
+  "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "git": {
+    "commit": "0d3a940ecddac2daa53b61e7c30fd89f3878e4d4",
+    "branch": "feature/ai-dataset-v0.3-natural",
+    "dirty": false
+  },
+  "hardware": "none",
+  "finished_utc": "2026-12-24T16:16:22+00:00",
+  "peak_vram_mb": 2697.6
+}

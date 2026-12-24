@@ -4,23 +4,23 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
-## 2026-12-14 21:50 +03 — AI-DATASET-003 — `dataset_v0.3` doğal arazi veri seti ve `EXP_AI_013` ön kaydı (MVP I22)
+## 2026-12-24 19:50 +03 — AI-DATASET-003 — `dataset_v0.3` doğal arazi + `EXP_AI_013` yeniden eğitim: olumsuz, dağıtılmış model kalır (MVP I22)
 
-- Kayıt durumu: IN_PROGRESS
+- Kayıt durumu: COMPLETED
 - İnsan sahibi: Mustafa İlker Çınar
-- İşi yapan: Mustafa İlker Çınar. İlker EXP_AI_012 sonrası "Önce yeniden eğitim (Önerilen)" seçeneğini seçti.
+- İşi yapan: Mustafa İlker Çınar. İlker EXP_AI_012 sonrası "Önce yeniden eğitim (Önerilen)" seçti; 12-15 ve 12-24'te "kaldığın yerden devam et" dedi.
 - Kişinin bu görevdeki rolü: owner
-- İstek ve kapsam: Doğal arazide çanta kaçırma ve ağaç gövdesi alarmlarını yeni eğitim verisiyle düzeltmek. Düzelirse model 31 Aralık dondurmasına girer; sonra I20.
+- İstek ve kapsam: Doğal arazide çanta kaçırma ve ağaç gövdesi alarmlarını yeni eğitim verisiyle düzeltmek; geçerse 31 Aralık dondurulan modele girecekti.
 - Başlangıç durumu: `origin/develop` `e5b7aaf`; branch PR #70'in (EXP_AI_012) üstünde.
-- Ayrıntılı yapılanlar: (1) `build_natural_dataset.py`: Rover Core'un üretecini değiştirmeden çalıştırır; kamera yükseklik ızgarasında, eğime göre yatık; kişiler dik, araç/çanta zemin düzlemine yatık; ağaç/kaya etiketsiz. (2) `build_sim_dataset.py` geriye uyumlu küçük açılım (başka arka plan dünyası, plan/render girdisi parametresi, `terrain` sütunu); v0.2 davranışı aynı. (3) `dataset_v0.3` config: test arazileri hills, rocky, orman batı yarısı (EXP_AI_012 sahneleri burada) ve yalnız test modelleri; eğitim diğer 7 arazi + orman doğu yarısı. (4) Kuru çalıştırma 1500 sahne; önizleme 22 kare/55 kutu: nesneler zeminde, etiketler doğru; güneş işaret çizimi bulundu ve gizlendi. (5) `EXP_AI_013` ön kaydı: 9 kural (çevrimdışı 1–5, dağıtım 6–9), `c43f923` 20:54. (6) Tam render 1500 kare (EXIT 0, ~17 dk); assemble + `validate_dataset.py` geçti (test kutuları: kişi 313, çanta 212, araba 123, kamyon 68). (7) Eğitim karışımı: 4000 eğitim / 600 doğrulama. (8) Eğitim başladı; İlker bilgisayarı kapatacağı için 1. dönemden sonra durduruldu (yarım koşu kullanılmayacak; aynı ayarlarla baştan koşulacak).
-- Değiştirilen/oluşturulan dosyalar: `ai/datasets/tools/{build_natural_dataset.py,build_sim_dataset.py}`, `ai/datasets/dataset_v0.3/{README.md,build_config.yaml,splits/*,metadata/*}`, `ai/experiments/EXP_AI_013/{README.md,mix.yaml,mix_manifest.json}`. Repo dışı: `~/ika_data/datasets/dataset_v0.3/`, `~/ika_data/experiments/EXP_AI_013/rfdetr_mix/`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`, `workspaces/ai_perception/{ACTIVE_TASK,WORKLOG}.md`.
-- Kararlar ve contract etkisi: none (geçerse yalnız model kartı sürüm etiketleri).
-- Doğrulama: kuru çalıştırma, önizleme, veri seti validatörü, repo validatörleri.
-- Çalıştırılmayanlar: tam eğitim, baseline ve aday ölçümü, ONNX, canlı tekrar.
-- Git teslimi: Branch `feature/ai-dataset-v0.3-natural`, ön kayıt commit'i push'landı; PR sonuçlarla açılacak.
-- Handoff ve bağımlılıklar: PR #70 önce merge edilmeli (bu branch onun üstünde).
-- Açık riskler ve TBD: tek eğitim koşusu; doğal arazide kamyon az; simülasyon, gerçek kamera kanıtı değil.
-- Sonraki adım: eğitimi baştan başlat (`docker run ... ika-dev-ai` + `-v ~/ika_data/weights/rfdetr:/tmp/.roboflow/models`, `--shm-size 2g`; komut ACTIVE_TASK'ta, ~45 dk) → baseline/aday ölçümü (kurallar 1–5) → geçerse 6–9.
+- Ayrıntılı yapılanlar: (1) `build_natural_dataset.py`: Rover Core'un üretecini değiştirmeden çalıştırır; kamera yükseklik ızgarasında ve eğime göre yatık; kişiler dik, araç/çanta zemin düzlemine yatık; ağaç/kaya etiketsiz. (2) `build_sim_dataset.py` geriye uyumlu açılım (v0.2 davranışı aynı). (3) `dataset_v0.3`: test = hills, rocky, orman batı yarısı + yalnız test modelleri. (4) Kuru çalıştırma + 22 karelik önizleme; güneş işaret çizimi bulundu ve gizlendi. (5) Ön kayıt `c43f923` (12-14 20:54). (6) Tam render 1500 kare, validatör geçti. (7) Eğitim iki kez bilgisayar kapanınca yarıda kaldı (kullanılmadı); 12-24 temiz koşu `0d3a940` (1. dönem pilde yavaş, sonra şarjda). (8) Baseline ve aday 3 test setinde. (9) Kurallar 1 (çanta AP +0.042 < +0.10), 2 (v0.3 AP −0.035), 5 (v0.1 0.381 < 0.384) kaldı; 3 ve 4 geçti → olumsuz; 6–9 koşulmadı. (10) Teşhis (bilgi): aday çanta duyarlılığı 0.83→0.90 ama kamyon yanlış alarmı 15→41; dağıtılmış model 300 doğal arazi test karesinde çantaların %83'ünü zaten buluyor, EXP_AI_012'deki %0 tek pozun zorluğu. (11) Rapor §3.7, sunum satırı; plan I22 DONE, Current MVP I19.
+- Değiştirilen/oluşturulan dosyalar: `ai/datasets/tools/{build_natural_dataset.py,build_sim_dataset.py}`, `ai/datasets/dataset_v0.3/**`, `ai/experiments/EXP_AI_013/**` (README, mix, manifest, run_config, metrics_*), `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`. Repo dışı: `~/ika_data/datasets/dataset_v0.3/`, `~/ika_data/experiments/EXP_AI_013*`.
+- Kararlar ve contract etkisi: none. Dağıtılmış model ve eşik değişmedi.
+- Doğrulama: veri seti validatörü; 6 çevrimdışı ölçüm; repo validatörleri.
+- Çalıştırılmayanlar: ONNX, eşik, canlı doğal arazi tekrarı, düğüm testi (ön kayıt gereği, kurallar 1–5 kalınca).
+- Git teslimi: Branch `feature/ai-dataset-v0.3-natural`; `develop`a PR (PR #70'in üstünde; önce #70 merge edilmeli).
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: tek eğitim koşusu; simülasyon; köpek hâlâ kişi olarak görülüyor (I12; Zeynep "Köpek" etiketini ekledi).
+- Sonraki adım: I19 W10 dondurma (31 Aralık) dağıtılmış modelle; yeni eğitim denemesi ancak İlker'in kararıyla, dondurmadan sonra.
 
 ## 2026-12-14 21:15 +03 — AI-NATTERRAIN-001 — Dedektör Oğuzhan'ın doğal arazilerinde (`EXP_AI_012`, MVP I21)
 
