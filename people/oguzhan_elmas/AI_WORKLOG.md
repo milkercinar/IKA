@@ -4,6 +4,31 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 06:26 – 14:15 - Bir prova 7 saat takıldı: nedeni bulundu, başlatma kendini denetler oldu
+
+- Kayıt durumu: IN_PROGRESS (düzeltmeler GG serisinde sınanıyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimatlar (2026-12-24): "durum ne" ve "durup durma, durursan sebebini çözüp devam et".
+- İstek ve kapsam: takılmanın nedenini bulup düzeltmek ve provalara devam etmek. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi, yalnız depo dışı sunum betikleri.
+- Başlangıç durumu: FF serisi kapatma beklemesi düzeltmesini sınıyordu.
+- Ayrıntılı yapılanlar:
+  - Kapatma beklemesi düzeltmesi çalıştı: ilk 3 provada Gazebo 1–8 s'de kapandı, başlatma reddi olmadı, üçü de geçti.
+  - 4. prova 06:54'ten 14:11'e kadar takılı kaldı. Gazebo pencereliyken geç yanıt verdi, rover dünyaya hiç eklenmedi. Başlatma betiği bunu denetlemediği için "hazır" dedi; tur betiği roverin konumunu sonsuza dek bekledi ve süre sınırı onu kapatamadı.
+  - **Oğuzhan Elmas'ın hatası:** bekleyici yalnız "seri bitti" satırını izliyordu, takılmayı yakalamadı; Oğuzhan sorunca fark edildi. Bekleyici artık 50 dakika ilerleme olmazsa ve disk azalırsa da haber veriyor. Bu ders kalıcı belleğe yazıldı.
+  - Düzeltmeler: başlatma artık roverin eklendiğini ve Nav2'nin hazır olduğunu denetliyor, olmazsa her şeyi kapatıp kendiliğinden bir kez yeniden başlıyor. Tur betiği roveri 3 dakikada göremezse çıkıyor, asılı tur 30 saniyede zorla kapatılıyor. Kılavuza ne görüleceği yazıldı.
+  - Takılan provanın 1,6 GB'lık videosu disk dolmasın diye silindi (disk 1 GB'a inmişti); günlükler kanıt olarak duruyor.
+  - Düzeltmeleri sınayan GG serisi (Gazebo pencereli 12 prova) önceden kaydedilip başlatıldı.
+  - Önceki kayıttaki FF ön kayıt saati 06:26 yazılmıştı, doğrusu 06:25; bu commit'te düzeltildi.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/start.sh`, `tour.py`, `rehearse.sh`, `batch_gg.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok (robot kodu, güvenlik zinciri ve sözleşme değişmedi).
+- Doğrulama: FF 3/3 başlayan geçti; betik sözdizimi denetimleri; yeni denetim desenleri eski günlüklerde doğru sonuç verdi; doğrulayıcılar 6/6. Kendini yeniden başlatma henüz canlı tetiklenmedi.
+- Çalıştırılmayanlar: ff5–ff12 (yerine GG).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 2,5 GB boş).
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı sürüyor (düzeltme belirtiyi yakalıyor, nedeni değil). Sunumda Gazebo penceresiz başlatmak daha güvenli olabilir; GG sonucuna göre önerilecek.
+- Sonraki adım: GG sonucu.
+
 ## 2026-12-24 05:24 – 06:26 - Provada başlatma sorunu bulundu ve sunum betiği düzeltildi
 
 - Kayıt durumu: IN_PROGRESS (düzeltme FF serisinde sınanıyor).

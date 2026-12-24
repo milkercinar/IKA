@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-24 06:26 – 14:15 - FF: ff4 takılması; başlatma öz denetimi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- FF: ff1 (06:33) ff2 (06:41) ff3 (06:49) `GUI=1 guvenli` 4/4; `stop.log` "gazebo gone after 1/6/8 s". ff4 `start.log`: "nav2 active after 240 s" (döngü sonu, "Managed nodes are active" yok), READY 06:54:22. `sim.log` 311: `[spawn_rover]: Request to create entity from service [/world/ika_survey_field/create] timed out..`, 326: "OK creation of entity." (aynı ms; araç zaman aşımından sonra da yazıyor). 4 sanal hedefte de aynı. 53 184 satır controller "Invalid frame ID odom". `tour.log`: 07:34 `ExternalShutdownException` (ana iş parçacığı `while state["truth"] is None` döngüsünde). 14:11 `kill 927472` (batch), `kill -KILL 945573` (tour.py); `rehearse.sh` temizledi, `stop.sh` "gazebo gone after 1 s". Videolar 1,04 + 0,58 GB silindi (`ffmpeg` yok, kırpılamadı); günlükler duruyor.
+- Plato dünyasının SDF adı da `ika_survey_field` (dünya uyuşmazlığı yok).
+- `start.sh`: başlatmadan sonra en çok 120 s `spawn_rover` sonucu beklenir; zaman aşımı satırı → `fail_start` (günlüğü `log/sim_startfail_*.log`'a kopyala, `stop.sh`, `START_ATTEMPT=2 exec bash "$0"`; ikinci başarısızlıkta çık). Nav2 240 s'de etkin değilse aynı yol. `tour.py`: 180 s gerçek konum yoksa "NO_GROUND_TRUTH … TOUR_DONE 0/0 FAIL", `os._exit(2)`. `rehearse.sh`: `timeout -k 30 2400`. Yedekler scratchpad'de; `bash -n`, `py_compile` geçti; desenler ff3 (zaman aşımı 0) ve ff4 (1) günlüklerinde doğrulandı.
+- `sunum/batch_gg.sh` (ön kayıt 14:14) başladı; bekleyici bitiş + 50 dk ilerlemesizlik + disk < 600 MB.
+
 ## 2026-12-24 05:24 – 06:26 - EE provaları: 4 başlatma reddi; sunum betiği düzeltmesi
 
 - İnsan sorumlu: Oğuzhan Elmas
@@ -7,7 +16,7 @@
 - `sunum/batch_ee.sh`: ee1, ee3, ee6, ee7 `GUI=1 guvenli` 4/4 (Nav2 12–15 s; çukur ≥ 3,96 m, hendek ≥ 3,19 m, en uzun adım 156,8 s, ret 0); ee9–ee12 `GUI=1 WORLD=survey tarama` 2/2 (küme 1, ret 0, tarama 250,0–289,3 s). ee2 (05:32:10), ee4 (05:40:19), ee5 (05:40:27), ee8 (05:55:57): `start.log` = "a Gazebo is already running - stop it first" (`start.sh` 15. satır `pgrep` denetimi). Önceki provaların `stop.log`'unda her seferinde "KILL sim" (INT 8 s'de yetmiyor). Diğer serilerin günlüklerinde "start failed" 0.
 - `stop.sh`: `docker rm` sonrasına en çok 30 s bekleme döngüsü (`pgrep` ile algılama; ilk turda kalan süreçleri "still running:" ile yazar; sonunda "gazebo gone after N s" ya da WARNING). `start.sh`: denetimden önce 20 s bekleme. Yedekler scratchpad'de. `bash -n` geçti.
 - Disk: 1,1 GB'a indi; büyüyen dosya bu sohbetin oturum kaydı (~600 MB). EE videoları silindi → 2,7 GB. FF betiği geçen provanın videolarını hemen siliyor.
-- `sunum/batch_ff.sh` (ön kayıt 06:26) başladı.
+- `sunum/batch_ff.sh` (ön kayıt 06:25; ilk yazımda 06:26 yanlıştı) başladı.
 
 ## 2026-12-24 03:58 – 05:24 - DD provaları (12/12)
 
