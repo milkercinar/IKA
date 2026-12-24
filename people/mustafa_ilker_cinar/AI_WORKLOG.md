@@ -19,8 +19,9 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 - Çalıştırılmayanlar: pencereli `demo_perception.sh` (Gazebo GUI/RViz) dondurmada yeniden koşulmadı; Jetson; gerçek kamera.
 - Git teslimi: Branch `feature/ai-i19-w10-freeze`; `develop`a PR.
 - Handoff ve bağımlılıklar: yok. İsteğe bağlı: dondurma noktasına `ai-w10-freeze` etiketi (İlker'in onayıyla).
-- Açık riskler ve TBD: köpek sınıfı yok (Zeynep'in "Köpek" etiketi var, model köpeği kişi görüyor); renkli bulut aktarımı TBD.
-- Sonraki adım: İlker PR'ı merge eder; Ocak: I20 zemin türü; I12 hayvan sınıfları kararı.
+- Ek (İlker "köpeği kaldır ya zeynep de kaldırsın"): I12 plandan çıkarıldı; Zeynep'e "Köpek" etiketini kaldırma isteği (`workspaces/ai_perception/HANDOFF.md` 2026-12-24); dondurma belgesindeki sınır cümlesi güncellendi.
+- Açık riskler ve TBD: tanınmayan dik nesne `person` görülebilir (bilinen sınır); renkli bulut aktarımı TBD.
+- Sonraki adım: İlker PR'ı merge eder ve Zeynep'e mesajı iletir; Ocak: I20 zemin türü.
 
 ## 2026-12-24 19:50 +03 — AI-DATASET-003 — `dataset_v0.3` doğal arazi + `EXP_AI_013` yeniden eğitim: olumsuz, dağıtılmış model kalır (MVP I22)
 
