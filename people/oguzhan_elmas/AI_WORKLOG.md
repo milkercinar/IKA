@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 17:12 – 19:13 - Tur yeniden başlatmadan ikinci kez gösterilebiliyor (6/6)
+
+- Kayıt durumu: DONE (bu adım); JJ provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-24): "tamam durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi.
+- Başlangıç durumu: penceresiz düzen 12/12 doğrulanmıştı; aynı oturumda ikinci tur hiç sınanmamıştı.
+- Ayrıntılı yapılanlar:
+  - Seyirci turu tekrar görmek isterse: sistem kapatılıp açılmadan ikinci tur 6 provanın 6'sında geçti. İkinci turda rover çukur ve hendekten ilk turdaki kadar uzak durdu, hedeflere aynı yakınlıkta vardı. Kılavuza komutuyla birlikte eklendi.
+  - Toplam: canlı tur **109/109** (başlayan), gösterim taraması **37/37**.
+  - Yeni soru sınanıyor: sistem konuşmadan önce açılıp tur 30 dakika sonra koşulursa sorun olur mu? 4 prova bunu deniyor; 4/4 olursa kılavuza "30 dakika önceden açılabilir" yazılacak, olmazsa "gösterimden hemen önce açın".
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `sunum/KILAVUZ.md`, yeni `sunum/rehearse_idle.sh`, `sunum/batch_jj.sh`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: II 12/12; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yok (bu adım için).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; Gazebo penceresi kararı (öneri: kapalı); 26–27 Aralık'ta kılavuzla kendi provası.
+- Açık riskler ve TBD: Gazebo pencereliyken açılış yavaşlığı çözülmedi (yakalanıp yeniden başlatılıyor).
+- Sonraki adım: JJ sonucu; kod dondurma bu akşam, sonra yalnız prova.
+
 ## 2026-12-24 15:47 – 17:12 - Penceresiz provalar 12/12; "turu ikinci kez gösterme" sınanıyor
 
 - Kayıt durumu: DONE (bu adım); II provaları koşuyor.

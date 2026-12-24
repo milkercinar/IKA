@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-24 17:12 – 19:13 - II: aynı oturumda iki tur 6/6; JJ ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ii.sh` (ön kayıt 17:11): ii1–ii6 `rehearse2.sh` (20 s ara, ikinci tur `prova/iiN/tur2`) iki tur da 4/4; ii7–ii10 `RETRY_WAIT=180 guvenli` 4/4; ii11–ii12 `WORLD=survey tarama` 2/2 (küme 1, ret 0). İlk turlar: çukur ≥ 3,80 m, hendek ≥ 3,07 m, en uzun adım 148,8 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,40 m. İkinci turlar: çukur ≥ 3,94 m, hendek ≥ 3,06 m, en uzun adım 142,8 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,36 m. Yeniden deneme 0, "restarting once" yok, Gazebo kapanışı 1 s. 17:11–19:11.
+- Kılavuz: turu tekrar gösterme maddesi (`tour.py … canli2 guvenli`), ii satırı, 109/109.
+- Yeni depo dışı `sunum/rehearse_idle.sh` (READY sonrası `IDLE` s bekleme, öncesi/sonrası `free -m`). `sunum/batch_jj.sh` (ön kayıt 19:12) başladı; bekleyici bitiş, 50 dk ilerlemesizlik ve disk < 600 MB'ı izliyor.
+
 ## 2026-12-24 15:47 – 17:12 - HH 12/12 penceresiz; II ön kaydı
 
 - İnsan sorumlu: Oğuzhan Elmas
