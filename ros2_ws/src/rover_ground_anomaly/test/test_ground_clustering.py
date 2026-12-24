@@ -113,3 +113,38 @@ def test_incremental_tracker_consolidates_adjacent_lanes():
     assert confirmed[0].observation_count == 8
     assert abs(confirmed[0].y_m - 7.00) < 0.02
 
+
+def test_b6_classifier_separates_strong_inert_from_flat_nuisance(tmp_path=None):
+    """Pure-NumPy B6 classifier fits, scores in [0, 1], and round-trips through JSON."""
+    import tempfile
+    import numpy as np
+    from rover_ground_anomaly.ground_classifier import GroundAnomalyClassifier, extract_cluster_features
+
+    clusterer = SpatialTemporalClusterer(eps_m=0.45, min_samples=4, min_uncertainty_m=0.20)
+    # Synthetic strong localized inert cluster vs flat low-amplitude nuisance cluster
+    inert_obs = [_reading(1.0 + 0.03 * i, 1.0, 0.45 + 0.12 * i, ts=i) for i in range(5)]
+    nuisance_obs = [_reading(5.0 + 0.05 * i, 5.0, 0.32 + 0.01 * i, ts=20 + i) for i in range(5)]
+    c_inert = clusterer.cluster(inert_obs, "t")[0]
+    c_nuis = clusterer.cluster(nuisance_obs, "t")[0]
+
+    X = np.vstack([
+        extract_cluster_features(c_inert),
+        extract_cluster_features(c_inert),
+        extract_cluster_features(c_nuis),
+        extract_cluster_features(c_nuis),
+    ])
+    y = np.array([1.0, 1.0, 0.0, 0.0])
+    clf = GroundAnomalyClassifier().fit(X, y, l2_reg=0.1, lr=0.2, epochs=500)
+
+    p_inert = clf.score_cluster(c_inert)
+    p_nuis = clf.score_cluster(c_nuis)
+    assert 0.0 <= p_nuis < 0.5 < p_inert <= 1.0
+
+    with tempfile.TemporaryDirectory() as td:
+        model_path = Path(td) / "model.json"
+        clf.save(model_path)
+        loaded = GroundAnomalyClassifier.load(model_path)
+        assert abs(loaded.score_cluster(c_inert) - p_inert) < 1e-4
+        assert abs(loaded.score_cluster(c_nuis) - p_nuis) < 1e-4
+
+
