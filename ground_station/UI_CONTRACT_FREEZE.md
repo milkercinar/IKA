@@ -92,6 +92,10 @@ changes, so the change has to be written down here in the same PR.
   `animal`, own colour). `class_id` is free text in `perception/detections` 1.0.0, so the schema and MQTT
   1.2.0 are unchanged; the AI team adds the class to its model.
 
+- **GS-DOG-LABEL-REMOVE-001 (2026-12-24):** screen only. The AI team dropped the `dog` class from its plan
+  (`workspaces/ai_perception/HANDOFF.md`, 2026-12-24), so the "Köpek" label is removed. A `dog` id would
+  again show as "dog (tanımsız sınıf)". Schema and MQTT unchanged.
+
 ## Not frozen (still TBD, outside the Ground Station)
 
 Physical Gateway address, broker auth/TLS deployment, physical `ROVER_ID`, `VIDEO_TRANSPORT`
