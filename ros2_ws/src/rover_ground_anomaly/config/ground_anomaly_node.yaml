@@ -8,6 +8,7 @@ perception_ground_anomaly:
     eps_m: 0.45
     min_samples: 4
     min_uncertainty_m: 0.20
+    merge_radius_m: 0.55
     tf_wait_timeout_s: 0.5
     max_pending_readings: 200
     drain_period_s: 0.02

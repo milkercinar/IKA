@@ -15,6 +15,28 @@
 - Aday (v0.3+v0.2+v0.1 karışımı, 10 dönem): v0.3 çanta AP 0.668→0.710 (+0.10 gerekiyordu), v0.3 AP 0.692→0.657, v0.1 0.381 (taban 0.384). Kişi ve v0.2 geçti. Kurallar 6–9 koşulmadı.
 - Teşhis: kamyon yanlış alarmı 15→41; dağıtılmış model doğal arazi testinde çantaların %83'ünü buluyor (EXP_AI_012'deki %0 tek pozun zorluğu).
 
+## 2026-12-20 - AI-GROUND-004 Çoklu Şerit Mükerrer Küme Birleştirme (`EXP_GROUND_002`)
+
+- İnsan sorumlu: Baran Azabağaoğlu
+- Çalışan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Görev: `AI-GROUND-004`, branch `feature/ai-ground-anomaly-consolidation` (PR #47 üzerine)
+- Yapılanlar:
+  - PR #47'ye İlker için güncelleme ve yeniden inceleme yorumu bırakıldı.
+  - `merge_radius_m` yalnız `val` splitinde `{0.0, 0.50, 0.55, 0.60, 0.65, 0.70}` aralığında tarandı ve `0.55 m` (`0.50 m` şerit aralığı + `0.05 m` pay) seçildi (test'e hiç bakılmadan).
+  - `rover_ground_anomaly/ground_clustering.py` içinde `IncrementalAnomalyTracker` (daha eski `anomaly_id`'yi koruyarak birleştirme) ve `SpatialTemporalClusterer` güncellendi; `ground_anomaly_node.py` ve `ground_anomaly_node.yaml`'a `merge_radius_m: 0.55` parametresi eklendi.
+  - `test/test_ground_clustering.py` içine `test_incremental_tracker_consolidates_adjacent_lanes` birim testi eklendi (4/4 geçti).
+  - `ai/eval/eval_ground_anomaly_baseline.py`'ye `--merge-radius` argümanı eklendi ve `ai/experiments/EXP_GROUND_002/` üretildi.
+- Doğrulama (actually run):
+  - `test_ground_clustering.py` (4/4) ve `py_compile` geçti.
+  - `EXP_GROUND_002` (`--merge-radius 0.55`):
+    - Val (16 inert, 3 nuisance): Duplicate Ratio `0.4375 → 0.0000`, Screen Prec `0.5926 → 0.8333`, CLE Mean `13.5 → 9.0 cm`, Unc Cal `1.0000`, Inert Recall `0.9375` (15/16).
+    - Test (38 inert, 5 nuisance): Duplicate Ratio `0.5789 → 0.0000` (≤ 0.10 geçti), Markers/target `1.74 → 1.08` (≤ 1.10 geçti), Screen Prec `0.5758 → 0.8780`, CLE Mean `13.2 → 7.5 cm`, Unc Cal `1.0000`, Inert Recall `0.9474` (36/38, ≥ 0.90 geçti), Degraded Reject `1.0000` (2004/2004).
+  - `validate_repository.py`, `validate_person_history.py`, `validate_hardware_state.py` tam geçti.
+- Çalıştırılmayan: Jammy/Humble konteynerinde `colcon test` ve canlı Gazebo B5 koşusu.
+- Sonuç: `EXP_GROUND_002` ön-kayıtlı tüm hedefleri geçti.
+- Sonraki adım: PR #47 merge sonrası bu PR'ın merge edilmesi, B5 canlı Gazebo testi ve W09/W10 Hat B raporu.
+- Handoff: None.
+
 ## 2026-12-14 - AI-DATASET-003 `dataset_v0.3` doğal arazi + `EXP_AI_013` ön kaydı (MVP I22, devam ediyor)
 
 - `ai/datasets/tools/build_natural_dataset.py` (yeni) ve `build_sim_dataset.py` geriye uyumlu açılımı; `dataset_v0.3` config: araziye ve model havuzuna göre ayrık test (hills, rocky, orman batı).

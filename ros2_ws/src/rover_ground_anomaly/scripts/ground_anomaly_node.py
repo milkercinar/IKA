@@ -80,6 +80,7 @@ class GroundAnomalyNode(Node):
         eps_m = float(self.declare_parameter("eps_m", 0.45).value)
         min_samples = int(self.declare_parameter("min_samples", 4).value)
         min_uncertainty_m = float(self.declare_parameter("min_uncertainty_m", 0.20).value)
+        merge_radius_m = float(self.declare_parameter("merge_radius_m", 0.55).value)
         self.tf_wait_timeout_s = float(self.declare_parameter("tf_wait_timeout_s", 0.5).value)
         max_pending = int(self.declare_parameter("max_pending_readings", 200).value)
         drain_period_s = float(self.declare_parameter("drain_period_s", 0.02).value)
@@ -103,6 +104,7 @@ class GroundAnomalyNode(Node):
             min_samples=min_samples,
             weighting_power=2.0,
             min_uncertainty_m=min_uncertainty_m,
+            merge_radius_m=merge_radius_m,
             id_prefix=id_prefix,
             evidence_source=evidence_source,
         )

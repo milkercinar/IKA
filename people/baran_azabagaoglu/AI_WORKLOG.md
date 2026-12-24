@@ -4,6 +4,44 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-20 22:15 +03 — AI-GROUND-004 — Çoklu şerit mükerrer küme birleştirme (`EXP_GROUND_002`)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Baran Azabağaoğlu
+- İşi yapan: Baran Azabağaoğlu, Baran'ın talebi ve onayıyla
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Baran'ın onayıyla PR #47'ye İlker için yeniden inceleme yorumu bırakmak ve `EXP_GROUND_001`'de gözlenen çoklu şerit mükerrer kümelerini (`duplicate_cluster_ratio = 0.5789`) ön-kayıtlı hedef olan `<= 0.10` altına indirmek (`EXP_GROUND_002`).
+- Başlangıç durumu: PR #47 (`d70e01b`) yeşil CI ile yeniden inceleme bekliyordu; 0.50 m şerit aralıklı taramalarda komşu şeritler aynı hedefte 2 ayrı küme oluşturuyordu (testte 38 inert hedef için 66 işaret).
+- Ayrıntılı yapılanlar:
+  - PR #47'ye İlker için `d70e01b` düzeltmelerini özetleyen yorum bırakıldı.
+  - `feature/ai-ground-anomaly-consolidation` dalı açıldı.
+  - `merge_radius_m` yalnız `val` spliti üzerinde tarandı (sıfır test sızıntısı) ve `0.55 m` seçildi.
+  - `ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_clustering.py` içinde `IncrementalAnomalyTracker` (daha eski `anomaly_id`'yi koruyarak birleştirme) ve `SpatialTemporalClusterer` güncellendi.
+  - `ground_anomaly_node.py` ve `ground_anomaly_node.yaml` dosyalarına `merge_radius_m: 0.55` parametresi eklendi.
+  - `test/test_ground_clustering.py` içine `test_incremental_tracker_consolidates_adjacent_lanes` birim testi eklendi.
+  - `ai/eval/eval_ground_anomaly_baseline.py`'ye `--merge-radius` desteği eklendi ve `ai/experiments/EXP_GROUND_002/` (`README.md`, val/test metrik JSON ve örnek payload'ları) üretildi.
+- Değiştirilen/oluşturulan dosyalar:
+  - `ros2_ws/src/rover_ground_anomaly/rover_ground_anomaly/ground_clustering.py`
+  - `ros2_ws/src/rover_ground_anomaly/scripts/ground_anomaly_node.py`
+  - `ros2_ws/src/rover_ground_anomaly/config/ground_anomaly_node.yaml`
+  - `ros2_ws/src/rover_ground_anomaly/test/test_ground_clustering.py`
+  - `ai/eval/eval_ground_anomaly_baseline.py`
+  - `ai/experiments/EXP_GROUND_002/*`
+  - `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`
+  - `people/baran_azabagaoglu/AI_WORKLOG.md`
+- Kararlar ve contract etkisi: none (ROS/MQTT/JSON contract değişmedi; `anomaly_id` birleştirmede her zaman daha eski ID korunur).
+- Doğrulama:
+  - `test_ground_clustering.py`: 4/4 birim test geçti; `py_compile` geçti.
+  - `python ai/eval/eval_ground_anomaly_baseline.py --split all --experiment EXP_GROUND_002 --output-dir ai/experiments/EXP_GROUND_002 --merge-radius 0.55` (exit 0):
+    - Val (16 inert, 3 nuisance): Duplicate Ratio `0.0000`, Markers `18` (1.12/hedef), Screen Prec `0.8333`, CLE Mean `0.0899 m`, Unc Cal `1.0000`, Inert Recall `0.9375` (15/16), Degraded `N/A`.
+    - Test (38 inert, 5 nuisance): Duplicate Ratio `0.0000`, Markers `41` (1.08/hedef), Screen Prec `0.8780`, CLE Mean `0.0751 m` (p95 `0.1810 m`), Unc Cal `1.0000`, Inert Recall `0.9474` (36/38), Degraded `1.0000` (2004/2004).
+  - `validate_repository.py`, `validate_person_history.py`, `validate_hardware_state.py`: tam geçti.
+- Çalıştırılmayanlar: Jammy/Humble ROS 2 konteynerinde `colcon test` ve canlı Gazebo testi (Windows hostta ROS 2 yok).
+- Git teslimi: `feature/ai-ground-anomaly-consolidation` dalı commitlenip GitHub'a pushlanıyor ve PR #47 üzerine yığılı PR açılıyor.
+- Handoff ve bağımlılıklar: Mustafa İlker Çınar (PR #47 yeniden inceleme ve ardından bu PR incelemesi).
+- Açık riskler ve TBD: Birbirine `< 0.55 m` mesafedeki çok yakın hedef çiftleri tek keep-out kümesinde birleşir (operasyonel olarak güvenli, ancak 1-to-1 greedy eşlemede FN sayılır).
+- Sonraki adım: PR #47 merge sonrası bu PR'ın merge'i, B5 canlı Gazebo testi ve W09/W10 Hat B dönem sonu özet raporu.
+
 ## 2026-12-08 19:20 +03 — AI-GROUND-003 — PR #47 review düzeltmeleri: `rover_ground_anomaly` paketi ve gecikmeli TF kuyruğu (MVP B4)
 
 - Kayıt durumu: COMPLETED
