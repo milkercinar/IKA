@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-24 05:24
+Son güncelleme: 2026-12-24 06:26
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,9 @@ Son güncelleme: 2026-12-24 05:24
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-24 06:26):
+  - EE (ön kayıt 05:24, `GUI=1` baştan sona): **12 başlatmanın 4'ü reddedildi** (ee2, ee4, ee5, ee8: "a Gazebo is already running - stop it first"). Neden: `stop.sh` Gazebo'yu öldürüp çıkmasını beklemeden bitiyor; pencereli Gazebo 8–16 s daha yaşadı. Önceki 12 seride (≈140 başlatma) görülmemişti. Başlayan 8 prova geçti (tur 4/4 ×4, tarama 2/2 ×4). Toplam: canlı tur **74/74** (başlayan), gösterim taraması **27/27**.
+  - Düzeltme (depo dışı sunum betikleri, robot kodu değil): `stop.sh` Gazebo çıkana kadar en çok 30 s bekler (yalnız algılama, öldürme yok), `start.sh` reddetmeden önce 20 s bekler. FF serisi (ön kayıt 06:26, EE ile aynı düzen) sınıyor: geçme = 12/12 başlatma.
 - Güncel (2026-12-24 05:24):
   - DD (ön kayıt 03:58): **ilk kez `GUI=1` ile tarama** 4/4 (her birinde 1 şüpheli küme, ret 0) + `guvenli` 8/8. Toplam: canlı tur **70/70**, gösterim taraması **23/23**. En yakın çukur 3,88 m, hendek 2,83 m (serilerin en düşüğü; eşik 0,81 m), en uzun adım 136,6 s, yeniden deneme 0. Yedek video `prova/dd1`.
   - EE serisi koşuyor (ön kayıt 05:24): `GUI=1` `guvenli` ×8 + `GUI=1 WORLD=survey` tarama ×4.

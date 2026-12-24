@@ -1,5 +1,14 @@
 # Worklog - Rover Core
 
+## 2026-12-24 05:24 – 06:26 - EE provaları: 4 başlatma reddi; sunum betiği düzeltmesi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ee.sh`: ee1, ee3, ee6, ee7 `GUI=1 guvenli` 4/4 (Nav2 12–15 s; çukur ≥ 3,96 m, hendek ≥ 3,19 m, en uzun adım 156,8 s, ret 0); ee9–ee12 `GUI=1 WORLD=survey tarama` 2/2 (küme 1, ret 0, tarama 250,0–289,3 s). ee2 (05:32:10), ee4 (05:40:19), ee5 (05:40:27), ee8 (05:55:57): `start.log` = "a Gazebo is already running - stop it first" (`start.sh` 15. satır `pgrep` denetimi). Önceki provaların `stop.log`'unda her seferinde "KILL sim" (INT 8 s'de yetmiyor). Diğer serilerin günlüklerinde "start failed" 0.
+- `stop.sh`: `docker rm` sonrasına en çok 30 s bekleme döngüsü (`pgrep` ile algılama; ilk turda kalan süreçleri "still running:" ile yazar; sonunda "gazebo gone after N s" ya da WARNING). `start.sh`: denetimden önce 20 s bekleme. Yedekler scratchpad'de. `bash -n` geçti.
+- Disk: 1,1 GB'a indi; büyüyen dosya bu sohbetin oturum kaydı (~600 MB). EE videoları silindi → 2,7 GB. FF betiği geçen provanın videolarını hemen siliyor.
+- `sunum/batch_ff.sh` (ön kayıt 06:26) başladı.
+
 ## 2026-12-24 03:58 – 05:24 - DD provaları (12/12)
 
 - İnsan sorumlu: Oğuzhan Elmas

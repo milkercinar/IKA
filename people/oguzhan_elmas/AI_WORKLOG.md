@@ -4,6 +4,28 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 05:24 – 06:26 - Provada başlatma sorunu bulundu ve sunum betiği düzeltildi
+
+- Kayıt durumu: IN_PROGRESS (düzeltme FF serisinde sınanıyor).
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: sunum provaları. `SIMULATION_ONLY`, `sim-v0.6`; robot kodu değişmedi, yalnız depo dışı sunum betikleri.
+- Başlangıç durumu: canlı tur 70/70, gösterim taraması 23/23.
+- Ayrıntılı yapılanlar:
+  - Gazebo penceresi baştan sona açık EE serisinde 12 başlatmanın 4'ü "Gazebo zaten çalışıyor" diyerek reddedildi. Başlayan 8 prova geçti.
+  - Neden: kapatma betiği Gazebo'yu durdurup kapanmasını beklemeden bitiyordu. Pencereli Gazebo 8–16 saniye daha açık kalabiliyor; hemen ardından gelen başlatma bunu görüp vazgeçiyor.
+  - Sunum etkisi: tur bitip hemen tarama başlatılırsa aynı ret görülebilirdi. Düzeltme: kapatma betiği Gazebo kapanana kadar bekliyor, başlatma betiği de önce 20 saniye bekliyor. Kılavuza ne görüleceği ve ne yapılacağı yazıldı.
+  - Düzeltmeyi EE ile aynı düzende sınayan FF serisi önceden kaydedilip başlatıldı.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/start.sh`, `stop.sh`, `batch_ff.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok (robot kodu, güvenlik zinciri ve sözleşme değişmedi).
+- Doğrulama: EE (başlayan 8/8); betik sözdizimi denetimi; doğrulayıcılar 6/6. Düzeltmenin kendisi henüz sınanmadı (FF).
+- Çalıştırılmayanlar: düzeltmenin canlı sınaması FF bitince.
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak; `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 2,7 GB boş).
+- Açık riskler ve TBD: düzeltme FF'de doğrulanana kadar sunumda tur ile tarama arasında birkaç saniye beklenmeli. Disk az.
+- Sonraki adım: FF sonucu.
+
 ## 2026-12-24 03:58 – 05:24 - Gazebo pencereli tarama ilk kez denendi: provalar 12/12
 
 - Kayıt durumu: DONE (bu adım); EE provaları koşuyor.
