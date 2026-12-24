@@ -1,5 +1,13 @@
 # Worklog - Rover Core
 
+## 2026-12-24 02:34 – 03:58 - CC provaları (12/12); yedek video denetimi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_cc.sh`: cc1–cc8 `RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 12–15 s; çukur ≥ 3,90 m, hendek ≥ 3,21 m, en uzun adım 144,6 s, 1 s düşüş ≤ 0,06 m, ret 0), cc9–cc12 `WORLD=survey tarama` 2/2 ×4 (Nav2 9–12 s, küme 1, ret 0, tarama 231,8–310,1 s). 02:33–03:57. Geçen videolar silindi.
+- Yedekler (OpenCV `VideoCapture`, ilk + son−5 kare okundu): v6 338 s, p6 345 s, w2 375 s, g1 403 s, w4 323 s, t1 314 s, f1 1519 s; hepsi okunuyor. `ffprobe` kurulu değil. Kılavuza USB'ye kopyalama önerisi eklendi.
+- `sunum/batch_dd.sh` (ön kayıt 03:58) başladı. Disk 3,0 GB boş.
+
 ## 2026-12-24 01:03 – 02:34 - BB provaları (12/12)
 
 - İnsan sorumlu: Oğuzhan Elmas

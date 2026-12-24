@@ -4,6 +4,27 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 02:34 – 03:58 - Provalar 12/12; yedek videolar denetlendi
+
+- Kayıt durumu: DONE (bu adım); DD provaları koşuyor.
+- İnsan sahibi: Oğuzhan Elmas
+- İşi yapan: Oğuzhan Elmas (AI)
+- Kişinin bu görevdeki rolü: owner. Talimat (2026-12-23): "durmadan devam et".
+- İstek ve kapsam: sunum provaları ve yedeklerin hazır olduğunu doğrulamak. `SIMULATION_ONLY`, `sim-v0.6`; kod değişmedi.
+- Başlangıç durumu: canlı tur 54/54, gösterim taraması 15/15.
+- Ayrıntılı yapılanlar:
+  - Canlı tur 8/8, düz dünyada alan taraması 4/4 geçti. Toplam: canlı tur **62/62**, gösterim taraması **19/19**; yeniden deneme hiç gerekmedi.
+  - Sunumda kullanılabilecek 7 yedek videonun hepsi baştan sona açılıyor. Kılavuza "bir USB belleğe de kopyalayın" notu eklendi.
+  - Sonraki seri DD: ilk kez Gazebo penceresi açıkken tarama ×4, ardından canlı tur ×8.
+- Değiştirilen/oluşturulan dosyalar: STATUS, ACTIVE_TASK, WORKLOG, bu günlük. Depo dışı: `~/ika_r18_runs/sunum/batch_dd.sh`, `KILAVUZ.md`.
+- Kararlar ve contract etkisi: yok.
+- Doğrulama: CC 12/12; yedek videolar okunuyor; doğrulayıcılar 6/6.
+- Çalıştırılmayanlar: yedek videoların sunum bilgisayarı/projektörde oynatılması (Oğuzhan).
+- Git teslimi: bu kayıt `origin/develop`'ta.
+- Handoff ve bağımlılıklar: Oğuzhan → yedek videoları USB'ye kopyalamak (~0,7 GB); `bash ~/ika_r18_runs/temizle_eski_testler.sh` (disk 3,0 GB boş).
+- Açık riskler ve TBD: disk az; yedekler yalnız bu dizüstünde.
+- Sonraki adım: DD sonucu; 25 Aralık prova seti.
+
 ## 2026-12-24 01:03 – 02:34 - Gazebo pencereli provalar ve tarama: 12/12
 
 - Kayıt durumu: DONE (bu adım); CC provaları koşuyor.
