@@ -196,6 +196,13 @@ class MapProjection(Node):
         # used for new anchors (its heights are off by about the residual; a few such scans won the
         # lowest-voxel vote on the 25 deg down ramp and made it lethal). 0 = write every scan.
         self.anchor_write_max = float(param("anchor_write_max_m", 0.0))
+        # EXP_NAV_076: a registered scan is written at its own measured height (z_offset minus this scan's anchor
+        # residual), not at the gain-smoothed z_offset. z_offset still moves by anchor_gain. With the smoothed offset a
+        # scan was written off by (1 - gain) x its residual: GLIM's height swung +0.09 / -0.06 m on the 25 deg down
+        # ramp, scans up to 0.1 m off were written, the lowest return kept them and the ramp read 27-33 deg there
+        # (EXP_RELEASE_011 slopes, diag076 run 5: a too-steep strip on the ramp and the rover stuck at its foot).
+        self.anchor_write_aligned = bool(param("anchor_write_aligned", False))
+        self.write_shift = 0.0
         self.unregistered_skipped = 0
         self.ground_band = param("ground_band_m", 0.12)  # returns this close above the near lowest: ground
         self.z_offset = 0.0
@@ -243,6 +250,10 @@ class MapProjection(Node):
         self.edge_band_min_tan = math.tan(math.radians(float(param("edge_band_min_slope_deg", 5.0))))
         self.edge_band_level = float(param("edge_band_level_m", 0.05))
         self.edge_band_passes = int(param("edge_band_passes", 4))
+        # EXP_NAV_076: a band cell clears only where no observed neighbour differs from it by more than this (a rock
+        # or box face is no ramp surface); <= 0 turns the check off. Cleared cells are ground on /mapping/map too.
+        step_gate = float(param("edge_band_max_step_m", 0.0))
+        self.edge_band_max_step = step_gate if step_gate > 0.0 else math.inf
         self.narrow_edge_drop_radius = max(0, int(round(param("narrow_passage_edge_drop_radius_m", 0.8) / self.res)))
         self.narrow_edge_drop = float(param("narrow_passage_edge_drop_m", 0.5))
         # EXP_NAV_023 (owner 2026-12-08): extra lethal margin around negative hazards only (th.negative_margin);
@@ -397,17 +408,18 @@ class MapProjection(Node):
         xyz = xyz[kept]
         close = np.hypot(in_base[kept, 0], in_base[kept, 1]) <= self.step_range
         in_map = xyz @ map_from_sensor[:3, :3].T + map_from_sensor[:3, 3]
+        self.write_shift = 0.0
         if self.anchor_on and not self.register_height(in_map[close]):
             self.unregistered_skipped += 1
             self.get_logger().warn(f"scan not written: its height disagrees with the ground anchors by more than "
                                    f"{self.anchor_write_max:.2f} m ({self.unregistered_skipped} skipped so far)",
                                    throttle_duration_sec=5.0)
             return
-        in_map[:, 2] += self.z_offset
+        in_map[:, 2] += self.z_offset + self.write_shift
         if self.cover is not None:
             self.cover_scans += 1
             if self.cover_scans % self.cover_stride == 0:
-                sensor = map_from_sensor[:3, 3] + np.array([0.0, 0.0, self.z_offset])
+                sensor = map_from_sensor[:3, 3] + np.array([0.0, 0.0, self.z_offset + self.write_shift])
                 self.cover.add_scan(sensor, in_map, (bx, by, self.base_z))
 
         ix = np.floor((in_map[:, 0] - self.origin) / self.res).astype(int)
@@ -460,13 +472,15 @@ class MapProjection(Node):
                                            f"(adopted after {self.anchor_rejected} scans, {used} cells)")
                     step, self.anchor_rejected = -residual, 0
         self.z_offset += step
+        if self.anchor_write_aligned and residual is not None and abs(residual) <= self.anchor_max_jump:
+            self.write_shift = -residual - step  # written at z_offset - residual (before this step)
         if self.debug_dir:
             self.debug_registration.append((self.get_clock().now().nanoseconds * 1e-9, self.z_offset,
                                             np.nan if residual is None else residual, used))
         if self.anchor_write_max > 0 and residual is not None and abs(residual) > self.anchor_write_max:
             return False
         flat_sum, flat_n = self.anchor_sum.reshape(-1), self.anchor_n.reshape(-1)
-        flat_sum[ids[fresh]] += ground[fresh] + step
+        flat_sum[ids[fresh]] += ground[fresh] + step + self.write_shift
         flat_n[ids[fresh]] += 1
         return True
 
@@ -591,7 +605,7 @@ class MapProjection(Node):
             tan_slope = np.tan(slope)
             edge_band = th.edge_band_cells(lowest, obstacle & ~standing_e, ground_seen & (tan_slope >= self.edge_band_min_tan),
                                            tan_slope, self.res, self.edge_band_drop, self.edge_band_radius,
-                                           self.edge_band_passes, self.edge_band_level)
+                                           self.edge_band_passes, self.edge_band_level, self.edge_band_max_step)
             obstacle = obstacle & ~edge_band
             ground_seen = ground_seen | edge_band
             if edge_band.any():
@@ -677,6 +691,9 @@ class MapProjection(Node):
         traversability[obstacle_map & ~climbable & ~edge_band] = 100
         # /mapping/map follows: a climbable slope is ground there too, so every mapped obstacle is lethal.
         occupancy[climbable] = 0
+        # ... and so is a cleared ramp edge band (EXP_NAV_076; EXP_RELEASE_011 test_sim_mapping found mapped
+        # obstacles that were not lethal).
+        occupancy[edge_band & obstacle_map] = 0
         cover_state = None
         if self.cover is not None:
             # Only cells made lethal by the obstacle band can open; steps, shadows and steep slopes stay lethal.

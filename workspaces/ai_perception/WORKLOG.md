@@ -1,5 +1,38 @@
 # Worklog - AI / Perception
 
+## 2026-12-24 - AI-FULLTEST-001 dondurma sonrası tüm testler
+
+- 13 paket derlendi; 12 paket hatasız; `rover_bringup` 33 testten 26 ilk koşuda, Gateway 4/4 aracıyla yeniden koşuda geçti; kalan terrain hataları Rover Core'un bilinen sınırda testleri (`hazard_approach` tek başına 2/2, `natural` hills değişken, `tall_grass` keşif, `ditch` zarfla geçti).
+- `test_ground_station_sample.py` jsonschema 3.2 uyumu (Draft 7'ye geri düşer). GS: backend 262 + 4 atlandı, frontend 149/149.
+
+## 2026-12-24 - AI-W10-FREEZE-001 W10 dondurması (MVP I19 DONE)
+
+- Dondurma noktası `develop` `3fc827e`; model `rfdetr-nano-ika-ft-v02v01-onnx-fp32-v0.2` (sha256 `3d5ab2c9…`, eşik 0.40); veri v0.1/v0.2/v0.3. Kayıt: `docs/06_ai_perception/W10_FREEZE.md`.
+- Kontroller: model indirme sha256 OK; temiz derleme; 33/33 + 72/72; W08 yolu 0 şema hatası, 5 Hz, kamera→MQTT p95 ~0.40 s; TURAN Ground'da İnsan %95, Sırt çantası %91.
+
+## 2026-12-24 - AI-DATASET-003 `EXP_AI_013` sonucu: olumsuz, dağıtılmış model kalır (MVP I22 DONE)
+
+- Aday (v0.3+v0.2+v0.1 karışımı, 10 dönem): v0.3 çanta AP 0.668→0.710 (+0.10 gerekiyordu), v0.3 AP 0.692→0.657, v0.1 0.381 (taban 0.384). Kişi ve v0.2 geçti. Kurallar 6–9 koşulmadı.
+- Teşhis: kamyon yanlış alarmı 15→41; dağıtılmış model doğal arazi testinde çantaların %83'ünü buluyor (EXP_AI_012'deki %0 tek pozun zorluğu).
+
+## 2026-12-14 - AI-DATASET-003 `dataset_v0.3` doğal arazi + `EXP_AI_013` ön kaydı (MVP I22, devam ediyor)
+
+- `ai/datasets/tools/build_natural_dataset.py` (yeni) ve `build_sim_dataset.py` geriye uyumlu açılımı; `dataset_v0.3` config: araziye ve model havuzuna göre ayrık test (hills, rocky, orman batı).
+- Kuru çalıştırma 1500 sahne, önizleme 22 kare: nesneler zeminde, etiketler doğru; güneş işaret çizimi gizlendi.
+- `EXP_AI_013` ön kaydı (9 kural) tam render ve eğitimden önce push'landı.
+
+## 2026-12-14 - AI-NATTERRAIN-001 dağıtılmış dedektör doğal arazilerde (`EXP_AI_012`, MVP I21)
+
+- İnsan sorumlu: Mustafa İlker Çınar
+- Çalışan: Mustafa İlker Çınar
+- Görev: `AI-NATTERRAIN-001`, branch `feature/ai-exp-ai-012-natural-terrain`
+- Yapılanlar: Sahne planlayıcı (`plan_scene.py`: manifest başlangıcı, yükseklik ızgarası, kaya/ağaç açıklığı, görüş hattı, kadraj); kurulum kontrolü (ilk sürümde ızgara eksen sırası hatası bulundu ve düzeltildi); ön kayıt `aca649b`; 3 dokulu doğal arazi kaydı; değerlendirici zemin z desteği; sonradan teşhis (eşiksiz çıkarım, kutu çizimi).
+- Doğrulama (actually run): kişi 1.000 (hills/rocky/forest); çanta rocky 1.000, hills 0.000, forest 0.000 (eşiksiz güven 0.205/0.227); F1e forest 97/60 (ağaç gövdesi `person` 0.40–0.63); 6/9 hedef. `test_edge_false_alarms.py` 3/3.
+- Çalıştırılmayan: hareket halinde doğal arazi; gerçek kamera.
+- Sonuç: I21 DONE; I22 yeniden eğitim önerildi (karar İlker'de).
+- Sonraki adım: I20 zemin türü Faz 0; W10.
+- Handoff: Oğuzhan/Zeynep bilgi (W09 raporu §3.6).
+
 ## 2026-12-08 - AI-GROUND-003 PR #47 review düzeltmeleri (`rover_ground_anomaly` ayrımı + TF kuyruğu)
 
 - İnsan sorumlu: Baran Azabağaoğlu
@@ -18,7 +51,6 @@
 - Sonuç: PR #47 review maddeleri DONE.
 - Sonraki adım: PR #47 tekrar inceleme ve merge.
 - Handoff: `HANDOFF.md` güncellendi.
-
 ## 2026-12-03 - AI-PLATFORM-001 AI konteyneri host ağı; algılama sim/real profil anahtarları
 
 - İnsan sorumlu: Mustafa İlker Çınar

@@ -16,6 +16,8 @@ Measured (all times on THIS computer's clock):
   1. Parity: every rover message seen on MQTT reaches the WebSocket with the same
      message_id and exactly the same JSON; nothing extra arrives. Messages the
      backend rejects (duplicate, stale retained, schema) are counted separately.
+     The live 3D map (`mapping_cloud`) never goes on the WebSocket by design (the
+     screen polls GET /api/map/live): it is counted apart ("http_only"), not as missing.
   2. Latency per topic: rover timestamp -> MQTT, rover timestamp -> WebSocket and
      the backend's own share (MQTT -> WebSocket). Rover timestamps have 1 ms
      resolution. If the rover runs on another computer its clock may differ, so
@@ -193,6 +195,12 @@ def command_cycles(base: str, rec: Recorder, count: int, pause: float) -> list[d
     return cycles
 
 
+# Topics the backend deliberately keeps off the WebSocket (and out of the snapshot):
+# the live 3D map is big, the screen fetches the newest one from GET /api/map/live
+# (MQTT 1.2.0, GS-LIVE-MAP-001). They are counted apart, not as missing.
+HTTP_ONLY_TOPICS = ("mapping_cloud",)
+
+
 def analyse(rec: Recorder, contract: Contract, t_start: float, t_end: float,
             rejected_before: dict, rejected_after: dict) -> dict:
     with rec.lock:
@@ -201,6 +209,8 @@ def analyse(rec: Recorder, contract: Contract, t_start: float, t_end: float,
         ws_msgs = dict(rec.ws)
         ws_order = list(rec.ws_order)
     missing, mismatch, per_topic = [], [], {}
+    not_on_ws = {k: v for k, v in mqtt_msgs.items() if v["topic"] in HTTP_ONLY_TOPICS}
+    mqtt_msgs = {k: v for k, v in mqtt_msgs.items() if v["topic"] not in HTTP_ONLY_TOPICS}
     for mid, m in mqtt_msgs.items():
         topic = per_topic.setdefault(m["topic"], {"rover_to_mqtt": [], "rover_to_ws": [], "backend": []})
         w = ws_msgs.get(mid)
@@ -235,7 +245,9 @@ def analyse(rec: Recorder, contract: Contract, t_start: float, t_end: float,
              for name in ("rover_to_mqtt", "rover_to_ws", "backend")}
     rejected_delta = {k: rejected_after.get(k, 0) - rejected_before.get(k, 0)
                       for k in set(rejected_after) | set(rejected_before)}
-    return {"compared": len(mqtt_msgs), "missing_on_ws": missing, "json_mismatch": mismatch,
+    return {"compared": len(mqtt_msgs), "http_only": {t: sum(v["topic"] == t for v in not_on_ws.values())
+                                                      for t in HTTP_ONLY_TOPICS},
+            "missing_on_ws": missing, "json_mismatch": mismatch,
             "extra_on_ws": extra, "rejected_by_backend": rejected_delta,
             "latency_ms": latency, "latency_ms_all_topics": every, "continuity": continuity}
 
@@ -390,7 +402,8 @@ def summary_lines(r: dict) -> str:
         "",
         f"== {r['verdict']} ({r['label']}, {r['duration_s']} s) ==",
         f"Parity: {r['compared']} rover messages compared, missing {len(r['missing_on_ws'])}, "
-        f"changed {len(r['json_mismatch'])}, extra {len(r['extra_on_ws'])}",
+        f"changed {len(r['json_mismatch'])}, extra {len(r['extra_on_ws'])}"
+        + "".join(f"; {t} {n} (HTTP only, not on WebSocket)" for t, n in r.get("http_only", {}).items() if n),
         f"Rover -> screen side (WebSocket): p50 {a['rover_to_ws'].get('p50')} ms, p95 {a['rover_to_ws'].get('p95')} ms, "
         f"max {a['rover_to_ws'].get('max')} ms",
         f"Backend share: p50 {a['backend'].get('p50')} ms, p95 {a['backend'].get('p95')} ms",

@@ -2,7 +2,7 @@
 
 Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profilleri → ot/engel ayrımı → arazi aşamaları ve R18 teslimi → R17)
 
-- Son güncelleme: 2026-12-20 20:26 — EXP_NAV_076 düştü (slopes 8/10); EXP_NAV_077 koşuyor
+- Son güncelleme: 2026-12-24 22:25 — JJ 10/10, 30 dk boşta bekleyip tur 4/4; canlı tur 117/117, tarama 39/39; kod dondurma 22:24'te başladı (`sim-v0.6`); KK (60 dk bekleme) koşuyor
 - Ana sorumlu: Oğuzhan
 - Görev sahibi: Oğuzhan Elmas
 - Çalışan AI/kişi: Oğuzhan Elmas. Oğuzhan'ın talimatları (2026-12-02):
@@ -22,6 +22,64 @@ Status: IN_PROGRESS (2026-12-02 öncelikleri: platform A/B → sim/gerçek profi
   - Profil tasarımı `docs/04_software/PLATFORM_PROFILES.md`. P1, R13'ün tarama ayarı değişiklikleriyle çakışmasın diye bekliyor.
   - V1 `map_projection`'da bayrak arkasında (`c63ef3b`, varsayılan kapalı). Keşif 3 koşusu (bayrak açık, sayılmaz) sürüyor.
 - Son doğrulama (2026-12-03 14:22): EXP_TERRAIN_005 deneme 3 + EXP_NAV_002 serisi 10/10 (eğim 3/3: 25° tırmanış, 30°'de en yakın noktaya gidip gerekçeli vazgeçiş; dağ 3/3; düz seyir, çukur, tarama, pürüz 1/1); `rover_gateway` 62/62; `test_ray_ground_filter` 4/4; yerel CI doğrulayıcıları 6/6. Önceki: EXP_PLATFORM_001 deneme 3 (duman 1/1, dağ 3/3, pürüz 3/3, eşleme 3/3); EXP_NET_001 4+4; EXP_PERF_003 12/12; yerel CI doğrulayıcıları 6/6.
+- Güncel (2026-12-23 14:13):
+  - Canlı tur `guvenli` 32/32. Sıkışma adayı `feature/escape-repeat-fullpath-081` `02ef4b5` (birim test 20/20, sim yok).
+  - Sıradaki: 24–27 Aralık günlük `guvenli` provaları (`IKA-wt-lock` `af44364`'te kalır); Ocak: EXP_NAV_081, W08, RTK ADR.
+- Güncel (2026-12-23 11:55):
+  - Canlı tur `guvenli` (U 12/12, V 6/6). `start.sh`/`record.sh` düzeltmeleri V'de geçti.
+  - Sıradaki: 24–27 Aralık günlük `guvenli` provaları; Ocak: W08 kamera yayıncısı + video ADR, RTK alanı ADR.
+- Güncel (2026-12-23 09:18):
+  - Kısa tur 25 provada 23 başarı; r5 (çukur reddi sonrası takılma) ve s6 (çukura 0,59 m) düştü.
+  - U serisi koşuyor: `guvenli` tur ×12; ön kayıtlı kural 12/12 → canlı tur.
+- Güncel (2026-12-23 05:55):
+  - **EXP_RELEASE_013 düştü** (`b081c2e`): `slopes` 8/10 ve R 7/12. Diğer bütün ölçütler geçti. Terfi yok; **28 Aralık sunumu `sim-v0.6` ile**. Üç düşüşte de yeni kural tetiklenmedi; düşüşler mevcut koddaki seyrek sıkışmalar (harita engeli dönüşü ve ileri yolu kesiyor, tek kaçıştan sonra "not repeated").
+  - Gösterim ağacı `IKA-wt-lock` yeniden `af44364`'te, derlendi.
+  - Disk %100 doldu: eski geçici klasörler (~2,2 GB) ve 2 günden eski ROS günlükleri silindi; 3.2 GB boş.
+  - Provalar (`sim-v0.6`): kısa tur p3–p6 4/4, `GUI=1` g1 4/4, tarama t1 2/2.
+  - Gösterim düzeltmeleri: Chrome Gazebo'nun NVIDIA değişkenleri olmadan açılıyor (WebGL boş sayfa nedeni buydu); 0.7 ölçek; pencereler ekranın içinde; kayıt tek sayılı boyutta kırpıyor.
+- Güncel (2026-12-22 19:42):
+  - **EXP_NAV_080 geçti ve `develop`'a girdi** (merge `280f7fd`, sonuç `8c8d716`):
+    - P kanıt değil (`sim-v0.6` sondada da 2/2). Aday 3/3.
+    - M `slopes` 10/10. S 3/3 ("ahead" 14/25/14).
+    - E: G1 18/18, G2 9/9. R 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 5/5, `hazard`, `ramp_over` 2/2, `ditch` zarfı 3/3.
+    - Yeni kural yalnız bir kez tetiklendi (`hazard_approach` 4, geçti).
+  - **EXP_RELEASE_013** (`sim-v0.7` adayı, ön kayıt `fce815f`): 19:41'de başladı (PID 3851740, `~/ika_r18_runs/v11`). Bütün ölçütler geçerse `main` hızlı ileri + `sim-v0.7`; geçmezse sunumda `sim-v0.6`.
+- Güncel (2026-12-22 14:16):
+  - **28 Aralık sunumu** (sahip: "27sine kadar bitmiş olmalı ... sunumda kesinlikle çalışır bir sürüm olmalı"):
+    - `sim-v0.6` yedek sürüm. Kod dondurma 24 Aralık akşamı; ardından tam sürüm koşusu; 25–27 Aralık provalar.
+    - Gösterim paketi `~/ika_r18_runs/sunum/`. Prova 1 ve 2: 4/4 + 4/4.
+    - Yer istasyonu WebGL boş sayfa sorunu, Chrome `--ignore-gpu-blocklist` ile aşıldı.
+    - Kayıt yalnız RViz ve yer istasyonu pencerelerinden alınıyor.
+  - **EXP_NAV_080** (kaçış yer açan yöne, aday `3098882`, ön kayıt `806b669`) 14:13'ten beri koşuyor.
+- Güncel (2026-12-21 18:52):
+  - **`sim-v0.6` çıktı:** EXP_RELEASE_012 bütün ölçütleri geçti. `main` ve etiket `af44364` (kod `f1c0a7e`); sahibin 2026-12-17 ön onayıyla.
+    - ×10 parkurlar 10/10, yalnız `slopes` 9/10 (koşu 1: d) koridor sıkışması).
+    - Tarama 3/3. Tam kabul 20/20 + GS backend.
+    - Batarya: G1 18/18, G2 9/9, G3 ve L1. R 12/12 + ev.
+    - `ditch` zarfı 3/3, `hazard_approach` 4/5, `ramp_over` 2/2.
+    - Bilgi: doğal araziler 0/4.
+  - Açık işler: `slopes` 30° kuzeydoğu köşesi ve koridor sıkışması; `hazard_approach` güney hedefinde erken vazgeçme; doğal arazi hedefleri; R17 renklendirme.
+- Güncel (2026-12-21 09:29):
+  - **EXP_NAV_079 geçti, `develop`'a girdi (`f1c0a7e`)**:
+    - M: `mapping` 5/5, `slopes` 9/10. Koşu 6, 30° kuzeydoğu köşesinde 4.95 m'de kaldı; aynı tür NAV_076/2 ve NAV_078/2'de de var, açık risk.
+    - S 3/3. E: G1 18/18, G2 9/9. R 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `hazard`, `ramp_over` 2/2, `ditch` zarfı 3/3 (7.66–7.69).
+    - A: %44 / %71, A4 %14.
+  - **EXP_RELEASE_012** (ön kayıt `7416268`): 09:29'da başladı (PID 2827427). Bütün ölçütler geçerse `main` hızlı ileri + `sim-v0.6` (sahip ön onayı 2026-12-17).
+- Güncel (2026-12-21 03:21):
+  - **EXP_NAV_078 düştü (M: `slopes` 8/10)** (`502bc39`):
+    - `mapping` 5/5, "ölümcül değil" 0. Koşu 2: "tekrar yok" reddi `FAILED` döndü, başarısız kurtarma dalı görevi bitirdi (e 4.98 m). Koşu 3: 25° inişte gövdenin 2–3 cm yanındaki tek hücre iki kaçışı da kesti (e 7.75 m; v08/v09/diag076'da da var).
+    - Sınama: eğik yan kenarın piksel yuvarlaması, yan bant hücrelerinin ~%6'sında iki yönü birden kapatıyor.
+    - Zincir S'nin ilk koşusunda (03:03) durduruldu.
+  - **EXP_NAV_079** (ön kayıt `502bc39`, aday `ae27723`): yeni kaplanan hücre yalnız merkezi ayak izi çokgenindeyse engel; tekrarsız kaçış hareketsiz `SUCCEEDED` (DECISIONS "İleri Kaçış" ikinci eki). gtest 12/12. 03:20'de başladı (PID 2626431).
+- Güncel (2026-12-21 01:50):
+  - **EXP_NAV_077 düştü (yalnız hendek zarfı 0/3)** (`25f404f`):
+    - M: `mapping` 5/5, `slopes` 10/10. S 3/3. E: G1 18/18, G2 9/9. Rampa sondası 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `hazard`, `ramp_over` 2/2.
+    - Hendek: araç kenara 7.95 m'ye kadar yaklaştı. Hedefin ötesine yol olmadığından her kurtarma turu 0.3 m geri çekti, araç 7.37–7.46'da kaldı (zarf ≥ 7.2). Eskiden bu geri kaçışları sahte bir arka hücre reddediyordu.
+    - A 01:50'de durduruldu.
+  - **EXP_NAV_078** (ön kayıt `25f404f`, aday `a94c740`): kaçış, araç son kaçıştan beri ilerlemediyse tekrarlanmaz (DECISIONS "İleri Kaçış" eki). 01:50'de başladı (PID 2576362).
 - Güncel (2026-12-20 20:26):
   - **EXP_NAV_076 düştü (M):**
     - `test_sim_mapping` 5/5, "ölümcül değil" satırı 0: haritalama gerilemesi düzeldi.

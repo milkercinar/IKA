@@ -1,6 +1,6 @@
 # Status - Rover Core
 
-Son güncelleme: 2026-12-20 20:26
+Son güncelleme: 2026-12-24 22:25
 
 - Ana sorumlu: Oğuzhan Elmas
 - Genel durum: SAFE_COMMAND_GRAPH_HARDENED_PHYSICAL_GATE_BLOCKED
@@ -8,6 +8,126 @@ Son güncelleme: 2026-12-20 20:26
 - Tamamlanan: Role onboarding, exact ROS/TF/QoS/MQTT matrix, exclusive TF ownership, SLAM Toolbox 2D baseline **design/contract only** (SLAM Toolbox and Nav2 params files do not exist yet; R6/R8), custom Humble safe-navigation launch, simulation-only mux/Collision Monitor config, namespace fail-fast guard, namespace-aware publisher checker, CycloneDDS multi-process participant capacity guard, reproducible stale-scan fail-open diagnostic, target sim image/scaffold build and headless empty-world test.
 - Devam eden: Kayıtlı Rover Core implementation task yok; son kod görevi `SIM-MANUAL-CHECKS-023` DONE (2026-10-29). 2026-11-04 MVP planına TURAN T hattı eklendi; R sırası değişmedi. 2026-10-28 `deadlines.pdf` Otonom W01-W14 hedefleri MVP planıyla eşlendi; bu yalnız planlama, R2 smoke kanıtı değil. Full recovery/teleop/stale-input acceptance OPEN shared handoff olarak canonical map/TF/scan ve `rover_vehicle` freshness-gate önkoşullarını bekliyor.
 - Sıradaki (2026-11-30, Oğuzhan kararı): **R18 sağlamlık ve gerçekçi zemin**, R17'den önce ([plan](../../docs/11_testing/ROBUSTNESS_AND_REALISTIC_GROUND.md)): ≥10 koşuluk ölçüm, çakıl/ot/pürüz/kaygan zemin, dejenerasyon bekçisi.
+- Güncel (2026-12-24 22:25):
+  - JJ (ön kayıt 19:12, penceresiz): **30 dk boşta bekleyip `guvenli` 4/4** (ön kayıtlı kural 4/4) → kılavuza "sistem gösterimden 30 dakikaya kadar önce açılabilir" girdi. Bekleyenler: çukura en yakın 3,97 m, hendeğe 3,20 m, en uzun adım 140,9 s, hedefe kalan en çok 0,45 m; kullanılan bellek boşta en çok +0,24 GB. jj5–jj8 `guvenli` 4/4, jj9–jj10 tarama 2/2 (1 küme). 10/10 ilk denemede başladı. Toplam: canlı tur **117/117** (başlayan), gösterim taraması **39/39**.
+  - **Kod dondurma 2026-12-24 22:24'ten itibaren** (plan: 24 Aralık akşamı): sunum sürümü `sim-v0.6` (`af44364`, `IKA-wt-lock`), robot kodunda değişiklik yok. Depo dışı sunum betiklerinde yalnız provada sunumu bozacak bir arıza çıkarsa düzeltme yapılır ve kayda geçer; yeni soru için yeni prova betiği eklenebilir.
+  - KK koşuyor (ön kayıt 22:24): kk1–kk2 60 dk boşta bekleyip `guvenli` (2/2 olursa kılavuzdaki sınır 60 dk'ya çıkar), kk3–kk10 `guvenli`, kk11–kk14 tarama. Bekleyicinin ilerlemesizlik eşiği bu seride 80 dk (60 dk bekleme beklenen).
+- Güncel (2026-12-24 19:13):
+  - II (ön kayıt 17:11, penceresiz): **aynı oturumda iki `guvenli` tur 6/6** (ön kayıtlı kural 6/6) → kılavuza "seyirci isterse yeniden başlatmadan tekrar" girdi. İkinci turlar: çukura en yakın 3,94 m, hendeğe 3,06 m, en uzun adım 142,8 s, hedefe kalan en çok 0,36 m. ii7–ii10 `guvenli` 4/4, ii11–ii12 tarama 2/2 (1 küme). 12/12 ilk denemede başladı, yeniden deneme 0. Toplam: canlı tur **109/109** (başlayan), gösterim taraması **37/37**.
+  - JJ koşuyor (ön kayıt 19:12, penceresiz): jj1–jj4 hazır olduktan sonra 30 dk boşta bekleyip `guvenli` (yeni depo dışı `sunum/rehearse_idle.sh`; kılavuza "30 dk önceden açılabilir" yalnız 4/4 olursa girer), jj5–jj8 `guvenli`, jj9–jj10 tarama.
+- Güncel (2026-12-24 17:12):
+  - HH (ön kayıt 15:46, Gazebo penceresiz, düzeltilmiş betikler): **12/12 başlatma hazır, yeniden başlatma gerekmedi, takılma yok**. `guvenli` 4/4 ×8, `WORLD=survey` tarama 2/2 ×4 (her birinde 1 şüpheli küme, ret 0). Rover 3–6 s'de eklendi, Nav2 6–12 s'de etkin, Gazebo kapanışı 1 s. Çukura en yakın 3,81 m, hendeğe 3,20 m, en uzun adım 138,7 s, 1 s düşüş en çok 0,06 m, yeniden deneme 0. Toplam: canlı tur **93/93** (başlayan), gösterim taraması **35/35**.
+  - II serisi koşuyor (ön kayıt 17:11, penceresiz): soru "seyirci tekrar görmek isterse tur yeniden başlatmadan ikinci kez koşar mı?" ii1–ii6 aynı oturumda `guvenli` iki kez (yeni depo dışı betik `sunum/rehearse2.sh`), kılavuza yalnız 6/6 olursa girer; ii7–ii10 `guvenli`, ii11–ii12 tarama.
+- Güncel (2026-12-24 15:47):
+  - GG (ön kayıt 14:14, `GUI=1` ×12, düzeltilmiş betikler): **12/12 başlatma hazır, takılma yok** → düzeltme ölçütü geçti. gg10'da rover ekleme yine zaman aşımına uğradı; `start.sh` "rover spawn failed … restarting once" ile kendini yeniden başlattı, prova geçti. Tur 4/4 ×8, tarama 2/2 ×4. Toplam: canlı tur **85/85** (başlayan), gösterim taraması **31/31**.
+  - Rover ekleme zaman aşımı: Gazebo pencereli 47 başlatmada 2 (ff4, gg10), penceresiz 102 başlatmada 0 → kılavuz önerisi: sunumda Gazebo penceresi kapalı.
+  - Disk: Oğuzhan'ın izniyle ("önceki testleri gereksizse silebilirsin") `temizle_eski_testler.sh` çalıştı; 21 Aralık'tan eski klasörlerdeki büyük ham veri silindi, `color017` (R17 kaynak bag'leri, 49 GB) hariç tutuldu → 2,6 GB'tan 25 GB'a.
+  - HH serisi koşuyor (ön kayıt 15:46): penceresiz `guvenli` ×8 + `WORLD=survey` tarama ×4, yeni betiklerle.
+- Güncel (2026-12-24 14:15):
+  - FF (ön kayıt 06:25): ff1–ff3 `GUI=1 guvenli` 4/4; bekleme düzeltmesi çalıştı (Gazebo 1/6/8 s'de kapandı, başlatma reddi yok). **ff4 7 saat takıldı** (06:54–14:11): Gazebo pencereliyken rover ekleme isteği 5 s'de zaman aşımına uğradı (`ros_gz create` buna rağmen "OK creation of entity" yazıyor), rover hiç oluşmadı, Nav2 hiç etkinleşmedi (controller "odom yok"); `start.sh` 240 s sonra yine READY dedi; `tour.py` gerçek konumu süresiz bekledi, `timeout` SIGTERM'ü rclpy yakaladı, süreç ölmedi; kayıt 1,6 GB'a büyüdü (silindi, disk 1 GB'a inmişti). Bekleyici yalnız bitişi izlediği için takılmayı Oğuzhan Elmas fark etmedi; Oğuzhan "durum ne" diye sordu. ff5–ff12 koşmadı.
+  - Düzeltmeler (depo dışı sunum betikleri): `start.sh` rover ekleme zaman aşımında ya da Nav2 240 s'de etkin değilse kapatıp bir kez kendini yeniden başlatır; `tour.py` 180 s gerçek konum yoksa çıkar; `rehearse.sh` `timeout -k 30`. GG (ön kayıt 14:14, `GUI=1` ×12) sınıyor; bekleyici artık 50 dk ilerlemesizlikte ve disk < 600 MB'ta da haber veriyor.
+- Güncel (2026-12-24 06:26):
+  - EE (ön kayıt 05:24, `GUI=1` baştan sona): **12 başlatmanın 4'ü reddedildi** (ee2, ee4, ee5, ee8: "a Gazebo is already running - stop it first"). Neden: `stop.sh` Gazebo'yu öldürüp çıkmasını beklemeden bitiyor; pencereli Gazebo 8–16 s daha yaşadı. Önceki 12 seride (≈140 başlatma) görülmemişti. Başlayan 8 prova geçti (tur 4/4 ×4, tarama 2/2 ×4). Toplam: canlı tur **74/74** (başlayan), gösterim taraması **27/27**.
+  - Düzeltme (depo dışı sunum betikleri, robot kodu değil): `stop.sh` Gazebo çıkana kadar en çok 30 s bekler (yalnız algılama, öldürme yok), `start.sh` reddetmeden önce 20 s bekler. FF serisi (ön kayıt 06:25, EE ile aynı düzen; önceki yazımda 06:26 yanlıştı) sınıyor: geçme = 12/12 başlatma.
+- Güncel (2026-12-24 05:24):
+  - DD (ön kayıt 03:58): **ilk kez `GUI=1` ile tarama** 4/4 (her birinde 1 şüpheli küme, ret 0) + `guvenli` 8/8. Toplam: canlı tur **70/70**, gösterim taraması **23/23**. En yakın çukur 3,88 m, hendek 2,83 m (serilerin en düşüğü; eşik 0,81 m), en uzun adım 136,6 s, yeniden deneme 0. Yedek video `prova/dd1`.
+  - EE serisi koşuyor (ön kayıt 05:24): `GUI=1` `guvenli` ×8 + `GUI=1 WORLD=survey` tarama ×4.
+- Güncel (2026-12-24 03:58):
+  - CC (ön kayıt 02:33): `guvenli` 8/8 + `WORLD=survey` tarama 4/4 (her birinde 1 şüpheli küme, ret 0). Toplam: canlı tur **62/62**, gösterim taraması **19/19**. En yakın çukur 3,90 m, hendek 3,21 m, en uzun adım 144,6 s, yeniden deneme 0.
+  - Yedek video denetimi: önerilen yedeklerin (v6, p6, w2, g1, w4, t1, f1) RViz ve yer istasyonu videoları OpenCV ile ilk ve son kareye kadar açıldı.
+  - DD serisi koşuyor (ön kayıt 03:58): `GUI=1 WORLD=survey` tarama ×4 (ilk kez Gazebo penceresiyle tarama) + `guvenli` ×8.
+- Güncel (2026-12-24 02:34):
+  - BB (ön kayıt 01:03): `GUI=1` `guvenli` 8/8 + `WORLD=survey` tarama 4/4 (her birinde 1 şüpheli küme, ret 0). Toplam: canlı tur **54/54**, gösterim taraması **15/15**. En yakın çukur 3,84 m, hendek 2,99 m, en uzun adım 154,7 s, yeniden deneme 0.
+  - CC serisi koşuyor (ön kayıt 02:33): `guvenli` ×8 + `WORLD=survey` tarama ×4.
+- Güncel (2026-12-24 01:05):
+  - y7 kök nedeni [TASARIM_KONUM_KAYMA_2027-01.md](TASARIM_KONUM_KAYMA_2027-01.md): engele dayanma + geri kaçışta palet kayması EKF'yi GLIM'den 1,25 m ayırdı; tek adım sınırı 0,5 m, `plausible()` ≥ 1,5 m sürüş ister, dururken kabul `still_accept_max_m` 1,0 m → 2 dk kabul yok. Seçenekler: kaymayı EKF'de yakalamak, dururken sınırı 1,5 m, boşa dönen komutu kesmek. Kod yok.
+  - BB serisi koşuyor (ön kayıt 01:03): `GUI=1` `guvenli` ×8 + `WORLD=survey` tarama ×4.
+- Güncel (2026-12-24 01:03):
+  - 24 Aralık günlük prova seti AA (ön kayıt 2026-12-23 23:40): `guvenli` 8/8, `WORLD=survey` tarama 4/4 (her birinde 1 şüpheli küme, ret 0). Toplam: canlı tur **46/46**, gösterim taraması **11/11**. En yakın çukur 3,71 m, hendek 3,12 m, en uzun adım 136,5 s, yeniden deneme 0.
+- Güncel (2026-12-23 23:40):
+  - Y (ön kayıt 21:38): `GUI=1` `guvenli` 6/6 → canlı tur toplam **38/38**. Y'nin tarama provaları y7–y10 `WORLD=survey` olmadan (plato dünyası) koştu: Oğuzhan Elmas'ın ayar hatası, gösterim sayımına girmez.
+  - Z (ön kayıt 23:12, doğru ayar `WORLD=survey`): tarama 4/4, her birinde 1 şüpheli küme, düzeltme reddi 0 → gösterim taraması **7/7**.
+  - Bulgu (y7, plato dünyasında tarama, sunum sonrası iş): rover engele dayanıp ("Controller patience exceeded") geri kaçarken `map -> odom` düzeltmesi 0,62 → 1,40 m büyüdü; `lio_map_bridge` reddedip son değeri tuttu (675 ret), tarama "localization not current" ile durdu, eve dönüş "No drivable route" ile düştü. Güvenlik davranışı doğru; iz kayması sonrası toparlanma yok. y9 (6 ret) ve y10 (10 ret) geçti.
+- Güncel (2026-12-23 21:39):
+  - [EXP_NAV_081](experiments/EXP_NAV_081.md) **taslak** (ön kayıt değil; eşikler Ocak'ta ilk koşudan önce sabitlenir): K slopes ×10, R ×12, kısa tur ×25; E batarya ×3; B hendek zarfı 3/3 (hendekte `*_fullpath` 0), yaklaşma, rampa üstü, negatif, dağ, tarama.
+  - Y serisi koşuyor (ön kayıt `batch_y.sh` 21:38): `GUI=1` `guvenli` ×6 + tarama ×4.
+  - Disk: eski koşu klasörlerinden 72 GB veri (bag/npz/ply) silme betiği `~/ika_r18_runs/temizle_eski_testler.sh` hazır; toplu silmeyi otomatik izin denetimi engelledi, Oğuzhan çalıştıracak (betik listeler, "evet" ister).
+- Güncel (2026-12-23 15:01):
+  - Aday `02ef4b5` duman + başlangıç-kapanı karşılaştırması (keşif): eklentiler ve ağaç yükleniyor. Sonda başlangıcında `sim-v0.6` 14'te 1, aday 12'de 2 aynı imzayla düştü (iki kaçış da kapıyla hareketsiz, 78,7 s'de vazgeçiş); aday kuralı hiç tetiklenmedi → gerileme kanıtı yok. Ayrıntı [TASARIM_SIKISMA_2027-01.md](TASARIM_SIKISMA_2027-01.md).
+- Güncel (2026-12-23 14:13):
+  - X serisi (ön kayıt `batch_x.sh` 12:44): `guvenli` ×12 → **12/12**. Canlı tur toplamı **32/32** (U 12, V 6, W 2 `GUI=1`, X 12); çukura en yakın 3,6 m, hendeğe 3,0 m, en uzun adım 161 s, yeniden deneme hiç gerekmedi; Nav2 12–15 s, 24/24 kayıt.
+  - Sıkışma düzeltmesi adayı `feature/escape-repeat-fullpath-081` (`02ef4b5`, `origin`'de, `develop`'ta değil): plan hedefe tam yol (GridBased) iken ilerlemesiz kaçış en çok 2 kez daha tekrarlanır (toplam 3 kaçış); yaklaşma planında (hendek) davranış aynı. Birim test 20/20; **simülasyonda koşulmadı**. Ocak: EXP_NAV_081 ön kaydı + DECISIONS eki + tam sürüm listesi. Güvenlik zinciri ve sözleşme değişmedi.
+  - Disk %99 (4,4 GB boş); geçen X provalarının videoları silindi. `color017` (49 GB, R17 bag'leri) korunuyor.
+- Güncel (2026-12-23 13:01):
+  - Sunum sonrası sıkışma için tasarım notu [TASARIM_SIKISMA_2027-01.md](TASARIM_SIKISMA_2027-01.md): üç düşüşte de hedefe tam yol vardı (GridBased), hendekte yoktu (GridBasedApproach). İlk aday: ilerlemesiz kaçış tekrarı yalnız tam yol varken, en çok 3. Kod yok.
+- Güncel (2026-12-23 12:44):
+  - Taslak ADR [ADR_TASLAK_RTK_KALITESI.md](ADR_TASLAK_RTK_KALITESI.md) (Proposed, TESLIM H5): `telemetry/pose` 1.1.0'a isteğe bağlı `gnss.fix` (`unknown|no_fix|single|dgps|rtk_float|rtk_fixed|simulated`); WGS84 yalnız `rtk_fixed` + yaş + kabul edilmiş georeference ile. Kabul Ocak'ta; sözleşme bugün değişmez.
+- Güncel (2026-12-23 12:43):
+  - Taslak ADR [ADR_TASLAK_VIDEO_W08.md](ADR_TASLAK_VIDEO_W08.md) (Proposed): `VIDEO_TRANSPORT=webrtc`, MediaMTX araç tarafında, yayıncı `/sensors/camera/front/image_raw` → H.264 → RTSP `front`. Kabul Ocak'ın ilk haftası (Oğuzhan + Zeynep); sözleşme değişmez.
+- Güncel (2026-12-23 12:41):
+  - W serisi (ön kayıt 12:11): yeni `start.sh`/`record.sh` öbür iki kipte de geçti: `GUI=1` `guvenli` 2/2, tarama 2/2 (1 şüpheli küme); Nav2 12 s'de hazır, 8/8 kayıt.
+  - Sıkışma sondası (keşif, kanıt değil): r5'in B5 duruş noktasından boş haritayla başlayan 8 deneme (yön 0.9–2.5 rad) B7'ye 20–26 s'de ulaştı; sıkışma bu yolla yeniden üretilemiyor (B5 yaklaşmasında biriken haritaya bağlı).
+- Güncel (2026-12-23 11:55):
+  - **Canlı tur `guvenli`** (ağaç arkası, harita dışı hedef reddi, plato ortası, eve dönüş): U 12/12 (ön kayıtlı kural 12/12 → canlı tur), V 6/6. Çukur reddi yedek videodan (`prova/p6`).
+  - Açılış: 7/40 provada `start.sh`'nin `ros2` komut satırı kontrolleri yanıt vermedi (Nav2 12 s'de hazırken ~9 dk bekleme). Kontrol günlük + yer istasyonu yanıtına geçti; V'de 6/6 Nav2 12–15 s, `READY` ~80 s.
+  - Kayıt: u12'de RViz kaydı boş (X BadMatch, pencere boyutlanırken başladı). `record.sh` boyut sabitlenmesini bekliyor + bir kez yeniden deniyor; V'de 12/12 kayıt.
+  - Zeynep'in `turan_day.py` ölçümü bu dizüstünde yerel Gazebo ile (sahip kararı 2026-12-23): 4/5 adım + errors 12/12; demo 10/13 (D5/D7/D11 tespit modeli bu makinede yok). Paket sahibe verildi.
+  - Sahip kararları (2026-12-23): TURAN'ı Oğuzhan açar; W08 Gazebo kamera yayıncısı + video ADR Ocak'ın ilk haftası; RTK/WGS84 alanı Ocak'ta ADR ile; fiziksel Gateway bilgileri elektrik onayı ve saha ağından sonra.
+- Güncel (2026-12-23 09:18):
+  - Gösterim güvenilirliği (`sim-v0.6`, kısa tur): **25 provada 23 başarı** (p1–p6, g1, r1–r6, s1–s12).
+    - r5: çukur reddinden sonra plato ortası ve eve dönüş düştü. Dönüş, haritadaki çukur kenarıyla kesildi; tek kaçış, sonra "not repeated". Hemen gönderilen Eve Dön de düştü.
+    - s6: çukur reddinde rover çukur kenarına 0,59 m yaklaştı (sınır 0,92 m; düşme yok). Bekleme noktası çukur köşesine yakın seçildi; 4 kez yaklaşık 0,25 m kalıcı konum düzeltmesi vardı.
+    - İkisi de çukur reddi adımından. Kaçış kodu tekrarı yalnız 120 s (sim zamanı) engelliyor; kılavuzda canlı kurtarma adımı "en az 3 dk bekle, sonra yeniden gönder" oldu (ölçülmedi).
+  - U serisi (ön kayıt `batch_u.sh` 09:17): çukur reddi olmadan `guvenli` tur (B2, B6 harita dışı red, B7, ev) ×12. 12/12 geçerse canlı tur o olacak, çukur reddi videodan gösterilecek.
+- Güncel (2026-12-23 05:55):
+  - **EXP_RELEASE_013 düştü** (`b081c2e`): `slopes` 8/10 ve R 7/12. Diğer bütün ölçütler geçti. Terfi yok; **28 Aralık sunumu `sim-v0.6` ile**. Üç düşüşte de yeni kural tetiklenmedi; düşüşler mevcut koddaki seyrek sıkışmalar (harita engeli dönüşü ve ileri yolu kesiyor, tek kaçıştan sonra "not repeated").
+  - Gösterim ağacı `IKA-wt-lock` yeniden `af44364`'te, derlendi.
+  - Disk %100 doldu: eski geçici klasörler (~2,2 GB) ve 2 günden eski ROS günlükleri silindi; 3.2 GB boş.
+  - Provalar (`sim-v0.6`): kısa tur p3–p6 4/4, `GUI=1` g1 4/4, tarama t1 2/2.
+  - Gösterim düzeltmeleri: Chrome Gazebo'nun NVIDIA değişkenleri olmadan açılıyor (WebGL boş sayfa nedeni buydu); 0.7 ölçek; pencereler ekranın içinde; kayıt tek sayılı boyutta kırpıyor.
+- Güncel (2026-12-22 19:42):
+  - **EXP_NAV_080 geçti ve `develop`'a girdi** (merge `280f7fd`, sonuç `8c8d716`):
+    - P kanıt değil (`sim-v0.6` sondada da 2/2). Aday 3/3.
+    - M `slopes` 10/10. S 3/3 ("ahead" 14/25/14).
+    - E: G1 18/18, G2 9/9. R 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 5/5, `hazard`, `ramp_over` 2/2, `ditch` zarfı 3/3.
+    - Yeni kural yalnız bir kez tetiklendi (`hazard_approach` 4, geçti).
+  - **EXP_RELEASE_013** (`sim-v0.7` adayı, ön kayıt `fce815f`): 19:41'de başladı (PID 3851740, `~/ika_r18_runs/v11`). Bütün ölçütler geçerse `main` hızlı ileri + `sim-v0.7`; geçmezse sunumda `sim-v0.6`.
+- Güncel (2026-12-22 14:16):
+  - **28 Aralık sunumu** (sahip: "27sine kadar bitmiş olmalı ... sunumda kesinlikle çalışır bir sürüm olmalı"):
+    - `sim-v0.6` yedek sürüm. Kod dondurma 24 Aralık akşamı; ardından tam sürüm koşusu; 25–27 Aralık provalar.
+    - Gösterim paketi `~/ika_r18_runs/sunum/`. Prova 1 ve 2: 4/4 + 4/4.
+    - Yer istasyonu WebGL boş sayfa sorunu, Chrome `--ignore-gpu-blocklist` ile aşıldı.
+    - Kayıt yalnız RViz ve yer istasyonu pencerelerinden alınıyor.
+  - **EXP_NAV_080** (kaçış yer açan yöne, aday `3098882`, ön kayıt `806b669`) 14:13'ten beri koşuyor.
+- Güncel (2026-12-21 18:52):
+  - **`sim-v0.6` çıktı:** EXP_RELEASE_012 bütün ölçütleri geçti. `main` ve etiket `af44364` (kod `f1c0a7e`); sahibin 2026-12-17 ön onayıyla.
+    - ×10 parkurlar 10/10, yalnız `slopes` 9/10 (koşu 1: d) koridor sıkışması).
+    - Tarama 3/3. Tam kabul 20/20 + GS backend.
+    - Batarya: G1 18/18, G2 9/9, G3 ve L1. R 12/12 + ev.
+    - `ditch` zarfı 3/3, `hazard_approach` 4/5, `ramp_over` 2/2.
+    - Bilgi: doğal araziler 0/4.
+  - Açık işler: `slopes` 30° kuzeydoğu köşesi ve koridor sıkışması; `hazard_approach` güney hedefinde erken vazgeçme; doğal arazi hedefleri; R17 renklendirme.
+- Güncel (2026-12-21 09:29):
+  - **EXP_NAV_079 geçti, `develop`'a girdi (`f1c0a7e`)**:
+    - M: `mapping` 5/5, `slopes` 9/10. Koşu 6, 30° kuzeydoğu köşesinde 4.95 m'de kaldı; aynı tür NAV_076/2 ve NAV_078/2'de de var, açık risk.
+    - S 3/3. E: G1 18/18, G2 9/9. R 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `hazard`, `ramp_over` 2/2, `ditch` zarfı 3/3 (7.66–7.69).
+    - A: %44 / %71, A4 %14.
+  - **EXP_RELEASE_012** (ön kayıt `7416268`): 09:29'da başladı (PID 2827427). Bütün ölçütler geçerse `main` hızlı ileri + `sim-v0.6` (sahip ön onayı 2026-12-17).
+- Güncel (2026-12-21 03:21):
+  - **EXP_NAV_078 düştü (M: `slopes` 8/10)** (`502bc39`):
+    - `mapping` 5/5, "ölümcül değil" 0. Koşu 2: "tekrar yok" reddi `FAILED` döndü, başarısız kurtarma dalı görevi bitirdi (e 4.98 m). Koşu 3: 25° inişte gövdenin 2–3 cm yanındaki tek hücre iki kaçışı da kesti (e 7.75 m; v08/v09/diag076'da da var).
+    - Sınama: eğik yan kenarın piksel yuvarlaması, yan bant hücrelerinin ~%6'sında iki yönü birden kapatıyor.
+    - Zincir S'nin ilk koşusunda (03:03) durduruldu.
+  - **EXP_NAV_079** (ön kayıt `502bc39`, aday `ae27723`): yeni kaplanan hücre yalnız merkezi ayak izi çokgenindeyse engel; tekrarsız kaçış hareketsiz `SUCCEEDED` (DECISIONS "İleri Kaçış" ikinci eki). gtest 12/12. 03:20'de başladı (PID 2626431).
+- Güncel (2026-12-21 01:50):
+  - **EXP_NAV_077 düştü (yalnız hendek zarfı 0/3)** (`25f404f`):
+    - M: `mapping` 5/5, `slopes` 10/10. S 3/3. E: G1 18/18, G2 9/9. Rampa sondası 12/12 + ev.
+    - B: `mountain` 10/10, `negative` 5/5, `hazard_approach` 3/3, `hazard`, `ramp_over` 2/2.
+    - Hendek: araç kenara 7.95 m'ye kadar yaklaştı. Hedefin ötesine yol olmadığından her kurtarma turu 0.3 m geri çekti, araç 7.37–7.46'da kaldı (zarf ≥ 7.2). Eskiden bu geri kaçışları sahte bir arka hücre reddediyordu.
+    - A 01:50'de durduruldu.
+  - **EXP_NAV_078** (ön kayıt `25f404f`, aday `a94c740`): kaçış, araç son kaçıştan beri ilerlemediyse tekrarlanmaz (DECISIONS "İleri Kaçış" eki). 01:50'de başladı (PID 2576362).
 - Güncel (2026-12-20 20:26):
   - **EXP_NAV_076 düştü (M):**
     - `test_sim_mapping` 5/5, "ölümcül değil" satırı 0: haritalama gerilemesi düzeldi.

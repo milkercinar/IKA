@@ -1,5 +1,245 @@
 # Worklog - Rover Core
 
+## 2026-12-24 19:13 – 22:25 - JJ: 30 dk boşta bekleme 4/4; kod dondurma; KK ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_jj.sh` (ön kayıt 19:12): jj1–jj4 `rehearse_idle.sh IDLE=1800` 4/4 (çukur ≥ 3,97 m, hendek ≥ 3,20 m, en uzun adım 140,9 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,45 m; `free -m` kullanılan bellek boşta −48…+232 MB); jj5–jj8 `RETRY_WAIT=180 guvenli` 4/4 (çukur ≥ 3,89 m, hendek ≥ 3,12 m, en uzun adım 134,8 s); jj9–jj10 `WORLD=survey tarama` 2/2 (küme 1). Yeniden deneme 0, "restarting once" yok, Gazebo kapanışı 1 s. 19:12–22:23.
+- Kılavuz: "Önceden açmak" maddesi (30 dk), jj satırı, 117/117.
+- Kod dondurma 22:24: `sim-v0.6` sabit; depo dışı sunum betiklerine yalnız sunumu bozacak arıza için dokunulur.
+- `sunum/batch_kk.sh` (ön kayıt 22:24) başladı: kk1–kk2 `IDLE=3600`, kk3–kk10 `guvenli`, kk11–kk14 tarama. Bekleyici: bitiş, 80 dk ilerlemesizlik, disk < 600 MB.
+
+## 2026-12-24 17:12 – 19:13 - II: aynı oturumda iki tur 6/6; JJ ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ii.sh` (ön kayıt 17:11): ii1–ii6 `rehearse2.sh` (20 s ara, ikinci tur `prova/iiN/tur2`) iki tur da 4/4; ii7–ii10 `RETRY_WAIT=180 guvenli` 4/4; ii11–ii12 `WORLD=survey tarama` 2/2 (küme 1, ret 0). İlk turlar: çukur ≥ 3,80 m, hendek ≥ 3,07 m, en uzun adım 148,8 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,40 m. İkinci turlar: çukur ≥ 3,94 m, hendek ≥ 3,06 m, en uzun adım 142,8 s, düşüş ≤ 0,06 m, hedefe kalan ≤ 0,36 m. Yeniden deneme 0, "restarting once" yok, Gazebo kapanışı 1 s. 17:11–19:11.
+- Kılavuz: turu tekrar gösterme maddesi (`tour.py … canli2 guvenli`), ii satırı, 109/109.
+- Yeni depo dışı `sunum/rehearse_idle.sh` (READY sonrası `IDLE` s bekleme, öncesi/sonrası `free -m`). `sunum/batch_jj.sh` (ön kayıt 19:12) başladı; bekleyici bitiş, 50 dk ilerlemesizlik ve disk < 600 MB'ı izliyor.
+
+## 2026-12-24 15:47 – 17:12 - HH 12/12 penceresiz; II ön kaydı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_hh.sh` (ön kayıt 15:46): hh1–hh8 `RETRY_WAIT=180 guvenli` 4/4 (çukur ≥ 3,81 m, hendek ≥ 3,20 m, en uzun adım 138,7 s, düşüş ≤ 0,06 m, ret 0), hh9–hh12 `WORLD=survey tarama` 2/2 (küme 1). `start.log`: rover 3–6 s, Nav2 6–12 s, "restarting once" yok; `stop.log` "gazebo gone after 1 s" ×12. 15:46–17:10. Geçen provaların videoları silindi.
+- Kılavuz: hh satırı, güvenilirlik cümlesi 93/93 (dağınık cümle sadeleştirildi).
+- Yeni depo dışı `sunum/rehearse2.sh` (aynı oturumda `guvenli` iki kez, 20 s ara, ikinci tur `prova/NAME/tur2`). `sunum/batch_ii.sh` (ön kayıt 17:11) başladı; bekleyici bitiş, 50 dk ilerlemesizlik ve disk < 600 MB'ı izliyor.
+
+## 2026-12-24 14:15 – 15:47 - GG 12/12; disk temizliği
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_gg.sh`: gg1–gg8 `GUI=1 RETRY_WAIT=180 guvenli` 4/4 (rover 6 s, Nav2 6–9 s; çukur ≥ 3,92 m, hendek ≥ 3,18 m, en uzun adım 160,9 s, düşüş ≤ 0,05 m, ret 0), gg9–gg12 `GUI=1 WORLD=survey tarama` 2/2 (küme 1, ret 0, tarama 253,1–286,2 s). gg10 `start.log`: "rover spawn failed (spawn request timed out) 15:25:37", "restarting once", "rover spawned after 3 s"; ilk denemenin günlüğü `sunum/log/sim_startfail_152537.log`. `stop.log` Gazebo kapanışı 1–10 s. 14:14–15:46.
+- Sayım (`prova/*/sim.log`, `spawn_rover` zaman aşımı satırı): `GUI=1` 45 klasörde 1 (ff4) + gg10 ilk denemesi; penceresiz 102 klasörde 0.
+- `~/ika_r18_runs/temizle_eski_testler.sh`: `! -name color017` eklendi; kuru deneme (hayir) sonra "evet": 21 Aralık'tan eski klasörlerde >1 MB `.db3/.npz/.npy/.ply/.crash`; disk 2,6 → 25 GB boş (%93). En büyükler diagbat*, diag30, nat0xx.
+- Kılavuz: tablo satırı gg, güvenilirlik cümlesi 85/85, "sunumda Gazebo penceresini açmayın" önerisi. `sunum/batch_hh.sh` (ön kayıt 15:46) başladı.
+
+## 2026-12-24 06:26 – 14:15 - FF: ff4 takılması; başlatma öz denetimi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- FF: ff1 (06:33) ff2 (06:41) ff3 (06:49) `GUI=1 guvenli` 4/4; `stop.log` "gazebo gone after 1/6/8 s". ff4 `start.log`: "nav2 active after 240 s" (döngü sonu, "Managed nodes are active" yok), READY 06:54:22. `sim.log` 311: `[spawn_rover]: Request to create entity from service [/world/ika_survey_field/create] timed out..`, 326: "OK creation of entity." (aynı ms; araç zaman aşımından sonra da yazıyor). 4 sanal hedefte de aynı. 53 184 satır controller "Invalid frame ID odom". `tour.log`: 07:34 `ExternalShutdownException` (ana iş parçacığı `while state["truth"] is None` döngüsünde). 14:11 `kill 927472` (batch), `kill -KILL 945573` (tour.py); `rehearse.sh` temizledi, `stop.sh` "gazebo gone after 1 s". Videolar 1,04 + 0,58 GB silindi (`ffmpeg` yok, kırpılamadı); günlükler duruyor.
+- Plato dünyasının SDF adı da `ika_survey_field` (dünya uyuşmazlığı yok).
+- `start.sh`: başlatmadan sonra en çok 120 s `spawn_rover` sonucu beklenir; zaman aşımı satırı → `fail_start` (günlüğü `log/sim_startfail_*.log`'a kopyala, `stop.sh`, `START_ATTEMPT=2 exec bash "$0"`; ikinci başarısızlıkta çık). Nav2 240 s'de etkin değilse aynı yol. `tour.py`: 180 s gerçek konum yoksa "NO_GROUND_TRUTH … TOUR_DONE 0/0 FAIL", `os._exit(2)`. `rehearse.sh`: `timeout -k 30 2400`. Yedekler scratchpad'de; `bash -n`, `py_compile` geçti; desenler ff3 (zaman aşımı 0) ve ff4 (1) günlüklerinde doğrulandı.
+- `sunum/batch_gg.sh` (ön kayıt 14:14) başladı; bekleyici bitiş + 50 dk ilerlemesizlik + disk < 600 MB.
+
+## 2026-12-24 05:24 – 06:26 - EE provaları: 4 başlatma reddi; sunum betiği düzeltmesi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_ee.sh`: ee1, ee3, ee6, ee7 `GUI=1 guvenli` 4/4 (Nav2 12–15 s; çukur ≥ 3,96 m, hendek ≥ 3,19 m, en uzun adım 156,8 s, ret 0); ee9–ee12 `GUI=1 WORLD=survey tarama` 2/2 (küme 1, ret 0, tarama 250,0–289,3 s). ee2 (05:32:10), ee4 (05:40:19), ee5 (05:40:27), ee8 (05:55:57): `start.log` = "a Gazebo is already running - stop it first" (`start.sh` 15. satır `pgrep` denetimi). Önceki provaların `stop.log`'unda her seferinde "KILL sim" (INT 8 s'de yetmiyor). Diğer serilerin günlüklerinde "start failed" 0.
+- `stop.sh`: `docker rm` sonrasına en çok 30 s bekleme döngüsü (`pgrep` ile algılama; ilk turda kalan süreçleri "still running:" ile yazar; sonunda "gazebo gone after N s" ya da WARNING). `start.sh`: denetimden önce 20 s bekleme. Yedekler scratchpad'de. `bash -n` geçti.
+- Disk: 1,1 GB'a indi; büyüyen dosya bu sohbetin oturum kaydı (~600 MB). EE videoları silindi → 2,7 GB. FF betiği geçen provanın videolarını hemen siliyor.
+- `sunum/batch_ff.sh` (ön kayıt 06:25; ilk yazımda 06:26 yanlıştı) başladı.
+
+## 2026-12-24 03:58 – 05:24 - DD provaları (12/12)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_dd.sh`: dd1–dd4 `GUI=1 WORLD=survey tarama` 2/2 ×4 (Nav2 12 s, küme 1, ret 0, tarama 244,0–280,1 s), dd5–dd12 `RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 15 s; çukur ≥ 3,88 m, hendek ≥ 2,83 m, en uzun adım 136,6 s, 1 s düşüş ≤ 0,06 m, ret 0). 03:58–05:23. dd2–dd12 videoları silindi, dd1 yedek olarak kaldı. Son 90 dakikada 5 MB'tan büyük yeni dosya yok (disk kayması küçük); disk 2,8 GB boş.
+- `sunum/batch_ee.sh` (ön kayıt 05:24) başladı.
+
+## 2026-12-24 02:34 – 03:58 - CC provaları (12/12); yedek video denetimi
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_cc.sh`: cc1–cc8 `RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 12–15 s; çukur ≥ 3,90 m, hendek ≥ 3,21 m, en uzun adım 144,6 s, 1 s düşüş ≤ 0,06 m, ret 0), cc9–cc12 `WORLD=survey tarama` 2/2 ×4 (Nav2 9–12 s, küme 1, ret 0, tarama 231,8–310,1 s). 02:33–03:57. Geçen videolar silindi.
+- Yedekler (OpenCV `VideoCapture`, ilk + son−5 kare okundu): v6 338 s, p6 345 s, w2 375 s, g1 403 s, w4 323 s, t1 314 s, f1 1519 s; hepsi okunuyor. `ffprobe` kurulu değil. Kılavuza USB'ye kopyalama önerisi eklendi.
+- `sunum/batch_dd.sh` (ön kayıt 03:58) başladı. Disk 3,0 GB boş.
+
+## 2026-12-24 01:03 – 02:34 - BB provaları (12/12)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_bb.sh`: bb1–bb8 `GUI=1 RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 12 s; çukur ≥ 3,84 m, hendek ≥ 2,99 m, en uzun adım 154,7 s, 1 s düşüş ≤ 0,05 m; bb1 ve bb4'te birer düzeltme reddi), bb9–bb12 `WORLD=survey tarama` 2/2 ×4 (Nav2 9–12 s, küme 1, ret 0, tarama 240,8–265,0 s). 01:03–02:33. Geçen videolar silindi; kılavuz güncellendi. Disk 3,2 GB boş. `sunum/batch_cc.sh` (ön kayıt 02:33) başladı.
+
+## 2026-12-24 01:03 – 01:05 - y7 kök nedeni (okuma)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `lio_map_bridge.py` 128–240 (`plausible`, `still_settled`, `consistent`), 900–1000 (ret dalı); varsayılanlar `max_correction_jump_m` 0.5, `plausible_correction_base_m`/`per_m` 0.5/0.5, `accept_after_rejections` 20, `still_accept_spread_m` 0.05, `still_accept_max_m` 1.0. y7 `sim.log`: 939 ilk ret 0.62 m; 948 0.91 m (backup sırasında); 1027 0.87 m; 1086 "standing still: accepting … 0.92 m". `TASARIM_KONUM_KAYMA_2027-01.md` yazıldı. `sunum/batch_bb.sh` başladı.
+
+## 2026-12-23 23:40 – 2026-12-24 01:03 - 24 Aralık prova seti (AA 12/12)
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `sunum/batch_aa.sh`: aa1–aa8 `RETRY_WAIT=180 guvenli` 4/4 ×8 (Nav2 15 s), aa9–aa12 `WORLD=survey tarama` 2/2 ×4 (Nav2 9–12 s, küme 1, ret 0). 23:40–01:03. Geçen videolar silindi; kılavuz güncellendi. Disk 3,8 GB boş.
+
+## 2026-12-23 21:39 – 23:40 - Y ve Z provaları
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Y `batch_y.sh`: y1–y6 `GUI=1 RETRY_WAIT=180 guvenli` 6/6, Nav2 12 s, çukur ≥ 3,87 m, hendek ≥ 3,17 m, en uzun adım 158,6 s. y7–y10 `tarama` `WORLD` verilmeden (varsayılan `plateau`): 1/2, 2/2, 2/2, 2/2; şüpheli küme 0 (sanal hedef yok). y7 `sim.log` 939: ilk "rejected map -> odom correction (0.62 m)"; 959 survey "no valid samples (localization not current), holding position"; 1018 partial.
+- Z `batch_z.sh`: `WORLD=survey tarama` ×4 4/4, Nav2 9–12 s, küme 1/1/1/1, ret 0.
+- Geçen provaların videoları silindi; `prova/y7` saklandı. Kılavuz tablo ve güvenilirlik sayıları güncellendi.
+
+## 2026-12-23 15:01 – 21:39 - EXP_NAV_081 taslağı; Y serisi; temizlik betiği
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `experiments/EXP_NAV_081.md` taslak (aday `02ef4b5`, taban `ff54a8b`; araçlar `nav068/ramp.py`, `nat010/tools/ditch_envelope.sh`, `stuck_probe/run_wt.sh` var).
+- `~/ika_r18_runs/temizle_eski_testler.sh`: 2026-12-21'den eski 245 klasörde (`sunum`, `turan_local`, `stuck_probe` hariç) >1 MB `.db3/.npz/.npy/.ply/.crash`; kuru deneme 14 968 dosya, 72,1 GB ("hayır" → hiçbir şey silinmedi). Betik, sonuç, `.sdf`, `.so`, `.png` kalır.
+- `sunum/batch_y.sh` (ön kayıt 21:38) başladı.
+
+## 2026-12-23 14:13 – 15:01 - Aday dalın dumanı ve başlangıç kapanı karşılaştırması
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `~/ika_r18_runs/stuck_probe/run_wt.sh` (ağaç `WT` ile seçilir; satırda `fullpath`/`bterr` sayıları), `chain_cmp.sh`, `chain_alt.sh`. Hepsi `rough_terrain_textured`, dünya (−26.72, −0.11) z 1.8, yön 1.70, hedef B7.
+- Aday (`IKA-wt-tilt` `02ef4b5`): fp 1/2, fq 3/4, alc 6/6 → 10/12. Eski (`IKA-wt-lock` `af44364`): a 4/4 (önceki), ol 4/4, alo 5/6 → 13/14. Düşüşler fp2, fq1, alo2: "turn zeroed (0.6, −0.7)", `escape_backup*` "reverse zeroed (unobserved ground behind)" süre aşımı, `escape_forward*` "forward zeroed (mapped hazard ahead at (1.0, 0.8))" süre aşımı, ×2, `Goal failed` 78,7–79,2 s. Süre aşımı `remember` çağırmaz → ikinci çift eski kodda da koşar; "full path to the goal" satırı hiç yok.
+
+## 2026-12-23 13:01 – 14:13 - Sıkışma adayı dalda; X serisi 12/12
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `IKA-wt-tilt` `feature/escape-repeat-fullpath-081` `02ef4b5`: `escape_check.hpp` `repeat_allowed`/`count_escape`; `escape_back_up.cpp` `<ad>.repeat_without_progress_max` (varsayılan 0 = eski davranış); `nav2_simulation.yaml` `escape_backup_fullpath`/`escape_forward_fullpath` (`repeat_without_progress_max: 2`); `navigate_to_pose.xml` planlayıcı dallarında `full_path` karası, kaçışta `IfThenElse`. Derleme 15,4 s, `test_escape_check` 20/20, XML yapı kontrolü. bt_navigator yüklemesi sınanmadı.
+- X serisi `RETRY_WAIT=180 rehearse.sh xN guvenli` ×12, 12:44–14:12: 12/12 4/4; en yakın çukur 3,80 m, hendek 3,02 m, düşüş ≤0,05 m/s, en uzun adım 160,6 s, `retry` 0. Seri karşılaştırması: U 3,62/2,99, V 3,95/3,05, W 3,91/3,22.
+
+## 2026-12-23 12:44 – 13:01 - Sıkışma tasarım notu
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `nav077/b/test_sim_terrain_ditch` 1–3: `escape_backup` 2/4/4 kez; "forward zeroed" 2 (unobserved) / 4 (mapped hazard) + "turn zeroed" 1 / 15 (mapped hazard). Kapı işareti hendek ile sıkışmayı ayırmıyor → ayrım planlayıcı türünde. `TASARIM_SIKISMA_2027-01.md` yazıldı.
+
+## 2026-12-23 12:43 – 12:44 - RTK kalitesi ADR taslağı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `ADR_TASLAK_RTK_KALITESI.md`: `telemetry_pose.schema.json` (`additionalProperties: false`, WGS84 dalı), `topic_contract.yaml` `gnss_fix`, Gateway pose policy ve `DECISION_AUTHORITY.md` "RTK kalitesi" okundu. `NavSatStatus` float/fixed ayırmıyor → ROS tarafı sürücü seçilince (seçenek A). Kod yok, sözleşme değişmedi.
+
+## 2026-12-23 12:41 – 12:43 - W08 video ADR taslağı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `ADR_TASLAK_VIDEO_W08.md`: GS tarafı (`video.py`, `video/mediamtx.yml` `:8554`/`:8889`, yol `front`) ve sözleşme kuralları okundu; öneri araç tarafı MediaMTX + yayıncı. Bu dizüstünde `mediamtx` ve GStreamer `rtspclientsink` yok. Kod yok, sözleşme değişmedi.
+
+## 2026-12-23 11:55 – 12:41 - W serisi 4/4; sıkışma sondası
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- `~/ika_r18_runs/stuck_probe/` (`run.sh`, `goal.py`): `sim-v0.6` `IKA-wt-lock`'tan yalnız çalıştırma, `rough_terrain_textured`, doğuş dünya (−26.72, −0.11) z 1.8, Nav2 `navigate_to_pose` ile B7 dünya (−30, −3). a1–a4 yön 1.70: 4/4 ulaştı 24.6–26.1 s; b yön 0.9/1.2/2.2/2.5: 4/4 ulaştı 19.6–26.1 s; kaçış 0, "not repeated" 0. Yeniden üretilmedi.
+- W (`batch_w.sh`, ön kayıt 12:11): w1, w2 `GUI=1` `guvenli` 4/4; w3, w4 `WORLD=survey` tarama 2/2 (suspected clusters 1). Nav2 12 s, 8/8 kayıt (48–64 MB / 7–9 MB). Yedek video `prova/w2`, `prova/w4`; w1 ve w3 videoları silindi.
+- Önceki kayıttaki 11:54 saati commit saatine (11:55) düzeltildi.
+
+## 2026-12-23 09:18 – 11:55 - Canlı tur guvenli; açılış ve kayıt düzeltmeleri; Zeynep ölçümü yerelde
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- U (`batch_u.sh`, ön kayıt 09:17): `guvenli` ×12, 12/12. B2 100–110 s, B6 34 s (yerinden kıpırdamadan "outside the mapped area"), B7 132–140 s, ev 42–48 s; `min_pit` ≥ 3.62; yeniden deneme 0.
+- u3, u8: "lidar after 240 s / stack up after 300 s" (döngü sonu); sim.log'da Nav2 "Managed nodes are active" açılıştan 12 s sonra. 40 provada 7 (p2, r1, r4, s6, u3, u8, f1). Kalan süreç yok. `start.sh`: hazır olma `log/sim.log` "Managed nodes are active" + backend `broker_connected` ve `local_map`; `ros2 topic echo`/`ros2 action list` kaldırıldı.
+- u12 RViz kaydı 0 bayt: "X_ShmGetImage BadMatch" kaydın başında. `record.sh`: pencere boyutu 1 s arayla iki kez aynı olana kadar bekle; gst 4 s içinde ölürse bir kez yeniden başlat.
+- V (`batch_v.sh`, ön kayıt 11:01; kural 6/6 READY, Nav2 ≤ 60 s, 6/6 tur): 6/6, Nav2 12–15 s, 12/12 kayıt (56–58 MB / 8 MB). `record.sh` değişikliği V'nin ön kaydından sonra yapıldı; kayıtlar bilgi amaçlı sayıldı.
+- `turan_day.py` (`~/ika_r18_runs/turan_local/run.sh`; `sim-v0.6` düz dünya + Nav2 + Gateway, `gazebo.env` 127.0.0.1, ROVER_ID `ika-dev-oguzhan`, temiz ortam `env -i`): 007 5/5, ayrı backend, 009 en yavaş 0.109 s, 005 10/10 p50 98 ms p95 100 ms, 006 errors 12/12; 006 demo 10/13 (D5 şüpheli 0, D7 `perception_detections` yok, D11 `hazard_new` yok: `~/ika_data` altında ONNX yok, `ai-models-v1` özel sürüm, `gh` kullanılmadı). Ham sonuçlar Zeynep'in çalışma alanına commit edilmedi; paket `turan_day_yerel_20261223.tgz`.
+- Disk: önerilmeyen prova videoları silindi (68 dosya); p6, g1, t1, f1, v6, r5, s6 kaldı. 6.5 GB boş.
+
+## 2026-12-23 05:55 – 09:18 - Gösterim güvenilirliği: kısa tur 23/25, iki düşüş çukur reddinden
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- r1–r6 (06:34–07:36, `batch_r.sh`): 5×4/4; r5 2/4. B5 duruşu (−26.72, −0.11) p1/g1 ile aynı; B7'de "turn zeroed (mapped obstacle in the turning sweep at (2.4, −4.8))", `escape_backup` bir kez, sonra 3 kez "no progress since the last escape … not repeated"; ev 30 s'de düştü.
+- `escape_back_up.cpp`/`escape_check.hpp`: `repeat_without_progress` yalnız `kRepeatWindowS` (120 s) içinde engelliyor → canlı kurtarma "≥3 dk bekle, yeniden gönder".
+- `tour.py`: `RETRY_WAIT` (başarısız 'reach' bir kez yeniden; PASS yine ilk denemeye göre) ve `guvenli` kipi (B2, B6, B7).
+- s1–s12 (07:38–09:17, `batch_s.sh`, ön kayıt 07:37, RETRY_WAIT=180): 11×4/4; s6 2/4. B5 232 s, "No drivable route", bekleme hedefi harita (4.50, −4.30), `min_pit` 0.59; `lio_map_bridge` 4× "accepting a persistent map -> odom correction" (0.23–0.25 m; diğer koşularda 0–1). B7 `min_pit` 0.85 (çukur yanından başladı). Yeniden deneme hiç gerekmedi.
+- U (09:17–, `batch_u.sh`): `guvenli` ×12, kural 12/12.
+
+## 2026-12-22 19:42 – 2026-12-23 05:55 - EXP_RELEASE_013 düştü; sunum sim-v0.6; provalar ve gösterim düzeltmeleri
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- v11 (19:41–05:02): aşama 1 `slopes` 8/10, öbürleri 10/10; aşama 2 20/20; aşama 3 `negative` 10/10, `survey_lidar` 10/10, `survey` 2/2, `ditch` zarfı 3/3 (8.02/7.65/7.62), `hazard_approach` 5/5, `ramp_over` 2/2, `grass`, `nav_escape` 2/2; GS backend; E geçti; R 7/12 + ev; doğal 1/4.
+  - `slopes` 4: e) 5.14 m (kuzeydoğu köşe). `slopes` 8: b) 15° tepesinde dönüş "turning sweep" ile kesildi, tek kaçış, "not repeated".
+  - R: P4 rampa altı (−8.81, −0.22), "collision ahead" + "not repeated"; G5/P5/G6/P6 aynı noktadan düştü; ev 40 s'de geçti.
+  - "forwards instead": batarya c3 1 (0.00 → 0.27 m), `natural hills` 1; düşen koşularda 0.
+- Sonuç `b081c2e`. Terfi yok.
+- `IKA-wt-lock` → `af44364`; ilk derleme disk dolu ("Aygıt üzerinde boş yer yok") düştü. Scratchpad'deki 12-13 klasörleri (t2build, t2install, bi, nat*, w1body) ve `~/.ros/log` içinde 2 günden eski 117168 dosya silindi. Yeniden derleme tamam; kurulu `libescape_back_up_behavior.so` içinde "forwards instead" yok.
+- Provalar: p3 4/4 (GS sayfası boş: Chrome `__NV_PRIME_RENDER_OFFLOAD`/`__GLX_VENDOR_LIBRARY_NAME` devralıyordu → ANGLE "Invalid visual ID"; GS kaydı 0 bayt: tek sayılı yükseklik → x264 açılmadı). p4 4/4 (düzeltmelerle). t1 tarama 2/2 (4,5 dk, 1 küme). p5 4/4 (Chrome x=2038 ekran dışı → X BadMatch). p6 4/4 (son düzen). g1 `GUI=1` 4/4.
+- `sunum/start.sh`: `env -u` ile Chrome, `--force-device-scale-factor=0.7 --window-size=1286,1500 --window-position=1016,0`, RViz büyütme kaldırma, `xdotool windowmove`. `record.sh`: `videocrop` ile çift boyut.
+
+19:42 - EXP_NAV_080 geçti; develop 280f7fd; EXP_RELEASE_013 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- nav080 (14:13–19:39):
+  - P: base 2/2 (0.22 / 0.20 m), aday 3/3 (0.21–0.22 m), "forwards instead" 0 → kanıt değil.
+  - M: `slopes` 10/10 (15:30).
+  - S: 3/3, ahead 14 / 25 / 14 (16:44).
+  - E: G1 18/18, G2 9/9, L1 medyan 0.10 / 0.14 / 0.09, p95 0.27 / 0.31 / 0.22 (17:38). R 12/12 + ev (18:03).
+  - B (19:39): `mountain` 10/10, `negative` 5/5, `hazard_approach` 5/5, `hazard` 1/1, `ramp_over` 2/2, `ditch` zarfı 3/3 (7.63 / 7.65 / 7.68).
+  - Tek tetiklenme: `hazard_approach` 4, geri 0.32 m açıklık, ileri 0.37 m.
+- `develop`: merge `280f7fd`, sonuç `8c8d716`, EXP_RELEASE_013 ön kaydı `fce815f` (19:41). Doğrulayıcılar 6/6.
+- `v11/run.sh fce815f` 19:41 (PID 3851740). Disk 3.8 GB boş.
+
+ - Sunum gösterim paketi; prova 1–2 4/4; EXP_NAV_080 başladı
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- Hedef: 28 Aralık sunumu, 27 Aralık'a kadar kesin çalışan sürüm. `sim-v0.6` yedek. Kod dondurma 24 Aralık akşamı.
+- Paket: `~/ika_r18_runs/sunum/` (`start.sh`, `stop.sh`, `tour.py` kisa|tam, `survey_tour.py`, `rehearse.sh`, `record.sh`, `sunum.rviz`, `KILAVUZ.md`).
+- Prova p1 13:48–13:55 ve p2 13:57–14:13: 4/4 + 4/4 (B2 104/96 s, B5 red + stand-off, B7 30/28 s, ev 48/46 s; çukur min 1.04 m).
+- GS ön yüz: WebGL bağlamı yoksa `CloudView` hata atar, sayfa boş kalır (vite istemci günlüğünde "A WebGL context could not be created"). `--ignore-gpu-blocklist` ile düzeldi.
+- Tam ekran kayıt masaüstünü de aldı: p1/p2 mp4 ve png silindi. `record.sh` artık `ximagesrc xid=` ile yalnız iki pencereyi kaydediyor.
+- Tarihçe: batarya `B7` + ev başarısızlıkları yalnız v06–v08 adaylarında (B5 sonrası rampa tepesi kilidi); v09/v10 hepsi geçti. `s_south_of_pit` erken vazgeçme 12-12'den beri ~%5 (cover001, nat024, nat027, v10).
+- EXP_NAV_080: aday `3098882` (`prefer_forward`, `test_escape_check` 19/19), ön kayıt `806b669` (13:57). `nav080/chain.sh` → `run.sh 3098882` 14:13. P base 1: status 4, 28 s (sonda `sim-v0.6`'da düşmedi).
+- Disk 5.1 GB boş. `color017/bag` + `bag_tex` (30 GB) silme denemesi izin sistemince reddedildi.
+
+## 2026-12-21 09:29–18:52 - EXP_RELEASE_012 geçti; sim-v0.6
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- v10: aşama 1 12:58 (slopes 9/10, diğerleri 10/10), aşama 2 14:00 (20/20), aşama 3 17:10 (negative 10/10, survey_lidar 10/10, survey 2/2, ditch zarfı `env_v10` 7.66/7.65/7.65, hazard_approach 4/5, ramp_over 2/2, grass, nav_escape 2/2), aşama 4 17:14 GS `PASSED`, aşama 5 18:11 E PASS, ramp 18:36 12/12 + ev, doğal 18:50 0/4 (bilgi).
+- slopes 1: d) etek hedefi durum 6 (koridor). hazard_approach 5: `s_south_of_pit` 3.14 m, 27 s, son tur "not repeated".
+- Sonuç `af44364` (commit 18:51). `main` hızlı ileri `af44364`; `sim-v0.6` açıklamalı etiket (nesne `6f731e3`). Uzakta `ls-remote` ile doğrulandı.
+
+## 2026-12-21 03:21–09:29 - EXP_NAV_079 geçti; develop f1c0a7e; EXP_RELEASE_012
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_079: M 04:31 (mapping 5/5; slopes 9/10, koşu 6 e 4.95 m), S 05:40 (3/3; 13/47/19), E 06:38 PASS, ramp 07:02 12/12 + ev, B 08:36 (ditch zarfı `env79` 7.66/7.69/7.68), A 09:28 (%44/%71, A4 %14).
+- Koşu 6: GridBasedApproach yol verdi, RPP "collision ahead", "turn zeroed (turning sweep at (10.9, 14.8))", 6 tur 75 s'de bitti. Olası neden: küresel yol (0.2 m) 30° köşesine yakın, yerel harita (0.05 m) engel görüyor. Sonra ele alınacak.
+- `merge/nav079` → `develop` `f1c0a7e` (commit 08:37, push 09:28); doğrulayıcılar 6/6; `ros2_ws` farkı `ae27723` ile yok.
+- Sonuç + RELEASE_012 ön kaydı `7416268`. `v10/run.sh 7416268` 09:29 (PID 2827427).
+
+## 2026-12-21 01:50–03:21 - EXP_NAV_078 düştü (slopes 8/10); sıyrılan yan hücre; EXP_NAV_079
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_078 M (01:51–03:03): mapping 5/5, not-lethal 0; slopes 8/10. Koşu 2 e 4.98 m (`not repeated` ×2 → `FAILED` → RecoveryNode bitti, 73 s). Koşu 3 e 7.75 m (`newly covered ... (11.175, 4.675)` behind/ahead ×9, `turn zeroed`).
+- Tarihçe (`e_30deg_top` bitişleri): 25° takılma v08 s1/10, v09 s1/2–3, diag076 s_5, nav078/3; 4.9 m tür nav076/2, nav078/2.
+- Sınama (`EscapeCheckProbe`, geçici): eski kodda yan bant (|by| 0.45–0.6) 39308 durumdan 2321'i iki yönü kapatıyor.
+- `ae27723` (`feature/nav-escape-graze`): `footprint_at` + `inside_convex`; `skip_` ile tekrarsız kaçış `SUCCEEDED`. gtest 12/12.
+- Zincir 03:03'te durduruldu (2576362, 2617734, 2617983, Gazebo 2618021/2618007 ve 25 öksüz düğüm, tam PID). Not: `pgrep -f` kendi kabuğumu yakaladı; yalnız tam PID.
+- Sonuç + ön kayıt + DECISIONS ikinci eki `502bc39`. `nav079/run.sh ae27723` 03:20 (PID 2626431).
+
+## 2026-12-20 20:26–2026-12-21 01:50 - EXP_NAV_077 düştü (hendek); ilerlemesiz kaçış tekrarı yok; EXP_NAV_078
+
+- İnsan sorumlu: Oğuzhan Elmas
+- Çalışan: Oğuzhan Elmas
+- NAV_077: M 21:42 (mapping 5/5, slopes 10/10, ileri kaçış 6 koşuda), S 22:51 (3/3; 10/13/16), E 23:49 PASS, ramp 00:13 12/12 + ev, B 01:46.
+- Hendek zarfı (`env77`): 2.15 / 6.67 / 7.19. Koşu 2/3 iz: 7.94 → 7.66 → 7.46; `escape_backup completed` ×2, plan yok ("GridBasedApproach failed with tolerance 5.00"). nav075 koşu 2: "reverse zeroed (mapped obstacle behind)", kaçış reddedilmişti.
+- Koşu 1: başlangıç harita hatası −0.96 m (`ditch067/b062_l3`'te de −0.91).
+- `a94c740` (`feature/nav-escape-no-repeat`): `repeat_without_progress` + paylaşılan `LastEscape`; gtest 9/9, pytest 100/100, doğrulayıcılar 6/6.
+- Sonuç + ön kayıt + DECISIONS eki `25f404f`. NAV_077 zinciri 01:50'de durduruldu (2400224, 2572188, 2572260, Gazebo). `nav078/run.sh a94c740` 01:50 (PID 2576362).
+
 ## 2026-12-20 19:05–20:26 - EXP_NAV_076 düştü; ileri kaçış; EXP_NAV_077
 
 - İnsan sorumlu: Oğuzhan Elmas

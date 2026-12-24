@@ -4,6 +4,79 @@ Newest-first, append-only-by-entry. Yeni kayıt işaretin hemen altına eklenir.
 
 <!-- AI_WORKLOG_ENTRIES_START -->
 
+## 2026-12-24 22:45 +03 — AI-FULLTEST-001 — Dondurma sonrası tüm testler + `test_ground_station_sample.py` uyumluluk düzeltmesi
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "tüm testleri yap bittiğinden emin ol yanlış bir şey kalmasın" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Dondurma (`develop` `c192d7c`) + PR #85 üstünde bütün depo testlerini koşmak; bulunan hatayı düzeltmek, diğer hatlarınkini raporlamak.
+- Başlangıç durumu: branch `feature/ai-drop-animal-classes` (`aed7c15`).
+- Ayrıntılı yapılanlar: (1) Depo validatörleri 6/6; veri seti validatörleri v0.1/v0.2/v0.3 ve `ground_anomaly_dataset_v0.1` geçti. (2) `ika-dev-sim` içinde temiz `colcon build` (13 paket) ve sıralı `colcon test`: 12 paket hatasız (colorization 49, description 17, gateway 72, hazard 10, localization 9, navigation 131, perception 33, simulation 60, survey 97, vehicle 47). (3) `rover_bringup` 33 başlatma testi: 26 geçti. Kalanlar: Gateway testleri (`survey`, `reconnect`, `stop`) MQTT aracısı olmadan başlatıldığı için düştü; aracıyla (ve `reconnect` için kesinti betiğiyle) yeniden koşuldu: 4/4 geçti. `terrain_hazard_approach` çukura 0.90 m (sınır 0.92): tek başına 2/2 geçti. `terrain_natural` hills: iki koşuda farklı hedefte durdu (zirve; dönüşte bilinen taş (−20, 5)). `terrain_tall_grass` keşif testi (sürüm listesinde koşulmaz). `terrain_ditch` çıkış koduyla hep düşer; zarf kuralı (≥ 7.2 m) 7.83 m ile geçti. (4) AI araç testleri: `test_ground_station_sample.py::test_payload_matches_schema` `ika-dev-sim` içinde (jsonschema 3.2) `Draft202012Validator` olmadığı için düşüyordu; `rover_gateway/contract.py` gibi Draft 7'ye geri düşecek şekilde düzeltildi: sim 17/17, ai imajı 16 + 1 atlandı, jsonschema 4.26 ile 4/4. (5) Bilgi: Zeynep'in Ground Station testleri: backend 262 geçti + 4 atlandı (1 hata yalnız test kabında `git` olmamasından; aynı kontrol makinede geçiyor), frontend 149/149.
+- Değiştirilen/oluşturulan dosyalar: `ai/tools/test_ground_station_sample.py`, `people/mustafa_ilker_cinar/AI_WORKLOG.md`, `workspaces/ai_perception/WORKLOG.md`. Repo dışı: `~/ika_data/fulltest/` (build/test günlükleri, `rerun/`, `gs/`).
+- Kararlar ve contract etkisi: none. Yalnız test kodu; şema, topic ve model değişmedi.
+- Doğrulama: yukarıdaki.
+- Çalıştırılmayanlar: Jetson/gerçek donanım; pencereli demo; `terrain_natural` çoklu tekrar.
+- Git teslimi: PR #85 (`feature/ai-drop-animal-classes`) üstüne commit.
+- Handoff ve bağımlılıklar: Oğuzhan'a bilgi (Rover Core): `terrain_natural` hills ve `hazard_approach` sınırda/değişken; bilinen açık işler.
+- Açık riskler ve TBD: tam koşu betiği Gateway testleri için aracıyı kendisi başlatmıyor (testlerin docstring'i gereği elle).
+- Sonraki adım: İlker PR #85'i merge eder; Ocak: I20.
+
+## 2026-12-24 20:45 +03 — AI-W10-FREEZE-001 — W10 dondurması: model, veri sürümleri, rapor, demo (MVP I19)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "tamam w10 dondurmasına başla" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: `deadlines.pdf` W10: model, veri seti sürümü, demo ve ölçüm raporunu dondurmak. Yeni geliştirme yok.
+- Başlangıç durumu: `origin/develop` `3fc827e` (PR #83 merge); `sim-v0.6` = `af44364` (main).
+- Ayrıntılı yapılanlar: (1) `ai-models-v1`'den temiz klasöre indirme: iki ONNX kart sha256'sıyla aynı (asıl model ilk denemede GitHub akış hatası, ikinci denemede indi). (2) `ika-dev-sim` imajı güncel `Dockerfile.sim` ile yeniden derlendi (yalnız OpenBLAS ayarı farkı). (3) Temiz `colcon build --symlink-install` 13 paket; `rover_perception` 33/33, `rover_gateway` 72/72. (4) W08 yolu gerçek Gateway ile 60 s: 311 MQTT mesajı, 0 şema hatası, 5.01 Hz, Gateway p95 127 ms, kamera→MQTT p95 302 ms sim / ~403 ms duvar. (5) TURAN Ground ekranı (Zeynep, güncel): İnsan %95, Sırt çantası %91, reddedilen 0; ekran görüntüsü. (6) `docs/06_ai_perception/W10_FREEZE.md`; W09 raporu "frozen"; plan I19 DONE, Current MVP I20.
+- Değiştirilen/oluşturulan dosyalar: `docs/06_ai_perception/{W10_FREEZE.md,w10_freeze_path_static.json,AI_METRICS_REPORT_W09.md}`, `people/mustafa_ilker_cinar/sunum_gorselleri/8_turan_ground_w10_canli_tespit.png`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`. Repo dışı: `~/ika_data/freeze_w10/`, `~/ika_data/experiments/W08_detection_path/w10_freeze_static*.json`.
+- Kararlar ve contract etkisi: none. Model, eşik, topic ve şemalar değişmedi.
+- Doğrulama: yukarıdaki; depo doğrulayıcıları 6/6.
+- Çalıştırılmayanlar: pencereli `demo_perception.sh` (Gazebo GUI/RViz) dondurmada yeniden koşulmadı; Jetson; gerçek kamera.
+- Git teslimi: Branch `feature/ai-i19-w10-freeze`; `develop`a PR.
+- Handoff ve bağımlılıklar: yok. İsteğe bağlı: dondurma noktasına `ai-w10-freeze` etiketi (İlker'in onayıyla).
+- Ek (İlker "köpeği kaldır ya zeynep de kaldırsın"): I12 plandan çıkarıldı; Zeynep'e "Köpek" etiketini kaldırma isteği (`workspaces/ai_perception/HANDOFF.md` 2026-12-24); dondurma belgesindeki sınır cümlesi güncellendi.
+- Açık riskler ve TBD: tanınmayan dik nesne `person` görülebilir (bilinen sınır); renkli bulut aktarımı TBD.
+- Sonraki adım: İlker PR'ı merge eder ve Zeynep'e mesajı iletir; Ocak: I20 zemin türü.
+
+## 2026-12-24 19:50 +03 — AI-DATASET-003 — `dataset_v0.3` doğal arazi + `EXP_AI_013` yeniden eğitim: olumsuz, dağıtılmış model kalır (MVP I22)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker EXP_AI_012 sonrası "Önce yeniden eğitim (Önerilen)" seçti; 12-15 ve 12-24'te "kaldığın yerden devam et" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Doğal arazide çanta kaçırma ve ağaç gövdesi alarmlarını yeni eğitim verisiyle düzeltmek; geçerse 31 Aralık dondurulan modele girecekti.
+- Başlangıç durumu: `origin/develop` `e5b7aaf`; branch PR #70'in (EXP_AI_012) üstünde.
+- Ayrıntılı yapılanlar: (1) `build_natural_dataset.py`: Rover Core'un üretecini değiştirmeden çalıştırır; kamera yükseklik ızgarasında ve eğime göre yatık; kişiler dik, araç/çanta zemin düzlemine yatık; ağaç/kaya etiketsiz. (2) `build_sim_dataset.py` geriye uyumlu açılım (v0.2 davranışı aynı). (3) `dataset_v0.3`: test = hills, rocky, orman batı yarısı + yalnız test modelleri. (4) Kuru çalıştırma + 22 karelik önizleme; güneş işaret çizimi bulundu ve gizlendi. (5) Ön kayıt `c43f923` (12-14 20:54). (6) Tam render 1500 kare, validatör geçti. (7) Eğitim iki kez bilgisayar kapanınca yarıda kaldı (kullanılmadı); 12-24 temiz koşu `0d3a940` (1. dönem pilde yavaş, sonra şarjda). (8) Baseline ve aday 3 test setinde. (9) Kurallar 1 (çanta AP +0.042 < +0.10), 2 (v0.3 AP −0.035), 5 (v0.1 0.381 < 0.384) kaldı; 3 ve 4 geçti → olumsuz; 6–9 koşulmadı. (10) Teşhis (bilgi): aday çanta duyarlılığı 0.83→0.90 ama kamyon yanlış alarmı 15→41; dağıtılmış model 300 doğal arazi test karesinde çantaların %83'ünü zaten buluyor, EXP_AI_012'deki %0 tek pozun zorluğu. (11) Rapor §3.7, sunum satırı; plan I22 DONE, Current MVP I19.
+- Değiştirilen/oluşturulan dosyalar: `ai/datasets/tools/{build_natural_dataset.py,build_sim_dataset.py}`, `ai/datasets/dataset_v0.3/**`, `ai/experiments/EXP_AI_013/**` (README, mix, manifest, run_config, metrics_*), `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`, `workspaces/ai_perception/{ACTIVE_TASK,STATUS,WORKLOG}.md`. Repo dışı: `~/ika_data/datasets/dataset_v0.3/`, `~/ika_data/experiments/EXP_AI_013*`.
+- Kararlar ve contract etkisi: none. Dağıtılmış model ve eşik değişmedi.
+- Doğrulama: veri seti validatörü; 6 çevrimdışı ölçüm; repo validatörleri.
+- Çalıştırılmayanlar: ONNX, eşik, canlı doğal arazi tekrarı, düğüm testi (ön kayıt gereği, kurallar 1–5 kalınca).
+- Git teslimi: Branch `feature/ai-dataset-v0.3-natural`; `develop`a PR (PR #70'in üstünde; önce #70 merge edilmeli).
+- Handoff ve bağımlılıklar: yok.
+- Açık riskler ve TBD: tek eğitim koşusu; simülasyon; köpek hâlâ kişi olarak görülüyor (I12; Zeynep "Köpek" etiketini ekledi).
+- Sonraki adım: I19 W10 dondurma (31 Aralık) dağıtılmış modelle; yeni eğitim denemesi ancak İlker'in kararıyla, dondurmadan sonra.
+
+## 2026-12-14 21:15 +03 — AI-NATTERRAIN-001 — Dedektör Oğuzhan'ın doğal arazilerinde (`EXP_AI_012`, MVP I21)
+
+- Kayıt durumu: COMPLETED
+- İnsan sahibi: Mustafa İlker Çınar
+- İşi yapan: Mustafa İlker Çınar. İlker "oğuzun yaptıkları için yeniden model eğitmemiz mi lazım" diye sordu; Mustafa İlker Çınar önce ölçmeyi önerdi; İlker "dediğin sırada yap" dedi.
+- Kişinin bu görevdeki rolü: owner
+- İstek ve kapsam: Yeniden eğitim gerekip gerekmediğini ölçerek göstermek. Rover Core'un 12–13 Aralık doğal arazileri (`natural_terrain*_textured.sdf`). Ön kamera, topic'ler ve ana dünya değişmemişti (kontrol edildi).
+- Başlangıç durumu: `origin/develop` `8b6ed48`; demo_ws yeniden derlendi (yeni dünyalar derlemede üretiliyor).
+- Ayrıntılı yapılanlar: (1) `plan_scene.py`: manifest başlangıcı, yükseklik ızgarası (bilineer), 182 kaya/25 ağaçtan ≥ 1 m, görüş hattı, kadraj. (2) `run_exp.py` snapshot/record. (3) Kurulum kontrolü: hills'te ızgara yanlış eksen sırasıyla okunmuş (0.3 m tolerans), nesneler ~0.4 m havada; düzeltme (başlangıç z'siyle 5 cm eşleşme) ve kadraj kontrolü. Kurulum karelerinde görülenler ön kayda açıklandı. (4) Ön kayıt `aca649b` 20:17. (5) Kayıt 61/60/60 tarama. (6) `eval_perception_motion.py` isteğe bağlı zemin z; `evaluate.py`. (7) Sonradan teşhis: eşiksiz çıkarımda çanta kutusu doğru yerde ama güven 0.205/0.227 (rocky 0.749); ormanda `person` kutuları ağaç gövdelerinde. (8) Rapor §3.6 ve sunum tablosu; plan I21 DONE, I22 TODO (öneri).
+- Değiştirilen/oluşturulan dosyalar: `ai/experiments/EXP_AI_012/{README.md,scenario.yaml,plan_scene.py,run_exp.py,evaluate.py,metrics.json,forest_overlay.jpg,hills_overlay.jpg}`, `ai/eval/eval_perception_motion.py`, `docs/06_ai_perception/AI_METRICS_REPORT_W09.md`, `workspaces/ai_perception/WORKLOG.md`, `people/mustafa_ilker_cinar/{MVP_PLAN,AI_WORKLOG}.md`. Repo dışı: `~/ika_data/experiments/EXP_AI_012/`.
+- Kararlar ve contract etkisi: none.
+- Doğrulama: yukarıdaki; 6/9 ön kayıtlı hedef; validatörler geçti.
+- Çalıştırılmayanlar: hareket halinde; gerçek kamera.
+- Git teslimi: Branch `feature/ai-exp-ai-012-natural-terrain`; `develop`a PR. LOCAL_ONLY_NOT_SHARED, merge'e kadar.
+- Handoff ve bağımlılıklar: yok (bilgi raporda).
+- Açık riskler ve TBD: doğal arazide çanta kaçırma ve ağaç gövdesi alarmları; yeniden eğitim kararı.
+- Sonraki adım: İlker'in I22 kararı; I20 Faz 0; W10.
+
 ## 2026-12-14 19:45 +03 — AI-TERRAIN-001 — Zemin türü yönüne yanıt; lisans kontrolü; araştırma planı (MVP I20)
 
 - Kayıt durumu: COMPLETED (Faz 0 planı; veri indirme ve EXP_AI_011 sonraki oturumda)
